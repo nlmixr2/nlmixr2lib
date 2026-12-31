@@ -175,10 +175,10 @@ Every `ini()` value carries an in-file comment naming its source. In summary:
 | `lka_oral_solid`, `lka_oral_liquid` | 0.421, 0.529 1/h | Table II |
 | `lfgi_solid`, `lfgi_liquid` | 0.521, 0.682 | Table II |
 | `lkf_ia_pho` | 30 1/h (fixed) | Table II |
-| `lka_ia`, `lfia` | 2.61 1/h, 0.830 | Table II (healthy joints) |
+| `lka_ia`, `lfdepot_intraarticular` | 2.61 1/h, 0.830 | Table II (healthy joints) |
 | `lka_ia_inflamed`, `lfia_inflamed` | 5.13 1/h, 1 (fixed) | Table II (inflamed joints) |
 | `ffrac_sf1`-`ffrac_sf3`, `lalpha_sf`, `lbeta_sf`, `lgamma_disp_sf` | 0.9783, 0.02098, 0.0007512; 6.354, 0.5977, 0.07056 1/h | Results, IA paragraph |
-| `lvsf` | 16.9 mL | Methods |
+| `lv_synovial` | 16.9 mL | Methods |
 | `lrbase_cortisol`, `lamp_cortisol` | 62.25, 22.01 ng/mL | Table III (Ekstrand 2019, as used for Fig. 8) |
 | `tacro_cortisol` | 8.94 h (8:56 AM) | ADAPT cortisol code; Table III |
 | `lkout_cortisol` | 0.405 1/h | Table III |

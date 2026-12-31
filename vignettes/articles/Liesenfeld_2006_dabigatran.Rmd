@@ -79,8 +79,8 @@ place for review.
 | `lec50` (EC50, ng/mL)    | 94.7  | `log(94.7)`              | Table 2 (RSE 17.11%) |
 | `lslope` (SLOP, s per ng/mL) | 0.0509 | `log(0.0509)`        | Table 2 (RSE 6.68%) |
 | `let50` (ET50, h)        | 1.62 days | `log(1.62 * 24)`     | Table 2 (RSE 15.99%) |
-| `emba` (EM_BA)           | 0.102 | `0.102`                  | Table 2 (RSE 14.41%) |
-| `emmx` (EM_MX)           | 0.463 | `0.463`                  | Table 2 (RSE 12.68%) |
+| `imax_time_rbase` (EM_BA)           | 0.102 | `0.102`                  | Table 2 (RSE 14.41%) |
+| `imax_time_emax` (EM_MX)           | 0.463 | `0.463`                  | Table 2 (RSE 12.68%) |
 | IIV E0 (CV 8.7%)         | omega^2 = log(1 + 0.087^2) = 0.007540 | `etalrbase ~ 0.007540` | Table 2 |
 | IIV Emax (CV 19.9%)      | omega^2 = log(1 + 0.199^2) = 0.03884 | `etalemax ~ 0.03884` | Table 2 |
 | IIV EC50 (CV 38.5%)      | omega^2 = log(1 + 0.385^2) = 0.13822 | `etalec50 ~ 0.13822` | Table 2 |
@@ -99,7 +99,7 @@ place for review.
 | `lslope_inf` (SLO_F, s per ng/mL) | 0.268 | `log(0.268)`         | Table 3 (RSE 1.49%) |
 | `lkm` (KM, 1/h)               | 0.617 / 24 | `log(0.617 / 24)`   | Table 3 (KM = 0.617 day-1; table unit "h-1" is a transcription error -- see Assumptions and deviations; RSE 13.55%) |
 | `let50` (ET50, h)             | 2.86 days | `log(2.86 * 24)`     | Table 3 (RSE 13.50%) |
-| `emba` (EM_BA)                | 0.175 | `0.175`                  | Table 3 (RSE 6.46%) |
+| `imax_time_rbase` (EM_BA)                | 0.175 | `0.175`                  | Table 3 (RSE 6.46%) |
 | IIV E0 (CV 8.2%)              | omega^2 = log(1 + 0.082^2) = 0.006701 | `etalrbase ~ 0.006701` | Table 3 |
 | IIV SLOP (CV 13.7%)           | omega^2 = log(1 + 0.137^2) = 0.01860 | `etalslope0 ~ 0.01860` | Table 3 |
 | Residual error (proportional CV 6.63%) | 0.0663 | `propSd <- 0.0663` | Table 3 (RSE 6.83%) |
@@ -180,18 +180,18 @@ ET50 = 1.62 days (Equation 4).
 ```{r figure-3}
 # Replicates Figure 3 of Liesenfeld 2006: Emax(T) for aPTT.
 ema0    <- 26.9   # s
-emmx    <- 0.463
+imax_time_emax    <- 0.463
 et50_d  <- 1.62   # days
 times_d <- seq(0, 14, length.out = 200)
 emax_curve <- tibble::tibble(
   time_days = times_d,
-  emax = ema0 * (1 - emmx * times_d / (et50_d + times_d))
+  emax = ema0 * (1 - imax_time_emax * times_d / (et50_d + times_d))
 )
 ggplot(emax_curve, aes(time_days, emax)) +
   geom_line() +
-  geom_hline(yintercept = ema0 * (1 - emmx), linetype = "dashed") +
-  annotate("text", x = 13, y = ema0 * (1 - emmx) + 0.5,
-           label = sprintf("Asymptote = %.1f s", ema0 * (1 - emmx)),
+  geom_hline(yintercept = ema0 * (1 - imax_time_emax), linetype = "dashed") +
+  annotate("text", x = 13, y = ema0 * (1 - imax_time_emax) + 0.5,
+           label = sprintf("Asymptote = %.1f s", ema0 * (1 - imax_time_emax)),
            hjust = 1, size = 3) +
   labs(x = "Time after first dose (days)",
        y = "Emax (s)",

@@ -140,11 +140,11 @@ pk_tab <- bind_rows(lapply(names(pk_ui), function(l) {
   th <- pk_ui[[l]]$theta
   tibble::tibble(
     line = l,
-    kEF = exp(th[["lkef"]]),
+    kEF = exp(th[["lk_conc_dox_intracellular_unbound"]]),
     kFE = exp(th[["lk_intracellular_unbound_conc_dox"]]),
     kFB = exp(th[["lkon_dna"]]),
-    vE = exp(th[["lvext"]]),
-    vI = exp(th[["lvint"]])
+    vE = exp(th[["lv_medium"]]),
+    vI = exp(th[["lv_intracellular"]])
   )
 }))
 pk_tab |>

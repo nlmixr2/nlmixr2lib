@@ -122,18 +122,7 @@ Bindellini_2024_hydrocortisone <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "idex",
-    "lkcbg",
-    "lsa1",
-    "lsa2",
-    "lsw1",
-    "lsw2",
-    "n_surge",
-    "nsalb",
-    "pt1",
-    "pt2"
-  )
+  paper_specific_parameters <- c("n_surge", "nsalb")
 
   compartmentData <- list(
     depot = list(
@@ -206,7 +195,7 @@ Bindellini_2024_hydrocortisone <- function() {
     cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc and Vp (unitless)") # Table 2 footnote and FinalModel.mod '(BW/70)'
 
     # ---- Cortisol plasma protein binding and initial central amount ----
-    lkcbg <- fixed(log(9.71)); label("Equilibrium dissociation constant of cortisol for CBG Kd, from Melin 2018 (nmol/L)") # Table 2 Step 3 'Kd [nmol/L]' = 9.71*; FinalModel.mod THETA(32) = 9.71 FIX
+    lkd_cbg <- fixed(log(9.71)); label("Equilibrium dissociation constant of cortisol for CBG Kd, from Melin 2018 (nmol/L)") # Table 2 Step 3 'Kd [nmol/L]' = 9.71*; FinalModel.mod THETA(32) = 9.71 FIX
     nsalb <- fixed(4.15); label("Ratio of albumin-bound to unbound cortisol NS, from Melin 2018 (unitless)") # Table 2 Step 3 'NS' = 4.15*; FinalModel.mod THETA(33) = 4.15 FIX
     lbs_cbg <- fixed(log(1)); label("Cortisol binding sites per CBG molecule NCBG, from Melin 2018 (unitless)") # FinalModel.mod THETA(13) = 1 FIX
     lrbase_cortisol <- fixed(log(15.7)); label("Initial central cortisol amount at t = 0 IBASE (nmol)") # FinalModel.mod THETA(35) = 15.7 FIX ('A_0(3)=IBASE')
@@ -215,17 +204,17 @@ Bindellini_2024_hydrocortisone <- function() {
     # Note: Table 2 prints SA1 and SA2 in [pmol/h]; FinalModel.mod integrates ACTH
     # directly as concentration in pmol/L without a volume parameter, so SA1 and SA2
     # enter d/dt(effect) in pmol/(L*h) (implicit 1 L distribution volume).
-    lsa1 <- log(1300); label("Morning ACTH surge amplitude at 70 kg SA1 (pmol/(L*h))") # Table 2 Step 3 'SA1 [pmol/h] (70 kg)' = 1300; FinalModel.mod THETA(1) = 1300
-    cov_wt_sa1 <- 6.53; label("Power exponent of body weight on morning ACTH surge amplitude SA1 (unitless)") # Table 2 Step 3 'Power BW-SA1' = 6.53; FinalModel.mod THETA(37) = 6.53
-    lsw1 <- log(0.606); label("Morning ACTH surge width SW1 (h)") # Table 2 Step 3 'SW1 [h]' = 0.606; FinalModel.mod THETA(2) = 0.606
-    pt1 <- 6.3; label("Clock peak time of morning ACTH surge Pt1; 06:18 hh:mm (h)") # Table 2 Step 3 'Pt1 [hh:mm]' = 06:18; FinalModel.mod THETA(3) = 15.3 h after 15:00 = 06:18
-    lsa2 <- log(50); label("Midday ACTH surge amplitude SA2 (pmol/(L*h))") # Table 2 Step 3 'SA2 [pmol/h]' = 50.0; FinalModel.mod THETA(4) = 50
-    lsw2 <- log(2.33); label("Midday ACTH surge width SW2 (h)") # Table 2 Step 3 'SW2 [h]' = 2.33; FinalModel.mod THETA(20) = 2.33
-    pt2 <- 11.8; label("Clock peak time of midday ACTH surge Pt2; 11:48 hh:mm (h)") # Table 2 Step 3 'Pt2 [hh:mm]' = 11:48; FinalModel.mod THETA(5) = 20.8 h after 15:00 = 11:48
+    lsurge_amp_morning <- log(1300); label("Morning ACTH surge amplitude at 70 kg SA1 (pmol/(L*h))") # Table 2 Step 3 'SA1 [pmol/h] (70 kg)' = 1300; FinalModel.mod THETA(1) = 1300
+    cov_wt_surge_amp_morning <- 6.53; label("Power exponent of body weight on morning ACTH surge amplitude SA1 (unitless)") # Table 2 Step 3 'Power BW-SA1' = 6.53; FinalModel.mod THETA(37) = 6.53
+    lsurge_width_morning <- log(0.606); label("Morning ACTH surge width SW1 (h)") # Table 2 Step 3 'SW1 [h]' = 0.606; FinalModel.mod THETA(2) = 0.606
+    tacro_morning <- 6.3; label("Clock peak time of morning ACTH surge Pt1; 06:18 hh:mm (h)") # Table 2 Step 3 'Pt1 [hh:mm]' = 06:18; FinalModel.mod THETA(3) = 15.3 h after 15:00 = 06:18
+    lsurge_amp_midday <- log(50); label("Midday ACTH surge amplitude SA2 (pmol/(L*h))") # Table 2 Step 3 'SA2 [pmol/h]' = 50.0; FinalModel.mod THETA(4) = 50
+    lsurge_width_midday <- log(2.33); label("Midday ACTH surge width SW2 (h)") # Table 2 Step 3 'SW2 [h]' = 2.33; FinalModel.mod THETA(20) = 2.33
+    tacro_midday <- 11.8; label("Clock peak time of midday ACTH surge Pt2; 11:48 hh:mm (h)") # Table 2 Step 3 'Pt2 [hh:mm]' = 11:48; FinalModel.mod THETA(5) = 20.8 h after 15:00 = 11:48
     n_surge <- fixed(4); label("Surge function even shape exponent n (unitless)") # Table 2 Step 3 'n' = 4*; FinalModel.mod exponent 4
     lkout <- log(0.613); label("ACTH first-order elimination rate constant Kout (1/h)") # Table 2 Step 3 'Kout [1/h]' = 0.613; FinalModel.mod THETA(6) = 0.613
     lrbase <- log(1.29); label("Baseline ACTH concentration Base (pmol/L)") # Table 2 Step 3 'Base [pmol/L]' = 1.29; FinalModel.mod THETA(9) = 1.29
-    idex <- fixed(1); label("Maximum fractional suppression of ACTH pulsatile secretion by dexamethasone IDEX (fraction)") # Table 2 Step 3 'IDEX (%)' = 100*; FinalModel.mod THETA(21) = 10000 FIX / 10000
+    imax_dexamethasone <- fixed(1); label("Maximum fractional suppression of ACTH pulsatile secretion by dexamethasone IDEX (fraction)") # Table 2 Step 3 'IDEX (%)' = 100*; FinalModel.mod THETA(21) = 10000 FIX / 10000
 
     # ---- ACTH-dependent cortisol production and cortisol-mediated ACTH feedback ----
     lec50 <- log(6.63); label("ACTH concentration for half-maximal cortisol production EC50 (pmol/L)") # Table 2 Step 3 'EC50 [pmol/L]' = 6.63; FinalModel.mod THETA(11) = 6.63
@@ -236,7 +225,7 @@ Bindellini_2024_hydrocortisone <- function() {
     hill_acth <- 5.33; label("Hill coefficient for cortisol-dependent ACTH suppression gammaI (unitless)") # Table 2 Step 3 'gammaI' = 5.33; FinalModel.mod THETA(22) = 5.33
 
     # ---- Inter-individual variability (FinalModel.mod $OMEGA; exact match to Table 2 CV%) ----
-    etalsa1 ~ 0.184 # FinalModel.mod $OMEGA 1 = 0.184; Table 2 'omega SA1' = 44.9% CV
+    etalsurge_amp_morning ~ 0.184 # FinalModel.mod $OMEGA 1 = 0.184; Table 2 'omega SA1' = 44.9% CV
     etalkout ~ 0.253 # FinalModel.mod $OMEGA 2 = 0.253; Table 2 'omega Kout' = 53.7% CV
     # FinalModel.mod $OMEGA BLOCK(2) gives cov = 0.0626 (r = 0.951, matching text '95.0%');
     # Table 2 printed 0.0686, which exceeds sqrt(0.0589 * 0.0736) = 0.0658 and is non-PD.
@@ -290,8 +279,8 @@ Bindellini_2024_hydrocortisone <- function() {
 
     # CBG binding capacity: TRANSCORTIN (mg/L = ug/mL) * 1000 / 52 kDa -> nmol/L
     bmax <- TRANSCORTIN * 1000 / 52 * exp(lbs_cbg + etalbs_cbg)
-    kcbg <- exp(lkcbg)
-    kcbg_amt <- kcbg * vc
+    kd_cbg <- exp(lkd_cbg)
+    kcbg_amt <- kd_cbg * vc
     bmax_amt <- bmax * vc
 
     # Unbound cortisol amount in central (positive quadratic root; FinalModel.mod AU).
@@ -306,10 +295,10 @@ Bindellini_2024_hydrocortisone <- function() {
     Cc_unbound <- central_unbound / vc
 
     # 4. Endogenous ACTH and HPA-axis feedback parameters
-    sa1 <- exp(lsa1 + etalsa1) * (WT / 70)^cov_wt_sa1
-    sw1 <- exp(lsw1)
-    sa2 <- exp(lsa2)
-    sw2 <- exp(lsw2)
+    surge_amp_morning <- exp(lsurge_amp_morning + etalsurge_amp_morning) * (WT / 70)^cov_wt_surge_amp_morning
+    surge_width_morning <- exp(lsurge_width_morning)
+    surge_amp_midday <- exp(lsurge_amp_midday)
+    surge_width_midday <- exp(lsurge_width_midday)
     kout <- exp(lkout + etalkout)
     rbase <- exp(lrbase + etalrbase)
     kin <- rbase * kout
@@ -320,9 +309,9 @@ Bindellini_2024_hydrocortisone <- function() {
 
     # Circadian clock time in [0, 24) h after midnight (repeats daily)
     t_clock <- t - 24 * floor(t / 24)
-    sur1 <- sa1 / (((t_clock - pt1) / sw1)^n_surge + 1)
-    sur2 <- sa2 / (((t_clock - pt2) / sw2)^n_surge + 1)
-    dex_factor <- 1 - CONMED_DEXAMETHASONE * idex
+    sur1 <- surge_amp_morning / (((t_clock - tacro_morning) / surge_width_morning)^n_surge + 1)
+    sur2 <- surge_amp_midday / (((t_clock - tacro_midday) / surge_width_midday)^n_surge + 1)
+    dex_factor <- 1 - CONMED_DEXAMETHASONE * imax_dexamethasone
 
     # Cortisol-mediated negative feedback on ACTH pulsatile secretion
     fl <- 1 - imax * (Cc_unbound^hill_acth) / (Cc_unbound^hill_acth + ic50^hill_acth)

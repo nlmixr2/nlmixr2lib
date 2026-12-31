@@ -56,33 +56,21 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     "phgpx"
   )
   paper_specific_parameters <- c(
-    "a24",
     "aa_exo",
     "k_aa_exo",
     "ki_pges_aa",
-    "kinact_lox5_hpete5",
     "ki_lox5_pge2",
     "ki_lox5_hete5",
     "partition_ratio_lta4h",
     "ki_cyp4f3_hete12",
     "ki_cyp4f3_hete5",
     "ki_lox12_hete15",
-    "kinact_lox12_hpete15",
     "ki_lox12_hpete12",
-    "kact_pla2_hpete12",
     "ki_pges_hete15",
-    "kact_pla2_hpete15",
-    "kact_pla2_ltb4",
-    "kact_pla2_hete5",
     "k_activation_lox5_ltb4",
-    "ec50_lox15_pge2",
     "ki_cox2_pge2",
-    "kinact_txas_hpete15",
-    "kinact_txas_pgh2",
-    "kinact_lox5_hpete15",
     "ki_lox5_hete12",
     "ki_lox5_hete15",
-    "kinact_lox5_lta4",
     "pl_substrate",
     "ri_cox2",
     "ri_lox5"
@@ -234,7 +222,7 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     kact_pla2_ltb4 <- fixed(500) ; label("Activation of PLA2 by LTB4 (uM)")  # Table S1 LTB4->PLA2 KI21 = 500 uM
     kact_pla2_hete5 <- fixed(500) ; label("Activation of PLA2 by 5-HETE (uM)")  # Table S1 5-HETE->PLA2 KI22 = 500 uM
     k_activation_lox5_ltb4 <- fixed(0.053) ; label("Activation of 5-LOX by LTB4 (1/(uM*min))")  # Table S1 LTB4->5-LOX KI23 = 0.053 (uM*min)-1
-    a24 <- fixed(0.15) ; label("Maximal PGE2-induced 15-LOX synthesis rate (uM/min)")  # Table S1 PGE2->15-LOX a24 = 0.15; SBML a24
+    ksyn_max_lox15 <- fixed(0.15) ; label("Maximal PGE2-induced 15-LOX synthesis rate (uM/min)")  # Table S1 PGE2->15-LOX a24 = 0.15; SBML a24
     ec50_lox15_pge2 <- fixed(2.3e-05) ; label("PGE2 concentration giving half-maximal 15-LOX induction (uM)")  # Table S1 PGE2->15-LOX KI24 = 0.000023 uM
 
     # --- Scenario inputs, all 0 in the deposited model.
@@ -296,7 +284,7 @@ Yang_2007_arachidonicAcid_qsp <- function() {
     # (Eq. 4). LTA4H loses one enzyme per ki13 turnovers; the deposit
     # evaluates that turnover rate without the product-inhibition term.
     d/dt(pla2) <- 0
-    d/dt(lox15) <- a24 * pge2^2 / (pge2^2 + ec50_lox15_pge2^2) - kdeg_lox15 * lox15
+    d/dt(lox15) <- ksyn_max_lox15 * pge2^2 / (pge2^2 + ec50_lox15_pge2^2) - kdeg_lox15 * lox15
     d/dt(lox12) <- -kinact_lox12_hpete15 * hpete15 * lox12
     d/dt(cox2) <- 0
     d/dt(pges) <- 0

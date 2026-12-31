@@ -161,10 +161,10 @@ entry. Collected here for review.
 | `lkgrow_liver` (kgr,l) | 0.072 /h, fixed | Table 1, footnote b; Fig. 2 "kgr,l fixed to ln(30000)/(6x24) = 0.072 h^-1" |
 | `lhill` (gamma) | 19, fixed | Table 1, footnote a |
 | `lkdelay` (kt) | 0.030 /h, fixed | Table 1, footnote a; Results "typical half-life of 23.1 h before maximal killing" |
-| `lklb` (klb) | 6 /h, fixed | Table 1, footnote b |
+| `lk_liver_blood` (klb) | 6 /h, fixed | Table 1, footnote b |
 | `lt50_release_liver` (T50) | 144 h, fixed | Table 1, footnote b; Fig. 2 "with T50 fixed to 6 days" |
 | `lscale_release_liver` (sigma_lb) | 0.1 h, fixed | Table 1, footnote b |
-| `lfinc` (Finc) | 0.0012, fixed | Table 1, footnote b |
+| `lf_invasion_sporozoite` (Finc) | 0.0012, fixed | Table 1, footnote b |
 | `linoculum` | 3200 sporozoites | Methods "Data set" |
 | `lv_blood` | 5 L | Methods "Joint blood- and liver-stage modeling" |
 | IIV P0, kki, EC50,b,IBSM, kgr,b, kgr,l, Finc | 197, 19, 45, 12, 11, 14 %CV | Table 1 "IIV on ..." rows |

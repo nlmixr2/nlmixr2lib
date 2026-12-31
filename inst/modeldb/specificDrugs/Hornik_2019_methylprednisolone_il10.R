@@ -114,8 +114,6 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     notes = "Prospective randomized trial NCT00934843 (Methods). 290 methylprednisolone concentrations (1.07-12,700 ng/mL, none below the 1 ng/mL LLOQ); median IL-10 baseline 1.3 pg/mL (0.1-9.5). PK and PD were fit sequentially: individual PK estimates were fixed when the PD parameters were estimated."
   )
 
-  paper_specific_parameters <- c("lcpbe")
-
   ini({
     # --- Population PK (Table 2; Data S3 control stream) -------------------
     # Typical values for a 3.2 kg neonate. The paper labels them CL/F, Vc/F,
@@ -146,15 +144,15 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     lrbase <- log(1.52); label("Baseline IL-10 concentration before the first dose, IL-10base (pg/mL)") # Table 4 'IL-10 base, pg/mL' = 1.52
     lkout <- log(0.542); label("First-order IL-10 elimination rate constant, Rout (1/h)") # Table 4 'R out, 1/hour' = 0.542
     lhill <- log(3.58); label("Hill coefficient of the methylprednisolone stimulation (unitless)") # Table 4 'HILL' = 3.58
-    lcpbe <- log(45.7); label("Fold increase in IL-10 production during CPB at a postmenstrual age of 40 weeks, CPBE (unitless)") # Table 4 'CPBE' = 45.7
-    cov_page_cpbe <- 14.8; label("Power exponent of (PMA / 40 weeks) on CPBE (unitless)") # Table 4 'PMA on CPBE' = 14.8; Results CPBE = 45.7 x (PMA/40)^14.8
+    lemax_cpb <- log(45.7); label("Fold increase in IL-10 production during CPB at a postmenstrual age of 40 weeks, CPBE (unitless)") # Table 4 'CPBE' = 45.7
+    cov_page_emax_cpb <- 14.8; label("Power exponent of (PMA / 40 weeks) on CPBE (unitless)") # Table 4 'PMA on CPBE' = 14.8; Results CPBE = 45.7 x (PMA/40)^14.8
 
     # IIV reported as %CV (Table 4); omega^2 = log(1 + CV^2). Data S1 carries
     # ETA(1) on EMAX (Smax), ETA(3) on BASE and ETA(6) on CPBEFFECT; the other
     # PD etas are held at 0.
     etalsmax ~ 0.792993 # Table 4 'IIV, S max' 110 %CV
     etalrbase ~ 0.349677 # Table 4 'IIV, IL-10 base' 64.7 %CV
-    etalcpbe ~ 0.574454 # Table 4 'IIV, CPBE' 88.1 %CV
+    etalemax_cpb ~ 0.574454 # Table 4 'IIV, CPBE' 88.1 %CV
 
     expSd_il10 <- 0.538; label("Residual SD on the log scale, IL-10 (unitless)") # Table 4 'Proportional error,%' = 53.8; Data S1 Y = EFF*EXP(ERR(1)) under FOCE-I
   })
@@ -195,8 +193,8 @@ Hornik_2019_methylprednisolone_il10 <- function() {
     }
     cpbv <- CPB_ON * cpbes
 
-    cpbe <- exp(lcpbe + etalcpbe) * (PAGE / 40)^cov_page_cpbe
-    cpbfx <- cpbe * cpbv
+    emax_cpb <- exp(lemax_cpb + etalemax_cpb) * (PAGE / 40)^cov_page_emax_cpb
+    cpbfx <- emax_cpb * cpbv
 
     # --- IL-10 indirect response (Eq. 2 analogue; Data S1 $DES) -------------
     smax <- exp(lsmax + etalsmax)

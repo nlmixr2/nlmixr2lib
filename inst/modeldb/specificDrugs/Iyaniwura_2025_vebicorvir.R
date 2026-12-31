@@ -17,7 +17,7 @@ Iyaniwura_2025_vebicorvir <- function() {
   # per mL of liver-equivalent volume) and serum HBV RNA particles are states
   # of this multiscale HBV model that no other library model carries.
   paper_specific_compartments <- c("pgrna", "rcdna", "hbv_rna")
-  paper_specific_parameters <- c("lalt0", "lalt_ue", "lk_wash", "lk_pgrna_rcdna", "lksec_nucleocapsid", "ttreat")
+  paper_specific_parameters <- c("lalt_ue", "lk_wash", "lk_pgrna_rcdna", "lksec_nucleocapsid", "ttreat")
 
   covariateData <- list(
     HBEAG_POS = list(
@@ -93,7 +93,7 @@ Iyaniwura_2025_vebicorvir <- function() {
 
     # ALT (Monolix A0 and AN are log10 parameters; s = 10^AN * cA).
     lkel_alt <- log(0.057); label("Clearance rate of ALT cA (1/day)") # Table 2: cA = 0.057 /day, no random effect
-    lalt0 <- log(38.4); label("Pre-treatment ALT A0 (U/L)") # Table 2: A0 = 38.4 U/L
+    lrbase_alt <- log(38.4); label("Pre-treatment ALT A0 (U/L)") # Table 2: A0 = 38.4 U/L
     lalt_ue <- log(22.8); label("ALT in the absence of infection Aue (U/L)") # Table 2: Aue = 22.8 U/L
 
     # Drug effectiveness during treatment (logit-normal, Eq 15) by dose.
@@ -115,7 +115,7 @@ Iyaniwura_2025_vebicorvir <- function() {
     ) # Table 2: omega beta 0.92, omega alpha 0.81 (log10 scale); r = -0.945
     etalkdeath_infected ~ 0.1444 # Table 2: omega delta 0.38 (log-normal), 0.38^2
     etalk_pgrna_rcdna ~ 0.64948 # Table 2: omega pi 0.35 (log10 scale), (0.35 * log(10))^2
-    etalalt0 ~ 0.47717 # Table 2: omega A0 0.30 (log10 scale), (0.30 * log(10))^2
+    etalrbase_alt ~ 0.47717 # Table 2: omega A0 0.30 (log10 scale), (0.30 * log(10))^2
     etalalt_ue ~ 0.38651 # Table 2: omega Aue 0.27 (log10 scale), (0.27 * log(10))^2
     etalk_wash ~ 0.0576 # Table 2: omega k 0.24 (log-normal), 0.24^2
     etalogiteps ~ 1.8496 # Table 2: omega epsilon_c 1.36 (logit scale), 1.36^2
@@ -140,7 +140,7 @@ Iyaniwura_2025_vebicorvir <- function() {
     kel_virus <- exp(lkel_virus)
     mu <- kdeg_nucleocapsid
     k_alt <- exp(lkel_alt)
-    alt_base <- exp(lalt0 + etalalt0)
+    alt_base <- exp(lrbase_alt + etalrbase_alt)
     alt_ue <- exp(lalt_ue + etalalt_ue)
     k_wash <- exp(lk_wash + etalk_wash)
 

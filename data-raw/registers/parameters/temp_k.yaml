@@ -6,5 +6,10 @@ example_models:
 - Guo_2025_imipenem_mucus.R
 - Humphries_2021_kanamycin.R
 - Katz_2024_argon_adultfemale_pbpk.R
+former_names:
+- name: temp
+  now: temp_k
+  models: 1
+  step: short-names
 gloss: canonical absolute temperature
 section: Paper-named mechanistic parameters

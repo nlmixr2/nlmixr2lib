@@ -48,8 +48,6 @@ Zhu_2024_borneol_dog_pbpk <- function() {
   # See the rat sibling for the compartment-name mapping to the paper's
   # notation: `vp_adipose` is the paper's C1 (Equation 11, "vascular"),
   # `adipose` is C2 (Equation 12, "extravascular"), `other` is "rest of body".
-  paper_specific_parameters <- c("ps")
-
   compartmentData <- list(
     lung = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),
     heart = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),
@@ -192,7 +190,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     # diagnostics. Scaled here: 0.5 * (8.5 / 0.25) = 17.0 mL/min.
     # See the vignette Errata.
     # ------------------------------------------------------------------
-    ps <- fixed(17.0) ; label("Adipose permeability-surface product; figure-derived (mL/min)")  # Eq 13 from the rat value back-solved from Figure 4J: 0.5 * (8.5/0.25)
+    ps_adipose_ml <- fixed(17.0) ; label("Adipose permeability-surface product; figure-derived (mL/min)")  # Eq 13 from the rat value back-solved from Figure 4J: 0.5 * (8.5/0.25)
 
     # ------------------------------------------------------------------
     # Residual error -- simulation-only source; see the rat sibling.
@@ -233,7 +231,7 @@ Zhu_2024_borneol_dog_pbpk <- function() {
     q_hepart    <- q_hepatic_artery_ml    * 1e-3
     q_intestine <- q_intestine_ml * 1e-3
     q_other     <- q_other_ml     * 1e-3
-    ps_adipose  <- ps         * 1e-3
+    ps_adipose  <- ps_adipose_ml         * 1e-3
 
     q_liver <- q_hepart + q_stomach + q_intestine + q_spleen
 

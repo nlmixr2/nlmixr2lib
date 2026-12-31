@@ -18,8 +18,6 @@ Jager_2011_gemtuzumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lrbase_cells", "lalph")
-
   compartmentData <- list(
     central = list(analyte = "gemtuzumab ozogamicin", units = "mg", specimen = "plasma", verified = FALSE),
     target = list(analyte = "CD33 receptor", units = "mg", specimen = "blood cell", verified = FALSE),
@@ -83,7 +81,7 @@ Jager_2011_gemtuzumab <- function() {
     lrp    <- log(823);     label("Free receptor zero-order production rate rp; MDL native receptor units / h (not stated)")           # parObj POP_rp
 
     # Leukemic blast cell dynamics (linear depletion at typical-population rate alph).
-    lalph  <- log(0.0755);  label("Leukemic blast first-order depletion rate alpha (1/h)")                                 # parObj POP_alph
+    lkdeath_blast  <- log(0.0755);  label("Leukemic blast first-order depletion rate alpha (1/h)")                                 # parObj POP_alph
     lrbase_cells    <- log(1.32e-5); label("Initial leukemic blast count n0 at t = 0; MDL native cell-count units (not stated)")                # parObj POP_n0
 
     # Inter-individual variability -- only ki, kel, and rp carry non-zero IIV in the parObj.
@@ -114,7 +112,7 @@ Jager_2011_gemtuzumab <- function() {
     kint   <- exp(lkint + etalkint)
     kel   <- exp(lkel + etalkel)
     rp   <- exp(lrp + etalrp)
-    alph <- exp(lalph)
+    kdeath_blast <- exp(lkdeath_blast)
     rbase_cells   <- exp(lrbase_cells)
 
     # MDL inline constants from the MODEL_PREDICTION block. nav is Avogadro's number divided
@@ -142,7 +140,7 @@ Jager_2011_gemtuzumab <- function() {
     d/dt(central)     <- (-kon * central * target + vc * ku * complex) * cells / (vblood * nav) - kel_central * central - km * central + k21 * peripheral1
     d/dt(target)      <- -(kon / vc) * central * target + ku * complex + rp - kel * target
     d/dt(complex)     <-  (kon / vc) * central * target - ku * complex - kint * complex
-    d/dt(cells)       <- -alph * cells
+    d/dt(cells)       <- -kdeath_blast * cells
     d/dt(peripheral1) <-  km * central - k21 * peripheral1
 
     # Observation - drug concentration in the central compartment (output1 = A1 / v1).

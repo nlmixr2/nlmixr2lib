@@ -51,7 +51,7 @@ Fan_2025_nb457trimer_human <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkcv", "lratio_virus_infected")
+  paper_specific_parameters <- c("lratio_virus_infected")
 
   compartmentData <- list(
     depot_ip = list(analyte = "Nb457-NbHSA-Nb457", units = "mg", specimen = "administration site", verified = TRUE),
@@ -122,7 +122,7 @@ Fan_2025_nb457trimer_human <- function() {
     # ---- Viral dynamics - assumed equal to the humanized-mouse fit ------
     lkgrow_infected <- log(0.041)
     label("Viral infection / infected-cell expansion rate constant kPV (1/h)")  # Table 2, Nb457 row "k PV (1/h)" = 0.041
-    lkcv <- log(0.025)
+    lkdeath_infected <- log(0.025)
     label("Death rate constant of infected cells kCV (1/h)")                    # Table 2, Nb457 row "k CV (1/h)" = 0.025
     lkel_virus <- log(8.12e-7)
     label("First-order rate constant for HIV-1 release from infected cells beta (1/h)")  # Table 2, Nb457 row "beta (1/h)" = 8.12e-7
@@ -174,7 +174,7 @@ Fan_2025_nb457trimer_human <- function() {
     ksyn  <- kdeg * rbase_target_total
 
     kgrow_infected            <- exp(lkgrow_infected)
-    kcv            <- exp(lkcv)
+    kdeath_infected            <- exp(lkdeath_infected)
     kel_virus     <- exp(lkel_virus)
     ratio_virus_infected   <- exp(lratio_virus_infected)
     rbase_infected <- exp(lrbase_infected)
@@ -198,7 +198,7 @@ Fan_2025_nb457trimer_human <- function() {
     d/dt(target_total) <- ksyn - (kint - kdeg) * (Cc_total - Cc) - kdeg * target_total # eq 4
     target_total(0)    <- rbase_target_total                                       # eq 4, A4(0) = RTOT0
 
-    d/dt(infected) <- kgrow_infected * infected * (1 - inhVirus) - kcv * infected             # eq 6
+    d/dt(infected) <- kgrow_infected * infected * (1 - inhVirus) - kdeath_infected * infected             # eq 6
     infected(0)    <- rbase_infected                                               # Table 2 BASE_T
     d/dt(virus)    <- kel_virus * (ratio_virus_infected * infected - virus)               # eq 7
 

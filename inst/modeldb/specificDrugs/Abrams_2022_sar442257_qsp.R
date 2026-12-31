@@ -65,34 +65,6 @@ Abrams_2022_sar442257_qsp <- function() {
     "kpr_cd4",
     "kpr_mm",
     "c_m_mm",
-    "kprod_cd8_a_ifng",
-    "kprod_cd4_a_ifng",
-    "kprod_trgt_ifng",
-    "kprod_cd8_a_tnfa",
-    "kprod_cd4_a_tnfa",
-    "kprod_trgt_tnfa",
-    "kprod_cd8_a_il6",
-    "kprod_cd4_a_il6",
-    "kprod_trgt_il6",
-    "kprod_cd8_a_il10",
-    "kprod_cd4_a_il10",
-    "kprod_trgt_il10",
-    "kprod_cd8_n_ifng",
-    "kprod_cd8_em_ifng",
-    "kprod_cd4_n_ifng",
-    "kprod_cd4_em_ifng",
-    "kprod_cd8_n_tnfa",
-    "kprod_cd8_em_tnfa",
-    "kprod_cd4_n_tnfa",
-    "kprod_cd4_em_tnfa",
-    "kprod_cd8_n_il6",
-    "kprod_cd8_em_il6",
-    "kprod_cd4_n_il6",
-    "kprod_cd4_em_il6",
-    "kprod_cd8_n_il10",
-    "kprod_cd8_em_il10",
-    "kprod_cd4_n_il10",
-    "kprod_cd4_em_il10",
     "kshed_mm_s38",
     "kshed_trgt_s38",
     "cd3per_cd4",
@@ -103,7 +75,6 @@ Abrams_2022_sar442257_qsp <- function() {
     "cd38per_mm",
     "cd28per_trgt",
     "cd38per_trgt",
-    "vol",
     "kcoll",
     "br_pers",
     "cd8_n_0",
@@ -112,8 +83,7 @@ Abrams_2022_sar442257_qsp <- function() {
     "cd4_n_0",
     "cd4_em_0",
     "cd4_a_0",
-    "trgt_0",
-    "mm_0"
+    "trgt_0"
   )
 
   compartmentData <- list(
@@ -4810,7 +4780,7 @@ Abrams_2022_sar442257_qsp <- function() {
     koff_cd28 <- fixed(0.7344); label("Dissociation rate of drug from CD28 (1/h)") # Table S2 'koff_CD28' = 0.7344, internal data [9]
     kon_cd38 <- fixed(1.36e-11); label("Association rate of drug with CD38 (1/(molecule*h))") # Table S2 'kon_CD38' = 1.36e-11, internal data [9]
     koff_cd38 <- fixed(7.2); label("Dissociation rate of drug from CD38 (1/h)") # Table S2 'koff_CD38' = 7.2, internal data [9]
-    vol <- fixed(2.00e-4); label("In vitro well volume used to convert drug molecules to nM (L)") # Table S2 'Vol' = 2.00e-4
+    v_well <- fixed(2.00e-4); label("In vitro well volume used to convert drug molecules to nM (L)") # Table S2 'Vol' = 2.00e-4
 
     # Synapse formation
     kcoll <- fixed(82.7); label("Collision factor, propensity of two cells to collide (unitless)") # Table S2 'kcoll' = 82.7, calibrated to the activation assay
@@ -4823,7 +4793,7 @@ Abrams_2022_sar442257_qsp <- function() {
     cd4_em_0 <- fixed(10488); label("Scaling cell number for CD4_EM in the synapse-formation term (cells)") # Table S2 'CD4_EM_0' = 10488, 'Set to initial cell number'
     cd4_a_0 <- fixed(10488); label("Scaling cell number for CD4_A in the synapse-formation term (cells)") # Table S2 'CD4_A_0' = 10488, 'Set to initial cell number'
     trgt_0 <- fixed(4960000); label("Scaling cell number for TRGT in the synapse-formation term (cells)") # Table S2 'TRGT_0' = 4960000, 'Set to initial cell number'
-    mm_0 <- fixed(2540800); label("Scaling cell number for MM in the synapse-formation term (cells)") # Table S2 'MM_0' = 2540800, 'Set to initial cell number'
+    rbase_myeloma_cells <- fixed(2540800); label("Scaling cell number for MM in the synapse-formation term (cells)") # Table S2 'MM_0' = 2540800, 'Set to initial cell number'
 
     # Initial cell numbers (dose-prediction module: peripheral blood of an MM patient)
     bl_cd8_n <- fixed(1.55e4); label("Initial number of naive CD8+ T cells (cells)") # Table S2 initial value 'CD8_N' = 1.55e4, [39, 67]
@@ -4853,7 +4823,7 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_EM_CD28*R_CD8_N_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_N_CD3_CD4_EM_CD28_Br)
     kf_CD8_N_CD3_CD4_A_CD28 <- kcoll/(cd8_n_0*cd4_a_0)*(kon_cd3*R_CD8_N_CD3*R_CD4_A_CD28_tsAb + kon_cd28*
       R_CD4_A_CD28*R_CD8_N_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_N_CD3_CD4_A_CD28_Br)
-    kf_CD8_N_CD3_MM_CD28 <- kcoll/(cd8_n_0*mm_0)*(kon_cd3*R_CD8_N_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
+    kf_CD8_N_CD3_MM_CD28 <- kcoll/(cd8_n_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_N_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
       R_CD8_N_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_N_CD3_MM_CD28_Br)
     kf_CD8_EM_CD3_CD8_N_CD28 <- kcoll/(cd8_em_0*cd8_n_0)*(kon_cd3*R_CD8_EM_CD3*R_CD8_N_CD28_tsAb + kon_cd28*
       R_CD8_N_CD28*R_CD8_EM_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_EM_CD3_CD8_N_CD28_Br)
@@ -4867,7 +4837,7 @@ Abrams_2022_sar442257_qsp <- function() {
        kon_cd28*R_CD4_EM_CD28*R_CD8_EM_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_EM_CD3_CD4_EM_CD28_Br)
     kf_CD8_EM_CD3_CD4_A_CD28 <- kcoll/(cd8_em_0*cd4_a_0)*(kon_cd3*R_CD8_EM_CD3*R_CD4_A_CD28_tsAb + kon_cd28*
       R_CD4_A_CD28*R_CD8_EM_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_EM_CD3_CD4_A_CD28_Br)
-    kf_CD8_EM_CD3_MM_CD28 <- kcoll/(cd8_em_0*mm_0)*(kon_cd3*R_CD8_EM_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
+    kf_CD8_EM_CD3_MM_CD28 <- kcoll/(cd8_em_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_EM_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
       R_CD8_EM_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_EM_CD3_MM_CD28_Br)
     kf_CD8_A_CD3_CD8_N_CD28 <- kcoll/(cd8_a_0*cd8_n_0)*(kon_cd3*R_CD8_A_CD3*R_CD8_N_CD28_tsAb + kon_cd28*
       R_CD8_N_CD28*R_CD8_A_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_A_CD3_CD8_N_CD28_Br)
@@ -4881,7 +4851,7 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_EM_CD28*R_CD8_A_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_A_CD3_CD4_EM_CD28_Br)
     kf_CD8_A_CD3_CD4_A_CD28 <- kcoll/(cd8_a_0*cd4_a_0)*(kon_cd3*R_CD8_A_CD3*R_CD4_A_CD28_tsAb + kon_cd28*
       R_CD4_A_CD28*R_CD8_A_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_A_CD3_CD4_A_CD28_Br)
-    kf_CD8_A_CD3_MM_CD28 <- kcoll/(cd8_a_0*mm_0)*(kon_cd3*R_CD8_A_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
+    kf_CD8_A_CD3_MM_CD28 <- kcoll/(cd8_a_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_A_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
       R_CD8_A_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD8_A_CD3_MM_CD28_Br)
     kf_CD4_N_CD3_CD8_N_CD28 <- kcoll/(cd4_n_0*cd8_n_0)*(kon_cd3*R_CD4_N_CD3*R_CD8_N_CD28_tsAb + kon_cd28*
       R_CD8_N_CD28*R_CD4_N_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_N_CD3_CD8_N_CD28_Br)
@@ -4895,7 +4865,7 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_EM_CD28*R_CD4_N_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_N_CD3_CD4_EM_CD28_Br)
     kf_CD4_N_CD3_CD4_A_CD28 <- kcoll/(cd4_n_0*cd4_a_0)*(kon_cd3*R_CD4_N_CD3*R_CD4_A_CD28_tsAb + kon_cd28*
       R_CD4_A_CD28*R_CD4_N_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_N_CD3_CD4_A_CD28_Br)
-    kf_CD4_N_CD3_MM_CD28 <- kcoll/(cd4_n_0*mm_0)*(kon_cd3*R_CD4_N_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
+    kf_CD4_N_CD3_MM_CD28 <- kcoll/(cd4_n_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_N_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
       R_CD4_N_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_N_CD3_MM_CD28_Br)
     kf_CD4_EM_CD3_CD8_N_CD28 <- kcoll/(cd4_em_0*cd8_n_0)*(kon_cd3*R_CD4_EM_CD3*R_CD8_N_CD28_tsAb + kon_cd28*
       R_CD8_N_CD28*R_CD4_EM_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_EM_CD3_CD8_N_CD28_Br)
@@ -4909,7 +4879,7 @@ Abrams_2022_sar442257_qsp <- function() {
        kon_cd28*R_CD4_EM_CD28*R_CD4_EM_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_EM_CD3_CD4_EM_CD28_Br)
     kf_CD4_EM_CD3_CD4_A_CD28 <- kcoll/(cd4_em_0*cd4_a_0)*(kon_cd3*R_CD4_EM_CD3*R_CD4_A_CD28_tsAb + kon_cd28*
       R_CD4_A_CD28*R_CD4_EM_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_EM_CD3_CD4_A_CD28_Br)
-    kf_CD4_EM_CD3_MM_CD28 <- kcoll/(cd4_em_0*mm_0)*(kon_cd3*R_CD4_EM_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
+    kf_CD4_EM_CD3_MM_CD28 <- kcoll/(cd4_em_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_EM_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
       R_CD4_EM_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_EM_CD3_MM_CD28_Br)
     kf_CD4_A_CD3_CD8_N_CD28 <- kcoll/(cd4_a_0*cd8_n_0)*(kon_cd3*R_CD4_A_CD3*R_CD8_N_CD28_tsAb + kon_cd28*
       R_CD8_N_CD28*R_CD4_A_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_A_CD3_CD8_N_CD28_Br)
@@ -4923,59 +4893,59 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_EM_CD28*R_CD4_A_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_A_CD3_CD4_EM_CD28_Br)
     kf_CD4_A_CD3_CD4_A_CD28 <- kcoll/(cd4_a_0*cd4_a_0)*(kon_cd3*R_CD4_A_CD3*R_CD4_A_CD28_tsAb + kon_cd28*
       R_CD4_A_CD28*R_CD4_A_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_A_CD3_CD4_A_CD28_Br)
-    kf_CD4_A_CD3_MM_CD28 <- kcoll/(cd4_a_0*mm_0)*(kon_cd3*R_CD4_A_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
+    kf_CD4_A_CD3_MM_CD28 <- kcoll/(cd4_a_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_A_CD3*R_MM_CD28_tsAb + kon_cd28*R_MM_CD28*
       R_CD4_A_CD3_tsAb - (koff_cd3 + koff_cd28)*S_CD4_A_CD3_MM_CD28_Br)
     kf_CD8_N_CD3_TRGT_CD38 <- kcoll/(cd8_n_0*trgt_0)*(kon_cd3*R_CD8_N_CD3*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD8_N_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD8_N_CD3_TRGT_CD38_Br)
-    kf_CD8_N_CD3_MM_CD38 <- kcoll/(cd8_n_0*mm_0)*(kon_cd3*R_CD8_N_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
+    kf_CD8_N_CD3_MM_CD38 <- kcoll/(cd8_n_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_N_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
       R_CD8_N_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD8_N_CD3_MM_CD38_Br)
     kf_CD8_EM_CD3_TRGT_CD38 <- kcoll/(cd8_em_0*trgt_0)*(kon_cd3*R_CD8_EM_CD3*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD8_EM_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD8_EM_CD3_TRGT_CD38_Br)
-    kf_CD8_EM_CD3_MM_CD38 <- kcoll/(cd8_em_0*mm_0)*(kon_cd3*R_CD8_EM_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
+    kf_CD8_EM_CD3_MM_CD38 <- kcoll/(cd8_em_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_EM_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
       R_CD8_EM_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD8_EM_CD3_MM_CD38_Br)
     kf_CD8_A_CD3_TRGT_CD38 <- kcoll/(cd8_a_0*trgt_0)*(kon_cd3*R_CD8_A_CD3*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD8_A_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD8_A_CD3_TRGT_CD38_Br)
-    kf_CD8_A_CD3_MM_CD38 <- kcoll/(cd8_a_0*mm_0)*(kon_cd3*R_CD8_A_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
+    kf_CD8_A_CD3_MM_CD38 <- kcoll/(cd8_a_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_A_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
       R_CD8_A_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD8_A_CD3_MM_CD38_Br)
     kf_CD4_N_CD3_TRGT_CD38 <- kcoll/(cd4_n_0*trgt_0)*(kon_cd3*R_CD4_N_CD3*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD4_N_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD4_N_CD3_TRGT_CD38_Br)
-    kf_CD4_N_CD3_MM_CD38 <- kcoll/(cd4_n_0*mm_0)*(kon_cd3*R_CD4_N_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
+    kf_CD4_N_CD3_MM_CD38 <- kcoll/(cd4_n_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_N_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
       R_CD4_N_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD4_N_CD3_MM_CD38_Br)
     kf_CD4_EM_CD3_TRGT_CD38 <- kcoll/(cd4_em_0*trgt_0)*(kon_cd3*R_CD4_EM_CD3*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD4_EM_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD4_EM_CD3_TRGT_CD38_Br)
-    kf_CD4_EM_CD3_MM_CD38 <- kcoll/(cd4_em_0*mm_0)*(kon_cd3*R_CD4_EM_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
+    kf_CD4_EM_CD3_MM_CD38 <- kcoll/(cd4_em_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_EM_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
       R_CD4_EM_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD4_EM_CD3_MM_CD38_Br)
     kf_CD4_A_CD3_TRGT_CD38 <- kcoll/(cd4_a_0*trgt_0)*(kon_cd3*R_CD4_A_CD3*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD4_A_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD4_A_CD3_TRGT_CD38_Br)
-    kf_CD4_A_CD3_MM_CD38 <- kcoll/(cd4_a_0*mm_0)*(kon_cd3*R_CD4_A_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
+    kf_CD4_A_CD3_MM_CD38 <- kcoll/(cd4_a_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_A_CD3*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
       R_CD4_A_CD3_tsAb - (koff_cd3 + koff_cd38)*S_CD4_A_CD3_MM_CD38_Br)
     kf_CD8_N_CD28_TRGT_CD38 <- kcoll/(cd8_n_0*trgt_0)*(kon_cd28*R_CD8_N_CD28*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD8_N_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD8_N_CD28_TRGT_CD38_Br)
-    kf_CD8_N_CD28_MM_CD38 <- kcoll/(cd8_n_0*mm_0)*(kon_cd28*R_CD8_N_CD28*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
+    kf_CD8_N_CD28_MM_CD38 <- kcoll/(cd8_n_0*rbase_myeloma_cells)*(kon_cd28*R_CD8_N_CD28*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
       R_CD8_N_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD8_N_CD28_MM_CD38_Br)
     kf_CD8_EM_CD28_TRGT_CD38 <- kcoll/(cd8_em_0*trgt_0)*(kon_cd28*R_CD8_EM_CD28*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD8_EM_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD8_EM_CD28_TRGT_CD38_Br)
-    kf_CD8_EM_CD28_MM_CD38 <- kcoll/(cd8_em_0*mm_0)*(kon_cd28*R_CD8_EM_CD28*R_MM_CD38_tsAb + kon_cd38*
+    kf_CD8_EM_CD28_MM_CD38 <- kcoll/(cd8_em_0*rbase_myeloma_cells)*(kon_cd28*R_CD8_EM_CD28*R_MM_CD38_tsAb + kon_cd38*
       R_MM_CD38*R_CD8_EM_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD8_EM_CD28_MM_CD38_Br)
     kf_CD8_A_CD28_TRGT_CD38 <- kcoll/(cd8_a_0*trgt_0)*(kon_cd28*R_CD8_A_CD28*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD8_A_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD8_A_CD28_TRGT_CD38_Br)
-    kf_CD8_A_CD28_MM_CD38 <- kcoll/(cd8_a_0*mm_0)*(kon_cd28*R_CD8_A_CD28*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
+    kf_CD8_A_CD28_MM_CD38 <- kcoll/(cd8_a_0*rbase_myeloma_cells)*(kon_cd28*R_CD8_A_CD28*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
       R_CD8_A_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD8_A_CD28_MM_CD38_Br)
     kf_CD4_N_CD28_TRGT_CD38 <- kcoll/(cd4_n_0*trgt_0)*(kon_cd28*R_CD4_N_CD28*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD4_N_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD4_N_CD28_TRGT_CD38_Br)
-    kf_CD4_N_CD28_MM_CD38 <- kcoll/(cd4_n_0*mm_0)*(kon_cd28*R_CD4_N_CD28*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
+    kf_CD4_N_CD28_MM_CD38 <- kcoll/(cd4_n_0*rbase_myeloma_cells)*(kon_cd28*R_CD4_N_CD28*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
       R_CD4_N_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD4_N_CD28_MM_CD38_Br)
     kf_CD4_EM_CD28_TRGT_CD38 <- kcoll/(cd4_em_0*trgt_0)*(kon_cd28*R_CD4_EM_CD28*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD4_EM_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD4_EM_CD28_TRGT_CD38_Br)
-    kf_CD4_EM_CD28_MM_CD38 <- kcoll/(cd4_em_0*mm_0)*(kon_cd28*R_CD4_EM_CD28*R_MM_CD38_tsAb + kon_cd38*
+    kf_CD4_EM_CD28_MM_CD38 <- kcoll/(cd4_em_0*rbase_myeloma_cells)*(kon_cd28*R_CD4_EM_CD28*R_MM_CD38_tsAb + kon_cd38*
       R_MM_CD38*R_CD4_EM_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD4_EM_CD28_MM_CD38_Br)
     kf_CD4_A_CD28_TRGT_CD38 <- kcoll/(cd4_a_0*trgt_0)*(kon_cd28*R_CD4_A_CD28*R_TRGT_CD38_tsAb + kon_cd38*
       R_TRGT_CD38*R_CD4_A_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD4_A_CD28_TRGT_CD38_Br)
-    kf_CD4_A_CD28_MM_CD38 <- kcoll/(cd4_a_0*mm_0)*(kon_cd28*R_CD4_A_CD28*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
+    kf_CD4_A_CD28_MM_CD38 <- kcoll/(cd4_a_0*rbase_myeloma_cells)*(kon_cd28*R_CD4_A_CD28*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*
       R_CD4_A_CD28_tsAb - (koff_cd28 + koff_cd38)*S_CD4_A_CD28_MM_CD38_Br)
-    kf_MM_CD28_TRGT_CD38 <- kcoll/(mm_0*trgt_0)*(kon_cd28*R_MM_CD28*R_TRGT_CD38_tsAb + kon_cd38*R_TRGT_CD38*
+    kf_MM_CD28_TRGT_CD38 <- kcoll/(rbase_myeloma_cells*trgt_0)*(kon_cd28*R_MM_CD28*R_TRGT_CD38_tsAb + kon_cd38*R_TRGT_CD38*
       R_MM_CD28_tsAb - (koff_cd28 + koff_cd38)*S_MM_CD28_TRGT_CD38_Br)
-    kf_MM_CD28_MM_CD38 <- kcoll/(mm_0*mm_0)*(kon_cd28*R_MM_CD28*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*R_MM_CD28_tsAb -
+    kf_MM_CD28_MM_CD38 <- kcoll/(rbase_myeloma_cells*rbase_myeloma_cells)*(kon_cd28*R_MM_CD28*R_MM_CD38_tsAb + kon_cd38*R_MM_CD38*R_MM_CD28_tsAb -
        (koff_cd28 + koff_cd38)*S_MM_CD28_MM_CD38_Br)
 
     # Bridge formation through each of the two drug arms of a synapse (generator
@@ -4992,7 +4962,7 @@ Abrams_2022_sar442257_qsp <- function() {
        koff_cd3*S_CD8_N_CD3_CD4_EM_CD28_Br)
     kb1_CD8_N_CD3_CD4_A_CD28 <- br_pers*kcoll*CD8_N*CD4_A/(cd8_n_0*cd4_a_0)*(kon_cd3*R_CD8_N_CD3*R_CD4_A_CD28_tsAb -
        koff_cd3*S_CD8_N_CD3_CD4_A_CD28_Br)
-    kb1_CD8_N_CD3_MM_CD28 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*mm_0)*(kon_cd3*R_CD8_N_CD3*R_MM_CD28_tsAb -
+    kb1_CD8_N_CD3_MM_CD28 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_N_CD3*R_MM_CD28_tsAb -
        koff_cd3*S_CD8_N_CD3_MM_CD28_Br)
     kb1_CD8_EM_CD3_CD8_N_CD28 <- br_pers*kcoll*CD8_EM*CD8_N/(cd8_em_0*cd8_n_0)*(kon_cd3*R_CD8_EM_CD3*
       R_CD8_N_CD28_tsAb - koff_cd3*S_CD8_EM_CD3_CD8_N_CD28_Br)
@@ -5006,7 +4976,7 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_EM_CD28_tsAb - koff_cd3*S_CD8_EM_CD3_CD4_EM_CD28_Br)
     kb1_CD8_EM_CD3_CD4_A_CD28 <- br_pers*kcoll*CD8_EM*CD4_A/(cd8_em_0*cd4_a_0)*(kon_cd3*R_CD8_EM_CD3*
       R_CD4_A_CD28_tsAb - koff_cd3*S_CD8_EM_CD3_CD4_A_CD28_Br)
-    kb1_CD8_EM_CD3_MM_CD28 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*mm_0)*(kon_cd3*R_CD8_EM_CD3*R_MM_CD28_tsAb -
+    kb1_CD8_EM_CD3_MM_CD28 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_EM_CD3*R_MM_CD28_tsAb -
        koff_cd3*S_CD8_EM_CD3_MM_CD28_Br)
     kb1_CD8_A_CD3_CD8_N_CD28 <- br_pers*kcoll*CD8_A*CD8_N/(cd8_a_0*cd8_n_0)*(kon_cd3*R_CD8_A_CD3*R_CD8_N_CD28_tsAb -
        koff_cd3*S_CD8_A_CD3_CD8_N_CD28_Br)
@@ -5020,7 +4990,7 @@ Abrams_2022_sar442257_qsp <- function() {
        koff_cd3*S_CD8_A_CD3_CD4_EM_CD28_Br)
     kb1_CD8_A_CD3_CD4_A_CD28 <- br_pers*kcoll*CD8_A*CD4_A/(cd8_a_0*cd4_a_0)*(kon_cd3*R_CD8_A_CD3*R_CD4_A_CD28_tsAb -
        koff_cd3*S_CD8_A_CD3_CD4_A_CD28_Br)
-    kb1_CD8_A_CD3_MM_CD28 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*mm_0)*(kon_cd3*R_CD8_A_CD3*R_MM_CD28_tsAb -
+    kb1_CD8_A_CD3_MM_CD28 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_A_CD3*R_MM_CD28_tsAb -
        koff_cd3*S_CD8_A_CD3_MM_CD28_Br)
     kb1_CD4_N_CD3_CD8_N_CD28 <- br_pers*kcoll*CD4_N*CD8_N/(cd4_n_0*cd8_n_0)*(kon_cd3*R_CD4_N_CD3*R_CD8_N_CD28_tsAb -
        koff_cd3*S_CD4_N_CD3_CD8_N_CD28_Br)
@@ -5034,7 +5004,7 @@ Abrams_2022_sar442257_qsp <- function() {
        koff_cd3*S_CD4_N_CD3_CD4_EM_CD28_Br)
     kb1_CD4_N_CD3_CD4_A_CD28 <- br_pers*kcoll*CD4_N*CD4_A/(cd4_n_0*cd4_a_0)*(kon_cd3*R_CD4_N_CD3*R_CD4_A_CD28_tsAb -
        koff_cd3*S_CD4_N_CD3_CD4_A_CD28_Br)
-    kb1_CD4_N_CD3_MM_CD28 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*mm_0)*(kon_cd3*R_CD4_N_CD3*R_MM_CD28_tsAb -
+    kb1_CD4_N_CD3_MM_CD28 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_N_CD3*R_MM_CD28_tsAb -
        koff_cd3*S_CD4_N_CD3_MM_CD28_Br)
     kb1_CD4_EM_CD3_CD8_N_CD28 <- br_pers*kcoll*CD4_EM*CD8_N/(cd4_em_0*cd8_n_0)*(kon_cd3*R_CD4_EM_CD3*
       R_CD8_N_CD28_tsAb - koff_cd3*S_CD4_EM_CD3_CD8_N_CD28_Br)
@@ -5048,7 +5018,7 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_EM_CD28_tsAb - koff_cd3*S_CD4_EM_CD3_CD4_EM_CD28_Br)
     kb1_CD4_EM_CD3_CD4_A_CD28 <- br_pers*kcoll*CD4_EM*CD4_A/(cd4_em_0*cd4_a_0)*(kon_cd3*R_CD4_EM_CD3*
       R_CD4_A_CD28_tsAb - koff_cd3*S_CD4_EM_CD3_CD4_A_CD28_Br)
-    kb1_CD4_EM_CD3_MM_CD28 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*mm_0)*(kon_cd3*R_CD4_EM_CD3*R_MM_CD28_tsAb -
+    kb1_CD4_EM_CD3_MM_CD28 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_EM_CD3*R_MM_CD28_tsAb -
        koff_cd3*S_CD4_EM_CD3_MM_CD28_Br)
     kb1_CD4_A_CD3_CD8_N_CD28 <- br_pers*kcoll*CD4_A*CD8_N/(cd4_a_0*cd8_n_0)*(kon_cd3*R_CD4_A_CD3*R_CD8_N_CD28_tsAb -
        koff_cd3*S_CD4_A_CD3_CD8_N_CD28_Br)
@@ -5062,59 +5032,59 @@ Abrams_2022_sar442257_qsp <- function() {
        koff_cd3*S_CD4_A_CD3_CD4_EM_CD28_Br)
     kb1_CD4_A_CD3_CD4_A_CD28 <- br_pers*kcoll*CD4_A*CD4_A/(cd4_a_0*cd4_a_0)*(kon_cd3*R_CD4_A_CD3*R_CD4_A_CD28_tsAb -
        koff_cd3*S_CD4_A_CD3_CD4_A_CD28_Br)
-    kb1_CD4_A_CD3_MM_CD28 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*mm_0)*(kon_cd3*R_CD4_A_CD3*R_MM_CD28_tsAb -
+    kb1_CD4_A_CD3_MM_CD28 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_A_CD3*R_MM_CD28_tsAb -
        koff_cd3*S_CD4_A_CD3_MM_CD28_Br)
     kb1_CD8_N_CD3_TRGT_CD38 <- br_pers*kcoll*CD8_N*TRGT/(cd8_n_0*trgt_0)*(kon_cd3*R_CD8_N_CD3*R_TRGT_CD38_tsAb -
        koff_cd3*S_CD8_N_CD3_TRGT_CD38_Br)
-    kb1_CD8_N_CD3_MM_CD38 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*mm_0)*(kon_cd3*R_CD8_N_CD3*R_MM_CD38_tsAb -
+    kb1_CD8_N_CD3_MM_CD38 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_N_CD3*R_MM_CD38_tsAb -
        koff_cd3*S_CD8_N_CD3_MM_CD38_Br)
     kb1_CD8_EM_CD3_TRGT_CD38 <- br_pers*kcoll*CD8_EM*TRGT/(cd8_em_0*trgt_0)*(kon_cd3*R_CD8_EM_CD3*R_TRGT_CD38_tsAb -
        koff_cd3*S_CD8_EM_CD3_TRGT_CD38_Br)
-    kb1_CD8_EM_CD3_MM_CD38 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*mm_0)*(kon_cd3*R_CD8_EM_CD3*R_MM_CD38_tsAb -
+    kb1_CD8_EM_CD3_MM_CD38 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_EM_CD3*R_MM_CD38_tsAb -
        koff_cd3*S_CD8_EM_CD3_MM_CD38_Br)
     kb1_CD8_A_CD3_TRGT_CD38 <- br_pers*kcoll*CD8_A*TRGT/(cd8_a_0*trgt_0)*(kon_cd3*R_CD8_A_CD3*R_TRGT_CD38_tsAb -
        koff_cd3*S_CD8_A_CD3_TRGT_CD38_Br)
-    kb1_CD8_A_CD3_MM_CD38 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*mm_0)*(kon_cd3*R_CD8_A_CD3*R_MM_CD38_tsAb -
+    kb1_CD8_A_CD3_MM_CD38 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*rbase_myeloma_cells)*(kon_cd3*R_CD8_A_CD3*R_MM_CD38_tsAb -
        koff_cd3*S_CD8_A_CD3_MM_CD38_Br)
     kb1_CD4_N_CD3_TRGT_CD38 <- br_pers*kcoll*CD4_N*TRGT/(cd4_n_0*trgt_0)*(kon_cd3*R_CD4_N_CD3*R_TRGT_CD38_tsAb -
        koff_cd3*S_CD4_N_CD3_TRGT_CD38_Br)
-    kb1_CD4_N_CD3_MM_CD38 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*mm_0)*(kon_cd3*R_CD4_N_CD3*R_MM_CD38_tsAb -
+    kb1_CD4_N_CD3_MM_CD38 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_N_CD3*R_MM_CD38_tsAb -
        koff_cd3*S_CD4_N_CD3_MM_CD38_Br)
     kb1_CD4_EM_CD3_TRGT_CD38 <- br_pers*kcoll*CD4_EM*TRGT/(cd4_em_0*trgt_0)*(kon_cd3*R_CD4_EM_CD3*R_TRGT_CD38_tsAb -
        koff_cd3*S_CD4_EM_CD3_TRGT_CD38_Br)
-    kb1_CD4_EM_CD3_MM_CD38 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*mm_0)*(kon_cd3*R_CD4_EM_CD3*R_MM_CD38_tsAb -
+    kb1_CD4_EM_CD3_MM_CD38 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_EM_CD3*R_MM_CD38_tsAb -
        koff_cd3*S_CD4_EM_CD3_MM_CD38_Br)
     kb1_CD4_A_CD3_TRGT_CD38 <- br_pers*kcoll*CD4_A*TRGT/(cd4_a_0*trgt_0)*(kon_cd3*R_CD4_A_CD3*R_TRGT_CD38_tsAb -
        koff_cd3*S_CD4_A_CD3_TRGT_CD38_Br)
-    kb1_CD4_A_CD3_MM_CD38 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*mm_0)*(kon_cd3*R_CD4_A_CD3*R_MM_CD38_tsAb -
+    kb1_CD4_A_CD3_MM_CD38 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*rbase_myeloma_cells)*(kon_cd3*R_CD4_A_CD3*R_MM_CD38_tsAb -
        koff_cd3*S_CD4_A_CD3_MM_CD38_Br)
     kb1_CD8_N_CD28_TRGT_CD38 <- br_pers*kcoll*CD8_N*TRGT/(cd8_n_0*trgt_0)*(kon_cd28*R_CD8_N_CD28*R_TRGT_CD38_tsAb -
        koff_cd28*S_CD8_N_CD28_TRGT_CD38_Br)
-    kb1_CD8_N_CD28_MM_CD38 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*mm_0)*(kon_cd28*R_CD8_N_CD28*R_MM_CD38_tsAb -
+    kb1_CD8_N_CD28_MM_CD38 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*rbase_myeloma_cells)*(kon_cd28*R_CD8_N_CD28*R_MM_CD38_tsAb -
        koff_cd28*S_CD8_N_CD28_MM_CD38_Br)
     kb1_CD8_EM_CD28_TRGT_CD38 <- br_pers*kcoll*CD8_EM*TRGT/(cd8_em_0*trgt_0)*(kon_cd28*R_CD8_EM_CD28*
       R_TRGT_CD38_tsAb - koff_cd28*S_CD8_EM_CD28_TRGT_CD38_Br)
-    kb1_CD8_EM_CD28_MM_CD38 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*mm_0)*(kon_cd28*R_CD8_EM_CD28*R_MM_CD38_tsAb -
+    kb1_CD8_EM_CD28_MM_CD38 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*rbase_myeloma_cells)*(kon_cd28*R_CD8_EM_CD28*R_MM_CD38_tsAb -
        koff_cd28*S_CD8_EM_CD28_MM_CD38_Br)
     kb1_CD8_A_CD28_TRGT_CD38 <- br_pers*kcoll*CD8_A*TRGT/(cd8_a_0*trgt_0)*(kon_cd28*R_CD8_A_CD28*R_TRGT_CD38_tsAb -
        koff_cd28*S_CD8_A_CD28_TRGT_CD38_Br)
-    kb1_CD8_A_CD28_MM_CD38 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*mm_0)*(kon_cd28*R_CD8_A_CD28*R_MM_CD38_tsAb -
+    kb1_CD8_A_CD28_MM_CD38 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*rbase_myeloma_cells)*(kon_cd28*R_CD8_A_CD28*R_MM_CD38_tsAb -
        koff_cd28*S_CD8_A_CD28_MM_CD38_Br)
     kb1_CD4_N_CD28_TRGT_CD38 <- br_pers*kcoll*CD4_N*TRGT/(cd4_n_0*trgt_0)*(kon_cd28*R_CD4_N_CD28*R_TRGT_CD38_tsAb -
        koff_cd28*S_CD4_N_CD28_TRGT_CD38_Br)
-    kb1_CD4_N_CD28_MM_CD38 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*mm_0)*(kon_cd28*R_CD4_N_CD28*R_MM_CD38_tsAb -
+    kb1_CD4_N_CD28_MM_CD38 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*rbase_myeloma_cells)*(kon_cd28*R_CD4_N_CD28*R_MM_CD38_tsAb -
        koff_cd28*S_CD4_N_CD28_MM_CD38_Br)
     kb1_CD4_EM_CD28_TRGT_CD38 <- br_pers*kcoll*CD4_EM*TRGT/(cd4_em_0*trgt_0)*(kon_cd28*R_CD4_EM_CD28*
       R_TRGT_CD38_tsAb - koff_cd28*S_CD4_EM_CD28_TRGT_CD38_Br)
-    kb1_CD4_EM_CD28_MM_CD38 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*mm_0)*(kon_cd28*R_CD4_EM_CD28*R_MM_CD38_tsAb -
+    kb1_CD4_EM_CD28_MM_CD38 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*rbase_myeloma_cells)*(kon_cd28*R_CD4_EM_CD28*R_MM_CD38_tsAb -
        koff_cd28*S_CD4_EM_CD28_MM_CD38_Br)
     kb1_CD4_A_CD28_TRGT_CD38 <- br_pers*kcoll*CD4_A*TRGT/(cd4_a_0*trgt_0)*(kon_cd28*R_CD4_A_CD28*R_TRGT_CD38_tsAb -
        koff_cd28*S_CD4_A_CD28_TRGT_CD38_Br)
-    kb1_CD4_A_CD28_MM_CD38 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*mm_0)*(kon_cd28*R_CD4_A_CD28*R_MM_CD38_tsAb -
+    kb1_CD4_A_CD28_MM_CD38 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*rbase_myeloma_cells)*(kon_cd28*R_CD4_A_CD28*R_MM_CD38_tsAb -
        koff_cd28*S_CD4_A_CD28_MM_CD38_Br)
-    kb1_MM_CD28_TRGT_CD38 <- br_pers*kcoll*MM*TRGT/(mm_0*trgt_0)*(kon_cd28*R_MM_CD28*R_TRGT_CD38_tsAb -
+    kb1_MM_CD28_TRGT_CD38 <- br_pers*kcoll*MM*TRGT/(rbase_myeloma_cells*trgt_0)*(kon_cd28*R_MM_CD28*R_TRGT_CD38_tsAb -
        koff_cd28*S_MM_CD28_TRGT_CD38_Br)
-    kb1_MM_CD28_MM_CD38 <- br_pers*kcoll*MM*MM/(mm_0*mm_0)*(kon_cd28*R_MM_CD28*R_MM_CD38_tsAb - koff_cd28*
+    kb1_MM_CD28_MM_CD38 <- br_pers*kcoll*MM*MM/(rbase_myeloma_cells*rbase_myeloma_cells)*(kon_cd28*R_MM_CD28*R_MM_CD38_tsAb - koff_cd28*
       S_MM_CD28_MM_CD38_Br)
     kb2_CD8_N_CD3_CD8_N_CD28 <- br_pers*kcoll*CD8_N*CD8_N/(cd8_n_0*cd8_n_0)*(kon_cd28*R_CD8_N_CD28*R_CD8_N_CD3_tsAb -
        koff_cd28*S_CD8_N_CD3_CD8_N_CD28_Br)
@@ -5128,7 +5098,7 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD8_N_CD3_tsAb - koff_cd28*S_CD8_N_CD3_CD4_EM_CD28_Br)
     kb2_CD8_N_CD3_CD4_A_CD28 <- br_pers*kcoll*CD8_N*CD4_A/(cd8_n_0*cd4_a_0)*(kon_cd28*R_CD4_A_CD28*R_CD8_N_CD3_tsAb -
        koff_cd28*S_CD8_N_CD3_CD4_A_CD28_Br)
-    kb2_CD8_N_CD3_MM_CD28 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*mm_0)*(kon_cd28*R_MM_CD28*R_CD8_N_CD3_tsAb -
+    kb2_CD8_N_CD3_MM_CD28 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*rbase_myeloma_cells)*(kon_cd28*R_MM_CD28*R_CD8_N_CD3_tsAb -
        koff_cd28*S_CD8_N_CD3_MM_CD28_Br)
     kb2_CD8_EM_CD3_CD8_N_CD28 <- br_pers*kcoll*CD8_EM*CD8_N/(cd8_em_0*cd8_n_0)*(kon_cd28*R_CD8_N_CD28*
       R_CD8_EM_CD3_tsAb - koff_cd28*S_CD8_EM_CD3_CD8_N_CD28_Br)
@@ -5142,7 +5112,7 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD8_EM_CD3_tsAb - koff_cd28*S_CD8_EM_CD3_CD4_EM_CD28_Br)
     kb2_CD8_EM_CD3_CD4_A_CD28 <- br_pers*kcoll*CD8_EM*CD4_A/(cd8_em_0*cd4_a_0)*(kon_cd28*R_CD4_A_CD28*
       R_CD8_EM_CD3_tsAb - koff_cd28*S_CD8_EM_CD3_CD4_A_CD28_Br)
-    kb2_CD8_EM_CD3_MM_CD28 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*mm_0)*(kon_cd28*R_MM_CD28*R_CD8_EM_CD3_tsAb -
+    kb2_CD8_EM_CD3_MM_CD28 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*rbase_myeloma_cells)*(kon_cd28*R_MM_CD28*R_CD8_EM_CD3_tsAb -
        koff_cd28*S_CD8_EM_CD3_MM_CD28_Br)
     kb2_CD8_A_CD3_CD8_N_CD28 <- br_pers*kcoll*CD8_A*CD8_N/(cd8_a_0*cd8_n_0)*(kon_cd28*R_CD8_N_CD28*R_CD8_A_CD3_tsAb -
        koff_cd28*S_CD8_A_CD3_CD8_N_CD28_Br)
@@ -5156,7 +5126,7 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD8_A_CD3_tsAb - koff_cd28*S_CD8_A_CD3_CD4_EM_CD28_Br)
     kb2_CD8_A_CD3_CD4_A_CD28 <- br_pers*kcoll*CD8_A*CD4_A/(cd8_a_0*cd4_a_0)*(kon_cd28*R_CD4_A_CD28*R_CD8_A_CD3_tsAb -
        koff_cd28*S_CD8_A_CD3_CD4_A_CD28_Br)
-    kb2_CD8_A_CD3_MM_CD28 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*mm_0)*(kon_cd28*R_MM_CD28*R_CD8_A_CD3_tsAb -
+    kb2_CD8_A_CD3_MM_CD28 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*rbase_myeloma_cells)*(kon_cd28*R_MM_CD28*R_CD8_A_CD3_tsAb -
        koff_cd28*S_CD8_A_CD3_MM_CD28_Br)
     kb2_CD4_N_CD3_CD8_N_CD28 <- br_pers*kcoll*CD4_N*CD8_N/(cd4_n_0*cd8_n_0)*(kon_cd28*R_CD8_N_CD28*R_CD4_N_CD3_tsAb -
        koff_cd28*S_CD4_N_CD3_CD8_N_CD28_Br)
@@ -5170,7 +5140,7 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_N_CD3_tsAb - koff_cd28*S_CD4_N_CD3_CD4_EM_CD28_Br)
     kb2_CD4_N_CD3_CD4_A_CD28 <- br_pers*kcoll*CD4_N*CD4_A/(cd4_n_0*cd4_a_0)*(kon_cd28*R_CD4_A_CD28*R_CD4_N_CD3_tsAb -
        koff_cd28*S_CD4_N_CD3_CD4_A_CD28_Br)
-    kb2_CD4_N_CD3_MM_CD28 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*mm_0)*(kon_cd28*R_MM_CD28*R_CD4_N_CD3_tsAb -
+    kb2_CD4_N_CD3_MM_CD28 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*rbase_myeloma_cells)*(kon_cd28*R_MM_CD28*R_CD4_N_CD3_tsAb -
        koff_cd28*S_CD4_N_CD3_MM_CD28_Br)
     kb2_CD4_EM_CD3_CD8_N_CD28 <- br_pers*kcoll*CD4_EM*CD8_N/(cd4_em_0*cd8_n_0)*(kon_cd28*R_CD8_N_CD28*
       R_CD4_EM_CD3_tsAb - koff_cd28*S_CD4_EM_CD3_CD8_N_CD28_Br)
@@ -5184,7 +5154,7 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_EM_CD3_tsAb - koff_cd28*S_CD4_EM_CD3_CD4_EM_CD28_Br)
     kb2_CD4_EM_CD3_CD4_A_CD28 <- br_pers*kcoll*CD4_EM*CD4_A/(cd4_em_0*cd4_a_0)*(kon_cd28*R_CD4_A_CD28*
       R_CD4_EM_CD3_tsAb - koff_cd28*S_CD4_EM_CD3_CD4_A_CD28_Br)
-    kb2_CD4_EM_CD3_MM_CD28 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*mm_0)*(kon_cd28*R_MM_CD28*R_CD4_EM_CD3_tsAb -
+    kb2_CD4_EM_CD3_MM_CD28 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*rbase_myeloma_cells)*(kon_cd28*R_MM_CD28*R_CD4_EM_CD3_tsAb -
        koff_cd28*S_CD4_EM_CD3_MM_CD28_Br)
     kb2_CD4_A_CD3_CD8_N_CD28 <- br_pers*kcoll*CD4_A*CD8_N/(cd4_a_0*cd8_n_0)*(kon_cd28*R_CD8_N_CD28*R_CD4_A_CD3_tsAb -
        koff_cd28*S_CD4_A_CD3_CD8_N_CD28_Br)
@@ -5198,59 +5168,59 @@ Abrams_2022_sar442257_qsp <- function() {
       R_CD4_A_CD3_tsAb - koff_cd28*S_CD4_A_CD3_CD4_EM_CD28_Br)
     kb2_CD4_A_CD3_CD4_A_CD28 <- br_pers*kcoll*CD4_A*CD4_A/(cd4_a_0*cd4_a_0)*(kon_cd28*R_CD4_A_CD28*R_CD4_A_CD3_tsAb -
        koff_cd28*S_CD4_A_CD3_CD4_A_CD28_Br)
-    kb2_CD4_A_CD3_MM_CD28 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*mm_0)*(kon_cd28*R_MM_CD28*R_CD4_A_CD3_tsAb -
+    kb2_CD4_A_CD3_MM_CD28 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*rbase_myeloma_cells)*(kon_cd28*R_MM_CD28*R_CD4_A_CD3_tsAb -
        koff_cd28*S_CD4_A_CD3_MM_CD28_Br)
     kb2_CD8_N_CD3_TRGT_CD38 <- br_pers*kcoll*CD8_N*TRGT/(cd8_n_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD8_N_CD3_tsAb -
        koff_cd38*S_CD8_N_CD3_TRGT_CD38_Br)
-    kb2_CD8_N_CD3_MM_CD38 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD8_N_CD3_tsAb -
+    kb2_CD8_N_CD3_MM_CD38 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD8_N_CD3_tsAb -
        koff_cd38*S_CD8_N_CD3_MM_CD38_Br)
     kb2_CD8_EM_CD3_TRGT_CD38 <- br_pers*kcoll*CD8_EM*TRGT/(cd8_em_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD8_EM_CD3_tsAb -
        koff_cd38*S_CD8_EM_CD3_TRGT_CD38_Br)
-    kb2_CD8_EM_CD3_MM_CD38 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD8_EM_CD3_tsAb -
+    kb2_CD8_EM_CD3_MM_CD38 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD8_EM_CD3_tsAb -
        koff_cd38*S_CD8_EM_CD3_MM_CD38_Br)
     kb2_CD8_A_CD3_TRGT_CD38 <- br_pers*kcoll*CD8_A*TRGT/(cd8_a_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD8_A_CD3_tsAb -
        koff_cd38*S_CD8_A_CD3_TRGT_CD38_Br)
-    kb2_CD8_A_CD3_MM_CD38 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD8_A_CD3_tsAb -
+    kb2_CD8_A_CD3_MM_CD38 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD8_A_CD3_tsAb -
        koff_cd38*S_CD8_A_CD3_MM_CD38_Br)
     kb2_CD4_N_CD3_TRGT_CD38 <- br_pers*kcoll*CD4_N*TRGT/(cd4_n_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD4_N_CD3_tsAb -
        koff_cd38*S_CD4_N_CD3_TRGT_CD38_Br)
-    kb2_CD4_N_CD3_MM_CD38 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD4_N_CD3_tsAb -
+    kb2_CD4_N_CD3_MM_CD38 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD4_N_CD3_tsAb -
        koff_cd38*S_CD4_N_CD3_MM_CD38_Br)
     kb2_CD4_EM_CD3_TRGT_CD38 <- br_pers*kcoll*CD4_EM*TRGT/(cd4_em_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD4_EM_CD3_tsAb -
        koff_cd38*S_CD4_EM_CD3_TRGT_CD38_Br)
-    kb2_CD4_EM_CD3_MM_CD38 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD4_EM_CD3_tsAb -
+    kb2_CD4_EM_CD3_MM_CD38 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD4_EM_CD3_tsAb -
        koff_cd38*S_CD4_EM_CD3_MM_CD38_Br)
     kb2_CD4_A_CD3_TRGT_CD38 <- br_pers*kcoll*CD4_A*TRGT/(cd4_a_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD4_A_CD3_tsAb -
        koff_cd38*S_CD4_A_CD3_TRGT_CD38_Br)
-    kb2_CD4_A_CD3_MM_CD38 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD4_A_CD3_tsAb -
+    kb2_CD4_A_CD3_MM_CD38 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD4_A_CD3_tsAb -
        koff_cd38*S_CD4_A_CD3_MM_CD38_Br)
     kb2_CD8_N_CD28_TRGT_CD38 <- br_pers*kcoll*CD8_N*TRGT/(cd8_n_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD8_N_CD28_tsAb -
        koff_cd38*S_CD8_N_CD28_TRGT_CD38_Br)
-    kb2_CD8_N_CD28_MM_CD38 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD8_N_CD28_tsAb -
+    kb2_CD8_N_CD28_MM_CD38 <- br_pers*kcoll*CD8_N*MM/(cd8_n_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD8_N_CD28_tsAb -
        koff_cd38*S_CD8_N_CD28_MM_CD38_Br)
     kb2_CD8_EM_CD28_TRGT_CD38 <- br_pers*kcoll*CD8_EM*TRGT/(cd8_em_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD8_EM_CD28_tsAb -
        koff_cd38*S_CD8_EM_CD28_TRGT_CD38_Br)
-    kb2_CD8_EM_CD28_MM_CD38 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD8_EM_CD28_tsAb -
+    kb2_CD8_EM_CD28_MM_CD38 <- br_pers*kcoll*CD8_EM*MM/(cd8_em_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD8_EM_CD28_tsAb -
        koff_cd38*S_CD8_EM_CD28_MM_CD38_Br)
     kb2_CD8_A_CD28_TRGT_CD38 <- br_pers*kcoll*CD8_A*TRGT/(cd8_a_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD8_A_CD28_tsAb -
        koff_cd38*S_CD8_A_CD28_TRGT_CD38_Br)
-    kb2_CD8_A_CD28_MM_CD38 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD8_A_CD28_tsAb -
+    kb2_CD8_A_CD28_MM_CD38 <- br_pers*kcoll*CD8_A*MM/(cd8_a_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD8_A_CD28_tsAb -
        koff_cd38*S_CD8_A_CD28_MM_CD38_Br)
     kb2_CD4_N_CD28_TRGT_CD38 <- br_pers*kcoll*CD4_N*TRGT/(cd4_n_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD4_N_CD28_tsAb -
        koff_cd38*S_CD4_N_CD28_TRGT_CD38_Br)
-    kb2_CD4_N_CD28_MM_CD38 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD4_N_CD28_tsAb -
+    kb2_CD4_N_CD28_MM_CD38 <- br_pers*kcoll*CD4_N*MM/(cd4_n_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD4_N_CD28_tsAb -
        koff_cd38*S_CD4_N_CD28_MM_CD38_Br)
     kb2_CD4_EM_CD28_TRGT_CD38 <- br_pers*kcoll*CD4_EM*TRGT/(cd4_em_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD4_EM_CD28_tsAb -
        koff_cd38*S_CD4_EM_CD28_TRGT_CD38_Br)
-    kb2_CD4_EM_CD28_MM_CD38 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD4_EM_CD28_tsAb -
+    kb2_CD4_EM_CD28_MM_CD38 <- br_pers*kcoll*CD4_EM*MM/(cd4_em_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD4_EM_CD28_tsAb -
        koff_cd38*S_CD4_EM_CD28_MM_CD38_Br)
     kb2_CD4_A_CD28_TRGT_CD38 <- br_pers*kcoll*CD4_A*TRGT/(cd4_a_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_CD4_A_CD28_tsAb -
        koff_cd38*S_CD4_A_CD28_TRGT_CD38_Br)
-    kb2_CD4_A_CD28_MM_CD38 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*mm_0)*(kon_cd38*R_MM_CD38*R_CD4_A_CD28_tsAb -
+    kb2_CD4_A_CD28_MM_CD38 <- br_pers*kcoll*CD4_A*MM/(cd4_a_0*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_CD4_A_CD28_tsAb -
        koff_cd38*S_CD4_A_CD28_MM_CD38_Br)
-    kb2_MM_CD28_TRGT_CD38 <- br_pers*kcoll*MM*TRGT/(mm_0*trgt_0)*(kon_cd38*R_TRGT_CD38*R_MM_CD28_tsAb -
+    kb2_MM_CD28_TRGT_CD38 <- br_pers*kcoll*MM*TRGT/(rbase_myeloma_cells*trgt_0)*(kon_cd38*R_TRGT_CD38*R_MM_CD28_tsAb -
        koff_cd38*S_MM_CD28_TRGT_CD38_Br)
-    kb2_MM_CD28_MM_CD38 <- br_pers*kcoll*MM*MM/(mm_0*mm_0)*(kon_cd38*R_MM_CD38*R_MM_CD28_tsAb - koff_cd38*
+    kb2_MM_CD28_MM_CD38 <- br_pers*kcoll*MM*MM/(rbase_myeloma_cells*rbase_myeloma_cells)*(kon_cd38*R_MM_CD38*R_MM_CD28_tsAb - koff_cd38*
       S_MM_CD28_MM_CD38_Br)
 
     # Naive T-cell activation rate in synapse (Methods: AND gate of Michaelis-Menten
@@ -8706,7 +8676,7 @@ Abrams_2022_sar442257_qsp <- function() {
     R_sCD38_CD38(0) <- bl_scd38
 
     # Outputs. Free drug concentration in nM.
-    Cc <- tsAb / (vol * 6.02214076e14)
+    Cc <- tsAb / (v_well * 6.02214076e14)
     # Total MM cells, free plus synapsed (an MM-MM synapse holds two).
     mm_total <- MM + S_CD4_A_CD28_MM_CD38 + S_CD4_A_CD3_MM_CD28 + S_CD4_A_CD3_MM_CD38 +
       S_CD4_EM_CD28_MM_CD38 + S_CD4_EM_CD3_MM_CD28 + S_CD4_EM_CD3_MM_CD38 + S_CD4_N_CD28_MM_CD38 +

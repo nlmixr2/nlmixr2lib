@@ -9,7 +9,7 @@ Denti_2010_glucoseMinimal <- function() {
   )
   vignette <- "Denti_2010_glucoseMinimal"
   paper_specific_compartments <- c("insulin_action")
-  paper_specific_parameters <- c("linsulin_sensitivity")
+  paper_specific_parameters <- c("linsulin_sensitivity", "lglucose_effectiveness")
 
   units <- list(
     time = "min",
@@ -141,9 +141,9 @@ Denti_2010_glucoseMinimal <- function() {
     # reference category; the female typical value is recovered via cov_sexf_vd.
 
     lvd <- log(1.70)         ; label("Apparent glucose volume per body mass, male reference (dL/kg)")    # Denti 2010 Table 5 (theta_VOL = 1.70 dL/kg for males; 1% RSE)
-    lsg <- log(0.0192)       ; label("Glucose effectiveness reference (1/min)")                          # Denti 2010 Table 5 (theta_SG = 0.0192 1/min; 2% RSE)
+    lglucose_effectiveness <- log(0.0192)       ; label("Glucose effectiveness reference (1/min)")                          # Denti 2010 Table 5 (theta_SG = 0.0192 1/min; 2% RSE)
     linsulin_sensitivity <- log(5.83e-5)      ; label("Insulin sensitivity reference (L/(min/(pmol/L)))")             # Denti 2010 Table 5 (theta_SI = 5.83e-5 L/(min*pmol); 5% RSE)
-    lp2 <- log(0.0254)       ; label("Insulin-action rate-constant reference (1/min)")                   # Denti 2010 Table 5 (theta_P2 = 0.0254 1/min; 5% RSE)
+    lkdecay_insulin_action <- log(0.0254)       ; label("Insulin-action rate-constant reference (1/min)")                   # Denti 2010 Table 5 (theta_P2 = 0.0254 1/min; 5% RSE)
 
     # ----- Covariate effects (Denti 2010 Table 5) -----
     # All effects are log-scale slopes applied to mean-centred covariate deviations:
@@ -164,8 +164,8 @@ Denti_2010_glucoseMinimal <- function() {
     cov_insbl_insulin_sensitivity   <- -0.0282   ; label("Effect of (INS_BL - 26.98 pmol/L) on lsi (1/(pmol/L))")                                                # Denti 2010 Table 5 (theta_SI~IBSL = -0.0282; 11% RSE)
 
     # P2 covariate effects: age, basal insulin.
-    cov_age_p2     <- -0.0110   ; label("Effect of (AGE - 55.53 yr) on lp2 (1/year)")                               # Denti 2010 Table 5 (theta_P2~AGE = -0.0110; 17% RSE)
-    cov_insbl_p2   <- -0.0150   ; label("Effect of (INS_BL - 26.98 pmol/L) on lp2 (1/(pmol/L))")                        # Denti 2010 Table 5 (theta_P2~IBSL = -0.0150; 25% RSE)
+    cov_age_kdecay_insulin_action     <- -0.0110   ; label("Effect of (AGE - 55.53 yr) on lp2 (1/year)")                               # Denti 2010 Table 5 (theta_P2~AGE = -0.0110; 17% RSE)
+    cov_insbl_kdecay_insulin_action   <- -0.0150   ; label("Effect of (INS_BL - 26.98 pmol/L) on lp2 (1/(pmol/L))")                        # Denti 2010 Table 5 (theta_P2~IBSL = -0.0150; 25% RSE)
 
     # ----- Inter-individual variability (Denti 2010 Table 5 covariate-model omegas) -----
     # The paper prints omega x 100. Results, paragraph introducing Table 5: "we reported the values
@@ -183,8 +183,8 @@ Denti_2010_glucoseMinimal <- function() {
     # Before 2026-10 this file used log(1 + CV^2) (SG 0.04313, VOL 0.01075,
     # SI 0.20337, P2 0.13399); see the vignette Errata.
 
-    etalsg + etalvd ~ c(0.0441, -0.017013, 0.010816)       # Denti 2010 Table 5: omega_SG = 21.0%, omega_VOL = 10.4% (omega x 100), rho_SG_VOL = -0.779
-    etalinsulin_sensitivity + etalp2 ~ c(0.225625, 0.157702, 0.143641)      # Denti 2010 Table 5: omega_SI = 47.5%, omega_P2 = 37.9% (omega x 100), rho_SI_P2 = 0.876
+    etalglucose_effectiveness + etalvd ~ c(0.0441, -0.017013, 0.010816)       # Denti 2010 Table 5: omega_SG = 21.0%, omega_VOL = 10.4% (omega x 100), rho_SG_VOL = -0.779
+    etalinsulin_sensitivity + etalkdecay_insulin_action ~ c(0.225625, 0.157702, 0.143641)      # Denti 2010 Table 5: omega_SI = 47.5%, omega_P2 = 37.9% (omega x 100), rho_SI_P2 = 0.876
 
     # ----- Residual error (Denti 2010 Table 5 covariate model) -----
     # Combined proportional + additive form per Methods p. E952:
@@ -214,16 +214,16 @@ Denti_2010_glucoseMinimal <- function() {
               + cov_bodyfat_vd * (BODYFAT_PCT - 32.39)
               + cov_fpg_vd     * (FPG - 91.34))
 
-    sg <- exp(lsg + etalsg)
+    glucose_effectiveness <- exp(lglucose_effectiveness + etalglucose_effectiveness)
 
     insulin_sensitivity <- exp(linsulin_sensitivity + etalinsulin_sensitivity
               + cov_age_insulin_sensitivity   * (AGE - 55.53)
               + cov_vaf_insulin_sensitivity   * (VISCERAL_ABDOMINAL_FAT - 141.8)
               + cov_insbl_insulin_sensitivity * (INS_BL - 26.98))
 
-    p2 <- exp(lp2 + etalp2
-              + cov_age_p2   * (AGE - 55.53)
-              + cov_insbl_p2 * (INS_BL - 26.98))
+    kdecay_insulin_action <- exp(lkdecay_insulin_action + etalkdecay_insulin_action
+              + cov_age_kdecay_insulin_action   * (AGE - 55.53)
+              + cov_insbl_kdecay_insulin_action * (INS_BL - 26.98))
 
     # ----- Bergman glucose minimal model -----
     # Denti 2010 Methods p. E951, equations for the glucose minimal model
@@ -243,8 +243,8 @@ Denti_2010_glucoseMinimal <- function() {
     # declared via paper_specific_compartments above). It drives the dynamic
     # insulin-dependent glucose clearance (sg + insulin_action) * central.
 
-    d/dt(central)        <- sg * FPG * vd - (sg + insulin_action) * central
-    d/dt(insulin_action) <- -p2 * insulin_action + p2 * insulin_sensitivity * (INS - INS_BL)
+    d/dt(central)        <- glucose_effectiveness * FPG * vd - (glucose_effectiveness + insulin_action) * central
+    d/dt(insulin_action) <- -kdecay_insulin_action * insulin_action + kdecay_insulin_action * insulin_sensitivity * (INS - INS_BL)
 
     # Steady-state initial conditions before the IVGTT bolus.
     central(0)        <- FPG * vd

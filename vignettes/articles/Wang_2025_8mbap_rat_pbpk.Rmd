@@ -86,7 +86,7 @@ model parameters and structural equations.
 | `lkbile` (`Kb`), `k_bile_3oh8mbap` (`Kc`) | log(1) (1/h), 1 /h | Methods & Suppl. 1 (assumed biliary excretion rate) |
 | `lpc_fat`, `lpc_liver`, `lpc_lung`, `lpc_rapidly_perfused`, `lpc_slowly_perfused` | log(434.55, 12.85, 14.65, 12.85, 7.13) | Table 2 & Suppl. 1 (8-MBaP partition coefficients; Berezhkovskiy 2004) |
 | `lkp_*_3oh8mbap` (fat, liver, lung, rapid, slow) | log(392.83, 12.55, 14.31, 12.55, 6.98) | Table 2 & Suppl. 1 (3-OH-8-MBaP partition coefficients; Berezhkovskiy 2004) |
-| `mppgl`, `msl` | 45 mg/g, 125 mg/g | Methods & Suppl. 1 (Houston and Galetin 2008) |
+| `mppgl`, `s9pgl` | 45 mg/g, 125 mg/g | Methods & Suppl. 1 (Houston and Galetin 2008) |
 | `vmax_hydroxylation`, `km_hydroxylation` (8-MBaP -> 3-OH-8-MBaP) | 0.07 nmol/min/mg, 12 uM | Table 1 & Suppl. 1 (`Km1 = 12` in code vs `11.55` in Table 1) |
 | `vmax_other_metabolites`, `km_other_metabolites` (8-MBaP -> other metabolites) | 0.43 nmol/min/mg, 8 uM | Table 1 & Suppl. 1 (`Km2 = 8` in code vs `8.07` in Table 1) |
 | `vmax_sulfation`, `km_sulfation` (3-OH-8-MBaP sulfation) | 0.15 nmol/min/mg, 26 uM | Table 1 & Suppl. 1 (`Km3 = 26` in code vs `26.07` in Table 1) |
@@ -356,7 +356,7 @@ sens_params <- c(
   "Km1"         = "km_hydroxylation",
   "VMax2c"      = "vmax_other_metabolites",
   "Km2"         = "km_other_metabolites",
-  "MSL"         = "msl",
+  "MSL"         = "s9pgl",
   "VMax4c"      = "vmax_glucuronidation",
   "Km4"         = "km_glucuronidation",
   "fub3OH8MBaP" = "fu_blood_3oh8mbap"

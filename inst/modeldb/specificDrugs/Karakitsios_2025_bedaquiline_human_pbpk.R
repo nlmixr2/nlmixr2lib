@@ -44,7 +44,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     "ph_lesion_iw",
     "lrate_macrophage",
     "lrate_foamy",
-    "lkcas",
+    "lkdiffusion_caseum",
     "fni_iw_macrophage",
     "flys_cell",
     "ratio_cas1",
@@ -205,10 +205,10 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # =====================================================================
     q_lung        <- fixed(356000) ; label("Lung blood flow rate Qlung (mL/h)")                   # Table S3 human blood flow rate = 356000 mL/h
     sa_cells     <- fixed(960000) ; label("Surface area of lung cells SAcells (cm^2)")           # Table S3 human surface area lung cells = 960000 cm^2 (Stone 1992)
-    v_pb         <- fixed(101.2)  ; label("Volume of pulmonary blood VPB (mL)")                  # Table S3 human volume of pulmonary blood = 101.2 mL (Gill 2016; 80.7 kg human)
-    v_ew         <- fixed(89.2)   ; label("Volume of lung extracellular water VEW (mL)")         # Table S3 human volume of EW = 89.2 mL
+    v_pulmonary_blood         <- fixed(101.2)  ; label("Volume of pulmonary blood VPB (mL)")                  # Table S3 human volume of pulmonary blood = 101.2 mL (Gill 2016; 80.7 kg human)
+    v_lung_extracellular_water         <- fixed(89.2)   ; label("Volume of lung extracellular water VEW (mL)")         # Table S3 human volume of EW = 89.2 mL
     v_lysosome   <- fixed(5.47)   ; label("Volume of lung lysosomes VLYS (mL)")                  # Table S3 human volume of lysosomes = 5.47 mL (1% of a 547 mL total lung volume)
-    v_iw         <- fixed(351)    ; label("Volume of lung intracellular water VIW (mL)")         # Table S3 human volume of IW = 351 mL
+    v_lung_intracellular_water         <- fixed(351)    ; label("Volume of lung intracellular water VIW (mL)")         # Table S3 human volume of IW = 351 mL
     ph_plasma    <- fixed(7.4)    ; label("Plasma pH (unitless)")                                # Table S3 human pH_plasma = 7.4
     ph_ew        <- fixed(7.4)    ; label("Lung extracellular-water pH (unitless)")              # Table S3 human pH_EW = 7.4
     ph_iw        <- fixed(6.69)   ; label("Lung intracellular-water pH (unitless)")              # Table S3 human pH_IW = 6.69 (Simcyp 2023)
@@ -236,7 +236,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     lrate_foamy      <- fixed(log(5.78e3))    ; label("Foamy-macrophage permeation rate constant rate_fmphi; log (1/h)") # Table S13 rate_fmphi = 5.78E+3 1/h, fitted in Kramnik mice and kept constant across species
     lkp_foamy        <- fixed(log(1.44e6))    ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi (unitless)")   # Table S13 Kpfmphi/(fuIW*fniIW) = 1.44E+6, with fuIW = fniIW = 1
     lkp_caseum       <- fixed(log(0.71))      ; label("Caseum-1 : outer-caseum partition KpCaseum; log (unitless)")      # Table S13 KpCaseum = 0.71
-    lkcas            <- fixed(log(0.25))      ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")     # Table S13 kcas = 0.25
+    lkdiffusion_caseum            <- fixed(log(0.25))      ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")     # Table S13 kcas = 0.25
     h_caseum         <- fixed(0.75)           ; label("Heterogeneity exponent h of the fractal caseum diffusion (unitless)")        # Table S13 h = 0.75; equation (S15) requires 0 <= h <= 1
 
     fu_iw_macrophage  <- fixed(1.0) ; label("Unbound fraction in macrophage cytosol fuIW(mphi) (fraction)")     # Supporting Information: "a fixed value of 1 was used for fuIW(mphi), fniIW(mphi), fuIW(fmphi) and fniIW(fmphi)"
@@ -304,7 +304,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     rate_foamy      <- exp(lrate_foamy)
     kp_foamy        <- exp(lkp_foamy)
     kp_caseum       <- exp(lkp_caseum)
-    kcas            <- exp(lkcas)
+    kdiffusion_caseum            <- exp(lkdiffusion_caseum)
 
     # -------------------------------------------------------------------
     # 3. Ionisation. Bedaquiline is a diprotic BASE (Table S2, Figure S8),
@@ -327,9 +327,9 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # -------------------------------------------------------------------
     kewb     <- (fu_plasma / fu_ew) * (x_ew / x_plasma)
     ps       <- perm_cells * sa_cells
-    v_ew_eff <- (v_ew + v_pb / kewb) / fu_ew
-    v_iw_eff <- v_iw + kp_lysosome * v_lysosome
-    f_iw     <- v_iw / (v_pb + v_ew + v_iw + v_lysosome)
+    v_ew_eff <- (v_lung_extracellular_water + v_pulmonary_blood / kewb) / fu_ew
+    v_iw_eff <- v_lung_intracellular_water + kp_lysosome * v_lysosome
+    f_iw     <- v_lung_intracellular_water / (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water + v_lysosome)
     r_lys    <- flys_cell / f_iw
 
     cblood <- (central / vc_obs) * bpr
@@ -367,7 +367,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # -------------------------------------------------------------------
     # 8. Infected lung -- caseous granuloma, equations (S12)-(S15).
     # -------------------------------------------------------------------
-    kcaseum   <- kcas / (t + tdelay_caseum_onset)^h_caseum
+    kcaseum   <- kdiffusion_caseum / (t + tdelay_caseum_onset)^h_caseum
     x_foamy   <- (r_lys + 1) / (1 + kp_foamy * r_lys)
     vfac_cas1 <- 1 + ratio_cas1 / kp_caseum
 
@@ -392,9 +392,9 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     c_lung_ew  <- lung_ew / fu_ew
     c_lung_pb  <- c_lung_ew / kewb
     c_lysosome <- kp_lysosome * lung_iw
-    c_lung <- (c_lung_pb * v_pb + c_lung_ew * v_ew +
-               lung_iw * v_iw + c_lysosome * v_lysosome) /
-              (v_pb + v_ew + v_iw + v_lysosome)
+    c_lung <- (c_lung_pb * v_pulmonary_blood + c_lung_ew * v_lung_extracellular_water +
+               lung_iw * v_lung_intracellular_water + c_lysosome * v_lysosome) /
+              (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water + v_lysosome)
 
     c_lesion       <- lesion
     c_outer_caseum <- caseum1 / kp_caseum

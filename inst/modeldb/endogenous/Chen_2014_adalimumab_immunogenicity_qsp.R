@@ -14,18 +14,7 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
   )
   vignette <- "Chen_2014_adalimumab_immunogenicity_qsp"
   paper_specific_parameters <- c(
-    "BRN",
-    "CCM",
-    "CCN",
-    "KMS",
-    "KRb",
-    "Kab",
-    "KpMM",
-    "KpMN",
-    "ME0",
-    "NB0",
-    "NT0",
-    "Vdc",
+    "n_bcr_per_bcell",
     "Vendo",
     "alphaAb",
     "alphaAgE",
@@ -55,10 +44,8 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     "fracB1",
     "fracB2",
     "fracT1",
-    "iDC0",
-    "kExt",
+    "k_endosome_membrane",
     "kIntCplx",
-    "kaAg",
     "koffC",
     "koffT",
     "konMHC",
@@ -188,7 +175,7 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     # 1) Adalimumab PK (3-compartment SC; supplement 'Therapeutic protein PK parameters')
     fdepot <- fixed(0.64)
     label("Adalimumab subcutaneous bioavailability (fraction)") # Parameters.m F_Bio
-    kaAg <- fixed(0.28)
+    ka_antigen <- fixed(0.28)
     label("SC absorption rate, injection site -> plasma (1/day)") # Parameters.m kaAg
     kel <- fixed(0.11370)
     label("Adalimumab plasma elimination rate (1/day)") # Parameters.m kel
@@ -212,11 +199,11 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     label("Immature DC death & homeostatic production rate (1/day)") # Parameters.m BetaID
     deltaID <- fixed(1.5)
     label("Maximum immature DC activation rate (1/day)") # Parameters.m DeltaID
-    KMS <- fixed(9852)
+    ec50_activation_idc <- fixed(9852)
     label("MS concentration for half-max ID activation (ng/L)") # Parameters.m KMS = 9.852e3
     betaMD <- fixed(0.2310)
     label("Mature DC death rate (1/day)") # Parameters.m BetaMD
-    iDC0 <- fixed(5e7)
+    rbase_dc_immature <- fixed(5e7)
     label("Initial immature DC number (cells)") # Parameters.m ID0
 
     # 3) Antigen presentation on DCs (Part 1 section 2; supplement f.m endosomal eqs)
@@ -230,19 +217,19 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     label("MHC-II degradation / homeostasis rate (1/day)") # Parameters.m BetaM
     betaPM <- fixed(0.1663)
     label("Peptide-MHC complex degradation rate (1/day)") # Parameters.m Beta_pM
-    kExt <- fixed(28.8)
+    k_endosome_membrane <- fixed(28.8)
     label("Exocytosis rate, endosome -> membrane (1/day)") # Parameters.m kext
     kIntCplx <- fixed(14.4)
     label("Internalization rate, membrane -> endosome (1/day)") # Parameters.m kin
     Vendo <- fixed(4e-16)
     label("Endosome volume in one DC (L)") # Parameters.m VE
-    Vdc <- fixed(2.5388e-12)
+    v_dendritic_cell <- fixed(2.5388e-12)
     label("Volume of one dendritic cell (L)") # Parameters.m VD
     konMHC <- fixed(8.64e-3)
     label("On-rate for peptide-MHC-II binding (1/(pM*day))") # Parameters.m kon = 8.64e-3
-    KpMN <- fixed(400)
+    ec50_activation_t_naive <- fixed(400)
     label("Peptide-MHC on DC for half-max naive T activation (count)") # Parameters.m KpM_N
-    KpMM <- fixed(40)
+    ec50_activation_t_memory <- fixed(40)
     label("Peptide-MHC on DC for half-max memory T activation (count)") # Parameters.m KpM_M
     cp0conc <- fixed(110e6)
     label("Endogenous competing-protein plasma concentration (pM)") # Parameters.m cp0 = 110e6*Vp, /Vp = 110e6
@@ -271,7 +258,7 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     label("Functional T-cell death rate (1/day)") # Parameters.m BetaFT
     fracT1 <- fixed(0.5)
     label("Fraction of differentiating T cells to memory (unitless)") # Parameters.m f1
-    NT0 <- fixed(1445)
+    rbase_tcell_naive <- fixed(1445)
     label("Initial naive T-cell number per T-epitope (cells)") # Parameters.m NT0 = 4.38e9*0.33/1e6
 
     # 5) B cell kinetics (Part 1 section 4)
@@ -295,17 +282,17 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     label("Activated-B fraction to memory B (unitless)") # g1; Parameters.m g1
     fracB2 <- fixed(0.4)
     label("Activated-B fraction to short-lived plasma (unitless)") # g2; Parameters.m g2
-    CCN <- fixed(10)
+    popmax_bcell_naive_per_tcell <- fixed(10)
     label("Carrying capacity, 1 FT cell for naive B activation (unitless)") # Parameters.m CC_N
-    CCM <- fixed(100)
+    popmax_b_memory_per_t_helper <- fixed(100)
     label("Carrying capacity, 1 FT cell for memory B activation (unitless)") # Parameters.m CC_M
-    BRN <- fixed(75000)
+    n_bcr_per_bcell <- fixed(75000)
     label("BCR number per B cell (receptors/cell)") # Parameters.m BRN
-    KRb <- fixed(1)
+    ec50_activation_bcr <- fixed(1)
     label("Occupied BCR for half-max naive B activation (count)") # Parameters.m K_R
-    Kab <- fixed(1e-6)
+    kaff_bcr <- fixed(1e-6)
     label("Ag-BCR/Ab association constant; middle ADA clone (1/pM)") # Parameters.m Ka(9) = 1e-6*2^0
-    NB0 <- fixed(5200)
+    rbase_bcell_naive <- fixed(5200)
     label("Initial naive B-cell number, lumped over 17 sub-clones (cells)") # Parameters.m sum(NB0) = 1.3e9*4e-6
 
     # 6) ADA (antibody) disposition (Part 1 section 5)
@@ -318,7 +305,7 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
 
     # Initial free MHC-II in one DC endosome (pmole): DRB1 count 95100/2 molecules
     # per allele copy / Avogadro * 1e12 (Parameters.m ME0, DR entries).
-    ME0 <- fixed(47550 / 6.0221367e23 * 1e12)
+    rbase_mhc_endosome <- fixed(47550 / 6.0221367e23 * 1e12)
     label("Initial free MHC-II per DC endosome (pmol)") # 7.896e-8 pmol; 95100/2 molecules/NA*1e12
 
     # No IIV; residual error nominal (deterministic QSP)
@@ -337,21 +324,21 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     # ADA-mediated antigen sink: BCR internalization + immune-complex clearance
     # (supplement f.m dydt(2): -kin*ro*BCR - BetaC*2*ro*A).
     Bcells_total <- NB + aBn + aBm + MB
-    BCRpmole <- (BRN / 6.0221367e11) * Bcells_total
-    ro <- (Kab * AgConc) / (1 + Kab * AgConc + 1e-12)
+    BCRpmole <- (n_bcr_per_bcell / 6.0221367e11) * Bcells_total
+    ro <- (kaff_bcr * AgConc) / (1 + kaff_bcr * AgConc + 1e-12)
     AgSink <- kIntCplx * ro * BCRpmole + 2 * ro * betaCmp * Ab
 
-    d/dt(AgIS) <- -kaAg * AgIS
-    d/dt(Ag) <- kaAg * AgIS - (kel + k13 + k12) * Ag + k21 * Agec + k31 * Agp - AgSink
+    d/dt(AgIS) <- -ka_antigen * AgIS
+    d/dt(Ag) <- ka_antigen * AgIS - (kel + k13 + k12) * Ag + k21 * Agec + k31 * Agp - AgSink
     d/dt(Agec) <- k12 * Ag - k21 * Agec
     d/dt(Agp) <- k13 * Ag - k31 * Agp
     f(AgIS) <- fdepot
 
     # --- 1) Maturation signal & DC dynamics (supplement f.m dydt 5-7) ---
     MSconc <- MS / v_plasma
-    actFrac <- MSconc / (MSconc + KMS + 1e-12)
+    actFrac <- MSconc / (MSconc + ec50_activation_idc + 1e-12)
     d/dt(MS) <- -betaMS * MS
-    d/dt(iDC) <- betaID * (iDC0 - iDC) - deltaID * iDC * actFrac
+    d/dt(iDC) <- betaID * (rbase_dc_immature - iDC) - deltaID * iDC * actFrac
     d/dt(mDC) <- deltaID * iDC * actFrac - betaMD * mDC
 
     # --- 2) Antigen presentation per mature DC (supplement f.m endosomal eqs) ---
@@ -361,18 +348,18 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     # supplement-code forms, and are why this adalimumab model reproduces an ADA
     # response the Part 1 encoding could not. See vignette Errata.
     mhcEconc <- mhcE / Vendo
-    AgEinflux <- alphaAgE * Vdc * AgConc
-    cpEinflux <- alphaAgE * Vdc * cp0conc
+    AgEinflux <- alphaAgE * v_dendritic_cell * AgConc
+    cpEinflux <- alphaAgE * v_dendritic_cell * cp0conc
 
     d/dt(AgE) <- AgEinflux - betaAgE * AgE
     d/dt(cpE) <- cpEinflux - betaAgE * cpE
     d/dt(pE) <- betaAgE * AgE - betaPep * pE - konMHC * pE * mhcEconc + koffT * pmE
     d/dt(cptE) <- betaAgE * cpE - betaPep * cptE - konMHC * cptE * mhcEconc + koffC * cpmE
-    d/dt(mhcE) <- betaMHC * (ME0 - mhcE) - konMHC * pE * mhcEconc + koffT * pmE - konMHC * cptE * mhcEconc + koffC * cpmE + kIntCplx * mhcM
-    d/dt(pmE) <- konMHC * pE * mhcEconc - koffT * pmE - betaPM * pmE - kExt * pmE
-    d/dt(cpmE) <- konMHC * cptE * mhcEconc - koffC * cpmE - betaPM * cpmE - kExt * cpmE
-    d/dt(pmM) <- kExt * pmE - koffT * pmM
-    d/dt(cpmM) <- kExt * cpmE - koffC * cpmM
+    d/dt(mhcE) <- betaMHC * (rbase_mhc_endosome - mhcE) - konMHC * pE * mhcEconc + koffT * pmE - konMHC * cptE * mhcEconc + koffC * cpmE + kIntCplx * mhcM
+    d/dt(pmE) <- konMHC * pE * mhcEconc - koffT * pmE - betaPM * pmE - k_endosome_membrane * pmE
+    d/dt(cpmE) <- konMHC * cptE * mhcEconc - koffC * cpmE - betaPM * cpmE - k_endosome_membrane * cpmE
+    d/dt(pmM) <- k_endosome_membrane * pmE - koffT * pmM
+    d/dt(cpmM) <- k_endosome_membrane * cpmE - koffC * cpmM
     d/dt(mhcM) <- -kIntCplx * mhcM + koffT * pmM + koffC * cpmM
 
     # Peptide-MHC molecule number per DC (supplement: pM*1e-12*NA; 1e-12*NA = 6.0221e11)
@@ -380,25 +367,25 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
 
     # --- 3) T helper cell activation & differentiation (supplement f.m T eqs) ---
     poolT <- mDC + NT + aTn + aTm + MT + 1e-12
-    Dn <- (mDC / poolT) * (pM_num / (pM_num + KpMN + 1e-12))
-    Dm <- (mDC / poolT) * (pM_num / (pM_num + KpMM + 1e-12))
-    En <- (mDC / poolT) * ((pM_num - KpMN) / (pM_num + KpMN + 1e-12))
-    Em <- (mDC / poolT) * ((pM_num - KpMM) / (pM_num + KpMM + 1e-12))
+    Dn <- (mDC / poolT) * (pM_num / (pM_num + ec50_activation_t_naive + 1e-12))
+    Dm <- (mDC / poolT) * (pM_num / (pM_num + ec50_activation_t_memory + 1e-12))
+    En <- (mDC / poolT) * ((pM_num - ec50_activation_t_naive) / (pM_num + ec50_activation_t_naive + 1e-12))
+    Em <- (mDC / poolT) * ((pM_num - ec50_activation_t_memory) / (pM_num + ec50_activation_t_memory + 1e-12))
 
-    d/dt(NT) <- betaNT * (NT0 - NT) - deltaNT * Dn * NT
+    d/dt(NT) <- betaNT * (rbase_tcell_naive - NT) - deltaNT * Dn * NT
     d/dt(aTn) <- deltaNT * Dn * NT + rhoAT * En * aTn - betaAT * aTn
     d/dt(aTm) <- deltaMT * Dm * MT + rhoAT * Em * aTm - betaAT * aTm
     d/dt(MT) <- rhoAT * (1 - En) * fracT1 * aTn + rhoAT * (1 - Em) * fracT1 * aTm - deltaMT * Dm * MT - betaMT * MT
     d/dt(FT) <- rhoAT * (1 - En) * (1 - fracT1) * aTn + rhoAT * (1 - Em) * (1 - fracT1) * aTm - betaFT * FT
 
     # --- 4) B cell activation & differentiation (supplement f.m B eqs, i=1 lumped) ---
-    Rbcr <- ro * BRN
-    Ffun <- Rbcr / (KRb + Rbcr + 1e-12)
+    Rbcr <- ro * n_bcr_per_bcell
+    Ffun <- Rbcr / (ec50_activation_bcr + Rbcr + 1e-12)
     Gfun <- (1 - ro) * Ffun
-    Hfun <- (Rbcr - KRb) / (Rbcr + KRb + 1e-12)
+    Hfun <- (Rbcr - ec50_activation_bcr) / (Rbcr + ec50_activation_bcr + 1e-12)
     poolB <- NB + aBn + aBm + MB + 1e-12
-    Pn <- (CCN * FT) / (CCN * FT + poolB)
-    Pm <- (CCM * FT) / (CCM * FT + poolB)
+    Pn <- (popmax_bcell_naive_per_tcell * FT) / (popmax_bcell_naive_per_tcell * FT + poolB)
+    Pm <- (popmax_b_memory_per_t_helper * FT) / (popmax_b_memory_per_t_helper * FT + poolB)
 
     d/dt(NB) <- -deltaNB * Ffun * Pn * NB
     d/dt(aBn) <- deltaNB * Gfun * Pn * NB + rhoABN * Hfun * Pn * aBn - betaAB * aBn
@@ -414,9 +401,9 @@ Chen_2014_adalimumab_immunogenicity_qsp <- function() {
     d/dt(Ab) <- AbProd - betaAb * frac_unbound * Ab - betaCmp * frac_bound * Ab
 
     # === Initial conditions (supplement Parameters.m) ===
-    iDC(0) <- iDC0
-    NT(0) <- NT0
-    NB(0) <- NB0
+    iDC(0) <- rbase_dc_immature
+    NT(0) <- rbase_tcell_naive
+    NB(0) <- rbase_bcell_naive
     # All others start at 0
 
     # Observation: adalimumab plasma concentration (pM); paper Figure 2a

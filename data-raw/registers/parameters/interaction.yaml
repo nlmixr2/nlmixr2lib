@@ -61,5 +61,17 @@ former_names:
   now: interaction_fav_rbv
   models: 1
   step: greek-letters
+- name: q_14
+  now: interaction_venetoclax_tedizolid_cmyc_decay
+  models: 1
+  step: short-names
+- name: q_21
+  now: interaction_venetoclax_tedizolid_chop_production
+  models: 1
+  step: short-names
+- name: syn
+  now: interaction_paclitaxel_trastuzumab
+  models: 1
+  step: short-names
 gloss: canonical interaction coefficient of a two-drug combination model
 section: Paper-named mechanistic parameters

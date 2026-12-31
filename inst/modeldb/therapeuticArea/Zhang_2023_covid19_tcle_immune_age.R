@@ -124,7 +124,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     label("Free-virus clearance rate c (1/day)") # Table 3: c = 20 (fixed); Supplement S2: tc = fix(log(20))
     lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 3: k = 3 (fixed); Supplement S2: tk = fix(log(3))
-    ldf <- fixed(log(0.4))
+    lkdeath_effector <- fixed(log(0.4))
     label("Elimination rate of the immune response dF (1/day)") # Table 3: dF = 0.4 (fixed); Supplement S2: tdF = fix(log(0.4))
     ltarget0 <- fixed(log(1.33e5))
     label("Target cells at contact T(0) (cells/mL)") # Table 3: T0 = 1.33 x 10^5 (fixed); Supplement S2: A_T(0) = 1.33 * 10^5
@@ -158,7 +158,7 @@ Zhang_2023_covid19_tcle_immune_age <- function() {
     k_production_virus <- exp(lk_production_virus)
     kel_virus <- exp(lkel_virus)
     ktr_eclipse <- exp(lktr_eclipse)
-    dF <- exp(ldf)
+    dF <- exp(lkdeath_effector)
     T0 <- exp(ltarget0)
 
     # Eq. 3-7: blockade of de novo infection, (1 - eta*H(t)) * beta.

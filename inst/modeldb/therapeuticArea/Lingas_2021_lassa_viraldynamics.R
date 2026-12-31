@@ -51,10 +51,6 @@ Lingas_2021_lassa_viraldynamics <- function() {
     "lEC50FPV",
     "lEC50RBV",
     "lk_inoculum_transport",
-    "lct",
-    "lvol",
-    "lT0",
-    "ldF",
     "ldose_inoculum",
     "lk_target_refractory",
     "lf_virus_infectious",
@@ -199,13 +195,13 @@ Lingas_2021_lassa_viraldynamics <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # Table 2 (fixed): k = 4 1/day
     lkel_virus <- fixed(log(20))
     label("Virus clearance rate in plasma c (1/day)") # Table 2 (fixed): c = 20 1/day
-    lct <- fixed(log(20))
+    lkel_virus_transport <- fixed(log(20))
     label("Virus clearance rate during tissue transport ct (1/day)") # Methods 'Assumptions on fixed parameter values': ct fixed to same value as c = 20 1/day
-    lvol <- fixed(log(300))
+    lv_plasma <- fixed(log(300))
     label("Plasmatic volume vol (mL)") # Table 2 (fixed): vol = 300 mL (macaque)
-    lT0 <- fixed(log(1e7))
+    ltarget0 <- fixed(log(1e7))
     label("Target cells at infection T(0) (cells/mL)") # Table 2 (fixed): T0 = 10^7 cells/mL (liver-size proxy; only p*T0 identifiable)
-    ldF <- fixed(log(0.4))
+    lkdeath_immune <- fixed(log(0.4))
     label("Elimination rate of the immune effector df (1/day)") # Table 2 (fixed): df = 0.4 1/day
     ldose_inoculum <- fixed(log(1e4))
     label("Inoculum dose D (TCID50)") # Methods / study design: lethal inoculum D = 10^4 TCID50
@@ -235,15 +231,15 @@ Lingas_2021_lassa_viraldynamics <- function() {
     a <- exp(lk_inoculum_transport)
     k_eclipse_infected <- exp(lk_eclipse_infected)
     kel_virus <- exp(lkel_virus)
-    ct <- exp(lct)
-    vol <- exp(lvol)
-    T0 <- exp(lT0)
-    dF <- exp(ldF)
+    kel_virus_transport <- exp(lkel_virus_transport)
+    v_plasma <- exp(lv_plasma)
+    target0 <- exp(ltarget0)
+    kdeath_immune <- exp(lkdeath_immune)
     D <- exp(ldose_inoculum)
 
     # R0 = beta*mu*p*T0 / (c*delta) (Eq 7), solved for the infection rate beta.
     # delta and p carry IIV, so beta is individual.
-    beta <- R0 * kel_virus * kdeath_infected / (f_virus_infectious * p * T0)
+    beta <- R0 * kel_virus * kdeath_infected / (f_virus_infectious * p * target0)
 
     # Emax concentration-effect on infectivity (Eq 7-8); sigmoid for FPV,
     # kappa=1 for RBV. Covariates default to 0 (untreated) -> efficacy 0.
@@ -259,14 +255,14 @@ Lingas_2021_lassa_viraldynamics <- function() {
     d/dt(target) <- -beta * virus_inf * target - k_target_refractory * target * immune / (immune + ec50_refractory_immune)
     d/dt(eclipse) <- beta * virus_inf * target - k_eclipse_infected * eclipse
     d/dt(infected) <- k_eclipse_infected * eclipse - kdeath_infected * infected
-    d/dt(virus_inf) <- (a / vol) * D * exp(-(a + ct) * t) +
+    d/dt(virus_inf) <- (a / v_plasma) * D * exp(-(a + kel_virus_transport) * t) +
       p * infFrac * infected - kel_virus * virus_inf
     d/dt(virus_non) <- p * (1 - infFrac) * infected - kel_virus * virus_non
-    d/dt(immune) <- infected - dF * immune
+    d/dt(immune) <- infected - kdeath_immune * immune
 
     # Methods 'Biological model': infection seeded only by the inoculum source
     # term, so every state starts at 0 except the target-cell pool.
-    target(0) <- T0
+    target(0) <- target0
     eclipse(0) <- 0
     infected(0) <- 0
     virus_inf(0) <- 0

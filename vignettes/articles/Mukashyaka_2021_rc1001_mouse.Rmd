@@ -28,7 +28,7 @@ for **RC-1001**, a mouse-surrogate cell-penetrating peptide-conjugated
 phosphorodiamidate morpholino oligomer (PPMO) targeting exon 23 of the murine
 *Dmd* gene in *mdx* mice (a preclinical model of Duchenne muscular dystrophy).
 Plasma PK after single intravenous (IV) bolus dosing is described by a linear
-two-compartment model; a one-way first-order transfer constant (`kpt`) feeds a
+two-compartment model; a one-way first-order transfer constant (`k_central_muscle`) feeds a
 two-compartment skeletal muscle tissue PK model (`muscle` central `Ct` and
 `muscle_periph` biophase `C1`). The peripheral tissue concentration `C1`
 stimulates synthesis of exon-23 skipped *Dmd* mRNA (`sk_mrna`) via a sigmoidal
@@ -78,9 +78,9 @@ placeholders, and governing equations from Mukashyaka et al. (2021).
 | `lkel` (`kel`) | 102.72 1/day (RSE 23%) | Table 2, Plasma PK (footnote a: converted from 1/h) |
 | `lk12` (`k12`) | 21.53 1/day (RSE 39.1%) | Table 2, Plasma PK (footnote a: converted from 1/h) |
 | `lk21` (`k21`) | 30.24 1/day (RSE 22.4%) | Table 2, Plasma PK (footnote a: converted from 1/h) |
-| `lkpt` (`kpt`) | 0.023 1/day (RSE 11.7%) | Table 2, Muscle PK/PD |
-| `lkt1` (`kt1`) | 0.37 1/day (RSE 3.91%) | Table 2, Muscle PK/PD |
-| `lkt2` (`kt2`) | 0.26 1/day (RSE 3.95%) | Table 2, Muscle PK/PD |
+| `lk_central_muscle` (`k_central_muscle`) | 0.023 1/day (RSE 11.7%) | Table 2, Muscle PK/PD |
+| `lk_muscle_muscle_periph` (`k_muscle_muscle_periph`) | 0.37 1/day (RSE 3.91%) | Table 2, Muscle PK/PD |
+| `lk_muscle_periph_muscle` (`k_muscle_periph_muscle`) | 0.26 1/day (RSE 3.95%) | Table 2, Muscle PK/PD |
 | `lkel_muscle` (`k`) | 0.13 1/day (RSE 6.79%) | Table 2, Muscle PK/PD |
 | `lv_muscle_central` (`Vt`) | 0.21 mL (RSE 16.2%) | Table 2, Muscle PK/PD |
 | `lec50` (`SC50`) | 795.28 ng/g (RSE 10.6%) | Table 2, Muscle PK/PD (Table 2 prints ng; tissue units are ng/g) |

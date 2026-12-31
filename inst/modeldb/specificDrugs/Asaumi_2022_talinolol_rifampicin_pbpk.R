@@ -377,7 +377,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     label("Adipose blood flow (L/h/kg)") # Table S1A Adipose 0.223
     v_blood <- fixed(0.0743)
     label("Blood (central) volume (L/kg)") # Table S1A Blood 0.0743
-    v_hc <- fixed(0.0174)
+    v_hepatocyte <- fixed(0.0174)
     label("Hepatocyte volume, all five units (L/kg)") # Table S1A Hepatocytes 0.0174
     v_liver_extracellular <- fixed(0.0067)
     label("Hepatic extracellular volume, all five units (L/kg)") # Table S1A Hepatic extracellular space 0.0067
@@ -623,7 +623,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     qs <- q_skin * WT
     qa <- q_adipose * WT
     vb <- v_blood * WT
-    vhc5 <- v_hc * WT / 5
+    vhc5 <- v_hepatocyte * WT / 5
     vhe5 <- v_liver_extracellular * WT / 5
     vm <- v_muscle * WT
     vs <- v_skin * WT

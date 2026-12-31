@@ -288,7 +288,7 @@ params <- do.call(rbind, lapply(seq_along(model_names), function(i) {
   est <- ini_df[!ini_df$fix & is.na(ini_df$neta1), c("name", "est")]
   data.frame(cell_line = cell_lines[i], name = est$name, est = est$est)
 }))
-params$type <- ifelse(startsWith(params$name, "tau_"), "tau", "k")
+params$type <- ifelse(startsWith(params$name, "kturnover_"), "tau", "k")
 stopifnot(sum(params$type == "tau") == 14L * 25L, sum(params$type == "k") == 14L * 63L)
 
 zero_frac <- params |>

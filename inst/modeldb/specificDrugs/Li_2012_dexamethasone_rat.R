@@ -25,7 +25,7 @@ Li_2012_dexamethasone_rat <- function() {
     "prot_cyp3a1",
     "prot_cyp3a2"
   )
-  paper_specific_parameters <- c("ldur", "lpow_cyp3a1", "lpow_cyp3a2")
+  paper_specific_parameters <- c("ldur_absorption", "lpow_cyp3a1", "lpow_cyp3a2")
 
   paper_specific_residual_sds <- c(
     "propSd_mrna_cyp3a1",
@@ -148,7 +148,7 @@ Li_2012_dexamethasone_rat <- function() {
     lvp   <- log(263.2)
     label("Apparent peripheral volume Vp/F (mL/kg)")                               # Li 2012 Table 2: Vp/F = 263.2 mL/kg (RSE 31.95%)
 
-    ldur  <- log(10.47)
+    ldur_absorption  <- log(10.47)
     label("Zero-order absorption duration T0 (h)")                                 # Li 2012 Table 2: T0 = 10.47 h (RSE 6.36%)
 
     # PK BSV. Li 2012 Methods page (Data analysis): "An exponential error model
@@ -289,7 +289,7 @@ Li_2012_dexamethasone_rat <- function() {
     vc     <- exp(lvc)
     q      <- exp(lq + etalq)
     vp     <- exp(lvp)
-    t0_dur <- exp(ldur)
+    t0_dur <- exp(ldur_absorption)
 
     kel <- cl / vc
     k12 <- q  / vc

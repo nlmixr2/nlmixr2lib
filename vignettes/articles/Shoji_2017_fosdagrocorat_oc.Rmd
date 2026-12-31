@@ -46,11 +46,11 @@ close to 1).
 | `hill` | `fixed(1)` | Table 2 OSTCALC, "c FIX" |
 | `lrbmax` | `log(0.0276)` /mg | Table 2 OSTCALC, "RBmax" |
 | `lt50_rebound`   | `log(2.24)` weeks | Table 2 OSTCALC, "T50" |
-| `slp`    | `0.0675` ng/mL/week | Table 2 OSTCALC, "SLP" |
+| `slope_placebo`    | `0.0675` ng/mL/week | Table 2 OSTCALC, "SLP" |
 | `etalkel`   | `omega^2 = 1.5129` (123% CV) | Table 2 OSTCALC, "IIV %CV [g_KDE]" |
 | `etaledk50` | `omega^2 = 0.0650` (25.5% CV) | Table 2 OSTCALC, "IIV %CV [g_EDK50]" |
 | `etalbl`    | `omega^2 = 0.1901` (43.6% CV) | Table 2 OSTCALC, "IIV %CV [g_BL]" |
-| `etaslp`    | `omega^2 = 0.338^2 = 0.1142` | Table 2 OSTCALC, "IIV SD [g_SLP] = 0.338" |
+| `etaslope_placebo`    | `omega^2 = 0.338^2 = 0.1142` | Table 2 OSTCALC, "IIV SD [g_SLP] = 0.338" |
 | `propSd`    | `0.141` | Table 2 OSTCALC, "Residual variability %CV [e] = 14.1" |
 | `d/dt(depot_kpd)`  | -kel * depot_kpd | Methods, K-PD model equations |
 | `d/dt(effect)` | ks * rebound * inhibition - kd * effect | Methods, K-PD model + Results rebound equation |

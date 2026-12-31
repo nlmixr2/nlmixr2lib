@@ -23,7 +23,6 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
   )
   vignette <- "Cody_2021_n803_nhp_qsp"
   paper_specific_parameters <- c(
-    "lge",
     "lgk_ratio",
     "lgam_e",
     "lgam_k",
@@ -167,7 +166,7 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     # S1 Fig prints log10 values with C_50 in nM (x1000 -> pM), g_E in
     # nL/(cell*day) (/1000 -> uL/(cell*day)), and h in cells/nL (x1000 -> cells/uL).
     lec50 <- log(2.3668947); label("N-803 50% effective concentration C50 (pM)") # S1 Data FigS1 col 52 row 1970: log10(C50_nM) = -2.62582107 -> 2.3668947 pM; Table 3 bounds (1, 1000) pM
-    lge <- log(0.00020798489); label("CD8+ T-cell killing rate constant gE (uL/(cell*day))") # S1 Data FigS1 col 55 row 1970: log10(gE_nL) = -0.68196821 -> 0.00020798489 uL/(cell*day); Table 3 bounds (2e-5, 0.02)
+    lkkill_cd8 <- log(0.00020798489); label("CD8+ T-cell killing rate constant gE (uL/(cell*day))") # S1 Data FigS1 col 55 row 1970: log10(gE_nL) = -0.68196821 -> 0.00020798489 uL/(cell*day); Table 3 bounds (2e-5, 0.02)
     lgk_ratio <- log(0.11881556); label("NK-to-CD8+ T-cell killing rate ratio gK/gE (unitless)") # S1 Data FigS1 col 56 row 1970: log10(gK/gE) = -0.92512667 -> 0.11881556; Table 3 bounds (0.01, 1)
     lkdeath_cd8 <- log(0.1949174); label("CD8+ T-cell death rate constant dE (1/day)") # S1 Data FigS1 col 57 row 1970: log10(dE) = -0.71014939 -> 0.1949174 /day; Table 3 bounds (0.01, 1)
     lkdeath_nk <- log(0.23661112); label("NK-cell death rate constant dK (1/day)") # S1 Data FigS1 col 58 row 1970: log10(dK) = -0.62596484 -> 0.23661112 /day; Table 3 bounds (0.01, 1)
@@ -194,8 +193,8 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     rbase_nk <- exp(lrbase_nk)
 
     ec50 <- exp(lec50)
-    ge <- exp(lge)
-    gk <- exp(lgk_ratio) * ge
+    kkill_cd8 <- exp(lkkill_cd8)
+    gk <- exp(lgk_ratio) * kkill_cd8
     kdeath_cd8 <- exp(lkdeath_cd8)
     dk <- exp(lkdeath_nk)
     h_prol <- exp(lh_prol)
@@ -211,7 +210,7 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     f_recovery_tol <- exp(lf_recovery_tol)
 
     # 2. Pre-treatment steady-state derived parameters (Eqs. 15, 17-18)
-    q_v <- ge * rbase_cd8 + gk * rbase_nk
+    q_v <- kkill_cd8 * rbase_cd8 + gk * rbase_nk
     r_e <- kdeath_cd8 * (h_prol + rbase_cd8) / h_prol
     r_k <- dk * (h_prol + rbase_nk) / h_prol
 
@@ -241,7 +240,7 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     d/dt(reg1) <- ktr_reg * (theta_drug - reg1)
     d/dt(reg2) <- ktr_reg * (reg1 - reg2)
 
-    ge_eff <- ge * (1 + gam_e * theta_drug * omega_tol) * reg_kill
+    ge_eff <- kkill_cd8 * (1 + gam_e * theta_drug * omega_tol) * reg_kill
     gk_eff <- gk * (1 + gam_k * theta_drug * omega_tol) * reg_kill
     r_e_eff <- r_e * (1 + rho_e * theta_drug * omega_tol) * reg_prol
     r_k_eff <- r_k * (1 + rho_k * theta_drug * omega_tol) * reg_prol
@@ -261,10 +260,10 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     k_freq <- nk_cell / cyt_total
 
     pck <- ge_eff * e_freq + gk_eff * k_freq
-    pck0 <- (ge * rbase_cd8 + gk * rbase_nk) / (rbase_cd8 + rbase_nk)
+    pck0 <- (kkill_cd8 * rbase_cd8 + gk * rbase_nk) / (rbase_cd8 + rbase_nk)
     pck_fold <- pck / pck0
     pck_reg_fold <- reg_kill
-    pck_notol <- (ge * (1 + gam_e * theta_drug) * e_freq +
+    pck_notol <- (kkill_cd8 * (1 + gam_e * theta_drug) * e_freq +
       gk * (1 + gam_k * theta_drug) * k_freq) * reg_kill
     pck_tol_fold <- pck / pck_notol
     drug_efficacy_tol <- omega_tol

@@ -73,12 +73,12 @@ collects them.
 | IIV on F, CL/F, Q1/F, VP1/F, Q2/F, VP2/F | 43.7, 39.2, 298, 27.4, 20.7, 18.8 %CV | Table 2; omega^2 = log(CV^2 + 1) per footnote b |
 | IOV on F, MTT | 19.0, 39.4 %CV | Table 2 footnote d |
 | `expSd` | sqrt(0.114) | Table 2 sigma (read as a variance, see Assumptions) |
-| `ninoc`, `fsur` | 1,800 parasites, 0.05 | Methods 'P. falciparum parasite growth model'; Table 3 FSUR; NONMEM `A_0(7) = 1800*FSURV` |
-| `ltpc` (TPC) | 38.8 h | Table 3 |
-| `kmat_parasite`, `krup` | 2 1/h each | Table 3 |
+| `ninoc`, `f_surviving_inoculum` | 1,800 parasites, 0.05 | Methods 'P. falciparum parasite growth model'; Table 3 FSUR; NONMEM `A_0(7) = 1800*FSURV` |
+| `ldur_parasite_cycle` (TPC) | 38.8 h | Table 3 |
+| `kmat_parasite`, `krupture_schizont` | 2 1/h each | Table 3 |
 | `tsq_delay` | 9.74 h (TSQ = 29.14 h) | NONMEM `$THETA` 4 and `MMI2`; Table 3 TSQ = 29.1 h |
-| `fsq` (FSQ) | 0.90 | Table 3 (90 %) |
-| `lpmr` (PMRLC) | 15.7 | Table 3 |
+| `f_sequestered_mature` (FSQ) | 0.90 | Table 3 (90 %) |
+| `lsf_parasite_multiplication` (PMRLC) | 15.7 | Table 3 |
 | `lemax` (Emax) | 0.289 1/h | Table 3 |
 | `lec50` (EC50) | 5.43 ng/mL | Table 3 |
 | `hill` (gamma) | 2.8 | Table 3 |
@@ -111,7 +111,7 @@ mod_typ <- rxode2::zeroRe(mod)
 # Piperaquine tetraphosphate tetrahydrate (MW 999.56) to base (MW 535.51):
 # the model is dosed in mg of base.
 pq_base_fraction <- 535.51 / 999.56
-tpc <- 38.8
+dur_parasite_cycle <- 38.8
 lod_typ <- 80 * 69.3 # Methods: LOD of 1 parasite/mL x WT x 80 mL/kg
 
 # One event table for one subject. Observation rows sit on the central state
@@ -127,7 +127,7 @@ one_subject <- function(id, amt, tdose, times, wt = 69.3, dose_cmt = "depot") {
 }
 
 # Cycle points 9 h into each cycle, when every parasite is a small ring.
-cycle_points <- (0:14) * tpc + 9
+cycle_points <- (0:14) * dur_parasite_cycle + 9
 ```
 
 ```{r step-size}
@@ -516,7 +516,7 @@ The typical-subject MIC of `r signif(mic, 3)` ng/mL lies inside the paper's
   parasites, but the NONMEM code sets `A_0(7) = 1800*FSURV`, i.e. 90
   parasites, and Table 3 lists FSUR = 5 %. The code is followed. For the
   paper's clinical-scenario simulations (1e6 or 1e10 initial parasites), set
-  `ninoc` to that number and `fsur` to 1.
+  `ninoc` to that number and `f_surviving_inoculum` to 1.
 * **Sequestration onset.** The code parameterises the onset as half the
   life cycle plus a delay (`MMI2 = (24/48) x CYCLE + TSEQ`, TSEQ = 9.74 h),
   which gives the 29.1 h of Table 3 for the typical cycle and scales the

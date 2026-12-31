@@ -33,10 +33,7 @@ Ji_2025_TDI01 <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "ldgb",
-    "ltgb"
-  )
+  paper_specific_parameters <- c("ldur_ehc")
 
   compartmentData <- list(
     depot = list(analyte = "TDI01", units = "mg", specimen = "administration site", verified = FALSE),
@@ -144,8 +141,8 @@ Ji_2025_TDI01 <- function() {
     # hepato-enteral circulation was set as 8-10 h". Set by the authors rather
     # than estimated (they carry no estimate, RSE, or bootstrap CI in Table 1),
     # so both are fixed().
-    ltgb <- fixed(log(8)); label("Hepato-enteral circulation start time, FLAG onset; h post-dose (unitless)")   # Results: hepato-enteral circulation "set as 8-10 h" -> onset 8 h
-    ldgb <- fixed(log(2)); label("Hepato-enteral circulation window duration, FLAG open span (h)")    # Results: hepato-enteral circulation "set as 8-10 h" -> duration 10 - 8 = 2 h
+    lt_ehc <- fixed(log(8)); label("Hepato-enteral circulation start time, FLAG onset; h post-dose (unitless)")   # Results: hepato-enteral circulation "set as 8-10 h" -> onset 8 h
+    ldur_ehc <- fixed(log(2)); label("Hepato-enteral circulation window duration, FLAG open span (h)")    # Results: hepato-enteral circulation "set as 8-10 h" -> duration 10 - 8 = 2 h
 
     # Inter-individual variability. Methods Equation 1 is an exponential IIV
     # model (Pi = theta * exp(eta_i)), so the Table 1 percentages are CVs of a
@@ -172,8 +169,8 @@ Ji_2025_TDI01 <- function() {
     ka   <- exp(lka + etalka)
     kbm  <- exp(lkbm)
     kehc <- exp(lkehc)
-    tgb  <- exp(ltgb)
-    dgb  <- exp(ldgb)
+    t_ehc  <- exp(lt_ehc)
+    dur_ehc  <- exp(ldur_ehc)
 
     # K20 = CL/Vc, the elimination rate constant of the central compartment
     # (Ji 2025, line preceding Equation 3).
@@ -185,7 +182,7 @@ Ji_2025_TDI01 <- function() {
     # comparison against NaN is false in C, so the else branch is taken).
     tdose <- tad(depot)
     if (tdose > 0) {
-      flag <- (tdose >= tgb) * (tdose <= tgb + dgb)
+      flag <- (tdose >= t_ehc) * (tdose <= t_ehc + dur_ehc)
     } else {
       flag <- 0
     }

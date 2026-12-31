@@ -65,12 +65,12 @@ Every equation and parameter in both model files carries an inline source-locati
 | Rat | `lcl` (`CL`, held constant in step 2) | `fixed(log(16.4))` mL/min (RSE 10.3%) | Table 3 (Rat); Figure 2 (`*`) |
 | Rat | `lq` (`Q1`, held constant in step 2) | `fixed(log(29.1))` mL/min (RSE 7.77%) | Table 3 (Rat); Figure 2 (`*`) |
 | Rat | `lq2` (`Q2`, held constant in step 2) | `fixed(log(22.3))` mL/min (RSE 10.0%) | Table 3 (Rat); Figure 2 (`*`) |
-| Rat | `lvbr1` (`Vbr1`) | `log(0.132)` mL (RSE 11.3%) | Table 4 (Rat `WB`) |
-| Rat | `lvbr2` (`Vbr2`, total rat brain volume) | `fixed(log(2))` mL | Table 4 (Rat `WB`); Results text (ref [38]) |
+| Rat | `lv_brain_csf` (`Vbr1`) | `log(0.132)` mL (RSE 11.3%) | Table 4 (Rat `WB`) |
+| Rat | `lv_brain_deep` (`Vbr2`, total rat brain volume) | `fixed(log(2))` mL | Table 4 (Rat `WB`); Results text (ref [38]) |
 | Rat | `lcl_brain_influx` (`Qin`) | `log(5.62)` mL/min (RSE 12.5%) | Table 4 (Rat `WB`) |
 | Rat | `lcl_brain_efflux` (`Qout`) | `log(3.60)` mL/min (RSE 12.5%) | Table 4 (Rat `WB`) |
 | Rat | `lq_brain_csf_deep` (`Qbr`) | `log(0.115)` mL/min (RSE 3.05%) | Table 4 (Rat `WB`) |
-| Rat | `cov_dis_postse_pilocarpine_vbr1` (`EffSE`) | `log(1.84)` (RSE 11.7%) | Table 4 (Rat `WB`); Equation 6 |
+| Rat | `cov_dis_postse_pilocarpine_v_brain_csf` (`EffSE`) | `log(1.84)` (RSE 11.7%) | Table 4 (Rat `WB`); Equation 6 |
 | Rat | `cov_conmed_tariquidar_cl_brain_efflux` (`Efftariquidar`, 3 mg/kg) | `log(0.161)` (RSE 4.16%) | Table 4 (Rat `WB`); Equation 5a |
 | Rat | `cov_dose_high_cl_brain_efflux` (`Efftariquidar`, 15 mg/kg) | `log(0.135)` (RSE 6.94%) | Table 4 (Rat `WB`); Equation 5b |
 | Rat | `cov_occ_cl_brain_efflux` (`Effscan`) | `log(1.33)` (RSE 5.67%) | Table 4 (Rat `WB`); Equations 5a and 5b |
@@ -84,8 +84,8 @@ Every equation and parameter in both model files carries an inline source-locati
 | Human | `lcl` (`CL`, held constant in step 2) | `fixed(log(538))` mL/min | Table 3 (Human); Figure 2 (`*`) |
 | Human | `lq` (`Q1`, held constant in step 2) | `fixed(log(6550))` mL/min | Table 3 (Human); Figure 2 (`*`) |
 | Human | `lq2` (`Q2`, held constant in step 2) | `fixed(log(5880))` mL/min | Table 3 (Human); Figure 2 (`*`) |
-| Human | `lvbr1` (`Vbr1`) | `log(3.17)` mL | Table 4 (Human `WB`) |
-| Human | `lvbr2` (`Vbr2`, estimated freely in humans) | `log(18.4)` mL | Table 4 (Human `WB`); Figure 2 caption |
+| Human | `lv_brain_csf` (`Vbr1`) | `log(3.17)` mL | Table 4 (Human `WB`) |
+| Human | `lv_brain_deep` (`Vbr2`, estimated freely in humans) | `log(18.4)` mL | Table 4 (Human `WB`); Figure 2 caption |
 | Human | `lcl_brain_influx` (`Qin`) | `log(588)` mL/min | Table 4 (Human `WB`) |
 | Human | `lcl_brain_efflux` (`Qout`) | `log(1080)` mL/min | Table 4 (Human `WB`) |
 | Human | `lq_brain_csf_deep` (`Qbr`) | `log(1.71)` mL/min | Table 4 (Human `WB`) |

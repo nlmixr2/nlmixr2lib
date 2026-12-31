@@ -71,8 +71,6 @@ Zhang_2026_ribociclib_qsp <- function() {
     "complex_cdk4_csf",
     "complex_cdk6_csf"
   )
-  paper_specific_parameters <- c("kd_cdk4")
-
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Both states are molar concentrations of the drug-CDK
   # complex (the CDK pools are declared as 0.1 uM concentrations, not amounts).
@@ -218,7 +216,7 @@ Zhang_2026_ribociclib_qsp <- function() {
     # steady-state result: koff cancels out of the equilibrium occupancy
     # C/(C + Kd) and sets only the rate of approach to it.
 
-    cdk0 <- fixed(100)
+    rbase_cdk <- fixed(100)
     label("Starting expression of each CDK isoform, CDK4/6_0 (nmol/L)")
     # Zhang 2026 Methods, prose beneath Eq 1: "The initial expression level of
     # CDK4/6 was set to a value of 0.1 uM, given the absence of reported human
@@ -253,8 +251,8 @@ Zhang_2026_ribociclib_qsp <- function() {
     # 2. Free (unoccupied) CDK available in each pool. One analyte, so each
     #    pool has a single binding partner and no competition term.
     # =====================================================================
-    cdk4_unbound <- cdk0 - complex_cdk4_csf
-    cdk6_unbound <- cdk0 - complex_cdk6_csf
+    cdk4_unbound <- rbase_cdk - complex_cdk4_csf
+    cdk6_unbound <- rbase_cdk - complex_cdk6_csf
 
     # =====================================================================
     # 3. Target engagement. Zhang 2026 Eq 1, transcribed from the PDF:
@@ -279,8 +277,8 @@ Zhang_2026_ribociclib_qsp <- function() {
     #    [trough] CDK4/6 occupancy in CSF". Both are computable from these
     #    outputs; the vignette reports both and tabulates the consequence.
     # =====================================================================
-    occCdk4Csf <- 100 * complex_cdk4_csf / cdk0
-    occCdk6Csf <- 100 * complex_cdk6_csf / cdk0
+    occCdk4Csf <- 100 * complex_cdk4_csf / rbase_cdk
+    occCdk6Csf <- 100 * complex_cdk6_csf / rbase_cdk
 
     # Mass-balance check quantities: each equals cdk0 at all times.
     csf_cdk4_total <- cdk4_unbound + complex_cdk4_csf

@@ -39,7 +39,7 @@ Panetta_2010_methotrexate <- function() {
   # plasma concentration in uM (Panetta 2010 Eq. 1; V in L/m^2). The
   # intracellular states are per-cell burdens in pmol per 10^9 cells, the unit
   # of the HPLC MTXPG assay (Panetta 2010 Table 2 and Fig. 1B-C).
-  paper_specific_parameters <- c("lk_efflux_mtxpg1", "lkggh", "lk_influx_passive")
+  paper_specific_parameters <- c("lk_efflux_mtxpg1", "lk_mtxpg27_mtxpg1", "lk_influx_passive")
 
   compartmentData <- list(
     central = list(analyte = "methotrexate", units = "umol/m^2", specimen = "plasma", verified = TRUE),
@@ -140,7 +140,7 @@ Panetta_2010_methotrexate <- function() {
     lk_efflux_mtxpg1      <- log(5.48)  ; label("First-order efflux rate constant of intracellular MTX (1/h)")                 # Table S2: Kefflux population mean = 5.48
     lvmax_fpgs <- log(255.8) ; label("Maximum FPGS glutamylation rate (pmol/10^9 cells/h)")                         # Table S2: Vmax-fpgs population mean = 255.8
     lkm_fpgs   <- log(22.2)  ; label("Intracellular MTXPG1 at half-maximal FPGS activity (pmol/10^9 cells)")        # Table S2: Km-fpgs population mean = 22.2
-    lkggh      <- log(0.205) ; label("First-order GGH hydrolysis rate constant of MTXPG2-7 (1/h)")                  # Table S2: Kggh population mean = 0.205
+    lk_mtxpg27_mtxpg1      <- log(0.205) ; label("First-order GGH hydrolysis rate constant of MTXPG2-7 (1/h)")                  # Table S2: Kggh population mean = 0.205
     lk_influx_passive        <- fixed(log(0.4)) ; label("First-order passive MTX influx rate constant (1/h)")                     # Methods: kp unidentifiable, fixed to 0.4 /h (White & Mikulecky 1981)
 
     etalvmax_in   ~ 0.842551   # Table S2: Vmax-in IIV 115% CV; omega^2 = log(1.15^2 + 1)
@@ -148,7 +148,7 @@ Panetta_2010_methotrexate <- function() {
     etalk_efflux_mtxpg1      ~ 1.008918   # Table S2: Kefflux IIV 132% CV; omega^2 = log(1.32^2 + 1)
     etalvmax_fpgs ~ 0.633152   # Table S2: Vmax-fpgs IIV 94% CV; omega^2 = log(0.94^2 + 1)
     etalkm_fpgs   ~ 1.366989   # Table S2: Km-fpgs IIV 171% CV; omega^2 = log(1.71^2 + 1)
-    etalkggh      ~ 0.862327   # Table S2: Kggh IIV 117% CV; omega^2 = log(1.17^2 + 1)
+    etalk_mtxpg27_mtxpg1      ~ 0.862327   # Table S2: Kggh IIV 117% CV; omega^2 = log(1.17^2 + 1)
 
     # -----------------------------------------------------------------------
     # Residual error. Panetta 2010 (ADAPT MAP / MCPEM) does not tabulate a
@@ -178,7 +178,7 @@ Panetta_2010_methotrexate <- function() {
     k_efflux_mtxpg1      <- exp(lk_efflux_mtxpg1 + etalk_efflux_mtxpg1)
     vmax_fpgs <- exp(lvmax_fpgs + etalvmax_fpgs)
     km_fpgs   <- exp(lkm_fpgs + etalkm_fpgs)
-    kggh      <- exp(lkggh + etalkggh)
+    k_mtxpg27_mtxpg1      <- exp(lk_mtxpg27_mtxpg1 + etalk_mtxpg27_mtxpg1)
     k_influx_passive        <- exp(lk_influx_passive)
 
     # Plasma MTX concentration driving intracellular influx (uM).
@@ -198,8 +198,8 @@ Panetta_2010_methotrexate <- function() {
 
     d/dt(central)     <- -(ke + k12) * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(mtxpg1)      <- influx_active + influx_passive - k_efflux_mtxpg1 * mtxpg1 - fpgs + kggh * mtxpg27
-    d/dt(mtxpg27)     <- fpgs - kggh * mtxpg27
+    d/dt(mtxpg1)      <- influx_active + influx_passive - k_efflux_mtxpg1 * mtxpg1 - fpgs + k_mtxpg27_mtxpg1 * mtxpg27
+    d/dt(mtxpg27)     <- fpgs - k_mtxpg27_mtxpg1 * mtxpg27
 
     # Observations: plasma MTX (uM, Fig. 1A), intracellular MTXPG1 and MTXPG2-7
     # (pmol/10^9 cells, Fig. 1B-C). Each is an algebraic observable (Cpg1 /

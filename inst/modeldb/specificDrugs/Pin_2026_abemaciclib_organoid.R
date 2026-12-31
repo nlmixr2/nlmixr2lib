@@ -35,12 +35,13 @@ Pin_2026_abemaciclib_organoid <- function() {
     "kwaste",
     "kkillwaste",
     "c50waste",
-    "pref",
-    "nref",
+    "n_proliferative_ref",
+    "n_nonproliferative_ref",
     "n_proliferative_day0",
     "n_dead_day0",
     "waste_day0",
-    "kdetach_dead"
+    "kdetach_dead",
+    "n_nonproliferative_day0"
   )
 
   units <- list(
@@ -119,9 +120,9 @@ Pin_2026_abemaciclib_organoid <- function() {
     label("Waste level inducing half-maximal killing C_50waste (unitless)") # Table 1: 59874.14 (exp(11) in the deposited code)
     kel_waste <- fixed(0)
     label("Clearance rate of waste from the medium phi (1/h)") # Table 1: 0, fixed (no medium refreshment)
-    pref <- 29347
+    n_proliferative_ref <- 29347
     label("Reference number of proliferative MCM2+ cells p_ref (cells)") # Table 1, Abemaciclib column: 29347
-    nref <- 849890
+    n_nonproliferative_ref <- 849890
     label("Reference number of non-proliferative cells n_ref (cells)") # Table 1, Abemaciclib column: 849890
 
     # Drug effect -- Pin 2026 Table 1 'Drug effects', Eqs 5-6.
@@ -141,7 +142,7 @@ Pin_2026_abemaciclib_organoid <- function() {
     # Initial conditions -- Pin 2026 Table 1 'Initial values', Abemaciclib column.
     n_proliferative_day0 <- 1993
     label("Proliferative MCM2+ cells on day 0 P(0) (cells)") # Table 1, Abemaciclib column: 1993
-    n0 <- 1110
+    n_nonproliferative_day0 <- 1110
     label("Non-proliferative cells on day 0 N(0) (cells)") # Table 1, Abemaciclib column: 1110
     n_dead_day0 <- 1
     label("Dead cells on day 0 D(0) (cells)") # Table 1: 1
@@ -158,15 +159,15 @@ Pin_2026_abemaciclib_organoid <- function() {
 
     # hSIO cell dynamics (Eqs 1-4).
     d/dt(prolif) <- kgrow_proliferative * prolif * (1 - farrest - fkill) -
-      k_prolif_nonprolif * prolif * prolif / pref - wastekill * prolif
-    d/dt(nonprolif) <- k_prolif_nonprolif * prolif * prolif / pref + kgrow_proliferative * prolif * farrest -
-      k_nonprolif_dead * nonprolif * nonprolif / nref - wastekill * nonprolif
-    d/dt(dead) <- k_nonprolif_dead * nonprolif * nonprolif / nref + kgrow_proliferative * prolif * fkill -
+      k_prolif_nonprolif * prolif * prolif / n_proliferative_ref - wastekill * prolif
+    d/dt(nonprolif) <- k_prolif_nonprolif * prolif * prolif / n_proliferative_ref + kgrow_proliferative * prolif * farrest -
+      k_nonprolif_dead * nonprolif * nonprolif / n_nonproliferative_ref - wastekill * nonprolif
+    d/dt(dead) <- k_nonprolif_dead * nonprolif * nonprolif / n_nonproliferative_ref + kgrow_proliferative * prolif * fkill -
       kdetach_dead * dead + wastekill * (prolif + nonprolif)
     d/dt(waste) <- kwaste * (prolif + nonprolif) - kel_waste * waste
 
     prolif(0) <- n_proliferative_day0
-    nonprolif(0) <- n0
+    nonprolif(0) <- n_nonproliferative_day0
     dead(0) <- n_dead_day0
     waste(0) <- waste_day0
 

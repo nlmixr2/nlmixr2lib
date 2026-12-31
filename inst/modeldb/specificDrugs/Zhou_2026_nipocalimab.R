@@ -23,10 +23,7 @@ Zhou_2026_nipocalimab <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lfcrn0",
-    "ligg0"
-  )
+  paper_specific_parameters <- c("lfcrn0", "lratio_recycled_degraded_igg")
 
   compartmentData <- list(
     central = list(analyte = "nipocalimab", units = "mg", specimen = "serum", verified = TRUE),
@@ -70,15 +67,15 @@ Zhou_2026_nipocalimab <- function() {
     cov_wt_vc <- fixed(1); label("Allometric exponent of time-varying body weight on Vc (unitless)") # Supplement PK table and Equation 3: 1, 'FIX'
 
     # ---- Total IgG indirect response (Supplement 'Parameter estimates for the final nipocalimab HDFN PK-IgG model') ----
-    ligg0 <- log(75.2); label("Baseline total serum IgG (umol/L)") # Supplement IgG table: IgG baseline = 75.2 umol/L (footnote b: 11.3 g/L)
+    lrbase_igg <- log(75.2); label("Baseline total serum IgG (umol/L)") # Supplement IgG table: IgG baseline = 75.2 umol/L (footnote b: 11.3 g/L)
     lkdeg_IgG <- log(0.218); label("IgG degradation rate constant without FcRn recycling (1/day)") # Supplement IgG table: k_deg_IgG = 0.218 /day
-    ligk <- log(4.90); label("FcRn-mediated IgG recycling parameter IgK (unitless)") # Supplement IgG table: IgK = 4.90
+    lratio_recycled_degraded_igg <- log(4.90); label("FcRn-mediated IgG recycling parameter IgK (unitless)") # Supplement IgG table: IgK = 4.90
 
     # ---- IIV (log-normal; omega^2 = log(CV^2 + 1)) ----
     etalcl ~ 0.041560 # Supplement PK table: IIV CL 20.6 %CV
     etalvc ~ 0.021958 # Supplement PK table: IIV Vc 14.9 %CV
     etalfcrn0 ~ 0.044370 # Supplement PK table: IIV R_total,0 21.3 %CV
-    etaligg0 ~ 0.050245 # Supplement IgG table: IIV IgG baseline 22.7 %CV
+    etalrbase_igg ~ 0.050245 # Supplement IgG table: IIV IgG baseline 22.7 %CV
     etalkdeg_IgG ~ 0.086178 # Supplement IgG table: IIV k_deg_IgG 30.0 %CV
 
     # ---- Residual error ----
@@ -113,9 +110,9 @@ Zhou_2026_nipocalimab <- function() {
     ksyn <- kdeg * FcRn0 * frmax
 
     # ---- IgG parameters (Equations 4 and 5) ----
-    IgG_BL <- exp(ligg0 + etaligg0)
+    IgG_BL <- exp(lrbase_igg + etalrbase_igg)
     kdeg_IgG <- exp(lkdeg_IgG + etalkdeg_IgG)
-    IgK <- exp(ligk)
+    IgK <- exp(lratio_recycled_degraded_igg)
     krec_IgG <- kdeg_IgG * IgK / (1 + IgK)
     ksyn_IgG <- (kdeg_IgG - krec_IgG) * IgG_BL
 

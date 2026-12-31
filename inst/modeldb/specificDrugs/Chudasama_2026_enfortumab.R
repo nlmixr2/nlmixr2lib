@@ -111,7 +111,7 @@ Chudasama_2026_enfortumab <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lres", "lkill_floor")
+  paper_specific_parameters <- c("lkill_floor")
 
   compartmentData <- list(
     central = list(
@@ -189,7 +189,7 @@ Chudasama_2026_enfortumab <- function() {
     # Tumor growth inhibition: Chudasama 2026 Table S9, final model.
     lp <- log(0.00137); label("Apparent first-order tumor growth rate KG (1/day)") # Chudasama 2026 Table S9 final model: KG = 0.00137 1/day
     lkkill <- log(0.0327); label("Maximum ADC-driven tumor shrinkage rate KS (1/day)") # Chudasama 2026 Table S9 final model: KS = 0.0327 1/day
-    lres <- log(0.0278); label("Resistance rate damping the shrinkage effect over time, lambda (1/day)") # Chudasama 2026 Table S9 final model: LAMBDA = 0.0278 1/day
+    lkdecay_drug_effect <- log(0.0278); label("Resistance rate damping the shrinkage effect over time, lambda (1/day)") # Chudasama 2026 Table S9 final model: LAMBDA = 0.0278 1/day
     lic50 <- log(3.40); label("ADC concentration at half the maximum shrinkage rate IC50 (ug/mL)") # Chudasama 2026 Table S9 final model: IC50 = 3.40 ug/mL
     lkill_floor <- log(0.149); label("Residual shrinkage effect at infinite time, FLOOR, as a multiple of kkill (unitless)") # Chudasama 2026 Table S9 final model: FLOOR = 0.149
 
@@ -235,7 +235,7 @@ Chudasama_2026_enfortumab <- function() {
       (TUMSZ / 64.1)^cov_tumsz_p * (ALB / 39)^cov_alb_p * (HGB / 112)^cov_hgb_p *
       (1 + cov_line_4l_plus_p * LINE_4L_PLUS)
     kkill <- exp(lkkill)
-    res <- exp(lres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect)
     ic50 <- exp(lic50 + etalic50)
     kill_floor <- exp(lkill_floor)
 
@@ -250,7 +250,7 @@ Chudasama_2026_enfortumab <- function() {
     # term exp(-res * t) is not reset by later doses.
     drug_effect <- Cc / (ic50 + Cc)
     tumor_size(0) <- TUMSZ
-    d/dt(tumor_size) <- p * tumor_size - kkill * (kill_floor + exp(-res * t)) * drug_effect * tumor_size
+    d/dt(tumor_size) <- p * tumor_size - kkill * (kill_floor + exp(-kdecay_drug_effect * t)) * drug_effect * tumor_size
 
     Cc ~ add(addSd) + prop(propSd)
     tumor_size ~ add(addSd_tumor_size)

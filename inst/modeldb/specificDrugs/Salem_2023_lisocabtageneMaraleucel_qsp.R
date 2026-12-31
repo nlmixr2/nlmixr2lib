@@ -68,7 +68,7 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     "ag_tumor_all",
     "dt_tumor",
     "dt_tumor_all",
-    "kmig",
+    "k_tumor_bm_tumor_pb",
     "tumor_bm0",
     "tumor_bm0_all",
     "tumor_pb0",
@@ -228,7 +228,7 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     label("DLBCL tumour doubling time, DTTumor (day)") # Table 2 Liso-cel: DTTumor = 29 (DLBCL) (fixed, ref 42)
     dt_tumor_all <- fixed(5.8)
     label("ALL tumour doubling time, DTTumor (day)") # Table 2 Liso-cel: DTTumor = 5.8 (ALL) (fixed, ref 43)
-    kmig <- fixed(0.001)
+    k_tumor_bm_tumor_pb <- fixed(0.001)
     label("Bone-marrow-to-blood migration rate constant of tumour cells, Kmigration (1/day)") # Table 2 Liso-cel: Kmigration = 0.001 (fixed, ref 44)
     tumor_bm0 <- fixed(5e10)
     label("Initial DLBCL tumour burden in bone marrow, ICTumorBM (cells/L)") # Table 2 Liso-cel: ICTumorBM = 5E10 (DLBCL) (fixed, refs 45-47)
@@ -332,8 +332,8 @@ Salem_2023_lisocabtageneMaraleucel_qsp <- function() {
     d/dt(complex_cd4_bm) <- kon_d * car_cd4_bm_unbound * ag_bm_unbound - koff_d * complex_cd4_bm
 
     # ---- CD19+ tumour cells (Appendix S1 Eqs. 30 and 42) ----
-    d/dt(tumor_pb) <- kg_tumor * tumor_pb - kill_flux_pb + kmig * tumor_bm
-    d/dt(tumor_bm) <- kg_tumor * tumor_bm - kill_flux_bm - kmig * tumor_bm
+    d/dt(tumor_pb) <- kg_tumor * tumor_pb - kill_flux_pb + k_tumor_bm_tumor_pb * tumor_bm
+    d/dt(tumor_bm) <- kg_tumor * tumor_bm - kill_flux_bm - k_tumor_bm_tumor_pb * tumor_bm
 
     # ---- Dose split (Table 1: 1:1 CD4:CD8 product) ----
     f(carte_cd8_pb) <- pct_cd8 / 100

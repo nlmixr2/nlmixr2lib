@@ -241,22 +241,22 @@ ev_pk <- rxode2::et(ev_pk, amt = dose_nmol(60, MW_CIBIS),
 pk <- rxode2::rxSolve(mod, ev_pk, atol = 1e-10, rtol = 1e-8, maxsteps = 1e7) |>
   as.data.frame() |>
   filter(time >= t_start) |>
-  mutate(day = time - t_start)
+  mutate(unit_day = time - t_start)
 ```
 
 ```{r pkfig, echo = FALSE, fig.height = 6, fig.cap = "Replicates Supplementary Figure S1: atezolizumab 1200 mg Q3W (top) and cibisatamab 60 mg QW (bottom) in the central, tumour, tumour-draining lymph node and peripheral compartments."}
 pk_long <- bind_rows(
-  pk |> transmute(day, Drug = "Atezolizumab 1200 mg Q3W",
+  pk |> transmute(unit_day, Drug = "Atezolizumab 1200 mg Q3W",
                   Central = x_V_C_atezo * MW_ATEZO, Tumour = x_V_T_atezo * MW_ATEZO,
                   TdLN = x_V_LN_atezo * MW_ATEZO, Peripheral = x_V_P_atezo * MW_ATEZO),
-  pk |> transmute(day, Drug = "Cibisatamab 60 mg QW",
+  pk |> transmute(unit_day, Drug = "Cibisatamab 60 mg QW",
                   Central = x_V_C_cibis * MW_CIBIS, Tumour = x_V_T_cibis * MW_CIBIS,
                   TdLN = x_V_LN_cibis * MW_CIBIS, Peripheral = x_V_P_cibis * MW_CIBIS)
 ) |>
   pivot_longer(c(Central, Tumour, TdLN, Peripheral),
                names_to = "Compartment", values_to = "conc")
 
-ggplot(pk_long, aes(day, conc, colour = Compartment)) +
+ggplot(pk_long, aes(unit_day, conc, colour = Compartment)) +
   geom_line(linewidth = 0.7) +
   facet_wrap(~Drug, ncol = 1, scales = "free_y") +
   labs(x = "Time (days)", y = expression(Concentration~(mu*g/mL))) +
@@ -264,7 +264,7 @@ ggplot(pk_long, aes(day, conc, colour = Compartment)) +
 ```
 
 ```{r pkcmp, echo = FALSE}
-pk1 <- pk |> filter(day <= 21)
+pk1 <- pk |> filter(unit_day <= 21)
 knitr::kable(
   data.frame(
     Feature = c(
@@ -281,7 +281,7 @@ knitr::kable(
       sprintf("%.2f", tail(pk1$x_V_T_atezo, 1) / tail(pk1$x_V_C_atezo, 1)),
       sprintf("%.3f", tail(pk1$x_V_P_atezo, 1) / tail(pk1$x_V_C_atezo, 1)),
       sprintf("%.1f ug/mL", max(pk1$x_V_C_cibis) * MW_CIBIS),
-      sprintf("%.2f ug/mL", pk1$x_V_C_cibis[which.min(abs(pk1$day - 6.9))] * MW_CIBIS)
+      sprintf("%.2f ug/mL", pk1$x_V_C_cibis[which.min(abs(pk1$unit_day - 6.9))] * MW_CIBIS)
     ),
     `Figure S1` = c("~348 ug/mL", "~73 ug/mL", "~0.41", "~0.12", "~17.6 ug/mL", "~0.3 ug/mL"),
     check.names = FALSE
@@ -305,9 +305,9 @@ follows Table S6, which is the actual SimBiology export. See
 
 ```{r nca}
 conc_df <- pk |>
-  filter(day <= 21) |>
+  filter(unit_day <= 21) |>
   transmute(id = 1L, treatment = "Atezolizumab 1200 mg",
-            time = day, Cc = x_V_C_atezo * MW_ATEZO) |>
+            time = unit_day, Cc = x_V_C_atezo * MW_ATEZO) |>
   filter(!is.na(Cc))
 
 dose_df <- data.frame(id = 1L, treatment = "Atezolizumab 1200 mg",
@@ -362,14 +362,14 @@ tx <- lapply(names(arms), function(nm) {
   rxode2::rxSolve(mod, ev, atol = 1e-10, rtol = 1e-8, maxsteps = 1e7) |>
     as.data.frame() |>
     filter(time >= t_start) |>
-    mutate(day = time - t_start, arm = nm,
+    mutate(unit_day = time - t_start, arm = nm,
            diameter_cm = (6 * vol_V_T / pi)^(1 / 3) * 10)
 }) |>
   bind_rows()
 ```
 
 ```{r armfig, echo = FALSE, fig.cap = "Replicates the treatment ordering of Figure 3B / Figure 6: tumour diameter over 400 days of monotherapy and concurrent combination therapy in the reference patient."}
-ggplot(tx, aes(day, diameter_cm, colour = arm)) +
+ggplot(tx, aes(unit_day, diameter_cm, colour = arm)) +
   geom_line(linewidth = 0.8) +
   labs(x = "Days since treatment start", y = "Tumour diameter (cm)", colour = NULL) +
   theme_bw()
@@ -379,7 +379,7 @@ ggplot(tx, aes(day, diameter_cm, colour = arm)) +
 tx |>
   group_by(arm) |>
   summarise(
-    `Diameter at week 8 (cm)` = round(diameter_cm[which.min(abs(day - 56))], 3),
+    `Diameter at week 8 (cm)` = round(diameter_cm[which.min(abs(unit_day - 56))], 3),
     `Diameter at day 400 (cm)` = round(dplyr::last(diameter_cm), 3),
     `Best change from baseline (%)` = round(100 * (min(diameter_cm) - dplyr::first(diameter_cm)) /
                                               dplyr::first(diameter_cm), 1),

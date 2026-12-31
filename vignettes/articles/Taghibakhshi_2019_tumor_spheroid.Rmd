@@ -101,7 +101,7 @@ exponential cell doubling time of those data (Table 1 footnote). The
 | Growth equation | `d/dt(tumor) <- kgrow * (tumor - vol_nonprolif) - kapop * (tumor - vol_necrotic) - knecr * vol_necrotic` | Equation 5 |
 | `kgrow` (A) | 0.033 1/h | Table 1 (from the 21-h doubling time) |
 | `kdeath` (Ap) | 1.2153e-9 1/s | Table 1 |
-| `knec` (An) | 2e-6 1/s | Table 1 |
+| `kdeg_necrotic` (An) | 2e-6 1/s | Table 1 |
 | `d_glucose` (D1) | 4.22e-11 m^2/s | Table 1 |
 | `d_oxygen` (D2) | 1.65e-9 m^2/s | Table 1 |
 | `vmax_glucose` (V1) | 4.36e-2 mol/m^3/s | Table 1 |
@@ -112,7 +112,7 @@ exponential cell doubling time of those data (Table 1 footnote). The
 | `ccrit_oxygen` | 0.02 mM | Table 1 |
 | `cmed_glucose` | 0.8 mM | Section 2.4, Figure 3a (0.6-1 mM in Figure 4a) |
 | `cmed_oxygen` | 0.28 mM | Section 2.4, Figure 3a (0.22-0.34 mM in Figure 4a) |
-| `rad0` | 0.024286 mm | Section 3.1.1 (24.286 um; 8.1-48.6 um in Figure 4b) |
+| `rbase_radius_spheroid` | 0.024286 mm | Section 3.1.1 (24.286 um; 8.1-48.6 um in Figure 4b) |
 | `width_switch_ccrit` | 0.01 | Chosen by the maintainers (numerical regularisation; not in the paper) |
 
 Table 1 also lists the density and viscosity of water and the diffusion
@@ -296,7 +296,7 @@ depends on the starting size. (The Figure 4b caption states 0.8 mM glucose and
 
 ```{r fig4b}
 r0 <- c(8.1, 16.2, 24.3, 32.4, 40.5, 48.6)
-p4b <- data.frame(id = seq_along(r0), rad0 = r0 / 1000, cmed_glucose = 0.6, cmed_oxygen = 0.24)
+p4b <- data.frame(id = seq_along(r0), rbase_radius_spheroid = r0 / 1000, cmed_glucose = 0.6, cmed_oxygen = 0.24)
 s4b <- rxode2::rxSolve(
   modc,
   params = p4b,
@@ -306,7 +306,7 @@ s4b <- rxode2::rxSolve(
 s4b <- as.data.frame(s4b) |>
   rename(id = sim.id) |>
   left_join(p4b, by = "id") |>
-  mutate(r0_um = factor(rad0 * 1000))
+  mutate(r0_um = factor(rbase_radius_spheroid * 1000))
 ggplot(s4b, aes(time, tumor, colour = r0_um)) +
   geom_line() +
   scale_y_log10() +

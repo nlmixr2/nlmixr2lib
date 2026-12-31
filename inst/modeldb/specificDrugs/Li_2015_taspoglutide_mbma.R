@@ -175,7 +175,7 @@ Li_2015_taspoglutide_mbma <- function() {
     pmax_f <- fixed(-0.371)
     label("Placebo Pmax on FPG; signed, negative = reduction (mmol/L)")  # Li 2015 Table 2 (fixed)
 
-    lkp_f <- fixed(log(0.781))
+    lkplacebo_fpg <- fixed(log(0.781))
     label("Log of placebo Kp on FPG (1/week)")  # Li 2015 Table 2 (Kp_F = 0.781 /week; fixed)
 
     # ----- FPG endpoint: drug structural parameters -----
@@ -253,7 +253,7 @@ Li_2015_taspoglutide_mbma <- function() {
     # for Kp and Kdrug; additive model for Pmax, Dmax, IC50.
     # ---------------------------------------------------------------------
     pmax_f_i    <- pmax_f    + eta_study_pmax_f
-    kp_f_i      <- exp(lkp_f + eta_study_lkp_f)
+    kp_f_i      <- exp(lkplacebo_fpg + eta_study_lkp_f)
     dmax_f_i    <- dmax_f    + eta_study_dmax_f
     ic50_f_i    <- ic50_f    + eta_study_ic50_f
     kdrug_f_i   <- exp(lkdrug_f + eta_study_lkdrug_f)

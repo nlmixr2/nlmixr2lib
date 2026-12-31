@@ -148,7 +148,6 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     "urine_met"
   )
   paper_specific_parameters <- c(
-    "qgfr",
     "sa_urine_cd",
     "sa_urine_dt",
     "sa_urine_pt",
@@ -374,7 +373,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     # ---------------------------------------------------------------
     q_kidney <- fixed(74.4)
     label("Renal blood flow (L/h)") # Table S3: Qr 74.4 L/h
-    qgfr <- fixed(7.50)
+    gfr <- fixed(7.50)
     label("Glomerular filtration rate (L/h)") # Table S3: QGFR 7.50 L/h
     q_urine <- fixed(0.06)
     label("Urine flow (L/h)") # Table S3: Qurine 0.06 L/h
@@ -527,14 +526,14 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     envcd <- exp(nvcd)
     nu_urine_cd <- zval * volt_urine_cd / 1000 * fara / (rgas * tabs)
     enu_urine_cd <- exp(nu_urine_cd)
-    q_urine1 <- qgfr
-    dqu <- (qgfr - q_urine) / 5
+    q_urine1 <- gfr
+    dqu <- (gfr - q_urine) / 5
     q_urine2 <- q_urine1 - dqu
     q_urine3 <- q_urine2 - dqu
     q_urine4 <- q_urine3 - dqu
     q_urine5 <- q_urine4 - dqu
     q_urine6 <- q_urine
-    qr1 <- q_kidney - qgfr
+    qr1 <- q_kidney - gfr
     qr2 <- qr1 + dqu
     qr3 <- qr2 + dqu
     qr4 <- qr3 + dqu
@@ -673,7 +672,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     d/dt(a_metab_cim) <- cl_met_h_cim * c_hc_cim
 
     d/dt(glom_b_cim) <- q_kidney * c_blood_cim - qr1 * c_glom_b_cim - fu_cim * q_urine1 * c_glom_b_cim / rb_cim
-    d/dt(glom_urine_cim) <- qgfr * (fu_cim * c_glom_b_cim / rb_cim - c_glom_urine_cim)
+    d/dt(glom_urine_cim) <- gfr * (fu_cim * c_glom_b_cim / rb_cim - c_glom_urine_cim)
 
     d/dt(pt1_b_cim) <- qr1 * c_glom_b_cim + ps_r_pt_difeff_cim / 3 * c_pt1_c_cim - jo2_1_cim - joat_1_cim -
       ps_r_pt_difinf_cim / 3 * fu_cim * c_pt1_b_cim / rb_cim - qr2 * c_pt1_b_cim
@@ -947,7 +946,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     d/dt(glom_p_met) <- qr_p_met * c_plasma_met + kout_rbc_met * glom_e_met - qr1_p_met * c_glom_p_met -
       q_urine1 * c_glom_p_met - kin_rbc_met * glom_p_met
     d/dt(glom_e_met) <- qr_e_met * c_rbc_met + kin_rbc_met * glom_p_met - qr1_e_met * c_glom_e_met - kout_rbc_met * glom_e_met
-    d/dt(glom_urine_met) <- qgfr * (c_glom_p_met - c_glom_urine_met)
+    d/dt(glom_urine_met) <- gfr * (c_glom_p_met - c_glom_urine_met)
 
     d/dt(pt1_p_met) <- qr1_p_met * c_glom_p_met + ps_r_pt_difeff_met / 3 * c_pt1_c_met + kout_rbc_met * pt1_e_met -
       jo2_1_met - ps_r_pt_difinf_met / 3 * c_pt1_p_met - qr2_p_met * c_pt1_p_met - kin_rbc_met * pt1_p_met

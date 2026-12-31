@@ -108,21 +108,7 @@ Brenner_2016_pamrevlumab_rat <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "vwt",
-    "clwt",
-    "cldw",
-    "vnt",
-    "cldn",
-    "kdw",
-    "kdn",
-    "koffw",
-    "koffn",
-    "clab",
-    "vabt",
-    "cldab",
-    "cldabw"
-  )
+  paper_specific_parameters <- c("koffw", "koffn", "cldab", "cldabw")
 
   ini({
     # ---------------------------------------------------------------------
@@ -134,17 +120,17 @@ Brenner_2016_pamrevlumab_rat <- function() {
 
     # --- Intact CTGF (W) disposition -------------------------------------
     cl_ctgf <- 0.09243; label("Plasma clearance of intact CTGF (L/h)") # Table I, 'CLW, L/h' = 0.09243, CV 3.7%
-    vwt <- 0.1160; label("Tissue volume for intact CTGF (L)") # Table I, 'VWT, L' = 0.1160, CV 13.0%
-    clwt <- 1.380; label("Tissue clearance (elimination) of intact CTGF (L/h)") # Table I, 'CLWT, L/h' = 1.380, CV 9.5%
-    cldw <- fixed(10); label("Distributional clearance of intact CTGF to tissue (L/h)") # Table I, 'CLdW, L/h' = 10, FIXED; set fast per Methods to force the very rapid initial phase of rhCTGF
+    vp_ctgf <- 0.1160; label("Tissue volume for intact CTGF (L)") # Table I, 'VWT, L' = 0.1160, CV 13.0%
+    cl_tissue_ctgf <- 1.380; label("Tissue clearance (elimination) of intact CTGF (L/h)") # Table I, 'CLWT, L/h' = 1.380, CV 9.5%
+    q_ctgf <- fixed(10); label("Distributional clearance of intact CTGF to tissue (L/h)") # Table I, 'CLdW, L/h' = 10, FIXED; set fast per Methods to force the very rapid initial phase of rhCTGF
 
     # --- CTGF N-fragment (N) disposition ---------------------------------
-    vnt <- 0.04458; label("Tissue volume for the CTGF N-fragment (L)") # Table I, 'VNT, L' = 0.04458, CV 11.5%
-    cldn <- 0.07998; label("Distributional clearance of the CTGF N-fragment to tissue (L/h)") # Table I, 'CLdN, L/h' = 0.07998, CV 9.4%
+    vp_ctgfn <- 0.04458; label("Tissue volume for the CTGF N-fragment (L)") # Table I, 'VNT, L' = 0.04458, CV 11.5%
+    q_ctgfn <- 0.07998; label("Distributional clearance of the CTGF N-fragment to tissue (L/h)") # Table I, 'CLdN, L/h' = 0.07998, CV 9.4%
 
     # --- Antibody-target binding ------------------------------------------
-    kdw <- 23.97; label("Equilibrium dissociation constant, FG-3019 to intact CTGF (nM)") # Table I, 'KDW, nM' = 23.97, CV 18.0%
-    kdn <- 51.21; label("Equilibrium dissociation constant, FG-3019 to the CTGF N-fragment (nM)") # Table I, 'KDN, nM' = 51.21, CV 15.0%
+    kd_ctgf <- 23.97; label("Equilibrium dissociation constant, FG-3019 to intact CTGF (nM)") # Table I, 'KDW, nM' = 23.97, CV 18.0%
+    kd_ctgfn <- 51.21; label("Equilibrium dissociation constant, FG-3019 to the CTGF N-fragment (nM)") # Table I, 'KDN, nM' = 51.21, CV 15.0%
     koffw <- fixed(100); label("Dissociation rate constant, FG-3019-CTGF complex (1/h)") # Table I, 'koffW, h-1' = 100, FIXED; enforces rapid-binding without the rapid-binding approximation
     koffn <- fixed(100); label("Dissociation rate constant, FG-3019-CTGF-N complex (1/h)") # Table I, 'koffN, h-1' = 100, FIXED; enforces rapid-binding without the rapid-binding approximation
 
@@ -153,8 +139,8 @@ Brenner_2016_pamrevlumab_rat <- function() {
     bl_ctgfn <- 0.6572; label("Baseline plasma concentration of the CTGF N-fragment (nM)") # Table I, 'CN0, nM' = 0.6572, CV 10.6%; 12.5 ng/mL
 
     # --- FG-3019 (antibody) disposition -----------------------------------
-    clab <- 0.0001321; label("Non-target-mediated plasma clearance of FG-3019 (L/h)") # Table I, 'CLAb, L/h' = 0.0001321, CV 6.4%; 0.45 mL/h/kg for a 0.3 kg rat
-    vabt <- 0.01363; label("Tissue volume for FG-3019 (L)") # Table I, 'VAbT, L' = 0.01363, CV 12.5%
+    cl <- 0.0001321; label("Non-target-mediated plasma clearance of FG-3019 (L/h)") # Table I, 'CLAb, L/h' = 0.0001321, CV 6.4%; 0.45 mL/h/kg for a 0.3 kg rat
+    vp <- 0.01363; label("Tissue volume for FG-3019 (L)") # Table I, 'VAbT, L' = 0.01363, CV 12.5%
     cldab <- 0.0005692; label("Distributional clearance of FG-3019 to tissue (L/h)") # Table I, 'CLdAb, L/h' = 0.0005692, CV 27.7%
     cldabw <- fixed(10); label("Distributional clearance of the FG-3019-CTGF complex to tissue (L/h)") # Table I, 'CLdAbW, L/h' = 10, FIXED; set equal to CLdW per Methods
   })
@@ -168,23 +154,23 @@ Brenner_2016_pamrevlumab_rat <- function() {
     # -------------------------------------------------------------------
     vc <- exp(lvc)
     cln <- cl_ctgf # Table I footnote a: CLN = CLW
-    clabw <- clab # Table I footnote b: CLAb = CLAbW = CLAbN
-    clabn <- clab # Table I footnote b: CLAb = CLAbW = CLAbN
+    clabw <- cl # Table I footnote b: CLAb = CLAbW = CLAbN
+    clabn <- cl # Table I footnote b: CLAb = CLAbW = CLAbN
     cldabn <- cldab # Table I footnote c: CLdAbN = CLdAb
-    clabwt <- clwt # Table I footnote d: CLAbWT = CLWT
-    vabwt <- vwt # Methods: 'CLdW = CLdAbW = 10 L/h with VAbWT = VWT'
-    vabnt <- vabt # Methods: 'CLdAbN = CLdAb and VAbNT = VAbT'
+    clabwt <- cl_tissue_ctgf # Table I footnote d: CLAbWT = CLWT
+    vabwt <- vp_ctgf # Methods: 'CLdW = CLdAbW = 10 L/h with VAbWT = VWT'
+    vabnt <- vp # Methods: 'CLdAbN = CLdAb and VAbNT = VAbT'
 
     # Association rate constants, Supplement Eq. (15): kon = koff / KD (1/(nM*h))
-    konw <- koffw / kdw
-    konn <- koffn / kdn
+    konw <- koffw / kd_ctgf
+    konn <- koffn / kd_ctgfn
 
     # Zero-order target production rates, Supplement Eqs. (11)-(12), written in
     # terms of the baseline plasma concentrations. Substituting Table I values
     # reproduces the tabulated secondary estimates (Table I footnote e):
     #   kw = 0.02591 * (0.09243 + 10 * 1.380 / 11.380) = 0.03382 nmol/h
     #   kn = 0.09243 * 0.6572                          = 0.06075 nmol/h
-    kw <- bl_ctgf * (cl_ctgf + cldw * clwt / (cldw + clwt)) # Supplement Eq. (11)
+    kw <- bl_ctgf * (cl_ctgf + q_ctgf * cl_tissue_ctgf / (q_ctgf + cl_tissue_ctgf)) # Supplement Eq. (11)
     kn <- cln * bl_ctgfn # Supplement Eq. (12)
 
     # -------------------------------------------------------------------
@@ -195,31 +181,31 @@ Brenner_2016_pamrevlumab_rat <- function() {
 
     # --- Intact CTGF, Supplement Eqs. (1)-(2) ---------------------------
     d/dt(target_ctgf) <- kw -
-      (cl_ctgf + cldw) / vc * target_ctgf -
+      (cl_ctgf + q_ctgf) / vc * target_ctgf -
       konw * cab * target_ctgf +
       koffw * complex_ctgf +
-      cldw / vwt * target_ctgf_peripheral1
-    d/dt(target_ctgf_peripheral1) <- cldw / vc * target_ctgf -
-      (cldw + clwt) / vwt * target_ctgf_peripheral1
+      q_ctgf / vp_ctgf * target_ctgf_peripheral1
+    d/dt(target_ctgf_peripheral1) <- q_ctgf / vc * target_ctgf -
+      (q_ctgf + cl_tissue_ctgf) / vp_ctgf * target_ctgf_peripheral1
 
     # --- CTGF N-fragment, Supplement Eqs. (3)-(4) -----------------------
     # The N-fragment tissue compartment has no elimination term, so all
     # N-fragment loss is from plasma (renal filtration; Discussion).
     d/dt(target_ctgfn) <- kn -
-      (cln + cldn) / vc * target_ctgfn -
+      (cln + q_ctgfn) / vc * target_ctgfn -
       konn * cab * target_ctgfn +
       koffn * complex_ctgfn +
-      cldn / vnt * target_ctgfn_peripheral1
-    d/dt(target_ctgfn_peripheral1) <- cldn / vc * target_ctgfn -
-      cldn / vnt * target_ctgfn_peripheral1
+      q_ctgfn / vp_ctgfn * target_ctgfn_peripheral1
+    d/dt(target_ctgfn_peripheral1) <- q_ctgfn / vc * target_ctgfn -
+      q_ctgfn / vp_ctgfn * target_ctgfn_peripheral1
 
     # --- Free FG-3019, Supplement Eqs. (5)-(6) --------------------------
-    d/dt(central) <- -(clab + cldab) / vc * central +
-      cldab / vabt * peripheral1 -
+    d/dt(central) <- -(cl + cldab) / vc * central +
+      cldab / vp * peripheral1 -
       konw * cab * target_ctgf + koffw * complex_ctgf -
       konn * cab * target_ctgfn + koffn * complex_ctgfn
     d/dt(peripheral1) <- cldab / vc * central -
-      cldab / vabt * peripheral1
+      cldab / vp * peripheral1
 
     # --- FG-3019-CTGF complex, Supplement Eqs. (7)-(8) ------------------
     # This is the target-mediated elimination route: the complex distributes
@@ -246,7 +232,7 @@ Brenner_2016_pamrevlumab_rat <- function() {
     # Cumulative amount of FG-3019 (free and bound) removed by each pathway;
     # their ratio reproduces Fig. 7.
     d/dt(elim_target) <- clabwt / vabwt * complex_ctgf_peripheral1
-    d/dt(elim_nontarget) <- clab / vc * central +
+    d/dt(elim_nontarget) <- cl / vc * central +
       clabw / vc * complex_ctgf +
       clabn / vc * complex_ctgfn
 
@@ -256,9 +242,9 @@ Brenner_2016_pamrevlumab_rat <- function() {
     # at baseline.
     # -------------------------------------------------------------------
     target_ctgf(0) <- bl_ctgf * vc # Supplement Eq. (16): W0 = CW0 * V
-    target_ctgf_peripheral1(0) <- cldw * vwt * bl_ctgf / (cldw + clwt) # Supplement Eq. (13)
+    target_ctgf_peripheral1(0) <- q_ctgf * vp_ctgf * bl_ctgf / (q_ctgf + cl_tissue_ctgf) # Supplement Eq. (13)
     target_ctgfn(0) <- bl_ctgfn * vc # Supplement Eq. (16): N0 = CN0 * V
-    target_ctgfn_peripheral1(0) <- vnt * bl_ctgfn # Supplement Eq. (14)
+    target_ctgfn_peripheral1(0) <- vp_ctgfn * bl_ctgfn # Supplement Eq. (14)
 
     # -------------------------------------------------------------------
     # Observations, expressed as the assays measure them (nM).

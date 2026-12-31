@@ -42,7 +42,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
 
   vignette <- "Yamashita_2013_rifampicin_cyp3a4_ddi"
 
-  paper_specific_parameters <- c("lclr", "lf_ind", "lfu_plasma")
+  paper_specific_parameters <- c("lf_ind")
   units <- list(
     time = "h",
     dosing = "mg",
@@ -131,7 +131,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     lkm <- log(0.370)
     label("Log Michaelis-Menten constant for hepatic elimination (mg/L)") # Results: 'Km ... 0.370 mg/L'
 
-    lkp_h <- log(10.6)
+    lkp_liver <- log(10.6)
     label("Log liver-to-plasma distribution ratio Kp,h (unitless)") # Results: 'Kp,h ... 10.6'
 
     lkin <- log(0.0193)
@@ -148,7 +148,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     #   CLr = 1.8 L/h, fup = 0.2 (Ref. 47); Qh = 96.6 L/h, Vh = 1.4 L
     #   (simplified PBPK of Ref. 7); FaFg = 1 and Rb = 1 (assumed).
     # =====================================================================
-    lclr <- fixed(log(1.8))
+    lcl_renal <- fixed(log(1.8))
     label("Log renal clearance from blood (L/h)") # Methods: 'CLr ... assumed to be 1.8 L/h ... [47]'
 
     lfu_plasma <- fixed(log(0.2))
@@ -180,11 +180,11 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     ka <- exp(lka)
     vc <- exp(lvc)
     km <- exp(lkm)
-    kp_h <- exp(lkp_h)
+    kp_liver <- exp(lkp_liver)
     kin <- exp(lkin)
     kout <- exp(lkout)
     f_ind <- exp(lf_ind)
-    clr <- exp(lclr)
+    cl_renal <- exp(lcl_renal)
     fu_plasma <- exp(lfu_plasma)
     q_liver <- exp(lq_liver)
     v_liver <- exp(lv_liver)
@@ -195,7 +195,7 @@ Yamashita_2013_rifampicin_pbpk <- function() {
     # Unbound liver concentration (mg/L); this is the quantity (Eq. 22) that
     # drives both the auto-induction of Vmax and, in the companion induction
     # model, CYP3A4 induction. Exposed so the vignette can couple the models.
-    c_liver_unbound <- fu_plasma * ch / kp_h
+    c_liver_unbound <- fu_plasma * ch / kp_liver
 
     # First-order oral absorption from gut into the liver (Eq. 16 absorption
     # term, written here as ka * depot with the dose placed in depot). The
@@ -205,12 +205,12 @@ Yamashita_2013_rifampicin_pbpk <- function() {
 
     # Systemic blood compartment (Eq. 15): recirculation with liver plus
     # renal clearance. No absorption term enters blood directly.
-    d/dt(central) <- -q_liver * cb + q_liver * ch * bpr / kp_h - clr * cb
+    d/dt(central) <- -q_liver * cb + q_liver * ch * bpr / kp_liver - cl_renal * cb
 
     # Liver compartment (Eq. 16): recirculation with blood, saturable
     # (Michaelis-Menten) hepatic elimination on the unbound liver
     # concentration, and first-order absorption of oral drug.
-    d/dt(liver) <- q_liver * cb - q_liver * ch * bpr / kp_h -
+    d/dt(liver) <- q_liver * cb - q_liver * ch * bpr / kp_liver -
       vmax_hep * c_liver_unbound / (km + c_liver_unbound) + ka * depot
 
     # Auto-induction of hepatic elimination capacity (Eq. 17): a turnover of

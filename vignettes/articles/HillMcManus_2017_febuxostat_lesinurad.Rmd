@@ -88,13 +88,13 @@ mod <- rxode2::zeroRe(rxode2::rxode(readModelDb("HillMcManus_2017_febuxostat_les
 
 # Under-excreter typical-patient gout-specific parameter overrides (Table 3).
 sua_pre <- 8.83                  # mg/dL (CRYSTAL study 304 pretreatment)
-vua     <- 154                   # dL  (theta_5)
+v_urate     <- 154                   # dL  (theta_5)
 bua_th4 <- 703                   # mg  (theta_4 healthy BUA)
 clua_th6 <- 4.11                 # dL/h (theta_6)
-bua_pat <- vua * sua_pre
+bua_pat <- v_urate * sua_pre
 clua_pat <- clua_th6 * (bua_th4 / bua_pat)
 patient_params <- c(WT = 99, CRCL = 70,   # representative-male CRYSTAL-like
-                    bua = bua_pat, cl_renal_ua = clua_pat)
+                    rbase_urate = bua_pat, cl_renal_ua = clua_pat)
 
 # 60 days of QD dosing; sampling every 3 h for resolution
 ev_typ <- rxode2::et(amt = 80,  cmt = "depot_febx", time = seq(0, 24*60, by = 24)) |>
@@ -161,7 +161,7 @@ sim_h_under <- as.data.frame(rxode2::rxSolve(mod, ev_holiday,
 # Overproducer typical-patient scaling: BX scales up by BUA/theta_4, CLUA unchanged
 bx_pat_over <- 8.94 * (bua_pat / bua_th4)
 patient_params_over <- c(WT = 99, CRCL = 70,
-                          bua = bua_pat, bx = bx_pat_over,
+                          rbase_urate = bua_pat, rbase_xanthine = bx_pat_over,
                           cl_renal_ua = clua_th6)   # NOT scaled for overproducer
 sim_h_over <- as.data.frame(rxode2::rxSolve(mod, ev_holiday,
                                              params = patient_params_over))
@@ -239,7 +239,7 @@ sua_v <- exp(rnorm(n_cohort, log(8.83) - 0.5 * log(1 + (1.53 / 8.83)^2),
 wt_v  <- exp(rnorm(n_cohort, log(98.7) - 0.5 * log(1 + (19 / 98.7)^2),
                    sqrt(log(1 + (19 / 98.7)^2))))
 crcl_v <- pmax(30, exp(rnorm(n_cohort, log(75) - 0.5 * 0.20^2, 0.20)))
-bua_v <- vua * sua_v
+bua_v <- v_urate * sua_v
 clua_v <- clua_th6 * (bua_th4 / bua_v)   # under-excreter scaling
 
 regimens <- list(
@@ -266,7 +266,7 @@ run_cohort <- function(reg_name, doses) {
   # Per-id covariate overrides (WT, CRCL, bua, cl_renal_ua)
   cov_df <- data.frame(id = seq_len(n_cohort),
                        WT = wt_v, CRCL = crcl_v,
-                       bua = bua_v, cl_renal_ua = clua_v)
+                       rbase_urate = bua_v, cl_renal_ua = clua_v)
   sim <- rxode2::rxSolve(mod, ev, params = cov_df)
   as.data.frame(sim) |> mutate(regimen = reg_name)
 }

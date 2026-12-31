@@ -318,7 +318,7 @@ stopifnot(
   simulations.
 
 * **Alveolar macrophages held constant.** Following the paper, alveolar
-  macrophages are not an ODE state but a constant `am0`.
+  macrophages are not an ODE state but a constant `rbase_macrophage_alveolar`.
 
 * **Delay-compartment initial conditions.** The monocyte-differentiation delay
   `mono_del` starts at the paper's "IMsv" value, which equals

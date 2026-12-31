@@ -4,7 +4,7 @@ McKenna_2019_doxorubicin_mdamb468mdr1 <- function() {
   vignette <- "McKenna_2019_doxorubicin_equivalent_dose"
 
   paper_specific_parameters <- c(
-    "lkef",
+    "lk_conc_dox_intracellular_unbound",
     "lkfe_mono",
     "kfe_n00",
     "kfe_n01",
@@ -13,9 +13,7 @@ McKenna_2019_doxorubicin_mdamb468mdr1 <- function() {
     "kfe_n04",
     "kfe_n05",
     "kfe_n06",
-    "kfe_n07",
-    "lvext",
-    "lvint"
+    "kfe_n07"
   )
 
   units <- list(
@@ -61,7 +59,7 @@ McKenna_2019_doxorubicin_mdamb468mdr1 <- function() {
   )
 
   ini({
-    lkef <- fixed(log(3.08e-06)) ; label("Rate constant from the medium into the free intracellular compartment kEF (1/h)")  # Results, MDA-MB-468_MDR1 monotherapy: kEF = 3.08 x 10^-6 1/h (TQR assumed to leave kEF unchanged, Fig 4G)
+    lk_conc_dox_intracellular_unbound <- fixed(log(3.08e-06)) ; label("Rate constant from the medium into the free intracellular compartment kEF (1/h)")  # Results, MDA-MB-468_MDR1 monotherapy: kEF = 3.08 x 10^-6 1/h (TQR assumed to leave kEF unchanged, Fig 4G)
     lkon_dna <- fixed(log(0.0212)) ; label("Binding rate constant from free to DNA-bound intracellular doxorubicin kFB (1/h)")  # Results, MDA-MB-468_MDR1 monotherapy: kFB = 0.0212 1/h (TQR assumed to leave kFB unchanged, Fig 4G)
     lkfe_mono <- fixed(log(0.313)) ; label("Efflux rate constant kFE under doxorubicin monotherapy, no tariquidar (1/h)")  # Results, MDA-MB-468_MDR1 monotherapy: kFE = 0.313 1/h
 
@@ -78,20 +76,20 @@ McKenna_2019_doxorubicin_mdamb468mdr1 <- function() {
     kfe_n06 <- fixed(0.072) ; label("Efflux rate constant kFE at tariquidar 125 nM (1/h)")  # Fig 2C MDA-MB-468_MDR1 (digitised)
     kfe_n07 <- fixed(0.046) ; label("Efflux rate constant kFE at tariquidar 250 nM (1/h)")  # Fig 2C / Results: kFE = 0.046 1/h at TQR 250 nM (printed)
 
-    lvext <- fixed(log(250)) ; label("Extracellular (medium) volume vE (uL)")  # Methods: 250 uL medium per well (McKenna 2017 convention)
+    lv_medium <- fixed(log(250)) ; label("Extracellular (medium) volume vE (uL)")  # Methods: 250 uL medium per well (McKenna 2017 convention)
     # vI carried over from the McKenna 2017 MDA-MB-468 fit (cell volume ~479 um^3
     # x 10,000 seeded cells). The paper does not print vI; the effective product
     # kEF * vE / vI reproduces the monotherapy uptake peak of Fig 2A (~500 nM at
     # ~9 h) and keeps the equivalent dose Deq in the range of the Fig 4 colour
     # bar (max ~1310 nM).
-    lvint <- fixed(log(0.004791)) ; label("Intracellular volume vI (uL)")  # McKenna 2017 MDA-MB-468 value, cross-checked against the McKenna 2019 uptake peaks
+    lv_intracellular <- fixed(log(0.004791)) ; label("Intracellular volume vI (uL)")  # McKenna 2017 MDA-MB-468 value, cross-checked against the McKenna 2019 uptake peaks
   })
 
   model({
-    kef <- exp(lkef)
+    k_conc_dox_intracellular_unbound <- exp(lk_conc_dox_intracellular_unbound)
     kon_dna <- exp(lkon_dna)
-    vext <- exp(lvext)
-    vint <- exp(lvint)
+    v_medium <- exp(lv_medium)
+    v_intracellular <- exp(lv_intracellular)
 
     # Position of the co-treatment on the tariquidar knot lattice: knot n sits
     # at TQR = 2 * 2^n nM, so s_tqr = log2(CONC_TARIQUIDAR_NM / 2), clamped to
@@ -123,8 +121,8 @@ McKenna_2019_doxorubicin_mdamb468mdr1 <- function() {
     }
 
     # Eqs 1-3. The free and bound pools share the intracellular volume vI.
-    d/dt(conc_dox) <- kfe * vint / vext * intracellular_unbound - kef * conc_dox
-    d/dt(intracellular_unbound) <- kef * vext / vint * conc_dox - kfe * intracellular_unbound - kon_dna * intracellular_unbound
+    d/dt(conc_dox) <- kfe * v_intracellular / v_medium * intracellular_unbound - k_conc_dox_intracellular_unbound * conc_dox
+    d/dt(intracellular_unbound) <- k_conc_dox_intracellular_unbound * v_medium / v_intracellular * conc_dox - kfe * intracellular_unbound - kon_dna * intracellular_unbound
     d/dt(intracellular_bound) <- kon_dna * intracellular_unbound
 
     # Total intracellular concentration, the quantity imaged in Fig 2A

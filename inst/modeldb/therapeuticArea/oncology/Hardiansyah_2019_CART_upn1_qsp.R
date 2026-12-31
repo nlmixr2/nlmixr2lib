@@ -54,22 +54,15 @@ Hardiansyah_2019_CART_upn1_qsp <- function() {
     "cartm_t"
   )
   paper_specific_parameters <- c(
-    "lam",
-    "lrm",
-    "ldil6",
+    "lk_cartm_carte",
     "ldil10",
     "ldifng",
-    "ag",
-    "lbg",
+    "f_ifng_residual_il10",
     "ldcartm",
-    "ldb",
-    "lpil6",
     "lpil10",
     "lpifng",
-    "lre",
     "ldcarte",
-    "lae",
-    "lkbc"
+    "lk_carte_cartm"
   )
 
   units <- list(
@@ -138,21 +131,21 @@ Hardiansyah_2019_CART_upn1_qsp <- function() {
     # ------------------------------------------------------------------
     # Table S1 -- parameters taken from the published literature (fixed).
     # ------------------------------------------------------------------
-    ldil6 <- fixed(log(3.96))
+    lkdeg_il6 <- fixed(log(3.96))
     label("IL-6 natural elimination rate constant (1/day)") # Table S1, d_IL6 = 3.96 1/d
     ldil10 <- fixed(log(4.68))
     label("IL-10 natural elimination rate constant (1/day)") # Table S1, d_IL10 = 4.68 1/d
     ldifng <- fixed(log(1.51))
     label("IFN-gamma natural elimination rate constant (1/day)") # Table S1, d_IFNgamma = 1.51 1/d
-    ag <- fixed(0.59)
+    f_ifng_residual_il10 <- fixed(0.59)
     label("Asymptotic residual IFN-gamma secretion under maximal IL-10 inhibition (unitless)") # Table S1, a_G = 0.59
-    lbg <- fixed(log(650))
+    lic50_il10 <- fixed(log(650))
     label("IL-10 concentration giving half-maximal inhibition of IFN-gamma secretion (pg/mL)") # Table S1, b_G = 650; see Errata on the printed 'ng' unit
-    lrm <- fixed(log(5.09e-2))
+    lkgrow_cartm <- fixed(log(5.09e-2))
     label("Memory CART natural growth rate constant (1/day)") # Table S1, r_M = 5.09e-2 1/d
     ldcartm <- fixed(log(4.08e-1))
     label("Memory CART death rate constant in peripheral blood (1/day)") # Table S1, d_CARTM = 4.08e-1 1/d
-    lam <- fixed(log(1))
+    lk_cartm_carte <- fixed(log(1))
     label("Activation rate constant, memory CART to effector CART (1/day)") # Table S1, a_M = 1 1/d
     lkin <- fixed(log(76.78))
     label("CART distribution rate constant, peripheral blood to tissue (1/day)") # Table S1, k_in = 76.78 1/d
@@ -162,7 +155,7 @@ Hardiansyah_2019_CART_upn1_qsp <- function() {
     label("Half-saturation constant of the B-cell saturation function f(B) (1e9 cells)") # Table S1, h = 1e5; see Errata on the printed 'Cells/ml' unit
     lkgrow_cll <- fixed(log(9.30e-3))
     label("CLL B-cell natural reproduction rate constant (1/day)") # Table S1, r_B = 9.30e-3 1/d
-    ldb <- fixed(log(7.60e-3))
+    lkdeath_cll <- fixed(log(7.60e-3))
     label("CLL B-cell natural death rate constant (1/day)") # Table S1, d_B = 7.60e-3 1/d
 
     # ------------------------------------------------------------------
@@ -171,19 +164,19 @@ Hardiansyah_2019_CART_upn1_qsp <- function() {
     # the parenthesised percentages in Table S2 are estimation precision
     # (%RSE), not between-subject variability, so no IIV is encoded.
     # ------------------------------------------------------------------
-    lpil6 <- log(1.8e-3)
+    lkprod_il6 <- log(1.8e-3)
     label("CART-driven IL-6 production rate constant (pg/uL/(10^15 cells^2)/day)") # Table S2, P_IL6 UPN1 = 1.8e-3 (42% RSE)
     lpil10 <- log(0.7e-3)
     label("CART-driven IL-10 production rate constant (pg/uL/(10^15 cells^2)/day)") # Table S2, P_IL10 UPN1 = 0.7e-3 (39% RSE)
     lpifng <- log(0.3e-3)
     label("CART-driven IFN-gamma production rate constant (pg/uL/(10^15 cells^2)/day)") # Table S2, P_IFNgamma UPN1 = 0.3e-3 (31% RSE)
-    lre <- log(16.16)
+    lkgrow_carte <- log(16.16)
     label("Effector CART replication rate constant (1/(10^9 cells*day))") # Table S2, r_E UPN1 = 16.16 (11% RSE)
     ldcarte <- log(23.04)
     label("Effector CART elimination rate constant (1/day)") # Table S2, d_CARTE UPN1 = 23.04 (5% RSE)
-    lae <- log(2.4e-2)
+    lk_carte_cartm <- log(2.4e-2)
     label("Activation rate constant, effector CART to memory CART (1/day)") # Table S2, a_E UPN1 = 2.4e-2 (32% RSE); see Errata on the printed unit
-    lkbc <- log(0.19)
+    lkkill_cll <- log(0.19)
     label("Effector-CART-mediated CLL B-cell killing rate constant (1/(10^9 cells*day))") # Table S2, K_BC UPN1 = 0.19 (19% RSE)
 
     # ------------------------------------------------------------------
@@ -206,25 +199,25 @@ Hardiansyah_2019_CART_upn1_qsp <- function() {
 
   model({
     # ---- back-transform ----
-    dil6 <- exp(ldil6)
+    kdeg_il6 <- exp(lkdeg_il6)
     dil10 <- exp(ldil10)
     difng <- exp(ldifng)
-    bg <- exp(lbg)
-    rm_ <- exp(lrm)
+    ic50_il10 <- exp(lic50_il10)
+    rm_ <- exp(lkgrow_cartm)
     dcartm <- exp(ldcartm)
-    am <- exp(lam)
+    k_cartm_carte <- exp(lk_cartm_carte)
     kin <- exp(lkin)
     kout <- exp(lkout)
     km_b_cell_saturation <- exp(lkm_b_cell_saturation)
     kgrow_cll <- exp(lkgrow_cll)
-    db <- exp(ldb)
-    pil6 <- exp(lpil6)
+    kdeath_cll <- exp(lkdeath_cll)
+    kprod_il6 <- exp(lkprod_il6)
     pil10 <- exp(lpil10)
     pifng <- exp(lpifng)
-    re <- exp(lre)
+    kgrow_carte <- exp(lkgrow_carte)
     dcarte <- exp(ldcarte)
-    ae <- exp(lae)
-    kbc <- exp(lkbc)
+    k_carte_cartm <- exp(lk_carte_cartm)
+    kkill_cll <- exp(lkkill_cll)
 
     # ---- initial conditions ----
     # CART states start empty (the supplement assumes no memory cells at
@@ -242,17 +235,17 @@ Hardiansyah_2019_CART_upn1_qsp <- function() {
     fb <- b_pb / (b_pb + km_b_cell_saturation)
     # Eq. 4 bracket: decreasing function for IL-10 inhibition of
     # IFN-gamma secretion. Fd(0) = 1, Fd(inf) = a_G, Fd(b_G) = (a_G+1)/2.
-    fd_il10 <- ag + (1 - ag) * bg / (il10 + bg)
+    fd_il10 <- f_ifng_residual_il10 + (1 - f_ifng_residual_il10) * ic50_il10 / (il10 + ic50_il10)
 
     # ---- ODE system (Supplementary File Eqs. 1-8) ----
     # Eq. 1: CLL B cells in peripheral blood.
-    d/dt(b_pb) <- kgrow_cll * b_pb - db * b_pb - kbc * carte_pb * b_pb
+    d/dt(b_pb) <- kgrow_cll * b_pb - kdeath_cll * b_pb - kkill_cll * carte_pb * b_pb
 
     # Eq. 5: activated (effector) CART in peripheral blood. The infusion
     # term D_inj is supplied as a dose record on this compartment.
-    d/dt(carte_pb) <- re * carte_pb * b_pb - dcarte * carte_pb -
+    d/dt(carte_pb) <- kgrow_carte * carte_pb * b_pb - dcarte * carte_pb -
       kin * carte_pb + kout * carte_t -
-      ae * carte_pb * (1 - fb) + am * cartm_pb * fb
+      k_carte_cartm * carte_pb * (1 - fb) + k_cartm_carte * cartm_pb * fb
     # Eq. 6: activated CART in tissue.
     d/dt(carte_t) <- kin * carte_pb - kout * carte_t
 
@@ -268,7 +261,7 @@ Hardiansyah_2019_CART_upn1_qsp <- function() {
     # arrow a_E*CARTE_PB*(1-f(B)) and is the arbiter. See Errata.
     d/dt(cartm_pb) <- rm_ * cartm_pb - dcartm * cartm_pb -
       kin * cartm_pb + kout * cartm_t +
-      ae * carte_pb * (1 - fb) - am * cartm_pb * fb
+      k_carte_cartm * carte_pb * (1 - fb) - k_cartm_carte * cartm_pb * fb
     # Eq. 8: memory CART in tissue.
     d/dt(cartm_t) <- kin * cartm_pb - kout * cartm_t
 
@@ -277,7 +270,7 @@ Hardiansyah_2019_CART_upn1_qsp <- function() {
     # its baseline. The 1e6 factor converts the Table S2 production
     # constants (pg/uL per 1e15 cell^2 per day) to pg/mL per day given
     # cell states in 1e9 cells: 1e9 * 1e9 / 1e15 * 1e3 = 1e6.
-    d/dt(il6) <- dil6 * bl_il6 + pil6 * 1e6 * b_pb * carte_pb - dil6 * il6
+    d/dt(il6) <- kdeg_il6 * bl_il6 + kprod_il6 * 1e6 * b_pb * carte_pb - kdeg_il6 * il6
     d/dt(il10) <- dil10 * bl_il10 + pil10 * 1e6 * b_pb * carte_pb - dil10 * il10
     d/dt(ifng) <- difng * bl_ifng + pifng * 1e6 * b_pb * carte_pb * fd_il10 -
       difng * ifng

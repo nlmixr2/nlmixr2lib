@@ -579,7 +579,7 @@ mod_iv_wb <- suppressMessages(
 s1_times <- sort(unique(c(1, 2, 6, seq(12, 720, by = 12), s1_median$time,
                           s1_p95$time, s1_p05$time)))
 dose_s1 <- mg_to_nmol(71)  # 1 mg/kg in the 71 kg reference adult
-iv_eta <- cohort[, c("id", "etalclup", "etalkdeg")]
+iv_eta <- cohort[, c("id", "etalclup_norm", "etalkdeg")]
 st_s1 <- cohort_stats(sim_cohort(typ_iv, dose_s1, "plasma", s1_times, iv_eta))
 st_s1_wb <- cohort_stats(
   sim_cohort(zeroRe(mod_iv_wb), dose_s1, "plasma", s1_times, iv_eta)
@@ -750,7 +750,7 @@ quad_solve <- function(dose_mg, times, n) {
 }
 
 # More nodes on kdeg and kSC, whose spread drives the late concentrations.
-fig8_nodes <- c(etalclup = 3, etalkdeg = 5, etalkdeg_subcutaneous = 5, etalfold_uptake_subcutaneous_lymph = 3)
+fig8_nodes <- c(etalclup_norm = 3, etalkdeg = 5, etalkdeg_subcutaneous = 5, etalfold_uptake_subcutaneous_lymph = 3)
 stopifnot(identical(names(fig8_nodes), colnames(mod_sc$omega)))
 
 # The rule integrates polynomials up to degree 2n - 1 exactly, so the grid

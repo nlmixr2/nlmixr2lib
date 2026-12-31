@@ -89,12 +89,10 @@ Ruiz_2025_thrombin_generation <- function() {
     notes = "Thrombin generation and coagulation-factor data from Menezes et al. (Ruiz 2025 Methods 'Research data'); baseline factors in Table 1. No age, weight or sex data are reported."
   )
 
-  paper_specific_parameters <- c("tf0")
-
   ini({
     # Assay input. Methods: 'a final concentration of 5 pM of recombinant tissue
     # factor', i.e. 0.005 nM in the model's nM concentration units.
-    tf0 <- fixed(0.005); label("Initial tissue factor concentration (nM)")
+    rbase_tissue_factor <- fixed(0.005); label("Initial tissue factor concentration (nM)")
     # Results / Discussion: kdegTF 'resulted negligible (p > .05)' and was 'fixed to 0'.
     kdeg_tf <- fixed(0); label("Tissue factor first-order degradation rate constant (1/min)")
 
@@ -166,7 +164,7 @@ Ruiz_2025_thrombin_generation <- function() {
     d/dt(prothrombin) <- -act_tf - act_effect
     d/dt(thrombin) <- act_tf + act_effect - kdeg_thrombin * thrombin
 
-    tissue_factor(0) <- tf0
+    tissue_factor(0) <- rbase_tissue_factor
     prothrombin(0) <- PROTHROMBIN_BASE
 
     # Combined error up to 15 min, additive only afterwards (Results).

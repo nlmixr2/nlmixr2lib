@@ -102,12 +102,9 @@ Wang_2025_8mbap_rat_pbpk <- function() {
   paper_specific_parameters <- c(
     "f_vol_arterial",
     "f_vol_venous",
-    "fu_blood_3oh8mbap",
     "k_bile_3oh8mbap",
     "k_int_transit",
     "k_trachea",
-    "mppgl",
-    "msl",
     "sa_int_seg"
   )
 
@@ -397,7 +394,7 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     # ------------------------------------------------------------------
     mppgl <- fixed(45)
     label("Rat liver microsomal protein scaling factor MPL (mg/g)") # Methods & Suppl. 1: MPL = 45 mg/g liver (Houston & Galetin 2008)
-    msl <- fixed(125)
+    s9pgl <- fixed(125)
     label("Rat liver S9 protein scaling factor MSL (mg/g)") # Methods & Suppl. 1: MSL = 125 mg/g liver (Houston & Galetin 2008)
 
     vmax_hydroxylation <- fixed(0.07)
@@ -482,8 +479,8 @@ Wang_2025_8mbap_rat_pbpk <- function() {
     # (nmol/min/mg) / 1000 [umol/nmol] * 60 [min/h] * (mg/g) * (L * 1000 g/L)
     vmax1 <- vmax_hydroxylation / 1000 * 60 * mppgl * v_liver * 1000
     vmax2 <- vmax_other_metabolites / 1000 * 60 * mppgl * v_liver * 1000
-    vmax3 <- vmax_sulfation / 1000 * 60 * msl * v_liver * 1000
-    vmax4 <- vmax_glucuronidation / 1000 * 60 * msl * v_liver * 1000
+    vmax3 <- vmax_sulfation / 1000 * 60 * s9pgl * v_liver * 1000
+    vmax4 <- vmax_glucuronidation / 1000 * 60 * s9pgl * v_liver * 1000
 
     fbound_blood_3oh8mbap <- 1 - fu_blood_3oh8mbap
 

@@ -98,7 +98,7 @@ Every `ini()` value carries an in-file comment naming its deposited source.
 | `kp_*` (13 tissues) | 5.9-66.0 | compound database `PBPKParams`, record 'IV Adult 12.5 mg Male' |
 | `vol_*` (15 volumes) | mL | physiology file `HumAmeMal34.4YO_83.4kg.pbk`, `Volume` of each tissue |
 | `perf_*` (13 flows) | mL/s | same file, `TissuePerfusion` of each tissue; hepatic artery and ACAT gut give the two non-splenic liver inflows |
-| `wt` | 83.4 kg | physiology file `Weight`; observed-data file 'Body Wt [kg] = 83.4' |
+| `wt_ref` | 83.4 kg | physiology file `Weight`; observed-data file 'Body Wt [kg] = 83.4' |
 | Observed profiles | -- | deposited `IV_Adult_12.5_mg_Male.ipd` and `IV_Adult_50_mg_Female.ipd` |
 
 The deposited flows were checked when the table below was transcribed: in
@@ -160,9 +160,9 @@ subjects$bpr <- 1 - subjects$hct + subjects$hct * ep_adult
 param_cols <- setdiff(names(subjects), c("id", "age", "sexf", "hct", "vss_kg"))
 knitr::kable(
   subjects |>
-    select(id, age, sexf, wt, hct, bpr, fu, cl_kg, vss_kg) |>
+    select(id, age, sexf, wt_ref, hct, bpr, fu, cl_kg, vss_kg) |>
     rename(
-      "Individual" = id, "Age (y)" = age, "Female" = sexf, "Weight (kg)" = wt,
+      "Individual" = id, "Age (y)" = age, "Female" = sexf, "Weight (kg)" = wt_ref,
       "HCT" = hct, "B/P" = bpr, "fu,p" = fu,
       "CL (mL/h/kg)" = cl_kg, "Suppl. Vss (L/kg)" = vss_kg
     ),
@@ -191,7 +191,7 @@ vss_alg <- function(row) {
   vtis <- sum(vapply(tissues, function(t) row[[paste0("v_", t, "_ml")]] / 1000 * row[[paste0("kp_", t)]], numeric(1)))
   vblood * (1 - row$hct) + vblood * row$hct * ep + vtis
 }
-subjects$vss_alg_kg <- vapply(seq_len(nrow(subjects)), function(i) vss_alg(subjects[i, ]), numeric(1)) / subjects$wt
+subjects$vss_alg_kg <- vapply(seq_len(nrow(subjects)), function(i) vss_alg(subjects[i, ]), numeric(1)) / subjects$wt_ref
 
 vss_chk <- subjects |>
   filter(!is.na(vss_kg), id != "M34.5_ap") |>
@@ -463,7 +463,7 @@ nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
   )
 ))
 
-wts <- setNames(subjects$wt, subjects$id)
+wts <- setNames(subjects$wt_ref, subjects$id)
 sim_nca <- as.data.frame(nca_res) |>
   filter(PPTESTCD %in% c("cl.obs", "vss.obs")) |>
   mutate(PPORRES = ifelse(

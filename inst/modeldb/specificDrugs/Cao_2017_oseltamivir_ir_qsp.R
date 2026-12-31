@@ -63,12 +63,14 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     "kstim_cd8_naive",
     "kuptake_virus",
     "cd8_naive0",
-    "g_t",
     "kneut_ab_long",
     "kneut_ab_short",
     "sf_cc_oc",
     "k_target_refractory",
-    "k_refractory_target"
+    "k_refractory_target",
+    "prod_virus",
+    "pow_expansion_cd8",
+    "pow_expansion_bcell"
   )
   units <- list(
     time = "day",
@@ -214,9 +216,9 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     label("Initial and carrying-capacity number of URT epithelial cells, T0 (cells)") # Table 1: T0 = 7e7 cells; Supplement Section 3 line 7
     virus0 <- fixed(1e4)
     label("Initial free influenza virus load at infection, V0; EID50/mL (U/mL)") # Section 2.2: V(0) = 1e4; Supplement Section 3 line 7
-    g_t <- fixed(0.8)
+    kgrow_target <- fixed(0.8)
     label("Basal regrowth rate of healthy target cells, gT (1/day)") # Table 1: gT = 0.8 /day; Supplement Section 3 line 7
-    p_v <- fixed(210)
+    prod_virus <- fixed(210)
     label("Viral production rate per infected cell, pV; EID50/mL per cell per day ((U/mL)/cell/day)") # Table 1: pV = 210 [uV]/cell/day; Supplement Section 3 line 5
     kel_virus <- fixed(5)
     label("Nonspecific free-virus clearance rate, deltaV (1/day)") # Table 1: deltaV = 5 /day; Supplement Section 3 line 8
@@ -231,7 +233,7 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     # Innate (interferon / NK) immune-response parameters -- Table 1 and
     # Supplement Section 3. IFN is non-dimensionalised so [uF] = 1.
     # ==================================================================
-    p_f <- fixed(1e-5)
+    kprod_ifn <- fixed(1e-5)
     label("Interferon production rate per infected cell, pF (1/cell/day)") # Table 1: pF = 1e-5 [uF]/cell/day (non-dimensionalised IFN); Supplement Section 3 line 5
     kdeg_ifn <- fixed(2)
     label("Interferon degradation rate, deltaF (1/day)") # Table 1: deltaF = 2 /day; Supplement Section 3 line 9
@@ -261,21 +263,21 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     label("Maximum stimulation rate of naive CD8+ T cells by virus, betaCn (1/day)") # Table 1: betaCn = 1 /day; Supplement Section 3 line 9
     kstim_bcell_naive <- fixed(0.03)
     label("Maximum stimulation rate of naive B cells by virus, betaBn (1/day)") # Table 1: betaBn = 0.03 /day; Supplement Section 3 line 6
-    h_c <- fixed(1e4)
+    ec50_virus_cd8 <- fixed(1e4)
     label("Half-maximal stimulating viral load for naive CD8+ T cells, hC; EID50/mL (U/mL)") # Table 1: hC = 1e4 [uV]; Supplement Section 3 line 7
-    h_b <- fixed(1e4)
+    ec50_virus_bcell <- fixed(1e4)
     label("Half-maximal stimulating viral load for naive B cells, hB; EID50/mL (U/mL)") # Table 1: hB = 1e4 [uV]; Supplement Section 3 line 7
-    p_c <- fixed(7.2)
+    pow_expansion_cd8 <- fixed(7.2)
     label("Exponent of CD8+ T-cell multiplication factor, pC (unitless)") # Table 1: pC = 7.2 (dimensionless exponent in exp(pC)); Supplement Section 3 line 8
-    p_b <- fixed(2.08)
+    pow_expansion_bcell <- fixed(2.08)
     label("Exponent of B-cell multiplication factor, pB (unitless)") # Table 1: pB = 2.08 (dimensionless exponent in exp(pB); Supplement code typo 20.8)
     kdeath_cd8_effector <- fixed(0.57)
     label("Death rate of effector CD8+ T cells, deltaE (1/day)") # Table 1: deltaE = 0.57 /day; Supplement Section 3 line 9
     kdeath_plasma_b <- fixed(0.5)
     label("Death rate of plasma B cells, deltaP (1/day)") # Table 1: deltaP = 0.5 /day; Supplement Section 3 line 6
-    p_s <- fixed(12)
+    kprod_ab_short <- fixed(12)
     label("Short-lived antibody production rate per plasma B cell, pS ((pg/mL)/cell/day)") # Table 1: pS = 12 [uA]/cell/day; Supplement Section 3 line 6
-    p_l <- fixed(4)
+    kprod_ab_long <- fixed(4)
     label("Long-lived antibody production rate per plasma B cell, pL ((pg/mL)/cell/day)") # Table 1: pL = 4 [uA]/cell/day; Supplement Section 3 line 6
     kdeg_ab_short <- fixed(2)
     label("Short-lived antibody consumption rate, deltaS (1/day)") # Table 1: deltaS = 2 /day; Supplement Section 3 line 6
@@ -323,12 +325,12 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     stim_cd8 <- ifelse(
       t < tdelay_cd8,
       0,
-      kstim_cd8_naive * (virus_lag_c / (virus_lag_c + h_c)) * cd8_naive_lag_c * exp(p_c)
+      kstim_cd8_naive * (virus_lag_c / (virus_lag_c + ec50_virus_cd8)) * cd8_naive_lag_c * exp(pow_expansion_cd8)
     )
     stim_bcell <- ifelse(
       t < tdelay_bcell,
       0,
-      kstim_bcell_naive * (virus_lag_b / (virus_lag_b + h_b)) * bcell_naive_lag_b * exp(p_b)
+      kstim_bcell_naive * (virus_lag_b / (virus_lag_b + ec50_virus_bcell)) * bcell_naive_lag_b * exp(pow_expansion_bcell)
     )
 
     virus_pos <- max(virus, 0)
@@ -337,20 +339,20 @@ Cao_2017_oseltamivir_ir_qsp <- function() {
     # IR viral-dynamic and immune-response DDEs -- Equations (4)-(14)
     # and Supplement Section 3 (IRmodel lines 5-15).
     # ------------------------------------------------------------------
-    d/dt(virus) <- (1 - eps_drug) * p_v * infected - kel_virus * virus -
+    d/dt(virus) <- (1 - eps_drug) * prod_virus * infected - kel_virus * virus -
       kneut_ab_short * virus * ab_short - kneut_ab_long * virus * ab_long - kuptake_virus * virus * target
-    d/dt(target) <- g_t * (target + refractory) * (1 - (target + refractory + infected) / target0) -
+    d/dt(target) <- kgrow_target * (target + refractory) * (1 - (target + refractory + infected) / target0) -
       kinfect * virus * target + k_refractory_target * refractory - k_target_refractory * ifn * target
     d/dt(infected) <- kinfect * virus * target - kdeath_infected * infected -
       kkill_nk * infected * ifn - kkill_cd8_effector * infected * cd8_effector
     d/dt(refractory) <- k_target_refractory * ifn * target - k_refractory_target * refractory
-    d/dt(ifn) <- p_f * infected - kdeg_ifn * ifn
-    d/dt(cd8_naive) <- -kstim_cd8_naive * (virus_pos / (virus_pos + h_c)) * cd8_naive
+    d/dt(ifn) <- kprod_ifn * infected - kdeg_ifn * ifn
+    d/dt(cd8_naive) <- -kstim_cd8_naive * (virus_pos / (virus_pos + ec50_virus_cd8)) * cd8_naive
     d/dt(cd8_effector) <- stim_cd8 - kdeath_cd8_effector * cd8_effector
-    d/dt(bcell_naive) <- -kstim_bcell_naive * (virus_pos / (virus_pos + h_b)) * bcell_naive
+    d/dt(bcell_naive) <- -kstim_bcell_naive * (virus_pos / (virus_pos + ec50_virus_bcell)) * bcell_naive
     d/dt(plasma_b) <- stim_bcell - kdeath_plasma_b * plasma_b
-    d/dt(ab_short) <- p_s * plasma_b - kdeg_ab_short * ab_short
-    d/dt(ab_long) <- p_l * plasma_b - kdeg_ab_long * ab_long
+    d/dt(ab_short) <- kprod_ab_short * plasma_b - kdeg_ab_short * ab_short
+    d/dt(ab_long) <- kprod_ab_long * plasma_b - kdeg_ab_long * ab_long
 
     # Initial conditions -- Section 2.2:
     # (V, T, I, F, R, Cn, E, Bn, P, AS, AL) = (1e4, T0, 0, 0, 0, 100, 0, 100, 0, 0, 0).

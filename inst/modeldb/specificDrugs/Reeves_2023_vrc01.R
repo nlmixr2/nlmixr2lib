@@ -66,7 +66,14 @@ Reeves_2023_vrc01 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("b_pi_ic80", "lnpow", "log10_beta", "log10_ic80_ref", "log10_pi", "log10_rho")
+  paper_specific_parameters <- c(
+    "b_pi_ic80",
+    "lpow_infected_density",
+    "log10_beta",
+    "log10_ic80_ref",
+    "log10_pi",
+    "log10_rho"
+  )
 
   compartmentData <- list(
     central = list(analyte = "vrc01", units = "mg", specimen = "serum", verified = TRUE),
@@ -120,7 +127,7 @@ Reeves_2023_vrc01 <- function() {
     log10_beta <- fixed(-4.33); label("log10 viral infectivity beta (log10 uL/virion/day)") # Suppl. Table 5: log10 beta = -4.33 (Previous RV217)
     log10_pi <- fixed(1.32); label("log10 viral production rate pi at the reference IC80 (log10 virions/cell/day)") # Suppl. Table 5: log10 pi = 1.32 (Previous RV217)
     lkdeath_infected <- fixed(log(0.43)); label("Density-dependent infected-cell removal rate kappa; units (cells/uL)^-n per day, shown at the typical n ((cells/uL)^-0.14/day)") # Suppl. Table 5: kappa = 0.43 (Previous RV217)
-    lnpow <- fixed(log(0.14)); label("Holte-Cardozo power-law exponent n of infected-cell density (unitless)") # Suppl. Table 5: n = 0.14 (Previous RV217)
+    lpow_infected_density <- fixed(log(0.14)); label("Holte-Cardozo power-law exponent n of infected-cell density (unitless)") # Suppl. Table 5: n = 0.14 (Previous RV217)
     lkel_virus <- fixed(log(23)); label("Viral clearance rate gamma (1/day)") # Suppl. Table 5: gamma = 23 (Previous RV217); hard-coded g = 23 in PKPD_Holte.txt
 
     # Indirect (fitness-cost) effect of the acquired virus IC80 on log10 pi,
@@ -151,7 +158,7 @@ Reeves_2023_vrc01 <- function() {
       -0.411411, -0.168909, 0.1521,
       -0.042196, -0.035014, 0.009828, 0.0196
     )
-    etalnpow ~ fixed(0.0676) # Suppl. Table 5: omega_n = 0.26 (Previous RV217); 0.26^2
+    etalpow_infected_density ~ fixed(0.0676) # Suppl. Table 5: omega_n = 0.26 (Previous RV217); 0.26^2
 
     # ---- Residual error
     propSd <- 0.188; label("Proportional residual error on VRC01 concentration (fraction)") # Suppl. Table 4: 'Residual error (proportional)' = 0.188
@@ -174,7 +181,7 @@ Reeves_2023_vrc01 <- function() {
     beta_v <- 10^(log10_beta + etalog10_beta)
     pi_v <- 10^(log10_pi + b_pi_ic80 * (log10(IC80_HIV_ENVELOPE) - log10_ic80_ref) + etalog10_pi)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
-    npow <- exp(lnpow + etalnpow)
+    pow_infected_density <- exp(lpow_infected_density + etalpow_infected_density)
     kel_virus <- exp(lkel_virus)
     rho <- 10^log10_rho
 
@@ -205,7 +212,7 @@ Reeves_2023_vrc01 <- function() {
     infection <- beta_eff * target * virus_pos
     target(0) <- kprod_target / kdeath_target
     d/dt(target) <- kprod_target - kdeath_target * target - infection
-    d/dt(infected) <- infection - kdeath_infected * infected_pos^npow * infected
+    d/dt(infected) <- infection - kdeath_infected * infected_pos^pow_infected_density * infected
     d/dt(virus) <- pi_v * infected - kel_virus * virus - infection
 
     # Acquisition is two simultaneous doses of amount 1e-5 (0.01 copies/mL):

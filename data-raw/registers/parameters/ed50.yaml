@@ -10,5 +10,10 @@ source_aliases:
 example_models:
 - Kastrissios_2006_apricoxib.R
 - Goryanin_2026_semaglutide_aging_qsp.R
+former_names:
+- name: cl50
+  now: ed50_clmax
+  models: 1
+  step: short-names
 gloss: canonical bare half-maximal DOSE
 section: Paper-named mechanistic parameters

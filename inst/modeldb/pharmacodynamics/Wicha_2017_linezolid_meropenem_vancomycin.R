@@ -22,8 +22,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
   # scheme; units are not derivable from its units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "log10_cfu0",
-    "lkrep",
+    "lk_gro_repl",
     "lkdoub",
     "lb_mer",
     "ls_mer",
@@ -91,7 +90,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
     label("Maximum bacterial carrying capacity (log10 CFU/mL)")  # Wicha 2017 Table 1
     lkgrow_lag <- log(0.88)
     label("First-order delay rate constant for lag-phase exit (1/h)")  # Wicha 2017 Table 1
-    lkrep <- log(1.56)
+    lk_gro_repl <- log(1.56)
     label("Transit rate constant from gro to repl (1/h)")  # Wicha 2017 Table 1
     lkdoub <- fixed(log(100))
     label("Replication / doubling rate constant; not rate-limiting (1/h)")  # Wicha 2017 Table 1 (FIXED)
@@ -174,7 +173,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
   model({
     # ---- Per-replicate effective parameters ----
     kgrow_lag        <- exp(lkgrow_lag)
-    krep        <- exp(lkrep)
+    k_gro_repl        <- exp(lk_gro_repl)
     kdoub       <- exp(lkdoub)
     kdeath_per  <- exp(lkdeath_per)
 
@@ -237,7 +236,7 @@ Wicha_2017_linezolid_meropenem_vancomycin <- function() {
 
     # ---- krep(t, CFU) -- lag-phase + carrying-capacity attenuation (Eq. 11) ----
     cfu_total <- gro + repl + pers
-    krep_eff  <- krep * (1 - exp(-kgrow_lag * t)) * (1 - cfu_total / (10 ^ log10_cfumax))
+    krep_eff  <- k_gro_repl * (1 - exp(-kgrow_lag * t)) * (1 - cfu_total / (10 ^ log10_cfumax))
 
     # ---- ODE system ----
     # Drug solution concentrations (in vitro static dose + chemical degradation)

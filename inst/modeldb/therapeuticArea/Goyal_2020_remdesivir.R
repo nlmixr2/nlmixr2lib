@@ -43,17 +43,7 @@ Goyal_2020_remdesivir <- function() {
 
   dosing <- c("central")
 
-  paper_specific_parameters <- c(
-    "lkpa",
-    "lkexp",
-    "lprodv",
-    "lmkill",
-    "ldeltaE",
-    "lrcoef",
-    "lcells_susceptible0",
-    "lI0",
-    "lM10"
-  )
+  paper_specific_parameters <- c("lpow_infected", "lprodv", "lmkill", "ldeltaE", "lrcoef", "lcells_susceptible0")
 
   units <- list(
     time = "day",
@@ -148,7 +138,7 @@ Goyal_2020_remdesivir <- function() {
     # (micromolar) where V1, V2 combine the distribution volume and molar
     # mass (Methods: V1 = VP*MP/1e3, V2 = Va*Ma/1e3). All rates in 1/day.
     # =======================================================================
-    lkpa <- fixed(log(21))
+    lk_central_ntp <- fixed(log(21))
     label("Plasma-to-NTP metabolic conversion rate kpa (1/day)") # Table S3: kpa = 21 1/day
     lkel <- fixed(log(29))
     label("Plasma remdesivir elimination rate kc (1/day)") # Table S3: kc = 29 1/day
@@ -171,7 +161,7 @@ Goyal_2020_remdesivir <- function() {
     label("Infection (infectivity) rate beta (1/virion/day)") # Table S2: log10 beta = -7.23
     lkdeath_infected <- fixed(log(3.13))
     label("Innate density-dependent infected-cell death coefficient delta (1/day)") # Table S2: delta = 3.13
-    lkexp <- fixed(log(0.08))
+    lpow_infected <- fixed(log(0.08))
     label("Density-dependence exponent k (unitless)") # Table S2: k = 0.08
     lprodv <- fixed(log(10^(2.59)))
     label("Viral production rate prodv (virions/cell/day)") # Table S2: log10 pi = 2.59
@@ -192,14 +182,14 @@ Goyal_2020_remdesivir <- function() {
 
     lcells_susceptible0 <- fixed(log(1e7))
     label("Initial susceptible target cells S(tinit) (cells)") # Methods: S(tinit) = 1e7 cells
-    lI0 <- fixed(log(1))
+    lrbase_infected <- fixed(log(1))
     label("Initial infected cells I(tinit) (cells)") # Methods: I(tinit) = 1 cell
-    lM10 <- fixed(log(1))
+    lrbase_precursor1 <- fixed(log(1))
     label("Initial precursor-1 cells M1(tinit) (cells)") # Methods: M1(tinit) = 1 cell
   })
 
   model({
-    kpa <- exp(lkpa)
+    k_central_ntp <- exp(lk_central_ntp)
     kel <- exp(lkel)
     ka <- exp(lka)
     V1 <- exp(lv_plasma_molar)
@@ -207,7 +197,7 @@ Goyal_2020_remdesivir <- function() {
     EC50 <- exp(lec50)
     kinfect <- exp(lkinfect)
     kdeath_infected <- exp(lkdeath_infected)
-    kexp <- exp(lkexp)
+    pow_infected <- exp(lpow_infected)
     prodv <- exp(lprodv)
     kel_virus <- exp(lkel_virus)
     mkill <- exp(lmkill)
@@ -217,16 +207,16 @@ Goyal_2020_remdesivir <- function() {
     deltaE <- exp(ldeltaE)
     rcoef <- exp(lrcoef)
     S0 <- exp(lcells_susceptible0)
-    I0 <- exp(lI0)
-    M10 <- exp(lM10)
+    rbase_infected <- exp(lrbase_infected)
+    rbase_precursor1 <- exp(lrbase_precursor1)
 
     # =======================================================================
     # Remdesivir PK (Goyal 2020 Methods 'PK modeling of remdesivir').
     #   dCP/dt = -kpa*CP - kc*CP     (plasma: metabolized + cleared)
     #   dCa/dt =  kpa*CP - ka*Ca     (intracellular NTP: formed, slowly cleared)
     # =======================================================================
-    d/dt(central) <- -kpa * central - kel * central
-    d/dt(ntp) <- kpa * central - ka * ntp
+    d/dt(central) <- -k_central_ntp * central - kel * central
+    d/dt(ntp) <- k_central_ntp * central - ka * ntp
 
     Cplasma <- central / V1
     Cntp <- ntp / V2
@@ -235,7 +225,7 @@ Goyal_2020_remdesivir <- function() {
     # (Methods 'PD modeling': eff = Cntp/(Cntp + EC50)); inhibits production.
     eff <- Cntp / (Cntp + EC50)
 
-    innate_percell <- kdeath_infected * infected^kexp
+    innate_percell <- kdeath_infected * infected^pow_infected
     acquired_percell <- mkill * effector^rcoef / (effector^rcoef + ec50_kill_effector^rcoef)
 
     # =======================================================================
@@ -251,9 +241,9 @@ Goyal_2020_remdesivir <- function() {
     d/dt(effector) <- q * precursor2 - deltaE * effector
 
     target(0) <- S0
-    infected(0) <- I0
-    virus(0) <- prodv * I0 / kel_virus
-    precursor1(0) <- M10
+    infected(0) <- rbase_infected
+    virus(0) <- prodv * rbase_infected / kel_virus
+    precursor1(0) <- rbase_precursor1
     precursor2(0) <- 0
     effector(0) <- 0
 

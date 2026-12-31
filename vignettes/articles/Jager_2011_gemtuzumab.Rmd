@@ -82,7 +82,7 @@ listing.
 | `lkint`             | log(0.624) | `parObj$STRUCTURAL$POP_ki`                                          |
 | `lke`             | log(0.199) | `parObj$STRUCTURAL$POP_ke`                                          |
 | `lrp`             | log(823)   | `parObj$STRUCTURAL$POP_rp`                                          |
-| `lalph`           | log(0.0755)| `parObj$STRUCTURAL$POP_alph`                                        |
+| `lkdeath_blast`           | log(0.0755)| `parObj$STRUCTURAL$POP_alph`                                        |
 | `lrbase_cells`             | log(1.32e-5)| `parObj$STRUCTURAL$POP_n0`                                         |
 | `etalkint`          | 0.258^2     | `parObj$VARIABILITY$omega_ki` (sd, type is sd)                      |
 | `etalke`          | 0.281^2     | `parObj$VARIABILITY$omega_ke` (sd, type is sd)                      |
@@ -190,7 +190,7 @@ final_idx <- nrow(sim)
 stopifnot(sim$complex[final_idx] < sim$complex[peak_idx])
 ```
 
-## Leukemic blast cells decline at the typical-population rate `alph`
+## Leukemic blast cells decline at the typical-population rate `kdeath_blast`
 
 The cell ODE is `d/dt(cells) = -alph * cells`, so cells decay
 exponentially at typical-value rate `alph = 0.0755 1/h` (half-life
@@ -256,7 +256,7 @@ The following assumptions and deviations apply.
   2. All parameters were estimated simultaneously in Monolix, in
      contrast with Jager 2011's step-wise estimation. As a result, the
      parObj values for parameters that exist in both formulations
-     (e.g., `kon`, `ku`, `kint`, `ke`, `rp`, `kel_central`, `alph`, `rbase_cells`, `v1`)
+     (e.g., `kon`, `ku`, `kint`, `ke`, `rp`, `kel_central`, `kdeath_blast`, `rbase_cells`, `v1`)
      differ from the values reported in the original publication.
 
   The packaged model reproduces the DDMORE bundle's Monolix-re-fit

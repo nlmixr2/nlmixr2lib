@@ -35,7 +35,11 @@ LopezArguello_2023_ceftazidime_qsp <- function() {
     "noise_3",
     "noise_4",
     "noise_5",
-    "rate_influx_scaled"
+    "rate_influx_scaled",
+    "kacyl_pbp2",
+    "kacyl_pbp3",
+    "kacyl_pbp4",
+    "kacyl_pbp56"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -132,10 +136,10 @@ LopezArguello_2023_ceftazidime_qsp <- function() {
     # Fig. S8 lines 75-80 divide each tabulated value by 1000 to get 1/min.
     k2_1a <- 218;  label("Second-order acylation rate constant, PBP1a (1e-3/min)") # Table S1, ceftazidime PBP1a: 218
     k2_1b <- 80.6; label("Second-order acylation rate constant, PBP1b (1e-3/min)") # Table S1, ceftazidime PBP1b: 80.6
-    k2_2 <- 67.6;  label("Second-order acylation rate constant, PBP2 (1e-3/min)") # Table S1, ceftazidime PBP2: 67.6
-    k2_3 <- 563;   label("Second-order acylation rate constant, PBP3 (1e-3/min)") # Table S1, ceftazidime PBP3: 563
-    k2_4 <- 69.3;  label("Second-order acylation rate constant, PBP4 (1e-3/min)") # Table S1, ceftazidime PBP4: 69.3
-    k2_5 <- 3.51;  label("Second-order acylation rate constant, PBP5/6 (1e-3/min)") # Table S1, ceftazidime PBP5/6: 3.51
+    kacyl_pbp2 <- 67.6;  label("Second-order acylation rate constant, PBP2 (1e-3/min)") # Table S1, ceftazidime PBP2: 67.6
+    kacyl_pbp3 <- 563;   label("Second-order acylation rate constant, PBP3 (1e-3/min)") # Table S1, ceftazidime PBP3: 563
+    kacyl_pbp4 <- 69.3;  label("Second-order acylation rate constant, PBP4 (1e-3/min)") # Table S1, ceftazidime PBP4: 69.3
+    kacyl_pbp56 <- 3.51;  label("Second-order acylation rate constant, PBP5/6 (1e-3/min)") # Table S1, ceftazidime PBP5/6: 3.51
 
     # --- Assay configuration (Fig. S8 lines 66-73) ---
     n_peri_lysed <- fixed(1e7); label("Periplasmic drug molecules per cell at time 0, lysed-cell assay (molecules/cell)") # Fig. S8 line 71: N_IN_IC = 10000000 (vast excess vs the 1,731 PBPs)
@@ -194,10 +198,10 @@ LopezArguello_2023_ceftazidime_qsp <- function() {
     #    lines 75-80 rescale them to 1/min.
     kacyl1a <- k2_1a / 1000
     kacyl1b <- k2_1b / 1000
-    kacyl2 <- k2_2 / 1000
-    kacyl3 <- k2_3 / 1000
-    kacyl4 <- k2_4 / 1000
-    kacyl5 <- k2_5 / 1000
+    kacyl2 <- kacyl_pbp2 / 1000
+    kacyl3 <- kacyl_pbp3 / 1000
+    kacyl4 <- kacyl_pbp4 / 1000
+    kacyl5 <- kacyl_pbp56 / 1000
 
     # 3. Michaelis-Menten acylation rates (Fig. S8 lines 14-19). Main-text Eq 2
     #    writes MM as Vmax/(Km + Nperi) and carries the extra Nperi factor inside

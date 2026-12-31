@@ -29,5 +29,25 @@ former_names:
   now: logitfdepot
   models: 1
   step: one-meaning
+- name: logitfbio
+  now: logitfdepot
+  models: 2
+  step: short-names
+- name: logitfdeg
+  now: logitfdepot
+  models: 1
+  step: short-names
+- name: logitfglc
+  now: logitfdepot_glucose
+  models: 1
+  step: short-names
+- name: logitfir
+  now: logitfdepot
+  models: 1
+  step: short-names
+- name: logitpbio
+  now: logitfdepot_pulmonary
+  models: 1
+  step: short-names
 gloss: canonical logit-transformed depot fraction
 section: Paper-named mechanistic parameters

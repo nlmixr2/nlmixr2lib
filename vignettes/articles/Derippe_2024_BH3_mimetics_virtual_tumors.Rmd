@@ -199,7 +199,7 @@ thresholds.
 # phenotypes: the modal cell, a highly sensitive cell, a combination-only cell,
 # and a fully resistant cell.
 check_cells <- tibble::tribble(
-  ~cellid, ~bcl20, ~bclxl0, ~mcl10,  ~bim0, ~puma0, ~noxa0,   ~bak0, ~baxc0, ~Veneto_0, ~Veneto_5,
+  ~cellid, ~bcl20, ~bclxl0, ~mcl10,  ~rbase_BIM, ~puma0, ~noxa0,   ~rbase_BAK, ~baxc0, ~Veneto_0, ~Veneto_5,
      4272, 1356.45, 688.19, 424.63, 303.71, 133.76, 141.20,   29.62, 652.49,        10,      0.16,
       130,  804.00, 730.00,   2.00, 100.00, 175.00,  25.00,    0.00, 500.00,      0.08,      0.08,
      7383,  244.00,  50.00,  82.00,  50.00,   0.00,  50.00,  500.00, 500.00,       Inf,      5.00,
@@ -209,7 +209,7 @@ check_cells <- tibble::tribble(
 conc_ladder <- c(0, 0.08, 0.16, 0.32, 0.64, 1.3, 2.6, 5, 10, 20)
 
 sens_grid <- tidyr::crossing(
-  check_cells |> select(cellid, bcl20, bclxl0, mcl10, bim0, puma0, noxa0, bak0, baxc0),
+  check_cells |> select(cellid, bcl20, bclxl0, mcl10, rbase_BIM, puma0, noxa0, rbase_BAK, baxc0),
   bcl2_i0 = conc_ladder,
   mcl1_i0 = c(0, 5)
 ) |>
@@ -276,7 +276,7 @@ is untouched by venetoclax alone yet dies at 5 uM in combination.
 ```{r pore-trajectory, fig.cap = "Pore formation after venetoclax exposure at 700 h for virtual cell 4272. The 10% threshold (dashed) is the MOMP / apoptosis criterion."}
 traj_grid <- check_cells |>
   filter(cellid == 4272) |>
-  select(bcl20, bclxl0, mcl10, bim0, puma0, noxa0, bak0, baxc0) |>
+  select(bcl20, bclxl0, mcl10, rbase_BIM, puma0, noxa0, rbase_BAK, baxc0) |>
   tidyr::crossing(bcl2_i0 = c(0, 0.64, 5, 10, 20)) |>
   mutate(id = row_number())
 
@@ -308,7 +308,7 @@ the deposit, together with each cell's pre-computed death thresholds.
 
 ```{r vt-composition}
 sudhl4_vt <- tibble::tribble(
-    ~cellid,        ~n,    ~bcl20,   ~bclxl0,    ~mcl10,     ~bim0,    ~puma0,    ~noxa0,     ~bak0,    ~baxc0, ~Veneto_0, ~Veneto_15,    ~A11_0,   ~A11_15,
+    ~cellid,        ~n,    ~bcl20,   ~bclxl0,    ~mcl10,     ~rbase_BIM,    ~puma0,    ~noxa0,     ~rbase_BAK,    ~baxc0, ~Veneto_0, ~Veneto_15,    ~A11_0,   ~A11_15,
        4272,        11,   1356.45,    688.19,    424.63,    303.71,    133.76,     141.2,     29.62,    652.49,        10,       0.08,       Inf,       Inf,
        7383,         7,       244,        50,        82,        50,         0,        50,       500,       500,       Inf,       0.08,       Inf,       Inf,
        6868,         6,       468,        50,       146,        75,         0,         0,      1000,         0,       Inf,       0.08,       Inf,       Inf,

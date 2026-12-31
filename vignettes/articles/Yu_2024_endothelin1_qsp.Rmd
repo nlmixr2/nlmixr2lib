@@ -314,10 +314,10 @@ bohm <- function(mod, p, ini, eta_conc = 0.7004, etb_conc = 90) {
   }
   pl <- arm(solve_seg(mod, p, ev_pre, ini), p, "Placebo + ET-1")
   pa <- set_p(p, imax_inhibitor_et_a = eta_conc, etb_inhibition = 0,
-              switch_ramp_inhibition_et_a = 1, etb_ramp = 1, kia = 0.73, kib = 24300)
+              switch_ramp_inhibition_et_a = 1, etb_ramp = 1, ki_inhibitor_et_a = 0.73, ki_inhibitor_et_b = 24300)
   eta <- arm(solve_seg(mod, pa, ev_pre, ini), set_p(pa, switch_ramp_inhibition_et_a = -1), "ETA antagonist + ET-1")
   pb <- set_p(p, imax_inhibitor_et_a = 0, etb_inhibition = etb_conc,
-              kib = 9.8, kia = 1000, switch_ramp_inhibition_et_a = 1, etb_ramp = 1)
+              ki_inhibitor_et_b = 9.8, ki_inhibitor_et_a = 1000, switch_ramp_inhibition_et_a = 1, etb_ramp = 1)
   xb1 <- solve_seg(mod, pb, ev_obs(seq(0, 15, by = 1)), ini)
   pb <- set_p(pb, switch_ramp_inhibition_et_a = 0, etb_ramp = 0)
   xb2 <- solve_seg(mod, pb, ev_obs(seq(1, 15, by = 1)), last_state(xb1, mod))
@@ -395,7 +395,7 @@ vuurmans <- function(mod, p, ini) {
     pa <- p
     if (conc[[a]] > 0) {
       pa <- set_p(p, imax_inhibitor_et_a = conc[[a]], etb_inhibition = 0, switch_ramp_inhibition_et_a = 1,
-                  etb_ramp = 1, tdelay_ramp_inhibition_et_a = 210, kia = 0.73, kib = 730)
+                  etb_ramp = 1, tdelay_ramp_inhibition_et_a = 210, ki_inhibitor_et_a = 0.73, ki_inhibitor_et_b = 730)
     }
     x <- solve_seg(mod, pa, ev, ini)
     x$arm <- a
@@ -448,8 +448,8 @@ times stronger than ETB's, so systemic vascular resistance rises overall.
 
 ```{r fig7}
 etb_only <- function(mod, p, ini, etb_conc = 90) {
-  pb <- set_p(p, imax_inhibitor_et_a = 0, etb_inhibition = etb_conc, kib = 9.8,
-              kia = 1000, switch_ramp_inhibition_et_a = 1, etb_ramp = 1)
+  pb <- set_p(p, imax_inhibitor_et_a = 0, etb_inhibition = etb_conc, ki_inhibitor_et_b = 9.8,
+              ki_inhibitor_et_a = 1000, switch_ramp_inhibition_et_a = 1, etb_ramp = 1)
   x <- solve_seg(mod, pb, ev_obs(seq(0, 720, by = 5)), ini)
   x$ET1_RB <- x$ET1_ETB_cent / x$ET1_ETB_cent[1]
   x$ET1_RA <- x$ET1_ETA_cent / x$ET1_ETA_cent[1]

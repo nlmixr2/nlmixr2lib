@@ -17,5 +17,9 @@ former_names:
   now: logp_olive_oil
   models: 6
   step: grandfathered-list
+- name: logpv
+  now: logp_vegetable_oil
+  models: 1
+  step: short-names
 gloss: canonical octanol:water partition coefficient, log10
 section: Paper-named mechanistic parameters

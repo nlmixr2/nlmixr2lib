@@ -47,7 +47,6 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     "lr_pleural",
     "r_taa",
     "f_isf_tumor",
-    "tb0",
     "s_bli_cart",
     "s_bli_tumor",
     "b_bli_tumor"
@@ -170,7 +169,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     label("Volume of one tumor cell (mL/cell)") # Supplementary Model Equations: 518.3 fL per cell (Phillips 2012)
     f_isf_tumor <- fixed(0.2)
     label("Interstitial fraction of total tumor volume (unitless)") # Supplementary Model Equations: V_tumor = 518.3e-12 * TB / (1 - 0.2)
-    tb0 <- fixed(1e8)
+    tumor0 <- fixed(1e8)
     label("Initial number of tumor cells in the pleural space; TB0 (cells)") # Fig. 4, Table 2 and Fig. 6 simulations; per-arm fitted TB0 are in Table S4
 
     # ---------------------------------------------------------------------
@@ -200,7 +199,7 @@ Tsai_2022_cart_pleural_tumor_mouse <- function() {
     kkill <- exp(lkkill)
     koff <- exp(lkoff)
 
-    tumor(0) <- tb0
+    tumor(0) <- tumor0
 
     # Tumor volume adds to the pleural distribution volume (Supplementary
     # Model Equations, Compartment 6).

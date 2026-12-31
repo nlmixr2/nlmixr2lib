@@ -162,7 +162,10 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     "int_sd_inh_emb",
     "int_sd_rif_emb",
     "int_sd_emb_rif",
-    "int_sd_rif_inh_emb"
+    "int_sd_rif_inh_emb",
+    "lk_fbugs_nbugs",
+    "lk_sbugs_nbugs",
+    "lk_sbugs_fbugs"
   )
 
   ini({
@@ -182,15 +185,15 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # Clewe 2018 Table 1: kFSlin = 0.166e-2, fixed^b from Clewe 2016 H37Rv MTP.
     # Used as kFS(t) = kFSlin * t in the F<->S transfer.
 
-    lkfn <- fixed(log(0.897e-6))
+    lk_fbugs_nbugs <- fixed(log(0.897e-6))
     label("kFN -- first-order F->N transfer (1/day)")
     # Clewe 2018 Table 1: kFN = 0.897e-6, fixed^b from Clewe 2016.
 
-    lksn <- fixed(log(0.186))
+    lk_sbugs_nbugs <- fixed(log(0.186))
     label("kSN -- first-order S->N transfer (1/day)")
     # Clewe 2018 Table 1: kSN = 0.186 fixed^b from Clewe 2016.
 
-    lksf <- fixed(log(0.0145))
+    lk_sbugs_fbugs <- fixed(log(0.0145))
     label("kSF -- first-order S->F transfer (1/day)")
     # Clewe 2018 Table 1: kSF = 0.0145 fixed^b from Clewe 2016.
 
@@ -198,7 +201,7 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     label("kNS -- first-order N->S transfer (1/day)")
     # Clewe 2018 Table 1: kNS = 0.123e-2, fixed^b from Clewe 2016.
 
-    lf0 <- log(209e3)
+    lrbase_fbugs <- log(209e3)
     label("F0 -- initial fast-multiplying state count (CFU/mL)")
     # Clewe 2018 Table 1: F0 = 209e3 CFU/mL, RSE 17%.
 
@@ -422,11 +425,11 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     # ================================================================
     kgrow       <- exp(lkgrow)
     kfs_lin  <- exp(lkfs_lin)
-    kfn      <- exp(lkfn)
-    ksn      <- exp(lksn)
-    ksf      <- exp(lksf)
+    k_fbugs_nbugs      <- exp(lk_fbugs_nbugs)
+    k_sbugs_nbugs      <- exp(lk_sbugs_nbugs)
+    k_sbugs_fbugs      <- exp(lk_sbugs_fbugs)
     kns      <- exp(lkns)
-    f0       <- exp(lf0)
+    rbase_fbugs       <- exp(lrbase_fbugs)
     rbase_sbugs       <- exp(lrbase_sbugs)
 
     emax_fg_rif  <- exp(lemax_fg_rif)
@@ -584,15 +587,15 @@ Clewe_2018_TB_MTP_GPDI_invitro <- function() {
     #    starts without non-multiplying bacteria; the N pool is
     #    populated by F->N and S->N transfer over time).
     # ================================================================
-    fbugs(0) <- f0
+    fbugs(0) <- rbase_fbugs
     sbugs(0) <- rbase_sbugs
     nbugs(0) <- 0
 
-    d/dt(fbugs) <- fbugs * kgrow * e_fg_rif + ksf * sbugs -
-                   kfs * fbugs - kfn * fbugs - e_fd * fbugs
-    d/dt(sbugs) <- kfs * fbugs - ksf * sbugs + kns * nbugs -
-                   ksn * sbugs - e_sd * sbugs
-    d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs -
+    d/dt(fbugs) <- fbugs * kgrow * e_fg_rif + k_sbugs_fbugs * sbugs -
+                   kfs * fbugs - k_fbugs_nbugs * fbugs - e_fd * fbugs
+    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + kns * nbugs -
+                   k_sbugs_nbugs * sbugs - e_sd * sbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - kns * nbugs -
                    e_nd * nbugs
 
     # ================================================================

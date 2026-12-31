@@ -32,7 +32,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
   # radiation dose in Gy; radiosensitizer dose in mg/kg.
   units <- list(time = "day", dosing = "mg/kg", concentration = "ug/mL")
 
-  paper_specific_parameters <- c("lvf", "lb_rad_total")
+  paper_specific_parameters <- c("lb_rad_total")
 
   compartmentData <- list(
     central = list(analyte = "radiosensitizer", units = "mg/kg", specimen = "plasma", verified = TRUE),
@@ -115,7 +115,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     # after 25 and 100 mg/kg, digitised by the maintainers; the text rounds them
     # to 2 and 8 ug/mL). Held fixed in the tumor model (sequential PK-PD).
     lkel <- fixed(log(log(2) / 3 * 24)); label("Radiosensitizer elimination rate ke (1/day)") # Results, Exposure: half-life 3 h -> ln(2)/3 h^-1 x 24
-    lvf <- fixed(log(11.95)); label("Radiosensitizer apparent volume V/F (L/kg)") # Fig. 3 peaks 2.09 / 8.39 ug/mL after 25 / 100 mg/kg (digitised); text: 2 and 8 ug/mL
+    lvc <- fixed(log(11.95)); label("Radiosensitizer apparent volume V/F (L/kg)") # Fig. 3 peaks 2.09 / 8.39 ug/mL after 25 / 100 mg/kg (digitised); text: 2 and 8 ug/mL
 
     # Radiation dose per fraction (Gy): an experimental input, not a fitted
     # parameter. Override per scenario (e.g. for TSE-curve exploration).
@@ -144,7 +144,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     bRad <- exp(lb_rad)
     bRad_total <- exp(lb_rad_total)
     kel <- exp(lkel)
-    vf <- exp(lvf)
+    vc <- exp(lvc)
 
     # 2. Instantaneous radiation effects at each fraction (Eqs. 2, 6, 7).
     # Each fraction is a unit bolus (amt = 1) into rad_depot, which decays at
@@ -156,7 +156,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     krad <- 5000
 
     # 3. Radiosensitizer plasma concentration (Eq. 1)
-    Cc <- central / vf
+    Cc <- central / vc
 
     lethal <- (1 + bRad * Cc) * (radiosensitivity_linear * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot

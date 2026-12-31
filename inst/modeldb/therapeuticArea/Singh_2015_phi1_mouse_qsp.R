@@ -38,18 +38,13 @@ Singh_2015_phi1_mouse_qsp <- function() {
     "rbc_m"
   )
   paper_specific_parameters <- c(
-    "hill",
     "power_hif1_ksyn_mrna",
-    "sl",
     "kephd2",
     "hif1o",
     "epo_mrna0",
     "epo_plasma0",
     "retic0",
-    "tr",
-    "rbc0",
-    "mch_average",
-    "nkin"
+    "mch_average"
   )
 
   compartmentData <- list(
@@ -152,17 +147,17 @@ Singh_2015_phi1_mouse_qsp <- function() {
     # --- Reticulocytes (Singh 2015 Table 1, Eqs. 14-16, S1) ----------------
     retic0 <- 4.6
     label("Baseline reticulocytes; % of RBC (%)") # Table 1: Retic0 4.6 % of RBC (CV 4%)
-    tr <- 81
+    mtt_reticulocyte <- 81
     label("Mean circulating reticulocyte lifespan (h)") # Table 1: Tr 81 hr (CV 4%)
-    sl <- 0.2
+    slope_epo <- 0.2
     label("Linear EPO slope on reticulocyte production (mL/ng)") # Table 1: SL 0.2 (CV 18%)
 
     # --- Red blood cells and hemoglobin (simulation; Eqs. 17-22, Suppl. S1)
-    rbc0 <- fixed(10.76e12)
+    rbase_rbc <- fixed(10.76e12)
     label("Baseline red blood cell count (cells/L)") # Supplement S1: RBC(0) fixed at observed mean 10.76 x 10^12 cells/L
     mch_average <- fixed(16.04e-12)
     label("Mean corpuscular hemoglobin (g/cell)") # Table 1: MCHaverage 16 x 10^-12 g/cell (fixed); ADAPT value 16.04e-12
-    nkin <- 0.5226e10
+    kin_rbc <- 0.5226e10
     label("Mature-RBC production rate (cells/L/h)") # Supplement S1: Nkin = kin x RBC0, ADAPT-coded 0.5226e10 (kin 0.05 %cells/hr)
   })
 
@@ -173,7 +168,7 @@ Singh_2015_phi1_mouse_qsp <- function() {
     ksyn_mrna <- kdeg_mRNA * epo_mrna0 # Table 1 secondary: ksyn,EPO mRNA 0.35
     ksyn_epo <- (1 / mtt_epo) * epo_plasma0 / epo_mrna0 # Table 1 secondary: ksyn,EPO 0.02
     kdeg_epopl <- 1 / mtt_epo # Eq. 11: kdeg,EPO plasma = 1/tau (Table 1 secondary 0.37)
-    kin_ret <- retic0 / (tr * (1 + sl * epo_plasma0)) # Eq. 18: reticulocyte production (Table 1 secondary kin 0.05)
+    kin_ret <- retic0 / (mtt_reticulocyte * (1 + slope_epo * epo_plasma0)) # Eq. 18: reticulocyte production (Table 1 secondary kin 0.05)
 
     ka <- exp(lka)
     kel <- exp(lkel)
@@ -210,8 +205,8 @@ Singh_2015_phi1_mouse_qsp <- function() {
     # Reticulocyte cell-lifespan model (Eqs. 14-16). S(t) = 1 + SL*epo_plasma;
     # delay() returns the epo_plasma value Tr hours earlier (= EPO_plasma0
     # before dosing), so the baseline is a steady state.
-    S_now <- 1 + sl * epo_plasma
-    S_tr <- 1 + sl * delay(epo_plasma, tr)
+    S_now <- 1 + slope_epo * epo_plasma
+    S_tr <- 1 + slope_epo * delay(epo_plasma, mtt_reticulocyte)
     d/dt(retic) <- kin_ret * S_now - kin_ret * S_tr
     retic(0) <- retic0
 
@@ -224,12 +219,12 @@ Singh_2015_phi1_mouse_qsp <- function() {
     # baseline drift of ~Nkin*SL*EPO_plasma0). The assumed 24-day RBC lifespan
     # (TRBC) therefore does not remove cells within the published 10-day
     # window; see the vignette Errata.
-    d/dt(rbc_m) <- nkin * (1 + sl * epo_plasma) - nkin * (1 + sl * epo_plasma0)
-    rbc_m(0) <- rbc0 * (1 - retic0 / 100)
+    d/dt(rbc_m) <- kin_rbc * (1 + slope_epo * epo_plasma) - kin_rbc * (1 + slope_epo * epo_plasma0)
+    rbc_m(0) <- rbase_rbc * (1 - retic0 / 100)
 
     # Total RBC (Eq. 20) and hemoglobin (Eq. 22). The reticulocyte % is
     # converted to a count with the baseline RBC denominator.
-    RBC <- rbc_m + (retic / 100) * rbc0
+    RBC <- rbc_m + (retic / 100) * rbase_rbc
     HGB <- mch_average * RBC / 10
 
     # Active-PHD2 ratio reported in Fig. 4c

@@ -92,7 +92,7 @@ Angeli_2016_iron_hepcidin <- function() {
     notes = "Multicenter observational HEPMEN study (Methods p. 491). 514 paired iron + hepcidin measurements across six fasting morning blood samples per subject spaced over a single menstrual cycle. Sixty-one percent took daily oral contraceptives. Baseline demographics in Angeli 2016 Table I; baseline biological covariates measured at the last cycle visit (end-of-cycle) and used as per-subject reference values in the covariate model."
   )
 
-  paper_specific_parameters <- c("lkloss", "ldrel")
+  paper_specific_parameters <- c("lkloss", "ldur_rebound")
 
   ini({
     # ----- Iron turnover parameters (Table III, 'Model with covariates' column) -----
@@ -110,7 +110,7 @@ Angeli_2016_iron_hepcidin <- function() {
     lslope_iron_hepcidin      <- log(0.03);       label("Linear coupling factor: fractional sensitivity of hepcidin synthesis to (Ir - Ir0) (not stated)")  # Angeli 2016 Table III (with covariates); paper symbol alpha
 
     # ----- Rebound window duration -----
-    ldrel       <- log(5.74);       label("Duration of the post-menses synthesis-rebound window; starting at day 2 of the cycle (day)")  # Angeli 2016 Table III (with covariates); paper symbol drel
+    ldur_rebound       <- log(5.74);       label("Duration of the post-menses synthesis-rebound window; starting at day 2 of the cycle (day)")  # Angeli 2016 Table III (with covariates); paper symbol drel
 
     # ----- Covariate effects (Table V; encoded as fixed structural effects per the paper's stepwise selection) -----
     # All continuous-covariate effects are exponents in a power-law multiplier on the rate
@@ -171,7 +171,7 @@ Angeli_2016_iron_hepcidin <- function() {
     kout_hep_typ <- exp(lkout_hep + etalkout_hep) * (SCORE_HIGHAM / tHIGHAM)^cov_higham_kout_hep * (FERRITIN_BL / tFERRITIN)^cov_ferritin_bl_kout_hep
     krel_hep_typ <- exp(lkrel_hep + etalkrel_hep) * (HT / tHT)^cov_ht_krel_hep * (FERRITIN_BL / tFERRITIN)^cov_ferritin_bl_krel_hep
 
-    drel_typ  <- exp(ldrel)
+    drel_typ  <- exp(ldur_rebound)
     alpha_typ <- exp(lslope_iron_hepcidin + etalslope_iron_hepcidin)
 
     # ----- Iron baseline (used as the reference point for the iron -> hepcidin coupling) -----

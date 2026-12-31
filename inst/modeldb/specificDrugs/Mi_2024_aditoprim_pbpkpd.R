@@ -48,7 +48,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
   # canonical susceptible / resistant bacterial subpopulations and need
   # no declaration.
   paper_specific_compartments <- c("metabolized")
-  paper_specific_parameters <- c("lfb", "lk_depot2_depot", "mf")
+  paper_specific_parameters <- c("lk_depot2_depot")
 
   # Time in hours, doses in mg, concentrations in ug/mL. Drug states hold
   # amounts in mg and volumes are in L, so amount/volume is mg/L == ug/mL.
@@ -203,7 +203,7 @@ Mi_2024_aditoprim_pbpkpd <- function() {
     # code hard-codes the resulting split as `E_0 =99900` and `R_0=100`,
     # which is exactly 1e5 CFU/mL partitioned by MF = 1e-3. Both are
     # carried here as parameters so the inoculum can be varied.
-    mf <- fixed(1e-3)
+    fres <- fixed(1e-3)
     label("Mutation frequency MF, resistant fraction of the starting inoculum (unitless)") # Mi 2024 Table 4 (MF = 10^-3, fixed); Suppl 3.2 `E_0 =99900`, `R_0=100`
 
     log10_cfu0 <- fixed(5)
@@ -377,8 +377,8 @@ Mi_2024_aditoprim_pbpkpd <- function() {
 
     # Starting inoculum split by the mutation frequency. Suppl 3.2
     # `E_0 =99900` and `R_0=100`, i.e. 1e5 CFU/mL split by MF = 1e-3.
-    S(0) <- 10^log10_cfu0 * (1 - mf)
-    R(0) <- 10^log10_cfu0 * mf
+    S(0) <- 10^log10_cfu0 * (1 - fres)
+    R(0) <- 10^log10_cfu0 * fres
 
     # =================================================================
     # Observations

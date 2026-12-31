@@ -275,7 +275,7 @@ tail(as.data.frame(sim_da)[, c("time", "alpha_syn", "ros", "da_cyto")], 1)
 
 ## DA transporter inhibition (tr3 sweep)
 
-Reducing `tr3` (DA transport from extracellular space into cytoplasm,
+Reducing `k_da_extracellular_da_cyto` (DA transport from extracellular space into cytoplasm,
 the therapeutic target the paper discusses) lowers steady-state
 cytoplasmic DA and raises the switching threshold in `alpha_syn`.
 
@@ -284,9 +284,9 @@ cytoplasmic DA and raises the switching threshold in `alpha_syn`.
 tr3_grid <- c(400, 20000, 40000)
 
 tr3_df <- lapply(tr3_grid, function(tr3v) {
-  s <- rxode2::rxSolve(mod_da, events_da, params = c(tr3 = tr3v))
+  s <- rxode2::rxSolve(mod_da, events_da, params = c(k_da_extracellular_da_cyto = tr3v))
   final <- tail(as.data.frame(s), 1)
-  data.frame(tr3      = tr3v,
+  data.frame(k_da_extracellular_da_cyto      = tr3v,
              alpha_syn = final$alpha_syn,
              ros       = final$ros,
              da_cyto   = final$da_cyto)

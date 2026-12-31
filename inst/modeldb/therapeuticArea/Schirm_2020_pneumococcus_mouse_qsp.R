@@ -56,41 +56,30 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
   paper_specific_parameters <- c(
     "pneumococci_bal0",
     "cfub0",
-    "eu0",
-    "ea0",
-    "am0",
-    "im0",
     "mono0",
-    "il60",
     "il100",
     "ccl20",
     "tnfa0",
     "cxcl10",
     "cxcl50",
     "effinf",
-    "nmm",
     "kcfub_p",
     "dcfub",
     "keu_p",
     "keu_n",
-    "de",
     "kn_il6",
     "kn_cxcl5",
     "kn_cxcl1",
     "nmax_neutrophil_alveolar",
-    "dn_p",
-    "dn",
     "kmono_il6",
     "kmono_im_il6",
     "kmono_im_ccl2",
     "dmono",
     "kmono_delay",
     "kmono_unit",
-    "dim",
     "kil6_am",
     "kil6_im",
     "kil6_ea",
-    "dil6",
     "kpdelay",
     "ktnfa_am",
     "ktnfa_im",
@@ -281,19 +270,19 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     label("Initial pneumococci in BAL P0 (CFU/uL)")  # Table S1
     cfub0 <- fixed(1e-6)
     label("Initial pneumococci in blood CFUB0 (CFU/uL)")  # Table S1
-    eu0 <- fixed(99.8)
+    rbase_epithelial_unaffected <- fixed(99.8)
     label("Baseline unaffected barrier cells EU0, percent of barrier cells (%)")  # Table S1
-    ea0 <- fixed(0.193)
+    rbase_epithelial_affected <- fixed(0.193)
     label("Baseline affected barrier cells EA0, percent of barrier cells (%)")  # Table S1
-    n0 <- fixed(351)
+    rbase_neutrophil <- fixed(351)
     label("Baseline neutrophils N0 (1/mL)")  # Table S1
-    am0 <- fixed(28700)
+    rbase_macrophage_alveolar <- fixed(28700)
     label("Alveolar macrophages AM0, held constant (1/mL)")  # Table S1
-    im0 <- fixed(188)
+    rbase_macrophage_inflammatory <- fixed(188)
     label("Baseline inflammatory macrophages IM0 (1/mL)")  # Table S1
     mono0 <- fixed(0.201)
     label("Baseline blood monocytes MONO0 (1/mL)")  # Table S1
-    il60 <- fixed(1.18)
+    rbase_il6 <- fixed(1.18)
     label("Baseline IL-6 IL60 (pg/mL)")  # Table S1
     il100 <- fixed(0.210)
     label("Baseline IL-10 IL100 (pg/mL)")  # Table S1
@@ -319,13 +308,13 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     label("Initial bacterial growth rate kP (1/h)")  # Table S2 (fitted)
     pmax <- fixed(5000)
     label("Maximal bacterial density Pmax (CFU/uL)")  # Table S2 (set)
-    kp_n <- fixed(2.45e-5)
+    kkill_pneumococcus_neutrophil <- fixed(2.45e-5)
     label("Bacterial clearance by neutrophils kP_N (not stated)")  # Table S2 (fitted)
     kp_am <- fixed(3.14e-4)
     label("Bacterial clearance by alveolar macrophages kP_AM (not stated)")  # Table S2 (fitted)
     kp_im <- fixed(4.10e-4)
     label("Bacterial clearance by inflammatory macrophages kP_IM (not stated)")  # Table S2 (fitted)
-    nmm <- fixed(5)
+    km_immune_killing <- fixed(5)
     label("Michaelis-Menten constant n for immune killing (CFU/uL)")  # Table S2 (set, not identifiable)
     kcfub_p <- fixed(2.30)
     label("Bacterial migration rate through barrier kCFUB_P (not stated)")  # Table S2 (fitted)
@@ -338,7 +327,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     label("Epithelial activation rate by bacteria kEU_P (not stated)")  # Table S2 (fitted)
     keu_n <- fixed(1.32e-8)
     label("Epithelial activation rate by neutrophils kEU_N (not stated)")  # Table S2 (fitted)
-    de <- fixed(0.419)
+    kdeath_epithelial_affected <- fixed(0.419)
     label("Degradation rate of affected epithelial cells dE (1/h)")  # Table S2 (fitted)
 
     kn_il6 <- fixed(47.5)
@@ -349,9 +338,9 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     label("Neutrophil recruitment by CXCL1 kN_CXCL1 (not stated)")  # Table S2 (fitted)
     nmax_neutrophil_alveolar <- fixed(1.59e6)
     label("Maximum neutrophils in alveolar space Nmax (1/mL)")  # Table S2 (set, from data)
-    dn_p <- fixed(4.75e-6)
+    kdeath_neutrophil_pneumococcus <- fixed(4.75e-6)
     label("Bacterial-induced neutrophil death rate dN_P (not stated)")  # Table S2 (fitted)
-    dn <- fixed(0.217)
+    kdeath_neutrophil <- fixed(0.217)
     label("Neutrophil apoptosis rate dN (1/h)")  # Table S2 (fitted)
 
     kmono_il6 <- fixed(1.25e-4)
@@ -366,14 +355,14 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     label("Delay rate of monocyte differentiation kDelay_MONO (1/h)")  # Table S2 (fitted)
     kmono_unit <- fixed(1000)
     label("Monocyte-output to macrophage unit-translation factor kMONO (unitless)")  # Table S2 (set)
-    dim <- fixed(0.0215)
+    kdeath_macrophage_inflammatory <- fixed(0.0215)
     label("Inflammatory macrophage degradation rate dIM (1/h)")  # Table S2 (fitted)
 
     kd_n_p <- fixed(3.65e-10)
     label("Debris from bacterial-induced neutrophil death kD_N_P (not stated)")  # Table S2 (fitted)
     kd_ea <- fixed(0.193)
     label("Debris from epithelial cell death kD_EA (not stated)")  # Table S2 (fitted)
-    kd_n <- fixed(9.11e-6)
+    kprod_debris_neutrophil <- fixed(9.11e-6)
     label("Debris from neutrophil death kD_N (not stated)")  # Table S2 (fitted)
 
     # ================================================================
@@ -385,7 +374,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     label("IL-6 production by inflammatory macrophages kIL6_IM (not stated)")  # Table S3 (fitted)
     kil6_ea <- fixed(16.5)
     label("IL-6 production by affected epithelial cells kIL6_EA (not stated)")  # Table S3 (fitted)
-    dil6 <- fixed(36.1)
+    kdeg_il6 <- fixed(36.1)
     label("IL-6 degradation dIL6 (1/h)")  # Table S3 (fitted)
     kpdelay <- fixed(0.306)
     label("Delay rate of macrophage cytokine production kDelay_P (1/h)")  # Table S3 (fitted)
@@ -482,20 +471,20 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # numeric values match Schirm 2020 Eqs 6, 7, 13, 16, 17, 18, 21, 24,
     # 25, 26 and the 'set (steady state cond.)' rows of Tables S2/S3.
     # ================================================================
-    peu <- keu_n * eu0 * n0  # Eq 6: PEU = kEU_N*EU0*N0
-    pea <- de * ea0 - keu_n * eu0 * n0  # Eq 7
-    pn <- dn * n0 - (kn_il6 * il60 + kn_cxcl5 * cxcl50 + kn_cxcl1 * cxcl10) * (1 - n0 / nmax_neutrophil_alveolar)  # Eq 13
-    pmono <- kmono_im_il6 * mono0 * il60 + dmono * mono0 - kmono_il6 * il60  # Eq 26 (ZIL100 = 1)
-    pim <- dim * im0 - kmono_unit * kmono_im_il6 * il60 * mono0  # Eq 16
-    pil6 <- dil6 * il60 - kil6_ea * ea0  # Eq 17
-    ptnfa <- dtnfa * tnfa0 - ktnfa_ea * ea0  # Eq 21
-    pil10 <- dil10 * il100 - kil10_n * n0 - kil10_mono * mono0  # Eq 18
-    pcxcl1 <- dcxcl1 * cxcl10 - kcxcl1_ea * ea0 - kcxcl1_n * n0  # Eq 24
-    pcxcl5 <- dcxcl5 * cxcl50 - kcxcl5_ea * ea0  # Eq 25
-    dd <- (kd_n * n0 + kd_ea * ea0) / rbase_debris  # Eq 26 / Eq 44 steady state
+    peu <- keu_n * rbase_epithelial_unaffected * rbase_neutrophil  # Eq 6: PEU = kEU_N*EU0*N0
+    pea <- kdeath_epithelial_affected * rbase_epithelial_affected - keu_n * rbase_epithelial_unaffected * rbase_neutrophil  # Eq 7
+    pn <- kdeath_neutrophil * rbase_neutrophil - (kn_il6 * rbase_il6 + kn_cxcl5 * cxcl50 + kn_cxcl1 * cxcl10) * (1 - rbase_neutrophil / nmax_neutrophil_alveolar)  # Eq 13
+    pmono <- kmono_im_il6 * mono0 * rbase_il6 + dmono * mono0 - kmono_il6 * rbase_il6  # Eq 26 (ZIL100 = 1)
+    pim <- kdeath_macrophage_inflammatory * rbase_macrophage_inflammatory - kmono_unit * kmono_im_il6 * rbase_il6 * mono0  # Eq 16
+    pil6 <- kdeg_il6 * rbase_il6 - kil6_ea * rbase_epithelial_affected  # Eq 17
+    ptnfa <- dtnfa * tnfa0 - ktnfa_ea * rbase_epithelial_affected  # Eq 21
+    pil10 <- dil10 * il100 - kil10_n * rbase_neutrophil - kil10_mono * mono0  # Eq 18
+    pcxcl1 <- dcxcl1 * cxcl10 - kcxcl1_ea * rbase_epithelial_affected - kcxcl1_n * rbase_neutrophil  # Eq 24
+    pcxcl5 <- dcxcl5 * cxcl50 - kcxcl5_ea * rbase_epithelial_affected  # Eq 25
+    dd <- (kprod_debris_neutrophil * rbase_neutrophil + kd_ea * rbase_epithelial_affected) / rbase_debris  # Eq 26 / Eq 44 steady state
     # Initial charge of the monocyte-differentiation delay compartment
     # (Table S1 'IMsv', = 1.07e-6 with the baseline values).
-    cm0 <- kmono_im_il6 * il60 * mono0 / kmono_delay
+    cm0 <- kmono_im_il6 * rbase_il6 * mono0 / kmono_delay
 
     # IL-10 anti-inflammatory sigmoidal factors (Eq 19); different
     # sensitivities for monocyte recruitment and for CCL2 production.
@@ -523,7 +512,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # Infection enters here as a bolus dose (f = effinf).
     # ================================================================
     d/dt(pneumo) <- kgrow_pneumococcus * pneumo * (1 - pneumo / pmax) -
-      (kp_am * am0 + kp_n * neut + kp_im * im) * pneumo / (nmm + pneumo) -
+      (kp_am * rbase_macrophage_alveolar + kkill_pneumococcus_neutrophil * neut + kp_im * im) * pneumo / (km_immune_killing + pneumo) -
       kcfub_p * pneumo * epi_a - abx_eff * pneumo
 
     # Bacterial passage to the bloodstream: two first-order transit delays
@@ -535,12 +524,12 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # Epithelial/endothelial barrier: unaffected cells convert to affected
     # cells through the (NOX-D19-modulated) damage flux (Eqs 17, 18).
     d/dt(epi_unaffected) <- -dmg + peu
-    d/dt(epi_a) <- dmg + pea - de * epi_a
+    d/dt(epi_a) <- dmg + pea - kdeath_epithelial_affected * epi_a
 
     # Neutrophils: chemokine/cytokine-driven recruitment saturated by Nmax,
     # minus bacterial-fighting and apoptotic loss (Eq 13/24).
     d/dt(neut) <- (kn_il6 * il6 + kn_cxcl5 * cxcl5 + kn_cxcl1 * cxcl1) *
-      (1 - neut / nmax_neutrophil_alveolar) - dn_p * neut * pneumo - dn * neut + pn
+      (1 - neut / nmax_neutrophil_alveolar) - kdeath_neutrophil_pneumococcus * neut * pneumo - kdeath_neutrophil * neut + pn
 
     # Blood monocytes, their differentiation delay, and inflammatory
     # macrophages (Eqs 14, 15, 16). kmono_unit translates monocyte output
@@ -549,30 +538,30 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
       (kmono_im_il6 * il6 + kmono_im_ccl2 * ccl2) * mono - dmono * mono + pmono
     d/dt(mono_del) <- (kmono_im_il6 * il6 + kmono_im_ccl2 * ccl2) * mono -
       kmono_delay * mono_del
-    d/dt(im) <- kmono_unit * kmono_delay * mono_del - dim * im + pim
+    d/dt(im) <- kmono_unit * kmono_delay * mono_del - kdeath_macrophage_inflammatory * im + pim
 
     # IL-6: produced by affected epithelial cells (immediate) and by
     # macrophages (delayed via il6_del), first-order elimination (Eq 17).
-    d/dt(il6_del) <- (kil6_am * am0 + kil6_im * im) * pneumo - kpdelay * il6_del
-    d/dt(il6) <- kil6_ea * epi_a + kpdelay * il6_del - dil6 * il6 + pil6
+    d/dt(il6_del) <- (kil6_am * rbase_macrophage_alveolar + kil6_im * im) * pneumo - kpdelay * il6_del
+    d/dt(il6) <- kil6_ea * epi_a + kpdelay * il6_del - kdeg_il6 * il6 + pil6
 
     # IL-10: anti-inflammatory, produced by monocytes and neutrophils (Eq 18).
     d/dt(il10) <- kil10_mono * mono + kil10_n * neut - dil10 * il10 + pil10
 
     # CCL2 / MCP-1: produced by monocytes, scaled by affected-epithelial
     # excess over baseline, suppressed by IL-10 (Eq 22).
-    d/dt(ccl2) <- kccl2_mono * mono * (epi_a / ea0 - 1) * zil10_ccl2 -
+    d/dt(ccl2) <- kccl2_mono * mono * (epi_a / rbase_epithelial_affected - 1) * zil10_ccl2 -
       dccl2 * ccl2
 
     # TNF-alpha: outcome marker, no feedback; parameters set to IL-6's
     # (Eqs 20, 21).
-    d/dt(tnfa_del) <- (ktnfa_am * am0 + ktnfa_im * im) * pneumo -
+    d/dt(tnfa_del) <- (ktnfa_am * rbase_macrophage_alveolar + ktnfa_im * im) * pneumo -
       kpdelay * tnfa_del
     d/dt(tnfa) <- ktnfa_ea * epi_a + kpdelay * tnfa_del - dtnfa * tnfa + ptnfa
 
     # CXCL1 / GROa: produced by epithelial cells, neutrophils and
     # (delayed) macrophages (Eqs 23, 24).
-    d/dt(cxcl1_del) <- (kcxcl1_am * am0 + kcxcl1_im * im) * pneumo -
+    d/dt(cxcl1_del) <- (kcxcl1_am * rbase_macrophage_alveolar + kcxcl1_im * im) * pneumo -
       kpdelay * cxcl1_del
     d/dt(cxcl1) <- kcxcl1_ea * epi_a + kcxcl1_n * neut + kpdelay * cxcl1_del -
       dcxcl1 * cxcl1 + pcxcl1
@@ -581,7 +570,7 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     d/dt(cxcl5) <- kcxcl5_ea * epi_a - dcxcl5 * cxcl5 + pcxcl5
 
     # Debris / histologic score: outcome marker, no feedback (Eq 26).
-    d/dt(debris) <- kd_n_p * neut * pneumo + kd_n * neut + kd_ea * epi_a -
+    d/dt(debris) <- kd_n_p * neut * pneumo + kprod_debris_neutrophil * neut + kd_ea * epi_a -
       dd * debris
 
     # Antibiotic effect A(t): each ampicillin injection enters abx_del1 as
@@ -604,13 +593,13 @@ Schirm_2020_pneumococcus_mouse_qsp <- function() {
     # rxode2 default of 0. mono_del starts at the calculated 'IMsv'.
     pneumo(0) <- pneumococci_bal0
     cfub(0) <- cfub0
-    epi_unaffected(0) <- eu0
-    epi_a(0) <- ea0
-    neut(0) <- n0
-    im(0) <- im0
+    epi_unaffected(0) <- rbase_epithelial_unaffected
+    epi_a(0) <- rbase_epithelial_affected
+    neut(0) <- rbase_neutrophil
+    im(0) <- rbase_macrophage_inflammatory
     mono(0) <- mono0
     mono_del(0) <- cm0
-    il6(0) <- il60
+    il6(0) <- rbase_il6
     il10(0) <- il100
     ccl2(0) <- ccl20
     tnfa(0) <- tnfa0

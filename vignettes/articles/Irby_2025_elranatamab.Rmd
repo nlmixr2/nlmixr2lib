@@ -68,8 +68,8 @@ median time to onset was 2 days (IQR 1-3).
 | Quantity | Value | Source |
 |---|---|---|
 | Incidence logit (Eq. 1) | `PROB + theta * log(Cmax,event + 0.0001)` | Supplemental Methods M1 `$MIX` |
-| `logit_crs` | -8.82 | Table 2, PROB |
-| `cov_cmax_logit_crs` | 1.82 | Table 2, Cmax,event on PROB |
+| `logitprob_crs` | -8.82 | Table 2, PROB |
+| `cov_cmax_logitprob_crs` | 1.82 | Table 2, Cmax,event on PROB |
 | Transition logits (Eqs. 2-7) | `LGT01 = B01 + TEFF01`; `LGT10 = B10 - TEFF10 + (Cmax,D1/108.78)^theta + TOCI` | M1 `$PRED` |
 | Bateman functions (Eqs. 8-10) | `TEFF01 = DOS01 (exp(-KE01 TAE) - exp(-KA01 t))`; `TEFF10 = DOS10 exp(-KE10 TAE)` | M1 `$PRED` |
 | Change-point (Eq. 9) | `TAE = 0` for `t < FDV`, else `t - FDV` | M1 `$PRED` |
@@ -100,7 +100,7 @@ evaluations of the packaged values.
 
 ```{r text-checks}
 p <- ui$theta
-or_cmax <- exp(p[["cov_cmax_logit_crs"]])
+or_cmax <- exp(p[["cov_cmax_logitprob_crs"]])
 theta01_extremes <- (488 / 36)^p[["cov_cmax_d1_dos_nocrs_crs"]]
 met10_extremes <- (488 / 36)^p[["cov_cmax_d1_met_crs_nocrs"]]
 or_lgt10_extremes <- exp((488 / 108.78)^p[["cov_cmax_d1_logit_tr_crs_nocrs"]] -

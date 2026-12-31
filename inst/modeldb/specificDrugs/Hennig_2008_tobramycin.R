@@ -12,8 +12,6 @@ Hennig_2008_tobramycin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("ldur")
-
   compartmentData <- list(
     central = list(analyte = "tobramycin", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "tobramycin", units = "mg", specimen = "plasma", verified = FALSE)
@@ -66,7 +64,7 @@ Hennig_2008_tobramycin <- function() {
 
     # Dose-record adjustments
     ltlag <- log(0.40);   label("Lag between infusion hang time and drug entry into vein (h)")  # Hennig 2008 Table 2 (tlag, Covariate model)
-    ldur <- fixed(log(0.5)); label("Infusion duration into central compartment; hospital protocol (h)")  # Hennig 2008 Table 2 (D2, fixed); Methods page 503
+    ldur_iv <- fixed(log(0.5)); label("Infusion duration into central compartment; hospital protocol (h)")  # Hennig 2008 Table 2 (D2, fixed); Methods page 503
 
     # Inter-individual variability (full block on CL, Vc, Vper).
     # Conversion of CV% to log-scale variance: omega^2 = log(1 + CV^2).
@@ -106,7 +104,7 @@ Hennig_2008_tobramycin <- function() {
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
     # Fixed 30 min nominal infusion duration and estimated infusion lag
-    dur(central) <- exp(ldur)
+    dur(central) <- exp(ldur_iv)
     lag(central) <- exp(ltlag)
 
     # Concentration in central compartment: dose in mg, volume in L -> mg/L

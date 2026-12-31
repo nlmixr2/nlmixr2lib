@@ -87,5 +87,53 @@ former_names:
   now: ic50_absorption_blood_ca
   models: 1
   step: greek-letters
+- name: TRC
+  now: ic50_thioredoxin_reductase_inactivation
+  models: 1
+  step: short-names
+- name: ar50
+  now: ic50_adaptive_resistance
+  models: 1
+  step: short-names
+- name: k_f4
+  now: ic50_t3_t4_conversion_brain
+  models: 1
+  step: short-names
+- name: km24
+  now: ic50_trametinib_mek
+  models: 2
+  step: short-names
+- name: km25
+  now: ic50_vemurafenib_mek
+  models: 2
+  step: short-names
+- name: km26
+  now: ic50_dabrafenib_mek
+  models: 2
+  step: short-names
+- name: km27
+  now: ic50_cobimetinib_mek
+  models: 2
+  step: short-names
+- name: km28
+  now: ic50_encorafenib_mek
+  models: 2
+  step: short-names
+- name: km29
+  now: ic50_ravoxertinib_erk
+  models: 2
+  step: short-names
+- name: km30
+  now: ic50_ulixertinib_erk
+  models: 2
+  step: short-names
+- name: km31
+  now: ic50_bgj398_fgfr1
+  models: 2
+  step: short-names
+- name: kyq
+  now: ic50_pd1_pdl1_product
+  models: 1
+  step: short-names
 gloss: canonical bare half-maximal inhibitory concentration
 section: Paper-named mechanistic parameters

@@ -70,14 +70,7 @@ Ternant_2017_ctni <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lb_total",
-    "lktr1",
-    "lktr2",
-    "lntr1",
-    "lntr2",
-    "logitfslow"
-  )
+  paper_specific_parameters <- c("lb_total", "logitfslow")
 
   compartmentData <- list(
     central = list(
@@ -140,13 +133,13 @@ Ternant_2017_ctni <- function() {
     # (log-normal Fr exceeds 1 for a sizeable share of subjects).
     logitfslow <- logit(0.53)
     label("Fraction of B released through the slower transit chain 1, Fr (fraction)") # Table 2 cTnI 'Fr' = 0.53 (RSE 14%)
-    lntr1 <- log(2.0)
+    lntr_slow <- log(2.0)
     label("Number of transit compartments of release chain 1, n1 (unitless)") # Table 2 cTnI 'n1' = 2.0 (RSE 10%)
-    lktr1 <- log(0.29)
+    lktr_slow <- log(0.29)
     label("Transit rate constant of release chain 1, ktr1 (1/h)") # Table 2 cTnI 'ktr1' = 0.29 (RSE 6%)
-    lntr2 <- log(4.2)
+    lntr_fast <- log(4.2)
     label("Number of transit compartments of release chain 2, n2 (unitless)") # Table 2 cTnI 'n2' = 4.2 (RSE 6%)
-    lktr2 <- log(0.88)
+    lktr_fast <- log(0.88)
     label("Transit rate constant of release chain 2, ktr2 (1/h)") # Table 2 cTnI 'ktr2' = 0.88 (RSE 1%)
 
     # Distribution / elimination (two compartments; no kprod for cTnI)
@@ -162,9 +155,9 @@ Ternant_2017_ctni <- function() {
     etalb_total ~ 0.64 # Table 2 cTnI 'omega Btot' = 0.80 (RSE 8%) -> 0.80^2
     etalrbase ~ 13.69 # Table 2 cTnI 'omega B1' = 3.7 (RSE 18%) -> 3.7^2
     etalogitfslow ~ 0.3481 # Table 2 cTnI 'omega Fr' = 0.59 (RSE 13%) -> 0.59^2, logit scale
-    etalntr1 ~ 0.2116 # Table 2 cTnI 'omega n1' = 0.46 (RSE 11%) -> 0.46^2
-    etalktr1 ~ 0.1849 # Table 2 cTnI 'omega Ktr1' = 0.43 (RSE 14%) -> 0.43^2
-    etalntr2 ~ 0.0625 # Table 2 cTnI 'omega n2' = 0.25 (RSE 27%) -> 0.25^2
+    etalntr_slow ~ 0.2116 # Table 2 cTnI 'omega n1' = 0.46 (RSE 11%) -> 0.46^2
+    etalktr_slow ~ 0.1849 # Table 2 cTnI 'omega Ktr1' = 0.43 (RSE 14%) -> 0.43^2
+    etalntr_fast ~ 0.0625 # Table 2 cTnI 'omega n2' = 0.25 (RSE 27%) -> 0.25^2
     etalkel ~ 0.0529 # Table 2 cTnI 'omega Ke' = 0.23 (RSE 15%) -> 0.23^2
     etalk12 ~ 0.0256 # Table 2 cTnI 'omega 12' = 0.16 (RSE 30%) -> 0.16^2
     etalk21 ~ 0.6241 # Table 2 cTnI 'omega 21' = 0.79 (RSE 14%) -> 0.79^2
@@ -184,10 +177,10 @@ Ternant_2017_ctni <- function() {
     brel <- b_total - rbase
 
     fslow <- expit(logitfslow + etalogitfslow)
-    ntr1 <- exp(lntr1 + etalntr1)
-    ktr1 <- exp(lktr1 + etalktr1)
-    ntr2 <- exp(lntr2 + etalntr2)
-    ktr2 <- exp(lktr2)
+    ntr_slow <- exp(lntr_slow + etalntr_slow)
+    ktr_slow <- exp(lktr_slow + etalktr_slow)
+    ntr_fast <- exp(lntr_fast + etalntr_fast)
+    ktr_fast <- exp(lktr_fast)
     kel <- exp(lkel + etalkel)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
@@ -195,8 +188,8 @@ Ternant_2017_ctni <- function() {
     # Savic transit release functions (paper reference 43), time from the
     # first blood sample; each integrates to 1 over t > 0.
     tpos <- t + 1e-10
-    rel1 <- exp(log(ktr1) + ntr1 * log(ktr1 * tpos) - ktr1 * tpos - lgamma(ntr1 + 1))
-    rel2 <- exp(log(ktr2) + ntr2 * log(ktr2 * tpos) - ktr2 * tpos - lgamma(ntr2 + 1))
+    rel1 <- exp(log(ktr_slow) + ntr_slow * log(ktr_slow * tpos) - ktr_slow * tpos - lgamma(ntr_slow + 1))
+    rel2 <- exp(log(ktr_fast) + ntr_fast * log(ktr_fast * tpos) - ktr_fast * tpos - lgamma(ntr_fast + 1))
     release <- brel * (fslow * rel1 + (1 - fslow) * rel2)
 
     # Eqs. 4-5 (sign of the k21 term in Eq. 5 corrected to -k21 * B2):

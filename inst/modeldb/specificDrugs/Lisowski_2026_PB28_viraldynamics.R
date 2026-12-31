@@ -64,19 +64,7 @@ Lisowski_2026_PB28_viraldynamics <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "larea_kwash",
-
-    "ltaui",
-
-    "ltaul",
-
-    "nlat",
-
-    "sd_time_wash",
-
-    "time_wash"
-  )
+  paper_specific_parameters <- c("larea_kwash", "n_transit_eclipse", "sd_time_wash", "time_wash")
 
   compartmentData <- list(
     target = list(
@@ -150,11 +138,11 @@ Lisowski_2026_PB28_viraldynamics <- function() {
     # -------------------------------------------------------------------
     lkinfect <- log(2.85e-7)
     label("Infection rate constant beta (mL/(PFUe*h))") # Table 2 beta = 2.85e-7 (joint); 95% CI [1.49, 7.96]e-7
-    ltaul <- log(11.96)
+    lmtt_eclipse <- log(11.96)
     label("Mean duration of the latent (eclipse) phase tauL (h)") # Table 2 tauL = 11.96 (joint); 95% CI [1.94, 16.77]
-    ltaui <- log(4.50)
+    lmtt_infected <- log(4.50)
     label("Mean duration of the infectious phase tauI (h)") # Table 2 tauI = 4.50 (joint); 95% CI [1.12, 85.51]
-    nlat <- fixed(4)
+    n_transit_eclipse <- fixed(4)
     label("Number of latent-phase compartments nL (unitless)") # Table 2 nL = 4 (joint; discrete, 95% CI [2, 48])
     lp_virus <- log(3.09e5)
     label("Virus production rate constant p (PFUe/(h*mL))") # Table 2 p = 3.09e5 (joint); 95% CI [0.38, 11.77]e5
@@ -179,8 +167,8 @@ Lisowski_2026_PB28_viraldynamics <- function() {
 
   model({
     kinfect <- exp(lkinfect)
-    tauL <- exp(ltaul)
-    tauI <- exp(ltaui)
+    tauL <- exp(lmtt_eclipse)
+    tauI <- exp(lmtt_infected)
     p_virus <- exp(lp_virus)
     area_kwash <- exp(larea_kwash)
     ic50 <- exp(lic50)
@@ -196,7 +184,7 @@ Lisowski_2026_PB28_viraldynamics <- function() {
       exp(-(time - time_wash)^2 / (2 * sd_time_wash^2))
 
     # Latent-chain progression rate (nL stages of mean total duration tauL).
-    ktr <- nlat / tauL
+    ktr <- n_transit_eclipse / tauL
 
     # Equations 1-5. The 4-stage latent chain lat1-lat4 is written out
     # because nL = 4 for the joint fit.

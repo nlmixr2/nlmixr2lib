@@ -45,7 +45,7 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
   # outside the auto-detected depot/central set, so it is declared here.
   dosing <- c("venous")
 
-  paper_specific_parameters <- c("co_exp", "fsec", "dens_skin", "dens_adipose")
+  paper_specific_parameters <- c("co_exp", "ratio_cl_secretion_filtration", "dens_skin", "dens_adipose")
 
   compartmentData <- list(
     arterial = list(analyte = "ciprofloxacin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -166,7 +166,7 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
     # is written with a bare (1 + f_Secretion). See vignette Errata -
     # the deposited $PK block computes RSEC = EXP(THETA(2)), which would
     # make the factor exp(0.674) = 1.96 and is inconsistent with both.
-    fsec <- 0.674
+    ratio_cl_secretion_filtration <- 0.674
     label("Fraction of renal clearance attributable to tubular secretion (fraction)") # Table 1 row 'f secretion', normal scale 0.674 (26% RSE)
 
     # Log tissue-to-plasma partition coefficients. Estimated with the
@@ -406,7 +406,7 @@ Sadiq_2017_ciprofloxacin_pbpk <- function() {
     # converted from mL/min to L/h by 60/1000. The same random effect
     # that scales non-renal clearance also scales this arm.
     crcl_capped <- min(CRCL, crcl_cap) # ESM $PK 'CRCL2=CRCL' then 'IF (CRCL.GT.150) CRCL2=150'
-    cl_renal <- crcl_capped * 60 / 1000 * fu * (1 + fsec) * exp(etalcl) # Eq 3; ESM $PK 'CLR = (((CRCL2*60/1000)*FUP)*(1+RSEC))*EXP(ETA(1))'
+    cl_renal <- crcl_capped * 60 / 1000 * fu * (1 + ratio_cl_secretion_filtration) * exp(etalcl) # Eq 3; ESM $PK 'CLR = (((CRCL2*60/1000)*FUP)*(1+RSEC))*EXP(ETA(1))'
 
     # Non-renal (hepatic) clearance, acting on the unbound liver
     # concentration in the mass balance below.

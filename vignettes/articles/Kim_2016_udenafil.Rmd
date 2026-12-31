@@ -29,7 +29,7 @@ library(ggplot2)
 
 The packaged model implements the Kim 2016 final parent-metabolite popPK model:
 two-compartment udenafil with first-order absorption and an absorption lag time,
-two parallel parent-side apparent clearances (`clp` = non-metabolic and `cl_form` =
+two parallel parent-side apparent clearances (`cl_nonmet` = non-metabolic and `cl_form` =
 formation to DA-8164) feeding a two-compartment metabolite. Central and
 peripheral apparent volumes are shared between parent and metabolite per the
 paper's structural assumption (the fraction metabolised `fm` and the absolute
@@ -74,7 +74,7 @@ Kim 2016 Table 2 "Estimate" column.
 |---------------------------------|------------------------------------|-----------------|
 | `lka` (ka, udenafil)            | log(0.326) -> 0.326 1/h            | Table 2, RSE 19.4% |
 | `ltlag` (ALAG)                  | log(0.314) -> 0.314 h              | Table 2, RSE 14.8% |
-| `lclp` (CLp/F)                  | log(3.62)  -> 3.62 L/h             | Table 2, RSE 19.4% |
+| `lcl_nonmet` (CLp/F)                  | log(3.62)  -> 3.62 L/h             | Table 2, RSE 19.4% |
 | `lcl_form` (CLpm/F at PT = 1.13)   | log(35.7)  -> 35.7 L/h             | Table 2, RSE 25.3% |
 | `lcl_da8164` (CLm/(F*fm))       | log(36.5)  -> 36.5 L/h             | Table 2, RSE 26.2% |
 | `lq` (Qp/F)                     | log(61.7)  -> 61.7 L/h             | Table 2, RSE 15.7% |

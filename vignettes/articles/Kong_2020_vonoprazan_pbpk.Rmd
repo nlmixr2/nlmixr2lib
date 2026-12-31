@@ -92,7 +92,7 @@ dog 8.5 kg, human 70 kg).
 | `bpr` (Rb) | 0.91 | 0.91 | 0.91 | Methods, Eq 2 text |
 | `vmax` (nmol/min/mg) | 1.50 | 0.16 | 0.24 | Results, microsomal M-I formation |
 | `km` (uM) | 12.94 | 90.97 | 13.60 | Results, microsomal M-I formation |
-| `pbsf` (mg protein/body) | 409.92 | 16592.7 | 82472 | Methods, Eq 4 text |
+| `sf_microsomal_protein_body` (mg protein/body) | 409.92 | 16592.7 | 82472 | Methods, Eq 4 text |
 | `cl_other` (mL/min) | 25 | 150 | 616 | Methods, Eq 5 text; Results |
 | `ps_stomach` (mL/min) | 0.6 (fitted) | 6.37 | 26.17 | Results; Eq 14 |
 | `v_stomach_vascular` / `v_stomach_extravascular` (mL) | 0.2 / 0.9 | 4.6 / 19.4 | 25.6 / 134.4 | Methods, Eqs 12-13 text |

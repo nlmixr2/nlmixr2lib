@@ -34,7 +34,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lcap", "lvf", "la_death")
+  paper_specific_parameters <- c("la_death")
 
   compartmentData <- list(
     central = list(analyte = "radiosensitizer", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -78,7 +78,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     # --- Tumor model (Table 1 of the reference) ---
     lkgrow    <- log(0.50)   ; label("Tumor natural growth rate kg (1/day)")              # Table 1
     lkdeath    <- log(0.28)   ; label("Tumor natural kill rate kk (1/day)")                # Table 1
-    lcap   <- log(2200)   ; label("Tumor capacity K (mm^3)")                           # Table 1
+    lpopmax_tumor   <- log(2200)   ; label("Tumor capacity K (mm^3)")                           # Table 1
     lrbase_cycling_cells    <- log(40.0)   ; label("Initial volume of the proliferating compartment V0 (mm^3)")  # Table 1
 
     # Linear-quadratic radiation parameters. alpha/beta was FIXED to 10
@@ -105,7 +105,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     # 48 mg/kg -> 0.9 ug/mL, 400 mg/kg -> 8.2 ug/mL) and the combination kill
     # fractions above.
     lkel    <- log(0.21011834 * 24) ; label("RS1 elimination rate ke (1/day)")          # Suppl. Table SI (0.21/h x 24)
-    lvf    <- log(9.506615)        ; label("RS1 apparent volume of distribution V/F (L/kg)")  # Suppl. Table SI
+    lvc    <- log(9.506615)        ; label("RS1 apparent volume of distribution V/F (L/kg)")  # Suppl. Table SI
 
     # Radiation dose per fraction (Gy). An experimental input, not a fitted
     # parameter: fixed to the primary-experiment value of 2 Gy and overridable
@@ -116,8 +116,8 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     # Reported as BSV% = sqrt(omega^2) x 100 (Table 1 / Table SI footnotes), so
     # the log-scale variance is (BSV%/100)^2.
     etalrbase_cycling_cells  ~ 0.0441   # V0  BSV 21% (Table 1):    0.21^2
-    etalcap ~ 0.1024   # K   BSV 32% (Table 1):    0.32^2
-    etalvf  ~ 0.7744   # V/F BSV 88% (Table SI):   0.88^2
+    etalpopmax_tumor ~ 0.1024   # K   BSV 32% (Table 1):    0.32^2
+    etalvc  ~ 0.7744   # V/F BSV 88% (Table SI):   0.88^2
     etalkel  ~ 0.0225   # ke  BSV 15% (Table SI):   0.15^2
 
     # --- Residual error ---
@@ -128,14 +128,14 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     # 1. Individual parameters
     kgrow     <- exp(lkgrow)
     kdeath     <- exp(lkdeath)
-    cap    <- exp(lcap + etalcap)
+    popmax_tumor    <- exp(lpopmax_tumor + etalpopmax_tumor)
     rbase_cycling_cells     <- exp(lrbase_cycling_cells + etalrbase_cycling_cells)
     radiosensitivity_linear  <- exp(lradiosensitivity_linear)
     beta   <- radiosensitivity_linear / abratio
     aDeath <- exp(la_death)
     bRad   <- exp(lb_rad)
     kel     <- exp(lkel + etalkel)
-    vf     <- exp(lvf + etalvf)
+    vc     <- exp(lvc + etalvc)
 
     # 2. Numerical device for the (Dirac-delta) instantaneous radiation kill.
     # Radiation is delivered as a unit bolus (amt = 1) into `rad_depot`, which
@@ -147,11 +147,11 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     krad <- 500
 
     # 3. Radiosensitizer plasma concentration (one-compartment, oral bolus input)
-    Cc <- central / vf                       # ug/mL
+    Cc <- central / vc                       # ug/mL
 
     # 4. Tumor dynamics
     Vtot <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3 + irrad1 + irrad2
-    logi <- 1 - Vtot / cap                    # logistic capacity factor
+    logi <- 1 - Vtot / popmax_tumor                    # logistic capacity factor
 
     lethal  <- (1 + bRad * Cc) * (radiosensitivity_linear * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot       # near-instantaneous LQ kill at each fraction

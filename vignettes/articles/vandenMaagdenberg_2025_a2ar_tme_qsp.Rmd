@@ -98,12 +98,12 @@ in-file comment naming its source. The table below collects them.
 | `popmax_tumor` | 3500 uL | SI Table S5 `TVmax` |
 | `kkill_tcell_ctl` | 0.001 1/(day*cell) | SI Table S5 `kkill_tcell_ctl` |
 | `r_tumor` | 0.5217 1/day | SI Table S5 `r` (printed as 0.522) |
-| `kln` | 209.674 cells/day | SI Table S5 `kLn` |
+| `kin_max_tcell_naive_tumor` | 209.674 cells/day | SI Table S5 `kLn` |
 | `ec50_antigen_infiltration` | 4.5558 uL/day | SI Table S5 `sL` |
 | `kp_pdl1` | 1279.917 cells | SI Table S5 `Kp` |
 | `tumor_volume50_adenosine` | 80 uL | SI Table S5 `Kado` |
 | `ic50_a2ar` | 1.8232 | SI Table S5 `IC50` (printed as 1.823) |
-| `tsr` | 57.052 uL/day | SI Table S5 `sR` |
+| `ec50_antigen_immunosuppression` | 57.052 uL/day | SI Table S5 `sR` |
 | `sf_adenosine` | 1 | SI Table S5 `sCf` |
 | `tvado` | 100000 nM | SI Table S5 `Vado` |
 | `ttvin` | 2.0545 uL | SI Table S5 `TVin` (printed as 2.055) |

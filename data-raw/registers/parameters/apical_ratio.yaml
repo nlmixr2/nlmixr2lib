@@ -13,5 +13,10 @@ name_notes:
 example_models:
 - Tsuchitani_2024_telmisartan_pbpk.R
 - Yoshikado_2025_grazoprevir_pbpk.R
+former_names:
+- name: ar
+  now: apical_ratio
+  models: 1
+  step: short-names
 gloss: canonical parameters shared by the Tsuchitani 2024 and Yoshikado 2025 models
 section: Parameters shared within one model lineage

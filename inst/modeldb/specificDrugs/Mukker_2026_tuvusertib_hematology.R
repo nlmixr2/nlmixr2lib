@@ -31,7 +31,7 @@ Mukker_2026_tuvusertib_hematology <- function() {
 
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
-  paper_specific_parameters <- c("lkcl", "lktr1", "lktr2", "slp", "lretbl", "lkcir", "lshb", "lemaxpd", "lec50pd")
+  paper_specific_parameters <- c("lretbl", "lsf_hemoglobin", "lemaxpd", "lec50pd")
 
   compartmentData <- list(
     depot = list(analyte = "tuvusertib", units = "mg", specimen = "administration site", verified = TRUE),
@@ -134,8 +134,8 @@ Mukker_2026_tuvusertib_hematology <- function() {
     lq    <- fixed(log(3.59));   label("Apparent intercompartmental clearance (L/h)")          # Table 1: Q/F = 3.59 L/h
     lvp   <- fixed(log(136));    label("Apparent peripheral volume of distribution (L)")      # Table 1: VP/F = 136 L
     ltlag <- fixed(log(0.369));  label("Absorption lag time (h)")                            # Table 1: ALAG1 = 0.369 h
-    lkcl  <- fixed(log(0.0878)); label("Clearance-compartment turnover rate constant (1/h)")   # Table 1: KCL = 0.0878 1/h
-    slp   <- fixed(0.303);       label("Tuvusertib effect on clearance-compartment loss; SLP (%/(ng/mL))") # Table 1: SLP = 0.303 %/(ng/mL)
+    lkout_clearance_capacity  <- fixed(log(0.0878)); label("Clearance-compartment turnover rate constant (1/h)")   # Table 1: KCL = 0.0878 1/h
+    slope_clearance_capacity   <- fixed(0.303);       label("Tuvusertib effect on clearance-compartment loss; SLP (%/(ng/mL))") # Table 1: SLP = 0.303 %/(ng/mL)
 
     # ---------------------------------------------------------------------
     # PK/PD system parameters -- Mukker 2026 Table 2 (final POPPK/PD model).
@@ -144,10 +144,10 @@ Mukker_2026_tuvusertib_hematology <- function() {
     # the source trace is a direct read of Table 2.
     # ---------------------------------------------------------------------
     lretbl <- log(0.0645); label("Baseline TOTAL reticulocyte count (10^9/mL)")           # Table 2: RETBL = 0.0645 10^9/mL (0.0583, 0.0718)
-    lktr1  <- log(3.85);   label("Progenitor transit / proliferation rate constant (1/day)") # Table 2: KTR1 = 3.85 1/day (1.51, 67.6)
-    lktr2  <- log(3.33);   label("Reticulocyte transit rate constant (1/day)")             # Table 2: KTR2 = 3.33 1/day (2.58, 4.17)
-    lkcir  <- log(0.0557); label("Red-blood-cell circulation rate constant (1/day)")       # Table 2: KCIR = 0.0557 1/day (0.0463, 0.0670)
-    lshb   <- log(29.4);   label("Hemoglobin proportionality factor; SHB ((g/L)/(10^9/mL))")     # Table 2: SHB = 29.4 (g/L)/(10^9/mL) (28.9, 30.0)
+    lktr_precursor  <- log(3.85);   label("Progenitor transit / proliferation rate constant (1/day)") # Table 2: KTR1 = 3.85 1/day (1.51, 67.6)
+    lktr_reticulocytes  <- log(3.33);   label("Reticulocyte transit rate constant (1/day)")             # Table 2: KTR2 = 3.33 1/day (2.58, 4.17)
+    lktr_erythrocytes  <- log(0.0557); label("Red-blood-cell circulation rate constant (1/day)")       # Table 2: KCIR = 0.0557 1/day (0.0463, 0.0670)
+    lsf_hemoglobin   <- log(29.4);   label("Hemoglobin proportionality factor; SHB ((g/L)/(10^9/mL))")     # Table 2: SHB = 29.4 (g/L)/(10^9/mL) (28.9, 30.0)
 
     # Feedback exponents. Table 2 reports GAM1 / GAM2 not as the exponent but
     # as the percent change in progenitor production for a 10% increase in the
@@ -169,8 +169,8 @@ Mukker_2026_tuvusertib_hematology <- function() {
     # Interindividual variability. Table 2 reports %CV; omega^2 = log(CV^2 + 1).
     # ---------------------------------------------------------------------
     etalretbl  ~ 0.010965; label("IIV on baseline reticulocyte count")   # Table 2: IIV RETBL = 10.5 %CV (4.00, 24.4), shrinkage 32%;   log(0.105^2 + 1) = 0.010965
-    etalkcir   ~ 0.024045; label("IIV on KCIR")                          # Table 2: IIV KCIR = 15.6 %CV (10.9, 26.4), shrinkage 12.8%;  log(0.156^2 + 1) = 0.024045
-    etalshb    ~ 0.003775; label("IIV on SHB")                           # Table 2: IIV SHB = 6.15 %CV (2.68, 8.79), shrinkage 19.8%;   log(0.0615^2 + 1) = 0.003775
+    etalktr_erythrocytes   ~ 0.024045; label("IIV on KCIR")                          # Table 2: IIV KCIR = 15.6 %CV (10.9, 26.4), shrinkage 12.8%;  log(0.156^2 + 1) = 0.024045
+    etalsf_hemoglobin    ~ 0.003775; label("IIV on SHB")                           # Table 2: IIV SHB = 6.15 %CV (2.68, 8.79), shrinkage 19.8%;   log(0.0615^2 + 1) = 0.003775
     etalemaxpd ~ 0.148420; label("IIV on EMAXPD")                        # Table 2: IIV EMAXPD = 40.0 %CV (17.2, 88.4), shrinkage 33.5%; log(0.400^2 + 1) = 0.148420
 
     # PK IIV carried at the Table 1 values, fixed (sequential PK/PD fit).
@@ -194,16 +194,16 @@ Mukker_2026_tuvusertib_hematology <- function() {
     q    <- exp(lq)
     vp   <- exp(lvp)
     tlag <- exp(ltlag)
-    kcl  <- exp(lkcl)
+    kout_clearance_capacity  <- exp(lkout_clearance_capacity)
 
     # --- PK/PD system parameters ---------------------------------------------
     # Table 2 tabulates KTR1 / KTR2 / KCIR per DAY; the model time unit is the
     # hour, so each is divided by 24 here.
     retbl  <- exp(lretbl + etalretbl)
-    ktr1   <- exp(lktr1) / 24
-    ktr2   <- exp(lktr2) / 24
-    kcir   <- exp(lkcir + etalkcir) / 24
-    shb    <- exp(lshb + etalshb)
+    ktr_precursor   <- exp(lktr_precursor) / 24
+    ktr_reticulocytes   <- exp(lktr_reticulocytes) / 24
+    ktr_erythrocytes   <- exp(lktr_erythrocytes + etalktr_erythrocytes) / 24
+    sf_hemoglobin    <- exp(lsf_hemoglobin + etalsf_hemoglobin)
     gam1   <- exp(lgam1)
     gam2   <- exp(lgam2)
     emaxpd <- exp(lemaxpd + etalemaxpd)
@@ -212,7 +212,7 @@ Mukker_2026_tuvusertib_hematology <- function() {
     # --- Tuvusertib PK (companion Mukker 2026 population PK model) ------------
     Cc <- 1000 * central / vc
 
-    d/dt(clearance_capacity) <- kcl - kcl * (1 + slp / 100 * Cc) * clearance_capacity
+    d/dt(clearance_capacity) <- kout_clearance_capacity - kout_clearance_capacity * (1 + slope_clearance_capacity / 100 * Cc) * clearance_capacity
     clearance_capacity(0)    <- 1
 
     d/dt(depot)       <- -ka * depot
@@ -235,8 +235,8 @@ Mukker_2026_tuvusertib_hematology <- function() {
     # Figure 5 prediction-corrected VPC. Reading RETBL as a PER-BIN value
     # instead would give ~461 g/L and is excluded.
     ret_bin  <- retbl / 4
-    prol_bin <- ret_bin * ktr2 / ktr1
-    rbc_bin  <- ret_bin * ktr2 / kcir
+    prol_bin <- ret_bin * ktr_reticulocytes / ktr_precursor
+    rbc_bin  <- ret_bin * ktr_reticulocytes / ktr_erythrocytes
     rbcbl    <- 4 * rbc_bin
 
     # --- Observed totals ------------------------------------------------------
@@ -266,20 +266,20 @@ Mukker_2026_tuvusertib_hematology <- function() {
     # 17.2-34.5% of Table S2 (RMSE 28.5 percentage points over the nine
     # published cells, versus 3.5 for the form encoded here). See the
     # vignette's Assumptions and deviations section.
-    d/dt(prol)       <- ktr1 * prol * (1 - edrug) * fb - ktr1 * prol
-    d/dt(precursor1) <- ktr1 * (prol - precursor1)
-    d/dt(precursor2) <- ktr1 * (precursor1 - precursor2)
-    d/dt(precursor3) <- ktr1 * (precursor2 - precursor3)
+    d/dt(prol)       <- ktr_precursor * prol * (1 - edrug) * fb - ktr_precursor * prol
+    d/dt(precursor1) <- ktr_precursor * (prol - precursor1)
+    d/dt(precursor2) <- ktr_precursor * (precursor1 - precursor2)
+    d/dt(precursor3) <- ktr_precursor * (precursor2 - precursor3)
 
-    d/dt(reticulocytes1) <- ktr1 * precursor3 - ktr2 * reticulocytes1
-    d/dt(reticulocytes2) <- ktr2 * (reticulocytes1 - reticulocytes2)
-    d/dt(reticulocytes3) <- ktr2 * (reticulocytes2 - reticulocytes3)
-    d/dt(reticulocytes4) <- ktr2 * (reticulocytes3 - reticulocytes4)
+    d/dt(reticulocytes1) <- ktr_precursor * precursor3 - ktr_reticulocytes * reticulocytes1
+    d/dt(reticulocytes2) <- ktr_reticulocytes * (reticulocytes1 - reticulocytes2)
+    d/dt(reticulocytes3) <- ktr_reticulocytes * (reticulocytes2 - reticulocytes3)
+    d/dt(reticulocytes4) <- ktr_reticulocytes * (reticulocytes3 - reticulocytes4)
 
-    d/dt(erythrocytes1) <- ktr2 * reticulocytes4 - kcir * erythrocytes1
-    d/dt(erythrocytes2) <- kcir * (erythrocytes1 - erythrocytes2)
-    d/dt(erythrocytes3) <- kcir * (erythrocytes2 - erythrocytes3)
-    d/dt(erythrocytes4) <- kcir * (erythrocytes3 - erythrocytes4)
+    d/dt(erythrocytes1) <- ktr_reticulocytes * reticulocytes4 - ktr_erythrocytes * erythrocytes1
+    d/dt(erythrocytes2) <- ktr_erythrocytes * (erythrocytes1 - erythrocytes2)
+    d/dt(erythrocytes3) <- ktr_erythrocytes * (erythrocytes2 - erythrocytes3)
+    d/dt(erythrocytes4) <- ktr_erythrocytes * (erythrocytes3 - erythrocytes4)
 
     prol(0)           <- prol_bin
     precursor1(0)     <- prol_bin
@@ -297,7 +297,7 @@ Mukker_2026_tuvusertib_hematology <- function() {
     # --- Hemoglobin (Zhang 2017 Eq. 20) ---------------------------------------
     # "The HGB content was calculated as proportional to the sum of the amounts
     # in the RET count and RBC count compartments, based on SHB."
-    hb <- shb * (RET + RBC)
+    hb <- sf_hemoglobin * (RET + RBC)
 
     Cc  ~ lnorm(expSd)
     RET ~ add(addSd_RET)

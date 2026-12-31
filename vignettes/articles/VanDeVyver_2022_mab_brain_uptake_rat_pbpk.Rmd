@@ -80,7 +80,7 @@ every parameter and structural equation in one place.
 | `v_plasma` | 0.0067 L | Table 1 (`Plasma`); Mandikian et al. (2018), 310 g rat, Hct 0.45 |
 | `v_tissue_v`, `v_tissue_e`, `v_tissue_i`, `v_lymph` | 0.0079, 0.0013, 0.0483, 0.0011 L | Table 1 (`TissueVasc`, `TissueEndo`, `TissueISF`, `Lymph`); Chang (2019) / Bloomingdale (2021) |
 | `v_brain_v`, `v_brain_i` | 5.02e-5, 4.1e-4 L | Table 1 (`BrainVasc`, `BrainISF`); Chang (2019) |
-| `v_lateral_ventricle`, `v_tfv`, `v_cm`, `v_subarachnoid_space` | 5e-5, 5e-5, 1.7e-5, 1.8e-4 L | Table 1 (`LV`, `TFV`, `CM`, `SAS`); Chang (2019) |
+| `v_lateral_ventricle`, `v_tfv`, `v_cisterna_magna`, `v_subarachnoid_space` | 5e-5, 5e-5, 1.7e-5, 1.8e-4 L | Table 1 (`LV`, `TFV`, `CM`, `SAS`); Chang (2019) |
 | `q_peripheral_tissue`, `q_brain`, `q_peripheral_tissue_lymph`, `q_brain_lymph`, `qb_csf`, `qb_isf` | 2.88, 0.0653, 0.0058, 1.62e-4, 1.32e-4, 3.0e-5 L/h | Table 1 (`Qt`, `Qb`, `Lt`, `Lb`, `QBCSF`, `QBISF`); Chang (2019) / Bloomingdale (2021) |
 | `k_clupt`, `f_recycling_vascular`, `fcrn_ss`, `kon_fcrn`, `koff_fcrn` | 0.55 1/h, 0.715, 49800 nM, 0.8 1/nM/h, 144 1/h | Table 1 (`kCLupT`, `FR`, `FcRnSS`, `kon,FcRn`, `Koff,FcRn`); units verified against Chang (2019) & Bloomingdale (2021) |
 | `reflection_vascular_peripheral_tissue`, `reflection_lymph_peripheral_tissue`, `reflection_lymph_brain_isf`, `reflection_lymph_subarachnoid` | 0.9212, 0.2, 0.2, 0.2 | Table 1 (`sigma_TV`, `sigma_TL`, `sigma_BISF`, `sigma_CSF`) |

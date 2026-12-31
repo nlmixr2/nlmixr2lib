@@ -34,7 +34,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
   vignette <- "Esmaeili_2024_nirmatrelvir_covid19"
 
   paper_specific_compartments <- c("refractory", "eclipse")
-  paper_specific_parameters <- c("lprf", "lk_refractory_target", "lk_target_refractory")
+  paper_specific_parameters <- c("lratio_ic50_invivo_invitro", "lk_refractory_target", "lk_target_refractory")
 
   units <- list(
     time = "day",
@@ -224,7 +224,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     label("In vitro IC50 of nirmatrelvir (umol/L)") # Table S4 'IC50' = 43.6 (nM); authors' code IC50 = 0.0436 (uM)
     hill <- fixed(3.16)
     label("Hill coefficient n (unitless)") # Table S4 'n' = 3.16
-    lprf <- log(40.3)
+    lratio_ic50_invivo_invitro <- log(40.3)
     label("In vivo potency reduction factor prf = IC50 in vivo / IC50 in vitro (unitless)") # Table S5 'prf' = 40.3; Fig. 3h median 39.79; authors' code prf_mean = 40.33
 
     # ---- IIV ----
@@ -245,7 +245,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     etalk21 ~ 0.00979142 # Table S2 kLP SD 0.1 (deposit omega_kLP 0.0989516), squared
     etalkel ~ 0.00105002 # Table S2 kCL SD 0.03 (deposit omega_kCl 0.0324040), squared
     etalvc ~ 0.0150529 # Table S2 Vol SD 0.12 (deposit omega_Vol 0.122690), squared
-    etalprf ~ 0.682276 # Table S5 prf random-effect SD 0.826, squared
+    etalratio_ic50_invivo_invitro ~ 0.682276 # Table S5 prf random-effect SD 0.826, squared
 
     # ---- Residual error ----
     propSd <- 0.339869
@@ -285,8 +285,8 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     # 3. PD: Hill efficacy on the molar plasma concentration; in vivo IC50 is
     # prf x the in vitro IC50 (Fig. 1b, Eq. 5). 499.5 g/mol is the molar mass
     # of nirmatrelvir used in the authors' code.
-    prf <- exp(lprf + etalprf)
-    ic50_invivo <- prf * exp(lic50)
+    ratio_ic50_invivo_invitro <- exp(lratio_ic50_invivo_invitro + etalratio_ic50_invivo_invitro)
+    ic50_invivo <- ratio_ic50_invivo_invitro * exp(lic50)
     Cc <- central / vc
     c_umol <- Cc * 1000 / 499.5
     eps <- emax * c_umol^hill / (c_umol^hill + ic50_invivo^hill)

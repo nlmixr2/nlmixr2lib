@@ -45,14 +45,17 @@ Gall_2023_doxorubicin_mouse <- function() {
     "citr"
   )
   paper_specific_parameters <- c(
-    "gam",
     "scale_dose_central",
     "kedoxo",
     "kfromper",
     "citss",
     "kcitru",
     "loss50",
-    "kdetach_apo"
+    "kdetach_apo",
+    "pow_crypt_villus_crowding",
+    "n_stem_ss",
+    "n_proliferative_ss",
+    "n_nonproliferative_ss"
   )
 
   units <- list(
@@ -139,15 +142,15 @@ Gall_2023_doxorubicin_mouse <- function() {
     label("Proliferative-cell proliferation rate lambda_P (1/h)") # Table 1: ln(2)/12, literature value [9]
     kdetach_apo <- fixed(1 / 12)
     label("Apoptotic-cell detachment rate tau_Apo (1/h)") # Table 1: 1/12, literature value [55]
-    gam <- 3.41394
+    gain_feedback_villus <- 3.41394
     label("Villus-to-crypt proliferation feedback strength gamma (unitless)") # Table 1: 3.41 +/- 0.0793 (shared with 5-FU fit)
-    mm <- 1.4685
+    pow_crypt_villus_crowding <- 1.4685
     label("Crypt-to-villus migration shape coefficient m (unitless)") # Table 1: 1.469 +/- 0.0418 (shared with 5-FU fit)
-    sss <- fixed(2)
+    n_stem_ss <- fixed(2)
     label("Steady-state stem-cell number s_ss (cells)") # Table 1: 2, literature value [8]
-    pss <- fixed(14.6978)
+    n_proliferative_ss <- fixed(14.6978)
     label("Steady-state proliferative-progenitor number p_ss (cells)") # Table 1: 14.70, direct data estimate (Ki67+ minus s_ss)
-    dss <- fixed(7.1063)
+    n_nonproliferative_ss <- fixed(7.1063)
     label("Steady-state non-proliferative crypt-cell number d_ss (cells)") # Table 1: 7.11, direct data estimate (crypt minus p_ss minus s_ss)
     vss <- 96.35
     label("Steady-state villus-cell number v_ss (cells)") # Table 1: 96.35 +/- 5.395
@@ -184,9 +187,9 @@ Gall_2023_doxorubicin_mouse <- function() {
   model({
     # --- Steady-state-derived epithelial transfer and shedding rates. ---
     delta_sp <- kgrow_stem
-    delta_pd <- kgrow_proliferative * (1 + gam / 2) + delta_sp * sss / pss
-    delta_dv <- delta_pd * pss / dss
-    tau_v <- delta_dv * dss / vss
+    delta_pd <- kgrow_proliferative * (1 + gain_feedback_villus / 2) + delta_sp * n_stem_ss / n_proliferative_ss
+    delta_dv <- delta_pd * n_proliferative_ss / n_nonproliferative_ss
+    tau_v <- delta_dv * n_nonproliferative_ss / vss
     clcitru <- kcitru * vss^2 / citss
 
     # --- Doxorubicin plasma PK (Eqs S8-S9). -----------------------------
@@ -201,10 +204,10 @@ Gall_2023_doxorubicin_mouse <- function() {
     kill <- kkill * doxo_unbound
 
     # --- Epithelial cell dynamics (Eqs S10-S18). ------------------------
-    feedback <- gam * vss / (vss + villus)
-    migration <- ((stem + prolif) / (sss + pss))^mm
-    d/dt(stem) <- kgrow_stem * stem * (1 - arrest - kill) - delta_sp * stem * stem / sss
-    d/dt(prolif) <- delta_sp * stem * stem / sss +
+    feedback <- gain_feedback_villus * vss / (vss + villus)
+    migration <- ((stem + prolif) / (n_stem_ss + n_proliferative_ss))^pow_crypt_villus_crowding
+    d/dt(stem) <- kgrow_stem * stem * (1 - arrest - kill) - delta_sp * stem * stem / n_stem_ss
+    d/dt(prolif) <- delta_sp * stem * stem / n_stem_ss +
       kgrow_proliferative * prolif * (1 + feedback - arrest - kill) - delta_pd * prolif
     d/dt(nonprolif) <- delta_pd * prolif - delta_dv * nonprolif * migration
     d/dt(villus) <- delta_dv * nonprolif * migration - tau_v * villus
@@ -217,9 +220,9 @@ Gall_2023_doxorubicin_mouse <- function() {
     # --- Plasma citrulline (Eq S21). ------------------------------------
     d/dt(citr) <- kcitru * villus^2 - clcitru * citr
 
-    stem(0) <- sss
-    prolif(0) <- pss
-    nonprolif(0) <- dss
+    stem(0) <- n_stem_ss
+    prolif(0) <- n_proliferative_ss
+    nonprolif(0) <- n_nonproliferative_ss
     villus(0) <- vss
     citr(0) <- citss
 

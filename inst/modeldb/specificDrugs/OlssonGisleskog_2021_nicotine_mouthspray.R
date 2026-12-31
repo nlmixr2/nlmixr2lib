@@ -110,7 +110,7 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
     notes = "Olsson Gisleskog 2021 Table 1 (mouth spray row) and Table 2 (Mouth spray column)."
   )
 
-  paper_specific_parameters <- c("logitfsw")
+  paper_specific_parameters <- c("logitf_swallowed")
 
   ini({
     # Disposition fixed to the IV model (ESM mouth-spray control stream
@@ -139,9 +139,9 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
     label("Oromucosal absorption rate constant after sublingual spraying (1/h)") # Table 5 'Ka (h-1)' 86.0 (footnote c, sublingual)
     ltlag <- log(0.0230)
     label("Lag time of oromucosal absorption (h)") # Table 5 'Lag time (h)' 0.0230
-    logitfsw <- logit(0.606)
+    logitf_swallowed <- logit(0.606)
     label("Fraction of the dose swallowed at a 2-mg dose, Frsw; logit scale (unitless)") # Table 5 'Frsw (%)' 60.6 at 2 mg (footnote e); ESM output TH10 0.606
-    cov_dose_nicotine_mg_fsw <- 0.0928
+    cov_dose_nicotine_mg_f_swallowed <- 0.0928
     label("Power exponent of (dose/2 mg) on the fraction swallowed (unitless)") # ESM output TH11 9.28E-02 (POWFRSW); reproduces Table 5 Frsw 64.6% at 4 mg
     lktr <- log(3.70)
     label("Gut and transit rate constant Ktrg (1/h)") # Table 5 'Ktrg (h-1)' 3.70
@@ -222,7 +222,7 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
       oc5 * etaiov_fcentral_5 + oc6 * etaiov_fcentral_6
     iov_ka <- oc1 * etaiov_ka_1 + oc2 * etaiov_ka_2 + oc3 * etaiov_ka_3 +
       oc4 * etaiov_ka_4 + oc5 * etaiov_ka_5 + oc6 * etaiov_ka_6
-    iov_fsw <- oc1 * etaiov_fsw_1 + oc2 * etaiov_fsw_2 + oc3 * etaiov_fsw_3 +
+    iov_f_swallowed <- oc1 * etaiov_fsw_1 + oc2 * etaiov_fsw_2 + oc3 * etaiov_fsw_3 +
       oc4 * etaiov_fsw_4 + oc5 * etaiov_fsw_5 + oc6 * etaiov_fsw_6
     iov_ktr <- oc1 * etaiov_ktr_1 + oc2 * etaiov_ktr_2 + oc3 * etaiov_ktr_3 +
       oc4 * etaiov_ktr_4 + oc5 * etaiov_ktr_5 + oc6 * etaiov_ktr_6
@@ -259,9 +259,9 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
 
     # Fraction swallowed: logit-normal with dose power on the typical value
     # (ESM TVFRSW, LTVFRSW, LFRSW).
-    fsw_typ <- expit(logitfsw) * (DOSE_NICOTINE_MG / 2)^cov_dose_nicotine_mg_fsw
-    logit_fsw <- logit(fsw_typ) + iov_fsw
-    fsw <- expit(logit_fsw)
+    fsw_typ <- expit(logitf_swallowed) * (DOSE_NICOTINE_MG / 2)^cov_dose_nicotine_mg_f_swallowed
+    logit_fsw <- logit(fsw_typ) + iov_f_swallowed
+    f_swallowed <- expit(logit_fsw)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -287,8 +287,8 @@ OlssonGisleskog_2021_nicotine_mouthspray <- function() {
     #    F1 = BUCCAL_F*(1-FRSW), F5 = ORAL_F*FRSW). Only the virtual
     #    pre-washout smoking bolus enters central.
     fdepot_oral <- exp(lfdepot_oral + etalfdepot_oral)
-    f(depot_buccal) <- exp(lfdepot_buccal) * (1 - fsw)
-    f(depot_oral) <- fdepot_oral * fsw
+    f(depot_buccal) <- exp(lfdepot_buccal) * (1 - f_swallowed)
+    f(depot_oral) <- fdepot_oral * f_swallowed
     alag(depot_buccal) <- tlag
     fcentral <- exp(lfcentral + etalfcentral + iov_fcentral)
     f(central) <- fcentral

@@ -81,7 +81,7 @@ The same structured metadata are available via `ui_mouse$population` and
 | `lq` (`CLD`, mL/h/kg) | `log(0.845)` (SE 0.166) | `log(0.279)` (SE 0.0534) | Tables 1 and 2 |
 | `lvp` (`V2`, mL/kg) | `log(44.1)` (SE 5.31) | `log(55.8)` (SE 7.34) | Tables 1 and 2 (printed as L/kg; unit typo for mL/kg, see Deviations) |
 | `lkin` (`Kin`, nM/h) | `log(62.4)` (SE 4.67) | `log(0.511)` (SE 0.120) | Tables 1 and 2 |
-| `lkfl` (`kFL`, 1/h) | `log(0.198)` (SE 0.0150) | `log(0.0472)` (SE 0.0362) | Tables 1 and 2 |
+| `lkel_pcsk9_full_length` (`kFL`, 1/h) | `log(0.198)` (SE 0.0150) | `log(0.0472)` (SE 0.0362) | Tables 1 and 2 |
 | `k_cleavage_pcsk9` (`kCL`, 1/h) | `0.357` (SE 0.0314; 0 in NC) | `0.164` (SE 0.0532) | Tables 1 and 2 |
 | `f_clc` (`kCLC / kCL`, unitless) | `fixed(1)` (0 for AMG/IgG) | `fixed(1)` | Tables 1 and 2, Methods (`kCLC = kCL` for LY) |
 | `lkint` (`kAbFL`, 1/h) | `log(0.0447)` (SE 0.00424) | `log(0.0432)` (SE 0.00696) | Tables 1 and 2 |

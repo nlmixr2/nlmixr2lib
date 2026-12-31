@@ -68,11 +68,7 @@ Karelina_2016_asthma_eosinophil_qsp <- function() {
     "EC50_etxn_act",
     "kil13_syn_etxn",
     "kil13_syn_pstn",
-    "AW",
-    "BLD",
-    "BM",
     "Qlymph_bm",
-    "Qsp",
     "EC50_il5_matur",
     "kdeact",
     "kapop_base",
@@ -224,11 +220,11 @@ Karelina_2016_asthma_eosinophil_qsp <- function() {
     kil13_syn_pstn <- fixed(0.0200)   ; label("IL-13 potency on periostin production (1/pM)")        # Table S8 #18
 
     # === Volumes, flows, rate constants (taken/calculated; Table S8 rows 19-32) ===
-    AW <- fixed(0.21)                 ; label("Airway volume (L)")                                   # Table S8 #19
-    BLD <- fixed(2.81)                ; label("Blood plasma volume (L)")                             # Table S8 #20
-    BM <- fixed(0.825)                ; label("Bone marrow volume (L)")                              # Table S8 #21
+    v_airway <- fixed(0.21)                 ; label("Airway volume (L)")                                   # Table S8 #19
+    v_plasma <- fixed(2.81)                ; label("Blood plasma volume (L)")                             # Table S8 #20
+    v_bone_marrow <- fixed(0.825)                ; label("Bone marrow volume (L)")                              # Table S8 #21
     Qlymph_bm <- fixed(0.0294)        ; label("Lymph flow rate, bone marrow to blood (L/h)")      # Table S8 #23
-    Qsp <- fixed(0.084)               ; label("Sputum outflow rate (L/h)")                        # Table S8 #24
+    q_sputum <- fixed(0.084)               ; label("Sputum outflow rate (L/h)")                        # Table S8 #24
     ktr_bone_marrow_blood_il5 <- fixed(0.266)    ; label("IL-5 exchange permeability, blood-bone marrow (1/h)")  # Table S8 #25
     kel_il5 <- fixed(0.276)           ; label("IL-5 elimination rate (1/h)")                      # Table S8 #26
     kel_il13 <- fixed(0.276)          ; label("IL-13 elimination rate; assumed equal to IL-5 (1/h)")  # Table S8 #27
@@ -305,10 +301,10 @@ Karelina_2016_asthma_eosinophil_qsp <- function() {
 
     # ===== Six parameters expressed from the healthy steady state (Eq. S42) =====
     # Evaluated at the healthy potentiation (ba = 1), per the supplement.
-    kel_etxn <- ktr_aw * etxn_aw_ss / (etxn_bld_ss * BLD)
-    kel_pstn <- ktr_aw * pstn_aw_ss / (pstn_bld_ss * BLD)
-    ksyn_etxn <- etxn_aw_ss * (ktr_aw / AW + Qsp / AW + kel_etxn)
-    ksyn_pstn <- pstn_aw_ss * (ktr_aw / AW + Qsp / AW + kel_pstn)
+    kel_etxn <- ktr_aw * etxn_aw_ss / (etxn_bld_ss * v_plasma)
+    kel_pstn <- ktr_aw * pstn_aw_ss / (pstn_bld_ss * v_plasma)
+    ksyn_etxn <- etxn_aw_ss * (ktr_aw / v_airway + q_sputum / v_airway + kel_etxn)
+    ksyn_pstn <- pstn_aw_ss * (ktr_aw / v_airway + q_sputum / v_airway + kel_pstn)
     # kmigr_bm_bld derived from the TOTAL (inactive+active) blood-EOS balance of
     # Eqs. S11+S13, where activation (Vact_bld) and deactivation (Vinact_bld)
     # cancel. The printed Eq. S42 instead solves the inactive balance S41 with
@@ -319,7 +315,7 @@ Karelina_2016_asthma_eosinophil_qsp <- function() {
     # See the vignette Errata; an author query for the executable DBSolve model
     # is outstanding.
     kmigr_bm_bld <-
-      (BLD / BM) * (eos_bld_ss / eos_bm_ss) *
+      (v_plasma / v_bone_marrow) * (eos_bld_ss / eos_bm_ss) *
         (kapop_base * (min_apop + 1) +
           kmigr_bld_aw *
             (etxn_aw_ss * Fmax_etxn_ctxs / (etxn_aw_ss + EC50_etxn_ctxs) +
@@ -353,62 +349,62 @@ Karelina_2016_asthma_eosinophil_qsp <- function() {
 
     # ===== Reaction rates (Eqs. S15-S33). Each V includes its volume factor. =====
     # IL-5 / IL-13 synthesis by activated EOS (Eq. S15) and by non-EOS (Eq. S16)
-    Vsyn_bld_il5 <- BLD * ksyn_il5 * eosabld
-    Vsyn_aw_il5 <- AW * ksyn_il5 * eosaaw
-    VsynBA_aw_il5 <- AW * ksyn_il5 * nonEos
-    Vsyn_bld_il13 <- BLD * ksyn_il13 * eosabld
-    Vsyn_aw_il13 <- AW * ksyn_il13 * eosaaw
-    VsynBA_aw_il13 <- AW * ksyn_il13 * nonEos
+    Vsyn_bld_il5 <- v_plasma * ksyn_il5 * eosabld
+    Vsyn_aw_il5 <- v_airway * ksyn_il5 * eosaaw
+    VsynBA_aw_il5 <- v_airway * ksyn_il5 * nonEos
+    Vsyn_bld_il13 <- v_plasma * ksyn_il13 * eosabld
+    Vsyn_aw_il13 <- v_airway * ksyn_il13 * eosaaw
+    VsynBA_aw_il13 <- v_airway * ksyn_il13 * nonEos
 
     # Cytokine transport (Eqs. S19, S20) and elimination (Eqs. S21, S22)
-    Vtr_bld_bm_il5 <- BLD * ktr_bone_marrow_blood_il5 * (il5bld - il5bm) - Qlymph_bm * il5bm
+    Vtr_bld_bm_il5 <- v_plasma * ktr_bone_marrow_blood_il5 * (il5bld - il5bm) - Qlymph_bm * il5bm
     Vtr_aw_bld_il5 <- ktr_aw * il5aw
     Vtr_aw_bld_il13 <- ktr_aw * il13aw
     Vtr_aw_bld_etxn <- ktr_aw * etxnaw
     Vtr_aw_bld_pstn <- ktr_aw * pstnaw
-    Vel_bm_il5 <- BM * kel_il5 * il5bm
-    Vel_bld_il5 <- BLD * kel_il5 * il5bld
-    Vel_aw_il5 <- AW * kel_il5 * il5aw + Qsp * il5aw
-    Vel_bld_il13 <- BLD * kel_il13 * il13bld
-    Vel_aw_il13 <- AW * kel_il13 * il13aw + Qsp * il13aw
-    Vel_bld_etxn <- BLD * kel_etxn * etxnbld
-    Vel_aw_etxn <- AW * kel_etxn * etxnaw + Qsp * etxnaw
-    Vel_bld_pstn <- BLD * kel_pstn * pstnbld
-    Vel_aw_pstn <- AW * kel_pstn * pstnaw + Qsp * pstnaw
+    Vel_bm_il5 <- v_bone_marrow * kel_il5 * il5bm
+    Vel_bld_il5 <- v_plasma * kel_il5 * il5bld
+    Vel_aw_il5 <- v_airway * kel_il5 * il5aw + q_sputum * il5aw
+    Vel_bld_il13 <- v_plasma * kel_il13 * il13bld
+    Vel_aw_il13 <- v_airway * kel_il13 * il13aw + q_sputum * il13aw
+    Vel_bld_etxn <- v_plasma * kel_etxn * etxnbld
+    Vel_aw_etxn <- v_airway * kel_etxn * etxnaw + q_sputum * etxnaw
+    Vel_bld_pstn <- v_plasma * kel_pstn * pstnbld
+    Vel_aw_pstn <- v_airway * kel_pstn * pstnaw + q_sputum * pstnaw
 
     # Eotaxin / periostin synthesis (Eq. S17)
-    Vsyn_aw_etxn <- AW * ksyn_etxn * il13_syn_etxn
-    Vsyn_aw_pstn <- AW * ksyn_pstn * il13_syn_pstn
+    Vsyn_aw_etxn <- v_airway * ksyn_etxn * il13_syn_etxn
+    Vsyn_aw_pstn <- v_airway * ksyn_pstn * il13_syn_pstn
 
     # EOS maturation, migration, activation, apoptosis (Eqs. S23-S33)
-    Vmatur_bm <- BM * kmatur_bm * il5_matur
-    Vmigr_bm_bld <- BM * kmigr_bm_bld * eosbm
-    Vmigr_bld_aw_eo <- BLD * eosbld * kmigr_bld_aw * eo_ctxs
-    Vmigr_bld_aw_eoa <- BLD * eosabld * kmigr_bld_aw * eo_ctxs
-    Vact_bld <- BLD * eosbld * kact * eo_act_bld
-    Vinact_bld <- BLD * eosabld * kdeact
-    Vact_aw <- AW * eosaw * kact * eo_act_aw
-    Vinact_aw <- AW * eosaaw * kdeact
-    Vapop_bld_eo <- BLD * kapop_bld * eosbld
-    Vapop_bld_eoa <- BLD * kapop_bld * eosabld
-    Vapop_aw_eo <- AW * kapop_aw * eosaw
-    Vapop_aw_eoa <- AW * kapop_aw * eosaaw
+    Vmatur_bm <- v_bone_marrow * kmatur_bm * il5_matur
+    Vmigr_bm_bld <- v_bone_marrow * kmigr_bm_bld * eosbm
+    Vmigr_bld_aw_eo <- v_plasma * eosbld * kmigr_bld_aw * eo_ctxs
+    Vmigr_bld_aw_eoa <- v_plasma * eosabld * kmigr_bld_aw * eo_ctxs
+    Vact_bld <- v_plasma * eosbld * kact * eo_act_bld
+    Vinact_bld <- v_plasma * eosabld * kdeact
+    Vact_aw <- v_airway * eosaw * kact * eo_act_aw
+    Vinact_aw <- v_airway * eosaaw * kdeact
+    Vapop_bld_eo <- v_plasma * kapop_bld * eosbld
+    Vapop_bld_eoa <- v_plasma * kapop_bld * eosabld
+    Vapop_aw_eo <- v_airway * kapop_aw * eosaw
+    Vapop_aw_eoa <- v_airway * kapop_aw * eosaaw
 
     # ===== ODEs (Eqs. S1-S14) =====
-    d/dt(il5bld) <- (Vsyn_bld_il5 + Vtr_aw_bld_il5 - Vtr_bld_bm_il5 - Vel_bld_il5) / BLD
-    d/dt(il5aw) <- (Vsyn_aw_il5 + VsynBA_aw_il5 - Vtr_aw_bld_il5 - Vel_aw_il5) / AW
-    d/dt(il5bm) <- (Vtr_bld_bm_il5 - Vel_bm_il5) / BM
-    d/dt(il13bld) <- (Vsyn_bld_il13 + Vtr_aw_bld_il13 - Vel_bld_il13) / BLD
-    d/dt(il13aw) <- (Vsyn_aw_il13 + VsynBA_aw_il13 - Vtr_aw_bld_il13 - Vel_aw_il13) / AW
-    d/dt(etxnaw) <- (Vsyn_aw_etxn - Vtr_aw_bld_etxn - Vel_aw_etxn) / AW
-    d/dt(etxnbld) <- (Vtr_aw_bld_etxn - Vel_bld_etxn) / BLD
-    d/dt(pstnaw) <- (Vsyn_aw_pstn - Vtr_aw_bld_pstn - Vel_aw_pstn) / AW
-    d/dt(pstnbld) <- (Vtr_aw_bld_pstn - Vel_bld_pstn) / BLD
-    d/dt(eosbm) <- (Vmatur_bm - Vmigr_bm_bld) / BM
-    d/dt(eosbld) <- (Vmigr_bm_bld - Vmigr_bld_aw_eo - Vact_bld + Vinact_bld - Vapop_bld_eo) / BLD
-    d/dt(eosaw) <- (Vmigr_bld_aw_eo - Vact_aw + Vinact_aw - Vapop_aw_eo) / AW
-    d/dt(eosabld) <- (-Vmigr_bld_aw_eoa + Vact_bld - Vinact_bld - Vapop_bld_eoa) / BLD
-    d/dt(eosaaw) <- (Vmigr_bld_aw_eoa + Vact_aw - Vinact_aw - Vapop_aw_eoa) / AW
+    d/dt(il5bld) <- (Vsyn_bld_il5 + Vtr_aw_bld_il5 - Vtr_bld_bm_il5 - Vel_bld_il5) / v_plasma
+    d/dt(il5aw) <- (Vsyn_aw_il5 + VsynBA_aw_il5 - Vtr_aw_bld_il5 - Vel_aw_il5) / v_airway
+    d/dt(il5bm) <- (Vtr_bld_bm_il5 - Vel_bm_il5) / v_bone_marrow
+    d/dt(il13bld) <- (Vsyn_bld_il13 + Vtr_aw_bld_il13 - Vel_bld_il13) / v_plasma
+    d/dt(il13aw) <- (Vsyn_aw_il13 + VsynBA_aw_il13 - Vtr_aw_bld_il13 - Vel_aw_il13) / v_airway
+    d/dt(etxnaw) <- (Vsyn_aw_etxn - Vtr_aw_bld_etxn - Vel_aw_etxn) / v_airway
+    d/dt(etxnbld) <- (Vtr_aw_bld_etxn - Vel_bld_etxn) / v_plasma
+    d/dt(pstnaw) <- (Vsyn_aw_pstn - Vtr_aw_bld_pstn - Vel_aw_pstn) / v_airway
+    d/dt(pstnbld) <- (Vtr_aw_bld_pstn - Vel_bld_pstn) / v_plasma
+    d/dt(eosbm) <- (Vmatur_bm - Vmigr_bm_bld) / v_bone_marrow
+    d/dt(eosbld) <- (Vmigr_bm_bld - Vmigr_bld_aw_eo - Vact_bld + Vinact_bld - Vapop_bld_eo) / v_plasma
+    d/dt(eosaw) <- (Vmigr_bld_aw_eo - Vact_aw + Vinact_aw - Vapop_aw_eo) / v_airway
+    d/dt(eosabld) <- (-Vmigr_bld_aw_eoa + Vact_bld - Vinact_bld - Vapop_bld_eoa) / v_plasma
+    d/dt(eosaaw) <- (Vmigr_bld_aw_eoa + Vact_aw - Vinact_aw - Vapop_aw_eoa) / v_airway
 
     # ===== Antibody PK (Eqs. S44-S51), encoded on the amount scale =====
     # Mepolizumab: 1-compartment, IV (dose into mepo_central).

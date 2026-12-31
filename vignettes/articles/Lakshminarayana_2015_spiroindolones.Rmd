@@ -39,7 +39,7 @@ vignette:
 The threshold TRE is twice the ex vivo *P. berghei* IC99 of cipargamin:
 IC99 = 61.6 nM, so TRE = 123 nM = 48 ng/mL (Results, 'KAE609 exhibits
 time-dependent killing'). The Cmax and AUC models carry TRE as the fixed
-parameter `tre` and take the absolute exposure as a covariate; the %T>TRE model
+parameter `conc_threshold_pkpd` and take the absolute exposure as a covariate; the %T>TRE model
 takes the already-formed percentage.
 
 ```{r descriptions, results = "asis"}
@@ -95,12 +95,12 @@ str(readModelDb("Lakshminarayana_2015_cipargamin_auctre")()$population, max.leve
 | `lkm` | 34.1 ug/L | Table 4 |
 | PK `propSd` | 0 (FIXED) | Not reported (naive-pooled fit) |
 | Index and dose models: `log10 P = log10 Pmin + (log10 Pmax - log10 Pmin) / (1 + 10^((log10 EZ50 - log10 x) * s))` | n/a | Equation 1; x untransformed for %T>TRE (Methods, 'PK-PD relationship analysis of KAE609') |
-| `tre` | 0.048 ug/mL (FIXED) | Results: IC99 61.6 nM; 2 x IC99 = 123 nM or 48 ng/mL |
-| Cmax/TRE: `lpmin`, `lpmax`, `lec50`, `hill` | 0.12, 34.51, 5.43, -1.87 | Table 5 |
-| AUC0-48/TRE: `lpmin`, `lpmax`, `lec50`, `hill` | 0.13, 32.66, 52.72, -1.63 | Table 5 |
-| %T>TRE: `lpmin`, `lpmax`, `lec50`, `hill` | 0.15, 53.09, 32.06, -0.031 | Table 5 |
+| `conc_threshold_pkpd` | 0.048 ug/mL (FIXED) | Results: IC99 61.6 nM; 2 x IC99 = 123 nM or 48 ng/mL |
+| Cmax/TRE: `lparasitemia_min`, `lpmax`, `lec50`, `hill` | 0.12, 34.51, 5.43, -1.87 | Table 5 |
+| AUC0-48/TRE: `lparasitemia_min`, `lpmax`, `lec50`, `hill` | 0.13, 32.66, 52.72, -1.63 | Table 5 |
+| %T>TRE: `lparasitemia_min`, `lpmax`, `lec50`, `hill` | 0.15, 53.09, 32.06, -0.031 | Table 5 |
 | Index-model `expSd` | 0.34, 0.22, 0.17 x ln(10) | Results: standard error of the estimate Sy.x (log10 units) |
-| Dose models: `lpmin`, `lpmax`, `led90`, `hill` | per compound | Table 3 |
+| Dose models: `lparasitemia_min`, `lpmax`, `led90`, `hill` | per compound | Table 3 |
 | Dose models: `ez50 = ed90 / 9^(1 / -hill)` | n/a | Derived; see 'ED90 and EZ50' below |
 | Dose-model `expSd` | 0 (FIXED) | Not reported |
 
@@ -207,7 +207,7 @@ all doses given on the first treatment day, then no further dosing until the
 48 h readout -- reproduces every tabulated index:
 
 ```{r table-1}
-tre <- 0.048
+conc_threshold_pkpd <- 0.048
 table1 <- tibble::tribble(
   ~total, ~n_doses, ~cmax_tre, ~auc_tre, ~ttre, ~par_mean, ~par_sd,
   8,   1, 29.95, 513.68, 99.9,  0.15, 0.03,
@@ -238,19 +238,19 @@ sim_indices <- function(total, n_doses) {
   stopifnot(nrow(s) == length(idx_grid))
   auc <- sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
   tibble(CMAX = max(s$Cc), AUC_CIPARGAMIN = auc,
-         FTTRE_CIPARGAMIN = 100 * mean(s$Cc > tre))
+         FTTRE_CIPARGAMIN = 100 * mean(s$Cc > conc_threshold_pkpd))
 }
 table1 <- bind_cols(table1, bind_rows(Map(sim_indices, table1$total, table1$n_doses))) |>
   mutate(
-    cmax_pct = 100 * (CMAX / tre / cmax_tre - 1),
-    auc_pct = 100 * (AUC_CIPARGAMIN / tre / auc_tre - 1),
+    cmax_pct = 100 * (CMAX / conc_threshold_pkpd / cmax_tre - 1),
+    auc_pct = 100 * (AUC_CIPARGAMIN / conc_threshold_pkpd / auc_tre - 1),
     ttre_diff = FTTRE_CIPARGAMIN - ttre
   )
 
 table1 |>
   transmute(regimen,
-            "Cmax/TRE (paper)" = cmax_tre, "Cmax/TRE (model)" = round(CMAX / tre, 2),
-            "AUC0-48/TRE (paper)" = auc_tre, "AUC0-48/TRE (model)" = round(AUC_CIPARGAMIN / tre, 2),
+            "Cmax/TRE (paper)" = cmax_tre, "Cmax/TRE (model)" = round(CMAX / conc_threshold_pkpd, 2),
+            "AUC0-48/TRE (paper)" = auc_tre, "AUC0-48/TRE (model)" = round(AUC_CIPARGAMIN / conc_threshold_pkpd, 2),
             "%T>TRE (paper)" = ttre, "%T>TRE (model)" = round(FTTRE_CIPARGAMIN, 1)) |>
   knitr::kable(caption = "Table 1 PK-PD indices: published vs. the packaged PK model.")
 
@@ -312,9 +312,9 @@ left edge (log10 parasitemia about 1.5).
 ```{r figure-3, fig.cap = "Replicates Figure 3 of Lakshminarayana 2015: day-4 parasitemia against each PK-PD index. Points are the Table 1 regimen means (+/- SD); lines are the packaged models.", fig.height = 3.6}
 curve_df <- bind_rows(
   tibble(panel = "A: Cmax/TRE", x = 10^seq(log10(0.3), log10(50), length.out = 200)) |>
-    mutate(y = solve_index(mod_cmax, "CMAX", x * tre)),
+    mutate(y = solve_index(mod_cmax, "CMAX", x * conc_threshold_pkpd)),
   tibble(panel = "B: AUC0-48/TRE", x = 10^seq(log10(2), log10(700), length.out = 200)) |>
-    mutate(y = solve_index(mod_auc, "AUC_CIPARGAMIN", x * tre)),
+    mutate(y = solve_index(mod_auc, "AUC_CIPARGAMIN", x * conc_threshold_pkpd)),
   tibble(panel = "C: %T>TRE", x = seq(0, 100, length.out = 200)) |>
     mutate(y = solve_index(mod_ttre, "FTTRE_CIPARGAMIN", x))
 )
@@ -350,7 +350,7 @@ ec50_cmax <- exp(rxode2::rxode(mod_cmax)$iniDf |> filter(name == "lec50") |> pul
 stopifnot(
   # Discussion: the Cmax producing half the maximal effect in vivo is 260 ng/mL,
   # i.e. EC50 (5.43) x TRE (48 ng/mL).
-  abs(1000 * ec50_cmax * tre - 260) < 3,
+  abs(1000 * ec50_cmax * conc_threshold_pkpd - 260) < 3,
   # The fits are ranked by the paper as %T>TRE best and Cmax/TRE worst (R^2
   # 0.97, 0.95, 0.88). Deterministic predictions, so a structural error (a
   # wrong scale on the index, a missing log10) shows up as an error of a
@@ -400,7 +400,7 @@ dose_summary <- bind_rows(lapply(names(dose_models), function(cmpd) {
   p <- setNames(ini$est, ini$name)
   ed90 <- exp(p[["led90"]])
   out <- solve_dose(dose_models[[cmpd]], c(0, ed90, 1e4))
-  lo <- log10(exp(p[["lpmin"]])); hi <- log10(exp(p[["lpmax"]]))
+  lo <- log10(exp(p[["lparasitemia_min"]])); hi <- log10(exp(p[["lpmax"]]))
   tibble(
     compound = cmpd, ED90 = ed90, hill = p[["hill"]],
     EZ50 = ed90 / 9^(1 / -p[["hill"]]),

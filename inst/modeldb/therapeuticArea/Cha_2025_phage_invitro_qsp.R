@@ -92,7 +92,7 @@ Cha_2025_phage_invitro_qsp <- function() {
     "lburst_mpa",
     "lburst_ppa",
     "lburst_ppb",
-    "lkdp",
+    "lk_dormant_proliferating",
     "log10c",
     "log10kinfm_mpa",
     "log10kinfm_ppa",
@@ -226,7 +226,7 @@ Cha_2025_phage_invitro_qsp <- function() {
     label("Bacterial growth rate constant kgrowth (1/h)") # Table 1 kgrowth = 0.854 /h
     lkdeath <- log(0.0207353445269554)
     label("Bacterial death rate constant kdeath (1/h)") # Table 1 kdeath = 0.0207 /h
-    lkdp <- log(0.0307444034394272)
+    lk_dormant_proliferating <- log(0.0307444034394272)
     label("Dormant-to-proliferating conversion rate constant kDP (1/h)") # Table 1 kDP = 0.0307 /h
     # Proliferative capacity C = 10^log10C; normal inter-plate variability.
     log10c <- 7.81238480703625
@@ -315,7 +315,7 @@ Cha_2025_phage_invitro_qsp <- function() {
     bacteria_0 <- exp(lbacteria_0 + etalbacteria_0)
     kgrow <- exp(lkgrow + etalkgrow)
     kdeath <- exp(lkdeath + etalkdeath)
-    kDP <- exp(lkdp + etalk_dp)
+    kDP <- exp(lk_dormant_proliferating + etalk_dp)
     C <- 10^(log10c + etalog10c)
 
     kinfW_MPA <- 10^(log10kinfw_mpa + etalog10kinfw_mpa)

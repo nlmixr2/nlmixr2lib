@@ -72,7 +72,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
   # covariate. `insulin` carries no volume at all: eq. 6 is written directly
   # on the insulin CONCENTRATION, so that state is nmol/L rather than an
   # amount.
-  paper_specific_parameters <- c("lvg", "lkadair1", "lkadair2")
+  paper_specific_parameters <- c("lkadair1", "lkadair2")
 
   compartmentData <- list(
     central = list(analyte = "exenatide", units = "nmol", specimen = "plasma", verified = TRUE),
@@ -192,7 +192,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # ------------------------------------------------------------------
     lkout_glucose <- log(0.046)   ; label("First-order glucose elimination rate constant (1/min)")  # Table 4: koutG = 0.046 (CV 9%)
     lkout_insulin <- log(0.483)   ; label("First-order insulin elimination rate constant (1/min)")  # Table 4: koutI = 0.483 (CV 50%)
-    lvg           <- log(0.208)   ; label("Glucose apparent volume of distribution; per kg body weight (L/kg)") # Table 4: Vg = 0.208 l/kg (CV 5%)
+    lvc_glucose           <- log(0.208)   ; label("Glucose apparent volume of distribution; per kg body weight (L/kg)") # Table 4: Vg = 0.208 l/kg (CV 5%)
 
     # Linear inter-pool stimulation factors of the feedback loop
     # (Gao 2012 eqs. 5-6). Each enters as (1 + S * (driver - baseline)).
@@ -246,7 +246,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
 
     kout_glucose <- exp(lkout_glucose)
     kout_insulin <- exp(lkout_insulin)
-    vg           <- exp(lvg)
+    vc_glucose           <- exp(lvc_glucose)
 
     sstim_glucose_insulin <- exp(lsstim_glucose_insulin)
     sstim_insulin_glucose <- exp(lsstim_insulin_glucose)
@@ -267,7 +267,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # and Ib are the basal glucose and insulin concentrations". kinG is
     # multiplied by vg because the `glucose` state is an amount per kg
     # while eq. 5 is written on the concentration.
-    kin_glucose <- kout_glucose * gb * vg
+    kin_glucose <- kout_glucose * gb * vc_glucose
     kin_insulin <- kout_insulin * ib
 
     # 4. Free (unoccupied) receptor concentration -- Gao 2012 eq. 3 writes
@@ -303,7 +303,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # values, the effect is shut off" -- without the rectification the
     # term turns negative during the post-challenge undershoot and the
     # drug would spuriously SUPPRESS insulin secretion.
-    glucose_conc <- glucose / vg
+    glucose_conc <- glucose / vc_glucose
     delta_g      <- glucose_conc - gb
 
     # 9. Glucose-insulin feedback -- Gao 2012 eqs. 5-6. Insulin
@@ -320,7 +320,7 @@ Gao_2012_exenatide_glucose_insulin_rat <- function() {
     # both pools sit at their measured predose values; the D-glucose
     # bolus is supplied as a dosing record into `glucose` (mmol/kg), which
     # reproduces the printed Glu(0) = Dose/Vg + Gb.
-    glucose(0) <- gb * vg
+    glucose(0) <- gb * vc_glucose
     insulin(0) <- ib
 
     # 11. Observations: exendin-4 (nmol/L), glucose (mmol/L) and insulin

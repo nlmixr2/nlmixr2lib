@@ -65,7 +65,7 @@ them in one place.
 | `kelim` | 0.0866434 /year | Fig 2: t1/2elim = 8 y (illustrative chemical 1); `ln(2)/8` |
 | `kdecint` | 0.0577623 /year | Fig 2: t1/2dec = 12 y; `ln(2)/12` |
 | `rbase_intake` | 20000 ng/person/day | Fig 2 caption (I0 = 20,000 ng/person/day) |
-| `ea` | 0.9 | Methods, Eq 2 (Moser & McLachlan 2001) |
+| `fa` | 0.9 | Methods, Eq 2 (Moser & McLachlan 2001) |
 | `uconv` (U) | 0.36525 day*kg/(year*g) | Methods (U units); `365.25 / 1000` |
 | `bw` | 70 kg | Standard adult reference (see Assumptions) |
 | `flipid` | 0.28 | Back-calculated from the Figure 2 concentration scale (see Assumptions) |
@@ -91,11 +91,11 @@ constant `K` of Equation 3:
 
 ```{r params}
 p <- list(kelim = 0.0866434, kdecint = 0.0577623, rbase_intake = 20000,
-          ea = 0.9, bw = 70, flipid = 0.28, uconv = 0.36525)
+          fa = 0.9, bw = 70, flipid = 0.28, uconv = 0.36525)
 hl <- function(k) log(2) / k
 # analytical constant K of Eq 3 (concentration scale per unit I0)
-Kconst <- function(kelim, kdecint, ea, bw, flipid, uconv) {
-  uconv * ea / ((kelim - kdecint) * bw * flipid)
+Kconst <- function(kelim, kdecint, fa, bw, flipid, uconv) {
+  uconv * fa / ((kelim - kdecint) * bw * flipid)
 }
 ```
 
@@ -109,7 +109,7 @@ solution of Equation 3. The two must agree to numerical-integration tolerance.
 tt <- seq(0, 60, by = 0.5)
 sim <- rxode2::rxSolve(mod, rxode2::et(tt), returnType = "data.frame")
 
-cf <- with(p, Kconst(kelim, kdecint, ea, bw, flipid, uconv) * rbase_intake *
+cf <- with(p, Kconst(kelim, kdecint, fa, bw, flipid, uconv) * rbase_intake *
              (exp(-kdecint * tt) - exp(-kelim * tt)))
 
 rel_err <- abs(sim$Cc - cf) / pmax(abs(cf), 1e-9)

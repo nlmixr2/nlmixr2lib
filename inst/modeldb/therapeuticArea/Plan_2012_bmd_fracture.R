@@ -175,7 +175,7 @@ Plan_2012_bmd_fracture <- function() {
     n_fractures_total = 204L
   )
 
-  paper_specific_parameters <- c("b_bmd", "s_tr", "s_po", "s_fi", "coef_bmd_haz", "bmd_ref")
+  paper_specific_parameters <- c("b_bmd", "coef_bmd_haz", "bmd_ref")
 
   ini({
     # =====================================================================
@@ -200,13 +200,13 @@ Plan_2012_bmd_fracture <- function() {
     b_bmd <- 0.84       ; label("Reference BMD at the start of the menopause transition phase t = -1 yr (g/cm^2)")
     # Plan 2012 Results, 'Structural parameter estimates'; b = 0.84.
 
-    s_tr  <- -1.66      ; label("Annualized percent change of baseline BMD during menopause transition phase (t in [-1, 2] yr); see vignette Errata for unit-interpretation rationale (%/year)")
+    slope_bmd_menopause_transition  <- -1.66      ; label("Annualized percent change of baseline BMD during menopause transition phase (t in [-1, 2] yr); see vignette Errata for unit-interpretation rationale (%/year)")
     # Plan 2012 Results, 'Structural parameter estimates'; s_tr = -1.66.
 
-    s_po  <- -0.85      ; label("Annualized percent change of baseline BMD during early postmenopausal phase (t in [2, 5] yr) (%/year)")
+    slope_bmd_early_postmenopause  <- -0.85      ; label("Annualized percent change of baseline BMD during early postmenopausal phase (t in [2, 5] yr) (%/year)")
     # Plan 2012 Results, 'Structural parameter estimates'; s_po = -0.85.
 
-    s_fi  <- -0.34      ; label("Annualized percent change of baseline BMD during long-term post-FMP phase (t > 5 yr) (%/year)")
+    slope_bmd_late_postmenopause  <- -0.34      ; label("Annualized percent change of baseline BMD during long-term post-FMP phase (t > 5 yr) (%/year)")
     # Plan 2012 Results, 'Structural parameter estimates'; s_fi = -0.34.
 
     # =====================================================================
@@ -287,7 +287,7 @@ Plan_2012_bmd_fracture <- function() {
     #    in poster Figure 3.
     # =====================================================================
 
-    BMD <- b_bmd * (1 + (s_tr * piece_tr + s_po * piece_po + s_fi * piece_fi) / 100)
+    BMD <- b_bmd * (1 + (slope_bmd_menopause_transition * piece_tr + slope_bmd_early_postmenopause * piece_po + slope_bmd_late_postmenopause * piece_fi) / 100)
 
     # =====================================================================
     # 3. Fracture hazard. Plan 2012 final-model RTTE form, Figure 5

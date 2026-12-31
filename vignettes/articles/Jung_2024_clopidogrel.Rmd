@@ -211,7 +211,7 @@ data.frame(
 ## Metabolized fractions by phenotype (Table 3)
 
 The CYP2C19 effect is an additive shift on the logit scale of the two nested
-fractions. Reading the individual `fm1` and `fm2` values straight out of a
+fractions. Reading the individual `f_h4_of_measured_metabolites` and `fm_measured_metabolites` values straight out of a
 solve and forming the derived fractions must reproduce all nine cells of
 Jung 2024 Table 3.
 
@@ -226,16 +226,16 @@ fmSim <- lapply(seq_len(3), function(i) {
   d$CYP2C19_PM <- phen$CYP2C19_PM[i]
   s <- rxode2::rxSolve(mod, d, omega = NA, returnType = "data.frame")
   data.frame(phenotype = phen$phenotype[i],
-             fm1 = round(s$fm1[1], 3), fm2 = round(s$fm2[1], 3),
-             fmH4 = round(s$fm1[1] * s$fm2[1], 3),
-             fmcarbo = round((1 - s$fm1[1]) * s$fm2[1], 3),
-             fmothers = round(1 - s$fm2[1], 3))
+             f_h4_of_measured_metabolites = round(s$f_h4_of_measured_metabolites[1], 3), fm_measured_metabolites = round(s$fm_measured_metabolites[1], 3),
+             fmH4 = round(s$f_h4_of_measured_metabolites[1] * s$fm_measured_metabolites[1], 3),
+             fmcarbo = round((1 - s$f_h4_of_measured_metabolites[1]) * s$fm_measured_metabolites[1], 3),
+             fmothers = round(1 - s$fm_measured_metabolites[1], 3))
 }) |>
   bind_rows()
 
 paperT3 <- data.frame(
   phenotype = c("EM", "IM", "PM"),
-  fm1 = c(0.125, 0.083, 0.050), fm2 = c(0.960, 0.852, 0.678),
+  f_h4_of_measured_metabolites = c(0.125, 0.083, 0.050), fm_measured_metabolites = c(0.960, 0.852, 0.678),
   fmH4 = c(0.120, 0.071, 0.034), fmcarbo = c(0.840, 0.781, 0.644),
   fmothers = c(0.040, 0.148, 0.322))
 
@@ -243,7 +243,7 @@ bind_rows(mutate(fmSim, Source = "Simulated"),
           mutate(paperT3, Source = "Jung 2024 Table 3")) |>
   arrange(phenotype, Source) |>
   relocate(Source) |>
-  rename("CYP2C19 phenotype" = phenotype, "fm1" = fm1, "fm2" = fm2,
+  rename("CYP2C19 phenotype" = phenotype, "f_h4_of_measured_metabolites" = f_h4_of_measured_metabolites, "fm_measured_metabolites" = fm_measured_metabolites,
          "fm(H4)" = fmH4, "fm(carboxylic acid)" = fmcarbo,
          "fm(others)" = fmothers) |>
   knitr::kable()
@@ -278,8 +278,8 @@ drawEtas <- function(n) {
   data.frame(
     etalvc = z[, 1], etalcl = z[, 2],
     etalq_liver  = rnorm(n, 0, 0.307),
-    etalogitfm1  = rnorm(n, 0, 0.255),
-    etalogitfm2  = rnorm(n, 0, 1.130),
+    etalogitf_h4_of_measured_metabolites  = rnorm(n, 0, 0.255),
+    etalogitfm_measured_metabolites  = rnorm(n, 0, 1.130),
     etalvp_cloca = rnorm(n, 0, 0.285),
     etalcl_cloca = rnorm(n, 0, 0.123),
     etalkin      = rnorm(n, 0, 0.120),
@@ -362,7 +362,7 @@ ggplot(bands, aes(tad, md, colour = phenotype, fill = phenotype)) +
 The phenotype ordering is the one the paper describes: H4 exposure falls from
 EM through IM to PM, the carboxylic acid falls more modestly, and the PRU
 response is correspondingly blunted in PM subjects. The parent drug is
-essentially unaffected, which is expected because `fm1` and `fm2` partition the
+essentially unaffected, which is expected because `f_h4_of_measured_metabolites` and `fm_measured_metabolites` partition the
 hepatic metabolic flux without changing the parent's total clearance `CLc`.
 
 # PKNCA validation
@@ -447,16 +447,16 @@ ncaOut <- bind_rows(
 invLogit <- function(x) 1 / (1 + exp(-x))
 fmTab <- data.frame(
   phenotype = c("EM", "IM", "PM"),
-  fm1 = invLogit(log(0.125 / 0.875) + c(0, -0.450, -0.996)),
-  fm2 = invLogit(log(0.960 / 0.040) + c(0, -1.428, -2.432)))
+  f_h4_of_measured_metabolites = invLogit(log(0.125 / 0.875) + c(0, -0.450, -0.996)),
+  fm_measured_metabolites = invLogit(log(0.960 / 0.040) + c(0, -1.428, -2.432)))
 
 analytic <- fmTab |>
   mutate(
     `Clopidogrel` = 75 / 9257.28 * 1000,
-    `Clopidogrel H4` = 1.106 * fm1 * fm2 * 75 / 74.25 * 1000,
-    `Clopidogrel carboxylic acid` = 0.956 * (1 - fm1) * fm2 * 75 / 7.248 * 1000
+    `Clopidogrel H4` = 1.106 * f_h4_of_measured_metabolites * fm_measured_metabolites * 75 / 74.25 * 1000,
+    `Clopidogrel carboxylic acid` = 0.956 * (1 - f_h4_of_measured_metabolites) * fm_measured_metabolites * 75 / 7.248 * 1000
   ) |>
-  select(-fm1, -fm2) |>
+  select(-f_h4_of_measured_metabolites, -fm_measured_metabolites) |>
   pivot_longer(-phenotype, names_to = "analyte", values_to = "analytic")
 
 aucCmp <- ncaOut |>
@@ -554,7 +554,7 @@ typRows <- lapply(seq_len(nrow(doseT4)), function(i) {
   d$CYP2C19_IM <- as.integer(ph == "IM")
   d$CYP2C19_PM <- as.integer(ph == "PM")
   d$etalkin <- log(base * kout / kin)
-  for (e in c("etalvc", "etalcl", "etalq_liver", "etalogitfm1", "etalogitfm2",
+  for (e in c("etalvc", "etalcl", "etalq_liver", "etalogitf_h4_of_measured_metabolites", "etalogitfm_measured_metabolites",
               "etalvp_cloca", "etalcl_cloca", "etalemax")) d[[e]] <- 0
   s <- rxode2::rxSolve(mod, d, omega = NA, returnType = "data.frame",
                        atol = 1e-8, rtol = 1e-8)
@@ -687,9 +687,9 @@ doseT4 |>
   headed "Standard deviation" and Results 'PD submodel' calls the `Emax` value
   of 0.501 "the standard deviation (omega)", so the `ini()` block records each
   variance as the square of the tabulated value.
-* **The paper's Delta-method IIV percentages for `fm1` and `fm2` do not
+* **The paper's Delta-method IIV percentages for `f_h4_of_measured_metabolites` and `fm_measured_metabolites` do not
   reproduce.** Results 'PK submodel' reports coefficients of variation of
-  24.52 / 26.44 / 27.78% (`fm1`) and 2.78 / 11.13 / 27.87% (`fm2`) across
+  24.52 / 26.44 / 27.78% (`f_h4_of_measured_metabolites`) and 2.78 / 11.13 / 27.87% (`fm_measured_metabolites`) across
   EM / IM / PM. Neither the first-order Delta approximation
   `CV = (1 - p) * omega` nor an exact simulation from the logit-normal
   reproduces these from omega = 0.255 and 1.130, under either a

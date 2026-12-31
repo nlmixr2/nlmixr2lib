@@ -49,20 +49,15 @@ Sayama_2021_ASP2453_mouse_qsp <- function() {
     "td"
   )
   paper_specific_parameters <- c(
-    "fb",
     "gain_fb1",
     "gain_fb2",
     "gain_fb3",
     "gain_fb4",
     "kf_mut",
     "kf_wt",
-    "kprod_fb1",
-    "kprod_fb2",
-    "kprod_fb3",
-    "kprod_fb4",
     "kr_mut",
     "kr_wt",
-    "ktd",
+    "kdelay_s6_growth_signal",
     "lkcentral_tumor",
     "lktumor_central",
     "ras_ss",
@@ -206,7 +201,7 @@ Sayama_2021_ASP2453_mouse_qsp <- function() {
     kdeg_fb2 <- 8.526000834; label("Degradation and delay rate constant of SPRY (FB2) deg2 (1/day)") # Table S1 deg2 set 1
     kdeg_fb3 <- 1.637802576; label("Degradation and delay rate constant of cMYC (FB3) deg3 (1/day)") # Table S1 deg3 set 1
     kdeg_fb4 <- 1.309853234; label("Degradation and delay rate constant of AKT-to-cRAF (FB4) deg4 (1/day)") # Table S1 deg4 set 1
-    ktd <- 1.787624334; label("Rate constant of the delayed S6 growth signal r5 (1/day)") # Table S1 r5 set 1
+    kdelay_s6_growth_signal <- 1.787624334; label("Rate constant of the delayed S6 growth signal r5 (1/day)") # Table S1 r5 set 1
     hill_growth <- 2.999985128; label("Hill coefficient of delayed S6 signal on growth kg (unitless)") # Table S1 kg set 1
     ec50_growth <- 0.000278233; label("Half-maximal delayed S6 signal for growth taug (unitless)") # Table S1 taug set 1
     lp <- log(1); label("Maximal tumor proliferation rate constant umax (1/day)") # Table S1 umax set 1
@@ -289,7 +284,7 @@ Sayama_2021_ASP2453_mouse_qsp <- function() {
     d/dt(xfb4) <- kprod_fb4 * pi3k - kdeg_fb4 * xfb4
     d/dt(fb4) <- kdeg_fb4 * xfb4 - kdeg_fb4 * fb4
 
-    d/dt(td) <- ktd * (s6 - td)
+    d/dt(td) <- kdelay_s6_growth_signal * (s6 - td)
     d/dt(tumor_vol) <- (exp(lp) * growth_signal - exp(lkdeath)) * tumor_vol * (1 - tumor_vol / tsmax)
 
     # Initial conditions of the authors' code (ASP2453_ParameterTable.csv);

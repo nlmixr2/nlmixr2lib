@@ -151,7 +151,8 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     "kcl_sr1",
     "kcl_v_sr1",
     "recruitment_factor_norm",
-    "recruitment_factor_calf"
+    "recruitment_factor_calf",
+    "perm_vascular_vegf"
   )
 
   ini({
@@ -237,7 +238,7 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
     ksyn_sr1_calf <- fixed(1.53e-19 * 1e15); label("sVEGFR1 secretion rate, calf (pM/s)") # Table 11 qsR1 Healthy Calf = 1.53*10^-19 mole/(cm3 tissue)/s (0.021 molecule/EC/s)
 
     # --- Transport (Tables 4-6; supine awake control) ------------------
-    kp_v <- fixed(4.29e-8); label("Basal vascular permeability of free VEGF (cm/s)") # Table 4 VEGF kP = 4.29*10^-8 cm/s
+    perm_vascular_vegf <- fixed(4.29e-8); label("Basal vascular permeability of free VEGF (cm/s)") # Table 4 VEGF kP = 4.29*10^-8 cm/s
     kp_sr1 <- fixed(1.86e-8); label("Basal vascular permeability of free sVEGFR1 (cm/s)") # Table 4 sVEGFR1 kP = 1.86*10^-8 cm/s
     kp_v_sr1 <- fixed(1.86e-8); label("Basal vascular permeability of the sVEGFR1-VEGF complex (cm/s)") # Table 4 sVEGFR1-VEGF kP = 1.86*10^-8 cm/s
     kcl_v <- fixed(1.08e-3); label("Plasma clearance rate constant of free VEGF (1/s)") # Table 4 VEGF kC = 1.08*10^-3 s^-1
@@ -328,10 +329,10 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
 
     # Interstitial-fluid soluble species (Eqs. 30-34).
     d/dt(v121_norm) <- ksyn_v121_norm - klym_norm * v121_norm / kav_norm +
-      kperm_norm * kp_v * (v121_blood / kav_blood - v121_norm / kav_norm) -
+      kperm_norm * perm_vascular_vegf * (v121_blood / kav_blood - v121_norm / kav_norm) -
       j_v121_n1_norm - j_v121_r2_norm - j_v121_r1_norm - j_v121_r1n1_norm - j_v121_sr1_norm - j_v121_sr1n1_norm
     d/dt(v165_norm) <- ksyn_v165_norm - klym_norm * v165_norm / kav_norm +
-      kperm_norm * kp_v * (v165_blood / kav_blood - v165_norm / kav_norm) -
+      kperm_norm * perm_vascular_vegf * (v165_blood / kav_blood - v165_norm / kav_norm) -
       j_v165_ebm_norm - j_v165_ecm_norm - j_v165_pbm_norm - j_v165_n1_norm - j_v165_r2_norm - j_v165_r1_norm - j_v165_sr1_norm
     d/dt(v121_sr1_norm) <- -klym_norm * v121_sr1_norm / kav_norm +
       kperm_norm * kp_v_sr1 * (v121_sr1_blood / kav_blood - v121_sr1_norm / kav_norm) +
@@ -412,10 +413,10 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
 
     # Interstitial-fluid soluble species (Eqs. 30-34).
     d/dt(v121_calf) <- ksyn_v121_calf - klym_calf * v121_calf / kav_calf +
-      kperm_calf * kp_v * (v121_blood / kav_blood - v121_calf / kav_calf) -
+      kperm_calf * perm_vascular_vegf * (v121_blood / kav_blood - v121_calf / kav_calf) -
       j_v121_n1_calf - j_v121_r2_calf - j_v121_r1_calf - j_v121_r1n1_calf - j_v121_sr1_calf - j_v121_sr1n1_calf
     d/dt(v165_calf) <- ksyn_v165_calf - klym_calf * v165_calf / kav_calf +
-      kperm_calf * kp_v * (v165_blood / kav_blood - v165_calf / kav_calf) -
+      kperm_calf * perm_vascular_vegf * (v165_blood / kav_blood - v165_calf / kav_calf) -
       j_v165_ebm_calf - j_v165_ecm_calf - j_v165_pbm_calf - j_v165_n1_calf - j_v165_r2_calf - j_v165_r1_calf - j_v165_sr1_calf
     d/dt(v121_sr1_calf) <- -klym_calf * v121_sr1_calf / kav_calf +
       kperm_calf * kp_v_sr1 * (v121_sr1_blood / kav_blood - v121_sr1_calf / kav_calf) +
@@ -440,13 +441,13 @@ Wu_2009_vegf_svegfr1_qsp <- function() {
 
     d/dt(v121_blood) <- -kcl_v * v121_blood +
       blym_norm * v121_norm / kav_norm + blym_calf * v121_calf / kav_calf +
-      bperm_norm * kp_v * (v121_norm / kav_norm - v121_blood / kav_blood) +
-      bperm_calf * kp_v * (v121_calf / kav_calf - v121_blood / kav_blood) -
+      bperm_norm * perm_vascular_vegf * (v121_norm / kav_norm - v121_blood / kav_blood) +
+      bperm_calf * perm_vascular_vegf * (v121_calf / kav_calf - v121_blood / kav_blood) -
       jb_v121_sr1
     d/dt(v165_blood) <- -kcl_v * v165_blood +
       blym_norm * v165_norm / kav_norm + blym_calf * v165_calf / kav_calf +
-      bperm_norm * kp_v * (v165_norm / kav_norm - v165_blood / kav_blood) +
-      bperm_calf * kp_v * (v165_calf / kav_calf - v165_blood / kav_blood) -
+      bperm_norm * perm_vascular_vegf * (v165_norm / kav_norm - v165_blood / kav_blood) +
+      bperm_calf * perm_vascular_vegf * (v165_calf / kav_calf - v165_blood / kav_blood) -
       jb_v165_sr1
     d/dt(v121_sr1_blood) <- -kcl_v_sr1 * v121_sr1_blood +
       blym_norm * v121_sr1_norm / kav_norm + blym_calf * v121_sr1_calf / kav_calf +

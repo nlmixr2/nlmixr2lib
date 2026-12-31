@@ -99,7 +99,7 @@ information (`readModelDb("Theodore_2026_10E8iMab_plwoh")()$population`).
 | `kdeath_infected_long_lived` | log(2)/25 /day | Methods (second-phase half-life 25 days) |
 | `cl_virus` (c) | 23 /day | Methods |
 | `tlag_vl` | 2 days | Methods; Fig. 3d legend |
-| `k_vl` (K) | 22.58 (median; 22.14, 22.65, 22.58) | Extended Data Table 3 |
+| `k_virus_target_composite` (K) | 22.58 (median; 22.14, 22.65, 22.58) | Extended Data Table 3 |
 | `log10_vl0` (V0) | 4.38 (median; 4.01, 4.50, 4.38) | Extended Data Table 3 |
 
 ```{r models}
@@ -510,19 +510,19 @@ per-participant columns, which override the typical (median) values in
 
 ```{r viral-load}
 vl_par <- tibble::tribble(
-  ~id, ~pubid, ~log10_vl0, ~k_vl, ~nadir_obs,
+  ~id, ~pubid, ~log10_vl0, ~k_virus_target_composite, ~nadir_obs,
   1L, "1212", 4.01, 22.14, 2.32,
   2L, "1324", 4.50, 22.65, 2.59,
   3L, "1363", 4.38, 22.58, 2.54
 )
 vl_ev <- tidyr::expand_grid(id = vl_par$id, time = seq(2, 14, by = 0.1)) |>
-  dplyr::left_join(vl_par |> dplyr::select(id, log10_vl0, k_vl), by = "id") |>
+  dplyr::left_join(vl_par |> dplyr::select(id, log10_vl0, k_virus_target_composite), by = "id") |>
   dplyr::mutate(evid = 0L)
 vl_sim <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui_vl), vl_ev,
   returnType = "data.frame"
 )) |>
   dplyr::select(id, time, log10_viral_load) |>
-  dplyr::left_join(vl_par |> dplyr::select(id, log10_vl0, k_vl), by = "id")
+  dplyr::left_join(vl_par |> dplyr::select(id, log10_vl0, k_virus_target_composite), by = "id")
 # Closed form of Methods 'VL analysis', evaluated directly
 vl_closed <- function(t, v0, k) {
   d <- log(2) / 0.69
@@ -533,7 +533,7 @@ vl_closed <- function(t, v0, k) {
   tau <- pmax(t - 2, 0)
   v0 + log10(a1 * exp(-d * tau) + a2 * exp(-mu * tau) + (1 - a1 - a2) * exp(-cc * tau))
 }
-vl_sim$closed <- vl_closed(vl_sim$time, vl_sim$log10_vl0, vl_sim$k_vl)
+vl_sim$closed <- vl_closed(vl_sim$time, vl_sim$log10_vl0, vl_sim$k_virus_target_composite)
 # Same equation on both sides: the difference is numerical only.
 stopifnot(max(abs(vl_sim$log10_viral_load - vl_sim$closed)) < 1e-8)
 vl_sim |>

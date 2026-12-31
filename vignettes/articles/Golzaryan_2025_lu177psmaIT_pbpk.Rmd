@@ -101,7 +101,7 @@ Golzaryan 2025 unless stated otherwise.
 | `kon` | 0.046 L/nmol/min | Table S2, ref (4) |
 | `kd` | 1 nmol/L | Table S2 lists "1 or 8"; resolved by Kletting 2016 (see Errata) |
 | `kint` | 0.001 1/min | Table S2, ref (12) |
-| `kpr` | 4.7e-4 1/min | Table S2, ref (12) |
+| `kbind_serum_protein` | 4.7e-4 1/min | Table S2, ref (12) |
 | `kdecay_physical` | 7.15e-5 1/min | Table S2 |
 | `krel_kidney`, `krel_salgland`, `krel_tumor` | 2.9e-4, 4.2e-4, 1.5e-4 1/min | Table S6 (patient 2, fitted) |
 | `rdens_kidney`, `rdens_salgland`, `rdens_tumor1`, `rdens_tumor2` | 14, 38, 57, 19 nmol/L | Table S6 (patient 2, fitted) |
@@ -116,7 +116,7 @@ Golzaryan 2025 unless stated otherwise.
 | `ps_prostate_density` | 0.1 mL/min/g | Table S2, ref (8) |
 | `ps_liver_density` = `ps_muscle_density` x 100 | 2 mL/min/g | Table S2, ref (18) |
 | `ratio_sieving_ligand_edta` | 0.66 | Table S2, ref (15) |
-| `f_ex` | 0.96 | Table S2, ref (17) |
+| `f_excreted_filtered` | 0.96 | Table S2, ref (17) |
 | `bgcorr_tumor1`, `bgcorr_tumor2` | 0.0064, 0.0013 | Table S6 (patient 2, fitted) |
 | Total serum volume `V_P = 2.8 (1 - H) BSA` | n/a | Table S2, ref (7) |
 | Total serum flow `F = V_P x 1.23/min` | n/a | Table S2, ref (6) and footnote b |

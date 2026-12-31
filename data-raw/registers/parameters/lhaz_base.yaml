@@ -85,5 +85,25 @@ former_names:
   now: lhaz_base_pfs
   models: 1
   step: greek-letters
+- name: lh1
+  now: lhaz_base_day0to5
+  models: 1
+  step: short-names
+- name: lh2
+  now: lhaz_base_day5to8
+  models: 1
+  step: short-names
+- name: lh3
+  now: lhaz_base_day8to25
+  models: 1
+  step: short-names
+- name: lh4
+  now: lhaz_base_day25to100
+  models: 1
+  step: short-names
+- name: lh5
+  now: lhaz_base_day100plus
+  models: 1
+  step: short-names
 gloss: canonical log-transformed baseline hazard of a time-to-event model
 section: Paper-named mechanistic parameters

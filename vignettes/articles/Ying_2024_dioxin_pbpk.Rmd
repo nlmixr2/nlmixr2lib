@@ -82,7 +82,7 @@ provenance of all parameters and equations.
 | `k_half` (`K_half`) | `80.16` ng/kg | Estimated (posterior mean, SD 15.1) | Ying 2024 Supporting Information Table S4 (prior normal 80.1 +/- 18.9) |
 | `f_min` (`fmin`) | `0.0096` fraction | Estimated (posterior mean, SD 0.004) | Ying 2024 Supporting Information Table S4 (prior normal 0.01 +/- 0.005) |
 | `f_max` (`fmax`) | `0.70` fraction | Estimated (posterior mean, SD 0.036) | Ying 2024 Supporting Information Table S4 (prior normal 0.7 +/- 0.045) |
-| `f_ab` (`fab`) | `0.97` fraction | Estimated (posterior mean, SD 0.008) | Ying 2024 Supporting Information Table S4 (prior normal 0.97 +/- 0.01) |
+| `fa_diet` (`fab`) | `0.97` fraction | Estimated (posterior mean, SD 0.008) | Ying 2024 Supporting Information Table S4 (prior normal 0.97 +/- 0.01) |
 | `fvol_adipose` | `0.25` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E; Ruiz 2014 Table 1 |
 | `fvol_liver` | `0.03` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E; Ruiz 2014 Table 1 |
 | `fvol_adipose_birth` | `0.10` fraction | Fixed (inherited) | Knutsen/EFSA 2018 Section 3.1.8.2 & Appendix E (`cb_init = dioxinConc / 10`) |
@@ -151,7 +151,7 @@ th <- mod$theta
 
 # Exact analytical steady-state root when bw_change = 0
 solve_ss_cbody <- function(dose_daily, params = th) {
-  intake <- dose_daily * 30 * params[["f_ab"]] / 1000
+  intake <- dose_daily * 30 * params[["fa_diet"]] / 1000
   ke <- params[["ke_hep"]]
   ka <- params[["ka_lipid"]]
   kh <- params[["k_half"]]
@@ -168,7 +168,7 @@ solve_ss_cbody <- function(dose_daily, params = th) {
 cbody_ss <- solve_ss_cbody(th[["dose_daily"]])
 hf_ss <- th[["f_liver_min"]] + (th[["f_liver_max"]] - th[["f_liver_min"]]) * cbody_ss / (th[["k_half"]] + cbody_ss)
 ca_ss <- (cbody_ss / th[["fvol_adipose"]]) * (1 - hf_ss)
-flux_in <- th[["dose_daily"]] * 30 * th[["f_ab"]] / 1000
+flux_in <- th[["dose_daily"]] * 30 * th[["fa_diet"]] / 1000
 flux_hep <- th[["ke_hep"]] * cbody_ss * hf_ss
 flux_adip <- th[["ka_lipid"]] * ca_ss * th[["fvol_adipose"]]
 net_flux <- flux_in - flux_hep - flux_adip
@@ -467,7 +467,7 @@ efsa_params <- c(
   k_half = 100,
   f_liver_min = 0.01,
   f_liver_max = 0.70,
-  f_ab = 0.97
+  fa_diet = 0.97
 )
 
 # EFSA 2018 Table 15 verification:

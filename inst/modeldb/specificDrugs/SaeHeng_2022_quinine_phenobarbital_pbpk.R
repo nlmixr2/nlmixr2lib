@@ -56,10 +56,10 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     "varsw",
     "ec502b6_pb",
     "ec502c8_pb",
-    "hbd",
+    "n_hbond_donors",
     "ki2b6",
     "ki2c8",
-    "psa",
+    "polar_surface_area",
     "f_ind_2c19_1_total"
   )
 
@@ -361,13 +361,13 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     label("As-run default from the decoded model ('Emax2B6_pb' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
     emax_2c8_pb <- fixed(1.0)
     label("As-run default from the decoded model ('Emax2C8_pb' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
-    hbd <- fixed(1.0)
+    n_hbond_donors <- fixed(1.0)
     label("As-run default from the decoded model ('HBD' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
     ki2b6 <- fixed(1.0)
     label("As-run default from the decoded model ('Ki2B6' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (mg/L)")
     ki2c8 <- fixed(1.0)
     label("As-run default from the decoded model ('Ki2C8' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (mg/L)")
-    psa <- fixed(1.0)
+    polar_surface_area <- fixed(1.0)
     label("As-run default from the decoded model ('PSA' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (not stated)")
     f_ind_2c19_1_total <- fixed(1.0)
     label("As-run default from the decoded model ('fInd2C19_1_total' = 1.0); does not affect quinine or phenobarbital clearance; unused enzyme pathway (unitless)")
@@ -404,7 +404,7 @@ SaeHeng_2022_quinine_phenobarbital_pbpk <- function() {
     Abundance_CYP2D6 <- abs(0.8+0.5*0.6)
     Abundance_CYP3A5 <- abs((16))
     Abundance_CYP2C19 <- abs((14))
-    Peff <- 10^(-2.546-0.011*psa-0.278*hbd)
+    Peff <- 10^(-2.546-0.011*polar_surface_area-0.278*n_hbond_donors)
     MMPGL <- abs((10^(1.407+0.0158*AGE-0.00038*AGE^2+0.0000024*AGE^3)))
     Abundance_CYP1A1 <- (0.58)
     Abundance_CYP1A2 <- (52)

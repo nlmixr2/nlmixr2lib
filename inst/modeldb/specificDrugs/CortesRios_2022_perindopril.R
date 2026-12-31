@@ -48,17 +48,9 @@ CortesRios_2022_perindopril <- function() {
     "acro12",
     "amp24",
     "acro24",
-    "kout_sbp",
-    "kout_dbp",
-    "ka",
-    "fvd",
-    "ic50",
-    "imax",
-    "hill",
+    "ratio_fdepot_vc",
     "keprod",
     "kemet",
-    "km",
-    "amp_kemet",
     "acro_kemet"
   )
   population <- list(
@@ -102,7 +94,7 @@ CortesRios_2022_perindopril <- function() {
     label("Amplitude of the circadian metabolite-elimination rate (1/h)") # Table E, perindopril 'Ae2' = 0.356
     acro_kemet <- -9.363
     label("Acrophase of the circadian metabolite-elimination rate, radians (unitless)") # Table E, perindopril 'Oe2' = -9.363
-    fvd <- fixed(0.1484)
+    ratio_fdepot_vc <- fixed(0.1484)
     label("Bioavailability over volume of distribution F/Vd (1/L)") # Table C, perindopril 'F/Vd' = 0.1484 (F=95%, Vd=6.4 L)
     ic50 <- fixed(0.866)
     label("Metabolite concentration for 50% inhibition, literature value used as a plain number (unitless)") # Table C, perindopril 'IC50' = 0.866 nM [perindoprilat (active metabolite)]
@@ -127,7 +119,7 @@ CortesRios_2022_perindopril <- function() {
     kemet_t <- kemet + amp_kemet * cos(2 * pi / 24 * t + acro_kemet)
     # Two-compartment prodrug/metabolite PK (Eqs 8-10); concentrations lumped with F/Vd.
     d/dt(depot) <- -kat * depot
-    d/dt(central) <- fvd * depot * kat - (keprod_t + km) * central
+    d/dt(central) <- ratio_fdepot_vc * depot * kat - (keprod_t + km) * central
     d/dt(metabolite) <- km * central - kemet_t * metabolite
     # Fractional inhibition of BP production by the ACTIVE METABOLITE (Eqs 11-12).
     inh <- imax * metabolite^hill / (ic50^hill + metabolite^hill)

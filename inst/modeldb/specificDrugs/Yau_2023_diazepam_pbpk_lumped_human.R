@@ -85,9 +85,9 @@ Yau_2023_diazepam_pbpk_lumped_human <- function() {
     # Lumped unbound tissue:plasma partition coefficients. Group membership
     # is given in the Table 2 footnote and matches the Table 1 "Compartment"
     # assignment for human and the Appendix S1 V1/V2/V3 definitions.
-    lkpu1 <- log(1150); label("Kpu of the central lump - blood + lung (unitless)")                           # Yau 2023 Table 2 (1150, CV 5%); footnote "Kpu1 corresponds to the lumped compartment (blood and lungs)"
-    lkpu2 <- log(24.3); label("Kpu of the peripheral1 lump - all tissues except adipose (unitless)")          # Yau 2023 Table 2 (24.3, CV 10%); footnote lists muscle, bone, skin, brain, rest of body, kidneys, heart, spleen, liver, pancreas, gut, stomach
-    lkpu3 <- log(483);  label("Kpu of the peripheral2 lump - adipose (unitless)")                             # Yau 2023 Table 2 (483, CV 2%); footnote "Kpu3 to (adipose)"
+    lkpu_blood_lung <- log(1150); label("Kpu of the central lump - blood + lung (unitless)")                           # Yau 2023 Table 2 (1150, CV 5%); footnote "Kpu1 corresponds to the lumped compartment (blood and lungs)"
+    lkpu_all_tissues_except_adipose <- log(24.3); label("Kpu of the peripheral1 lump - all tissues except adipose (unitless)")          # Yau 2023 Table 2 (24.3, CV 10%); footnote lists muscle, bone, skin, brain, rest of body, kidneys, heart, spleen, liver, pancreas, gut, stomach
+    lkpu_adipose <- log(483);  label("Kpu of the peripheral2 lump - adipose (unitless)")                             # Yau 2023 Table 2 (483, CV 2%); footnote "Kpu3 to (adipose)"
 
     # Exponential IIV on clearance only (paper Data analysis: "An
     # exponential model was used to account for interindividual
@@ -169,14 +169,14 @@ Yau_2023_diazepam_pbpk_lumped_human <- function() {
 
     # ================= Individual parameters =================
     cl   <- exp(lcl + etalcl)
-    kpu1 <- exp(lkpu1)
-    kpu2 <- exp(lkpu2)
-    kpu3 <- exp(lkpu3)
+    kpu_blood_lung <- exp(lkpu_blood_lung)
+    kpu_all_tissues_except_adipose <- exp(lkpu_all_tissues_except_adipose)
+    kpu_adipose <- exp(lkpu_adipose)
 
     # Blood tissue:plasma partition coefficients, Eq S7: Kb = Kpu * fu_p / BP
-    kb_central <- kpu1 * fu_blood
-    kb_p1      <- kpu2 * fu_blood
-    kb_p2      <- kpu3 * fu_blood
+    kb_central <- kpu_blood_lung * fu_blood
+    kb_p1      <- kpu_all_tissues_except_adipose * fu_blood
+    kb_p2      <- kpu_adipose * fu_blood
 
     # ================= Lumped compartment flows and volumes =================
     # Appendix S1, "For the lumped model in man":

@@ -48,11 +48,11 @@ Hallow_2024_endothelin1_qsp <- function() {
     "ece_kaasjager",
     "ece_parker",
     "et1_p0",
-    "fb_p",
-    "fb_t",
+    "f_etb_receptor_plasma",
+    "f_etb_receptor_tissue",
     "k_era_t",
-    "kia",
-    "kib",
+    "ki_antagonist_eta_receptor",
+    "ki_antagonist_etb_receptor",
     "receptor_p_total"
   )
 
@@ -177,12 +177,12 @@ Hallow_2024_endothelin1_qsp <- function() {
 
     # Estimated plasma receptor density and ETB subtype fractions (Table 1)
     receptor_p_total <- 460; label("Total ETA plus ETB receptor concentration in plasma Rtot,p (pmol/L)") # Table 1 row 'Rtot,p' = 460 pmol/L (1.2% RSE), estimated; Rtot_cent in modelfile.R
-    fb_t <- 0.65; label("Fraction of tissue receptors that are ETB, fB,t (fraction)") # Table 1 row 'fB,t' = 0.65 (11% RSE), estimated; ETB_internalization_fraction in modelfile.R
-    fb_p <- 0.8; label("Fraction of plasma receptors that are ETB, fB,c (fraction)") # Table 1 row 'fB,c' = 0.8 (15% RSE), estimated; ETB_internalization_fraction_cent in modelfile.R
+    f_etb_receptor_tissue <- 0.65; label("Fraction of tissue receptors that are ETB, fB,t (fraction)") # Table 1 row 'fB,t' = 0.65 (11% RSE), estimated; ETB_internalization_fraction in modelfile.R
+    f_etb_receptor_plasma <- 0.8; label("Fraction of plasma receptors that are ETB, fB,c (fraction)") # Table 1 row 'fB,c' = 0.8 (15% RSE), estimated; ETB_internalization_fraction_cent in modelfile.R
 
     # Antagonist affinities and tissue equilibration delay (Sections 2.4, 2.5, 3.3.1; calcNomParams.R)
-    kia <- fixed(1); label("Antagonist dissociation constant for ETA receptor Kia (nmol/L)") # Section 3.3.1 and calcNomParams.R default Kia = 1 nmol/L; override per drug (BQ123 0.78, BQ788 1000)
-    kib <- fixed(1); label("Antagonist dissociation constant for ETB receptor Kib (nmol/L)") # calcNomParams.R default Kib = 1 nmol/L; override per drug (BQ123 24300, BQ788 9.8)
+    ki_antagonist_eta_receptor <- fixed(1); label("Antagonist dissociation constant for ETA receptor Kia (nmol/L)") # Section 3.3.1 and calcNomParams.R default Kia = 1 nmol/L; override per drug (BQ123 0.78, BQ788 1000)
+    ki_antagonist_etb_receptor <- fixed(1); label("Antagonist dissociation constant for ETB receptor Kib (nmol/L)") # calcNomParams.R default Kib = 1 nmol/L; override per drug (BQ123 24300, BQ788 9.8)
     k_era_t <- fixed(1); label("First-order antagonist equilibration rate constant into tissue C_Ib_peri (1/min)") # calcNomParams.R and validationplots.R default C_Ib_peri = 1 /min (0.05 /min for delayed BQ788 arm in Figure 3A)
   })
 
@@ -215,10 +215,10 @@ Hallow_2024_endothelin1_qsp <- function() {
     receptor_t_total <- qint_t / (kint * vp)
 
     # Constant receptor subtype concentrations (pmol/L; Eqs 13-14)
-    eta_p_total <- (1 - fb_p) * receptor_p_total
-    etb_p_total <- fb_p * receptor_p_total
-    eta_t_total <- (1 - fb_t) * receptor_t_total
-    etb_t_total <- fb_t * receptor_t_total
+    eta_p_total <- (1 - f_etb_receptor_plasma) * receptor_p_total
+    etb_p_total <- f_etb_receptor_plasma * receptor_p_total
+    eta_t_total <- (1 - f_etb_receptor_tissue) * receptor_t_total
+    etb_t_total <- f_etb_receptor_tissue * receptor_t_total
 
     # Baseline bound complexes and total (free + bound) ET-1 concentrations (pmol/L; Eqs 2, 15-16)
     et1_eta_p0 <- eta_p_total * et1_p0 / (kd + et1_p0)
@@ -264,8 +264,8 @@ Hallow_2024_endothelin1_qsp <- function() {
     i_p <- CP_ENDOTHELIN_RECEPTOR_ANTAGONIST_NM
     i_t <- era_t
 
-    ka_eff_t <- kd * (1 + i_t / kia)
-    kb_eff_t <- kd * (1 + i_t / kib)
+    ka_eff_t <- kd * (1 + i_t / ki_antagonist_eta_receptor)
+    kb_eff_t <- kd * (1 + i_t / ki_antagonist_etb_receptor)
     b_t <- ka_eff_t + kb_eff_t + eta_t_total + etb_t_total - c_et1_t_comb_total
     c_t <- ka_eff_t * kb_eff_t + eta_t_total * kb_eff_t + etb_t_total * ka_eff_t -
       c_et1_t_comb_total * (ka_eff_t + kb_eff_t)
@@ -282,8 +282,8 @@ Hallow_2024_endothelin1_qsp <- function() {
       etb_t_total * kb_eff_t / (kb_eff_t + et1_t_raw)^2
     et1_t_comb <- max(0, et1_t_raw - f_t / df_t)
 
-    ka_eff_p <- kd * (1 + i_p / kia)
-    kb_eff_p <- kd * (1 + i_p / kib)
+    ka_eff_p <- kd * (1 + i_p / ki_antagonist_eta_receptor)
+    kb_eff_p <- kd * (1 + i_p / ki_antagonist_etb_receptor)
     b_p <- ka_eff_p + kb_eff_p + eta_p_total + etb_p_total - c_et1_p_comb_total
     c_p <- ka_eff_p * kb_eff_p + eta_p_total * kb_eff_p + etb_p_total * ka_eff_p -
       c_et1_p_comb_total * (ka_eff_p + kb_eff_p)
@@ -321,10 +321,10 @@ Hallow_2024_endothelin1_qsp <- function() {
     et1_dist <- -q_tp * et1_t + q_pt * Cc
     et1_dist_lab <- -q_tp * et1_t_lab + q_pt * et1_p_lab
 
-    qint_b_t <- qint_t * fb_t
-    qint_a_t <- qint_t * (1 - fb_t)
-    qint_b_p <- qint_p * fb_p
-    qint_a_p <- qint_p * (1 - fb_p)
+    qint_b_t <- qint_t * f_etb_receptor_tissue
+    qint_a_t <- qint_t * (1 - f_etb_receptor_tissue)
+    qint_b_p <- qint_p * f_etb_receptor_plasma
+    qint_a_p <- qint_p * (1 - f_etb_receptor_plasma)
 
     et1_etb_int_t <- qint_b_t * etb_t_frac_bound * (1 - frac_lab_t)
     et1_etb_int_t_lab <- qint_b_t * etb_t_frac_bound * frac_lab_t

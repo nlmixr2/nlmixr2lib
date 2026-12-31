@@ -23,5 +23,57 @@ former_names:
   now: ka_subcutaneous_rhuepo
   models: 1
   step: grandfathered-list
+- name: ax
+  now: ka_methotrexate
+  models: 1
+  step: short-names
+- name: kFa
+  now: ka_direct_EPO
+  models: 1
+  step: short-names
+- name: kLa
+  now: ka_lymph_EPO
+  models: 1
+  step: short-names
+- name: k_as
+  now: ka
+  models: 1
+  step: short-names
+- name: kaAg
+  now: ka_antigen
+  models: 1
+  step: short-names
+- name: kaag
+  now: ka_antigen
+  models: 1
+  step: short-names
+- name: kab
+  now: ka_anti_pd1
+  models: 1
+  step: short-names
+- name: kabs
+  now: ka
+  models: 2
+  step: short-names
+- name: kasc
+  now: ka_sc
+  models: 1
+  step: short-names
+- name: kdb
+  now: ka_distal_lung
+  models: 1
+  step: short-names
+- name: kip
+  now: ka_ip
+  models: 2
+  step: short-names
+- name: klb
+  now: ka_large_airway
+  models: 1
+  step: short-names
+- name: ksc
+  now: ka_sc
+  models: 2
+  step: short-names
 gloss: canonical bare absorption rate constant
 section: Bare structural PK parameters

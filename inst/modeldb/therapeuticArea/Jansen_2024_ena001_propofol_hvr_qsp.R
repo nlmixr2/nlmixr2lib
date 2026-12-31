@@ -47,15 +47,7 @@ Jansen_2024_ena001_propofol_hvr_qsp <- function() {
     "peff_co2",
     "peff_o2"
   )
-  paper_specific_parameters <- c(
-    "lg_co2",
-    "lpco2_base",
-    "lpo2_base",
-    "ls_o2",
-    "lve_base",
-    "lvts_co2",
-    "lvts_o2"
-  )
+  paper_specific_parameters <- c("lg_co2", "lpco2_base", "lpo2_base", "lve_base", "lvts_co2", "lvts_o2")
 
   units <- list(time = "min", dosing = "ug", concentration = "ug/mL")
 
@@ -219,7 +211,7 @@ Jansen_2024_ena001_propofol_hvr_qsp <- function() {
     ltime_constant_effect_site <- log(0.78); label("Effect-site gas-pressure time constant (min)")  # Table 2 tau = 0.78 min
     lve_base <- log(5.0); label("Baseline minute ventilation (L/min)")  # Table 2 Ventilation at baseline = 5.0 L/min
     lg_co2 <- log(10.7); label("Hypercapnic ventilatory sensitivity G (L/min/kPa)")  # Table 2 G = 10.7 L/min/kPa
-    ls_o2 <- log(0.13); label("Hypoxic ventilatory sensitivity S (L/min/%)")  # Table 2 S = 0.13 L/min/%
+    lslope_ventilation_so2 <- log(0.13); label("Hypoxic ventilatory sensitivity S (L/min/%)")  # Table 2 S = 0.13 L/min/%
 
     # =====================================================================
     # Between-subject variability -- Table 2 and Supplemental Table 1 report
@@ -229,7 +221,7 @@ Jansen_2024_ena001_propofol_hvr_qsp <- function() {
     # in the vignette Errata. eta names follow the log-parameter they act on.
     # =====================================================================
     etalg_co2 ~ 0.47  # Table 2 G between-subject omega^2 = 0.47
-    etals_o2 ~ 0.12  # Table 2 S between-subject omega^2 = 0.12
+    etalslope_ventilation_so2 ~ 0.12  # Table 2 S between-subject omega^2 = 0.12
     etalec50_propofol ~ 0.20  # Table 2 C50 propofol between-subject omega^2 = 0.20
     etalvc_ena001 ~ 0.047  # Suppl Table 1 ENA-001 V1 between-subject omega^2 = 0.047
     etalcl_propofol ~ 0.017  # Suppl Table 1 propofol CL1 between-subject omega^2 = 0.017
@@ -285,7 +277,7 @@ Jansen_2024_ena001_propofol_hvr_qsp <- function() {
     time_constant_effect_site <- exp(ltime_constant_effect_site)
     ve_base <- exp(lve_base)
     g_co2 <- exp(lg_co2 + etalg_co2)
-    s_o2 <- exp(ls_o2 + etals_o2)
+    slope_ventilation_so2 <- exp(lslope_ventilation_so2 + etalslope_ventilation_so2)
 
     # ===================================================================
     # 2. Pharmacokinetics -- two compartments each, micro-constants
@@ -342,13 +334,13 @@ Jansen_2024_ena001_propofol_hvr_qsp <- function() {
     xco2 <- peff_co2 - pco2_base
     hinge <- delta * log(1 + exp(xco2 / delta))
     VE <- ve_base - g_co2 * hinge0 +
-      Fint * (s_o2 * (so2pct_b - so2pct_eff) + 1) * g_co2 * hinge
+      Fint * (slope_ventilation_so2 * (so2pct_b - so2pct_eff) + 1) * g_co2 * hinge
     VA <- VE - vd_vent # alveolar ventilation
 
     # Effective hypoxic ventilatory sensitivity (the paper's 'HVR'): the
     # product S x G scaled by F, reported as L/min per % desaturation at
     # the prevailing hypercapnic drive.
-    HVR <- Fint * s_o2 * g_co2 * hinge
+    HVR <- Fint * slope_ventilation_so2 * g_co2 * hinge
 
     # ===================================================================
     # 6. Alveolar and mixed-venous gas kinetics (eq 1-2). Inspired gas is

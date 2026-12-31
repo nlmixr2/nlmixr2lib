@@ -47,8 +47,6 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
   paper_specific_parameters <- c(
     "dur_bam",
     "ratio_kel_complex_virus",
-    "le10",
-    "le20",
     "lkadapt_immune",
     "lt_adapt",
     "logitratio_kinfect_resistant_sensitive",
@@ -166,9 +164,9 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     label("Maximum target-cell proliferation rate r (1/day)") # Supplement Table C: r = 0.79
     ltarget0 <- fixed(log(8e7))
     label("Initial target cells T(0), also the carrying capacity TM (cells)") # Methods 'Population fitting': T(0) = 8 x 10^7 cells and TM = T(0); Supplement Table C: TM = 8 x 10^7
-    le10 <- fixed(log(1))
+    lrbase_eclipse_sensitive <- fixed(log(1))
     label("Initial BAM-sensitive eclipse cells E1(0) (cells)") # Methods 'Population fitting': E1(0) = 1 cell
-    le20 <- log(2.96e-5)
+    lrbase_eclipse_resistant <- log(2.96e-5)
     label("Initial BAM-resistant eclipse cells E2(0) (cells)") # Back-solved so that E2 first reaches 1 cell at t** = 3.67 days (Supplement Table C, mean of the 7 participants); see vignette
     lkadapt_immune <- log(0.27)
     label("Emergence rate of the adaptive immune response sigma (1/day)") # Supplement Table C: sigma = 0.27 (logistic proliferation model)
@@ -195,7 +193,7 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     etalkdeath_infected ~ fixed(0)
     etalp_virus ~ fixed(0)
     etalkgrow_target_cell ~ fixed(0)
-    etale20 ~ fixed(0)
+    etalrbase_eclipse_resistant ~ fixed(0)
     etalkadapt_immune ~ fixed(0)
     etalt_adapt ~ fixed(0)
 
@@ -217,8 +215,8 @@ Phan_2024_bamlanivimab_proliferation_qsp <- function() {
     kgrow_target_cell <- exp(lkgrow_target_cell + etalkgrow_target_cell)
     T0 <- exp(ltarget0)
     TM <- T0
-    E10 <- exp(le10)
-    E20 <- exp(le20 + etale20)
+    E10 <- exp(lrbase_eclipse_sensitive)
+    E20 <- exp(lrbase_eclipse_resistant + etalrbase_eclipse_resistant)
     kadapt_immune <- exp(lkadapt_immune + etalkadapt_immune)
     t_adapt <- exp(lt_adapt + etalt_adapt)
     kel <- exp(lkel)

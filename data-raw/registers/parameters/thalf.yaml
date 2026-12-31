@@ -40,5 +40,9 @@ former_names:
   now: thalf_inhibition_et_a
   models: 1
   step: greek-letters
+- name: gest
+  now: thalf_gastric_emptying
+  models: 7
+  step: short-names
 gloss: canonical bare elimination half-life
 section: Bare structural PK parameters

@@ -55,8 +55,6 @@ Nielsen_2011_erythromycin <- function() {
     notes = "Parameters are typical values from the simultaneous static + dynamic estimation (Table 3 'Static and dynamic' column). Random effects (eta) are NOT included: the source NONMEM run estimated only inter-experiment variability in the resting fraction at t=0 via a two-component mixture model, plus replicate and common additive residual error on the natural-log viable count. The packaged file folds the mixture into a typical starting fraction (E[f_resting] = (1 - fmix1) * fpers) and combines the replicate and common residual SDs into a single additive SD."
   )
 
-  paper_specific_parameters <- c("lcfu0")
-
   ini({
     # =============================================================
     # Bacterial life-cycle parameters (shared across the five drugs)
@@ -107,7 +105,7 @@ Nielsen_2011_erythromycin <- function() {
     # =============================================================
     # Starting inoculum
     # =============================================================
-    lcfu0 <- fixed(log(1e6))
+    linoc <- fixed(log(1e6))
     label("Log starting bacterial inoculum; per Methods (CFU/mL)")  # Methods: "starting inoculum of 10^6 CFU/ml"
 
     # =============================================================
@@ -126,7 +124,7 @@ Nielsen_2011_erythromycin <- function() {
     ec50    <- exp(lec50)
     hill    <- exp(lhill)
     ke0     <- exp(lke0)
-    cfu0    <- exp(lcfu0)
+    inoc    <- exp(linoc)
 
     bact_total <- bact_sensitive + bact_resting
     ksr <- (kgrow - kdeath) / bmax * bact_total
@@ -141,8 +139,8 @@ Nielsen_2011_erythromycin <- function() {
     d/dt(bact_resting) <- ksr * bact_sensitive - kdeath * bact_resting
 
     f_resting_t0 <- (1 - fmix1) * fpers
-    bact_sensitive(0) <- cfu0 * (1 - f_resting_t0)
-    bact_resting(0)   <- cfu0 * f_resting_t0
+    bact_sensitive(0) <- inoc * (1 - f_resting_t0)
+    bact_resting(0)   <- inoc * f_resting_t0
 
     cfu_obs_floor <- bact_total + 1
     log_cfu <- log(cfu_obs_floor)

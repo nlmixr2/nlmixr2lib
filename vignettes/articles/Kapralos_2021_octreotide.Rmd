@@ -67,15 +67,15 @@ them.
 | `cov_mix_early_rel_logitfdel1` | 3.06 | Table 2, YF2 cluster effect |
 | `cov_mix_early_rel_logitfdel2` | -0.523 | Table 2, YF3 cluster effect |
 | `mtt1max` | 300 h (fixed) | Section 2.2.4, Equation 4 |
-| `logitmtt1` | -0.421 | Table 2, YMTT1 |
+| `logitmtt_release_first` | -0.421 | Table 2, YMTT1 |
 | `ldmtt2` | log(181) h | Table 2, MTT2; Equation 3 increment |
 | `ldmtt3` | log(506) h | Table 2, MTT3; Equation 3 increment |
-| `lnn1`, `lnn2`, `lnn3` | log(3.42), log(17.9), log(5.08) | Table 2, N1-N3 |
+| `lntr_release_first`, `lntr_release_second`, `lntr_release_third` | log(3.42), log(17.9), log(5.08) | Table 2, N1-N3 |
 | IIV variances | (CV/100)^2 | Table 2, IIV rows; CV definition in Section 2.2.4 |
 | `propSd` | 0.143 | Table 2, proportional residual error |
 | `addSd` | 28.4 pg/mL | Table 2, additive residual error |
 | Release fractions `fburst`-`fdel3` | n/a | Equation 5 and Figure 1 |
-| `mtt1` logit constraint | n/a | Equation 4 |
+| `mtt_release_first` logit constraint | n/a | Equation 4 |
 | `mtt2 = mtt1 + dmtt2`, `mtt3 = mtt2 + dmtt3` | n/a | Equation 3 |
 | `ktr = (n + 1) / MTT` | n/a | Figure 1 |
 | Transit density with Stirling n! | n/a | Equation 2 |
@@ -106,7 +106,7 @@ typ_par <- sim_typ |>
   dplyr::group_by(cluster) |>
   dplyr::slice(1) |>
   dplyr::ungroup() |>
-  dplyr::select(cluster, cl, fburst, fdel1, fdel2, fdel3, mtt1, mtt2, mtt3, nn1, nn2, nn3)
+  dplyr::select(cluster, cl, fburst, fdel1, fdel2, fdel3, mtt_release_first, mtt2, mtt3, ntr_release_first, ntr_release_second, ntr_release_third)
 knitr::kable(typ_par, digits = 4, caption = "Typical-subject parameters by cluster.")
 ```
 
@@ -158,8 +158,8 @@ mb <- sim_typ |>
   dplyr::summarise(
     auc = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / 1e6, # mg*h/L
     cl = cl[1],
-    expected = 30 * (fburst[1] + fdel1[1] * stir_factor(nn1[1]) +
-      fdel2[1] * stir_factor(nn2[1]) + fdel3[1] * stir_factor(nn3[1])),
+    expected = 30 * (fburst[1] + fdel1[1] * stir_factor(ntr_release_first[1]) +
+      fdel2[1] * stir_factor(ntr_release_second[1]) + fdel3[1] * stir_factor(ntr_release_third[1])),
     naive = 30,
     .groups = "drop"
   ) |>

@@ -68,8 +68,6 @@ Chen_2014_nab_paclitaxel <- function() {
     notes = "Pharmacokinetic analysis used 1418 paclitaxel concentration records from 150 patients (Results, Population PK Model). The pharmacodynamic analysis subset comprised 558 ANC records from 125 patients in the first treatment cycle (Results, Population PD Model). The PK analysis pooled whole-blood (WB) and plasma concentration data with an estimated WB / plasma ratio of 1.00 (95% CI 0.93-1.10); the model below produces plasma concentrations directly and omits the WB / plasma bridging multiplier (see vignette Assumptions and deviations). The original residual error model used a two-subpopulation NONMEM MIXEST mixture with fractions 0.341 / 0.659 and proportional CV 38.0% / 17.9%; this implementation collapses the mixture to a single variance-weighted lognormal residual (see vignette Assumptions and deviations)."
   )
 
-  paper_specific_parameters <- c("lkmel")
-
   ini({
     # ---- Population PK structural parameters (Chen 2014 Table 2 'PK parameter' block) ----
     # Three-compartment IV PK: central exchanges with peripheral1 via saturable Michaelis-Menten
@@ -83,7 +81,7 @@ Chen_2014_nab_paclitaxel <- function() {
     lvmax_peripheral1 <- log(325000); label("VMTR: maximum saturable distribution rate central<->peripheral1 (ug/h)") # Table 2: VMTR = 325000 ug/h (95% CI 190694-540445; RSE 25.8%)
     lkm_peripheral1 <- log(4260);   label("KMTR: concentration at half-maximal distribution rate (ug/L)")          # Table 2: KMTR = 4260 ug/L (95% CI 2210-7910; RSE 33.1%)
     lvmax <- log(8070);   label("VMEL: maximum elimination rate from central compartment (ug/h)")        # Table 2: VMEL = 8070 ug/h (95% CI 6500-9836; RSE 10.1%)
-    lkmel <- log(40.2);   label("KMEL: concentration at half-maximal elimination rate (ug/L)")           # Table 2: KMEL = 40.2 ug/L (95% CI 24.9-58.9; RSE 20.0%)
+    lkm_elimination <- log(40.2);   label("KMEL: concentration at half-maximal elimination rate (ug/L)")           # Table 2: KMEL = 40.2 ug/L (95% CI 24.9-58.9; RSE 20.0%)
 
     # ---- Covariate effects on PK ----
     # Albumin on VMEL: power model centred at the PK-population median albumin 3.9 g/dL
@@ -171,7 +169,7 @@ Chen_2014_nab_paclitaxel <- function() {
     vmax_peripheral1 <- exp(lvmax_peripheral1 + etalvmax_peripheral1)
     km_peripheral1 <- exp(lkm_peripheral1)
     vmax <- exp(lvmax + etalvmax) * (alb_gdL / 3.9)^cov_alb_vmax
-    kmel <- exp(lkmel)
+    km_elimination <- exp(lkm_elimination)
 
     # Concentrations driving the saturable processes (ug/L = ng/mL)
     Cc  <- central     / vc
@@ -184,7 +182,7 @@ Chen_2014_nab_paclitaxel <- function() {
     rate_mtr_in  <- vmax_peripheral1 * Cp1 / (km_peripheral1 + Cp1)
 
     # Saturable Michaelis-Menten elimination from central
-    rate_elim <- vmax * Cc / (kmel + Cc)
+    rate_elim <- vmax * Cc / (km_elimination + Cc)
 
     # Linear intercompartmental flux central <-> peripheral2 (Q2 in L/h)
     rate_q2_out <- q2 * Cc

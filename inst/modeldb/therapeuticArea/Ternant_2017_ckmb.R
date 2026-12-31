@@ -71,11 +71,7 @@ Ternant_2017_ckmb <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lb_total",
-    "lktr1",
-    "lntr1"
-  )
+  paper_specific_parameters <- c("lb_total")
 
   compartmentData <- list(
     central = list(
@@ -126,9 +122,9 @@ Ternant_2017_ckmb <- function() {
     label("CK-MB level at the first blood sample, initial condition B0 (IU/L)") # Table 2 CK-MB 'B1' = 43.1 (RSE 36%)
 
     # Single-transit release (Savic transit function)
-    lntr1 <- log(1.0)
+    lntr <- log(1.0)
     label("Number of transit compartments of the release chain, n (unitless)") # Table 2 CK-MB 'n1' = 1.0 (RSE 19%)
-    lktr1 <- log(0.34)
+    lktr <- log(0.34)
     label("Transit rate constant of the release chain, ktr (1/h)") # Table 2 CK-MB 'ktr1' = 0.34 (RSE 12%)
 
     # Distribution / elimination (one compartment)
@@ -140,8 +136,8 @@ Ternant_2017_ckmb <- function() {
     # IIV: Table 2 reports omega as SDs; variance = omega^2.
     etalb_total ~ 0.2601 # Table 2 CK-MB 'omega Btot' = 0.51 (RSE 14%) -> 0.51^2
     etalrbase ~ 1.21 # Table 2 CK-MB 'omega B1' = 1.1 (RSE 29%) -> 1.1^2
-    etalntr1 ~ 0.4096 # Table 2 CK-MB 'omega n1' = 0.64 (RSE 23%) -> 0.64^2
-    etalktr1 ~ 0.0324 # Table 2 CK-MB 'omega Ktr1' = 0.18 (RSE 22%) -> 0.18^2
+    etalntr ~ 0.4096 # Table 2 CK-MB 'omega n1' = 0.64 (RSE 23%) -> 0.64^2
+    etalktr ~ 0.0324 # Table 2 CK-MB 'omega Ktr1' = 0.18 (RSE 22%) -> 0.18^2
     etalkin ~ 0.1369 # Table 2 CK-MB 'omega Kprod' = 0.37 (RSE 15%) -> 0.37^2
     etalkel ~ 0.01 # Table 2 CK-MB 'omega Ke' = 0.10 (RSE 14%) -> 0.10^2
 
@@ -159,15 +155,15 @@ Ternant_2017_ckmb <- function() {
     rbase <- exp(lrbase + etalrbase)
     brel <- b_total - rbase
 
-    ntr1 <- exp(lntr1 + etalntr1)
-    ktr1 <- exp(lktr1 + etalktr1)
+    ntr <- exp(lntr + etalntr)
+    ktr <- exp(lktr + etalktr)
     kin <- exp(lkin + etalkin)
     kel <- exp(lkel + etalkel)
 
     # Savic transit release function (paper reference 43), time from the
     # first blood sample; integrates to 1 over t > 0.
     tpos <- t + 1e-10
-    rel1 <- exp(log(ktr1) + ntr1 * log(ktr1 * tpos) - ktr1 * tpos - lgamma(ntr1 + 1))
+    rel1 <- exp(log(ktr) + ntr * log(ktr * tpos) - ktr * tpos - lgamma(ntr + 1))
     release <- brel * rel1
 
     # Eq. 3: dB/dt = R(t) + kprod - ke * B, with B(0) = B0

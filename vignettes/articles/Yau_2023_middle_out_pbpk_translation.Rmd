@@ -150,10 +150,10 @@ in place with their source table.
 | `lcl` midazolam rat | 1.30 L/h | Lead paper Results, Rat |
 | `lcl` midazolam monkey | 6.4 L/h | Lead paper Results, Monkey |
 | `lcl` diazepam human | 3.71 L/h | Companion paper Results: "A clearance value of 3.71 L/h ... estimated in humans" (the observed human CL, from the empirical reference model) |
-| `lsf1`--`lsf4` diazepam rat | 3.2, 23.5, 2.02, 0.265 | Lead paper Table 2, Model 3D |
-| `lsf1`--`lsf4` diazepam monkey | 0.425, 14.8, 3.38, 1.20 | Lead paper Table 3, Model 3D |
-| `lsf1`--`lsf4` midazolam rat | 1.17, 5.18, 0.761, 0.487 | Lead paper Table S7, Model 3D |
-| `lsf1`--`lsf4` midazolam monkey | 0.324, 21.22, 0.203, 1.878 | Lead paper Table S8, Model 3D |
+| `lsf_kpu_bone_brain_muscle_pancreas_other`--`lsf_kpu_adipose` diazepam rat | 3.2, 23.5, 2.02, 0.265 | Lead paper Table 2, Model 3D |
+| `lsf_kpu_bone_brain_muscle_pancreas_other`--`lsf_kpu_adipose` diazepam monkey | 0.425, 14.8, 3.38, 1.20 | Lead paper Table 3, Model 3D |
+| `lsf_kpu_bone_brain_muscle_pancreas_other`--`lsf_kpu_adipose` midazolam rat | 1.17, 5.18, 0.761, 0.487 | Lead paper Table S7, Model 3D |
+| `lsf_kpu_bone_brain_muscle_pancreas_other`--`lsf_kpu_adipose` midazolam monkey | 0.324, 21.22, 0.203, 1.878 | Lead paper Table S8, Model 3D |
 | `etalcl` diazepam rat | 26% CV | Lead paper Table 2, Model 3D |
 | `etalcl` midazolam rat | 29.7% CV | Lead paper Table S7, Model 3D |
 | `etalcl` midazolam monkey | 21.6% CV | Lead paper Table S8, Model 3D |
@@ -177,25 +177,25 @@ probe <- rxode2::et(amt = 1.25, cmt = "central") |>
 kp <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Yau_2023_diazepam_rat_pbpk")),
                       probe, returnType = "data.frame")
 
-sf <- c(sf1 = kp$sf1[1], sf2 = kp$sf2[1],
-        sf3 = kp$sf3[1], sf4 = kp$sf4[1])
+sf <- c(sf_kpu_bone_brain_muscle_pancreas_other = kp$sf_kpu_bone_brain_muscle_pancreas_other[1], sf_kpu_kidney_spleen_liver = kp$sf_kpu_kidney_spleen_liver[1],
+        sf_kpu_skin_lung_gut_stomach_heart = kp$sf_kpu_skin_lung_gut_stomach_heart[1], sf_kpu_adipose = kp$sf_kpu_adipose[1])
 
 # Table S11, Model 3D column (Yau 2023 Appendix S1).
 s11_3d <- tibble::tribble(
   ~tissue,     ~published, ~scalar,
-  "lung",       38.3,      "sf3",
-  "gut",        58.8,      "sf3",
-  "pancreas",   94.8,      "sf1",
-  "liver",     353,        "sf2",
-  "bone",       41.6,      "sf1",
-  "brain",      87.2,      "sf1",
-  "heart",      26.1,      "sf3",
-  "kidney",    341,        "sf2",
-  "skin",       87.5,      "sf3",
-  "muscle",     29.6,      "sf1",
-  "adipose",    14.6,      "sf4",
-  "other",      29.6,      "sf1",
-  "spleen",    196,        "sf2"
+  "lung",       38.3,      "sf_kpu_skin_lung_gut_stomach_heart",
+  "gut",        58.8,      "sf_kpu_skin_lung_gut_stomach_heart",
+  "pancreas",   94.8,      "sf_kpu_bone_brain_muscle_pancreas_other",
+  "liver",     353,        "sf_kpu_kidney_spleen_liver",
+  "bone",       41.6,      "sf_kpu_bone_brain_muscle_pancreas_other",
+  "brain",      87.2,      "sf_kpu_bone_brain_muscle_pancreas_other",
+  "heart",      26.1,      "sf_kpu_skin_lung_gut_stomach_heart",
+  "kidney",    341,        "sf_kpu_kidney_spleen_liver",
+  "skin",       87.5,      "sf_kpu_skin_lung_gut_stomach_heart",
+  "muscle",     29.6,      "sf_kpu_bone_brain_muscle_pancreas_other",
+  "adipose",    14.6,      "sf_kpu_adipose",
+  "other",      29.6,      "sf_kpu_bone_brain_muscle_pancreas_other",
+  "spleen",    196,        "sf_kpu_kidney_spleen_liver"
 )
 
 s11_3d |>

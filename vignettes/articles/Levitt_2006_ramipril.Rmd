@@ -62,15 +62,15 @@ collects the key provenance in one place.
 
 | Equation / parameter | Value (default) | Source |
 |----------------------|-----------------|--------|
-| ACE binding `KN`, `KC`, `k-N`, `k-C` | 0.276, 0.039 nM; 0.0234, 0.00168 /min | Deddish 1996 (4 C, 300 mM NaCl); eq. 2 |
+| ACE binding `kd_ramiprilat_ace_n_site`, `kd_ramiprilat_ace_c_site`, `k-N`, `k-C` | 0.276, 0.039 nM; 0.0234, 0.00168 /min | Deddish 1996 (4 C, 300 mM NaCl); eq. 2 |
 | Two-site time-dependent binding | ODE | eq. 3 |
-| Albumin binding (56% bound in plasma) | `fwp` = 0.44 | eq. 4 / Eckert 1984; supplement I |
+| Albumin binding (56% bound in plasma) | `fu_plasma_ramiprilat` = 0.44 | eq. 4 / Eckert 1984; supplement I |
 | EC<->IC ramipril permeability | eq. 5 (fast-equilibrium limit) | eq. 5; Results (Ps standard..infinite equal) |
-| Liver/kidney ramipril metabolism | `Clint_L`=3.62, `Clint_K`=1.06 L/min, `FrL`=0.25 | Table 3 (average); eq. 6 |
+| Liver/kidney ramipril metabolism | `Clint_L`=3.62, `Clint_K`=1.06 L/min, `f_ramiprilat_formation_liver`=0.25 | Table 3 (average); eq. 6 |
 | Renal clearance of free ramiprilat | `Cl_unbound`=0.46 L/min | Table 2 (average); eq. 8-9 |
 | Plasma ACE | `ACEplasma`=1.81 nM | Table 2 (average) |
 | Liver/kidney ramiprilat `Ps` | `PsRtL`=0.011, `PsRtK`=0.00086 /min | Table 2 (average); eq. 5 |
-| Oral gamma absorption | `Aabs`=1745 nmol, `Tabs`=55.1 min, `aabs`=4.4 | Table 4 (average); eq. 10 |
+| Oral gamma absorption | `amt_absorbed_major_ramipril`=1745 nmol, `Tabs`=55.1 min, `shape_gamma_absorption`=4.4 | Table 4 (average); eq. 10 |
 | Direct intestinal ramiprilat | `ARabs`=130 nmol | Table 4 (average) |
 | Organ weights, EC water, flows, ACE tiss/plasma ratios | per-tissue literals in `model()` | Table 1 |
 | Total/intracellular tissue water, interstitial albumin ratios | per-tissue literals in `model()` | Levitt 2003 (PMC194216) Table 6 |

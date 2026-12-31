@@ -65,7 +65,7 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
   # suffixes for target states do not include a tumor or a lymph node.
   paper_specific_compartments <- c("target_tumor_total", "target_lnode_total")
   paper_specific_parameters <- c(
-    "dln",
+    "pow_fcrn_bound_fraction",
     "f_fcrn_base",
     "r0_lnode",
     "r0_tumor"
@@ -100,7 +100,7 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
     reflection_vascular <- 0.80; label("Tumor vascular reflection coefficient sigma_V (unitless)") # Table 1 row 'NSCLC [23]' sigma_V = 0.80
     r0_tumor <- 7; label("Baseline target concentration in the primary-tumor interstitium R01 (nM)") # Table 2 row 'NSCLC [23]' R01 = 7 nM
     r0_lnode <- 7; label("Baseline target concentration in the TDLN interstitium R02 (nM)") # Table 2 row 'NSCLC [23]' R02 = 7 nM
-    dln <- 21; label("Shape factor for the tumor-to-TDLN lymphatic distance in the FcRn-salvage fraction (unitless)") # Table 2 row 'NSCLC [23]' dln = 21; derivation in Appendix B
+    pow_fcrn_bound_fraction <- 21; label("Shape factor for the tumor-to-TDLN lymphatic distance in the FcRn-salvage fraction (unitless)") # Table 2 row 'NSCLC [23]' dln = 21; derivation in Appendix B
 
     # Antibody-specific literature parameters (Table 2 footnote references)
     kd <- fixed(0.43); label("Equilibrium dissociation constant of the antibody for its target Kd (nM)") # Table 2 row 'NSCLC [23]' Kd = 0.43 nM (literature, refs 30-32)
@@ -173,8 +173,8 @@ Salgado_2022_atezolizumab_nsclc_pbpk <- function() {
 
     # Fraction of antibody surviving lymphatic transit through FcRn salvage,
     # Eq. A10 (FcRnb1 leaving the tumor, FcRnb2 leaving the TDLN)
-    fcrnb_tumor <- f_fcrn_base + (fcrn / (cf_tumor + kd_fcrn + fcrn))^dln
-    fcrnb_lnode <- f_fcrn_base + (fcrn / (cf_lnode + kd_fcrn + fcrn))^dln
+    fcrnb_tumor <- f_fcrn_base + (fcrn / (cf_tumor + kd_fcrn + fcrn))^pow_fcrn_bound_fraction
+    fcrnb_lnode <- f_fcrn_base + (fcrn / (cf_lnode + kd_fcrn + fcrn))^pow_fcrn_bound_fraction
 
     # Eq. A1: plasma (single tumor / TDLN channel; the sum over channels
     # applies only when metastases are added)

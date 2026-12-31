@@ -95,7 +95,7 @@ tab_est <- tibble::tribble(
   "k_sr_tsh",       "K_SR_TSH",    "3.1",     "3.0947117",  "25.6",  "Table 1, Eq. 8; thyrosim_odes.jl p[50]",
   "hill_circ",      "n",           "5.68",    "5.6747738",  "10.1",  "Table 1, Eq. 9; thyrosim_odes.jl p[51]",
   "hill_sr_tsh",    "m",           "6.29",    "6.2908032",  "40.3",  "Table 1, Eq. 8; thyrosim_odes.jl p[52]",
-  "k_f4",           "Kf4",         "8.5",     "8.4983437",  "53.3",  "Table 1, Eq. 10; thyrosim_odes.jl p[53]",
+  "ic50_t3_t4_conversion_brain",           "Kf4",         "8.5",     "8.4983437",  "53.3",  "Table 1, Eq. 10; thyrosim_odes.jl p[53]",
   "hill_f4",        "l",           "14.4",    "14.366645",  "7.07",  "Table 1, Eq. 10; thyrosim_odes.jl p[54]",
   "bmi_m_ref",      "BMIMref",     "21.8",    "21.828544",  "4.58",  "Table 1, Eq. 5/7; thyrosim_odes.jl p[65]",
   "bmi_f_ref",      "BMIFref",     "23",      "22.990508",  "4.35",  "Table 1, Eq. 5/7; thyrosim_odes.jl p[66]",

@@ -143,7 +143,7 @@ structure and constants:
 | `lkp_heart` | per TKI | Table S7, observed Kp where reported, otherwise Kp_prediction |
 | `h_het` = IC50,2D / IC50,3D | per TKI | Table S8 and Eq. 21; 1 without an IC50,3D |
 | `cin` = Cc / MW x 1000 x fu x Kp x H | -- | Eqs. 17, 18, 21 |
-| `kinj`, `EC50inj`, `hill_inj`, `Cth`, `EC50MMP`, `EEC` | per TKI | Table 1 (`kinj` x 1e-2, 1/h) |
+| `k_injury_cardiomyocyte`, `EC50inj`, `hill_inj`, `Cth`, `EC50MMP`, `EEC` | per TKI | Table 1 (`k_injury_cardiomyocyte` x 1e-2, 1/h) |
 | `emax_inj` | 1 | Section 4.2.1 |
 | Injury and death chain | -- | Eqs. 1-8 |
 | `mtt_inj_stage`, `kin_mmp`, `kin_atp`, `n_atp` | 4.9 h, 0.96 1/h, 0.032 1/h, 0.8 | Sang 2024 Table I (DOX-TRZ fit), adopted per Section 4.2.4 |
@@ -170,16 +170,16 @@ per_drug <- dplyr::bind_rows(lapply(drugs, function(d) {
     ka = exp(theta_of(m, "lka")), Tlag = exp(theta_of(m, "ltlag")),
     F = exp(theta_of(m, "lfdepot")), fu = theta_of(m, "fu"),
     Kp = exp(theta_of(m, "lkp_heart")), H = theta_of(m, "h_het"),
-    kinj = exp(theta_of(m, "lkinj")), EC50inj = exp(theta_of(m, "lec50_inj")),
-    Cth = exp(theta_of(m, "lcth")), EC50MMP = exp(theta_of(m, "lec50_mmp")),
-    EEC = exp(theta_of(m, "leec"))
+    k_injury_cardiomyocyte = exp(theta_of(m, "lk_injury_cardiomyocyte")), EC50inj = exp(theta_of(m, "lec50_inj")),
+    Cth = exp(theta_of(m, "lconc_threshold_injury")), EC50MMP = exp(theta_of(m, "lec50_mmp")),
+    EEC = exp(theta_of(m, "lec50_contractile_force"))
   )
 }))
 per_drug |>
   dplyr::mutate(dplyr::across(where(is.numeric), ~ signif(.x, 3))) |>
   dplyr::rename(
     "TKI" = drug, "CL (L/h)" = CL, "Vc (L)" = Vc, "Q (L/h)" = Q, "Vp (L)" = Vp,
-    "ka (1/h)" = ka, "Tlag (h)" = Tlag, "kinj (1/h)" = kinj,
+    "ka (1/h)" = ka, "Tlag (h)" = Tlag, "kinj (1/h)" = k_injury_cardiomyocyte,
     "EC50inj (uM)" = EC50inj, "Cth (uM)" = Cth, "EC50MMP (uM)" = EC50MMP,
     "EEC (uM)" = EEC
   ) |>
@@ -602,8 +602,8 @@ translation to clinical incidence.
   (erlotinib, axitinib and crizotinib), so the value is approximate.
 * **`kout_MMP` and `kout_ATP`** are not printed; they equal `kin_MMP` and
   `kin_ATP` because Sang 2024 normalises the MMP and ATP baselines to 1.
-* **`kinj` unit.** Table 1 heads the column "kinj (uM) (x10^-2)"; because
-  `Einj` is dimensionless in Eq. 2, `kinj` is a rate constant and is encoded
+* **`k_injury_cardiomyocyte` unit.** Table 1 heads the column "kinj (uM) (x10^-2)"; because
+  `Einj` is dimensionless in Eq. 2, `k_injury_cardiomyocyte` is a rate constant and is encoded
   as the printed value x 1e-2 in 1/h.
 * **Imatinib H.** Table S8 prints IC50,3D 33 uM and IC50,2D 78.2 uM for
   imatinib, which gives H = 2.37 and a Table S1 effective concentration of

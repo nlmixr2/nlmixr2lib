@@ -117,8 +117,8 @@ structural equations, constants, and MAP-calibrated parameters in one place.
 |---|---|---|---|
 | `mw_apoa1` | `28500` | `g/mol` | Table 3 (`m_A`); `ODE_LMK_Model.m` (`massApoAI`) |
 | `mw_fc` | `386` | `g/mol` | Table 3 (`m_C`); `ODE_LMK_Model.m` (`massFC`) |
-| `v_ce` | `1068` | `(0.1 nm)^3` (Angstrom^3) | Table 3 (`V_CE`); `ODE_LMK_Model.m` (`VCE`) |
-| `v_tg` | `1556` | `(0.1 nm)^3` (Angstrom^3) | Table 3 (`V_TG`); `ODE_LMK_Model.m` (`VTG`) |
+| `molecular_volume_cholesteryl_ester` | `1068` | `(0.1 nm)^3` (Angstrom^3) | Table 3 (`V_CE`); `ODE_LMK_Model.m` (`VCE`) |
+| `molecular_volume_triglyceride` | `1556` | `(0.1 nm)^3` (Angstrom^3) | Table 3 (`V_TG`); `ODE_LMK_Model.m` (`VTG`) |
 | `t_surf` | `20.2` | `0.1 nm` (Angstrom) | Table 3 (`t`); `ODE_LMK_Model.m` (`20.2`) |
 | `r_tg_ce` | `0.13` | `unitless` | Methods p. 13 (`TG/CE = 0.13`); `ODE_LMK_Model.m` (`nominalTGtoCERatio`) |
 | `area_fc` | `39.1` | `(0.1 nm)^2` (Angstrom^2) | Methods Eq. 11 (`A_C`); `ODE_LMK_Model.m` (`AC`) |
@@ -153,7 +153,7 @@ get_val <- function(nm, is_log = TRUE) {
 param_cmp <- tibble::tribble(
   ~ini_name, ~paper_symbol, ~units, ~table5_posterior, ~table5_sd, ~matlab_s1, ~is_log, ~source_note,
   "lstoichiometry_fc_apoa1",      "stoichiometry_fc_apoa1",        "unitless",     10.17,   2.19,   10.17,              TRUE,  "Table 5; run_LMK_Model.m param(1)",
-  "lr_in",       "r_in^lp",      "mg/dL/day",    28.46,   1.13,   28.459157,          TRUE,  "Table 5; run_LMK_Model.m param(2)",
+  "lksyn_apoa1",       "r_in^lp",      "mg/dL/day",    28.46,   1.13,   28.459157,          TRUE,  "Table 5; run_LMK_Model.m param(2)",
   "lk_holo_c",   "k_holo^c",     "1/day",        0.13,    0.022,  0.13435245,         TRUE,  "Table 5; run_LMK_Model.m param(3)",
   "lk_abca1",    "k_ABCA1",      "1/day",        95.18,   15.73,  95.17932912596007,  TRUE,  "Table 5; run_LMK_Model.m param(4)",
   "lk_kidney",   "k_kidney",     "1/day",        2.42,    0.78,   2.418164310790759,  TRUE,  "Table 5; run_LMK_Model.m param(5)",
@@ -162,7 +162,7 @@ param_cmp <- tibble::tribble(
   "lk_srb1",     "k_SRB1^HDL",   "1/day",        0.60,    0.08,   0.595601042179105,  TRUE,  "Table 5; run_LMK_Model.m param(8)",
   "lr_in_vldl",  "r_in^VLDL",    "mg/dL/day",    1.50,    0.45,   1.504162679013121,  TRUE,  "Table 5; run_LMK_Model.m param(9)",
   "lk_out_vldl", "k_out^VLDL",   "1/day",        1.30,    0.35,   1.297809662065914,  TRUE,  "Table 5; run_LMK_Model.m param(10)",
-  "lk_vl",       "k_VL",         "1/day",        7.70,    0.84,   7.7032,             TRUE,  "Table 5; run_LMK_Model.m param(11)",
+  "lk_ce_vldl_ce_ldl",       "k_VL",         "1/day",        7.70,    0.84,   7.7032,             TRUE,  "Table 5; run_LMK_Model.m param(11)",
   "lk_cetp_lh",  "k_LH^CETP",    "1/day",        2.89,    0.34,   2.88450252517575,   TRUE,  "Table 5; run_LMK_Model.m param(12)",
   "lk_cetp_hl",  "k_HL^CETP",    "1/day",        6.92,    0.81,   6.923659948740105,  TRUE,  "Table 5; run_LMK_Model.m param(13)",
   "lk_out_ldl",  "k_out^LDL",    "1/day",        0.64,    0.07,   0.644091339983471,  TRUE,  "Table 5; run_LMK_Model.m param(14)",
@@ -309,7 +309,7 @@ to within `1e-9`.
 ```{r mass-balance}
 th <- ui$theta
 stoichiometry_fc_apoa1      <- exp(th["lstoichiometry_fc_apoa1"])
-r_in       <- exp(th["lr_in"])
+ksyn_apoa1       <- exp(th["lksyn_apoa1"])
 k_holo_c   <- exp(th["lk_holo_c"])
 k_holo_l   <- th["k_holo_l"]
 k_abca1    <- exp(th["lk_abca1"])
@@ -319,7 +319,7 @@ k_cetp_hv  <- exp(th["lk_cetp_hv"])
 k_srb1     <- exp(th["lk_srb1"])
 r_in_vldl  <- exp(th["lr_in_vldl"])
 k_out_vldl <- exp(th["lk_out_vldl"])
-k_vl       <- exp(th["lk_vl"])
+k_ce_vldl_ce_ldl       <- exp(th["lk_ce_vldl_ce_ldl"])
 k_cetp_lh  <- exp(th["lk_cetp_lh"])
 k_cetp_hl  <- exp(th["lk_cetp_hl"])
 k_out_ldl  <- exp(th["lk_out_ldl"])
@@ -338,7 +338,7 @@ mb <- tibble::tribble(
   (1 / n_nascent) * k_abca1 * (s$a_lp / mw_apoa1) / (1 + slope_hdl_fusion * s$n_alpha),
   k_holo_ss * s$n_alpha,
   "a_lp",     "mg/dL/day",
-  r_in + s$remodel_flux,
+  ksyn_apoa1 + s$remodel_flux,
   (k_abca1 + k_kidney) * s$a_lp,
   "a_alpha",  "mg/dL/day",
   k_abca1 * s$a_lp,
@@ -347,18 +347,18 @@ mb <- tibble::tribble(
   stoichiometry_fc_apoa1 * (mw_fc / mw_apoa1) * k_abca1 * s$a_lp + k_cetp_lh * s$ce_ldl,
   (k_cetp_hv + k_cetp_hl + k_srb1 + k_holo_ss) * s$ce_alpha,
   "ce_ldl",   "mg/dL/day",
-  k_vl * s$ce_vldl + k_cetp_hl * s$ce_alpha,
+  k_ce_vldl_ce_ldl * s$ce_vldl + k_cetp_hl * s$ce_alpha,
   (k_cetp_lh + k_out_ldl) * s$ce_ldl,
   "ce_vldl",  "mg/dL/day",
   r_in_vldl + k_cetp_hv * s$ce_alpha,
-  (k_vl + k_out_vldl) * s$ce_vldl
+  (k_ce_vldl_ce_ldl + k_out_vldl) * s$ce_vldl
 ) |>
   dplyr::mutate(Net = Influx - Outflux)
 
 stopifnot(all(abs(mb$Net) < 1e-9))
 
 # Whole-system ApoA-I mass balance: r_in = k_kidney * a_lp + k_holo * a_alpha
-apoa1_in  <- r_in
+apoa1_in  <- ksyn_apoa1
 apoa1_out <- k_kidney * s$a_lp + k_holo_ss * s$a_alpha
 stopifnot(abs(apoa1_in - apoa1_out) < 1e-9)
 
@@ -377,7 +377,7 @@ mb |>
 ```
 
 Note also the global plasma conservation laws at steady state:
-- Total ApoA-I input `r_in` = `r round(apoa1_in, 4)` mg/dL/day equals renal
+- Total ApoA-I input `ksyn_apoa1` = `r round(apoa1_in, 4)` mg/dL/day equals renal
   clearance (`k_kidney * a_lp` = `r round(k_kidney * s$a_lp, 4)` mg/dL/day,
   `r round(100 * k_kidney * s$a_lp / apoa1_in, 1)`%) plus alpha-HDL
   holo-particle uptake (`k_holo * a_alpha` = `r round(k_holo_ss * s$a_alpha, 4)`
@@ -397,7 +397,7 @@ without ad-hoc scaling factors (note `1 g/mol = 1 mg/mmol` and `1 L = 10 dL`,
 |---|---|---|---|
 | `d/dt(n_alpha)` | `(1/2) * k_abca1 * (a_lp / mw_apoa1) / (1 + k_f * n_alpha)` | `(1/day) * [(mg/dL) / (mg/mmol)] / [1 + (dL/mmol)*(mmol/dL)]` | `mmol/dL/day` |
 | `d/dt(n_alpha)` | `k_holo * n_alpha` | `(1/day) * (mmol/dL)` | `mmol/dL/day` |
-| `d/dt(a_lp)` | `r_in`, `k_abca1 * a_lp`, `k_kidney * a_lp`, `k_dissoc * f_remodel` | `mg/dL/day`, `(1/day)*(mg/dL)` | `mg/dL/day` |
+| `d/dt(a_lp)` | `ksyn_apoa1`, `k_abca1 * a_lp`, `k_kidney * a_lp`, `k_dissoc * f_remodel` | `mg/dL/day`, `(1/day)*(mg/dL)` | `mg/dL/day` |
 | `d/dt(a_alpha)` | `k_abca1 * a_lp`, `k_dissoc * f_remodel`, `k_holo * a_alpha` | `(1/day) * (mg/dL)` | `mg/dL/day` |
 | `d/dt(ce_alpha)` | `gamma * (mw_fc / mw_apoa1) * k_abca1 * a_lp` | `(1) * [(g/mol)/(g/mol)] * (1/day) * (mg/dL)` | `mg/dL/day` |
 | `d/dt(ce_alpha)` | `k_cetp_lh * ce_ldl`, `(k_cetp_hv + k_cetp_hl + k_srb1 + k_holo) * ce_alpha` | `(1/day) * (mg/dL)` | `mg/dL/day` |
@@ -699,8 +699,8 @@ set.seed(2014)
 n_vp <- 200L
 
 pos_params <- c(
-  "lstoichiometry_fc_apoa1", "lr_in", "lk_holo_c", "lk_abca1", "lk_kidney", "lk_dissoc",
-  "lk_cetp_hv", "lk_srb1", "lr_in_vldl", "lk_out_vldl", "lk_vl",
+  "lstoichiometry_fc_apoa1", "lksyn_apoa1", "lk_holo_c", "lk_abca1", "lk_kidney", "lk_dissoc",
+  "lk_cetp_hv", "lk_srb1", "lr_in_vldl", "lk_out_vldl", "lk_ce_vldl_ce_ldl",
   "lk_cetp_lh", "lk_cetp_hl", "lk_out_ldl", "lslope_hdl_fusion"
 )
 

@@ -41,7 +41,6 @@ Schindler_2017_likert_pain <- function() {
     "logitstep_ge7",
     "logitstep_ge8",
     "logitstep_ge9",
-    "lmet0",
     "slopemet"
   )
 
@@ -176,7 +175,7 @@ Schindler_2017_likert_pain <- function() {
     # description and the 1/week unit on SlopeMET; the exact functional
     # form is documented in vignette Errata since the paper's Eq. 13
     # gives Pss but does not print MET(t) explicitly).
-    lmet0    <- log(10.8);  label("Log baseline MET at t = 0; Table III MET_0 = 10.8 h (h)")   # Table III MET_0 = 10.8 h (RSE 7.6%)
+    lrbase_time_constant_equilibration    <- log(10.8);  label("Log baseline MET at t = 0; Table III MET_0 = 10.8 h (h)")   # Table III MET_0 = 10.8 h (RSE 7.6%)
     slopemet <- 0.740;      label("SlopeMET; fractional slope of the linear MET(t) (1/week)")  # Table III SlopeMET = 0.740 week^-1 (RSE 22%)
 
     # Predictor slopes (Eq. 13). theta_time is per week; theta_ace is
@@ -192,7 +191,7 @@ Schindler_2017_likert_pain <- function() {
     # model() to bypass rxode2's mu-reference syntax parser.
     # ---------------------------------------------------------------------
     etalogit_grade_ge1     ~ 10.1761   # SD 3.19  -> var 10.176; additive BSV on alpha_1        (Table III omega_alpha_1 = 3.19, RSE 4.6%)
-    etalmet0      ~  0.7762   # SD 0.881 -> var 0.7762; exponential BSV on MET_0       (Table III omega_MET0 = 0.881, RSE 6.8%)
+    etalrbase_time_constant_equilibration      ~  0.7762   # SD 0.881 -> var 0.7762; exponential BSV on MET_0       (Table III omega_MET0 = 0.881, RSE 6.8%)
     etaslope_time ~  0.0581   # SD 0.241 -> var 0.0581; additive BSV on theta_time     (Table III omega_theta_time = 0.241, RSE 4.9%)
     etaslopemet   ~  4.6225   # SD 2.15  -> var 4.6225; exponential BSV on SlopeMET    (Table III omega_SlopeMET = 2.15, RSE 7.7%)
 
@@ -216,7 +215,7 @@ Schindler_2017_likert_pain <- function() {
     #    mu-reference syntax parser.
     logit_grade_ge1_ind      <- logit_grade_ge1     + etalogit_grade_ge1
     theta_time_ind  <- slope_time + etaslope_time
-    met0_ind        <- exp(lmet0  + etalmet0)
+    met0_ind        <- exp(lrbase_time_constant_equilibration  + etalrbase_time_constant_equilibration)
     slopemet_ind    <- slopemet   * exp(etaslopemet)
 
     # 4. Steady-state cumulative probabilities (Eq. 13); cumulative

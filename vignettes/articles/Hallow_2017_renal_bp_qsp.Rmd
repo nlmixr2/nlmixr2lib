@@ -109,7 +109,7 @@ authors' `t = 0..100000` simulation grid in Supplement 4.
 | `blood_volume` | `L` | `water_intake` (`L/min`) `- urine_flow_rate` (`L/min`) `+ q_water` (`L^2/(mEq*min)`) `* dC_Na` (`mEq/L`) | Consistent (`L/min`) |
 | `ecf_volume` | `L` | `q_water` (`L^2/(mEq*min)`) `* (ecf_na - na)` (`mEq/L`) | Consistent (`L/min`) |
 | `sodium_blood` | `mEq` | `na_intake_rate` (`mEq/min`) `- na_excretion_via_urine` (`mEq/min`) `+ q_na` (`L/min`) `* dC_Na` (`mEq/L`) | Consistent (`mEq/min`) |
-| `sodium_ecf` | `mEq` | `q_na` (`L/min`) `* (na - ecf_na)` (`mEq/L`) | Consistent (`mEq/min`) |
+| `sodium_ecf` | `mEq` | `q_sodium_blood_ecf` (`L/min`) `* (na - ecf_na)` (`mEq/L`) | Consistent (`mEq/min`) |
 | `ang1`, `ang2`, `at1_ang2_bound`, `at2_ang2_bound` | `fmol/mL` | Production and first-order clearance rates in `1/h` (from `AngI_half_life`, `ACE`, `CAT1`, etc. in hours) | **Mixed time unit in source code**: rates are in `1/h` while `t` is in `min` (60x faster relaxation; identical steady state; preserved verbatim) |
 | `prc` | `pg/mL` | `renin_secretion_rate - prc * (log(2)/renin_half_life)` (`pg/(mL*h)`) | **Mixed time unit in source code** (`1/h` on `min` axis; identical steady state; preserved verbatim) |
 | `serum_creatinine` | `mg*L/dL` (`10 mg`) | `creatinine_synthesis_rate` (`mg/min`) `- gfr_ml_min * 0.01 * (serum_creatinine / blood_volume)` (`mg/min`) | **Factor-of-10 pool scale in source code**: `serum_creatinine(0) = 0.92 mg/dL * 5 L = 4.6 mg*L/dL` (46 mg) while fluxes are in `mg/min` (10x faster equilibration; identical steady-state `scr = 0.927 mg/dL`; preserved verbatim) |

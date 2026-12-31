@@ -94,7 +94,7 @@ table below collects them.
 | `kcat` | 0.0011 1/s | 0.0011 1/s | Table 1 (Fixed) |
 | `koff` | 0.2589 1/s | 0.2589 1/s | Table 1 (Fixed) |
 | `kprod` bilirubin production | Variable | Variable | Table 1; derived from the baseline (below) |
-| `ktbg` background translation | not reported | not reported | Supplementary model files, reaction (8); fixed to 0 |
+| `ksyn_ugt1a1_endogenous` background translation | not reported | not reported | Supplementary model files, reaction (8); fixed to 0 |
 | `ksynhigh`, `kelSbil` | not reported | not reported | Supplementary model files, reactions (15)-(16); fixed to 0 |
 | Plasma volume `Vc` | 0.0078 L | 3.0 L | Supplementary model files, `% Compartments` |
 | Baseline total bilirubin | 455 nmol | 1.026E+06 nmol (20 mg/dL) | Figure 2A / Figure 5, digitized |
@@ -119,7 +119,7 @@ supplement.
 | 4 | `lnp_endosome` -> 0 | `kdeg_lnp_endosome` |
 | 5 | `lnp_endosome` -> `mrna_cyto` | `k_lnp_endosome_mrna_cyto` |
 | 7 | `mrna_cyto` -> 0 | `dmRNA` |
-| 8 | 0 -> `ugt_cyto` | `ktbg` (fixed to 0) |
+| 8 | 0 -> `ugt_cyto` | `ksyn_ugt1a1_endogenous` (fixed to 0) |
 | 9 | `mrna_cyto` -> `mrna_cyto` + `ugt_cyto` | `ksyn_ugt1a1` |
 | 10 | `ugt_cyto` -> 0; `bil_ugt` -> `bil` | `dUGTc` |
 | 11 | `ugt_cyto` + `bil` <-> `bil_ugt` | `kon`/`koff` |
@@ -176,7 +176,7 @@ levels in the modeled individual or group". Both model files therefore take the
 **pre-dose steady-state total bilirubin** as the input parameter
 (`bl_bilirubin`, in nmol) and derive `kprod` inside `model()`.
 
-Before dosing there is no UGT1A1 (`ktbg` is fixed to 0, because both CN1 and the
+Before dosing there is no UGT1A1 (`ksyn_ugt1a1_endogenous` is fixed to 0, because both CN1 and the
 Gunn rat are defined by the absence of UGT1A1 activity), so the only bilirubin
 species present is the unconjugated form and
 
@@ -687,9 +687,9 @@ table, figure or sentence of the paper or its supplement. All three are encoded
 as `fixed(0)`, which is the documented convention for an unreported parameter,
 and each is overridable:
 
-* **`ktbg`, endogenous background UGT1A1 translation** (reaction 8). Fixed to 0.
+* **`ksyn_ugt1a1_endogenous`, endogenous background UGT1A1 translation** (reaction 8). Fixed to 0.
   This is a derivation rather than a guess: both CN1 and the Gunn rat are
-  defined by the absence of UGT1A1 activity, and any non-zero `ktbg` would
+  defined by the absence of UGT1A1 activity, and any non-zero `ksyn_ugt1a1_endogenous` would
   conjugate bilirubin before dosing, contradicting Table 1's own rule that
   `kprod` reproduces a steady state governed by `kclearBil` alone.
 * **`ksynhigh` and `kelSbil`, the time-varying bilirubin-production surge**

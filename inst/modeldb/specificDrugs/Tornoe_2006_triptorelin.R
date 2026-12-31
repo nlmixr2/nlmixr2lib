@@ -28,28 +28,17 @@ Tornoe_2006_triptorelin <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ng/mL")
 
   paper_specific_compartments <- c("feedback", "lhpool", "lh", "testosterone")
-  paper_specific_parameters <- c(
-    "lkef",
-    "logitfburst",
-    "lksc1",
-    "lksc2",
-    "lkelh",
-    "lketet",
-    "llmax",
-    "ll50",
-    "lhbase",
-    "ltbase"
-  )
+  paper_specific_parameters <- c("logitfburst", "lk_depot_transit1", "lketet", "lhbase", "ltbase")
 
   paper_specific_etas <- c(
-    "etalksc1",
-    "etalksc2",
+    "etalk_depot_transit1",
+    "etalk_transit1_central",
     "etalogitfburst",
     "etalkrel",
     "etalec50",
-    "etalkef",
-    "etallmax",
-    "etall50"
+    "etalkel_feedback",
+    "etalemax_lh",
+    "etalec50_lh"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -112,8 +101,8 @@ Tornoe_2006_triptorelin <- function() {
     # SC absorption: ksc,1 = ln(2) / t_1/2,sc,1, ksc,2 = ln(2) / t_1/2,sc,2.
     # Table 3 t_1/2,sc,1 = 11.3 d -> ksc,1 = 0.002556 1/h
     # Table 3 t_1/2,sc,2 = 7.92 d -> ksc,2 = 0.003647 1/h
-    lksc1  <- log(0.002556); label("SC absorption rate ksc,1 (1/h)")                                # Table 3: t_1/2,sc,1 = 11.3 d (RSE 9.78%)
-    lksc2  <- log(0.003647); label("SC absorption rate ksc,2 (1/h)")                                # Table 3: t_1/2,sc,2 = 7.92 d (RSE 17.9%)
+    lk_depot_transit1  <- log(0.002556); label("SC absorption rate ksc,1 (1/h)")                                # Table 3: t_1/2,sc,1 = 11.3 d (RSE 9.78%)
+    lk_transit1_central  <- log(0.003647); label("SC absorption rate ksc,2 (1/h)")                                # Table 3: t_1/2,sc,2 = 7.92 d (RSE 17.9%)
 
     # Burst input: fraction Fr of dose released as zero-order infusion
     # of duration trel into central. Fr is logit-transformed per the
@@ -134,18 +123,18 @@ Tornoe_2006_triptorelin <- function() {
     # *negatively* modulated by the feedback compartment for the GnRH
     # agonist via H5(F) = H6(F) = F^-1.
     # ----------------------------------------------------------------
-    lkelh   <- log(0.0082) ; label("LH elimination rate constant ke,LH; triptorelin-specific (1/h)") # Table 4: ke,LH* = 0.0082 (RSE 1.56%)
+    lkel_lh   <- log(0.0082) ; label("LH elimination rate constant ke,LH; triptorelin-specific (1/h)") # Table 4: ke,LH* = 0.0082 (RSE 1.56%)
     lkrel   <- log(0.00241); label("LH pool release rate constant krel,LH (1/h)")                    # Table 4: krel,LH = 0.00241 (RSE 6.36%)
     lemax   <- log(1330)   ; label("Maximal triptorelin stimulation of LH pool release Emax (unitless)") # Table 4: Emax = 1330 (RSE 8.58%)
     lec50   <- log(0.047)  ; label("Potency of triptorelin stimulation of LH pool release EC50 (ng/mL)") # Table 4: EC50 = 0.047 (RSE 5.53%)
     lhill  <- log(4.87)   ; label("Sigmoidicity of triptorelin stimulation gamma (unitless)")       # Table 4: gamma = 4.87 (RSE 3.69%)
 
-    lkef    <- log(0.00107); label("Feedback compartment elimination ke,F; triptorelin-specific (1/h)") # Table 4: ke,F* = 0.00107 (RSE 8.26%)
+    lkel_feedback    <- log(0.00107); label("Feedback compartment elimination ke,F; triptorelin-specific (1/h)") # Table 4: ke,F* = 0.00107 (RSE 8.26%)
     lpow_feedback <- log(8.26)   ; label("Feedback-stimulation exponent lambda; triptorelin-specific (unitless)") # Table 4: lambda* = 8.26 (RSE 3.65%)
 
     lketet  <- log(0.0901) ; label("Testosterone elimination rate constant ke,Te (1/h)")             # Table 4: ke,Te = 0.0901 (RSE 2.72%)
-    llmax   <- log(77.5)   ; label("Maximal LH stimulation of testosterone secretion Lmax (unitless)") # Table 4: Lmax = 77.5 (RSE 3.51%)
-    ll50    <- log(5.18)   ; label("LH concentration producing half-maximal testosterone stimulation L50 (IU/L)") # Table 4: L50 = 5.18 (RSE 2.98%)
+    lemax_lh   <- log(77.5)   ; label("Maximal LH stimulation of testosterone secretion Lmax (unitless)") # Table 4: Lmax = 77.5 (RSE 3.51%)
+    lec50_lh    <- log(5.18)   ; label("LH concentration producing half-maximal testosterone stimulation L50 (IU/L)") # Table 4: L50 = 5.18 (RSE 2.98%)
     lhill_lh  <- log(1.9)    ; label("Sigmoidicity of LH-to-testosterone stimulation kappa (unitless)") # Table 4: kappa = 1.9 (RSE 0.836%)
 
     lhbase  <- log(4.76)   ; label("Baseline LH concentration LH_base; triptorelin-specific (IU/L)") # Table 4: LH_base* = 4.76 (RSE 1.80%)
@@ -159,15 +148,15 @@ Tornoe_2006_triptorelin <- function() {
     # ----------------------------------------------------------------
     etalcl     ~ log(1 + 0.216^2)  # Table 3 IIV CL/F CV 21.6% (RSE 10.4)
     etalvc     ~ log(1 + 0.329^2)  # Table 3 IIV Vc/F CV 32.9% (RSE 14.1)
-    etalksc1   ~ log(1 + 0.340^2)  # Table 3 IIV t_1/2,sc,1 CV 34.0% (RSE 21.3); same on log-rate
-    etalksc2   ~ log(1 + 0.616^2)  # Table 3 IIV t_1/2,sc,2 CV 61.6% (RSE 25.2); same on log-rate
+    etalk_depot_transit1   ~ log(1 + 0.340^2)  # Table 3 IIV t_1/2,sc,1 CV 34.0% (RSE 21.3); same on log-rate
+    etalk_transit1_central   ~ log(1 + 0.616^2)  # Table 3 IIV t_1/2,sc,2 CV 61.6% (RSE 25.2); same on log-rate
     etalogitfburst ~ (0.0660 / (1 - 0.605))^2  # Table 3 IIV Fr CV 6.60% (RSE 27.6) on logit scale
 
     etalkrel   ~ log(1 + 0.834^2)  # Table 4 IIV krel,LH CV 83.4% (RSE 3.25)
     etalec50   ~ log(1 + 0.327^2)  # Table 4 IIV EC50    CV 32.7% (RSE 13.4)
-    etalkef    ~ log(1 + 0.591^2)  # Table 4 IIV ke,F    CV 59.1% (RSE 4.69)
-    etallmax   ~ log(1 + 0.517^2)  # Table 4 IIV Lmax    CV 51.7% (RSE 6.24)
-    etall50    ~ log(1 + 0.460^2)  # Table 4 IIV L50     CV 46.0% (RSE 5.42)
+    etalkel_feedback    ~ log(1 + 0.591^2)  # Table 4 IIV ke,F    CV 59.1% (RSE 4.69)
+    etalemax_lh   ~ log(1 + 0.517^2)  # Table 4 IIV Lmax    CV 51.7% (RSE 6.24)
+    etalec50_lh    ~ log(1 + 0.460^2)  # Table 4 IIV L50     CV 46.0% (RSE 5.42)
 
     # ----------------------------------------------------------------
     # Residual error: proportional ("constant CV") on the untransformed
@@ -187,8 +176,8 @@ Tornoe_2006_triptorelin <- function() {
     vc    <- exp(lvc + etalvc)
     q     <- exp(lq)
     vp    <- exp(lvp)
-    ksc1  <- exp(lksc1 + etalksc1)
-    ksc2  <- exp(lksc2 + etalksc2)
+    k_depot_transit1  <- exp(lk_depot_transit1 + etalk_depot_transit1)
+    k_transit1_central  <- exp(lk_transit1_central + etalk_transit1_central)
     fr    <- expit(logitfburst + etalogitfburst)
     d1  <- exp(ld1)
 
@@ -201,16 +190,16 @@ Tornoe_2006_triptorelin <- function() {
     # 2. Individual PD parameters (triptorelin-study-specific values
     #    plus shared structural PD parameters)
     # ----------------------------------------------------------------
-    kelh    <- exp(lkelh)
+    kel_lh    <- exp(lkel_lh)
     krel    <- exp(lkrel + etalkrel)
     emax    <- exp(lemax)
     ec50    <- exp(lec50 + etalec50)
     hill   <- exp(lhill)
-    kef     <- exp(lkef  + etalkef)
+    kel_feedback     <- exp(lkel_feedback  + etalkel_feedback)
     pow_feedback  <- exp(lpow_feedback)
     ketet   <- exp(lketet)
-    lmax    <- exp(llmax + etallmax)
-    l50     <- exp(ll50  + etall50)
+    emax_lh    <- exp(lemax_lh + etalemax_lh)
+    ec50_lh     <- exp(lec50_lh  + etalec50_lh)
     hill_lh   <- exp(lhill_lh)
     lhbasei <- exp(lhbase)
     tbasei  <- exp(ltbase)
@@ -222,9 +211,9 @@ Tornoe_2006_triptorelin <- function() {
     #   beta_Te = ke,Te * Te_base
     #             / (1 + Lmax * LH_base^kappa
     #                   / (L50^kappa + LH_base^kappa))
-    bf    <- kef
-    blh   <- kelh * lhbasei
-    h3_ss <- lmax * lhbasei^hill_lh / (l50^hill_lh + lhbasei^hill_lh)
+    bf    <- kel_feedback
+    blh   <- kel_lh * lhbasei
+    h3_ss <- emax_lh * lhbasei^hill_lh / (ec50_lh^hill_lh + lhbasei^hill_lh)
     bte   <- ketet * tbasei / (1 + h3_ss)
 
     # ----------------------------------------------------------------
@@ -235,9 +224,9 @@ Tornoe_2006_triptorelin <- function() {
     #      dur(central) = trel giving a zero-order Fr*Dose burst over
     #      trel hours).
     # ----------------------------------------------------------------
-    d/dt(depot)       <- -ksc1 * depot
-    d/dt(transit1)    <-  ksc1 * depot - ksc2 * transit1
-    d/dt(central)     <-  ksc2 * transit1 - kel * central -
+    d/dt(depot)       <- -k_depot_transit1 * depot
+    d/dt(transit1)    <-  k_depot_transit1 * depot - k_transit1_central * transit1
+    d/dt(central)     <-  k_transit1_central * transit1 - kel * central -
                           k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
@@ -261,15 +250,15 @@ Tornoe_2006_triptorelin <- function() {
     lh_pos      <- max(lh, 0)
     te_rel_pos  <- max(testosterone / tbasei, 0)
     h1      <- emax * cp_trip_pos^hill / (ec50^hill + cp_trip_pos^hill)
-    h3      <- lmax * lh_pos^hill_lh / (l50^hill_lh + lh_pos^hill_lh)
+    h3      <- emax_lh * lh_pos^hill_lh / (ec50_lh^hill_lh + lh_pos^hill_lh)
     h4      <- te_rel_pos^pow_feedback
     h5_f    <- 1 / feedback
     h6_f    <- 1 / feedback
 
-    d/dt(feedback)     <-  bf  * h4 - kef * feedback
+    d/dt(feedback)     <-  bf  * h4 - kel_feedback * feedback
     d/dt(lhpool)       <-  blh * h5_f -
                            krel * lhpool * (1 + h1) * h6_f
-    d/dt(lh)           <-  krel * lhpool * (1 + h1) * h6_f - kelh * lh
+    d/dt(lh)           <-  krel * lhpool * (1 + h1) * h6_f - kel_lh * lh
     d/dt(testosterone) <-  bte * (1 + h3) - ketet * testosterone
 
     # Steady-state initial conditions (Tornoe 2007 Results):

@@ -213,8 +213,8 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     sa_dt <- fixed(2073.45115); label("Distal tubule surface area (cm^2)") # ReabIVIVE_Freab.m
     sa_cd <- fixed(453.48631793); label("Collecting duct surface area (cm^2)") # ReabIVIVE_Freab.m
     q_loh <- fixed(35); label("Filtrate flow in the loop of Henle, healthy (mL/min)") # ReabIVIVE_Freab.m
-    q_dt <- fixed(17.8); label("Filtrate flow in the distal tubule, healthy (mL/min)") # ReabIVIVE_Freab.m
-    q_cd <- fixed(6.3); label("Filtrate flow in the collecting duct, healthy (mL/min)") # ReabIVIVE_Freab.m
+    q_distal_tubule <- fixed(17.8); label("Filtrate flow in the distal tubule, healthy (mL/min)") # ReabIVIVE_Freab.m
+    q_collecting_duct <- fixed(6.3); label("Filtrate flow in the collecting duct, healthy (mL/min)") # ReabIVIVE_Freab.m
 
     # Creatinine synthesis rate regression (Bjornsson 1979): (C0 - C1 * Age) * WT / 24
     rsyn_c0_male <- fixed(27); label("Creatinine synthesis intercept, men (mg/kg/day)") # Eq S5 C0 = 27 for male
@@ -328,8 +328,8 @@ Takita_2020_creatinine_uptakeOCT2 <- function() {
     clint_dt <- papp_creatinine / 1e6 * 60 * sa_dt
     clint_cd <- papp_creatinine / 1e6 * 60 * sa_cd
     f_reab_dt <- 1 - (1 - clint_loh / (clint_loh + q_loh)) *
-      (1 - clint_dt / (clint_dt + q_dt)) *
-      (1 - clint_cd / (clint_cd + q_cd))
+      (1 - clint_dt / (clint_dt + q_distal_tubule)) *
+      (1 - clint_cd / (clint_cd + q_collecting_duct))
 
     # --- Transporter clearances in CKD, non-INH scenario (Eqs S9-S11) ---
     clint_oat2 <- clint_oat2_healthy * gfr_rel * (fx_oat2_slope * gfr_rel + fx_oat2_int)

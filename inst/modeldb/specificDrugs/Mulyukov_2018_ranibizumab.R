@@ -13,7 +13,7 @@ Mulyukov_2018_ranibizumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ldemax0", "lgss", "lvvit", "lemaxss", "lkemax", "g0res")
+  paper_specific_parameters <- c("ldemax0", "lbcva_steady_state", "lemaxss", "lkemax", "g0res")
 
   compartmentData <- list(
     central = list(analyte = "ranibizumab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -68,7 +68,7 @@ Mulyukov_2018_ranibizumab <- function() {
     # paragraph above Eq. 1).
     # ------------------------------------------------------------------------
     lkel  <- fixed(log(0.077));   label("Vitreous elimination rate constant kel (1/day)")               # Mulyukov 2018 Table 2: k_elim 0.077/day (t1/2 = 9 days), fixed
-    lvvit <- fixed(log(0.004));   label("Vitreous volume of distribution (L)")                          # Mulyukov 2018 Methods (Model development): vitreous volume 4 mL = 0.004 L, fixed
+    lv_vitreous <- fixed(log(0.004));   label("Vitreous volume of distribution (L)")                          # Mulyukov 2018 Methods (Model development): vitreous volume 4 mL = 0.004 L, fixed
 
     # ------------------------------------------------------------------------
     # SCORE_BCVA indirect-response PD model (Mulyukov 2018 Eq. 1, Table 2).
@@ -76,7 +76,7 @@ Mulyukov_2018_ranibizumab <- function() {
     # after Eq. 1). With no treatment, the SCORE_BCVA state decays from the observed
     # baseline g0 toward g_ss at rate kout.
     # ------------------------------------------------------------------------
-    lgss       <- log(11);          label("Equilibrium SCORE_BCVA under natural disease progression g_ss; ETDRS letters (unitless)")  # Mulyukov 2018 Table 2: g_ss 11 letters (RSE 5%)
+    lbcva_steady_state       <- log(11);          label("Equilibrium SCORE_BCVA under natural disease progression g_ss; ETDRS letters (unitless)")  # Mulyukov 2018 Table 2: g_ss 11 letters (RSE 5%)
     lkout      <- log(0.19 / 365.25); label("SCORE_BCVA deterioration rate constant kout (1/day)")                          # Mulyukov 2018 Table 2: k_out 0.19/year (t1/2 = 3.6 years); converted to 1/day by /365.25
     lemaxss    <- log(6.1);         label("Steady-state maximum drug effect emax_ss on SCORE_BCVA kin (unitless)")          # Mulyukov 2018 Table 2: emax_ss 6.1 (RSE 7%)
     ldemax0    <- log(41);          label("Additional drug effect at treatment onset demax_0 (unitless)")             # Mulyukov 2018 Table 2: demax_0 41 (RSE 12%)
@@ -165,14 +165,14 @@ Mulyukov_2018_ranibizumab <- function() {
     # PK parameters (fixed, no IIV).
     # ------------------------------------------------------------------
     kel  <- exp(lkel)
-    vvit <- exp(lvvit)
+    v_vitreous <- exp(lv_vitreous)
 
     # ------------------------------------------------------------------
     # Individual PD parameters (Mulyukov 2018 Eq. 3 / Table 2).
     # Only age-on-emax_ss survived covariate selection; other covariate
     # effects (baseline VA, sex, age on k_out / demax_0) were dropped.
     # ------------------------------------------------------------------
-    gss    <- exp(lgss)
+    bcva_steady_state    <- exp(lbcva_steady_state)
     kout   <- exp(lkout + etalkout)
     emaxss <- exp(lemaxss + etalemaxss) * (AGE / 77)^cov_age_emaxss
     demax0 <- exp(ldemax0 + etaldemax0)
@@ -185,7 +185,7 @@ Mulyukov_2018_ranibizumab <- function() {
 
     # Natural-progression mass balance: kin chosen so untreated steady state
     # equals gss (paper: g_ss = kin / kout).
-    kin <- kout * gss
+    kin <- kout * bcva_steady_state
 
     # Time-dependent maximum drug effect (Mulyukov 2018 Eq. 2). `time` is the
     # integration time in days, equal to time from first dose for the event
@@ -198,7 +198,7 @@ Mulyukov_2018_ranibizumab <- function() {
     # there is no absorption compartment. Concentration units: central (mg) /
     # vvit (L) = mg/L, which equals ug/mL in the paper's tables.
     # ------------------------------------------------------------------
-    Cc <- central / vvit
+    Cc <- central / v_vitreous
 
     d/dt(central) <- -kel * central
 

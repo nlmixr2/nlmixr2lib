@@ -191,8 +191,8 @@ Cruikshank_2026_estradiol_qsp <- function() {
     "vol_mitochondria",
     "metin",
     "cysin",
-    "cglu",
-    "cgly",
+    "conc_glutamate_cytosol",
+    "conc_glycine_cytosol",
     "cnadph",
     "mnadph",
     "e2_ref",
@@ -251,8 +251,8 @@ Cruikshank_2026_estradiol_qsp <- function() {
     # --- Constant inputs and co-substrates (Data S1 Table B) ------------
     metin <- fixed(100); label("Methionine-cycle input to homocysteine (uM/h)") # SBML METIN; Table B METIN 100
     cysin <- fixed(105); label("Cysteine input into blood (uM/h)") # SBML K_CysIntoBlood; Data S1 text CYSIN = 105
-    cglu <- fixed(3219); label("Cytosolic glutamate, held constant (uM)") # SBML cglu; Table B cGlu 3219
-    cgly <- fixed(1850); label("Cytosolic glycine, held constant (uM)") # SBML cgly; Table B cGly 1850
+    conc_glutamate_cytosol <- fixed(3219); label("Cytosolic glutamate, held constant (uM)") # SBML cglu; Table B cGlu 3219
+    conc_glycine_cytosol <- fixed(1850); label("Cytosolic glycine, held constant (uM)") # SBML cgly; Table B cGly 1850
     cnadph <- fixed(50); label("Cytosolic NADPH, held constant (uM)") # SBML cNADPH; Table B c(m)NADPH 50
     mnadph <- fixed(50); label("Mitochondrial NADPH, held constant (uM)") # SBML mNADPH; Table B c(m)NADPH 50
 
@@ -431,17 +431,17 @@ Cruikshank_2026_estradiol_qsp <- function() {
     # The H2O2 factor is the activation form (Ka + cH2O2)/(Ka + sscH2O2),
     # as in CBS and CTGL; Data S1 prints the reciprocal, which does not
     # reproduce the Figure 2 steady states (see the vignette).
-    v_gcl <- vmax_gcl * (ccys * cglu - glutcys / ke_gcl) /
-      (km_gcl_ccys * km_gcl_cglu + km_gcl_ccys * cglu +
-        km_gcl_cglu * ccys * (1 + cgsh / ki_gcl_cgsh + cglu / km_gcl_cglu) +
+    v_gcl <- vmax_gcl * (ccys * conc_glutamate_cytosol - glutcys / ke_gcl) /
+      (km_gcl_ccys * km_gcl_cglu + km_gcl_ccys * conc_glutamate_cytosol +
+        km_gcl_cglu * ccys * (1 + cgsh / ki_gcl_cgsh + conc_glutamate_cytosol / km_gcl_cglu) +
         glutcys / kp_gcl + cgsh / ki_gcl_cgsh) *
       (ka_gcl_h2o2 + ch2o2) / (ka_gcl_h2o2 + ss_ch2o2) *
       (1 + ve2_gcl * de2 / (ke2_gcl + de2))
 
     # GS: SBML Reaction_5 (Data S1 prints a different denominator).
-    v_gs <- vmax_gs * (cgly * glutcys - cgsh / ke_gs) /
+    v_gs <- vmax_gs * (conc_glycine_cytosol * glutcys - cgsh / ke_gs) /
       (km_gs_glutcys * km_gs_cgly + km_gs_cgly * glutcys +
-        km_gs_glutcys * cgly * (1 + glutcys / km_gs_glutcys) + cgsh / kp_gs)
+        km_gs_glutcys * conc_glycine_cytosol * (1 + glutcys / km_gs_glutcys) + cgsh / kp_gs)
 
     # GPX: Data S1 GPXcyto and GPXmito equations (empty in the SBML,
     # Reactions 6 and 17). Velocity in uM H2O2/h; 2 GSH consumed per H2O2.

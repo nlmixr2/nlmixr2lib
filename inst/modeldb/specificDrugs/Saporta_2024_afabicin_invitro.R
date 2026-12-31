@@ -117,7 +117,7 @@ Saporta_2024_afabicin_invitro <- function() {
     # ---- Adaptation (Table 1, in vitro column; Eqs 3-5) -----------------
     lkon <- log(0.406); label("Log adaptation onset rate constant kon (L/(mg*h))")                 # Table 1: kon = 0.406 mL/(ug*h) (RSE 24%); mL/(ug*h) = L/(mg*h)
     lkoff <- fixed(log(0.0139)); label("Log adaptation offset rate constant koff (1/h)")           # Table 1: koff = 0.0139 1/h (Fixed); Methods: half-life of 50 h, from Mohamed 2012 (ref 41)
-    lar50 <- log(0.861); label("Log fraction in ASon giving a 50% reduction in Emax, AS50 (unitless)") # Table 1: AS50 = 0.861 (RSE 13%)
+    lec50_adaptive_resistance <- log(0.861); label("Log fraction in ASon giving a 50% reduction in Emax, AS50 (unitless)") # Table 1: AS50 = 0.861 (RSE 13%)
 
     # ---- Residual error --------------------------------------------------
     addSd <- 0.869; label("Additive residual SD on the log10 bacterial count (log10 CFU/mL)")       # Table 1: RES vitro = 0.869 log10 CFU/mL (RSE 5.0%); footnote b: SD scale
@@ -132,7 +132,7 @@ Saporta_2024_afabicin_invitro <- function() {
     hill <- exp(lhill)
     kon <- exp(lkon)
     koff <- exp(lkoff)
-    ar50 <- exp(lar50)
+    ec50_adaptive_resistance <- exp(lec50_adaptive_resistance)
 
     # Eq 6, one-parameter MIC implementation (beta fixed to 1).
     ec50 <- exp(lec50) * mic^cov_mic_ec50
@@ -142,7 +142,7 @@ Saporta_2024_afabicin_invitro <- function() {
     # unbound concentration C of Figure 1, in mg/L.
     conc <- afabicin_desphosphono
     # Eq 5: adaptation reduces Emax.
-    emax_t <- emax * (1 - aron / (aron + ar50))
+    emax_t <- emax * (1 - aron / (aron + ec50_adaptive_resistance))
     kdrug <- emax_t * conc^hill / (ec50^hill + conc^hill)
 
     # ---- 3. Density-dependent transfer into the dormant state -------------

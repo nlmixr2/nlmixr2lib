@@ -134,8 +134,7 @@ Reinecke_2018_levonorgestrel_iusRelease <- function() {
     "lc13_ius20",
     "lc13_ius12",
     "lc13_ius8",
-    "lfc1",
-    "lfc2"
+    "lcoef_release_offset"
   )
 
   ini({
@@ -166,8 +165,8 @@ Reinecke_2018_levonorgestrel_iusRelease <- function() {
     # 141 h -- are reproduced by this relation to three significant digits,
     # which is what pins the parameterisation.
     # ------------------------------------------------------------------
-    lfc1 <- log(64300)        ; label("Shared correlation factor fc1 in t1 = fc1 * (c13 - fc2) (h)")             # Table S1, FC1 = 64300 (59700-68900)
-    lfc2 <- log(0.0164)       ; label("Correlation factor fc2 for LNG-IUS 12 and LNG-IUS 8 in t1 = fc1 * (c13 - fc2) (not stated)")  # Table S1, FC2 LNG-IUS 8 & 12 = 0.0164 (0.0155-0.0173)
+    lslope_time_constant_release <- log(64300)        ; label("Shared correlation factor fc1 in t1 = fc1 * (c13 - fc2) (h)")             # Table S1, FC1 = 64300 (59700-68900)
+    lcoef_release_offset <- log(0.0164)       ; label("Correlation factor fc2 for LNG-IUS 12 and LNG-IUS 8 in t1 = fc1 * (c13 - fc2) (not stated)")  # Table S1, FC2 LNG-IUS 8 & 12 = 0.0164 (0.0155-0.0173)
 
     # ------------------------------------------------------------------
     # Additive residual error on the residual device content, estimated
@@ -198,9 +197,9 @@ Reinecke_2018_levonorgestrel_iusRelease <- function() {
            FORM_LNG_IUS8  * exp(lc13_ius8)
 
     # fc2 is zero for LNG-IUS 20 and shared by the other two devices.
-    fc1 <- exp(lfc1)
-    fc2 <- (1 - FORM_LNG_IUS20) * exp(lfc2)
-    t1  <- fc1 * (c13 - fc2)
+    slope_time_constant_release <- exp(lslope_time_constant_release)
+    coef_release_offset <- (1 - FORM_LNG_IUS20) * exp(lcoef_release_offset)
+    t1  <- slope_time_constant_release * (c13 - coef_release_offset)
 
     # ------------------------------------------------------------------
     # The two release processes (Supplemental Table S3a). LNG-IUS 20 takes

@@ -205,10 +205,8 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     "bcl20",
     "bclxl0",
     "mcl10",
-    "bim0",
     "puma0",
     "noxa0",
-    "bak0",
     "baxc0",
     "bcl2_i0",
     "bclxl_i0",
@@ -265,10 +263,10 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     bcl20  <- 1356.45; label("Initial free BCL2 concentration (nM)")    # deposited celltheque, cellid 4272 (paper Figure 2a value ranges: 20-2000 nM)
     bclxl0 <- 688.19;  label("Initial free BCL-XL concentration (nM)")  # deposited celltheque, cellid 4272
     mcl10  <- 424.63;  label("Initial free MCL-1 concentration (nM)")   # deposited celltheque, cellid 4272
-    bim0   <- 303.71;  label("Initial free BIM concentration (nM)")     # deposited celltheque, cellid 4272
+    rbase_BIM   <- 303.71;  label("Initial free BIM concentration (nM)")     # deposited celltheque, cellid 4272
     puma0  <- 133.76;  label("Initial free PUMA concentration (nM)")    # deposited celltheque, cellid 4272
     noxa0  <- 141.20;  label("Initial free NOXA concentration (nM)")    # deposited celltheque, cellid 4272
-    bak0   <- 29.62;   label("Initial total BAK concentration; also sets initial VDAC2 (nM)")  # deposited celltheque, cellid 4272
+    rbase_BAK   <- 29.62;   label("Initial total BAK concentration; also sets initial VDAC2 (nM)")  # deposited celltheque, cellid 4272
     baxc0  <- 652.49;  label("Initial cytosolic BAX concentration (nM)")                       # deposited celltheque, cellid 4272
 
     # =====================================================================
@@ -399,12 +397,12 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     Bcl2_I(0)  <- bcl2_i0
     Bclxl_I(0) <- bclxl_i0
     Mcl1_I(0)  <- mcl1_i0
-    VDAC2(0)   <- bak0
-    BAK(0)     <- bak0
+    VDAC2(0)   <- rbase_BAK
+    BAK(0)     <- rbase_BAK
     BAXc(0)    <- baxc0
     NOXA(0)    <- noxa0
     PUMA(0)    <- puma0
-    BIM(0)     <- bim0
+    BIM(0)     <- rbase_BIM
     Mcl1(0)    <- mcl10
     Bclxl(0)   <- bclxl0
     Bcl2(0)    <- bcl20
@@ -546,7 +544,7 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     # -------------------------------------------------------------------
     d/dt(BIM) <- R7_deg_BIM - R12_complex_Bcl2_BIM - R14_complex_Bclxl_BIM - R16_complex_Mcl1_BIM -
       R41_complex_BIM_BAXc - R44_complex_BIM_BAK - R47_disso_BIM_BAK - R50_disso_BIM_BAXc +
-      bim0 * kdeg_BIM * switche
+      rbase_BIM * kdeg_BIM * switche
     d/dt(tBID) <- R8_deg_tBID - R18_complex_Bcl2_tBID - R20_complex_Bclxl_tBID - R22_complex_Mcl1_tBID -
       R42_complex_tBID_BAXc - R45_complex_tBID_BAK - R48_disso_tBID_BAK - R51_disso_tBID_BAXc
     d/dt(PUMA) <- R9_deg_PUMA - R24_complex_Bcl2_PUMA - R26_complex_Bclxl_PUMA - R28_complex_Mcl1_PUMA -
@@ -604,13 +602,13 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     d/dt(PUMA_BAXc) <- R43_complex_PUMA_BAXc + R52_disso_PUMA_BAXc - PUMA_BAXc * kelim_baxbak * switche
     d/dt(BIM_BAK)  <- R44_complex_BIM_BAK + R47_disso_BIM_BAK - BIM_BAK * kelim_baxbak * switche
     d/dt(BAK) <- -R44_complex_BIM_BAK - R45_complex_tBID_BAK - R46_complex_PUMA_BAK -
-      R54_complex_BAK_VDAC2 - BAK * kelim_baxbak * switche + bak0 * kelim_baxbak * switche
+      R54_complex_BAK_VDAC2 - BAK * kelim_baxbak * switche + rbase_BAK * kelim_baxbak * switche
     d/dt(tBID_BAK) <- R45_complex_tBID_BAK + R48_disso_tBID_BAK - tBID_BAK * kelim_baxbak * switche
     d/dt(PUMA_BAK) <- R46_complex_PUMA_BAK + R49_disso_PUMA_BAK - PUMA_BAK * kelim_baxbak * switche
     d/dt(BAXca) <- -R50_disso_BIM_BAXc - R51_disso_tBID_BAXc - R52_disso_PUMA_BAXc + R53_disso_BAXca -
       BAXca * kelim_baxbak * switche
     d/dt(BAK_VDAC2) <- R54_complex_BAK_VDAC2 - BAK_VDAC2 * kelim_baxbak * switche
-    d/dt(VDAC2) <- -R54_complex_BAK_VDAC2 - VDAC2 * kelim_baxbak * switche + bak0 * kelim_baxbak * switche
+    d/dt(VDAC2) <- -R54_complex_BAK_VDAC2 - VDAC2 * kelim_baxbak * switche + rbase_BAK * kelim_baxbak * switche
 
     # -------------------------------------------------------------------
     # 9. Oligomerisation cascades (dimer through dodecamer)
@@ -647,13 +645,13 @@ Derippe_2024_venetoclax_apoptosis_qsp <- function() {
     #     max(TimeAbove) > 0.1 h between drug administration and 748 h.
     # -------------------------------------------------------------------
     pctBAX <- 100 * (6 * BAX6 + 8 * BAX8 + 10 * BAX10 + 12 * BAX12) / baxc0
-    pctBAK <- 100 * (6 * BAK6 + 8 * BAK8 + 10 * BAK10 + 12 * BAK12) / bak0
+    pctBAK <- 100 * (6 * BAK6 + 8 * BAK8 + 10 * BAK10 + 12 * BAK12) / rbase_BAK
     # The denominator is written as ((BAK0) + (BAXc0)) rather than (BAK0 + BAXc0):
     # rxode2's mu-referencing check rejects two bare population parameters in one
     # expression, and the extra parentheses are the standard workaround. (Its error
     # message names the first two ini() entries, not the offending ones.)
     Pore <- 100 * (6 * BAK6 + 8 * BAK8 + 10 * BAK10 + 12 * BAK12 +
-                     6 * BAX6 + 8 * BAX8 + 10 * BAX10 + 12 * BAX12) / ((bak0) + (baxc0))
+                     6 * BAX6 + 8 * BAX8 + 10 * BAX10 + 12 * BAX12) / ((rbase_BAK) + (baxc0))
     d/dt(TimeAbove) <- (Pore > pore_threshold)
   })
 }

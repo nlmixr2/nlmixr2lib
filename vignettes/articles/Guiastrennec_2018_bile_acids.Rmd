@@ -100,11 +100,11 @@ stopifnot(all(abs(drinks$kcal - c(300, 503, 506, 500)) <= 0.5))
 | Slopeefat, age and T2D effects | `101 * (1 - 0.025 * (AGE - 64)) * (1 - 0.329 * DIS_DIAB)` | Eq. 5; Table 2 |
 | MTTA,L, sex and carbohydrate effects | `109 * (1 - 0.279 * SEXF) * (1 + 0.00614 * (DOSE_CARB_G - 93))` min | Eq. 6; Table 2 |
 | `lrbase_gb` | log(29.4) mL for 70 kg | Table 2 |
-| `lhldj` | log(2.52) min | Table 2 |
+| `lthalf_duodenum_jejunum` | log(2.52) min | Table 2 |
 | `pcarb`, `pprot`, `potency_fat` | 0.0574, 0.823, 1 (fixed) | Table 2 |
 | `slope_refill`, `ltrefill_onset`, `ltrefill_dur` | 0.155, log(25.6), log(156) | Table 2 |
 | `lhltul` | log(59.7) min | Table 2 |
-| `logitfau`, `cov_drink_ogtt_fau` | logit(0.216), +1.25 on the logit | Table 2; Figure S2 code `THETA(16)` |
+| `logitf_absorbed_upper_si`, `cov_drink_ogtt_f_absorbed_upper_si` | logit(0.216), +1.25 on the logit | Table 2; Figure S2 code `THETA(16)` |
 | `logiteh`, `cov_fed_highfat_eh` | logit(0.638), -0.294 on the logit | Table 2; Figure S2 code `THETA(18)` |
 | `gb_cc` | 113 mM, fixed | Table 2 |
 | `lq_liver`, `cov_fed_q_liver` | log(1.5) L/min, +30% after the drink, fixed | Table 2; Figure S2 code `TVQH` |
@@ -113,10 +113,10 @@ stopifnot(all(abs(drinks$kcal - c(300, 503, 506, 500)) <= 0.5))
 | Allometric scaling | volumes `(WT/70)^1`, flows `(WT/70)^0.75` | Methods; Table 2 footnote b |
 | Initial conditions | fasting steady state | Figure S2 code `A_0` block |
 | `ramax`, `km` | 2.292 kcal/min, 25.12 kcal, fixed | Table 2; Figure S2 code |
-| `lkst`, `lkul`, `lslpcal`, `cov_sexf_slpcal` | log(1.06), log(0.0266), log(0.0173), 0.407, fixed | Guiastrennec 2016 Table 3 |
+| `lkst`, `lk_upper_si_lower_si`, `lslpcal`, `cov_sexf_slpcal` | log(1.06), log(0.0266), log(0.0173), 0.407, fixed | Guiastrennec 2016 Table 3 |
 | `steep`, `lt50ogtt`, `lt50fat` | 0.285, log(15.7), log(23.1), fixed | Guiastrennec 2016 Table 3 and Eq. 3 |
 | Eta block (8 x 8) | variances and covariances | Supplementary Table S3 |
-| `etalkst`, `etalkul`, `etalslpcal` | 1.55^2, 0.56^2, 0.19^2, fixed | Guiastrennec 2016 Table 3 |
+| `etalkst`, `etalk_upper_si_lower_si`, `etalslpcal` | 1.55^2, 0.56^2, 0.19^2, fixed | Guiastrennec 2016 Table 3 |
 | `propSd` | 0.318 | Table 2 (TBA) |
 | `propSd_GVol`, `addSd_GVol` | 0.102, sqrt(4.27) = 2.066 mL | Table 2 (gallbladder); Figure S2 `$SIGMA` |
 

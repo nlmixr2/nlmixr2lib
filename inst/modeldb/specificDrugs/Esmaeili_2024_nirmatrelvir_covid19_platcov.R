@@ -30,7 +30,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
   vignette <- "Esmaeili_2024_nirmatrelvir_covid19"
 
   paper_specific_compartments <- c("refractory", "eclipse")
-  paper_specific_parameters <- c("lprf", "lk_refractory_target", "lk_target_refractory")
+  paper_specific_parameters <- c("lratio_ic50_invivo_invitro", "lk_refractory_target", "lk_target_refractory")
 
   units <- list(
     time = "day",
@@ -202,7 +202,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     label("In vitro IC50 of nirmatrelvir (umol/L)") # Table S4 'IC50' = 43.6 (nM); authors' code IC50 = 0.0436 (uM)
     hill <- fixed(3.16)
     label("Hill coefficient n (unitless)") # Table S4 'n' = 3.16
-    lprf <- log(40.3)
+    lratio_ic50_invivo_invitro <- log(40.3)
     label("In vivo potency reduction factor prf = IC50 in vivo / IC50 in vitro (unitless)") # Table S5 'Potency reduction factor for PLATCOV treatment arm' = 40.3
 
     # ---- IIV (Table S5 SDs; log10-scale SDs x log(10), squared) ----
@@ -214,7 +214,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     etaltdelay_adapt ~ 0.223729 # Table S5 tau SD 0.473
     etalm_adapt ~ 0.300304 # Table S5 m SD 0.548
     etalogitt_detection ~ 0.207936 # Table S5 t0 SD 0.456 (logit scale)
-    etalprf ~ 0.682276 # Table S5 prf SD 0.826
+    etalratio_ic50_invivo_invitro ~ 0.682276 # Table S5 prf SD 0.826
 
     # ---- Residual error ----
     addSd_log10_viral_load <- fixed(0.25)
@@ -248,8 +248,8 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     vc <- exp(lvc)
 
     # 3. PD: Hill efficacy on the molar plasma concentration (499.5 g/mol)
-    prf <- exp(lprf + etalprf)
-    ic50_invivo <- prf * exp(lic50)
+    ratio_ic50_invivo_invitro <- exp(lratio_ic50_invivo_invitro + etalratio_ic50_invivo_invitro)
+    ic50_invivo <- ratio_ic50_invivo_invitro * exp(lic50)
     Cc <- central / vc
     c_umol <- Cc * 1000 / 499.5
     eps <- emax * c_umol^hill / (c_umol^hill + ic50_invivo^hill)

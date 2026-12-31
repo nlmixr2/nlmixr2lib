@@ -213,8 +213,6 @@ Schmid_2017_nintedanib <- function() {
   #   which in nlmixr2 maps to the lognormal lnorm() residual with the
   #   canonical `expSd` parameter for the parent and `expSd_bibf` for
   #   the metabolite.
-  paper_specific_parameters <- c("lffm")
-
   ini({
     # ----- Nintedanib structural parameters (Schmid 2017 Table 3) -----
     lka      <- log(0.0376); label("Log nintedanib absorption rate constant ka (1/h)")    # Schmid 2017 Table 3: theta_ka = 0.0376 (RSE 7.77%; 95% CI 0.0323-0.0439); reference is LUME-Lung 1 + LUME-Lung 2 phase III cohorts (theta_Trial = 1.00)
@@ -246,7 +244,7 @@ Schmid_2017_nintedanib <- function() {
     lka_bibf  <- log(0.0553);   label("Log BIBF 1202 absorption rate constant ka2 reference (1/h)")  # Schmid 2017 Online Resource Table S5: theta_ka2ka = 1.47 (RSE 8.16%; 95% CI 1.23-1.71); ka2 = ka * 1.47 = 0.0376 * 1.47 = 0.0553 (1/h)
     ltlag_bibf <- fixed(log(0.417));  label("Log BIBF 1202 absorption lag time ALAG2; = parent ALAG (h)")  # Schmid 2017 Online Resource Table S5: theta_ALAG2ALAG = 1.00 (fixed; ALAG2 = ALAG = 0.417 h)
     lfdepot_bibf <- log(0.0110);  label("Log BIBF 1202 reference bioavailability F2; = F1 * 0.0110 (unitless)")  # Schmid 2017 Online Resource Table S5: theta_F2F1 = 0.0110 (RSE 11.3%; 95% CI 0.00856-0.0134); F2 = F1 * 0.0110 at reference subject
-    lffm      <- fixed(log(0.000931));  label("Log fraction of nintedanib systemic CL forming BIBF 1202 (unitless)")  # Schmid 2017 Online Resource Table S5: theta_ffM = 0.000931 (fixed); derived from healthy-volunteer IV nintedanib PK (Online Resource Table S4)
+    lfm_bibf1202      <- fixed(log(0.000931));  label("Log fraction of nintedanib systemic CL forming BIBF 1202 (unitless)")  # Schmid 2017 Online Resource Table S5: theta_ffM = 0.000931 (fixed); derived from healthy-volunteer IV nintedanib PK (Online Resource Table S4)
 
     # ----- BIBF 1202 covariate effects (Schmid 2017 Online Resource Table S5) -----
     cov_wt_fdepot_bibf       <- -0.848;    label("Power exponent of WT/71.5 on BIBF 1202 F2 (unitless)")             # Schmid 2017 Online Resource Table S5: theta_WT (F2) = -0.848 (RSE 12.2%; 95% CI -0.646 to -1.05)
@@ -384,8 +382,8 @@ Schmid_2017_nintedanib <- function() {
     # dose-routed depot_bibf compartment (first-pass formation,
     # captured by F2 ~ 0.011 of F1); kmet adds a slow systemic
     # formation flux from the central nintedanib compartment.
-    ffm  <- exp(lffm)
-    kmet <- (cl / vc) * ffm
+    fm_bibf1202  <- exp(lfm_bibf1202)
+    kmet <- (cl / vc) * fm_bibf1202
 
     # ----- Bioavailability assignments -----
     f(depot)      <- fdepot

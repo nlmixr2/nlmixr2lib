@@ -304,7 +304,7 @@ diag_omega <- function(v) {
   dimnames(m) <- list(names(v), names(v))
   m
 }
-omega14_ebe <- diag_omega(c(etaa_bi = 0.0427 * (1 - 0.27)^2, etalslope_bi = 0.785 * (1 - 0.47)^2))
+omega14_ebe <- diag_omega(c(etaamplitude_log_ttp_slow = 0.0427 * (1 - 0.27)^2, etalslope_bi = 0.785 * (1 - 0.47)^2))
 omega28_ebe <- diag_omega(c(
   etala_exp = 0.0788 * (1 - 0.18)^2, etalkrise_ttp = 0.34 * (1 - 0.44)^2,
   etalb_exp = 0.227 * (1 - 0.31)^2

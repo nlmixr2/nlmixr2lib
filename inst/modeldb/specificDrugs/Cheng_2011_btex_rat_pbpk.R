@@ -181,7 +181,7 @@ Cheng_2011_btex_rat_pbpk <- function() {
     label("Total body volume (L)") # Table 1, total body volume 250 mL
     v_liver <- fixed(0.01)
     label("Liver volume (L)") # Table 1, liver 10 mL
-    v_wp <- fixed(0.0125)
+    v_rapidly_perfused <- fixed(0.0125)
     label("Richly perfused tissue volume (L)") # Table 1, richly perfused 12.5 mL
     v_fat <- fixed(0.0122142)
     label("Fat volume (L)") # MPV V_fat; Table 3 mode 12 (mL), calibrated
@@ -300,7 +300,7 @@ Cheng_2011_btex_rat_pbpk <- function() {
     #    the other tissues (10% bones); the richly perfused flow is the
     #    remainder of cardiac output after fat, liver and poorly perfused.
     # -------------------------------------------------------------------
-    v_pp <- 0.9 * bodyv - v_fat - v_liver - v_wp
+    v_pp <- 0.9 * bodyv - v_fat - v_liver - v_rapidly_perfused
     flow_fat <- pct_flow_fat * flow_total
     flow_liver <- pct_flow_liver * flow_total
     flow_pp <- pct_flow_pp * flow_total
@@ -322,7 +322,7 @@ Cheng_2011_btex_rat_pbpk <- function() {
     #    equation (Eq. 3). Cout_i = Q_i / (V_i * PC_i). MCSim Dynamics.
     # -------------------------------------------------------------------
     cout_fat_benzene <- benzene_fat / (v_fat * pc_fat_benzene)
-    cout_wp_benzene <- benzene_wp / (v_wp * pc_wp_benzene)
+    cout_wp_benzene <- benzene_wp / (v_rapidly_perfused * pc_wp_benzene)
     cout_pp_benzene <- benzene_pp / (v_pp * pc_pp_benzene)
     cout_liver_benzene <- benzene_liver / (v_liver * pc_liver_benzene)
     dqven_benzene <- flow_fat * cout_fat_benzene + flow_wp * cout_wp_benzene +
@@ -333,7 +333,7 @@ Cheng_2011_btex_rat_pbpk <- function() {
     calv_benzene <- cart_benzene / pc_blood_air_benzene
 
     cout_fat_toluene <- toluene_fat / (v_fat * pc_fat_toluene)
-    cout_wp_toluene <- toluene_wp / (v_wp * pc_wp_toluene)
+    cout_wp_toluene <- toluene_wp / (v_rapidly_perfused * pc_wp_toluene)
     cout_pp_toluene <- toluene_pp / (v_pp * pc_pp_toluene)
     cout_liver_toluene <- toluene_liver / (v_liver * pc_liver_toluene)
     dqven_toluene <- flow_fat * cout_fat_toluene + flow_wp * cout_wp_toluene +
@@ -344,7 +344,7 @@ Cheng_2011_btex_rat_pbpk <- function() {
     calv_toluene <- cart_toluene / pc_blood_air_toluene
 
     cout_fat_ethylbenzene <- ethylbenzene_fat / (v_fat * pc_fat_ethylbenzene)
-    cout_wp_ethylbenzene <- ethylbenzene_wp / (v_wp * pc_wp_ethylbenzene)
+    cout_wp_ethylbenzene <- ethylbenzene_wp / (v_rapidly_perfused * pc_wp_ethylbenzene)
     cout_pp_ethylbenzene <- ethylbenzene_pp / (v_pp * pc_pp_ethylbenzene)
     cout_liver_ethylbenzene <- ethylbenzene_liver / (v_liver * pc_liver_ethylbenzene)
     dqven_ethylbenzene <- flow_fat * cout_fat_ethylbenzene + flow_wp * cout_wp_ethylbenzene +
@@ -355,7 +355,7 @@ Cheng_2011_btex_rat_pbpk <- function() {
     calv_ethylbenzene <- cart_ethylbenzene / pc_blood_air_ethylbenzene
 
     cout_fat_mxylene <- mxylene_fat / (v_fat * pc_fat_mxylene)
-    cout_wp_mxylene <- mxylene_wp / (v_wp * pc_wp_mxylene)
+    cout_wp_mxylene <- mxylene_wp / (v_rapidly_perfused * pc_wp_mxylene)
     cout_pp_mxylene <- mxylene_pp / (v_pp * pc_pp_mxylene)
     cout_liver_mxylene <- mxylene_liver / (v_liver * pc_liver_mxylene)
     dqven_mxylene <- flow_fat * cout_fat_mxylene + flow_wp * cout_wp_mxylene +

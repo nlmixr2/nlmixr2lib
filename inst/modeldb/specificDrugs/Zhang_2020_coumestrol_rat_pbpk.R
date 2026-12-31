@@ -35,12 +35,7 @@ Zhang_2020_coumestrol_rat_pbpk <- function() {
   )
   vignette <- "Zhang_2020_estrogenic_chemicals_rat_pbpk"
 
-  paper_specific_parameters <- c(
-    "sa_in",
-    "lkfeces",
-    "s9p",
-    "log10_papp_caco2"
-  )
+  paper_specific_parameters <- c("sa_in", "log10_papp_caco2")
 
   units <- list(
     time = "h",
@@ -155,7 +150,7 @@ Zhang_2020_coumestrol_rat_pbpk <- function() {
     # =====================================================================
     # Intestinal lumen geometry and transit parameters -- SI2
     # =====================================================================
-    v_in <- fixed(0.0012)
+    v_intestine_segment <- fixed(0.0012)
     label("Volume of each intestinal subcompartment (L)") # SI2, Vin = 0.0012 L
     sa_in <- fixed(0.134)
     label("Surface area of each intestinal subcompartment (dm^2)") # SI2, SAin = 0.134 dm^2
@@ -167,7 +162,7 @@ Zhang_2020_coumestrol_rat_pbpk <- function() {
     # =====================================================================
     # Hepatic S9 scaling -- Methods and SI2 (Chiu and Ginsberg 2011)
     # =====================================================================
-    s9p <- fixed(87)
+    s9pgl <- fixed(87)
     label("Rat liver S9 protein yield per kg liver (g/kg)") # Methods (87 g/kg liver) & SI2, S9P = 87*1000 mg/kg
 
     # =====================================================================
@@ -225,17 +220,17 @@ Zhang_2020_coumestrol_rat_pbpk <- function() {
     kp_slowly_perfused <- exp(lkp_slowly_perfused)
 
     clint_s9 <- SEXF * exp(lclint_s9_female) + (1 - SEXF) * exp(lclint_s9_male)
-    clint <- (s9p * 1000) * v_liver * (clint_s9 * 60 * 1e-6)
+    clint <- (s9pgl * 1000) * v_liver * (clint_s9 * 60 * 1e-6)
 
     # =====================================================================
     # 3. Concentrations (umol/L = uM) and venous-equilibrium outflows
     # =====================================================================
-    c_in2 <- transit2 / v_in
-    c_in3 <- transit3 / v_in
-    c_in4 <- transit4 / v_in
-    c_in5 <- transit5 / v_in
-    c_in6 <- transit6 / v_in
-    c_in7 <- transit7 / v_in
+    c_in2 <- transit2 / v_intestine_segment
+    c_in3 <- transit3 / v_intestine_segment
+    c_in4 <- transit4 / v_intestine_segment
+    c_in5 <- transit5 / v_intestine_segment
+    c_in6 <- transit6 / v_intestine_segment
+    c_in7 <- transit7 / v_intestine_segment
 
     c_liver <- a_liver / v_liver
     cv_liver <- c_liver / kp_liver

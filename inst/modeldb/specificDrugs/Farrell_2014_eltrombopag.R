@@ -14,7 +14,7 @@ Farrell_2014_eltrombopag <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ltswitch", "lslop")
+  paper_specific_parameters <- c("ltswitch")
 
   compartmentData <- list(
     depot = list(analyte = "eltrombopag", units = "mg", specimen = "administration site", verified = FALSE),
@@ -121,17 +121,17 @@ Farrell_2014_eltrombopag <- function() {
 
     # ---- PD structural parameters (Farrell 2014 Table 6) ----
     # Calibrated to the CLD platelet response.
-    lslop  <- log(0.648);  label("Linear slope of eltrombopag effect on platelet-precursor production (mL/ug)")     # Farrell 2014 Table 6 SLOP
+    lslope_drug_effect  <- log(0.648);  label("Linear slope of eltrombopag effect on platelet-precursor production (mL/ug)")     # Farrell 2014 Table 6 SLOP
     lkin   <- log(0.211);  label("Zero-order platelet-precursor production rate KIN; Gi/L/h (10^9/L/h)")                       # Farrell 2014 Table 6 KIN
     lktr    <- log(0.0214); label("First-order platelet-precursor maturation/transit rate KT (1/h)")                  # Farrell 2014 Table 6 KT
     lrbase <- log(41);     label("Typical baseline platelet count for CLD patients; Gi/L; kdeg is derived as kin/rbase (10^9/L)") # Farrell 2014 Table 2 CLD median baseline platelet 41 Gi/L
 
     # ---- PD covariate effects (Farrell 2014 Table 6) ----
-    cov_neas_slop <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + cov_neas_slop * RACE_ASIAN_NORTHEAST = 0.660 (unitless)") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660
+    cov_neas_slope_drug_effect <- -0.340; label("Fractional change in SLOP for RACE_ASIAN_NORTHEAST = 1: factor = 1 + cov_neas_slop * RACE_ASIAN_NORTHEAST = 0.660 (unitless)") # Farrell 2014 Table 6 'SLOP ~ East Asians' multiplier 0.660
 
     # ---- PD IIV (Farrell 2014 Table 6) ----
     # No IIV reported on KIN. Diagonal block on SLOP and KT.
-    etalslop ~ 0.287   # Farrell 2014 Table 6 omega^2_SLOP (CV 53.6%)
+    etalslope_drug_effect ~ 0.287   # Farrell 2014 Table 6 omega^2_SLOP (CV 53.6%)
     etalktr   ~ 0.313   # Farrell 2014 Table 6 omega^2_KT   (CV 55.9%)
 
     # ---- PD residual error (Farrell 2014 Table 6) ----
@@ -184,7 +184,7 @@ Farrell_2014_eltrombopag <- function() {
     Cc <- central / vc
 
     # ---- Individual PD parameters ----
-    slop  <- exp(lslop + etalslop) * (1 + cov_neas_slop * RACE_ASIAN_NORTHEAST)
+    slope_drug_effect  <- exp(lslope_drug_effect + etalslope_drug_effect) * (1 + cov_neas_slope_drug_effect * RACE_ASIAN_NORTHEAST)
     kin   <- exp(lkin)
     ktr    <- exp(lktr + etalktr)
     rbase <- exp(lrbase)
@@ -196,7 +196,7 @@ Farrell_2014_eltrombopag <- function() {
     # Three sequential precursor pools (precursor1 -> precursor2 -> precursor3) feed circulating
     # platelets (circ); circulating platelets are removed with first-order rate kdeg. With
     # kdeg = kin/rbase the drug-free steady-state circulating value equals rbase by construction.
-    d/dt(precursor1) <- kin * (1 + slop * Cc) - ktr * precursor1
+    d/dt(precursor1) <- kin * (1 + slope_drug_effect * Cc) - ktr * precursor1
     d/dt(precursor2) <- ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <- ktr * precursor2 - ktr * precursor3
     d/dt(circ)       <- ktr * precursor3 - kdeg * circ

@@ -118,15 +118,7 @@ Guo_2016_taurocholate_schh <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lclbl",
-    "lkflux",
-    "vcells_per_protein",
-    "vbuffer",
-    "protein_per_liver",
-    "kwash",
-    "f_ntcp"
-  )
+  paper_specific_parameters <- c("lkflux", "vcells_per_protein", "vbuffer", "protein_per_liver", "kwash", "f_ntcp")
 
   ini({
     # ---- Estimated system parameters -------------------------------------
@@ -135,7 +127,7 @@ Guo_2016_taurocholate_schh <- function() {
     # accompanying SD (used for the Monte Carlo in the vignette) is recorded in
     # the trailing comment; the paper reports no hierarchical random effects.
     lcl_uptake <- log(0.63);  label("Total uptake clearance of taurocholate; per g liver (mL/min/g)")                       # Table 2: CLUptake 0.63, SD 0.12, CV 20%
-    lclbl <- log(0.034);     label("Total basolateral efflux clearance of taurocholate; per g liver (mL/min/g)")           # Table 2: CLBL 0.034, SD 0.011, CV 32%
+    lcl_basolateral <- log(0.034);     label("Total basolateral efflux clearance of taurocholate; per g liver (mL/min/g)")           # Table 2: CLBL 0.034, SD 0.011, CV 32%
     lcl_bile <- log(0.074);   label("Total biliary clearance of taurocholate; per g liver (mL/min/g)")                      # Table 2: CLBile 0.074, SD 0.030, CV 36%
     lkflux <- log(0.018);    label("First-order rate constant of flux from the bile networks into the medium (1/min)")  # Table 2: KFlux 0.018, SD 0.0015, CV 8%
 
@@ -172,7 +164,7 @@ Guo_2016_taurocholate_schh <- function() {
     # mL/min/g liver. Inverting it and multiplying by the protein content of
     # the well gives the per-well clearances the ODE states need, in uL/min.
     cl_uptake <- exp(lcl_uptake) * 1000 / protein_per_liver * PROTEIN_MG
-    clbl <- exp(lclbl) * 1000 / protein_per_liver * PROTEIN_MG
+    cl_basolateral <- exp(lcl_basolateral) * 1000 / protein_per_liver * PROTEIN_MG
     cl_bile <- exp(lcl_bile) * 1000 / protein_per_liver * PROTEIN_MG
     kflux <- exp(lkflux)
     vcells <- vcells_per_protein * PROTEIN_MG
@@ -195,7 +187,7 @@ Guo_2016_taurocholate_schh <- function() {
       cl_uptake * (1 - f_ntcp) / (1 + CONC_INHIBITOR_MEDIUM_UNBOUND_UM / ic50Oatp1b1)
     # eq. 8: basolateral efflux is attributed entirely to MRP3, driven by the
     # intracellular inhibitor concentration.
-    clblInhib <- clbl / (1 + CONC_INHIBITOR_CELL_UM / ic50Mrp3)
+    clblInhib <- cl_basolateral / (1 + CONC_INHIBITOR_CELL_UM / ic50Mrp3)
     # eq. 10: biliary efflux is attributed entirely to BSEP.
     clbileInhib <- cl_bile / (1 + CONC_INHIBITOR_CELL_UM / ic50Bsep)
 

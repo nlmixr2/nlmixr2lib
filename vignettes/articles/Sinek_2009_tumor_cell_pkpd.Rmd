@@ -73,7 +73,7 @@ field, e.g. `readModelDb("Sinek_2009_doxorubicin_qsp")()$population`.
 # Model structure
 
 For both drugs the extracellular (medium) concentration `s1` (uM) is an imposed
-input, held constant at `sv` during an exposure window `texp` and zero
+input, held constant at `conc_medium_exposure` during an exposure window `t_exposure_end` and zero
 afterwards (washout). Intracellular amounts are in fmole/cell.
 
 **Doxorubicin** (Sinek 2009 Eq. 2, all four compartments):
@@ -119,7 +119,7 @@ cisplatin columns) unless noted.
 | `k_repair_dna_bound` (1/min) | 0 | 0.015 | Table 1 'Drug-DNA repair' |
 | `k24` (1/min) | 10.0 | 0 | Table 1 'Lysosomal sequestration' |
 | `k42` (1/min) | 0.07 | 0 | Table 1 'Lysosomal release' |
-| `sm` (fmole/cell) | 1.00 | infinity | Table 1 'Drug-DNA capacity' |
+| `bmax_dna` (fmole/cell) | 1.00 | infinity | Table 1 'Drug-DNA capacity' |
 | `Vc` (fL/cell) | 520 | 520 | Table 1 'Cell volume' |
 | `A` | 0.188 | 7.75 | Table 1 'Phenomenological PD parameter'; Eq. 4 |
 | `hill` | 1.14 | 1.58 | Table 1 'Phenomenological PD parameter'; Eq. 4 |
@@ -153,16 +153,16 @@ quantities exactly, and confirm internal consistency.
 ```{r helpers}
 # Solve the monolayer model for a given medium concentration sv over an
 # exposure of texp minutes followed by washout to tend minutes.
-solve_mono <- function(mod, sv, texp = 120, tend = 1200, nutrient = NULL) {
+solve_mono <- function(mod, conc_medium_exposure, t_exposure_end = 120, tend = 1200, nutrient = NULL) {
   ev <- rxode2::et(seq(0, tend, by = 2))
-  pars <- c(sv = sv, texp = texp)
+  pars <- c(conc_medium_exposure = conc_medium_exposure, t_exposure_end = t_exposure_end)
   if (!is.null(nutrient)) pars <- c(pars, nutrient = nutrient)
   rxode2::rxSolve(mod, ev, params = pars, atol = 1e-12, rtol = 1e-10)
 }
-final_E <- function(mod, sv, ...) utils::tail(solve_mono(mod, sv, ...)$E, 1)
+final_E <- function(mod, conc_medium_exposure, ...) utils::tail(solve_mono(mod, conc_medium_exposure, ...)$E, 1)
 # Medium concentration giving 50% cell inhibition under the 2 h + 18 h protocol.
 ic50_mono <- function(mod, interval, ...) {
-  stats::uniroot(function(sv) final_E(mod, sv, ...) - 0.5, interval)$root
+  stats::uniroot(function(conc_medium_exposure) final_E(mod, conc_medium_exposure, ...) - 0.5, interval)$root
 }
 ```
 
@@ -213,7 +213,7 @@ exposure, DNA-bound drug is about **3 times** the lysosomally sequestered drug
 concentration under constant medium reproduces this.
 
 ```{r dna-lyso}
-s <- solve_mono(dox, sv = 1e-6, texp = 1e6, tend = 2000, nutrient = 1)
+s <- solve_mono(dox, conc_medium_exposure = 1e-6, t_exposure_end = 1e6, tend = 2000, nutrient = 1)
 ratio <- utils::tail(s$dna_bound, 1) / utils::tail(s$lysosome, 1)
 cat(sprintf("DNA-bound : lysosomal ratio at equilibrium = %.2f (target ~3)\n", ratio))
 stopifnot(abs(ratio - 3) < 0.5)
@@ -243,7 +243,7 @@ cisplatin the DNA-bound adduct balances binding against repair, so at steady
 state `k23 * cytosol = k3 * dnabound`.
 
 ```{r massbal}
-sc <- solve_mono(cis, sv = 7.05, texp = 1e6, tend = 5000)
+sc <- solve_mono(cis, conc_medium_exposure = 7.05, t_exposure_end = 1e6, tend = 5000)
 k_cytosol_dna_bound <- 3.82e-4; k_repair_dna_bound <- 0.015
 flux_in <- k_cytosol_dna_bound * utils::tail(sc$cytosol, 1)
 flux_out <- k_repair_dna_bound * utils::tail(sc$dna_bound, 1)
@@ -262,8 +262,8 @@ removed. This retention is the mechanism the paper invokes to explain
 doxorubicin's clinical performance despite poor penetration (Discussion).
 
 ```{r timecourse, fig.cap = "Intracellular amounts over a 2 h exposure and 18 h washout at the monolayer IC50."}
-td <- solve_mono(dox, sv = 0.175, texp = 120, tend = 1200, nutrient = 1)
-tc <- solve_mono(cis, sv = 7.05, texp = 120, tend = 1200)
+td <- solve_mono(dox, conc_medium_exposure = 0.175, t_exposure_end = 120, tend = 1200, nutrient = 1)
+tc <- solve_mono(cis, conc_medium_exposure = 7.05, t_exposure_end = 120, tend = 1200)
 tc_long <- dplyr::bind_rows(
   data.frame(time = td$time, Drug = "Doxorubicin",
     Cytosolic = td$cytosol, `DNA-bound` = td$dna_bound, check.names = FALSE),
@@ -333,7 +333,7 @@ ggplot(nd, aes(nutrient, fold)) +
   which is what reproduces the paper's reported monolayer IC50 and the DNA-bound
   : lysosomal ratio of 3. The model uses `1e-6 * Vc`. The printed `10^6`
   exponent is treated as a typographic/sign artifact in the published equation.
-* **Exposure as model input.** `sv` (medium concentration), `texp` (exposure
+* **Exposure as model input.** `conc_medium_exposure` (medium concentration), `t_exposure_end` (exposure
   duration) and, for doxorubicin, `nutrient` (`n`) are imposed experimental
   conditions encoded as overridable `ini()` parameters rather than dosing
   events, because the monolayer model holds the extracellular concentration

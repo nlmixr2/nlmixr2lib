@@ -170,12 +170,12 @@ supplement `AAC01382-24-s0001.pdf`.
 | `cov_bmi_vp` | -0.308 | Table 2, Vp-BMI power |
 | `cov_bacteremia_habp_vabp_vp` | 0.329 | Table 2, Vp-proportional increase for bacteremia/HABP/VABP patients |
 | `cov_csssi_vp` | 0.118 | Table 2, Vp-proportional increase for cSSSI patients |
-| `ldur` (D1) | 1 h, fixed | Methods, Data handling (no D1 typical value in Table 2) |
+| `ldur_iv` (D1) | 1 h, fixed | Methods, Data handling (no D1 typical value in Table 2) |
 | `lk_central_elf` | 0.0107 /h | Table S4, k13 |
 | `lkel_elf` | 0.154 /h | Table S4, k30 |
 | `etalcl`, `etalvc`, covariance | 0.0810, 0.0783, 0.0622 | Table 2, omega^2 for CL / Vc, Covariance between CL and Vc |
 | `etalq`, `etalvp`, covariance | 0.128, 0.0477, 0.0565 | Table 2, omega^2 for CLd / Vp, Covariance between CLd and Vp |
-| `etaldur` | 0.0793 | Table 2, omega^2 for D1 |
+| `etaldur_iv` | 0.0793 | Table 2, omega^2 for D1 |
 | `etalcl_hemodialysis` | 0.0651 | Table 2, omega^2 for CL_DL |
 | `etalkel_elf` | 0.113 | Table S4, omega^2 for k30 |
 | `addSd` | sqrt(0.326) = 0.571 mg/L | Table 2, Residual variability, Additive component |
@@ -961,7 +961,7 @@ almost entirely the 0.407 L/h non-renal arm.
   printed; the word "increase" in the label is not.
 - **No typical infusion duration is reported.** Table 2 gives `omega^2` for D1
   but no point estimate, because D1 came from recorded infusion start and stop
-  times. `ldur` is anchored at the paper's documented default of 1 h (Methods,
+  times. `ldur_iv` is anchored at the paper's documented default of 1 h (Methods,
   Data handling) and marked fixed, with the published IIV around it. Event
   tables must therefore use `rate = -2` on dose rows so rxode2 takes the
   duration from `dur(central)`.

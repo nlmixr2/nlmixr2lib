@@ -609,7 +609,14 @@ Yamaguchi_2024_covid19_sirs <- function() {
     )
   )
 
-  paper_specific_parameters <- c("k_rec_snp", "sir", "trt", "birth_rate", "k_recovery_infection", "k_aging")
+  paper_specific_parameters <- c(
+    "k_rec_snp",
+    "f_transmission_reduction_treated",
+    "f_infected_treated",
+    "birth_rate",
+    "k_recovery_infection",
+    "k_aging"
+  )
   units <- list(
     time = "year",
     dosing = "no dosing events (population-level transmission model)",
@@ -650,9 +657,9 @@ Yamaguchi_2024_covid19_sirs <- function() {
     label("Birth rate into the youngest band mu = 1/80 (1/year)") # Table S3: natural birth rate mu = 1/80 /year (i = 1), 80-year life expectancy
     k_aging <- fixed(0.2)
     label("Aging rate between 5-year bands alpha = 1 / (5 y) (1/year)") # Table S3: average rate of aging alpha = reverse of the 5-year age interval = 1/5 /year
-    trt <- fixed(0)
+    f_infected_treated <- fixed(0)
     label("Ensitrelvir treatment rate, fraction of infected individuals treated; scenario input (fraction)") # Table S3: treatment rate of ensitrelvir 0.2-0.7 (assumed); 0 = no treatment
-    sir <- fixed(0)
+    f_transmission_reduction_treated <- fixed(0)
     label("Secondary-infection reduction per treated case, transmission-mitigation rate; scenario input (fraction)") # Results: transmission-mitigation rate assumed 0.10-0.15; 0 = no mitigation
   })
 
@@ -676,7 +683,7 @@ Yamaguchi_2024_covid19_sirs <- function() {
     prop16 <- 0.0558053
 
     beta0 <- reproduction_basic * k_recovery_infection
-    effmit <- 1 - sir * trt    # (1-trt) + (1-sir)*trt = 1 - sir*trt
+    effmit <- 1 - f_transmission_reduction_treated * f_infected_treated    # (1-trt) + (1-sir)*trt = 1 - sir*trt
 
     # Age-specific force of infection: foi_i = sum_j W[i,j]*(Ip_j + Inp_j),
     # with W the symmetrized, mean-normalized Japanese contact matrix

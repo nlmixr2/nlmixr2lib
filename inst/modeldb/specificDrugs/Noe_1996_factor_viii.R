@@ -3,7 +3,7 @@ Noe_1996_factor_viii <- function() {
   reference <- "Noe DA. A mathematical model of coagulation factor VIII kinetics. Haemostasis. 1996;26(6):289-303. doi:10.1159/000217222. PMID: 8979143."
   vignette <- "Noe_1996_factor_viii"
   paper_specific_compartments <- c("viii", "vwf")
-  paper_specific_parameters <- c("bl_vwf", "lk_viii_unbound", "lk_viii_bound", "lsvmk_viii_unbound", "lnvwf")
+  paper_specific_parameters <- c("lk_viii_unbound", "lk_viii_bound", "lsvmk_viii_unbound", "lratio_binding_site_vwf")
 
   units <- list(
     time = "h",
@@ -35,7 +35,7 @@ Noe_1996_factor_viii <- function() {
     lk_viii_unbound    <- fixed(log(1.12));  label("Elimination rate constant of unbound (free) factor VIII; half-life ~37 min (1/h)")               # Noe 1996 Discussion p. 300 (kfviii = 1.12 /h)
     lk_viii_bound    <- fixed(log(0.028)); label("Elimination rate constant of vWF-bound factor VIII; equal to kvWF; half-life ~24.5 h (1/h)")     # Noe 1996 Discussion p. 300 (kbviii = 0.028 /h; also equals kvWF by construction, Model section)
     lkd        <- fixed(log(0.2));   label("Dissociation constant of the factor VIII-vWF complex, approximated by kequi; factor VIII (U/mL)") # Noe 1996 Simulations p. 292 + Discussion p. 300 (kd = kequi = 0.2 U/mL; kd from in vitro binding studies refs [16,17])
-    lnvwf      <- fixed(log(4.67));  label("Proportionality N between vWF concentration and factor VIII binding-site concentration on multimeric vWF; U factor VIII / U vWF (unitless)") # Noe 1996 Discussion p. 300 (N = 4.67; multimeric vWF; corresponds to ~1 of every 11 vWF monomers being available for factor VIII binding, p. 300)
+    lratio_binding_site_vwf      <- fixed(log(4.67));  label("Proportionality N between vWF concentration and factor VIII binding-site concentration on multimeric vWF; U factor VIII / U vWF (unitless)") # Noe 1996 Discussion p. 300 (N = 4.67; multimeric vWF; corresponds to ~1 of every 11 vWF monomers being available for factor VIII binding, p. 300)
     lsvmk_viii_unbound <- fixed(log(0.075)); label("Modified-model steady-state parameter Svm/kfviii: plasma factor VIII concentration in the absence of plasma vWF (U/mL)") # Noe 1996 Discussion p. 300 (Svm/kfviii = 0.075 U/mL); also the type 3 vWD asymptote
     # Baseline steady-state concentrations (used to compute endogenous vWF
     # synthesis rate and as ODE initial conditions). Users override these
@@ -50,7 +50,7 @@ Noe_1996_factor_viii <- function() {
     k_viii_unbound    <- exp(lk_viii_unbound)
     k_viii_bound    <- exp(lk_viii_bound)          # = kvwf by construction (Model section p. 291)
     kd        <- exp(lkd)              # = kequi under the assumption kvwf << koff, kon
-    nvwf      <- exp(lnvwf)
+    ratio_binding_site_vwf      <- exp(lratio_binding_site_vwf)
     svmk_viii_unbound <- exp(lsvmk_viii_unbound)
 
     # Endogenous synthesis rates (concentration units per time).
@@ -74,8 +74,8 @@ Noe_1996_factor_viii <- function() {
     # Substituting yields the quadratic
     #     bVIII^2 - bVIII * (viii + N*vwf + kd) + viii * N * vwf = 0
     # whose physical (smaller) root is:
-    ssum  <- viii + nvwf * vwf + kd
-    disc  <- ssum * ssum - 4.0 * viii * nvwf * vwf
+    ssum  <- viii + ratio_binding_site_vwf * vwf + kd
+    disc  <- ssum * ssum - 4.0 * viii * ratio_binding_site_vwf * vwf
     bviii <- (ssum - sqrt(disc)) / 2.0
     fviii <- viii - bviii
 

@@ -47,13 +47,12 @@ Gupta_2025_erenumab_rat <- function() {
   paper_specific_parameters <- c(
     "sn_cutoff",
     "sn_cutoff_s2",
-    "nd0",
     "nthlp0",
     "k_nthlp_athlp",
     "ntreg0",
     "k_ntreg_atreg",
     "kadaprop",
-    "nada",
+    "sf_ada_signal_noise",
     "latreg50",
     "f_tacrolimus",
     "f_methotrexate"
@@ -180,7 +179,7 @@ Gupta_2025_erenumab_rat <- function() {
 
     # --- Immune-cell model: literature values (Table 2 part C, Table S1), fixed ---
     kdeath_nd <- fixed(0.0924); label("Death rate of naive dendritic cells (1/day)") # Table 2 C 'betaND 0.0924'
-    nd0 <- fixed(3700); label("Initial number of naive dendritic cells (cells/uL)") # Table 2 C 'ND0 3700'
+    rbase_dendritic_naive <- fixed(3700); label("Initial number of naive dendritic cells (cells/uL)") # Table 2 C 'ND0 3700'
     emax_activation_nd <- fixed(1.5); label("Maximum activation rate of naive dendritic cells (1/day)") # Table 2 C 'deltaND 1.5'
     ec50 <- fixed(9.85); label("Erenumab monomer concentration for half-maximal naive DC activation (ug/mL)") # Table 2 C 'EC50monomer 9.85'
     kdeath_md <- fixed(0.2310); label("Death rate of mature dendritic cells (1/day)") # Table 2 C 'betaMD 0.2310'
@@ -199,7 +198,7 @@ Gupta_2025_erenumab_rat <- function() {
     kgrow_athlp <- fixed(2.45); label("Maximum proliferation rate of activated CD4+ T-helper cells (1/day)") # Table 2 A 'rhoAThlp 2.45'
     kdeath_athlp <- fixed(0.05); label("Death rate of activated CD4+ T-helper cells (1/day)") # Table 2 A 'betaAThlp 0.05'
     kadaprop <- fixed(500); label("ADA proportionality constant K (cells/day)") # Table S1 'K Constant Cells/day 500 Model calibration'
-    nada <- fixed(1000); label("ADA-to-S/N scaling constant N (nmol/uL)") # Table S1 'N Constant nmol/uL 1000 Model calibration'
+    sf_ada_signal_noise <- fixed(1000); label("ADA-to-S/N scaling constant N (nmol/uL)") # Table S1 'N Constant nmol/uL 1000 Model calibration'
 
     # --- Immune-cell model: estimated values (Table 2 part B) ---
     lkgrow_atreg <- log(3.02); label("Maximum proliferation rate of activated T-regulatory cells (1/day)") # Table 2 B 'rhoATreg 3.02 (3.01)'
@@ -270,7 +269,7 @@ Gupta_2025_erenumab_rat <- function() {
     #    proportional to the activated T-helper count. t is time since the
     #    first erenumab dose.
     ada <- kprod_ada * AThlp / kadaprop * (1 - exp(-kel_ada * (time - tlag_ada))) * (time >= tlag_ada)
-    ada_sn <- ada / nada
+    ada_sn <- ada / sf_ada_signal_noise
 
     # 5. ADA effect on CL/F (Equation 4): power function of S/N relative to
     #    the study's ADA-positivity cut-off, applied only above the cut-off.
@@ -307,7 +306,7 @@ Gupta_2025_erenumab_rat <- function() {
     d/dt(central_methotrexate) <- ka_methotrexate * depot_methotrexate - kel_methotrexate * central_methotrexate
 
     # Dendritic cells (Equations S4-S5).
-    d/dt(ND) <- kdeath_nd * nd0 - kdeath_nd * ND - act_nd * ND
+    d/dt(ND) <- kdeath_nd * rbase_dendritic_naive - kdeath_nd * ND - act_nd * ND
     d/dt(MD) <- act_nd * ND - kdeath_md * MD
     # Naive and activated CD4+ T-helper cells (Equations S6-S7). Methotrexate
     # inhibits the activation term (Equation S15) and tacrolimus the
@@ -327,7 +326,7 @@ Gupta_2025_erenumab_rat <- function() {
 
     # 10. Initial conditions: homeostatic naive pools; mature DCs and
     #     activated T cells start at zero.
-    ND(0) <- nd0
+    ND(0) <- rbase_dendritic_naive
     NThlp(0) <- nthlp0
     NTreg(0) <- ntreg0
 

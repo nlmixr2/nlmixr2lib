@@ -151,12 +151,10 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     "lfconv_iso",
     "lfgi_solid",
     "lfgi_liquid",
-    "lfia",
     "lfia_inflamed",
     "ffrac_sf1",
     "ffrac_sf2",
     "ffrac_sf3",
-    "lvsf",
     "ldur_stress"
   )
 
@@ -203,7 +201,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     # ---- Intra-articular dosing (Table II; Results text for the inflamed joint) ----
     lkf_ia_pho <- fixed(log(30)); label("Formation rate constant of DEX from DEX sodium phosphate in the joint kf,IA_PHO (1/h)") # Table II: 30 (fixed)
     lka_ia <- log(2.61); label("Absorption rate constant of DEX from healthy joints ka,IA (1/h)") # Table II: 2.61 (CV 24%)
-    lfia <- log(0.830); label("Bioavailability after IA injection into healthy joints FIA (fraction)") # Table II: 83.0% (CV 11%)
+    lfdepot_intraarticular <- log(0.830); label("Bioavailability after IA injection into healthy joints FIA (fraction)") # Table II: 83.0% (CV 11%)
     lka_ia_inflamed <- log(5.13); label("Absorption rate constant of DEX from inflamed joints ka,IA (1/h)") # Table II: 5.13 (CV 7%)
     lfia_inflamed <- fixed(log(1)); label("Bioavailability after IA injection into inflamed joints FIA (fraction)") # Table II: 100% (fixed)
     ffrac_sf1 <- 0.9783; label("Fractional intercept f1 of the inflamed-joint synovial-fluid DEX disposition (fraction)") # Results (IA paragraph), Eq. 7
@@ -212,7 +210,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     lalpha_sf <- log(6.354); label("First disposition slope alpha of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
     lbeta_sf <- log(0.5977); label("Second disposition slope beta of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
     lgamma_disp_sf <- log(0.07056); label("Third disposition slope gamma of inflamed-joint synovial-fluid DEX (1/h)") # Results (IA paragraph), Eq. 7
-    lvsf <- fixed(log(0.0169)); label("Synovial fluid volume of the radiocarpal joint plus injected volume VSF (L)") # Methods: 16.9 mL
+    lv_synovial <- fixed(log(0.0169)); label("Synovial fluid volume of the radiocarpal joint plus injected volume VSF (L)") # Methods: 16.9 mL
 
     # ---- Cortisol: circadian baseline and adrenal suppression (Table III) ----
     lrbase_cortisol <- log(62.25); label("Mesor (mean baseline) of plasma cortisol Rm (ng/mL)") # Table III: 62.25 (CV 4.8%), Ekstrand 2019; used for the Fig. 8 prediction
@@ -287,13 +285,13 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     fgi_liquid <- exp(lfgi_liquid)
     kf_ia_pho <- exp(lkf_ia_pho)
     ka_ia <- exp(lka_ia)
-    fia <- exp(lfia)
+    fdepot_intraarticular <- exp(lfdepot_intraarticular)
     ka_ia_inflamed <- exp(lka_ia_inflamed)
     fia_inflamed <- exp(lfia_inflamed)
     alpha_sf <- exp(lalpha_sf)
     beta_sf <- exp(lbeta_sf)
     gamma_disp_sf <- exp(lgamma_disp_sf)
-    vsf <- exp(lvsf)
+    v_synovial <- exp(lv_synovial)
 
     # Plasma DEX concentration (ng/mL = ug/L). The ADAPT code integrates the
     # plasma concentration with the blood equation divided by Vb * Rb, so the
@@ -319,7 +317,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     input_iv_im <- kf_pho * fconv_pho * blood_pho * mw_dex / mw_pho +
       kf_iso * fconv_iso * blood_iso * mw_dex / mw_iso +
       ka_im * fdepot_im * depot_im
-    input_ia <- fia * ka_ia * joint +
+    input_ia <- fdepot_intraarticular * ka_ia * joint +
       fia_inflamed * ka_ia_inflamed * (joint_inflamed1 + joint_inflamed2 + joint_inflamed3)
     input_po <- fgi_solid * ka_oral_solid * depot_oral_solid +
       fgi_liquid * ka_oral_liquid * depot_oral_liquid
@@ -357,7 +355,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     # Urine concentration at collection midpoints (Eq. 12)
     Curine <- cl_renal * Cc / q_urine
     # Synovial-fluid DEX concentration (ng/mL = ug/L)
-    Csynovial <- (joint + joint_inflamed1 + joint_inflamed2 + joint_inflamed3) / vsf
+    Csynovial <- (joint + joint_inflamed1 + joint_inflamed2 + joint_inflamed3) / v_synovial
 
     # ---- Cortisol (Eqs. 13-16) ----
     rbase_cortisol <- exp(lrbase_cortisol)

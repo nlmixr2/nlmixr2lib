@@ -176,7 +176,7 @@ Sier_2017_estradiol_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kiv",
+    "k_depot_iv_venous",
     "kcleh",
     "kperm_in_liver",
     "kperm_out_liver",
@@ -192,7 +192,7 @@ Sier_2017_estradiol_pbpk <- function() {
     # E2 input -----------------------------------------------------------
     ksyn_gonads <- fixed(2)
     label("E2 biosynthesis rate into gonad cells (nM/h)") # BioModels MODEL1711210001 reaction 'Gonads: E2 Biosynthesis' k1 = 2 times the fixed 1 nM Biosynthesis species; curator note 'E2 biosynthesis rate constant = 2'
-    kiv <- fixed(250)
+    k_depot_iv_venous <- fixed(250)
     label("First-order delivery rate constant from the i.v. dose compartment to venous blood (1/h)") # Main text Results: rate constant of 250 h-1; Additional file 1 v12 K1 = 250 h-1
     lka <- fixed(log(0.025))
     label("First-order absorption rate constant from the oral dose compartment to the intestine (1/h)") # Main text Results: rate constant of 0.025 h-1; Additional file 1 v14 K1 = 0.025 h-1
@@ -352,7 +352,7 @@ Sier_2017_estradiol_pbpk <- function() {
     f_albumin_arterial <- kon_albumin * arterial * albumin_arterial - koff_albumin * complex_albumin_arterial # v4
     f_clint <- clint * liver # v11
     f_cleh <- kcleh * kidney # v10
-    f_iv <- kiv * depot_iv # v12
+    f_iv <- k_depot_iv_venous * depot_iv # v12
     f_oral <- ka * depot # v14
 
     # ---- Initial conditions: deposited endogenous steady state ----

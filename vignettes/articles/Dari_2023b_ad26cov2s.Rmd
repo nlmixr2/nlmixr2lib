@@ -34,12 +34,12 @@ The model extends the single-dose model of the same group
 (`Dari_2023_ad26cov2s_selisa`, Clin Pharmacol Ther 2023) by splitting the B-cell
 response into two pathways (Eq. 1-7, Figure 1):
 
-* a K-PD virtual antigen compartment (`antigen`), decaying at `k_ag`;
+* a K-PD virtual antigen compartment (`antigen`), decaying at `kdeg_antigen`;
 * a memory-B-cell pathway (`bcell_memory`, M1): antigen-driven and
-  antigen-independent (`kp_m`) logistic growth to `n_mem`, differentiating into
+  antigen-independent (`kgrow_bcell_memory`) logistic growth to `n_mem`, differentiating into
   short-lived plasma cells (`plasma_short`) at `kp_s * antigen`;
 * a germinal-centre pathway (`germinal_center`, M2): antigen-driven logistic
-  growth to `n_gc`, differentiating into long-lived plasma cells
+  growth to `popmax_germinal_center`, differentiating into long-lived plasma cells
   (`plasma_long`) at `kp_l * antigen`;
 * antibody secretion (`kab_s`, `kab_l`) into serum (`antibody`), distribution to
   a peripheral compartment (`antibody_periph`) and elimination (`ke_ab`).
@@ -84,22 +84,22 @@ the same trace.
 
 | Parameter | Value | Source |
 |---|---|---|
-| `k_ag` (1/day) | 0.065 (fixed) | Table 1 'kAg' |
+| `kdeg_antigen` (1/day) | 0.065 (fixed) | Table 1 'kAg' |
 | `kp_ag` (cells/antigen unit/day) | 1 (fixed) | Table 1 'kpAg' |
-| `kp_m` (1/day) | 0.0167 | Table 1 'kpM' |
-| `ke_m`, `ke_gc` (1/day) | 0 (fixed) | Table 1 'keM1 and keM2' |
+| `kgrow_bcell_memory` (1/day) | 0.0167 | Table 1 'kpM' |
+| `kdeath_bcell_memory`, `ke_gc` (1/day) | 0 (fixed) | Table 1 'keM1 and keM2' |
 | `n_mem` (cells) | 10.7 x 10^4 (fixed) | Table 1 'N1' |
-| `n_gc` (cells) | 0.129 x 10^4 | Table 1 'N2' |
-| `kp_s`, `kp_l` (1/day/antigen unit) | 0.5 x 10^-5 each (fixed) | Table 1 'kpS', 'kpL' |
-| `ke_s` (1/day) | 0.578 (fixed) | Table 1 'keS' |
-| `ke_l` (1/day) | 19.1 x 10^-4 | Table 1 'keL'; unit printed /year, see below |
+| `popmax_germinal_center` (cells) | 0.129 x 10^4 | Table 1 'N2' |
+| `k_bcell_memory_plasma_short`, `k_germinal_center_plasma_long` (1/day/antigen unit) | 0.5 x 10^-5 each (fixed) | Table 1 'kpS', 'kpL' |
+| `kdeath_plasma_short` (1/day) | 0.578 (fixed) | Table 1 'keS' |
+| `kdeath_plasma_long` (1/day) | 19.1 x 10^-4 | Table 1 'keL'; unit printed /year, see below |
 | `kab_s`, age 55 ((EU/mL)/cell/day) | 3.01 | Table 1 'kAbS' |
 | `kab_l`, male aged 55 ((EU/mL)/cell/day) | 0.394 | Table 1 'kAbL' |
 | `kab_p`, `kp_ab`, `ke_ab` (1/day) | 0.2075, 0.2716, 0.0556 (fixed) | Table 1 |
 | `pow_wtvna` | 0.732 | Table 1 'alpha'; Results 'Correlation between S-ELISA and wtVNA' |
 | `ratio_wtvna_antibody` (IC50 per EU/mL) | 3.85 | Table 1 'beta' |
 | `igm_wtvna` (IC50 per EU/mL) | 6.10 | Table 1 'IgM' |
-| `kigm` (1/day) | 0.0368 | Table 1 'kIgM' |
+| `kdecay_igm` (1/day) | 0.0368 | Table 1 'kIgM' |
 | `cov_age_kab_s`, `cov_age_kab_l` | -0.221, -0.867 | Table 1; power model `(AGE/55)^e`, Appendix S1 'Covariate analysis' |
 | `cov_sexf_kab_l` | 0.816 | Table 1; form `kAbL * (1 + e * SEXF)`, Appendix S1 |
 | IIV `kab_s`, `kab_l` (CV) | 127%, 126% | Table 1; `omega^2 = log(1 + CV^2)` (footnote a) |
@@ -153,7 +153,7 @@ typical <- function(m, boost, times, amt = 500) {
 
 # Antigen dose scale
 
-Table 1 gives `kp_ag` in cells/vp/day and `kp_s`, `kp_l` in 1/day/vp, but the
+Table 1 gives `kp_ag` in cells/vp/day and `k_bcell_memory_plasma_short`, `k_germinal_center_plasma_long` in 1/day/vp, but the
 paper never states the number entered as the antigen dose. The same gap exists
 in the single-dose paper, where 10^8 vp was the only power-of-ten unit that
 reproduced the data. The maintainers repeated that check here: the
@@ -348,12 +348,12 @@ fig2b <- tibble::tribble(
 alpha <- exp(ui$theta[["lpow_wtvna"]])
 beta <- exp(ui$theta[["lratio_wtvna_antibody"]])
 igm <- exp(ui$theta[["ligm_wtvna"]])
-kigm <- exp(ui$theta[["lkigm"]])
+kdecay_igm <- exp(ui$theta[["lkdecay_igm"]])
 
 link_cmp <- sim_main |>
   dplyr::filter(time %in% fig2b$time) |>
   dplyr::mutate(
-    ratio = beta + igm * exp(-kigm * time),
+    ratio = beta + igm * exp(-kdecay_igm * time),
     log_ratio_A = log10(wtvna) - log10(Cc),
     log_ratio_B = log10(ratio) + (alpha - 1) * log10(Cc)
   ) |>
@@ -656,7 +656,7 @@ Two Table 1 entries need a reading the paper does not spell out. Both were
 settled by the paper's own persistence projections, which depend on them
 strongly; no value was fitted.
 
-**Long-lived plasma-cell elimination `ke_l`.** Table 1 prints
+**Long-lived plasma-cell elimination `kdeath_plasma_long`.** Table 1 prints
 19.1 x 10^-4 with the unit "year^-1", the unit of the row above it. The
 single-dose paper estimated 16.8 x 10^-4 day^-1 for the same parameter. Read
 per year, the long-lived plasma cells barely decline over 24 months (half-life
@@ -675,7 +675,7 @@ as far as Figure 4 shows.
 ```{r readings}
 rxode2::rxSetSeed(7)
 set.seed(7)
-mod_kel_year <- mod |> rxode2::ini(lke_l = log(19.1e-4 / 365.25))
+mod_kel_year <- mod |> rxode2::ini(lkdeath_plasma_long = log(19.1e-4 / 365.25))
 sim_year <- sim_regimen(mod_kel_year, NA, sample_age(n_arm), rep(0:1, length.out = n_arm)) |>
   dplyr::mutate(
     regimen = "Single dose",
@@ -804,7 +804,7 @@ The single-dose and 2-month booster peaks agree with the observed geometric
 means to within about 15%, and the 3-month booster peak is about 30% higher.
 The 6-month booster peak is well above the observed 2,674 EU/mL, for the
 reasons given under 'Exploratory geometric means': in the model, memory B cells
-keep expanding between the prime and the booster (`kp_m`, with no memory-B-cell
+keep expanding between the prime and the booster (`kgrow_bcell_memory`, with no memory-B-cell
 loss), so a later booster meets a larger memory pool. The paper reports a
 4.92-fold rise in peak S-ELISA concentration after a 6-month booster, but that
 observed rise comes from a small arm with its own covariate mix.
@@ -813,11 +813,11 @@ observed rise comes from a small arm with its own covariate mix.
 
 - **Antigen dose scale (not stated in the paper).** Each vaccine dose enters
   the K-PD antigen compartment as `amt = 500`, i.e. 5 x 10^10 vp in units of
-  10^8 vp. The paper gives `kp_ag`, `kp_s` and `kp_l` per vp but never the
+  10^8 vp. The paper gives `kp_ag`, `k_bcell_memory_plasma_short` and `k_germinal_center_plasma_long` per vp but never the
   amount entered. The maintainers compared each power-of-ten unit of the nominal
   dose and kept the only one that reproduces Figure 3 (see above). No
   continuous fitting was done.
-- **`ke_l` unit.** Table 1 prints the long-lived plasma-cell elimination rate
+- **`kdeath_plasma_long` unit.** Table 1 prints the long-lived plasma-cell elimination rate
   19.1 x 10^-4 with unit year^-1; the model reads it per day, as in the
   single-dose paper, because the per-year reading cannot produce the
   persistence decline of Table 2 and Table S2.

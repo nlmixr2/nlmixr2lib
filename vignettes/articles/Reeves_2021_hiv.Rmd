@@ -80,7 +80,7 @@ The per-parameter provenance is recorded inline in
 | Element | Packaged value | Source location |
 |---|---|---|
 | ODEs (`target`, `infected`, `virus`) | Equation 4.1 (Model 2h) | Methods Section 4.3, Eq. 4.1; Table S1 row 2h |
-| `ltdet` ($t_{\text{det}}$) | `log(10.52)` day | Table S2 (`tdet_pop = 10.52`, RSE 5.69%) |
+| `ldur_deterministic_phase` ($t_{\text{det}}$) | `log(10.52)` day | Table S2 (`tdet_pop = 10.52`, RSE 5.69%) |
 | `lalphaS` ($\alpha_S$) | `log(42.7)` cells/uL/day | Table S2 (`alphaS_pop = 42.7`, RSE 49.78%; no IIV in Model 2h) |
 | `ldeltaS` ($\delta_S$) | `log(0.001)` 1/day | Table S2 (`deltaS_pop = 0.001`, RSE 28.17%) |
 | `lkinfect` ($\beta$) | `-4.31 * log(10)` (`4.898e-5` uL/virion/day) | Table S2 (`log10(beta)_pop = -4.31`, RSE 2.95%) |
@@ -88,8 +88,8 @@ The per-parameter provenance is recorded inline in
 | `lkdeath_infected` ($\kappa$) | `log(0.42)` `(cells/uL)^-h/day` | Table S2 (`kappa_pop = 0.42`, RSE 39.14%) |
 | `lkilling_exponent` ($h$) | `log(0.15)` unitless | Table S2 (`h_pop = 0.15`, RSE 17.73%) |
 | `lkel_virus` ($\gamma$) | `fixed(log(23))` 1/day | Methods Section 4.2 & Table S3 caption (Ramratnam et al. 1999) |
-| `lV0` ($V_0$) | `fixed(log(0.01))` copies/mL | Methods Section 4.2 & Table S3 caption (`V(-tdet) = 0.01 copies/mL`) |
-| `etaltdet` | `0.2704` (`0.52^2`) | Table S2 (`omega_tdet = 0.52`, RSE 11.46%) |
+| `lrbase_viral_load` ($V_0$) | `fixed(log(0.01))` copies/mL | Methods Section 4.2 & Table S3 caption (`V(-tdet) = 0.01 copies/mL`) |
+| `etaldur_deterministic_phase` | `0.2704` (`0.52^2`) | Table S2 (`omega_tdet = 0.52`, RSE 11.46%) |
 | `etalkilling_exponent` | `0.0484` (`0.22^2`) | Table S2 (`omega_h = 0.22`, RSE 41.45%) |
 | `etaldeltaS` | `2.0164` (`1.42^2`) | Table S2 (`omega_deltaS = 1.42`, RSE 16.48%) |
 | `etalkinfect` | `1.972836` (`(0.61 * log(10))^2`) | Table S2 (`omega_log10beta = 0.61`, RSE 12.16%) |
@@ -143,7 +143,7 @@ ev_ss <- rxode2::et(seq(0, 100, by = 1)) |>
 s_ss <- rxode2::rxSolve(
   mod_typ,
   events = ev_ss,
-  params = c(lV0 = -1000),
+  params = c(lrbase_viral_load = -1000),
   rtol = 1e-10,
   atol = 1e-12,
   returnType = "data.frame"
@@ -188,13 +188,13 @@ ev_high <- rbind(
 
 s_low <- rxode2::rxSolve(
   mod_typ, events = ev_low,
-  params = c(lV0 = -1000),
+  params = c(lrbase_viral_load = -1000),
   rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
 ) |> mutate(scenario = "0.5 * S0")
 
 s_high <- rxode2::rxSolve(
   mod_typ, events = ev_high,
-  params = c(lV0 = -1000),
+  params = c(lrbase_viral_load = -1000),
   rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
 ) |> mutate(scenario = "2.0 * S0")
 
@@ -270,7 +270,7 @@ the three-compartment dynamics in Supplementary Figure 2a.
 
 ```{r s3-load}
 s3 <- tibble::tribble(
-  ~participant, ~tdet, ~deltaS, ~log10beta, ~log10pi, ~kdeath_infected, ~h,
+  ~participant, ~dur_deterministic_phase, ~deltaS, ~log10beta, ~log10pi, ~kdeath_infected, ~h,
   10066L,  9.62324, 0.00015132, -4.65193, 0.909672, 0.277224, 0.123357,
   10203L,  8.54516, 0.00204632, -3.26718, 0.817297, 0.527654, 0.127292,
   10220L,  6.65122, 0.00313841, -3.08099, 0.620871, 0.401491, 0.114859,
@@ -324,7 +324,7 @@ th <- mod$theta
 indiv_params <- s3 |>
   transmute(
     id = id,
-    etaltdet = log(tdet) - th[["ltdet"]],
+    etaldur_deterministic_phase = log(dur_deterministic_phase) - th[["ldur_deterministic_phase"]],
     etaldeltaS = log(deltaS) - th[["ldeltaS"]],
     etalkinfect = log10beta * log(10) - th[["lkinfect"]],
     etalk_production_virus = log10pi * log(10) - th[["lk_production_virus"]],
@@ -354,7 +354,7 @@ sim_s3 <- withCallingHandlers(
     }
   }
 ) |>
-  left_join(s3 |> select(id, participant, tdet_pub = tdet), by = "id") |>
+  left_join(s3 |> select(id, participant, tdet_pub = dur_deterministic_phase), by = "id") |>
   mutate(
     weeks_rel = t_rel_first_pos / 7,
     s0 = exp(th[["lalphaS"]]) / (exp(th[["ldeltaS"]]) * exp(indiv_params$etaldeltaS[id])),
@@ -364,7 +364,7 @@ sim_s3 <- withCallingHandlers(
 s3_summary <- sim_s3 |>
   group_by(id, participant) |>
   summarise(
-    tdet = first(tdet_pub),
+    dur_deterministic_phase = first(tdet_pub),
     peak_log10_vl = max(log10_viral_load),
     peak_week_rel = weeks_rel[which.max(log10_viral_load)],
     setpoint_log10_vl = log10_viral_load[which.min(abs(weeks_rel - 9))],
@@ -375,7 +375,7 @@ s3_summary <- sim_s3 |>
 
 cat(sprintf(
   "46 RV217 fits: median tdet = %.2f d (range %.2f-%.2f d); median peak log10 VL = %.2f (range %.2f-%.2f); median wk-9 setpoint = %.2f (range %.2f-%.2f); median S depletion = %.1f%% (IQR %.1f%%-%.1f%%)\n",
-  median(s3_summary$tdet), min(s3_summary$tdet), max(s3_summary$tdet),
+  median(s3_summary$dur_deterministic_phase), min(s3_summary$dur_deterministic_phase), max(s3_summary$dur_deterministic_phase),
   median(s3_summary$peak_log10_vl), min(s3_summary$peak_log10_vl), max(s3_summary$peak_log10_vl),
   median(s3_summary$setpoint_log10_vl), min(s3_summary$setpoint_log10_vl), max(s3_summary$setpoint_log10_vl),
   median(s3_summary$max_s_depletion_pct),
@@ -387,7 +387,7 @@ cat(sprintf(
 stopifnot(
   nrow(s3_summary) == 46L,
   !anyNA(sim_s3$log10_viral_load),
-  abs(median(s3_summary$tdet) - 10.18) < 0.05,
+  abs(median(s3_summary$dur_deterministic_phase) - 10.18) < 0.05,
   min(s3_summary$peak_log10_vl) > 5.0 && max(s3_summary$peak_log10_vl) < 8.5,
   min(s3_summary$setpoint_log10_vl) > 2.0 && max(s3_summary$setpoint_log10_vl) < 6.5,
   median(s3_summary$max_s_depletion_pct) > 40 && median(s3_summary$max_s_depletion_pct) < 85
@@ -573,7 +573,7 @@ ebe_tab <- tibble::tibble(
   Parameter = c("tdet (day)", "deltaS (1/day)", "log10(beta)", "log10(pi)", "kappa ((cells/uL)^-h/day)", "h (unitless)"),
   Pop_typical = c(10.52, 0.001, -4.31, 1.33, 0.42, 0.15),
   EBE_center = c(
-    exp(mean(log(s3$tdet))),
+    exp(mean(log(s3$dur_deterministic_phase))),
     exp(mean(log(s3$deltaS))),
     mean(s3$log10beta),
     mean(s3$log10pi),
@@ -582,7 +582,7 @@ ebe_tab <- tibble::tibble(
   ),
   Pop_omega = c(0.52, 1.42, 0.61, 0.50, 0.50, 0.22),
   EBE_sd = c(
-    sd(log(s3$tdet)),
+    sd(log(s3$dur_deterministic_phase)),
     sd(log(s3$deltaS)),
     sd(s3$log10beta),
     sd(s3$log10pi),
@@ -634,7 +634,7 @@ stopifnot(all(ebe_tab$EBE_sd < ebe_tab$Pop_omega))
   perturbing no correlation by more than `0.00179` (inside the +/-0.005
   rounding half-width) so every entry rounds back to Table S2 identically.
 * **Deterministic phase only.** Reeves et al. combine this deterministic ODE
-  model (`tdet`) with a separate discrete-state Python tau-leap stochastic
+  model (`dur_deterministic_phase`) with a separate discrete-state Python tau-leap stochastic
   simulation (`tsto`, from a single infected cell `I(0) = 1` in volume
   $v = 10^8$ uL up to `V0 = 0.01 copies/mL`, adding a median ~5 days). Only the
   fitted continuous-time pNLME ODE model (Model 2h) is packaged here.

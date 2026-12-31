@@ -60,8 +60,8 @@ place.
 | `lvp` (Paclitaxel peripheral volume Vp / paper Vt, L)         | log(25)      | Ande 2018 Table 3 (V_t) |
 | `lkel_dasatinib_everolimus` (DE bioreactor washout rate kde, 1/h, FIXED)            | log(0.0636)  | Ande 2018 Methods (BelloCell perfusion 0.53 mL/min / 500 mL) |
 | `lktr` (Caspase-3 transit rate, 1/h)                          | log(0.146)   | Ande 2018 Table 3 (K_tr) |
-| `lspac` (PAC slope on caspase-3 production, L/nmol)            | log(0.312)   | Ande 2018 Table 3 (S_PAC) |
-| `lsde` (DAS+EVE slope on caspase-3 production, L/nmol)         | log(0.306)   | Ande 2018 Table 3 (S_DE) |
+| `lslope_caspase3_paclitaxel` (PAC slope on caspase-3 production, L/nmol)            | log(0.312)   | Ande 2018 Table 3 (S_PAC) |
+| `lslope_caspase3_dasatinib_everolimus` (DAS+EVE slope on caspase-3 production, L/nmol)         | log(0.306)   | Ande 2018 Table 3 (S_DE) |
 | `lkgrow` (Simeoni exponential growth, 1/h)                  | log(0.0077)  | Ande 2018 Table 3 (lambda0) |
 | `ltumor_lin_growth` (Simeoni linear growth, cells/h)                   | log(7.3)     | Ande 2018 Table 3 (lambda1) |
 | `lpow_growth_switch` (Simeoni transition exponent, FIXED)                    | log(20)      | Ande 2018 Table 3 (psi, FIXED) |

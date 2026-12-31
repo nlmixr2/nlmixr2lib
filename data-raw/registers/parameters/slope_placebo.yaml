@@ -34,5 +34,10 @@ notes: 'Ratified 2026-09-03 alongside the Ravva 2015 varenicline craving extract
   IPRED panels of such papers show. When a paper fits several parallel linear models
   of different endpoints, suffix by endpoint (`slope_drug_<endpoint>`) the same way
   multi-output residual SDs are suffixed.'
+former_names:
+- name: slp
+  now: slope_placebo
+  models: 2
+  step: short-names
 gloss: canonical linear placebo and drug effect slopes
 section: Paper-named mechanistic parameters

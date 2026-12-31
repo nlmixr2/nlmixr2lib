@@ -69,19 +69,19 @@ The same information is available programmatically via `mod_cfu$meta$population`
 | `lbmax` system carrying capacity Bmax | 4.997e4 /mL | Table 1 (MTP model) |
 | `lkgrow` fast growth rate kG | 0.206 /day FIX | Table 1 |
 | `lkfslin` kFSlin | 0.00166 /day^2 FIX | Table 1 |
-| `lkfn` kFN | 8.97e-7 /day FIX | Table 1 |
-| `lksf` kSF | 0.0145 /day FIX | Table 1 |
-| `lksn` kSN | 0.186 /day FIX | Table 1 |
+| `lk_fast_nonm` kFN | 8.97e-7 /day FIX | Table 1 |
+| `lk_slow_fast` kSF | 0.0145 /day FIX | Table 1 |
+| `lk_slow_nonm` kSN | 0.186 /day FIX | Table 1 |
 | `lkns` kNS | 0.00123 /day FIX | Table 1 |
-| `lf0` F0 | 4.1 /mL FIX | Table 1 |
+| `lrbase_fast` F0 | 4.1 /mL FIX | Table 1 |
 | `lrbase` S0 | 9770 /mL FIX | Table 1 |
 | `etalbmax` IIV Bmax | 83.4% CV | Table 1 |
 | `addSd_log_cfu` residual (folded) | 59.4% + 19.1% CV | Table 1 |
-| `lfdk` fast-multiplying death FDk (linear) | 16.5 L/mg/day | Table 1 (exposure-response) |
+| `lkkill_fast` fast-multiplying death FDk (linear) | 16.5 L/mg/day | Table 1 (exposure-response) |
 | `lsd_emax` / `lsd_ec50` slow death Emax / EC50 | 0.30 /day / 24.9 mg/L | Table 1 |
 | `lnd_emax` / `lnd_ec50` non-mult. death Emax / EC50 | 1.93 /day / 4.83 mg/L | Table 1 |
 | `lbmaxlc` liquid-culture Bmax,lc | 1.62e6 /mL | Table 1 (TTP model) |
-| `lkglc` liquid-culture growth kG,lc | 0.22 /day | Table 1 |
+| `lkgrow_liquid_culture` liquid-culture growth kG,lc | 0.22 /day | Table 1 |
 | `lhscaler` hazard scaler HS | 1.49e-6 | Table 1 |
 | CFU observation `log(F + S)` | Eq. 5 (natural log; see Errata) | Eqs. 1-5 |
 | PK (Vmax, Km, Vd, ka, MTT, NN, autoinduction, dose-F) | Svensson 2018 Table 1 | Methods 2.2, 2.5 |

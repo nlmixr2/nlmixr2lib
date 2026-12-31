@@ -74,11 +74,11 @@ Table 1 (median of the Pmetrics non-parametric posterior).
 | `lk12` (KCP) | 2.69 /h | Table 1 |
 | `lk21` (KPC) | 72.60 /h | Table 1 |
 | `kgrow_susceptible` / `kgrow_resistant` | 0.22 / 0.11 /h | Table 1 |
-| `kks` / `kkr` | 10.25 / 17.71 /h | Table 1 |
-| `e50s` / `e50r` | 17.45 / 64.19 mg/L | Table 1 |
-| `hs` / `hill_kill_resistant` | 1.23 / 3.04 | Table 1 |
+| `kkill_susceptible` / `kkill_resistant` | 10.25 / 17.71 /h | Table 1 |
+| `ec50_kill_susceptible` / `ec50_kill_resistant` | 17.45 / 64.19 mg/L | Table 1 |
+| `hill_kill_susceptible` / `hill_kill_resistant` | 1.23 / 3.04 | Table 1 |
 | `popmax` | 40 × 10⁹ CFU/g | Table 1 |
-| `ics` / `icr` | 8340 / 1.61 CFU/g | Table 1 |
+| `rbase_bact_susceptible` / `rbase_bact_resistant` | 8340 / 1.61 CFU/g | Table 1 |
 
 # Virtual cohort
 

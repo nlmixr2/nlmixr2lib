@@ -44,13 +44,7 @@ dePillis_2025_covid19Vaccine_lme <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "logite0_nab",
-    "slope_time_logit_nab",
-    "curv_time_logit_nab",
-    "cubic_time_logit_nab",
-    "tbar"
-  )
+  paper_specific_parameters <- c("curv_time_logit_nab", "cubic_time_logit_nab", "time_centering")
 
   population <- list(
     species = "human",
@@ -73,7 +67,7 @@ dePillis_2025_covid19Vaccine_lme <- function() {
   ini({
     # Fixed effects of the optimal model (Eqs. 3-4), on the logit NAb scale.
     # Time enters as tc = (t - tbar)/365 with t in days since the first dose.
-    tbar <- fixed(178)
+    time_centering <- fixed(178)
     label("Centring time, mean days since the first dose over the decay-region observations (day)") # Results: 'tbar approx 178 days'
     logite0_nab <- -0.082
     label("Intercept of logit(NAb) at t = tbar, naive (unitless)") # Table 2 beta00 = -0.082 (SE 0.140)
@@ -101,7 +95,7 @@ dePillis_2025_covid19Vaccine_lme <- function() {
   })
 
   model({
-    tc <- (t - tbar) / 365
+    tc <- (t - time_centering) / 365
 
     beta0 <- logite0_nab + cov_sars_seropos_logite0_nab * SARS_SEROPOS + etalogite0_nab
     beta1 <- slope_time_logit_nab + etaslope_time_logit_nab

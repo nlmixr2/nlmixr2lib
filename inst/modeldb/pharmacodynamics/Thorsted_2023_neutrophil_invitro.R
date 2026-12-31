@@ -126,7 +126,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
     lkn_loss <- log(0.779); label("Time-related decrease in neutrophil phagocytosis and digestion, in vitro (1/h)") # Table 2: kN,loss,dig = kN,loss,phag = 0.779 1/h, RSE 13%
     ln50_dig <- log(6.55e6); label("Neutrophil concentration giving 50% of the maximum digestion rate (cells/mL)") # Table 2: N50,dig = 6.55 x 10^6 N/mL, RSE 1.4%
     ln50_phag <- log(1.19e6); label("Neutrophil concentration giving 50% of the maximum phagocytosis rate (cells/mL)") # Table 2: N50,phag = 1.19 x 10^6 N/mL, RSE 4.3%
-    lpn50 <- log(3.41); label("Phagocytosed-bacteria-to-neutrophil ratio halving the phagocytosis and digestion rates (CFU/cell)") # Table 2: P/N50,dig = P/N50,phag = 3.41 CFU/N, RSE 22%
+    lic50_phagocytosed_per_neutrophil <- log(3.41); label("Phagocytosed-bacteria-to-neutrophil ratio halving the phagocytosis and digestion rates (CFU/cell)") # Table 2: P/N50,dig = P/N50,phag = 3.41 CFU/N, RSE 22%
 
     # ---- Residual error ----------------------------------------------------
     # Log10 transform-both-sides with an additive error (Model development);
@@ -148,7 +148,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
     kn_loss <- exp(lkn_loss)
     n50_dig <- exp(ln50_dig)
     n50_phag <- exp(ln50_phag)
-    pn50 <- exp(lpn50)
+    ic50_phagocytosed_per_neutrophil <- exp(lic50_phagocytosed_per_neutrophil)
 
     # Phagocytosed bacteria per neutrophil. Growth controls carry no
     # neutrophils; NONMEM's $ABBR PROTECT keeps the 0/0 finite there, and the
@@ -159,7 +159,7 @@ Thorsted_2023_neutrophil_invitro <- function() {
     # Equations 4 and 5. The exponential loss runs on model time, which is
     # the time since neutrophils and bacteria were combined (Data S2:
     # EXP(-KNA * (T - EXTRT)) with EXTRT = 0 for every in vitro study).
-    kn_common <- kn_max * exp(-kn_loss * t) * (1 - pn_ratio / (pn_ratio + pn50))
+    kn_common <- kn_max * exp(-kn_loss * t) * (1 - pn_ratio / (pn_ratio + ic50_phagocytosed_per_neutrophil))
     kn_dig <- kn_common * neut_tube / (neut_tube + n50_dig)
     kn_phag <- kn_common * neut_tube / (neut_tube + n50_phag)
 

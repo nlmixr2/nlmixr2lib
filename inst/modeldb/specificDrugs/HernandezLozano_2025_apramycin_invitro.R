@@ -43,7 +43,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     "bact_s2",
     "bact_d2"
   )
-  paper_specific_parameters <- c("gam", "redukg", "kada_en591_ph6", "kada_en591_ph74", "kada_atcc")
+  paper_specific_parameters <- c("redukg", "kada_en591_ph6", "kada_en591_ph74", "kada_atcc")
 
   compartmentData <- list(
     apramycin = list(analyte = "apramycin", units = "mg/L", specimen = "administration site", verified = TRUE),
@@ -150,7 +150,7 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     linoc <- log(10^5.53); label("Log initial bacterial density (CFU/mL)")                                    # Table 1: Inoc = 5.53 log10 CFU/mL (95% CI 5.44-5.64)
 
     # ---- Drug effect (Table 1, In vitro PD parameters) -------------------
-    gam <- fixed(1); label("Power on the MIC-normalized drug effect (unitless)")                              # Table 1: gamma = 1, Fixed
+    pow_drug_effect <- fixed(1); label("Power on the MIC-normalized drug effect (unitless)")                              # Table 1: gamma = 1, Fixed
     slope_s_en591_ph6 <- 1.31; label("Apramycin effect on the susceptible subpopulation, EN591 at pH 6 (1/h)")    # Table 1: SlopeS = 1.31 (95% CI 1.18-1.45), EN591 pH 6
     slope_s_en591_ph74 <- 2.37; label("Apramycin effect on the susceptible subpopulation, EN591 at pH 7.4 (1/h)") # Table 1: SlopeS = 2.37 (95% CI 1.89-2.85), EN591 pH 7
     slope_s_atcc <- 2.99; label("Apramycin effect on the susceptible subpopulation, ATCC 700336 (1/h)")          # Table 1: SlopeS = 2.99 (95% CI 2.38-3.80), ATCC700336 (both pH)
@@ -221,8 +221,8 @@ HernandezLozano_2025_apramycin_invitro <- function() {
     # holds mg/L directly, so no volume term is needed.
     conc <- fu * apramycin
     cmic <- conc / mic
-    kdrug1 <- slopeS * cmic^gam
-    kdrug2 <- slopeR * cmic^gam
+    kdrug1 <- slopeS * cmic^pow_drug_effect
+    kdrug2 <- slopeR * cmic^pow_drug_effect
     # RECONSTRUCTION, NOT A PRINTED EQUATION. The source paper contains no
     # numbered equations; kada appears only in the Methods sentence "A rate
     # constant (k_ada), describing the drug-driven transfer from the

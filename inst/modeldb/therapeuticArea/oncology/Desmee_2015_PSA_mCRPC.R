@@ -23,7 +23,7 @@ Desmee_2015_PSA_mCRPC <- function() {
   )
   vignette <- "Desmee_2015_PSA_mCRPC"
   paper_specific_compartments <- c("cells", "psa")
-  paper_specific_parameters <- c("lpsa0", "ltesc", "ld_fix")
+  paper_specific_parameters <- c("ltime_treatment_escape", "ld_fix")
 
   units <- list(
     time = "day",
@@ -90,9 +90,9 @@ Desmee_2015_PSA_mCRPC <- function() {
     # with the listed transformation and omega.
     # ---------------------------------------------------------------
     lkgrow      <- log(0.05)             ; label("Prostate-cell proliferation rate r (1/day)")  # Table I: r = 0.05 day^-1, log-normal
-    lpsa0    <- log(80)               ; label("Baseline PSA value PSA0 (ng/mL)")             # Table I: PSA0 = 80 ng/mL, log-normal
+    lrbase_psa    <- log(80)               ; label("Baseline PSA value PSA0 (ng/mL)")             # Table I: PSA0 = 80 ng/mL, log-normal
     logitefficacy <- log(0.3 / (1 - 0.3))  ; label("Logit of chemotherapy effectiveness epsilon; back-transform in (0,1) (unitless)")  # Table I: eps = 0.3, logit-normal
-    ltesc    <- log(140)              ; label("Treatment-escape time Tesc (day)")            # Table I: Tesc = 140 day, log-normal
+    ltime_treatment_escape    <- log(140)              ; label("Treatment-escape time Tesc (day)")            # Table I: Tesc = 140 day, log-normal
 
     # ---------------------------------------------------------------
     # Fixed mechanistic rate constants (paper Methods, "A Mechanistic
@@ -118,9 +118,9 @@ Desmee_2015_PSA_mCRPC <- function() {
     # model for PSA measurements"). Internal variance = SD^2.
     # ---------------------------------------------------------------
     etalkgrow      ~ 0.01    # Table I: omega = 0.1  on log(r)        => variance 0.01
-    etalpsa0    ~ 0.36    # Table I: omega = 0.6  on log(PSA0)     => variance 0.36
+    etalrbase_psa    ~ 0.36    # Table I: omega = 0.6  on log(PSA0)     => variance 0.36
     etalogitefficacy ~ 2.25    # Table I: omega = 1.5  on logit(eps)    => variance 2.25
-    etaltesc    ~ 0.36    # Table I: omega = 0.6  on log(Tesc)     => variance 0.36
+    etaltime_treatment_escape    ~ 0.36    # Table I: omega = 0.6  on log(Tesc)     => variance 0.36
 
     # ---------------------------------------------------------------
     # Residual error on log(PSA + 1). Paper formula (4):
@@ -133,10 +133,10 @@ Desmee_2015_PSA_mCRPC <- function() {
   model({
     # 1. Individual PSA-kinetic parameters
     r        <- exp(lkgrow + etalkgrow)
-    psa0     <- exp(lpsa0 + etalpsa0)
+    rbase_psa     <- exp(lrbase_psa + etalrbase_psa)
     le       <- logitefficacy + etalogitefficacy
     efficacy      <- expit(le)                # logit-normal back-transform => (0,1)
-    tesc     <- exp(ltesc + etaltesc)
+    time_treatment_escape     <- exp(ltime_treatment_escape + etaltime_treatment_escape)
 
     # 2. Fixed mechanistic rate constants
     d_cell   <- exp(ld_fix)                            # 1/day
@@ -145,7 +145,7 @@ Desmee_2015_PSA_mCRPC <- function() {
     # 3. Time-varying chemotherapy effectiveness (paper Eq. 2)
     #    e(t) = eps  if t <= tesc
     #    e(t) = 0    if t >  tesc
-    e_t      <- ifelse(t <= tesc, efficacy, 0)
+    e_t      <- ifelse(t <= time_treatment_escape, efficacy, 0)
 
     # 4. Mechanistic ODE system (paper Eq. 1)
     #    dC/dt   = (r * (1 - e(t)) - d) * C
@@ -161,8 +161,8 @@ Desmee_2015_PSA_mCRPC <- function() {
     p_psa    <- 1
     d/dt(cells) <- (r * (1 - e_t) - d_cell) * cells
     d/dt(psa)   <- p_psa * cells - delta * psa
-    cells(0)    <- delta * psa0 / p_psa
-    psa(0)      <- psa0
+    cells(0)    <- delta * rbase_psa / p_psa
+    psa(0)      <- rbase_psa
 
     # 5. Weibull baseline hazard with PSA-driven log-linear link
     #    (paper Eq. 5):

@@ -32,7 +32,7 @@ Thorsted_2016_somatropin_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lfdepot2", "lkcplag", "lsld", "lwtbase")
+  paper_specific_parameters <- c("lfdepot2", "lkcplag", "lwtbase")
 
   compartmentData <- list(
     depot = list(analyte = "somatropin", units = "ug", specimen = "administration site", verified = FALSE),
@@ -127,7 +127,7 @@ Thorsted_2016_somatropin_rat <- function() {
     lemax   <- log(9.88);     label("Maximum stimulation of kin relative to baseline; PKPD-study value (unitless)") # Table 2
     lec50   <- log(16.3);     label("rhGH effect-compartment concentration for 50% Emax (ug/L)") # Table 2
     lkcplag <- log(0.599);    label("First-order rate constant for the GH effect-delay (CPLAG) chain (1/h)") # Table 2
-    lsld    <- log(0.000309); label("Slope of bodyweight gain per (IGF-1 - R0) per h (g/((ng/mL)/h))") # Table 2
+    lslope_bodyweight_gain    <- log(0.000309); label("Slope of bodyweight gain per (IGF-1 - R0) per h (g/((ng/mL)/h))") # Table 2
     lwtbase <- log(106);      label("Estimated bodyweight at study start (g)")              # Table 2
 
     # Allometric exponents - fixed at canonical values per Thorsted 2016
@@ -177,7 +177,7 @@ Thorsted_2016_somatropin_rat <- function() {
     emax   <- exp(lemax)
     ec50   <- exp(lec50)
     kcplag <- exp(lkcplag)
-    sld    <- exp(lsld)
+    slope_bodyweight_gain    <- exp(lslope_bodyweight_gain)
     wtbase <- exp(lwtbase + etalwtbase)
 
     # 3. Micro-constants for the 2-compartment disposition
@@ -215,7 +215,7 @@ Thorsted_2016_somatropin_rat <- function() {
 
     # Bodyweight gain: linear in (IGF-1 - R0), only positive contributions
     # (drug-induced excursions above baseline).
-    d/dt(bw) <- sld * (igf1 - rbase)
+    d/dt(bw) <- slope_bodyweight_gain * (igf1 - rbase)
     bw(0)    <- wtbase
 
     # 5. Bioavailability: SC dose into depot (ka1 path) gets F1; SC dose

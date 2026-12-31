@@ -41,22 +41,17 @@ Levitt_2006_ramipril_pbpk <- function() {
   paper_specific_parameters <- c(
     "ACEplasma",
     "ARabs",
-    "Aabs",
+    "amt_absorbed_major_ramipril",
     "Aslow",
     "Clint_K",
     "Clint_L",
     "Cl_unbound",
-    "FrL",
-    "KC",
-    "KN",
+    "f_ramiprilat_formation_liver",
     "PsRtK",
     "PsRtL",
     "RENAL",
-    "aabs",
+    "shape_gamma_absorption",
     "aceScale",
-    "fwp",
-    "kmC",
-    "kmN",
     "t_gamma_absorption"
   )
   units <- list(
@@ -434,27 +429,27 @@ Levitt_2006_ramipril_pbpk <- function() {
     label("Intrinsic liver clearance of ramipril (L/min)") # Table 3 Ave; eq.6
     Clint_K <- fixed(1.06)
     label("Intrinsic kidney clearance of ramipril (L/min)") # Table 3 Ave; eq.6
-    FrL <- fixed(0.25)
+    f_ramiprilat_formation_liver <- fixed(0.25)
     label("Fraction of liver ramipril metabolism converted to systemic ramiprilat (fraction)") # Table 3 Ave
-    Aabs <- fixed(1745)
+    amt_absorbed_major_ramipril <- fixed(1745)
     label("Oral ramipril major-component absorbed amount for the 2.5 mg dose (nmol)") # Table 4 Ave A; eq.10
     t_gamma_absorption <- fixed(55.1)
     label("Oral absorption gamma time constant T (min)") # Table 4 Ave; eq.10
-    aabs <- fixed(4.4)
+    shape_gamma_absorption <- fixed(4.4)
     label("Oral absorption gamma shape a (unitless)") # Table 4 Ave; eq.10
     ARabs <- fixed(130)
     label("Direct intestinal ramiprilat absorbed amount for the 2.5 mg dose (nmol)") # Table 4 Ave AR
     Aslow <- fixed(0)
     label("Slow oral ramipril absorbed amount, 0 in the average subject (nmol)") # eq.11; Fig 18-21 assume 0
-    fwp <- fixed(0.44)
+    fu_plasma_ramiprilat <- fixed(0.44)
     label("Fraction of ramiprilat free, not albumin-bound, in plasma (fraction)") # 56% bound, eq.4 / Eckert 1984
-    KN <- fixed(0.276)
+    kd_ramiprilat_ace_n_site <- fixed(0.276)
     label("N-site ramiprilat dissociation equilibrium constant (nM)") # Deddish 1996, 4 C / 300 mM NaCl; eq.2
-    KC <- fixed(0.039)
+    kd_ramiprilat_ace_c_site <- fixed(0.039)
     label("C-site ramiprilat dissociation equilibrium constant (nM)") # Deddish 1996; eq.2
-    kmN <- fixed(0.0234)
+    koff_ramiprilat_ace_n_site <- fixed(0.0234)
     label("N-site ramiprilat unbinding rate k-N (1/min)") # Deddish 1996; eq.2
-    kmC <- fixed(0.00168)
+    koff_ramiprilat_ace_c_site <- fixed(0.00168)
     label("C-site ramiprilat unbinding rate k-C (1/min)") # Deddish 1996; eq.2
     RENAL <- fixed(1)
     label("Renal function multiplier on ramiprilat clearance, 1 = normal and 0.5/0.25 reduce it (unitless)") # Fig 21
@@ -467,8 +462,8 @@ Levitt_2006_ramipril_pbpk <- function() {
     # plasma, supplement I / Eckert 1984); tissue B*Pi = 1.2727 * KA with
     # KA the interstitial/plasma albumin ratio (Levitt 2003 Table 6).
     # fw = 1/(1 + 1.2727*KA).
-    kNon <- kmN / KN # eq.2  k_N = k-N / K_N  (1/(nM*min))
-    kCon <- kmC / KC # eq.2  k_C = k-C / K_C
+    kNon <- koff_ramiprilat_ace_n_site / kd_ramiprilat_ace_n_site # eq.2  k_N = k-N / K_N  (1/(nM*min))
+    kCon <- koff_ramiprilat_ace_c_site / kd_ramiprilat_ace_c_site # eq.2  k_C = k-C / K_C
     doseRef <- 6010 # nmol in the 2.5 mg oral reference dose; absorption
     #   amounts A/AR (Table 4) scale with podo(oral)/doseRef (dose prop.)
 
@@ -530,28 +525,28 @@ Levitt_2006_ramipril_pbpk <- function() {
     sN_adipose <- AcN_adipose / 3.5 # N-site complex conc (nM)
     EtC_adipose <- ACEplasma * 6.81 * aceScale # tissue ACE conc (nM); tiss/plasma 6.81 (T1) x sink scale
 
-    rC_blood <- 2.68345 * (kCon*cRt_blood*(EtC_blood - sC_blood) - kmC*sC_blood) # eq.3 C-site binding (nmol/min)
-    rN_blood <- 2.68345 * (kNon*cRt_blood*(EtC_blood - sN_blood) - kmN*sN_blood) # eq.3 N-site binding
-    rC_liver <- 0.2898 * (kCon*cRt_liver*(EtC_liver - sC_liver) - kmC*sC_liver) # eq.3 C-site binding (nmol/min)
-    rN_liver <- 0.2898 * (kNon*cRt_liver*(EtC_liver - sN_liver) - kmN*sN_liver) # eq.3 N-site binding
-    rC_portal <- 0.351 * (kCon*cRt_portal*(EtC_portal - sC_portal) - kmC*sC_portal) # eq.3 C-site binding (nmol/min)
-    rN_portal <- 0.351 * (kNon*cRt_portal*(EtC_portal - sN_portal) - kmN*sN_portal) # eq.3 N-site binding
-    rC_muscle <- 3.042 * (kCon*cRt_muscle*(EtC_muscle - sC_muscle) - kmC*sC_muscle) # eq.3 C-site binding (nmol/min)
-    rN_muscle <- 3.042 * (kNon*cRt_muscle*(EtC_muscle - sN_muscle) - kmN*sN_muscle) # eq.3 N-site binding
-    rC_kidney <- 0.04092 * (kCon*cRt_kidney*(EtC_kidney - sC_kidney) - kmC*sC_kidney) # eq.3 C-site binding (nmol/min)
-    rN_kidney <- 0.04092 * (kNon*cRt_kidney*(EtC_kidney - sN_kidney) - kmN*sN_kidney) # eq.3 N-site binding
-    rC_heart <- 0.066 * (kCon*cRt_heart*(EtC_heart - sC_heart) - kmC*sC_heart) # eq.3 C-site binding (nmol/min)
-    rN_heart <- 0.066 * (kNon*cRt_heart*(EtC_heart - sN_heart) - kmN*sN_heart) # eq.3 N-site binding
-    rC_lung <- 0.08576 * (kCon*cRt_lung*(EtC_lung - sC_lung) - kmC*sC_lung) # eq.3 C-site binding (nmol/min)
-    rN_lung <- 0.08576 * (kNon*cRt_lung*(EtC_lung - sN_lung) - kmN*sN_lung) # eq.3 N-site binding
-    rC_skin <- 1.092 * (kCon*cRt_skin*(EtC_skin - sC_skin) - kmC*sC_skin) # eq.3 C-site binding (nmol/min)
-    rN_skin <- 1.092 * (kNon*cRt_skin*(EtC_skin - sN_skin) - kmN*sN_skin) # eq.3 N-site binding
-    rC_tendon <- 2.55 * (kCon*cRt_tendon*(EtC_tendon - sC_tendon) - kmC*sC_tendon) # eq.3 C-site binding (nmol/min)
-    rN_tendon <- 2.55 * (kNon*cRt_tendon*(EtC_tendon - sN_tendon) - kmN*sN_tendon) # eq.3 N-site binding
-    rC_other <- 3.75632 * (kCon*cRt_other*(EtC_other - sC_other) - kmC*sC_other) # eq.3 C-site binding (nmol/min)
-    rN_other <- 3.75632 * (kNon*cRt_other*(EtC_other - sN_other) - kmN*sN_other) # eq.3 N-site binding
-    rC_adipose <- 3.5 * (kCon*cRt_adipose*(EtC_adipose - sC_adipose) - kmC*sC_adipose) # eq.3 C-site binding (nmol/min)
-    rN_adipose <- 3.5 * (kNon*cRt_adipose*(EtC_adipose - sN_adipose) - kmN*sN_adipose) # eq.3 N-site binding
+    rC_blood <- 2.68345 * (kCon*cRt_blood*(EtC_blood - sC_blood) - koff_ramiprilat_ace_c_site*sC_blood) # eq.3 C-site binding (nmol/min)
+    rN_blood <- 2.68345 * (kNon*cRt_blood*(EtC_blood - sN_blood) - koff_ramiprilat_ace_n_site*sN_blood) # eq.3 N-site binding
+    rC_liver <- 0.2898 * (kCon*cRt_liver*(EtC_liver - sC_liver) - koff_ramiprilat_ace_c_site*sC_liver) # eq.3 C-site binding (nmol/min)
+    rN_liver <- 0.2898 * (kNon*cRt_liver*(EtC_liver - sN_liver) - koff_ramiprilat_ace_n_site*sN_liver) # eq.3 N-site binding
+    rC_portal <- 0.351 * (kCon*cRt_portal*(EtC_portal - sC_portal) - koff_ramiprilat_ace_c_site*sC_portal) # eq.3 C-site binding (nmol/min)
+    rN_portal <- 0.351 * (kNon*cRt_portal*(EtC_portal - sN_portal) - koff_ramiprilat_ace_n_site*sN_portal) # eq.3 N-site binding
+    rC_muscle <- 3.042 * (kCon*cRt_muscle*(EtC_muscle - sC_muscle) - koff_ramiprilat_ace_c_site*sC_muscle) # eq.3 C-site binding (nmol/min)
+    rN_muscle <- 3.042 * (kNon*cRt_muscle*(EtC_muscle - sN_muscle) - koff_ramiprilat_ace_n_site*sN_muscle) # eq.3 N-site binding
+    rC_kidney <- 0.04092 * (kCon*cRt_kidney*(EtC_kidney - sC_kidney) - koff_ramiprilat_ace_c_site*sC_kidney) # eq.3 C-site binding (nmol/min)
+    rN_kidney <- 0.04092 * (kNon*cRt_kidney*(EtC_kidney - sN_kidney) - koff_ramiprilat_ace_n_site*sN_kidney) # eq.3 N-site binding
+    rC_heart <- 0.066 * (kCon*cRt_heart*(EtC_heart - sC_heart) - koff_ramiprilat_ace_c_site*sC_heart) # eq.3 C-site binding (nmol/min)
+    rN_heart <- 0.066 * (kNon*cRt_heart*(EtC_heart - sN_heart) - koff_ramiprilat_ace_n_site*sN_heart) # eq.3 N-site binding
+    rC_lung <- 0.08576 * (kCon*cRt_lung*(EtC_lung - sC_lung) - koff_ramiprilat_ace_c_site*sC_lung) # eq.3 C-site binding (nmol/min)
+    rN_lung <- 0.08576 * (kNon*cRt_lung*(EtC_lung - sN_lung) - koff_ramiprilat_ace_n_site*sN_lung) # eq.3 N-site binding
+    rC_skin <- 1.092 * (kCon*cRt_skin*(EtC_skin - sC_skin) - koff_ramiprilat_ace_c_site*sC_skin) # eq.3 C-site binding (nmol/min)
+    rN_skin <- 1.092 * (kNon*cRt_skin*(EtC_skin - sN_skin) - koff_ramiprilat_ace_n_site*sN_skin) # eq.3 N-site binding
+    rC_tendon <- 2.55 * (kCon*cRt_tendon*(EtC_tendon - sC_tendon) - koff_ramiprilat_ace_c_site*sC_tendon) # eq.3 C-site binding (nmol/min)
+    rN_tendon <- 2.55 * (kNon*cRt_tendon*(EtC_tendon - sN_tendon) - koff_ramiprilat_ace_n_site*sN_tendon) # eq.3 N-site binding
+    rC_other <- 3.75632 * (kCon*cRt_other*(EtC_other - sC_other) - koff_ramiprilat_ace_c_site*sC_other) # eq.3 C-site binding (nmol/min)
+    rN_other <- 3.75632 * (kNon*cRt_other*(EtC_other - sN_other) - koff_ramiprilat_ace_n_site*sN_other) # eq.3 N-site binding
+    rC_adipose <- 3.5 * (kCon*cRt_adipose*(EtC_adipose - sC_adipose) - koff_ramiprilat_ace_c_site*sC_adipose) # eq.3 C-site binding (nmol/min)
+    rN_adipose <- 3.5 * (kNon*cRt_adipose*(EtC_adipose - sN_adipose) - koff_ramiprilat_ace_n_site*sN_adipose) # eq.3 N-site binding
 
     # ===== Ramipril (prodrug): all-body-water distribution =====
     # fast EC<->IC equilibrium limit (eq.5 Ps standard..infinite gives
@@ -584,16 +579,16 @@ Levitt_2006_ramipril_pbpk <- function() {
     cRp_adipose <- Dt_adipose / Veff_adipose # free ramipril conc (nM)
 
     # ===== Oral ramipril absorption: 3-parameter gamma (eq.10) =====
-    bgam <- aabs / t_gamma_absorption # b = a/T
+    bgam <- shape_gamma_absorption / t_gamma_absorption # b = a/T
     # tad()/podo() are NA until the oral marker is dosed; make IV-only
     # arms (no oral dose) contribute exactly zero rather than NaN.
     tadRaw <- tad(oral)
     tad0 <- ifelse(is.na(tadRaw), 0.0, tadRaw)
     pdoRaw <- podo(oral)
     pdo0 <- ifelse(is.na(pdoRaw), 0.0, pdoRaw)
-    gshape <- (tad0 > 0) * exp((aabs-1)*log(tad0 + (tad0<=0)) - bgam*tad0 + aabs*log(bgam) - lgamma(aabs))
+    gshape <- (tad0 > 0) * exp((shape_gamma_absorption-1)*log(tad0 + (tad0<=0)) - bgam*tad0 + shape_gamma_absorption*log(bgam) - lgamma(shape_gamma_absorption))
     doseScale <- pdo0 / doseRef
-    inMajor <- Aabs  * doseScale * gshape # major ramipril -> portal (eq.10)
+    inMajor <- amt_absorbed_major_ramipril  * doseScale * gshape # major ramipril -> portal (eq.10)
     inDirect <- ARabs * doseScale * gshape # direct ramiprilat -> portal (Table 4 AR)
     inSlow <- Aslow * doseScale * (tad0 > 200) * (tad0 < 3000) / (3000 - 200) # eq.11
 
@@ -629,19 +624,19 @@ Levitt_2006_ramipril_pbpk <- function() {
     d/dt(AcC_adipose) <- rC_adipose
     d/dt(AcN_adipose) <- rN_adipose
 
-    d/dt(Af_blood) <- (1.575*cRt_liver + 0.585*cRt_muscle + 1.24*cRt_kidney + 0.264*cRt_heart + 5.6184*cRt_lung + 0.26*cRt_skin + 0.03*cRt_tendon + 0.1104*cRt_other + 0.7385*cRt_adipose - 10.4213*cRt_blood)/fwp - rC_blood - rN_blood - Cl_unbound*RENAL*cRt_blood
-    d/dt(Af_liver) <- (0.45*cRt_blood + 1.125*cRt_portal - 1.575*cRt_liver)/fwp - rC_liver - rN_liver + flux_liver
-    d/dt(Af_portal) <- (1.125*cRt_blood - 1.125*cRt_portal)/fwp - rC_portal - rN_portal + inDirect
-    d/dt(Af_kidney) <- (1.24*(cRt_blood - cRt_kidney))/fwp - rC_kidney - rN_kidney + flux_kidney
-    d/dt(Af_muscle) <- (0.585*(cRt_blood - cRt_muscle))/fwp - rC_muscle - rN_muscle
-    d/dt(Af_heart) <- (0.264*(cRt_blood - cRt_heart))/fwp - rC_heart - rN_heart
-    d/dt(Af_lung) <- (5.6184*(cRt_blood - cRt_lung))/fwp - rC_lung - rN_lung
-    d/dt(Af_skin) <- (0.26*(cRt_blood - cRt_skin))/fwp - rC_skin - rN_skin
-    d/dt(Af_tendon) <- (0.03*(cRt_blood - cRt_tendon))/fwp - rC_tendon - rN_tendon
-    d/dt(Af_other) <- (0.1104*(cRt_blood - cRt_other))/fwp - rC_other - rN_other
-    d/dt(Af_adipose) <- (0.7385*(cRt_blood - cRt_adipose))/fwp - rC_adipose - rN_adipose
+    d/dt(Af_blood) <- (1.575*cRt_liver + 0.585*cRt_muscle + 1.24*cRt_kidney + 0.264*cRt_heart + 5.6184*cRt_lung + 0.26*cRt_skin + 0.03*cRt_tendon + 0.1104*cRt_other + 0.7385*cRt_adipose - 10.4213*cRt_blood)/fu_plasma_ramiprilat - rC_blood - rN_blood - Cl_unbound*RENAL*cRt_blood
+    d/dt(Af_liver) <- (0.45*cRt_blood + 1.125*cRt_portal - 1.575*cRt_liver)/fu_plasma_ramiprilat - rC_liver - rN_liver + flux_liver
+    d/dt(Af_portal) <- (1.125*cRt_blood - 1.125*cRt_portal)/fu_plasma_ramiprilat - rC_portal - rN_portal + inDirect
+    d/dt(Af_kidney) <- (1.24*(cRt_blood - cRt_kidney))/fu_plasma_ramiprilat - rC_kidney - rN_kidney + flux_kidney
+    d/dt(Af_muscle) <- (0.585*(cRt_blood - cRt_muscle))/fu_plasma_ramiprilat - rC_muscle - rN_muscle
+    d/dt(Af_heart) <- (0.264*(cRt_blood - cRt_heart))/fu_plasma_ramiprilat - rC_heart - rN_heart
+    d/dt(Af_lung) <- (5.6184*(cRt_blood - cRt_lung))/fu_plasma_ramiprilat - rC_lung - rN_lung
+    d/dt(Af_skin) <- (0.26*(cRt_blood - cRt_skin))/fu_plasma_ramiprilat - rC_skin - rN_skin
+    d/dt(Af_tendon) <- (0.03*(cRt_blood - cRt_tendon))/fu_plasma_ramiprilat - rC_tendon - rN_tendon
+    d/dt(Af_other) <- (0.1104*(cRt_blood - cRt_other))/fu_plasma_ramiprilat - rC_other - rN_other
+    d/dt(Af_adipose) <- (0.7385*(cRt_blood - cRt_adipose))/fu_plasma_ramiprilat - rC_adipose - rN_adipose
 
-    d/dt(RicL) <- Clint_L*FrL*cRp_liver - flux_liver # eq.6 liver formation
+    d/dt(RicL) <- Clint_L*f_ramiprilat_formation_liver*cRp_liver - flux_liver # eq.6 liver formation
     d/dt(RicK) <- Clint_K*cRp_kidney - flux_kidney # eq.6 kidney (100% to ramiprilat)
 
     # ================= RAMIPRIL ODEs =================

@@ -39,15 +39,13 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
   )
   paper_specific_parameters <- c(
     "lk_cll_blood_cll_subpop3",
-    "lslp2",
-    "lslp3",
     "pbtk_base",
     "lleuknrm_tn",
     "lleuknrm_rr",
     "lspdnrm",
     "logit_flymphocyte",
     "logitf_slow_detaching",
-    "logit_f2"
+    "logitf_released"
   )
 
   units <- list(
@@ -219,17 +217,17 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     label("Log ibrutinib-induced death rate constant of CLL cells in lymphoid tissue (1/day)")  # Table 1 kd,tiss = 0.162 (95% CI 0.119-0.22)
 
     # --- ibrutinib effect slopes ---------------------------------------
-    slp1  <- fixed(1)
+    slope_inhibition_ibrutinib  <- fixed(1)
     label("Slope of the ibrutinib inhibitory effect on proliferation (kp) and homing (kh) (unitless)")  # Table 1 'slp1 = 1 FIX'
-    lslp2 <- log(12.0)
+    lslope_detachment_fast <- log(12.0)
     label("Log slope of the ibrutinib stimulatory effect on detachment of cll_subpop1 from stroma (unitless)")  # Table 1 slp2 = 12.0 (95% CI 9.79-14.7)
-    lslp3 <- log(0.140)
+    lslope_detachment_slow <- log(0.140)
     label("Log slope of the ibrutinib stimulatory effect on detachment of cll_subpop2 from stroma (unitless)")  # Table 1 slp3 = 0.140 (95% CI 0.106-0.183)
 
     # --- subpopulation fractions (logit scale) --------------------------
     logitf_slow_detaching <- log(0.483 / (1 - 0.483))
     label("Logit of f1, the fraction of stroma-attached CLL cells that belong to the slow-detaching second subpopulation (unitless)")  # Table 1 f1 = 0.483 (95% CI 0.444-0.522)
-    logit_f2 <- log(0.246 / (1 - 0.246))
+    logitf_released <- log(0.246 / (1 - 0.246))
     label("Logit of f2, the fraction of CLLtiss,baseline that belongs to the released third subpopulation (unitless)")  # Table 1 f2 = 0.246 (95% CI 0.202-0.297)
 
     # --- resistance -----------------------------------------------------
@@ -285,7 +283,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     etalleuknrm_rr      ~ 0.417684   # Table 1 LEUKnrm,R/R CV% = 72 -> ln(1 + 0.72^2)
     etalv_spleen_normal       ~ 0.316354   # Table 1 SPLEENnrm CV% = 61 -> ln(1 + 0.61^2)
     etalogitf_slow_detaching         ~ 2.74188    # Table 1 f1 CV% = 381 -> ln(1 + 3.81^2)
-    etalogit_f2         ~ 1.09463    # Table 1 f2 CV% = 141 -> ln(1 + 1.41^2)
+    etalogitf_released         ~ 1.09463    # Table 1 f2 CV% = 141 -> ln(1 + 1.41^2)
     etalkgrow              ~ 0.75308    # Table 1 kp CV% = 106 -> ln(1 + 1.06^2)
     etalk_cll_blood_cll_subpop3              ~ 3.72440    # Table 1 kh CV% = 636 -> ln(1 + 6.36^2)
     etalauc50_pbtk     ~ 2.99621    # Table 1 IAUC50,pBtk CV% = 436 -> ln(1 + 4.36^2)
@@ -329,8 +327,8 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     kgrow      <- exp(lkgrow + etalkgrow)
     k_cll_blood_cll_subpop3      <- exp(lk_cll_blood_cll_subpop3 + etalk_cll_blood_cll_subpop3)
     kd_tiss <- exp(lkd_tiss + etalkd_tiss)
-    slp2    <- exp(lslp2)
-    slp3    <- exp(lslp3)
+    slope_detachment_fast    <- exp(lslope_detachment_fast)
+    slope_detachment_slow    <- exp(lslope_detachment_slow)
 
     # Fixed effects parenthesised together: rxode2's mu-referencing rejects
     # two bare population parameters in one expression. Arithmetic unchanged.
@@ -344,7 +342,7 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
 
     odds_f1 <- exp(logitf_slow_detaching + etalogitf_slow_detaching)
     f1      <- odds_f1 / (1 + odds_f1)
-    odds_f2 <- exp(logit_f2 + etalogit_f2)
+    odds_f2 <- exp(logitf_released + etalogitf_released)
     f2      <- odds_f2 / (1 + odds_f2)
 
     odds_flymphocyte <- exp(logit_flymphocyte + etalogit_flymphocyte)
@@ -368,11 +366,11 @@ Ibrahim_2025_ibrutinib_venetoclax <- function() {
     resist   <- exp(-kdecay_drug_effect * (1 - LINE_1L) * t)
     kdtch    <- kgrow
 
-    eff_prol  <- slp1 * resist * pbtk_eff
+    eff_prol  <- slope_inhibition_ibrutinib * resist * pbtk_eff
     eff_death <- kd_tiss * resist * pbtk_eff
-    eff_home  <- slp1 * pbtk_eff
-    eff_dtch1 <- slp2 * pbtk_eff
-    eff_dtch2 <- slp3 * pbtk_eff
+    eff_home  <- slope_inhibition_ibrutinib * pbtk_eff
+    eff_dtch1 <- slope_detachment_fast * pbtk_eff
+    eff_dtch2 <- slope_detachment_slow * pbtk_eff
 
     cll_subpop3_base <- f2 * clltiss0
     kdist            <- (k_cll_blood_cll_subpop3 + kd_bld) * (cllbld0 / cll_subpop3_base)

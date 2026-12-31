@@ -167,7 +167,6 @@ DAgate_2020_bph_ipss_mbma <- function() {
   )
 
   paper_specific_parameters <- c(
-    "ldisp",
     "lkimprove_pbo",
     "lkimprove_tamsulosin",
     "lkimprove_dutasteride",
@@ -185,7 +184,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # 0.00202 /day, THETA(3) 218 days); Table 2 reports the same values
     # per 30-day month, which is the time unit used here.
     # ================================================================
-    ldisp <- fixed(log(0.347))
+    lkprog_ipss <- fixed(log(0.347))
     label("Disease (symptom) progression rate DISP at IPSS_BL = 16; IPSS points (1/month)")
     # Table 2 'DISP, disease progression rate' 0.347 (printed 'months-1'); control stream THETA(1) 0.0116 /day x 30 = 0.348.
 
@@ -201,7 +200,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
     label("Linear effect of BPH symptom duration on the placebo magnitude (1/year)")
     # Table 2 'BPHDUR on magnitude of placebo effect' -0.025; control stream THETA(4) -0.0245, centred at 4.00.
 
-    cov_ipss_bl_disp <- fixed(0.027)
+    cov_ipss_bl_kprog_ipss <- fixed(0.027)
     label("Linear effect of baseline IPSS on DISP (unitless)")
     # Table 2 'IPSSb on disease progression rate' 0.027; control stream THETA(6) 0.0267, centred at 16.00.
 
@@ -239,7 +238,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # (-0.544, 0.307, -0.965) are applied to the Table 2 variances:
     # cov = r * sqrt(var_i * var_j).
     # ================================================================
-    etaldisp + etalkimprove_pbo + etalthalf_pbo ~ fixed(c(
+    etalkprog_ipss + etalkimprove_pbo + etalthalf_pbo ~ fixed(c(
       0.997,
       -0.9117, 2.822,
       0.5097, -2.6909, 2.758
@@ -281,7 +280,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
 
     # Control stream: DISP and DELTp carry their etas only when ARM = 0;
     # T12p carries its eta in every arm.
-    disp <- exp(ldisp + etaldisp * pbo) * (1 + cov_ipss_bl_disp * (IPSS_BL - 16))
+    kprog_ipss <- exp(lkprog_ipss + etalkprog_ipss * pbo) * (1 + cov_ipss_bl_kprog_ipss * (IPSS_BL - 16))
     kimprove_pbo <- exp(lkimprove_pbo + etalkimprove_pbo * pbo) * (1 + cov_t_sympt_bph_kimprove_pbo * (T_SYMPT_BPH - 4))
     thalf_pbo <- exp(lthalf_pbo + etalthalf_pbo) * (1 + cov_alcohol_use_thalf_pbo * ALCOHOL_USE)
 
@@ -298,7 +297,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
 
     # Equation 1 (control stream DADT(1)); 35 is the IPSS scale maximum.
     ipss(0) <- IPSS_BL
-    d/dt(ipss) <- disp * (1 - ipss / 35) - (eff_pbo + eff_trt) * ipss
+    d/dt(ipss) <- kprog_ipss * (1 - ipss / 35) - (eff_pbo + eff_trt) * ipss
 
     ruvAdd <- addSd_pbo * pbo + addSd_tamsulosin * TRT_TAMSULOSIN + addSd_dutasteride * TRT_DUTASTERIDE +
       addSd_fdc * TRT_TAMSULOSIN_DUTASTERIDE + addSd_ww * TRT_WATCHFUL_WAITING

@@ -19,7 +19,7 @@ Hamberg_2007_warfarin_s <- function() {
     "coag_s6",
     "coag_l1"
   )
-  paper_specific_parameters <- c("lpow_inr", "lmtt_long", "lmtt_short", "lcls")
+  paper_specific_parameters <- c("lpow_inr")
 
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
@@ -118,7 +118,7 @@ Hamberg_2007_warfarin_s <- function() {
     # ============================================================
     # S-warfarin 2-cmt PK -- Hamberg 2007 Table 2 + Appendix
     # ============================================================
-    lcls         <- log(0.314)        ; label("Apparent oral CL_S typical; CYP2C9 *1/*1, age 71 y (L/h)")    # Table 2 (estimated, RSE 3.95%)
+    lcl         <- log(0.314)        ; label("Apparent oral CL_S typical; CYP2C9 *1/*1, age 71 y (L/h)")    # Table 2 (estimated, RSE 3.95%)
     lvc          <- log(13.8)         ; label("Apparent central volume V1 (L)")                              # Table 2 (estimated, RSE 3.64%)
     lq           <- log(0.131)        ; label("Apparent intercompartmental clearance Q (L/h)")               # Table 2 (estimated, RSE 16.3%)
     lvp          <- log(6.59)         ; label("Apparent peripheral volume V2 (L)")                           # Table 2 (estimated, RSE 24.1%)
@@ -127,16 +127,16 @@ Hamberg_2007_warfarin_s <- function() {
     # Age effect: CL_S decreases ~0.91% per year of age above 71; Table 2 reports magnitude only,
     # prose ("CLS was reduced with increasing age, decreasing by approximately 9% per decade")
     # establishes the negative sign.
-    cov_age_cls    <- -0.00910          ; label("Age effect on CL_S; ref 71 y (1/year)")   # Table 2 magnitude 0.91 (% change/year), RSE 28.9% (sign from prose: CL decreases with age)
+    cov_age_cl    <- -0.00910          ; label("Age effect on CL_S; ref 71 y (1/year)")   # Table 2 magnitude 0.91 (% change/year), RSE 28.9% (sign from prose: CL decreases with age)
 
     # CYP2C9 diplotype log-multipliers on CL_S, parameterised as fractional CL retention
     # (1 - %reduction) on the log scale so the diplotype indicators add to lcls.
     # Reference diplotype *1/*1 carries no parameter (multiplier = 1).
-    cov_cyp2c9_12_lcls <- log(1 - 0.315); label("CYP2C9 *1/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 31.5% reduction, RSE 13.8%)
-    cov_cyp2c9_13_lcls <- log(1 - 0.453); label("CYP2C9 *1/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 45.3% reduction, RSE 8.06%)
-    cov_cyp2c9_22_lcls <- log(1 - 0.722); label("CYP2C9 *2/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 72.2% reduction, RSE 8.70%)
-    cov_cyp2c9_23_lcls <- log(1 - 0.690); label("CYP2C9 *2/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 69.0% reduction, RSE 4.42%)
-    cov_cyp2c9_33_lcls <- log(1 - 0.852); label("CYP2C9 *3/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 85.2% reduction, RSE 0.91%)
+    cov_cyp2c9_12_lcl <- log(1 - 0.315); label("CYP2C9 *1/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 31.5% reduction, RSE 13.8%)
+    cov_cyp2c9_13_lcl <- log(1 - 0.453); label("CYP2C9 *1/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 45.3% reduction, RSE 8.06%)
+    cov_cyp2c9_22_lcl <- log(1 - 0.722); label("CYP2C9 *2/*2 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 72.2% reduction, RSE 8.70%)
+    cov_cyp2c9_23_lcl <- log(1 - 0.690); label("CYP2C9 *2/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 69.0% reduction, RSE 4.42%)
+    cov_cyp2c9_33_lcl <- log(1 - 0.852); label("CYP2C9 *3/*3 log multiplier on CL_S (unitless)")                          # Table 2 (estimated, 85.2% reduction, RSE 0.91%)
 
     # ============================================================
     # INR PD -- Hamberg 2007 Table 4 + Appendix
@@ -164,7 +164,7 @@ Hamberg_2007_warfarin_s <- function() {
     #     omega values from Hamberg 2007 Table 4 (MTT1 RSE 55.0%, MTT2 RSE 25.1%, EC50 RSE 19.1%).
     #     Off-diagonal covariances not numerically reported in Table 4; starting values preserve structure.
     # ============================================================
-    etalcls + etalvc ~ c(0.0917, 0.025, 0.0664)
+    etalcl + etalvc ~ c(0.0917, 0.025, 0.0664)
     etalvp   ~ 0.6845
     etalmtt_long + etalmtt_short + etalec50 ~ c(0.0197, 0.025, 0.7253, 0.020, 0.050, 0.1551)
 
@@ -190,11 +190,11 @@ Hamberg_2007_warfarin_s <- function() {
     is_cyp2c9_23 <- (CYP2C9_S1_COUNT == 0) * (CYP2C9_S2_COUNT == 1) * (CYP2C9_S3_COUNT == 1)
     is_cyp2c9_33 <- (CYP2C9_S3_COUNT == 2)
 
-    cyp2c9_lfactor <- cov_cyp2c9_12_lcls * is_cyp2c9_12 +
-                      cov_cyp2c9_13_lcls * is_cyp2c9_13 +
-                      cov_cyp2c9_22_lcls * is_cyp2c9_22 +
-                      cov_cyp2c9_23_lcls * is_cyp2c9_23 +
-                      cov_cyp2c9_33_lcls * is_cyp2c9_33
+    cyp2c9_lfactor <- cov_cyp2c9_12_lcl * is_cyp2c9_12 +
+                      cov_cyp2c9_13_lcl * is_cyp2c9_13 +
+                      cov_cyp2c9_22_lcl * is_cyp2c9_22 +
+                      cov_cyp2c9_23_lcl * is_cyp2c9_23 +
+                      cov_cyp2c9_33_lcl * is_cyp2c9_33
 
     # ---- VKORC1 diplotype EC50 selection ----
     is_vkorc1_gg <- (VKORC1_1639G_COUNT == 2)
@@ -206,7 +206,7 @@ Hamberg_2007_warfarin_s <- function() {
                      lec50_aa * is_vkorc1_aa
 
     # ---- Individual structural parameters ----
-    cls   <- exp(lcls + cyp2c9_lfactor + etalcls) * (1 + cov_age_cls * (AGE - 71))
+    cl   <- exp(lcl + cyp2c9_lfactor + etalcl) * (1 + cov_age_cl * (AGE - 71))
     vc    <- exp(lvc  + etalvc)
     vp    <- exp(lvp  + etalvp)
     q     <- exp(lq)
@@ -221,7 +221,7 @@ Hamberg_2007_warfarin_s <- function() {
     ec50  <- exp(ec50_geno_log + etalec50)
 
     # ---- Micro-constants ----
-    kel <- cls / vc
+    kel <- cl / vc
     k12 <- q   / vc
     k21 <- q   / vp
 

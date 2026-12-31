@@ -45,7 +45,6 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     "lsat_cpm",
     "lsat_vcr",
     "ltaumax",
-    "ltbw",
     "phi1max",
     "phi2max",
     "satexp_vcr"
@@ -186,14 +185,14 @@ Italia_2023_vincristine_cyclophosphamide_qsp <- function() {
     # 80-cm, 15-kg child).
     lcl_vcr <- fixed(log(13.68)); label("Vincristine clearance per body surface area (L/h/m^2)") # Supplementary S3: 13.68 L/h/m^2; code CL_VCR_child = 0.228*60
     lcl_cpm <- fixed(log(1.77)); label("Cyclophosphamide clearance per body surface area (L/h/m^2)") # Supplementary S3: 1.77 L/h/m^2; code CL_CPM_child = 1.77
-    ltbw <- fixed(log(0.58)); label("Total body water, the distribution volume of both drugs (L/kg)") # Supplementary S3: 'total body water is 58 % of the total body weight'; code TBW = 0.58*kg_child
+    lv_total_body_water <- fixed(log(0.58)); label("Total body water, the distribution volume of both drugs (L/kg)") # Supplementary S3: 'total body water is 58 % of the total body weight'; code TBW = 0.58*kg_child
     mw_cpm <- fixed(261.086); label("Cyclophosphamide molar mass (g/mol)") # code CPM_molar_mass = 261.086
   })
 
   model({
     # Body size: Mosteller BSA and total body water (code Step 6).
     bsa <- sqrt(HT * WT / 3600)
-    vd <- exp(ltbw) * WT
+    vd <- exp(lv_total_body_water) * WT
 
     p <- exp(lp)
     carrycap <- exp(lcarrycap)

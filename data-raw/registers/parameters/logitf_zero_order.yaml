@@ -5,6 +5,11 @@ role: Logit-transformed fraction of absorbed dose entering by zero-order absorpt
 example_models:
 - Bhatnagar_2024_upadacitinib.R
 - Kim_2017_fimasartan.R
+former_names:
+- name: lrf
+  now: llogitf_zero_order
+  models: 1
+  step: short-names
 gloss: canonical logit-transformed fraction of absorbed dose entering by zero-order
   absorption
 section: Paper-named mechanistic parameters

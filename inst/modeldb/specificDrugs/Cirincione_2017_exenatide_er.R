@@ -14,7 +14,7 @@ Cirincione_2017_exenatide_er <- function() {
   )
   vignette <- "Cirincione_2017_exenatide_er"
   depends <- c("Cirincione_2017_exenatide")
-  paper_specific_etas <- c("etalktr2", "etalfdepot", "etalfrelSD")
+  paper_specific_etas <- c("etalktr_late", "etalfdepot", "etalfrelSD")
   paper_specific_residual_sds <- c("expSdSD", "expSdMD")
 
   units <- list(time = "day", dosing = "ug", concentration = "pg/mL")
@@ -22,13 +22,7 @@ Cirincione_2017_exenatide_er <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c(
-    "lf_transit1",
-    "lktr1",
-    "lktr2",
-    "lntr1",
-    "lntr2"
-  )
+  paper_specific_parameters <- c("lf_transit1")
 
   compartmentData <- list(
     depot = list(analyte = "exenatide er", units = "ug", specimen = "administration site", verified = FALSE),
@@ -84,10 +78,10 @@ Cirincione_2017_exenatide_er <- function() {
   ini({
     # Estimated absorption parameters (Combined single- and multiple-dose model, Table II right block)
     lka     <- log(3.85);    label("First-order absorption rate constant (1/day)")                              # Table II combined: ka = 3.85 /day (RSE 11.2%)
-    lktr1   <- log(0.105);   label("Transit-chain 1 first-order rate constant (1/day)")                         # Table II combined: ktr1 = 0.105 /day (RSE 9.50%)
-    lntr1   <- log(0.570);   label("Transit-chain 1 number of transit compartments (unitless)")             # Table II combined: N1 = 0.570 (RSE 17.2%)
-    lktr2   <- log(0.591);   label("Transit-chain 2 first-order rate constant (1/day)")                         # Table II combined: ktr2 = 0.591 /day (RSE 17.9%)
-    lntr2   <- log(26.1);    label("Transit-chain 2 number of transit compartments (unitless)")             # Table II combined: N2 = 26.1 (RSE 19.6%)
+    lktr_early   <- log(0.105);   label("Transit-chain 1 first-order rate constant (1/day)")                         # Table II combined: ktr1 = 0.105 /day (RSE 9.50%)
+    lntr_early   <- log(0.570);   label("Transit-chain 1 number of transit compartments (unitless)")             # Table II combined: N1 = 0.570 (RSE 17.2%)
+    lktr_late   <- log(0.591);   label("Transit-chain 2 first-order rate constant (1/day)")                         # Table II combined: ktr2 = 0.591 /day (RSE 17.9%)
+    lntr_late   <- log(26.1);    label("Transit-chain 2 number of transit compartments (unitless)")             # Table II combined: N2 = 26.1 (RSE 19.6%)
     lfdepot     <- log(0.0118);  label("Fraction of bioavailable dose in initial first-order release (fraction)")    # Table II combined: f1 = 1.18% (RSE 8.56%)
     lf_transit1     <- log(0.480);   label("Fraction of bioavailable dose absorbed via transit-chain 1 (fraction)")      # Table II combined: f2 = 48.0% (RSE 8.77%); f3 = 1 - f1 - f2 = 0.508 is derived per Methods (f3 = 1 - (f1 + f2))
     lfrel_sd <- log(0.0886);  label("Relative bioavailability vs IR formulation, single-dose study (fraction)")   # Table II combined: f_rel(single-dose study) = 8.86% (RSE 7.56%)
@@ -107,7 +101,7 @@ Cirincione_2017_exenatide_er <- function() {
     # Inter-individual variability (combined model). Paper reports CV% on log-normal IIV;
     # nlmixr2 variance = log(1 + CV^2).
     etalka     ~ log(1 + 0.539^2)  # ka IIV 53.9% (RSE 37.6%) -- Table II combined right
-    etalktr2   ~ 0.0292  # ktr2 IIV 17.2% (RSE 20.9%); log(1 + 0.172^2) = 0.0292 -- Table II combined right
+    etalktr_late   ~ 0.0292  # ktr2 IIV 17.2% (RSE 20.9%); log(1 + 0.172^2) = 0.0292 -- Table II combined right
     etalfdepot     ~ log(1 + 0.667^2)  # f1 IIV 66.7% (RSE 23.4%) -- Table II combined right
     etalfrel_sd ~ 0.1755  # f_rel(single-dose study) IIV 43.8% (RSE 20.1%); log(1 + 0.438^2) = 0.1755 -- Table II combined right
 
@@ -119,10 +113,10 @@ Cirincione_2017_exenatide_er <- function() {
   model({
     # Per-subject absorption parameters
     ka     <- exp(lka   + etalka)
-    ktr1   <- exp(lktr1)
-    ntr1   <- exp(lntr1)
-    ktr2   <- exp(lktr2 + etalktr2)
-    ntr2   <- exp(lntr2)
+    ktr_early   <- exp(lktr_early)
+    ntr_early   <- exp(lntr_early)
+    ktr_late   <- exp(lktr_late + etalktr_late)
+    ntr_late   <- exp(lntr_late)
     fdepot     <- exp(lfdepot   + etalfdepot)
     f_transit1     <- exp(lf_transit1)
     # Third absorption fraction is derived structurally (Methods p. 488: f3 = 1 - (f1 + f2)),
@@ -168,13 +162,13 @@ Cirincione_2017_exenatide_er <- function() {
     in_t1 <- 0
     if (td > 0) {
       in_t1 <- (f_transit1 * frel) * pd *
-        exp((ntr1 + 1) * log(ktr1) + ntr1 * log(td) - ktr1 * td - lgamma(ntr1 + 1))
+        exp((ntr_early + 1) * log(ktr_early) + ntr_early * log(td) - ktr_early * td - lgamma(ntr_early + 1))
     }
 
     in_t2 <- 0
     if (td > 0) {
       in_t2 <- (f3 * frel) * pd *
-        exp((ntr2 + 1) * log(ktr2) + ntr2 * log(td) - ktr2 * td - lgamma(ntr2 + 1))
+        exp((ntr_late + 1) * log(ktr_late) + ntr_late * log(td) - ktr_late * td - lgamma(ntr_late + 1))
     }
 
     # ODE system: 2-compartment disposition + linear + MM elimination + 3 parallel absorption

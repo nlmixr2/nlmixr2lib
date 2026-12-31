@@ -47,7 +47,6 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
   paper_specific_parameters <- c(
     "ld_evusheld",
     "lk_gompertz",
-    "t0",
     "ltinflection_ed50",
     "lk_target_refractory",
     "lk_refractory_target",
@@ -280,7 +279,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     label("Virus-antibody complex dissociation rate constant kOFF (1/day)") # Methods p. 2889: kOFF = 2.16 d^-1 (ref 21)
     lkel_complex <- fixed(log(30))
     label("Elimination rate constant of antibody-bound virions gamma = 3*c (1/day)") # Methods p. 2889: gamma = 3 x c = 30 d^-1 (ref 21)
-    t0 <- fixed(4e6)
+    target0 <- fixed(4e6)
     label("Initial number of susceptible nasopharyngeal target cells T0 (unitless)") # Methods p. 2889: T0 = 4 x 10^6 cells
     fscale <- fixed(2.5e-6)
     label("Proportion of nasopharyngeal viral particles observed per 10^4 cells f (unitless)") # Methods p. 2889: f = 2.5 x 10^-6 (ref 4)
@@ -332,7 +331,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
     # beta*c*delta/(p*T0*mu), a typographical inversion of the standard Baccam/Guedj
     # dimensionless reproductive ratio; beta = R0 * c * delta / (p * T0 * mu) is
     # required for dimensional consistency and reproduces Figures 5-7.
-    beta <- R0 * kel_virus * kdeath_infected / (p * t0 * f_virus_infectious)
+    beta <- R0 * kel_virus * kdeath_infected / (p * target0 * f_virus_infectious)
 
     # 3. Serum neutralization activity ED50(t) -- Equation 1
     ed50 <- ed50_max * exp(-exp(-k_gompertz * (t - tinflection_ed50))) + d_evusheld * ON_TREATMENT
@@ -349,7 +348,7 @@ Beaulieu_2024_tixagevimab_cilgavimab <- function() {
 
     # Initial conditions at infection time t = 0 (Methods p. 2889):
     # T(0) = T0, I2(0) = 1, all other states = 0.
-    target(0) <- t0
+    target(0) <- target0
     infected(0) <- 1
 
     # 5. Observations and residual errors (Methods p. 2889 & Table S1)

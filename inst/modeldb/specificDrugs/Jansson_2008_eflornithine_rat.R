@@ -47,10 +47,10 @@ Jansson_2008_eflornithine_rat <- function() {
     # Per-enantiomer CL and Vc; Q and Vp shared between L and D.
     # Values for a typical 290 g rat: CL = paper_value_mL_per_min_per_kg * 60 / 1000 * 0.290 (L/h);
     # V = paper_value_L_per_kg * 0.290 (L); Q analogous to CL.
-    lcl_l <- log(0.2523); label("L-eflornithine clearance CL_L at 290 g rat (L/h)")        # Jansson 2008 Table 2: CL_L = 14.5 mL/min/kg; 14.5 * 60 / 1000 * 0.290 = 0.2523 L/h
-    lcl_d <- log(0.2192); label("D-eflornithine clearance CL_D at 290 g rat (L/h)")        # Jansson 2008 Table 2: CL_D = 12.6 mL/min/kg; 12.6 * 60 / 1000 * 0.290 = 0.2192 L/h
-    lvc_l <- log(0.1172); label("L-eflornithine central volume Vc_L at 290 g rat (L)")     # Jansson 2008 Table 2: Vc_L = 0.404 L/kg; 0.404 * 0.290 = 0.1172 L
-    lvc_d <- log(0.1163); label("D-eflornithine central volume Vc_D at 290 g rat (L)")     # Jansson 2008 Table 2: Vc_D = 0.401 L/kg; 0.401 * 0.290 = 0.1163 L
+    lcl_l_enantiomer <- log(0.2523); label("L-eflornithine clearance CL_L at 290 g rat (L/h)")        # Jansson 2008 Table 2: CL_L = 14.5 mL/min/kg; 14.5 * 60 / 1000 * 0.290 = 0.2523 L/h
+    lcl_d_enantiomer <- log(0.2192); label("D-eflornithine clearance CL_D at 290 g rat (L/h)")        # Jansson 2008 Table 2: CL_D = 12.6 mL/min/kg; 12.6 * 60 / 1000 * 0.290 = 0.2192 L/h
+    lvc_l_enantiomer <- log(0.1172); label("L-eflornithine central volume Vc_L at 290 g rat (L)")     # Jansson 2008 Table 2: Vc_L = 0.404 L/kg; 0.404 * 0.290 = 0.1172 L
+    lvc_d_enantiomer <- log(0.1163); label("D-eflornithine central volume Vc_D at 290 g rat (L)")     # Jansson 2008 Table 2: Vc_D = 0.401 L/kg; 0.401 * 0.290 = 0.1163 L
     lq    <- log(0.02088); label("Shared inter-compartmental clearance Q at 290 g rat (L/h)")  # Jansson 2008 Table 2: Q = 1.2 mL/min/kg (shared); 1.2 * 60 / 1000 * 0.290 = 0.02088 L/h
     lvp   <- log(0.1293); label("Shared peripheral volume Vp at 290 g rat (L)")            # Jansson 2008 Table 2: Vp = 0.446 L/kg (shared); 0.446 * 0.290 = 0.1293 L
 
@@ -83,8 +83,8 @@ Jansson_2008_eflornithine_rat <- function() {
     # for mean transit time and bioavailability could not be estimated
     # separately for D- and L-eflornithine and were therefore assumed
     # to be identical"; Discussion paragraph + Table 3 footnote).
-    etalcl_l   ~ log(1 + 0.149^2)  # Jansson 2008 Table 2: IIV CL_L = 14.9% CV
-    etalcl_d   ~ log(1 + 0.182^2)  # Jansson 2008 Table 2: IIV CL_D = 18.2% CV
+    etalcl_l_enantiomer   ~ log(1 + 0.149^2)  # Jansson 2008 Table 2: IIV CL_L = 14.9% CV
+    etalcl_d_enantiomer   ~ log(1 + 0.182^2)  # Jansson 2008 Table 2: IIV CL_D = 18.2% CV
     etalmtt    ~ 0.1349   # Jansson 2008 Table 3: IIV MTT = 38% CV (shared L/D); log(1 + 0.38^2) = 0.1349
     etalfdepot ~ 0.00995  # Jansson 2008 Table 3: IIV F = 10% CV (shared L/D); log(1 + 0.10^2) = 0.00995
 
@@ -108,10 +108,10 @@ Jansson_2008_eflornithine_rat <- function() {
 
     # Enantiomer-specific disposition (IV-derived) and saturable-absorption
     # (oral-derived) parameters.
-    cl_l <- exp(lcl_l + etalcl_l)
-    cl_d <- exp(lcl_d + etalcl_d)
-    vc_l <- exp(lvc_l)
-    vc_d <- exp(lvc_d)
+    cl_l_enantiomer <- exp(lcl_l_enantiomer + etalcl_l_enantiomer)
+    cl_d_enantiomer <- exp(lcl_d_enantiomer + etalcl_d_enantiomer)
+    vc_l_enantiomer <- exp(lvc_l_enantiomer)
+    vc_d_enantiomer <- exp(lvc_d_enantiomer)
     q    <- exp(lq)
     vp   <- exp(lvp)
     tmax_abs_l <- exp(ltmax_abs_l)
@@ -130,10 +130,10 @@ Jansson_2008_eflornithine_rat <- function() {
 
     # Micro-rate constants for the two-compartment disposition; Q and Vp
     # are shared between L and D so k21_l = k21_d = q / vp.
-    kel_l <- cl_l / vc_l
-    kel_d <- cl_d / vc_d
-    k12_l <- q / vc_l
-    k12_d <- q / vc_d
+    kel_l <- cl_l_enantiomer / vc_l_enantiomer
+    kel_d <- cl_d_enantiomer / vc_d_enantiomer
+    k12_l <- q / vc_l_enantiomer
+    k12_d <- q / vc_d_enantiomer
     k21_l <- q / vp
     k21_d <- q / vp
 
@@ -153,8 +153,8 @@ Jansson_2008_eflornithine_rat <- function() {
     f(depot_d) <- 0
 
     # Plasma concentrations (dose mg / volume L = mg/L = ug/mL).
-    Cc_l   <- central_l / vc_l
-    Cc_d   <- central_d / vc_d
+    Cc_l   <- central_l / vc_l_enantiomer
+    Cc_d   <- central_d / vc_d_enantiomer
     Cc_rac <- Cc_l + Cc_d
 
     Cc_l   ~ lnorm(expSd_l)

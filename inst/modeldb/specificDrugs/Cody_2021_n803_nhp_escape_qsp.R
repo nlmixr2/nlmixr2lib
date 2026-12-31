@@ -21,16 +21,7 @@ Cody_2021_n803_nhp_escape_qsp <- function() {
     "unit definitions."
   )
   vignette <- "Cody_2021_n803_nhp_qsp"
-  paper_specific_parameters <- c(
-    "lf_esc",
-    "lsf_kill_escape",
-    "lge",
-    "lgk_ratio",
-    "lgam_e",
-    "lgam_k",
-    "lmaxexp_e",
-    "lmaxexp_k"
-  )
+  paper_specific_parameters <- c("lf_esc", "lsf_kill_escape", "lgk_ratio", "lgam_e", "lgam_k", "lmaxexp_e", "lmaxexp_k")
 
   units <- list(time = "day", dosing = "pmol/kg", concentration = "pM")
   dosing <- "depot"
@@ -139,7 +130,7 @@ Cody_2021_n803_nhp_escape_qsp <- function() {
     lec50 <- log(2.0372381); label("N-803 50% effective concentration C50 (pM)") # S1 Data FigS1 col 21 row 1381: log10(C50_nM) = -2.69095821 -> 2.0372381 pM; Table 3 bounds (1, 1000) pM
     lf_esc <- log(0.1246326); label("Escape variant initial frequency f (fraction)") # S1 Data FigS1 col 20 row 1381: log10(f) = -0.90436836 -> 0.1246326; Table 3 bounds (0.001, 1)
     lsf_kill_escape <- log(0.021106004); label("Escape variant CD8+ T-cell susceptibility factor chi (unitless)") # S1 Data FigS1 col 23 row 1381: log10(chi) = -1.67559399 -> 0.021106004; Table 3 bounds (0.001, 1)
-    lge <- log(0.00073520798); label("CD8+ T-cell killing rate constant gE (uL/(cell*day))") # S1 Data FigS1 col 24 row 1381: log10(gE_nL) = -0.13358979 -> 0.00073520798 uL/(cell*day); Table 3 bounds (2e-5, 0.02)
+    lkkill_cd8 <- log(0.00073520798); label("CD8+ T-cell killing rate constant gE (uL/(cell*day))") # S1 Data FigS1 col 24 row 1381: log10(gE_nL) = -0.13358979 -> 0.00073520798 uL/(cell*day); Table 3 bounds (2e-5, 0.02)
     lgk_ratio <- log(0.24316307); label("NK-to-CD8+ T-cell killing rate ratio gK/gE (unitless)") # S1 Data FigS1 col 25 row 1381: log10(gK/gE) = -0.61410239 -> 0.24316307; Table 3 bounds (0.01, 1)
     lkdeath_cd8 <- log(0.15711104); label("CD8+ T-cell death rate constant dE (1/day)") # S1 Data FigS1 col 26 row 1381: log10(dE) = -0.80379330 -> 0.15711104 /day; Table 3 bounds (0.01, 1)
     lkdeath_nk <- log(0.36499816); label("NK-cell death rate constant dK (1/day)") # S1 Data FigS1 col 27 row 1381: log10(dK) = -0.43770933 -> 0.36499816 /day; Table 3 bounds (0.01, 1)
@@ -165,8 +156,8 @@ Cody_2021_n803_nhp_escape_qsp <- function() {
     ec50 <- exp(lec50)
     f_esc <- exp(lf_esc)
     sf_kill_escape <- exp(lsf_kill_escape)
-    ge <- exp(lge)
-    gk <- exp(lgk_ratio) * ge
+    kkill_cd8 <- exp(lkkill_cd8)
+    gk <- exp(lgk_ratio) * kkill_cd8
     kdeath_cd8 <- exp(lkdeath_cd8)
     dk <- exp(lkdeath_nk)
     h_prol <- exp(lh_prol)
@@ -179,8 +170,8 @@ Cody_2021_n803_nhp_escape_qsp <- function() {
     ktr_reg <- exp(lktr_reg)
 
     # 2. Pre-treatment steady-state derived parameters (Eqs. 15-18)
-    q_v <- ge * rbase_cd8 + gk * rbase_nk
-    q_w <- sf_kill_escape * ge * rbase_cd8 + gk * rbase_nk
+    q_v <- kkill_cd8 * rbase_cd8 + gk * rbase_nk
+    q_w <- sf_kill_escape * kkill_cd8 * rbase_cd8 + gk * rbase_nk
     r_e <- kdeath_cd8 * (h_prol + rbase_cd8) / h_prol
     r_k <- dk * (h_prol + rbase_nk) / h_prol
 
@@ -203,7 +194,7 @@ Cody_2021_n803_nhp_escape_qsp <- function() {
     d/dt(reg1) <- ktr_reg * (theta_drug - reg1)
     d/dt(reg2) <- ktr_reg * (reg1 - reg2)
 
-    ge_eff <- ge * (1 + gam_e * theta_drug) * reg_kill
+    ge_eff <- kkill_cd8 * (1 + gam_e * theta_drug) * reg_kill
     gk_eff <- gk * (1 + gam_k * theta_drug) * reg_kill
     r_e_eff <- r_e * (1 + rho_e * theta_drug) * reg_prol
     r_k_eff <- r_k * (1 + rho_k * theta_drug) * reg_prol
@@ -227,7 +218,7 @@ Cody_2021_n803_nhp_escape_qsp <- function() {
     k_freq <- nk_cell / cyt_total
 
     pck <- (v_freq + sf_kill_escape * w_freq) * ge_eff * e_freq + gk_eff * k_freq
-    pck0 <- ((1 - f_esc + sf_kill_escape * f_esc) * ge * rbase_cd8 + gk * rbase_nk) / (rbase_cd8 + rbase_nk)
+    pck0 <- ((1 - f_esc + sf_kill_escape * f_esc) * kkill_cd8 * rbase_cd8 + gk * rbase_nk) / (rbase_cd8 + rbase_nk)
     pck_fold <- pck / pck0
     pck_reg_fold <- reg_kill
     pck_noesc <- ge_eff * e_freq + gk_eff * k_freq

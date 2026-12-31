@@ -57,8 +57,6 @@ Kim_2019_sildenafil_invitro <- function() {
   # Bookkeeping sink integrating the dissolution flux: the dissolution
   # medium, not a biological compartment.
   paper_specific_compartments <- c("released")
-  paper_specific_parameters <- c("lam50")
-
   compartmentData <- list(
     depot = list(
       analyte = "sildenafil (undissolved, in the tablet)",
@@ -93,7 +91,7 @@ Kim_2019_sildenafil_invitro <- function() {
   ini({
     # Equation (1), dose-normalised (Methods 2.6.2 and 2.6.3): AM50/dose is a
     # fraction of the dose and Vmax/dose is in 1/h.
-    lam50 <- log(0.395); label("Dose-normalised amount in the tablet at half-maximal in vitro dissolution rate AM50,in vitro/dose (fraction)") # Table 3 AM50,in vitro/dose = 0.395
+    lkm_dissolution <- log(0.395); label("Dose-normalised amount in the tablet at half-maximal in vitro dissolution rate AM50,in vitro/dose (fraction)") # Table 3 AM50,in vitro/dose = 0.395
     lvmax <- log(6.58); label("Dose-normalised in vitro maximum dissolution rate, IR tablet (1/h)") # Table 3 Vmax,in vitro,IR/dose = 6.58 1/h
     lvmax_srfast <- log(1.40); label("Dose-normalised in vitro maximum dissolution rate, SRfast tablet (1/h)") # Table 3 Vmax,in vitro,SRfast/dose = 1.40 1/h
     lvmax_srmedium <- log(0.358); label("Dose-normalised in vitro maximum dissolution rate, SRmedium tablet (1/h)") # Table 3 Vmax,in vitro,SRmedium/dose = 0.358 1/h
@@ -101,7 +99,7 @@ Kim_2019_sildenafil_invitro <- function() {
 
     # Between-tablet variability, Table 3 'BSV' column: SD of the log-scale
     # random effect (S-ADAPT), so omega^2 = BSV^2.
-    etalam50 ~ 0.00099856 # Table 3 AM50,in vitro BSV 0.0316 -> 0.0316^2
+    etalkm_dissolution ~ 0.00099856 # Table 3 AM50,in vitro BSV 0.0316 -> 0.0316^2
     etalvmax ~ 0.00080089 # Table 3 Vmax,in vitro,IR BSV 0.0283 -> 0.0283^2
     etalvmax_srfast ~ 0.021609 # Table 3 Vmax,in vitro,SRfast BSV 0.147 -> 0.147^2
     etalvmax_srmedium ~ 0.00061009 # Table 3 Vmax,in vitro,SRmedium BSV 0.0247 -> 0.0247^2
@@ -109,7 +107,7 @@ Kim_2019_sildenafil_invitro <- function() {
   })
 
   model({
-    am50 <- exp(lam50 + etalam50)
+    km_dissolution <- exp(lkm_dissolution + etalkm_dissolution)
     vmax_ir <- exp(lvmax + etalvmax)
     vmax_srfast <- exp(lvmax_srfast + etalvmax_srfast)
     vmax_srmedium <- exp(lvmax_srmedium + etalvmax_srmedium)
@@ -123,7 +121,7 @@ Kim_2019_sildenafil_invitro <- function() {
     # Equation (1) in amounts: d(X/Dose)/dt = -Vmax/Dose * (X/Dose) / (AM50/Dose + X/Dose)
     dose_tab <- podo(depot)
     rdiss <- 0
-    if (dose_tab > 0) rdiss <- vmax * depot / (am50 + depot / dose_tab)
+    if (dose_tab > 0) rdiss <- vmax * depot / (km_dissolution + depot / dose_tab)
 
     d/dt(depot) <- -rdiss
     d/dt(released) <- rdiss

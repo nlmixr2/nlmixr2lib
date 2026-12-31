@@ -34,9 +34,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     "lsvegfr2TmTlast",
     "lvegf0",
     "lvegfTmTlast",
-    "lvf",
     "lwTlast",
-    "lwt0",
     "tumorOn"
   )
   units <- list(
@@ -129,7 +127,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     # ---- Sunitinib PK (rat, fixed; Supplementary Table S2) -----------------
     lka <- fixed(log(7.58)); label("Sunitinib absorption rate constant ka (1/day)") # Suppl. Table S2: ka = 7.58 1/day; ADAPT code ka = 7.58166192
     lkel <- fixed(log(2.11)); label("Sunitinib elimination rate constant ke (1/day)") # Suppl. Table S2: ke = 2.11 1/day; ADAPT code ke = 2.115665232
-    lvf <- fixed(log(7.49)); label("Sunitinib apparent volume of distribution V/F (L/kg)") # Suppl. Table S2: V/F = 7.49 L/kg; ADAPT code V_F = 7497.18 mL/kg
+    lvc <- fixed(log(7.49)); label("Sunitinib apparent volume of distribution V/F (L/kg)") # Suppl. Table S2: V/F = 7.49 L/kg; ADAPT code V_F = 7497.18 mL/kg
 
     # ---- Ligand-receptor interaction and anti-VEGF signal (Table 1) --------
     lemaxVegf <- fixed(log(445.6)); label("Maximum VEGFR activation capacity Emax_VEGF (unitless)") # Table 1: Emax_VEGF = 445.6
@@ -163,7 +161,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     # ---- Tumour growth (Table 1, fixed) ------------------------------------
     ltumor_exp_growth <- fixed(log(0.3602)); label("Exponential tumour growth rate k0 (1/day)") # Table 1: k0 = 0.36; code 0.3602
     ltumor_lin_growth <- fixed(log(94.386)); label("Linear tumour growth rate k1 (mm^3/day)") # Table 1: k1 = 94.38; code 94.386184
-    lwt0 <- fixed(log(0.1)); label("Tumour volume at treatment initiation Wt0 (mm^3)") # Table 1: Wt0 = 0.1 mm^3 (fixed)
+    lrbase_tumor_volume <- fixed(log(0.1)); label("Tumour volume at treatment initiation Wt0 (mm^3)") # Table 1: Wt0 = 0.1 mm^3 (fixed)
     lkkill <- fixed(log(0.2719)); label("Maximum sunitinib cell-killing rate k2 (1/day)") # Table 1: k2 = 0.272; code 0.2719
     lec50_kill <- fixed(log(1.602)); label("Sunitinib concentration for 50% maximum cell killing k2_50 (ug/mL)") # Table 1: k2_50 = 1.602 ug/mL
     lslope_feedback <- fixed(log(0.4238)); label("Antiangiogenic growth-suppression sensitivity W1 (unitless)") # Table 1: W1 = 0.424; code 0.4238
@@ -181,7 +179,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
   model({
     ka <- exp(lka)
     kel <- exp(lkel)
-    vf <- exp(lvf)
+    vc <- exp(lvc)
     emaxVegf <- exp(lemaxVegf)
     kdVegf <- exp(lkdVegf)
     ic50 <- exp(lic50)
@@ -203,7 +201,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     svegfr20 <- exp(lsvegfr20)
     tumor_exp_growth <- exp(ltumor_exp_growth)
     tumor_lin_growth <- exp(ltumor_lin_growth)
-    wt0 <- exp(lwt0)
+    rbase_tumor_volume <- exp(lrbase_tumor_volume)
     kkill <- exp(lkkill)
     ec50_kill <- exp(lec50_kill)
     slope_feedback <- exp(lslope_feedback)
@@ -226,13 +224,13 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
 
     # Baseline total VEGF used for the steady-state VEGFR signal Sv0 (Eq. 1a,
     # 11a). The tumour starts near zero so this is essentially the host value.
-    vegfTmInit <- ksynVegf0Tm / koutVegf * wt0 * tumorOn
+    vegfTmInit <- ksynVegf0Tm / koutVegf * rbase_tumor_volume * tumorOn
     vegf0_total <- vegf0 + vegfTmInit
 
     # Sunitinib PK (total mouse plasma concentration, ug/mL).
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
-    conc <- central / vf
+    conc <- central / vc
 
     # Ligand-receptor interaction and sunitinib inhibition (Eq. 1, 1a).
     inhib <- conc^hill_inhibition / (ic50^hill_inhibition + conc^hill_inhibition)
@@ -266,7 +264,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     d/dt(damaged_cells1) <- tumorOn * (kill * cycling_cells - damage_transit * damaged_cells1)
     d/dt(damaged_cells2) <- tumorOn * damage_transit * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- tumorOn * damage_transit * (damaged_cells2 - damaged_cells3)
-    cycling_cells(0) <- wt0
+    cycling_cells(0) <- rbase_tumor_volume
 
     # Tumour production rate scales with tumour volume (Eq. 19).
     ksynVegfTm <- ksynVegf0Tm * w * tumorOn
@@ -288,9 +286,9 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     d/dt(svegfr2_host) <- ksynSvegfr2H * inhSvegfr2 - koutSvegfr2 * svegfr2_host
     vegf(0) <- vegf0_total
     vegf_host(0) <- vegf0
-    plgf(0) <- plgf0 + (ksynPlgf0Tm / koutPlgf * wt0) * tumorOn
+    plgf(0) <- plgf0 + (ksynPlgf0Tm / koutPlgf * rbase_tumor_volume) * tumorOn
     plgf_host(0) <- plgf0
-    svegfr2(0) <- svegfr20 + (ksynSvegfr20Tm / koutSvegfr2 * wt0) * tumorOn
+    svegfr2(0) <- svegfr20 + (ksynSvegfr20Tm / koutSvegfr2 * rbase_tumor_volume) * tumorOn
     svegfr2_host(0) <- svegfr20
 
     # Outputs: drug concentration (ug/mL), total plasma CAF, and the tumour

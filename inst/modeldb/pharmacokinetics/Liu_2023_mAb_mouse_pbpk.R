@@ -9,7 +9,7 @@ Liu_2023_mAb_mouse_pbpk <- function() {
   )
   dosing <- "plasma"
 
-  paper_specific_parameters <- c("lclup", "lclup_scale_min", "lclup_scale_max", "lrt50_clup_scale", "llymph_scale")
+  paper_specific_parameters <- c("lclup_scale_min", "lclup_scale_max", "lrt50_clup_scale", "llymph_scale")
 
   compartmentData <- list(
     # Tissue vascular (plasma) space: mAb amount
@@ -162,7 +162,7 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     # CLup is the one platform parameter Liu 2023 changed relative to Shah & Betts
     # 2012 ("The parameter glossary and values are the same as in Shah and Betts
     # except that the CLup value is set to 0.24 L/h/L").
-    lclup  <- fixed(log(0.24));    label("Pinocytosis rate per unit endosomal volume (L/h/L)")   # Liu 2023 Materials and methods, base PBPK model
+    lcl_pinocytosis_per_volume  <- fixed(log(0.24));    label("Pinocytosis rate per unit endosomal volume (L/h/L)")   # Liu 2023 Materials and methods, base PBPK model
 
     # Remaining system parameters inherited from the upstream platform paper
     # (Shah DK, Betts AM. J Pharmacokinet Pharmacodyn. 2012;39(1):67-86, Table 6 and text p.73),
@@ -185,7 +185,7 @@ Liu_2023_mAb_mouse_pbpk <- function() {
     rt50_clup_scale <- exp(lrt50_clup_scale)
     lymph_scale     <- exp(llymph_scale)
 
-    clup_pv <- exp(lclup)
+    clup_pv <- exp(lcl_pinocytosis_per_volume)
     fcrn_M  <- exp(lfcrn)
     kdeg    <- exp(lkdeg)
     c_lnlf  <- exp(lf_lymph_node_flow)

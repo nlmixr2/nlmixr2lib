@@ -41,7 +41,7 @@ Per-parameter origin is recorded as an in-file comment next to each `ini()` entr
 | `ktp_no3` (1/min)    | 0.515         | Table 1 (kTP_NO3; supplement TVKTPNO3) |
 | `kno2_rdt` (1/min)   | 1.65e-3       | Table 1 (entero-salivary recycling) |
 | `kt_rdt` (1/min)     | 6.83e-5       | Table 1 |
-| `kmyo` (1/min)       | 0.234         | Table 1; supplement defines KMYO = KNO3R * baseline oxyHb amount |
+| `k_nitrite_t_nitrate_t` (1/min)       | 0.234         | Table 1; supplement defines KMYO = KNO3R * baseline oxyHb amount |
 | `cl0_no2` (L/min)    | 0.382         | Table 1 (CL(0)_NO2) |
 | `s_no2` (L/umol)     | 4.524         | Table 1 |
 | `vno2_p` (L)         | 12.418        | Table 1 (VNO2_P / supplement V1) |
@@ -313,7 +313,7 @@ knitr::kable(data.frame(
 
 * **`kHbNO1` / `kHbNO2` parameterisation reconciles Table 1 with the paper's "4.61 %" narrative.** The supplement parameterises NO-fate as a single second-order rate constant `kHbNO` with a fractional split `FRHBNO` between the deoxyHb path (NO + deoxyHb -> HbNO, mass `1 - FRHBNO`) and the oxyHb path (NO + oxyHb -> MetHb + nitrate, mass `FRHBNO`). Table 1 reports `kHbNO1 = 2.86e-5 L/(umol*min)` and `kHbNO2 = 4.07e-7 L/(umol*min)` as separate quantities; the numerical ratio `kHbNO2 / (kHbNO1 + kHbNO2) ~ 1.4 %` differs from the paper's Discussion narrative quoting 4.61 %. The library model uses Table 1's two numerical rate constants directly (the most reproducible source), without forcing a split that matches the 4.61 % narrative. This is an internal-paper inconsistency rather than an extraction choice.
 
-* **`kmyo` is treated as a fitted parameter, not a derived quantity.** In the supplement `KMYO` is computed at `t = 0` as `kno3_r * baseline_oxyHb_amount`, so per-subject `KMYO` varies with the subject's hemoglobin. The library model treats `kmyo` as a typical-value first-order rate constant with `kmyo = 0.234 1/min` (Table 1), matching the typical-`hbt` derivation. Simulations under inter-individual variability in `vr_methb` therefore do not propagate hemoglobin variability into `kmyo` the way the original NONMEM model did.
+* **`k_nitrite_t_nitrate_t` is treated as a fitted parameter, not a derived quantity.** In the supplement `KMYO` is computed at `t = 0` as `kno3_r * baseline_oxyHb_amount`, so per-subject `KMYO` varies with the subject's hemoglobin. The library model treats `k_nitrite_t_nitrate_t` as a typical-value first-order rate constant with `kmyo = 0.234 1/min` (Table 1), matching the typical-`hbt` derivation. Simulations under inter-individual variability in `vr_methb` therefore do not propagate hemoglobin variability into `k_nitrite_t_nitrate_t` the way the original NONMEM model did.
 
 * **`kno3_p` (direct plasma nitrite -> plasma nitrate) is fixed at 0.** Supplement `$THETA(7)` carries the `FIX` flag, so the term `kno3_p * nitrite_p` in `d/dt(nitrite_p)` and `d/dt(nitrate_p)` vanishes by construction. The parameter is retained in `ini()` with `fixed(0)` for structural transparency.
 

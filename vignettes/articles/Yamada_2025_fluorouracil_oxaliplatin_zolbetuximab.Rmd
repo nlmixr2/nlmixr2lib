@@ -97,14 +97,14 @@ Collected here for review:
 | `lvp` (V2) | 171 L (RSE 16.0%) | Supp. Table 2, V1-V3 column; quoted in Discussion |
 | `lq2` (Q3) | 3.21 L/h (RSE 25.1%) | Supp. Table 2, V1-V3 column |
 | `lvp2` (V3) | 1400 L (RSE 192.1%) | Supp. Table 2, V1-V3 column; quoted in Discussion |
-| `lfuA` (fp0_A) | 0.194 (RSE 13.8%) | Supp. Table 2, V1-V3 column |
-| `lkfu` (alpha) | 0.0393 1/h (RSE 17.2%) | Supp. Table 2, V1-V3 column |
-| `lfuB` (fp0_B) | 0.0318 (RSE 37.7%) | Supp. Table 2, V1-V3 column |
+| `lfu_plasma_decaying` (fp0_A) | 0.194 (RSE 13.8%) | Supp. Table 2, V1-V3 column |
+| `lkdecay_fu_plasma` (alpha) | 0.0393 1/h (RSE 17.2%) | Supp. Table 2, V1-V3 column |
+| `lfu_plasma_asymptote` (fp0_B) | 0.0318 (RSE 37.7%) | Supp. Table 2, V1-V3 column |
 | `cov_zolbetuximab_vc_vp_vp2` | -0.123 (RSE 32.0%) | Supp. Table 2, "Zolbetuximab effect", V1-V3 row |
 | `etalcl` | 20.7% CV -> 0.041956 | Supp. Table 2, IIV rows (shrinkage 14.3%) |
 | `etalvc` (shared V1-V3) | 14.4% CV -> 0.020524 | Supp. Table 2, IIV rows (shrinkage 24.3%) |
-| `etalfuA` | 16.2% CV -> 0.025906 | Supp. Table 2, IIV rows (shrinkage 13.8%) |
-| `etalfuB` | 39.5% CV -> 0.144987 | Supp. Table 2, IIV rows (shrinkage 19.0%) |
+| `etalfu_plasma_decaying` | 16.2% CV -> 0.025906 | Supp. Table 2, IIV rows (shrinkage 13.8%) |
+| `etalfu_plasma_asymptote` | 39.5% CV -> 0.144987 | Supp. Table 2, IIV rows (shrinkage 19.0%) |
 | `propSd` (free platinum) | 38.5% CV (RSE 11.2%) | Supp. Table 2, V1-V3 column |
 | `propSd_Cc_total` (total platinum) | 14.6% CV (RSE 10.8%) | Supp. Table 2, V1-V3 column |
 | `P = theta_p * (1 + theta_zolb * X_zolb)` | n/a | Methods, "Evaluation of zolbetuximab effect as a covariate" (Article Eq. a) |

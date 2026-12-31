@@ -13,5 +13,10 @@ name_notes:
 example_models:
 - Lindauer_2017_pembrolizumab.R
 - Michelet_2025_BI754111_mpbpk.R
+former_names:
+- name: lclup
+  now: lclup_norm
+  models: 3
+  step: short-names
 gloss: canonical parameters shared by the Lindauer 2017 and Michelet 2025 models
 section: Parameters shared within one model lineage

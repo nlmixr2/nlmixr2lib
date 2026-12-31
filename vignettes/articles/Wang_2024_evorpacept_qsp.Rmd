@@ -107,7 +107,7 @@ knitr::kable(
 )
 ```
 
-The `cell` and `mU` units deserve a note. They are **user-defined SimBiology
+The `unit_cell` and `mU` units deserve a note. They are **user-defined SimBiology
 units** declared only in the authors' driver script -- `sbiounit('cell',
 'molecule')` and `sbiounit('mU', 'mole/liter')`. Neither definition appears
 anywhere in the supplement, yet both are load-bearing: without them every
@@ -355,7 +355,7 @@ ggplot(occ, aes(tad, occupancy)) +
   synapses, T-cell/APC/antigen-presentation, macrophage and MDSC modules, and
   tumour growth. Nothing reported in Supplementary Tables S2-S6 was dropped.
 
-* **User-defined units.** `cell` is defined as `molecule` and `mU` as
+* **User-defined units.** `unit_cell` is defined as `molecule` and `mU` as
   `mole/liter` in the authors' driver script, not in the supplement. Both are
   applied here. Every parameter is stored in a single base system (day, litre,
   square decimetre, nanomole) and each `ini()` entry carries its original

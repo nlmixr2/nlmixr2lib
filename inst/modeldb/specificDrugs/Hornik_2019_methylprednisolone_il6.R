@@ -119,7 +119,7 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     notes = "Prospective randomized trial NCT00934843 (Methods). 290 methylprednisolone concentrations (1.07-12,700 ng/mL, none below the 1 ng/mL LLOQ); median IL-6 baseline 9.5 pg/mL (0.7-83.3). PK and PD were fit sequentially: individual PK estimates were fixed when the PD parameters were estimated."
   )
 
-  paper_specific_parameters <- c("lcpbe", "pct_cpb_noint")
+  paper_specific_parameters <- c("pct_cpb_noint")
 
   ini({
     # --- Population PK (Table 2; Data S3 control stream) -------------------
@@ -151,15 +151,15 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     lrbase <- log(7.9); label("Baseline IL-6 concentration before the first dose, IL-6base (pg/mL)") # Table 3 'IL-6 base, pg/mL' = 7.9
     lkout <- log(0.171); label("First-order IL-6 elimination rate constant, Rout (1/h)") # Table 3 'R out, 1/hour' = 0.171
     lhill <- log(2.53); label("Hill coefficient of the methylprednisolone inhibition (unitless)") # Table 3 'HILL' = 2.53
-    lcpbe <- log(48.6); label("Fold increase in IL-6 production during CPB for RACHS-1 below 4, CPBE (unitless)") # Table 3 'CPBE' = 48.6
+    lemax_cpb <- log(48.6); label("Fold increase in IL-6 production during CPB for RACHS-1 below 4, CPBE (unitless)") # Table 3 'CPBE' = 48.6
     pct_cpb_noint <- 21.4; label("Percentage of the CPB effect on IL-6 production that does not interact with methylprednisolone, PER (%)") # Table 3 'Percent of CPB effect not interacting with MP' = 21.4
     lthalf_cpb <- log(9.08); label("Half-life of the post-CPB withdrawal of the CPB effect on IL-6 production, CPBH (h)") # Table 3 'CPB effect half-life, hour' = 9.08
-    cov_rachs1_cpbe <- 2.59; label("Multiplicative factor on CPBE for RACHS-1 of 4 or higher (unitless)") # Table 3 'RACHS-1 >= 4 on CPBE' = 2.59; Results CPBE = 48.6 x 2.59^(RACHS-1 >= 4)
+    cov_rachs1_emax_cpb <- 2.59; label("Multiplicative factor on CPBE for RACHS-1 of 4 or higher (unitless)") # Table 3 'RACHS-1 >= 4 on CPBE' = 2.59; Results CPBE = 48.6 x 2.59^(RACHS-1 >= 4)
 
     # IIV reported as %CV (Table 3); omega^2 = log(1 + CV^2). Data S2 carries
     # ETA(3) on BASE and ETA(6) on CPBEFFECT; the other PD etas are held at 0.
     etalrbase ~ 0.698147 # Table 3 'IIV, IL-6 base' 100.5 %CV
-    etalcpbe ~ 0.529979 # Table 3 'IIV, CPBE' 83.6 %CV
+    etalemax_cpb ~ 0.529979 # Table 3 'IIV, CPBE' 83.6 %CV
 
     expSd_il6 <- 0.541; label("Residual SD on the log scale, IL-6 (unitless)") # Table 3 'Proportional error,%' = 54.1; Data S2 Y = EFF*EXP(ERR(1)) under FOCE-I
   })
@@ -212,8 +212,8 @@ Hornik_2019_methylprednisolone_il6 <- function() {
     if (RACHS1 >= 4) {
       rachs1_high <- 1
     }
-    cpbe <- exp(lcpbe + etalcpbe) * cov_rachs1_cpbe^rachs1_high
-    cpbfx <- cpbe * cpbv # Eq. 6 CPBFX
+    emax_cpb <- exp(lemax_cpb + etalemax_cpb) * cov_rachs1_emax_cpb^rachs1_high
+    cpbfx <- emax_cpb * cpbv # Eq. 6 CPBFX
 
     # --- IL-6 indirect response (Eqs. 3-5; Data S2 $DES) ---------------------
     imax <- exp(limax)

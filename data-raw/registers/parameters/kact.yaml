@@ -53,5 +53,33 @@ former_names:
   now: kact_nt
   models: 1
   step: greek-letters
+- name: TAPC
+  now: kact_apc
+  models: 1
+  step: short-names
+- name: TBC
+  now: kact_bcell
+  models: 1
+  step: short-names
+- name: TT
+  now: kact_tcell
+  models: 1
+  step: short-names
+- name: ka_t
+  now: kact_tcell
+  models: 1
+  step: short-names
+- name: kapd
+  now: kact_cd8
+  models: 2
+  step: short-names
+- name: kfb1
+  now: kact_feedback_her3
+  models: 1
+  step: short-names
+- name: t_b
+  now: kact_bcell
+  models: 1
+  step: short-names
 gloss: canonical activation-rate parameter
 section: Paper-named mechanistic parameters

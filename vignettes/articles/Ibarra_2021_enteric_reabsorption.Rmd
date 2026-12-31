@@ -36,7 +36,7 @@ parameters:
 * **EHR** (enterohepatic reabsorption, Figure 2a, equations 1-4): central,
   hepatocyte, gallbladder and gut compartments. The hepatocyte is a separate
   peripheral compartment, so hepatobiliary secretion (`khb`) competes with
-  hepatic metabolism (`kel_liver`) and with return to the blood (`khc`).
+  hepatic metabolism (`kel_liver`) and with return to the blood (`k_liver_central`).
 * **EGR** (enterogastric reabsorption, Figure 2b, equations 5-9): central,
   hepatocyte, gastric parietal cell, stomach lumen and gut compartments, with
   no hepatobiliary secretion.
@@ -84,8 +84,8 @@ available from `rxode2::rxode(readModelDb("Ibarra_2021_enterohepatic_drugA"))$po
 | `tmeal` (d1) | 8 h | Supplementary R scripts, `d1 <- 8`; Methods Assumptions (meals every 8 h) |
 | `durrel` (d2) | 0.2 h | Supplementary R scripts, `d2 <- 0.2` |
 | `vc` | 10 L | Supplementary Tables Ia / Ib captions; R scripts `V1 <- 10` |
-| EHR `kel_liver`, `kel_gut_lumen`, `kel_renal`, `ka`, `kch`, `khc`, `kcg`, `kgh`, `khb` (drugs A, B, C) | see `ini()` | Supplementary Table Ia (mean values) |
-| EGR `kel_liver`, `kel_gut_lumen`, `kel_renal`, `ka`, `kch`, `khc`, `kcg`, `kgh`, `ks`, `k_int_stomach_central`, `k_central_int_stomach`, `k_int_stomach_liver` (drugs A, B, C) | see `ini()` | Supplementary Table Ib (mean values) |
+| EHR `kel_liver`, `kel_gut_lumen`, `kel_renal`, `ka`, `k_central_liver`, `k_liver_central`, `k_central_gut_lumen`, `k_gut_lumen_liver`, `khb` (drugs A, B, C) | see `ini()` | Supplementary Table Ia (mean values) |
+| EGR `kel_liver`, `kel_gut_lumen`, `kel_renal`, `ka`, `k_central_liver`, `k_liver_central`, `k_central_gut_lumen`, `k_gut_lumen_liver`, `ks`, `k_int_stomach_central`, `k_central_int_stomach`, `k_int_stomach_liver` (drugs A, B, C) | see `ini()` | Supplementary Table Ib (mean values) |
 | IIV variances | SD^2 of the log-normal distribution | Supplementary Tables Ia / Ib (standard deviations in parentheses) |
 
 The drug-A values match the parameter vectors written into the authors' R
@@ -341,19 +341,19 @@ rate_matrix <- function(n, krel = 1, over = NULL) {
   if (grepl("enterohepatic", n)) {
     # states: central, liver, gallbladder, gut_lumen
     rbind(
-      c(-(k("kch") + k("kcg") + k("kel_renal")), k("khc"), 0, k("ka")),
-      c(k("kch"), -(k("khc") + k("kbile") + k("kel_liver")), 0, k("kgh")),
+      c(-(k("k_central_liver") + k("k_central_gut_lumen") + k("kel_renal")), k("k_liver_central"), 0, k("ka")),
+      c(k("k_central_liver"), -(k("k_liver_central") + k("kbile") + k("kel_liver")), 0, k("k_gut_lumen_liver")),
       c(0, k("kbile"), -krel, 0),
-      c(k("kcg"), 0, krel, -(k("ka") + k("kgh") + k("kel_gut_lumen")))
+      c(k("k_central_gut_lumen"), 0, krel, -(k("ka") + k("k_gut_lumen_liver") + k("kel_gut_lumen")))
     )
   } else {
     # states: central, liver, int_stomach, stomach, gut_lumen
     rbind(
-      c(-(k("kch") + k("kcg") + k("k_central_int_stomach") + k("kel_renal")), k("khc"), k("k_int_stomach_central"), 0, k("ka")),
-      c(k("kch"), -(k("khc") + k("kel_liver")), k("k_int_stomach_liver"), 0, k("kgh")),
+      c(-(k("k_central_liver") + k("k_central_gut_lumen") + k("k_central_int_stomach") + k("kel_renal")), k("k_liver_central"), k("k_int_stomach_central"), 0, k("ka")),
+      c(k("k_central_liver"), -(k("k_liver_central") + k("kel_liver")), k("k_int_stomach_liver"), 0, k("k_gut_lumen_liver")),
       c(k("k_central_int_stomach"), 0, -(k("k_int_stomach_central") + k("k_int_stomach_liver") + k("ks")), 0, 0),
       c(0, 0, k("ks"), -krel, 0),
-      c(k("kcg"), 0, 0, krel, -(k("ka") + k("kgh") + k("kel_gut_lumen")))
+      c(k("k_central_gut_lumen"), 0, 0, krel, -(k("ka") + k("k_gut_lumen_liver") + k("kel_gut_lumen")))
     )
   }
 }
@@ -397,11 +397,11 @@ in equation 19), with the fractions of Table 1:
 ```{r eq20}
 eq20 <- sapply(nms[1:3], function(n) {
   k <- function(p) kpar(n, p)
-  phi <- k("ka") + k("kgh") + k("kel_gut_lumen")
-  omega <- k("khc") + k("kbile") + k("kel_liver")
+  phi <- k("ka") + k("k_gut_lumen_liver") + k("kel_gut_lumen")
+  omega <- k("k_liver_central") + k("kbile") + k("kel_liver")
   fa <- k("ka") / phi
-  egh <- k("kgh") / phi
-  ehc <- k("khc") / omega
+  egh <- k("k_gut_lumen_liver") / phi
+  ehc <- k("k_liver_central") / omega
   ehb <- k("kbile") / omega
   (fa + egh * ehc) / (1 - egh * ehb)
 })
@@ -520,7 +520,7 @@ Figure 7 varies `khb` so that the hepatobiliary extraction
 ```{r fig7}
 ehb <- c(0, 0.12, 0.22, 0.30, 0.36, 0.45, 0.53, 0.58)
 th <- uis[["Ibarra_2021_enterohepatic_drugA"]]$theta
-khb <- ehb * (exp(th[["lkhc"]]) + exp(th[["lkel_liver"]])) / (1 - ehb)
+khb <- ehb * (exp(th[["lk_liver_central"]]) + exp(th[["lkel_liver"]])) / (1 - ehb)
 ev7 <- make_events("IV", 96, 0.05, ids = seq_along(ehb))
 f7 <- rxode2::rxSolve(
   rxode2::zeroRe(uis[["Ibarra_2021_enterohepatic_drugA"]]),
@@ -579,7 +579,7 @@ section showed agrees with PKNCA on the simulated profiles to within 0.5%.
 
 ```{r fig5}
 rxode2::rxSetSeed(20210311)
-kcols <- c("kel_liver", "kel_gut_lumen", "kel_renal", "ka", "kch", "khc", "kcg", "kgh", "kbile")
+kcols <- c("kel_liver", "kel_gut_lumen", "kel_renal", "ka", "k_central_liver", "k_liver_central", "k_central_gut_lumen", "k_gut_lumen_liver", "kbile")
 fig5 <- bind_rows(lapply(nms[1:3], function(n) {
   sim <- rxode2::rxSolve(
     uis[[n]],

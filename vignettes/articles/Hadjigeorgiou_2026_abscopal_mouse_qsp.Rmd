@@ -73,10 +73,10 @@ radiation-induced STING/type-I IFN priming and inflammatory cytokine signaling.
 | `la_c_dead_dc` | `A_cdeadDC` | `log(18.3)` | `cm^3/day` | Supp Table 2, p. 8 |
 | `la_c_dead_m1` | `A_cdeadM1` | `log(99100)` | `cm^3/day` | Supp Table 2, p. 9 |
 | `lk_prol_tn` | `k_prolTN` | `log(84.8)` | `1/day` | Supp Table 2, p. 9 |
-| `la_c` | `a_c` | `log(4.28)` | `1/Gy` | Supp Table 2, p. 9 |
-| `lb_c` | `b_c` | `log(0.17)` | `1/Gy^2` | Supp Table 2, p. 9 |
-| `la_im` | `a_IM` | `log(3.23)` | `1/Gy` | Supp Table 2, p. 9 |
-| `lb_im` | `b_IM` | `log(39.7)` (bimodal: 39.7 & 48.3) | `1/Gy^2` | Supp Table 2, p. 9 |
+| `lradiosensitivity_linear_cancer` | `radiosensitivity_linear_cancer` | `log(4.28)` | `1/Gy` | Supp Table 2, p. 9 |
+| `lradiosensitivity_quadratic_cancer` | `radiosensitivity_quadratic_cancer` | `log(0.17)` | `1/Gy^2` | Supp Table 2, p. 9 |
+| `lradiosensitivity_linear_immune` | `a_IM` | `log(3.23)` | `1/Gy` | Supp Table 2, p. 9 |
+| `lradiosensitivity_quadratic_immune` | `b_IM` | `log(39.7)` (bimodal: 39.7 & 48.3) | `1/Gy^2` | Supp Table 2, p. 9 |
 | `lk_tn_ctrl` | `k_TN` (Control) | `log(3.33e-5)` | `cm^3/day` | Supp Table 2, p. 9 |
 | `lk_tn_rt` | `k_TN` (RT) | `log(1.68e-4)` | `cm^3/day` | Supp Table 2, p. 9 |
 | `lk_rc1_ctrl` | `k_rc1` (Control) | `log(0.209)` | `cm^3/day` | Supp Table 2, p. 9 |

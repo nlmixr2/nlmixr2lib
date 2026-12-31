@@ -36,7 +36,7 @@ Neant_2023_covid19_news2 <- function() {
   # Eclipse-phase cells and the noninfectious virion pool are states of this
   # viral-kinetic framework with no register entry.
   paper_specific_compartments <- c("eclipse", "virus_ni")
-  paper_specific_parameters <- c("t0", "f_virus_infectious", "ltinc", "llvl50", "logitn0")
+  paper_specific_parameters <- c("f_virus_infectious", "llvl50")
 
   units <- list(
     time = "day",
@@ -168,11 +168,11 @@ Neant_2023_covid19_news2 <- function() {
     label("Virion clearance rate c (1/day)") # Methods: c = 10 days^-1
     f_virus_infectious <- fixed(1e-4)
     label("Fraction of produced virions that are infectious (fraction)") # Methods: mu = 10^-4
-    t0 <- fixed(4e6)
+    target0 <- fixed(4e6)
     label("Initial number of target cells in the nasopharyngeal tract (cells)") # Methods: T0 = 4 x 10^6 cells
     fscale <- fixed(2.5e-6)
     label("Scaling factor from virions in the tract to copies per 10^4 sampled cells (copies/10^4 cells/virion)") # Methods: f = 10^-3 x 10^4 / (4 x 10^6) = 2.5 x 10^-6
-    ltinc <- fixed(log(5))
+    ltdelay_symptom_onset <- fixed(log(5))
     label("Incubation period from infection to symptom onset (day)") # Methods: prior log-normal incubation period, median 5 days
 
     # NEWS-2 dynamics (Table 2)
@@ -184,7 +184,7 @@ Neant_2023_covid19_news2 <- function() {
     label("Hill coefficient of the log10 viral load / NEWS-2 relationship (unitless)") # Table 2: n = 1 (RSE 8.4%)
     llvl50 <- log(4.81)
     label("Effect-compartment log10 viral load giving half-maximal NEWS-2 increase LVL50 (log10 copies/10^4 cells)") # Table 2: LVL50 = 4.81 log10 RNA copies/10^4 cells (RSE 4.0%)
-    logitn0 <- log(0.86 / (3 - 0.86))
+    logitrbase_news2 <- log(0.86 / (3 - 0.86))
     label("Logit of the pre-infection NEWS-2 baseline N0 on its 0-3 range (unitless)") # Table 2: N0 = 0.86 (RSE 26.1%), logit-normal bounded 0-3; log(0.86/(3-0.86)) = -0.9116
 
     # Remdesivir antiviral effect (Table 2; logit-normal)
@@ -199,9 +199,9 @@ Neant_2023_covid19_news2 <- function() {
     etalke0 ~ 2.0164 # Table 2: SD 1.42 (RSE 9.9%), shared by ke0<65 and ke0>=65; 1.42^2
     etalhill ~ 0.0529 # Table 2: SD 0.23 (RSE 34.6%); 0.23^2
     etallvl50 ~ 0.5184 # Table 2: SD 0.72 (RSE 8.6%); 0.72^2
-    etalogitn0 ~ 11.2225 # Table 2: SD 3.35 (RSE 25.1%) on the logit scale; 3.35^2
+    etalogitrbase_news2 ~ 11.2225 # Table 2: SD 3.35 (RSE 25.1%) on the logit scale; 3.35^2
     etalogitefficacy ~ 5.9049 # Table 2: SD 2.43 (RSE 29.8%) on the logit scale; 2.43^2
-    etaltinc ~ fixed(0.015625) # Methods: incubation-period prior SD 0.125 (90% of patients 4-6 days); 0.125^2
+    etaltdelay_symptom_onset ~ fixed(0.015625) # Methods: incubation-period prior SD 0.125 (90% of patients 4-6 days); 0.125^2
 
     # Residual error (Table 2)
     addSd_log10_viral_load <- 1.23
@@ -224,14 +224,14 @@ Neant_2023_covid19_news2 <- function() {
     hill <- exp(lhill + etalhill)
     lvl50 <- exp(llvl50 + etallvl50)
     # Logit-normal parameters: N0 bounded to (0, 3), eps to (0, 1) (Table 2 footnote)
-    logit_n0_i <- logitn0 + etalogitn0
-    n0 <- 3 * expit(logit_n0_i)
+    logit_n0_i <- logitrbase_news2 + etalogitrbase_news2
+    rbase_news2 <- 3 * expit(logit_n0_i)
     logit_eps_i <- logitefficacy + etalogitefficacy
     efficacy <- expit(logit_eps_i)
-    tinc <- exp(ltinc + etaltinc)
+    tdelay_symptom_onset <- exp(ltdelay_symptom_onset + etaltdelay_symptom_onset)
 
     # Infection rate constant from R0 = beta * p * T0 * mu / (c * delta) (Methods)
-    beta <- R0 * kel_virus * delta / (p * t0 * f_virus_infectious)
+    beta <- R0 * kel_virus * delta / (p * target0 * f_virus_infectious)
 
     # Remdesivir reduces viral production by the fraction eps (Equation 4)
     p_eff <- p * (1 - efficacy * TRT_REMDESIVIR)
@@ -252,15 +252,15 @@ Neant_2023_covid19_news2 <- function() {
     d/dt(effect) <- ke0 * vl_obs - ke0 * effect
 
     # At infection: T = T0, I1 = 0, I2 = 1, Vi = Vni = 0 (Methods)
-    target(0) <- t0
+    target(0) <- target0
     infected(0) <- 1
 
-    tsymptom <- t - tinc
+    tsymptom <- t - tdelay_symptom_onset
 
     # Equation 3. log10(effect) is floored at 0 (effect below 1 copy/10^4
     # cells) so the Hill term stays in [0, 1] once the virus has cleared.
     leffect <- log10(max(effect, 1))
-    news2 <- n0 + (20 - n0) * leffect^hill / (leffect^hill + lvl50^hill)
+    news2 <- rbase_news2 + (20 - rbase_news2) * leffect^hill / (leffect^hill + lvl50^hill)
 
     # The 1e-10 floor only keeps the log finite at the infection time.
     log10_viral_load <- log10(vl_obs + 1e-10)

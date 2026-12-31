@@ -47,8 +47,6 @@ Storelli_2021_verapamil_bbb <- function() {
     "basal_membrane",
     "brain"
   )
-  paper_specific_parameters <- c("cli")
-
   compartmentData <- list(
     central = list(
       analyte = "verapamil (total blood)",
@@ -109,7 +107,7 @@ Storelli_2021_verapamil_bbb <- function() {
     # Table S1, verapamil fu,brain = 0.053 (measured, lysosomal-trapping corrected)
 
     # ---- In vivo (IVIV-extrapolated) clearances (Table 2, mean) ----
-    cli <- fixed(179)
+    ps_dif_bbb <- fixed(179)
     label("In vivo passive unbound diffusion clearance into/out of the membranes, CLi = CLo (mL/min)")
     # Table 2, verapamil IVIV-extrapolated CLi = 179 mL/min (CLo = CLi, Eq 7)
     cl_pgp <- fixed(1014)
@@ -135,7 +133,7 @@ Storelli_2021_verapamil_bbb <- function() {
     v_bm <- 0.05 * v_c
     # Passive diffusion into and out of the membranes are equal in vivo
     # (no microvilli on the luminal BBB membrane; Methods).
-    clo <- cli
+    clo <- ps_dif_bbb
 
     # ---- Unbound concentrations driving each flux ----
     # Unbound plasma concentration = total blood conc / B:P * fu,p.
@@ -149,13 +147,13 @@ Storelli_2021_verapamil_bbb <- function() {
     # Blood is a forcing function held at the dosed concentration.
     d/dt(central) <- 0
     d/dt(apical_membrane) <-
-      cli * (c_blood_unbound + c_cellular_unbound) - 2 * clo * c_apical_membrane_unbound - cl_pgp * c_apical_membrane_unbound
+      ps_dif_bbb * (c_blood_unbound + c_cellular_unbound) - 2 * clo * c_apical_membrane_unbound - cl_pgp * c_apical_membrane_unbound
     d/dt(cellular) <-
-      -2 * cli * c_cellular_unbound + clo * (c_apical_membrane_unbound + c_basal_membrane_unbound)
+      -2 * ps_dif_bbb * c_cellular_unbound + clo * (c_apical_membrane_unbound + c_basal_membrane_unbound)
     d/dt(basal_membrane) <-
-      cli * (c_cellular_unbound + c_brain_unbound) - 2 * clo * c_basal_membrane_unbound
+      ps_dif_bbb * (c_cellular_unbound + c_brain_unbound) - 2 * clo * c_basal_membrane_unbound
     d/dt(brain) <-
-      clo * c_basal_membrane_unbound - cli * c_brain_unbound
+      clo * c_basal_membrane_unbound - ps_dif_bbb * c_brain_unbound
 
     # ---- Output: steady-state unbound brain-to-plasma ratio ----
     Kpuu <- c_brain_unbound / c_blood_unbound

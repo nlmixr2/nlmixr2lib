@@ -100,10 +100,10 @@ collected here.
 | `target_total` | 4.15 nM | Methods, receptor complex concentration |
 | `kd_intact` | 0.5 nM | Methods, "set to 0.5 nM based on in vitro hASC measurements" |
 | `kd_nonly`, `pow_overfeeding`, `ec50_receptor_occupancy`, `hill_ro`, `energy_expenditure_per_fat` | 94 nM, 1.3, 0.48, 3, 2.3 | Fig 7a table |
-| `rmr` | 0.86 kJ/(day g FFM) | Methods, reference 23 |
+| `energy_expenditure_resting_per_ffm` | 0.86 kJ/(day g FFM) | Methods, reference 23 |
 | `tat_slope`, `tat_int` | 0.46, 9.9 g | Eq 6 |
 | `ed_fat`, `ed_lean` | 39.5, 7.6 kJ/g | Methods, reference 22; Eq 7 and Eq 13 |
-| `bwc_0`, `bwc_inf`, `kbwc` | 43.25 g, 56.83 g, 0.01226 1/day | Not printed; vehicle curve of Fig 7b, digitised |
+| `bwc_0`, `bwc_inf`, `kgrow_body_weight_vehicle` | 43.25 g, 56.83 g, 0.01226 1/day | Not printed; vehicle curve of Fig 7b, digitised |
 | Competitive binding | -- | Eq 4, solved in closed form (cubic in free receptor) |
 | `peff` = P(RO) | -- | Eq 5, A = 1 + delta^rho so that P(1) = 1 |
 | `fic`, `fi`, `de`, `d/dt(bw)` | -- | Eqs 6-13 (see Assumptions for Eq 8, Eq 11 and Eq 12) |
@@ -316,13 +316,13 @@ dio_models <- list(printed = dio, `figure-matching` = dio_alt)
 
 # Vehicle curves: IV study (Fig 7b; the model default) and SC study (Fig 7c),
 # both digitised and fitted to bwc_inf - (bwc_inf - bwc_0) * exp(-kbwc * day).
-sc_vehicle <- c(bwc_0 = 41.667, bwc_inf = 68.585, kbwc = 0.006027)
+sc_vehicle <- c(bwc_0 = 41.667, bwc_inf = 68.585, kgrow_body_weight_vehicle = 0.006027)
 
 # Doses are per 45 g mouse, the body weight the PK volumes are built for.
 dio_run <- function(mod, dose, route, wt_base, times = seq(0, 56 * 24, by = 2), n_doses = 3) {
   if (route == "SC") mod <- mod |> rxode2::ini(bwc_0 = sc_vehicle[["bwc_0"]],
                                              bwc_inf = sc_vehicle[["bwc_inf"]],
-                                             kbwc = sc_vehicle[["kbwc"]])
+                                             kgrow_body_weight_vehicle = sc_vehicle[["kgrow_body_weight_vehicle"]])
   ev <- rxode2::et(amt = dose * 0.045, cmt = if (route == "IV") "central" else "depot",
                    ii = 168, addl = n_doses - 1) |>
     rxode2::et(times) |>

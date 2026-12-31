@@ -7,7 +7,7 @@ Fauchet_2015_lopinavir_unbound <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lkaag", "lkhsa", "naag")
+  paper_specific_parameters <- c("n_sites_aag")
 
   compartmentData <- list(
     depot = list(analyte = "lopinavir unbound", units = "mg", specimen = "administration site", verified = FALSE),
@@ -89,9 +89,9 @@ Fauchet_2015_lopinavir_unbound <- function() {
     # Protein-binding parameters (paper-mechanistic). HSA term is linear in the protein
     # concentration; AAG term is single-site saturable. Source: Fauchet 2015 Table 2 and
     # Appendix equation 2.
-    lkhsa <- log(0.036);  label("Linear HSA binding constant K_HSA; product N_HSA*K_HSA (L/umol)")  # Table 2 row 'K_HSA' = 0.036 L/umol
-    lkaag <- log(0.159);  label("Saturable AAG dissociation constant K_AAG (umol/L)")               # Table 2 row 'N_AAG K_AAG' with K_AAG = 0.159 umol/L
-    naag  <- fixed(1);    label("Number of LPV binding sites on AAG (unitless)")             # Table 2 footnote c 'Fixed value'; Results paragraph: N_AAG was fixed to 1 in the final model
+    lslope_binding_hsa <- log(0.036);  label("Linear HSA binding constant K_HSA; product N_HSA*K_HSA (L/umol)")  # Table 2 row 'K_HSA' = 0.036 L/umol
+    lkd_aag <- log(0.159);  label("Saturable AAG dissociation constant K_AAG (umol/L)")               # Table 2 row 'N_AAG K_AAG' with K_AAG = 0.159 umol/L
+    n_sites_aag  <- fixed(1);    label("Number of LPV binding sites on AAG (unitless)")             # Table 2 footnote c 'Fixed value'; Results paragraph: N_AAG was fixed to 1 in the final model
 
     # IIV on apparent unbound clearance only. Fauchet 2015 reports omega as the square
     # root of the between-subject variance (Table 2 footnote d), so the variance entered
@@ -124,8 +124,8 @@ Fauchet_2015_lopinavir_unbound <- function() {
     kel <- cl / vc
 
     # Paper-mechanistic protein-binding constants.
-    khsa <- exp(lkhsa)
-    kaag <- exp(lkaag)
+    slope_binding_hsa <- exp(lslope_binding_hsa)
+    kd_aag <- exp(lkd_aag)
 
     # Convert covariate concentrations (g/L) to micromolar.
     ALB_uM <- ALB * 1e6 / MW_ALB
@@ -144,8 +144,8 @@ Fauchet_2015_lopinavir_unbound <- function() {
 
     # Protein-binding equation (Fauchet 2015 Appendix equation 2). HSA term is linear;
     # AAG term is single-site saturable (N_AAG fixed to 1).
-    alb_bound_uM <- khsa * ALB_uM * Cc_unbound_uM
-    aag_bound_uM <- naag * AAG_uM * Cc_unbound_uM / (kaag + Cc_unbound_uM)
+    alb_bound_uM <- slope_binding_hsa * ALB_uM * Cc_unbound_uM
+    aag_bound_uM <- n_sites_aag * AAG_uM * Cc_unbound_uM / (kd_aag + Cc_unbound_uM)
     Cc_total_uM    <- Cc_unbound_uM + alb_bound_uM + aag_bound_uM
 
     # Total LPV output (mg/L = ug/mL).

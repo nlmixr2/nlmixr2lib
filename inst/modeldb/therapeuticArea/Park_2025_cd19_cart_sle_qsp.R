@@ -85,9 +85,9 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     "ptu"
   )
   paper_specific_parameters <- c(
-    "lrm1",
-    "lrm2",
-    "lrm3",
+    "lk_tn_cm",
+    "lk_cm_em",
+    "lk_em_ef",
     "pct_cd4",
     "pct_cd8",
     "lcart_rev_min",
@@ -334,11 +334,11 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     label("Maximum first-order CD19+ B cell killing rate constant (1/day)")          # Park 2025 Table 1 (Kkill_max)
     lec50_exp <- fixed(log(0.000019))
     label("CAR-target complexes per effector cell giving 50% of maximum expansion (complexes/cell)")  # Park 2025 Table 1; estimated first, then held constant for identifiability (Appendix S1)
-    lrm1 <- log(0.15)
+    lk_tn_cm <- log(0.15)
     label("Differentiation rate constant, naive to central memory (1/day)")               # Park 2025 Table 1 (rm1)
-    lrm2 <- log(0.11)
+    lk_cm_em <- log(0.11)
     label("Differentiation rate constant, central memory to effector memory (1/day)")     # Park 2025 Table 1 (rm2)
-    lrm3 <- log(0.72)
+    lk_em_ef <- log(0.72)
     label("Differentiation rate constant, effector memory to effector (1/day)")           # Park 2025 Table 1 (rm3)
     lkel_e <- log(47.38)
     label("Elimination rate constant of effector CAR-T cells (1/day)")                  # Park 2025 Table 1 (Kel_e)
@@ -539,9 +539,9 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     kexp_max_cd4 <- kexp_max_cd8 / ratio_kexp
     kkill_max <- exp(lkkill_max + etalkkill_max)
     ec50_exp <- exp(lec50_exp + etalec50_exp)
-    rm1 <- exp(lrm1)
-    rm2 <- exp(lrm2)
-    rm3 <- exp(lrm3)
+    k_tn_cm <- exp(lk_tn_cm)
+    k_cm_em <- exp(lk_cm_em)
+    k_em_ef <- exp(lk_em_ef)
     kel_e <- exp(lkel_e)
     kel_m <- exp(lkel_m)
     k12 <- exp(lk12)
@@ -675,23 +675,23 @@ Park_2025_cd19_cart_sle_qsp <- function() {
 
     # CD8+ CAR-T immunophenotypes in peripheral blood (Appendix S1 eq 1-4)
     d/dt(cd8_tn_pb) <- (-k12 * vb * cd8_tn_pb + k21 * vbm * cd8_tn_bm) / vb -
-      kel_m * cd8_tn_pb + kexp_cd8_pb * cd8_tn_pb - rm1 * cd8_tn_pb
+      kel_m * cd8_tn_pb + kexp_cd8_pb * cd8_tn_pb - k_tn_cm * cd8_tn_pb
     d/dt(cd8_cm_pb) <- (-k12 * vb * cd8_cm_pb + k21 * vbm * cd8_cm_bm) / vb -
-      kel_m * cd8_cm_pb + kexp_cd8_pb * cd8_cm_pb + rm1 * cd8_tn_pb - rm2 * cd8_cm_pb
+      kel_m * cd8_cm_pb + kexp_cd8_pb * cd8_cm_pb + k_tn_cm * cd8_tn_pb - k_cm_em * cd8_cm_pb
     d/dt(cd8_em_pb) <- (-k12 * vb * cd8_em_pb + k21 * vbm * cd8_em_bm) / vb -
-      kel_m * cd8_em_pb + kexp_cd8_pb * cd8_em_pb + rm2 * cd8_cm_pb - rm3 * cd8_em_pb
+      kel_m * cd8_em_pb + kexp_cd8_pb * cd8_em_pb + k_cm_em * cd8_cm_pb - k_em_ef * cd8_em_pb
     d/dt(cd8_ef_pb) <- (-k12 * vb * cd8_ef_pb + k21 * vbm * cd8_ef_bm) / vb -
-      kel_e * cd8_ef_pb + rm3 * cd8_em_pb
+      kel_e * cd8_ef_pb + k_em_ef * cd8_em_pb
 
     # CD4+ CAR-T immunophenotypes in peripheral blood (Appendix S1 eq 1-4)
     d/dt(cd4_tn_pb) <- (-k12 * vb * cd4_tn_pb + k21 * vbm * cd4_tn_bm) / vb -
-      kel_m * cd4_tn_pb + kexp_cd4_pb * cd4_tn_pb - rm1 * cd4_tn_pb
+      kel_m * cd4_tn_pb + kexp_cd4_pb * cd4_tn_pb - k_tn_cm * cd4_tn_pb
     d/dt(cd4_cm_pb) <- (-k12 * vb * cd4_cm_pb + k21 * vbm * cd4_cm_bm) / vb -
-      kel_m * cd4_cm_pb + kexp_cd4_pb * cd4_cm_pb + rm1 * cd4_tn_pb - rm2 * cd4_cm_pb
+      kel_m * cd4_cm_pb + kexp_cd4_pb * cd4_cm_pb + k_tn_cm * cd4_tn_pb - k_cm_em * cd4_cm_pb
     d/dt(cd4_em_pb) <- (-k12 * vb * cd4_em_pb + k21 * vbm * cd4_em_bm) / vb -
-      kel_m * cd4_em_pb + kexp_cd4_pb * cd4_em_pb + rm2 * cd4_cm_pb - rm3 * cd4_em_pb
+      kel_m * cd4_em_pb + kexp_cd4_pb * cd4_em_pb + k_cm_em * cd4_cm_pb - k_em_ef * cd4_em_pb
     d/dt(cd4_ef_pb) <- (-k12 * vb * cd4_ef_pb + k21 * vbm * cd4_ef_bm) / vb -
-      kel_e * cd4_ef_pb + rm3 * cd4_em_pb
+      kel_e * cd4_ef_pb + k_em_ef * cd4_em_pb
 
     # CAR-target complexes in peripheral blood (Appendix S1 eq 11)
     d/dt(cplx_cd8_pb) <- kon * car_cd8_pb_unbound * ag_pb_unbound - koff * cplx_cd8_pb
@@ -727,22 +727,22 @@ Park_2025_cd19_cart_sle_qsp <- function() {
     ag_bm_unbound <- max(cd19b_bm * density_cd19b - (cplx_cd8_bm + cplx_cd4_bm), 0)
 
     d/dt(cd8_tn_bm) <- (k12 * vb * cd8_tn_pb - k21 * vbm * cd8_tn_bm) / vbm +
-      kexp_cd8_bm * cd8_tn_bm - rm1 * cd8_tn_bm
+      kexp_cd8_bm * cd8_tn_bm - k_tn_cm * cd8_tn_bm
     d/dt(cd8_cm_bm) <- (k12 * vb * cd8_cm_pb - k21 * vbm * cd8_cm_bm) / vbm +
-      kexp_cd8_bm * cd8_cm_bm + rm1 * cd8_tn_bm - rm2 * cd8_cm_bm
+      kexp_cd8_bm * cd8_cm_bm + k_tn_cm * cd8_tn_bm - k_cm_em * cd8_cm_bm
     d/dt(cd8_em_bm) <- (k12 * vb * cd8_em_pb - k21 * vbm * cd8_em_bm) / vbm +
-      kexp_cd8_bm * cd8_em_bm + rm2 * cd8_cm_bm - rm3 * cd8_em_bm
+      kexp_cd8_bm * cd8_em_bm + k_cm_em * cd8_cm_bm - k_em_ef * cd8_em_bm
     d/dt(cd8_ef_bm) <- (k12 * vb * cd8_ef_pb - k21 * vbm * cd8_ef_bm) / vbm +
-      rm3 * cd8_em_bm
+      k_em_ef * cd8_em_bm
 
     d/dt(cd4_tn_bm) <- (k12 * vb * cd4_tn_pb - k21 * vbm * cd4_tn_bm) / vbm +
-      kexp_cd4_bm * cd4_tn_bm - rm1 * cd4_tn_bm
+      kexp_cd4_bm * cd4_tn_bm - k_tn_cm * cd4_tn_bm
     d/dt(cd4_cm_bm) <- (k12 * vb * cd4_cm_pb - k21 * vbm * cd4_cm_bm) / vbm +
-      kexp_cd4_bm * cd4_cm_bm + rm1 * cd4_tn_bm - rm2 * cd4_cm_bm
+      kexp_cd4_bm * cd4_cm_bm + k_tn_cm * cd4_tn_bm - k_cm_em * cd4_cm_bm
     d/dt(cd4_em_bm) <- (k12 * vb * cd4_em_pb - k21 * vbm * cd4_em_bm) / vbm +
-      kexp_cd4_bm * cd4_em_bm + rm2 * cd4_cm_bm - rm3 * cd4_em_bm
+      kexp_cd4_bm * cd4_em_bm + k_cm_em * cd4_cm_bm - k_em_ef * cd4_em_bm
     d/dt(cd4_ef_bm) <- (k12 * vb * cd4_ef_pb - k21 * vbm * cd4_ef_bm) / vbm +
-      rm3 * cd4_em_bm
+      k_em_ef * cd4_em_bm
 
     d/dt(cplx_cd8_bm) <- kon * car_cd8_bm_unbound * ag_bm_unbound - koff * cplx_cd8_bm
     d/dt(cplx_cd4_bm) <- kon * car_cd4_bm_unbound * ag_bm_unbound - koff * cplx_cd4_bm

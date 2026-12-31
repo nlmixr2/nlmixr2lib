@@ -19,15 +19,7 @@ Kim_2018_tacrolimus <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lehc",
-    "lk21",
-    "lk12_mpa",
-    "lk21_mpa",
-    "lkel_acmpag",
-    "lmtime1",
-    "lmtime2"
-  )
+  paper_specific_parameters <- c("lmtime1", "lmtime2")
 
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = FALSE),
@@ -138,7 +130,7 @@ Kim_2018_tacrolimus <- function() {
     #     recirculation through a gallbladder compartment.
     lvc_mpag <- log(5.83);    label("MPAG apparent volume V7/F (L)")                                      # Table 3 V7/F (integrated) = 5.83 L
     lkel_mpag     <- log(0.251);   label("MPAG elimination rate constant k70 (1/h)")                           # Table 3 k70 (integrated) = 0.251 1/h
-    lehc     <- log(0.367);   label("Fraction of MPAG undergoing enterohepatic recirculation; EHC (fraction)")      # Table 3 EHC (integrated) = 0.367; equation (1)
+    lf_ehc     <- log(0.367);   label("Fraction of MPAG undergoing enterohepatic recirculation; EHC (fraction)")      # Table 3 EHC (integrated) = 0.367; equation (1)
     lkehc     <- log(18.4);    label("Gallbladder emptying rate constant k84 (1/h)")                       # Table 3 k84 (integrated) = 18.4 1/h
     lmtime1  <- log(7.96);    label("Meal time / gallbladder emptying start MTIME1; h post-dose (h)")        # Table 3 MTIME1 (integrated) = 7.96 h
     lmtime2  <- fixed(log(1.00)); label("Gallbladder emptying duration MTIME2 (h)")                # Table 3 MTIME2 = 1 h (fixed)
@@ -157,7 +149,7 @@ Kim_2018_tacrolimus <- function() {
     etalka_mpa ~ 0.2779       # Table 3 IIV Ka MPA   = 56.6% CV -> log(1 + 0.566^2)
     etalcl_mpa ~ 0.0344       # Table 3 IIV CL/F MPA = 18.7% CV -> log(1 + 0.187^2)
     etalvc_mpa ~ 0.0326       # Table 3 IIV V5/F MPA = 18.2% CV -> log(1 + 0.182^2)
-    etalehc    ~ 0.1187       # Table 3 IIV EHC      = 35.5% CV -> log(1 + 0.355^2)
+    etalf_ehc    ~ 0.1187       # Table 3 IIV EHC      = 35.5% CV -> log(1 + 0.355^2)
 
     # --- Residual error. TAC, MPA and AcMPAG: proportional only; MPAG:
     #     combined additive (ug/mL) + proportional.
@@ -192,7 +184,7 @@ Kim_2018_tacrolimus <- function() {
     # typical value (0.367) and the bulk of the log-normal distribution are
     # unaffected; the min() guard only clips the rare (~0.5%) tail above 0.99
     # to keep stochastic solves numerically stable (see vignette deviations).
-    ehc     <- min(exp(lehc + etalehc), 0.99)
+    f_ehc     <- min(exp(lf_ehc + etalf_ehc), 0.99)
     kehc     <- exp(lkehc)
     mtime1  <- exp(lmtime1)
     mtime2  <- exp(lmtime2)
@@ -226,7 +218,7 @@ Kim_2018_tacrolimus <- function() {
     ke_mpa  <- cl_mpa / vc_mpa
     kmet_mpa_mpag     <- fm_mpag * ke_mpa
     kmet_mpa_acmpag     <- (1 - fm_mpag) * ke_mpa
-    k_central_mpag_gallbladder     <- ehc * kel_mpag / (1 - ehc)
+    k_central_mpag_gallbladder     <- f_ehc * kel_mpag / (1 - f_ehc)
 
     # Meal-triggered gallbladder emptying window (single-dose study): the
     # gallbladder empties into the MPA absorption compartment at rate k84

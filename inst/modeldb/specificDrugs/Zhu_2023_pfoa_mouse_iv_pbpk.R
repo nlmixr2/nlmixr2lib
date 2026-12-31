@@ -37,11 +37,7 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
   dosing <- "plasma"
 
   paper_specific_compartments <- c("plasma", "lung", "rest", "filtrate")
-  paper_specific_parameters <- c(
-    "perfused_frac",
-    "qfilc",
-    "tmc"
-  )
+  paper_specific_parameters <- c("perfused_frac", "qfilc")
 
   compartmentData <- list(
     plasma = list(analyte = "PFOA", units = "ng", specimen = "plasma", verified = TRUE),
@@ -83,7 +79,7 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
     fu    <- fixed(0.02104425) ; label("Free fraction of PFOA in plasma (unitless)")           # Model Codes.txt pars.IV Free; Table S7 PFOA 2.10E-2
     kbile  <- fixed(0.03223453) ; label("Biliary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.IV KbileC; Table S7 PFOA 3.22E-2
     kurine_scaled <- fixed(5.111845)   ; label("Urinary elimination rate constant (1/h/g^-0.25)")      # Model Codes.txt pars.IV KurineC; Table S7 PFOA 5.11
-    tmc     <- fixed(2.242729e4) ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Model Codes.txt pars.IV Tmc; Table S7 PFOA 2.24E+04
+    vmax_renal_reabsorption_scaled     <- fixed(2.242729e4) ; label("Maximal renal reabsorption rate (ng/h/g^0.75)")        # Model Codes.txt pars.IV Tmc; Table S7 PFOA 2.24E+04
     km_renal_reabsorption      <- fixed(7.344e4)    ; label("Renal transporter affinity constant (ng/mL)")          # Model Codes.txt pars.IV Kt; Table S7 PFOA 7.34E+04
 
     bw     <- fixed(33)     ; label("Body weight (g)")                              # Table S6 BW = 33 (this study)
@@ -122,7 +118,7 @@ Zhu_2023_pfoa_mouse_iv_pbpk <- function() {
     VRest <- (perfused_frac - (fvol_plasma + fvol_liver + fvol_kidney + fvol_lung + fvol_skin + fvol_stomach + fvol_small_intestine)) * bw
     Kbile  <- kbile * bw^(-0.25)
     Kurine <- kurine_scaled * bw^(-0.25)
-    Tm     <- tmc * bw^0.75
+    Tm     <- vmax_renal_reabsorption_scaled * bw^0.75
     PL    <- exp(lkp_liver)
     PK    <- exp(lkp_kidney)
     PLung <- exp(lkp_lung)

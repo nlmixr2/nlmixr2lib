@@ -191,7 +191,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
 
   paper_specific_parameters <- c(
     "kmax_bde",
-    "khal",
+    "wt50_pow_wt_cl",
     "fmneo_m6g",
     "logpvo_m6g",
     "pkb_m6g",
@@ -205,7 +205,6 @@ Verscheijden_2021_morphine_pbpk <- function() {
     "brain_wt_pgp",
     "f_pgp_term",
     "age_pgp_mature",
-    "br50",
     "br50_m6g"
   )
 
@@ -217,7 +216,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     lcl_child <- fixed(log(1.62)); label("Morphine clearance of a 70 kg individual, children and neonates (L/min)") # Table 1, CLiv (2-18y) and (neonates) = 60*1.62*(weight/70)^(...); S1 File line 706
     kmax_bde <- fixed(1.47); label("Baseline allometric exponent of the bodyweight-dependent-exponent clearance model (unitless)") # Table 1, CLiv (2-18y): exponent 1.47 - ...
     kdec <- fixed(0.59); label("Maximum decrease of the allometric exponent (unitless)") # Table 1, CLiv (2-18y): 0.59*weight^4.62/(...)
-    khal <- fixed(4.01); label("Body weight at half-maximal exponent decrease (kg)") # Table 1, CLiv (2-18y): 4.01^4.62
+    wt50_pow_wt_cl <- fixed(4.01); label("Body weight at half-maximal exponent decrease (kg)") # Table 1, CLiv (2-18y): 4.01^4.62
     hill_bde <- fixed(4.62); label("Hill coefficient of the exponent decrease (unitless)") # Table 1, CLiv (2-18y): exponent 4.62
 
     # ---- M6G clearance and formation (Table 1).
@@ -287,7 +286,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # ---- PD (Methods Eqs 4-6).
     km_nm <- fixed(11.8); label("Morphine mu-opioid receptor equilibrium dissociation constant (nM)") # Methods: 'average values of 11.8 nM for morphine'
     km_m6g_nm <- fixed(42.5); label("M6G mu-opioid receptor equilibrium dissociation constant (nM)") # Methods: '42.5 nM for M6G'
-    br50 <- fixed(59.26); label("Percentage of receptors bound by morphine giving 50% relative response (%)") # Methods: BR50 = 59.3 (95% CI 54.1-64.4); S1 File line 965 uses 59.26
+    ec50_receptor_occupancy <- fixed(59.26); label("Percentage of receptors bound by morphine giving 50% relative response (%)") # Methods: BR50 = 59.3 (95% CI 54.1-64.4); S1 File line 965 uses 59.26
     hill <- fixed(4.217); label("Hill slope of the morphine binding-response relationship (unitless)") # Methods: Hill slope 4.2 (95% CI 2.6-5.8); S1 File line 965 uses 4.217
     br50_m6g <- fixed(17); label("Percentage of receptors bound by M6G giving 50% relative response (%)") # Methods: M6G 'BR50: 17'
     hill_m6g <- fixed(2.2); label("Hill slope of the M6G binding-response relationship (unitless)") # Methods: M6G 'Hill slope: 2.2'
@@ -610,7 +609,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     # =====================================================================
     # Clearance, metabolite formation, brain transfer.
     # =====================================================================
-    e_cl <- kmax_bde - kdec * WT^hill_bde / (khal^hill_bde + WT^hill_bde)
+    e_cl <- kmax_bde - kdec * WT^hill_bde / (wt50_pow_wt_cl^hill_bde + WT^hill_bde)
     cl_p <- 60 * exp(lcl_child) * (WT / 70)^e_cl
     cl_a <- exp(lcl_adult) * WT
     cl <- (cl_p * (1 - adult) + cl_a * adult) * exp(etalcl)
@@ -769,7 +768,7 @@ Verscheijden_2021_morphine_pbpk <- function() {
     km_m6g <- km_m6g_nm * mw_m6g / 1e6
     br_pct <- 100 * c_brain_unbound / (c_brain_unbound + km * (1 + c_brain_m6g_unbound / km_m6g))
     br_pct_m6g <- 100 * c_brain_m6g_unbound / (c_brain_m6g_unbound + km_m6g * (1 + c_brain_unbound / km))
-    rr <- br_pct^hill / (br_pct^hill + br50^hill)
+    rr <- br_pct^hill / (br_pct^hill + ec50_receptor_occupancy^hill)
     rr_m6g <- br_pct_m6g^hill_m6g / (br_pct_m6g^hill_m6g + br50_m6g^hill_m6g)
     effect_rel <- rr + rr_m6g
 

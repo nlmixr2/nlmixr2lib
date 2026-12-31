@@ -134,8 +134,6 @@ Kakara_2014_pitavastatin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lid50")
-
   ini({
     # ---------------------------------------------------------------
     # Structural parameters from Kakara 2014 Table 2 (Fixed effects).
@@ -148,7 +146,7 @@ Kakara_2014_pitavastatin <- function() {
     lrbase  <- log(152);    label("Baseline LDL-C at reference age 62 y (mg/dL)")                # Kakara 2014 Table 2 (Baseline = 152, RSE 1.06%)
     lkin   <- log(32.8);   label("LDL-C synthesis rate constant Kin (mg/dL/day)")               # Kakara 2014 Table 2 (Kin = 32.8, RSE 8.81%)
     limax  <- log(0.567);  label("Maximum statin-driven inhibition of Kin Imax (fraction)")     # Kakara 2014 Table 2 (Imax = 0.567, RSE 7.72%)
-    lid50  <- log(0.860);  label("Pitavastatin daily dose at 50% of Imax ID50,pita (mg/day)")   # Kakara 2014 Table 2 (ID50,Pitavastatin = 0.860, RSE 25.6%)
+    led50  <- log(0.860);  label("Pitavastatin daily dose at 50% of Imax ID50,pita (mg/day)")   # Kakara 2014 Table 2 (ID50,Pitavastatin = 0.860, RSE 25.6%)
 
     # ---------------------------------------------------------------
     # Covariate effects. Both shared across statins in the paper's
@@ -167,7 +165,7 @@ Kakara_2014_pitavastatin <- function() {
     # ---------------------------------------------------------------
     etalrbase ~ 0.02225  # log(1 + 0.150^2);  Kakara 2014 Table 2 Baseline IIV  CV 15.0%
     etalimax ~ log(1 + 0.414^2)  # Kakara 2014 Table 2 Imax     IIV  CV 41.4%
-    etalid50 ~ log(1 + 0.554^2)  # Kakara 2014 Table 2 ID50     IIV  CV 55.4% (shared across atorvastatin, pitavastatin, rosuvastatin)
+    etaled50 ~ log(1 + 0.554^2)  # Kakara 2014 Table 2 ID50     IIV  CV 55.4% (shared across atorvastatin, pitavastatin, rosuvastatin)
 
     # ---------------------------------------------------------------
     # Residual error -- proportional (Kakara 2014 Discussion: "...
@@ -195,7 +193,7 @@ Kakara_2014_pitavastatin <- function() {
     # ---------------------------------------------------------------
     base_i <- exp(lrbase + etalrbase) * age_factor
     imax_i <- exp(limax + etalimax)
-    id50_i <- exp(lid50 + etalid50)
+    id50_i <- exp(led50 + etaled50)
     kin    <- exp(lkin)
 
     # Kout follows from the steady-state relation Kin = Baseline *

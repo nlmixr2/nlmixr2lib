@@ -81,8 +81,7 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
     "hillint_avi_caz_r",
     "lint_caz_fof_r",
     "lec50int_caz_fof_r",
-    "hillint_caz_fof_r",
-    "kgr2"
+    "hillint_caz_fof_r"
   )
 
   ini({
@@ -131,7 +130,7 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
     # --- Less susceptible (3x MIC) subpopulation model (Table S4, "Less susceptible subpopulation model") ---
     log10_cfu0_rcza <- fixed(-18); label("Inoculum of the ceftazidime/avibactam less susceptible subpopulation; the final estimate (log10 CFU/mL)") # Table S4: -18, footnote 3 "parameter was fixed to final estimate"
     log10_cfu0_rfof <- -2.15;      label("Inoculum of the fosfomycin less susceptible subpopulation (log10 CFU/mL)")                                         # Table S4: -2.15 [-2.98 to -1.52]
-    kgr2           <- 2.37;       label("Growth rate of both less susceptible subpopulations (1/h)")                                                        # Table S4: 2.37 [2.09-2.68]; merged to one parameter for both subpopulations (Text S5)
+    kgrow_less_susceptible           <- 2.37;       label("Growth rate of both less susceptible subpopulations (1/h)")                                                        # Table S4: 2.37 [2.09-2.68]; merged to one parameter for both subpopulations (Text S5)
 
     ec50_cza_rcza  <- 0.576;      label("EC50 of ceftazidime suppressing the CZA less susceptible subpopulation (mg/L)")  # Table S4: 0.576 [0.441-0.765]
     hill_cza_rcza  <- fixed(1);   label("Hill factor of ceftazidime suppressing the CZA less susceptible subpopulation (unitless)")   # Table S4: 1, footnote 4 "parameter was fixed to a constant"
@@ -254,8 +253,8 @@ Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim <- function() {
     d/dt(bact_resistant)   <- bact_resistant   * kgrow_resistant * cap - bact_resistant   * e_r
     # Eqs 11-12: the less susceptible subpopulations are not killed, only
     # growth-inhibited, multiplicatively by both drugs (subpopulation synergy).
-    d/dt(bact_resistant_cza) <- bact_resistant_cza * kgr2 * cap * (1 - i_cza_rcza) * (1 - i_fof_rcza)
-    d/dt(bact_resistant_fof) <- bact_resistant_fof * kgr2 * cap * (1 - i_fof_rfof) * (1 - i_cza_rfof)
+    d/dt(bact_resistant_cza) <- bact_resistant_cza * kgrow_less_susceptible * cap * (1 - i_cza_rcza) * (1 - i_fof_rcza)
+    d/dt(bact_resistant_fof) <- bact_resistant_fof * kgrow_less_susceptible * cap * (1 - i_fof_rfof) * (1 - i_cza_rfof)
 
     # ---- 8. Antibiotic concentration states (mg/L) ----
     d/dt(conc_caz) <- -kel * conc_caz

@@ -45,7 +45,7 @@ Kong_2025_piperacillin_tazobactam <- function() {
     "ltdec50",
     "lf_eskd",
     "lf_eskd_diur",
-    "logitedia",
+    "logitextraction_dialyzer",
     "logitedia_taz",
     "logitedia_taz_avf1n",
     "logitedia_taz_avf2n"
@@ -440,7 +440,7 @@ Kong_2025_piperacillin_tazobactam <- function() {
     # a single ER; the tazobactam ER is a three-level function of vascular
     # access type with tunnelled dialysis catheter as the reference.
     # =====================================================================
-    logitedia <- log(0.640 / (1 - 0.640)); label("Logit piperacillin dialyser extraction ratio; logit fraction (unitless)")                              # ESM $THETA(17) estimated; Table 3 ER piperacillin = 64.0% (95% CI 57.3-70.2) -> logit = 0.575
+    logitextraction_dialyzer <- log(0.640 / (1 - 0.640)); label("Logit piperacillin dialyser extraction ratio; logit fraction (unitless)")                              # ESM $THETA(17) estimated; Table 3 ER piperacillin = 64.0% (95% CI 57.3-70.2) -> logit = 0.575
     logitedia_taz       <- log(0.801 / (1 - 0.801)); label("Logit tazobactam dialyser extraction ratio, tunnelled dialysis catheter; reference (unitless)") # ESM $THETA(18) estimated; Table 3 ER of TDC tazobactam = 80.1% (95% CI 75.4-84.1) -> logit = 1.393
     logitedia_taz_avf1n <- log(0.739 / (1 - 0.739)); label("Logit tazobactam dialyser extraction ratio, single-needle arteriovenous fistula; logit fraction (unitless)")     # ESM $THETA(19) estimated; Table 3 ER of AVF 1N tazobactam = 73.9% (95% CI 65.3-81.0) -> logit = 1.041
     logitedia_taz_avf2n <- log(0.735 / (1 - 0.735)); label("Logit tazobactam dialyser extraction ratio, double-needle arteriovenous fistula; logit fraction (unitless)")     # ESM $THETA(20) estimated; Table 3 ER of AVF 2N tazobactam = 73.5% (95% CI 65.0-80.5) -> logit = 1.020
@@ -592,12 +592,12 @@ Kong_2025_piperacillin_tazobactam <- function() {
       (logitedia_taz_avf1n - logitedia_taz) * VASCACC_AVF1N +
       (logitedia_taz_avf2n - logitedia_taz) * VASCACC_AVF2N
 
-    edia     <- expit(logitedia)
+    extraction_dialyzer     <- expit(logitextraction_dialyzer)
     edia_taz <- expit(logitedia_taz_i)
 
     bfr_lph <- BFR * 60 / 1000  # ESM $PK 'FLOW = IFLOW*60/1000' -- mL/min to L/h
 
-    cl_dialysis     <- edia     * bfr_lph * RRT_HEMODIAL_ACTIVE
+    cl_dialysis     <- extraction_dialyzer     * bfr_lph * RRT_HEMODIAL_ACTIVE
     cl_dialysis_taz <- edia_taz * bfr_lph * RRT_HEMODIAL_ACTIVE
 
     # ------------------------------------------------------------------
@@ -644,7 +644,7 @@ Kong_2025_piperacillin_tazobactam <- function() {
     Cc     <- central     / vc
     Cc_taz <- central_taz / vc_taz
 
-    Cc_post     <- Cc     * (1 - edia     * RRT_HEMODIAL_ACTIVE)
+    Cc_post     <- Cc     * (1 - extraction_dialyzer     * RRT_HEMODIAL_ACTIVE)
     Cc_post_taz <- Cc_taz * (1 - edia_taz * RRT_HEMODIAL_ACTIVE)
 
     Cc     ~ add(addSd)     + prop(propSd)

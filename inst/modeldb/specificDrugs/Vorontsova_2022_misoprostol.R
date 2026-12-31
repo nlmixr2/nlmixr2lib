@@ -89,8 +89,6 @@ Vorontsova_2022_misoprostol <- function() {
     notes = "PK substudy nested within the IMPROVE randomized triple-masked placebo-controlled noninferiority trial of buccal vs vaginal misoprostol for labor induction at term. Fifty women initially enrolled; three excluded (two vaginal-arm subjects expulsed the tablet shortly after placement; one subject was withdrawn shortly after the first dose at provider request); 47 analyzed (24 buccal, 23 vaginal). MPA quantified by LC-MS/MS at the IU Simon Cancer Center CPAC Laboratory (LOQ = 0.3 pg/mL; three BLQ observations after the initial dose excluded); 469 plasma MPA observations retained. NONMEM 7.5 FOCEI, PsN, Pirana 3.0.0; R 3.5.3 for data management and diagnostics. Bootstrap resampling n = 200 for parameter precision; VPC n = 200 stratified by route."
   )
 
-  paper_specific_parameters <- c("lfvb")
-
   ini({
     # Structural PK parameters -- Vorontsova 2022 Table 2 "Population parameter
     # estimates" NONMEM final Estimate column. Table caption unit conventions
@@ -116,7 +114,7 @@ Vorontsova_2022_misoprostol <- function() {
     lvc              <- log(610)      ; label("Apparent central volume of distribution V/Fb (L)")         # Table 2 row 'V/Fb, L' Estimate = 610 (RSE 33.4%)
     lvmax            <- log(5.45)     ; label("Apparent Michaelis-Menten Vmax/Fb (pg/mL/h)")              # Table 2 row 'Vmax/Fb, pg/ml' Estimate = 5.45 (RSE 12.8%); units interpretation pg/(mL*h) documented in vignette Errata
     lkm              <- log(2.5)      ; label("Michaelis-Menten constant Km (pg/mL)")                     # Table 2 row 'Km, pg' Estimate = 2.5 (RSE 41.2%); units interpretation pg/mL documented in vignette Errata
-    lfvb             <- log(2.3)      ; label("Relative bioavailability vaginal vs buccal, F_v/b (unitless)")        # Table 2 row 'F_v/b' Estimate = 2.3 (RSE 20.8%)
+    lfdepot_vaginal             <- log(2.3)      ; label("Relative bioavailability vaginal vs buccal, F_v/b (unitless)")        # Table 2 row 'F_v/b' Estimate = 2.3 (RSE 20.8%)
     lka_buccal_25    <- log(0.709)    ; label("ka buccal 25 microgram dose (1/h)")                        # Table 2 row 'ka, 1/h (buccal, 25 microgram)' Estimate = 0.709 (RSE 15.7%)
     lka_buccal_50    <- log(0.537)    ; label("ka buccal 50 microgram dose (1/h)")                        # Table 2 row 'ka, 1/h (buccal, 50 microgram)' Estimate = 0.537 (RSE 16.2%)
     lka_vaginal_25   <- log(0.464)    ; label("ka vaginal 25 microgram dose (1/h)")                       # Table 2 row 'ka, 1/h (vaginal, 25 microgram)' Estimate = 0.464 (RSE 36%)
@@ -155,7 +153,7 @@ Vorontsova_2022_misoprostol <- function() {
     # for IOV multiplexing on log F_v/b (paper: two dose occasions sampled).
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
-    iov_fvb <- oc1 * etaiov_fvb_1 + oc2 * etaiov_fvb_2
+    iov_fdepot_vaginal <- oc1 * etaiov_fvb_1 + oc2 * etaiov_fvb_2
 
     # Dose- and route-dependent absorption rate constant. Four separate ka
     # values indexed by (ROUTE_VAGINAL, DOSE) share a single IIV eta on the
@@ -171,12 +169,12 @@ Vorontsova_2022_misoprostol <- function() {
     vc   <- exp(lvc + etalvc)
     vmax <- exp(lvmax)
     km   <- exp(lkm)
-    fvb  <- exp(lfvb + iov_fvb)
+    fdepot_vaginal  <- exp(lfdepot_vaginal + iov_fdepot_vaginal)
 
     # Route-based bioavailability applied to the depot dose. Buccal
     # (ROUTE_VAGINAL = 0) uses F = 1; vaginal (ROUTE_VAGINAL = 1) applies the
     # relative bioavailability multiplier F_v/b (with occasion-specific IOV).
-    fdepot <- 1 - ROUTE_VAGINAL + ROUTE_VAGINAL * fvb
+    fdepot <- 1 - ROUTE_VAGINAL + ROUTE_VAGINAL * fdepot_vaginal
 
     # One-compartment PK with first-order absorption. Elimination combines a
     # linear clearance term (CL / Vc) and a saturable Michaelis-Menten term

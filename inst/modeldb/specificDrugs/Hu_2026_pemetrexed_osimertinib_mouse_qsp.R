@@ -126,7 +126,6 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
   paper_specific_parameters <- c(
     "lkfeedback_egfr_signal",
     "ldamage_rate",
-    "lkbim",
     "tumor_vol0",
     "lpow_enzyme",
     "lpow_bim",
@@ -186,7 +185,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     ldamage_transit            <- log(0.0045);  label("Natural damaged-cell transit / apoptosis rate k2; log-transformed (1/day)")                # Table S19 k2 = 0.0045 1/day (Curve Fitting)
     lemax_folate              <- log(49.5);    label("Maximum fractional increase in k1 from folate depletion; log-transformed (unitless)")      # Table S19 Emax_folate = 49.5 (IVIVE)
     lec50_folate              <- fixed(log(0.5));  label("EC50 of the folate-depletion effect on k1; fraction below baseline; log-transformed (fraction)") # Table S19 EC50_folate = 0.5 (Assumed Value)
-    lkbim                     <- fixed(log(211));  label("Maximum fractional increase in k2 from EGFR depletion; Bim surrogate; log-transformed (unitless)") # Table S19 k_bim = 211 (Literature, doi:10.1158/1535-7163.MCT-16-0142 f_kill)
+    lemax_bim                     <- fixed(log(211));  label("Maximum fractional increase in k2 from EGFR depletion; Bim surrogate; log-transformed (unitless)") # Table S19 k_bim = 211 (Literature, doi:10.1158/1535-7163.MCT-16-0142 f_kill)
     lpow_bim                <- log(0.595);   label("Power on (1 - EGFR) in the Bim-driven apoptosis term; log-transformed (unitless)")         # Table S19 gamma_bim = 0.595 (IVIVE, Figure 7L)
     lpow_g1_egfr_signal     <- fixed(log(8)); label("Power of EGFR level on the k1 transition; G1-arrest antagonism; log-transformed (unitless)")        # Table S19 gamma_G1 = 8 (Assumed Value)
     lpow_prolif_egfr_signal <- log(3.998);   label("Power of EGFR level on the proliferation rate of X1; log-transformed (unitless)")          # Table S19 gamma_EGFR = 3.998 (IVIVE, Figure 7A,B)
@@ -221,7 +220,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     etaldamage_transit              ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalemax_folate                ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalec50_folate                ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
-    etalkbim                       ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal (two-point BIM-deletion mixture applied on top; see vignette)
+    etalemax_bim                       ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal (two-point BIM-deletion mixture applied on top; see vignette)
     etalpow_bim                  ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal (two-point BIM-deletion mixture applied on top; see vignette)
     etalpow_g1_egfr_signal       ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
     etalpow_prolif_egfr_signal   ~ fixed(0.0861777)  # Supplementary Method S1.7: 30% CV log-normal
@@ -267,7 +266,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     damageTransit            <- exp(ldamage_transit            + etaldamage_transit)
     emax_folate              <- exp(lemax_folate              + etalemax_folate)
     ec50_folate              <- exp(lec50_folate              + etalec50_folate)
-    kbim                     <- exp(lkbim                     + etalkbim)
+    emax_bim                     <- exp(lemax_bim                     + etalemax_bim)
     pow_bim                <- exp(lpow_bim                + etalpow_bim)
     pow_g1_egfr_signal     <- exp(lpow_g1_egfr_signal     + etalpow_g1_egfr_signal)
     pow_prolif_egfr_signal <- exp(lpow_prolif_egfr_signal + etalpow_prolif_egfr_signal)
@@ -369,7 +368,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     # and hence no acceleration. Without the clamp the published equation
     # returns NaN within the first solver step of every arm, including control.
     egfr_deviation <- max(1 - egfr_signal, 0)
-    bim_effect     <- 1 + kbim * egfr_deviation^pow_bim
+    bim_effect     <- 1 + emax_bim * egfr_deviation^pow_bim
 
     # X1 -> X2 flux: folate depletion accelerates it, EGFR-driven G1 arrest
     # (egfr_signal^gamma_g1) antagonises it. Integration noise can take

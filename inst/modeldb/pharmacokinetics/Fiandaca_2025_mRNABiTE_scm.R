@@ -34,7 +34,7 @@ Fiandaca_2025_mRNABiTE_scm <- function() {
   # rates ("we refrain from discussing the estimated values of rates").
   # These states therefore do not map onto a canonical compartment role.
   paper_specific_compartments <- c("mrna_plasma", "mrna_liver1", "mrna_liver2")
-  paper_specific_parameters <- c("lclup", "lkbl2lv", "lks12")
+  paper_specific_parameters <- c("lkpinocytosis", "lkbl2lv", "lk_mrna_liver1_mrna_liver2")
 
   # What each ODE state holds, in what amount units, in what biological
   # matrix. All states are amounts in ug; concentrations are formed in
@@ -133,13 +133,13 @@ Fiandaca_2025_mRNABiTE_scm <- function() {
   ini({
     # --- mRNA-transport module: fitted to the mRNA-BiTE profile ------------
     lkbl2lv          <- fixed(log(0.68035623)); label("Migration rate of mRNA from blood to liver (1/h)")            # Table 1 SCM 6.804e-1; deposit SCM_parameters_estimated.mat[2]
-    lks12            <- fixed(log(0.48074765)); label("Transition rate, first to second liver mRNA state (1/h)")     # Table 1 SCM 4.807e-1; deposit .mat[6]
+    lk_mrna_liver1_mrna_liver2            <- fixed(log(0.48074765)); label("Transition rate, first to second liver mRNA state (1/h)")     # Table 1 SCM 4.807e-1; deposit .mat[6]
     lkdeg_mrna            <- fixed(log(0.01083587)); label("mRNA clearance (degradation) rate (1/h)")                     # Table 1 SCM 1.08e-2; deposit .mat[3]
     lktr_mrna1       <- fixed(log(0.96823094)); label("BiTE translation rate from the first liver mRNA state (1/h)")  # Table 1 SCM 9.682e-1; deposit .mat[4]
     lktr_mrna2       <- fixed(log(0.31818579)); label("BiTE translation rate from the second liver mRNA state (1/h)") # Table 1 SCM 3.182e-1; deposit .mat[5]
 
     # --- Protein-transport module -----------------------------------------
-    lclup            <- fixed(log(0.09999872)); label("Fluid-phase pinocytosis rate per unit endosomal volume (1/h)") # Table 1 SCM 1e-1; deposit .mat[1]
+    lkpinocytosis            <- fixed(log(0.09999872)); label("Fluid-phase pinocytosis rate per unit endosomal volume (1/h)") # Table 1 SCM 1e-1; deposit .mat[1]
 
     # Fraction of the dosed mRNA delivered to organs other than the liver.
     # Fixed, not estimated: 'The parameter for the proportion of mRNA released
@@ -163,11 +163,11 @@ Fiandaca_2025_mRNABiTE_scm <- function() {
   model({
     # === Back-transform the fitted / inherited parameters ==================
     kbl2lv    <- exp(lkbl2lv)
-    ks12      <- exp(lks12)
+    k_mrna_liver1_mrna_liver2      <- exp(lk_mrna_liver1_mrna_liver2)
     kdeg_mrna      <- exp(lkdeg_mrna)
     ktr_mrna1 <- exp(lktr_mrna1)
     ktr_mrna2 <- exp(lktr_mrna2)
-    clup      <- exp(lclup)
+    kpinocytosis      <- exp(lkpinocytosis)
     frac_mrna_other <- exp(lfrac_mrna_other)
     kdeg      <- exp(lkdeg)
     c_lnlf    <- exp(lf_lymph_node_flow)
@@ -264,7 +264,7 @@ Fiandaca_2025_mRNABiTE_scm <- function() {
     l_lnode <- c_lnlf * q_lu
 
     # Endosomal pinocytosis clearance per organ: CL_UP_ORG = CL_up * V_E_ORG
-    cl_uptake_ht <- clup * v_ht_e; cl_uptake_lu <- clup * v_lu_e; cl_uptake_mu <- clup * v_mu_e; cl_uptake_sk <- clup * v_sk_e; cl_uptake_ad <- clup * v_ad_e; cl_uptake_bo <- clup * v_bo_e; cl_uptake_br <- clup * v_br_e; cl_uptake_ki <- clup * v_ki_e; cl_uptake_li <- clup * v_li_e; cl_uptake_si <- clup * v_si_e; cl_uptake_lr <- clup * v_lr_e; cl_uptake_pa <- clup * v_pa_e; cl_uptake_th <- clup * v_th_e; cl_uptake_sp <- clup * v_sp_e; cl_uptake_ot <- clup * v_ot_e; cl_uptake_tu <- clup * v_tu_e
+    cl_uptake_ht <- kpinocytosis * v_ht_e; cl_uptake_lu <- kpinocytosis * v_lu_e; cl_uptake_mu <- kpinocytosis * v_mu_e; cl_uptake_sk <- kpinocytosis * v_sk_e; cl_uptake_ad <- kpinocytosis * v_ad_e; cl_uptake_bo <- kpinocytosis * v_bo_e; cl_uptake_br <- kpinocytosis * v_br_e; cl_uptake_ki <- kpinocytosis * v_ki_e; cl_uptake_li <- kpinocytosis * v_li_e; cl_uptake_si <- kpinocytosis * v_si_e; cl_uptake_lr <- kpinocytosis * v_lr_e; cl_uptake_pa <- kpinocytosis * v_pa_e; cl_uptake_th <- kpinocytosis * v_th_e; cl_uptake_sp <- kpinocytosis * v_sp_e; cl_uptake_ot <- kpinocytosis * v_ot_e; cl_uptake_tu <- kpinocytosis * v_tu_e
 
     # === 55 kDa BiTE two-pore transport constants ==========================
     # Parameters_collection_BiTEs_55kDa.m (Li & Shah 2019 Table 4, 55 kDa).
@@ -439,8 +439,8 @@ Fiandaca_2025_mRNABiTE_scm <- function() {
     # cancel exactly, so no volume term appears here.
     d/dt(mrna_plasma) <- -(kdeg_mrna + kbl2lv) * mrna_plasma
     d/dt(mrna_liver1) <- kbl2lv * (1 - frac_mrna_other) * mrna_plasma -
-      (ks12 + kdeg_mrna) * mrna_liver1
-    d/dt(mrna_liver2) <- ks12 * mrna_liver1 - kdeg_mrna * mrna_liver2
+      (k_mrna_liver1_mrna_liver2 + kdeg_mrna) * mrna_liver1
+    d/dt(mrna_liver2) <- k_mrna_liver1_mrna_liver2 * mrna_liver1 - kdeg_mrna * mrna_liver2
 
     # === Observation =======================================================
     # Central plasma BiTE concentration in ng/mL (ug amount / L volume).

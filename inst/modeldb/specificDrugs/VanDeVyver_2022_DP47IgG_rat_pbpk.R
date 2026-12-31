@@ -114,7 +114,7 @@ VanDeVyver_2022_DP47IgG_rat_pbpk <- function() {
     v_brain_i <- fixed(4.1e-4); label("Volume of brain interstitial fluid (L)") # Table 1: BrainISF = 4.1e-4 L (Chang 2019)
     v_lateral_ventricle <- fixed(5e-5); label("Combined volume of both lateral ventricles (L)") # Table 1: LV = 5e-5 L (Chang 2019)
     v_tfv <- fixed(5e-5); label("Volume of third and fourth ventricles (L)") # Table 1: TFV = 5e-5 L (Chang 2019)
-    v_cm <- fixed(1.7e-5); label("Volume of cisterna magna (L)") # Table 1: CM = 1.7e-5 L (Chang 2019)
+    v_cisterna_magna <- fixed(1.7e-5); label("Volume of cisterna magna (L)") # Table 1: CM = 1.7e-5 L (Chang 2019)
     v_subarachnoid_space <- fixed(1.8e-4); label("Volume of subarachnoid space (L)") # Table 1: SAS = 1.8e-4 L (Chang 2019)
 
     # Physiological flows (L/h)
@@ -172,7 +172,7 @@ VanDeVyver_2022_DP47IgG_rat_pbpk <- function() {
     c_bi <- brain_isf / v_brain_i
     c_lv <- brain_csf_lv / v_lateral_ventricle
     c_tfv <- brain_csf_tfv / v_tfv
-    c_cm <- brain_csf_cm / v_cm
+    c_cm <- brain_csf_cm / v_cisterna_magna
     c_sas <- brain_csf_sas / v_subarachnoid_space
 
     # 4. 13-ODE reduced brain PBPK system (Van De Vyver 2022 Figure 3;

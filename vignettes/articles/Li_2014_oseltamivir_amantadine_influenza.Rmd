@@ -92,7 +92,7 @@ Supplementary Table S3. Paper parameter K numbers are kept in each `label()`.
 | `lkdeg_ifn` (K25) | log(1.856) 1/h | -- | Table S2 |
 | `lk_protect` (K26) | log(0.0003995) | -- | Table S2 |
 | `lk_revert` (K27) | log(8.066e-5) 1/h | -- | Table S2 |
-| `lk_nk` (K28) | log(1.614e-7) | -- | Table S2 |
+| `lkkill_nk` (K28) | log(1.614e-7) | -- | Table S2 |
 | `lk_ctl_act` (K32) | log(0.1135) 1/h | -- | Table S2 |
 | `lk_ctl_kill` (K34) | log(5.002e-6) | -- | Table S2 |
 | `lk_apc_mig` (K37) | log(0.111) 1/h | -- | **not tabulated**; back-solved from Figure 3a (below) |
@@ -105,7 +105,7 @@ Supplementary Table S3. Paper parameter K numbers are kept in each `label()`.
 | `lk_apc_turn` (K59) | log(6.459e-7) 1/h | -- | Table S2 |
 | `f_ctl_lung` | fixed(0.15) | -- | Methods; Table S1 footnote c |
 | `tdelay_ctl_mig` / `tdelay_apc_mig` | fixed(12) h / fixed(24) h | -- | Methods; Table S1 footnotes c, f |
-| `apc0` | fixed(1e5) cells | -- | Methods; Table S1; Table S3 |
+| `rbase_apc_naive` | fixed(1e5) cells | -- | Methods; Table S1; Table S3 |
 | `target0` | fixed(4e8) cells | same | Table S3 |
 | `virus0` | fixed(10) TCID50/mL | same | Methods 'Calculation of synergy'; per-figure values in Table S3 |
 | PK ODEs | -- | -- | Table S1 'PK Modules' |

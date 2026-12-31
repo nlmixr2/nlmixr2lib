@@ -98,7 +98,7 @@ lines 205-226.
 |-----------------------------|---------------------------|-----------------------------|-------|
 | `lkdeath`                       | `log(0.0223)`             | `$THETA(1)` `mu_POP`        | Body-weight reduction rate from tumor (1/day) |
 | `lcoef_tumor_cachexia`                     | `log(13.3)`               | `$THETA(2)` `mu_u_POP`      | Cachexia coupling parameter |
-| `lgu`                       | `log(11.7)`               | `$THETA(3)` `gu_POP`        | Tumor energy-budget threshold |
+| `lenergy_investment_ratio_tumor`                       | `log(11.7)`               | `$THETA(3)` `gu_POP`        | Tumor energy-budget threshold |
 | `lmax_rate_loss_body_weight`               | `log(0.185)`              | `$THETA(4)` `delta_Vmax_POP`| Maximum body-weight loss rate (g/day) |
 | `lw_initial`                | `log(21.2)`               | `$THETA(5)` `W_initial_POP` | Initial mouse body weight (g) |
 | `lv_tumor1_initial`              | `log(0.0023)`             | `$THETA(6)` `Vu1_initial_POP` | Initial proliferating tumor mass (g) |
@@ -113,8 +113,8 @@ lines 205-226.
 | `lvc`                       | `fixed(log(813.1))`       | `$THETA(15)` `V1_POP` FIX   | Paclitaxel central volume |
 | `len_initial`               | `fixed(log(1.3))`         | `$THETA(16)` `En_initial_POP` FIX | Initial enzyme density |
 | `lcoef_body_composition`                       | `fixed(log(0.184))`       | `$THETA(17)` `xi_POP` FIX   | DEB body-composition coupling |
-| `lni`                       | `fixed(log(1.2242))`      | `$THETA(18)` `ni_POP` FIX   | Tumor proliferation rate scale |
-| `lgr`                       | `fixed(log(12.2))`        | `$THETA(19)` `gr_POP` FIX   | Tumor energy-budget rate |
+| `lenergy_conductance`                       | `fixed(log(1.2242))`      | `$THETA(18)` `ni_POP` FIX   | Tumor proliferation rate scale |
+| `lenergy_investment_ratio_host`                       | `fixed(log(12.2))`        | `$THETA(19)` `gr_POP` FIX   | Tumor energy-budget rate |
 | `lv1inf`                    | `fixed(log(22.6))`        | `$THETA(20)` `V1inf_POP` FIX | Asymptotic tumor-volume scale (g) |
 | `lsf_proliferation_basal`                    | `fixed(log(1.0))`         | `$THETA(21)` `rho_b_POP` FIX | Basal proliferation factor |
 | `d/dt(central)` (Q1)        | n/a                       | `$DES` `DADT(1)`            | Two-compartment paclitaxel central |

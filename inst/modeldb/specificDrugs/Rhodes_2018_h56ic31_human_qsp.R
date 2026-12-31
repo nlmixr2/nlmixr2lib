@@ -22,16 +22,7 @@ Rhodes_2018_h56ic31_human_qsp <- function() {
   )
   vignette <- "Rhodes_2018_h56ic31_qsp"
 
-  paper_specific_parameters <- c(
-    "la_rec",
-    "lb_rec",
-    "lc_rec",
-    "lr_cm",
-    "t_revacc",
-    "tem1_0",
-    "lk_cm1_tem2",
-    "lk_tem_cm"
-  )
+  paper_specific_parameters <- c("la_rec", "lb_rec", "lc_rec", "t_revacc", "tem1_0", "lk_cm1_tem2", "lk_tem_cm")
   units <- list(
     time = "day",
     dosing = "ug",
@@ -94,7 +85,7 @@ Rhodes_2018_h56ic31_human_qsp <- function() {
   ini({
     # Fixed literature / mechanistic parameters (Table 1 & Supplement p. 33 Monolix code)
     lkdeath_tem <- fixed(log(0.2)); label("TEM cell terminal death rate, literature value from Hao 2014 (1/day)") # Table 1 (0.2 /day, NE, ref 53)
-    lr_cm <- fixed(log(1.8)); label("CM cell replication rate during revaccination burst, from Monolix code (1/day)") # Supplement p. 33 Monolix code (Rmem = 1.8 /day; Table 1 prints 0.4 from 10 h doubling time)
+    lkgrow_cm <- fixed(log(1.8)); label("CM cell replication rate during revaccination burst, from Monolix code (1/day)") # Supplement p. 33 Monolix code (Rmem = 1.8 /day; Table 1 prints 0.4 from 10 h doubling time)
     lk_cm1_tem2 <- fixed(log(10)); label("CM1 to TEM2 burst transition rate after replication (1/day)") # Table 1 (10 /day, NE) & Supplement p. 33 (BCM = 10)
     t_revacc <- fixed(56); label("Revaccination time (day)") # Methods & Table S4: revaccination on day 56
     tem1_0 <- fixed(40); label("Initial baseline TEM1 count, median human ELISPOT (cells)") # Supplement p. 33 Monolix code comment (40 for humans, SFU/10^6 PBMC)
@@ -121,7 +112,7 @@ Rhodes_2018_h56ic31_human_qsp <- function() {
   model({
     # 1. Fixed biological rates
     kdeath_tem  <- exp(lkdeath_tem)
-    r_cm    <- exp(lr_cm)
+    kgrow_cm    <- exp(lkgrow_cm)
     k_cm1_tem2 <- exp(lk_cm1_tem2)
 
     # 2. Individual parameters
@@ -137,7 +128,7 @@ Rhodes_2018_h56ic31_human_qsp <- function() {
 
     r_cm_t <- 0
     if (time >= t_revacc && time < (t_revacc + tdelay_cm)) {
-      r_cm_t <- r_cm
+      r_cm_t <- kgrow_cm
     }
     beta_cm_t <- 0
     if (time >= (t_revacc + tdelay_cm)) {

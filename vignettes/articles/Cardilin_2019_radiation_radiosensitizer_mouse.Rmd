@@ -80,7 +80,7 @@ The same information is available programmatically via
 | `lbRad` (enhancement of LQ kill; Eq. 3 symbol a) | 0.15 mL/ug | Table 1 row "b" (letters swapped; see Assumptions) |
 | `lb_rad_total` (enhancement of IR_Tot; Eq. 7 symbol b) | 0.42 mL/ug | Table 1 row "a"; Figs. 5 and 6 |
 | `lkel` (radiosensitizer elimination, fixed) | ln(2)/3 h^-1 = 5.55 1/day | Results, "Exposure to radiosensitizer" (half-life 3 h) |
-| `lvf` (radiosensitizer V/F, fixed) | 11.95 L/kg | Fig. 3 peaks 2.09 / 8.39 ug/mL (digitized); text: 2 and 8 ug/mL |
+| `lvc` (radiosensitizer V/F, fixed) | 11.95 L/kg | Fig. 3 peaks 2.09 / 8.39 ug/mL (digitized); text: 2 and 8 ug/mL |
 | `radDose` (per fraction) | 2 Gy | Methods |
 | `etalrbase_cycling_cells`, `etalslope_inhibition_rad`, `etalradiosensitivity_linear` | BSV 50%, 46%, 42% | Table 1 |
 | `propSd`, `addSd` | 24%, 6.9 mm^3 | Table 1 (sigma a, sigma b) |
@@ -127,7 +127,7 @@ radiosensitivity_linear <- 0.054
 beta <- radiosensitivity_linear / 10
 bRad <- 0.15
 bRad_total <- 0.42
-vf <- 11.95
+vc <- 11.95
 kel <- log(2) / 3 * 24
 
 tx_days <- unlist(lapply(0:5, function(w) 2 + 7 * w + 0:4))
@@ -258,7 +258,7 @@ ggplot(filter(typ, time <= 50), aes(time, knet, colour = label)) +
 end_knet <- typ |>
   filter(time == 50) |>
   select(arm, knet)
-c_peak <- c(A = 0, B = 0, C = 25 / vf, D = 100 / vf)
+c_peak <- c(A = 0, B = 0, C = 25 / vc, D = 100 / vc)
 irr <- c(A = 0, B = 1, C = 1, D = 1)
 closed <- kgrow * exp(-gam * 60 * irr * (1 + bRad_total * c_peak)) - kdeath
 fig5 <- tibble::tibble(
@@ -344,7 +344,7 @@ Fig. 6, right).
 ```{r tse-stasis}
 C_target <- 4
 d_tse <- tse(C_target)
-ev_stasis <- make_arm(1, C_target * vf, TRUE, obs = seq(0, 160, by = 0.5))
+ev_stasis <- make_arm(1, C_target * vc, TRUE, obs = seq(0, 160, by = 0.5))
 st <- as.data.frame(rxode2::rxSolve(mod_typ, ev_stasis,
   params = c(rad_dose = d_tse / 30), addDosing = FALSE
 ))
@@ -393,7 +393,7 @@ kill_tab <- tibble::tibble(
 ) |>
   mutate(
     simulated = sapply(dose, kill_one),
-    closed_form = f_closed(dose / vf),
+    closed_form = f_closed(dose / vc),
     paper_text = c(15, 19, 25)
   )
 kill_tab |>
@@ -464,7 +464,7 @@ compares it with the simulated cohort and with the outcomes the paper reports
 in all mice at 100 mg/kg).
 
 ```{r eradication}
-ir_tot <- c(B = 60, C = 60 * (1 + bRad_total * 25 / vf), D = 60 * (1 + bRad_total * 100 / vf))
+ir_tot <- c(B = 60, C = 60 * (1 + bRad_total * 25 / vc), D = 60 * (1 + bRad_total * 100 / vc))
 p_erad <- 1 - pnorm(log(log(kgrow / kdeath) / ir_tot / gam) / 0.46)
 sim_erad <- vpc |>
   filter(time == 60, arm != "A") |>

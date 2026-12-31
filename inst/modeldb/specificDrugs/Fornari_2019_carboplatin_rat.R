@@ -61,7 +61,7 @@ Fornari_2019_carboplatin_rat <- function() {
     "circ_rbc"
   )
   paper_specific_parameters <- c(
-    "lkrep",
+    "lkrepair_damage",
     "lkcirc_anc",
     "lkcirc_mono",
     "lkcirc_plt",
@@ -233,7 +233,7 @@ Fornari_2019_carboplatin_rat <- function() {
 
     # DNA damage (Equation 3)
     lkdam <- fixed(log(0.017)); label("DNA-damage formation rate constant kdam (1/h)") # Table 1 'k dam' = 0.017, Fixed
-    lkrep <- fixed(log(0.017)); label("DNA-damage repair rate constant krep (1/h)") # Table 1 'k rep' = 0.017, Fixed
+    lkrepair_damage <- fixed(log(0.017)); label("DNA-damage repair rate constant krep (1/h)") # Table 1 'k rep' = 0.017, Fixed
 
     # Circulating (elimination) rates of mature blood cells, literature values
     lkcirc_anc <- fixed(log(0.17)); label("Neutrophil circulating rate kcircNeut (1/h)") # Table 1 'kcircNeut' = 0.17, literature
@@ -295,7 +295,7 @@ Fornari_2019_carboplatin_rat <- function() {
     vp <- exp(lvp)
     q <- exp(lq)
     kdam <- exp(lkdam)
-    krep <- exp(lkrep)
+    krepair_damage <- exp(lkrepair_damage)
     kcirc_anc <- exp(lkcirc_anc)
     kcirc_mono <- exp(lkcirc_mono)
     kcirc_plt <- exp(lkcirc_plt)
@@ -357,7 +357,7 @@ Fornari_2019_carboplatin_rat <- function() {
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
 
     # DNA damage (Equation 3)
-    d/dt(damage) <- kdam * Cc - krep * damage
+    d/dt(damage) <- kdam * Cc - krepair_damage * damage
 
     # Progenitors (Equations 1 and 4)
     d/dt(mpp) <- kstem * fdbk_stem + kprol_mpp * (1 - slope_mpp * damage) * mpp -

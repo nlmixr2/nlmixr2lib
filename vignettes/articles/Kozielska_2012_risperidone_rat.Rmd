@@ -52,7 +52,7 @@ The same information is available programmatically via
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lfip` (FIP-RIS) | 0.412 | Table II |
+| `lf_intraperitoneal` (FIP-RIS) | 0.412 | Table II |
 | `lfdepot` (FSC, both drugs) | 0.816 | Table II; Methods, Plasma PK Model (same SC F for RIS and PALI) |
 | `lfpm_9oh` (FrFPM) | 0.268 | Table II |
 | `lka`, `lka_9oh` (KaSC-RIS, KaSC-PALI) | 2.84, 1.31 1/h | Table II |
@@ -69,8 +69,8 @@ The same information is available programmatically via
 | `kon_d2`, `kon_5ht2a` (derived, koff / Kd) | 1.45, 2.40 1/nM/h | Table III footnote b |
 | `expSd_Cbrain`, `expSd_Cbrain_9oh` | 0.362, 0.424 | Table III |
 | `addSd_D2RO`, `addSd_RO_5HT2A` | 17.7, 18.2 percentage points | Table III |
-| `lv_brain_vascular`, `lv_brain_extravascular`, `lvstr` (fixed) | 0.00024, 0.00656, 0.0002 L/kg | Methods, PK-PD Modeling |
-| `lvcor` (fixed) | 0.0035 L/kg | Methods, PK-PD Modeling |
+| `lv_brain_vascular`, `lv_brain_extravascular`, `lv_striatum` (fixed) | 0.00024, 0.00656, 0.0002 L/kg | Methods, PK-PD Modeling |
+| `lv_frontal_cortex` (fixed) | 0.0035 L/kg | Methods, PK-PD Modeling |
 | `lcl_plasma_brain_vascular` (fixed, cerebral blood flow) | 0.312 L/h/kg | Methods, PK-PD Modeling |
 | `lcl_brain_extravascular_striatum` (fixed) | 500 L/h/kg | Methods, PK-PD Modeling |
 | `lcl_cor` (fixed) | 500 L/h/kg | Assumed equal to CLstr (see Assumptions) |
@@ -489,7 +489,7 @@ nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
 nca_res <- as.data.frame(nca$result) |>
   dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cmax"))
 
-f_route <- c("IV 2.5 mg/kg" = 1, "SC 5 mg/kg" = p[["lfdepot"]], "IP 3 mg/kg" = p[["lfip"]])
+f_route <- c("IV 2.5 mg/kg" = 1, "SC 5 mg/kg" = p[["lfdepot"]], "IP 3 mg/kg" = p[["lf_intraperitoneal"]])
 cl_tot <- p[["lcl_nonmet"]] + p[["lcl_met"]]
 fm <- p[["lcl_met"]] / cl_tot
 reference <- regs |>

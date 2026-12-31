@@ -87,8 +87,8 @@ quantities; the full per-parameter trace is in
 | Venous equilibrium (Eq. 3) | n/a | mol/L | main text Eq. 3 |
 | Tissue ODE (Eq. 4) | n/a | mol/L/min | main text Eq. 4 |
 | Total pressure `p_total` | 1.01325e5 | Pa | Eq. 2 text (1 atm) |
-| Gas constant `rgas` | 8314.4621 | Pa*L/mol/K | Eq. 2 text |
-| Temperature `temp` | 298 | K | Eq. 2 text |
+| Gas constant `gas_constant` | 8314.4621 | Pa*L/mol/K | Eq. 2 text |
+| Temperature `temp_k` | 298 | K | Eq. 2 text |
 | Body weight `bw` | 70 | kg | Table 1 |
 | Cardiac output `co` | 6.0 | L/min | Table 1 |
 | Alveolar ventilation `ventilation_alveolar` | 4.875 | L/min | Table 1 |

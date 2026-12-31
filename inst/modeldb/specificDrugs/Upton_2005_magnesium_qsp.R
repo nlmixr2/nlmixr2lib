@@ -15,47 +15,23 @@ Upton_2005_magnesium_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "CNT",
-
+    "contractility_myocardial",
     "CPLratio",
-
     "HRgain",
-
     "MAPset",
-
-    "PS",
-
-    "S1",
-
-    "S2",
-
+    "sf_sympathetic_chronotropy",
+    "sf_sympathetic_contractility",
     "Vbody",
-
     "Vdeep",
-
     "carte",
-
     "cplv_hi",
-
     "cplv_lo",
-
     "cplv_thr",
-
     "dose_magnesium",
-
     "svr_base",
-
     "svr_int",
-
     "svr_slope",
-
-    "svr_thr",
-
-    "t_intervention",
-
-    "v_blood",
-
-    "v_lung"
+    "svr_thr"
   )
   units <- list(
     time = "min",
@@ -115,7 +91,7 @@ Upton_2005_magnesium_qsp <- function() {
     label("Body (venous/extracellular) apparent distribution volume (L)") # Table 4 Vbody = 4.023 (0.486) L; AF4 4.02320383
     cl <- fixed(0.00207346389)
     label("Renal clearance (L/min)") # Table 4 CL = 0.0021 (0.1286) L/min (sd > estimate: non-identifiable, low renal clearance); AF4 0.00207346389
-    PS <- fixed(0.589345819)
+    ps_deep <- fixed(0.589345819)
     label("Permeability-surface area product into the deep compartment (L/min)") # Table 4 PS = 0.589 (0.227) L/min; AF4 0.589345819
     Vdeep <- fixed(8.63100078)
     label("Deep (intracellular) apparent distribution volume (L)") # Table 4 Vdeep = 8.63 (5.39) L; AF4 8.63100078
@@ -131,11 +107,11 @@ Upton_2005_magnesium_qsp <- function() {
     label("Baroreceptor mean-arterial-pressure set point (mmHg)") # Table 2 MAPset = 100 mmHg (CV 4.2%)
     HRgain <- fixed(1.8)
     label("Baroreceptor heart-rate gain (beats/min/mmHg)") # Table 2 HRgain = 1.8 bpm/mmHg (CV 23.6%)
-    CNT <- fixed(3000)
+    contractility_myocardial <- fixed(3000)
     label("Myocardial contractility index (mmHg/s)") # Table 2 CNT = 3000 mmHg/sec (CV 4.9%)
-    S1 <- fixed(1)
+    sf_sympathetic_chronotropy <- fixed(1)
     label("Sympathetic-tone coefficient, chronotropy (unitless)") # AF4 S1 = 1 (baseline)
-    S2 <- fixed(1)
+    sf_sympathetic_contractility <- fixed(1)
     label("Sympathetic-tone coefficient, contractility (unitless)") # AF4 S2 = 1 (baseline)
 
     # --- Concentration-effect (link) parameters (Upton 2005 Eqns 9-10; AF4)
@@ -229,7 +205,7 @@ Upton_2005_magnesium_qsp <- function() {
     }
 
     # Baroreceptor heart-rate control, constrained to [0, 220] (AF4).
-    HR <- MAPset + (MAPset - MAP) * HRgain * S1
+    HR <- MAPset + (MAPset - MAP) * HRgain * sf_sympathetic_chronotropy
     if (HR < 0) {
       HR <- 0
     }
@@ -241,8 +217,8 @@ Upton_2005_magnesium_qsp <- function() {
     # curve") rising to a plateau, constrained to be non-negative (AF4).
     # kc (1e-5) is the contractility unit-conversion factor; SVlim/SV50/nSV
     # (5.1 / 2.55 / 1.9) are the logistic plateau, half-CVP and Hill factor.
-    kc <- 0.00001 * S2
-    SV <- (5.1 * CVP^1.9) / (2.55^1.9 + CVP^1.9) * kc * CNT
+    kc <- 0.00001 * sf_sympathetic_contractility
+    SV <- (5.1 * CVP^1.9) / (2.55^1.9 + CVP^1.9) * kc * contractility_myocardial
     if (SV < 0) {
       SV <- 0
     }
@@ -258,8 +234,8 @@ Upton_2005_magnesium_qsp <- function() {
     #      shared with the cardiovascular model, so magnesium alters its own
     #      kinetics through its effect on cardiac output. ----
     d/dt(cartx) <- (R0 + CO * (cvenx - cartx)) / v_lung
-    d/dt(cvenx) <- (CO * (cartx - cvenx) + PS * (cdeepx - cvenx) - cl * cartx) / Vbody
-    d/dt(cdeepx) <- PS * (cvenx - cdeepx) / Vdeep
+    d/dt(cvenx) <- (CO * (cartx - cvenx) + ps_deep * (cdeepx - cvenx) - cl * cartx) / Vbody
+    d/dt(cdeepx) <- ps_deep * (cvenx - cdeepx) / Vdeep
 
     # ---- Blood-volume dynamics (AF4 Vv' = COr - CO, Va' = CO - COr). The
     #      volumes start at the unstressed (heart-not-pumping) partition and

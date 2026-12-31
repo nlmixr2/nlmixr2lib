@@ -85,7 +85,7 @@ Sancho-Araiz et al. (2021). The table below collects all parameters and ODEs.
 |---|---|---|---|
 | `lrbase` (`TS0`) | `log(19.5)` | 19.5 mm^3 (6.88%) | Table 3, Section 3.1 |
 | `lkgrow` (`lambda`) | `log(0.194)` | 0.194 day^-1 (3.32%) | Table 3, Section 3.1 |
-| `lk_ag` (`K_Ag = K_CD8`) | `fixed(log(4.93))` | 4.93 day^-1 (NE, fine-tuned) | Table 3, Sections 2.3.6 & 3.1 |
+| `lk_antigen_presentation` (`K_Ag = K_CD8`) | `fixed(log(4.93))` | 4.93 day^-1 (NE, fine-tuned) | Table 3, Sections 2.3.6 & 3.1 |
 | `lkkill_cd8` (`theta_CD8`) | `log(1.63)` | 1.63 (17.2%) | Table 3, Section 3.1 |
 | `lk_pic` (`K_PIC`) | `log(0.721)` | 0.721 day^-1 (42.4%) | Table 3, Section 3.1 |
 | `lslope_inhibition_pic` (`theta_PIC`) | `log(1200)` | 1200 au^-1 (4.48%) | Table 3, Section 3.1 |
@@ -140,7 +140,7 @@ th <- setNames(mod$iniDf$est, mod$iniDf$name)
 
 # 1. Derived quantities quoted in text
 doubling_time <- log(2) / exp(th[["lkgrow"]])
-k_ratio_ag_pic <- exp(th[["lk_ag"]]) / exp(th[["lk_pic"]])
+k_ratio_ag_pic <- exp(th[["lk_antigen_presentation"]]) / exp(th[["lk_pic"]])
 theta_ratio_apd1_pic <- exp(th[["lslope_inhibition_apd1"]]) / exp(th[["lslope_inhibition_pic"]])
 
 derived_tbl <- tibble::tribble(
@@ -247,7 +247,7 @@ sim_fig3_main <- rxode2::rxSolve(
 # Additional step-2 Ag responder (K_Ag = 0.931) and responder-like Ag + aPD1 (K_aPD1 = 0.010)
 ev_ag_resp <- make_arm_events(1L, ag = TRUE, label = "Ag (responder, K_Ag=0.931)", tmax = 60, dt = 0.5, id_offset = 10L)
 sim_ag_resp <- rxode2::rxSolve(
-  mod_typ, ev_ag_resp, params = c(lk_ag = log(0.931)),
+  mod_typ, ev_ag_resp, params = c(lk_antigen_presentation = log(0.931)),
   keep = "treatment", rtol = 1e-8, atol = 1e-10, returnType = "data.frame"
 )
 

@@ -86,12 +86,10 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "k_infection_hepatocyte",
-    "n_pb",
+    "n_transit_plasmablast",
     "k_recruitment_ctl",
     "hep_total",
     "kprol_ctl",
-    "kprod_anti_hbs",
-    "kprod_anti_hbc",
     "kexh_ctla",
     "pdc_ratio",
     "ctla_ratio",
@@ -324,7 +322,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     kdeath_CTL    <- 0.102     ; label("Natural death of CTL precursors in the lymph node (1/day)")         # Table S1 k_death_CTL
     kdeath_Bcell  <- 0.2       ; label("Natural death of naive B cells (1/day)")                            # Table S1 k_death_Bcell
     mtt_pb        <- 50        ; label("Mean transit time of plasmablasts (day)")                           # Table S1 MTT_PB
-    n_pb          <- 5         ; label("Number of plasmablast transit compartments (unitless)")             # Table S1 N_PB
+    n_transit_plasmablast          <- 5         ; label("Number of plasmablast transit compartments (unitless)")             # Table S1 N_PB
     kdeath_PB     <- 0.1       ; label("Natural death of plasmablasts (1/day)")                             # Table S1 k_death_PB
     kdeath_PC     <- 0.1       ; label("Natural death of plasma cells in plasma and lymph node (1/day)")    # Table S1 k_death_PC
 
@@ -394,7 +392,7 @@ AsinPrieto_2021_hepatitisB_qsp <- function() {
     prol_Treg_CTL <- CTLa_LV^4 / (CTLa_LV^4 + ctl50_treg_prol^4)                  # eq 17
     prol_CTL_DC <- DCa_LN^4 / (DCa_LN^4 + dc50_ctl_prol^4)                        # eq 37
     act_Bcell_DC <- DCa_LN^4 / (DCa_LN^4 + dc50_bcell_prol^4)                     # eq 40, 41
-    ktr_PB <- n_pb / mtt_pb                                                       # eq 41-47
+    ktr_PB <- n_transit_plasmablast / mtt_pb                                                       # eq 41-47
 
     # ---- Liver (eq 2-18) ----------------------------------------------------
     d/dt(iHep_LV) <- k_infection_hepatocyte * HBV_LV * Hep_LV - kdeath_Hep * iHep_LV -

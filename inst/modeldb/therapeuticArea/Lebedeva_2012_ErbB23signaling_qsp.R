@@ -111,17 +111,8 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     "auc_pakt"
   )
   paper_specific_parameters <- c(
-    "kcat_activation_ras",
-    "kon_e23hp_pi3k",
     "k_transphosphorylation_erbb2_erbb3",
-    "kon_pten_pip3",
-    "kon_akt_pip3",
-    "koff_akt_pip3_pp2a",
-    "koff_pi3ka_pip3",
     "k_phosphorylation_shc",
-    "kon_e23hp_shcp_gs",
-    "koff_e23hp_shgs",
-    "koff_shgs",
     "k_inactivation_pi3k",
     "k_e23h_e23h_c",
     "k_pi3ka_pi_pi3ka_pip3",
@@ -148,8 +139,8 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     "keq_transphosphorylation",
     "e_raf",
     "k_pi3k_activation",
-    "bpv",
-    "ly"
+    "conc_bpv",
+    "conc_ly294002"
   )
 
   compartmentData <- list(
@@ -383,8 +374,8 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     kd_bpv_pten <- fixed(10); label("PTEN-bpV(pic) dissociation constant (nM)") # SBML parameter 'Kd_57' = 10
     kon_ly294002_pi3k <- fixed(100); label("PI3K binding with LY294002 rate constant (1/(nM*s))") # SBML parameter 'k58' = 100
     kd_ly294002_pi3k <- fixed(80); label("PI3K-LY294002 dissociation constant (nM)") # SBML parameter 'Kd_58' = 80
-    bpv <- fixed(0); label("Concentration of the PTEN inhibitor bpV(pic), model units (nM)") # SBML parameter 'bpV' = 0
-    ly <- fixed(0); label("Concentration of the PI3K inhibitor LY294002, model units (nM)") # SBML parameter 'LY' = 0
+    conc_bpv <- fixed(0); label("Concentration of the PTEN inhibitor bpV(pic), model units (nM)") # SBML parameter 'bpV' = 0
+    conc_ly294002 <- fixed(0); label("Concentration of the PI3K inhibitor LY294002, model units (nM)") # SBML parameter 'LY' = 0
   })
 
   model({
@@ -476,8 +467,8 @@ Lebedeva_2012_ErbB23signaling_qsp <- function() {
     v34 <- koff_pten_pip2 * pten_pi # V34 / R28_3
     v35 <- vmax_phosphorylation_pten * pten / (km_phosphorylation_pten + pten) # V35 / R28_4
     v36 <- vmax_dephosphorylation_pten * ptenp / (km_dephosphorylation_pten + ptenp) # V36 / R28_5
-    v57 <- kon_bpv_pten * (pten * bpv - kd_bpv_pten * pten_bpv) # V57 / R43
-    v58 <- kon_ly294002_pi3k * (pi3k * ly - kd_ly294002_pi3k * pi3k_ly) # V58 / R44
+    v57 <- kon_bpv_pten * (pten * conc_bpv - kd_bpv_pten * pten_bpv) # V57 / R43
+    v58 <- kon_ly294002_pi3k * (pi3k * conc_ly294002 - kd_ly294002_pi3k * pi3k_ly) # V58 / R44
     # Akt / PDK1 / PP2A
     v39 <- kon_akt_pip3 * (pip3 * akt - kd_akt_pip3 * akt_pip3) # V39 / R29
     v40 <- vmax_phosphorylation_akt * akt_pip3 / (km_phosphorylation_akt + akt_pip3) # V40 / R30

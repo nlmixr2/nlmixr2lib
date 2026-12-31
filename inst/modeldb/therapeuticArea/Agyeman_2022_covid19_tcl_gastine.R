@@ -34,7 +34,7 @@ Agyeman_2022_covid19_tcl_gastine <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c("lk_production_virus", "tinc")
+  paper_specific_parameters <- c("lk_production_virus")
 
   compartmentData <- list(
     target = list(
@@ -94,7 +94,7 @@ Agyeman_2022_covid19_tcl_gastine <- function() {
     label("Target cells at infection T(0) (cells/mL)") # Table S2 footnote: T(0) = 1 x 10^8 cells/ml (for TCL)
     lvirus0 <- fixed(log(1))
     label("Free virus at infection V(0) (copies/mL)") # Table S2 footnote: V(0) = 1 copies/ml (for TCL)
-    tinc <- fixed(0.5)
+    tdelay_symptom_onset <- fixed(0.5)
     label("Incubation period from infection to symptom onset (day)") # Results and Figure S1: 0.5 day gave the lowest BIC for TCL with dataset A
 
     # Section 2.3: log-normal IIV on every estimated parameter; variances not
@@ -128,7 +128,7 @@ Agyeman_2022_covid19_tcl_gastine <- function() {
     infected(0) <- 0
     virus(0) <- V0
 
-    tsymptom <- t - tinc
+    tsymptom <- t - tdelay_symptom_onset
 
     log10_viral_load <- log10(virus)
     log10_viral_load ~ add(addSd)

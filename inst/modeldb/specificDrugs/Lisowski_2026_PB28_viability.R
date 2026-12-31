@@ -51,7 +51,7 @@ Lisowski_2026_PB28_viability <- function() {
   )
 
   paper_specific_parameters <- c(
-    "amin",
+    "viability_min",
     "lcc50",
     "lviability_max"
   )
@@ -78,7 +78,7 @@ Lisowski_2026_PB28_viability <- function() {
     # residual error: the authors' sigma is a mean SD of the data, not a
     # tabulated model parameter).
     # -------------------------------------------------------------------
-    amin <- fixed(0)
+    viability_min <- fixed(0)
     label("Lower viability plateau Amin, at high PB28 (%)") # Table 1 Amin = 0 (fixed)
     lviability_max <- log(109.25)
     label("Upper viability plateau Amax, untreated (%)") # Table 1 Amax = 109.25; 95% CI [107.40, 110.99]
@@ -101,6 +101,6 @@ Lisowski_2026_PB28_viability <- function() {
     # the untreated control C = 0 returns the upper plateau Amax without an
     # undefined log10(0).
     ratio <- (pb28 / cc50)^hill
-    viability <- amin + (viability_max - amin) / (1 + ratio)
+    viability <- viability_min + (viability_max - viability_min) / (1 + ratio)
   })
 }

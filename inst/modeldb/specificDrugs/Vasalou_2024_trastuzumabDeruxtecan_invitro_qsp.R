@@ -21,7 +21,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
     "media_dxd",
     "dar"
   )
-  paper_specific_parameters <- c("lk_diffusion_dxd", "mv", "ncell", "ag_cell")
+  paper_specific_parameters <- c("lk_diffusion_dxd", "ncell", "ag_cell")
 
   compartmentData <- list(
     media_adc = list(analyte = "trastuzumab deruxtecan", units = "nmol", specimen = "not applicable", verified = TRUE),
@@ -61,7 +61,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
   ini({
     # Table S1 values for T-DXd in NCI-N87 cells
     ncell <- fixed(1.2e6); label("Number of cells in culture, N87 (unitless)") # Table S1: N cell N87 1200000, Fixed
-    mv <- fixed(0.0015); label("Medium volume MV (L)") # Table S1: 0.0015, Fixed
+    v_medium <- fixed(0.0015); label("Medium volume MV (L)") # Table S1: 0.0015, Fixed
     vcell <- fixed(3e-12); label("Volume of a single cell (L)") # Table S2: Vcell 3*10^-12, 'Fixed [3]' (Singh and Shah, the in-vitro model source)
     ag_cell <- fixed(3.5e6); label("Antigen (HER2) receptors per cell, N87 (receptor/cell)") # Table S1: Ag cell N87 3.5*10^6
     lkoff <- fixed(log(0.014)); label("ADC/antigen dissociation rate koff (1/h)") # Table S1: Koff = 0.014 (Maas), Fixed
@@ -85,7 +85,7 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
     sf <- 1e9 / 6.023e23
 
     # Medium ADC concentration (nM); the state holds the medium amount (nmol)
-    cm_adc <- media_adc / mv
+    cm_adc <- media_adc / v_medium
 
     dar(0) <- mdar
 
@@ -97,16 +97,16 @@ Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp <- function() {
       (koff + kint + kdec) * cell_adc_bound
     d/dt(cell_endo_adc) <- kint * cell_adc_bound - kdeg * cell_endo_adc
     d/dt(cell_dxd) <- kdeg * cell_endo_adc * dar +
-      k_diffusion_dxd * vcell / mv * media_dxd / sf - k_diffusion_dxd * cell_dxd
+      k_diffusion_dxd * vcell / v_medium * media_dxd / sf - k_diffusion_dxd * cell_dxd
     # Eq 6: medium DXd amount (nmol)
-    d/dt(media_dxd) <- kdec * cm_adc * dar * mv +
+    d/dt(media_dxd) <- kdec * cm_adc * dar * v_medium +
       (k_diffusion_dxd * cell_dxd + kdec * cell_adc_bound * dar) * ncell * sf -
-      k_diffusion_dxd * vcell / mv * ncell * media_dxd
+      k_diffusion_dxd * vcell / v_medium * ncell * media_dxd
     # Eq 7
     d/dt(dar) <- -kdec * dar
 
     # Eqs 8-9: medium and intracellular DXd concentrations (nM)
-    Cmedia_dxd <- media_dxd / mv
+    Cmedia_dxd <- media_dxd / v_medium
     Ccell_dxd <- cell_dxd * sf / vcell
   })
 }

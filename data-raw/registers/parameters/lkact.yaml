@@ -3,5 +3,22 @@ names:
 type: paper-named-param
 role: Log-transformed counterpart of `kact` for use in `ini`.
 example_models: Hien_2017_cipargamin.R
+former_names:
+- name: lkakt
+  now: lkact_akt
+  models: 1
+  step: short-names
+- name: lkerk
+  now: lkact_erk
+  models: 1
+  step: short-names
+- name: lkmek
+  now: lkact_mek
+  models: 1
+  step: short-names
+- name: lkraf
+  now: lkact_raf
+  models: 1
+  step: short-names
 gloss: canonical log-transformed activation-rate parameter
 section: Paper-named mechanistic parameters

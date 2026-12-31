@@ -30,13 +30,7 @@ Ghosh_2021_covid19_patientB_qsp <- function() {
   paper_specific_compartments <- c("cytokine", "nkcell", "tcell", "antibody")
 
   paper_specific_parameters <- c(
-    "lp3",
-    "lp1",
-    "lp4",
-    "lp5",
-    "lr_nk",
-    "llam1",
-    "llam2",
+    "lk_neutralization_antibody",
     "lprod_ab",
     "infected0",
     "cytokine0",
@@ -135,7 +129,7 @@ Ghosh_2021_covid19_patientB_qsp <- function() {
     label("Viral production rate from infected cells k1 (1/day)") # Model Validation Using Real Data: Patient B k1 = 128 day^-1 (Table 1 unit day^-1)
     lk_neutralization_cytokine <- log(0.9403)
     label("Viral neutralization rate by cytokines p2 (mL/(cells*day))") # Model Validation Using Real Data: Patient B p2 = 0.9403 mL/(cells*day)
-    lp3 <- log(0.0057)
+    lk_neutralization_antibody <- log(0.0057)
     label("Viral neutralization rate by antibodies p3 (mL/(molecules*day))") # Model Validation Using Real Data: Patient B p3 = 0.0057 mL/(molecules*day)
     lkel_virus <- log(0.99)
     label("Clearance rate of free virus mu3 (1/day)") # Model Validation Using Real Data: Patient B mu3 = 0.99 day^-1
@@ -148,19 +142,19 @@ Ghosh_2021_covid19_patientB_qsp <- function() {
     label("Production rate of healthy cells Pi (cells/mL/day)") # Table 1: Pi = 4e3 cells mL^-1 day^-1 [41]
     lslope_inhibition_virus <- fixed(log(0.5))
     label("Strength of viral immunosuppression gamma; assumed (mL/copies)") # Table 1: gamma = 0.5 mL (RNA copies)^-1 (assumed)
-    lp1 <- fixed(log(0.001))
+    lkkill_tcell <- fixed(log(0.001))
     label("Rate of infected-cell killing by T cells p1; assumed (mL/(cells*day))") # Table 1: p1 = 0.001 mL cells^-1 day^-1 (assumed)
-    lp4 <- fixed(log(3e-7))
+    lkdeg_antibody_virus <- fixed(log(3e-7))
     label("Rate of antibody neutralization by virus p4; assumed (mL/(copies*day))") # Table 1: p4 = 3e-7 mL (RNA copies)^-1 day^-1 (assumed)
-    lp5 <- fixed(log(5.74e-4))
+    lkkill_nkcell <- fixed(log(5.74e-4))
     label("Rate of infected-cell killing by NK cells p5 (mL/(cells*day))") # Table 1: p5 = 5.74e-4 mL cells^-1 day^-1 [37]
     lk2 <- fixed(log(5))
     label("Cytokine production rate by infected cells k2; assumed (1/day)") # Table 1 range (0-10) day^-1 (assumed); Model Validation Using Real Data: k2 = 5
-    lr_nk <- fixed(log(0.52))
+    lkprod_nkcell <- fixed(log(0.52))
     label("Activation rate of NK cells by cytokines r (1/day)") # Table 1: r = 0.52 day^-1 [37]
-    llam1 <- fixed(log(0.1))
+    lkgrow_tcell <- fixed(log(0.1))
     label("Activation rate of T cells by cytokines lambda1 (mL/(cells*day))") # Table 1: lambda1 = 0.1 mL cells^-1 day^-1 [35]
-    llam2 <- fixed(log(0.01))
+    lkgrow_bcell <- fixed(log(0.01))
     label("Activation rate of B cells by T cells lambda2 (mL/(cells*day))") # Table 1: lambda2 = 0.01 mL cells^-1 day^-1 [35]
     lprod_ab <- fixed(log(0.05))
     label("Antibody production rate by B cells eta; assumed (1/day)") # Table 1 range (0-1) day^-1 (assumed); Model Validation Using Real Data: eta = 0.05
@@ -215,18 +209,18 @@ Ghosh_2021_covid19_patientB_qsp <- function() {
     kinfect <- exp(lkinfect)
     k1 <- exp(lk1)
     k_neutralization_cytokine <- exp(lk_neutralization_cytokine)
-    p3 <- exp(lp3)
+    k_neutralization_antibody <- exp(lk_neutralization_antibody)
     kel_virus <- exp(lkel_virus)
 
     kprod_target <- exp(lkprod_target)
     slope_inhibition_virus <- exp(lslope_inhibition_virus)
-    p1 <- exp(lp1)
-    p4 <- exp(lp4)
-    p5 <- exp(lp5)
+    kkill_tcell <- exp(lkkill_tcell)
+    kdeg_antibody_virus <- exp(lkdeg_antibody_virus)
+    kkill_nkcell <- exp(lkkill_nkcell)
     k2 <- exp(lk2)
-    r_nk <- exp(lr_nk)
-    lam1 <- exp(llam1)
-    lam2 <- exp(llam2)
+    kprod_nkcell <- exp(lkprod_nkcell)
+    kgrow_tcell <- exp(lkgrow_tcell)
+    kgrow_bcell <- exp(lkgrow_bcell)
     prod_ab <- exp(lprod_ab)
     kdeath_target <- exp(lkdeath_target)
     kdeath_infected <- exp(lkdeath_infected)
@@ -253,15 +247,15 @@ Ghosh_2021_covid19_patientB_qsp <- function() {
     # Eight-state ODE system (Eq. 1 when eps1 = eps2 = 0; Eq. 6 with antivirals)
     d/dt(target) <- kprod_target - (1 - efficacy_infection) * kinfect * target * virus - kdeath_target * target
     d/dt(infected) <- (1 - efficacy_infection) * kinfect * target * virus -
-      p1 * tcell * infected - p5 * nkcell * infected - kdeath_infected * infected
+      kkill_tcell * tcell * infected - kkill_nkcell * nkcell * infected - kdeath_infected * infected
     d/dt(virus) <- (1 - efficacy_production) * k1 * infected -
-      k_neutralization_cytokine * cytokine * virus - p3 * antibody * virus - kel_virus * virus
+      k_neutralization_cytokine * cytokine * virus - k_neutralization_antibody * antibody * virus - kel_virus * virus
     d/dt(cytokine) <- k2 * infected / (1 + slope_inhibition_virus * virus) - kdeg_cytokine * cytokine
-    d/dt(nkcell) <- r_nk * cytokine - kdeath_nkcell * nkcell
-    d/dt(tcell) <- lam1 * cytokine * tcell - kdeath_tcell * tcell
-    d/dt(bcell) <- lam2 * tcell * bcell - kdeath_bcell * bcell
+    d/dt(nkcell) <- kprod_nkcell * cytokine - kdeath_nkcell * nkcell
+    d/dt(tcell) <- kgrow_tcell * cytokine * tcell - kdeath_tcell * tcell
+    d/dt(bcell) <- kgrow_bcell * tcell * bcell - kdeath_bcell * bcell
     d/dt(antibody) <- ab_active * prod_ab * bcell -
-      p4 * antibody * virus - kdeg_antibody * antibody
+      kdeg_antibody_virus * antibody * virus - kdeg_antibody * antibody
 
     # Derived reproduction numbers (Eq. 2 and Eq. 7) and log10 viral load
     R0 <- kprod_target * kinfect * k1 / (kdeath_target * kdeath_infected * kel_virus)

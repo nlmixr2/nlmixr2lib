@@ -560,7 +560,7 @@ conclusions rest on) as reproducible and `Cmax` / `Cmin` as not.
 * **Cavity size.** Every simulated patient is given a cavity of the mean size
   (`VF_le` = 0.0216). The paper sampled cavity presence and size per patient,
   and reported that cavity size did not affect lesion target attainment.
-  `VF_le` is exposed as the fixed model parameter `lvlef`, so users can vary it
+  `VF_le` is exposed as the fixed model parameter `lf_lesion_lung_volume`, so users can vary it
   via `rxSolve(params = c(lvlef = log(x)))`.
 * **Parameter uncertainty.** The paper ran 50 trials per virtual patient to
   propagate the estimated RSEs. Only between-subject variability is simulated

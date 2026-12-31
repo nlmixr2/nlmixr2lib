@@ -123,7 +123,7 @@ rows sourced from *Assumed Value* or *Literature* are fixed, rows sourced from
 | `ldamage_transit` (`k2`) | 0.0045 1/day | Table S19, Curve Fitting |
 | `lemax_folate` (`Emax_folate`) | 49.5 | Table S19, IVIVE |
 | `lec50_folate` (`EC50_folate`) | 0.5, fixed | Table S19, Assumed Value |
-| `lkbim` (`k_bim`) | 211, fixed | Table S19, Literature (doi:10.1158/1535-7163.MCT-16-0142) |
+| `lemax_bim` (`k_bim`) | 211, fixed | Table S19, Literature (doi:10.1158/1535-7163.MCT-16-0142) |
 | `lpow_bim` (`pow_bim`) | 0.595 | Table S19, IVIVE from Figure 7L |
 | `lpow_g1_egfr_signal` (`gamma_G1`) | 8, fixed | Table S19, Assumed Value |
 | `lpow_prolif_egfr_signal` (`gamma_EGFR`) | 3.998 | Table S19, IVIVE from Figure 7A,B |
@@ -562,7 +562,7 @@ mc_events <- list(
 )
 genotype <- list(
   "BIM wild type" = ui,
-  "BIM deletion"  = rxode2::ini(ui, lkbim = log(21.1), lpow_bim = log(0.595 * 5))
+  "BIM deletion"  = rxode2::ini(ui, lemax_bim = log(21.1), lpow_bim = log(0.595 * 5))
 )
 genotype_weight <- c("BIM wild type" = 0.885, "BIM deletion" = 0.115)
 

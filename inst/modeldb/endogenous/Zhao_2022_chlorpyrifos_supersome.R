@@ -50,7 +50,6 @@ Zhao_2022_chlorpyrifos_supersome <- function() {
     "pscpo",
     "kacpf",
     "ketcpy",
-    "fu_plasma_cpo",
     "bpcpo",
     "vmax1_cyp1a2",
     "km1_cyp1a2",
@@ -301,11 +300,11 @@ Zhao_2022_chlorpyrifos_supersome <- function() {
     # =====================================================================
     vmax3 <- fixed(132717)
     label("Pathway 3 scaled Vmax, CPO->TCPy in liver (umol/h)") # Zhao 2022 Table 2 pathway 3 Vmax 37.98 nmol/min/mg -> Eq.6 132717
-    km3 <- fixed(627.9)
+    km_cpo_tcpy_liver <- fixed(627.9)
     label("Pathway 3 Km, CPO->TCPy in liver (uM)") # Zhao 2022 Table 2 pathway 3 Km 627.9 (Zhao 2019)
     vmax4 <- fixed(320937)
     label("Pathway 4 scaled Vmax, CPO->TCPy in blood (umol/h)") # Zhao 2022 Results: 1844 nmol/min/ml plasma = 320937 umol/h (Eq.7)
-    km4 <- fixed(290)
+    km_cpo_tcpy_blood <- fixed(290)
     label("Pathway 4 Km, CPO->TCPy in blood (uM)") # Zhao 2022 Table 2 pathway 4 Km 290 (25 individual HP samples)
   })
 
@@ -350,8 +349,8 @@ Zhao_2022_chlorpyrifos_supersome <- function() {
       vmax2_cyp3a4 * clcpf / (km2_cyp3a4 + clcpf)
     # Pathway 3 (liver PON1, driven by liver CPO) and pathway 4 (blood PON1,
     # driven by blood CPO), single Michaelis-Menten each (Eq. 5).
-    v3 <- vmax3 * clcpo / (km3 + clcpo)
-    v4 <- vmax4 * cbcpo / (km4 + cbcpo)
+    v3 <- vmax3 * clcpo / (km_cpo_tcpy_liver + clcpo)
+    v4 <- vmax4 * cbcpo / (km_cpo_tcpy_blood + cbcpo)
 
     # CPF model (Zhao 2019 Supplementary Data I).
     d/dt(gi) <- -kacpf * gi

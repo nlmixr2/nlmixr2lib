@@ -37,23 +37,7 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
 
   dosing <- c("nilo_conc", "rad_depot")
 
-  paper_specific_parameters <- c(
-    "d_r1",
-    "d_r2",
-    "d_s1",
-    "d_s2",
-    "f_res0",
-    "lcap",
-    "ld0",
-    "lk_sens_res_comb",
-    "lk_sens_res_nilo",
-    "r_r1",
-
-    "r_r2",
-    "r_s1",
-    "r_s2",
-    "viab0"
-  )
+  paper_specific_parameters <- c("f_res0", "lk_sens_res_comb", "lk_sens_res_nilo", "viab0")
   units <- list(
     time = "day",
     dosing = "nM for nilo_conc; Gy for rad_depot",
@@ -110,19 +94,19 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
     # data'). Sensitive and resistant populations share baseline rates in the
     # absence of therapy (rS,0 = rR,0 and dS,0 = dR,0).
     lkgrow <- log(2.5369); label("Baseline proliferation rate of sensitive and resistant cells rS0 = rR0 (1/day)") # Table 1 and Table 2 control row: rS,0 = rR,0 = 2.5369
-    ld0 <- log(2.0550); label("Baseline apoptosis rate of sensitive and resistant cells dS0 = dR0 (1/day)") # Table 1 and Table 2 control row: dS,0 = dR,0 = 2.0550
-    lcap <- log(4.2); label("Normalized logistic carrying capacity K (unitless)") # Results 'Fitting the model to experimental data': K = 4.2 in all cases
+    lkdeath <- log(2.0550); label("Baseline apoptosis rate of sensitive and resistant cells dS0 = dR0 (1/day)") # Table 1 and Table 2 control row: dS,0 = dR,0 = 2.0550
+    lpopmax <- log(4.2); label("Normalized logistic carrying capacity K (unitless)") # Results 'Fitting the model to experimental data': K = 4.2 in all cases
 
     # Linear nilotinib and nilotinib-radiation interaction coefficients (Eq. 2
     # and Table 1). Kept untransformed because four fitted coefficients are 0.0.
-    r_s1 <- 0.0155; label("Nilotinib inhibition slope on sensitive-cell proliferation rS1 (1/day/nM)") # Table 1: rS,1 = 0.0155
-    r_r1 <- 0.0; label("Nilotinib inhibition slope on resistant-cell proliferation rR1 (1/day/nM)") # Table 1: rR,1 = 0.0
-    r_s2 <- 0.0140; label("Nilotinib-radiation synergy slope on sensitive-cell proliferation rS2 (1/day/nM/Gy)") # Table 1: rS,2 = 0.0140
-    r_r2 <- 0.0; label("Nilotinib-radiation synergy slope on resistant-cell proliferation rR2 (1/day/nM/Gy)") # Table 1: rR,2 = 0.0
-    d_s1 <- 0.0; label("Nilotinib stimulation slope on sensitive-cell apoptosis dS1 (1/day/nM)") # Table 1: dS,1 = 0.0
-    d_r1 <- 0.0; label("Nilotinib stimulation slope on resistant-cell apoptosis dR1 (1/day/nM)") # Table 1: dR,1 = 0.0
-    d_s2 <- 0.0025; label("Nilotinib-radiation synergy slope on sensitive-cell apoptosis dS2 (1/day/nM/Gy)") # Table 1: dS,2 = 0.0025
-    d_r2 <- 0.0114; label("Nilotinib-radiation synergy slope on resistant-cell apoptosis dR2 (1/day/nM/Gy)") # Table 1: dR,2 = 0.0114
+    slope_kgrow_sensitive_nilotinib <- 0.0155; label("Nilotinib inhibition slope on sensitive-cell proliferation rS1 (1/day/nM)") # Table 1: rS,1 = 0.0155
+    slope_kgrow_resistant_nilotinib <- 0.0; label("Nilotinib inhibition slope on resistant-cell proliferation rR1 (1/day/nM)") # Table 1: rR,1 = 0.0
+    slope_kgrow_sensitive_nilotinib_radiation <- 0.0140; label("Nilotinib-radiation synergy slope on sensitive-cell proliferation rS2 (1/day/nM/Gy)") # Table 1: rS,2 = 0.0140
+    slope_kgrow_resistant_nilotinib_radiation <- 0.0; label("Nilotinib-radiation synergy slope on resistant-cell proliferation rR2 (1/day/nM/Gy)") # Table 1: rR,2 = 0.0
+    slope_kdeath_sensitive_nilotinib <- 0.0; label("Nilotinib stimulation slope on sensitive-cell apoptosis dS1 (1/day/nM)") # Table 1: dS,1 = 0.0
+    slope_kdeath_resistant_nilotinib <- 0.0; label("Nilotinib stimulation slope on resistant-cell apoptosis dR1 (1/day/nM)") # Table 1: dR,1 = 0.0
+    slope_kdeath_sensitive_nilotinib_radiation <- 0.0025; label("Nilotinib-radiation synergy slope on sensitive-cell apoptosis dS2 (1/day/nM/Gy)") # Table 1: dS,2 = 0.0025
+    slope_kdeath_resistant_nilotinib_radiation <- 0.0114; label("Nilotinib-radiation synergy slope on resistant-cell apoptosis dR2 (1/day/nM/Gy)") # Table 1: dR,2 = 0.0114
 
     # Sensitive-to-resistant transformation rate nu (Table 2; zero in control
     # and radiation-only arms).
@@ -142,8 +126,8 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
   model({
     # 1. Back-transformed structural parameters
     kgrow <- exp(lkgrow)
-    d0 <- exp(ld0)
-    cap <- exp(lcap)
+    kdeath <- exp(lkdeath)
+    popmax <- exp(lpopmax)
     k_sens_res_nilo <- exp(lk_sens_res_nilo)
     k_sens_res_comb <- exp(lk_sens_res_comb)
     radiosensitivity_linear <- exp(lradiosensitivity_linear)
@@ -159,10 +143,10 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
     rad_rate <- krad * rad_depot
 
     # 3. Linear nilotinib and radiation dose-response (Main Text Eq. 2)
-    r_s <- kgrow - (r_s1 + r_s2 * rad_dose_cum) * nilo_conc
-    r_r <- kgrow - (r_r1 + r_r2 * rad_dose_cum) * nilo_conc
-    d_s <- d0 + (d_s1 + d_s2 * rad_dose_cum) * nilo_conc
-    d_r <- d0 + (d_r1 + d_r2 * rad_dose_cum) * nilo_conc
+    r_s <- kgrow - (slope_kgrow_sensitive_nilotinib + slope_kgrow_sensitive_nilotinib_radiation * rad_dose_cum) * nilo_conc
+    r_r <- kgrow - (slope_kgrow_resistant_nilotinib + slope_kgrow_resistant_nilotinib_radiation * rad_dose_cum) * nilo_conc
+    d_s <- kdeath + (slope_kdeath_sensitive_nilotinib + slope_kdeath_sensitive_nilotinib_radiation * rad_dose_cum) * nilo_conc
+    d_r <- kdeath + (slope_kdeath_resistant_nilotinib + slope_kdeath_resistant_nilotinib_radiation * rad_dose_cum) * nilo_conc
 
     # Regime-dependent sensitive-to-resistant transformation rate (Table 2;
     # zero in absence of nilotinib per Methods and Supplement Section 0.2).
@@ -177,7 +161,7 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
 
     # 4. ODE system (Supplement Eq. 3)
     viab_total <- sens_cells + res_cells
-    logi <- 1 - viab_total / cap
+    logi <- 1 - viab_total / popmax
     lq_haz <- rad_rate * (radiosensitivity_linear + 2 * radiosensitivity_quadratic * rad_dose_cum)
 
     d/dt(nilo_conc) <- 0

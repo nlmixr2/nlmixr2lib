@@ -46,7 +46,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
   )
   vignette <- "Menon_2024_parkinsonPathogenesis"
   paper_specific_compartments <- c("alpha_syn", "fagg", "proteasome_unbound", "pcomplex", "ros")
-  paper_specific_parameters <- c("kagg", "krem", "d_asyn", "k_asyn")
+  paper_specific_parameters <- c("k_alpha_syn_fagg", "d_asyn", "k_asyn")
 
   units <- list(
     time = "h",
@@ -149,10 +149,10 @@ Menon_2024_parkinsonPathogenesis <- function() {
     kdeg_alpha_syn     <- 0.0042;  label("Rate constant of misfolded alpha-synuclein removal by proteolysis (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' k4 = 0.0042 h^-1. Supinfo2 Eq (4): -k4*[P]*[alpha_syn] is the proteolytic removal term. NOTE the isolated ROS module in Fig 1(B) uses k4 = 0.0087 (h^-1) instead; see vignette 'ROS module in isolation' for the isolated-module reproduction.
 
-    kagg   <- 0.0042;  label("Rate constant of formation of larger alpha-synuclein aggregates (h^-1)")
+    k_alpha_syn_fagg   <- 0.0042;  label("Rate constant of formation of larger alpha-synuclein aggregates (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' kagg = 0.0042 h^-1. Supinfo2 Eq (1)/(4): kagg*[alpha_syn] transfers monomer into the aggregate compartment F.
 
-    krem   <- 0.0045;  label("Background removal rate of misfolded alpha-synuclein by other mechanisms (h^-1)")
+    kdeg_alpha_syn_nonproteasomal   <- 0.0045;  label("Background removal rate of misfolded alpha-synuclein by other mechanisms (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' krem = 0.0045 h^-1. Supinfo2 Eq (4): -krem*[alpha_syn] is a lumped removal term for lysosomal degradation, cell leakage, and any non-proteasomal pathway.
 
     ksyn_proteasome  <- 0.0042;  label("Background production rate of free proteasome components (h^-1)")
@@ -219,7 +219,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     hill_asyn <- alpha_syn^4 / (k_asyn^4 + alpha_syn^4)
 
     # Eq (1): d[F]/dt = kagg*[alpha_syn] - gamma*[F]*[P]
-    d/dt(fagg)     <- kagg * alpha_syn - kon_fagg_proteasome * fagg * proteasome_unbound
+    d/dt(fagg)     <- k_alpha_syn_fagg * alpha_syn - kon_fagg_proteasome * fagg * proteasome_unbound
 
     # Eq (2): d[CP]/dt = gamma*[F]*[P] - nu*[CP]
     d/dt(pcomplex) <- kon_fagg_proteasome * fagg * proteasome_unbound - kdeg_pcomplex * pcomplex
@@ -229,8 +229,8 @@ Menon_2024_parkinsonPathogenesis <- function() {
 
     # Eq (4): d[alpha_syn]/dt = m + k3*[ROS] - kagg*[alpha_syn]
     #                           - k4*[P]*[alpha_syn] - krem*[alpha_syn]
-    d/dt(alpha_syn) <- ksyn_alpha_syn + ksyn_ros_alpha_syn * ros - kagg * alpha_syn -
-                       kdeg_alpha_syn * proteasome_unbound * alpha_syn - krem * alpha_syn
+    d/dt(alpha_syn) <- ksyn_alpha_syn + ksyn_ros_alpha_syn * ros - k_alpha_syn_fagg * alpha_syn -
+                       kdeg_alpha_syn * proteasome_unbound * alpha_syn - kdeg_alpha_syn_nonproteasomal * alpha_syn
 
     # Eq (5): d[ROS]/dt = k1*(k0 + d_asyn * hill_asyn) - k2*[ROS]
     d/dt(ros)       <- ksyn_ros * (ksyn_ros_basal + d_asyn * hill_asyn) - kdeg_ros * ros

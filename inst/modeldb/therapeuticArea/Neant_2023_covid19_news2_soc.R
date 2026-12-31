@@ -30,7 +30,7 @@ Neant_2023_covid19_news2_soc <- function() {
   # Eclipse-phase cells and the noninfectious virion pool are states of this
   # viral-kinetic framework with no register entry.
   paper_specific_compartments <- c("eclipse", "virus_ni")
-  paper_specific_parameters <- c("t0", "f_virus_infectious", "ltinc", "llvl50", "logitn0")
+  paper_specific_parameters <- c("f_virus_infectious", "llvl50")
 
   units <- list(
     time = "day",
@@ -140,11 +140,11 @@ Neant_2023_covid19_news2_soc <- function() {
     label("Virion clearance rate c (1/day)") # Methods: c = 10 days^-1
     f_virus_infectious <- fixed(1e-4)
     label("Fraction of produced virions that are infectious (fraction)") # Methods: mu = 10^-4
-    t0 <- fixed(4e6)
+    target0 <- fixed(4e6)
     label("Initial number of target cells in the nasopharyngeal tract (cells)") # Methods: T0 = 4 x 10^6 cells
     fscale <- fixed(2.5e-6)
     label("Scaling factor from virions in the tract to copies per 10^4 sampled cells (copies/10^4 cells/virion)") # Methods: f = 10^-3 x 10^4 / (4 x 10^6) = 2.5 x 10^-6
-    ltinc <- fixed(log(5))
+    ltdelay_symptom_onset <- fixed(log(5))
     label("Incubation period from infection to symptom onset (day)") # Methods: prior log-normal incubation period, median 5 days
 
     # NEWS-2 dynamics (Table S3)
@@ -156,7 +156,7 @@ Neant_2023_covid19_news2_soc <- function() {
     label("Hill coefficient of the log10 viral load / NEWS-2 relationship (unitless)") # Table S3: n = 0.98 (RSE 10.40%)
     llvl50 <- log(4.43)
     label("Effect-compartment log10 viral load giving half-maximal NEWS-2 increase LVL50 (log10 copies/10^4 cells)") # Table S3: LVL50 = 4.43 log10 RNA copies/10^4 cells (RSE 5.89%)
-    logitn0 <- log(0.8 / (3 - 0.8))
+    logitrbase_news2 <- log(0.8 / (3 - 0.8))
     label("Logit of the pre-infection NEWS-2 baseline N0 on its 0-3 range (unitless)") # Table S3: N0 = 0.8 (RSE 43.50%), logit-normal bounded 0-3; log(0.8/(3-0.8)) = -1.0116
 
     # Between-subject variability. Table S3 reports SDs of the random effects;
@@ -167,8 +167,8 @@ Neant_2023_covid19_news2_soc <- function() {
     etalke0 ~ 2.5921 # Table S3: SD 1.61 (RSE 13.00%), shared by ke0<65 and ke0>=65; 1.61^2
     etalhill ~ 0.0784 # Table S3: SD 0.28 (RSE 33.70%); 0.28^2
     etallvl50 ~ 0.5184 # Table S3: SD 0.72 (RSE 10.70%); 0.72^2
-    etalogitn0 ~ 11.0889 # Table S3: SD 3.33 (RSE 32.00%) on the logit scale; 3.33^2
-    etaltinc ~ fixed(0.015625) # Methods: incubation-period prior SD 0.125 (90% of patients 4-6 days); 0.125^2
+    etalogitrbase_news2 ~ 11.0889 # Table S3: SD 3.33 (RSE 32.00%) on the logit scale; 3.33^2
+    etaltdelay_symptom_onset ~ fixed(0.015625) # Methods: incubation-period prior SD 0.125 (90% of patients 4-6 days); 0.125^2
 
     # Residual error (Table S3)
     addSd_log10_viral_load <- 1.34
@@ -191,12 +191,12 @@ Neant_2023_covid19_news2_soc <- function() {
     hill <- exp(lhill + etalhill)
     lvl50 <- exp(llvl50 + etallvl50)
     # Logit-normal N0 bounded to (0, 3), as in the main model (Table 2 footnote)
-    logit_n0_i <- logitn0 + etalogitn0
-    n0 <- 3 * expit(logit_n0_i)
-    tinc <- exp(ltinc + etaltinc)
+    logit_n0_i <- logitrbase_news2 + etalogitrbase_news2
+    rbase_news2 <- 3 * expit(logit_n0_i)
+    tdelay_symptom_onset <- exp(ltdelay_symptom_onset + etaltdelay_symptom_onset)
 
     # Infection rate constant from R0 = beta * p * T0 * mu / (c * delta) (Methods)
-    beta <- R0 * kel_virus * delta / (p * t0 * f_virus_infectious)
+    beta <- R0 * kel_virus * delta / (p * target0 * f_virus_infectious)
 
     # Equation 1 (no antiviral treatment in the SoC arm)
     d/dt(target) <- -beta * virus * target
@@ -214,15 +214,15 @@ Neant_2023_covid19_news2_soc <- function() {
     d/dt(effect) <- ke0 * vl_obs - ke0 * effect
 
     # At infection: T = T0, I1 = 0, I2 = 1, Vi = Vni = 0 (Methods)
-    target(0) <- t0
+    target(0) <- target0
     infected(0) <- 1
 
-    tsymptom <- t - tinc
+    tsymptom <- t - tdelay_symptom_onset
 
     # Equation 3. log10(effect) is floored at 0 (effect below 1 copy/10^4
     # cells) so the Hill term stays in [0, 1] once the virus has cleared.
     leffect <- log10(max(effect, 1))
-    news2 <- n0 + (20 - n0) * leffect^hill / (leffect^hill + lvl50^hill)
+    news2 <- rbase_news2 + (20 - rbase_news2) * leffect^hill / (leffect^hill + lvl50^hill)
 
     # The 1e-10 floor only keeps the log finite at the infection time.
     log10_viral_load <- log10(vl_obs + 1e-10)

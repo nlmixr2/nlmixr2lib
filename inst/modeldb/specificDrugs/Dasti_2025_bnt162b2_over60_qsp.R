@@ -274,7 +274,6 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
   paper_specific_parameters <- c(
     "f_differentiation_bcell_memory",
     "f_differentiation_plasma_short_lived",
-    "km_naive_t_cell_activation",
     "width_switch_mrna",
     "weight_maturation_high",
     "weight_maturation_low",
@@ -283,7 +282,6 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     "kmrna",
     "sfmrna",
     "mrnamax",
-    "ksat",
     "exp_ag",
     "kdt_np",
     "krc_np",
@@ -331,7 +329,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     "kdt_at",
     "kdt_mt",
     "kdt_ft",
-    "fat",
+    "f_tcell_memory",
     "kprol_at",
     "kamid",
     "kdt_ab",
@@ -360,8 +358,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     "nb0_15",
     "nb0_16",
     "nb0_17",
-    "kprod_ab",
-    "mwab"
+    "n_bcr_per_bcell"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -1691,7 +1688,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     kmrna        <- fixed(0.2072438573); label("mRNA amount giving 50% naive-APC recruitment rate (pmol)") # Table S3 (0.2072); fitted on Liang 2017 data
     sfmrna       <- fixed(2958.763891); label("Scaling factor for the mRNA uptake rate (1/pmol)") # Table S3 (2.9587e+03); fitted on Liang 2017 data
     mrnamax      <- fixed(3.1416); label("mRNA amount triggering the regulatory response at the injection site (pmol)") # Table S3 (3.1416); fitted on antibody data
-    ksat         <- fixed(55.833); label("mRNA degradation rate from the regulatory mechanism (1/day)") # Table S3 (55.8330); fitted on antibody data
+    kdeg_mrna_regulatory         <- fixed(55.833); label("mRNA degradation rate from the regulatory mechanism (1/day)") # Table S3 (55.8330); fitted on antibody data
     width_switch_mrna       <- fixed(1); label("Slope of the regulatory (tanh) switch (pmol)") # Table S3; model assumption to adimensionalise the term
     exp_ag        <- fixed(337132.0179); label("Scaling factor for antigen quantity in the lymph node (unitless)") # Table S3 (3.3713e+05); fitted on antibody data, held constant across all three calibrations (SI Section S5)
     kdt_np        <- fixed(24 * log(2) / 7); label("Neutrophil death rate; 7-h half-life (1/day)") # Table S3 (2.3765/day); ref 4
@@ -1747,18 +1744,18 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     katr_lpdc     <- fixed(0.393949613591618); label("pDC transition rate, Ag_Loff to pDC_off (1/day)") # Table S3 (0.3939); derived from the molecular layer, SI Section S3
     nmax_mhcmdc   <- fixed(12264.33347931808); label("Maximum MHC-II/antigen complexes on a mature mDC membrane (molecules)") # derived from the molecular layer, SI Section S3; value from published code Parameters.m
     nmax_mhcpdc   <- fixed(12264.33347931808); label("Maximum MHC-II/antigen complexes on a mature pDC membrane (molecules)") # derived from the molecular layer, SI Section S3; value from published code Parameters.m
-    nt0          <- fixed(1445); label("Initial naive helper T cells in the lymph node (cells)") # Table S2 (1445 cells); ref 3
+    rbase_tcell_naive          <- fixed(1445); label("Initial naive helper T cells in the lymph node (cells)") # Table S2 (1445 cells); ref 3
     km_naive_t_cell_activation          <- fixed(400); label("MHC-II/peptide complexes for 50% naive T-cell activation; epitopes (complexes)") # Table S3 (400); ref 4
     km_memory_t_cell_activation          <- fixed(40); label("MHC-II/peptide complexes for 50% memory T-cell activation; epitopes (complexes)") # Table S3 (40); ref 4
     kdt_nt        <- fixed(0.0029); label("Naive helper T-cell death rate (1/day)") # Table S3 (0.0029); ref 4
     kdt_at        <- fixed(0.18); label("Activated helper T-cell death rate (1/day)") # Table S3 (0.18); ref 4
     kdt_mt        <- fixed(2.7397e-4); label("Memory helper T-cell death rate (1/day)") # Table S3 (2.7397e-04); ref 4
     kdt_ft        <- fixed(0.18); label("Functional helper T-cell death rate (1/day)") # Table S3 (0.1800); ref 4
-    fat          <- fixed(0.5); label("Fraction of activated T cells differentiating into memory T cells (unitless)") # Table S3 (0.5); model assumption
+    f_tcell_memory          <- fixed(0.5); label("Fraction of activated T cells differentiating into memory T cells (unitless)") # Table S3 (0.5); model assumption
     kact_nt       <- fixed(294.2036182); label("Maximum naive helper T-cell activation rate (1/day)") # Table S9 (294.2036), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
     kact_mt       <- fixed(936.0982947); label("Maximum memory helper T-cell activation rate (1/day)") # Table S9 (936.0983), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
     kprol_at      <- fixed(4.980621822); label("Maximum activated helper T-cell proliferation rate (1/day)") # Table S9 (4.9806), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
-    brn          <- fixed(75000); label("B-cell receptors per B cell (receptors/cell)") # Table S3 (75000); ref 4
+    n_bcr_per_bcell          <- fixed(75000); label("B-cell receptors per B cell (receptors/cell)") # Table S3 (75000); ref 4
     kamid        <- fixed(1e-6); label("Ag/BCR association constant of the middle affinity subclone j=9; subclone j uses KaMid*2^(j-9) (1/pM)") # Table S3 (Ka,i from 3.9063e-09 to 2.56e-04 1/pM over the 17 subclones); ref 4
     ec50_bcr_occupied           <- fixed(1); label("Occupied BCRs for 50% naive B-cell activation (unitless)") # Table S3 (1); ref 4
     kact_nb       <- fixed(2.48); label("Maximum naive B-cell activation rate (1/day)") # Table S3 (2.48); ref 13
@@ -1767,7 +1764,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     kdt_mb        <- fixed(7.8278e-5); label("Memory B-cell death rate (1/day)") # Table S3 (7.8278e-05); ref 4
     f_differentiation_bcell_memory           <- fixed(0.5); label("Fraction of activated B cells differentiating into memory B cells (unitless)") # Table S3 (0.5); ref 4
     f_differentiation_plasma_short_lived           <- fixed(0.4); label("Fraction of activated B cells differentiating into short-lived plasma cells (unitless)") # Table S3 (0.4); ref 4
-    ccn          <- fixed(66.99619766); label("Carrying capacity of 1 functional T cell for naive B-cell activation (unitless)") # Table S9 (66.9962), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
+    popmax_bcell_naive_per_tcell          <- fixed(66.99619766); label("Carrying capacity of 1 functional T cell for naive B-cell activation (unitless)") # Table S9 (66.9962), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
     kact_mb       <- fixed(8.66466075); label("Maximum memory B-cell activation rate (1/day)") # Table S9 (8.6647), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
     kprol_abn     <- fixed(6.070584752); label("Maximum proliferation rate of activated B cells derived from naive B cells (1/day)") # Table S9 (6.0706), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
     kprol_abm     <- fixed(6.259269873); label("Maximum proliferation rate of activated B cells derived from memory B cells (1/day)") # Table S9 (6.2593), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
@@ -1794,7 +1791,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     nb0_17       <- fixed(8.653744563715161); label("Initial naive B cells, affinity subclone 17 (cells)") # Table S2 (NB0 spans 8.6537 to 778.9853 cells); normal-density allocation of 5200 naive B cells across the 17 subclones per published code Parameters.m
     kprod_ab      <- fixed(8.64e8); label("Antibody secretion rate per plasma cell (molecules/(cell*day))") # Table S3 (8.64e+08); ref 4
     kdeg_ab       <- fixed(0.09312138325); label("Antibody elimination rate in blood (1/day)") # Table S9 (0.0931), the column headed 'Calibration with Moderna data'; that header is transposed with the over-60 header -- see vignette Errata
-    mwab         <- fixed(150000); label("IgG molecular weight (g/mol)") # published code Parameters.m (MW_Ab = 150000 Da); used only for the pmol-to-ng/mL output conversion
+    mw_igg         <- fixed(150000); label("IgG molecular weight (g/mol)") # published code Parameters.m (MW_Ab = 150000 Da); used only for the pmol-to-ng/mL output conversion
     expSd        <- fixed(0); label("Exponential (log-scale) residual SD -- not reported by the paper (unitless)") # SI Section S5 states Step 3 was fitted 'assuming an exponential error model' but reports no residual SD; fixed at 0 so the model simulates the deterministic typical-value trajectory the paper plots. See vignette Errata.
   })
 
@@ -1834,7 +1831,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     Ka17 <- kamid *  256
 
     # ==== Injection site: LNP-encapsulated mRNA (SI eq. 1) ============
-    mRNAreg <- ksat * mRNA * 0.5 * (1 + tanh((mRNA - mrnamax) / width_switch_mrna))
+    mRNAreg <- kdeg_mrna_regulatory * mRNA * 0.5 * (1 + tanh((mRNA - mrnamax) / width_switch_mrna))
     d/dt(mRNA) <- -kup_pdc * mRNA * pDC_IS - kup_mdc * mRNA * mDC_IS -
       kup_mn * mRNA * MN_IS - kup_np * mRNA * NP_IS -
       kdmrna * mRNA - kdeg * mRNA - mRNAreg
@@ -1981,13 +1978,13 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
       EN <- ENraw
       EM <- EMraw
     }
-    d/dt(NT) <- kdt_nt * (nt0 - NT) - kact_nt * DN * NT
+    d/dt(NT) <- kdt_nt * (rbase_tcell_naive - NT) - kact_nt * DN * NT
     d/dt(AT_N) <- kact_nt * DN * NT + kprol_at * EN * AT_N - kdt_at * AT_N
-    d/dt(MT) <- kprol_at * (1 - EN) * fat * AT_N +
-      kprol_at * (1 - EM) * fat * AT_M - kact_mt * DM * MT - kdt_mt * MT
+    d/dt(MT) <- kprol_at * (1 - EN) * f_tcell_memory * AT_N +
+      kprol_at * (1 - EM) * f_tcell_memory * AT_M - kact_mt * DM * MT - kdt_mt * MT
     d/dt(AT_M) <- kact_mt * DM * MT + kprol_at * EM * AT_M - kdt_at * AT_M
-    d/dt(FT) <- kprol_at * (1 - EN) * (1 - fat) * AT_N +
-      kprol_at * (1 - EM) * (1 - fat) * AT_M - kdt_ft * FT
+    d/dt(FT) <- kprol_at * (1 - EN) * (1 - f_tcell_memory) * AT_N +
+      kprol_at * (1 - EM) * (1 - f_tcell_memory) * AT_M - kdt_ft * FT
 
     # ==== Free antigen in the lymph node (SI eq. 47) ==================
     # Total antigen available to B cells, from the MHC-II/antigen
@@ -2001,7 +1998,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
       wHH * mDCAgH_LN) + maxMHCpDC * (wLM * pDCAgL_LN + wMH * pDCAgM_LN +
       wHH * pDCAgH_LN))
     AgTot <- AgLN / v_lnode
-    bcrSc <- brn / avogadro * 1e12 / v_lnode
+    bcrSc <- n_bcr_per_bcell / avogadro * 1e12 / v_lnode
     B1 <- (NB1 + ABN1 + GCB1 + ABM1 + MB1) * bcrSc
     B2 <- (NB2 + ABN2 + GCB2 + ABM2 + MB2) * bcrSc
     B3 <- (NB3 + ABN3 + GCB3 + ABM3 + MB3) * bcrSc
@@ -2080,23 +2077,23 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     ro15 <- Ka15 * agf / (1 + Ka15 * agf)
     ro16 <- Ka16 * agf / (1 + Ka16 * agf)
     ro17 <- Ka17 * agf / (1 + Ka17 * agf)
-    R1 <- ro1 * brn
-    R2 <- ro2 * brn
-    R3 <- ro3 * brn
-    R4 <- ro4 * brn
-    R5 <- ro5 * brn
-    R6 <- ro6 * brn
-    R7 <- ro7 * brn
-    R8 <- ro8 * brn
-    R9 <- ro9 * brn
-    R10 <- ro10 * brn
-    R11 <- ro11 * brn
-    R12 <- ro12 * brn
-    R13 <- ro13 * brn
-    R14 <- ro14 * brn
-    R15 <- ro15 * brn
-    R16 <- ro16 * brn
-    R17 <- ro17 * brn
+    R1 <- ro1 * n_bcr_per_bcell
+    R2 <- ro2 * n_bcr_per_bcell
+    R3 <- ro3 * n_bcr_per_bcell
+    R4 <- ro4 * n_bcr_per_bcell
+    R5 <- ro5 * n_bcr_per_bcell
+    R6 <- ro6 * n_bcr_per_bcell
+    R7 <- ro7 * n_bcr_per_bcell
+    R8 <- ro8 * n_bcr_per_bcell
+    R9 <- ro9 * n_bcr_per_bcell
+    R10 <- ro10 * n_bcr_per_bcell
+    R11 <- ro11 * n_bcr_per_bcell
+    R12 <- ro12 * n_bcr_per_bcell
+    R13 <- ro13 * n_bcr_per_bcell
+    R14 <- ro14 * n_bcr_per_bcell
+    R15 <- ro15 * n_bcr_per_bcell
+    R16 <- ro16 * n_bcr_per_bcell
+    R17 <- ro17 * n_bcr_per_bcell
     Ff1 <- R1 / (ec50_bcr_occupied + R1)
     Gf1 <- (1 - ro1) * Ff1
     Hf1 <- (R1 - ec50_bcr_occupied) / (R1 + ec50_bcr_occupied)
@@ -2156,9 +2153,9 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
       NB10 + ABN10 + GCB10 + ABM10 + MB10 + NB11 + ABN11 + GCB11 + ABM11 + MB11 + NB12 + ABN12 + GCB12 + ABM12 + MB12 + 
       NB13 + ABN13 + GCB13 + ABM13 + MB13 + NB14 + ABN14 + GCB14 + ABM14 + MB14 + NB15 + ABN15 + GCB15 + ABM15 + MB15 + 
       NB16 + ABN16 + GCB16 + ABM16 + MB16 + NB17 + ABN17 + GCB17 + ABM17 + MB17
-    PN <- ccn * FT / (ccn * FT + bPool)
+    PN <- popmax_bcell_naive_per_tcell * FT / (popmax_bcell_naive_per_tcell * FT + bPool)
     # CC_M is fixed at 10 x CC_N (Table S3 model assumption)
-    PM <- (ccn * 10) * FT / ((ccn * 10) * FT + bPool)
+    PM <- (popmax_bcell_naive_per_tcell * 10) * FT / ((popmax_bcell_naive_per_tcell * 10) * FT + bPool)
 
     # ==== B-cell subclones in the lymph node (SI eqs. 53-59) ==========
     # 17 affinity subclones, indexed j = 1..17 by increasing Ka.
@@ -2474,7 +2471,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     MN_IS(0) <- mn0is
     mDC_IS(0) <- mdc0is
     pDC_IS(0) <- pdc0is
-    NT(0) <- nt0
+    NT(0) <- rbase_tcell_naive
     NP_BL(0) <- np0bl
     MN_BL(0) <- mn0bl
     mDC_BL(0) <- mdc0bl
@@ -2506,7 +2503,7 @@ Dasti_2025_bnt162b2_over60_qsp <- function() {
     AbTot <- Ab1 + Ab2 + Ab3 + Ab4 + Ab5 + Ab6 + 
       Ab7 + Ab8 + Ab9 + Ab10 + Ab11 + Ab12 + 
       Ab13 + Ab14 + Ab15 + Ab16 + Ab17
-    Cc <- AbTot * 1e-12 * mwab * 1e9 / (v_blood * 1e3)
+    Cc <- AbTot * 1e-12 * mw_igg * 1e9 / (v_blood * 1e3)
     Cc ~ lnorm(expSd)
   })
 }

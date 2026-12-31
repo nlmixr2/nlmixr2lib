@@ -640,8 +640,8 @@ everything that could reasonably be varied:
 The mechanism is visible in the published parameters. NRG1 is consumed rather
 than catalytic, so blocking any one route does not remove the NRG1 drive -- it
 **redirects** it. The HER4 route (`v49`, NRG1 + HER4) is the more potent
-destination: the NRG1:HER4/HER2 phospho-dimer carries `w5` = 100 into PI3K and
-`w10` = 40 into Raf, against `w4` = 8 and `w9` = 2 for the NRG1:HER3/HER2 dimer.
+destination: the NRG1:HER4/HER2 phospho-dimer carries `coef_activation_pi3k_nrg1_her4_her2` = 100 into PI3K and
+`coef_activation_raf_nrg1_her4_her2` = 40 into Raf, against `coef_activation_pi3k_nrg1_her3_her2` = 8 and `coef_activation_raf_nrg1_her3_her2` = 2 for the NRG1:HER3/HER2 dimer.
 And critically, fluxes `v51` and `v52` contain a pyrotinib term but **no lapatinib
 term at all**, so that escape route is lapatinib-insensitive by construction.
 Blocking HER3 therefore trades a weak, partially-inhibited pathway for a strong,
@@ -752,8 +752,8 @@ and deviations rather than resolved by tuning.
   production rate over seven, switching lapatinib for pyrotinib, and perturbing
   `kon_nrg1_her3_her2` or `kon_nrg1_her4` instead. The cause is structural -- NRG1 is consumed rather
   than catalytic, so blocking one receptor route redirects its ligand into the
-  other, and the HER4 route carries higher pathway weights (`w5` = 100, `w10` = 40
-  against `w4` = 8, `w9` = 2) while containing no lapatinib term at all. A faithful
+  other, and the HER4 route carries higher pathway weights (`coef_activation_pi3k_nrg1_her4_her2` = 100, `coef_activation_raf_nrg1_her4_her2` = 40
+  against `coef_activation_pi3k_nrg1_her3_her2` = 8, `coef_activation_raf_nrg1_her3_her2` = 2) while containing no lapatinib term at all. A faithful
   HER3 antibody would need a species that sequesters HER3, which the paper lists as
   a platform capability (Fig. 1 caption) but does not specify or parameterise
   anywhere. The **resistance** half of Figure 7h does reproduce and is asserted

@@ -135,7 +135,6 @@ Mohamed_2016_colistin_meropenem <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kgp",
     "slop1_col_aru",
     "ec51_col_atcc",
     "gamc_col",
@@ -173,7 +172,7 @@ Mohamed_2016_colistin_meropenem <- function() {
 
     # Bacterial growth rates (1/h)
     kgrow_atcc      <- c(0, 1.08, 10);     label("ATCC growth rate KGA (1/h)")          # TH1, .mod L485
-    kgp      <- c(0, 0.814, 10);    label("ARU552 growth rate KGP (1/h)")        # TH2, .mod L486
+    kgrow_aru      <- c(0, 0.814, 10);    label("ARU552 growth rate KGP (1/h)")        # TH2, .mod L486
     kdeath       <- fixed(0.179);       label("Natural bacterial death rate (1/h)")  # TH3 FIX, .mod L487
 
     # Colistin drug-effect parameters
@@ -271,13 +270,13 @@ Mohamed_2016_colistin_meropenem <- function() {
     KGA  <- 0
     if (BACT == 2) KGA <- KGDxS * kgrow_atcc              # .mod L62, L169 (ETA dropped)
     KGP  <- 0
-    if (BACT == 1) KGP <- KGDxS * kgp              # .mod L65, L170
+    if (BACT == 1) KGP <- KGDxS * kgrow_aru              # .mod L65, L170
 
     # Mutant-subpopulation growth rates (KGAM / KGPM)
     KGAFM <- kg_decrease_atcc
     KGPFM <- kg_decrease_aru
     KGAM <- KGDxS * kgrow_atcc * (1 - KGAFM)              # .mod L141
-    KGPM <- KGDxS * kgp * (1 - KGPFM)              # .mod L142
+    KGPM <- KGDxS * kgrow_aru * (1 - KGPFM)              # .mod L142
 
     # Mutant fraction (MUTA = MUTP per .mod L148)
     MUTA <- 10^(-neg_log10_mutf_atcc)

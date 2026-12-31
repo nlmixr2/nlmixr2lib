@@ -26,19 +26,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
   )
   vignette <- "Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp"
 
-  paper_specific_parameters <- c(
-    "K_pdl",
-    "K_tcd",
-    "SR",
-    "TVmax",
-    "prod_dsb",
-    "e_kill",
-    "kLN",
-    "lsl",
-    "r_tum",
-    "tv0",
-    "k_proliferation_nteff"
-  )
+  paper_specific_parameters <- c("K_pdl", "K_tcd", "TVmax", "prod_dsb", "e_kill", "r_tum", "k_proliferation_nteff")
   units <- list(
     time = "day",
     dosing = "nmol (anti-PD-L1 mAb into depot); Gy (radiotherapy into rtBeam)",
@@ -150,11 +138,11 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     # Initial tumor volume at Day 0 is not printed in Table 1 or Section S2;
     # digitised from Figures S1F and S2A-F (~150 uL at Day 7, ~1050 uL at Day 20)
     # and verified against Table S2 control max DCm (46-47%) and dTeff (178-182).
-    tv0 <- fixed(15); label("Initial proliferating tumor volume at Day 0; figure-derived (uL)") # digitised from Figure S1F and Figure S2A-F (Day 0 -> 149 uL at Day 7)
+    rbase_tumor <- fixed(15); label("Initial proliferating tumor volume at Day 0; figure-derived (uL)") # digitised from Figure S1F and Figure S2A-F (Day 0 -> 149 uL at Day 7)
 
     # ---- Effector T-cell recruitment, turnover, and tumor kill (Table 1) ----
-    kLN <- 279; label("Maximal influx rate of nTeff cells kLN (cells/day)") # Table 1, kLN = 279 cells/d (RSE 8%, estimated)
-    lsl <- log(8.89); label("Sensitivity of nTeff tumor infiltration to systemic antigen SL (unitless)") # Table 1, SL = 8.89 (RSE 13%, estimated)
+    kin_nTeff <- 279; label("Maximal influx rate of nTeff cells kLN (cells/day)") # Table 1, kLN = 279 cells/d (RSE 8%, estimated)
+    lec50_antigen_infiltration <- log(8.89); label("Sensitivity of nTeff tumor infiltration to systemic antigen SL (unitless)") # Table 1, SL = 8.89 (RSE 13%, estimated)
     k_proliferation_nteff <- fixed(3.0); label("nTeff proliferation rate constant kpro (1/day)") # Table 1, kpro = 3.0 d^-1 (ref 42)
     k_nteff_dteff <- fixed(3.2); label("nTeff differentiation rate constant kdif (1/day)") # Table 1, kdif = 3.2 d^-1 (assumed, ref 43)
     kel_nTeff <- fixed(0.2); label("nTeff elimination rate constant kel (1/day)") # Table 1, kel = 0.2 d^-1 (ref 42)
@@ -165,7 +153,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     K_pdl <- 478; label("Sensitivity of PD-L1 upregulation to dTeff count Kpdl (cells)") # Table 1, Kpdl = 478 cells (RSE 23%, estimated)
     kout_pdl1 <- fixed(1.0); label("PD-L1 upregulation rate constant kpdl (1/day)") # Table 1, kpdl = 1.0 d^-1 (assumed, ref 44)
     K_tcd <- fixed(0.2); label("Sensitivity of DC maturation to tumor cell death rate Ktcd (1/day)") # Table 1, Ktcd = 0.2 d^-1 (assumed, ref 17)
-    SR <- 30.5; label("Sensitivity of immune-suppressive cell accumulation to systemic antigen SR (unitless)") # Table 1, SR = 30.5 (RSE 12%, estimated)
+    ec50_antigen_suppressive_cell <- 30.5; label("Sensitivity of immune-suppressive cell accumulation to systemic antigen SR (unitless)") # Table 1, SR = 30.5 (RSE 12%, estimated)
 
     # ---- Radiotherapy linear-quadratic and DSB repair parameters (Table 1, Eq 8) ----
     radiosensitivity_linear <- 0.146; label("Linear component of radiation cell kill alpha (1/Gy)") # Table 1, alpha = 0.146 Gy^-1 (RSE 9%, estimated)
@@ -185,7 +173,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     # variance = 0.696^2 = 0.484416. Note Table 1 description prints a typo
     # 'Random effects on kLN', while the parameter symbol, Eq 21, Results, and
     # Fig S1C all assign the random effect to SL.
-    etalsl ~ 0.484416 # Table 1 Omega_SL = 0.696 SD (RSE 10%, Supplement Eq 21); variance = 0.696^2
+    etalec50_antigen_infiltration ~ 0.484416 # Table 1 Omega_SL = 0.696 SD (RSE 10%, Supplement Eq 21); variance = 0.696^2
 
     # ---- Combined residual error on total tumor volume (Table 1, Supplement Eq 22) ----
     addSd <- 21.2; label("Additive residual error SD on total tumor volume a (uL)") # Table 1, a = 21.2 uL (RSE 13%, estimated; Eq 22)
@@ -194,7 +182,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
 
   model({
     # Individual parameters
-    SL <- exp(lsl + etalsl) # Supplement Eq 21: SL(i) = SL * exp(eta_i)
+    SL <- exp(lec50_antigen_infiltration + etalec50_antigen_infiltration) # Supplement Eq 21: SL(i) = SL * exp(eta_i)
     vc <- exp(lvc)
     ka <- exp(lka)
     kel <- exp(lkel)
@@ -217,7 +205,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     Agsys <- DCm * tumor_vol # Eq 12 [uL]
     Cc <- central / vc # Plasma anti-PD-(L)1 mAb concentration [nM = nmol/L]
     PDL1_unbound <- pdl1 / (1 + Cc / kd) # Eq 17 [fraction]
-    ISC <- Agsys / (Agsys + SR) # Eq 20 [fraction, 0-1]
+    ISC <- Agsys / (Agsys + ec50_antigen_suppressive_cell) # Eq 20 [fraction, 0-1]
     IAR <- (1 - PDL1_unbound) * (1 - ISC) # Eq 18 [fraction, 0-1]
     PDL1_mfi <- pdl1 / max(1 - pdl1, 1e-6) # Eq 19: relative PD-L1 MFI observable
 
@@ -229,7 +217,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
       (e_kill * dTeff + kdeath) * tumor # Eq 9: dTV/dt
     d/dt(tumor_damaged) <- (radiosensitivity_linear * R_rt + kappa * dsb^2) * tumor -
       kdeath_tumor_damaged * tumor_damaged # Eq 5: dTVd/dt
-    d/dt(nTeff) <- kLN * Agsys / (Agsys + SL) +
+    d/dt(nTeff) <- kin_nTeff * Agsys / (Agsys + SL) +
       IAR * nTeff * (k_proliferation_nteff - k_nteff_dteff) -
       kel_nTeff * nTeff # Eq 13: dnTeff/dt
     d/dt(dTeff) <- IAR * nTeff * k_nteff_dteff - k_apop_teff * dTeff # Eq 14: ddTeff/dt
@@ -238,7 +226,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     d/dt(central) <- ka * depot - kel * central # Plasma mAb central
 
     # Initial conditions at Day 0 (tumor cell inoculation)
-    tumor(0) <- tv0
+    tumor(0) <- rbase_tumor
 
     # Observation and combined residual error model (Supplement Eq 22; Monolix combined1)
     tumor_vol ~ add(addSd) + prop(propSd) + combined1()

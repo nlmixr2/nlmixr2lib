@@ -13,5 +13,13 @@ former_names:
   now: lkon_fcrn
   models: 5
   step: one-meaning
+- name: lkon6
+  now: lkon_fcrn_ph6
+  models: 1
+  step: short-names
+- name: lkon7
+  now: lkon_fcrn_ph74
+  models: 1
+  step: short-names
 gloss: canonical drug-FcRn association rate constant, log-transformed and bare
 section: Paper-named mechanistic parameters

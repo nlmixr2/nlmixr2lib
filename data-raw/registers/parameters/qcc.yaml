@@ -21,5 +21,9 @@ former_names:
   now: qcc
   models: 2
   step: grandfathered-list
+- name: deb
+  now: qcc
+  models: 1
+  step: short-names
 gloss: canonical allometric cardiac-output constant
 section: Bare structural PK parameters

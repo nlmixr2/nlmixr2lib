@@ -36,7 +36,7 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
 
   paper_specific_compartments <- c("eclipse")
 
-  paper_specific_parameters <- c("fold_delta", "lI10", "lI20", "lk_eclipse_infected")
+  paper_specific_parameters <- c("fold_delta", "lk_eclipse_infected")
   units <- list(
     time = "day",
     dosing = "no dosing (simulation-only viral dynamics model; constant antiviral efficacy eps and infected-cell death multiplier fold_delta supplied as parameter overrides)",
@@ -108,9 +108,9 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
     # and S1-S4.
     ltarget0 <- fixed(log(4e8))
     label("Initial uninfected nasopharyngeal target cells T(0) (cells)")  # Methods 'A Mathematical Model for Viral Dynamics': T = 4e8; Figs 1-2 headers: T=400000000.0
-    lI10 <- fixed(log(0.5))
+    lrbase_eclipse <- fixed(log(0.5))
     label("Initial eclipse-phase infected cells I1(0) (cells)")  # Figs 1, 2, S1-S4 subplot headers: I1=0.5 (not stated in prose)
-    lI20 <- fixed(log(2))
+    lrbase_infected <- fixed(log(2))
     label("Initial productively infected cells I2(0) (cells)")  # Figs 1, 2, S1-S4 subplot headers: I2=2 (not stated in prose)
     lvirus0 <- fixed(log(1))
     label("Initial viral inoculum V(0); paper also simulates 1e3 and 1e6 (copies/mL)")  # Methods: V0 at {1^1, 10^3, 10^6} copies/mL; Figs 1-2 headers: V=1, 1000, 1000000
@@ -139,8 +139,8 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
   model({
     # Back-transform structural parameters
     target0 <- exp(ltarget0)
-    I10 <- exp(lI10)
-    I20 <- exp(lI20)
+    rbase_eclipse <- exp(lrbase_eclipse)
+    rbase_infected <- exp(lrbase_infected)
     virus0 <- exp(lvirus0)
     kinfect <- exp(lkinfect)
     k_eclipse_infected <- exp(lk_eclipse_infected)
@@ -158,8 +158,8 @@ Tarek_2020_hydroxychloroquine_qsp <- function() {
 
     # Initial conditions (Methods and Figs 1, 2, S1-S4 panel headers)
     target(0) <- target0
-    eclipse(0) <- I10
-    infected(0) <- I20
+    eclipse(0) <- rbase_eclipse
+    infected(0) <- rbase_infected
     virus(0) <- virus0
 
     # Derived observables: log10 viral load (with 1e-12 floor) and fraction of

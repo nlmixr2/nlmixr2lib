@@ -37,7 +37,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     "lrate_macrophage",
     "fni_iw_macrophage",
     "lrate_foamy",
-    "lkcas",
+    "lkdiffusion_caseum",
     "flys_cell",
     "ratio_cas1",
     "ratio_inner"
@@ -144,10 +144,10 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     # =====================================================================
     q_lung        <- fixed(840.6)  ; label("Lung blood flow rate Qlung (mL/h)")                     # Table S3 mouse blood flow rate = 840.6 mL/h
     sa_cells     <- fixed(500)    ; label("Surface area of lung cells SAcells (cm^2)")             # Table S3 mouse surface area lung cells = 500 cm^2
-    v_pb         <- fixed(0.0314) ; label("Volume of pulmonary blood VPB (mL)")                    # Table S3 mouse volume of pulmonary blood = 0.0314 mL
-    v_ew         <- fixed(0.0192) ; label("Volume of lung extracellular water VEW (mL)")           # Table S3 mouse volume of EW = 0.0192 mL
+    v_pulmonary_blood         <- fixed(0.0314) ; label("Volume of pulmonary blood VPB (mL)")                    # Table S3 mouse volume of pulmonary blood = 0.0314 mL
+    v_lung_extracellular_water         <- fixed(0.0192) ; label("Volume of lung extracellular water VEW (mL)")           # Table S3 mouse volume of EW = 0.0192 mL
     v_lysosome   <- fixed(0.0015) ; label("Volume of lung lysosomes VLYS (mL)")                    # Table S3 mouse volume of lysosomes = 0.0015 mL (1% of total lung volume)
-    v_iw         <- fixed(0.098)  ; label("Volume of lung intracellular water VIW (mL)")           # Table S3 mouse volume of IW = 0.098 mL
+    v_lung_intracellular_water         <- fixed(0.098)  ; label("Volume of lung intracellular water VIW (mL)")           # Table S3 mouse volume of IW = 0.098 mL
     ph_plasma    <- fixed(7.39)   ; label("Plasma pH (unitless)")                                  # Table S3 mouse pH_plasma = 7.39 (Iversen 2012)
     ph_ew        <- fixed(7.4)    ; label("Lung extracellular-water pH (unitless)")                # Table S3 mouse pH_EW = 7.4 (Simcyp 2023)
     ph_iw        <- fixed(7.36)   ; label("Lung intracellular-water pH (unitless)")                # Table S3 mouse pH_IW = 7.36 (Simcyp 2023)
@@ -200,7 +200,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     lrate_foamy <- log(5.78e3) ; label("Foamy-macrophage permeation rate constant rate_fmphi; log (1/h)")  # Table S13 rate_fmphi = 5.78E+3 1/h (RSE 25.6%)
     lkp_foamy   <- log(1.44e6) ; label("Lysosome:cytosol partition in foamy macrophages Kpfmphi; log (unitless)") # Table S13 Kpfmphi/(fuIW(fmphi)*fniIW(fmphi)) = 1.44E+6 (RSE 27.4%), with fuIW = fniIW = 1
     lkp_caseum  <- log(0.71)   ; label("Caseum-1 : outer-caseum partition KpCaseum (unitless)")  # Table S13 KpCaseum = 0.71 (RSE 29.5%)
-    lkcas       <- log(0.25)   ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")       # Table S13 kcas = 0.25 (RSE 18.9%)
+    lkdiffusion_caseum       <- log(0.25)   ; label("Anomalous-diffusion rate constant kcas; h^(h-1) (not stated)")       # Table S13 kcas = 0.25 (RSE 18.9%)
     h_caseum    <- 0.75        ; label("Heterogeneity exponent h of the fractal caseum diffusion (unitless)") # Table S13 h = 0.75 (RSE 6.69%); equation (S15) requires 0 <= h <= 1
 
     # Equation (S15) writes kcaseum(t) = kcas / (t + tau)^h, where tau is
@@ -251,7 +251,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     rate_foamy     <- exp(lrate_foamy)
     kp_foamy       <- exp(lkp_foamy)
     kp_caseum      <- exp(lkp_caseum)
-    kcas           <- exp(lkcas)
+    kdiffusion_caseum           <- exp(lkdiffusion_caseum)
 
     # -------------------------------------------------------------------
     # 2. Ionisation. Supporting Information gives the general four-term
@@ -288,9 +288,9 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     kewb <- (fu_plasma / fu_ew) * (x_ew / x_plasma)
 
     ps      <- perm_cells * sa_cells           # cm^3/h = mL/h
-    v_ew_eff <- (v_ew + v_pb / kewb) / fu_ew   # left-hand-side volume term of equation (S1)
-    v_iw_eff <- v_iw + kp_lysosome * v_lysosome # left-hand-side volume term of equation (S4)
-    f_iw    <- v_iw / (v_pb + v_ew + v_iw + v_lysosome)
+    v_ew_eff <- (v_lung_extracellular_water + v_pulmonary_blood / kewb) / fu_ew   # left-hand-side volume term of equation (S1)
+    v_iw_eff <- v_lung_intracellular_water + kp_lysosome * v_lysosome # left-hand-side volume term of equation (S4)
+    f_iw    <- v_lung_intracellular_water / (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water + v_lysosome)
     r_lys   <- flys_cell / f_iw                # the 0.078/fIW term of equations (S11)-(S12)
 
     cblood <- (central / vc) * bpr
@@ -333,7 +333,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     #    caseum1 / KpCaseum, and the effective volume factor (1 + ratio1/KpCaseum)
     #    divides the caseum1 derivative.
     # -------------------------------------------------------------------
-    kcaseum   <- kcas / (t + tdelay_caseum_onset)^h_caseum
+    kcaseum   <- kdiffusion_caseum / (t + tdelay_caseum_onset)^h_caseum
     x_foamy   <- (r_lys + 1) / (1 + kp_foamy * r_lys)
     vfac_cas1 <- 1 + ratio_cas1 / kp_caseum
 
@@ -359,9 +359,9 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     c_lung_pb  <- c_lung_ew / kewb                       # total pulmonary-blood concentration
     c_lysosome <- kp_lysosome * lung_iw                  # total lysosomal concentration
     # Total lung homogenate = amount in the whole tissue / total lung volume.
-    c_lung <- (c_lung_pb * v_pb + c_lung_ew * v_ew +
-               lung_iw * v_iw + c_lysosome * v_lysosome) /
-              (v_pb + v_ew + v_iw + v_lysosome)
+    c_lung <- (c_lung_pb * v_pulmonary_blood + c_lung_ew * v_lung_extracellular_water +
+               lung_iw * v_lung_intracellular_water + c_lysosome * v_lysosome) /
+              (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water + v_lysosome)
 
     c_lesion <- lesion                                   # total macrophage (cellular lesion)
     c_outer_caseum <- caseum1 / kp_caseum                # total foamy-macrophage (outer caseum)

@@ -98,7 +98,7 @@ Luu_2001_d4_human <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkwi", "lkwo", "lvweak", "lqf2qf1", "lvf2vf1", "fwb0", "DOSE")
+  paper_specific_parameters <- c("lvweak", "lqf2qf1", "lvf2vf1", "f_dose_blood_weakly_bound", "dose_d4")
 
   ini({
     # -------------------------------------------------------------------
@@ -118,18 +118,18 @@ Luu_2001_d4_human <- function() {
 
     lkel <- fixed(log(728)); label("Hepatic metabolism rate constant (1/h)") # Table 3 'kel' human = 728 /h (= 9 x (70/0.20)^0.75)
 
-    lkwi <- fixed(log(0.2)); label("Forward rate constant, weak plasma protein binding (1/h)") # Table 3 'kwi' = 0.2 /h
-    lkwo <- fixed(log(1.0)); label("Reverse rate constant, weak plasma protein binding (1/h)") # Table 3 'kwo' = 1.0 /h
+    lkon_plasma_protein_weak <- fixed(log(0.2)); label("Forward rate constant, weak plasma protein binding (1/h)") # Table 3 'kwi' = 0.2 /h
+    lkoff_plasma_protein_weak <- fixed(log(1.0)); label("Reverse rate constant, weak plasma protein binding (1/h)") # Table 3 'kwo' = 1.0 /h
 
     lvweak <- fixed(log(10.4)); label("Volume of weakly-bound plasma lipoprotein pool (mL)") # Table 3 'Vweak' human = 10.4 mL
 
     lqf2qf1 <- fixed(log(0.059)); label("Deep-fat exchange flow as a fraction of fat blood flow; Qf2/Qf1 (fraction)") # Table 3 'Qf2/Qf1' = 0.059
     lvf2vf1 <- fixed(log(0.73)); label("Deep-fat volume as a fraction of fat volume; Vf2/Vf1 (fraction)") # Table 3 'Vf2/Vf1' = 0.73
 
-    fwb0 <- fixed(0.008); label("Fraction of absorbed dose preloaded to weakly-bound blood at t=0 (unitless)") # Appendix: human weak-bound D4 initialised to 0.8% of delivered dose
+    f_dose_blood_weakly_bound <- fixed(0.008); label("Fraction of absorbed dose preloaded to weakly-bound blood at t=0 (unitless)") # Appendix: human weak-bound D4 initialised to 0.8% of delivered dose
 
     # Dosing inputs; overridden per scenario in the vignette via rxSolve.
-    DOSE <- fixed(11100); label("Net absorbed D4 dose delivered to the lung (ug)") # Appendix: 11.1 mg delivered to the body over the 1-h inhalation
+    dose_d4 <- fixed(11100); label("Net absorbed D4 dose delivered to the lung (ug)") # Appendix: 11.1 mg delivered to the body over the 1-h inhalation
     inhale_time <- fixed(1.0); label("Duration of the inhalation input (h)") # Utell 1998 1-h exposure
 
     # No residual-error model is reported for this deterministic PBPK.
@@ -149,8 +149,8 @@ Luu_2001_d4_human <- function() {
     pc_kidney <- exp(lpc_kidney)
     Hair <- exp(lpc_blood_air)
     kel <- exp(lkel)
-    kwi <- exp(lkwi)
-    kwo <- exp(lkwo)
+    kon_plasma_protein_weak <- exp(lkon_plasma_protein_weak)
+    koff_plasma_protein_weak <- exp(lkoff_plasma_protein_weak)
     Vweak <- exp(lvweak)
     Qf2Qf1 <- exp(lqf2qf1)
     Vf2Vf1 <- exp(lvf2vf1)
@@ -181,7 +181,7 @@ Luu_2001_d4_human <- function() {
     #    tissues receive D4 only via arterial perfusion (no IV forcing).
     # ===================================================================
     Cart <- Hair * Clung
-    input <- (t < inhale_time) * (DOSE / inhale_time)
+    input <- (t < inhale_time) * (dose_d4 / inhale_time)
 
     # ===================================================================
     # 3. Material-balance ODEs (Appendix), human (no strong binding).
@@ -199,13 +199,13 @@ Luu_2001_d4_human <- function() {
 
     d / dt(Cai) <-
       (Qr * Cr / Dr + Qf1 * Cf1 / Df1 + Ql * Cl / Dl + Qgi * Cgi / Dgi +
-        Qk * Ck / pc_kidney + kwo * Cwk - kwi * Cai - Qt * Cai) / Vblood
-    d / dt(Cwk) <- (kwi * Cai - kwo * Cwk) / Vweak
+        Qk * Ck / pc_kidney + koff_plasma_protein_weak * Cwk - kon_plasma_protein_weak * Cai - Qt * Cai) / Vblood
+    d / dt(Cwk) <- (kon_plasma_protein_weak * Cai - koff_plasma_protein_weak * Cwk) / Vweak
 
     d / dt(Mmet) <- kel * Cl * Vl
 
     # Weakly-bound blood is preloaded with 0.8% of the absorbed dose.
-    Cwk(0) <- fwb0 * DOSE / Vweak
+    Cwk(0) <- f_dose_blood_weakly_bound * dose_d4 / Vweak
 
     # ===================================================================
     # 4. Observations. Measured plasma radioactivity is total D4

@@ -67,10 +67,10 @@ str(readModelDb("Li_2026_PF06804103")()$population)
 | `etalslope_lam_haz` | 0.0205 | Table 2, omega2 log(alpha) |
 | `lp` | log(1.958e-5 1/h) | Table 3, ThetaKG |
 | `lkkill` | log(4.079e-5 1/h per ug/mL) | Table 3, ThetaKD |
-| `lres` | log(0.0015 1/h) | Table 3, Thetalambda |
+| `lkdecay_drug_effect` | log(0.0015 1/h) | Table 3, Thetalambda |
 | `cov_wt_p` | 5.097 | Table 3, ThetaKG-BWT |
 | `cov_tum_sld_p` | 4.536 | Table 3, ThetaKG-BSLD |
-| `etalp`, `etalkkill`, `etalres` | 2.04, 0.894, 1.31 | Table 3, omega2 |
+| `etalp`, `etalkkill`, `etalkdecay_drug_effect` | 2.04, 0.894, 1.31 | Table 3, omega2 |
 | `expSd_tumor_size` | 0.132 | Table 3, ThetaRes. Err (SD on the log scale) |
 | Two-compartment PK ODEs | n/a | Supporting Information S1, `$DES` DADT(1), DADT(2) |
 | Transit and effect compartments | n/a | S2 eq 1-2; S1 DADT(5), DADT(3) |
@@ -324,9 +324,9 @@ is a decrease of >= 30% from baseline at any on-study week up to the cut-off.
 The simulated tumor size is the individual prediction, without residual error.
 
 ```{r tumor-status}
-tumor_status <- function(res, n_levels) {
-  t_disc <- res$ev_t[, n_levels]
-  res$sim |>
+tumor_status <- function(kdecay_drug_effect, n_levels) {
+  t_disc <- kdecay_drug_effect$ev_t[, n_levels]
+  kdecay_drug_effect$sim |>
     filter(time %% 168 == 0) |>
     group_by(id) |>
     arrange(time, .by_group = TRUE) |>

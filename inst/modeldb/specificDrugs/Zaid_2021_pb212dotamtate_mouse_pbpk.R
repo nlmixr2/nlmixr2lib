@@ -73,7 +73,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
   # states are endosomes, urinary excretion is urine, and everything else is
   # tissue (tumour for the tumour).
   paper_specific_parameters <- c(
-    "fsc",
+    "sf_volume_red_cell",
     "k_recycling_endosome",
     "lrdens_kidney",
     "lrdens_liver",
@@ -232,7 +232,7 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     # ---- Mouse physiology (Table S1) ---------------------------------------
     bw              <- fixed(0.03)  ; label("Body weight of the standard mouse (kg)")         # Table S1, BW = 0.03
     hct             <- fixed(0.45)  ; label("Hematocrit (fraction)")                          # Table S1, H = 0.45
-    fsc             <- fixed(0.86)  ; label("Red-cell volume scaling factor (unitless)")                 # Table S1, f_sc = 0.86
+    sf_volume_red_cell             <- fixed(0.86)  ; label("Red-cell volume scaling factor (unitless)")                 # Table S1, f_sc = 0.86
     v_tumor      <- fixed(300e-6); label("Total tumour volume (L)")                        # Table S1, V_T,total = 300e-6
     vfrac_tumor_int <- fixed(0.4)   ; label("Tumour interstitial volume fraction (fraction)")            # Table S1, v_t,int = 0.4
     fvasc_tumor   <- fixed(0.1)   ; label("Tumour vascular volume fraction (fraction)")                # Table S1, v_t,v = 0.1
@@ -328,21 +328,21 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
 
     # ---- Vascular red-cell volumes --------------------------------------
     vr_tumor    <- fvasc_tumor * v_tumor * (hct / (1 - hct))   # as printed in Table S1
-    vr_kidney   <- fsc * 0.045 * v_kidney_total
-    vr_liver    <- fsc * 0.069 * v_liver_total
-    vr_spleen   <- fsc * 0.099 * v_spleen_total
-    vr_pancreas <- fsc * 0.045 * v_pancreas_total
-    vr_gi       <- fsc * 0.01 * v_gi_total
-    vr_adrenal  <- fsc * 0.03 * hct * v_adrenal_total
-    vr_lung     <- fsc * 0.118 * v_lung_total
-    vr_muscle   <- fsc * 0.018 * v_muscle_total
-    vr_skin     <- fsc * 0.031 * v_skin_total
-    vr_heart    <- fsc * 0.032 * v_heart_total
-    vr_brain    <- fsc * 0.018 * v_brain_total
-    vr_bone     <- fsc * 0.01 * hct * v_bone_total
-    vr_fat      <- fsc * 0.008 * v_fat_total
-    vr_art      <- fsc * (0.06 * vp + 0.045 * vp)
-    vr_ven      <- fsc * (0.18 * vp + 0.045 * vp)
+    vr_kidney   <- sf_volume_red_cell * 0.045 * v_kidney_total
+    vr_liver    <- sf_volume_red_cell * 0.069 * v_liver_total
+    vr_spleen   <- sf_volume_red_cell * 0.099 * v_spleen_total
+    vr_pancreas <- sf_volume_red_cell * 0.045 * v_pancreas_total
+    vr_gi       <- sf_volume_red_cell * 0.01 * v_gi_total
+    vr_adrenal  <- sf_volume_red_cell * 0.03 * hct * v_adrenal_total
+    vr_lung     <- sf_volume_red_cell * 0.118 * v_lung_total
+    vr_muscle   <- sf_volume_red_cell * 0.018 * v_muscle_total
+    vr_skin     <- sf_volume_red_cell * 0.031 * v_skin_total
+    vr_heart    <- sf_volume_red_cell * 0.032 * v_heart_total
+    vr_brain    <- sf_volume_red_cell * 0.018 * v_brain_total
+    vr_bone     <- sf_volume_red_cell * 0.01 * hct * v_bone_total
+    vr_fat      <- sf_volume_red_cell * 0.008 * v_fat_total
+    vr_art      <- sf_volume_red_cell * (0.06 * vp + 0.045 * vp)
+    vr_ven      <- sf_volume_red_cell * (0.18 * vp + 0.045 * vp)
     # Remainder red cells: total red-cell volume less every tissue except
     # the tumour (rat Table A1 definition; the blood pools are not
     # subtracted -- see vignette).

@@ -98,7 +98,7 @@ Stringer_2015_pioglitazone <- function() {
     notes = "Baseline demographics from Stringer 2015 Table 1. No PK data collected. The primary safety / tolerability results of the parent cardiovascular-outcome study are reported in the companion publications (Stringer 2015 refs 21, 22)."
   )
 
-  paper_specific_parameters <- c("lkinz", "c_exp", "fpgdp", "dpind", "sex_effect_fpg")
+  paper_specific_parameters <- c("c_exp", "fpgdp", "dpind", "sex_effect_fpg")
 
   ini({
     # ---- FPG structural parameters (Stringer 2015 Table 2) ----
@@ -112,7 +112,7 @@ Stringer_2015_pioglitazone <- function() {
     # (see the vignette 'Assumptions and deviations' section).
     lrbase_hba1c <- log(7.83); label("Typical baseline HbA1c (%)")  # Table 2 BSL HbA1c = 7.83
     lkout_hba1c  <- log(0.072); label("First-order HbA1c elimination rate constant KoutH (1/day)")  # Table 2 KoutH = 0.072 days^-1
-    lkinz        <- log(0.28); label("Log zero-order FPG-independent input rate KinZ to HbA1c (%/day)")  # Table 2 K in ZT = 0.28 days^-1
+    lkin_hba1c_fpg_independent        <- log(0.28); label("Log zero-order FPG-independent input rate KinZ to HbA1c (%/day)")  # Table 2 K in ZT = 0.28 days^-1
     c_exp        <- 1.91; label("Power exponent on FPG in HbA1c production (unitless)")  # Table 2 c = 1.91
 
     # ---- Drug effect model (Stringer 2015 Eq. 5; Table 2) ----
@@ -175,7 +175,7 @@ Stringer_2015_pioglitazone <- function() {
     # ---- Rate constants ----
     kout_fpg   <- exp(lkout_fpg)
     kout_hba1c <- exp(lkout_hba1c)
-    kinz       <- exp(lkinz)
+    kin_hba1c_fpg_independent       <- exp(lkin_hba1c_fpg_independent)
 
     # ---- Derive KinH from HbA1c steady state at t = 0, no drug, no disease progression:
     # 0 = KinZ + KinH * BSL_FPG^c - KoutH * BSL_HbA1c
@@ -183,7 +183,7 @@ Stringer_2015_pioglitazone <- function() {
     # (Stringer 2015 Table 2 does not report KinH directly; it is back-calculated per subject
     # so each subject's HbA1c initial condition matches its cascading indirect-response steady
     # state given the correlated (BSL_FPG_i, BSL_HbA1c_i) draw.)
-    kinh_i <- (kout_hba1c * rbase_hba1c_i - kinz) / (rbase_fpg_i^c_exp)
+    kinh_i <- (kout_hba1c * rbase_hba1c_i - kin_hba1c_fpg_independent) / (rbase_fpg_i^c_exp)
 
     # ---- FPG zero-order production with proportional disease progression (Eq. 1) ----
     kingdp <- rbase_fpg_i * kout_fpg * (1 + fpgdp_i_day * t)
@@ -192,7 +192,7 @@ Stringer_2015_pioglitazone <- function() {
     def_effect <- emax_i * t / (et50_i + t + 1e-10)
 
     # ---- FPG-independent zero-order input to HbA1c with linear-in-time DP (Eq. 4) ----
-    fpgind <- kinz * (1 + dpind_day * t)
+    fpgind <- kin_hba1c_fpg_independent * (1 + dpind_day * t)
 
     # ---- ODEs (Eqs. 2 and 3) ----
     d/dt(fpg)   <- kingdp - kout_fpg * (1 + def_effect) * fpg

@@ -35,11 +35,7 @@ Nijstad_2022_dexamethasone_aprepitant <- function() {
     concentration = "mg/L"
   )
 
-  paper_specific_parameters <- c(
-    "lkinh",
-    "lkreac",
-    "cov_susp_mat_aprepitant"
-  )
+  paper_specific_parameters <- c("lkreac")
 
   compartmentData <- list(
     depot = list(analyte = "dexamethasone", units = "mg", specimen = "administration site", verified = TRUE),
@@ -136,7 +132,7 @@ Nijstad_2022_dexamethasone_aprepitant <- function() {
     lka <- fixed(log(1.5)); label("Dexamethasone absorption rate constant ka (1/h)") # Results 'ka was fixed to 1.5 h-1' (refs 36, 37)
 
     # --- CYP3A4 enzyme-turnover DDI driven by aprepitant (Table 3) ---
-    lkinh <- log(0.906); label("Enzyme inactivation rate constant per aprepitant concentration kinh (L/(mg*h))") # Table 3 'kinh' 0.906 (95% CI 0.704-1.200); printed 'L/ug*h', applied to aprepitant in mg/L (see model file notes)
+    lslope_kinact_aprepitant <- log(0.906); label("Enzyme inactivation rate constant per aprepitant concentration kinh (L/(mg*h))") # Table 3 'kinh' 0.906 (95% CI 0.704-1.200); printed 'L/ug*h', applied to aprepitant in mg/L (see model file notes)
     lkreac <- log(1.30); label("Enzyme reactivation rate constant kreac (1/h)") # Table 3 'kreact' 1.30 (95% CI 0.888-1.90)
 
     # --- Allometric exponents (a priori fixed, West 1997 ref 26) ---
@@ -199,7 +195,7 @@ Nijstad_2022_dexamethasone_aprepitant <- function() {
     ktr <- 4 / mat_aprepitant
 
     # CYP3A4 enzyme-turnover DDI rate constants
-    kinh <- exp(lkinh)
+    slope_kinact_aprepitant <- exp(lslope_kinact_aprepitant)
     kreac <- exp(lkreac)
 
     # Aprepitant central concentration driving the enzyme inhibition (mg/L)
@@ -222,7 +218,7 @@ Nijstad_2022_dexamethasone_aprepitant <- function() {
     # conserved), so the published two-state active/inactive pair collapses to a
     # single conserved state. Aprepitant drives active -> inactive; first-order
     # reactivation restores it.
-    d/dt(enzyme_3a4) <- -kinh * Cc_aprepitant * enzyme_3a4 + kreac * (1 - enzyme_3a4)
+    d/dt(enzyme_3a4) <- -slope_kinact_aprepitant * Cc_aprepitant * enzyme_3a4 + kreac * (1 - enzyme_3a4)
     enzyme_3a4(0) <- 1
 
     # Dexamethasone two-compartment disposition; clearance scaled by the active

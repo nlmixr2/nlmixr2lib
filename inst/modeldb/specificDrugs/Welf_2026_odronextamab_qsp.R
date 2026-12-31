@@ -60,8 +60,7 @@ Welf_2026_odronextamab_qsp <- function() {
     "fcd8_blood",
     "fcd8_bm",
     "fcd8_ln",
-    "fil6",
-    "koff_cd20",
+    "f_il6_tissue_to_serum",
     "lbcell_blood0",
     "lcs_mac0",
     "lcs_tcell0",
@@ -71,10 +70,9 @@ Welf_2026_odronextamab_qsp <- function() {
     "lmt_mac",
     "lncd20",
     "lresist",
-    "lspd0",
     "ltcell_blood0",
     "maxtumor",
-    "ncd3",
+    "cd3_per_cell",
     "ratio_b_bm",
     "ratio_b_ln",
     "ratio_t_bm",
@@ -244,7 +242,7 @@ Welf_2026_odronextamab_qsp <- function() {
     kdeg_synapse <- fixed(0.05) ; label("Target-mediated degradation of trimolecular synapse (1/day)") # Table S1 kdeg,S
 
     # --- Receptor numbers (CD3 fixed Table S1; CD20 sampled Table S2) -----
-    ncd3  <- fixed(100000) ; label("CD3 molecules per T cell (molecules/cell)")             # Table S1 NCD3
+    cd3_per_cell  <- fixed(100000) ; label("CD3 molecules per T cell (molecules/cell)")             # Table S1 NCD3
     lncd20 <- log(394684)  ; label("CD20 molecules per malignant B cell (molecules/cell)")  # Table S2 NCD20, 133-VP mean (range 3500-679000)
 
     # --- Fixed biodistribution and tissue cell ratios (Table S1) ----------
@@ -287,10 +285,10 @@ Welf_2026_odronextamab_qsp <- function() {
     lcs_mac0     <- log(4771228); label("Initial IL-6 store in macrophages (pg/mL)")          # Table S2 CS_M0, 133-VP mean (range 1e4-1e7)
     lbcell_blood0 <- log(128)   ; label("Baseline blood B-cell count (cells/uL)")             # Table S2 BB0, 133-VP mean (exponential, range 0-4000)
     ltcell_blood0 <- log(680)   ; label("Baseline blood T-cell count (cells/uL)")             # Table S2 TB0, 133-VP mean (log-normal, range 0-8000)
-    lspd0        <- log(3663)   ; label("Baseline tumor burden SPD (cm^2)")                   # Table S2 SPD0, 133-VP mean (log-normal, range 0-5e4)
+    lrbase_tumor_burden        <- log(3663)   ; label("Baseline tumor burden SPD (cm^2)")                   # Table S2 SPD0, 133-VP mean (log-normal, range 0-5e4)
 
     # --- Fixed IL-6 serum read-out geometry (Table S1 / Data S1) ----------
-    fil6   <- fixed(0.3)   ; label("Fraction of tissue IL-6 reaching the central serum read-out (fraction)")  # Table S1 fIL6
+    f_il6_tissue_to_serum   <- fixed(0.3)   ; label("Fraction of tissue IL-6 reaching the central serum read-out (fraction)")  # Table S1 fIL6
     v_lymph_node    <- fixed(0.2702); label("Lymph node volume (L)")                                   # Table S1 VLN
     v_bone_marrow    <- fixed(1.75)  ; label("Bone marrow volume (L)")                                   # Table S1 VBM
     v_blood <- fixed(5)     ; label("Blood volume (L)")                                          # Data S1 VBlood
@@ -341,7 +339,7 @@ Welf_2026_odronextamab_qsp <- function() {
     cs_mac0      <- exp(lcs_mac0)
     bcell_blood0 <- exp(lbcell_blood0)
     tcell_blood0 <- exp(ltcell_blood0)
-    spd0         <- exp(lspd0)
+    rbase_tumor_burden         <- exp(lrbase_tumor_burden)
 
     # Micro-constants (concentration-based two-compartment PK)
     kel <- cl / vc
@@ -357,11 +355,11 @@ Welf_2026_odronextamab_qsp <- function() {
     #    dynamic states. Tissue T-cell counts scale by the fixed ratios.
     # ================================================================
     ag_cd20_blood <- ncd20 * bcell_blood * cell_to_pm
-    ag_cd3_blood  <- ncd3 * tcell_blood0 * cell_to_pm
+    ag_cd3_blood  <- cd3_per_cell * tcell_blood0 * cell_to_pm
     ag_cd20_ln    <- ncd20 * bcell_ln * cell_to_pm
-    ag_cd3_ln     <- ncd3 * tcell_blood0 * ratio_t_ln * cell_to_pm
+    ag_cd3_ln     <- cd3_per_cell * tcell_blood0 * ratio_t_ln * cell_to_pm
     ag_cd20_bm    <- ncd20 * bcell_bm * cell_to_pm
-    ag_cd3_bm     <- ncd3 * tcell_blood0 * ratio_t_bm * cell_to_pm
+    ag_cd3_bm     <- cd3_per_cell * tcell_blood0 * ratio_t_bm * cell_to_pm
 
     # Time-dependent T-cell resistance factor. The MATLAB solve restarts each
     # dosing interval with a `clock` offset so the argument is the time since
@@ -502,7 +500,7 @@ Welf_2026_odronextamab_qsp <- function() {
     # Lymph-node B cells: tumor cells (2e8 cells/mL x SPD x 10 mm thickness)
     # plus circulating B cells scaled by the tissue ratio, per total LN volume
     # (tumor volume + 0.2702 L healthy lymph node, both in uL).
-    bcell_ln(0) <- (2e6 * spd0 + bcell_floor * ratio_b_ln) / (10 * spd0 + 270200)
+    bcell_ln(0) <- (2e6 * rbase_tumor_burden + bcell_floor * ratio_b_ln) / (10 * rbase_tumor_burden + 270200)
     drug_cd20_ln(0) <- 0
     drug_cd3_ln(0) <- 0
     synapse_ln(0) <- 0
@@ -525,7 +523,7 @@ Welf_2026_odronextamab_qsp <- function() {
     Cc <- central # odronextamab serum concentration (pM)
     # Serum IL-6 read-out: blood IL-6 plus a fraction of the tissue IL-6
     # amounts returned to the central blood volume (Data S1).
-    il6Serum <- il6_blood + fil6 * (il6_ln * v_lymph_node + il6_bm * v_bone_marrow) / v_blood # pg/mL = ng/L
+    il6Serum <- il6_blood + f_il6_tissue_to_serum * (il6_ln * v_lymph_node + il6_bm * v_bone_marrow) / v_blood # pg/mL = ng/L
     tumorLN <- bcell_ln # lymph-node B-cell (tumor) burden (cells/uL)
 
     Cc ~ prop(propSd)

@@ -99,7 +99,7 @@ trace_tbl <- tibble::tribble(
   "T50", "ec50_transition", "0.47", "0.47", "ug/mL", "Table 3, Eqs 2-3, Methods prose*",
   "A50", "a50", "0.13", "0.13", "ug/mL", "Table 3, Eqs 2, 4, Methods prose*",
   "H0 (A0 = 2 ug/mL)", "bact_rod0", "0.23", "0.22", "OD", "Table 4 (0.17 at A0 = 0 in Eq 10)",
-  "N(0)", "n0", "fixed(1)", "fixed(1)", "fraction", "Eq 6 (by definition)",
+  "N(0)", "rbase_nutrient", "fixed(1)", "fixed(1)", "fraction", "Eq 6 (by definition)",
   "dH/dt", "d/dt(bact_rod)", "ODE", "ODE", "OD/min", "Eq 2",
   "dS/dt", "d/dt(bact_spherical)", "ODE", "ODE", "OD/min", "Eq 3",
   "dA/dt", "d/dt(meropenem)", "ODE", "ODE", "ug/(mL*min)", "Eq 4",
@@ -189,7 +189,7 @@ stopifnot(max(abs(s_zero$nutrient - 1)) < 1e-12)
 
 # 2. Pure natural rod death (N0 = 0, A0 = 0): H(t) = H0 * exp(-phi_rod * t)
 t_check <- seq(0, 5000, by = 250)
-s_death <- solve_arm(mod_elim, a0 = 0, times = t_check, params = c(n0 = 0, bact_rod0 = 0.23))
+s_death <- solve_arm(mod_elim, a0 = 0, times = t_check, params = c(rbase_nutrient = 0, bact_rod0 = 0.23))
 h_exact <- 0.23 * exp(-7.8e-6 * t_check)
 death_rel_err <- max(abs(s_death$bact_rod / h_exact - 1))
 stopifnot(death_rel_err < 1e-8)
@@ -205,7 +205,7 @@ s_cons <- solve_arm(
   mod_elim,
   a0 = 2,
   times = seq(0, 2000, by = 100),
-  params = c(n0 = 0, kdeath_bact_rod = 0, kdeath_bact_spherical = 0, kkill_max_meropenem = 0, bact_rod0 = 0.23)
+  params = c(rbase_nutrient = 0, kdeath_bact_rod = 0, kdeath_bact_spherical = 0, kkill_max_meropenem = 0, bact_rod0 = 0.23)
 )
 cons_err <- max(abs((s_cons$bact_rod + s_cons$bact_spherical) - 0.23))
 stopifnot(cons_err < 1e-9)

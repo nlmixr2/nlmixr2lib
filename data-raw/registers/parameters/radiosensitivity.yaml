@@ -37,5 +37,21 @@ former_names:
   now: lradiosensitivity_quadratic
   models: 1
   step: greek-letters
+- name: la_c
+  now: lradiosensitivity_linear_cancer
+  models: 1
+  step: short-names
+- name: la_im
+  now: lradiosensitivity_linear_immune
+  models: 1
+  step: short-names
+- name: lb_c
+  now: lradiosensitivity_quadratic_cancer
+  models: 1
+  step: short-names
+- name: lb_im
+  now: lradiosensitivity_quadratic_immune
+  models: 1
+  step: short-names
 gloss: canonical linear-quadratic radiosensitivity coefficients
 section: Paper-named mechanistic parameters

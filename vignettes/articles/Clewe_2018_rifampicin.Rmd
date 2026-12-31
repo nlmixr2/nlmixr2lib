@@ -73,8 +73,8 @@ $THETA initial values are the operating final estimates for this scenario.
 | `kgrow`              | THETA(1) FIX | 0.796 1/day                       | Fast-subpopulation exponential growth-rate |
 | `kfslin`          | THETA(2)/100 FIX | 0.00166 1/day^2               | Time-dependent F-to-S transfer slope (KFS = kfslin * t) |
 | `k_fbugs_nbugs`             | THETA(3)/1e6 FIX | 8.97e-7 1/day                 | F-to-N transfer rate |
-| `ksf`             | THETA(4)/10 FIX  | 0.0145 1/day                  | S-to-F transfer rate |
-| `ksn`             | THETA(5) FIX     | 0.186 1/day                   | S-to-N transfer rate |
+| `k_sbugs_fbugs`             | THETA(4)/10 FIX  | 0.0145 1/day                  | S-to-F transfer rate |
+| `k_sbugs_nbugs`             | THETA(5) FIX     | 0.186 1/day                   | S-to-N transfer rate |
 | `kns`             | THETA(6)/100 FIX | 0.00123 1/day                 | N-to-S transfer rate |
 | `rbase_fbugs`              | THETA(7)*1000 FIX | 209,000 CFU/mL               | Initial fast-subpopulation count |
 | `rbase_sbugs`              | THETA(8)*1000 FIX | 324,000 CFU/mL               | Initial slow-subpopulation count |
@@ -95,11 +95,11 @@ $THETA initial values are the operating final estimates for this scenario.
 | `rfggam`          | THETA(23) FIX    | 2.802                         | RIF growth-inhibition Hill exponent |
 | `rsdemax`         | THETA(24) FIX    | 1.792 1/day                   | RIF Emax on Sbugs |
 | `rsdec50`         | THETA(25) FIX    | 0.0113 mg/L                   | RIF EC50 on Sbugs |
-| `rndk`            | THETA(26) FIX    | 3.286 (mg/L * day)^-1         | RIF first-order kill on Nbugs |
+| `kkill_nbugs_rifampicin`            | THETA(26) FIX    | 3.286 (mg/L * day)^-1         | RIF first-order kill on Nbugs |
 | `efdemax`         | THETA(27) FIX    | 2.207 (ratio)                 | EMB Emax on Fbugs (relative to hfdemax) |
 | `efdec50`         | THETA(28) FIX    | 0.860 mg/L                    | EMB EC50 on Fbugs |
 | `efdgam`          | THETA(29) FIX    | 2.458                         | EMB Hill exponent on Fbugs |
-| `esdk`            | THETA(30) FIX    | 4.388 (mg/L * day)^-1         | EMB first-order kill on Sbugs |
+| `kkill_sbugs_ethambutol`            | THETA(30) FIX    | 4.388 (mg/L * day)^-1         | EMB first-order kill on Sbugs |
 | `fdirh`           | THETA(31)        | -0.683                        | GPDI: RIF -> INH-FD EC50 shift |
 | `fdihr`           | THETA(32) FIX    | 0                             | GPDI: INH -> RIF-FD EC50 shift |
 | `sdirh`           | THETA(33)        | 1.529                         | GPDI: RIF -> INH-SD EC50 shift |

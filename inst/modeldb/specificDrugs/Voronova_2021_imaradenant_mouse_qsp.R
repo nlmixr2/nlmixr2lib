@@ -53,16 +53,17 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
 
   paper_specific_parameters <- c(
     "lr_tumor",
-    "lsl",
     "ag_norm",
     "kpdl1",
     "kto_ado",
-    "lvado",
+    "lconc_adenosine_tumor_max",
     "cd73_block",
     "isc_block",
     "vacc_boost",
     "act_boost",
-    "lkln"
+    "cov_study_civ226_ec50_antigen_tcell_naive_infiltration",
+    "cov_study_civ227_ec50_antigen_tcell_naive_infiltration",
+    "cov_study_civ258_ec50_antigen_tcell_naive_infiltration"
   )
 
   units <- list(
@@ -256,11 +257,11 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     kel_tn <- fixed(0.2); label("Naive effector T-cell elimination rate constant, taken from Kosinsky 2018 (1/day)")  # A2A_clean_tv_sim.txt kel = 0.2; Table S2 0.2 d-1
     k_apop_tcell_ctl <- fixed(2.0); label("Cytotoxic effector T-cell apoptosis rate constant, taken from Kosinsky 2018 (1/day)")  # A2A_clean_tv_sim.txt kapo = 2.0; Table S2 2.0 d-1
     kkill_tcell_ctl <- fixed(0.001); label("Tumor cell kill rate per cytotoxic effector T-cell, taken from Kosinsky 2018 (1/(day*cell))")  # populationParameters.txt beff_pop = 0.001; Table S2 0.001
-    lkln <- log(209.674023531827); label("Maximal influx rate of naive effector T cells (cells/day)")  # populationParameters.txt kLn_pop = 209.674 (RSE 5.47%; Table S2 prints 210)
-    lsl <- log(4.55575391256157); label("Antigen sensitivity of naive T-cell tumor infiltration in CIV151 reference study (uL/day)")  # populationParameters.txt sL_pop = 4.555754 (RSE 24.3%; Table S2 prints 4.56)
-    cov_study_civ226_sl <- -0.737482483434612; label("Log-scale study CIV226 (CT26) effect on sL (unitless)")  # populationParameters.txt beta_sL_Study_CIV226 = -0.737482 (RSE 15.8%; Table S2 -0.737)
-    cov_study_civ227_sl <- -0.747030668928987; label("Log-scale study CIV227 (MC38) effect on sL (unitless)")  # populationParameters.txt beta_sL_Study_CIV227 = -0.747031 (RSE 15.2%; Table S2 -0.747)
-    cov_study_civ258_sl <- 0.261260213403196; label("Log-scale study CIV258 (MCA205) effect on sL (unitless)")  # populationParameters.txt beta_sL_Study_CIV258 = 0.261260 (RSE 31.5%; Table S2 0.261)
+    lkin_max_tcell_naive <- log(209.674023531827); label("Maximal influx rate of naive effector T cells (cells/day)")  # populationParameters.txt kLn_pop = 209.674 (RSE 5.47%; Table S2 prints 210)
+    lec50_antigen_tcell_naive_infiltration <- log(4.55575391256157); label("Antigen sensitivity of naive T-cell tumor infiltration in CIV151 reference study (uL/day)")  # populationParameters.txt sL_pop = 4.555754 (RSE 24.3%; Table S2 prints 4.56)
+    cov_study_civ226_ec50_antigen_tcell_naive_infiltration <- -0.737482483434612; label("Log-scale study CIV226 (CT26) effect on sL (unitless)")  # populationParameters.txt beta_sL_Study_CIV226 = -0.737482 (RSE 15.8%; Table S2 -0.737)
+    cov_study_civ227_ec50_antigen_tcell_naive_infiltration <- -0.747030668928987; label("Log-scale study CIV227 (MC38) effect on sL (unitless)")  # populationParameters.txt beta_sL_Study_CIV227 = -0.747031 (RSE 15.2%; Table S2 -0.747)
+    cov_study_civ258_ec50_antigen_tcell_naive_infiltration <- 0.261260213403196; label("Log-scale study CIV258 (MCA205) effect on sL (unitless)")  # populationParameters.txt beta_sL_Study_CIV258 = 0.261260 (RSE 31.5%; Table S2 0.261)
     ag_norm <- fixed(1); label("Control multiplier for systemic tumor antigen supply (unitless)")  # A2A_clean_tv_sim.txt Ag_fl = 1; Table S2 Ag_norm = 1
 
     # ------------------------------------------------------------------
@@ -269,17 +270,17 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     kpdl1 <- fixed(1.0); label("PD-L1 expression turnover rate constant, taken from Kosinsky 2018 (1/day)")  # Table S2 kpdl = 1.0 d-1; A2A_clean_tv_sim.txt unit rate in ddt_PDL1
     lkp_pdl1 <- log(1279.91714283438); label("Cytotoxic effector T-cell count for half-maximal PD-L1 induction (cells)")  # populationParameters.txt Kp_pop = 1279.917 (RSE 32.5%; Table S2 prints initial estimate 478)
     kto_ado <- fixed(1.0); label("Apparent intratumoral adenosine turnover rate constant, assumed (1/day)")  # Table S2 kado = 1 d-1; A2A_clean_tv_sim.txt km_to = 1
-    lvado <- fixed(log(100000)); label("Maximal intratumoral adenosine concentration in CT26 reference model (nM)")  # populationParameters.txt Vado_pop = 100000 nM (Table S2 100 uM)
-    cov_tumtp_mc38_vado <- fixed(-0.5); label("Log-scale MC38 tumor-model effect on maximal adenosine concentration (unitless)")  # populationParameters.txt beta_Vado_Model_MC38 = -0.5; Table S2 -0.5
-    cov_tumtp_mca205_vado <- fixed(-3); label("Log-scale MCA205 tumor-model effect on maximal adenosine concentration (unitless)")  # populationParameters.txt beta_Vado_Model_MCA205 = -3; Table S2 -3
+    lconc_adenosine_tumor_max <- fixed(log(100000)); label("Maximal intratumoral adenosine concentration in CT26 reference model (nM)")  # populationParameters.txt Vado_pop = 100000 nM (Table S2 100 uM)
+    cov_tumtp_mc38_conc_adenosine_tumor_max <- fixed(-0.5); label("Log-scale MC38 tumor-model effect on maximal adenosine concentration (unitless)")  # populationParameters.txt beta_Vado_Model_MC38 = -0.5; Table S2 -0.5
+    cov_tumtp_mca205_conc_adenosine_tumor_max <- fixed(-3); label("Log-scale MCA205 tumor-model effect on maximal adenosine concentration (unitless)")  # populationParameters.txt beta_Vado_Model_MCA205 = -3; Table S2 -3
     tumor_volume50_adenosine <- fixed(80); label("Tumor volume for half-maximal intratumoral adenosine accumulation (uL)")  # populationParameters.txt Kado_pop = 80 uL (omitted from Table S2; run01_finalref.mlxtran FIXED)
     sf_adenosine <- fixed(1); label("Scaling factor from total intratumoral to effective extracellular adenosine (unitless)")  # populationParameters.txt sCf_pop = 1; Table S2 scF_Ado = 1
     kd_ado <- fixed(1182); label("Adenosine dissociation constant for A2AR (nM)")  # A2A_clean_tv_sim.txt Kd_ado = 1182 nM (Table S2 1.182 uM)
     vmax_supr <- fixed(0.7); label("Maximal adenosine/A2AR-mediated immune suppression (unitless)")  # A2A_clean_tv_sim.txt Vmax_supr = 0.7 (Table S2 prints Fmax_A2Rs = 1)
     lic50_a2ar <- log(1.82315256991075); label("A2AR occupancy for half-maximal adenosine-mediated immune suppression (unitless)")  # populationParameters.txt IC50_pop = 1.823153 (RSE 39.3%; omitted from Table S2)
-    lsr <- log(57.0519720073586); label("Antigen sensitivity of immunosuppressive cell infiltration in CT26 reference model (uL/day)")  # populationParameters.txt sR_pop = 57.05197 (RSE 38.5%; Table S2 prints 57.1)
-    cov_tumtp_mc38_sr <- -0.155518400669642; label("Log-scale MC38 tumor-model effect on sR (unitless)")  # populationParameters.txt beta_sR_Model_MC38 = -0.155518 (RSE 53.8%; Table S2 -0.156)
-    cov_tumtp_mca205_sr <- 0.530815811383967; label("Log-scale MCA205 tumor-model effect on sR (unitless)")  # populationParameters.txt beta_sR_Model_MCA205 = 0.530816 (RSE 15.6%; Table S2 0.531)
+    lec50_antigen_immunosuppressive_infiltration <- log(57.0519720073586); label("Antigen sensitivity of immunosuppressive cell infiltration in CT26 reference model (uL/day)")  # populationParameters.txt sR_pop = 57.05197 (RSE 38.5%; Table S2 prints 57.1)
+    cov_tumtp_mc38_ec50_antigen_immunosuppressive_infiltration <- -0.155518400669642; label("Log-scale MC38 tumor-model effect on sR (unitless)")  # populationParameters.txt beta_sR_Model_MC38 = -0.155518 (RSE 53.8%; Table S2 -0.156)
+    cov_tumtp_mca205_ec50_antigen_immunosuppressive_infiltration <- 0.530815811383967; label("Log-scale MCA205 tumor-model effect on sR (unitless)")  # populationParameters.txt beta_sR_Model_MCA205 = 0.530816 (RSE 15.6%; Table S2 0.531)
 
     # ------------------------------------------------------------------
     # Optional post-day-7 virtual combination switches (A2A_clean_tv_sim.txt,
@@ -293,8 +294,8 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     # ------------------------------------------------------------------
     # Between-animal variability (Monolix omega reported as SD; squared here)
     # ------------------------------------------------------------------
-    etalsl ~ 0.103829755610885  # populationParameters.txt omega_sL = 0.322226 SD (RSE 7.47%; Table S2 0.322); variance = 0.322226249102547^2
-    etalsr ~ 0.0187241134021164 # populationParameters.txt omega_sR = 0.136836 SD (RSE 29.4%; Table S2 0.137); variance = 0.136836082237707^2
+    etalec50_antigen_tcell_naive_infiltration ~ 0.103829755610885  # populationParameters.txt omega_sL = 0.322226 SD (RSE 7.47%; Table S2 0.322); variance = 0.322226249102547^2
+    etalec50_antigen_immunosuppressive_infiltration ~ 0.0187241134021164 # populationParameters.txt omega_sR = 0.136836 SD (RSE 29.4%; Table S2 0.137); variance = 0.136836082237707^2
 
     # ------------------------------------------------------------------
     # Residual error on observed tumor volume
@@ -313,18 +314,18 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
 
     rbase_tumor <- exp(lrbase_tumor + cov_tumtp_mca205_rbase_tumor * TUMTP_MCA205)
     r_tumor <- exp(lr_tumor)
-    kln <- exp(lkln)
-    sl <- exp(
-      lsl +
-        cov_study_civ226_sl * STUDY_CIV226 +
-        cov_study_civ227_sl * STUDY_CIV227 +
-        cov_study_civ258_sl * STUDY_CIV258 +
-        etalsl
+    kin_max_tcell_naive <- exp(lkin_max_tcell_naive)
+    ec50_antigen_tcell_naive_infiltration <- exp(
+      lec50_antigen_tcell_naive_infiltration +
+        cov_study_civ226_ec50_antigen_tcell_naive_infiltration * STUDY_CIV226 +
+        cov_study_civ227_ec50_antigen_tcell_naive_infiltration * STUDY_CIV227 +
+        cov_study_civ258_ec50_antigen_tcell_naive_infiltration * STUDY_CIV258 +
+        etalec50_antigen_tcell_naive_infiltration
     )
     kp_pdl1 <- exp(lkp_pdl1)
-    vado <- exp(lvado + cov_tumtp_mc38_vado * TUMTP_MC38 + cov_tumtp_mca205_vado * TUMTP_MCA205)
+    conc_adenosine_tumor_max <- exp(lconc_adenosine_tumor_max + cov_tumtp_mc38_conc_adenosine_tumor_max * TUMTP_MC38 + cov_tumtp_mca205_conc_adenosine_tumor_max * TUMTP_MCA205)
     ic50_a2ar <- exp(lic50_a2ar)
-    sr <- exp(lsr + cov_tumtp_mc38_sr * TUMTP_MC38 + cov_tumtp_mca205_sr * TUMTP_MCA205 + etalsr)
+    ec50_antigen_immunosuppressive_infiltration <- exp(lec50_antigen_immunosuppressive_infiltration + cov_tumtp_mc38_ec50_antigen_immunosuppressive_infiltration * TUMTP_MC38 + cov_tumtp_mca205_ec50_antigen_immunosuppressive_infiltration * TUMTP_MCA205 + etalec50_antigen_immunosuppressive_infiltration)
 
     # 2. Micro-constants and drug disposition ODEs (Supplement Eqs 1-5; A2A_clean_tv_sim.txt)
     k12 <- q / vc
@@ -365,9 +366,9 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     tcd <- tkr * tumor
     ag <- tcd * (1 - ado_suppr) * ag_norm * (1 + vacc_boost * tr_fac)
     ag_norm_rate <- tkr * (1 - ado_suppr) * ag_norm * (1 + vacc_boost * tr_fac)
-    isc <- (ag / (ag + sr)) * (1 - isc_block * tr_fac)
+    isc <- (ag / (ag + ec50_antigen_immunosuppressive_infiltration)) * (1 - isc_block * tr_fac)
     iar <- (1 - pdl1_unbound) * (1 - isc) * (1 - ado_suppr)
-    tn_inf <- kln * ag / (ag + sl) * (1 + act_boost * tr_fac)
+    tn_inf <- kin_max_tcell_naive * ag / (ag + ec50_antigen_tcell_naive_infiltration) * (1 + act_boost * tr_fac)
     cd8_total <- tcell_ctl + tcell_naive
 
     # 6. Initial condition (only tumor volume is seeded; TME states start at 0)
@@ -378,7 +379,7 @@ Voronova_2021_imaradenant_mouse_qsp <- function() {
     d/dt(tcell_naive) <- tn_inf + iar * (kpro_tn - k_tcell_naive_tcell_ctl) * tcell_naive - kel_tn * tcell_naive
     d/dt(tcell_ctl) <- iar * k_tcell_naive_tcell_ctl * tcell_naive - k_apop_tcell_ctl * tcell_ctl
     d/dt(pdl1) <- kpdl1 * (tcell_ctl / (tcell_ctl + kp_pdl1) - pdl1)
-    d/dt(adenosine) <- kto_ado * (vado * tumor * (1 - cd73_block * tr_fac) / (tumor + tumor_volume50_adenosine) - adenosine)
+    d/dt(adenosine) <- kto_ado * (conc_adenosine_tumor_max * tumor * (1 - cd73_block * tr_fac) / (tumor + tumor_volume50_adenosine) - adenosine)
 
     # 8. Observation and residual error (Supplement Eq 23; run01_finalref.mlxtran)
     tumor ~ prop(propSd_tumor)

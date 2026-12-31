@@ -138,7 +138,7 @@ Han_2015_decitabine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("limp", "limk")
+  paper_specific_parameters <- c("lkrecovery_plt")
 
   ini({
     # ---------------------------------------------------------------------
@@ -186,8 +186,8 @@ Han_2015_decitabine <- function() {
     lslope_plt <- log(0.0656);    label("SLOPE_P: linear drug-effect slope on PC proliferation (L/mg)")           # Table 3
     lrbase_plt  <- log(49.2);      label("BASE_P: baseline platelet count at t=0 (10^9 cells/L)")                  # Table 3 (49200/mm^3 = 49.2 * 10^9/L)
     lpow_feedback_plt <- log(0.304);     label("GAMMA_P: feedback exponent on (BASE_P_t / circ_plt) (unitless)")         # Table 3
-    limp       <- log(55.0);      label("IMP: maximum platelet count recovery expected over cycles (10^9 cells/L)") # Table 3 (55000/mm^3)
-    limk       <- log(0.000530);  label("IMK: rate constant for asymptotic platelet count recovery (1/h)")         # Table 3
+    lemax_recovery_plt       <- log(55.0);      label("IMP: maximum platelet count recovery expected over cycles (10^9 cells/L)") # Table 3 (55000/mm^3)
+    lkrecovery_plt       <- log(0.000530);  label("IMK: rate constant for asymptotic platelet count recovery (1/h)")         # Table 3
 
     # ---------------------------------------------------------------------
     # IIV - Han 2015 Table 3, "Between-subject variability" columns
@@ -205,7 +205,7 @@ Han_2015_decitabine <- function() {
     etalpow_feedback_anc ~ 0.14430;  label("IIV variance on log-GAMMA_N (Table 3: 39.4% CV)")       # log(0.394^2 + 1) = 0.14430
     etalslope_plt ~ 0.06396;  label("IIV variance on log-SLOPE_P (Table 3: 25.7% CV)")       # log(0.257^2 + 1) = 0.06396
     etalrbase_plt  ~ log(1 + 1.05^2);  label("IIV variance on log-BASE_P (Table 3: 105% CV)")
-    etalimp       ~ log(1 + 0.783^2);  label("IIV variance on log-IMP (Table 3: 78.3% CV)")
+    etalemax_recovery_plt       ~ log(1 + 0.783^2);  label("IIV variance on log-IMP (Table 3: 78.3% CV)")
 
     # ---------------------------------------------------------------------
     # Residual error - Han 2015 Table 3, "Residual error" block. Reported
@@ -252,8 +252,8 @@ Han_2015_decitabine <- function() {
     slope_plt <- exp(lslope_plt + etalslope_plt)
     rbase_plt  <- exp(lrbase_plt  + etalrbase_plt)
     pow_feedback_plt <- exp(lpow_feedback_plt)
-    imp       <- exp(limp + etalimp)
-    imk       <- exp(limk)
+    emax_recovery_plt       <- exp(lemax_recovery_plt + etalemax_recovery_plt)
+    krecovery_plt       <- exp(lkrecovery_plt)
 
     # Time-dependent platelet baseline (Han 2015 second formula in
     # "Overall mixed-effect PK-PD analysis": BASE_P_t = BASE_P +
@@ -261,7 +261,7 @@ Han_2015_decitabine <- function() {
     # `t` for current simulation time. At t = 0, baseline_plt_t reduces
     # to base_plt, which is consistent with the per-subject initial
     # condition below.
-    baseline_plt_t <- rbase_plt + imp * (1 - exp(-imk * t))
+    baseline_plt_t <- rbase_plt + emax_recovery_plt * (1 - exp(-krecovery_plt * t))
 
     # --------------------------------------------------------------------
     # Concentration in central compartment. Doses are mg/m^2 (BSA-

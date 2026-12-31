@@ -129,5 +129,41 @@ former_names:
   now: tdelay_growth_skin
   models: 4
   step: greek-letters
+- name: lTinf
+  now: ltdelay_symptom_onset
+  models: 1
+  step: short-names
+- name: ltada
+  now: ltdelay_ada
+  models: 1
+  step: short-names
+- name: ltg
+  now: ltdelay_gallbladder_emptying
+  models: 1
+  step: short-names
+- name: ltgb
+  now: ltdelay_gallbladder_emptying
+  models: 1
+  step: short-names
+- name: ltgb1
+  now: ltdelay_gallbladder_emptying_early
+  models: 1
+  step: short-names
+- name: ltgb2
+  now: ltdelay_gallbladder_emptying_late
+  models: 1
+  step: short-names
+- name: lti
+  now: ltdelay_symptom_onset
+  models: 1
+  step: short-names
+- name: ltinc
+  now: ltdelay_symptom_onset
+  models: 4
+  step: short-names
+- name: tinc
+  now: tdelay_symptom_onset
+  models: 4
+  step: short-names
 gloss: canonical delay before a process starts
 section: Paper-named mechanistic parameters

@@ -13,6 +13,10 @@ former_names:
   now: amp_circadian_tsh
   models: 1
   step: grandfathered-list
+- name: lramp
+  now: lamp_ksyn_dht
+  models: 1
+  step: short-names
 gloss: canonical amplitude of a circadian cosine oscillation, log-transformed and
   bare
 section: Paper-named mechanistic parameters

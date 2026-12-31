@@ -21,8 +21,6 @@ Schindler_2017_sunitinib_fatigue <- function() {
   )
   vignette <- "Schindler_2017_mCTMM"
   paper_specific_compartments <- c("svegfr3", "pscore0", "pscore1", "pscore2", "pscore3")
-  paper_specific_parameters <- c("lmet")
-
   units <- list(
     time = "h",
     dosing = "mg",
@@ -113,7 +111,7 @@ Schindler_2017_sunitinib_fatigue <- function() {
     logit_grade_ge1     <- -1.85;   label("Baseline cumulative logit for score >= 1 (unitless)")                            # Table II Fatigue: alpha_1 = -1.85 (RSE 7.5%)
     dlogit_grade_ge2         <- -1.08;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2; constrained negative (unitless)")                     # Table II Fatigue: b_2 = -1.08 (RSE 7.9%)
     dlogit_grade_ge3         <- -1.92;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3; constrained negative (unitless)")                     # Table II Fatigue: b_3 = -1.92 (RSE 10%)
-    lmet       <- log(909);  label("Log mean equilibration time between two consecutive states; Eq. 7 (h)")                    # Table II Fatigue: MET = 909 h (= 37.9 days; RSE 11%)
+    ltime_constant_equilibration       <- log(909);  label("Log mean equilibration time between two consecutive states; Eq. 7 (h)")                    # Table II Fatigue: MET = 909 h (= 37.9 days; RSE 11%)
     slope_svegfr3 <- -1.87;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits; Eq. 12 (unitless)") # Table II Fatigue: theta_sVEGFR3 = -1.87 (RSE 15%)
 
     # ---------------------------------------------------------------------
@@ -215,14 +213,14 @@ Schindler_2017_sunitinib_fatigue <- function() {
     #    A small floor eps prevents division by zero at extreme
     #    covariate values that could collapse a Pss,k pair to 0.
     # ------------------------------------------------------------
-    met  <- exp(lmet)
+    time_constant_equilibration  <- exp(ltime_constant_equilibration)
     eps  <- 1e-12
-    lam01 <- pss1 / (met * (pss0 + pss1 + eps))
-    lam10 <- pss0 / (met * (pss0 + pss1 + eps))
-    lam12 <- pss2 / (met * (pss1 + pss2 + eps))
-    lam21 <- pss1 / (met * (pss1 + pss2 + eps))
-    lam23 <- pss3 / (met * (pss2 + pss3 + eps))
-    lam32 <- pss2 / (met * (pss2 + pss3 + eps))
+    lam01 <- pss1 / (time_constant_equilibration * (pss0 + pss1 + eps))
+    lam10 <- pss0 / (time_constant_equilibration * (pss0 + pss1 + eps))
+    lam12 <- pss2 / (time_constant_equilibration * (pss1 + pss2 + eps))
+    lam21 <- pss1 / (time_constant_equilibration * (pss1 + pss2 + eps))
+    lam23 <- pss3 / (time_constant_equilibration * (pss2 + pss3 + eps))
+    lam32 <- pss2 / (time_constant_equilibration * (pss2 + pss3 + eps))
 
     # ------------------------------------------------------------
     # 9. Probability-compartment ODEs (Eq. 6). Boundary cases at

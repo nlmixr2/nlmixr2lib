@@ -1,16 +1,8 @@
 names:
-- dss
-- mm
-- pss
-- sss
 - n_villus_ss
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
-  dss: steady-state non-proliferative crypt-cell number in a gut crypt-villus model.
-  mm: crypt-to-villus migration shape coefficient.
-  pss: steady-state proliferative-progenitor cell number.
-  sss: steady-state stem-cell number.
   n_villus_ss: steady-state villus-cell number in a gut crypt-villus model. Spelled
     out because `vss` is the registered steady-state volume of distribution.
 example_models:

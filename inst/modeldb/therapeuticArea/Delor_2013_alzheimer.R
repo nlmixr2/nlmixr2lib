@@ -106,9 +106,8 @@ Delor_2013_alzheimer <- function() {
   paper_specific_parameters <- c(
     "lrate_fast",
     "lrate_slow",
-    "ldot",
-    "blc",
-    "lpl",
+    "ltime_disease_onset",
+    "shift_baseline_cdr_sob",
     "logit_p_slow",
     "lkaccel_progression"
   )
@@ -127,14 +126,14 @@ Delor_2013_alzheimer <- function() {
 
     # Disease-onset time (DOT). Typical value reflects how many years ago the
     # disease started for a median patient (CDR_SOB_BL = 2, ADAS_COG_BL = 12.67).
-    ldot <- log(16.1); label("Log typical disease onset time; global disease-time axis (year)")
+    ltime_disease_onset <- log(16.1); label("Log typical disease onset time; global disease-time axis (year)")
     # Delor 2013 Table 2 final 'DOT, year' = 16.1.
 
-    cov_cdr_sob_dot <- -0.072; label("Power exponent for baseline CDR-SOB on DOT; DOT scales as (SCORE_CDR_SOB/2)^cov_cdr_sob_dot (unitless)")
+    cov_cdr_sob_time_disease_onset <- -0.072; label("Power exponent for baseline CDR-SOB on DOT; DOT scales as (SCORE_CDR_SOB/2)^cov_cdr_sob_dot (unitless)")
     # Delor 2013 Table 2 final 'COV CDR-SOB on DOT' = -0.072. Centring 2 per
     # Table 1 Part I Start-model row.
 
-    cov_adas_cog_dot <- -0.0439; label("Power exponent for baseline ADAS-cog on DOT; DOT scales as (SCORE_ADAS_COG/12.67)^cov_adas_cog_dot (unitless)")
+    cov_adas_cog_time_disease_onset <- -0.0439; label("Power exponent for baseline ADAS-cog on DOT; DOT scales as (SCORE_ADAS_COG/12.67)^cov_adas_cog_dot (unitless)")
     # Delor 2013 Table 2 final 'COV ADAS on DOT' = -0.0439. Centring 12.67
     # per Table 1 Part I 'Base' row.
 
@@ -154,12 +153,12 @@ Delor_2013_alzheimer <- function() {
     # this gives 18*exp(-4.48)/(1+exp(-4.48)) ~= 0.20, i.e. effectively zero,
     # which matches the source paper's structural assumption that CDR-SOB
     # starts near zero before disease onset.
-    blc <- 4.48; label("Baseline correction shift in the logit-to-CDR-SOB back-transform (unitless)")
+    shift_baseline_cdr_sob <- 4.48; label("Baseline correction shift in the logit-to-CDR-SOB back-transform (unitless)")
     # Delor 2013 Table 2 final 'Baseline correction (BLC)' = 4.48.
 
     # Placebo effect: an early drop or delay in CDR-SOB after study entry,
     # parameterised as CDR_observed = CDR_predicted - PL * (1 - exp(-KPL*(t-T_ENTRY))).
-    lpl <- log(0.434); label("Log placebo-effect magnitude; CDR-SOB units; subtracted from predicted score after study entry (unitless)")
+    lemax_placebo <- log(0.434); label("Log placebo-effect magnitude; CDR-SOB units; subtracted from predicted score after study entry (unitless)")
     # Delor 2013 Table 2 final 'Placebo magnitude (PL)' = 0.434.
 
     lkplacebo <- fixed(log(1)); label("Log placebo-effect equilibration rate constant; 1 in source -- IIV not supported by the data (1/year)")
@@ -202,9 +201,9 @@ Delor_2013_alzheimer <- function() {
     # the same RATE or the same DOT for every subject; the model was stable
     # when implementing IIV on parameter DOT'). For alpha and PL the CVs are
     # 64% and 86% respectively.
-    etaldot   ~ 0.000225  # omega^2 = log(1 + 0.015^2) ~ 0.000225; Table 2 final IIV(DOT) = 1.5%.
+    etaltime_disease_onset   ~ 0.000225  # omega^2 = log(1 + 0.015^2) ~ 0.000225; Table 2 final IIV(DOT) = 1.5%.
     etalkaccel_progression ~ log(1 + 0.64^2)  # Table 2 final IIV(alpha) = 64%.
-    etalpl    ~ log(1 + 0.86^2)  # Table 2 final IIV(PL) = 86%.
+    etalemax_placebo    ~ log(1 + 0.86^2)  # Table 2 final IIV(PL) = 86%.
 
     # Residual error. The source paper performs the fit in the logit domain
     # with additive error on A(1) (paper Structural base model development:
@@ -231,12 +230,12 @@ Delor_2013_alzheimer <- function() {
     # 1. Per-subject parameters. The covariate-effect forms reproduce the
     # source paper's Table 1 covariate relationships verbatim, with the
     # canonical covariate column names from data-raw/registers/covariates/.
-    dot_indiv <- exp(ldot + etaldot) *
-                 (SCORE_CDR_SOB / 2)^cov_cdr_sob_dot *
-                 (SCORE_ADAS_COG / 12.67)^cov_adas_cog_dot
+    dot_indiv <- exp(ltime_disease_onset + etaltime_disease_onset) *
+                 (SCORE_CDR_SOB / 2)^cov_cdr_sob_time_disease_onset *
+                 (SCORE_ADAS_COG / 12.67)^cov_adas_cog_time_disease_onset
     alpha_indiv <- exp(lkaccel_progression + etalkaccel_progression) *
                    (SCORE_MMSE / 26)^cov_mmse_kaccel_progression
-    pl_indiv  <- exp(lpl + etalpl)
+    pl_indiv  <- exp(lemax_placebo + etalemax_placebo)
     kpl_indiv <- exp(lkplacebo)
     rate_fast <- exp(lrate_fast)
     rate_slow <- exp(lrate_slow)
@@ -269,8 +268,8 @@ Delor_2013_alzheimer <- function() {
 
     # 5. Back-transformation from the logit-domain disease state to the
     # bounded 0-18 CDR-SOB scale.
-    cdr_fast_predisease <- 18 / (1 + exp(blc - a_fast))
-    cdr_slow_predisease <- 18 / (1 + exp(blc - a_slow))
+    cdr_fast_predisease <- 18 / (1 + exp(shift_baseline_cdr_sob - a_fast))
+    cdr_slow_predisease <- 18 / (1 + exp(shift_baseline_cdr_sob - a_slow))
 
     # 6. Study-entry 'placebo' subtraction. The clock is (time - T_ENTRY),
     # zeroed before study entry so the term is exactly zero in the pre-

@@ -195,7 +195,7 @@ Ramakrishnan_2023_amyloid_qsp <- function() {
     "gsec_ab40_ec50",
     "k_c99_cl",
     "bace1",
-    "gsec",
+    "activity_gamma_secretase",
     "k_ab40_cl",
     "f_ab40_astro",
     "f_ab40_astro_nc",
@@ -270,7 +270,7 @@ Ramakrishnan_2023_amyloid_qsp <- function() {
     gsec_ab40_ec50 <- fixed(0.97); label("C99 level for half-maximal cleavage to A-beta40 (umol/L)") # Table S2 'gammaSec_C99_toAbeta40_ec50' 0.97
     k_c99_cl <- fixed(0.0508); label("C99 clearance rate C99_clearance_rate_k (1/h)") # Table S2 'C99_clearance_rate_k' 0.0508, Fitted
     bace1 <- fixed(1); label("BACE1 activity, normalized (unitless)") # Table S1 'BACE1' initial amount 1, normalized
-    gsec <- fixed(1); label("Gamma-secretase activity, normalized (unitless)") # Table S1 'gamma_Secretase' initial amount 1, normalized
+    activity_gamma_secretase <- fixed(1); label("Gamma-secretase activity, normalized (unitless)") # Table S1 'gamma_Secretase' initial amount 1, normalized
 
     # ---- A-beta40 monomer, brain ISF ----
     k_ab40_cl <- fixed(0.0834); label("A-beta40 total clearance rate in brain ISF Abeta40M_clearance_rate_k (1/h)") # Table S2 'Abeta40M_clearance_rate_k' 0.0834 (Bateman 2006)
@@ -372,8 +372,8 @@ Ramakrishnan_2023_amyloid_qsp <- function() {
     # C99 -> A-beta flux in mol/h (k_c99_abeta carries mol/umol). As printed,
     # the same mol/h term is subtracted from the umol/L C99 state; at the
     # baseline it is ~1.5e-10 against a C99 turnover of ~0.26 umol/L/h.
-    flux_c99_ab40 <- k_c99_abeta * c99 * gsec_ab40_emax * gsec / (gsec_ab40_ec50 + c99)
-    flux_c99_ab42 <- k_c99_abeta * c99 * gsec_ab42_emax * gsec / (gsec_ab42_ec50 + c99)
+    flux_c99_ab40 <- k_c99_abeta * c99 * gsec_ab40_emax * activity_gamma_secretase / (gsec_ab40_ec50 + c99)
+    flux_c99_ab42 <- k_c99_abeta * c99 * gsec_ab42_emax * activity_gamma_secretase / (gsec_ab42_ec50 + c99)
 
     # ---- APP processing ----
     d/dt(app) <- k_app_prod - flux_app_c99 - k_app_sappa * app

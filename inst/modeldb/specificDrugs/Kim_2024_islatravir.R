@@ -98,7 +98,9 @@ Kim_2024_islatravir <- function() {
     "kce_s6_int",
     "kce_s6_exp",
     "n_t_noninf",
-    "n_m_noninf"
+    "n_m_noninf",
+    "prod_virus_tcell",
+    "prod_virus_macrophage"
   )
 
   covariateData <- list(
@@ -294,7 +296,7 @@ Kim_2024_islatravir <- function() {
     kdeg_pic_tcell <- fixed(0.35); label("Intracellular destruction of the pre-integration complex in T cells deltaPIC,T (1/day)") # deposit 'deltaPICT': 0.35; Duwal 2012 Table 2
     k_tcell_early_tcell_infected <- fixed(0.35); label("Integration (early to productive) rate in T cells kT (1/day)") # deposit 'kT': 0.35; Duwal 2012 Table 2
     kinfect_tcell <- fixed(8e-12); label("Infection rate of T cells without drug betaT (1/(virion*day))") # deposit 'betaT0': 8e-12; Duwal 2012 Table 2
-    n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (virions/(cell*day))") # deposit 'NT': 670 = 0.67 x 1000 (Duwal 2012 Table 2)
+    prod_virus_tcell <- fixed(670); label("Infectious virions released per productively infected T cell NT (virions/(cell*day))") # deposit 'NT': 670 = 0.67 x 1000 (Duwal 2012 Table 2)
     n_t_noninf <- fixed(330); label("Non-infectious virions released per productively infected T cell (virions/(cell*day))") # deposit 'NTdiff': 330 = 1000 - 670
     kprod_macrophage_uninfected <- fixed(6.9e7); label("Production of uninfected macrophages lambdaM (cells/day)") # deposit 'lambdaM': 6.9e7; Duwal 2012 Table 2
     kdeath_macrophage_uninfected <- fixed(0.0069); label("Death rate of uninfected macrophages deltaM (1/day)") # deposit 'deltaM': 0.0069; Duwal 2012 Table 2
@@ -303,7 +305,7 @@ Kim_2024_islatravir <- function() {
     kdeg_pic_macrophage <- fixed(0.0035); label("Intracellular destruction of the pre-integration complex in macrophages deltaPIC,M (1/day)") # deposit 'deltaPICM': 0.0035; Duwal 2012 Table 2
     k_macro_early_macro_infected <- fixed(0.07); label("Integration (early to productive) rate in macrophages kM (1/day)") # deposit 'kM': 0.07; Duwal 2012 Table 2
     kinfect_macrophage <- fixed(1e-13); label("Infection rate of macrophages without drug betaM (1/(virion*day))") # deposit 'betaM0': 1e-13
-    n_m <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell*day))") # deposit 'NM': 67 = 0.67 x 100 (Duwal 2012 Table 2)
+    prod_virus_macrophage <- fixed(67); label("Infectious virions released per productively infected macrophage NM (virions/(cell*day))") # deposit 'NM': 67 = 0.67 x 100 (Duwal 2012 Table 2)
     n_m_noninf <- fixed(33); label("Non-infectious virions released per productively infected macrophage (virions/(cell*day))") # deposit 'NMdiff': 33 = 100 - 67
     kel_virus <- fixed(23); label("Clearance rate of free virus in infected individuals CL (1/day)") # deposit 'CL': 23; Duwal 2012 Table 2 CL(infected)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus at exposure, prophylaxis setting (1/day)") # deposit pgs_ISL.py CL = 2.3; Duwal 2012 Table 2 CL(naive)
@@ -440,8 +442,8 @@ Kim_2024_islatravir <- function() {
     a_m <- kdeath_macrophage_early + k_macro_early_macro_infected + kdeg_pic_macrophage
     g_t <- kinfect_tcell * (kdeath_tcell_early + k_tcell_early_tcell_infected) / a_t
     g_m <- kinfect_macrophage * (kdeath_macrophage_early + k_macro_early_macro_infected) / a_m
-    r_t <- kinfect_tcell * (n_t * k_tcell_early_tcell_infected / (a_t * kdeath_tcell_infected) - 2)
-    r_m <- kinfect_macrophage * (n_m * k_macro_early_macro_infected / (a_m * kdeath_macrophage_infected) - 2)
+    r_t <- kinfect_tcell * (prod_virus_tcell * k_tcell_early_tcell_infected / (a_t * kdeath_tcell_infected) - 2)
+    r_m <- kinfect_macrophage * (prod_virus_macrophage * k_macro_early_macro_infected / (a_m * kdeath_macrophage_infected) - 2)
     qa <- kel_virus * g_t * g_m
     qb <- kel_virus * (kdeath_tcell_uninfected * g_m + kdeath_macrophage_uninfected * g_t) - r_t * kprod_tcell_uninfected * g_m -
       r_m * kprod_macrophage_uninfected * g_t
@@ -475,7 +477,7 @@ Kim_2024_islatravir <- function() {
       a_m * macro_early) / 24
     d/dt(tcell_infected) <- (k_tcell_early_tcell_infected * tcell_early - kdeath_tcell_infected * tcell_infected) / 24
     d/dt(macro_infected) <- (k_macro_early_macro_infected * macro_early - kdeath_macrophage_infected * macro_infected) / 24
-    d/dt(virus) <- (n_m * macro_infected + n_t * tcell_infected -
+    d/dt(virus) <- (prod_virus_macrophage * macro_infected + prod_virus_tcell * tcell_infected -
       virus * (kel_virus + (beta_t_drug + cl_t_drug) * tcell_uninfected +
         (cl_m_drug + beta_m_drug) * macro_uninfected)) / 24
     d/dt(virus_noninfectious) <- (n_t_noninf * tcell_infected +
@@ -491,7 +493,7 @@ Kim_2024_islatravir <- function() {
     pe_a2 <- kdeg_pic_tcell + kdeath_tcell_early
     pe_b1 <- pe_a2 / (pe_a2 + k_tcell_early_tcell_infected)
     pe_b3 <- k_tcell_early_tcell_infected / (pe_a2 + k_tcell_early_tcell_infected)
-    pe_g <- n_t / (kdeath_tcell_infected + n_t)
+    pe_g <- prod_virus_tcell / (kdeath_tcell_infected + prod_virus_tcell)
     pe_ec <- 1 - pe_g
     # drug-free reference
     pe_a1_0 <- cl_virus_naive + kinfect_tcell * tu_naive

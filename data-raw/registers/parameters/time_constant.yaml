@@ -141,5 +141,45 @@ former_names:
   now: time_constant_nsr_jsr
   models: 1
   step: greek-letters
+- name: lmet
+  now: ltime_constant_equilibration
+  models: 3
+  step: short-names
+- name: lt1
+  now: ltime_constant_release_second
+  models: 5
+  step: short-names
+- name: t_a
+  now: time_constant_glucose_absorption
+  models: 1
+  step: short-names
+- name: t_ge
+  now: time_constant_gastric_emptying
+  models: 1
+  step: short-names
+- name: t_np
+  now: time_constant_nanoparticle_clearance
+  models: 1
+  step: short-names
+- name: t_om
+  now: time_constant_incretin_release
+  models: 1
+  step: short-names
+- name: tat
+  now: time_constant_adaptive_thermogenesis
+  models: 2
+  step: short-names
+- name: tg
+  now: time_constant_gastric_emptying_slow
+  models: 1
+  step: short-names
+- name: tge
+  now: time_constant_gastric_emptying
+  models: 1
+  step: short-names
+- name: tp
+  now: time_constant_gastric_emptying_fast
+  models: 1
+  step: short-names
 gloss: canonical time constant of a first-order response
 section: Paper-named mechanistic parameters

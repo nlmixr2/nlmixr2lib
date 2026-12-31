@@ -142,7 +142,7 @@ tuned so this `f_absorption_lung` reproduced the 8-hour blood methanol of the 15
 ppm_low <- c(77, 156.5, 229)
 ev_day <- obs_events(24)
 fig2 <- lapply(ppm_low, function(p) {
-  s <- rxode2::rxSolve(mod, events = ev_day, params = c(cinh = p, f_absorption_lung = 0.645))
+  s <- rxode2::rxSolve(mod, events = ev_day, params = c(conc_inhaled_methanol = p, f_absorption_lung = 0.645))
   data.frame(time = s$time, Cc = s$Cc, ppm = factor(p))
 }) |>
   dplyr::bind_rows()
@@ -190,7 +190,7 @@ tab3_human <- c(4, 7.5, 11.5, 19, 38.5, 129, 249)
 
 ev8 <- obs_events(8)
 model8 <- vapply(ppm_vec, function(p) {
-  s <- rxode2::rxSolve(mod, events = ev8, params = c(cinh = p, f_absorption_lung = 0.75))
+  s <- rxode2::rxSolve(mod, events = ev8, params = c(conc_inhaled_methanol = p, f_absorption_lung = 0.75))
   s$Cc[which.min(abs(s$time - 8))]
 }, numeric(1))
 
@@ -291,8 +291,8 @@ ev_etoh <- dplyr::bind_rows(
 ev_etoh$WT <- 70
 
 fig5 <- lapply(ppm_etoh, function(p) {
-  with_e <- rxode2::rxSolve(mod_etoh, events = ev_etoh, params = c(cinh = p))
-  without_e <- rxode2::rxSolve(mod, events = obs_events(24), params = c(cinh = p, f_absorption_lung = 0.75))
+  with_e <- rxode2::rxSolve(mod_etoh, events = ev_etoh, params = c(conc_inhaled_methanol = p))
+  without_e <- rxode2::rxSolve(mod, events = obs_events(24), params = c(conc_inhaled_methanol = p, f_absorption_lung = 0.75))
   i1 <- which.min(abs(with_e$time - 8))
   i0 <- which.min(abs(without_e$time - 8))
   data.frame(

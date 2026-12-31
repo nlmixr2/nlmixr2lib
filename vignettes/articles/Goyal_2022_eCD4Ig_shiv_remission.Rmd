@@ -70,14 +70,14 @@ tables below collect the structural and parameter provenance.
 | Model equations | Source |
 |---|---|
 | PK + ADA (M9): `d/dt(Ab) = -kbt Ab + ktb At - kbd Ab Ad/(1+Ab/(b50 fb)) - cb Ab`; `d/dt(At) = kbt Ab - ktb At`; `d/dt(Ad) = lambdad + r(t) Ab/(d50 fb + Ab) - cd Ad` | Methods "PK model of eCD4Ig and ADA response"; Table S2 model M9 |
-| SHIV viral dynamics: `d/dt(T) = lambdaT - dT T - beta V T`; eclipse `M`; productive `I` (with `aL`, `dI`, `delIE I E`); `d/dt(V) = p I - c V`; effector `d/dt(E) = lambdaE + Omega I E/(I+I50) - dE E` | Methods "Viral dynamics model"; Table S8 model MP6 |
+| SHIV viral dynamics: `d/dt(T) = lambdaT - dT T - beta V T`; eclipse `M`; productive `I` (with `kprod_infected_reactivation`, `kdeath_infected`, `delIE I E`); `d/dt(V) = p I - c V`; effector `d/dt(E) = lambdaE + Omega I E/(I+I50) - dE E` | Methods "Viral dynamics model"; Table S8 model MP6 |
 | eCD4Ig effect on virus: `beta -> beta/(1 + Cc/EC50)` (neutralization); `dI -> dI(1 + phi Cc)` (ADCC); ART `beta -> (1-epsart) beta`; post-ATI `beta -> betastar beta`, `delIE -> diestar delIE` | Methods "Modeling ART and eCD4Ig treatment" |
 | AAV (MA1): adds `d/dt(VAAV) = -betaAAV VAAV TAAV - dAAV VAAV`; `d/dt(IAAV) = betaAAV VAAV TAAV - deltaAAV IAAV - deltaN ENK IAAV`; `Ab` gains `+ pAAV IAAV`; `Ad` gains `- s(t) Ab/(e50 fb + Ab)`; `d/dt(ENK) = lambdaN + zeta ENK IAAV/(n50+IAAV) - cN ENK` | Methods "PK model ... in the form of AAV vector"; Table S10 model MA1 |
 
 | Parameter set | Source table |
 |---|---|
 | eCD4Ig + ADA PK, uninfected typical values + IIV + correlations | Table S5 |
-| eCD4Ig PK, infected-animal typical values (higher `kel`, lower `ktb`) | Table S7 |
+| eCD4Ig PK, infected-animal typical values (higher `kel`, lower `k21`) | Table S7 |
 | SHIV viral-dynamics parameters (median of individual fits) and fixed constants | Table S9 |
 | AAV model: fixed constants and 8 individual fits (medians used here) | Tables S10, S11 |
 
@@ -156,15 +156,15 @@ stopifnot(
 In the absence of ADA, Goyal et al. give the closed form
 `t_half = ln(2) / [0.5 ((kbt+ktb+cb) - sqrt((kbt+ktb+cb)^2 - 4 ktb cb))]`
 (Methods). With the uninfected typical values it reproduces the reported median
-terminal half-life of 5.2 days, confirming the transcription of `kbt`, `ktb` and
+terminal half-life of 5.2 days, confirming the transcription of `k12`, `k21` and
 `kel`.
 
 ```{r halflife}
 ui <- rxode2::rxode(readModelDb("Goyal_2022_eCD4Ig_pkada"))
 th <- ui$theta
-kbt <- exp(th[["lkbt"]]); ktb <- exp(th[["lktb"]]); kel <- exp(th[["lkel"]])
-ssum <- kbt + ktb + kel
-lambda_terminal <- 0.5 * (ssum - sqrt(ssum^2 - 4 * ktb * kel))
+k12 <- exp(th[["lk12"]]); k21 <- exp(th[["lk21"]]); kel <- exp(th[["lkel"]])
+ssum <- k12 + k21 + kel
+lambda_terminal <- 0.5 * (ssum - sqrt(ssum^2 - 4 * k21 * kel))
 t_half <- log(2) / lambda_terminal
 round(t_half, 2)
 stopifnot(abs(t_half - 5.2) < 0.3) # Results: median terminal half-life 5.2 days
@@ -286,7 +286,7 @@ constant or initial condition was mis-transcribed.
 * **Three parameter sets, three files.** The uninfected PK fit (Table S5, with
   IIV and the two estimated correlations) is `Goyal_2022_eCD4Ig_pkada`. The
   SHIV model fixes the eCD4Ig PK to the *infected*-animal typical values of
-  Table S7 (clearance `kel` higher, tissue-to-blood `ktb` lower), which is how
+  Table S7 (clearance `kel` higher, tissue-to-blood `k21` lower), which is how
   the paper encodes its infection-status covariate; that covariate effect is
   therefore represented by the fixed PK layer of `Goyal_2022_eCD4Ig_shiv`
   rather than as a separate data column.

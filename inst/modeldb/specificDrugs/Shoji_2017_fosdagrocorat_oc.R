@@ -9,7 +9,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("slp", "lt50_rebound", "dlkel_pred", "dledk50_pred", "lrbmax")
+  paper_specific_parameters <- c("lt50_rebound", "dlkel_pred", "dledk50_pred", "lrbmax")
 
   compartmentData <- list(
     depot_kpd = list(analyte = "fosdagrocorat", units = "mg", specimen = "administration site", verified = FALSE),
@@ -89,7 +89,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
     lt50_rebound   <- log(2.24);   label("Time to 50% of maximum rebound effect (week)")    # Shoji 2017 Table 2 OSTCALC: T50   = 2.24 weeks (RSE 54.8%)
 
     # Additive linear placebo-period slope (observation-level, additive to R(t))
-    slp <- 0.0675; label("Linear placebo-period slope for osteocalcin (ng/mL/week)")  # Shoji 2017 Table 2 OSTCALC: SLP = 0.0675 ng/mL/week (RSE 53.6%)
+    slope_placebo <- 0.0675; label("Linear placebo-period slope for osteocalcin (ng/mL/week)")  # Shoji 2017 Table 2 OSTCALC: SLP = 0.0675 ng/mL/week (RSE 53.6%)
 
     # ===================================================================
     # IIV -- Shoji 2017 Table 2 (OSTCALC). Independent (not block) IIVs were used
@@ -108,7 +108,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
     # Additive (linear-scale) eta on SLP -- Shoji 2017 Methods (same
     # convention as P1NP). Table 2 reports IIV SD = 0.338 ng/mL/week,
     # so omega^2 = 0.338^2 = 0.1142.
-    etaslp ~ 0.1142
+    etaslope_placebo ~ 0.1142
 
     # ===================================================================
     # Residual variability -- proportional in linear space; Shoji 2017 Table 2
@@ -131,7 +131,7 @@ Shoji_2017_fosdagrocorat_oc <- function() {
     rbase    <- exp(lrbase + etalrbase)
     rbmax <- exp(lrbmax)
     t50_rebound   <- exp(lt50_rebound)
-    slp_i <- slp + etaslp
+    slp_i <- slope_placebo + etaslope_placebo
 
     # ---- Steady-state synthesis at baseline (no drug): Ks = BL * Kd ----
     ks <- rbase * kd

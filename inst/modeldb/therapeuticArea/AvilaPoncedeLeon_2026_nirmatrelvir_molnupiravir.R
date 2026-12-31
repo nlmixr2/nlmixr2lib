@@ -41,7 +41,7 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
   paper_specific_parameters <- c(
     "k_central_lung_mol",
     "k_central_lung_nir",
-    "pvir",
+    "prod_virus",
     "f_virus_infectious",
     "k_s_rref",
     "k_rref_s"
@@ -127,7 +127,7 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
     kinfect <- 0.00123027 ; label("Viral infectivity rate (mL/PFU/day)")       # Table 1 nasal = 10^-2.91 (lung = 10^-2.14 = 0.00724436)
     kdeath_infected <- 2.96      ; label("Productively infected cell death rate (1/day)")      # Table 1 nasal (lung = 3.07)
     f_virus_infectious <- 0.0075       ; label("Infectious fraction of produced virus (fraction)")   # Table 1 nasal (lung = 0.018)
-    pvir <- 63.0957    ; label("Viral production rate per infected cell (1/day)")     # Table 1 nasal = 10^1.8 (lung = 10^1.26 = 18.197)
+    prod_virus <- 63.0957    ; label("Viral production rate per infected cell (1/day)")     # Table 1 nasal = 10^1.8 (lung = 10^1.26 = 18.197)
     k_s_rref <- 2.34423e-5  ; label("Rate of conversion of susceptible to refractory cells (1/cell/day)")  # Table 1 nasal = 10^-4.63 (lung = 10^-4.34 = 4.57088e-5)
     k_rref_s <- 0.0114815   ; label("Rate of reversion of refractory to susceptible cells (1/day)")  # Table 1 nasal = 10^-1.94 (lung = 10^-1.98 = 0.0104713)
     ktr_eclipse <- fixed(4)   ; label("Eclipse-to-productive transition rate (1/day)")      # Methods, fixed
@@ -166,9 +166,9 @@ AvilaPoncedeLeon_2026_nirmatrelvir_molnupiravir <- function() {
     d/dt(Ecl) <- kinfect * Vpfu * S - ktr_eclipse * Ecl
     d/dt(Icell) <- ktr_eclipse * Ecl - kdeath_infected * Icell
     d/dt(Rref) <- k_s_rref * Icell * S - k_rref_s * Rref
-    d/dt(Vpfu) <- (1 - effm) * (1 - effp) * f_virus_infectious * pvir * Icell - kel_virus * Vpfu
-    d/dt(Vni) <- (1 - effm) * (1 - effp) * (1 - f_virus_infectious) * pvir * Icell - kel_virus * Vni
-    d/dt(Vmut) <- effm * pvir * Icell - kel_virus * Vmut
+    d/dt(Vpfu) <- (1 - effm) * (1 - effp) * f_virus_infectious * prod_virus * Icell - kel_virus * Vpfu
+    d/dt(Vni) <- (1 - effm) * (1 - effp) * (1 - f_virus_infectious) * prod_virus * Icell - kel_virus * Vni
+    d/dt(Vmut) <- effm * prod_virus * Icell - kel_virus * Vmut
 
     # ---- Initial conditions (time 0 = intranasal infection) ---------------
     S(0) <- 2.6e6

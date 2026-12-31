@@ -17,8 +17,6 @@ Mohamed_2012_gentamicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("emax_kill_unadapted")
-
   compartmentData <- list(
     bact_growing = list(
       analyte = "Escherichia coli ATCC 25922 (drug-susceptible)",
@@ -70,7 +68,7 @@ Mohamed_2012_gentamicin <- function() {
     ec50    <- 9.93          ; label("Gentamicin concentration for 50% of E_max(0) (mg/L)")                 # Table 1: EC_50 = 9.93 (95% CI 8.45-12.1)
 
     # --- Adaptive-resistance binding model (Table 1) -------------------------
-    ar50    <- 0.113         ; label("AR_on value at which E_max is reduced by 50% (unitless)")             # Table 1: AR_50 = 0.113 (95% CI 0.0983-0.146)
+    ic50_adaptive_resistance    <- 0.113         ; label("AR_on value at which E_max is reduced by 50% (unitless)")             # Table 1: AR_50 = 0.113 (95% CI 0.0983-0.146)
     k_resistance_on     <- 0.0426        ; label("Rate constant for development of adaptive resistance (L/(mg*h))")     # Table 1: k_on = 0.0426 (95% CI 0.0376-0.0478)
     k_resistance_off    <- fixed(0.0139) ; label("Rate constant for return to susceptibility; ~50 h half-life (1/h)") # Table 1: k_off = 0.0139 (fix; ln(2)/0.0139 ~= 49.9 h)
 
@@ -99,7 +97,7 @@ Mohamed_2012_gentamicin <- function() {
     #    fraction is ar_50/(ar_50 + ar_on). Mass balance keeps
     #    ar_off + ar_on = 1, so ar_on saturates at 1 and the maximum
     #    inhibition is 1/(1 + ar_50) = 0.898 (~ 90%; paper Results).
-    emax <- emax_kill_unadapted * ar50 / (ar50 + ar_on)
+    emax <- emax_kill_unadapted * ic50_adaptive_resistance / (ic50_adaptive_resistance + ar_on)
 
     # 2. Gentamicin killing rate constant on the susceptible compartment
     #    (Eq 3; Hill = 1 -- paper showed no improvement from estimating gamma).

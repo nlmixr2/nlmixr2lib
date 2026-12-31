@@ -47,11 +47,6 @@ Ojara_2023_paclitaxel_tgi <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "ltumor_lin_growth",
-    "lres"
-  )
-
   compartmentData <- list(
     tumor_size = list(
       analyte = "tumor (sum of target-lesion diameters)",
@@ -84,7 +79,7 @@ Ojara_2023_paclitaxel_tgi <- function() {
   ini({
     ltumor_lin_growth <- log(1.03e-3); label("Linear (zero-order) tumor growth rate Kg (mm/h)") # Table 1: Kg = 1.03 um/h (RSE 43.2%) = 1.03e-3 mm/h
     lkkill <- log(2.30e-5); label("Paclitaxel AUCcycle-driven tumor decay rate constant at t = 0, beta02_pac (1/(umol*h/L)/h)") # Table 1: beta02_pac = 2.30e-5 (1/(umol/L*h))/h (RSE 12.8%)
-    lres <- log(8.75e-4); label("Rate constant for the exponential decline of the drug effect over time, lambda (1/h)") # Table 1: lambda = 8.75e-4 1/h (RSE 15.4%)
+    lkdecay_drug_effect <- log(8.75e-4); label("Rate constant for the exponential decline of the drug effect over time, lambda (1/h)") # Table 1: lambda = 8.75e-4 1/h (RSE 15.4%)
 
     # Table 1 gives IIV as CV% of an exponential model; the variances below
     # are (CV/100)^2. The paper does not state the CV formula; Figure 3c
@@ -92,7 +87,7 @@ Ojara_2023_paclitaxel_tgi <- function() {
     # not with omega^2 = log(1 + CV^2). See the vignette.
     etaltumor_lin_growth ~ 1.3689 # Table 1: IIV Kg CV 117% -> 1.17^2
     etalkkill ~ 0.744769 # Table 1: IIV beta02_pac CV 86.3% -> 0.863^2
-    etalres ~ 0.290521 # Table 1: IIV lambda CV 53.9% -> 0.539^2
+    etalkdecay_drug_effect ~ 0.290521 # Table 1: IIV lambda CV 53.9% -> 0.539^2
 
     expSd <- 0.179; label("Exponential residual error on tumor size; log-scale SD (unitless)") # Table 1: residual variability, exponential model, CV 17.9%
 
@@ -103,12 +98,12 @@ Ojara_2023_paclitaxel_tgi <- function() {
   model({
     tumor_lin_growth <- exp(ltumor_lin_growth + etaltumor_lin_growth)
     kkill <- exp(lkkill + etalkkill)
-    res <- exp(lres + etalres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     # Equations 1-4: linear growth minus first-order decay; the decay rate per
     # unit AUCcycle declines exponentially from the first dose (t = 0).
     tumor_size(0) <- TUMSZ
-    d/dt(tumor_size) <- tumor_lin_growth - kkill * exp(-res * t) * AUC_PTX * tumor_size
+    d/dt(tumor_size) <- tumor_lin_growth - kkill * exp(-kdecay_drug_effect * t) * AUC_PTX * tumor_size
 
     # Appendix S1 equation 6: exponential dropout hazard driven by tumor
     # shrinkage relative to baseline; shrinkage lowers the hazard.

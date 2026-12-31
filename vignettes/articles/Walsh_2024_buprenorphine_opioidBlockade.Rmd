@@ -162,7 +162,7 @@ tibble::tribble(
   ~Parameter, ~Value, ~Source,
   "probitrbase", "-0.887", "Table S4: BASEb.int (RSE 8.67%)",
   "probitbase_low", "-2.11", "Table S4: LBASEb.int (RSE 4.58%)",
-  "lec90", "log(0.109) ng/mL", "Table S4: IC90 0.109 ng/mL (RSE 43.1%)",
+  "lec90_cows", "log(0.109) ng/mL", "Table S4: IC90 0.109 ng/mL (RSE 43.1%)",
   "hill", "1 (FIX)", "Supplementary Methods: 'the sigmoidicity, gamma, was fixed to 1'",
   "addSd", "0.265", "Table S4: SDb.int scaling parameter (RSE 5.66%)",
   "IIV block", "0.454^2, corr 0.0203, 0.0948^2", "Table S4: IIV BASEb.int 0.454, IIV LBASEb.int 0.0948, correlation 0.0203 (RSE 478%)",

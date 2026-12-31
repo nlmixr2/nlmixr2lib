@@ -42,5 +42,21 @@ former_names:
   now: lv_brain_deep_unbound
   models: 1
   step: binding-state
+- name: lvbr1
+  now: lv_brain_csf
+  models: 2
+  step: short-names
+- name: lvbr2
+  now: lv_brain_deep
+  models: 2
+  step: short-names
+- name: v_b
+  now: v_brain
+  models: 1
+  step: short-names
+- name: v_mv
+  now: v_brain_vascular
+  models: 15
+  step: short-names
 gloss: canonical log-transformed apparent brain compartment volume
 section: Paper-named mechanistic parameters

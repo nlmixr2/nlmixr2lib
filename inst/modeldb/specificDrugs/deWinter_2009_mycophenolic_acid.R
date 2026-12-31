@@ -15,13 +15,7 @@ deWinter_2009_mycophenolic_acid <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "ldgb",
-    "lkon_mpag",
-    "lk_central_mpag_gallbladder_mpag",
-    "lkoff_mpag",
-    "ltgb"
-  )
+  paper_specific_parameters <- c("ldur_gallbladder_emptying")
 
   compartmentData <- list(
     depot = list(
@@ -164,8 +158,8 @@ deWinter_2009_mycophenolic_acid <- function() {
     # at TGB post-dose with duration DGB at rate constant k72. DGB and k72
     # were fixed during NONMEM estimation due to insufficient data between
     # 4-10 h postdose to identify the gallbladder-emptying kinetics.
-    ltgb      <- log(7.90);       label("Time of gallbladder emptying TGB; post-dose (h)")                                   # Table 2 TGB = 7.90 h
-    ldgb      <- fixed(log(1.00)); label("Duration of gallbladder emptying DGB (h)")                                 # Table 2 DGB = 1.00 h (fixed)
+    ltdelay_gallbladder_emptying      <- log(7.90);       label("Time of gallbladder emptying TGB; post-dose (h)")                                   # Table 2 TGB = 7.90 h
+    ldur_gallbladder_emptying      <- fixed(log(1.00)); label("Duration of gallbladder emptying DGB (h)")                                 # Table 2 DGB = 1.00 h (fixed)
     lk_gallbladder_mpag_central      <- fixed(log(10.0)); label("Gallbladder-to-fMPA-central rate constant during emptying k72 (1/h)")      # Table 2 k72 = 10.0 1/h (fixed)
     lk_central_mpag_gallbladder_mpag      <- log(0.0796);     label("fMPAG-to-gallbladder transport rate constant k57; tacrolimus reference (1/h)")     # Table 2 k57 = 0.0796 1/h
 
@@ -211,7 +205,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     etalcl      ~ 0.663                                                                                                       # Table 2 IPV CL fMPA =  97% CV -> log(1 + 0.97^2)
     etalbmax    ~ 0.207                                                                                                       # Table 2 IPV BMAX    =  48% CV -> log(1 + 0.48^2)
     etalcl_mpag ~ 0.753                                                                                                       # Table 2 IPV CL fMPAG= 106% CV -> log(1 + 1.06^2)
-    etaltgb     ~ 1.095                                                                                                       # Table 2 IPV TGB     = 141% CV -> log(1 + 1.41^2); source used additive eta, packaged as log-normal (see vignette)
+    etaltdelay_gallbladder_emptying     ~ 1.095                                                                                                       # Table 2 IPV TGB     = 141% CV -> log(1 + 1.41^2); source used additive eta, packaged as log-normal (see vignette)
     etalk_central_mpag_gallbladder_mpag     ~ fixed(0.408)                                                                                                # Table 2 IPV k57 = 71% CV -> (log(1 + 0.71^2))
 
     # Residual variability. Source paper reports 'Residual variability
@@ -255,8 +249,8 @@ deWinter_2009_mycophenolic_acid <- function() {
     kon_mpag     <- exp(lkon_mpag)
     koff_mpag     <- exp(lkoff_mpag)
     cl_mpag <- exp(lcl_mpag + etalcl_mpag) * (CRCL / 45)^cov_crcl_cl_mpag
-    tgb     <- exp(ltgb     + etaltgb)
-    dgb     <- exp(ldgb)
+    tdelay_gallbladder_emptying     <- exp(ltdelay_gallbladder_emptying     + etaltdelay_gallbladder_emptying)
+    dur_gallbladder_emptying     <- exp(ldur_gallbladder_emptying)
     k_gallbladder_mpag_central     <- exp(lk_gallbladder_mpag_central)
     k_central_mpag_gallbladder_mpag     <- exp(lk_central_mpag_gallbladder_mpag     + etalk_central_mpag_gallbladder_mpag) * cov_csa_k_central_mpag_gallbladder_mpag^CONMED_CSA
 
@@ -269,7 +263,7 @@ deWinter_2009_mycophenolic_acid <- function() {
     # ------------------------------------------------------------------
     tau           <- 12
     tpost         <- t - floor(t / tau) * tau
-    in_emptying   <- (tpost >= tgb) * (tpost <= (tgb + dgb))
+    in_emptying   <- (tpost >= tdelay_gallbladder_emptying) * (tpost <= (tdelay_gallbladder_emptying + dur_gallbladder_emptying))
     empty_rate    <- k_gallbladder_mpag_central * in_emptying
 
     # ------------------------------------------------------------------

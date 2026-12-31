@@ -110,7 +110,7 @@ introduced as new canonical compartment names.
 Two structural facts drive everything that follows. First, plasma splits into
 the two peripheral pools at `fbt1 * kbt` and `(1 - fbt1) * kbt`, so `k_central_peripheral_total` is the
 **total** plasma-to-tissue rate constant. Second, `gallbladder_intestine` and
-`urine` have no exit other than the slow intestinal reabsorption `kgh1`, because
+`urine` have no exit other than the slow intestinal reabsorption `k_gallbladder_intestine_liver_exchange`, because
 the bladder was outside the field of view and there is no defecation during a
 60-minute scan; the system therefore conserves mass exactly.
 
@@ -126,10 +126,10 @@ They are collected here for review.
 | Equation / parameter | Source location |
 |---|---|
 | Compartment system, all nine `d/dt()` lines | Figure 2 (model diagram, including the arrow directions and the `fbt1 * kbt` / `(1 - fbt1) * kbt` split) |
-| `kbh1`, `kh1b`, `kh1h2`, `kh2g`, `kgh1`, `kbg` | Supplementary Table 1, columns `kBH1`, `KH1B`, `kH1H2`, `kH2G`, `kGH1`, `kBG` |
-| `kbr1`, `kr1b`, `kr1r2`, `kr2r1`, `kr1u` | Supplementary Table 1, columns `kBR1`, `kR1B`, `kR1R2`, `kR2R1`, `kR1U` |
-| `k_central_peripheral_total`, `kt1b`, `kt2b` | Supplementary Table 1, columns `kBT`, `kT1B`, `kT2B` |
-| `fbt1` | Supplementary Table 1 column `1-fBT1`, complemented (the table reports the slow-pool fraction) |
+| `k_central_liver_exchange`, `k_liver_exchange_central`, `kh1h2`, `k_liver_deep_gallbladder_intestine`, `k_gallbladder_intestine_liver_exchange`, `k_central_gallbladder_intestine` | Supplementary Table 1, columns `kBH1`, `KH1B`, `kH1H2`, `kH2G`, `kGH1`, `kBG` |
+| `k_central_kidney_exchange`, `k_kidney_exchange_central`, `kr1r2`, `kr2r1`, `k_kidney_exchange_urine` | Supplementary Table 1, columns `kBR1`, `kR1B`, `kR1R2`, `kR2R1`, `kR1U` |
+| `k_central_peripheral_total`, `k_peripheral1_central`, `k_peripheral2_central` | Supplementary Table 1, columns `kBT`, `kT1B`, `kT2B` |
+| `f_central_peripheral1` | Supplementary Table 1 column `1-fBT1`, complemented (the table reports the slow-pool fraction) |
 | `fvol_tissue` | Supplementary Table 1 column `VTissue/BW`; estimated during fitting (Methods 2.2) |
 | `fvol_plasma` = 0.03276 mL/g | Supplementary Table 1 footer; Methods 2.3, `VBlood * (1 - hematocrit)` |
 | `fvol_liver` = 0.065 mL/g, `fvol_kidney` = 0.0164 mL/g | Methods 2.2 (Davies and Morris) |
@@ -166,21 +166,21 @@ scans <- tibble::tribble(
 ) |>
   mutate(
     # Fitted mass-transfer rate constants (1/min), Supplementary Table 1
-    kbh1  = c(.2595, .5099, .1757, .3825, .5365, .5769, 1.0984, 1.4079, 1.1645, .6413, 1.4933),
-    kh1b  = c(.2306, .3992, .2414, .3087, .6660, .9420, 1.6095, 3.1816, 2.3960, 1.6058, 2.5142),
+    k_central_liver_exchange  = c(.2595, .5099, .1757, .3825, .5365, .5769, 1.0984, 1.4079, 1.1645, .6413, 1.4933),
+    k_liver_exchange_central  = c(.2306, .3992, .2414, .3087, .6660, .9420, 1.6095, 3.1816, 2.3960, 1.6058, 2.5142),
     kh1h2 = c(.1569, .2080, .0620, .0716, .0843, .0572, .0959, .0529, .0688, .0790, .0286),
-    kh2g  = c(.0193, .0145, .0037, 1.9446, .1573, .0509, .1601, .0736, .1381, .2424, .1761),
-    kgh1  = c(.0397, .0226, .0161, .0096, .0047, .0052, .0113, .0126, .0048, .0100, .0049),
-    kbg   = c(.0236, .0107, .0093, 0, 0, 0, 0, 0, 0, 0, 0),
-    kbr1  = c(.3819, .4691, .2939, .1178, .1185, .1108, .1654, .2000, .1610, .0874, .1821),
-    kr1b  = c(.2497, .2939, .4502, .3626, .4322, .5968, .9025, 1.6135, .8661, .3313, .8860),
+    k_liver_deep_gallbladder_intestine  = c(.0193, .0145, .0037, 1.9446, .1573, .0509, .1601, .0736, .1381, .2424, .1761),
+    k_gallbladder_intestine_liver_exchange  = c(.0397, .0226, .0161, .0096, .0047, .0052, .0113, .0126, .0048, .0100, .0049),
+    k_central_gallbladder_intestine   = c(.0236, .0107, .0093, 0, 0, 0, 0, 0, 0, 0, 0),
+    k_central_kidney_exchange  = c(.3819, .4691, .2939, .1178, .1185, .1108, .1654, .2000, .1610, .0874, .1821),
+    k_kidney_exchange_central  = c(.2497, .2939, .4502, .3626, .4322, .5968, .9025, 1.6135, .8661, .3313, .8860),
     kr1r2 = c(0, .0035, .1798, .0023, .0120, .0045, .0633, .1559, .0634, .0540, .0471),
     kr2r1 = c(.2676, .0655, .0459, .0002, .0642, .1438, .0003, .0806, .0243, .0107, .0759),
-    kr1u  = c(.2796, .4241, .3665, .1172, .1318, .1009, .0424, .4096, .2080, .1526, .1194),
+    k_kidney_exchange_urine  = c(.2796, .4241, .3665, .1172, .1318, .1009, .0424, .4096, .2080, .1526, .1194),
     k_central_peripheral_total   = c(.8149, .4235, .5934, 1.7587, .5458, 1.1588, 1.0125, 1.8242, .7726, .3913, 2.1846),
-    kt1b  = c(163.382, 110.3334, 146.4993, 2.3107, .7509, 3.6017, 2.3428, 4.78, .9772, .5014, 5.0072),
+    k_peripheral1_central  = c(163.382, 110.3334, 146.4993, 2.3107, .7509, 3.6017, 2.3428, 4.78, .9772, .5014, 5.0072),
     one_minus_fbt1 = c(.3038, 1, 1, .0344, .1141, .0474, .0797, .0499, .1530, .2265, .0369),
-    kt2b  = c(.1222, .1948, .1516, .0425, .0327, .0312, .0370, .0300, .0335, .0310, .0397),
+    k_peripheral2_central  = c(.1222, .1948, .1516, .0425, .0327, .0312, .0370, .0300, .0335, .0310, .0397),
     fvol_tissue = c(.6001, .6000, .7450, .7781, .6198, .7690, .8033, .6930, .9224, .7706, .7816),
     # Derived quantities printed in the same rows
     p_clh   = c(83.97, 112.742, 29.737, 39.853, 35.74, 19.915, 45.348, 14.546, 22.589, 20.681, 10.498),
@@ -197,7 +197,7 @@ scans <- tibble::tribble(
     b_lz = c(.0234, .0271, .0206, .0217, .0204, .0198, .0220, .0089, .0151, .0159, .0161),
     b_cl = c(241.854, 253.191, 164.996, 63.178, 56.041, 37.989, 67.370, 36.526, 56.088, 51.185, 36.363),
     # Model inputs
-    fbt1 = 1 - one_minus_fbt1,
+    f_central_peripheral1 = 1 - one_minus_fbt1,
     WT = bw_g / 1000,
     id = row_number(),
     # A(0) is printed inside the Figure 6 / Figure 7 panels. The Suppl. Fig. 3
@@ -227,9 +227,9 @@ min is the infusion duration the fits used, entered as `rate = amt / 0.15`.
 T_INF <- 0.15 # min; Supplementary Table 1 column 'T'
 
 par_cols <- c(
-  "kbh1", "kh1b", "kh1h2", "kh2g", "kgh1", "kbg",
-  "kbr1", "kr1b", "kr1r2", "kr2r1", "kr1u",
-  "k_central_peripheral_total", "kt1b", "fbt1", "kt2b", "fvol_tissue"
+  "k_central_liver_exchange", "k_liver_exchange_central", "kh1h2", "k_liver_deep_gallbladder_intestine", "k_gallbladder_intestine_liver_exchange", "k_central_gallbladder_intestine",
+  "k_central_kidney_exchange", "k_kidney_exchange_central", "kr1r2", "kr2r1", "k_kidney_exchange_urine",
+  "k_central_peripheral_total", "k_peripheral1_central", "f_central_peripheral1", "k_peripheral2_central", "fvol_tissue"
 )
 
 obs_times <- sort(unique(c(seq(0, 68, by = 0.1), 1, 60, 68)))
@@ -363,7 +363,7 @@ stopifnot(max(mass$rel) < 1e-8)
 
 Equations 2 and 3 are steady-state expressions. Equation 2 is the flux into bile
 divided by the plasma concentration once the hepatic sub-system has equilibrated
-(the intestinal return `kgh1` is ignored in its derivation), and equation 3 is
+(the intestinal return `k_gallbladder_intestine_liver_exchange` is ignored in its derivation), and equation 3 is
 the flux into urine divided by the plasma concentration, with the R1/R2 exchange
 cancelling out because it is a closed loop. Driving the model with a constant
 infusion and measuring those fluxes therefore tests the ODE wiring against the
@@ -398,21 +398,21 @@ identity_check <- bind_rows(lapply(seq_len(nrow(scans)), function(i) {
 
   # Hepatic: switch off renal uptake and the intestinal return so plasma reaches
   # a true steady state and bile is the only sink.
-  ph <- modifyList(pars, list(kbr1 = 0, kgh1 = 0))
+  ph <- modifyList(pars, list(k_central_kidney_exchange = 0, k_gallbladder_intestine_liver_exchange = 0))
   lh <- steady_state(mod_am7, ph, wt)
 
   # Renal: switch off hepatic uptake and the transintestinal route. The R1/R2
   # loop is decoupled as well, which is the paper's own simplification
   # ("compartments R1 and R2 were treated as one compartment") and does not
   # change equation 3.
-  pr <- modifyList(pars, list(kbh1 = 0, kbg = 0, kr1r2 = 0, kr2r1 = 0))
+  pr <- modifyList(pars, list(k_central_liver_exchange = 0, k_central_gallbladder_intestine = 0, kr1r2 = 0, kr2r1 = 0))
   lr <- steady_state(mod_am7, pr, wt)
 
   tibble::tibble(
     scan = scans$scan[i],
-    clh_ode = pars$kh2g * lh$liver_deep / lh$Cc * 1000,
+    clh_ode = pars$k_liver_deep_gallbladder_intestine * lh$liver_deep / lh$Cc * 1000,
     clh_eq2 = lh$clh,
-    clr_ode = pars$kr1u * lr$kidney_exchange / lr$Cc * 1000,
+    clr_ode = pars$k_kidney_exchange_urine * lr$kidney_exchange / lr$Cc * 1000,
     clr_eq3 = lr$clr
   )
 })) |>
@@ -442,7 +442,7 @@ equation-3 gate above deliberately bypasses.
 # alone would land on Fig. 6(a), whose kr1r2 is 0, making the expected ratio
 # 0 / 0.2676 = 0 and the relative check 0/0 = NaN.
 i <- which.max(pmin(scans$kr1r2, scans$kr2r1))
-pars <- modifyList(as.list(scans[i, par_cols]), list(kbh1 = 0, kbg = 0))
+pars <- modifyList(as.list(scans[i, par_cols]), list(k_central_liver_exchange = 0, k_central_gallbladder_intestine = 0))
 ss <- steady_state(mod_am7, pars, scans$WT[i])
 observed_ratio <- ss$kidney_deep / ss$kidney_exchange
 expected_ratio <- scans$kr1r2[i] / scans$kr2r1[i]
@@ -741,7 +741,7 @@ The starred rows are expected and are discussed by the authors themselves.
   Neither description is constrained by data in this window, because imaging
   only started 60 s after injection.
 * **Half-life.** The compartment model's terminal slope is set by the slow
-  return routes (`kgh1` from the intestine, `kt2b` from the slow tissue pool)
+  return routes (`k_gallbladder_intestine_liver_exchange` from the intestine, `k_peripheral2_central` from the slow tissue pool)
   and is flatter than the biexponential's `lambdaz`. The two were fitted to
   different objectives: the biexponential to the plasma curve alone, the
   compartment model to a weighted sum of squared residuals across plasma, liver,
@@ -818,7 +818,7 @@ stopifnot(all(abs(mt$`Modelling lower by (%)` - c(16, 17)) < 2))
   which is exactly why the gap is a property of the averaging rather than of the
   encoding. The per-scan values are reproduced exactly above.
 * **Do not extrapolate past the scan window.** The published model has no faecal
-  excretion route, and `kgh1` returns activity from the intestine to the liver.
+  excretion route, and `k_gallbladder_intestine_liver_exchange` returns activity from the intestine to the liver.
   Within the 60-minute scan, during which there is no defecation, that is
   faithful; integrated to infinity, however, the entire gallbladder-and-intestine
   content eventually recycles and leaves through urine, so a dose-over-AUC-infinity

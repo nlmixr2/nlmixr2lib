@@ -204,7 +204,7 @@ Schlachter_2026b_atogepant <- function() {
     )
   )
 
-  paper_specific_parameters <- c("pbo")
+  paper_specific_parameters <- c("placebo_effect")
 
   ini({
     # Final exposure-response estimates: Schlachter 2026 Table 4 (compressed
@@ -212,7 +212,7 @@ Schlachter_2026b_atogepant <- function() {
     # pbo, emax and the effect covariates act on the shifted-logit scale of
     # the combined effect, e1 = 2 * expit(eff) - 1.
     ec50 <- 0.412; label("Atogepant trough concentration at half-maximal effect EC50 (nM)") # Table 4 'Atogepant Cmin EC50 (nM)' 0.412 (RSE 60.0%); Data S1 THETA(1)
-    pbo <- 0.852; label("Placebo effect on the shifted-logit scale (unitless)") # Table 4 'Placebo effect' 0.852 (RSE 4.62%); Data S1 THETA(2) LGPEFF
+    placebo_effect <- 0.852; label("Placebo effect on the shifted-logit scale (unitless)") # Table 4 'Placebo effect' 0.852 (RSE 4.62%); Data S1 THETA(2) LGPEFF
     lthalf_onset <- log(0.407); label("Time to half of the combined placebo and atogepant effect T50 (month)") # Table 4 'TEF50 (month)' 0.407 (RSE 3.24%); Data S1 THETA(3)
     emax <- 0.665; label("Maximal atogepant effect on the shifted-logit scale at 9 baseline migraine days (unitless)") # Table 4 'Atogepant Cmin Emax' 0.665 (RSE 8.43%); Data S1 THETA(4)
     cov_migraine_days_bl_emax <- -0.0166; label("Additive change in atogepant Emax per baseline migraine day above 9 (1/(day/month))") # Table 4 'Baseline MMD on atogepant Emax' -0.0166 (RSE 43.8%); Data S1 THETA(5)
@@ -223,7 +223,7 @@ Schlachter_2026b_atogepant <- function() {
 
     # Additive IIV on the shifted-logit scale (Data S1 '; ETA(1): add',
     # '; ETA(2): add'). Table 4 prints omega^2: %CV column = sqrt(exp(omega^2) - 1).
-    etapbo ~ 0.793 # Table 4 'IIV on placebo effect' 0.793 (110 %CV, shrinkage 12.3%); placebo patients only
+    etaplacebo_effect ~ 0.793 # Table 4 'IIV on placebo effect' 0.793 (110 %CV, shrinkage 12.3%); placebo patients only
     etaemax ~ 1.67 # Table 4 'IIV on atogepant Emax' 1.67 (208 %CV, shrinkage 17.6%); atogepant patients only
 
     # Table 4 prints the residual VARIANCES (days^2); SD = sqrt(variance).
@@ -247,8 +247,8 @@ Schlachter_2026b_atogepant <- function() {
     # Combined effect on the shifted-logit scale. Placebo patients carry the
     # placebo random effect and no drug term; atogepant patients carry the
     # drug term (with its Emax random effect) and no placebo random effect.
-    pbo_i <- pbo + etapbo
-    eff <- PLACEBO * pbo_i + (1 - PLACEBO) * (pbo + drug_eff) + eff_cov
+    pbo_i <- placebo_effect + etaplacebo_effect
+    eff <- PLACEBO * pbo_i + (1 - PLACEBO) * (placebo_effect + drug_eff) + eff_cov
 
     # Back-transform to a fractional shift in (-1, 1).
     e1 <- 2 * expit(eff) - 1

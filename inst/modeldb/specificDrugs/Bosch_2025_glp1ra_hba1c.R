@@ -60,7 +60,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     "hba_g11",
     "hba_g12"
   )
-  paper_specific_parameters <- c("llsp", "lk_glycation")
+  paper_specific_parameters <- c("lk_glycation")
 
   units <- list(
     time = "day",
@@ -202,7 +202,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # Bosch 2025 Table 2: kg = 8.37e-6 dL/mg/day (FIXED, no RSE reported).
     # Supplement S2 NONMEM $THETA(1): (0, 0.008370, 1) FIX; KG = THETA(1)/1000.
 
-    llsp <- fixed(log(8.2))
+    lt_precursor_lifespan <- fixed(log(8.2))
     label("RBC precursor pool life span LSP (day)")
     # Bosch 2025 Table 2: TVLSP = 8.2 days (FIXED, no RSE).
     # Supplement S2 NONMEM $THETA(4): (0, 8.2) FIX.
@@ -284,12 +284,12 @@ Bosch_2025_glp1ra_hba1c <- function() {
     nc       <- 12
     kin      <- 1                                  # normalised RBC production rate
     k_glycation       <- exp(lk_glycation)                           # dL/mg/day
-    lsp      <- exp(llsp)                          # days
+    t_precursor_lifespan      <- exp(lt_precursor_lifespan)                          # days
     lsrbc    <- exp(lmtt_rbc + etalmtt_rbc)                  # days, per-subject LS
     agls     <- (cag / glu_ref)^pow_glucose_lifespan           # dynamic LS multiplier
     mtt_rbc       <- lsrbc * agls                       # days, current LS
     ktr      <- nc / mtt_rbc                            # 1/day
-    prec     <- exp(-k_glycation * cag * lsp)               # fraction surviving precursor
+    prec     <- exp(-k_glycation * cag * t_precursor_lifespan)               # fraction surviving precursor
 
     # ---------------------------------------------------------------------
     # Steady-state initial conditions computed from the baseline glucose
@@ -301,7 +301,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     agls0    <- (ag / glu_ref)^pow_glucose_lifespan
     ls0      <- lsrbc * agls0
     ktr0     <- nc / ls0
-    prec0    <- exp(-k_glycation * ag * lsp)
+    prec0    <- exp(-k_glycation * ag * t_precursor_lifespan)
     denom0   <- ktr0 + k_glycation * ag                     # = KTR + KG*AG at t = 0
     rho0     <- ktr0 / denom0                      # geometric ratio along the non-glyc chain
 
@@ -371,7 +371,7 @@ Bosch_2025_glp1ra_hba1c <- function() {
     # aging rate (1/day). Bosch 2025 supplement S2 model code S2 $DES
     # block: 'PREC2 = EXP(-KG*CAG*LSP); KTR2 = NC/LS2'.
     # ---------------------------------------------------------------------
-    prec_dyn  <- exp(-k_glycation * cag * lsp)
+    prec_dyn  <- exp(-k_glycation * cag * t_precursor_lifespan)
     glyc_flux <- k_glycation * cag                          # 1/day per cohort
 
     # ---------------------------------------------------------------------

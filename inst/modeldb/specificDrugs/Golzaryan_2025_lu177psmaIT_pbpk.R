@@ -346,14 +346,14 @@ Golzaryan_2025_lu177psmaIT_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ratio_sieving_ligand_edta")
+  paper_specific_parameters <- c("ratio_sieving_ligand_edta", "kbind_serum_protein", "f_excreted_filtered")
 
   ini({
     # ---- Binding and turnover (Table S2) ---------------------------------
     kon        <- fixed(0.046)    ; label("Association rate onto PSMA (L/nmol/min)")           # Table S2, ref (4)
     kd         <- fixed(1)        ; label("PSMA dissociation constant (nmol/L)")               # Table S2 lists 1 or 8; Kletting 2016 selected the K_D = 1 model (Akaike weight > 0.9 in every patient)
     kint       <- fixed(0.001)    ; label("Internalisation rate, all organs (1/min)")          # Table S2, ref (12)
-    kpr        <- fixed(4.7e-4)   ; label("Binding rate of peptide to serum protein (1/min)")  # Table S2, ref (12)
+    kbind_serum_protein        <- fixed(4.7e-4)   ; label("Binding rate of peptide to serum protein (1/min)")  # Table S2, ref (12)
     kdecay_physical <- fixed(7.15e-5)  ; label("Physical decay rate of 177Lu (1/min)")              # Table S2
 
     # ---- Fitted release rates -- patient 2 (Table S6) ---------------------
@@ -383,7 +383,7 @@ Golzaryan_2025_lu177psmaIT_pbpk <- function() {
 
     # ---- Renal handling ---------------------------------------------------
     ratio_sieving_ligand_edta <- fixed(0.66) ; label("Ratio of sieving coefficients, PSMA I&T to 51Cr-EDTA (unitless)") # Table S2, ref (15)
-    f_ex    <- fixed(0.96) ; label("Tubular excretion fraction of the filtered load (unitless)")      # Table S2, ref (17)
+    f_excreted_filtered    <- fixed(0.96) ; label("Tubular excretion fraction of the filtered load (unitless)")      # Table S2, ref (17)
 
     # ---- Tumour ROI background correction -- patient 2 (Table S6) ---------
     bgcorr_tumor1 <- fixed(0.0064) ; label("Muscle background fraction in the tumour 1 ROI, paper symbol c1 (unitless)") # Table S6 (fitted)
@@ -552,7 +552,7 @@ Golzaryan_2025_lu177psmaIT_pbpk <- function() {
     # ---- Renal filtration and excretion (Table S2) ------------------------
     gfr    <- (TER_MAG3 / 1000) / 3 * 20 / 15  # 51Cr-EDTA GFR from measured TER, ref (16)
     f_fil  <- gfr * ratio_sieving_ligand_edta                    # filtration scaled for molecular size
-    f_exc  <- f_fil * f_ex                     # excreted fraction of the filtered load
+    f_exc  <- f_fil * f_excreted_filtered                     # excreted fraction of the filtered load
     f_reab <- f_fil - f_exc                    # returned to the vasculature via the cells
 
     # ---- Total binding sites, R_i,0 = [R_i,0] * V_i,total (Table S2) ------
@@ -605,7 +605,7 @@ Golzaryan_2025_lu177psmaIT_pbpk <- function() {
 
     # Veins, equation S7. Spleen and GI drain into the liver rather than
     # into the veins, so the liver returns F_L + F_S + F_GI (Fig. S1 legend).
-    d/dt(pven_lab) <- - kpr * pven_lab - fq_total * pven_lab / vv_ven +
+    d/dt(pven_lab) <- - kbind_serum_protein * pven_lab - fq_total * pven_lab / vv_ven +
       (fq_liver + fq_spleen + fq_gi) * pv_liver_lab / vv_liver +
       fq_tumor1 * pv_tumor1_lab / vv_tumor1 +
       fq_tumor2 * pv_tumor2_lab / vv_tumor2 +
@@ -623,7 +623,7 @@ Golzaryan_2025_lu177psmaIT_pbpk <- function() {
       fq_brain * pv_brain_lab / vv_brain - kdecay_physical * pven_lab
 
     # Peptide bound to serum protein, equation S13
-    d/dt(pprp_lab) <- kpr * pven_lab - kdecay_physical * pprp_lab
+    d/dt(pprp_lab) <- kbind_serum_protein * pven_lab - kdecay_physical * pprp_lab
 
     # Free peptide, vascular spaces
     d/dt(pv_tumor1_lab) <- ps_tumor1 * (pint_tumor1_lab / vi_tumor1 - pv_tumor1_lab / vv_tumor1) +
@@ -760,7 +760,7 @@ Golzaryan_2025_lu177psmaIT_pbpk <- function() {
 
     # Veins, equation S7. Spleen and GI drain into the liver rather than
     # into the veins, so the liver returns F_L + F_S + F_GI (Fig. S1 legend).
-    d/dt(pven_unl) <- - kpr * pven_unl - fq_total * pven_unl / vv_ven +
+    d/dt(pven_unl) <- - kbind_serum_protein * pven_unl - fq_total * pven_unl / vv_ven +
       (fq_liver + fq_spleen + fq_gi) * pv_liver_unl / vv_liver +
       fq_tumor1 * pv_tumor1_unl / vv_tumor1 +
       fq_tumor2 * pv_tumor2_unl / vv_tumor2 +
@@ -778,7 +778,7 @@ Golzaryan_2025_lu177psmaIT_pbpk <- function() {
       fq_brain * pv_brain_unl / vv_brain + kdecay_physical * pven_lab
 
     # Peptide bound to serum protein, equation S13
-    d/dt(pprp_unl) <- kpr * pven_unl + kdecay_physical * pprp_lab
+    d/dt(pprp_unl) <- kbind_serum_protein * pven_unl + kdecay_physical * pprp_lab
 
     # Free peptide, vascular spaces
     d/dt(pv_tumor1_unl) <- ps_tumor1 * (pint_tumor1_unl / vi_tumor1 - pv_tumor1_unl / vv_tumor1) +

@@ -73,5 +73,9 @@ former_names:
   now: bpr_ohtamg
   models: 1
   step: one-meaning
+- name: rbp
+  now: bpr
+  models: 5
+  step: short-names
 gloss: canonical blood-to-plasma concentration ratio
 section: Paper-named mechanistic parameters

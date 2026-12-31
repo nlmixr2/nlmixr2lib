@@ -53,7 +53,7 @@ Lu_2014_sglt_qsp <- function() {
     "drug_bladder",
     "drug_urine"
   )
-  paper_specific_parameters <- c("lvmax_sglt1", "lki_sglt1", "lki_sglt2", "lkx")
+  paper_specific_parameters <- c("lki_sglt1", "lki_sglt2")
 
   units <- list(
     time = "h",
@@ -219,7 +219,7 @@ Lu_2014_sglt_qsp <- function() {
     lv_bladder    <- log(0.2)   ; label("Urinary bladder volume VX (L)")                                       # Lu 2014 Table 2, Brown et al. 2011
 
     lgfr <- log(6.65)    ; label("Glomerular filtration rate GFR (L/h)")  # Lu 2014 Table 2 DeFronzo et al. 2013 healthy baseline range 5.66-7.38; midpoint 6.52
-    lkx  <- log(0.83)    ; label("Urinary bladder voiding rate KX (L/h)") # Lu 2014 Table 2 DeFronzo et al. 2013 healthy baseline range 0.63-1.20; midpoint 0.92
+    lq_bladder_voiding  <- log(0.83)    ; label("Urinary bladder voiding rate KX (L/h)") # Lu 2014 Table 2 DeFronzo et al. 2013 healthy baseline range 0.63-1.20; midpoint 0.92
 
     # =====================================================================
     # SGLT kinetics (Lu 2014 Table 2). Vmax1, Vmax2 (healthy), Km1, and Km2
@@ -283,7 +283,7 @@ Lu_2014_sglt_qsp <- function() {
     # end of the proximal tubule (Koeppen and Stanton 2013).
     # ---------------------------------------------------------------------
     gfr  <- exp(lgfr)
-    kx   <- exp(lkx)
+    q_bladder_voiding   <- exp(lq_bladder_voiding)
     kpc1 <- 0.926 * gfr
     kpc2 <- 0.852 * gfr
     kpc3 <- 0.778 * gfr
@@ -377,8 +377,8 @@ Lu_2014_sglt_qsp <- function() {
     d/dt(glu_pst1) <- kpc6 * cglu_pct6  - kps1 * cglu_pst1 - r_pst1
     d/dt(glu_pst2) <- kps1 * cglu_pst1  - kps2 * cglu_pst2 - r_pst2
     d/dt(glu_pst3) <- kps2 * cglu_pst2  - kps3 * cglu_pst3 - r_pst3
-    d/dt(glu_bladder) <- kps3 * cglu_pst3 - kx * cglu_bladder
-    d/dt(glu_urine)   <- kx * cglu_bladder
+    d/dt(glu_bladder) <- kps3 * cglu_pst3 - q_bladder_voiding * cglu_bladder
+    d/dt(glu_urine)   <- q_bladder_voiding * cglu_bladder
     d/dt(glu_reabs)   <- r_pct1 + r_pct2 + r_pct3 + r_pct4 + r_pct5 + r_pct6 +
                          r_pst1 + r_pst2 + r_pst3
 
@@ -398,8 +398,8 @@ Lu_2014_sglt_qsp <- function() {
     d/dt(drug_pst1) <- kpc6 * cdrug_pct6  - kps1 * cdrug_pst1
     d/dt(drug_pst2) <- kps1 * cdrug_pst1  - kps2 * cdrug_pst2
     d/dt(drug_pst3) <- kps2 * cdrug_pst2  - kps3 * cdrug_pst3
-    d/dt(drug_bladder) <- kps3 * cdrug_pst3 - kx * cdrug_bladder
-    d/dt(drug_urine)   <- kx * cdrug_bladder
+    d/dt(drug_bladder) <- kps3 * cdrug_pst3 - q_bladder_voiding * cdrug_bladder
+    d/dt(drug_urine)   <- q_bladder_voiding * cdrug_bladder
 
     # ---------------------------------------------------------------------
     # Derived observables for vignette / downstream use:
@@ -413,7 +413,7 @@ Lu_2014_sglt_qsp <- function() {
     # The cumulative urine and reabsorbed-glucose amounts are available
     # directly as the ODE states glu_urine and glu_reabs.
     # ---------------------------------------------------------------------
-    uge_rate <- kx * cglu_bladder
+    uge_rate <- q_bladder_voiding * cglu_bladder
     r_total  <- r_pct1 + r_pct2 + r_pct3 + r_pct4 + r_pct5 + r_pct6 +
                 r_pst1 + r_pst2 + r_pst3
     r_sglt1  <- r_pst1 + r_pst2 + r_pst3

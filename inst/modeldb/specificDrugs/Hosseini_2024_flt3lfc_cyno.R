@@ -12,8 +12,6 @@ Hosseini_2024_flt3lfc_cyno <- function() {
   # TMDD mechanism; the paper's CRp and CRpR. The canonical `complex` supplies
   # only one slot, so both carry explicit paper-mechanistic names.
   paper_specific_compartments <- c("complex_sb", "complex_db")
-  paper_specific_parameters <- c("clp")
-
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -69,7 +67,7 @@ Hosseini_2024_flt3lfc_cyno <- function() {
     visf        <- fixed(0.579);   label("Total interstitial fluid volume (L)")                        # Table S2 ISF, cyno fit from data; table unit label 'mL/kg' is a typo -- the SimBiology project names the parameter ISF_L, i.e. litres
     f_isf_available          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
     q_lymph_total        <- fixed(0.012);   label("Total lymph flow (L/h)")                                     # Table S2 L, cyno fit from data
-    clp         <- fixed(4.2e-4);  label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, cyno fit from data
+    cl_nonspecific         <- fixed(4.2e-4);  label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, cyno fit from data
     reflection_vascular_tight <- fixed(0.985);   label("Vascular reflection coefficient, tight tissues (unitless)")  # Table S2 sigma_tight, fit from data
     reflection_vascular_leaky <- fixed(0.656);   label("Vascular reflection coefficient, leaky tissues (unitless)")  # Table S2 sigma_leaky, fit from data
     reflection_lymph <- fixed(0.2);     label("Lymphatic reflection coefficient (unitless)")                # Table S2 sigma_lymph, Cao 2013
@@ -151,7 +149,7 @@ Hosseini_2024_flt3lfc_cyno <- function() {
       (1 - reflection_vascular_tight) * ltight * cp_ugL -
       (1 - reflection_vascular_leaky) * lleaky * cp_ugL +
       q_lymph_total * clymph_ugL -
-      clp * cp_ugL
+      cl_nonspecific * cp_ugL
 
     d/dt(tight) <- (1 - reflection_vascular_tight) * ltight * cp_ugL -
       (1 - reflection_lymph) * ltight * ctight_ugL

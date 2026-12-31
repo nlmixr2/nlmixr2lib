@@ -52,7 +52,7 @@ Per-parameter origin is recorded as in-file comments next to each `ini()` entry.
 | `lvc` (Vc/F) | 657.4 mL/kg | Table 2 |
 | `lq` (Q/F) | 14.32 mL/kg/h | Table 2 |
 | `lvp` (Vp/F) | 263.2 mL/kg | Table 2 |
-| `ldur` (T0) | 10.47 h | Table 2 |
+| `ldur_absorption` (T0) | 10.47 h | Table 2 |
 | `etalq` (BSV Q/F variance) | 0.655 | Table 2 |
 | Eq 3 fractional occupancy FO = Cp^gamma / (SC50^gamma + Cp^gamma) | n/a | Page 130 (Eq 3) |
 | Eq 4 stimulation signal S_i,0 = Smax * FO | n/a | Page 130 (Eq 4) |

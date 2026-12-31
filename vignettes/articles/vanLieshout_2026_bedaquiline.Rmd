@@ -89,7 +89,7 @@ code's own comments trace THETA(9)-THETA(24) to Svensson 2016 Table 3.
 | `cov_alb_cl` | 1.64021 | THETA(22) |
 | `cov_race_black_cl` | 0.838743 | THETA(23) |
 | `cov_age_cl` | 0.00880756 /year | THETA(24); `AGECL = 1 + (32-AGE)*THETA(24)` |
-| `lalb0`, `lalb_ss` | 3.64865, 4.04068 g/dL | THETA(1), THETA(2) |
+| `lrbase_alb`, `lalb_ss` | 3.64865, 4.04068 g/dL | THETA(1), THETA(2) |
 | `lkrep_alb` | 0.03399109 /week | THETA(3) |
 | `bc_alb0`, `bc_alb_ss` | -2.43936, -5.37749 | THETA(4), THETA(5) (Box-Cox shapes) |
 | `lkgrow_mm` | 0.0853 /h | `GROWTH_Mm`; Methods, 'Translational predictions' |

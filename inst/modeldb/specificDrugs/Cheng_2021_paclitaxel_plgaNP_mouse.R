@@ -45,12 +45,12 @@ Cheng_2021_paclitaxel_plgaNP_mouse <- function() {
     notes = "Destructive sampling, n = 3 mice per time point at 2 h and 1, 2, 5 and 12 days (Methods 2.1.1); total PTX measured by LC/MS/MS in blood/plasma and lung (tumor-bearing site); tissue ng/g converted to ng/mL assuming 1 g/mL. Concentrations recorded as 0 were excluded."
   )
 
-  paper_specific_parameters <- c("lperm_np", "ldif_np", "lperm", "ldif", "lrtumor")
+  paper_specific_parameters <- c("lperm_np", "ldif_np", "lpermeability_ptx", "ldiffusivity_ptx", "lrtumor")
 
   ini({
     # NP-encapsulated PTX layer, estimated (Table 1, PTX-PLGA NP data)
     lcl_np <- log(0.241); label("Clearance of NP-encapsulated PTX CLNP (mL/h)") # Table 1: 0.241 (17%)
-    lq_np <- log(0.0627); label("Distribution clearance of NP-encapsulated PTX CLDNP (mL/h)") # Table 1: 0.0627 (48%)
+    lq_nanoparticle <- log(0.0627); label("Distribution clearance of NP-encapsulated PTX CLDNP (mL/h)") # Table 1: 0.0627 (48%)
     lvc_np <- log(1.32); label("Central volume of NP-encapsulated PTX VNPcentral (mL)") # Table 1: 1.32 (17%)
     lvp_np <- log(43.2); label("Peripheral volume of NP-encapsulated PTX VNPperipheral (mL)") # Table 1: 43.2 (141%)
     lfu_np <- log(0.00302); label("Plasma-to-blood scaling factor of NP-encapsulated PTX fuNP (unitless)") # Table 1: 0.00302 (57%)
@@ -67,8 +67,8 @@ Cheng_2021_paclitaxel_plgaNP_mouse <- function() {
     lvc <- fixed(log(6.64)); label("Central volume of free PTX VPTXcentral (mL)") # Table 1: 6.64
     lvp <- fixed(log(18.5)); label("Peripheral volume of free PTX VPTXperipheral (mL)") # Table 1: 18.5
     lfu <- fixed(log(0.0237)); label("Plasma-to-blood scaling factor of free PTX fuPTX (unitless)") # Table 1: 0.0237
-    lperm <- fixed(log(0.0875)); label("Permeability of free PTX PPTX (cm/h)") # Table 1: 0.0875, literature [31,33]
-    ldif <- fixed(log(0.01)); label("Diffusion coefficient of free PTX DPTX (cm^2/h)") # Table 1: 0.01, literature [31,33]
+    lpermeability_ptx <- fixed(log(0.0875)); label("Permeability of free PTX PPTX (cm/h)") # Table 1: 0.0875, literature [31,33]
+    ldiffusivity_ptx <- fixed(log(0.01)); label("Diffusion coefficient of free PTX DPTX (cm^2/h)") # Table 1: 0.01, literature [31,33]
     lvoid_frac <- fixed(log(0.44)); label("Tumor fraction accessible by free PTX EPTX (unitless)") # Table 1: 0.44, literature [31,33]
 
     # Tumor geometry, fixed (Table 1; control stream $PK constants)
@@ -84,7 +84,7 @@ Cheng_2021_paclitaxel_plgaNP_mouse <- function() {
 
   model({
     cl_np <- exp(lcl_np)
-    q_np <- exp(lq_np)
+    q_nanoparticle <- exp(lq_nanoparticle)
     vc_np <- exp(lvc_np)
     vp_np <- exp(lvp_np)
     fu_np <- exp(lfu_np)
@@ -98,8 +98,8 @@ Cheng_2021_paclitaxel_plgaNP_mouse <- function() {
     vc <- exp(lvc)
     vp <- exp(lvp)
     fu <- exp(lfu)
-    perm <- exp(lperm)
-    dif <- exp(ldif)
+    permeability_ptx <- exp(lpermeability_ptx)
+    diffusivity_ptx <- exp(ldiffusivity_ptx)
     void_frac <- exp(lvoid_frac)
 
     r_krogh <- exp(lr_krogh)
@@ -109,7 +109,7 @@ Cheng_2021_paclitaxel_plgaNP_mouse <- function() {
 
     # Vascular (2 P Rcap / Rkrogh^2) plus surface (6 D / Rtumor^2) exchange, 1/h
     kx_np <- 2 * perm_np * r_capillary / (r_krogh * r_krogh) + 6 * dif_np / (rtumor * rtumor)
-    kx <- 2 * perm * r_capillary / (r_krogh * r_krogh) + 6 * dif / (rtumor * rtumor)
+    kx <- 2 * permeability_ptx * r_capillary / (r_krogh * r_krogh) + 6 * diffusivity_ptx / (rtumor * rtumor)
 
     cc_np <- central_np / vc_np
     ct_np <- tumor_ptx_np / v_tumor
@@ -122,9 +122,9 @@ Cheng_2021_paclitaxel_plgaNP_mouse <- function() {
     flux_tumor <- kx * v_tumor * (cc_blood * void_frac - ct)
 
     # NP-encapsulated PTX (Eqs 4-6)
-    d/dt(central_np) <- q_np * (cp_np - cc_np) - cl_np * cc_np - flux_tumor_np - krel * central_np
+    d/dt(central_np) <- q_nanoparticle * (cp_np - cc_np) - cl_np * cc_np - flux_tumor_np - krel * central_np
     d/dt(tumor_ptx_np) <- flux_tumor_np - krel * tumor_ptx_np
-    d/dt(peripheral1_np) <- q_np * (cc_np - cp_np) - krel * peripheral1_np
+    d/dt(peripheral1_np) <- q_nanoparticle * (cc_np - cp_np) - krel * peripheral1_np
     # Free PTX (Eqs 7-9)
     d/dt(central) <- q * (cp - cc_blood) - cl * cc_blood - flux_tumor + krel * central_np
     d/dt(tumor_ptx) <- flux_tumor + krel * tumor_ptx_np

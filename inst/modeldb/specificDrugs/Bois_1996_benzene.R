@@ -43,7 +43,15 @@ Bois_1996_benzene <- function() {
     "AmetBM",
     "Ainh"
   )
-  paper_specific_parameters <- c("texp", "lvpr", "lscvmaxl", "lscvmaxbm", "lrkml", "lrkmbm", "lfp", "cexp")
+  paper_specific_parameters <- c(
+    "lratio_ventilation_perfusion",
+    "lscvmaxl",
+    "lscvmaxbm",
+    "lk_met_liver",
+    "lrkmbm",
+    "lf_urine_phenol",
+    "conc_air_mgl"
+  )
 
   compartmentData <- list(
     Cpp = list(analyte = "benzene", units = "mg/L", specimen = "tissue", verified = TRUE),
@@ -113,7 +121,7 @@ Bois_1996_benzene <- function() {
     # variances are log(exp(Sigma))^2 from Table 2 column exp(Sigma).
     # Flows in L/min, volumes in L, Vmax in mg/min, Km in mg.
     # ------------------------------------------------------------------
-    lvpr <- log(1.7)
+    lratio_ventilation_perfusion <- log(1.7)
     label("Ventilation/perfusion ratio Qalv/Qc (unitless)") # Table 2 VPR exp(mu) = 1.7
 
     lq_rapidly_perfused_density <- log(0.34)
@@ -153,7 +161,7 @@ Bois_1996_benzene <- function() {
     label("Scaling coefficient for maximal metabolic rate in liver; Vmax = scvmaxl*LM^0.7 (mg/min)") # Table 2 Vmaxl exp(mu) = 5.8
     lscvmaxbm <- log(0.16)
     label("Bone marrow Vmax as fraction of liver Vmax (unitless)") # Table 2 Vmaxbm exp(mu) = 0.16
-    lrkml <- log(0.60)
+    lk_met_liver <- log(0.60)
     label("First-order metabolic rate in liver, Vmax,l/Km,l (1/min)") # Table 2 Kml scaling coefficient exp(mu) = 0.60
     lrkmbm <- log(2.8)
     label("First-order metabolic rate in bone marrow, Vmax,bm/Km,bm (1/min)") # Table 2 Kmbm scaling coefficient exp(mu) = 2.8
@@ -164,12 +172,12 @@ Bois_1996_benzene <- function() {
     label("Metabolite excretion rate constant to urine (1/min)") # Table 2 Ke exp(mu) = 0.0016
     lfu <- log(0.0025)
     label("Urine formation rate (L/min)") # Table 2 Fu exp(mu) = 0.0025
-    lfp <- log(0.78)
+    lf_urine_phenol <- log(0.78)
     label("Phenol fraction of excreted urinary metabolites (unitless)") # Table 2 fp exp(mu) = 0.78
 
     # Between-subject variability: variance = log(exp(Sigma))^2 from the
     # Table 2 population-SD column (geometric SDs). Applied lognormally.
-    etalvpr ~ 0.017168 # Table 2 VPR exp(Sigma) = 1.14
+    etalratio_ventilation_perfusion ~ 0.017168 # Table 2 VPR exp(Sigma) = 1.14
     etalq_rapidly_perfused_density ~ 0.003395 # Table 2 Fwp exp(Sigma) = 1.06
     etalq_slowly_perfused_density ~ 0.002380 # Table 2 Fpp exp(Sigma) = 1.05
     etalq_fat_density ~ 0.002380 # Table 2 Ff exp(Sigma) = 1.05
@@ -187,19 +195,19 @@ Bois_1996_benzene <- function() {
     etalpc_liver ~ 0.017168 # Table 2 Pl exp(Sigma) = 1.14
     etalscvmaxl ~ 0.118054 # Table 2 Vmaxl exp(Sigma) = 1.41
     etalscvmaxbm ~ 0.118054 # Table 2 Vmaxbm exp(Sigma) = 1.41
-    etalrkml ~ 0.108441 # Table 2 Kml exp(Sigma) = 1.39
+    etalk_met_liver ~ 0.108441 # Table 2 Kml exp(Sigma) = 1.39
     etalrkmbm ~ 0.118054 # Table 2 Kmbm exp(Sigma) = 1.41
     etalkf ~ 0.049793 # Table 2 Kf exp(Sigma) = 1.25
     etalkurine_metab ~ 0.060940 # Table 2 Ke exp(Sigma) = 1.28
     etalfu ~ 0.039542 # Table 2 Fu exp(Sigma) = 1.22
-    etalfp ~ 0.017168 # Table 2 fp exp(Sigma) = 1.14
+    etalf_urine_phenol ~ 0.017168 # Table 2 fp exp(Sigma) = 1.14
 
     # Inhalation exposure scenario (overridden per scenario in the
     # vignette). CEXP is the time-constant chamber air concentration while
     # t < TEXP; after TEXP exposure stops. 10 ppm = 30 ug/L = 0.030 mg/L.
-    cexp <- fixed(0.030)
+    conc_air_mgl <- fixed(0.030)
     label("Inhaled benzene air concentration during exposure (mg/L)") # Methods: 10 ppm = 30 ug/L
-    texp <- fixed(240)
+    t_exposure_end <- fixed(240)
     label("Exposure duration (min)") # Methods: 4-h chamber exposure
 
     # Lognormal (log-scale) measurement-error SDs, Results: 0.22, 0.17,
@@ -216,7 +224,7 @@ Bois_1996_benzene <- function() {
     # ================================================================
     # 0. Back-transform scaling coefficients (lognormal IIV)
     # ================================================================
-    vpr <- exp(lvpr + etalvpr)
+    ratio_ventilation_perfusion <- exp(lratio_ventilation_perfusion + etalratio_ventilation_perfusion)
     q_rapidly_perfused_density <- exp(lq_rapidly_perfused_density + etalq_rapidly_perfused_density)
     q_slowly_perfused_density <- exp(lq_slowly_perfused_density + etalq_slowly_perfused_density)
     q_fat_density <- exp(lq_fat_density + etalq_fat_density)
@@ -234,12 +242,12 @@ Bois_1996_benzene <- function() {
     pc_liver <- exp(lpc_liver + etalpc_liver)
     scvmaxl <- exp(lscvmaxl + etalscvmaxl)
     scvmaxbm <- exp(lscvmaxbm + etalscvmaxbm)
-    rkml <- exp(lrkml + etalrkml)
+    k_met_liver <- exp(lk_met_liver + etalk_met_liver)
     rkmbm <- exp(lrkmbm + etalrkmbm)
     kf <- exp(lkf + etalkf)
     kurine_metab <- exp(lkurine_metab + etalkurine_metab)
     fu <- exp(lfu + etalfu)
-    fp <- exp(lfp + etalfp)
+    f_urine_phenol <- exp(lf_urine_phenol + etalf_urine_phenol)
 
     # ================================================================
     # 1. Physiology from body weight (Table 1 scaling functions).
@@ -263,7 +271,7 @@ Bois_1996_benzene <- function() {
     Fbm <- q_bone_marrow_density * Vbm
     Fliv <- q_liver_density * Vliv
     Qc <- Fwp + Fpp + Ffat + Fbm + Fliv
-    Qalv <- vpr * Qc
+    Qalv <- ratio_ventilation_perfusion * Qc
 
     # ================================================================
     # 2. Metabolic parameters. Vmax,l = scvmaxl*LM^0.7; Km,l = Vmax,l/rkml
@@ -271,7 +279,7 @@ Bois_1996_benzene <- function() {
     #    Vmax is a fraction scvmaxbm of liver Vmax.
     # ================================================================
     Vmaxl <- scvmaxl * LM^0.7
-    Kml <- Vmaxl / rkml
+    Kml <- Vmaxl / k_met_liver
     Vmaxbm <- scvmaxbm * Vmaxl
     Kmbm <- Vmaxbm / rkmbm
 
@@ -280,7 +288,7 @@ Bois_1996_benzene <- function() {
     #    Cart = (Qc*Cven + Qalv*Cinh)/(Qc + Qalv/Pba), where
     #    Qc*Cven = sum of F_i*C_i/P_i over tissues.
     # ================================================================
-    Cinh <- cexp * (t < texp)
+    Cinh <- conc_air_mgl * (t < t_exposure_end)
     venflux <-
       Fpp * Cpp / pc_slowly_perfused + Fwp * Cwp / pc_rapidly_perfused + Ffat * Cfat / pc_fat +
       Fbm * Cbm / pc_bone_marrow + Fliv * Cliv / pc_liver
@@ -321,7 +329,7 @@ Bois_1996_benzene <- function() {
     # ================================================================
     Cc <- Cven
     Cexh <- Cart / pc_blood_air
-    Cphu <- fp * kurine_metab * Amet / fu
+    Cphu <- f_urine_phenol * kurine_metab * Amet / fu
 
     Cc ~ lnorm(expSd)
     Cexh ~ lnorm(expSd_Cexh)

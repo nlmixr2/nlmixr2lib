@@ -97,8 +97,6 @@ dePillis_2025_covid19Vaccine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("logitr2", "logitr3", "logitr4", "logitnab0")
-
   ini({
     # Fixed vaccine-cell kinetics. The paper states k1 and k2 are fixed for
     # the whole population; the values are in the deposited Monolix model
@@ -113,13 +111,13 @@ dePillis_2025_covid19Vaccine <- function() {
     # logit scale (Monolix logitNormal individual parameters, Eq. 8).
     logitkin_neutralizing_antibody <- logit(0.089)
     label("logit of r1, vaccine-driven NAb initiation rate (1/(mL*day))") # Table 3 r10 = 0.089 (SE 0.015)
-    logitr2 <- logit(0.028)
+    logitkprod_neutralizing_antibody_boost <- logit(0.028)
     label("logit of r2, antibody-dependent vaccine boost rate (1/(mL*day))") # Table 3 r20 = 0.028 (SE 0.041)
-    logitr3 <- logit(0.002)
+    logitkgrow_neutralizing_antibody <- logit(0.002)
     label("logit of r3, intrinsic logistic NAb growth rate (1/day)") # Table 3 r30 = 0.002 (SE 0.001)
-    logitr4 <- logit(0.010)
+    logitkdeg_neutralizing_antibody_logistic <- logit(0.010)
     label("logit of r4, logistic NAb self-limitation rate (1/day)") # Table 3 r40 = 0.010 (SE 0.002)
-    logitnab0 <- logit(0.00003)
+    logitrbase_neutralizing_antibody <- logit(0.00003)
     label("logit of A0, NAb activity at the first vaccine dose (fraction)") # Table 3 A00 = 0.00003 (SE 0.002)
 
     # Covariate effects, additive on the logit scale (Eq. 8)
@@ -127,22 +125,22 @@ dePillis_2025_covid19Vaccine <- function() {
     label("Convalesced effect on logit(r1) (unitless)") # Table 3 beta11 = -3.670 (SE 1.100)
     cov_trt_tozinameran_kin_neutralizing_antibody <- -0.905
     label("BNT162b2 vs mRNA-1273 effect on logit(r1) (unitless)") # Table 3 beta12 = -0.905 (SE 0.236)
-    cov_sars_seropos_r2 <- -5.860
+    cov_sars_seropos_kprod_neutralizing_antibody_boost <- -5.860
     label("Convalesced effect on logit(r2) (unitless)") # Table 3 beta21 = -5.860 (SE 8.070)
-    cov_trt_tozinameran_r2 <- 1.760
+    cov_trt_tozinameran_kprod_neutralizing_antibody_boost <- 1.760
     label("BNT162b2 vs mRNA-1273 effect on logit(r2) (unitless)") # Table 3 beta22 = 1.760 (SE 1.490)
-    cov_sars_seropos_r3 <- -1.440
+    cov_sars_seropos_kgrow_neutralizing_antibody <- -1.440
     label("Convalesced effect on logit(r3) (unitless)") # Table 3 beta31 = -1.440 (SE 1.390)
-    cov_trt_tozinameran_r3 <- -0.862
+    cov_trt_tozinameran_kgrow_neutralizing_antibody <- -0.862
     label("BNT162b2 vs mRNA-1273 effect on logit(r3) (unitless)") # Table 3 beta32 = -0.862 (SE 1.110)
-    cov_sars_seropos_r4 <- -2.100
+    cov_sars_seropos_kdeg_neutralizing_antibody_logistic <- -2.100
     label("Convalesced effect on logit(r4) (unitless)") # Table 3 beta41 = -2.100 (SE 0.431)
-    cov_sars_seropos_nab0 <- 16.500
+    cov_sars_seropos_rbase_neutralizing_antibody <- 16.500
     label("Convalesced effect on logit(A0) (unitless)") # Table 3 beta01 = 16.500 (SE 72.500)
 
     # IIV on the logit scale. Table 3 reports SDs omega1-omega4 and the six
     # pairwise correlations; covariance = rho * omega_i * omega_j.
-    etalogitkin_neutralizing_antibody + etalogitr2 + etalogitr3 + etalogitr4 ~ c(
+    etalogitkin_neutralizing_antibody + etalogitkprod_neutralizing_antibody_boost + etalogitkgrow_neutralizing_antibody + etalogitkdeg_neutralizing_antibody_logistic ~ c(
       0.345^2,
       -0.260 * 0.345 * 0.611,
       0.611^2,
@@ -154,7 +152,7 @@ dePillis_2025_covid19Vaccine <- function() {
       0.346 * 0.323 * 0.675,
       0.675^2
     ) # Table 3 omega1-omega4 = 0.345, 0.611, 0.323, 0.675; rho(r2,r1) = -0.260, rho(r3,r1) = 0.662, rho(r4,r1) = -0.145, rho(r3,r2) = 0.151, rho(r4,r2) = 0.841, rho(r4,r3) = 0.346
-    etalogitnab0 ~ 3.630^2 # Table 3 omega0 = 3.630 (SE 1.320); uncorrelated with r1-r4 per Results
+    etalogitrbase_neutralizing_antibody ~ 3.630^2 # Table 3 omega0 = 3.630 (SE 1.320); uncorrelated with r1-r4 per Results
 
     # Residual error on the logit scale (Monolix combined1, Eq. 7)
     addSd <- 0.348
@@ -169,18 +167,18 @@ dePillis_2025_covid19Vaccine <- function() {
 
     # Individual parameters: logit-normal (Eq. 8)
     kin_neutralizing_antibody <- expit(logitkin_neutralizing_antibody + cov_sars_seropos_kin_neutralizing_antibody * SARS_SEROPOS + cov_trt_tozinameran_kin_neutralizing_antibody * TRT_TOZINAMERAN + etalogitkin_neutralizing_antibody)
-    r2 <- expit(logitr2 + cov_sars_seropos_r2 * SARS_SEROPOS + cov_trt_tozinameran_r2 * TRT_TOZINAMERAN + etalogitr2)
-    r3 <- expit(logitr3 + cov_sars_seropos_r3 * SARS_SEROPOS + cov_trt_tozinameran_r3 * TRT_TOZINAMERAN + etalogitr3)
-    r4 <- expit(logitr4 + cov_sars_seropos_r4 * SARS_SEROPOS + etalogitr4)
-    nab0 <- expit(logitnab0 + cov_sars_seropos_nab0 * SARS_SEROPOS + etalogitnab0)
+    kprod_neutralizing_antibody_boost <- expit(logitkprod_neutralizing_antibody_boost + cov_sars_seropos_kprod_neutralizing_antibody_boost * SARS_SEROPOS + cov_trt_tozinameran_kprod_neutralizing_antibody_boost * TRT_TOZINAMERAN + etalogitkprod_neutralizing_antibody_boost)
+    kgrow_neutralizing_antibody <- expit(logitkgrow_neutralizing_antibody + cov_sars_seropos_kgrow_neutralizing_antibody * SARS_SEROPOS + cov_trt_tozinameran_kgrow_neutralizing_antibody * TRT_TOZINAMERAN + etalogitkgrow_neutralizing_antibody)
+    kdeg_neutralizing_antibody_logistic <- expit(logitkdeg_neutralizing_antibody_logistic + cov_sars_seropos_kdeg_neutralizing_antibody_logistic * SARS_SEROPOS + etalogitkdeg_neutralizing_antibody_logistic)
+    rbase_neutralizing_antibody <- expit(logitrbase_neutralizing_antibody + cov_sars_seropos_rbase_neutralizing_antibody * SARS_SEROPOS + etalogitrbase_neutralizing_antibody)
 
     # Vaccine kinetics (Eq. 6): u(t) enters as a dose of amt = 1 infused over
     # 1 day into depot_antigen; V(0) = 0.
     d/dt(depot_antigen) <- -vmax * depot_antigen / (km + depot_antigen)
 
     # NAb dynamics (Eq. 5)
-    d/dt(antibody) <- kin_neutralizing_antibody * depot_antigen + r2 * antibody * depot_antigen + antibody * (r3 - r4 * antibody)
-    antibody(0) <- nab0
+    d/dt(antibody) <- kin_neutralizing_antibody * depot_antigen + kprod_neutralizing_antibody_boost * antibody * depot_antigen + antibody * (kgrow_neutralizing_antibody - kdeg_neutralizing_antibody_logistic * antibody)
+    antibody(0) <- rbase_neutralizing_antibody
 
     # Observation: NAb activity as a 0-1 fraction. Eq. 7 applies the logit
     # with Monolix's default bounds m = -0.00954434 and M = 1.01970 to both

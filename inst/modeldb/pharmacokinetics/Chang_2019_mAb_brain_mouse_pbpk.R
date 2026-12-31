@@ -10,7 +10,7 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
   dosing <- "plasma"
 
   paper_specific_parameters <- c(
-    "lclup",
+    "lk_pinocytosis",
     "lclup_brain"
   )
 
@@ -148,7 +148,7 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
     reflection_vascular_bcsfb <- fixed(0.9974); label("Vascular reflection coefficient for blood-CSF barrier; transferred from rat fit (unitless)")  # Chang 2019 Table 3: rat estimate transferred to this species (0.9974, CV 0.039%)
 
     # Peripheral platform parameters inherited from Shah & Betts 2012 (Chang 2019 p. 12-13, Supplementary Table 6)
-    lclup  <- fixed(log(0.55));     label("Pinocytosis rate per unit endosomal volume for non-brain tissues; literature value (L/h/L)") # Chang 2019 p. 13 and Supplementary Table 6
+    lk_pinocytosis  <- fixed(log(0.55));     label("Pinocytosis rate per unit endosomal volume for non-brain tissues; literature value (L/h/L)") # Chang 2019 p. 13 and Supplementary Table 6
     lfcrn  <- fixed(log(4.982e-5)); label("Endosomal FcRn concentration; literature value (mol/L)")                                    # Chang 2019 p. 12-13 and Supplementary Table 6
     lf_lymph_node_flow <- fixed(log(9.1));      label("Lymph-node-to-plasma flow proportionality C_LNLF; literature value (unitless)")             # Chang 2019 p. 12-13 and Supplementary Table 6
 
@@ -161,7 +161,7 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
     kdeg        <- exp(lkdeg)
     clup_br     <- exp(lclup_brain)
     sig_v_bcsfb <- reflection_vascular_bcsfb
-    clup        <- exp(lclup)
+    k_pinocytosis        <- exp(lk_pinocytosis)
     fcrn_M      <- exp(lfcrn)
     c_lnlf      <- exp(lf_lymph_node_flow)
     kon_M       <- exp(lkon)
@@ -248,11 +248,11 @@ Chang_2019_mAb_brain_mouse_pbpk <- function() {
     l_lnode <- c_lnlf * q_lu # Eq 1 note: L_LN = Q_p_lung * C_LNLF
 
     # Pinocytosis clearances: Eq 16 note (CLup_i = CLup * V_ES_i) and brain Eqs 4-12
-    cl_uptake_ht <- clup * v_ht_e; cl_uptake_lu <- clup * v_lu_e; cl_uptake_mu <- clup * v_mu_e
-    cl_uptake_sk <- clup * v_sk_e; cl_uptake_ad <- clup * v_ad_e; cl_uptake_bo <- clup * v_bo_e
-    cl_uptake_ki <- clup * v_ki_e; cl_uptake_li <- clup * v_li_e; cl_uptake_si <- clup * v_si_e
-    cl_uptake_lr <- clup * v_lr_e; cl_uptake_pa <- clup * v_pa_e; cl_uptake_th <- clup * v_th_e
-    cl_uptake_sp <- clup * v_sp_e; cl_uptake_ot <- clup * v_ot_e
+    cl_uptake_ht <- k_pinocytosis * v_ht_e; cl_uptake_lu <- k_pinocytosis * v_lu_e; cl_uptake_mu <- k_pinocytosis * v_mu_e
+    cl_uptake_sk <- k_pinocytosis * v_sk_e; cl_uptake_ad <- k_pinocytosis * v_ad_e; cl_uptake_bo <- k_pinocytosis * v_bo_e
+    cl_uptake_ki <- k_pinocytosis * v_ki_e; cl_uptake_li <- k_pinocytosis * v_li_e; cl_uptake_si <- k_pinocytosis * v_si_e
+    cl_uptake_lr <- k_pinocytosis * v_lr_e; cl_uptake_pa <- k_pinocytosis * v_pa_e; cl_uptake_th <- k_pinocytosis * v_th_e
+    cl_uptake_sp <- k_pinocytosis * v_sp_e; cl_uptake_ot <- k_pinocytosis * v_ot_e
     cl_uptake_bbb   <- clup_br * f_bbb * v_br_e
     cl_uptake_bcsfb <- clup_br * f_bcsfb * v_br_e
 

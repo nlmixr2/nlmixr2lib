@@ -39,7 +39,7 @@ Sampson_2014_azithromycin <- function() {
     notes = "Single-dose study; 269 blood, 227 PBMC, and 239 PMN observations collected predose and at 1, 2, 3, 4, 6, 9, 12, 16, 24, 48, 96, 144, 240, 336, and 504 h postdose (PBMC/PMN measured at all timepoints except 3 h and 240 h). Baseline demographics from Results section paragraph 1; sampling schedule from Methods (Study design). No covariates were retained in the final model."
   )
 
-  paper_specific_parameters <- c("lvpmn", "lqpbmc", "lqpmn", "lclpmn", "a_blood", "b_blood")
+  paper_specific_parameters <- c("lqpbmc", "lclpmn", "a_blood", "b_blood")
 
   ini({
     # Structural parameters - Sampson 2014 Table 1 (model estimate column).
@@ -55,10 +55,10 @@ Sampson_2014_azithromycin <- function() {
     lka      <- log(0.53);     label("First-order absorption rate constant (1/h)")                 # Table 1
     lvc      <- log(336);      label("Apparent central (plasma) volume V1/F (L)")                  # Table 1
     lv_pbmc   <- log(0.62);     label("Apparent PBMC volume V2/F (L)")                              # Table 1
-    lvpmn    <- log(2.96);     label("Apparent PMN volume V3/F (L)")                               # Table 1
+    lv_pmn    <- log(2.96);     label("Apparent PMN volume V3/F (L)")                               # Table 1
     lvp      <- log(4597);     label("Apparent peripheral tissue volume V4/F (L)")                 # Table 1
     lqpbmc   <- log(9.0);      label("Apparent intercompartmental clearance central -> PBMC CL12/F (L/h)")  # Table 1
-    lqpmn    <- log(26.7);     label("Apparent intercompartmental clearance central -> PMN CL13/F (L/h)")   # Table 1
+    lq_pmn    <- log(26.7);     label("Apparent intercompartmental clearance central -> PMN CL13/F (L/h)")   # Table 1
     lq       <- log(73.2);     label("Apparent intercompartmental clearance central -> peripheral tissue CL14/F (L/h)")  # Table 1
     lcl      <- log(67.3);     label("Apparent central elimination clearance CL1/F (L/h)")         # Table 1
     lcl_pbmc  <- log(0.0091);   label("Apparent PBMC elimination clearance CL2/F (L/h)")            # Table 1
@@ -76,7 +76,7 @@ Sampson_2014_azithromycin <- function() {
     etalka         ~ 0.1554   # CV 41%:  log(0.41^2 + 1)   (Table 1, eta_Ka)
     etalvc         ~ log(1 + 1.22^2)  # CV 122%   (Table 1, eta_V1/F)
     etalv_pbmc      ~ log(1 + 0.51^2)  # CV 51%   (Table 1, eta_V2/F)
-    etalvpmn       ~ 0.2476   # CV 53%:  log(0.53^2 + 1)   (Table 1, eta_V3/F)
+    etalv_pmn       ~ 0.2476   # CV 53%:  log(0.53^2 + 1)   (Table 1, eta_V3/F)
     etalcl         ~ log(1 + 1.14^2)  # CV 114%   (Table 1, eta_CL1/F)
     etalqpbmc_qpmn ~ 0.4463   # CV 75%:  log(0.75^2 + 1)   (Table 1, shared eta on CL12 and CL13)
 
@@ -92,7 +92,7 @@ Sampson_2014_azithromycin <- function() {
     ka      <- exp(lka      + etalka)
     vc      <- exp(lvc      + etalvc)
     v_pbmc   <- exp(lv_pbmc   + etalv_pbmc)
-    vpmn    <- exp(lvpmn    + etalvpmn)
+    v_pmn    <- exp(lv_pmn    + etalv_pmn)
     vp      <- exp(lvp)
     cl      <- exp(lcl      + etalcl)
     cl_pbmc  <- exp(lcl_pbmc)
@@ -100,7 +100,7 @@ Sampson_2014_azithromycin <- function() {
     # Shared IIV applied to both qpbmc (CL12) and qpmn (CL13); ref. Table 1
     # footnote: "eta_CL12-CL13/F is the shared eta estimate for CL12 and CL13".
     qpbmc   <- exp(lqpbmc  + etalqpbmc_qpmn)
-    qpmn    <- exp(lqpmn   + etalqpbmc_qpmn)
+    q_pmn    <- exp(lq_pmn   + etalqpbmc_qpmn)
     q       <- exp(lq)
     # Fixed structural relationship: CL41 = CL14 / 2 (Table 1 footnote).
     q41     <- q / 2
@@ -109,7 +109,7 @@ Sampson_2014_azithromycin <- function() {
 
     # Micro-constants
     k_pbmc_out <- cl_pbmc / v_pbmc
-    k_pmn_out  <- clpmn  / vpmn
+    k_pmn_out  <- clpmn  / v_pmn
     k_per_out  <- q41    / vp
 
     # Four-compartment mamillary ODE system (Figure 2):
@@ -119,10 +119,10 @@ Sampson_2014_azithromycin <- function() {
     # elimination from central (cl), pbmc (clpbmc), and pmn (clpmn).
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot -
-                          (cl + qpbmc + qpmn + q) * central / vc +
+                          (cl + qpbmc + q_pmn + q) * central / vc +
                           k_per_out * peripheral1
     d/dt(pbmc)        <-  qpbmc * central / vc - k_pbmc_out * pbmc
-    d/dt(pmn)         <-  qpmn  * central / vc - k_pmn_out  * pmn
+    d/dt(pmn)         <-  q_pmn  * central / vc - k_pmn_out  * pmn
     d/dt(peripheral1) <-  q     * central / vc - k_per_out  * peripheral1
 
     # Absorption lag time on the depot compartment
@@ -131,7 +131,7 @@ Sampson_2014_azithromycin <- function() {
     # Observed concentrations
     Cc <- central / vc
     Cpbmc   <- pbmc    / v_pbmc
-    Cpmn    <- pmn     / vpmn
+    Cpmn    <- pmn     / v_pmn
     # Whole-blood concentration is the weighted sum of plasma, PBMC, and PMN
     # concentrations (paper: [blood] = A*[Comp1] + B*[Comp2] + C*[Comp3], where
     # A, B were estimated and C = B/1000 was fixed). Reported in mg/L.

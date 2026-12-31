@@ -22,7 +22,7 @@ Liu_2026_dorzagliatin_cpeptide <- function() {
 
   paper_specific_compartments <- c("provision")
 
-  paper_specific_parameters <- c("lkdyn", "lresponsivity_static_glucose")
+  paper_specific_parameters <- c("lresponsivity_dynamic_glucose", "lresponsivity_static_glucose")
   units <- list(
     time = "min",
     dosing = "n/a (no exogenous C-peptide; the OGTT acts through the glucose forcing functions)",
@@ -157,12 +157,12 @@ Liu_2026_dorzagliatin_cpeptide <- function() {
   ini({
     # Table S2, 'Dorzagliatin alone' estimate column (third column block). NONMEM code (Supplementary
     # Appendix B.6): KD, BETA and ALPH are THETA * EXP(ETA), so log-scale here.
-    lkdyn <- log(7.87) ; label("Dynamic (first-phase) secretion index Kd_GSIS (pmol/L/(mg/dL))") # Table S2 row 'KD_0' = 7.87 (RSE 40.4%)
+    lresponsivity_dynamic_glucose <- log(7.87) ; label("Dynamic (first-phase) secretion index Kd_GSIS (pmol/L/(mg/dL))") # Table S2 row 'KD_0' = 7.87 (RSE 40.4%)
     lresponsivity_static_glucose <- log(0.715) ; label("Static (second-phase) secretion index beta (pmol/L/min/(mg/dL))") # Table S2 row 'BETA' = 0.715 (RSE 18.9%)
     lkout_provision <- log(0.0291) ; label("Rate constant of the secretion provision delay Kt_cp (1/min)") # Table S2 row 'ALPHA' = 0.0291 (RSE 14.9%)
 
     # IIV (variances).
-    etalkdyn ~ 1.15 # Table S2 row 'IIKD_0' = 1.15 (RSE 59.2%, shrinkage 30.2%)
+    etalresponsivity_dynamic_glucose ~ 1.15 # Table S2 row 'IIKD_0' = 1.15 (RSE 59.2%, shrinkage 30.2%)
     etalresponsivity_static_glucose ~ 0.522 # Table S2 row 'IIVBETA' = 0.522 (RSE 37.4%, shrinkage 0.1%)
     etalkout_provision ~ 0.189 # Table S2 row 'IIVALPHA' = 0.189 (RSE 48.8%, shrinkage 31.1%)
 
@@ -177,7 +177,7 @@ Liu_2026_dorzagliatin_cpeptide <- function() {
     # interval, as NONMEM does with $PK quantities used in $DES.
     nocb(GLU, GLU_RATE)
 
-    kdyn <- exp(lkdyn + etalkdyn)
+    responsivity_dynamic_glucose <- exp(lresponsivity_dynamic_glucose + etalresponsivity_dynamic_glucose)
     responsivity_static_glucose <- exp(lresponsivity_static_glucose + etalresponsivity_static_glucose)
     kout_provision <- exp(lkout_provision + etalkout_provision)
 
@@ -199,7 +199,7 @@ Liu_2026_dorzagliatin_cpeptide <- function() {
     # conserve mass with its own peripheral equation DADT(2) = K21*A(4) - K12*A(2) and
     # misses the authors' tabulated predictions; the mass-conserving form below is the
     # one Eq. 6-7 print and the one that reproduces them.
-    d/dt(central) <- -(k01 + k21) * central + k12 * peripheral1 + provision + kdyn * glu_rise
+    d/dt(central) <- -(k01 + k21) * central + k12 * peripheral1 + provision + responsivity_dynamic_glucose * glu_rise
     d/dt(peripheral1) <- k21 * central - k12 * peripheral1
     d/dt(provision) <- -kout_provision * (provision - provision_ss)
     central(0) <- CPEPTIDE_BL
@@ -207,7 +207,7 @@ Liu_2026_dorzagliatin_cpeptide <- function() {
     provision(0) <- srb
 
     # Beta-cell function indices (code $PK; Eq. 13-14), 1e-9 1/min.
-    phi_d <- kdyn * 18.016
+    phi_d <- responsivity_dynamic_glucose * 18.016
     phi_s <- responsivity_static_glucose * 18.016
     phi_b <- srb / FPG * 18.016
 

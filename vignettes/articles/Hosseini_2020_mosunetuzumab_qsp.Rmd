@@ -105,16 +105,16 @@ species models.
 | `lcl` (`Cl_tdb`), `lq` (`Cld_tdb`) | log(8.5), log(24.17) | log(5.4), log(24.17) | mL/kg/day | Table S2 rows 12-13 |
 | `lvc` (`Vc_tdb`), `lvp` (`Vp_tdb`) | log(36.78), log(173.47) | log(36.78), log(173.47) | mL/kg | Table S2 rows 14-15 |
 | `cl_blin`, `vz_blin` | 22300, 1610 | 22300, 1610 | mL/m^2/day, mL/m^2 | Table S2 rows 22-23 |
-| `vm_t`, `f_tact`, `km_bt_act`, `n_drug_act_t`, `s_bt_act`, `k_drug_act_t` | 0.9, 0.25, 0.716, 0.8, 1.4, 130.083 | same | unitless / ng/mL | Table S2 rows 1-6 |
-| `vm_b`, `km_tb_kill`, `f_km_tb_kill`, `n_kill`, `k_drug_b` | 0.95, 0.75, 10, 1.027, 1.302 | same | unitless / ng/mL | Table S2 rows 7-11 |
+| `emax_tcell_activation`, `f_tact`, `km_bt_act`, `n_drug_act_t`, `s_bt_act`, `k_drug_act_t` | 0.9, 0.25, 0.716, 0.8, 1.4, 130.083 | same | unitless / ng/mL | Table S2 rows 1-6 |
+| `emax_bcell_killing`, `km_tb_kill`, `f_km_tb_kill`, `n_kill`, `k_drug_b` | 0.95, 0.75, 10, 1.027, 1.302 | same | unitless / ng/mL | Table S2 rows 7-11 |
 | `km_bt_act_blin`, `n_drug_act_t_blin`, `k_drug_act_t_blin` | 0.716, 1, 0.1 | same | unitless / ng/mL | Table S2 rows 16-18 |
 | `km_tb_kill_blin`, `n_kill_blin`, `k_drug_b_blin` | 0.75, 1.027, 0.15 | same | unitless / ng/mL | Table S2 rows 19-21 |
 | `k_b_apop`, `k_b_kill`, `f_b_kill`, `k_b_prolif` | 0.02, 275.189, 0.1, 0.05 | same | 1/day, unitless | Table S2 rows 24-27 |
 | `f_b_exit`, `k_b_bm_exit`, `k_tgen`, `t_inj_half` | 0.333, 0.041, 1, 1 | same | unitless, 1/day, 1/day, day | `TDBr26_6_paper.sbproj` V24, V14, V9, base (omitted from Table S2) |
 | `k_t_prolif`, `k_ta_exit`, `k_t_act`, `f_ta_deact`, `f_tap` | 0.7, 0.123, 9.828, 0.005, 3.773 | same | unitless / 1/day | Table S2 rows 28-32 |
 | `k_ta_apop`, `f_ta_prolif`, `f_tr_apop`, `k_tr_exit` | 0.061, 2.106, 0.2, 0.045 | same | 1/day / unitless | Table S2 rows 33-36 |
-| `f_drug`, `f_a0`, `f_aicd`, `f_ta0_deact`, `f_ta0_apop`, `f_inj` | 6.3839, 0.002, 1.497, 0.001, 2.019, 1 | same | unitless / 1/day | Table S2 rows 37-42 |
-| `tr_pb_ref`, `b_pb_ref`, `v_pb` | 2e6, 1e6, 380 | 5e5, 5e5, 5000 | cells/mL, mL | Table S2 rows 43-45 |
+| `f_drug`, `ratio_margination_sensitivity_activated_resting`, `f_aicd`, `f_ta0_deact`, `f_ta0_apop`, `f_inj` | 6.3839, 0.002, 1.497, 0.001, 2.019, 1 | same | unitless / 1/day | Table S2 rows 37-42 |
+| `tr_pb_ref`, `b_pb_ref`, `v_peripheral_blood` | 2e6, 1e6, 380 | 5e5, 5e5, 5000 | cells/mL, mL | Table S2 rows 43-45 |
 | `v_spleen`, `ktrp_spl`, `kbp_spl`, `pc_drug_spleen` | 7, 500, 900, 0.14 | 210, 200, 333, 0.14 | mL, unitless | Table S2 rows 48-51 |
 | `v_lymph_node`, `ktrp_ln`, `kbp_ln`, `pc_drug_lymph_node` | 25, 500, 600, 0.07 | 400, 190, 190, 0.07 | mL, unitless | Table S2 rows 54-57 |
 | `v_bone_marrow`, `ktrp_bm`, `kbp_bm`, `pc_drug_bone_marrow` | 50, 50, 60, 0.07 | 500, 60, 80, 0.07 | mL, unitless | Table S2 rows 62-65 |

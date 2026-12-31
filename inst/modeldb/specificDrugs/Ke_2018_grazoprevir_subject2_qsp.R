@@ -37,8 +37,8 @@ Ke_2018_grazoprevir_subject2_qsp <- function() {
     "log10_i0_s2",
     "log10_phi_s1",
     "log10_phi_s2",
-    "lr_s2",
-    "r_s1",
+    "lfitness_s2",
+    "fitness_s1",
     "t_stop_grazoprevir",
     "tmax_hep",
     "w_drug"
@@ -108,7 +108,7 @@ Ke_2018_grazoprevir_subject2_qsp <- function() {
     kdeath_infected <- fixed(0.14); label("Death rate constant of infected hepatocytes, from Neumann 1998 (1/day)") # Table S9: delta = 0.14 day^-1 (Ref. 7); Table S4 Full Model N/A (=0.14)
     w_drug <- fixed(0.49); label("Grazoprevir exponential elimination rate constant post-treatment, from Brainard 2010 (1/day)") # Table S9: w = 0.49 day^-1 (Ref. 10)
     t_stop_grazoprevir <- fixed(7); label("Duration of once-daily grazoprevir monotherapy (day)") # Methods Eqs. 4 & 8: max(t - 7, 0)
-    r_s1 <- fixed(1); label("Relative replication fitness of baseline Q80K strain 1 (unitless)") # Methods: r1 = 1
+    fitness_s1 <- fixed(1); label("Relative replication fitness of baseline Q80K strain 1 (unitless)") # Methods: r1 = 1
     drug_on <- fixed(1); label("Treatment switch; 1 = 7-day grazoprevir regimen, 0 = untreated steady state (unitless)") # Simulation switch
 
     # ---- Fitted Subject 2 Full Model parameters (SI Table S4, Full Model column) ----
@@ -118,7 +118,7 @@ Ke_2018_grazoprevir_subject2_qsp <- function() {
     lksuper <- log(2.47); label("Efficiency constant for superinfection intracellular competition (unitless)") # Table S4 Full Model: ksuper = 2.47
 
     log10_i0_s2 <- -4.8; label("Pre-treatment log10 ratio of strain 2 Q80K+D168E to strain 1 infected cells (unitless)") # Table S4 Full Model: Log10(I0,2/I0,1) = -4.8
-    lr_s2 <- log(1.55); label("Relative replication fitness of strain 2 Q80K+D168E (unitless)") # Table S4 Full Model: r2 (green) = 1.55
+    lfitness_s2 <- log(1.55); label("Relative replication fitness of strain 2 Q80K+D168E (unitless)") # Table S4 Full Model: r2 (green) = 1.55
     log10_phi_s1 <- 3.14; label("On-treatment log10 drug-to-EC50 ratio for strain 1 Q80K baseline (unitless)") # Table S4 Full Model: Log10(1-e1) = 3.14
     log10_phi_s2 <- 1.91; label("On-treatment log10 drug-to-EC50 ratio for strain 2 Q80K+D168E (unitless)") # Table S4 Full Model: Log10(1-e2) = 1.91
   })
@@ -129,7 +129,7 @@ Ke_2018_grazoprevir_subject2_qsp <- function() {
     kel_virus <- exp(lkel_virus)
     kcure <- exp(lkcure)
     ksuper <- exp(lksuper)
-    r_s2 <- exp(lr_s2)
+    fitness_s2 <- exp(lfitness_s2)
 
     phi_s1 <- 10^log10_phi_s1
     phi_s2 <- 10^log10_phi_s2
@@ -140,8 +140,8 @@ Ke_2018_grazoprevir_subject2_qsp <- function() {
       (kdeath_infected + kgrow_target * t0_ss / tmax_hep)
     i0_s2 <- i0_s1 * 10^log10_i0_s2
 
-    v0_s1 <- r_s1 * p_virus / kel_virus * i0_s1
-    v0_s2 <- r_s2 * p_virus / kel_virus * i0_s2
+    v0_s1 <- fitness_s1 * p_virus / kel_virus * i0_s1
+    v0_s2 <- fitness_s2 * p_virus / kel_virus * i0_s2
     v0_total <- v0_s1 + v0_s2
 
     target(0) <- t0_ss
@@ -162,8 +162,8 @@ Ke_2018_grazoprevir_subject2_qsp <- function() {
     cure_s2 <- kcure * log10(1 + u_s2)
 
     # 4. Pairwise superinfection flux M_12 (Methods Eq. 9)
-    er1 <- (1 - eps_s1) * r_s1
-    er2 <- (1 - eps_s2) * r_s2
+    er1 <- (1 - eps_s1) * fitness_s1
+    er2 <- (1 - eps_s2) * fitness_s2
     d12 <- er1 - er2
     m12 <- kinfect * (max(d12, 0) * infected_s2 * virus_s1 - max(-d12, 0) * infected_s1 * virus_s2)
 

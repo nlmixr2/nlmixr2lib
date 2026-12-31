@@ -74,7 +74,6 @@ vanLieshout_2026_bedaquiline <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lalb0",
     "lalb_ss",
     "lkrep_alb",
     "bc_alb0",
@@ -114,7 +113,7 @@ vanLieshout_2026_bedaquiline <- function() {
     cov_age_cl <- fixed(0.00880756); label("Linear age effect on CL and CLM2 per year below 32 years (1/year)") # THETA(24)
 
     # --- Serum albumin trajectory (logistic return to steady state).
-    lalb0 <- fixed(log(3.64865)); label("Typical serum albumin at the start of treatment (g/dL)") # THETA(1) X0
+    lrbase_alb <- fixed(log(3.64865)); label("Typical serum albumin at the start of treatment (g/dL)") # THETA(1) X0
     lalb_ss <- fixed(log(4.04068)); label("Typical steady-state serum albumin (g/dL)") # THETA(2) Xss
     lkrep_alb <- fixed(log(0.03399109)); label("Rate constant of albumin return to steady state (1/week)") # THETA(3)
     bc_alb0 <- fixed(-2.43936); label("Box-Cox shape of the IIV on starting albumin (unitless)") # THETA(4)
@@ -134,7 +133,7 @@ vanLieshout_2026_bedaquiline <- function() {
     # --- Between-subject variability (variances). Between-occasion
     # variability on F and MAT is 0 FIX in the model code ('inter-occasion
     # variability was omitted', Methods).
-    etalalb0 + etalalb_ss + etalkrep_alb ~ c(
+    etalrbase_alb + etalalb_ss + etalkrep_alb ~ c(
       0.0253964,
       0.00787165, 0.00965573,
       -0.0831085, 0.00887115, 0.979314
@@ -160,12 +159,12 @@ vanLieshout_2026_bedaquiline <- function() {
     # 1/week converted to 1/h by 7*24; the closed form below is the exact
     # solution, with t = 0 at the start of treatment. X0 and Xss carry
     # Box-Cox-transformed log-normal IIV.
-    bcx_alb0 <- ((exp(etalalb0))^bc_alb0 - 1) / bc_alb0
+    bcx_alb0 <- ((exp(etalrbase_alb))^bc_alb0 - 1) / bc_alb0
     bcx_alb_ss <- ((exp(etalalb_ss))^bc_alb_ss - 1) / bc_alb_ss
-    alb0 <- exp(lalb0 + bcx_alb0)
+    rbase_alb <- exp(lrbase_alb + bcx_alb0)
     alb_ss <- exp(lalb_ss + bcx_alb_ss)
     krep_alb <- exp(lkrep_alb + etalkrep_alb) / (7 * 24)
-    alb <- alb_ss / (1 + (alb_ss / alb0 - 1) * exp(-krep_alb * t))
+    alb <- alb_ss / (1 + (alb_ss / rbase_alb - 1) * exp(-krep_alb * t))
 
     # Albumin effects. alb_rel is relative to the subject's own steady state
     # (ALB_RELI); fu_rel is relative to the typical population steady state

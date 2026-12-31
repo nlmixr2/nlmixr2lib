@@ -55,7 +55,7 @@ The per-parameter origin is recorded as an in-file comment next to each
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lkng` (net growth rate kng, 1/h) | log(0.02) | Table 2 (page 9), transit compartment; Results page 7 |
+| `lkgrow_net` (net growth rate kng, 1/h) | log(0.02) | Table 2 (page 9), transit compartment; Results page 7 |
 | `lmtt_transit_compartment` (mean transit time tau, h) | log(34.1) | Table 2 (page 9), transit compartment; Results page 7 |
 | `lec50` (EC50, ug/mL) | log(0.1) | Table 2 (page 9), transit compartment; Results page 7 |
 | `kmax` (maximum cell-kill rate Kmax, 1/h) | 0.29 | Table 2 (page 9), transit compartment; Results page 7 |
@@ -134,7 +134,7 @@ solve_typical <- function(model, events) {
 }
 
 mod_sarcoma <- mod |>
-  ini(lkng = log(0.035), lmtt_transit_compartment = log(30.0), kkill = 0.34, lec50 = log(0.32))
+  ini(lkgrow_net = log(0.035), lmtt_transit_compartment = log(30.0), kkill = 0.34, lec50 = log(0.32))
 
 sim <- bind_rows(
   solve_typical(mod, make_events(c0$c0[c0$cell_line == "Ehrlich ascites"], 420)) |>
@@ -223,7 +223,7 @@ smoothed through few points rather than drawn from a fine grid.
 ```{r rounding}
 # kng = 0.0204 h-1 still rounds to the published 0.02 h-1.
 sim_kng <- solve_typical(
-  mod |> ini(lkng = log(0.0204)),
+  mod |> ini(lkgrow_net = log(0.0204)),
   make_events(c0$c0[c0$cell_line == "Ehrlich ascites"], 420)
 )
 compare_kng <- pub_curve |>
@@ -291,7 +291,7 @@ stopifnot(
 # Results, page 7: doubling times 34.6 h (Ehrlich ascites) and 19.8 h
 # (sarcoma 180), estimated from kng.
 doubling <- c(
-  ehrlich = log(2) / exp(rxode2::rxode(mod)$theta[["lkng"]]),
+  ehrlich = log(2) / exp(rxode2::rxode(mod)$theta[["lkgrow_net"]]),
   sarcoma = log(2) / 0.035
 )
 round(doubling, 2)

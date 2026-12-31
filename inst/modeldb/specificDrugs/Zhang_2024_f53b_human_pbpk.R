@@ -205,7 +205,7 @@ Zhang_2024_f53b_human_pbpk <- function() {
     lkm_apical           <- fixed(log(20.10));    label("Michaelis constant, apical transporters (mg/L)")              # Zhang 2024 Table S7, human Km_apical = 20.10
     lrafbaso             <- fixed(log(1));        label("Relative activity factor, basolateral transporters (unitless)")  # Zhang 2024 Table S7, human RAFbaso = 1
     lrafapi              <- fixed(log(0.001));    label("Relative activity factor, apical transporters (unitless)")       # Zhang 2024 Table S7, human RAFapi = 0.001
-    lkdif                <- fixed(log(7.715e-6)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")    # Zhang 2024 Table S7, human Kdif = 7.715E-06
+    lps_dif_proximal_tubule                <- fixed(log(7.715e-6)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")    # Zhang 2024 Table S7, human Kdif = 7.715E-06
     lk_ptc_plasma             <- fixed(log(0.800));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # Zhang 2024 Table S7, human KeffluxC = 0.800
 
     # Residual error. Zhang 2024 report no residual-error model for the
@@ -248,7 +248,7 @@ Zhang_2024_f53b_human_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
+    Kdif      <- exp(lps_dif_proximal_tubule)
     KeffluxC  <- exp(lk_ptc_plasma)
 
     # =====================================================================

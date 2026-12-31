@@ -75,6 +75,8 @@ Clewe_2020_TB_MTP_invitro <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lk_fbugs_nbugs", "lk_sbugs_fbugs", "lk_sbugs_nbugs")
+
   ini({
     # All structural values are carried from Clewe 2016 and held constant in
     # Clewe 2020 (Table 1, natural growth, footnote b). The values below are
@@ -85,13 +87,13 @@ Clewe_2020_TB_MTP_invitro <- function() {
     lkfslin <- fixed(log(0.1657 / 100))
     label("Slope of the time-dependent F->S transfer rate kFSlin (1/day^2)") # S1 NMcode THETA(2) = 0.1657, KFSLIN = THETA(2)/100; Table 1 kFSLin = 0.166 x 10^-2
 
-    lkfn <- fixed(log(0.9 / 1e6))
+    lk_fbugs_nbugs <- fixed(log(0.9 / 1e6))
     label("First-order F->N transfer rate kFN (1/day)") # S1 NMcode THETA(3) = 0.9, KFN = THETA(3)/1000000; Table 1 kFN = 0.897 x 10^-6
 
-    lksf <- fixed(log(0.14478 / 10))
+    lk_sbugs_fbugs <- fixed(log(0.14478 / 10))
     label("First-order S->F transfer rate kSF (1/day)") # S1 NMcode THETA(4) = 0.14478, KSF = THETA(4)/10; Table 1 kSF = 0.0145
 
-    lksn <- fixed(log(0.185568))
+    lk_sbugs_nbugs <- fixed(log(0.185568))
     label("First-order S->N transfer rate kSN (1/day)") # S1 NMcode THETA(5) = 0.185568; Table 1 kSN = 0.186
 
     lkns <- fixed(log(0.1227 / 100))
@@ -100,13 +102,13 @@ Clewe_2020_TB_MTP_invitro <- function() {
     lbmax <- fixed(log(241.6170 * 1e6))
     label("System carrying capacity Bmax (cells/mL)") # S1 NMcode THETA(7) = 241.6170, BMAX = THETA(7)*1000000; Table 1 Bmax = 242 x 10^6
 
-    lf0 <- fixed(log(4.109880))
+    lrbase_fbugs <- fixed(log(4.109880))
     label("Initial fast-multiplying bacterial number F0 (cells/mL)") # S1 NMcode THETA(8) = 4.109880; Table 1 F0 = 4.11
 
     lrbase <- fixed(log(9770.730))
     label("Initial slow-multiplying bacterial number S0 (cells/mL)") # S1 NMcode THETA(9) = 9770.730; Table 1 S0 = 9770
 
-    etalf0 ~ fixed(22.37250) # S1 NMcode OMEGA 22.37250, held constant from Clewe 2016; log-scale variance on F0
+    etalrbase_fbugs ~ fixed(22.37250) # S1 NMcode OMEGA 22.37250, held constant from Clewe 2016; log-scale variance on F0
 
     # One additive residual on the natural-log scale is shared by the CFU and
     # MPN observations in the source code (Y = IPRED + EPS(1)). nlmixr2 needs
@@ -121,15 +123,15 @@ Clewe_2020_TB_MTP_invitro <- function() {
   model({
     kgrow <- exp(lkgrow)
     kfslin <- exp(lkfslin)
-    kfn <- exp(lkfn)
-    ksf <- exp(lksf)
-    ksn <- exp(lksn)
+    k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
+    k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
+    k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
     kns <- exp(lkns)
     bmax <- exp(lbmax)
-    f0 <- exp(lf0 + etalf0)
+    rbase_fbugs <- exp(lrbase_fbugs + etalrbase_fbugs)
     s0 <- exp(lrbase)
 
-    fbugs(0) <- f0
+    fbugs(0) <- rbase_fbugs
     sbugs(0) <- s0
     nbugs(0) <- 0.00001
 
@@ -141,9 +143,9 @@ Clewe_2020_TB_MTP_invitro <- function() {
     # Linearly time-dependent F->S transfer (Eq. 1, kFS = kFSLin * t).
     kfs <- kfslin * t
 
-    d/dt(fbugs) <- fbugs * growthfunc + ksf * sbugs - kfs * fbugs - kfn * fbugs
-    d/dt(sbugs) <- kfs * fbugs + kns * nbugs - ksn * sbugs - ksf * sbugs
-    d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs
+    d/dt(fbugs) <- fbugs * growthfunc + k_sbugs_fbugs * sbugs - kfs * fbugs - k_fbugs_nbugs * fbugs
+    d/dt(sbugs) <- kfs * fbugs + kns * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - kns * nbugs
 
     # Eq. 5: CFU counts see the culturable F + S states; Eq. 4: MPN counts
     # after resuscitation see the total F + S + N.

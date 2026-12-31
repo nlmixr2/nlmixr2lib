@@ -156,12 +156,7 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     "blood_mnp",
     "urine_mnp"
   )
-  paper_specific_parameters <- c(
-    "fu_liver_fno",
-    "fu_liver_fnt",
-    "mpb",
-    "mppgl"
-  )
+  paper_specific_parameters <- c("conc_protein_plasma")
 
   population <- list(
     species = "rat (Sprague-Dawley; gender-mixed)",
@@ -289,7 +284,7 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     # =====================================================================
     mppgl <- fixed(35)
     label("Liver microsomal protein yield; mg microsomal protein per g liver (mg/g)") # code MPL = 35 (Medinsky 1994)
-    mpb <- fixed(59)
+    conc_protein_plasma <- fixed(59)
     label("Plasma total protein concentration; mg protein per mL plasma (mg/mL)") # code MPB = 59 (measured)
     vmax_fnt_fno <- fixed(4.113)
     label("In vitro Vmax, FNT->FNO (CYP450), per mg microsomal protein (nmol/min/mg)") # code VMax1c = 4.113 (Table S4)
@@ -360,7 +355,7 @@ Chen_2023_fenitrothion_rat_pbpk <- function() {
     vmax1 <- vmax_fnt_fno / 1000 * 60 * mppgl * 1000 * v_liver # FNT->FNO (code VMax1)
     vmax2 <- vmax_fnt_mnp / 1000 * 60 * mppgl * 1000 * v_liver # FNT->MNP (code VMax2)
     vmax3 <- vmax_fno_mnp_liver / 1000 * 60 * mppgl * 1000 * v_liver # FNO->MNP liver (code VMax3)
-    vmax4 <- vmax_fno_mnp_plasma / 1000 * 60 * mpb * 1000 * v_blood * bpr # FNO->MNP plasma (code VMax4)
+    vmax4 <- vmax_fno_mnp_plasma / 1000 * 60 * conc_protein_plasma * 1000 * v_blood * bpr # FNO->MNP plasma (code VMax4)
     gf <- gfr / 1000 * bw * 60 # glomerular filtration (L/h) (code GF)
 
     # ==================================================================

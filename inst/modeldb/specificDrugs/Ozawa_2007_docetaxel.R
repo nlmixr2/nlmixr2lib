@@ -71,8 +71,6 @@ Ozawa_2007_docetaxel <- function() {
     notes = "Baseline characteristics from Ozawa 2007 Table 1. Median (range) baseline laboratory values: albumin 3.7 (2.6-4.5) g/dL, total bilirubin 0.6 (0.2-1.2) mg/dL, AST 24 (11-310) IU/L, ALT 20 (6-140) IU/L, alkaline phosphatase 249 (93-1382) IU/L, creatinine 0.6 (0.4-1.3) mg/dL, AGP 90 (51-241) mg/dL. Forty-six subjects had < 3 prior chemotherapy regimens, 16 had >= 3. Body weight range and median are not reported in Table 1 (dose is given as mg/m^2 only). 395 ANC observations across 62 subjects fed the PD analysis. The PK and PD parameters were estimated in two sequential steps (popPK first using FOCEI, then PD using FO with individual posthoc PK parameters as input columns) but the `ini()` block below encodes the joint typical-value model so simulation reproduces both layers in one rxode2 solve."
   )
 
-  paper_specific_parameters <- c("lmit", "lip0")
-
   ini({
     # ---- Three-compartment IV PK (Ozawa 2007 Table 2; ADVAN11 TRANS4) -------
     # Parameter values are population means (theta) reported in Table 2.
@@ -101,15 +99,15 @@ Ozawa_2007_docetaxel <- function() {
     lmtt        <- log(113);   label("MTT: mean transit time through proliferation -> circulation chain (h)")    # Table 3: theta_MTT    = 113   (SE 4.62)
     lslope      <- log(17.9);  label("SLOPE: linear drug-effect slope on proliferation (1/(mg/L))")              # Table 3: theta_SLOPE  = 17.9  (SE 1.75)
     lpow_feedback     <- log(0.196); label("gamma1: feedback exponent on (Circ0/Circ) (unitless)")                     # Table 3: theta_gamma1 = 0.196 (SE 0.013)
-    lmit        <- log(35.5);  label("MIT: mean input time of the dexamethasone-induced ANC bump (h)")           # Table 3: theta_MIT    = 35.5  (SE 5.08)
-    lip0        <- log(5.19);  label("IP0: initial input-compartment amount, dexamethasone-driven (10^9 cells/L)") # Table 3: theta_IP0  = 5.19  (SE 1.51)
+    lmtt_input        <- log(35.5);  label("MIT: mean input time of the dexamethasone-induced ANC bump (h)")           # Table 3: theta_MIT    = 35.5  (SE 5.08)
+    lrbase_input        <- log(5.19);  label("IP0: initial input-compartment amount, dexamethasone-driven (10^9 cells/L)") # Table 3: theta_IP0  = 5.19  (SE 1.51)
     cov_aag_slope <- -1.38;      label("gamma2: AGP power-law exponent on SLOPE; negative (unitless)")             # Table 3: theta_gamma2 = -1.38 (SE 0.287)
 
     # PD IIV (Table 3). Reported as CV%; converted to log-eta variance via log(1 + CV^2).
     # Appendix I $OMEGA fixes ETA(3) on gamma1 and ETA(4) on MIT to 0, so no IIV on those.
     etalmtt   ~ 0.01225  # log(1 + 0.111^2) = 0.01225; Table 3 omega_MTT   = 11.1% CV
     etalslope ~ log(1 + 0.682^2)  # Table 3 omega_SLOPE = 68.2% CV
-    etalip0   ~ 0.7930   # log(1 + 1.10^2)  = 0.7930;  Table 3 omega_IP0   = 110% CV
+    etalrbase_input   ~ 0.7930   # log(1 + 1.10^2)  = 0.7930;  Table 3 omega_IP0   = 110% CV
 
     # PD residual error: Appendix I $ERROR Y = F * EXP(ERR(1)) -- log-normal residual.
     # Table 3 reports sigma as CV%; mapped to lnorm() addSd on the log scale via the
@@ -140,8 +138,8 @@ Ozawa_2007_docetaxel <- function() {
     # their etas to 0).
     mtt    <- exp(lmtt + etalmtt)
     pow_feedback <- exp(lpow_feedback)
-    mit    <- exp(lmit)
-    ip0    <- exp(lip0 + etalip0)
+    mtt_input    <- exp(lmtt_input)
+    rbase_input    <- exp(lrbase_input + etalrbase_input)
 
     # AGP covariate effect on SLOPE (Equation 11). The published model normalises by AGPm = 94 mg/dL
     # (= 0.94 g/L) per Appendix I; Table 1 reports the cohort median as 90 mg/dL, but the fit was
@@ -151,7 +149,7 @@ Ozawa_2007_docetaxel <- function() {
     # KTR = (n + 1) / MTT with n = 3 transits (Appendix I `KTR = 4/MTT`; Methods text)
     ktr <- 4 / mtt
     # KIN = 1 / MIT (Methods: MIT = 1/kin)
-    kin <- 1 / mit
+    kin <- 1 / mtt_input
 
     # Concentration in central compartment (mg/L, since dose is in mg and Vc in L)
     Cc <- central / vc
@@ -198,7 +196,7 @@ Ozawa_2007_docetaxel <- function() {
     precursor3(0) <- NEUT
     precursor4(0) <- NEUT
     circ(0)       <- NEUT
-    input(0)      <- ip0
+    input(0)      <- rbase_input
 
     # ---- Observations ----
     Cc  ~ prop(propSd)

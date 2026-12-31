@@ -135,7 +135,6 @@ Nishiyama_2019_metformin_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "lk_transit1_intestine1",
-    "qgfr",
     "sa_urine_cd",
     "sa_urine_dt",
     "sa_urine_pt",
@@ -144,7 +143,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     "volt_urine_cd",
     "r_oct1",
     "volt_h",
-    "pd",
+    "perm_pampa",
     "r_oct2",
     "lr_mate_dif",
     "sa_r_pt",
@@ -275,7 +274,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # ---------------------------------------------------------------
     # Kidney -- Table S1, Table S3 and Methods eqs. (5)-(14).
     # ---------------------------------------------------------------
-    pd <- fixed(1.8e-5)
+    perm_pampa <- fixed(1.8e-5)
     label("Passive permeability from the PAMPA assay (m/h)") # Table S1: Pd 1.8e-5 m/h
     r_oct2 <- fixed(1.32)
     label("OCT2 influx-to-efflux clearance ratio (unitless)") # Table S1: ROCT2,inf/eff 1.32
@@ -322,7 +321,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # ---------------------------------------------------------------
     q_kidney <- fixed(74.4)
     label("Renal blood flow (L/h)") # Table S3: Qr 74.4 L/h
-    qgfr <- fixed(7.50)
+    gfr <- fixed(7.50)
     label("Glomerular filtration rate (L/h)") # Table S3: QGFR 7.50 L/h
     q_urine <- fixed(0.06)
     label("Urine flow (L/h)") # Table S3: Qurine 0.06 L/h
@@ -410,17 +409,17 @@ Nishiyama_2019_metformin_pbpk <- function() {
     vmax_oct1 <- ps_h_act * km_oct1
 
     # --- Kidney passive diffusion: Goldman flux with a constant potential ---
-    ps_r_pt_difinf <- pd * sa_r_pt * 1000 * nvpt / (envpt - 1)
+    ps_r_pt_difinf <- perm_pampa * sa_r_pt * 1000 * nvpt / (envpt - 1)
     ps_r_pt_difeff <- ps_r_pt_difinf * envpt
-    ps_urine_pt_difinf <- pd * sa_urine_pt * 1000 * nu_urine_pt / (enu_urine_pt - 1)
+    ps_urine_pt_difinf <- perm_pampa * sa_urine_pt * 1000 * nu_urine_pt / (enu_urine_pt - 1)
     ps_urine_pt_difeff <- ps_urine_pt_difinf * enu_urine_pt
-    ps_r_dt_difinf <- pd * sa_r_dt * 1000 * nvdt / (envdt - 1)
+    ps_r_dt_difinf <- perm_pampa * sa_r_dt * 1000 * nvdt / (envdt - 1)
     ps_r_dt_difeff <- ps_r_dt_difinf * envdt
-    ps_urine_dt_difinf <- pd * sa_urine_dt * 1000 * nu_urine_dt / (enu_urine_dt - 1)
+    ps_urine_dt_difinf <- perm_pampa * sa_urine_dt * 1000 * nu_urine_dt / (enu_urine_dt - 1)
     ps_urine_dt_difeff <- ps_urine_dt_difinf * enu_urine_dt
-    ps_r_cd_difinf <- pd * sa_r_cd * 1000 * nvcd / (envcd - 1)
+    ps_r_cd_difinf <- perm_pampa * sa_r_cd * 1000 * nvcd / (envcd - 1)
     ps_r_cd_difeff <- ps_r_cd_difinf * envcd
-    ps_urine_cd_difinf <- pd * sa_urine_cd * 1000 * nu_urine_cd / (enu_urine_cd - 1)
+    ps_urine_cd_difinf <- perm_pampa * sa_urine_cd * 1000 * nu_urine_cd / (enu_urine_cd - 1)
     ps_urine_cd_difeff <- ps_urine_cd_difinf * enu_urine_cd
 
     # --- Renal transporters, back-solved from RMATE/dif and beta,kidney ---
@@ -435,14 +434,14 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # --- Flows. Tubular water is reabsorbed in five equal steps between
     #     the glomerular filtrate and the final urine, and the reabsorbed
     #     water returns to the peritubular vasculature.
-    q_urine1 <- qgfr
-    dqu <- (qgfr - q_urine) / 5
+    q_urine1 <- gfr
+    dqu <- (gfr - q_urine) / 5
     q_urine2 <- q_urine1 - dqu
     q_urine3 <- q_urine2 - dqu
     q_urine4 <- q_urine3 - dqu
     q_urine5 <- q_urine4 - dqu
     q_urine6 <- q_urine
-    qr1 <- q_kidney - qgfr
+    qr1 <- q_kidney - gfr
     qr2 <- qr1 + dqu
     qr3 <- qr2 + dqu
     qr4 <- qr3 + dqu
@@ -642,7 +641,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     d/dt(glom_p) <- qr_p * c_plasma + kout_rbc * glom_e - qr1_p * c_glom_p -
       q_urine1 * c_glom_p - kin_rbc * glom_p
     d/dt(glom_e) <- qr_e * c_rbc + kin_rbc * glom_p - qr1_e * c_glom_e - kout_rbc * glom_e
-    d/dt(glom_urine) <- qgfr * (c_glom_p - c_glom_urine)
+    d/dt(glom_urine) <- gfr * (c_glom_p - c_glom_urine)
 
     # --- Kidney: proximal tubule, three segments in series ---
     d/dt(pt1_p) <- qr1_p * c_glom_p + ps_r_pt_difeff / 3 * c_pt1_c + kout_rbc * pt1_e -

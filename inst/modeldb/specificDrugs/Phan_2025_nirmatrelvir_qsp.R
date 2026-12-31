@@ -43,12 +43,10 @@ Phan_2025_nirmatrelvir_qsp <- function() {
   paper_specific_parameters <- c(
     "sf_kdeath_infected_max",
     "eclipse_cells_0",
-    "lkrho",
     "nlbeta",
     "nlphi",
     "k_refractory_target_pop",
     "k_immune_on",
-    "t0",
     "t_adaptive_immunity"
   )
 
@@ -156,7 +154,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Baseline infected-cell death rate delta0, log-normal (1/day)") # Pop_est(5) = 1.85
     t_adaptive_immunity <- 13.1
     label("Onset time of the adaptive immune response t*, logit-normal on [7, 28] (day)") # Pop_est(6) = 13.1 days post infection
-    lkrho <- 0.67
+    lic50_infected_refractory_reversion <- 0.67
     label("log10 half-saturation infected-cell density for refractory return log10(Krho), log-normal (unitless)") # Pop_est(8) = 0.67; Krho = 10^lKrho
 
     ktr_eclipse <- fixed(4)
@@ -177,7 +175,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Maximum nirmatrelvir effectiveness emax (unitless)") # model(): eps = 1
     ec50 <- fixed(62)
     label("Nirmatrelvir concentration for half-maximal effect EC50 (nM)") # Methods and model(): EC50 = 62 nM (FDA EUA in-vitro value)
-    t0 <- fixed(8e7)
+    target0 <- fixed(8e7)
     label("Target cells at infection T(0) (cells)") # Methods: T0 = 8 x 10^7 cells
     eclipse_cells_0 <- fixed(1)
     label("Eclipse-phase cells at infection E(0) (cells)") # Methods: E0 = 1 cell
@@ -190,7 +188,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     etanlphi ~ 0.005929 # SD_RE(4) = 0.077; 0.077^2
     etakdeath_infected_base ~ 0.0784 # SD_RE(5) = 0.28; 0.28^2
     etat_adaptive_immunity ~ 0.3721 # SD_RE(6) = 0.61; 0.61^2
-    etalkrho ~ 0.9025 # SD_RE(8) = 0.95; 0.95^2
+    etalic50_infected_refractory_reversion ~ 0.9025 # SD_RE(8) = 0.95; 0.95^2
 
     # Monolix residual error on the log viral load (supplementary Table S1) is
     # not in any on-disk source, so it is held at zero.
@@ -231,7 +229,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
       expit(log((t_adaptive_immunity - tstar_lo) / (tstar_hi - t_adaptive_immunity)) + etat_adaptive_immunity)
 
     # Krho: log10(Krho) carries multiplicative log-normal IIV.
-    Krho <- 10^(lkrho * exp(etalkrho))
+    Krho <- 10^(lic50_infected_refractory_reversion * exp(etalic50_infected_refractory_reversion))
 
     ka <- exp(lka)
     kel <- exp(lkel)
@@ -264,7 +262,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
     d/dt(virus) <- (1 - eff) * p * infected - kel_virus * virus
 
-    target(0) <- t0
+    target(0) <- target0
     refractory(0) <- 0
     eclipse(0) <- eclipse_cells_0
     infected(0) <- 0

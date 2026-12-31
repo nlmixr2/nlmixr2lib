@@ -28,7 +28,7 @@ Berkhout et al. applied a mechanism-reduced Lemaire bone-remodelling model
 (reduced by Schmidt et al. 2011 and previously fit to a tibolone-treatment
 cohort by Post et al. 2013) to the placebo arm of the 470-women EPIC
 (Early Postmenopausal Intervention Cohort) study over a 4-year follow-up.
-The five system-related parameters (`zs`, `k_B`, `k_estrogen`, `D_A`,
+The five system-related parameters (`ec50_osteoclast`, `k_B`, `k_estrogen`, `D_A`,
 `b_baseline`) are held fixed to the tibolone-study values; the two
 placebo-effect parameters, the two biomarker-transducer parameters, and
 the four indirect-response BMD parameters (plus BMI covariates on the
@@ -59,7 +59,7 @@ The abbreviated table below indexes those annotations for review.
 
 | Element | Value | Source |
 |---------|-------|--------|
-| `zs`                          | fixed at 0.659    | Table 2, tibolone column; NONMEM $THETA TH1 FIX |
+| `ec50_osteoclast`                          | fixed at 0.659    | Table 2, tibolone column; NONMEM $THETA TH1 FIX |
 | `k_B`                         | fixed at 0.0109 /day | Table 2, tibolone; NONMEM TH2 FIX |
 | `k_estrogen`                  | fixed at 0.00763 /day | Table 2, tibolone; NONMEM TH5 FIX |
 | `D_A`                         | fixed at 1           | Table 2, tibolone; NONMEM TH3 FIX |

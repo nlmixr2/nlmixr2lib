@@ -38,17 +38,7 @@ Ortega_2013_dph111122_hekappswe_invitro <- function() {
   # compartment role; app and c99 follow Ramakrishnan_2023_amyloid_qsp.
   paper_specific_compartments <- c("app", "c99", "c83", "abeta", "p3")
 
-  paper_specific_parameters <- c(
-    "k99",
-    "kiu_gamma_secretase_c83",
-    "kiu_gamma_secretase_c99",
-    "km_beta_secretase",
-    "vmax_alpha_secretase_app",
-    "vmax_gamma_secretase_c83",
-    "vmax_gamma_secretase_c99",
-    "vmax_alpha_secretase_c99",
-    "ki_gamma_secretase"
-  )
+  paper_specific_parameters <- c("kiu_gamma_secretase_c83", "kiu_gamma_secretase_c99", "ki_gamma_secretase")
   units <- list(
     time = "h",
     dosing = "(no dosing; CONC_DPH111122_NM is the applied in-vitro DPH-111122 concentration in nM)",
@@ -151,7 +141,7 @@ Ortega_2013_dph111122_hekappswe_invitro <- function() {
 
     # Supplemental Section 3: the constant C99 supply added to simulate
     # C99-transfected cells (Figure 4A). 0 in the fitted core model.
-    k99 <- fixed(0); label("k99, constant C99 supply rate, 0 in the core model (conc_unit/s)") # Supplemental Section 3 'Model validation' k99
+    ksyn_c99 <- fixed(0); label("k99, constant C99 supply rate, 0 in the core model (conc_unit/s)") # Supplemental Section 3 'Model validation' k99
   })
   model({
     # Supplemental Table S1a gives rates per second; the model clock is hours.
@@ -179,7 +169,7 @@ Ortega_2013_dph111122_hekappswe_invitro <- function() {
 
     # Equations 5-9 (with the Supplemental Section 3 C99 supply).
     d / dt(app) <- s_per_h * (kin - v1 - v2)
-    d / dt(c99) <- s_per_h * (v2 - v5 - v4 + k99)
+    d / dt(c99) <- s_per_h * (v2 - v5 - v4 + ksyn_c99)
     d / dt(c83) <- s_per_h * (v1 + v5 - v3)
     d / dt(abeta) <- s_per_h * v4
     d / dt(p3) <- s_per_h * v3

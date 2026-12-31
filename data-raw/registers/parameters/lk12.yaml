@@ -70,5 +70,17 @@ former_names:
   now: lk12
   models: 1
   step: grandfathered-list
+- name: lkbt
+  now: lk12
+  models: 1
+  step: short-names
+- name: lkt12
+  now: lk12_cfd
+  models: 1
+  step: short-names
+- name: lktb
+  now: lk21
+  models: 1
+  step: short-names
 gloss: canonical log-transformed inter-compartmental rate constants
 section: Log-transformed structural PK parameters

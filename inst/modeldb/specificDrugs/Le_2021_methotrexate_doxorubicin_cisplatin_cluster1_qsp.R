@@ -98,9 +98,6 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster1_qsp <- function() {
     "del_mu1",
     "del_mu2",
     "del_h",
-    "a_mn",
-    "a_tn",
-    "a_dn",
     "ratio_m_mn",
     "ratio_th_tn",
     "ratio_tr_tn",
@@ -117,13 +114,13 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster1_qsp <- function() {
     "del_dox",
     "del_cddp",
     "mn_ss",
-    "m_ss",
+    "ss_macrophage_mature",
     "tn_ss",
     "th_ss",
     "tr_ss",
     "tc_ss",
     "dn_ss",
-    "d_ss",
+    "ss_dendritic_activated",
     "cancer_ss",
     "necrotic_ss",
     "ifng_ss",
@@ -298,9 +295,9 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster1_qsp <- function() {
     del_h <- fixed(       58.7); label("Decay rate of HMGB1, delta_H (1/day)") # qspmodel.py globvals[11] = 58.7
 
     # Naive-cell influx, carrying capacity, and steady-state stoichiometric ratios
-    a_mn <- fixed(0.7405520335); label("Non-dimensional influx rate of naive macrophages, A_bar_MN (1/day)") # qspmodel.py par[45], Cluster 1
-    a_tn <- fixed(105.8120712); label("Non-dimensional influx rate of naive T cells, A_bar_TN (1/day)") # qspmodel.py par[46], Cluster 1
-    a_dn <- fixed(3.332513711); label("Non-dimensional influx rate of naive dendritic cells, A_bar_DN (1/day)") # qspmodel.py par[47], Cluster 1
+    kprod_macrophage_naive <- fixed(0.7405520335); label("Non-dimensional influx rate of naive macrophages, A_bar_MN (1/day)") # qspmodel.py par[45], Cluster 1
+    kprod_tcell_naive <- fixed(105.8120712); label("Non-dimensional influx rate of naive T cells, A_bar_TN (1/day)") # qspmodel.py par[46], Cluster 1
+    kprod_dendritic_naive <- fixed(3.332513711); label("Non-dimensional influx rate of naive dendritic cells, A_bar_DN (1/day)") # qspmodel.py par[47], Cluster 1
     c0_bar <- fixed(          2); label("Non-dimensional cancer carrying capacity, C0 / C_inf (unitless)") # qspmodel.py par[48] = 2
     ratio_m_mn <- fixed(3.170135564); label("Steady-state ratio M_inf / M_N_inf (unitless)") # qspmodel.py par[49], Cluster 1
     ratio_th_tn <- fixed(1.439647322); label("Steady-state ratio T_h_inf / T_N_inf (unitless)") # qspmodel.py par[50], Cluster 1
@@ -334,13 +331,13 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster1_qsp <- function() {
     # From input/TARGET_steady_states.csv in the authors' GitHub repository.
     # ==========================================================================
     mn_ss <- fixed(6236284.217); label("Steady-state naive macrophage count, M_N_inf (cells)") # TARGET_steady_states.csv, Cluster 1
-    m_ss <- fixed(19769866.38); label("Steady-state mature macrophage count, M_inf (cells)") # TARGET_steady_states.csv, Cluster 1
+    ss_macrophage_mature <- fixed(19769866.38); label("Steady-state mature macrophage count, M_inf (cells)") # TARGET_steady_states.csv, Cluster 1
     tn_ss <- fixed(4926434.113); label("Steady-state naive T-cell count, T_N_inf (cells)") # TARGET_steady_states.csv, Cluster 1
     th_ss <- fixed( 7092327.68); label("Steady-state helper T-cell count, T_h_inf (cells)") # TARGET_steady_states.csv, Cluster 1
     tr_ss <- fixed(3674531.973); label("Steady-state regulatory T-cell count, T_r_inf (cells)") # TARGET_steady_states.csv, Cluster 1
     tc_ss <- fixed(22923419.14); label("Steady-state cytotoxic cell count, T_c_inf (cells)") # TARGET_steady_states.csv, Cluster 1
     dn_ss <- fixed(482635.0203); label("Steady-state naive dendritic cell count, D_N_inf (cells)") # TARGET_steady_states.csv, Cluster 1
-    d_ss <- fixed(986482.3162); label("Steady-state activated dendritic cell count, D_inf (cells)") # TARGET_steady_states.csv, Cluster 1
+    ss_dendritic_activated <- fixed(986482.3162); label("Steady-state activated dendritic cell count, D_inf (cells)") # TARGET_steady_states.csv, Cluster 1
     cancer_ss <- fixed(1.343164623e+10); label("Steady-state cancer cell count, C_inf (cells)") # TARGET_steady_states.csv, Cluster 1
     necrotic_ss <- fixed(376383596.6); label("Steady-state necrotic cell count, N_inf (cells)") # TARGET_steady_states.csv, Cluster 1
     ifng_ss <- fixed(0.8682814063); label("Steady-state IFN-gamma level, I_gamma_inf (unitless)") # TARGET_steady_states.csv, Cluster 1
@@ -378,12 +375,12 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster1_qsp <- function() {
 
     # Non-dimensional ODEs for immune cells, cancer cells, necrotic cells, cytokines
     # (Appendix A Eqs. A18-A27 and chemo_qspmodel.py)
-    d/dt(mn_bar) <- a_mn - del_mn * mn_bar -
+    d/dt(mn_bar) <- kprod_macrophage_naive - del_mn * mn_bar -
       ratio_m_mn * mn_bar * (lam_m_ig * ifng_bar + lam_m_mu1 * mu1_bar) -
       kill_immune * mn_bar
     d/dt(m_bar) <- mn_bar * (lam_m_ig * ifng_bar + lam_m_mu1 * mu1_bar) -
       del_m * m_bar - kill_immune * m_bar
-    d/dt(tn_bar) <- a_tn - del_tn * tn_bar -
+    d/dt(tn_bar) <- kprod_tcell_naive - del_tn * tn_bar -
       ratio_th_tn * tn_bar * (lam_th_m * m_bar + lam_th_d * d_bar) -
       ratio_tc_tn * tn_bar * (lam_tc_m * m_bar + lam_tc_th * th_bar + lam_tc_d * d_bar) -
       ratio_tr_tn * lam_tr_mu1 * tn_bar * mu1_bar -
@@ -396,7 +393,7 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster1_qsp <- function() {
     d/dt(tc_bar) <- tn_bar * (lam_tc_m * m_bar + lam_tc_th * th_bar + lam_tc_d * d_bar) -
       tc_bar * (del_tc + del_tc_tr * tr_bar + del_tc_mu1 * mu1_bar) -
       kill_immune * tc_bar
-    d/dt(dn_bar) <- a_dn - del_dn * dn_bar -
+    d/dt(dn_bar) <- kprod_dendritic_naive - del_dn * dn_bar -
       ratio_d_dn * dn_bar * (lam_d_c * cancer_bar + lam_d_h * hmgb1_bar) -
       kill_immune * dn_bar
     d/dt(d_bar) <- dn_bar * (lam_d_c * cancer_bar + lam_d_h * hmgb1_bar) -
@@ -440,13 +437,13 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster1_qsp <- function() {
 
     # Dimensional cell-population and cytokine observables (Figures 3, 5-8; Tables 3-6)
     mn_cells <- mn_bar * mn_ss
-    m_cells <- m_bar * m_ss
+    m_cells <- m_bar * ss_macrophage_mature
     tn_cells <- tn_bar * tn_ss
     th_cells <- th_bar * th_ss
     tr_cells <- tr_bar * tr_ss
     tc_cells <- tc_bar * tc_ss
     dn_cells <- dn_bar * dn_ss
-    d_cells <- d_bar * d_ss
+    d_cells <- d_bar * ss_dendritic_activated
     cancer_cells <- cancer_bar * cancer_ss
     necrotic_cells <- necrotic_bar * necrotic_ss
     ifng_conc <- ifng_bar * ifng_ss

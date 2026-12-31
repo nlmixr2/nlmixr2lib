@@ -100,9 +100,9 @@ table below collects them.
 | `kd4_*` (CDK4) | 0.6 / 1.2 / 1.2 / 1.5 nmol/L | Table 1, "Kd (nM) for CDK4/6" row, first of each pair |
 | `kd6_*` (CDK6) | 8.2 / 1.3 / 2.7 / 1.9 nmol/L | Table 1, "Kd (nM) for CDK4/6" row, second of each pair |
 | `koff` | 6.0 /h (published 0.10 /min) | Table 1, `koff` row |
-| `cdk0` | 100 nmol/L (published 0.1 uM) | Methods 2.1, "The starting expression of CDK4/6 (CDK4/6_0) was set at default 0.1 uM" |
-| `k_precursor_prb` / `kto` / `khh` / `kel_pc` | 0.16 / 0.14 / 0.21 / 0.05 /h | Table 1, biomarker block |
-| `prb0` | 1 (scale factor) | Eq 7; no numeric value published -- see "Assumptions and deviations" |
+| `rbase_cdk` | 100 nmol/L (published 0.1 uM) | Methods 2.1, "The starting expression of CDK4/6 (CDK4/6_0) was set at default 0.1 uM" |
+| `k_precursor_prb` / `k_prb_topo2a` / `k_topo2a_g2m` / `kel_pc` | 0.16 / 0.14 / 0.21 / 0.05 /h | Table 1, biomarker block |
+| `rbase_prb` | 1 (scale factor) | Eq 7; no numeric value published -- see "Assumptions and deviations" |
 
 ## Units table (dimensional analysis)
 
@@ -116,18 +116,18 @@ is nmol/L.
 | `fu_*` | unitless | `1 / (1 + B * ALB)`, `B` in L/g, `ALB` in g/L |
 | `cf_*` | nmol/L | `ng/mL * (1) / (g/mol) * 1000` = `(1e-9 g / 1e-3 L) / (g/mol) * 1000` = `nmol/L` |
 | `ccsf_*` | nmol/L | unitless ratio x nmol/L |
-| `cdk0`, `free_cdk*`, `complex_*` | nmol/L | pool declared as a concentration, not an amount |
+| `rbase_cdk`, `free_cdk*`, `complex_*` | nmol/L | pool declared as a concentration, not an amount |
 | `koff` | 1/h | Table 1 value 0.10 /min x 60 = 6.0 /h |
 | `kd4_*`, `kd6_*` | nmol/L | Table 1 reports nM |
 | `koff / kd * free_cdk * cf` | `(1/h) / (nmol/L) * (nmol/L) * (nmol/L)` = nmol/L/h | matches `d/dt(complex)` |
 | `koff * complex` | `(1/h) * (nmol/L)` = nmol/L/h | matches |
 | `occ*` | percent | `100 * (cdk0 - free) / cdk0`, nmol/L cancels |
 | `co` | unitless fraction | `occ / 100` |
-| `k_precursor_prb`, `kto`, `khh`, `kel_pc` | 1/h | Table 1; `kel` is printed without units but must be 1/h because Eq 7 adds it to `kpRB` |
-| `kin` | 1/h | `prb0` (unitless) x (1/h) |
+| `k_precursor_prb`, `k_prb_topo2a`, `k_topo2a_g2m`, `kel_pc` | 1/h | Table 1; `kel` is printed without units but must be 1/h because Eq 7 adds it to `kpRB` |
+| `kin` | 1/h | `rbase_prb` (unitless) x (1/h) |
 | `precursor`, `prb`, `topo2a` | fraction of untreated baseline | `kin - kel*PC - krb*PC*(1-CO)`: (1/h) throughout, matches `d/dt(state)` |
 
-`koff` and `cdk0` are the only two values that required a unit conversion from
+`koff` and `rbase_cdk` are the only two values that required a unit conversion from
 the published form (min to h, and uM to nmol/L). Both conversions are recorded
 in the `ini()` comments.
 
@@ -289,7 +289,7 @@ cat("Baseline holds to <1e-6 % over 14 days.\n")
 
 ## 2. Mass balance: each CDK pool is conserved
 
-Free CDK plus every bound complex must equal `cdk0` = 100 nmol/L at all times,
+Free CDK plus every bound complex must equal `rbase_cdk` = 100 nmol/L at all times,
 in all four pools. This is the check that the shared-pool competitive structure
 is wired correctly -- if any analyte were given its own private pool, or if a
 `free_cdk` term were omitted from one of the eight association limbs, the sum
@@ -299,13 +299,13 @@ would drift.
 ev_200  <- make_events(conc_at_trough(231), seq(0, 336, by = 2))
 sim_200 <- rxode2::rxSolve(mod, ev_200) |> as.data.frame()
 
-cdk0 <- ui$iniDf$est[ui$iniDf$name == "cdk0"]
+rbase_cdk <- ui$iniDf$est[ui$iniDf$name == "rbase_cdk"]
 
 mb <- sim_200 |>
   dplyr::summarise(
     dplyr::across(
       c(plasma_cdk4_total, plasma_cdk6_total, csf_cdk4_total, csf_cdk6_total),
-      ~ max(abs(.x - cdk0))
+      ~ max(abs(.x - rbase_cdk))
     )
   )
 knitr::kable(mb, digits = 12,

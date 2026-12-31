@@ -59,5 +59,29 @@ former_names:
   now: lpow_drug_effect
   models: 1
   step: greek-letters
+- name: dpow
+  now: pow_drug_effect_egfr
+  models: 1
+  step: short-names
+- name: epow
+  now: pow_drug_effect_uacr
+  models: 1
+  step: short-names
+- name: gam
+  now: pow_drug_effect
+  models: 3
+  step: short-names
+- name: gmd
+  now: pow_drug_effect_down
+  models: 1
+  step: short-names
+- name: gmu
+  now: pow_drug_effect_up
+  models: 1
+  step: short-names
+- name: sep
+  now: pow_drug_effect_indirect
+  models: 1
+  step: short-names
 gloss: canonical exponent of a power-function drug effect
 section: Paper-named mechanistic parameters

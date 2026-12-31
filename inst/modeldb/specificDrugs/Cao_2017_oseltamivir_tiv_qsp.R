@@ -38,7 +38,7 @@ Cao_2017_oseltamivir_tiv_qsp <- function() {
 
   dosing <- "depot"
 
-  paper_specific_parameters <- c("kuptake_virus", "g_t", "sf_cc_oc")
+  paper_specific_parameters <- c("kuptake_virus", "sf_cc_oc", "prod_virus")
   units <- list(
     time = "day",
     dosing = "mg",
@@ -136,9 +136,9 @@ Cao_2017_oseltamivir_tiv_qsp <- function() {
     label("Initial and carrying-capacity number of URT epithelial cells, T0 (cells)") # Table 1: T0 = 7e7 cells; Supplement Section 2 line 9
     virus0 <- fixed(1e4)
     label("Initial free influenza virus load at infection, V0; EID50/mL (U/mL)") # Section 2.2: V(0) = 1e4; Supplement Section 2 line 8
-    g_t <- fixed(0.8)
+    kgrow_target <- fixed(0.8)
     label("Basal regrowth rate of healthy target cells, gT (1/day)") # Table 1: gT = 0.8 /day; Supplement Section 2 line 10
-    p_v <- fixed(210)
+    prod_virus <- fixed(210)
     label("Viral production rate per infected cell, pV; EID50/mL per cell per day ((U/mL)/cell/day)") # Table 1: pV = 210 [uV]/cell/day; Supplement Section 2 line 5
     kel_virus <- fixed(5)
     label("Nonspecific free-virus clearance rate, deltaV (1/day)") # Table 1: deltaV = 5 /day; Supplement Section 2 line 11
@@ -175,8 +175,8 @@ Cao_2017_oseltamivir_tiv_qsp <- function() {
     # TIV viral-dynamic ODEs -- Equations (1)-(3) and Supplement Section 2
     # (TIVmodel lines 6-8).
     # ------------------------------------------------------------------
-    d/dt(virus) <- (1 - eps_drug) * p_v * infected - kel_virus * virus - kuptake_virus * virus * target
-    d/dt(target) <- g_t * target * (1 - (target + infected) / target0) - kinfect * virus * target
+    d/dt(virus) <- (1 - eps_drug) * prod_virus * infected - kel_virus * virus - kuptake_virus * virus * target
+    d/dt(target) <- kgrow_target * target * (1 - (target + infected) / target0) - kinfect * virus * target
     d/dt(infected) <- kinfect * virus * target - kdeath_infected * infected
 
     # Initial conditions -- Section 2.2: (V, T, I) = (1e4, T0, 0).

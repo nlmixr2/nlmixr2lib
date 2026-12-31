@@ -96,7 +96,7 @@ naming its source location. The table below collects them.
 | `lcle_sulf`, `cov_study_chen_cle_sulf` | 0.100 L/min; Study 2 factor 0.826 | Table 2 rows `CL E,SUL` and `W`; control stream THETA(15), THETA(27) |
 | `lcle_cysmer`, `cov_study_chen_cle_cysmer` | 0.397 L/min; Study 2 factor 1.59 | Table 2 rows `CL E CYS` and `X`; control stream THETA(16), THETA(28) |
 | `lktr_cysmer`, `lktr_gluc` | 0.00332 and 0.0687 1/min | Table 2 rows `k tr` and `k tr2`; control stream THETA(30), THETA(31) |
-| `fgb`, `lkgg`, `ldgb` | 0.1, 10 1/min, 6 min, all fixed | Table 2 rows `F GB`, `k GG`, `Duration of gallbladder emptying`; Table S1; control stream THETA(23), THETA(22), THETA(33) |
+| `f_gallbladder_gluc`, `lk_gallbladder_depot2`, `ldur_gallbladder_emptying` | 0.1, 10 1/min, 6 min, all fixed | Table 2 rows `F GB`, `k GG`, `Duration of gallbladder emptying`; Table S1; control stream THETA(23), THETA(22), THETA(33) |
 | `ltgb1_papaya`, `ltgb2_papaya` | 60 and 240 min, fixed | Table 2 `Start gallbladder emptying, Study 1`; control stream THETA(32), THETA(36) |
 | `ltgb1_chen`, `ltgb2_chen` | 480 and 660 min, fixed | Table 2 `Start gallbladder emptying, Study 2`; control stream THETA(35), THETA(38) |
 | `ltgb1_vanrongen`, `ltgb2_vanrongen` | 360 and 540 min, fixed | Table 2 `Start gallbladder emptying, Study 3`; control stream THETA(34), THETA(37) |

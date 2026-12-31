@@ -44,7 +44,6 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     "cst_bound"
   )
   paper_specific_parameters <- c(
-    "ic50_binding_colistin_bound",
     "c50_fu",
     "cip_nominal",
     "cst_nominal",
@@ -52,14 +51,13 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     "fmut_prc47",
     "ksnc_max",
     "ksnc50",
-    "kncs",
-    "tnc",
+    "k_noncolony_susceptible",
+    "t_noncolony_transfer_end",
     "fmut_cst",
     "int_cstc47",
     "int_cst347",
     "int_cip",
-    "kbin_max",
-    "kunb"
+    "kbin_max"
   )
 
   # Every state is a concentration (CFU/mL or mg/L) in the 2 mL time-kill
@@ -224,8 +222,8 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     ksnc_max     <- fixed(4.69);  label("Emax of the S-to-Nc transfer rate constant k_SNc (1/h)")                      # Table 1: k_SNc,max = 4.69 FIX; run422b_clean.mod THETA(23)
     ksnc50      <- fixed(0.183); label("EC50 of the S-to-Nc transfer rate constant, on the C_CIP/EC50_CIP ratio scale; tr50 (unitless)") # Table 1: t_r50 = 0.183 FIX; run422b_clean.mod THETA(24)
     hill_snc     <- fixed(20);    label("Hill factor of the S-to-Nc transfer rate constant k_SNc (unitless)")                     # Table 1: gamma_SNc = 20 FIX; run422b_clean.mod THETA(25)
-    kncs        <- fixed(0.449); label("Scaling factor of the Nc-to-S transfer rate constant k_NcS (1/h)")            # Table 1: k_NcS = 0.449 FIX; run422b_clean.mod THETA(26), sfNpS
-    tnc         <- fixed(3.2);   label("Time after which transfer from S to Nc is switched off (h)")                  # Table 1: t_Nc = 3.2 FIX; run422b_clean.mod THETA(27) via MTIME(2)
+    k_noncolony_susceptible        <- fixed(0.449); label("Scaling factor of the Nc-to-S transfer rate constant k_NcS (1/h)")            # Table 1: k_NcS = 0.449 FIX; run422b_clean.mod THETA(26), sfNpS
+    t_noncolony_transfer_end         <- fixed(3.2);   label("Time after which transfer from S to Nc is switched off (h)")                  # Table 1: t_Nc = 3.2 FIX; run422b_clean.mod THETA(27) via MTIME(2)
 
     # ---- Colistin monodrug model (Table 1, "CST monodrug model") --------
     emax_cst_s      <- fixed(50);    label("Emax of colistin on the colistin-susceptible subpopulations 1 and 3 (1/h)")   # Table 1: E_maxCST,1,3 = 50 FIX (fixed to stabilise the model; sensitivity analysis over 30/50/100/150); run422b_clean.mod THETA(6)
@@ -252,7 +250,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
     hill_fu  <- fixed(1);      label("Sigmoid factor of the free-fraction model (unitless)")                                    # run422b_clean.mod LDIL = 1; Table S1 does not list gamma_fu, consistent with it being fixed to 1 (a plain Emax function)
     kbin_max <- fixed(0.189);  label("Maximum labware binding rate constant of colistin (1/h)")                      # Table S1: k_binMAX = 0.189 (5.4% RSE); run422b_clean.mod THETA(4)
     ic50_binding_colistin_bound     <- fixed(0.0347); label("Bound colistin concentration giving half the maximum binding rate (mg/L)")     # Table S1: B50 = 0.0347 (13.5% RSE); run422b_clean.mod THETA(5)
-    kunb    <- fixed(0.122);  label("Rate constant of colistin dissociation from labware (1/h)")                    # Table S1: k_unb = 0.122 (9.5% RSE); run422b_clean.mod THETA(3)
+    koff_labware_colistin    <- fixed(0.122);  label("Rate constant of colistin dissociation from labware (1/h)")                    # Table S1: k_unb = 0.122 (9.5% RSE); run422b_clean.mod THETA(3)
     hill_bin <- fixed(1);      label("Sigmoid factor of the labware binding rate model (unitless)")                             # run422b_clean.mod $PK HILL = 1
 
     # ---- Residual error --------------------------------------------------
@@ -393,8 +391,8 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
         ((cipConc / ec50Cip)^hill_snc + ksnc50^hill_snc)
       ksncR <- ksnc_max * (cipConc / ec50_cip_r)^hill_snc /
         ((cipConc / ec50_cip_r)^hill_snc + ksnc50^hill_snc)
-      kncsS <- kncs * ec50Cip / cipConc
-      kncsR <- kncs * ec50_cip_r / cipConc
+      kncsS <- k_noncolony_susceptible * ec50Cip / cipConc
+      kncsR <- k_noncolony_susceptible * ec50_cip_r / cipConc
     } else {
       ksncS <- 0
       ksncR <- 0
@@ -402,7 +400,7 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
       kncsR <- 0
     }
     # MTIME(2) shuts the S-to-Nc transfer off after t_Nc hours.
-    if (t <= tnc) {
+    if (t <= t_noncolony_transfer_end) {
       flagNc <- 1
     } else {
       flagNc <- 0
@@ -469,8 +467,8 @@ Zhao_2024_ciprofloxacin_colistin_invitro <- function() {
 
     # ---- 13. Colistin labware binding (Eqs. 14 and 15) ------------------
     kbin <- kbin_max - kbin_max * cst_bound^hill_bin / (ic50_binding_colistin_bound^hill_bin + cst_bound^hill_bin)
-    d/dt(cst_unbound) <- -cst_unbound * kbin + kunb * cst_bound
-    d/dt(cst_bound) <- cst_unbound * kbin - kunb * cst_bound
+    d/dt(cst_unbound) <- -cst_unbound * kbin + koff_labware_colistin * cst_bound
+    d/dt(cst_bound) <- cst_unbound * kbin - koff_labware_colistin * cst_bound
 
     # ---- 14. Initial conditions (Eqs. 1-5) ------------------------------
     bact_s1(0) <- inoc * (1 - fmut_cip) * (1 - fmut_cst) * (1 - fmutPr)

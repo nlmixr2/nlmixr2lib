@@ -75,7 +75,7 @@ Every `ini()` value carries an in-file comment pointing to its source.
 | `d/dt(effect) = ktr * (glucose - Gluss - effect)` | n/a | n/a | Eq. 7 |
 | `QT = QTint * RR^alpha + STR * effect` | n/a | n/a | Eq. 8b |
 | `mQTc = QT / RR^alpha`; `mQTcG = (QT - STR * effect) / RR^alpha` | n/a | n/a | Eq. 6; Eq. 8a (sign, see below) |
-| `lvg` (Vg, dL) | 781 | 653 | Table 1 |
+| `lv_glucose` (Vg, dL) | 781 | 653 | Table 1 |
 | `lkout_glucose` (1/h) | 1.52 | 1.94 | Table 1 |
 | `lka_glucose` (1/h) | 1.72 (fixed) | 1.72 (fixed) | Table 1; Methods |
 | `lrbase_glucose` (Gluss, mg/dL) | 90 | 92.8 | Table 1 |
@@ -137,8 +137,8 @@ typical values, so the bound is a numerical-error bound.
 ev_meal <- rxode2::et(seq(0, 8, by = 0.05), cmt = "glucose") |>
   rxode2::et(time = 0, amt = 99000, cmt = "depot")
 typ24 <- rxode2::rxSolve(rxode2::zeroRe(mod_24), ev_meal, returnType = "data.frame")
-ka <- 1.72; k <- 1.94; vg <- 653
-closed <- 99000 / vg * ka / (ka - k) * (exp(-k * typ24$time) - exp(-ka * typ24$time))
+ka <- 1.72; k <- 1.94; v_glucose <- 653
+closed <- 99000 / v_glucose * ka / (ka - k) * (exp(-k * typ24$time) - exp(-ka * typ24$time))
 stopifnot(max(abs((typ24$glucose - 92.8) - closed)) < 1e-3)
 c(
   peak_rise_mg_dL = max(typ24$glucose - 92.8),

@@ -218,7 +218,6 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     "lr_acute",
     "lrsd_acute",
     "acute_phase",
-    "dy",
     "cells_per_copy",
     "start_suppressed"
   )
@@ -294,7 +293,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     lrsd_acute <- fixed(0.44); label("SD of log viral expansion rate, acute phase (1/day)")  # Supplement: sigma = 0.44
     acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute; set per simulated group (unitless)")  # Methods 'Simulations': groups share an infection phase
     tdelay_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
-    dy <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
+    kdeath_infected <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
     a_total <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
     cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells/(copies/mL))")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
     start_suppressed <- fixed(0); label("Trial-start switch: 0 = untreated at setpoint, 1 = suppressed on established therapy (unitless)")  # Rosenbloom 2012 Suppl. section 1.3: suppression vs maintenance trials
@@ -346,7 +345,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     lic50i_ftc <- lic50_ftc + etalic50_ftc
     # viral expansion rate r (1/day): log-normal, phase-specific mean and SD; R0 = (1 + r / dy) * exp(r * tau)
     rgrowth <- exp((1 - acute_phase) * lr_chronic + acute_phase * lr_acute + etalr * ((1 - acute_phase) * lrsd_chronic + acute_phase * lrsd_acute))
-    r0 <- (1 + rgrowth / dy) * exp(rgrowth * tdelay_ecl)
+    r0 <- (1 + rgrowth / kdeath_infected) * exp(rgrowth * tdelay_ecl)
     # strain replicative fitness (1 - s); double mutants: midpoint of min and product of the single-mutant fitnesses
     fit_wt <- 1
     fit_k103n <- (1 - s_k103n)
@@ -400,8 +399,8 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     f_m184v_k65r <- w_m184v_k65r / w_total
     # setpoint (cells) and CD4+ T-cell supply rate lambda (cells/day) from the pre-treatment setpoint viral load
     setpoint <- HIV_VLOAD * cells_per_copy
-    lambda <- setpoint * dy * r0 / (r0 - 1)
-    y0_total <- (1 - start_suppressed) * setpoint + start_suppressed * a_total / dy
+    lambda <- setpoint * kdeath_infected * r0 / (r0 - 1)
+    y0_total <- (1 - start_suppressed) * setpoint + start_suppressed * a_total / kdeath_infected
 
     # ---- Delay terms: state and concentration one eclipse period (tau) earlier ----
     # delay() returns the initial condition before t = 0. Before t = tau the lagged
@@ -1121,39 +1120,39 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp <- function() {
     rx_m184v_k65r <- r0 * fit_m184v_k65r * ufr_m184v_k65r
 
     # ---- Productively infected cells (supplement boxed delay equation + de novo mutation transfer) ----
-    yden <- lambda + dy * (rx_wt * ylag_wt + rx_k103n * ylag_k103n + rx_y181c * ylag_y181c + rx_g190s * ylag_g190s + rx_m184v * ylag_m184v + rx_k65r * ylag_k65r + rx_k103n_y181c * ylag_k103n_y181c + rx_k103n_g190s * ylag_k103n_g190s + rx_k103n_m184v * ylag_k103n_m184v + rx_k103n_k65r * ylag_k103n_k65r + rx_y181c_g190s * ylag_y181c_g190s + rx_y181c_m184v * ylag_y181c_m184v + rx_y181c_k65r * ylag_y181c_k65r + rx_g190s_m184v * ylag_g190s_m184v + rx_g190s_k65r * ylag_g190s_k65r + rx_m184v_k65r * ylag_m184v_k65r)
-    ninf_wt <- dy * lambda * rx_wt * ylag_wt / yden
-    ninf_k103n <- dy * lambda * rx_k103n * ylag_k103n / yden
-    ninf_y181c <- dy * lambda * rx_y181c * ylag_y181c / yden
-    ninf_g190s <- dy * lambda * rx_g190s * ylag_g190s / yden
-    ninf_m184v <- dy * lambda * rx_m184v * ylag_m184v / yden
-    ninf_k65r <- dy * lambda * rx_k65r * ylag_k65r / yden
-    ninf_k103n_y181c <- dy * lambda * rx_k103n_y181c * ylag_k103n_y181c / yden
-    ninf_k103n_g190s <- dy * lambda * rx_k103n_g190s * ylag_k103n_g190s / yden
-    ninf_k103n_m184v <- dy * lambda * rx_k103n_m184v * ylag_k103n_m184v / yden
-    ninf_k103n_k65r <- dy * lambda * rx_k103n_k65r * ylag_k103n_k65r / yden
-    ninf_y181c_g190s <- dy * lambda * rx_y181c_g190s * ylag_y181c_g190s / yden
-    ninf_y181c_m184v <- dy * lambda * rx_y181c_m184v * ylag_y181c_m184v / yden
-    ninf_y181c_k65r <- dy * lambda * rx_y181c_k65r * ylag_y181c_k65r / yden
-    ninf_g190s_m184v <- dy * lambda * rx_g190s_m184v * ylag_g190s_m184v / yden
-    ninf_g190s_k65r <- dy * lambda * rx_g190s_k65r * ylag_g190s_k65r / yden
-    ninf_m184v_k65r <- dy * lambda * rx_m184v_k65r * ylag_m184v_k65r / yden
-    d/dt(inf_wt) <- a_total * f_wt - dy * inf_wt + ninf_wt * (1 - (u_k103n + u_y181c + u_g190s + u_m184v + u_k65r))
-    d/dt(inf_k103n) <- a_total * f_k103n - dy * inf_k103n + ninf_k103n * (1 - (u_y181c + u_g190s + u_m184v + u_k65r)) + u_k103n * ninf_wt
-    d/dt(inf_y181c) <- a_total * f_y181c - dy * inf_y181c + ninf_y181c * (1 - (u_k103n + u_g190s + u_m184v + u_k65r)) + u_y181c * ninf_wt
-    d/dt(inf_g190s) <- a_total * f_g190s - dy * inf_g190s + ninf_g190s * (1 - (u_k103n + u_y181c + u_m184v + u_k65r)) + u_g190s * ninf_wt
-    d/dt(inf_m184v) <- a_total * f_m184v - dy * inf_m184v + ninf_m184v * (1 - (u_k103n + u_y181c + u_g190s + u_k65r)) + u_m184v * ninf_wt
-    d/dt(inf_k65r) <- a_total * f_k65r - dy * inf_k65r + ninf_k65r * (1 - (u_k103n + u_y181c + u_g190s + u_m184v)) + u_k65r * ninf_wt
-    d/dt(inf_k103n_y181c) <- a_total * f_k103n_y181c - dy * inf_k103n_y181c + ninf_k103n_y181c * (1 - (0)) + u_y181c * ninf_k103n + u_k103n * ninf_y181c
-    d/dt(inf_k103n_g190s) <- a_total * f_k103n_g190s - dy * inf_k103n_g190s + ninf_k103n_g190s * (1 - (0)) + u_g190s * ninf_k103n + u_k103n * ninf_g190s
-    d/dt(inf_k103n_m184v) <- a_total * f_k103n_m184v - dy * inf_k103n_m184v + ninf_k103n_m184v * (1 - (0)) + u_m184v * ninf_k103n + u_k103n * ninf_m184v
-    d/dt(inf_k103n_k65r) <- a_total * f_k103n_k65r - dy * inf_k103n_k65r + ninf_k103n_k65r * (1 - (0)) + u_k65r * ninf_k103n + u_k103n * ninf_k65r
-    d/dt(inf_y181c_g190s) <- a_total * f_y181c_g190s - dy * inf_y181c_g190s + ninf_y181c_g190s * (1 - (0)) + u_g190s * ninf_y181c + u_y181c * ninf_g190s
-    d/dt(inf_y181c_m184v) <- a_total * f_y181c_m184v - dy * inf_y181c_m184v + ninf_y181c_m184v * (1 - (0)) + u_m184v * ninf_y181c + u_y181c * ninf_m184v
-    d/dt(inf_y181c_k65r) <- a_total * f_y181c_k65r - dy * inf_y181c_k65r + ninf_y181c_k65r * (1 - (0)) + u_k65r * ninf_y181c + u_y181c * ninf_k65r
-    d/dt(inf_g190s_m184v) <- a_total * f_g190s_m184v - dy * inf_g190s_m184v + ninf_g190s_m184v * (1 - (0)) + u_m184v * ninf_g190s + u_g190s * ninf_m184v
-    d/dt(inf_g190s_k65r) <- a_total * f_g190s_k65r - dy * inf_g190s_k65r + ninf_g190s_k65r * (1 - (0)) + u_k65r * ninf_g190s + u_g190s * ninf_k65r
-    d/dt(inf_m184v_k65r) <- a_total * f_m184v_k65r - dy * inf_m184v_k65r + ninf_m184v_k65r * (1 - (0)) + u_k65r * ninf_m184v + u_m184v * ninf_k65r
+    yden <- lambda + kdeath_infected * (rx_wt * ylag_wt + rx_k103n * ylag_k103n + rx_y181c * ylag_y181c + rx_g190s * ylag_g190s + rx_m184v * ylag_m184v + rx_k65r * ylag_k65r + rx_k103n_y181c * ylag_k103n_y181c + rx_k103n_g190s * ylag_k103n_g190s + rx_k103n_m184v * ylag_k103n_m184v + rx_k103n_k65r * ylag_k103n_k65r + rx_y181c_g190s * ylag_y181c_g190s + rx_y181c_m184v * ylag_y181c_m184v + rx_y181c_k65r * ylag_y181c_k65r + rx_g190s_m184v * ylag_g190s_m184v + rx_g190s_k65r * ylag_g190s_k65r + rx_m184v_k65r * ylag_m184v_k65r)
+    ninf_wt <- kdeath_infected * lambda * rx_wt * ylag_wt / yden
+    ninf_k103n <- kdeath_infected * lambda * rx_k103n * ylag_k103n / yden
+    ninf_y181c <- kdeath_infected * lambda * rx_y181c * ylag_y181c / yden
+    ninf_g190s <- kdeath_infected * lambda * rx_g190s * ylag_g190s / yden
+    ninf_m184v <- kdeath_infected * lambda * rx_m184v * ylag_m184v / yden
+    ninf_k65r <- kdeath_infected * lambda * rx_k65r * ylag_k65r / yden
+    ninf_k103n_y181c <- kdeath_infected * lambda * rx_k103n_y181c * ylag_k103n_y181c / yden
+    ninf_k103n_g190s <- kdeath_infected * lambda * rx_k103n_g190s * ylag_k103n_g190s / yden
+    ninf_k103n_m184v <- kdeath_infected * lambda * rx_k103n_m184v * ylag_k103n_m184v / yden
+    ninf_k103n_k65r <- kdeath_infected * lambda * rx_k103n_k65r * ylag_k103n_k65r / yden
+    ninf_y181c_g190s <- kdeath_infected * lambda * rx_y181c_g190s * ylag_y181c_g190s / yden
+    ninf_y181c_m184v <- kdeath_infected * lambda * rx_y181c_m184v * ylag_y181c_m184v / yden
+    ninf_y181c_k65r <- kdeath_infected * lambda * rx_y181c_k65r * ylag_y181c_k65r / yden
+    ninf_g190s_m184v <- kdeath_infected * lambda * rx_g190s_m184v * ylag_g190s_m184v / yden
+    ninf_g190s_k65r <- kdeath_infected * lambda * rx_g190s_k65r * ylag_g190s_k65r / yden
+    ninf_m184v_k65r <- kdeath_infected * lambda * rx_m184v_k65r * ylag_m184v_k65r / yden
+    d/dt(inf_wt) <- a_total * f_wt - kdeath_infected * inf_wt + ninf_wt * (1 - (u_k103n + u_y181c + u_g190s + u_m184v + u_k65r))
+    d/dt(inf_k103n) <- a_total * f_k103n - kdeath_infected * inf_k103n + ninf_k103n * (1 - (u_y181c + u_g190s + u_m184v + u_k65r)) + u_k103n * ninf_wt
+    d/dt(inf_y181c) <- a_total * f_y181c - kdeath_infected * inf_y181c + ninf_y181c * (1 - (u_k103n + u_g190s + u_m184v + u_k65r)) + u_y181c * ninf_wt
+    d/dt(inf_g190s) <- a_total * f_g190s - kdeath_infected * inf_g190s + ninf_g190s * (1 - (u_k103n + u_y181c + u_m184v + u_k65r)) + u_g190s * ninf_wt
+    d/dt(inf_m184v) <- a_total * f_m184v - kdeath_infected * inf_m184v + ninf_m184v * (1 - (u_k103n + u_y181c + u_g190s + u_k65r)) + u_m184v * ninf_wt
+    d/dt(inf_k65r) <- a_total * f_k65r - kdeath_infected * inf_k65r + ninf_k65r * (1 - (u_k103n + u_y181c + u_g190s + u_m184v)) + u_k65r * ninf_wt
+    d/dt(inf_k103n_y181c) <- a_total * f_k103n_y181c - kdeath_infected * inf_k103n_y181c + ninf_k103n_y181c * (1 - (0)) + u_y181c * ninf_k103n + u_k103n * ninf_y181c
+    d/dt(inf_k103n_g190s) <- a_total * f_k103n_g190s - kdeath_infected * inf_k103n_g190s + ninf_k103n_g190s * (1 - (0)) + u_g190s * ninf_k103n + u_k103n * ninf_g190s
+    d/dt(inf_k103n_m184v) <- a_total * f_k103n_m184v - kdeath_infected * inf_k103n_m184v + ninf_k103n_m184v * (1 - (0)) + u_m184v * ninf_k103n + u_k103n * ninf_m184v
+    d/dt(inf_k103n_k65r) <- a_total * f_k103n_k65r - kdeath_infected * inf_k103n_k65r + ninf_k103n_k65r * (1 - (0)) + u_k65r * ninf_k103n + u_k103n * ninf_k65r
+    d/dt(inf_y181c_g190s) <- a_total * f_y181c_g190s - kdeath_infected * inf_y181c_g190s + ninf_y181c_g190s * (1 - (0)) + u_g190s * ninf_y181c + u_y181c * ninf_g190s
+    d/dt(inf_y181c_m184v) <- a_total * f_y181c_m184v - kdeath_infected * inf_y181c_m184v + ninf_y181c_m184v * (1 - (0)) + u_m184v * ninf_y181c + u_y181c * ninf_m184v
+    d/dt(inf_y181c_k65r) <- a_total * f_y181c_k65r - kdeath_infected * inf_y181c_k65r + ninf_y181c_k65r * (1 - (0)) + u_k65r * ninf_y181c + u_y181c * ninf_k65r
+    d/dt(inf_g190s_m184v) <- a_total * f_g190s_m184v - kdeath_infected * inf_g190s_m184v + ninf_g190s_m184v * (1 - (0)) + u_m184v * ninf_g190s + u_g190s * ninf_m184v
+    d/dt(inf_g190s_k65r) <- a_total * f_g190s_k65r - kdeath_infected * inf_g190s_k65r + ninf_g190s_k65r * (1 - (0)) + u_k65r * ninf_g190s + u_g190s * ninf_k65r
+    d/dt(inf_m184v_k65r) <- a_total * f_m184v_k65r - kdeath_infected * inf_m184v_k65r + ninf_m184v_k65r * (1 - (0)) + u_k65r * ninf_m184v + u_m184v * ninf_k65r
     inf_wt(0) <- y0_total * f_wt
     inf_k103n(0) <- y0_total * f_k103n
     inf_y181c(0) <- y0_total * f_y181c

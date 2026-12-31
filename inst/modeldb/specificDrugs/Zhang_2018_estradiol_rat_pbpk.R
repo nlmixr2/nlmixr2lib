@@ -33,7 +33,7 @@ Zhang_2018_estradiol_rat_pbpk <- function() {
     sep = " "
   )
   vignette <- "Zhang_2018_estradiol_bisphenolA_rat_pbpk"
-  paper_specific_parameters <- c("s9p", "sa_int_sub")
+  paper_specific_parameters <- c("sa_int_sub")
   units <- list(time = "h", dosing = "umol", concentration = "umol/L")
   dosing <- c("transit1", "a_blood")
 
@@ -149,7 +149,7 @@ Zhang_2018_estradiol_rat_pbpk <- function() {
     lkp_slowly_perfused  <- fixed(log(1.11843)) ; label("Slowly perfused tissue-to-blood partition coefficient (unitless)") # Supp 2.1, PS = 1.11843 (Supp 1 Table 2 rounds to 1.1)
 
     # Hepatic metabolism -- rat liver S9 substrate depletion; Table 2; Supp 2.1
-    s9p             <- fixed(87000) ; label("Rat liver S9 protein concentration; mg S9 protein per kg liver (mg/kg)") # Main text Methods (87 g/kg); Supp 2.1, S9P = 87*1000 mg/kg
+    s9pgl             <- fixed(87000) ; label("Rat liver S9 protein concentration; mg S9 protein per kg liver (mg/kg)") # Main text Methods (87 g/kg); Supp 2.1, S9P = 87*1000 mg/kg
     clint_s9_male   <- fixed(175)   ; label("In vitro hepatic S9 intrinsic clearance, male SD rat; per mg protein (uL/min/mg)") # Table 2 (175 +/- 13.3); Supp 2.1 comment 'male: 175'
     clint_s9_female <- fixed(65.52) ; label("In vitro hepatic S9 intrinsic clearance, female SD rat; per mg protein (uL/min/mg)") # Supp 2.1, CLintS9 = 65.52 (Table 2 prints 65.5 +/- 12.3)
 
@@ -190,7 +190,7 @@ Zhang_2018_estradiol_rat_pbpk <- function() {
     kp_rapidly_perfused <- exp(lkp_rapidly_perfused)
     kp_slowly_perfused  <- exp(lkp_slowly_perfused)
     clint_s9            <- SEXF * clint_s9_female + (1 - SEXF) * clint_s9_male
-    clint_liver         <- s9p * v_liver * (clint_s9 * 60 * 1e-6)
+    clint_liver         <- s9pgl * v_liver * (clint_s9 * 60 * 1e-6)
 
     # 5. Luminal and tissue concentrations (umol/L = uM)
     c_int2 <- transit2 / v_int_sub

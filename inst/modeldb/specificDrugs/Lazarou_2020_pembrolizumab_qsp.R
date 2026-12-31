@@ -129,7 +129,6 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kv1",
     "pcc50_kill",
     "kexh_pd1",
     "ptum50_pd1",
@@ -161,7 +160,7 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     # Tumour growth, TME capacity and killing
     # ------------------------------------------------------------------
     kgrow_tumor <- fixed(0.4); label("Maximal (logistic) tumour growth rate constant (1/day)")  # Parameters.csv mu = 0.4 1/day; virtual trial uniform(0.2, 0.4) (A16)
-    kv1 <- fixed(0.01); label("Rate constant of TME capacity recruitment (1/day)")  # Parameters.csv kv1 = 0.01 1/day; virtual trial uniform(0.005, 0.01) (A17)
+    kgrow_tumor_capacity <- fixed(0.01); label("Rate constant of TME capacity recruitment (1/day)")  # Parameters.csv kv1 = 0.01 1/day; virtual trial uniform(0.005, 0.01) (A17)
     kdeath_tumor <- fixed(0.0231); label("Basal tumour-cell death rate constant (1/day)")  # Parameters.csv beta_tumor = 0.0231 1/day; virtual trial uniform(0.01155, 0.0231) (A18)
     kkill <- fixed(0.3); label("Maximal rate constant of tumour killing by cytotoxic T cells (1/day)")  # Parameters.csv kkill = 0.3 1/day; virtual trial uniform(0.15, 0.3) (A19)
     pcc50_kill <- fixed(3.45); label("TME cytotoxic T-cell percentage at half-maximal killing (%)")  # Parameters.csv Kkill = 3.45 (half saturation of kill function)
@@ -255,7 +254,7 @@ Lazarou_2020_pembrolizumab_qsp <- function() {
     r_growth <- kgrow_tumor * tumor * (1 - tumor / capacity)
     r_kill <- kkill * tumor * pct_tc / (pct_tc + pcc50_kill)
     r_death_tumor <- kdeath_tumor * tumor
-    r_capacity <- kv1 * tumor * tumor_max / pct_tumor
+    r_capacity <- kgrow_tumor_capacity * tumor * tumor_max / pct_tumor
     # APC development; TME volume converted mm^3 -> mL to match ksyn_apc_tme
     r_apc_syn <- ksyn_apc_tme * apc_syn_scale * (1 - pct_apc / apc_max) * tumor_vol / 1000
     r_apc_mig <- delta_apc_ln * apc_tme * antigens / ncell_tme

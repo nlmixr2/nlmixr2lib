@@ -128,7 +128,7 @@ Spalding_2018_meropenem_elimination_qsp <- function() {
     # Default H0 = 0.23 is the Table 4 Theta1 estimate for A0 = 2, 4, 10, and 20 ug/mL
     # (override via params = c(h0 = 0.17) for A0 = 0 per Eq 10, or 0.24 for 40 and 200 ug/mL).
     bact_rod0 <- 0.23; label("Initial rod-shaped bacterial density at 2 ug/mL meropenem, OD600 (unitless)") # Table 4 (Theta1, A0 = 2 ug/mL): H0 = 0.23 OD
-    n0 <- fixed(1); label("Initial proportion of nutrient remaining (fraction)") # Eq 6: N(0) = 1 by definition as proportion of initial nutrient
+    rbase_nutrient <- fixed(1); label("Initial proportion of nutrient remaining (fraction)") # Eq 6: N(0) = 1 by definition as proportion of initial nutrient
   })
 
   model({
@@ -157,7 +157,7 @@ Spalding_2018_meropenem_elimination_qsp <- function() {
     # Initial conditions (Eq 6); meropenem(0) = A0 is dosed into `meropenem` at t = 0
     bact_rod(0) <- bact_rod0
     bact_spherical(0) <- 0
-    nutrient(0) <- n0
+    nutrient(0) <- rbase_nutrient
 
     # Derived observables (Eq 1, Fig 4, Fig 8, Table 5, Fig 9)
     # Spherical cells contribute half the OD600 absorbance of rod-shaped cells: OD(t) = H(t) + S(t)/2.

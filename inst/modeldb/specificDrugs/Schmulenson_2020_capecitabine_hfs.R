@@ -35,8 +35,6 @@ Schmulenson_2020_capecitabine_hfs <- function() {
   # Markov state-occupancy probabilities of the four patient-reported HFS
   # grade states (s_<state> namespace of data-raw/registers/compartments/).
   paper_specific_compartments <- c("s_hfs0", "s_hfs1", "s_hfs2", "s_hfs3")
-  paper_specific_parameters <- c("lmet")
-
   compartmentData <- list(
     s_hfs0 = list(
       analyte = "probability of HFS grade 0",
@@ -147,12 +145,12 @@ Schmulenson_2020_capecitabine_hfs <- function() {
     logit_grade_ge1 <- 1.81; label("Logit intercept for HFS grade >= 1 at 3000 mg/day (unitless)") # Table 3: alpha1 = 1.81 (RSE 14%); Supplement THETA(1)
     dlogit_grade_ge2 <- -1.80; label("Increment b2 such that alpha2 = alpha1 + b2; logit scale (unitless)") # Table 3: b2 = -1.80 (RSE 11%); Supplement THETA(2), upper bound 0
     dlogit_grade_ge3 <- -2.08; label("Increment b3 such that alpha3 = alpha2 + b3; logit scale (unitless)") # Table 3: b3 = -2.08 (RSE 13%); Supplement THETA(3), upper bound 0
-    lmet <- log(1.09); label("Mean equilibration time MET; in treatment cycles (not stated)") # Table 3: MET = 1.09 cycle (RSE 10%); Supplement THETA(4)
+    ltime_constant_equilibration <- log(1.09); label("Mean equilibration time MET; in treatment cycles (not stated)") # Table 3: MET = 1.09 cycle (RSE 10%); Supplement THETA(4)
     cov_dose_logit_grade_ge1 <- 8.33e-4; label("Linear effect of the absolute daily dose on the cumulative logits (1/(mg/day))") # Table 3: ThetaDose = 8.33 x 10^-4 (RSE 24%); Supplement THETA(5) = 0.00083
 
     # Table 3 reports the IIV as standard deviations; variance = SD^2.
     etalogit_grade_ge1 ~ 1.2544 # Table 3: omega alpha1 = 1.12 SD, additive on the logit (Supplement OMEGA 1.25)
-    etalmet ~ 0.293764 # Table 3: omega MET = 0.542 SD, exponential (Supplement OMEGA 0.294)
+    etaltime_constant_equilibration ~ 0.293764 # Table 3: omega MET = 0.542 SD, exponential (Supplement OMEGA 0.294)
   })
 
   model({
@@ -175,12 +173,12 @@ Schmulenson_2020_capecitabine_hfs <- function() {
 
     # Transition rate constants of the mCTMM (Supplement L01-L32):
     # L01 = 1 / (MET * (1 + P0 / P1)), L10 = L01 * P0 / P1, and so on.
-    met <- exp(lmet + etalmet)
-    lambda01 <- 1 / (met * (1 + pss0 / pss1))
+    time_constant_equilibration <- exp(ltime_constant_equilibration + etaltime_constant_equilibration)
+    lambda01 <- 1 / (time_constant_equilibration * (1 + pss0 / pss1))
     lambda10 <- lambda01 * pss0 / pss1
-    lambda12 <- 1 / (met * (1 + pss1 / pss2))
+    lambda12 <- 1 / (time_constant_equilibration * (1 + pss1 / pss2))
     lambda21 <- lambda12 * pss1 / pss2
-    lambda23 <- 1 / (met * (1 + pss2 / pss3))
+    lambda23 <- 1 / (time_constant_equilibration * (1 + pss2 / pss3))
     lambda32 <- lambda23 * pss2 / pss3
 
     # Probability of each grade (Eq. 1; Supplement DADT(1)-DADT(4)).

@@ -11,7 +11,7 @@ Schindler_2016_sunitinib <- function() {
   )
   vignette <- "Schindler_2016_sunitinib"
   paper_specific_compartments <- c("suv1", "suv2", "suv3", "suv4", "suv5")
-  paper_specific_parameters <- c("ldrug", "llambh", "alphh", "llambd", "alphd")
+  paper_specific_parameters <- c("llambh", "alphh", "llambd", "alphd")
 
   units <- list(time = "h", dosing = "mg", concentration = "n/a (non-PK outputs only: SUVmax unitless and SLD in mm)")
   ddmore_id <- "DDMODEL00000221"
@@ -84,7 +84,7 @@ Schindler_2016_sunitinib <- function() {
     # the dataset's TIME column in hours. Each `log()` wraps the back-
     # transformed 1/h rate so that `exp(l...)` inside `model()` recovers it.
     lkout    <- log(555.634 / 1000 / 24 / 7) ; label("KOUT: SUVmax loss-of-response rate constant (1/h)")  # THETA(1) = 555.634 FIX (1/week * 1000); .mod line 54 KOUT = THETA(1)/1000/24/7 -> 0.003307 1/h
-    ldrug    <- log(0.94569)                 ; label("DRUG_SUV: sunitinib drug-effect coefficient on SUVmax; per mg*h/L of effect-compartment AUC (1/(mg*h/L))")  # THETA(3) = 0.94569 FIX; .mod line 72 TVDRUG = THETA(3)
+    lslope_drug_suvmax    <- log(0.94569)                 ; label("DRUG_SUV: sunitinib drug-effect coefficient on SUVmax; per mg*h/L of effect-compartment AUC (1/(mg*h/L))")  # THETA(3) = 0.94569 FIX; .mod line 72 TVDRUG = THETA(3)
     lrbase_suv <- log(7.58866)                ; label("Typical baseline SUVmax (unitless)")                  # THETA(4) = 7.58866 FIX; .mod line 81 TVBASE = THETA(4)
 
     # Disease-progression slope. The .mod fixes ALPHA (and all its lesion-
@@ -126,7 +126,7 @@ Schindler_2016_sunitinib <- function() {
     # BLOCK(2) on (ETA13 = KDRUG SLD typical IIV, ETA14 = DRUG SUV typical
     # IIV): variances 0.398557 and 0.548112 with covariance 0.397941
     # (.lst lines 928-934; .mod $OMEGA BLOCK(2) FIX block at lines 375-377).
-    etalkkill + etaldrug ~ fixed(c(0.398557, 0.397941, 0.548112))
+    etalkkill + etalslope_drug_suvmax ~ fixed(c(0.398557, 0.397941, 0.548112))
 
     # BLOCK(1) SAME on the 5 lesion-specific drug-effect deviations
     # (ETA15-ETA19 in the .mod): variance 0.324481 each, no cross-lesion
@@ -214,7 +214,7 @@ Schindler_2016_sunitinib <- function() {
     # built first as a single mu-referenced product; each lesion
     # then multiplies by its own `exp(lesion-specific eta)`.
     kout       <- exp(lkout)
-    drug_typ   <- exp(ldrug + etaldrug)
+    drug_typ   <- exp(lslope_drug_suvmax + etalslope_drug_suvmax)
     base_typ   <- exp(lrbase_suv + etalbase)
     drug1  <- drug_typ * exp(etaldrug_les1)
     drug2  <- drug_typ * exp(etaldrug_les2)

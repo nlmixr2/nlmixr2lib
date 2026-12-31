@@ -54,38 +54,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     "cya"
   )
 
-  paper_specific_parameters <- c(
-    "Ce0",
-    "Cl0",
-    "Tcell_U0",
-    "Cz0",
-    "Sstar",
-    "kin_tcell",
-    "kcacF",
-    "k_s_l",
-    "kxc",
-    "kxce",
-    "kxcl",
-    "kxcs",
-    "kxcu",
-    "kxcy",
-    "kxcz",
-    "kxe",
-    "kxec",
-    "kxf",
-    "kxl",
-    "kxlc",
-    "kxsc",
-    "kxu",
-    "kxuc",
-    "kxy",
-    "kxyc",
-    "kxz",
-    "kxzc",
-    "kzy",
-    "slope_clonal_expansion",
-    "conc_antigen_initial"
-  )
+  paper_specific_parameters <- c("Tcell_U0", "Sstar", "kcacF", "k_s_l", "k_Y_Z", "conc_antigen_initial")
   units <- list(
     time = "year",
     dosing = paste(
@@ -214,51 +183,51 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
 
     # --- Environmental antigen E (Eq 1) ---
     kin_antigen <- fixed(1) ; label("Constant environmental antigen entry rate (ug/L/year)")        # Table 2 ke = 1
-    kxec <- fixed(1.5) ; label("E elimination by Ce, second order (10^-3 uL/cell/year)")   # Table 2 kxec = 1.5 (x10^-3)
-    kxe <- fixed(1) ; label("E first-order elimination rate (1/year)")                     # Table 2 kxe = 1
+    kkill_antigen_environmental <- fixed(1.5) ; label("E elimination by Ce, second order (10^-3 uL/cell/year)")   # Table 2 kxec = 1.5 (x10^-3)
+    kdeg_antigen_environmental <- fixed(1) ; label("E first-order elimination rate (1/year)")                     # Table 2 kxe = 1
 
     # --- Regenerating allograft antigen S / L (Eq 3, 4) ---
     ks <- fixed(2) ; label("S logistic self-regeneration rate (1/year)")                   # Table 2 ks = 2
     Sstar <- fixed(7) ; label("S carrying capacity (ug/L)")                                # Table 2 S* = 7
-    kxsc <- fixed(0.15) ; label("S elimination by Cl, second order (10^-3 uL/cell/year)")  # Table 2 kxsc = 0.15 (x10^-3)
+    kkill_antigen_regenerating <- fixed(0.15) ; label("S elimination by Cl, second order (10^-3 uL/cell/year)")  # Table 2 kxsc = 0.15 (x10^-3)
     k_s_l <- fixed(1.5) ; label("S to L processing (transfer) rate (1/year)")                # Table 2 kls = 1.5
-    kxlc <- fixed(0.7) ; label("L elimination by Cl, second order (10^-3 uL/cell/year)")   # Table 2 kxlc = 0.7 (x10^-3)
-    kxl <- fixed(0.7) ; label("L first-order elimination rate (1/year)")                   # Table 2 kxl = 0.7
+    kkill_antigen_regenerating_processed <- fixed(0.7) ; label("L elimination by Cl, second order (10^-3 uL/cell/year)")   # Table 2 kxlc = 0.7 (x10^-3)
+    kdeg_antigen_regenerating_processed <- fixed(0.7) ; label("L first-order elimination rate (1/year)")                   # Table 2 kxl = 0.7
 
     # --- Directly presented allograft antigen U (Eq 6) ---
-    kxuc <- fixed(0.5) ; label("U elimination by Cu, second order (10^-3 uL/cell/year)")   # Table 2 kxuc = 0.5 (x10^-3)
-    kxu <- fixed(0.001) ; label("U first-order elimination rate (1/year)")                 # Table 2 kxu = 0.001
+    kkill_antigen_direct <- fixed(0.5) ; label("U elimination by Cu, second order (10^-3 uL/cell/year)")   # Table 2 kxuc = 0.5 (x10^-3)
+    kdeg_antigen_direct <- fixed(0.001) ; label("U first-order elimination rate (1/year)")                 # Table 2 kxu = 0.001
 
     # --- Non-regenerating indirect allograft antigen Y / Z (Eq 8, 9) ---
-    kxyc <- fixed(0.5) ; label("Y elimination by Cz, second order (10^-3 uL/cell/year)")   # Table 2 kxyc = 0.5 (x10^-3)
-    kxy <- fixed(0.001) ; label("Y first-order elimination rate (1/year)")                 # Table 2 kxy = 0.001
-    kzy <- fixed(6) ; label("Y to Z processing (transfer) rate (1/year)")                  # Table 2 kzy = 6
-    kxzc <- fixed(1) ; label("Z elimination by Cz, second order (10^-3 uL/cell/year)")     # Table 2 kxzc = 1 (x10^-3)
-    kxz <- fixed(1) ; label("Z first-order elimination rate (1/year)")                     # Table 2 kxz = 1
+    kkill_antigen_nonregenerating <- fixed(0.5) ; label("Y elimination by Cz, second order (10^-3 uL/cell/year)")   # Table 2 kxyc = 0.5 (x10^-3)
+    kdeg_antigen_nonregenerating <- fixed(0.001) ; label("Y first-order elimination rate (1/year)")                 # Table 2 kxy = 0.001
+    k_Y_Z <- fixed(6) ; label("Y to Z processing (transfer) rate (1/year)")                  # Table 2 kzy = 6
+    kkill_antigen_nonregenerating_processed <- fixed(1) ; label("Z elimination by Cz, second order (10^-3 uL/cell/year)")     # Table 2 kxzc = 1 (x10^-3)
+    kdeg_antigen_nonregenerating_processed <- fixed(1) ; label("Z first-order elimination rate (1/year)")                     # Table 2 kxz = 1
 
     # --- T-lymphocyte common constants (Eq 2, 5, 7, 10) ---
     kin_tcell <- fixed(0.3) ; label("Basal lymphocyte production (10^3 cell/uL/year)")            # Table 2 kc = 0.3 (x10^3)
-    kxc <- fixed(1) ; label("T-cell spontaneous (apoptotic) elimination rate (1/year)")    # Table 2 kxc = 1
-    kxce <- fixed(1) ; label("Ce elimination by antigen contact with E (L/ug/year)")       # Table 2 kxce = 1
-    kxcs <- fixed(0.02) ; label("Cl elimination by antigen contact with S (L/ug/year)")    # Table 2 kxcs = 0.02
-    kxcl <- fixed(0.02) ; label("Cl elimination by antigen contact with L (L/ug/year)")    # Table 2 kxcl = 0.02
-    kxcu <- fixed(0.02) ; label("Cu elimination by antigen contact with U (L/ug/year)")    # Table 2 kxcu = 0.02
-    kxcy <- fixed(0.02) ; label("Cz elimination by antigen contact with Y (L/ug/year)")    # Table 2 kxcy = 0.02
-    kxcz <- fixed(0.02) ; label("Cz elimination by antigen contact with Z (L/ug/year)")    # Table 2 kxcz = 0.02
+    kdeath_tcell <- fixed(1) ; label("T-cell spontaneous (apoptotic) elimination rate (1/year)")    # Table 2 kxc = 1
+    kdeath_tcell_environmental <- fixed(1) ; label("Ce elimination by antigen contact with E (L/ug/year)")       # Table 2 kxce = 1
+    kdeath_tcell_regenerating <- fixed(0.02) ; label("Cl elimination by antigen contact with S (L/ug/year)")    # Table 2 kxcs = 0.02
+    kdeath_tcell_regenerating_processed <- fixed(0.02) ; label("Cl elimination by antigen contact with L (L/ug/year)")    # Table 2 kxcl = 0.02
+    kdeath_tcell_direct <- fixed(0.02) ; label("Cu elimination by antigen contact with U (L/ug/year)")    # Table 2 kxcu = 0.02
+    kdeath_tcell_nonregenerating <- fixed(0.02) ; label("Cz elimination by antigen contact with Y (L/ug/year)")    # Table 2 kxcy = 0.02
+    kdeath_tcell_nonregenerating_processed <- fixed(0.02) ; label("Cz elimination by antigen contact with Z (L/ug/year)")    # Table 2 kxcz = 0.02
 
     # --- Clonal expansion and drug effect (Eq 11, 16) ---
     kcacF <- fixed(2.92) ; label("Maximal T-cell clonal-expansion rate, MLR-derived (L/ug/year)") # Table 2 kcacF = 2.92; Results: kmax 0.08/day / 10^-5 g/l * 365
     slope_clonal_expansion <- fixed(0.01) ; label("Drug-effect coefficient on clonal expansion (mL/ng)")   # Table 2 lambda = 0.01
-    kxf <- fixed(365) ; label("Immunosuppressant first-order elimination rate (1/year)")   # Table 2 kxf = 365
+    kel <- fixed(365) ; label("Immunosuppressant first-order elimination rate (1/year)")   # Table 2 kxf = 365
 
     # --- Pre-transplant initial conditions (Table 2). Antigen states S, L, U,
     #     Y, Z and the drug start at 0 (rxode2 default); the nonzero
     #     equilibrium states are set explicitly below in model(). ---
     conc_antigen_initial <- fixed(1.38) ; label("E initial condition (ug/L)")                                # Table 2 E0 = 1.38
-    Ce0 <- fixed(1.1) ; label("Ce initial condition (10^3 cell/uL)")                       # Table 2 Ce0 = 1.1
-    Cl0 <- fixed(0.3) ; label("Cl initial condition (10^3 cell/uL)")                       # Table 2 Cl0 = 0.3
+    rbase_tcell_environmental <- fixed(1.1) ; label("Ce initial condition (10^3 cell/uL)")                       # Table 2 Ce0 = 1.1
+    rbase_tcell_regenerating_processed <- fixed(0.3) ; label("Cl initial condition (10^3 cell/uL)")                       # Table 2 Cl0 = 0.3
     Tcell_U0 <- fixed(0.3) ; label("Cu initial condition (10^3 cell/uL)")                       # Table 2 Cu0 = 0.3
-    Cz0 <- fixed(0.3) ; label("Cz initial condition (10^3 cell/uL)")                       # Table 2 Cz0 = 0.3
+    rbase_tcell_nonregenerating_processed <- fixed(0.3) ; label("Cz initial condition (10^3 cell/uL)")                       # Table 2 Cz0 = 0.3
   })
 
   model({
@@ -272,33 +241,33 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # ===================================================================
     # Environmental antigen subsystem (Eq 1, 2).
     # ===================================================================
-    d/dt(E) <- kin_antigen - kxec * Ce * E - kxe * E                                         # Eq 1
-    d/dt(Ce) <- kin_tcell + kcac * Ce * E - kxce * E * Ce - kxc * Ce                       # Eq 2
+    d/dt(E) <- kin_antigen - kkill_antigen_environmental * Ce * E - kdeg_antigen_environmental * E                                         # Eq 1
+    d/dt(Ce) <- kin_tcell + kcac * Ce * E - kdeath_tcell_environmental * E * Ce - kdeath_tcell * Ce                       # Eq 2
 
     # ===================================================================
     # Regenerating, indirectly presented allograft antigen subsystem
     # (Eq 3, 4, 5). S regenerates logistically toward Sstar; L is its
     # processed form; Cl are the T-cells it primes.
     # ===================================================================
-    d/dt(S) <- ks * S * (1 - S / Sstar) - kxsc * Cl * S                             # Eq 3 (kstau impulse via event)
-    d/dt(L) <- k_s_l * S - kxlc * Cl * L - kxl * L                                    # Eq 4
-    d/dt(Cl) <- kin_tcell + kcac * Cl * L - kxcs * S * Cl - kxcl * L * Cl - kxc * Cl       # Eq 5
+    d/dt(S) <- ks * S * (1 - S / Sstar) - kkill_antigen_regenerating * Cl * S                             # Eq 3 (kstau impulse via event)
+    d/dt(L) <- k_s_l * S - kkill_antigen_regenerating_processed * Cl * L - kdeg_antigen_regenerating_processed * L                                    # Eq 4
+    d/dt(Cl) <- kin_tcell + kcac * Cl * L - kdeath_tcell_regenerating * S * Cl - kdeath_tcell_regenerating_processed * L * Cl - kdeath_tcell * Cl       # Eq 5
 
     # ===================================================================
     # Non-regenerating, directly presented allograft antigen subsystem
     # (Eq 6, 7). U is injected at transplant and only decays thereafter.
     # ===================================================================
-    d/dt(U) <- -kxuc * Tcell_U * U - kxu * U                                            # Eq 6 (kutau impulse via event)
-    d/dt(Tcell_U) <- kin_tcell + kcac * Tcell_U * U - kxcu * U * Tcell_U - kxc * Tcell_U                       # Eq 7
+    d/dt(U) <- -kkill_antigen_direct * Tcell_U * U - kdeg_antigen_direct * U                                            # Eq 6 (kutau impulse via event)
+    d/dt(Tcell_U) <- kin_tcell + kcac * Tcell_U * U - kdeath_tcell_direct * U * Tcell_U - kdeath_tcell * Tcell_U                       # Eq 7
 
     # ===================================================================
     # Non-regenerating, indirectly presented allograft antigen subsystem
     # (Eq 8, 9, 10). Y is injected at transplant, processed to Z, which
     # primes Cz.
     # ===================================================================
-    d/dt(Y) <- -kxyc * Cz * Y - kxy * Y                                            # Eq 8 (kytau impulse via event)
-    d/dt(Z) <- kzy * Y - kxzc * Cz * Z - kxz * Z                                    # Eq 9
-    d/dt(Cz) <- kin_tcell + kcac * Cz * Z - kxcy * Y * Cz - kxcz * Z * Cz - kxc * Cz       # Eq 10
+    d/dt(Y) <- -kkill_antigen_nonregenerating * Cz * Y - kdeg_antigen_nonregenerating * Y                                            # Eq 8 (kytau impulse via event)
+    d/dt(Z) <- k_Y_Z * Y - kkill_antigen_nonregenerating_processed * Cz * Z - kdeg_antigen_nonregenerating_processed * Z                                    # Eq 9
+    d/dt(Cz) <- kin_tcell + kcac * Cz * Z - kdeath_tcell_nonregenerating * Y * Cz - kdeath_tcell_nonregenerating_processed * Z * Cz - kdeath_tcell * Cz       # Eq 10
 
     # ===================================================================
     # Immunosuppressant pharmacokinetics (Eq 11, 15). First-order
@@ -307,7 +276,7 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # kappaf/kxf as a bolus, both from the event table, so the drug is held
     # at its steady state kappaf/kxf from transplantation onward.
     # ===================================================================
-    d/dt(cya) <- -kxf * cya                                                         # Eq 11 (kf infusion + loading bolus via event)
+    d/dt(cya) <- -kel * cya                                                         # Eq 11 (kf infusion + loading bolus via event)
 
     # ===================================================================
     # Pre-transplant initial conditions (Table 2). The S/L/Cl, U/Cu and
@@ -316,10 +285,10 @@ DeGaetano_2012_cyclosporine_qsp <- function() {
     # values and relax to the environmental equilibrium before t_tau.
     # ===================================================================
     E(0) <- conc_antigen_initial
-    Ce(0) <- Ce0
-    Cl(0) <- Cl0
+    Ce(0) <- rbase_tcell_environmental
+    Cl(0) <- rbase_tcell_regenerating_processed
     Tcell_U(0) <- Tcell_U0
-    Cz(0) <- Cz0
+    Cz(0) <- rbase_tcell_nonregenerating_processed
 
     # No residual-error model and no IIV: the model was not fitted to data
     # (Methods: "no formal statistical parameter estimation was attempted"),

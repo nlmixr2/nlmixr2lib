@@ -76,13 +76,11 @@ Pfister_2003_efavirenz <- function() {
     notes = "Pfister 2003 Table 1 and Methods. Samples from a 12-h PK study (46 subjects, week 2; 0-12 h after a supervised dose), a 6-h PK study (10 subjects, week 24) and a sparse population-PK study (weeks 16, 24, 48; one sample per visit after an unobserved dose); 19 implausible concentrations removed before fitting. Fitted with NONMEM FO."
   )
 
-  paper_specific_parameters <- c("fq")
-
   ini({
     lka <- log(1.39); label("Absorption rate constant Ka (1/h)") # Table 2, EFV 'Ka (h-1)' 1.39 (10% SE)
     lclint <- log(9.0); label("Intrinsic hepatic clearance CLint, African American / Hispanic reference (L/h)") # Table 2, EFV 'CLint (liters/h)' 9.0 (5.9% SE); reference group per Results p. 132 (9.0 * (38/133 + 1.28 * 95/133) = 10.8 = Table 2 CL/F)
     lvc <- log(282); label("Volume of distribution V (L)") # Table 2, EFV 'V/F (liters)' 282 (7.2% SE), read as the estimated V of the well-stirred model (see vignette Errata)
-    fq <- fixed(50); label("Hepatic plasma flow Q (L/h)") # Methods p. 132: 'Q was equal to 50 liters/h' (fixed for identifiability)
+    q_liver <- fixed(50); label("Hepatic plasma flow Q (L/h)") # Methods p. 132: 'Q was equal to 50 liters/h' (fixed for identifiability)
     egut <- fixed(0); label("Gut-wall extraction ratio, 1 - Fgut (fraction)") # Methods p. 132: 'Fgut was arbitrarily fixed to unity'
 
     cov_race_white_clint <- 0.28; label("Fractional increase in CLint for White non-Hispanic patients (fraction)") # Results p. 132 and Abstract: CLint '28% higher for white non-Hispanics than African Americans and Hispanics'; linear covariate model (Methods p. 132)
@@ -104,8 +102,8 @@ Pfister_2003_efavirenz <- function() {
 
     # Well-stirred liver (Methods p. 132): CL = Q*CLint/(Q + CLint),
     # Fhep = Q/(Q + CLint); with Fgut = 1, CL/F = CLint.
-    cl <- fq * clint / (fq + clint)
-    fhep <- fq / (fq + clint)
+    cl <- q_liver * clint / (q_liver + clint)
+    fhep <- q_liver / (q_liver + clint)
     fgut <- (1 - egut) *
       (1 + cov_adherence_mems_fdepot * (ADHERENCE_MEMS - 0.86) * SELFADMIN)
     kel <- cl / vc

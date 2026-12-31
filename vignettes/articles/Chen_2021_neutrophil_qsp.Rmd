@@ -82,7 +82,7 @@ consolidate the equations, parameters, and units for review.
 |---|---|---|
 | `bm_g1`, `bm_s`, `bm_g2m` | Supp S1 (Bone marrow, PTX/CPT PD) | Proliferating progenitor cell cycle (G1, S, G2/M) with G-CSF stimulation and PTX/CPT apoptosis |
 | `bm_m1..3`, `bm_b1..3`, `bm_band_v` | Supp S1 (Bone marrow) | Metamyelocyte and band cell maturation and G-CSF mobilization to marrow vasculature |
-| `bm_s1..3`, `bm_seg_v`, `bm_seg_is` | Main Eqs 1-3; Supp S1 | Segmented neutrophil maturation, ineffective granulopoiesis (`k_ig`), mobilization, migration, and clearance |
+| `bm_s1..3`, `bm_seg_v`, `bm_seg_is` | Main Eqs 1-3; Supp S1 | Segmented neutrophil maturation, ineffective granulopoiesis (`kdeath_ineffective_granulopoiesis`), mobilization, migration, and clearance |
 | `blood_seg_vein`, `blood_marg_vein`, `blood_band_vein`, `blood_seg_artery`, `blood_marg_artery` | Supp S1 (Venous and arterial blood); DataS1.for | Venous/arterial recirculation, G-CSF-modulated margination, extravasation, and blood band-to-segmented maturation |
 | `lung_v/is`, `liver_v/is`, `spleen_v/is`, `other_v/is`, `lymph_node` | Supp S1 (Organs and lymph node) | Organ transendothelial migration (`CL_tm`), interstitial elimination (`CL_el`), portal spleen-to-liver flow, and lymphatic recycling |
 | `depot_fil`, `c_gcsf_total`, `depot_peg`, `tran1..3_peg`, `c_peg_total` | Supp S1 (G-CSF, filgrastim, pegfilgrastim) | Endogenous G-CSF synthesis, competitive rapid-binding TMDD on circulating/marginated neutrophil receptors, filgrastim IV/SC PK, and pegfilgrastim SC transit PK |
@@ -300,10 +300,10 @@ estimates and Table S3-1 circulatory parameters.
 ```{r figure-2a, fig.height = 5}
 th <- ui$theta
 tracer_mod <- rxode2::rxode({
-  l_lymph <- l_lung + l_liver + l_spleen + l_bm + l_other
+  l_lymph <- l_lung + l_liver + l_spleen + q_lymph_bone_marrow + l_other
   d/dt(sb_vein) <- (l_lymph * c_lymph - q_lung * sb_vein +
     (q_liver - l_liver) * c_liver_v + (q_spleen - l_spleen) * c_liver_v +
-    (q_bm - l_bm) * s_bm_v + (q_other - l_other) * c_other_v) / v_vein
+    (q_bm - q_lymph_bone_marrow) * s_bm_v + (q_other - l_other) * c_other_v) / v_vein
   d/dt(sb_artery) <- ((q_lung - l_lung) * c_lung_v -
     (q_liver + q_spleen + q_bm + q_other) * sb_artery) / v_artery
   d/dt(c_lung_v) <- (q_lung * sb_vein - (q_lung - l_lung) * c_lung_v - cl_lung_tm * c_lung_v) / v_lung_v
@@ -316,11 +316,11 @@ tracer_mod <- rxode2::rxode({
     cl_spleen_tm * c_spleen_v) / v_spleen_v
   d/dt(c_spleen_is) <- (cl_spleen_tm * c_spleen_v - l_spleen * c_spleen_is -
     cl_spleen_el * c_spleen_is) / v_spleen_is
-  d/dt(s_bm_v) <- (q_bm * sb_artery - (q_bm - l_bm) * s_bm_v - cl_bm_tm * s_bm_v) / v_bm_v
-  d/dt(s_bm_is) <- (cl_bm_tm * s_bm_v - l_bm * s_bm_is - cl_bm_el * s_bm_is) / v_bm_is
+  d/dt(s_bm_v) <- (q_bm * sb_artery - (q_bm - q_lymph_bone_marrow) * s_bm_v - cl_bm_tm * s_bm_v) / v_bm_v
+  d/dt(s_bm_is) <- (cl_bm_tm * s_bm_v - q_lymph_bone_marrow * s_bm_is - cl_bm_el * s_bm_is) / v_bm_is
   d/dt(c_other_v) <- (q_other * sb_artery - (q_other - l_other) * c_other_v) / v_other_v
   d/dt(c_lymph) <- (l_lung * c_lung_is + l_liver * c_liver_is +
-    l_spleen * c_spleen_is + l_bm * s_bm_is - l_lymph * c_lymph) / v_lymph
+    l_spleen * c_spleen_is + q_lymph_bone_marrow * s_bm_is - l_lymph * c_lymph) / v_lymph
 
   sb_vein(0) <- 100 / v_vein
   blood  <- sb_vein * v_vein + sb_artery * v_artery
@@ -347,7 +347,7 @@ tr_pars <- c(
   v_bm_is = exp(th[["lv_bone_marrow_is"]]), v_other_v = exp(th[["lv_other_v"]]),
   v_lymph = exp(th[["lv_lymph"]]), l_lung = exp(th[["ll_lung"]]),
   l_liver = exp(th[["ll_liver"]]), l_spleen = exp(th[["ll_spleen"]]),
-  l_bm = exp(th[["ll_bm"]]), l_other = exp(th[["ll_other"]]),
+  q_lymph_bone_marrow = exp(th[["lq_lymph_bone_marrow"]]), l_other = exp(th[["ll_other"]]),
   cl_lung_tm = exp(th[["lcl_lung_tm"]]), cl_liver_tm = exp(th[["lcl_liver_tm"]]),
   cl_spleen_tm = exp(th[["lcl_spleen_tm"]]), cl_bm_tm = exp(th[["lcl_bone_marrow_tm"]]),
   cl_lung_el = exp(th[["lcl_lung_el"]]), cl_liver_el = exp(th[["lcl_liver_el"]]),

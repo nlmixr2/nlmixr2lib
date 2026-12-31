@@ -122,10 +122,10 @@ Choy_2016_T2DM_WHIG <- function() {
     "sefbi",
     "sefbd",
     "lefb50",
-    "efp",
-    "efup",
+    "effect_placebo_weight_input",
     "scaleppg",
-    "logitf_beta_cell_function_lost"
+    "logitf_beta_cell_function_lost",
+    "effect_diet_exercise"
   )
 
   ini({
@@ -148,13 +148,13 @@ Choy_2016_T2DM_WHIG <- function() {
     lefb50  <- log(190)   ; label("Log time at half of the EFB logistic decline (day)")                                      # Choy 2016 Table 1
 
     # ----- Weight-input treatment effects (Choy 2016 Eq. 2-3; Table 1) -----
-    efde <- 4.08 ; label("Effect of diet+exercise on weight input, % reduction; active for t > 0 (%)")     # Choy 2016 Table 1
-    efp  <- 2.28 ; label("Effect of placebo on weight input, % reduction; active for t > tTRT (%)")        # Choy 2016 Table 1
-    efup <- 2.99 ; label("Counter-effect on weight input, increase; grows linearly with t (%/year)")       # Choy 2016 Table 1
+    effect_diet_exercise <- 4.08 ; label("Effect of diet+exercise on weight input, % reduction; active for t > 0 (%)")     # Choy 2016 Table 1
+    effect_placebo_weight_input  <- 2.28 ; label("Effect of placebo on weight input, % reduction; active for t > tTRT (%)")        # Choy 2016 Table 1
+    slope_weight_input_regain <- 2.99 ; label("Counter-effect on weight input, increase; grows linearly with t (%/year)")       # Choy 2016 Table 1
 
     # ----- HbA1c model (Choy 2016 Eq. 13-17; Table 1) -----
     lkin_hba1c <- log(0.0129) ; label("Log rate constant for HbA1c-compartment production from FPG (%/day/(mmol/L))")  # Choy 2016 Table 1
-    lppg       <- log(0.0709) ; label("Log residual HbA1c production rate independent of FPG (%/day)")                 # Choy 2016 Table 1
+    lkin_hba1c_fpg_independent       <- log(0.0709) ; label("Log residual HbA1c production rate independent of FPG (%/day)")                 # Choy 2016 Table 1
     scaleppg   <- 0.963       ; label("Scaling factor on PPG for t > 0 (unitless)")                                    # Choy 2016 Table 1
     lmtt       <- log(38.9)   ; label("Log mean transit time of the HbA1c transit chain (day)")                        # Choy 2016 Table 1
 
@@ -162,7 +162,7 @@ Choy_2016_T2DM_WHIG <- function() {
     # Row order matches NONMEM ETA(1)..ETA(10) and Appendix S2 rows 1..10:
     #   1: EFBMAX (exp), 2: B0 (add), 3: RB (add), 4: IS0 (add), 5: PPG (exp),
     #   6: SCALEIS (exp), 7: BLWT (exp), 8: EFDE (add), 9: EFP (add), 10: EFUP (add)
-    etalefbmax + etalogitf_beta_cell_function_lost + etaslope_beta_cell_function + etais0 + etalppg + etalscaleefs + etalrbase_wt + etaefde + etaefp + etaefup ~ c(
+    etalefbmax + etalogitf_beta_cell_function_lost + etaslope_beta_cell_function + etais0 + etalkin_hba1c_fpg_independent + etalscaleefs + etalrbase_wt + etaeffect_diet_exercise + etaeffect_placebo_weight_input + etaslope_weight_input_regain ~ c(
       0.249,                                                                                     # Appendix S2 row 1 'EFBMAX' (exp; RSE 41.8%)
       -0.324,  1.4,                                                                              # Appendix S2 row 2 'B0' (add; RSE 15.3%)
        0.0981, -0.224,  0.21,                                                                    # Appendix S2 row 3 'RB' (add; RSE 36.6%)
@@ -226,11 +226,11 @@ Choy_2016_T2DM_WHIG <- function() {
     efb50_i      <- exp(lefb50 + etalefb50)
     rb_i         <- slope_beta_cell_function + etaslope_beta_cell_function
     kin_hba1c_i  <- exp(lkin_hba1c)
-    ppg_i        <- exp(lppg + etalppg)
+    ppg_i        <- exp(lkin_hba1c_fpg_independent + etalkin_hba1c_fpg_independent)
     mtt_i        <- exp(lmtt)
-    efde_i       <- efde + etaefde
-    efp_i        <- efp  + etaefp
-    efup_i       <- efup + etaefup
+    efde_i       <- effect_diet_exercise + etaeffect_diet_exercise
+    efp_i        <- effect_placebo_weight_input  + etaeffect_placebo_weight_input
+    efup_i       <- slope_weight_input_regain + etaslope_weight_input_regain
 
     # ===== Weight model (Eq. 1-4; NONMEM $PK/$DES) =====
     # EFW_t: net effect on weight input, normalised to 1 at t = 0.

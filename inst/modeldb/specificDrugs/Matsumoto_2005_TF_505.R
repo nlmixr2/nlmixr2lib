@@ -3,8 +3,6 @@ Matsumoto_2005_TF_505 <- function() {
   reference <- "Matsumoto Y, Fujita T, Ishida Y, Shimizu M, Kakuo H, Yamashita K, Majima M, Kumagai Y. Population Pharmacokinetic-Pharmacodynamic Modeling of TF-505 Using Extension of Indirect Response Model by Incorporating a Circadian Rhythm in Healthy Volunteers. Biol Pharm Bull. 2005;28(8):1455-1461. doi:10.1248/bpb.28.1455"
   vignette <- "Matsumoto_2005_TF_505"
   paper_specific_compartments <- c("dht")
-  paper_specific_parameters <- c("lksyn_dht", "lramp")
-
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -58,7 +56,7 @@ Matsumoto_2005_TF_505 <- function() {
     lic50  <- log(1.01)                 ; label("Plasma TF-505 concentration producing 50% maximum inhibition of DHT synthesis IC50 (ug/mL)")  # Matsumoto 2005 Table 4: IC50 = 1.01 +/- 1.64 ug/mL
     lkout  <- log(0.221)                ; label("First-order DHT elimination rate kout (1/h)")                                                  # Matsumoto 2005 Table 4: kout = 0.221 +/- 0.0486 h^-1
     lksyn_dht    <- log(20.4)                 ; label("Mean DHT synthesis rate Rm; basal (%/h)")                                                     # Matsumoto 2005 Table 4: Rm = 20.4 +/- 8.08 %/h
-    lramp  <- log(5.06)                 ; label("Amplitude of the 24-h circadian variation in DHT synthesis rate Ramp; basal (%/h)")           # Matsumoto 2005 Table 4: Ramp = 5.06 +/- 3.43 %/h
+    lamp_ksyn_dht  <- log(5.06)                 ; label("Amplitude of the 24-h circadian variation in DHT synthesis rate Ramp; basal (%/h)")           # Matsumoto 2005 Table 4: Ramp = 5.06 +/- 3.43 %/h
     ltacro <- log(5.01)                 ; label("Acrophase Tz: clock time of maximum DHT synthesis rate; after midnight (h)")                    # Matsumoto 2005 Table 4: Tz = 5.01 +/- 0.407 h (Results paragraph 'Pharmacokinetic and Pharmacodynamic Model'; peak shifted to 14:00 by the final fit per Discussion)
     limax  <- log(0.706)                ; label("Maximum fractional inhibition of DHT synthesis by TF-505 Imax; in (0,1) (unitless)")           # Matsumoto 2005 Table 4: Imax = 0.706 +/- 0.297
 
@@ -118,7 +116,7 @@ Matsumoto_2005_TF_505 <- function() {
     ic50  <- exp(lic50)                                               # No IIV (paper fixed at zero)
     kout  <- exp(lkout + etalkout)
     ksyn_dht    <- exp(lksyn_dht   + etalksyn_dht)
-    ramp  <- exp(lramp)                                               # No IIV (paper fixed at zero)
+    amp_ksyn_dht  <- exp(lamp_ksyn_dht)                                               # No IIV (paper fixed at zero)
     tacro <- exp(ltacro + etaltacro)
     imax  <- exp(limax  + etalimax)
 
@@ -141,7 +139,7 @@ Matsumoto_2005_TF_505 <- function() {
     # ------------------------------------------------------------
     Cc  <- central / vc                                               # TF-505 plasma concentration (ug/mL when dose is mg and vc is L)
 
-    kin <- ksyn_dht + ramp * cos(2 * pi * (t - tacro) / 24)                 # Time-varying DHT synthesis rate (Eq. 2)
+    kin <- ksyn_dht + amp_ksyn_dht * cos(2 * pi * (t - tacro) / 24)                 # Time-varying DHT synthesis rate (Eq. 2)
     inh <- imax * Cc / (ic50 + Cc)                                    # Sigmoid inhibition of synthesis by drug
 
     d/dt(dht) <- kin * (1 - inh) - kout * dht                         # Indirect response (Eq. 1)

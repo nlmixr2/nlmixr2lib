@@ -19,7 +19,7 @@ Uno_2018_talaporfin_dog <- function() {
     "PMCID:PMC6466385."
   )
   vignette <- "Uno_2018_talaporfin_dog"
-  paper_specific_parameters <- c("lk_peripheral2_peripheral1", "rmyo")
+  paper_specific_parameters <- c("sf_fluorescence_myocardium")
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 
   covariateData <- list()
@@ -86,7 +86,7 @@ Uno_2018_talaporfin_dog <- function() {
     fvol_cell_myocardium   <- fixed(0.731); label("Cell volume ratio in myocardial fluorescence R3 (fraction)")  # Section 3.1, Eq. 6 & Fig. 4: R3 = 0.731 (R1 + R2 + R3 = 1)
 
     # Myocardial surface fluorescence conversion constant (Sections 2.1, 2.4, 3.1, Eq. 7, Appendix A, Fig. 4)
-    rmyo <- fixed(189);   label("Myocardial fluorescence-to-concentration conversion constant Rmyo (ug/(mL*count))")  # Section 3.1, Eq. 7, Appendix A & Fig. 4: Rmyo = 189 ug/(mL*counts)
+    sf_fluorescence_myocardium <- fixed(189);   label("Myocardial fluorescence-to-concentration conversion constant Rmyo (ug/(mL*count))")  # Section 3.1, Eq. 7, Appendix A & Fig. 4: Rmyo = 189 ug/(mL*counts)
   })
 
   model({
@@ -111,6 +111,6 @@ Uno_2018_talaporfin_dog <- function() {
     Cisf  <- peripheral1 / vp
     Ccell <- peripheral2 / vp2
     Cmyo  <- fvol_plasma_myocardium * Cc + fvol_interstitial_myocardium * Cisf + fvol_cell_myocardium * Ccell
-    Mmyo  <- Cmyo / rmyo
+    Mmyo  <- Cmyo / sf_fluorescence_myocardium
   })
 }

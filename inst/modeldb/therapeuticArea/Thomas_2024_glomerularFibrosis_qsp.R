@@ -64,7 +64,7 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     "k_mcp",
     "k_tgf",
     "ki_treat",
-    "mac0",
+    "conc_macrophage_blood",
     "mc_const",
     "n_glu",
     "n_mcp",
@@ -186,7 +186,7 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     ksyn_mac_mcp <- 0.06224582053; label("Maximum macrophage recruitment rate constant (1/day)")  # Table 1 lambda_MAC = 6.2e-2; ModelFitResultsFinal.mat L_MAC
     k_mcp <- fixed(5.00e-9); label("MCP half-saturation constant for macrophage recruitment, literature value from Hao 2014 (g/mL)")  # Table 1 K_MCP = 5.00e-9
     n_mcp <- 5.38072076; label("Hill exponent for MCP-driven macrophage recruitment (unitless)")  # Table 1 n_MCP = 5.38; ModelFitResultsFinal.mat n_MCP
-    mac0 <- fixed(5.00e-5); label("Constant blood macrophage density, literature value from Hao 2014 (g/mL)")  # Table 1 MAC_0 = 5.00e-5
+    conc_macrophage_blood <- fixed(5.00e-5); label("Constant blood macrophage density, literature value from Hao 2014 (g/mL)")  # Table 1 MAC_0 = 5.00e-5
     kdeath_mac <- 0.149999785; label("Macrophage death and removal rate constant (1/day)")  # Table 1 mu_MAC = 1.5e-1; ModelFitResultsFinal.mat mu_MAC
 
     # ------------------------------------------------------------------
@@ -242,7 +242,7 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     # ------------------------------------------------------------------
     age_ss <- (ksyn_age / kdeg_age) * (glu_base^n_glu) / (k_glu^n_glu + glu_base^n_glu)
     mcp_ss <- (s_mcp + ksyn_mcp_age * mc_const * age_ss / (k_age + age_ss)) / kdeg_mcp
-    mac_ss <- (ksyn_mac_mcp / kdeath_mac) * mac0 * (mcp_ss^n_mcp) / (k_mcp^n_mcp + mcp_ss^n_mcp)
+    mac_ss <- (ksyn_mac_mcp / kdeath_mac) * conc_macrophage_blood * (mcp_ss^n_mcp) / (k_mcp^n_mcp + mcp_ss^n_mcp)
     tgfb_ss <- (ksyn_tgfb + ksyn_tgfb_mac * mac_ss) / kdeg_tgfb
     amc_ss <- (s_amc + ksyn_amc_tgfb * mc_const * (tgfb_ss^n_tgf) / (k_tgf^n_tgf + tgfb_ss^n_tgf)) / kdeath_amc
 
@@ -308,7 +308,7 @@ Thomas_2024_glomerularFibrosis_qsp <- function() {
     # ------------------------------------------------------------------
     d/dt(age) <- (ksyn_age * pi_glu) / (1 + k_age_i) - kdeg_age * age * (1 + k_age_deg)
     d/dt(mcp) <- s_mcp + ksyn_mcp_age * age_pos * mc_const / (k_age + age_pos) - kdeg_mcp * mcp
-    d/dt(mac) <- ksyn_mac_mcp * pi_mcp * mac0 - kdeath_mac * mac
+    d/dt(mac) <- ksyn_mac_mcp * pi_mcp * conc_macrophage_blood - kdeath_mac * mac
     d/dt(tgfb) <- ksyn_tgfb + ksyn_tgfb_mac * mac - kdeg_tgfb * tgfb
     d/dt(amc) <- s_amc + ksyn_amc_tgfb * pi_tgfb * mc_const - kdeath_amc * amc
     d/dt(mmp) <- ksyn_mmp_mac * mac - kon_mmp_timp * mmp * timp - kdeg_mmp * mmp

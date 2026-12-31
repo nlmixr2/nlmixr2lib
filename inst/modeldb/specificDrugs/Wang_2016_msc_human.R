@@ -47,12 +47,6 @@ Wang_2016_msc_human <- function() {
   dosing <- c("venous", "vp_liver")
 
   paper_specific_parameters <- c(
-    "fart",
-    "fb_heart",
-    "fb_kidney",
-    "fb_liver",
-    "fb_rest",
-    "fb_spleen",
     "karrest_heart",
     "karrest_kidney",
     "karrest_liver",
@@ -178,7 +172,7 @@ Wang_2016_msc_human <- function() {
 
     # Arterial fraction of total blood volume: standard PBPK 1/3 arterial : 2/3
     # venous; the paper tabulates only total blood volume (see vignette Errata).
-    fart <- fixed(0.3333333)
+    f_arterial <- fixed(0.3333333)
     label("Arterial fraction of total blood volume (unitless)") # assumed, see Errata
 
     # ================================================================
@@ -280,8 +274,8 @@ Wang_2016_msc_human <- function() {
     vvki <- vki * fb_kidney
     vvhe <- vhe * fb_heart
     vvrest <- vrest * fb_rest
-    va <- fart * vbl
-    vvb <- (1 - fart) * vbl
+    va <- f_arterial * vbl
+    vvb <- (1 - f_arterial) * vbl
 
     # ---- Concentrations ----
     cvb <- venous / vvb

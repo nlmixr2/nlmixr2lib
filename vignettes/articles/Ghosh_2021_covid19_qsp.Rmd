@@ -77,17 +77,17 @@ check for audit.
 | `lkinfect` ($\beta$, est.) | `1.7505e-6` | `5.561e-7` | mL/(copies*day) | Model Validation Using Real Data |
 | `lk1` ($k_1$, est.) | `379` | `128` | 1/day | Model Validation Using Real Data; Table 1 |
 | `lk_neutralization_cytokine` ($p_2$, est.) | `0.2805` | `0.9403` | mL/(cells*day) | Model Validation Using Real Data; Table 1 |
-| `lp3` ($p_3$, est.) | `0.0316` | `0.0057` | mL/(molecules*day) | Model Validation Using Real Data; Table 1 |
+| `lk_neutralization_antibody` ($p_3$, est.) | `0.0316` | `0.0057` | mL/(molecules*day) | Model Validation Using Real Data; Table 1 |
 | `lkel_virus` ($\mu_3$, est.) | `0.8108` | `0.99` | 1/day | Model Validation Using Real Data; Table 1 |
 | `lkprod_target` ($\Pi$) | `4e3` | `4e3` | cells/mL/day | Table 1 [41] |
 | `lslope_inhibition_virus` ($\gamma$) | `0.5` | `0.5` | mL/copies | Table 1 (assumed) |
-| `lp1` ($p_1$) | `0.001` | `0.001` | mL/(cells*day) | Table 1 (assumed) |
-| `lp4` ($p_4$) | `3e-7` | `3e-7` | mL/(copies*day) | Table 1 (assumed) |
-| `lp5` ($p_5$) | `5.74e-4` | `5.74e-4` | mL/(cells*day) | Table 1 [37] |
+| `lkkill_tcell` ($p_1$) | `0.001` | `0.001` | mL/(cells*day) | Table 1 (assumed) |
+| `lkdeg_antibody_virus` ($p_4$) | `3e-7` | `3e-7` | mL/(copies*day) | Table 1 (assumed) |
+| `lkkill_nkcell` ($p_5$) | `5.74e-4` | `5.74e-4` | mL/(cells*day) | Table 1 [37] |
 | `lk2` ($k_2$) | `5` | `5` | 1/day | Table 1 range 0-10; Model Validation Using Real Data (`k2 = 5`) |
-| `lr_nk` ($r$) | `0.52` | `0.52` | 1/day | Table 1 [37] |
-| `llam1` ($\lambda_1$) | `0.1` | `0.1` | mL/(cells*day) | Table 1 [35] |
-| `llam2` ($\lambda_2$) | `0.01` | `0.01` | mL/(cells*day) | Table 1 [35] |
+| `lkprod_nkcell` ($r$) | `0.52` | `0.52` | 1/day | Table 1 [37] |
+| `lkgrow_tcell` ($\lambda_1$) | `0.1` | `0.1` | mL/(cells*day) | Table 1 [35] |
+| `lkgrow_bcell` ($\lambda_2$) | `0.01` | `0.01` | mL/(cells*day) | Table 1 [35] |
 | `lprod_ab` ($\eta$) | `0.05` | `0.05` | 1/day | Table 1 range 0-1; Model Validation Using Real Data (`eta = 0.05`) |
 | `lkdeath_target` ($\mu_1$) | `0.14` | `0.14` | 1/day | Table 1 [35] |
 | `lkdeath_infected` ($\mu_2$) | `0.65` | `0.65` | 1/day | Table 1 range 0-1; Model Validation Using Real Data (`mu2 = 0.65`) |
@@ -204,7 +204,7 @@ mod_subcrit <- mod_a |>
     lk1 = log(500),
     lkel_virus = log(0.9),
     lk_neutralization_cytokine = log(0.001),
-    lp3 = log(0.05)
+    lk_neutralization_antibody = log(0.05)
   )
 sim_subcrit <- rxode2::rxSolve(mod_subcrit, ev_ss, rtol = 1e-10, atol = 1e-12) |>
   as.data.frame()
@@ -473,7 +473,7 @@ mod_avg <- mod_a |>
     lkinfect = log((1.7505e-6 + 5.561e-7) / 2),
     lk1 = log((379 + 128) / 2),
     lk_neutralization_cytokine = log((0.2805 + 0.9403) / 2),
-    lp3 = log((0.0316 + 0.0057) / 2),
+    lk_neutralization_antibody = log((0.0316 + 0.0057) / 2),
     lkel_virus = log((0.8108 + 0.99) / 2)
   )
 

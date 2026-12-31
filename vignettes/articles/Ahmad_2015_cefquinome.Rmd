@@ -70,7 +70,7 @@ str(ui_pkpd$population)
 | `lk21` (K21) | 0.69 1/h | Table 1 |
 | `lkgrow` (knet) | 0.6915 1/h | Results, "In vitro and ex-vivo antimicrobial activity" |
 | `lbmax` (Bmax) | 10^9.25 CFU/mL | same paragraph, "(10E9.25)" |
-| `lkmax` (Emax) | 1.67 1/h | same paragraph |
+| `lemax_kill` (Emax) | 1.67 1/h | same paragraph |
 | `lec50` (EC50) | 0.06 ug/mL | same paragraph |
 | `lhill` (gamma) | 0.70 | same paragraph |
 | `linoc` | 10^6 CFU/mL, fixed | Materials and methods, ex vivo killing curves; Figures 4-5 start at 6 |

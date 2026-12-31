@@ -11,5 +11,10 @@ example_models:
 - Takita_2022_coproporphyrin_I_rifampicin_pbpk.R
 - Takita_2022_pitavastatin_pbpk.R
 - Wegler_2021_rosuvastatin_pbpk.R
+former_names:
+- name: hep
+  now: hepatocellularity
+  models: 3
+  step: short-names
 gloss: hepatocytes per gram liver
 section: Parameters shared within one model lineage

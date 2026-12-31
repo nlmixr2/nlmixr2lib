@@ -26,7 +26,7 @@ Dari_2023_ad26cov2s_selisa <- function() {
     "antibody",
     "antibody_periph"
   )
-  paper_specific_parameters <- c("k_ag", "ke_s", "lkab_s", "lkdiff_plasma_cell", "r_kp_s_l")
+  paper_specific_parameters <- c("lkab_s", "lkdiff_plasma_cell", "r_kp_s_l")
 
   compartmentData <- list(
     antigen = list(
@@ -121,15 +121,15 @@ Dari_2023_ad26cov2s_selisa <- function() {
 
   ini({
     # Antigen (virtual K-PD compartment)
-    k_ag <- fixed(0.065)
+    kdeg_antigen <- fixed(0.065)
     label("Apparent decay rate of the vaccine-generated S-protein antigen (1/day)") # Table 2 'Ad26 antigen decay, kAg' = 0.065, fixed (Balelli 2020)
 
     # Memory B cells
     kp_ag <- fixed(1)
     label("Antigen-dependent memory-B-cell production rate; cells per antigen unit per day (cells/(antigen*day))") # Table 2 'kpAg' = 1, fixed for nonidentifiability
-    lkp_m <- log(0.523)
+    lkgrow_bcell_memory <- log(0.523)
     label("Antigen-independent memory-B-cell growth rate kpM, age < 60 years (1/day)") # Table 2 'kpM for age < 60 years' = 0.523 (95% CI 0.381-0.665)
-    ke_m <- fixed(0)
+    kdeath_bcell_memory <- fixed(0)
     label("Memory-B-cell elimination rate (1/day)") # Table 2 'Mem B decay, keM' = 0 /year, fixed due to short follow-up
     n_mem <- fixed(3.019e4)
     label("Maximum memory-B-cell count for logistic growth (cells)") # Table 2 'Maximum mem B produced (N)' = 3.019 x 10^4, fixed (Goel 2021)
@@ -139,9 +139,9 @@ Dari_2023_ad26cov2s_selisa <- function() {
     label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL; 1/day per antigen unit (1/(antigen*day))") # Table 2 'kpSpL = kpS + kpL' = 0.691 x 10^-5 (95% CI 0.517-0.865 x 10^-5)
     r_kp_s_l <- fixed(2.5 / 0.011)
     label("Ratio of short- to long-lived plasma-cell differentiation rates kpS/kpL (unitless)") # Table 2 'kpS/kpL' = 2.5/0.011, fixed (Balelli 2020)
-    ke_s <- fixed(0.578)
+    kdeath_plasma_short <- fixed(0.578)
     label("Short-lived plasma-cell elimination rate (1/day)") # Table 2 'S elimination, keS' = 0.578 /day, fixed (Pasin 2019)
-    lke_l <- log(16.8e-4)
+    lkdeath_plasma_long <- log(16.8e-4)
     label("Long-lived plasma-cell elimination rate (1/day)") # Table 2 'keL' S-ELISA final updated model = 16.8 x 10^-4 (95% CI 9.45-24.15 x 10^-4); 0 fixed in the day-85 final model
 
     # Antibody production and disposition
@@ -157,13 +157,13 @@ Dari_2023_ad26cov2s_selisa <- function() {
     label("Serum antibody elimination rate keAb (1/day)") # Table 2 'Ab decay rate, keAb' = 0.0556, fixed (Davda 2014)
 
     # Covariate effects, form theta * (1 + estimate * indicator) (Supplementary Materials 1.7)
-    cov_age_ge60_kp_m <- -0.441
+    cov_age_ge60_kgrow_bcell_memory <- -0.441
     label("Fractional change in kpM for age >= 60 years (unitless)") # Table 2 'kpM_AGE' S-ELISA = -0.441 (95% CI -0.614 to -0.268)
     cov_sexf_kab_l <- 0.671
     label("Fractional change in kAbL for females (unitless)") # Table 2 'kAbL_SEX' S-ELISA = 0.671 (95% CI 0.140-1.20)
 
     # IIV, final updated model; omega^2 = log(1 + CV^2) from Table 2 CV% (footnote a)
-    etalkp_m ~ 0.4801 # Table 2 IIV on kpM S-ELISA final updated CV 78.5% (100% in the day-85 final model)
+    etalkgrow_bcell_memory ~ 0.4801 # Table 2 IIV on kpM S-ELISA final updated CV 78.5% (100% in the day-85 final model)
     etalkab_s ~ 1.1509 # Table 2 IIV on kAbS S-ELISA final updated CV 147% (145% in the day-85 final model)
     etalkab_l ~ 1.0946 # Table 2 IIV on kAbL S-ELISA final updated CV 141% (162% in the day-85 final model)
 
@@ -178,10 +178,10 @@ Dari_2023_ad26cov2s_selisa <- function() {
 
   model({
     # Individual parameters
-    kp_m <- exp(lkp_m + etalkp_m) * (1 + cov_age_ge60_kp_m * AGE_GE60)
+    kgrow_bcell_memory <- exp(lkgrow_bcell_memory + etalkgrow_bcell_memory) * (1 + cov_age_ge60_kgrow_bcell_memory * AGE_GE60)
     kab_s <- exp(lkab_s + etalkab_s)
     kab_l <- exp(lkab_l + etalkab_l) * (1 + cov_sexf_kab_l * SEXF)
-    ke_l <- exp(lke_l)
+    kdeath_plasma_long <- exp(lkdeath_plasma_long)
 
     # kpS and kpL from their estimated sum and fixed ratio (Table 2 'Derived' rows)
     kdiff_plasma_cell <- exp(lkdiff_plasma_cell)
@@ -190,11 +190,11 @@ Dari_2023_ad26cov2s_selisa <- function() {
 
     # Eq. 1-6. Seronegative participants: every state starts at zero and the
     # vaccine dose is a bolus into antigen.
-    d/dt(antigen) <- -k_ag * antigen
-    d/dt(bcell_memory) <- kp_ag * antigen + kp_m * bcell_memory * (1 - bcell_memory / n_mem) -
-      ((kp_s + kp_l) * antigen + ke_m) * bcell_memory
-    d/dt(plasma_short) <- kp_s * antigen * bcell_memory - ke_s * plasma_short
-    d/dt(plasma_long) <- kp_l * antigen * bcell_memory - ke_l * plasma_long
+    d/dt(antigen) <- -kdeg_antigen * antigen
+    d/dt(bcell_memory) <- kp_ag * antigen + kgrow_bcell_memory * bcell_memory * (1 - bcell_memory / n_mem) -
+      ((kp_s + kp_l) * antigen + kdeath_bcell_memory) * bcell_memory
+    d/dt(plasma_short) <- kp_s * antigen * bcell_memory - kdeath_plasma_short * plasma_short
+    d/dt(plasma_long) <- kp_l * antigen * bcell_memory - kdeath_plasma_long * plasma_long
     d/dt(antibody) <- kab_s * plasma_short + kab_l * plasma_long - ke_ab * antibody -
       kab_p * antibody + kp_ab * antibody_periph
     d/dt(antibody_periph) <- kab_p * antibody - kp_ab * antibody_periph

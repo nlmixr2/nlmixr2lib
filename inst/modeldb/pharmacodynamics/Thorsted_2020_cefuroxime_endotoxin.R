@@ -59,7 +59,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     "lkketx",
     "lktretx",
     "lthetamicf",
-    "ltsr",
+    "lthreshold_resting_transfer",
     "offset"
   )
 
@@ -232,7 +232,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     lkgrow <- log(1.45); label("Bacterial growth rate kgrowth (1/h)") # Table 1 'kgrowth' 1.45 (RSE 5.1%)
     lkdeath <- fixed(log(0.179)); label("Bacterial natural death rate kdeath (1/h)") # Table 1 'kdeath' 0.179 (fix); fixed from Nielsen 2007
     lbmax <- log(1.42e8); label("Bacterial system capacity Bmax (CFU/mL)") # Table 1 'Bmax' 1.42e8 (RSE 19%)
-    ltsr <- log(7.01e7); label("Threshold for the S-to-R transition step, TSR (CFU/mL)") # Table 1 'TSR' 7.01e7 (RSE 14%)
+    lthreshold_resting_transfer <- log(7.01e7); label("Threshold for the S-to-R transition step, TSR (CFU/mL)") # Table 1 'TSR' 7.01e7 (RSE 14%)
     lemax <- log(3.26); label("Maximum antibiotic-induced killing rate Emax (1/h)") # Table 1 'Emax' 3.26 (RSE 3.8%)
     lec50mic2 <- log(2.93); label("Potency EC50 for strains with MIC 2 mg/L (mg/L)") # Table 1 'EC50 MIC=2' 2.93 (RSE 2.7%)
     lec50mic4 <- log(4.88); label("Potency EC50 for strains with MIC 4 mg/L (mg/L)") # Table 1 'EC50 MIC=4' 4.88 (RSE 11%)
@@ -262,7 +262,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
-    tsr <- exp(ltsr)
+    threshold_resting_transfer <- exp(lthreshold_resting_transfer)
     emax <- exp(lemax)
     hill <- exp(lhill)
     kdeg <- exp(lkdeg)
@@ -293,7 +293,7 @@ Thorsted_2020_cefuroxime_endotoxin <- function() {
     s_total <- bact_sensitive + bact_resting
     # Step function limiting S->R at low bacterial counts (Eq 1); the power
     # of 10 makes it an on/off switch at TSR.
-    srstep <- s_total^10 / (s_total^10 + tsr^10)
+    srstep <- s_total^10 / (s_total^10 + threshold_resting_transfer^10)
     ksr <- (kgrow - kdeath) / bmax * s_total * srstep
     kill <- emax * cab^hill / (ec50^hill + cab^hill)
     # Filament formation: Gaussian in cefuroxime concentration centred on

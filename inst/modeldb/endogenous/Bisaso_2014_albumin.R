@@ -18,7 +18,7 @@ Bisaso_2014_albumin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lksyn_baseline", "lqss", "lk_baseline_steady_state")
+  paper_specific_parameters <- c("lk_baseline_steady_state")
 
   compartmentData <- list(
     central = list(analyte = "albumin", units = "g", specimen = "plasma", verified = FALSE)
@@ -68,7 +68,7 @@ Bisaso_2014_albumin <- function() {
     # reference subgroup changes.
     lksyn_baseline  <- log(0.1248)
     label("Baseline albumin secretion rate at HIV-only / ABCB1-CC reference Q0 (g/dL/day)")  # Bisaso 2014 Table 3 'Q 0 (HIV only)' row
-    lqss <- log(0.1464)
+    lksyn_steady_state <- log(0.1464)
     label("Steady-state albumin secretion rate following treatment Qss (g/dL/day)")           # Bisaso 2014 Table 3 'Q ss (g/dl/day)' row
     lk_baseline_steady_state   <- log(0.0072)
     label("Rate of change from Q0 to Qss R (1/day)")                                          # Bisaso 2014 Table 3 'R (1/day)' row
@@ -103,7 +103,7 @@ Bisaso_2014_albumin <- function() {
     # Q0 with multiplicative TB and ABCB1 effects.
     q0_typ  <- exp(lksyn_baseline) * (1 + cov_tb_pos_ksyn_baseline * TB_POS) *
       (1 + cov_snp_abcb1_rs1045642_ksyn_baseline * SNP_ABCB1_RS1045642)
-    qss_typ <- exp(lqss)
+    qss_typ <- exp(lksyn_steady_state)
     R_typ   <- exp(lk_baseline_steady_state)
     kel       <- exp(lkel)
 

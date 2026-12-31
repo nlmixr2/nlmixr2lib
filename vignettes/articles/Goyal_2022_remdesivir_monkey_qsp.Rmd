@@ -68,10 +68,10 @@ Every parameter and equation in `inst/modeldb/specificDrugs/Goyal_2022_remdesivi
 | In vivo tissue GS-441524 EC50 | `lec50` (`EC50U = EC50L`) | `log(10^0.34)` = 2.19 nM/g | Table S7: `Log10(EC50) = 0.34` (RSE 32%); Table S6: 2.2 nM/gm |
 | Nasal antiviral onset delay | `ltdelay_nasal` (`nuU`) | `log(0.29)` day (fixed IIV SD 0.1) | Table S7: `nuU = 0.29 day`, SD 0.1 fixed (RSE 42%) |
 | Lung antiviral onset delay | `ltdelay_lung` (`nuL`) | `log(0.09)` day (fixed IIV SD 0.1) | Table S7: `nuL = 0.09 day`, SD 0.1 fixed (RSE 176%) |
-| Multiplicity of infection | `moi` (`m`) | `fixed(1e-5)` | STAR Methods & Table S3/S4: `m = 10^-5` |
-| Initial susceptible nasal cells | `su0` (`SU(0)`) | `fixed(3 * 3.7e8 / 430)` = 2.581e6 cells | `Fig_5A.R`/`Fig_5B.R` (Methods rounds to 2.6e6) |
-| Initial susceptible lung cells | `sl0` (`SL(0) = NL`) | `fixed(3.7e8)` cells | STAR Methods & `Fig_5A.R`/`Fig_5B.R`: `3.7e8` cells |
-| Treatment initiation time | `t_tx` | `fixed(0.5)` day | STAR Methods & `Fig_5B.R`: 12 h post-infection |
+| Multiplicity of infection | `multiplicity_of_infection` (`m`) | `fixed(1e-5)` | STAR Methods & Table S3/S4: `m = 10^-5` |
+| Initial susceptible nasal cells | `rbase_target_nasal` (`SU(0)`) | `fixed(3 * 3.7e8 / 430)` = 2.581e6 cells | `Fig_5A.R`/`Fig_5B.R` (Methods rounds to 2.6e6) |
+| Initial susceptible lung cells | `rbase_target_lung` (`SL(0) = NL`) | `fixed(3.7e8)` cells | STAR Methods & `Fig_5A.R`/`Fig_5B.R`: `3.7e8` cells |
+| Treatment initiation time | `time_treatment_start` | `fixed(0.5)` day | STAR Methods & `Fig_5B.R`: 12 h post-infection |
 | PK ODE system (7 states) | `d/dt(central)` .. `d/dt(peripheral1_gs443902)` | Linear first-order transfer & metabolism | STAR Methods 'Remdesivir pharmacokinetics model' & `Fig_5B.R` |
 | Viral dynamics ODE system (7 states) | `d/dt(target_nasal)` .. `d/dt(refractory_lung)` | Dual-site target-cell model (Figure 4B) | STAR Methods 'Viral dynamics model' & `Fig_5B.R` |
 
@@ -362,10 +362,10 @@ sim_delay <- dplyr::bind_rows(
     dplyr::mutate(scenario = "No treatment"),
   sim_typ |> dplyr::filter(treatment == "Remdesivir") |>
     dplyr::mutate(scenario = "Start day 0.5"),
-  rxode2::rxSolve(mod, ev_d2, omega = NA, params = c(t_tx = 2),
+  rxode2::rxSolve(mod, ev_d2, omega = NA, params = c(time_treatment_start = 2),
                   maxsteps = 1e5, returnType = "data.frame") |>
     dplyr::mutate(scenario = "Start day 2"),
-  rxode2::rxSolve(mod, ev_d4, omega = NA, params = c(t_tx = 4),
+  rxode2::rxSolve(mod, ev_d4, omega = NA, params = c(time_treatment_start = 4),
                   maxsteps = 1e5, returnType = "data.frame") |>
     dplyr::mutate(scenario = "Start day 4")
 ) |>
@@ -472,7 +472,7 @@ nca_tbl |>
 # 1. Disease-free steady-state hold (moi = 0, no drug): epithelial pools remain constant.
 ev_df <- make_cohort(1L, treated = FALSE, times = seq(0, 14, by = 1),
                      id_offset = 0L, treatment_label = "Disease-free")
-sim_df <- rxode2::rxSolve(mod, ev_df, omega = NA, params = c(moi = 0),
+sim_df <- rxode2::rxSolve(mod, ev_df, omega = NA, params = c(multiplicity_of_infection = 0),
                           rtol = 1e-10, atol = 1e-12, maxsteps = 1e5,
                           returnType = "data.frame")
 su0_val <- 3 * 3.7e8 / 430

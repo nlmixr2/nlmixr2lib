@@ -63,7 +63,7 @@ table below collects them in one place for review.
 |----------------------|-------|-----------------|
 | Structural model: 1-compartment with sequential zero- + first-order SC absorption | -- | Figure 1; Results "Structural and covariate models" paragraph 1 |
 | `Fz` (fraction absorbed by zero-order arm) | 0.24 (95% CI 0.16-0.32) | Table 3 |
-| `tk0` (zero-order duration) | 2.5 h (95% CI 1.9-3.0) | Table 3 |
+| `d1` (zero-order duration) | 2.5 h (95% CI 1.9-3.0) | Table 3 |
 | `ka`  (first-order absorption rate) | 0.18 1/h (95% CI 0.14-0.22) | Table 3 |
 | `V/F` (apparent central volume per m^2 BSA) | 91 L/m^2 (95% CI 72-110) | Table 3 |
 | `CL/F` typical, normal renal function | 36.5 L/h (95% CI 30.3-42.7) | Table 3 |

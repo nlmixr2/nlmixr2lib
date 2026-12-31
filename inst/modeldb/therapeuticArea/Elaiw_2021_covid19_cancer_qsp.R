@@ -39,8 +39,7 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
   # Model (1) is non-dimensional as published: neither the text nor Table 2
   # gives a unit for time, for any rate, or for any state concentration.
   paper_specific_parameters <- c(
-    "lkdil",
-    "lkinf",
+    "lkdilution",
     "lyield_target",
     "lyield_tumor",
     "lkstim_ctl",
@@ -49,7 +48,6 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
     "lkupt_tumor",
     "lkneut",
     "lnutrient0",
-    "lctl0",
     "lantibody0"
   )
 
@@ -130,9 +128,9 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
     # ---- Fixed across all ten cases (Table 2) --------------------------------
     lkin_nutrient <- fixed(log(0.02))
     label("Recruitment rate of nutrient mu, concentration per time unit (not stated)") # Table 2: mu = 0.02 (ref [37])
-    lkdil <- fixed(log(0.02))
+    lkdilution <- fixed(log(0.02))
     label("Nutrient decay / chemostat washout rate theta, added to every death rate (1/time_unit)") # Table 2: theta = 0.02 (ref [37])
-    lkinf <- fixed(log(0.55))
+    lkinfect <- fixed(log(0.55))
     label("Infection rate of epithelial cells by virus eta3, per concentration per time unit (not stated)") # Table 2: eta3 = 0.55 (ref [33])
     lyield_target <- fixed(log(0.8))
     label("Growth yield of epithelial cells per nutrient consumed sigma1 (unitless)") # Table 2: sigma1 = 0.8 (ref [37])
@@ -180,7 +178,7 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
     label("Initial cancer cells C(0) (not stated)") # Numerical simulations: C(0) = 0.05
     lvirus0 <- fixed(log(0.02))
     label("Initial virus V(0) (not stated)") # Numerical simulations: V(0) = 0.02
-    lctl0 <- fixed(log(0.004))
+    lrbase_ctl <- fixed(log(0.004))
     label("Initial CTLs W(0) (not stated)") # Numerical simulations: W(0) = 0.004
     lantibody0 <- fixed(log(0.002))
     label("Initial antibodies Z(0) (not stated)") # Numerical simulations: Z(0) = 0.002
@@ -188,8 +186,8 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
 
   model({
     kin_nutrient <- exp(lkin_nutrient)
-    kdil <- exp(lkdil)
-    kinf <- exp(lkinf)
+    kdilution <- exp(lkdilution)
+    kinfect <- exp(lkinfect)
     yield_target <- exp(lyield_target)
     yield_tumor <- exp(lyield_tumor)
     p_virus <- exp(lp_virus)
@@ -209,22 +207,22 @@ Elaiw_2021_covid19_cancer_qsp <- function() {
     target(0) <- exp(ltarget0)
     tumor(0) <- exp(ltumor0)
     virus(0) <- exp(lvirus0)
-    ctl(0) <- exp(lctl0)
+    ctl(0) <- exp(lrbase_ctl)
     antibody(0) <- exp(lantibody0)
 
     # Model (1). The chemostat washout theta enters every loss term, so the
     # total death rates are Theta_i = theta + theta_i.
-    d/dt(nutrient) <- kin_nutrient - kdil * nutrient -
+    d/dt(nutrient) <- kin_nutrient - kdilution * nutrient -
       kupt_target * nutrient * target - kupt_tumor * nutrient * tumor
     d/dt(target) <- yield_target * kupt_target * nutrient * target -
-      kinf * target * virus - (kdil + kdeath_target) * target
+      kinfect * target * virus - (kdilution + kdeath_target) * target
     d/dt(tumor) <- yield_tumor * kupt_tumor * nutrient * tumor -
-      kkill_ctl * tumor * ctl - (kdil + kdeath_tumor) * tumor
-    d/dt(virus) <- p_virus * kinf * target * virus -
-      kneut * virus * antibody - (kdil + kdeath_virus) * virus
+      kkill_ctl * tumor * ctl - (kdilution + kdeath_tumor) * tumor
+    d/dt(virus) <- p_virus * kinfect * target * virus -
+      kneut * virus * antibody - (kdilution + kdeath_virus) * virus
     d/dt(ctl) <- kstim_ctl * kkill_ctl * (1 - f_lymph_ctl) * tumor * ctl -
-      (kdil + kdeath_ctl) * ctl
+      (kdilution + kdeath_ctl) * ctl
     d/dt(antibody) <- kstim_antibody * kneut * (1 - f_lymph_antibody) * virus * antibody -
-      (kdil + kdeath_antibody) * antibody
+      (kdilution + kdeath_antibody) * antibody
   })
 }

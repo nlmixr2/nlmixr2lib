@@ -80,8 +80,8 @@ Every value below is the final estimate printed in the authors' NONMEM output
 | HDL | `lhill` | log(1) (held constant) | NONMEM THETA(3); Results |
 | HDL | `emax_placebo` | 0 (held constant) | Table 2; THETA(4) |
 | HDL | `cov_conmed_statin_hdl` | 0 (held constant) | NONMEM THETA(6); Results |
-| HDL | `lkhdl` | log(0.00684) /h | Table 2; THETA(5) |
-| HDL | `etaemax`, `etalkhdl`, `etaemax_placebo` | 3680, 0.281, 59.7 | NONMEM $OMEGA; Table 2 (34.3%, 57%, 7.7) |
+| HDL | `lkonset_hdlc` | log(0.00684) /h | Table 2; THETA(5) |
+| HDL | `etaemax`, `etalkonset_hdlc`, `etaemax_placebo` | 3680, 0.281, 59.7 | NONMEM $OMEGA; Table 2 (34.3%, 57%, 7.7) |
 | HDL | `addSd` | 14.18 = sqrt(201) | NONMEM SIGMA; Table 2 (14.2) |
 | HDL | `hdlcfb = (PLAC + STAT * I + Emax * AUC / (EAUC50 + AUC)) * (1 - exp(-K * time))` | n/a | Eqs. 1 and 4; NONMEM $PRED |
 | LDL | `emax` | -44.1 % | Table 3; THETA(1) |

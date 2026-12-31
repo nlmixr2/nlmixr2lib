@@ -20,7 +20,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lspac", "lsde", "lpac_mw")
+  paper_specific_parameters <- c("lpac_mw")
 
   compartmentData <- list(
     central = list(analyte = "PAC", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -100,9 +100,9 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # experiment, per paper Methods 'CONC_DE represents the concentration
     # of DAS or EVE, which is equivalent throughout the duration of the
     # study').
-    lspac <- log(0.312)
+    lslope_caspase3_paclitaxel <- log(0.312)
     label("Paclitaxel slope on caspase-3 production S_PAC (L/nmol)")  # Ande 2018 Table 3
-    lsde  <- log(0.306)
+    lslope_caspase3_dasatinib_everolimus  <- log(0.306)
     label("Dasatinib+everolimus combined slope on caspase-3 production S_DE (L/nmol)")  # Ande 2018 Table 3
 
     # ===================================================================
@@ -171,8 +171,8 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     vp       <- exp(lvp)
     kel_dasatinib_everolimus      <- exp(lkel_dasatinib_everolimus)
     ktr      <- exp(lktr)
-    spac     <- exp(lspac)
-    sde      <- exp(lsde)
+    slope_caspase3_paclitaxel     <- exp(lslope_caspase3_paclitaxel)
+    slope_caspase3_dasatinib_everolimus      <- exp(lslope_caspase3_dasatinib_everolimus)
     kgrow  <- exp(lkgrow)
     tumor_lin_growth  <- exp(ltumor_lin_growth)
     pow_growth_switch      <- exp(lpow_growth_switch)
@@ -223,7 +223,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     # Ktr at baseline) so the no-drug steady-state level of every state
     # is unity. delta_casp = transit5 - 1 is the drug-perturbation
     # signal that drives tumor-cell death (zero at baseline).
-    stim <- 1 + spac * Cc + sde * conc_de
+    stim <- 1 + slope_caspase3_paclitaxel * Cc + slope_caspase3_dasatinib_everolimus * conc_de
     d/dt(transit1) <-  (ktr / transit5) * stim - ktr * transit1
     d/dt(transit2) <-  ktr * (transit1 - transit2)
     d/dt(transit3) <-  ktr * (transit2 - transit3)

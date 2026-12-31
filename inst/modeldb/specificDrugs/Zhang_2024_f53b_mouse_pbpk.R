@@ -208,7 +208,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     lkm_apical           <- fixed(log(140.987));  label("Michaelis constant, apical transporters (mg/L)")             # Zhang 2024 Table S7, Km_apical = 140.987 (calibrated)
     lrafbaso             <- fixed(log(3.990));    label("Relative activity factor, basolateral transporters (unitless)") # Zhang 2024 Table S7, RAFbaso = 3.990
     lrafapi              <- fixed(log(2.810));    label("Relative activity factor, apical transporters (unitless)")      # Zhang 2024 Table S7, RAFapi = 2.810
-    lkdif                <- fixed(log(5.4e-5));   label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Zhang 2024 Table S7, Kdif = 5.4E-05 (calibrated)
+    lps_dif_proximal_tubule                <- fixed(log(5.4e-5));   label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Zhang 2024 Table S7, Kdif = 5.4E-05 (calibrated)
     lk_ptc_plasma             <- fixed(log(5.600));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)") # Zhang 2024 Table S7, KeffluxC = 5.600
 
     # Litter size. Not a subject-level covariate: it is a study constant of
@@ -261,7 +261,7 @@ Zhang_2024_f53b_mouse_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
+    Kdif      <- exp(lps_dif_proximal_tubule)
     KeffluxC  <- exp(lk_ptc_plasma)
     N         <- n_fetus
 

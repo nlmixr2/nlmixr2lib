@@ -200,15 +200,13 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     "AMetDCAprod"
   )
   paper_specific_parameters <- c(
-    "lka_duodenum",
     "fvc_rap",
     "fvc_perf",
-    "lktsd",
-    "lkas",
-    "lnqcc",
+    "lk_stomach_duodenum",
+    "lsf_cardiac_output",
     "lnvprc",
     "lnvmaxc",
-    "lnkmc",
+    "lsf_km_oxidation_tce",
     "ln_frac_other_c",
     "ln_frac_tcac",
     "lnvmaxdcvgc",
@@ -336,9 +334,9 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # posterior medians from Table S6. kTD (fecal transfer) is 0 in the code
     # (100% absorption), so it is not carried.
     # =====================================================================
-    lktsd <- fixed(1.36)
+    lk_stomach_duodenum <- fixed(1.36)
     label("ln scaling for TCE stomach->duodenum transfer; kTSD = exp(lkTSD) (1/h)") # Table S6 lnkTSD posterior median 1.36
-    lkas <- fixed(-0.0762)
+    lka_stomach <- fixed(-0.0762)
     label("ln scaling for TCE stomach absorption; kAS = exp(lkAS) (1/h)") # Table S6 lnkAS posterior median -0.0762
     lka_duodenum <- fixed(-1.34)
     label("ln scaling for TCE duodenum absorption; kAD = exp(lkAD) (1/h)") # Table S6 lnkAD posterior median -1.34
@@ -347,7 +345,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # Cardiac output and ventilation-perfusion scaling (Table S6 posterior
     # medians). QC = exp(lnQCC) * 11.6 * WT^0.75; VPR = exp(lnVPRC) * 2.5.
     # =====================================================================
-    lnqcc <- fixed(0.152)
+    lsf_cardiac_output <- fixed(0.152)
     label("ln scaling for cardiac output; QC = exp(lnQCC) * 11.6 * WT^0.75 (L/h)") # Table S6 lnQCC posterior median 0.152 (baseline QCC0 11.6)
     lnvprc <- fixed(-0.319)
     label("ln scaling for ventilation-perfusion ratio; VPR = exp(lnVPRC) * 2.5 (unitless)") # Table S6 lnVPRC posterior median -0.319 (baseline VPR0 2.5)
@@ -358,7 +356,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # =====================================================================
     lnvmaxc <- fixed(-0.633)
     label("ln scaling for hepatic TCE oxidation VMax; VMax = exp(lnVMaxC) * 2700 * VLiv (mg/h)") # Table S6 lnVMaxC posterior median -0.633 (baseline 2700 mg/h/kg liver)
-    lnkmc <- fixed(-2.44)
+    lsf_km_oxidation_tce <- fixed(-2.44)
     label("ln scaling for hepatic TCE oxidation KM; KM = exp(lnKMC) * 36 (mg/L)") # Table S6 lnKMC posterior median -2.44 (baseline KM0 36 mg/L)
 
     # Oxidation splits. FracOther = expit(lnFracOtherC) is the fraction of
@@ -519,7 +517,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # flow residual; QBod is cardiac output minus the gut+liver (portal+
     # arterial) flow (code "Blood Flows to Tissues").
     # -------------------------------------------------------------------
-    QC <- exp(lnqcc) * 11.6 * BW75
+    QC <- exp(lsf_cardiac_output) * 11.6 * BW75
     VPR <- exp(lnvprc) * 2.5
     QP <- QC * VPR
     QFat <- fq_fat * QC
@@ -553,7 +551,7 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     # Constants"). Interstrain scaling is 1 for the B6C3F1/J index strain.
     # -------------------------------------------------------------------
     VMax <- VLiv * exp(lnvmaxc) * 2700
-    KM <- 36 * exp(lnkmc)
+    KM <- 36 * exp(lsf_km_oxidation_tce)
     FracOther <- expit(ln_frac_other_c)
     FracTCA <- 0.32 * exp(ln_frac_tcac) * (1 - FracOther) / (1 + 0.32 * exp(ln_frac_tcac))
 
@@ -579,8 +577,8 @@ Chiu_2014_tce_mouse_pbpk <- function() {
     kDCAcen_per <- exp(lnk_dcacen_perc) / BW25
     kDCAper_cen <- exp(lnk_dcaper_cenc) / BW25
 
-    kTSD <- exp(lktsd)
-    kAS <- exp(lkas)
+    kTSD <- exp(lk_stomach_duodenum)
+    kAS <- exp(lka_stomach)
     kAD <- exp(lka_duodenum)
 
     # -------------------------------------------------------------------

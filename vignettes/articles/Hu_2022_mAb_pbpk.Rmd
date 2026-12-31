@@ -69,10 +69,10 @@ are:
 | `n_mab_reg`, `heprt_mean`, `heprt_sxx` | 22, 0.6582, 0.5475 | computed from the 22 Table 1 `Hep_RT` values |
 | `mtt_endosome`, `f_recyc`, `koff60`, `kon74`, `koff74` | 0.00375 day, 0.715, 573.1/day, 0.06336/(nM day), 573.1/day | Table 4 |
 | `kon60_igg` | 13.42/(nM day) | Hu & D'Argenio 2020 Table 6 (not printed in Hu 2022) |
-| `r_s`, `r_l`, `f_hydraulic_conductance_small_pore`, `f_hydraulic_conductance_large_pore` | 4.44 nm, 22.85 nm, 0.958, 0.042 | Table 4 |
-| `x_p`, `x_j` | 13197 nm^3, 0.38 | Hu & D'Argenio 2020, text after Eq. 32 |
+| `radius_small_pore`, `radius_large_pore`, `f_hydraulic_conductance_small_pore`, `f_hydraulic_conductance_large_pore` | 4.44 nm, 22.85 nm, 0.958, 0.042 | Table 4 |
+| `coef_two_pore_permeability`, `f_isogravimetric_flow` | 13197 nm^3, 0.38 | Hu & D'Argenio 2020, text after Eq. 32 |
 | `mw_igg` | 150000 g/mol | Table 4 header ("150 kDa IgG as an example") |
-| `igg0`, `v_venous`, `v_arterial` | 15400 nmol/day, 1947 mL, 755 mL | Supplement S6; Methods |
+| `ksyn_igg`, `v_venous`, `v_arterial` | 15400 nmol/day, 1947 mL, 755 mL | Supplement S6; Methods |
 | `k_lymnode`, `v_lymves`, `q_lymves`, `reflection_lymph` | 23.83/day, 11.35 mL, 4000 mL/day, 0.2 | Supplement S6 |
 | `vvasc_*`, `vinter_*`, `q_*`, `l_*`, `fcrn_*`, `clpino_*`, `vendo_*` | 63 values | Table 3 (one row per organ) |
 | `addSd`, `propSd` | 0 (fixed) | Methods: additive plus proportional error used, values not reported |

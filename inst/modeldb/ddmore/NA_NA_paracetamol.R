@@ -67,14 +67,11 @@ NA_NA_paracetamol <- function() {
   replicate_of <- NULL
   paper_specific_compartments <- c("effect_glu_prod", "effect_ins", "cumloss_apap")
   paper_specific_parameters <- c(
-    "lgam",
-    "lvg",
     "lt50_lag_gastric_emptying",
     "lapapbl",
     "lgss_h",
     "lgss_d",
     "lclg_h",
-    "lkge1",
     "lclg_d",
     "fpg_h",
     "fpg_d",
@@ -88,8 +85,7 @@ NA_NA_paracetamol <- function() {
     "le50glp1",
     "lemgip",
     "le50gip",
-    "lbglp1",
-    "lbgip"
+    "lbglp1"
   )
 
   units <- list(
@@ -197,12 +193,12 @@ NA_NA_paracetamol <- function() {
     # ---------------------------------------------------------------------
     lgss_h    <- log(5.27)           ; label("Glucose baseline (healthy) GSSH (mM)")                  # `.lst` FINAL TH 7 = 5.27E+00
     lgss_d    <- log(7.48)           ; label("Glucose baseline (DIS_DIAB) GSSD (mM)")                     # `.lst` FINAL TH 8 = 7.48E+00
-    lvg       <- fixed(log(9.33))    ; label("Glucose central volume VG (L)")                 # `.lst` FINAL TH 9 = 9.33E+00 (FIX)
+    lvc_glucose       <- fixed(log(9.33))    ; label("Glucose central volume VG (L)")                 # `.lst` FINAL TH 9 = 9.33E+00 (FIX)
     lclg_h    <- fixed(log(0.0894))  ; label("Glucose insulin-independent clearance (healthy) CLGH (L/min)")  # `.lst` FINAL TH 10 = 8.94E-02 (FIX)
     lclgi_h   <- log(0.00663)        ; label("Glucose insulin-dependent clearance (healthy) CLGIH (L/min/(uU/mL))")    # `.lst` FINAL TH 11 = 6.63E-03 (bounded at upper 8.3E-03)
-    lq_g      <- fixed(log(0.442))   ; label("Glucose inter-compartmental clearance Q (L/min)")  # `.lst` FINAL TH 12 = 4.42E-01 (FIX)
-    lvp_g     <- fixed(log(8.56))    ; label("Glucose peripheral volume VP (L)")              # `.lst` FINAL TH 13 = 8.56E+00 (FIX)
-    lkge1     <- fixed(log(0.0573))  ; label("Glucose-on-production effect rate KGE1 (1/min)") # `.lst` FINAL TH 14 = 5.73E-02 (FIX)
+    lq_glucose      <- fixed(log(0.442))   ; label("Glucose inter-compartmental clearance Q (L/min)")  # `.lst` FINAL TH 12 = 4.42E-01 (FIX)
+    lvp_glucose     <- fixed(log(8.56))    ; label("Glucose peripheral volume VP (L)")              # `.lst` FINAL TH 13 = 8.56E+00 (FIX)
+    lke0_glucose_production     <- fixed(log(0.0573))  ; label("Glucose-on-production effect rate KGE1 (1/min)") # `.lst` FINAL TH 14 = 5.73E-02 (FIX)
     lke0_insulin      <- fixed(log(0.0213))  ; label("Insulin-on-elimination effect rate KIE (1/min)") # `.lst` FINAL TH 15 = 2.13E-02 (FIX)
     lclg_d    <- fixed(log(0.0287))  ; label("Glucose insulin-independent clearance (DIS_DIAB) CLGD (L/min)")  # `.lst` FINAL TH 16 = 2.87E-02 (FIX)
     lclgi_d   <- log(0.00547)        ; label("Glucose insulin-dependent clearance (DIS_DIAB) CLGID (L/min/(uU/mL))")    # `.lst` FINAL TH 17 = 5.47E-03 (bounded at upper 8.3E-03)
@@ -211,7 +207,7 @@ NA_NA_paracetamol <- function() {
     lramax_d  <- log(0.576)          ; label("Glucose duodenal-segment max absorption rate RAMAXD (g/min)")  # `.lst` FINAL TH 20 = 5.76E-01
     lramax_j  <- log(2.06)           ; label("Glucose jejunal-segment max absorption rate RAMAXJ (g/min)")   # `.lst` FINAL TH 21 = 2.06E+00
     lramax_i  <- log(1.33)           ; label("Glucose ileal-segment max absorption rate RAMAXI (g/min)")     # `.lst` FINAL TH 22 = 1.33E+00
-    lkm_g     <- log(6.32)           ; label("Glucose segment-absorption KM (g)")                            # `.lst` FINAL TH 23 = 6.32E+00
+    lkm_glucose     <- log(6.32)           ; label("Glucose segment-absorption KM (g)")                            # `.lst` FINAL TH 23 = 6.32E+00
 
     # ---------------------------------------------------------------------
     # Gastric-emptying and gut-glucose-inhibition parameters.
@@ -219,7 +215,7 @@ NA_NA_paracetamol <- function() {
     lkst       <- fixed(log(0.140))   ; label("Water gastric-emptying rate KW (1/min)")        # `.lst` FINAL TH 24 = 1.40E-01 (FIX)
     glumax    <- fixed(1)            ; label("Maximum fractional inhibition of gastric emptying by duodenal glucose GLUMAX (fraction)")  # `.lst` FINAL TH 25 = 1.00E+00 (FIX)
     ligd50    <- log(7.42)           ; label("Duodenal-glucose amount giving 50 percent gastric-emptying inhibition IGD50 (g)")  # `.lst` FINAL TH 26 = 7.42E+00
-    lgam      <- log(14.0)           ; label("Hill exponent on duodenal-glucose-mediated gastric-emptying inhibition GAM (unitless)")  # `.lst` FINAL TH 27 = 1.40E+01
+    lhill_gastric_emptying      <- log(14.0)           ; label("Hill exponent on duodenal-glucose-mediated gastric-emptying inhibition GAM (unitless)")  # `.lst` FINAL TH 27 = 1.40E+01
     lt50_lag_gastric_emptying      <- log(20.0)           ; label("Mid-point of the logistic lag profile gating gastric emptying T50; bounded 15-30 (min)")  # `.lst` FINAL TH 28 = 2.00E+01
 
     # ---------------------------------------------------------------------
@@ -235,7 +231,7 @@ NA_NA_paracetamol <- function() {
     lemgip    <- log(14.3)           ; label("GIP indirect-response stimulation by duodenal glucose EMGIP (1/g)")       # `.lst` FINAL TH 34 = 1.43E+01
     le50gip   <- log(2.57)           ; label("Duodenal-glucose-amount giving 50 percent GIP stimulation E50GIP (g)")  # `.lst` FINAL TH 35 = 2.57E+00
     lbglp1    <- log(17.1)           ; label("Baseline GLP-1 concentration BGLP1; equivalent units (pmol/L)")                              # `.lst` FINAL TH 36 = 1.71E+01
-    lbgip     <- log(8.03)           ; label("Baseline GIP concentration BGIP; equivalent units (pmol/L)")                                 # `.lst` FINAL TH 37 = 8.03E+00
+    lrbase_gip     <- log(8.03)           ; label("Baseline GIP concentration BGIP; equivalent units (pmol/L)")                                 # `.lst` FINAL TH 37 = 8.03E+00
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Source `$OMEGA` block structure
@@ -276,7 +272,7 @@ NA_NA_paracetamol <- function() {
     etaligd50  ~ 0.114               # `.lst` FINAL OMEGA ETA13 (diagonal) = 1.14E-01
     etalt50_lag_gastric_emptying    ~ 0.0538              # `.lst` FINAL OMEGA ETA14..16 (BLOCK(1) SAME) = 5.38E-02
     etalbglp1  ~ 0.0649              # `.lst` FINAL OMEGA ETA17 (diagonal) = 6.49E-02
-    etalbgip   ~ 0.177               # `.lst` FINAL OMEGA ETA18 (diagonal) = 1.77E-01
+    etalrbase_gip   ~ 0.177               # `.lst` FINAL OMEGA ETA18 (diagonal) = 1.77E-01
 
     # ---------------------------------------------------------------------
     # Residual error. Source `$ERROR` block uses log-additive epsilon on
@@ -316,23 +312,23 @@ NA_NA_paracetamol <- function() {
 
     gss_h    <- exp(lgss_h    + etalgss_h)
     gss_d    <- exp(lgss_d    + etalgss_d)
-    vg       <- exp(lvg) * WT / 70           # BW scaling per `.mod` $PK line 43 (VG = THETA(9)*BW/70)
+    vc_glucose       <- exp(lvc_glucose) * WT / 70           # BW scaling per `.mod` $PK line 43 (VG = THETA(9)*BW/70)
     clg_h    <- exp(lclg_h    + etalclg_h)
     clgi_h   <- exp(lclgi_h   + etalclgi_h)
-    q_g      <- exp(lq_g)
-    vp_g     <- exp(lvp_g)
-    kge1     <- exp(lkge1)
+    q_glucose      <- exp(lq_glucose)
+    vp_glucose     <- exp(lvp_glucose)
+    ke0_glucose_production     <- exp(lke0_glucose_production)
     ke0_insulin      <- exp(lke0_insulin)
     clg_d    <- exp(lclg_d    + etalclg_d)
     clgi_d   <- exp(lclgi_d   + etalclgi_d)
     ramax_d  <- exp(lramax_d)
     ramax_j  <- exp(lramax_j)
     ramax_i  <- exp(lramax_i)
-    km_g     <- exp(lkm_g)
+    km_glucose     <- exp(lkm_glucose)
 
     kst       <- exp(lkst       + etalkst)
     igd50    <- exp(ligd50    + etaligd50)
-    gam      <- exp(lgam)
+    hill_gastric_emptying      <- exp(lhill_gastric_emptying)
     t50_lag_gastric_emptying      <- exp(lt50_lag_gastric_emptying      + etalt50_lag_gastric_emptying)
 
     emglp1_d <- exp(lemglp1_d)
@@ -341,7 +337,7 @@ NA_NA_paracetamol <- function() {
     emgip    <- exp(lemgip)
     e50gip   <- exp(le50gip)
     bglp1    <- exp(lbglp1    + etalbglp1)
-    bgip     <- exp(lbgip     + etalbgip)
+    rbase_gip     <- exp(lrbase_gip     + etalrbase_gip)
 
     # Incretin half-life-derived elimination rates (constants from
     # `Executable_run126h.mod` $PK lines 105-106).
@@ -367,11 +363,11 @@ NA_NA_paracetamol <- function() {
     # GPRO is the baseline glucose production rate (g/min equivalent).
     # -------------------------------------------------------------------
     iss      <- INS_BL / 6.945
-    k12g     <- q_g / vg
-    k21g     <- q_g / vp_g
-    kg       <- clg  / vg
-    kgi      <- clgi / vg
-    gpro     <- gss * (kg + kgi * iss) * vg * 180 / 1000   # `.mod` $PK line 79
+    k12g     <- q_glucose / vc_glucose
+    k21g     <- q_glucose / vp_glucose
+    kg       <- clg  / vc_glucose
+    kgi      <- clgi / vc_glucose
+    gpro     <- gss * (kg + kgi * iss) * vc_glucose * 180 / 1000   # `.mod` $PK line 79
 
     # Paracetamol micro-constants for the central / peripheral block.
     k12a     <- q / vc
@@ -407,14 +403,14 @@ NA_NA_paracetamol <- function() {
     ggpr     <- (glurat + 0.0001)^gprg
     gprt     <- gpro * ggpr
 
-    rad      <- ramax_d * duodenum_glu / (km_g + duodenum_glu)
-    raj      <- ramax_j * jejunum_glu / (km_g + jejunum_glu)
-    rai      <- ramax_i * ileum_glu   / (km_g + ileum_glu)
+    rad      <- ramax_d * duodenum_glu / (km_glucose + duodenum_glu)
+    raj      <- ramax_j * jejunum_glu / (km_glucose + jejunum_glu)
+    rai      <- ramax_i * ileum_glu   / (km_glucose + ileum_glu)
     ra       <- rad + raj + rai
 
     duoglu   <- duodenum_glu * (duodenum_glu >= 0)
-    gluinhi  <- glumax * (duoglu + 0.00001)^gam /
-                (igd50^gam + (duoglu + 0.00001)^gam)
+    gluinhi  <- glumax * (duoglu + 0.00001)^hill_gastric_emptying /
+                (igd50^hill_gastric_emptying + (duoglu + 0.00001)^hill_gastric_emptying)
     ks       <- kst * (1 - gluinhi)
     ks       <- ks * (ks >= 0)
 
@@ -450,7 +446,7 @@ NA_NA_paracetamol <- function() {
     d/dt(central_glu)     <-  ra * fpg + gprt + k21g * peripheral1_glu -
                               (k12g + kg) * central_glu - kgi * central_glu * effect_ins
     d/dt(peripheral1_glu) <-  k12g * central_glu - k21g * peripheral1_glu
-    d/dt(effect_glu_prod) <-  kge1 * (central_glu / vg / 180 * 1000 - effect_glu_prod)
+    d/dt(effect_glu_prod) <-  ke0_glucose_production * (central_glu / vc_glucose / 180 * 1000 - effect_glu_prod)
     d/dt(effect_ins)      <-  ke0_insulin  * (INS / 6.945 - effect_ins)
     d/dt(jejunum_glu)     <-  kdj * duodenum_glu - kji * jejunum_glu - raj
     d/dt(ileum_glu)       <-  kji * jejunum_glu - rai
@@ -459,8 +455,8 @@ NA_NA_paracetamol <- function() {
                               bglp1 * keglp1 * (emglp1_d * duodenum_glu +
                                                 emglp1_i * ileum_glu /
                                                 (e50glp1 + ileum_glu))
-    d/dt(gip)             <- -kegip  * (gip - bgip) +
-                              bgip  * kegip *
+    d/dt(gip)             <- -kegip  * (gip - rbase_gip) +
+                              rbase_gip  * kegip *
                               emgip * duodenum_glu / (duodenum_glu + e50gip)
 
     # -------------------------------------------------------------------
@@ -470,12 +466,12 @@ NA_NA_paracetamol <- function() {
     # compartment states start at their steady-state values to anchor the
     # OGTT at a fasting baseline.
     # -------------------------------------------------------------------
-    central_glu(0)     <- gss * vg * 180 / 1000
-    peripheral1_glu(0) <- (k12g / k21g) * gss * vg * 180 / 1000
+    central_glu(0)     <- gss * vc_glucose * 180 / 1000
+    peripheral1_glu(0) <- (k12g / k21g) * gss * vc_glucose * 180 / 1000
     effect_glu_prod(0) <- gss
     effect_ins(0)      <- iss
     glp1(0)            <- bglp1
-    gip(0)             <- bgip
+    gip(0)             <- rbase_gip
 
     # -------------------------------------------------------------------
     # Observation variables. Paracetamol central amount converted to a
@@ -487,7 +483,7 @@ NA_NA_paracetamol <- function() {
     # `IF(CMT.EQ.3) IPRED = LOG(CAC + APAPBL + 0.00001)`.
     # -------------------------------------------------------------------
     Cc      <- central     / 151.17 / vc * 1000 + apapbl
-    Cglu    <- central_glu / vg * 1000 / 180
+    Cglu    <- central_glu / vc_glucose * 1000 / 180
     Cglp1   <- glp1
     Cgip    <- gip
 

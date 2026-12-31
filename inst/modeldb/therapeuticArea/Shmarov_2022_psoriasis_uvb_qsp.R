@@ -44,34 +44,20 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "sc2",
     "sc2ta",
-    "sc20",
-    "ta2",
-    "ta20",
-    "ta2d",
-    "d20",
+    "k_density_limit_stem_cells",
+    "k_density_limit_ta_cells",
+    "k_density_limit_differentiating_cells",
     "ddesq",
     "abase",
-    "kdeg_apoptotic_cells",
-    "dcvm",
-    "dckp",
     "dcact",
-    "hill_dc",
-    "dc20",
-    "t2",
-    "t20",
     "il172",
     "il1720",
     "il232",
     "il2320",
-    "tnf2",
     "tnf20",
     "sc2gf",
-    "ta2gf",
-    "gf20",
-    "p_growth",
-    "uvbs"
+    "ta2gf"
   )
 
   units <- list(
@@ -204,36 +190,36 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
   ini({
     # All structural values are fixed literature-derived constants (Table 1);
     # none was estimated from the cohort. Units per Table 1.
-    sc2 <- fixed(0.0017635); label("SC production rate constant per arbitrary cytokine unit (1/day)") # Table 1 'sc2' = 0.0017635
+    kgrow_stem_cells <- fixed(0.0017635); label("SC production rate constant per arbitrary cytokine unit (1/day)") # Table 1 'sc2' = 0.0017635
     sc2ta <- fixed(0.0015415); label("TA production rate constant by SC per arbitrary cytokine unit (1/day)") # Table 1 'sc2ta' = 0.0015415
-    sc20 <- fixed(1.8135e-05); label("Proliferation-limiting factor for SC, printed as d^-p (mm^2/(cells*day))") # Table 1 'sc20' = 1.8135e-05
-    ta2 <- fixed(0.0017562); label("TA production rate constant per arbitrary cytokine unit (1/day)") # Table 1 'ta2' = 0.0017562
-    ta20 <- fixed(3.7321e-06); label("Proliferation-limiting factor for TA, printed as d^-p (mm^2/(cells*day))") # Table 1 'ta20' = 3.7321e-06
-    ta2d <- fixed(0.0018063); label("Differentiation rate constant per arbitrary cytokine unit (1/day)") # Table 1 'ta2d' = 0.0018063
-    d20 <- fixed(5.05e-07); label("Differentiation-limiting factor, printed as d^-p (mm^2/(cells*day))") # Table 1 'd20' = 5.05e-07
+    k_density_limit_stem_cells <- fixed(1.8135e-05); label("Proliferation-limiting factor for SC, printed as d^-p (mm^2/(cells*day))") # Table 1 'sc20' = 1.8135e-05
+    kgrow_ta_cells <- fixed(0.0017562); label("TA production rate constant per arbitrary cytokine unit (1/day)") # Table 1 'ta2' = 0.0017562
+    k_density_limit_ta_cells <- fixed(3.7321e-06); label("Proliferation-limiting factor for TA, printed as d^-p (mm^2/(cells*day))") # Table 1 'ta20' = 3.7321e-06
+    kprod_differentiating_cells <- fixed(0.0018063); label("Differentiation rate constant per arbitrary cytokine unit (1/day)") # Table 1 'ta2d' = 0.0018063
+    k_density_limit_differentiating_cells <- fixed(5.05e-07); label("Differentiation-limiting factor, printed as d^-p (mm^2/(cells*day))") # Table 1 'd20' = 5.05e-07
     ddesq <- fixed(0.0047529); label("Desquamation rate constant (1/day)") # Table 1 'ddesq' = 0.0047529
     abase <- fixed(0.0036); label("Basal apoptosis rate (1/day)") # Table 1 'abase' = 0.0036
     kdeg_apoptotic_cells <- fixed(36); label("Degradation rate of apoptotic cells (1/day)") # Table 1 'a20' = 36
-    dcvm <- fixed(6000); label("Maximum GF-driven activation rate of DC per mm^2 (cells/day)") # Table 1 'dcvm' = 6000
-    dckp <- fixed(3e12); label("Dissociation constant in the Hill term for DC, GF arbitrary units to the power n (unitless)") # Table 1 'dckp' = 3 x 10^12 (SBML t_kp = 3000000000000)
+    vmax_dendritic_activation <- fixed(6000); label("Maximum GF-driven activation rate of DC per mm^2 (cells/day)") # Table 1 'dcvm' = 6000
+    kd_dendritic_activation <- fixed(3e12); label("Dissociation constant in the Hill term for DC, GF arbitrary units to the power n (unitless)") # Table 1 'dckp' = 3 x 10^12 (SBML t_kp = 3000000000000)
     dcact <- fixed(1880); label("Basal activation rate of DC per mm^2 (cells/day)") # Table 1 'dcact' = 1880
     hill_dc <- fixed(4); label("Hill coefficient for GF-driven DC activation (unitless)") # Table 1 'n' = 4
-    dc20 <- fixed(1.51); label("Deactivation rate constant of DC (1/day)") # Table 1 'dc20' = 1.51
-    t2 <- fixed(55); label("T-cell activation rate constant per arbitrary IL-23 unit (cells/day)") # Table 1 't2' = 55
-    t20 <- fixed(1.51); label("T-cell deactivation rate constant (1/day)") # Table 1 't20' = 1.51
+    kdeath_dendritic_cells <- fixed(1.51); label("Deactivation rate constant of DC (1/day)") # Table 1 'dc20' = 1.51
+    kprod_t_cells <- fixed(55); label("T-cell activation rate constant per arbitrary IL-23 unit (cells/day)") # Table 1 't2' = 55
+    kdeath_t_cells <- fixed(1.51); label("T-cell deactivation rate constant (1/day)") # Table 1 't20' = 1.51
     il172 <- fixed(0.5); label("IL-17/22 production rate constant by T cells, arbitrary units per cell (1/(cells*day))") # Table 1 'il172' = 0.5
     il1720 <- fixed(36.5); label("IL-17/22 degradation rate constant (1/day)") # Table 1 'il1720' = 36.5
     il232 <- fixed(1); label("IL-23 production rate constant by DC, arbitrary units per cell (1/(cells*day))") # Table 1 'il232' = 1
     il2320 <- fixed(36.5); label("IL-23 degradation rate constant (1/day)") # Table 1 'il2320' = 36.5
-    tnf2 <- fixed(0.5); label("TNF production rate constant by T cells, arbitrary units per cell (1/(cells*day))") # Table 1 'tnf2' = 0.5
+    kprod_tnf <- fixed(0.5); label("TNF production rate constant by T cells, arbitrary units per cell (1/(cells*day))") # Table 1 'tnf2' = 0.5
     tnf20 <- fixed(36.5); label("TNF degradation rate constant (1/day)") # Table 1 'tnf20' = 36.5
     sc2gf <- fixed(1); label("GF production rate constant by SC, arbitrary units per cell (1/(cells*day))") # Table 1 'sc2gf' = 1
     ta2gf <- fixed(1); label("GF production rate constant by TA, arbitrary units per cell (1/(cells*day))") # Table 1 'ta2gf' = 1
-    gf20 <- fixed(36.5); label("GF degradation rate constant (1/day)") # Table 1 'gf20' = 36.5
+    kdeg_growth_factor <- fixed(36.5); label("GF degradation rate constant (1/day)") # Table 1 'gf20' = 36.5
     p_growth <- fixed(2); label("Growth-limiting exponent on keratinocyte density (unitless)") # Table 1 'p' = 2; Section 2.1.3
     # Patient-specific UVB sensitivity: estimated per patient by grid search,
     # not as a population parameter. Default is the cohort median.
-    uvbs <- 0.24; label("UVB sensitivity, printed as J^-1 d^-1 (cm^2/(J*day))") # Section 3.3: 'median 0.24 and IQR range [0.16, 0.34]'
+    slope_apoptosis_uvb <- 0.24; label("UVB sensitivity, printed as J^-1 d^-1 (cm^2/(J*day))") # Section 3.3: 'median 0.24 and IQR range [0.16, 0.34]'
   })
   model({
     # Healthy steady-state densities X_H (cells/mm^2) used in the UVB
@@ -249,7 +235,7 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
 
     # UVB-induced apoptosis rate per unit excess density (1/day); the SBML
     # routes these fluxes, like basal apoptosis, into apoptotic_cells.
-    uvb_rate <- STIM_UVB_JCM2 * uvbs
+    uvb_rate <- STIM_UVB_JCM2 * slope_apoptosis_uvb
     apo_sc <- uvb_rate * (stem_cells - sc_healthy) + abase * stem_cells
     apo_ta <- uvb_rate * (ta_cells - ta_healthy) + abase * ta_cells
     apo_dc <- uvb_rate * (dendritic_cells - dc_healthy) + abase * dendritic_cells
@@ -257,17 +243,17 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
     apo_d <- abase * differentiating_cells
 
     # Eq. (1)/(3)
-    d/dt(stem_cells) <- sc2 * cytokine * stem_cells - sc20 * stem_cells^p_growth - apo_sc
-    d/dt(ta_cells) <- cytokine * (sc2ta * stem_cells + ta2 * ta_cells) - ta20 * ta_cells^p_growth - apo_ta
-    d/dt(differentiating_cells) <- ta2d * cytokine * ta_cells - d20 * differentiating_cells^p_growth -
+    d/dt(stem_cells) <- kgrow_stem_cells * cytokine * stem_cells - k_density_limit_stem_cells * stem_cells^p_growth - apo_sc
+    d/dt(ta_cells) <- cytokine * (sc2ta * stem_cells + kgrow_ta_cells * ta_cells) - k_density_limit_ta_cells * ta_cells^p_growth - apo_ta
+    d/dt(differentiating_cells) <- kprod_differentiating_cells * cytokine * ta_cells - k_density_limit_differentiating_cells * differentiating_cells^p_growth -
       apo_d - ddesq * differentiating_cells
-    d/dt(dendritic_cells) <- dcvm * growth_factor^hill_dc / (dckp + growth_factor^hill_dc) +
-      dcact + STIM_DC_CELLSDAY - dc20 * dendritic_cells - apo_dc
+    d/dt(dendritic_cells) <- vmax_dendritic_activation * growth_factor^hill_dc / (kd_dendritic_activation + growth_factor^hill_dc) +
+      dcact + STIM_DC_CELLSDAY - kdeath_dendritic_cells * dendritic_cells - apo_dc
     d/dt(il17_22) <- il172 * t_cells - il1720 * il17_22
-    d/dt(t_cells) <- t2 * il23 - t20 * t_cells - apo_t
-    d/dt(growth_factor) <- sc2gf * stem_cells + ta2gf * ta_cells - gf20 * growth_factor
+    d/dt(t_cells) <- kprod_t_cells * il23 - kdeath_t_cells * t_cells - apo_t
+    d/dt(growth_factor) <- sc2gf * stem_cells + ta2gf * ta_cells - kdeg_growth_factor * growth_factor
     d/dt(apoptotic_cells) <- apo_sc + apo_ta + apo_d + apo_dc + apo_t - kdeg_apoptotic_cells * apoptotic_cells
-    d/dt(tnf) <- tnf2 * t_cells - tnf20 * tnf
+    d/dt(tnf) <- kprod_tnf * t_cells - tnf20 * tnf
     d/dt(il23) <- il232 * dendritic_cells - il2320 * il23
 
     # Psoriatic (lesional) steady state, S1 Text Section A, group 3
@@ -301,7 +287,7 @@ Shmarov_2022_psoriasis_uvb_qsp <- function() {
 
     # Epidermal turnover time, Eq. (2) (days)
     turnover_time <- (stem_cells + ta_cells) /
-      (cytokine * (sc2 * stem_cells + sc2ta * stem_cells + ta2 * ta_cells)) +
-      differentiating_cells / (ta2d * cytokine * ta_cells)
+      (cytokine * (kgrow_stem_cells * stem_cells + sc2ta * stem_cells + kgrow_ta_cells * ta_cells)) +
+      differentiating_cells / (kprod_differentiating_cells * cytokine * ta_cells)
   })
 }

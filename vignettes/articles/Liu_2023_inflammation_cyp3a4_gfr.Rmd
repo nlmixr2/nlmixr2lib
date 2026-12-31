@@ -88,7 +88,7 @@ str(mod$population)
 | `qc` | 5500 mL/min | Table 1 |
 | `fq_liver` | 0.25 | Methods; supplementary R code `Qh <- 0.25 * Qco` (Table 1 QH 1375 mL/min) |
 | `bpr` | 1 | Table 1 |
-| `dn` | 0.27 | Table 1; Methods |
+| `dispersion_number_liver` | 0.27 | Table 1; Methods |
 | Hepatic clearance | `qh * eh * bpr` | Eq. 3 |
 | Extraction ratio | dispersion model | Eqs. 4-5; supplementary R code `ER_dispersion()` |
 | Efficiency number | `fu / bpr * clint * WT / qh` | Eq. 6; supplementary R code `CLint0 <- BW * CLint_bw` |
@@ -642,7 +642,7 @@ stopifnot(
   change is not part of this model.
 * **No variability.** The paper reports no between-subject variability and no
   residual error; the model is deterministic.
-* **Parameter names.** `dn` (dispersion number) and `fcl_h` (pathway index)
+* **Parameter names.** `dispersion_number_liver` (dispersion number) and `fcl_h` (pathway index)
   keep the paper's symbols.
 
 ## Session info

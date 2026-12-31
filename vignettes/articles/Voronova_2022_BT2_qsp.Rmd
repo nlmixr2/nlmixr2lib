@@ -72,9 +72,9 @@ Supplementary Table S2 and the authors' as-run Monolix 2019R1 source
 | Glutamate `g` (back-solved) | from Leu/KIC baseline | eq. 12-13 |
 | BCKA oxidation `kcat_kic/kiv/kmv`, `kd_*_bckd` | Table S2 'BCKA oxidation' | eq. 14; Pettit 1978 |
 | BCKDK/PP2Cm quasi-steady-state BCKD | quadratic solution | eq. 17-22; Paxton 1984, Wynn 2012 |
-| Systemic enzyme levels `bcat`, `bckd_total`, `kin_phosp_rat` | 0.765, 20 (fixed), 4586.9 uM | Table S2 (fitted) |
+| Systemic enzyme levels `conc_bcat`, `bckd_total`, `kin_phosp_rat` | 0.765, 20 (fixed), 4586.9 uM | Table S2 (fitted) |
 | Cardiac enzyme levels `bcat_h`, `bckd_h_total`, `kin_phosp_rat_h` | 216.93, 366.61, 1.8 (healthy) | Table S2 (fitted) |
-| LVEF turnover `kpr`, `lvef_gain`, `lvef_to` | 0.010375 /h, 31.34, 0.0043 /h | Table S2 (eq. 23-24); Chen 2019 |
+| LVEF turnover `slope_lvef_decline_tac`, `lvef_gain`, `lvef_to` | 0.010375 /h, 31.34, 0.0043 /h | Table S2 (eq. 23-24); Chen 2019 |
 | Dietary BCAA intake `ra_*` | 5 g/day food, Leu 0.9% / Ile,Val 0.6% | eq. 5; Table S2 |
 
 **Units.** Time is in hours; metabolite concentrations and all dissociation /

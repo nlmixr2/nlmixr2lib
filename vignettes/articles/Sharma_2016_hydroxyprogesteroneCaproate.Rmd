@@ -51,7 +51,7 @@ The table below collects them in one place.
 | `lka` (ka, FIXED)                     | 3.0 1/day       | Table 2 ("ka 3.0 (Fixed)") + Methods 'Base model' (rationale)        |
 | `lcl` (CL/F at WT = 68 kg)            | 1797 L/day      | Table 2 ("CL/F 1797 (%RSE 4)")                                       |
 | `lvc` (Vmaternal/F at WT = 68 kg)     | 32 610 L        | Table 2 ("Vmaternal/F 32 610 (%RSE 7)")                              |
-| `lkmf` (kMF, maternal -> fetal)       | 0.005 1/day     | Table 2 ("kmaternal to fetal 0.005 (%RSE 39)")                       |
+| `lk_central_fetal` (kMF, maternal -> fetal)       | 0.005 1/day     | Table 2 ("kmaternal to fetal 0.005 (%RSE 39)")                       |
 | `lk_fetal_central` (kFM, fetal -> maternal)       | 0.56 1/day      | Table 2 ("kfetal to maternal 0.56 (%RSE 40)")                        |
 | `cov_wt_cl` (Theta_CL-WT, power exp on WT) | 0.80         | Table 2 ("Theta_CL-WT 0.80 (%RSE 21)")                               |
 | `cov_wt_vc` (Theta_Vmaternal-WT, power exp on WT) | 0.84   | Table 2 ("Theta_Vmaternal-WT 0.84 (%RSE 29)")                        |

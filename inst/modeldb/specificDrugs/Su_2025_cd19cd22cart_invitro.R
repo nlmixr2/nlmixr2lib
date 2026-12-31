@@ -49,7 +49,6 @@ Su_2025_cd19cd22cart_invitro <- function() {
     "complex_cd19_cd22"
   )
   paper_specific_parameters <- c(
-    "mv",
     "lkmax_kill",
     "ldt_cart",
     "dens_cd19_car",
@@ -131,7 +130,7 @@ Su_2025_cd19cd22cart_invitro <- function() {
     label("Anti-CD22 CAR equilibrium dissociation constant, KdCD22CAR; default AUTO3 (nM)") # Table 1 B-ALL: KdCD22CAR AUTO3 = 32
     tumor0 <- fixed(1e5)
     label("Initial tumour cells seeded in the well (cells)") # Table 1 B-ALL: Tumor0 = 100,000
-    mv <- fixed(1e-4)
+    v_well <- fixed(1e-4)
     label("Reaction-well volume (L)") # Table 1 B-ALL: Vwell = 100 uL = 1e-4 L
 
     # ---- Between-subject (between-replicate) variability ----
@@ -160,10 +159,10 @@ Su_2025_cd19cd22cart_invitro <- function() {
     koff_cd22 <- kon_orig_cd22 * (kd_cd22 * 1e-9) * (60 * 60 * 24)
 
     # ---- Overall and free antigen / CAR (Supplement Eqs. 1-6) ----
-    ag_car19 <- dens_cd19_car * n_cart / mv
-    ag_car22 <- dens_cd22_car * n_cart / mv
-    ag_tum19 <- dens_cd19_tumor * n_tumor / mv
-    ag_tum22 <- dens_cd22_tumor * n_tumor / mv
+    ag_car19 <- dens_cd19_car * n_cart / v_well
+    ag_car22 <- dens_cd22_car * n_cart / v_well
+    ag_tum19 <- dens_cd19_tumor * n_tumor / v_well
+    ag_tum22 <- dens_cd22_tumor * n_tumor / v_well
     fcar19 <- ag_car19 - complex_cd19 - complex_cd19_cd22
     fcar22 <- ag_car22 - complex_cd22 - complex_cd19_cd22
     ftum19 <- ag_tum19 - complex_cd19 - complex_cd19_cd22
@@ -178,7 +177,7 @@ Su_2025_cd19cd22cart_invitro <- function() {
       kon_cd22 * fcar22 * complex_cd19 - koff_cd22 * complex_cd19_cd22
 
     # ---- Tumour killing and CAR-T growth (Supplement Eqs. 10-13) ----
-    cplxcell <- (complex_cd19 + complex_cd22 + complex_cd19_cd22) * mv / n_tumor
+    cplxcell <- (complex_cd19 + complex_cd22 + complex_cd19_cd22) * v_well / n_tumor
     kkill <- kmax_kill * cplxcell^hill_kill / (kc50_kill^hill_kill + cplxcell^hill_kill)
     d/dt(n_tumor) <- -kkill * n_tumor # tumour growth rate Kg = 0 (viability is relative to control)
     d/dt(n_cart) <- log(2) / dt_cart * n_cart

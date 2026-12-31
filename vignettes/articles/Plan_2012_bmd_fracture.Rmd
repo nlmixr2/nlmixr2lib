@@ -57,9 +57,9 @@ The table below collects them for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `b_bmd` (BMD intercept at t = -1 yr) | 0.84 g/cm^2 | Plan 2012 Results, 'Structural parameter estimates' (BMD panel). |
-| `s_tr` (transition slope, %/yr of baseline) | -1.66 | Plan 2012 Results, 'Structural parameter estimates'. |
-| `s_po` (postmenopausal slope, %/yr) | -0.85 | Plan 2012 Results, 'Structural parameter estimates'. |
-| `s_fi` (final slope, %/yr) | -0.34 | Plan 2012 Results, 'Structural parameter estimates'. |
+| `slope_bmd_menopause_transition` (transition slope, %/yr of baseline) | -1.66 | Plan 2012 Results, 'Structural parameter estimates'. |
+| `slope_bmd_early_postmenopause` (postmenopausal slope, %/yr) | -0.85 | Plan 2012 Results, 'Structural parameter estimates'. |
+| `slope_bmd_late_postmenopause` (final slope, %/yr) | -0.34 | Plan 2012 Results, 'Structural parameter estimates'. |
 | `llam_haz_fracture` (log baseline hazard at BMD = bmd_ref) | -5.5 (95% CI -5.49 to -5.54) | Plan 2012 Figure 5 right-panel caption. |
 | `coef_bmd_haz` (BMD effect on hazard) | 1.5 (95% CI 1.49-1.52) | Plan 2012 Figure 5 right-panel caption. |
 | `bmd_ref` (hazard-centring BMD, fixed) | 0.8 g/cm^2 | Plan 2012 Figure 4 caption ('BMD = 0.8 g/cm^2, alpha = 1'). |
@@ -231,9 +231,9 @@ they are absent from the file).
 publish <- tibble::tribble(
   ~parameter,  ~paper,          ~packaged,
   "b",         "0.84 g/cm^2",   "0.84",
-  "s_tr",      "-1.66 %/yr",    "-1.66",
-  "s_po",      "-0.85 %/yr",    "-0.85",
-  "s_fi",      "-0.34 %/yr",    "-0.34",
+  "slope_bmd_menopause_transition",      "-1.66 %/yr",    "-1.66",
+  "slope_bmd_early_postmenopause",      "-0.85 %/yr",    "-0.85",
+  "slope_bmd_late_postmenopause",      "-0.34 %/yr",    "-0.34",
   "llam_haz_fracture",   "-5.5 (95% CI -5.49 to -5.54)", "-5.5",
   "coef_bmd_haz", "1.5 (95% CI 1.49-1.52)",      "1.5",
   "BMDbar",    "0.8 g/cm^2 (fixed)",           "0.8 (fixed)",

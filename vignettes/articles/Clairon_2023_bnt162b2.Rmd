@@ -49,7 +49,7 @@ discarded. The model has no covariates.
 # Model structure
 
 After each injection the vaccine-induced antigen `antigen` (rescaled so one
-injection gives 1) decays at `k_ag` and drives the rescaled antibody-secreting
+injection gives 1) decays at `kdeg_antigen` and drives the rescaled antibody-secreting
 cell compartment `plasma_cell` with a memory fold change of 1, `fM2` or `fM3`
 for the first, second and third injection. Secreting cells produce anti-S IgG
 (`antibody`, BAU/mL) at the "initial acceleration" `vartheta`:
@@ -72,12 +72,12 @@ per injection.
 | Antigen reset at each injection, `exp(-deltaV (t - tk))` | Methods text; Monolix `antigen_load` | additive unit bolus (equivalent, see Assumptions) |
 | Initial IgG `A_0` | Monolix model file `A_0 = 0.1` (paper text: 0) | 0.1 BAU/mL |
 | Neutralization F(nu, t) | Methods, Functional model equation | as printed |
-| `k_ag` (deltaV) | Monolix `log_delta_Vac_pop = 1` FIXED; Table 2 2.7 (fixed) | e = 2.718 /day |
-| `ke_s` (deltaS) | Monolix `log_delta_S_pop = -4.3` FIXED; text half-life 51 days | 0.01357 /day |
+| `kdeg_antigen` (deltaV) | Monolix `log_delta_Vac_pop = 1` FIXED; Table 2 2.7 (fixed) | e = 2.718 /day |
+| `kdeath_plasma_cell` (deltaS) | Monolix `log_delta_S_pop = -4.3` FIXED; text half-life 51 days | 0.01357 /day |
 | `lkab_s` (vartheta) | populationParameters.txt; Table 2 24.5 | exp(3.0836) = 21.8 |
 | `lke_ab` (deltaAb) | populationParameters.txt; Table 2 0.08 | 0.0820 /day |
 | `lfc_mem2`, `lfc_mem3` | populationParameters.txt; Table 2 7.1, 18.5 | 6.85, 18.4 |
-| `lneut` (gamma) | populationParameters.txt; Table 2 0.3 | 0.293 |
+| `lratio_neutralization_igg` (gamma) | populationParameters.txt; Table 2 0.3 | 0.293 |
 | `lfneut_<variant>` (f_nu) | populationParameters.txt; Table 2 | see table below |
 | `lfneut_dose2`, `lfneut_dose3` (f2, f3) | populationParameters.txt; Table 2 8.2, 18.8 | 8.08, 18.2 |
 | `lgneut_<variant>` (g_nu) | populationParameters.txt; Table 2 | see table below |
@@ -140,7 +140,7 @@ markers <- c(
 table2_mod <- mod |>
   rxode2::ini(
     lkab_s = log(24.5), lke_ab = log(0.08), lfc_mem2 = log(7.1),
-    lfc_mem3 = log(18.5), lneut = log(0.3), lfneut_alpha = log(1.3),
+    lfc_mem3 = log(18.5), lratio_neutralization_igg = log(0.3), lfneut_alpha = log(1.3),
     lfneut_beta = log(0.2), lfneut_delta = log(0.3), lfneut_ba1 = log(0.005),
     lfneut_ba2 = log(0.013), lfneut_ba5 = log(0.016), lfneut_dose2 = log(8.2),
     lfneut_dose3 = log(18.8), lgneut_alpha = log(5.8), lgneut_beta = log(2.3),

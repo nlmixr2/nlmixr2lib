@@ -138,7 +138,7 @@ equations, units, and parameter values for audit.
 
 | Equation | Mathematical form | Units and dimensional check | Source location |
 |---|---|---|---|
-| Tumor size (Eq. 3) | `TS(t) = BASE * exp(-SR * t) + PR * t` encoded as `d/dt(shrink) = -kse * shrink`, `shrink(0) = rbase`, `d/dt(growth) = kgl`, `growth(0) = 0`, `TS = shrink + growth` | `rbase` (`cm`), `kse` (`1/week`), `kgl` (`cm/week`), `t` (`week`); `d/dt(shrink)` and `d/dt(growth)` both in `cm/week`; `TS` in `cm` | Eq. 3, p. 173 |
+| Tumor size (Eq. 3) | `TS(t) = BASE * exp(-SR * t) + PR * t` encoded as `d/dt(shrink) = -kse * shrink`, `shrink(0) = rbase`, `d/dt(growth) = kgl`, `growth(0) = 0`, `TS = shrink + growth` | `rbase` (`cm`), `kse` (`1/week`), `kgrow_linear` (`cm/week`), `t` (`week`); `d/dt(shrink)` and `d/dt(growth)` both in `cm/week`; `TS` in `cm` | Eq. 3, p. 173 |
 | Tumor IIV (Eq. 4) | `P_i = M_P * exp(eta_i)`, `eta_i ~ N(0, omega^2)` with `omega^2 = log(CV^2 + 1)` | `eta` unitless; `M_P` carries the parameter's physical unit | Eq. 4, p. 173; Table 2, p. 169 |
 | Tumor residual error (Eq. 5) | `TSO_i(t) = TS_i(t) * exp(eps_i)`, `eps_i ~ N(0, sigma_TS^2)` (`TS ~ lnorm(expSd)`) | `expSd = sqrt(log(CV^2 + 1))` unitless | Eq. 5, p. 173; Table 2, p. 169 |
 | Week-8 tumor response | `ptr_wk8 = (BASE - TS(8)) / BASE = -RCFB8_SLD` | Dimensionless fraction (positive = tumor shrinkage; `RCFB8_SLD` negative = tumor shrinkage) | Results, p. 168; Discussion, p. 171 |

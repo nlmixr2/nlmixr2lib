@@ -7,7 +7,7 @@ Laffont_2024_nalmefene <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lalag1", "linka", "linfk0")
+  paper_specific_parameters <- c("lalag1", "linfk0")
 
   compartmentData <- list(
     depot = list(analyte = "nalmefene", units = "mg", specimen = "administration site", verified = FALSE),
@@ -46,7 +46,7 @@ Laffont_2024_nalmefene <- function() {
     lvc     <- log(15.2);   label("Apparent central volume of distribution (L)")               # Table 1: Vc/F = 15.2 L
     lq      <- log(81.3);   label("Apparent intercompartmental clearance (L/h)")                # Table 1: Q/F = 81.3 L/h
     lvp     <- log(522);    label("Apparent peripheral volume of distribution (L)")            # Table 1: Vp/F = 522 L
-    linka   <- log(0.497);  label("Intranasal first-order absorption rate constant (1/h)")     # Table 1: INKA = 0.497 1/h
+    lka_intranasal   <- log(0.497);  label("Intranasal first-order absorption rate constant (1/h)")     # Table 1: INKA = 0.497 1/h
     ld2     <- log(0.302);  label("Zero-order absorption duration (h)")                          # Table 1: D2 = 0.302 h
     linfk0  <- log(0.0485); label("Fraction of intranasal dose absorbed via zero-order route; INFK0 (fraction)")# Table 1: INFK0 = 0.0485
     lalag1  <- log(0.0615); label("Lag time of first-order absorption (h)")                   # Table 1: ALAG1 = 0.0615 h
@@ -54,7 +54,7 @@ Laffont_2024_nalmefene <- function() {
     # IIV -- Table 1 reports CV%; log-normal variance = log(1 + CV^2)
     etalcl   ~ log(1 + 0.154^2)                                                                     # Table 1: IIV CL/F = 15.4 %CV
     etalvc   ~ log(1 + 2.11^2)                                                                      # Table 1: IIV Vc/F = 211 %CV
-    etalinka ~ log(1 + 0.398^2)                                                                     # Table 1: IIV INKA = 39.8 %CV
+    etalka_intranasal ~ log(1 + 0.398^2)                                                                     # Table 1: IIV INKA = 39.8 %CV
 
     # Residual error -- Table 1 reports 'Residual variability' sigma^2 = 0.111 (33.3 %CV) and
     # does not state whether it applies to log-transformed concentrations. Encoded as
@@ -68,7 +68,7 @@ Laffont_2024_nalmefene <- function() {
     vc    <- exp(lvc + etalvc)
     q     <- exp(lq)
     vp    <- exp(lvp)
-    inka  <- exp(linka + etalinka)
+    ka_intranasal  <- exp(lka_intranasal + etalka_intranasal)
     d2    <- exp(ld2)
     infk0 <- exp(linfk0)
     alag  <- exp(lalag1)
@@ -83,8 +83,8 @@ Laffont_2024_nalmefene <- function() {
     # (rate = 0, normal bolus) and one to central for zero-order infusion (rate = -2 to
     # invoke the modeled dur(central)). See the validation vignette for an event-table
     # example.
-    d/dt(depot)       <- -inka * depot
-    d/dt(central)     <-  inka * depot - kel * central - k12 * central + k21 * peripheral1
+    d/dt(depot)       <- -ka_intranasal * depot
+    d/dt(central)     <-  ka_intranasal * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-                                  k12 * central - k21 * peripheral1
 
     # First-order route: bioavailable fraction of IN dose, with absorption lag

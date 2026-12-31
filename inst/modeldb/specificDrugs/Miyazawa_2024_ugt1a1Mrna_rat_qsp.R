@@ -122,8 +122,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
   paper_specific_parameters <- c(
     "bil_ic",
     "f_ibil0",
-    "f_p",
-    "jin",
+    "sf_recycled_lnp_uptake",
     "kescape",
     "krecycle_base",
     "ktranslate",
@@ -562,7 +561,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     #    and DataSheet2.xlsx Sheet 'Parameters'). Fitted sequentially on
     #    natural scale via MATLAB fminunc; no random effects were estimated.
     # ========================================================================
-    jin <- 0.0017 ; label("LNP vascular-to-interstitial transfer rate (L/h)")                    # Table 1, Table S5, Table S6 (SE 0.00032), DataSheet2.xlsx Jin
+    cl_lnp_vascular_isf <- 0.0017 ; label("LNP vascular-to-interstitial transfer rate (L/h)")                    # Table 1, Table S5, Table S6 (SE 0.00032), DataSheet2.xlsx Jin
     kup <- 0.9063 ; label("Cellular LNP uptake rate constant per cell volume (1/h)")             # Table S5, Table S6 (SE 0.1), DataSheet2.xlsx kup (Table 1: 0.91)
     kescape <- 0.0056 ; label("Endosomal mRNA escape rate constant (1/h)")                       # Table 1, Table S5, Table S6 (SE 0.012), DataSheet2.xlsx kescape
     kdeg_endo <- 1.6486 ; label("Endosomal LNP degradation rate constant (1/h)")                 # Table S5, Table S6 (SE 0.82), DataSheet2.xlsx kdeg_Endo (Table 1: 1.65)
@@ -587,7 +586,7 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     bil_ic <- fixed(500) ; label("Initial total bilirubin amount in hepatocytes (nmol)")         # DataSheet2.xlsx Bil_IC (adult baseline; 310 juvenile Fig. 3D, 647 Fig. S3)
     f_ibil0 <- fixed(0.85) ; label("Initial indirect bilirubin fraction of total baseline bilirubin (fraction)") # Methods p. 4 and DataSheet2.xlsx Rules R46/R77 (15% direct)
     krecycle_base <- fixed(5) ; label("Endosomal recycling and exocytosis rate constant; set to 0 to disable recycling (1/h)") # DataSheet2.xlsx krecycle_base; Figs. 7C and 8 (0 in Figs. 3-6)
-    f_p <- fixed(0.05) ; label("Transport and uptake scaling factor for recycled LNPp (unitless)") # DataSheet2.xlsx f_p; Figs. 7C and 8
+    sf_recycled_lnp_uptake <- fixed(0.05) ; label("Transport and uptake scaling factor for recycled LNPp (unitless)") # DataSheet2.xlsx f_p; Figs. 7C and 8
 
     # ========================================================================
     # 3. Body-weight scaling anchors and 280 g reference rat physiology
@@ -674,8 +673,8 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     # 2. Derived transport, uptake, and recycling rates (DataSheet2.xlsx
     #    Rules R97-R100, R111-R114, R116-R117, R126).
     # ========================================================================
-    jinp <- jin * f_p
-    kupp <- kup * f_p
+    jinp <- cl_lnp_vascular_isf * sf_recycled_lnp_uptake
+    kupp <- kup * sf_recycled_lnp_uptake
     krecycle <- krecycle_base
     krecycle_endo <- krecycle_base
 
@@ -715,15 +714,15 @@ Miyazawa_2024_ugt1a1Mrna_rat_qsp <- function() {
     # ========================================================================
     # Intact LNP cellular uptake and transvascular transport (R1-R11)
     r1 <- kup * v_venous_mac * c_lnp_venous
-    r2 <- jin * c_lnp_lung_vas
+    r2 <- cl_lnp_vascular_isf * c_lnp_lung_vas
     r3 <- kup * v_lung_mac * c_lnp_lung_isf
     r4 <- kup * v_arterial_mac * c_lnp_arterial
-    r5 <- jin * c_lnp_po_vas
+    r5 <- cl_lnp_vascular_isf * c_lnp_po_vas
     r6 <- kup * v_po_mac * c_lnp_po_isf
-    r7 <- jin * c_lnp_liver_vas
+    r7 <- cl_lnp_vascular_isf * c_lnp_liver_vas
     r8 <- kup * v_liver_kupffer * c_lnp_liver_vas
     r9 <- kup * v_liver_hep * c_lnp_liver_isf
-    r10 <- jin * c_lnp_oo_vas
+    r10 <- cl_lnp_vascular_isf * c_lnp_oo_vas
     r11 <- kup * v_oo_mac * c_lnp_oo_isf
 
     # Intact LNP vascular convective and lymphatic flows (R12-R25)

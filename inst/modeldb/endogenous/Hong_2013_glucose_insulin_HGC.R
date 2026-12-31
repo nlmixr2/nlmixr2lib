@@ -44,7 +44,7 @@ Hong_2013_glucose_insulin_HGC <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lclg", "lcli", "lvg", "lvi", "lamplitude", "ltsec", "ltdur")
+  paper_specific_parameters <- c("lamplitude", "ltpeak_insulin_phase1", "lsd_time_insulin_phase1")
 
   compartmentData <- list(
     glucose = list(analyte = "Glucose", units = NA_character_, specimen = "blood cell", verified = FALSE),
@@ -103,16 +103,16 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # were too narrow relative to the 120-min HGC time-span and
     # destabilised the variance-covariance matrix.
     # ---------------------------------------------------------------------
-    lclg       <- log(0.164)            ; label("Insulin-independent glucose clearance CLG (L/min)")                          # Hong 2013 Table I: CL_G = 0.164
+    lcl_glucose_insulin_independent       <- log(0.164)            ; label("Insulin-independent glucose clearance CLG (L/min)")                          # Hong 2013 Table I: CL_G = 0.164
     lclgi_hgc  <- log(0.0111)           ; label("Insulin-dependent glucose clearance for HGC CLGI_HGC (L/min/(mU/L))")        # Hong 2013 Table I: CL_GI_HGC = 0.0111
-    lvg        <- log(23.7)             ; label("Glucose volume of distribution VG (L)")                                       # Hong 2013 Table I: V_G = 23.7
+    lvc_glucose        <- log(23.7)             ; label("Glucose volume of distribution VG (L)")                                       # Hong 2013 Table I: V_G = 23.7
     lslope_secretion_phase2     <- log(0.000431)         ; label("Second-phase insulin-secretion slope gamma (mU/(min^2*(mg/L)))")             # Hong 2013 Table I: gamma = 0.000431
     lamplitude <- log(32.2)             ; label("Amplitude of the Gaussian first-phase insulin pulse (mU)")                    # Hong 2013 Table I: Amplitude = 32.2
-    lcli       <- log(1.54)             ; label("Insulin clearance CLI (L/min)")                                              # Hong 2013 Table I: CL_I = 1.54
-    lvi        <- fixed(log(6.09))      ; label("Insulin volume of distribution VI; Silber 2007 DIS_DIAB (L)")           # Hong 2013 Table I: V_I = 6.09 (FIXED, footnote a)
+    lcl_insulin       <- log(1.54)             ; label("Insulin clearance CLI (L/min)")                                              # Hong 2013 Table I: CL_I = 1.54
+    lvc_insulin        <- fixed(log(6.09))      ; label("Insulin volume of distribution VI; Silber 2007 DIS_DIAB (L)")           # Hong 2013 Table I: V_I = 6.09 (FIXED, footnote a)
     lke0_insulin       <- log(0.00291)          ; label("Insulin effect-compartment equilibration rate kIE (1/min)")                  # Hong 2013 Table I: k_IE = 0.00291
-    ltsec      <- fixed(log(3.54))      ; label("Time of peak first-phase insulin secretion Tsec; lit value (min)")  # Hong 2013 Results: Tsec FIXED at 3.54 (ref 16)
-    ltdur      <- fixed(log(1.76))      ; label("Width of the Gaussian first-phase pulse Tdur; lit value (min)")     # Hong 2013 Results: Tdur FIXED at 1.76 (ref 16)
+    ltpeak_insulin_phase1      <- fixed(log(3.54))      ; label("Time of peak first-phase insulin secretion Tsec; lit value (min)")  # Hong 2013 Results: Tsec FIXED at 3.54 (ref 16)
+    lsd_time_insulin_phase1      <- fixed(log(1.76))      ; label("Width of the Gaussian first-phase pulse Tdur; lit value (min)")     # Hong 2013 Results: Tdur FIXED at 1.76 (ref 16)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table I "Random effects model IIV"
@@ -122,11 +122,11 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # written below as the squared CV.
     # Hong 2013 fixed IIV to zero on Tsec, Tdur, gamma, and CLGI_HGC.
     # ---------------------------------------------------------------------
-    etalclg       ~ 0.0957^2    # CLG IIV 9.57% CV  -> var = 0.00916
-    etalvg        ~ 0.158^2     # VG  IIV 15.8% CV  -> var = 0.0250
+    etalcl_glucose_insulin_independent       ~ 0.0957^2    # CLG IIV 9.57% CV  -> var = 0.00916
+    etalvc_glucose        ~ 0.158^2     # VG  IIV 15.8% CV  -> var = 0.0250
     etalamplitude ~ 1.97^2      # Amplitude IIV 197% CV -> var = 3.88
-    etalcli       ~ 0.857^2     # CLI IIV 85.7% CV  -> var = 0.734
-    etalvi        ~ 0.776^2     # VI  IIV 77.6% CV  -> var = 0.602
+    etalcl_insulin       ~ 0.857^2     # CLI IIV 85.7% CV  -> var = 0.734
+    etalvc_insulin        ~ 0.776^2     # VI  IIV 77.6% CV  -> var = 0.602
     etalke0_insulin       ~ 0.902^2     # kIE IIV 90.2% CV  -> var = 0.814
 
     # ---------------------------------------------------------------------
@@ -161,22 +161,22 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # per record.
     oc1 <- (OCC == 1)
     oc2 <- (OCC == 2)
-    iov_clg <- oc1 * etaiov_clg_1 + oc2 * etaiov_clg_2
-    iov_vg  <- oc1 * etaiov_vg_1  + oc2 * etaiov_vg_2
+    iov_cl_glucose_insulin_independent <- oc1 * etaiov_clg_1 + oc2 * etaiov_clg_2
+    iov_vc_glucose  <- oc1 * etaiov_vg_1  + oc2 * etaiov_vg_2
 
     # Individual structural parameters. IIV-bearing parameters use the
     # standard mu-reference form `exp(lX + etalX)`; CLG and VG additionally
     # carry the per-occasion IOV term.
-    clg       <- exp(lclg       + etalclg + iov_clg)
+    cl_glucose_insulin_independent       <- exp(lcl_glucose_insulin_independent       + etalcl_glucose_insulin_independent + iov_cl_glucose_insulin_independent)
     clgi_hgc  <- exp(lclgi_hgc)
-    vg        <- exp(lvg        + etalvg + iov_vg)
+    vc_glucose        <- exp(lvc_glucose        + etalvc_glucose + iov_vc_glucose)
     slope_secretion_phase2     <- exp(lslope_secretion_phase2)
     amplitude <- exp(lamplitude + etalamplitude)
-    cli       <- exp(lcli       + etalcli)
-    vi        <- exp(lvi        + etalvi)
+    cl_insulin       <- exp(lcl_insulin       + etalcl_insulin)
+    vc_insulin        <- exp(lvc_insulin        + etalvc_insulin)
     ke0_insulin       <- exp(lke0_insulin       + etalke0_insulin)
-    tsec      <- exp(ltsec)
-    tdur      <- exp(ltdur)
+    tpeak_insulin_phase1      <- exp(ltpeak_insulin_phase1)
+    sd_time_insulin_phase1      <- exp(lsd_time_insulin_phase1)
 
     # Per-subject baseline glucose (mg/L) and insulin (mU/L) from the
     # covariate columns FPG (= GCss) and INS_BL (= ICss).
@@ -191,22 +191,22 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # ICss, so GP balances total elimination: GP = GCss*CLG +
     # CLGI_HGC*GCss*ICss (mg/min). The factor VG cancels because
     # CLG/VG*G_ss = CLG*GCss when G_ss = GCss*VG.
-    gp <- gcss * (clg + clgi_hgc * icss)
+    gp <- gcss * (cl_glucose_insulin_independent + clgi_hgc * icss)
 
     # Insulin-secretion components (paper Methods, "Model for
     # Hyperglycemia Glucose Clamp Test"). Baseline insulin secretion is
     # the steady-state product ICss*CLI. The first-phase Gaussian pulse
     # uses literature-fixed Tsec / Tdur; small epsilon avoids division
     # by zero when Tdur is at its lower bound.
-    ir_base  <- icss * cli
-    ir_first <- amplitude / (tdur * sqrt(2 * 3.14159265358979) + 1e-12) *
-                exp(-(t - tsec)^2 / (2 * tdur^2 + 1e-12))
+    ir_base  <- icss * cl_insulin
+    ir_first <- amplitude / (sd_time_insulin_phase1 * sqrt(2 * 3.14159265358979) + 1e-12) *
+                exp(-(t - tpeak_insulin_phase1)^2 / (2 * sd_time_insulin_phase1^2 + 1e-12))
 
     # Second-phase rate: gamma * t * elevation_above_baseline,
     # rectified at zero so the term vanishes whenever G/VG <= GCss
     # (matches the paper's "set to zero when the glucose concentration
     # was equal to GCss"). Glucose concentration is G/VG (mg/L).
-    glucose_conc <- glucose / vg
+    glucose_conc <- glucose / vc_glucose
     delta_g      <- glucose_conc - gcss
     ir_second    <- slope_secretion_phase2 * t * delta_g * (delta_g > 0)
 
@@ -218,22 +218,22 @@ Hong_2013_glucose_insulin_HGC <- function() {
     # the dataset (amt + rate columns on cmt = glucose); no infusion
     # term is hard-coded in the ODE so downstream users can supply any
     # GIR profile.
-    d/dt(glucose) <- gp - (clg / vg) * glucose - (clgi_hgc / vg) * glucose * effect
-    d/dt(insulin) <- ir_base + ir_first + ir_second - (cli / vi) * insulin
-    d/dt(effect)  <- ke0_insulin * (insulin / vi - effect)
+    d/dt(glucose) <- gp - (cl_glucose_insulin_independent / vc_glucose) * glucose - (clgi_hgc / vc_glucose) * glucose * effect
+    d/dt(insulin) <- ir_base + ir_first + ir_second - (cl_insulin / vc_insulin) * insulin
+    d/dt(effect)  <- ke0_insulin * (insulin / vc_insulin - effect)
 
     # Initial conditions at steady state. Glucose amount G_ss = GCss *
     # VG; insulin amount I_ss = ICss * VI; effect-compartment insulin
     # concentration ICE_ss = ICss.
-    glucose(0) <- gcss * vg
-    insulin(0) <- icss * vi
+    glucose(0) <- gcss * vc_glucose
+    insulin(0) <- icss * vc_insulin
     effect(0)  <- icss
 
     # Observation variables: glucose concentration (mg/L) and insulin
     # concentration (mU/L) in plasma. Convert glucose to mg/dL by
     # dividing by 10 in downstream analyses if desired.
     Gc <- glucose_conc
-    Ic <- insulin / vi
+    Ic <- insulin / vc_insulin
 
     Gc ~ lnorm(expSd_Gc)
     Ic ~ lnorm(expSd_Ic)

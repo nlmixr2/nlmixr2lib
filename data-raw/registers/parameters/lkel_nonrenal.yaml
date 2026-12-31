@@ -11,5 +11,10 @@ source_aliases:
 example_models: Liu_2020_cefepime.R
 notes: Ratified by the maintainers 2026-09-26 together with `lkel_renal`; see that
   entry.
+former_names:
+- name: lknr
+  now: lkel_nonrenal
+  models: 1
+  step: short-names
 gloss: canonical log-transformed non-renal elimination rate constant arm
 section: Log-transformed structural PK parameters

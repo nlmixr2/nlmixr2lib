@@ -32,5 +32,41 @@ former_names:
   now: lic50_feedback
   models: 1
   step: lgamma
+- name: lbg
+  now: lic50_il10
+  models: 2
+  step: short-names
+- name: lc50g
+  now: lic50_growth
+  models: 1
+  step: short-names
+- name: lk50p
+  now: lic50_growth_prolif
+  models: 2
+  step: short-names
+- name: lkdn
+  now: lic50_bacteria_neutrophil_killing
+  models: 1
+  step: short-names
+- name: lkrho
+  now: lic50_infected_refractory_reversion
+  models: 1
+  step: short-names
+- name: lm50
+  now: lic50_adsorption_macrophage
+  models: 1
+  step: short-names
+- name: lp_ns
+  now: lic50_self_renewal_csc
+  models: 1
+  step: short-names
+- name: lpn50
+  now: lic50_phagocytosed_per_neutrophil
+  models: 3
+  step: short-names
+- name: lte50
+  now: lic50_engagement_grp
+  models: 2
+  step: short-names
 gloss: canonical log-transformed half-maximal inhibitory concentration
 section: Paper-named mechanistic parameters

@@ -168,13 +168,11 @@ McNally_2021_dphp_pbpk <- function() {
   paper_specific_parameters <- c(
     "bellyperm",
     "bellypermlymph",
-    "cae",
+    "pow_cardiac_output",
     "dphp_gut_half_life",
     "dphp_half_life",
     "drinktime",
     "f_vascularized",
-    "fb_dphp",
-    "fb_mphp",
     "giperm1",
     "giperm2",
     "gipermlymph",
@@ -186,7 +184,6 @@ McNally_2021_dphp_pbpk <- function() {
     "lymphswitch",
     "microsome_prot",
     "mphp_half_life",
-    "mpy",
     "mpygu",
     "mwmphp",
     "mwmphpcx",
@@ -231,7 +228,7 @@ McNally_2021_dphp_pbpk <- function() {
     # Cardiac output and fractional tissue volumes / blood flows
     # (MCSim code; see Table 3 for the documented distributions)
     # =====================================================================
-    cae <- fixed(0.75)
+    pow_cardiac_output <- fixed(0.75)
     label("Cardiac allometric exponent (unitless)") # MCSim CAE
     qcc <- fixed(11.22)
     label("Cardiac allometric constant; L/h/kg^CAE (not stated)") # MCSim QCC
@@ -314,7 +311,7 @@ McNally_2021_dphp_pbpk <- function() {
     # =====================================================================
     # Microsomal metabolism inputs (MCSim code; half-lives Table 4 calibrated)
     # =====================================================================
-    mpy <- fixed(34)
+    mppgl <- fixed(34)
     label("Hepatic microsomal protein yield; per g liver (mg/g)") # Table 3 / MCSim MPY
     mpygu <- fixed(3.9)
     label("Gut microsomal protein yield, per gram of gut (mg/g)") # Table 3 / MCSim MPYgu
@@ -405,7 +402,7 @@ McNally_2021_dphp_pbpk <- function() {
     # (MCSim Initialize block). Blood is 55% plasma / 45% red blood cells.
     # =====================================================================
     BW <- WT
-    BWc <- BW^cae
+    BWc <- BW^pow_cardiac_output
     VplasC <- 0.55 * fvol_blood
     HEME <- 1 - VplasC / fvol_blood
     VRBC <- HEME * fvol_blood
@@ -457,9 +454,9 @@ McNally_2021_dphp_pbpk <- function() {
     # =====================================================================
     # In vivo intrinsic clearances (L/h), scaled from in vitro half-lives
     # =====================================================================
-    ClintDPHP <- (0.693 / dphp_half_life) * (incub_vol / microsome_prot) * mpy * Vli * 60
+    ClintDPHP <- (0.693 / dphp_half_life) * (incub_vol / microsome_prot) * mppgl * Vli * 60
     ClintDPHPgu <- (0.693 / dphp_gut_half_life) * (incub_vol / microsome_prot) * mpygu * Vgu * 60
-    ClintMPHP <- (0.693 / mphp_half_life) * (incub_vol / microsome_prot) * mpy * Vli * 60
+    ClintMPHP <- (0.693 / mphp_half_life) * (incub_vol / microsome_prot) * mppgl * Vli * 60
 
     # =====================================================================
     # Enterohepatic bile-transit delays (DDE; solve with method='dop853')

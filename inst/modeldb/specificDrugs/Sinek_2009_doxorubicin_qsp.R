@@ -29,9 +29,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     "k_repair_dna_bound",
     "k_dna_bound_cytosol",
     "nutrient",
-    "sm",
-    "sv",
-    "texp",
+    "conc_medium_exposure",
     "k_medium_cytosol",
     "k_cytosol_medium",
     "k_cytosol_dna_bound",
@@ -113,7 +111,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     label("Lysosomal sequestration rate k24 (1/min)")
     k_lysosome_cytosol <- fixed(0.07) # Table 1 'Lysosomal release' k42 Dox = 0.07 min^-1 (k24/k42 = 142.9 gives DNA-bound:lysosomal ~3)
     label("Lysosomal release rate k42 (1/min)")
-    sm <- fixed(1.00) # Table 1 'Drug-DNA capacity' sm Dox = 1.00 fmole/cell (Tarasiuk 1989 factor-corrected binding sites)
+    bmax_dna <- fixed(1.00) # Table 1 'Drug-DNA capacity' sm Dox = 1.00 fmole/cell (Tarasiuk 1989 factor-corrected binding sites)
     label("DNA saturation capacity sm (fmol/cell)")
     vcell <- fixed(520) # Table 1 'Cell volume' Vc = 520 fL/cell (sphere, 10 um diameter)
     label("Cell volume Vc (fL/cell)")
@@ -125,9 +123,9 @@ Sinek_2009_doxorubicin_qsp <- function() {
     label("Nutrient-effect exponent p (unitless)")
     # Experimental inputs (imposed exposure conditions); override per simulation
     # via rxSolve(params=). Defaults reproduce the monolayer IC50 reference.
-    sv <- fixed(0.175) # extracellular/medium concentration during exposure (uM); default = reported IC50,mono (Table 2, Dox 0.175 uM)
+    conc_medium_exposure <- fixed(0.175) # extracellular/medium concentration during exposure (uM); default = reported IC50,mono (Table 2, Dox 0.175 uM)
     label("Extracellular (medium) drug concentration during exposure sv (uM)")
-    texp <- fixed(120) # exposure duration (min); 2 h bolus then washout (Section 3.2)
+    t_exposure_end <- fixed(120) # exposure duration (min); 2 h bolus then washout (Section 3.2)
     label("Exposure duration texp (min)")
     nutrient <- fixed(1.0) # local nutrient fraction n (0-1), normalized to intravascular level; 1 = plentiful (monolayer)
     label("Local nutrient fraction n (fraction)")
@@ -137,7 +135,7 @@ Sinek_2009_doxorubicin_qsp <- function() {
     # Extracellular (medium) drug concentration s1 (uM), held constant at sv
     # during the exposure window and zero afterwards (monolayer / 'modified
     # Eqs. (2)' form, where the extracellular ODE is dropped and s1 is fixed).
-    s1 <- sv * (t < texp)
+    s1 <- conc_medium_exposure * (t < t_exposure_end)
 
     # Convert extracellular concentration (uM = umol/L) to an intracellular
     # amount rate (fmole/cell): multiply by the cell volume. Vc[fL] * 1e-6 =
@@ -152,8 +150,8 @@ Sinek_2009_doxorubicin_qsp <- function() {
     # compartments). s2 = cytosolic, s3 = DNA-bound (saturable, capacity sm),
     # s4 = lysosomally sequestered drug.
     d/dt(cytosol) <- uptake - k_cytosol_medium * cytosol + k_dna_bound_cytosol * dna_bound -
-      k_cytosol_dna_bound * cytosol * (1 - dna_bound / sm) + k_lysosome_cytosol * lysosome - k_cytosol_lysosome * cytosol
-    d/dt(dna_bound) <- k_cytosol_dna_bound * cytosol * (1 - dna_bound / sm) - k_dna_bound_cytosol * dna_bound - k_repair_dna_bound * dna_bound
+      k_cytosol_dna_bound * cytosol * (1 - dna_bound / bmax_dna) + k_lysosome_cytosol * lysosome - k_cytosol_lysosome * cytosol
+    d/dt(dna_bound) <- k_cytosol_dna_bound * cytosol * (1 - dna_bound / bmax_dna) - k_dna_bound_cytosol * dna_bound - k_repair_dna_bound * dna_bound
     d/dt(lysosome) <- k_cytosol_lysosome * cytosol - k_lysosome_cytosol * lysosome
 
     # DNA-bound drug-time product x (AUC of DNA-bound drug, fmole*min); drives

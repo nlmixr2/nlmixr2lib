@@ -78,11 +78,11 @@ as supplement S1 and are used for the virtual cohort below.
 | `lvc` (V1) | 0.278 L/kg LBMc | Table 2 |
 | `lq` (CL12) | 9.96 L/h (fixed) | Table 2 |
 | `lvp` (V2) | 0.686 L/kg LBMc | Table 2 |
-| `ledia` (Eec) | 0.212 | Table 2 |
+| `lf_extraction_dialyser` (Eec) | 0.212 | Table 2 |
 | `etalcl_nonrenal` | SD 0.271 L/h, omega^2 = log(1 + (0.271/0.473)^2) = 0.2839 | Table 2 |
 | `etalvc` | SD 0.092, omega^2 = 0.1039 | Table 2 |
 | `etalvp` | SD 0.335, omega^2 = 0.2139 | Table 2 |
-| `etaledia` | SD 0.069, omega^2 = 0.1007 | Table 2 |
+| `etalf_extraction_dialyser` | SD 0.069, omega^2 = 0.1007 | Table 2 |
 | `addSd`, `propSd`, `quadSd` | 1.3842, 0.0626, 0.0018 (fixed) | Methods, Vancomycin assay: `SD = 1.3842 + 0.0626 C + 0.0018 C^2` |
 | CLcr and Qec units mL/min, converted to L/h by 0.06 | -- | Table 1 (CLcr in mL/min); Tables 3-4 (Qec in mL/min) |
 

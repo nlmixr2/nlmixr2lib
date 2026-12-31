@@ -141,7 +141,7 @@ burnin_ev$CP_EIDD_NGML <- 0
 
 burnin <- rxode2::rxSolve(
   mod, burnin_ev,
-  params = c(hvi = 0), atol = 1e-8, rtol = 1e-8
+  params = c(flag_viral_infection = 0), atol = 1e-8, rtol = 1e-8
 )
 
 state_names <- mod$state
@@ -150,9 +150,9 @@ names(baseline) <- state_names
 baseline["vpeaked"] <- 0
 
 infection_params <- c(
-  hvi  = 1,
-  hat1 = unname(baseline["AT1"]),
-  hat2 = unname(baseline["AT2"])
+  flag_viral_infection  = 1,
+  rbase_at1 = unname(baseline["AT1"]),
+  rbase_at2 = unname(baseline["AT2"])
 )
 ```
 
@@ -205,7 +205,7 @@ perturb <- function(state, factor) {
   init[state] <- init[state] * factor
   s <- rxode2::rxSolve(
     mod, burnin_ev[burnin_ev$time <= 120 * day, , drop = FALSE],
-    params = c(hvi = 0), inits = init, atol = 1e-8, rtol = 1e-8
+    params = c(flag_viral_infection = 0), inits = init, atol = 1e-8, rtol = 1e-8
   )
   tibble::tibble(
     time   = s$time / day,

@@ -64,9 +64,9 @@ below collects them in one place for review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `logitflung` (logit F_Lung) | log(0.16 / 0.84) | Weber 2015 Table I: F_Lung = 0.16 (FP Diskus reference) |
-| `logitfc` (logit F_C) | log(0.5 / 0.5) = 0 | Weber 2015 Table I: F_C = 0.50 |
+| `logitf_dose_central_lung` (logit F_C) | log(0.5 / 0.5) = 0 | Weber 2015 Table I: F_C = 0.50 |
 | `lk_dissolution_lung` (log k_diss) | log(0.189) | Weber 2015 Table I: k_diss = 0.189 1/h |
-| `lkmuc` (log k_muc) | log(0.938) | Weber 2015 Table I: k_muc = 0.938 1/h |
+| `lkel_mucociliary` (log k_muc) | log(0.938) | Weber 2015 Table I: k_muc = 0.938 1/h |
 | `lkpulc` (log k_pul,C) | log(10) | Weber 2015 Table I: k_pul,C = 10 1/h |
 | `lkpulp` (log k_pul,P) | log(20) | Weber 2015 Table I: k_pul,P = 20 1/h |
 | `lcl` (log CL) | log(73) | Weber 2015 Table I: CL = 73 L/h |
@@ -361,7 +361,7 @@ knitr::kable(
   per-record occasion column in every downstream event table, which
   fragments the model file's interface. Users replicating Weber 2015
   series-by-series should multiplex `etalogitflung`,
-  `etalogitfc`, and `etalkmuc` by an explicit occasion column (cf.
+  `etalogitf_dose_central_lung`, and `etalkel_mucociliary` by an explicit occasion column (cf.
   `Wilkins_2008_rifampicin` for the IOV pattern). This is the same
   trade-off the `Ting_2014_tobramycin_inhaled` model file makes for
   CL/F IOV (see that model's vignette).
@@ -381,7 +381,7 @@ knitr::kable(
   back-transformed SD is ~ 0.074, CV ~ 15%). The qualitative
   bioequivalence-power results are robust to this approximation;
   users replicating the exact Weber 2015 Series 1 pass rates should
-  re-derive `etalogitflung` and `etalogitfc` to match their preferred
+  re-derive `etalogitflung` and `etalogitf_dose_central_lung` to match their preferred
   back-transformed CV target.
 - **Two-compartment body parameterisation in rate-constant form.**
   Weber 2015 Table I parameterises the body 2-compartment with k12

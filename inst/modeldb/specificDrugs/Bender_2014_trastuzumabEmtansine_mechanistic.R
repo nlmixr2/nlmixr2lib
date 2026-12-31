@@ -180,7 +180,7 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
     notes = "NONMEM 7.2, FOCE-INTER; residual error additive on log-transformed concentrations. CL_TT is a fit parameter composed of CL_in_vivo (in vivo antibody clearance) and k_plasma * V1 (plasma degradation, constrained by in vitro plasma stability data). In the in vivo ODE the sum CL_in_vivo/V1 + k_plasma reduces to CL_TT/V1, so this model uses CL_TT directly; k_plasma is retained as a reported parameter because it is needed to simulate the in vitro plasma-stability experiments (set CL_in_vivo = CL_TT - k_plasma * V1 and zero the distributional clearances)."
   )
 
-  paper_specific_parameters <- c("lkdec1", "lkdec2", "lkplasma", "lkhi")
+  paper_specific_parameters <- c("lkdec1", "lkdec2", "lkplasma")
 
   ini({
     # Structural parameters - cynomolgus monkey (default ini values)
@@ -193,7 +193,7 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
     lvp      <- log(0.0572);  label("Peripheral volume 1 shared by all DAR species (L)") # Bender 2014 Table II, cyno: 57.2 mL
     lq2     <- log(0.0812);  label("Distributional clearance to peripheral2 (L/day)") # Bender 2014 Table II, cyno: 81.2 mL/day
     lvp2     <- log(0.127);   label("Peripheral volume 2 shared by all DAR species (L)") # Bender 2014 Table II, cyno: 127 mL
-    lkhi     <- log(0.341);   label("Shared upper-chain deconjugation rate k_7->6 = k_6->5 = k_5->4 = k_4->3 = k_3->2 (1/day)") # Bender 2014 Table II, cyno: 0.341 /day
+    lkdec_dar3_to_dar7     <- log(0.341);   label("Shared upper-chain deconjugation rate k_7->6 = k_6->5 = k_5->4 = k_4->3 = k_3->2 (1/day)") # Bender 2014 Table II, cyno: 0.341 /day
     lkdec2     <- log(0.255);   label("DAR2 deconjugation rate constant k_2->1 (1/day)")       # Bender 2014 Table II, cyno: 0.255 /day
     lkdec1     <- log(0.0939);  label("DAR1 deconjugation rate constant k_1->0 (1/day)")       # Bender 2014 Table II, cyno: 0.0939 /day
 
@@ -216,7 +216,7 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
     vp      <- exp(lvp + etalvp)
     q2     <- exp(lq2)
     vp2     <- exp(lvp2)
-    khi     <- exp(lkhi)
+    kdec_dar3_to_dar7     <- exp(lkdec_dar3_to_dar7)
     kdec2     <- exp(lkdec2)
     kdec1     <- exp(lkdec1)
 
@@ -234,39 +234,39 @@ Bender_2014_trastuzumabEmtansine_mechanistic <- function() {
     k31d <- q2 / vp2
 
     # DAR7: no incoming deconjugation (no DAR8)
-    d/dt(dar7_central)     <- -kel * dar7_central - khi * dar7_central -
+    d/dt(dar7_central)     <- -kel * dar7_central - kdec_dar3_to_dar7 * dar7_central -
                                k12 * dar7_central + k21d * dar7_peripheral1 -
                                k13 * dar7_central + k31d * dar7_peripheral2
     d/dt(dar7_peripheral1) <-  k12 * dar7_central - k21d * dar7_peripheral1
     d/dt(dar7_peripheral2) <-  k13 * dar7_central - k31d * dar7_peripheral2
 
     # DAR6..DAR3: upper chain, shared rate khi both outgoing and incoming
-    d/dt(dar6_central)     <-  khi * dar7_central - kel * dar6_central - khi * dar6_central -
+    d/dt(dar6_central)     <-  kdec_dar3_to_dar7 * dar7_central - kel * dar6_central - kdec_dar3_to_dar7 * dar6_central -
                                k12 * dar6_central + k21d * dar6_peripheral1 -
                                k13 * dar6_central + k31d * dar6_peripheral2
     d/dt(dar6_peripheral1) <-  k12 * dar6_central - k21d * dar6_peripheral1
     d/dt(dar6_peripheral2) <-  k13 * dar6_central - k31d * dar6_peripheral2
 
-    d/dt(dar5_central)     <-  khi * dar6_central - kel * dar5_central - khi * dar5_central -
+    d/dt(dar5_central)     <-  kdec_dar3_to_dar7 * dar6_central - kel * dar5_central - kdec_dar3_to_dar7 * dar5_central -
                                k12 * dar5_central + k21d * dar5_peripheral1 -
                                k13 * dar5_central + k31d * dar5_peripheral2
     d/dt(dar5_peripheral1) <-  k12 * dar5_central - k21d * dar5_peripheral1
     d/dt(dar5_peripheral2) <-  k13 * dar5_central - k31d * dar5_peripheral2
 
-    d/dt(dar4_central)     <-  khi * dar5_central - kel * dar4_central - khi * dar4_central -
+    d/dt(dar4_central)     <-  kdec_dar3_to_dar7 * dar5_central - kel * dar4_central - kdec_dar3_to_dar7 * dar4_central -
                                k12 * dar4_central + k21d * dar4_peripheral1 -
                                k13 * dar4_central + k31d * dar4_peripheral2
     d/dt(dar4_peripheral1) <-  k12 * dar4_central - k21d * dar4_peripheral1
     d/dt(dar4_peripheral2) <-  k13 * dar4_central - k31d * dar4_peripheral2
 
-    d/dt(dar3_central)     <-  khi * dar4_central - kel * dar3_central - khi * dar3_central -
+    d/dt(dar3_central)     <-  kdec_dar3_to_dar7 * dar4_central - kel * dar3_central - kdec_dar3_to_dar7 * dar3_central -
                                k12 * dar3_central + k21d * dar3_peripheral1 -
                                k13 * dar3_central + k31d * dar3_peripheral2
     d/dt(dar3_peripheral1) <-  k12 * dar3_central - k21d * dar3_peripheral1
     d/dt(dar3_peripheral2) <-  k13 * dar3_central - k31d * dar3_peripheral2
 
     # DAR2: receives from DAR3 at khi, loses to DAR1 at k21
-    d/dt(dar2_central)     <-  khi * dar3_central - kel * dar2_central - kdec2 * dar2_central -
+    d/dt(dar2_central)     <-  kdec_dar3_to_dar7 * dar3_central - kel * dar2_central - kdec2 * dar2_central -
                                k12 * dar2_central + k21d * dar2_peripheral1 -
                                k13 * dar2_central + k31d * dar2_peripheral2
     d/dt(dar2_peripheral1) <-  k12 * dar2_central - k21d * dar2_peripheral1

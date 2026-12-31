@@ -158,7 +158,7 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     lkm_apical           <- fixed(log(20.1));   label("Michaelis constant, apical transporters (mg/L)")              # PreGHumanPBPK Km_apical = 20.1; matches Table S7 human
     lrafbaso             <- fixed(log(1));      label("Relative activity factor, basolateral transporters (unitless)")  # PreGHumanPBPK RAFbaso = 1; matches Table S7 human
     lrafapi              <- fixed(log(0.001));  label("Relative activity factor, apical transporters (unitless)")       # PreGHumanPBPK RAFapi = 0.001; matches Table S7 human
-    lkdif                <- fixed(log(1.46e-6)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # PreGHumanPBPK Kdif = 1.46e-06 (allometric check gives 7.92e-06)
+    lps_dif_proximal_tubule                <- fixed(log(1.46e-6)); label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # PreGHumanPBPK Kdif = 1.46e-06 (allometric check gives 7.92e-06)
     lk_ptc_plasma             <- fixed(log(0.821));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # PreGHumanPBPK KeffluxC = 0.821 = 5.600 * 0.146637, allometric check exact
 
     # Residual error placeholder: the paper reports no residual-error
@@ -190,7 +190,7 @@ Zhang_2024_f53b_human_prepregnancy_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
+    Kdif      <- exp(lps_dif_proximal_tubule)
     KeffluxC  <- exp(lk_ptc_plasma)
 
     # =====================================================================

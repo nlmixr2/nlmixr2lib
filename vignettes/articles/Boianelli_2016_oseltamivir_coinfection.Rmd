@@ -75,7 +75,7 @@ and is taken from the upstream Smith et al. 2013 Table 1.
 | `slope_virus_popmax` (carrying-capacity increase) | 1.2e-8 | Table 1 |
 | `imax_virus_phagocytosis` (phagocytosis decrease) | 0.87 | Table 1 |
 | `a` (bacterial feedback) | 1.2e-3 | Table 1 |
-| `m` (bacterial growth) | 27 /day | Table 1 |
+| `kgrow_bacteria` (bacterial growth) | 27 /day | Table 1 |
 | `KB` (Sp carrying capacity) | 2.3e8 | Table 1 |
 | `KPV` (half-saturation) | 1.8e3 | Table 1 |
 | `gammaM` (phagocytosis rate) | 1.35e-4 | Table 1 |
@@ -241,11 +241,11 @@ subjects per arm for the 75 mg twice-daily curative regimen.
 set.seed(20160601)
 
 sampled <- c("lka", "lkf", "lkel_oselcarb", "lkinfect", "lk_eclipse_infected", "lkdeath_infected", "lp", "lkel_virus", "lkkill_infected_bacteria",
-             "lf_virus_resistant", "lslope_virus_popmax", "limax_virus_phagocytosis", "lfeedback_bacteria_virus", "lm", "lpopmax", "lic50_virus_phagocytosis", "lgammaM",
+             "lf_virus_resistant", "lslope_virus_popmax", "limax_virus_phagocytosis", "lfeedback_bacteria_virus", "lkgrow_bacteria", "lpopmax", "lic50_virus_phagocytosis", "lgammaM",
              "n_phago", "z_feedback")
 med <- c(lka = 1.01 * 24, lkf = 0.684 * 24, lkel_oselcarb = 0.136 * 24, lkinfect = 2.8e-6,
          lk_eclipse_infected = 4.0, lkdeath_infected = 0.89, lp = 25.1, lkel_virus = 28.4, lkkill_infected_bacteria = 5.2e-10,
-         lf_virus_resistant = 2e-6, lslope_virus_popmax = 1.2e-8, limax_virus_phagocytosis = 0.87, lfeedback_bacteria_virus = 1.2e-3, lm = 27,
+         lf_virus_resistant = 2e-6, lslope_virus_popmax = 1.2e-8, limax_virus_phagocytosis = 0.87, lfeedback_bacteria_virus = 1.2e-3, lkgrow_bacteria = 27,
          lpopmax = 2.3e8, lic50_virus_phagocytosis = 1.8e3, lgammaM = 1.35e-4, n_phago = 5.0,
          z_feedback = 0.5)
 

@@ -409,8 +409,6 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
 
   paper_specific_parameters <- c(
     "isv_cv_bronchodilator",
-    "dps",
-    "pmx",
     "lonset_ai",
     "onset_qdba",
     "onset_qdac",
@@ -470,8 +468,8 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # ==================================================================
 
     rbase <- 1.06908 ; label("Typical baseline FEV1 at the reference covariate values (L)")   # Table S3 'Typical baseline FEV1 (L)' = 1.07 (RSE 0.3%); $THETA (1.) = 1.06908
-    dps  <- 0.03432 ; label("Typical disease-progression slope, a DECLINE in FEV1 (L/year)") # Table S3 'Disease progression slope (L/year)' = 0.0343 (RSE 7.5%); $THETA (2.) = 0.03432; enters with a minus sign, so a positive value is a decline
-    pmx  <- -0.00588548 ; label("Immediate placebo effect, constant for t > 0 (L)")          # Table S3 'Immediate placebo effect (L)' = -0.00589 (RSE 35.0%); $THETA (3.) = -0.00588548
+    slope_decline_fev1  <- 0.03432 ; label("Typical disease-progression slope, a DECLINE in FEV1 (L/year)") # Table S3 'Disease progression slope (L/year)' = 0.0343 (RSE 7.5%); $THETA (2.) = 0.03432; enters with a minus sign, so a positive value is a decline
+    emax_placebo  <- -0.00588548 ; label("Immediate placebo effect, constant for t > 0 (L)")          # Table S3 'Immediate placebo effect (L)' = -0.00589 (RSE 35.0%); $THETA (3.) = -0.00588548
 
     # The placebo TIME COURSE was linearized away: the published
     # aggregated-data model had a mixture of an Emax(t) onset and an immediate
@@ -555,7 +553,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     # combined model; the source keeps them in the control stream fixed to zero.
     cov_gold_lo_rbase <- fixed(0) ; label("Second GOLD slope on baseline below stage 3; fractional per stage (unitless)") # $THETA (64) '0 FIX ; B_FLCOPD1'; the hockey stick was linearized away, Section 2.3.1
     cov_gold_hi_rbase <- fixed(0) ; label("Second GOLD slope on baseline above stage 3; fractional per stage (unitless)") # $THETA (65) '0 FIX ; B_FLCOPD2'; as above
-    cov_gold_dps     <- fixed(0) ; label("GOLD slope on the disease-progression slope; fractional per stage (unitless)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
+    cov_gold_slope_decline_fev1     <- fixed(0) ; label("GOLD slope on the disease-progression slope; fractional per stage (unitless)") # $THETA (67) '0 FIX ; DPSFL_COPD'; dropped as redundant once baseline drives disease progression
 
     # ---- Covariate effects of the predicted baseline on drug effects ------
     # Linearized from the published aggregated-data model's step function at a
@@ -613,7 +611,7 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
 
     # Subject-level effects, active on individual-patient records only.
     etarbase        ~ fixed(1)       # $OMEGA (8.) 'BLOCK(1) 1 FIX ; IIV.Baseline.A1 IPD'; the actual scale is cv_base = 0.236954
-    etadps         ~ 0.0607811      # $OMEGA (25.) '0.0607811 ; IIV DPS'; Table S3 'IIV variance of disease progression slope of IPD' = 0.0608 (RSE 6.3%)
+    etaslope_decline_fev1         ~ 0.0607811      # $OMEGA (25.) '0.0607811 ; IIV DPS'; Table S3 'IIV variance of disease progression slope of IPD' = 0.0608 (RSE 6.3%)
     etaeffref_vil  ~ fixed(0)       # $OMEGA (26.) '0 FIX ; IIV VIL eff'; estimated to zero in the combined model, unlike the 0.00698 of the individual-patient-only model
     etapowSd_fev1  ~ 0.128503       # $OMEGA (7.) '0.128503 ; Eta.on.eps for IPD'; Table S3 'IIV variance of residual error of IPD' = 0.129 (RSE 4.7%)
 
@@ -749,15 +747,15 @@ Yang_2026_copd_fev1_adipd_mbma <- function() {
     #    to 1.2 L, with a log-normal study-level effect and an additive
     #    subject-level effect on individual records only.
     # ==================================================================
-    dps_i <- dps * b / 1.2 * exp(eta_study_dps * exp(lisv_cv_dps)) *
-      (1 + cov_gold_dps * (gold_use - 3)) +
-      (1 - DTYPE_AGGREGATED) * etadps
+    dps_i <- slope_decline_fev1 * b / 1.2 * exp(eta_study_dps * exp(lisv_cv_dps)) *
+      (1 + cov_gold_slope_decline_fev1 * (gold_use - 3)) +
+      (1 - DTYPE_AGGREGATED) * etaslope_decline_fev1
     dp <- dps_i * t / 52
 
     # ==================================================================
     # 4. Placebo -- an immediate constant for t > 0
     # ==================================================================
-    plac <- (pmx + eta_study_pmx) * (t > 0)
+    plac <- (emax_placebo + eta_study_pmx) * (t > 0)
 
     # ==================================================================
     # 5. Effect-onset time courses

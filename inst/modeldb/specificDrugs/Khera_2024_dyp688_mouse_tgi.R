@@ -96,7 +96,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     notes = "Khera 2024 Methods 'Preclinical in vivo study design' and Results 'PK-TGI modeling of mouse tumors'. Groups of 4-6 animals randomised at mean tumour volumes of approximately 150-400 mm^3. Vehicle-only Gompertz fit: 13 animals, 110 tumour-volume observations; PK-TGI fit: 24 animals, 616 observations, 71 doses (Supplementary Material Monolix output). Flat, unmeasurable tumours at 3 and 6 mg/kg were censored as BLOQ."
   )
 
-  paper_specific_parameters <- c("f_inactive_adc", "xfr")
+  paper_specific_parameters <- c("f_inactive_adc", "f_dar0_inactive_adc")
 
   ini({
     # PK layer: values held constant in the PK-TGI Monolix run (Supplement
@@ -115,7 +115,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     label("Plasma volume of distribution Vc (mL)") # Supplement PK-TGI Monolix output Vc_pop = 1.53 (no SE); Table 1
     f_inactive_adc <- fixed(0.027)
     label("Fraction of inactive ADC in the dose fr (fraction)") # Supplement PK-TGI Monolix output fr_pop = 0.027 (no SE); Table 1
-    xfr <- fixed(0.99)
+    f_dar0_inactive_adc <- fixed(0.99)
     label("Fraction of the inactive dose fraction carried as ADC with no active payload xfr (fraction)") # Supplement PK-TGI Monolix output xfr_pop = 0.99 (no SE)
 
     # Tumour growth (Gompertz), from the vehicle-only fit and held constant
@@ -181,8 +181,8 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
 
     f(dar2_central) <- 1 - f_inactive_adc
-    f(dar1_central) <- (1 - xfr) * f_inactive_adc
-    f(dar0_central) <- xfr * f_inactive_adc
+    f(dar1_central) <- (1 - f_dar0_inactive_adc) * f_inactive_adc
+    f(dar0_central) <- f_dar0_inactive_adc * f_inactive_adc
 
     # Conjugated active payload in plasma, nM (EXPOSURE = Active_P =
     # 2 * ADC_2P_C / Vc + ADC_1P_C / Vc; states in nmol, vc in mL).

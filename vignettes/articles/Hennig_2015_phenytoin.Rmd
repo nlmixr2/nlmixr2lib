@@ -71,17 +71,17 @@ table below collects the same information in one place for review.
 | `lvc` (V2, L/70 kg) | 447 | Table 2 final-model column |
 | `lvp` (V3, L/70 kg, fixed) | 2.8 | Table 2 final-model column; equal to plasma albumin volume in 70 kg adult |
 | `lka` (Ka, 1/h, fixed) | 0.225 | Methods p359 (sensitivity analysis) and Table 2 |
-| `lpub` (PUB, dimensionless) | 8.23 | Table 2 final-model column |
-| `lteq` (Teq, h, fixed) | 1.1e-4 (= 0.4 s) | Methods p358 |
+| `lratio_bound_unbound` (PUB, dimensionless) | 8.23 | Table 2 final-model column |
+| `lthalf_binding_equilibration` (Teq, h, fixed) | 1.1e-4 (= 0.4 s) | Methods p358 |
 | `logitfdepot` (logit F) | logit(0.63) | Table 2 final-model column (F = 63 percent) |
 | `cov_wt_cl` (allometric exponent on CL) | 0.75 (fixed) | Methods p357 / final equations p360 |
 | `cov_wt_vc` (allometric exponent on V2) | 1 (fixed) | Final equations p360 |
 | `cov_wt_vp` (allometric exponent on V3) | 1 (fixed) | Final equations p360 |
-| `cov_alb_pub` (slope of PUB on (ALB - 35)) | 0.00737 per g/L | Table 2 and equation p360 |
+| `cov_alb_ratio_bound_unbound` (slope of PUB on (ALB - 35)) | 0.00737 per g/L | Table 2 and equation p360 |
 | `etalcl` (omega^2 IIV CL) | 0.2275 | Table 2 IIV CL = 47.7 percent CV |
 | `etalvc` (omega^2 IIV V2) | 0.7174 | Table 2 IIV V2 = 84.7 percent CV |
 | `etalka` (omega^2 IIV ka) | 3.27 | Table 2 IIV ka = 180.8 percent CV |
-| `etalpub` (omega^2 IIV PUB) | 0.0098 | Table 2 IIV PUB = 9.9 percent CV |
+| `etalratio_bound_unbound` (omega^2 IIV PUB) | 0.0098 | Table 2 IIV PUB = 9.9 percent CV |
 | `etalogitfdepot` (omega^2 logit-F) | 3.30 | NONMEM run186 OMEGA(3,3); Table 2 effective IIV F = 87.7 percent CV via the propagation `IIV_F (CV) ~ sqrt(F * (1 - F)) * omega_F * 100` |
 | `propSd_Cc` (proportional residual SD on Cc) | 0.221 | sqrt(0.136^2 + 0.174^2): assay error PHYu 13.6 percent + common prop 17.4 percent (Table 2) |
 | `propSd_Cb` (proportional residual SD on Cb) | 0.202 | sqrt(0.103^2 + 0.174^2): assay error PHYb 10.3 percent + common prop 17.4 percent (Table 2) |

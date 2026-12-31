@@ -99,7 +99,7 @@ Luu_2001_d4_rat <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkso", "lkwi", "lkwo", "lvweak", "lvstrong", "lqf2qf1", "lvf2vf1", "fwb0", "DOSE")
+  paper_specific_parameters <- c("lvweak", "lvstrong", "lqf2qf1", "lvf2vf1", "f_dose_blood_weakly_bound", "dose_d4")
 
   ini({
     # -------------------------------------------------------------------
@@ -120,9 +120,9 @@ Luu_2001_d4_rat <- function() {
     lkel <- fixed(log(9)); label("Hepatic metabolism rate constant (1/h)") # Table 3 'kel' SD-rat = 9 /h
 
     lkon_plasma_protein <- fixed(log(0.4)); label("Forward rate constant, strong plasma protein binding (1/h)") # Table 3 'ksi' = 0.4 /h
-    lkso <- fixed(log(0.07)); label("Reverse rate constant, strong plasma protein binding (1/h)") # Table 3 'kso' = 0.07 /h
-    lkwi <- fixed(log(0.2)); label("Forward rate constant, weak plasma protein binding (1/h)") # Table 3 'kwi' = 0.2 /h
-    lkwo <- fixed(log(1.0)); label("Reverse rate constant, weak plasma protein binding (1/h)") # Table 3 'kwo' = 1.0 /h
+    lkoff_plasma_protein <- fixed(log(0.07)); label("Reverse rate constant, strong plasma protein binding (1/h)") # Table 3 'kso' = 0.07 /h
+    lkon_plasma_protein_weak <- fixed(log(0.2)); label("Forward rate constant, weak plasma protein binding (1/h)") # Table 3 'kwi' = 0.2 /h
+    lkoff_plasma_protein_weak <- fixed(log(1.0)); label("Reverse rate constant, weak plasma protein binding (1/h)") # Table 3 'kwo' = 1.0 /h
 
     lvweak <- fixed(log(1.0)); label("Volume of weakly-bound plasma lipoprotein pool (mL)") # Table 3 'Vweak' rat = 1.0 mL
     lvstrong <- fixed(log(1.0)); label("Volume of strongly-bound plasma lipoprotein pool (mL)") # Table 3 'Vstrong' rat = 1.0 mL
@@ -130,10 +130,10 @@ Luu_2001_d4_rat <- function() {
     lqf2qf1 <- fixed(log(0.059)); label("Deep-fat exchange flow as a fraction of fat blood flow; Qf2/Qf1 (fraction)") # Table 3 'Qf2/Qf1' = 0.059
     lvf2vf1 <- fixed(log(0.73)); label("Deep-fat volume as a fraction of fat volume; Vf2/Vf1 (fraction)") # Table 3 'Vf2/Vf1' = 0.73
 
-    fwb0 <- fixed(0.05); label("Fraction of IV dose preloaded to weakly-bound blood at t=0 (unitless)") # Appendix: weak-bound D4 initialised to 5% of IV dose
+    f_dose_blood_weakly_bound <- fixed(0.05); label("Fraction of IV dose preloaded to weakly-bound blood at t=0 (unitless)") # Appendix: weak-bound D4 initialised to 5% of IV dose
 
     # Dosing inputs; overridden per scenario in the vignette via rxSolve.
-    DOSE <- fixed(1400); label("Intravenous D4 dose (ug)") # 7 mg/kg x 0.20 kg = 1.4 mg = 1400 ug (default single-dose scenario)
+    dose_d4 <- fixed(1400); label("Intravenous D4 dose (ug)") # 7 mg/kg x 0.20 kg = 1.4 mg = 1400 ug (default single-dose scenario)
     dur_iv <- fixed(0.1); label("Duration of the IV forcing function (h)") # near-bolus; paper reports tmax = 0 for the single IV dose
 
     # No residual-error model is reported for this deterministic PBPK.
@@ -154,9 +154,9 @@ Luu_2001_d4_rat <- function() {
     Hair <- exp(lpc_blood_air)
     kel <- exp(lkel)
     kon_plasma_protein <- exp(lkon_plasma_protein)
-    kso <- exp(lkso)
-    kwi <- exp(lkwi)
-    kwo <- exp(lkwo)
+    koff_plasma_protein <- exp(lkoff_plasma_protein)
+    kon_plasma_protein_weak <- exp(lkon_plasma_protein_weak)
+    koff_plasma_protein_weak <- exp(lkoff_plasma_protein_weak)
     Vweak <- exp(lvweak)
     Vstrong <- exp(lvstrong)
     Qf2Qf1 <- exp(lqf2qf1)
@@ -191,7 +191,7 @@ Luu_2001_d4_rat <- function() {
     #    function xi(t) = Qinj*Cinj = DOSE/tinj during the injection.
     # ===================================================================
     Cart <- Hair * Clung
-    xi <- (t < dur_iv) * (DOSE / dur_iv)
+    xi <- (t < dur_iv) * (dose_d4 / dur_iv)
 
     # ===================================================================
     # 3. Material-balance ODEs (Appendix). Each V*dC/dt is divided by the
@@ -217,14 +217,14 @@ Luu_2001_d4_rat <- function() {
 
     d / dt(Cai) <-
       (Qr * Cr / Dr + Qf1 * Cf1 / Df1 + Ql * Cl / Dl + Qgi * Cgi / Dgi +
-        Qk * Ck / pc_kidney + kwo * Cwk - kwi * Cai - Qt * Cai) / Vblood
-    d / dt(Cwk) <- (kwi * Cai + kso * Cstr - kwo * Cwk - kon_plasma_protein * Cwk) / Vweak
-    d / dt(Cstr) <- (kon_plasma_protein * Cwk - kso * Cstr) / Vstrong
+        Qk * Ck / pc_kidney + koff_plasma_protein_weak * Cwk - kon_plasma_protein_weak * Cai - Qt * Cai) / Vblood
+    d / dt(Cwk) <- (kon_plasma_protein_weak * Cai + koff_plasma_protein * Cstr - koff_plasma_protein_weak * Cwk - kon_plasma_protein * Cwk) / Vweak
+    d / dt(Cstr) <- (kon_plasma_protein * Cwk - koff_plasma_protein * Cstr) / Vstrong
 
     d / dt(Mmet) <- kel * Cl * Vl
 
     # Weakly-bound blood is preloaded with 5% of the IV dose at t = 0.
-    Cwk(0) <- fwb0 * DOSE / Vweak
+    Cwk(0) <- f_dose_blood_weakly_bound * dose_d4 / Vweak
 
     # ===================================================================
     # 4. Observations. Measured blood/tissue radioactivity is TOTAL D4

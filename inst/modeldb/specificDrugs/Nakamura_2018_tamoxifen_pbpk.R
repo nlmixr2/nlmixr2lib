@@ -123,8 +123,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     "intestine_muc_endox"
   )
   paper_specific_parameters <- c(
-    "ar",
-    "fp",
+    "ratio_sa_apical_basolateral",
     "fp_ndmtam",
     "fgut_ndmtam",
     "fp_ohtam",
@@ -592,7 +591,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     label("Mucosal-blood volume Vmuc,b (L/kg)") # Suppl Table S1: Vmuc,b 0.00099
     lv_serosa <- fixed(log(0.00893))
     label("Serosa volume Vser (L/kg)") # Suppl Table S1: Vser 0.00893
-    ar <- fixed(20)
+    ratio_sa_apical_basolateral <- fixed(20)
     label("Enterocyte apical-to-basolateral surface-area ratio AR (unitless)") # Suppl Table S1: AR 20
 
     # ---------------------------------------------------------------
@@ -602,7 +601,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    fraction. The blood unbound fraction fb = fp / RB and the liver
     #    free fraction fliver = fb / (Kp,liver * SFKp) are derived in model().
     # ---------------------------------------------------------------
-    fp <- fixed(0.0157)
+    fu_plasma <- fixed(0.0157)
     label("Tamoxifen unbound fraction in plasma (unitless)") # Suppl Table S1B: fp 0.0157
     bpr <- fixed(0.803)
     label("Tamoxifen blood-to-plasma ratio RB (unitless)") # Suppl Table S1B: RB 0.803
@@ -780,7 +779,7 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     #    the per-compound SFKp (every Kp appears as Kp * SFKp in the ODEs).
     # ===============================================================
     sfkp <- exp(lsfkp)
-    fb <- fp / bpr
+    fb <- fu_plasma / bpr
     kpl <- exp(lpc_liver) * sfkp
     kpm <- exp(lpc_muscle) * sfkp
     kps <- exp(lpc_skin) * sfkp
@@ -944,10 +943,10 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     d/dt(ehc2) <- kbile * (ehc1 - ehc2)
     d/dt(ehc3) <- kbile * (ehc2 - ehc3)
     d/dt(gut_lumen) <- kbile * ehc3 +
-      fu_enterocyte * ar * ps_dif * intestine_ent -
+      fu_enterocyte * ratio_sa_apical_basolateral * ps_dif * intestine_ent -
       (ka + kfeces) * gut_lumen
     d/dt(intestine_ent) <- (ka * gut_lumen + fb * ps_dif * intestine_muc -
-      fu_enterocyte * ((ar + 1) * ps_dif + cl_met_ent) * intestine_ent) / v_ent
+      fu_enterocyte * ((ratio_sa_apical_basolateral + 1) * ps_dif + cl_met_ent) * intestine_ent) / v_ent
     d/dt(intestine_muc) <- (q_mucosa * central + fu_enterocyte * ps_dif * intestine_ent -
       (q_mucosa + fb * ps_dif) * intestine_muc) / v_mucb
     d/dt(a_feces) <- kfeces * gut_lumen
@@ -984,11 +983,11 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     d/dt(ehc2_ndmtam) <- kbile_ndmtam * (ehc1_ndmtam - ehc2_ndmtam)
     d/dt(ehc3_ndmtam) <- kbile_ndmtam * (ehc2_ndmtam - ehc3_ndmtam)
     d/dt(gut_lumen_ndmtam) <- kbile_ndmtam * ehc3_ndmtam +
-      fgut_ndmtam * ar * ps_dif_ndmtam * intestine_ent_ndmtam -
+      fgut_ndmtam * ratio_sa_apical_basolateral * ps_dif_ndmtam * intestine_ent_ndmtam -
       (ka_ndmtam + kfeces_ndmtam) * gut_lumen_ndmtam
     d/dt(intestine_ent_ndmtam) <- (ka_ndmtam * gut_lumen_ndmtam +
       fb_ndmtam * ps_dif_ndmtam * intestine_muc_ndmtam -
-      fgut_ndmtam * ((ar + 1) * ps_dif_ndmtam + cl_met_ent_ndmtam) * intestine_ent_ndmtam +
+      fgut_ndmtam * ((ratio_sa_apical_basolateral + 1) * ps_dif_ndmtam + cl_met_ent_ndmtam) * intestine_ent_ndmtam +
       fu_enterocyte * cl_tam_ndmt_ent * intestine_ent) / v_ent
     d/dt(intestine_muc_ndmtam) <- (q_mucosa * central_ndmtam +
       fgut_ndmtam * ps_dif_ndmtam * intestine_ent_ndmtam -
@@ -1028,12 +1027,12 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     d/dt(ehc3_ohtam) <- kbile_ohtam * (ehc2_ohtam - ehc3_ohtam)
     # 4-OHT additionally gains the luminal deconjugation of 4-OHT-G.
     d/dt(gut_lumen_ohtam) <- kbile_ohtam * ehc3_ohtam +
-      fgut_ohtam * ar * ps_dif_ohtam * intestine_ent_ohtam -
+      fgut_ohtam * ratio_sa_apical_basolateral * ps_dif_ohtam * intestine_ent_ohtam -
       (ka_ohtam + kfeces_ohtam) * gut_lumen_ohtam +
       kdeg * gut_lumen_ohtamg
     d/dt(intestine_ent_ohtam) <- (ka_ohtam * gut_lumen_ohtam +
       fb_ohtam * ps_dif_ohtam * intestine_muc_ohtam -
-      fgut_ohtam * ((ar + 1) * ps_dif_ohtam + cl_met_ent_ohtam) * intestine_ent_ohtam) / v_ent
+      fgut_ohtam * ((ratio_sa_apical_basolateral + 1) * ps_dif_ohtam + cl_met_ent_ohtam) * intestine_ent_ohtam) / v_ent
     d/dt(intestine_muc_ohtam) <- (q_mucosa * central_ohtam +
       fgut_ohtam * ps_dif_ohtam * intestine_ent_ohtam -
       (q_mucosa + fb_ohtam * ps_dif_ohtam) * intestine_muc_ohtam) / v_mucb
@@ -1076,12 +1075,12 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     # 4-OHT-G has kfeces fixed to zero; it loses the luminal deconjugation
     # flux to 4-OHT (gained by gut_lumen_ohtam above).
     d/dt(gut_lumen_ohtamg) <- kbile_ohtamg * ehc3_ohtamg +
-      fgut_ohtamg * ar * ps_dif_ohtamg * intestine_ent_ohtamg -
+      fgut_ohtamg * ratio_sa_apical_basolateral * ps_dif_ohtamg * intestine_ent_ohtamg -
       ka_ohtamg * gut_lumen_ohtamg -
       kdeg * gut_lumen_ohtamg
     d/dt(intestine_ent_ohtamg) <- (ka_ohtamg * gut_lumen_ohtamg +
       fb_ohtamg * ps_dif_ohtamg * intestine_muc_ohtamg -
-      fgut_ohtamg * ((ar + 1) * ps_dif_ohtamg) * intestine_ent_ohtamg +
+      fgut_ohtamg * ((ratio_sa_apical_basolateral + 1) * ps_dif_ohtamg) * intestine_ent_ohtamg +
       fgut_ohtam * cl_oht_4ohtg_ent * intestine_ent_ohtam) / v_ent
     d/dt(intestine_muc_ohtamg) <- (q_mucosa * central_ohtamg +
       fgut_ohtamg * ps_dif_ohtamg * intestine_ent_ohtamg -
@@ -1128,11 +1127,11 @@ Nakamura_2018_tamoxifen_pbpk <- function() {
     # Endoxifen has active (Pgp) apical efflux PSact,ent in addition to
     # passive diffusion.
     d/dt(gut_lumen_endox) <- kbile_endox * ehc3_endox +
-      fgut_endox * (ar * ps_dif_endox + ps_act_ent_endox) * intestine_ent_endox -
+      fgut_endox * (ratio_sa_apical_basolateral * ps_dif_endox + ps_act_ent_endox) * intestine_ent_endox -
       (ka_endox + kfeces_endox) * gut_lumen_endox
     d/dt(intestine_ent_endox) <- (ka_endox * gut_lumen_endox +
       fb_endox * ps_dif_endox * intestine_muc_endox -
-      fgut_endox * ((ar + 1) * ps_dif_endox + cl_met_ent_endox + ps_act_ent_endox) *
+      fgut_endox * ((ratio_sa_apical_basolateral + 1) * ps_dif_endox + cl_met_ent_endox + ps_act_ent_endox) *
         intestine_ent_endox +
       fgut_ohtam * cl_oht_end_ent * intestine_ent_ohtam) / v_ent
     d/dt(intestine_muc_endox) <- (q_mucosa * central_endox +

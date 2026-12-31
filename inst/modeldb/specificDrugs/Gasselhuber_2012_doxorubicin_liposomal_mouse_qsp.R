@@ -55,26 +55,18 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "clip",
     "dose_ug",
     "is_unencapsulated",
-    "slope_uptake_passive",
-    "vmax_uptake",
     "kuptake_tumor_cell",
-    "slope_efflux",
     "ke_cl",
-    "khp",
-    "km_uptake",
-    "kph",
-    "pls",
+    "k_heart_central",
+    "k_central_heart",
     "rrel_base_sys",
     "rrel_base_tumor",
     "rrel_heat",
     "rrel_heat_sys",
     "theat_off",
     "theat_on",
-    "vpb",
-    "v_tumor_plasma",
     "flag_thermosensitive_liposome",
     "k_tissue_central",
     "k_central_tissue"
@@ -133,7 +125,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     label("Total DOX bolus dose (ug)") # Table 1 D = 0.18 mg = 9 mg/kg * 0.02 kg = 180 ug
     vd_unencapsulated <- fixed(19)
     label("Free-DOX initial volume of distribution, IC only (mL)") # Table 1 VD = 19e-6 m^3 = 19 mL; sets the Free-DOX initial plasma concentration only
-    vpb <- fixed(1.12)
+    v_plasma <- fixed(1.12)
     label("Volume of systemic plasma (mL)") # Table 1 VpB = 56.1 mL/kg * 0.02 kg = 1.12 mL; confirmed by Fig 3 (liposomal plasma starts at 0.18 mg / 1.12 mL = 161 ug/g). Supporting-Information table lists 0.54 mL; Fig 3 shows the 1.12 mL value was used
     v_tumor_plasma <- fixed(3.12e-4)
     label("Volume of tumor plasma (mL)") # Table 1 VpT = VT * vpT = 3.12e-4 mL
@@ -150,7 +142,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # ================================================================
     ps_dox <- fixed(17.64)
     label("Permeability-surface-area product for free DOX (1/h)") # Table 1 PSDOX = 4.9e-3 s^-1 * 3600 = 17.64 1/h
-    pls <- fixed(0.2448)
+    ps_liposome <- fixed(0.2448)
     label("Permeability-surface-area product for liposomes (1/h)") # Supporting-Information table PLS = 6.8e-5 s^-1 * 3600 = 0.2448 1/h (main-text Table 1 prints 4e-6 s^-1; the SI 'complete list' value is used, see vignette)
     fpv_t <- fixed(970.4)
     label("Tumor plasma flow per tumor plasma volume Fpv (1/h)") # Fpv = w0/BV = (108 mL/100 mL/min)/0.06678 = 16.17 1/min * 60 = 970.4 1/h
@@ -160,9 +152,9 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     label("Transfer rate constant lumped tissue to systemic plasma (1/h)") # SI table kt = 7.052e-5 s^-1 * 3600 = 0.2539 1/h
     ke_cl <- fixed(7.56)
     label("Systemic clearance rate constant for free DOX (1/h)") # SI table ke = 2.1e-3 s^-1 * 3600 = 7.56 1/h
-    kph <- fixed(29.88)
+    k_central_heart <- fixed(29.88)
     label("Transfer rate constant systemic plasma to heart tissue (1/h)") # SI table kph = 8.3e-3 s^-1 * 3600 = 29.88 1/h (fit via simplex, SI footnote a)
-    khp <- fixed(0.4133)
+    k_heart_central <- fixed(0.4133)
     label("Transfer rate constant heart tissue to systemic plasma (1/h)") # SI table khp = 1.1481e-4 s^-1 * 3600 = 0.4133 1/h (fit via simplex, SI footnote a)
 
     # ================================================================
@@ -186,7 +178,7 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # systemic-plasma rate. For TSL the tumor rate switches on only while the
     # tumor is heated; for Stealth both equal k_rel = 1/tau continuously.
     # ================================================================
-    clip <- fixed(0.8021)
+    kel_liposome <- fixed(0.8021)
     label("Liposome clearance rate constant from systemic plasma (1/h)") # SI table ke_TSL = 2.228e-4 s^-1 * 3600 = 0.8021 1/h (TSL default); Stealth uses k_e_Lip = 0.0339 1/h (Table 1)
     rrel_base_tumor <- fixed(0)
     label("Baseline (unheated) liposome release rate in tumor plasma/EES (1/h)") # TSL default 0 (no release until heated); Stealth uses k_rel = 1/tau = 1/454.4 h = 0.0022 1/h (Table 1, Fig 3)
@@ -226,10 +218,10 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # tumor-transit release term (scaled by the tumor plasma fraction) is
     # present only for TSL.
     d/dt(lipo_central) <-
-      -(flag_thermosensitive_liposome * rrel_tumor * v_tumor_plasma / vpb + rrel_sys + clip) * lipo_central
+      -(flag_thermosensitive_liposome * rrel_tumor * v_tumor_plasma / v_plasma + rrel_sys + kel_liposome) * lipo_central
     # Tumor EES (Eq 3): extravasation from plasma minus release in the EES.
     d/dt(lipo_tumor_ees) <-
-      (1 / frac_vet) * pls * (lipo_central - lipo_tumor_ees) - lipo_tumor_ees * rrel_tumor
+      (1 / frac_vet) * ps_liposome * (lipo_central - lipo_tumor_ees) - lipo_tumor_ees * rrel_tumor
 
     # --- Unencapsulated (free) DOX. ------------------------------------
     # Tumor plasma (Eq 4): transvascular diffusion to EES, perfusion
@@ -247,18 +239,18 @@ Gasselhuber_2012_doxorubicin_liposomal_mouse_qsp <- function() {
     # Systemic plasma (Eq 9): perfusion exchange with tumor plasma,
     # clearance, exchange with lumped tissue, release at body temperature.
     d/dt(central) <-
-      (v_tumor_plasma / vpb) * fpv_t * (tumor_plasma - central) -
+      (v_tumor_plasma / v_plasma) * fpv_t * (tumor_plasma - central) -
       ke_cl * central - k_central_tissue * central + k_tissue_central * tissue + lipo_central * rrel_sys
     # Lumped body tissue (Eq 10).
     d/dt(tissue) <- k_central_tissue * central - k_tissue_central * tissue
     # Heart tissue (Eq 11), the cardiac-toxicity marker.
-    d/dt(heart) <- kph * central - khp * heart
+    d/dt(heart) <- k_central_heart * central - k_heart_central * heart
 
     # Bolus encoded as initial concentrations (Supporting Information).
     # Free-DOX fills the free systemic plasma using vd_free; liposomal
     # formulations fill the systemic liposomal pool using vpb.
     central(0) <- is_unencapsulated * dose_ug / vd_unencapsulated
-    lipo_central(0) <- (1 - is_unencapsulated) * dose_ug / vpb
+    lipo_central(0) <- (1 - is_unencapsulated) * dose_ug / v_plasma
 
     # --- Readouts (ug/mL = ug/g at density 1). -------------------------
     # Free DOX in systemic plasma.

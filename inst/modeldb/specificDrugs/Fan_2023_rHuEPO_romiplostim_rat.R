@@ -73,11 +73,12 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     "lyield_mk_plt",
     "lkcp1_carb",
     "lkcp2_carb",
-    "lkill",
     "lkpc1_carb",
     "lkpc2_carb",
     "lmch",
-    "lk_prol_bfue"
+    "lk_prol_bfue",
+    "n_doublings_bfue_cfue",
+    "n_doublings_cfue_normoblast"
   )
 
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"
@@ -208,7 +209,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     lt_ret <- log(35.13)     ; label("Mean residence time for reticulocytes, T_RET (h)")                 # Table 1 (RSE 9.669%)
     lmtt_rbc <- log(297.3)     ; label("Mean residence time for mature RBCs, T_RBC (h)")                    # Table 1 (RSE 13.72%)
     lrbase_RBC <- log(6.343) ; label("Baseline RBC count, RBC0 (10^12 cells/L)")                          # Table 1 (RSE 1.308%)
-    lt_mp <- log(106)        ; label("Mean lifespan of megakaryocyte precursor cells, T_MP (h)")          # Table 1 (RSE 6.087%)
+    lmtt_megakaryocyte_precursor <- log(106)        ; label("Mean lifespan of megakaryocyte precursor cells, T_MP (h)")          # Table 1 (RSE 6.087%)
     lt_plt <- log(139.8)     ; label("Mean lifespan of platelets, T_PLT (h)")                             # Table 1 (RSE 5.423%)
     lrbase_PLT <- log(1.009) ; label("Baseline platelet count, PLT0 (10^12 cells/L)")                     # Table 1 (RSE 2.064%)
     lk_prol_bfue <- log(52.94e-4)     ; label("First-order rate constant of HSPC differentiation into BFU-E, KE (1/h)") # Table 1, 52.94 x 10^-4 /h (RSE 16.02%)
@@ -217,7 +218,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # ---------------------------------------------------------------------
     # Drug effects on hematopoiesis -- Fan 2023 Table 1 (estimated)
     # ---------------------------------------------------------------------
-    lkill <- log(0.06174)    ; label("Slope of carboplatin effect-site for linear inhibition, kill (mL/ug)") # Table 1 (RSE 22.8%)
+    lslope_kill_carboplatin <- log(0.06174)    ; label("Slope of carboplatin effect-site for linear inhibition, kill (mL/ug)") # Table 1 (RSE 22.8%)
     lke0 <- log(0.01669)     ; label("Carboplatin effect-compartment equilibration rate constant, Ke0 (1/h)") # Table 1 (RSE 20.05%)
     lsmax_rom1 <- log(0.07491); label("Slope of romiplostim concentration on HSPC production, SmaxRM1 (mL/ng)") # Table 1 (RSE 10.7%)
     lsmax_rom2 <- log(0.08929); label("Slope of romiplostim concentration on HSPC-to-MK differentiation, SmaxRM2 (mL/ng)") # Table 1 (RSE 15.88%)
@@ -246,8 +247,8 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # PLT), whose fractional dynamics are independent of the amplification
     # (they cancel against RET0's anchoring to the measured RBC0); see the
     # vignette "Assumptions and deviations" section.
-    mcfu <- fixed(5)         ; label("log2 of the number of CFU-E generated per BFU-E, MCFU (unitless)")   # Determined from Figure 7C (see comment); fixed
-    mnor <- fixed(5)         ; label("log2 of the number of normoblasts generated per CFU-E, MNOR (unitless)") # Determined from Figure 7C (see comment); fixed
+    n_doublings_bfue_cfue <- fixed(5)         ; label("log2 of the number of CFU-E generated per BFU-E, MCFU (unitless)")   # Determined from Figure 7C (see comment); fixed
+    n_doublings_cfue_normoblast <- fixed(5)         ; label("log2 of the number of normoblasts generated per CFU-E, MNOR (unitless)") # Determined from Figure 7C (see comment); fixed
 
     # ---------------------------------------------------------------------
     # Residual error -- Fan 2023 Table 1. Read on the SD / CV scale (see the
@@ -298,12 +299,12 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     t_ret <- exp(lt_ret)
     mtt_rbc <- exp(lmtt_rbc)
     rbase_RBC <- exp(lrbase_RBC)
-    t_mp <- exp(lt_mp)
+    mtt_megakaryocyte_precursor <- exp(lmtt_megakaryocyte_precursor)
     t_plt <- exp(lt_plt)
     rbase_PLT <- exp(lrbase_PLT)
     k_prol_bfue <- exp(lk_prol_bfue)
     mch <- exp(lmch)
-    kill <- exp(lkill)
+    slope_kill_carboplatin <- exp(lslope_kill_carboplatin)
     ke0 <- exp(lke0)
     smax_rom1 <- exp(lsmax_rom1)
     smax_rom2 <- exp(lsmax_rom2)
@@ -327,8 +328,8 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     ret0 <- rbase_RBC * t_ret / (mtt_rbc + t_ret)
     mrbc0 <- rbase_RBC * mtt_rbc / (mtt_rbc + t_ret)
     nor0 <- ret0 * t_ep / t_ret
-    cfue0 <- ret0 * t_ep / (t_ret * 2^mnor)
-    bfue0 <- ret0 * t_ep / (t_ret * 2^mnor * 2^mcfu)
+    cfue0 <- ret0 * t_ep / (t_ret * 2^n_doublings_cfue_normoblast)
+    bfue0 <- ret0 * t_ep / (t_ret * 2^n_doublings_cfue_normoblast * 2^n_doublings_bfue_cfue)
     hspc0 <- bfue0 / (t_ep * k_prol_bfue)
 
     # HSPC-to-MK differentiation rate, back-calculated from the platelet
@@ -338,7 +339,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # Zero-order HSPC production rate (eq 32) at the healthy steady state.
     kin1 <- hspc0 * (km + k_prol_bfue)
     # Per-compartment MK precursor baseline (eq 31).
-    mk0 <- t_mp * rbase_PLT / (yield_mk_plt * t_plt * nchain)
+    mk0 <- mtt_megakaryocyte_precursor * rbase_PLT / (yield_mk_plt * t_plt * nchain)
 
     # -------------------------------------------------------------------
     # Drug concentrations and drivers
@@ -363,7 +364,7 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     mk_stim_c <- max(mk_stim, 0)
     # HSPC production modulation: carboplatin inhibition, romiplostim and
     # platelet-feedback stimulation, clamped non-negative (eqs 11-12).
-    total <- 1 - kill * effect + smax_rom1 * Cc_rom + smax_plt1 * dplt
+    total <- 1 - slope_kill_carboplatin * effect + smax_rom1 * Cc_rom + smax_plt1 * dplt
     stim_c_total <- max(total, 0)
 
     # -------------------------------------------------------------------
@@ -394,8 +395,8 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # -------------------------------------------------------------------
     d/dt(prol) <- kin1 * stim_c_total - k_prol_bfue * epo_stim * prol - km * mk_stim_c * prol
     d/dt(bfue) <- k_prol_bfue * epo_stim * prol - bfue / t_ep
-    d/dt(cfue) <- 2^mcfu * bfue / t_ep - cfue / t_ep
-    d/dt(nor) <- 2^mnor * cfue / t_ep - nor / t_ep
+    d/dt(cfue) <- 2^n_doublings_bfue_cfue * bfue / t_ep - cfue / t_ep
+    d/dt(nor) <- 2^n_doublings_cfue_normoblast * cfue / t_ep - nor / t_ep
     d/dt(ret) <- nor / t_ep - ret / t_ret
     d/dt(rbc) <- ret / t_ret - rbc / mtt_rbc
 
@@ -406,21 +407,21 @@ Fan_2023_rHuEPO_romiplostim_rat <- function() {
     # BFU-E and MK, but eqs 14-18 and 21 carry no such term; the printed
     # equations are followed.
     # -------------------------------------------------------------------
-    d/dt(mk1) <- km * mk_stim_c * prol - (nchain / t_mp) * mk1 - kill * effect * mk1
-    d/dt(mk2) <- (nchain / t_mp) * (mk1 - mk2) - kill * effect * mk2
-    d/dt(mk3) <- (nchain / t_mp) * (mk2 - mk3) - kill * effect * mk3
-    d/dt(mk4) <- (nchain / t_mp) * (mk3 - mk4) - kill * effect * mk4
-    d/dt(mk5) <- (nchain / t_mp) * (mk4 - mk5) - kill * effect * mk5
-    d/dt(mk6) <- (nchain / t_mp) * (mk5 - mk6) - kill * effect * mk6
-    d/dt(mk7) <- (nchain / t_mp) * (mk6 - mk7) - kill * effect * mk7
-    d/dt(mk8) <- (nchain / t_mp) * (mk7 - mk8) - kill * effect * mk8
-    d/dt(mk9) <- (nchain / t_mp) * (mk8 - mk9) - kill * effect * mk9
-    d/dt(mk10) <- (nchain / t_mp) * (mk9 - mk10) - kill * effect * mk10
+    d/dt(mk1) <- km * mk_stim_c * prol - (nchain / mtt_megakaryocyte_precursor) * mk1 - slope_kill_carboplatin * effect * mk1
+    d/dt(mk2) <- (nchain / mtt_megakaryocyte_precursor) * (mk1 - mk2) - slope_kill_carboplatin * effect * mk2
+    d/dt(mk3) <- (nchain / mtt_megakaryocyte_precursor) * (mk2 - mk3) - slope_kill_carboplatin * effect * mk3
+    d/dt(mk4) <- (nchain / mtt_megakaryocyte_precursor) * (mk3 - mk4) - slope_kill_carboplatin * effect * mk4
+    d/dt(mk5) <- (nchain / mtt_megakaryocyte_precursor) * (mk4 - mk5) - slope_kill_carboplatin * effect * mk5
+    d/dt(mk6) <- (nchain / mtt_megakaryocyte_precursor) * (mk5 - mk6) - slope_kill_carboplatin * effect * mk6
+    d/dt(mk7) <- (nchain / mtt_megakaryocyte_precursor) * (mk6 - mk7) - slope_kill_carboplatin * effect * mk7
+    d/dt(mk8) <- (nchain / mtt_megakaryocyte_precursor) * (mk7 - mk8) - slope_kill_carboplatin * effect * mk8
+    d/dt(mk9) <- (nchain / mtt_megakaryocyte_precursor) * (mk8 - mk9) - slope_kill_carboplatin * effect * mk9
+    d/dt(mk10) <- (nchain / mtt_megakaryocyte_precursor) * (mk9 - mk10) - slope_kill_carboplatin * effect * mk10
 
     # -------------------------------------------------------------------
     # Platelet aging chain, n = 10 (eqs 23-24)
     # -------------------------------------------------------------------
-    d/dt(plt1) <- yield_mk_plt * (nchain / t_mp) * mk10 - (nchain / t_plt) * plt1
+    d/dt(plt1) <- yield_mk_plt * (nchain / mtt_megakaryocyte_precursor) * mk10 - (nchain / t_plt) * plt1
     d/dt(plt2) <- (nchain / t_plt) * (plt1 - plt2)
     d/dt(plt3) <- (nchain / t_plt) * (plt2 - plt3)
     d/dt(plt4) <- (nchain / t_plt) * (plt3 - plt4)

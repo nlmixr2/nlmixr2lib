@@ -158,7 +158,6 @@ Minucci_2024_CART_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lv",
     "lf_viable",
     "lt_div_tumor_d",
     "lm_ag_per_cell",
@@ -184,7 +183,7 @@ Minucci_2024_CART_qsp <- function() {
     # estimates on these fitted globals).
 
     # Blood volume -- Methods 2.3.1 (Sharma & Sharma 2018 average adult)
-    lv <- fixed(log(5))
+    lvc <- fixed(log(5))
     label("Central (blood) volume (L)")
     # Table S1 V = 5
 
@@ -316,7 +315,7 @@ Minucci_2024_CART_qsp <- function() {
     NAv_per_nmol <- 6.022e14
 
     # ---- Global structural parameters back-transformed to natural scale ----
-    V                 <- exp(lv)
+    V                 <- exp(lvc)
     fViable           <- exp(lf_viable)
     Kd_nM             <- exp(lkdantigen_nm)
     mAg_per_cell      <- exp(lm_ag_per_cell)

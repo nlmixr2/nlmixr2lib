@@ -155,9 +155,6 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     "auc_ent_sn38_unbound"
   )
   paper_specific_parameters <- c(
-    "ar",
-    "fu_blood",
-    "fu_hepatocyte",
     "lr_met_ces",
     "lr_met_cyp3a",
     "inv_beta_sn38",
@@ -166,8 +163,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     "inv_beta_sn38g",
     "inv_beta_npc",
     "inv_fbile_npc",
-    "inv_beta_apc",
-    "tinf"
+    "inv_beta_apc"
   )
 
   # Time in hours. Every volume, flow and clearance in Supplementary Tables 1
@@ -756,9 +752,9 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     label("Extracellular fraction of the liver volume (unitless)") # Suppl Table 1A: Liver extracellular space 0.278
     frac_mucosa_ex <- fixed(0.118)
     label("Extracellular (mucosal blood) fraction of the mucosa volume (unitless)") # Suppl Table 1A: Mucosa extracellular space 0.118
-    ar <- fixed(20)
+    apical_ratio <- fixed(20)
     label("Enterocyte apical-to-basolateral surface-area ratio (unitless)") # Suppl Table 1A: Apical/Basolateral area ratio (AR) 20
-    tinf <- fixed(1.5)
+    dur_iv <- fixed(1.5)
     label("Intravenous infusion duration (h)") # Methods and Results: SN-38 concentration at the end of infusion (90 min)
 
     # ---------------------------------------------------------------
@@ -1133,7 +1129,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #          LOWER it by 0.6-3.5 percent, which would falsify that figure.
     #    The supplement form is therefore what the authors ran, and is used
     #    here. See the vignette Errata.
-    ps_act_eff_ent_pop <- rdif_ent * ar * ps_dif_eff_ent
+    ps_act_eff_ent_pop <- rdif_ent * apical_ratio * ps_dif_eff_ent
     #    SAR, the common hepatic-to-intestinal ratio of passive
     #    diffusional permeability (Supplementary Text, "Optional
     #    equation"), is shared by all five compounds. It is identified
@@ -1159,7 +1155,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     cl_glu_h_pop <- cl_elim_h_sn38 * fglu_sn38
     cl_bile_sn38_pop <- cl_elim_h_sn38 * (1 - fglu_sn38)
     ps_dif_eff_ent_sn38_pop <- ps_dif_eff_h_sn38_pop / sar
-    ps_act_eff_ent_sn38_pop <- rdif_ent_sn38 * ar * ps_dif_eff_ent_sn38_pop
+    ps_act_eff_ent_sn38_pop <- rdif_ent_sn38 * apical_ratio * ps_dif_eff_ent_sn38_pop
     cl_glu_ent_pop <- cl_glu_h_pop / r_ugt_h_ent_sn38
 
     #    SN-38G: active OATP1B1 uptake, biliary excretion only. It is not
@@ -1171,7 +1167,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     ps_dif_eff_h_sn38g_pop <- ps_act_inf_h_sn38g_pop * rdif_h_sn38g
     cl_bile_sn38g_pop <- ps_dif_eff_h_sn38g_pop * beta_sn38g / (1 - beta_sn38g)
     ps_dif_eff_ent_sn38g_pop <- ps_dif_eff_h_sn38g_pop / sar
-    ps_act_eff_ent_sn38g_pop <- rdif_ent_sn38g * ar * ps_dif_eff_ent_sn38g_pop
+    ps_act_eff_ent_sn38g_pop <- rdif_ent_sn38g * apical_ratio * ps_dif_eff_ent_sn38g_pop
 
     #    NPC: no active uptake, so Equation 1 collapses to CLint,all =
     #    PSdif,inf,h * beta. NPC is both hydrolysed to SN-38 and excreted
@@ -1419,13 +1415,13 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    Intestinal lumen (amount): bile in, apical efflux from the
     #    enterocyte in, absorption and faecal transit out.
     d/dt(gut_lumen) <- kbile_i * ehc3 +
-      fu_enterocyte * (ar * ps_dif_eff_ent_i + ps_act_eff_ent_i) * intestine_ent -
+      fu_enterocyte * (apical_ratio * ps_dif_eff_ent_i + ps_act_eff_ent_i) * intestine_ent -
       (ka_i + kfeces_i) * gut_lumen
 
     #    Enterocyte (concentration) and mucosal blood (concentration).
     d/dt(intestine_ent) <- (ka_i * gut_lumen +
       fu_blood * ps_dif_eff_ent_i * intestine_muc -
-      fu_enterocyte * ((ar + 1) * ps_dif_eff_ent_i + cl_met_ent_iri + ps_act_eff_ent_i) *
+      fu_enterocyte * ((apical_ratio + 1) * ps_dif_eff_ent_i + cl_met_ent_iri + ps_act_eff_ent_i) *
       intestine_ent) / v_ent
     d/dt(intestine_muc) <- (q_mucosa * central +
       fu_enterocyte * ps_dif_eff_ent_i * intestine_ent - q_mucosa * intestine_muc -
@@ -1501,14 +1497,14 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    enterocyte in, absorption and faecal transit out.
     #    SN-38 additionally gains the luminal deconjugation of SN-38G.
     d/dt(gut_lumen_sn38) <- kbile_sn38_i * ehc3_sn38 +
-      fu_enterocyte_sn38 * (ar * ps_dif_eff_ent_sn38 + ps_act_eff_ent_sn38) * intestine_ent_sn38 -
+      fu_enterocyte_sn38 * (apical_ratio * ps_dif_eff_ent_sn38 + ps_act_eff_ent_sn38) * intestine_ent_sn38 -
       (ka_sn38_i + kfeces_sn38_i) * gut_lumen_sn38 +
       kdec * gut_lumen_sn38g
 
     #    Enterocyte (concentration) and mucosal blood (concentration).
     d/dt(intestine_ent_sn38) <- (ka_sn38_i * gut_lumen_sn38 +
       fu_blood_sn38 * ps_dif_eff_ent_sn38 * intestine_muc_sn38 -
-      fu_enterocyte_sn38 * ((ar + 1) * ps_dif_eff_ent_sn38 + cl_glu_ent + ps_act_eff_ent_sn38) *
+      fu_enterocyte_sn38 * ((apical_ratio + 1) * ps_dif_eff_ent_sn38 + cl_glu_ent + ps_act_eff_ent_sn38) *
       intestine_ent_sn38 +
       fu_enterocyte * cl_sn38_ent_i * intestine_ent +
       fu_enterocyte_npc * cl_sn38_ent_npc * intestine_ent_npc) / v_ent
@@ -1581,14 +1577,14 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    enterocyte in, absorption and faecal transit out.
     #    SN-38G loses that same deconjugation flux.
     d/dt(gut_lumen_sn38g) <- kbile_sn38g_i * ehc3_sn38g +
-      fu_enterocyte_sn38g * (ar * ps_dif_eff_ent_sn38g + ps_act_eff_ent_sn38g) * intestine_ent_sn38g -
+      fu_enterocyte_sn38g * (apical_ratio * ps_dif_eff_ent_sn38g + ps_act_eff_ent_sn38g) * intestine_ent_sn38g -
       (ka_sn38g_i + kfeces_sn38g_i) * gut_lumen_sn38g -
       kdec * gut_lumen_sn38g
 
     #    Enterocyte (concentration) and mucosal blood (concentration).
     d/dt(intestine_ent_sn38g) <- (ka_sn38g_i * gut_lumen_sn38g +
       fu_blood_sn38g * ps_dif_eff_ent_sn38g * intestine_muc_sn38g -
-      fu_enterocyte_sn38g * ((ar + 1) * ps_dif_eff_ent_sn38g + 0 + ps_act_eff_ent_sn38g) *
+      fu_enterocyte_sn38g * ((apical_ratio + 1) * ps_dif_eff_ent_sn38g + 0 + ps_act_eff_ent_sn38g) *
       intestine_ent_sn38g +
       fu_enterocyte_sn38 * cl_glu_ent * intestine_ent_sn38) / v_ent
     d/dt(intestine_muc_sn38g) <- (q_mucosa * central_sn38g +
@@ -1659,13 +1655,13 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    Intestinal lumen (amount): bile in, apical efflux from the
     #    enterocyte in, absorption and faecal transit out.
     d/dt(gut_lumen_npc) <- kbile_npc_i * ehc3_npc +
-      fu_enterocyte_npc * (ar * ps_dif_eff_ent_npc + 0) * intestine_ent_npc -
+      fu_enterocyte_npc * (apical_ratio * ps_dif_eff_ent_npc + 0) * intestine_ent_npc -
       (ka_npc_i + kfeces_npc_i) * gut_lumen_npc
 
     #    Enterocyte (concentration) and mucosal blood (concentration).
     d/dt(intestine_ent_npc) <- (ka_npc_i * gut_lumen_npc +
       fu_blood_npc * ps_dif_eff_ent_npc * intestine_muc_npc -
-      fu_enterocyte_npc * ((ar + 1) * ps_dif_eff_ent_npc + cl_sn38_ent_npc + 0) *
+      fu_enterocyte_npc * ((apical_ratio + 1) * ps_dif_eff_ent_npc + cl_sn38_ent_npc + 0) *
       intestine_ent_npc +
       fu_enterocyte * cl_npc_ent_i * intestine_ent) / v_ent
     d/dt(intestine_muc_npc) <- (q_mucosa * central_npc +
@@ -1736,13 +1732,13 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    Intestinal lumen (amount): bile in, apical efflux from the
     #    enterocyte in, absorption and faecal transit out.
     d/dt(gut_lumen_apc) <- kbile_apc_i * ehc3_apc +
-      fu_enterocyte_apc * (ar * ps_dif_eff_ent_apc + 0) * intestine_ent_apc -
+      fu_enterocyte_apc * (apical_ratio * ps_dif_eff_ent_apc + 0) * intestine_ent_apc -
       (ka_apc_i + kfeces_apc_i) * gut_lumen_apc
 
     #    Enterocyte (concentration) and mucosal blood (concentration).
     d/dt(intestine_ent_apc) <- (ka_apc_i * gut_lumen_apc +
       fu_blood_apc * ps_dif_eff_ent_apc * intestine_muc_apc -
-      fu_enterocyte_apc * ((ar + 1) * ps_dif_eff_ent_apc + 0 + 0) *
+      fu_enterocyte_apc * ((apical_ratio + 1) * ps_dif_eff_ent_apc + 0 + 0) *
       intestine_ent_apc +
       fu_enterocyte * cl_apc_ent_i * intestine_ent) / v_ent
     d/dt(intestine_muc_apc) <- (q_mucosa * central_apc +
@@ -1769,7 +1765,7 @@ Toshimoto_2017_irinotecan_pbpk <- function() {
     #    bolus.
     # ===============================================================
     f(central) <- 1 / v_central_i
-    dur(central) <- tinf
+    dur(central) <- dur_iv
 
     # ===============================================================
     # 8. Observations. Each state already is a blood concentration in

@@ -124,19 +124,19 @@ ratio of 28.
 trace <- tibble::tribble(
   ~Parameter,        ~Meaning,                                              ~Cyno,    ~Coef,  ~Human,   ~Source,
   "lvc",             "V1, mRNA plasma volume, shared by A1 and A3 (mL)",     112,      1,      3136,     "Table 1 tvV1 (fixed) / Table 2",
-  "lcl12",           "CL, plasma-1 to tissue clearance (mL/h)",              258,      0.75,   3144,     "Table 1 tvCL / Table 2",
-  "lcl20",           "CL2, tissue elimination clearance (mL/h)",             42.4,     0.75,   516,      "Table 1 tvCL2 / Table 2",
+  "lcl_plasma_tissue",           "CL, plasma-1 to tissue clearance (mL/h)",              258,      0.75,   3144,     "Table 1 tvCL / Table 2",
+  "lcl_tissue",           "CL2, tissue elimination clearance (mL/h)",             42.4,     0.75,   516,      "Table 1 tvCL2 / Table 2",
   "lvp",             "V2, mRNA tissue volume (mL)",                          160,      1,      4490,     "Table 1 tvV2 / Table 2",
-  "lcl23",           "CL3, tissue to/from plasma-2 clearance (mL/h)",        9.86,     0.75,   120,      "Table 1 tvCL3 / Table 2",
+  "lcl_tissue_plasma_delayed",           "CL3, tissue to/from plasma-2 clearance (mL/h)",        9.86,     0.75,   120,      "Table 1 tvCL3 / Table 2",
   "lke0",            "Ke0, effect-compartment equilibration rate (1/h)",     0.193,    NA,     0.193,    "Table 1 tvKe0 / Table 2",
   "lvc_prot",        "Vc, protein central volume (mL)",                      163,      1,      4550,     "Table 1 tvVc (fixed) / Table 2",
   "lvp_prot",        "Vp, protein peripheral volume (mL)",                   364,      1,      10182,    "Table 1 tvVp / Table 2",
   "lkprot",          "Kprot, protein central/peripheral clearance (mL/h)",   25.5,     0.85,   433,      "Table 1 tvKprot / Table 2",
   "lcl_rel2vlk",            "K50, protein elimination clearance (mL/h)",            4.58,     0.85,   77.7,     "Table 1 tvK50 / Table 2",
   "lslope",          "Slope, protein production per unit Ce (mL/h)",         0.540,    1,      15.1,     "Table 1 tvSlope / Table 2",
-  "etalcl12",        "IIV variance on CL",                                   0.266,    NA,     0.266,    "Table 1 etaCL / Table 2",
+  "etalcl_plasma_tissue",        "IIV variance on CL",                                   0.266,    NA,     0.266,    "Table 1 etaCL / Table 2",
   "etalvp",          "IIV variance on V2",                                   1.06,     NA,     1.06,     "Table 1 etaV2 / Table 2",
-  "etalcl23",        "IIV variance on CL3",                                  0.171,    NA,     0.171,    "Table 1 etaCL3 / Table 2",
+  "etalcl_tissue_plasma_delayed",        "IIV variance on CL3",                                  0.171,    NA,     0.171,    "Table 1 etaCL3 / Table 2",
   "etalcl_rel2vlk",         "IIV variance on K50",                                  0.073,    NA,     0.073,    "Table 1 etaK50 / Table 2",
   "etalslope",       "IIV variance on Slope",                                0.417,    NA,     0.417,    "Table 1 etaSlope / Table 2",
   "propSd",          "Proportional residual SD, Rel2-vlk mRNA",              0.557,    NA,     0.557,    "Table 1 / Table 2",
@@ -311,7 +311,7 @@ second peak must be carried by the plasma-2 compartment.
 
 ```{r gate-second-peak}
 typ <- make_arm(0.15, cyno_wt,
-                data.frame(id = 1L, etalcl12 = 0, etalvp = 0, etalcl23 = 0,
+                data.frame(id = 1L, etalcl_plasma_tissue = 0, etalvp = 0, etalcl_tissue_plasma_delayed = 0,
                            etalcl_rel2vlk = 0, etalslope = 0),
                 1L, seq(0, 60, by = 0.1))
 sim_typ <- rxode2::rxSolve(mod_cyno, typ, omega = NA, useLinCmt = FALSE,
@@ -349,7 +349,7 @@ biexponential decline observable across the 337 h sampling window.
 ```{r gate-half-life}
 half_life <- function(mod, dose_mgkg, wt, t_end, lo, hi, col) {
   ev <- make_arm(dose_mgkg, wt,
-                 data.frame(id = 1L, etalcl12 = 0, etalvp = 0, etalcl23 = 0,
+                 data.frame(id = 1L, etalcl_plasma_tissue = 0, etalvp = 0, etalcl_tissue_plasma_delayed = 0,
                             etalcl_rel2vlk = 0, etalslope = 0),
                  1L, seq(0, t_end, by = 1))
   s <- rxode2::rxSolve(mod, ev, omega = NA, useLinCmt = FALSE,
@@ -574,7 +574,7 @@ it biases the steady-state volume estimates.
 nca_events <- dplyr::bind_rows(
   lapply(seq_along(cyno_doses), function(i) {
     make_arm(cyno_doses[i], cyno_wt,
-             data.frame(id = 1L, etalcl12 = 0, etalvp = 0, etalcl23 = 0,
+             data.frame(id = 1L, etalcl_plasma_tissue = 0, etalvp = 0, etalcl_tissue_plasma_delayed = 0,
                         etalcl_rel2vlk = 0, etalslope = 0),
              i, t_obs)
   })

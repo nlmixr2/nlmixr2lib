@@ -72,15 +72,15 @@ collects them. "AF4" is the published Scientist model code (Additional File 4).
 | `Vlung` | 0.888 | L | Table 4; AF4 |
 | `Vbody` | 4.023 | L | Table 4; AF4 |
 | `CL` | 0.00207 | L/min | Table 4 (sd > estimate, low renal clearance); AF4 |
-| `PS` | 0.589 | L/min | Table 4; AF4 |
+| `ps_deep` | 0.589 | L/min | Table 4; AF4 |
 | `Vdeep` | 8.631 | L | Table 4; AF4 |
 | `carte` | 0.86 | mmol/L | AF4 (endogenous arterial magnesium) |
 | `CPLratio` | 20 | unitless | Table 2 |
 | `Vblood` | 3.5 | L | Table 2 |
 | `MAPset` | 100 | mmHg | Table 2 |
 | `HRgain` | 1.8 | beats/min/mmHg | Table 2 |
-| `CNT` | 3000 | mmHg/s | Table 2 |
-| `S1`, `S2` | 1, 1 | unitless | AF4 (baseline sympathetic tone) |
+| `contractility_myocardial` | 3000 | mmHg/s | Table 2 |
+| `sf_sympathetic_chronotropy`, `sf_sympathetic_contractility` | 1, 1 | unitless | AF4 (baseline sympathetic tone) |
 | `svr_slope`, `svr_int`, `svr_thr` | -1.75874, 21.68329, 2.662873 | - | Eq. 9; AF4 |
 | `cplv_lo`, `cplv_hi`, `cplv_thr` | 0.45, 0.50, 2 | L/mmHg, L/mmHg, mmol/L | Eq. 10; AF4 |
 | `dose_magnesium`, `dur_iv` | 30, 2 | mmol, min | Methods (Data set 1) |

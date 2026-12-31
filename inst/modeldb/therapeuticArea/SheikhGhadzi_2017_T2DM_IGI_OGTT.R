@@ -33,15 +33,7 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     "insulin_effect"
   )
   paper_specific_parameters <- c(
-    "lbiog",
-    "lclg",
-    "lcli",
-    "lgss",
-    "liprg",
-    "liss",
-    "lvg",
-    "lvi",
-    "lkabs",
+    "lpow_glucose_secretion",
     "lincrmax",
     "lincr50",
     "moa_incr",
@@ -126,16 +118,16 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     # Glucose (Table 1). Footnote a ('Fixed for analysis') -> fixed(); CLG,
     # CLGI and GSS were re-estimated in every analysis and are not fixed().
     # -----------------------------------------------------------------------
-    lgss <- log(169); label("Baseline (fasting) glucose concentration GSS (mg/dL)") # Table 1 'Gss, mg/dL' 169
-    lvg <- fixed(log(9.33)); label("Central glucose volume of distribution VG (L)") # Table 1 'VG, L' 9.33, footnote a
+    lrbase_glucose <- log(169); label("Baseline (fasting) glucose concentration GSS (mg/dL)") # Table 1 'Gss, mg/dL' 169
+    lvc_glucose <- fixed(log(9.33)); label("Central glucose volume of distribution VG (L)") # Table 1 'VG, L' 9.33, footnote a
     lvp_glucose <- fixed(log(8.56)); label("Peripheral glucose volume of distribution VP (L)") # Table 1 'Vp, L' 8.56, footnote a
     lq_glucose <- fixed(log(0.442)); label("Glucose intercompartmental clearance Q (L/min)") # Table 1 'Q, L/min' 0.442, footnote a
-    lclg <- log(0.0287); label("Insulin-independent glucose clearance CLG (L/min)") # Table 1 'CLG, L/min' 0.0287
+    lcl_glucose <- log(0.0287); label("Insulin-independent glucose clearance CLG (L/min)") # Table 1 'CLG, L/min' 0.0287
     lclgi <- log(0.0059); label("Insulin-dependent glucose clearance CLGI (L/min/(mU/L))") # Table 1 'CLGI, L/min' 0.0059
     lkge <- fixed(log(0.0289)); label("Effect-delay rate constant, glucose on insulin secretion KGE (1/min)") # Table 1 'KGE, min-1' 0.0289, footnote a
-    liprg <- fixed(log(1.42)); label("Power of the glucose effect on insulin secretion IPRG (unitless)") # Table 1 'IPRG' 1.42, footnote a
-    lbiog <- fixed(log(0.811)); label("Oral glucose bioavailability BIOG (fraction)") # Table 1 'BIOG' 0.811, footnote a
-    lkabs <- fixed(log(0.0364)); label("Glucose absorption rate constant KABS (1/min)") # Table 1 'KABS, min-1' 0.0364, footnote a
+    lpow_glucose_secretion <- fixed(log(1.42)); label("Power of the glucose effect on insulin secretion IPRG (unitless)") # Table 1 'IPRG' 1.42, footnote a
+    lfdepot_glucose <- fixed(log(0.811)); label("Oral glucose bioavailability BIOG (fraction)") # Table 1 'BIOG' 0.811, footnote a
+    lka_glucose <- fixed(log(0.0364)); label("Glucose absorption rate constant KABS (1/min)") # Table 1 'KABS, min-1' 0.0364, footnote a
     lincrmax <- fixed(log(1.47)); label("Maximal incretin effect INCRmax (unitless)") # Table 1 'INCRmax' 1.47, footnote a
     lincr50 <- fixed(log(14.8)); label("Transit glucose amount at half-maximal incretin effect INCR50 (mg/dL*L)") # Table 1 'INCR50' 14.8, footnote a
 
@@ -143,9 +135,9 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     # Insulin (Table 1). CLI and ISS carry footnote c (fixed only for the
     # analysis without insulin) and are not fixed() here.
     # -----------------------------------------------------------------------
-    liss <- log(8.71); label("Baseline (fasting) insulin concentration ISS (mU/L)") # Table 1 'Iss, mU/L' 8.71, footnote c
-    lvi <- fixed(log(6.09)); label("Insulin volume of distribution VI (L)") # Table 1 'VI, L' 6.09, footnote a
-    lcli <- log(1.22); label("Insulin clearance CLI (L/min)") # Table 1 'CLI, L/min' 1.22, footnote c
+    lrbase_insulin <- log(8.71); label("Baseline (fasting) insulin concentration ISS (mU/L)") # Table 1 'Iss, mU/L' 8.71, footnote c
+    lvc_insulin <- fixed(log(6.09)); label("Insulin volume of distribution VI (L)") # Table 1 'VI, L' 6.09, footnote a
+    lcl_insulin <- log(1.22); label("Insulin clearance CLI (L/min)") # Table 1 'CLI, L/min' 1.22, footnote c
     lke0_insulin <- fixed(log(0.0213)); label("Effect-delay rate constant, insulin on CLGI KIE (1/min)") # Table 1 'KIE, min-1' 0.0213, footnote a
 
     # -----------------------------------------------------------------------
@@ -194,24 +186,24 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     # coefficients (a covariance of 0.7225 between VG and VI would exceed
     # sqrt(0.09 x 0.1681)); covariance = r x SD1 x SD2.
     # -----------------------------------------------------------------------
-    etalgss ~ 0.0196 # Table 1 Gss IIV 14; Supplement 3 '$OMEGA 0.0196 ;OM1 GSS'
-    etalclg ~ 0.3481 # Table 1 CLG IIV 59 -> 0.59^2
+    etalrbase_glucose ~ 0.0196 # Table 1 Gss IIV 14; Supplement 3 '$OMEGA 0.0196 ;OM1 GSS'
+    etalcl_glucose ~ 0.3481 # Table 1 CLG IIV 59 -> 0.59^2
     etalclgi ~ 0.2116 # Table 1 CLGI IIV 46 -> 0.46^2
     etalvp_glucose ~ fixed(0.09) # Table 1 Vp IIV 30, footnote b -> 0.30^2
     etalkge ~ fixed(0.0064) # Table 1 KGE IIV 8, footnote b -> 0.08^2
-    etaliprg ~ fixed(0.1225) # Table 1 IPRG IIV 35, footnote b -> 0.35^2
-    etalkabs ~ fixed(0.0361) # Table 1 KABS IIV 19, footnote b -> 0.19^2
+    etalpow_glucose_secretion ~ fixed(0.1225) # Table 1 IPRG IIV 35, footnote b -> 0.35^2
+    etalka_glucose ~ fixed(0.0361) # Table 1 KABS IIV 19, footnote b -> 0.19^2
     etalincrmax ~ fixed(0.3025) # Table 1 INCRmax IIV 55, footnote b -> 0.55^2
     etalincr50 ~ fixed(1.2996) # Table 1 INCR50 IIV 114, footnote b -> 1.14^2
     # VG (30), Q (85), VI (41), footnote b; r(VG,Q) = -0.19, r(VG,VI) = 0.7225,
     # r(Q,VI) = -0.122 -> cov -0.04845, 0.08886750, -0.042517.
-    etalvg + etalq_glucose + etalvi ~ fixed(c(
+    etalvc_glucose + etalq_glucose + etalvc_insulin ~ fixed(c(
       0.09,
       -0.04845, 0.7225,
       0.0888675, -0.042517, 0.1681
     )) # Table 1 VG/Q/VI IIV and 'Parameter correlations'
-    etaliss ~ 0.2401 # Table 1 Iss IIV 49, footnote c -> 0.49^2
-    etalcli ~ 0.0841 # Table 1 CLI IIV 29, footnote c -> 0.29^2
+    etalrbase_insulin ~ 0.2401 # Table 1 Iss IIV 49, footnote c -> 0.49^2
+    etalcl_insulin ~ 0.0841 # Table 1 CLI IIV 29, footnote c -> 0.29^2
     etalke0_insulin ~ fixed(0.3364) # Table 1 KIE IIV 58, footnote b -> 0.58^2
     etalka ~ fixed(0.4624) # Table 1 KaD IIV 68, footnote a; Supplement 3 '$OMEGA 0.462 ;OM16 KAD'
     # CLD (15) and VD (29.6), footnote a; r(CLD,VD) = 0.0311 -> cov 0.00138084.
@@ -232,21 +224,21 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
 
   model({
     # Individual parameters (Supplement 3 $PK: THETA * EXP(ETA)).
-    gss <- exp(lgss + etalgss)
-    vg <- exp(lvg + etalvg)
+    rbase_glucose <- exp(lrbase_glucose + etalrbase_glucose)
+    vc_glucose <- exp(lvc_glucose + etalvc_glucose)
     vp_glucose <- exp(lvp_glucose + etalvp_glucose)
     q_glucose <- exp(lq_glucose + etalq_glucose)
-    clg <- exp(lclg + etalclg)
+    cl_glucose <- exp(lcl_glucose + etalcl_glucose)
     clgi <- exp(lclgi + etalclgi)
     kge <- exp(lkge + etalkge)
-    iprg <- exp(liprg + etaliprg)
-    biog <- exp(lbiog)
-    kabs <- exp(lkabs + etalkabs)
+    pow_glucose_secretion <- exp(lpow_glucose_secretion + etalpow_glucose_secretion)
+    fdepot_glucose <- exp(lfdepot_glucose)
+    ka_glucose <- exp(lka_glucose + etalka_glucose)
     incrmax <- exp(lincrmax + etalincrmax)
     incr50 <- exp(lincr50 + etalincr50)
-    iss <- exp(liss + etaliss)
-    vi <- exp(lvi + etalvi)
-    cli <- exp(lcli + etalcli)
+    rbase_insulin <- exp(lrbase_insulin + etalrbase_insulin)
+    vc_insulin <- exp(lvc_insulin + etalvc_insulin)
+    cl_insulin <- exp(lcl_insulin + etalcl_insulin)
     ke0_insulin <- exp(lke0_insulin + etalke0_insulin)
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl)
@@ -254,13 +246,13 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
     ec50 <- exp(lec50 + etalec50)
 
     # Micro-constants and fasting steady state (Supplement 3 $PK).
-    k15 <- q_glucose / vg
+    k15 <- q_glucose / vc_glucose
     k51 <- q_glucose / vp_glucose
-    kg <- clg / vg
-    kgi <- clgi / vg
-    ki <- cli / vi
-    egp0 <- gss * (clg + clgi * iss)
-    eis0 <- cli * iss
+    kg <- cl_glucose / vc_glucose
+    kgi <- clgi / vc_glucose
+    ki <- cl_insulin / vc_insulin
+    egp0 <- rbase_glucose * (cl_glucose + clgi * rbase_insulin)
+    eis0 <- cl_insulin * rbase_insulin
 
     # Drug PK (Supplement 3 $DES, DADT(8) and DADT(9)).
     Cc <- central / vc
@@ -278,47 +270,47 @@ SheikhGhadzi_2017_T2DM_IGI_OGTT <- function() {
 
     # Glucose fluxes.
     egp <- egp0 * degp
-    aglu <- kabs * glucose_transit
+    aglu <- ka_glucose * glucose_transit
     dglu <- k15 * glucose - k51 * glucose_peripheral
     eglu <- (kg * dclg + kgi * dclgi * insulin_effect) * glucose
 
     # Insulin secretion: glucose power function and incretin effect of the
     # transit glucose amount.
-    relgss <- glucose_effect / gss + 1e-5
-    isecg <- relgss^(iprg * dgsen)
+    relgss <- glucose_effect / rbase_glucose + 1e-5
+    isecg <- relgss^(pow_glucose_secretion * dgsen)
     incr <- 1 + glucose_transit * incrmax * dincr / (glucose_transit + incr50)
     eis <- eis0 * dbins * isecg * incr
     eins <- ki * insulin
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - cl / vc * central
-    d/dt(glucose_depot) <- -kabs * glucose_depot
+    d/dt(glucose_depot) <- -ka_glucose * glucose_depot
     # Glucose-absorption inhibition is a first-order loss of transit glucose
     # (rate dgabs, 1/min) alongside absorption. Supplement 3 prints
     # KABS*(A(6) - (1+DGABS)*A(7)), which with EmaxD(GABS) = 0.02 changes
     # the glucose AUC by under 1 percent, against the 10 percent titration
     # of Methods and the visible effect in Supplementary Figure S1.
-    d/dt(glucose_transit) <- kabs * glucose_depot - (kabs + dgabs) * glucose_transit
+    d/dt(glucose_transit) <- ka_glucose * glucose_depot - (ka_glucose + dgabs) * glucose_transit
     d/dt(glucose) <- egp - eglu - dglu + aglu
     d/dt(glucose_peripheral) <- dglu
     d/dt(insulin) <- eis - eins
-    d/dt(glucose_effect) <- kge * (glucose / vg - glucose_effect)
-    d/dt(insulin_effect) <- ke0_insulin * (insulin / vi - insulin_effect)
+    d/dt(glucose_effect) <- kge * (glucose / vc_glucose - glucose_effect)
+    d/dt(insulin_effect) <- ke0_insulin * (insulin / vc_insulin - insulin_effect)
 
     # Oral glucose: bioavailability with the 'L -> dL' correction (F6 =
     # BIOG/10) so a dose in mg lands in (mg/dL) x L units.
-    f(glucose_depot) <- biog / 10
+    f(glucose_depot) <- fdepot_glucose / 10
 
     # Fasting steady state (Supplement 3 A_0).
-    glucose(0) <- gss * vg
-    insulin(0) <- iss * vi
-    glucose_effect(0) <- gss
-    glucose_peripheral(0) <- k15 * gss * vg / k51
-    insulin_effect(0) <- iss
+    glucose(0) <- rbase_glucose * vc_glucose
+    insulin(0) <- rbase_insulin * vc_insulin
+    glucose_effect(0) <- rbase_glucose
+    glucose_peripheral(0) <- k15 * rbase_glucose * vc_glucose / k51
+    insulin_effect(0) <- rbase_insulin
 
     # Observations (Supplement 3 $ERROR, IPRED + 1E-5).
-    Gc <- glucose / vg + 1e-5
-    Ic <- insulin / vi + 1e-5
+    Gc <- glucose / vc_glucose + 1e-5
+    Ic <- insulin / vc_insulin + 1e-5
     Gc ~ lnorm(expSd_Gc)
     Ic ~ lnorm(expSd_Ic)
   })

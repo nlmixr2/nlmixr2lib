@@ -51,8 +51,6 @@ Svensson_2020_rifampicin <- function() {
   # IPRED2 = A(4) with no volume division ("The relation was coded without
   # actual mass transfer in the model", supplement, Pharmacokinetic model).
   # Same convention as Abdelgawad_2025_rifampicin.R.
-  paper_specific_parameters <- c("ldur")
-
   compartmentData <- list(
     depot = list(
       analyte = "rifampicin",
@@ -259,7 +257,7 @@ Svensson_2020_rifampicin <- function() {
     label("Liver volume VH at FFM 44.55 kg (L)")                                                           # supplement 'liver volume ... fixed to ... 1 L'; $PK VH = 1*ALLMV
     fu_plasma <- fixed(0.2)
     label("Fraction of rifampicin unbound in plasma, fu (unitless)")                                       # supplement 'Rifampin protein binding was assumed to be 20%'; $PK FU = 0.2 ; proportion free unbound
-    ldur <- fixed(log(1.5))
+    ldur_iv <- fixed(log(1.5))
     label("Duration of the intravenous infusion into the central compartment (h)")                         # $PK D3 = 1.5 ; Duration of infusion; main text '600-mg ... intravenous infusion (1.5 hours)'
 
     # Allometric exponents, hardcoded in the control stream as ALLMCL =
@@ -373,7 +371,7 @@ Svensson_2020_rifampicin <- function() {
 
     # Intravenous doses go into central with F3 = 1 over D3 = 1.5 h. Dose
     # records targeting `central` must set rate = -2 so rxode2 uses dur().
-    dur(central) <- exp(ldur)
+    dur(central) <- exp(ldur_iv)
 
     # --- 7. Observations. --------------------------------------------------
     Ccsf <- csf

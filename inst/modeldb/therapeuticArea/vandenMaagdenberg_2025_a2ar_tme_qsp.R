@@ -158,7 +158,7 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     )
   )
 
-  paper_specific_parameters <- c("tvado", "tsr", "r_tumor", "ttvin", "sl_cov", "sr_cov", "vado_cov", "tvin_cov")
+  paper_specific_parameters <- c("tvado", "r_tumor", "ttvin", "sl_cov", "sr_cov", "vado_cov", "tvin_cov")
 
   ini({
     # ------------------------------------------------------------------
@@ -196,9 +196,9 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     # ------------------------------------------------------------------
     # T-cell and PD-L1 dynamics (Table S5)
     # ------------------------------------------------------------------
-    kln <- fixed(209.674023531827); label("Maximal influx rate of naive effector T cells into the tumour (cells/day)")  # Table S5 kLn = 209.674 cells/d
+    kin_max_tcell_naive_tumor <- fixed(209.674023531827); label("Maximal influx rate of naive effector T cells into the tumour (cells/day)")  # Table S5 kLn = 209.674 cells/d
     ec50_antigen_infiltration <- fixed(4.55575391256157); label("Typical T-cell tumour-infiltration constant under antigen exposure before the study covariate (uL/day)")  # Table S5 sL = 4.556 uL/d (before exp(betaCIV151))
-    tsr <- fixed(57.0519720073586); label("Typical sensitivity of cellular immunosuppression to systemic antigen before the study covariate (uL/day)")  # Table S5 sR = 57.052 uL/d (before exp(betaMCA205))
+    ec50_antigen_immunosuppression <- fixed(57.0519720073586); label("Typical sensitivity of cellular immunosuppression to systemic antigen before the study covariate (uL/day)")  # Table S5 sR = 57.052 uL/d (before exp(betaMCA205))
     kel_tn <- fixed(0.2); label("Loss rate constant of naive effector T cells (1/day)")  # Table S5 kel = 0.2 1/d (renamed from the paper's bare `kel` to avoid the canonical PK elimination-rate name)
     k_apop_tcell_ctl <- fixed(2.0); label("Apoptosis rate constant of cytotoxic T-lymphocytes (1/day)")  # Table S5 kapo = 2.0 1/d
     kpro_tn <- fixed(3); label("Maximal T-cell proliferation rate (1/day)")  # Table S5 kpro = 3 1/d
@@ -233,7 +233,7 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     #    are not encoded here (see description and vignette Errata).
     # ------------------------------------------------------------------
     sl <- ec50_antigen_infiltration * exp(sl_cov)
-    sr <- tsr * exp(sr_cov)
+    sr <- ec50_antigen_immunosuppression * exp(sr_cov)
     vado <- tvado * exp(vado_cov)
     tvin <- ttvin * exp(tvin_cov)
 
@@ -272,7 +272,7 @@ vandenMaagdenberg_2025_a2ar_tme_qsp <- function() {
     tkr <- kkill_tcell_ctl * tcell_ctl + kdeath_spont                        # SI Figure S9 eq 1i
     ag <- tkr * tumor * (1 - ado_suppr)                           # SI Figure S9 eq 1j
     prfunc <- (1 - pdl1_unbound) * (1 - ag / (ag + sr)) * (1 - ado_suppr)  # SI Figure S9 eq 1k
-    tninf <- kln * ag / (ag + sl)                                 # SI Figure S9 eq 1l
+    tninf <- kin_max_tcell_naive_tumor * ag / (ag + sl)                                 # SI Figure S9 eq 1l
     cd8tot <- tcell_ctl + tcell_naive                             # SI Figure S9 eq 1m
     isc <- ag / (ag + sr)                                         # SI Figure S9 eq 1n
 

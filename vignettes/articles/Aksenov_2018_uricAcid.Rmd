@@ -53,9 +53,9 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()` 
 | Eq. 9 (XOI inhibition)      | n/a (structural)            | Aksenov 2018, p. 4, Eq. 9                                                       |
 | Eq. 10 (uricosuric effect)  | n/a (structural)            | Aksenov 2018, p. 4, Eq. 10                                                      |
 | `cl_intestine`                      | 0.27 L/h                    | Aksenov 2018, Table 1                                                           |
-| `v_ua`                      | 19 L                        | Aksenov 2018, Table 1                                                           |
-| `kp0`                       | 50.5 mg/h                   | Aksenov 2018, Appendix 2 Table 2 (typical 75-kg adult)                          |
-| `fe0`                       | 0.07                        | Aksenov 2018, Appendix 2 Table 2                                                |
+| `v_uric_acid`                      | 19 L                        | Aksenov 2018, Table 1                                                           |
+| `kprod_uric_acid`                       | 50.5 mg/h                   | Aksenov 2018, Appendix 2 Table 2 (typical 75-kg adult)                          |
+| `rbase_fractional_excretion_uric_acid`                       | 0.07                        | Aksenov 2018, Appendix 2 Table 2                                                |
 | `rmax_oxy`                  | 0.84                        | Aksenov 2018, Table 1                                                           |
 | `p50_oxy`                   | 14000 ng/mL                 | Aksenov 2018, Table 1                                                           |
 | `rmax_fbx`                  | 1 (fixed)                   | Aksenov 2018, Table 1; fixed at 1 per Bhattaram & Gobburu 2017                  |
@@ -73,7 +73,7 @@ Dimensional analysis is mandatory for endogenous / mechanistic models. The table
 
 | Term                                       | Units         | Calculation                                                |
 |--------------------------------------------|---------------|------------------------------------------------------------|
-| `kp`                                       | mg/h          | `kp0` (mg/h) x dimensionless production-inhibition factor  |
+| `kp`                                       | mg/h          | `kprod_uric_acid` (mg/h) x dimensionless production-inhibition factor  |
 | `cl_intestine * sua_mgL`                           | mg/h          | (L/h) x (mg/L) = mg/h                                      |
 | `gfr_lh * fe * sua_mgL`                    | mg/h          | (L/h) x (dimensionless) x (mg/L) = mg/h                    |
 | **Right-hand-side sum** for `d/dt(serum)`  | **mg/h**      | matches state units mg / time units h -> consistent        |
@@ -163,12 +163,12 @@ production - intest. - renal
 Numerically at the typical reference subject (kp0 = 50.5 mg/h, cl_i = 0.27 L/h, GFR = 130 mL/min -> gfr_lh = 7.8 L/h, fe0 = 0.07, V_UA = 19 L):
 
 ```{r mass-balance}
-kp0 <- 50.5; cl_intestine <- 0.27; v_ua <- 19; fe0 <- 0.07
+kprod_uric_acid <- 50.5; cl_intestine <- 0.27; v_uric_acid <- 19; rbase_fractional_excretion_uric_acid <- 0.07
 gfr_lh <- 130 * 60 / 1000
-sua_mgL <- kp0 / (cl_intestine + gfr_lh * fe0)
-prod   <- kp0
+sua_mgL <- kprod_uric_acid / (cl_intestine + gfr_lh * rbase_fractional_excretion_uric_acid)
+prod   <- kprod_uric_acid
 intest <- cl_intestine * sua_mgL
-renal  <- gfr_lh * fe0 * sua_mgL
+renal  <- gfr_lh * rbase_fractional_excretion_uric_acid * sua_mgL
 cat("Steady-state serum UA:", round(sua_mgL, 2), "mg/L =",
     round(sua_mgL / 10, 3), "mg/dL\n")
 cat("Production flux:    ", round(prod, 4), "mg/h\n")
@@ -457,7 +457,7 @@ The model captures the expected pattern: febuxostat alone lowers the 24-h mean s
 * **Compartment names `serum` and `urine` are paper-named, not canonical.** `checkModelConventions()` flags them. They are retained because the model is endogenous / mechanistic and the canonical `central` / `peripheral1` / `peripheral2` set does not describe a serum-amount-of-UA + cumulative-urinary-UA system. The convention's "endogenous parameters" section explicitly permits paper-named compartments for mechanistic models.
 * **Drug PK parameters are not published in the paper.** Aksenov 2018 estimates two-compartment PK for lesinurad, oxypurinol, and febuxostat per treatment group (Appendix 1, Eq. A1) but does not tabulate the parameter values. The model in this package therefore takes drug plasma concentrations (`CP_OXY_NGML`, `CP_FBX_NGML`, `CP_LSN_NGML`) as time-varying input covariates supplied by the user. To populate them the user can: (a) couple the UA disposition model to an upstream popPK from one of the cited references (Wright et al. 2013 for oxypurinol, Bhattaram & Gobburu 2017 for febuxostat, Fleischmann et al. 2014 / Shen et al. 2015 for lesinurad); or (b) use the steady-state concentration approximations the source paper itself uses (e.g., 10000 ng/mL oxypurinol on 300 mg/day allopurinol per Eq. 13 narrative). The profiles used in this article are described under "Drug exposures supplied to the model": lesinurad from the digitised median profiles of Shen 2015 Fig. 3, and febuxostat from the Hill-McManus 2017 PK scaled to the gout-patient AUC0-24 of Fleischmann 2018. They are typical profiles from other studies, not the per-group PK the paper fitted.
 * **`p50_fbx` and `p50_lsn` defaults are the hyperuricemic / gout-patient values from Aksenov 2018 Table 1.** For normouricemic subjects override `p50_fbx` to 87 ng/mL and `p50_lsn` to 11000 ng/mL via `rxode2::ini()` (see the Figure 4 replication chunk).
-* **`kp0` defaults to 50.5 mg/h, the typical-value estimate at GFR = 130 mL/min from Aksenov 2018 Appendix 2 Table 2.** The source paper documents that population `kp0` interpolates with GFR (Methods, p. 6), but the structural model itself does not embed this dependency; users with renal-impairment subjects should consider overriding `kp0` to a value appropriate for the target GFR (the paper provides Study 120 and Study 104 nonlinear regressions on p. 6 of the source).
+* **`kprod_uric_acid` defaults to 50.5 mg/h, the typical-value estimate at GFR = 130 mL/min from Aksenov 2018 Appendix 2 Table 2.** The source paper documents that population `kprod_uric_acid` interpolates with GFR (Methods, p. 6), but the structural model itself does not embed this dependency; users with renal-impairment subjects should consider overriding `kprod_uric_acid` to a value appropriate for the target GFR (the paper provides Study 120 and Study 104 nonlinear regressions on p. 6 of the source).
 * **Combined-XOI handling.** Aksenov 2018 fits one XOI at a time and does not address combined oxypurinol + febuxostat dosing. The model uses a Bliss-independence form `kp = kp0 * (1 - pin_oxy) * (1 - pin_fbx)` so that surviving fraction stays in [0, 1] when both XOI concentrations are non-zero (off-label scenario); when only one is non-zero the form collapses exactly to Aksenov 2018 Eq. 9.
 * **No IIV / no etas in the structural model.** Aksenov 2018 reports only typical-value parameter estimates and residual error (Table 1); no between-subject random effects are tabulated. The packaged model therefore has no `eta*` parameters. Users who need to simulate population variability can wrap the typical model in their own outer covariate distribution.
 * **GFR canonical name.** Aksenov 2018 reports GFR (mL/min, Cockcroft-Gault, not BSA-normalized). The model registers this column under the existing canonical `CRCL` (creatinine clearance) with `source_name = "GFR"`. This follows the precedent of `NA_NA_lidocaine.R`, where the `.ctl` does not state the BSA-normalisation method but the column is registered under `CRCL`. Users importing data with a column called `GFR` should rename to `CRCL` before passing to `rxSolve()`.

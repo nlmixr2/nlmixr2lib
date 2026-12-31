@@ -75,20 +75,20 @@ The table below collects the structural equations and parameters in one place.
 | TPMT relative activity `erel = e/emax` | Eqn. 3 | p. 6 |
 | `ka` (1/day) | 4.8 | Table 1 |
 | `ke` (1/day) | 5.0 | Table 1 |
-| `kpt` (pmol/day) | 29.8 | Table 1 |
+| `vmax_central_rbc_tgn` (pmol/day) | 29.8 | Table 1 |
 | `km_tgn` (pmol) | 4.04e5 | Table 1 (Kt) |
-| `kpm` (pmol/day) | 655.8 | Table 1 |
+| `vmax_central_rbc_memp` (pmol/day) | 655.8 | Table 1 |
 | `km_memp` (pmol) | 3.28e5 | Table 1 (Km) |
-| `kte` (1/day) | 0.0714 | Table 1 |
+| `kel_rbc_tgn` (1/day) | 0.0714 | Table 1 |
 | `kme` (1/day) | 0.06 | Table 1 |
 | `activity_tpmt`, `emax` (U/mL) | 13, 26 | Table 1 |
-| `stoich_central_rbc_tgn`, `vpm` | 1, 1 | Table 1 (unit-consistency factors) |
+| `stoich_central_rbc_tgn`, `stoich_central_rbc_memp` | 1, 1 | Table 1 (unit-consistency factors) |
 | Leukopoiesis ODEs | Eqn. 4 | p. 7 |
 | Leukocyte feedback `kpl(L)` | Eqn. 5 | p. 7 |
 | Leukocyte drug effect `ELdrug` | Eqn. 6 | p. 7 |
 | `kpl_max`, `ic50_circ_wbc`, `gammal` | 0.3287, 8.2e9, 0.4368 | Table 2 |
 | `ELmax`, `ECL50` | 0.0782, 84 | Table 2 |
-| `ktl`, `kdeath_leukocyte` | 0.1207, 0.5346 | Table 2 |
+| `ktr_leukocyte`, `kdeath_leukocyte` | 0.1207, 0.5346 | Table 2 |
 | Erythropoiesis / MCV ODEs | Eqn. 7 | p. 8 |
 | Erythroid feedback `kpr(R)` | Eqn. 8 | p. 9 |
 | Erythroid drug effect `ERdrug` | Eqn. 9 | p. 9 |
@@ -184,7 +184,7 @@ The structural average-patient 6-TGN plateau is `r round(tgn_plateau, 1)`
 pmol/8e8 cells. Jayachandran 2014 Table 6 reports a model-predicted mean of
 172.2 (published clinical value 176.0) across seven individually-fitted patients
 (Fig. 7); the structural value sits at the upper edge of that distribution, as
-expected since the mean reflects individual `kpt`/`kte` estimates below the
+expected since the mean reflects individual `vmax_central_rbc_tgn`/`kel_rbc_tgn` estimates below the
 average-patient values.
 
 # TPMT pharmacogenomics shifts the active-metabolite exposure (Figure 12)

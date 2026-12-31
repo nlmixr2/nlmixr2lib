@@ -181,8 +181,6 @@ Colin_2026_pediatricT2DM_hba1c_mbma <- function() {
     )
   )
 
-  paper_specific_parameters <- c("logitpbo")
-
   ini({
     # Final estimates from the NONMEM output (Text S1, 'FINAL PARAMETER
     # ESTIMATE'); Table 2 prints the same values back-transformed.
@@ -194,19 +192,19 @@ Colin_2026_pediatricT2DM_hba1c_mbma <- function() {
     cov_conmed_insulin_slope <- 0.545; label("Log-scale effect of background insulin on the progression rate (unitless)") # Text S1 TH7 = 0.545; Table 2 beta4 = 1.72
     boxcox_lslope <- -0.315; label("Box-Cox shape of the progression-rate random effect (unitless)") # Text S1 TH16 = -0.315; Table 2 beta6 = -0.31
 
-    logitpbo <- -2.61; label("Logit of the maximal placebo response as a fraction of baseline HbA1c (unitless)") # Text S1 TH3 = -2.61; Table 2 theta = -2.61 (0.07 linear)
+    logitemax_placebo <- -2.61; label("Logit of the maximal placebo response as a fraction of baseline HbA1c (unitless)") # Text S1 TH3 = -2.61; Table 2 theta = -2.61 (0.07 linear)
     lthalf_onset <- 3.87; label("Log half-life of onset of the placebo and treatment response (day)") # Text S1 TH4 = 3.87 -> 47.9 day; Table 2 beta5 = 6.85 wks
 
-    cov_trt_linagliptin_logitpbo <- 0.265; label("Linagliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH9 = 0.265; Table 2 dTRT,1 = 0.26
-    cov_trt_empagliflozin_logitpbo <- 1.03; label("Empagliflozin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH10 = 1.03; Table 2 dTRT,2 = 1.03
-    cov_trt_alogliptin_logitpbo <- 0.532; label("Alogliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH11 = 0.532; Table 2 dTRT,3 = 0.53
-    cov_trt_exenatide_logitpbo <- 1.28; label("Exenatide shift of the response logit, placebo-corrected (unitless)") # Text S1 TH12 = 1.28; Table 2 dTRT,4 = 1.28
-    cov_trt_sitagliptin_logitpbo <- 0.377; label("Sitagliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH13 = 0.377; Table 2 dTRT,5 = 0.38
-    cov_trt_saxagliptin_logitpbo <- 0.971; label("Saxagliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH14 = 0.971; Table 2 dTRT,6 = 0.97
-    cov_trt_dapagliflozin_logitpbo <- 0.954; label("Dapagliflozin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH15 = 0.954; Table 2 dTRT,7 = 0.95
+    cov_trt_linagliptin_logitemax_placebo <- 0.265; label("Linagliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH9 = 0.265; Table 2 dTRT,1 = 0.26
+    cov_trt_empagliflozin_logitemax_placebo <- 1.03; label("Empagliflozin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH10 = 1.03; Table 2 dTRT,2 = 1.03
+    cov_trt_alogliptin_logitemax_placebo <- 0.532; label("Alogliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH11 = 0.532; Table 2 dTRT,3 = 0.53
+    cov_trt_exenatide_logitemax_placebo <- 1.28; label("Exenatide shift of the response logit, placebo-corrected (unitless)") # Text S1 TH12 = 1.28; Table 2 dTRT,4 = 1.28
+    cov_trt_sitagliptin_logitemax_placebo <- 0.377; label("Sitagliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH13 = 0.377; Table 2 dTRT,5 = 0.38
+    cov_trt_saxagliptin_logitemax_placebo <- 0.971; label("Saxagliptin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH14 = 0.971; Table 2 dTRT,6 = 0.97
+    cov_trt_dapagliflozin_logitemax_placebo <- 0.954; label("Dapagliflozin shift of the response logit, placebo-corrected (unitless)") # Text S1 TH15 = 0.954; Table 2 dTRT,7 = 0.95
 
     # Between-subject variability (Text S1 OMEGA covariance matrix, ETA1-ETA3).
-    etalrbase + etalslope + etalogitpbo ~ c(
+    etalrbase + etalslope + etalogitemax_placebo ~ c(
       0.0212,
       0.0277, 4.18,
       0.0333, 1.69, 1.91
@@ -240,14 +238,14 @@ Colin_2026_pediatricT2DM_hba1c_mbma <- function() {
     slope <- exp(lslope + eta_slope_bc) * exp(cov_conmed_insulin_slope * CONMED_INSULIN)
 
     # Logit of the maximal symptomatic response; placebo when every TRT_ is 0.
-    lgt_resp <- logitpbo + etalogitpbo +
-      cov_trt_linagliptin_logitpbo * TRT_LINAGLIPTIN +
-      cov_trt_empagliflozin_logitpbo * TRT_EMPAGLIFLOZIN +
-      cov_trt_alogliptin_logitpbo * TRT_ALOGLIPTIN +
-      cov_trt_exenatide_logitpbo * TRT_EXENATIDE +
-      cov_trt_sitagliptin_logitpbo * TRT_SITAGLIPTIN +
-      cov_trt_saxagliptin_logitpbo * TRT_SAXAGLIPTIN +
-      cov_trt_dapagliflozin_logitpbo * TRT_DAPAGLIFLOZIN
+    lgt_resp <- logitemax_placebo + etalogitemax_placebo +
+      cov_trt_linagliptin_logitemax_placebo * TRT_LINAGLIPTIN +
+      cov_trt_empagliflozin_logitemax_placebo * TRT_EMPAGLIFLOZIN +
+      cov_trt_alogliptin_logitemax_placebo * TRT_ALOGLIPTIN +
+      cov_trt_exenatide_logitemax_placebo * TRT_EXENATIDE +
+      cov_trt_sitagliptin_logitemax_placebo * TRT_SITAGLIPTIN +
+      cov_trt_saxagliptin_logitemax_placebo * TRT_SAXAGLIPTIN +
+      cov_trt_dapagliflozin_logitemax_placebo * TRT_DAPAGLIFLOZIN
     resp_max <- expit(lgt_resp)
 
     thalf_onset <- exp(lthalf_onset)

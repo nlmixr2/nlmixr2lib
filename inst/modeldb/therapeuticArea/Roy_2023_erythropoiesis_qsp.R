@@ -74,11 +74,9 @@ Roy_2023_erythropoiesis_qsp <- function() {
     "RBCM"
   )
   paper_specific_parameters <- c(
-    "n2",
     "phd_total",
     "k_modulate_hgb_efffect_on_phd",
     "n_hgb_phd",
-    "kprod_hif_basal",
     "k_modulate_phd_effect_on_hif",
     "k_production_epo",
     "k_epo_cp",
@@ -89,7 +87,6 @@ Roy_2023_erythropoiesis_qsp <- function() {
     "k_darbe_pc",
     "n_phieff_phd",
     "cld_phi",
-    "kprod_prog",
     "k_deg_prog",
     "k_progenitors_to_precursors",
     "progenitor_amplification",
@@ -254,7 +251,7 @@ Roy_2023_erythropoiesis_qsp <- function() {
     # ---- HIF-alpha -> EPO production and EPO disposition (Eq. 4-6, 11) ----
     k_production_epo <- 1.6   ; label("[VP-varying] Vmax of HIF-driven EPO production (ng/mL/h)")          # PD k_production_EPO, CKD 4 column
     km_prod_epo      <- 2.23  ; label("Km of HIF-driven EPO production (unitless)")                        # PD Km_prod_EPO
-    n2               <- 1     ; label("Hill coefficient of HIF-driven EPO production (unitless)")          # PD n2
+    hill_hif_epo               <- 1     ; label("Hill coefficient of HIF-driven EPO production (unitless)")          # PD n2
     kel_EPO_plasma   <- 0.02  ; label("Non-specific plasma clearance rate of endogenous EPO (1/h)")        # PD kel_EPO_plasma
     k_epo_cp <- 0.1    ; label("Endogenous EPO central-to-peripheral rate constant (1/h)")                 # PD k_epo_cp
     k_epo_pc <- 0.2762 ; label("Endogenous EPO peripheral-to-central rate constant (1/h)")                 # PD k_epo_pc
@@ -380,7 +377,7 @@ Roy_2023_erythropoiesis_qsp <- function() {
 
     # ---- Endogenous EPO (Eq. 4-6, 10-11) ----------------------------------
     d/dt(EPO_plasma) <-
-      k_production_epo * HIFa^n2 / (km_prod_epo^n2 + HIFa^n2) -
+      k_production_epo * HIFa^hill_hif_epo / (km_prod_epo^hill_hif_epo + HIFa^hill_hif_epo) -
       kel_EPO_plasma * EPO_plasma -
       (k_epo_cp * EPO_plasma - k_epo_pc * EPO_periphery) -
       bindEPO * mw_epo / mLperL

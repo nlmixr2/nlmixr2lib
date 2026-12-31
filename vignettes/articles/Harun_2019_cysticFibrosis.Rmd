@@ -64,12 +64,12 @@ where t is the subject's chronological age in years.
 | Equation / parameter | Value | Source location |
 |----------------------|------:|-----------------|
 | `lfev1pp_baseline` (typical baseline FEV1% at age 5) | 99.7 % predicted | Supplement Table E3 final-model column (page 12); also $THETA(1) in supplement NMTRAN block (page 20) |
-| `ldmax` (maximum lifetime change in FEV1% predicted, FIXED) | 40 % predicted | Supplement Table E3; FIXED to literature value from Harun 2016 systematic review (PMID 26597232; cited as supplement reference 6) because the data could not support estimation of dmax |
+| `lemax_fev1pp` (maximum lifetime change in FEV1% predicted, FIXED) | 40 % predicted | Supplement Table E3; FIXED to literature value from Harun 2016 systematic review (PMID 26597232; cited as supplement reference 6) because the data could not support estimation of dmax |
 | `lt50max` (age at which 50% of dmax occurs) | 8.38 years | Supplement Table E3; $THETA(3) |
 | `lhill` (Hill coefficient on age) | 3.08 (unitless) | Supplement Table E3; $THETA(4) |
 | `cov_bmi_baseline` (BMI z-score effect on baseline FEV1%) | 0.0382 | Supplement Table E3 (rounded to 0.038); $THETA(6) = 0.0382 |
 | `cov_at_baseline` (severe air trapping at age 5 effect on baseline FEV1%) | -0.0417 | Supplement Table E3 (rounded to -0.04); $THETA(9) = -0.0417 |
-| `cov_hpe_dmax` (hospitalisation due to PE effect on dmax) | -0.22 | Supplement Table E3; $THETA(7) |
+| `cov_hpe_emax_fev1pp` (hospitalisation due to PE effect on dmax) | -0.22 | Supplement Table E3; $THETA(7) |
 | `cov_hpe_t50max` (hospitalisation due to PE effect on t50max) | -0.235 | Supplement Table E3 (rounded to -0.24); $THETA(8) = -0.235 |
 | BSV Hill coefficient (proportional, $OMEGA(1,1)) | 0.272 | Supplement Table E3 (sqrt(0.272) ~= 52.2%); $OMEGA on page 20 |
 | BSV baseline FEV1% (proportional, $OMEGA(2,2)) | 0.0172 | Supplement Table E3 (sqrt(0.0172) ~= 13.1%); $OMEGA on page 20 |
@@ -388,10 +388,10 @@ implements the published equation correctly.
   values (variances and the dmax-t50max covariance) are the NMTRAN
   $OMEGA values from the supplement (page 20) and the bootstrap-median
   values from Table E3 are within rounding. Note that even though
-  `etaldmax` and `etalt50max` form a correlated block in OMEGA, they enter
+  `etalemax_fev1pp` and `etalt50max` form a correlated block in OMEGA, they enter
   the model via different functional forms (proportional and exponential
   respectively); this is the form of the published model.
-* **Maximum lifetime change in FEV1% predicted (`ldmax`)**: FIXED to 40%
+* **Maximum lifetime change in FEV1% predicted (`lemax_fev1pp`)**: FIXED to 40%
   predicted, the literature value from Harun 2016 (Paediatr Respir Rev
   20:55-66, PMID 26597232; cited as supplement reference 6). The data
   could not support estimation of dmax because the longitudinal cohort

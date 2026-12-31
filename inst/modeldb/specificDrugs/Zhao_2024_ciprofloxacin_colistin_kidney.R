@@ -58,7 +58,7 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
   paper_specific_parameters <- c(
     "co_exp",
     "crcl_exp",
-    "rsec",
+    "ratio_secretion_filtration_ciprofloxacin",
     "si_crcl",
     "q1cms",
     "q2cms",
@@ -71,8 +71,8 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     "fmut_prc47",
     "ksnc_max",
     "ksnc50",
-    "kncs",
-    "tnc",
+    "k_noncolony_susceptible",
+    "t_noncolony_transfer_end",
     "fmut_cst",
     "int_cstc47",
     "int_cst347",
@@ -267,7 +267,7 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     crcl_ref   <- fixed(91.7);  label("Reference creatinine clearance for ciprofloxacin clearance (mL/min)")  # PKPD_CIPCST_run422b.cpp $MAIN: CLCIP = TVCLCIP*pow((CLCR/91.7),0.42)*...
     crcl_exp   <- fixed(0.42);  label("Exponent of creatinine clearance on ciprofloxacin clearance (unitless)")          # PKPD_CIPCST_run422b.cpp $MAIN: CLCIP = TVCLCIP*pow((CLCR/91.7),0.42)*...
     fu_cip     <- fixed(0.65);  label("Ciprofloxacin unbound fraction in plasma (fraction)")                             # Predictions of clinical drug effect: "Adopted unbound fraction in plasma was 0.65 for CIP"; Supplementary Methods ref 3 (Sadiq 2017)
-    rsec      <- fixed(0.674); label("Ciprofloxacin tubular secretion factor (unitless)")                               # Supplementary Methods Eq. S2: R_SEC set to 0.674
+    ratio_secretion_filtration_ciprofloxacin      <- fixed(0.674); label("Ciprofloxacin tubular secretion factor (unitless)")                               # Supplementary Methods Eq. S2: R_SEC set to 0.674
     kp_kidney_cip  <- fixed(8.09);  label("Ciprofloxacin kidney-to-plasma distribution coefficient (unitless)")              # Supplementary Methods: "Kp_CIPkidney ... was set to the reported value of 8.09"
 
     # ---- Colistimethate / colistin population PK (Kristoffersson 2020) --
@@ -310,8 +310,8 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     ksnc_max    <- fixed(4.69);    label("Emax of the S-to-Nc transfer rate constant (1/h)")                   # Table 1: k_SNc,max = 4.69 FIX
     ksnc50     <- fixed(0.183);   label("EC50 of the S-to-Nc transfer rate constant; tr50 (unitless)")                  # Table 1: t_r50 = 0.183 FIX
     hill_snc    <- fixed(20);      label("Hill factor of the S-to-Nc transfer rate constant (unitless)")                  # Table 1: gamma_SNc = 20 FIX
-    kncs       <- fixed(0.449);   label("Scaling factor of the Nc-to-S transfer rate constant (1/h)")         # Table 1: k_NcS = 0.449 FIX
-    tnc        <- fixed(3.2);     label("Time after which transfer from S to Nc is switched off (h)")         # Table 1: t_Nc = 3.2 FIX; cpp $MAIN: if (self.time<=3.2) FLAG = 1
+    k_noncolony_susceptible       <- fixed(0.449);   label("Scaling factor of the Nc-to-S transfer rate constant (1/h)")         # Table 1: k_NcS = 0.449 FIX
+    t_noncolony_transfer_end        <- fixed(3.2);     label("Time after which transfer from S to Nc is switched off (h)")         # Table 1: t_Nc = 3.2 FIX; cpp $MAIN: if (self.time<=3.2) FLAG = 1
 
     # ---- Colistin PD (Table 1) -------------------------------------------
     emax_cst_s      <- fixed(50);     label("Emax of colistin on the colistin-susceptible subpopulations 1 and 3 (1/h)")  # Table 1: E_maxCST,1,3 = 50 FIX
@@ -393,7 +393,7 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
     qCipI <- q_cip * exp(etaq_cip)
     clCipI <- cl_cip * (CRCL / crcl_ref)^crcl_exp * exp(etacl_cip)
     # Ciprofloxacin renal clearance (Supplementary Eq. S2).
-    clrCip <- (CRCL * 60 / 1000) * fu_cip * (1 + rsec)
+    clrCip <- (CRCL * 60 / 1000) * fu_cip * (1 + ratio_secretion_filtration_ciprofloxacin)
 
     crclCms <- CRCL * 60 / 1000
     clNrCmsI <- cl_nonrenal_cms * exp(etacl_nonrenal_cms)
@@ -462,8 +462,8 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
         ((cipConc / ec50Cip)^hill_snc + ksnc50^hill_snc)
       ksncR <- ksnc_max * (cipConc / ec50_cip_r)^hill_snc /
         ((cipConc / ec50_cip_r)^hill_snc + ksnc50^hill_snc)
-      kncsS <- kncs * ec50Cip / cipConc
-      kncsR <- kncs * ec50_cip_r / cipConc
+      kncsS <- k_noncolony_susceptible * ec50Cip / cipConc
+      kncsR <- k_noncolony_susceptible * ec50_cip_r / cipConc
     } else {
       kCipS <- 0
       kCipR <- 0
@@ -496,7 +496,7 @@ Zhao_2024_ciprofloxacin_colistin_kidney <- function() {
       kTotPr <- kCstPr
     }
 
-    if (t <= tnc) {
+    if (t <= t_noncolony_transfer_end) {
       flagNc <- 1
     } else {
       flagNc <- 0

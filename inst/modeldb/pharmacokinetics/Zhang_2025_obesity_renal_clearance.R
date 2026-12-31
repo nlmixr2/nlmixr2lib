@@ -118,7 +118,13 @@ Zhang_2025_obesity_renal_clearance <- function() {
     )
   )
 
-  paper_specific_parameters <- c("heart_rate", "ptcpgk", "bmi_nw", "bind_aag", "rta")
+  paper_specific_parameters <- c(
+    "heart_rate",
+    "ptcpgk",
+    "bmi_nw",
+    "bind_aag",
+    "ratio_transporter_activity_obese_normal"
+  )
 
   population <- list(
     species = "human",
@@ -166,7 +172,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     label("Intrinsic active tubular secretion clearance, CLint_ATS; per mg protein (uL/min/mg)") # Methods: 2 to 500 uL/min/mg protein, 32 equidistant values; 50 is the Fig. 3 intermediate value
     bind_aag <- fixed(0)
     label("Binding protein: 0 = human serum albumin, 1 = alpha-1 acid glycoprotein (unitless)") # Methods: drugs bind exclusively to either HSA or AAG
-    rta <- fixed(1)
+    ratio_transporter_activity_obese_normal <- fixed(1)
     label("Relative transporter activity versus normal weight, rTA (fraction)") # Methods: rTA 20, 50, 100, 150, 200 or 250 percent; Supplement section 2: integrated as fractions
   })
 
@@ -203,7 +209,7 @@ Zhang_2025_obesity_renal_clearance <- function() {
     fu <- 1 / (1 + (1 - fu_nw) * pp / (fu_nw * pp_nw))
     bpr <- 1 + hct * (fu * kp_rbc - 1)
     # CLint_sec (mL/min): uL/min/mg protein x PTCPGK x kidney weight in kg.
-    clint_sec <- clint_ats * ptcpgk * kw * rta
+    clint_sec <- clint_ats * ptcpgk * kw * ratio_transporter_activity_obese_normal
 
     # ---- Renal clearance (main text Eqs. 1-5), mL/min ----
     qr_ml <- qr * 1000

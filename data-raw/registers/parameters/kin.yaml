@@ -82,5 +82,45 @@ former_names:
   now: kin_ctc
   models: 1
   step: grandfathered-list
+- name: kLN
+  now: kin_nTeff
+  models: 1
+  step: short-names
+- name: k_i1
+  now: kin_insulin_action_remote
+  models: 2
+  step: short-names
+- name: kln
+  now: kin_max_tcell_naive_tumor
+  models: 2
+  step: short-names
+- name: lg_r
+  now: lkin_resistant
+  models: 1
+  step: short-names
+- name: lg_s
+  now: lkin_susceptible
+  models: 1
+  step: short-names
+- name: lkin2
+  now: lkin_hba1c_fpg_independent
+  models: 1
+  step: short-names
+- name: lkinz
+  now: lkin_hba1c_fpg_independent
+  models: 1
+  step: short-names
+- name: lkln
+  now: lkin_max_tcell_naive
+  models: 1
+  step: short-names
+- name: lppg
+  now: lkin_hba1c_fpg_independent
+  models: 2
+  step: short-names
+- name: nkin
+  now: kin_rbc
+  models: 1
+  step: short-names
 gloss: canonical indirect-response production rate
 section: Paper-named mechanistic parameters

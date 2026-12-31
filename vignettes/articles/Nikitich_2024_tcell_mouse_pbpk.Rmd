@@ -70,7 +70,7 @@ str(mod()$population)
 | `lk_blood_regln` (mu16) | log(0.048) 1/h | Table 1 (RSE 1.42) |
 | `lk_lung_ln` (mu25) | log(0.51) 1/h | Table 1 (RSE 1.70) |
 | `lk_liver_ln` (mu45) | log(0.54) 1/h | Table 1 (RSE 1.71) |
-| `lkapo` (kapo) | log(0.004) 1/h | Table 1 (RSE 1.00) |
+| `lkdeath_tcell_blood` (kapo) | log(0.004) 1/h | Table 1 (RSE 1.00) |
 | `lvmax_pro` (Vmaxpro) | log(12281) cells/h | Table 1 (RSE 1.77); unit inferred from Eq. 8 |
 | `lk_lung_blood`, `lk_spleen_blood`, `lk_liver_blood` | log(2.31), log(0.17), log(0.63) 1/h, fixed | Table 1, from organ half-lives (ref 20) |
 | `lk_ln_blood` (mu51) | log(0.20) 1/h, fixed | Table 1, thoracic-duct flow |

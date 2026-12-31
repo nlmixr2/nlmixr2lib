@@ -40,14 +40,7 @@ Bousema_2010_malaria_gametocyte_density_tanzania <- function() {
   )
 
   paper_specific_compartments <- c("gametocyte_sequestered", "gametocyte_circulating")
-  paper_specific_parameters <- c(
-    "lrbase_gametocyte_sequestered",
-    "lmst",
-    "lmct_act",
-    "lmct_actpq",
-    "lg3_act",
-    "lg3_actpq"
-  )
+  paper_specific_parameters <- c("lmct_act", "lmct_actpq", "lg3_act", "lg3_actpq")
 
   compartmentData <- list(
     gametocyte_sequestered = list(
@@ -110,7 +103,7 @@ Bousema_2010_malaria_gametocyte_density_tanzania <- function() {
   )
 
   ini({
-    lmst <- fixed(log(11)); label("Mean sequestration time per gametocyte, 1/rho (day)") # Table 2 '1/rho' = 1/11 for both trials; Methods: sequestration time fixed to 11 days (best fit within 4-12 days)
+    lmtt_sequestration <- fixed(log(11)); label("Mean sequestration time per gametocyte, 1/rho (day)") # Table 2 '1/rho' = 1/11 for both trials; Methods: sequestration time fixed to 11 days (best fit within 4-12 days)
 
     lmct_act <- log(4.61); label("Mean circulation time per gametocyte, 1/mu, ACT arm (day)") # Figure 3 caption 4.61 days (2.92-7.26); Results 4.6 (95% CI 2.9-7.3); Additional file 1 best-fit row
     lmct_actpq <- log(0.53); label("Mean circulation time per gametocyte, 1/mu, ACT-PQ arm (day)") # Figure 3 caption 0.53 days (0.24-1.19); Results 0.5 (95% CI 0.2-1.2); Additional file 1 best-fit row
@@ -126,7 +119,7 @@ Bousema_2010_malaria_gametocyte_density_tanzania <- function() {
   })
 
   model({
-    rho <- 1 / exp(lmst)
+    rho <- 1 / exp(lmtt_sequestration)
     mu <- 1 / exp(lmct_act * (1 - TRT_PRIMAQUINE) + lmct_actpq * TRT_PRIMAQUINE)
 
     # One patient random effect scales the whole density (both pools), as in

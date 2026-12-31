@@ -17,8 +17,6 @@ Majid_2014_eribulin_tumor <- function() {
     concentration = "mm (the observed variable is tumor size, the sum of the longest diameters of the target lesions, not a drug concentration)"
   )
 
-  paper_specific_parameters <- c("lres")
-
   compartmentData <- list(
     tumor_size = list(
       analyte = "tumor size (sum of the longest diameters of the target lesions)",
@@ -95,7 +93,7 @@ Majid_2014_eribulin_tumor <- function() {
     # Table 2 (phase 3 data, n = 142), log-transformed tumor sizes, FOCE with interaction.
     lp <- log(0.0022); label("Tumor growth rate constant KG (1/week)")                                          # Table 2: KG = 0.0022 /week (RSE 21.7%, 95% CI 0.0013-0.0031)
     lkkill <- log(0.000017); label("Tumor size-reduction rate constant KD per unit exposure (mL/(ng*h*week))") # Table 2: KD = 0.000017 mL [ng h week]^-1 (RSE 17.9%, 95% CI 0.000011-0.000022)
-    lres <- log(0.025); label("Rate constant for the appearance of resistance lambda (1/week)")                 # Table 2: lambda = 0.025 /week (RSE 43.7%, 95% CI 0.0036-0.047)
+    lkdecay_drug_effect <- log(0.025); label("Rate constant for the appearance of resistance lambda (1/week)")                 # Table 2: lambda = 0.025 /week (RSE 43.7%, 95% CI 0.0036-0.047)
 
     # Clearance model of the population PK analysis (Table 1), held fixed here:
     # the tumor model used 'individual clearance ... predicted by the population
@@ -127,12 +125,12 @@ Majid_2014_eribulin_tumor <- function() {
 
     p <- exp(lp + etalp)
     kkill <- exp(lkkill + etalkkill)
-    res <- exp(lres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect)
 
     # dy/dt = KG * y - KD * Exposure(t) * exp(-lambda * t) * y; y(0) = y0,
     # with t the time since the first dose in weeks.
     tumor_size(0) <- TUM_SLD
-    d/dt(tumor_size) <- p * tumor_size - kkill * auc_dose * exp(-res * t) * tumor_size
+    d/dt(tumor_size) <- p * tumor_size - kkill * auc_dose * exp(-kdecay_drug_effect * t) * tumor_size
 
     # Zero-length measurements (only the first one per patient was modelled)
     # carry their own, larger residual error; such records select the second

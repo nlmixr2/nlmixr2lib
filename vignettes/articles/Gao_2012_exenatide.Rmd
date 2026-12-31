@@ -131,7 +131,7 @@ entry. The table below collects them in one place.
 | human | `lka` | 0.0148 1/min | Table 3 range 0.00550-0.0148; upper end assigned to the lowest doses per Fig. 7A |
 | rat PK/PD | `lkout_glucose` | 0.046 1/min | Table 4 (CV 9%) |
 | rat PK/PD | `lkout_insulin` | 0.483 1/min | Table 4 (CV 50%) |
-| rat PK/PD | `lvg` | 0.208 L/kg | Table 4 (CV 5%) |
+| rat PK/PD | `lvc_glucose` | 0.208 L/kg | Table 4 (CV 5%) |
 | rat PK/PD | `lsstim_insulin_glucose` (`SIns`) | 0.157 1/nM | Table 4 (CV 46%) |
 | rat PK/PD | `lsstim_glucose_insulin` (`SGlu`) | 0.0684 1/mM | Table 4 (CV 20%) |
 | rat PK/PD | `lsmax` | 4.67 | Table 4 (CV 30%) |

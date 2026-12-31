@@ -85,7 +85,6 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     "lam_Mmu2",
     "lam_MIg",
     "lam_MTh",
-    "lam_C",
     "lam_Cmu1",
     "alp_NC",
     "lam_mu1Th",
@@ -127,8 +126,6 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     "del_H",
     "del_Ig",
     "del_Gb",
-    "A_Tn",
-    "A_Dn",
     "carrying_capacity_macrophage",
     "carrying_capacity_cancer",
     "alp_TnTh",
@@ -361,7 +358,7 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     label("macrophage activation by IFN-gamma (1/day)")
     lam_MTh <- fixed(0.02448190028)
     label("macrophage activation by helper T-cells (1/day)")
-    lam_C <- fixed(0.005332312393)
+    kgrow_cancer <- fixed(0.005332312393)
     label("cancer-cell baseline proliferation rate (1/day)")
     lam_Cmu1 <- fixed(0.003645252564)
     label("cancer-cell proliferation by mu1 cytokines (1/day)")
@@ -445,9 +442,9 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     label("IFN-gamma degradation rate (1/day)")
     del_Gb <- fixed(499)
     label("TGF-beta degradation rate (1/day)")
-    A_Tn <- fixed(1.500587989)
+    kprod_tcell_naive <- fixed(1.500587989)
     label("naive T-cell source rate (1/day)")
-    A_Dn <- fixed(1.026387849)
+    kprod_dendritic_naive <- fixed(1.026387849)
     label("naive dendritic-cell source rate (1/day)")
     carrying_capacity_macrophage <- fixed(1.780300648)
     label("total macrophage capacity (unitless)")
@@ -510,7 +507,7 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     # activation, each scaled by alp_Tn*; 5-FU-loaded dendritic cells add
     # lam_ThD5fu / lam_TcD5fu activation terms; irinotecan depletes Tr.
     # =====================================================================
-    d/dt(Tn) <- A_Tn - del_Tn * Tn -
+    d/dt(Tn) <- kprod_tcell_naive - del_Tn * Tn -
       alp_TnTr * Tn * (lam_TrTh * Th + lam_Trmu2 * mu2 + lam_TrGb * Gb) -
       alp_TnTh * Tn * (lam_ThD * D + lam_ThM * M + lam_Thmu1 * mu1 + lam_ThD5fu * D * FU) -
       alp_TnTc * Tn * (lam_TcTh * Th + lam_TcD * D + lam_TcD5fu * D * FU)
@@ -522,7 +519,7 @@ Budithi_2021_folfiri_colon_qsp <- function() {
       Tr * (del_Tr + del_Trmu1 * mu1 + del_TrIr * IR)
 
     # Dendritic cells (Eqs A5-A6): activated by HMGB1 and cancer.
-    d/dt(Dn) <- A_Dn - alp_DnD * Dn * (lam_DC * C + lam_DH * H) - Dn * (del_D + del_DH * H)
+    d/dt(Dn) <- kprod_dendritic_naive - alp_DnD * Dn * (lam_DC * C + lam_DH * H) - Dn * (del_D + del_DH * H)
     d/dt(D) <- Dn * (lam_DC * C + lam_DH * H) - D * (del_D + del_DC * C + del_DH * H)
 
     # Macrophages (Eq A7): logistic toward capacity M0.
@@ -533,7 +530,7 @@ Budithi_2021_folfiri_colon_qsp <- function() {
     # cytotoxic/IFN-gamma/TGF-beta suppression, direct and IFN-gamma- and
     # leucovorin-enhanced 5-FU cytotoxicity (minus macrophage attenuation),
     # and irinotecan cytotoxicity.
-    d/dt(C) <- C * (1 - C / carrying_capacity_cancer) * (lam_C + lam_Cmu1 * mu1) -
+    d/dt(C) <- C * (1 - C / carrying_capacity_cancer) * (kgrow_cancer + lam_Cmu1 * mu1) -
       C * (del_C + del_CTc * Tc + del_CIg * Ig + del_CGb * Gb +
         del_C5fu * FU - del_5fuM * M * FU + del_C5fuIg * Ig * FU +
         del_CIr * IR + del_C5fuLV * FU * LV)

@@ -602,7 +602,7 @@ Dimensional analysis of each ODE, with states in umol/L and time in min:
 | `erythrocytes` | `cl_erythrocytes * (...) / v_erythrocytes` | (L/min * umol/L) / L = umol/L/min |
 | `liver` | `fp * q_liver * (...) / v_liver` | (L/min * umol/L) / L = umol/L/min |
 | `liver` | `kscn * liver * sulfur_donor / v_liver` | (L/(umol*min) * umol/L * umol/L) / L |
-| `sulfur_donor` | `kfs` | umol/L/min |
+| `sulfur_donor` | `ksyn_sulfur_donor` | umol/L/min |
 | `sulfur_donor` | `kscn * liver * sulfur_donor` | L/(umol*min) * umol/L * umol/L = umol/L/min |
 | `sulfur_donor` | `kes * sulfur_donor` | 1/min * umol/L = umol/L/min |
 
@@ -639,14 +639,14 @@ Three consequences follow, and each is a deviation between what the model *says*
 and what it *does*:
 
 1. **The shipped liver equation contains no cyanide-metabolism sink**, despite
-   `kscn` being present in the source and despite the paper's Discussion stating
+   `k_cyanide_thiocyanate` being present in the source and despite the paper's Discussion stating
    that "the PBPK model used in this study included CN metabolism". This is a
    text-versus-equation conflict; per the extraction convention the equation
    governs, so the equation is encoded verbatim.
 2. **It contains an unconditional constant drain** of `-Kfs = -2.2` umol/L/min on
    the liver that does not depend on how much cyanide is present. That is what
    drives the negative concentrations seen in the zero-exposure check above.
-3. `kscn` still has a real effect on the model, because it remains in the
+3. `k_cyanide_thiocyanate` still has a real effect on the model, because it remains in the
    `sulfur_donor` equation and therefore governs pool depletion, and the pool
    feeds back into the liver through the `+Kes*S` term. It is not inert.
 

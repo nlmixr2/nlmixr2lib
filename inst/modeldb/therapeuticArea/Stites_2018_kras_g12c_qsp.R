@@ -150,7 +150,7 @@ Stites_2018_kras_g12c_qsp <- function() {
   paper_specific_parameters <- c(
     "g_total",
     "eff_total",
-    "npi0",
+    "conc_nucleotide_pocket_inhibitor_total",
     "siipi0",
     "mut_frac",
     "wt_frac",
@@ -158,10 +158,10 @@ Stites_2018_kras_g12c_qsp <- function() {
     "rtkfact",
     "fold_gtpase_impair",
     "fold_cycling",
-    "gef",
-    "gap",
-    "gtp",
-    "gdp",
+    "conc_gef_basal",
+    "conc_gap_basal",
+    "conc_gtp",
+    "conc_gdp",
     "volscale",
     "kgtpase",
     "kdiss_gdp",
@@ -179,7 +179,7 @@ Stites_2018_kras_g12c_qsp <- function() {
     #    pass to RasG12C_inhibition.m; they are the intended user-varying
     #    inputs and are deliberately NOT wrapped in fixed().
     # =====================================================================
-    npi0 <- 0
+    conc_nucleotide_pocket_inhibitor_total <- 0
     label("Total nucleotide-pocket-inhibitor concentration (M)")
     # RasG12C_inhibition.m argument concs(3); swept over the Figure 2 / 5 / 6 dose grid
 
@@ -234,19 +234,19 @@ Stites_2018_kras_g12c_qsp <- function() {
     label("Total cellular Ras effector protein concentration (M)")
     # RasG12C_inhibition.m: EffTot = 4e-7
 
-    gef <- fixed(2e-10)
+    conc_gef_basal <- fixed(2e-10)
     label("Basally active Ras GEF concentration (M)")
     # RasG12C_inhibition.m: GEF = 2e-10, 'fit parameter from original Ras model'
 
-    gap <- fixed(6e-11)
+    conc_gap_basal <- fixed(6e-11)
     label("Basally active Ras GAP concentration (M)")
     # RasG12C_inhibition.m: GAP = 6e-11, 'fit parameter from original Ras model'
 
-    gtp <- fixed(1.8e-4)
+    conc_gtp <- fixed(1.8e-4)
     label("Cellular GTP concentration (M)")
     # Table 1 GTP = 1.8e-4; RasG12C_inhibition.m: GTP = 180e-6
 
-    gdp <- fixed(1.8e-5)
+    conc_gdp <- fixed(1.8e-5)
     label("Cellular GDP concentration (M)")
     # Table 1 GDP = 1.8e-5; RasG12C_inhibition.m: GDP = 18e-6
 
@@ -339,8 +339,8 @@ Stites_2018_kras_g12c_qsp <- function() {
     #    independent constant: it is fixed by the Haldane relationship for
     #    the intrinsic nucleotide reactions.
     # -------------------------------------------------------------------
-    kassd <- kass_gdp * gdp
-    kasst <- kass_gtp * gtp
+    kassd <- kass_gdp * conc_gdp
+    kasst <- kass_gtp * conc_gtp
     haldane <- (kassd * kdiss_gtp) / (kdiss_gdp * kasst)
 
     kmd <- km_gef_gdp / volscale
@@ -348,9 +348,9 @@ Stites_2018_kras_g12c_qsp <- function() {
     kmg <- km_gap / volscale
     kcat_gef_gtp <- kcat_gef_gdp * kmt * haldane / kmd
 
-    vmaxd <- gef * rtkfact * kcat_gef_gdp
-    vmaxt <- gef * rtkfact * kcat_gef_gtp
-    vmax_gap <- gap * kcat_gap
+    vmaxd <- conc_gef_basal * rtkfact * kcat_gef_gdp
+    vmaxt <- conc_gef_basal * rtkfact * kcat_gef_gtp
+    vmax_gap <- conc_gap_basal * kcat_gap
     kdiss_eff <- kass_eff * kd_eff
 
     # -------------------------------------------------------------------
@@ -377,9 +377,9 @@ Stites_2018_kras_g12c_qsp <- function() {
     mkmt <- km_gef_gtp / volscale
     mkcat_gef_gtp <- kcat_gef_gdp * mkmt * mhaldane / mkmd
 
-    vmaxdv <- gef * rtkfact * kcat_gef_gdp
-    vmaxtv <- gef * rtkfact * mkcat_gef_gtp
-    vmax_gap_v <- gap * mkgtpase
+    vmaxdv <- conc_gef_basal * rtkfact * kcat_gef_gdp
+    vmaxtv <- conc_gef_basal * rtkfact * mkcat_gef_gtp
+    vmax_gap_v <- conc_gap_basal * mkgtpase
     kmgv <- km_gap / volscale
 
     # -------------------------------------------------------------------
@@ -400,8 +400,8 @@ Stites_2018_kras_g12c_qsp <- function() {
     #    from the scalar DrugConcNPI, not from the time-varying free-drug
     #    state), so they are held constant here as well.
     # -------------------------------------------------------------------
-    vmaxd_npi <- vmaxdv * npi0 / gtp * gefload
-    vmaxt_npi <- vmaxtv * npi0 / gdp * gefload
+    vmaxd_npi <- vmaxdv * conc_nucleotide_pocket_inhibitor_total / conc_gtp * gefload
+    vmaxt_npi <- vmaxtv * conc_nucleotide_pocket_inhibitor_total / conc_gdp * gefload
 
     # -------------------------------------------------------------------
     # 6. Initial conditions (RasG12C_inhibition.m y(1) through y(14)). All
@@ -411,7 +411,7 @@ Stites_2018_kras_g12c_qsp <- function() {
     ras_gdp(0) <- wt_total
     eff(0) <- eff_total
     g12c_gdp(0) <- mut_total
-    npi(0) <- npi0
+    npi(0) <- conc_nucleotide_pocket_inhibitor_total
     siipi(0) <- siipi0
 
     # -------------------------------------------------------------------

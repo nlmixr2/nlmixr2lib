@@ -62,7 +62,6 @@ Gavina_2026_oralContraceptive_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "a_fsh",
-    "a_lh",
     "acro_e2",
     "acro_fsh",
     "acro_lh",
@@ -80,7 +79,6 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     "exp_domf_ov",
     "exp_rcf_grf",
     "f_dng",
-    "f_ee",
     "init_domf",
     "init_fsh",
     "init_grf",
@@ -96,7 +94,7 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     "init_sc2",
     "k_lut3_lut4",
     "k_fsh",
-    "k_lh",
+    "krelease_lh",
     "ki_fsh_inh",
     "ki_lh_p",
     "rba_dng",
@@ -192,11 +190,11 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     v1_lh <- fixed(3329.19); label("LH E2-induced maximal synthesis rate (IU/day)") # 2026 Table A V1,LH 3329.19
     km_lh <- fixed(0.13605); label("E2 at half-maximal LH synthesis (ng/mL)") # 2026 Table A kmLH 136.05 pg/mL = 0.13605 ng/mL
     ki_lh_p <- fixed(6.78); label("P4 inhibition constant for LH synthesis (ng/mL)") # 2026 Table A kiLH,P 6.78
-    k_lh <- fixed(0.9661); label("LH release rate to blood (1/day)") # 2026 Table A kLH 0.9661
+    krelease_lh <- fixed(0.9661); label("LH release rate to blood (1/day)") # 2026 Table A kLH 0.9661
     c_lh_progesterone <- fixed(1.98); label("P4 stimulation constant for LH release (mL/ng)") # 2026 Table A cLH,P 1.98
     c_lh_estradiol <- fixed(6.0); label("E2 inhibition constant for LH release (mL/ng)") # 2026 Table A cLH,E 0.0060 mL/pg = 6.0 mL/ng
     v_blood <- fixed(2.5); label("Blood distribution volume for LH and FSH (L)") # 2023 S1 Table B v 2.50
-    a_lh <- fixed(14.0); label("LH blood clearance rate (1/day)") # 2026 Table A alphaLH 14.0
+    kel_lh <- fixed(14.0); label("LH blood clearance rate (1/day)") # 2026 Table A alphaLH 14.0
     ki_fsh_inh <- fixed(16.83); label("Inhibin inhibition constant for FSH synthesis (IU/mL)") # 2026 Table A KiFSH,Inh 16.83
     w_fsh <- fixed(9.21); label("P4 inhibition constant for FSH synthesis (ng/mL)") # 2026 Table A w 9.21
     k_fsh <- fixed(14.59); label("FSH release rate to blood (1/day)") # 2026 Table A kFSH 14.59
@@ -251,7 +249,7 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     acro_p4 <- fixed(0.3487); label("P4 circadian acrophase (day)") # 2026 Table A theta8 0.3487
 
     # --- Ethinyl estradiol (EE) two-compartment PK (2026 Table A, estimated)-
-    f_ee <- fixed(0.65); label("EE oral bioavailability (fraction)") # 2026 Table A F*EE 0.65
+    fdepot_ee <- fixed(0.65); label("EE oral bioavailability (fraction)") # 2026 Table A F*EE 0.65
     ka_ee <- fixed(21.07051969967); label("EE absorption rate constant (1/day)") # code CSV k_a_E2 (2026 Table A 21.0705)
     k21_ee <- fixed(4.61122242436); label("EE peripheral-to-central transfer rate (1/day)") # code CSV k_21_E2 (2026 Table A 4.6112)
     alpha_ee <- fixed(21.07082859459); label("EE distribution macro rate constant (1/day)") # code CSV alpha1_E2 (2026 Table A 21.0708)
@@ -323,8 +321,8 @@ Gavina_2026_oralContraceptive_qsp <- function() {
 
     # --- Pituitary / hypothalamic dynamics (Eqs 1-4) ------------------------
     d/dt(RPLH) <- (v0_lh + v1_lh * E2^8 / (km_lh^8 + E2^8)) / (1 + P4 / ki_lh_p) * circ_lh -
-      k_lh * (1 + c_lh_progesterone * P4) * RPLH / (1 + c_lh_estradiol * E2)
-    d/dt(LH) <- (1 / v_blood) * k_lh * (1 + c_lh_progesterone * P4) * RPLH / (1 + c_lh_estradiol * E2) - a_lh * LH
+      krelease_lh * (1 + c_lh_progesterone * P4) * RPLH / (1 + c_lh_estradiol * E2)
+    d/dt(LH) <- (1 / v_blood) * krelease_lh * (1 + c_lh_progesterone * P4) * RPLH / (1 + c_lh_estradiol * E2) - kel_lh * LH
     d/dt(RPFSH) <- v_fsh / (1 + inh_delayed / ki_fsh_inh + P4 / w_fsh) * circ_fsh -
       k_fsh * (1 + c_fsh_progesterone * P4) * RPFSH / (1 + c_fsh_estradiol * E2^2)
     d/dt(FSH) <- (1 / v_blood) * k_fsh * (1 + c_fsh_progesterone * P4) * RPFSH / (1 + c_fsh_estradiol * E2^2) - a_fsh * FSH
@@ -344,7 +342,7 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     d/dt(ee_depot) <- -ka_ee * ee_depot
     d/dt(ee_central) <- ka_ee * ee_depot - (ke_ee + k12_ee) * ee_central + k21_ee * ee_periph
     d/dt(ee_periph) <- k12_ee * ee_central - k21_ee * ee_periph
-    f(ee_depot) <- f_ee
+    f(ee_depot) <- fdepot_ee
 
     # --- DNG two-compartment oral PK ----------------------------------------
     d/dt(dng_depot) <- -ka_dng * dng_depot

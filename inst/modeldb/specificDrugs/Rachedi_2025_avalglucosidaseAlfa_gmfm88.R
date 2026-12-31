@@ -117,14 +117,14 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
     notes = "Visits at weeks 13, 25, 37, 49, (61,) 73 and 97 (Table 1). One Mini-COMET patient without post-baseline motor data was excluded."
   )
 
-  paper_specific_parameters <- c("lrate", "int_iopd", "lmax_iopd", "int_lopd", "lmax_lopd")
+  paper_specific_parameters <- c("lrate_uhex4", "int_iopd", "lmax_iopd", "int_lopd", "lmax_lopd")
 
   ini({
     # Shared between IOPD and LOPD (Table 2 / Table S3 footnote a)
-    lrate <- -0.97
+    lrate_uhex4 <- -0.97
     label("Mean of the log random rate on the uHex4 fractional decrease; meanr (unitless)") # Table 2 'Log rate (meanr)' = -0.97
     # Table 2 'Log error of the log rate logsigma_r' = 0.34; variance = exp(0.34)^2 = exp(0.68)
-    etalrate ~ 1.97388
+    etalrate_uhex4 ~ 1.97388
     addSd <- 3.32012
     label("Additive residual SD of the GMFM-88 change; percentage points (%)") # Table 2 'Log residual error logsigma_e' = 1.20; exp(1.20)
 
@@ -166,7 +166,7 @@ Rachedi_2025_avalglucosidaseAlfa_gmfm88 <- function() {
   model({
     # Covariate centring values: population medians annotated on Figure S2,
     # except the prior-ALGLU duration (see covariateData notes).
-    rate_uhex4 <- exp(lrate + etalrate)
+    rate_uhex4 <- exp(lrate_uhex4 + etalrate_uhex4)
     if (DIS_INFANTILE_ONSET_POMPE == 1) {
       shift <- int_iopd +
         cov_score_gmfm88_int_iopd * (SCORE_GMFM88 - 67.74) +

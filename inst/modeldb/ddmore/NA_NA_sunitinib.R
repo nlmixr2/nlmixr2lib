@@ -24,22 +24,7 @@ NA_NA_sunitinib <- function() {
     "parent_integ",
     "lam_feedback"
   )
-  paper_specific_parameters <- c(
-    "lrbase_lam_feedback",
-    "lpd1",
-    "lpd2",
-    "lpd3",
-    "lpd4",
-    "lst1",
-    "lst2",
-    "lst3",
-    "lst4",
-    "lx0",
-    "lpdm",
-    "llam0",
-    "lalphres",
-    "lpdr"
-  )
+  paper_specific_parameters <- c("lalphres", "lkaccumulation_resistance")
 
   paper_specific_residual_sds <- c("propSd_Cc_metab")
 
@@ -129,33 +114,33 @@ NA_NA_sunitinib <- function() {
     lkout_biom4 <- log(0.00659); label("Biomarker 4 degradation / turnover rate (1/day)")  # MDL parObj POP_d4
 
     # ----- Drug-effect (1/(1+pd*conc) inhibition factors) -----
-    lpd1 <- log(144);   label("Inverse-EC50 drug-effect coefficient on biomarker 1 (1/(mg/mL))")  # MDL parObj POP_pd1
-    lpd2 <- log(22);    label("Inverse-EC50 drug-effect coefficient on biomarker 2 (1/(mg/mL))")  # MDL parObj POP_pd2
-    lpd3 <- log(36.4);  label("Inverse-EC50 drug-effect coefficient on biomarker 3 (1/(mg/mL))")  # MDL parObj POP_pd3
-    lpd4 <- log(98.1);  label("Inverse-EC50 drug-effect coefficient on biomarker 4 (1/(mg/mL))")  # MDL parObj POP_pd4
+    lslope_inhibition_biom1 <- log(144);   label("Inverse-EC50 drug-effect coefficient on biomarker 1 (1/(mg/mL))")  # MDL parObj POP_pd1
+    lslope_inhibition_biom2 <- log(22);    label("Inverse-EC50 drug-effect coefficient on biomarker 2 (1/(mg/mL))")  # MDL parObj POP_pd2
+    lslope_inhibition_biom3 <- log(36.4);  label("Inverse-EC50 drug-effect coefficient on biomarker 3 (1/(mg/mL))")  # MDL parObj POP_pd3
+    lslope_inhibition_biom4 <- log(98.1);  label("Inverse-EC50 drug-effect coefficient on biomarker 4 (1/(mg/mL))")  # MDL parObj POP_pd4
 
     # ----- Biomarker-baseline log-setpoint (POP=0 in MDL; baseline = 1.0) -----
     # The MDL parObj POP_st1..st4 are exactly 0; biomarker steady-state baseline
     # is therefore exp(0) = 1 for every typical-value subject. Per-subject
     # baselines are exp(eta_st_*).
-    lst1 <- 0;  label("Log-baseline setpoint for biomarker 1; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st1
-    lst2 <- 0;  label("Log-baseline setpoint for biomarker 2; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st2
-    lst3 <- 0;  label("Log-baseline setpoint for biomarker 3; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st3
-    lst4 <- 0;  label("Log-baseline setpoint for biomarker 4; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st4
+    lrbase_biom1 <- 0;  label("Log-baseline setpoint for biomarker 1; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st1
+    lrbase_biom2 <- 0;  label("Log-baseline setpoint for biomarker 2; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st2
+    lrbase_biom3 <- 0;  label("Log-baseline setpoint for biomarker 3; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st3
+    lrbase_biom4 <- 0;  label("Log-baseline setpoint for biomarker 4; typical = 0, baseline = 1 (unitless)")  # MDL parObj POP_st4
 
     # ----- Tumor-volume initial-radius log (POP=0; baseline tumor radius = 1) -----
-    lx0 <- 0;  label("Log-baseline tumor radius; typical = 0, radius = 1; volume = 4/3*pi*r^3 (unitless)")  # MDL parObj POP_x0
+    lrbase_tumor_radius <- 0;  label("Log-baseline tumor radius; typical = 0, radius = 1; volume = 4/3*pi*r^3 (unitless)")  # MDL parObj POP_x0
 
     # ----- Parent-concentration integrator decay rate -----
-    lpdm <- log(0.129);  label("Decay rate of parent-concentration memory integrator (1/day)")  # MDL parObj POP_pdm
+    lkdecay_parent_integ <- log(0.129);  label("Decay rate of parent-concentration memory integrator (1/day)")  # MDL parObj POP_pdm
 
     # ----- Lambda-feedback growth-rate state (initial value, growth, offset) -----
     lrbase_lam_feedback     <- log(0.000193);  label("Initial value of lambda-feedback growth-rate state (1/day)")          # MDL parObj POP_lam
-    llam0    <- log(0.00189);   label("Lambda offset; scales the resistance feedback into tumor growth (1/day)") # MDL parObj POP_lam0
+    lgain_feedback_resistance    <- log(0.00189);   label("Lambda offset; scales the resistance feedback into tumor growth (1/day)") # MDL parObj POP_lam0
     lalphres <- log(0.0102);    label("Lambda-state self-growth rate (1/day)")                                   # MDL parObj POP_alphres
 
     # ----- Resistance / memory dynamics rate -----
-    lpdr <- log(0.0286);  label("Memory accumulation rate for delayed-signal and resistance compartments (1/day)")  # MDL parObj POP_pdr
+    lkaccumulation_resistance <- log(0.0286);  label("Memory accumulation rate for delayed-signal and resistance compartments (1/day)")  # MDL parObj POP_pdr
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- MDL parObj VARIABILITY{} block.
@@ -174,12 +159,12 @@ NA_NA_sunitinib <- function() {
     etalkout_biom2 ~ 0.235;    label("IIV variance on log biomarker-2 Kout (variance = 0.485^2)")  # MDL omega_d2 = 0.485 sd
     etalkout_biom3 ~ 0.267;    label("IIV variance on log biomarker-3 Kout (variance = 0.517^2)")  # MDL omega_d3 = 0.517 sd
     etalkout_biom4 ~ 0.219;    label("IIV variance on log biomarker-4 Kout (variance = 0.468^2)")  # MDL omega_d4 = 0.468 sd
-    etalst1        ~ 0.121;    label("IIV variance on log biomarker-1 baseline setpoint (variance = 0.348^2)")  # MDL omega_st1 = 0.348 sd
-    etalpdm        ~ 3.03;     label("IIV variance on log parent-integrator decay rate (variance = 1.74^2; very large -- see vignette Errata)")  # MDL omega_pdm = 1.74 sd
+    etalrbase_biom1        ~ 0.121;    label("IIV variance on log biomarker-1 baseline setpoint (variance = 0.348^2)")  # MDL omega_st1 = 0.348 sd
+    etalkdecay_parent_integ        ~ 3.03;     label("IIV variance on log parent-integrator decay rate (variance = 1.74^2; very large -- see vignette Errata)")  # MDL omega_pdm = 1.74 sd
     etalrbase_lam_feedback        ~ 4.45;     label("IIV variance on log lambda-feedback initial value (variance = 2.11^2; very large -- see vignette Errata)") # MDL omega_lam = 2.11 sd
-    etalpd2        ~ 0.219;    label("IIV variance on log inverse-EC50 for biomarker 2 (variance = 0.468^2)")  # MDL omega_pd2 = 0.468 sd
-    etalpd3        ~ 0.976;    label("IIV variance on log inverse-EC50 for biomarker 3 (variance = 0.988^2)")  # MDL omega_pd3 = 0.988 sd
-    etalpd4        ~ 0.147;    label("IIV variance on log inverse-EC50 for biomarker 4 (variance = 0.384^2)")  # MDL omega_pd4 = 0.384 sd
+    etalslope_inhibition_biom2        ~ 0.219;    label("IIV variance on log inverse-EC50 for biomarker 2 (variance = 0.468^2)")  # MDL omega_pd2 = 0.468 sd
+    etalslope_inhibition_biom3        ~ 0.976;    label("IIV variance on log inverse-EC50 for biomarker 3 (variance = 0.988^2)")  # MDL omega_pd3 = 0.988 sd
+    etalslope_inhibition_biom4        ~ 0.147;    label("IIV variance on log inverse-EC50 for biomarker 4 (variance = 0.384^2)")  # MDL omega_pd4 = 0.384 sd
     etalcl         ~ 0.0882;   label("IIV variance on log parent CL (variance = 0.297^2)")  # MDL omega_Cl = 0.297 sd
     etalvc         ~ 1.69;     label("IIV variance on log parent Vc (variance = 1.3^2; large -- see vignette Errata)")  # MDL omega_V1 = 1.3 sd
     etalcl_metab   ~ 0.197;    label("IIV variance on log metabolite CL (variance = 0.444^2)")  # MDL omega_Clm = 0.444 sd
@@ -234,21 +219,21 @@ NA_NA_sunitinib <- function() {
     kout_biom3 <- exp(lkout_biom3 + etalkout_biom3)
     kout_biom4 <- exp(lkout_biom4 + etalkout_biom4)
 
-    pd1 <- exp(lpd1)
-    pd2 <- exp(lpd2 + etalpd2)
-    pd3 <- exp(lpd3 + etalpd3)
-    pd4 <- exp(lpd4 + etalpd4)
+    slope_inhibition_biom1 <- exp(lslope_inhibition_biom1)
+    slope_inhibition_biom2 <- exp(lslope_inhibition_biom2 + etalslope_inhibition_biom2)
+    slope_inhibition_biom3 <- exp(lslope_inhibition_biom3 + etalslope_inhibition_biom3)
+    slope_inhibition_biom4 <- exp(lslope_inhibition_biom4 + etalslope_inhibition_biom4)
 
-    st1 <- lst1 + etalst1
-    st2 <- lst2
-    st3 <- lst3
-    st4 <- lst4
-    x0  <- lx0
+    rbase_biom1 <- lrbase_biom1 + etalrbase_biom1
+    rbase_biom2 <- lrbase_biom2
+    rbase_biom3 <- lrbase_biom3
+    rbase_biom4 <- lrbase_biom4
+    rbase_tumor_radius  <- lrbase_tumor_radius
 
-    pdm     <- exp(lpdm + etalpdm)
-    pdr     <- exp(lpdr)
+    kdecay_parent_integ     <- exp(lkdecay_parent_integ + etalkdecay_parent_integ)
+    kaccumulation_resistance     <- exp(lkaccumulation_resistance)
     rbase_lam_feedback     <- exp(lrbase_lam_feedback + etalrbase_lam_feedback)
-    lam0    <- exp(llam0)
+    gain_feedback_resistance    <- exp(lgain_feedback_resistance)
     alphres <- exp(lalphres)
 
     # MDL conversions (1/h -> 1/day) and micro-constants
@@ -262,10 +247,10 @@ NA_NA_sunitinib <- function() {
     km21      <- 24 * q_metab  / vp_metab  # metabolite peripheral -> central (1/day)
 
     # Biomarker baseline setpoints and Kin
-    stst1 <- exp(st1)
-    stst2 <- exp(st2)
-    stst3 <- exp(st3)
-    stst4 <- exp(st4)
+    stst1 <- exp(rbase_biom1)
+    stst2 <- exp(rbase_biom2)
+    stst3 <- exp(rbase_biom3)
+    stst4 <- exp(rbase_biom4)
     kin1 <- stst1 * kout_biom1
     kin2 <- stst2 * kout_biom2
     kin3 <- stst3 * kout_biom3
@@ -279,10 +264,10 @@ NA_NA_sunitinib <- function() {
     Cc_metab <- central_metab / vc_metab
 
     # 1/(1 + pd*(th*Cp + (1-th)*Cm)) drug-effect inhibition factors per biomarker
-    eff1 <- 1 + pd1 * (th1 * Cc + (1 - th1) * Cc_metab)
-    eff2 <- 1 + pd2 * (th2 * Cc + (1 - th2) * Cc_metab)
-    eff3 <- 1 + pd3 * (th3 * Cc + (1 - th3) * Cc_metab)
-    eff4 <- 1 + pd4 * (th4 * Cc + (1 - th4) * Cc_metab)
+    eff1 <- 1 + slope_inhibition_biom1 * (th1 * Cc + (1 - th1) * Cc_metab)
+    eff2 <- 1 + slope_inhibition_biom2 * (th2 * Cc + (1 - th2) * Cc_metab)
+    eff3 <- 1 + slope_inhibition_biom3 * (th3 * Cc + (1 - th3) * Cc_metab)
+    eff4 <- 1 + slope_inhibition_biom4 * (th4 * Cc + (1 - th4) * Cc_metab)
 
     # Tumor sphere geometry: A9 (state) = volume, observation Y7 = radius
     tumor_safe <- (tumor + sqrt(tumor * tumor)) / 2  # max(tumor, 0) without branching
@@ -291,7 +276,7 @@ NA_NA_sunitinib <- function() {
     # Tumor-growth-rate input. MDL: RATEIN = (min(maxgr, A13) - (lam0/pdr)*A12 + lam0*A11) * A9 if A9>0 else 0.
     # min(a,b) without branching = (a + b - |a - b|) / 2.
     growth_term <- (maxgr + lam_feedback - sqrt((maxgr - lam_feedback)^2)) / 2
-    rate_in <- (growth_term - (lam0 / pdr) * parent_integ + lam0 * lat_signal) * tumor_safe
+    rate_in <- (growth_term - (gain_feedback_resistance / kaccumulation_resistance) * parent_integ + gain_feedback_resistance * lat_signal) * tumor_safe
 
     # Concentration drives positive parts (max(., 0)) for parent and metabolite
     Cc_pos       <- (Cc       + sqrt(Cc       * Cc      )) / 2
@@ -310,9 +295,9 @@ NA_NA_sunitinib <- function() {
     d/dt(biom3) <- kin3 / eff3 - kout_biom3 * biom3                    # MDL A7
     d/dt(biom4) <- kin4 / eff4 - kout_biom4 * biom4                    # MDL A8
     d/dt(tumor)        <- rate_in                                                                                          # MDL A9
-    d/dt(resistance)   <- pdr * (thettum * Cc_pos + (1 - thettum) * Cc_metab_pos) - dres * resistance_pos                  # MDL A10
-    d/dt(lat_signal)   <- parent_integ - pdr * lat_signal                                                                  # MDL A11
-    d/dt(parent_integ) <- Cc - pdm * parent_integ                                                                          # MDL A12
+    d/dt(resistance)   <- kaccumulation_resistance * (thettum * Cc_pos + (1 - thettum) * Cc_metab_pos) - dres * resistance_pos                  # MDL A10
+    d/dt(lat_signal)   <- parent_integ - kaccumulation_resistance * lat_signal                                                                  # MDL A11
+    d/dt(parent_integ) <- Cc - kdecay_parent_integ * parent_integ                                                                          # MDL A12
     d/dt(lam_feedback) <- alphres * lam_feedback                                                                           # MDL A13
 
     # Initial conditions (MDL DEQ init = ...). Depots A14/A15 receive the
@@ -322,7 +307,7 @@ NA_NA_sunitinib <- function() {
     biom2(0)        <- stst2
     biom3(0)        <- stst3
     biom4(0)        <- stst4
-    tumor(0)        <- (4.0 / 3.0) * pi_ * exp(x0)^3   # MDL A9 init = (4/3)*3.1416*exp(x0)^3
+    tumor(0)        <- (4.0 / 3.0) * pi_ * exp(rbase_tumor_radius)^3   # MDL A9 init = (4/3)*3.1416*exp(x0)^3
     lam_feedback(0) <- rbase_lam_feedback                              # MDL A13 init = lam (parameter)
     # resistance(0), lat_signal(0), parent_integ(0) default to 0 (MDL init = 0).
 

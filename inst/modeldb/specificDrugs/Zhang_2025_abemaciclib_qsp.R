@@ -95,9 +95,8 @@ Zhang_2025_abemaciclib_qsp <- function() {
     "kd6_m18",
     "kd4_m20",
     "kd6_m20",
-    "kto",
-    "khh",
-    "prb0"
+    "k_prb_topo2a",
+    "k_topo2a_g2m"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -420,7 +419,7 @@ Zhang_2025_abemaciclib_qsp <- function() {
     # 0.10 /min * 60 min/h = 6.0 /h. A single koff applies to all four
     # analytes and to both isoforms.
 
-    cdk0 <- fixed(100)
+    rbase_cdk <- fixed(100)
     label("Starting expression of each CDK isoform, CDK4/6_0 (nmol/L)")
     # Zhang 2025 Methods 2.1: "The starting expression of CDK4/6 (CDK4/60) was
     # set at default 0.1 uM due to not reported data in human." 0.1 uM = 100
@@ -438,11 +437,11 @@ Zhang_2025_abemaciclib_qsp <- function() {
     label("Rate constant from early G1 to late G1, k_pRB (1/h)")
     # Zhang 2025 Table 1, kRB row.
 
-    kto <- fixed(0.14)
+    k_prb_topo2a <- fixed(0.14)
     label("Rate constant from late G1 to S phase, k_TOPO-IIa (1/h)")
     # Zhang 2025 Table 1, kTO row.
 
-    khh <- fixed(0.21)
+    k_topo2a_g2m <- fixed(0.21)
     label("Rate constant from S phase to G2M phase, k_HH (1/h)")
     # Zhang 2025 Table 1, kHH row.
 
@@ -452,7 +451,7 @@ Zhang_2025_abemaciclib_qsp <- function() {
     # consistency with the other three rate constants in the same block and
     # with Eq 7, in which kel is summed with k_pRB).
 
-    prb0 <- fixed(1)
+    rbase_prb <- fixed(1)
     label("Baseline pRB expression scale factor; fraction of untreated baseline (fraction)")
     # Zhang 2025 Eq 7 defines k_in = pRB0 * (k_pRB + k_el) and says only that
     # "pRB0 is the baseline expression in patients" (ref 16); no numeric value
@@ -519,11 +518,11 @@ Zhang_2025_abemaciclib_qsp <- function() {
     #    whereas the shared-pool form below is bounded by construction and
     #    reproduces both of the Section 3.6 prose claims at 150 mg BID.
     # =====================================================================
-    cdk4_unbound <- cdk0 - (complex_cdk4_abe + complex_cdk4_m2 + complex_cdk4_m18 + complex_cdk4_m20)
-    cdk6_unbound <- cdk0 - (complex_cdk6_abe + complex_cdk6_m2 + complex_cdk6_m18 + complex_cdk6_m20)
+    cdk4_unbound <- rbase_cdk - (complex_cdk4_abe + complex_cdk4_m2 + complex_cdk4_m18 + complex_cdk4_m20)
+    cdk6_unbound <- rbase_cdk - (complex_cdk6_abe + complex_cdk6_m2 + complex_cdk6_m18 + complex_cdk6_m20)
 
-    csf_cdk4_unbound <- cdk0 - (complex_cdk4_abe_csf + complex_cdk4_m2_csf + complex_cdk4_m18_csf + complex_cdk4_m20_csf)
-    csf_cdk6_unbound <- cdk0 - (complex_cdk6_abe_csf + complex_cdk6_m2_csf + complex_cdk6_m18_csf + complex_cdk6_m20_csf)
+    csf_cdk4_unbound <- rbase_cdk - (complex_cdk4_abe_csf + complex_cdk4_m2_csf + complex_cdk4_m18_csf + complex_cdk4_m20_csf)
+    csf_cdk6_unbound <- rbase_cdk - (complex_cdk6_abe_csf + complex_cdk6_m2_csf + complex_cdk6_m18_csf + complex_cdk6_m20_csf)
 
     # =====================================================================
     # 5. Target engagement. Zhang 2025 Eq 1, transcribed from the PDF:
@@ -560,10 +559,10 @@ Zhang_2025_abemaciclib_qsp <- function() {
     #    The paper's efficacy threshold is a TROUGH occupancy of at least 90%
     #    (Methods 2.6).
     # =====================================================================
-    occCdk4Plasma <- 100 * (cdk0 - cdk4_unbound)     / cdk0
-    occCdk6Plasma <- 100 * (cdk0 - cdk6_unbound)     / cdk0
-    occCdk4Csf    <- 100 * (cdk0 - csf_cdk4_unbound) / cdk0
-    occCdk6Csf    <- 100 * (cdk0 - csf_cdk6_unbound) / cdk0
+    occCdk4Plasma <- 100 * (rbase_cdk - cdk4_unbound)     / rbase_cdk
+    occCdk6Plasma <- 100 * (rbase_cdk - cdk6_unbound)     / rbase_cdk
+    occCdk4Csf    <- 100 * (rbase_cdk - csf_cdk4_unbound) / rbase_cdk
+    occCdk6Csf    <- 100 * (rbase_cdk - csf_cdk6_unbound) / rbase_cdk
 
     # =====================================================================
     # 7. Biomarker (cell-cycle transit) model. Zhang 2025 Eqs 4-6, with the
@@ -605,20 +604,20 @@ Zhang_2025_abemaciclib_qsp <- function() {
     # =====================================================================
     co <- occCdk6Csf / 100
 
-    kin <- prb0 * (k_precursor_prb + kel_pc)
+    kin <- rbase_prb * (k_precursor_prb + kel_pc)
 
     d/dt(precursor) <- kin - kel_pc * precursor - k_precursor_prb * precursor * (1 - co)
-    d/dt(prb)       <- k_precursor_prb * precursor * (1 - co) - kto * prb
-    d/dt(topo2a)    <- kto * prb - khh * topo2a
+    d/dt(prb)       <- k_precursor_prb * precursor * (1 - co) - k_prb_topo2a * prb
+    d/dt(topo2a)    <- k_prb_topo2a * prb - k_topo2a_g2m * topo2a
 
     # Untreated (CO = 0) steady state of Eqs 4-6, so the system starts at the
     # patient's drug-free baseline:
     #     PC   = k_in/(k_el + k_pRB) = pRB0
     #     pRB  = k_pRB*PC/k_TOPO
     #     TOPO = k_TOPO*pRB/k_HH
-    precursor(0) <- prb0
-    prb(0)       <- k_precursor_prb * prb0 / kto
-    topo2a(0)    <- k_precursor_prb * prb0 / khh
+    precursor(0) <- rbase_prb
+    prb(0)       <- k_precursor_prb * rbase_prb / k_prb_topo2a
+    topo2a(0)    <- k_precursor_prb * rbase_prb / k_topo2a_g2m
 
     # =====================================================================
     # 8. Reported outputs: expression as a percentage of the untreated
@@ -626,8 +625,8 @@ Zhang_2025_abemaciclib_qsp <- function() {
     #    mechanism model -- the paper reports no residual error and no IIV for
     #    this layer, so none is encoded (see `description`).
     # =====================================================================
-    prbPct  <- 100 * prb    / (k_precursor_prb * prb0 / kto)
-    topoPct <- 100 * topo2a / (k_precursor_prb * prb0 / khh)
+    prbPct  <- 100 * prb    / (k_precursor_prb * rbase_prb / k_prb_topo2a)
+    topoPct <- 100 * topo2a / (k_precursor_prb * rbase_prb / k_topo2a_g2m)
 
     # Mass-balance check quantities: each equals cdk0 at all times.
     plasma_cdk4_total <- cdk4_unbound     + complex_cdk4_abe     + complex_cdk4_m2     + complex_cdk4_m18     + complex_cdk4_m20

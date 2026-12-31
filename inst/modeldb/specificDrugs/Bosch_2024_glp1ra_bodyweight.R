@@ -197,7 +197,6 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     "lemaxact",
     "ewc50act",
     "lkdiet",
-    "lkred",
     "lec50lira",
     "lec50sema",
     "lkalira",
@@ -227,7 +226,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     # ===== Lifestyle-change effect =====
     lkdiet    <- fixed(log(10))
     label("Log of Kdiet = inverse-Bateman onset rate constant for the LSC effect; a large value so the LSC effect onset is rapid (1/day)") # Bosch 2024 supplement S10 (THETA5 = 10, FIX)
-    lkred     <- log(0.00195)
+    lkdecay_lifestyle     <- log(0.00195)
     label("Log of Kred = inverse-Bateman reduction rate constant for the LSC effect; default non-STEP-study value (1/day)") # Bosch 2024 Table 3 Model D (Kred = 0.00195 / d for non-STEP studies; STEP 1/5/8 = 0.00541 / d, STEP 3 = 0.00924 / d - user may override per study)
 
     # ===== Compound in-vitro potency and free fraction (Bosch 2024 Table 2, FIXED) =====
@@ -282,7 +281,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
 
     # -- Lifestyle change rate constants --
     kdiet <- exp(lkdiet)
-    kred  <- exp(lkred)
+    kdecay_lifestyle  <- exp(lkdecay_lifestyle)
 
     # -- PK back-transforms with covariate adjustments --
     # Liraglutide: MALE = 1 - SEXF; supplement multiplier 1.32^MALE on CL, 1.4^MALE on Vc.
@@ -513,7 +512,7 @@ Bosch_2024_glp1ra_bodyweight <- function() {
     # Lifestyle change effect on EI (Bosch 2024 Equation 5).
     # The inverse-Bateman equals 1 at t = 0 (exp(0) - exp(0) = 0), so
     # no special-case for t = 0 is required.
-    lsceff    <- 1 - (LSCI * kdiet * (exp(-kdiet * t) - exp(-kred * t))) / (kred - kdiet)
+    lsceff    <- 1 - (LSCI * kdiet * (exp(-kdiet * t) - exp(-kdecay_lifestyle * t))) / (kdecay_lifestyle - kdiet)
 
     # Modified intakes
     cin <- digest_c * (ci0 * lsceff * glpeff)

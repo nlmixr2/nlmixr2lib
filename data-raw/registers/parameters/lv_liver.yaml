@@ -33,6 +33,26 @@ former_names:
   now: v_liver
   models: 1
   step: one-meaning
+- name: Vle
+  now: v_liver_extravascular
+  models: 3
+  step: short-names
+- name: Vs
+  now: v_spleen
+  models: 3
+  step: short-names
+- name: Vse
+  now: v_spleen_extravascular
+  models: 3
+  step: short-names
+- name: Vsv
+  now: v_spleen_vascular
+  models: 3
+  step: short-names
+- name: v_sp
+  now: v_spleen
+  models: 5
+  step: short-names
 gloss: canonical log-transformed apparent organ volumes of compartmental organ-distribution
   models
 section: Paper-named mechanistic parameters

@@ -199,7 +199,6 @@ Hallow_2017_renal_bp_qsp <- function() {
     "ref_na_concentration",
     "renin_half_life",
     "rihp0",
-    "emax_tubuloglomerular_feedback",
     "tissue_autoreg_scale",
     "tubular_compliance",
     "tubular_fluid_viscosity",
@@ -465,7 +464,7 @@ Hallow_2017_renal_bp_qsp <- function() {
 
     # --- Blood-ECF exchange and vasopressin controller (Supp. 3 177-191) -
     q_water <- fixed(1); label("Blood-ECF osmotic water exchange constant Q_water (L^2/(mEq*min))") # Supplement 3 line 177; Table 3 Qwater = 1
-    q_na <- fixed(1); label("Blood-ECF sodium exchange rate constant Q_Na (L/min)") # Supplement 3 line 178; Table 3 QNa = 1
+    q_sodium_blood_ecf <- fixed(1); label("Blood-ECF sodium exchange rate constant Q_Na (L/min)") # Supplement 3 line 178; Table 3 QNa = 1
     na_controller_gain <- fixed(2); label("Overall vasopressin PI controller gain Na_controller_gain (unitless)") # Supplement 3 line 181
     kp_vp <- fixed(0.05); label("Vasopressin proportional controller gain Kp_VP (L/mEq)") # Supplement 3 line 182
     ki_vp <- fixed(2e-5); label("Vasopressin integral controller gain Ki_VP (L/(mEq*min))") # Supplement 3 line 183
@@ -857,8 +856,8 @@ Hallow_2017_renal_bp_qsp <- function() {
     # Systemic water and sodium mass balance (Eqs. 19-22)
     d/dt(blood_volume) <- water_intake - urine_flow_rate + q_water * (na_concentration - ecf_na_concentration)
     d/dt(ecf_volume) <- q_water * (ecf_na_concentration - na_concentration)
-    d/dt(sodium_blood) <- na_intake_rate - na_excretion_via_urine + q_na * (ecf_na_concentration - na_concentration)
-    d/dt(sodium_ecf) <- q_na * (na_concentration - ecf_na_concentration)
+    d/dt(sodium_blood) <- na_intake_rate - na_excretion_via_urine + q_sodium_blood_ecf * (ecf_na_concentration - na_concentration)
+    d/dt(sodium_ecf) <- q_sodium_blood_ecf * (na_concentration - ecf_na_concentration)
 
     # First-order delay states breaking algebraic loops (Supplement 2 447-451)
     d/dt(tgf_effect) <- c_tgf * (tubulo_glomerular_feedback_signal - tgf_effect)

@@ -25,7 +25,7 @@ Hosseini_2024_flt3lfc_human <- function() {
     "cdc1",
     "cdc2"
   )
-  paper_specific_parameters <- c("clp", "kdeg2_dc", "f_cdc1", "fcflag")
+  paper_specific_parameters <- c("kdeg2_dc", "f_cdc1", "fcflag")
 
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 
@@ -142,7 +142,7 @@ Hosseini_2024_flt3lfc_human <- function() {
     visf        <- fixed(15.6);    label("Total interstitial fluid volume (L)")                        # Table S2 ISF, Cao 2014; table unit label 'mL/kg' is a typo -- the SimBiology project names the parameter ISF_L, i.e. litres
     f_isf_available          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
     q_lymph_total        <- fixed(0.121);   label("Total lymph flow (L/h)")                                     # Table S2 L, Cao 2013
-    clp         <- fixed(6.94e-3); label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, allometrically scaled from the cynomolgus monkey fit
+    cl_nonspecific         <- fixed(6.94e-3); label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, allometrically scaled from the cynomolgus monkey fit
     reflection_vascular_tight <- fixed(0.985);   label("Vascular reflection coefficient, tight tissues (unitless)")  # Table S2 sigma_tight, fit from cynomolgus monkey data
     reflection_vascular_leaky <- fixed(0.656);   label("Vascular reflection coefficient, leaky tissues (unitless)")  # Table S2 sigma_leaky, fit from cynomolgus monkey data
     reflection_lymph <- fixed(0.2);     label("Lymphatic reflection coefficient (unitless)")                # Table S2 sigma_lymph, Cao 2013
@@ -255,7 +255,7 @@ Hosseini_2024_flt3lfc_human <- function() {
       (1 - reflection_vascular_tight) * ltight * cp_ugL -
       (1 - reflection_vascular_leaky) * lleaky * cp_ugL +
       q_lymph_total * clymph_ugL -
-      clp * cp_ugL
+      cl_nonspecific * cp_ugL
 
     d/dt(tight) <- (1 - reflection_vascular_tight) * ltight * cp_ugL -
       (1 - reflection_lymph) * ltight * ctight_ugL

@@ -109,7 +109,6 @@ Tensil_2026_losartan_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "covbw",
-    "fvpo",
     "mr_los",
     "mr_e3174",
     "ftissue_los",
@@ -336,7 +335,7 @@ Tensil_2026_losartan_pbpk <- function() {
     fvol_kidney <- fixed(0.0044); label("Kidney fractional volume (L/kg)")          # Methods 2.3 'FVki=0.44%'; Table S7 FVki
     fvol_liver <- fixed(0.021);  label("Liver fractional volume (L/kg)")           # Methods 2.3 'FVli=2.10%'; Table S7 FVli
     fvol_lung <- fixed(0.0076); label("Lung fractional volume (L/kg)")            # Methods 2.3 'FVlu=0.76%'; Table S7 FVlu
-    fvpo <- fixed(0.001);  label("Portal fractional volume (L/kg)")          # SBML FVpo
+    fvol_portal_vein <- fixed(0.001);  label("Portal fractional volume (L/kg)")          # SBML FVpo
     fvol_venous <- fixed(0.0514); label("Venous blood fractional volume (L/kg)")    # Table S7 FVve = 0.0514
 
     fq_gut <- fixed(0.18);  label("Gut fractional blood flow (unitless)")                  # Methods 2.3 'FQgu=18.00%'; Table S7 FQgu
@@ -435,8 +434,8 @@ Tensil_2026_losartan_pbpk <- function() {
     # the organ volumes.
     var_ <- WT * fvol_arterial - (fvol_arterial / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
     vve  <- WT * fvol_venous - (fvol_venous / (fvol_arterial + fvol_venous)) * WT * fblood * (1 - fvol_venous - fvol_arterial)
-    vpo  <- (1 - hct) * (WT * fvpo - (fvpo / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
-    vhv  <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvpo + fvol_hepatic_vein)))
+    vpo  <- (1 - hct) * (WT * fvol_portal_vein - (fvol_portal_vein / (fvol_arterial + fvol_venous + fvol_portal_vein + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvol_portal_vein + fvol_hepatic_vein)))
+    vhv  <- (1 - hct) * (WT * fvol_hepatic_vein - (fvol_hepatic_vein / (fvol_arterial + fvol_venous + fvol_portal_vein + fvol_hepatic_vein)) * WT * fblood * (1 - (fvol_arterial + fvol_venous + fvol_portal_vein + fvol_hepatic_vein)))
 
     vgu_plasma <- vgu * fblood * (1 - hct)
     vki_plasma <- vki * fblood * (1 - hct)

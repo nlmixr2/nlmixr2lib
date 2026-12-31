@@ -67,7 +67,7 @@ deJong_2023_cisplatin <- function() {
 
   ini({
     lka_ip <- log(0.64); label("Absorption rate constant from the peritoneal cavity Ka (1/h)") # Supplementary Table S1: Ka = 0.64 h-1 (RSE 14.2%)
-    lv_ip <- log(2.26); label("Peritoneal volume VIP (L)") # Supplementary Table S1: VIP = 2.26 L (RSE 7.3%)
+    lv_peritoneum <- log(2.26); label("Peritoneal volume VIP (L)") # Supplementary Table S1: VIP = 2.26 L (RSE 7.3%)
     lvc <- log(27.2); label("Ultrafiltered plasma (central) volume VUF (L)") # Supplementary Table S1: VUF = 27.2 L (RSE 17.1%)
     lv_bound <- log(20.3); label("Apparent protein-bound plasma volume VB/fbp (L)") # Supplementary Table S1: VB/fbp = 20.3 L (RSE 14.2%)
     lk12 <- log(0.406); label("Central-to-peripheral rate constant; paper K24 (1/h)") # Supplementary Table S1: K24 = 0.406 h-1 (RSE 29.6%)
@@ -89,7 +89,7 @@ deJong_2023_cisplatin <- function() {
   model({
     # IIV was fixed to zero for VIP, VUF and K30 (de Jong 2023 Results).
     ka_ip <- exp(lka_ip + etalka_ip)
-    v_ip <- exp(lv_ip)
+    v_peritoneum <- exp(lv_peritoneum)
     vc <- exp(lvc)
     v_bound <- exp(lv_bound + etalv_bound)
     k12 <- exp(lk12 + etalk12)
@@ -104,7 +104,7 @@ deJong_2023_cisplatin <- function() {
     d/dt(bound) <- k_central_bound * central - kel_bound * bound
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
-    Cip <- depot_ip / v_ip
+    Cip <- depot_ip / v_peritoneum
     Cc <- central / vc
     Cc_bound <- bound / v_bound
     # Total plasma cisplatin (the paper derived the bound observations as

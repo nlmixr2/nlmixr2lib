@@ -47,7 +47,7 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     notes = "Summary-level MBMA: per-arm event counts and exposure-time were the modelled observations (no individual-patient data). The model predicts per-arm population-mean outcomes (probability of an event per patient-year of exposure), NOT individual concentrations or individual events. The only random effect is a between-STUDY variance on the placebo log-odds of ischemic stroke/SE (variance 0.00529; Table 2); no between-subject variability is estimated. Per-trial demographics and outcome rates are in Yoshioka 2018 Table 1."
   )
 
-  paper_specific_parameters <- c("curvature_ptr_stroke", "w_isse", "w_mb")
+  paper_specific_parameters <- c("curvature_ptr_stroke", "w_isse", "prob_death_given_major_bleeding")
 
   ini({
     # Placebo (no-anticoagulation) log-odds intercepts on the logit scale
@@ -68,7 +68,7 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     # mortality rates and held fixed when computing the optimal-dose mortality
     # outputs; encoded as fixed() because they are NOT estimated.
     w_isse <- fixed(0.23) ; label("Conditional mortality probability given an ischemic-stroke/SE event (fraction)")  # Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph (Eq. 3 weight w1; "the weighting coefficient ... was set to 0.23 ... based on the mortality rates observed in the trials")
-    w_mb   <- fixed(0.07) ; label("Conditional mortality probability given a major-bleeding event (fraction)")        # Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph (Eq. 3 weight w2; "0.07 for major bleeding")
+    prob_death_given_major_bleeding   <- fixed(0.07) ; label("Conditional mortality probability given a major-bleeding event (fraction)")        # Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph (Eq. 3 weight w2; "0.07 for major bleeding")
 
     # Between-STUDY (intertrial) random effect on the placebo ISSE log-odds.
     # MBMA convention: this is study-level variance (one draw per trial), NOT
@@ -98,7 +98,7 @@ Yoshioka_2018_FXa_inhibitors_mbma <- function() {
     # Derived mortality probabilities per Yoshioka 2018 Eq. 3:
     # P_death = w_isse * P_ISSE + w_mb * P_MB
     p_death_isse <- w_isse * p_isse
-    p_death_mb   <- w_mb   * p_mb
+    p_death_mb   <- prob_death_given_major_bleeding   * p_mb
     p_death      <- p_death_isse + p_death_mb
   })
 }

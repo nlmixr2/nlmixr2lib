@@ -23,7 +23,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
   # peripheral compartment was neglected'. The paper's s.c.-plus-peripheral
   # example (Figure 5d-f) is simulated with the FULL model instead, which is
   # available as Schropp_2019_bsab_tmdd_full.
-  paper_specific_parameters <- c("ltarget_a_total", "ltarget_b_total", "kdum", "lcoop_crosslinking")
+  paper_specific_parameters <- c("ltarget_a_total", "ltarget_b_total", "k_depot_iv_central", "lcoop_crosslinking")
 
   compartmentData <- list(
     depot_iv = list(
@@ -89,7 +89,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     # ---- i.v. input-function device ------------------------------------------
     # See Schropp_2019_bsab_tmdd_qe.R for the full reasoning. 1 / TDUR with the
     # authors' own TDUR = 0.0001 day (S10).
-    kdum <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment; numerical device, not a PK parameter (1/day)")  # 1 / TDUR with TDUR = 0.0001 day (S10)
+    k_depot_iv_central <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment; numerical device, not a PK parameter (1/day)")  # 1 / TDUR with TDUR = 0.0001 day (S10)
 
     # ---- Inter-individual variability (Table 2, 'True values' column) ----------
     # The paper states these are 'standard deviations of the lognormally
@@ -121,8 +121,8 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     kint <- exp(lkint)
 
     # Eq 42: dummy i.v. input compartment supplying the paper's In_IV(t).
-    d/dt(depot_iv) <- -kdum * depot_iv
-    in_iv <- kdum * depot_iv
+    d/dt(depot_iv) <- -k_depot_iv_central * depot_iv
+    in_iv <- k_depot_iv_central * depot_iv
 
     # Eq 15: s.c. depot.
     d/dt(depot_sc) <- -ka * depot_sc

@@ -93,6 +93,13 @@ Yau_2023_diazepam_pbpk_scalar_human <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lsf_kpu_bone_brain_muscle_pancreas_other",
+    "lsf_kpu_lung_gut_stomach_kidney_heart_spleen_liver",
+    "lsf_kpu_skin",
+    "lsf_kpu_adipose"
+  )
+
   ini({
     # Table 2, column "4 scalars". Values are listed in the paper together
     # with their coefficient of variation in parentheses.
@@ -102,10 +109,10 @@ Yau_2023_diazepam_pbpk_scalar_human <- function() {
     # Kpu, one per tissue-composition cluster (Eq 10; Table 2 footnote,
     # four-cluster hierarchical solution). A value of 1 would mean the
     # bottom-up R&R prediction needs no correction.
-    lsf1 <- log(0.206); label("Kpu scaling factor, cluster 1 - bone, brain, muscle, pancreas, rest of body (unitless)")  # Yau 2023 Table 2 (0.206, CV 42%)
-    lsf2 <- log(5.70);  label("Kpu scaling factor, cluster 2 - lung, gut, stomach, kidney, heart, spleen, liver (unitless)")  # Yau 2023 Table 2 (5.70, CV 11%)
-    lsf3 <- log(6.42);  label("Kpu scaling factor, cluster 3 - skin (unitless)")                        # Yau 2023 Table 2 (6.42, CV 14%)
-    lsf4 <- log(8.67);  label("Kpu scaling factor, cluster 4 - adipose (unitless)")                     # Yau 2023 Table 2 (8.67, CV 6%)
+    lsf_kpu_bone_brain_muscle_pancreas_other <- log(0.206); label("Kpu scaling factor, cluster 1 - bone, brain, muscle, pancreas, rest of body (unitless)")  # Yau 2023 Table 2 (0.206, CV 42%)
+    lsf_kpu_lung_gut_stomach_kidney_heart_spleen_liver <- log(5.70);  label("Kpu scaling factor, cluster 2 - lung, gut, stomach, kidney, heart, spleen, liver (unitless)")  # Yau 2023 Table 2 (5.70, CV 11%)
+    lsf_kpu_skin <- log(6.42);  label("Kpu scaling factor, cluster 3 - skin (unitless)")                        # Yau 2023 Table 2 (6.42, CV 14%)
+    lsf_kpu_adipose <- log(8.67);  label("Kpu scaling factor, cluster 4 - adipose (unitless)")                     # Yau 2023 Table 2 (8.67, CV 6%)
 
     # Exponential IIV on clearance only (paper Data analysis). Reported as
     # 35.2% CV; back-transformed with omega^2 = log(1 + CV^2).
@@ -214,27 +221,27 @@ Yau_2023_diazepam_pbpk_scalar_human <- function() {
 
     # ================= Individual parameters =================
     cl  <- exp(lcl + etalcl)
-    sf1 <- exp(lsf1)
-    sf2 <- exp(lsf2)
-    sf3 <- exp(lsf3)
-    sf4 <- exp(lsf4)
+    sf_kpu_bone_brain_muscle_pancreas_other <- exp(lsf_kpu_bone_brain_muscle_pancreas_other)
+    sf_kpu_lung_gut_stomach_kidney_heart_spleen_liver <- exp(lsf_kpu_lung_gut_stomach_kidney_heart_spleen_liver)
+    sf_kpu_skin <- exp(lsf_kpu_skin)
+    sf_kpu_adipose <- exp(lsf_kpu_adipose)
 
     # ---- Eq 10: Kpu_i = Kpu_predRR,i * SF_cluster(i) ----
     # Cluster membership per the Table 2 footnote (4 scalars).
-    kpu_bone     <- kpurr_bone     * sf1
-    kpu_brain    <- kpurr_brain    * sf1
-    kpu_muscle   <- kpurr_muscle   * sf1
-    kpu_pancreas <- kpurr_pancreas * sf1
-    kpu_other    <- kpurr_other    * sf1
-    kpu_lung     <- kpurr_lung     * sf2
-    kpu_gut      <- kpurr_gut      * sf2
-    kpu_stomach  <- kpurr_stomach  * sf2
-    kpu_kidney   <- kpurr_kidney   * sf2
-    kpu_heart    <- kpurr_heart    * sf2
-    kpu_spleen   <- kpurr_spleen   * sf2
-    kpu_liver    <- kpurr_liver    * sf2
-    kpu_skin     <- kpurr_skin     * sf3
-    kpu_adipose  <- kpurr_adipose  * sf4
+    kpu_bone     <- kpurr_bone     * sf_kpu_bone_brain_muscle_pancreas_other
+    kpu_brain    <- kpurr_brain    * sf_kpu_bone_brain_muscle_pancreas_other
+    kpu_muscle   <- kpurr_muscle   * sf_kpu_bone_brain_muscle_pancreas_other
+    kpu_pancreas <- kpurr_pancreas * sf_kpu_bone_brain_muscle_pancreas_other
+    kpu_other    <- kpurr_other    * sf_kpu_bone_brain_muscle_pancreas_other
+    kpu_lung     <- kpurr_lung     * sf_kpu_lung_gut_stomach_kidney_heart_spleen_liver
+    kpu_gut      <- kpurr_gut      * sf_kpu_lung_gut_stomach_kidney_heart_spleen_liver
+    kpu_stomach  <- kpurr_stomach  * sf_kpu_lung_gut_stomach_kidney_heart_spleen_liver
+    kpu_kidney   <- kpurr_kidney   * sf_kpu_lung_gut_stomach_kidney_heart_spleen_liver
+    kpu_heart    <- kpurr_heart    * sf_kpu_lung_gut_stomach_kidney_heart_spleen_liver
+    kpu_spleen   <- kpurr_spleen   * sf_kpu_lung_gut_stomach_kidney_heart_spleen_liver
+    kpu_liver    <- kpurr_liver    * sf_kpu_lung_gut_stomach_kidney_heart_spleen_liver
+    kpu_skin     <- kpurr_skin     * sf_kpu_skin
+    kpu_adipose  <- kpurr_adipose  * sf_kpu_adipose
 
     # ---- Tissue:blood partition coefficients, Eq S7 ----
     kb_adipose  <- kpu_adipose  * fu_blood

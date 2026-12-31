@@ -46,8 +46,6 @@ Teuscher_2015_methylphenidate <- function() {
     notes = "Pediatric PK structure inherited from a separately developed adult PK model (Methods, Population PK modeling); the pediatric fit added body weight as a covariate on CL (Eq 4). Source dataset described in Methods, Data sources."
   )
 
-  paper_specific_parameters <- c("logitfir")
-
   ini({
     # Structural parameters - Table 1, final pediatric population PK model.
     # CL is reported as the typical value CL_TV in the unnormalized power
@@ -58,7 +56,7 @@ Teuscher_2015_methylphenidate <- function() {
     lvc     <- log(64.7);     label("Apparent central volume V/F (L)")                                        # Teuscher 2015 Table 1: V = 64.7 L (RSE 25.8 %)
     lka    <- log(0.25);     label("First-order absorption rate from the IR depot Ka1 (1/h)")                # Teuscher 2015 Table 1: Ka1 = 0.25 1/h (RSE 26.6 %)
     lka_depot2    <- log(0.16);     label("First-order absorption rate from the ER depot Ka2 (1/h)")                # Teuscher 2015 Table 1: Ka2 = 0.16 1/h (RSE 31.8 %)
-    logitfir <- qlogis(0.65);  label("Fraction of total dose released through the IR depot F1; logit-scale (unitless)")  # Teuscher 2015 Table 1: F1 = 0.65 (RSE 10.5 %); ER fraction = 1 - F1
+    logitfdepot <- qlogis(0.65);  label("Fraction of total dose released through the IR depot F1; logit-scale (unitless)")  # Teuscher 2015 Table 1: F1 = 0.65 (RSE 10.5 %); ER fraction = 1 - F1
     ltlag   <- log(5.75);     label("Absorption lag time tlag on the ER depot (h)")                           # Teuscher 2015 Table 1: tlag = 5.75 h (RSE 3.6 %)
     cov_wt_cl <- 1.53;          label("Body weight exponent on CL in CL = CL_TV * WT^theta (unitless)")         # Teuscher 2015 Table 1, Eq 4: theta = 1.53 (RSE 12.9 %)
 
@@ -87,7 +85,7 @@ Teuscher_2015_methylphenidate <- function() {
     vc   <- exp(lvc + etalvc)
     ka  <- exp(lka)
     ka_depot2  <- exp(lka_depot2)
-    f1   <- expit(logitfir)
+    f1   <- expit(logitfdepot)
     tlag <- exp(ltlag)
 
     kel  <- cl / vc

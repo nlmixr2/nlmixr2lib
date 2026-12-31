@@ -106,9 +106,9 @@ sim <- rxode2::rxSolve(
   atol = 1e-10, rtol = 1e-8, maxsteps = 1e6
 ) |> as.data.frame()
 
-Gag0 <- 3.619
+rbase_Gag <- 3.619
 GagPol0 <- 0.1905
-tot_gag <- Gag0 + GagPol0
+tot_gag <- rbase_Gag + GagPol0
 
 conservation <- tibble::tibble(
   `Terminal product` = c("free MA", "free CA", "free IN (INT)"),
@@ -144,8 +144,8 @@ parameters the paper reports morphological maturation at ~30 min, limited by the
 decay of CA.SP1 and not by CA availability.
 
 ```{r figure-2, fig.height = 4.5}
-casp1_thr <- 0.05 * Gag0
-ca_thr <- 1500 / 2400 * Gag0
+casp1_thr <- 0.05 * rbase_Gag
+ca_thr <- 1500 / 2400 * rbase_Gag
 
 fig2 <- sim |>
   dplyr::transmute(

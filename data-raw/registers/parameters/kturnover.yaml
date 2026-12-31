@@ -161,5 +161,9 @@ former_names:
   now: kturnover_p38
   models: 15
   step: greek-letters
+- name: lkbnp
+  now: lkturnover_bnp
+  models: 2
+  step: short-names
 gloss: canonical relaxation rate of a logic-model node
 section: Paper-named mechanistic parameters

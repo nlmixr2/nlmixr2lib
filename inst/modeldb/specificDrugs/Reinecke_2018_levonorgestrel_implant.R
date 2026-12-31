@@ -36,7 +36,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     concentration = "ng/L (total and unbound LNG in serum); SHBG in nmol/L; residual implant content in mg"
   )
 
-  paper_specific_parameters <- c("lri")
+  paper_specific_parameters <- c("lk_release_first", "lrate_release_second")
 
   compartmentData <- list(
     depot = list(analyte = "levonorgestrel", units = "mg", specimen = "administration site", verified = TRUE),
@@ -102,9 +102,9 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     # of the device compartment is applied inside model(). IC13 is
     # dimensionless.
     # ------------------------------------------------------------------
-    lc12 <- log(1320)    ; label("Zero-order release rate IC12 (ng/h)")                          # Table S2, final implant model, IC12 = 1320 (1260-1380) ng/h
-    lc13 <- log(0.0246)  ; label("Second release process coefficient IC13 (unitless)")      # Table S2, final implant model, IC13 = 0.0246 (0.0145-0.0347)
-    lt1  <- log(3640)    ; label("Time parameter IT1 for the drop in release process 2 (h)")     # Table S2, final implant model, IT1 = 3640 (1990-5290)
+    lk_release_first <- log(1320)    ; label("Zero-order release rate IC12 (ng/h)")                          # Table S2, final implant model, IC12 = 1320 (1260-1380) ng/h
+    lrate_release_second <- log(0.0246)  ; label("Second release process coefficient IC13 (unitless)")      # Table S2, final implant model, IC13 = 0.0246 (0.0145-0.0347)
+    ltime_constant_release_second  <- log(3640)    ; label("Time parameter IT1 for the drop in release process 2 (h)")     # Table S2, final implant model, IT1 = 3640 (1990-5290)
 
     # Absolute bioavailability on the logit scale: TF = 0.664 gives
     # F = 0.660, matching the value Table S2 prints in parentheses. The
@@ -125,7 +125,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     lrbase_shbg <- fixed(log(51.5))    ; label("Baseline SHBG serum concentration SBL at 66 kg (nmol/L)")            # Table S2, final implant model, SBL = 51.5, fixed to the comprehensive SBL_IUS (footnote g)
     lkout_shbg  <- fixed(log(0.00313)) ; label("First-order elimination rate constant of SHBG KOUT (1/h)")           # Table S2, final comprehensive model, KOUT = 0.00313; fixed here (footnote i)
     lmtt_effect        <- fixed(log(13.7))    ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")   # Table S2, final comprehensive model, tau = 13.7; fixed here (footnote i)
-    lri         <- fixed(log(0.232))   ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232; fixed here (footnote i)
+    lslope_inhibition_shbg         <- fixed(log(0.232))   ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232; fixed here (footnote i)
 
     cov_wt_cl         <- fixed( 0.823)   ; label("Body-weight power exponent on clearance, (WT/66)^cov_wt_cl (unitless)")                 # Table S2, final implant model, C_WGHT,CL = 0.823, fixed to the comprehensive value (footnote g)
     cov_wt_rbase_shbg <- fixed(-0.950)   ; label("Body-weight power exponent on the SHBG baseline, (WT/66)^cov_wt_rbase_shbg (unitless)") # Table S2, final implant model, C_WGHT,SBL = -0.950, fixed to the comprehensive value (footnote g)
@@ -163,9 +163,9 @@ Reinecke_2018_levonorgestrel_implant <- function() {
 
     # Release parameters. c12 converts ng/h to the mg/h scale of the
     # implant compartment; c13 is dimensionless.
-    c12 <- exp(lc12) * 1e-6
-    c13 <- exp(lc13)
-    t1  <- exp(lt1)
+    k_release_first <- exp(lk_release_first) * 1e-6
+    rate_release_second <- exp(lrate_release_second)
+    time_constant_release_second  <- exp(ltime_constant_release_second)
 
     vc <- exp(lvc)
     cl <- exp(lcl + cov_wt_cl * log(WT / wtRef) + etalcl)
@@ -177,7 +177,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     k32 <- q / vp
 
     mtt_effect        <- exp(lmtt_effect)
-    ri         <- exp(lri)
+    slope_inhibition_shbg         <- exp(lslope_inhibition_shbg)
     rbase_shbg <- exp(lrbase_shbg + cov_wt_rbase_shbg * log(WT / wtRef))
     kout_shbg  <- exp(lkout_shbg)
     kin_shbg   <- rbase_shbg * kout_shbg
@@ -190,7 +190,7 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     temp3 <- temp2^2 + (KDS / KALB) * A3nM
     fuLNG <- (1 / A3nM) * (-temp2 + sqrt(temp3))
 
-    inh <- ri * effect
+    inh <- slope_inhibition_shbg * effect
 
     # ------------------------------------------------------------------
     # Implant release branch of Table S3a. Note where the bioavailability
@@ -206,8 +206,8 @@ Reinecke_2018_levonorgestrel_implant <- function() {
     # (1320e-6 + 0.0246 * 150 / (3640 + 576) = 2.19e-3 mg/h = 52.7
     # ug/day). Applying F to the dose instead would give 45.5 ug/day.
     # ------------------------------------------------------------------
-    input1 <- c12
-    input2 <- c13 * depot / (t1 + t)
+    input1 <- k_release_first
+    input2 <- rate_release_second * depot / (time_constant_release_second + t)
 
     d/dt(depot)       <- -input1 - input2
     d/dt(central)     <-  fdepot * (input1 + input2) - (k20 + k23) * fuLNG * central + k32 * peripheral1

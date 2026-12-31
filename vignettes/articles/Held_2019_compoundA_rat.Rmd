@@ -77,7 +77,7 @@ informed drug potency (`IC50`) and maximal inhibition (`Imax`, Table 5).
 | `lvmax` (`Vmax`) | `log(32.2)` | umol/h/kg | Table 4 (CV 14%) |
 | `lkm` (`Km`) | `log(18.2)` | umol/L | Table 4 (CV 16%) |
 | `lfdepot` (`F`) | `fixed(log(1))` | fraction | Methods, text after Eq. 2 ("F was set to unity") |
-| `lklps` (`kLPS`) | `log(8.36)` | 1/h | Table 3 (CV 29%, half-life 5 min) |
+| `lkel_lps` (`kLPS`) | `log(8.36)` | 1/h | Table 3 (CV 29%, half-life 5 min) |
 | `lks` (`ks`) | `log(3.28)` | 1/h | Table 3 (CV 8.1%, half-life 13 min) |
 | `lkm_lps` (`Km,LPS`) | `log(0.0789)` | ug/kg | Table 3 (CV 19%) |
 | `lsmax` (`Smax`) | `log(6e5)` | ng/L/h | Table 3 (CV 12%) |
@@ -88,7 +88,7 @@ informed drug potency (`IC50`) and maximal inhibition (`Imax`, Table 5).
 | `logitimax` (`Imax`) | `logit(0.675)` | unitless | Table 5 (CV 5%); Appendix 1 (logit-normal) |
 | `lic50` (`IC50`) | `log(23.1)` | nmol/L | Table 5 (CV 26%) |
 | `etalvmax` | `0.115^2` | variance (CV^2) | Table 4 (IIV 11.5%, IIV CV 22%); Appendix 1 (normal) |
-| `etalklps` | `log(0.304^2 + 1)` | variance | Table 3 (IIV 30.4%, IIV CV 19%); Appendix 1 (log-normal) |
+| `etalkel_lps` | `log(0.304^2 + 1)` | variance | Table 3 (IIV 30.4%, IIV CV 19%); Appendix 1 (log-normal) |
 | `etalsc50` | `log(0.090^2 + 1)` | variance | Table 3 (IIV 9.0%, IIV CV 42%); Appendix 1 (log-normal) |
 | `etalkout` | `log(0.148^2 + 1)` | variance | Table 3 (IIV 14.8%, IIV CV 34%); Appendix 1 (log-normal) |
 | `etalogitimax` | `0.251^2` | variance (logit) | Table 5 (IIV 25.1%, IIV CV 68%); Appendix 1 (logit-normal) |
@@ -187,7 +187,7 @@ stopifnot(max(abs(sim_zero$signal3)) < 1e-12)
 th <- ui$theta
 hl_tbl <- tibble::tibble(
   parameter = c("kLPS", "ks", "kout", "k_distribution_tnfa"),
-  rate_per_h = exp(c(th[["lklps"]], th[["lks"]], th[["lkout"]], th[["lk_distribution_tnfa"]])),
+  rate_per_h = exp(c(th[["lkel_lps"]], th[["lks"]], th[["lkout"]], th[["lk_distribution_tnfa"]])),
   t_half_min_model = log(2) / rate_per_h * 60,
   t_half_min_table3 = c(5, 13, 7, 100)
 )

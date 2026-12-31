@@ -36,10 +36,7 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lgam",
-    "lsynt"
-  )
+  paper_specific_parameters <- c("lpow_moderator")
 
   compartmentData <- list(
     central = list(analyte = "nicotinic acid (NiAc)", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -154,7 +151,7 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
     lvc      <- log(0.345)   ; label("Central volume of distribution Vc (L/kg)")                            # Table 1: Vc = 0.345 (RSE 0.559%)
     lq       <- log(0.0203)  ; label("Inter-compartmental clearance Q (paper Cld) (L/min/kg)")              # Table 1: Cld = 0.0203 (RSE 3.08%)
     lvp      <- log(3.54)    ; label("Peripheral volume of distribution Vp (paper Vt) (L/kg)")              # Table 1: Vt = 3.54 (RSE 7.66%)
-    lsynt    <- log(0.0346)  ; label("Endogenous synthesis rate of NiAc Synt (umol/min/kg)")                # Table 1: Synt = 0.0346 (RSE 4.10%)
+    lksyn_nicotinic_acid    <- log(0.0346)  ; label("Endogenous synthesis rate of NiAc Synt (umol/min/kg)")                # Table 1: Synt = 0.0346 (RSE 4.10%)
 
     # --------------------------------------------------------------
     # NEFA PD parameters -- Ahlstrom 2010 Table 2.
@@ -163,9 +160,9 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
     lkout    <- log(0.411)   ; label("Fractional turnover rate of NEFA kout (L/mmol/min)")                   # Table 2: kout = 0.411 (RSE 9.22%)
     lktol    <- log(0.0267)  ; label("Turnover rate of moderator chain ktol (1/min)")                        # Table 2: ktol = 0.0267 (RSE 3.40%)
     lic50    <- log(0.0446)  ; label("Potency: NiAc Cp at 50% maximal NEFA-formation inhibition IC50 (umol/L)") # Table 2: IC50 = 0.0446 (RSE 7.20%)
-    lgam     <- log(1.48)    ; label("Sigmoidicity (Hill exponent) of inhibitory drug function gamma (unitless)") # Table 2: gamma = 1.48 (RSE 3.79%)
-    lpmod    <- log(1.21)    ; label("Amplification factor p on moderator M1 in NEFA formation (unitless)")  # Table 2: p = 1.21 (RSE 6.64%)
-    lkcap    <- log(0.0318)  ; label("NiAc-independent capillary NEFA release rate kcap (mmol/L/min)")        # Table 2: kcap = 0.0318 (RSE 6.51%)
+    lhill     <- log(1.48)    ; label("Sigmoidicity (Hill exponent) of inhibitory drug function gamma (unitless)") # Table 2: gamma = 1.48 (RSE 3.79%)
+    lpow_moderator    <- log(1.21)    ; label("Amplification factor p on moderator M1 in NEFA formation (unitless)")  # Table 2: p = 1.21 (RSE 6.64%)
+    lkprod_nefa_capillary    <- log(0.0318)  ; label("NiAc-independent capillary NEFA release rate kcap (mmol/L/min)")        # Table 2: kcap = 0.0318 (RSE 6.51%)
     imax     <- fixed(1.0)   ; label("Maximum drug-induced inhibition of NEFA formation Imax (unitless)")        # Table 2: Imax = 1 (fixed per Discussion)
 
     # --------------------------------------------------------------
@@ -183,7 +180,7 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
     # --------------------------------------------------------------
     etalvmax_lo ~ log(1 + 0.982^2)  # Table 1 IIV Vmax2 CV 98.2% (RSE 24.8)
     etalq       ~ log(1 + 0.545^2)  # Table 1 IIV Cld   CV 54.5% (RSE 88.6)
-    etalsynt    ~ log(1 + 0.158^2)  # Table 1 IIV Synt  CV 15.8% (RSE 62.5)
+    etalksyn_nicotinic_acid    ~ log(1 + 0.158^2)  # Table 1 IIV Synt  CV 15.8% (RSE 62.5)
     etalrbase      ~ log(1 + 0.29^2)  # Table 2 IIV R0    CV 29.0% (RSE 43.1)
     etalkout    ~ 0.2089   # Table 2 IIV kout  CV 48.2% (RSE 35.6)
     etalic50    ~ log(1 + 1.01^2)  # Table 2 IIV IC50  CV 101%  (RSE 46.1)
@@ -221,15 +218,15 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
     vc      <- exp(lvc)
     q       <- exp(lq + etalq)
     vp      <- exp(lvp)
-    synt    <- exp(lsynt + etalsynt)
+    ksyn_nicotinic_acid    <- exp(lksyn_nicotinic_acid + etalksyn_nicotinic_acid)
 
     rbase      <- exp(lrbase + etalrbase)
     kout    <- exp(lkout + etalkout)
     ktol    <- exp(lktol)
     ic50    <- exp(lic50 + etalic50)
-    gam     <- exp(lgam)
-    pmod    <- exp(lpmod)
-    kcap    <- exp(lkcap)
+    hill     <- exp(lhill)
+    pow_moderator    <- exp(lpow_moderator)
+    kprod_nefa_capillary    <- exp(lkprod_nefa_capillary)
 
     # --------------------------------------------------------------
     # 2. NiAc disposition: 2-cmt with 2 parallel MM elimination plus
@@ -240,7 +237,7 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
     Cp <- central     / vc                                          # umol/L
     Ct <- peripheral1 / vp                                          # umol/L
 
-    d/dt(central)     <- synt -
+    d/dt(central)     <- ksyn_nicotinic_acid -
                          vmax_hi * Cp / (km_hi + Cp) -
                          vmax_lo * Cp / (km_lo + Cp) -
                          q * (Cp - Ct)
@@ -261,9 +258,9 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
     # baselines spanning ~4.8-15 nmol/L (Results, NiAc disposition
     # section), reproducing the paper's population baseline range.
     # --------------------------------------------------------------
-    Acoef <- synt - vmax_hi - vmax_lo
-    Bcoef <- synt * (km_hi + km_lo) - vmax_hi * km_lo - vmax_lo * km_hi
-    Ccoef <- synt * km_hi * km_lo
+    Acoef <- ksyn_nicotinic_acid - vmax_hi - vmax_lo
+    Bcoef <- ksyn_nicotinic_acid * (km_hi + km_lo) - vmax_hi * km_lo - vmax_lo * km_hi
+    Ccoef <- ksyn_nicotinic_acid * km_hi * km_lo
     Cp0   <- (-Bcoef - sqrt(Bcoef * Bcoef - 4 * Acoef * Ccoef)) / (2 * Acoef)
 
     central(0)     <- Cp0 * vc
@@ -292,11 +289,11 @@ Ahlstrom_2010_nicotinicAcid_rat <- function() {
     # The nefa compartment is registered in R/conventions.R alongside
     # this model.
     # --------------------------------------------------------------
-    inh <- imax * Cp^gam / (ic50^gam + Cp^gam)
-    kin <- rbase^pmod * (kout * rbase * rbase - kcap)
+    inh <- imax * Cp^hill / (ic50^hill + Cp^hill)
+    kin <- rbase^pow_moderator * (kout * rbase * rbase - kprod_nefa_capillary)
 
-    d/dt(nefa)       <- kin * (1 - inh) / precursor1^pmod +
-                        kcap - kout * precursor8 * nefa
+    d/dt(nefa)       <- kin * (1 - inh) / precursor1^pow_moderator +
+                        kprod_nefa_capillary - kout * precursor8 * nefa
     d/dt(precursor1) <- ktol * (nefa       - precursor1)
     d/dt(precursor2) <- ktol * (precursor1 - precursor2)
     d/dt(precursor3) <- ktol * (precursor2 - precursor3)

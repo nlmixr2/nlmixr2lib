@@ -63,7 +63,7 @@ Khera_2024_dyp688_human <- function() {
     notes = "No human data were used to build this model: every parameter is scaled from the cynomolgus monkey fit (Khera 2024 Table 5). The authors overlaid the projection on interim clinical PK from 12 patients at 8 mg/kg (data cut-off 8 Sept 2023; Figure 6)."
   )
 
-  paper_specific_parameters <- c("f_inactive_adc", "xfr")
+  paper_specific_parameters <- c("f_inactive_adc", "f_dar0_inactive_adc")
 
   ini({
     # Khera 2024 Table 5 'Predicted Human PK Median', from the cynomolgus
@@ -83,7 +83,7 @@ Khera_2024_dyp688_human <- function() {
     label("On-antibody inactivation rate constant of each active payload ki.a. (1/h)") # Table 5, t1/2,inactivation = 61 h 'Assumed same in cyno and human'; ki.a. = ln 2 / 61
     f_inactive_adc <- fixed(0.01)
     label("Fraction of inactive ADC in the dose fr (fraction)") # Table 5, initial fraction of inactive ADC = 1%
-    xfr <- fixed(0.99)
+    f_dar0_inactive_adc <- fixed(0.99)
     label("Fraction of the inactive dose fraction carried as ADC with no active payload xfr (fraction)") # cyno model (Supplement Monolix output xfr_pop = 0.99), carried over unchanged
 
     # Variability is carried over from the cynomolgus model: Table 5 gives
@@ -121,8 +121,8 @@ Khera_2024_dyp688_human <- function() {
     d/dt(dar0_peripheral1) <- k12 * dar0_central - k21 * dar0_peripheral1 + kdec * dar1_peripheral1
 
     f(dar2_central) <- 1 - f_inactive_adc
-    f(dar1_central) <- (1 - xfr) * f_inactive_adc
-    f(dar0_central) <- xfr * f_inactive_adc
+    f(dar1_central) <- (1 - f_dar0_inactive_adc) * f_inactive_adc
+    f(dar0_central) <- f_dar0_inactive_adc * f_inactive_adc
 
     c_dar2 <- dar2_central / vc
     c_dar1 <- dar1_central / vc

@@ -36,7 +36,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
   vignette <- "Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp"
 
   units <- list(
-    time = "day",
+    time = "unit_day",
     dosing = "nmol",
     concentration = "nmol/L"
   )
@@ -62,7 +62,6 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     "kc_ent",
     "n_treg_ctla4",
     "r_nabp",
-    "vmcl",
     "vol_v_1",
     "vol_v_2",
     "vol_v_3",
@@ -73,7 +72,10 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     "kc_carb",
     "v1_carb",
     "k_m1p0_tcr_nonsignal",
-    "k_m1p1_tcr_nonsignal"
+    "k_m1p1_tcr_nonsignal",
+    "unit_cell",
+    "unit_day",
+    "n_generations_tcr"
   )
 
   population <- list(
@@ -124,11 +126,11 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     # Values are converted to the canonical unit system (day / L / dm^2 / nmol / cell / ug);
     # each trailing comment records the value and unit exactly as tabulated in Table S4.
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment (estimated) (1/day)")  # Table S4 (k_cell_clear = 0.1 1/day)
-    cell <- fixed(1); label("unit parameter for calculation (cell)")  # Table S4 (cell = 1 cell)
-    day <- fixed(1); label("unit parameter for calculation (day)")  # Table S4 (day = 1 day)
+    unit_cell <- fixed(1); label("unit parameter for calculation (cell)")  # Table S4 (cell = 1 cell)
+    unit_day <- fixed(1); label("unit parameter for calculation (day)")  # Table S4 (day = 1 day)
     vol_cell <- fixed(2.52731128245e-12); label("Average volume of cancer cell Volume of a cancer cell calculated based on cancer cell diameter (Jafarnejad 2019 PMID: 31236847) (dm^3/cell)")  # Table S4 (vol_cell = 2527.31 micrometer^3/cell)
     vol_tcell <- fixed(1.750157098e-13); label("Average volume of T cells Volume of a T cell calculated based on the average T cell diameter (Chapman 1981, PMID: 6975780) (dm^3/cell)")  # Table S4 (vol_Tcell = 175.016 micrometer^3/cell)
-    ve_t <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Table S4 (Ve_T = 0.37 dimensionless)
+    void_frac_tumor <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Table S4 (Ve_T = 0.37 dimensionless)
     k_c1_growth <- fixed(0.012); label("Cancer cell growth rate (doi: 10.1208/s12248-019-0302-5) (1/day)")  # Table S4 (k_C1_growth = 0.012 1/day)
     k_c1_death <- fixed(0.0001); label("Cancer cell death rate from innate immune cells (PMID: 3156189) (1/day)")  # Table S4 (k_C1_death = 0.0001 1/day)
     initial_tumour_diameter <- fixed(0.25); label("Pre-treatment tumor diameter (dm)")  # Table S4 (initial_tumour_diameter = 2.5 centimeter)
@@ -154,7 +156,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     k_il2_sec <- fixed(0.00072); label("rate of IL2 secretion from T cells (Han 2012, PMID: 22160692; Thurley 2015, PMID: 25923703; Liu 2001) (nmol/(day*cell))")  # Table S4 (k_IL2_sec = 3e-05 nanomole/cell/h)
     il2_50 <- fixed(0.32); label("T cell activation half-maximal IL2 concentration (Marchingo 2014, PMID: 25430770) (nmol/dm^3)")  # Table S4 (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(0.32); label("Treg activation half-maximal IL2 concentration (Wang and Smith 1987, PMID: 3116143,doi: 10.1084/jem.166.4.1055) (nmol/dm^3)")  # Table S4 (IL2_50_Treg = 0.32 nanomolarity)
-    n0 <- fixed(2); label("numer of activated T cell generation by TCR signaling only(doi: 10.1126/science.1260044) (unitless)")  # Table S4 (N0 = 2 dimensionless)
+    n_generations_tcr <- fixed(2); label("numer of activated T cell generation by TCR signaling only(doi: 10.1126/science.1260044) (unitless)")  # Table S4 (N0 = 2 dimensionless)
     n_costim <- fixed(3); label("numer of activated T cell generation by co-stimulatory signaling only (Marchingo 2014, PMID: 25430770) (unitless)")  # Table S4 (N_costim = 3 dimensionless)
     n_il2_cd8 <- fixed(11); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: 25430770) (unitless)")  # Table S4 (N_IL2_CD8 = 11 dimensionless)
     n_il2_cd4 <- fixed(8); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: 25430770) (unitless)")  # Table S4 (N_IL2_CD4 = 8 dimensionless)
@@ -176,7 +178,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     k_nt1_pro <- fixed(320000000); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Table S4 (k_nT1_pro = 3.2e+08 cell/day)
     km_nt1_pro <- fixed(1000000000); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID: 22365666) (cell)")  # Table S4 (K_nT1_pro = 1e+09 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Table S4 (k_nT1_death = 0.002 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Table S4 (k_T1 = 0.1 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Table S4 (k_T1 = 0.1 1/day)
     k_c_t1 <- fixed(4); label("Rate of cancer cell death by T cells (Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Table S4 (k_C_T1 = 4 1/day)
     k_apc_mat <- fixed(1.5); label("Maximum rate of APC maturation (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_APC_mat = 1.5 1/day)
     k_apc_mig <- fixed(4); label("Rate of APC migration (Russo Halin 2016, PMID: 26876174) (1/day)")  # Table S4 (k_APC_mig = 4 1/day)
@@ -184,7 +186,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     k_mapc_death <- fixed(0.02); label("Rate of mAPC death(Marino and Kirschner 2004, PMID: 15038983) (1/day)")  # Table S4 (k_mAPC_death = 0.02 1/day)
     apc0_t <- fixed(400000000); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal APC equal to 26000/cm^3 from (Lavin 2017, PMID: 28475900) (cell/dm^3)")  # Table S4 (APC0_T = 400000 cell/milliliter)
     apc0_ln <- fixed(1200000000); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID: 15357945)- divided by 10 to only take CD103+ based on (Lavin 2017, PMID: 28475900) (cell/dm^3)")  # Table S4 (APC0_LN = 1.2e+06 cell/milliliter)
-    k_c <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_c = 2 1/day)
+    kdeg_cytokine <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_c = 2 1/day)
     c0 <- fixed(1); label("Baseline cytokine concentration (Chen 2014, PMID: 25184733) (nmol/dm^3)")  # Table S4 (c0 = 1e-09 molarity)
     ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID: 25184733) (nmol/dm^3)")  # Table S4 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID: 24114984, Ponomarenko 2016, PMID: 27298622) (nmol/cell)")  # Table S4 (DAMPs = 1.34e-14 mole/cell)
@@ -329,7 +331,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     f_volume_available_p_ent <- fixed(0.062); label("Volume fraction of interstitial space available to ENT in peripheral compartment (unitless)")  # Table S4 (gamma_P_ENT = 0.062 dimensionless)
     f_volume_available_t_ent <- fixed(0.611); label("Volume fraction of interstitial space available to ENT in tumor compartment (unitless)")  # Table S4 (gamma_T_ENT = 0.611 dimensionless)
     f_volume_available_ln_ent <- fixed(0.2); label("Volume fraction of interstitial space available to ENT in TDLN compartment (unitless)")  # Table S4 (gamma_LN_ENT = 0.2 dimensionless)
-    vmcl <- fixed(193680); label("Maximum elimination rate of nab-paclitaxel from the central compartment V1 (ug/day)")  # Table S4 (Vmcl = 8070 microgram/h)
+    vmax_nabpaclitaxel <- fixed(193680); label("Maximum elimination rate of nab-paclitaxel from the central compartment V1 (ug/day)")  # Table S4 (Vmcl = 8070 microgram/h)
     km_elimination_nabp <- fixed(40.2); label("Nab-paclitaxel concentration in the central compartment V1 at 50% Vmcl (ug/dm^3)")  # Table S4 (Kcl = 40.2 microgram/liter)
     q2 <- fixed(998.4); label("Intercompartmental clearance between the central compartment V1 and the second peripheral compartment V3 (dm^3/day)")  # Table S4 (Q2 = 41.6 liter/h)
     vmax_distribution_nabp <- fixed(7800000); label("Maximum intercompartmental distribution rate between the central compartment V1 and the first peripheral compartment V2 (ug/day)")  # Table S4 (Vmt = 325000 microgram/h)
@@ -412,7 +414,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     a_Kc_rec <- kc_rec
     a_Kcl <- km_elimination_nabp
     a_Kt <- km_distribution_nabp
-    a_N0 <- n0
+    a_N0 <- n_generations_tcr
     a_TCR_p0_total <- tcr_p0_total
     a_TCR_p1_total <- tcr_p1_total
     a_TGF_50_ctl <- tgf_50_ctl
@@ -420,7 +422,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     a_TGFbase <- tgfbase
     a_c0 <- c0
     a_c50 <- ec50_apc_maturation
-    a_cell <- cell
+    a_cell <- unit_cell
     a_k_C1_death <- k_c1_death
     a_k_M1p0_TCR_off <- k_m1p0_tcr_off
     a_k_M1p0_TCR_p <- k_m1p0_tcr_p
@@ -434,7 +436,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
 
     # ---------- initial tumour geometry (Equation 2 / Table S6 rule 1) ----------
     vol_V_T0 <- (pi/6)*initial_tumour_diameter^3
-    C1_0 <- vol_V_T0*ve_t/vol_cell
+    C1_0 <- vol_V_T0*void_frac_tumor/vol_cell
 
     # ---------- algebraic definitions, in dependency order ----------
     m_V_C <- vol_v_c
@@ -605,7 +607,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     C_max <- x_V_T_K   # Table S6 rule 51
     N_aTh <- ((a_N0+(n_costim*H_CD28_APC))+((n_il2_cd4*x_V_LN_IL2)/(a_IL2_50+x_V_LN_IL2)))   # Table S6 rule 54
     x_V_T_carb <- ((r_carb*v1_carb)/mw_carb)   # Table S6 rule 55
-    vol_V_T <- ((((x_V_T_C_x+C_total)*vol_cell)+((((x_V_T_T1_exh+x_V_T_Th_exh)+T_total)+x_V_T_Th)*vol_tcell))/ve_t)   # Table S6 rule 1
+    vol_V_T <- ((((x_V_T_C_x+C_total)*vol_cell)+((((x_V_T_T1_exh+x_V_T_Th_exh)+T_total)+x_V_T_Th)*vol_tcell))/void_frac_tumor)   # Table S6 rule 1
     N_aT <- ((a_N0+(n_costim*H_CD28_APC))+((n_il2_cd8*x_V_LN_IL2)/(a_IL2_50+x_V_LN_IL2)))   # Table S6 rule 7
     N_aT0 <- ((a_N0+(n_costim*H_CD28_APC))+((n_il2_cd4*x_V_LN_IL2)/(a_IL2_50_Treg+x_V_LN_IL2)))   # Table S6 rule 8
     x_V_T_c <- q_V_T_c/vol_V_T
@@ -624,7 +626,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     H_ENT_C1 <- (x_V_T_ENT/(x_V_T_ENT+a_IC50_ENT_C))   # Table S6 rule 45
     H_TGF_reg <- (x_V_T_TGF/(x_V_T_TGF+a_TGF_50_reg))   # Table S6 rule 52
     H_TGF_CTL <- (x_V_T_TGF/(x_V_T_TGF+a_TGF_50_ctl))   # Table S6 rule 53
-    R_Tcell <- ((((((0*a_cell)/day)+((a_k_T1_death+k_C1_therapy)*x_V_T_C1))+((((((((k_c_t1*x_V_T_C1)*x_V_T_T1)/(((1.2*x_V_T_C1)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((a_k_T1_death+k_C2_therapy)*x_V_T_C2))+((((((((k_c_t1*x_V_T_C2)*x_V_T_T1)/(((1.2*x_V_T_C2)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))   # Table S6 rule 5
+    R_Tcell <- ((((((0*a_cell)/unit_day)+((a_k_T1_death+k_C1_therapy)*x_V_T_C1))+((((((((k_c_t1*x_V_T_C1)*x_V_T_T1)/(((1.2*x_V_T_C1)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((a_k_T1_death+k_C2_therapy)*x_V_T_C2))+((((((((k_c_t1*x_V_T_C2)*x_V_T_T1)/(((1.2*x_V_T_C2)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))   # Table S6 rule 5
 
     # ---------- reaction fluxes (Supplementary Table S5) ----------
     v1 <- (k_cell_clear*x_V_T_C_x)   # R1 V_T.C_x -> null: Clearance of dead cancer cells from tumor
@@ -680,7 +682,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v51 <- (a_k_T1_death*x_V_LN_T1)   # R51 V_LN.T1 -> null: T cell death in the lymph node compartment
     v52 <- (a_k_T1_death*x_V_T_T1)   # R52 V_T.T1 -> V_T.T1_exh: T cell death in the tumor compartment
     v53 <- (((k_treg*x_V_T_T1)*Tregs_)/((x_V_T_T1+Tregs_)+a_cell))   # R53 V_T.T1 -> V_T.T1_exh: T cell death from Tregs
-    v54 <- ((((k_t1*x_V_T_T1)*C_total)/((C_total+x_V_T_T1)+a_cell))*H_PD1_C1)   # R54 V_T.T1 -> V_T.T1_exh: T cell death from cancer
+    v54 <- ((((kdeath_tcell_exhaustion*x_V_T_T1)*C_total)/((C_total+x_V_T_T1)+a_cell))*H_PD1_C1)   # R54 V_T.T1 -> V_T.T1_exh: T cell death from cancer
     v55 <- (q_T1_P_in*x_V_C_T1)   # R55 V_C.T1 -> V_P.T1: T cell transport into the peripheral compartment
     v56 <- (q_T1_P_out*x_V_P_T1)   # R56 V_P.T1 -> V_C.T1: T cell transport out of the peripheral compartment
     v57 <- (((q_T1_T_in*vol_V_T)*x_V_C_T1)*((C_total^2)/((C_total^2)+a_Kc_rec)))   # R57 V_C.T1 -> V_T.T1: T cell transport into the tumor compartment
@@ -694,7 +696,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v65 <- (k_apc_mig*x_V_T_mAPC)   # R65 V_T.mAPC -> V_LN.mAPC: APC migration to the lymph node
     v66 <- (k_mapc_death*x_V_T_mAPC)   # R66 V_T.mAPC -> null: mAPC death in the tumour
     v67 <- (k_mapc_death*x_V_LN_mAPC)   # R67 V_LN.mAPC -> null: mAPC death in the lymph node
-    v68 <- (k_c*(a_c0-x_V_T_c))   # R68 null -> V_T.c: Baseline cytokine secretion/degradation
+    v68 <- (kdeg_cytokine*(a_c0-x_V_T_c))   # R68 null -> V_T.c: Baseline cytokine secretion/degradation
     v69 <- (R_Tcell*damps)   # R69 null -> V_T.c: Cytokine release in response to the tumour
     v70 <- (((kout*x_A_e_M1)*m_A_e)-((kin*x_A_s_M1)*m_A_s))   # R70 A_e.M1 -> A_s.M1: MHC translocation
     v71 <- (n_t0_clones*(((((p0_c1*(a_k_C1_death+k_C1_therapy))*x_V_T_C1)+(((((((((p0_c1*k_c_t1)*x_V_T_C1)*x_V_T_T1)/(((1.2*x_V_T_C1)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((p0_c2*(k_C2_death+k_C2_therapy))*x_V_T_C2))+(((((((((p0_c2*k_c_t1)*x_V_T_C2)*x_V_T_T1)/(((1.2*x_V_T_C2)+x_V_T_T1)+a_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+a_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1))))   # R71 null -> V_T.P0: Antigen deposition from dying cancer cells
@@ -814,7 +816,7 @@ Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp <- function() {
     v185 <- (k_cl_ent*x_V_C_ENT)   # R185 V_C.ENT -> null: Drug clearance from central compartment
     v186 <- (((vmax_distribution_nabp/(x_V_1_NabP+a_Kt))*x_V_1_NabP)-((vmax_distribution_nabp/(x_V_2_NabP+a_Kt))*x_V_2_NabP))   # R186 V_1.NabP <-> V_2.NabP: Intercompartmental distribution of nab-paclitaxel between V1 and V2 compartment
     v187 <- ((q2*x_V_1_NabP)-(q2*x_V_3_NabP))   # R187 V_1.NabP <-> V_3.NabP: Intercompartmental clearance of nab-paclitaxel between V1 and V3 compartment
-    v188 <- ((vmcl/(x_V_1_NabP+a_Kcl))*x_V_1_NabP)   # R188 V_1.NabP -> null: Clearance of nab-paclitaxel from V1 compartment
+    v188 <- ((vmax_nabpaclitaxel/(x_V_1_NabP+a_Kcl))*x_V_1_NabP)   # R188 V_1.NabP -> null: Clearance of nab-paclitaxel from V1 compartment
     v189 <- ((((k_kill_cancer_nabp*x_V_T_C1)*(x_V_T_NabP/(x_V_T_NabP+a_IC50_nabp)))*min(C_total, kc_cyt))/C_total)   # R189 V_T.C1 -> V_T.C_x: Cancer cell death by nab-paclitaxel
     v190 <- ((k_c_resist*x_V_T_C1)*H_TGF_CTL)   # R190 V_T.C1 -> V_T.C2: Cancer cell resistance to nab-paclitaxel
     v191 <- ((((k_kill_cancer_nabp*x_V_T_C2)*(x_V_T_NabP/(x_V_T_NabP+(a_IC50_nabp*r_resist))))*min(C_total, kc_cyt))/C_total)   # R191 V_T.C2 -> V_T.C_x: Resistant cancer cell death by nab-paclitaxel

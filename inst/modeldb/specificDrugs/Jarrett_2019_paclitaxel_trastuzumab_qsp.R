@@ -37,7 +37,6 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     "area_well",
     "her2_exp",
     "pf_unbound",
-    "syn",
     "t0_cells",
     "t_delay_a",
     "t_delay_p",
@@ -118,7 +117,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     kint_paclitaxel <- 0.68
     label("Paclitaxel internalization rate alpha_P per fractional confluence (1/day)") # Table 2 & Table S.2 median (range 0.58-0.75)
 
-    syn <- 1
+    interaction_paclitaxel_trastuzumab <- 1
     label("Paclitaxel-trastuzumab drug synergy parameter S (unitless)") # Table 2 nominal = 1 (monotherapy / no synergy); Table 5 calibrated 0.09-1.47
 
     # =========================================================================
@@ -173,7 +172,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     # (rhsinvitro.m line 99). Gated by (time >= t_start_p) because Pi = 0 prior
     # to paclitaxel administration.
     pi_effect <- (time >= t_start_p) * slope_paclitaxel_popmax *
-      (exp(-kdecay_toxicity_paclitaxel * (time - (t_delay_p + t_start_p - 1))) + syn) *
+      (exp(-kdecay_toxicity_paclitaxel * (time - (t_delay_p + t_start_p - 1))) + interaction_paclitaxel_trastuzumab) *
       internalized_paclitaxel
     pi_adjust_raw <- (popmax_confluence - pi_effect) * cell_num_convert
     pi_adjust <- ifelse(pi_adjust_raw < 0, 1, pi_adjust_raw)

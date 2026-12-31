@@ -29,11 +29,9 @@ MohamedNor_2021_microplastic <- function() {
   paper_specific_parameters <- c(
     "intakeFood",
     "intakeAir",
-    "fdep",
-    "fa",
+    "f_deposition_nasopharynx",
     "fanFood",
-    "ktis",
-    "kfeces",
+    "k_tissue_gut",
     "Mstool"
   )
 
@@ -101,14 +99,14 @@ MohamedNor_2021_microplastic <- function() {
     intakeFood <- fixed(92.8); label("Microplastic intake rate from the eight food media (particles/day)")  # Table S6, sum of median Ci * Iri over the 8 food media (adult)
     intakeAir <- fixed(537.4); label("Microplastic inhalation intake rate before deposition (particles/day)")  # Table S6, median Ca (10^1.56 /m3) * median InR (14.8 m3/day), adult
 
-    fdep <- fixed(0.83); label("Fraction of inhaled microplastic deposited in the nasopharynx and swallowed (fraction)")  # Methods text (ref 39)
+    f_deposition_nasopharynx <- fixed(0.83); label("Fraction of inhaled microplastic deposited in the nasopharynx and swallowed (fraction)")  # Methods text (ref 39)
     fa <- fixed(0.003); label("Intestinal absorbed fraction of 1-10 um microplastic (fraction)")  # Methods text: fabs = 0.3%
     fanFood <- fixed(0.753); label("Fraction of food microplastic in the absorbable 1-10 um range (fraction)")  # eq 4 with alpha_food = 1.60 -> 75.3% (Results text)
 
     # Biliary excretion rate constant, tissue back to gut. Kept on the
     # linear scale because the zero-excretion scenario (ktis = 0) is one of
     # the four the paper simulates. Default = median scenario.
-    ktis <- fixed(0.614); label("Biliary excretion rate constant, tissue to gut (1/day)")  # Table S1, median scenario (0, 0.067, 0.614, 8.30/day)
+    k_tissue_gut <- fixed(0.614); label("Biliary excretion rate constant, tissue to gut (1/day)")  # Table S1, median scenario (0, 0.067, 0.614, 8.30/day)
 
     # Egestion (faecal loss) rate constant from the gut. Triangular on
     # stool frequency; midpoint of the adult range used as the typical
@@ -134,14 +132,14 @@ MohamedNor_2021_microplastic <- function() {
     # already in the 1-10 um range, so its size fraction (fa,n) is 1; only
     # the food stream carries fanFood.
     gutInFood <- (1 - fa * fanFood) * intakeFood
-    gutInAir <- (1 - fa) * fdep * intakeAir
+    gutInAir <- (1 - fa) * f_deposition_nasopharynx * intakeAir
     tisInFood <- fa * fanFood * intakeFood
-    tisInAir <- fa * fdep * intakeAir
+    tisInAir <- fa * f_deposition_nasopharynx * intakeAir
 
     # Amounts in particles/capita. Gut and tissue start at 0 (birth); the
     # constant intake drives accumulation to steady state.
-    d/dt(gut) <- gutInFood + gutInAir + ktis * tissue - kfeces * gut
-    d/dt(tissue) <- tisInFood + tisInAir - ktis * tissue
+    d/dt(gut) <- gutInFood + gutInAir + k_tissue_gut * tissue - kfeces * gut
+    d/dt(tissue) <- tisInFood + tisInAir - k_tissue_gut * tissue
 
     # Observables. gutMP / tissueMP are the accumulated amounts; stoolConc
     # is the egestion flux per stool mass (eq S2), the endpoint validated

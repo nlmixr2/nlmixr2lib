@@ -50,5 +50,45 @@ former_names:
   now: lthalf_cholesterol_total
   models: 1
   step: binding-state
+- name: lhl
+  now: lthalf_mbl
+  models: 2
+  step: short-names
+- name: lhldj
+  now: lthalf_duodenum_jejunum
+  models: 1
+  step: short-names
+- name: lhlrb
+  now: lthalf_release_gallbladder
+  models: 1
+  step: short-names
+- name: lkthl
+  now: lthalf_onset
+  models: 1
+  step: short-names
+- name: lpha
+  now: lthalf_placebo
+  models: 1
+  step: short-names
+- name: lt12
+  now: lthalf_kill_decline
+  models: 1
+  step: short-names
+- name: lt12g
+  now: lthalf_action_glucose
+  models: 1
+  step: short-names
+- name: lt12i
+  now: lthalf_action_insulin
+  models: 1
+  step: short-names
+- name: ltdeg
+  now: lthalf_healthy_hepatocytes
+  models: 1
+  step: short-names
+- name: lteq
+  now: lthalf_binding_equilibration
+  models: 1
+  step: short-names
 gloss: canonical log-transformed elimination half-life
 section: Log-transformed structural PK parameters

@@ -65,15 +65,15 @@ the key provenance in one place.
 |----------------------|-------|-----------------|
 | `pHeTumor`, `pHiTumor` | 6.6, 7.4 | Table S1 (pH values) |
 | `pKaIns`, `pKaEx` | 5.82, 6.34 | Table S1; ref 11 (D14, D33 residues) |
-| `nIns`, `nEx` | 1.32, 1.32 | Table S1; fit of state 2-3 model to ref 5 |
+| `hill_insertion`, `hill_exit` | 1.32, 1.32 | Table S1; fit of state 2-3 model to ref 5 |
 | `EPRPermeabilityFactor`, `EPRRetentionFactor` | 3.5, 1.2 | Table S1; fit to ref 12 |
 | `v_blood`, `Hematocrit`, `v_tumor` | 2 mL, 45%, 1 mL | Table S1 (volumes) |
 | `TumorIFFraction`, `TumorBloodFraction` | 0.3, 0.05 | Table S1; refs 13, 14 |
 | `VNormalIF`, `VNormalCell` | 4 mL, 15.6 mL | Table S1 (volumes) |
 | `fu_blood`, `fprot`, `fcell` | 0.5766, 0.3144, 0.1089 | Table S1 / Table S2 (measured) |
 | `k23max` = `k32max` | 136.6 1/h | Table S1; 37C data ref 1 |
-| `kEBF`, `kEBP`, `kel_phlip_bound` | 0.2086, 0.0945, 0.006 1/h | Table S1; refs 7, 12, 15 |
-| `kFBN`, `kFNB`, `k_phlip_blood_normal_bound`, `kPNB` | 1.777, 0.2221, 0.5575, 0.8331 1/h | Table S1; refs 7, 12 |
+| `kel_phlip_unbound`, `kel_phlip_protein_bound`, `kel_phlip_bound` | 0.2086, 0.0945, 0.006 1/h | Table S1; refs 7, 12, 15 |
+| `k_phlip_blood_normal_unbound`, `k_phlip_normal_blood_unbound`, `k_phlip_blood_normal_bound`, `k_phlip_normal_blood_bound` | 1.777, 0.2221, 0.5575, 0.8331 1/h | Table S1; refs 7, 12 |
 | Partitioning rates `kFP`, `kF2`, `kPF`, `k2F` | derived | SI section 3.1 |
 | Blood<->tumor rates `kFBT`, `kFTB`, `kPBT`, `kPTB` | derived | SI section 3.2 |
 | pH-dependent `k23`, `k32` per region | derived | SI section 3.3 |

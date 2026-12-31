@@ -55,7 +55,13 @@ Duwal_2019_efavirenz <- function() {
     "tcell_early_g190s",
     "tcell_infected_g190s"
   )
-  paper_specific_parameters <- c("k_tcell_early_tcell_infected", "fitness_y181c", "fitness_k103n", "fitness_g190s")
+  paper_specific_parameters <- c(
+    "k_tcell_early_tcell_infected",
+    "fitness_y181c",
+    "fitness_k103n",
+    "fitness_g190s",
+    "prod_virus_tcell"
+  )
 
   covariateData <- list(
     WT = list(
@@ -336,7 +342,7 @@ Duwal_2019_efavirenz <- function() {
     kdeg_pic_tcell <- fixed(0.35); label("Intracellular destruction of the pre-integration complex deltaPIC (1/day)") # Table 3, deltaPIC = 0.35 (Zhou 2005)
     k_tcell_early_tcell_infected <- fixed(0.35); label("Proviral integration (early to productive) rate k (1/day)") # Table 3, k = 0.35 (Zhou 2005)
     kinfect_tcell <- fixed(8e-12); label("Infection rate of T cells beta (1/(day*virion))") # Table 3, beta = 8e-12 (Sedaghat 2008)
-    n_t <- fixed(670); label("Infectious virions released per productively infected T cell NT (1/day)") # Table 3, NT = 670 (Sedaghat 2009)
+    prod_virus_tcell <- fixed(670); label("Infectious virions released per productively infected T cell NT (1/day)") # Table 3, NT = 670 (Sedaghat 2009)
     cl_virus_naive <- fixed(2.3); label("Clearance rate of free virus in a virus-naive individual CLV (1/day)") # Table 3, CLV = 2.3 (Tan and Wu 1998)
     prob_reverse_transcription <- fixed(0.5); label("Probability of completing reverse transcription without drug rho_rev (unitless)") # Section 3.3, rho_rev = 0.5 (Pierson 2002)
 
@@ -436,25 +442,25 @@ Duwal_2019_efavirenz <- function() {
 
     inf_wt <- (1 - eta_d_wt) * kinfect_tcell * tu
     clr_wt <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_wt)) * kinfect_tcell * tu
-    d/dt(virus) <- (n_t * tcell_infected - (clr_wt + inf_wt) * virus) / 24
+    d/dt(virus) <- (prod_virus_tcell * tcell_infected - (clr_wt + inf_wt) * virus) / 24
     d/dt(tcell_early) <- (inf_wt * virus - a_t1 * tcell_early) / 24
     d/dt(tcell_infected) <- (k_tcell_early_tcell_infected * tcell_early - kdeath_tcell_infected * tcell_infected) / 24
 
     inf_y181c <- (1 - eta_d_y181c) * kinfect_tcell * fitness_y181c * tu
     clr_y181c <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_y181c)) * kinfect_tcell * fitness_y181c * tu
-    d/dt(virus_y181c) <- (n_t * tcell_infected_y181c - (clr_y181c + inf_y181c) * virus_y181c) / 24
+    d/dt(virus_y181c) <- (prod_virus_tcell * tcell_infected_y181c - (clr_y181c + inf_y181c) * virus_y181c) / 24
     d/dt(tcell_early_y181c) <- (inf_y181c * virus_y181c - a_t1 * tcell_early_y181c) / 24
     d/dt(tcell_infected_y181c) <- (k_tcell_early_tcell_infected * tcell_early_y181c - kdeath_tcell_infected * tcell_infected_y181c) / 24
 
     inf_k103n <- (1 - eta_d_k103n) * kinfect_tcell * fitness_k103n * tu
     clr_k103n <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_k103n)) * kinfect_tcell * fitness_k103n * tu
-    d/dt(virus_k103n) <- (n_t * tcell_infected_k103n - (clr_k103n + inf_k103n) * virus_k103n) / 24
+    d/dt(virus_k103n) <- (prod_virus_tcell * tcell_infected_k103n - (clr_k103n + inf_k103n) * virus_k103n) / 24
     d/dt(tcell_early_k103n) <- (inf_k103n * virus_k103n - a_t1 * tcell_early_k103n) / 24
     d/dt(tcell_infected_k103n) <- (k_tcell_early_tcell_infected * tcell_early_k103n - kdeath_tcell_infected * tcell_infected_k103n) / 24
 
     inf_g190s <- (1 - eta_d_g190s) * kinfect_tcell * fitness_g190s * tu
     clr_g190s <- cl_virus_naive + (1 / prob_reverse_transcription - (1 - eta_d_g190s)) * kinfect_tcell * fitness_g190s * tu
-    d/dt(virus_g190s) <- (n_t * tcell_infected_g190s - (clr_g190s + inf_g190s) * virus_g190s) / 24
+    d/dt(virus_g190s) <- (prod_virus_tcell * tcell_infected_g190s - (clr_g190s + inf_g190s) * virus_g190s) / 24
     d/dt(tcell_early_g190s) <- (inf_g190s * virus_g190s - a_t1 * tcell_early_g190s) / 24
     d/dt(tcell_infected_g190s) <- (k_tcell_early_tcell_infected * tcell_early_g190s - kdeath_tcell_infected * tcell_infected_g190s) / 24
 
@@ -469,7 +475,7 @@ Duwal_2019_efavirenz <- function() {
     # finite as A -> 0. phi = 1 - (1 - P_V(drug)) / (1 - P_V(no drug)) for a
     # single transmitted virion (Y0 = [1, 0, 0], as in Figure 2A).
     pe_b3 <- k_tcell_early_tcell_infected / a_t1
-    pe_g <- n_t / (kdeath_tcell_infected + n_t)
+    pe_g <- prod_virus_tcell / (kdeath_tcell_infected + prod_virus_tcell)
     pe_ec <- 1 - pe_g
 
     # Drug-free infection chance per virion: a4 / (a1 + a4) at eta_D = 0.

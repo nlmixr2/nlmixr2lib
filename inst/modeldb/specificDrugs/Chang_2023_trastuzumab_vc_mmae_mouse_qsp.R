@@ -156,23 +156,20 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     "tumor4"
   )
   paper_specific_parameters <- c(
-    "lfsc",
     "lclmab",
     "lcldmab",
     "lv1mab",
     "lv2mab",
-    "lclpl",
     "lcldpl",
-    "lv1pl",
-    "lv2pl",
     "lkdecadc",
     "lkdecpl",
-    "ld_ab",
+    "ldiffusivity_adc",
     "ld_mmae",
     "lantigen",
     "ltubulin",
-    "lfdec",
-    "lfit"
+    "lsf_deconjugation_tumor",
+    "lf_retained_tumor",
+    "lpermeability_adc"
   )
 
   ini({
@@ -190,10 +187,10 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
 
     # Unconjugated MMAE disposition. Estimated from free-MMAE mouse data
     # (ref [47]) then fixed; CLPL via NCA.
-    lclpl <- fixed(log(15.9)); label("Plasma clearance of unconjugated MMAE CLPL (mL/h)") # Table 1: 15.9, fixed from ref [47]
+    lcl_mmae <- fixed(log(15.9)); label("Plasma clearance of unconjugated MMAE CLPL (mL/h)") # Table 1: 15.9, fixed from ref [47]
     lcldpl <- fixed(log(0.811)); label("Distribution clearance of unconjugated MMAE CLDPL (mL/h)") # Table 1: 0.811 (20.0%)
-    lv1pl <- fixed(log(2.25)); label("Central volume of unconjugated MMAE V1PL (mL)") # Table 1: 2.25 (9.68%)
-    lv2pl <- fixed(log(5.60)); label("Peripheral volume of unconjugated MMAE V2PL (mL)") # Table 1: 5.60 (25.7%)
+    lvc_mmae <- fixed(log(2.25)); label("Central volume of unconjugated MMAE V1PL (mL)") # Table 1: 2.25 (9.68%)
+    lvp_mmae <- fixed(log(5.60)); label("Peripheral volume of unconjugated MMAE V2PL (mL)") # Table 1: 5.60 (25.7%)
 
     # Deconjugation rate constants (estimated in the ADC fit).
     lkdecadc <- log(0.00344); label("Deconjugation rate forming naked mAb kdec,ADC (1/h)") # Table 1: 0.00344 (9.65%)
@@ -203,9 +200,9 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # Tumor-disposition module (literature-derived; Table 1 refs [40-49]).  #
     # Permeabilities in mm/h, diffusivities in mm^2/h, radii in mm.         #
     # --------------------------------------------------------------------- #
-    lp_ab <- fixed(log(0.01)); label("Tumor vascular permeability of ADC PADC (mm/h)") # Table 1: 0.01 [40]
+    lpermeability_adc <- fixed(log(0.01)); label("Tumor vascular permeability of ADC PADC (mm/h)") # Table 1: 0.01 [40]
     lp_mmae <- fixed(log(0.0875)); label("Tumor vascular permeability of MMAE PMMAE (mm/h)") # Table 1: 0.0875 [41]
-    ld_ab <- fixed(log(0.00054)); label("Diffusion rate of ADC DADC (mm^2/h)") # Table 1: 0.00054 [42]
+    ldiffusivity_adc <- fixed(log(0.00054)); label("Diffusion rate of ADC DADC (mm^2/h)") # Table 1: 0.00054 [42]
     ld_mmae <- fixed(log(1.04)); label("Diffusion rate of MMAE DMMAE (mm^2/h)") # Table 1: 1.04 [41]
     lr_capillary <- fixed(log(0.008)); label("Tumor blood-capillary radius Rcap (mm)") # Table 1: 0.008 [43]
     lr_krogh <- fixed(log(0.075)); label("Average inter-capillary (Krogh) distance Rkrough (mm)") # Table 1: 0.075 [43]
@@ -223,13 +220,13 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     ltubulin <- fixed(log(500)); label("Total tubulin concentration Tubulin (nM)") # Table 1: 500 [48]
     lkin <- fixed(log(0.075)); label("MMAE nonspecific cellular uptake kin (1/h)") # Table 1: 0.075 [49]
     lkout <- log(0.0116); label("MMAE cellular efflux kout (1/h)") # Table 1: 0.0116 (30.9%), estimated
-    lfdec <- log(30.8); label("Fold-increase of deconjugation in tumor fdec (unitless)") # Table 1: 30.8 (20.7%), estimated
+    lsf_deconjugation_tumor <- log(30.8); label("Fold-increase of deconjugation in tumor fdec (unitless)") # Table 1: 30.8 (20.7%), estimated
 
     # --------------------------------------------------------------------- #
     # Route-specific parameters (estimated).                                #
     # --------------------------------------------------------------------- #
-    lfit <- log(0.75); label("Fraction of IT dose retained in tumor FIT (fraction)") # Table 1: 75.0% (4.61%)
-    lfsc <- log(0.476); label("SC bioavailability F (fraction)") # Table 1: 47.6% (0.836%)
+    lf_retained_tumor <- log(0.75); label("Fraction of IT dose retained in tumor FIT (fraction)") # Table 1: 75.0% (4.61%)
+    lfdepot <- log(0.476); label("SC bioavailability F (fraction)") # Table 1: 47.6% (0.836%)
     lka <- log(0.0498); label("SC first-order absorption rate ka (1/h)") # Table 1: 0.0498 (1.96%)
     lmdar <- fixed(log(3.5)); label("Characterized drug-to-antibody ratio DAR0 (unitless)") # Results 3.1 / Figure S1: average DAR ~3.5
 
@@ -262,16 +259,16 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     vp_mab <- exp(lv2mab) / 1000
     cl_mab <- exp(lclmab) / 1000
     cld_mab <- exp(lcldmab) / 1000
-    vc_pl <- exp(lv1pl) / 1000
-    vp_pl <- exp(lv2pl) / 1000
-    cl_pl <- exp(lclpl) / 1000
+    vc_pl <- exp(lvc_mmae) / 1000
+    vp_pl <- exp(lvp_mmae) / 1000
+    cl_pl <- exp(lcl_mmae) / 1000
     cld_pl <- exp(lcldpl) / 1000
     kdec_adc <- exp(lkdecadc)
     kdec_pl <- exp(lkdecpl)
 
-    p_adc <- exp(lp_ab)
+    p_adc <- exp(lpermeability_adc)
     p_mmae <- exp(lp_mmae)
-    d_adc <- exp(ld_ab)
+    d_adc <- exp(ldiffusivity_adc)
     d_mmae <- exp(ld_mmae)
     r_capillary <- exp(lr_capillary)
     r_krogh <- exp(lr_krogh)
@@ -287,10 +284,10 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     tubulin <- exp(ltubulin)
     kin <- exp(lkin)
     kout <- exp(lkout)
-    fdec <- exp(lfdec)
+    sf_deconjugation_tumor <- exp(lsf_deconjugation_tumor)
 
-    fit <- exp(lfit)
-    fsc <- exp(lfsc)
+    f_retained_tumor <- exp(lf_retained_tumor)
+    fdepot <- exp(lfdepot)
     ka <- exp(lka)
     mdar <- exp(lmdar)
 
@@ -373,21 +370,21 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
       kdec_pl * acpl_peripheral
 
     # ---- tumor extracellular ADC / naked mAb free and antigen-bound (Eqs 10-15) ----
-    d/dt(adc_tumor_unbound) <- ex_adc - bind_adc - fdec * kdec_adc * adc_tumor_unbound
+    d/dt(adc_tumor_unbound) <- ex_adc - bind_adc - sf_deconjugation_tumor * kdec_adc * adc_tumor_unbound
     d/dt(adc_tumor_bound) <- bind_adc - kint_cplx * adc_tumor_bound -
-      fdec * kdec_adc * adc_tumor_bound
-    d/dt(mab_tumor_unbound) <- ex_mab - bind_mab + fdec * kdec_adc * adc_tumor_unbound
+      sf_deconjugation_tumor * kdec_adc * adc_tumor_bound
+    d/dt(mab_tumor_unbound) <- ex_mab - bind_mab + sf_deconjugation_tumor * kdec_adc * adc_tumor_unbound
     d/dt(mab_tumor_bound) <- bind_mab - kint_mab * mab_tumor_bound +
-      fdec * kdec_adc * adc_tumor_bound
-    d/dt(acpl_tumor_unbound) <- ex_acpl - bind_acpl - fdec * kdec_pl * acpl_tumor_unbound
+      sf_deconjugation_tumor * kdec_adc * adc_tumor_bound
+    d/dt(acpl_tumor_unbound) <- ex_acpl - bind_acpl - sf_deconjugation_tumor * kdec_pl * acpl_tumor_unbound
     d/dt(acpl_tumor_bound) <- bind_acpl - kint_cplx * acpl_tumor_bound -
-      fdec * kdec_pl * acpl_tumor_bound
+      sf_deconjugation_tumor * kdec_pl * acpl_tumor_bound
 
     # ---- tumor MMAE: extracellular, intracellular free, tubulin-bound (Eqs 16-18) ----
     # Extracellular free MMAE gains the payload released by tumor deconjugation of
     # conjugated payload (both free and antigen-bound); sign per mass balance.
     d/dt(mmae_ext_tumor) <- ex_mmae - kin * mmae_ext_tumor + kout * mmae_tumor_unbound +
-      fdec * kdec_pl * (acpl_tumor_unbound + acpl_tumor_bound)
+      sf_deconjugation_tumor * kdec_pl * (acpl_tumor_unbound + acpl_tumor_bound)
     d/dt(mmae_tumor_unbound) <- kin * mmae_ext_tumor - kout * mmae_tumor_unbound -
       bind_tub + kint_cplx * acpl_tumor_bound * dar_tumor
     d/dt(mmae_tub_tumor) <- bind_tub
@@ -413,12 +410,12 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     # IT (ROUTE_IT = 1): FIT retained in tumor free pools; (1 - FIT) escapes to
     #   plasma. The conjugated-payload amount is DAR0x the antibody amount and is
     #   supplied as such in the event table, so f() carries no DAR0 factor here.
-    f(depot_adc) <- fsc
-    f(depot_acpl) <- fsc
-    f(adc_central) <- 1 - ROUTE_IT * fit
-    f(acpl_central) <- 1 - ROUTE_IT * fit
-    f(adc_tumor_unbound) <- fit
-    f(acpl_tumor_unbound) <- fit
+    f(depot_adc) <- fdepot
+    f(depot_acpl) <- fdepot
+    f(adc_central) <- 1 - ROUTE_IT * f_retained_tumor
+    f(acpl_central) <- 1 - ROUTE_IT * f_retained_tumor
+    f(adc_tumor_unbound) <- f_retained_tumor
+    f(acpl_tumor_unbound) <- f_retained_tumor
 
     # ---- initial tumor volume: viable pool starts at the measured baseline ----
     tumor1(0) <- TUM_VOL

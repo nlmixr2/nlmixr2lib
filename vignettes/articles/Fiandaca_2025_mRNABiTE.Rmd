@@ -97,13 +97,13 @@ paper and an executable line.
 | Quantity | Value (SCM / LCM) | Source |
 |---|---|---|
 | `lkbl2lv` mRNA blood-to-liver migration | 6.804e-1 / 1 | Table 1; `*_parameters_estimated.mat[2]` |
-| `lks12` first-to-second mRNA state | 4.807e-1 / 1.03e-1 | Table 1; `.mat[6]` / `.mat[7]` |
-| `lks23` second-to-third mRNA state | -- / 2.44e-2 | Table 1; `.mat[8]` |
+| `lk_mrna_liver1_mrna_liver2` first-to-second mRNA state | 4.807e-1 / 1.03e-1 | Table 1; `.mat[6]` / `.mat[7]` |
+| `lk_mrna_liver2_mrna_liver3` second-to-third mRNA state | -- / 2.44e-2 | Table 1; `.mat[8]` |
 | `lkdeg_mrna` mRNA clearance | 1.08e-2 / 2.94e-2 | Table 1; `.mat[3]` |
 | `lktr_mrna1` translation, state 1 | 9.682e-1 / 6.816e-1 | Table 1; `.mat[4]` |
 | `lktr_mrna2` translation, state 2 | 3.182e-1 / 1.01e-2 | Table 1; `.mat[5]` |
 | `lktr_mrna3` translation, state 3 | -- / 1.574 | Table 1; `.mat[6]` |
-| `lclup` pinocytosis rate | 1e-1 / 1e-3 | Table 1; `.mat[1]` |
+| `lkpinocytosis` pinocytosis rate | 1e-1 / 1e-3 | Table 1; `.mat[1]` |
 | `lfrac_mrna_other` non-liver mRNA fraction | 0.011 | Results, "Model training and validation"; `pars.ratio_in_other` |
 | `lkdeg` endosomal degradation | 32.2 /h | `SCM_simulation.m` `K_deg`, cited to Li and Shah 2019 |
 | `lf_lymph_node_flow` lymph-node flow scaling | 9.1 | `SCM_simulation.m` `C_LNLF`, cited to Shah and Betts 2012 |
@@ -251,9 +251,9 @@ only_one_file <- c(setdiff(model_lines(scm), model_lines(lcm)),
 
 stopifnot(
   # the parameters that differ are CL_up and the mRNA-module rates only
-  setequal(differ_theta, c("lclup", "lkbl2lv", "lks12", "lkdeg_mrna",
+  setequal(differ_theta, c("lkpinocytosis", "lkbl2lv", "lk_mrna_liver1_mrna_liver2", "lkdeg_mrna",
                            "lktr_mrna1", "lktr_mrna2")),
-  abs(exp(scm$theta[["lclup"]] - lcm$theta[["lclup"]]) - 100) < 0.01,
+  abs(exp(scm$theta[["lkpinocytosis"]] - lcm$theta[["lkpinocytosis"]]) - 100) < 0.01,
   # the model statements that differ all define mRNA-module quantities
   length(only_one_file) > 0,
   all(grepl("^(d/dt\\(mrna_liver|ks23 <-|ktr_mrna3 <-)", only_one_file)),
@@ -520,7 +520,7 @@ sweep is reproduced here explicitly, at 200 replicates to keep the vignette fast
 ```{r vpop}
 set.seed(20250917)
 n_rep <- 200
-swept <- c("lkbl2lv", "lks12", "lkdeg_mrna", "lktr_mrna1", "lktr_mrna2", "lclup")
+swept <- c("lkbl2lv", "lk_mrna_liver1_mrna_liver2", "lkdeg_mrna", "lktr_mrna1", "lktr_mrna2", "lkpinocytosis")
 
 vpop <- vapply(swept, function(nm) {
   mu <- exp(scm$theta[[nm]])

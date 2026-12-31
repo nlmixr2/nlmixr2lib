@@ -346,7 +346,7 @@ sim_ped <- rxode2::rxSolve(
 # being re-sampled these would differ.
 stopifnot(
   dplyr::n_distinct(round(sim_hv$vd, 8))   == 1L,
-  dplyr::n_distinct(round(sim_hv$cld, 8))  == 1L,
+  dplyr::n_distinct(round(sim_hv$cl_linear, 8))  == 1L,
   dplyr::n_distinct(round(sim_hv$kint, 8)) == 1L
 )
 ```

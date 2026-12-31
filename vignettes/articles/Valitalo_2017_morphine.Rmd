@@ -44,7 +44,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter           | Source                                  | Value     | NONMEM .mod $THETA / $OMEGA  |
 |-----------------------------|-----------------------------------------|-----------|-------------------------------|
 | `presuct`                   | Paper Table 2 h_bl,1                   | -0.27     | $THETA(53)                     |
-| `suct`                      | Paper Table 2 h_bl,2                   | 1.15      | $THETA(54)                     |
+| `rbase_pain_suctioning`                      | Paper Table 2 h_bl,2                   | 1.15      | $THETA(54)                     |
 | `aftsuct`                   | Paper Table 2 h_bl,3                   | -0.393    | $THETA(55)                     |
 | `cov_morph_pain`              | Paper Table 2 h_morph                  | 0.0091    | $THETA(56)                     |
 | `cov_time_pain`               | Paper Table 2 h_time                   | 0.0476    | $THETA(57)                     |

@@ -474,9 +474,9 @@ Yang_2016_methylphenidate_pbpk <- function() {
     "hpeff",
     "diffcoeff",
     "rparticle",
-    "dlt",
-    "wb_a",
-    "wb_b",
+    "thickness_diffusion_layer",
+    "scale_weibull_release",
+    "shape_weibull_release",
     "wb_a_mlr",
     "wb_b_mlr"
   )
@@ -602,7 +602,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     diffcoeff <- fixed(1e-4); label("Drug diffusion coefficient (cm^2/min)") # Methods Eq 1 text; S1 File DIFFCOEFF_IR = 1e-4
     density_particle <- fixed(1); label("Drug particle density (g/mL)") # Methods Eq 1 text; S1 File rho = 1
     rparticle <- fixed(5); label("Drug particle radius (um)") # Methods Eq 1 text; S1 File rparticle = 5.0
-    dlt <- fixed(30); label("Diffusion layer thickness (um)") # Methods Eq 1 text; S1 File DLT = 30
+    thickness_diffusion_layer <- fixed(30); label("Diffusion layer thickness (um)") # Methods Eq 1 text; S1 File DLT = 30
 
     # ---- Gut non-specific loss and hepatic metabolism (Table 2) ----
     kdeg_gut_dexmethylphenidate <- fixed(0.79); label("d-MPH non-specific loss in enterocytes (1/h/kg^0.75)") # Table 2 K5dC = 0.79 (optimization); Results
@@ -619,8 +619,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
 
     # ---- ER bead release (Weibull, Eq 2; Table 2 'Visual Fit') ----
     tlag_er <- fixed(4); label("ER release lag time (h)") # Table 2 Tlag = 4 h (all ER products)
-    wb_a <- fixed(0.5); label("Weibull scale A, Ritalin LA / Metadate CD / Medikinet Retard; h^b (not stated)") # Table 2 A = 0.5
-    wb_b <- fixed(2); label("Weibull shape b, Ritalin LA / Metadate CD / Medikinet Retard (unitless)") # Table 2 b = 2
+    scale_weibull_release <- fixed(0.5); label("Weibull scale A, Ritalin LA / Metadate CD / Medikinet Retard; h^b (not stated)") # Table 2 A = 0.5
+    shape_weibull_release <- fixed(2); label("Weibull shape b, Ritalin LA / Metadate CD / Medikinet Retard (unitless)") # Table 2 b = 2
     wb_a_mlr <- fixed(6); label("Weibull scale A, MLR-MPH; h^b (not stated)") # Table 2 A = 6
     wb_b_mlr <- fixed(4); label("Weibull shape b, MLR-MPH (unitless)") # Table 2 b = 4
 
@@ -731,7 +731,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     diff_cecum <- 3600 * hpeff * esa_cecum
     diff_colon <- 3600 * hpeff * esa_colon
     # Eq 1 with its 60 x 100 factor; dissolution rate = kd_ir * X_solid * (Sol - Cdiss).
-    kd_ir <- 3 * (diffcoeff / (density_particle * rparticle * dlt)) * 60 * 100
+    kd_ir <- 3 * (diffcoeff / (density_particle * rparticle * thickness_diffusion_layer)) * 60 * 100
 
     # ---- ER bead release (S1 File) ----
     # The release clock is the time since the last ER dose (the S1 File uses
@@ -739,8 +739,8 @@ Yang_2016_methylphenidate_pbpk <- function() {
     # The S1 File releases X_ER(segment) * f(t) per hour, where f is the
     # Weibull DENSITY of Eq 2 (not its hazard), so at most 1 - exp(-1) = 63%
     # of the ER load is released; Table 3 reports 61-62% released.
-    wb_a_i <- wb_a * (1 - FORM_METHYLPHENIDATE_MLR) + wb_a_mlr * FORM_METHYLPHENIDATE_MLR
-    wb_b_i <- wb_b * (1 - FORM_METHYLPHENIDATE_MLR) + wb_b_mlr * FORM_METHYLPHENIDATE_MLR
+    wb_a_i <- scale_weibull_release * (1 - FORM_METHYLPHENIDATE_MLR) + wb_a_mlr * FORM_METHYLPHENIDATE_MLR
+    wb_b_i <- shape_weibull_release * (1 - FORM_METHYLPHENIDATE_MLR) + wb_b_mlr * FORM_METHYLPHENIDATE_MLR
     t_er <- tad(stomach_er_d) - tlag_er
     wb_er <- 0
     if (t_er > 0) {

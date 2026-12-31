@@ -46,9 +46,9 @@ Per-parameter origins are recorded as in-file comments in the two model files; t
 | `lka` (log Ka, 1/h) | log(0.408) | Table 2 row Ka |
 | `lcl` (log apparent unbound CL/F, L/h) | log(316) | Table 2 row CL |
 | `lvc` (log apparent unbound V/F, L) | log(2220) | Table 2 row V |
-| `lkhsa` (log K_HSA, L/umol; linear HSA term) | log(0.036) | Table 2 row K_HSA |
-| `lkaag` (log K_AAG, umol/L; saturable AAG dissociation) | log(0.159) | Table 2 row N_AAG K_AAG |
-| `naag` (LPV binding sites on AAG, fixed) | 1 | Table 2 footnote c; Results paragraph 'The N_AAG value was fixed to 1 in the final model' |
+| `lslope_binding_hsa` (log K_HSA, L/umol; linear HSA term) | log(0.036) | Table 2 row K_HSA |
+| `lkd_aag` (log K_AAG, umol/L; saturable AAG dissociation) | log(0.159) | Table 2 row N_AAG K_AAG |
+| `n_sites_aag` (LPV binding sites on AAG, fixed) | 1 | Table 2 footnote c; Results paragraph 'The N_AAG value was fixed to 1 in the final model' |
 | `etalcl` variance | 0.228^2 = 0.052 | Table 2 row omega_Cl (SD form) |
 | `propSd` (total LPV) | 0.450 | Table 2 row sigma_total |
 | `propSd_Cc_unbound` | 0.282 | Table 2 row sigma_unbound |
@@ -62,8 +62,8 @@ Per-parameter origins are recorded as in-file comments in the two model files; t
 | `lcl` (log nonpregnant apparent maternal CL/F, L/h) | log(4.12) | Table 4 row CL |
 | `lvc` (log apparent maternal V/F, L) | log(43.1) | Table 4 row V |
 | `lk_central_fetal` (log maternal-to-fetal rate, 1/h) | log(0.035) | Table 4 row K_1F |
-| `lkfla` (log fetal-to-amniotic rate, 1/h) | log(0.289) | Table 4 row K_FLA |
-| `lkla` (log amniotic elimination rate, 1/h) | log(0.453) | Table 4 row K_LA |
+| `lk_fetal_amniotic` (log fetal-to-amniotic rate, 1/h) | log(0.289) | Table 4 row K_FLA |
+| `lkel_amniotic` (log amniotic elimination rate, 1/h) | log(0.453) | Table 4 row K_LA |
 | `cov_preg_cl` (multiplicative pregnancy effect on CL) | 1.39 | Table 4 row beta_CL/ENC; Results 'Pregnant women were found to have a clearance that was 39% higher' |
 | `etalcl` variance | 0.148^2 = 0.0219 | Table 4 row omega_Cl |
 | `etalvc` variance | 0.443^2 = 0.1963 | Table 4 row omega_V |

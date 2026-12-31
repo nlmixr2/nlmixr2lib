@@ -54,7 +54,7 @@ Le_2015_lampalizumab_cyno <- function() {
     trial_ids = "Genentech internal: 08-1021, 08-0782, 08-0783."
   )
 
-  paper_specific_parameters <- c("lkoutc", "lkoutt", "kinc", "lksv", "lkt12")
+  paper_specific_parameters <- c("lkoutc", "lkoutt", "k_serum_vitreous_complex", "lk_serum_vitreous_cfd")
 
   ini({
     # ------------------------------------------------------------------
@@ -66,7 +66,7 @@ Le_2015_lampalizumab_cyno <- function() {
     lkout       <- log(0.24);         label("Ocular elimination rate constant of unbound lampalizumab k_out (1/day)")             # Le 2015 Table 2 row 'k_out' (0.24 /day, RSE 2.1%)
     lkoutc      <- log(0.75);         label("Ocular elimination rate constant of lampalizumab-CFD complex k_outC (1/day)")        # Le 2015 Table 2 row 'k_outC' (0.75 /day, RSE 17%)
     lkoutt      <- fixed(log(0.30));  label("Ocular elimination rate constant of free CFD k_outT (1/day)")                  # Le 2015 Table 2 row 'k_outT' (0.30 /day FIXED to in-house vitreous CFD t1/2 data)
-    kinc        <- fixed(0);          label("Ocular influx rate constant of complex k_inC (1/day)")                    # Le 2015 Table 2 row 'K_inC' (0 FIXED; complex influx assumed negligible)
+    k_serum_vitreous_complex        <- fixed(0);          label("Ocular influx rate constant of complex k_inC (1/day)")                    # Le 2015 Table 2 row 'K_inC' (0 FIXED; complex influx assumed negligible)
     lpc_vitreous_aqueous  <- log(4.4);          label("Vitreous-to-aqueous partition coefficient for lampalizumab lambda_VA (unitless)")     # Le 2015 Table 2 row 'lambda_VA' (4.4, RSE 12%)
     lpc_vitreous_aqueous_cfd <- log(0.47);         label("Vitreous-to-aqueous partition coefficient for CFD lambda_TVA (unitless)")             # Le 2015 Table 2 row 'lambda_TVA' (0.47, RSE 24%)
     lpc_vitreous_retina  <- log(7.3);          label("Vitreous-to-retina partition coefficient for lampalizumab lambda_VR (unitless)")      # Le 2015 Table 2 row 'lambda_VR' (7.3, RSE 15%)
@@ -81,10 +81,10 @@ Le_2015_lampalizumab_cyno <- function() {
     lkdeg <- log(96);         label("Systemic elimination rate constant of free CFD k_deg (1/day)")                                   # Le 2015 Table 2 row 'k_deg' (96 /day, RSE 10%)
     lkint <- log(4.2);        label("Systemic elimination rate constant of lampalizumab-CFD complex k_int (1/day)")                   # Le 2015 Table 2 row 'k_int' (4.2 /day, RSE 5.6%; paper text uses symbol k_inT interchangeably)
     lksyn <- log(2.6);        label("Zero-order synthesis rate of CFD in serum k_syn (nmol/mL/day)")                                   # Le 2015 Table 2 row 'k_syn' (2.6 nmol/mL/day, RSE 12%)
-    lksv  <- log(0.00032);    label("Serum-to-vitreous transfer rate constant of CFD k_SV (1/day)")                                    # Le 2015 Table 2 row 'k_sv' (0.00032 /day, RSE 22%; also written 3e-4 /day in the paper text)
+    lk_serum_vitreous_cfd  <- log(0.00032);    label("Serum-to-vitreous transfer rate constant of CFD k_SV (1/day)")                                    # Le 2015 Table 2 row 'k_sv' (0.00032 /day, RSE 22%; also written 3e-4 /day in the paper text)
     lk12  <- log(3.4);        label("Central-to-peripheral distribution rate of lampalizumab k_12 (1/day)")                            # Le 2015 Table 2 row 'k_12' (3.4 /day, RSE 12%)
     lk21  <- log(1.8);        label("Peripheral-to-central distribution rate of lampalizumab k_21 (1/day)")                            # Le 2015 Table 2 row 'k_21' (1.8 /day, RSE 8.2%)
-    lkt12 <- log(24);         label("Symmetric distribution rate of CFD between serum and target-peripheral k_t12 = k_t21 (1/day)")    # Le 2015 Table 2 row 'k_t12 = k_t21' (24 /day, RSE 54%; constrained symmetric by the paper -- see Methods paragraph after Eq. 11)
+    lk12_cfd <- log(24);         label("Symmetric distribution rate of CFD between serum and target-peripheral k_t12 = k_t21 (1/day)")    # Le 2015 Table 2 row 'k_t12 = k_t21' (24 /day, RSE 54%; constrained symmetric by the paper -- see Methods paragraph after Eq. 11)
 
     # ------------------------------------------------------------------
     # QSS binding constant. Fixed by the paper to the in-vitro K_D of
@@ -133,11 +133,11 @@ Le_2015_lampalizumab_cyno <- function() {
     kdeg  <- exp(lkdeg)
     kint  <- exp(lkint)
     ksyn  <- exp(lksyn)
-    kSV   <- exp(lksv)
+    kSV   <- exp(lk_serum_vitreous_cfd)
     k12   <- exp(lk12)
     k21   <- exp(lk21)
-    kt12  <- exp(lkt12)
-    kt21  <- kt12                                             # Le 2015 Methods (page 290, paragraph after Eq. 11): "k12T was assumed to be the same as k21T"
+    k12_cfd  <- exp(lk12_cfd)
+    kt21  <- k12_cfd                                             # Le 2015 Methods (page 290, paragraph after Eq. 11): "k12T was assumed to be the same as k21T"
 
     Kss   <- exp(lkss)
 
@@ -175,7 +175,7 @@ Le_2015_lampalizumab_cyno <- function() {
     d/dt(depot) <-
       -kout  * CVITR_unbound * VVITR -
        koutC * (RVITR * CVITR_unbound * VVITR) / (Kss + CVITR_unbound) +
-       kinc  * (RSER  * CSER_unbound * Vser)  / (Kss + CSER_unbound)
+       k_serum_vitreous_complex  * (RSER  * CSER_unbound * Vser)  / (Kss + CSER_unbound)
 
     # Eq. 2: total vitreous CFD concentration (nmol/mL/day). The k_SV
     # serum-to-vitreous term carries free serum CFD, RSER * K_ss /
@@ -187,7 +187,7 @@ Le_2015_lampalizumab_cyno <- function() {
        kSV   * (RSER  * Kss * Vser) / ((Kss + CSER_unbound) * VVITR) -
        koutT * (RVITR * Kss)        / (Kss + CVITR_unbound) -
        koutC * (RVITR * CVITR_unbound)        / (Kss + CVITR_unbound) +
-       kinc  * (RSER  * CSER_unbound * Vser) / ((Kss + CSER_unbound) * VVITR)
+       k_serum_vitreous_complex  * (RSER  * CSER_unbound * Vser) / ((Kss + CSER_unbound) * VVITR)
 
     # Eq. 3: total serum lampalizumab amount (nmol/day). The factor of 2 on
     # the vitreous-to-serum flow terms represents bilateral ITV dosing --
@@ -197,7 +197,7 @@ Le_2015_lampalizumab_cyno <- function() {
              koutC * (RVITR * CVITR_unbound * VVITR) / (Kss + CVITR_unbound) ) -
        kel    * CSER_unbound * Vser -
        kint * (RSER * CSER_unbound / (Kss + CSER_unbound)) * Vser -
-       2 * kinc * (RSER * CSER_unbound * Vser) / (Kss + CSER_unbound) -
+       2 * k_serum_vitreous_complex * (RSER * CSER_unbound * Vser) / (Kss + CSER_unbound) -
        k12  * central + k21 * peripheral1
 
     # Eq. 4: total serum CFD concentration (nmol/mL/day). Same bilateral
@@ -209,14 +209,14 @@ Le_2015_lampalizumab_cyno <- function() {
        2 * kSV * (RSER * Kss) / (Kss + CSER_unbound) +
        2 * koutC * (RVITR * CVITR_unbound * VVITR) / ((Kss + CVITR_unbound) * Vser) +
        2 * koutT * (RVITR * Kss * VVITR) / ((Kss + CVITR_unbound) * Vser) -
-       2 * kinc * (RSER * CSER_unbound / (Kss + CSER_unbound)) -
-       kt12 * RSER + kt21 * RPER
+       2 * k_serum_vitreous_complex * (RSER * CSER_unbound / (Kss + CSER_unbound)) -
+       k12_cfd * RSER + kt21 * RPER
 
     # Eq. 5: peripheral lampalizumab (nmol/day).
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
     # Eq. 6: peripheral CFD (nmol/mL/day).
-    d/dt(target_peripheral1_total) <- kt12 * RSER - kt21 * RPER
+    d/dt(target_peripheral1_total) <- k12_cfd * RSER - kt21 * RPER
 
     # ---- Bioavailability of intravitreal dosing (Le 2015 Fig. 1) ---------
     # ITV dosing splits into two paths: F1 of the per-eye dose enters the

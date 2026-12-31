@@ -8,8 +8,6 @@ Panoilia_2015_bevacizumab <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lbm0")
-
   compartmentData <- list(
     central = list(analyte = "bevacizumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "bevacizumab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -54,7 +52,7 @@ Panoilia_2015_bevacizumab <- function() {
     # Target turnover (free VEGF165). BM0 reported as 0.0053 nM (= 212 ng/L) under the paper's
     # 1:1 monomeric bevacizumab-VEGF165 binding assumption.
     lkout <- log(0.401);  label("First-order elimination rate constant of free VEGF165 (1/day)") # Table 3 row kout
-    lbm0  <- log(0.0053); label("Baseline (pre-dose) free VEGF165 concentration (nM)")            # Table 3 row BM0 (= 212 ng/L)
+    ltarget0  <- log(0.0053); label("Baseline (pre-dose) free VEGF165 concentration (nM)")            # Table 3 row BM0 (= 212 ng/L)
 
     # QSS dissociation constant (same units as Ctot, Rtot)
     lkss  <- log(267);    label("Quasi-steady-state dissociation constant for bevacizumab-VEGF165 binding (nM)")  # Table 3 row Kss
@@ -72,7 +70,7 @@ Panoilia_2015_bevacizumab <- function() {
     # BM0 CV 24%  -> omega^2 = log(1 + 0.24^2) = 0.05600
     etalcl  ~ 0.03922
     etalvc  ~ 0.04727
-    etalbm0 ~ log(1 + 0.24^2)
+    etaltarget0 ~ log(1 + 0.24^2)
 
     # Residual error: paper Methods page 796 ("Modeling was performed on log-transformed data ...
     # an additive error model on log-transformed data"). Table 3 reports the
@@ -101,12 +99,12 @@ Panoilia_2015_bevacizumab <- function() {
     q    <- exp(lq)           * (WT / 70)^cov_wt_cl_q
     vp   <- exp(lvp)          * (WT / 70)^cov_wt_vc_vp
     kout <- exp(lkout)
-    bm0  <- exp(lbm0 + etalbm0)
+    target0  <- exp(ltarget0 + etaltarget0)
     kss  <- exp(lkss)
 
     # Zero-order target synthesis (kin = kout * BM0 at steady state with no drug; paper Results:
     # "kin, which is defined as the typical value of BM0 times the typical value of kout").
-    kin  <- kout * bm0
+    kin  <- kout * target0
 
     # Complex elimination rate constant. Panoilia 2015 Results: "the elimination clearance of the
     # bevacizumab-VEGF165 complex ... was therefore set equal to the CL of the free bevacizumab
@@ -142,7 +140,7 @@ Panoilia_2015_bevacizumab <- function() {
     # Total target: kin - kout * R_free - kint * complex (Eq 6 expanded; QSS-TMDD convention
     # confines the target to the central compartment).
     d/dt(target_total) <- kin - kout * target_conc_unbound - kint * complex
-    target_total(0)    <- bm0  # steady-state baseline before drug (no drug -> tfree = bm0, complex = 0)
+    target_total(0)    <- target0  # steady-state baseline before drug (no drug -> tfree = bm0, complex = 0)
 
     # ---- Observations ----
     # Total bevacizumab in mg/L: 1 nM = MW / 1e6 mg/L (MW in g/mol).

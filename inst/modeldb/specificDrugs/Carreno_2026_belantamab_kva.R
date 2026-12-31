@@ -34,10 +34,6 @@ Carreno_2026_belantamab_kva <- function() {
     "lk_kva1_kva0",
     "lk_kva2_kva1",
     "lk_kva34_kva2",
-    "lgnu",
-    "gmu",
-    "lgnd",
-    "gmd",
     "cref_kva",
     "gnu12_dreamm6",
     "gmu12_dreamm6"
@@ -275,19 +271,19 @@ Carreno_2026_belantamab_kva <- function() {
     lk_kva1_kva0 <- log(0.02806); label("Drug-independent grade 1 to 0 rate constant K10, monotherapy (1/day)") # Table S6: K10 = 0.0281 1/d; Table S7 monotherapy 0.02806; File S2 THETA18
     lk_kva2_kva1 <- log(0.009361); label("Drug-independent grade 2 to 1 (and 2 to 0) rate constant K21, monotherapy (1/day)") # Table S6: K21 = 0.00936 1/d; Table S7 monotherapy 0.009361; File S2 THETA20
     lk_kva34_kva2 <- log(0.03338); label("Drug-independent grade 3/4 to 2 rate constant K32 (1/day)") # Table S6: K32 = 0.0334 1/d; Table S7 0.03338; File S2 THETA22
-    lgnu <- log(0.02145); label("Slope of the upward drug-effect power function GNu, monotherapy (1/day)") # Table S6: GNu = 0.0214 1/d; Table S7 monotherapy 0.02145; File S2 THETA24
-    gmu <- 0.1549; label("Exponent of the upward drug-effect power function GMu, monotherapy (unitless)") # Table S6: GMu = 0.155; Table S7 monotherapy 0.1549; File S2 THETA25
-    lgnd <- log(3.908); label("Slope of the downward drug-effect function GNd, monotherapy (unitless)") # Table S6: GNd = 3.91; Table S7 monotherapy 3.908; File S2 THETA26
-    gmd <- 0.6998; label("Exponent of the downward drug-effect power function GMd (unitless)") # Table S6: GMd = 0.700; Table S7 0.6998; File S2 THETA27
+    lslope_drug_effect_up <- log(0.02145); label("Slope of the upward drug-effect power function GNu, monotherapy (1/day)") # Table S6: GNu = 0.0214 1/d; Table S7 monotherapy 0.02145; File S2 THETA24
+    pow_drug_effect_up <- 0.1549; label("Exponent of the upward drug-effect power function GMu, monotherapy (unitless)") # Table S6: GMu = 0.155; Table S7 monotherapy 0.1549; File S2 THETA25
+    lslope_drug_effect_down <- log(3.908); label("Slope of the downward drug-effect function GNd, monotherapy (unitless)") # Table S6: GNd = 3.91; Table S7 monotherapy 3.908; File S2 THETA26
+    pow_drug_effect_down <- 0.6998; label("Exponent of the downward drug-effect power function GMd (unitless)") # Table S6: GMd = 0.700; Table S7 0.6998; File S2 THETA27
     cref_kva <- fixed(3.357); label("Normalising belantamab mafodotin concentration of the KVA power functions (ug/mL)") # File S2: medDRIVR = 3.357, a constant of the code, not an estimate
 
-    cov_sbcma_gnu <- -0.2003; label("Power exponent of SBCMA / 50 on GNu (unitless)") # Table S6: SBCMABL_TVGNu = -0.200; File S2 THETA28 = -0.2003
-    cov_combo_gnu <- 1.354; label("Multiplicative factor on GNu for combination therapy (unitless)") # Table S6: D678_GNu = 1.35; File S2 THETA32 = 1.354
+    cov_sbcma_slope_drug_effect_up <- -0.2003; label("Power exponent of SBCMA / 50 on GNu (unitless)") # Table S6: SBCMABL_TVGNu = -0.200; File S2 THETA28 = -0.2003
+    cov_combo_slope_drug_effect_up <- 1.354; label("Multiplicative factor on GNu for combination therapy (unitless)") # Table S6: D678_GNu = 1.35; File S2 THETA32 = 1.354
     cov_bor_k_kva1_kva0 <- 0.2517; label("Multiplicative factor on K10 for Vd or Pd (unitless)") # Table S6: BOR_K10 = 0.252; File S2 THETA36 = 0.2517
-    cov_bor_gmu <- 1.325; label("Multiplicative factor on GMu for Vd or Pd (unitless)") # Table S6: BOR_GMu = 1.32; File S2 THETA40 = 1.325
-    cov_bor_gnd <- 1.022; label("Multiplicative factor on GNd for Vd or Pd (unitless)") # Table S6: BOR_GNd = 1.02; File S2 THETA41 = 1.022
+    cov_bor_pow_drug_effect_up <- 1.325; label("Multiplicative factor on GMu for Vd or Pd (unitless)") # Table S6: BOR_GMu = 1.32; File S2 THETA40 = 1.325
+    cov_bor_slope_drug_effect_down <- 1.022; label("Multiplicative factor on GNd for Vd or Pd (unitless)") # Table S6: BOR_GNd = 1.02; File S2 THETA41 = 1.022
     cov_len_k_kva2_kva1 <- 0.6236; label("Multiplicative factor on K21 for Rd (unitless)") # Table S6: LEN_K21 = 0.624; File S2 THETA44 = 0.6236
-    cov_len_gmu <- 3.376; label("Multiplicative factor on GMu for Rd (unitless)") # Table S6: LEN_GMu = 3.38; File S2 THETA47 = 3.376
+    cov_len_pow_drug_effect_up <- 3.376; label("Multiplicative factor on GMu for Rd (unitless)") # Table S6: LEN_GMu = 3.38; File S2 THETA47 = 3.376
     gnu12_dreamm6 <- 0.07795; label("Slope of the additional DREAMM-6 grade 1 to 2 drug effect (1/day)") # Table S6: D6 GNu12 = 0.0780; File S2 THETA50 = 0.07795
     gmu12_dreamm6 <- 0.3686; label("Exponent of the additional DREAMM-6 grade 1 to 2 drug effect (unitless)") # Table S6: D6_GMu12 = 0.369; File S2 THETA51 = 0.3686
 
@@ -307,7 +303,7 @@ Carreno_2026_belantamab_kva <- function() {
     etalcl_t50 ~ 0.39236 # carried from Papathanasiou_2025_belantamab (Papathanasiou 2025 Table 2: TI50 CV 69.3%)
     etalk_kva2_kva1 ~ 1.01 # Table S6: omega2 K21 = 1.01
     etalk_kva34_kva2 ~ 1.08 # Table S6: omega2 K32 = 1.08
-    etalgnu ~ 0.584 # Table S6: omega2 GNu = 0.584
+    etalslope_drug_effect_up ~ 0.584 # Table S6: omega2 GNu = 0.584
 
     expSd <- 0.2516; label("Residual SD on the log scale, PK (unitless)") # carried from Papathanasiou_2025_belantamab (Papathanasiou 2025 Table 2: sqrt(0.0633))
   })
@@ -337,9 +333,9 @@ Carreno_2026_belantamab_kva <- function() {
     k_kva2_kva1 <- exp(lk_kva2_kva1 + etalk_kva2_kva1) * cov_len_k_kva2_kva1^COMBO_LEN_DEX
     lambda20 <- k_kva2_kva1
     k_kva34_kva2 <- exp(lk_kva34_kva2 + etalk_kva34_kva2)
-    gnu <- exp(lgnu + etalgnu) * cov_combo_gnu^COMBO_BELAMAF * (SBCMA / 50)^cov_sbcma_gnu
-    gmu_i <- gmu * cov_bor_gmu^vd_or_pd * cov_len_gmu^COMBO_LEN_DEX
-    gnd <- exp(lgnd) * cov_bor_gnd^vd_or_pd
+    slope_drug_effect_up <- exp(lslope_drug_effect_up + etalslope_drug_effect_up) * cov_combo_slope_drug_effect_up^COMBO_BELAMAF * (SBCMA / 50)^cov_sbcma_slope_drug_effect_up
+    gmu_i <- pow_drug_effect_up * cov_bor_pow_drug_effect_up^vd_or_pd * cov_len_pow_drug_effect_up^COMBO_LEN_DEX
+    slope_drug_effect_down <- exp(lslope_drug_effect_down) * cov_bor_slope_drug_effect_down^vd_or_pd
     gnu12_d6 <- gnu12_dreamm6 * STUDY_DREAMM6
 
     # 3. ODEs. Dose in mg and volume in L give Cc in mg/L = ug/mL.
@@ -354,18 +350,18 @@ Carreno_2026_belantamab_kva <- function() {
     # they fall as concentration rises and equal K * GNd without drug.
     cnorm <- Cc / cref_kva
     if (cnorm < 0) cnorm <- 0
-    eff_up <- gnu * cnorm^gmu_i
+    eff_up <- slope_drug_effect_up * cnorm^gmu_i
     eff_up12 <- eff_up + gnu12_d6 * cnorm^gmu12_dreamm6
-    eff_down <- gnd * cnorm^gmd
+    eff_down <- slope_drug_effect_down * cnorm^pow_drug_effect_down
 
     r01 <- eff_up
     r02 <- eff_up
     r12 <- eff_up12
     r23 <- eff_up
-    r10 <- k_kva1_kva0 * gnd / (1 + eff_down)
-    r20 <- lambda20 * gnd / (1 + eff_down)
-    r21 <- k_kva2_kva1 * gnd / (1 + eff_down)
-    r32 <- k_kva34_kva2 * gnd / (1 + eff_down)
+    r10 <- k_kva1_kva0 * slope_drug_effect_down / (1 + eff_down)
+    r20 <- lambda20 * slope_drug_effect_down / (1 + eff_down)
+    r21 <- k_kva2_kva1 * slope_drug_effect_down / (1 + eff_down)
+    r32 <- k_kva34_kva2 * slope_drug_effect_down / (1 + eff_down)
 
     d/dt(s_kva0) <- -(r01 + r02) * s_kva0 + r10 * s_kva1 + r20 * s_kva2
     d/dt(s_kva1) <- r01 * s_kva0 - (r10 + r12) * s_kva1 + r21 * s_kva2

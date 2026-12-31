@@ -70,7 +70,7 @@ The table collects the main entries.
 | Immune max `kimmune_max` (thetaKIND) | 0.58 /day | S1b |
 | Immune time `it50` (IT50) | 46 day | S1b |
 | Immune Hill `hill_immune` | 10.16 | S1b |
-| Treated immune `kdoi` (thetaKDOI.0) | 0.042 /day | S1b |
+| Treated immune `kkill_immune` (thetaKDOI.0) | 0.042 /day | S1b |
 | Rifampicin CL / V1 / Q / V2 | 0.084 / 0.16 / 0.00615 / 0.19 (per kg, per h) | S1a |
 | Rifampicin KAmax / KA50 | 5.45 mg/kg/h / 11.05 mg/kg | S1a (109 ug/h, 221 ug for a 20 g mouse) |
 | Rifampicin EC50 / Emax / gamma | 1.77 mg/L / 1.64 /day / 0.23 | S1c |

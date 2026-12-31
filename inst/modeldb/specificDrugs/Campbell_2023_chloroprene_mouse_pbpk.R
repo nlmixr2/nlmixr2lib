@@ -185,20 +185,17 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     "vmaxc_lung",
     "vmaxc_lung_ceo1",
     "mwceo",
-    "kmlu",
     "alphal",
     "alphalu",
     "vmaxc1",
     "kmlu1",
     "vmaxc1o",
-    "km1o",
     "lloxact",
     "pa_tissue_1",
     "kgshlc",
     "kgshluc",
     "kfeec",
     "lleeact",
-    "gso",
     "gsolu",
     "exp_hours_per_day",
     "exp_days_per_week",
@@ -257,7 +254,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     vmax_liver <- fixed(7.99); label("CP oxidation Vmax, liver (mg/h/kg^0.75)") # Table S6, VMAXC
     km <- fixed(0.040); label("CP oxidation Km, liver (mg/L)") # Table S6, KM
     vmaxc_lung <- fixed(0.120); label("CP oxidation Vmax, lung (mg/h/kg^0.75)") # Table S6, VMAXCLU
-    kmlu <- fixed(0.210); label("CP oxidation Km, lung (mg/L)") # Table S6, KMLU
+    km_oxidation_lung <- fixed(0.210); label("CP oxidation Km, lung (mg/L)") # Table S6, KMLU
 
     # --- Split of CP oxidation to 1-CEO vs 2-CEO (Table 1, mouse) ------------
     alphal <- fixed(0.02); label("Fraction of liver CP oxidation to 1-CEO; remainder to 2-CEO (fraction)") # Table 1, ALPHAL
@@ -274,7 +271,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     vmaxc_lung_ceo1 <- fixed(0.64); label("1-CEO hydrolysis Vmax, lung (mg/h/kg^0.75)") # Table 1, VMAXCLU1
     kmlu1 <- fixed(4.6); label("1-CEO hydrolysis Km, lung (mg/L)") # Table 1, KMLU1
     vmaxc1o <- fixed(2.25); label("1-CEO oxidation Vmax, liver, mouse only (mg/h/kg^0.75)") # Table 1, VMAXC1O
-    km1o <- fixed(1.5); label("1-CEO oxidation Km, liver (mg/L)") # Table 1, KM1O
+    km_oxidation_liver_ceo1 <- fixed(1.5); label("1-CEO oxidation Km, liver (mg/L)") # Table 1, KM1O
     lloxact <- fixed(0.42); label("Lung:liver ratio for 1-CEO oxidation (unitless)") # Table 1, LLOXACT
     pa_tissue_1 <- fixed(1.0); label("1-CEO tissue<->blood permeation coefficient; fraction of blood flow (fraction)") # supplement code, PA1
 
@@ -288,7 +285,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     kfeec <- fixed(35); label("First-order RP disposal by non-GSH constituents, liver (1/h)") # Table 1, KFEEC
     lleeact <- fixed(0.14); label("Lung:liver ratio for RP disposal by non-GSH (unitless)") # Table 1, LLEEACT
     kout_gsh <- fixed(0.06); label("GSH turnover rate constant (1/h/kg^-0.3)") # Table 1, KPC
-    gso <- fixed(7000); label("Initial / steady-state liver GSH concentration (uM)") # Table 1, GSO
+    rbase_gsh_liver <- fixed(7000); label("Initial / steady-state liver GSH concentration (uM)") # Table 1, GSO
     gsolu <- fixed(1500); label("Initial / steady-state lung GSH concentration (uM)") # Table 1, GSOLU
 
     # --- Exposure schedule (overridden per scenario via rxSolve(params=)) ----
@@ -366,7 +363,7 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # CP oxidation (Michaelis-Menten) in liver and lung and its split to the
     # two oxiranes (mg/h of CP mass).
     ram <- vmax * cvl / (km + cvl)
-    ramlu <- vmaxlu * cvlu / (kmlu + cvlu)
+    ramlu <- vmaxlu * cvlu / (km_oxidation_lung + cvlu)
     ramcp_1ceo <- ram * alphal
     ramcp_2ceo <- ram * (1 - alphal)
     ramlucp_1ceo <- ramlu * alphalu
@@ -410,8 +407,8 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # 1-CEO hydrolysis (both species) and oxidation to diepoxide (mouse only)
     ram1 <- vmax1 * cvl1 / (km_hydrolysis_liver_ceo1 + cvl1)
     ramlu1 <- vmaxlu1 * cvlu1 / (kmlu1 + cvlu1)
-    ram1o <- vmax1o * cvl1 / (km1o + cvl1)
-    ramlu1o <- vmaxlu1o * cvlu1 / (km1o + cvlu1)
+    ram1o <- vmax1o * cvl1 / (km_oxidation_liver_ceo1 + cvl1)
+    ramlu1o <- vmaxlu1o * cvlu1 / (km_oxidation_liver_ceo1 + cvlu1)
 
     # Conversion of CP-mass 1-CEO production to 1-CEO mass: * mwceo / mw.
     d/dt(a_ceo1_lung_epi) <- pa_tissue_1 * qc * (cvlu1 - clue1 / pc_lung_1) + ramlucp_1ceo * f_1ceo_available * mwceo / mw - ramlu1 - ramlu1o
@@ -439,9 +436,9 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
 
     d/dt(c_rp_liver) <- rp_prod_liver - kgshlc * c_gsh_liver * c_rp_liver - kfee * c_rp_liver
     d/dt(c_rp_lung) <- rp_prod_lung - kgshluc * c_gsh_lung * c_rp_lung - kfeelu * c_rp_lung
-    d/dt(c_gsh_liver) <- kp * gso - kp * c_gsh_liver - kgshlc * c_rp_liver * c_gsh_liver
+    d/dt(c_gsh_liver) <- kp * rbase_gsh_liver - kp * c_gsh_liver - kgshlc * c_rp_liver * c_gsh_liver
     d/dt(c_gsh_lung) <- kp * gsolu - kp * c_gsh_lung - kgshluc * c_rp_lung * c_gsh_lung
-    c_gsh_liver(0) <- gso
+    c_gsh_liver(0) <- rbase_gsh_liver
     c_gsh_lung(0) <- gsolu
 
     # -------------------------------------------------------------------

@@ -45,7 +45,7 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter            | NONMEM source           | .ctl $THETA / $OMEGA            | .res final estimate    |
 |------------------------------|-------------------------|---------------------------------|------------------------|
 | `lbase`         (-1.09)      | `THETA(1)` log E0       | -1                              | TH 1 = -1.09E+00       |
-| `es50`          (2.75)       | `THETA(2)` ES50         | (0, 3)                          | TH 2 = 2.75E+00        |
+| `ec50_previous_seizure_count`          (2.75)       | `THETA(2)` ES50         | (0, 3)                          | TH 2 = 2.75E+00        |
 | `lsmax`         (1.28)       | `THETA(3)` logP Smax    | 1.5                             | TH 3 = 1.28E+00        |
 | `lplac`         (-0.16)      | `THETA(4)` logP Placebo | -0.2                            | TH 4 = -1.60E-01       |
 | `lemax`         (-3.13)      | `THETA(5)` logP Emax    | -3                              | TH 5 = -3.13E+00       |
@@ -154,14 +154,14 @@ We reconstruct the same typical-value rates from the published parameter values 
 
 ```{r closed-form-check}
 TH <- list(
-  lbase = -1.09, es50 = 2.75, lsmax = 1.28, lplac = -0.16,
+  lbase = -1.09, ec50_previous_seizure_count = 2.75, lsmax = 1.28, lplac = -0.16,
   lemax = -3.13, lec50 = 3.45, lovdp = -2.24,
   p_responder = 0.335, lbase_ped = 0.420
 )
 
 closed_form <- function(CHILD, TRT_PHASE, CAV, PDV, NDAYS) {
   ls0 <- TH$lbase + CHILD * TH$lbase_ped
-  markov <- CHILD * exp(TH$lsmax) * PDV / (TH$es50 + PDV)
+  markov <- CHILD * exp(TH$lsmax) * PDV / (TH$ec50_previous_seizure_count + PDV)
   log_rate_base <- ls0 + markov
   leff <- TH$lemax * CAV / (exp(TH$lec50) + CAV)
   log_rate_resp <- log_rate_base + TRT_PHASE * (TH$lplac + leff)

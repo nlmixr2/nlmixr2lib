@@ -141,7 +141,7 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     v_rapidly_perfused <- fixed(9.43)   ; label("Tissue 1 volume, rapidly perfused = kidney + lung (mL/kg)")     # Supp Table S2 kidney 6.16 + lung 3.27; Monolix/ADAPT V1 = 9.43
     v_slowly_perfused  <- fixed(897.94) ; label("Tissue 2 volume, slowly perfused remainder (mL/kg)")            # Equation 9 closure; Monolix/ADAPT V2 = 897.94
     v_liver            <- fixed(33.81)  ; label("Liver volume (mL/kg)")                                          # Supp Table S2; Monolix/ADAPT Vliver = 33.81
-    q_co               <- fixed(179.91) ; label("Cardiac output (mL/min/kg)")                                    # Supp Table S2; Monolix/ADAPT Qco = 179.91 (beta-blocker-reduced, Methods 2.2.3)
+    q_cardiac_output               <- fixed(179.91) ; label("Cardiac output (mL/min/kg)")                                    # Supp Table S2; Monolix/ADAPT Qco = 179.91 (beta-blocker-reduced, Methods 2.2.3)
     q_liver            <- fixed(75.34)  ; label("Hepatic blood flow (mL/min/kg)")                                # Supp Table S2 75.348; Monolix/ADAPT Qliver = 75.34
 
     # Liver partition coefficient was PREDICTED, not fitted (Methods 2.2.3
@@ -274,7 +274,7 @@ Kir_2025_metoprolol_rat_pbpk <- function() {
     c_slowly_perfused  <- a_slowly_perfused  / v_slowly_perfused
     c_liver            <- a_liver            / v_liver
 
-    q_tissue <- q_co - q_liver
+    q_tissue <- q_cardiac_output - q_liver
 
     # ================================================================
     # 5. mPBPK mass balance -- Article Equations 6-8, transcribed from the

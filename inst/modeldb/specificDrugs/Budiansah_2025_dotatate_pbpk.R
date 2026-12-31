@@ -235,7 +235,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
     "lrdens_tumor",
     "rratio_gi",
     "lrdens_rest",
-    "lkpr",
+    "lk_binding_serum_protein",
     "f_ex_frac",
     "rratio_prost",
     "rratio_uterus",
@@ -945,7 +945,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
     lrdens_spleen <- log(7.37)   ; label("Log sst2 receptor density, spleen (nmol/L)")             # Table 1, [R_S,0] = 7.37 (19 % RSE)
     lrdens_tumor  <- log(15.9)   ; label("Log sst2 receptor density, tumour (nmol/L)")             # Table 1, [R_TU,0] = 15.9 (30 % RSE)
     lrdens_rest   <- log(0.36)   ; label("Log sst2 receptor density, rest of body (nmol/L)")       # Table 1, [R_Rest,0] = 0.36 (30 % RSE)
-    lkpr          <- log(5.50e-4); label("Log binding rate of peptide to serum protein (1/min)")   # Table 1, k_on,Alb = 5.50e-4 (18 % RSE)
+    lk_binding_serum_protein          <- log(5.50e-4); label("Log binding rate of peptide to serum protein (1/min)")   # Table 1, k_on,Alb = 5.50e-4 (18 % RSE)
     lkint_nt      <- log(2.36e-3); label("Log sst2 internalisation rate, normal tissue (1/min)")   # Table 1, lambda_int,K = 2.36e-3 (11 % RSE); Table S1 sets lambda_int,L = lambda_int,S = lambda_int,NT = lambda_int,K
     lkint_tumor   <- log(1.39e-3); label("Log sst2 internalisation rate, tumour (1/min)")          # Table 1, lambda_int,TU = 1.39e-3 (14 % RSE)
     lkdeg_nt      <- log(1.01e-4); label("Log degradation rate, normal tissue (1/min)")            # Table 1, lambda_deg,NT = 1.01e-4 (10 % RSE); Table S1 sets lambda_deg,L = lambda_deg,S = lambda_deg,K = lambda_deg,NT
@@ -956,7 +956,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
     etalrdens_spleen ~ 0.239332  ; label("IIV on log sst2 density, spleen")         # Table 1 RE 52 % CV
     etalrdens_tumor  ~ 0.703147  ; label("IIV on log sst2 density, tumour")         # Table 1 RE 101 % CV
     etalrdens_rest   ~ 0.663152  ; label("IIV on log sst2 density, rest of body")   # Table 1 RE 97 % CV
-    etalkpr          ~ 0.239332  ; label("IIV on log serum-protein binding rate")   # Table 1 RE 52 % CV
+    etalk_binding_serum_protein          ~ 0.239332  ; label("IIV on log serum-protein binding rate")   # Table 1 RE 52 % CV
     etalkint_nt      ~ 0.075478  ; label("IIV on log internalisation, normal")      # Table 1 RE 28 % CV
     etalkint_tumor   ~ 0.128305  ; label("IIV on log internalisation, tumour")      # Table 1 RE 37 % CV
     etalkdeg_nt      ~ 0.035464  ; label("IIV on log degradation, normal")          # Table 1 RE 19 % CV
@@ -1023,7 +1023,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
     rdens_spleen <- exp(lrdens_spleen + etalrdens_spleen)
     rdens_tumor  <- exp(lrdens_tumor + etalrdens_tumor)
     rdens_rest   <- exp(lrdens_rest + etalrdens_rest)
-    kpr          <- exp(lkpr + etalkpr)
+    k_binding_serum_protein          <- exp(lk_binding_serum_protein + etalk_binding_serum_protein)
     kint_nt      <- exp(lkint_nt + etalkint_nt)
     kint_tumor   <- exp(lkint_tumor + etalkint_tumor)
     kdeg_nt      <- exp(lkdeg_nt + etalkdeg_nt)
@@ -1324,7 +1324,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
 
     # Arteries (S8), veins (S7) and the serum-protein-bound pool (S13).
     d/dt(part_total) <- fq_total * (pv_lungs_total / vv_lungs - part_total / vv_art)
-    d/dt(pven_total) <- - kpr * pven_total - fq_total * pven_total / vv_ven +
+    d/dt(pven_total) <- - k_binding_serum_protein * pven_total - fq_total * pven_total / vv_ven +
       fq_tumor * pv_tumor_total / vv_tumor + fq_muscle * pv_muscle_total / vv_muscle +
       fq_redmarrow * pv_redmarrow_total / vv_redmarrow + fq_reprod * pv_reprod_total / vv_reprod +
       fq_adrenals * pv_adrenals_total / vv_adrenals + fq_rest * pv_rest_total / vv_rest +
@@ -1332,7 +1332,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
       fq_adipose * pv_adipose_total / vv_adipose + fq_heart * pv_heart_total / vv_heart +
       fq_bone * pv_bone_total / vv_bone + (fq_liver + fq_spleen + fq_gi) * pv_liver_total / vv_liver +
       fq_brain * pv_brain_total / vv_brain
-    d/dt(pprp_total) <- kpr * pven_total
+    d/dt(pprp_total) <- k_binding_serum_protein * pven_total
 
     # Bookkeeping states (not in the paper): cumulative urinary excretion and
     # cumulative loss by degradation, so that mass balance can be checked.
@@ -1451,7 +1451,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
 
     # Arteries (S8), veins (S7) and the serum-protein-bound pool (S13).
     d/dt(part_lab) <- fq_total * (pv_lungs_lab / vv_lungs - part_lab / vv_art) - kdecay_physical * part_lab
-    d/dt(pven_lab) <- - kpr * pven_lab - fq_total * pven_lab / vv_ven +
+    d/dt(pven_lab) <- - k_binding_serum_protein * pven_lab - fq_total * pven_lab / vv_ven +
       fq_tumor * pv_tumor_lab / vv_tumor + fq_muscle * pv_muscle_lab / vv_muscle +
       fq_redmarrow * pv_redmarrow_lab / vv_redmarrow + fq_reprod * pv_reprod_lab / vv_reprod +
       fq_adrenals * pv_adrenals_lab / vv_adrenals + fq_rest * pv_rest_lab / vv_rest +
@@ -1459,7 +1459,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
       fq_adipose * pv_adipose_lab / vv_adipose + fq_heart * pv_heart_lab / vv_heart +
       fq_bone * pv_bone_lab / vv_bone + (fq_liver + fq_spleen + fq_gi) * pv_liver_lab / vv_liver +
       fq_brain * pv_brain_lab / vv_brain - kdecay_physical * pven_lab
-    d/dt(pprp_lab) <- kpr * pven_lab - kdecay_physical * pprp_lab
+    d/dt(pprp_lab) <- k_binding_serum_protein * pven_lab - kdecay_physical * pprp_lab
 
     # Bookkeeping states (not in the paper): cumulative urinary excretion and
     # cumulative loss by degradation, so that mass balance can be checked.

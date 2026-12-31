@@ -75,7 +75,7 @@ MATLAB file `cellDensity_Psoriasis_BL_piecewise.m`.
 | `kdiff_ga`, `kdiff_sp`, `kdiff_gc` | 0.216, 0.0556, 0.111 /day | Table 1 `k3h`, `k4h`, `k5h` |
 | `kback_ta`, `kback_ga` | 1e-6, 1e-6 /day | Table 1 `k-1h`, `k-2h` |
 | `emax_kprol_sc`, `hill_sc` | 100, 3 | Table 1 `omega`, `n` |
-| `ai_h`, `ai_d` | 0.0012, 0.00035 | Table 1 `AIh` (0.12%), `AId` (0.035%) |
+| `f_apoptotic_epidermis_healthy`, `f_apoptotic_epidermis_psoriatic` | 0.0012, 0.00035 | Table 1 `AIh` (0.12%), `AId` (0.035%) |
 | `kdesq` | 0.0714 /day | Table 1 `alphah` |
 | `sf_psoriasis_sc`, `sf_psoriasis_ta`, `sf_psoriasis_transit`, `sf_psoriasis_desquamation` | 4, 4, 5, 4 | Table 1 |
 | `sf_psoriasis_popmax_sc` | 3.5 | Table 1 `lambda` |

@@ -35,7 +35,6 @@ Billat_2023_bisphenolS_zebrafish_pbpk <- function() {
 
   paper_specific_compartments <- c("water", "polymer", "yolk", "eye")
   paper_specific_parameters <- c(
-    "lfpc",
     "lf_embryo",
     "lf_chorion",
     "f_polymer",
@@ -115,7 +114,7 @@ Billat_2023_bisphenolS_zebrafish_pbpk <- function() {
 
   ini({
     # Calibrated BPS scaling factor and BPA-inherited flow rates -- Table 2 & Results p. 7650
-    lfpc <- log(0.114); label("Scaling factor correcting VIVD QSAR partition coefficients (unitless)") # Table 2, BPS 'fpc' MPV = 0.114 (median 0.131, 95% CI [6.98E-2; 0.258])
+    lsfkp <- log(0.114); label("Scaling factor correcting VIVD QSAR partition coefficients (unitless)") # Table 2, BPS 'fpc' MPV = 0.114 (median 0.131, 95% CI [6.98E-2; 0.258])
     lf_embryo <- fixed(log(8.00)); label("Post-hatch water-to-embryo exchange rate per body surface area, from BPA (uL/h/mm^2)") # Results p. 7650 & Table 1, BPA MPV = 8.00 uL/h/mm2
     lf_chorion <- fixed(log(0.495)); label("Pre-hatch water-to-embryo exchange rate through chorion, from BPA (uL/h)") # Results p. 7650 & Table 1, BPA MPV = 0.495 uL/h
 
@@ -180,20 +179,20 @@ Billat_2023_bisphenolS_zebrafish_pbpk <- function() {
 
   model({
     # 1. Calibrated parameters and scaled tissue:water partition coefficients
-    fpc <- exp(lfpc)
+    sfkp <- exp(lsfkp)
     f_embryo <- exp(lf_embryo)
     f_chorion <- exp(lf_chorion)
 
-    p_yolk_water <- pc_yolk * fpc
-    p_liver_water <- pc_liver * fpc
-    p_gut_water <- pc_gut * fpc
-    p_muscle_water <- pc_muscle * fpc
-    p_bone_water <- pc_bone * fpc
-    p_eye_water <- pc_eye * fpc
-    p_brain_water <- pc_brain * fpc
-    p_heart_water <- pc_heart * fpc
-    p_skin_water <- pc_skin * fpc
-    p_other_water <- pc_other * fpc
+    p_yolk_water <- pc_yolk * sfkp
+    p_liver_water <- pc_liver * sfkp
+    p_gut_water <- pc_gut * sfkp
+    p_muscle_water <- pc_muscle * sfkp
+    p_bone_water <- pc_bone * sfkp
+    p_eye_water <- pc_eye * sfkp
+    p_brain_water <- pc_brain * sfkp
+    p_heart_water <- pc_heart * sfkp
+    p_skin_water <- pc_skin * sfkp
+    p_other_water <- pc_other * sfkp
 
     # 2. Arrhenius temperature scaling (Eqs. 4-5, SI Section 1)
     temp_k <- BODYTEMP + 273.15

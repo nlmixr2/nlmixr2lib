@@ -66,7 +66,7 @@ Khera_2024_dyp688_mouse <- function() {
     notes = "Khera 2024 Methods 'Preclinical in vivo study design' and Results 'Modeling with payload inactivation captures mouse and NHP PK'. Monolix 2020R1 output in the Supplementary Material: 16 animals, 108 active-ADC, 126 inactive-ADC, 134 total-antibody and 131 percent-conjugated-payload observations, 34 doses. Total antibody and total inactive ADC by sequential sandwich ELISA, total active ADC by homogeneous sandwich ELISA."
   )
 
-  paper_specific_parameters <- c("f_inactive_adc", "xfr", "pinact", "pinact2")
+  paper_specific_parameters <- c("f_inactive_adc", "f_dar0_inactive_adc", "pinact", "pinact2")
 
   ini({
     # Structural parameters: Khera 2024 Table 1, final estimates as printed
@@ -87,7 +87,7 @@ Khera_2024_dyp688_mouse <- function() {
     # Dose composition and assay cross-reactivity (no IIV).
     f_inactive_adc <- 0.0274
     label("Fraction of inactive ADC in the dose fr (fraction)") # Supplement Monolix output fr_pop = 0.0274; Table 1 0.027 (RSE 0.46%)
-    xfr <- fixed(0.99)
+    f_dar0_inactive_adc <- fixed(0.99)
     label("Fraction of the inactive dose fraction carried as ADC with no active payload xfr (fraction)") # Supplement Monolix output xfr_pop = 0.99 (no SE); Methods: '99% of the inactive ADC in the dose was assumed to be in the ADC0P form'
     pinact <- 0.793
     label("Fraction of ADC with one active payload detected by the active-ADC LBA pinact (fraction)") # Supplement Monolix output pinact_pop = 0.793; Table 1 0.79 (RSE 9.33%)
@@ -142,8 +142,8 @@ Khera_2024_dyp688_mouse <- function() {
     # depot(target = ADC_1P_C, p = (1 - xfr) * fr), depot(target = ADC_0P_C,
     # p = xfr * fr)).
     f(dar2_central) <- 1 - f_inactive_adc
-    f(dar1_central) <- (1 - xfr) * f_inactive_adc
-    f(dar0_central) <- xfr * f_inactive_adc
+    f(dar1_central) <- (1 - f_dar0_inactive_adc) * f_inactive_adc
+    f(dar0_central) <- f_dar0_inactive_adc * f_inactive_adc
 
     # Concentrations in nM: states in nmol, vc in mL.
     c_dar2 <- 1000 * dar2_central / vc

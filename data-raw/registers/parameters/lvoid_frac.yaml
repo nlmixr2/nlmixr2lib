@@ -25,6 +25,10 @@ former_names:
   now: void_frac_tab
   models: 1
   step: greek-letters
+- name: ve_t
+  now: void_frac_tumor
+  models: 8
+  step: short-names
 gloss: canonical accessible tumour void fraction for drug distribution, log-transformed
   and bare
 section: Paper-named mechanistic parameters

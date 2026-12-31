@@ -49,10 +49,10 @@ Per-parameter origins are recorded next to each `ini()` entry in `inst/modeldb/s
 | `lemax` (EMAX) | fixed(log(1.04)) | Clewe 2015 Table 1, EMAX = 1.04 FIX (carried from Smythe 2012) |
 | `lec50` (EC50) | fixed(log(0.0705 mg/L)) | Clewe 2015 Table 1, EC50 = 0.0705 mg/L FIX (carried from Smythe 2012) |
 | `lkenz` (kENZ) | fixed(log(0.0036 /h)) | Clewe 2015 Table 1, kENZ = 0.0036/h FIX (carried from Smythe 2012) |
-| `lkelf` (kELF) | fixed(log(41.58 /h)) | Clewe 2015 Table 1, kELF = 41.58/h FIX (~1-min equilibration half-life) |
-| `lkac` (kAC) | fixed(log(41.58 /h)) | Clewe 2015 Table 1, kAC = 41.58/h FIX (~1-min equilibration half-life) |
+| `lke0_elf` (kELF) | fixed(log(41.58 /h)) | Clewe 2015 Table 1, kELF = 41.58/h FIX (~1-min equilibration half-life) |
+| `lke0_alveolar_cell` (kAC) | fixed(log(41.58 /h)) | Clewe 2015 Table 1, kAC = 41.58/h FIX (~1-min equilibration half-life) |
 | `lrelf` (R_ELF/plasma) | log(0.26) | Clewe 2015 Table 1, R_ELF/plasma = 0.26 (95% CI 0.21-0.31; RSE 4.3%) |
-| `lrac` (R_AC/plasma) | log(1.1) | Clewe 2015 Table 1, R_AC/plasma = 1.1 (95% CI 0.92-1.35; RSE 6.2%) |
+| `lkp_alveolar_cell` (R_AC/plasma) | log(1.1) | Clewe 2015 Table 1, R_AC/plasma = 1.1 (95% CI 0.92-1.35; RSE 6.2%) |
 | `lfdepot` (F) | fixed(log(1)) | Implicit anchor: CL/F and V/F are apparent F-relative in Clewe 2015 Table 1 |
 | IIV CL/F | omega^2 = 0.5814 | Clewe 2015 Table 1, IIV CL/F = 88.8% CV (95% CI 9.43-106.77; RSE 24.2%); converted as log(1 + 0.888^2) |
 | Plasma proportional error | propSd = 0.352 | Clewe 2015 Table 1, 35.2% (95% CI 25.11-45.42; RSE 3.6%) |

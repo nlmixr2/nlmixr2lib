@@ -322,7 +322,7 @@ stopifnot(abs(dplyr::last(tsp_flux$`nM/h`)) < 1e-4 * tsp_syn)
 Both residuals are below 0.01% of the corresponding synthesis flux.
 
 The platelet balance closes with **one** platelet counted per aggregate, which
-is worth stating explicitly because the model's name for `n_pl` invites the
+is worth stating explicitly because the model's name for `pow_ve_plt_sum` invites the
 opposite reading. Methods S1 Eq 23 converts one `VE:PLT` species into one
 aggregate species (`d/dt[VE:PLT_coag] = k_ag[VE:PLT][VE:PLT_sum]^n_pl - ...`,
 with `d/dt[VE:PLT]` decremented by the same term and by nothing else), so
@@ -330,7 +330,7 @@ with `d/dt[VE:PLT]` decremented by the same term and by nothing else), so
 describes it - "coagulation reaction dependency on sum of VE platelet bound
 compounds" - and not a stoichiometric coefficient. Data S2 L300 counts
 aggregates the same way in the authors' own mass-conservation accumulator.
-Reading `n_pl` as stoichiometry breaks this balance by roughly a factor of
+Reading `pow_ve_plt_sum` as stoichiometry breaks this balance by roughly a factor of
 three, so the check discriminates between the two interpretations.
 
 The TSP-1 balance accounts precisely for the 3.5% free-pool shortfall noted

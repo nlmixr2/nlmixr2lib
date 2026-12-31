@@ -63,7 +63,7 @@ Kim_2019_sildenafil_dog <- function() {
 
   dosing <- "depot"
 
-  paper_specific_parameters <- c("lam50", "lk_gut_lumen_gut", "lt50_gastric_emptying", "ltitt", "ltctt", "ldissmax")
+  paper_specific_parameters <- c("lk_gut_lumen_gut", "lt50_gastric_emptying", "ldissmax")
 
   compartmentData <- list(
     depot = list(
@@ -133,15 +133,15 @@ Kim_2019_sildenafil_dog <- function() {
     lt50_gastric_emptying <- log(0.73); label("Time of half-maximal decrease of FDiss,stomach (gastric emptying) TGET (h)") # Table 4 TGET = 0.73 h
     limax <- log(0.992); label("Maximum fractional decrease of FDiss,stomach Imax (fraction)") # Table 4 Imax = 0.992
     lhill_stomach <- log(16.7); label("Hill coefficient of the FDiss,stomach decrease (unitless)") # Table 4 Hillstomach = 16.7
-    ltitt <- log(2.18); label("Intestinal transit time TITT (h)") # Table 4 TITT = 2.18 h
-    ltctt <- log(4.1); label("Colon transit time TCTT (h)") # Table 4 TCTT = 4.1 h
+    lmtt_intestine <- log(2.18); label("Intestinal transit time TITT (h)") # Table 4 TITT = 2.18 h
+    lmtt_colon <- log(4.1); label("Colon transit time TCTT (h)") # Table 4 TCTT = 4.1 h
     ldissmax <- log(0.115); label("Maximum FDiss,intestine Dissmax (fraction)") # Table 4 Dissmax = 0.115
     lhill_intestine <- log(13.1); label("Hill coefficient of the FDiss,intestine rise and fall (unitless)") # Table 4 Hillintestine = 13.1
 
     # ---- In vivo Michaelis-Menten dissolution (Eq 2, Table 4) -------------
     # Both parameters are dose-normalised (Methods 2.6.3): AM50/dose is a
     # fraction of the dose and Vmax/dose is in 1/h.
-    lam50 <- log(0.315); label("Dose-normalised amount in the tablet at half-maximal in vivo dissolution rate AM50,in vivo/dose (fraction)") # Table 4 AM50,in vivo/dose = 0.315
+    lkm_dissolution <- log(0.315); label("Dose-normalised amount in the tablet at half-maximal in vivo dissolution rate AM50,in vivo/dose (fraction)") # Table 4 AM50,in vivo/dose = 0.315
     lvmax <- log(4.42); label("Dose-normalised in vivo maximum dissolution rate, IR tablet Vmax,in vivo,IR/dose (1/h)") # Table 4 Vmax,in vivo,IR/dose = 4.42 1/h
     lvmax_srfast <- log(1.71); label("Dose-normalised in vivo maximum dissolution rate, SRfast tablet (1/h)") # Table 4 Vmax,in vivo,SRfast/dose = 1.71 1/h
     lvmax_srmedium <- log(0.781); label("Dose-normalised in vivo maximum dissolution rate, SRmedium tablet (1/h)") # Table 4 Vmax,in vivo,SRmedium/dose = 0.781 1/h
@@ -161,11 +161,11 @@ Kim_2019_sildenafil_dog <- function() {
     etalt50_gastric_emptying ~ 0.148225 # Table 4 TGET BSV 0.385 -> 0.385^2
     etalimax ~ 0.00000729 # Table 4 Imax BSV 0.0027 -> 0.0027^2
     etalhill_stomach ~ 0.00099856 # Table 4 Hillstomach BSV 0.0316 -> 0.0316^2
-    etaltitt ~ 0.188356 # Table 4 TITT BSV 0.434 -> 0.434^2
-    etaltctt ~ 0.0121 # Table 4 TCTT BSV 0.11 -> 0.11^2
+    etalmtt_intestine ~ 0.188356 # Table 4 TITT BSV 0.434 -> 0.434^2
+    etalmtt_colon ~ 0.0121 # Table 4 TCTT BSV 0.11 -> 0.11^2
     etaldissmax ~ 0.128881 # Table 4 Dissmax BSV 0.359 -> 0.359^2
     etalhill_intestine ~ 0.00099856 # Table 4 Hillintestine BSV 0.0316 -> 0.0316^2
-    etalam50 ~ 0.011025 # Table 4 AM50,in vivo BSV 0.105 -> 0.105^2
+    etalkm_dissolution ~ 0.011025 # Table 4 AM50,in vivo BSV 0.105 -> 0.105^2
     etalvmax ~ 0.173056 # Table 4 Vmax,in vivo,IR BSV 0.416 -> 0.416^2
     etalvmax_srfast ~ 0.021025 # Table 4 Vmax,in vivo,SRfast BSV 0.145 -> 0.145^2
     etalvmax_srmedium ~ 0.087025 # Table 4 Vmax,in vivo,SRmedium BSV 0.295 -> 0.295^2
@@ -188,13 +188,13 @@ Kim_2019_sildenafil_dog <- function() {
     t50_gastric_emptying <- exp(lt50_gastric_emptying + etalt50_gastric_emptying)
     imax <- exp(limax + etalimax)
     hill_stomach <- exp(lhill_stomach + etalhill_stomach)
-    titt <- exp(ltitt + etaltitt)
-    tctt <- exp(ltctt + etaltctt)
+    mtt_intestine <- exp(lmtt_intestine + etalmtt_intestine)
+    mtt_colon <- exp(lmtt_colon + etalmtt_colon)
     dissmax <- exp(ldissmax + etaldissmax)
     hill_intestine <- exp(lhill_intestine + etalhill_intestine)
 
     # In vivo dissolution parameters; IR is the reference formulation
-    am50 <- exp(lam50 + etalam50)
+    km_dissolution <- exp(lkm_dissolution + etalkm_dissolution)
     vmax_ir <- exp(lvmax + etalvmax)
     vmax_srfast <- exp(lvmax_srfast + etalvmax_srfast)
     vmax_srmedium <- exp(lvmax_srmedium + etalvmax_srmedium)
@@ -210,8 +210,8 @@ Kim_2019_sildenafil_dog <- function() {
     tdiss <- tad(depot)
     if (is.na(tdiss)) tdiss <- 0
     fdiss_stomach <- 1 - imax * tdiss^hill_stomach / (t50_gastric_emptying^hill_stomach + tdiss^hill_stomach)
-    ttrans1 <- t50_gastric_emptying + titt
-    ttrans2 <- t50_gastric_emptying + titt + tctt
+    ttrans1 <- t50_gastric_emptying + mtt_intestine
+    ttrans2 <- t50_gastric_emptying + mtt_intestine + mtt_colon
     fdiss_intestine <- dissmax *
       (tdiss^hill_intestine / (ttrans1^hill_intestine + tdiss^hill_intestine)) *
       (1 - tdiss^hill_intestine / (ttrans2^hill_intestine + tdiss^hill_intestine))
@@ -222,7 +222,7 @@ Kim_2019_sildenafil_dog <- function() {
     # written in amounts. podo(depot) is the tablet dose.
     dose_tab <- podo(depot)
     rdiss <- 0
-    if (dose_tab > 0) rdiss <- vmax * depot / (am50 + depot / dose_tab) * fdiss_total
+    if (dose_tab > 0) rdiss <- vmax * depot / (km_dissolution + depot / dose_tab) * fdiss_total
 
     kel <- cl / vc
     k12 <- q / vc

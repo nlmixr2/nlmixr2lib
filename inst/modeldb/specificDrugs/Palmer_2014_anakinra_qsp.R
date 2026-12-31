@@ -75,28 +75,14 @@ Palmer_2014_anakinra_qsp <- function() {
     "ki_il1ra",
     "kmf_pi",
     "kmfg_pi",
-    "kmha",
-    "kmhr",
-    "kmla",
-    "kmlr",
     "kms_isc",
     "k_uptake_glucose_insulin_independent",
-    "kxgi",
-    "kxi",
+    "k_uptake_glucose_insulin_dependent",
     "pow_glucose_glycation",
-    "tgl",
     "vf_pi",
     "vfg_pi",
-    "vha",
-    "vhr",
-    "vla",
-    "vlr",
     "vs_isc",
     "xfg_pi",
-    "xha",
-    "xhr",
-    "xla",
-    "xlr",
     "kequil_isc",
     "kequil_pi"
   )
@@ -272,11 +258,11 @@ Palmer_2014_anakinra_qsp <- function() {
 
     # --- Glucose-insulin-proinsulin algebraic QSS (Supplement 4 Eqs 1-3, Table S2, Supplement 5) ---
     # Internal min^-1 time units cancel in the algebraic steady-state ratios.
-    tgl  <- fixed(0.025405);              label("Basal insulin-independent glucose output Tgl (mM/min)")             # Table S2 Tgl = 0.0254 mM/min; Supplement 5 exact SS = 0.025405
+    kprod_glucose  <- fixed(0.025405);              label("Basal insulin-independent glucose output Tgl (mM/min)")             # Table S2 Tgl = 0.0254 mM/min; Supplement 5 exact SS = 0.025405
     k_uptake_glucose_insulin_independent  <- fixed(0.000016);              label("Insulin-independent glucose uptake rate constant Kxg (1/min)")      # Table S2 Kxg = 0.000016 min^-1 (Topp 2000); Supplement 5
-    kxgi <- fixed(0.0000224047285936624); label("Diseased insulin sensitivity Kxgi; healthy is 0.0001 (1/(pM*min))") # Table S2 Kxgi (diseased) = 0.0000224; Supplement 5 dParamsCalc = 2.2404728593662437e-5
-    kxi  <- fixed(0.05);                  label("Plasma insulin clearance rate constant Kxi (1/min)")                # Table S2 Kxi = 0.05 min^-1 (de Gaetano 2008); Supplement 5
-    gh   <- fixed(9);                     label("Glucose half-maximal concentration for insulin secretion Gh (mM)")  # Table S2 Gh = 9 mM (de Gaetano 2008); Supplement 5
+    k_uptake_glucose_insulin_dependent <- fixed(0.0000224047285936624); label("Diseased insulin sensitivity Kxgi; healthy is 0.0001 (1/(pM*min))") # Table S2 Kxgi (diseased) = 0.0000224; Supplement 5 dParamsCalc = 2.2404728593662437e-5
+    kel_insulin  <- fixed(0.05);                  label("Plasma insulin clearance rate constant Kxi (1/min)")                # Table S2 Kxi = 0.05 min^-1 (de Gaetano 2008); Supplement 5
+    ec50_glucose_insulin_secretion   <- fixed(9);                     label("Glucose half-maximal concentration for insulin secretion Gh (mM)")  # Table S2 Gh = 9 mM (de Gaetano 2008); Supplement 5
     hill_insulin_secretion   <- fixed(4);                     label("Hill exponent for glucose-stimulated insulin secretion vh (unitless)") # Table S2 vh = 4 (de Gaetano 2008); Supplement 5
 
     # --- HbA1c 12-transit RBC sub-model (Supplement 4 Step 1, Supplement 5 paramsHbA1C) ---
@@ -306,20 +292,20 @@ Palmer_2014_anakinra_qsp <- function() {
 
     # --- Beta-cell turnover: apoptosis and replication (Supplement 4 Eqs 6-8, Table S2, Supplement 5 paramsTurnover) ---
     k_apop_beta_cell <- fixed(0.000552021517102881); label("Basal beta-cell apoptosis rate scaling factor ka (1/day)")       # Table S2 ka = 0.000552 day^-1; Supplement 5 exact SS = 0.000552021517102881
-    vla    <- fixed(0.65);                 label("Low-IL-1R anti-apoptotic effect magnitude vla (unitless)")       # Table S2 vla = 0.65 (Maedler 2006); Supplement 5
-    kmla   <- fixed(0.00018);              label("Half-maximal IL-1R modulation for anti-apoptotic effect kmla (unitless)") # Table S2 kmla = 0.00018; Supplement 5
-    xla    <- fixed(3);                    label("Hill exponent for anti-apoptotic effect xla (unitless)")         # Table S2 xla = 3; Supplement 5
-    vha    <- fixed(4.6);                  label("High-IL-1R pro-apoptotic effect magnitude vha (unitless)")       # Table S2 vha = 4.6 (Supplement 5: 4 + 0.6)
-    kmha   <- fixed(0.155);                label("Half-maximal IL-1R modulation for pro-apoptotic effect kmha (unitless)") # Table S2 kmha = 0.155; Supplement 5
-    xha    <- fixed(2 / 3);                label("Hill exponent for pro-apoptotic effect xha (unitless)")          # Table S2 xha = 0.66; Supplement 5 exact rational 2/3
+    emax_il1r_antiapoptotic    <- fixed(0.65);                 label("Low-IL-1R anti-apoptotic effect magnitude vla (unitless)")       # Table S2 vla = 0.65 (Maedler 2006); Supplement 5
+    ec50_il1r_antiapoptotic   <- fixed(0.00018);              label("Half-maximal IL-1R modulation for anti-apoptotic effect kmla (unitless)") # Table S2 kmla = 0.00018; Supplement 5
+    hill_il1r_antiapoptotic    <- fixed(3);                    label("Hill exponent for anti-apoptotic effect xla (unitless)")         # Table S2 xla = 3; Supplement 5
+    emax_il1r_proapoptotic    <- fixed(4.6);                  label("High-IL-1R pro-apoptotic effect magnitude vha (unitless)")       # Table S2 vha = 4.6 (Supplement 5: 4 + 0.6)
+    ec50_il1r_proapoptotic   <- fixed(0.155);                label("Half-maximal IL-1R modulation for pro-apoptotic effect kmha (unitless)") # Table S2 kmha = 0.155; Supplement 5
+    hill_il1r_proapoptotic    <- fixed(2 / 3);                label("Hill exponent for pro-apoptotic effect xha (unitless)")          # Table S2 xha = 0.66; Supplement 5 exact rational 2/3
 
     k_rep  <- fixed(0.000376392848101598); label("Basal beta-cell replication rate scaling factor kr (1/day)")     # Table S2 kr = 0.000376 day^-1; Supplement 5 exact SS = 0.0003763928481015982
-    vlr    <- fixed(1.8);                  label("Low-IL-1R pro-replicative effect magnitude vlr (unitless)")      # Table S2 vlr = 1.8 (Maedler 2006); Supplement 5
-    kmlr   <- fixed(0.0011);               label("Half-maximal IL-1R modulation for pro-replicative effect kmlr (unitless)") # Table S2 kmlr = 0.0011; Supplement 5
-    xlr    <- fixed(3);                    label("Hill exponent for pro-replicative effect xlr (unitless)")        # Table S2 xlr = 3; Supplement 5
-    vhr    <- fixed(2.7);                  label("High-IL-1R anti-replicative effect magnitude vhr (unitless)")    # Table S2 vhr = 2.7 (Supplement 5: 0.9 + 1.8)
-    kmhr   <- fixed(0.018);                label("Half-maximal IL-1R modulation for anti-replicative effect kmhr (unitless)") # Table S2 kmhr = 0.018; Supplement 5
-    xhr    <- fixed(0.5);                  label("Hill exponent for anti-replicative effect xhr (unitless)")       # Table S2 xhr = 0.5; Supplement 5
+    emax_il1r_proreplicative    <- fixed(1.8);                  label("Low-IL-1R pro-replicative effect magnitude vlr (unitless)")      # Table S2 vlr = 1.8 (Maedler 2006); Supplement 5
+    ec50_il1r_proreplicative   <- fixed(0.0011);               label("Half-maximal IL-1R modulation for pro-replicative effect kmlr (unitless)") # Table S2 kmlr = 0.0011; Supplement 5
+    hill_il1r_proreplicative    <- fixed(3);                    label("Hill exponent for pro-replicative effect xlr (unitless)")        # Table S2 xlr = 3; Supplement 5
+    emax_il1r_antireplicative    <- fixed(2.7);                  label("High-IL-1R anti-replicative effect magnitude vhr (unitless)")    # Table S2 vhr = 2.7 (Supplement 5: 0.9 + 1.8)
+    ec50_il1r_antireplicative   <- fixed(0.018);                label("Half-maximal IL-1R modulation for anti-replicative effect kmhr (unitless)") # Table S2 kmhr = 0.018; Supplement 5
+    hill_il1r_antireplicative    <- fixed(0.5);                  label("Hill exponent for anti-replicative effect xhr (unitless)")       # Table S2 xhr = 0.5; Supplement 5
 
     # --- Local IL-1beta and IL-1Ra dynamics (Supplement 4 Eqs 12-14, Table S2, Supplement 5 paramsIl1b) ---
     il1b_healthy <- fixed(0.05);              label("Non-diseased local islet IL-1beta concentration IL1bH (ng/mL)") # Supplement 4 p. 6 (50 pg/mL); Supplement 5 il1bH -> 0.0005*100
@@ -392,47 +378,47 @@ Palmer_2014_anakinra_qsp <- function() {
     # Substituting insulin and proinsulin (= 10 * f_pi * insulin) into Eq 2 gives the strictly
     # monotone scalar equation: g * (kxg + A_gi * (g/gh)^vh / (1 + (g/gh)^vh)) - tgl = 0.
     # Eight unrolled Newton-Raphson steps converge to < 1e-13 mM across the physiological domain.
-    A_gi <- kxgi * (1 + f_pi) * (beta_cell * isc / kxi)
+    A_gi <- k_uptake_glucose_insulin_dependent * (1 + f_pi) * (beta_cell * isc / kel_insulin)
     g <- bl_glucose
-    r1 <- (g / gh)^hill_insulin_secretion; h1 <- r1 / (1 + r1); dh1 <- hill_insulin_secretion * r1 / (g * (1 + r1)^2)
-    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h1) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h1 + g * dh1))
+    r1 <- (g / ec50_glucose_insulin_secretion)^hill_insulin_secretion; h1 <- r1 / (1 + r1); dh1 <- hill_insulin_secretion * r1 / (g * (1 + r1)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h1) - kprod_glucose) / (k_uptake_glucose_insulin_independent + A_gi * (h1 + g * dh1))
     if (g < 0.01) g <- 0.01
-    r2 <- (g / gh)^hill_insulin_secretion; h2 <- r2 / (1 + r2); dh2 <- hill_insulin_secretion * r2 / (g * (1 + r2)^2)
-    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h2) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h2 + g * dh2))
+    r2 <- (g / ec50_glucose_insulin_secretion)^hill_insulin_secretion; h2 <- r2 / (1 + r2); dh2 <- hill_insulin_secretion * r2 / (g * (1 + r2)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h2) - kprod_glucose) / (k_uptake_glucose_insulin_independent + A_gi * (h2 + g * dh2))
     if (g < 0.01) g <- 0.01
-    r3 <- (g / gh)^hill_insulin_secretion; h3 <- r3 / (1 + r3); dh3 <- hill_insulin_secretion * r3 / (g * (1 + r3)^2)
-    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h3) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h3 + g * dh3))
+    r3 <- (g / ec50_glucose_insulin_secretion)^hill_insulin_secretion; h3 <- r3 / (1 + r3); dh3 <- hill_insulin_secretion * r3 / (g * (1 + r3)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h3) - kprod_glucose) / (k_uptake_glucose_insulin_independent + A_gi * (h3 + g * dh3))
     if (g < 0.01) g <- 0.01
-    r4 <- (g / gh)^hill_insulin_secretion; h4 <- r4 / (1 + r4); dh4 <- hill_insulin_secretion * r4 / (g * (1 + r4)^2)
-    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h4) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h4 + g * dh4))
+    r4 <- (g / ec50_glucose_insulin_secretion)^hill_insulin_secretion; h4 <- r4 / (1 + r4); dh4 <- hill_insulin_secretion * r4 / (g * (1 + r4)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h4) - kprod_glucose) / (k_uptake_glucose_insulin_independent + A_gi * (h4 + g * dh4))
     if (g < 0.01) g <- 0.01
-    r5 <- (g / gh)^hill_insulin_secretion; h5 <- r5 / (1 + r5); dh5 <- hill_insulin_secretion * r5 / (g * (1 + r5)^2)
-    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h5) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h5 + g * dh5))
+    r5 <- (g / ec50_glucose_insulin_secretion)^hill_insulin_secretion; h5 <- r5 / (1 + r5); dh5 <- hill_insulin_secretion * r5 / (g * (1 + r5)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h5) - kprod_glucose) / (k_uptake_glucose_insulin_independent + A_gi * (h5 + g * dh5))
     if (g < 0.01) g <- 0.01
-    r6 <- (g / gh)^hill_insulin_secretion; h6 <- r6 / (1 + r6); dh6 <- hill_insulin_secretion * r6 / (g * (1 + r6)^2)
-    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h6) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h6 + g * dh6))
+    r6 <- (g / ec50_glucose_insulin_secretion)^hill_insulin_secretion; h6 <- r6 / (1 + r6); dh6 <- hill_insulin_secretion * r6 / (g * (1 + r6)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h6) - kprod_glucose) / (k_uptake_glucose_insulin_independent + A_gi * (h6 + g * dh6))
     if (g < 0.01) g <- 0.01
-    r7 <- (g / gh)^hill_insulin_secretion; h7 <- r7 / (1 + r7); dh7 <- hill_insulin_secretion * r7 / (g * (1 + r7)^2)
-    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h7) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h7 + g * dh7))
+    r7 <- (g / ec50_glucose_insulin_secretion)^hill_insulin_secretion; h7 <- r7 / (1 + r7); dh7 <- hill_insulin_secretion * r7 / (g * (1 + r7)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h7) - kprod_glucose) / (k_uptake_glucose_insulin_independent + A_gi * (h7 + g * dh7))
     if (g < 0.01) g <- 0.01
-    r8 <- (g / gh)^hill_insulin_secretion; h8 <- r8 / (1 + r8); dh8 <- hill_insulin_secretion * r8 / (g * (1 + r8)^2)
-    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h8) - tgl) / (k_uptake_glucose_insulin_independent + A_gi * (h8 + g * dh8))
+    r8 <- (g / ec50_glucose_insulin_secretion)^hill_insulin_secretion; h8 <- r8 / (1 + r8); dh8 <- hill_insulin_secretion * r8 / (g * (1 + r8)^2)
+    g <- g - (g * (k_uptake_glucose_insulin_independent + A_gi * h8) - kprod_glucose) / (k_uptake_glucose_insulin_independent + A_gi * (h8 + g * dh8))
     if (g < 0.01) g <- 0.01
 
     glucose    <- g
-    hill_g     <- (glucose / gh)^hill_insulin_secretion / (1 + (glucose / gh)^hill_insulin_secretion)
-    insulin    <- (beta_cell * isc / kxi) * hill_g
+    hill_g     <- (glucose / ec50_glucose_insulin_secretion)^hill_insulin_secretion / (1 + (glucose / ec50_glucose_insulin_secretion)^hill_insulin_secretion)
+    insulin    <- (beta_cell * isc / kel_insulin) * hill_g
     proinsulin <- 10 * f_pi * insulin
     pi_i_ratio <- 10 * f_pi
 
     # 5. Beta-cell apoptosis and replication rates (Supplement 4 Eqs 7-8, 1/day)
     apoptosis <- k_apop_beta_cell * (
-      1 - vla * il1r^xla / (kmla^xla + il1r^xla) +
-        vha * il1r^xha / (kmha^xha + il1r^xha)
+      1 - emax_il1r_antiapoptotic * il1r^hill_il1r_antiapoptotic / (ec50_il1r_antiapoptotic^hill_il1r_antiapoptotic + il1r^hill_il1r_antiapoptotic) +
+        emax_il1r_proapoptotic * il1r^hill_il1r_proapoptotic / (ec50_il1r_proapoptotic^hill_il1r_proapoptotic + il1r^hill_il1r_proapoptotic)
     )
     replication <- k_rep * (
-      1 + vlr * il1r^xlr / (kmlr^xlr + il1r^xlr) -
-        vhr * il1r^xhr / (kmhr^xhr + il1r^xhr)
+      1 + emax_il1r_proreplicative * il1r^hill_il1r_proreplicative / (ec50_il1r_proreplicative^hill_il1r_proreplicative + il1r^hill_il1r_proreplicative) -
+        emax_il1r_antireplicative * il1r^hill_il1r_antireplicative / (ec50_il1r_antireplicative^hill_il1r_antireplicative + il1r^hill_il1r_antireplicative)
     )
 
     # 6. Anakinra PK ODEs (Supplement 4 Eqs 10-11)

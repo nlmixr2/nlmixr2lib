@@ -155,7 +155,8 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
     "r0_tumorrest",
     "kps_muscle",
     "kps_prostate",
-    "ratio_sieving_ligand_edta"
+    "ratio_sieving_ligand_edta",
+    "f_excreted_filtered"
   )
 
   compartmentData <- list(
@@ -740,7 +741,7 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
 
     # ---- Renal handling ------------------------------------------------------
     ratio_sieving_ligand_edta <- fixed(0.66) ; label("Ratio of sieving coefficients, ligand to 51Cr-EDTA (unitless)") # S.4 parameter 84 phi = 0.66
-    f_ex    <- fixed(0.96) ; label("Excreted fraction of the filtered load (unitless)") # S.4 parameter 85 f_exc = 0.96
+    f_excreted_filtered    <- fixed(0.96) ; label("Excreted fraction of the filtered load (unitless)") # S.4 parameter 85 f_exc = 0.96
   })
 
   model({
@@ -1120,12 +1121,12 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
       (kon_alb * pv_kidney_lab * alb_pv_kidney / vv_kidney - koff_alb * pvalb_kidney_lab) +
       (fq_kidney / vv_art * part_lab) - (fq_kidney / vv_kidney * pv_kidney_lab) -
       (gfr * ratio_sieving_ligand_edta / vv_kidney * pv_kidney_lab) +
-      (gfr * ratio_sieving_ligand_edta * (1 - f_ex) / vintern_kidney * pintra_kidney_lab)
+      (gfr * ratio_sieving_ligand_edta * (1 - f_excreted_filtered) / vintern_kidney * pintra_kidney_lab)
     d/dt(pv_kidney_unl) <- (kdecay_physical * pv_kidney_lab) -
       (kon_alb * pv_kidney_unl * alb_pv_kidney / vv_kidney - koff_alb * pvalb_kidney_unl) +
       (fq_kidney / vv_art * part_unl) - (fq_kidney / vv_kidney * pv_kidney_unl) -
       (gfr * ratio_sieving_ligand_edta / vv_kidney * pv_kidney_unl) +
-      (gfr * ratio_sieving_ligand_edta * (1 - f_ex) / vintern_kidney * pintra_kidney_unl)
+      (gfr * ratio_sieving_ligand_edta * (1 - f_excreted_filtered) / vintern_kidney * pintra_kidney_unl)
     d/dt(pvalb_kidney_lab) <- (kon_alb * pv_kidney_lab * alb_pv_kidney / vv_kidney - koff_alb * pvalb_kidney_lab) -
       (kdecay_physical * pvalb_kidney_lab) + (fq_kidney / vv_art * partalb_lab) -
       (fq_kidney / vv_kidney * pvalb_kidney_lab)
@@ -1138,12 +1139,12 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
     # KidneyInt (S.4 reactions 69, 70, 81, ...)
     d/dt(pint_kidney_lab) <- - (kon / vi_kidney * pint_kidney_lab * kidney_target_unbound - koff * rp_kidney_lab) -
       (kdecay_physical * pint_kidney_lab) + (gfr * ratio_sieving_ligand_edta / vv_kidney * pv_kidney_lab) -
-      (gfr * ratio_sieving_ligand_edta * (1 - f_ex) / vi_kidney * pint_kidney_lab) -
-      (gfr * ratio_sieving_ligand_edta * f_ex / vi_kidney * pint_kidney_lab)
+      (gfr * ratio_sieving_ligand_edta * (1 - f_excreted_filtered) / vi_kidney * pint_kidney_lab) -
+      (gfr * ratio_sieving_ligand_edta * f_excreted_filtered / vi_kidney * pint_kidney_lab)
     d/dt(pint_kidney_unl) <- - (kon / vi_kidney * pint_kidney_unl * kidney_target_unbound - koff * rp_kidney_unl) +
       (kdecay_physical * pint_kidney_lab) + (gfr * ratio_sieving_ligand_edta / vv_kidney * pv_kidney_unl) -
-      (gfr * ratio_sieving_ligand_edta * (1 - f_ex) / vi_kidney * pint_kidney_unl) -
-      (gfr * ratio_sieving_ligand_edta * f_ex / vi_kidney * pint_kidney_unl)
+      (gfr * ratio_sieving_ligand_edta * (1 - f_excreted_filtered) / vi_kidney * pint_kidney_unl) -
+      (gfr * ratio_sieving_ligand_edta * f_excreted_filtered / vi_kidney * pint_kidney_unl)
     # KidneyBound (S.4 reactions 69, 70, 71, ...)
     d/dt(rp_kidney_lab) <- (kon / vi_kidney * pint_kidney_lab * kidney_target_unbound - koff * rp_kidney_lab) -
       (kint_kidney * rp_kidney_lab) - (kdecay_physical * rp_kidney_lab)
@@ -1580,10 +1581,10 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
     d/dt(pint_adipose_unl) <- (ps_adipose / vv_adipose * pv_adipose_unl - ps_adipose / vi_adipose * pint_adipose_unl) +
       (kdecay_physical * pint_adipose_lab)
     # KidneyIntera (S.4 reactions 358, 359, 360, ...)
-    d/dt(pintra_kidney_lab) <- (gfr * ratio_sieving_ligand_edta * (1 - f_ex) / vi_kidney * pint_kidney_lab) -
-      (gfr * ratio_sieving_ligand_edta * (1 - f_ex) / vintern_kidney * pintra_kidney_lab)
-    d/dt(pintra_kidney_unl) <- (gfr * ratio_sieving_ligand_edta * (1 - f_ex) / vi_kidney * pint_kidney_unl) -
-      (gfr * ratio_sieving_ligand_edta * (1 - f_ex) / vintern_kidney * pintra_kidney_unl)
+    d/dt(pintra_kidney_lab) <- (gfr * ratio_sieving_ligand_edta * (1 - f_excreted_filtered) / vi_kidney * pint_kidney_lab) -
+      (gfr * ratio_sieving_ligand_edta * (1 - f_excreted_filtered) / vintern_kidney * pintra_kidney_lab)
+    d/dt(pintra_kidney_unl) <- (gfr * ratio_sieving_ligand_edta * (1 - f_excreted_filtered) / vi_kidney * pint_kidney_unl) -
+      (gfr * ratio_sieving_ligand_edta * (1 - f_excreted_filtered) / vintern_kidney * pintra_kidney_unl)
 
     # Initial free albumin, AlbuminDen * volume (S.4 IAs 138-160).
     alb_pv_tumor2(0) <- conc_alb * vv_tumor2
@@ -1614,8 +1615,8 @@ FeleParanj_2024_lu177psma_pbpk <- function() {
     # ligand to 'null' (renal excretion, S.4 reactions 362-363; release of
     # internalised ligand) are accumulated here, with 177Lu decay continuing,
     # so that total ligand is conserved. They feed back into nothing.
-    d/dt(urine_lab) <- gfr * ratio_sieving_ligand_edta * f_ex / vi_kidney * pint_kidney_lab - kdecay_physical * urine_lab
-    d/dt(urine_unl) <- gfr * ratio_sieving_ligand_edta * f_ex / vi_kidney * pint_kidney_unl + kdecay_physical * urine_lab
+    d/dt(urine_lab) <- gfr * ratio_sieving_ligand_edta * f_excreted_filtered / vi_kidney * pint_kidney_lab - kdecay_physical * urine_lab
+    d/dt(urine_unl) <- gfr * ratio_sieving_ligand_edta * f_excreted_filtered / vi_kidney * pint_kidney_unl + kdecay_physical * urine_lab
     d/dt(cleared_lab) <- krel_tumor2 * pintern_tumor2_lab + krel_tumor1 * pintern_tumor1_lab + krel_kidney * pintern_kidney_lab +
       krel_salgland * pintern_salgland_lab + krel_tumorrest * pintern_tumorrest_lab + krel_spleen * pintern_spleen_lab +
       krel_liver * pintern_liver_lab + krel_prostate * pintern_prostate_lab + krel_gi * pintern_gi_lab - kdecay_physical * cleared_lab

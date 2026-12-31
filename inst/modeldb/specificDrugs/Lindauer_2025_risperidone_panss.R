@@ -118,7 +118,7 @@ Lindauer_2025_risperidone_panss <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lhaz_base", "lwtscale_placebo", "shape_placebo", "lkthl")
+  paper_specific_parameters <- c("lwtscale_placebo", "shape_placebo")
 
   compartmentData <- list(
     cumhaz = list(
@@ -162,18 +162,18 @@ Lindauer_2025_risperidone_panss <- function() {
     emax <- 0.0661; label("Maximal drug effect as an additional fractional reduction from baseline (fraction)") # Table 2 'EMAX' = 0.0661
     lec50 <- fixed(log(4.6)); label("Active-moiety Cav,ss giving half the maximal drug effect (ng/mL)") # Table 2 'EC50' = 4.6 (fixed to Ivaturi 2017)
     slope_time <- -0.0929; label("Linear PANSS drift in actively treated patients; PANSS points (1/day)") # Table 2 'DRIFT' = -0.0929
-    lkthl <- log(8.96); label("Half-life of the drug-effect onset delay KTHL, gluteal injection (day)") # Table 2 'KTHL' = 8.96
+    lthalf_onset <- log(8.96); label("Half-life of the drug-effect onset delay KTHL, gluteal injection (day)") # Table 2 'KTHL' = 8.96
 
     # Covariate effects
     cov_ukr_bl <- 0.0727; label("Fractional increase in baseline PANSS for patients enrolled in Ukraine vs the USA (fraction)") # Table 2 'COUNTRY~BL' = 7.27%
-    cov_injsite_arm_kthl <- -0.691; label("Fractional change in KTHL for a deltoid vs gluteal injection (fraction)") # Table 2 'Inj.Site~KTHL' = -69.1%
+    cov_injsite_arm_thalf_onset <- -0.691; label("Fractional change in KTHL for a deltoid vs gluteal injection (fraction)") # Table 2 'Inj.Site~KTHL' = -69.1%
     cov_panss_bl_wtscale_placebo <- 0.0566; label("Fractional change in TD per PANSS point of observed baseline above 95 (unitless)") # Table 2 'BL~TD' = 5.66%
 
     # IIV: exponential on TD, BL and KTHL (variance = log(1 + CV^2));
     # additive on PMAX, EMAX and DRIFT (variance = SD^2). Covariances are
     # r * sqrt(var_i * var_j) from the Table 2 correlation coefficients.
     # Order TD, BL, PMAX, EMAX, DRIFT, KTHL as in the control stream BLOCK(6).
-    etalwtscale_placebo + etalrbase + etapmax + etaemax + etaslope_time + etalkthl ~ c(
+    etalwtscale_placebo + etalrbase + etapmax + etaemax + etaslope_time + etalthalf_onset ~ c(
       log(1 + 0.583^2),
       -0.264 * sqrt(log(1 + 0.583^2) * log(1 + 0.0651^2)), log(1 + 0.0651^2),
       -0.294 * sqrt(log(1 + 0.583^2) * 0.12^2), 0.146 * sqrt(log(1 + 0.0651^2) * 0.12^2), 0.12^2,
@@ -200,9 +200,9 @@ Lindauer_2025_risperidone_panss <- function() {
     pmax_i <- pmax + etapmax
     emax_i <- emax + etaemax
     drift_i <- slope_time * active + etaslope_time
-    kthl <- exp(lkthl + etalkthl) * (1 + cov_injsite_arm_kthl * INJSITE_ARM)
+    thalf_onset <- exp(lthalf_onset + etalthalf_onset) * (1 + cov_injsite_arm_thalf_onset * INJSITE_ARM)
     ec50 <- exp(lec50)
-    kt <- log(2) / kthl
+    kt <- log(2) / thalf_onset
 
     # Placebo (Weibull) and drug (Emax with first-order onset) effects; t is
     # time since the first injection in days

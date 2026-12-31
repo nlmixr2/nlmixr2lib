@@ -26,7 +26,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     "antibody",
     "antibody_periph"
   )
-  paper_specific_parameters <- c("k_ag", "kdiff_plasma_cell", "ke_s", "lkab_s", "r_kp_s_l")
+  paper_specific_parameters <- c("kdiff_plasma_cell", "lkab_s", "r_kp_s_l")
 
   compartmentData <- list(
     antigen = list(
@@ -120,15 +120,15 @@ Dari_2023_ad26cov2s_wtvna <- function() {
 
   ini({
     # Antigen (virtual K-PD compartment)
-    k_ag <- fixed(0.065)
+    kdeg_antigen <- fixed(0.065)
     label("Apparent decay rate of the vaccine-generated S-protein antigen (1/day)") # Table 2 'Ad26 antigen decay, kAg' = 0.065, fixed (Balelli 2020)
 
     # Memory B cells
     kp_ag <- fixed(1)
     label("Antigen-dependent memory-B-cell production rate; cells per antigen unit per day (cell/day)") # Table 2 'kpAg' = 1, fixed for nonidentifiability
-    lkp_m <- fixed(log(0.523))
+    lkgrow_bcell_memory <- fixed(log(0.523))
     label("Antigen-independent memory-B-cell growth rate kpM, age < 60 years (1/day)") # Table 2 'kpM for age < 60 years' wtVNA = 0.523, carried over from the S-ELISA model
-    ke_m <- fixed(0)
+    kdeath_bcell_memory <- fixed(0)
     label("Memory-B-cell elimination rate (1/day)") # Table 2 'Mem B decay, keM' = 0 /year, fixed due to short follow-up
     n_mem <- fixed(3.019e4)
     label("Maximum memory-B-cell count for logistic growth (cells)") # Table 2 'Maximum mem B produced (N)' = 3.019 x 10^4, fixed (Goel 2021)
@@ -138,9 +138,9 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL; per antigen unit (1/day)") # Table 2 'kpSpL = kpS + kpL' wtVNA = 0.691 x 10^-5, carried over from the S-ELISA model
     r_kp_s_l <- fixed(2.5 / 0.011)
     label("Ratio of short- to long-lived plasma-cell differentiation rates kpS/kpL (unitless)") # Table 2 'kpS/kpL' = 2.5/0.011, fixed (Balelli 2020)
-    ke_s <- fixed(0.578)
+    kdeath_plasma_short <- fixed(0.578)
     label("Short-lived plasma-cell elimination rate (1/day)") # Table 2 'S elimination, keS' = 0.578 /day, fixed (Pasin 2019)
-    ke_l <- fixed(0)
+    kdeath_plasma_long <- fixed(0)
     label("Long-lived plasma-cell elimination rate (1/day)") # Table 2 'keL' wtVNA = 0 in both models (short follow-up; unidentifiable in the final updated model, Supplementary Materials 1.4)
 
     # Antibody production and disposition
@@ -156,7 +156,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
     label("Serum antibody elimination rate keAb (1/day)") # Table 2 'Ab decay rate, keAb' = 0.0556, fixed (Davda 2014)
 
     # Covariate effects, form theta * (1 + estimate * indicator) (Supplementary Materials 1.7)
-    cov_age_ge60_kp_m <- fixed(-0.441)
+    cov_age_ge60_kgrow_bcell_memory <- fixed(-0.441)
     label("Fractional change in kpM for age >= 60 years (unitless)") # Table 2 'kpM_AGE' wtVNA = -0.441, carried over from the S-ELISA model
     cov_sexf_kab_l <- 1.10
     label("Fractional change in kAbL for females (unitless)") # Table 2 'kAbL_SEX' wtVNA = 1.10 (95% CI 0.087-2.11)
@@ -177,7 +177,7 @@ Dari_2023_ad26cov2s_wtvna <- function() {
 
   model({
     # Individual parameters
-    kp_m <- exp(lkp_m) * (1 + cov_age_ge60_kp_m * AGE_GE60)
+    kgrow_bcell_memory <- exp(lkgrow_bcell_memory) * (1 + cov_age_ge60_kgrow_bcell_memory * AGE_GE60)
     kab_s <- exp(lkab_s + etalkab_s)
     kab_l <- exp(lkab_l + etalkab_l) * (1 + cov_sexf_kab_l * SEXF)
 
@@ -187,11 +187,11 @@ Dari_2023_ad26cov2s_wtvna <- function() {
 
     # Eq. 1-6. Seronegative participants: every state starts at zero and the
     # vaccine dose is a bolus into antigen.
-    d/dt(antigen) <- -k_ag * antigen
-    d/dt(bcell_memory) <- kp_ag * antigen + kp_m * bcell_memory * (1 - bcell_memory / n_mem) -
-      ((kp_s + kp_l) * antigen + ke_m) * bcell_memory
-    d/dt(plasma_short) <- kp_s * antigen * bcell_memory - ke_s * plasma_short
-    d/dt(plasma_long) <- kp_l * antigen * bcell_memory - ke_l * plasma_long
+    d/dt(antigen) <- -kdeg_antigen * antigen
+    d/dt(bcell_memory) <- kp_ag * antigen + kgrow_bcell_memory * bcell_memory * (1 - bcell_memory / n_mem) -
+      ((kp_s + kp_l) * antigen + kdeath_bcell_memory) * bcell_memory
+    d/dt(plasma_short) <- kp_s * antigen * bcell_memory - kdeath_plasma_short * plasma_short
+    d/dt(plasma_long) <- kp_l * antigen * bcell_memory - kdeath_plasma_long * plasma_long
     d/dt(antibody) <- kab_s * plasma_short + kab_l * plasma_long - ke_ab * antibody -
       kab_p * antibody + kp_ab * antibody_periph
     d/dt(antibody_periph) <- kab_p * antibody - kp_ab * antibody_periph

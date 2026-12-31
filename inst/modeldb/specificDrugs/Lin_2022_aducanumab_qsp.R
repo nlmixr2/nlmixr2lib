@@ -102,11 +102,11 @@ Lin_2022_aducanumab_qsp <- function() {
     "lkclearabeta_bisf",
     "lkclearaolig_bisf",
     "lkclearaplaq",
-    "lkm2g",
+    "lk_abeta_aolig",
     "lkg2m_plasma",
     "lkg2m_csf",
     "lkg2m_bisf",
-    "lkg2p",
+    "lk_aolig_aplaq",
     "lkp2g_bisf",
     "lk13abeta",
     "lk31abeta",
@@ -440,11 +440,11 @@ Lin_2022_aducanumab_qsp <- function() {
     lkclearaplaq <- fixed(log(4.4080e-09 * 86400)); label("Endogenous plaque degradation in brain ISF kclearAplaq (1/day)") # Code 4.4080e-09 /s; Table S2 4.41e-09 (ref 28)
 
     # ---- Aggregation ----------------------------------------------------
-    lkm2g <- fixed(log(1.4e-05 * 86400)); label("Monomer-to-oligomer rate constant kM2G (1/day)") # Code 1.4000e-05 /s; Table S2 1.40e-5 (refs 21,22)
+    lk_abeta_aolig <- fixed(log(1.4e-05 * 86400)); label("Monomer-to-oligomer rate constant kM2G (1/day)") # Code 1.4000e-05 /s; Table S2 1.40e-5 (refs 21,22)
     lkg2m_plasma <- fixed(log(140000 * 86400)); label("Oligomer-to-monomer rate constant in plasma kG2M_plasma (1/day)") # Code 140000 /s; Table S2 1.40E+05, assumed large
     lkg2m_csf <- log(0.0028 * 86400); label("Oligomer-to-monomer rate constant in CSF kG2M_csf (1/day)") # Code 0.0028 /s; Table S2 2.80e-03 'Fit A-beta baseline data in CSF'
     lkg2m_bisf <- log(1.4e-08 * 86400); label("Oligomer-to-monomer rate constant in brain ISF kG2M_bisf (1/day)") # Code 1.4000e-08 /s (matches S3 steady state); Table S2 prints 1.48e-08
-    lkg2p <- log(7.0e-08 * 86400); label("Oligomer-to-plaque rate constant kG2P (1/day)") # Code 7.0000e-08 /s; Table S2 7.00e-08 'Fit A-beta baseline data in brain'
+    lk_aolig_aplaq <- log(7.0e-08 * 86400); label("Oligomer-to-plaque rate constant kG2P (1/day)") # Code 7.0000e-08 /s; Table S2 7.00e-08 'Fit A-beta baseline data in brain'
     lkp2g_bisf <- fixed(log(7.0e-11 * 86400)); label("Plaque-to-oligomer rate constant kP2G_bisf (1/day)") # Code 7.0000e-11 /s; Table S2 7.00e-11, assumed
 
     # ---- Transport plasma <-> CSF (index 1 = plasma, 3 = CSF) -----------
@@ -532,11 +532,11 @@ Lin_2022_aducanumab_qsp <- function() {
     kclearabeta_bisf <- exp(lkclearabeta_bisf)
     kclearaolig_bisf <- exp(lkclearaolig_bisf)
     kclearaplaq <- exp(lkclearaplaq)
-    km2g <- exp(lkm2g)
+    k_abeta_aolig <- exp(lk_abeta_aolig)
     kg2m_plasma <- exp(lkg2m_plasma)
     kg2m_csf <- exp(lkg2m_csf)
     kg2m_bisf <- exp(lkg2m_bisf)
-    kg2p <- exp(lkg2p)
+    k_aolig_aplaq <- exp(lk_aolig_aplaq)
     kp2g_bisf <- exp(lkp2g_bisf)
     k13abeta <- exp(lk13abeta)
     k31abeta <- exp(lk31abeta)
@@ -588,7 +588,7 @@ Lin_2022_aducanumab_qsp <- function() {
     # SILK labelling calibration, so it is written here as the constant rate.
     r_app_bace_p <- konpp * app_plasma * bace_plasma / vc - koffbace * app_bace_plasma
     r_ctfb_gamma_p <- konpp * ctfb_plasma * gamma_plasma / vc - koffgamma * ctfb_gamma_plasma
-    r_m2g_p <- km2g * abeta_plasma - kg2m_plasma * aolig_plasma
+    r_m2g_p <- k_abeta_aolig * abeta_plasma - kg2m_plasma * aolig_plasma
     r_mab_abeta_p <- konpp * central * abeta_plasma / vc - koffma0 * mab_abeta_plasma
     r_mab_aolig_p <- konpp * central * aolig_plasma / vc - koffma1 * mab_aolig_plasma
     # -- Plasma <-> CSF ---------------------------------------------------
@@ -606,14 +606,14 @@ Lin_2022_aducanumab_qsp <- function() {
     t_mab_aolig_pb <- k14mix * mab_aolig_plasma - k41mix * mab_aolig_bisf
     t_baces_pb <- k14bace * baces_plasma - k41bace * baces_bisf
     # -- CSF ---------------------------------------------------------------
-    r_m2g_c <- km2g * abeta_csf - kg2m_csf * aolig_csf
+    r_m2g_c <- k_abeta_aolig * abeta_csf - kg2m_csf * aolig_csf
     r_mab_abeta_c <- konpp * mab_csf * abeta_csf / v_csf - koffma0 * mab_abeta_csf
     r_mab_aolig_c <- konpp * mab_csf * aolig_csf / v_csf - koffma1 * mab_aolig_csf
     # -- Brain ISF ---------------------------------------------------------
     r_app_bace_b <- konpp * app_bisf * bace_bisf / v_brain_interstitial - koffbace * app_bace_bisf
     r_ctfb_gamma_b <- konpp * ctfb_bisf * gamma_bisf / v_brain_interstitial - koffgamma * ctfb_gamma_bisf
-    r_m2g_b <- km2g * abeta_bisf - kg2m_bisf * aolig_bisf
-    r_g2p_b <- kg2p * aolig_bisf - kp2g_bisf * aplaq_bisf
+    r_m2g_b <- k_abeta_aolig * abeta_bisf - kg2m_bisf * aolig_bisf
+    r_g2p_b <- k_aolig_aplaq * aolig_bisf - kp2g_bisf * aplaq_bisf
     r_mab_abeta_b <- konpp * mab_bisf * abeta_bisf / v_brain_interstitial - koffma0 * mab_abeta_bisf
     r_mab_aolig_b <- konpp * mab_bisf * aolig_bisf / v_brain_interstitial - koffma1 * mab_aolig_bisf
     r_mab_aplaq_b <- konpd * mab_bisf * aplaq_bisf / v_brain_interstitial - koffma2 * mab_aplaq_bisf

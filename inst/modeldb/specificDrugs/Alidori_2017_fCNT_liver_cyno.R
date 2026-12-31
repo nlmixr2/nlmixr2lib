@@ -23,7 +23,7 @@ Alidori_2017_fCNT_liver_cyno <- function() {
   # C1 is the canonical `liver` compartment; C2 (the liver sinusoidal endothelial hold-up
   # volume) is a genuinely paper-mechanistic state with no canonical role.
   paper_specific_compartments <- c("liver_lsec")
-  paper_specific_parameters <- c("kelim", "kup", "kseq", "kret")
+  paper_specific_parameters <- c("kelim", "k_blood_liver_lsec", "k_liver_lsec_blood")
 
   units <- list(
     time = "min",
@@ -98,9 +98,9 @@ Alidori_2017_fCNT_liver_cyno <- function() {
     label("Blood -> liver C1 uptake rate constant k1 (1/min)") # S2 Table 'k1' = 0.21158 (Fig 4B 0.211)
     kelim <- fixed(0.41722)
     label("Liver C1 -> blood/bile loss rate constant k2 (1/min)") # S2 Table 'k2' = 0.41722 (Fig 4B 0.417)
-    kseq <- fixed(0.01003)
+    k_blood_liver_lsec <- fixed(0.01003)
     label("Blood -> sinusoidal endothelium uptake rate constant k3 (1/min)") # S2 Table 'k3' = 0.01003 (Fig 4B 0.0100)
-    kret <- fixed(0.00319)
+    k_liver_lsec_blood <- fixed(0.00319)
     label("Sinusoidal endothelium -> blood/bile loss rate constant k4 (1/min)") # S2 Table 'k4' = 0.00319 (Fig 4B 0.00319)
 
     # Hepatic blood-volume fraction, fixed at 20% in the fit. Alidori 2017 Compartmental modeling
@@ -128,7 +128,7 @@ Alidori_2017_fCNT_liver_cyno <- function() {
     # k4 (sinusoidal-endothelium loss) is an order of magnitude smaller than its entrance rate
     # k3, concentrating tracer in that slow hold-up compartment.
     d/dt(liver) <- kup * SUV_BLOOD - kelim * liver
-    d/dt(liver_lsec) <- kseq * SUV_BLOOD - kret * liver_lsec
+    d/dt(liver_lsec) <- k_blood_liver_lsec * SUV_BLOOD - k_liver_lsec_blood * liver_lsec
     liver(0) <- 0
     liver_lsec(0) <- 0
 

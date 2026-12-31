@@ -81,7 +81,7 @@ below collects the full provenance for review.
 | `k_deg` hydrolysis-by-DPP-4 rate                                                                   | 0.110 /h  | Table 1 (BSV 81%, SE 26%) |
 | `R_maxC` DPP-4 amount in central                                                                   | 5.0 nmol  | Table 1 (BSV 12%, SE 4%) |
 | `R_maxP` DPP-4 amount in peripheral                                                                | 13.0 umol = 13000 nmol | Table 1 (BSV 64%, SE 23%) |
-| `cf1` activity conversion factor                                                                   | 2.80 (mU/mL/min)/nmol  | Table 1 (BSV 17%, SE 5%) |
+| `sf_activity_dpp4` activity conversion factor                                                                   | 2.80 (mU/mL/min)/nmol  | Table 1 (BSV 17%, SE 5%) |
 | `CV_Vilda` proportional residual                                                                   | 48.7 %    | Table 1 |
 | `SD_Vilda` additive residual                                                                       | 0.99 ng/mL | Table 1 |
 | `CV_DPP-4` proportional residual                                                                   | 19.6 %    | Table 1 |

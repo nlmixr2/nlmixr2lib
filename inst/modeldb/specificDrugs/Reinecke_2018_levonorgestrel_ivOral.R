@@ -31,8 +31,6 @@ Reinecke_2018_levonorgestrel_ivOral <- function() {
     concentration = "ng/L (total and unbound LNG in serum/plasma); SHBG in nmol/L"
   )
 
-  paper_specific_parameters <- c("lri")
-
   compartmentData <- list(
     depot = list(analyte = "levonorgestrel", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "levonorgestrel", units = "mg", specimen = "serum", verified = TRUE),
@@ -123,7 +121,7 @@ Reinecke_2018_levonorgestrel_ivOral <- function() {
     lrbase_shbg <- log(70.7)     ; label("Baseline SHBG serum concentration SBL for iv/oral treatment (nmol/L)")   # Table S2, final iv-oral model, SBL_iv,oral = 70.7 (61.7-79.7)
     lkout_shbg  <- log(0.00313)  ; label("First-order elimination rate constant of SHBG KOUT (1/h)")               # Table S2, final iv-oral model, KOUT = 0.00313 (0.00107-0.00519)
     lmtt_effect        <- log(13.7)     ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")       # Table S2, final iv-oral model, tau = 13.7 (3.17-24.2)
-    lri         <- log(0.232)    ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)")  # Table S2, final iv-oral model, R_I = 0.232 (0.109-0.355)
+    lslope_inhibition_shbg         <- log(0.232)    ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)")  # Table S2, final iv-oral model, R_I = 0.232 (0.109-0.355)
 
     # ------------------------------------------------------------------
     # Absolute oral bioavailability at the reference weight of 66 kg, and
@@ -188,7 +186,7 @@ Reinecke_2018_levonorgestrel_ivOral <- function() {
 
     # SHBG turnover parameters.
     mtt_effect        <- exp(lmtt_effect)
-    ri         <- exp(lri)
+    slope_inhibition_shbg         <- exp(lslope_inhibition_shbg)
     rbase_shbg <- exp(lrbase_shbg + etalrbase_shbg)
     kout_shbg  <- exp(lkout_shbg)
     kin_shbg   <- rbase_shbg * kout_shbg
@@ -211,7 +209,7 @@ Reinecke_2018_levonorgestrel_ivOral <- function() {
     fuLNG <- (1 / A3nM) * (-temp2 + sqrt(temp3))
 
     # Delayed linear inhibition of SHBG synthesis by levonorgestrel.
-    inh <- ri * effect
+    inh <- slope_inhibition_shbg * effect
 
     # ------------------------------------------------------------------
     # ODE system (Table S3a). Only unbound LNG leaves the central

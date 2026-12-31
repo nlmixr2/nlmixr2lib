@@ -86,9 +86,9 @@ Per-parameter origin (also recorded as in-file comments next to each
 | `exnb_mean`          | 1.35   | TH 23 (FREM mean) |
 | `b_pyr_*`, `a_pyr`   | TH 24-29 | Pyramidal item thresholds (b_1 = -1.57, b_2..b_5 increments) and slope |
 | `b_cer_*`, `a_cer`   | TH 30-35 | Cerebellar item |
-| `b_bs_*`,  `a_bs`    | TH 36-40 | Brainstem item (4 categories) |
+| `b_bs_*`,  `discrimination_brainstem`    | TH 36-40 | Brainstem item (4 categories) |
 | `b_sen_*`, `a_sen`   | TH 41-47 | Sensory item (6 categories) |
-| `b_bb_*`,  `a_bb`    | TH 48-53 | Bowel/Bladder item |
+| `b_bb_*`,  `discrimination_bowel_bladder`    | TH 48-53 | Bowel/Bladder item |
 | `b_vis_*`, `a_vis`   | TH 54-60 | Visual item (6 categories) |
 | `b_men_*`, `a_men`   | TH 61-65 | Mental item (4 categories) |
 | `b_amb_*`, `a_amb`   | TH 66-75 | Ambulation item (9 categories) |

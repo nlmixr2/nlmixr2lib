@@ -347,7 +347,7 @@ stopifnot(f_vitro < 0.1, f_mouse > 0.5)
   separately unless they are tied.
 * **F0 variability.** The in vitro natural-growth code applies the
   Clewe 2016 F0 variance (22.37, log scale) to the CFU cultures only; the
-  packaged model applies `etalf0` to every simulated culture. The other two
+  packaged model applies `etalrbase_fbugs` to every simulated culture. The other two
   models have OMEGA 0 on F0 and therefore no random effects.
 * **Rifampicin input.** The S2 NMcode places rifampicin in a fourth
   compartment dosed with the medium concentration at day 100 and a

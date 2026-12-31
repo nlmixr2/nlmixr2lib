@@ -22,7 +22,7 @@ Demin_2014_dapagliflozin <- function() {
     sep = " "
   )
   vignette <- "Demin_2014_sglt2_inhibitors"
-  paper_specific_parameters <- c("ksec", "lagabs", "kreab_renal")
+  paper_specific_parameters <- c("k_secretion_renal", "lagabs", "kreab_renal")
   units <- list(
     time = "h",
     dosing = "mg",
@@ -85,7 +85,7 @@ Demin_2014_dapagliflozin <- function() {
     lkdeg <- log(88.51); label("Plasma degradation rate constant kdeg (1/h)") # Suppl. Table 1: kdeg = 88.51 1/h, fitted (DBSolve code 88.51162)
     lq <- log(175); label("Plasma-peripheral exchange flow Qprf (L/h)") # Suppl. Table 1: Qprf = 175 L/h, fitted (DBSolve code 175.2201)
     lvp <- log(2050); label("Peripheral distribution volume Vdprf (L)") # Suppl. Table 1: Vdprf = 2050 L, fitted (DBSolve code 2045.249)
-    ksec <- fixed(0); label("Secretion rate constant from plasma to lumen ksec (1/h)") # Suppl. Table 1: ksec = 0 1/h, fixed (estimated to zero)
+    k_secretion_renal <- fixed(0); label("Secretion rate constant from plasma to lumen ksec (1/h)") # Suppl. Table 1: ksec = 0 1/h, fixed (estimated to zero)
     kreab_renal <- 2.8; label("Reabsorption rate constant from lumen to plasma kreab (1/h)") # Suppl. Table 1: kreab = 2.8 1/h, fitted (DBSolve code 2.836986)
 
     # ---- Dapagliflozin PD: SGLT1-6 inhibition IC50 (fixed in vitro values,
@@ -120,7 +120,7 @@ Demin_2014_dapagliflozin <- function() {
     rdeg <- kdeg * fu * central
     rpls_to_prf <- q * (fu * cp - cprf)
     rgfr <- gfr * fu * cp
-    rsec <- ksec * fu * central
+    rsec <- k_secretion_renal * fu * central
     rreab <- kreab_renal * kidney_lumen
     rurine <- q_urine * clum
 

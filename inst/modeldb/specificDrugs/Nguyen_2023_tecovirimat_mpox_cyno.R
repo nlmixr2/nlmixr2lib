@@ -34,7 +34,7 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
   vignette <- "Nguyen_2023_tecovirimat_mpox"
 
   paper_specific_compartments <- c("eclipse", "virus_ni", "virus_inoculum")
-  paper_specific_parameters <- c("lcinoc", "lpt0", "t0", "vinoc0", "f_virus_infectious")
+  paper_specific_parameters <- c("lcinoc", "lprod_virus_rbase_target", "vinoc0", "f_virus_infectious")
 
   units <- list(
     time = "day",
@@ -158,13 +158,13 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
 
     # Blood viral dynamics -- S1 Table and 'Assumptions on parameter values'.
     lreproduction_basic <- log(3.94); label("Within-host basic reproduction number R0 (unitless)") # S1 Table 'R0' = 3.94 (RSE 16.3%)
-    lpt0 <- log(2.5e8); label("Product p x T0 of production rate and target cells (copies/mL/day)") # S1 Table 'pT0 (copies/mL/day)' = 2.5 x 10^8 (RSE 95.4%)
+    lprod_virus_rbase_target <- log(2.5e8); label("Product p x T0 of production rate and target cells (copies/mL/day)") # S1 Table 'pT0 (copies/mL/day)' = 2.5 x 10^8 (RSE 95.4%)
     lkdeath_infected <- log(0.3); label("Loss rate of productively infected cells delta (1/day)") # S1 Table 'delta (cells/day)' = 0.3 (RSE 16.2%)
     f_virus_infectious <- 0.09; label("Proportion of produced virions that are infectious mu (fraction)") # S1 Table 'mu' = 0.09 (RSE 24.7%)
     lktr_eclipse <- fixed(log(4 / 3)); label("Eclipse-to-productive transition rate k (1/day)") # back-solved from the deposited predictions (S1 Data, Data E); the text states k = 4 per day, see vignette
     lkel_virus <- fixed(log(10)); label("Clearance rate of virions produced de novo c (1/day)") # Materials and methods 'Assumptions on parameter values': c fixed to 10 virions/day
     lcinoc <- fixed(log(20)); label("Clearance rate of inoculum virions cI (1/day)") # Materials and methods 'Assumptions on parameter values': ci fixed to 20 virions/day
-    t0 <- fixed(1e5); label("Target cells at infection T0 (cells/mL)") # Materials and methods 'Assumptions on parameter values': T0 fixed to 10^5 cells/mL
+    target0 <- fixed(1e5); label("Target cells at infection T0 (cells/mL)") # Materials and methods 'Assumptions on parameter values': T0 fixed to 10^5 cells/mL
     vinoc0 <- fixed(10^6.27152); label("Inoculum viral load at infection VS(0) (copies/mL)") # S1 Data, Data A and Data E: every predicted curve starts at 6.27152 log10 copies/mL
 
     # Inter-individual variability. Tecovirimat PK: S2 Table infected NHP
@@ -177,7 +177,7 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
     etalvc ~ 0.2209 # S2 Table infected NHP 'Vc/F' IIV = 47%; 0.47^2
     etalq ~ 0.5625 # S2 Table infected NHP 'Q/F' IIV = 75%; 0.75^2
     etalvp ~ 0.3025 # S2 Table infected NHP 'Vp/F' IIV = 55%; 0.55^2
-    etalpt0 ~ 2.6244 # S1 Table 'omega p' = 1.62; 1.62^2
+    etalprod_virus_rbase_target ~ 2.6244 # S1 Table 'omega p' = 1.62; 1.62^2
     etalkdeath_infected ~ 0.1681 # S1 Table 'omega delta' = 0.41; 0.41^2
     etalke0 ~ 0.5476 # S1 Table 'omega ke0' = 0.74; 0.74^2
 
@@ -209,13 +209,13 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
     # (Materials and methods, Equation 1 block); R0 carries no IIV, so beta
     # varies with p and delta.
     R0 <- exp(lreproduction_basic)
-    pt0 <- exp(lpt0 + etalpt0)
+    prod_virus_rbase_target <- exp(lprod_virus_rbase_target + etalprod_virus_rbase_target)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
     cinoc <- exp(lcinoc)
-    p <- pt0 / t0
-    beta <- R0 * kel_virus * kdeath_infected / (p * t0 * f_virus_infectious)
+    p <- prod_virus_rbase_target / target0
+    beta <- R0 * kel_virus * kdeath_infected / (p * target0 * f_virus_infectious)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
@@ -237,7 +237,7 @@ Nguyen_2023_tecovirimat_mpox_cyno <- function() {
     d/dt(virus) <- f_virus_infectious * p * (1 - eps) * infected - kel_virus * virus
     d/dt(virus_ni) <- (1 - f_virus_infectious) * p * (1 - eps) * infected - kel_virus * virus_ni
     d/dt(virus_inoculum) <- -cinoc * virus_inoculum - f_virus_infectious * beta * virus_inoculum * target
-    target(0) <- t0
+    target(0) <- target0
     virus_inoculum(0) <- vinoc0
 
     # Measured blood viral load: all three virion pools, in copies/mL.

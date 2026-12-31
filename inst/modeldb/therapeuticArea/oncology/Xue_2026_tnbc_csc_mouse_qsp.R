@@ -142,7 +142,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     "mhc_50_keffnk",
     "nk_50_keff",
     "nk_base",
-    "ntcr",
+    "n_symmetric_division_tcr",
     "n_costi_at",
     "n_il12_at",
     "n_il2_at",
@@ -905,7 +905,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     mhc_50_keffnk <- fixed(100); label("Half-maximal inhibitory threshold of MHC-I molecules for NK cell killing (molecules/um^2)")  # Data S1 (MHC_50_keffNK); Table S2 ('MHC 50,keffNK')
     nk_50_keff <- fixed(2); label("Half-maximal NK-to-tumour cell ratio for NK tumour killing (unitless)")  # Data S1 (NK_50_keff); Table S2
     nk_base <- fixed(1200000); label("Baseline NK cell count in blood vessel (cells)")  # Data S1 (NK_Base); Table S2
-    ntcr <- fixed(10); label("The symmetric division times caused by TCR activation (unitless)")  # Data S1 (NTCR); Table S2 ('N TCR')
+    n_symmetric_division_tcr <- fixed(10); label("The symmetric division times caused by TCR activation (unitless)")  # Data S1 (NTCR); Table S2 ('N TCR')
     n_costi_at <- fixed(5); label("Maximum T cell divisions contributed by CD28 co-stimulation (unitless)")  # Data S1 (N_Costi_aT); Table S2
     n_il12_at <- fixed(4); label("Maximum T cell divisions contributed by IL-12 signalling (unitless)")  # Data S1 (N_IL12_aT); Table S2
     n_il2_at <- fixed(8.5); label("Maximum T cell divisions contributed by IL-2 signalling (unitless)")  # Data S1 (N_IL2_aT); Table S2
@@ -1228,7 +1228,7 @@ Xue_2026_tnbc_csc_mouse_qsp <- function() {
     p_MHC_50_keffNK <- mhc_50_keffnk * u_molec_to_nmol * 1e10
     p_NK_50_keff <- nk_50_keff
     p_NK_Base <- nk_base
-    p_NTCR <- ntcr
+    p_NTCR <- n_symmetric_division_tcr
     p_N_Costi_aT <- n_costi_at
     p_N_IL12_aT <- n_il12_at
     p_N_IL2_aT <- n_il2_at

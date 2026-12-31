@@ -65,7 +65,7 @@ The same information is available programmatically via
 | `cov_crcl_cl_mpag` | 0.865 | Table 2, footnote e |
 | `lvc_mpag` (VCuMPAG/F) | 29.9 L | Table 2 |
 | `fu_mpag` | 0.18 (fixed) | Methods |
-| `lehcp` (%EHC / 100) | 0.0553 | Table 2; Eq 4 `%EHC = kGG / (kGG + ke0) * 100` |
+| `lf_ehc` (%EHC / 100) | 0.0553 | Table 2; Eq 4 `%EHC = kGG / (kGG + ke0) * 100` |
 | `lkehc` (kGB) | 3.708 1/h (fixed) | Methods; Figure 1 |
 | `dge` (DGB) | 0.5 h (fixed) | Methods; Figure 1 |
 | `tmeal1`, `tmeal2` | 4, 10 h after dose (fixed) | Methods, 'Study Design and Patients' (study 1) |

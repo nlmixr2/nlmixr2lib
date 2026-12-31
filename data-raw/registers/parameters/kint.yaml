@@ -47,5 +47,9 @@ former_names:
   now: kint_paclitaxel
   models: 1
   step: greek-letters
+- name: ke2
+  now: kint_ifn
+  models: 1
+  step: short-names
 gloss: canonical internalisation rate
 section: Paper-named mechanistic parameters

@@ -112,7 +112,7 @@ results depend on the number of bins.
 ```{r helpers}
 # Discretised status grid with n bins (midpoint rule), as in the model files.
 guoGrid <- function(n, loc_density_infected = 0.8, scale_density_infected = 0.2, scale_kernel_switch = 0.1, alphaLat = 0.001,
-                    pvir = 2000) {
+                    prod_virus = 2000) {
   h <- 1 / n
   x <- (seq_len(n) - 0.5) * h
   bn <- exp(-(x - loc_density_infected)^2 / (2 * scale_density_infected^2))
@@ -121,7 +121,7 @@ guoGrid <- function(n, loc_density_infected = 0.8, scale_density_infected = 0.2,
     (sqrt(2 * pi) * scale_kernel_switch)
   list(
     n = n, h = h, x = x, bw = bn / sum(bn), sw = sw, delta = rowSums(sw),
-    alpha = (1 + alphaLat) - alphaLat^x, prod = pvir / 10 * (11^x - 1)
+    alpha = (1 + alphaLat) - alphaLat^x, prod = prod_virus / 10 * (11^x - 1)
   )
 }
 
@@ -191,7 +191,7 @@ Every value is `fixed()` in the model files, because none was estimated.
 | `lkel_virus` (`d`) | `log(23)` 1/day | Table 1 (Rong and Perelson 2009b) |
 | `lk_cellfree` (`k2`) | `log(2.4e-8)` mL/copies/day | Table 1 (Rong and Perelson 2009b) |
 | `lkcell` (`k1`) | `log(2e-6)` mL/cells/day | Table 1 (Wang et al. 2017b) |
-| `lpvir` (`eta(1)`) | `log(2000)` copies/cell/day | Section 5.1, `eta(y) = 200 (11^y - 1)` |
+| `lprod_virus` (`eta(1)`) | `log(2000)` copies/cell/day | Section 5.1, `eta(y) = 200 (11^y - 1)` |
 | `kdeath_infected_latent` (`alpha(0)`) | 0.001 1/day | Section 5.1, `alpha(x) = 1.001 - 0.001^x` |
 | `loc_density_infected`, `scale_density_infected` | 0.8, 0.2 | Section 5.1, Eq. 11 |
 | `scale_kernel_switch` | 0.1 | Section 5.1, Eq. 12; Table 1 |

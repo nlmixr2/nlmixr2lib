@@ -5,7 +5,7 @@ Fauchet_2015_lopinavir_placental <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   paper_specific_compartments <- c("fetal", "amniotic")
-  paper_specific_parameters <- c("lk_central_fetal", "lkfla", "lkla")
+  paper_specific_parameters <- c("lk_fetal_amniotic")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -88,8 +88,8 @@ Fauchet_2015_lopinavir_placental <- function() {
     # ... did not modify the compartmental model for the mother' formulation (Fauchet
     # 2015 Methods 'MFLA model' paragraph; Appendix differential system A(1)-A(4)).
     lk_central_fetal <- log(0.035);        label("Maternal-to-fetal transfer rate constant (1/h)")        # Table 4 row 'K_1F' = 0.035 /h
-    lkfla<- log(0.289);        label("Fetal-to-amniotic-liquid transfer rate constant (1/h)") # Table 4 row 'K_FLA' = 0.289 /h
-    lkla <- log(0.453);        label("Amniotic-liquid elimination rate constant (1/h)")       # Table 4 row 'K_LA' = 0.453 /h
+    lk_fetal_amniotic<- log(0.289);        label("Fetal-to-amniotic-liquid transfer rate constant (1/h)") # Table 4 row 'K_FLA' = 0.289 /h
+    lkel_amniotic <- log(0.453);        label("Amniotic-liquid elimination rate constant (1/h)")       # Table 4 row 'K_LA' = 0.453 /h
 
     # Pregnancy effect on apparent maternal CL. Encoded as a power-of-factor multiplier
     # (CL_pregnant / CL_nonpregnant = cov_preg_cl^PREG = 1.39 at PREG=1) so the published
@@ -123,8 +123,8 @@ Fauchet_2015_lopinavir_placental <- function() {
 
     # Paper-mechanistic transfer rate constants.
     k_central_fetal <- exp(lk_central_fetal + etalk_central_fetal)
-    kfla<- exp(lkfla)
-    kla <- exp(lkla)
+    k_fetal_amniotic<- exp(lk_fetal_amniotic)
+    kel_amniotic <- exp(lkel_amniotic)
 
     # ODE system. Maternal central is in mg; fetal and amniotic states carry
     # concentration (mg/L) so K_1F * Cc has units (1/h) * (mg/L) = mg/L/h, consistent
@@ -133,8 +133,8 @@ Fauchet_2015_lopinavir_placental <- function() {
     d/dt(depot)    <- -ka * depot
     d/dt(central)  <-  ka * depot - kel * central
     Cc             <-  central / vc
-    d/dt(fetal)    <-  k_central_fetal * Cc    - kfla * fetal
-    d/dt(amniotic) <-  kfla * fetal - kla  * amniotic
+    d/dt(fetal)    <-  k_central_fetal * Cc    - k_fetal_amniotic * fetal
+    d/dt(amniotic) <-  k_fetal_amniotic * fetal - kel_amniotic  * amniotic
 
     Cfetal    <- fetal
     Camniotic <- amniotic

@@ -40,11 +40,10 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     "k3_brain",
     "k_circ",
     "k_sr_tsh",
-    "k_f4",
     "bmi_m_ref",
     "bmi_f_ref",
-    "vb_a",
-    "vb_n",
+    "coef_blood_volume",
+    "pow_blood_volume",
     "dial_t4_sec",
     "dial_t4_exc",
     "dial_t3_sec",
@@ -346,7 +345,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     k_sr_tsh       <- 3.094711690204   ; label("Midpoint brain T3 lag for TSH secretion suppression K_SR_TSH (umol)")    # Table 1 K_SR_TSH = 3.1 (25.6% CV); thyrosim_odes.jl p[50]
     hill_circ      <- 5.674773816316   ; label("Hill exponent for circadian TSH oscillation amplitude n (unitless)")     # Table 1 n = 5.68 (10.1% CV); thyrosim_odes.jl p[51] = 5.6748
     hill_sr_tsh    <- 6.290803221796   ; label("Hill exponent for TSH secretion suppression m (unitless)")               # Table 1 m = 6.29 (40.3% CV); thyrosim_odes.jl p[52]
-    k_f4           <- 8.498343729591   ; label("Midpoint brain T3 for brain T4-to-T3 conversion f4 K_f4 (umol)")         # Table 1 K_f4 = 8.5 (53.3% CV); thyrosim_odes.jl p[53]
+    ic50_t3_t4_conversion_brain           <- 8.498343729591   ; label("Midpoint brain T3 for brain T4-to-T3 conversion f4 K_f4 (umol)")         # Table 1 K_f4 = 8.5 (53.3% CV); thyrosim_odes.jl p[53]
     hill_f4        <- 14.36664496926   ; label("Hill exponent for brain T4-to-T3 conversion f4 l (unitless)")            # Table 1 l = 14.4 (7.07% CV); thyrosim_odes.jl p[54]
 
     # New p-THYROSIM anthropometric reference and male clearance parameters (Table 1 rows 13-17; Eqs 5, 7)
@@ -366,8 +365,8 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     vmax_tsh       <- fixed(0.226)      ; label("TSH saturable degradation Vmax; corrected from Ref 31 Eq 4 (mU/h)")     # Methods 'Parameter Estimation Criterion' VmaxTSH = 0.226; thyrosim_odes.jl p[35]
 
     # Blood volume submodel constants fitted to Feldschuh & Enson 1977 (Methods Eq 2)
-    vb_a           <- fixed(1269.75706) ; label("Blood volume power-law prefactor a; Eq 2 prints 1.27 L/kg (mL/kg)")     # Methods Eq 2 a = 1.27 (L); thyrosim_odes.jl L385 a = 1.26975706e3 (mL/kg)
-    vb_n           <- fixed(0.372981228); label("Blood volume power-law exponent n (unitless)")                          # Methods Eq 2 n = 0.373; thyrosim_odes.jl L385 n = 3.72981228e-1
+    coef_blood_volume           <- fixed(1269.75706) ; label("Blood volume power-law prefactor a; Eq 2 prints 1.27 L/kg (mL/kg)")     # Methods Eq 2 a = 1.27 (L); thyrosim_odes.jl L385 a = 1.26975706e3 (mL/kg)
+    pow_blood_volume           <- fixed(0.372981228); label("Blood volume power-law exponent n (unitless)")                          # Methods Eq 2 n = 0.373; thyrosim_odes.jl L385 n = 3.72981228e-1
     cov_wt_k05       <- fixed(0.75)       ; label("Allometric body-weight exponent on T3 clearance k05 (unitless)")        # Methods Eq 7 exponent 3/4; thyrosim_odes.jl p[76]=p[77]=0.75
 
     # Residual thyroid function and gut excretion dials (thyrosim_odes.jl p[57:60])
@@ -451,7 +450,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     ibw <- SEXF * (145.8 - 182.7 * h_m + 79.55 * h_m^2) +
       sex_male * (176.3 - 220.6 * h_m + 93.5 * h_m^2)
     diw       <- (WT - ibw) / ibw * 100
-    vb_per_kg <- vb_a * (100 + diw)^(vb_n - 1)
+    vb_per_kg <- coef_blood_volume * (100 + diw)^(pow_blood_volume - 1)
     vb        <- vb_per_kg * WT / 1000
     vp_pred   <- vb * (1 - hem)
 
@@ -462,12 +461,12 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     iw_m_ref   <- 176.3 - 220.6 * h_m_ref + 93.5 * h_m_ref^2
     w_m_ref_vp <- ref_bmi * h_m_ref^2
     diw_m_ref  <- (w_m_ref_vp - iw_m_ref) / iw_m_ref * 100
-    vp_m_ref   <- (vb_a * (100 + diw_m_ref)^(vb_n - 1) * w_m_ref_vp / 1000) * (1 - 0.45)
+    vp_m_ref   <- (coef_blood_volume * (100 + diw_m_ref)^(pow_blood_volume - 1) * w_m_ref_vp / 1000) * (1 - 0.45)
 
     iw_f_ref   <- 145.8 - 182.7 * h_f_ref + 79.55 * h_f_ref^2
     w_f_ref_vp <- ref_bmi * h_f_ref^2
     diw_f_ref  <- (w_f_ref_vp - iw_f_ref) / iw_f_ref * 100
-    vp_f_ref   <- (vb_a * (100 + diw_f_ref)^(vb_n - 1) * w_f_ref_vp / 1000) * (1 - 0.40)
+    vp_f_ref   <- (coef_blood_volume * (100 + diw_f_ref)^(pow_blood_volume - 1) * w_f_ref_vp / 1000) * (1 - 0.40)
 
     vp_ref              <- (vp_m_ref + vp_f_ref) / 2
     plasma_volume_ratio <- vp_pred / vp_ref
@@ -507,7 +506,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
       (k_sr_tsh^hill_sr_tsh / (k_sr_tsh^hill_sr_tsh + t3b_lag_pos^hill_sr_tsh))
     f_deg_tsh <- k_deg_tsh_hypo + vmax_tsh / (k50_tsh + q7)
     f_lag     <- k_lag_hypo + 2 * t3b_pos^11 / (km_lag_brain_t3^11 + t3b_pos^11)
-    f4_brain  <- k3_brain * (1 + 5 * k_f4^hill_f4 / (k_f4^hill_f4 + t3b_pos^hill_f4))
+    f4_brain  <- k3_brain * (1 + 5 * ic50_t3_t4_conversion_brain^hill_f4 / (ic50_t3_t4_conversion_brain^hill_f4 + t3b_pos^hill_f4))
     nl_d1_fast <- vmax_d1_fast / (km_d1_fast + q2)
     k_delay    <- 5 / tdelay_tsh_secretion
 

@@ -70,7 +70,7 @@ three locations below. "ESM" is the deposited NONMEM control stream.
 
 | Model element | Source location |
 |---|---|
-| `lcl_nonrenal`, `fsec`, the eleven `lkp_*` | Table 1, columns "Model estimate log-scale (+/- SE)" and "Model estimate normal scale (RSE)" |
+| `lcl_nonrenal`, `ratio_cl_secretion_filtration`, the eleven `lkp_*` | Table 1, columns "Model estimate log-scale (+/- SE)" and "Model estimate normal scale (RSE)" |
 | `etalcl`, `etalkp` | ESM `$OMEGA` 0.316 and 0.306; cross-checked against Table 1 rows "IIV CL (CV %)" = 56 and "IIV Kp (CV %)" = 55 |
 | `expSd` | ESM `$SIGMA` 0.112; `sqrt(0.112)` = 0.3347, Table 1 "Proportional residual error (%)" = 33 |
 | `fu` = 0.65 | Methods ("fu = 0.65"); ESM `$PK` `FUP = 0.65` |

@@ -579,5 +579,21 @@ former_names:
   now: fu_enterocyte
   models: 3
   step: grandfathered-list
+- name: fp
+  now: fu_plasma
+  models: 1
+  step: short-names
+- name: fwp
+  now: fu_plasma_ramiprilat
+  models: 1
+  step: short-names
+- name: lfuA
+  now: lfu_plasma_decaying
+  models: 1
+  step: short-names
+- name: lfuB
+  now: lfu_plasma_asymptote
+  models: 1
+  step: short-names
 gloss: canonical fraction unbound in plasma
 section: Paper-named mechanistic parameters

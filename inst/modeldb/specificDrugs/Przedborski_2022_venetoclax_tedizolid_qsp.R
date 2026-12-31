@@ -111,24 +111,21 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     "casp3_0",
     "khalf_myc_mcl1",
     "khalf_myc_bcl2",
-    "n2",
-    "K3",
-    "K4",
+    "khalf_myc_bim_inhibition",
+    "khalf_myc_bcl2_inhibition",
     "khalf_myc_bim",
-    "K6",
-    "n6",
-    "K7",
-    "K8",
-    "K9",
-    "n9",
+    "khalf_myc_bax",
+    "khalf_myc_bak",
+    "khalf_chop_mcl1",
+    "khalf_chop_bcl2",
     "khalf_chop_bim",
-    "K11",
+    "khalf_chop_bax",
     "khalf_chop_bak",
     "khalf_ven_bax",
     "khalf_bcl2_proliferation",
-    "K15",
-    "K16",
-    "K17",
+    "khalf_cmyc_proliferation",
+    "khalf_tedizolid_proliferation",
+    "khalf_casp3_death",
     "init_mcl1",
     "init_bcl2",
     "init_bim",
@@ -350,7 +347,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Combination weight for venetoclax on c-Myc production, w_111; taken from Przedborski 2021 (unitless)") # Table D: 1.039e-4; TFPars(15)
     w_121 <- fixed(2.423171)
     label("Combination weight for tedizolid on c-Myc production, w_121; taken from Przedborski 2021 (unitless)") # Table D: 2.423; TFPars(16)
-    q_14 <- fixed(208.89961)
+    interaction_venetoclax_tedizolid_cmyc_decay <- fixed(208.89961)
     label("Combination cooperativity for c-Myc destabilization, q_14; taken from Przedborski 2021 (unitless)") # Table D: 208.90; TFPars(17)
     tdelay_venetoclax_cmyc <- fixed(0.863131 * 12)
     label("Time delay for venetoclax-induced c-Myc production, tau_111; taken from Przedborski 2021 (h)") # Table D: 10.36 h; TFPars(18)*12 = 10.3576 h
@@ -379,7 +376,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Half-saturation constant for tedizolid-accelerated Chop decay, K_224; normalized to ted_ref, taken from Przedborski 2021 (unitless)") # Table D: 8.772 [tedizolid]_0; TFPars(29)
     n_224 <- fixed(0.634600)
     label("Hill coefficient for tedizolid-accelerated Chop decay, n_224; taken from Przedborski 2021 (unitless)") # Table D: 0.6346; TFPars(30)
-    q_21 <- fixed(113.76057)
+    interaction_venetoclax_tedizolid_chop_production <- fixed(113.76057)
     label("Combination cooperativity for Chop production, q_21; taken from Przedborski 2021 (unitless)") # Table D: 113.76; TFPars(32)
     tdelay_tedizolid_chop_decay <- fixed(0.499996 * 12)
     label("Time delay for tedizolid-accelerated Chop decay, tau_224; taken from Przedborski 2021 (h)") # Table D: 6.00 h; TFPars(20)*12 = 6.0000 h
@@ -507,41 +504,41 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Hill coefficient for c-Myc upregulation of Mcl-1, n1 (unitless)") # Table G: 3.44; myPars(29)
     khalf_myc_bcl2 <- 0.014757110602751
     label("Half-saturation constant for c-Myc upregulation of Bcl-2, K2; normalized to untreated c-Myc (unitless)") # Table G: 0.0148 [c-Myc]_0; myPars(51)
-    n2 <- 1.019986323110426
+    hill_cmyc_bcl2 <- 1.019986323110426
     label("Hill coefficient for c-Myc upregulation of Bcl-2, n2 (unitless)") # Table G: 1.02; myPars(50)
-    K3 <- 0.140738806893586
+    khalf_myc_bim_inhibition <- 0.140738806893586
     label("Half-saturation constant for c-Myc inhibition of Bim, K3; normalized to untreated c-Myc (unitless)") # Table G: 0.141 [c-Myc]_0; myPars(49)
-    n3 <- 1.702891500541281
+    hill_cmyc_bim_inhibition <- 1.702891500541281
     label("Hill coefficient for c-Myc inhibition of Bim, n3 (unitless)") # Table G: 1.70; myPars(48)
-    K4 <- 3.151231128658153
+    khalf_myc_bcl2_inhibition <- 3.151231128658153
     label("Half-saturation constant for c-Myc inhibition of Bcl-2, K4; normalized to untreated c-Myc (unitless)") # Table G: 3.15 [c-Myc]_0; myPars(15)
-    n4 <- 8.080797703919686
+    hill_cmyc_bcl2_inhibition <- 8.080797703919686
     label("Hill coefficient for c-Myc inhibition of Bcl-2, n4 (unitless)") # Table G: 8.08; myPars(30)
     khalf_myc_bim <- 0.602022914394669
     label("Half-saturation constant for c-Myc upregulation of Bim, K5; normalized to untreated c-Myc (unitless)") # Table G: 0.602 [c-Myc]_0; myPars(16)
     hill_cmyc_bim <- 2.721147803974464
     label("Hill coefficient for c-Myc upregulation of Bim, n5 (unitless)") # Table G: 2.72; myPars(33)
-    K6 <- 3.520635994758134
+    khalf_myc_bax <- 3.520635994758134
     label("Half-saturation constant for c-Myc upregulation of Bax, K6; normalized to untreated c-Myc (unitless)") # Table G: 3.52 [c-Myc]_0; myPars(17)
-    n6 <- 2.377366569413438
+    hill_cmyc_bax <- 2.377366569413438
     label("Hill coefficient for c-Myc upregulation of Bax, n6 (unitless)") # Table G: 2.38; myPars(35)
-    K7 <- 1.440200545088872
+    khalf_myc_bak <- 1.440200545088872
     label("Half-saturation constant for c-Myc upregulation of Bak, K7; normalized to untreated c-Myc (unitless)") # Table G: 1.44 [c-Myc]_0; myPars(18)
     hill_cmyc_bak <- 6.817649060433075
     label("Hill coefficient for c-Myc upregulation of Bak, n7 (unitless)") # Table G: 6.82; myPars(37)
-    K8 <- 2.002345966157941
+    khalf_chop_mcl1 <- 2.002345966157941
     label("Half-saturation constant for Chop inhibition of Mcl-1, K8; normalized to untreated Chop (unitless)") # Table G: 2.00 [Chop]_0; myPars(41)
     hill_chop_mcl1 <- 2.727210293394596
     label("Hill coefficient for Chop inhibition of Mcl-1, n8 (unitless)") # Table G: 2.73; myPars(42)
-    K9 <- 20.192519980890044
+    khalf_chop_bcl2 <- 20.192519980890044
     label("Half-saturation constant for Chop inhibition of Bcl-2, K9; normalized to untreated Chop (unitless)") # Table G: 20.2 [Chop]_0; myPars(19)
-    n9 <- 10.536611750584026
+    hill_chop_bcl2 <- 10.536611750584026
     label("Hill coefficient for Chop inhibition of Bcl-2, n9 (unitless)") # Table G: 10.5; myPars(31)
     khalf_chop_bim <- 14.705005047381947
     label("Half-saturation constant for Chop upregulation of Bim, K10; normalized to untreated Chop (unitless)") # Table G: 14.7 [Chop]_0; myPars(20)
     hill_chop_bim <- 3.706640794850193
     label("Hill coefficient for Chop upregulation of Bim, n10 (unitless)") # Table G: 3.71; myPars(32)
-    K11 <- 25.637206631177463
+    khalf_chop_bax <- 25.637206631177463
     label("Half-saturation constant for Chop upregulation of Bax, K11; normalized to untreated Chop (unitless)") # Table G: 25.6 [Chop]_0; myPars(21)
     hill_chop_bax <- 3.922800957032131
     label("Hill coefficient for Chop upregulation of Bax, n11 (unitless)") # Table G: 3.92; myPars(34)
@@ -564,17 +561,17 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Hill coefficient for Bcl-2 proliferation term, n14 (unitless)") # Table G: 6.70; myPars(44)
     kgrow_cmyc <- 1.726707485864304 / 12
     label("c-Myc-dependent cellular proliferation rate, lambda_cMyc (1/h)") # Table G: 0.144 /h; myPars(25)/12
-    K15 <- 10.993215713647745
+    khalf_cmyc_proliferation <- 10.993215713647745
     label("Half-saturation constant for c-Myc proliferation term, K15; normalized to untreated c-Myc (unitless)") # Table G: 11.0 [c-Myc]_0; myPars(39)
     hill_cmyc_proliferation <- 3.484730980617899
     label("Hill coefficient for c-Myc proliferation term, n15 (unitless)") # Table G: 3.48; myPars(45)
-    K16 <- 3.721176559333263
+    khalf_tedizolid_proliferation <- 3.721176559333263
     label("Half-saturation constant for tedizolid inhibition of proliferation, K16; normalized to ted_ref (unitless)") # Table G: 3.72 [Ted]_0; myPars(46)
     hill_tedizolid_proliferation <- 1.025447266055947
     label("Hill coefficient for tedizolid inhibition of proliferation, n16 (unitless)") # Table G: 1.03; myPars(47)
     kdeath_casp3 <- 1.638885619999066 / 12
     label("Maximum Caspase-3-dependent cell death rate, Omega_Casp3 (1/h)") # Table G: 0.137 /h; myPars(27)/12
-    K17 <- 0.521150510527861
+    khalf_casp3_death <- 0.521150510527861
     label("Half-saturation Casp-3* fraction for cell death, K17 (unitless)") # Table G: 0.521; myPars(40)
     hill_casp3_death <- 2.271195899462174
     label("Hill coefficient for Casp-3*-dependent cell death, n17 (unitless)") # Table G: 2.27; myPars(43)
@@ -658,17 +655,17 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     # Transcription-factor-dependent maximal production rates from uncoupled
     # QSS at [c-Myc] = [Chop] = 1 (S1 Text Eq. B.1; Make_manuscript_plots.m
     # lines 363-393).
-    k_mcl1 <- (d_mcl1 * mcl1_0 - k0_mcl1) * (1 + khalf_myc_mcl1^hill_cmyc_mcl1) * (1 + 1 / K8^hill_chop_mcl1)
-    k_bcl2 <- (d_bcl2 * bcl2_0 - k0_bcl2) * (1 + 1 / K4^n4) * (1 + 1 / K9^n9) * (1 + khalf_myc_bcl2^n2)
+    k_mcl1 <- (d_mcl1 * mcl1_0 - k0_mcl1) * (1 + khalf_myc_mcl1^hill_cmyc_mcl1) * (1 + 1 / khalf_chop_mcl1^hill_chop_mcl1)
+    k_bcl2 <- (d_bcl2 * bcl2_0 - k0_bcl2) * (1 + 1 / khalf_myc_bcl2_inhibition^hill_cmyc_bcl2_inhibition) * (1 + 1 / khalf_chop_bcl2^hill_chop_bcl2) * (1 + khalf_myc_bcl2^hill_cmyc_bcl2)
     k_bim <- (d_bim * bim_0 - k0_bim) / (
-      (1 - 1 / (khalf_myc_bim^hill_cmyc_bim + 1)) * (1 / (khalf_chop_bim^hill_chop_bim + 1)) / (1 + (1 / K3)^n3) + 1 / (khalf_myc_bim^hill_cmyc_bim + 1)
+      (1 - 1 / (khalf_myc_bim^hill_cmyc_bim + 1)) * (1 / (khalf_chop_bim^hill_chop_bim + 1)) / (1 + (1 / khalf_myc_bim_inhibition)^hill_cmyc_bim_inhibition) + 1 / (khalf_myc_bim^hill_cmyc_bim + 1)
     )
     k_bax <- (d_bax * bax_0 - k0_bax) *
-      (1 + 1 / K11^hill_chop_bax + 1 / K6^n6 + 1 / (K11^hill_chop_bax * K6^n6)) /
-      (1 / K11^hill_chop_bax + 1 / K6^n6 + 1 / (K11^hill_chop_bax * K6^n6))
+      (1 + 1 / khalf_chop_bax^hill_chop_bax + 1 / khalf_myc_bax^hill_cmyc_bax + 1 / (khalf_chop_bax^hill_chop_bax * khalf_myc_bax^hill_cmyc_bax)) /
+      (1 / khalf_chop_bax^hill_chop_bax + 1 / khalf_myc_bax^hill_cmyc_bax + 1 / (khalf_chop_bax^hill_chop_bax * khalf_myc_bax^hill_cmyc_bax))
     k_bak <- (d_bak * bak_0 - k0_bak) *
-      (1 + 1 / khalf_chop_bak^hill_chop_bak + 1 / K7^hill_cmyc_bak + 1 / (khalf_chop_bak^hill_chop_bak * K7^hill_cmyc_bak)) /
-      (1 / khalf_chop_bak^hill_chop_bak + 1 / K7^hill_cmyc_bak + 1 / (khalf_chop_bak^hill_chop_bak * K7^hill_cmyc_bak))
+      (1 + 1 / khalf_chop_bak^hill_chop_bak + 1 / khalf_myc_bak^hill_cmyc_bak + 1 / (khalf_chop_bak^hill_chop_bak * khalf_myc_bak^hill_cmyc_bak)) /
+      (1 / khalf_chop_bak^hill_chop_bak + 1 / khalf_myc_bak^hill_cmyc_bak + 1 / (khalf_chop_bak^hill_chop_bak * khalf_myc_bak^hill_cmyc_bak))
 
     # -------------------------------------------------------------------------
     # 2. Intracellular drug exposures and discrete delays (S1 Text Section A.1)
@@ -702,12 +699,12 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
 
     rg1_myc_ven <- (ven_norm_total / K_114)^n_114
     rg1_myc_ted <- (ted_norm / K_124)^n_124
-    c_myc_g1 <- rg1_myc_ven + rg1_myc_ted + q_14 * rg1_myc_ven * rg1_myc_ted
+    c_myc_g1 <- rg1_myc_ven + rg1_myc_ted + interaction_venetoclax_tedizolid_cmyc_decay * rg1_myc_ven * rg1_myc_ted
 
     # Chop extended Hill arguments (S1 Text Eqs. A.6-A.9)
     rf1_chop_ven <- (ven_norm_total / K_211)^n_211
     rf1_chop_ted <- (ted_lag_221 / K_221)^n_221
-    c_chop_f1 <- rf1_chop_ven + rf1_chop_ted + q_21 * rf1_chop_ven * rf1_chop_ted
+    c_chop_f1 <- rf1_chop_ven + rf1_chop_ted + interaction_venetoclax_tedizolid_chop_production * rf1_chop_ven * rf1_chop_ted
 
     rg1_chop_ven <- (ven_norm_total / K_214)^n_214
     rg1_chop_ted <- (ted_lag_224 / K_224)^n_224
@@ -722,14 +719,14 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     #    integratingfunction_combination_ABT_Ted_no_feedback.m)
     # -------------------------------------------------------------------------
     # (1) Free Mcl-1 (Eq. A.18)
-    d/dt(mcl1) <- k_mcl1 * cm^hill_cmyc_mcl1 / (khalf_myc_mcl1^hill_cmyc_mcl1 + cm^hill_cmyc_mcl1) / (1 + (ch / K8)^hill_chop_mcl1) + k0_mcl1 -
+    d/dt(mcl1) <- k_mcl1 * cm^hill_cmyc_mcl1 / (khalf_myc_mcl1^hill_cmyc_mcl1 + cm^hill_cmyc_mcl1) / (1 + (ch / khalf_chop_mcl1)^hill_chop_mcl1) + k0_mcl1 -
       kf_mcl1_bim * mcl1 * bim + kr_mcl1_bim * mcl1_bim -
       kf_mcl1_bax * mcl1 * abax + kr_mcl1_bax * mcl1_abax -
       kf_mcl1_bak * mcl1 * abak + kr_mcl1_bak * mcl1_abak -
       k_cleavage_bcl2_mcl1 * mcl1 * acasp3 - d_mcl1 * mcl1
 
     # (2) Free Bcl-2 (Eq. A.19)
-    d/dt(bcl2) <- k_bcl2 * cm^n2 / (khalf_myc_bcl2^n2 + cm^n2) / (1 + (cm / K4)^n4) / (1 + (ch / K9)^n9) +
+    d/dt(bcl2) <- k_bcl2 * cm^hill_cmyc_bcl2 / (khalf_myc_bcl2^hill_cmyc_bcl2 + cm^hill_cmyc_bcl2) / (1 + (cm / khalf_myc_bcl2_inhibition)^hill_cmyc_bcl2_inhibition) / (1 + (ch / khalf_chop_bcl2)^hill_chop_bcl2) +
       k0_bcl2 -
       kf_bcl2_bim * bcl2 * bim + kr_bcl2_bim * bcl2_bim -
       kf_bcl2_bax * bcl2 * abax + kr_bcl2_bax * bcl2_abax -
@@ -739,7 +736,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
 
     # (3) Free Bim (Eq. A.20)
     h_myc_bim <- cm^hill_cmyc_bim / (khalf_myc_bim^hill_cmyc_bim + cm^hill_cmyc_bim)
-    d/dt(bim) <- k_bim * ((1 - h_myc_bim) * ch^hill_chop_bim / (khalf_chop_bim^hill_chop_bim + ch^hill_chop_bim) / (1 + (cm / K3)^n3) + h_myc_bim) +
+    d/dt(bim) <- k_bim * ((1 - h_myc_bim) * ch^hill_chop_bim / (khalf_chop_bim^hill_chop_bim + ch^hill_chop_bim) / (1 + (cm / khalf_myc_bim_inhibition)^hill_cmyc_bim_inhibition) + h_myc_bim) +
       k0_bim - d_bim * bim -
       kf_mcl1_bim * mcl1 * bim + kr_mcl1_bim * mcl1_bim -
       kf_bcl2_bim * bcl2 * bim + kr_bcl2_bim * bcl2_bim -
@@ -747,12 +744,12 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
       kf_bak_bim * bak * bim + (kr_bak_bim + kcat_bak_bim) * bim_bak
 
     # (4) Free inactive Bax (Eq. A.21)
-    bax_tf <- (ch / K11)^hill_chop_bax + (cm / K6)^n6 + (ch / K11)^hill_chop_bax * (cm / K6)^n6
+    bax_tf <- (ch / khalf_chop_bax)^hill_chop_bax + (cm / khalf_myc_bax)^hill_cmyc_bax + (ch / khalf_chop_bax)^hill_chop_bax * (cm / khalf_myc_bax)^hill_cmyc_bax
     d/dt(bax) <- k_bax * bax_tf / (1 + bax_tf) / (1 + (ven_norm_total / khalf_ven_bax)^hill_venetoclax_bax) + k0_bax -
       d_bax * bax - kf_bax_bim * bim * bax + kr_bax_bim * bim_bax
 
     # (5) Free inactive Bak (Eq. A.22)
-    bak_tf <- (ch / khalf_chop_bak)^hill_chop_bak + (cm / K7)^hill_cmyc_bak + (ch / khalf_chop_bak)^hill_chop_bak * (cm / K7)^hill_cmyc_bak
+    bak_tf <- (ch / khalf_chop_bak)^hill_chop_bak + (cm / khalf_myc_bak)^hill_cmyc_bak + (ch / khalf_chop_bak)^hill_chop_bak * (cm / khalf_myc_bak)^hill_cmyc_bak
     d/dt(bak) <- k_bak * bak_tf / (1 + bak_tf) + k0_bak -
       d_bak * bak - kf_bak_bim * bim * bak + kr_bak_bim * bim_bak
 
@@ -835,9 +832,9 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     r_prolif <- (
       kgrow_basal +
         kgrow_bcl2 * bcl2_rel^hill_bcl2_proliferation / (khalf_bcl2_proliferation^hill_bcl2_proliferation + bcl2_rel^hill_bcl2_proliferation) +
-        kgrow_cmyc * cm^hill_cmyc_proliferation / (K15^hill_cmyc_proliferation + cm^hill_cmyc_proliferation)
-    ) / (1 + (ted_norm / K16)^hill_tedizolid_proliferation)
-    r_death <- kdeath_casp3 * acasp3_frac^hill_casp3_death / (K17^hill_casp3_death + acasp3_frac^hill_casp3_death)
+        kgrow_cmyc * cm^hill_cmyc_proliferation / (khalf_cmyc_proliferation^hill_cmyc_proliferation + cm^hill_cmyc_proliferation)
+    ) / (1 + (ted_norm / khalf_tedizolid_proliferation)^hill_tedizolid_proliferation)
+    r_death <- kdeath_casp3 * acasp3_frac^hill_casp3_death / (khalf_casp3_death^hill_casp3_death + acasp3_frac^hill_casp3_death)
 
     d/dt(live_cells) <- (r_prolif - r_death) * live_cells
     d/dt(dead_cells) <- r_death * live_cells

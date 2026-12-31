@@ -172,7 +172,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lfconv_iso", "lfconv_pho", "lfia", "ldur_stress")
+  paper_specific_parameters <- c("lfconv_iso", "lfconv_pho", "ldur_stress")
 
   ini({
     # Structure: Yu 2026 Eqs. 1-14 and the NONMEM control streams in the
@@ -214,7 +214,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     # ---- Intra-articular dosing (Table 2) ----
     lkf_ia_pho <- fixed(log(30)); label("Formation rate constant of DEX from DEX sodium phosphate in the joint kf,j_PHO (1/h)") # Table 2: 30 FIX
     lka_ia <- log(4.94); label("Absorption rate constant of DEX from the joint ka,j_DEX (1/h)") # Table 2: 4.94 (RSE 6.9%)
-    lfia <- fixed(log(1)); label("Bioavailability of DEX from the joint Fj_DEX (fraction)") # Table 2: 100% FIX
+    lfdepot_intraarticular <- fixed(log(1)); label("Bioavailability of DEX from the joint Fj_DEX (fraction)") # Table 2: 100% FIX
 
     # ---- Cortisol: circadian baseline and adrenal suppression (Table 3) ----
     lrbase_cortisol <- log(47); label("Cortisol mesor Rm2, studies other than Ekstrand 2015 (ng/mL)") # Table 3: Rm2 = 47 ng/mL (RSE 1.7%)
@@ -272,7 +272,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     ka_im <- exp(lka_im)
     kf_ia_pho <- exp(lkf_ia_pho)
     ka_ia <- exp(lka_ia)
-    fia <- exp(lfia)
+    fdepot_intraarticular <- exp(lfdepot_intraarticular)
 
     # Plasma DEX concentration (ng/mL = ug/L). The NONMEM code integrates the
     # plasma concentration with the blood equation divided by Vp * Rb, so the
@@ -298,7 +298,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     input_iv_im <- kf_iso * fconv_iso * blood_iso * mw_dex / mw_iso +
       kf_pho * fconv_pho * blood_pho * mw_dex / mw_pho +
       ka_im * depot_im
-    input_ia <- fia * ka_ia * joint
+    input_ia <- fdepot_intraarticular * ka_ia * joint
 
     # Prodrugs in blood after IV or IM dosing (Eqs. 1 and 3)
     d/dt(blood_iso) <- ka_im_iso * depot_im_iso - kf_iso * blood_iso

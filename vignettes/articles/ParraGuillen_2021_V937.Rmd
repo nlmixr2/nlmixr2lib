@@ -70,12 +70,12 @@ entry. The table collects the structural equations and key parameters.
 | `kinfect` (infectivity) | 0.489e-8 1/TCID50/h | Table 2 (fixed in vivo, converted to 1/day) |
 | `kdeath_infected` in vitro | 55 1/h (SK-Mel-28, RD-ICAM-1); 332 1/h (ME4405) | Table 2 |
 | `kdeath_infected` in vivo | 0.17 1/day (54.6% CV) | Table 2 |
-| `kvir` in vivo | 232 1/day (t1/2 ~ 4.3 min) | Table 2 |
-| `q_tumor` / `v_serum` / `fvas` | 144 mL/day / 0.974 mL / 0.07 | Table 2 (fixed, literature) |
-| `rf` (retention factor) | 623 | Table 2 |
+| `kel_virus` in vivo | 232 1/day (t1/2 ~ 4.3 min) | Table 2 |
+| `q_tumor` / `v_serum` / `f_vascular_tumor` | 144 mL/day / 0.974 mL / 0.07 | Table 2 (fixed, literature) |
+| `kp_tumor` (retention factor) | 623 | Table 2 |
 | `ratio` / `rnavol` | 170 copies/TCID50 / 1580 | Table 2 |
 | `kgrow_net_tumour` (growth) | 0.0601 1/day (primary); 0.129 (secondary) | Table 2 |
-| `tc0` (baseline tumour) | 256 mm3 (62.5% CV; primary); 148 (secondary) | Table 2 |
+| `rbase_tumor_size` (baseline tumour) | 256 mm3 (62.5% CV; primary); 148 (secondary) | Table 2 |
 | `moi50` | 1e-6 | Methods (Model Exploration) |
 
 # In vitro viral replication (Figure 3A)
@@ -270,8 +270,8 @@ targets the mechanistic quantities the paper reports.
 
 ```{r validation}
 # 1. Serum elimination half-life = ln(2)/KVIR ~ 4.3 min (Table 2 / abstract).
-kvir <- m_invivo()$theta[["kvir"]]
-t_half_min <- log(2) / kvir * 24 * 60
+kel_virus <- m_invivo()$theta[["kel_virus"]]
+t_half_min <- log(2) / kel_virus * 24 * 60
 stopifnot(abs(t_half_min - 4.3) < 0.5)
 
 # 2. In vitro plateau = alpha * uTC0 / well_volume ~ 1e8 TCID50/mL (Figure 3A).
@@ -329,8 +329,8 @@ cat(sprintf("serum t1/2 = %.2f min; in vitro plateau = %.2e; peak VLVAS = %.2e; 
   override `kdeath_infected` to 332 1/h to reproduce the ME4405 curve. `n_burst` and `kinfect`
   did not differ across cell lines.
 - **Lesion-specific parameters.** The in vivo defaults reproduce the primary
-  lesion (`kgrow_net_tumour` = 0.0601 1/day, `tc0` = 256 mm3). Override `kgrow_net_tumour` to 0.129
-  and `tc0` to 148 to simulate the secondary lesion. The abscopal two-lesion
+  lesion (`kgrow_net_tumour` = 0.0601 1/day, `rbase_tumor_size` = 256 mm3). Override `kgrow_net_tumour` to 0.129
+  and `rbase_tumor_size` to 148 to simulate the secondary lesion. The abscopal two-lesion
   model couples two tumour sub-systems through a shared serum compartment and is
   not packaged here; each lesion can be simulated independently with the core
   model.

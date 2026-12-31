@@ -279,9 +279,9 @@ epinephrine (Figure 3C, both means +/- SD).
 # simulation, matching how the paper computed the reported means and
 # standard deviations across the population.
 per_subject_params <- sim |>
-  dplyr::distinct(id, treatment, ipv, cl_peritoneum, CONMED_EPI)
+  dplyr::distinct(id, treatment, v_peritoneum, cl_peritoneum, CONMED_EPI)
 first_bath_duration <- per_subject_params |>
-  dplyr::mutate(duration_h = (ipv / cl_peritoneum) * log(DOSE_MG / (10 * ipv))) |>
+  dplyr::mutate(duration_h = (v_peritoneum / cl_peritoneum) * log(DOSE_MG / (10 * v_peritoneum))) |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
     duration_min_mean = mean(duration_h) * 60,

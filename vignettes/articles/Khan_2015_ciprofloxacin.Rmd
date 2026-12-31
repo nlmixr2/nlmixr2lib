@@ -117,9 +117,9 @@ each `ini()` entry of
 | `lec50_625`    | fixed(log(1.0))       | `.mod` `$THETA(7) = (0, 1.0) FIX` |
 | `lec50_693`    | fixed(log(31.0))      | `.mod` `$THETA(8) = (0, 31) FIX` |
 | `lec50_707`    | fixed(log(92.0))      | `.mod` `$THETA(9) = (0, 92) FIX` |
-| `lgam`         | log(1.98)             | `.mod` `$THETA(10) = (0.5, 1.98)` |
+| `lhill`         | log(1.98)             | `.mod` `$THETA(10) = (0.5, 1.98)` |
 | `lpc_raw`      | log(0.0186)           | `.mod` `$THETA(11) = (0, 0.0186)`; multiplied by `1e-7` in `model()` |
-| `lkgs2`        | log(0.344)            | `.mod` `$THETA(12) = (0.18, 0.344)` |
+| `lkgrow_resistant_preexisting`        | log(0.344)            | `.mod` `$THETA(12) = (0.18, 0.344)` |
 | `lec502`       | log(1.25)             | `.mod` `$THETA(13) = (0, 1.25)` |
 | `lmut_raw`     | log(0.81)             | `.mod` `$THETA(14) = (0, 0.81)`; multiplied by `1e-6` in `model()` |
 | `lksnc_max`    | log(5.83)             | `.mod` `$THETA(15) = (0, 5.83)` |

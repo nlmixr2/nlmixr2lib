@@ -85,7 +85,7 @@ The same information is available as
 | Exposure = Dose (mg) at time of assessment / individual CL | n/a | Methods, exposure equation |
 | `lp` (KG) | 0.0022 /week | Table 2 |
 | `lkkill` (KD) | 0.000017 mL/(ng h week) | Table 2 |
-| `lres` (lambda) | 0.025 /week | Table 2 |
+| `lkdecay_drug_effect` (lambda) | 0.025 /week | Table 2 |
 | `etalp`, `etalkkill` | 3.31, 2.46 | Table 2 IIV (CV 182%, 157%) |
 | `expSd_tumor_size` | 0.188 | Table 2 sigma2 0.04, CV 18.8% (tumor > 0 mm) |
 | `expSd_tumor_size_zero` | 2.20 | Table 2 sigma2 4.85, CV 220% (tumor = 0 mm) |

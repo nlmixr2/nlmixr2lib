@@ -88,8 +88,6 @@ Wang_2021_kukoamineB <- function() {
     notes = "Wang 2021 Data Source and Results: phase IIa NCT03237728, a pre-trial of 8 patients randomized 3:1 to 0.06 mg/kg or placebo, then a formal trial of 36 patients randomized 1:1:1 to 0.12 mg/kg, 0.24 mg/kg or placebo; 10 patients excluded or withdrawn. SOFA scored pre-dose and daily for 8 days. Age, weight and sex are not reported in the paper; no covariates were tested."
   )
 
-  paper_specific_parameters <- c("kpbo")
-
   ini({
     # Wang 2021 Table 1 (final exposure-response model, NONMEM 7.3 FOCEI;
     # OFV 526.34). Table 1's footnote letters b and c are swapped relative to
@@ -101,7 +99,7 @@ Wang_2021_kukoamineB <- function() {
     lauc50 <- log(1320); label("Steady-state kukoamine B AUC0-8h giving half-maximal inhibition of the production of R, EAUC50 (ng*h/mL)") # Table 1 EAUC50 = 1,320 ng/mL*h (RSE 37%)
 
     # Standard-care (placebo) effect, Eq. 3.
-    kpbo <- 0.263; label("First-order rate constant of the standard-care (placebo) improvement in SOFA, k (1/day)") # Table 1 k = 0.263 /day (RSE 29%)
+    kdecay_placebo <- 0.263; label("First-order rate constant of the standard-care (placebo) improvement in SOFA, k (1/day)") # Table 1 k = 0.263 /day (RSE 29%)
     logitpmax <- logit(0.792); label("Logit of the maximum fraction of baseline SOFA removed by standard care, Fplacebo; Fplacebo = 0.792 (unitless)") # Table 1 Fplacebo = 0.792 (RSE 3%); Eq. 3 bounds 0 <= Fplacebo <= 1
 
     # IIV on Kin and EAUC50 is '0 FIXED' (Table 1) and is omitted. IIV on k
@@ -109,7 +107,7 @@ Wang_2021_kukoamineB <- function() {
     # model', Eq. 3 text): k_i = k + eta. Table 1 prints its IIV as 30.2,
     # read as SD 0.302 (variance 0.0912), the only reading consistent with
     # the Figure 3 and Figure 4B prediction bands (see the vignette).
-    etakpbo ~ 0.0912 # Table 1 k IIV 30.2 (RSE 22%), shrinkage 8%; SD 0.302 on the additive scale
+    etakdecay_placebo ~ 0.0912 # Table 1 k IIV 30.2 (RSE 22%), shrinkage 8%; SD 0.302 on the additive scale
 
     # Residual error: additive (Table 1 footnote e). The printed 1.96 is read
     # as the NONMEM SIGMA variance, so the SD is sqrt(1.96) = 1.4.
@@ -119,7 +117,7 @@ Wang_2021_kukoamineB <- function() {
     kin <- exp(lkin)
     kout <- kin
     auc50 <- exp(lauc50)
-    kpbo_i <- kpbo + etakpbo
+    kpbo_i <- kdecay_placebo + etakdecay_placebo
     pmax <- expit(logitpmax)
 
     # Type I indirect response on the latent variable R (Eq. 4), R(0) = 1

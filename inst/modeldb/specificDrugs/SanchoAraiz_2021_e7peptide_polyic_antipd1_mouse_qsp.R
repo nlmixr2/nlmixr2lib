@@ -34,7 +34,7 @@ SanchoAraiz_2021_e7peptide_polyic_antipd1_mouse_qsp <- function() {
     "cd8_act"
   )
 
-  paper_specific_parameters <- c("lk_ag", "lk_pic", "lk_apd1", "resistance")
+  paper_specific_parameters <- c("lk_antigen_presentation", "lk_pic", "lk_apd1", "resistance")
 
   units <- list(
     time = "day",
@@ -144,7 +144,7 @@ SanchoAraiz_2021_e7peptide_polyic_antipd1_mouse_qsp <- function() {
     lkgrow <- log(0.194)
     label("Exponential unperturbed tumor growth rate constant lambda (1/day)") # Table 3 row 'lambda (day-1)' = 0.194 (RSE 3.32%, 90% CI 0.183-0.209); doubling time 3.6 days
 
-    lk_ag <- fixed(log(4.93))
+    lk_antigen_presentation <- fixed(log(4.93))
     label("First-order rate constant for Ag kinetics, APC transit, and CD8 activation K_Ag = K_CD8 (1/day)") # Table 3 row 'KAg (day-1)' = 4.93 (NE); calibrated by fine-tuning in Section 3.1
 
     lkkill_cd8 <- log(1.63)
@@ -181,8 +181,8 @@ SanchoAraiz_2021_e7peptide_polyic_antipd1_mouse_qsp <- function() {
     # 1. Individual parameters (exponential IAV; Section 2.3)
     rbase <- exp(lrbase)
     kgrow <- exp(lkgrow + etalkgrow)
-    k_ag <- exp(lk_ag)
-    k_cd8 <- k_ag # Section 2.3.6: K_CD8 constrained equal to K_Ag for identifiability
+    k_antigen_presentation <- exp(lk_antigen_presentation)
+    k_cd8 <- k_antigen_presentation # Section 2.3.6: K_CD8 constrained equal to K_Ag for identifiability
     kkill_cd8 <- exp(lkkill_cd8 + etalkkill_cd8)
     k_pic <- exp(lk_pic + etalk_pic)
     slope_inhibition_pic <- exp(lslope_inhibition_pic)
@@ -197,8 +197,8 @@ SanchoAraiz_2021_e7peptide_polyic_antipd1_mouse_qsp <- function() {
     # 3. K-PD treatment and transit compartments (Equations 3, 4, and 7; Section 3.1)
     # Ag: 1 transit compartment (APC); PIC: 1 transit compartment (tr_pic);
     # anti-PD-1: 2 transit compartments (tr1_apd1 -> tr2_apd1; Section 3.1 dAIC = -91.71 vs 1 transit)
-    d/dt(trt_ag) <- -k_ag * trt_ag
-    d/dt(apc) <- k_ag * trt_ag - k_ag * apc * e_pic
+    d/dt(trt_ag) <- -k_antigen_presentation * trt_ag
+    d/dt(apc) <- k_antigen_presentation * trt_ag - k_antigen_presentation * apc * e_pic
     d/dt(trt_pic) <- -k_pic * trt_pic
     d/dt(tr_pic) <- k_pic * trt_pic - k_pic * tr_pic
     d/dt(trt_apd1) <- -k_apd1 * trt_apd1

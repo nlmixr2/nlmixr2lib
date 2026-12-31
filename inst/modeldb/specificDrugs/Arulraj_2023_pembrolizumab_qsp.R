@@ -44,7 +44,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
   paper_specific_compartment_pattern <- "^(q|c|arm)_|^start_(Ln1|Ln2|other)$"
 
   units <- list(
-    time = "day",
+    time = "unit_day",
     dosing = paste(
       "nmol (pembrolizumab into q_V_C_aPD1); unit doses at time 0 into the",
       "start_<met> and clone states of each metastasis, which the model scales",
@@ -346,73 +346,76 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     "vol_v_e_other",
     "vol_v_p",
     "k_m1p0_tcr_nonsignal",
-    "k_m1p1_tcr_nonsignal"
+    "k_m1p1_tcr_nonsignal",
+    "unit_cell",
+    "unit_day",
+    "n_generations_tcr"
   )
 
   compartmentData <- list(
     q_V_C_nT0 = list(
       analyte = "Naive CD4 T cells in the central compartment [Data S1 species V_C.nT0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_C_T0 = list(
       analyte = "Tregs in the central compartment [Data S1 species V_C.T0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_C_nT1 = list(
       analyte = "Naive CD8 T cells in the central compartment [Data S1 species V_C.nT1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_C_T1 = list(
       analyte = "Cytotoxic T cells in the central compartment (specific to neo-antigen 1) [Data S1 species V_C.T1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_C_T2 = list(
       analyte = "Cytotoxic T cells in the central compartment (specific to neo-antigen 2) [Data S1 species V_C.T2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_C_T3 = list(
       analyte = "Cytotoxic T cells in the central compartment (specific to neo-antigen 3) [Data S1 species V_C.T3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_C_T4 = list(
       analyte = "Cytotoxic T cells in the central compartment (specific to neo-antigen 4) [Data S1 species V_C.T4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_C_T5 = list(
       analyte = "Cytotoxic T cells in the central compartment (specific to neo-antigen 5) [Data S1 species V_C.T5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_C_T6 = list(
       analyte = "Cytotoxic T cells in the central compartment (specific to neo-antigen 6) [Data S1 species V_C.T6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_C_T7 = list(
       analyte = "Cytotoxic T cells in the central compartment (specific to neo-antigen 7) [Data S1 species V_C.T7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_C_T8 = list(
       analyte = "Cytotoxic T cells in the central compartment (specific to neo-antigen 8) [Data S1 species V_C.T8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
@@ -436,73 +439,73 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_C_Th = list(
       analyte = "helper T cells in the central compartment [Data S1 species V_C.Th]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "plasma",
       verified = TRUE
     ),
     q_V_P_nT0 = list(
       analyte = "naive CD4 T cells in the peripheral compartment [Data S1 species V_P.nT0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_P_T0 = list(
       analyte = "Tregs in the peripheral compartment [Data S1 species V_P.T0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_P_nT1 = list(
       analyte = "naive CD8 T cells in the peripheral compartment [Data S1 species V_P.nT1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_P_T1 = list(
       analyte = "Cytotoxic T cells in the peripheral compartment (specific to neo-antigen 1) [Data S1 species V_P.T1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_P_T2 = list(
       analyte = "Cytotoxic T cells in the peripheral compartment (specific to neo-antigen 2) [Data S1 species V_P.T2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_P_T3 = list(
       analyte = "Cytotoxic T cells in the peripheral compartment (specific to neo-antigen 3) [Data S1 species V_P.T3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_P_T4 = list(
       analyte = "Cytotoxic T cells in the peripheral compartment (specific to neo-antigen 4) [Data S1 species V_P.T4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_P_T5 = list(
       analyte = "Cytotoxic T cells in the peripheral compartment (specific to neo-antigen 5) [Data S1 species V_P.T5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_P_T6 = list(
       analyte = "Cytotoxic T cells in the peripheral compartment (specific to neo-antigen 6) [Data S1 species V_P.T6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_P_T7 = list(
       analyte = "Cytotoxic T cells in the peripheral compartment (specific to neo-antigen 7) [Data S1 species V_P.T7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_P_T8 = list(
       analyte = "Cytotoxic T cells in the peripheral compartment (specific to neo-antigen 8) [Data S1 species V_P.T8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
@@ -526,31 +529,31 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_P_Th = list(
       analyte = "helper T cells in the peripheral compartment [Data S1 species V_P.Th]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_T_C_x = list(
       analyte = "Dead cancer cells in the primary tumour compartment [Data S1 species V_T.C_x]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_T1_exh = list(
       analyte = "Exhausted CD8 effector T cells in primary tumor [Data S1 species V_T.T1_exh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Th_exh = list(
       analyte = "Exhausted CD4 effector T cells in primary tumor [Data S1 species V_T.Th_exh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_C1 = list(
       analyte = "cancer clone C1 cells in primary tumour [Data S1 species V_T.C1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -562,7 +565,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_C2 = list(
       analyte = "cancer clone C2 cells in primary tumour [Data S1 species V_T.C2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -574,7 +577,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_C3 = list(
       analyte = "cancer clone C3 cells in primary tumour [Data S1 species V_T.C3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -586,7 +589,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_C4 = list(
       analyte = "cancer clone C4 cells in primary tumour [Data S1 species V_T.C4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -598,7 +601,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_C5 = list(
       analyte = "cancer clone C5 cells in primary tumour [Data S1 species V_T.C5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -610,7 +613,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_K = list(
       analyte = "Maximal tumor capacity (Desai 2006, PMID: 16489089) [Data S1 species V_T.K]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -628,67 +631,67 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_T0 = list(
       analyte = "Tregs in the tumor compartment [Data S1 species V_T.T0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_T1 = list(
       analyte = "Cytotoxic T cells in the primary tumor compartment (specific to neo-antigen 1) [Data S1 species V_T.T1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_T2 = list(
       analyte = "Cytotoxic T cells in the primary tumor compartment (specific to neo-antigen 2) [Data S1 species V_T.T2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_T3 = list(
       analyte = "Cytotoxic T cells in the primary tumor compartment (specific to neo-antigen 3) [Data S1 species V_T.T3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_T4 = list(
       analyte = "Cytotoxic T cells in the primary tumor compartment (specific to neo-antigen 4) [Data S1 species V_T.T4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_T5 = list(
       analyte = "Cytotoxic T cells in the primary tumor compartment (specific to neo-antigen 5) [Data S1 species V_T.T5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_T6 = list(
       analyte = "Cytotoxic T cells in the primary tumor compartment (specific to neo-antigen 6) [Data S1 species V_T.T6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_T7 = list(
       analyte = "Cytotoxic T cells in the primary tumor compartment (specific to neo-antigen 7) [Data S1 species V_T.T7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_T8 = list(
       analyte = "Cytotoxic T cells in the primary tumor compartment (specific to neo-antigen 8) [Data S1 species V_T.T8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_APC = list(
       analyte = "naive antigen presenting cells in the primary tumour [Data S1 species V_T.APC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_mAPC = list(
       analyte = "mature antigen presenting cells in the primary tumour [Data S1 species V_T.mAPC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -772,7 +775,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Th = list(
       analyte = "helper T cells in the primary tumor compartment [Data S1 species V_T.Th]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -790,7 +793,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_MDSC = list(
       analyte = "MDSCs in theprimary tumour compartment [Data S1 species V_T.MDSC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -814,13 +817,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Mac_M1 = list(
       analyte = "M1 macrophages in the primary tumor compartment [Data S1 species V_T.Mac_M1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Mac_M2 = list(
       analyte = "M2 macrophages in the primary tumor compartment [Data S1 species V_T.Mac_M2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -838,25 +841,25 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln1_C_x = list(
       analyte = "Dead cancer cells in the lung metastases compartment 1 [Data S1 species V_T_Ln1.C_x]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_T1_exh = list(
       analyte = "Exhausted CD8 effector T cells in the lung metastatic tumor compartment 1 [Data S1 species V_T_Ln1.T1_exh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_Th_exh = list(
       analyte = "Exhausted CD4 effector T cells in the lung metastatic tumor compartment 1 [Data S1 species V_T_Ln1.Th_exh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_C1 = list(
       analyte = "cancer clone C1 cells in lung metastatic tumor 1 [Data S1 species V_T_Ln1.C1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -868,7 +871,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln1_C2 = list(
       analyte = "cancer clone C2 cells in lung metastatic tumor 1 [Data S1 species V_T_Ln1.C2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -880,7 +883,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln1_C3 = list(
       analyte = "cancer clone C3 cells in lung metastatic tumor 1 [Data S1 species V_T_Ln1.C3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -892,7 +895,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln1_C4 = list(
       analyte = "cancer clone C4 cells in lung metastatic tumor 1 [Data S1 species V_T_Ln1.C4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -904,7 +907,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln1_C5 = list(
       analyte = "cancer clones C5 cells in lung metastatic tumor 1 [Data S1 species V_T_Ln1.C5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -916,7 +919,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln1_K = list(
       analyte = "Maximal tumor capacity (Desai 2006, PMID: 16489089) [Data S1 species V_T_Ln1.K]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -934,67 +937,67 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln1_T0 = list(
       analyte = "Tregs in the lung metastatic tumor compartment 1 [Data S1 species V_T_Ln1.T0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_T1 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 1 (specific to neo-antigen 1) [Data S1 species V_T_Ln1.T1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_T2 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 1 (specific to neo-antigen 2) [Data S1 species V_T_Ln1.T2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_T3 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 1 (specific to neo-antigen 3) [Data S1 species V_T_Ln1.T3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_T4 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 1 (specific to neo-antigen 4) [Data S1 species V_T_Ln1.T4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_T5 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 1 (specific to neo-antigen 5) [Data S1 species V_T_Ln1.T5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_T6 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 1 (specific to neo-antigen 6) [Data S1 species V_T_Ln1.T6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_T7 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 1 (specific to neo-antigen 7) [Data S1 species V_T_Ln1.T7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_T8 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 1 (specific to neo-antigen 8) [Data S1 species V_T_Ln1.T8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_APC = list(
       analyte = "naive antigen presenting cells in the lung metastatic tumor compartment 1 [Data S1 species V_T_Ln1.APC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_mAPC = list(
       analyte = "mature antigen presenting cells in the lung metastatic tumor compartment 1 [Data S1 species V_T_Ln1.mAPC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1078,7 +1081,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln1_Th = list(
       analyte = "helper T cells in the lung metastatic tumor compartment 1 [Data S1 species V_T_Ln1.Th]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1096,7 +1099,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln1_MDSC = list(
       analyte = "MDSCs in the lung metastatic tumor compartment 1 [Data S1 species V_T_Ln1.MDSC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1120,13 +1123,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln1_Mac_M1 = list(
       analyte = "M1 macrophages in the lung metastatic tumor compartment 1 [Data S1 species V_T_Ln1.Mac_M1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln1_Mac_M2 = list(
       analyte = "M2 macrophages in the lung metastatic tumor compartment 1 [Data S1 species V_T_Ln1.Mac_M2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1144,25 +1147,25 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln2_C_x = list(
       analyte = "Dead cancer cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.C_x]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_T1_exh = list(
       analyte = "Exhausted CD8 effector T cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.T1_exh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_Th_exh = list(
       analyte = "Exhausted CD4 effector T cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.Th_exh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_C1 = list(
       analyte = "cancer clone C1 cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.C1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1174,7 +1177,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln2_C2 = list(
       analyte = "cancer clone C2 cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.C2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1186,7 +1189,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln2_C3 = list(
       analyte = "cancer clone C3 cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.C3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1198,7 +1201,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln2_C4 = list(
       analyte = "cancer clone C4 cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.C4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1210,7 +1213,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln2_C5 = list(
       analyte = "cancer clone C5 cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.C5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1222,7 +1225,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln2_K = list(
       analyte = "Maximal tumor capacity (Desai 2006, PMID: 16489089) [Data S1 species V_T_Ln2.K]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1240,67 +1243,67 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln2_T0 = list(
       analyte = "Tregs in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.T0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_T1 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 2 (specific to neo-antigen 1) [Data S1 species V_T_Ln2.T1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_T2 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 2 (specific to neo-antigen 2) [Data S1 species V_T_Ln2.T2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_T3 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 2 (specific to neo-antigen 3) [Data S1 species V_T_Ln2.T3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_T4 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 2 (specific to neo-antigen 4) [Data S1 species V_T_Ln2.T4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_T5 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 2 (specific to neo-antigen 5) [Data S1 species V_T_Ln2.T5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_T6 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 2 (specific to neo-antigen 6) [Data S1 species V_T_Ln2.T6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_T7 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 2 (specific to neo-antigen 7) [Data S1 species V_T_Ln2.T7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_T8 = list(
       analyte = "Cytotoxic T cells in the lung metastatic tumor compartment 2 (specific to neo-antigen 8) [Data S1 species V_T_Ln2.T8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_APC = list(
       analyte = "naive antigen presenting cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.APC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_mAPC = list(
       analyte = "mature antigen presenting cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.mAPC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1384,7 +1387,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln2_Th = list(
       analyte = "helper T cells in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.Th]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1402,7 +1405,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln2_MDSC = list(
       analyte = "MDSCs in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.MDSC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1426,13 +1429,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_Ln2_Mac_M1 = list(
       analyte = "M1 macrophages in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.Mac_M1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Ln2_Mac_M2 = list(
       analyte = "M2 macrophages in the lung metastatic tumor compartment 2 [Data S1 species V_T_Ln2.Mac_M2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1450,25 +1453,25 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_other_C_x = list(
       analyte = "Dead cancer cells in the other metastatic tumor compartment [Data S1 species V_T_other.C_x]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_T1_exh = list(
       analyte = "Exhausted CD8 effector T cells in the other metastatic tumor compartment [Data S1 species V_T_other.T1_exh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_Th_exh = list(
       analyte = "Exhausted CD4 effector T cells in the other metastatic tumor compartment [Data S1 species V_T_other.Th_exh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_C1 = list(
       analyte = "cancer clone C1 cells in the other metastatic tumor compartment [Data S1 species V_T_other.C1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1480,7 +1483,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_other_C2 = list(
       analyte = "cancer clone C2 cells in the other metastatic tumor compartment [Data S1 species V_T_other.C2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1492,7 +1495,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_other_C3 = list(
       analyte = "cancer clone C3 cells in the other metastatic tumor compartment [Data S1 species V_T_other.C3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1504,7 +1507,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_other_C4 = list(
       analyte = "cancer clone C4 cells in the other metastatic tumor compartment [Data S1 species V_T_other.C4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1516,7 +1519,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_other_C5 = list(
       analyte = "cancer clone C5 cells in the other metastatic tumor compartment [Data S1 species V_T_other.C5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1528,7 +1531,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_other_K = list(
       analyte = "Maximal tumor capacity (Desai 2006, PMID: 16489089) [Data S1 species V_T_other.K]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1546,67 +1549,67 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_other_T0 = list(
       analyte = "Tregs in the other metastatic tumor compartment [Data S1 species V_T_other.T0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_T1 = list(
       analyte = "Cytotoxic T cells in the other metastatic tumor compartment (specific to neo-antigen 1) [Data S1 species V_T_other.T1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_T2 = list(
       analyte = "Cytotoxic T cells in the other metastatic tumor compartment (specific to neo-antigen 2) [Data S1 species V_T_other.T2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_T3 = list(
       analyte = "Cytotoxic T cells in the other metastatic tumor compartment (specific to neo-antigen 3) [Data S1 species V_T_other.T3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_T4 = list(
       analyte = "Cytotoxic T cells in the other metastatic tumor compartment (specific to neo-antigen 4) [Data S1 species V_T_other.T4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_T5 = list(
       analyte = "Cytotoxic T cells in the other metastatic tumor compartment (specific to neo-antigen 5) [Data S1 species V_T_other.T5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_T6 = list(
       analyte = "Cytotoxic T cells in the other metastatic tumor compartment (specific to neo-antigen 6) [Data S1 species V_T_other.T6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_T7 = list(
       analyte = "Cytotoxic T cells in the other metastatic tumor compartment (specific to neo-antigen 7) [Data S1 species V_T_other.T7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_T8 = list(
       analyte = "Cytotoxic T cells in the other metastatic tumor compartment (specific to neo-antigen 8) [Data S1 species V_T_other.T8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_APC = list(
       analyte = "naive antigen presenting cells in the other metastatic tumor compartment [Data S1 species V_T_other.APC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_mAPC = list(
       analyte = "mature antigen presenting cells in the other metastatic tumor compartment [Data S1 species V_T_other.mAPC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1690,7 +1693,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_other_Th = list(
       analyte = "helper T cells in the other metastatic tumor compartment [Data S1 species V_T_other.Th]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1708,7 +1711,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_other_MDSC = list(
       analyte = "MDSCs in the other metastatic tumor compartment [Data S1 species V_T_other.MDSC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1732,13 +1735,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_T_other_Mac_M1 = list(
       analyte = "M1 macrophages in the other metastatic tumor compartment [Data S1 species V_T_other.Mac_M1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_other_Mac_M2 = list(
       analyte = "M2 macrophages in the other metastatic tumor compartment [Data S1 species V_T_other.Mac_M2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
@@ -1756,19 +1759,19 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_LN_nT0 = list(
       analyte = "naive CD4 cells in the lymph node draining primary tumor [Data S1 species V_LN.nT0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_aT0 = list(
       analyte = "activated Tregs in the lymph node draining primary tumor [Data S1 species V_LN.aT0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_T0 = list(
       analyte = "Tregs in the lymph node draining primary tumor [Data S1 species V_LN.T0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
@@ -1780,115 +1783,115 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_LN_nT1 = list(
       analyte = "naive CD8 T cells in the lymph node draining primary tumor [Data S1 species V_LN.nT1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_aT1 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 1) [Data S1 species V_LN.aT1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_T1 = list(
       analyte = "cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 1) [Data S1 species V_LN.T1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_aT2 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 2) [Data S1 species V_LN.aT2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_T2 = list(
       analyte = "cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 2) [Data S1 species V_LN.T2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_aT3 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 3) [Data S1 species V_LN.aT3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_T3 = list(
       analyte = "cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 3) [Data S1 species V_LN.T3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_aT4 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 4) [Data S1 species V_LN.aT4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_T4 = list(
       analyte = "cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 4) [Data S1 species V_LN.T4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_aT5 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 5) [Data S1 species V_LN.aT5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_T5 = list(
       analyte = "cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 5) [Data S1 species V_LN.T5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_aT6 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 6) [Data S1 species V_LN.aT6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_T6 = list(
       analyte = "cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 6) [Data S1 species V_LN.T6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_aT7 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 7) [Data S1 species V_LN.aT7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_T7 = list(
       analyte = "cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 7) [Data S1 species V_LN.T7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_aT8 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 8) [Data S1 species V_LN.aT8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_T8 = list(
       analyte = "cytotoxic T cells in the lymph node draining primary tumor (specific to neo-antigen 8) [Data S1 species V_LN.T8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_mAPC = list(
       analyte = "mature antigen presenting cells in the lymph node draining primary tumor [Data S1 species V_LN.mAPC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_APC = list(
       analyte = "naive antigen presenting cells in the lymph node draining primary tumor [Data S1 species V_LN.APC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
@@ -1912,31 +1915,31 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_LN_aTh = list(
       analyte = "activated helper T cells in the lymph node draining primary tumor [Data S1 species V_LN.aTh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Th = list(
       analyte = "helper T cells in the lymph node draining primary tumor [Data S1 species V_LN.Th]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_nT0 = list(
       analyte = "naive CD4 T cells in the lymph node draining lung metastases [Data S1 species V_LN_Ln1.nT0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_aT0 = list(
       analyte = "activated Tregs in the lymph node draining lung metastases [Data S1 species V_LN_Ln1.aT0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_T0 = list(
       analyte = "Tregs in the lymph node draining lung metastases [Data S1 species V_LN_Ln1.T0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
@@ -1948,121 +1951,121 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_LN_Ln1_nT1 = list(
       analyte = "naive CD8 T cells in the lymph node draining lung metastases [Data S1 species V_LN_Ln1.nT1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_aT1 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 1) [Data S1 species V_LN_Ln1.aT1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_T1 = list(
       analyte = "cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 1) [Data S1 species V_LN_Ln1.T1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_aT2 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 2) [Data S1 species V_LN_Ln1.aT2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_T2 = list(
       analyte = "cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 2) [Data S1 species V_LN_Ln1.T2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_aT3 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 3) [Data S1 species V_LN_Ln1.aT3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_T3 = list(
       analyte = "cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 3) [Data S1 species V_LN_Ln1.T3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_aT4 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 4) [Data S1 species V_LN_Ln1.aT4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_T4 = list(
       analyte = "cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 4) [Data S1 species V_LN_Ln1.T4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_aT5 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 5) [Data S1 species V_LN_Ln1.aT5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_T5 = list(
       analyte = "cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 5) [Data S1 species V_LN_Ln1.T5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_aT6 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 6) [Data S1 species V_LN_Ln1.aT6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_T6 = list(
       analyte = "cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 6) [Data S1 species V_LN_Ln1.T6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_aT7 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 7) [Data S1 species V_LN_Ln1.aT7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_T7 = list(
       analyte = "cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 7) [Data S1 species V_LN_Ln1.T7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_aT8 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 8) [Data S1 species V_LN_Ln1.aT8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_T8 = list(
       analyte = "cytotoxic T cells in the lymph node draining lung metastases (specific to neo-antigen 8) [Data S1 species V_LN_Ln1.T8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_mAPC_Ln1 = list(
       analyte = "mature antigen presenting cells in the lymph node draining lung metastases (from lung metastatic tumor 1) [Data S1 species V_LN_Ln1.mAPC_Ln1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_mAPC_Ln2 = list(
       analyte = "mature antigen presenting cells in the lymph node draining lung metastases (from lung metastatic tumor 2) [Data S1 species V_LN_Ln1.mAPC_Ln2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_APC = list(
       analyte = "naive antigen presenting cells in the lymph node draining lung metastases [Data S1 species V_LN_Ln1.APC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
@@ -2086,31 +2089,31 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_LN_Ln1_aTh = list(
       analyte = "activated helper T cells in the lymph node draining lung metastases [Data S1 species V_LN_Ln1.aTh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln1_Th = list(
       analyte = "helper T cells in the lymph node draining lung metastases [Data S1 species V_LN_Ln1.Th]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_nT0 = list(
       analyte = "naive CD4 T cells in the lymph node draining other metastatic tumor [Data S1 species V_LN_Ln2.nT0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_aT0 = list(
       analyte = "activated Tregs in the lymph node draining other metastatic tumor [Data S1 species V_LN_Ln2.aT0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_T0 = list(
       analyte = "Tregs in the lymph node draining other metastatic tumor [Data S1 species V_LN_Ln2.T0]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
@@ -2122,115 +2125,115 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_LN_Ln2_nT1 = list(
       analyte = "naive CD8 T cells in the lymph node draining other metastatic tumor [Data S1 species V_LN_Ln2.nT1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_aT1 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 1) [Data S1 species V_LN_Ln2.aT1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_T1 = list(
       analyte = "Cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 1) [Data S1 species V_LN_Ln2.T1]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_aT2 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 2) [Data S1 species V_LN_Ln2.aT2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_T2 = list(
       analyte = "Cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 2) [Data S1 species V_LN_Ln2.T2]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_aT3 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 3) [Data S1 species V_LN_Ln2.aT3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_T3 = list(
       analyte = "Cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 3) [Data S1 species V_LN_Ln2.T3]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_aT4 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 4) [Data S1 species V_LN_Ln2.aT4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_T4 = list(
       analyte = "Cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 4) [Data S1 species V_LN_Ln2.T4]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_aT5 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 5) [Data S1 species V_LN_Ln2.aT5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_T5 = list(
       analyte = "Cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 5) [Data S1 species V_LN_Ln2.T5]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_aT6 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 6) [Data S1 species V_LN_Ln2.aT6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_T6 = list(
       analyte = "Cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 6) [Data S1 species V_LN_Ln2.T6]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_aT7 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 7) [Data S1 species V_LN_Ln2.aT7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_T7 = list(
       analyte = "Cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 7) [Data S1 species V_LN_Ln2.T7]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_aT8 = list(
       analyte = "activated cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 8) [Data S1 species V_LN_Ln2.aT8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_T8 = list(
       analyte = "Cytotoxic T cells in the lymph node draining other metastatic tumor (specific to neo-antigen 8) [Data S1 species V_LN_Ln2.T8]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_mAPC_other = list(
       analyte = "mature antigen presenting cells in the lymph node drainig other metastatic tumor [Data S1 species V_LN_Ln2.mAPC_other]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_APC = list(
       analyte = "naive antigen presenting cells in the lymph node darining other metastatic tumor [Data S1 species V_LN_Ln2.APC]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
@@ -2254,13 +2257,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     ),
     q_V_LN_Ln2_aTh = list(
       analyte = "activated helper T cells in the lymph node draining other metastatic tumor [Data S1 species V_LN_Ln2.aTh]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_Ln2_Th = list(
       analyte = "helper T cells in the lymph node draining other metastatic tumor [Data S1 species V_LN_Ln2.Th]",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
@@ -4920,13 +4923,13 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     k_floor_arm <- fixed(10); label("Charge and discharge rate of the armed states of the reset events (1/day)")  # encoding device for Data S1 Events 42-65 (see the article, Assumptions)
 
     # Model parameters (Data S1 'Parameters'), converted to day, L, dm^2, nmol, cell and ug.
-    cell <- fixed(1); label("unit parameter for calculation (cell)")  # Data S1 Parameters (cell = 1.0 cell)
-    day <- fixed(1); label("unit parameter for calculation (day)")  # Data S1 Parameters (day = 1.0 day)
+    unit_cell <- fixed(1); label("unit parameter for calculation (cell)")  # Data S1 Parameters (cell = 1.0 cell)
+    unit_day <- fixed(1); label("unit parameter for calculation (day)")  # Data S1 Parameters (day = 1.0 day)
     v_tmin <- fixed(1e-09); label("minimum tumor compartment volume (L)")  # Data S1 Parameters (V_Tmin = 1e-06 milliliter)
     vol_cell <- fixed(2.572440784514443e-12); label("Average volume of cancer cell Volume of a cancer cell calculated based on cancer cell diameter (Abramczyk 2015, PMID: 25730442) (L/cell)")  # Data S1 Parameters (vol_cell = 2572.4407845144424 micrometer^3/cell)
     vol_tcell <- fixed(1.7501570979953928e-13); label("Average volume of T cells Volume of a T cell calculated based on the average T cell diameter (Chapman 1981, PMID: 6975780) (L/cell)")  # Data S1 Parameters (vol_Tcell = 175.01570979953922 micrometer^3/cell)
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment (estimated) (1/day)")  # Data S1 Parameters (k_cell_clear = 0.1 1/day)
-    ve_t <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Data S1 Parameters (Ve_T = 0.37 dimensionless)
+    void_frac_tumor <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Data S1 Parameters (Ve_T = 0.37 dimensionless)
     seeding <- fixed(1); label("Parameter to turn on or off metastatic tumor seeding (unitless)")  # Data S1 Parameters (seeding = 1.0 dimensionless)
     start <- fixed(1); label("Parameter to turn on or off metastatic tumor evaluations (unitless)")  # Data S1 Parameters (start = 1.0 dimensionless)
     delay_ln1 <- fixed(2100); label("Seeding time of lung metastatic tumor (day)")  # Data S1 Parameters (delay_Ln1 = 2100.0 day)
@@ -5040,7 +5043,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     k_il2_sec <- fixed(0.00072); label("rate of IL2 secretion from T cells (Han 2012, PMID: 22160692; Thurley 2015, PMID: 25923703; Liu 2001) (nmol/(cell*day))")  # Data S1 Parameters (k_IL2_sec = 3e-05 nanomole/cell/hour)
     il2_50 <- fixed(0.32); label("T cell activation half-maximal IL2 concentration (Marchingo 2014, PMID: 25430770) (nmol/L)")  # Data S1 Parameters (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(0.32); label("Treg activation half-maximal IL2 concentration (Wang and Smith 1987, PMID: 3116143) (nmol/L)")  # Data S1 Parameters (IL2_50_Treg = 0.32 nanomolarity)
-    n0 <- fixed(2); label("number of activated T cell generation by TCR signaling only(Marchingo 2014, PMID: 25430770) (unitless)")  # Data S1 Parameters (N0 = 2.0 dimensionless)
+    n_generations_tcr <- fixed(2); label("number of activated T cell generation by TCR signaling only(Marchingo 2014, PMID: 25430770) (unitless)")  # Data S1 Parameters (N0 = 2.0 dimensionless)
     n_costim <- fixed(3); label("number of activated T cell generation by co-stimulatory signaling only (Marchingo 2014, PMID: 25430770) (unitless)")  # Data S1 Parameters (N_costim = 3.0 dimensionless)
     n_il2_cd8 <- fixed(11); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: 25430770) (unitless)")  # Data S1 Parameters (N_IL2_CD8 = 11.0 dimensionless)
     n_il2_cd4 <- fixed(8.5); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: 25430770) (unitless)")  # Data S1 Parameters (N_IL2_CD4 = 8.5 dimensionless)
@@ -5080,7 +5083,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     k_nt1_pro <- fixed(320000000); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Data S1 Parameters (k_nT1_pro = 320000000.0 cell/day)
     km_nt1_pro <- fixed(1000000000); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID: 22365666) (cell)")  # Data S1 Parameters (K_nT1_pro = 1000000000.0 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Data S1 Parameters (k_nT1_death = 0.002 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Data S1 Parameters (k_T1 = 0.1 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Data S1 Parameters (k_T1 = 0.1 1/day)
     k_c_t1 <- fixed(0.95); label("Rate of cancer cell death by T cells (Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Data S1 Parameters (k_C_T1 = 0.95 1/day)
     k_t_c <- fixed(1.2); label("Dependence of Teff killing rate on Teff/C ratio (Robertson-Tessi 2012, PMID: 22051568) (unitless)")  # Data S1 Parameters (K_T_C = 1.2 dimensionless)
     k_t_treg <- fixed(11); label("Dependence of Teff killing rate on Teff/Treg ratio (Robertson-Tessi 2012, PMID: 22051568) (unitless)")  # Data S1 Parameters (K_T_Treg = 11.0 dimensionless)
@@ -5093,7 +5096,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     apc0_t_ln2 <- fixed(100000000); label("Steady state density of CD103+ APCs in the tumor, estimated to fit APC abundance of metastatic tumors from transcriptomic data of Siegel 2018, PMID: 29480819 (cell/L)")  # Data S1 Parameters (APC0_T_Ln2 = 100000.0 cell/milliliter)
     apc0_t_other <- fixed(100000000); label("Steady state density of CD103+ APCs in the tumor, estimated to fit APC abundance of metastatic tumors from transcriptomic data of Siegel 2018, PMID: 29480819 (cell/L)")  # Data S1 Parameters (APC0_T_other = 100000.0 cell/milliliter)
     apc0_ln <- fixed(1200000000); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID: 15357945)- divided by 10 to only take CD103+ based on (Lavin 2017, PMID: 28475900) (cell/L)")  # Data S1 Parameters (APC0_LN = 1200000.0 cell/milliliter)
-    k_c <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Data S1 Parameters (k_c = 2.0 1/day)
+    kdeg_cytokine <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Data S1 Parameters (k_c = 2.0 1/day)
     c0 <- fixed(1); label("Baseline cytokine concentration (Chen 2014, PMID: 25184733) (nmol/L)")  # Data S1 Parameters (c0 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID: 24114984, Ponomarenko 2016, PMID: 27298622) (nmol/cell)")  # Data S1 Parameters (DAMPs = 1.34e-14 mole/cell)
     n_sites_apc <- fixed(10); label("Maxium number of T Cells an APC can interact with (De Boer and Perelson 1995, PMID: 7475092) (unitless)")  # Data S1 Parameters (n_sites_APC = 10.0 dimensionless)
@@ -5410,7 +5413,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     a_IL2_50 <- il2_50
     a_IL2_50_Treg <- il2_50_treg
     a_Kc_rec <- kc_rec
-    a_N0 <- n0
+    a_N0 <- n_generations_tcr
     a_N0_Ln1 <- n0_ln1
     a_N0_Ln2 <- n0_ln2
     a_NO_50_Teff <- no_50_teff
@@ -5429,7 +5432,7 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     a_V_Tmin <- v_tmin
     a_c0 <- c0
     a_c_vas_50 <- c_vas_50
-    a_cell <- cell
+    a_cell <- unit_cell
     a_k_C1_death <- k_c1_death
     a_k_C1_death_Ln1 <- k_c1_death_ln1
     a_k_C1_death_Ln2 <- k_c1_death_ln2
@@ -6477,10 +6480,10 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     M_Ln1_total <- x_V_T_Ln1_Mac_M1+x_V_T_Ln1_Mac_M2   # Data S1 Rules row 301
     M_Ln2_total <- x_V_T_Ln2_Mac_M1+x_V_T_Ln2_Mac_M2   # Data S1 Rules row 305
     M_other_total <- x_V_T_other_Mac_M1+x_V_T_other_Mac_M2   # Data S1 Rules row 309
-    vol_V_T <- a_V_Tmin+((x_V_T_C_x+C_total)*vol_cell+(x_V_T_T1_exh+x_V_T_Th_exh+T_total)*vol_tcell)/ve_t+M_total*vol_mcell/ve_t   # Data S1 Rules row 1
-    vol_V_T_Ln1 <- a_V_Tmin+((x_V_T_Ln1_C_x+C_Ln1_total)*vol_cell+(x_V_T_Ln1_T1_exh+x_V_T_Ln1_Th_exh+T_Ln1_total)*vol_tcell)/ve_t+M_Ln1_total*vol_mcell/ve_t   # Data S1 Rules row 11
-    vol_V_T_Ln2 <- a_V_Tmin+((x_V_T_Ln2_C_x+C_Ln2_total)*vol_cell+(x_V_T_Ln2_T1_exh+x_V_T_Ln2_Th_exh+T_Ln2_total)*vol_tcell)/ve_t+M_Ln2_total*vol_mcell/ve_t   # Data S1 Rules row 21
-    vol_V_T_other <- a_V_Tmin+((x_V_T_other_C_x+C_other_total)*vol_cell+(x_V_T_other_T1_exh+x_V_T_other_Th_exh+T_other_total)*vol_tcell)/ve_t+M_other_total*vol_mcell/ve_t   # Data S1 Rules row 31
+    vol_V_T <- a_V_Tmin+((x_V_T_C_x+C_total)*vol_cell+(x_V_T_T1_exh+x_V_T_Th_exh+T_total)*vol_tcell)/void_frac_tumor+M_total*vol_mcell/void_frac_tumor   # Data S1 Rules row 1
+    vol_V_T_Ln1 <- a_V_Tmin+((x_V_T_Ln1_C_x+C_Ln1_total)*vol_cell+(x_V_T_Ln1_T1_exh+x_V_T_Ln1_Th_exh+T_Ln1_total)*vol_tcell)/void_frac_tumor+M_Ln1_total*vol_mcell/void_frac_tumor   # Data S1 Rules row 11
+    vol_V_T_Ln2 <- a_V_Tmin+((x_V_T_Ln2_C_x+C_Ln2_total)*vol_cell+(x_V_T_Ln2_T1_exh+x_V_T_Ln2_Th_exh+T_Ln2_total)*vol_tcell)/void_frac_tumor+M_Ln2_total*vol_mcell/void_frac_tumor   # Data S1 Rules row 21
+    vol_V_T_other <- a_V_Tmin+((x_V_T_other_C_x+C_other_total)*vol_cell+(x_V_T_other_T1_exh+x_V_T_other_Th_exh+T_other_total)*vol_tcell)/void_frac_tumor+M_other_total*vol_mcell/void_frac_tumor   # Data S1 Rules row 31
     N_aT <- a_N0+n_costim*H_CD28_APC+n_il2_cd8*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Data S1 Rules row 52
     N_aT0 <- a_N0+n_costim*H_CD28_APC+n_il2_cd4*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Data S1 Rules row 53
     N_aT_Ln1 <- a_N0_Ln1+n_costim_ln1*H_CD28_APC_Ln1+n_il2_cd8_ln1*x_V_LN_Ln1_IL2/(a_IL2_50+x_V_LN_Ln1_IL2)   # Data S1 Rules row 54
@@ -6607,10 +6610,10 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     H_IL10_other <- x_V_T_other_IL10/(a_IL10_50+x_V_T_other_IL10)   # Data S1 Rules row 310
     H_IL10_phago_other <- x_V_T_other_IL10/(a_IL10_50_phago+x_V_T_other_IL10)   # Data S1 Rules row 311
     H_IL12_other <- x_V_T_other_IL12/(a_IL12_50+x_V_T_other_IL12)   # Data S1 Rules row 312
-    R_Tcell <- 0*a_cell/day+(a_k_C1_death+a_k_C1_therapy)*x_V_T_C1+k_c_t1*x_V_T_C1*C1_Tcyt_total/(k_t_c*x_V_T_C1+C1_Tcyt_total+a_cell)*C1_Tcyt_total/(C1_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+(a_k_C2_death+a_k_C2_therapy)*x_V_T_C2+k_c_t1*x_V_T_C2*C2_Tcyt_total/(k_t_c*x_V_T_C2+C2_Tcyt_total+a_cell)*C2_Tcyt_total/(C2_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+(a_k_C3_death+a_k_C3_therapy)*x_V_T_C3+k_c_t1*x_V_T_C3*C3_Tcyt_total/(k_t_c*x_V_T_C3+C3_Tcyt_total+a_cell)*C3_Tcyt_total/(C3_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+(a_k_C4_death+a_k_C4_therapy)*x_V_T_C4+k_c_t1*x_V_T_C4*C4_Tcyt_total/(k_t_c*x_V_T_C4+C4_Tcyt_total+a_cell)*C4_Tcyt_total/(C4_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+(a_k_C5_death+a_k_C5_therapy)*x_V_T_C5+k_c_t1*x_V_T_C5*C5_Tcyt_total/(k_t_c*x_V_T_C5+C5_Tcyt_total+a_cell)*C5_Tcyt_total/(C5_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+k_m1_phago*x_V_T_C1*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C1+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)+k_m1_phago*x_V_T_C2*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C2+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)+k_m1_phago*x_V_T_C3*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C3+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)+k_m1_phago*x_V_T_C4*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C4+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)+k_m1_phago*x_V_T_C5*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C5+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)   # Data S1 Rules row 10
-    R_Tcell_Ln1 <- 0*a_cell/day+(a_k_C1_death_Ln1+a_k_C1_therapy_Ln1)*x_V_T_Ln1_C1+k_c_t1*x_V_T_Ln1_C1*C1_Tcyt_Ln1_total/(k_t_c*x_V_T_Ln1_C1+C1_Tcyt_Ln1_total+a_cell)*C1_Tcyt_Ln1_total/(C1_Tcyt_Ln1_total+k_t_treg*Tregs__Ln1+a_cell)*(1-H_TGFb_Teff_Ln1)*(1-H_PD1_C1_Ln1)*(1-H_MDSC_Ln1)+(a_k_C2_death_Ln1+a_k_C2_therapy_Ln1)*x_V_T_Ln1_C2+k_c_t1*x_V_T_Ln1_C2*C2_Tcyt_Ln1_total/(k_t_c*x_V_T_Ln1_C2+C2_Tcyt_Ln1_total+a_cell)*C2_Tcyt_Ln1_total/(C2_Tcyt_Ln1_total+k_t_treg*Tregs__Ln1+a_cell)*(1-H_TGFb_Teff_Ln1)*(1-H_PD1_C1_Ln1)*(1-H_MDSC_Ln1)+(a_k_C3_death_Ln1+a_k_C3_therapy_Ln1)*x_V_T_Ln1_C3+k_c_t1*x_V_T_Ln1_C3*C3_Tcyt_Ln1_total/(k_t_c*x_V_T_Ln1_C3+C3_Tcyt_Ln1_total+a_cell)*C3_Tcyt_Ln1_total/(C3_Tcyt_Ln1_total+k_t_treg*Tregs__Ln1+a_cell)*(1-H_TGFb_Teff_Ln1)*(1-H_PD1_C1_Ln1)*(1-H_MDSC_Ln1)+(a_k_C4_death_Ln1+a_k_C4_therapy_Ln1)*x_V_T_Ln1_C4+k_c_t1*x_V_T_Ln1_C4*C4_Tcyt_Ln1_total/(k_t_c*x_V_T_Ln1_C4+C4_Tcyt_Ln1_total+a_cell)*C4_Tcyt_Ln1_total/(C4_Tcyt_Ln1_total+k_t_treg*Tregs__Ln1+a_cell)*(1-H_TGFb_Teff_Ln1)*(1-H_PD1_C1_Ln1)*(1-H_MDSC_Ln1)+(a_k_C5_death_Ln1+a_k_C5_therapy_Ln1)*x_V_T_Ln1_C5+k_c_t1*x_V_T_Ln1_C5*C5_Tcyt_Ln1_total/(k_t_c*x_V_T_Ln1_C5+C5_Tcyt_Ln1_total+a_cell)*C5_Tcyt_Ln1_total/(C5_Tcyt_Ln1_total+k_t_treg*Tregs__Ln1+a_cell)*(1-H_TGFb_Teff_Ln1)*(1-H_PD1_C1_Ln1)*(1-H_MDSC_Ln1)+k_m1_phago*x_V_T_Ln1_C1*x_V_T_Ln1_Mac_M1/(x_V_T_Ln1_Mac_M1+k_mac_c*x_V_T_Ln1_C1+a_cell)*(1-H_Mac_C_Ln1)*(1-H_IL10_phago_Ln1)+k_m1_phago*x_V_T_Ln1_C2*x_V_T_Ln1_Mac_M1/(x_V_T_Ln1_Mac_M1+k_mac_c*x_V_T_Ln1_C2+a_cell)*(1-H_Mac_C_Ln1)*(1-H_IL10_phago_Ln1)+k_m1_phago*x_V_T_Ln1_C3*x_V_T_Ln1_Mac_M1/(x_V_T_Ln1_Mac_M1+k_mac_c*x_V_T_Ln1_C3+a_cell)*(1-H_Mac_C_Ln1)*(1-H_IL10_phago_Ln1)+k_m1_phago*x_V_T_Ln1_C4*x_V_T_Ln1_Mac_M1/(x_V_T_Ln1_Mac_M1+k_mac_c*x_V_T_Ln1_C4+a_cell)*(1-H_Mac_C_Ln1)*(1-H_IL10_phago_Ln1)+k_m1_phago*x_V_T_Ln1_C5*x_V_T_Ln1_Mac_M1/(x_V_T_Ln1_Mac_M1+k_mac_c*x_V_T_Ln1_C5+a_cell)*(1-H_Mac_C_Ln1)*(1-H_IL10_phago_Ln1)   # Data S1 Rules row 20
-    R_Tcell_Ln2 <- 0*a_cell/day+(a_k_C1_death_Ln2+a_k_C1_therapy_Ln2)*x_V_T_Ln2_C1+k_c_t1*x_V_T_Ln2_C1*C1_Tcyt_Ln2_total/(k_t_c*x_V_T_Ln2_C1+C1_Tcyt_Ln2_total+a_cell)*C1_Tcyt_Ln2_total/(C1_Tcyt_Ln2_total+k_t_treg*Tregs__Ln2+a_cell)*(1-H_TGFb_Teff_Ln2)*(1-H_PD1_C1_Ln2)*(1-H_MDSC_Ln2)+(a_k_C2_death_Ln2+a_k_C2_therapy_Ln2)*x_V_T_Ln2_C2+k_c_t1*x_V_T_Ln2_C2*C2_Tcyt_Ln2_total/(k_t_c*x_V_T_Ln2_C2+C2_Tcyt_Ln2_total+a_cell)*C2_Tcyt_Ln2_total/(C2_Tcyt_Ln2_total+k_t_treg*Tregs__Ln2+a_cell)*(1-H_TGFb_Teff_Ln2)*(1-H_PD1_C1_Ln2)*(1-H_MDSC_Ln2)+(a_k_C3_death_Ln2+a_k_C3_therapy_Ln2)*x_V_T_Ln2_C3+k_c_t1*x_V_T_Ln2_C3*C3_Tcyt_Ln2_total/(k_t_c*x_V_T_Ln2_C3+C3_Tcyt_Ln2_total+a_cell)*C3_Tcyt_Ln2_total/(C3_Tcyt_Ln2_total+k_t_treg*Tregs__Ln2+a_cell)*(1-H_TGFb_Teff_Ln2)*(1-H_PD1_C1_Ln2)*(1-H_MDSC_Ln2)+(a_k_C4_death_Ln2+a_k_C4_therapy_Ln2)*x_V_T_Ln2_C4+k_c_t1*x_V_T_Ln2_C4*C4_Tcyt_Ln2_total/(k_t_c*x_V_T_Ln2_C4+C4_Tcyt_Ln2_total+a_cell)*C4_Tcyt_Ln2_total/(C4_Tcyt_Ln2_total+k_t_treg*Tregs__Ln2+a_cell)*(1-H_TGFb_Teff_Ln2)*(1-H_PD1_C1_Ln2)*(1-H_MDSC_Ln2)+(a_k_C5_death_Ln2+a_k_C5_therapy_Ln2)*x_V_T_Ln2_C5+k_c_t1*x_V_T_Ln2_C5*C5_Tcyt_Ln2_total/(k_t_c*x_V_T_Ln2_C5+C5_Tcyt_Ln2_total+a_cell)*C5_Tcyt_Ln2_total/(C5_Tcyt_Ln2_total+k_t_treg*Tregs__Ln2+a_cell)*(1-H_TGFb_Teff_Ln2)*(1-H_PD1_C1_Ln2)*(1-H_MDSC_Ln2)+k_m1_phago*x_V_T_Ln2_C1*x_V_T_Ln2_Mac_M1/(x_V_T_Ln2_Mac_M1+k_mac_c*x_V_T_Ln2_C1+a_cell)*(1-H_Mac_C_Ln2)*(1-H_IL10_phago_Ln2)+k_m1_phago*x_V_T_Ln2_C2*x_V_T_Ln2_Mac_M1/(x_V_T_Ln2_Mac_M1+k_mac_c*x_V_T_Ln2_C2+a_cell)*(1-H_Mac_C_Ln2)*(1-H_IL10_phago_Ln2)+k_m1_phago*x_V_T_Ln2_C3*x_V_T_Ln2_Mac_M1/(x_V_T_Ln2_Mac_M1+k_mac_c*x_V_T_Ln2_C3+a_cell)*(1-H_Mac_C_Ln2)*(1-H_IL10_phago_Ln2)+k_m1_phago*x_V_T_Ln2_C4*x_V_T_Ln2_Mac_M1/(x_V_T_Ln2_Mac_M1+k_mac_c*x_V_T_Ln2_C4+a_cell)*(1-H_Mac_C_Ln2)*(1-H_IL10_phago_Ln2)+k_m1_phago*x_V_T_Ln2_C5*x_V_T_Ln2_Mac_M1/(x_V_T_Ln2_Mac_M1+k_mac_c*x_V_T_Ln2_C5+a_cell)*(1-H_Mac_C_Ln2)*(1-H_IL10_phago_Ln2)   # Data S1 Rules row 30
-    R_Tcell_other <- 0*a_cell/day+(a_k_C1_death_other+a_k_C1_therapy_other)*x_V_T_other_C1+k_c_t1*x_V_T_other_C1*C1_Tcyt_other_total/(k_t_c*x_V_T_other_C1+C1_Tcyt_other_total+a_cell)*C1_Tcyt_other_total/(C1_Tcyt_other_total+k_t_treg*Tregs__other+a_cell)*(1-H_TGFb_Teff_other)*(1-H_PD1_C1_other)*(1-H_MDSC_other)+(a_k_C2_death_other+a_k_C2_therapy_other)*x_V_T_other_C2+k_c_t1*x_V_T_other_C2*C2_Tcyt_other_total/(k_t_c*x_V_T_other_C2+C2_Tcyt_other_total+a_cell)*C2_Tcyt_other_total/(C2_Tcyt_other_total+k_t_treg*Tregs__other+a_cell)*(1-H_TGFb_Teff_other)*(1-H_PD1_C1_other)*(1-H_MDSC_other)+(a_k_C3_death_other+a_k_C3_therapy_other)*x_V_T_other_C3+k_c_t1*x_V_T_other_C3*C3_Tcyt_other_total/(k_t_c*x_V_T_other_C3+C3_Tcyt_other_total+a_cell)*C3_Tcyt_other_total/(C3_Tcyt_other_total+k_t_treg*Tregs__other+a_cell)*(1-H_TGFb_Teff_other)*(1-H_PD1_C1_other)*(1-H_MDSC_other)+(a_k_C4_death_other+a_k_C4_therapy_other)*x_V_T_other_C4+k_c_t1*x_V_T_other_C4*C4_Tcyt_other_total/(k_t_c*x_V_T_other_C4+C4_Tcyt_other_total+a_cell)*C4_Tcyt_other_total/(C4_Tcyt_other_total+k_t_treg*Tregs__other+a_cell)*(1-H_TGFb_Teff_other)*(1-H_PD1_C1_other)*(1-H_MDSC_other)+(a_k_C5_death_other+a_k_C5_therapy_other)*x_V_T_other_C5+k_c_t1*x_V_T_other_C5*C5_Tcyt_other_total/(k_t_c*x_V_T_other_C5+C5_Tcyt_other_total+a_cell)*C5_Tcyt_other_total/(C5_Tcyt_other_total+k_t_treg*Tregs__other+a_cell)*(1-H_TGFb_Teff_other)*(1-H_PD1_C1_other)*(1-H_MDSC_other)+k_m1_phago*x_V_T_other_C1*x_V_T_other_Mac_M1/(x_V_T_other_Mac_M1+k_mac_c*x_V_T_other_C1+a_cell)*(1-H_Mac_C_other)*(1-H_IL10_phago_other)+k_m1_phago*x_V_T_other_C2*x_V_T_other_Mac_M1/(x_V_T_other_Mac_M1+k_mac_c*x_V_T_other_C2+a_cell)*(1-H_Mac_C_other)*(1-H_IL10_phago_other)+k_m1_phago*x_V_T_other_C3*x_V_T_other_Mac_M1/(x_V_T_other_Mac_M1+k_mac_c*x_V_T_other_C3+a_cell)*(1-H_Mac_C_other)*(1-H_IL10_phago_other)+k_m1_phago*x_V_T_other_C4*x_V_T_other_Mac_M1/(x_V_T_other_Mac_M1+k_mac_c*x_V_T_other_C4+a_cell)*(1-H_Mac_C_other)*(1-H_IL10_phago_other)+k_m1_phago*x_V_T_other_C5*x_V_T_other_Mac_M1/(x_V_T_other_Mac_M1+k_mac_c*x_V_T_other_C5+a_cell)*(1-H_Mac_C_other)*(1-H_IL10_phago_other)   # Data S1 Rules row 40
+    R_Tcell <- 0*a_cell/unit_day+(a_k_C1_death+a_k_C1_therapy)*x_V_T_C1+k_c_t1*x_V_T_C1*C1_Tcyt_total/(k_t_c*x_V_T_C1+C1_Tcyt_total+a_cell)*C1_Tcyt_total/(C1_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+(a_k_C2_death+a_k_C2_therapy)*x_V_T_C2+k_c_t1*x_V_T_C2*C2_Tcyt_total/(k_t_c*x_V_T_C2+C2_Tcyt_total+a_cell)*C2_Tcyt_total/(C2_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+(a_k_C3_death+a_k_C3_therapy)*x_V_T_C3+k_c_t1*x_V_T_C3*C3_Tcyt_total/(k_t_c*x_V_T_C3+C3_Tcyt_total+a_cell)*C3_Tcyt_total/(C3_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+(a_k_C4_death+a_k_C4_therapy)*x_V_T_C4+k_c_t1*x_V_T_C4*C4_Tcyt_total/(k_t_c*x_V_T_C4+C4_Tcyt_total+a_cell)*C4_Tcyt_total/(C4_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+(a_k_C5_death+a_k_C5_therapy)*x_V_T_C5+k_c_t1*x_V_T_C5*C5_Tcyt_total/(k_t_c*x_V_T_C5+C5_Tcyt_total+a_cell)*C5_Tcyt_total/(C5_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+k_m1_phago*x_V_T_C1*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C1+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)+k_m1_phago*x_V_T_C2*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C2+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)+k_m1_phago*x_V_T_C3*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C3+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)+k_m1_phago*x_V_T_C4*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C4+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)+k_m1_phago*x_V_T_C5*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C5+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)   # Data S1 Rules row 10
+    R_Tcell_Ln1 <- 0*a_cell/unit_day+(a_k_C1_death_Ln1+a_k_C1_therapy_Ln1)*x_V_T_Ln1_C1+k_c_t1*x_V_T_Ln1_C1*C1_Tcyt_Ln1_total/(k_t_c*x_V_T_Ln1_C1+C1_Tcyt_Ln1_total+a_cell)*C1_Tcyt_Ln1_total/(C1_Tcyt_Ln1_total+k_t_treg*Tregs__Ln1+a_cell)*(1-H_TGFb_Teff_Ln1)*(1-H_PD1_C1_Ln1)*(1-H_MDSC_Ln1)+(a_k_C2_death_Ln1+a_k_C2_therapy_Ln1)*x_V_T_Ln1_C2+k_c_t1*x_V_T_Ln1_C2*C2_Tcyt_Ln1_total/(k_t_c*x_V_T_Ln1_C2+C2_Tcyt_Ln1_total+a_cell)*C2_Tcyt_Ln1_total/(C2_Tcyt_Ln1_total+k_t_treg*Tregs__Ln1+a_cell)*(1-H_TGFb_Teff_Ln1)*(1-H_PD1_C1_Ln1)*(1-H_MDSC_Ln1)+(a_k_C3_death_Ln1+a_k_C3_therapy_Ln1)*x_V_T_Ln1_C3+k_c_t1*x_V_T_Ln1_C3*C3_Tcyt_Ln1_total/(k_t_c*x_V_T_Ln1_C3+C3_Tcyt_Ln1_total+a_cell)*C3_Tcyt_Ln1_total/(C3_Tcyt_Ln1_total+k_t_treg*Tregs__Ln1+a_cell)*(1-H_TGFb_Teff_Ln1)*(1-H_PD1_C1_Ln1)*(1-H_MDSC_Ln1)+(a_k_C4_death_Ln1+a_k_C4_therapy_Ln1)*x_V_T_Ln1_C4+k_c_t1*x_V_T_Ln1_C4*C4_Tcyt_Ln1_total/(k_t_c*x_V_T_Ln1_C4+C4_Tcyt_Ln1_total+a_cell)*C4_Tcyt_Ln1_total/(C4_Tcyt_Ln1_total+k_t_treg*Tregs__Ln1+a_cell)*(1-H_TGFb_Teff_Ln1)*(1-H_PD1_C1_Ln1)*(1-H_MDSC_Ln1)+(a_k_C5_death_Ln1+a_k_C5_therapy_Ln1)*x_V_T_Ln1_C5+k_c_t1*x_V_T_Ln1_C5*C5_Tcyt_Ln1_total/(k_t_c*x_V_T_Ln1_C5+C5_Tcyt_Ln1_total+a_cell)*C5_Tcyt_Ln1_total/(C5_Tcyt_Ln1_total+k_t_treg*Tregs__Ln1+a_cell)*(1-H_TGFb_Teff_Ln1)*(1-H_PD1_C1_Ln1)*(1-H_MDSC_Ln1)+k_m1_phago*x_V_T_Ln1_C1*x_V_T_Ln1_Mac_M1/(x_V_T_Ln1_Mac_M1+k_mac_c*x_V_T_Ln1_C1+a_cell)*(1-H_Mac_C_Ln1)*(1-H_IL10_phago_Ln1)+k_m1_phago*x_V_T_Ln1_C2*x_V_T_Ln1_Mac_M1/(x_V_T_Ln1_Mac_M1+k_mac_c*x_V_T_Ln1_C2+a_cell)*(1-H_Mac_C_Ln1)*(1-H_IL10_phago_Ln1)+k_m1_phago*x_V_T_Ln1_C3*x_V_T_Ln1_Mac_M1/(x_V_T_Ln1_Mac_M1+k_mac_c*x_V_T_Ln1_C3+a_cell)*(1-H_Mac_C_Ln1)*(1-H_IL10_phago_Ln1)+k_m1_phago*x_V_T_Ln1_C4*x_V_T_Ln1_Mac_M1/(x_V_T_Ln1_Mac_M1+k_mac_c*x_V_T_Ln1_C4+a_cell)*(1-H_Mac_C_Ln1)*(1-H_IL10_phago_Ln1)+k_m1_phago*x_V_T_Ln1_C5*x_V_T_Ln1_Mac_M1/(x_V_T_Ln1_Mac_M1+k_mac_c*x_V_T_Ln1_C5+a_cell)*(1-H_Mac_C_Ln1)*(1-H_IL10_phago_Ln1)   # Data S1 Rules row 20
+    R_Tcell_Ln2 <- 0*a_cell/unit_day+(a_k_C1_death_Ln2+a_k_C1_therapy_Ln2)*x_V_T_Ln2_C1+k_c_t1*x_V_T_Ln2_C1*C1_Tcyt_Ln2_total/(k_t_c*x_V_T_Ln2_C1+C1_Tcyt_Ln2_total+a_cell)*C1_Tcyt_Ln2_total/(C1_Tcyt_Ln2_total+k_t_treg*Tregs__Ln2+a_cell)*(1-H_TGFb_Teff_Ln2)*(1-H_PD1_C1_Ln2)*(1-H_MDSC_Ln2)+(a_k_C2_death_Ln2+a_k_C2_therapy_Ln2)*x_V_T_Ln2_C2+k_c_t1*x_V_T_Ln2_C2*C2_Tcyt_Ln2_total/(k_t_c*x_V_T_Ln2_C2+C2_Tcyt_Ln2_total+a_cell)*C2_Tcyt_Ln2_total/(C2_Tcyt_Ln2_total+k_t_treg*Tregs__Ln2+a_cell)*(1-H_TGFb_Teff_Ln2)*(1-H_PD1_C1_Ln2)*(1-H_MDSC_Ln2)+(a_k_C3_death_Ln2+a_k_C3_therapy_Ln2)*x_V_T_Ln2_C3+k_c_t1*x_V_T_Ln2_C3*C3_Tcyt_Ln2_total/(k_t_c*x_V_T_Ln2_C3+C3_Tcyt_Ln2_total+a_cell)*C3_Tcyt_Ln2_total/(C3_Tcyt_Ln2_total+k_t_treg*Tregs__Ln2+a_cell)*(1-H_TGFb_Teff_Ln2)*(1-H_PD1_C1_Ln2)*(1-H_MDSC_Ln2)+(a_k_C4_death_Ln2+a_k_C4_therapy_Ln2)*x_V_T_Ln2_C4+k_c_t1*x_V_T_Ln2_C4*C4_Tcyt_Ln2_total/(k_t_c*x_V_T_Ln2_C4+C4_Tcyt_Ln2_total+a_cell)*C4_Tcyt_Ln2_total/(C4_Tcyt_Ln2_total+k_t_treg*Tregs__Ln2+a_cell)*(1-H_TGFb_Teff_Ln2)*(1-H_PD1_C1_Ln2)*(1-H_MDSC_Ln2)+(a_k_C5_death_Ln2+a_k_C5_therapy_Ln2)*x_V_T_Ln2_C5+k_c_t1*x_V_T_Ln2_C5*C5_Tcyt_Ln2_total/(k_t_c*x_V_T_Ln2_C5+C5_Tcyt_Ln2_total+a_cell)*C5_Tcyt_Ln2_total/(C5_Tcyt_Ln2_total+k_t_treg*Tregs__Ln2+a_cell)*(1-H_TGFb_Teff_Ln2)*(1-H_PD1_C1_Ln2)*(1-H_MDSC_Ln2)+k_m1_phago*x_V_T_Ln2_C1*x_V_T_Ln2_Mac_M1/(x_V_T_Ln2_Mac_M1+k_mac_c*x_V_T_Ln2_C1+a_cell)*(1-H_Mac_C_Ln2)*(1-H_IL10_phago_Ln2)+k_m1_phago*x_V_T_Ln2_C2*x_V_T_Ln2_Mac_M1/(x_V_T_Ln2_Mac_M1+k_mac_c*x_V_T_Ln2_C2+a_cell)*(1-H_Mac_C_Ln2)*(1-H_IL10_phago_Ln2)+k_m1_phago*x_V_T_Ln2_C3*x_V_T_Ln2_Mac_M1/(x_V_T_Ln2_Mac_M1+k_mac_c*x_V_T_Ln2_C3+a_cell)*(1-H_Mac_C_Ln2)*(1-H_IL10_phago_Ln2)+k_m1_phago*x_V_T_Ln2_C4*x_V_T_Ln2_Mac_M1/(x_V_T_Ln2_Mac_M1+k_mac_c*x_V_T_Ln2_C4+a_cell)*(1-H_Mac_C_Ln2)*(1-H_IL10_phago_Ln2)+k_m1_phago*x_V_T_Ln2_C5*x_V_T_Ln2_Mac_M1/(x_V_T_Ln2_Mac_M1+k_mac_c*x_V_T_Ln2_C5+a_cell)*(1-H_Mac_C_Ln2)*(1-H_IL10_phago_Ln2)   # Data S1 Rules row 30
+    R_Tcell_other <- 0*a_cell/unit_day+(a_k_C1_death_other+a_k_C1_therapy_other)*x_V_T_other_C1+k_c_t1*x_V_T_other_C1*C1_Tcyt_other_total/(k_t_c*x_V_T_other_C1+C1_Tcyt_other_total+a_cell)*C1_Tcyt_other_total/(C1_Tcyt_other_total+k_t_treg*Tregs__other+a_cell)*(1-H_TGFb_Teff_other)*(1-H_PD1_C1_other)*(1-H_MDSC_other)+(a_k_C2_death_other+a_k_C2_therapy_other)*x_V_T_other_C2+k_c_t1*x_V_T_other_C2*C2_Tcyt_other_total/(k_t_c*x_V_T_other_C2+C2_Tcyt_other_total+a_cell)*C2_Tcyt_other_total/(C2_Tcyt_other_total+k_t_treg*Tregs__other+a_cell)*(1-H_TGFb_Teff_other)*(1-H_PD1_C1_other)*(1-H_MDSC_other)+(a_k_C3_death_other+a_k_C3_therapy_other)*x_V_T_other_C3+k_c_t1*x_V_T_other_C3*C3_Tcyt_other_total/(k_t_c*x_V_T_other_C3+C3_Tcyt_other_total+a_cell)*C3_Tcyt_other_total/(C3_Tcyt_other_total+k_t_treg*Tregs__other+a_cell)*(1-H_TGFb_Teff_other)*(1-H_PD1_C1_other)*(1-H_MDSC_other)+(a_k_C4_death_other+a_k_C4_therapy_other)*x_V_T_other_C4+k_c_t1*x_V_T_other_C4*C4_Tcyt_other_total/(k_t_c*x_V_T_other_C4+C4_Tcyt_other_total+a_cell)*C4_Tcyt_other_total/(C4_Tcyt_other_total+k_t_treg*Tregs__other+a_cell)*(1-H_TGFb_Teff_other)*(1-H_PD1_C1_other)*(1-H_MDSC_other)+(a_k_C5_death_other+a_k_C5_therapy_other)*x_V_T_other_C5+k_c_t1*x_V_T_other_C5*C5_Tcyt_other_total/(k_t_c*x_V_T_other_C5+C5_Tcyt_other_total+a_cell)*C5_Tcyt_other_total/(C5_Tcyt_other_total+k_t_treg*Tregs__other+a_cell)*(1-H_TGFb_Teff_other)*(1-H_PD1_C1_other)*(1-H_MDSC_other)+k_m1_phago*x_V_T_other_C1*x_V_T_other_Mac_M1/(x_V_T_other_Mac_M1+k_mac_c*x_V_T_other_C1+a_cell)*(1-H_Mac_C_other)*(1-H_IL10_phago_other)+k_m1_phago*x_V_T_other_C2*x_V_T_other_Mac_M1/(x_V_T_other_Mac_M1+k_mac_c*x_V_T_other_C2+a_cell)*(1-H_Mac_C_other)*(1-H_IL10_phago_other)+k_m1_phago*x_V_T_other_C3*x_V_T_other_Mac_M1/(x_V_T_other_Mac_M1+k_mac_c*x_V_T_other_C3+a_cell)*(1-H_Mac_C_other)*(1-H_IL10_phago_other)+k_m1_phago*x_V_T_other_C4*x_V_T_other_Mac_M1/(x_V_T_other_Mac_M1+k_mac_c*x_V_T_other_C4+a_cell)*(1-H_Mac_C_other)*(1-H_IL10_phago_other)+k_m1_phago*x_V_T_other_C5*x_V_T_other_Mac_M1/(x_V_T_other_Mac_M1+k_mac_c*x_V_T_other_C5+a_cell)*(1-H_Mac_C_other)*(1-H_IL10_phago_other)   # Data S1 Rules row 40
 
     # ---------- reaction fluxes (amount/day) ----------
     r1 <- k_cell_clear*x_V_T_C_x   # Data S1 Reactions row 1: V_T.C_x -> null
@@ -7002,162 +7005,162 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r387 <- k_t1_death*x_V_T_T1   # Data S1 Reactions row 387: V_T.T1 -> V_T.T1_exh
     r388 <- k_cell_clear*x_V_T_T1*(a_Kc_rec/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 388: V_T.T1 -> V_T.T1_exh
     r389 <- k_treg*x_V_T_T1*Tregs_/(x_V_T_T1+Tregs_+a_cell)*H_IL10   # Data S1 Reactions row 389: V_T.T1 -> V_T.T1_exh
-    r390 <- k_t1*x_V_T_T1*C_total/(C_total+x_V_T_T1+a_cell)*H_PD1_C1   # Data S1 Reactions row 390: V_T.T1 -> V_T.T1_exh
+    r390 <- kdeath_tcell_exhaustion*x_V_T_T1*C_total/(C_total+x_V_T_T1+a_cell)*H_PD1_C1   # Data S1 Reactions row 390: V_T.T1 -> V_T.T1_exh
     r391 <- q_T1_T_in*vol_V_T*x_V_C_T1*(C_total^2/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 391: V_C.T1 -> V_T.T1
     r392 <- k_t1_death*x_V_T_T2   # Data S1 Reactions row 392: V_T.T2 -> V_T.T1_exh
     r393 <- k_cell_clear*x_V_T_T2*(a_Kc_rec/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 393: V_T.T2 -> V_T.T1_exh
     r394 <- k_treg*x_V_T_T2*Tregs_/(x_V_T_T2+Tregs_+a_cell)   # Data S1 Reactions row 394: V_T.T2 -> V_T.T1_exh
-    r395 <- k_t1*x_V_T_T2*C_total/(C_total+x_V_T_T2+a_cell)*H_PD1_C1   # Data S1 Reactions row 395: V_T.T2 -> V_T.T1_exh
+    r395 <- kdeath_tcell_exhaustion*x_V_T_T2*C_total/(C_total+x_V_T_T2+a_cell)*H_PD1_C1   # Data S1 Reactions row 395: V_T.T2 -> V_T.T1_exh
     r396 <- q_T1_T_in*vol_V_T*x_V_C_T2*(C_total^2/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 396: V_C.T2 -> V_T.T2
     r397 <- k_t1_death*x_V_T_T3   # Data S1 Reactions row 397: V_T.T3 -> V_T.T1_exh
     r398 <- k_cell_clear*x_V_T_T3*(a_Kc_rec/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 398: V_T.T3 -> V_T.T1_exh
     r399 <- k_treg*x_V_T_T3*Tregs_/(x_V_T_T3+Tregs_+a_cell)   # Data S1 Reactions row 399: V_T.T3 -> V_T.T1_exh
-    r400 <- k_t1*x_V_T_T3*C_total/(C_total+x_V_T_T3+a_cell)*H_PD1_C1   # Data S1 Reactions row 400: V_T.T3 -> V_T.T1_exh
+    r400 <- kdeath_tcell_exhaustion*x_V_T_T3*C_total/(C_total+x_V_T_T3+a_cell)*H_PD1_C1   # Data S1 Reactions row 400: V_T.T3 -> V_T.T1_exh
     r401 <- q_T1_T_in*vol_V_T*x_V_C_T3*(C_total^2/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 401: V_C.T3 -> V_T.T3
     r402 <- k_t1_death*x_V_T_T4   # Data S1 Reactions row 402: V_T.T4 -> V_T.T1_exh
     r403 <- k_cell_clear*x_V_T_T4*(a_Kc_rec/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 403: V_T.T4 -> V_T.T1_exh
     r404 <- k_treg*x_V_T_T4*Tregs_/(x_V_T_T4+Tregs_+a_cell)   # Data S1 Reactions row 404: V_T.T4 -> V_T.T1_exh
-    r405 <- k_t1*x_V_T_T4*C_total/(C_total+x_V_T_T4+a_cell)*H_PD1_C1   # Data S1 Reactions row 405: V_T.T4 -> V_T.T1_exh
+    r405 <- kdeath_tcell_exhaustion*x_V_T_T4*C_total/(C_total+x_V_T_T4+a_cell)*H_PD1_C1   # Data S1 Reactions row 405: V_T.T4 -> V_T.T1_exh
     r406 <- q_T1_T_in*vol_V_T*x_V_C_T4*(C_total^2/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 406: V_C.T4 -> V_T.T4
     r407 <- k_t1_death*x_V_T_T5   # Data S1 Reactions row 407: V_T.T5 -> V_T.T1_exh
     r408 <- k_cell_clear*x_V_T_T5*(a_Kc_rec/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 408: V_T.T5 -> V_T.T1_exh
     r409 <- k_treg*x_V_T_T5*Tregs_/(x_V_T_T5+Tregs_+a_cell)   # Data S1 Reactions row 409: V_T.T5 -> V_T.T1_exh
-    r410 <- k_t1*x_V_T_T5*C_total/(C_total+x_V_T_T5+a_cell)*H_PD1_C1   # Data S1 Reactions row 410: V_T.T5 -> V_T.T1_exh
+    r410 <- kdeath_tcell_exhaustion*x_V_T_T5*C_total/(C_total+x_V_T_T5+a_cell)*H_PD1_C1   # Data S1 Reactions row 410: V_T.T5 -> V_T.T1_exh
     r411 <- q_T1_T_in*vol_V_T*x_V_C_T5*(C_total^2/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 411: V_C.T5 -> V_T.T5
     r412 <- k_t1_death*x_V_T_T6   # Data S1 Reactions row 412: V_T.T6 -> V_T.T1_exh
     r413 <- k_cell_clear*x_V_T_T6*(a_Kc_rec/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 413: V_T.T6 -> V_T.T1_exh
     r414 <- k_treg*x_V_T_T6*Tregs_/(x_V_T_T6+Tregs_+a_cell)   # Data S1 Reactions row 414: V_T.T6 -> V_T.T1_exh
-    r415 <- k_t1*x_V_T_T6*C_total/(C_total+x_V_T_T6+a_cell)*H_PD1_C1   # Data S1 Reactions row 415: V_T.T6 -> V_T.T1_exh
+    r415 <- kdeath_tcell_exhaustion*x_V_T_T6*C_total/(C_total+x_V_T_T6+a_cell)*H_PD1_C1   # Data S1 Reactions row 415: V_T.T6 -> V_T.T1_exh
     r416 <- q_T1_T_in*vol_V_T*x_V_C_T6*(C_total^2/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 416: V_C.T6 -> V_T.T6
     r417 <- k_t1_death*x_V_T_T7   # Data S1 Reactions row 417: V_T.T7 -> V_T.T1_exh
     r418 <- k_cell_clear*x_V_T_T7*(a_Kc_rec/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 418: V_T.T7 -> V_T.T1_exh
     r419 <- k_treg*x_V_T_T7*Tregs_/(x_V_T_T7+Tregs_+a_cell)   # Data S1 Reactions row 419: V_T.T7 -> V_T.T1_exh
-    r420 <- k_t1*x_V_T_T7*C_total/(C_total+x_V_T_T7+a_cell)*H_PD1_C1   # Data S1 Reactions row 420: V_T.T7 -> V_T.T1_exh
+    r420 <- kdeath_tcell_exhaustion*x_V_T_T7*C_total/(C_total+x_V_T_T7+a_cell)*H_PD1_C1   # Data S1 Reactions row 420: V_T.T7 -> V_T.T1_exh
     r421 <- q_T1_T_in*vol_V_T*x_V_C_T7*(C_total^2/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 421: V_C.T7 -> V_T.T7
     r422 <- k_t1_death*x_V_T_T8   # Data S1 Reactions row 422: V_T.T8 -> V_T.T1_exh
     r423 <- k_cell_clear*x_V_T_T8*(a_Kc_rec/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 423: V_T.T8 -> V_T.T1_exh
     r424 <- k_treg*x_V_T_T8*Tregs_/(x_V_T_T8+Tregs_+a_cell)   # Data S1 Reactions row 424: V_T.T8 -> V_T.T1_exh
-    r425 <- k_t1*x_V_T_T8*C_total/(C_total+x_V_T_T8+a_cell)*H_PD1_C1   # Data S1 Reactions row 425: V_T.T8 -> V_T.T1_exh
+    r425 <- kdeath_tcell_exhaustion*x_V_T_T8*C_total/(C_total+x_V_T_T8+a_cell)*H_PD1_C1   # Data S1 Reactions row 425: V_T.T8 -> V_T.T1_exh
     r426 <- q_T1_T_in*vol_V_T*x_V_C_T8*(C_total^2/(C_total^2+a_Kc_rec))   # Data S1 Reactions row 426: V_C.T8 -> V_T.T8
     r427 <- k_t1_death*x_V_T_Ln1_T1   # Data S1 Reactions row 427: V_T_Ln1.T1 -> V_T_Ln1.T1_exh
     r428 <- k_cell_clear*x_V_T_Ln1_T1*(a_Kc_rec/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 428: V_T_Ln1.T1 -> V_T_Ln1.T1_exh
     r429 <- k_treg*x_V_T_Ln1_T1*Tregs__Ln1/(x_V_T_Ln1_T1+Tregs__Ln1+a_cell)*H_IL10_Ln1   # Data S1 Reactions row 429: V_T_Ln1.T1 -> V_T_Ln1.T1_exh
-    r430 <- k_t1*x_V_T_Ln1_T1*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T1+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 430: V_T_Ln1.T1 -> V_T_Ln1.T1_exh
+    r430 <- kdeath_tcell_exhaustion*x_V_T_Ln1_T1*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T1+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 430: V_T_Ln1.T1 -> V_T_Ln1.T1_exh
     r431 <- q_T1_T_in_Ln1*vol_V_T_Ln1*x_V_C_T1*(C_Ln1_total^2/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 431: V_C.T1 -> V_T_Ln1.T1
     r432 <- k_t1_death*x_V_T_Ln1_T2   # Data S1 Reactions row 432: V_T_Ln1.T2 -> V_T_Ln1.T1_exh
     r433 <- k_cell_clear*x_V_T_Ln1_T2*(a_Kc_rec/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 433: V_T_Ln1.T2 -> V_T_Ln1.T1_exh
     r434 <- k_treg*x_V_T_Ln1_T2*Tregs__Ln1/(x_V_T_Ln1_T2+Tregs__Ln1+a_cell)   # Data S1 Reactions row 434: V_T_Ln1.T2 -> V_T_Ln1.T1_exh
-    r435 <- k_t1*x_V_T_Ln1_T2*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T2+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 435: V_T_Ln1.T2 -> V_T_Ln1.T1_exh
+    r435 <- kdeath_tcell_exhaustion*x_V_T_Ln1_T2*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T2+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 435: V_T_Ln1.T2 -> V_T_Ln1.T1_exh
     r436 <- q_T1_T_in_Ln1*vol_V_T_Ln1*x_V_C_T2*(C_Ln1_total^2/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 436: V_C.T2 -> V_T_Ln1.T2
     r437 <- k_t1_death*x_V_T_Ln1_T3   # Data S1 Reactions row 437: V_T_Ln1.T3 -> V_T_Ln1.T1_exh
     r438 <- k_cell_clear*x_V_T_Ln1_T3*(a_Kc_rec/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 438: V_T_Ln1.T3 -> V_T_Ln1.T1_exh
     r439 <- k_treg*x_V_T_Ln1_T3*Tregs__Ln1/(x_V_T_Ln1_T3+Tregs__Ln1+a_cell)   # Data S1 Reactions row 439: V_T_Ln1.T3 -> V_T_Ln1.T1_exh
-    r440 <- k_t1*x_V_T_Ln1_T3*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T3+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 440: V_T_Ln1.T3 -> V_T_Ln1.T1_exh
+    r440 <- kdeath_tcell_exhaustion*x_V_T_Ln1_T3*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T3+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 440: V_T_Ln1.T3 -> V_T_Ln1.T1_exh
     r441 <- q_T1_T_in_Ln1*vol_V_T_Ln1*x_V_C_T3*(C_Ln1_total^2/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 441: V_C.T3 -> V_T_Ln1.T3
     r442 <- k_t1_death*x_V_T_Ln1_T4   # Data S1 Reactions row 442: V_T_Ln1.T4 -> V_T_Ln1.T1_exh
     r443 <- k_cell_clear*x_V_T_Ln1_T4*(a_Kc_rec/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 443: V_T_Ln1.T4 -> V_T_Ln1.T1_exh
     r444 <- k_treg*x_V_T_Ln1_T4*Tregs__Ln1/(x_V_T_Ln1_T4+Tregs__Ln1+a_cell)   # Data S1 Reactions row 444: V_T_Ln1.T4 -> V_T_Ln1.T1_exh
-    r445 <- k_t1*x_V_T_Ln1_T4*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T4+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 445: V_T_Ln1.T4 -> V_T_Ln1.T1_exh
+    r445 <- kdeath_tcell_exhaustion*x_V_T_Ln1_T4*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T4+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 445: V_T_Ln1.T4 -> V_T_Ln1.T1_exh
     r446 <- q_T1_T_in_Ln1*vol_V_T_Ln1*x_V_C_T4*(C_Ln1_total^2/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 446: V_C.T4 -> V_T_Ln1.T4
     r447 <- k_t1_death*x_V_T_Ln1_T5   # Data S1 Reactions row 447: V_T_Ln1.T5 -> V_T_Ln1.T1_exh
     r448 <- k_cell_clear*x_V_T_Ln1_T5*(a_Kc_rec/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 448: V_T_Ln1.T5 -> V_T_Ln1.T1_exh
     r449 <- k_treg*x_V_T_Ln1_T5*Tregs__Ln1/(x_V_T_Ln1_T5+Tregs__Ln1+a_cell)   # Data S1 Reactions row 449: V_T_Ln1.T5 -> V_T_Ln1.T1_exh
-    r450 <- k_t1*x_V_T_Ln1_T5*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T5+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 450: V_T_Ln1.T5 -> V_T_Ln1.T1_exh
+    r450 <- kdeath_tcell_exhaustion*x_V_T_Ln1_T5*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T5+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 450: V_T_Ln1.T5 -> V_T_Ln1.T1_exh
     r451 <- q_T1_T_in_Ln1*vol_V_T_Ln1*x_V_C_T5*(C_Ln1_total^2/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 451: V_C.T5 -> V_T_Ln1.T5
     r452 <- k_t1_death*x_V_T_Ln1_T6   # Data S1 Reactions row 452: V_T_Ln1.T6 -> V_T_Ln1.T1_exh
     r453 <- k_cell_clear*x_V_T_Ln1_T6*(a_Kc_rec/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 453: V_T_Ln1.T6 -> V_T_Ln1.T1_exh
     r454 <- k_treg*x_V_T_Ln1_T6*Tregs__Ln1/(x_V_T_Ln1_T6+Tregs__Ln1+a_cell)   # Data S1 Reactions row 454: V_T_Ln1.T6 -> V_T_Ln1.T1_exh
-    r455 <- k_t1*x_V_T_Ln1_T6*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T6+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 455: V_T_Ln1.T6 -> V_T_Ln1.T1_exh
+    r455 <- kdeath_tcell_exhaustion*x_V_T_Ln1_T6*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T6+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 455: V_T_Ln1.T6 -> V_T_Ln1.T1_exh
     r456 <- q_T1_T_in_Ln1*vol_V_T_Ln1*x_V_C_T6*(C_Ln1_total^2/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 456: V_C.T6 -> V_T_Ln1.T6
     r457 <- k_t1_death*x_V_T_Ln1_T7   # Data S1 Reactions row 457: V_T_Ln1.T7 -> V_T_Ln1.T1_exh
     r458 <- k_cell_clear*x_V_T_Ln1_T7*(a_Kc_rec/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 458: V_T_Ln1.T7 -> V_T_Ln1.T1_exh
     r459 <- k_treg*x_V_T_Ln1_T7*Tregs__Ln1/(x_V_T_Ln1_T7+Tregs__Ln1+a_cell)   # Data S1 Reactions row 459: V_T_Ln1.T7 -> V_T_Ln1.T1_exh
-    r460 <- k_t1*x_V_T_Ln1_T7*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T7+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 460: V_T_Ln1.T7 -> V_T_Ln1.T1_exh
+    r460 <- kdeath_tcell_exhaustion*x_V_T_Ln1_T7*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T7+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 460: V_T_Ln1.T7 -> V_T_Ln1.T1_exh
     r461 <- q_T1_T_in_Ln1*vol_V_T_Ln1*x_V_C_T7*(C_Ln1_total^2/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 461: V_C.T7 -> V_T_Ln1.T7
     r462 <- k_t1_death*x_V_T_Ln1_T8   # Data S1 Reactions row 462: V_T_Ln1.T8 -> V_T_Ln1.T1_exh
     r463 <- k_cell_clear*x_V_T_Ln1_T8*(a_Kc_rec/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 463: V_T_Ln1.T8 -> V_T_Ln1.T1_exh
     r464 <- k_treg*x_V_T_Ln1_T8*Tregs__Ln1/(x_V_T_Ln1_T8+Tregs__Ln1+a_cell)   # Data S1 Reactions row 464: V_T_Ln1.T8 -> V_T_Ln1.T1_exh
-    r465 <- k_t1*x_V_T_Ln1_T8*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T8+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 465: V_T_Ln1.T8 -> V_T_Ln1.T1_exh
+    r465 <- kdeath_tcell_exhaustion*x_V_T_Ln1_T8*C_Ln1_total/(C_Ln1_total+x_V_T_Ln1_T8+a_cell)*H_PD1_C1_Ln1   # Data S1 Reactions row 465: V_T_Ln1.T8 -> V_T_Ln1.T1_exh
     r466 <- q_T1_T_in_Ln1*vol_V_T_Ln1*x_V_C_T8*(C_Ln1_total^2/(C_Ln1_total^2+a_Kc_rec))   # Data S1 Reactions row 466: V_C.T8 -> V_T_Ln1.T8
     r467 <- k_t1_death*x_V_T_Ln2_T1   # Data S1 Reactions row 467: V_T_Ln2.T1 -> V_T_Ln2.T1_exh
     r468 <- k_cell_clear*x_V_T_Ln2_T1*(a_Kc_rec/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 468: V_T_Ln2.T1 -> V_T_Ln2.T1_exh
     r469 <- k_treg*x_V_T_Ln2_T1*Tregs__Ln2/(x_V_T_Ln2_T1+Tregs__Ln2+a_cell)*H_IL10_Ln2   # Data S1 Reactions row 469: V_T_Ln2.T1 -> V_T_Ln2.T1_exh
-    r470 <- k_t1*x_V_T_Ln2_T1*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T1+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 470: V_T_Ln2.T1 -> V_T_Ln2.T1_exh
+    r470 <- kdeath_tcell_exhaustion*x_V_T_Ln2_T1*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T1+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 470: V_T_Ln2.T1 -> V_T_Ln2.T1_exh
     r471 <- q_T1_T_in_Ln2*vol_V_T_Ln2*x_V_C_T1*(C_Ln2_total^2/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 471: V_C.T1 -> V_T_Ln2.T1
     r472 <- k_t1_death*x_V_T_Ln2_T2   # Data S1 Reactions row 472: V_T_Ln2.T2 -> V_T_Ln2.T1_exh
     r473 <- k_cell_clear*x_V_T_Ln2_T2*(a_Kc_rec/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 473: V_T_Ln2.T2 -> V_T_Ln2.T1_exh
     r474 <- k_treg*x_V_T_Ln2_T2*Tregs__Ln2/(x_V_T_Ln2_T2+Tregs__Ln2+a_cell)   # Data S1 Reactions row 474: V_T_Ln2.T2 -> V_T_Ln2.T1_exh
-    r475 <- k_t1*x_V_T_Ln2_T2*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T2+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 475: V_T_Ln2.T2 -> V_T_Ln2.T1_exh
+    r475 <- kdeath_tcell_exhaustion*x_V_T_Ln2_T2*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T2+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 475: V_T_Ln2.T2 -> V_T_Ln2.T1_exh
     r476 <- q_T1_T_in_Ln2*vol_V_T_Ln2*x_V_C_T2*(C_Ln2_total^2/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 476: V_C.T2 -> V_T_Ln2.T2
     r477 <- k_t1_death*x_V_T_Ln2_T3   # Data S1 Reactions row 477: V_T_Ln2.T3 -> V_T_Ln2.T1_exh
     r478 <- k_cell_clear*x_V_T_Ln2_T3*(a_Kc_rec/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 478: V_T_Ln2.T3 -> V_T_Ln2.T1_exh
     r479 <- k_treg*x_V_T_Ln2_T3*Tregs__Ln2/(x_V_T_Ln2_T3+Tregs__Ln2+a_cell)   # Data S1 Reactions row 479: V_T_Ln2.T3 -> V_T_Ln2.T1_exh
-    r480 <- k_t1*x_V_T_Ln2_T3*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T3+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 480: V_T_Ln2.T3 -> V_T_Ln2.T1_exh
+    r480 <- kdeath_tcell_exhaustion*x_V_T_Ln2_T3*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T3+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 480: V_T_Ln2.T3 -> V_T_Ln2.T1_exh
     r481 <- q_T1_T_in_Ln2*vol_V_T_Ln2*x_V_C_T3*(C_Ln2_total^2/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 481: V_C.T3 -> V_T_Ln2.T3
     r482 <- k_t1_death*x_V_T_Ln2_T4   # Data S1 Reactions row 482: V_T_Ln2.T4 -> V_T_Ln2.T1_exh
     r483 <- k_cell_clear*x_V_T_Ln2_T4*(a_Kc_rec/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 483: V_T_Ln2.T4 -> V_T_Ln2.T1_exh
     r484 <- k_treg*x_V_T_Ln2_T4*Tregs__Ln2/(x_V_T_Ln2_T4+Tregs__Ln2+a_cell)   # Data S1 Reactions row 484: V_T_Ln2.T4 -> V_T_Ln2.T1_exh
-    r485 <- k_t1*x_V_T_Ln2_T4*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T4+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 485: V_T_Ln2.T4 -> V_T_Ln2.T1_exh
+    r485 <- kdeath_tcell_exhaustion*x_V_T_Ln2_T4*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T4+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 485: V_T_Ln2.T4 -> V_T_Ln2.T1_exh
     r486 <- q_T1_T_in_Ln2*vol_V_T_Ln2*x_V_C_T4*(C_Ln2_total^2/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 486: V_C.T4 -> V_T_Ln2.T4
     r487 <- k_t1_death*x_V_T_Ln2_T5   # Data S1 Reactions row 487: V_T_Ln2.T5 -> V_T_Ln2.T1_exh
     r488 <- k_cell_clear*x_V_T_Ln2_T5*(a_Kc_rec/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 488: V_T_Ln2.T5 -> V_T_Ln2.T1_exh
     r489 <- k_treg*x_V_T_Ln2_T5*Tregs__Ln2/(x_V_T_Ln2_T5+Tregs__Ln2+a_cell)   # Data S1 Reactions row 489: V_T_Ln2.T5 -> V_T_Ln2.T1_exh
-    r490 <- k_t1*x_V_T_Ln2_T5*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T5+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 490: V_T_Ln2.T5 -> V_T_Ln2.T1_exh
+    r490 <- kdeath_tcell_exhaustion*x_V_T_Ln2_T5*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T5+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 490: V_T_Ln2.T5 -> V_T_Ln2.T1_exh
     r491 <- q_T1_T_in_Ln2*vol_V_T_Ln2*x_V_C_T5*(C_Ln2_total^2/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 491: V_C.T5 -> V_T_Ln2.T5
     r492 <- k_t1_death*x_V_T_Ln2_T6   # Data S1 Reactions row 492: V_T_Ln2.T6 -> V_T_Ln2.T1_exh
     r493 <- k_cell_clear*x_V_T_Ln2_T6*(a_Kc_rec/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 493: V_T_Ln2.T6 -> V_T_Ln2.T1_exh
     r494 <- k_treg*x_V_T_Ln2_T6*Tregs__Ln2/(x_V_T_Ln2_T6+Tregs__Ln2+a_cell)   # Data S1 Reactions row 494: V_T_Ln2.T6 -> V_T_Ln2.T1_exh
-    r495 <- k_t1*x_V_T_Ln2_T6*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T6+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 495: V_T_Ln2.T6 -> V_T_Ln2.T1_exh
+    r495 <- kdeath_tcell_exhaustion*x_V_T_Ln2_T6*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T6+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 495: V_T_Ln2.T6 -> V_T_Ln2.T1_exh
     r496 <- q_T1_T_in_Ln2*vol_V_T_Ln2*x_V_C_T6*(C_Ln2_total^2/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 496: V_C.T6 -> V_T_Ln2.T6
     r497 <- k_t1_death*x_V_T_Ln2_T7   # Data S1 Reactions row 497: V_T_Ln2.T7 -> V_T_Ln2.T1_exh
     r498 <- k_cell_clear*x_V_T_Ln2_T7*(a_Kc_rec/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 498: V_T_Ln2.T7 -> V_T_Ln2.T1_exh
     r499 <- k_treg*x_V_T_Ln2_T7*Tregs__Ln2/(x_V_T_Ln2_T7+Tregs__Ln2+a_cell)   # Data S1 Reactions row 499: V_T_Ln2.T7 -> V_T_Ln2.T1_exh
-    r500 <- k_t1*x_V_T_Ln2_T7*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T7+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 500: V_T_Ln2.T7 -> V_T_Ln2.T1_exh
+    r500 <- kdeath_tcell_exhaustion*x_V_T_Ln2_T7*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T7+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 500: V_T_Ln2.T7 -> V_T_Ln2.T1_exh
     r501 <- q_T1_T_in_Ln2*vol_V_T_Ln2*x_V_C_T7*(C_Ln2_total^2/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 501: V_C.T7 -> V_T_Ln2.T7
     r502 <- k_t1_death*x_V_T_Ln2_T8   # Data S1 Reactions row 502: V_T_Ln2.T8 -> V_T_Ln2.T1_exh
     r503 <- k_cell_clear*x_V_T_Ln2_T8*(a_Kc_rec/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 503: V_T_Ln2.T8 -> V_T_Ln2.T1_exh
     r504 <- k_treg*x_V_T_Ln2_T8*Tregs__Ln2/(x_V_T_Ln2_T8+Tregs__Ln2+a_cell)   # Data S1 Reactions row 504: V_T_Ln2.T8 -> V_T_Ln2.T1_exh
-    r505 <- k_t1*x_V_T_Ln2_T8*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T8+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 505: V_T_Ln2.T8 -> V_T_Ln2.T1_exh
+    r505 <- kdeath_tcell_exhaustion*x_V_T_Ln2_T8*C_Ln2_total/(C_Ln2_total+x_V_T_Ln2_T8+a_cell)*H_PD1_C1_Ln2   # Data S1 Reactions row 505: V_T_Ln2.T8 -> V_T_Ln2.T1_exh
     r506 <- q_T1_T_in_Ln2*vol_V_T_Ln2*x_V_C_T8*(C_Ln2_total^2/(C_Ln2_total^2+a_Kc_rec))   # Data S1 Reactions row 506: V_C.T8 -> V_T_Ln2.T8
     r507 <- k_t1_death*x_V_T_other_T1   # Data S1 Reactions row 507: V_T_other.T1 -> V_T_other.T1_exh
     r508 <- k_cell_clear*x_V_T_other_T1*(a_Kc_rec/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 508: V_T_other.T1 -> V_T_other.T1_exh
     r509 <- k_treg*x_V_T_other_T1*Tregs__other/(x_V_T_other_T1+Tregs__other+a_cell)*H_IL10_other   # Data S1 Reactions row 509: V_T_other.T1 -> V_T_other.T1_exh
-    r510 <- k_t1*x_V_T_other_T1*C_other_total/(C_other_total+x_V_T_other_T1+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 510: V_T_other.T1 -> V_T_other.T1_exh
+    r510 <- kdeath_tcell_exhaustion*x_V_T_other_T1*C_other_total/(C_other_total+x_V_T_other_T1+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 510: V_T_other.T1 -> V_T_other.T1_exh
     r511 <- q_T1_T_in_other*vol_V_T_other*x_V_C_T1*(C_other_total^2/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 511: V_C.T1 -> V_T_other.T1
     r512 <- k_t1_death*x_V_T_other_T2   # Data S1 Reactions row 512: V_T_other.T2 -> V_T_other.T1_exh
     r513 <- k_cell_clear*x_V_T_other_T2*(a_Kc_rec/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 513: V_T_other.T2 -> V_T_other.T1_exh
     r514 <- k_treg*x_V_T_other_T2*Tregs__other/(x_V_T_other_T2+Tregs__other+a_cell)   # Data S1 Reactions row 514: V_T_other.T2 -> V_T_other.T1_exh
-    r515 <- k_t1*x_V_T_other_T2*C_other_total/(C_other_total+x_V_T_other_T2+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 515: V_T_other.T2 -> V_T_other.T1_exh
+    r515 <- kdeath_tcell_exhaustion*x_V_T_other_T2*C_other_total/(C_other_total+x_V_T_other_T2+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 515: V_T_other.T2 -> V_T_other.T1_exh
     r516 <- q_T1_T_in_other*vol_V_T_other*x_V_C_T2*(C_other_total^2/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 516: V_C.T2 -> V_T_other.T2
     r517 <- k_t1_death*x_V_T_other_T3   # Data S1 Reactions row 517: V_T_other.T3 -> V_T_other.T1_exh
     r518 <- k_cell_clear*x_V_T_other_T3*(a_Kc_rec/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 518: V_T_other.T3 -> V_T_other.T1_exh
     r519 <- k_treg*x_V_T_other_T3*Tregs__other/(x_V_T_other_T3+Tregs__other+a_cell)   # Data S1 Reactions row 519: V_T_other.T3 -> V_T_other.T1_exh
-    r520 <- k_t1*x_V_T_other_T3*C_other_total/(C_other_total+x_V_T_other_T3+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 520: V_T_other.T3 -> V_T_other.T1_exh
+    r520 <- kdeath_tcell_exhaustion*x_V_T_other_T3*C_other_total/(C_other_total+x_V_T_other_T3+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 520: V_T_other.T3 -> V_T_other.T1_exh
     r521 <- q_T1_T_in_other*vol_V_T_other*x_V_C_T3*(C_other_total^2/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 521: V_C.T3 -> V_T_other.T3
     r522 <- k_t1_death*x_V_T_other_T4   # Data S1 Reactions row 522: V_T_other.T4 -> V_T_other.T1_exh
     r523 <- k_cell_clear*x_V_T_other_T4*(a_Kc_rec/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 523: V_T_other.T4 -> V_T_other.T1_exh
     r524 <- k_treg*x_V_T_other_T4*Tregs__other/(x_V_T_other_T4+Tregs__other+a_cell)   # Data S1 Reactions row 524: V_T_other.T4 -> V_T_other.T1_exh
-    r525 <- k_t1*x_V_T_other_T4*C_other_total/(C_other_total+x_V_T_other_T4+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 525: V_T_other.T4 -> V_T_other.T1_exh
+    r525 <- kdeath_tcell_exhaustion*x_V_T_other_T4*C_other_total/(C_other_total+x_V_T_other_T4+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 525: V_T_other.T4 -> V_T_other.T1_exh
     r526 <- q_T1_T_in_other*vol_V_T_other*x_V_C_T4*(C_other_total^2/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 526: V_C.T4 -> V_T_other.T4
     r527 <- k_t1_death*x_V_T_other_T5   # Data S1 Reactions row 527: V_T_other.T5 -> V_T_other.T1_exh
     r528 <- k_cell_clear*x_V_T_other_T5*(a_Kc_rec/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 528: V_T_other.T5 -> V_T_other.T1_exh
     r529 <- k_treg*x_V_T_other_T5*Tregs__other/(x_V_T_other_T5+Tregs__other+a_cell)   # Data S1 Reactions row 529: V_T_other.T5 -> V_T_other.T1_exh
-    r530 <- k_t1*x_V_T_other_T5*C_other_total/(C_other_total+x_V_T_other_T5+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 530: V_T_other.T5 -> V_T_other.T1_exh
+    r530 <- kdeath_tcell_exhaustion*x_V_T_other_T5*C_other_total/(C_other_total+x_V_T_other_T5+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 530: V_T_other.T5 -> V_T_other.T1_exh
     r531 <- q_T1_T_in_other*vol_V_T_other*x_V_C_T5*(C_other_total^2/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 531: V_C.T5 -> V_T_other.T5
     r532 <- k_t1_death*x_V_T_other_T6   # Data S1 Reactions row 532: V_T_other.T6 -> V_T_other.T1_exh
     r533 <- k_cell_clear*x_V_T_other_T6*(a_Kc_rec/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 533: V_T_other.T6 -> V_T_other.T1_exh
     r534 <- k_treg*x_V_T_other_T6*Tregs__other/(x_V_T_other_T6+Tregs__other+a_cell)   # Data S1 Reactions row 534: V_T_other.T6 -> V_T_other.T1_exh
-    r535 <- k_t1*x_V_T_other_T6*C_other_total/(C_other_total+x_V_T_other_T6+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 535: V_T_other.T6 -> V_T_other.T1_exh
+    r535 <- kdeath_tcell_exhaustion*x_V_T_other_T6*C_other_total/(C_other_total+x_V_T_other_T6+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 535: V_T_other.T6 -> V_T_other.T1_exh
     r536 <- q_T1_T_in_other*vol_V_T_other*x_V_C_T6*(C_other_total^2/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 536: V_C.T6 -> V_T_other.T6
     r537 <- k_t1_death*x_V_T_other_T7   # Data S1 Reactions row 537: V_T_other.T7 -> V_T_other.T1_exh
     r538 <- k_cell_clear*x_V_T_other_T7*(a_Kc_rec/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 538: V_T_other.T7 -> V_T_other.T1_exh
     r539 <- k_treg*x_V_T_other_T7*Tregs__other/(x_V_T_other_T7+Tregs__other+a_cell)   # Data S1 Reactions row 539: V_T_other.T7 -> V_T_other.T1_exh
-    r540 <- k_t1*x_V_T_other_T7*C_other_total/(C_other_total+x_V_T_other_T7+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 540: V_T_other.T7 -> V_T_other.T1_exh
+    r540 <- kdeath_tcell_exhaustion*x_V_T_other_T7*C_other_total/(C_other_total+x_V_T_other_T7+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 540: V_T_other.T7 -> V_T_other.T1_exh
     r541 <- q_T1_T_in_other*vol_V_T_other*x_V_C_T7*(C_other_total^2/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 541: V_C.T7 -> V_T_other.T7
     r542 <- k_t1_death*x_V_T_other_T8   # Data S1 Reactions row 542: V_T_other.T8 -> V_T_other.T1_exh
     r543 <- k_cell_clear*x_V_T_other_T8*(a_Kc_rec/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 543: V_T_other.T8 -> V_T_other.T1_exh
     r544 <- k_treg*x_V_T_other_T8*Tregs__other/(x_V_T_other_T8+Tregs__other+a_cell)   # Data S1 Reactions row 544: V_T_other.T8 -> V_T_other.T1_exh
-    r545 <- k_t1*x_V_T_other_T8*C_other_total/(C_other_total+x_V_T_other_T8+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 545: V_T_other.T8 -> V_T_other.T1_exh
+    r545 <- kdeath_tcell_exhaustion*x_V_T_other_T8*C_other_total/(C_other_total+x_V_T_other_T8+a_cell)*H_PD1_C1_other   # Data S1 Reactions row 545: V_T_other.T8 -> V_T_other.T1_exh
     r546 <- q_T1_T_in_other*vol_V_T_other*x_V_C_T8*(C_other_total^2/(C_other_total^2+a_Kc_rec))   # Data S1 Reactions row 546: V_C.T8 -> V_T_other.T8
     r547 <- k_c_t1*x_V_T_C1*C1_Tcyt_total/(k_t_c*x_V_T_C1+C1_Tcyt_total+a_cell)*C1_Tcyt_total/(C1_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)   # Data S1 Reactions row 547: V_T.C1 -> V_T.C_x
     r548 <- k_c_t1*x_V_T_C2*C2_Tcyt_total/(k_t_c*x_V_T_C2+C2_Tcyt_total+a_cell)*C2_Tcyt_total/(C2_Tcyt_total+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)   # Data S1 Reactions row 548: V_T.C2 -> V_T.C_x
@@ -7183,25 +7186,25 @@ Arulraj_2023_pembrolizumab_qsp <- function() {
     r568 <- k_apc_mat*x_V_T_APC*H_IL12*(1-H_IL10)   # Data S1 Reactions row 568: V_T.APC -> V_T.mAPC
     r569 <- k_apc_mig*x_V_T_mAPC   # Data S1 Reactions row 569: V_T.mAPC -> V_LN.mAPC
     r570 <- k_mapc_death*x_V_T_mAPC   # Data S1 Reactions row 570: V_T.mAPC -> null
-    r571 <- (k_c*(a_c0-x_V_T_c))*vol_V_T   # Data S1 Reactions row 571: null -> V_T.c
+    r571 <- (kdeg_cytokine*(a_c0-x_V_T_c))*vol_V_T   # Data S1 Reactions row 571: null -> V_T.c
     r572 <- R_Tcell*damps   # Data S1 Reactions row 572: null -> V_T.c
     r573 <- k_apc_death*(apc0_t_ln1*vol_V_T_Ln1-x_V_T_Ln1_APC)   # Data S1 Reactions row 573: null -> V_T_Ln1.APC
     r574 <- k_apc_mat*x_V_T_Ln1_APC*H_IL12_Ln1*(1-H_IL10_Ln1)   # Data S1 Reactions row 574: V_T_Ln1.APC -> V_T_Ln1.mAPC
     r575 <- k_apc_mig*x_V_T_Ln1_mAPC   # Data S1 Reactions row 575: V_T_Ln1.mAPC -> V_LN_Ln1.mAPC_Ln1
     r576 <- k_mapc_death*x_V_T_Ln1_mAPC   # Data S1 Reactions row 576: V_T_Ln1.mAPC -> null
-    r577 <- (k_c*(a_c0-x_V_T_Ln1_c))*vol_V_T_Ln1   # Data S1 Reactions row 577: null -> V_T_Ln1.c
+    r577 <- (kdeg_cytokine*(a_c0-x_V_T_Ln1_c))*vol_V_T_Ln1   # Data S1 Reactions row 577: null -> V_T_Ln1.c
     r578 <- R_Tcell_Ln1*damps   # Data S1 Reactions row 578: null -> V_T_Ln1.c
     r579 <- k_apc_death*(apc0_t_ln2*vol_V_T_Ln2-x_V_T_Ln2_APC)   # Data S1 Reactions row 579: null -> V_T_Ln2.APC
     r580 <- k_apc_mat*x_V_T_Ln2_APC*H_IL12_Ln2*(1-H_IL10_Ln2)   # Data S1 Reactions row 580: V_T_Ln2.APC -> V_T_Ln2.mAPC
     r581 <- k_apc_mig*x_V_T_Ln2_mAPC   # Data S1 Reactions row 581: V_T_Ln2.mAPC -> V_LN_Ln1.mAPC_Ln2
     r582 <- k_mapc_death*x_V_T_Ln2_mAPC   # Data S1 Reactions row 582: V_T_Ln2.mAPC -> null
-    r583 <- (k_c*(a_c0-x_V_T_Ln2_c))*vol_V_T_Ln2   # Data S1 Reactions row 583: null -> V_T_Ln2.c
+    r583 <- (kdeg_cytokine*(a_c0-x_V_T_Ln2_c))*vol_V_T_Ln2   # Data S1 Reactions row 583: null -> V_T_Ln2.c
     r584 <- R_Tcell_Ln2*damps   # Data S1 Reactions row 584: null -> V_T_Ln2.c
     r585 <- k_apc_death*(apc0_t_other*vol_V_T_other-x_V_T_other_APC)   # Data S1 Reactions row 585: null -> V_T_other.APC
     r586 <- k_apc_mat*x_V_T_other_APC*H_IL12_other*(1-H_IL10_other)   # Data S1 Reactions row 586: V_T_other.APC -> V_T_other.mAPC
     r587 <- k_apc_mig*x_V_T_other_mAPC   # Data S1 Reactions row 587: V_T_other.mAPC -> V_LN_Ln2.mAPC_other
     r588 <- k_mapc_death*x_V_T_other_mAPC   # Data S1 Reactions row 588: V_T_other.mAPC -> null
-    r589 <- (k_c*(a_c0-x_V_T_other_c))*vol_V_T_other   # Data S1 Reactions row 589: null -> V_T_other.c
+    r589 <- (kdeg_cytokine*(a_c0-x_V_T_other_c))*vol_V_T_other   # Data S1 Reactions row 589: null -> V_T_other.c
     r590 <- R_Tcell_other*damps   # Data S1 Reactions row 590: null -> V_T_other.c
     r591 <- k_apc_death*(apc0_ln*v_lymph_node-x_V_LN_APC)   # Data S1 Reactions row 591: null -> V_LN.APC
     r592 <- k_apc_death*(apc0_ln*v_lymph_node_ln1-x_V_LN_Ln1_APC)   # Data S1 Reactions row 592: null -> V_LN_Ln1.APC

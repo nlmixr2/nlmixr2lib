@@ -80,7 +80,7 @@ Hajjar_2018_DMD_6MWT <- function() {
     notes = "All individual-level data were digitised from the published figures of the six contributing studies using GraphClick version 3.0.3 (source poster Methods step 1a) rather than obtained as raw subject records. The model was first fit to the healthy-subject data and then refit to the pooled (healthy + DMD) dataset with the healthy parameters held fixed during the DMD parameter estimation step (source poster Results bullet 2). MTIME and KIN were estimated using the (small) healthy-subject dataset, so the corresponding RSEs reported in source Table 2 are large (323% on MTIME, 138% on KIN) relative to the precise DMD-only parameters."
   )
 
-  paper_specific_parameters <- c("lkcov", "lcoef_disease")
+  paper_specific_parameters <- c("lsf_kin_dmd", "lcoef_disease")
 
   ini({
     # ============================================================
@@ -115,7 +115,7 @@ Hajjar_2018_DMD_6MWT <- function() {
     lkout  <- log(0.48 * 12) ; label("Log first-order dissipation rate constant for 6MWT (1/year)")                 # Hajjar 2018 Table 2 KOUT = 0.48 month^-1 (5.76 year^-1, shared healthy + DMD)
     ltlag_kin <- log(1.75)      ; label("Log production-rate change-point lag; KIN switches on at age MTIME (year)")  # Hajjar 2018 Table 2 MTIME = 1.75 years
     lkin   <- log(321 * 12)  ; label("Log zero-order production rate for 6MWT in healthy reference (m/year)")        # Hajjar 2018 Table 2 KIN = 321 m/month (3852 m/year, healthy reference)
-    lkcov  <- log(0.63)      ; label("Log multiplier on KIN for DMD subjects; KCOV (unitless)")                       # Hajjar 2018 Table 2 KCOV = 0.63
+    lsf_kin_dmd  <- log(0.63)      ; label("Log multiplier on KIN for DMD subjects; KCOV (unitless)")                       # Hajjar 2018 Table 2 KCOV = 0.63
     lcoef_disease <- log(9.85e-6)   ; label("Log latent disease-process pre-exponential coefficient; DMD subjects only (unitless)")    # Hajjar 2018 Table 2 alpha = 9.85E-06
     lkgrow_disease  <- log(0.995)     ; label("Log latent disease-process exponential growth rate; DMD only (1/year)")         # Hajjar 2018 Table 2 beta = 0.995
 
@@ -164,7 +164,7 @@ Hajjar_2018_DMD_6MWT <- function() {
     #     no effect on the trajectory.
     kout       <- exp(lkout  + etalkout)
     kin0       <- exp(lkin   + etalkin)
-    kcov_eff   <- DIS_DMD * exp(lkcov) + (1 - DIS_DMD) * 1.0
+    kcov_eff   <- DIS_DMD * exp(lsf_kin_dmd) + (1 - DIS_DMD) * 1.0
     kin_typ    <- kin0 * kcov_eff
     alpha_dis  <- DIS_DMD * exp(lcoef_disease + etalcoef_disease)
     beta_dis   <- exp(lkgrow_disease + etalkgrow_disease)

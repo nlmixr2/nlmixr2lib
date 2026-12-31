@@ -136,8 +136,8 @@ collects the equations and the parameter blocks.
 Several of the authors' symbols are renamed: `f` is `f_glucose`, `b` and `dd` are
 `b_empt` and `d_empt`, `D` is `dmeal`, `K` is `k_sec`, `alpha`, `beta` and
 `gamma` are `kout_provision`, `responsivity_static_glucose` and `k_portal_liver`, the insulin-action rates
-`kI1` and `kI2` (Table S4 `k1`, `k2`) are `k_i1` and `k_i2`, the uptake
-Michaelis-Menten constants `Km` and `Kl` are `km_muscle_uptake` and `k_ml`, `scale` is
+`kI1` and `kI2` (Table S4 `k1`, `k2`) are `kin_insulin_action_remote` and `kout_insulin_action_remote`, the uptake
+Michaelis-Menten constants `Km` and `Kl` are `km_muscle_uptake` and `km_liver_uptake`, `scale` is
 `scale_ir`, `bdiabetes` is `b_diab`, and the signalling intermediate `X` /
 `Xp` is `xfb` / `xfbp`. The states use lower-case names (`G_p` is `gp`,
 `I_po` is `ipo`, `Y` is `ysec`, `INS_f` is `ins_f`, `INS` is `insx`,
@@ -163,7 +163,7 @@ fast_states <- c(
   "pkb473p", "pkb308p473p", "mtorc1", "mtorc1a", "mtorc2", "mtorc2a", "as160", "as160p",
   "glut4m", "glut4", "s6k", "s6kp", "s6", "s6p", "gluin", "g6p"
 )
-hold_ff <- run(ui_ff, rxode2::et(c(0, 1)), params = c(ei_restr = 0, dei_ss = 0, i_b = 27.5))
+hold_ff <- run(ui_ff, rxode2::et(c(0, 1)), params = c(ei_restr = 0, dei_ss = 0, rbase_insulin = 27.5))
 ev_hold_top <- data.frame(id = 1L, time = c(0, 1), evid = 0, amt = 0, WT = 101, HT = 166.1, AGE = 44.7)
 hold_top <- run(ui_top, ev_hold_top, params = c(ei_restr = 0, dei_ss = 0))
 drift <- function(s) {
@@ -234,7 +234,7 @@ best-simulation curves in Figures 3D and 4A.
 
 Each meal is 1 g of glucose per kg of current body weight, dosed into `qsto1`.
 The after-diet meal follows the authors' `plotFastfood.m`: it starts from the
-state reached after 12 weeks, with the basal insulin `i_b` reset to that
+state reached after 12 weeks, with the basal insulin `rbase_insulin` reset to that
 state's plasma insulin (`simulateFastfood.m` resets `Ib` to `I_p(0) / V_I` on
 every call). The authors also restart the clock at zero, which moves the
 energy-intake curve back to its first day for the 8 hours of the meal; that has
@@ -248,7 +248,7 @@ before <- run(ui_ff, ev_before) |> mutate(when = "Before 12 weeks", minute = tim
 state_84 <- unlist(ff[ff$time == 84, ui_ff$state])
 ev_after <- rxode2::et(amt = round(w12$bw * 1000), cmt = "qsto1", time = 84) |>
   rxode2::et(84 + meal_grid)
-after <- run(ui_ff, ev_after, params = c(i_b = w12$insulin), inits = state_84) |>
+after <- run(ui_ff, ev_after, params = c(rbase_insulin = w12$insulin), inits = state_84) |>
   mutate(when = "After 12 weeks", minute = (time - 84) * 1440)
 base_pkb <- before$pkb308_meas[1]
 base_irs <- before$irs1_meas[1]
@@ -292,7 +292,7 @@ uptake than the published after-diet curves, while the 12-week fasting state it
 starts from matches Figure 4A. A 1 g/kg meal raises muscle uptake here because
 the higher fasting insulin has built up remote insulin action (`insx`), which
 outweighs the insulin-resistance factor on uptake. No change to the meal size,
-`D`, `i_b` or the starting day reproduces the published after-diet curves, so
+`D`, `rbase_insulin` or the starting day reproduces the published after-diet curves, so
 the figure was most likely produced with an earlier version of the code than
 the deposited commit. The after-diet meal of the Topiramate scenario (Figure
 5F, below) is reproduced.
@@ -300,7 +300,7 @@ the deposited commit. The after-diet meal of the Topiramate scenario (Figure
 # Topiramate study (Figure 5B-D)
 
 The authors' event table puts each week's daily dose into the absorption
-compartment once, at the start of that week. `lmax`, `IC50` and `hill_topiramate` were
+compartment once, at the start of that week. `imax_topiramate`, `IC50` and `hill_topiramate` were
 fitted under that input, so the replication uses the same weekly boluses. The
 observed means below are the digitised Bray 2003 body weights deposited with
 the authors' code (`scripts/data/topiramate*.mat`, `placebo.mat`).
@@ -587,7 +587,7 @@ printed steady states (Tables S8 and S9) or the published figures.
   `plotTop.m` starts from is `k_i1 * (I(0) - I_b) / k_i2 = 7.61`, which is used.
 * **Basal insulin in the Fast-food simulations.** The steady state was computed
   with `Ib = 27.5` (Table S3). `simulateFastfood.m` then resets `Ib` to
-  `I_p(0) / V_I = 29.12` before every simulation, and the packaged `i_b` is
+  `I_p(0) / V_I = 29.12` before every simulation, and the packaged `rbase_insulin` is
   that value. As a result, remote insulin action (`insx`) relaxes from 1.80
   towards 0.88 over the first hours even at baseline intake, which raises
   fasting insulin from 29.1 to 29.9 pmol/L.
@@ -603,7 +603,7 @@ printed steady states (Tables S8 and S9) or the published figures.
   dEIss = +72.85, reproduced above with `dei_ss = 72.85`.
 * **Topiramate dosing.** The code assigns each week's daily dose to the
   absorption compartment once, at the start of that week (IQM events
-  `A = d_k`), and `lmax`, `IC50` and `hill_topiramate` were fitted under that input. Giving
+  `A = d_k`), and `imax_topiramate`, `IC50` and `hill_topiramate` were fitted under that input. Giving
   the same dose every day with these parameters produces a much larger drug
   effect than the paper fitted.
 * **Topiramate drug-effect values.** The packaged values are those printed in

@@ -67,7 +67,6 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "chalf",
     "cprodmax",
     "cprodstar",
-    "d3",
     "ec50pac",
     "ec50tr",
     "emaxpac",
@@ -76,16 +75,11 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "gammap",
     "gammapac",
     "gammatr",
-    "k12p",
-    "k21p",
     "kelim",
-    "kep",
-    "kq",
     "potency",
     "psihalf",
     "trail_homeostatic",
     "trail_receptor_total",
-    "vpac",
     "k_quiescent_g1",
     "k_contact_phagocyte_tumor"
   )
@@ -213,7 +207,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     k_quiescent_g1 <- fixed(3.3498)  ; label("Quiescent-to-G1 transition rate (1/day)")        # Supp Table 1 a1 = 3.3498, 'Fit from data'
     k_g1_active1 <- fixed(1.44)    ; label("G1-to-active-phase transition rate (1/day)")      # Supp Table 1 a2 = 1.44, 'Fit from data'
     d2 <- fixed(0.2)     ; label("G1 apoptotic rate (1/day)")                       # Supp Table 1 d2 = 0.2, 'Fit from data'
-    d3 <- fixed(0.1732)  ; label("Active-phase apoptotic rate (1/day)")             # Supp Table 1 d3 = 0.1732, 'Calculated'
+    kdeath_active <- fixed(0.1732)  ; label("Active-phase apoptotic rate (1/day)")             # Supp Table 1 d3 = 0.1732, 'Calculated'
     ktr <- fixed(8.4540) ; label("Active-phase transit rate (1/day)")              # Supp Table 1 ktr = 8.4540, 'Calculated' (= 6 / 0.7097)
 
     # --- Oncolytic-virus infection and lysis (Supp Table 1; Jenner 2021,
@@ -228,7 +222,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     #     is in 10^10 cells (Jenner 2021 Table TS1), so kcp is used as the
     #     tabulated numeric value. ---
     k_contact_phagocyte_tumor <- fixed(9.23)      ; label("Phagocyte-tumour cell contact rate (1/day)")             # Supp Table 1 kp = 9.23, 'Jenner et al.'
-    kq <- fixed(0.064)     ; label("Phagocyte digestion constant, quiescent cells (unitless)")          # Supp Table 1 kQ = 0.064, 'Jenner et al.'
+    slope_inhibition_phagocytosis_quiescent <- fixed(0.064)     ; label("Phagocyte digestion constant, quiescent cells (unitless)")          # Supp Table 1 kQ = 0.064, 'Jenner et al.'
     ks <- fixed(0.064)     ; label("Phagocyte digestion constant, cycling cells (unitless)")            # Supp Table 1 ks = 0.064, 'Jenner et al.' (kq = ks)
     psihalf <- fixed(0.00011) ; label("Cytokine production half-effect (10^10 cells/day)")   # Supp Table 1 Psi_1/2 = 0.00011, 'Jenner et al.'
     kprod_immune_cell <- fixed(4.6754)   ; label("Maximal immune cell production rate (10^10 cells/day)")   # Supp Table 1 k_cp = 4.6754, 'Jenner et al.'
@@ -241,10 +235,10 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # --- PAC-1 two-compartment oral PK (Supp Table 2; fitted to Danciu et al.
     #     2023). pac_gi is in ng; pac_central / pac_periph in ng/mL. ---
     ka <- fixed(2.96)     ; label("PAC-1 oral absorption rate (1/day)")             # Supp Table 2 ka = 2.96
-    vpac <- fixed(3390.45); label("PAC-1 central volume (mL)")                      # Supp Table 2 V_PAC = 3390.45
-    kep <- fixed(61.97)   ; label("PAC-1 elimination rate (1/day)")                 # Supp Table 2 kep = 61.97
-    k12p <- fixed(183.49) ; label("PAC-1 central-to-peripheral rate (1/day)")       # Supp Table 2 k12P = 183.49
-    k21p <- fixed(1.18)   ; label("PAC-1 peripheral-to-central rate (1/day)")       # Supp Table 2 k21P = 1.18
+    vc_pac1 <- fixed(3390.45); label("PAC-1 central volume (mL)")                      # Supp Table 2 V_PAC = 3390.45
+    kel_pac1 <- fixed(61.97)   ; label("PAC-1 elimination rate (1/day)")                 # Supp Table 2 kep = 61.97
+    k12_pac1 <- fixed(183.49) ; label("PAC-1 central-to-peripheral rate (1/day)")       # Supp Table 2 k12P = 183.49
+    k21_pac1 <- fixed(1.18)   ; label("PAC-1 peripheral-to-central rate (1/day)")       # Supp Table 2 k21P = 1.18
 
     # --- TRAIL irreversible-binding TMDD (Supp Table 2; fitted in Monolix to
     #     Kelley et al. 2001). ---
@@ -286,7 +280,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     inf_rate <- kinfect_max * virus / (etahalf + virus)
 
     # Innate immune phagocytosis pressures, Eqs 9-10.
-    psi_q <- k_contact_phagocyte_tumor * phagocyte / (1 + kq * quiescent)
+    psi_q <- k_contact_phagocyte_tumor * phagocyte / (1 + slope_inhibition_phagocytosis_quiescent * quiescent)
     psi_g <- k_contact_phagocyte_tumor * phagocyte / (1 + ks * g1)
     # Total immune pressure, Eq 12.
     psi_total <- psi_g * (g1 + n_active) + psi_q * quiescent
@@ -309,7 +303,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
       (1 + xp + xt + xp * xt)
 
     # Shared tumour-cell death enhancement entering the active-phase states.
-    cycling_death <- d3 * (1 + e_combo) + inf_rate + psi_g
+    cycling_death <- kdeath_active * (1 + e_combo) + inf_rate + psi_g
 
     # ===================================================================
     # Tumour growth through the cell cycle (Eqs 23-27).
@@ -343,9 +337,9 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # absorption flux is divided by the central volume to give ng/mL.
     # ===================================================================
     d/dt(pac_gi) <- -ka * pac_gi
-    d/dt(pac_central) <- ka * pac_gi / vpac - kep * pac_central -
-      k12p * pac_central + k21p * pac_periph
-    d/dt(pac_periph) <- k12p * pac_central - k21p * pac_periph
+    d/dt(pac_central) <- ka * pac_gi / vc_pac1 - kel_pac1 * pac_central -
+      k12_pac1 * pac_central + k21_pac1 * pac_periph
+    d/dt(pac_periph) <- k12_pac1 * pac_central - k21_pac1 * pac_periph
 
     # ===================================================================
     # TRAIL irreversible-binding TMDD (Eqs 35-37). Infected-cell lysis

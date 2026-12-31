@@ -104,7 +104,7 @@ Kemal_2026_nemtabrutinib_bor <- function() {
     notes = "The exposure-efficacy analysis set is the largest single-indication subset of the population PK analysis population: patients with a primary CLL/SLL diagnosis, available response data and available PK, who completed at least one treatment cycle. Patients who dropped out were retained, scored on whether they had attained PR or CR, with exposure computed over the time they remained in the study. Fitted by multivariate logistic regression in R v4.3.3 with a final AIC of 262.34."
   )
 
-  paper_specific_parameters <- c("logitbor")
+  paper_specific_parameters <- c("logitprob_bor")
 
   ini({
     # Every value below is printed in Table S4 of the Kemal 2026
@@ -112,10 +112,10 @@ Kemal_2026_nemtabrutinib_bor <- function() {
     # source fits a fixed-effects logistic regression with glm, one row
     # per patient, so all the stochasticity lives in the Bernoulli
     # endpoint itself.
-    logitbor <- -7.3978; label("Logit of the probability of best overall response at Cavg = 0 and zero time on treatment (unitless)")  # Table S4, row "Intercept" (SE 0.9854; Z -7.508; p < 0.001)
+    logitprob_bor <- -7.3978; label("Logit of the probability of best overall response at Cavg = 0 and zero time on treatment (unitless)")  # Table S4, row "Intercept" (SE 0.9854; Z -7.508; p < 0.001)
 
-    cov_css_nemta_logitbor <- 0.0019; label("Effect of average on-treatment nemtabrutinib concentration on logit(BOR) (1/(ng/mL))")       # Table S4, row "Cavg" (SE 0.0005; Z 3.636; p < 0.001)
-    cov_ttrt_logitbor      <- 8.7637; label("Maximum effect of time on treatment on logit(BOR), approached as time on treatment >> ET50 (unitless)") # Table S4, row "follow up time / (ET50 + follow up time)" (SE 1.1822; Z 7.413; p < 0.001)
+    cov_css_nemta_logitprob_bor <- 0.0019; label("Effect of average on-treatment nemtabrutinib concentration on logit(BOR) (1/(ng/mL))")       # Table S4, row "Cavg" (SE 0.0005; Z 3.636; p < 0.001)
+    cov_ttrt_logitprob_bor      <- 8.7637; label("Maximum effect of time on treatment on logit(BOR), approached as time on treatment >> ET50 (unitless)") # Table S4, row "follow up time / (ET50 + follow up time)" (SE 1.1822; Z 7.413; p < 0.001)
 
     # ET50 is a grid-searched constant, not a jointly estimated
     # parameter: the Table S4 footnote reports that AIC was minimised
@@ -139,9 +139,9 @@ Kemal_2026_nemtabrutinib_bor <- function() {
     #    raw glm intercept printed in the table.
     # ----------------------------------------------------------------
     lpbor <-
-      logitbor +
-      cov_css_nemta_logitbor * CSS_NEMTA +
-      cov_ttrt_logitbor * ttrtEffect
+      logitprob_bor +
+      cov_css_nemta_logitprob_bor * CSS_NEMTA +
+      cov_ttrt_logitprob_bor * ttrtEffect
 
     # ----------------------------------------------------------------
     # 3. Probability of response, and the Bernoulli endpoint. pbor is
@@ -150,6 +150,6 @@ Kemal_2026_nemtabrutinib_bor <- function() {
     # ----------------------------------------------------------------
     pbor <- expit(lpbor)
 
-    bor ~ dbinom(1, pbor)
+    prob_bor ~ dbinom(1, pbor)
   })
 }

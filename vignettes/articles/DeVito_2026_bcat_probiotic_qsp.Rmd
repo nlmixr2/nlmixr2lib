@@ -55,7 +55,7 @@ The structured metadata are available programmatically via `rxode2::rxode(readMo
 |-----------|-------|-------|-----------------|
 | `k_gastric_emptying` | `0.984` | `1/h` | Table 1, `Ke` (ref 79, Siegel et al. 1988) |
 | `k_small_intestine_transit` | `2.069` | `1/h` | Table 1, `Kt` (ref 33, Yu & Amidon 1999) |
-| `k_ct` | `0.086` | `1/h` | Table 1 & Methods, `Kct = 3 / 35 h` (ref 64, Metcalf et al. 1987) |
+| `k_colon_transit` | `0.086` | `1/h` | Table 1 & Methods, `Kct = 3 / 35 h` (ref 64, Metcalf et al. 1987) |
 | `ka_choline_si` | `0.14` | `1/h` | Table 1, `Kac` (ref 80, Crowe et al. 2002) |
 | `ka_choline_co` | `0` | `1/h` | Table 1 & Methods, `Kac,co` (this work) |
 | `ka_tma_si` | `0.744` | `1/h` | Table 1, `Ka_phi` (ref 81, Shimizu et al. 2018) |
@@ -77,7 +77,7 @@ The structured metadata are available programmatically via `rxode2::rxode(readMo
 
 | Parameter | Value | Units | Source location |
 |-----------|-------|-------|-----------------|
-| `k_gastric_emptying`, `k_small_intestine_transit`, `k_ct` | `0.984`, `2.069`, `0.086` | `1/h` | DeVito 2026 Table 1 |
+| `k_gastric_emptying`, `k_small_intestine_transit`, `k_colon_transit` | `0.984`, `2.069`, `0.086` | `1/h` | DeVito 2026 Table 1 |
 | `ka_phe_si` | `2.88` | `1/h` | DeVito 2026 Table 4, `ka,Phe` (ref 42) |
 | `ka_tca_si` | `2.7` | `1/h` | DeVito 2026 Table 4, `ka,TCA` (ref 42) |
 | `ka_tca_co` | `1.35` | `1/h` | DeVito 2026 Table 4, `ka,TCA,colon` (50% of SI rate) |

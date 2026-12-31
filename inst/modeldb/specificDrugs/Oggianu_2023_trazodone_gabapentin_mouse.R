@@ -134,8 +134,6 @@ Oggianu_2023_trazodone_gabapentin_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lstim")
-
   ini({
     # --- Trazodone PK in mice (Oggianu 2023 Table 1a; oral) -------------
     lkel <- log(1.25); label("Trazodone elimination rate constant k (1/h)") # Table 1a k = 1.25 1/h
@@ -155,7 +153,7 @@ Oggianu_2023_trazodone_gabapentin_mouse <- function() {
     # Estimated on the vehicle groups; the drug PK/PD fits then held these,
     # and the PK above, at their estimates (sequential analysis).
     lktr <- log(1.36); label("Stimulus transit rate constant ktr (1/min)") # Table 2 ktr = 1.36 1/min
-    lstim <- log(26.10); label("Acetic-acid stimulus amplitude S at injection; writhings (count)") # Table 2 S = 26.10
+    lrbase_stimulus <- log(26.10); label("Acetic-acid stimulus amplitude S at injection; writhings (count)") # Table 2 S = 26.10
     lkout <- log(0.104); label("First-order loss rate constant k of the writhing compartment (1/min)") # Table 2 k = 0.104 1/min
 
     # --- Drug potencies and synergy (Oggianu 2023 Table 4B) --------------
@@ -170,7 +168,7 @@ Oggianu_2023_trazodone_gabapentin_mouse <- function() {
     etalvc_gabapentin ~ 0.00287 # Table 1b omega2 V = 0.00287 (5.36 %CV)
     etalkel_gabapentin ~ 0.337 # Table 1b omega2 k = 0.337 (58.1 %CV)
     etalk12_gabapentin ~ 1.43 # Table 1b omega2 k12 = 1.43 (120 %CV)
-    etalstim ~ 0.0231 # Table 2 omega2 S = 0.0231 (15.2 %CV)
+    etalrbase_stimulus ~ 0.0231 # Table 2 omega2 S = 0.0231 (15.2 %CV)
     etalkout ~ 0.0349 # Table 2 omega2 k = 0.0349 (18.7 %CV)
     etalslope ~ 1.42 # Table 4B trazodone omega2 k2 = 1.42 (119.2 %CV)
     etalslope_gabapentin ~ 1.78 # Table 4B gabapentin omega2 k2 = 1.78 (133.4 %CV)
@@ -224,7 +222,7 @@ Oggianu_2023_trazodone_gabapentin_mouse <- function() {
 
     # --- Writhing PD (Supplementary Table S1B; Figure S1D) ----------------
     ktr <- exp(lktr)
-    stim <- exp(lstim + etalstim)
+    rbase_stimulus <- exp(lrbase_stimulus + etalrbase_stimulus)
     kout <- exp(lkout + etalkout)
     slope <- exp(lslope + etalslope)
     slope_gabapentin <- exp(lslope_gabapentin + etalslope_gabapentin)
@@ -249,7 +247,7 @@ Oggianu_2023_trazodone_gabapentin_mouse <- function() {
     # The acetic acid is dosed as amt = 1 into `stimulus`; the bioavailability
     # turns that unit dose into the subject's stimulus amplitude S, which is
     # the paper's initial condition a0(0) = S.
-    f(stimulus) <- stim
+    f(stimulus) <- rbase_stimulus
 
     Cc ~ prop(propSd)
     Cc_gabapentin ~ prop(propSd_gabapentin)

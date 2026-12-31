@@ -18,5 +18,9 @@ former_names:
   now: sfkp_perpetrator2
   models: 1
   step: grandfathered-list
+- name: lfpc
+  now: lsfkp
+  models: 4
+  step: short-names
 gloss: canonical common scaling factor on in silico tissue-to-plasma partition coefficients
 section: Paper-named mechanistic parameters

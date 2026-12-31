@@ -36,15 +36,7 @@ Ortega_2013_semagacestat_qsp <- function() {
   # compartment role; app and c99 follow Ramakrishnan_2023_amyloid_qsp.
   paper_specific_compartments <- c("app", "c99", "c83", "abeta")
 
-  paper_specific_parameters <- c(
-    "feff",
-    "km_beta_secretase",
-    "vmax_alpha_secretase_app",
-    "vmax_gamma_secretase_c83",
-    "vmax_gamma_secretase_c99",
-    "vmax_alpha_secretase_c99",
-    "ki_gamma_secretase"
-  )
+  paper_specific_parameters <- c("f_effective_inhibitor", "ki_gamma_secretase")
   units <- list(
     time = "h",
     dosing = "mg",
@@ -110,7 +102,7 @@ Ortega_2013_semagacestat_qsp <- function() {
     # Results, 'Model Reproduces Clinical A-beta Profile': 'The obtained
     # estimates are 3.1 h for the half-life of A-beta in plasma and 0.05 h
     # for the effective inhibitor fraction' (feff is dimensionless).
-    feff <- 0.05; label("Effective inhibitor fraction feff (unitless)") # Results text 0.05; Equation 4
+    f_effective_inhibitor <- 0.05; label("Effective inhibitor fraction feff (unitless)") # Results text 0.05; Equation 4
     lkdeg <- log(log(2) / 3.1); label("Plasma A-beta degradation rate constant kdeg (1/h)") # Results text A-beta half-life 3.1 h; Equation 11
 
     # Supplemental Table S2a: Km in arbitrary concentration units (a.c.u.),
@@ -148,7 +140,7 @@ Ortega_2013_semagacestat_qsp <- function() {
 
     # Equation 4: X = Xp * feff, with Xp converted from mg/L to nM so that
     # it is on the scale of Kic.
-    gsi <- feff * Cc / mw_semagacestat * 1e6
+    gsi <- f_effective_inhibitor * Cc / mw_semagacestat * 1e6
 
     # Drug-free steady state of Equations 5-7 with the Table S2a
     # parameters (kin = 1), solved numerically by the maintainers; plasma

@@ -177,15 +177,13 @@ McNally_2023_dehtp_pbpk <- function() {
   paper_specific_parameters <- c(
     "bellyperm",
     "bellypermlymph",
-    "cae",
+    "pow_cardiac_output",
     "dehtp_gut_half_life",
     "dehtp_half_life",
     "drinktime",
     "escape_frac_gut",
     "escape_frac_liver",
     "f_vascularized",
-    "fb_dehtp",
-    "fb_mehtp",
     "giperm1",
     "giperm2",
     "gipermlymph",
@@ -197,7 +195,6 @@ McNally_2023_dehtp_pbpk <- function() {
     "lymphlag",
     "mehtp_half_life",
     "microsome_prot",
-    "mpy",
     "mpygu",
     "mwdehtp",
     "mwmehtp",
@@ -249,7 +246,7 @@ McNally_2023_dehtp_pbpk <- function() {
     # Cardiac output and fractional tissue volumes / blood flows
     # (Table 3 baseline defaults; MCSim code for CAE and VlymphC)
     # =====================================================================
-    cae <- fixed(0.75)
+    pow_cardiac_output <- fixed(0.75)
     label("Cardiac allometric exponent (unitless)") # Supplement MCSim CAE
     lqcc <- fixed(log(14))
     label("Cardiac output allometric constant (L/h/kg^0.75)") # Table 3 default QCC = 14 (MCSim header 11.22)
@@ -340,7 +337,7 @@ McNally_2023_dehtp_pbpk <- function() {
     # =====================================================================
     # Microsomal metabolism, escape fractions, and metabolite splits
     # =====================================================================
-    mpy <- fixed(34)
+    mppgl <- fixed(34)
     label("Hepatic microsomal protein yield per g liver (mg/g)") # Table 3 / Table 5 prior / MCSim MPY
     mpygu <- fixed(3.34)
     label("Gut microsomal protein yield per g gut (mg/g)") # Table 3 MPYgut (Table 5 prior 3.92; MCSim 3.9)
@@ -437,7 +434,7 @@ McNally_2023_dehtp_pbpk <- function() {
     # =====================================================================
     qcc <- exp(lqcc)
     BW <- WT
-    BWc <- BW^cae
+    BWc <- BW^pow_cardiac_output
     VplasC <- 0.55 * fvol_blood
     HEME <- 1 - VplasC / fvol_blood
     VRBC <- HEME * fvol_blood
@@ -495,9 +492,9 @@ McNally_2023_dehtp_pbpk <- function() {
     # =====================================================================
     # In vivo intrinsic clearances (L/h), scaled from in vitro half-lives
     # =====================================================================
-    ClintDEHTP <- (0.693 / dehtp_half_life) * (incub_vol / microsome_prot) * mpy * Vli * 60
+    ClintDEHTP <- (0.693 / dehtp_half_life) * (incub_vol / microsome_prot) * mppgl * Vli * 60
     ClintDEHTPgu <- (0.693 / dehtp_gut_half_life) * (incub_vol / microsome_prot) * mpygu * Vgu * 60
-    ClintMEHTP <- (0.693 / mehtp_half_life) * (incub_vol / microsome_prot) * mpy * Vli * 60
+    ClintMEHTP <- (0.693 / mehtp_half_life) * (incub_vol / microsome_prot) * mppgl * Vli * 60
 
     # =====================================================================
     # Enterohepatic bile-transit delays (DDE; solve with method = 'dop853')

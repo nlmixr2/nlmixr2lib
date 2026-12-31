@@ -52,7 +52,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
   # `Lee_2011_parkinson_progression`'s `etaslope` / `etasymeff`); the
   # log-normal `etalex2` follows the standard `eta + l<base>`
   # convention against `lex2`.
-  paper_specific_etas <- c("etabase", "etaex1")
+  paper_specific_etas <- c("etabase", "etaemax")
 
   # Paper-mechanistic single-output observation `das28_logit` (the
   # logit-transformed DAS28 score on which residual error is applied;
@@ -152,8 +152,6 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     notes = "Total of 2080 DAS28 observations across 263 patients (median 8 observations per patient, range 1-15). Visits typically occurred every 3-6 weeks until disease was stable, then every 3 months. Follow-up median 52 weeks (range 0-60); the model was fit over the 0-60-week window. Missing continuous covariate values were imputed with the median and missing categorical values with the mode prior to population modelling (paper Methods 'Patient data')."
   )
 
-  paper_specific_parameters <- c("ex1", "lex2")
-
   ini({
     # ============================================================
     # Structural model (paper Equations 7 and 8):
@@ -181,10 +179,10 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     rbase <- 0.472   ; label("Typical baseline disease activity in the logit-DAS28 domain; back-transformed natural-scale DAS28 = 9.2 / (1 + exp(-base)) ~= 5.7 for a 57-year-old non-smoker with no concurrent i.m. corticosteroids (unitless)")
     # Table 2 theta_1 = 0.472 (95% CI 0.392, 0.552), the typical BASE in the logit-DAS28 domain.
 
-    ex1  <- -1.28   ; label("Typical asymptotic change in the logit-DAS28 domain from initiation to a new treated steady state; corresponds to a typical natural-scale change in DAS28 of about -2.8 from baseline 5.7 to a treated steady state of about 2.9 (unitless)")
+    emax  <- -1.28   ; label("Typical asymptotic change in the logit-DAS28 domain from initiation to a new treated steady state; corresponds to a typical natural-scale change in DAS28 of about -2.8 from baseline 5.7 to a treated steady state of about 2.9 (unitless)")
     # Table 2 theta_2 = -1.28 (95% CI -1.39, -1.17), the typical EX1 in the logit-DAS28 domain.
 
-    lex2 <- log(0.111) ; label("Log of the typical first-order rate constant for the approach to the new treated steady state on the logit-DAS28 domain; bare-name ex2 = 0.111 corresponds to a typical population half-life of log(2) / 0.111 ~= 6.2 weeks (1/week)")
+    lkonset <- log(0.111) ; label("Log of the typical first-order rate constant for the approach to the new treated steady state on the logit-DAS28 domain; bare-name ex2 = 0.111 corresponds to a typical population half-life of log(2) / 0.111 ~= 6.2 weeks (1/week)")
     # Table 2 theta_3 = 0.111 /week (95% CI 0.093, 0.129), the typical EX2 (back-transformed from lex2 here for log-normal IIV).
 
     cov_age_rbase <- 0.672 ; label("Exponent of the AGE / 57 power function applied to BASE on the logit-DAS28 domain (unitless)")
@@ -193,10 +191,10 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     cov_conmed_steroid_rbase <- 0.737 ; label("Multiplicative shift on the logit-domain BASE for visits with intramuscular corticosteroid administration (CONMED_STEROID = 1) relative to no administration (CONMED_STEROID = 0); enters as base *; 1 + cov_conmed_steroid_base * CONMED_STEROID (unitless)")
     # Table 2 theta_5 = 0.737 (95% CI 0.379, 1.095). Paper Eq 8 worked example: BASE = 0.820 (natural-scale DAS28 ~= 6.4) when CONMED_STEROID = 1 vs BASE = 0.472 (natural-scale DAS28 ~= 5.7) when CONMED_STEROID = 0, for an age-57 non-smoker.
 
-    cov_conmed_steroid_fu_ex1 <- -0.237 ; label("Multiplicative shift on EX1 for subjects who received any systemic corticosteroid during the 60-week follow-up (CONMED_STEROID_FU = 1) relative to those who did not (CONMED_STEROID_FU = 0); enters as ex1 * (1 + cov_conmed_steroid_fu_ex1 * CONMED_STEROID_FU). Negative sign means corticosteroid-rescued patients had a less favourable extent of response. (unitless)")
+    cov_conmed_steroid_fu_emax <- -0.237 ; label("Multiplicative shift on EX1 for subjects who received any systemic corticosteroid during the 60-week follow-up (CONMED_STEROID_FU = 1) relative to those who did not (CONMED_STEROID_FU = 0); enters as ex1 * (1 + cov_conmed_steroid_fu_ex1 * CONMED_STEROID_FU). Negative sign means corticosteroid-rescued patients had a less favourable extent of response. (unitless)")
     # Table 2 theta_6 = -0.237 (95% CI -0.394, -0.079). Paper Eq 8 worked example: EX1 = -0.977 if CONMED_STEROID_FU = 1, vs EX1 = -1.28 if CONMED_STEROID_FU = 0.
 
-    cov_smoke_ex2 <- -0.398 ; label("Multiplicative shift on EX2 for current smokers (SMOKE = 1) relative to never / past smokers (SMOKE = 0); enters as ex2 * (1 + cov_smoke_ex2 * SMOKE). Negative sign means current smokers achieved a slower approach to the new treated steady state; population half-life 10.4 weeks vs 6.2 weeks (unitless)")
+    cov_smoke_konset <- -0.398 ; label("Multiplicative shift on EX2 for current smokers (SMOKE = 1) relative to never / past smokers (SMOKE = 0); enters as ex2 * (1 + cov_smoke_ex2 * SMOKE). Negative sign means current smokers achieved a slower approach to the new treated steady state; population half-life 10.4 weeks vs 6.2 weeks (unitless)")
     # Table 2 theta_7 = -0.398 (95% CI -0.651, -0.145).
 
     # ============================================================
@@ -217,7 +215,7 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
     # convention is column-major: (1,1) (2,1) (2,2) (3,1) (3,2) (3,3).
     # ============================================================
 
-    etarbase + etaex1 + etalex2 ~ c(
+    etarbase + etaemax + etalkonset ~ c(
       0.2421,
       -0.1369,  0.5476,
       -0.0502,  0.3587,  0.5547
@@ -253,11 +251,11 @@ Wojciechowski_2015_rheumatoidArthritis <- function() {
       (1 + cov_conmed_steroid_rbase * CONMED_STEROID) *
       (AGE / 57)^cov_age_rbase
 
-    ex1_i  <- (ex1  + etaex1) *
-      (1 + cov_conmed_steroid_fu_ex1 * CONMED_STEROID_FU)
+    ex1_i  <- (emax  + etaemax) *
+      (1 + cov_conmed_steroid_fu_emax * CONMED_STEROID_FU)
 
-    ex2_i  <- exp(lex2 + etalex2) *
-      (1 + cov_smoke_ex2 * SMOKE)
+    ex2_i  <- exp(lkonset + etalkonset) *
+      (1 + cov_smoke_konset * SMOKE)
 
     # Predicted DAS28 in the logit-transformed domain (paper Eq 7 / Eq
     # 8). DAS28 in the natural-scale 0-9.2 domain is the logit

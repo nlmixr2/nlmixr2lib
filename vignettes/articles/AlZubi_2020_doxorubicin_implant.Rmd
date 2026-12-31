@@ -83,10 +83,10 @@ ablated, 80% ablated, not ablated) and three sustained-release rate constants
 | `kbind_alb`, `kunbind_alb` | Table 5 | 0.833 and 0.278 1/s |
 | `pfree_*`, `pbound_*` | Table 5 | 1e-6 / 3.33e-7 and 7.8e-9 / 2.6e-9 m/s |
 | `sv_*`, `lp_*`, `lsv_nor`, `khyd_*` | Table 4 | 10000 / 7000 1/m; 2.1e-11 / 2.7e-12 m/(Pa s); 4.17e-7 1/(Pa s); 3.1e-14 / 6.4e-15 m^2/(Pa s) |
-| `pv`, `oncotic_pressure_plasma`, `oncotic_pressure_interstitium_tumor`, `oncotic_pressure_interstitium_normal`, `sigma_*`, `plym` | Table 4 | 2080, 2666, 2000, 1333 Pa; 0.82 / 0.91; 0 Pa |
-| `pinf` | Eq. 28 | not printed; 0 Pa (see Assumptions) |
-| `vmax_cell`, `ke_cell`, `kc_cell`, `phie` | Table 2 | 4.67e-3 ng/(s 10^5 cells), 2.19e-4 kg/m^3, 1.37 ng/10^5 cells, 0.4 |
-| `dc0`, `kgrow`, `kdeath`, `kcrowd`, `kkill`, `ec50` | Table 2 | 1e10 10^5 cells/m^3, 5.78e-6, 2.78e-6 1/s, 3e-16 m^3/(s 10^5 cells), 1.67e-5 1/s, 0.5 ng/10^5 cells |
+| `pressure_microvascular`, `oncotic_pressure_plasma`, `oncotic_pressure_interstitium_tumor`, `oncotic_pressure_interstitium_normal`, `sigma_*`, `pressure_lymphatic` | Table 4 | 2080, 2666, 2000, 1333 Pa; 0.82 / 0.91; 0 Pa |
+| `pressure_interstitial_boundary` | Eq. 28 | not printed; 0 Pa (see Assumptions) |
+| `vmax_cell`, `ke_cell`, `kc_cell`, `f_volume_extracellular` | Table 2 | 4.67e-3 ng/(s 10^5 cells), 2.19e-4 kg/m^3, 1.37 ng/10^5 cells, 0.4 |
+| `rbase_tumor_cell_density`, `kgrow`, `kdeath`, `kcrowd`, `kkill`, `ec50` | Table 2 | 1e10 10^5 cells/m^3, 5.78e-6, 2.78e-6 1/s, 3e-16 m^3/(s 10^5 cells), 1.67e-5 1/s, 0.5 ng/10^5 cells |
 
 # Discretisation
 
@@ -97,7 +97,7 @@ resolved: the free-drug penetration length into perfused tissue,
 `sqrt(D/gamma)`, is only about 0.2 mm (`sqrt(3.4e-10 / 0.01)` m in the
 tumour), while the drug crosses the 6-7 mm ablated zone over tens of hours.
 Pressure varies over a similar 0.1-0.4 mm layer at the tumour boundary. The
-ablation boundary must fall on a shell face, so `fabl` can be 0 or a multiple
+ablation boundary must fall on a shell face, so `f_radius_ablated` can be 0 or a multiple
 of 0.005 from 0.75 to 1.
 
 The steady-state pressure has a closed form in each region: `u = r (P - P_e)`
@@ -147,9 +147,9 @@ ev <- rxode2::et(amt = 5, cmt = "depot") |>
   rxode2::et(amt = 5, cmt = "depot2") |>
   rxode2::et(time = obs_times, cmt = "slab1_unbound")
 
-scen <- expand.grid(fabl = c(0.9, 0.8, 0), ks = c(1e-6, 5e-6, 25e-6))
+scen <- expand.grid(f_radius_ablated = c(0.9, 0.8, 0), ks = c(1e-6, 5e-6, 25e-6))
 scen$tumour <- factor(
-  c("0.9" = "90% ablated", "0.8" = "80% ablated", "0" = "Not ablated")[as.character(scen$fabl)],
+  c("0.9" = "90% ablated", "0.8" = "80% ablated", "0" = "Not ablated")[as.character(scen$f_radius_ablated)],
   levels = c("90% ablated", "80% ablated", "Not ablated")
 )
 scen$treatment <- sprintf("ks = %g 1/s", scen$ks)
@@ -157,7 +157,7 @@ trt_levels <- sprintf("ks = %g 1/s", c(1e-6, 5e-6, 25e-6))
 
 sims <- lapply(seq_len(nrow(scen)), function(i) {
   m_i <- mod_ui |>
-    rxode2::ini(fabl = scen$fabl[i], lka_slow = log(scen$ks[i] * 3600))
+    rxode2::ini(f_radius_ablated = scen$f_radius_ablated[i], lka_slow = log(scen$ks[i] * 3600))
   s <- as.data.frame(rxode2::rxSolve(m_i, ev, atol = 1e-12, rtol = 1e-8, maxsteps = 1e6))
   s$tumour <- scen$tumour[i]
   s$treatment <- scen$treatment[i]

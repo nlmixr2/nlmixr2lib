@@ -85,7 +85,7 @@ tibble::tribble(
   "PLT0",         "Table 1",                    "1.009 x10^12 cells/L",
   "KE",           "Table 1",                    "52.94e-4 /h",
   "MCH",          "Table 1",                    "21.75 pg/cell",
-  "kill",         "Table 1",                    "0.06174 mL/ug",
+  "slope_kill_carboplatin",         "Table 1",                    "0.06174 mL/ug",
   "Ke0",          "Table 1",                    "0.01669 /h",
   "SmaxRM1 / SmaxRM2", "Table 1",               "0.07491 / 0.08929",
   "SmaxPLT1 / SmaxPLT2", "Table 1",             "1.963 / 2.768",
@@ -214,11 +214,11 @@ flux <- tibble::tibble(
            s0$k_prol_bfue * s0$prol,
            s0$ret / s0$t_ret,
            s0$km * s0$prol,
-           s0$yield_mk_plt * (10 / s0$t_mp) * s0$mk10),
+           s0$yield_mk_plt * (10 / s0$mtt_megakaryocyte_precursor) * s0$mk10),
   `Out` = c((s0$k_prol_bfue + s0$km) * s0$prol,
             s0$bfue / s0$t_ep,
             s0$rbc / s0$mtt_rbc,
-            (10 / s0$t_mp) * s0$mk1,
+            (10 / s0$mtt_megakaryocyte_precursor) * s0$mk1,
             (10 / s0$t_plt) * s0$plt1)
 ) |>
   mutate(`Relative imbalance` = abs(`In` - `Out`) / `In`)

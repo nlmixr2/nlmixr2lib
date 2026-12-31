@@ -137,12 +137,12 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     "Xfeces"
   )
   paper_specific_parameters <- c(
-    "ar",
+    "sf_dif_apical_efflux",
     "f_vsalv",
     "lkmpgp",
     "gi_motility_factor",
     "gammaent",
-    "lrgl",
+    "lratio_dpp4_intestine_liver",
     "fsdpp4",
     "ftdpp4",
     "fdpp4_skin",
@@ -156,7 +156,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     "ladpp4",
     "flumen_kidney",
     "flumen_gut",
-    "llr"
+    "lratio_ps_dif_apical_basolateral"
   )
 
   compartmentData <- list(
@@ -580,9 +580,9 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     lkmpgp <- fixed(log(187000)); label("Michaelis constant for intestinal P-gp (nmol/L)")  # Table S1 rat physiological parameter KmPgp = 187000
     bpr <- fixed(0.691); label("Blood-to-plasma concentration ratio (unitless)")  # Table S1 rat physiological parameter RB = 0.691
     gi_motility_factor <- fixed(1); label("Gastrointestinal-motility transit factor (unitless)")  # Data S2 rat Alpha=1 (gastrointestinal-motility factor; not used in rat model)
-    ar <- fixed(1); label("Apical reabsorption-ratio switch (unitless)")  # Data S2 AR=1 (apical reabsorption-ratio switch, off)
+    sf_dif_apical_efflux <- fixed(1); label("Apical reabsorption-ratio switch (unitless)")  # Data S2 AR=1 (apical reabsorption-ratio switch, off)
     gammaent <- fixed(1); label("Enterocyte basolateral:apical diffusion ratio (unitless)")  # Data S2 Gammaent=1
-    lrgl <- fixed(log(0.291)); label("Intestine-to-liver DPP-4 amount ratio (unitless)")  # Supplementary Text: rGL 0.291, DPP-4 gut:liver amount ratio from the Darmoul 1994 activity ratio
+    lratio_dpp4_intestine_liver <- fixed(log(0.291)); label("Intestine-to-liver DPP-4 amount ratio (unitless)")  # Supplementary Text: rGL 0.291, DPP-4 gut:liver amount ratio from the Darmoul 1994 activity ratio
     lkfeces <- fixed(log(0.637)); label("Intestinal luminal transit rate constant (1/h)")  # Data S2 rat; intestinal luminal transit rate constant (1/h)
     fsdpp4 <- fixed(0.001975627); label("Fraction of total DPP-4 that is soluble (unitless)")  # Data S2 rat plasma; fraction of total DPP-4 that is soluble (from autoradiography analysis)
     ftdpp4 <- fixed(0.998024373); label("Fraction of total DPP-4 that is transmembrane (unitless)")  # Data S2 rat plasma; fraction of total DPP-4 that is transmembrane (1 - fsDPP4)
@@ -609,7 +609,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     lkp_remainder_vivo <- log(3.13); label("Remainder tissue:plasma partition coefficient (unitless)")  # Table 1 (plasma) K p,rem.vivo median 3.13
     lkbile <- log(0.0623); label("Biliary transit rate constant (1/h)")  # Table 1 (plasma) k bile median 0.0623 1/h
     lvmax_pgp <- log(4170); label("Maximum intestinal P-gp transport rate (nmol/h)")  # Table 1 (plasma) V max,Pgp median 4.17e3 nmol/h
-    llr <- log(4.29); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 1 (plasma) LR median 4.29
+    lratio_ps_dif_apical_basolateral <- log(4.29); label("Ratio of lumen-to-enterocyte vs blood-to-enterocyte permeability (unitless)")  # Table 1 (plasma) LR median 4.29
     lps_dif_ent_be <- log(0.00141); label("Mucosal-blood-to-enterocyte permeability clearance (L/h)")  # Table 1 (plasma) PS dif,ent,BE median 0.00141 L/h
     propSd <- fixed(0.1); label("Proportional residual error; placeholder; not estimated (fraction)")  # placeholder: CGNM is fixed-effects least-squares; the paper reports no residual-error model
   })
@@ -661,7 +661,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     Kpspl_calc <- exp(lkp_spleen_calc)
     Kpthy_calc <- exp(lkp_thymus_calc)
     KmPgp <- exp(lkmpgp)
-    rGL <- exp(lrgl)
+    rGL <- exp(lratio_dpp4_intestine_liver)
     kfeces <- exp(lkfeces)
     Kph_vivo <- exp(lkp_liver_vivo)
     CLinth <- exp(lclint_hepatic)
@@ -675,7 +675,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
     Kprem_vivo <- exp(lkp_remainder_vivo)
     kbile <- exp(lkbile)
     VmaxPgp <- exp(lvmax_pgp)
-    LR <- exp(llr)
+    LR <- exp(lratio_ps_dif_apical_basolateral)
     PSdifentBE <- exp(lps_dif_ent_be)
 
   
@@ -797,7 +797,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   (fu_alb/bpr)*PSdifentBE*Amucosal_blood/Vmucosal_blood +
   LR*PSdifentBE*Aintestinal_lumen/Vintestinal_lumen -
   fu_enterocyte*VmaxPgp/(KmPgp+fu_enterocyte*Aenterocyte/Venterocyte)*Aenterocyte/Venterocyte -
-  fu_enterocyte*ar*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
+  fu_enterocyte*sf_dif_apical_efflux*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
   
   # Intestinal Lumen
   d/dt(Aintestinal_lumen) <- -kon*AtDPP4f_intestinal_lumen*Aintestinal_lumen/Vintestinal_lumen +
@@ -807,7 +807,7 @@ Nakamura_2024_linagliptin_rat_pbpk <- function() {
   gi_motility_factor*kfeces*Aintestinal_lumen -
   LR*PSdifentBE*Aintestinal_lumen/Vintestinal_lumen +
   fu_enterocyte*VmaxPgp/(KmPgp+fu_enterocyte*Aenterocyte/Venterocyte)*Aenterocyte/Venterocyte +
-  fu_enterocyte*ar*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
+  fu_enterocyte*sf_dif_apical_efflux*(PSdifentBE/gammaent)*Aenterocyte/Venterocyte
   
   d/dt(AtDPP4c_intestinal_lumen) <- +kon*AtDPP4f_intestinal_lumen*Aintestinal_lumen/Vintestinal_lumen -
   koff*AtDPP4c_intestinal_lumen

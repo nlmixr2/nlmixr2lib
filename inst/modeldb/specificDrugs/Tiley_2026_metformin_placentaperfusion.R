@@ -65,7 +65,7 @@ Tiley_2026_metformin_placentaperfusion <- function() {
     label("Maternal reservoir volume, Vm (mL)") # Methods, Approach 3: 'The maternal and fetal compartment volumes were set as the reservoir volumes of 250 mL and 150 mL, respectively'
     v_fres <- fixed(150)
     label("Fetal reservoir volume, Vf (mL)") # Methods, Approach 3, same sentence
-    v_pb <- fixed(3.395)
+    v_placental_barrier <- fixed(3.395)
     label("Syncytiotrophoblast volume of one cotyledon, Vs (mL)") # Methods, Approach 3: 'The syncytiotrophoblast volume was calculated as 3.395 mL (67.9 mL placental volume/20 cotyledon per placenta)'
 
     # ------------------------------------------------------------------
@@ -91,7 +91,7 @@ Tiley_2026_metformin_placentaperfusion <- function() {
 
     # Equation 2: concentrations (ug/mL) from amounts (ug) and volumes (mL).
     c_mres <- maternal_reservoir / v_mres
-    c_pb <- placental_barrier / v_pb
+    c_pb <- placental_barrier / v_placental_barrier
     c_fres <- fetal_reservoir / v_fres
 
     # Equations 3-5: closed system, bidirectional passive diffusion only.

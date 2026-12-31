@@ -75,7 +75,7 @@ the figures below.
 | Viral infectivity `kinfect` | 10^-2.91 | 10^-2.14 | Table 1 |
 | Infected-cell death `kdeath_infected` | 2.96 /day | 3.07 /day | Table 1 |
 | Infectious fraction `f_virus_infectious` | 0.0075 | 0.018 | Table 1 |
-| Production `pvir` | 10^1.8 /day | 10^1.26 /day | Table 1 |
+| Production `prod_virus` | 10^1.8 /day | 10^1.26 /day | Table 1 |
 | Refractory conversion `k_s_rref` | 10^-4.63 | 10^-4.34 | Table 1 |
 | Refractory reversion `k_rref_s` | 10^-1.94 | 10^-1.98 | Table 1 |
 | Eclipse->productive `ktr_eclipse` | 4 /day (fixed) | -- | Methods |
@@ -106,7 +106,7 @@ typical values at solve time.
 # Lung / BAL typical values (Table 1) and in-vivo EC50 (Table 2).
 lung_vd <- c(
   kinfect = 10^-2.14, kdeath_infected = 3.07, f_virus_infectious = 0.018,
-  pvir = 10^1.26, k_s_rref = 10^-4.34, k_rref_s = 10^-1.98
+  prod_virus = 10^1.26, k_s_rref = 10^-4.34, k_rref_s = 10^-1.98
 )
 ec50_lung_nir <- 10^1.78
 ec50_lung_mol <- 10^2.1

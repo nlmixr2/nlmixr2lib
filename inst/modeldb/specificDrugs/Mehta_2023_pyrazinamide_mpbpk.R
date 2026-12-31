@@ -79,7 +79,7 @@ Mehta_2023_pyrazinamide_mpbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_lesion", "lk_lung", "lvlef")
+  paper_specific_parameters <- c("lk_lesion", "lk_lung", "lf_lesion_lung_volume")
 
   ini({
     # ---------------------------------------------------------------------
@@ -101,7 +101,7 @@ Mehta_2023_pyrazinamide_mpbpk <- function() {
     # ---------------------------------------------------------------------
     lbpr     <- fixed(log(0.79))   ; label("Blood-to-plasma concentration ratio, B:P (unitless)")  # Table 1 pyrazinamide BP = 0.79 (reference 42)
     cov_wt_cl <- fixed(0.75)        ; label("Allometric exponent on CL (unitless)")                 # Methods 2.2 (reference 20); Results 3.1 'using allometric exponents of -0.25 for ka and 0.75 for CL'
-    lvlef   <- fixed(log(0.0216)) ; label("Cavitary lesion volume as a fraction of total lung volume, VF_le (unitless)") # Methods 2.1.1: VF_le assumed 0.0216 from a mean total lesion volume of ~14 mL (reference 19)
+    lf_lesion_lung_volume   <- fixed(log(0.0216)) ; label("Cavitary lesion volume as a fraction of total lung volume, VF_le (unitless)") # Methods 2.1.1: VF_le assumed 0.0216 from a mean total lesion volume of ~14 mL (reference 19)
 
     # ---------------------------------------------------------------------
     # Between-subject variability -- 40% log-normal on ka and CL for the
@@ -124,7 +124,7 @@ Mehta_2023_pyrazinamide_mpbpk <- function() {
     ka   <- exp(lka + etalka)
     cl   <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     bpr   <- exp(lbpr)
-    vlef <- exp(lvlef)
+    f_lesion_lung_volume <- exp(lf_lesion_lung_volume)
 
     # -------------------------------------------------------------------
     # 2. Human physiology from body weight (Brown 1997 = ref 15), following
@@ -136,7 +136,7 @@ Mehta_2023_pyrazinamide_mpbpk <- function() {
 
     # Lesion and uninvolved-lung volumes and exchange rate constants
     # k_i = Qc / V_i (main-text equation 2).
-    vle <- vlef * vlu
+    vle <- f_lesion_lung_volume * vlu
     vul <- vlu - vle
     kle <- qc / vle
     kul <- qc / vul

@@ -27,9 +27,6 @@ Bulitta_2010_colistin_PAO1 <- function() {
   # accepts the non-canonical roles.
   paper_specific_compartments <- c("bact_slag", "bact_s", "bact_i", "bact_r", "signal")
   paper_specific_parameters <- c(
-    "lkkill_bact_r",
-    "lk2s",
-    "lk2i",
     "t12_kg_low_s",
     "t12_kg_low_i",
     "t12_kg_low_r",
@@ -211,9 +208,9 @@ Bulitta_2010_colistin_PAO1 <- function() {
     label("Mean colistin A+B molar mass; equivalent to 1163 g/mol (mg/umol)")  # Bulitta 2010 Methods, paragraph after Eq. 1
 
     # Second-order killing rate constants per subpopulation.
-    lk2s <- log(5.72)
+    lkkill_bact_s <- log(5.72)
     label("Susceptible-population second-order killing rate constant; k2S (L/(mg*h))")  # Bulitta 2010 Table 1, NONMEM column
-    lk2i <- log(0.369)
+    lkkill_bact_i <- log(0.369)
     label("Intermediate-population second-order killing rate constant; k2I (L/(mg*h))")  # Bulitta 2010 Table 1, NONMEM column
     lkkill_bact_r <- log(0.00210)
     label("Least-susceptible-population second-order killing rate constant; k2R (L/(mg*h))")  # Bulitta 2010 Table 1, NONMEM column
@@ -232,8 +229,8 @@ Bulitta_2010_colistin_PAO1 <- function() {
 
   model({
     # ---- exponentiate log-transformed structural parameters ----
-    k2s <- exp(lk2s)
-    k2i <- exp(lk2i)
+    kkill_bact_s <- exp(lkkill_bact_s)
+    kkill_bact_i <- exp(lkkill_bact_i)
     kkill_bact_r <- exp(lkkill_bact_r)
 
     # ---- rate-constant derivations from half-lives ----
@@ -295,8 +292,8 @@ Bulitta_2010_colistin_PAO1 <- function() {
     growth_i <- inh_rep * vgmax_i * growth_factor
     growth_r <- inh_rep * vgmax_r * growth_factor
 
-    kill_s <- inh_kill * k2s * ccolistin_eff
-    kill_i <- inh_kill * k2i * ccolistin_eff
+    kill_s <- inh_kill * kkill_bact_s * ccolistin_eff
+    kill_i <- inh_kill * kkill_bact_i * ccolistin_eff
     kill_r <- inh_kill * kkill_bact_r * ccolistin_eff
 
     # ---- ODE system (Eqs. 6-10) ----

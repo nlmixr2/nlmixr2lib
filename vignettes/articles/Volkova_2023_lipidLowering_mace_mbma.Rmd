@@ -165,7 +165,7 @@ trace_tbl <- tibble::tribble(
   "cov_pcsk9_nfmi",        0.242,  0.100,  "Table 1, nfMI beta_1",
   "cov_dldlc_nfmi",        0.008,  0.003,  "Table 1, nfMI beta_2",
   "cov_rd_dldlc_nfmi",    -0.005,  0.002,  "Table 1, nfMI beta_3",
-  "z975",                1.96,   NA,     "Section 2.4 / Supplementary File 2 (fixed constant)"
+  "quantile_normal_975",                1.96,   NA,     "Section 2.4 / Supplementary File 2 (fixed constant)"
 )
 
 trace_tbl |>

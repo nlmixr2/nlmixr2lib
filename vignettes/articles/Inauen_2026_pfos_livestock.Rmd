@@ -86,7 +86,7 @@ differential equations are from Online Resource Table S1. Key items:
 
 # Helpers: growth curve and body-weight age
 
-The age `t0` (days) at the start of each study is the root of
+The age `age_study_start` (days) at the start of each study is the root of
 `Growth(t0) = BW_study`, solved once per study, exactly as the authors did with
 `pracma::bisect`. During a solve the model evaluates body weight internally as
 `Growth(t0 + t/24)`.
@@ -148,7 +148,7 @@ ev_c8000 <- rxode2::add.sampling(ev_c8000, sort(unique(c(
   seq(0, 72, 2), seq(96, 672, 24), 1, 4, 24, 72, 240, 413, 672
 ))))
 sim_c8000 <- as.data.frame(rxode2::rxSolve(
-  cattle, c(t0 = t0_cattle_l14), ev_c8000, atol = 1e-9, rtol = 1e-9
+  cattle, c(age_study_start = t0_cattle_l14), ev_c8000, atol = 1e-9, rtol = 1e-9
 ))
 # Model concentrations are mg/L; the deposited data are ng/mL (= ug/L). Use
 # distinct column names so the compartment-amount columns (liver, kidney,
@@ -243,7 +243,7 @@ stopifnot(all(abs(excreta - s6) / s6 < 0.10))
 ev_c9090 <- rxode2::et(amt = 9090 * 308 / 1000, cmt = "lumen")
 ev_c9090 <- rxode2::add.sampling(ev_c9090, c(2520, 8232))
 sim_c9090 <- as.data.frame(rxode2::rxSolve(
-  cattle, c(t0 = t0_cattle_l15), ev_c9090, atol = 1e-9, rtol = 1e-9
+  cattle, c(age_study_start = t0_cattle_l15), ev_c9090, atol = 1e-9, rtol = 1e-9
 ))
 val_tissue <- tibble::tribble(
   ~tissue,  ~time, ~obs,  ~pred_auth,
@@ -289,7 +289,7 @@ for (i in seq_along(dose_days)) {
 }
 ev_sheep <- rxode2::add.sampling(ev_sheep, 504)
 sim_sheep <- as.data.frame(rxode2::rxSolve(
-  sheep, c(t0 = t0_sheep), ev_sheep, atol = 1e-10, rtol = 1e-10
+  sheep, c(age_study_start = t0_sheep), ev_sheep, atol = 1e-10, rtol = 1e-10
 ))
 sheep_tissue <- tibble::tribble(
   ~tissue,  ~obs, ~pred_auth,
@@ -328,7 +328,7 @@ for (i in seq_along(days_b)) {
 }
 ev_b <- rxode2::add.sampling(ev_b, c(263, 1934, 2946, 5536))
 sim_b <- as.data.frame(rxode2::rxSolve(
-  chicken, c(t0 = t0_broiler), ev_b, atol = 1e-10, rtol = 1e-10
+  chicken, c(age_study_start = t0_broiler), ev_b, atol = 1e-10, rtol = 1e-10
 ))
 broiler_plasma <- tibble::tribble(
   ~time, ~obs,  ~pred_auth,
@@ -348,8 +348,8 @@ stopifnot(max(abs(broiler_plasma$pct_vs_auth)) < 15)
 ```{r chicken-laying}
 # Laying chicken: Richards growth (isGompertz = 0), ten oral doses on
 # days 1, 3, ..., 19; blood and tissue at days 7, 14, 21, 28, 35, 42.
-pc_lay <- c(is_gompertz = 0, ga = 1.91, gw0 = 0.03, gku = 0.0075, gd = 0.75,
-            t0 = t0_laying)
+pc_lay <- c(is_gompertz = 0, bwmax = 1.91, bw0 = 0.03, ku = 0.0075, dshape = 0.75,
+            age_study_start = t0_laying)
 dose_days_l <- seq(1, 19, by = 2)
 bw_l <- growth_richards(t0_laying + dose_days_l, 1.91, 0.03, 0.0075, 0.75)
 amt_l <- 100 * bw_l / 1000

@@ -12,8 +12,6 @@ Sheng_2020_mycophenolic_acid <- function() {
   vignette <- "Sheng_2020_mycophenolic_acid"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
-  paper_specific_parameters <- c("lehcp")
-
   compartmentData <- list(
     depot = list(
       analyte = "mycophenolate mofetil (MMF), plus recycled MPA expressed as MMF-mass equivalents",
@@ -151,7 +149,7 @@ Sheng_2020_mycophenolic_acid <- function() {
 
     # ---- Intermittent enterohepatic circulation (Methods Eq 4; Table 2) ----
     # %EHC = kGG / (kGG + ke0) * 100, estimated; kGG (kbm here) is derived.
-    lehcp  <- log(0.0553);  label("Fraction of MPAG recycled via the gallbladder (fraction)")  # Table 2 %EHC = 5.53 (RSE 26.2%)
+    lf_ehc  <- log(0.0553);  label("Fraction of MPAG recycled via the gallbladder (fraction)")  # Table 2 %EHC = 5.53 (RSE 26.2%)
     lkehc  <- fixed(log(3.708)); label("Gallbladder emptying rate constant (1/h)")           # Methods: kGB held at 3.708 /h (Guiastrennec 2016); Figure 1
     dge    <- fixed(0.5);   label("Duration of gallbladder emptying after each meal (h)")      # Methods: DGB held at 0.5 h; Figure 1
     tmeal1 <- fixed(4);     label("First meal time after each dose (h)")                      # Methods: low-fat meals after the 4 and 10 h samples (study 1)
@@ -167,7 +165,7 @@ Sheng_2020_mycophenolic_acid <- function() {
     etaltlag ~ 1.1600        # Table 2 BSV Tlag = 107.7% -> 1.077^2
     etalkns  ~ fixed(0.01)   # Table 2 BSV kB = 10.0% held by the authors; Results variance 0.01
     etalcl_mpag + etalvc_mpag ~ c(0.1011, 0.08835, 0.2343)  # Table 2 BSV CLuMPAG/F 31.8%, VCuMPAG/F 48.4%, correlation 0.574 -> cov 0.574*0.318*0.484
-    etalehcp ~ 0.3795        # Table 2 BSV %EHC = 61.6% -> 0.616^2
+    etalf_ehc ~ 0.3795        # Table 2 BSV %EHC = 61.6% -> 0.616^2
 
     # ---- Residual error: exponential (Results), log-scale SD = Table 2 %CV / 100 ----
     expSd          <- 0.459; label("Log-scale residual SD of total MPA (unitless)")     # Table 2 RUV tMPA = 45.9%
@@ -192,7 +190,7 @@ Sheng_2020_mycophenolic_acid <- function() {
     kns     <- exp(lkns + etalkns) * (ALB / 40)^cov_alb_kns
     cl_mpag <- exp(lcl_mpag + etalcl_mpag) * (CRCL / 80)^cov_crcl_cl_mpag
     vc_mpag <- exp(lvc_mpag + etalvc_mpag)
-    ehcp    <- exp(lehcp + etalehcp)
+    f_ehc    <- exp(lf_ehc + etalf_ehc)
     kehc    <- exp(lkehc)
 
     # ---- Micro-constants (Figure 1) ----
@@ -202,7 +200,7 @@ Sheng_2020_mycophenolic_acid <- function() {
     k23  <- q / vc
     k32  <- q / vp
     ke0  <- cl_mpag / vc_mpag    # uMPAG elimination
-    kbm  <- ke0 * ehcp / (1 - ehcp)  # kGG from %EHC = kGG / (kGG + ke0) (Eq 4)
+    kbm  <- ke0 * f_ehc / (1 - f_ehc)  # kGG from %EHC = kGG / (kGG + ke0) (Eq 4)
 
     # ---- Meal-triggered gallbladder emptying ----
     # The gate opens for dge hours at tmeal1 and tmeal2 after every dose.

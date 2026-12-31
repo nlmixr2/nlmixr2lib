@@ -136,70 +136,12 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "Gag0",
-
     "GagPol0",
-
-    "Ika",
-
-    "Ikd",
-
-    "km_nc_sp2",
-
-    "km_p51_p15",
-
-    "km_p15_integrase",
-
-    "km_internal_pr",
-
-    "km_internal_ca",
-
-    "km_sp2_p6gag",
-
-    "km_ma_ca",
-
-    "km_ca_sp1",
-
-    "km_sp1_nc",
-
-    "km_nc_tfp",
-
-    "km_tfp_p6pol",
-
-    "km_p6pol_pr",
-
-    "km_pr_p51",
-
-    "RTka",
-
-    "RTkd",
-
     "dimIka",
-
     "inhib_auto0",
-
     "inhib_automono0",
-
     "inhib_mono0",
-
-    "kcat_p15_integrase",
-
-    "kcat_ma_ca",
-
-    "kcat_ca_sp1",
-
-    "kcat_nc_tfp",
-
-    "kcat_tfp_p6pol",
-
-    "kcat_p6pol_pr",
-
-    "kcat_pr_p51",
-
-    "kcat_autocleavage_gag_pol",
-
     "onIka",
-
     "ondimIka"
   )
   units <- list(
@@ -280,12 +222,12 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     koff_intermediate_enzyme <- fixed(2.15e-3) ; label("Dissociation rate, intermediate enzyme forms (s^-1)")      # Table 1 kdiss IEF = 2.15e-3
     kon_gag_pol <- fixed(10.2)    ; label("Association rate, full-length Gag-Pol / N-flanked dimers (mM^-1*s^-1)") # Table 1 kass Gag-Pol = 1.02e1 (assumed 100x weaker than PRdPR)
     koff_gag_pol <- fixed(2.15e-3) ; label("Dissociation rate, Gag-Pol / N-flanked dimers (s^-1)")     # Table 1 kdiss Gag-Pol = 2.15e-3
-    RTka <- fixed(14)     ; label("Association rate, p66/p51 RT heterodimer (mM^-1*s^-1)")     # Table 1 kass RT = 14 (ref 87)
-    RTkd <- fixed(4.5e-3) ; label("Dissociation rate, p66/p51 RT heterodimer (s^-1)")         # Table 1 kdiss RT = 4.5e-3 (ref 87)
+    kon_rt_heterodimer <- fixed(14)     ; label("Association rate, p66/p51 RT heterodimer (mM^-1*s^-1)")     # Table 1 kass RT = 14 (ref 87)
+    koff_rt_heterodimer <- fixed(4.5e-3) ; label("Dissociation rate, p66/p51 RT heterodimer (s^-1)")         # Table 1 kdiss RT = 4.5e-3 (ref 87)
 
     # --- Darunavir (PR inhibitor binding active enzyme dimers) ---
-    Ika <- fixed(2200)    ; label("Darunavir association rate to active PR dimers (mM^-1*s^-1)") # Table 1 kass Darunavir = 2.2e3 (ref 43)
-    Ikd <- fixed(7.8e-7)  ; label("Darunavir dissociation rate from active PR dimers (s^-1)")    # Table 1 kdiss Darunavir = 7.8e-7 (ref 43)
+    kon_darunavir_pr_dimer <- fixed(2200)    ; label("Darunavir association rate to active PR dimers (mM^-1*s^-1)") # Table 1 kass Darunavir = 2.2e3 (ref 43)
+    koff_darunavir_pr_dimer <- fixed(7.8e-7)  ; label("Darunavir dissociation rate from active PR dimers (s^-1)")    # Table 1 kdiss Darunavir = 7.8e-7 (ref 43)
 
     # --- Hypothetical inhibitor classes, OFF by default (parameters.dat = 0) ---
     dimIka    <- fixed(0.0) ; label("Association rate, hypothetical PR-monomer inhibitor (mM^-1*s^-1)")        # parameters.dat dimIka = 0 (hypothetical; off)
@@ -293,7 +235,7 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     ondimIka  <- fixed(0.0) ; label("Association rate, hypothetical Gag-Pol-monomer inhibitor (mM^-1*s^-1)")   # parameters.dat ondimIka = 0 (hypothetical; off)
 
     # --- Initial conditions (mM); Table 1 + Results "Time course" ---
-    Gag0    <- fixed(3.619)  ; label("Initial Gag concentration per virion (mM)")      # Table 1 / Results: 2280 Gag molecules in r=63 nm virion = 3.619 mM (ref 22)
+    rbase_Gag    <- fixed(3.619)  ; label("Initial Gag concentration per virion (mM)")      # Table 1 / Results: 2280 Gag molecules in r=63 nm virion = 3.619 mM (ref 22)
     GagPol0 <- fixed(0.1905) ; label("Initial Gag-Pol concentration per virion (mM)")  # Table 1 / Results: 120 Gag-Pol molecules = 0.1905 mM (ref 22)
     rbase_darunavir    <- fixed(0.0)    ; label("Initial darunavir concentration (mM)")           # Default drug-free run (Figure 2); set > 0 to reproduce the Figure 7A dose-response
     inhib_auto0     <- fixed(0.0) ; label("Initial concentration of the hypothetical Gag-Pol-dimer (auto-cleavage) inhibitor (mM)")  # Off by default; set with onIka > 0 to reproduce the Figure 7A/7C auto-cleavage-inhibitor curves
@@ -512,7 +454,7 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     d/dt(TPF) <- (kcat_tfp_p6pol*tPRd_TPF_p6pol_PR_p51_p15_INT_7)+(kcat_nc_tfp*tPRd_MA_CA_p2_NC_TPF_6)+(kcat_nc_tfp*tPRd_CA_p2_NC_TPF_6)+(kcat_nc_tfp*tPRd_p2_NC_TPF_6)+(kcat_nc_tfp*tPRd_NC_TPF_6)+(kcat_tfp_p6pol*tPRd_TPF_p6pol_7)+(kcat_tfp_p6pol*tPRd_TPF_p6pol_PR_7)+(kcat_tfp_p6pol*tPRd_TPF_p6pol_PR_p51_7)+(kcat_tfp_p6pol*tPRd_TPF_p6pol_PR_p51_p15_7)
     d/dt(p6pol) <- (kcat_p6pol_pr*tPRd_p6pol_PR_p51_p15_INT_8)+(kcat_tfp_p6pol*tPRd_MA_CA_p2_NC_TPF_p6pol_7)+(kcat_tfp_p6pol*tPRd_CA_p2_NC_TPF_p6pol_7)+(kcat_tfp_p6pol*tPRd_p2_NC_TPF_p6pol_7)+(kcat_tfp_p6pol*tPRd_NC_TPF_p6pol_7)+(kcat_tfp_p6pol*tPRd_TPF_p6pol_7)+(kcat_p6pol_pr*tPRd_p6pol_PR_8)+(kcat_p6pol_pr*tPRd_p6pol_PR_p51_8)+(kcat_p6pol_pr*tPRd_p6pol_PR_p51_p15_8)
     d/dt(PR) <- (kcat_pr_p51*tPRd_PR_p51_p15_INT_9)+(kcat_p6pol_pr*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_8)+(kcat_p6pol_pr*tPRd_CA_p2_NC_TPF_p6pol_PR_8)+(kcat_p6pol_pr*tPRd_p2_NC_TPF_p6pol_PR_8)+(kcat_p6pol_pr*tPRd_NC_TPF_p6pol_PR_8)+(kcat_p6pol_pr*tPRd_TPF_p6pol_PR_8)+(kcat_p6pol_pr*tPRd_p6pol_PR_8)+(kcat_pr_p51*tPRd_PR_p51_9)+(kcat_pr_p51*tPRd_PR_p51_p15_9)-(kcat_internal_pr*tPRd_PR_12)-2.0*(kon_pr_homodimer*PR*PR)+2.0*(koff_pr_homodimer*PRdPR)-(kon_intermediate_enzyme*PR*PR_p51)+(koff_intermediate_enzyme*PRdPR_p51)-(kon_intermediate_enzyme*PR*PR_p51_p15)+(koff_intermediate_enzyme*PRdPR_p51_p15)-(kon_intermediate_enzyme*PR*PR_p51_p15_INT)+(koff_intermediate_enzyme*PRdPR_p51_p15_INT)-(dimIka*inhib_mono*PR)
-    d/dt(p51) <- (kcat_p51_p15*tPRd_p51_p15_INT_10)+(kcat_pr_p51*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_CA_p2_NC_TPF_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_p2_NC_TPF_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_NC_TPF_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_TPF_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_PR_p51_9)+(kcat_p51_p15*tPRd_p51_p15_10)+(RTkd*RT)-(RTka*p51_p15*p51)
+    d/dt(p51) <- (kcat_p51_p15*tPRd_p51_p15_INT_10)+(kcat_pr_p51*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_CA_p2_NC_TPF_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_p2_NC_TPF_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_NC_TPF_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_TPF_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_p6pol_PR_p51_9)+(kcat_pr_p51*tPRd_PR_p51_9)+(kcat_p51_p15*tPRd_p51_p15_10)+(koff_rt_heterodimer*RT)-(kon_rt_heterodimer*p51_p15*p51)
     d/dt(p15) <- (kcat_p15_integrase*tPRd_p15_INT_11)+(kcat_p51_p15*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_10)+(kcat_p51_p15*tPRd_CA_p2_NC_TPF_p6pol_PR_p51_p15_10)+(kcat_p51_p15*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_10)+(kcat_p51_p15*tPRd_NC_TPF_p6pol_PR_p51_p15_10)+(kcat_p51_p15*tPRd_TPF_p6pol_PR_p51_p15_10)+(kcat_p51_p15*tPRd_p6pol_PR_p51_p15_10)+(kcat_p51_p15*tPRd_PR_p51_p15_10)+(kcat_p51_p15*tPRd_p51_p15_10)
     d/dt(INT) <- (kcat_p15_integrase*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_11)+(kcat_p15_integrase*tPRd_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_11)+(kcat_p15_integrase*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_INT_11)+(kcat_p15_integrase*tPRd_NC_TPF_p6pol_PR_p51_p15_INT_11)+(kcat_p15_integrase*tPRd_TPF_p6pol_PR_p51_p15_INT_11)+(kcat_p15_integrase*tPRd_p6pol_PR_p51_p15_INT_11)+(kcat_p15_integrase*tPRd_PR_p51_p15_INT_11)+(kcat_p15_integrase*tPRd_p51_p15_INT_11)+(kcat_p15_integrase*tPRd_p15_INT_11)
     d/dt(p2_NC_TPF_p6pol_PR_p51_p15_INT) <- (kcat_ca_sp1*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_4)+(kcat_ca_sp1*tPRd_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_4)-(kcat_sp1_nc*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_INT_5)-(kcat_nc_tfp*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_INT_6)-(kcat_tfp_p6pol*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_INT_7)-(kcat_p6pol_pr*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_INT_8)-(kcat_pr_p51*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_INT_9)-(kcat_p51_p15*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_INT_10)-(kcat_p15_integrase*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_INT_11)
@@ -524,7 +466,7 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     d/dt(NC_TPF) <- (kcat_tfp_p6pol*tPRd_NC_TPF_p6pol_PR_p51_p15_INT_7)+(kcat_sp1_nc*tPRd_MA_CA_p2_NC_TPF_5)+(kcat_sp1_nc*tPRd_CA_p2_NC_TPF_5)+(kcat_sp1_nc*tPRd_p2_NC_TPF_5)+(kcat_tfp_p6pol*tPRd_NC_TPF_p6pol_7)+(kcat_tfp_p6pol*tPRd_NC_TPF_p6pol_PR_7)+(kcat_tfp_p6pol*tPRd_NC_TPF_p6pol_PR_p51_7)+(kcat_tfp_p6pol*tPRd_NC_TPF_p6pol_PR_p51_p15_7)-(kcat_nc_tfp*tPRd_NC_TPF_6)
     d/dt(p2_NC_p1) <- (kcat_sp2_p6gag*tPRd_p2_NC_p1_p6gag_2)+(kcat_ca_sp1*tPRd_MA_CA_p2_NC_p1_4)+(kcat_ca_sp1*tPRd_CA_p2_NC_p1_4)-(kcat_sp1_nc*tPRd_p2_NC_p1_5)-(kcat_nc_sp2*tPRd_p2_NC_p1_1)
     d/dt(CA_p2_NC_p1) <- (kcat_sp2_p6gag*tPRd_CA_p2_NC_p1_p6gag_2)+(kcat_ma_ca*tPRd_MA_CA_p2_NC_p1_3)-(kcat_ca_sp1*tPRd_CA_p2_NC_p1_4)-(kcat_sp1_nc*tPRd_CA_p2_NC_p1_5)-(kcat_nc_sp2*tPRd_CA_p2_NC_p1_1)
-    d/dt(p51_p15) <- (kcat_p15_integrase*tPRd_p51_p15_INT_11)+(kcat_pr_p51*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_CA_p2_NC_TPF_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_NC_TPF_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_TPF_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_PR_p51_p15_9)-(kcat_p51_p15*tPRd_p51_p15_10)+(RTkd*RT)-(RTka*p51_p15*p51)
+    d/dt(p51_p15) <- (kcat_p15_integrase*tPRd_p51_p15_INT_11)+(kcat_pr_p51*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_CA_p2_NC_TPF_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_NC_TPF_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_TPF_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_p6pol_PR_p51_p15_9)+(kcat_pr_p51*tPRd_PR_p51_p15_9)-(kcat_p51_p15*tPRd_p51_p15_10)+(koff_rt_heterodimer*RT)-(kon_rt_heterodimer*p51_p15*p51)
     d/dt(MA_CA_p2_NC_TPF_p6pol) <- (kcat_p6pol_pr*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_8)+(kcat_p6pol_pr*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_8)+(kcat_p6pol_pr*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_8)+(kcat_p6pol_pr*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_8)-(kcat_ma_ca*tPRd_MA_CA_p2_NC_TPF_p6pol_3)-(kcat_ca_sp1*tPRd_MA_CA_p2_NC_TPF_p6pol_4)-(kcat_sp1_nc*tPRd_MA_CA_p2_NC_TPF_p6pol_5)-(kcat_nc_tfp*tPRd_MA_CA_p2_NC_TPF_p6pol_6)-(kcat_tfp_p6pol*tPRd_MA_CA_p2_NC_TPF_p6pol_7)+(kcat_autocleavage_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdPR_p51_p15_INT)+(kcat_autocleavage_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdMA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)
     d/dt(p1_p6gag) <- (kcat_nc_sp2*tPRd_MA_CA_p2_NC_p1_p6gag_1)+(kcat_nc_sp2*tPRd_CA_p2_NC_p1_p6gag_1)+(kcat_nc_sp2*tPRd_p2_NC_p1_p6gag_1)+(kcat_nc_sp2*tPRd_NC_p1_p6gag_1)-(kcat_sp2_p6gag*tPRd_p1_p6gag_2)
     d/dt(TPF_p6pol_PR_p51) <- (kcat_p51_p15*tPRd_TPF_p6pol_PR_p51_p15_INT_10)+(kcat_nc_tfp*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_6)+(kcat_nc_tfp*tPRd_CA_p2_NC_TPF_p6pol_PR_p51_6)+(kcat_nc_tfp*tPRd_p2_NC_TPF_p6pol_PR_p51_6)+(kcat_nc_tfp*tPRd_NC_TPF_p6pol_PR_p51_6)+(kcat_p51_p15*tPRd_TPF_p6pol_PR_p51_p15_10)-(kcat_tfp_p6pol*tPRd_TPF_p6pol_PR_p51_7)-(kcat_p6pol_pr*tPRd_TPF_p6pol_PR_p51_8)-(kcat_pr_p51*tPRd_TPF_p6pol_PR_p51_9)
@@ -569,30 +511,30 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     d/dt(MA_CA_p2_NC_TPF_p6pol_PR_p51) <- (kcat_p51_p15*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_10)+(kcat_p51_p15*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_10)-(kcat_ma_ca*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_3)-(kcat_ca_sp1*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_4)-(kcat_sp1_nc*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_5)-(kcat_nc_tfp*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_6)-(kcat_tfp_p6pol*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_7)-(kcat_p6pol_pr*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_8)-(kcat_pr_p51*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_9)
     d/dt(MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT) <- -(kcat_ma_ca*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_3)-(kcat_ca_sp1*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_4)-(kcat_sp1_nc*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_5)-(kcat_nc_tfp*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_6)-(kcat_tfp_p6pol*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_7)-(kcat_p6pol_pr*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_8)-(kcat_pr_p51*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_9)-(kcat_p51_p15*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_10)-(kcat_p15_integrase*tPRd_MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT_11)-2.0*(kon_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)+2.0*(koff_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdMA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)-(kon_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT*PR_p51_p15_INT)+(koff_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdPR_p51_p15_INT)-(ondimIka*inhib_automono*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)
     d/dt(p2_NC) <- (kcat_nc_tfp*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_INT_6)+(kcat_ca_sp1*tPRd_MA_CA_p2_NC_4)+(kcat_nc_sp2*tPRd_p2_NC_p1_p6gag_1)+(kcat_ca_sp1*tPRd_CA_p2_NC_4)+(kcat_nc_tfp*tPRd_p2_NC_TPF_6)+(kcat_nc_tfp*tPRd_p2_NC_TPF_p6pol_6)+(kcat_nc_tfp*tPRd_p2_NC_TPF_p6pol_PR_6)+(kcat_nc_tfp*tPRd_p2_NC_TPF_p6pol_PR_p51_6)+(kcat_nc_tfp*tPRd_p2_NC_TPF_p6pol_PR_p51_p15_6)+(kcat_nc_sp2*tPRd_p2_NC_p1_1)-(kcat_sp1_nc*tPRd_p2_NC_5)
-    d/dt(PRdPR) <- (kon_pr_homodimer*PR*PR)-(koff_pr_homodimer*PRdPR)-(Ika*darunavir*PRdPR)+(Ikd*dar_PRdPR)
-    d/dt(PRdPR_p51) <- (kon_intermediate_enzyme*PR*PR_p51)-(koff_intermediate_enzyme*PRdPR_p51)-(Ika*darunavir*PRdPR_p51)+(Ikd*dar_PRdPR_p51)
-    d/dt(PRdPR_p51_p15) <- (kon_intermediate_enzyme*PR*PR_p51_p15)-(koff_intermediate_enzyme*PRdPR_p51_p15)-(Ika*darunavir*PRdPR_p51_p15)+(Ikd*dar_PRdPR_p51_p15)
-    d/dt(PRdPR_p51_p15_INT) <- (kon_intermediate_enzyme*PR*PR_p51_p15_INT)-(koff_intermediate_enzyme*PRdPR_p51_p15_INT)-(Ika*darunavir*PRdPR_p51_p15_INT)+(Ikd*dar_PRdPR_p51_p15_INT)
-    d/dt(PR_p51dPR_p51) <- (kon_intermediate_enzyme*PR_p51*PR_p51)-(koff_intermediate_enzyme*PR_p51dPR_p51)-(Ika*darunavir*PR_p51dPR_p51)+(Ikd*dar_PR_p51dPR_p51)
-    d/dt(PR_p51dPR_p51_p15) <- (kon_intermediate_enzyme*PR_p51*PR_p51_p15)-(koff_intermediate_enzyme*PR_p51dPR_p51_p15)-(Ika*darunavir*PR_p51dPR_p51_p15)+(Ikd*dar_PR_p51dPR_p51_p15)
-    d/dt(PR_p51dPR_p51_p15_INT) <- (kon_intermediate_enzyme*PR_p51*PR_p51_p15_INT)-(koff_intermediate_enzyme*PR_p51dPR_p51_p15_INT)-(Ika*darunavir*PR_p51dPR_p51_p15_INT)+(Ikd*dar_PR_p51dPR_p51_p15_INT)
-    d/dt(PR_p51_p15dPR_p51_p15) <- (kon_intermediate_enzyme*PR_p51_p15*PR_p51_p15)-(koff_intermediate_enzyme*PR_p51_p15dPR_p51_p15)-(Ika*darunavir*PR_p51_p15dPR_p51_p15)+(Ikd*dar_PR_p51_p15dPR_p51_p15)
-    d/dt(PR_p51_p15dPR_p51_p15_INT) <- (kon_intermediate_enzyme*PR_p51_p15*PR_p51_p15_INT)-(koff_intermediate_enzyme*PR_p51_p15dPR_p51_p15_INT)-(Ika*darunavir*PR_p51_p15dPR_p51_p15_INT)+(Ikd*dar_PR_p51_p15dPR_p51_p15_INT)
-    d/dt(PR_p51_p15_INTdPR_p51_p15_INT) <- (kon_intermediate_enzyme*PR_p51_p15_INT*PR_p51_p15_INT)-(koff_intermediate_enzyme*PR_p51_p15_INTdPR_p51_p15_INT)+(kcat_autocleavage_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdPR_p51_p15_INT)-(Ika*darunavir*PR_p51_p15_INTdPR_p51_p15_INT)+(Ikd*dar_PR_p51_p15_INTdPR_p51_p15_INT)
+    d/dt(PRdPR) <- (kon_pr_homodimer*PR*PR)-(koff_pr_homodimer*PRdPR)-(kon_darunavir_pr_dimer*darunavir*PRdPR)+(koff_darunavir_pr_dimer*dar_PRdPR)
+    d/dt(PRdPR_p51) <- (kon_intermediate_enzyme*PR*PR_p51)-(koff_intermediate_enzyme*PRdPR_p51)-(kon_darunavir_pr_dimer*darunavir*PRdPR_p51)+(koff_darunavir_pr_dimer*dar_PRdPR_p51)
+    d/dt(PRdPR_p51_p15) <- (kon_intermediate_enzyme*PR*PR_p51_p15)-(koff_intermediate_enzyme*PRdPR_p51_p15)-(kon_darunavir_pr_dimer*darunavir*PRdPR_p51_p15)+(koff_darunavir_pr_dimer*dar_PRdPR_p51_p15)
+    d/dt(PRdPR_p51_p15_INT) <- (kon_intermediate_enzyme*PR*PR_p51_p15_INT)-(koff_intermediate_enzyme*PRdPR_p51_p15_INT)-(kon_darunavir_pr_dimer*darunavir*PRdPR_p51_p15_INT)+(koff_darunavir_pr_dimer*dar_PRdPR_p51_p15_INT)
+    d/dt(PR_p51dPR_p51) <- (kon_intermediate_enzyme*PR_p51*PR_p51)-(koff_intermediate_enzyme*PR_p51dPR_p51)-(kon_darunavir_pr_dimer*darunavir*PR_p51dPR_p51)+(koff_darunavir_pr_dimer*dar_PR_p51dPR_p51)
+    d/dt(PR_p51dPR_p51_p15) <- (kon_intermediate_enzyme*PR_p51*PR_p51_p15)-(koff_intermediate_enzyme*PR_p51dPR_p51_p15)-(kon_darunavir_pr_dimer*darunavir*PR_p51dPR_p51_p15)+(koff_darunavir_pr_dimer*dar_PR_p51dPR_p51_p15)
+    d/dt(PR_p51dPR_p51_p15_INT) <- (kon_intermediate_enzyme*PR_p51*PR_p51_p15_INT)-(koff_intermediate_enzyme*PR_p51dPR_p51_p15_INT)-(kon_darunavir_pr_dimer*darunavir*PR_p51dPR_p51_p15_INT)+(koff_darunavir_pr_dimer*dar_PR_p51dPR_p51_p15_INT)
+    d/dt(PR_p51_p15dPR_p51_p15) <- (kon_intermediate_enzyme*PR_p51_p15*PR_p51_p15)-(koff_intermediate_enzyme*PR_p51_p15dPR_p51_p15)-(kon_darunavir_pr_dimer*darunavir*PR_p51_p15dPR_p51_p15)+(koff_darunavir_pr_dimer*dar_PR_p51_p15dPR_p51_p15)
+    d/dt(PR_p51_p15dPR_p51_p15_INT) <- (kon_intermediate_enzyme*PR_p51_p15*PR_p51_p15_INT)-(koff_intermediate_enzyme*PR_p51_p15dPR_p51_p15_INT)-(kon_darunavir_pr_dimer*darunavir*PR_p51_p15dPR_p51_p15_INT)+(koff_darunavir_pr_dimer*dar_PR_p51_p15dPR_p51_p15_INT)
+    d/dt(PR_p51_p15_INTdPR_p51_p15_INT) <- (kon_intermediate_enzyme*PR_p51_p15_INT*PR_p51_p15_INT)-(koff_intermediate_enzyme*PR_p51_p15_INTdPR_p51_p15_INT)+(kcat_autocleavage_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdPR_p51_p15_INT)-(kon_darunavir_pr_dimer*darunavir*PR_p51_p15_INTdPR_p51_p15_INT)+(koff_darunavir_pr_dimer*dar_PR_p51_p15_INTdPR_p51_p15_INT)
     d/dt(MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdMA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT) <- (kon_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)-(koff_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdMA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)-(kcat_autocleavage_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdMA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)-(onIka*inhib_auto*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdMA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)
     d/dt(MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdPR_p51_p15_INT) <- (kon_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT*PR_p51_p15_INT)-(koff_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdPR_p51_p15_INT)-(kcat_autocleavage_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdPR_p51_p15_INT)+(kcat_autocleavage_gag_pol*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdMA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)-(onIka*inhib_auto*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdPR_p51_p15_INT)
-    d/dt(RT) <- (RTka*p51_p15*p51)-(RTkd*RT)
-    d/dt(darunavir) <- -(Ika*darunavir*PRdPR)-(Ika*darunavir*PRdPR_p51)-(Ika*darunavir*PRdPR_p51_p15)-(Ika*darunavir*PRdPR_p51_p15_INT)-(Ika*darunavir*PR_p51dPR_p51)-(Ika*darunavir*PR_p51dPR_p51_p15)-(Ika*darunavir*PR_p51dPR_p51_p15_INT)-(Ika*darunavir*PR_p51_p15dPR_p51_p15)-(Ika*darunavir*PR_p51_p15dPR_p51_p15_INT)-(Ika*darunavir*PR_p51_p15_INTdPR_p51_p15_INT)+(Ikd*dar_PRdPR)+(Ikd*dar_PRdPR_p51)+(Ikd*dar_PRdPR_p51_p15)+(Ikd*dar_PRdPR_p51_p15_INT)+(Ikd*dar_PR_p51dPR_p51)+(Ikd*dar_PR_p51dPR_p51_p15)+(Ikd*dar_PR_p51dPR_p51_p15_INT)+(Ikd*dar_PR_p51_p15dPR_p51_p15)+(Ikd*dar_PR_p51_p15dPR_p51_p15_INT)+(Ikd*dar_PR_p51_p15_INTdPR_p51_p15_INT)
-    d/dt(dar_PRdPR) <- (Ika*darunavir*PRdPR)-(Ikd*dar_PRdPR)
-    d/dt(dar_PRdPR_p51) <- (Ika*darunavir*PRdPR_p51)-(Ikd*dar_PRdPR_p51)
-    d/dt(dar_PRdPR_p51_p15) <- (Ika*darunavir*PRdPR_p51_p15)-(Ikd*dar_PRdPR_p51_p15)
-    d/dt(dar_PRdPR_p51_p15_INT) <- (Ika*darunavir*PRdPR_p51_p15_INT)-(Ikd*dar_PRdPR_p51_p15_INT)
-    d/dt(dar_PR_p51dPR_p51) <- (Ika*darunavir*PR_p51dPR_p51)-(Ikd*dar_PR_p51dPR_p51)
-    d/dt(dar_PR_p51dPR_p51_p15) <- (Ika*darunavir*PR_p51dPR_p51_p15)-(Ikd*dar_PR_p51dPR_p51_p15)
-    d/dt(dar_PR_p51dPR_p51_p15_INT) <- (Ika*darunavir*PR_p51dPR_p51_p15_INT)-(Ikd*dar_PR_p51dPR_p51_p15_INT)
-    d/dt(dar_PR_p51_p15dPR_p51_p15) <- (Ika*darunavir*PR_p51_p15dPR_p51_p15)-(Ikd*dar_PR_p51_p15dPR_p51_p15)
-    d/dt(dar_PR_p51_p15dPR_p51_p15_INT) <- (Ika*darunavir*PR_p51_p15dPR_p51_p15_INT)-(Ikd*dar_PR_p51_p15dPR_p51_p15_INT)
-    d/dt(dar_PR_p51_p15_INTdPR_p51_p15_INT) <- (Ika*darunavir*PR_p51_p15_INTdPR_p51_p15_INT)-(Ikd*dar_PR_p51_p15_INTdPR_p51_p15_INT)
+    d/dt(RT) <- (kon_rt_heterodimer*p51_p15*p51)-(koff_rt_heterodimer*RT)
+    d/dt(darunavir) <- -(kon_darunavir_pr_dimer*darunavir*PRdPR)-(kon_darunavir_pr_dimer*darunavir*PRdPR_p51)-(kon_darunavir_pr_dimer*darunavir*PRdPR_p51_p15)-(kon_darunavir_pr_dimer*darunavir*PRdPR_p51_p15_INT)-(kon_darunavir_pr_dimer*darunavir*PR_p51dPR_p51)-(kon_darunavir_pr_dimer*darunavir*PR_p51dPR_p51_p15)-(kon_darunavir_pr_dimer*darunavir*PR_p51dPR_p51_p15_INT)-(kon_darunavir_pr_dimer*darunavir*PR_p51_p15dPR_p51_p15)-(kon_darunavir_pr_dimer*darunavir*PR_p51_p15dPR_p51_p15_INT)-(kon_darunavir_pr_dimer*darunavir*PR_p51_p15_INTdPR_p51_p15_INT)+(koff_darunavir_pr_dimer*dar_PRdPR)+(koff_darunavir_pr_dimer*dar_PRdPR_p51)+(koff_darunavir_pr_dimer*dar_PRdPR_p51_p15)+(koff_darunavir_pr_dimer*dar_PRdPR_p51_p15_INT)+(koff_darunavir_pr_dimer*dar_PR_p51dPR_p51)+(koff_darunavir_pr_dimer*dar_PR_p51dPR_p51_p15)+(koff_darunavir_pr_dimer*dar_PR_p51dPR_p51_p15_INT)+(koff_darunavir_pr_dimer*dar_PR_p51_p15dPR_p51_p15)+(koff_darunavir_pr_dimer*dar_PR_p51_p15dPR_p51_p15_INT)+(koff_darunavir_pr_dimer*dar_PR_p51_p15_INTdPR_p51_p15_INT)
+    d/dt(dar_PRdPR) <- (kon_darunavir_pr_dimer*darunavir*PRdPR)-(koff_darunavir_pr_dimer*dar_PRdPR)
+    d/dt(dar_PRdPR_p51) <- (kon_darunavir_pr_dimer*darunavir*PRdPR_p51)-(koff_darunavir_pr_dimer*dar_PRdPR_p51)
+    d/dt(dar_PRdPR_p51_p15) <- (kon_darunavir_pr_dimer*darunavir*PRdPR_p51_p15)-(koff_darunavir_pr_dimer*dar_PRdPR_p51_p15)
+    d/dt(dar_PRdPR_p51_p15_INT) <- (kon_darunavir_pr_dimer*darunavir*PRdPR_p51_p15_INT)-(koff_darunavir_pr_dimer*dar_PRdPR_p51_p15_INT)
+    d/dt(dar_PR_p51dPR_p51) <- (kon_darunavir_pr_dimer*darunavir*PR_p51dPR_p51)-(koff_darunavir_pr_dimer*dar_PR_p51dPR_p51)
+    d/dt(dar_PR_p51dPR_p51_p15) <- (kon_darunavir_pr_dimer*darunavir*PR_p51dPR_p51_p15)-(koff_darunavir_pr_dimer*dar_PR_p51dPR_p51_p15)
+    d/dt(dar_PR_p51dPR_p51_p15_INT) <- (kon_darunavir_pr_dimer*darunavir*PR_p51dPR_p51_p15_INT)-(koff_darunavir_pr_dimer*dar_PR_p51dPR_p51_p15_INT)
+    d/dt(dar_PR_p51_p15dPR_p51_p15) <- (kon_darunavir_pr_dimer*darunavir*PR_p51_p15dPR_p51_p15)-(koff_darunavir_pr_dimer*dar_PR_p51_p15dPR_p51_p15)
+    d/dt(dar_PR_p51_p15dPR_p51_p15_INT) <- (kon_darunavir_pr_dimer*darunavir*PR_p51_p15dPR_p51_p15_INT)-(koff_darunavir_pr_dimer*dar_PR_p51_p15dPR_p51_p15_INT)
+    d/dt(dar_PR_p51_p15_INTdPR_p51_p15_INT) <- (kon_darunavir_pr_dimer*darunavir*PR_p51_p15_INTdPR_p51_p15_INT)-(koff_darunavir_pr_dimer*dar_PR_p51_p15_INTdPR_p51_p15_INT)
     d/dt(inhib_mono) <- -(dimIka*inhib_mono*PR)-(dimIka*inhib_mono*PR_p51)-(dimIka*inhib_mono*PR_p51_p15)-(dimIka*inhib_mono*PR_p51_p15_INT)
     d/dt(inhib_auto) <- -(onIka*inhib_auto*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdMA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)-(onIka*inhib_auto*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INTdPR_p51_p15_INT)
     d/dt(inhib_automono) <- -(ondimIka*inhib_automono*MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT)-(ondimIka*inhib_automono*PR_p51_p15_INT)
@@ -610,7 +552,7 @@ Konnyu_2013_hiv_maturation_qsp <- function() {
     gagpol_full <- MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT
 
     # --- Initial conditions ---
-    MA_CA_p2_NC_p1_p6gag(0) <- Gag0
+    MA_CA_p2_NC_p1_p6gag(0) <- rbase_Gag
     MA_CA_p2_NC_TPF_p6pol_PR_p51_p15_INT(0) <- GagPol0
     darunavir(0) <- rbase_darunavir
     inhib_auto(0) <- inhib_auto0

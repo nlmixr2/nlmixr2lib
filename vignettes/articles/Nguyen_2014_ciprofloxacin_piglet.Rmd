@@ -72,8 +72,8 @@ equations in one place.
 | `lb` (`b`) | `log(0.002)` (38%) | 1/day | Table 1 (`0.02 x 10^-1`); Eq 3; Text S2 (`b`) |
 | `lkgrow_susceptible` (`alpha_S`) | `log(13.66)` (16%) | 1/day | Table 1; Eq 2; Text S2 (`kgrow_susceptible`) |
 | `lkgrow_resistant` (`alpha_R`) | `log(1.90)` (21%) | 1/day | Table 1; Eq 2; Text S2 (`kgrow_resistant`) |
-| `lg_s` (`g_S`) | `log(14067)` (82%) | CFU/g/day | Table 1; Eq 2; Text S2 (`g_s`) |
-| `lg_r` (`g_R`) | `log(10)` (22%) | CFU/g/day | Table 1; Eq 2; Text S2 (`g_r`) |
+| `lkin_susceptible` (`g_S`) | `log(14067)` (82%) | CFU/g/day | Table 1; Eq 2; Text S2 (`kin_susceptible`) |
+| `lkin_resistant` (`g_R`) | `log(10)` (22%) | CFU/g/day | Table 1; Eq 2; Text S2 (`kin_resistant`) |
 | `lk_t` (`k_T`) | `log(0.11)` (33%) | 1/day | Table 1; Eq 2; Text S2 (`k_t`) |
 | `lemax` (`delta_max`) | `log(27.14)` (14%) | 1/day | Table 1; Eq 2; Text S2 (`delta_m`) |
 | `lec50` (`C_50S`) | `log(4.91)` (16%) | ug/g | Table 1; Eq 2; Text S2 (`C50s`) |
@@ -92,8 +92,8 @@ equations in one place.
 | `addSd_CFU_total` (`sigma_add^TOT`) | `1.01` (5%) | log10 CFU/g | Table 1; Methods |
 | `d/dt(central)` | `-kel * central` | mg/kg/day | Eq 1; Text S2 (`C = pkmodel(V, k)`) |
 | `Nmax(t)` | `N0 * (exp(-a*t) - exp(-b*t) + 1)` | CFU/g | Eq 3; Text S2 (shifted to `t0 = 0`) |
-| `d/dt(bact_susceptible)` | Logistic growth + `g_s` - `k_t*S` - Emax kill | CFU/g/day | Eq 2; Text S2 (`ddt_S`) |
-| `d/dt(bact_resistant)` | Logistic growth + `g_r` - `k_t*R` | CFU/g/day | Eq 2 (`C50R/C50S = infinity`); Text S2 (`ddt_R`) |
+| `d/dt(bact_susceptible)` | Logistic growth + `kin_susceptible` - `k_t*S` - Emax kill | CFU/g/day | Eq 2; Text S2 (`ddt_S`) |
+| `d/dt(bact_resistant)` | Logistic growth + `kin_resistant` - `k_t*R` | CFU/g/day | Eq 2 (`C50R/C50S = infinity`); Text S2 (`ddt_R`) |
 | `bact_susceptible(0)`, `bact_resistant(0)` | Pre-treatment equilibrium `S0`, `R0` | CFU/g | Methods (equilibrium eq); Text S2 (`S0`, `R0`) |
 
 ## Dimensional analysis

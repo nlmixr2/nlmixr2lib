@@ -47,8 +47,6 @@ Przybylowski_2015_propofol <- function() {
     notes = "Plasma propofol assayed by HPLC-fluorescence within 8 weeks; LLOQ 0.01 mg/L. AAI measured with the AEP/2 Monitor (Danmeter, software 1.6); AAI scaled per Vereecke et al. with a hard upper limit of 60. AAI values above 60 were handled in NONMEM using the Beal M3 method with the F-FLAG option (Methods 'Handling the AAI index measurements with upper limit')."
   )
 
-  paper_specific_parameters <- c("laai0")
-
   ini({
     # Final PK estimates (Przybylowski 2015 Table 2). The paper uses NONMEM
     # ADVAN6 with volumes and clearances; CL and Q in L/min, volumes in L,
@@ -71,7 +69,7 @@ Przybylowski_2015_propofol <- function() {
     # effect-site concentrations. The paper writes the shape factor as gamma;
     # named lhill here to avoid clashing with the gamma() R primitive and to
     # match the Talke 2018 dexmedetomidine convention.
-    laai0  <- fixed(log(87));    label("Baseline (pretreatment) AAI index (unitless)")        # Przybylowski 2015 Table 3: AAI0 = 87 (fixed; footnote a "Fixed based on study [41]")
+    lrbase_aai  <- fixed(log(87));    label("Baseline (pretreatment) AAI index (unitless)")        # Przybylowski 2015 Table 3: AAI0 = 87 (fixed; footnote a "Fixed based on study [41]")
     lemax  <- fixed(log(1));     label("Maximum AAI suppression Emax (fraction)")             # Przybylowski 2015 Table 3: EMAX = 1 (fixed)
     lec50  <- log(1.40);         label("Effect-site Ce50 (mg/L)")                             # Przybylowski 2015 Table 3: Ce50 = 1.40 (CV% 9.3; 5-95 CI 1.18-1.61)
     lhill  <- log(2.76);         label("Hill / shape factor gamma (unitless)")                # Przybylowski 2015 Table 3: gamma = 2.76 (CV% 14.3; 5-95 CI 2.11-3.41)
@@ -110,7 +108,7 @@ Przybylowski_2015_propofol <- function() {
     q2  <- exp(lq2  + etalq2)
 
     # Individual PD parameters
-    aai0 <- exp(laai0)
+    rbase_aai <- exp(lrbase_aai)
     emax <- exp(lemax)
     ec50 <- exp(lec50 + etalec50)
     hill <- exp(lhill + etalhill)
@@ -139,7 +137,7 @@ Przybylowski_2015_propofol <- function() {
     # max(effect, 0): past washout, integration noise can take the effect-site
     # concentration slightly negative, where the non-integer Hill power is NaN.
     effect_pos <- max(effect, 0)
-    aai <- aai0 * (1 - emax * effect_pos^hill / (ec50^hill + effect_pos^hill))
+    aai <- rbase_aai * (1 - emax * effect_pos^hill / (ec50^hill + effect_pos^hill))
 
     # Observation models. Cc carries the bare propSd (parent observation
     # convention); aai is a paper-named secondary output with its own

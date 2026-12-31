@@ -45,7 +45,7 @@ Osborne_2025_lidocaine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkaag", "ltm50_kin_aag", "lt50_pain")
+  paper_specific_parameters <- c("ltm50_kin_aag", "lt50_pain")
 
   compartmentData <- list(
     depot_ip = list(analyte = "lidocaine", units = "mg", specimen = "administration site", verified = TRUE),
@@ -90,7 +90,7 @@ Osborne_2025_lidocaine <- function() {
     lvc_aag <- fixed(log(3.5)); label("Plasma volume for AAG; for a 70 kg reference (L)") # Table 2 V_AAG = 3.5 L/70 kg, held constant (code 1: plasma volume of a 70 kg male)
     lthalf_stim <- log(34.64); label("Half-life of the surgical stimulus on AAG synthesis (h)") # Table 2 t1/2 = 34.64 h
     lslope_stim <- log(11.9); label("Slope of AAG synthesis on the surgical stimulus (unitless)") # Code 1 POPSLOPE = 11.9; Table 2 Slope = 12
-    lkaag <- log(2.98); label("Lidocaine-AAG dissociation constant KD (umol/L)") # Table 2 KD = 2.98 umol/L
+    lkd_aag <- log(2.98); label("Lidocaine-AAG dissociation constant KD (umol/L)") # Table 2 KD = 2.98 umol/L
     ltm50_kin_aag <- fixed(log(32)); label("Postmenstrual age at 50% maturation of AAG production (week)") # Code 1 POPPMA50 = 32 weeks, held constant
     lhill_kin_aag <- fixed(log(8.94)); label("Hill coefficient of AAG production maturation (unitless)") # Code 1 POPHILL = 8.94, held constant
 
@@ -160,7 +160,7 @@ Osborne_2025_lidocaine <- function() {
     vc_aag <- exp(lvc_aag) * fsz_v
     thalf_stim <- exp(lthalf_stim)
     slope_stim <- exp(lslope_stim)
-    kaag <- exp(lkaag)
+    kd_aag <- exp(lkd_aag)
     stim <- exp(-log(2) / thalf_stim * t)
     syn <- 1 + slope_stim * stim
 
@@ -175,7 +175,7 @@ Osborne_2025_lidocaine <- function() {
 
     Cc_unbound <- central / vc
     Cip <- depot_ip / v_intraperitoneal
-    fu <- 1 / (1 + aag / kaag)
+    fu <- 1 / (1 + aag / kd_aag)
     Cc <- Cc_unbound / fu
 
     # Pain score (supplementary model code 2)

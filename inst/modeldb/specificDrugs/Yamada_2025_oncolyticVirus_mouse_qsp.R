@@ -133,17 +133,7 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     "mAbC",
     "tumDis"
   )
-  paper_specific_parameters <- c(
-    "kab",
-    "sl",
-    "k_proliferation_nteff",
-    "k_pdl",
-    "k_tcd",
-    "kil7",
-    "kil12",
-    "k_il7",
-    "k_il12"
-  )
+  paper_specific_parameters <- c("k_proliferation_nteff", "k_pdl", "k_tcd", "kil12", "k_il7", "k_il12")
 
   ini({
     # ---- tumour growth and spontaneous death ----
@@ -153,8 +143,8 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     kdeath <- fixed(0.01); label("Spontaneous death rate of tumour cells (1/day)")  # Table S2 (d0 = 0.01 1/day, Ref3)
 
     # ---- T-cell influx, proliferation, differentiation, elimination ----
-    kln <- fixed(279); label("Maximum influx rate of nTeff cells (cells/day)")  # Table S2 (kLN = 279 cells/day, Ref3)
-    sl <- fixed(2.76); label("Sensitivity of nTeff influx to systemic antigen (cells)")  # Table S2 (SL = 2.76 cells, Ref3)
+    kin_max_tcell_naive_tumor <- fixed(279); label("Maximum influx rate of nTeff cells (cells/day)")  # Table S2 (kLN = 279 cells/day, Ref3)
+    km_antigen_nteff_influx <- fixed(2.76); label("Sensitivity of nTeff influx to systemic antigen (cells)")  # Table S2 (SL = 2.76 cells, Ref3)
     k_proliferation_nteff <- fixed(3.0); label("nTeff proliferation rate constant (1/day)")  # Table S2 (kpro = 3.0 1/day, Ref3)
     k_nteff_dteff <- fixed(3.2); label("nTeff differentiation rate constant (1/day)")  # Table S2 (kdif = 3.2 1/day, Ref3)
     kel_nTeff <- fixed(0.2); label("nTeff elimination rate constant (1/day)")  # Table S2 (kel = 0.2 1/day, Ref3)
@@ -168,13 +158,13 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     ec50_immunosuppressive_cell <- fixed(20.3); label("Sensitivity of immune-suppressive-cell accumulation to systemic antigen (cells)")  # Table S2 (SR = 20.3 cells, Ref3)
 
     # ---- anti-PD-1 antibody PK and binding ----
-    kab <- fixed(8.0); label("Anti-PD-1 absorption rate constant from the depot compartment (1/day)")  # Table S2 (kab = 8.0 1/day, Ref3)
+    ka_anti_pd1 <- fixed(8.0); label("Anti-PD-1 absorption rate constant from the depot compartment (1/day)")  # Table S2 (kab = 8.0 1/day, Ref3)
     vd <- fixed(0.003); label("Anti-PD-1 distribution volume (L)")  # Table S2 (Vd = 0.003 L, Ref3)
     kel_mAb <- fixed(0.15); label("Anti-PD-1 elimination rate constant from the central compartment (1/day)")  # Table S2 (kel_mAb = 0.15 1/day, Ref3)
     kd <- fixed(30); label("Anti-PD-1 binding affinity to PD-1 (nM)")  # Table S2 (KD = 30 nM, Ref3)
 
     # ---- IL-7 / IL-12 immunostimulation (oncolytic-virus specific) ----
-    kil7 <- fixed(2.09); label("Maximum activation rate constant for nTeff proliferation by IL-7 (1/day)")  # Table S2 (kIL7 = 2.09 1/day, Fitted)
+    kgrow_max_nteff_il7 <- fixed(2.09); label("Maximum activation rate constant for nTeff proliferation by IL-7 (1/day)")  # Table S2 (kIL7 = 2.09 1/day, Fitted)
     kil12 <- fixed(5.01); label("Maximum activation rate constant for nTeff differentiation by IL-12 (1/day)")  # Table S2 (kIL12 = 5.01 1/day, Fitted)
     k_il7 <- fixed(0.01); label("Michaelis-Menten constant for nTeff proliferation activation by IL-7 (cells)")  # Table S2 (K_IL7 = 0.01 cells, Fixed)
     k_il12 <- fixed(0.01); label("Michaelis-Menten constant for nTeff differentiation by IL-12 (cells)")  # Table S2 (K_IL12 = 0.01 cells, Fixed)
@@ -232,8 +222,8 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     # nondifferentiated effector T cells: antigen-driven influx, IAR-gated net
     # proliferation minus differentiation (IL-7 and IL-12 modulated), elimination
     # (eq 4)
-    d/dt(nTeff) <- kln * Agsys / (Agsys + sl) +
-      IAR * nTeff * ((k_proliferation_nteff + kil7 * tumI / (k_il7 + tumI)) -
+    d/dt(nTeff) <- kin_max_tcell_naive_tumor * Agsys / (Agsys + km_antigen_nteff_influx) +
+      IAR * nTeff * ((k_proliferation_nteff + kgrow_max_nteff_il7 * tumI / (k_il7 + tumI)) -
         (k_nteff_dteff + kil12 * tumI / (k_il12 + tumI))) -
       kel_nTeff * nTeff
     # differentiated cytotoxic effector T cells: IAR-gated differentiation,
@@ -245,8 +235,8 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     # of eq 6 printed PDL1 there, which is a transcription artifact of dTeff)
     d/dt(pdl1) <- kout_pdl1 * (dTeff / (dTeff + k_pdl) - pdl1)
     # anti-PD-1 antibody depot -> central PK (eqs 7-8)
-    d/dt(mAbDep) <- -kab * mAbDep
-    d/dt(mAbC) <- kab * mAbDep - kel_mAb * mAbC
+    d/dt(mAbDep) <- -ka_anti_pd1 * mAbDep
+    d/dt(mAbC) <- ka_anti_pd1 * mAbDep - kel_mAb * mAbC
     # distant (noninjected) tumour: growth and kill by the systemic dTeff pool,
     # no local virus (eq 10)
     d/dt(tumDis) <- kgrow * tumDis - (kkill_dteff * dTeff + kdeath) * tumDis

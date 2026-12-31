@@ -110,7 +110,7 @@ st <- tibble::tribble(
   "89Zr", "antigen_total", "total tumor PSMA antigen (M)", "1.2e-6", "Results ([Ag]total = 1.2 +/- 0.2 uM)",
   "89Zr", "kint", "surface -> internalized (1/h)", "0.2", "Results/Abstract (20% per hour)",
   "89Zr", "kefflux", "internalized -> tumor exit (1/h)", "0.0023", "Fig 4 (digitized; ~1/9 of 124I)",
-  "both", "fvb", "tumor blood-pool fraction", "0.08", "Methods (blood component 8% of plasma)"
+  "both", "f_vascular_tumor", "tumor blood-pool fraction", "0.08", "Methods (blood component 8% of plasma)"
 )
 knitr::kable(st)
 ```
@@ -263,9 +263,9 @@ lin_mod <- rxode2::rxode({
   d / dt(complex_internalized) <- kint * complex - kefflux * complex_internalized
   complex(0) <- 0
   complex_internalized(0) <- 0
-  Cc <- fvb * CP_J591_M + complex + complex_internalized
+  Cc <- f_vascular_tumor * CP_J591_M + complex + complex_internalized
 })
-lin_pars <- c(kon = 4.4e7, antigen_total = 1.2e-6, kint = 0.2, kefflux = 0.0023, fvb = 0.08)
+lin_pars <- c(kon = 4.4e7, antigen_total = 1.2e-6, kint = 0.2, kefflux = 0.0023, f_vascular_tumor = 0.08)
 
 doses <- c(60, 180, 240, 1000, 2000)
 ti <- vapply(doses, function(d) {

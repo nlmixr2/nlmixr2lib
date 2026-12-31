@@ -78,59 +78,31 @@ Dogra_2021_covid19_human_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "Pv",
-    "lamLM",
-    "lamMM",
-    "C1",
-    "C2",
+    "prod_virus",
+    "k_transport_urt_lrt",
+    "k_transport_urt_gi",
     "k_absorption_lrt_plasma",
-    "A2",
+    "k_absorption_gi_mps",
     "k_transport_hepatic_artery",
-    "HV",
+    "k_transport_hepatic_vein",
     "k_transport_renal_artery",
     "k_transport_renal_vein",
-    "COA",
-    "COV",
-    "CAA",
-    "JV",
-    "GIFN",
-    "DIFN",
-    "PIFN",
+    "k_transport_coronary_artery",
+    "k_transport_coronary_vein",
+    "k_transport_carotid_artery",
+    "k_transport_jugular_vein",
     "epsIFN",
     "Eexcr",
-    "ClAb",
-    "DCD4",
-    "DPS",
-    "DPL",
     "lamCD8",
-    "DAPC",
-    "GAPC",
-    "GCD8",
-    "GBC",
-    "GCD4",
     "APCbar",
     "APCLbar",
     "APCMbar",
     "CD8bar",
     "BCbar",
     "CD4bar",
-    "yU0",
-    "yL0",
-    "yG0",
-    "yM0",
-    "yH0",
-    "yK0",
-    "yB0",
-    "TAPC",
-    "TT",
-    "TBC",
-    "TBCS",
-    "TBCL",
-    "GPS",
-    "GPL",
-    "lamAb",
-    "DAb",
-    "DCD8"
+    "kdifferentiation_plasma_short_lived",
+    "kdifferentiation_plasma_long_lived",
+    "kneutralization_virus"
   )
 
   units <- list(
@@ -294,43 +266,43 @@ Dogra_2021_covid19_human_qsp <- function() {
 
     # ---- Viral dynamics and transport (Table 2, fixed from reduced-model fit) ----
     kinfect <- fixed(4.05); label("Infection rate of target cells (mL/virion/day)") # Table 2 'I'
-    Pv <- fixed(19.03); label("Virus production rate in infected cells (virion/cell/day)") # Table 2 'Pv'
+    prod_virus <- fixed(19.03); label("Virus production rate in infected cells (virion/cell/day)") # Table 2 'Pv'
     kdeath_infected <- fixed(0.15); label("Cytopathic death rate of infected cells (1/day)") # Table 2 'D1'
-    lamLM <- fixed(1.31); label("Viral elimination rate by macrophages in LRT (1/day)") # Table 2 'lambda_LMphi'
-    lamMM <- fixed(4.24); label("Viral elimination rate by macrophages in MPS (1/day)") # Table 2 'lambda_MMphi'
-    C1 <- fixed(0.73); label("URT to LRT viral transport rate (1/day)") # Table 2 'C1'
-    C2 <- fixed(0.0016); label("URT to GI viral transport rate (1/day)") # Table 2 'C2'
+    kel_virus_macrophage_lrt <- fixed(1.31); label("Viral elimination rate by macrophages in LRT (1/day)") # Table 2 'lambda_LMphi'
+    kel_virus_macrophage_mps <- fixed(4.24); label("Viral elimination rate by macrophages in MPS (1/day)") # Table 2 'lambda_MMphi'
+    k_transport_urt_lrt <- fixed(0.73); label("URT to LRT viral transport rate (1/day)") # Table 2 'C1'
+    k_transport_urt_gi <- fixed(0.0016); label("URT to GI viral transport rate (1/day)") # Table 2 'C2'
     k_absorption_lrt_plasma <- fixed(0.33); label("Viral pulmonary absorption rate LRT to plasma (1/day)") # Table 2 'A1'
-    A2 <- fixed(1.24); label("Viral intestinal absorption rate GI to MPS (1/day)") # Table 2 'A2'
+    k_absorption_gi_mps <- fixed(1.24); label("Viral intestinal absorption rate GI to MPS (1/day)") # Table 2 'A2'
     k_transport_hepatic_artery <- fixed(19.2); label("Hepatic artery-mediated viral transport rate (1/day)") # Table 2 'HA'
-    HV <- fixed(17.8); label("Hepatic vein-mediated viral transport rate (1/day)") # Table 2 'HV'
+    k_transport_hepatic_vein <- fixed(17.8); label("Hepatic vein-mediated viral transport rate (1/day)") # Table 2 'HV'
     k_transport_renal_artery <- fixed(8.5); label("Renal artery-mediated viral transport rate (1/day)") # Table 2 'RA'
     k_transport_renal_vein <- fixed(12.07); label("Renal vein-mediated viral transport rate (1/day)") # Table 2 'RV'
-    COA <- fixed(7.2); label("Coronary artery-mediated viral transport rate (1/day)") # Table 2 'COA'
-    COV <- fixed(9.3); label("Coronary vein-mediated viral transport rate (1/day)") # Table 2 'COV'
-    CAA <- fixed(0.97); label("Carotid artery-mediated viral transport rate (1/day)") # Table 2 'CAA'
-    JV <- fixed(2.32); label("Jugular vein-mediated viral transport rate (1/day)") # Table 2 'JV'
+    k_transport_coronary_artery <- fixed(7.2); label("Coronary artery-mediated viral transport rate (1/day)") # Table 2 'COA'
+    k_transport_coronary_vein <- fixed(9.3); label("Coronary vein-mediated viral transport rate (1/day)") # Table 2 'COV'
+    k_transport_carotid_artery <- fixed(0.97); label("Carotid artery-mediated viral transport rate (1/day)") # Table 2 'CAA'
+    k_transport_jugular_vein <- fixed(2.32); label("Jugular vein-mediated viral transport rate (1/day)") # Table 2 'JV'
 
     # ---- Innate immunity: interferon (Table 1 + Table 3) ----
-    GIFN <- fixed(1.37); label("Baseline IFN production rate (pg/mL/day)") # Table 1 human 'GIFN'
-    DIFN <- fixed(24); label("Degradation rate of IFN (1/day)") # Table 1 human 'DIFN'
-    PIFN <- 5.37; label("IFN production rate from infected cells (pg/cell/day)") # Table 3 'PIFN'
+    kprod_ifn_baseline <- fixed(1.37); label("Baseline IFN production rate (pg/mL/day)") # Table 1 human 'GIFN'
+    kdeg_ifn <- fixed(24); label("Degradation rate of IFN (1/day)") # Table 1 human 'DIFN'
+    kprod_ifn_infected <- 5.37; label("IFN production rate from infected cells (pg/cell/day)") # Table 3 'PIFN'
     epsIFN <- 4.57; label("IFN effectiveness in suppressing viral production (mL/pg)") # Table 3 'epsilon'
 
     # ---- Hepatobiliary excretion and antibody clearance (Table 1 human) ----
     Eexcr <- fixed(0.15); label("Hepatobiliary excretion rate from MPS (1/day)") # Table 1 human 'E'
-    ClAb <- fixed(0.04); label("Clearance rate of antibodies (1/day)") # Table 1 human 'ClAb'
+    kdeg_antibody <- fixed(0.04); label("Clearance rate of antibodies (1/day)") # Table 1 human 'ClAb'
 
     # ---- Adaptive immunity death / re-equilibration rates (Table 1 human) ----
-    DCD4 <- fixed(0.0185); label("Death rate of activated CD4 cells (1/day)") # Table 1 human 'DCD4'
-    DPS <- fixed(0.5); label("Death rate of short-lived plasma cells (1/day)") # Table 1 human 'DPS'
-    DPL <- fixed(0.0083); label("Death rate of long-lived plasma cells (1/day)") # Table 1 human 'DPL'
+    kdeath_cd4_activated <- fixed(0.0185); label("Death rate of activated CD4 cells (1/day)") # Table 1 human 'DCD4'
+    kdeath_plasma_short_lived <- fixed(0.5); label("Death rate of short-lived plasma cells (1/day)") # Table 1 human 'DPS'
+    kdeath_plasma_long_lived <- fixed(0.0083); label("Death rate of long-lived plasma cells (1/day)") # Table 1 human 'DPL'
     lamCD8 <- fixed(0.0139); label("Death rate of activated CD8 cells (1/day)") # Table 1 human 'lambda_CD8'
-    DAPC <- fixed(0.2); label("Death rate for activated APCs (1/day)") # Table 1 human 'DAPC'
-    GAPC <- fixed(0.1); label("Re-equilibration rate of APCs (cell/mL/day)") # Table 1 human 'GAPC'
-    GCD8 <- fixed(0.0045); label("Re-equilibration rate of naive CD8 cells (cell/mL/day)") # Table 1 human 'GCD8'
-    GBC <- fixed(1.75); label("Re-equilibration rate of naive B cells (cell/mL/day)") # Table 1 human 'GBC'
-    GCD4 <- fixed(0.0027); label("Re-equilibration rate of naive CD4 cells (cell/mL/day)") # Table 1 human 'GCD4'
+    kdeath_apc_activated <- fixed(0.2); label("Death rate for activated APCs (1/day)") # Table 1 human 'DAPC'
+    vmax_reequilibration_apc <- fixed(0.1); label("Re-equilibration rate of APCs (cell/mL/day)") # Table 1 human 'GAPC'
+    vmax_reequilibration_cd8_naive <- fixed(0.0045); label("Re-equilibration rate of naive CD8 cells (cell/mL/day)") # Table 1 human 'GCD8'
+    vmax_reequilibration_bcell_naive <- fixed(1.75); label("Re-equilibration rate of naive B cells (cell/mL/day)") # Table 1 human 'GBC'
+    vmax_reequilibration_cd4_naive <- fixed(0.0027); label("Re-equilibration rate of naive CD4 cells (cell/mL/day)") # Table 1 human 'GCD4'
 
     # ---- Adaptive immunity steady-state concentrations (Table 1 human; log10 values) ----
     APCbar <- fixed(10^5.3); label("Generic steady-state concentration of APCs (cells/mL)") # Table 1 human 'APC'
@@ -341,28 +313,28 @@ Dogra_2021_covid19_human_qsp <- function() {
     CD4bar <- fixed(10^5.8); label("Naive CD4 steady-state concentration (cells/mL)") # Table 1 human 'CD4'
 
     # ---- Initial target-cell concentrations (Table 1 human; log10 values) ----
-    yU0 <- fixed(10^6.7); label("Initial target cells in URT (cells/mL)") # Table 1 human 'yU0'
-    yL0 <- fixed(10^6.7); label("Initial target cells in LRT (cells/mL)") # Table 1 human 'yL0'
-    yG0 <- fixed(10^6.9); label("Initial target cells in GI (cells/mL)") # Table 1 human 'yG0'
-    yM0 <- fixed(10^6.6); label("Initial target cells in MPS (cells/mL)") # Table 1 human 'yM0'
-    yH0 <- fixed(10^6.3); label("Initial target cells in heart (cells/mL)") # Table 1 human 'yH0'
-    yK0 <- fixed(10^6.9); label("Initial target cells in kidneys (cells/mL)") # Table 1 human 'yK0'
-    yB0 <- fixed(10^5.7); label("Initial target cells in brain (cells/mL)") # Table 1 human 'yB0'
+    rbase_susceptible_cell_urt <- fixed(10^6.7); label("Initial target cells in URT (cells/mL)") # Table 1 human 'yU0'
+    rbase_susceptible_cell_lrt <- fixed(10^6.7); label("Initial target cells in LRT (cells/mL)") # Table 1 human 'yL0'
+    rbase_susceptible_cell_gi <- fixed(10^6.9); label("Initial target cells in GI (cells/mL)") # Table 1 human 'yG0'
+    rbase_susceptible_cell_mps <- fixed(10^6.6); label("Initial target cells in MPS (cells/mL)") # Table 1 human 'yM0'
+    rbase_susceptible_cell_heart <- fixed(10^6.3); label("Initial target cells in heart (cells/mL)") # Table 1 human 'yH0'
+    rbase_susceptible_cell_kidney <- fixed(10^6.9); label("Initial target cells in kidneys (cells/mL)") # Table 1 human 'yK0'
+    rbase_susceptible_cell_brain <- fixed(10^5.7); label("Initial target cells in brain (cells/mL)") # Table 1 human 'yB0'
 
     # ---- Initial viral load (Table 3, estimated) ----
     v_upper0 <- 10^6.9; label("Initial concentration of viral load in URT (virion/mL)") # Table 3 'vU0'
 
     # ---- Adaptive immunity transition / production rates (Table 3, estimated) ----
-    TAPC <- 65.2; label("Transition rate of naive APCs into activated APCs (mL/virion/day)") # Table 3 'TAPC'
-    TT <- 0.0062; label("Transition rate of naive CD8/CD4 into effector/activated (mL/cell/day)") # Table 3 'TT-cells'
-    TBC <- 0.029; label("Transition rate of naive B cells into activated B cells (mL/cell/day)") # Table 3 'TBC'
-    TBCS <- 564.8; label("Transition rate of activated B into short-lived plasma cells (mL/cell/day)") # Table 3 'TBCS'
-    TBCL <- 0.36; label("Transition rate of activated B into long-lived plasma cells (mL/cell/day)") # Table 3 'TBCL'
-    GPS <- 0.59; label("Antibody production rate from short-lived plasma cells (molecule/cell/day)") # Table 3 'GPS'
-    GPL <- 1.34; label("Antibody production rate from long-lived plasma cells (molecule/cell/day)") # Table 3 'GPL'
-    lamAb <- 0.0014; label("Antibody loss rate due to viruses (mL/virion/day)") # Table 3 'lambda_Ab'
-    DAb <- 0.0085; label("Elimination rate of viruses due to antibodies (mL/molecule/day)") # Table 3 'DAb'
-    DCD8 <- 0.0037; label("Death rate of infected cells due to effector CD8 (mL/cell/day)") # Table 3 'DCD8'
+    kact_apc <- 65.2; label("Transition rate of naive APCs into activated APCs (mL/virion/day)") # Table 3 'TAPC'
+    kact_tcell <- 0.0062; label("Transition rate of naive CD8/CD4 into effector/activated (mL/cell/day)") # Table 3 'TT-cells'
+    kact_bcell <- 0.029; label("Transition rate of naive B cells into activated B cells (mL/cell/day)") # Table 3 'TBC'
+    kdifferentiation_plasma_short_lived <- 564.8; label("Transition rate of activated B into short-lived plasma cells (mL/cell/day)") # Table 3 'TBCS'
+    kdifferentiation_plasma_long_lived <- 0.36; label("Transition rate of activated B into long-lived plasma cells (mL/cell/day)") # Table 3 'TBCL'
+    kprod_antibody_plasma_short_lived <- 0.59; label("Antibody production rate from short-lived plasma cells (molecule/cell/day)") # Table 3 'GPS'
+    kprod_antibody_plasma_long_lived <- 1.34; label("Antibody production rate from long-lived plasma cells (molecule/cell/day)") # Table 3 'GPL'
+    kdeg_antibody_virus <- 0.0014; label("Antibody loss rate due to viruses (mL/virion/day)") # Table 3 'lambda_Ab'
+    kneutralization_virus <- 0.0085; label("Elimination rate of viruses due to antibodies (mL/molecule/day)") # Table 3 'DAb'
+    kkill_infected_cd8 <- 0.0037; label("Death rate of infected cells due to effector CD8 (mL/cell/day)") # Table 3 'DCD8'
   })
 
   model({
@@ -376,96 +348,96 @@ Dogra_2021_covid19_human_qsp <- function() {
 
     # ---- Upper respiratory tract (URT), eqs 1-3 ----
     d/dt(yUH) <- -kinfect * yUH * v_upper
-    d/dt(yUI) <- kinfect * yUH * v_upper - kdeath_infected * yUI - DCD8 * yUI * CD8a
-    d/dt(v_upper) <- Pv * yUI / supp - C1 * v_upper - C2 * v_upper - DAb * v_upper * Ab
+    d/dt(yUI) <- kinfect * yUH * v_upper - kdeath_infected * yUI - kkill_infected_cd8 * yUI * CD8a
+    d/dt(v_upper) <- prod_virus * yUI / supp - k_transport_urt_lrt * v_upper - k_transport_urt_gi * v_upper - kneutralization_virus * v_upper * Ab
 
     # ---- Lower respiratory tract (LRT), eqs 4-6 ----
     d/dt(yLH) <- -kinfect * yLH * vL
-    d/dt(yLI) <- kinfect * yLH * vL - kdeath_infected * yLI - DCD8 * yLI * CD8a
-    d/dt(vL) <- Pv * yLI / supp + C1 * v_upper - k_absorption_lrt_plasma * vL - DAb * vL * Ab - lamLM * vL
+    d/dt(yLI) <- kinfect * yLH * vL - kdeath_infected * yLI - kkill_infected_cd8 * yLI * CD8a
+    d/dt(vL) <- prod_virus * yLI / supp + k_transport_urt_lrt * v_upper - k_absorption_lrt_plasma * vL - kneutralization_virus * vL * Ab - kel_virus_macrophage_lrt * vL
 
     # ---- Interferon (innate immunity), eq 7 ----
-    d/dt(IFN) <- GIFN + PIFN * (yUI + yLI) - DIFN * IFN
+    d/dt(IFN) <- kprod_ifn_baseline + kprod_ifn_infected * (yUI + yLI) - kdeg_ifn * IFN
 
     # ---- Gastrointestinal tract (GI), eqs 8-10 ----
     d/dt(yGH) <- -kinfect * yGH * vG
-    d/dt(yGI) <- kinfect * yGH * vG - kdeath_infected * yGI - DCD8 * yGI * CD8a
-    d/dt(vG) <- Pv * yGI / supp + C2 * v_upper - A2 * vG - DAb * vG * Ab
+    d/dt(yGI) <- kinfect * yGH * vG - kdeath_infected * yGI - kkill_infected_cd8 * yGI * CD8a
+    d/dt(vG) <- prod_virus * yGI / supp + k_transport_urt_gi * v_upper - k_absorption_gi_mps * vG - kneutralization_virus * vG * Ab
 
     # ---- Mononuclear phagocytic system (MPS = liver + spleen), eqs 11-13 ----
     d/dt(yMH) <- -kinfect * yMH * vM
-    d/dt(yMI) <- kinfect * yMH * vM - kdeath_infected * yMI - DCD8 * yMI * CD8a
-    d/dt(vM) <- Pv * yMI / supp + A2 * vG + k_transport_hepatic_artery * vP - HV * vM - Eexcr * vM -
-      DAb * vM * Ab - lamMM * vM
+    d/dt(yMI) <- kinfect * yMH * vM - kdeath_infected * yMI - kkill_infected_cd8 * yMI * CD8a
+    d/dt(vM) <- prod_virus * yMI / supp + k_absorption_gi_mps * vG + k_transport_hepatic_artery * vP - k_transport_hepatic_vein * vM - Eexcr * vM -
+      kneutralization_virus * vM * Ab - kel_virus_macrophage_mps * vM
 
     # ---- Heart, eqs 14-16 ----
     d/dt(yHH) <- -kinfect * yHH * vH
-    d/dt(yHI) <- kinfect * yHH * vH - kdeath_infected * yHI - DCD8 * yHI * CD8a
-    d/dt(vH) <- Pv * yHI / supp + COA * vP - COV * vH - DAb * vH * Ab
+    d/dt(yHI) <- kinfect * yHH * vH - kdeath_infected * yHI - kkill_infected_cd8 * yHI * CD8a
+    d/dt(vH) <- prod_virus * yHI / supp + k_transport_coronary_artery * vP - k_transport_coronary_vein * vH - kneutralization_virus * vH * Ab
 
     # ---- Kidneys, eqs 17-19 ----
     d/dt(yKH) <- -kinfect * yKH * vK
-    d/dt(yKI) <- kinfect * yKH * vK - kdeath_infected * yKI - DCD8 * yKI * CD8a
-    d/dt(vK) <- Pv * yKI / supp + k_transport_renal_artery * vP - k_transport_renal_vein * vK - DAb * vK * Ab
+    d/dt(yKI) <- kinfect * yKH * vK - kdeath_infected * yKI - kkill_infected_cd8 * yKI * CD8a
+    d/dt(vK) <- prod_virus * yKI / supp + k_transport_renal_artery * vP - k_transport_renal_vein * vK - kneutralization_virus * vK * Ab
 
     # ---- Brain, eqs 20-22 ----
     d/dt(yBH) <- -kinfect * yBH * vB
-    d/dt(yBI) <- kinfect * yBH * vB - kdeath_infected * yBI - DCD8 * yBI * CD8a
-    d/dt(vB) <- Pv * yBI / supp + CAA * vP - JV * vB - DAb * vB * Ab
+    d/dt(yBI) <- kinfect * yBH * vB - kdeath_infected * yBI - kkill_infected_cd8 * yBI * CD8a
+    d/dt(vB) <- prod_virus * yBI / supp + k_transport_carotid_artery * vP - k_transport_jugular_vein * vB - kneutralization_virus * vB * Ab
 
     # ---- Plasma free virus, eq 23 ----
-    d/dt(vP) <- k_absorption_lrt_plasma * vL + HV * vM + k_transport_renal_vein * vK + COV * vH + JV * vB -
-      k_transport_hepatic_artery * vP - k_transport_renal_artery * vP - COA * vP - CAA * vP - DAb * vP * Ab
+    d/dt(vP) <- k_absorption_lrt_plasma * vL + k_transport_hepatic_vein * vM + k_transport_renal_vein * vK + k_transport_coronary_vein * vH + k_transport_jugular_vein * vB -
+      k_transport_hepatic_artery * vP - k_transport_renal_artery * vP - k_transport_coronary_artery * vP - k_transport_carotid_artery * vP - kneutralization_virus * vP * Ab
 
     # ---- Naive antigen-presenting cells per organ, eqs 24-30 ----
     # Re-equilibration term -GAPC*(APC-APCbar)/(1+|APC-APCbar|) holds each
     # pool near its organ steady state; activation consumes APCs on contact
     # with virus at rate TAPC. LRT and MPS use their own steady states.
-    d/dt(APCU) <- -GAPC * (APCU - APCbar) / (1 + abs(APCU - APCbar)) - TAPC * APCU * v_upper
-    d/dt(APCL) <- -GAPC * (APCL - APCLbar) / (1 + abs(APCL - APCLbar)) - TAPC * APCL * vL
-    d/dt(APCG) <- -GAPC * (APCG - APCbar) / (1 + abs(APCG - APCbar)) - TAPC * APCG * vG
-    d/dt(APCM) <- -GAPC * (APCM - APCMbar) / (1 + abs(APCM - APCMbar)) - TAPC * APCM * vM
-    d/dt(APCH) <- -GAPC * (APCH - APCbar) / (1 + abs(APCH - APCbar)) - TAPC * APCH * vH
-    d/dt(APCK) <- -GAPC * (APCK - APCbar) / (1 + abs(APCK - APCbar)) - TAPC * APCK * vK
-    d/dt(APCB) <- -GAPC * (APCB - APCbar) / (1 + abs(APCB - APCbar)) - TAPC * APCB * vB
+    d/dt(APCU) <- -vmax_reequilibration_apc * (APCU - APCbar) / (1 + abs(APCU - APCbar)) - kact_apc * APCU * v_upper
+    d/dt(APCL) <- -vmax_reequilibration_apc * (APCL - APCLbar) / (1 + abs(APCL - APCLbar)) - kact_apc * APCL * vL
+    d/dt(APCG) <- -vmax_reequilibration_apc * (APCG - APCbar) / (1 + abs(APCG - APCbar)) - kact_apc * APCG * vG
+    d/dt(APCM) <- -vmax_reequilibration_apc * (APCM - APCMbar) / (1 + abs(APCM - APCMbar)) - kact_apc * APCM * vM
+    d/dt(APCH) <- -vmax_reequilibration_apc * (APCH - APCbar) / (1 + abs(APCH - APCbar)) - kact_apc * APCH * vH
+    d/dt(APCK) <- -vmax_reequilibration_apc * (APCK - APCbar) / (1 + abs(APCK - APCbar)) - kact_apc * APCK * vK
+    d/dt(APCB) <- -vmax_reequilibration_apc * (APCB - APCbar) / (1 + abs(APCB - APCbar)) - kact_apc * APCB * vB
 
     # ---- Lymphatic activated APCs, eq 31 ----
-    d/dt(APCa) <- TAPC *
+    d/dt(APCa) <- kact_apc *
       (APCU * v_upper + APCL * vL + APCG * vG + APCM * vM + APCH * vH + APCK * vK + APCB * vB) -
-      DAPC * APCa
+      kdeath_apc_activated * APCa
 
     # ---- CD8+ T cells, eqs 32-33 ----
-    d/dt(CD8) <- -GCD8 * (CD8 - CD8bar) / (1 + abs(CD8 - CD8bar)) - TT * APCa * CD8
-    d/dt(CD8a) <- TT * APCa * CD8 - lamCD8 * CD8a
+    d/dt(CD8) <- -vmax_reequilibration_cd8_naive * (CD8 - CD8bar) / (1 + abs(CD8 - CD8bar)) - kact_tcell * APCa * CD8
+    d/dt(CD8a) <- kact_tcell * APCa * CD8 - lamCD8 * CD8a
 
     # ---- B cells, eqs 34-35 ----
-    d/dt(BC) <- -GBC * (BC - BCbar) / (1 + abs(BC - BCbar)) - TBC * APCa * BC
-    d/dt(BCa) <- TBC * APCa * BC - (TBCS + TBCL) * CD4a * BCa
+    d/dt(BC) <- -vmax_reequilibration_bcell_naive * (BC - BCbar) / (1 + abs(BC - BCbar)) - kact_bcell * APCa * BC
+    d/dt(BCa) <- kact_bcell * APCa * BC - (kdifferentiation_plasma_short_lived + kdifferentiation_plasma_long_lived) * CD4a * BCa
 
     # ---- CD4+ T cells, eqs 36-37 ----
-    d/dt(CD4) <- -GCD4 * (CD4 - CD4bar) / (1 + abs(CD4 - CD4bar)) - TT * APCa * CD4
-    d/dt(CD4a) <- TT * APCa * CD4 - DCD4 * CD4a
+    d/dt(CD4) <- -vmax_reequilibration_cd4_naive * (CD4 - CD4bar) / (1 + abs(CD4 - CD4bar)) - kact_tcell * APCa * CD4
+    d/dt(CD4a) <- kact_tcell * APCa * CD4 - kdeath_cd4_activated * CD4a
 
     # ---- Plasma cells, eqs 38-39 ----
-    d/dt(PS) <- TBCS * CD4a * BCa - DPS * PS
-    d/dt(PL) <- TBCL * CD4a * BCa - DPL * PL
+    d/dt(PS) <- kdifferentiation_plasma_short_lived * CD4a * BCa - kdeath_plasma_short_lived * PS
+    d/dt(PL) <- kdifferentiation_plasma_long_lived * CD4a * BCa - kdeath_plasma_long_lived * PL
 
     # ---- Antibodies, eq 40 ----
-    d/dt(Ab) <- GPS * PS + GPL * PL - lamAb * Ab * V_total - ClAb * Ab
+    d/dt(Ab) <- kprod_antibody_plasma_short_lived * PS + kprod_antibody_plasma_long_lived * PL - kdeg_antibody_virus * Ab * V_total - kdeg_antibody * Ab
 
     # ---- Initial conditions (Table 1 target cells; Table 3 vU0; IFN at
     # pre-infection baseline GIFN/DIFN; APC/lymphocyte pools at steady
     # state). Infected cells, downstream virus, activated immune pools and
     # antibodies all start at zero. ----
-    yUH(0) <- yU0
-    yLH(0) <- yL0
-    yGH(0) <- yG0
-    yMH(0) <- yM0
-    yHH(0) <- yH0
-    yKH(0) <- yK0
-    yBH(0) <- yB0
+    yUH(0) <- rbase_susceptible_cell_urt
+    yLH(0) <- rbase_susceptible_cell_lrt
+    yGH(0) <- rbase_susceptible_cell_gi
+    yMH(0) <- rbase_susceptible_cell_mps
+    yHH(0) <- rbase_susceptible_cell_heart
+    yKH(0) <- rbase_susceptible_cell_kidney
+    yBH(0) <- rbase_susceptible_cell_brain
     v_upper(0) <- v_upper0
-    IFN(0) <- GIFN / DIFN
+    IFN(0) <- kprod_ifn_baseline / kdeg_ifn
     APCU(0) <- APCbar
     APCL(0) <- APCLbar
     APCG(0) <- APCbar

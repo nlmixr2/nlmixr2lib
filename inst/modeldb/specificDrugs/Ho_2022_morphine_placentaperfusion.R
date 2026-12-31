@@ -87,19 +87,19 @@ Ho_2022_morphine_placentaperfusion <- function() {
     label("Flow rate of the perfusate in the maternal circulation, Q_m (mL/min)") # Table 1: 'Q m ... 13 mL/min' (Kopecky et al. 1999)
     q_fet <- fixed(4)
     label("Flow rate of the perfusate in the fetal circulation, Q_f (mL/min)") # Table 1: 'Q f ... 4 mL/min' (Kopecky et al. 1999)
-    v_mr <- fixed(250)
+    v_maternal_reservoir <- fixed(250)
     label("Volume of maternal reservoir, V_mr (mL)") # Table 1: 'V m ... 250 mL' (Kopecky et al. 1999)
-    v_ma <- fixed(0.15)
+    v_maternal_artery <- fixed(0.15)
     label("Volume of maternal artery, V_ma (mL)") # Table 1: 'V ma ... 0.15 mL' (Kurosawa et al. 2020)
     v_maternal_placenta <- fixed(74.7)
     label("Volume of maternal placenta, V_mp (mL)") # Table 1: 'V mp ... 74.7 mL' (Kurosawa et al. 2020)
-    v_t <- fixed(2.68)
+    v_trophoblast <- fixed(2.68)
     label("Volume of trophoblast, V_t (mL)") # Table 1: 'V t ... 2.68 mL' (Kurosawa et al. 2020)
-    v_fc <- fixed(1.34)
+    v_fetal_capillary <- fixed(1.34)
     label("Volume of fetal capillary, V_fc (mL)") # Table 1: 'V fc ... 1.34 mL' (Kurosawa et al. 2020)
-    v_fv <- fixed(0.15)
+    v_fetal_vein <- fixed(0.15)
     label("Volume of fetal vein, V_fv (mL)") # Table 1: 'V fv ... 0.15 mL' (Kurosawa et al. 2020)
-    v_fr <- fixed(150)
+    v_fetal_reservoir <- fixed(150)
     label("Volume of fetal reservoir, V_fr (mL)") # Table 1: 'V f ... 150 mL' (Kopecky et al. 1999)
 
     # ------------------------------------------------------------------
@@ -125,13 +125,13 @@ Ho_2022_morphine_placentaperfusion <- function() {
     ps_basal_membrane_diffusion <- exp(lps_basal_membrane_diffusion)
 
     # Concentrations (ng/mL) from amounts (ng) and compartment volumes (mL).
-    c_mr <- maternal_reservoir / v_mr
-    c_ma <- maternal_artery / v_ma
+    c_mr <- maternal_reservoir / v_maternal_reservoir
+    c_ma <- maternal_artery / v_maternal_artery
     c_mp <- maternal_placenta / v_maternal_placenta
-    c_t <- trophoblast / v_t
-    c_fc <- fetal_capillary / v_fc
-    c_fv <- fetal_vein / v_fv
-    c_fr <- fetal_reservoir / v_fr
+    c_t <- trophoblast / v_trophoblast
+    c_fc <- fetal_capillary / v_fetal_capillary
+    c_fv <- fetal_vein / v_fetal_vein
+    c_fr <- fetal_reservoir / v_fetal_reservoir
 
     # Equations 1-7 written as amount balances (ng/min): each d/dt(C_i)=flux/V_i
     # of the paper becomes d/dt(amount_i)=flux, because amount_i = C_i * V_i.

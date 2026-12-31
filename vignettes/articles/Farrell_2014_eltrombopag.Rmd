@@ -73,11 +73,11 @@ collects them in one place.
 | PK IIV Ka1 (paper: IOV)        | 1.61      | Farrell 2014 Table 3 omega^2_Ka                                            |
 | `propSd` (Cc)                  | 0.154     | Farrell 2014 Table 3 sqrt(sigma^2_prop = 0.0237)                           |
 | `addSd` (Cc, ug/mL)            | 0.0333    | Farrell 2014 Table 3 sqrt(sigma^2_add = 1110 ng^2/mL^2) / 1000             |
-| `lslop` (mL/ug)                | 0.648     | Farrell 2014 Table 6                                                       |
+| `lslope_drug_effect` (mL/ug)                | 0.648     | Farrell 2014 Table 6                                                       |
 | `lkin` (Gi/L/h)                | 0.211     | Farrell 2014 Table 6                                                       |
 | `lktr` (1/h)                    | 0.0214    | Farrell 2014 Table 6                                                       |
 | `lrbase` (Gi/L, CLD median)    | 41        | Farrell 2014 Table 2                                                       |
-| `cov_neas_slop`                  | -0.340    | Farrell 2014 Table 6, 'SLOP ~ East Asians' multiplier 0.660                |
+| `cov_neas_slope_drug_effect`                  | -0.340    | Farrell 2014 Table 6, 'SLOP ~ East Asians' multiplier 0.660                |
 | PD IIV SLOP                    | 0.287     | Farrell 2014 Table 6 omega^2_SLOP (CV 53.6%)                               |
 | PD IIV KT                      | 0.313     | Farrell 2014 Table 6 omega^2_KT (CV 55.9%)                                 |
 | `propSd_PLT`                   | 0.444     | Farrell 2014 Table 6 sqrt(sigma^2_prop = 0.197)                            |

@@ -91,7 +91,7 @@ The table below consolidates the references.
 | `koff_ifn` (K133A)      | 1.08 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 29                                             |
 | `kon_ifn` (R144A)       | 0.021 (nmol/L)^-1 min^-1                     | Doldan-Martelli 2013, Table 1, ref. 29                                             |
 | `koff_ifn` (R144A)      | 2.58 min^-1                                  | Doldan-Martelli 2013, Table 1, ref. 29                                             |
-| `ke2`                | 0.046 min^-1                                 | Doldan-Martelli 2013, Table 1, ref. 28                                             |
+| `kint_ifn`                | 0.046 min^-1                                 | Doldan-Martelli 2013, Table 1, ref. 28                                             |
 | `height_ifnr`                 | 50 Angstrom                                  | Doldan-Martelli 2013, Table 1, ref. 34                                             |
 | `D2`                 | 1e-10 cm^2/s                                 | Doldan-Martelli 2013, Table 1, ref. 21                                             |
 | `A`                  | 900 um^2                                     | Doldan-Martelli 2013, Table 1, ref. 23                                             |
@@ -231,8 +231,8 @@ run_scenario <- function(label, k2on_v, k2off_v, R1_v, R2_v) {
   m <- suppressMessages(
     rxode2::ini(mod_typ, kon_ifn = k2on_v) |>
       rxode2::ini(koff_ifn = k2off_v) |>
-      rxode2::ini(r1_0 = R1_v) |>
-      rxode2::ini(r2_0 = R2_v)
+      rxode2::ini(rbase_egfr = R1_v) |>
+      rxode2::ini(rbase_ifnr = R2_v)
   )
   s <- rxSolve(m, ev_fine)
   data.frame(
@@ -295,8 +295,8 @@ sweep <- bind_rows(lapply(names(variants), function(v) {
     m <- suppressMessages(
       rxode2::ini(mod_typ, kon_ifn = pars$kon_ifn) |>
         rxode2::ini(koff_ifn = pars$koff_ifn) |>
-        rxode2::ini(r1_0 = R1) |>
-        rxode2::ini(r2_0 = R2)
+        rxode2::ini(rbase_egfr = R1) |>
+        rxode2::ini(rbase_ifnr = R2)
     )
     s <- rxSolve(m, ev_fine)
     data.frame(variant = v, R1 = R1, R2 = R2, max_ifn = max(s$ifn_active))
@@ -355,7 +355,7 @@ ggplot(sweep, aes(x = R1, y = R2, fill = max_ifn)) +
   and adjust the `k1on * egfr * L` / `k2on * ifnr * L` terms accordingly.
 * **Three IFN variants share one model file.** The file defaults to
   wild-type IFN; the K133A and R144A mutants are parameter swaps on
-  `kon_ifn` and `koff_ifn` (and `ke2` if the user has a more recent source
+  `kon_ifn` and `koff_ifn` (and `kint_ifn` if the user has a more recent source
   with mutant-specific internalization rates -- the paper Table 1
   reports the same `ke2 = 0.046 /min` for all three). The cell-line
   choice is a parameter swap on `R1_0` and `R2_0`. The vignette

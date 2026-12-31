@@ -88,8 +88,8 @@ collects them in one place for review.
 | One-compartment AS disposition; mixed zero-order plus lagged first-order absorption | structural | Results, Model development (Figure 1) |
 | One-compartment DHA disposition; complete in-vivo conversion of AS to DHA | structural | Methods, Base model development ("Complete, irreversible conversion of AS to DHA was assumed for all models") |
 | `lka` -> K12 = 4.28 1/h | 4.28 | Table 2 (%RSE 23.6) |
-| `ldur` -> D2 = 4.04 h | 4.04 | Table 2 (%RSE 19.5) |
-| `llagt` -> ALAG1 = 0.627 h | 0.627 | Table 2 (%RSE 10.9) |
+| `ldur_zero_order` -> D2 = 4.04 h | 4.04 | Table 2 (%RSE 19.5) |
+| `ltlag` -> ALAG1 = 0.627 h | 0.627 | Table 2 (%RSE 10.9) |
 | `lfdepot` -> F1 = 0.864 | 0.864 | Table 2 (%RSE 1.56) |
 | `lcl` -> CL/F (AS) = 895 L/h | 895 | Table 2 (%RSE 5.9) |
 | `lvc` -> V2/F (AS) = 195 L | 195 | Table 2 (%RSE 16.4) |

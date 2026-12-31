@@ -116,7 +116,7 @@ knitr::kable(
     "lkc50_prolif", "range 0.00025-36.56",     "Table S1; ini() value digitised from Figure S2",
     "lhill_apop",   "range 0.21-6.24 (beta)",  "Table S1; ini() value digitised from Figure S2",
     "lkc50_apop",   "range 0.023-33.37",       "Table S1; ini() value digitised from Figure S2",
-    "lkg0",         "range 0.1-1.5 1/day",     "Table S1; ini() value digitised from Figure 6a",
+    "lkgrow_basal",         "range 0.1-1.5 1/day",     "Table S1; ini() value digitised from Figure 6a",
     "lmtt_necrotic_compartment","range 0.04-0.9 day",      "Table S1; ini() value digitised from Figure S2",
     "lratio_necrotic_proliferating",    "range 0.15-0.75",         "Table S3; ini() value digitised from Figure S2",
     "lthickness_proliferating_shell", "range 0.07-1.3 cm",       "Table S3; ini() value digitised from Figure 6a",
@@ -142,7 +142,7 @@ vpop_ranges <- tibble::tribble(
   "kc50_prolif",   0.00025, 36.56, "Table S1",
   "hill_apop",     0.21,    6.24,  "Table S1",
   "kc50_apop",     0.023,   33.37, "Table S1",
-  "kg0",           0.1,     1.5,   "Table S1",
+  "kgrow_basal",           0.1,     1.5,   "Table S1",
   "mtt_necrotic_compartment",  0.04,    0.9,   "Table S1",
   "ratio_necrotic_proliferating",      0.15,    0.75,  "Table S3",
   "thickness_proliferating_shell",   0.7,     13,    "Table S3 (0.07-1.3 cm, expressed in mm)"
@@ -263,10 +263,10 @@ fraction reading satisfies Table S3 and reproduces the Figure 4b shrinkage.
 ```{r kn-discriminate}
 kn_ratio_reading <- rxode2::rxode({
   ktr   <- 1 / mtt_necrotic_compartment
-  grow  <- kg0 * cycling_cells
+  grow  <- kgrow_basal * cycling_cells
   clear <- ktr * damaged_cells5
   kn    <- (clear + ratio_necrotic_proliferating * (grow - clear)) / cycling_cells
-  d/dt(cycling_cells)  <- kg0 * cycling_cells - kn * cycling_cells
+  d/dt(cycling_cells)  <- kgrow_basal * cycling_cells - kn * cycling_cells
   d/dt(damaged_cells1) <- kn * cycling_cells - ke_necrotic * damaged_cells1
   d/dt(damaged_cells2) <- ke_necrotic * damaged_cells1 - ktr * damaged_cells2
   d/dt(damaged_cells3) <- ktr * (damaged_cells2 - damaged_cells3)
@@ -278,24 +278,24 @@ kn_ratio_reading <- rxode2::rxode({
 
 # Sweep the published bounds and record the fastest untreated doubling time
 # the ratio reading can attain.
-grid <- expand.grid(kg0 = c(0.1, 0.5, 1.0, 1.5),
+grid <- expand.grid(kgrow_basal = c(0.1, 0.5, 1.0, 1.5),
                     mtt_necrotic_compartment = c(0.04, 0.3, 0.6, 0.9),
                     ratio_necrotic_proliferating = c(0.15, 0.35, 0.55, 0.75),
                     f_necrotic_core_initial = c(0.2, 0.5, 0.9))
-grid <- dplyr::filter(grid, ratio_necrotic_proliferating > 4 * mtt_necrotic_compartment * kg0)
+grid <- dplyr::filter(grid, ratio_necrotic_proliferating > 4 * mtt_necrotic_compartment * kgrow_basal)
 
 rad_const <- (3 * 1e-5 / (4 * pi))^(1 / 3)
 grid <- grid |>
   dplyr::mutate(
     phi_n       = ratio_necrotic_proliferating / (1 + ratio_necrotic_proliferating),
     phi_n_ss    = phi_n / (1 - 0.015),
-    ke_necrotic = 1 / ((1 / kg0) * (phi_n_ss / (1 - phi_n_ss)) - 4 * mtt_necrotic_compartment),
+    ke_necrotic = 1 / ((1 / kgrow_basal) * (phi_n_ss / (1 - phi_n_ss)) - 4 * mtt_necrotic_compartment),
     np0         = (3.652 / rad_const)^3 /
                   ((1 + ratio_necrotic_proliferating)^(1 / 3) - ratio_necrotic_proliferating^(1 / 3))^3,
     nn_total      = ratio_necrotic_proliferating * np0,
     id          = dplyr::row_number()
   ) |>
-  dplyr::filter(ke_necrotic > 0, f_necrotic_core_initial >= 1 - 4 * kg0 * mtt_necrotic_compartment * np0 / nn_total)
+  dplyr::filter(ke_necrotic > 0, f_necrotic_core_initial >= 1 - 4 * kgrow_basal * mtt_necrotic_compartment * np0 / nn_total)
 
 inits_grid <- with(grid, cbind(
   cycling_cells  = np0,
@@ -309,7 +309,7 @@ inits_grid <- with(grid, cbind(
 ratio_td <- vapply(seq_len(nrow(grid)), function(i) {
   s <- rxode2::rxSolve(
     kn_ratio_reading, rxode2::et(seq(0, 42, by = 1)),
-    params = unlist(grid[i, c("kg0", "mtt_necrotic_compartment", "ratio_necrotic_proliferating", "ke_necrotic")]),
+    params = unlist(grid[i, c("kgrow_basal", "mtt_necrotic_compartment", "ratio_necrotic_proliferating", "ke_necrotic")]),
     inits = inits_grid[i, ], atol = 1e-8, rtol = 1e-8, maxsteps = 1e5
   )
   r <- s$n_total[nrow(s)] / s$n_total[1]
@@ -453,7 +453,7 @@ cand <- as.data.frame(lapply(
 ))
 
 # Constraint 1: rho_core > 4 * tau * kg0.
-rho_min <- 4 * cand$mtt_necrotic_compartment * cand$kg0
+rho_min <- 4 * cand$mtt_necrotic_compartment * cand$kgrow_basal
 cand    <- cand[rho_min < 0.75, ]
 rho_min <- rho_min[rho_min < 0.75]
 cand$ratio_necrotic_proliferating <- stats::runif(nrow(cand), pmax(rho_min, 0.15), 0.75)
@@ -464,7 +464,7 @@ np0    <- (cand$thickness_proliferating_shell / rad_const)^3 /
 nn_total <- cand$ratio_necrotic_proliferating * np0
 cand$f_necrotic_core_initial <- stats::runif(
   nrow(cand),
-  pmax(1 - 4 * cand$kg0 * cand$mtt_necrotic_compartment * np0 / nn_total, 0),
+  pmax(1 - 4 * cand$kgrow_basal * cand$mtt_necrotic_compartment * np0 / nn_total, 0),
   1
 )
 cand$id <- seq_len(nrow(cand))
@@ -635,7 +635,7 @@ methodology paper. Tables S1 and S3 give sampling *ranges* for the eleven
 quantities the algorithm samples; there are no published point estimates, and
 none are implied. The `ini()` values are a single reference plausible patient
 obtained by digitising the published marginal distributions - Figure 6a for
-`gfr_act`, `thickness_proliferating_shell`, `hill_prolif` (alpha) and `kg0`, which plots
+`gfr_act`, `thickness_proliferating_shell`, `hill_prolif` (alpha) and `kgrow_basal`, which plots
 responder/non-responder quartiles on a "% value between feasible bounds" axis,
 and Figure S2 for the other seven. The pooled median for the Figure 6a
 parameters is approximated as `0.65 * responder + 0.35 * non-responder`, the

@@ -31,5 +31,21 @@ former_names:
   now: lkprog
   models: 1
   step: one-meaning
+- name: ldisp
+  now: lkprog_ipss
+  models: 1
+  step: short-names
+- name: lprog
+  now: lkprog
+  models: 1
+  step: short-names
+- name: prog
+  now: kprog_uacr
+  models: 1
+  step: short-names
+- name: sl
+  now: kprog
+  models: 1
+  step: short-names
 gloss: canonical disease-progression rate constant
 section: Paper-named mechanistic parameters

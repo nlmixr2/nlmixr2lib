@@ -108,13 +108,13 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     "a_deposited"
   )
   paper_specific_parameters <- c(
-    "d_et",
-    "d_pu",
-    "d_tb",
+    "diameter_particle_extrathoracic",
+    "diameter_particle_pulmonary",
+    "diameter_particle_tracheobronchial",
     "dep_et",
     "dep_pu",
     "dep_tb",
-    "f_gi",
+    "f_absorbed_gut",
     "k_dissol",
     "lam_et_clr",
     "lam_int",
@@ -173,17 +173,17 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     label("Particle density rho (g/cm^3)")  # Eq. 1 rho; the paper's worked examples (Table 2, Figs 3-9) use rho = 3 g/cm3
     mfrac_opt <- fixed(0.23)
     label("Fraction of initial particle mass remaining at which the first-order dissolution rate is optimised (unitless)")  # Results: 'goodness of fit was maximized by estimating the first-order dissolution rate at 23% of initial particle mass remaining ... invariant to particle size, density, and dissolution rate'
-    d_et <- fixed(1)
+    diameter_particle_extrathoracic <- fixed(1)
     label("Median deposited particle diameter in the ET region (um)")  # deposited median diameter per region (Tables 3-4 tabulate these for polydisperse aerosols); default 1 um
-    d_tb <- fixed(1)
+    diameter_particle_tracheobronchial <- fixed(1)
     label("Median deposited particle diameter in the TB region (um)")  # deposited median diameter per region (Tables 3-4); default 1 um
-    d_pu <- fixed(1)
+    diameter_particle_pulmonary <- fixed(1)
     label("Median deposited particle diameter in the PU region (um)")  # deposited median diameter per region (Tables 3-4); default 1 um
 
     # =====================================================================
     # Gastrointestinal absorption of material swallowed after ET clearance.
     # =====================================================================
-    f_gi <- fixed(0.09)
+    f_absorbed_gut <- fixed(0.09)
     label("Gastrointestinal absorption fraction of swallowed material (unitless)")  # Particle dose rates text: 'For gastrointestinal tract absorption in adults, we assumed 9% absorption for metals mimicking calcium such as lead.' For Mn the paper uses 5% (Type F), 1% (Type M), 0.05% (Type S) (Ref. 17).
 
     # =====================================================================
@@ -214,9 +214,9 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     # e.g. k=1e-6, rho=3, d=1 um -> 0.0253 /day; d=0.5 um -> 0.051 /day. The
     # same material k applies in every region; only the deposited diameter
     # differs, so each region gets its own lambda.
-    tfrac_et <- (density_particle / (2 * k_dissol)) * (d_et * 1e-4) * (1 - mfrac_opt^(1 / 3))
-    tfrac_tb <- (density_particle / (2 * k_dissol)) * (d_tb * 1e-4) * (1 - mfrac_opt^(1 / 3))
-    tfrac_pu <- (density_particle / (2 * k_dissol)) * (d_pu * 1e-4) * (1 - mfrac_opt^(1 / 3))
+    tfrac_et <- (density_particle / (2 * k_dissol)) * (diameter_particle_extrathoracic * 1e-4) * (1 - mfrac_opt^(1 / 3))
+    tfrac_tb <- (density_particle / (2 * k_dissol)) * (diameter_particle_tracheobronchial * 1e-4) * (1 - mfrac_opt^(1 / 3))
+    tfrac_pu <- (density_particle / (2 * k_dissol)) * (diameter_particle_pulmonary * 1e-4) * (1 - mfrac_opt^(1 / 3))
     lam_et <- -log(mfrac_opt) / tfrac_et
     lam_tb <- -log(mfrac_opt) / tfrac_tb
     lam_pu <- -log(mfrac_opt) / tfrac_pu
@@ -279,9 +279,9 @@ Brown_2023_inhaled_particle_dissolution <- function() {
       lam_pu * pulmonary + lam_pu * interstitial
     # Cumulative absorption into blood: all dissolved material plus the GI
     # fraction of material swallowed after ET clearance.
-    blood_absorbed <- a_dissolved + f_gi * a_gi_input
+    blood_absorbed <- a_dissolved + f_absorbed_gut * a_gi_input
     # Cumulative faecal excretion: the un-absorbed GI fraction.
-    feces <- (1 - f_gi) * a_gi_input
+    feces <- (1 - f_absorbed_gut) * a_gi_input
     # Mass balance: everything deposited is either still retained, dissolved,
     # or has been cleared to the stomach. Should hold at 1.
     mass_balance <- (pulmonary + interstitial + tracheobronchial +

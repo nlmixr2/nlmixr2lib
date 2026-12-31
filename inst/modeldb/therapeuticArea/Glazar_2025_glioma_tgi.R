@@ -35,10 +35,7 @@ Glazar_2025_glioma_tgi <- function() {
     concentration = "cm^3 (the observed variable is T2/FLAIR tumor volume, not a drug concentration)"
   )
 
-  paper_specific_parameters <- c(
-    "ratio_progression_nadir",
-    "lres"
-  )
+  paper_specific_parameters <- c("ratio_progression_nadir")
 
   compartmentData <- list(
     tumor_size = list(
@@ -76,7 +73,7 @@ Glazar_2025_glioma_tgi <- function() {
     lkkill <- log(0.0245)
     label("Maximum tumor kill rate kkill at treatment initiation (1/day)") # Table 1 kkill typical value 0.0245 day-1; Data S3 kkill_pop = 0.0245
 
-    lres <- log(0.0474)
+    lkdecay_drug_effect <- log(0.0474)
     label("Rate of evolution of resistance lambda (1/day)") # Table 1 lambda typical value 0.0474 day-1; Data S3 lambda_pop = 0.0474
 
     # Relative progression threshold, derived in Data S1 section 2 by
@@ -92,7 +89,7 @@ Glazar_2025_glioma_tgi <- function() {
     etalrbase ~ 0.4225 # Table 1 TS0 omega 0.65 -> 0.65^2
     etalp ~ 0.3136 # Table 1 kge omega 0.56 -> 0.56^2
     etalkkill ~ 0.04 # Table 1 kkill omega 0.20 -> 0.20^2
-    etalres ~ 0.5329 # Table 1 lambda omega 0.73 -> 0.73^2
+    etalkdecay_drug_effect ~ 0.5329 # Table 1 lambda omega 0.73 -> 0.73^2
 
     # Residual error, Equation 3: ln(y) = ln(TS) + eps, eps ~ N(0, a). The
     # paper sets a = 0.01 (printed with unit cm3, but it acts on the log
@@ -104,13 +101,13 @@ Glazar_2025_glioma_tgi <- function() {
     rbase <- exp(lrbase + etalrbase)
     p <- exp(lp + etalp)
     kkill <- exp(lkkill + etalkkill)
-    res <- exp(lres + etalres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     # Equation 1 (Claret TGI). Time 0 is treatment initiation, so the
     # treatment indicator [t >= 0] of Equation 1 is always 1 here. The
     # pre-treatment course is TS0 * exp(p * t) for t < 0 (Data S2 TGI()).
     tumor_size(0) <- rbase
-    d/dt(tumor_size) <- p * tumor_size - kkill * exp(-res * t) * tumor_size
+    d/dt(tumor_size) <- p * tumor_size - kkill * exp(-kdecay_drug_effect * t) * tumor_size
 
     # Time to progression, Equation 4 / Data S1 Equation S8: the time at
     # which tumor_size reaches kappa times its nadir (kge < kkill) or kappa
@@ -120,9 +117,9 @@ Glazar_2025_glioma_tgi <- function() {
     # function of Data S2. Data S2 additionally rounds TTP up to whole days
     # with ceil(); ttp here is the unrounded time.
     if (p < kkill) {
-      w_arg <- -exp(-(res / p) * log(ratio_progression_nadir) - 1)
+      w_arg <- -exp(-(kdecay_drug_effect / p) * log(ratio_progression_nadir) - 1)
     } else {
-      w_arg <- -kkill / p * exp((-res * log(ratio_progression_nadir) - kkill) / p)
+      w_arg <- -kkill / p * exp((-kdecay_drug_effect * log(ratio_progression_nadir) - kkill) / p)
     }
     w_r <- exp(-1) - 1e-12
     w_s <- w_arg + w_r + 1e-12
@@ -130,9 +127,9 @@ Glazar_2025_glioma_tgi <- function() {
     w_z <- w_z0 * sqrt(1 + w_z0 / (3 * w_r))
     lambert_w <- w_arg * log(1 + exp(1) * w_z) / (w_s + w_z)
     if (p < kkill) {
-      ttp <- (lambert_w + log(kkill / p) + 1) / res + log(ratio_progression_nadir) / p
+      ttp <- (lambert_w + log(kkill / p) + 1) / kdecay_drug_effect + log(ratio_progression_nadir) / p
     } else {
-      ttp <- lambert_w / res + log(ratio_progression_nadir) / p + kkill / (res * p)
+      ttp <- lambert_w / kdecay_drug_effect + log(ratio_progression_nadir) / p + kkill / (kdecay_drug_effect * p)
     }
 
     tumor_size ~ lnorm(expSd)

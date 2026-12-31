@@ -100,7 +100,7 @@ readModelDb("Mulyukov_2026_brolucizumab")()$population$notes
 | Permeability, half-life, kel and steady-state rules | -- | Supplement 2 `createModel.m` rules 1-35 |
 | `lkoff` | 21.6 /day | Supplement p9; supplement 2 `Drug_koff` |
 | `lkd` | 2070.5 pM | Supplement p9; supplement 2 `Drug_Kd` |
-| `lvin` | 17.5 fmol/day (low 3.7, high 31.3) | Results; supplement 2 `VEGF_prod` |
+| `lksyn_vegf_retina` | 17.5 fmol/day (low 3.7, high 31.3) | Results; supplement 2 `VEGF_prod` |
 | `lthalf_brol` | 4.4 day | Supplement p9; supplement 2 `Drug_t12_R` |
 | `lcl_aq` | 3.6 mL/day | Supplement p9 |
 | Retina, vitreous, aqueous volumes | 0.22, 4.5, 0.16 mL | Supplement 2 `createModel.m` |
@@ -197,7 +197,7 @@ sim_reg <- function(reg_name, vin_name) {
     data.frame(id = 1, time = seq(0, tend, by = 0.25), amt = 0, evid = 0, cmt = "vegf_ret")
   )
   s <- as.data.frame(rxode2::rxSolve(qsp, ev,
-    params = c(lvin = log(vin_levels[[vin_name]])),
+    params = c(lksyn_vegf_retina = log(vin_levels[[vin_name]])),
     returnType = "data.frame"
   ))
   s <- s[!duplicated(s$time, fromLast = TRUE), ]
@@ -604,7 +604,7 @@ as often as the cohort overall, as the paper reports.
   vin = 3.7 fmol/day but initial conditions that belong to vin = 17.5
   fmol/day. The packaged model computes the pre-dose VEGF steady state from
   vin with the code's own rules and uses the mean rate, 17.5 fmol/day, as
-  the default; the low and high rates are set through `lvin`.
+  the default; the low and high rates are set through `lksyn_vegf_retina`.
 * **QSP cumulative-loss states.** SimBiology tracks the eight degradation
   sinks as concentrations; the packaged model tracks them as amounts (fmol),
   which does not affect any other state.

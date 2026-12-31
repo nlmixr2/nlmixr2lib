@@ -51,8 +51,6 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     "mrna_unbound",
     "carexpr"
   )
-  paper_specific_parameters <- c("lknp")
-
   compartmentData <- list(
     mrna_central = list(
       analyte = "CAR mRNA (in anti-CD8 nanoparticle)",
@@ -122,7 +120,7 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     # deriving rtot. It is therefore documented here rather than carried as an
     # unused ini() parameter.
     # ================================================================
-    lknp <- fixed(log(0.086)) ; label("NP elimination rate from the central compartment (1/h)")  # Table 2, 'k'
+    lkel_np <- fixed(log(0.086)) ; label("NP elimination rate from the central compartment (1/h)")  # Table 2, 'k'
     lk12 <- fixed(log(0.64)) ; label("NP central-to-peripheral distribution rate (1/h)")         # Table 2
     lk21 <- fixed(log(0.61)) ; label("NP peripheral-to-central distribution rate (1/h)")         # Table 2
 
@@ -166,7 +164,7 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     kdeg <- exp(lkdeg + etalkdeg)
 
     # NP disposition micro-constants (fixed).
-    knp <- exp(lknp)
+    kel_np <- exp(lkel_np)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 
@@ -186,7 +184,7 @@ Kim_2024_carmrna_mouse_qsp <- function() {
     #    constant. Dose the mrna_central compartment (6353 pM for 50 ug) at
     #    each administration.
     # ----------------------------------------------------------------------
-    d/dt(mrna_central) <- -knp * mrna_central - k12 * mrna_central +
+    d/dt(mrna_central) <- -kel_np * mrna_central - k12 * mrna_central +
       k21 * mrna_peripheral - kon * mrna_central * target_total + koff * rc_complex
     d/dt(mrna_peripheral) <- k12 * mrna_central - k21 * mrna_peripheral
     d/dt(rc_complex) <- kon * mrna_central * target_total - koff * rc_complex - kint * rc_complex - dilflux

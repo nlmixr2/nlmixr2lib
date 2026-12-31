@@ -68,7 +68,6 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     "flag_recruitment",
     "k_exp",
     "k_lin",
-    "kdc",
     "kon2d",
     "kon3d",
     "pmemb",
@@ -202,7 +201,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     label("HER2 net internalization rate (1/h)") # Table D 'kint'
     kdeg <- fixed(0.4572)
     label("Linker cleavage plus antibody degradation rate (1/h)") # Table D 'kdeg'
-    kdc <- fixed(0)
+    kdec <- fixed(0)
     label("Spontaneous linker deconjugation rate (1/h)") # Table D 'kdc'; 0 except Fig 4
 
     # ---- Permeability ----------------------------------------------------
@@ -335,8 +334,8 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     # --- PK ODEs (S1 Text 1.5.3) -----------------------------------------
     d/dt(A_ce) <- -pADC - dADC - kel_ADC * A_ce
     d/dt(A_pe) <- dADC
-    d/dt(P_ce) <- -pPay - dPay + kdc * A_ce * Average_DAR - kel_pay * P_ce
-    d/dt(P_pe) <- dPay + kdc * A_pe * Average_DAR
+    d/dt(P_ce) <- -pPay - dPay + kdec * A_ce * Average_DAR - kel_pay * P_ce
+    d/dt(P_pe) <- dPay + kdec * A_pe * Average_DAR
 
     # --- Tumor ADC / target / payload ODEs (S1 Text 1.5.1, 1.6) ----------
     d/dt(A_tu) <- pADC - bind1 +
@@ -348,11 +347,11 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     d/dt(ATT_tu) <- bind2 - kint * ATT_tu - frac4 * ktr * ATT_tu
     d/dt(A_int_tu) <- kint * AT_tu + kint * ATT_tu - kdeg * A_int_tu -
       frac4 * ktr * A_int_tu
-    d/dt(P_tu) <- pPay + kdc * Average_DAR * (A_tu + AT_tu + ATT_tu) -
+    d/dt(P_tu) <- pPay + kdec * Average_DAR * (A_tu + AT_tu + ATT_tu) -
       memb + frac4 * ktr * P_int_tu -
       memb_Agneg + frac4_Agneg * ktr_agneg * P_int_Ag_neg_tu
     d/dt(P_int_tu) <- kdeg * A_int_tu * Average_DAR + memb -
-      frac4 * ktr * P_int_tu + kdc * A_int_tu * Average_DAR
+      frac4 * ktr * P_int_tu + kdec * A_int_tu * Average_DAR
     d/dt(P_int_Ag_neg_tu) <- memb_Agneg - frac4_Agneg * ktr_agneg * P_int_Ag_neg_tu
 
     # --- Ag+ cell dynamics: kill transit + exponential-linear growth -----
@@ -371,7 +370,7 @@ Wood_2025_trastuzumab_deruxtecan_qsp <- function() {
     # --- Average DAR decay by linker deconjugation (S1 Text 1.5.2) -------
     # The discrete DAR rise at each dose (S1 Text Eq 13) is a no-op while
     # kdc = 0 (the default), so it is omitted here; see vignette Errata.
-    d/dt(Average_DAR) <- -kdc * Average_DAR
+    d/dt(Average_DAR) <- -kdec * Average_DAR
 
     # --- Initial conditions (S1 Text 1.7) --------------------------------
     cell_vol_init <- v_tumor_initial * (1 - void_frac_payload)

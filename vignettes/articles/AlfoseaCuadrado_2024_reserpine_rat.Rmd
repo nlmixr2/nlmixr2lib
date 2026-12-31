@@ -100,8 +100,8 @@ convention as the library template `indirect_prec_1cpt_stim_CLV`.
 | `lkin` (kp) | 8.6e-4 1/h | Table 2, row `kp` |
 | `lkout` (kout) | 2.7e-2 1/h | Table 2, row `kout` |
 | `lktr` (k0) | 1.9e-1 1/h | Table 2, row `k0` |
-| `lslp1` (SLP1) | 1.1e-1 | Table 2, row `SLP1` |
-| `lslp2` (SLP2) | 1.25 | Table 2, row `SLP2` |
+| `lslope_kin` (SLP1) | 1.1e-1 | Table 2, row `SLP1` |
+| `lslope_ktr` (SLP2) | 1.25 | Table 2, row `SLP2` |
 | IIV (all `eta*`) | CV% -> `omega^2 = log(1 + CV^2)` | Table 2, "Inter-Animal Variability" column |
 | `propSd` (PK RUV) | 0.54 | Table 2, "Residual unexplained variability", PK (%) |
 | `propSd_effect` (PD RUV) | 0.71 | Table 2, "Residual unexplained variability", PD (%) |

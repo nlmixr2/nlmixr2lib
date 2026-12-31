@@ -99,10 +99,10 @@ parameter and equation provenance, including units.
 | `ece_parker` (`[ECE]`, Parker) | `162.6` | `nmol/L` | Estimated (2.5% RSE) | Table 1; selected via `STUDY_PARKER1999 = 1` |
 | `ece_kaasjager` (`[ECE]`, Kaasjager) | `27` | `nmol/L` | Estimated (10.7% RSE) | Table 1; selected via `STUDY_KAASJAGER1997 = 1` |
 | `receptor_p_total` (`Rtot,p`) | `460` | `pmol/L` | Estimated (1.2% RSE) | Table 1 (`Rtot_cent` in RxODE code) |
-| `fb_t` (`fB,t`) | `0.65` | `fraction` | Estimated (11% RSE) | Table 1 (`ETB_internalization_fraction`) |
-| `fb_p` (`fB,c`) | `0.8` | `fraction` | Estimated (15% RSE) | Table 1 (`ETB_internalization_fraction_cent`) |
-| `kia` (`Kia`) | `1` | `nmol/L` | Fixed (default) | Section 3.3.1 & RxODE code; override per drug |
-| `kib` (`Kib`) | `1` | `nmol/L` | Fixed (default) | RxODE code default; override per drug |
+| `f_etb_receptor_tissue` (`fB,t`) | `0.65` | `fraction` | Estimated (11% RSE) | Table 1 (`ETB_internalization_fraction`) |
+| `f_etb_receptor_plasma` (`fB,c`) | `0.8` | `fraction` | Estimated (15% RSE) | Table 1 (`ETB_internalization_fraction_cent`) |
+| `ki_antagonist_eta_receptor` (`Kia`) | `1` | `nmol/L` | Fixed (default) | Section 3.3.1 & RxODE code; override per drug |
+| `ki_antagonist_etb_receptor` (`Kib`) | `1` | `nmol/L` | Fixed (default) | RxODE code default; override per drug |
 | `k_era_t` (`C_Ib_peri`) | `1` | `1/min` | Fixed (default) | RxODE code default (`0.05 /min` for delayed BQ788 arm in Figure 3A) |
 | `prod_biget`, `et1_t0`, `receptor_t_total` | Derived | `pmol/min`, `pmol/L`, `pmol/L` | Steady-state constraints | Equations 10-12 and authors' `calcNomParams.R` |
 | Cubic free `[ET1]` solution | Algebraic | `pmol/L` | Quasi-equilibrium | Equations 19-23; Supplement 1 Equations A1-A16; `modelfile.R` |
@@ -501,21 +501,21 @@ sim_pbo <- rxode2::rxSolve(
 if (is.null(sim_pbo$id)) sim_pbo$id <- 1L
 
 sim_bq123 <- rxode2::rxSolve(
-  ui |> rxode2::ini(kia = 0.78, kib = 24300),
+  ui |> rxode2::ini(ki_antagonist_eta_receptor = 0.78, ki_antagonist_etb_receptor = 24300),
   make_bohm_ev("BQ123 (ETA antagonist)", 2L, i_bq123),
   keep = "arm", covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
 ) |> as.data.frame()
 if (is.null(sim_bq123$id)) sim_bq123$id <- 2L
 
 sim_bq788 <- rxode2::rxSolve(
-  ui |> rxode2::ini(kia = 1000, kib = 9.8),
+  ui |> rxode2::ini(ki_antagonist_eta_receptor = 1000, ki_antagonist_etb_receptor = 9.8),
   make_bohm_ev("BQ788 (ETB antagonist)", 3L, i_bq788),
   keep = "arm", covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
 ) |> as.data.frame()
 if (is.null(sim_bq788$id)) sim_bq788$id <- 3L
 
 sim_bq788_del <- rxode2::rxSolve(
-  ui |> rxode2::ini(kia = 1000, kib = 9.8, k_era_t = 0.05),
+  ui |> rxode2::ini(ki_antagonist_eta_receptor = 1000, ki_antagonist_etb_receptor = 9.8, k_era_t = 0.05),
   make_bohm_ev("BQ788 delayed (k_era_t = 0.05/min)", 4L, i_bq788),
   keep = "arm", covsInterpolation = "linear", rtol = 1e-10, atol = 1e-12
 ) |> as.data.frame()
@@ -597,7 +597,7 @@ ev_f4 <- dplyr::bind_rows(lapply(seq_along(concs_f4), function(i) {
 stopifnot(!anyDuplicated(unique(ev_f4[, c("id", "time", "evid")])))
 
 s4a <- rxode2::rxSolve(
-  ui |> rxode2::ini(kia = 1, kib = 1e20),
+  ui |> rxode2::ini(ki_antagonist_eta_receptor = 1, ki_antagonist_etb_receptor = 1e20),
   events = ev_f4, keep = "conc_ratio", rtol = 1e-10, atol = 1e-12
 ) |>
   as.data.frame() |>
@@ -605,7 +605,7 @@ s4a <- rxode2::rxSolve(
   dplyr::mutate(panel = "A: Selective ETA Antagonism (Kia = 1, Kib = 1e20 nM)")
 
 s4b <- rxode2::rxSolve(
-  ui |> rxode2::ini(kia = 1e20, kib = 1),
+  ui |> rxode2::ini(ki_antagonist_eta_receptor = 1e20, ki_antagonist_etb_receptor = 1),
   events = ev_f4, keep = "conc_ratio", rtol = 1e-10, atol = 1e-12
 ) |>
   as.data.frame() |>
@@ -690,7 +690,7 @@ stopifnot(!anyDuplicated(unique(ev_sweep[, c("id", "time", "evid")])))
 
 f5_df <- dplyr::bind_rows(lapply(sels_f5, function(sel) {
   rxode2::rxSolve(
-    ui |> rxode2::ini(kia = 1, kib = sel),
+    ui |> rxode2::ini(ki_antagonist_eta_receptor = 1, ki_antagonist_etb_receptor = sel),
     events = ev_sweep, keep = "conc_kia", rtol = 1e-10, atol = 1e-12
   ) |>
     as.data.frame() |>
@@ -726,7 +726,7 @@ era_table <- tibble::tibble(
 
 f6_df <- dplyr::bind_rows(lapply(seq_len(nrow(era_table)), function(k) {
   rxode2::rxSolve(
-    ui |> rxode2::ini(kia = 1, kib = era_table$sel[k]),
+    ui |> rxode2::ini(ki_antagonist_eta_receptor = 1, ki_antagonist_etb_receptor = era_table$sel[k]),
     events = ev_sweep, keep = "conc_kia", rtol = 1e-10, atol = 1e-12
   ) |>
     as.data.frame() |>

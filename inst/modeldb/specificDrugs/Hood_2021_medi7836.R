@@ -48,7 +48,7 @@ Hood_2021_medi7836 <- function() {
     notes = "Demographics from Hood 2021 Table 1. 13.9 PK samples per individual on average across 24 active subjects; 14.9 PD (IL13) samples per individual across all 32 subjects. Two subjects whose PD profiles appeared swapped (one placebo, one 600 mg) were excluded from the PD analysis dataset. Follow-up extended to Day 281 because of the YTE half-life-extension expectation."
   )
 
-  paper_specific_parameters <- c("lcxfr")
+  paper_specific_parameters <- c("lf_assay_capture_complex")
 
   ini({
     # Structural PK parameters -- apparent (no IV data, F not estimated separately).
@@ -63,7 +63,7 @@ Hood_2021_medi7836 <- function() {
     lkin   <- log(0.0173);  label("IL13 production rate Kin on the log scale; the paper labels nmol/d but the steady-state baseline 0.096 pM = Kin/Kout requires nM/day (nM/day)") # Hood 2021 Table 2: Kin = 0.0173 [0.0136-0.0227]
     lkout  <- log(180);     label("IL13 elimination rate constant Kout; estimated, not constrained to MEDI7836 kel (1/day)") # Hood 2021 Table 2: Kout = 180 [143-227]
     lvc_complex   <- log(13.6);    label("Apparent central volume of IL13:MEDI7836 complex Vcx/F (L)")           # Hood 2021 Table 2: Vcx/F = 13.6 [10.5-16.7]
-    lcxfr  <- log(0.0429);  label("Fraction of total IL13:MEDI7836 complex captured by the bioanalytical PD assay (unitless)") # Hood 2021 Table 2: Cx fraction = 4.29% [2.98-5.96%]
+    lf_assay_capture_complex  <- log(0.0429);  label("Fraction of total IL13:MEDI7836 complex captured by the bioanalytical PD assay (unitless)") # Hood 2021 Table 2: Cx fraction = 4.29% [2.98-5.96%]
 
     # Fixed in-vitro binding constants from Biacore T100 molecule characterization.
     kon  <- fixed(138.24); label("Binding rate Kon, from Biacore (1/(nM*day))")                     # Hood 2021 Section 2.5: Kon = 138.24 nM^-1 day^-1
@@ -83,7 +83,7 @@ Hood_2021_medi7836 <- function() {
     etalvp   ~ log(1 + 0.462^2)  # Hood 2021 Table 2: IIV V3/F = 46.2%
     etalq    ~ log(1 + 0.696^2)  # Hood 2021 Table 2: IIV Q/F  = 69.6%
     etalkout ~ log(1 + 0.571^2)  # Hood 2021 Table 2: IIV Kout = 57.1%
-    etalcxfr ~ log(1 + 1.54^2)  # Hood 2021 Table 2: IIV Cx Fraction = 154%
+    etalf_assay_capture_complex ~ log(1 + 1.54^2)  # Hood 2021 Table 2: IIV Cx Fraction = 154%
 
     # Residual error.
     # PK is a combined model (Hood Eq. 2: y = pred * (1 + eps_prop) + eps_add) on
@@ -117,7 +117,7 @@ Hood_2021_medi7836 <- function() {
     kin  <- exp(lkin)
     kout <- exp(lkout + etalkout)
     vc_complex  <- exp(lvc_complex)
-    cxfr <- exp(lcxfr + etalcxfr)
+    f_assay_capture_complex <- exp(lf_assay_capture_complex + etalf_assay_capture_complex)
 
     # Micro-rate constants for the linear distribution / elimination kinetics.
     # The complex shares CL/F and Q/F with the parent drug but has its own central
@@ -166,7 +166,7 @@ Hood_2021_medi7836 <- function() {
     # central complex concentration; the paper's interpretation is that the
     # supposedly-free IL13 immunoassay also captures ~4% of the bound drug-target
     # complex, biasing the apparent free signal upward when drug is present.
-    pdIL13 <- log(target + cxfr * complex / vc_complex)
+    pdIL13 <- log(target + f_assay_capture_complex * complex / vc_complex)
     pdIL13 ~ prop(propSd_pdIL13)
   })
 }

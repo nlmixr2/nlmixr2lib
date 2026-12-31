@@ -70,10 +70,8 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     "lprod_virus_lung",
     "lkrefractory_lung",
     "lr_lung",
-    "moi",
-    "su0",
-    "sl0",
-    "t_tx"
+    "multiplicity_of_infection",
+    "time_treatment_start"
   )
 
   units <- list(
@@ -284,13 +282,13 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     label("Pharmacological delay of remdesivir antiviral activity in lung nuL (day)") # Table S7: nuL = 0.09 day (RSE 176%)
 
     # Fixed initial conditions and study protocol timing (Methods & Fig_5A.R / Fig_5B.R)
-    moi <- fixed(1e-5)
+    multiplicity_of_infection <- fixed(1e-5)
     label("Multiplicity of infection at inoculation m (unitless)") # Methods & Table S3/S4: m = 10^-5
-    su0 <- fixed(3 * 3.7e8 / 430)
+    rbase_target_nasal <- fixed(3 * 3.7e8 / 430)
     label("Initial susceptible nasal epithelial cells SU(0) (cells)") # Fig_5A.R/Fig_5B.R: 3*3.7e8/430 = 2.581e6 (Methods rounds to 2.6e6)
-    sl0 <- fixed(3.7e8)
+    rbase_target_lung <- fixed(3.7e8)
     label("Initial susceptible lung alveolar epithelial cells SL(0) = NL (cells)") # Methods & Fig_5A.R/Fig_5B.R: 3.7e8 cells
-    t_tx <- fixed(0.5)
+    time_treatment_start <- fixed(0.5)
     label("Treatment initiation time post-infection for antiviral delay anchor (day)") # Methods & Fig_5B.R: 0.5 day (12 h post-infection)
 
     # =========================================================================
@@ -366,8 +364,8 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     # authors' published code initializes IL(0) = 4 * moi * SU(0) (matching
     # Figure 5A/5B/7 t=0 BAL viral load ~1.9 log10 copies/mL), whereas the
     # Methods prose prints 4 * m * SL(0).
-    iu0 <- moi * su0
-    il0 <- 4 * moi * su0
+    iu0 <- multiplicity_of_infection * rbase_target_nasal
+    il0 <- 4 * multiplicity_of_infection * rbase_target_nasal
     virus_upper0 <- prod_virus_nasal * iu0 / kel_virus
     vl0 <- prod_virus_lung * il0 / kel_virus
 
@@ -392,8 +390,8 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     # 6. Pharmacodynamic antiviral efficacy (tissue GS-441524 as surrogate for
     # active triphosphate, gated by site-specific onset delays after t_tx).
     c_nuc_pos <- max(Ctissue_gs441524, 0)
-    efficacy_nasal <- (t > t_tx + tdelay_nasal) * c_nuc_pos / (c_nuc_pos + ec50)
-    efficacy_lung <- (t > t_tx + tdelay_lung) * c_nuc_pos / (c_nuc_pos + ec50)
+    efficacy_nasal <- (t > time_treatment_start + tdelay_nasal) * c_nuc_pos / (c_nuc_pos + ec50)
+    efficacy_lung <- (t > time_treatment_start + tdelay_lung) * c_nuc_pos / (c_nuc_pos + ec50)
 
     # 7. Dual-site SARS-CoV-2 viral dynamics ODEs (Figure 4B reduced best model)
     # Nasal passages (no proliferation, no refractory cells)
@@ -406,7 +404,7 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
 
     # Lung / BAL (logistic epithelial proliferation + infection-dependent refractory cells)
     il_pos <- max(infected_lung, 0)
-    lung_cap_frac <- 1 - (target_lung + infected_lung + refractory_lung) / sl0
+    lung_cap_frac <- 1 - (target_lung + infected_lung + refractory_lung) / rbase_target_lung
     d/dt(target_lung) <- r_lung * target_lung * lung_cap_frac -
       kinfect * virus_lung * target_lung - krefractory_lung * target_lung * infected_lung
     d/dt(infected_lung) <- kinfect * virus_lung * target_lung -
@@ -416,10 +414,10 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     d/dt(refractory_lung) <- krefractory_lung * target_lung * infected_lung +
       r_lung * refractory_lung * lung_cap_frac
 
-    target_nasal(0) <- su0
+    target_nasal(0) <- rbase_target_nasal
     infected_nasal(0) <- iu0
     virus_nasal(0) <- virus_upper0
-    target_lung(0) <- sl0
+    target_lung(0) <- rbase_target_lung
     infected_lung(0) <- il0
     virus_lung(0) <- vl0
     refractory_lung(0) <- 0
@@ -427,8 +425,8 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     # 8. Viral-load and lung-damage outputs (Methods & Figure S4)
     log10_vl_nasal <- log10(max(virus_nasal, 1e-12))
     log10_vl_lung <- log10(max(virus_lung, 1e-12))
-    dead_cells_lung <- sl0 - target_lung - infected_lung - refractory_lung
-    dead_cells_lung_pct <- 100 * dead_cells_lung / sl0
+    dead_cells_lung <- rbase_target_lung - target_lung - infected_lung - refractory_lung
+    dead_cells_lung_pct <- 100 * dead_cells_lung / rbase_target_lung
 
     log10_vl_nasal ~ add(addSd_log10_vl_nasal)
     log10_vl_lung ~ add(addSd_log10_vl_lung)

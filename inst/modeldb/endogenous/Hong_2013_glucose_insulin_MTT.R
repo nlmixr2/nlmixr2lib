@@ -49,7 +49,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("labsg50", "lclg", "lcli", "liprg", "lvg", "lvi", "lbio")
+  paper_specific_parameters <- c("labsg50", "lpow_glucose_insulin_secretion")
 
   compartmentData <- list(
     glucose = list(analyte = "Glucose", units = NA_character_, specimen = "blood cell", verified = FALSE),
@@ -105,11 +105,11 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # ---------------------------------------------------------------------
     lntr          <- log(0.781)            ; label("Number of absorption transit compartments n; continuous (unitless)")           # Hong 2013 Table II: N = 0.781
     lmtt        <- log(62.5)             ; label("Mean transit time MTT (min)")                                                       # Hong 2013 Table II: Mean transit time = 62.5
-    lbio        <- log(0.252)            ; label("Bioavailability factor BIO on the dummy 100 g meal-glucose dose (fraction)")        # Hong 2013 Table II: BIO = 0.252
+    lfdepot        <- log(0.252)            ; label("Bioavailability factor BIO on the dummy 100 g meal-glucose dose (fraction)")        # Hong 2013 Table II: BIO = 0.252
     lclgi_mtt   <- log(0.00425)          ; label("Insulin-dependent glucose clearance for MTT CLGI_MTT (L/min/(mU/L))")               # Hong 2013 Table II: CL_GI_MTT = 0.00425
     lemax       <- log(2.02)             ; label("Maximal incretin-driven insulin-secretion stimulation Emax (unitless)")             # Hong 2013 Table II: E_max = 2.02
     labsg50     <- fixed(log(14.8))      ; label("Glucose absorption rate giving 50 percent of maximal incretin effect ABSG50; Jauslin 2007 (mg/min)")  # Hong 2013 Table II: ABSG_50 = 14.8 (FIXED, footnote a)
-    liprg       <- log(3.06)             ; label("Power coefficient on (G/(VG*GCss)) for second-phase insulin secretion IPRG (unitless)")  # Hong 2013 Table II: IPRG = 3.06
+    lpow_glucose_insulin_secretion       <- log(3.06)             ; label("Power coefficient on (G/(VG*GCss)) for second-phase insulin secretion IPRG (unitless)")  # Hong 2013 Table II: IPRG = 3.06
 
     # ---------------------------------------------------------------------
     # Disposition parameters fixed at HGC point estimates (paper Results:
@@ -119,10 +119,10 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # between HGC and MTT after the incretin effect had been taken into
     # account").
     # ---------------------------------------------------------------------
-    lclg        <- fixed(log(0.164))     ; label("Insulin-independent glucose clearance CLG; from HGC Table I (L/min)")        # Hong 2013 Table I (HGC) -> MTT FIXED
-    lvg         <- fixed(log(23.7))      ; label("Glucose volume of distribution VG; from HGC Table I (L)")                    # Hong 2013 Table I (HGC) -> MTT FIXED
-    lcli        <- fixed(log(1.54))      ; label("Insulin clearance CLI; from HGC Table I (L/min)")                            # Hong 2013 Table I (HGC) -> MTT FIXED
-    lvi         <- fixed(log(6.09))      ; label("Insulin volume of distribution VI; from HGC Table I (L)")                    # Hong 2013 Table I (HGC) -> MTT FIXED
+    lcl_glucose_insulin_independent        <- fixed(log(0.164))     ; label("Insulin-independent glucose clearance CLG; from HGC Table I (L/min)")        # Hong 2013 Table I (HGC) -> MTT FIXED
+    lvc_glucose         <- fixed(log(23.7))      ; label("Glucose volume of distribution VG; from HGC Table I (L)")                    # Hong 2013 Table I (HGC) -> MTT FIXED
+    lcl_insulin        <- fixed(log(1.54))      ; label("Insulin clearance CLI; from HGC Table I (L/min)")                            # Hong 2013 Table I (HGC) -> MTT FIXED
+    lvc_insulin         <- fixed(log(6.09))      ; label("Insulin volume of distribution VI; from HGC Table I (L)")                    # Hong 2013 Table I (HGC) -> MTT FIXED
     lke0_insulin        <- fixed(log(0.00291))   ; label("Insulin effect-compartment equilibration rate kIE; from HGC Table I (1/min)") # Hong 2013 Table I (HGC) -> MTT FIXED
 
     # ---------------------------------------------------------------------
@@ -133,10 +133,10 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # written below as the squared CV.
     # ---------------------------------------------------------------------
     etalmtt      ~ 0.306^2    # MTT     IIV 30.6% CV -> var = 0.0936
-    etalbio      ~ 0.415^2    # BIO     IIV 41.5% CV -> var = 0.172
+    etalfdepot      ~ 0.415^2    # BIO     IIV 41.5% CV -> var = 0.172
     etalclgi_mtt ~ 0.476^2    # CLGI_MTT IIV 47.6% CV -> var = 0.227
     etalemax     ~ 0.568^2    # Emax    IIV 56.8% CV -> var = 0.323
-    etaliprg     ~ 0.389^2    # IPRG    IIV 38.9% CV -> var = 0.151
+    etalpow_glucose_insulin_secretion     ~ 0.389^2    # IPRG    IIV 38.9% CV -> var = 0.151
 
     # ---------------------------------------------------------------------
     # Inter-occasion variability (Table II "IOV" column). Hong 2013 reports
@@ -173,11 +173,11 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # Individual structural parameters.
     nn        <- exp(lntr)
     mtt       <- exp(lmtt       + etalmtt)
-    bio       <- exp(lbio       + etalbio)
+    fdepot       <- exp(lfdepot       + etalfdepot)
     clgi_mtt  <- exp(lclgi_mtt  + etalclgi_mtt)
     emax      <- exp(lemax      + etalemax)
     absg50    <- exp(labsg50)
-    iprg      <- exp(liprg      + etaliprg)
+    pow_glucose_insulin_secretion      <- exp(lpow_glucose_insulin_secretion      + etalpow_glucose_insulin_secretion)
 
     # Occasion indicators for the four-occasion IOV on CLG and VG (see the
     # ini() comment); mutually exclusive, so exactly one eta slot is active
@@ -186,17 +186,17 @@ Hong_2013_glucose_insulin_MTT <- function() {
     oc2 <- (OCC == 2)
     oc3 <- (OCC == 3)
     oc4 <- (OCC == 4)
-    iov_clg <- oc1 * etaiov_clg_1 + oc2 * etaiov_clg_2 +
+    iov_cl_glucose_insulin_independent <- oc1 * etaiov_clg_1 + oc2 * etaiov_clg_2 +
                oc3 * etaiov_clg_3 + oc4 * etaiov_clg_4
-    iov_vg  <- oc1 * etaiov_vg_1  + oc2 * etaiov_vg_2 +
+    iov_vc_glucose  <- oc1 * etaiov_vg_1  + oc2 * etaiov_vg_2 +
                oc3 * etaiov_vg_3  + oc4 * etaiov_vg_4
 
     # Disposition fixed-from-HGC, plus the per-occasion IOV on CLG and VG
     # reported in Table II.
-    clg       <- exp(lclg + iov_clg)
-    vg        <- exp(lvg  + iov_vg)
-    cli       <- exp(lcli)
-    vi        <- exp(lvi)
+    cl_glucose_insulin_independent       <- exp(lcl_glucose_insulin_independent + iov_cl_glucose_insulin_independent)
+    vc_glucose        <- exp(lvc_glucose  + iov_vc_glucose)
+    cl_insulin       <- exp(lcl_insulin)
+    vc_insulin        <- exp(lvc_insulin)
     ke0_insulin       <- exp(lke0_insulin)
 
     # Per-subject baseline glucose (mg/L) and insulin (mU/L) from the
@@ -209,7 +209,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # insulin-dependent arm of the baseline balance because all
     # baseline-rate quantities in the MTT model use the MTT-specific
     # disposition assumption (CLGI_MTT replaces CLGI_HGC).
-    gp <- gcss * (clg + clgi_mtt * icss)
+    gp <- gcss * (cl_glucose_insulin_independent + clgi_mtt * icss)
 
     # Glucose absorption rate ABSG (mg/min), paper Eqs 5-6: the Savic 2007
     # analytical transit form, with ktr = (n + 1) / MTT and the meal amount
@@ -232,7 +232,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     tmeal <- tad(glucose)
     absg  <- 0
     if (!is.na(tmeal)) {
-      absg <- ktr * podo(glucose) * bio * (ktr * tmeal)^nn /
+      absg <- ktr * podo(glucose) * fdepot * (ktr * tmeal)^nn /
         (sqrt(2 * pi) * nn^(nn + 0.5) * exp(-nn)) * exp(-ktr * tmeal)
     }
 
@@ -241,24 +241,24 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # modulated by the Emax incretin factor in ABSG. Small epsilons
     # prevent zero divisions when glucose_concentration = 0 or
     # ABSG = 0 at t = 0.
-    glucose_conc <- glucose / vg
+    glucose_conc <- glucose / vc_glucose
     glu_ratio    <- glucose_conc / (gcss + 1e-12)
     incretin     <- 1 + emax * absg / (absg50 + absg + 1e-12)
-    ir_base      <- icss * cli
-    ir           <- ir_base * (glu_ratio^iprg) * incretin
+    ir_base      <- icss * cl_insulin
+    ir           <- ir_base * (glu_ratio^pow_glucose_insulin_secretion) * incretin
 
     # ODE system (paper Eqs 4 and 6, plus shared insulin-effect Eq 3).
     # Glucose dynamics: constant production, transit-absorbed input,
     # insulin-independent and insulin-dependent elimination. Insulin
     # dynamics: secretion (power x incretin) minus first-order
     # elimination. Effect compartment as in HGC.
-    d/dt(glucose) <- gp + absg - (clg / vg) * glucose - (clgi_mtt / vg) * glucose * effect
-    d/dt(insulin) <- ir - (cli / vi) * insulin
-    d/dt(effect)  <- ke0_insulin * (insulin / vi - effect)
+    d/dt(glucose) <- gp + absg - (cl_glucose_insulin_independent / vc_glucose) * glucose - (clgi_mtt / vc_glucose) * glucose * effect
+    d/dt(insulin) <- ir - (cl_insulin / vc_insulin) * insulin
+    d/dt(effect)  <- ke0_insulin * (insulin / vc_insulin - effect)
 
     # Initial conditions at steady state.
-    glucose(0) <- gcss * vg
-    insulin(0) <- icss * vi
+    glucose(0) <- gcss * vc_glucose
+    insulin(0) <- icss * vc_insulin
     effect(0)  <- icss
 
     # Suppress the dose bolus on the glucose compartment so ABSG, read
@@ -269,7 +269,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
 
     # Observation variables.
     Gc <- glucose_conc
-    Ic <- insulin / vi
+    Ic <- insulin / vc_insulin
 
     Gc ~ lnorm(expSd_Gc)
     Ic ~ lnorm(expSd_Ic)

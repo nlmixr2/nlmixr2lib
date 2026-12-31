@@ -32,5 +32,9 @@ former_names:
   now: fm
   models: 1
   step: grandfathered-list
+- name: fmet
+  now: fm
+  models: 1
+  step: short-names
 gloss: canonical fraction metabolised
 section: Paper-named mechanistic parameters

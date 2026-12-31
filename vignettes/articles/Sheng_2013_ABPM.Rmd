@@ -138,16 +138,16 @@ fixed_paper <- data.frame(
                   round(ini_df$est[ini_df$name == "amp2_sbp"], 2),
                   round(ini_df$est[ini_df$name == "amp1_dbp"], 2),
                   round(ini_df$est[ini_df$name == "amp2_dbp"], 2),
-                  round(ini_df$est[ini_df$name == "phs1"], 3),
-                  round(ini_df$est[ini_df$name == "phs2"], 2),
+                  round(ini_df$est[ini_df$name == "tacro_12h"], 3),
+                  round(ini_df$est[ini_df$name == "tacro_24h"], 2),
                   round(ini_df$est[ini_df$name == "etalrbase_SBP"], 3),
                   round(ini_df$est[ini_df$name == "etalrbase_DBP"], 3),
                   round(ini_df$est[ini_df$name == "etaamp1_sbp"], 2),
                   round(ini_df$est[ini_df$name == "etaamp2_sbp"], 2),
                   round(ini_df$est[ini_df$name == "etaamp1_dbp"], 2),
                   round(ini_df$est[ini_df$name == "etaamp2_dbp"], 2),
-                  round(ini_df$est[ini_df$name == "etaphs1"], 2),
-                  round(ini_df$est[ini_df$name == "etaphs2"], 2),
+                  round(ini_df$est[ini_df$name == "etatacro_12h"], 2),
+                  round(ini_df$est[ini_df$name == "etatacro_24h"], 2),
                   round(ini_df$est[ini_df$name == "addSd_SBP"], 2),
                   round(ini_df$est[ini_df$name == "addSd_DBP"], 2))
 )
@@ -231,13 +231,13 @@ amp1_sbp <- ini_df$est[ini_df$name == "amp1_sbp"]
 amp2_sbp <- ini_df$est[ini_df$name == "amp2_sbp"]
 amp1_dbp <- ini_df$est[ini_df$name == "amp1_dbp"]
 amp2_dbp <- ini_df$est[ini_df$name == "amp2_dbp"]
-phs1 <- ini_df$est[ini_df$name == "phs1"]
-phs2 <- ini_df$est[ini_df$name == "phs2"]
+tacro_12h <- ini_df$est[ini_df$name == "tacro_12h"]
+tacro_24h <- ini_df$est[ini_df$name == "tacro_24h"]
 
 decomp <- tibble::tibble(time = sim_typ$time, hour = sim_typ$hour) |>
   dplyr::mutate(
-    arg_12h = 2 * pi * (time - phs1) / 0.5,
-    arg_24h =     pi * (time - phs2) / 0.5,
+    arg_12h = 2 * pi * (time - tacro_12h) / 0.5,
+    arg_24h =     pi * (time - tacro_24h) / 0.5,
     SBP_mean = base_sbp,
     SBP_12h  = amp1_sbp * cos(arg_12h),
     SBP_24h  = amp2_sbp * cos(arg_24h),

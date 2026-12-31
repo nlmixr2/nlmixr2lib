@@ -29,7 +29,7 @@ VanWart_2021_mannac <- function() {
   # them as mg/L with IPRED = A(3) / (1/1000), and Van Wart 2021 Eqs. 3-4 write
   # them as concentrations with initial condition N0. No Neu5Ac volume is
   # defined anywhere, so none is asserted here.
-  paper_specific_parameters <- c("lslope0", "lkinc")
+  paper_specific_parameters <- c("lslope0")
 
   compartmentData <- list(
     depot = list(analyte = "ManNAc", units = "mg", specimen = "administration site", verified = TRUE),
@@ -188,7 +188,7 @@ VanWart_2021_mannac <- function() {
     lkout_neu5ac <- log(0.283); label("First-order Neu5Ac elimination rate constant, also the precursor transfer rate, kout (1/h)") # Table 4 kout = 0.283 1/h (%SEM 5.65)
     lslope0 <- log(0.000619); label("Initial linear stimulation slope of ManNAc-to-Neu5Ac conversion, SLP0 (mL/ng)") # Table 4 SLP0 = 0.000619 (ng/mL)^-1 (%SEM 29.1)
     lslope_ss <- log(0.00334); label("Steady-state linear stimulation slope of ManNAc-to-Neu5Ac conversion, SLPSS (mL/ng)") # Table 4 SLPSS = 0.00334 (ng/mL)^-1 (%SEM 35.0)
-    lkinc <- log(0.0287); label("First-order rate constant of the rise from SLP0 to SLPSS, kinc (1/h)") # Table 4 kinc = 0.0287 1/h (%SEM 45.3)
+    lkdecay_slope_stimulation <- log(0.0287); label("First-order rate constant of the rise from SLP0 to SLPSS, kinc (1/h)") # Table 4 kinc = 0.0287 1/h (%SEM 45.3)
 
     # Relative bioavailability: F = (dose / 6 g)^slope, F = 1 at 6 g (Table 4
     # 'F for 6 g dose = 1 Fixed'). Check against the Results: (3/6)^-0.405 =
@@ -242,7 +242,7 @@ VanWart_2021_mannac <- function() {
     kout_neu5ac <- exp(lkout_neu5ac)
     slope0 <- exp(lslope0)
     slope_ss <- exp(lslope_ss + etalslope_ss)
-    kinc <- exp(lkinc)
+    kdecay_slope_stimulation <- exp(lkdecay_slope_stimulation)
 
     # 3. Endogenous ManNAc production (paper k_syn = M0 * CLM/F). M0 is in
     #    ng/mL = ug/L, so M0 / 1000 is mg/L and ksyn is in mg/h (Table 4
@@ -268,7 +268,7 @@ VanWart_2021_mannac <- function() {
     #    SLP0) * exp(-kinc * t). t is time since the start of the subject's
     #    record (NONMEM T in $DES), i.e. time since first dose when dosing
     #    starts at t = 0; it is NOT reset by a washout.
-    slope <- slope_ss - (slope_ss - slope0) * exp(-kinc * t)
+    slope <- slope_ss - (slope_ss - slope0) * exp(-kdecay_slope_stimulation * t)
 
     # 6. ODEs (Eqs. 1-4; stream $DES). Cc is plasma ManNAc in ng/mL.
     Cc <- 1000 * central / vc

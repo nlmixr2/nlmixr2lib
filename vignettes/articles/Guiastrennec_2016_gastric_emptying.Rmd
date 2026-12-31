@@ -76,11 +76,11 @@ The table below collects them for quick review.
 | `lfdepot` (paracetamol F1, FIXED)                     | log(1)          | Table 3 footnote: F1 = 1 fixed                    |
 | `lhl_ka` (HL-KA, frequentist prior Hens 2008)         | log(8.19)       | Table 3 footnote a                                |
 | `lkst` (baseline GE rate KG0)                         | log(1.06)       | Table 3, Gastric-emptying column                  |
-| `lkul` (upper- to lower-SI calorie rate KUL)          | log(0.0266)     | Table 3, Gastric-emptying column                  |
+| `lk_upper_si_lower_si` (upper- to lower-SI calorie rate KUL)          | log(0.0266)     | Table 3, Gastric-emptying column                  |
 | `ramax` (saturable nutrient absorption Vmax, FIXED)   | 2.292           | Table 3, FIXED from Hens 2008 (glucose)           |
 | `km` (saturable nutrient absorption Km, FIXED)        | 25.12           | Table 3, FIXED from Hens 2008 (glucose)           |
 | `slpcal` (caloric feedback, sign negative)            | -0.0173         | Table 3, Gastric-emptying column (Eq. 2)          |
-| `sig` (GE-onset Hill sigmoidicity)                    | 0.285           | Table 3, Gastric-emptying column (Eq. 3)          |
+| `hill_gastric_emptying` (GE-onset Hill sigmoidicity)                    | 0.285           | Table 3, Gastric-emptying column (Eq. 3)          |
 | `lt50ogtt` (T50 for OGTT drinks)                      | log(15.7)       | Table 3, Gastric-emptying column                  |
 | `lt50fat` (T50 for fat-containing drinks)             | log(23.1)       | Table 3, Gastric-emptying column                  |
 | `cov_sexf_slpcal` (sex strengthening of SLPCAL)         | 0.407           | Table 3 and Eq. 4 (+40.7% for females)            |
@@ -93,14 +93,14 @@ The table below collects them for quick review.
 | `smax_cckf`                                           | 0.193           | Table 3, CCK column                               |
 | `ls50_cckf`                                           | log(0.592)      | Table 3, CCK column                               |
 | `slp_cckl`                                            | 0.0377          | Table 3, CCK column                               |
-| `lkdj` (FIXED from Hens 2008)                         | log(0.0833)     | Table 3 fixed value                               |
-| `lkji` (FIXED from Hens 2008)                         | log(0.0111)     | Table 3 fixed value                               |
+| `lk_duodenum_jejunum` (FIXED from Hens 2008)                         | log(0.0833)     | Table 3 fixed value                               |
+| `lk_upper_jejunum_lower_jejunum` (FIXED from Hens 2008)                         | log(0.0111)     | Table 3 fixed value                               |
 | `potfatc` (FIXED reference)                           | 100             | Table 3, CCK column                               |
 | `potprotc` (FIXED at 0, not supported)                | 0               | Table 3, CCK column                               |
 | `potcarbc`                                            | 10.1            | Table 3, CCK column                               |
 | `cov_t2dm_potcarbc` (T2D depression)                    | -0.811          | Table 3, CCK column (Eq. 5)                       |
 | `lrbase_bile`                                          | log(36.3)       | Table 3, GBE column                               |
-| `lkrb`                                                | log(0.0618)     | Table 3, GBE column                               |
+| `lkrelease_gallbladder`                                                | log(0.0618)     | Table 3, GBE column                               |
 | `smax_bile`                                           | 6.62            | Table 3, GBE column (Eq. 6 framework)             |
 | `ls50_bile`                                           | log(5.52)       | Table 3, GBE column                               |
 | `potfatb` (FIXED reference)                           | 100             | Table 3, GBE column                               |

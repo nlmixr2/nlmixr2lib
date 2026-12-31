@@ -19,8 +19,6 @@ Gilkey_2015_DiRnanoparticle <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkp_spleen", "lrl", "lrk", "lro", "lrlo", "lrso", "lrko")
-
   compartmentData <- list(
     plasma = list(analyte = "DiR-NPs", units = "ug", specimen = "plasma", verified = FALSE),
     liver = list(analyte = "DiR-NPs", units = "ug", specimen = "tissue", verified = FALSE),
@@ -62,15 +60,15 @@ Gilkey_2015_DiRnanoparticle <- function() {
     lcl_renal   <- log(2.74);  label("Renal elimination clearance K_K (mL/min)")            # Table 1, K_K
 
     # Tissue distribution ratios (dimensionless). All fitted.
-    lrl   <- log(7.87);  label("Distribution ratio in liver R_L (unitless)")          # Table 1, R_L
+    lkp_liver   <- log(7.87);  label("Distribution ratio in liver R_L (unitless)")          # Table 1, R_L
     lkp_spleen   <- log(1.17);  label("Distribution ratio in spleen R_S (unitless)")         # Table 1, R_S
-    lrk   <- log(1.85);  label("Distribution ratio in kidneys R_K (unitless)")        # Table 1, R_K
-    lro   <- log(10.13); label("Distribution ratio in 'other' R_O (unitless)")        # Table 1, R_O
+    lkp_kidney   <- log(1.85);  label("Distribution ratio in kidneys R_K (unitless)")        # Table 1, R_K
+    lkp_other   <- log(10.13); label("Distribution ratio in 'other' R_O (unitless)")        # Table 1, R_O
 
     # 'Other'-to-tissue distribution ratios (dimensionless). All fitted.
-    lrlo  <- log(14.90); label("Distribution ratio 'other'-to-liver R_LO (unitless)") # Table 1, R_LO
-    lrso  <- log(8.43);  label("Distribution ratio 'other'-to-spleen R_SO (unitless)")# Table 1, R_SO
-    lrko  <- log(2.50);  label("Distribution ratio 'other'-to-kidneys R_KO (unitless)") # Table 1, R_KO
+    lkp_other_to_liver  <- log(14.90); label("Distribution ratio 'other'-to-liver R_LO (unitless)") # Table 1, R_LO
+    lkp_other_to_spleen  <- log(8.43);  label("Distribution ratio 'other'-to-spleen R_SO (unitless)")# Table 1, R_SO
+    lkp_other_to_kidney  <- log(2.50);  label("Distribution ratio 'other'-to-kidneys R_KO (unitless)") # Table 1, R_KO
   })
 
   model({
@@ -78,13 +76,13 @@ Gilkey_2015_DiRnanoparticle <- function() {
     v_other <- exp(lv_other)
     q_liver   <- exp(lq_liver)
     cl_renal   <- exp(lcl_renal)
-    rl   <- exp(lrl)
+    kp_liver   <- exp(lkp_liver)
     kp_spleen   <- exp(lkp_spleen)
-    rk   <- exp(lrk)
-    ro   <- exp(lro)
-    rlo  <- exp(lrlo)
-    rso  <- exp(lrso)
-    rko  <- exp(lrko)
+    kp_kidney   <- exp(lkp_kidney)
+    kp_other   <- exp(lkp_other)
+    kp_other_to_liver  <- exp(lkp_other_to_liver)
+    kp_other_to_spleen  <- exp(lkp_other_to_spleen)
+    kp_other_to_kidney  <- exp(lkp_other_to_kidney)
 
     # === Fixed-physiological parameters (paper Table 1, no 'a' footnote) ===
     # Volumes (mL) from refs 6 and 7 (Birnbaum 1994 ILSI; Davies & Morris 1993).
@@ -112,10 +110,10 @@ Gilkey_2015_DiRnanoparticle <- function() {
     # time derivative of AMOUNT, which is what rxode2 integrates by default.
 
     # Plasma (paper Eq 6)
-    d/dt(plasma) <- q_liver * (cliv / rl) +
+    d/dt(plasma) <- q_liver * (cliv / kp_liver) +
                     qs * (cspl / kp_spleen) +
-                    qk * (ckid / rk) +
-                    qo * (coth / ro) -
+                    qk * (ckid / kp_kidney) +
+                    qo * (coth / kp_other) -
                     cp * (q_liver + qs + qk + qo)
 
     # Liver (paper Eq 7). Net flow from plasma is (Q_L - Q_S) because
@@ -125,21 +123,21 @@ Gilkey_2015_DiRnanoparticle <- function() {
     # respective distribution ratios.
     d/dt(liver)    <- cp * (q_liver - qs) +
                     qs * (cspl / kp_spleen) +
-                    qo * (coth / rlo) -
-                    (cliv / rl) * (q_liver + qo)
+                    qo * (coth / kp_other_to_liver) -
+                    (cliv / kp_liver) * (q_liver + qo)
 
     # Spleen (paper Eq 8)
     d/dt(spleen)    <- cp * qs +
-                    qo * (coth / rso) -
+                    qo * (coth / kp_other_to_spleen) -
                     (cspl / kp_spleen) * (qs + qo)
 
     # Kidneys (paper Eq 9). Includes the renal clearance K_K in the outflow.
     d/dt(kidney)    <- cp * qk +
-                    qo * (coth / rko) -
-                    (ckid / rk) * (qk + qo + cl_renal)
+                    qo * (coth / kp_other_to_kidney) -
+                    (ckid / kp_kidney) * (qk + qo + cl_renal)
 
     # 'Other' / virtual compartment (paper Eq 10)
-    d/dt(other)    <- qo * (cp - coth / ro)
+    d/dt(other)    <- qo * (cp - coth / kp_other)
 
     # === Initial conditions ===
     # Paper treats t = 0 as a step input with plasma concentration = injection

@@ -32,11 +32,11 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
   # Time in days: kin, kout and kG are all per-day. Constant waterborne
   # exposure (no discrete dose); central(0) = 0 (clean fish at exposure onset).
   paper_specific_parameters <- c(
-    "Cw",
+    "conc_water",
     "flipid",
     "pow_body_weight_rate",
     "logKow",
-    "qtc",
+    "sf_temperature_correction",
     "resistance_lipid_permeation",
     "resistance_water_diffusion",
     "k_exchange_water",
@@ -109,7 +109,7 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
     # ---------------------------------------------------------------
     logKow <- fixed(4.4)
     label("log10 octanol-water partition coefficient of the chemical (unitless)") # Figure 4 sensitivity-analysis value (log KOW = 4.4)
-    Cw <- fixed(100)
+    conc_water <- fixed(100)
     label("Chemical concentration in water, Cw; constant exposure (ug/L)") # Figure 4 ('chemical concentration in inspired water: 100 ug/L')
     flipid <- fixed(0.12)
     label("Lipid fraction of fish body weight, f_lipid (fraction)") # Figure 4 ('lipid fraction of body weight: 0.12 for rainbow trout')
@@ -128,7 +128,7 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
     label("Biomass (re)production coefficient, gamma1; kappa=0.25 (kg^-0.25/day)") # Table S5 (gamma1 = 0.0006)
     pow_body_weight_rate <- fixed(0.25)
     label("Allometric rate exponent, kappa (unitless)") # Table S5 (kappa = 0.25)
-    qtc <- fixed(1)
+    sf_temperature_correction <- fixed(1)
     label("Temperature correction factor, qT:c (cold-blooded) (unitless)") # Table S5 (qT:c = 1 for cold-blooded animals)
 
     addSd <- fixed(0)
@@ -147,12 +147,12 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
     kout <- 1 / (f_lipid * (kow - 1) + 1) * kin
 
     # Growth-dilution rate constant kG (eq. S15, 1/d)
-    kg <- qtc * k_biomass_production * ww^(-pow_body_weight_rate)
+    kg <- sf_temperature_correction * k_biomass_production * ww^(-pow_body_weight_rate)
 
     # Whole-body internal concentration (eq. S16, ug/g). kin*Cw is ug/kg/d;
     # the /1000 converts to ug/g/d. The fish starts clean at exposure onset.
     central(0) <- 0
-    d/dt(central) <- (kin / 1000) * Cw - (kout + kg) * central
+    d/dt(central) <- (kin / 1000) * conc_water - (kout + kg) * central
 
     Cc <- central
     Cc ~ add(addSd)

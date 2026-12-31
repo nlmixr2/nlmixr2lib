@@ -44,7 +44,6 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     "bact_d2b"
   )
   paper_specific_parameters <- c(
-    "gam",
     "powka",
     "lkg1ken591",
     "lkg1k_atcc",
@@ -217,7 +216,7 @@ HernandezLozano_2025_apramycin_mouse <- function() {
     lbmaxb <- fixed(log(10^7.07)); label("Log maximum bacterial density in bladder; per organ (CFU)")                           # Table 1: Bmax,b = 7.07 log10 CFU/organ, Fixed
     linocb <- log(10^4.42); label("Log initial bacterial density in bladder at 6 h post-inoculation; per organ (CFU)")          # Table 1: Inocb = 4.42 log10 CFU/organ (95% CI 3.77-4.96)
 
-    gam <- fixed(1); label("Power on the MIC-normalized drug effect, kidneys and bladder (unitless)")                      # Table 1: gamma = 1, Fixed (kidneys and bladder)
+    pow_drug_effect <- fixed(1); label("Power on the MIC-normalized drug effect, kidneys and bladder (unitless)")                      # Table 1: gamma = 1, Fixed (kidneys and bladder)
 
     # ---- Residual error ---------------------------------------------------
     propSd <- fixed(0.49); label("Proportional residual error on the mouse plasma concentration (fraction)")               # Sou 2021 Table 1, mouse: ERR = 49%. Not re-estimated in Hernandez-Lozano 2025
@@ -275,8 +274,8 @@ HernandezLozano_2025_apramycin_mouse <- function() {
 
     # ---- 3. Drug effect, kidney (pH 7.4) ---------------------------------
     cmick <- Cc_unbound / micKidney
-    kdrug1k <- slope_sk * cmick^gam
-    kdrug2k <- slope_rk * cmick^gam
+    kdrug1k <- slope_sk * cmick^pow_drug_effect
+    kdrug2k <- slope_rk * cmick^pow_drug_effect
     # kada carries units of 1/h (Table 1), so the multiplier must be the
     # dimensionless MIC-normalized concentration for the transfer to be
     # "drug-driven" as the Methods describe it.
@@ -288,8 +287,8 @@ HernandezLozano_2025_apramycin_mouse <- function() {
 
     # ---- 4. Drug effect, bladder (pH 6) ----------------------------------
     cmicb <- Cc_unbound / micBladder
-    kdrug1b <- slope_sb * cmicb^gam
-    kdrug2b <- slope_rb * cmicb^gam
+    kdrug1b <- slope_sb * cmicb^pow_drug_effect
+    kdrug2b <- slope_rb * cmicb^pow_drug_effect
     kada1to2b <- kadab * cmicb
 
     b_bladder_total <- bact_s1b + bact_d1b + bact_s2b + bact_d2b

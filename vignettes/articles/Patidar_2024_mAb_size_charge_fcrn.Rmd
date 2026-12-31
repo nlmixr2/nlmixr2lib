@@ -72,9 +72,9 @@ Each `ini()` entry in both model files carries an in-file comment naming its sou
 | `q_lymph_tight`, `q_lymph_leaky` (tissue lymph flow) | 2.782e-4, 4.679e-4 | 0.039, 0.081 | L/h | Suppl. T1 |
 | `q_lymph_total` | 7.38e-4 | 0.12 | L/h | Suppl. T1 (note: L = L1 + L2) |
 | `ve` (systemic endothelial endosome) | 0.005/100*BW | 0.005/100*BW | L | Suppl. T1, given as a formula |
-| `ve1`, `ve2` | 0.09404, 0.03685 mL | 0.285, 0.056 | L | Suppl. T1 |
-| `vv1`, `vv2` | 0.4695, 0.3477 mL | 0.968, 0.745 | L | Suppl. T1 |
-| `vis1`, `vis2` | 3.554, 1.3539 mL | 10.14, 5.46 | L | Suppl. T1 |
+| `v_endosome_tight`, `v_endosome_leaky` | 0.09404, 0.03685 mL | 0.285, 0.056 | L | Suppl. T1 |
+| `v_vascular_tight`, `v_vascular_leaky` | 0.4695, 0.3477 mL | 0.968, 0.745 | L | Suppl. T1 |
+| `v_isf_tight`, `v_isf_leaky` | 3.554, 1.3539 mL | 10.14, 5.46 | L | Suppl. T1 |
 | `reflection_vascular_tight`, `reflection_vascular_leaky` | 0.9, 0.86 (estimated) | 0.94, 0.69 | - | Suppl. T1; Results confirms 0.9 / 0.86 |
 | `f_recycling_vascular` | 0.715 | 0.715 | - | Suppl. T1 |
 | `fcrn_b` | 40 uM | 49.8 uM | nM | Suppl. T1 |
@@ -93,7 +93,7 @@ Each `ini()` entry in both model files carries an in-file comment naming its sou
 | `icc_t`, `icc_tm` | 0.016, 80 | 2.76e-4, not reported | nM | Suppl. T1; Results: 2 ng/mL soluble, 80 nM membrane; human TNF-alpha 0.276 pM |
 | `rm_total` | 71.86 (estimated) | 71.86 | nM | Suppl. T1; Results: "Rm,total ... 71.86 nM" |
 | `spino_p`, `spino1`, `spino2` | 1, 1, 1 | 1, 1, 1 | - | Model fitting; `spino2` = 2.99 for the +5 mouse variant |
-| Two-pore constants `r_large`, `r_small`, `f_hydraulic_conductance_large_pore`, `x_j` | 22.85, 4.44, 0.042, 0.38 | same | nm, nm, -, - | Suppl. T2 ("for both mouse and human physiology") |
+| Two-pore constants `r_large`, `r_small`, `f_hydraulic_conductance_large_pore`, `f_isogravimetric_flow` | 22.85, 4.44, 0.042, 0.38 | same | nm, nm, -, - | Suppl. T2 ("for both mouse and human physiology") |
 | `xp_nm3` | 13197 | 13197 | nm^3 | Li & Shah 2019 Suppl. Eq. 20 |
 | Stoke's radius `ae = 0.0483*MW^0.386` | | | nm | Eq. A44 |
 | `sigma_large = 3.5e-5*MW^0.717` | | | - | Eq. A45 = Li & Shah Eq. 27 |

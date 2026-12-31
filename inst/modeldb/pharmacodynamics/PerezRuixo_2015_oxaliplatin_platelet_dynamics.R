@@ -196,7 +196,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_decay_surgery", "lplt0", "lspmax", "lsf_splen_ks")
+  paper_specific_parameters <- c("lk_decay_surgery", "lspmax", "lsf_splen_ks")
 
   ini({
     # ------------------------------------------------------------------
@@ -205,7 +205,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # (unitless feedback exponent, kept on the natural scale).
     # ------------------------------------------------------------------
 
-    lplt0 <- log(237)
+    lcirc0 <- log(237)
     label("Baseline circulating platelet count PLT0 (10^9 cells/L)")           # Perez-Ruixo 2015 Table I: PLT0 = 237 x 10^9/L (RSE 3.72%)
 
     lktr <- log(7.09e-3)
@@ -272,7 +272,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # No between-eta correlations reported (diagonal Omega).
     # ------------------------------------------------------------------
 
-    etalplt0  ~ log(1 + 0.329^2)  # PLT0 CV 32.9%
+    etalcirc0  ~ log(1 + 0.329^2)  # PLT0 CV 32.9%
     etalktr   ~ log(1 + 0.471^2)  # ktr CV 47.1%
     etalks    ~ 0.4947     # ks CV 80.0%: omega2 = log(0.80^2 + 1)
     etalk_decay_surgery    ~ 0.5497     # kp CV 85.6%: omega2 = log(0.856^2 + 1)
@@ -302,7 +302,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     eta_plt <- 4000
 
     # ---- 2. Individual parameters ----
-    plt0  <- exp(lplt0  + etalplt0)
+    circ0  <- exp(lcirc0  + etalcirc0)
     ktr   <- exp(lktr   + etalktr)
     ks_ref <- exp(lks   + etalks)                       # reference (spleen-intact) ks
     ks    <- ks_ref * exp(lsf_splen_ks * PRIOR_SPLEN)     # splenectomy-adjusted ks
@@ -328,7 +328,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # retained in this packaged model file; see description and vignette
     # Assumptions for the deviation).
     plt_total <- transit1 + transit2 + transit3 + transit4 + transit5
-    feedback  <- (plt0 / plt_total)^pow_feedback
+    feedback  <- (circ0 / plt_total)^pow_feedback
 
     # ---- 5. Steady-state initial conditions ----
     # Friberg-Bulitta transit chain with per-compartment random-destruction
@@ -342,7 +342,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # here so PLT_total(0) = plt0 holds without transient drift. See
     # vignette Assumptions and deviations.
     r_ss <- ktr / (ktr + ks)
-    t1_ss <- plt0 * (1 - r_ss) / (1 - r_ss^5)
+    t1_ss <- circ0 * (1 - r_ss) / (1 - r_ss^5)
     transit1(0) <- t1_ss
     transit2(0) <- t1_ss * r_ss
     transit3(0) <- t1_ss * r_ss^2

@@ -35,5 +35,13 @@ former_names:
   now: ld1
   models: 1
   step: grandfathered-list
+- name: ldur
+  now: ld1
+  models: 2
+  step: short-names
+- name: ltk0
+  now: ld1
+  models: 3
+  step: short-names
 gloss: canonical log-transformed zero-order absorption duration
 section: Log-transformed structural PK parameters

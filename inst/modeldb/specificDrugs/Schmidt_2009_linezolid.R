@@ -89,7 +89,7 @@ Schmidt_2009_linezolid <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ldgs", "ldks", "kps", "lninit", "lk_susceptible_persister")
+  paper_specific_parameters <- c("k_persister_susceptible", "lninit", "lk_susceptible_persister")
 
   ini({
     # =================================================================
@@ -111,17 +111,17 @@ Schmidt_2009_linezolid <- function() {
     # assumed to be constant." Their between-experiment IIVs are still
     # estimated, however -- see the variance block below.
     lpopmax <- fixed(log(3.39e9));  label("Log maximum bacterial population Nmax; from growth control (CFU/mL)") # Table 1: Nmax FIXED to 3.39e9
-    ldgs  <- fixed(log(0.24));    label("Log growth-onset delay-rate dgs; from growth control (1/h)")          # Table 1: dgs FIXED to 0.24
+    lkdecay_growth_delay  <- fixed(log(0.24));    label("Log growth-onset delay-rate dgs; from growth control (1/h)")          # Table 1: dgs FIXED to 0.24
 
     # dks is estimated in the joint fit
-    ldks  <- log(0.50);   label("Log kill-onset delay-rate dks (1/h)")                  # Table 1: dks = 0.50 +/- 0.049
+    lkdecay_kill_delay  <- log(0.50);   label("Log kill-onset delay-rate dks (1/h)")                  # Table 1: dks = 0.50 +/- 0.049
 
     # Persister-pool transfer rates. Schmidt 2009 fixes kps to 0
     # (reference 22) because the experimental data did not identify a
     # back-transfer rate; kps therefore stays in linear scale so the
     # zero value can be encoded exactly.
     lk_susceptible_persister  <- log(0.004);  label("Log susceptible-to-persister transfer rate ksp (1/h)") # Table 1: ksp = 0.004 +/- 0.002
-    kps   <- fixed(0);    label("Persister-to-susceptible transfer rate kps; 0 per Schmidt 2009 ref 22 (1/h)")
+    k_persister_susceptible   <- fixed(0);    label("Persister-to-susceptible transfer rate kps; 0 per Schmidt 2009 ref 22 (1/h)")
 
     # Natural-death rate of both pools (estimated from the growth-control
     # fit and then held fixed in the joint fit).
@@ -156,8 +156,8 @@ Schmidt_2009_linezolid <- function() {
     # =================================================================
     etalks    ~ 0.013   # Table 1: eta(ks)   = 0.013 +/- 0.005 (bootstrap SD 0.11 ~ sqrt(0.013))
     etalpopmax  ~ 0.219   # Table 1: eta(Nmax) = 0.219 +/- 0.082 (bootstrap SD 0.51 ~ sqrt(0.219))
-    etaldgs   ~ 0.184   # Table 1: eta(dgs)  = 0.184 +/- 0.071 (bootstrap SD 0.43 ~ sqrt(0.184))
-    etaldks   ~ 0.079   # Table 1: eta(dks)  = 0.079 +/- 0.029 (bootstrap SD 0.26 ~ sqrt(0.079))
+    etalkdecay_growth_delay   ~ 0.184   # Table 1: eta(dgs)  = 0.184 +/- 0.071 (bootstrap SD 0.43 ~ sqrt(0.184))
+    etalkdecay_kill_delay   ~ 0.079   # Table 1: eta(dks)  = 0.079 +/- 0.029 (bootstrap SD 0.26 ~ sqrt(0.079))
 
     # =================================================================
     # Residual error. Schmidt 2009 fits a "log error model" (Data
@@ -180,8 +180,8 @@ Schmidt_2009_linezolid <- function() {
     kmax  <- exp(lkkill)
     ec50  <- exp(lec50)
     popmax  <- exp(lpopmax + etalpopmax)
-    dgs   <- exp(ldgs  + etaldgs)
-    dks   <- exp(ldks  + etaldks)
+    kdecay_growth_delay   <- exp(lkdecay_growth_delay  + etalkdecay_growth_delay)
+    kdecay_kill_delay   <- exp(lkdecay_kill_delay  + etalkdecay_kill_delay)
     k_susceptible_persister   <- exp(lk_susceptible_persister)
     kd    <- exp(lkd)
     fsusc <- expit(logitfsen)   # back-transform logit -> initial susceptible fraction
@@ -191,8 +191,8 @@ Schmidt_2009_linezolid <- function() {
     # Schmidt 2009 Eqs 2-3: growth and drug-induced killing each ramp
     # from 0 -> 1 via (1 - exp(-d*t)) to model the observed initial
     # lag phase before either process becomes effective.
-    delay_growth <- 1 - exp(-dgs * t)
-    delay_kill   <- 1 - exp(-dks * t)
+    delay_growth <- 1 - exp(-kdecay_growth_delay * t)
+    delay_kill   <- 1 - exp(-kdecay_kill_delay * t)
 
     # ---- Logistic carrying-capacity factor (plat in (0,1)) ----
     n_total <- bact_susceptible + bact_persister
@@ -205,13 +205,13 @@ Schmidt_2009_linezolid <- function() {
     d/dt(bact_susceptible) <- ks  * plat * delay_growth * bact_susceptible -
                               kd  * bact_susceptible -
                               k_susceptible_persister * bact_susceptible +
-                              kps * bact_persister -
+                              k_persister_susceptible * bact_persister -
                               kill * bact_susceptible
 
     # ---- Persister pool (Schmidt 2009 Eq 3) ----
     # Insusceptible to the antibiotic; only S<->P transfer and natural death apply.
     d/dt(bact_persister)   <- k_susceptible_persister * bact_susceptible -
-                              kps * bact_persister -
+                              k_persister_susceptible * bact_persister -
                               kd  * bact_persister
 
     # ---- Antibiotic concentration in the MHB medium (first-order) ----

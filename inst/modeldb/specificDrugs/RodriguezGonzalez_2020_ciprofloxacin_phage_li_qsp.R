@@ -27,7 +27,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp <- function() {
     sep = " "
   )
   vignette <- "RodriguezGonzalez_2020_ciprofloxacin_phage_qsp"
-  paper_specific_parameters <- c("bp0", "ba0", "immune0", "k_adsorption_phage")
+  paper_specific_parameters <- c("immune0", "k_adsorption_phage")
 
   units <- list(time = "h", dosing = "PFU/g or ug/mL", concentration = "ug/mL")
   dosing <- c("phage", "central")
@@ -137,9 +137,9 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp <- function() {
     label("Ciprofloxacin serum elimination rate constant theta (1/h)") # Table 3 'theta' = 0.53 h^-1; simLIR.m p.theta = 0.53
 
     # --- Default initial conditions (Table 2; immunocompetent BP inoculum) ---
-    bp0 <- fixed(7.4e7)
+    rbase_bact_p <- fixed(7.4e7)
     label("Initial phage-sensitive bacterial density BP0 (CFU/g)") # Table 2 'B0' = 7.4e7 CFU/g; LIR_WT.m B = 7.4e7
-    ba0 <- fixed(0)
+    rbase_bact_a <- fixed(0)
     label("Initial antibiotic-sensitive bacterial density BA0 (CFU/g)") # LIR_WT.m Ba = 0 for BP inoculum
     immune0 <- fixed(2.7e6)
     label("Initial innate immune response density I0 (cell/g)") # Table 2 'I0' = 2.7e6 cell/g (set i0 = 0 for immunodeficient/neutropenic host)
@@ -148,8 +148,8 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_li_qsp <- function() {
   model({
     kel <- exp(lkel)
 
-    bact_p(0) <- bp0
-    bact_a(0) <- ba0
+    bact_p(0) <- rbase_bact_p
+    bact_a(0) <- rbase_bact_a
     phage(0) <- 0
     immune(0) <- immune0
     central(0) <- 0

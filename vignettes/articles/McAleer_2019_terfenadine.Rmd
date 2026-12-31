@@ -38,7 +38,7 @@ cardiac terfenadine concentration) was fit simultaneously across the two chips
 in Phoenix NLME 7.0.
 
 The heart-only chip is the same model with the liver-transfer rate constants
-(`k_media_liver`, `k_liver_media`, `kfl`) set to zero -- i.e. the liver chamber removed.
+(`k_media_liver`, `k_liver_media`, `k_liver_fexo`) set to zero -- i.e. the liver chamber removed.
 
 # Population / biological context
 
@@ -71,8 +71,8 @@ column, is the authoritative final-estimate source.
 | `k_cardiac_media` | 0.0780807 /min | Supp Text 1 `KC2` |
 | `k_media_liver` | 0.0256725 /min | Supp Text 1 `KL1` |
 | `k_liver_media` | 0.0429636 /min | Supp Text 1 `KL2` |
-| `kfl` | 0.0167355 /min | Supp Text 1 `Kfl` |
-| `kfc` | 0.000912019 /min | Supp Text 1 `Kfc` |
+| `k_liver_fexo` | 0.0167355 /min | Supp Text 1 `Kfl` |
+| `k_cardiac_fexo` | 0.000912019 /min | Supp Text 1 `Kfc` |
 | `ic50` | 0.0699277 umol/L | Supp Text 1 `IC50` |
 | `kin_fpd` | 0.147464 /min | Supp Text 1 `kin_fpd` |
 | `kout_fpd` | 0.00413283 /min | Supp Text 1 `kout_fpd` |
@@ -113,7 +113,7 @@ sim_hl <- as.data.frame(rxode2::rxSolve(mod, make_events())) |>
   dplyr::mutate(chip = "heart:liver")
 
 # Heart-only chip = liver-transfer rate constants set to zero.
-sim_ho <- as.data.frame(rxode2::rxSolve(mod, c(k_media_liver = 0, k_liver_media = 0, kfl = 0), make_events())) |>
+sim_ho <- as.data.frame(rxode2::rxSolve(mod, c(k_media_liver = 0, k_liver_media = 0, k_liver_fexo = 0), make_events())) |>
   dplyr::mutate(chip = "heart only")
 
 sim <- dplyr::bind_rows(sim_hl, sim_ho)

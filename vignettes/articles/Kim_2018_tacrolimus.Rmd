@@ -67,7 +67,7 @@ estimates are the **Integrated model** column of Kim 2018 Table 3.
 | `fm_mpag` (fraction MPA -> MPAG, fixed) | 0.85 | Table 3, fMPA (fixed) |
 | `lvc_mpag` (V7/F MPAG) | 5.83 L | Table 3, V7/F (integrated) |
 | `lkel_mpag` (MPAG elimination) | 0.251 1/h | Table 3, k70 (integrated) |
-| `lehc` (fraction MPAG EHC) | 0.367 | Table 3, EHC + equation (1) |
+| `lf_ehc` (fraction MPAG EHC) | 0.367 | Table 3, EHC + equation (1) |
 | `lkehc` (gallbladder emptying) | 18.4 1/h | Table 3, k84 (integrated) |
 | `lmtime1` (meal time) | 7.96 h | Table 3, MTIME1 (integrated) |
 | `lmtime2` (emptying duration, fixed) | 1.0 h | Table 3, MTIME2 (fixed) |
@@ -317,7 +317,7 @@ parameters were tuned to match the published values.
 
 - **Non-canonical parameter / compartment names.** The micro-rate-constant
   parameterisation (`lk12`, `lk21`, `lk12_mpa`, `lk21_mpa`, `lkel_mpag`, `lkehc`, `lmtime1`,
-  `lmtime2`, `lehc`, `fm_mpag`) and the mechanistic compartment names
+  `lmtime2`, `lf_ehc`, `fm_mpag`) and the mechanistic compartment names
   (`gallbladder`, the `_mpa` / `_mpag` / `_acmpag` analyte suffixes) follow the
   paper's notation rather than the canonical CL/Q/V scheme, so
   `checkModelConventions()` reports naming warnings. These are intentional and

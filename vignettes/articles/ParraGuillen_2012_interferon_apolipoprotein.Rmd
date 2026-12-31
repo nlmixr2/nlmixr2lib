@@ -70,11 +70,11 @@ transgene-expression cascade:
 * **Translation and liver / serum kinetics (eqs 4-7 for IFNGFP; 4-5, 8-10 for
   IFNGFPApo):** a three-compartment transit chain delays liver protein synthesis
   (`kTRAN`); the terminal transit compartment feeds hepatic synthesis at `kS`;
-  liver protein degrades at `kD` and exchanges reversibly with serum (`kls`,
-  `ksl`). IFNGFPApo additionally needs a peripheral serum compartment (`k12`,
-  `kps`).
-* **Brain distribution (eq 11):** serum protein enters the brain at `ksb` and is
-  eliminated at `kb0`.
+  liver protein degrades at `kD` and exchanges reversibly with serum (`k_liver_central`,
+  `k_central_liver`). IFNGFPApo additionally needs a peripheral serum compartment (`k12`,
+  `k_peripheral1_central`).
+* **Brain distribution (eq 11):** serum protein enters the brain at `k_central_brain` and is
+  eliminated at `kel_brain`.
 * **ISG dynamics (eq 12):** ISG15 and 2'-5' OAS turn over with first-order
   degradation. Liver synthesis is **saturable** in local protein
   (`kS * IFN / (IFN + IFN50)`); brain synthesis is **linear** (`kS * IFN`). The
@@ -102,12 +102,12 @@ corresponding `ini()` entry.
 | `kS` (pg/h) | 769 | 53600 | Table 1 (eqs 6/8) |
 | `kD` (1/h) | 22.4 | 0.0773 | Table 1 (eqs 6/8) |
 | `kTRAN` (1/h) | 1.45 | 0.266 | Table 1 (eqs 4-5) |
-| `kls` (1/h) | 120 | 1720 | Table 1 (eqs 6-7/8-9) |
-| `ksl` (1/h) | 0.406 | 0.420 | Table 1 (eqs 6-7/8-9) |
+| `k_liver_central` (1/h) | 120 | 1720 | Table 1 (eqs 6-7/8-9) |
+| `k_central_liver` (1/h) | 0.406 | 0.420 | Table 1 (eqs 6-7/8-9) |
 | `k12` (1/h) | - | 1.54 | Table 1 (eqs 9-10) |
-| `kps` (1/h) | - | 0.00994 | Table 1 (eqs 9-10) |
-| `ksb` (1/h) | 1.08e-6 | 3.75e-5 | Table 1 (eqs 7/9, 11) |
-| `kb0` (1/h) | 0.118 | 0.509 | Table 1 (eq 11) |
+| `k_peripheral1_central` (1/h) | - | 0.00994 | Table 1 (eqs 9-10) |
+| `k_central_brain` (1/h) | 1.08e-6 | 3.75e-5 | Table 1 (eqs 7/9, 11) |
+| `kel_brain` (1/h) | 0.118 | 0.509 | Table 1 (eq 11) |
 | `kS_ISG15` liver (1/h) | 491 | 491 | Table 2 (eq 12, saturable) |
 | `kD_ISG15` liver (1/h) | 491 | 491 | Table 2 |
 | `IFN50_ISG15` (pg/mL) | 151 | 151 | Table 2 |
@@ -186,7 +186,7 @@ sim |>
 ## Figure 3D-E - brain protein
 
 Brain protein levels are higher for IFNGFPApo, reflecting its larger
-serum-to-brain input rate (`ksb`) and faster brain turnover (`kb0`).
+serum-to-brain input rate (`k_central_brain`) and faster brain turnover (`kel_brain`).
 
 ```{r figure-3de}
 # Replicates Figures 3D (IFNGFP) and 3E (IFNGFPApo): brain protein vs time.
@@ -267,8 +267,8 @@ stopifnot(all(vapply(sim[state_cols], function(x) all(is.finite(x) & x >= -1e-8)
 - **Equation 9 (peripheral return term).** As typeset, the IFNGFPApo serum
   equation returns peripheral drug to serum at rate `k12`, the same constant that
   governs the forward serum-to-peripheral transfer. Equation 10 removes
-  peripheral drug at `kps`, and Figure 4 defines `k12` and `kps` as the forward
-  and reverse distribution constants. The packaged model uses `kps` for the
+  peripheral drug at `k_peripheral1_central`, and Figure 4 defines `k12` and `k_peripheral1_central` as the forward
+  and reverse distribution constants. The packaged model uses `k_peripheral1_central` for the
   return term so that mass balances between the two compartments.
 - **DNA initial condition.** The effective amount of plasmid reaching the liver
   is unidentifiable; the maintainers follow the authors in fixing it to 1 (DNA =
@@ -279,9 +279,9 @@ stopifnot(all(vapply(sim[state_cols], function(x) all(is.finite(x) & x >= -1e-8)
   no between-subject variability, so the packaged models carry neither. The
   reported CV% values in Tables 1-2 are parameter-estimate precisions, not
   variance components.
-- **`ksb` ratio vs the Discussion's "three times".** The Discussion describes a
+- **`k_central_brain` ratio vs the Discussion's "three times".** The Discussion describes a
   "three times higher brain diffusion rate" for IFNGFPApo, whereas the tabulated
-  `ksb` differs by roughly 35-fold (1.08e-6 vs 3.75e-5 /h). The packaged models
+  `k_central_brain` differs by roughly 35-fold (1.08e-6 vs 3.75e-5 /h). The packaged models
   use the Table 1 values, which are the fitted estimates; the "three times" in
   the Discussion is a looser characterisation and is not used.
 - **Gene-expression units.** mRNA and ISG levels are 2^deltaCt fold-changes, a

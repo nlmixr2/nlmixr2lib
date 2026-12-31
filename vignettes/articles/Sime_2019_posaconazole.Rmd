@@ -108,7 +108,7 @@ entry in `inst/modeldb/specificDrugs/Sime_2019_posaconazole.R`. Collected here:
 | `lk21` (Kpc) | 0.37 1/h | Table 2, row `Kpc (h-1)`, Mean column |
 | `lkon` (Kon) | 2820.35 L/mg/h | Table 2, row `Kon (L/mg/h)`, Mean column |
 | `lkoff` (Koff) | 3897.40 1/h | Table 2, row `Koff (h-1)`, Mean column |
-| `nalb` (N) | 1 (held fixed) | Methods, Eq. 3 definition list: "N was assumed to be 1." |
+| `n_binding_sites_albumin` (N) | 1 (held fixed) | Methods, Eq. 3 definition list: "N was assumed to be 1." |
 | `etalkel` | 0.27277 | Table 2 Ke CV 56; omega^2 = log(0.56^2 + 1) |
 | `etalvc` | 0.30748 | Table 2 V theta CV 60; omega^2 = log(0.60^2 + 1) |
 | `etalk12` | 0.40819 | Table 2 Kcp CV 71; omega^2 = log(0.71^2 + 1) |

@@ -38,13 +38,11 @@ Pfister_2003_nelfinavir <- function() {
     notes = "Pfister 2003 Methods. Demographics of the nelfinavir subset are not reported (Table 1 describes the 139 efavirenz patients). 25 implausible nelfinavir concentrations removed before fitting; too few samples to study covariates. Fitted with NONMEM FO."
   )
 
-  paper_specific_parameters <- c("fq")
-
   ini({
     lka <- log(0.4); label("Absorption rate constant Ka (1/h)") # Table 2, NFV 'Ka (h-1)' 0.4 (310% SE)
     lclint <- log(41); label("Intrinsic hepatic clearance CLint, equal to CL/F (L/h)") # Table 2, NFV 'CL/F (liters/h)' 41 (29% SE); CL/F = CLint when Fgut = 1 (Methods p. 132)
     lvc <- log(120); label("Volume of distribution V (L)") # Table 2, NFV 'V/F (liters)' 120 (2.8% SE), read as the estimated V of the well-stirred model (see vignette Errata)
-    fq <- fixed(50); label("Hepatic plasma flow Q (L/h)") # Methods p. 132: 'Q was equal to 50 liters/h'
+    q_liver <- fixed(50); label("Hepatic plasma flow Q (L/h)") # Methods p. 132: 'Q was equal to 50 liters/h'
     egut <- fixed(0); label("Gut-wall extraction ratio, 1 - Fgut (fraction)") # Methods p. 132: 'Fgut was arbitrarily fixed to unity'
 
     etalka ~ 0.2231 # Table 2, NFV 'CVKa (%)' 50: log(1 + 0.50^2)
@@ -61,8 +59,8 @@ Pfister_2003_nelfinavir <- function() {
     vc <- exp(lvc + etalvc)
 
     # Well-stirred liver (Methods p. 132)
-    cl <- fq * clint / (fq + clint)
-    fhep <- fq / (fq + clint)
+    cl <- q_liver * clint / (q_liver + clint)
+    fhep <- q_liver / (q_liver + clint)
     fgut <- 1 - egut
     kel <- cl / vc
 

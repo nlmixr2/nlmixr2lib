@@ -293,11 +293,14 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     "k_fac",
     "lig_fac",
     "k_m1p0_tcr_nonsignal",
-    "k_m1p1_tcr_nonsignal"
+    "k_m1p1_tcr_nonsignal",
+    "unit_cell",
+    "unit_day",
+    "n_generations_tcr"
   )
 
   units <- list(
-    time = "day",
+    time = "unit_day",
     dosing = "nmol",
     concentration = "nmol/L"
   )
@@ -346,11 +349,11 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
 
     # ---- parameters (Supplementary Material 2, Parameters sheet), converted to day / L / dm^2 / nmol ----
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment; estimated (1/day)")  # ESM 2 Parameters (k_cell_clear = 0.1 1/day)
-    cell <- fixed(1); label("unit parameter for calculation (cell)")  # ESM 2 Parameters (cell = 1 cell)
-    day <- fixed(1); label("unit parameter for calculation (day)")  # ESM 2 Parameters (day = 1 day)
+    unit_cell <- fixed(1); label("unit parameter for calculation (cell)")  # ESM 2 Parameters (cell = 1 cell)
+    unit_day <- fixed(1); label("unit parameter for calculation (day)")  # ESM 2 Parameters (day = 1 day)
     vol_cell <- fixed(2.52731128244685e-12); label("Average volume of cancer cell Volume of a cancer cell calculated based on can... (L/cell)")  # ESM 2 Parameters (vol_cell = 2527.31128244685 micrometer^3/cell)
     vol_tcell <- fixed(1.75015709799539e-13); label("Average volume of T cells Volume of a T cell calculated based on the average ... (L/cell)")  # ESM 2 Parameters (vol_Tcell = 175.015709799539 micrometer^3/cell)
-    ve_t <- fixed(0.75); label("Void fraction of the tumor; Zhang 2010, PMID: 20713014 (fraction)")  # ESM 2 Parameters (Ve_T = 0.75 dimensionless)
+    void_frac_tumor <- fixed(0.75); label("Void fraction of the tumor; Zhang 2010, PMID: 20713014 (fraction)")  # ESM 2 Parameters (Ve_T = 0.75 dimensionless)
     k_c1_growth <- fixed(0.007); label("Cancer cell growth rate; Usuda 1994, PMID: 7922975 (1/day)")  # ESM 2 Parameters (k_C1_growth = 0.007 1/day)
     c_max <- fixed(1.5e+11); label("Cancer cell capacity estimated (cell)")  # ESM 2 Parameters (C_max = 1.5e+11 cell)
     k_c1_death <- fixed(1e-04); label("Cancer cell death rate from innate immune cells; Palsson 2013, PMID: 24074340 (1/day)")  # ESM 2 Parameters (k_C1_death = 1e-04 1/day)
@@ -377,7 +380,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     k_il2_sec <- fixed(0.00072); label("rate of IL2 secretion from T cells (Han 2012, PMID: 22160692; Thurley 2015, P... (nmol/(cell*day))")  # ESM 2 Parameters (k_IL2_sec = 3e-05 nanomole/cell/hour)
     il2_50 <- fixed(0.32); label("T cell activation half-maximal IL2 concentration (Marchingo 2014, PMID: 25430... (nM)")  # ESM 2 Parameters (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(0.32); label("Treg activation half-maximal IL2 concentration (Wang and Smith 1987, PMID: 31... (nM)")  # ESM 2 Parameters (IL2_50_Treg = 0.32 nanomolarity)
-    n0 <- fixed(2); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014, PM... (unitless)")  # ESM 2 Parameters (N0 = 2 dimensionless)
+    n_generations_tcr <- fixed(2); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014, PM... (unitless)")  # ESM 2 Parameters (N0 = 2 dimensionless)
     n_costim <- fixed(3); label("numer of activated T cell generation by co-stimulatory signaling only (Marchi... (unitless)")  # ESM 2 Parameters (N_costim = 3 dimensionless)
     n_il2_cd8 <- fixed(11); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PM... (unitless)")  # ESM 2 Parameters (N_IL2_CD8 = 11 dimensionless)
     n_il2_cd4 <- fixed(8); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PM... (unitless)")  # ESM 2 Parameters (N_IL2_CD4 = 8 dimensionless)
@@ -399,7 +402,7 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     k_nt1_pro <- fixed(3.2e+08); label("rate of nT1 proliferation; Braber 2012, PMID: 22365666 (cell/day)")  # ESM 2 Parameters (k_nT1_pro = 3.2e+08 cell/day)
     km_nt1_pro <- fixed(1e+09); label("half-maximal peripheral proliferation of of nT1; Braber 2012, PMID: 22365666 (cell)")  # ESM 2 Parameters (K_nT1_pro = 1e+09 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death; Braber 2012, PMID: 22365666 (1/day)")  # ESM 2 Parameters (k_nT1_death = 0.002 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells; estimated (1/day)")  # ESM 2 Parameters (k_T1 = 0.1 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells; estimated (1/day)")  # ESM 2 Parameters (k_T1 = 0.1 1/day)
     k_c_t1 <- fixed(0.9); label("Rate of cancer cell death by T cells; Robertson-Tessi 2012, PMID: 22051568 (1/day)")  # ESM 2 Parameters (k_C_T1 = 0.9 1/day)
     k_ifng_tsec <- fixed(4e-13); label("rate of IFNg secretion from CD8 T cells (Autenshlyus 2021, PMID: 34059727; Bo... (nmol/(cell*day))")  # ESM 2 Parameters (k_IFNg_Tsec = 4e-13 nanomole/cell/day)
     k_t_c <- fixed(1.2); label("Dependence of Teff killing rate on Teff/C ratio (Robertson-Tessi 2012, PMID: ... (unitless)")  # ESM 2 Parameters (K_T_C = 1.2 dimensionless)
@@ -799,16 +802,16 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     x_nonsyn_APC_LN_PDL1_aPDL1RoRo_PDL1 <- 0   # no reaction forms this species in the export
     x_nonsyn_APC_LN_PDL1_aPDL1RmRo_PDL1 <- 0   # no reaction forms this species in the export
     x_nonsyn_APC_LN_PDL1_aPDL1RmRm_PDL1 <- 0   # no reaction forms this species in the export
-    k_C1_therapy <- 0/day   # ESM 2 Rules (k_C1_therapy)
+    k_C1_therapy <- 0/unit_day   # ESM 2 Rules (k_C1_therapy)
     v6 <- kin_naive_t0_thymus/div_t0   # R6 Thymic output of naive T cell to blood
     v32 <- kin_naive_t1_thymus/div_t1   # R32 Thymic output of naive T cell to blood
-    C_total <- 0 * cell + x_V_T_C1   # ESM 2 Rules (C_total)
-    T_total <- 0 * cell + x_V_T_T0 + x_V_T_T1 + x_V_T_Th   # ESM 2 Rules (T_total)
-    T_LN_total <- 0 * cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # ESM 2 Rules (T_total_LN)
+    C_total <- 0 * unit_cell + x_V_T_C1   # ESM 2 Rules (C_total)
+    T_total <- 0 * unit_cell + x_V_T_T0 + x_V_T_T1 + x_V_T_Th   # ESM 2 Rules (T_total)
+    T_LN_total <- 0 * unit_cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # ESM 2 Rules (T_total_LN)
     Tregs_ <- x_V_T_T0   # ESM 2 Rules (Tregs_)
-    H_APC <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT0 * n_t0_clones + cell)   # ESM 2 Rules (H_APC)
-    H_mAPC <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT1 * n_t1_clones + cell)   # ESM 2 Rules (H_mAPC)
-    H_APCh <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT0 * n_t1_clones + cell)   # ESM 2 Rules (H_APCh)
+    H_APC <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT0 * n_t0_clones + unit_cell)   # ESM 2 Rules (H_APC)
+    H_mAPC <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT1 * n_t1_clones + unit_cell)   # ESM 2 Rules (H_mAPC)
+    H_APCh <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT0 * n_t1_clones + unit_cell)   # ESM 2 Rules (H_APCh)
     pTCR_p0_MHC_total <- k_m1p0_tcr_off/(k_m1p0_tcr_off + k_m1p0_tcr_nonsignal) * (k_m1p0_tcr_p/(k_m1p0_tcr_off + k_m1p0_tcr_p))^n_m1p0_tcr * 0.5 * (x_A_s_M1p0/n_t0_clones + tcr_p0_total + k_m1p0_tcr_off/k_m1p0_tcr_on - tcr_p0_total * sqrt(((x_A_s_M1p0/n_t0_clones + tcr_p0_total + k_m1p0_tcr_off/k_m1p0_tcr_on)/tcr_p0_total)^2 - 4 * x_A_s_M1p0/n_t0_clones/tcr_p0_total))   # ESM 2 Rules (pTCR_p0_MHC_tot)
     pTCR_p1_MHC_total <- k_m1p1_tcr_off/(k_m1p1_tcr_off + k_m1p1_tcr_nonsignal) * (k_m1p1_tcr_p/(k_m1p1_tcr_off + k_m1p1_tcr_p))^n_m1p1_tcr * 0.5 * (x_A_s_M1p1/n_t1_clones + tcr_p1_total + k_m1p1_tcr_off/k_m1p1_tcr_on - tcr_p1_total * sqrt(((x_A_s_M1p1/n_t1_clones + tcr_p1_total + k_m1p1_tcr_off/k_m1p1_tcr_on)/tcr_p1_total)^2 - 4 * x_A_s_M1p1/n_t1_clones/tcr_p1_total))   # ESM 2 Rules (pTCR_p1_MHC_tot)
     x_syn_T_C1_PDL1_total <- x_syn_T_C1_PDL1 + x_syn_T_C1_PD1_PDL1 + x_syn_T_C1_PDL1_aPDL1 + 2 * x_syn_T_C1_PDL1_aPDL1_PDL1 + x_syn_T_C1_PDL1_CD80 + x_syn_T_C1_PDL1_CD80_CD28 + x_syn_T_C1_PDL1_CD80_CTLA4   # ESM 2 Rules (syn_T_C1.PDL1_total)
@@ -1159,15 +1162,15 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v496 <- (kon_cd80_pdl1 * x_syn_M_C_CD80m * x_syn_M_C_PDL1 * vol_syn_m_c)/avogadro_per_nmol - koff_cd80_pdl1 * x_syn_M_C_PDL1_CD80 * vol_syn_m_c   # R496 binding and unbinding of CD80 and PDL1 in synapse
     H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total + p0_50)   # ESM 2 Rules (H_P0)
     H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total + p1_50)   # ESM 2 Rules (H_P1)
-    N_aTh <- n0 + n_costim * H_CD28_APC + n_il2_cd4 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # ESM 2 Rules (N_aTh)
+    N_aTh <- n_generations_tcr + n_costim * H_CD28_APC + n_il2_cd4 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # ESM 2 Rules (N_aTh)
     H_Mac_C <- 1 - (1 - H_SIRPa) * (1 - H_PD1_M)   # ESM 2 Rules (H_Mac_C)
-    vol_V_T <- (((x_V_T_C_x + C_total) * vol_cell + (x_V_T_T1_exh + x_V_T_Th_exh + T_total) * vol_tcell)/ve_t + M_total * vol_mcell/ve_t)   # ESM 2 Rules (V_T)
-    N_aT <- n0 + n_costim * H_CD28_APC + n_il2_cd8 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # ESM 2 Rules (N_aT)
-    N_aT0 <- n0 + n_costim * H_CD28_APC + n_il2_cd4 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # ESM 2 Rules (N_aT0)
+    vol_V_T <- (((x_V_T_C_x + C_total) * vol_cell + (x_V_T_T1_exh + x_V_T_Th_exh + T_total) * vol_tcell)/void_frac_tumor + M_total * vol_mcell/void_frac_tumor)   # ESM 2 Rules (V_T)
+    N_aT <- n_generations_tcr + n_costim * H_CD28_APC + n_il2_cd8 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # ESM 2 Rules (N_aT)
+    N_aT0 <- n_generations_tcr + n_costim * H_CD28_APC + n_il2_cd4 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # ESM 2 Rules (N_aT0)
     v4 <- k_c1_growth * x_V_T_C1 * (1 - C_total/c_max)   # R4 Cancer cell growth
     v24 <- k_cell_clear * x_V_T_T0 * (kc_rec/(C_total^2 + kc_rec))   # R24 T cell clearance upon antigen clearance
     v50 <- k_cell_clear * x_V_T_T1 * (kc_rec/(C_total^2 + kc_rec))   # R50 T cell clearance upon antigen clearance
-    v52 <- k_t1 * x_V_T_T1 * C_total/(C_total + x_V_T_T1 + cell) * H_PD1_C1   # R52 T cell death from cancer
+    v52 <- kdeath_tcell_exhaustion * x_V_T_T1 * C_total/(C_total + x_V_T_T1 + unit_cell) * H_PD1_C1   # R52 T cell death from cancer
     v353 <- k_in_pdl1 * (c1_pdl1_base/a_cancer_cell - x_syn_T_C1_PDL1_total) * vol_syn_t_c1   # R353 Translocation of PDL1 between cell surface and cytoplasm
     v354 <- k_in_pdl1 * (c1_pdl1_base/a_cancer_cell * r_pdl2c1 - x_syn_T_C1_PDL2_total) * vol_syn_t_c1   # R354 Translocation of PDL2 between cell surface and cytoplasm
     v417 <- k_in_pdl1 * (apc_pdl1_base/a_cancer_cell - x_syn_T_APC_PDL1_total) * vol_syn_t_apc   # R417 Translocation of PDL1 between cell surface and cytoplasm
@@ -1252,10 +1255,10 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     H_IL12 <- x_V_T_IL12/(il12_50 + x_V_T_IL12)   # ESM 2 Rules (H_IL12)
     v70 <- k_xp0_deg * x_V_T_P0 * vol_V_T   # R70 Free antigen degradation
     v71 <- k_p0_up * x_V_T_APC * x_V_T_P0 * vol_V_T   # R71 Antigen uptake by mature antigen presenting cells
-    v72 <- k_p0_up * cell * x_V_T_P0 * vol_v_e   # R72 Antigen uptake by mature antigen presenting cells
+    v72 <- k_p0_up * unit_cell * x_V_T_P0 * vol_v_e   # R72 Antigen uptake by mature antigen presenting cells
     v80 <- k_xp1_deg * x_V_T_P1 * vol_V_T   # R80 Free antigen degradation
     v81 <- k_p1_up * x_V_T_APC * x_V_T_P1 * vol_V_T   # R81 Antigen uptake by mature antigen presenting cells
-    v82 <- k_p1_up * cell * x_V_T_P1 * vol_v_e   # R82 Antigen uptake by mature antigen presenting cells
+    v82 <- k_p1_up * unit_cell * x_V_T_P1 * vol_v_e   # R82 Antigen uptake by mature antigen presenting cells
     v95 <- q_T_aPDL1 * (x_V_C_aPDL1cc/f_volume_available_c_apdl1 - x_V_T_aPDL1cc/f_volume_available_t_apdl1)   # R95 aPDL1_cc diffusive transport to tumor compartment
     v96 <- q_T_aPDL1 * (x_V_C_aPDL1co/f_volume_available_c_apdl1 - x_V_T_aPDL1co/f_volume_available_t_apdl1)   # R96 aPDL1_co diffusive transport to tumor compartment
     v97 <- q_T_aPDL1 * (x_V_C_aPDL1c/f_volume_available_c_apdl1 - x_V_T_aPDL1c/f_volume_available_t_apdl1)   # R97 aPDL1_c diffusive transport to tumor compartment
@@ -1355,14 +1358,14 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     v491 <- 2 * kon_pd1_apd1 * (x_syn_M_C_PD1 * x_V_T_aPD1/f_volume_available_t_apd1) * vol_syn_m_c - koff_pd1_apd1 * x_syn_M_C_PD1_aPD1 * vol_syn_m_c   # R491 binding and unbinding of PD1 to aPD1 on macrophage surface in synapse
     v493 <- 2 * kon_pdl1_apdl1 * (x_syn_M_C_PDL1 * x_V_T_aPDL1/f_volume_available_t_apdl1) * vol_syn_m_c - koff_pdl1_apdl1 * x_syn_M_C_PDL1_aPDL1 * vol_syn_m_c   # R493 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
     H_MDSC <- 1 - (1 - H_NO) * (1 - H_ArgI_Teff)   # ESM 2 Rules (H_MDSC)
-    v51 <- k_treg * x_V_T_T1 * Tregs_/(x_V_T_T1 + Tregs_ + cell) * H_IL10   # R51 T cell death from Tregs
+    v51 <- k_treg * x_V_T_T1 * Tregs_/(x_V_T_T1 + Tregs_ + unit_cell) * H_IL10   # R51 T cell death from Tregs
     v62 <- k_apc_mat * x_V_T_APC * H_IL12 * (1 - H_IL10)   # R62 APC maturation in the tumour
     v447 <- k_th_treg * x_V_T_Th * H_TGFb * H_ArgI_Treg   # R447 Differentiation between Treg and Th Cells
-    v497 <- k_m1_phago * x_V_T_C1 * x_V_T_Mac_M1/(x_V_T_Mac_M1 + k_mac_c * x_V_T_C1 + cell) * (1 - H_Mac_C) * (1 - H_IL10_phago)   # R497 M1 macrophage-mediated killing of cancer cell
-    R_Tcell <- 0 * cell/day + (k_c1_death + k_C1_therapy) * x_V_T_C1 + k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC) + k_m1_phago * x_V_T_C1 * x_V_T_Mac_M1/(x_V_T_Mac_M1 + k_mac_c * x_V_T_C1 + cell) * (1 - H_Mac_C) * (1 - H_IL10_phago)   # ESM 2 Rules (R_Tcell)
-    v59 <- k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC)   # R59 Cancer cell killing by T cells
-    v69 <- n_t0_clones * (p0_c1 * (k_c1_death + k_C1_therapy) * x_V_T_C1 + p0_c1 * k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC))   # R69 Antigen deposition from dying cancer cells
-    v79 <- n_t1_clones * (p1_c1 * (k_c1_death + k_C1_therapy) * x_V_T_C1 + p1_c1 * k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC))   # R79 Antigen deposition from dying cancer cells
+    v497 <- k_m1_phago * x_V_T_C1 * x_V_T_Mac_M1/(x_V_T_Mac_M1 + k_mac_c * x_V_T_C1 + unit_cell) * (1 - H_Mac_C) * (1 - H_IL10_phago)   # R497 M1 macrophage-mediated killing of cancer cell
+    R_Tcell <- 0 * unit_cell/unit_day + (k_c1_death + k_C1_therapy) * x_V_T_C1 + k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC) + k_m1_phago * x_V_T_C1 * x_V_T_Mac_M1/(x_V_T_Mac_M1 + k_mac_c * x_V_T_C1 + unit_cell) * (1 - H_Mac_C) * (1 - H_IL10_phago)   # ESM 2 Rules (R_Tcell)
+    v59 <- k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC)   # R59 Cancer cell killing by T cells
+    v69 <- n_t0_clones * (p0_c1 * (k_c1_death + k_C1_therapy) * x_V_T_C1 + p0_c1 * k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC))   # R69 Antigen deposition from dying cancer cells
+    v79 <- n_t1_clones * (p1_c1 * (k_c1_death + k_C1_therapy) * x_V_T_C1 + p1_c1 * k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC))   # R79 Antigen deposition from dying cancer cells
 
     # ---------- ODEs (states are AMOUNTS: nmol, molecule = cell, pg, mU*L) ----------
     d/dt(q_V_C_nT0) <- +v6-v10-v12+v13-v14+v15
@@ -1604,8 +1607,8 @@ Ippolito_2024b_pacmilimab_qsp <- function() {
     q_V_P_nT0(0) <- 222413.793103448   # ESM 2 Species (V_P.nT0 = 222413.793103448 cell)
     q_V_P_nT1(0) <- 136486.486486486   # ESM 2 Species (V_P.nT1 = 136486.486486486 cell)
     q_V_T_C1(0) <- 1   # ESM 2 Species (V_T.C1 = 1 cell)
-    q_V_T_P0(0) <- 1e-09*(vol_cell/ve_t)   # ESM 2 Species (V_T.P0 = 1e-18 molarity)
-    q_V_T_P1(0) <- 1e-09*(vol_cell/ve_t)   # ESM 2 Species (V_T.P1 = 1e-18 molarity)
+    q_V_T_P0(0) <- 1e-09*(vol_cell/void_frac_tumor)   # ESM 2 Species (V_T.P0 = 1e-18 molarity)
+    q_V_T_P1(0) <- 1e-09*(vol_cell/void_frac_tumor)   # ESM 2 Species (V_T.P1 = 1e-18 molarity)
     q_V_LN_nT0(0) <- 186.827586206897   # ESM 2 Species (V_LN.nT0 = 186.827586206897 cell)
     q_V_LN_IL2(0) <- 0.00019*v_lymph_node_compartment   # ESM 2 Species (V_LN.IL2 = 0.00019 nanomolarity)
     q_V_LN_nT1(0) <- 136.486486486486   # ESM 2 Species (V_LN.nT1 = 136.486486486486 cell)

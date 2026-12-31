@@ -41,7 +41,7 @@ maximum `Km`). The measured fractional catabolic rate is what is left:
 * Eq. 3: `kcat = kint - krmr = kint - Jmax / (V1 * (Km + Css))`
 
 The model fixes the production rate at its normal steady-state value (Eq. 1
-evaluated at `css`) and lets the recycling rate follow the current plasma
+evaluated at `rbase_igg`) and lets the recycling rate follow the current plasma
 concentration (Eq. 3 with `igg` in place of `Css`):
 
 `d/dt(igg) = Jpro / V1 - (kint - Jmax / (V1 * (Km + igg))) * igg`
@@ -68,11 +68,11 @@ mod$meta$dosing
 
 | Model line / parameter | Value | Source |
 |---|---|---|
-| `ljmax` | log(147) mg/day/kg | Table 1 'Jmax' (0.98 umol/d/kg); Methods p. 4 |
+| `lvmax_fcrn_recycling` | log(147) mg/day/kg | Table 1 'Jmax' (0.98 umol/d/kg); Methods p. 4 |
 | `lkm` | log(21) mg/mL | Table 1 'Km' (140 umol/L, 21.0 +/- 0.337 mg/mL); Results p. 5 |
 | `kint` | 0.18 1/day | Table 1 'kint' (0.180); Methods p. 4 |
 | `lvc` | log(42) mL/kg | Table 1 'V1' (42.0); Methods p. 4 |
-| `css` | 12.1 mg/mL | Table 1 'Css' (80.7 umol/L); Results p. 5 |
+| `rbase_igg` | 12.1 mg/mL | Table 1 'Css' (80.7 umol/L); Results p. 5 |
 | `krmr_0 <- jmax/(vc*(km + css))` | | Eq. 2, p. 3 |
 | `kcat_0 <- kint - krmr_0` | | Eq. 3, p. 4 |
 | `jpro_0 <- kcat_0 * vc * css` | | Eq. 1, p. 3 |
@@ -84,8 +84,8 @@ Every term of the ODE must come out in mg/mL/day.
 
 | Symbol | Units |
 |---|---|
-| `igg`, `css`, `km` | mg/mL |
-| `jmax`, `jpro_0`, `jrmr` | mg/day/kg |
+| `igg`, `rbase_igg`, `km` | mg/mL |
+| `vmax_fcrn_recycling`, `jpro_0`, `jrmr` | mg/day/kg |
 | `vc` (V1) | mL/kg |
 | `kint`, `krmr`, `kcat` | 1/day |
 | `jmax / (vc * (km + igg))` | (mg/day/kg) / ((mL/kg) * (mg/mL)) = 1/day |
@@ -99,7 +99,7 @@ compartment) is a concentration increment: a dose of `D` mg/kg is entered as
 ## Parameter table: paper versus file
 
 ```{r param-table}
-paper <- c(ljmax = 147, lkm = 21.0, kint = 0.180, lvc = 42.0, css = 12.1)
+paper <- c(lvmax_fcrn_recycling = 147, lkm = 21.0, kint = 0.180, lvc = 42.0, rbase_igg = 12.1)
 ini_df <- mod$iniDf
 ini_df <- ini_df[!is.na(ini_df$ntheta), ]
 file_val <- setNames(ini_df$est, ini_df$name)
@@ -115,7 +115,7 @@ stopifnot(isTRUE(all.equal(param_tab$file, param_tab$paper, tolerance = 1e-12)))
 
 # Steady-state check
 
-Started at `css`, the model must stay there indefinitely. Both sides use the
+Started at `rbase_igg`, the model must stay there indefinitely. Both sides use the
 same parameters, so the only difference is solver error and the bound is tight.
 
 ```{r steady-state}
@@ -154,7 +154,7 @@ derived_normal <- data.frame(
     s0$kcat_0,
     s0$krmr_0,
     12.1 / (s0$km + 12.1),
-    s0$jmax / s0$km,
+    s0$vmax_fcrn_recycling / s0$km,
     s0$jrmr,
     s0$jrmr / 150,
     s0$jpro_0,
@@ -183,11 +183,11 @@ stopifnot(abs(100 * (s0$kcat_0 - 0.067) / 0.067 - 10) < 2)
 The paper attributes the IgG hypercatabolism of myotonic dystrophy to a lower
 FcRn affinity for IgG: `Km` rises to 533 umol/L (80.0 mg/mL) with `Jmax`,
 `kint` and `V1` unchanged, and the DM steady state is `Css` = 7.5 mg/mL
-(Table 1 'DM IgG' column, p. 18). Setting `lkm` and `css` accordingly gives the
+(Table 1 'DM IgG' column, p. 18). Setting `lkm` and `rbase_igg` accordingly gives the
 DM column.
 
 ```{r table1-dm}
-dm <- as.data.frame(rxSolve(mod, et(0:5), params = c(lkm = log(80), css = 7.5)))[1, ]
+dm <- as.data.frame(rxSolve(mod, et(0:5), params = c(lkm = log(80), rbase_igg = 7.5)))[1, ]
 derived_dm <- data.frame(
   quantity = c(
     "kcat at Css (1/day)",
@@ -198,7 +198,7 @@ derived_dm <- data.frame(
     "Jpro at Css (umol/day/kg)"
   ),
   paper = c(0.140, 0.040, 0.0857, 1.84, 44.1, 0.294),
-  model = c(dm$kcat_0, dm$krmr_0, 7.5 / (dm$km + 7.5), dm$jmax / dm$km, dm$jpro_0, dm$jpro_0 / 150)
+  model = c(dm$kcat_0, dm$krmr_0, 7.5 / (dm$km + 7.5), dm$vmax_fcrn_recycling / dm$km, dm$jpro_0, dm$jpro_0 / 150)
 )
 derived_dm$pct_diff <- 100 * (derived_dm$model - derived_dm$paper) / derived_dm$paper
 knitr::kable(derived_dm, digits = 4)
@@ -228,18 +228,18 @@ normal-IgG column.
 
 Fig. 2 shows the fitted Eq. 3 over 0-100 mg/mL with its asymptote at `kint`.
 Each point on the curve is the steady state the model holds when started at
-that `css`.
+that `rbase_igg`.
 
 ```{r fig2}
 css_grid <- c(0.5, 1, 2, 5, seq(10, 100, by = 5))
 fig2 <- do.call(rbind, lapply(css_grid, function(cc) {
-  o <- as.data.frame(rxSolve(mod, et(0), params = c(css = cc)))
-  data.frame(css = cc, kcat = o$kcat_0)
+  o <- as.data.frame(rxSolve(mod, et(0), params = c(rbase_igg = cc)))
+  data.frame(rbase_igg = cc, kcat = o$kcat_0)
 }))
-ggplot(fig2, aes(css, kcat)) +
+ggplot(fig2, aes(rbase_igg, kcat)) +
   geom_line() +
   geom_hline(yintercept = 0.18, linetype = "dashed") +
-  geom_point(data = data.frame(css = 12.1, kcat = s0$kcat_0), colour = "red", size = 2) +
+  geom_point(data = data.frame(rbase_igg = 12.1, kcat = s0$kcat_0), colour = "red", size = 2) +
   coord_cartesian(xlim = c(0, 100), ylim = c(0, 0.4)) +
   labs(
     x = "Serum IgG concentration (mg/mL)",
@@ -254,8 +254,8 @@ approaches `kint` = 0.18 1/day as the concentration grows (the 'asymptote'
 of Fig. 2). Eq. 3 gives:
 
 ```{r fig2-check}
-kcat_100 <- fig2$kcat[fig2$css == 100]
-kcat_inf <- as.data.frame(rxSolve(mod, et(0), params = c(css = 1e6)))$kcat_0
+kcat_100 <- fig2$kcat[fig2$rbase_igg == 100]
+kcat_inf <- as.data.frame(rxSolve(mod, et(0), params = c(rbase_igg = 1e6)))$kcat_0
 c(kcat_100 = kcat_100, kcat_inf = kcat_inf)
 stopifnot(abs(kcat_100 - 0.15) < 0.01, abs(kcat_inf - 0.18) < 1e-3)
 ```
@@ -320,9 +320,9 @@ at day 30 in one of `Km`, `Jmax`, `Jpro` or `kint`, to 0.125-, 0.25-, 0.5-, 2-,
 4- or 8-fold its normal value, with production otherwise unchanged.
 
 In this model the production rate is not a parameter of its own: it is Eq. 1
-evaluated at `css`. A step change with production held fixed therefore needs a
-`css` that, combined with the changed parameter, gives the same `Jpro` as
-before the step. That `css` is the new steady state, found from the model's own
+evaluated at `rbase_igg`. A step change with production held fixed therefore needs a
+`rbase_igg` that, combined with the changed parameter, gives the same `Jpro` as
+before the step. That `rbase_igg` is the new steady state, found from the model's own
 balance `(kint - Jmax / (V1 * (Km + C))) * V1 * C = Jpro`, which has one
 positive root. It and the changed parameter are passed as time-varying columns
 from day 30 on, and the solver then carries IgG from 12.1 mg/mL to the new
@@ -336,9 +336,9 @@ and the time courses are not.
 
 ```{r fig4-sim}
 jpro_normal <- s0$jpro_0
-new_css <- function(jmax = 147, km = 21, kint = 0.18, vc = 42, jpro = jpro_normal) {
+new_css <- function(vmax_fcrn_recycling = 147, km = 21, kint = 0.18, vc = 42, jpro = jpro_normal) {
   uniroot(
-    function(cc) (kint - jmax / (vc * (km + cc))) * vc * cc - jpro,
+    function(cc) (kint - vmax_fcrn_recycling / (vc * (km + cc))) * vc * cc - jpro,
     c(1e-9, 1e5),
     tol = 1e-12
   )$root
@@ -350,7 +350,7 @@ scen$css_new <- mapply(
   function(panel, fold) {
     switch(panel,
       Km = new_css(km = 21 * fold),
-      Jmax = new_css(jmax = 147 * fold),
+      Jmax = new_css(vmax_fcrn_recycling = 147 * fold),
       Jpro = new_css(jpro = jpro_normal * fold),
       kint = new_css(kint = 0.18 * fold)
     )
@@ -367,10 +367,10 @@ fig4_data <- do.call(rbind, lapply(seq_len(nrow(scen)), function(i) {
     id = sc$id,
     time = times,
     evid = 0L,
-    ljmax = log(147 * ifelse(post & sc$panel == "Jmax", sc$fold, 1)),
+    lvmax_fcrn_recycling = log(147 * ifelse(post & sc$panel == "Jmax", sc$fold, 1)),
     lkm = log(21 * ifelse(post & sc$panel == "Km", sc$fold, 1)),
     kint = 0.18 * ifelse(post & sc$panel == "kint", sc$fold, 1),
-    css = ifelse(post, sc$css_new, 12.1)
+    rbase_igg = ifelse(post, sc$css_new, 12.1)
   )
 }))
 fig4_sim <- as.data.frame(rxSolve(mod, fig4_data, covsInterpolation = "locf"))
@@ -458,10 +458,10 @@ stopifnot(all(abs(plat$model_day150 - plat$css_new) / plat$css_new < 0.01))
   Eqs 1-3, without the extravascular compartment (`k12`, `k21`, `V2`) that the
   paper's Fig. 4 simulation used. Steady states and all Table 1 quantities are
   unaffected; time courses after a perturbation are faster than in the paper.
-* **Production is set by `css`.** `Jpro` is computed from Eq. 1 at `css`
-  rather than being a parameter. Changing `ljmax`, `lkm`, `kint` or `lvc`
-  without changing `css` therefore moves `Jpro` so that `css` stays the steady
-  state; a perturbation with production held fixed needs the `css` of the new
+* **Production is set by `rbase_igg`.** `Jpro` is computed from Eq. 1 at `rbase_igg`
+  rather than being a parameter. Changing `lvmax_fcrn_recycling`, `lkm`, `kint` or `lvc`
+  without changing `rbase_igg` therefore moves `Jpro` so that `rbase_igg` stays the steady
+  state; a perturbation with production held fixed needs the `rbase_igg` of the new
   steady state, as in the Fig. 4 section above.
 * **DM column of Table 1.** The published DM `Jrmr` (25.2 mg/d/kg,
   0.168 umol/d/kg) and `Jrmr/Jpro` (0.571) are twice the values that follow

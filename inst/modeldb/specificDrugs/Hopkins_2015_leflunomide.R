@@ -21,7 +21,17 @@ Hopkins_2015_leflunomide <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lh1", "lh2", "lh3", "lh4", "lhran1", "lhran2", "lhran3", "lhran4", "lhran5")
+  paper_specific_parameters <- c(
+    "lhaz_cessation_day_0_50",
+    "lhaz_cessation_day_50_112",
+    "lhaz_cessation_day_112_204",
+    "lhaz_cessation_day_204_plus",
+    "lhran1",
+    "lhran2",
+    "lhran3",
+    "lhran4",
+    "lhran5"
+  )
 
   compartmentData <- list(
     cumhaz = list(
@@ -219,10 +229,10 @@ Hopkins_2015_leflunomide <- function() {
     # source-trace table.
 
     # Cessation hazard h0(t): piecewise-exponential, four time intervals.
-    lh1 <- log(0.00161); label("Log cessation hazard for t < 50 days after leflunomide initiation (1/day)")            # Table 3 covariate-model theta1
-    lh2 <- log(0.00034); label("Log cessation hazard for 50 <= t < 112 days after leflunomide initiation (1/day)")     # Table 3 covariate-model theta2
-    lh3 <- log(0.00151); label("Log cessation hazard for 112 <= t < 204 days after leflunomide initiation (1/day)")    # Table 3 covariate-model theta3
-    lh4 <- log(0.00021); label("Log cessation hazard for t >= 204 days after leflunomide initiation (1/day)")          # Table 3 covariate-model theta4
+    lhaz_cessation_day_0_50 <- log(0.00161); label("Log cessation hazard for t < 50 days after leflunomide initiation (1/day)")            # Table 3 covariate-model theta1
+    lhaz_cessation_day_50_112 <- log(0.00034); label("Log cessation hazard for 50 <= t < 112 days after leflunomide initiation (1/day)")     # Table 3 covariate-model theta2
+    lhaz_cessation_day_112_204 <- log(0.00151); label("Log cessation hazard for 112 <= t < 204 days after leflunomide initiation (1/day)")    # Table 3 covariate-model theta3
+    lhaz_cessation_day_204_plus <- log(0.00021); label("Log cessation hazard for t >= 204 days after leflunomide initiation (1/day)")          # Table 3 covariate-model theta4
 
     # Random-censoring hazard h0ran(t): piecewise-exponential, five time intervals.
     lhran1 <- log(0.00024); label("Log random-censoring hazard for t < 147 days (1/day)")               # Table 3 covariate-model theta5
@@ -252,10 +262,10 @@ Hopkins_2015_leflunomide <- function() {
   })
   model({
     # Back-transformed piecewise cessation hazards (1/day).
-    h1 <- exp(lh1)
-    h2 <- exp(lh2)
-    h3 <- exp(lh3)
-    h4 <- exp(lh4)
+    haz_cessation_day_0_50 <- exp(lhaz_cessation_day_0_50)
+    haz_cessation_day_50_112 <- exp(lhaz_cessation_day_50_112)
+    haz_cessation_day_112_204 <- exp(lhaz_cessation_day_112_204)
+    haz_cessation_day_204_plus <- exp(lhaz_cessation_day_204_plus)
 
     # Back-transformed piecewise random-censoring hazards (1/day).
     hran1 <- exp(lhran1)
@@ -268,9 +278,9 @@ Hopkins_2015_leflunomide <- function() {
     # 50, 112, 204 days (paper Table 3 covariate-model rows). Boundaries
     # follow the paper's "50 <= days < 112" convention (i.e., strict-less
     # comparison so the right-hand endpoint 50 falls in the NEXT interval).
-    h0 <- ifelse(t < 50,  h1,
-          ifelse(t < 112, h2,
-          ifelse(t < 204, h3, h4)))
+    h0 <- ifelse(t < 50,  haz_cessation_day_0_50,
+          ifelse(t < 112, haz_cessation_day_50_112,
+          ifelse(t < 204, haz_cessation_day_112_204, haz_cessation_day_204_plus)))
 
     # CYP1A2 covariate multiplier on the cessation hazard.
     lambda_cyp1a2 <- 1 + cov_cyp1a2_haz * SNP_CYP1A2_RS762551_C_CARRIER

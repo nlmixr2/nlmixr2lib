@@ -116,7 +116,14 @@ Humphries_2021_kanamycin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("henry")
+  paper_specific_parameters <- c(
+    "henry",
+    "f_ventilation_right_top_lobe",
+    "f_ventilation_right_middle_lobe",
+    "f_ventilation_right_lower_lobe",
+    "f_ventilation_left_top_lobe",
+    "f_ventilation_left_lower_lobe"
+  )
 
   ini({
     # All lung-physiology values below are those of the Gaohua 2015 lung
@@ -162,11 +169,11 @@ Humphries_2021_kanamycin <- function() {
     # ratio and then partitioned by lobe (Gaohua 2015 Methods "Ventilation/perfusion
     # distribution").
     vq_ratio <- fixed(1.0);   label("Ventilation/perfusion ratio (unitless)")   # Gaohua 2015 Methods "Ventilation/perfusion distribution" (geometric mean = 1.0)
-    fvrt    <- fixed(0.149); label("Ventilation fraction, right top lobe (fraction)")     # Gaohua 2015 Methods (14.9% RT)
-    fvrm    <- fixed(0.124); label("Ventilation fraction, right middle lobe (fraction)")  # Gaohua 2015 Methods (12.4% RM)
-    fvrl    <- fixed(0.259); label("Ventilation fraction, right lower lobe (fraction)")   # Gaohua 2015 Methods (25.9% RL)
-    fvlt    <- fixed(0.148); label("Ventilation fraction, left top lobe (fraction)")      # Gaohua 2015 Methods (14.8% LT)
-    fvll    <- fixed(0.320); label("Ventilation fraction, left lower lobe (fraction)")    # Gaohua 2015 Methods (32.0% LL)
+    f_ventilation_right_top_lobe    <- fixed(0.149); label("Ventilation fraction, right top lobe (fraction)")     # Gaohua 2015 Methods (14.9% RT)
+    f_ventilation_right_middle_lobe    <- fixed(0.124); label("Ventilation fraction, right middle lobe (fraction)")  # Gaohua 2015 Methods (12.4% RM)
+    f_ventilation_right_lower_lobe    <- fixed(0.259); label("Ventilation fraction, right lower lobe (fraction)")   # Gaohua 2015 Methods (25.9% RL)
+    f_ventilation_left_top_lobe    <- fixed(0.148); label("Ventilation fraction, left top lobe (fraction)")      # Gaohua 2015 Methods (14.8% LT)
+    f_ventilation_left_lower_lobe    <- fixed(0.320); label("Ventilation fraction, left lower lobe (fraction)")    # Gaohua 2015 Methods (32.0% LL)
 
     # Absorption (permeation) surface area: the deep lung is apportioned by
     # relative alveolar volume, the airways are split 50:50 (Methods
@@ -318,11 +325,11 @@ Humphries_2021_kanamycin <- function() {
     qUa <- fq_upper_airway * qc
 
     ventTotal <- vq_ratio * qc
-    ventRt    <- fvrt * ventTotal
-    ventRm    <- fvrm * ventTotal
-    ventRl    <- fvrl * ventTotal
-    ventLt    <- fvlt * ventTotal
-    ventLl    <- fvll * ventTotal
+    ventRt    <- f_ventilation_right_top_lobe * ventTotal
+    ventRm    <- f_ventilation_right_middle_lobe * ventTotal
+    ventRl    <- f_ventilation_right_lower_lobe * ventTotal
+    ventLt    <- f_ventilation_left_top_lobe * ventTotal
+    ventLl    <- f_ventilation_left_lower_lobe * ventTotal
 
     # =============== 4. Compartment concentrations ===============
     Cc   <- central / vc

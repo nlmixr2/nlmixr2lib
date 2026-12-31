@@ -60,7 +60,7 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     "injured_cells"
   )
   paper_specific_parameters <- c(
-    "lkinj",
+    "lk_injured_exit",
     "lres_docetaxel",
     "lw_cisplatin_rel",
     "lw_carboplatin",
@@ -372,7 +372,7 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     label("Amplification of reversible injury Q_rho per delayed bevacizumab concentration (mL/mg)") # Table 3 second 'w bevacizumab,rho' row = 1.39 (RSE 2.23%); code w_bev_rho
 
     # ---- Reversible injury (Equation 2)
-    lkinj <- log(0.0746)
+    lk_injured_exit <- log(0.0746)
     label("Exit rate constant from the reversibly injured pool kkinj (1/day)") # Table 3 kkinj = 0.0746 (RSE 4.89%); code kk_i
     logitfrepair <- logit(0.364)
     label("Fraction of injured cells that repair and return to proliferation p (fraction)") # Table 3 p = 0.364 (RSE 1.98%); code imv_r_perc; logit-normal
@@ -404,7 +404,7 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     etalres_bevacizumab ~ 1.69^2 # Table 3 IIV lambda bevacizumab,rho 1.69 (SD of the random effect)
     etalw_bevacizumab_gamma ~ 0.373^2 # Table 3 IIV w bevacizumab,gamma 0.373 (SD of the random effect)
     etalw_bevacizumab_rho ~ 0.957^2 # Table 3 IIV second w bevacizumab,rho row 0.957 (SD of the random effect)
-    etalkinj ~ 2.31^2 # Table 3 IIV kkinj 2.31 (SD of the random effect)
+    etalk_injured_exit ~ 2.31^2 # Table 3 IIV kkinj 2.31 (SD of the random effect)
     etalogitfrepair ~ 1.37^2 # Table 3 IIV p 1.37 (SD of the random effect) (logit scale)
 
     # ---- Residual error: Monolix 'combined1', y = f + (a + b * f) * e
@@ -479,7 +479,7 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     res_bevacizumab <- exp(lres_bevacizumab + etalres_bevacizumab)
     w_bevacizumab_gamma <- exp(lw_bevacizumab_gamma + etalw_bevacizumab_gamma)
     w_bevacizumab_rho <- exp(lw_bevacizumab_rho + etalw_bevacizumab_rho)
-    kinj <- exp(lkinj + etalkinj)
+    k_injured_exit <- exp(lk_injured_exit + etalk_injured_exit)
     frepair <- expit(logitfrepair + etalogitfrepair)
 
     # 3. Drug concentrations in mg/mL (amount in mg over volume in L * 1000),
@@ -554,19 +554,19 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     v_pos <- max(0, cycling_cells)
     inj_pos <- max(0, injured_cells)
     if (cycling_cells > 0) {
-      dv <- (kgrow_gompertz - kdecay_growth * log(cycling_cells / v0)) * cycling_cells - q_gamma * cycling_cells - q_rho * cycling_cells + kinj * inj_pos * frepair
+      dv <- (kgrow_gompertz - kdecay_growth * log(cycling_cells / v0)) * cycling_cells - q_gamma * cycling_cells - q_rho * cycling_cells + k_injured_exit * inj_pos * frepair
     } else {
-      dv <- kinj * inj_pos * frepair
+      dv <- k_injured_exit * inj_pos * frepair
     }
     if (injured_cells > 0) {
-      dinj <- q_rho * v_pos - kinj * injured_cells - q_gamma * injured_cells
+      dinj <- q_rho * v_pos - k_injured_exit * injured_cells - q_gamma * injured_cells
     } else {
       dinj <- q_rho * v_pos
     }
     if (damaged_cells1 > 0) {
-      dz1 <- q_gamma * v_pos + q_gamma * inj_pos + kinj * inj_pos * (1 - frepair) - damage_transit * damaged_cells1
+      dz1 <- q_gamma * v_pos + q_gamma * inj_pos + k_injured_exit * inj_pos * (1 - frepair) - damage_transit * damaged_cells1
     } else {
-      dz1 <- q_gamma * v_pos + q_gamma * inj_pos + kinj * inj_pos * (1 - frepair)
+      dz1 <- q_gamma * v_pos + q_gamma * inj_pos + k_injured_exit * inj_pos * (1 - frepair)
     }
     if (damaged_cells2 > 0) {
       dz2 <- damage_transit * damaged_cells1 - damage_transit * damaged_cells2

@@ -37,10 +37,7 @@ Aruldhas_2021_R_methadone <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lclf",
-    "lvf"
-  )
+  paper_specific_parameters <- c("lratio_vc_eddp_methadone")
 
   compartmentData <- list(
     depot = list(analyte = "R-methadone", units = "mg", specimen = "administration site", verified = FALSE),
@@ -298,11 +295,11 @@ Aruldhas_2021_R_methadone <- function() {
     lfdepot          <- log(0.718);          label("Oral bioavailability F; common to tablet and suspension formulations (fraction)")             # Aruldhas 2021 Table 2 'F = 0.718 (13.2)' for R-methadone
 
     # ----- R-methadone -> R-EDDP fractional metabolite-formation clearance CLF (dimensionless) -----
-    lclf             <- log(0.217);          label("Typical fraction of R-methadone total apparent clearance CL that becomes R-EDDP metabolite at CYP2B6 activity score 1 and heterozygous rs2246709 (unitless)")  # Aruldhas 2021 Table 2 'CLF = 0.217 (31.9)' for R-methadone; dimensionless fraction of CL per Figure 1 caption and Table 2 note (see implementation notes above)
+    lfm_eddp             <- log(0.217);          label("Typical fraction of R-methadone total apparent clearance CL that becomes R-EDDP metabolite at CYP2B6 activity score 1 and heterozygous rs2246709 (unitless)")  # Aruldhas 2021 Table 2 'CLF = 0.217 (31.9)' for R-methadone; dimensionless fraction of CL per Figure 1 caption and Table 2 note (see implementation notes above)
 
     # ----- Metabolite (R-EDDP) disposition (Aruldhas 2021 Table 2) -----
     lcl_eddp         <- log(25.7);           label("Typical R-EDDP apparent clearance CL3 (L/h)")                                                  # Aruldhas 2021 Table 2 'CL3 (L*h^-1) = 25.7 (37.3)' for R-methadone
-    lvf              <- fixed(log(1));       label("VF scaling factor between R-methadone V2 and R-EDDP V3; V3 = V2 * VF; 1 due to metabolite unidentifiability (unitless)")  # Aruldhas 2021 Table 2 'VF = 1 FIX' and Figure 1 legend
+    lratio_vc_eddp_methadone              <- fixed(log(1));       label("VF scaling factor between R-methadone V2 and R-EDDP V3; V3 = V2 * VF; 1 due to metabolite unidentifiability (unitless)")  # Aruldhas 2021 Table 2 'VF = 1 FIX' and Figure 1 legend
 
     # ----- Allometric exponent (fixed) -----
     cov_wt_cl                      <- fixed(0.75);  label("Allometric WT exponent on R-methadone CL (unitless)")                                    # Aruldhas 2021 Results 'Covariate modeling on R methadone' paragraph 1: "Bodyweight was added allometrically to the clearance of the drug with a fixed exponent of 0.75"; estimating the exponent gave 1.2 but was fixed to 0.75 to avoid small-cohort bias
@@ -312,15 +309,15 @@ Aruldhas_2021_R_methadone <- function() {
     cov_aag_vc                     <- -0.00291;     label("Linear covariate coefficient of AAG concentration (centered at 94.76 ug/mL) on R-methadone V2 (1/(ug/mL))")  # Aruldhas 2021 Table 2 'V2AAG = -0.00291 (31.3)' for R-methadone; V2 = V2_typ * (1 - 0.00291 * (AAG - 94.76))
 
     # ----- Covariate effects on CLF (linear centered-additive multiplicative form) -----
-    cov_cyp2b6_clf                 <- 0.745;        label("Linear covariate coefficient of CYP2B6 activity score on R-methadone CLF; per activity-score unit (unitless)")  # Aruldhas 2021 Table 2 'CLFCYP2B6 = 0.745 (17.4)' for R-methadone; CLF = CLF_typ * (1 + 0.745 * (CYP2B6 - 1))
-    cov_snp_cyp3a4_rs2246709_clf   <- 0.450;        label("Linear covariate coefficient of CYP3A4 rs2246709 active-allele count on R-methadone CLF; per active allele (unitless)")  # Aruldhas 2021 Table 2 'CLFrs2246709 = 0.450 (33.9)' for R-methadone; CLF = CLF_typ * (1 + 0.450 * (rs2246709 - 1))
+    cov_cyp2b6_fm_eddp                 <- 0.745;        label("Linear covariate coefficient of CYP2B6 activity score on R-methadone CLF; per activity-score unit (unitless)")  # Aruldhas 2021 Table 2 'CLFCYP2B6 = 0.745 (17.4)' for R-methadone; CLF = CLF_typ * (1 + 0.745 * (CYP2B6 - 1))
+    cov_snp_cyp3a4_rs2246709_fm_eddp   <- 0.450;        label("Linear covariate coefficient of CYP3A4 rs2246709 active-allele count on R-methadone CLF; per active allele (unitless)")  # Aruldhas 2021 Table 2 'CLFrs2246709 = 0.450 (33.9)' for R-methadone; CLF = CLF_typ * (1 + 0.450 * (rs2246709 - 1))
 
     # ----- Between-subject variability (Aruldhas 2021 Table 2) -----
     # Exact log-normal conversion omega^2 = log(CV^2 + 1).
     etalcl           ~ log(1 + 0.721^2)  # Aruldhas 2021 Table 2 'CL BSV %CV = 72.1' for R-methadone
     etalvc           ~ log(1 + 0.794^2)  # Aruldhas 2021 Table 2 'V2 BSV %CV = 79.4' for R-methadone
     etalvp           ~ log(1 + 0.6223^2)  # Aruldhas 2021 Table 2 'V4 BSV %CV = 62.23' (labelled 'V3' in Table 2, see implementation notes) for R-methadone
-    etalclf          ~ log(1 + 0.65^2)  # Aruldhas 2021 Table 2 'CLF BSV %CV = 65.0' for R-methadone
+    etalfm_eddp          ~ log(1 + 0.65^2)  # Aruldhas 2021 Table 2 'CLF BSV %CV = 65.0' for R-methadone
     etalcl_eddp      ~ log(1 + 0.498^2)  # Aruldhas 2021 Table 2 'CL3 BSV %CV = 49.8' for R-methadone
 
     # ----- Residual error (Aruldhas 2021 Table 2) -----
@@ -360,20 +357,20 @@ Aruldhas_2021_R_methadone <- function() {
     # Fractional metabolite-formation clearance CLF: linear centered-additive
     # effects of the CYP2B6 activity score and the CYP3A4 rs2246709 active-
     # allele count; log-normal BSV.
-    clf     <- exp(lclf + etalclf) *
-               (1 + cov_cyp2b6_clf               * (CYP2B6 - 1)) *
-               (1 + cov_snp_cyp3a4_rs2246709_clf * (SNP_CYP3A4_RS2246709 - 1))
+    fm_eddp     <- exp(lfm_eddp + etalfm_eddp) *
+               (1 + cov_cyp2b6_fm_eddp               * (CYP2B6 - 1)) *
+               (1 + cov_snp_cyp3a4_rs2246709_fm_eddp * (SNP_CYP3A4_RS2246709 - 1))
 
     # Metabolite clearance CL3 (no covariates, log-normal BSV).
     cl_eddp <- exp(lcl_eddp + etalcl_eddp)
 
     # Metabolite central volume V3 = V2 * VF (VF = 1 fixed).
-    vf      <- exp(lvf)
-    vc_eddp <- vc * vf
+    ratio_vc_eddp_methadone      <- exp(lratio_vc_eddp_methadone)
+    vc_eddp <- vc * ratio_vc_eddp_methadone
 
     # Parent-to-metabolite formation clearance (mass / time), derived from
     # the total parent CL and the fractional-formation clearance CLF.
-    cl_met_form <- cl * clf
+    cl_met_form <- cl * fm_eddp
 
     # ----- ODE system -----
     # First-order oral absorption into the parent central compartment.

@@ -24,5 +24,9 @@ former_names:
   now: ktranslation
   models: 4
   step: grandfathered-list
+- name: lktau
+  now: lktranslation
+  models: 1
+  step: short-names
 gloss: mRNA translation rate constant
 section: Parameters shared within one model lineage

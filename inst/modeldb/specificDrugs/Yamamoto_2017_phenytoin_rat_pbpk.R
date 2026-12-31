@@ -68,21 +68,21 @@ Yamamoto_2017_phenytoin_rat_pbpk <- function() {
 
   paper_specific_parameters <- c(
     "permeability_transmembrane",
-    "daq",
+    "diffusivity_aqueous",
     "afin1",
     "afin2",
     "afin3",
     "afout1",
     "afout2",
     "afout3",
-    "phf1",
-    "phf2",
-    "phf3",
-    "phf4",
-    "phf5",
-    "phf6",
-    "phf7",
-    "bf",
+    "sf_ph_brain_ecf_microvasculature",
+    "sf_ph_csf_lateral_ventricle_microvasculature",
+    "sf_ph_csf_third_fourth_ventricle_microvasculature",
+    "sf_ph_brain_ecf_icf",
+    "sf_ph_brain_icf_ecf",
+    "sf_ph_brain_icf_lysosome",
+    "sf_ph_brain_lysosome_icf",
+    "ratio_bound_free_brain_ecf",
     "sa_bcsfb1",
     "sa_bcsfb2"
   )
@@ -112,7 +112,7 @@ Yamamoto_2017_phenytoin_rat_pbpk <- function() {
     # predictions of Eqs. 2 and 1 from logP = 2.5 and molecular weight = 252;
     # the tabulated values are used directly rather than re-deriving them.
     permeability_transmembrane <- fixed(7.7e-3); label("Transmembrane permeability (cm/min)")  # Table 4 transmembrane permeability
-    daq <- fixed(3.6e-4); label("Aqueous diffusivity coefficient (cm^2/min)")  # Table 4 aqueous diffusivity coefficient
+    diffusivity_aqueous <- fixed(3.6e-4); label("Aqueous diffusivity coefficient (cm^2/min)")  # Table 4 aqueous diffusivity coefficient
 
     # Asymmetry factors carry the net effect of active transport. They were
     # back-solved from the measured Kp,uu values with the closed forms of
@@ -131,13 +131,13 @@ Yamamoto_2017_phenytoin_rat_pbpk <- function() {
     # from the Henderson-Hasselbalch equations 10-17. Because brain ECF and
     # all CSF sites share pH 7.3, PHF1 to PHF4 are equal; brain ICF is pH 7.0
     # so PHF5 and PHF6 are equal; lysosomes are pH 5.0.
-    phf1 <- fixed(1); label("pH-dependent factor, brain extracellular fluid to microvasculature (unitless)")  # Table 5 PHF1
-    phf2 <- fixed(1); label("pH-dependent factor, lateral-ventricle CSF to microvasculature (unitless)")  # Table 5 PHF2
-    phf3 <- fixed(1); label("pH-dependent factor, third + fourth ventricle CSF to microvasculature (unitless)")  # Table 5 PHF3
-    phf4 <- fixed(1); label("pH-dependent factor, brain extracellular to intracellular fluid (unitless)")  # Table 5 PHF4
-    phf5 <- fixed(1); label("pH-dependent factor, brain intracellular to extracellular fluid (unitless)")  # Table 5 PHF5
-    phf6 <- fixed(1); label("pH-dependent factor, brain intracellular fluid to lysosome (unitless)")  # Table 5 PHF6
-    phf7 <- fixed(1); label("pH-dependent factor, lysosome to brain intracellular fluid (unitless)")  # Table 5 PHF7
+    sf_ph_brain_ecf_microvasculature <- fixed(1); label("pH-dependent factor, brain extracellular fluid to microvasculature (unitless)")  # Table 5 PHF1
+    sf_ph_csf_lateral_ventricle_microvasculature <- fixed(1); label("pH-dependent factor, lateral-ventricle CSF to microvasculature (unitless)")  # Table 5 PHF2
+    sf_ph_csf_third_fourth_ventricle_microvasculature <- fixed(1); label("pH-dependent factor, third + fourth ventricle CSF to microvasculature (unitless)")  # Table 5 PHF3
+    sf_ph_brain_ecf_icf <- fixed(1); label("pH-dependent factor, brain extracellular to intracellular fluid (unitless)")  # Table 5 PHF4
+    sf_ph_brain_icf_ecf <- fixed(1); label("pH-dependent factor, brain intracellular to extracellular fluid (unitless)")  # Table 5 PHF5
+    sf_ph_brain_icf_lysosome <- fixed(1); label("pH-dependent factor, brain intracellular fluid to lysosome (unitless)")  # Table 5 PHF6
+    sf_ph_brain_lysosome_icf <- fixed(1); label("pH-dependent factor, lysosome to brain intracellular fluid (unitless)")  # Table 5 PHF7
 
     # ---- Brain-tissue binding factor (Table 5) ----
     # Ratio of tissue-bound to unbound drug in the brain extracellular
@@ -145,7 +145,7 @@ Yamamoto_2017_phenytoin_rat_pbpk <- function() {
     # (Supplementary Material S1). It enters only the total-brain output:
     # in the control streams it multiplies and then divides out of every
     # differential equation, so it does not affect the ODE solution.
-    bf <- fixed(8.2); label("Brain-tissue binding factor (unitless)")  # Table 5 BF
+    ratio_bound_free_brain_ecf <- fixed(8.2); label("Brain-tissue binding factor (unitless)")  # Table 5 BF
 
     # ---- Rat CNS physiology (Table 3); identical for all ten drugs ----
     # Table 3 reports volumes in uL; converted to mL to match the mL/min
@@ -196,11 +196,11 @@ Yamamoto_2017_phenytoin_rat_pbpk <- function() {
     # Paracellular: Qp = (Daq / width) * paracellular surface area.
     # Transcellular: Qt = 1/2 * P0 * transcellular surface area, where the
     # factor 1/2 corrects for passage over two membranes rather than one.
-    Qp_BBB    <- (daq / w_bbb) * sa_bbb * f_para_bbb
+    Qp_BBB    <- (diffusivity_aqueous / w_bbb) * sa_bbb * f_para_bbb
     Qt_BBB    <- 0.5 * permeability_transmembrane * sa_bbb * f_trans
-    Qp_BCSFB1 <- (daq / w_bbb) * sa_bcsfb1 * f_para_bcsfb
+    Qp_BCSFB1 <- (diffusivity_aqueous / w_bbb) * sa_bcsfb1 * f_para_bcsfb
     Qt_BCSFB1 <- 0.5 * permeability_transmembrane * sa_bcsfb1 * f_trans
-    Qp_BCSFB2 <- (daq / w_bbb) * sa_bcsfb2 * f_para_bcsfb
+    Qp_BCSFB2 <- (diffusivity_aqueous / w_bbb) * sa_bcsfb2 * f_para_bcsfb
     Qt_BCSFB2 <- 0.5 * permeability_transmembrane * sa_bcsfb2 * f_trans
     Q_BCM     <- permeability_transmembrane * sa_bcm
     Q_LYSO    <- permeability_transmembrane * sa_lyso
@@ -209,11 +209,11 @@ Yamamoto_2017_phenytoin_rat_pbpk <- function() {
     # Active transport enters as an asymmetry factor on the transcellular
     # term only; the pH-dependent factor scales the whole efflux clearance.
     Q_BBB_in     <- Qp_BBB + Qt_BBB * afin1
-    Q_BBB_out    <- (Qp_BBB + Qt_BBB * afout1) * phf1
+    Q_BBB_out    <- (Qp_BBB + Qt_BBB * afout1) * sf_ph_brain_ecf_microvasculature
     Q_BCSFB1_in  <- Qp_BCSFB1 + Qt_BCSFB1 * afin2
-    Q_BCSFB1_out <- (Qp_BCSFB1 + Qt_BCSFB1 * afout2) * phf2
+    Q_BCSFB1_out <- (Qp_BCSFB1 + Qt_BCSFB1 * afout2) * sf_ph_csf_lateral_ventricle_microvasculature
     Q_BCSFB2_in  <- Qp_BCSFB2 + Qt_BCSFB2 * afin3
-    Q_BCSFB2_out <- (Qp_BCSFB2 + Qt_BCSFB2 * afout3) * phf3
+    Q_BCSFB2_out <- (Qp_BCSFB2 + Qt_BCSFB2 * afout3) * sf_ph_csf_third_fourth_ventricle_microvasculature
 
     # ---- 4. Compartment concentrations ----
     C_PL  <- central / vc
@@ -241,11 +241,11 @@ Yamamoto_2017_phenytoin_rat_pbpk <- function() {
       Q_BCSFB2_in * C_MV + Q_BCSFB2_out * C_TFV +
       q_csf * C_SAS
     d/dt(brain_ecf) <- Q_BBB_in * C_MV - Q_BBB_out * C_ECF -
-      Q_BCM * phf4 * C_ECF + Q_BCM * phf5 * C_ICF -
+      Q_BCM * sf_ph_brain_ecf_icf * C_ECF + Q_BCM * sf_ph_brain_icf_ecf * C_ICF -
       q_ecf * C_ECF
-    d/dt(brain_icf) <- Q_BCM * phf4 * C_ECF - Q_BCM * phf5 * C_ICF -
-      Q_LYSO * phf6 * C_ICF + Q_LYSO * phf7 * C_LYS
-    d/dt(brain_lysosome) <- Q_LYSO * phf6 * C_ICF - Q_LYSO * phf7 * C_LYS
+    d/dt(brain_icf) <- Q_BCM * sf_ph_brain_ecf_icf * C_ECF - Q_BCM * sf_ph_brain_icf_ecf * C_ICF -
+      Q_LYSO * sf_ph_brain_icf_lysosome * C_ICF + Q_LYSO * sf_ph_brain_lysosome_icf * C_LYS
+    d/dt(brain_lysosome) <- Q_LYSO * sf_ph_brain_icf_lysosome * C_ICF - Q_LYSO * sf_ph_brain_lysosome_icf * C_LYS
     d/dt(brain_csf_lv) <- Q_BCSFB1_in * C_MV - Q_BCSFB1_out * C_LV +
       q_ecf * C_ECF - q_csf * C_LV
     d/dt(brain_csf_tfv) <- Q_BCSFB2_in * C_MV - Q_BCSFB2_out * C_TFV +
@@ -264,7 +264,7 @@ Yamamoto_2017_phenytoin_rat_pbpk <- function() {
     # Total brain tissue: bound drug in the extracellular space plus the
     # free extracellular, intracellular and lysosomal amounts, over total
     # brain volume (control stream $ERROR, DBR).
-    Cbrain_total <- (brain_ecf * bf + brain_ecf + brain_icf + brain_lysosome) / v_brain
+    Cbrain_total <- (brain_ecf * ratio_bound_free_brain_ecf + brain_ecf + brain_icf + brain_lysosome) / v_brain
     Cc ~ prop(propSd)
   })
 }

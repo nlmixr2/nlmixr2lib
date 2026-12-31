@@ -43,7 +43,7 @@ Bucher_2011_atorvastatin_qsp <- function() {
     "ASL_m0",
     "AS_m0",
     "cyp3a4_rel",
-    "k_cr",
+    "k_hydrolysis_chemical",
     "k_pon_asl",
     "k_pon_oh",
     "kex_as",
@@ -279,7 +279,7 @@ Bucher_2011_atorvastatin_qsp <- function() {
     # --- Lactone hydrolysis (eq 4 in text; first order) ---
     # Chemical (spontaneous) hydrolysis, same constant in medium and cell:
     # SBML medium k 0.005/v_med and cell k 3.55e-5/v_cell both equal 0.0025/min.
-    k_cr <- fixed(0.0025)
+    k_hydrolysis_chemical <- fixed(0.0025)
     label("Chemical (spontaneous) lactone-to-acid hydrolysis rate constant (1/min)") # Table 2 kCR; SBML k_CR_ASL_m 0.005/v_med = k_CR_ASL_c 3.55e-5/v_cell
     # Enzymatic (PON) hydrolysis, intracellular, individual 1 (Table 5, 1e-3/min):
     k_pon_asl <- fixed(0.308)
@@ -358,12 +358,12 @@ Bucher_2011_atorvastatin_qsp <- function() {
     v_ugt <- rmax_ugt_e * AS_c / (km_ugt + AS_c + AS_c * AS_c / ki_ugt)
 
     # Lactone -> acid hydrolysis (chemical in both compartments, PON in cell).
-    v_hyd_asl_c <- (k_cr + k_pon_asl) * ASL_c
-    v_hyd_aslpoh_c <- (k_cr + k_pon_oh) * ASLpOH_c
-    v_hyd_aslooh_c <- (k_cr + k_pon_oh) * ASLoOH_c
-    v_hyd_asl_m <- k_cr * ASL_m
-    v_hyd_aslpoh_m <- k_cr * ASLpOH_m
-    v_hyd_aslooh_m <- k_cr * ASLoOH_m
+    v_hyd_asl_c <- (k_hydrolysis_chemical + k_pon_asl) * ASL_c
+    v_hyd_aslpoh_c <- (k_hydrolysis_chemical + k_pon_oh) * ASLpOH_c
+    v_hyd_aslooh_c <- (k_hydrolysis_chemical + k_pon_oh) * ASLoOH_c
+    v_hyd_asl_m <- k_hydrolysis_chemical * ASL_m
+    v_hyd_aslpoh_m <- k_hydrolysis_chemical * ASLpOH_m
+    v_hyd_aslooh_m <- k_hydrolysis_chemical * ASLoOH_m
 
     # Reversible unspecific binding to intracellular macromolecules (eq 7):
     # r = kdis * ((1 - fu)/fu * c_free - c_bound). Concentration rate, not

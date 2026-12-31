@@ -56,7 +56,7 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     notes = "All 422 serum nimotuzumab concentrations were quantifiable (none below LOQ). Concentrations measured by ELISA capturing nimotuzumab via recombinant EGFR extracellular domain. Covariate search (body weight, height, age, BSA, CrCL, serum creatinine, total kidney volume, total cyst volume, sex, race) found no covariate statistically significant on any PK parameter; the model is therefore reported without covariate effects."
   )
 
-  paper_specific_parameters <- c("lperipheral1_receptor_total", "ls50")
+  paper_specific_parameters <- c("lperipheral1_receptor_total")
 
   ini({
     # Structural PK parameters - Castro-Suarez 2020 Table 2 (final model). Reference body weight 65 kg.
@@ -77,7 +77,7 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     # ksyn = kout * A3(0) = kout so kin and kout share the same value.
     lkout  <- log(1.33e-2); label("First-order degradation rate of mediator, kout; kin = kout x A3(0) = kout (1/h)") # Castro-Suarez 2020 Table 2: kout = 1.33e-2 1/h
     lsmax  <- log(3.18);    label("Maximal stimulation of non-specific CL by mediator, Smax (unitless)")          # Castro-Suarez 2020 Table 2: Smax = 3.18
-    ls50   <- log(8.57);    label("Free nimotuzumab concentration achieving half of Smax, S50 (mg/L)")             # Castro-Suarez 2020 Table 2: S50 = 8.57 mg/L
+    lec50_mediator_synthesis   <- log(8.57);    label("Free nimotuzumab concentration achieving half of Smax, S50 (mg/L)")             # Castro-Suarez 2020 Table 2: S50 = 8.57 mg/L
 
     # Inter-individual variability - statistically significant only on Rtotp and Kout. Exponential
     # (log-normal) IIV. omega^2 = log(CV^2 + 1):
@@ -106,7 +106,7 @@ deCastroSuarez_2020_nimotuzumab <- function() {
     peripheral1_receptor_total <- exp(lperipheral1_receptor_total + etalperipheral1_receptor_total)
     kout  <- exp(lkout  + etalkout)
     smax  <- exp(lsmax)
-    s50   <- exp(ls50)
+    ec50_mediator_synthesis   <- exp(lec50_mediator_synthesis)
 
     # kin from steady-state condition on the mediator (Castro-Suarez 2020 §2.3, equation (3) initial
     # conditions): A3(0) = 1 and dA3/dt = 0 at baseline imply kin = kout * A3(0) = kout.
@@ -146,7 +146,7 @@ deCastroSuarez_2020_nimotuzumab <- function() {
 
     # Mediator (effect): zero-order synthesis kin stimulated by a sigmoid Emax of free central drug
     # (gamma fixed at 1 -> hyperbolic Emax), and first-order degradation by kout.
-    d/dt(effect)      <-  kin * (1 + smax * Cc_unbound / (s50 + Cc_unbound)) - kout * effect
+    d/dt(effect)      <-  kin * (1 + smax * Cc_unbound / (ec50_mediator_synthesis + Cc_unbound)) - kout * effect
 
     # Observation: total nimotuzumab concentration in serum (free + EGFR-bound), measured by the
     # receptor-binding ELISA. Total = ctot1 by construction of the QSS solution.

@@ -115,7 +115,7 @@ that every ODE right-hand side evaluates to `mg/h`.
 | `k_gst` (2-pathway `kGST`) | 4.7427 | 1/h | Figs. 4a, 5 (rounded `4.7` in Abstract, Eq. 3; Table 2 typo `4.5`) |
 | `vmax` (2-site `Vmax1`) | 3.702 | mg/h | Figs. 4b, 6 (rounded `3.7` in Abstract, Eq. 4, Table 2) |
 | `km` (2-site `Km1`) | 0.3018 | mg/L | Figs. 4b, 6 (rounded `0.3` in Eq. 4, Table 2; Abstract unit typo `mg/h`) |
-| `cl2` (2-site `CL2`) | 0.0472 | L/h | Figs. 4b, 6 (rounded `0.047` in Abstract, Eq. 4, Table 2) |
+| `cl_cyp2e1_low_affinity` (2-site `CL2`) | 0.0472 | L/h | Figs. 4b, 6 (rounded `0.047` in Abstract, Eq. 4, Table 2) |
 | `mw` | 129.38 | g/mol | Standard molecular weight of CH2BrCl (Section 5.1 notes ppm conversion) |
 | `molar_vol` | 24450 | mL/mol | Standard ideal-gas molar volume at 25 C, 1 atm (Section 5.1 ppm conversion) |
 | `c_venous`, `c_arterial`, `c_exhaled` | algebraic | mg/L | Appendix Eqs. A.2, A.4, A.5 |
@@ -363,7 +363,7 @@ sens_2site <- compute_sens(
   list(
     Km1 = list(name = "km", is_log = FALSE),
     Vmax1 = list(name = "vmax", is_log = FALSE),
-    CL2 = list(name = "cl2", is_log = FALSE)
+    CL2 = list(name = "cl_cyp2e1_low_affinity", is_log = FALSE)
   ),
   "Two-binding site (Figure 6)"
 )

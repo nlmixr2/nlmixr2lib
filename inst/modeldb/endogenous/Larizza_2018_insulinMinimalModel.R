@@ -104,8 +104,6 @@ Larizza_2018_insulinMinimalModel <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk01")
-
   ini({
     # ================= C-peptide disposition micro rate constants =================
     # Fixed, not estimated: Larizza 2018 approaches 1 and 3 hold k01, k12 and k21 at the
@@ -120,7 +118,7 @@ Larizza_2018_insulinMinimalModel <- function() {
     # Held on the log scale per the canonical micro-constant convention; each is back-
     # transformed in model(). The log() sits inside fixed() so the marked-as-fixed quantity is
     # the linear-scale rate constant the paper reports.
-    lk01 <- fixed(log(0.0607)) ; label("C-peptide irreversible loss rate constant from the central compartment (1/min)") # Table 1 M0 'k01' = 0.061; Supporting Information 2 value 0.0607
+    lkel <- fixed(log(0.0607)) ; label("C-peptide irreversible loss rate constant from the central compartment (1/min)") # Table 1 M0 'k01' = 0.061; Supporting Information 2 value 0.0607
     lk12 <- fixed(log(0.0491)) ; label("C-peptide transfer rate constant from peripheral to central (1/min)") # Table 1 M0 'k12' = 0.049; Supporting Information 2 value 0.0491
     lk21 <- fixed(log(0.0503)) ; label("C-peptide transfer rate constant from central to peripheral (1/min)") # Table 1 M0 'k21' = 0.050; Supporting Information 2 value 0.0503
 
@@ -163,7 +161,7 @@ Larizza_2018_insulinMinimalModel <- function() {
     # between rows, matching the source's own preprocessing.
     linear(GLU)
 
-    k01 <- exp(lk01)
+    kel <- exp(lkel)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
 
@@ -186,7 +184,7 @@ Larizza_2018_insulinMinimalModel <- function() {
     # baseline-subtracted plasma C-peptide, and the zero initial conditions are the basal
     # steady state. Because ISR is already volume-normalised, the central volume V predicted by
     # the companion regression models does not appear here.
-    d/dt(central) <- -(k01 + k21) * central + k12 * peripheral1 + ISR
+    d/dt(central) <- -(kel + k21) * central + k12 * peripheral1 + ISR
     d/dt(peripheral1) <- k21 * central - k12 * peripheral1
     central(0) <- 0
     peripheral1(0) <- 0

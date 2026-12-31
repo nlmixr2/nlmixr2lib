@@ -118,7 +118,6 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     "k_mr_ma",
     "scale_il4_mr_ma_inhibition",
     "k_burst_mi",
-    "sg",
     "scale_ifng_ma_il10_inhibition",
     "k_proliferation_tp",
     "k_tp_t1",
@@ -129,13 +128,11 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     "n_cap",
     "ni_cap",
     "be_max",
-    "sT",
     "k_recruitment_mdc_t_ln",
     "k_priming_mdc_t_ln",
     "k_proliferation_tp_ln",
     "k_tp_ln_tp",
     "scale_dc",
-    "sIDC",
     "k_recruitment_idc",
     "k_idc_mdc",
     "mr_init",
@@ -689,7 +686,7 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     ksyn_ma_il12_lung <- fixed(0.0008); label("Lung IL-12 production rate per activated macrophage (pg/(cell*day))") # Immune.txt 'a8' = 0.0008
     ksyn_mr_il12_lung <- fixed(2.75e-6); label("Lung IL-12 production rate per resting macrophage (pg/(cell*day))") # Immune.txt 'a23' = 2.75e-6
     kdeg_il12l <- fixed(1.188); label("Lung IL-12 degradation rate (1/day)") # Immune.txt 'mu_IL12L' = 1.188
-    sg <- fixed(700.0); label("Maximum innate IFN-gamma production rate (pg/(mL*day))") # Immune.txt 'sg' = 700
+    kprod_max_innate_ifng <- fixed(700.0); label("Maximum innate IFN-gamma production rate (pg/(mL*day))") # Immune.txt 'sg' = 700
     ec50_bact_ifng <- fixed(5.0e3); label("Total bacteria half-saturation constant for innate IFN-gamma production (CFU/mL)") # Immune.txt 'c10' = 5e3
     ec50_il12_lung_ifng <- fixed(50.0); label("Lung IL-12 half-saturation constant for innate IFN-gamma production (pg/mL)") # Immune.txt 's4' = 50
     ksyn_t1_ifng <- fixed(0.02); label("Th1 IFN-gamma production rate (pg/(cell*day))") # Immune.txt 'a5' = 0.02
@@ -734,7 +731,7 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     # --- Lymph node & dendritic cells (Eqs A11-A15) ---
     ksyn_mdc_il12_ln <- fixed(0.0035); label("Lymph-node IL-12 production rate per mature dendritic cell (pg/(cell*day))") # Immune.txt 'd1' = 0.0035
     kdeg_il12ln <- fixed(1.188); label("Lymph-node IL-12 degradation rate (1/day)") # Immune.txt 'mu_IL12LN' = 1.188
-    sT <- fixed(1000.0); label("Naive T-cell source rate in lymph node (cells/(cm^3*day))") # Immune.txt 'sT' = 1000
+    kprod_naive_tcell_lymph_node <- fixed(1000.0); label("Naive T-cell source rate in lymph node (cells/(cm^3*day))") # Immune.txt 'sT' = 1000
     k_recruitment_mdc_t_ln <- fixed(0.1); label("Naive T-cell recruitment rate by mature dendritic cells (1/day)") # Immune.txt 'd2' = 0.1
     k_naive_t_lymph_node_out <- fixed(0.1); label("Naive T-cell efflux rate from lymph node (1/day)") # Immune.txt 'lambda1' = 0.1
     kdeath_tln <- fixed(0.002); label("Naive T-cell death rate in lymph node (1/day)") # Immune.txt 'mu_T' = 0.002
@@ -745,7 +742,7 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     scale_dc <- fixed(1.0); label("Dendritic cell lung-to-lymph-node scaling factor (unitless)") # Immune.txt 'scale' = 1.0 (phi in Eq A14)
     kdeath_mdc <- fixed(0.02); label("Mature dendritic cell death rate (1/day)") # Immune.txt 'mu_MDC' = 0.02
     kkill_b_ex_idc <- fixed(1.0e-5); label("Extracellular bacterial uptake rate per immature dendritic cell (mL/(cell*day))") # Table T1 & Immune.txt 'd12' = 1e-5
-    sIDC <- fixed(500.0); label("Immature dendritic cell source rate in lung (cells/(cm^3*day))") # Immune.txt 'sIDC' = 500
+    kprod_idc_lung <- fixed(500.0); label("Immature dendritic cell source rate in lung (cells/(cm^3*day))") # Immune.txt 'sIDC' = 500
     k_recruitment_idc <- fixed(0.02); label("Maximum immature dendritic cell recruitment rate (1/day)") # Immune.txt 'd8' = 0.02
     ec50_recruitment_idc <- fixed(1.5e5); label("Extracellular bacteria half-saturation constant for IDC recruitment (CFU/mL)") # Immune.txt 'd9' = 1.5e5
     k_idc_mdc <- fixed(0.2); label("Maximum immature dendritic cell maturation rate (1/day)") # Immune.txt 'd10' = 0.2
@@ -1129,7 +1126,7 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
       ksyn_t1_il10 * t1_v + ksyn_t2_il10 * t2_v + ksyn_tp_il10 * tp_v + ksyn_mi_il10 * mi_total - kdeg_il10 * il10_v
     d/dt(il12_lung) <- ksyn_ma_il12_lung * ma_total + ksyn_mr_il12_lung * mr_total - kdeg_il12l * il12l_v
     d/dt(il4) <- ksyn_tp_il4 * tp_v + ksyn_t2_il4 * t2_v - kdeg_il4 * il4_v
-    d/dt(ifng) <- sg * b_all / (b_all + ec50_bact_ifng) * il12l_v / (il12l_v + ec50_il12_lung_ifng) +
+    d/dt(ifng) <- kprod_max_innate_ifng * b_all / (b_all + ec50_bact_ifng) * il12l_v / (il12l_v + ec50_il12_lung_ifng) +
       ksyn_t1_ifng * t1_v * ma_total / (ma_total + ec50_ma_t1_ifng) - kdeg_ifn * ifn_v
 
     # Lung T cells (Eqs A8-A10)
@@ -1143,10 +1140,10 @@ Fors_2020_rifampicin_isoniazid_pyrazinamide_ethambutol_qsp <- function() {
     # Lymph node & dendritic cells (Eqs A11-A15)
     be_ex_all <- b1_total + b3_total
     d/dt(il12_ln) <- ksyn_mdc_il12_ln * mdc_v - kdeg_il12ln * il12ln_v
-    d/dt(t_ln) <- sT + k_recruitment_mdc_t_ln * mdc_v - k_naive_t_lymph_node_out * tln_v - k_priming_mdc_t_ln * tln_v * mdc_v - kdeath_tln * tln_v
+    d/dt(t_ln) <- kprod_naive_tcell_lymph_node + k_recruitment_mdc_t_ln * mdc_v - k_naive_t_lymph_node_out * tln_v - k_priming_mdc_t_ln * tln_v * mdc_v - kdeath_tln * tln_v
     d/dt(tp_ln) <- k_priming_mdc_t_ln * tln_v * mdc_v + k_proliferation_tp_ln * tpln_v * (1.0 - tpln_v / popmax_tp_ln) - k_tp_ln_tp * tpln_v
     d/dt(mdc) <- scale_dc * k_idc_mdc * idc_v * be_ex_all / (be_ex_all + ec50_b_ex_idc_mdc) - kdeath_mdc * mdc_v
-    d/dt(idc) <- sIDC + k_recruitment_idc * idc_v * be_ex_all / (be_ex_all + ec50_recruitment_idc) -
+    d/dt(idc) <- kprod_idc_lung + k_recruitment_idc * idc_v * be_ex_all / (be_ex_all + ec50_recruitment_idc) -
       k_idc_mdc * idc_v * be_ex_all / (be_ex_all + ec50_b_ex_idc_mdc) - kdeath_idc * idc_v
 
     # =========================================================================

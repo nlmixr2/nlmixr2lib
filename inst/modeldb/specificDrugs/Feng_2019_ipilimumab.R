@@ -72,8 +72,8 @@ Feng_2019_ipilimumab <- function() {
     "ltb0_inter",
     "ltg_inter",
     "lts_inter",
-    "tp1",
-    "tp2"
+    "ratio_fast_growth_no_growth",
+    "ratio_intermediate_growth_no_growth"
   )
 
   ini({
@@ -118,8 +118,8 @@ Feng_2019_ipilimumab <- function() {
     # parameters of the published model and are carried here so a user can
     # draw the latent class. model() exposes them as p_fast / p_nogrow /
     # p_inter.
-    tp1 <- 1.20  ; label("Mixture proportion parameter TP1; fast-growth class weight (unitless)")   # Feng 2019 Table 2: TP1 = 1.20 (95% CI 0.719-1.67)
-    tp2 <- 0.878 ; label("Mixture proportion parameter TP2; intermediate class weight (unitless)")  # Feng 2019 Table 2: TP2 = 0.878 (95% CI 0.456-1.30)
+    ratio_fast_growth_no_growth <- 1.20  ; label("Mixture proportion parameter TP1; fast-growth class weight (unitless)")   # Feng 2019 Table 2: TP1 = 1.20 (95% CI 0.719-1.67)
+    ratio_intermediate_growth_no_growth <- 0.878 ; label("Mixture proportion parameter TP2; intermediate class weight (unitless)")  # Feng 2019 Table 2: TP2 = 0.878 (95% CI 0.456-1.30)
 
     # ---------------------------------------------------------------------
     # Covariate effects, Feng 2019 Table 2 footnote f:
@@ -201,9 +201,9 @@ Feng_2019_ipilimumab <- function() {
     # Carried as derived quantities so the TP1 / TP2 estimates stay attached
     # to the model; they do not feed the tumor-burden prediction, which uses
     # the user-supplied class indicators instead.
-    p_fast   <- tp1 / (1 + tp1 + tp2)
-    p_nogrow <- 1   / (1 + tp1 + tp2)
-    p_inter  <- tp2 / (1 + tp1 + tp2)
+    p_fast   <- ratio_fast_growth_no_growth / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth)
+    p_nogrow <- 1   / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth)
+    p_inter  <- ratio_intermediate_growth_no_growth / (1 + ratio_fast_growth_no_growth + ratio_intermediate_growth_no_growth)
 
     # Subpopulation-specific typical values. Exactly one of the three gates
     # is 1 for any given subject, so each of these selects a single anchor.

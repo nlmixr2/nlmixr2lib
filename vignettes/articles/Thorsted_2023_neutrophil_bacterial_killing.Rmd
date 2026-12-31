@@ -425,7 +425,7 @@ this rate implies at the "critical neutrophil concentration" range of 0.3 and
 ```{r closed-form}
 p_v <- with(as.list(ui_vitro$theta), list(
   kgrowth = exp(lkgrow), kdeath = exp(lkdeath), knmax = exp(lkn_max),
-  n50 = exp(ln50_phag), pn50 = exp(lpn50), kgrow_lag = exp(lkgrow_lag)))
+  n50 = exp(ln50_phag), ic50_phagocytosed_per_neutrophil = exp(lic50_phagocytosed_per_neutrophil), kgrow_lag = exp(lkgrow_lag)))
 p_m <- with(as.list(ui_mouse$theta), list(
   kgrowth = exp(lkgrow), kdeath = exp(lkdeath), knmax = exp(lkn_max),
   n50 = exp(ln50_phag), kmkill = exp(lkm_kill), kmloss = exp(lkm_loss)))
@@ -444,7 +444,7 @@ cf <- tibble::tribble(
   "kN,max half-life in vivo (h)", 0.845, log(2) / p_m$knmax,
   "kM,kill half-life, immune-competent (h)", 2.42, log(2) / p_m$kmkill,
   "kM,loss half-life (h)", 62, log(2) / p_m$kmloss,
-  "Rate reduction at 50 CFU per neutrophil (%)", 94, 100 * 50 / (50 + p_v$pn50)
+  "Rate reduction at 50 CFU per neutrophil (%)", 94, 100 * 50 / (50 + p_v$ic50_phagocytosed_per_neutrophil)
 ) |>
   mutate(pct_diff = 100 * (model - published) / published)
 cf |>

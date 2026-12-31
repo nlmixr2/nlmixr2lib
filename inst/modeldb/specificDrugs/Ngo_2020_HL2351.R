@@ -11,7 +11,7 @@ Ngo_2020_HL2351 <- function() {
   # `depot` share the "administration site" specimen because both sit at the
   # subcutaneous injection region; the specimen vocabulary has no finer term
   # for the absorption/lymphatic space.
-  paper_specific_parameters <- c("lc_il1r_t", "lkint", "lk_recycling_fcrn", "lkss2", "lkup", "lk_depot_abs_site")
+  paper_specific_parameters <- c("lc_il1r_t", "lk_recycling_fcrn", "lk_depot_abs_site")
 
   compartmentData <- list(
     depot = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -52,7 +52,7 @@ Ngo_2020_HL2351 <- function() {
     lvp       <- fixed(log(5.06));  label("Apparent peripheral volume of distribution (L)")            # Ngo 2020 Table 1: Vp/F = 5.06 L (FIX)
     la_kss1   <- log(237);      label("Drug-FcRn QSS dissociation constant in distribution space (nmol)")    # Ngo 2020 Table 1: AKSS1 = 237 nmol
     la_fcrn_t <- log(749);      label("Total active amount of FcRn in distribution space (nmol)")          # Ngo 2020 Table 1: AFcRn_t = 749 nmol
-    lkss2     <- log(14.5);     label("Drug-IL1R QSS dissociation constant in central (nmol/L)")              # Ngo 2020 Table 1: KSS2 = 14.5 nmol/L
+    lkss_il1r     <- log(14.5);     label("Drug-IL1R QSS dissociation constant in central (nmol/L)")              # Ngo 2020 Table 1: KSS2 = 14.5 nmol/L
     lc_il1r_t <- log(2.23);     label("Total active concentration of IL1R in central (nmol/L)")            # Ngo 2020 Table 1: CIL1R_t = 2.23 nmol/L
     ltlag     <- log(0.312);    label("Subcutaneous absorption lag time (h)")                                 # Ngo 2020 Table 1: Alag = 0.312 h
 
@@ -85,7 +85,7 @@ Ngo_2020_HL2351 <- function() {
     vp       <- exp(lvp)
     a_kss1   <- exp(la_kss1)
     a_fcrn_t <- exp(la_fcrn_t)
-    kss2     <- exp(lkss2)
+    kss_il1r     <- exp(lkss_il1r)
     c_il1r_t <- exp(lc_il1r_t)
     alag_t   <- exp(ltlag  + etaltlag)
 
@@ -104,8 +104,8 @@ Ngo_2020_HL2351 <- function() {
     a_fcrn_d  <- abs_site - a_d1_unbound                                        # FcRn-drug complex amount (nmol)
 
     c2_total    <- central / vc
-    diff2     <- c2_total - c_il1r_t - kss2
-    c_d2_unbound  <- 0.5 * (diff2 + sqrt(diff2 * diff2 + 4 * kss2 * c2_total))
+    diff2     <- c2_total - c_il1r_t - kss_il1r
+    c_d2_unbound  <- 0.5 * (diff2 + sqrt(diff2 * diff2 + 4 * kss_il1r * c2_total))
     a_d2_unbound  <- c_d2_unbound * vc                                       # free drug amount in central (nmol)
     a_il1r_d  <- (c2_total - c_d2_unbound) * vc                            # IL1R-drug complex amount (nmol)
 

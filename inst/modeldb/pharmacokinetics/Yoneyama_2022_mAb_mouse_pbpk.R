@@ -32,7 +32,7 @@ Yoneyama_2022_mAb_mouse_pbpk <- function() {
     "rs_pore",
     "xj_iso",
     "starling_dp",
-    "l_bm",
+    "lymph_flow_bone_marrow",
     "lymph_flow_spleen",
     "l_other",
     "sigis"
@@ -110,7 +110,7 @@ Yoneyama_2022_mAb_mouse_pbpk <- function() {
     # Mouse physiological volumes and flows (S1 Text Table B; Sepp et al. lymph flows)
     lvc     <- fixed(log(0.0337)); label("Mouse plasma volume per kg body weight (L/kg)") # S1 Text Table B (ref 4): plasma = 0.0337
     v_bone_marrow    <- fixed(0.0188);      label("Mouse bone marrow interstitial volume (L/kg)") # S1 Text Table B: bone marrow IS = 0.0188
-    v_sp    <- fixed(0.000907);    label("Mouse spleen interstitial volume (L/kg)") # S1 Text Table B: spleen IS = 0.000907
+    v_spleen    <- fixed(0.000907);    label("Mouse spleen interstitial volume (L/kg)") # S1 Text Table B: spleen IS = 0.000907
     v_other <- fixed(0.156);       label("Mouse other tissue interstitial volume (L/kg)") # S1 Text Table B: other tissue IS = 0.156
     v_lymph_node    <- fixed(0.00404);     label("Mouse lymph node volume (L/kg)") # S1 Text Table B: lymph node = 0.00404
     v_bmv   <- fixed(0.00222);     label("Mouse bone marrow vascular plasma volume (L/kg)") # S1 Text Table B: bone marrow plasma = 0.00222
@@ -119,9 +119,9 @@ Yoneyama_2022_mAb_mouse_pbpk <- function() {
     v_totsp <- fixed(0.00454);     label("Mouse total spleen volume (L/kg)") # S1 Text Table B: spleen total = 0.00454
 
     q_bone_marrow    <- fixed(0.54);     label("Mouse bone marrow plasma flow rate (L/h/kg)") # S1 Text Table B: bone marrow Q = 0.54
-    q_sp    <- fixed(0.29);     label("Mouse spleen plasma flow rate (L/h/kg)") # S1 Text Table B: spleen Q = 0.29
+    q_spleen    <- fixed(0.29);     label("Mouse spleen plasma flow rate (L/h/kg)") # S1 Text Table B: spleen Q = 0.29
     q_other <- fixed(12.49);    label("Mouse other tissue plasma flow rate (L/h/kg)") # S1 Text Table B: other tissue Q = 12.49
-    l_bm    <- fixed(0.010);    label("Mouse bone marrow lymphatic flow rate, Sepp et al. (L/h/kg)") # S1 Text Table B (ref 3): L_BM = 0.010
+    lymph_flow_bone_marrow    <- fixed(0.010);    label("Mouse bone marrow lymphatic flow rate, Sepp et al. (L/h/kg)") # S1 Text Table B (ref 3): L_BM = 0.010
     lymph_flow_spleen    <- fixed(0.000024); label("Mouse spleen lymphatic flow rate, Sepp et al. (L/h/kg)") # S1 Text Table B (ref 3): L_SP = 0.000024
     l_other <- fixed(0.0516);   label("Mouse other tissue lymphatic flow rate, Sepp et al. (L/h/kg)") # S1 Text Table B (ref 3): L_Tis = 0.0516
     sigis   <- fixed(0.2);      label("Lymphatic reflection coefficient across tissues (unitless)") # S1 Text Table B (ref 4): 0.2
@@ -144,17 +144,17 @@ Yoneyama_2022_mAb_mouse_pbpk <- function() {
     psgen    <- (xpl * pel) / (exp(pel) - 1) + (xps * pes) / (exp(pes) - 1)
     jgen     <- 1 - (f_hydraulic_conductance_large_pore + xj_iso) * sigvl_drug - (f_hydraulic_conductance_small_pore - xj_iso) * sigvs_drug
 
-    l_ln     <- l_bm + lymph_flow_spleen + l_other
-    qp_bm    <- (q_bone_marrow    * l_bm    * (psgen + jgen)) / ((q_bone_marrow    - l_bm)    + l_bm    * (psgen + jgen))
-    qml_bm   <- ((q_bone_marrow   - l_bm)   * l_bm    * psgen) / ((q_bone_marrow    - l_bm)    + l_bm    * (psgen + jgen))
-    qp_sp    <- (q_sp    * lymph_flow_spleen    * (psgen + jgen)) / ((q_sp    - lymph_flow_spleen)    + lymph_flow_spleen    * (psgen + jgen))
-    qml_sp   <- ((q_sp   - lymph_flow_spleen)   * lymph_flow_spleen    * psgen) / ((q_sp    - lymph_flow_spleen)    + lymph_flow_spleen    * (psgen + jgen))
+    l_ln     <- lymph_flow_bone_marrow + lymph_flow_spleen + l_other
+    qp_bm    <- (q_bone_marrow    * lymph_flow_bone_marrow    * (psgen + jgen)) / ((q_bone_marrow    - lymph_flow_bone_marrow)    + lymph_flow_bone_marrow    * (psgen + jgen))
+    qml_bm   <- ((q_bone_marrow   - lymph_flow_bone_marrow)   * lymph_flow_bone_marrow    * psgen) / ((q_bone_marrow    - lymph_flow_bone_marrow)    + lymph_flow_bone_marrow    * (psgen + jgen))
+    qp_sp    <- (q_spleen    * lymph_flow_spleen    * (psgen + jgen)) / ((q_spleen    - lymph_flow_spleen)    + lymph_flow_spleen    * (psgen + jgen))
+    qml_sp   <- ((q_spleen   - lymph_flow_spleen)   * lymph_flow_spleen    * psgen) / ((q_spleen    - lymph_flow_spleen)    + lymph_flow_spleen    * (psgen + jgen))
     qp_other <- (q_other * l_other * (psgen + jgen)) / ((q_other - l_other) + l_other * (psgen + jgen))
     qml_oth  <- ((q_other - l_other) * l_other * psgen) / ((q_other - l_other) + l_other * (psgen + jgen))
 
     c_bl    <- central    / vc
     c_bm    <- bonemarrow / v_bone_marrow
-    c_sp    <- spleen     / v_sp
+    c_sp    <- spleen     / v_spleen
     c_other <- other      / v_other
     c_ln    <- lymph      / v_lymph_node
 
@@ -163,15 +163,15 @@ Yoneyama_2022_mAb_mouse_pbpk <- function() {
                         (qp_bm * c_bl - qml_bm * c_bm) -
                         (qp_sp * c_bl - qml_sp * c_sp) -
                         (qp_other * c_bl - qml_oth * c_other)
-    d/dt(bonemarrow) <- (qp_bm * c_bl - qml_bm * c_bm) - l_bm * (1 - sigis) * c_bm
+    d/dt(bonemarrow) <- (qp_bm * c_bl - qml_bm * c_bm) - lymph_flow_bone_marrow * (1 - sigis) * c_bm
     d/dt(spleen)     <- (qp_sp * c_bl - qml_sp * c_sp) - lymph_flow_spleen * (1 - sigis) * c_sp
     d/dt(other)      <- (qp_other * c_bl - qml_oth * c_other) - l_other * (1 - sigis) * c_other
-    d/dt(lymph)      <- l_bm * (1 - sigis) * c_bm + lymph_flow_spleen * (1 - sigis) * c_sp +
+    d/dt(lymph)      <- lymph_flow_bone_marrow * (1 - sigis) * c_bm + lymph_flow_spleen * (1 - sigis) * c_sp +
                         l_other * (1 - sigis) * c_other - l_ln * c_ln
 
     # Total tissue concentrations (S1 Text Eq S24, Fig 3A)
     Ctot_bm <- (c_bl * v_bmv + c_bm * v_bone_marrow) / v_totbm
-    Ctot_sp <- (c_bl * v_spv + c_sp * v_sp) / v_totsp
+    Ctot_sp <- (c_bl * v_spv + c_sp * v_spleen) / v_totsp
     Cc      <- c_bl
     Cc ~ prop(propSd)
   })

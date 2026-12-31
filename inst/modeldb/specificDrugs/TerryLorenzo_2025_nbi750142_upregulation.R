@@ -35,24 +35,24 @@ TerryLorenzo_2025_nbi750142_upregulation <- function() {
     notes = "T1 PET scan about 1.5 h and T2 about 18 h after the dose; BPND by non-invasive Logan analysis (t* = 20 min) in caudate and putamen with occipital cortex as reference region (Terry-Lorenzo 2025 Methods 'Human PET', Supplementary Figure 1). A post hoc reanalysis with a white-matter reference region (EC50 11 ng/mL, URF 1.9) is a sensitivity analysis and is not packaged."
   )
 
-  paper_specific_parameters <- c("lurf")
+  paper_specific_parameters <- c("lsf_target_upregulation")
 
   ini({
     # Terry-Lorenzo 2025 Results 'Human NBI-750142 PET study', Supplementary
     # Figure 2b and Supplementary Table 1 (occipital cortex, defined a priori,
     # 'T1 and T2 - Upregulation model' columns); Eq. 4.
     lec50 <- log(6.3); label("Total plasma NBI-750142 concentration parameter EC50 of the upregulation model (ng/mL)") # Supp. Table 1 occipital 'EC50' = 6.3; Results 'an EC50 of 6.3 ng/mL'
-    lurf <- log(2.8); label("Target upregulation factor (unitless)") # Supp. Table 1 occipital 'URF' = 2.8; Results 'a URF of 2.8'
+    lsf_target_upregulation <- log(2.8); label("Target upregulation factor (unitless)") # Supp. Table 1 occipital 'URF' = 2.8; Results 'a URF of 2.8'
     addSd <- 12.7; label("Additive residual error (%)") # Supp. Table 1 occipital upregulation 'RSE' = 12.7 (residual standard error, percent occupancy)
   })
 
   model({
     ec50 <- exp(lec50)
-    urf <- exp(lurf)
+    sf_target_upregulation <- exp(lsf_target_upregulation)
 
     # Eq. 4 (Rabiner and Gunn upregulation model), expressed in percent:
     # %TO = ([Drug] - EC50 * [Drug] / ([Drug] + EC50) * (URF - 1)) / ([Drug] + EC50)
-    ro <- 100 * (CAV - ec50 * CAV / (CAV + ec50) * (urf - 1)) / (CAV + ec50)
+    ro <- 100 * (CAV - ec50 * CAV / (CAV + ec50) * (sf_target_upregulation - 1)) / (CAV + ec50)
     ro ~ add(addSd)
   })
 }

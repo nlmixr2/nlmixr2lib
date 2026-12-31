@@ -159,7 +159,7 @@ Chou_2021_pfos_rat_gestational_pbpk <- function() {
     lkm_apical           <- fixed(log(19.8859)); label("Michaelis constant, apical transporters (mg/L)")              # GFit_R calibrated code parameter 'Km_apical' = 19.8859 (see Errata re Table 2 labelling)
     lrafbaso             <- fixed(log(1.90));    label("Relative activity factor, basolateral transporters (unitless)") # RMod GRatPBPK 'RAFbaso' = 1.90
     lrafapi              <- fixed(log(4.15));    label("Relative activity factor, apical transporters (unitless)")      # RMod GRatPBPK 'RAFapi' = 4.15
-    lkdif                <- fixed(log(5.1e-4));  label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # RMod GRatPBPK 'Kdif' = 5.1e-4
+    lps_dif_proximal_tubule                <- fixed(log(5.1e-4));  label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # RMod GRatPBPK 'Kdif' = 5.1e-4
     lk_ptc_plasma             <- fixed(log(2.09));    label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # RMod GRatPBPK 'KeffluxC' = 2.09
 
     lktrans1 <- fixed(log(1.26751)); label("Mother-to-fetus placental transfer rate Ktrans1C (L/h/kg^0.75)")  # GFit_R calibrated 'Ktrans1C' = 1.26751 (Table 2 rat pregnant 1.27)
@@ -200,7 +200,7 @@ Chou_2021_pfos_rat_gestational_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
+    Kdif      <- exp(lps_dif_proximal_tubule)
     KeffluxC  <- exp(lk_ptc_plasma)
     Ktrans1C  <- exp(lktrans1)
     Ktrans2C  <- exp(lktrans2)

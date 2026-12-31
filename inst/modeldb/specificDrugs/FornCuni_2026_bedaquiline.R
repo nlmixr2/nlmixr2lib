@@ -28,13 +28,7 @@ FornCuni_2026_bedaquiline <- function() {
   # compartment role, so it is declared here. 'central' (the whole-body larva)
   # and 'bacteria' (the M. marinum burden) are canonical.
   paper_specific_compartments <- c("medium")
-  paper_specific_parameters <- c(
-    "dkel_5dpf",
-    "fdcf_high",
-    "fdcf_mid",
-    "lcap",
-    "tgrowdelay"
-  )
+  paper_specific_parameters <- c("dkel_5dpf", "fdcf_high", "fdcf_mid", "tgrowdelay")
 
   # Waterborne dosing goes into the exposure medium, not a depot/central route;
   # declare it so the registry and the article-dose check know the dose target.
@@ -151,7 +145,7 @@ FornCuni_2026_bedaquiline <- function() {
     # --- Pharmacodynamics: delayed logistic M. marinum growth with Emax kill.
     lrbase <- fixed(6.52 * log(10)); label("Bacterial inoculum size, initial burden, in RFU (unitless)") # Table 1 B0 = 6.52 log10 a.u. (RSE 1.7%); model code TVINOC = 10**THETA(8), A_0(3) = INOC
     lkgrow <- fixed(log(0.0853)); label("M. marinum growth rate constant (1/h)") # Table 1 kg = 0.0853 (RSE 26%); model code TVKGROWTH = THETA(7)/1e1, THETA(7) = 0.853
-    lcap <- fixed(8.19 * log(10)); label("Zebrafish bacterial carrying capacity, in RFU (unitless)") # Table 1 K = 8.19 log10 a.u. (RSE 0.9%); model code TVBMAX = 10**THETA(9)
+    lpopmax_bacteria <- fixed(8.19 * log(10)); label("Zebrafish bacterial carrying capacity, in RFU (unitless)") # Table 1 K = 8.19 log10 a.u. (RSE 0.9%); model code TVBMAX = 10**THETA(9)
     tgrowdelay <- fixed(48); label("Time delay before bacterial growth begins, from infection (h)") # Table 1 tdelay = 48 (RSE 20.4%); model code TVTLAG_KG = THETA(10), IF(T.LT.TLAG_KG) KG = KG*1e-6
     emax_early <- fixed(1.09); label("Maximum fractional reduction in the growth rate by bedaquiline, before 3 days post-infection (fraction)") # Table 1 Emax = 1.09 (RSE 42.9%); model code THETA(11)
     emax_late <- fixed(1.37); label("Maximum fractional reduction in the growth rate by bedaquiline, from 3 days post-infection (fraction)") # Table 1 Emax 3dpi = 1.37 (RSE 14.5%); model code THETA(13), IF(DPF.GE.4) EMAX = THETA(13)
@@ -203,7 +197,7 @@ FornCuni_2026_bedaquiline <- function() {
     # --- Pharmacodynamics.
     rbase <- exp(lrbase)
     kgrow <- exp(lkgrow + etalkgrow)
-    cap <- exp(lcap)
+    popmax_bacteria <- exp(lpopmax_bacteria)
     ec50 <- exp(lec50)
     emax <- emax_early
     if (AGE_DPF >= 4) {
@@ -214,7 +208,7 @@ FornCuni_2026_bedaquiline <- function() {
     # delay the net growth is switched off (as in the model code).
     Cc <- central / vc
     eff <- emax * Cc / (ec50 + Cc)
-    grow <- kgrow * (1 - bacteria / cap)
+    grow <- kgrow * (1 - bacteria / popmax_bacteria)
     if (t < tgrowdelay) {
       grow <- grow * 1e-6
     }

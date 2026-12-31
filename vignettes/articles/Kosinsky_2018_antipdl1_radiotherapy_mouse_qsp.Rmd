@@ -71,10 +71,10 @@ the unprinted Day 0 initial tumor volume (`tv0 = 15 uL`).
 | `r_tum` | `0.4` | fixed | `1/day` | Table 1 (`r`, ref 41) |
 | `TVmax` | `2500` | fixed | `uL` | Table 1 (`TVmax`, ref 41) |
 | `kdeath` | `0.01` | fixed | `1/day` | Table 1 (`kdeath`, assumed, ref 25) |
-| `tv0` | `15` | fixed | `uL` | Digitised by the maintainers from Figs S1F, S2A-F (~150 uL at Day 7) and Table S2 control `DCm`/`dTeff` |
-| `kLN` | `279` | estimated (8%) | `cells/day` | Table 1 (`kLN`) |
-| `lsl` | `log(8.89)` | estimated (13%) | `unitless` | Table 1 (`SL = 8.89`) |
-| `etalsl` | `0.484416` (`0.696^2`) | estimated (10%) | variance on `log(SL)` | Table 1 (`Omega_SL = 0.696` SD), Supplement Eq 21 |
+| `rbase_tumor` | `15` | fixed | `uL` | Digitised by the maintainers from Figs S1F, S2A-F (~150 uL at Day 7) and Table S2 control `DCm`/`dTeff` |
+| `kin_nTeff` | `279` | estimated (8%) | `cells/day` | Table 1 (`kin_nTeff`) |
+| `lec50_antigen_infiltration` | `log(8.89)` | estimated (13%) | `unitless` | Table 1 (`SL = 8.89`) |
+| `etalec50_antigen_infiltration` | `0.484416` (`0.696^2`) | estimated (10%) | variance on `log(SL)` | Table 1 (`Omega_SL = 0.696` SD), Supplement Eq 21 |
 | `k_proliferation_nteff` | `3.0` | fixed | `1/day` | Table 1 (`k_proliferation_nteff`, ref 42) |
 | `k_nteff_dteff` | `3.2` | fixed | `1/day` | Table 1 (`k_nteff_dteff`, assumed, ref 43) |
 | `kel_nTeff` | `0.2` | fixed | `1/day` | Table 1 (`kel`, ref 42) |
@@ -83,7 +83,7 @@ the unprinted Day 0 initial tumor volume (`tv0 = 15 uL`).
 | `K_pdl` | `478` | estimated (23%) | `cells` | Table 1 (`Kpdl`) |
 | `kout_pdl1` | `1.0` | fixed | `1/day` | Table 1 (`kout_pdl1`, ref 44) |
 | `K_tcd` | `0.2` | fixed | `1/day` | Table 1 (`Ktcd`, assumed, ref 17) |
-| `SR` | `30.5` | estimated (12%) | `unitless` | Table 1 (`SR`) |
+| `ec50_antigen_suppressive_cell` | `30.5` | estimated (12%) | `unitless` | Table 1 (`ec50_antigen_suppressive_cell`) |
 | `radiosensitivity_linear` | `0.146` | estimated (9%) | `1/Gy` | Table 1 (`alpha`) |
 | `ab_ratio` | `10` | fixed | `Gy` | Supplement Section S2, Eqs 7-8 (`alpha/beta = 10`, ref 21) |
 | `prod_dsb` | `19` | fixed | `count/Gy` | Table 1 (`delta`, ref 45) |
@@ -372,7 +372,7 @@ ev_fig5_one <- make_arm_events(
   times = seq(0, 40, by = 0.5)
 )
 sim_fig5 <- dplyr::bind_rows(lapply(seq_len(nrow(sl_grid)), function(i) {
-  out <- solve_single(ev_fig5_one, params = c(lsl = log(sl_grid$sl_val[i])))
+  out <- solve_single(ev_fig5_one, params = c(lec50_antigen_infiltration = log(sl_grid$sl_val[i])))
   out$sl_val <- sl_grid$sl_val[i]
   out$phenotype <- sl_grid$phenotype[i]
   out
@@ -414,7 +414,7 @@ ggplot(fig5_long, aes(x = time, y = value, color = phenotype, linetype = phenoty
 ## Figure 2b: External validation via CD8+ T-cell depletion
 
 Section S5 of Additional file 1 models anti-CD8 mAb administration by reducing
-`kLN` 10-fold (`279 -> 27.9 cells/day`) during concurrent 5 x 2 Gy RT +
+`kin_nTeff` 10-fold (`279 -> 27.9 cells/day`) during concurrent 5 x 2 Gy RT +
 anti-PD-L1. Reproducing Figure 2b, CD8+ depletion nearly abolishes the
 combination benefit and restores rapid tumor regrowth.
 
@@ -424,8 +424,8 @@ ev_cd8_comb <- make_arm_events(1L, "5x2 Gy + anti-PD-L1", rt_days = 7:11, rt_dos
 
 sim_cd8 <- dplyr::bind_rows(
   solve_single(ev_cd8_ctrl, label = "Control"),
-  solve_single(ev_cd8_comb, params = c(kLN = 279), label = "5x2 Gy + anti-PD-L1"),
-  solve_single(ev_cd8_comb, params = c(kLN = 27.9), label = "5x2 Gy + anti-PD-L1 + anti-CD8 (kLN/10)")
+  solve_single(ev_cd8_comb, params = c(kin_nTeff = 279), label = "5x2 Gy + anti-PD-L1"),
+  solve_single(ev_cd8_comb, params = c(kin_nTeff = 27.9), label = "5x2 Gy + anti-PD-L1 + anti-CD8 (kLN/10)")
 )
 
 tv25_cd8 <- sim_cd8 |> dplyr::filter(time == 25)
@@ -460,7 +460,7 @@ exposures, yielding slightly higher survival at 10 Gy).
 
 ```{r lq-check}
 lq_doses <- c(2, 7, 10)
-lq_params <- c(r_tum = 0, kdeath = 0, kLN = 0)
+lq_params <- c(r_tum = 0, kdeath = 0, kin_nTeff = 0)
 lq_rows <- lapply(lq_doses, function(D) {
   # Isolate direct RT kill on Day 7 by zeroing growth/immune terms and measuring
   # post-RT surviving fraction at t = 7.15 day (7.5 * tau_dsb after delivery).
@@ -695,7 +695,7 @@ s2_cmp |>
   S1F and S2A-F (~149 uL at Day 7, ~1048 uL at Day 20, ~1667 uL at Day 30 for
   the typical Control curve) and confirmed agreement with Table S2 Control
   medians (`DCm = 47.6%` vs. 46-47%; `dTeff = 181` vs. 178-182 cells). Users
-  can override `tv0` via `rxSolve(..., params = c(tv0 = ...))` to simulate
+  can override `rbase_tumor` via `rxSolve(..., params = c(tv0 = ...))` to simulate
   different baseline tumor sizes.
 - **Radiotherapy input compartment (`rtBeam`)**: Supplement Equations 3-5 drive
   DNA double-strand break formation and direct cell kill via a time-varying

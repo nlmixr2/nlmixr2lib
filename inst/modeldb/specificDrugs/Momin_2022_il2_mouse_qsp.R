@@ -43,7 +43,6 @@ Momin_2022_il2_mouse_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lrcap",
     "col_turn_on",
     "lkprolif_il2r",
     "lconc_col0",
@@ -151,7 +150,7 @@ Momin_2022_il2_mouse_qsp <- function() {
     label("Equilibrium dissociation constant for collagen binding Kd,col (M)") # Momin2021.m line 111 (14e-9 M; Fig. 1e reports 13 nM, Fig. 2c scatter uses 13.8e-9 M)
 
     # Tumor vascular geometry and compartment volumes
-    lrcap <- fixed(log(8e-6))
+    lr_capillary <- fixed(log(8e-6))
     label("Average tumor capillary radius Rcap (m)") # Supp Table 1 (8 um) & Inputs.m line 56 (8E-6 m)
     lr_krogh <- fixed(log(75e-6))
     label("Average Krogh cylinder radius surrounding tumor capillary RKrogh (m)") # Supp Table 1 (75 um) & Inputs.m line 57 (75E-6 m)
@@ -199,7 +198,7 @@ Momin_2022_il2_mouse_qsp <- function() {
     # 1. Back-transform fixed parameters
     mw <- exp(lmw)
     kd_col <- exp(lkd_col)
-    rcap <- exp(lrcap)
+    r_capillary <- exp(lr_capillary)
     rkrogh <- exp(lr_krogh)
     vtumor <- exp(lv_tumor)
     vblood <- exp(lv_blood)
@@ -340,7 +339,7 @@ Momin_2022_il2_mouse_qsp <- function() {
     eps_void <- 0.5 * (0.9 * sig_vs + 0.1 * sig_vl)
 
     # Krogh-cylinder vascular exchange rate constant (Inputs.m line 58: k3 = 2*P*Rcap/(Rk^2)/e)
-    kesc <- 2 * perm_cap * rcap / (rkrogh^2 * eps_void)
+    kesc <- 2 * perm_cap * r_capillary / (rkrogh^2 * eps_void)
 
     # Empirical size-dependent blood clearance rate [1/s] (Inputs.m line 63; Schmidt 2009)
     kclear <- exp(-3.3 + 4.9 / (1 + exp((log(mol_r) - 1.4) / 0.25))) / 3600

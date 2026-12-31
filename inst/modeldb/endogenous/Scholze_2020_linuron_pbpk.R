@@ -335,7 +335,6 @@ Scholze_2020_linuron_pbpk <- function() {
     "qf_wellp",
     "qf_fat",
     "qf_poorp",
-    "k_as",
     "k_biliary",
     "k_metab",
     "k_trans1_yolk",
@@ -398,7 +397,7 @@ Scholze_2020_linuron_pbpk <- function() {
     label("Linuron placenta:plasma partition coefficient (unitless)") # code P_Placenta = 4.3 (equals well-perfused; see vignette Errata re the text's 'poorly perfused' claim)
     kp_fetus <- fixed(1)
     label("Linuron fetus:plasma partition coefficient; set to 1 (unitless)") # Methods 'for all simulations KpFetus was set to 1'; code P_Fetus = 1
-    k_as <- fixed(0.5)
+    ka <- fixed(0.5)
     label("Linuron portal GI absorption rate constant into liver (L/h)") # Table 1 KAS 0.5; code K_AS
     k_biliary <- fixed(0)
     label("Linuron biliary excretion rate constant (L/h)") # Table 1 '--'; code K_Biliary = 0
@@ -634,7 +633,7 @@ Scholze_2020_linuron_pbpk <- function() {
     # ==================================================================
     # Transfer and elimination rates (mg/h).
     # ==================================================================
-    rate_portal <- k_as * gut # Eq. 7
+    rate_portal <- ka * gut # Eq. 7
     rate_feces <- kfeces * gut # Eq. 6
     rate_biliary <- k_biliary * cv_liver * v_liver # Eq. 8 (0 for linuron)
     rate_metab <- k_metab * cv_liver # Eq. 12

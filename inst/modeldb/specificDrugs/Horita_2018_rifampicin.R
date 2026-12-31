@@ -7,8 +7,6 @@ Horita_2018_rifampicin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("ltk0")
-
   compartmentData <- list(
     depot = list(analyte = "rifampicin", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "rifampicin", units = "mg", specimen = "plasma", verified = FALSE)
@@ -47,7 +45,7 @@ Horita_2018_rifampicin <- function() {
     # model for rifampin. Typical values are at the cohort median weight 14.3 kg (see
     # the WT covariate notes for the reference-weight derivation).
     logitfr_zo <- logit(0.0878); label("Fraction of dose absorbed via zero-order (fraction)")   # Table 2: Fr (proportion) = 0.0878 (RSE 34%) -- 'About 9% was explained by zero-order absorption'
-    ltk0       <- log(0.342);    label("Duration of zero-order absorption phase, Tk0 (h)")        # Table 2: Tk0 = 0.342 h (RSE 19%)
+    ld1       <- log(0.342);    label("Duration of zero-order absorption phase, Tk0 (h)")        # Table 2: Tk0 = 0.342 h (RSE 19%)
     lka        <- log(0.645);    label("First-order absorption rate constant after zero-order phase, ka (1/h)")  # Table 2: ka = 0.645 1/h (RSE 14%)
     lvc        <- log(13.8);     label("Apparent central volume of distribution V/F at WT = 14.3 kg (L)")  # Table 2: V/F = 13.8 L (RSE 10%)
     lcl        <- log(7.53);     label("Apparent oral clearance CL/F at WT = 14.3 kg (L/h)")             # Table 2: CL/F = 7.53 L/h (RSE 5%)
@@ -61,7 +59,7 @@ Horita_2018_rifampicin <- function() {
     # log scale (back-transformed via CV% = sqrt(exp(omega^2) - 1) * 100). Encode
     # variance = omega^2.
     etalogitfr_zo ~ 1.166   # Table 2: 1.08 (148.7% CV)  -- 1.08^2 = 1.166 (logit-scale variance for the zero-order fraction)
-    etaltk0       ~ 0.835   # Table 2: 0.914 (114.3% CV) -- 0.914^2 = 0.835
+    etald1       ~ 0.835   # Table 2: 0.914 (114.3% CV) -- 0.914^2 = 0.835
     etalka        ~ 0.215   # Table 2: 0.464 (49% CV)    -- 0.464^2 = 0.215
     etalvc        ~ 0.0471  # Table 2: 0.217 (22% CV)    -- 0.217^2 = 0.0471
     etalcl        ~ 0.299   # Table 2: 0.547 (59.1% CV)  -- 0.547^2 = 0.299
@@ -78,7 +76,7 @@ Horita_2018_rifampicin <- function() {
   model({
     # Individual PK parameters with allometric weight scaling (reference 14.3 kg).
     fr_zo <- expit(logitfr_zo + etalogitfr_zo)
-    tk0   <- exp(ltk0 + etaltk0)
+    d1   <- exp(ld1 + etald1)
     ka    <- exp(lka  + etalka)
     cl    <- exp(lcl  + etalcl) * (WT / 14.3)^cov_wt_cl
     vc    <- exp(lvc  + etalvc) * (WT / 14.3)^cov_wt_vc
@@ -91,13 +89,13 @@ Horita_2018_rifampicin <- function() {
     # `fr_zo * podo(depot) / tk0` over the interval [0, tk0]; the first-order arm
     # absorbs the remaining (1 - fr_zo) fraction at rate `ka * depot` for t > tk0.
     # This follows the rxode2 idiom used in Cirincione_2017_exenatide.R.
-    mtime(tk_switch) <- tk0
+    mtime(tk_switch) <- d1
 
-    kzero <- fr_zo * podo(depot) / tk0
-    if (tad(depot) > tk0) kzero <- 0.0
+    kzero <- fr_zo * podo(depot) / d1
+    if (tad(depot) > d1) kzero <- 0.0
 
     ka_eff <- ka
-    if (tad(depot) <= tk0) ka_eff <- 0.0
+    if (tad(depot) <= d1) ka_eff <- 0.0
 
     d/dt(depot)   <- -ka_eff * depot - kzero
     d/dt(central) <-  ka_eff * depot + kzero - kel * central

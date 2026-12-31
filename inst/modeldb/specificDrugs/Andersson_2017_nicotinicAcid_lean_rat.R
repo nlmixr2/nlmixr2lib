@@ -45,7 +45,6 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     "niac_action_nefa"
   )
   paper_specific_parameters <- c(
-    "lsynt",
     "tidle_pump",
     "lkoutr_insulin",
     "lkoutr_nefa",
@@ -174,7 +173,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     lvc <- fixed(log(0.393)); label("Plasma volume of distribution Vp (L/kg)") # Table 2: Vp = 0.393 (literature)
     lvp <- fixed(log(0.172)); label("Tissue volume of distribution Vt (L/kg)") # Table 2: Vt = 0.172 (literature)
     lq <- fixed(log(0.0511)); label("Inter-compartmental distribution Cld (L/kg/h)") # Table 2: Cld = 0.0511 (literature)
-    lsynt <- fixed(log(0.213)); label("Endogenous NiAc synthesis Synt (umol/kg/h)") # Table 2: Synt = 0.213 (literature)
+    lksyn_nicotinic_acid <- fixed(log(0.213)); label("Endogenous NiAc synthesis Synt (umol/kg/h)") # Table 2: Synt = 0.213 (literature)
 
     # Insulin model (Table 2, lean)
     lrbase_insulin <- log(0.188); label("Baseline insulin I0 (nmol/L)") # Table 2: I0 = 0.188 (RSE 9.7%)
@@ -202,7 +201,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     # so omega^2 = (CV/100)^2.
     etalka ~ 0.641601 # Table 2: BSV ka 80.1%
     etalvmax ~ 0.874225 # Table 2: BSV Vmax1 93.5%
-    etalsynt ~ 0.444889 # Table 2: BSV Synt 66.7%
+    etalksyn_nicotinic_acid ~ 0.444889 # Table 2: BSV Synt 66.7%
     etalrbase_insulin ~ 0.243049 # Table 2: BSV I0 49.3%
     etalic50_insulin ~ 1.2321 # Table 2: BSV IC50NI 111%
     etalktol_insulin ~ 0.881721 # Table 2: BSV ktolI 93.9%
@@ -227,7 +226,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     vc <- exp(lvc)
     vp <- exp(lvp)
     q <- exp(lq)
-    synt <- exp(lsynt + etalsynt)
+    ksyn_nicotinic_acid <- exp(lksyn_nicotinic_acid + etalksyn_nicotinic_acid)
 
     rbase_insulin <- exp(lrbase_insulin + etalrbase_insulin)
     kout_insulin <- exp(lkout_insulin)
@@ -268,7 +267,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     Ct <- peripheral1 / vp
     d/dt(pump) <- -kpump * pump
     d/dt(depot) <- fpump * kpump * pump - ka * depot
-    d/dt(central) <- ka * depot + synt -
+    d/dt(central) <- ka * depot + ksyn_nicotinic_acid -
       vmax * Cc / (km + Cc) - vmax2 * Cc / (km_pathway2 + Cc) -
       q * Cc + q * Ct
     d/dt(peripheral1) <- q * Cc - q * Ct
@@ -276,9 +275,9 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     # Endogenous NiAc steady state (Appendix 2, Eqs. 33-37): positive root of
     # a*C^2 + b*C + c = 0 with alpha = Synt. Because a < 0 and c > 0 the
     # positive root is (-b - sqrt(b^2 - 4ac)) / (2a).
-    aq <- synt - vmax - vmax2
-    bq <- synt * (km + km_pathway2) - vmax * km_pathway2 - vmax2 * km
-    cq <- synt * km * km_pathway2
+    aq <- ksyn_nicotinic_acid - vmax - vmax2
+    bq <- ksyn_nicotinic_acid * (km + km_pathway2) - vmax * km_pathway2 - vmax2 * km
+    cq <- ksyn_nicotinic_acid * km * km_pathway2
     cp0 <- (-bq - sqrt(bq * bq - 4 * aq * cq)) / (2 * aq)
     central(0) <- cp0 * vc
     peripheral1(0) <- cp0 * vp

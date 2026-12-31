@@ -8,7 +8,13 @@ Li_2019_protein_mouse_pbpk <- function() {
     sep = " "
   )
   vignette <- "Li_2019_protein_mouse_pbpk"
-  paper_specific_parameters <- c("lclup", "lr_large", "lr_small", "lxp", "sigis", "xj")
+  paper_specific_parameters <- c(
+    "lr_large",
+    "lr_small",
+    "lcoef_two_pore_conductance",
+    "sigis",
+    "ratio_isogravimetric_lymph_flow"
+  )
   units <- list(
     time = "h",
     dosing = "ug",
@@ -117,14 +123,14 @@ Li_2019_protein_mouse_pbpk <- function() {
     lr_large    <- fixed(log(22.85)); label("Large pore radius of microvascular endothelium (nm)")                                # Table 2, rL = 22.85 nm (Rippe & Haraldsson 1987)
     lr_small    <- fixed(log(4.44));  label("Small pore radius of microvascular endothelium (nm)")                                # Table 2, rS = 4.44 nm (Rippe & Haraldsson 1987)
     f_hydraulic_conductance_large_pore <- fixed(0.042);      label("Fractional hydraulic conductance of large pores (fraction)")                         # Table 2, alphaL = 0.042 (alphaS = 1 - alphaL = 0.958)
-    lclup       <- fixed(log(0.55));  label("Pinocytosis rate of vascular endothelial cells per unit endosomal volume (L/h/L)")   # Table 2, Clup = 0.55 L/hr/L (Shah & Betts 2012)
+    lcl_pinocytosis_per_volume       <- fixed(log(0.55));  label("Pinocytosis rate of vascular endothelial cells per unit endosomal volume (L/h/L)")   # Table 2, Clup = 0.55 L/hr/L (Shah & Betts 2012)
     lgfr        <- fixed(log(0.278)); label("Mouse glomerular filtration rate (mL/min)")                                          # Table 2, GFR = 0.278 mL/min
     lkdeg       <- fixed(log(32.2));  label("First-order lysosomal degradation rate constant (1/h)")                              # Table 2, kdeg = 32.2 1/hr (Shah & Betts 2012)
     sigis       <- fixed(0.2);        label("Lymphatic reflection coefficient across all tissues (unitless)")                     # Table 2, sigma_i = 0.2 (Shah & Betts 2012)
 
     # De novo two-pore closure constants (Supplementary Material Eqs. 14 and 20)
-    xj          <- fixed(0.38);       label("Circular isogravimetric-to-lymph flow ratio (unitless)")                             # Supplement Eq. 14, x_j = 0.38 (verified vs Table 4 Jiso_heart)
-    lxp         <- fixed(log(13197)); label("Two-pore diffusivity-conductance constant Xp (nm^3)")                                # Supplement Eq. 20, Xp = 13197 nm^3 (verified vs Table 4 PS, Pe)
+    ratio_isogravimetric_lymph_flow          <- fixed(0.38);       label("Circular isogravimetric-to-lymph flow ratio (unitless)")                             # Supplement Eq. 14, x_j = 0.38 (verified vs Table 4 Jiso_heart)
+    lcoef_two_pore_conductance         <- fixed(log(13197)); label("Two-pore diffusivity-conductance constant Xp (nm^3)")                                # Supplement Eq. 20, Xp = 13197 nm^3 (verified vs Table 4 PS, Pe)
   })
 
   model({
@@ -132,10 +138,10 @@ Li_2019_protein_mouse_pbpk <- function() {
     r_large <- exp(lr_large)     # nm
     r_small <- exp(lr_small)     # nm
     alpha_small <- 1 - f_hydraulic_conductance_large_pore
-    clup_pv <- exp(lclup)        # L/h/L = mL/h/mL
+    clup_pv <- exp(lcl_pinocytosis_per_volume)        # L/h/L = mL/h/mL
     gfr_mlh <- exp(lgfr) * 60    # mL/min -> mL/h (16.68 mL/h at 0.278 mL/min)
     kdeg    <- exp(lkdeg)        # 1/h
-    xp      <- exp(lxp)          # nm^3
+    coef_two_pore_conductance      <- exp(lcoef_two_pore_conductance)          # nm^3
 
     # === 2. De novo size-dependent two-pore and renal parameters ===
     # MW is supplied in g/mol (= Da); Eq. 8 uses MW in kDa.
@@ -153,12 +159,12 @@ Li_2019_protein_mouse_pbpk <- function() {
     sig_s <- 1 - 0.8489 * exp(-0.00004 * MW)
 
     # Dimensionless PS/J proportionality constants (Supplement Eqs. 23-24)
-    x_p_s <- xp * (1 / ae) * aa0_s * alpha_small / (r_small ^ 2)
-    x_p_l <- xp * (1 / ae) * aa0_l * f_hydraulic_conductance_large_pore / (r_large ^ 2)
+    x_p_s <- coef_two_pore_conductance * (1 / ae) * aa0_s * alpha_small / (r_small ^ 2)
+    x_p_l <- coef_two_pore_conductance * (1 / ae) * aa0_l * f_hydraulic_conductance_large_pore / (r_large ^ 2)
 
     # Large- and small-pore Peclet numbers (Supplement Eqs. 29-30; tissue-independent)
-    pe_l <- (xj + f_hydraulic_conductance_large_pore) * (1 - sig_l) / x_p_l
-    pe_s <- (-xj + alpha_small) * (1 - sig_s) / x_p_s
+    pe_l <- (ratio_isogravimetric_lymph_flow + f_hydraulic_conductance_large_pore) * (1 - sig_l) / x_p_l
+    pe_s <- (-ratio_isogravimetric_lymph_flow + alpha_small) * (1 - sig_s) / x_p_s
 
     # Patlak factors Pe / (exp(Pe) - 1) (Main Eqs. 9-10; corrected from MathML exp(Pe - 1))
     pat_l <- pe_l / (exp(pe_l) - 1)
@@ -167,7 +173,7 @@ Li_2019_protein_mouse_pbpk <- function() {
     # Combined dimensionless two-pore conductance per unit tissue lymph flow J_i:
     #   CL_tp,i * C_i^V = k_diff * J_i * (C_i^V - C_i^IS) + k_conv * J_i * C_i^V
     k_diff <- x_p_l * pat_l + x_p_s * pat_s
-    k_conv <- (xj + f_hydraulic_conductance_large_pore) * (1 - sig_l) + (-xj + alpha_small) * (1 - sig_s)
+    k_conv <- (ratio_isogravimetric_lymph_flow + f_hydraulic_conductance_large_pore) * (1 - sig_l) + (-ratio_isogravimetric_lymph_flow + alpha_small) * (1 - sig_s)
 
     # Glomerular sieving coefficient (Eq. 8; sign corrected to -0.028 * (mw_kda - 72.3)
     # to match Table 4 theta across 13-150 kDa) and renal clearance (Eq. 6, mL/h)

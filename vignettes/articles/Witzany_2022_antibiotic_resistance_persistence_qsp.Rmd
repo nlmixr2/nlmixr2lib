@@ -117,8 +117,8 @@ The table below summarizes all parameters and equations alongside their units.
 | `h_mut` | `h_mu` | `230` | `unitless` | Both | Table S2 (`230`); `main.R` line 50 |
 | `k_growing_persister` | `sF` | `1.2e-6` | `1/h` | Both | Table S2 (`1.2 x 10^-6 h^-1`); `main.R` line 57 |
 | `k_persister_growing` | `sB` | `0.1` | `1/h` | Both | Table S2 (`0.1 h^-1`); `main.R` line 58 |
-| `h_f` | `hF` | `833.3333` | `unitless` | Both | `main.R` line 59 (Table S2 rounded `833.3`) |
-| `h_b` | `hB` | `1e-3` | `unitless` | Both | Table S2 (`10^-3`); `main.R` line 60 |
+| `sf_k_growing_persister_high_persister` | `hF` | `833.3333` | `unitless` | Both | `main.R` line 59 (Table S2 rounded `833.3`) |
+| `sf_k_persister_growing_high_persister` | `hB` | `1e-3` | `unitless` | Both | Table S2 (`10^-3`); `main.R` line 60 |
 | `d/dt(central)` | Eq. 2.1 | `-kel * central` | `xMIC/h` | Both | Main text Eq. 2.1, p. 4 |
 | `e_n`, `e_r`, `e_m`, `e_mr` | Eq. 2.3 | Hill PD functions | `1/h` | Both | Main text Eqs. 2.2--2.3, p. 4; Text S4, S6 |
 | `d/dt(bact_*)` (12 states) | Eqs. S1--S12 | Growth, mutation, kill/clearance, switching | `CFU/h` | Both | Supplementary Text S3 Eqs. S1--S12; Text S4; `main.R` |
@@ -720,7 +720,7 @@ stopifnot(
   replacement (`evid = 5`, `amt = Amax`) reproduces the script's non-accumulating
   profile. Both produce the same concentration regimes and high-persister
   crossover near `2.5 x MICR`.
-* **Parameter precision (`c_mut` and `h_f`)**: Supplementary Table S2 prints
+* **Parameter precision (`c_mut` and `sf_k_growing_persister_high_persister`)**: Supplementary Table S2 prints
   rounded values (`cM = 0.029`, `hF = 833.3`), whereas the authors' R script
   uses `c_M = 0.02869152` (exact mean of the two *P. aeruginosa* mutator strains
   in Text S2) and `h_F = 833.3333` (`1e-3 / 1.2e-6`). The packaged models use

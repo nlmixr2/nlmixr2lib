@@ -88,8 +88,8 @@ inline source-trace comment and is collected below.
 | Element | Value / expression | Source location |
 |---------|--------------------|-----------------|
 | `T0` (`lT0`) | `4e8` cells | Methods ('A Mathematical Model for Viral Dynamics'); Figs 1-2 panel headers (`T=400000000.0`) |
-| `I10` (`lI10`) | `0.5` cells | Figs 1, 2, S1-S4 panel headers (`I1=0.5`; not stated in prose) |
-| `I20` (`lI20`) | `2` cells | Figs 1, 2, S1-S4 panel headers (`I2=2`; not stated in prose) |
+| `rbase_eclipse` (`lrbase_eclipse`) | `0.5` cells | Figs 1, 2, S1-S4 panel headers (`I1=0.5`; not stated in prose) |
+| `rbase_infected` (`lrbase_infected`) | `2` cells | Figs 1, 2, S1-S4 panel headers (`I2=2`; not stated in prose) |
 | `V0` (`lV0`) | `1` copies/mL (baseline; also `1e3`, `1e6`) | Methods (`V0 at {1^1, 10^3, 10^6} copies/ml`); Figs 1-2 panel headers (`V=1`, `1000`, `1000000`) |
 | `kinfect` (`lkinfect`) | `0.00824` (`(copies/mL)^-1*day^-1`; also `0.55` in S3-S4) | Figs 1-2 panel headers (`b=0.00824`; caption prints `8.24 x 10e-3`); Figs S3-S4 (`b=0.55`) |
 | `k_eclipse_infected` (`lk_eclipse_infected`) | `1` /day | Methods (`k values considered were 1/day`); Figs 1-2 panel headers (`k=1`) |
@@ -144,8 +144,8 @@ mod <- readModelDb("Tarek_2020_hydroxychloroquine_qsp")
 # Helper: full default parameter vector for scenario overrides
 default_params <- c(
   ltarget0 = log(4e8),
-  lI10 = log(0.5),
-  lI20 = log(2),
+  lrbase_eclipse = log(0.5),
+  lrbase_infected = log(2),
   lvirus0 = log(1),
   lkinfect = log(0.00824),
   lk_eclipse_infected = log(1),
@@ -162,7 +162,7 @@ ev_fine <- rxode2::et(seq(0, 12, by = 0.01))
 # Because model() sets initial states via target(0)/eclipse(0)/infected(0)/virus(0),
 # override the log-initial-condition parameters to -Inf (exp(-Inf) = 0).
 p_dfe <- default_params
-p_dfe[c("lI10", "lI20", "lvirus0")] <- -Inf
+p_dfe[c("lrbase_eclipse", "lrbase_infected", "lvirus0")] <- -Inf
 s_dfe <- rxode2::rxSolve(
   mod,
   ev_fine,

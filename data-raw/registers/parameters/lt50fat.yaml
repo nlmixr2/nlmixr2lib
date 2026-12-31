@@ -1,12 +1,10 @@
 names:
-- lkul
 - lt50fat
 - lt50ogtt
 - ramax
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
-  lkul: log-transformed upper-to-lower small-intestine calorie transfer rate constant.
   lt50fat: log-transformed gastric-emptying half-onset time for fat-containing drinks.
   lt50ogtt: log-transformed gastric-emptying half-onset time for an oral glucose tolerance
     test drink.

@@ -69,13 +69,13 @@ and the method of verification). Representative entries:
 | `ka_iec` (IEC activation) | 0.5 | 1/h | Table 2, reaction 5 |
 | `Kact_iec`, `P`, `N` (occupancy) | 5000, 3, 10 | pM, -, - | Table 2, reaction 5 (ref 29, 30) |
 | `kd_il15` (IL-15 breakdown) | 0.5794 | 1/h | Table 2, reaction 8 (in vitro ref 11, Fig S5) |
-| `kt_g`, `Kzln`, `kperm` (transport) | 0.6411, 1.13, 0.8 | 1/h, pM, - | Table 2, reaction 13 (ref 15, 19-21) |
+| `ktransport_gluten`, `ec50_zonulin_permeability`, `kperm` (transport) | 0.6411, 1.13, 0.8 | 1/h, pM, - | Table 2, reaction 13 (ref 15, 19-21) |
 | `EC50_muc / EC50_deam / EC50_tg` | 3.5e6 / 7e5 / 7e5 | pM | Table 2, reaction 18,25 (ref 32,33) |
 | `ks2_if21` (IF-21 by T cells) | 12071 | 1/h | Table 2, reaction 23 (sum IFN-g 9256.74 + IL-21 2814.39) |
 | `ks_ab` / `kab_ta` / `Kab_ta` | 1.66 / 114703 / 0.0042 | pM/h, -, pM | Table 2, reaction 25 |
 | `kcat_tg` / `e0_tg` / `Km_tg` | 1140 / 35087.72 / 2.5e8 | 1/h, pM, pM | Table 2, reaction 33 (ref 37, 38) |
-| `kva` (villous area) | 48.23 | - | Table 2, VA function (in vivo ref 28, Fig S14) |
-| compartment volumes `Vlum` / `Vlam` | 4.95 / 2.18 | L | Additional file 1, 'Estimation of compartmental volumes' |
+| `shape_villous_area` (villous area) | 48.23 | - | Table 2, VA function (in vivo ref 28, Fig S14) |
+| compartment volumes `v_gut_lumen` / `v_lamina_propria` | 4.95 / 2.18 | L | Additional file 1, 'Estimation of compartmental volumes' |
 | `d/dt` system (16 ODEs) | n/a | - | Additional file 1, ODE system |
 | 34 reaction rate laws | n/a | - | Additional file 1, Reaction rates |
 
@@ -311,7 +311,7 @@ ggplot(data.frame(iec_total, va), aes(iec_total, va)) +
   IIV and only a nominal residual error; it is intended for typical-value
   simulation, not for fitting individual data.
 - **Parameter naming.** The activation-rate constants keep the paper's `k_a`
-  notation (`ka_iec`, `ka_iel`, `ka_apc`, `ka_t`, `ka_t2`). The convention
+  notation (`ka_iec`, `ka_iel`, `ka_apc`, `kact_tcell`, `ka_t2`). The convention
   checker flags `ka_apc` as if it were a PK absorption-rate constant that should
   be log-transformed; here it is a mechanistic activation rate held fixed, so the
   warning is a false positive and is left as a single known convention warning.

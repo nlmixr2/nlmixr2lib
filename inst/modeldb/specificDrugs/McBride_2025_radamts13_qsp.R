@@ -183,9 +183,9 @@ McBride_2025_radamts13_qsp <- function() {
     "radam"
   )
   paper_specific_parameters <- c(
-    "k_ag",
+    "kform_platelet_aggregate",
     "radam_ag_ec50",
-    "n_pl",
+    "pow_ve_plt_sum",
     "f_cat_platelet",
     "vwf_ss_ref",
     "vwf_pct",
@@ -245,8 +245,8 @@ McBride_2025_radamts13_qsp <- function() {
     kcat_vg        <- fixed(0);      label("Cleavage rate of globular VWF by (r)ADAMTS13 (1/h)")                     # Table S1 kcatG; Crawley 2011 (globular VWF is not a substrate)
     kcat_ve_ag     <- fixed(0.0383); label("Cleavage rate of VWF-platelet aggregates by (r)ADAMTS13 (1/nM/h)")       # Table S1 kcatS_ag; the "/hour" in Table S1 omits the /nM (Data S2 L99)
     radam_ag_ec50  <- fixed(0.218);  label("ADAMTS13 activity giving half-maximal aggregate cleavage (IU/mL)")       # Table S1 rADAM_Ag_EC50
-    k_ag           <- fixed(3.58e8); label("Platelet aggregate formation rate (1/nM^2/h)")                           # Table S1 k_ag
-    n_pl           <- fixed(2);      label("Aggregation-reaction order in the summed VWF:platelet species (unitless)")          # Table S1 n_pl
+    kform_platelet_aggregate           <- fixed(3.58e8); label("Platelet aggregate formation rate (1/nM^2/h)")                           # Table S1 k_ag
+    pow_ve_plt_sum           <- fixed(2);      label("Aggregation-reaction order in the summed VWF:platelet species (unitless)")          # Table S1 n_pl
     f_cat_platelet <- fixed(1);      label("Ratio of the (r)ADAMTS13 cleavage rate on platelet-bound vs free elongated VWF (unitless)")  # Methods S1 Eq 2d (kcat_VE:PLT = kcat_VE); Data S2 L85 adam_pl_cat_factor
 
     # ------------------------------------------------------------------
@@ -419,9 +419,9 @@ McBride_2025_radamts13_qsp <- function() {
     r47 <- kdeg_platelet * ve_radam_platelet
     r48 <- ksyn_tsp1
     r49 <- kdeg_tsp1 * tsp1
-    r50 <- k_ag * ve_platelet      * ve_plt_sum^n_pl
-    r51 <- k_ag * ve_tsp1_platelet * ve_plt_sum^n_pl
-    r52 <- k_ag * ve_hb_platelet   * ve_plt_sum^n_pl
+    r50 <- kform_platelet_aggregate * ve_platelet      * ve_plt_sum^pow_ve_plt_sum
+    r51 <- kform_platelet_aggregate * ve_tsp1_platelet * ve_plt_sum^pow_ve_plt_sum
+    r52 <- kform_platelet_aggregate * ve_hb_platelet   * ve_plt_sum^pow_ve_plt_sum
     r53 <- kdeg_ag * ve_platelet_coag
     r54 <- kdeg_ag * ve_tsp1_platelet_coag
     r55 <- kdeg_ag * ve_hb_platelet_coag

@@ -90,7 +90,7 @@ Delage_2021_1C1mFc <- function() {
     "w_muscle",
     "w_bone",
     "w_stomach",
-    "w_si",
+    "w_small_intestine",
     "w_colon",
     "w_ovaries",
     "w_uterus",
@@ -426,7 +426,7 @@ Delage_2021_1C1mFc <- function() {
     label("Bone (skeleton) mass (g)") # Table 3, Skeleton mean organ mass
     w_stomach <- fixed(0.26)
     label("Stomach mass (g)") # Table 3, Stomach mean organ mass
-    w_si <- fixed(1.20)
+    w_small_intestine <- fixed(1.20)
     label("Small intestine mass (g)") # Table 3, Small intestine mean organ mass
     w_colon <- fixed(0.78)
     label("Colon (large intestine) mass (g)") # Table 3, Large intestine mean organ mass
@@ -469,7 +469,7 @@ Delage_2021_1C1mFc <- function() {
       kf_muscle * w_muscle +
       kf_bone_e * w_bone +
       kf_stomach * w_stomach +
-      kf_si * w_si +
+      kf_si * w_small_intestine +
       kf_colon * w_colon +
       kf_ovaries * w_ovaries +
       kf_uterus_e * w_uterus +
@@ -506,7 +506,7 @@ Delage_2021_1C1mFc <- function() {
     d/dt(muscle) <- kf_muscle * w_muscle * blood - kb_muscle * muscle
     d/dt(bone) <- kf_bone_e * w_bone * blood - kb_bone * bone
     d/dt(stomach) <- kf_stomach * w_stomach * blood - kb_stomach * stomach
-    d/dt(small_intestine) <- kf_si * w_si * blood - kb_si * small_intestine
+    d/dt(small_intestine) <- kf_si * w_small_intestine * blood - kb_si * small_intestine
     d/dt(colon) <- kf_colon * w_colon * blood - kb_colon * colon
     d/dt(ovaries) <- kf_ovaries * w_ovaries * blood - kb_ovaries * ovaries
     d/dt(uterus) <- kf_uterus_e * w_uterus * blood - kb_uterus * uterus
@@ -524,7 +524,7 @@ Delage_2021_1C1mFc <- function() {
     Cmuscle <- (muscle + bf_muscle * blood) / w_muscle
     Cbone <- (bone + bf_bone * blood) / w_bone
     Cstomach <- (stomach + bf_stomach * blood) / w_stomach
-    Csmallintestine <- (small_intestine + bf_si * blood) / w_si
+    Csmallintestine <- (small_intestine + bf_si * blood) / w_small_intestine
     Ccolon <- (colon + bf_colon * blood) / w_colon
     Covaries <- (ovaries + bf_ovaries * blood) / w_ovaries
     Cuterus <- (uterus + bf_uterus * blood) / w_uterus

@@ -790,7 +790,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
       "pb_aag",
       "papp",
       "kperup",
-      "fgp",
+      "sf_permeability_enterocyte_gut_tissue",
       "fabscolon",
       "lagtime",
       "sfkp",
@@ -1611,7 +1611,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     "dtype",
     "pb_aag",
     "kperup",
-    "fgp",
+    "sf_permeability_enterocyte_gut_tissue",
     "fabscolon",
     "lagtime",
     "jin_all",
@@ -1638,7 +1638,6 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     "fgp_perpetrator",
     "fabscolon_perpetrator",
     "lagtime_perpetrator",
-    "sfkp_perpetrator",
     "jin_all_perpetrator",
     "jin_adipose_perpetrator",
     "jin_muscle_perpetrator",
@@ -1669,7 +1668,6 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     "fgp_perpetrator2",
     "fabscolon_perpetrator2",
     "lagtime_perpetrator2",
-    "sfkp_perpetrator2",
     "jin_all_perpetrator2",
     "jin_adipose_perpetrator2",
     "jin_muscle_perpetrator2",
@@ -1724,7 +1722,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Victim drug: Caco-2 apparent permeability (1e-6 cm/s)") # bictegravir.m line 61: DRUG.Papp = 24.6
     kperup <- fixed(0)
     label("Victim drug: uptake-layer to enterocyte permeation rate (0 means 1000 1/h) (1/h)") # bictegravir.m line 64: DRUG.kPerUP = 0.0
-    fgp <- fixed(1)
+    sf_permeability_enterocyte_gut_tissue <- fixed(1)
     label("Victim drug: enterocyte to gut-tissue permeability scalar (unitless)") # bictegravir.m line 70: DRUG.GUPermScalar = 1.0
     fabscolon <- fixed(1)
     label("Victim drug: colonic absorption switch (1 on; 0 off) (unitless)") # bictegravir.m line 67: DRUG.FabsColon = 1.0
@@ -3665,7 +3663,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     d/dt(other_iw) <- clin_other * jin_all * ce_other * fu_other_interstitial - clin_other * ci_other * fu_other_intracellular
     d/dt(gut_vas) <- q_gut * c_arterial - ql_gut * cv_gut - p_gut * fin_all * cv_gut / bpr + (p_gut - l_gut) * ce_gut
     d/dt(gut_ew) <- p_gut * fin_all * cv_gut / bpr - (p_gut - l_gut) * ce_gut - l_gut * ce_gut +
-      clin_gut * fgp * fu_gut_intracellular * (cent_duodenum + cent_jejunum + cent_ileum + cent_colon)
+      clin_gut * sf_permeability_enterocyte_gut_tissue * fu_gut_intracellular * (cent_duodenum + cent_jejunum + cent_ileum + cent_colon)
     d/dt(liver_vas) <- ql_gut * cv_gut + ql_spleen * cv_spleen + ql_pancreas * cv_pancreas + (q_ha + q_by) * c_arterial -
       ql_liver * cv_liver - p_liver * fin_all * cv_liver / bpr + (p_liver - l_liver) * ce_liver
     d/dt(liver_ew) <- p_liver * fin_all * cv_liver / bpr - (p_liver - l_liver) * ce_liver - l_liver * ce_liver -
@@ -3697,13 +3695,13 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     d/dt(jejunum_uptake) <- clab_jejunum * jejunum / vflu_jejunum - kperup_eff * jejunum_uptake
     d/dt(ileum_uptake) <- clab_ileum * ileum / vflu_ileum - kperup_eff * ileum_uptake
     d/dt(colon_uptake) <- clab_colon * colon / vflu_colon - kperup_eff * colon_uptake
-    d/dt(duodenum_enterocyte) <- kperup_eff * duodenum_uptake - clin_gut * fgp * cent_duodenum * fu_gut_intracellular -
+    d/dt(duodenum_enterocyte) <- kperup_eff * duodenum_uptake - clin_gut * sf_permeability_enterocyte_gut_tissue * cent_duodenum * fu_gut_intracellular -
       clmet_duodenum * cent_duodenum * fu_gut_intracellular
-    d/dt(jejunum_enterocyte) <- kperup_eff * jejunum_uptake - clin_gut * fgp * cent_jejunum * fu_gut_intracellular -
+    d/dt(jejunum_enterocyte) <- kperup_eff * jejunum_uptake - clin_gut * sf_permeability_enterocyte_gut_tissue * cent_jejunum * fu_gut_intracellular -
       clmet_jejunum * cent_jejunum * fu_gut_intracellular
-    d/dt(ileum_enterocyte) <- kperup_eff * ileum_uptake - clin_gut * fgp * cent_ileum * fu_gut_intracellular -
+    d/dt(ileum_enterocyte) <- kperup_eff * ileum_uptake - clin_gut * sf_permeability_enterocyte_gut_tissue * cent_ileum * fu_gut_intracellular -
       clmet_ileum * cent_ileum * fu_gut_intracellular
-    d/dt(colon_enterocyte) <- kperup_eff * colon_uptake - clin_gut * fgp * cent_colon * fu_gut_intracellular
+    d/dt(colon_enterocyte) <- kperup_eff * colon_uptake - clin_gut * sf_permeability_enterocyte_gut_tissue * cent_colon * fu_gut_intracellular
     d/dt(a_feces) <- colon / t_colon
     # Enzyme turnover, relative to baseline abundance (1 = baseline).
     d/dt(enzyme_cyp3a4_liver) <- 0.0077 * (1 + ind_cyp3a4) - (0.0077 + mbi_cyp3a4) * enzyme_cyp3a4_liver

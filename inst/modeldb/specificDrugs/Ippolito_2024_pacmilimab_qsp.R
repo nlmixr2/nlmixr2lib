@@ -42,7 +42,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
   vignette <- "Ippolito_2024_pacmilimab_qsp"
 
   units <- list(
-    time = "day",
+    time = "unit_day",
     dosing = "nmol",
     concentration = "nmol/L"
   )
@@ -59,10 +59,13 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     "vol_v_c",
     "vol_v_p",
     "kc_nabp",
-    "k_o",
+    "k_unmask_probody",
     "f_cvg_out",
     "k_m1p0_tcr_nonsignal",
-    "k_m1p1_tcr_nonsignal"
+    "k_m1p1_tcr_nonsignal",
+    "unit_cell",
+    "unit_day",
+    "n_generations_tcr"
   )
 
   population <- list(
@@ -101,11 +104,11 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     avogadro_per_nmol <- fixed(6.0221409e+14); label("Avogadro constant (molecule/nmol)")  # physical constant; bridges the nanomole-denominated rate constants to the molecule-denominated surface densities
 
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment (estimated) (1/day)")  # Ippolito Table S2 (k_cell_clear = 0.1 1/day)
-    cell <- fixed(1); label("unit parameter for calculation (cell)")  # Ippolito Table S2 (cell = 1 cell)
-    day <- fixed(1); label("unit parameter for calculation (day)")  # Ippolito Table S2 (day = 1 day)
+    unit_cell <- fixed(1); label("unit parameter for calculation (cell)")  # Ippolito Table S2 (cell = 1 cell)
+    unit_day <- fixed(1); label("unit parameter for calculation (day)")  # Ippolito Table S2 (day = 1 day)
     vol_cell <- fixed(2.57244078451e-12); label("Average volume of cancer cell Volume of a cancer cell calculated based on cancer cell... (L/cell)")  # Ippolito Table S2 (vol_cell = 2572.44078451444 micrometer^3/cell)
     vol_tcell <- fixed(1.750157098e-13); label("Average volume of T cells Volume of a T cell calculated based on the average T cell d... (L/cell)")  # Ippolito Table S2 (vol_Tcell = 175.015709799539 micrometer^3/cell)
-    ve_t <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Ippolito Table S2 (Ve_T = 0.37 dimensionless)
+    void_frac_tumor <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Ippolito Table S2 (Ve_T = 0.37 dimensionless)
     k_c1_growth <- fixed(0.0075); label("Cancer cell growth rate (Ryu 2014, PMID: 24895040; Desai 2006, PMID: 16489089) (1/day)")  # Ippolito Table S2 (k_C1_growth = 0.0075 1/day)
     k_k_g <- fixed(3.9); label("Tumour vasculature growth rate (Desai 2006, PMID: 16489089) (1/day)")  # Ippolito Table S2 (k_K_g = 3.9 1/day)
     k_k_d <- fixed(0.0023); label("Tumour vasculature inhibition rate (Desai 2006, PMID: 16489089; Hahnfeldt 1999, PMID:... (1/day)")  # Ippolito Table S2 (k_K_d = 0.0023 1/day)
@@ -138,7 +141,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_il2_sec <- fixed(0.00072); label("rate of IL2 secretion from T cells (Han 2012, PMID: 22160692; Thurley 2015, PMID: 259... (nmol/cell/day)")  # Ippolito Table S2 (k_IL2_sec = 3e-05 nanomole/cell/h)
     il2_50 <- fixed(0.32); label("T cell activation half-maximal IL2 concentration (Marchingo 2014, PMID: 25430770) (nM)")  # Ippolito Table S2 (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(0.32); label("Treg activation half-maximal IL2 concentration (Wang and Smith 1987, PMID: 3116143) (nM)")  # Ippolito Table S2 (IL2_50_Treg = 0.32 nanomolarity)
-    n0 <- fixed(2); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014, PMID: 2543... (unitless)")  # Ippolito Table S2 (N0 = 2 dimensionless)
+    n_generations_tcr <- fixed(2); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014, PMID: 2543... (unitless)")  # Ippolito Table S2 (N0 = 2 dimensionless)
     n_costim <- fixed(3); label("numer of activated T cell generation by co-stimulatory signaling only (Marchingo 2014... (unitless)")  # Ippolito Table S2 (N_costim = 3 dimensionless)
     n_il2_cd8 <- fixed(11); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: 2543... (unitless)")  # Ippolito Table S2 (N_IL2_CD8 = 11 dimensionless)
     n_il2_cd4 <- fixed(8.5); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: 2543... (unitless)")  # Ippolito Table S2 (N_IL2_CD4 = 8.5 dimensionless)
@@ -160,7 +163,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_nt1_pro <- fixed(3.2e+08); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Ippolito Table S2 (k_nT1_pro = 3.2e+08 cell/day)
     km_nt1_pro <- fixed(1e+09); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID: 22365666) (cell)")  # Ippolito Table S2 (K_nT1_pro = 1e+09 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Ippolito Table S2 (k_nT1_death = 0.002 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Ippolito Table S2 (k_T1 = 0.1 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Ippolito Table S2 (k_T1 = 0.1 1/day)
     k_c_t1 <- fixed(0.9); label("Rate of cancer cell death by T cells (Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Ippolito Table S2 (k_C_T1 = 0.9 1/day)
     k_t_c <- fixed(1.2); label("Dependence of Teff killing rate on Teff/C ratio (Robertson-Tessi 2012, PMID: 22051568) (unitless)")  # Ippolito Table S2 (K_T_C = 1.2 dimensionless)
     k_t_treg <- fixed(11); label("Dependence of Teff killing rate on Teff/Treg ratio (Robertson-Tessi 2012, PMID: 22051... (unitless)")  # Ippolito Table S2 (K_T_Treg = 11 dimensionless)
@@ -170,7 +173,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_mapc_death <- fixed(0.02); label("Rate of mAPC death(Marino and Kirschner 2004, PMID: 15038983) (1/day)")  # Ippolito Table S2 (k_mAPC_death = 0.02 1/day)
     apc0_t <- fixed(4e+08); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal APC equal t... (cell/L)")  # Ippolito Table S2 (APC0_T = 4e+05 cell/milliliter)
     apc0_ln <- fixed(1.2e+09); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID: 15357945)- div... (cell/L)")  # Ippolito Table S2 (APC0_LN = 1200000 cell/milliliter)
-    k_c <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (k_c = 2 1/day)
+    kdeg_cytokine <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Ippolito Table S2 (k_c = 2 1/day)
     c0 <- fixed(1); label("Baseline cytokine concentration (Chen 2014, PMID: 25184733) (nM)")  # Ippolito Table S2 (c0 = 1e-09 molarity)
     ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID: 25184733) (nM)")  # Ippolito Table S2 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID: 24114984,... (nmol/cell)")  # Ippolito Table S2 (DAMPs = 1.34e-14 mole/cell)
@@ -334,7 +337,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     il10_50_phago <- fixed(0.27); label("Half-maximal IL-10 level for phagocytosis by macrophage (Bian 2016, PMID: 27578867) (nM)")  # Ippolito Table S2 (IL10_50_phago = 270 picomolarity)
     k_mac_c <- fixed(1); label("Association coefficient for macrophage and cancer cell (Gardner 2020, PMID: 33209523) (unitless)")  # Ippolito Table S2 (K_Mac_C = 1 dimensionless)
     keq_unmasking <- fixed(0.00571428571429); label("Probody unmasking equilibrium constant (Stroh 2019, PMID: 31250966) (unitless)")  # Ippolito Table S2 (K_M = 0.00571428571428571 dimensionless)
-    k_o <- fixed(1002.24); label("Probody unmasking rate (Stroh 2019, PMID: 31250966) (1/day)")  # Ippolito Table S2 (k_o = 0.0116 1/second)
+    k_unmask_probody <- fixed(1002.24); label("Probody unmasking rate (Stroh 2019, PMID: 31250966) (1/day)")  # Ippolito Table S2 (k_o = 0.0116 1/second)
     kon_cd80_cd80 <- fixed(1699200); label("kon of CD80 self-association (Ikemizu 2000, PMID: 10661405) (1/(nM*dm*day))")  # Wang 2022 Table S2 (absent from Ippolito Table S2) (kon_CD80_CD80 = 0.000196666666666667 1/(micromolarity*nanometer*second))
     koff_cd80_cd80 <- fixed(866.592); label("koff of CD80 self-association calculated based on the measured kd and kon (Ikemizu 20... (1/day)")  # Wang 2022 Table S2 (absent from Ippolito Table S2) (koff_CD80_CD80 = 0.01003 1/second)
 
@@ -354,11 +357,11 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     m_syn_T_APC <- vol_syn_t_apc
     m_syn_M_C <- vol_syn_m_c
     p_k_cell_clear <- k_cell_clear
-    p_cell <- cell
-    p_day <- day
+    p_cell <- unit_cell
+    p_day <- unit_day
     p_vol_cell <- vol_cell
     p_vol_Tcell <- vol_tcell
-    p_Ve_T <- ve_t
+    p_Ve_T <- void_frac_tumor
     p_k_C1_growth <- k_c1_growth
     p_k_K_g <- k_k_g
     p_k_K_d <- k_k_d
@@ -391,7 +394,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_IL2_sec <- k_il2_sec
     p_IL2_50 <- il2_50
     p_IL2_50_Treg <- il2_50_treg
-    p_N0 <- n0
+    p_N0 <- n_generations_tcr
     p_N_costim <- n_costim
     p_N_IL2_CD8 <- n_il2_cd8
     p_N_IL2_CD4 <- n_il2_cd4
@@ -413,7 +416,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_nT1_pro <- k_nt1_pro
     p_K_nT1_pro <- km_nt1_pro
     p_k_nT1_death <- k_nt1_death
-    p_k_T1 <- k_t1
+    p_k_T1 <- kdeath_tcell_exhaustion
     p_k_C_T1 <- k_c_t1
     p_K_T_C <- k_t_c
     p_K_T_Treg <- k_t_treg
@@ -423,7 +426,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_mAPC_death <- k_mapc_death
     p_APC0_T <- apc0_t
     p_APC0_LN <- apc0_ln
-    p_k_c <- k_c
+    p_k_c <- kdeg_cytokine
     p_c0 <- c0
     p_c50 <- ec50_apc_maturation
     p_DAMPs <- damps
@@ -587,7 +590,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_IL10_50_phago <- il10_50_phago
     p_K_Mac_C <- k_mac_c
     p_K_M <- keq_unmasking
-    p_k_o <- k_o
+    p_k_o <- k_unmask_probody
     p_kon_CD80_CD80 <- kon_cd80_cd80
     p_koff_CD80_CD80 <- koff_cd80_cd80
     p_k_cvg <- k_cvg

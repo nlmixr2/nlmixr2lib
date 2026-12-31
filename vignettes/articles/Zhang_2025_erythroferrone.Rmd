@@ -99,7 +99,7 @@ tables below collect them, together with the equations.
 | `kIN0`, initial conditions of the CKD chain | derived in `model()` | Methods, inline expressions after Eq 11 |
 | CIA initial conditions (all states = `RBC0`) | `precursor1(0)` ... `erythrocytes(0)` | Methods, text after Eq 17 |
 | `kprol = kcirc = ktr = (N + 1) / MTT`, `N = 3` | `ktr_rbc <- (ntr + 1) / mtt` | Methods, text after Eq 17 |
-| `AMPN = AMPC = 2^5` | `ampn`, `ampc` `fixed(32)` | Methods, text after Eq 11 |
+| `AMPN = AMPC = 2^5` | `amplification_bfue_cfue`, `amplification_cfue_erythroblast` `fixed(32)` | Methods, text after Eq 11 |
 | `kin = kel = ktr` for the ERFE chain | reuse of `ktr` in Eqs 19-22 | Methods, text after Eq 21 |
 
 ## Parameters
@@ -335,19 +335,19 @@ th <- ckd$theta
 t_precursor_lifespan   <- exp(th[["lt_precursor_lifespan"]])
 mtt_rbc <- exp(th[["lmtt_rbc"]])
 rbc0 <- exp(th[["lrbase_rbc"]])
-ampn <- th[["ampn"]]
-ampc <- th[["ampc"]]
+amplification_bfue_cfue <- th[["amplification_bfue_cfue"]]
+amplification_cfue_erythroblast <- th[["amplification_cfue_erythroblast"]]
 
-kin0 <- rbc0 / ((mtt_rbc + t_precursor_lifespan) * ampn * ampc)
-p1   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc * ampn)
-p2   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc)
+kin0 <- rbc0 / ((mtt_rbc + t_precursor_lifespan) * amplification_bfue_cfue * amplification_cfue_erythroblast)
+p1   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * amplification_cfue_erythroblast * amplification_bfue_cfue)
+p2   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * amplification_cfue_erythroblast)
 p3   <- rbc0 * t_precursor_lifespan / (mtt_rbc + t_precursor_lifespan)
 p4   <- p3
 rbc  <- rbc0 - p3
 
 flux <- data.frame(
   pool = c("precursor1", "precursor2", "precursor3", "precursor4", "erythrocytes"),
-  flux_in  = c(kin0,          ampn * p1 / t_precursor_lifespan, ampc * p2 / t_precursor_lifespan, p3 / t_precursor_lifespan, p4 / t_precursor_lifespan),
+  flux_in  = c(kin0,          amplification_bfue_cfue * p1 / t_precursor_lifespan, amplification_cfue_erythroblast * p2 / t_precursor_lifespan, p3 / t_precursor_lifespan, p4 / t_precursor_lifespan),
   flux_out = c(p1 / t_precursor_lifespan,       p2 / t_precursor_lifespan,        p3 / t_precursor_lifespan,        p4 / t_precursor_lifespan, rbc / mtt_rbc)
 )
 flux$imbalance <- flux$flux_in - flux$flux_out

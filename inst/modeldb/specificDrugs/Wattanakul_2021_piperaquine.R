@@ -131,7 +131,16 @@ Wattanakul_2021_piperaquine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ninoc", "fsur", "ltpc", "tsq_delay", "fsq", "krup", "lpmr", "kmat_parasite")
+  paper_specific_parameters <- c(
+    "ninoc",
+    "f_surviving_inoculum",
+    "ldur_parasite_cycle",
+    "tsq_delay",
+    "f_sequestered_mature",
+    "krupture_schizont",
+    "lsf_parasite_multiplication",
+    "kmat_parasite"
+  )
 
   ini({
     # ---- Piperaquine PK (Table 2; typical values at 69.3 kg) ----
@@ -170,10 +179,10 @@ Wattanakul_2021_piperaquine <- function() {
     ninoc <- fixed(1800)
     label("Number of viable parasites inoculated (parasites)")
     # Methods: 'initial total number of circulating parasites (PCIR) was set to 1,800'; NONMEM code A_0(7) = 1800*FSURV
-    fsur <- fixed(0.05)
+    f_surviving_inoculum <- fixed(0.05)
     label("Fraction of inoculated parasites surviving inoculation FSUR (fraction)")
     # Table 3: FSUR (%) = 5, not estimated; NONMEM $THETA 1 FSURV = 0.05
-    ltpc <- fixed(log(38.8))
+    ldur_parasite_cycle <- fixed(log(38.8))
     label("Duration of the parasite life cycle TPC (h)")
     # Table 3: TPC (h) = 38.8, not estimated (taken from the pooled growth analysis, ref 17)
     kmat_parasite <- fixed(2)
@@ -182,13 +191,13 @@ Wattanakul_2021_piperaquine <- function() {
     tsq_delay <- 9.74
     label("Delay of sequestration onset after half the life cycle; TSQ = TPC/2 + delay (h)")
     # NONMEM $THETA 4 TSEQ = 9.74 with MMI2 = (24/48)*CYCLE + TSEQ = 29.14 h; Table 3: TSQ (h) = 29.1 (%RSE 4.84; 95% CI 27.7-29.7)
-    fsq <- fixed(0.9)
+    f_sequestered_mature <- fixed(0.9)
     label("Fraction of mature parasites sequestered per cycle FSQ (fraction)")
     # Table 3: FSQ (%) = 90, not estimated; NONMEM $THETA 5 FSQ = 90 (percent)
-    krup <- fixed(2)
+    krupture_schizont <- fixed(2)
     label("First-order rate constant of schizont rupture kRUP (1/h)")
     # Table 3: kRUP (h-1) = 2, not estimated
-    lpmr <- log(15.7)
+    lsf_parasite_multiplication <- log(15.7)
     label("Parasite multiplication rate per life cycle PMRLC (unitless)")
     # Table 3: PMRLC = 15.7 (%RSE 8.43; 95% CI 14.1-19.9)
 
@@ -219,9 +228,9 @@ Wattanakul_2021_piperaquine <- function() {
     # Table 2 VP2/F IIV 18.8 %CV: log(0.188^2 + 1) = 0.0347337
     etalvp2 ~ 0.0347337
     # NONMEM $OMEGA 2 IIV_CT = 0.00359 (Table 3 TPC IIV 6.00 %CV)
-    etaltpc ~ fixed(0.00359)
+    etaldur_parasite_cycle ~ fixed(0.00359)
     # NONMEM $OMEGA 7 IIV_FOLD = 0.0328 (Table 3 PMRLC IIV 18.3 %CV)
-    etalpmr ~ fixed(0.0328)
+    etalsf_parasite_multiplication ~ fixed(0.0328)
     # Table 3 Emax IIV 23.6 %CV: log(0.236^2 + 1) = 0.0542003
     etalemax ~ 0.0542003
     # Table 3 EC50 IIV 114 %CV: log(1.14^2 + 1) = 0.832735
@@ -288,8 +297,8 @@ Wattanakul_2021_piperaquine <- function() {
 
     # ---- Parasite life cycle ----
     # Time t is time since inoculation: the square waves are periodic in t.
-    tpc <- exp(ltpc + etaltpc)
-    pmr <- exp(lpmr + etalpmr)
+    dur_parasite_cycle <- exp(ldur_parasite_cycle + etaldur_parasite_cycle)
+    sf_parasite_multiplication <- exp(lsf_parasite_multiplication + etalsf_parasite_multiplication)
     emax <- exp(lemax + etalemax)
     ec50 <- exp(lec50 + etalec50)
 
@@ -299,30 +308,30 @@ Wattanakul_2021_piperaquine <- function() {
     # REG1 9.7-19.4 h (maturation), REG2 TSQ-38.8 h (sequestration) and
     # REG3 38.8-46.9 h (rupture at the end of each cycle).
     pi_c <- 3.14159265359
-    mmi1 <- (36 / 48) * tpc
-    per1 <- 2 * pi_c * mmi1 / tpc
+    mmi1 <- (36 / 48) * dur_parasite_cycle
+    per1 <- 2 * pi_c * mmi1 / dur_parasite_cycle
     si1 <- sin((pi_c - per1) / 2)
-    si2 <- sin(2 * pi_c * t / tpc + (pi_c - per1 + 2 * pi_c) / 2)
+    si2 <- sin(2 * pi_c * t / dur_parasite_cycle + (pi_c - per1 + 2 * pi_c) / 2)
     dreg1 <- si2 - si1
     reg1 <- (sqrt(dreg1 * dreg1) - dreg1) / (2 * sqrt(1e-5 + dreg1 * dreg1))
 
-    mmi2 <- (24 / 48) * tpc + tsq_delay
-    per2 <- 2 * pi_c * mmi2 / tpc
+    mmi2 <- (24 / 48) * dur_parasite_cycle + tsq_delay
+    per2 <- 2 * pi_c * mmi2 / dur_parasite_cycle
     si3 <- sin((pi_c - per2) / 2)
-    si4 <- sin(2 * pi_c * t / tpc + (pi_c - per2) / 2)
+    si4 <- sin(2 * pi_c * t / dur_parasite_cycle + (pi_c - per2) / 2)
     dreg2 <- si4 - si3
     reg2 <- (sqrt(dreg2 * dreg2) - dreg2) / (2 * sqrt(1e-5 + dreg2 * dreg2))
 
-    mmi3 <- (38 / 48) * tpc
-    per3 <- 2 * pi_c * mmi3 / tpc
+    mmi3 <- (38 / 48) * dur_parasite_cycle
+    per3 <- 2 * pi_c * mmi3 / dur_parasite_cycle
     si5 <- sin((pi_c - per3) / 2)
-    si6 <- sin(2 * pi_c * t / tpc + (pi_c - per3 + 3.16 * pi_c) / 2)
+    si6 <- sin(2 * pi_c * t / dur_parasite_cycle + (pi_c - per3 + 3.16 * pi_c) / 2)
     dreg3 <- si6 - si5
     reg3 <- (sqrt(dreg3 * dreg3) - dreg3) / (2 * sqrt(1e-5 + dreg3 * dreg3))
 
     # Equation 12: sequestration rate that moves FSQ of P2 into P3 between
     # TSQ and the end of the cycle (FSQ as a fraction here).
-    ksq <- log(1 / (1 - fsq)) / (tpc - mmi2)
+    ksq <- log(1 / (1 - f_sequestered_mature)) / (dur_parasite_cycle - mmi2)
 
     # Equation 13 with the code's 1e-6 offsets that keep the power finite.
     cp_eff <- Cc + 1e-6
@@ -332,18 +341,18 @@ Wattanakul_2021_piperaquine <- function() {
     # multiplication at rupture is switched off (REC1 = 1 / FOLD).
     parasite_total <- parasite_smallrings + parasite_mature + parasite_sequestered
     rec <- 1
-    if (parasite_total < 1) rec <- 1 / pmr
+    if (parasite_total < 1) rec <- 1 / sf_parasite_multiplication
 
     # Equations 9, 14 and 15.
     d/dt(parasite_smallrings) <- -kmat_parasite * reg1 * parasite_smallrings +
-      krup * reg3 * pmr * rec * (parasite_mature + parasite_sequestered)
+      krupture_schizont * reg3 * sf_parasite_multiplication * rec * (parasite_mature + parasite_sequestered)
     d/dt(parasite_mature) <- kmat_parasite * reg1 * parasite_smallrings -
-      ksq * reg2 * parasite_mature - krup * reg3 * parasite_mature -
+      ksq * reg2 * parasite_mature - krupture_schizont * reg3 * parasite_mature -
       eff * parasite_mature
     d/dt(parasite_sequestered) <- ksq * reg2 * parasite_mature -
-      krup * reg3 * parasite_sequestered - eff * parasite_sequestered
+      krupture_schizont * reg3 * parasite_sequestered - eff * parasite_sequestered
 
-    parasite_smallrings(0) <- ninoc * fsur
+    parasite_smallrings(0) <- ninoc * f_surviving_inoculum
 
     # Observed: total circulating parasites P1 + P2 (parasites in the whole
     # circulating blood volume), log-transformed with additive error.

@@ -133,8 +133,7 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
 
   paper_specific_parameters <- c(
     "logd",
-    "logpv",
-    "kabc",
+    "kassociation_acidic_phospholipid",
     "legfr_adipose",
     "legfr_gut",
     "legfr_heart",
@@ -164,13 +163,13 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     label("Acid dissociation constant (unitless)")                                       # Table S6: pKa 9.0
     logd <- fixed(3.2)
     label("Octanol:water distribution coefficient at pH 7.4, log10 (unitless)")          # Table S6: LogD 3.2
-    logpv <- fixed(2.22)
+    logp_vegetable_oil <- fixed(2.22)
     label("Vegetable oil:water partition coefficient, log10, adipose only (unitless)")   # Table S6: LogPV 2.22 = 1.115*LogD - 1.35
     fu <- fixed(0.0535)
     label("Fraction unbound in plasma (fraction)")                                       # Table S6: Fu 5.35%
     bpr <- fixed(0.77)
     label("Blood-to-plasma concentration ratio (unitless)")                              # Table S6: bp 0.77 = 1 / plasma-to-blood 1.30
-    kabc <- fixed(38.5)
+    kassociation_acidic_phospholipid <- fixed(38.5)
     label("Association constant of basic compounds to acidic phospholipids (unitless)")  # Table S6: Ka_bc 38.5
 
     # ---- Absorption, distribution and elimination (Table S6) ----
@@ -492,7 +491,7 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     # adipose uses the vegetable-oil:water coefficient 10^LogPV.
     # =================================================================
     pp   <- 10^logd                                        # octanol:water partition coefficient
-    ppv  <- 10^logpv                                       # vegetable oil:water, adipose only
+    ppv  <- 10^logp_vegetable_oil                                       # vegetable oil:water, adipose only
     dp   <- 1 + 10^(pka - ph_plasma)                       # denominator, unprotonated fraction in plasma
     diw  <- 1 + 10^(pka - ph_iw)
     xiw  <- diw / dp                                       # Suppl Eq 1: IW-to-plasma ionisation ratio
@@ -529,60 +528,60 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     # flys * fcell_type * xiw. Tissues with a single (whole-tissue) cell
     # type take fcell_type = 1.
     kpu_adipose <- xiw * fiw_adipose + few_adipose + lip_adipose +
-      kabc * ap_adipose * aiw / dp +
-      xiw * (l530 * fiw_adipose + kabc * ap_adipose * a530 / diw + lip_adipose) *
+      kassociation_acidic_phospholipid * ap_adipose * aiw / dp +
+      xiw * (l530 * fiw_adipose + kassociation_acidic_phospholipid * ap_adipose * a530 / diw + lip_adipose) *
       flys_adipose * 1
     kpu_brain <- xiw * fiw_brain + few_brain + lip_brain +
-      kabc * ap_brain * aiw / dp +
-      xiw * (l530 * fiw_brain + kabc * ap_brain * a530 / diw + lip_brain) *
+      kassociation_acidic_phospholipid * ap_brain * aiw / dp +
+      xiw * (l530 * fiw_brain + kassociation_acidic_phospholipid * ap_brain * a530 / diw + lip_brain) *
       flys_brain * 1
     kpu_gut <- xiw * fiw_gut + few_gut + lip_gut +
-      kabc * ap_gut * aiw / dp +
-      xiw * (l530 * fiw_gut + kabc * ap_gut * a530 / diw + lip_gut) *
+      kassociation_acidic_phospholipid * ap_gut * aiw / dp +
+      xiw * (l530 * fiw_gut + kassociation_acidic_phospholipid * ap_gut * a530 / diw + lip_gut) *
       flys_gut * 1
     kpu_heart <- xiw * fiw_heart + few_heart + lip_heart +
-      kabc * ap_heart * aiw / dp +
-      xiw * (l530 * fiw_heart + kabc * ap_heart * a530 / diw + lip_heart) *
+      kassociation_acidic_phospholipid * ap_heart * aiw / dp +
+      xiw * (l530 * fiw_heart + kassociation_acidic_phospholipid * ap_heart * a530 / diw + lip_heart) *
       flys_heart * 1
     kpu_kidney <- xiw * fiw_kidney + few_kidney + lip_kidney +
-      kabc * ap_kidney * aiw / dp +
-      xiw * (l530 * fiw_kidney + kabc * ap_kidney * a530 / diw + lip_kidney) *
+      kassociation_acidic_phospholipid * ap_kidney * aiw / dp +
+      xiw * (l530 * fiw_kidney + kassociation_acidic_phospholipid * ap_kidney * a530 / diw + lip_kidney) *
       flys_kidney * 1
     kpu_pancreas <- xiw * fiw_pancreas + few_pancreas + lip_pancreas +
-      kabc * ap_pancreas * aiw / dp +
-      xiw * (l530 * fiw_pancreas + kabc * ap_pancreas * a530 / diw + lip_pancreas) *
+      kassociation_acidic_phospholipid * ap_pancreas * aiw / dp +
+      xiw * (l530 * fiw_pancreas + kassociation_acidic_phospholipid * ap_pancreas * a530 / diw + lip_pancreas) *
       flys_pancreas * 1
     kpu_muscle <- xiw * fiw_muscle + few_muscle + lip_muscle +
-      kabc * ap_muscle * aiw / dp +
-      xiw * (l530 * fiw_muscle + kabc * ap_muscle * a530 / diw + lip_muscle) *
+      kassociation_acidic_phospholipid * ap_muscle * aiw / dp +
+      xiw * (l530 * fiw_muscle + kassociation_acidic_phospholipid * ap_muscle * a530 / diw + lip_muscle) *
       flys_muscle * 1
     kpu_skin <- xiw * fiw_skin + few_skin + lip_skin +
-      kabc * ap_skin * aiw / dp +
-      xiw * (l530 * fiw_skin + kabc * ap_skin * a530 / diw + lip_skin) *
+      kassociation_acidic_phospholipid * ap_skin * aiw / dp +
+      xiw * (l530 * fiw_skin + kassociation_acidic_phospholipid * ap_skin * a530 / diw + lip_skin) *
       flys_skin * 1
     kpu_spleen <- xiw * fiw_spleen + few_spleen + lip_spleen +
-      kabc * ap_spleen * aiw / dp +
-      xiw * (l530 * fiw_spleen + kabc * ap_spleen * a530 / diw + lip_spleen) *
+      kassociation_acidic_phospholipid * ap_spleen * aiw / dp +
+      xiw * (l530 * fiw_spleen + kassociation_acidic_phospholipid * ap_spleen * a530 / diw + lip_spleen) *
       flys_spleen * 1
 
     # Liver: four cell types (Table S5) -- hepatocytes (flys 0.008,
     # fcell 0.78, pH 4.72), Kupffer (0.14, 0.02, 4.94), fat-storing
     # (0.002, 0.01, 5.1) and endothelial (0.07, 0.03, 5.1).
     kpu_liver <- xiw * fiw_liver + few_liver + lip_liver +
-      kabc * ap_liver * aiw / dp +
-      xiw * (l472 * fiw_liver + kabc * ap_liver * a472 / diw + lip_liver) * 0.008 * 0.78 +
-      xiw * (l494 * fiw_liver + kabc * ap_liver * a494 / diw + lip_liver) * 0.14  * 0.02 +
-      xiw * (l510 * fiw_liver + kabc * ap_liver * a510 / diw + lip_liver) * 0.002 * 0.01 +
-      xiw * (l510 * fiw_liver + kabc * ap_liver * a510 / diw + lip_liver) * 0.07  * 0.03
+      kassociation_acidic_phospholipid * ap_liver * aiw / dp +
+      xiw * (l472 * fiw_liver + kassociation_acidic_phospholipid * ap_liver * a472 / diw + lip_liver) * 0.008 * 0.78 +
+      xiw * (l494 * fiw_liver + kassociation_acidic_phospholipid * ap_liver * a494 / diw + lip_liver) * 0.14  * 0.02 +
+      xiw * (l510 * fiw_liver + kassociation_acidic_phospholipid * ap_liver * a510 / diw + lip_liver) * 0.002 * 0.01 +
+      xiw * (l510 * fiw_liver + kassociation_acidic_phospholipid * ap_liver * a510 / diw + lip_liver) * 0.07  * 0.03
 
     # Lung: three cell types (Table S5) -- alveolar macrophages (flys
     # 0.08, fcell 0.04, pH 4.75), type II cells (0.03, 0.08, 5.1) and
     # residual cells (0.01, 0.88, 5.1).
     kpu_lung <- xiw * fiw_lung + few_lung + lip_lung +
-      kabc * ap_lung * aiw / dp +
-      xiw * (l475 * fiw_lung + kabc * ap_lung * a475 / diw + lip_lung) * 0.08 * 0.04 +
-      xiw * (l510 * fiw_lung + kabc * ap_lung * a510 / diw + lip_lung) * 0.03 * 0.08 +
-      xiw * (l510 * fiw_lung + kabc * ap_lung * a510 / diw + lip_lung) * 0.01 * 0.88
+      kassociation_acidic_phospholipid * ap_lung * aiw / dp +
+      xiw * (l475 * fiw_lung + kassociation_acidic_phospholipid * ap_lung * a475 / diw + lip_lung) * 0.08 * 0.04 +
+      xiw * (l510 * fiw_lung + kassociation_acidic_phospholipid * ap_lung * a510 / diw + lip_lung) * 0.03 * 0.08 +
+      xiw * (l510 * fiw_lung + kassociation_acidic_phospholipid * ap_lung * a510 / diw + lip_lung) * 0.01 * 0.88
 
     # Tumor: same fractional composition as lung (Table S3) but with two
     # NSCLC hallmarks. (i) The extracellular water is acidified to pH 6.7
@@ -594,8 +593,8 @@ vanderGaag_2025_osimertinib_pbpk <- function() {
     # fractions are removed (Bartelink 2022 supplement note 9).
     kpu_tumor <- xiw * fiw_lung +
       (1 + 10^(pka - ph_ew_tumor)) / dp * few_lung + lip_lung +
-      kabc * ap_lung * aiw / dp +
-      xiw * (l510 * fiw_lung + kabc * ap_lung * a510 / diw + lip_lung) * 0.01 * 1.0
+      kassociation_acidic_phospholipid * ap_lung * aiw / dp +
+      xiw * (l510 * fiw_lung + kassociation_acidic_phospholipid * ap_lung * a510 / diw + lip_lung) * 0.01 * 1.0
 
     # The lumped rest-of-body compartment is pure extracellular water
     # (Table S1 footnote d), so few = 1 and every other term is zero.

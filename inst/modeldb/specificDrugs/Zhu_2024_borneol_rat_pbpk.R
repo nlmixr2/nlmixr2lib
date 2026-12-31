@@ -57,8 +57,6 @@ Zhu_2024_borneol_rat_pbpk <- function() {
   # registered `is_` prefix denotes interstitial FLUID, whereas for a small
   # lipophilic monoterpene with Kadipose:plasma = 1.92 the extravascular space is
   # predominantly intracellular lipid. `other` is the paper's "rest of body" (ROB).
-  paper_specific_parameters <- c("ps")
-
   compartmentData <- list(
     lung = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),
     heart = list(analyte = "SPT-07A (D-borneol)", units = "mg", specimen = "tissue", verified = TRUE),
@@ -212,7 +210,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     # PS_i = PS_rat * (W_i / W_rat), a LINEAR body-weight scaling (Equation 13
     # as printed carries no exponent). See the vignette Errata.
     # ------------------------------------------------------------------
-    ps <- fixed(0.5) ; label("Adipose permeability-surface product; figure-derived (mL/min)")  # back-solved from Figure 4J (digitised); not reported in the paper
+    ps_adipose_ml <- fixed(0.5) ; label("Adipose permeability-surface product; figure-derived (mL/min)")  # back-solved from Figure 4J (digitised); not reported in the paper
 
     # ------------------------------------------------------------------
     # Residual error. The paper performs SIMULATION only and never reports a
@@ -258,7 +256,7 @@ Zhu_2024_borneol_rat_pbpk <- function() {
     q_hepart    <- q_hepatic_artery_ml    * 1e-3
     q_intestine <- q_intestine_ml * 1e-3
     q_other     <- q_other_ml     * 1e-3
-    ps_adipose  <- ps         * 1e-3
+    ps_adipose  <- ps_adipose_ml         * 1e-3
 
     # Total hepatic inflow: hepatic artery plus the three splanchnic organs
     # that drain into the liver (Equation 14 outflow term).

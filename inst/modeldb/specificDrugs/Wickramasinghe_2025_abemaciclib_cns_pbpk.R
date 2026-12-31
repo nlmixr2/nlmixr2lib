@@ -108,14 +108,6 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
   paper_specific_parameters <- c(
     "lqcsink",
     "lqssink",
-    "lpsb1",
-    "lpsb2",
-    "lpst1",
-    "lpst2",
-    "lpst3",
-    "lpsv",
-    "lpse1",
-    "lpse2",
     "lpsb1b2",
     "lpsb2t1",
     "lpst1t2",
@@ -192,15 +184,15 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     lq_ventricle_spinal_subarachnoid_space <- fixed(log(0.0084)); label("CSF flow rate from the ventricle to the spinal subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
     lq_spinal_subarachnoid_space_cranial_subarachnoid_space <- fixed(log(0.0004)); label("CSF flow rate from the spinal to the cranial subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
     q_cranial_subarachnoid_space_spinal_subarachnoid_space <- fixed(0); label("CSF flow rate from the cranial to the spinal subarachnoid space (L/h)")  # Table 1 + Table S2 'Sim1'
-    lpsb1 <- fixed(log(2.548)); label("Passive permeability clearance at the BBB, brain blood to adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
-    lpsb2 <- fixed(log(25.48)); label("Passive permeability clearance at the BBB, brain blood to deep brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
-    lpst1 <- fixed(log(2.0384)); label("Passive permeability clearance at the BBTB, brain blood to tumor rim (L/h)")  # Table 2 + Table S2 'Sim1'
-    lpst2 <- fixed(log(5.096)); label("Passive permeability clearance at the BBTB, brain blood to bulk tumor (L/h)")  # Table 2 + Table S2 'Sim1'
-    lpst3 <- fixed(log(0.5096)); label("Passive permeability clearance at the BBTB, brain blood to tumor core (L/h)")  # Table 2 + Table S2 'Sim1'
-    lpsv <- fixed(log(0.8408)); label("Passive permeability clearance at the blood-CSF barrier, brain blood to ventricular CSF (L/h)")  # Table 2 + Table S2 'Sim1'
+    lps_bbb_brain_adjacent <- fixed(log(2.548)); label("Passive permeability clearance at the BBB, brain blood to adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
+    lps_bbb_brain_deep <- fixed(log(25.48)); label("Passive permeability clearance at the BBB, brain blood to deep brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
+    lps_bbtb_tumor_rim <- fixed(log(2.0384)); label("Passive permeability clearance at the BBTB, brain blood to tumor rim (L/h)")  # Table 2 + Table S2 'Sim1'
+    lps_bbtb_tumor_bulk <- fixed(log(5.096)); label("Passive permeability clearance at the BBTB, brain blood to bulk tumor (L/h)")  # Table 2 + Table S2 'Sim1'
+    lps_bbtb_tumor_core <- fixed(log(0.5096)); label("Passive permeability clearance at the BBTB, brain blood to tumor core (L/h)")  # Table 2 + Table S2 'Sim1'
+    lps_blood_csf_barrier_ventricle <- fixed(log(0.8408)); label("Passive permeability clearance at the blood-CSF barrier, brain blood to ventricular CSF (L/h)")  # Table 2 + Table S2 'Sim1'
     lps_blood_csf_barrier <- fixed(log(1.7072)); label("Passive permeability clearance at the blood-CSF barrier, brain blood to cranial subarachnoid CSF (L/h)")  # Table 2 + Table S2 'Sim1'
-    lpse1 <- fixed(log(50.96)); label("Simple diffusion rate between cranial subarachnoid CSF and adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
-    lpse2 <- fixed(log(25.48)); label("Simple diffusion rate between ventricular CSF and adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
+    lps_diffusion_cranial_subarachnoid_space_brain_adjacent <- fixed(log(50.96)); label("Simple diffusion rate between cranial subarachnoid CSF and adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
+    lps_diffusion_ventricle_brain_adjacent <- fixed(log(25.48)); label("Simple diffusion rate between ventricular CSF and adjacent brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
     lpsb1b2 <- fixed(log(0.01)); label("Simple diffusion rate between the adjacent and deep brain parenchyma (L/h)")  # Table 2 + Table S2 'Sim1'
     lpsb2t1 <- fixed(log(0.01)); label("Simple diffusion rate between the deep brain parenchyma and tumor rim (L/h)")  # Table 2 + Table S2 'Sim1'
     lpst1t2 <- fixed(log(0.01)); label("Simple diffusion rate between tumor rim and bulk tumor (L/h)")  # Table 2 + Table S2 'Sim1'
@@ -295,15 +287,15 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     etalq_spinal_subarachnoid_space_ventricle ~ 0.03922071
     etalq_ventricle_spinal_subarachnoid_space ~ 0.03922071
     etalq_spinal_subarachnoid_space_cranial_subarachnoid_space ~ 0.03922071
-    etalpsb1 ~ 0.03922071
-    etalpsb2 ~ 0.03922071
-    etalpst1 ~ 0.03922071
-    etalpst2 ~ 0.03922071
-    etalpst3 ~ 0.03922071
-    etalpsv ~ 0.03922071
+    etalps_bbb_brain_adjacent ~ 0.03922071
+    etalps_bbb_brain_deep ~ 0.03922071
+    etalps_bbtb_tumor_rim ~ 0.03922071
+    etalps_bbtb_tumor_bulk ~ 0.03922071
+    etalps_bbtb_tumor_core ~ 0.03922071
+    etalps_blood_csf_barrier_ventricle ~ 0.03922071
     etalps_blood_csf_barrier ~ 0.03922071
-    etalpse1 ~ 0.03922071
-    etalpse2 ~ 0.03922071
+    etalps_diffusion_cranial_subarachnoid_space_brain_adjacent ~ 0.03922071
+    etalps_diffusion_ventricle_brain_adjacent ~ 0.03922071
     etalpsb1b2 ~ 0.03922071
     etalpsb2t1 ~ 0.03922071
     etalpst1t2 ~ 0.03922071
@@ -375,15 +367,15 @@ Wickramasinghe_2025_abemaciclib_cns_pbpk <- function() {
     QSin2r <- exp(lq_spinal_subarachnoid_space_ventricle + etalq_spinal_subarachnoid_space_ventricle)
     QSin2 <- exp(lq_ventricle_spinal_subarachnoid_space + etalq_ventricle_spinal_subarachnoid_space)
     QSout <- exp(lq_spinal_subarachnoid_space_cranial_subarachnoid_space + etalq_spinal_subarachnoid_space_cranial_subarachnoid_space)
-    PSB1 <- exp(lpsb1 + etalpsb1)
-    PSB2 <- exp(lpsb2 + etalpsb2)
-    PST1 <- exp(lpst1 + etalpst1)
-    PST2 <- exp(lpst2 + etalpst2)
-    PST3 <- exp(lpst3 + etalpst3)
-    PSV <- exp(lpsv + etalpsv)
+    PSB1 <- exp(lps_bbb_brain_adjacent + etalps_bbb_brain_adjacent)
+    PSB2 <- exp(lps_bbb_brain_deep + etalps_bbb_brain_deep)
+    PST1 <- exp(lps_bbtb_tumor_rim + etalps_bbtb_tumor_rim)
+    PST2 <- exp(lps_bbtb_tumor_bulk + etalps_bbtb_tumor_bulk)
+    PST3 <- exp(lps_bbtb_tumor_core + etalps_bbtb_tumor_core)
+    PSV <- exp(lps_blood_csf_barrier_ventricle + etalps_blood_csf_barrier_ventricle)
     PSC <- exp(lps_blood_csf_barrier + etalps_blood_csf_barrier)
-    PSE1 <- exp(lpse1 + etalpse1)
-    PSE2 <- exp(lpse2 + etalpse2)
+    PSE1 <- exp(lps_diffusion_cranial_subarachnoid_space_brain_adjacent + etalps_diffusion_cranial_subarachnoid_space_brain_adjacent)
+    PSE2 <- exp(lps_diffusion_ventricle_brain_adjacent + etalps_diffusion_ventricle_brain_adjacent)
     PSB1B2 <- exp(lpsb1b2 + etalpsb1b2)
     PSB2T1 <- exp(lpsb2t1 + etalpsb2t1)
     PST1T2 <- exp(lpst1t2 + etalpst1t2)

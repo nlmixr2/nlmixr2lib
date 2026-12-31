@@ -42,7 +42,7 @@ Jensen_2023_lngIus52mg <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lri")
+  paper_specific_parameters <- c("lk_release_first", "lrate_release_second")
 
   compartmentData <- list(
     depot = list(analyte = "LNG", units = NA_character_, specimen = "administration site", verified = FALSE),
@@ -119,9 +119,9 @@ Jensen_2023_lngIus52mg <- function() {
     # applied inside model() so that the ini() typical values match the
     # NONMEM $THETA numbers verbatim.
     # ------------------------------------------------------------------
-    lc12   <- log(7.98)          ; label("First release rate coefficient c12; THETA(1) in Jensen 2023 Supp Appendix (1e-6/h)")   # Supp Appendix $THETA TH1 = 7.98
-    lc13   <- fixed(log(303))    ; label("Second release rate coefficient c13; THETA(11) FIX in Jensen 2023 Supp Appendix (1e-6 mg/h)")  # Supp Appendix $THETA TH11 = 303 FIX
-    lt1    <- log(58.8)          ; label("Release time-dependency parameter t1; THETA(12) in Jensen 2023 Supp Appendix (h)")               # Supp Appendix $THETA TH12 = 58.8
+    lk_release_first   <- log(7.98)          ; label("First release rate coefficient c12; THETA(1) in Jensen 2023 Supp Appendix (1e-6/h)")   # Supp Appendix $THETA TH1 = 7.98
+    lrate_release_second   <- fixed(log(303))    ; label("Second release rate coefficient c13; THETA(11) FIX in Jensen 2023 Supp Appendix (1e-6 mg/h)")  # Supp Appendix $THETA TH11 = 303 FIX
+    ltime_constant_release_second    <- log(58.8)          ; label("Release time-dependency parameter t1; THETA(12) in Jensen 2023 Supp Appendix (h)")               # Supp Appendix $THETA TH12 = 58.8
 
     # ------------------------------------------------------------------
     # LNG disposition. V2, V3, and Q3 are all FIXED in the NONMEM control
@@ -142,7 +142,7 @@ Jensen_2023_lngIus52mg <- function() {
     # inhibition); ri is the linear inhibition slope.
     # ------------------------------------------------------------------
     lmtt_effect   <- fixed(log(13.7))   ; label("Delay time-constant tau for LNG effect on SHBG; THETA(6) FIX in Jensen 2023 Supp Appendix (h)")  # Supp Appendix $THETA TH6 = 13.7 FIX
-    lri    <- fixed(log(0.232))  ; label("Linear inhibition slope ri of SHBG synthesis by delayed LNG; THETA(7) FIX in Jensen 2023 Supp Appendix (L/nmol)")  # Supp Appendix $THETA TH7 = 0.232 FIX
+    lslope_shbg_synthesis    <- fixed(log(0.232))  ; label("Linear inhibition slope ri of SHBG synthesis by delayed LNG; THETA(7) FIX in Jensen 2023 Supp Appendix (L/nmol)")  # Supp Appendix $THETA TH7 = 0.232 FIX
 
     # ------------------------------------------------------------------
     # SHBG turnover. SBL is the drug-free baseline SHBG concentration (kin
@@ -215,9 +215,9 @@ Jensen_2023_lngIus52mg <- function() {
     # Structural release parameters (with the 10^-6 scale factor applied
     # here so the ini() values match the NONMEM $THETA numbers verbatim).
     # ------------------------------------------------------------------
-    c12   <- exp(lc12) * 1e-6
-    c13   <- exp(lc13) * 1e-6
-    t1    <- exp(lt1)
+    k_release_first   <- exp(lk_release_first) * 1e-6
+    rate_release_second   <- exp(lrate_release_second) * 1e-6
+    time_constant_release_second    <- exp(ltime_constant_release_second)
 
     # LNG disposition individual parameters.
     vc <- exp(lvc)
@@ -230,7 +230,7 @@ Jensen_2023_lngIus52mg <- function() {
 
     # SHBG parameters.
     mtt_effect       <- exp(lmtt_effect)
-    ri        <- exp(lri)
+    slope_shbg_synthesis        <- exp(lslope_shbg_synthesis)
     rbase_shbg <- exp(lrbase_shbg + cov_wt_rbase_shbg * log(WT / wtRef) + etalrbase_shbg)
     kout_shbg <- exp(lkout_shbg)
     kin_shbg  <- rbase_shbg * kout_shbg
@@ -254,12 +254,12 @@ Jensen_2023_lngIus52mg <- function() {
 
     # Inhibition of SHBG synthesis by delayed LNG (capped at 1 as in the
     # source NONMEM code).
-    inh_raw <- ri * effect
+    inh_raw <- slope_shbg_synthesis * effect
     inh     <- (inh_raw <= 1) * inh_raw + (inh_raw > 1) * 1
 
     # Release inputs from the IUS device to central circulation.
-    input1 <- c12 * depot
-    input2 <- c13 * (1 + depot / (t1 + t + 1e-6))
+    input1 <- k_release_first * depot
+    input2 <- rate_release_second * (1 + depot / (time_constant_release_second + t + 1e-6))
 
     # ------------------------------------------------------------------
     # ODE system (Supplementary Table, "The 8-year popPK model"):

@@ -53,11 +53,9 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     "gam_linear_prot",
     "gam_pp65_ciap1",
     "gam_pstat3_pjnk",
-    "live0",
-    "lkap",
     "lkapm0",
-    "lkma0",
-    "lkpl",
+    "lk_g2m_ma_basal",
+    "lk_ma_pl",
     "sti_irak4",
     "lk_s_phase_g2m",
     "lk_g0g1_s_phase",
@@ -307,17 +305,17 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     label("First-order transition rate constant from S to G2/M phase, k23 (1/h)") # Table 1: k23 = 0.129 h-1 (CV 7.25%)
     lk_g2m_g0g1 <- log(8.07e-2)
     label("First-order transition rate constant from G2/M to G0/G1 phase, k31 (1/h)") # Table 1: k31 = 8.07e-2 h-1 (CV 5.78%)
-    lkap <- log(2.18e-3)
+    lkdeath_spontaneous <- log(2.18e-3)
     label("Spontaneous apoptosis and apoptotic clearance rate constant, kap (1/h)") # Table 1: kap = 2.18e-3 h-1 (CV 15.6%)
-    lkpl <- log(1.97e-2)
+    lk_ma_pl <- log(1.97e-2)
     label("Transition rate constant from mitotically arrested to polyploid and polyploid turnover, kpl (1/h)") # Table 1: kpl = 1.97e-2 h-1 (CV 0.938%)
     lfold_cell_capacity <- log(7.43)
     label("Gompertz cell density capacity fold-increase in 6-well plates, Nmax (unitless)") # Table 1: Nmax = 7.43 (CV 14.6%); Table S6: 30 for 96-well plates
-    live0 <- fixed(2.0e5)
+    rbase_cells_total <- fixed(2.0e5)
     label("Initial cell number at study start in 6-well plates, live0 (cells)") # Table 1: live0 = 2.0e5 (fixed), seeding density in 6-well plates
 
     # ---- Integrated protein-to-cell-cycle coupling parameters (Table 1) ----
-    lkma0 <- log(2.39e-2)
+    lk_g2m_ma_basal <- log(2.39e-2)
     label("Basal G2/M to mitotically arrested transition rate constant in 6-well plates, kma0 (1/h)") # Table 1: kma0 = 2.39e-2 h-1 (CV 2.01%); Table S6: 1.67e-2 h-1 for 96-well plates
     lkapm0 <- log(0.111)
     label("Basal mitotically arrested to apoptosis transition rate constant, kapm0 (1/h)") # Table 1: kapm0 = 0.111 h-1 (CV 8.22%)
@@ -361,10 +359,10 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     k_g0g1_s_phase <- exp(lk_g0g1_s_phase)
     k_s_phase_g2m <- exp(lk_s_phase_g2m)
     k_g2m_g0g1 <- exp(lk_g2m_g0g1)
-    kap <- exp(lkap)
-    kpl <- exp(lkpl)
+    kdeath_spontaneous <- exp(lkdeath_spontaneous)
+    k_ma_pl <- exp(lk_ma_pl)
     fold_cell_capacity <- exp(lfold_cell_capacity)
-    kma0 <- exp(lkma0)
+    k_g2m_ma_basal <- exp(lk_g2m_ma_basal)
     kapm0 <- exp(lkapm0)
 
     # 2. Concentration-dependent drug effects (Supplementary Table S6)
@@ -423,38 +421,38 @@ Niu_2020_birinapant_paclitaxel_qsp <- function() {
     elys_fb(0) <- 1
 
     # 5. Cell cycle and apoptosis ODEs (Supplementary Table S3, Eqs 17-25)
-    live_init <- live0 * (1 - f_apo_0)
+    live_init <- rbase_cells_total * (1 - f_apo_0)
     f_g2m_0 <- 1 - f_g0g1_0 - f_s_0
     g0g1(0) <- live_init * f_g0g1_0
     s_phase(0) <- live_init * f_s_0
     g2m(0) <- live_init * f_g2m_0
     ma(0) <- 0
     pl(0) <- 0
-    apo(0) <- live0 * f_apo_0
+    apo(0) <- rbase_cells_total * f_apo_0
 
     live <- g0g1 + s_phase + g2m + ma + pl
     i0 <- log(fold_cell_capacity * live_init) - log(live)
 
     kma <- 0
     if (elys > 1) {
-      kma <- kma0 * (elys^gam_elys_ma)
+      kma <- k_g2m_ma_basal * (elys^gam_elys_ma)
     }
     kapm <- 0
     if (ma > 0) {
       kapm <- kapm0 * aspp2_2 * (ciap1^gam_ciap1_apm) * (bax^gam_bax_apm) / bcl2
     }
-    kap_eff <- kap * (ciap1^gam_ciap1_ap)
+    kap_eff <- kdeath_spontaneous * (ciap1^gam_ciap1_ap)
 
     d/dt(g0g1) <- 2 * k_g2m_g0g1 * g2m - k_g0g1_s_phase * g0g1 * i0 - kap_eff * g0g1
     d/dt(s_phase) <- k_g0g1_s_phase * g0g1 * i0 - k_s_phase_g2m * s_phase - kap_eff * s_phase
     d/dt(g2m) <- k_s_phase_g2m * s_phase - k_g2m_g0g1 * g2m - kap_eff * g2m - kma * g2m
-    d/dt(ma) <- kma * g2m - kapm * ma - kpl * ma
-    d/dt(pl) <- kpl * ma - kpl * pl
-    d/dt(apo) <- kap_eff * (g0g1 + s_phase + g2m) + kapm * ma - kap * apo
+    d/dt(ma) <- kma * g2m - kapm * ma - k_ma_pl * ma
+    d/dt(pl) <- k_ma_pl * ma - k_ma_pl * pl
+    d/dt(apo) <- kap_eff * (g0g1 + s_phase + g2m) + kapm * ma - kdeath_spontaneous * apo
 
     # 6. Derived outputs (Supplementary Table S3, Eqs 26-32)
     cells_total <- live + apo
-    rel_cell_num <- cells_total / live0
+    rel_cell_num <- cells_total / rbase_cells_total
     apo_pct <- apo / cells_total * 100
     g0g1_pct <- g0g1 / live * 100
     s_pct <- s_phase / live * 100

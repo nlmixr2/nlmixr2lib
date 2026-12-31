@@ -55,5 +55,21 @@ former_names:
   now: lke0
   models: 3
   step: grandfathered-list
+- name: lkac
+  now: lke0_alveolar_cell
+  models: 1
+  step: short-names
+- name: lkelf
+  now: lke0_elf
+  models: 1
+  step: short-names
+- name: lkge1
+  now: lke0_glucose_production
+  models: 1
+  step: short-names
+- name: lkt0
+  now: lke0_tolerance
+  models: 1
+  step: short-names
 gloss: canonical effect-compartment equilibration rate constant
 section: Paper-named mechanistic parameters

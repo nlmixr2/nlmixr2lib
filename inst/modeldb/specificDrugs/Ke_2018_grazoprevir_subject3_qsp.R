@@ -46,10 +46,10 @@ Ke_2018_grazoprevir_subject3_qsp <- function() {
     "log10_phi_s2",
     "log10_phi_s3",
     "log10_phi_s4",
-    "lr_s2",
-    "lr_s3",
-    "lr_s4",
-    "r_s1",
+    "lfitness_s2",
+    "lfitness_s3",
+    "lfitness_s4",
+    "fitness_s1",
     "t_stop_grazoprevir",
     "tmax_hep",
     "w_drug"
@@ -145,7 +145,7 @@ Ke_2018_grazoprevir_subject3_qsp <- function() {
     kdeath_infected <- fixed(0.14); label("Death rate constant of infected hepatocytes, from Neumann 1998 (1/day)") # Table S9: delta = 0.14 day^-1 (Ref. 7); Table S5 Full Model N/A (=0.14)
     w_drug <- fixed(0.49); label("Grazoprevir exponential elimination rate constant post-treatment, from Brainard 2010 (1/day)") # Table S9: w = 0.49 day^-1 (Ref. 10)
     t_stop_grazoprevir <- fixed(7); label("Duration of once-daily grazoprevir monotherapy (day)") # Methods Eqs. 4 & 8: max(t - 7, 0)
-    r_s1 <- fixed(1); label("Relative replication fitness of baseline Q80K strain 1 (unitless)") # Methods: r1 = 1
+    fitness_s1 <- fixed(1); label("Relative replication fitness of baseline Q80K strain 1 (unitless)") # Methods: r1 = 1
     drug_on <- fixed(1); label("Treatment switch; 1 = 7-day grazoprevir regimen, 0 = untreated steady state (unitless)") # Simulation switch
 
     # ---- Fitted Subject 3 Full Model parameters (SI Table S5, Full Model column) ----
@@ -158,9 +158,9 @@ Ke_2018_grazoprevir_subject3_qsp <- function() {
     log10_i0_s3 <- -14.45; label("Pre-treatment log10 ratio of strain 3 Q80K+D168E to strain 1 infected cells (unitless)") # Table S5 Full Model: Log10(I0,3/I0,1) = -14.45
     log10_i0_s4 <- -14.24; label("Pre-treatment log10 ratio of strain 4 Q80K+Y56H+R62K to strain 1 infected cells (unitless)") # Table S5 Full Model: Log10(I0,4/I0,1) = -14.24
 
-    lr_s2 <- log(0.96); label("Relative replication fitness of strain 2 Q80K+Y56H (unitless)") # Table S5 Full Model: r2 (light blue) = 0.96
-    lr_s3 <- log(1.99); label("Relative replication fitness of strain 3 Q80K+D168E (unitless)") # Table S5 Full Model: r3 (green) = 1.99
-    lr_s4 <- log(1.97); label("Relative replication fitness of strain 4 Q80K+Y56H+R62K (unitless)") # Table S5 Full Model: r4 (dark blue) = 1.97
+    lfitness_s2 <- log(0.96); label("Relative replication fitness of strain 2 Q80K+Y56H (unitless)") # Table S5 Full Model: r2 (light blue) = 0.96
+    lfitness_s3 <- log(1.99); label("Relative replication fitness of strain 3 Q80K+D168E (unitless)") # Table S5 Full Model: r3 (green) = 1.99
+    lfitness_s4 <- log(1.97); label("Relative replication fitness of strain 4 Q80K+Y56H+R62K (unitless)") # Table S5 Full Model: r4 (dark blue) = 1.97
 
     log10_phi_s1 <- 3.76; label("On-treatment log10 drug-to-EC50 ratio for strain 1 Q80K baseline (unitless)") # Table S5 Full Model: Log10(1-e1) = 3.76
     log10_phi_s2 <- 0.32; label("On-treatment log10 drug-to-EC50 ratio for strain 2 Q80K+Y56H (unitless)") # Table S5 Full Model: Log10(1-e2) = 0.32
@@ -175,9 +175,9 @@ Ke_2018_grazoprevir_subject3_qsp <- function() {
     kcure <- exp(lkcure)
     ksuper <- exp(lksuper)
 
-    r_s2 <- exp(lr_s2)
-    r_s3 <- exp(lr_s3)
-    r_s4 <- exp(lr_s4)
+    fitness_s2 <- exp(lfitness_s2)
+    fitness_s3 <- exp(lfitness_s3)
+    fitness_s4 <- exp(lfitness_s4)
 
     phi_s1 <- 10^log10_phi_s1
     phi_s2 <- 10^log10_phi_s2
@@ -192,10 +192,10 @@ Ke_2018_grazoprevir_subject3_qsp <- function() {
     i0_s3 <- i0_s1 * 10^log10_i0_s3
     i0_s4 <- i0_s1 * 10^log10_i0_s4
 
-    v0_s1 <- r_s1 * p_virus / kel_virus * i0_s1
-    v0_s2 <- r_s2 * p_virus / kel_virus * i0_s2
-    v0_s3 <- r_s3 * p_virus / kel_virus * i0_s3
-    v0_s4 <- r_s4 * p_virus / kel_virus * i0_s4
+    v0_s1 <- fitness_s1 * p_virus / kel_virus * i0_s1
+    v0_s2 <- fitness_s2 * p_virus / kel_virus * i0_s2
+    v0_s3 <- fitness_s3 * p_virus / kel_virus * i0_s3
+    v0_s4 <- fitness_s4 * p_virus / kel_virus * i0_s4
     v0_total <- v0_s1 + v0_s2 + v0_s3 + v0_s4
 
     target(0) <- t0_ss
@@ -226,10 +226,10 @@ Ke_2018_grazoprevir_subject3_qsp <- function() {
     cure_s4 <- kcure * log10(1 + u_s4)
 
     # 4. Pairwise superinfection fluxes M_ij (Methods Eq. 9)
-    er1 <- (1 - eps_s1) * r_s1
-    er2 <- (1 - eps_s2) * r_s2
-    er3 <- (1 - eps_s3) * r_s3
-    er4 <- (1 - eps_s4) * r_s4
+    er1 <- (1 - eps_s1) * fitness_s1
+    er2 <- (1 - eps_s2) * fitness_s2
+    er3 <- (1 - eps_s3) * fitness_s3
+    er4 <- (1 - eps_s4) * fitness_s4
 
     d12 <- er1 - er2
     d13 <- er1 - er3

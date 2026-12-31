@@ -26,7 +26,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
 
   # Every state is an AMOUNT in mg (the MCSim `States` block). Concentrations are
   # derived algebraically in model() as amount / organ volume.
-  paper_specific_parameters <- c("tmc", "ffiltrate", "qfiltrate", "qurinec", "trc", "vehrc", "kehr", "kgutabs")
+  paper_specific_parameters <- c("ffiltrate", "qfiltrate", "qurinec", "vehrc", "kgutabs")
 
   compartmentData <- list(
     a_gut_lumen = list(analyte = "nitrofurantoin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -128,8 +128,8 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     # transposition of 13.45; the fitted value is used. See vignette Errata.
     # ------------------------------------------------------------------
     qurinec <- 13.45 ; label("Urine excretion rate coefficient (1/h/kg)")                               # deposited files + V4 posterior mean 13.456; Table S4 typo 11.45
-    trc     <- 1.33  ; label("Tubular reabsorption rate coefficient (L/h/kg)")                          # Table S4 krc, Fitted, 1.33 (1.11-1.56); V4 posterior mean 1.3349
-    tmc     <- 8.02  ; label("Maximum active tubular secretion rate coefficient (mg/h/kg)")             # Table S4 Tmc, Fitted, 8.02 (6.78-9.30); V4 posterior mean 8.0241
+    cl_tubular_reabsorption     <- 1.33  ; label("Tubular reabsorption rate coefficient (L/h/kg)")                          # Table S4 krc, Fitted, 1.33 (1.11-1.56); V4 posterior mean 1.3349
+    vmax_tubular_secretion     <- 8.02  ; label("Maximum active tubular secretion rate coefficient (mg/h/kg)")             # Table S4 Tmc, Fitted, 8.02 (6.78-9.30); V4 posterior mean 8.0241
     km_tubular_secretion      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")           # Table S4 Kt, Fitted, 0.059 (0.043-0.079); V4 posterior mean 0.0593
 
     # ------------------------------------------------------------------
@@ -146,7 +146,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     # be low (less than 1%)" (Discussion).
     # ------------------------------------------------------------------
     vehrc   <- 0.022 ; label("Maximum hepatobiliary excretion rate coefficient (mg/h/kg)")              # Table S4 Vehrc rabbit column, Fitted, 0.022 (0.0012-0.104)
-    kehr    <- 3.69  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")            # Table S4 Kehr rabbit column, Fitted, 3.69 (0.74-7.81)
+    km_biliary_excretion    <- 3.69  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")            # Table S4 Kehr rabbit column, Fitted, 3.69 (0.74-7.81)
     kbile   <- 3.36  ; label("Bile-to-gut-lumen transfer rate coefficient (1/h/kg)")                    # Table S4 kbile rabbit column, Fitted, 3.36 (0.2-8.98)
     kgutabs <- 0.30  ; label("Gut-lumen absorption rate coefficient (1/h/kg)")                          # Table S4 kgutabs rabbit column, Fitted, 0.30 (0.07-0.66)
     kfeces  <- 3.34  ; label("Faecal excretion rate constant from gut lumen (1/h)")                     # Table S4 kfeces rabbit column, Fitted, 3.34 (0.23-7.46)
@@ -198,8 +198,8 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    mg/h for the whole liver: * 1000 g/kg * v_liver (L ~ kg).
     # ================================================================
     qurine    <- qurinec * bw
-    tr        <- trc     * bw
-    tm        <- tmc     * bw
+    tr        <- cl_tubular_reabsorption     * bw
+    tm        <- vmax_tubular_secretion     * bw
     vmax      <- vmax_liver   * 1000 * v_liver
     vehr      <- vehrc   * bw
     kbile_s   <- kbile   * bw
@@ -251,7 +251,7 @@ Sharma_2023_nitrofurantoin_rabbit_pbpk <- function() {
     #    equations do NOT divide by Kliver_plasma in these two terms.
     # ================================================================
     metabolism     <- vmax * c_liver * fu / (km   + c_liver * fu)
-    biliary_efflux <- vehr * c_liver * fu / (kehr + c_liver * fu)
+    biliary_efflux <- vehr * c_liver * fu / (km_biliary_excretion + c_liver * fu)
 
     # ================================================================
     # 8. ODE system -- 13 mass-balance amount states (mg).

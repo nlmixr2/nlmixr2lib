@@ -176,11 +176,14 @@ Anbari_2024_tebentafusp_qsp <- function() {
     "vol_v_c",
     "vol_v_p",
     "k_m1p0_tcr_nonsignal",
-    "k_m1p1_tcr_nonsignal"
+    "k_m1p1_tcr_nonsignal",
+    "unit_cell",
+    "unit_day",
+    "n_generations_tcr"
   )
 
   units <- list(
-    time = "day",
+    time = "unit_day",
     dosing = "nmol",
     concentration = "nmol/L"
   )
@@ -212,67 +215,82 @@ Anbari_2024_tebentafusp_qsp <- function() {
   )
 
   compartmentData <- list(
-    q_V_C_nT0 = list(analyte = "naive T0 cells", units = "cell", specimen = "whole blood", verified = TRUE),
-    q_V_C_T0 = list(analyte = "T0 cells", units = "cell", specimen = "whole blood", verified = TRUE),
-    q_V_C_nT1 = list(analyte = "naive T1 cells", units = "cell", specimen = "whole blood", verified = TRUE),
-    q_V_C_T1 = list(analyte = "T1 cells", units = "cell", specimen = "whole blood", verified = TRUE),
+    q_V_C_nT0 = list(analyte = "naive T0 cells", units = "unit_cell", specimen = "whole blood", verified = TRUE),
+    q_V_C_T0 = list(analyte = "T0 cells", units = "unit_cell", specimen = "whole blood", verified = TRUE),
+    q_V_C_nT1 = list(analyte = "naive T1 cells", units = "unit_cell", specimen = "whole blood", verified = TRUE),
+    q_V_C_T1 = list(analyte = "T1 cells", units = "unit_cell", specimen = "whole blood", verified = TRUE),
     q_V_C_teben = list(analyte = "tebentafusp", units = "nmol", specimen = "plasma", verified = TRUE),
-    q_V_C_Th = list(analyte = "Th cells", units = "cell", specimen = "whole blood", verified = TRUE),
-    q_V_P_nT0 = list(analyte = "naive T0 cells", units = "cell", specimen = "tissue", verified = TRUE),
-    q_V_P_T0 = list(analyte = "T0 cells", units = "cell", specimen = "tissue", verified = TRUE),
-    q_V_P_nT1 = list(analyte = "naive T1 cells", units = "cell", specimen = "tissue", verified = TRUE),
-    q_V_P_T1 = list(analyte = "T1 cells", units = "cell", specimen = "tissue", verified = TRUE),
+    q_V_C_Th = list(analyte = "Th cells", units = "unit_cell", specimen = "whole blood", verified = TRUE),
+    q_V_P_nT0 = list(analyte = "naive T0 cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
+    q_V_P_T0 = list(analyte = "T0 cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
+    q_V_P_nT1 = list(analyte = "naive T1 cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
+    q_V_P_T1 = list(analyte = "T1 cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
     q_V_P_teben = list(analyte = "tebentafusp", units = "nmol", specimen = "tissue", verified = TRUE),
-    q_V_P_Th = list(analyte = "Th cells", units = "cell", specimen = "tissue", verified = TRUE),
-    q_V_T_C_x = list(analyte = "Dead cancer cells", units = "cell", specimen = "tumor", verified = TRUE),
+    q_V_P_Th = list(analyte = "Th cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
+    q_V_T_C_x = list(analyte = "Dead cancer cells", units = "unit_cell", specimen = "tumor", verified = TRUE),
     q_V_T_T1_exh = list(
       analyte = "Exhausted CD8 effector T cells",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
     q_V_T_Th_exh = list(
       analyte = "Exhausted CD4 effector T cells",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tumor",
       verified = TRUE
     ),
-    q_V_T_C1 = list(analyte = "cancer cells", units = "cell", specimen = "tumor", verified = TRUE),
-    q_V_T_T0 = list(analyte = "T0 cells", units = "cell", specimen = "tumor", verified = TRUE),
-    q_V_T_T1 = list(analyte = "T1 cells", units = "cell", specimen = "tumor", verified = TRUE),
-    q_V_T_APC = list(analyte = "naive antigen presenting cells", units = "cell", specimen = "tumor", verified = TRUE),
-    q_V_T_mAPC = list(analyte = "mature antigen presenting cells", units = "cell", specimen = "tumor", verified = TRUE),
+    q_V_T_C1 = list(analyte = "cancer cells", units = "unit_cell", specimen = "tumor", verified = TRUE),
+    q_V_T_T0 = list(analyte = "T0 cells", units = "unit_cell", specimen = "tumor", verified = TRUE),
+    q_V_T_T1 = list(analyte = "T1 cells", units = "unit_cell", specimen = "tumor", verified = TRUE),
+    q_V_T_APC = list(
+      analyte = "naive antigen presenting cells",
+      units = "unit_cell",
+      specimen = "tumor",
+      verified = TRUE
+    ),
+    q_V_T_mAPC = list(
+      analyte = "mature antigen presenting cells",
+      units = "unit_cell",
+      specimen = "tumor",
+      verified = TRUE
+    ),
     q_V_T_P0 = list(analyte = "free antigen P0", units = "nmol", specimen = "tumor", verified = TRUE),
     q_V_T_P1 = list(analyte = "free antigen P1", units = "nmol", specimen = "tumor", verified = TRUE),
     q_V_T_teben = list(analyte = "tebentafusp", units = "nmol", specimen = "tumor", verified = TRUE),
-    q_V_T_Th = list(analyte = "Th cells", units = "cell", specimen = "tumor", verified = TRUE),
+    q_V_T_Th = list(analyte = "Th cells", units = "unit_cell", specimen = "tumor", verified = TRUE),
     q_V_T_TGFb = list(analyte = "TGFb", units = "nmol", specimen = "tumor", verified = TRUE),
     q_V_T_IFNg = list(analyte = "IFNg", units = "nmol", specimen = "tumor", verified = TRUE),
-    q_V_T_MDSC = list(analyte = "MDSCs", units = "cell", specimen = "tumor", verified = TRUE),
+    q_V_T_MDSC = list(analyte = "MDSCs", units = "unit_cell", specimen = "tumor", verified = TRUE),
     q_V_T_NO = list(analyte = "NO", units = "nmol", specimen = "tumor", verified = TRUE),
     q_V_T_ArgI = list(analyte = "Arg I", units = "mU*L", specimen = "tumor", verified = TRUE),
     q_V_T_CCL2 = list(analyte = "CCL2", units = "nmol", specimen = "tumor", verified = TRUE),
-    q_V_T_Mac_M1 = list(analyte = "M1 macrophage", units = "cell", specimen = "tumor", verified = TRUE),
-    q_V_T_Mac_M2 = list(analyte = "M2 macrophage", units = "cell", specimen = "tumor", verified = TRUE),
+    q_V_T_Mac_M1 = list(analyte = "M1 macrophage", units = "unit_cell", specimen = "tumor", verified = TRUE),
+    q_V_T_Mac_M2 = list(analyte = "M2 macrophage", units = "unit_cell", specimen = "tumor", verified = TRUE),
     q_V_T_IL12 = list(analyte = "IL-12", units = "nmol", specimen = "tumor", verified = TRUE),
     q_V_T_IL10 = list(analyte = "IL-10", units = "nmol", specimen = "tumor", verified = TRUE),
-    q_V_LN_nT0 = list(analyte = "naive T0 cells", units = "cell", specimen = "tissue", verified = TRUE),
-    q_V_LN_aT0 = list(analyte = "activated T0 cells", units = "cell", specimen = "tissue", verified = TRUE),
-    q_V_LN_T0 = list(analyte = "T0 cells", units = "cell", specimen = "tissue", verified = TRUE),
+    q_V_LN_nT0 = list(analyte = "naive T0 cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
+    q_V_LN_aT0 = list(analyte = "activated T0 cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
+    q_V_LN_T0 = list(analyte = "T0 cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
     q_V_LN_IL2 = list(analyte = "IL2", units = "nmol", specimen = "tissue", verified = TRUE),
-    q_V_LN_nT1 = list(analyte = "naive T1 cells", units = "cell", specimen = "tissue", verified = TRUE),
-    q_V_LN_aT1 = list(analyte = "activated T1 cells", units = "cell", specimen = "tissue", verified = TRUE),
-    q_V_LN_T1 = list(analyte = "T1 cells", units = "cell", specimen = "tissue", verified = TRUE),
-    q_V_LN_APC = list(analyte = "naive antigen presenting cells", units = "cell", specimen = "tissue", verified = TRUE),
+    q_V_LN_nT1 = list(analyte = "naive T1 cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
+    q_V_LN_aT1 = list(analyte = "activated T1 cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
+    q_V_LN_T1 = list(analyte = "T1 cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
+    q_V_LN_APC = list(
+      analyte = "naive antigen presenting cells",
+      units = "unit_cell",
+      specimen = "tissue",
+      verified = TRUE
+    ),
     q_V_LN_mAPC = list(
       analyte = "mature antigen presenting cells",
-      units = "cell",
+      units = "unit_cell",
       specimen = "tissue",
       verified = TRUE
     ),
     q_V_LN_teben = list(analyte = "tebentafusp", units = "nmol", specimen = "tissue", verified = TRUE),
-    q_V_LN_aTh = list(analyte = "activated Th cells", units = "cell", specimen = "tissue", verified = TRUE),
-    q_V_LN_Th = list(analyte = "Th cells", units = "cell", specimen = "tissue", verified = TRUE),
+    q_V_LN_aTh = list(analyte = "activated Th cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
+    q_V_LN_Th = list(analyte = "Th cells", units = "unit_cell", specimen = "tissue", verified = TRUE),
     q_V_e_P0 = list(analyte = "antigen P0", units = "nmol", specimen = "endosome", verified = TRUE),
     q_V_e_p0 = list(analyte = "epitope P0", units = "nmol", specimen = "endosome", verified = TRUE),
     q_V_e_P1 = list(analyte = "antigen P1", units = "nmol", specimen = "endosome", verified = TRUE),
@@ -508,11 +526,11 @@ Anbari_2024_tebentafusp_qsp <- function() {
 
     # ---- parameters (Supplementary Data 2), converted to day / L / dm^2 / nmol ----
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment estimated (1/day)")  # Supplementary Data 2 (k_cell_clear = 0.1 1/day)
-    cell <- fixed(1); label("unit parameter for calculation (cell)")  # Supplementary Data 2 (cell = 1 cell)
-    day <- fixed(1); label("unit parameter for calculation (day)")  # Supplementary Data 2 (day = 1 day)
+    unit_cell <- fixed(1); label("unit parameter for calculation (cell)")  # Supplementary Data 2 (cell = 1 cell)
+    unit_day <- fixed(1); label("unit parameter for calculation (day)")  # Supplementary Data 2 (day = 1 day)
     vol_cell <- fixed(2.57244078451444e-12); label("Average volume of cancer cell Volume of a cancer cell calculated based on can... (L/cell)")  # Supplementary Data 2 (vol_cell = 2572.44078451444 micrometer^3/cell)
     vol_tcell <- fixed(1.75015709799539e-13); label("Average volume of T cells Volume of a T cell calculated based on the average ... (L/cell)")  # Supplementary Data 2 (vol_Tcell = 175.015709799539 micrometer^3/cell)
-    ve_t <- fixed(0.37); label("Void fraction of the tumor Finley 2012, PMID: 22547351 (unitless)")  # Supplementary Data 2 (Ve_T = 0.37 dimensionless)
+    void_frac_tumor <- fixed(0.37); label("Void fraction of the tumor Finley 2012, PMID: 22547351 (unitless)")  # Supplementary Data 2 (Ve_T = 0.37 dimensionless)
     k_c1_growth <- fixed(0.002); label("Cancer cell growth rate char 1997, doi:10.1001/archopht.1997.01100160184007 (1/day)")  # Supplementary Data 2 (k_C1_growth = 0.002 1/day)
     c_max <- fixed(7.5e+10); label("Cancer cell capacity estimated (cell)")  # Supplementary Data 2 (C_max = 7.5e+10 cell)
     k_c1_death <- fixed(1e-04); label("Cancer cell death rate from innate immune cells Palsson 2013, PMID: 24074340 (1/day)")  # Supplementary Data 2 (k_C1_death = 1e-04 1/day)
@@ -539,7 +557,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     k_il2_sec <- fixed(0.00072); label("rate of IL2 secretion from T cells Han 2012, PMID: 22160692; Thurley 2015, PM... (nmol/cell/day)")  # Supplementary Data 2 (k_IL2_sec = 3e-05 nanomole/cell/hour)
     il2_50 <- fixed(0.32); label("T cell activation half-maximal IL2 concentration Marchingo 2014, PMID: 25430770 (nM)")  # Supplementary Data 2 (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(0.32); label("Treg activation half-maximal IL2 concentration Wang and Smith 1987, PMID: 311... (nM)")  # Supplementary Data 2 (IL2_50_Treg = 0.32 nanomolarity)
-    n0 <- fixed(2); label("numer of activated T cell generation by TCR signaling onlyMarchingo 2014, PMI... (unitless)")  # Supplementary Data 2 (N0 = 2 dimensionless)
+    n_generations_tcr <- fixed(2); label("numer of activated T cell generation by TCR signaling onlyMarchingo 2014, PMI... (unitless)")  # Supplementary Data 2 (N0 = 2 dimensionless)
     n_il2_cd8 <- fixed(11); label("maximum number of activated T cell generations due to IL2 Marchingo 2014, PMI... (unitless)")  # Supplementary Data 2 (N_IL2_CD8 = 11 dimensionless)
     n_il2_cd4 <- fixed(8.5); label("maximum number of activated T cell generations due to IL2 Marchingo 2014, PMI... (unitless)")  # Supplementary Data 2 (N_IL2_CD4 = 8.5 dimensionless)
     k_treg <- fixed(0.1); label("Rate of T cell death by Tregs estimated (1/day)")  # Supplementary Data 2 (k_Treg = 0.1 1/day)
@@ -560,7 +578,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     k_nt1_pro <- fixed(3.2e+08); label("rate of nT1 proliferation Braber 2012, PMID: 22365666 (cell/day)")  # Supplementary Data 2 (k_nT1_pro = 3.2e+08 cell/day)
     km_nt1_pro <- fixed(1e+09); label("half-maximal peripheral proliferation of of nT1 Braber 2012, PMID: 22365666 (cell)")  # Supplementary Data 2 (K_nT1_pro = 1e+09 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death Braber 2012, PMID: 22365666 (1/day)")  # Supplementary Data 2 (k_nT1_death = 0.002 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells estimated (1/day)")  # Supplementary Data 2 (k_T1 = 0.1 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells estimated (1/day)")  # Supplementary Data 2 (k_T1 = 0.1 1/day)
     k_c_t1 <- fixed(0.9); label("Rate of cancer cell death by T cells Robertson-Tessi 2012, PMID: 22051568 (1/day)")  # Supplementary Data 2 (k_C_T1 = 0.9 1/day)
     k_t_c <- fixed(1.2); label("Dependence of Teff killing rate on Teff/C ratio Robertson-Tessi 2012, PMID: 2... (unitless)")  # Supplementary Data 2 (K_T_C = 1.2 dimensionless)
     k_t_treg <- fixed(11); label("Dependence of Teff killing rate on Teff/Treg ratio Robertson-Tessi 2012, PMID... (unitless)")  # Supplementary Data 2 (K_T_Treg = 11 dimensionless)
@@ -827,15 +845,15 @@ Anbari_2024_tebentafusp_qsp <- function() {
     x_TCEsyn_T0_C1_CD3 <- q_TCEsyn_T0_C1_CD3/vol_tcesyn_t0_c1
     v6 <- kin_naive_t0_thymus/div_t0   # Supplementary Data 5 R6: Thymic output of naive T cell to blood
     v30 <- kin_naive_t1_thymus/div_t1   # Supplementary Data 5 R30: Thymic output of naive T cell to blood
-    C_total <- 0 * cell + x_V_T_C1   # Supplementary Data 6 rule 2
-    T_total <- 0 * cell + x_V_T_T0 + x_V_T_T1 + x_V_T_Th   # Supplementary Data 6 rule 3
-    T_LN_total <- 0 * cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # Supplementary Data 6 rule 4
+    C_total <- 0 * unit_cell + x_V_T_C1   # Supplementary Data 6 rule 2
+    T_total <- 0 * unit_cell + x_V_T_T0 + x_V_T_T1 + x_V_T_Th   # Supplementary Data 6 rule 3
+    T_LN_total <- 0 * unit_cell + x_V_LN_T0 + x_V_LN_T1 + x_V_LN_Th   # Supplementary Data 6 rule 4
     Tregs_ <- x_V_T_T0   # Supplementary Data 6 rule 7
-    N_aT <- n0 + n_il2_cd8 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # Supplementary Data 6 rule 8
-    N_aT0 <- n0 + n_il2_cd4 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # Supplementary Data 6 rule 9
-    H_APC <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT0 * n_t0_clones + cell)   # APC_module.m (replaces the duplicated Supplementary Data 6 rule 10)
-    H_mAPC <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT1 * n_t1_clones + cell)   # Supplementary Data 6 rule 11
-    H_APCh <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT0 * n_t1_clones + cell)   # Supplementary Data 6 rule 12
+    N_aT <- n_generations_tcr + n_il2_cd8 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # Supplementary Data 6 rule 8
+    N_aT0 <- n_generations_tcr + n_il2_cd4 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # Supplementary Data 6 rule 9
+    H_APC <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT0 * n_t0_clones + unit_cell)   # APC_module.m (replaces the duplicated Supplementary Data 6 rule 10)
+    H_mAPC <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT1 * n_t1_clones + unit_cell)   # Supplementary Data 6 rule 11
+    H_APCh <- n_sites_apc * x_V_LN_mAPC/(n_sites_apc * x_V_LN_mAPC + x_V_LN_nT0 * n_t1_clones + unit_cell)   # Supplementary Data 6 rule 12
     pTCR_p0_MHC_total <- k_m1p0_tcr_off/(k_m1p0_tcr_off + k_m1p0_tcr_nonsignal) * (k_m1p0_tcr_p/(k_m1p0_tcr_off + k_m1p0_tcr_p))^n_m1p0_tcr * (0.5 * (x_A_s_M1p0/n_t0_clones + tcr_p0_total + k_m1p0_tcr_off/k_m1p0_tcr_on - tcr_p0_total * sqrt(((x_A_s_M1p0/n_t0_clones + tcr_p0_total + k_m1p0_tcr_off/k_m1p0_tcr_on)/tcr_p0_total)^2 - 4 * x_A_s_M1p0/n_t0_clones/tcr_p0_total)))   # Supplementary Data 6 rule 13
     pTCR_p1_MHC_total <- k_m1p1_tcr_off/(k_m1p1_tcr_off + k_m1p1_tcr_nonsignal) * (k_m1p1_tcr_p/(k_m1p1_tcr_off + k_m1p1_tcr_p))^n_m1p1_tcr * (0.5 * (x_A_s_M1p1/n_t1_clones + tcr_p1_total + k_m1p1_tcr_off/k_m1p1_tcr_on - tcr_p1_total * sqrt(((x_A_s_M1p1/n_t1_clones + tcr_p1_total + k_m1p1_tcr_off/k_m1p1_tcr_on)/tcr_p1_total)^2 - 4 * x_A_s_M1p1/n_t1_clones/tcr_p1_total)))   # Supplementary Data 6 rule 15
     x_syn_T_C1_PDL1_total <- x_syn_T_C1_PDL1 + x_syn_T_C1_PD1_PDL1 + x_syn_T_C1_PDL1_CD80 + x_syn_T_C1_PDL1_CD80_CD28 + x_syn_T_C1_PDL1_CD80_CTLA4   # Supplementary Data 6 rule 23
@@ -846,7 +864,7 @@ Anbari_2024_tebentafusp_qsp <- function() {
     x_syn_T_APC_PDL2_total <- x_syn_T_APC_PD1_PDL2 + x_syn_T_APC_PDL2   # Supplementary Data 6 rule 36
     H_PD1_APC <- ((x_syn_T_APC_PD1_PDL1 + x_syn_T_APC_PD1_PDL2)/pd1_50)^n_pd1/(((x_syn_T_APC_PD1_PDL1 + x_syn_T_APC_PD1_PDL2)/pd1_50)^n_pd1 + 1)   # Supplementary Data 6 rule 39
     H_CD28_APC <- ((x_syn_T_APC_CD28_CD80 + x_syn_T_APC_CD28_CD86 + 2 * x_syn_T_APC_CD28_CD80_CD28 + x_syn_T_APC_PDL1_CD80_CD28)/cd28_cd8x_50)^n_cd28_cd8x/(((x_syn_T_APC_CD28_CD80 + x_syn_T_APC_CD28_CD86 + 2 * x_syn_T_APC_CD28_CD80_CD28 + x_syn_T_APC_PDL1_CD80_CD28)/cd28_cd8x_50)^n_cd28_cd8x + 1)   # Supplementary Data 6 rule 40
-    N_aTh <- n0 + n_il2_cd4 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # Supplementary Data 6 rule 43
+    N_aTh <- n_generations_tcr + n_il2_cd4 * x_V_LN_IL2/(il2_50 + x_V_LN_IL2)   # Supplementary Data 6 rule 43
     x_syn_M_C_PDL1_total <- x_syn_M_C_PDL1 + x_syn_M_C_PD1_PDL1 + x_syn_M_C_PDL1_CD80   # Supplementary Data 6 rule 53
     x_syn_M_C_PDL2_total <- x_syn_M_C_PD1_PDL2 + x_syn_M_C_PDL2   # Supplementary Data 6 rule 54
     H_SIRPa <- (x_syn_M_C_CD47_SIRPa/sirpa_50)^n_sirpa/((x_syn_M_C_CD47_SIRPa/sirpa_50)^n_sirpa + 1)   # Supplementary Data 6 rule 56
@@ -977,14 +995,14 @@ Anbari_2024_tebentafusp_qsp <- function() {
     H_P0 <- pTCR_p0_MHC_total/(pTCR_p0_MHC_total + p0_50)   # Supplementary Data 6 rule 14
     H_P1 <- pTCR_p1_MHC_total/(pTCR_p1_MHC_total + p1_50)   # Supplementary Data 6 rule 16
     H_Mac_C <- 1 - (1 - H_SIRPa) * (1 - H_PD1_M)   # Supplementary Data 6 rule 58
-    vol_V_T <- (((x_V_T_C_x + C_total) * vol_cell + (x_V_T_T1_exh + x_V_T_Th_exh + T_total) * vol_tcell)/ve_t + M_total * vol_mcell/ve_t)   # Supplementary Data 6 rule 1
-    k_C1_therapy <- 0/day + k_c_btcell * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * H_gp100_C1_T1 + k_c_btreg * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_C1 + cell) * x_V_T_C1/(x_V_T_C1 + k_t_treg * Tregs_ + cell) * H_gp100_C1_T0   # Supplementary Data 6 rule 6
+    vol_V_T <- (((x_V_T_C_x + C_total) * vol_cell + (x_V_T_T1_exh + x_V_T_Th_exh + T_total) * vol_tcell)/void_frac_tumor + M_total * vol_mcell/void_frac_tumor)   # Supplementary Data 6 rule 1
+    k_C1_therapy <- 0/unit_day + k_c_btcell * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * H_gp100_C1_T1 + k_c_btreg * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_C1 + unit_cell) * x_V_T_C1/(x_V_T_C1 + k_t_treg * Tregs_ + unit_cell) * H_gp100_C1_T0   # Supplementary Data 6 rule 6
     v4 <- k_c1_growth * x_V_T_C1 * (1 - C_total/c_max)   # Supplementary Data 5 R4: Cancer cell growth
     v17 <- k_t0_pro/N_aT0 * 2^(N_aT0) * x_V_LN_aT0   # Supplementary Data 5 R17: aT0 cell proliferation
     v22 <- k_cell_clear * x_V_T_T0 * (kc_rec/(C_total^2 + kc_rec))   # Supplementary Data 5 R22: T cell clearance upon antigen clearance
     v41 <- k_t1_pro/N_aT * 2^(N_aT) * x_V_LN_aT1   # Supplementary Data 5 R41: aT1 cell proliferation
     v46 <- k_cell_clear * x_V_T_T1 * (kc_rec/(C_total^2 + kc_rec))   # Supplementary Data 5 R46: T cell clearance upon antigen clearance
-    v48 <- k_t1 * x_V_T_T1 * C_total/(C_total + x_V_T_T1 + cell) * H_PD1_C1   # Supplementary Data 5 R48: T cell death from cancer
+    v48 <- kdeath_tcell_exhaustion * x_V_T_T1 * C_total/(C_total + x_V_T_T1 + unit_cell) * H_PD1_C1   # Supplementary Data 5 R48: T cell death from cancer
     v106 <- k_in_pdl1 * (apc_pdl1_base/a_cancer_cell - x_syn_T_APC_PDL1_total)   # Supplementary Data 5 R106: Translocation of PDL1 between cell surface and cytoplasm
     v107 <- k_in_pdl1 * (apc_pdl1_base/a_cancer_cell * r_pdl2apc - x_syn_T_APC_PDL2_total)   # Supplementary Data 5 R107: Translocation of PDL2 between cell surface and cytoplasm
     v124 <- (k_t0_pro/N_aTh) * x_V_LN_aTh   # Supplementary Data 5 R124, reactant side per Th_module.m: aTh cell proliferation
@@ -996,8 +1014,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     v152 <- k_cell_clear * x_V_T_Mac_M2 * (kc_rec/(C_total^2 + kc_rec))   # Supplementary Data 5 R152: Macrophage death upon tumor eradication
     v165 <- k_in_pdl1 * (c1_pdl1_base/a_cancer_cell - x_syn_M_C_PDL1_total)   # Supplementary Data 5 R165: Translocation of PDL1 between cell surface and cytoplasm
     v166 <- k_in_pdl1 * (c1_pdl1_base/a_cancer_cell * r_pdl2c1 - x_syn_M_C_PDL2_total)   # Supplementary Data 5 R166: Translocation of PDL2 between cell surface and cytoplasm
-    v180 <- k_treg_tce * x_V_T_T1 * Tregs_/(x_V_T_T1 + Tregs_ + cell) * H_gp100_C1_T0   # Supplementary Data 5 R180: TCEs mediated T cell death from Tregs
-    v181 <- k_c_btcell * x_V_T_T1 * x_V_T_C1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * H_gp100_C1_T1 + k_c_btreg * x_V_T_T1 * x_V_T_C1/(k_t_c * x_V_T_C1 + x_V_T_C1 + cell) * x_V_T_C1/(x_V_T_C1 + k_t_treg * Tregs_ + cell) * H_gp100_C1_T0   # Supplementary Data 5 R181: TCEs Mediated Cancer cell killing by T cells
+    v180 <- k_treg_tce * x_V_T_T1 * Tregs_/(x_V_T_T1 + Tregs_ + unit_cell) * H_gp100_C1_T0   # Supplementary Data 5 R180: TCEs mediated T cell death from Tregs
+    v181 <- k_c_btcell * x_V_T_T1 * x_V_T_C1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * H_gp100_C1_T1 + k_c_btreg * x_V_T_T1 * x_V_T_C1/(k_t_c * x_V_T_C1 + x_V_T_C1 + unit_cell) * x_V_T_C1/(x_V_T_C1 + k_t_treg * Tregs_ + unit_cell) * H_gp100_C1_T0   # Supplementary Data 5 R181: TCEs Mediated Cancer cell killing by T cells
     vc2 <- k_t0_pro/N_aT0 * x_V_LN_aT0   # restored from Treg_module.m: aT0 cell proliferation aT0 consumed
     vc4 <- k_t1_pro/N_aT * x_V_LN_aT1   # restored from Teff_module.m: aT1 cell proliferation aT1 consumed
     vc9 <- k_in_pdl1 * (c1_pdl1_base/a_cancer_cell - x_syn_T_C1_PDL1_total)   # restored from checkpoint_module.m: Translocation of PDL1 between cell surface and cytoplasm
@@ -1032,9 +1050,9 @@ Anbari_2024_tebentafusp_qsp <- function() {
     H_IL10_phago <- x_V_T_IL10/(il10_50_phago + x_V_T_IL10)   # Supplementary Data 6 rule 61
     H_IL12 <- x_V_T_IL12/(il12_50 + x_V_T_IL12)   # Supplementary Data 6 rule 62
     v63 <- k_xp0_deg * x_V_T_P0 * vol_V_T   # Supplementary Data 5 R63: Free antigen degradation
-    v64 <- k_p0_up * cell * x_V_T_P0 * vol_v_e   # Supplementary Data 5 R64: Antigen uptake by mature antigen presenting cells
+    v64 <- k_p0_up * unit_cell * x_V_T_P0 * vol_v_e   # Supplementary Data 5 R64: Antigen uptake by mature antigen presenting cells
     v72 <- k_xp1_deg * x_V_T_P1 * vol_V_T   # Supplementary Data 5 R72: Free antigen degradation
-    v73 <- k_p1_up * cell * x_V_T_P1 * vol_v_e   # Supplementary Data 5 R73: Antigen uptake by mature antigen presenting cells
+    v73 <- k_p1_up * unit_cell * x_V_T_P1 * vol_v_e   # Supplementary Data 5 R73: Antigen uptake by mature antigen presenting cells
     v81 <- q_T_teben * (x_V_C_teben/f_volume_available_c_teben - x_V_T_teben/f_volume_available_t_teben)   # Supplementary Data 5 R81: teben diffusive transport to tumor compartment
     v83 <- q_LD_teben * vol_V_T * x_V_T_teben/f_volume_available_t_teben   # Supplementary Data 5 R83: teben convective transport from tumor to lymph node
     v86 <- k_out_pdl1 * x_V_T_IFNg/(x_V_T_IFNg + ifng_50_ind) * (1 - x_syn_T_C1_PDL1_total/(c1_pdl1_base * r_pdl1_ifng/a_cancer_cell))   # Supplementary Data 5 R86: Translocation of PDL1 between cell surface and cytoplasm
@@ -1061,14 +1079,14 @@ Anbari_2024_tebentafusp_qsp <- function() {
     vc7 <- k_p0_up * x_V_T_APC * x_V_T_P0 * vol_V_T   # restored from antigen_module.m: Antigen uptake by mature antigen presenting cells P0 consumed
     vc8 <- k_p1_up * x_V_T_APC * x_V_T_P1 * vol_V_T   # restored from antigen_module.m: Antigen uptake by mature antigen presenting cells P1 consumed
     H_MDSC <- 1 - (1 - H_NO) * (1 - H_ArgI_Teff)   # Supplementary Data 6 rule 47
-    v47 <- k_treg * x_V_T_T1 * Tregs_/(x_V_T_T1 + Tregs_ + cell) * H_IL10   # Supplementary Data 5 R47: T cell death from Tregs
+    v47 <- k_treg * x_V_T_T1 * Tregs_/(x_V_T_T1 + Tregs_ + unit_cell) * H_IL10   # Supplementary Data 5 R47: T cell death from Tregs
     v57 <- k_apc_mat * x_V_T_APC * H_IL12 * (1 - H_IL10)   # Supplementary Data 5 R57: APC maturation in the tumour
     v126 <- k_th_treg * x_V_T_Th * H_TGFb * H_ArgI_Treg   # Supplementary Data 5 R126: Differentiation between Treg and Th Cells
-    v171 <- k_m1_phago * x_V_T_C1 * x_V_T_Mac_M1/(x_V_T_Mac_M1 + k_mac_c * x_V_T_C1 + cell) * (1 - H_Mac_C) * (1 - H_IL10_phago)   # Supplementary Data 5 R171: M1 macrophage-mediated killing of cancer cell
-    R_Tcell <- 0 * cell/day + (k_c1_death + k_C1_therapy) * x_V_T_C1 + k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC) + k_m1_phago * x_V_T_C1 * x_V_T_Mac_M1/(x_V_T_Mac_M1 + k_mac_c * x_V_T_C1 + cell) * (1 - H_Mac_C) * (1 - H_IL10_phago) + k_c_btcell * x_V_T_T1 * x_V_T_C1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * H_gp100_C1_T1 + k_c_btreg * x_V_T_T1 *     x_V_T_C1/(k_t_c * x_V_T_C1 + x_V_T_C1 + cell) * x_V_T_C1/(x_V_T_C1 + k_t_treg * Tregs_ + cell) * H_gp100_C1_T0   # Supplementary Data 6 rule 5
-    v54 <- k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC)   # Supplementary Data 5 R54: Cancer cell killing by T cells
-    v62 <- n_t0_clones * (p0_c1 * (k_c1_death + k_C1_therapy) * x_V_T_C1 + p0_c1 * k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC))   # Supplementary Data 5 R62: Antigen deposition from dying cancer cells
-    v71 <- n_t1_clones * (p1_c1 * (k_c1_death + k_C1_therapy) * x_V_T_C1 + p1_c1 * k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC))   # Supplementary Data 5 R71: Antigen deposition from dying cancer cells
+    v171 <- k_m1_phago * x_V_T_C1 * x_V_T_Mac_M1/(x_V_T_Mac_M1 + k_mac_c * x_V_T_C1 + unit_cell) * (1 - H_Mac_C) * (1 - H_IL10_phago)   # Supplementary Data 5 R171: M1 macrophage-mediated killing of cancer cell
+    R_Tcell <- 0 * unit_cell/unit_day + (k_c1_death + k_C1_therapy) * x_V_T_C1 + k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC) + k_m1_phago * x_V_T_C1 * x_V_T_Mac_M1/(x_V_T_Mac_M1 + k_mac_c * x_V_T_C1 + unit_cell) * (1 - H_Mac_C) * (1 - H_IL10_phago) + k_c_btcell * x_V_T_T1 * x_V_T_C1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * H_gp100_C1_T1 + k_c_btreg * x_V_T_T1 *     x_V_T_C1/(k_t_c * x_V_T_C1 + x_V_T_C1 + unit_cell) * x_V_T_C1/(x_V_T_C1 + k_t_treg * Tregs_ + unit_cell) * H_gp100_C1_T0   # Supplementary Data 6 rule 5
+    v54 <- k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC)   # Supplementary Data 5 R54: Cancer cell killing by T cells
+    v62 <- n_t0_clones * (p0_c1 * (k_c1_death + k_C1_therapy) * x_V_T_C1 + p0_c1 * k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC))   # Supplementary Data 5 R62: Antigen deposition from dying cancer cells
+    v71 <- n_t1_clones * (p1_c1 * (k_c1_death + k_C1_therapy) * x_V_T_C1 + p1_c1 * k_c_t1 * x_V_T_C1 * x_V_T_T1/(k_t_c * x_V_T_C1 + x_V_T_T1 + unit_cell) * x_V_T_T1/(x_V_T_T1 + k_t_treg * Tregs_ + unit_cell) * (1 - H_TGFb_Teff) * (1 - H_PD1_C1) * (1 - H_MDSC))   # Supplementary Data 5 R71: Antigen deposition from dying cancer cells
 
     # ---------- ODEs (states are AMOUNTS: nmol, molecule, cell, mU*L) ----------
     d/dt(q_V_C_nT0) <- +v6-v10-v12+v13-v14+v15
@@ -1200,8 +1218,8 @@ Anbari_2024_tebentafusp_qsp <- function() {
     q_V_P_nT0(0) <- 185344.827586207   # Supplementary Data 4 (V_P.nT0 = 185344.827586207 cell)
     q_V_P_nT1(0) <- 113738.738738739   # Supplementary Data 4 (V_P.nT1 = 113738.738738739 cell)
     q_V_T_C1(0) <- 4700000   # Supplementary Data 4 (V_T.C1 = 4700000 cell)
-    q_V_T_P0(0) <- 1e-09*(4700000*vol_cell/ve_t)   # Supplementary Data 4 (V_T.P0 = 1e-18 molarity)
-    q_V_T_P1(0) <- 1e-09*(4700000*vol_cell/ve_t)   # Supplementary Data 4 (V_T.P1 = 1e-18 molarity)
+    q_V_T_P0(0) <- 1e-09*(4700000*vol_cell/void_frac_tumor)   # Supplementary Data 4 (V_T.P0 = 1e-18 molarity)
+    q_V_T_P1(0) <- 1e-09*(4700000*vol_cell/void_frac_tumor)   # Supplementary Data 4 (V_T.P1 = 1e-18 molarity)
     q_V_LN_nT0(0) <- 155.689655172414   # Supplementary Data 4 (V_LN.nT0 = 155.689655172414 cell)
     q_V_LN_IL2(0) <- 0.00019*v_lymph_node_compartment   # Supplementary Data 4 (V_LN.IL2 = 0.00019 nanomolarity)
     q_V_LN_nT1(0) <- 113.738738738739   # Supplementary Data 4 (V_LN.nT1 = 113.738738738739 cell)

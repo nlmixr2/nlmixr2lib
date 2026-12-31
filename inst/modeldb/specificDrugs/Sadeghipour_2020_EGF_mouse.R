@@ -29,7 +29,7 @@ Sadeghipour_2020_EGF_mouse <- function() {
     "kextrav",
     "kefflux",
     "Bavail",
-    "fvp",
+    "f_vascular",
     "scaleTarget",
     "scaleControl"
   )
@@ -126,7 +126,7 @@ Sadeghipour_2020_EGF_mouse <- function() {
     # Fractional plasma (blood) volume vp weights the intravascular signal in the ROI. Not tabulated
     # for the preclinical model; set to a small nominal value. Under the paper's long-time-imaging
     # assumption (vp*Cp << free tissue signal, Sec 2.1 assumption 3) this term is negligible.
-    fvp <- fixed(0.05)
+    f_vascular <- fixed(0.05)
     label("Fractional plasma (blood) volume in the ROI (unitless)") # not tabulated; nominal (see vignette Errata)
     # eta_T / eta_C relate measured signal to tissue concentration. Only their relative scale matters;
     # the two fluorescence channels were normalized to a common early-time-point scale (Sec 2.4), so
@@ -166,8 +166,8 @@ Sadeghipour_2020_EGF_mouse <- function() {
 
     # Region-of-interest signals, Eqs. (1)-(2): fractional-plasma-volume-weighted plasma signal plus
     # (1-vp)-weighted tissue signal (targeted tissue = free + bound; control tissue = free).
-    fluorTargeted <- scaleTarget * (fvp * Cp + (1 - fvp) * (tracer_unbound + tracer_bound))
-    fluorControl <- scaleControl * (fvp * Cp + (1 - fvp) * control_unbound)
+    fluorTargeted <- scaleTarget * (f_vascular * Cp + (1 - f_vascular) * (tracer_unbound + tracer_bound))
+    fluorControl <- scaleControl * (f_vascular * Cp + (1 - f_vascular) * control_unbound)
     fluorTargeted ~ prop(propSd_fluorTargeted)
     fluorControl ~ prop(propSd_fluorControl)
   })

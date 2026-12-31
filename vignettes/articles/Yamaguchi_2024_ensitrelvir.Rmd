@@ -141,7 +141,7 @@ c(Cmax_day5_ugmL = max(pk_day$Cc[pk_day$time >= 4]))
 The 125-mg arm regimen is 375 mg on day 1 then 125 mg once daily on days 2-5.
 We reproduce the typical-value trajectories for a vaccinated patient treated at
 different times from symptom onset (`Tot`), using the high-EC50 model. Symptom
-onset is at `tinf` = 86 h = 3.58 days after infection for a vaccinated patient.
+onset is at `time_infection_to_symptom_onset` = 86 h = 3.58 days after infection for a vaccinated patient.
 
 ```{r fig3, fig.cap = "Typical-value viral load for a vaccinated 125-mg patient, with (solid) and without (dashed) ensitrelvir, started at different times from symptom onset (Tot). Replicates Fig. 3 of Yamaguchi 2024."}
 tinf_vacc <- 86 / 24 # days
@@ -220,8 +220,8 @@ with five epidemiological states (susceptible-primary, infected-primary,
 recovered, susceptible-non-primary, infected-non-primary). The age-specific
 force of infection is built from a symmetrized, mean-normalized Japanese
 social-contact matrix (Li 2021). Ensitrelvir lowers the force of infection by
-the factor `(1 - sir * trt)`, where `trt` is the fraction of infected
-individuals treated and `sir` the per-treated-case secondary-infection reduction
+the factor `(1 - sir * trt)`, where `f_infected_treated` is the fraction of infected
+individuals treated and `f_transmission_reduction_treated` the per-treated-case secondary-infection reduction
 (the transmission-mitigation rate, 0.10-0.15 in the paper). Immunity-loss rate
 `k_rec_snp` switches the immune-duration scenario (6 months by default; override to
 `365/360` for 1 year). The model runs in **years**.
@@ -283,10 +283,10 @@ treatment, is almost constant over the 20-year horizon and scales with the
 treatment rate and the assumed transmission-mitigation rate (Table S5).
 
 ```{r tableS5}
-reduction <- function(omega, trt, sir, yr) {
-  i0 <- rxode2::rxSolve(mod_sirs, ev20, params = c(omega = omega, trt = 0, sir = 0),
+reduction <- function(omega, f_infected_treated, f_transmission_reduction_treated, yr) {
+  i0 <- rxode2::rxSolve(mod_sirs, ev20, params = c(omega = omega, f_infected_treated = 0, f_transmission_reduction_treated = 0),
     returnType = "data.frame")
-  i1 <- rxode2::rxSolve(mod_sirs, ev20, params = c(omega = omega, trt = trt, sir = sir),
+  i1 <- rxode2::rxSolve(mod_sirs, ev20, params = c(omega = omega, f_infected_treated = f_infected_treated, f_transmission_reduction_treated = f_transmission_reduction_treated),
     returnType = "data.frame")
   f0 <- i0$inf_fraction[which.min(abs(i0$time - yr))]
   f1 <- i1$inf_fraction[which.min(abs(i1$time - yr))]
@@ -294,12 +294,12 @@ reduction <- function(omega, trt, sir, yr) {
 }
 
 omega6 <- 365 / 180
-tabS5 <- expand.grid(mitigation = c(0.10, 0.15), trt = c(0.7, 0.4, 0.1)) |>
-  dplyr::mutate(reduction_pct = mapply(reduction, omega6, trt, mitigation, 10))
+tabS5 <- expand.grid(mitigation = c(0.10, 0.15), f_infected_treated = c(0.7, 0.4, 0.1)) |>
+  dplyr::mutate(reduction_pct = mapply(reduction, omega6, f_infected_treated, mitigation, 10))
 tabS5 |>
   dplyr::mutate(
     Mitigation = sprintf("%g%%", 100 * mitigation),
-    `Treatment rate` = sprintf("%g%%", 100 * trt)
+    `Treatment rate` = sprintf("%g%%", 100 * f_infected_treated)
   ) |>
   dplyr::select(Mitigation, `Treatment rate`, reduction_pct) |>
   knitr::kable(digits = 3, caption = "Reduction in infections (%) at year 10 vs Table S5")
@@ -309,7 +309,7 @@ tabS5 |>
 # Table S5 (6-month immunity, year 10): 10% mitigation gives 2.086 / 1.156 /
 # 0.284 % at 70 / 40 / 10% treatment; 15% mitigation gives 3.248 / 1.770 / 0.427.
 # These are deterministic, so tight bounds apply.
-r10 <- function(trt, sir) reduction(omega6, trt, sir, 10)
+r10 <- function(f_infected_treated, f_transmission_reduction_treated) reduction(omega6, f_infected_treated, f_transmission_reduction_treated, 10)
 stopifnot(
   abs(r10(0.7, 0.10) - 2.086) < 0.1,
   abs(r10(0.4, 0.10) - 1.156) < 0.1,
@@ -333,7 +333,7 @@ stopifnot(
   converted to ug/mL with the molecular weight of ensitrelvir fumaric acid,
   647.95 g/mol (Methods): 0.0114 -> 0.00738663 (low), 0.127 -> 0.08228965 ug/mL
   (high).
-* **Viral-dynamic constants carried from Ref 17.** `kia` is 9.32e4 /day (Table
+* **Viral-dynamic constants carried from Ref 17.** `kinactivate_virus` is 9.32e4 /day (Table
   S1 prints 0.0932; the x10^6 factor is applied in the Ref 17 NONMEM code), the
   immune-effector production coefficient is 24/day, and the initial conditions
   `T(0) = 1.33e5` and `I2(0) = 1/30` are the Ref 17 Methods values. See
@@ -365,10 +365,10 @@ stopifnot(
   percentages of Table S4 depend on the exact integration window and
   infectiousness scaling used by the authors, which this article does not
   re-derive. They are not needed to use the packaged models: the SIRS model
-  takes the transmission-mitigation rate (`sir`) directly as a scenario input,
+  takes the transmission-mitigation rate (`f_transmission_reduction_treated`) directly as a scenario input,
   at the 10% and 15% values the authors chose from Table S4.
 * **SIRS not coupled to the drug-effect model.** As in the paper, the SIRS model
-  takes the transmission-mitigation effect as an assumed scalar (`sir` =
+  takes the transmission-mitigation effect as an assumed scalar (`f_transmission_reduction_treated` =
   0.10-0.15) rather than computing it dynamically from the drug-effect model.
 * **No PKNCA.** These are QSP models whose observables are viral load and
   population infected fraction, not plasma drug concentration, so the validation

@@ -58,14 +58,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     "urine",
     "urineex"
   )
-  paper_specific_parameters <- c(
-    "ga",
-    "gku",
-    "gw0",
-    "jmax",
-    "qbile",
-    "t0"
-  )
+  paper_specific_parameters <- c("qbile", "age_study_start")
 
   compartmentData <- list(
     lumen = list(analyte = "PFOS", units = "mg", specimen = "administration site", verified = TRUE),
@@ -134,7 +127,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     bpr       <- fixed(0.45)       ; label("Blood-to-plasma concentration ratio BP (unitless)")              # Table 1 sheep BP = 0.45 (Ehresman et al. 2007, as cattle)
     fu      <- fixed(0.006)      ; label("Fraction unbound in plasma fup (unitless)")                      # Table 1 sheep fup = 0.006 (Lobell and Sivarajah 2003, as cattle)
     cl_glomerular_filtration  <- fixed(0.108)      ; label("Glomerular filtration clearance per body weight (L/h/kg)")       # Table 1 sheep CLrenal = 0.108 (Nesje et al. 1997)
-    jmax     <- fixed(4163)       ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 sheep Jmaxinvivo = 4163 ('Cattle fitted value')
+    vmax_reab     <- fixed(4163)       ; label("Maximal tubular reabsorption rate at 70 kg Jmaxinvivo (mg/h)")   # Table 1 sheep Jmaxinvivo = 4163 ('Cattle fitted value')
     km       <- fixed(24.27)      ; label("Michaelis constant for tubular reabsorption Km (mg/L)")          # Table 1 sheep Km = 24.27 ('Cattle fitted value')
 
     # --- Tissue:plasma partition coefficients (Table 1, sheep) -----------
@@ -181,10 +174,10 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
     # monomolecular form BW = A*(1 + (W0/A - 1)*exp(-kU*t)). BW = Growth(t0 + t/24)
     # with t0 (days) the age chosen so Growth(t0) equals the study-start body
     # weight. Override t0 per study/animal through rxSolve(params = ...).
-    ga       <- fixed(88)     ; label("Richards asymptotic (adult) body weight A (kg)")          # Table 1 sheep A = 88 (Inauen et al. 2025)
-    gw0      <- fixed(4)      ; label("Richards birth weight W0 (kg)")                           # Table 1 sheep W0 = 4 (Inauen et al. 2025)
-    gku      <- fixed(0.003)  ; label("Richards slope at inflection kU (1/day)")                 # Table 1 sheep kU = 0.003 (Inauen et al. 2025)
-    t0       <- fixed(404.0)  ; label("Animal age at study start t0 (day)")                      # root of Growth(t0) = 63 kg (Kowalczyk et al. 2012 sheep 2; Table S5 estimated age 404 d)
+    bwmax       <- fixed(88)     ; label("Richards asymptotic (adult) body weight A (kg)")          # Table 1 sheep A = 88 (Inauen et al. 2025)
+    bw0      <- fixed(4)      ; label("Richards birth weight W0 (kg)")                           # Table 1 sheep W0 = 4 (Inauen et al. 2025)
+    ku      <- fixed(0.003)  ; label("Richards slope at inflection kU (1/day)")                 # Table 1 sheep kU = 0.003 (Inauen et al. 2025)
+    age_study_start       <- fixed(404.0)  ; label("Animal age at study start t0 (day)")                      # root of Growth(t0) = 63 kg (Kowalczyk et al. 2012 sheep 2; Table S5 estimated age 404 d)
   })
 
   model({
@@ -203,8 +196,8 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
 
     # Body weight (kg) along the unified Richards curve at the d = 0
     # (monomolecular) special case, evaluated at absolute age t0 + t (days).
-    tday <- t0 + time / 24
-    bw <- ga * (1 + (gw0 / ga - 1) * exp(-gku * tday))
+    tday <- age_study_start + time / 24
+    bw <- bwmax * (1 + (bw0 / bwmax - 1) * exp(-ku * tday))
 
     # Volumes (L) and flows (L/h) scaled to the current body weight.
     vblood   <- fvol_blood * bw
@@ -264,7 +257,7 @@ Inauen_2026_pfos_sheep_pbpk <- function() {
 
     vurine <- q_urine * 1
     curine <- urine / vurine
-    reabs <- jmax / (km + curine) * curine * (bw / 70)^0.75
+    reabs <- vmax_reab / (km + curine) * curine * (bw / 70)^0.75
 
     vmilk <- q_milk * 1
     cmilk <- milk / vmilk

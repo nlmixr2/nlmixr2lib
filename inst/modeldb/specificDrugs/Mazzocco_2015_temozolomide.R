@@ -18,7 +18,7 @@ Mazzocco_2015_temozolomide <- function() {
   )
   vignette <- "Mazzocco_2015_temozolomide"
   paper_specific_compartments <- c("prolif", "quiesc", "quiescDam")
-  paper_specific_parameters <- c("lres", "llambdap", "lkpq", "lkqpp", "ldqp")
+  paper_specific_parameters <- c("llambdap", "lk_prolif_quiesc", "lk_quiescDam_prolif")
 
   units <- list(
     time = "month",
@@ -97,11 +97,11 @@ Mazzocco_2015_temozolomide <- function() {
     lrbase_prolif       <- log(1.72);    label("Initial proliferative tissue P0 (mm)")                                       # Mazzocco 2015 Table 2: P0 = 1.72 mm (RSE 21%)
     lrbase_quiesc       <- log(32.1);    label("Initial non-damaged quiescent tissue Q0 (mm)")                                # Mazzocco 2015 Table 2: Q0 = 32.1 mm (RSE 7%)
     llambdap  <- log(0.143);   label("Proliferative-tissue growth rate lambda_P (1/month)")                         # Mazzocco 2015 Table 2: lambda_P = 0.143 (RSE 12%)
-    lkpq      <- log(0.0429);  label("Proliferative->quiescent transition rate kPQ (1/month)")                      # Mazzocco 2015 Table 2: kPQ = 0.0429 (RSE 21%)
-    lkqpp     <- log(0.00947); label("Damaged-quiescent->proliferative repair rate kQpP, 1p/19q non-codeleted reference (1/month)") # Mazzocco 2015 Table 2: kQpP non-codel = 0.00947 (RSE 42%)
-    ldqp      <- log(0.0188);  label("Damaged-quiescent death rate dQp (1/month)")                                  # Mazzocco 2015 Table 2: dQp = 0.0188 (RSE 19%)
+    lk_prolif_quiesc      <- log(0.0429);  label("Proliferative->quiescent transition rate kPQ (1/month)")                      # Mazzocco 2015 Table 2: kPQ = 0.0429 (RSE 21%)
+    lk_quiescDam_prolif     <- log(0.00947); label("Damaged-quiescent->proliferative repair rate kQpP, 1p/19q non-codeleted reference (1/month)") # Mazzocco 2015 Table 2: kQpP non-codel = 0.00947 (RSE 42%)
+    lkdeath_quiescDam      <- log(0.0188);  label("Damaged-quiescent death rate dQp (1/month)")                                  # Mazzocco 2015 Table 2: dQp = 0.0188 (RSE 19%)
     lkkill    <- log(0.254);   label("TMZ tumour-cell death rate constant gamma, p53 wild-type reference (unitless)") # Mazzocco 2015 Table 2: gamma p53 wild = 0.254 (RSE 18%)
-    lres      <- log(0.1);     label("Acquired-resistance rate res; multiplies exp(-res*t) on the proliferative-tissue drug effect (1/month)") # Mazzocco 2015 Table 2: res = 0.1 (RSE 22%)
+    lkdecay_drug_effect      <- log(0.1);     label("Acquired-resistance rate res; multiplies exp(-res*t) on the proliferative-tissue drug effect (1/month)") # Mazzocco 2015 Table 2: res = 0.1 (RSE 22%)
 
     # KDE is FIXED at 8.3 /month per Mazzocco 2015 Table 2 (paper text:
     # "The population value of KDE parameter was fixed to 8.3 month^-1
@@ -125,7 +125,7 @@ Mazzocco_2015_temozolomide <- function() {
     # cov_p53_gamma   = log(0.143 / 0.254) = -0.5743
     # cov_codel_kqpp  = log(0.00807 / 0.00947) = -0.1601
     cov_p53_kkill   <- -0.5743; label("Effect of TP53 mutation on log(gamma); log-fold change (unitless)")                      # log(0.143 / 0.254) per Mazzocco 2015 Table 2: gamma_mut = 0.143, gamma_wt = 0.254
-    cov_codel_kqpp  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP); log-fold change (unitless)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
+    cov_codel_k_quiescDam_prolif  <- -0.1601; label("Effect of 1p/19q codeletion on log(kQpP); log-fold change (unitless)")                    # log(0.00807 / 0.00947) per Mazzocco 2015 Table 2: kQpP_codel = 0.00807, kQpP_noncodel = 0.00947
 
     # Inter-individual variability (IIV). Mazzocco 2015 Table 2 reports
     # CV(%) for each random effect; for log-normal random effects the
@@ -133,11 +133,11 @@ Mazzocco_2015_temozolomide <- function() {
     etalrbase_prolif       ~ log(1 + 1.43^2)  # CV 143% per Mazzocco 2015 Table 2
     etalrbase_quiesc       ~ log(1 + 0.558^2)  # CV 55.8% per Mazzocco 2015 Table 2
     etallambdap  ~ 0.3352   # CV 63.1% -> omega^2 = log(0.631^2 + 1) per Mazzocco 2015 Table 2
-    etalkpq      ~ 0.5045   # CV 81% -> omega^2 = log(0.81^2 + 1) per Mazzocco 2015 Table 2
-    etalkqpp     ~ log(1 + 1.62^2)  # CV 162% per Mazzocco 2015 Table 2
-    etaldqp      ~ 0.5556   # CV 86.2% -> omega^2 = log(0.862^2 + 1) per Mazzocco 2015 Table 2
+    etalk_prolif_quiesc      ~ 0.5045   # CV 81% -> omega^2 = log(0.81^2 + 1) per Mazzocco 2015 Table 2
+    etalk_quiescDam_prolif     ~ log(1 + 1.62^2)  # CV 162% per Mazzocco 2015 Table 2
+    etalkdeath_quiescDam      ~ 0.5556   # CV 86.2% -> omega^2 = log(0.862^2 + 1) per Mazzocco 2015 Table 2
     etalkkill    ~ 0.3857   # CV 68.6% -> omega^2 = log(0.686^2 + 1) per Mazzocco 2015 Table 2
-    etalres      ~ 0.4996   # CV 80.5% -> omega^2 = log(0.805^2 + 1) per Mazzocco 2015 Table 2
+    etalkdecay_drug_effect      ~ 0.4996   # CV 80.5% -> omega^2 = log(0.805^2 + 1) per Mazzocco 2015 Table 2
 
     # KDE IIV is reported as "50 (FIXED)" in Table 2 -- the value of the
     # variance is held constant rather than estimated. The corresponding
@@ -156,11 +156,11 @@ Mazzocco_2015_temozolomide <- function() {
     rbase_prolif       <- exp(lrbase_prolif + etalrbase_prolif)
     rbase_quiesc       <- exp(lrbase_quiesc + etalrbase_quiesc)
     lambdap  <- exp(llambdap + etallambdap)
-    kpq      <- exp(lkpq + etalkpq)
-    kqpp     <- exp(lkqpp + etalkqpp + cov_codel_kqpp * TUM_1P19Q_CODEL)
-    dqp      <- exp(ldqp + etaldqp)
+    k_prolif_quiesc      <- exp(lk_prolif_quiesc + etalk_prolif_quiesc)
+    k_quiescDam_prolif     <- exp(lk_quiescDam_prolif + etalk_quiescDam_prolif + cov_codel_k_quiescDam_prolif * TUM_1P19Q_CODEL)
+    kdeath_quiescDam      <- exp(lkdeath_quiescDam + etalkdeath_quiescDam)
     kkill    <- exp(lkkill + etalkkill + cov_p53_kkill * TUM_TP53_MUT)
-    res      <- exp(lres + etalres)
+    kdecay_drug_effect      <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
     kel      <- exp(lkel + etalkel)
     tsmax        <- exp(ltsmax)
 
@@ -187,17 +187,17 @@ Mazzocco_2015_temozolomide <- function() {
     tumor_size <- prolif + quiesc + quiescDam
 
     drugEffect       <- kkill * kel * depot_kpd
-    drugEffectProlif <- drugEffect * exp(-res * t)
+    drugEffectProlif <- drugEffect * exp(-kdecay_drug_effect * t)
 
     d/dt(depot_kpd)   <- -kel * depot_kpd
     d/dt(prolif)    <-  lambdap * prolif * (1 - tumor_size / tsmax) +
-                        kqpp * quiescDam -
-                        kpq * prolif -
+                        k_quiescDam_prolif * quiescDam -
+                        k_prolif_quiesc * prolif -
                         drugEffectProlif * prolif
-    d/dt(quiesc)    <-  kpq * prolif - drugEffect * quiesc
+    d/dt(quiesc)    <-  k_prolif_quiesc * prolif - drugEffect * quiesc
     d/dt(quiescDam) <-  drugEffect * quiesc -
-                        kqpp * quiescDam -
-                        dqp * quiescDam
+                        k_quiescDam_prolif * quiescDam -
+                        kdeath_quiescDam * quiescDam
 
     prolif(0)    <- rbase_prolif
     quiesc(0)    <- rbase_quiesc

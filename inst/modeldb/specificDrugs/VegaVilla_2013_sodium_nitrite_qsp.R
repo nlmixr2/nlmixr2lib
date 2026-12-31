@@ -61,7 +61,7 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     "lktp_no3",
     "lkno2_rdt",
     "lkt_rdt",
-    "lkmyo",
+    "lk_nitrite_t_nitrate_t",
     "lcl0_no2",
     "ls_no2",
     "lvno2_p",
@@ -102,7 +102,7 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     # Table 1 as a stand-alone rate constant (0.234 1/min); supplement
     # derives it as kno3_r * baseline oxyHb. The Table 1 value is the
     # baseline typical value used here.
-    lkmyo <- log(0.234);       label("Nitrite-to-nitrate formation rate constant in tissue; baseline typical (1/min)")  # Table 1
+    lk_nitrite_t_nitrate_t <- log(0.234);       label("Nitrite-to-nitrate formation rate constant in tissue; baseline typical (1/min)")  # Table 1
 
     # Renal/basal clearance and concentration-dependent slope factors
     # (Vega-Villa 2013 Eq. 5 and Eq. 6).
@@ -214,7 +214,7 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     ktp_no3  <- exp(lktp_no3)
     kno2_rdt <- exp(lkno2_rdt + etalkno2_rdt)
     kt_rdt   <- exp(lkt_rdt)
-    kmyo     <- exp(lkmyo)
+    k_nitrite_t_nitrate_t     <- exp(lk_nitrite_t_nitrate_t)
     cl0_no2  <- exp(lcl0_no2)
     s_no2    <- exp(ls_no2)
     vno2_p   <- exp(lvno2_p + etalvno2_p)
@@ -252,7 +252,7 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     kel_no2 <- cl0_no2 / vno2_p
     kel_no3 <- cl0_no3 / vno3_p
     ss_b <- kel_no3 + kno2_rdt + kpt_no3
-    ss_d <- ktp_no2 + kmyo
+    ss_d <- ktp_no2 + k_nitrite_t_nitrate_t
     # Note: supplement E_ss has a KNO3P term that drops because KNO3P is
     # fixed at 0 in the final model.
     ss_e <- (kpt_no2 / ktp_no3 - ktp_no2 * kpt_no2 / (ktp_no3 * ss_d)) * bl_nitrite_p_amt
@@ -261,7 +261,7 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
       (ss_b * ss_d * ktp_no3 /
         (ss_b * ss_d * ktp_no3 - (ss_d * ktp_no3 * kpt_no3 - ss_b * kt_rdt * ktp_no2)))
     bl_nitrite_t_amt <- (kpt_no2 * bl_nitrite_p_amt + kt_rdt * bl_nitrate_t_amt) /
-      (ktp_no2 + kmyo)
+      (ktp_no2 + k_nitrite_t_nitrate_t)
     bl_nitrate_p_amt <- (krp_no3 * bl_nitrate_r_amt + ktp_no3 * bl_nitrate_t_amt) /
       (kno2_rdt + kpt_no3 + kel_no3)
     bl_kmr <- (kno_r * bl_nitrite_r_amt * deoxy_hb_0 +
@@ -300,9 +300,9 @@ VegaVilla_2013_sodium_nitrite_qsp <- function() {
     d/dt(methb)     <- kno_r * nitrite_r * deoxy_hb + kno3_r * nitrite_r * oxy_hb -
                        kmr * methb + khbno2 * no_r * oxy_hb
     d/dt(nitrite_t) <- kpt_no2 * nitrite_p - ktp_no2 * nitrite_t +
-                       kt_rdt * nitrate_t - kmyo * nitrite_t
+                       kt_rdt * nitrate_t - k_nitrite_t_nitrate_t * nitrite_t
     d/dt(nitrate_t) <- kpt_no3 * nitrate_p - ktp_no3 * nitrate_t -
-                       kt_rdt * nitrate_t + kmyo * nitrite_t
+                       kt_rdt * nitrate_t + k_nitrite_t_nitrate_t * nitrite_t
     d/dt(kmr)       <- ksyn * (1 + smethb * (methb_conc - bl_methb_conc)) -
                        kdeg * kmr
     d/dt(no_r)      <- kno_r * nitrite_r * deoxy_hb - khbno2 * no_r * oxy_hb -

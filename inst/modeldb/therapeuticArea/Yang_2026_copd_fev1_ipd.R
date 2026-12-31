@@ -91,7 +91,7 @@ Yang_2026_copd_fev1_ipd <- function() {
     notes = "Demographics are from Supporting Information Table S1. sex_female_pct computed as 1 - 1563/2241 = 30.3% from the reported male counts (681 + 882 = 1563 of 2241). The two studies are also among the 298 studies of the aggregated-data set, but were REMOVED from the aggregated data when building the combined ADIPD model so that no observation is used twice (Section 2.1). The drug-interaction term between fluticasone furoate and vilanterol was tested and NOT retained (dOFV < 0.1; Section 3.3), so the two drug effects are purely additive here."
   )
 
-  paper_specific_parameters <- c("dps", "pmx", "effref_vi", "effref_ff", "powSd_fev1")
+  paper_specific_parameters <- c("effref_vi", "effref_ff", "powSd_fev1")
 
   ini({
     # ==================================================================
@@ -111,12 +111,12 @@ Yang_2026_copd_fev1_ipd <- function() {
     # ==================================================================
 
     rbase <- 1.17    ; label("Typical baseline FEV1 at the reference covariate values (L)")           # Table S2 'Typical baseline FEV1 (L)' = 1.17 (RSE 1.10%)
-    dps  <- 0.0241  ; label("Typical disease-progression slope, a DECLINE in FEV1 (L/year)")         # Table S2 'Disease progression slope (L/year)' = 0.0241 (RSE 35.60%); enters model() with a minus sign, so a positive value is a decline
+    slope_decline_fev1  <- 0.0241  ; label("Typical disease-progression slope, a DECLINE in FEV1 (L/year)")         # Table S2 'Disease progression slope (L/year)' = 0.0241 (RSE 35.60%); enters model() with a minus sign, so a positive value is a decline
 
     # Placebo effect: the IPD model retained NO placebo effect (Section 3.3,
     # 'the model structure of no placebo effect ... were applied'); the source
     # control stream carries it as '(0) FIX ; Placebo.Emax (3)'.
-    pmx  <- fixed(0) ; label("Immediate placebo effect (L)") # IPD control stream $THETA (3): '(0) FIX ; Placebo.Emax'; no placebo effect was supported, Section 3.3
+    emax_placebo  <- fixed(0) ; label("Immediate placebo effect (L)") # IPD control stream $THETA (3): '(0) FIX ; Placebo.Emax'; no placebo effect was supported, Section 3.3
 
     # ---- Drug effects: Emax in total daily dose ------------------------
     # The source parameterises each drug by its efficacy AT A REFERENCE DOSE
@@ -146,7 +146,7 @@ Yang_2026_copd_fev1_ipd <- function() {
     cov_gold_hi_effref_vi <- -0.533  ; label("Fractional change in vilanterol efficacy per GOLD stage above 3, stages > 3 (unitless)")    # Table S2 'Covariate effect of disease severity on efficacy of vilanterol (second slope)' = -0.533 (RSE 26.60%)
 
     # ---- Covariate effect on the disease-progression slope -------------
-    cov_gold_dps <- -1.89 ; label("Fractional change in the disease-progression slope per GOLD stage above 3 (unitless)")                 # Table S2 'Covariate effect of disease severity on disease progression slope' = -1.89 (RSE 51%); a single slope, no hockey stick
+    cov_gold_slope_decline_fev1 <- -1.89 ; label("Fractional change in the disease-progression slope per GOLD stage above 3 (unitless)")                 # Table S2 'Covariate effect of disease severity on disease progression slope' = -1.89 (RSE 51%); a single slope, no hockey stick
 
     # ---- Residual error: SD = powSd_FEV1 * FEV1^powExp_FEV1 * exp(etapowSd_FEV1) --------
     powExp_FEV1 <- 0.645 ; label("Power of the prediction in the residual-error model (unitless)")  # Table S2 'Power on prediction of residual error' = 0.645 (RSE 4.50%)
@@ -163,7 +163,7 @@ Yang_2026_copd_fev1_ipd <- function() {
     # ==================================================================
 
     etarbase       ~ 0.0534   # Table S2 'IIV variance of baseline' = 0.0534 (RSE 3.50%)
-    etadps        ~ 0.0605   # Table S2 'IIV variance of disease progression slope' = 0.0605 (RSE 8.60%)
+    etaslope_decline_fev1        ~ 0.0605   # Table S2 'IIV variance of disease progression slope' = 0.0605 (RSE 8.60%)
     etaeffref_vi  ~ 0.00698  # Table S2 'IIV variance of the efficacy of vilanterol' = 0.00698 (RSE 19.20%)
     etapowSd_fev1        ~ 0.128    # Table S2 'IIV variance of residual error' = 0.128 (RSE 6.10%)
   })
@@ -189,11 +189,11 @@ Yang_2026_copd_fev1_ipd <- function() {
 
     # ---- 3. Disease progression (a DECLINE; subtracted below) ----------
     # A single GOLD-stage slope, no hockey stick, and ADDITIVE IIV.
-    dps_i <- dps * (1 + cov_gold_dps * gold_dev) + etadps
+    dps_i <- slope_decline_fev1 * (1 + cov_gold_slope_decline_fev1 * gold_dev) + etaslope_decline_fev1
     dp    <- dps_i * t / 52
 
     # ---- 4. Placebo effect: a constant for t > 0 (fixed to zero here) --
-    plac <- pmx * (t > 0)
+    plac <- emax_placebo * (t > 0)
 
     # ---- 5. Drug effects ------------------------------------------------
     # Emax is reconstructed from the efficacy at the reference dose:

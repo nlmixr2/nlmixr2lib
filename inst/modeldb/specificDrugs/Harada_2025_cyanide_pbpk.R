@@ -69,7 +69,7 @@ Harada_2025_cyanide_pbpk <- function() {
     notes = "Baseline demographics, paired left/right cardiac cyanide and thiocyanate concentrations, and carboxyhaemoglobin percentages are in Harada 2025 Table 1; the per-case exposure reconstructions are in Table 2. IMPORTANT: the 29 autopsy cases are the APPLICATION dataset, not the estimation dataset. No parameter in this model was fitted to them - every structural and physiological value is inherited unchanged from Stamyr et al. 2015, whose PBPK model was built for healthy adult humans in a controlled HCN-in-breath study. Harada 2025 estimated only two per-case quantities (inhaled air concentration and exposure duration) by grid search against the paired cardiac measurements. The paper's own Discussion flags that the Stamyr physiological parameters may need adjustment for individual decedents (body weight, body-fat percentage, lung capacity) and that post-mortem redistribution of cyanide from lung into left cardiac blood is only implicitly accommodated by treating the arterial compartment as lung + arterial blood combined."
   )
 
-  paper_specific_parameters <- c("fp_blood", "lkscn", "lkfs", "lkes", "ppm_per_umol")
+  paper_specific_parameters <- c("fp_blood", "lk_cyanide_thiocyanate", "ppm_per_umol")
 
   ini({
     # ----------------------------------------------------------------------
@@ -123,9 +123,9 @@ Harada_2025_cyanide_pbpk <- function() {
     # Hepatic detoxification: rhodanese converts CN to thiocyanate using
     # sulfane sulfur drawn from a pool with zero-order supply and first-order
     # loss, so the pool depletes during a high-concentration exposure.
-    lkscn <- fixed(log(0.01));   label("Second-order rate constant for thiocyanate formation (L/(umol*min))") # Suppl. Material 1 (Kscn = 0.01)
-    lkfs  <- fixed(log(2.2));    label("Zero-order sulfur-donor formation rate (umol/L/min)")       # Suppl. Material 1 (Kfs = 2.2)
-    lkes  <- fixed(log(0.0027)); label("First-order sulfur-donor elimination rate constant (1/min)") # Suppl. Material 1 (Kes = 0.0027)
+    lk_cyanide_thiocyanate <- fixed(log(0.01));   label("Second-order rate constant for thiocyanate formation (L/(umol*min))") # Suppl. Material 1 (Kscn = 0.01)
+    lksyn_sulfur_donor  <- fixed(log(2.2));    label("Zero-order sulfur-donor formation rate (umol/L/min)")       # Suppl. Material 1 (Kfs = 2.2)
+    lkel_sulfur_donor  <- fixed(log(0.0027)); label("First-order sulfur-donor elimination rate constant (1/min)") # Suppl. Material 1 (Kes = 0.0027)
 
     # Unit conversions taken verbatim from the supplement's own header
     # comment ("1 umol/L = 27 ug/L = 24 ppm"). Note the authors convert on the
@@ -164,9 +164,9 @@ Harada_2025_cyanide_pbpk <- function() {
     emax      <- emax_erythrocytes
     kaff      <- kaff_erythrocytes
 
-    kscn      <- exp(lkscn)
-    kfs       <- exp(lkfs)
-    kes       <- exp(lkes)
+    k_cyanide_thiocyanate      <- exp(lk_cyanide_thiocyanate)
+    ksyn_sulfur_donor       <- exp(lksyn_sulfur_donor)
+    kel_sulfur_donor       <- exp(lkel_sulfur_donor)
 
     # ug/mL per umol/L (27 g/mol / 1000).
     cfUgmL    <- mw_hcn / 1000
@@ -219,12 +219,12 @@ Harada_2025_cyanide_pbpk <- function() {
     # simplified reading is numerically indistinguishable over the published
     # exposure range. See the vignette Errata.
     d/dt(liver) <- (fp * qh * (plasma - liver / php) -
-                    kscn * liver * sulfur_donor -
-                    (kfs - kscn * liver * sulfur_donor - kes * sulfur_donor)) / vh
+                    k_cyanide_thiocyanate * liver * sulfur_donor -
+                    (ksyn_sulfur_donor - k_cyanide_thiocyanate * liver * sulfur_donor - kel_sulfur_donor * sulfur_donor)) / vh
 
     # Sulfane-sulfur donor pool: zero-order supply, consumption by
     # rhodanese, first-order loss. Not volume-divided in the source.
-    d/dt(sulfur_donor) <- kfs - kscn * liver * sulfur_donor - kes * sulfur_donor
+    d/dt(sulfur_donor) <- ksyn_sulfur_donor - k_cyanide_thiocyanate * liver * sulfur_donor - kel_sulfur_donor * sulfur_donor
 
     # Muscle and lumped other tissue: perfusion-limited.
     d/dt(muscle) <- fp * qm * (plasma - muscle / pmp) / vm
@@ -245,7 +245,7 @@ Harada_2025_cyanide_pbpk <- function() {
 
     # Diagnostic quantities the source script also computes.
     CvenousPlasma <- cvPlasma                             # mixed venous plasma CN (umol/L)
-    metScn        <- kscn * liver * sulfur_donor          # rate of CN -> SCN conversion (umol/L/min)
+    metScn        <- k_cyanide_thiocyanate * liver * sulfur_donor          # rate of CN -> SCN conversion (umol/L/min)
     avGap         <- Carterial - Cvenous                  # arterial-venous gap (ug/mL); the paper's diagnostic signal
   })
 }

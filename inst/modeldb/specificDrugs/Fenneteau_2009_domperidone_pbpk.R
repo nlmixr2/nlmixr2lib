@@ -43,10 +43,7 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     "clout_ot_heart",
     "clpgp_brain",
     "clpgp_heart",
-    "fu_plasma",
-    "fu_brain",
-    "fu_heart",
-    "ncyp",
+    "amount_cyp450_liver",
     "psa_brain",
     "psa_heart",
     "ptp_adipose",
@@ -297,7 +294,7 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     label("Domperidone CYP450 Vmax per nmol P450 (nmol/nmol/min)") # Results: Vmax(P450) = 4.6 nmol/nmolP450/min
     km_cyp <- fixed(130)
     label("Domperidone CYP450 Km (uM)") # Results: Km(P450) = 130 uM
-    ncyp <- fixed(14)
+    amount_cyp450_liver <- fixed(14)
     label("Hepatic CYP450 amount in a 30 g mouse (nmol)") # Results / Figure 3: NCYP450 = 14 nmol
     prot_inc <- fixed(20)
     label("Microsomal protein concentration for fumic (mg/mL)") # Eq. 3: Cmic = 20 mg microsomal protein/mL
@@ -385,7 +382,7 @@ Fenneteau_2009_domperidone_pbpk <- function() {
     # (1 nmol/uM = 1e-3 L). fumic from Eq. 3. Equation 5 scales CLint by
     # fup/fumic.
     # ==================================================================
-    clint <- (vmax_cyp / km_cyp) * ncyp * 1e-3 # Eq. 2
+    clint <- (vmax_cyp / km_cyp) * amount_cyp450_liver * 1e-3 # Eq. 2
     fu_microsomes <- 1 / (prot_inc * 10^(0.56 * logp - 1.41) + 1) # Eq. 3
     clh <- fu_plasma / fu_microsomes * clint # Eq. 5 metabolic-clearance coefficient on Cv,li
 

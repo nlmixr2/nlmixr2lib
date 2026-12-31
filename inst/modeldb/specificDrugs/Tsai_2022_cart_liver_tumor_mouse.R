@@ -45,8 +45,8 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     "l_lymph",
     "k_proliferation_cart",
     "f_isf_tumor",
-    "tb0",
-    "r_taa"
+    "r_taa",
+    "k_transmigration_gut"
   )
 
   compartmentData <- list(
@@ -147,7 +147,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("GI tract vascular volume; Vv_GI (mL)") # Table S3 Vv_GI = 0.03019 mL
     v_gut_interstitial <- fixed(0.1815)
     label("GI tract interstitial volume; Vi_GI (mL)") # Table S3 Vi_GI = 0.1815 mL
-    j_gi <- fixed(18.1)
+    k_transmigration_gut <- fixed(18.1)
     label("CAR T transmigration rate constant into GI interstitium; J_GI (1/h)") # Table S3 J_GI = 18.1 1/hr (Khot 2019)
     q_spleen <- fixed(14.88)
     label("Blood flow into the spleen; Q_Spleen (mL/h)") # Table S3 Q_Spleen = 14.88 mL/hr
@@ -197,7 +197,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     label("Interstitial fraction of total tumor volume (unitless)") # Table S3 Vi_Tumor = 20 percent of V_total Tumor, liver proportion
     v_cell_tumor <- fixed(518.3e-12)
     label("Volume of one tumor cell (mL/cell)") # Supplementary Model Equations ii: 518.3 fL per cell (Phillips 2012)
-    tb0 <- fixed(2.5e8)
+    tumor0 <- fixed(2.5e8)
     label("Initial number of liver tumor cells; TB0 (cells)") # Table S3 TB0 = 2.5 x 10^8 cells, assumed
 
     # ---------------------------------------------------------------------
@@ -227,7 +227,7 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
     v_lnode <- exp(lv_lnode)
     kon_cell <- kon * 3600 * 1000 / avogadro
 
-    tumor(0) <- tb0
+    tumor(0) <- tumor0
 
     # Tumor volumes scale with the tumor cell number (Supplementary Model
     # Equations ii: tumor cells occupy 1 - 0.2 - 0.15 of the tumor volume).
@@ -273,8 +273,8 @@ Tsai_2022_cart_liver_tumor_mouse <- function() {
       c_spleen_vas * (q_spleen - q_lymph_spleen - q_tumor_pv_spleen) -
       j_liver * vp_liver - c_liver_vas * q_liver_out
     d/dt(is_liver) <- j_liver * vp_liver - c_liver_int * l_liver_normal / r_liver
-    d/dt(vp_gut) <- c_arterial * q_gut - j_gi * vp_gut - c_gi_vas * (q_gut - q_lymph_gut)
-    d/dt(is_gut) <- j_gi * vp_gut - c_gi_int * q_lymph_gut
+    d/dt(vp_gut) <- c_arterial * q_gut - k_transmigration_gut * vp_gut - c_gi_vas * (q_gut - q_lymph_gut)
+    d/dt(is_gut) <- k_transmigration_gut * vp_gut - c_gi_int * q_lymph_gut
     d/dt(vp_spleen) <- c_arterial * q_spleen - j_spleen * vp_spleen - c_spleen_vas * (q_spleen - q_lymph_spleen)
     d/dt(is_spleen) <- j_spleen * vp_spleen - c_spleen_int * q_lymph_spleen / r_spleen
     d/dt(vp_other) <- c_arterial * q_other - j_other * vp_other - c_other_vas * (q_other - q_lymph_other)

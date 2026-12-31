@@ -295,7 +295,7 @@ theta <- mod$theta
 log_pars <- grep("^lk", names(theta), value = TRUE)
 # The 89 Table S2 parameters; the inhibitor-reaction constants carried from
 # the SBML file are not part of the analysis.
-gsa_pars <- setdiff(names(theta), c("k_reassociation_shcp_gs", "kon_bpv_pten", "kd_bpv_pten", "kon_ly294002_pi3k", "kd_ly294002_pi3k", "bpv", "ly"))
+gsa_pars <- setdiff(names(theta), c("k_reassociation_shcp_gs", "kon_bpv_pten", "kd_bpv_pten", "kon_ly294002_pi3k", "kd_ly294002_pi3k", "conc_bpv", "conc_ly294002"))
 # Paper (Table S2 / Fig. 3 / Fig. 6) name of each ini() parameter. The protein
 # totals are held lower case in ini() and the paper writes them as symbols, so
 # they are mapped by name, each as its own Table S2 row spells it; every other

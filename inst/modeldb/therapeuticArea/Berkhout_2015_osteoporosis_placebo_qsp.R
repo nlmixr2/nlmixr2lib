@@ -194,9 +194,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "zs",
     "k_estrogen",
-    "d_a",
     "b_baseline",
     "k_ca_onset",
     "k_ca_offset",
@@ -220,7 +218,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     # word 'fixed' in the EPIC columns, and NONMEM $THETA lines TH1-TH5).
     # =====================================================================
 
-    zs        <- fixed(0.659);   label("Constant z_s in the osteoclast (z) function pi_z = z/(z+z_s) (unitless)")
+    ec50_osteoclast        <- fixed(0.659);   label("Constant z_s in the osteoclast (z) function pi_z = z/(z+z_s) (unitless)")
     # Table 2, tibolone: 'fixed at 0.659'; NONMEM $THETA: '(0.659) FIX'.
 
     kdeath_osteoblast       <- fixed(0.0109);  label("Osteoblast (y) apoptosis / turnover rate k_B (1/day)")
@@ -229,7 +227,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     k_estrogen <- fixed(0.00763); label("Estrogen-loss disease-progression rate k_estrogen; f(t) = exp(-k_estrogen*t) (1/day)")
     # Table 2, tibolone: 'fixed at 0.00763'; NONMEM $THETA: '(0.00763) FIX'.
 
-    d_a       <- fixed(1);       label("Osteoclast (z) apoptosis rate factor D_A (1/day)")
+    kdeath_osteoclast       <- fixed(1);       label("Osteoclast (z) apoptosis rate factor D_A (1/day)")
     # Table 2, tibolone: 'Could not be estimated, fixed at 1'; NONMEM $THETA: '(1) FIX'.
 
     b_baseline <- fixed(1);      label("Disease process baseline b; beta_0 = 1 at menopause onset (unitless)")
@@ -389,8 +387,8 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     #    DFR = 1 / (1 + b) with b = 1 gives DFR = 0.5.
     # =====================================================================
 
-    pi_1  <- 1 / (1 + zs)
-    piz   <- osteoclast / (osteoclast + zs)
+    pi_1  <- 1 / (1 + ec50_osteoclast)
+    piz   <- osteoclast / (osteoclast + ec50_osteoclast)
     piz1  <- piz / pi_1
     pi_1z <- piz1 * piz1
     DFR   <- 1 / (1 + b_baseline)
@@ -405,7 +403,7 @@ Berkhout_2015_osteoporosis_placebo_qsp <- function() {
     fdbf <- (osteoblast / (1 + f_dspg * pi_1z)) / DFR * PCa
 
     d/dt(osteoblast) <- kdeath_osteoblast * (piz1 - osteoblast)
-    d/dt(osteoclast) <- d_a * pi_1 * (fdbf - piz1 * osteoclast)
+    d/dt(osteoclast) <- kdeath_osteoclast * pi_1 * (fdbf - piz1 * osteoclast)
 
     osteoblast(0) <- 1
     osteoclast(0) <- 1

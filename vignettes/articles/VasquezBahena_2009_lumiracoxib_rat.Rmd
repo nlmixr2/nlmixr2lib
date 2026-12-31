@@ -65,7 +65,7 @@ table below collects them in one place for review.
 | `kdecay_ks_cox2` (gamma decay)      | 0.33 1/h               | Table 3                      |
 | `kd_cox2` (COX-2 degradation)  | 0.89 1/h               | Table 3                      |
 | `kd_drug` (KD)                 | 0.24 ug/mL             | Table 3                      |
-| `lt0` (baseline latency)       | 14.3 s                 | Table 3                      |
+| `rbase_paw_latency` (baseline latency)       | 14.3 s                 | Table 3                      |
 | `addSd` (PK additive)          | 0.037 ug/mL            | Table 1                      |
 | `propSd` (PK proportional)     | 22 %                   | Table 1                      |
 | `addSd_LT` (PD additive)       | 2.4 s                  | Table 3                      |

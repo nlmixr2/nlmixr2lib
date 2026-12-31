@@ -71,7 +71,7 @@ splits the bacterial population into:
 * `bact_persister`   (Np) -- dormant, antibiotic-insusceptible cells.
 
 Bacteria can transition between pools via the rate constants `k_susceptible_persister`
-(S -> P) and `kps` (P -> S; held fixed at 0 because the data did not
+(S -> P) and `k_persister_susceptible` (P -> S; held fixed at 0 because the data did not
 identify a back-conversion rate). Both pools experience first-order
 natural death at rate `kd`. Only the susceptible pool grows (with a
 logistic carrying-capacity limit at `popmax`) and only the susceptible
@@ -115,10 +115,10 @@ residual SIGMA.
 | `lec50` (RWJ-416457) | log(0.41)            | Table 1, EC50 RWJ-416457               |
 | `lec50` (linezolid)  | log(1.39)            | Table 1, EC50 linezolid                |
 | `lpopmax`            | fixed(log(3.39e9))     | Table 1, Nmax (FIXED)                  |
-| `ldgs`             | fixed(log(0.24))       | Table 1, dgs (FIXED from growth control) |
-| `ldks`             | log(0.50)              | Table 1, dks                           |
+| `lkdecay_growth_delay`             | fixed(log(0.24))       | Table 1, dgs (FIXED from growth control) |
+| `lkdecay_kill_delay`             | log(0.50)              | Table 1, dks                           |
 | `lk_susceptible_persister`             | log(0.004)             | Table 1, ksp                           |
-| `kps`              | fixed(0)               | Table 1, kps (FIXED to 0; ref 22)      |
+| `k_persister_susceptible`              | fixed(0)               | Table 1, kps (FIXED to 0; ref 22)      |
 | `lkd`              | fixed(log(0.015))      | Table 1, kd (FIXED from growth control) |
 | `logitfsen`           | logit(0.83)            | Table 1, F                             |
 | `kdeg` RWJ-416457  | fixed(0.00439)         | Results 'Drug stability' (~10% loss over 24 h) |
@@ -126,8 +126,8 @@ residual SIGMA.
 | `lninit`           | fixed(log(5e5))        | Methods 'Organisms'                    |
 | `etalks`           | omega^2 = 0.013        | Table 1, eta(ks)                       |
 | `etalpopmax`         | omega^2 = 0.219        | Table 1, eta(Nmax)                     |
-| `etaldgs`          | omega^2 = 0.184        | Table 1, eta(dgs)                      |
-| `etaldks`          | omega^2 = 0.079        | Table 1, eta(dks)                      |
+| `etalkdecay_growth_delay`          | omega^2 = 0.184        | Table 1, eta(dgs)                      |
+| `etalkdecay_kill_delay`          | omega^2 = 0.079        | Table 1, eta(dks)                      |
 | `addSd`            | 0.234 (log10 SD)       | Table 1, residual variability (0.29 nat-log variance; see Assumptions) |
 | Equation for `d/dt(bact_susceptible)` | Eq 2 (text-described) | Materials and Methods 'Mathematical modeling' |
 | Equation for `d/dt(bact_persister)`   | Eq 3 (text-described) | Materials and Methods 'Mathematical modeling' |

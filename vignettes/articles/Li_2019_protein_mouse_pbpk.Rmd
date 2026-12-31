@@ -67,12 +67,12 @@ Per-parameter provenance is also recorded as an inline comment beside every
 | `lr_large` (`rL`) | 22.85 nm | Li & Shah 2019 Table 2 (Rippe & Haraldsson 1987) |
 | `lr_small` (`rS`) | 4.44 nm | Li & Shah 2019 Table 2 (Rippe & Haraldsson 1987) |
 | `f_hydraulic_conductance_large_pore` (`alphaL`) | 0.042 (`alphaS = 1 - alphaL = 0.958`) | Li & Shah 2019 Table 2 (Sepp et al. 2015) |
-| `lclup` (`Clup`) | 0.55 L/h/L (= mL/h/mL) | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
+| `lcl_pinocytosis_per_volume` (`Clup`) | 0.55 L/h/L (= mL/h/mL) | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
 | `lgfr` (`GFR`) | 0.278 mL/min (16.68 mL/h) | Li & Shah 2019 Table 2; Methods p. 308 |
 | `lkdeg` (`kdeg`) | 32.2 1/h | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
 | `sigis` (`sigma_i`) | 0.2 | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
-| `xj` (`x_j`) | 0.38 | Supplement Eq. 14 (`J_iso,i = 0.38 * J_i`; verified vs Table 4 `Jiso_heart`) |
-| `lxp` (`Xp`) | 13197 nm^3 | Supplement Eq. 20 (verified vs Table 4 `PS` and `Pe`) |
+| `ratio_isogravimetric_lymph_flow` (`x_j`) | 0.38 | Supplement Eq. 14 (`J_iso,i = 0.38 * J_i`; verified vs Table 4 `Jiso_heart`) |
+| `lcoef_two_pore_conductance` (`Xp`) | 13197 nm^3 | Supplement Eq. 20 (verified vs Table 4 `PS` and `Pe`) |
 | Mouse organ volumes and plasma flows | 15 organs + plasma + lymph node | Li & Shah 2019 Table 1 (28 g mouse) |
 | Tissue lymph flow `J_i` | `0.002 * Q_i` (0.2% of plasma flow) | Li & Shah 2019 Methods ("Tissue level protein disposition") |
 | Stokes-Einstein radius `ae` | `0.0483 * MW^0.386` (nm; MW in Da) | Li & Shah 2019 Eq. 19 (Venturoli & Rippe 2005) |
@@ -111,7 +111,7 @@ ev_tab4 <- dplyr::bind_rows(lapply(seq_len(nrow(tab4_pub)), function(i) {
     data.frame(id = i, time = 0, amt = NA_real_, evid = 0L, cmt = "plasma", MW = mw)
   )
 }))
-xj_val <- mod_obj$theta[["xj"]]
+xj_val <- mod_obj$theta[["ratio_isogravimetric_lymph_flow"]]
 alpha_large_val <- mod_obj$theta[["f_hydraulic_conductance_large_pore"]]
 
 sim_tab4 <- rxode2::rxSolve(mod_fun, events = ev_tab4, keep = "MW") |>

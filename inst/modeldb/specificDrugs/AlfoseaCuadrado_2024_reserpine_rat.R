@@ -18,8 +18,6 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. PK states verified against Figure 1 (schematic) and the
   # Figure 2 pc-VPC axis; PD states against Section 3.2.2 and Figure 1.
-  paper_specific_parameters <- c("lslp2", "lslp1")
-
   compartmentData <- list(
     depot = list(
       analyte = "reserpine",
@@ -197,10 +195,10 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
     lktr <- log(1.9e-1)
     label("Transit-chain rate constant; k0 / ktr (1/h)")  # Table 2: k0 = 1.9e-1 (RSE 6%)
 
-    lslp1 <- log(1.1e-1)
+    lslope_kin <- log(1.1e-1)
     label("Linear slope of reserpine on kp stimulation (L/mg)")  # Table 2: SLP1 = 1.1e-1 (RSE 47%)
 
-    lslp2 <- log(1.25)
+    lslope_ktr <- log(1.25)
     label("Linear slope of reserpine on transit-chain production (L/mg)")  # Table 2: SLP2 = 1.25 (RSE 20%)
 
     # -- Inter-animal variability (Table 2, 'Inter-Animal Variability') -------
@@ -214,8 +212,8 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
     etalkin         ~ 0.08075   # Table 2: kp IAV 29%   -> log(1 + 0.29^2)
     etalkout        ~ 0.04727   # Table 2: kout IAV 22% -> log(1 + 0.22^2)
     etalktr         ~ 0.00807   # Table 2: k0 IAV 9%    -> log(1 + 0.09^2)
-    etalslp1        ~ log(1 + 3.58^2)  # Table 2: SLP1 IAV 358%
-    etalslp2        ~ 0.43671   # Table 2: SLP2 IAV 74% -> log(1 + 0.74^2)
+    etalslope_kin        ~ log(1 + 3.58^2)  # Table 2: SLP1 IAV 358%
+    etalslope_ktr        ~ 0.43671   # Table 2: SLP2 IAV 74% -> log(1 + 0.74^2)
 
     # -- Residual unexplained variability (Table 2) ---------------------------
     propSd <- 0.54
@@ -242,8 +240,8 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
     kin  <- exp(lkin + etalkin)
     kout <- exp(lkout + etalkout)
     ktr  <- exp(lktr + etalktr)
-    slp1 <- exp(lslp1 + etalslp1)
-    slp2 <- exp(lslp2 + etalslp2)
+    slope_kin <- exp(lslope_kin + etalslope_kin)
+    slope_ktr <- exp(lslope_ktr + etalslope_ktr)
 
     # 2. Micro-constants and the driving concentration
     kel <- cl / vc
@@ -269,10 +267,10 @@ AlfoseaCuadrado_2024_reserpine_rat <- function() {
     d/dt(depot)   <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
-    d/dt(precursor1) <- kpin - kin * (1 + slp1 * Cc) * precursor1
-    d/dt(effect)     <- kin * (1 + slp1 * Cc) * precursor1 - kout * transit3 * effect
+    d/dt(precursor1) <- kpin - kin * (1 + slope_kin * Cc) * precursor1
+    d/dt(effect)     <- kin * (1 + slope_kin * Cc) * precursor1 - kout * transit3 * effect
 
-    d/dt(transit1) <- ktr * (1 + slp2 * Cc) - ktr * transit1
+    d/dt(transit1) <- ktr * (1 + slope_ktr * Cc) - ktr * transit1
     d/dt(transit2) <- ktr * transit1 - ktr * transit2
     d/dt(transit3) <- ktr * transit2 - ktr * transit3
 

@@ -186,7 +186,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     )
   )
 
-  paper_specific_parameters <- c("logitre")
+  paper_specific_parameters <- c("logitratio_kdeath_kgrow")
 
   ini({
     # Tumor size at baseline and its covariates (Table 3, AMEERA-1-2 column)
@@ -196,10 +196,10 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
 
     # Tumor cell kinetics
     lks <- fixed(log(0.09)); label("Tumor cell apoptosis rate Ks (1/day)") # Table 3: Ks = 0.09 (fixed)
-    logitre <- logit(0.988); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.988
-    cov_albr_re <- 5.77; label("Effect of log(ALBR/0.74) on logit RE (unitless)") # Table 3: beta RE logtALBN = 5.77
-    cov_met_lymphnode_re <- -0.90; label("Effect of lymph-node metastasis on logit RE (unitless)") # Table 3: beta RE LYMMET yes = -0.90
-    cov_noprior_cdk46i_re <- 1.73; label("Effect of no prior CDK4/6 inhibitor on logit RE (unitless)") # Table 3: beta RE PRIOR CDK4/6=no = 1.73
+    logitratio_kdeath_kgrow <- logit(0.988); label("Logit of RE = Ks/Kg (unitless; RE in; 0, 1] (unitless)") # Table 3: RE = 0.988
+    cov_albr_ratio_kdeath_kgrow <- 5.77; label("Effect of log(ALBR/0.74) on logit RE (unitless)") # Table 3: beta RE logtALBN = 5.77
+    cov_met_lymphnode_ratio_kdeath_kgrow <- -0.90; label("Effect of lymph-node metastasis on logit RE (unitless)") # Table 3: beta RE LYMMET yes = -0.90
+    cov_noprior_cdk46i_ratio_kdeath_kgrow <- 1.73; label("Effect of no prior CDK4/6 inhibitor on logit RE (unitless)") # Table 3: beta RE PRIOR CDK4/6=no = 1.73
     logitfres <- logit(0.714); label("Logit of baseline fraction of resistant cells pR (unitless)") # Table 3: pR = 71.4%
 
     # Amcenestrant effect on proliferation of sensitive cells
@@ -216,7 +216,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     # IIV: Table 3 prints omega SD x 100 (Table S2 lists the same quantities as SDs);
     # variance = (omega / 100)^2
     etalrbase ~ 0.3249 # Table 3: omega TS0 = 57 -> 0.57^2
-    etalogitre ~ 0.7744 # Table 3: omega RE = 88 -> 0.88^2 (logit-normal)
+    etalogitratio_kdeath_kgrow ~ 0.7744 # Table 3: omega RE = 88 -> 0.88^2 (logit-normal)
     etalogitfres ~ 1.96 # Table 3: omega PR = 140 -> 1.40^2
     etalke0 ~ 6.76 # Table 3: omega ke0 = 260 -> 2.60^2
 
@@ -233,9 +233,9 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     # Individual parameters
     ts0 <- exp(lrbase + cov_nmetlt3_rbase * nmetlt3 + cov_lmet_rbase * LMET + etalrbase)
     ks <- exp(lks)
-    re <- expit(
-      logitre + cov_albr_re * logt_albr + cov_met_lymphnode_re * MET_LYMPHNODE +
-        cov_noprior_cdk46i_re * (1 - PRIOR_CDK46I) + etalogitre
+    ratio_kdeath_kgrow <- expit(
+      logitratio_kdeath_kgrow + cov_albr_ratio_kdeath_kgrow * logt_albr + cov_met_lymphnode_ratio_kdeath_kgrow * MET_LYMPHNODE +
+        cov_noprior_cdk46i_ratio_kdeath_kgrow * (1 - PRIOR_CDK46I) + etalogitratio_kdeath_kgrow
     )
     fres <- expit(logitfres + etalogitfres)
     imax <- exp(limax)
@@ -267,7 +267,7 @@ Cerou_2024_amcenestrant_ameera12 <- function() {
     inhibition <- imax * effect2 / (effect2 + ic50)
 
     # Resistant / sensitive tumor cells (sum of longest diameters, mm)
-    kg <- ks / re
+    kg <- ks / ratio_kdeath_kgrow
     tumor_resistant(0) <- ts0 * fres
     tumor_sensitive(0) <- ts0 * (1 - fres)
     dres <- (kg - ks) * tumor_resistant

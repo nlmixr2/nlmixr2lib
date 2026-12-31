@@ -145,14 +145,12 @@ Royer_2011_cisplatin <- function() {
     notes = "Peritoneal and blood samples at 1, 30, 59 min after the start of each 1-h bath (5, 25, 44 min for the shortened 45-min bath). Additional blood samples at 4, 6, 8, 16, 24 h after IPC; the 16-h samples were discarded for the last n=11 patients because they were inconvenient (0300 h) and not informative. Concomitant IV fluid (Ca-glucuronate, Mg, KCl, NaCl in normal saline) administered for renal-toxicity prevention. Platinum assayed by flameless atomic absorption spectrophotometry (Varian SpectrAA 220Z Zeeman graphite furnace) on ultrafiltered and total plasma fractions. NONMEM VI.2 double precision, FOCE with INTERACTION. 500-resampling nonparametric bootstrap confirmed parameter stability (Royer 2011 Table 2 bootstrap columns)."
   )
 
-  paper_specific_parameters <- c("lipv")
-
   ini({
     # Structural parameters -- Royer 2011 Table 2 'Original data set estimate'
     # column, final model. Typical values hold at CONMED_EPI = 0 (no
     # epinephrine); epinephrine effects enter as multiplicative fractional
     # coefficients on IPCL and V (see cov_epi_ipcl / cov_epi_vc below).
-    lipv  <- log(3.10)                ; label("Intraperitoneal volume of distribution IPV (L)")                                            # Royer 2011 Table 2: IPV = 3.10 L (RSE 3.1%)
+    lv_peritoneum  <- log(3.10)                ; label("Intraperitoneal volume of distribution IPV (L)")                                            # Royer 2011 Table 2: IPV = 3.10 L (RSE 3.1%)
     lcl_peritoneum <- log(4.66)                ; label("Intraperitoneal clearance IPCL intercept y1; typical value at CONMED_EPI = 0 (L/h)")         # Royer 2011 Table 2: IPCL y1 = 4.66 L/h (RSE 4.3%)
     lcl   <- log(9.63)                ; label("Central (serum) clearance CL (L/h)")                                                        # Royer 2011 Table 2: CL = 9.63 L/h (RSE 5.2%)
     lvc   <- log(21.4)                ; label("Central volume V intercept y3; typical value at CONMED_EPI = 0 (L)")                         # Royer 2011 Table 2: V y3 = 21.4 L (RSE 5.9%)
@@ -177,7 +175,7 @@ Royer_2011_cisplatin <- function() {
     # model'). Correlation between V (lvc) and Vmax (lvmax) is r = -0.124 per
     # Table 2 row 'r V/Vmax'; covariance = -0.124 * sqrt(var_V * var_Vmax) =
     # -0.124 * sqrt(0.06737 * 0.23362) = -0.01556.
-    etalipv  ~ log(1 + 0.197^2)  # Royer 2011 Table 2: IIV_IPV  = 19.7% CV (RSE 25.9%)
+    etalv_peritoneum  ~ log(1 + 0.197^2)  # Royer 2011 Table 2: IIV_IPV  = 19.7% CV (RSE 25.9%)
     etalcl_peritoneum ~ 0.04853                                                                                                                     # log(1 + 0.223^2); Royer 2011 Table 2: IIV_IPCL = 22.3% CV (RSE 19.0%)
     etalcl   ~ log(1 + 0.394^2)  # Royer 2011 Table 2: IIV_CL   = 39.4% CV (RSE 28.2%)
     etalvc + etalvmax ~ c(log(1 + 0.264^2),
@@ -206,7 +204,7 @@ Royer_2011_cisplatin <- function() {
     # cov_epi_vc). k12, k21, KM, and kB have no interindividual variability
     # (fixed across the population per Royer 2011 Results 'Patient
     # population and structural PK model').
-    ipv   <- exp(lipv  + etalipv)
+    v_peritoneum   <- exp(lv_peritoneum  + etalv_peritoneum)
     cl_peritoneum  <- exp(lcl_peritoneum + etalcl_peritoneum) * (1 + cov_epi_cl_peritoneum * CONMED_EPI)
     cl    <- exp(lcl   + etalcl)
     vc    <- exp(lvc   + etalvc)   * (1 + cov_epi_vc   * CONMED_EPI)
@@ -222,7 +220,7 @@ Royer_2011_cisplatin <- function() {
     # The `bound` compartment carries concentration units directly (see the
     # paper_specific_compartments note above and Urien 2004 which Royer 2011
     # cites).
-    Cip    <- peritoneum / ipv
+    Cip    <- peritoneum / v_peritoneum
     Cc     <- central    / vc
     Cc_bound <- bound
 

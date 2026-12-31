@@ -57,12 +57,9 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
   paper_specific_parameters <- c(
     "receptor_fgfr3_total",
     "gammaT",
-    "rhoP",
-    "rhoL",
-    "ratio_pdl1_upregulation",
-    "kyq",
-    "muLA",
-    "ctl0"
+    "receptor_pd1_per_ctl",
+    "receptor_pdl1_per_cell",
+    "ratio_pdl1_upregulation"
   )
 
   units <- list(
@@ -171,19 +168,19 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     kdeath_ctl <- fixed(0.0412)   ; label("Natural T cell death rate (1/day)")                         # Table 2 deltaY = 0.0412 d^-1, baseline of 0-0.05, ref [18]
 
     # --- PD-1 / PD-L1 checkpoint (Table 2, "T cell related") ---
-    rhoP    <- fixed(1.258e-8); label("PD-1 molar expression per T cell (nM/cell)")        # Table 2 rhoP = 1.258e-8, baseline of 1e-9 to 1e-7, ref [18]
-    rhoL    <- fixed(2.51e-8) ; label("PD-L1 molar expression per cell (nM/cell)")         # Table 2 rhoL = 2.51e-8, baseline of 1e-9 to 2e-7, ref [18]
+    receptor_pd1_per_ctl    <- fixed(1.258e-8); label("PD-1 molar expression per T cell (nM/cell)")        # Table 2 rhoP = 1.258e-8, baseline of 1e-9 to 1e-7, ref [18]
+    receptor_pdl1_per_cell    <- fixed(2.51e-8) ; label("PD-L1 molar expression per cell (nM/cell)")         # Table 2 rhoL = 2.51e-8, baseline of 1e-9 to 2e-7, ref [18]
     ratio_pdl1_upregulation <- fixed(50)      ; label("Tumor-to-immune PD-L1 upregulation ratio (unitless)")  # Table 2 epsilon = 50, baseline of 1-100, refs [18,20,24]
-    kyq     <- fixed(1.296e-3); label("Immune checkpoint inhibition constant (nM^2)")      # Table 2 KYQ = 1.296e-3 nM^2, baseline of 1e-4 to 1e-2, ref [18]
+    ic50_pd1_pdl1_product     <- fixed(1.296e-3); label("Immune checkpoint inhibition constant (nM^2)")      # Table 2 KYQ = 1.296e-3 nM^2, baseline of 1e-4 to 1e-2, ref [18]
 
     # --- Anti-PD-L1 antibody (Table 3) ---
-    muLA   <- fixed(2.66e-5); label("Anti-PD-L1 depletion rate via PD-L1 binding (1/(nM*day))")  # Table 3 muLA = 2.66e-5 nM^-1 d^-1 (best fit, this paper)
+    kdeg_antipdl1_target_mediated   <- fixed(2.66e-5); label("Anti-PD-L1 depletion rate via PD-L1 binding (1/(nM*day))")  # Table 3 muLA = 2.66e-5 nM^-1 d^-1 (best fit, this paper)
     kdeg_antipdl1 <- fixed(0.3466) ; label("Anti-PD-L1 natural degradation rate (1/day)")               # Table 3 deltaA = 0.3466 d^-1 = ln(2)/2 (computed from the 2-day half-life)
     kd     <- fixed(0.1005) ; label("PD-L1/anti-PD-L1 dissociation constant (nM)")               # Table 3 KD = 0.1005 nM (best fit, this paper)
 
     # --- Initial conditions (Section 3.3) ---
     tumor0 <- fixed(1e6)  ; label("Initial tumor cell count (cell)")          # Section 3.3 T(0) = 1e6 cells
-    ctl0   <- fixed(3.2e5); label("Initial cytotoxic T cell count (cell)")    # Section 3.3 Y(0) = 3.2e5 cells, ref [19]
+    rbase_ctl   <- fixed(3.2e5); label("Initial cytotoxic T cell count (cell)")    # Section 3.3 Y(0) = 3.2e5 cells, ref [19]
   })
 
   model({
@@ -199,13 +196,13 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     ddeath <- kkill_ctl * ctl / (1 + gammaT * phiD) * tumor
 
     # Molar PD-1 and PD-L1 within the tumor microenvironment (Equations 5-6).
-    pd1 <- rhoP * ctl
-    pdl1 <- rhoL * (ctl + ratio_pdl1_upregulation * tumor)
+    pd1 <- receptor_pd1_per_ctl * ctl
+    pdl1 <- receptor_pdl1_per_cell * (ctl + ratio_pdl1_upregulation * tumor)
 
     # T cell suppression factor through the PD-1/PD-L1 checkpoint with
     # anti-PD-L1 relief (Equation 10). Reduces to Equation 7 when the
     # anti-PD-L1 antibody is absent (antipdl1 = 0).
-    fsup <- 1 / (1 + pd1 * pdl1 / kyq * (1 - antipdl1 / (antipdl1 + kd)))
+    fsup <- 1 / (1 + pd1 * pdl1 / ic50_pd1_pdl1_product * (1 - antipdl1 / (antipdl1 + kd)))
 
     # ===================================================================
     # ODE system. Equations 1, 3, 4/9, 8.
@@ -228,7 +225,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
 
     # Anti-PD-L1 antibody (Equation 8): depletion through PD-L1 binding plus
     # natural degradation. Dosed as a concentration bolus into this state.
-    d/dt(antipdl1) <- -muLA * pdl1 * antipdl1 - kdeg_antipdl1 * antipdl1
+    d/dt(antipdl1) <- -kdeg_antipdl1_target_mediated * pdl1 * antipdl1 - kdeg_antipdl1 * antipdl1
 
     # ===================================================================
     # Initial conditions (Section 3.3). Total FGFR3 starts as free monomer
@@ -239,7 +236,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # ===================================================================
     receptor(0) <- receptor_fgfr3_total * tumor0
     tumor(0) <- tumor0
-    ctl(0) <- ctl0
+    ctl(0) <- rbase_ctl
 
     # Reported tumor volume in mm^3 (Section 3.1: tumor volume = T / 1e6).
     tumorVolume <- tumor / 1e6

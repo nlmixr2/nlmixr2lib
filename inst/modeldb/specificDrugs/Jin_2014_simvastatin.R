@@ -54,7 +54,13 @@ Jin_2014_simvastatin <- function() {
     notes = "Baseline demographics reproduced from Jin 2014 Table I (subject characteristics by study). No female subjects; all subjects of Korean ancestry. The final model carries no significant demographic covariates (Results, parent and metabolite sections)."
   )
 
-  paper_specific_parameters <- c("lba1", "lba2", "llag2", "llag3d", "ldur1", "ldur3", "lq64")
+  paper_specific_parameters <- c(
+    "lratio_f_depot2_depot1",
+    "lratio_f_depot3_depot1",
+    "llag3d",
+    "ldur_depot1",
+    "ldur_depot3"
+  )
 
   ini({
     # Notes on parameter values:
@@ -90,17 +96,17 @@ Jin_2014_simvastatin <- function() {
     lka_depot1   <- log(0.00126); label("Absorption rate constant from depot 1 Ka1 (1/h)")          # Jin 2014 Table III: Ka1 = 0.00126 1/h (RSE 54.6 %)
     lka_depot2   <- log(0.964);   label("Absorption rate constant from depot 2 Ka2 (1/h)")          # Jin 2014 Table III: Ka2 = 0.964 1/h (RSE 0.3 %)
     lka_depot3   <- log(0.179);   label("Absorption rate constant from depot 3 Ka3 (1/h)")          # Jin 2014 Table III: Ka3 = 0.179 1/h (RSE 8.2 %)
-    lba1   <- log(0.636);   label("Relative bioavailability parameter BA1 (unitless)")        # Jin 2014 Table III: BA1 = 0.636 (RSE 49.4 %); F1 = 1/(1+BA1+BA2)
-    lba2   <- log(0.662);   label("Relative bioavailability parameter BA2 (unitless)")        # Jin 2014 Table III: BA2 = 0.662 (RSE 13.2 %); F2 = BA1/(1+BA1+BA2), F3 = BA2/(1+BA1+BA2)
-    llag2  <- log(0.142);   label("Absorption lag time of depot 2 ALAG2 (h)")                 # Jin 2014 Table III: ALAG2 = 0.142 h (RSE 6.9 %)
+    lratio_f_depot2_depot1   <- log(0.636);   label("Relative bioavailability parameter BA1 (unitless)")        # Jin 2014 Table III: BA1 = 0.636 (RSE 49.4 %); F1 = 1/(1+BA1+BA2)
+    lratio_f_depot3_depot1   <- log(0.662);   label("Relative bioavailability parameter BA2 (unitless)")        # Jin 2014 Table III: BA2 = 0.662 (RSE 13.2 %); F2 = BA1/(1+BA1+BA2), F3 = BA2/(1+BA1+BA2)
+    ltlag_depot2  <- log(0.142);   label("Absorption lag time of depot 2 ALAG2 (h)")                 # Jin 2014 Table III: ALAG2 = 0.142 h (RSE 6.9 %)
     llag3d <- log(0.787);   label("Difference between ALAG3 and ALAG2; ALAG3 = ALAG2 + this (h)")  # Jin 2014 Table III: ALAG3 - ALAG2 = 0.787 h (RSE 8.4 %)
-    ldur1  <- log(0.102);   label("Zero-order absorption duration of depot 1 D1 (h)")         # Jin 2014 Table III: D1 = 0.102 h (RSE 0.06 %)
+    ldur_depot1  <- log(0.102);   label("Zero-order absorption duration of depot 1 D1 (h)")         # Jin 2014 Table III: D1 = 0.102 h (RSE 0.06 %)
     ld2  <- log(0.502);   label("Zero-order absorption duration of depot 2 D2 (h)")         # Jin 2014 Table III: D2 = 0.502 h (RSE 9.1 %)
-    ldur3  <- log(1.38);    label("Zero-order absorption duration of depot 3 D3 (h)")         # Jin 2014 Table III: D3 = 1.38 h (RSE 5.54 %)
+    ldur_depot3  <- log(1.38);    label("Zero-order absorption duration of depot 3 D3 (h)")         # Jin 2014 Table III: D3 = 1.38 h (RSE 5.54 %)
 
     # Simvastatin acid metabolite -- Table III
     logitfm  <- qlogis(0.236); label("Logit of fraction of simvastatin CL forming simvastatin acid FM (unitless)")  # Jin 2014 Table III: FM = 0.236 (RSE 0.4 %)
-    lq64     <- log(112);      label("Reverse-conversion clearance from simvastatin acid central to simvastatin central Q64 (L/h)")  # Jin 2014 Table III: Q64 = 112 L/h (RSE 0.2 %)
+    lcl_acid_to_parent     <- log(112);      label("Reverse-conversion clearance from simvastatin acid central to simvastatin central Q64 (L/h)")  # Jin 2014 Table III: Q64 = 112 L/h (RSE 0.2 %)
     lk12_acid     <- log(252);      label("Rate constant from simvastatin acid central to peripheral K67 (1/h)")          # Jin 2014 Table III: K67 = 252 1/h (RSE 6.0 %)
     lk21_acid     <- log(2.30);     label("Rate constant from simvastatin acid peripheral to central K76 (1/h)")          # Jin 2014 Table III: K76 = 2.30 1/h (RSE 9.0 %)
     lcl_acid <- log(0.035);    label("Apparent simvastatin acid clearance CLm/F; reported with V6_acid fixed at 1 L (L/h)")  # Jin 2014 Table III: CLm = 0.035 L/h (RSE 41.4 %)
@@ -117,14 +123,14 @@ Jin_2014_simvastatin <- function() {
     etalka_depot1   ~ log(1 + 0.471^2)  # Jin 2014 Table III: IIV Ka1 = 47.1 % CV
     etalka_depot2   ~ log(1 + 0.439^2)  # Jin 2014 Table III: IIV Ka2 = 43.9 % CV
     etalka_depot3   ~ 0.2231                                                              # Jin 2014 Table III: IIV Ka3 = 50.0 % CV -> log(1 + 0.500^2)
-    etalba1   ~ log(1 + 0.476^2)  # Jin 2014 Table III: IIV BA1 = 47.6 % CV
-    etalba2   ~ 0.1874                                                              # Jin 2014 Table III: IIV BA2 = 45.4 % CV -> log(1 + 0.454^2)
-    etallag2  ~ log(1 + 0.464^2)  # Jin 2014 Table III: IIV ALAG2 = 46.4 % CV
+    etalratio_f_depot2_depot1   ~ log(1 + 0.476^2)  # Jin 2014 Table III: IIV BA1 = 47.6 % CV
+    etalratio_f_depot3_depot1   ~ 0.1874                                                              # Jin 2014 Table III: IIV BA2 = 45.4 % CV -> log(1 + 0.454^2)
+    etaltlag_depot2  ~ log(1 + 0.464^2)  # Jin 2014 Table III: IIV ALAG2 = 46.4 % CV
     etallag3d ~ log(1 + 0.452^2)  # Jin 2014 Table III: IIV ALAG3-ALAG2 = 45.2 % CV
-    etaldur1  ~ log(1 + 0.471^2)  # Jin 2014 Table III: IIV D1 = 47.1 % CV
+    etaldur_depot1  ~ log(1 + 0.471^2)  # Jin 2014 Table III: IIV D1 = 47.1 % CV
     etald2  ~ 0.1942                                                              # Jin 2014 Table III: IIV D2 = 46.3 % CV -> log(1 + 0.463^2)
-    etaldur3  ~ 0.1927                                                              # Jin 2014 Table III: IIV D3 = 46.1 % CV -> log(1 + 0.461^2)
-    etalq64   ~ 0.6582                                                              # Jin 2014 Table III: IIV Q64 = 96.5 % CV -> log(1 + 0.965^2)
+    etaldur_depot3  ~ 0.1927                                                              # Jin 2014 Table III: IIV D3 = 46.1 % CV -> log(1 + 0.461^2)
+    etalcl_acid_to_parent   ~ 0.6582                                                              # Jin 2014 Table III: IIV Q64 = 96.5 % CV -> log(1 + 0.965^2)
     etalk12_acid + etalk21_acid ~ c(0.5795,
                          -0.6822, 0.9914)                                           # Jin 2014 Table III: IIV K67 = 88.6 % CV, K76 = 130.2 % CV, CORR K67-K76 = -0.90
     etalcl_acid ~ 0.1554                                                            # Jin 2014 Table III: IIV CLm = 41.0 % CV -> log(1 + 0.410^2)
@@ -156,17 +162,17 @@ Jin_2014_simvastatin <- function() {
     vc   <- exp(lvc   + etalvc)
     q    <- exp(lq    + etalq)
     vp   <- exp(lvp)
-    ba1  <- exp(lba1  + etalba1)
-    ba2  <- exp(lba2  + etalba2)
-    alag2  <- exp(llag2  + etallag2)
+    ratio_f_depot2_depot1  <- exp(lratio_f_depot2_depot1  + etalratio_f_depot2_depot1)
+    ratio_f_depot3_depot1  <- exp(lratio_f_depot3_depot1  + etalratio_f_depot3_depot1)
+    alag2  <- exp(ltlag_depot2  + etaltlag_depot2)
     alag3d <- exp(llag3d + etallag3d)
     alag3  <- alag2 + alag3d
-    d1   <- exp(ldur1 + etaldur1)
+    d1   <- exp(ldur_depot1 + etaldur_depot1)
     d2   <- exp(ld2 + etald2)
-    d3   <- exp(ldur3 + etaldur3)
+    d3   <- exp(ldur_depot3 + etaldur_depot3)
 
     fm   <- expit(logitfm)
-    q64  <- exp(lq64 + etalq64)
+    cl_acid_to_parent  <- exp(lcl_acid_to_parent + etalcl_acid_to_parent)
     k12_acid  <- exp(lk12_acid + etalk12_acid)
     k21_acid  <- exp(lk21_acid + etalk21_acid)
     cl_acid <- exp(lcl_acid + etalcl_acid)
@@ -174,10 +180,10 @@ Jin_2014_simvastatin <- function() {
     # Bioavailability fractions for the three parallel parent depots.
     # F1 = 1 / (1 + BA1 + BA2), F2 = BA1 / (1 + BA1 + BA2),
     # F3 = BA2 / (1 + BA1 + BA2). F1 + F2 + F3 = 1 by construction.
-    bsum <- 1 + ba1 + ba2
+    bsum <- 1 + ratio_f_depot2_depot1 + ratio_f_depot3_depot1
     f1   <- 1   / bsum
-    f2   <- ba1 / bsum
-    f3   <- ba2 / bsum
+    f2   <- ratio_f_depot2_depot1 / bsum
+    f3   <- ratio_f_depot3_depot1 / bsum
 
     # Inter-compartmental flow rates (parent disposition).
     kel       <- cl / vc
@@ -188,7 +194,7 @@ Jin_2014_simvastatin <- function() {
     # parameterises this leg as a clearance Q64 (L/h) acting on the
     # acid central concentration A6/V6_acid (with V6_acid = 1 L); the
     # equivalent rate constant on A6 is Q64 / V6_acid = q64.
-    k_acid_to_parent <- q64 / vc_acid
+    k_acid_to_parent <- cl_acid_to_parent / vc_acid
 
     # ODE system. Each depot is dosed with a mixed zero-and-first-order
     # absorption: dur(depot_k) sets the zero-order infusion duration and

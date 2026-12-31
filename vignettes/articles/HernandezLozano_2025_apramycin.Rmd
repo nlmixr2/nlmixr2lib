@@ -116,7 +116,7 @@ tables below collect them for review.
 | `lkd` | 0.179 /h FIXED | Table 1, in vitro `kd`; Methods cite Nielsen 2011 (reference 23) |
 | `lbmax` | 9.18 log10 CFU/mL | Table 1, in vitro `Bmax` |
 | `linoc` | 5.53 log10 CFU/mL | Table 1, in vitro `Inoc` |
-| `gam` | 1 FIXED | Table 1, in vitro `gamma` |
+| `pow_drug_effect` | 1 FIXED | Table 1, in vitro `gamma` |
 | `slope_s_en591_ph6/ph74`, `slope_s_atcc` | 1.31, 2.37, 2.99 /h | Table 1, in vitro `SlopeS` |
 | `slope_r_en591_ph6/ph74`, `slope_r_atcc` | 0.385, 0.254, 0.776 /h | Table 1, in vitro `SlopeR` |
 | `kada_en591_ph6/ph74`, `kada_atcc` | 0.080/1000, 0.028/1000, 0.210/1000 /h | Table 1, in vitro row `kada x 1000` |
@@ -144,7 +144,7 @@ tables below collect them for review.
 | `lkdb_en591`, `lkdb_atcc` | 1.16 /h; 0.179 /h FIXED | Table 1, in vivo `kd,b` |
 | `slope_sb`, `slope_rb`, `kadab` | 191, 0.276, 1.35 /h | Table 1, in vivo `SlopeSb`, `SlopeRb`, `kada,b` |
 | `lbmaxb`, `linocb` | 7.07 FIXED, 4.42 log10 CFU/organ | Table 1, in vivo `Bmax,b`, `Inocb` |
-| `gam` | 1 FIXED | Table 1, in vivo `gamma` |
+| `pow_drug_effect` | 1 FIXED | Table 1, in vivo `gamma` |
 | `propSd` | 0.49 FIXED | Sou 2021 Table 1, mouse `ERR` = 49% |
 | `addSd_cfuKidney`, `addSd_cfuBladder` | 0 FIXED | Methods state an additive residual error model; no value is reported (see Errata) |
 

@@ -28,7 +28,7 @@ Sadeghipour_2020_cetuximab_mouse <- function() {
     "kextrav",
     "kefflux",
     "Bavail",
-    "fvp",
+    "f_vascular",
     "scaleTarget",
     "scaleControl"
   )
@@ -117,7 +117,7 @@ Sadeghipour_2020_cetuximab_mouse <- function() {
     label("Available target concentration Bavail, BP = Bavail/KD with KD = 0.4 nM (nM)") # Bavail = KD (BP=1); Table 1 'KD' antibody = 0.4
 
     # ===================== Signal-weighting constants =====================
-    fvp <- fixed(0.05)
+    f_vascular <- fixed(0.05)
     label("Fractional plasma (blood) volume in the ROI (unitless)") # not tabulated; nominal (see vignette Errata)
     scaleTarget <- fixed(1)
     label("Targeted-channel signal scale eta_T, arbitrary a.u. per unit concentration (unitless)") # arbitrary a.u.; channels normalized (Sec 2.4)
@@ -143,8 +143,8 @@ Sadeghipour_2020_cetuximab_mouse <- function() {
     tracer_bound(0) <- 0
     control_unbound(0) <- 0
     # ROI signals, Eqs. (1)-(2).
-    fluorTargeted <- scaleTarget * (fvp * Cp + (1 - fvp) * (tracer_unbound + tracer_bound))
-    fluorControl <- scaleControl * (fvp * Cp + (1 - fvp) * control_unbound)
+    fluorTargeted <- scaleTarget * (f_vascular * Cp + (1 - f_vascular) * (tracer_unbound + tracer_bound))
+    fluorControl <- scaleControl * (f_vascular * Cp + (1 - f_vascular) * control_unbound)
     fluorTargeted ~ prop(propSd_fluorTargeted)
     fluorControl ~ prop(propSd_fluorControl)
   })

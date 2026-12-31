@@ -73,7 +73,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkda", "bact0")
+  paper_specific_parameters <- c("lk_pers_gro", "bact0")
 
   ini({
     # ---------------------------------------------------------------------
@@ -113,7 +113,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     lkgrow <- log(1.96); label("Log growth rate constant of the active bacterial state (1/h)")   # Table 4: k growth = 1.96 1/h, RSE 1.8%, SIR 1.95 (1.89-2.01)
     lkdeath <- log(1.85); label("Log natural death rate constant, both bacterial states (1/h)")  # Table 4: k death = 1.85 1/h, RSE 1.4%, SIR 1.85 (1.80-1.89). Methods 2.2: "a natural death rate in both states"
     log10_cfumax <- 8.94; label("Maximum bacterial density (log10 CFU/mL)")                              # Table 4: Maximum bacteria = 8.94 Log CFU/mL, RSE 1.8%, SIR 8.93 (8.66-9.21)
-    lkda <- log(0.022); label("Log transfer rate constant from the dormant to the active state (1/h)") # Table 4: k DA = 0.022 1/h, RSE 3.7%, SIR 0.022 (0.020-0.023)
+    lk_pers_gro <- log(0.022); label("Log transfer rate constant from the dormant to the active state (1/h)") # Table 4: k DA = 0.022 1/h, RSE 3.7%, SIR 0.022 (0.020-0.023)
 
     # ---- Vancomycin effect (Table 4, Equation 3) -------------------------
     lemax <- log(0.061); label("Log maximum vancomycin kill rate constant (1/h)")                # Table 4: Maximum effect = 0.061 1/h, RSE 0.5%, SIR 0.062 (0.060-0.065). Discussion: "an Emax of 0.061 h-1 ... resulted in a half-kill time of 11 h"
@@ -161,7 +161,7 @@ Olivo_2025_vancomycin_invitro <- function() {
     # ---- 1. Back-transform ------------------------------------------------
     kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
-    kda <- exp(lkda)
+    k_pers_gro <- exp(lk_pers_gro)
     kon <- exp(lkon)
     emax <- exp(lemax)
 
@@ -189,8 +189,8 @@ Olivo_2025_vancomycin_invitro <- function() {
     # places the stationary state at gro + pers = nmax * (kdeath + kda)/kdeath,
     # i.e. 1.012 * nmax, which is the carrying capacity the parameter is named
     # for. See the vignette Errata.
-    d/dt(gro) <- kgrow * gro - kad * gro - (kdeath + effect) * gro + kda * pers
-    d/dt(pers) <- kad * gro - kdeath * pers - kda * pers
+    d/dt(gro) <- kgrow * gro - kad * gro - (kdeath + effect) * gro + k_pers_gro * pers
+    d/dt(pers) <- kad * gro - kdeath * pers - k_pers_gro * pers
 
     # ---- 7. Adaptive-resistance states (Eq S4, S5) ------------------------
     d/dt(aroff) <- -kon * CONC_VANCOMYCIN_MGL * aroff

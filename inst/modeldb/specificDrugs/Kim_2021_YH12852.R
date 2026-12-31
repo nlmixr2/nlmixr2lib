@@ -137,7 +137,7 @@ Kim_2021_YH12852 <- function() {
     notes = "Randomized, double-blind, placebo-controlled phase I/IIa trial NCT02538367. The multiple-dose (MD) cohort received 0.3-3 mg and the multiple-low-dose (MLD) cohort 0.05 or 0.1 mg. The GEBT was done in the MLD cohort at baseline and on Day 7, with breath samples 45-240 min after the meal. Baseline demographics are in Kim 2021 Table 2. The plasma LLOQ was 30 pg/mL."
   )
 
-  paper_specific_parameters <- c("lf13c", "lk13c", "lslp_kge")
+  paper_specific_parameters <- c("lf_absorbed_c13", "lslp_kge")
 
   ini({
     # ---- PK (Kim 2021 Table 1, final PK-PD model) ---------------------------
@@ -155,11 +155,11 @@ Kim_2021_YH12852 <- function() {
     label("Power exponent of body weight on V3/F (unitless)") # Table 1: 'BWT effect on V2/F' 0.93; applied to V3 per Results text and control stream
 
     # ---- GEBT 13C PD (Kim 2021 Table 1; Equations 1-4) ----------------------
-    lf13c <- log(0.22)
+    lf_absorbed_c13 <- log(0.22)
     label("Fraction of the test-meal 13C that is absorbed, FC13 (fraction)") # Table 1: FC13 0.22
     lkge <- log(0.39)
     label("Drug-free rate constant of 13C leaving the stomach, K45 (1/h)") # Table 1: K45 0.39 1/hr
-    lk13c <- log(0.78)
+    lktr_c13 <- log(0.78)
     label("Rate constant of 13C transfer blood->lung and lung->air, K56 = Kout (1/h)") # Table 1: K56, Kout 0.78 1/hr
     lslp_kge <- log(0.0009)
     label("Linear slope of plasma YH12852 on the stomach emptying rate, SLP (1/h/(pg/mL))") # Table 1: SLP 0.0009
@@ -179,8 +179,8 @@ Kim_2021_YH12852 <- function() {
     etalvp ~ 0.104976 # Table 1 IIV V3/F 32.4%
     etalq ~ 0.086436 # Table 1 IIV Q 29.4%
     etalka ~ 0.0025 # Table 1 IIV Ka 5.0% (shrinkage 90.1%)
-    etalf13c ~ 0.010609 # Table 1 IIV FC13 10.3%
-    etalk13c ~ 0.051984 # Table 1 IIV K56, Kout 22.8%
+    etalf_absorbed_c13 ~ 0.010609 # Table 1 IIV FC13 10.3%
+    etalktr_c13 ~ 0.051984 # Table 1 IIV K56, Kout 22.8%
     etalslp_kge ~ 1.221025 # Table 1 IIV SLP 110.5%
 
     # ---- Between-occasion variability (2 occasions, shared magnitude) -------
@@ -225,9 +225,9 @@ Kim_2021_YH12852 <- function() {
     vp <- exp(lvp + etalvp) * (WT / 59.25)^cov_wt_vp
     ka <- exp(lka + etalka + iov_ka)
 
-    f13c <- exp(lf13c + etalf13c)
+    f_absorbed_c13 <- exp(lf_absorbed_c13 + etalf_absorbed_c13)
     kge <- exp(lkge)
-    k13c <- exp(lk13c + etalk13c)
+    ktr_c13 <- exp(lktr_c13 + etalktr_c13)
     slp_kge <- exp(lslp_kge + etalslp_kge) * (GE_T10_BL / 30)^cov_t10_slp
 
     # ---- 3. Micro-constants ------------------------------------------------
@@ -250,12 +250,12 @@ Kim_2021_YH12852 <- function() {
     # stream's $DES defines EFF1 = SLP * A(2)/V2 and then writes DADT(4) and
     # DADT(5) with EFF; Equations 1-2 confirm that the term is SLP * CONC.
     d/dt(stomach) <- -(kge + slp_kge * Cc) * stomach
-    d/dt(c13_blood) <- (kge + slp_kge * Cc) * f13c * stomach - k13c * c13_blood
-    d/dt(c13_lung) <- k13c * c13_blood - k13c * c13_lung
+    d/dt(c13_blood) <- (kge + slp_kge * Cc) * f_absorbed_c13 * stomach - ktr_c13 * c13_blood
+    d/dt(c13_lung) <- ktr_c13 * c13_blood - ktr_c13 * c13_lung
 
     # ---- 6. Observations ---------------------------------------------------
     # Equation 4: rate constants are per hour and kPCD is per minute, hence /60.
-    kpcd <- k13c * c13_lung / 60
+    kpcd <- ktr_c13 * c13_lung / 60
 
     Cc ~ add(addSd) + prop(propSd)
     kpcd ~ add(addSd_kpcd) + prop(propSd_kpcd)

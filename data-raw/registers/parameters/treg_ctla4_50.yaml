@@ -2,7 +2,6 @@ names:
 - treg_ctla4_50
 - treg_ctla4_total
 - treg_max
-- ve_t
 - vol_a_e
 - vol_a_s
 - vol_cell
@@ -21,7 +20,6 @@ name_notes:
     by macrophages.
   treg_ctla4_total: total number of CTLA-4 molecules per regulatory T cell.
   treg_max: maximal FoxP3-positive regulatory T-cell density in the tumour.
-  ve_t: void fraction of a tumour.
   vol_a_e: APC endosomal compartment surface area.
   vol_a_s: APC plasma-membrane surface area.
   vol_cell: average volume of a cancer cell.

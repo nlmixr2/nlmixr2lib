@@ -11,18 +11,7 @@ Bizzotto_2016_glucose <- function() {
   )
   vignette <- "Bizzotto_2016_glucose"
   paper_specific_compartments <- c("X1", "X", "Z1", "Z", "xHL1", "xHL2", "xPER1", "xPER2", "xPER3", "xPER4")
-  paper_specific_parameters <- c(
-    "lkm",
-    "logitfq_channel1",
-    "lvmax0",
-    "lkmi",
-    "lt12i",
-    "lt12g",
-    "lflambda3",
-    "lflambda2",
-    "lfw2",
-    "lpflow"
-  )
+  paper_specific_parameters <- c("lvmax0", "lflambda3", "lflambda2", "lfw2", "lpflow")
 
   units <- list(time = "min", dosing = "umol/m^2", concentration = "mmol/L")
   dosing <- c("xHL1", "xHL2")
@@ -89,9 +78,9 @@ Bizzotto_2016_glucose <- function() {
     lvmax0 <- log(338)   ; label("Basal Vmax of glucose uptake (umol/min/m^2)")                              # typ_Vmax0
     lemax  <- log(4812)  ; label("Insulin-driven asymptotic increase in Vmax (umol/min/m^2)")                # typ_Emax
     lhill <- log(1.62)  ; label("Hill exponent on insulin-driven Vmax saturation (unitless)")              # typ_gamma
-    lkmi   <- log(784)   ; label("Insulin half-saturation for Vmax modulation (pmol/L)")                     # typ_KmI
-    lt12i  <- log(15.9)  ; label("Insulin-at-action two-compartment delay half-life (min)")                  # typ_t12I
-    lt12g  <- fixed(log(0.7))  ; label("Glucose-at-action two-compartment delay half-life (min)")    # typ_t12G fix=true
+    lec50_vmax_insulin   <- log(784)   ; label("Insulin half-saturation for Vmax modulation (pmol/L)")                     # typ_KmI
+    lthalf_action_insulin  <- log(15.9)  ; label("Insulin-at-action two-compartment delay half-life (min)")                  # typ_t12I
+    lthalf_action_glucose  <- fixed(log(0.7))  ; label("Glucose-at-action two-compartment delay half-life (min)")    # typ_t12G fix=true
     lv_total  <- log(12648) ; label("Total apparent volume of glucose distribution (mL)")                       # typ_V
     lflambda3 <- log(0.0582 / (1 - 0.0582)) ; label("Logit of flambda3; ratio of channel-3 to channel-2 periphery rate constants (unitless)")  # typ_flambda3
     lflambda2 <- log(0.154  / (1 - 0.154))  ; label("Logit of flambda2; ratio of channel-2 to channel-1 periphery rate constants (unitless)")  # typ_flambda2
@@ -109,8 +98,8 @@ Bizzotto_2016_glucose <- function() {
     #   cov = corr * sqrt(var_gamma * var_KmI) = -0.44 * sqrt(0.111 * 0.263) = -0.0752.
     etalkm                    ~ 0.219                              # var_KmG
     etalemax                   ~ 0.112                              # var_Emax
-    etalhill + etalkmi        ~ c(0.111, -0.0752, 0.263)           # var_gamma, cov(hill,KmI), var_KmI
-    etalt12i                   ~ 0.151                              # var_t12I
+    etalhill + etalec50_vmax_insulin        ~ c(0.111, -0.0752, 0.263)           # var_gamma, cov(hill,KmI), var_KmI
+    etalthalf_action_insulin                   ~ 0.151                              # var_t12I
     etalv_total                   ~ 0.0557                             # var_V
     etalflambda3               ~ 0.179                              # var_flambda3
     etalogitfq_channel1                     ~ 0.773                              # var_w1
@@ -144,9 +133,9 @@ Bizzotto_2016_glucose <- function() {
     vmax0    <- exp(lvmax0)                                    # var_Vmax0  fixed at 0  -> no eta
     emax     <- exp(lemax  + etalemax)
     hill    <- exp(lhill + etalhill)
-    kmi      <- exp(lkmi   + etalkmi)
-    t12i     <- exp(lt12i  + etalt12i)
-    t12g     <- exp(lt12g)                                     # var_t12G   fixed at 0  -> no eta
+    ec50_vmax_insulin      <- exp(lec50_vmax_insulin   + etalec50_vmax_insulin)
+    thalf_action_insulin     <- exp(lthalf_action_insulin  + etalthalf_action_insulin)
+    thalf_action_glucose     <- exp(lthalf_action_glucose)                                     # var_t12G   fixed at 0  -> no eta
     v_total     <- exp(lv_total  + etalv_total)
     # Logit-scale individual raw values (mu-referenced) before the inverse-logit
     # transform. Splitting these onto their own lines keeps nlmixr2's mu-reference
@@ -179,7 +168,7 @@ Bizzotto_2016_glucose <- function() {
     # peripheral clearance; E is the per-pass fractional extraction (clearance over
     # peripheral flow). Defined here so the periphery-block ODEs below see the
     # current-time values.
-    Vmax_eff <- vmax0 + emax * Z^hill / (kmi^hill + Z^hill)
+    Vmax_eff <- vmax0 + emax * Z^hill / (ec50_vmax_insulin^hill + Z^hill)
     cl       <- Vmax_eff / (km + X)
     E        <- cl / pflow
 
@@ -199,10 +188,10 @@ Bizzotto_2016_glucose <- function() {
 
     # Two-compartment delays smoothing GL and INS into the site-of-action quantities
     # X (glucose) and Z (insulin). .mdl `DEQ` block, lines 204-207.
-    d/dt(X1)  <- (GLU - X1) * log(2) / t12g
-    d/dt(X)   <- (X1  - X)  * log(2) / t12g
-    d/dt(Z1)  <- (INS - Z1) * log(2) / t12i
-    d/dt(Z)   <- (Z1  - Z)  * log(2) / t12i
+    d/dt(X1)  <- (GLU - X1) * log(2) / thalf_action_glucose
+    d/dt(X)   <- (X1  - X)  * log(2) / thalf_action_glucose
+    d/dt(Z1)  <- (INS - Z1) * log(2) / thalf_action_insulin
+    d/dt(Z)   <- (Z1  - Z)  * log(2) / thalf_action_insulin
 
     # Heart-lung block - .mdl DEQ lines 218-219. Tracer enters here via dosing on
     # xHL1 (bolus or infusion) and / or xHL2 (typically an offsetting infusion in the

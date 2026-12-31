@@ -49,9 +49,8 @@ Lin_2024_TB_multistate <- function() {
   paper_specific_parameters <- c(
     "lk_converted_recurrentTb",
     "lk_recurrentTb_converted",
-    "lsa12",
-    "lpt12",
-    "lsw12",
+    "lhaz_peak_activeTb_converted",
+    "ltpeak_activeTb_converted",
     "lk_activeTb_dropout",
     "lk_converted_dropout",
     "lk_converted_death",
@@ -343,11 +342,11 @@ Lin_2024_TB_multistate <- function() {
 
     # --- Conversion hazard lambda12: symmetric surge function ----------
     # Supplement equation 8: lambda12(t) = SA / (((t - PT)/SW)^2 + 1)
-    lsa12 <- log(0.18967032)
+    lhaz_peak_activeTb_converted <- log(0.18967032)
     label("Log surge amplitude SA12 of the conversion hazard (1/week)")  # Table S2 SA12 = 0.190 /week (RSE 9.5%); = THETA(7)/10000*24*7 = 11.2899/10000 * 168 = 0.18967032 /week (control stream states SA in hours^-1)
-    lpt12 <- log(11.3799)
+    ltpeak_activeTb_converted <- log(11.3799)
     label("Log peak time PT12 of the conversion surge (week)")  # Table S2 PT12 = 11.4 weeks (RSE 6.4%); $THETA 8 = 11.3799. Paper Results: peak at 11.4 weeks (95% CI 10.0-12.8)
-    lsw12 <- log(5.58883)
+    lsurge_width_activeTb_converted <- log(5.58883)
     label("Log surge width SW12 of the conversion surge (week)")  # Table S2 SW12 = 5.59 weeks (RSE 12%); $THETA 9 = 5.58883
 
     # --- Constant transition hazards -----------------------------------
@@ -377,7 +376,7 @@ Lin_2024_TB_multistate <- function() {
     label("Coefficient of week-2 mycobacterial-load half-life on SA12 (+) and PT12 (unitless)")  # Table S2 betaHL2 on SA12, PT12 = -0.686 (RSE 16%); $THETA 12 = -0.686145. Centered at 0.69443 weeks
     cov_ttp_pt12sw12 <- 0.442668
     label("Coefficient of baseline MGIT time-to-positivity on PT12 and SW12 (+), per week of TTP (unitless)")  # Table S2 betabasTTP on PT12, SW12 = 0.443 (RSE 20%); $THETA 11 = 0.442668. Centered at 217.6667 h = 9.06944 days
-    cov_xdr_sa12 <- -0.622792
+    cov_xdr_haz_peak_activeTb_converted <- -0.622792
     label("Log-hazard coefficient for XDR-TB on SA12; HR = exp(-0.623) = 0.536, a 46% reduction (unitless)")  # Table S2 betaXDR-TB on SA12 = -0.623 (RSE 29%); $THETA 13 = -0.622792. Paper Results: 46% decrease (95% CI 24%-62%)
     cov_sexf_k_converted_recurrentTb <- -0.812999
     label("Log-hazard coefficient for female sex on recurrence; HR = exp(-0.813) = 0.443 vs male (unitless)")  # Table S2 betasex on lambda23 = -0.813 (RSE 41%); $THETA 17 = -0.812999
@@ -426,9 +425,9 @@ Lin_2024_TB_multistate <- function() {
     hl2Dev <- MBL_HL_WK2 - 0.69443
     ttpDev <- (TTP_MGIT_BASE - 9.06944) / 7
 
-    sa12 <- exp(lsa12 + cov_hl2_sa12pt12 * hl2Dev + cov_xdr_sa12 * DIS_TB_XDR_STRICT)
-    pt12 <- exp(lpt12 - cov_ttp_pt12sw12 * ttpDev - cov_hl2_sa12pt12 * hl2Dev)
-    sw12 <- exp(lsw12 + cov_ttp_pt12sw12 * ttpDev)
+    haz_peak_activeTb_converted <- exp(lhaz_peak_activeTb_converted + cov_hl2_sa12pt12 * hl2Dev + cov_xdr_haz_peak_activeTb_converted * DIS_TB_XDR_STRICT)
+    tpeak_activeTb_converted <- exp(ltpeak_activeTb_converted - cov_ttp_pt12sw12 * ttpDev - cov_hl2_sa12pt12 * hl2Dev)
+    surge_width_activeTb_converted <- exp(lsurge_width_activeTb_converted + cov_ttp_pt12sw12 * ttpDev)
 
     # ------------------------------------------------------------------
     # 2. Transition hazards. Control stream $DES block.
@@ -447,7 +446,7 @@ Lin_2024_TB_multistate <- function() {
     dropoutCov <- cov_study_lambda1424 * STUDY_C208 + cov_age_lambda1424 * (AGE - 33)
     deathCov   <- cov_baswt_lambda1525 * (WT - 55)
 
-    lambda12 <- sa12 / (((t - pt12) / sw12)^2 + 1)
+    lambda12 <- haz_peak_activeTb_converted / (((t - tpeak_activeTb_converted) / surge_width_activeTb_converted)^2 + 1)
     k_converted_recurrentTb <- exp(lk_converted_recurrentTb + cov_sexf_k_converted_recurrentTb * SEXF +
                       cov_mblend_k_converted_recurrentTb * (t > 26) * (log(MBL_END) - log(5.5726e-05)))
     k_recurrentTb_converted <- exp(lk_recurrentTb_converted)

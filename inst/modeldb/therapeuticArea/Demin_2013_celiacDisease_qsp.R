@@ -19,13 +19,10 @@ Demin_2013_celiacDisease_qsp <- function() {
     "EC50_deam",
     "EC50_muc",
     "EC50_tg",
-    "IEC0",
     "Ka_iel",
-    "Kab",
     "Kab_ta",
     "Kact_iec",
     "Kd_ab",
-
     "Kd_iel",
     "Kd_if21",
     "Ke_ab",
@@ -34,21 +31,15 @@ Demin_2013_celiacDisease_qsp <- function() {
     "Km_tg",
     "Kstim_apc",
     "Kstim_t",
-
-    "Kzln",
-    "Vlam",
-    "Vlum",
-    "k_ia",
+    "k_ieca_iec",
     "kab_ta",
-    "kdab",
     "kinflux",
     "kperm",
     "kr_apc",
     "ks1_if21",
-
     "ks2_if21",
-    "kt_g",
-    "kva"
+    "ktransport_gluten",
+    "shape_villous_area"
   )
   units <- list(
     time = "h",
@@ -161,9 +152,9 @@ Demin_2013_celiacDisease_qsp <- function() {
 
   ini({
     # === Compartment volumes (Additional file 1, 'Estimation of compartmental volumes') ===
-    Vlum <- fixed(4.95)
+    v_gut_lumen <- fixed(4.95)
     label("lumen volume (L)")
-    Vlam <- fixed(2.18)
+    v_lamina_propria <- fixed(2.18)
     label("lamina propria volume (L)")
 
     # === Gluten influx and lumen handling ===
@@ -195,7 +186,7 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("gluten binding constant for IEC activation (pM)")
     # reaction 5 receptor counts P = 3, N = 10 [ref 30] are fixed integer
     # exponents baked into the occupancy polynomial in model(), not ini parameters.
-    k_ia <- fixed(1.46) # reaction 27
+    k_ieca_iec <- fixed(1.46) # reaction 27
     label("IEC inactivation, activated to resting (1/h)")
 
     # === IL-15, reactions 7-8 ===
@@ -219,9 +210,9 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("IL-15 half-saturation for IEL activation (pM)")
 
     # === Gluten transport across epithelium, reaction 13 ===
-    kt_g <- fixed(0.6411) # reaction 13 [ex vivo ref 15, Fig S10]
+    ktransport_gluten <- fixed(0.6411) # reaction 13 [ex vivo ref 15, Fig S10]
     label("gluten transport rate (1/h)")
-    Kzln <- fixed(1.13) # reaction 13 [ref 19-21, Fig S13]
+    ec50_zonulin_permeability <- fixed(1.13) # reaction 13 [ref 19-21, Fig S13]
     label("zonulin half-effect on permeability (pM)")
     kperm <- fixed(0.8) # reaction 13 [ref 19-21], value < 1
     label("zonulin maximal permeability factor (unitless)")
@@ -251,11 +242,11 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("EC50 of native gluten for antigen presentation (pM)")
 
     # === T cells, reactions 20-22, 28, 34 ===
-    km_t <- fixed(0.0000058) # reaction 20 [healthy steady state]
+    kprod_tcell <- fixed(0.0000058) # reaction 20 [healthy steady state]
     label("T-cell maturation (pM/h)")
-    kd_t <- fixed(0.00675) # reaction 21,28 [in vitro ref 16, Fig S11]
+    kdeath_tcell <- fixed(0.00675) # reaction 21,28 [in vitro ref 16, Fig S11]
     label("T-cell death (1/h)")
-    ka_t <- fixed(1.95) # reaction 22
+    kact_tcell <- fixed(1.95) # reaction 22
     label("T-cell activation by activated APC (1/(pM*h))")
     Kstim_t <- fixed(147) # reaction 22
     label("IF-21 stimulation of T-cell activation (pM)")
@@ -279,9 +270,9 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("activated-T half-saturation for Ab synthesis (pM)")
     kd_ab <- fixed(0.001375) # reaction 26 [ref 34]
     label("antibody breakdown (1/h)")
-    kdab <- fixed(0.00811) # reaction 29 [ref 35,36]
+    kdeg_antibody_antigen_complex <- fixed(0.00811) # reaction 29 [ref 35,36]
     label("Ab-native-peptide complex turnover (1/h)")
-    Kab <- fixed(3573320) # reaction 29,30
+    kd_antibody_antigen <- fixed(3573320) # reaction 29,30
     label("Ab-antigen binding constant (pM)")
     kaff <- fixed(1.5) # reaction 30 [ref 1]
     label("deamidated-peptide greater Ab affinity factor (unitless)")
@@ -303,9 +294,9 @@ Demin_2013_celiacDisease_qsp <- function() {
     label("deamidation Michaelis constant (pM)")
 
     # === Villous-area empirical function (Additional file 1, VA function) ===
-    kva <- fixed(48.23) # [in vivo ref 28, Fig S14]
+    shape_villous_area <- fixed(48.23) # [in vivo ref 28, Fig S14]
     label("villous-area shape constant (unitless)")
-    IEC0 <- fixed(0.0085) # [ref 26,27]
+    rbase_iec <- fixed(0.0085) # [ref 26,27]
     label("healthy total-IEC concentration (pM)")
 
     # Deterministic QSP: nominal residual error only.
@@ -315,7 +306,7 @@ Demin_2013_celiacDisease_qsp <- function() {
 
   model({
     # volume ratio (only non-cancelling volume factor: lumen vs lamina reactions)
-    rr <- Vlam / Vlum
+    rr <- v_lamina_propria / v_gut_lumen
     iec_total <- iec + ieca
 
     # --- TG-2 deamidation and the deamidated-peptide/TG-2 complex (antibody-inhibited) ---
@@ -326,8 +317,8 @@ Demin_2013_celiacDisease_qsp <- function() {
     agLoad <- tgComplex / (EC50_tg + tgComplex) + gd / (EC50_deam + gd) + gmuc / (EC50_muc + gmuc)
 
     # --- epithelial permeability and gluten transport (reaction 13) ---
-    perm <- 1 - (1 + kperm * zln / Kzln) / (1 + zln / Kzln)
-    jtrans <- kt_g * ((1 - (iec_total / IEC0)^3) + perm) * (ggut - gmuc)
+    perm <- 1 - (1 + kperm * zln / ec50_zonulin_permeability) / (1 + zln / ec50_zonulin_permeability)
+    jtrans <- ktransport_gluten * ((1 - (iec_total / rbase_iec)^3) + perm) * (ggut - gmuc)
 
     # --- IEC receptor-occupancy activation function (reaction 5) ---
     # fraction of IEC with at least P = 3 of N = 10 CXCR3 receptors occupied by
@@ -360,17 +351,17 @@ Demin_2013_celiacDisease_qsp <- function() {
     v17 <- kd_apc * apc
     v18 <- ka_apc * apc * agLoad
     v19 <- kd_apc * apca
-    v20 <- km_t
-    v21 <- kd_t * tcell
-    v22 <- ka_t * tcell * apca * (1 + if21 / Kstim_t)
+    v20 <- kprod_tcell
+    v21 <- kdeath_tcell * tcell
+    v22 <- kact_tcell * tcell * apca * (1 + if21 / Kstim_t)
     v23 <- ks1_if21 * iela + ks2_if21 * ta
     v24 <- kd_if21 * if21
     v25 <- ks_ab * (1 + kab_ta * ta / (Kab_ta + ta)) * agLoad
     v26 <- kd_ab * ab
-    v27 <- k_ia * ieca
-    v28 <- kd_t * ta
-    v29 <- kdab * gmuc * ab / Kab
-    v30 <- kdab * kaff * gd * ab / Kab
+    v27 <- k_ieca_iec * ieca
+    v28 <- kdeath_tcell * ta
+    v29 <- kdeg_antibody_antigen_complex * gmuc * ab / kd_antibody_antigen
+    v30 <- kdeg_antibody_antigen_complex * kaff * gd * ab / kd_antibody_antigen
     v31 <- ks_zln * ieca
     v32 <- kd_zln * zln
     v33 <- kcat_tg * e0_tg * gmuc * tgInh / (Km_tg + gmuc)
@@ -403,7 +394,7 @@ Demin_2013_celiacDisease_qsp <- function() {
 
     # --- outputs ---
     # villous area (% of healthy); 100% at iectot = IEC0, 0% at iectot = 0
-    VA <- kva^(1 - iec_total / IEC0) * (iec_total / IEC0)^4 * 100
+    VA <- shape_villous_area^(1 - iec_total / rbase_iec) * (iec_total / rbase_iec)^4 * 100
     # primary observation: antibody level (pM)
     Cc <- ab
     Cc ~ prop(propSd)

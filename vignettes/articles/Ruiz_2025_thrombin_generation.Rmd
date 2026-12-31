@@ -63,7 +63,7 @@ The per-parameter origin is recorded as an in-file comment next to each
 | `d/dt(effect1..effect7)` | `ktr * (input - effect<n>)`, input to `effect1` = `tissue_factor` | Figure 2 (T1-T7) |
 | `d/dt(prothrombin)` | `-ksyn_tf * TF * FII * (1 + FIIa) - ksyn_effect * T7 * FII` | Figure 2 |
 | `d/dt(thrombin)` | `+ksyn_tf * TF * FII * (1 + FIIa) + ksyn_effect * T7 * FII - kdeg_thrombin * FIIa` | Figure 2 |
-| `tf0` | 0.005 nM, fixed | Methods, 'final concentration of 5 pM of recombinant tissue factor' |
+| `rbase_tissue_factor` | 0.005 nM, fixed | Methods, 'final concentration of 5 pM of recombinant tissue factor' |
 | `kdeg_tf` | 0, fixed | Results and Discussion, 'fixed to 0' |
 | `prothrombin(0)` | `PROTHROMBIN_BASE` | Discussion, model 'requires the values of FII and TF'; Table 1 |
 | `lksyn_thrombin_tf` / `_trauma` | log(4.7e-3) / log(0.15) nM^-1 min^-1 | Table 2, ksynIIa |

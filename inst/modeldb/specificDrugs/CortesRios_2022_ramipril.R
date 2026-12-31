@@ -43,19 +43,10 @@ CortesRios_2022_ramipril <- function() {
     "acro12",
     "amp24",
     "acro24",
-    "kout_sbp",
-    "kout_dbp",
-    "ka",
-    "amp_ka",
     "acro_ka",
-    "fvd",
-    "ic50",
-    "imax",
-    "hill",
+    "ratio_fdepot_vc",
     "keprod",
     "kemet",
-    "km",
-    "amp_keprod",
     "acro_keprod"
   )
   population <- list(
@@ -103,7 +94,7 @@ CortesRios_2022_ramipril <- function() {
     label("Prodrug-to-metabolite conversion rate constant (1/h)") # Table E, ramipril 'Km' = 0.032
     kemet <- 3.364
     label("Mean active-metabolite elimination rate constant (1/h)") # Table E, ramipril 'Ke2' = 3.364
-    fvd <- 0.171
+    ratio_fdepot_vc <- 0.171
     label("Bioavailability over volume of distribution, F/Vd estimated directly as Vd is not reported (1/L)") # Table E, ramipril 'F/Vd' = 0.171
     ic50 <- fixed(0.295)
     label("Metabolite concentration for 50% inhibition, literature value used as a plain number (unitless)") # Table C, ramipril 'IC50' = 0.295 nM [ramiprilat (active metabolite)]
@@ -128,7 +119,7 @@ CortesRios_2022_ramipril <- function() {
     kemet_t <- kemet
     # Two-compartment prodrug/metabolite PK (Eqs 8-10); concentrations lumped with F/Vd.
     d/dt(depot) <- -kat * depot
-    d/dt(central) <- fvd * depot * kat - (keprod_t + km) * central
+    d/dt(central) <- ratio_fdepot_vc * depot * kat - (keprod_t + km) * central
     d/dt(metabolite) <- km * central - kemet_t * metabolite
     # Fractional inhibition of BP production by the ACTIVE METABOLITE (Eqs 11-12).
     inh <- imax * metabolite^hill / (ic50^hill + metabolite^hill)

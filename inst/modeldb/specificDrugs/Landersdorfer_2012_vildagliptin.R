@@ -46,7 +46,7 @@ Landersdorfer_2012_vildagliptin <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_depot_transit1", "lrmaxc", "lrmaxp", "lcf1")
+  paper_specific_parameters <- c("lk_depot_transit1", "lrmaxc", "lrmaxp", "lsf_activity_dpp4")
 
   ini({
     # Structural PK parameters (typical values, log-transformed)
@@ -67,7 +67,7 @@ Landersdorfer_2012_vildagliptin <- function() {
     # Total DPP-4 amounts and activity conversion factor
     lrmaxc  <- log(5.0)          ; label("Total DPP-4 in central compartment R_maxC (nmol)")         # Table 1: R_maxC = 5.0 nmol (BSV 12%, SE 4%)
     lrmaxp  <- log(13000)        ; label("Total DPP-4 in peripheral compartment R_maxP (nmol)")     # Table 1: R_maxP = 13.0 umol = 13000 nmol (BSV 64%, SE 23%)
-    lcf1    <- log(2.80)         ; label("DPP-4-amount to activity conversion cf1 (mU/mL/min/nmol)") # Table 1: cf1 = 2.80 (BSV 17%, SE 5%)
+    lsf_activity_dpp4    <- log(2.80)         ; label("DPP-4-amount to activity conversion cf1 (mU/mL/min/nmol)") # Table 1: cf1 = 2.80 (BSV 17%, SE 5%)
 
     # Between-subject variability (diagonal only).
     # Paper "Between-subject variability model" subsection: full variance-covariance matrix on PK
@@ -86,7 +86,7 @@ Landersdorfer_2012_vildagliptin <- function() {
     etalkdeg  ~ 0.6561                                                                                # BSV k_deg 81%
     etalrmaxc ~ 0.0144                                                                                # BSV R_maxC 12%
     etalrmaxp ~ 0.4096                                                                                # BSV R_maxP 64%
-    etalcf1   ~ 0.0289                                                                                # BSV cf1 17%
+    etalsf_activity_dpp4   ~ 0.0289                                                                                # BSV cf1 17%
 
     # Residual error: combined additive + proportional for both outputs (paper "Residual error model").
     propSd      <- 0.487 ; label("Vildagliptin proportional residual error (fraction)")               # Table 1: CV_Vilda = 48.7%
@@ -115,7 +115,7 @@ Landersdorfer_2012_vildagliptin <- function() {
     kdeg  <- exp(lkdeg  + etalkdeg)
     rmaxc <- exp(lrmaxc + etalrmaxc)
     rmaxp <- exp(lrmaxp + etalrmaxp)
-    cf1   <- exp(lcf1   + etalcf1)
+    sf_activity_dpp4   <- exp(lsf_activity_dpp4   + etalsf_activity_dpp4)
 
     # Vildagliptin concentrations (nmol/L = nM) in the two disposition compartments
     Cc_nM <- central     / vc
@@ -152,7 +152,7 @@ Landersdorfer_2012_vildagliptin <- function() {
     #   Cc   - vildagliptin plasma concentration (ng/mL); convert nM by * MW / 1000
     #   DPP4 - DPP-4 activity in plasma (mU/mL/min); cf1 acts on free DPP-4 amount in central
     Cc   <- Cc_nM * mw_vilda / 1000
-    DPP4 <- cf1 * central_dpp4_unbound
+    DPP4 <- sf_activity_dpp4 * central_dpp4_unbound
 
     Cc   ~ prop(propSd)      + add(addSd)
     DPP4 ~ prop(propSd_DPP4) + add(addSd_DPP4)

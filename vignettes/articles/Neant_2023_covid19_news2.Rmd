@@ -90,7 +90,7 @@ of the four fits are collected below; random-effect SDs are on the log scale
 | `k`, `c`, `f_virus_infectious` | 4 /day, 10 /day, 1e-4 | Methods, 'Assumptions on parameter values' |
 | `T0`, initial conditions | 4e6 cells; I1 = 0, I2 = 1, Vi = Vni = 0 | Methods, 'Assumptions on parameter values' |
 | `f` (`fscale`) | 2.5e-6 | Methods: 10^-3 x 10^4 / (4 x 10^6) |
-| Incubation period `tinc` | median 5 days, SD 0.125 | Methods (prior on the time of infection) |
+| Incubation period `tdelay_symptom_onset` | median 5 days, SD 0.125 | Methods (prior on the time of infection) |
 | `N0` bounds | 0 to 3, logit-normal | Methods and Table 2 footnote |
 
 # Typical trajectories
@@ -202,10 +202,10 @@ eta <- matrix(rnorm(n_pat * nrow(omega)), n_pat) %*% chol(omega)
 colnames(eta) <- rownames(omega)
 
 age_ge65 <- rbinom(n_pat, 1, 0.475)
-tinc <- 5 * exp(eta[, "etaltinc"])
+tdelay_symptom_onset <- 5 * exp(eta[, "etaltdelay_symptom_onset"])
 onset_to_rand <- qgamma(runif(n_pat, 0, pgamma(20, shape = 10, scale = 0.93)),
                         shape = 10, scale = 0.93)
-trand <- round((tinc + onset_to_rand) * 10) / 10
+trand <- round((tdelay_symptom_onset + onset_to_rand) * 10) / 10
 
 efficacy <- c(0, 0.8, 0.9, 0.99, 0.999)
 fig2_grid <- seq(0, 65, by = 0.1)
@@ -615,7 +615,7 @@ gains reproduced above.
 * **Time axis.** Model time is days since infection, with one productively
   infected cell at time 0. The paper estimated each patient's infection time
   with a log-normal incubation-period prior (median 5 days, SD 0.125); this is
-  carried as `tinc` with a non-estimated random effect, and the output
+  carried as `tdelay_symptom_onset` with a non-estimated random effect, and the output
   `tsymptom = time - tinc` gives days since symptom onset. Event tables must
   place randomisation and treatment on the days-since-infection axis.
 * **Remdesivir indicator.** `TRT_REMDESIVIR` is time-varying: 1 only while

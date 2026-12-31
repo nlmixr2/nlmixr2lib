@@ -73,7 +73,7 @@ The same information is available programmatically via
 | `d/dt(trait_free)`, `d/dt(trait_c2c)` | du/dt = s dr/du | Eq 19, Eq 31 |
 | `fitness` (r) | dominant eigenvalue at H0 = beta/mu | Section 8.3, Eq 32 |
 | `drdu_cellfree`, `drdu_c2c` | implicit differentiation of P(r) = 0 | Eq 33-34 (checked numerically below) |
-| `lcinj`, `lkel`, `lic50` | log(5.04), log(0.0363), log(0.018) | Eq 3 |
+| `lconc_per_injection`, `lkel`, `lic50` | log(5.04), log(0.0363), log(0.018) | Eq 3 |
 | `kprod_tcell` (beta) | 60 cells/uL/day | Table 2 |
 | `kdeath_tcell` (mu) | 0.05 1/day | Table 2 |
 | `kdeath_tcell_early_c2c` (mu_c) | 0.25 1/day | Table 2 |
@@ -171,7 +171,7 @@ ggplot(fig3, aes(time / 7, feff)) +
 
 # Closed form: Eq 3 superposed over the injections given so far.
 feff_closed <- function(t) {
-  conc <- sum(exp(th[["lcinj"]]) * exp(-kel * (t - inj_times[inj_times <= t])))
+  conc <- sum(exp(th[["lconc_per_injection"]]) * exp(-kel * (t - inj_times[inj_times <= t])))
   conc / (exp(th[["lic50"]]) + conc)
 }
 fig3_chk <- data.frame(
@@ -774,7 +774,7 @@ stopifnot(
   given as drug on board at time 0.
 * **Dose units.** The paper gives the concentration curve per injection but
   not the dose in mg, so doses are in injections (`amt = 1` per injection)
-  and `lcinj` converts to ug/mL.
+  and `lconc_per_injection` converts to ug/mL.
 * **Fitness.** r is the dominant eigenvalue of the Jacobian of
   (E_f, E_c, I, V) at the disease-free T-cell level H0 = beta/mu (Eq 32 uses
   H0), evaluated at the current traits and the current Feff. It is computed

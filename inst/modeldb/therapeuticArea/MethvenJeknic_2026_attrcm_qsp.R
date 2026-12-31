@@ -139,7 +139,7 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     "lkdt_attrwt",
     "lkdt_attrv",
     "lkdt_t139m",
-    "ky",
+    "k_ttr_unfolded_amyloid",
     "lkoff1_acoramidis",
     "lkoff1_tafamidis",
     "lkoff2_acoramidis",
@@ -149,8 +149,6 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     "tet0_attrwt",
     "tet0_attrv",
     "tet0_t139m",
-    "mon0",
-    "alb0",
     "s0_heliosb",
     "lksil_heliosb",
     "tsil_heliosb",
@@ -180,7 +178,7 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     lkf_attrwt <- log(50.971); label("Unfolded-monomer refolding, ATTRwt, kf (1/h)") # Table S6 kf ATTRwt = 50.971 (Fit)
     lkf_attrv <- log(303.746); label("Unfolded-monomer refolding, ATTRv, kf (1/h)") # Table S6 kf ATTRv = 303.746 (Fit)
     lkf_t139m <- log(945.83); label("Unfolded-monomer refolding, p.Thr139Met, kf (1/h)") # Table S6 kf p.Thr139Met = 945.83 (Fit)
-    ky <- fixed(3.6e3); label("Amyloid formation from unfolded monomer, kY (1/h)") # Table S6 kY = 3.6e3 (Assumed)
+    k_ttr_unfolded_amyloid <- fixed(3.6e3); label("Amyloid formation from unfolded monomer, kY (1/h)") # Table S6 kY = 3.6e3 (Assumed)
 
     # ---- Stabiliser binding at 37 C (Table S6) ----
     kon_ttr <- fixed(3.6e10); label("Stabiliser association with either tetramer pocket, kaD1 = kaD2, both drugs (1/M/h)") # Table S6 kaD,1 and kaD,2 = 3.6e10 for acoramidis and tafamidis (Assumed)
@@ -200,8 +198,8 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     tet0_attrwt <- fixed(4.21); label("Initial serum tetramer, ATTRwt (uM)") # Table S2 footnote d, ATTRwt 4.21 uM
     tet0_attrv <- fixed(3.09); label("Initial serum tetramer, ATTRv (uM)") # Table S2 footnote d, ATTRv 3.09 uM
     tet0_t139m <- fixed(5.04); label("Initial serum tetramer, p.Thr139Met (uM)") # Table S2 footnote d, p.Thr139Met 5.04 uM
-    mon0 <- fixed(0.0411); label("Initial serum monomer (uM)") # Table S2, M = 0.0411 uM
-    alb0 <- fixed(2600); label("Albumin drug-binding sites, four per albumin molecule (uM)") # Table S2, A = 2600 uM (code: 650 uM albumin x 4 sites)
+    rbase_ttr_monomer <- fixed(0.0411); label("Initial serum monomer (uM)") # Table S2, M = 0.0411 uM
+    rbase_albumin <- fixed(2600); label("Albumin drug-binding sites, four per albumin molecule (uM)") # Table S2, A = 2600 uM (code: 650 uM albumin x 4 sites)
 
     # ---- Vutrisiran silencing, s(t) = smax - (smax - s0) * exp(-ksil * t) ----
     # The paper fits but does not print these; values reproduced by refitting
@@ -276,8 +274,8 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     d/dt(ttr_monomer) <- kf * ttr_unfolded +
       4 * (kdt * ttr_tetramer + kdtd1 * ttr_tetramer_drug1 + kdtd2 * ttr_tetramer_drug2) -
       (ku + kout_mon + 4 * kat * ttr_monomer^3) * ttr_monomer
-    d/dt(ttr_unfolded) <- ku * ttr_monomer - (kout_mon + ky + kf) * ttr_unfolded
-    d/dt(amyloid) <- ky * ttr_unfolded
+    d/dt(ttr_unfolded) <- ku * ttr_monomer - (kout_mon + k_ttr_unfolded_amyloid + kf) * ttr_unfolded
+    d/dt(amyloid) <- k_ttr_unfolded_amyloid * ttr_unfolded
     d/dt(albumin) <- koffa * complex_albumin - kona * albumin * central
     d/dt(complex_albumin) <- kona * albumin * central - koffa * complex_albumin
     d/dt(central) <- (koff1 + kdtd1 + kout_tet - kon * central) * ttr_tetramer_drug1 +
@@ -287,8 +285,8 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     # Table S2 initial state (uM -> nM); every other species starts at 0 and
     # the stabiliser is added as a bolus into `central` at time 0.
     ttr_tetramer(0) <- 1000 * (g_attrwt * tet0_attrwt + g_attrv * tet0_attrv + g_t139m * tet0_t139m)
-    ttr_monomer(0) <- 1000 * mon0
-    albumin(0) <- 1000 * alb0
+    ttr_monomer(0) <- 1000 * rbase_ttr_monomer
+    albumin(0) <- 1000 * rbase_albumin
 
     # Outputs. Serum TTR is total tetramer (free + stabiliser-bound) in mg/dL
     # (nM x 1e-9 mol/nmol x MW g/mol x 100 = mg/dL). Monomer efflux is the
@@ -296,7 +294,7 @@ MethvenJeknic_2026_attrcm_qsp <- function() {
     # `amyloid` state is its running integral (the efflux AUC).
     ttr_tet_total <- ttr_tetramer + ttr_tetramer_drug1 + ttr_tetramer_drug2
     ttr <- ttr_tet_total * 1e-7 * mw_ttr
-    efflux <- ky * ttr_unfolded
+    efflux <- k_ttr_unfolded_amyloid * ttr_unfolded
     frac_tet_bound <- (ttr_tetramer_drug1 + ttr_tetramer_drug2) / ttr_tet_total
     drug_total <- central + ttr_tetramer_drug1 + 2 * ttr_tetramer_drug2 + complex_albumin
     frac_drug_tet <- 0

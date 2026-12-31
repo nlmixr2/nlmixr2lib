@@ -134,7 +134,7 @@ The table below collects them in one place for review.
 | `curvature_ptr_stroke` (Eq. 1 steepness exponent)   | -14.1   | Yoshioka 2018 Table 2 (theta_2; RSE 8.43%; 95% CI -16.4, -11.8) |
 | `slope_ptr_bleeding` (Eq. 2 log-PTR slope)         | 1.92   | Yoshioka 2018 Table 2 (theta_3; RSE 8.32%; 95% CI 1.61, 2.23) |
 | `w_isse` (mortality weight on ISSE; FIXED) | 0.23 | Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph ("weighting coefficient ... set to 0.23 ... based on the mortality rates observed in the trials") |
-| `w_mb` (mortality weight on MB; FIXED)      | 0.07 | Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph ("0.07 for major bleeding") |
+| `prob_death_given_major_bleeding` (mortality weight on MB; FIXED)      | 0.07 | Yoshioka 2018 Methods, simulation-for-dose-optimization paragraph ("0.07 for major bleeding") |
 | `eta_study_e0_isse` (between-STUDY var on E0_ISSE) | 0.00529 | Yoshioka 2018 Table 2 (omega^2; RSE 36.0%; 95% CI 0.00155, 0.00902) |
 | `EwISSE` (warfarin offset on ISSE; NOT IN MODEL) | -1.49 | Yoshioka 2018 Table 2 (RSE 10.3%; 95% CI -1.79, -1.19) -- see Errata |
 | `EwMB` (warfarin offset on MB; NOT IN MODEL)     | 0.796 | Yoshioka 2018 Table 2 (RSE 9.22%; 95% CI 0.653, 0.940) -- see Errata |
@@ -400,7 +400,7 @@ ggplot(env_summary, aes(x = PTR)) +
   default popPK rxSolve idiom) is *not* what the paper estimates and
   would misrepresent the variance scale.
 
-* **Conditional mortality weights `w_isse`, `w_mb` encoded as
+* **Conditional mortality weights `w_isse`, `prob_death_given_major_bleeding` encoded as
   fixed().** Per Yoshioka 2018 Methods these were derived from the
   observed trial outcomes ("based on the mortality rates observed in
   the trials for the model development") rather than estimated as

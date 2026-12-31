@@ -55,10 +55,9 @@ Wright_2020_hormonalContraception_qsp <- function() {
     "v0_lh",
     "v1_lh",
     "ki_lh_p",
-    "k_lh",
+    "krelease_lh",
     "c_lh_papp",
     "c_lh_e",
-    "a_lh",
     "ki_fsh_inha",
     "k_fsh",
     "c_fsh_p",
@@ -75,9 +74,9 @@ Wright_2020_hormonalContraception_qsp <- function() {
     "k_lut3_lut4",
     "pow_lh_rcf_grf",
     "pow_lh_domf",
-    "e1",
-    "e2",
-    "e3",
+    "coef_estradiol_grf",
+    "coef_estradiol_domf",
+    "coef_estradiol_lut4",
     "prog_base",
     "pdose",
     "edose"
@@ -161,10 +160,10 @@ Wright_2020_hormonalContraception_qsp <- function() {
     v1_lh <- fixed(4500) ; label("E2-stimulated maximal LH synthesis rate (IU/day)") # Table 1 V1,LH = 4500 IU/day
     km_lh <- fixed(175) ; label("E2 for half-maximal LH synthesis, Hill (mL/pg)") # Table 1 KmLH = 175 mL/pg (estimated)
     ki_lh_p <- fixed(12.2) ; label("Papp inhibition constant on LH synthesis (mL/ng)") # Table 1 KiLH,P = 12.2 mL/ng
-    k_lh <- fixed(2.42) ; label("LH release rate from the reserve pool (1/day)") # Table 1 kLH = 2.42 /day
+    krelease_lh <- fixed(2.42) ; label("LH release rate from the reserve pool (1/day)") # Table 1 kLH = 2.42 /day
     c_lh_papp <- fixed(0.26) ; label("Papp promotion of LH release (mL/ng)") # Table 1 cLH,P = 0.26 mL/ng
     c_lh_e <- fixed(0.004) ; label("E2 inhibition of LH release (mL/pg)") # Table 1 cLH,E = 0.004 mL/pg
-    a_lh <- fixed(14) ; label("LH blood clearance rate (1/day)") # Table 1 aLH = 14 /day (ref 30)
+    kel_lh <- fixed(14) ; label("LH blood clearance rate (1/day)") # Table 1 aLH = 14 /day (ref 30)
     v_fsh <- fixed(375) ; label("Basal FSH synthesis rate (IU/day)") # Table 1 vFSH = 375 IU/day
     tlag_inha <- fixed(1.5) ; label("Inhibin A action delay in FSH synthesis (day)") # Table 1 tau = 1.5 day
     ki_fsh_inha <- fixed(1.75) ; label("InhA inhibition constant on FSH synthesis (IU/mL)") # Table 1 KiFSH,InhA = 1.75 IU/mL (estimated)
@@ -193,9 +192,9 @@ Wright_2020_hormonalContraception_qsp <- function() {
 
     # --- Ovarian hormone auxiliary equations (Eqs 14-17).
     e0 <- fixed(30) ; label("Basal estradiol (pg/mL)") # Table 1 e0 = 30 pg/mL
-    e1 <- fixed(0.30) ; label("GrF contribution to estradiol (1/L)") # Table 1 e1 = 0.30 /L (estimated)
-    e2 <- fixed(0.80) ; label("DomF contribution to estradiol (1/L)") # Table 1 e2 = 0.80 /L (estimated)
-    e3 <- fixed(1.67) ; label("Lut4 contribution to estradiol (1/L)") # Table 1 e3 = 1.67 /L (estimated)
+    coef_estradiol_grf <- fixed(0.30) ; label("GrF contribution to estradiol (1/L)") # Table 1 e1 = 0.30 /L (estimated)
+    coef_estradiol_domf <- fixed(0.80) ; label("DomF contribution to estradiol (1/L)") # Table 1 e2 = 0.80 /L (estimated)
+    coef_estradiol_lut4 <- fixed(1.67) ; label("Lut4 contribution to estradiol (1/L)") # Table 1 e3 = 1.67 /L (estimated)
     prog_base <- fixed(0.8) ; label("Basal progesterone (ng/mL)") # Table 1 prog_base = 0.8 ng/mL (estimated)
     slope_lut3_progesterone <- fixed(0.15) ; label("Lut3 contribution to progesterone (1/kL)") # Table 1 p1 = 0.15 /kL (estimated)
     slope_lut4_progesterone <- fixed(0.13) ; label("Lut4 contribution to progesterone (1/kL)") # Table 1 p2 = 0.13 /kL (estimated)
@@ -218,7 +217,7 @@ Wright_2020_hormonalContraception_qsp <- function() {
     # the "apparent progesterone": P4 scaled by E2-driven receptor expression,
     # used everywhere progesterone acts. estr >= e0 > 0 keeps estr^mu finite.
     # ===================================================================
-    estr <- e0 + e1 * grf + e2 * domf + e3 * lut4 + edose
+    estr <- e0 + coef_estradiol_grf * grf + coef_estradiol_domf * domf + coef_estradiol_lut4 * lut4 + edose
     prog <- prog_base + slope_lut3_progesterone * lut3 + slope_lut4_progesterone * lut4 + pdose
     papp <- prog / 2 * (1 + estr^hill_papp / (km_papp^hill_papp + estr^hill_papp))
     inha <- rbase_inha + slope_domf_inha * domf + slope_lut2_inha * lut2 + slope_lut3_inha * lut3
@@ -245,10 +244,10 @@ Wright_2020_hormonalContraception_qsp <- function() {
     # ===================================================================
     d/dt(rp_lh) <-
       (v0_lh + v1_lh * estr^8 / (km_lh^8 + estr^8)) / (1 + papp / ki_lh_p) -
-      k_lh * (1 + c_lh_papp * papp) * rp_lh / (1 + c_lh_e * estr)
+      krelease_lh * (1 + c_lh_papp * papp) * rp_lh / (1 + c_lh_e * estr)
     d/dt(lh) <-
-      (1 / v_blood) * k_lh * (1 + c_lh_papp * papp) * rp_lh / (1 + c_lh_e * estr) -
-      a_lh * lh
+      (1 / v_blood) * krelease_lh * (1 + c_lh_papp * papp) * rp_lh / (1 + c_lh_e * estr) -
+      kel_lh * lh
     d/dt(rp_fsh) <-
       v_fsh / (1 + inha_delay / ki_fsh_inha) -
       k_fsh * (1 + c_fsh_p * papp) * rp_fsh / (1 + c_fsh_e * estr^2)

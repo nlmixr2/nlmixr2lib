@@ -66,8 +66,6 @@ Guiastrennec_2016_gastric_emptying <- function() {
     "cckl"
   )
   paper_specific_parameters <- c(
-    "lkst",
-    "sig",
     "lhl_ka",
     "lslpcal_mag",
     "lpool_cckf",
@@ -76,16 +74,17 @@ Guiastrennec_2016_gastric_emptying <- function() {
     "lkoutl",
     "ls50_cckf",
     "slp_cckl",
-    "lkdj",
-    "lkji",
+    "lk_duodenum_jejunum",
+    "lk_upper_jejunum_lower_jejunum",
     "potfatc",
     "potprotc",
     "potcarbc",
-    "lkrb",
+    "lkrelease_gallbladder",
     "ls50_bile",
     "potfatb",
     "potprotb",
-    "potcarbb"
+    "potcarbb",
+    "lk_upper_si_lower_si"
   )
 
   units <- list(
@@ -255,11 +254,11 @@ Guiastrennec_2016_gastric_emptying <- function() {
     # arm.
     # ---------------------------------------------------------------------
     lkst      <- log(1.06)          ; label("Baseline gastric-emptying rate constant KG0 (1/min)")          # Table 3 GE column: K_G0 = 1.06; BSV 155% CV
-    lkul      <- log(0.0266)        ; label("Upper- to lower-SI calorie transfer rate KUL (1/min)")         # Table 3 GE column: K_UL = 2.66E-02; BSV 56% CV
+    lk_upper_si_lower_si      <- log(0.0266)        ; label("Upper- to lower-SI calorie transfer rate KUL (1/min)")         # Table 3 GE column: K_UL = 2.66E-02; BSV 56% CV
     ramax     <- fixed(2.292)       ; label("Maximal nonlinear absorption rate of nutrients RA_MAX; from glucose, Hens 2008 (g/min)")   # Table 3 GE column: RA_MAX = 2.292 fixed
     km        <- fixed(25.12)       ; label("Michaelis constant for nutrient absorption K_M; from glucose, Hens 2008 (g)")   # Table 3 GE column: K_M = 25.12 fixed
     lslpcal_mag <- log(0.0173)      ; label("Log of the caloric-feedback slope magnitude |SLPCAL|; the sign is fixed negative in model() (1/kcal)") # Table 3 GE column: SLP_CAL = 2 0.0173; BSV 19% CV
-    sig       <- 0.285              ; label("Sigmoidicity of the gastric-emptying onset Hill function SIG (unitless)") # Table 3 GE column: SIG = 0.285
+    hill_gastric_emptying       <- 0.285              ; label("Sigmoidicity of the gastric-emptying onset Hill function SIG (unitless)") # Table 3 GE column: SIG = 0.285
     lt50ogtt  <- log(15.7)          ; label("Half-onset time of GE for glucose-only (OGTT) drinks T50OGTT (min)") # Table 3 GE column: T_50OGTT = 15.7
     lt50fat   <- log(23.1)          ; label("Half-onset time of GE for fat-containing drinks T50Fat (min)") # Table 3 GE column: T_50Fat = 23.1
     cov_sexf_slpcal <- 0.407          ; label("Relative increase in caloric-feedback magnitude SLPCAL for females; +40.7% (unitless)")  # Table 3 GE column: SEX-SLP_CAL = 1 40.7%
@@ -286,8 +285,8 @@ Guiastrennec_2016_gastric_emptying <- function() {
     smax_cckf   <- 0.193            ; label("Maximal stimulatory effect on CCKF release SMAX-CCKF (unitless)")  # Table 3 CCK column: S_MAX-CCKF = 1.93E-01
     ls50_cckf   <- log(0.592)       ; label("Duodenal-nutrient-signal at half-maximum CCKF stimulation S50-CCKF (g)")    # Table 3 CCK column: S_50-CCKF = 5.92E-01
     slp_cckl    <- 0.0377           ; label("Slope of jejunal-nutrient linear stimulation on CCKL release SLP_CCKL (1/g)") # Table 3 CCK column: SLP_CCKL = 3.77E-02
-    lkdj        <- fixed(log(0.0833)) ; label("Duodenum-to-jejunum nutrient transfer rate KDJ; Hens 2008 (1/min)") # Table 3 CCK column: K_DJ = 8.33E-02 fixed
-    lkji        <- fixed(log(0.0111)) ; label("Upper- to lower-jejunum nutrient transfer rate KJI; Hens 2008 (1/min)") # Table 3 CCK column: K_JI = 1.11E-02 fixed
+    lk_duodenum_jejunum        <- fixed(log(0.0833)) ; label("Duodenum-to-jejunum nutrient transfer rate KDJ; Hens 2008 (1/min)") # Table 3 CCK column: K_DJ = 8.33E-02 fixed
+    lk_upper_jejunum_lower_jejunum        <- fixed(log(0.0111)) ; label("Upper- to lower-jejunum nutrient transfer rate KJI; Hens 2008 (1/min)") # Table 3 CCK column: K_JI = 1.11E-02 fixed
     potfatc     <- fixed(100)       ; label("Fat potency on CCK release POTfatC; reference (%)")      # Table 3 CCK column: POT_fatC = 100 fixed
     potprotc    <- fixed(0)         ; label("Protein potency on CCK release POTprotC; not supported (%)")  # Table 3 CCK column: POT_protC = 0 fixed
     potcarbc    <- 10.1             ; label("Carbohydrate potency on CCK release POTcarbC (%)")             # Table 3 CCK column: POT_carbC = 1.01E+01
@@ -304,7 +303,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     # the fat reference, which is fixed to 100).
     # ---------------------------------------------------------------------
     lrbase_bile   <- log(36.3)       ; label("Baseline gallbladder volume BASE_BILE (mL)")                   # Table 3 GBE column: BASE_BILE = 3.63E+01; BSV 27% CV
-    lkrb         <- log(0.0618)     ; label("Gallbladder release rate constant K_RB (1/min)")               # Table 3 GBE column: K_RB = 6.18E-02; BSV 90% CV
+    lkrelease_gallbladder         <- log(0.0618)     ; label("Gallbladder release rate constant K_RB (1/min)")               # Table 3 GBE column: K_RB = 6.18E-02; BSV 90% CV
     smax_bile    <- 6.62            ; label("Maximal gallbladder-release stimulatory effect SMAX-BILE (unitless)")  # Table 3 GBE column: S_MAX-BILE = 6.62
     ls50_bile    <- log(5.52)       ; label("Duodenal-signal at half-maximum gallbladder release S50-BILE (g)") # Table 3 GBE column: S_50-BILE = 5.52; BSV 80% CV
     potfatb      <- fixed(100)      ; label("Fat potency on GBE POTfatB; reference (%)")              # Table 3 GBE column: POT_fatB = 100 fixed
@@ -326,13 +325,13 @@ Guiastrennec_2016_gastric_emptying <- function() {
     etalvc        ~ log(0.68^2 + 1)             # Table 3 GE column: V_c/F BSV = 68% CV -> var = log(1.4624) = 0.380
     etalfdepot    ~ log(0.22^2 + 1)             # Table 3 GE column: F_1   BSV = 22% CV -> var = log(1.0484) = 0.0473
     etalkst       ~ log(1.55^2 + 1)             # Table 3 GE column: K_G0  BSV = 155% CV -> var = log(3.4025) = 1.224
-    etalkul       ~ log(0.56^2 + 1)             # Table 3 GE column: K_UL  BSV = 56% CV  -> var = log(1.3136) = 0.273
+    etalk_upper_si_lower_si       ~ log(0.56^2 + 1)             # Table 3 GE column: K_UL  BSV = 56% CV  -> var = log(1.3136) = 0.273
     etalslpcal_mag ~ log(0.19^2 + 1)            # Table 3 GE column: SLP_CAL BSV = 19% CV -> var = log(1.0361) = 0.0355
     etalrbase_cckf ~ log(0.58^2 + 1)             # Table 3 CCK column: BASE_CCKF BSV = 58% CV -> var = log(1.3364) = 0.290
     etalpool_cckl ~ log(0.42^2 + 1)             # Table 3 CCK column: POOL_CCKL BSV = 42% CV -> var = log(1.1764) = 0.163
     etalkoutf     ~ log(0.72^2 + 1)             # Table 3 CCK column: K_outF   BSV = 72% CV -> var = log(1.5184) = 0.418
     etalrbase_bile ~ log(0.27^2 + 1)             # Table 3 GBE column: BASE_BILE BSV = 27% CV -> var = log(1.0729) = 0.0703
-    etalkrb       ~ log(0.90^2 + 1)             # Table 3 GBE column: K_RB    BSV = 90% CV -> var = log(1.81)   = 0.593
+    etalkrelease_gallbladder       ~ log(0.90^2 + 1)             # Table 3 GBE column: K_RB    BSV = 90% CV -> var = log(1.81)   = 0.593
     etals50_bile  ~ log(0.80^2 + 1)             # Table 3 GBE column: S_50-BILE BSV = 80% CV -> var = log(1.64)  = 0.495
 
     # ---------------------------------------------------------------------
@@ -362,7 +361,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     hl_ka    <- exp(lhl_ka)
     ka       <- log(2) / hl_ka                                       # acetaminophen absorption rate (1/min) from prior half-life
     kst      <- exp(lkst + etalkst)
-    kul      <- exp(lkul + etalkul)
+    k_upper_si_lower_si      <- exp(lk_upper_si_lower_si + etalk_upper_si_lower_si)
     slpcal_mag <- exp(lslpcal_mag + etalslpcal_mag)
     slpcal_i <- -slpcal_mag * (1 + cov_sexf_slpcal * SEXF)             # SLPCAL is sign-fixed negative; covariate effect is on its magnitude
     t50ogtt  <- exp(lt50ogtt)
@@ -376,8 +375,8 @@ Guiastrennec_2016_gastric_emptying <- function() {
     koutf      <- exp(lkoutf + etalkoutf)
     koutl      <- exp(lkoutl)
     s50_cckf   <- exp(ls50_cckf)
-    kdj        <- exp(lkdj)
-    kji        <- exp(lkji)
+    k_duodenum_jejunum        <- exp(lk_duodenum_jejunum)
+    k_upper_jejunum_lower_jejunum        <- exp(lk_upper_jejunum_lower_jejunum)
     potcarbc_i <- potcarbc * (1 + cov_t2dm_potcarbc * DIS_DIAB)
 
     # Derived CCK rates (paper Table 3 footnote b: "derived from other
@@ -391,10 +390,10 @@ Guiastrennec_2016_gastric_emptying <- function() {
     # GBE sub-model individual parameters with covariate effects.
     rbase_bile  <- exp(lrbase_bile + etalrbase_bile) *
                   (1 + cov_wt_rbase_bile * (WT - 88))
-    krb        <- exp(lkrb + etalkrb)
+    krelease_gallbladder        <- exp(lkrelease_gallbladder + etalkrelease_gallbladder)
     s50_bile   <- exp(ls50_bile + etals50_bile) *
                   (1 + cov_age_s50_bile * (AGE - 58))
-    rprodb     <- rbase_bile * krb                                    # baseline-anchored production
+    rprodb     <- rbase_bile * krelease_gallbladder                                    # baseline-anchored production
 
     # Acetaminophen disposition micro-constants.
     kel <- cl / vc
@@ -416,7 +415,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     t50_eff <- t50ogtt * DRINK_OGTT + t50fat * DRINK_FAT + 1e-9
     onset   <- (1 - DRINK_OGTT - DRINK_FAT) +
                (DRINK_OGTT + DRINK_FAT) *
-               (tad_eff^sig / (t50_eff^sig + tad_eff^sig + 1e-9))
+               (tad_eff^hill_gastric_emptying / (t50_eff^hill_gastric_emptying + tad_eff^hill_gastric_emptying + 1e-9))
 
     # ---------------------------------------------------------------------
     # Caloric content in the upper SI (CALUSI, kcal). The macronutrient
@@ -456,7 +455,7 @@ Guiastrennec_2016_gastric_emptying <- function() {
     krf_dyn <- krf * (1 + smax_cckf * signal_cckf /
                                   (s50_cckf + signal_cckf + 1e-12))
     krl_dyn <- krl * (1 + slp_cckl * signal_cckl)
-    krb_dyn <- krb * (1 + smax_bile * signal_bile /
+    krb_dyn <- krelease_gallbladder * (1 + smax_bile * signal_bile /
                                   (s50_bile + signal_bile + 1e-12))
 
     # Saturable nonlinear absorption of nutrients (paper Methods; fixed
@@ -498,18 +497,18 @@ Guiastrennec_2016_gastric_emptying <- function() {
 
     # Upper-SI track (drives the GE feedback; drains via KUL plus a
     # saturable MM absorption fixed to the glucose-literature values).
-    d/dt(fat_usi)     <-  kg * stom_fat  - kul * fat_usi  - abs_fat_usi
-    d/dt(prot_usi)    <-  kg * stom_prot - kul * prot_usi - abs_prot_usi
-    d/dt(carb_usi)    <-  kg * stom_carb - kul * carb_usi - abs_carb_usi
+    d/dt(fat_usi)     <-  kg * stom_fat  - k_upper_si_lower_si * fat_usi  - abs_fat_usi
+    d/dt(prot_usi)    <-  kg * stom_prot - k_upper_si_lower_si * prot_usi - abs_prot_usi
+    d/dt(carb_usi)    <-  kg * stom_carb - k_upper_si_lower_si * carb_usi - abs_carb_usi
 
     # Duodenum + upper-jejunum track (drives the CCK / GBE signals;
     # transit via KDJ then KJI; saturable MM absorption at each level).
-    d/dt(fat_duod)    <-  kg * stom_fat  - kdj * fat_duod  - abs_fat_duod
-    d/dt(prot_duod)   <-  kg * stom_prot - kdj * prot_duod - abs_prot_duod
-    d/dt(carb_duod)   <-  kg * stom_carb - kdj * carb_duod - abs_carb_duod
-    d/dt(fat_jej)     <-  kdj * fat_duod  - kji * fat_jej  - abs_fat_jej
-    d/dt(prot_jej)    <-  kdj * prot_duod - kji * prot_jej - abs_prot_jej
-    d/dt(carb_jej)    <-  kdj * carb_duod - kji * carb_jej - abs_carb_jej
+    d/dt(fat_duod)    <-  kg * stom_fat  - k_duodenum_jejunum * fat_duod  - abs_fat_duod
+    d/dt(prot_duod)   <-  kg * stom_prot - k_duodenum_jejunum * prot_duod - abs_prot_duod
+    d/dt(carb_duod)   <-  kg * stom_carb - k_duodenum_jejunum * carb_duod - abs_carb_duod
+    d/dt(fat_jej)     <-  k_duodenum_jejunum * fat_duod  - k_upper_jejunum_lower_jejunum * fat_jej  - abs_fat_jej
+    d/dt(prot_jej)    <-  k_duodenum_jejunum * prot_duod - k_upper_jejunum_lower_jejunum * prot_jej - abs_prot_jej
+    d/dt(carb_jej)    <-  k_duodenum_jejunum * carb_duod - k_upper_jejunum_lower_jejunum * carb_jej - abs_carb_jej
 
     # CCK precursor + plasma states. Pool baseline matches the
     # population-typical pool size (POOLCCKF / POOLCCKL); plasma baseline

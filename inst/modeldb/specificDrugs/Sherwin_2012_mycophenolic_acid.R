@@ -164,7 +164,7 @@ Sherwin_2012_mycophenolic_acid <- function() {
     notes = "Baseline serum chemistries assessed at study screening (visit 1) only, not at the PK sampling visit, and therefore were NOT included in the model: serum albumin 3.5 +/- 0.26 g/dL (n=17), AST 47 +/- 59 U/L (n=13), ALT 28 +/- 29 U/L (n=13), serum creatinine 0.69 +/- 0.17 mg/dL (n=17), urine protein:creatinine 0.33 +/- 0.34 (n=13). Renal function was a stable-renal-function inclusion criterion."
   )
 
-  paper_specific_parameters <- c("e_fm", "e_fmpag", "e_ehc")
+  paper_specific_parameters <- c("e_fmpag", "e_ehc")
 
   ini({
     # Final parameter estimates from Sherwin 2012 Table 3 ('Summary of
@@ -196,7 +196,7 @@ Sherwin_2012_mycophenolic_acid <- function() {
     # data. See Sherwin 2012 Results: 'These elimination rates were
     # unidentifiable by the model due to a lack of data and estimations
     # were based on previously reported values in the literature [45].'
-    e_fm           <- fixed(0.85); label("Fraction of MPA elimination converted to MPAG; remainder 0.15 is AcMPAG, not modelled (unitless)")      # Table 3 FM     fixed at 85%
+    fm_mpag           <- fixed(0.85); label("Fraction of MPA elimination converted to MPAG; remainder 0.15 is AcMPAG, not modelled (unitless)")      # Table 3 FM     fixed at 85%
     e_fmpag        <- fixed(0.65); label("Fraction of MPAG total elimination via biliary pathway; complement is renal (unitless)")             # Table 3 FMPAG  fixed at 65%
     e_ehc          <- fixed(0.35); label("Fraction of gallbladder content reaching the gut during meal-time emptying; complement is feces (unitless)") # Table 3 EHC    fixed at 35%
 
@@ -237,7 +237,7 @@ Sherwin_2012_mycophenolic_acid <- function() {
     ntr          <- exp(lntr)
 
     # Bare names for the fixed metabolite fractions and EHC factor.
-    fm          <- e_fm
+    fm          <- fm_mpag
     fmpag       <- e_fmpag
     ehc         <- e_ehc
 

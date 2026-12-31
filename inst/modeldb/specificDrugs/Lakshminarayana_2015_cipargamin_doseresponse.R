@@ -43,7 +43,7 @@ Lakshminarayana_2015_cipargamin_doseresponse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lpmin", "led90")
+  paper_specific_parameters <- c("lparasitemia_min", "led90")
 
   compartmentData <- list(
     parasites = list(
@@ -76,7 +76,7 @@ Lakshminarayana_2015_cipargamin_doseresponse <- function() {
   )
 
   ini({
-    lpmin <- log(0.29)
+    lparasitemia_min <- log(0.29)
     label("Minimum percent parasitemia Pmin (%)") # Table 3, (+)-7 (KAE609) row, Pmin = 0.29
     lpmax <- log(33.88)
     label("Maximum percent parasitemia Pmax (%)") # Table 3, (+)-7 (KAE609) row, Pmax = 33.88
@@ -91,7 +91,7 @@ Lakshminarayana_2015_cipargamin_doseresponse <- function() {
   })
 
   model({
-    pmin <- exp(lpmin)
+    parasitemia_min <- exp(lparasitemia_min)
     pmax <- exp(lpmax)
     ed90 <- exp(led90)
     h <- -hill
@@ -102,7 +102,7 @@ Lakshminarayana_2015_cipargamin_doseresponse <- function() {
 
     # Equation 1, written in the algebraically equivalent Hill form
     # EZ50^h / (EZ50^h + x^h) so that it stays defined at DOSE = 0.
-    log10_par <- log10(pmin) + (log10(pmax) - log10(pmin)) * ez50^h / (ez50^h + DOSE^h)
+    log10_par <- log10(parasitemia_min) + (log10(pmax) - log10(parasitemia_min)) * ez50^h / (ez50^h + DOSE^h)
     parasites <- 10^log10_par
 
     parasites ~ lnorm(expSd)

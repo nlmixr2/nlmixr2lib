@@ -31,5 +31,17 @@ former_names:
   now: tlag_Ab_Igx
   models: 1
   step: greek-letters
+- name: lag5
+  now: tlag_ctc_lifespan
+  models: 1
+  step: short-names
+- name: lagp
+  now: tlag_entinostat
+  models: 4
+  step: short-names
+- name: lagt
+  now: tlag
+  models: 1
+  step: short-names
 gloss: canonical bare absorption lag time
 section: Bare structural PK parameters

@@ -41,7 +41,14 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     "log_cfu_invitro",
     "log_cfu_thigh"
   )
-  paper_specific_parameters <- c("lnamp", "lnsw", "strain_atcc33591", "finoc_atcc33591", "lratio_emax_thigh")
+  paper_specific_parameters <- c(
+    "lamplitude_neutrophil_surge",
+    "lwidth_neutrophil_surge",
+    "strain_atcc33591",
+    "finoc_atcc33591",
+    "lratio_emax_thigh",
+    "ltime_peak_neutrophil_surge"
+  )
 
   compartmentData <- list(
     afabicin_desphosphono = list(
@@ -198,14 +205,14 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     lcirc0 <- fixed(log(10^6.23)); label("Log baseline circulating neutrophil count Ncirc,T0 (cells/mL)")       # Table 1: Ncirc,T0 = 6.23 log10 N/mL (Fixed)
     lmtt <- fixed(log(37.7)); label("Log neutrophil maturation mean transit time MTT (h)")                      # Table 1: MTT = 37.7 h (Fixed)
     lpow_feedback <- fixed(log(0.149)); label("Log feedback exponent on (Ncirc,T0 / Ncirc) (unitless)")               # Supplementary text 1: dNprol/dt feedback exponent 0.149
-    lnamp <- fixed(log(44.2)); label("Log amplitude of the post-infection neutrophil recruitment surge Namp (unitless)") # Table 1: Namp = 44.2 (Fixed)
-    lnt0 <- fixed(log(50.5)); label("Log time after infection of the recruitment surge peak NT0 (h)")          # Table 1: NT0 = 50.5 h (Fixed)
-    lnsw <- fixed(log(28.2)); label("Log width of the recruitment surge NSW (h)")                              # Table 1: NSW = 28.2 h (Fixed)
+    lamplitude_neutrophil_surge <- fixed(log(44.2)); label("Log amplitude of the post-infection neutrophil recruitment surge Namp (unitless)") # Table 1: Namp = 44.2 (Fixed)
+    ltime_peak_neutrophil_surge <- fixed(log(50.5)); label("Log time after infection of the recruitment surge peak NT0 (h)")          # Table 1: NT0 = 50.5 h (Fixed)
+    lwidth_neutrophil_surge <- fixed(log(28.2)); label("Log width of the recruitment surge NSW (h)")                              # Table 1: NSW = 28.2 h (Fixed)
     # kphag,max and kdig share one estimate (Table 1 footnote b; Results
     # 'kdig could share the same estimate as kphag,max'), carried as the
     # Thorsted_2023_neutrophil_mouse.R canonical lkn_max.
     lkn_max <- log(0.963); label("Log maximum phagocytosis rate constant kphag,max, equal to the digestion rate constant kdig (1/h)") # Table 1: kphag,max = kdig = 0.963 1/h (RSE 2.0%)
-    lpn50 <- log(114); label("Log phagocytosed-bacteria-to-neutrophil ratio halving the phagocytosis rate P/N50 (CFU/cell)") # Table 1: P/N50 = 114 CFU/N (RSE 16%)
+    lic50_phagocytosed_per_neutrophil <- log(114); label("Log phagocytosed-bacteria-to-neutrophil ratio halving the phagocytosis rate P/N50 (CFU/cell)") # Table 1: P/N50 = 114 CFU/N (RSE 16%)
     lhill_pn <- log(0.475); label("Log sigmoidicity factor H of the phagocytosis saturation (unitless)")     # Table 1: H = 0.475 (RSE 12%)
 
     # ---- Afabicin desphosphono effect (Table 1) -----------------------------
@@ -221,7 +228,7 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     # ---- Adaptation (Table 1) ----------------------------------------------
     lkon <- log(0.556); label("Log adaptation onset rate constant kon, shared (L/(mg*h))")                       # Table 1: kon = 0.556 mL/(ug*h) (RSE 25%); mL/(ug*h) = L/(mg*h)
     lkoff <- fixed(log(0.0139)); label("Log adaptation offset rate constant koff, shared (1/h)")                 # Table 1: koff = 0.0139 1/h (Fixed)
-    lar50 <- log(0.784); label("Log fraction in ASon giving a 50% reduction in Emax, AS50, shared (unitless)")   # Table 1: AS50 = 0.784 (RSE 10%)
+    lec50_adaptive_resistance <- log(0.784); label("Log fraction in ASon giving a 50% reduction in Emax, AS50, shared (unitless)")   # Table 1: AS50 = 0.784 (RSE 10%)
 
     # ---- Residual error ----------------------------------------------------
     addSd_log_cfu_invitro <- 0.877; label("Additive residual SD on the in vitro log10 count (log10 CFU/mL)")     # Table 1: RES vitro = 0.877 log10 CFU/mL (RSE 4.9%); footnote a: SD scale
@@ -237,16 +244,16 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     hill <- exp(lhill)
     kon <- exp(lkon)
     koff <- exp(lkoff)
-    ar50 <- exp(lar50)
+    ec50_adaptive_resistance <- exp(lec50_adaptive_resistance)
 
     circ0 <- exp(lcirc0)
     ktr <- 4 / exp(lmtt)
     pow_feedback <- exp(lpow_feedback)
-    namp <- exp(lnamp)
-    nt0 <- exp(lnt0)
-    nsw <- exp(lnsw)
+    amplitude_neutrophil_surge <- exp(lamplitude_neutrophil_surge)
+    time_peak_neutrophil_surge <- exp(ltime_peak_neutrophil_surge)
+    width_neutrophil_surge <- exp(lwidth_neutrophil_surge)
     kn_max <- exp(lkn_max)
-    pn50 <- exp(lpn50)
+    ic50_phagocytosed_per_neutrophil <- exp(lic50_phagocytosed_per_neutrophil)
     hill_pn <- exp(lhill_pn)
 
     # Emax vivo = Emax vitro * RatioEmax (Table 1).
@@ -263,9 +270,9 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     conc_thigh <- fu * CP_AFABICIN_DESPHOSPHONO_MGL
 
     # ---- 3. Drug effect: sigmoid Emax reduced by adaptation ---------------
-    emax_t <- emax * (1 - aron / (aron + ar50))
+    emax_t <- emax * (1 - aron / (aron + ec50_adaptive_resistance))
     kdrug <- emax_t * conc^hill / (ec50^hill + conc^hill)
-    emax_t_thigh <- emax_thigh * (1 - aron_thigh / (aron_thigh + ar50))
+    emax_t_thigh <- emax_thigh * (1 - aron_thigh / (aron_thigh + ec50_adaptive_resistance))
     kdrug_thigh <- emax_t_thigh * conc_thigh^hill / (ec50_thigh^hill + conc_thigh^hill)
 
     # ---- 4. Density-dependent transfer into the dormant state -------------
@@ -284,12 +291,12 @@ Saporta_2026_afabicin_invitro_mouse <- function() {
     d/dt(transit2) <- -ktr * transit2 + ktr * transit1
     d/dt(transit3) <- -ktr * transit3 + ktr * transit2
     d/dt(circ) <- -ktr * circ + ktr * transit3
-    surge <- namp / (((t - nt0) / nsw)^6 + 1)
+    surge <- amplitude_neutrophil_surge / (((t - time_peak_neutrophil_surge) / width_neutrophil_surge)^6 + 1)
     d/dt(neut_thigh) <- -ktr * neut_thigh + ktr * (1 + surge) * circ
 
     # ---- 6. Saturable phagocytosis (Eq 5); digestion is not saturable ------
     pn_ratio <- bact_phagocytosed_thigh / neut_thigh
-    kphag <- kn_max * (1 - pn_ratio^hill_pn / (pn_ratio^hill_pn + pn50^hill_pn))
+    kphag <- kn_max * (1 - pn_ratio^hill_pn / (pn_ratio^hill_pn + ic50_phagocytosed_per_neutrophil^hill_pn))
     kdig <- kn_max
 
     # ---- 7. In vitro system -----------------------------------------------

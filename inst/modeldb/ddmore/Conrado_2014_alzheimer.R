@@ -53,7 +53,7 @@ Conrado_2014_alzheimer <- function() {
     )
   )
 
-  paper_specific_parameters <- c("sl", "lshape_richards", "lprecision_adas_cog")
+  paper_specific_parameters <- c("lshape_richards", "lprecision_adas_cog")
 
   population <- list(
     n_subjects = 4494L,
@@ -84,7 +84,7 @@ Conrado_2014_alzheimer <- function() {
     lrbase <- log(22.2) ; label("Log of typical baseline ADAS-Cog total score; 0-70 scale (unitless)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 1 = 2.22E+01.
 
-    sl <- 0.153 ; label("Typical disease-progression slope; on the bounded 0-1 ADAS-Cog/70 scale, before back-transformation through the Richards growth function (1/year)")
+    slope_progression <- 0.153 ; label("Typical disease-progression slope; on the bounded 0-1 ADAS-Cog/70 scale, before back-transformation through the Richards growth function (1/year)")
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE TH 2 = 1.53E-01.
 
     lshape_richards <- log(6.91) ; label("Log of Richards three-parameter logistic shape factor; controls the curvature of the bounded growth trajectory (unitless)")
@@ -113,7 +113,7 @@ Conrado_2014_alzheimer <- function() {
     # etalrbase is on the log-baseline scale (multiplicative log-normal IIV on BL);
     # etasl is on the natural slope scale (additive IIV on SL). The off-diagonal
     # is the cross-scale covariance reported by NONMEM directly.
-    etalrbase + etasl ~ c(0.156,
+    etalrbase + etaslope_progression ~ c(0.156,
                        0.0224, 0.0413)
     # Output_real_CPathAD.lst FINAL PARAMETER ESTIMATE OMEGA BLOCK(2) #1:
     # ETA1,ETA1 = 1.56E-01, ETA1,ETA2 = 2.24E-02, ETA2,ETA2 = 4.13E-02.
@@ -160,7 +160,7 @@ Conrado_2014_alzheimer <- function() {
     # multiplicatively in both cases; on the log-baseline scale, the
     # multiplicative bl_cov is added as log(bl_cov).
     rbase <- exp(lrbase + log(bl_cov) + etalrbase)
-    sl_indiv <- (sl + etasl) * sl_cov
+    sl_indiv <- (slope_progression + etaslope_progression) * sl_cov
 
     # 4. Richards three-parameter logistic mean on the bounded 0-1 ADAS-Cog/70
     # scale. The source equations live in the .mod $PRED block:

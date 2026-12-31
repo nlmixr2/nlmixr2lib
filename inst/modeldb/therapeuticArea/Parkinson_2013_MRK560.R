@@ -31,9 +31,7 @@ Parkinson_2013_MRK560 <- function() {
     "leci_insol",
     "leci_sol",
     "lpslope_insol",
-
-    "lpslope_sol",
-    "lsl"
+    "lpslope_sol"
   )
   units <- list(time = "h", dosing = "umol/kg", concentration = "umol/L")
 
@@ -139,7 +137,7 @@ Parkinson_2013_MRK560 <- function() {
     lrbase_sol <- log(57.1) ; label("Soluble Abeta40 baseline (young-animal floor) (pg/mg)")  # Table 5 Baseline, soluble = 57.1 pg/mg
     lkout_sol <- fixed(log(1.1)) ; label("Soluble Abeta40 loss rate constant, kout,sol (1/h)")  # Table 5 Kout,soluble = 1.1 1/h FIXED (Barten 2005, t1/2 = 38 min)
     limax <- log(0.86) ; label("Maximum relative inhibition of soluble Abeta40 production, Imax (fraction)")  # Table 5 Imax = 0.86
-    lsl <- log(514) ; label("Slope of the Abeta40-level vs IC50 relationship, SL, Eq. 8 (unitless)")  # Table 5 IC50 slope (X) = 514
+    lslope_ic50_abeta40 <- log(514) ; label("Slope of the Abeta40-level vs IC50 relationship, SL, Eq. 8 (unitless)")  # Table 5 IC50 slope (X) = 514
 
     # ------------------------------------------------------------------
     # Insoluble Abeta40 (model C, Table 5). Slowly-turning-over pool
@@ -198,7 +196,7 @@ Parkinson_2013_MRK560 <- function() {
     rbase_sol <- exp(lrbase_sol)
     kout_sol <- exp(lkout_sol)
     imax <- exp(limax)
-    sl <- exp(lsl)
+    slope_ic50_abeta40 <- exp(lslope_ic50_abeta40)
 
     emax_insol <- exp(lemax_insol)
     eci_insol <- exp(leci_insol)
@@ -215,7 +213,7 @@ Parkinson_2013_MRK560 <- function() {
     # kin,sol = AP * kout,sol (Eq. 5); IC50 = AP / SL (Eq. 8); model C
     # relative inhibition of production (Eq. 7).
     kin_sol <- ap * kout_sol
-    ic50 <- ap / sl
+    ic50 <- ap / slope_ic50_abeta40
     inhib <- imax * cbr / (ic50 + cbr)
 
     # Age-dependent soluble->insoluble scaling (Eq. 11, reconstructed from

@@ -29,7 +29,7 @@ Jung_2023_HL2351 <- function() {
   vignette <- "Jung_2023_fractal_kinetics"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
 
-  paper_specific_parameters <- c("lc_il1r_t", "lk_recycling_fcrn", "lkss2", "lkup", "lk_depot_abs_site")
+  paper_specific_parameters <- c("lc_il1r_t", "lk_recycling_fcrn", "lk_depot_abs_site")
 
   compartmentData <- list(
     depot = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -94,7 +94,7 @@ Jung_2023_HL2351 <- function() {
     lq        <- log(0.0304478) ; label("Apparent inter-compartmental clearance (L/h)")                    # Code S9 $THETA 9 (0,0.0304478); Table S4 fractal Q = 0.0304 (RSE 38.1%)
     la_kss1   <- log(426.482)   ; label("Drug-FcRn QSS dissociation constant at the absorption site (nmol)")    # Code S9 $THETA 2 (0,426.482) "KSS1"; Table S4 fractal Kss1 = 426 (RSE 129%)
     la_fcrn_t <- log(685.457)   ; label("Total active amount of FcRn at the absorption site (nmol)")            # Code S9 $THETA 3 (0,685.457) "FcRn"; Table S4 fractal FcRn = 685 (RSE 72.7%)
-    lkss2     <- log(11.595)    ; label("Drug-IL1R QSS dissociation constant in central (nmol/L)")              # Code S9 $THETA 13 (0,11.595) "KSS2"; Table S4 fractal Kss2 = 11.6 (RSE 63.9%)
+    lkss_il1r     <- log(11.595)    ; label("Drug-IL1R QSS dissociation constant in central (nmol/L)")              # Code S9 $THETA 13 (0,11.595) "KSS2"; Table S4 fractal Kss2 = 11.6 (RSE 63.9%)
     lc_il1r_t <- log(1.58768)   ; label("Total active concentration of IL1R in central (nmol/L)")               # Code S9 $THETA 12 (0,1.58768) "Rtot"; Table S4 fractal Rtot = 1.59 (RSE 87.5%)
     ltlag     <- log(0.286036)  ; label("Subcutaneous absorption lag time (h)")                                 # Code S9 $THETA 17 (0,0.286036) "Alag"; Table S4 fractal Alag = 0.286 (RSE 32.3%)
 
@@ -140,7 +140,7 @@ Jung_2023_HL2351 <- function() {
     kint     <- exp(lkint)
     a_kss1   <- exp(la_kss1)
     a_fcrn_t <- exp(la_fcrn_t)
-    kss2     <- exp(lkss2)
+    kss_il1r     <- exp(lkss_il1r)
     c_il1r_t <- exp(lc_il1r_t)
 
     # 2. Micro-constants. Code S9 $PK: Kel = CL/V3, Kpt = Q/V3, Ktp = Q/V4.
@@ -170,8 +170,8 @@ Jung_2023_HL2351 <- function() {
     #        Ct = A(3)/V3; D = Ct - Rtot - KSS2;
     #        CP = 0.5*(D + SQRT(D^2 + 4*KSS2*Ct)).
     Cc_total  <- central / vc
-    dcen   <- Cc_total - c_il1r_t - kss2
-    Cc_unbound <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss2 * Cc_total))
+    dcen   <- Cc_total - c_il1r_t - kss_il1r
+    Cc_unbound <- 0.5 * (dcen + sqrt(dcen * dcen + 4 * kss_il1r * Cc_total))
 
     # 5. ODE system. Code S9 $MODEL declares the compartments in the order
     #    1 DEPOT (DEFDOSE), 2 ABS, 3 CENTRAL, 4 PERIPH, reproduced here.
@@ -186,7 +186,7 @@ Jung_2023_HL2351 <- function() {
       kup * Cc_unbound * vc
     d/dt(central)     <-  kf * a_unbound + k_recycling_fcrn * a_fcrn_d + kpc * peripheral1 -
       (kel + kcp) * Cc_unbound * vc -
-      kint * c_il1r_t * Cc_unbound * vc / (kss2 + Cc_unbound) -
+      kint * c_il1r_t * Cc_unbound * vc / (kss_il1r + Cc_unbound) -
       kup * Cc_unbound * vc
     d/dt(peripheral1) <-  kcp * Cc_unbound * vc - kpc * peripheral1
 

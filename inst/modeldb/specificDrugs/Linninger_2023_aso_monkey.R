@@ -41,13 +41,13 @@ Linninger_2023_aso_monkey <- function() {
     "f_brain_amount_cerebellum",
     "f_brain_amount_hippocampus",
     "f_brain_amount_pons",
-    "u12",
-    "u13",
-    "u15",
-    "u25",
-    "u34",
-    "u45",
-    "u56",
+    "mass_transfer_csf_spinal_spinal_cord",
+    "mass_transfer_csf_spinal_csf_cranial",
+    "mass_transfer_csf_spinal_blood",
+    "mass_transfer_spinal_cord_blood",
+    "mass_transfer_csf_cranial_brain",
+    "mass_transfer_brain_blood",
+    "mass_transfer_blood_peripheral",
     "x_inj"
   )
 
@@ -309,13 +309,13 @@ Linninger_2023_aso_monkey <- function() {
 
     # Mass-transfer coefficients (Table S1, calibrated). A34 = A45 = A56 = 1 cm2
     # (Table S1 footnote g: area lumped into U).
-    u12 <- 1e-5; label("Mass-transfer coefficient spinal CSF to spinal tissue, U12 (cm/min)") # Table S1 U12 = 10-5 cm/min
-    u13 <- 1; label("Mass-transfer coefficient spinal CSF to cranial CSF, U13 (cm/min)") # Table S1 U13 = 1 cm/min
-    u15 <- 8e-4; label("Mass-transfer coefficient spinal CSF to blood, U15 (cm/min)") # Table S1 U15 = 8x10-4 cm/min
-    u25 <- 1e-9; label("Mass-transfer coefficient spinal tissue to blood, U25 (cm/min)") # Table S1 U25 = 10-9 cm/min
-    u34 <- 0.01; label("Mass-transfer coefficient cranial CSF to brain, U34 (cm/min)") # Table S1 U34 = 0.01 cm/min
-    u45 <- 1e-5; label("Mass-transfer coefficient brain to blood, U45 (cm/min)") # Table S1 U45 = 10-5 cm/min
-    u56 <- 0.5; label("Mass-transfer coefficient blood to peripheral, U56 (cm/min)") # Table S1 U56 = 0.5 cm/min
+    mass_transfer_csf_spinal_spinal_cord <- 1e-5; label("Mass-transfer coefficient spinal CSF to spinal tissue, U12 (cm/min)") # Table S1 U12 = 10-5 cm/min
+    mass_transfer_csf_spinal_csf_cranial <- 1; label("Mass-transfer coefficient spinal CSF to cranial CSF, U13 (cm/min)") # Table S1 U13 = 1 cm/min
+    mass_transfer_csf_spinal_blood <- 8e-4; label("Mass-transfer coefficient spinal CSF to blood, U15 (cm/min)") # Table S1 U15 = 8x10-4 cm/min
+    mass_transfer_spinal_cord_blood <- 1e-9; label("Mass-transfer coefficient spinal tissue to blood, U25 (cm/min)") # Table S1 U25 = 10-9 cm/min
+    mass_transfer_csf_cranial_brain <- 0.01; label("Mass-transfer coefficient cranial CSF to brain, U34 (cm/min)") # Table S1 U34 = 0.01 cm/min
+    mass_transfer_brain_blood <- 1e-5; label("Mass-transfer coefficient brain to blood, U45 (cm/min)") # Table S1 U45 = 10-5 cm/min
+    mass_transfer_blood_peripheral <- 0.5; label("Mass-transfer coefficient blood to peripheral, U56 (cm/min)") # Table S1 U56 = 0.5 cm/min
 
     # Stickiness (trapping) constants (Table S1, calibrated; 0 <= beta <= 1)
     stickiness_csf_spinal_spinal_cord <- 0.004; label("Stickiness constant spinal CSF / spinal tissue, beta12 (unitless)") # Table S1 beta12 = 0.004
@@ -366,9 +366,9 @@ Linninger_2023_aso_monkey <- function() {
     vcell_csf <- v_csf_spinal / ncell
     vcell_sc <- v_spinal_cord / ncell
     # Per-cell exchange conductances (mL/min): each cell owns 1/N of the area
-    g12 <- u12 * a12 / ncell
-    g15 <- u15 * a15 / ncell
-    g25 <- u25 * a25 / ncell
+    g12 <- mass_transfer_csf_spinal_spinal_cord * a12 / ncell
+    g15 <- mass_transfer_csf_spinal_blood * a15 / ncell
+    g25 <- mass_transfer_spinal_cord_blood * a25 / ncell
     gdisp <- dispersion_csf * area_csf / dx
 
     # Lumped-compartment concentrations (mg/mL)
@@ -789,7 +789,7 @@ Linninger_2023_aso_monkey <- function() {
     c_sc99 <- spinal_cord_slab99 / vcell_sc
     c_sc100 <- spinal_cord_slab100 / vcell_sc
     # Cervical cell to cranial CSF exchange (m13, Eq. 4)
-    m13 <- u13 * a13 * (c_csf100 - cbrain_csf)
+    m13 <- mass_transfer_csf_spinal_csf_cranial * a13 * (c_csf100 - cbrain_csf)
 
     # Spinal CSF (Eq. 1): upwind advection, dispersion, first-order loss,
     # exchange with spinal tissue (m12) and blood (m15); the cervical cell
@@ -1040,9 +1040,9 @@ Linninger_2023_aso_monkey <- function() {
     sum_sc <- sum_sc + c_sc96 + c_sc97 + c_sc98 + c_sc99 + c_sc100
     m15 <- g15 * (sum_csf - ncell * stickiness_csf_spinal_blood * cblood)
     m25 <- g25 * (sum_sc - ncell * stickiness_spinal_cord_blood * cblood)
-    m34 <- u34 * (cbrain_csf - stickiness_csf_cranial_brain * cbrain)
-    m45 <- u45 * (stickiness_brain_blood * cbrain - cblood)
-    m56 <- u56 * (cblood - stickiness_blood_peripheral * cperiph)
+    m34 <- mass_transfer_csf_cranial_brain * (cbrain_csf - stickiness_csf_cranial_brain * cbrain)
+    m45 <- mass_transfer_brain_blood * (stickiness_brain_blood * cbrain - cblood)
+    m56 <- mass_transfer_blood_peripheral * (cblood - stickiness_blood_peripheral * cperiph)
 
     d/dt(depot) <- -rdrug
     d/dt(infusate_volume) <- -qinf

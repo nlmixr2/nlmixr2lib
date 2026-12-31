@@ -310,7 +310,7 @@ h2b_peak <- max(uptake(ui[["MDA-MB-468_H2B (parental)"]], 1000, 8)$cint)
 # The Fig 7 MDR1 comparator (kEF 1.65e-6, kFE 0.101, kFB 0.014; Fig 7B-D) shares
 # the parental structure, so it is the H2B model with those rate constants.
 mdr7 <- ui[["MDA-MB-468_H2B (parental)"]] |>
-  rxode2::ini(lkef = log(1.65e-6), lk_intracellular_unbound_conc_dox = log(0.101), lkon_dna = log(0.014))
+  rxode2::ini(lk_conc_dox_intracellular_unbound = log(1.65e-6), lk_intracellular_unbound_conc_dox = log(0.101), lkon_dna = log(0.014))
 mdr7_peak <- max(uptake(mdr7, 1000, 8)$cint)
 tibble::tibble(
   Line = c("MDA-MB-468_H2B (parental)", "MDA-MB-468_MDR1 (Fig 7)"),

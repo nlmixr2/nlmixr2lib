@@ -64,10 +64,10 @@ Righetti_2025_asyn_lipidic_qsp <- function() {
     "kmax_iip",
     "kmax_iistar",
     "kmaxi",
-    "ms",
+    "lipids_per_vesicle",
     "seed_len",
     "seed_mass",
-    "y",
+    "monomers_per_vesicle_binding",
     "k_nucleation_homogeneous",
     "monomer0",
     "monomers_per_nucleus",
@@ -201,14 +201,14 @@ Righetti_2025_asyn_lipidic_qsp <- function() {
     # --- Fibril elongation -----------------------------------------------
     k_elongation_fibpure <- fixed(0); label("Pure fibril elongation rate constant (1/(uM*h))") # main_aSyn_agg_model.m 'kl1_lip = 0': pure fibril elongation off (lipidic aggregation in isolation)
     k_elongation_fiblip <- fixed(7.92); label("Lipidic fibril elongation rate constant (1/(uM*h))") # Table 2(c) 'kl2' = 7.92 uM^-1 h^-1 (lipidic fibril elongation; literature ref 36)
-    y <- fixed(457.5); label("Monomers added per fibril end on vesicle binding (unitless)") # Table 2(c) 'y' = 457.5 (monomers added per fibril end upon vesicle binding)
+    monomers_per_vesicle_binding <- fixed(457.5); label("Monomers added per fibril end on vesicle binding (unitless)") # Table 2(c) 'y' = 457.5 (monomers added per fibril end upon vesicle binding)
 
     # --- Monomer-vesicle and vesicle-fibril interactions -----------------
     kon <- fixed(75.24); label("Vesicle-fibril binding rate constant (1/(uM*h))") # Table 2(c) 'kon' = 7.52e01 uM^-1 h^-1 (= 9.5 * kl2; vesicle-fibril binding)
     kd <- fixed(3.8e-01); label("Monomer-vesicle dissociation constant (uM)") # Table 2(c) 'KD' = 3.8e-01 uM (monomer-vesicle dissociation constant; literature ref 32)
     kbind_off <- fixed(1.63e-03); label("Backward monomer-vesicle binding rate constant (1/h)") # Table 2(c) 'k-' = 1.63e-03 1/h (backward monomer-vesicle binding)
     lipids_per_monomer <- fixed(30); label("Lipids bound per monomer (unitless)") # Table 2(c) 'gamma' = 3e01 (lipids bound per monomer; literature ref 32)
-    ms <- fixed(6000); label("Average lipid count per vesicle (unitless)") # Table 2(c) 'Ms' = 6e03 (average lipid count per vesicle; literature ref 32)
+    lipids_per_vesicle <- fixed(6000); label("Average lipid count per vesicle (unitless)") # Table 2(c) 'Ms' = 6e03 (average lipid count per vesicle; literature ref 32)
 
     # --- Experimental initial conditions (set per simulation) ------------
     monomer0 <- fixed(50); label("Initial free monomer concentration (uM)") # initial monomer concentration m_tot (uM); Fig 2-III / Fig 4 fix it at 50 uM
@@ -235,7 +235,7 @@ Righetti_2025_asyn_lipidic_qsp <- function() {
 
     # Vesicle-mediated (lipidic) fibril elongation flux core (Methods eq. 4,
     # from Dear et al.). Multiplied by kon*vesCoat / y*kon*vesCoat below.
-    elong <- k_elongation_fiblip * monomer * fibLip / (k_elongation_fiblip * monomer + y * kon * vesCoat)
+    elong <- k_elongation_fiblip * monomer * fibLip / (k_elongation_fiblip * monomer + monomers_per_vesicle_binding * kon * vesCoat)
 
     # Free monomer (dm/dt): homogeneous + heterogeneous primary nucleation,
     # three secondary nucleation channels, oligomer dissociation, net
@@ -247,9 +247,9 @@ Righetti_2025_asyn_lipidic_qsp <- function() {
       monomers_per_nucleus * kmax_iil * hillS * massLipTilde -
       monomers_per_nucleus * kmax_iistar * hillS * massNew +
       monomers_per_nucleus * k_oliga_monomer * oligA +
-      ms / lipids_per_monomer * (-kbind_on * monomer * ves_unbound + kbind_off * vesCoat) -
+      lipids_per_vesicle / lipids_per_monomer * (-kbind_on * monomer * ves_unbound + kbind_off * vesCoat) -
       k_elongation_fibpure * monomer * fibPure -
-      y * kon * vesCoat * elong
+      monomers_per_vesicle_binding * kon * vesCoat * elong
 
     # Type-A oligomers (dA/dt): formed by all nucleation channels, lost by
     # conversion to type-B (kc1) and dissociation (kd).
@@ -276,7 +276,7 @@ Righetti_2025_asyn_lipidic_qsp <- function() {
 
     # Lipidic fibrils, number (dFl/dt) and mass (dMF,l/dt).
     d/dt(fibLip) <- k_oligb_fibril * oligB - k_elongation_fibpure * monomer * fibNew
-    d/dt(massLip) <- monomers_per_nucleus * k_oligb_fibril * oligB - k_elongation_fibpure * monomer * massNew + y * kon * vesCoat * elong
+    d/dt(massLip) <- monomers_per_nucleus * k_oligb_fibril * oligB - k_elongation_fibpure * monomer * massNew + monomers_per_vesicle_binding * kon * vesCoat * elong
 
     # Lipid vesicles: fibril-bound (dVF,b/dt), free (dVf/dt), monomer-coated
     # (dVb/dt). Monomer-coated vesicles form from free vesicles binding
@@ -289,7 +289,7 @@ Righetti_2025_asyn_lipidic_qsp <- function() {
     monomer(0) <- monomer0
     massPure(0) <- seed_mass
     fibPure(0) <- seed_mass / seed_len
-    ves_unbound(0) <- dmps0 / ms
+    ves_unbound(0) <- dmps0 / lipids_per_vesicle
 
     # Derived outputs. Fibril totals subtract the double-counted newly
     # generated fibrils (Methods: MF,TOT = MF,p + MF,l - MF*).
@@ -297,8 +297,8 @@ Righetti_2025_asyn_lipidic_qsp <- function() {
     fib_num_total <- fibPure + fibLip - fibNew # F,TOT total fibril number (uM)
     olig_mass_total <- monomers_per_nucleus * (oligA + oligB) # MO,TOT total oligomer mass (uM)
     pureFibMass <- massPure # MF,p pure fibril mass (uM)
-    mb <- ms / lipids_per_monomer * vesCoat # vesicle-bound monomer (uM)
-    mFb <- ms / lipids_per_monomer * ves_bound # fibril-bound vesicle-coating monomer (uM)
+    mb <- lipids_per_vesicle / lipids_per_monomer * vesCoat # vesicle-bound monomer (uM)
+    mFb <- lipids_per_vesicle / lipids_per_monomer * ves_bound # fibril-bound vesicle-coating monomer (uM)
     # Conservation laws (should hold constant): monomer and vesicle totals.
     monomer_total_check <- monomer + mb + mFb + monomers_per_nucleus * (oligA + oligB) + mass_fib_total
     ves_total_check <- ves_unbound + vesCoat + ves_bound

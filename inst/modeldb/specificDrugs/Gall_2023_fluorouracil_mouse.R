@@ -52,7 +52,6 @@ Gall_2023_fluorouracil_mouse <- function() {
     "citr"
   )
   paper_specific_parameters <- c(
-    "gam",
     "scale_dose_central",
     "kfluorouridine_monophosphate",
     "kfluorouridine_diphosphate",
@@ -78,7 +77,11 @@ Gall_2023_fluorouracil_mouse <- function() {
     "k_pidd1",
     "zss_sesn2",
     "k_sesn2",
-    "kdetach_apo"
+    "kdetach_apo",
+    "pow_crypt_villus_crowding",
+    "n_stem_ss",
+    "n_proliferative_ss",
+    "n_nonproliferative_ss"
   )
 
   units <- list(
@@ -193,15 +196,15 @@ Gall_2023_fluorouracil_mouse <- function() {
     label("Proliferative-cell proliferation rate lambda_P (1/h)") # Table 1: ln(2)/12, literature value [9]
     kdetach_apo <- fixed(1 / 12)
     label("Apoptotic-cell detachment rate tau_Apo (1/h)") # Table 1: 1/12, literature value [55]
-    gam <- 3.41394
+    gain_feedback_villus <- 3.41394
     label("Villus-to-crypt proliferation feedback strength gamma (unitless)") # Table 1: 3.41 +/- 0.0793
-    mm <- 1.468566
+    pow_crypt_villus_crowding <- 1.468566
     label("Crypt-to-villus migration shape coefficient m (unitless)") # Table 1: 1.469 +/- 0.0418
-    sss <- fixed(2)
+    n_stem_ss <- fixed(2)
     label("Steady-state stem-cell number s_ss (cells)") # Table 1: 2, literature value [8]
-    pss <- fixed(18.3)
+    n_proliferative_ss <- fixed(18.3)
     label("Steady-state proliferative-progenitor number p_ss (cells)") # Table 1: 18.3, direct data estimate (Ki67+ minus s_ss)
-    dss <- fixed(5.3)
+    n_nonproliferative_ss <- fixed(5.3)
     label("Steady-state non-proliferative crypt-cell number d_ss (cells)") # Table 1: 5.3, direct data estimate (crypt minus p_ss minus s_ss)
     vss <- 106
     label("Steady-state villus-cell number v_ss (cells)") # Table 1: 106 +/- 15.1
@@ -278,9 +281,9 @@ Gall_2023_fluorouracil_mouse <- function() {
     # --- Steady-state-derived epithelial transfer and shedding rates
     # (Gall 2023 Table 1 'Steady-state estimation' rows). ----------------
     delta_sp <- kgrow_stem
-    delta_pd <- kgrow_proliferative * (1 + gam / 2) + delta_sp * sss / pss
-    delta_dv <- delta_pd * pss / dss
-    tau_v <- delta_dv * dss / vss
+    delta_pd <- kgrow_proliferative * (1 + gain_feedback_villus / 2) + delta_sp * n_stem_ss / n_proliferative_ss
+    delta_dv <- delta_pd * n_proliferative_ss / n_nonproliferative_ss
+    tau_v <- delta_dv * n_nonproliferative_ss / vss
     clcitru <- kcitru * vss^2 / citss
 
     # --- 5-FU plasma PK and intracellular metabolism (Eqs S1-S7). The
@@ -305,10 +308,10 @@ Gall_2023_fluorouracil_mouse <- function() {
     kill <- kkill_fdutp * emax_fdutp + kkill * emax_fluorouridine_triphosphate
 
     # --- Epithelial cell dynamics (Eqs S10-S18). ------------------------
-    feedback <- gam * vss / (vss + villus)
-    migration <- ((stem + prolif) / (sss + pss))^mm
-    d/dt(stem) <- kgrow_stem * stem * (1 - arrest - kill) - delta_sp * stem * stem / sss
-    d/dt(prolif) <- delta_sp * stem * stem / sss +
+    feedback <- gain_feedback_villus * vss / (vss + villus)
+    migration <- ((stem + prolif) / (n_stem_ss + n_proliferative_ss))^pow_crypt_villus_crowding
+    d/dt(stem) <- kgrow_stem * stem * (1 - arrest - kill) - delta_sp * stem * stem / n_stem_ss
+    d/dt(prolif) <- delta_sp * stem * stem / n_stem_ss +
       kgrow_proliferative * prolif * (1 + feedback - arrest - kill) - delta_pd * prolif
     d/dt(nonprolif) <- delta_pd * prolif - delta_dv * nonprolif * migration
     d/dt(villus) <- delta_dv * nonprolif * migration - tau_v * villus
@@ -321,9 +324,9 @@ Gall_2023_fluorouracil_mouse <- function() {
     # --- Plasma citrulline (Eq S21). ------------------------------------
     d/dt(citr) <- kcitru * villus^2 - clcitru * citr
 
-    stem(0) <- sss
-    prolif(0) <- pss
-    nonprolif(0) <- dss
+    stem(0) <- n_stem_ss
+    prolif(0) <- n_proliferative_ss
+    nonprolif(0) <- n_nonproliferative_ss
     villus(0) <- vss
     citr(0) <- citss
 

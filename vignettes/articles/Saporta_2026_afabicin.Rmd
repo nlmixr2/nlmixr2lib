@@ -146,9 +146,9 @@ knitr::kable(ini_tab, caption = "ini() values. Log-scale entries back-transform 
 | F33591 | 0.437 | `finoc_atcc33591` |
 | Ncirc,T0 | 6.23 log10 N/mL (fixed) | `lcirc0` |
 | MTT | 37.7 h (fixed) | `lmtt` |
-| Namp, NT0, NSW | 44.2, 50.5 h, 28.2 h (fixed) | `lnamp`, `lnt0`, `lnsw` |
+| Namp, NT0, NSW | 44.2, 50.5 h, 28.2 h (fixed) | `lamplitude_neutrophil_surge`, `ltime_peak_neutrophil_surge`, `lwidth_neutrophil_surge` |
 | kphag,max = kdig | 0.963 /h | `lkn_max` |
-| P/N50 | 114 CFU/N | `lpn50` |
+| P/N50 | 114 CFU/N | `lic50_phagocytosed_per_neutrophil` |
 | H | 0.475 | `lhill_pn` |
 | Emax vitro | 2.99 /h | `lemax` |
 | RatioEmax | 0.0796 | `lratio_emax_thigh` |
@@ -157,7 +157,7 @@ knitr::kable(ini_tab, caption = "ini() values. Log-scale entries back-transform 
 | Hill | 0.515 | `lhill` |
 | kon | 0.556 mL/(ug h) | `lkon` |
 | koff | 0.0139 /h (fixed) | `lkoff` |
-| AS50 | 0.784 | `lar50` |
+| AS50 | 0.784 | `lec50_adaptive_resistance` |
 | Feedback exponent | 0.149 | `lpow_feedback` (Supplementary text 1) |
 | fu | 0.02 | `fu` (Saporta 2024) |
 

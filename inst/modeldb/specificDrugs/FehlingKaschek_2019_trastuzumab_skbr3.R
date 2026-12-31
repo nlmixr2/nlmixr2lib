@@ -27,8 +27,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     "nita_f"
   )
   paper_specific_parameters <- c(
-    "koff_trastuzumab",
-    "nf0",
+    "f_receptor_flat_membrane",
     "scale_fluorescence",
     "drug_start_min",
     "drug_stop_min",
@@ -171,7 +170,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     koff      <- 6.8e-4;       label("Affibody dissociation rate (1/min)")                  # Table 3 Model B (6.8e-4 /min)
     kint_R_T  <- 49;           label("Internalization rate of trastuzumab-bound HER2 on ruffled membrane; only lower bound identifiable (1/min)") # Table 3 Model B
     kint_F_T  <- 0.0126;       label("Internalization rate of trastuzumab-bound HER2 on flat membrane (1/min)") # Table 3 Model B
-    nf0       <- 0.62;         label("Initial fraction of receptors in flat membrane regions; NF(0) (unitless)") # Table 3 Model B
+    f_receptor_flat_membrane       <- 0.62;         label("Initial fraction of receptors in flat membrane regions; NF(0) (unitless)") # Table 3 Model B
     scale_fluorescence        <- 535;          label("Observation scaling factor sc; arbitrary QD-fluorescence units per fractional receptor (unitless)") # Table 3 Model B
 
     # Experimental-design switches: when the drug and Affibody bath are
@@ -188,7 +187,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
   model({
     # Region populations sum to 1 by normalization (Results: "the freedom of
     # scale is used to fix NR(t=0) + NF(t=0) to one").
-    nr0 <- 1 - nf0
+    nr0 <- 1 - f_receptor_flat_membrane
 
     # Time-gated availability of trastuzumab and Affibody bath. The paper
     # implements these as boolean switches (Results, recycling model
@@ -242,7 +241,7 @@ FehlingKaschek_2019_trastuzumab_skbr3 <- function() {
     # drug or Affibody (Methods: pre-experiment serum starvation), so all
     # receptors are unbound on the membrane.
     nm_r(0)   <- nr0
-    nm_f(0)   <- nf0
+    nm_f(0)   <- f_receptor_flat_membrane
     nmt_r(0)  <- 0
     nmt_f(0)  <- 0
     nma_r(0)  <- 0

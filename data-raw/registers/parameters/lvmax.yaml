@@ -28,5 +28,41 @@ former_names:
   now: lvmax_sglt2
   models: 1
   step: numbered-series
+- name: ljmax
+  now: lvmax_fcrn_recycling
+  models: 1
+  step: short-names
+- name: ltmg
+  now: lvmax_glucose_reabsorption
+  models: 1
+  step: short-names
+- name: lvm18
+  now: lvmax_dephosphorylation_rkip
+  models: 1
+  step: short-names
+- name: lvm20
+  now: lvmax_dephosphorylation_raf
+  models: 1
+  step: short-names
+- name: lvm22
+  now: lvmax_dephosphorylation_mek
+  models: 1
+  step: short-names
+- name: lvm24
+  now: lvmax_dephosphorylation_erk
+  models: 1
+  step: short-names
+- name: lvm31
+  now: lvmax_reactivation_raf
+  models: 1
+  step: short-names
+- name: lvmr
+  now: lvmax_reabsorption
+  models: 1
+  step: short-names
+- name: lvms
+  now: lvmax_secretion
+  models: 1
+  step: short-names
 gloss: canonical log-transformed Michaelis-Menten Vmax
 section: Log-transformed structural PK parameters

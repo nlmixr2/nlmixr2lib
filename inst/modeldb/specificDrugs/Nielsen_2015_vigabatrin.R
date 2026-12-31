@@ -192,7 +192,7 @@ Nielsen_2015_vigabatrin <- function() {
 
   paper_specific_compartments <- c("seizure_count")
 
-  paper_specific_parameters <- c("astime", "lktime", "laquad", "lblin", "lsd_rbase")
+  paper_specific_parameters <- c("astime", "lktime", "laquad", "lcoef_drug_effect_linear", "lsd_rbase")
 
   ini({
     # ------------------------------------------------------------------
@@ -270,7 +270,7 @@ Nielsen_2015_vigabatrin <- function() {
     label("Log quadratic coefficient of the drug-effect polynomial in (dosenorm/3000) (unitless)")
     # Table 3 'LN a' = -1.2900 (SE 0.2280); exp(-1.29) = 0.2753
 
-    lblin <- -0.1220
+    lcoef_drug_effect_linear <- -0.1220
     label("Log linear coefficient of the drug-effect polynomial in (dosenorm/3000) (unitless)")
     # Table 3 'LN b' = -0.1220 (SE 0.1180); exp(-0.122) = 0.8851
 
@@ -323,7 +323,7 @@ Nielsen_2015_vigabatrin <- function() {
     etaastime ~ 4.0068284
     # Table 3 'LN v - AS' = 0.6940 (SE 0.2130); SD = exp(0.694) = 2.0017, var = exp(2*0.694)
 
-    etalblin ~ 0.7603321
+    etalcoef_drug_effect_linear ~ 0.7603321
     # Table 3 'LN v - b' = -0.1370 (SE 0.0699); SD = exp(-0.137) = 0.8720, var = exp(2*-0.137)
   })
 
@@ -381,8 +381,8 @@ Nielsen_2015_vigabatrin <- function() {
     dosenorm <- DOSE_VGB_MGD * (WT / 60)^cov_wt_dosenorm
     dscaled <- dosenorm / 3000
     aquad <- exp(laquad)
-    blin <- exp(lblin + etalblin)
-    fdrug <- exp(aquad * dscaled^2 - blin * dscaled)
+    coef_drug_effect_linear <- exp(lcoef_drug_effect_linear + etalcoef_drug_effect_linear)
+    fdrug <- exp(aquad * dscaled^2 - coef_drug_effect_linear * dscaled)
 
     # -- Mean seizure rate and overdispersion (Equations 1, 10a) -------
     lambda <- rbase * ftime * fdrug

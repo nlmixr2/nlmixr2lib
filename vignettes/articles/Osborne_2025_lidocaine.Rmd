@@ -85,7 +85,7 @@ more digits, the code value is used.
 | `lvc_aag` | 3.5 L/70 kg, held constant | Table 2 V_AAG |
 | `lthalf_stim` | 34.64 h | Table 2 t1/2 |
 | `lslope_stim` | 11.9 | Code 1 `POPSLOPE`; Table 2 Slope 12 |
-| `lkaag` (KD) | 2.98 umol/L | Table 2 KD |
+| `lkd_aag` (KD) | 2.98 umol/L | Table 2 KD |
 | `ltm50_kin_aag`, `lhill_kin_aag` | 32 weeks, 8.94; held constant | Code 1 `POPPMA50`, `POPHILL` |
 | `le0` | 10 cm, held constant | Table 3 E0 |
 | `lec50` | 0.206 mg/L, held constant | Code 2 `POP_C50`; Table 3 C50 0.21 |

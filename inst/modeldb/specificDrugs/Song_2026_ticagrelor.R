@@ -74,11 +74,7 @@ Song_2026_ticagrelor <- function() {
   # between-subject variability on that rate.
   paper_specific_etas <- c("etalvmax", "etalvmax_v1", "etalvmax_v5")
 
-  paper_specific_parameters <- c(
-    "labsmax",
-    "lam50",
-    "ltad50_ka"
-  )
+  paper_specific_parameters <- c("labsmax", "ltad50_ka")
 
   compartmentData <- list(
     depot = list(
@@ -130,7 +126,7 @@ Song_2026_ticagrelor <- function() {
     # ---- Dissolution and bioavailability (Eqs 3-4, Table 5) --------------
     lfdepot <- log(0.268); label("Oral bioavailability Fabs (fraction)") # Table 5 Fabs = 0.268
     ltlag <- log(0.0594); label("Lag time before tablet dissolution Tlag (h)") # Table 5 Tlag = 0.0594 h
-    lam50 <- log(0.0351); label("Undissolved-drug amount at half-maximal in vivo dissolution rate, as a fraction of the bioavailable pool AM50 (fraction)") # Table 5 AM50 = 0.0351
+    lkm_dissolution <- log(0.0351); label("Undissolved-drug amount at half-maximal in vivo dissolution rate, as a fraction of the bioavailable pool AM50 (fraction)") # Table 5 AM50 = 0.0351
 
     # In vivo maximum dissolution rate, one fitted value per validation
     # formulation (Table 5). V3 (medium) is the reference.
@@ -159,7 +155,7 @@ Song_2026_ticagrelor <- function() {
     etalvp ~ 0.535824 # Table 5 Vp BSV 0.732 -> 0.732^2
     etalfdepot ~ 0.053824 # Table 5 Fabs BSV 0.232 -> 0.232^2
     etaltlag ~ 0.172225 # Table 5 Tlag BSV 0.415 -> 0.415^2
-    etalam50 ~ 0.055696 # Table 5 AM50 BSV 0.236 -> 0.236^2
+    etalkm_dissolution ~ 0.055696 # Table 5 AM50 BSV 0.236 -> 0.236^2
     etalka ~ 0.6724 # Table 5 ka' BSV 0.82 -> 0.82^2
     etalabsmax ~ 0.014884 # Table 5 Absmax BSV 0.122 -> 0.122^2
     etaltad50_ka ~ 0.108241 # Table 5 Tget BSV 0.329 -> 0.329^2
@@ -185,7 +181,7 @@ Song_2026_ticagrelor <- function() {
     vp <- exp(lvp + etalvp)
     fabs <- exp(lfdepot + etalfdepot)
     tlag <- exp(ltlag + etaltlag)
-    am50 <- exp(lam50 + etalam50)
+    km_dissolution <- exp(lkm_dissolution + etalkm_dissolution)
 
     # Formulation-specific in vivo maximum dissolution rate; V3 (medium) is
     # the reference selected when both indicators are 0.
@@ -212,7 +208,7 @@ Song_2026_ticagrelor <- function() {
     # reproduces d(Xtablet)/dt = -Dose*Fabs*Vmax*Xtablet/(Dose*Fabs*AM50 + Xtablet).
     d0 <- fabs * DOSE_TICAGRELOR_MG
     rdiss <- 0
-    if (d0 > 0) rdiss <- vmax * depot / (am50 + depot / d0)
+    if (d0 > 0) rdiss <- vmax * depot / (km_dissolution + depot / d0)
 
     kel <- cl / vc
     k12 <- q / vc

@@ -48,7 +48,7 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     notes = "Forward projection, not a fit to patient data. Human PK scaled from the rat (Michalon_2025_cliramitug_rat) with exponents 1 on V1 and V2, 0.75 on Cl and 2/3 on Q (0.3 kg rat, 70 kg human). Cardiac interstitial volume, biodistribution coefficient and heart exchange clearance from Shah and Betts (2012, 2013). ATTR elimination rate at full occupancy from a 14-day ex vivo patient-myocardium phagocytosis assay; KD from surface plasmon resonance. Disease progression (ATTR formation and spontaneous elimination) fitted by least squares to published LVWT data from untreated ATTR-CM patients (Arvidsson 2015) and the patisiran APOLLO trial (Solomon 2018). Predictions were later compared without recalibration to the NI006-101 phase Ib imaging results (Figure 6)."
   )
 
-  paper_specific_parameters <- c("lkelmax", "lvwt_healthy", "lvwt0", "attr0")
+  paper_specific_parameters <- c("lkelmax", "lvwt_healthy", "attr0")
 
   ini({
     # ---- Serum PK (Table S1 / Table 1 'Human value scaled from rat') ----
@@ -70,7 +70,7 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     lkin <- log(0.43); label("LVWT growth rate from ATTR formation, kgrowth (mm/year)") # Table S1 / Table S2, growth rate 0.43 mm/year
     lkout <- log(0.053); label("Spontaneous ATTR (excess LVWT) elimination rate, kel (1/year)") # Table S1 / Table S2, 0.053 1/year
     lvwt_healthy <- fixed(8.5); label("LVWT in healthy individuals (mm)") # Table S2, baseline LVWT in healthy individuals 8.5 mm
-    lvwt0 <- fixed(16.6); label("Initial LVWT of the simulated ATTR-CM patient (mm)") # Results 'Determination of a safe starting dose', baseline LVWT 16.6 mm (Solomon 2018, Clay 2006)
+    rbase_lvwt <- fixed(16.6); label("Initial LVWT of the simulated ATTR-CM patient (mm)") # Results 'Determination of a safe starting dose', baseline LVWT 16.6 mm (Solomon 2018, Clay 2006)
     attr0 <- fixed(1.36); label("Initial antibody-accessible cardiac ATTR mass (g)") # Table S1, initial ATTR mass 1.36 g (1% of 136 g excess LV mass)
 
     # ---- Molecular weights (Data S1) ----
@@ -93,7 +93,7 @@ Michalon_2025_cliramitug_human_qsp <- function() {
     # LVWT above the healthy value is proportional to ATTR mass (main-text
     # equation: LVWT = 8.5 + ATTR mass * (16.6 - 8.5) / 1.36). g_per_mm is the
     # inverse slope, Table S1 'k = LVWT per ATTR mass' ~ 6 mm/g.
-    g_per_mm <- attr0 / (lvwt0 - lvwt_healthy)
+    g_per_mm <- attr0 / (rbase_lvwt - lvwt_healthy)
     # ATTR formation rate in g/day (Data S1 TTRkprod_mass, expressed as mass).
     kin_attr <- kin * g_per_mm
 

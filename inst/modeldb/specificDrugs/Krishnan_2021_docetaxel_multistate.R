@@ -43,7 +43,6 @@ Krishnan_2021_docetaxel_multistate <- function() {
     "lk_s_progression_s_second_line_nosecondline",
     "lk_s_progression_s_second_line_secondline",
     "lk_s_progression_s_death",
-    "lres",
     "lscale_s_stable_s_response",
     "lscale_s_stable_s_progression",
     "lshape_s_stable_s_response",
@@ -227,7 +226,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     # ---- Tumour growth inhibition model (Table 2; Equations 1-2) ----------
     lkgrow <- log(0.00576)
     label("Tumour growth rate constant kGROW (1/week)") # Table 2: kGROW = 0.00576 /week (RSE 37%)
-    lres <- log(0.0703)
+    lkdecay_drug_effect <- log(0.0703)
     label("Rate constant of resistance appearance LAMBDA (1/week)") # Table 2: LAMBDA = 0.0703 /week (RSE 26%)
     lkkill <- log(0.000809)
     label("Docetaxel cell-kill rate constant kSHR (1/(mg*week))") # Table 2: kSHR = 0.000809 (RSE 43%); Supplementary S3: EFF = KSHR * A(6), A(6) in mg
@@ -239,7 +238,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     # Table 2 reports IIV as CV%; omega^2 = log(1 + CV^2). The tumour-model VPC
     # (Figure S1) pins this reading, see the vignette.
     etalkgrow ~ log(1 + 1.26^2) # Table 2: IIV kGROW 126 CV% (RSE 15%)
-    etalres ~ log(1 + 0.46^2) # Table 2: IIV LAMBDA 46 CV% (RSE 18%)
+    etalkdecay_drug_effect ~ log(1 + 0.46^2) # Table 2: IIV LAMBDA 46 CV% (RSE 18%)
     etalkkill ~ log(1 + 0.48^2) # Table 2: IIV kSHR 48 CV% (RSE 16%)
     etalrbase_tumor_size ~ log(1 + 0.77^2) # Table 2: IIV IBASE 77 CV% (RSE 11%)
     etalkel ~ log(1 + 0.22^2) # Table 2: IIV KPD 22 CV% (RSE 19%)
@@ -284,7 +283,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     label("Gompertz-Makeham senescent-mortality level alpha at age 30 (1/year)") # Supplementary S3: ALPH = 1.65e-04
     gm_beta <- fixed(0.117)
     label("Gompertz-Makeham rate of ageing beta per year of age (1/year)") # Supplementary S3: BETA = 0.117
-    gm_c <- fixed(0.0007)
+    lam_haz_makeham <- fixed(0.0007)
     label("Gompertz-Makeham age-independent (Makeham) hazard c (1/year)") # Supplementary S3: CVALUE = 0.0007
     gm_gamma <- fixed(0.097)
     label("Gompertz-Makeham frailty variance gamma (unitless)") # Supplementary S3: GAMA = 0.097
@@ -293,7 +292,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
   model({
     # ---- Tumour growth inhibition (Equations 1-2; Supplementary S3) -------
     kgrow <- exp(lkgrow + etalkgrow)
-    res <- exp(lres + etalres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
     kkill <- exp(lkkill + etalkkill)
     rbase <- exp(lrbase_tumor_size + etalrbase_tumor_size)
     kel <- exp(lkel + etalkel)
@@ -322,7 +321,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     # the hazard is switched on after week 9 (control stream IF(T.LE.9)).
     gmX <- exp(gm_beta * (AGE - 30))
     gmY <- gm_alpha * gm_gamma / gm_beta
-    gmHazYear <- gm_c + gm_alpha * gmX / (1 + gmY * (gmX - 1))
+    gmHazYear <- lam_haz_makeham + gm_alpha * gmX / (1 + gmY * (gmX - 1))
     k_s_stable_s_death <- (t > 9) * gmHazYear / 52.1429
     k_s_response_s_death <- k_s_stable_s_death
 
@@ -347,7 +346,7 @@ Krishnan_2021_docetaxel_multistate <- function() {
     # K-PD docetaxel amount (mg) and tumour size (mm).
     d/dt(depot_kpd) <- -kel * depot_kpd
     d/dt(tumor_size) <- kgrow * tumor_size -
-      kkill * depot_kpd * exp(-res * t) * tumor_size
+      kkill * depot_kpd * exp(-kdecay_drug_effect * t) * tumor_size
     tumor_size(0) <- rbase
 
     # State-occupancy probabilities. For fitting, the source likelihood resets

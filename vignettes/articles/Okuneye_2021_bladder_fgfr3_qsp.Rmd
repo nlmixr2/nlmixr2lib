@@ -79,9 +79,9 @@ entry; the table collects the structural values in one place.
 | `kkill_ctl` (CTL-mediated death) | 1.1e-7 1/(cell*day) | Table 2, ref [19] |
 | `gammaT` (survival sensitivity) | 0.3018 | Table 2, best fit |
 | `kin_ctl`, `kgrow_ctl_max`, `ec50_tumor_ctl_prolif`, `kdeath_ctl_tumor`, `kdeath_ctl` | see file | Table 2, refs [18-24] |
-| `rhoP`, `rhoL`, `ratio_pdl1_upregulation`, `kyq` | see file | Table 2, refs [18-24] |
-| `muLA`, `kdeg_antipdl1`, `kd` (anti-PD-L1) | 2.66e-5, 0.3466, 0.1005 | Table 3 |
-| `tumor0`, `ctl0` (initial conditions) | 1e6, 3.2e5 cells | Section 3.3 |
+| `receptor_pd1_per_ctl`, `receptor_pdl1_per_cell`, `ratio_pdl1_upregulation`, `ic50_pd1_pdl1_product` | see file | Table 2, refs [18-24] |
+| `kdeg_antipdl1_target_mediated`, `kdeg_antipdl1`, `kd` (anti-PD-L1) | 2.66e-5, 0.3466, 0.1005 | Table 3 |
+| `tumor0`, `rbase_ctl` (initial conditions) | 1e6, 3.2e5 cells | Section 3.3 |
 | rogaratinib `ka`, `F`, `k12`, `k21`, `k` | 0.4815, 0.42, 577.44, 1.2478, 193.53 | Table B-1, 75 mg/kg |
 
 # Part A: FGFR3 / immune QSP model

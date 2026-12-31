@@ -45,5 +45,37 @@ former_names:
   now: lkout_provision
   models: 3
   step: greek-letters
+- name: k_i2
+  now: kout_insulin_action_remote
+  models: 2
+  step: short-names
+- name: kd_f
+  now: kout_ffa
+  models: 1
+  step: short-names
+- name: kd_g
+  now: kout_glucose
+  models: 1
+  step: short-names
+- name: kd_i
+  now: kout_insulin
+  models: 1
+  step: short-names
+- name: kd_p
+  now: kout_pepck
+  models: 1
+  step: short-names
+- name: lka1c
+  now: lkout_hba1c
+  models: 1
+  step: short-names
+- name: lkcl
+  now: lkout_clearance_capacity
+  models: 2
+  step: short-names
+- name: lkmod
+  now: lkout_modulator
+  models: 1
+  step: short-names
 gloss: canonical indirect-response elimination rate
 section: Paper-named mechanistic parameters

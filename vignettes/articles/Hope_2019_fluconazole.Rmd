@@ -89,8 +89,8 @@ paper rather than by the models' own variables.
 | `d/dt(fungal_s)`, `d/dt(fungal_r)` (human) | Eqs 7-8 (susceptible kill only; resistant logistic growth + kill) |
 | `log_total`, `logres` | Eqs 9-10: `Y(1) = DLOG10[X(5)+X(6)]`, `Y(2) = DLOG10[X(6)]` |
 | human PK `lka`..`lfdepot` | Table 3 "Mean" column |
-| human PD `lpopmax`..`lic_r` | Table 5 "Mean" column |
-| murine PK/PD `lka`..`lic_r` | Table 1 "Mean" column |
+| human PD `lpopmax`..`lrbase_resistant` | Table 5 "Mean" column |
+| murine PK/PD `lka`..`lrbase_resistant` | Table 1 "Mean" column |
 | residual `propSd`, `propSd_Ccsf` | Materials and Methods, LC-MS/MS interday CV (assay stand-in; not fitted) |
 
 ```{r paper-constants}
@@ -109,9 +109,9 @@ paper <- list(
   popmax = c(mean = 9066008.322, median = 9986903.386), # CFU/mL
   kkmax_s = c(mean = 0.101, median = 0.035), # 1/h
   c50k_s = c(mean = 35.563, median = 37.687), # mg/L
-  hk_s = c(mean = 12.409, median = 13.691),
-  ic_s = c(mean = 89543.363, median = 11218.526), # CFU/mL
-  ic_r = c(mean = 304.542, median = 94.955), # CFU/mL
+  hill_kill_susceptible = c(mean = 12.409, median = 13.691),
+  rbase_susceptible = c(mean = 89543.363, median = 11218.526), # CFU/mL
+  rbase_resistant = c(mean = 304.542, median = 94.955), # CFU/mL
   # Clinical results
   partition_mean = 94.54, # % total-drug CSF:plasma (Results)
   partition_sd = 29.59,
@@ -217,10 +217,10 @@ constants and the simulated `Ccsf`, independent of the `fungal_s` state.
 
 ```{r kill-susceptible}
 cs <- pmax(sim_typ$Ccsf, 0)
-ks <- with(paper, kkmax_s[["mean"]] * cs^hk_s[["mean"]] /
-  (c50k_s[["mean"]]^hk_s[["mean"]] + cs^hk_s[["mean"]]))
+ks <- with(paper, kkmax_s[["mean"]] * cs^hill_kill_susceptible[["mean"]] /
+  (c50k_s[["mean"]]^hill_kill_susceptible[["mean"]] + cs^hill_kill_susceptible[["mean"]]))
 cum <- c(0, cumsum(diff(sim_typ$time) * (head(ks, -1) + tail(ks, -1)) / 2))
-fs_ref <- paper$ic_s[["mean"]] * exp(-cum)
+fs_ref <- paper$rbase_susceptible[["mean"]] * exp(-cum)
 
 # Trapezoid quadrature against the ODE on a 0.1 h grid: solver error only.
 stopifnot(max(abs(log10(fs_ref) - log10(sim_typ$fungal_s))) < 1e-2)

@@ -67,7 +67,7 @@ Figure 4 of Savic 2010 (the MONOLIX output for the real-data example).
 | `V` (apparent central volume)                            | 7.96 L | Page 8 Fig. 4 row "V : 7.96 (s.e. 0.33, r.s.e. 4)"                  |
 | `Cl` (apparent clearance)                                | 0.132 L/h | Page 8 Fig. 4 row "Cl : 0.132 (s.e. 0.0067, r.s.e. 5)"           |
 | `ke0` (effect-compartment rate)                          | 0.0179 1/h | Page 8 Fig. 4 row "ke0 : 0.0179 (s.e. 0.001, r.s.e. 6)"         |
-| `logit_ge2` (cum-logit intercept for P(Y >= 2))             | -10.5 | Page 8 Fig. 4 row "alpha1 : -10.5 (s.e. 1.6, r.s.e. 15)"             |
+| `logit_grade_ge2` (cum-logit intercept for P(Y >= 2))             | -10.5 | Page 8 Fig. 4 row "alpha1 : -10.5 (s.e. 1.6, r.s.e. 15)"             |
 | `logitstep_ge1` (cum-logit increment for P(Y >= 1))             | 5.41  | Page 8 Fig. 4 row "alpha2 : 5.41 (s.e. 0.92, r.s.e. 17)"             |
 | `slope_logit_ce` (cum-logit slope on Ce)                           | 4.5 1/(mg/L) | Page 8 Fig. 4 row "beta : 4.5 (s.e. 0.56, r.s.e. 12)"         |
 | omega2_Tlag                                              | 0.252 | Page 8 Fig. 4 row "omega2_Tlag : 0.252 (s.e. 0.15, r.s.e. 59)"       |
@@ -310,7 +310,7 @@ half-day; AUC scaled by clearance):
   `effect` are amount states; `Cc = central/vc` and `Ce = effect/vc`.
 
 * **Founding-example status.** This is the registry's founding example of
-  proportional-odds (ordered-categorical) PD parameters (`logit_ge2`,
+  proportional-odds (ordered-categorical) PD parameters (`logit_grade_ge2`,
   `logitstep_ge1`, `slope_logit_ce`) and of the effect-compartment rate constant `ke0`.
   Entries for these parameters have been added to
   `data-raw/registers/parameters/` alongside this model file.

@@ -246,11 +246,11 @@ flux <- tibble::tibble(
   `In` = c(s0$kdiff_ery * s0$prol,
            s0$ret / s0$t_ret,
            s0$kdiff_mk * s0$prol,
-           s0$yield_megakaryocyte_platelet * (10 / s0$t_mp) * s0$mk10,
+           s0$yield_megakaryocyte_platelet * (10 / s0$mtt_megakaryocyte_precursor) * s0$mk10,
            s0$kin_hb),
   `Out` = c(s0$bfue / s0$t_ep,
             s0$rbc / s0$mtt_rbc,
-            (10 / s0$t_mp) * s0$mk1,
+            (10 / s0$mtt_megakaryocyte_precursor) * s0$mk1,
             (10 / s0$t_plt) * s0$plt1,
             s0$kout_hb * s0$hb)
 ) |>

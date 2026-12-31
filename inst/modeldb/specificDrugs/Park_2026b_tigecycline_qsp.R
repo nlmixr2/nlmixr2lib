@@ -36,7 +36,6 @@ Park_2026b_tigecycline_qsp <- function() {
     "lvcart",
     "lvcent",
     "micls",
-    "mics",
     "ltime_weibull_bf",
     "lshape_weibull_bf"
   )
@@ -155,7 +154,7 @@ Park_2026b_tigecycline_qsp <- function() {
     # ---- MIC ratio for the less-susceptible KC50 (Eq 20) ------------------
     # KC50,ls = (MICls / MICs) * KC50,s. MICs and MICls are fixed inputs so
     # the framework can be extended to isolates of other susceptibilities.
-    mics <- fixed(3.13)
+    mic_susceptible <- fixed(3.13)
     label("Tigecycline MIC of the susceptible (naive) population, MICs (mg/L)") # Results: naive M. abscessus MIC 3.13 mg/L (Ferro 2016 / Pearce 2020, cited)
     micls <- fixed(50)
     label("Tigecycline MIC of the less-susceptible population, MICls (mg/L)") # Supplementary Figure 2: regrown (without biofilm) MIC 50 mg/L
@@ -189,7 +188,7 @@ Park_2026b_tigecycline_qsp <- function() {
     kbtoc <- exp(lkbtoc)
     adjnmax <- exp(ladjnmax)
     adjk0 <- exp(ladjk0)
-    kc50ls <- kc50s * micls / mics # Eq 20
+    kc50ls <- kc50s * micls / mic_susceptible # Eq 20
 
     # ---- Time-dependent biofilm absorption rate: Weibull density (Eq 4) ----
     # beta < 1 makes the Weibull hazard infinite at t = 0; `teps` floors the

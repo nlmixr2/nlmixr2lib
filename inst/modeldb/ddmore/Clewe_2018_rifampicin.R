@@ -19,8 +19,8 @@ Clewe_2018_rifampicin <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "k_fbugs_nbugs",
-    "ksf",
-    "ksn",
+    "k_sbugs_fbugs",
+    "k_sbugs_nbugs",
     "hfdemax",
     "hfdec50",
     "hfdgam",
@@ -36,11 +36,9 @@ Clewe_2018_rifampicin <- function() {
     "rfggam",
     "rsdemax",
     "rsdec50",
-    "rndk",
     "efdemax",
     "efdec50",
     "efdgam",
-    "esdk",
     "fdirh",
     "fdihr",
     "sdirh",
@@ -148,8 +146,8 @@ Clewe_2018_rifampicin <- function() {
     kgrow      <- fixed(0.796)        ; label("Exponential growth-rate constant kG of the F (fast-multiplying) subpopulation (1/day)")          # .mod $THETA(1) FIX
     kfslin  <- fixed(0.166 / 100)  ; label("Time-dependent F-to-S transfer-rate slope kFSLIN; KFS = kfslin * t (1/day^2)")                   # .mod $THETA(2)/100 FIX
     k_fbugs_nbugs     <- fixed(0.897 / 1e6)  ; label("First-order F-to-N transfer rate kFN (1/day)")                                                    # .mod $THETA(3)/1e6 FIX
-    ksf     <- fixed(0.145 / 10)   ; label("First-order S-to-F transfer rate kSF (1/day)")                                                    # .mod $THETA(4)/10 FIX
-    ksn     <- fixed(0.186)        ; label("First-order S-to-N transfer rate kSN (1/day)")                                                    # .mod $THETA(5) FIX
+    k_sbugs_fbugs     <- fixed(0.145 / 10)   ; label("First-order S-to-F transfer rate kSF (1/day)")                                                    # .mod $THETA(4)/10 FIX
+    k_sbugs_nbugs     <- fixed(0.186)        ; label("First-order S-to-N transfer rate kSN (1/day)")                                                    # .mod $THETA(5) FIX
     kns     <- fixed(0.123 / 100)  ; label("First-order N-to-S transfer rate kNS (1/day)")                                                    # .mod $THETA(6)/100 FIX
     rbase_fbugs      <- fixed(209 * 1000)   ; label("Initial F (fast-multiplying) bacterial number F0 (CFU/mL)")                                     # .mod $THETA(7)*1000 FIX
     rbase_sbugs      <- fixed(324 * 1000)   ; label("Initial S (slow-multiplying) bacterial number S0 (CFU/mL)")                                     # .mod $THETA(8)*1000 FIX
@@ -176,13 +174,13 @@ Clewe_2018_rifampicin <- function() {
     rfggam  <- fixed(2.80234)      ; label("CONMED_RIF_CC growth-inhibition Hill exponent on Fbugs growth-rate; FG (unitless)")                                  # .mod $THETA(23) FIX
     rsdemax <- fixed(1.79211)      ; label("CONMED_RIF_CC Emax on Sbugs; SD (1/h)")                                                                    # .mod $THETA(24) FIX
     rsdec50 <- fixed(0.0112798)    ; label("CONMED_RIF_CC EC50 on Sbugs; SD (mg/L)")                                                                   # .mod $THETA(25) FIX
-    rndk    <- fixed(3.28587)      ; label("CONMED_RIF_CC first-order kill-rate constant on Nbugs ((mg/L)^-1*day^-1)")                                   # .mod $THETA(26) FIX
+    kkill_nbugs_rifampicin    <- fixed(3.28587)      ; label("CONMED_RIF_CC first-order kill-rate constant on Nbugs ((mg/L)^-1*day^-1)")                                   # .mod $THETA(26) FIX
 
     # ---- CONMED_EMB_CC (E) exposure-response (FIXED from mono-data fit) ----
     efdemax <- fixed(2.2073)       ; label("CONMED_EMB_CC Emax on Fbugs; FD; ratio relative to hfdemax (unitless)")                                              # .mod $THETA(27) FIX
     efdec50 <- fixed(0.860332)     ; label("CONMED_EMB_CC EC50 on Fbugs; FD (mg/L)")                                                                   # .mod $THETA(28) FIX
     efdgam  <- fixed(2.45751)      ; label("CONMED_EMB_CC Hill exponent on Fbugs; FD (unitless)")                                                                # .mod $THETA(29) FIX
-    esdk    <- fixed(4.38781)      ; label("CONMED_EMB_CC first-order kill-rate constant on Sbugs; scaled by interaction terms ((mg/L)^-1*day^-1)")      # .mod $THETA(30) FIX
+    kkill_sbugs_ethambutol    <- fixed(4.38781)      ; label("CONMED_EMB_CC first-order kill-rate constant on Sbugs; scaled by interaction terms ((mg/L)^-1*day^-1)")      # .mod $THETA(30) FIX
 
     # ---- GPDI: CONMED_INH_CC(H) - CONMED_RIF_CC(R) PD interaction ----
     fdirh   <- -0.683351           ; label("GPDI: CONMED_RIF_CC -> CONMED_INH_CC-FD interaction shift on EC50_H_FD; lower bound -1 (unitless)")                  # .mod $THETA(31) (estimable, lower bound -1)
@@ -288,7 +286,7 @@ Clewe_2018_rifampicin <- function() {
     rifsd <- rsdemax * CONMED_RIF_CC / (rif_ec50_sd + CONMED_RIF_CC)
 
     # CONMED_RIF_CC first-order kill on Nbugs (linear in CONMED_RIF_CC).
-    rifnd <- rndk * CONMED_RIF_CC
+    rifnd <- kkill_nbugs_rifampicin * CONMED_RIF_CC
 
     # CONMED_EMB_CC effect on Fbugs.
     emb_ec50_fd <- efdec50 *
@@ -302,7 +300,7 @@ Clewe_2018_rifampicin <- function() {
     # than the canonical Hill-shift `CONMED_RIF_CC/(rsdec50 + CONMED_RIF_CC)`. Flagged in the
     # vignette's Errata section as a likely upstream typo that
     # nonetheless ships with the published scenario-4 fit.
-    embsd <- CONMED_EMB_CC * (esdk / ((1 + sdihe_eff * CONMED_INH_CC) * (1 + sdire * CONMED_RIF_CC / rsdec50 + CONMED_RIF_CC)))
+    embsd <- CONMED_EMB_CC * (kkill_sbugs_ethambutol / ((1 + sdihe_eff * CONMED_INH_CC) * (1 + sdire * CONMED_RIF_CC / rsdec50 + CONMED_RIF_CC)))
 
     # ====================================================================
     # 5. Bliss-independence combination on F, linear summation on S and N.
@@ -337,9 +335,9 @@ Clewe_2018_rifampicin <- function() {
     aron(0)  <- 0            # .mod $PK A_0(5) = 0
     aroff(0) <- 1            # .mod $PK A_0(6) = 1
 
-    d/dt(Fbugs) <- Fbugs * fg * growthfunc + ksf * Sbugs - kfs * Fbugs - k_fbugs_nbugs * Fbugs - fd * Fbugs
-    d/dt(Sbugs) <- kfs * Fbugs + kns * Nbugs - ksn * Sbugs - ksf * Sbugs - sd * Sbugs
-    d/dt(Nbugs) <- ksn * Sbugs + k_fbugs_nbugs * Fbugs - kns * Nbugs - nd * Nbugs
+    d/dt(Fbugs) <- Fbugs * fg * growthfunc + k_sbugs_fbugs * Sbugs - kfs * Fbugs - k_fbugs_nbugs * Fbugs - fd * Fbugs
+    d/dt(Sbugs) <- kfs * Fbugs + kns * Nbugs - k_sbugs_nbugs * Sbugs - k_sbugs_fbugs * Sbugs - sd * Sbugs
+    d/dt(Nbugs) <- k_sbugs_nbugs * Sbugs + k_fbugs_nbugs * Fbugs - kns * Nbugs - nd * Nbugs
     d/dt(aron)  <- k_resistance_on * aroff * CONMED_INH_CC - k_resistance_off * aron
     d/dt(aroff) <- k_resistance_off * aron - k_resistance_on * aroff * CONMED_INH_CC
 

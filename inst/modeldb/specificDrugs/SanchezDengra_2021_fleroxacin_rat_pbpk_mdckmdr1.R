@@ -36,9 +36,9 @@ SanchezDengra_2021_fleroxacin_rat_pbpk_mdckmdr1 <- function() {
   paper_specific_parameters <- c(
     "s_bbb",
     "s_bcsfb",
-    "sc1",
-    "sc2",
-    "sc3"
+    "sf_ps_in",
+    "sf_ps_out",
+    "sf_fu_brain"
   )
 
   compartmentData <- list(
@@ -77,9 +77,9 @@ SanchezDengra_2021_fleroxacin_rat_pbpk_mdckmdr1 <- function() {
 
     # ---- Scaling factors for the MDCK-MDR1 cell line, fitted (Table 3) ----
     # All three were initialised at 1 (Results, paragraph after Figure 2).
-    sc1 <- 1.59; label("Scaling factor SC1 on the in vitro influx permeability (unitless)") # Table 3 Fleroxacin row, MDCK-MDR1 cell line, SC1 = 1.59
-    sc2 <- 6.43; label("Scaling factor SC2 on the in vitro efflux permeability (unitless)") # Table 3 Fleroxacin row, MDCK-MDR1 cell line, SC2 = 6.43
-    sc3 <- 0.68; label("Scaling factor SC3 on the in vitro unbound fraction in brain (unitless)") # Table 3 Fleroxacin row, MDCK-MDR1 cell line, SC3 = 0.68
+    sf_ps_in <- 1.59; label("Scaling factor SC1 on the in vitro influx permeability (unitless)") # Table 3 Fleroxacin row, MDCK-MDR1 cell line, SC1 = 1.59
+    sf_ps_out <- 6.43; label("Scaling factor SC2 on the in vitro efflux permeability (unitless)") # Table 3 Fleroxacin row, MDCK-MDR1 cell line, SC2 = 6.43
+    sf_fu_brain <- 0.68; label("Scaling factor SC3 on the in vitro unbound fraction in brain (unitless)") # Table 3 Fleroxacin row, MDCK-MDR1 cell line, SC3 = 0.68
 
     # ---- MDCK-MDR1 in vitro inputs, held fixed in the fit (Table 2) ----
     papp_ab <- fixed(67.40); label("In vitro apparent permeability apical-to-basolateral, Papp A-B (1e-6 cm/s)") # Table 2 Fleroxacin row, MDCK-MDR1 cell line: Papp A-B = 67.40 x 10^-6 cm/s (measured in this work)
@@ -106,10 +106,10 @@ SanchezDengra_2021_fleroxacin_rat_pbpk_mdckmdr1 <- function() {
 
     # Barrier permeability-surface-area products (mL/s), Equations 10-13.
     # Papp is carried in units of 1e-6 cm/s (Table 2 header).
-    ps_bbb_in <- sc1 * papp_ab * 1e-6 * s_bbb
-    ps_bcsfb_in <- sc1 * papp_ab * 1e-6 * s_bcsfb
-    ps_bbb_out <- sc2 * papp_ba * 1e-6 * s_bbb
-    ps_bcsfb_out <- sc2 * papp_ba * 1e-6 * s_bcsfb
+    ps_bbb_in <- sf_ps_in * papp_ab * 1e-6 * s_bbb
+    ps_bcsfb_in <- sf_ps_in * papp_ab * 1e-6 * s_bcsfb
+    ps_bbb_out <- sf_ps_out * papp_ba * 1e-6 * s_bbb
+    ps_bcsfb_out <- sf_ps_out * papp_ba * 1e-6 * s_bcsfb
 
     # Concentrations (ng/mL). Figure 1 and Equation 14: unbound plasma is
     # fu,plasma * Cp, unbound brain is SC3 * fu,brain * Cb, and all CSF drug
@@ -117,7 +117,7 @@ SanchezDengra_2021_fleroxacin_rat_pbpk_mdckmdr1 <- function() {
     Cc <- central / vc
     Cc_unbound <- fu * Cc
     Cbrain <- brain / vbrain
-    Cbrain_unbound <- sc3 * fu_brain * Cbrain
+    Cbrain_unbound <- sf_fu_brain * fu_brain * Cbrain
     Ccsf <- csf / v_csf
 
     # Equations 4-8 written for amounts (state = volume x concentration).

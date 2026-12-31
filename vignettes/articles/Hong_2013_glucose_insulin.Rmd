@@ -154,7 +154,7 @@ A canonical HGC perturbation is to deliver a glucose loading dose plus a clamp i
 # Baseline values
 gcss <- 1300         # mg/L  (= 130 mg/dL)
 icss <- 13           # mU/L
-vg   <- 23.7
+vc_glucose   <- 23.7
 
 # Loading dose: 150 mg/kg * 70 kg = 10500 mg
 loading_dose <- 150 * 70

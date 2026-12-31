@@ -13,7 +13,7 @@ Chandrasekaran_2021_staph_aureus <- function() {
   # The un-adjusted (S1) and host-adjusted (S2) bacterial states have no canonical compartment analogue.
   paper_specific_compartments <- c("unadjusted", "adjusted")
   paper_specific_parameters <- c(
-    "area",
+    "area_skin_inoculated",
     "dens_max",
     "hyp_soap",
     "k_unadjusted_adjusted",
@@ -58,7 +58,7 @@ Chandrasekaran_2021_staph_aureus <- function() {
     k_unadjusted_adjusted <- fixed(0.0102); label("Un-adjusted to host-adjusted transition rate r2 (1/day)") # Table S2 row 5: r2 = 1.02e-02
     klogis <- fixed(3.91e-7); label("Logistic growth rate constant of adjusted bacteria r3 (cm^2/(CFU*day))") # Table S2 row 5: r3 = 3.91e-07
     dens_max <- fixed(8.70e6); label("Logistic carrying capacity imax (CFU/cm^2)") # Table S2 row 5: imax = 8.70e+06
-    area <- fixed(3); label("Skin area over which the inoculum is spread A (cm^2)") # authors' code staph/utils/data.py get_singh_data(): A = 3.0 cm^2
+    area_skin_inoculated <- fixed(3); label("Skin area over which the inoculum is spread A (cm^2)") # authors' code staph/utils/data.py get_singh_data(): A = 3.0 cm^2
 
     # ---- No-alcohol (soap-washed skin, inoculated 24 h later) hypotheses ----
     kdeath_unadj_soap <- fixed(13.43); label("r1* hypothesis: death rate of un-adjusted bacteria on soap-washed skin (1/day)") # authors' code results/pred_consts.csv Dataset 2, Parameterset 5, Hyp 2: 13.4345
@@ -81,10 +81,10 @@ Chandrasekaran_2021_staph_aureus <- function() {
 
     # Eqs. (1)-(2) multiplied through by A: amounts (CFU) instead of densities (CFU/cm^2)
     d/dt(unadjusted) <- -kdh * unadjusted - k_unadjusted_adjusted * unadjusted
-    d/dt(adjusted) <- k_unadjusted_adjusted * unadjusted + klogis * adjusted * (dens_max - adjusted / area) - kdi * adjusted
+    d/dt(adjusted) <- k_unadjusted_adjusted * unadjusted + klogis * adjusted * (dens_max - adjusted / area_skin_inoculated) - kdi * adjusted
 
     cfu <- unadjusted + adjusted
-    dens <- cfu / area
+    dens <- cfu / area_skin_inoculated
     log_dens <- log10(dens)
   })
 }

@@ -62,19 +62,16 @@ Ghosh_2026_acetaminophen_hepatotoxicity_qsp <- function() {
     "regenerated"
   )
   paper_specific_parameters <- c(
-    "bgsh",
     "bpaps",
-    "dcys",
-    "dgsh",
     "dpaps",
-    "hmax",
+    "n_hepatocytes_liver",
     "kcyp1a2",
     "kcyp2e1",
     "kcyp3a4",
-    "kcys",
+    "k_napqi_napqicys",
     "kdamage",
     "kgluc",
-    "kgsh",
+    "kconj_napqi_gsh",
     "klyse",
     "krevox",
     "ksulf",
@@ -191,15 +188,15 @@ Ghosh_2026_acetaminophen_hepatotoxicity_qsp <- function() {
     krevox <- fixed(3.65e-07); label("Reverse oxidation rate constant, NAPQI back to APAP (1/s)") # Table S1 'k_N' 3.65e-07 /s (Reddyhoff 2015)
     bpaps <- fixed(3.07e-19); label("Basal PAPS synthesis rate (mol/cell/s)") # Table S1 'b_S' 3.07e-19 (Reddyhoff 2015); printed unit cell/mol/s is a typo for mol/cell/s
     dpaps <- fixed(2.31e-05); label("PAPS degradation rate constant (1/s)") # Table S1 'd_S' 2.31e-05 /s (Ookhtens 1985; Aw 1986; Lauterburg 1984)
-    kgsh <- fixed(1.85e+13); label("NAPQI-GSH conjugation rate constant (cell/mol/s)") # Table S1 'k_GSH' 1.85e+13 cell/mol/s (Miner and Kissinger 1979); Table 2 H6 0% zonation 1.85e13
-    kcys <- fixed(1.27e-03); label("NAPQI-cysteine adduct formation rate constant (1/s)") # Table S1 'k_PSH' 1.27e-03 /s (Reddyhoff 2015); Table 2 H7 0% zonation 1.27e-03
-    bgsh <- fixed(1.59e-19); label("Basal GSH synthesis rate (mol/cell/s)") # Table S1 'b_G' 1.59e-19 mol/cell/s (Remien 2012); Table 2 H5 production 0% zonation 1.59e-19
-    dgsh <- fixed(2.31e-05); label("GSH degradation rate constant (1/s)") # Table S1 'd_G' 2.31e-05 /s (Ookhtens 1985; Aw 1986; Lauterburg 1984)
-    dcys <- fixed(3.00e-05); label("NAPQI-cysteine adduct removal rate constant (1/s)") # Table S1 'd_C' 3.00e-05 /s (calibrated)
+    kconj_napqi_gsh <- fixed(1.85e+13); label("NAPQI-GSH conjugation rate constant (cell/mol/s)") # Table S1 'k_GSH' 1.85e+13 cell/mol/s (Miner and Kissinger 1979); Table 2 H6 0% zonation 1.85e13
+    k_napqi_napqicys <- fixed(1.27e-03); label("NAPQI-cysteine adduct formation rate constant (1/s)") # Table S1 'k_PSH' 1.27e-03 /s (Reddyhoff 2015); Table 2 H7 0% zonation 1.27e-03
+    ksyn_gsh <- fixed(1.59e-19); label("Basal GSH synthesis rate (mol/cell/s)") # Table S1 'b_G' 1.59e-19 mol/cell/s (Remien 2012); Table 2 H5 production 0% zonation 1.59e-19
+    kdeg_gsh <- fixed(2.31e-05); label("GSH degradation rate constant (1/s)") # Table S1 'd_G' 2.31e-05 /s (Ookhtens 1985; Aw 1986; Lauterburg 1984)
+    kdeg_napqicys <- fixed(3.00e-05); label("NAPQI-cysteine adduct removal rate constant (1/s)") # Table S1 'd_C' 3.00e-05 /s (calibrated)
     rregen <- fixed(1.16e-05); label("Hepatocyte regeneration rate (1/s)") # Table S1 'r' 1.16e-05 /s (Remien 2012)
     kdamage <- fixed(6.02e+08); label("Hepatocyte damage rate by NAPQI-Cys adducts (cell/mol/s)") # Table S1 'eta' 6.02e+08 cell/mol/s (Remien 2012)
     klyse <- fixed(5.79e-05); label("Damaged hepatocyte lysis rate (1/s)") # Table S1 'delta_Z' 5.79e-05 /s (Remien 2012)
-    hmax <- fixed(1.6e+11); label("Number of hepatocytes in the whole liver (cells)") # Table S1 'H_max' 1.6e+11 cells (Remien 2012); whole-liver scaling of the cell-state fractions
+    n_hepatocytes_liver <- fixed(1.6e+11); label("Number of hepatocytes in the whole liver (cells)") # Table S1 'H_max' 1.6e+11 cells (Remien 2012); whole-liver scaling of the cell-state fractions
   })
 
   model({
@@ -212,10 +209,10 @@ Ghosh_2026_acetaminophen_hepatotoxicity_qsp <- function() {
     # sc; zero-order syntheses (mol/cell/s) are multiplied by sc.
     sc <- 1e15
     ksulf_f <- ksulf / sc # cell/mol/s -> cell/fmol/s
-    kgsh_f <- kgsh / sc
+    kgsh_f <- kconj_napqi_gsh / sc
     kdamage_f <- kdamage / sc
     bpaps_f <- bpaps * sc # mol/cell/s -> fmol/cell/s
-    bgsh_f <- bgsh * sc
+    bgsh_f <- ksyn_gsh * sc
 
     # Pseudo-first-order oxidation rate: the mean of the three CYP450 isoenzyme
     # rate constants (Equations 3 and 5 use (kCYP1A2 + kCYP2E1 + kCYP3A4) *
@@ -230,14 +227,14 @@ Ghosh_2026_acetaminophen_hepatotoxicity_qsp <- function() {
     flux_ox <- kcyp * hep_apap # oxidation APAP -> NAPQI
     flux_revox <- krevox * hep_napqi # reverse oxidation NAPQI -> APAP
     flux_gshbind <- kgsh_f * hep_napqi * hep_gsh # NAPQI + GSH conjugation
-    flux_cys <- kcys * hep_napqi # NAPQI -> NAPQI-Cys adduct
+    flux_cys <- k_napqi_napqicys * hep_napqi # NAPQI -> NAPQI-Cys adduct
 
     d/dt(hep_apap_ext) <- -flux_uptake # Eq 2
     d/dt(hep_apap) <- flux_uptake - flux_sulf - flux_gluc - flux_ox + flux_revox # Eq 3
     d/dt(hep_paps) <- -flux_sulf + bpaps_f - dpaps * hep_paps # Eq 4
     d/dt(hep_napqi) <- flux_ox - flux_revox - flux_gshbind - flux_cys # Eq 5
-    d/dt(hep_gsh) <- -flux_gshbind + bgsh_f - dgsh * hep_gsh # Eq 6
-    d/dt(hep_napqicys) <- flux_cys - dcys * hep_napqicys # Eq 7
+    d/dt(hep_gsh) <- -flux_gshbind + bgsh_f - kdeg_gsh * hep_gsh # Eq 6
+    d/dt(hep_napqicys) <- flux_cys - kdeg_napqicys * hep_napqicys # Eq 7
 
     # Hepatocyte health cascade (fractions). healthy + damaged + lysed is
     # conserved (= 1); regenerated is a cumulative counter of regeneration
@@ -257,7 +254,7 @@ Ghosh_2026_acetaminophen_hepatotoxicity_qsp <- function() {
     # fmol/cell); the cell starts fully healthy. bgsh_f / dgsh = 6.88 fmol/cell
     # reproduces the Table 2 (0% zonation) initial GSH of 6.87e-15 mol/cell.
     hep_paps(0) <- bpaps_f / dpaps # PAPS synthesis/degradation balance
-    hep_gsh(0) <- bgsh_f / dgsh # GSH synthesis/degradation balance
+    hep_gsh(0) <- bgsh_f / kdeg_gsh # GSH synthesis/degradation balance
     healthy(0) <- 1
 
     # Intracellular APAP amount (fmol/cell) is the canonical observation; the
@@ -265,6 +262,6 @@ Ghosh_2026_acetaminophen_hepatotoxicity_qsp <- function() {
     # directly by the solver. necrotic_cells scales the lysed fraction to the
     # whole liver with hmax hepatocytes.
     Cc <- hep_apap
-    necrotic_cells <- lysed * hmax
+    necrotic_cells <- lysed * n_hepatocytes_liver
   })
 }

@@ -64,7 +64,7 @@ set ID 1 (the authors' deposited VCS worked example).
 |---|---|
 | ODE system (central, tissue, 5-unit liver, EHC chain, segregated-flow intestine, sinks) | Supplementary Methods, "Ordinary differential equations" |
 | Fixed physiology (`Vliver`, `Qhep`, tissue volumes/flows, `AR`) | Table S1 |
-| Fixed physicochemistry per compound (`fp`, `RB`, `Kp,*`, `fu_enterocyte`) | Table S1B |
+| Fixed physicochemistry per compound (`fu_plasma`, `RB`, `Kp,*`, `fu_enterocyte`) | Table S1B |
 | CNM kinetic parameters per compound (`Vcentral`, `SFKp`, `ka`, `kbile`, `PSdif`, `kfeces`, `CLR`, `CLbile`) | Table S2a-e, row ID 1 |
 | CNM metabolic clearances (CYP3A/CYP2D6/CYP2C9/UGT formation, "other") | Table S2a-e, row ID 1 |
 | 4-OHT formation fractions by CYP2D6 / CYP2C9 (0.45 / 0.46) | Table S1B footnote; Coller 2002 |

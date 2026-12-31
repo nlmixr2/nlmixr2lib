@@ -65,7 +65,7 @@ collects them.
 | Equation / parameter | Rat | Human | Source location |
 |---|---|---|---|
 | Free-platinum PK `cl`, `vc`, `vp`, `q` | 0.42 L/h, 0.26 L, 0.30 L, 0.06 L/h | 7.2 L/h, 15.5 L, 9.86 L, 3.46 L/h | Rat: Table S3, Equation S1. Human: Zandvliet 2008 Table 2 (Supplementary Text S11), CL at CLcr 125 mL/min |
-| DNA damage `kdam`, `krep` | 0.017, 0.017 1/h | as rat | Table 1; Equation 3 |
+| DNA damage `kdam`, `krepair_damage` | 0.017, 0.017 1/h | as rat | Table 1; Equation 3 |
 | `kcirc_anc`, `kcirc_mono`, `kcirc_plt`, `kcirc_rbc` | 0.17, 0.06, 0.01, 0.0007 1/h | 0.1, 0.04, 0.0052, 0.00037 1/h | Table 1 |
 | Baselines Neut0, Mono0, Plt0, Ret0, RBC0 | 1.32, 0.16, 967, 235, 8161 | 4.5, 0.6, 345, 77.5, 5000 | Table 1 (human: midpoints of printed ranges for Neut0, Mono0, Ret0, RBC0) |
 | Baselines MPP0, CMP0, MEP0 | 69, 214, 156 | 1.3, 20.9, 15 | Table 1; Equations S8-S9 |
@@ -462,7 +462,7 @@ Assumptions and deviations.
   With `aRet` the system would not be at steady state without drug.
 - **Feedback weights.** Equations 11-13 use weights of 1/2; the published
   model code sets `alphaWBC = 0.5`. The model code defines one damage rate,
-  `kdamage = 0.017`; Table 1 lists `kdam` and `krep` as 0.017 1/h each, and
+  `kdamage = 0.017`; Table 1 lists `kdam` and `krepair_damage` as 0.017 1/h each, and
   both are used.
 - **Number of rat cycles.** Table S1 lists seven 40 mg/kg doses for study E,
   but Figure 3 shows eight cycles and the text refers to eight; eight are

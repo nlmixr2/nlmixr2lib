@@ -47,7 +47,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     notes = "Methods, Animals + Study design. Experiment I: 60 female Wistar rats randomly allocated to six groups (I = saline; II = carrageenan only; III-VI = carrageenan + lumiracoxib 1/3/10/30 mg/kg co-administered with carrageenan). Experiment II: 20 female rats randomly allocated to three groups (VII = carrageenan + vehicle; VIII = carrageenan + 10 mg/kg lumiracoxib at 4 h post-carrageenan; IX = carrageenan + 30 mg/kg lumiracoxib at 4 h post-carrageenan). PK sampling was performed only in experiment I (13 nominal time points between 0.083 and 10 h after lumiracoxib). Latency-time PD measurements were collected in both experiments (9 time points in experiment I covering 1-10 h, 16 time points in experiment II covering 1-24 h after carrageenan)."
   )
 
-  paper_specific_parameters <- c("la_cox2", "llt0", "lpow_time_ks_cox2")
+  paper_specific_parameters <- c("la_cox2", "lpow_time_ks_cox2")
 
   ini({
     # ------------------------------------------------------------------
@@ -88,7 +88,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
 
     # Drug-receptor binding and baseline latency.
     lkd_drug <- log(0.24) ; label("Equilibrium dissociation constant of the COX-2-lumiracoxib complex KD (ug/mL)")             # Table 3: KD = 0.24 (RSE 21%)
-    llt0     <- log(14.3) ; label("Paw withdrawal latency time at baseline LT0 (s)")                                           # Table 3: LT0 = 14.3 (RSE 3%)
+    lrbase_paw_latency     <- log(14.3) ; label("Paw withdrawal latency time at baseline LT0 (s)")                                           # Table 3: LT0 = 14.3 (RSE 3%)
 
     # ------------------------------------------------------------------
     # Inter-individual variability -- exponential IIV expressed as CV%
@@ -102,7 +102,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     etalfrel ~ log(0.18^2 + 1)  # Table 1: IIV on Frel (whole formula row) = 18%
 
     etalkd_drug ~ log(0.62^2 + 1)  # Table 3: IIV(KD) experiment I+II = 62%
-    etallt0     ~ log(0.13^2 + 1)  # Table 3: IIV(LT0) experiment I+II = 13%
+    etalrbase_paw_latency     ~ log(0.13^2 + 1)  # Table 3: IIV(LT0) experiment I+II = 13%
 
     # ------------------------------------------------------------------
     # Residual error -- Table 1 (PK, combined) and Table 3 (PD, additive).
@@ -139,7 +139,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     kdecay_ks_cox2      <- exp(lkdecay_ks_cox2)
     kd_cox2        <- exp(lkd_cox2)
     kd_drug        <- exp(lkd_drug + etalkd_drug)
-    lt0            <- exp(llt0 + etallt0)
+    rbase_paw_latency            <- exp(lrbase_paw_latency + etalrbase_paw_latency)
 
     # Time-variant COX-2 synthesis rate (Eq. 3). t is the global simulation
     # clock measured from the carrageenan injection at t = 0. The gamma
@@ -181,7 +181,7 @@ VasquezBahena_2009_lumiracoxib_rat <- function() {
     med      <- cox2_act
 
     # Paw withdrawal latency response (Eq. 1).
-    LT <- lt0 / (1 + med)
+    LT <- rbase_paw_latency / (1 + med)
 
     Cc ~ add(addSd) + prop(propSd)
     LT ~ add(addSd_LT)

@@ -28,12 +28,11 @@ Liu_2018_micafungin_mouse_qsp <- function() {
   paper_specific_compartments <- c("trophic", "asci")
   paper_specific_parameters <- c(
     "k_asci_trophic",
-    "lkel_peripheral1",
-    "rap",
-    "rtp",
+    "sf_ka_depot_loss",
+    "sf_peripheral1_rate",
     "kstro",
     "kdtro",
-    "kta",
+    "k_trophic_asci",
     "kdasci",
     "trophic0",
     "asci0"
@@ -122,9 +121,9 @@ Liu_2018_micafungin_mouse_qsp <- function() {
     label("Plasma decay rate constant KdP (1/h)")  # Table 1
     lkel_peripheral1 <- fixed(log(0.06))
     label("Peripheral tissue decay rate constant KdT (1/h)")  # Table 1
-    rap <- fixed(1)
+    sf_ka_depot_loss <- fixed(1)
     label("Administration-compartment scaling factor RAP (unitless)")  # Table 1
-    rtp <- fixed(0.4)
+    sf_peripheral1_rate <- fixed(0.4)
     label("Peripheral tissue scaling factor RTP (unitless)")  # Table 1
 
     # ==================================================================
@@ -149,7 +148,7 @@ Liu_2018_micafungin_mouse_qsp <- function() {
     label("Trophic form proliferation rate KsTro (1/day)")  # Table 4
     kdtro <- fixed(1e-7)
     label("Trophic form second-order death rate KdTro (1/day/organism)")  # Table 4
-    kta <- fixed(0.1)
+    k_trophic_asci <- fixed(0.1)
     label("Trophic form to asci transformation rate KTA (1/day)")  # Table 4
     k_asci_trophic <- fixed(0.1)
     label("Asci to trophic form transformation rate KAT (1/day)")  # Table 4
@@ -206,10 +205,10 @@ Liu_2018_micafungin_mouse_qsp <- function() {
     kel <- exp(lkel)
     kel_peripheral1 <- exp(lkel_peripheral1)
 
-    d/dt(depot) <- (-rap * ka * depot) * hrday
+    d/dt(depot) <- (-sf_ka_depot_loss * ka * depot) * hrday
     d/dt(central) <- (ka * depot - (k12 + kel) * central +
       k21 * peripheral1) * hrday
-    d/dt(peripheral1) <- (rtp * (-k21 * peripheral1 + k12 * central) -
+    d/dt(peripheral1) <- (sf_peripheral1_rate * (-k21 * peripheral1 + k12 * central) -
       kel_peripheral1 * peripheral1) * hrday
 
     # The plasma state IS the plasma concentration: the module carries no
@@ -234,7 +233,7 @@ Liu_2018_micafungin_mouse_qsp <- function() {
     # ==================================================================
     echieff <- Cc^hill / (Cc^hill + ec50^hill)
     vdasci <- kdasci + emax * echieff
-    vta <- kta * (1 - echieff)
+    vta <- k_trophic_asci * (1 - echieff)
 
     # ==================================================================
     # Two-stage Pneumocystis life cycle -- Liu 2018 Table 4 / Equations (d)

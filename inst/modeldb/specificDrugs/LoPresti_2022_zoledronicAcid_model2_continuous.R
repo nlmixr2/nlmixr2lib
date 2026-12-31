@@ -3,14 +3,7 @@ LoPresti_2022_zoledronicAcid_model2_continuous <- function() {
   reference <- "Lo Presti E, D'Orsi L, De Gaetano A. A Mathematical Model of In Vitro Cellular Uptake of Zoledronic Acid and Isopentenyl Pyrophosphate Accumulation. Pharmaceutics. 2022;14(6):1262. doi:10.3390/pharmaceutics14061262"
   vignette <- "LoPresti_2022_zoledronicAcid_ipp"
 
-  paper_specific_parameters <- c(
-    "lkeff_medium",
-    "keff_intracellular",
-    "lsf_medium_intracellular",
-    "lkxgu",
-    "lkbuz",
-    "lkubg"
-  )
+  paper_specific_parameters <- c("lkeff_medium", "keff_intracellular", "lsf_medium_intracellular")
 
   units <- list(
     time = "h",
@@ -62,10 +55,10 @@ LoPresti_2022_zoledronicAcid_model2_continuous <- function() {
 
     # IPP antigen dynamics sub-model: Lo Presti 2022 Table 3, Model 2 'Continuous' column
     kdeg_ipp_irreducible <- 0.081; label("Irreducible IPP elimination rate constant at zero unbound enzyme kXG (1/h)") # Table 3: kXG = 0.081 /h
-    lkxgu <- log(0.051); label("IPP elimination rate constant per percent of unbound FPPS kXGU (1/h/%)") # Table 3: kXGU = 0.051 /h/%
+    lkdeg_ipp_fpps_unbound <- log(0.051); label("IPP elimination rate constant per percent of unbound FPPS kXGU (1/h/%)") # Table 3: kXGU = 0.051 /h/%
     lrbase <- log(27.32); label("Drug-free baseline intracellular IPP G0 (pmol/mg)") # Table 3: G0 = 27.32 pmol/mgprot
-    lkbuz <- log(0.099); label("Second-order rate constant of FPPS complex formation from intracellular ZA and unbound enzyme kBUZ (mg/pmol/h)") # Table 3: kBUZ = 0.099 /h/(pmol/mgprot)
-    lkubg <- log(0.168); label("Maximum dissociation rate constant of the bound FPPS complex kUBG (1/h)") # Table 3: kUBG = 0.168 /h
+    lkon_fpps <- log(0.099); label("Second-order rate constant of FPPS complex formation from intracellular ZA and unbound enzyme kBUZ (mg/pmol/h)") # Table 3: kBUZ = 0.099 /h/(pmol/mgprot)
+    lkoff_max_fpps <- log(0.168); label("Maximum dissociation rate constant of the bound FPPS complex kUBG (1/h)") # Table 3: kUBG = 0.168 /h
     lslope_inhibition_ipp <- log(1.806); label("Rate of exponential decay of complex dissociation with intracellular IPP lambdaUBG (mg/pmol)") # Table 3: lambdaUBG = 1.806 /(pmol/mgprot)
   })
 
@@ -77,16 +70,16 @@ LoPresti_2022_zoledronicAcid_model2_continuous <- function() {
     k_intracellular_medium <- exp(lk_intracellular_medium)
     keff_medium <- exp(lkeff_medium)
     sf_medium_intracellular <- exp(lsf_medium_intracellular)
-    kxgu <- exp(lkxgu)
+    kdeg_ipp_fpps_unbound <- exp(lkdeg_ipp_fpps_unbound)
     rbase <- exp(lrbase)
-    kbuz <- exp(lkbuz)
-    kubg <- exp(lkubg)
+    kon_fpps <- exp(lkon_fpps)
+    koff_max_fpps <- exp(lkoff_max_fpps)
     slope_inhibition_ipp <- exp(lslope_inhibition_ipp)
 
     # Section 2.2: kG = (kXGU * U(t0) + kXG) * G0 = kXGtot * G0, the production
     # rate that holds IPP at G0 with all enzyme unbound (Table 3: kXGtot =
     # 5.181 /h, kG = 141.7 pmol/mgprot/h).
-    kxg_total <- kxgu * fpps_total + kdeg_ipp_irreducible
+    kxg_total <- kdeg_ipp_fpps_unbound * fpps_total + kdeg_ipp_irreducible
     kin <- kxg_total * rbase
 
     # Eq 1 (chi_pulse = 0) and Eq 2.
@@ -100,11 +93,11 @@ LoPresti_2022_zoledronicAcid_model2_continuous <- function() {
 
     # Eq 4: complex formation from ZA and unbound enzyme; dissociation slowed
     # by IPP.
-    d/dt(fpps_bound) <- kbuz * intracellular * fpps_unbound -
-      kubg * exp(-slope_inhibition_ipp * ipp) * fpps_bound
+    d/dt(fpps_bound) <- kon_fpps * intracellular * fpps_unbound -
+      koff_max_fpps * exp(-slope_inhibition_ipp * ipp) * fpps_bound
 
     # Eq 6
-    d/dt(ipp) <- kin - (kxgu * fpps_unbound + kdeg_ipp_irreducible) * ipp
+    d/dt(ipp) <- kin - (kdeg_ipp_fpps_unbound * fpps_unbound + kdeg_ipp_irreducible) * ipp
     ipp(0) <- rbase
   })
 }

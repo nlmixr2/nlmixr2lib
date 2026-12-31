@@ -34,12 +34,8 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
   )
   vignette <- "Wang_2021_benzoapyrene"
   paper_specific_parameters <- c(
-    "VABc",
-    "VVBc",
     "PappCaco2",
-    "v_intestine_segment",
-    "SAin",
-    "lkfeces",
+    "sa_intestine_segment",
     "k_trachea_lung",
     "PFBaP",
     "PLBaP",
@@ -51,17 +47,10 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     "PLu3OHBaP",
     "PR3OHBaP",
     "PS3OHBaP",
-    "fu_blood_3OHBAP",
-    "MPL",
     "VMax1c",
-    "Km1",
     "VMax2c",
-    "Km2",
-    "MSL",
     "VMax3c",
-    "Km3",
-    "Vmax4c",
-    "Km4"
+    "Vmax4c"
   )
 
   units <- list(
@@ -333,9 +322,9 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     label("Liver tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VLc
     fvol_lung <- fixed(0.005)
     label("Lung tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VLuc
-    VABc <- fixed(0.0257)
+    fvol_arterial_blood <- fixed(0.0257)
     label("Arterial blood volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VABc
-    VVBc <- fixed(0.0514)
+    fvol_venous_blood <- fixed(0.0514)
     label("Venous blood volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VVBc
     fvol_rapidly_perfused <- fixed(0.2159)
     label("Rapidly perfused tissue volume as fraction of body weight (unitless)") # Table 1 and Supp 1, VRc
@@ -362,7 +351,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     label("Log10 Caco-2 apparent permeability of BaP in cm/s (unitless)") # Supp 1, PappCaco2 = -5.42 (3.8e-6 cm/s)
     v_intestine_segment <- fixed(0.0012)
     label("Volume of each of 7 intestinal sub-compartments (L)") # Supp 1, Vin = 0.0012 L (Zhang et al. 2018)
-    SAin <- fixed(0.134)
+    sa_intestine_segment <- fixed(0.134)
     label("Surface area of each of 7 intestinal sub-compartments (dm^2)") # Supp 1, SAin = 0.134 dm^2 (Zhang et al. 2018)
     kin <- fixed(4.17)
     label("Intestinal sub-compartment transit rate constant (1/h)") # Supp 1, kin = 4.17 /h (Zhang et al. 2018)
@@ -410,26 +399,26 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     # Hepatic metabolic kinetic parameters -- Table 5 and Supp 1
     # (in vitro male SD rat liver microsomes and S9; Houston & Galetin 2008)
     # =====================================================================
-    MPL <- fixed(45)
+    mppgl <- fixed(45)
     label("Rat liver microsomal protein scaling factor; microsomal protein per liver (mg/g)") # Methods and Supp 1, MPL = 45 mg/g
     VMax1c <- fixed(0.16)
     label("Unscaled hepatic Vmax for BaP oxidation to 3-OHBaP; per mg microsomal protein (nmol/min/mg)") # Table 5 and Supp 1, VMax1c
-    Km1 <- fixed(34)
+    km_bap_3_hydroxylation <- fixed(34)
     label("Hepatic Km for BaP oxidation to 3-OHBaP (umol/L)") # Table 5 and Supp 1, Km1 = 34 uM
     VMax2c <- fixed(0.13)
     label("Unscaled hepatic Vmax for BaP oxidation to other metabolites; per mg microsomal protein (nmol/min/mg)") # Table 5 and Supp 1, VMax2c
-    Km2 <- fixed(17)
+    km_bap_oxidation_other <- fixed(17)
     label("Hepatic Km for BaP oxidation to other metabolites (umol/L)") # Table 5 and Supp 1, Km2 = 17 uM
 
-    MSL <- fixed(125)
+    s9pgl <- fixed(125)
     label("Rat liver S9 protein scaling factor; S9 protein per liver (mg/g)") # Methods and Supp 1, MSL = 125 mg/g
     VMax3c <- fixed(0.48)
     label("Unscaled hepatic Vmax for 3-OHBaP sulfation; per mg S9 protein (nmol/min/mg)") # Table 5 and Supp 1, VMax3c
-    Km3 <- fixed(17)
+    km_3ohbap_sulfation <- fixed(17)
     label("Hepatic Km for 3-OHBaP sulfation (umol/L)") # Table 5 and Supp 1, Km3 = 17 uM
     Vmax4c <- fixed(5.7)
     label("Unscaled hepatic Vmax for 3-OHBaP glucuronidation; per mg S9 protein (nmol/min/mg)") # Table 5 and Supp 1, Vmax4c
-    Km4 <- fixed(10)
+    km_3ohbap_glucuronidation <- fixed(10)
     label("Hepatic Km for 3-OHBaP glucuronidation (umol/L)") # Table 5 and Supp 1, Km4 = 10 uM
   })
 
@@ -440,8 +429,8 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     VF <- fvol_fat * bw
     VL <- fvol_liver * bw
     VLU <- fvol_lung * bw
-    VAB <- VABc * bw
-    VVB <- VVBc * bw
+    VAB <- fvol_arterial_blood * bw
+    VVB <- fvol_venous_blood * bw
     VR <- fvol_rapidly_perfused * bw
     VS <- fvol_slowly_perfused * bw
 
@@ -457,7 +446,7 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     # =====================================================================
     # Sun et al. (2002) scaling from Caco-2 Papp (cm/s) to in vivo Papp (dm/h)
     Papp <- 10^(0.6836 * PappCaco2 - 0.5579) * 3600 / 10
-    kabin <- Papp * SAin
+    kabin <- Papp * sa_intestine_segment
 
     kst <- exp(lkst)
     kfeces <- exp(lkfeces)
@@ -466,10 +455,10 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
 
     # Whole-liver Vmax (umol/h): nmol/min/mg * (1/1000 umol/nmol) * (60 min/h)
     # * (mg protein/g liver) * (VL kg liver * 1000 g/kg)
-    VMax1 <- VMax1c / 1000 * 60 * MPL * VL * 1000
-    VMax2 <- VMax2c / 1000 * 60 * MPL * VL * 1000
-    VMax3 <- VMax3c / 1000 * 60 * MSL * VL * 1000
-    Vmax4 <- Vmax4c / 1000 * 60 * MSL * VL * 1000
+    VMax1 <- VMax1c / 1000 * 60 * mppgl * VL * 1000
+    VMax2 <- VMax2c / 1000 * 60 * mppgl * VL * 1000
+    VMax3 <- VMax3c / 1000 * 60 * s9pgl * VL * 1000
+    Vmax4 <- Vmax4c / 1000 * 60 * s9pgl * VL * 1000
 
     fbound_blood_3OHBaP <- 1 - fu_blood_3OHBAP
 
@@ -515,10 +504,10 @@ Wang_2021_benzoapyrene_rat_pbpk <- function() {
     # =====================================================================
     # 4. Hepatic Michaelis-Menten metabolic rates (umol/h) -- Supp 1
     # =====================================================================
-    r_bap_3oh <- VMax1 * CVLBAP / (Km1 + CVLBAP)
-    r_bap_other <- VMax2 * CVLBAP / (Km2 + CVLBAP)
-    r_3oh_sulf <- VMax3 * CVL3OHBAP / (Km3 + CVL3OHBAP)
-    r_3oh_gluc <- Vmax4 * CVL3OHBAP / (Km4 + CVL3OHBAP)
+    r_bap_3oh <- VMax1 * CVLBAP / (km_bap_3_hydroxylation + CVLBAP)
+    r_bap_other <- VMax2 * CVLBAP / (km_bap_oxidation_other + CVLBAP)
+    r_3oh_sulf <- VMax3 * CVL3OHBAP / (km_3ohbap_sulfation + CVL3OHBAP)
+    r_3oh_gluc <- Vmax4 * CVL3OHBAP / (km_3ohbap_glucuronidation + CVL3OHBAP)
 
     # =====================================================================
     # 5. Parent BaP ODE system (umol/h) -- Supp 1

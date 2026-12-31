@@ -16,7 +16,7 @@ Srimani_2022_ixazomib_mprotein <- function() {
   paper_specific_compartments <- c("mprotein_rel", "cumhaz_relapse")
   paper_specific_parameters <- c(
     "lk_response_mprotein",
-    "lyss",
+    "lf_steady_state_mprotein",
     "lt0_drop",
     "lsf_haz_relapse",
     "probit_tnadir0",
@@ -136,17 +136,17 @@ Srimani_2022_ixazomib_mprotein <- function() {
     # M-protein PK/PD model -- Srimani 2022 Table 2. NONMEM time unit is the
     # hour: exp(-6.70) * 168 = 0.207/week matches the printed 0.206/week.
     lk_response_mprotein <- -6.70; label("Log M-protein response rate constant kR of the drug-sensitive population (1/h)") # Table 2 kR = -6.70 (0.206/week)
-    lyss <- -1.95; label("Log relative steady-state M-protein nadir Yss without ixazomib; log fraction of baseline (fraction)") # Table 2 Yss = -1.95 (14.3%)
+    lf_steady_state_mprotein <- -1.95; label("Log relative steady-state M-protein nadir Yss without ixazomib; log fraction of baseline (fraction)") # Table 2 Yss = -1.95 (14.3%)
     lkgrow_resistant <- -9.78; label("Log growth rate constant kL of the resistant population after the nadir (1/h)") # Table 2 KL = -9.78 (0.00951/week)
     imax <- 0.758; label("Maximum fractional ixazomib inhibition of the steady-state nadir (fraction)") # Table 2 Imax = 0.758
     lic50 <- 1.19; label("Log ixazomib concentration at half-maximal inhibition (ng/mL)") # Table 2 IC50 = 1.19 (3.29 ng/mL)
     cov_cytohr_k_response_mprotein <- 0.590; label("Fractional change in kR for high-risk cytogenetics (unitless)") # Table 2 kR (BCYABCAT) = 0.590
-    cov_imidnaive_yss <- -0.427; label("Fractional change in Yss for IMiD-naive patients (unitless)") # Table 2 Yss (PIMID) = -0.427
+    cov_imidnaive_f_steady_state_mprotein <- -0.427; label("Fractional change in Yss for IMiD-naive patients (unitless)") # Table 2 Yss (PIMID) = -0.427
 
     # Table 2 prints the variance; the %CV column is its square root
     # (sqrt(0.655) = 0.809 -> 81.0%CV).
     etalk_response_mprotein ~ 0.655 # Table 2 IIV kR = 0.655 (81.0%CV)
-    etalyss ~ 2.39 # Table 2 IIV Yss = 2.39 (155%CV)
+    etalf_steady_state_mprotein ~ 2.39 # Table 2 IIV Yss = 2.39 (155%CV)
     etalkgrow_resistant ~ 1.34 # Table 2 IIV KL = 1.34 (116%CV)
 
     propSd_mprotein <- 0.218; label("Proportional residual error on M-protein (fraction)") # Table 2 Prop. Error = 0.218
@@ -212,10 +212,10 @@ Srimani_2022_ixazomib_mprotein <- function() {
 
     # M-protein (Equations 1-7)
     k_response_mprotein <- exp(lk_response_mprotein + etalk_response_mprotein) * (1 + cov_cytohr_k_response_mprotein * TUM_CYTOGENETIC_HIGH_RISK)
-    yss <- exp(lyss + etalyss) * (1 + cov_imidnaive_yss * (1 - PRIOR_IMMUNOMODULATORY_DRUG))
+    f_steady_state_mprotein <- exp(lf_steady_state_mprotein + etalf_steady_state_mprotein) * (1 + cov_imidnaive_f_steady_state_mprotein * (1 - PRIOR_IMMUNOMODULATORY_DRUG))
     kgrow_resistant <- exp(lkgrow_resistant + etalkgrow_resistant)
     ic50 <- exp(lic50)
-    rss <- yss * (1 - imax * Cc / (ic50 + Cc))
+    rss <- f_steady_state_mprotein * (1 - imax * Cc / (ic50 + Cc))
 
     mprotein_rel(0) <- 1
     d/dt(mprotein_rel) <- k_response_mprotein * (rss - mprotein_rel)
@@ -252,7 +252,7 @@ Srimani_2022_ixazomib_mprotein <- function() {
     # medians kR = 0.001488/h, Yss = 0.15 and baseline M-protein = 23 g/L.
     et50_pfs <- exp(let50_pfs)
     hazard_pfs <- exp(lhaz_base_pfs) *
-      (k_response_mprotein / 0.001488)^cov_kr_pfs * (yss / 0.15)^cov_yss_pfs * (MCPROT / 23)^cov_mcprot_pfs *
+      (k_response_mprotein / 0.001488)^cov_kr_pfs * (f_steady_state_mprotein / 0.15)^cov_yss_pfs * (MCPROT / 23)^cov_mcprot_pfs *
       (t / (t + et50_pfs)) * exp(cov_aucwk_pfs * aucwk)
     d/dt(cumhaz_pfs) <- hazard_pfs
     surv_pfs <- exp(-cumhaz_pfs)

@@ -39,10 +39,7 @@ Stachanow_2023_hydrocortisone <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lkcbg",
-    "nsalb"
-  )
+  paper_specific_parameters <- c("nsalb")
 
   compartmentData <- list(
     depot = list(analyte = "hydrocortisone", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -79,7 +76,7 @@ Stachanow_2023_hydrocortisone <- function() {
     cov_wt_vc_vp <- fixed(1); label("Allometric exponent of weight on Vc and Vp (unitless)") # Stachanow 2022 Methods and control stream '(BW/70)'
 
     # Plasma protein binding (Melin 2017 binding model, carried into Stachanow 2022)
-    lkcbg <- fixed(log(9.71)); label("Equilibrium dissociation constant of cortisol for CBG (nmol/L)") # Stachanow 2022 Table 1 'Kd [nM]' = 9.71
+    lkd_cbg <- fixed(log(9.71)); label("Equilibrium dissociation constant of cortisol for CBG (nmol/L)") # Stachanow 2022 Table 1 'Kd [nM]' = 9.71
     nsalb <- fixed(4.15); label("Ratio of albumin-bound to unbound cortisol (unitless)") # Stachanow 2022 Table 1 'NSAlb [-]' = 4.15
     lbs_cbg <- fixed(log(1)); label("Cortisol binding sites per CBG molecule (unitless)") # Stachanow 2022 Supplementary control stream THETA(6) 'BS [-]' = 1 (from Melin 2017)
 
@@ -125,8 +122,8 @@ Stachanow_2023_hydrocortisone <- function() {
     # CBG capacity: CBG (mg/L) / 52 kDa -> umol/L, x 1000 -> nmol/L; amounts
     # in nmol throughout, so the binding constants are scaled by vc.
     bmax <- TRANSCORTIN * 1000 / 52 * exp(lbs_cbg + etalbs_cbg)
-    kcbg <- exp(lkcbg)
-    kcbg_amt <- kcbg * vc
+    kd_cbg <- exp(lkd_cbg)
+    kcbg_amt <- kd_cbg * vc
     bmax_amt <- bmax * vc
 
     # Unbound amount in central: positive root of the quadratic for saturable

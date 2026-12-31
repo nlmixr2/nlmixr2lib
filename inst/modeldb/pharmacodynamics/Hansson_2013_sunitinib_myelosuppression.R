@@ -117,7 +117,7 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     notes = "n_subjects = 303 reported in Hansson 2013 e85 Methods ('analyzed data were from four clinical trials in phases I-III, which comprised patients with imatinib-resistant malignant GIST treated with sunitinib... totaling 303 patients'). Per-cohort baseline demographics (age, weight, sex, race) are not transcribed in the paper; the cohort breakdown by study is from Table 1."
   )
 
-  paper_specific_parameters <- c("lanc0", "lanc_emax", "lanc_ec50")
+  paper_specific_parameters <- c("lanc_emax", "lanc_ec50")
 
   ini({
     # ------------------------------------------------------------------
@@ -128,11 +128,11 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     # ------------------------------------------------------------------
 
     # Baseline ANC for non-Japanese subjects (Studies 1004, 1047, 013).
-    lanc0      <- log(4.94);  label("Baseline ANC for non-Japanese subjects; Hansson 2013 Table 2 row 'ANC0' (10^9/L)") # Table 2 ANC0 = 4.94 (RSE 2.8%)
+    lrbase_anc      <- log(4.94);  label("Baseline ANC for non-Japanese subjects; Hansson 2013 Table 2 row 'ANC0' (10^9/L)") # Table 2 ANC0 = 4.94 (RSE 2.8%)
 
     # Multiplicative shift for Japanese subjects (Study 1045): ANC0_japanese / ANC0_other = 3.69 / 4.94 = 0.747.
     # Encoded as an exponential effect on log(ANC0): log(3.69/4.94) = -0.292.
-    cov_japanese_anc0 <- log(3.69 / 4.94); label("Multiplicative shift on log(ANC0) for Japanese subjects (Study 1045) yielding ANC0_japanese = 3.69 10^9/L; Hansson 2013 Table 2 row 'ANC0: Study 45' (unitless)") # Table 2 ANC0 Study 45 = 3.69 (RSE 6.9%)
+    cov_japanese_rbase_anc <- log(3.69 / 4.94); label("Multiplicative shift on log(ANC0) for Japanese subjects (Study 1045) yielding ANC0_japanese = 3.69 10^9/L; Hansson 2013 Table 2 row 'ANC0: Study 45' (unitless)") # Table 2 ANC0 Study 45 = 3.69 (RSE 6.9%)
 
     # Mean transit time through non-sensitive compartments (proliferation + 3 transits).
     lmtt       <- log(248);   label("Mean transit time MTT through the proliferation -> transit chain; Hansson 2013 Table 2 (h)") # Table 2 MTT = 248 h (RSE 3.6%)
@@ -166,7 +166,7 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     # cov(ANC0, Emax) = corr * sqrt(var_ANC0 * var_Emax)
     #                 = 0.90 * sqrt(0.16246 * 0.016759) = 0.04696
     # ------------------------------------------------------------------
-    etalanc0 + etalanc_emax ~ c(log(1 + 0.42^2),
+    etalrbase_anc + etalanc_emax ~ c(log(1 + 0.42^2),
                                 0.90 * sqrt(log(1 + 0.42^2) * log(1 + 0.13^2)), log(1 + 0.13^2)) # Table 2 ANC0 CV=42%, ANC Emax CV=13%, corr=0.90
     etalmtt       ~ log(1 + 0.17^2)  # Table 2 MTT CV=17%
     etalanc_ec50  ~ log(1 + 0.46^2)  # Table 2 ANC EC50 CV=46%
@@ -210,14 +210,14 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
 
     # ---- 4. Individual ANC structural parameters ----
     # Baseline ANC switches by RACE_JAPANESE (multiplicative log shift).
-    anc0     <- exp(lanc0 + cov_japanese_anc0 * RACE_JAPANESE + etalanc0)
+    rbase_anc     <- exp(lrbase_anc + cov_japanese_rbase_anc * RACE_JAPANESE + etalrbase_anc)
     mtt      <- exp(lmtt  + etalmtt)
     anc_emax <- exp(lanc_emax + etalanc_emax)
     anc_ec50 <- exp(lanc_ec50 + etalanc_ec50)
 
     # ---- 5. Drug-effect Emax on the proliferation rate ----
     edrug <- anc_emax * svegfr3_rel / (anc_ec50 + svegfr3_rel)
-    feed  <- (anc0 / circ)^pow_feedback
+    feed  <- (rbase_anc / circ)^pow_feedback
 
     # ---- 6. Friberg myelosuppression chain ----
     # ktr = (n_trans + 1) / MTT with n_trans = 3 (paper Methods: 'three
@@ -238,11 +238,11 @@ Hansson_2013_sunitinib_myelosuppression <- function() {
     d/dt(transit3) <- ktr * transit2 - ktr * transit3
     d/dt(circ)     <- ktr * transit3 - ktr * circ
 
-    prol(0)     <- anc0
-    transit1(0) <- anc0
-    transit2(0) <- anc0
-    transit3(0) <- anc0
-    circ(0)     <- anc0
+    prol(0)     <- rbase_anc
+    transit1(0) <- rbase_anc
+    transit2(0) <- rbase_anc
+    transit3(0) <- rbase_anc
+    circ(0)     <- rbase_anc
 
     # ---- 7. Observation ----
     # Observation is ANC (= circulating-neutrophil pool) in 10^9/L. See

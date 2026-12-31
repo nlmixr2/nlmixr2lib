@@ -630,8 +630,8 @@ alt <- suppressMessages(mod |>
   rxode2::ini(
     lkclearaplaq = log(5 * 4.4080e-09 * s2d),
     lkoffma2 = log(2.0e-02 / 1.5 * s2d),
-    lkm2g = log(3 * 1.4e-05 * s2d),
-    lkg2p = log(5 * 7.0e-08 * s2d),
+    lk_abeta_aolig = log(3 * 1.4e-05 * s2d),
+    lk_aolig_aplaq = log(5 * 7.0e-08 * s2d),
     lk31abeta = log(4.1667e-05 / 1.5 * s2d),
     lk31aolig = log(4.1667e-05 / 1.5 * s2d),
     lk31bace = log(4.1667e-05 / 1.5 * s2d),

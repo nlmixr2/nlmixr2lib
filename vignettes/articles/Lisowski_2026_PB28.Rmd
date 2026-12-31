@@ -71,7 +71,7 @@ Viral dynamics model (`Lisowski_2026_PB28_viraldynamics`), joint
 | `lkinfect` (beta)       | 2.85e-7 mL/(PFUe*h) | Table 2 |
 | `ltauL` (tauL)       | 11.96 h    | Table 2 |
 | `ltauI` (tauI)       | 4.50 h     | Table 2 |
-| `nlat` (nL, fixed)   | 4          | Table 2 |
+| `n_transit_eclipse` (nL, fixed)   | 4          | Table 2 |
 | `lp_virus` (p)       | 3.09e5 PFUe/(h*mL) | Table 2 |
 | `larea_kwash` (omega0)   | 0.62       | Table 2 |
 | `emax` (fixed)       | 1          | Table 2 |
@@ -88,8 +88,8 @@ End-point inhibition model (`Lisowski_2026_PB28_inhibition`), Table 3:
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lvbot` (Vmin)       | 6.68e3 PFUe/mL | Table 3 |
-| `lvtop` (Vmax)       | 6.61e5 PFUe/mL | Table 3 |
+| `lviral_load_min` (Vmin)       | 6.68e3 PFUe/mL | Table 3 |
+| `lviral_load_max` (Vmax)       | 6.61e5 PFUe/mL | Table 3 |
 | `lic50` (IC50)       | 0.151 uM   | Table 3 |
 | `hill` (N)           | 1.41       | Table 3 |
 | concentration-response | n/a      | Equation 11 |
@@ -98,7 +98,7 @@ Cell-viability model (`Lisowski_2026_PB28_viability`), Table 1:
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `amin` (Amin, fixed) | 0 %        | Table 1 |
+| `viability_min` (Amin, fixed) | 0 %        | Table 1 |
 | `lviability_max` (Amax)       | 109.25 %   | Table 1 |
 | `lcc50` (CC50)       | 11.305 uM  | Table 1 |
 | `hill` (NA)          | 10.73      | Table 1 |

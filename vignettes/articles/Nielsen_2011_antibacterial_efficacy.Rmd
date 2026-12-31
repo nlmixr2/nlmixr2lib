@@ -106,7 +106,7 @@ Methods section (drug degradation rates, starting inoculum).
 | `kgrowth`, `kdeath`, `kel`, `ke0`, `kdeg`, `kSR`, `Emax`, `drug_kill` | rate constants | 1/h |
 | `EC50`                       | half-effect concentration        | mg/L     |
 | gamma (`hill`), `fpers`, `fMix1`, `f_resting_t0` | dimensionless | --     |
-| `Bmax`, `cfu0`               | bacterial reference counts       | CFU/mL   |
+| `Bmax`, `inoc`               | bacterial reference counts       | CFU/mL   |
 
 Each growth / kill ODE term has `(1/h) * (CFU/mL) = (CFU/mL)/h`, matching
 `d/dt(state)`; each drug ODE term has `(1/h) * (mg/L) = (mg/L)/h`. The

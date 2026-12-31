@@ -48,7 +48,6 @@ Phan_2026_azd5582_qsp <- function() {
     "dlatent",
     "ratio_reactivated_infected_pop",
     "gammapop",
-    "kelz",
     "l0init",
     "omegarpop",
     "pprod10",
@@ -290,7 +289,7 @@ Phan_2026_azd5582_qsp <- function() {
     label("Death rate of productively infected cells deltaI (1/day)")  # Table B deltaI = 1 [refs 71,102]
     ec50 <- fixed(7.5)
     label("AZD5582 half-maximal effective concentration EC50 (nM)")  # Table B EC50 = 7.5 [ref 31, Sampey]
-    kelz <- fixed(90)
+    kel <- fixed(90)
     label("AZD5582 plasma elimination (tissue-distribution) rate k (1/day)")  # Table A/B k = 90 (median of 3 macaque fits), Nixon data
 
     # ---- Between-animal variability (SD on the logit-normal scale;
@@ -334,7 +333,7 @@ Phan_2026_azd5582_qsp <- function() {
     virus(0) <- (pprod / kel_virus) * (a_react * l0init / deltai)
 
     # ---- AZD5582 plasma PK and EC50-saturated latency-reversal drive ----
-    d/dt(central) <- -kelz * central
+    d/dt(central) <- -kel * central
     Cc <- central
     drive <- central / (central + ec50)
 

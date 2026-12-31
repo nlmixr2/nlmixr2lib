@@ -25,10 +25,6 @@ FDA_2007_sunitinib_tumor <- function() {
     sep = " "
   )
   vignette <- "FDA_2007_sunitinib_mrcc_exposure_response"
-  paper_specific_parameters <- c(
-    "lres"
-  )
-
   units <- list(
     time = "day",
     dosing = "n/a (no dose events; exposure enters as the AUC_SUNITOT covariate column)",
@@ -80,10 +76,10 @@ FDA_2007_sunitinib_tumor <- function() {
   ini({
     lp <- log(0.00308); label("Exponential tumour growth rate constant KL (1/day)") # Table PM6 'KL (day-1)' 0.00308 (SE 0.00122)
     lkkill <- log(0.00558); label("Tumour kill rate constant per unit exposure KD (mL/(ug*h*day))") # Table PM6 'KD (ng.hr.ml-1.day-1)' 0.00558 (SE 0.00076)
-    lres <- log(0.00652); label("Rate constant of resistance lambda, R(t) = exp(-lambda*t) (1/day)") # Table PM6 'lambda (day-1)' 0.00652 (SE 0.00235)
+    lkdecay_drug_effect <- log(0.00652); label("Rate constant of resistance lambda, R(t) = exp(-lambda*t) (1/day)") # Table PM6 'lambda (day-1)' 0.00652 (SE 0.00235)
 
     etalkkill ~ 0.4225 # Table PM6 KD inter-individual variability 65% (RSE 29%) -> 0.65^2; Table PM5 header 'ETASD KD'
-    etalres ~ 0.5929 # Table PM6 lambda inter-individual variability 77% (RSE 37%) -> 0.77^2; Table PM5 header 'ETASD lambda'
+    etalkdecay_drug_effect ~ 0.5929 # Table PM6 lambda inter-individual variability 77% (RSE 37%) -> 0.77^2; Table PM5 header 'ETASD lambda'
 
     addSd <- 11; label("Additive residual error on the sum of longest diameters (mm)") # Table PM6 'Residual Error (mm)' 11 (SE 4.8)
   })
@@ -91,11 +87,11 @@ FDA_2007_sunitinib_tumor <- function() {
   model({
     p <- exp(lp)
     kkill <- exp(lkkill + etalkkill)
-    res <- exp(lres + etalres)
+    kdecay_drug_effect <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     # Review page 63: dy/dt = KL*y(t) - KD*AUC*R(t)*y(t), R(t) = exp(-lambda*t),
     # with t the time since the start of sunitinib treatment.
-    d/dt(tumor_size) <- p * tumor_size - kkill * AUC_SUNITOT * exp(-res * t) * tumor_size
+    d/dt(tumor_size) <- p * tumor_size - kkill * AUC_SUNITOT * exp(-kdecay_drug_effect * t) * tumor_size
     tumor_size(0) <- TUM_SLD
 
     tumor_size ~ add(addSd)

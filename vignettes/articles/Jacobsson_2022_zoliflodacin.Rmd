@@ -74,7 +74,7 @@ equations in one audit table.
 |---|---|---|
 | `lvc` (`Vc`) | `log(1073)` L (median 99.03, SD 1050) | Table 2, row `Vc (L)` |
 | `lcl` (`CL`) | `log(116.3)` L/h (median 13.11, SD 107.2) | Table 2, row `CL (L/hr)` |
-| `lkg_s` (`Kg-s`) | `log(0.68)` 1/h (median 0.117, SD 0.591) | Table 2, row `Kg-s (hr-1)` |
+| `lkgrow_susceptible` (`Kg-s`) | `log(0.68)` 1/h (median 0.117, SD 0.591) | Table 2, row `Kg-s (hr-1)` |
 | `lkgrow_resistant` (`Kg-r`) | `log(0.088)` 1/h (median 0.066, SD 0.050) | Table 2, row `Kg-r (hr-1)` |
 | `lkkill_s` (`Kkill-s`) | `log(9.087)` 1/h (median 5.218, SD 4.065) | Table 2, row `Kkill-s (hr-1)` |
 | `lkkill_r` (`Kkill-r`) | `log(1.820)` 1/h (median 0.520, SD 1.759) | Table 2, row `Kkill-r (hr-1)` |
@@ -83,11 +83,11 @@ equations in one audit table.
 | `hill_s` (`Hs`) | `4.202` unitless (median 3.191, SD 2.350) | Table 2, row `Hs` |
 | `hill_r` (`Hr`) | `13.86` unitless (median 5.663, SD 12.78) | Table 2, row `Hr` |
 | `lpopmax` (`POPMAX`) | `log(0.261e11)` CFU/mL (median `0.109e11`, SD `0.337e11`) | Table 2, row `POPMAX (CFU/ml)` |
-| `lic2` (`IC2`) | `log(8.789e5)` CFU/mL (median `1.066e5`, SD `9.209e5`) | Table 2, row `IC2 (CFU/ml)` |
-| `lic3` (`IC3`) | `log(5.012)` CFU/mL (median 3.059, SD 3.769) | Table 2, row `IC3 (CFU/ml)` |
+| `lrbase_bact_susceptible` (`IC2`) | `log(8.789e5)` CFU/mL (median `1.066e5`, SD `9.209e5`) | Table 2, row `IC2 (CFU/ml)` |
+| `lrbase_bact_resistant` (`IC3`) | `log(5.012)` CFU/mL (median 3.059, SD 3.769) | Table 2, row `IC3 (CFU/ml)` |
 | `etalvc` | `0.671714` (`log(1 + (1050/1073)^2)`) | Table 2, `Vc` SD/mean |
 | `etalcl` | `0.614986` (`log(1 + (107.2/116.3)^2)`) | Table 2, `CL` SD/mean |
-| `etalkg_s` | `0.562677` (`log(1 + (0.591/0.68)^2)`) | Table 2, `Kg-s` SD/mean |
+| `etalkgrow_susceptible` | `0.562677` (`log(1 + (0.591/0.68)^2)`) | Table 2, `Kg-s` SD/mean |
 | `etalkgrow_resistant` | `0.279774` (`log(1 + (0.050/0.088)^2)`) | Table 2, `Kg-r` SD/mean |
 | `etalkkill_s` | `0.182418` (`log(1 + (4.065/9.087)^2)`) | Table 2, `Kkill-s` SD/mean |
 | `etalkkill_r` | `0.659637` (`log(1 + (1.759/1.820)^2)`) | Table 2, `Kkill-r` SD/mean |
@@ -96,8 +96,8 @@ equations in one audit table.
 | `etahill_s` | `0.272139` (`log(1 + (2.350/4.202)^2)`) | Table 2, `Hs` SD/mean |
 | `etahill_r` | `0.615309` (`log(1 + (12.78/13.86)^2)`) | Table 2, `Hr` SD/mean |
 | `etalpopmax` | `0.981016` (`log(1 + (0.337/0.261)^2)`) | Table 2, `POPMAX` SD/mean |
-| `etalic2` | `0.740917` (`log(1 + (9.209/8.789)^2)`) | Table 2, `IC2` SD/mean |
-| `etalic3` | `0.448203` (`log(1 + (3.769/5.012)^2)`) | Table 2, `IC3` SD/mean |
+| `etalrbase_bact_susceptible` | `0.740917` (`log(1 + (9.209/8.789)^2)`) | Table 2, `IC2` SD/mean |
+| `etalrbase_bact_resistant` | `0.448203` (`log(1 + (3.769/5.012)^2)`) | Table 2, `IC3` SD/mean |
 | `propSd` | `fixed(0.028)` (2.8% LC-MS/MS CV at 0.5 mg/L) | Inherited from cited Jacobsson 2021 Methods (`Zoliflodacin Concentration Determination`) |
 | `addSd_log_total` | `fixed(0)` | Not published in Jacobsson 2022 |
 | `addSd_logres` | `fixed(0)` | Not published in Jacobsson 2022 |
@@ -324,7 +324,7 @@ sim_med_pd <- rxode2::rxSolve(
   ui_typ,
   events = events_det,
   params = c(
-    lkg_s = log(0.117),
+    lkgrow_susceptible = log(0.117),
     lkgrow_resistant = log(0.066),
     lkkill_s = log(5.218),
     lkkill_r = log(0.520),
@@ -333,8 +333,8 @@ sim_med_pd <- rxode2::rxSolve(
     hill_s = 3.191,
     hill_r = 5.663,
     lpopmax = log(0.109e11),
-    lic2 = log(1.066e5),
-    lic3 = log(3.059)
+    lrbase_bact_susceptible = log(1.066e5),
+    lrbase_bact_resistant = log(3.059)
   ),
   keep = c("treatment", "dose_g"),
   rtol = 1e-10,

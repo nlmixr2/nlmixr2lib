@@ -128,13 +128,13 @@ and apoptosis fractions are digitised from Fig. 4a-e.
 | `lk_g0g1_s_phase` | `log(4.48e-2)` | `4.48e-2` (8.60%) | `1/h` | Table 1 (`k_g0g1_s_phase`, G0/G1 to S) |
 | `lk_s_phase_g2m` | `log(0.129)` | `0.129` (7.25%) | `1/h` | Table 1 (`k_s_phase_g2m`, S to G2/M) |
 | `lk_g2m_g0g1` | `log(8.07e-2)` | `8.07e-2` (5.78%) | `1/h` | Table 1 (`k_g2m_g0g1`, G2/M to G0/G1) |
-| `lkap` | `log(2.18e-3)` | `2.18e-3` (15.6%) | `1/h` | Table 1 (`kap`, live to apoptotic and apoptotic turnover) |
-| `lkpl` | `log(1.97e-2)` | `1.97e-2` (0.938%) | `1/h` | Table 1 (`kpl`, MA to polyploid and polyploid turnover) |
+| `lkdeath_spontaneous` | `log(2.18e-3)` | `2.18e-3` (15.6%) | `1/h` | Table 1 (`kdeath_spontaneous`, live to apoptotic and apoptotic turnover) |
+| `lk_ma_pl` | `log(1.97e-2)` | `1.97e-2` (0.938%) | `1/h` | Table 1 (`k_ma_pl`, MA to polyploid and polyploid turnover) |
 | `lnmax` | `log(7.43)` | `7.43` (14.6%); `30` (96-well) | `unitless` | Table 1 (`Nmax`, 6-well); Supplementary Table S6 (96-well) |
-| `live0` | `fixed(2.0e5)` | `2.0e5` (fixed) | `cells` | Table 1 (`live0`, 6-well seeding density) |
-| `lkma0` | `log(2.39e-2)` | `2.39e-2` (2.01%); `1.67e-2` (96-well) | `1/h` | Table 1 (`kma0`, 6-well); Supplementary Table S6 (96-well) |
+| `rbase_cells_total` | `fixed(2.0e5)` | `2.0e5` (fixed) | `cells` | Table 1 (`rbase_cells_total`, 6-well seeding density) |
+| `lk_g2m_ma_basal` | `log(2.39e-2)` | `2.39e-2` (2.01%); `1.67e-2` (96-well) | `1/h` | Table 1 (`k_g2m_ma_basal`, 6-well); Supplementary Table S6 (96-well) |
 | `lkapm0` | `log(0.111)` | `0.111` (8.22%) | `1/h` | Table 1 (`kapm0`, MA to apoptosis) |
-| `gam_ciap1_ap` | `-0.532` | `-0.532` (0.81%) | `unitless` | Table 1 (`gamma_i`, cIAP1 inhibits `kap`) |
+| `gam_ciap1_ap` | `-0.532` | `-0.532` (0.81%) | `unitless` | Table 1 (`gamma_i`, cIAP1 inhibits `kdeath_spontaneous`) |
 | `gam_ciap1_apm` | `-7.72e-2` | `-7.72e-2` (13.7%) | `unitless` | Table 1 (`gamma_i`, cIAP1 inhibits `kapm0`) |
 | `gam_bax_apm` | `0.208` | `0.208` (45.8%) | `unitless` | Table 1 (`gamma_i`, BAX stimulates `kapm0`) |
 | `gam_elys_ma` | `fixed(3)` | `3` (fixed) | `unitless` | Table 1 (`gamma_i`, ELYS stimulates `kma`, printed as `kar`) |
@@ -647,7 +647,7 @@ stopifnot(!anyDuplicated(unique(ev_fig6a[, c("id", "time", "evid", "cmt")])))
 sim_fig6a <- rxode2::rxSolve(
   mod_qsp,
   events = ev_fig6a,
-  params = c(lfold_cell_capacity = log(30), lkma0 = log(1.67e-2), live0 = 3000),
+  params = c(lfold_cell_capacity = log(30), lk_g2m_ma_basal = log(1.67e-2), rbase_cells_total = 3000),
   keep = "arm",
   rtol = 1e-8,
   atol = 1e-10
@@ -700,7 +700,7 @@ ggplot(sim_fig6a, aes(x = time, y = rel_cell_num, color = arm)) +
   `S_ini`, `G2M_ini`, and `Apo_ini`, but their numeric values are not printed
   in the text or tables. The maintainers digitised the T0 fractions directly
   from Fig. 4a, 4b, 4c, and 4e (`f_g0g1_0 = 0.292`, `f_s_0 = 0.164`,
-  `f_g2m_0 = 0.544`, `f_apo_0 = 0.090`) and partitioned `live0` into
+  `f_g2m_0 = 0.544`, `f_apo_0 = 0.090`) and partitioned `rbase_cells_total` into
   `Live(0) = live0 * (1 - f_apo_0)` and `Apo(0) = live0 * f_apo_0` so that
   `Total(0) / 2e5 = 1.0` and `Total(72) / 2e5 = 4.26` reproduce Fig. 4f.
 * **Published concentration-extrapolation vs. Fig. 4 and Fig. 6a curves:**
@@ -721,6 +721,6 @@ ggplot(sim_fig6a, aes(x = time, y = rel_cell_num, color = arm)) +
   text (`InhB = 97%`), and Supplementary Table S6 (`0.967 = 100 / (100 + IC50,B)`)
   all use positive `InhB = 0.967`; Table 1 prints `kar` for `kma` in the
   `gamma_ELYS = 3` row; and Results prose states `-0.531` where Table 1 reports
-  `-0.532 (CV 0.81%)` for `gamma_cIAP1` on `kap` (Table 1's `-0.532` is used).
+  `-0.532 (CV 0.81%)` for `gamma_cIAP1` on `kdeath_spontaneous` (Table 1's `-0.532` is used).
 * **Erratum check:** No correction notice or erratum was found in the PMC
   record or BMC Cancer article metadata as of 2026-12-25.

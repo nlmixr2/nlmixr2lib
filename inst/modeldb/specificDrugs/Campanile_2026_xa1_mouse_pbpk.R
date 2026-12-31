@@ -36,13 +36,7 @@ Campanile_2026_xa1_mouse_pbpk <- function() {
     "lnp_other3",
     "lnp_other4"
   )
-  paper_specific_parameters <- c(
-    "iadj",
-    "lkchain",
-    "lktransfer",
-    "lktranslate",
-    "lkup"
-  )
+  paper_specific_parameters <- c("sf_v_interstitial", "lkchain", "lktransfer", "lktranslate")
 
   # All antibody and LNP/mRNA ODE states are amounts in ug; free endosomal
   # FcRn states (when present) are amounts in pmol.
@@ -131,7 +125,7 @@ Campanile_2026_xa1_mouse_pbpk <- function() {
   ini({
     # --- Antibody-specific PBPK parameters (Step 1 calibration, Table 3) ---
     lkup <- log(0.11067); label("Non-specific endosomal pinocytotic uptake rate constant (1/h)")  # Table 3 kup = 0.1107 1/h; deposit mouse_Wu21_chain4 Kup = 0.11067
-    iadj <- 0.5; label("Interstitial volume scaling factor (unitless)")  # Table 3 Iadj = 0.5 (fitted on [0.5, 1]); deposit I_adjust = 0.5
+    sf_v_interstitial <- 0.5; label("Interstitial volume scaling factor (unitless)")  # Table 3 Iadj = 0.5 (fitted on [0.5, 1]); deposit I_adjust = 0.5
 
     # --- LNP-mRNA layer fitted parameters (Step 2 calibration, Table 3 & Table S1) ---
     lkchain <- log(0.019371); label("LNP circulation transit-chain rate constant (1/h)")  # Table 3 kchain = 0.01937 1/h (95% CI [0.0020032, 0.040488]); deposit kchain_LNP = 0.019371
@@ -172,97 +166,97 @@ Campanile_2026_xa1_mouse_pbpk <- function() {
     c_bl_va <- plasma / v_bl_va
 
     # heart (deposit 'he')
-    v_va_he <- 0.005698; v_in_he <- iadj * 0.0217; v_en_he <- 0.0007602
+    v_va_he <- 0.005698; v_in_he <- sf_v_interstitial * 0.0217; v_en_he <- 0.0007602
     q_he <- 36.498; l_he <- 0.0047321030058
     c_va_he <- vp_heart / v_va_he; c_in_he <- is_heart / v_in_he
     v2pi_he <- 0.00166413215087 * c_va_he + 8.04451334429e-06 * (c_va_he - c_in_he)
     v2e_he <- fr * kup * v_en_he; i2e_he <- (1 - fr) * kup * v_en_he
     # lung (deposit 'lu')
-    v_va_lu <- 0.0295; v_in_lu <- iadj * 0.0384; v_en_lu <- 0.00102
+    v_va_lu <- 0.0295; v_in_lu <- sf_v_interstitial * 0.0384; v_en_lu <- 0.00102
     q_lu <- 372.999; l_lu <- 0.00240284876821
     c_va_lu <- vp_lung / v_va_lu; c_in_lu <- is_lung / v_in_lu
     v2pi_lu <- 0.00119037537935 * c_va_lu + 7.5157271415e-06 * (c_va_lu - c_in_lu)
     v2e_lu <- fr * kup * v_en_lu; i2e_lu <- (1 - fr) * kup * v_en_lu
     # muscle (deposit 'mu')
-    v_va_mu <- 0.243936; v_in_mu <- iadj * 1.47; v_en_mu <- 0.0565936
+    v_va_mu <- 0.243936; v_in_mu <- sf_v_interstitial * 1.47; v_en_mu <- 0.0565936
     q_mu <- 86.13; l_mu <- 0.201777324667
     c_va_mu <- vp_muscle / v_va_mu; c_in_mu <- is_muscle / v_in_mu
     v2pi_mu <- 0.050376090361 * c_va_mu + 0.000225794206813 * (c_va_mu - c_in_mu)
     v2e_mu <- fr * kup * v_en_mu; i2e_mu <- (1 - fr) * kup * v_en_mu
     # skin (deposit 'sk')
-    v_va_sk <- 0.18557; v_in_sk <- iadj * 1.66; v_en_sk <- 0.0250936
+    v_va_sk <- 0.18557; v_in_sk <- sf_v_interstitial * 1.66; v_en_sk <- 0.0250936
     q_sk <- 27.819; l_sk <- 0.047734600725
     c_va_sk <- vp_skin / v_va_sk; c_in_sk <- is_skin / v_in_sk
     v2pi_sk <- 0.0119175064068 * c_va_sk + 5.34162910824e-05 * (c_va_sk - c_in_sk)
     v2e_sk <- fr * kup * v_en_sk; i2e_sk <- (1 - fr) * kup * v_en_sk
     # adipose (deposit 'ad')
-    v_va_ad <- 0.024486; v_in_ad <- iadj * 0.337; v_en_ad <- 0.0099078
+    v_va_ad <- 0.024486; v_in_ad <- sf_v_interstitial * 0.337; v_en_ad <- 0.0099078
     q_ad <- 13.431; l_ad <- 0.0097960102677
     c_va_ad <- vp_adipose / v_va_ad; c_in_ad <- is_adipose / v_in_ad
     v2pi_ad <- 0.00344494944779 * c_va_ad + 1.66530895931e-05 * (c_va_ad - c_in_ad)
     v2e_ad <- fr * kup * v_en_ad; i2e_ad <- (1 - fr) * kup * v_en_ad
     # bone (deposit 'bo')
-    v_va_bo <- 0.044506; v_in_bo <- iadj * 0.525; v_en_bo <- 0.0141204
+    v_va_bo <- 0.044506; v_in_bo <- sf_v_interstitial * 0.525; v_en_bo <- 0.0141204
     q_bo <- 15.18; l_bo <- 0.102579168935
     c_va_bo <- vp_bone / v_va_bo; c_in_bo <- is_bone / v_in_bo
     v2pi_bo <- 0.0714905202051 * c_va_bo + 0.00498793137676 * (c_va_bo - c_in_bo)
     v2e_bo <- fr * kup * v_en_bo; i2e_bo <- (1 - fr) * kup * v_en_bo
     # brain (deposit 'br')
-    v_va_br <- 0.009702; v_in_br <- iadj * 0.0791784; v_en_br <- 0.0021994
+    v_va_br <- 0.009702; v_in_br <- sf_v_interstitial * 0.0791784; v_en_br <- 0.0021994
     q_br <- 11.781; l_br <- 0.00066910288271
     c_va_br <- vp_brain / v_va_br; c_in_br <- is_brain / v_in_br
     v2pi_br <- 0.000235302489821 * c_va_br + 1.13746616717e-06 * (c_va_br - c_in_br)
     v2e_br <- fr * kup * v_en_br; i2e_br <- (1 - fr) * kup * v_en_br
     # thymus (deposit 'th')
-    v_va_th <- 0.000616; v_in_th <- iadj * 0.00153; v_en_th <- 4.76e-05
+    v_va_th <- 0.000616; v_in_th <- sf_v_interstitial * 0.00153; v_en_th <- 4.76e-05
     q_th <- 1.188; l_th <- 6.23206992111e-05
     c_va_th <- vp_thymus / v_va_th; c_in_th <- is_thymus / v_in_th
     v2pi_th <- 2.19162345145e-05 * c_va_th + 1.05944375221e-07 * (c_va_th - c_in_th)
     v2e_th <- fr * kup * v_en_th; i2e_th <- (1 - fr) * kup * v_en_th
     # other (deposit 'ot')
-    v_va_ot <- 0.00759375; v_in_ot <- iadj * 0.0161165456322; v_en_ot <- 0.0004123959
+    v_va_ot <- 0.00759375; v_in_ot <- sf_v_interstitial * 0.0161165456322; v_en_ot <- 0.0004123959
     q_ot <- 1.0889999995; l_ot <- 0.000268925083927
     c_va_ot <- vp_other / v_va_ot; c_in_ot <- is_other / v_in_ot
     v2pi_ot <- 9.45725141211e-05 * c_va_ot + 4.57169132543e-07 * (c_va_ot - c_in_ot)
     v2e_ot <- fr * kup * v_en_ot; i2e_ot <- (1 - fr) * kup * v_en_ot
     # kidney (deposit 'ki')
-    v_va_ki <- 0.028952; v_in_ki <- iadj * 0.0788; v_en_ki <- 0.0026278
+    v_va_ki <- 0.028952; v_in_ki <- sf_v_interstitial * 0.0788; v_en_ki <- 0.0026278
     q_ki <- 68.508; l_ki <- 0.00114588706704
     c_va_ki <- vp_kidney / v_va_ki; c_in_ki <- is_kidney / v_in_ki
     v2pi_ki <- 0.000174246733626 * c_va_ki + 5.29479522371e-09 * (c_va_ki - c_in_ki)
     v2e_ki <- fr * kup * v_en_ki; i2e_ki <- (1 - fr) * kup * v_en_ki
     # liver (deposit 'li')
-    v_va_li <- 0.109186; v_in_li <- iadj * 0.385; v_en_li <- 0.0096264
+    v_va_li <- 0.109186; v_in_li <- sf_v_interstitial * 0.385; v_en_li <- 0.0096264
     q_li <- 10.263; l_li <- 0.107955121641
     c_va_li <- vp_liver / v_va_li; c_in_li <- is_liver / v_in_li
     v2pi_li <- 0.075237183972 * c_va_li + 0.00524933808786 * (c_va_li - c_in_li)
     v2e_li <- fr * kup * v_en_li; i2e_li <- (1 - fr) * kup * v_en_li
     # gut (deposit 'gi')
-    v_va_gi <- 0.018942; v_in_gi <- iadj * 0.457443101568; v_en_gi <- 0.0121254
+    v_va_gi <- 0.018942; v_in_gi <- sf_v_interstitial * 0.457443101568; v_en_gi <- 0.0121254
     q_gi <- 83.952; l_gi <- 0.035112092629
     c_va_gi <- vp_gut / v_va_gi; c_in_gi <- is_gut / v_in_gi
     v2pi_gi <- 0.0144897875402 * c_va_gi + 0.000385707150984 * (c_va_gi - c_in_gi)
     v2e_gi <- fr * kup * v_en_gi; i2e_gi <- (1 - fr) * kup * v_en_gi
     # pancreas (deposit 'pa')
-    v_va_pa <- 0.00385; v_in_pa <- iadj * 0.0169; v_en_pa <- 0.0004872
+    v_va_pa <- 0.00385; v_in_pa <- sf_v_interstitial * 0.0169; v_en_pa <- 0.0004872
     q_pa <- 6.237; l_pa <- 0.00154020729956
     c_va_pa <- vp_pancreas / v_va_pa; c_in_pa <- is_pancreas / v_in_pa
     v2pi_pa <- 0.000594551590761 * c_va_pa + 4.95886874339e-06 * (c_va_pa - c_in_pa)
     v2e_pa <- fr * kup * v_en_pa; i2e_pa <- (1 - fr) * kup * v_en_pa
     # spleen (deposit 'sp')
-    v_va_sp <- 0.015092; v_in_sp <- iadj * 0.0254; v_en_sp <- 0.0006328
+    v_va_sp <- 0.015092; v_in_sp <- sf_v_interstitial * 0.0254; v_en_sp <- 0.0006328
     q_sp <- 8.184; l_sp <- 0.000699677624932
     c_va_sp <- vp_spleen / v_va_sp; c_in_sp <- is_spleen / v_in_sp
     v2pi_sp <- 0.000355072710425 * c_va_sp + 2.34117707523e-05 * (c_va_sp - c_in_sp)
     v2e_sp <- fr * kup * v_en_sp; i2e_sp <- (1 - fr) * kup * v_en_sp
     # lnode (deposit 'ln')
-    v_va_ln <- 0.001055054; v_in_ln <- iadj * 0.0440076; v_en_ln <- 0.0005642
+    v_va_ln <- 0.001055054; v_in_ln <- sf_v_interstitial * 0.0440076; v_en_ln <- 0.0005642
     q_ln <- 1.65; l_ln <- 0.000407462248562
     c_va_ln <- vp_lnode / v_va_ln; c_in_ln <- is_lnode / v_in_ln
     v2pi_ln <- 0.000143291688128 * c_va_ln + 6.92680504171e-07 * (c_va_ln - c_in_ln)
     v2e_ln <- fr * kup * v_en_ln; i2e_ln <- (1 - fr) * kup * v_en_ln
     # tumor (deposit 'ta')
-    v_va_ta <- 0.00759375; v_in_ta <- iadj * 0.0161165456322; v_en_ta <- 0.0004123959
+    v_va_ta <- 0.00759375; v_in_ta <- sf_v_interstitial * 0.0161165456322; v_en_ta <- 0.0004123959
     q_ta <- 1.0889999995; l_ta <- 0.0114550450563
     c_va_ta <- vp_tumor / v_va_ta; c_in_ta <- is_tumor / v_in_ta
     v2pi_ta <- 0.00798336678436 * c_va_ta + 0.000557003719678 * (c_va_ta - c_in_ta)

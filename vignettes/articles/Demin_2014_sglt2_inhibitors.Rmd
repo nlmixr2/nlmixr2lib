@@ -348,7 +348,7 @@ ggplot(inh_long, aes(transporter, inhibition, fill = Drug)) +
   share only the four fixed physiological constants (not a jointly fitted
   system), so each is packaged as its own standalone model with the bare
   canonical compartment and parameter names.
-* **Fixed-to-zero transport constants.** Secretion (`ksec`), reabsorption
+* **Fixed-to-zero transport constants.** Secretion (`k_secretion_renal`), reabsorption
   (`kreab`) and, for tofogliflozin, the absorption lag (`lagabs`) were estimated
   to zero during model development (Demin 2014 Results and Supplementary "Models
   verification strategy") and are encoded with `fixed(0)`.

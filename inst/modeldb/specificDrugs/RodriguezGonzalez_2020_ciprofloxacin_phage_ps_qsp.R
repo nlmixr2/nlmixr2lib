@@ -29,7 +29,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     sep = " "
   )
   vignette <- "RodriguezGonzalez_2020_ciprofloxacin_phage_qsp"
-  paper_specific_parameters <- c("pc", "bp0", "ba0", "immune0", "k_adsorption_phage")
+  paper_specific_parameters <- c("immune0", "k_adsorption_phage")
 
   units <- list(time = "h", dosing = "PFU/g or ug/mL", concentration = "ug/mL")
   dosing <- c("phage", "central")
@@ -111,7 +111,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     # --- Phage infection (PS model), burst size, and decay (Table 2) ---
     k_adsorption_phage <- fixed(5.4e-8)
     label("Linear phage adsorption rate in PS model phi (g/(PFU*h))") # Table 2 PS model 'phi' = 5.4e-8 (g/PFU) h^-1; simRPS_WT.m p.phi = 5.4e-8
-    pc <- fixed(1.5e7)
+    ec50_phage_infection <- fixed(1.5e7)
     label("Phage density at half-saturated infection rate PC (PFU/g)") # Table 2 PS model 'PC' = 1.5e7 PFU/g; simRPS_WT.m p.Pc = 1.5e7
     n_burst <- fixed(100)
     label("Phage burst size beta (unitless)") # Table 2 'beta' = 100; rpsODE.m uses p.beta = 100 directly in dP/dt
@@ -141,9 +141,9 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     label("Ciprofloxacin serum elimination rate constant theta (1/h)") # Table 3 'theta' = 0.53 h^-1; simRPS_WT.m p.theta = 0.53
 
     # --- Default initial conditions (Table 2; immunocompetent BP inoculum) ---
-    bp0 <- fixed(7.4e7)
+    rbase_bact_p <- fixed(7.4e7)
     label("Initial phage-sensitive bacterial density BP0 (CFU/g)") # Table 2 'B0' = 7.4e7 CFU/g; RPS_WT.m B = 7.4e7
-    ba0 <- fixed(0)
+    rbase_bact_a <- fixed(0)
     label("Initial antibiotic-sensitive bacterial density BA0 (CFU/g)") # RPS_WT.m Ba = 0 for BP inoculum
     immune0 <- fixed(2.7e6)
     label("Initial innate immune response density I0 (cell/g)") # Table 2 'I0' = 2.7e6 cell/g (set i0 = 0 for immunodeficient/neutropenic host)
@@ -152,8 +152,8 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
   model({
     kel <- exp(lkel)
 
-    bact_p(0) <- bp0
-    bact_a(0) <- ba0
+    bact_p(0) <- rbase_bact_p
+    bact_a(0) <- rbase_bact_a
     phage(0) <- 0
     immune(0) <- immune0
     central(0) <- 0
@@ -166,7 +166,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp <- function() {
     bact_total <- bp + ba
 
     # Phage infection rate (phage saturation model)
-    fp <- k_adsorption_phage * ph / (1 + ph / pc)
+    fp <- k_adsorption_phage * ph / (1 + ph / ec50_phage_infection)
 
     imm_kill <- kkill_immune * im / (1 + bact_total / kd_imm)
     ab_kill <- kkill * ab^hill / (ec50^hill + ab^hill)

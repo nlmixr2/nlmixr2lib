@@ -70,7 +70,7 @@ collects the structural and estimated parameters of M26.
 | `kel_virus` (c) | 23 | Table B (fixed) |
 | `deltai` (delta_I) | 1 | Table B (fixed) |
 | `ec50` (EC50) | 7.5 nM | Table B (fixed; Sampey et al.) |
-| `kelz` (k) | 90 /day | Table A/B (fixed; Nixon data) |
+| `kel` (k) | 90 /day | Table A/B (fixed; Nixon data) |
 | `addSd_vl` (aVL), `addSd_cadna` (aLR) | 0.516, 0.293 | Table E residual error |
 
 Each fitted parameter has a Monolix logit-normal distribution between the Table B

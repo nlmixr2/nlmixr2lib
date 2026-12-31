@@ -71,8 +71,8 @@ The table below collects the parameter and equation provenance in one place.
 | `lvp_dex`  (DEX Vp = V * k12 / k21, L)                      | log(14.6)   | Mody 2023 Table 2 bottom (k12 = k21 = 1/h) |
 | `lkgrow`  (AC16 growth rate, 1/h)                               | log(0.0115) | Mody 2023 Table 1 |
 | `lrbase`  (AC16 baseline viability, %)                          | log(101)    | Mody 2023 Table 1 |
-| `lsdex` (S_DEX growth inhibition slope, 1/uM)                | log(0.00968) | Mody 2023 Table 1 |
-| `lsdox` (S_DOX growth inhibition slope, 1/uM)                | log(0.167)  | Mody 2023 Table 1 |
+| `lslope_dex` (S_DEX growth inhibition slope, 1/uM)                | log(0.00968) | Mody 2023 Table 1 |
+| `lslope_dox` (S_DOX growth inhibition slope, 1/uM)                | log(0.167)  | Mody 2023 Table 1 |
 | `lemax` (Kmax,DOX stimulation of death, 1/h)                | log(0.0697) | Mody 2023 Table 1 |
 | `lec50` (KC50,DOX for half-maximal death, uM)               | log(0.107)  | Mody 2023 Table 1 |
 | `lktr`  (1/tau_DOX transit rate, 1/h)                       | log(0.126)  | Mody 2023 Table 1 |

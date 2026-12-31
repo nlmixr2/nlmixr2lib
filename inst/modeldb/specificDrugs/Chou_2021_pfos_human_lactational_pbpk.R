@@ -166,7 +166,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     lkm_apical           <- fixed(log(64.4));  label("Maternal Michaelis constant, apical transporters (mg/L)")              # HMod LHumanPBPK 'Km_apical' = 64.4
     lrafbaso             <- fixed(log(1));         label("Relative activity factor, basolateral transporters (unitless)")    # HMod LHumanPBPK 'RAFbaso' = 1
     lrafapi              <- fixed(log(0.525075));  label("Relative activity factor, apical transporters (unitless)")         # LFit_H calibrated 'RAFapi' = 0.525075 (Table 2 human lactating 0.525)
-    lkdif                <- fixed(log(0.001));  label("Maternal diffusion rate, kidney blood to proximal tubule cells (L/h)") # HMod LHumanPBPK 'Kdif' = 0.001
+    lps_dif_proximal_tubule                <- fixed(log(0.001));  label("Maternal diffusion rate, kidney blood to proximal tubule cells (L/h)") # HMod LHumanPBPK 'Kdif' = 0.001
     lk_ptc_plasma             <- fixed(log(0.150));  label("Maternal efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # HMod LHumanPBPK 'KeffluxC' = 0.150
 
     # ---- Breastfed-neonate chemical parameters ----
@@ -208,7 +208,7 @@ Chou_2021_pfos_human_lactational_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
+    Kdif      <- exp(lps_dif_proximal_tubule)
     KeffluxC  <- exp(lk_ptc_plasma)
     fu_neo       <- exp(lfu_neo)
     PL_neo       <- exp(lkp_liver_neo)

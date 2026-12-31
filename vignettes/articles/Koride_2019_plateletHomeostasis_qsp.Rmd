@@ -88,7 +88,7 @@ JAK-inhibitor attenuation is Eq. 2). The table below collects the key origins.
 |----------------------|--------------|-----------------|
 | `d/dt(MB)` ... `d/dt(IL6)` (12 ODEs) | hyperbolic feedback forms | Supplement, "Model species description and related equations"; Eq. 1 (MB) |
 | JAK-inhibitor attenuation `X * IC50/(IC50 + CP_NGML)` | n/a | Main text Eq. 2 |
-| Systems parameters (`basalT`, `kPJ1`, `kPJ2`, `kMB`, `gMK`, `k_differentiation_megakaryocyte`, `PMK`, `dPaging`, ...) | Table S1 values | Supplementary Table S1 |
+| Systems parameters (`basalT`, `kprod_tpo_il6_jak1`, `kprod_tpo_platelet_jak2`, `ktr_megakaryoblast`, `kgrow_megakaryocyte`, `k_differentiation_megakaryocyte`, `yield_platelet_megakaryocyte`, `dPaging`, ...) | Table S1 values | Supplementary Table S1 |
 | Fixed Hill coefficients `hill_thrombopoietin_consumption`, `hill_platelet_uptake_ashwell_morell`, `hill_megakaryocyte_proliferation`, `eps` = 2 | 2 | Table S1 ("Fixed"); Supplement |
 | `hill_tpo_jak2_megakaryoblast` (MB-via-TPO Hill) | 1 | Table S1 ("Fit"); = 6 gives the oscillatory regime |
 | Initial conditions (MB..IL6) | Table S1 "Initial Values" | Supplementary Table S1 |
@@ -148,7 +148,7 @@ megakaryocyte differentiation (`Emax = 0`) reproduces the direction and the
 qualitatively).
 
 ```{r figure-2}
-mpl <- rxode2::rxSolve(mod, ev0, params = c(gJ2 = 0, emax_megakaryocyte_differentiation = 0), returnType = "data.frame")
+mpl <- rxode2::rxSolve(mod, ev0, params = c(kprod_megakaryoblast_tpo_jak2 = 0, emax_megakaryocyte_differentiation = 0), returnType = "data.frame")
 
 plt_mpl <- tail(mpl$PLT, 1)
 tpo_mpl <- tail(mpl$TPOblood, 1)
@@ -335,7 +335,7 @@ c(nadir_week = round(nadir_wk6, 1), week24_pct = round(end_pct, 1))
   non-oscillatory steady state (`alpha = 1`) that the authors used for all drug
   analysis, and exposes `hill_tpo_jak2_megakaryoblast` so users can explore the oscillatory regime.
 * **Species silencing for Figure 2.** The mpl/JAK2 deletion was represented by
-  zeroing the TPO drive on megakaryoblast production (`gJ2`) and megakaryocyte
+  zeroing the TPO drive on megakaryoblast production (`kprod_megakaryoblast_tpo_jak2`) and megakaryocyte
   differentiation (`Emax`). This reproduces the ~50% platelet decrease and the
   directional TPO rise; the authors state the nine-fold TPO increase is mouse
   data that matches their human-parameterised model only qualitatively.

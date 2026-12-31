@@ -61,7 +61,7 @@ ui$population
 The 23 ODE states follow the paper's Table 1 notation:
 
 * **Adalimumab PK** `depotAda` -> `central` (observable `Cc`, ug/mL); ADA binds
-  and clears adalimumab (`k101`).
+  and clears adalimumab (`kon_ada_adalimumab`).
 * **Methotrexate PK** `depotMtx` -> `mtx` (ug/mL); the dilution coefficient is
   `VX = VU * 0.8`.
 * **TNF-alpha** `TNFa`, produced by APCs, activated T cells and mature NK cells,
@@ -93,15 +93,15 @@ forms are transcribed from the deposited `model1` function
 | MTX absorption `aX`, removal `dX` | 8.64, 2.705 /day | Table H (dX = midpoint of 2.08-3.33) |
 | MTX dilution `VX = VU*convX` | convX = 0.8 | Section C.3 |
 | TNF-alpha `kF`, `d_tnfa`, `kappa0/1/3/5` | 9.7e-6; 161; 1e-6/1e-9/1e-9/2.5e-8 | Table H |
-| adalimumab/ADA binding `k100`, `k101`; ADA clearance `dA`; production `pA` | 1010; 0.166; 2.07; 2.69e-3 | Tables H, A |
+| adalimumab/ADA binding `kon_adalimumab_tnfa`, `kon_ada_adalimumab`; ADA clearance `dA`; production `pA` | 1010; 0.166; 2.07; 2.69e-3 | Tables H, A |
 | APC `mD`, `mD1`, `k_maturation_apc`, `KD0`, `aapc_adalimumab` | 0.2, 0.75, 0.5, 50000, 0.025 | Table G |
 | T-cell `mHa`, `mHe`, `KHm`, `rHa`, `rHm`, `p`, `q` | 0.05, 0.113, 100, 0.05, 0.047, 0.5, 0.5 | Table I |
-| T-cell activation `at_apc`, `atm_apc`, thresholds `h_n`, `h_m` (ADA-high) | 0.0044, 0.0039, 0.0063, 0.0062 | ADAhighVP.xlsx mean; Table I points 0.004/0.01/0.0093 |
+| T-cell activation `at_apc`, `atm_apc`, thresholds `km_ratio_mature_apc_activation_naive_t_cell`, `km_ratio_mature_apc_activation_memory_t_cell` (ADA-high) | 0.0044, 0.0039, 0.0063, 0.0062 | ADAhighVP.xlsx mean; Table I points 0.004/0.01/0.0093 |
 | NK `mNK`, `K_NK`, `NK1_0`, `k_maturation_nk` (MTX+) | 0.05, 1.2e5, 84000, 0.1167 | Tables I, F |
-| B-cell `aB_T`, `aBm_T`, `b_n`, `b_m` (ADA-high) | 0.97, 0.57, 0.58, 0.36 | ADAhighVP.xlsx mean; Table J points 0.1/1.25/0.54/0.36 |
+| B-cell `aB_T`, `aBm_T`, `km_ratio_effector_t_activation_naive_b_cell`, `km_ratio_effector_t_activation_memory_b_cell` (ADA-high) | 0.97, 0.57, 0.58, 0.36 | ADAhighVP.xlsx mean; Table J points 0.1/1.25/0.54/0.36 |
 | B-cell `mBa`, `KBm`, `rBa`, `rBm`, `r`, `s`, `rPs` | 0.032, 100, 0.35, 0.5, 0.5, 0.5, 0.25 | Table J |
 | plasma `mPs`, `mP`; B10 `K10`, `kdeath_b10` | 0.13, 0.01; 1, 0.032 | Table J |
-| MTX effects `gamma1-4`, `ec50_apoptosis_tcell_methotrexate`, `a10`, `kkill_ba_methotrexate`, `kkill_bma_methotrexate` | 209.4, 0.323, 0.423, 0.704, 0.015, 9.393, 0.133, 0.893 | Tables C-F; Section C.5 |
+| MTX effects `gamma1-4`, `ec50_apoptosis_tcell_methotrexate`, `slope_stimulation_b10_methotrexate`, `kkill_ba_methotrexate`, `kkill_bma_methotrexate` | 209.4, 0.323, 0.423, 0.704, 0.015, 9.393, 0.133, 0.893 | Tables C-F; Section C.5 |
 | initial conditions (`D0=KD0`, `H0=24000`, `B0=5000`, `NK0=1.2e5`, `NK1=84000`, `TNFa=kF`, `B10=1`) | n/a | Supplement Section D; deposited code `x0` |
 | ODE system (eqs 1-21) | n/a | Supplement eqs (1)-(21); deposited `model1()` |
 
@@ -137,14 +137,14 @@ set_params <- function(m, vals) {
 # Cohort-varying structural parameters (deposited LH-sample means).
 cohort_params <- list(
   `ADA-high` = c(
-    ab_t = 0.9717, abm_t = 0.5724, at_apc = 0.0044, atm_apc = 0.0039,
-    h_n = 0.0063, h_m = 0.0062, b_n = 0.5763, b_m = 0.3635,
-    v_adalimumab = 10, rps = 0.25, capacity_memory_b_cell = 100, khm = 100
+    k_activation_naive_b_cell = 0.9717, abm_t = 0.5724, at_apc = 0.0044, atm_apc = 0.0039,
+    km_ratio_mature_apc_activation_naive_t_cell = 0.0063, km_ratio_mature_apc_activation_memory_t_cell = 0.0062, km_ratio_effector_t_activation_naive_b_cell = 0.5763, km_ratio_effector_t_activation_memory_b_cell = 0.3635,
+    v_adalimumab = 10, k_Ba_Ps = 0.25, capacity_memory_b_cell = 100, popmax_memory_cd4_t_cell = 100
   ),
   `ADA-low` = c(
-    ab_t = 0.0949, abm_t = 0.1455, at_apc = 0.0032, atm_apc = 0.0040,
-    h_n = 0.0010, h_m = 0.0010, b_n = 0.7891, b_m = 1.1765,
-    v_adalimumab = 10.69, rps = 0.934, capacity_memory_b_cell = 69, khm = 78
+    k_activation_naive_b_cell = 0.0949, abm_t = 0.1455, at_apc = 0.0032, atm_apc = 0.0040,
+    km_ratio_mature_apc_activation_naive_t_cell = 0.0010, km_ratio_mature_apc_activation_memory_t_cell = 0.0010, km_ratio_effector_t_activation_naive_b_cell = 0.7891, km_ratio_effector_t_activation_memory_b_cell = 1.1765,
+    v_adalimumab = 10.69, k_Ba_Ps = 0.934, capacity_memory_b_cell = 69, popmax_memory_cd4_t_cell = 78
   )
 )
 

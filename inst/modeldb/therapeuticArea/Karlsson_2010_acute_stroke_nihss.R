@@ -99,7 +99,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     )
   )
 
-  paper_specific_parameters <- c("logitimpr_dlt14", "logitimpr_dge14", "logitdecl")
+  paper_specific_parameters <- c("logitimpr_dlt14", "logitimpr_dge14", "logitf_decline")
 
   ini({
     # ==================================================================
@@ -174,10 +174,10 @@ Karlsson_2010_acute_stroke_nihss <- function() {
     #       DE / DEZ. No fixed-effect break point: only the IIV
     #       switches at day 14 ("no other changes over time could be
     #       supported", Karlsson 2010 Results). --------------------
-    logitdecl                   <- -3.56
+    logitf_decline                   <- -3.56
     label("Logit-scale relative-decline intercept (unitless)")
     # Supplement A NIHSS table, "Decl (5)" = -3.56 (rel SE 0.03792; LLP 95% CI -3.71835 to -3.40546); source THETA(5), used in BOTH day branches of DE
-    cov_score_nihss_prev_decl     <- 0.0765
+    cov_score_nihss_prev_f_decline     <- 0.0765
     label("Change in the logit-scale relative decline per NIHSS point of the previous score (unitless)")
     # Supplement A NIHSS table, "DEPNH (9)" = 0.0765 (rel SE 0.1065; LLP 95% CI 0.06364-0.09001); source THETA(9), DEPNH = THETA(9)*PNH
 
@@ -254,7 +254,7 @@ Karlsson_2010_acute_stroke_nihss <- function() {
 
     # DE = DECOV + THETA(5) + ETA(4);  IF(DAY.GE.14) DE = DECOV + THETA(5) + ETA(2)
     # The fixed effect is THETA(5) in both branches -- only the eta switches.
-    logitdecl_i <- cov_score_nihss_prev_decl * SCORE_NIHSS_PREV + logitdecl +
+    logitdecl_i <- cov_score_nihss_prev_f_decline * SCORE_NIHSS_PREV + logitf_decline +
       (1 - dge14) * etalogitdecl_dlt14 +
       dge14 * etalogitdecl_dge14
 

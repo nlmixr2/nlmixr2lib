@@ -242,7 +242,7 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     label("Intestinal mucosal (villous) blood flow (L/h/kg)") # Table S1A Mucosal blood 0.257; code Qvilli
     v_blood <- fixed(0.0743)
     label("Blood (central) volume (L/kg)") # Table S1A Blood 0.0743; code Vb = 0.0743 * BW
-    v_hc <- fixed(0.0174)
+    v_hepatocyte <- fixed(0.0174)
     label("Hepatocyte volume, all five units (L/kg)") # Table S1A Hepatocytes 0.0174; code Vh
     v_liver_extracellular <- fixed(0.0067)
     label("Hepatic extracellular volume, all five units (L/kg)") # Table S1A Hepatic extracellular space 0.0067; code Vi
@@ -378,7 +378,7 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     qvilli <- q_villi * WT
     qhart <- qh - qser - qvilli
     vb <- v_blood * WT
-    vh <- v_hc * WT
+    vh <- v_hepatocyte * WT
     vi <- v_liver_extracellular * WT
     vm <- v_muscle * WT
     vs <- v_skin * WT

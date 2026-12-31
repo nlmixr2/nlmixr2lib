@@ -4,5 +4,10 @@ type: log-transformed-pk
 role: Renal (glomerular-filtration / tubular-secretion) component of an additive renal
   + non-renal clearance decomposition `CL_total = CL_renal + CL_nonrenal`.
 example_models: Jonckheere_2019_cefepime.R
+former_names:
+- name: lclr
+  now: lcl_renal
+  models: 1
+  step: short-names
 gloss: canonical log-transformed renal clearance arm
 section: Log-transformed structural PK parameters

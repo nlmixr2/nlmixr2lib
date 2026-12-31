@@ -34,7 +34,7 @@ Tan_2025_adomeglivant_igrh <- function() {
     sprintf("hba_n%02d", 1:12),
     sprintf("hba_g%02d", 1:12)
   )
-  paper_specific_parameters <- c("llsp", "lk_glycation")
+  paper_specific_parameters <- c("lk_glycation")
 
   rbcNon <- list(analyte = "non-glycated hemoglobin", units = "g/L", specimen = "blood cell", verified = TRUE)
   rbcGly <- list(analyte = "glycated hemoglobin (HbA1c)", units = "g/L", specimen = "blood cell", verified = TRUE)
@@ -102,7 +102,7 @@ Tan_2025_adomeglivant_igrh <- function() {
     lkin_hb <- fixed(log(1.2)); label("Zero-order release constant of RBC hemoglobin KINHB (g/L/day)") # Table S6 KINHB = 1.2 Fixed (footnote c: sensitivity analysis)
     lk_glycation <- log(6.76e-6); label("Glycosylation rate constant KGL (1/day/(mg/dL))") # Table S6 KGL = 6.76 x 10^-6
     lmtt_rbc <- fixed(log(120)); label("Red blood cell lifespan LS at the reference average glucose 149 mg/dL (day)") # Table S6 LS = 120 Fixed (footnote d: physiological value)
-    llsp <- log(7.12); label("Red blood cell precursor lifespan LSP (day)") # Table S6 LSP = 7.12
+    lt_precursor_lifespan <- log(7.12); label("Red blood cell precursor lifespan LSP (day)") # Table S6 LSP = 7.12
     # Table S6 reports GAMMA = 0.427 as the exponent of (reference AG / AG);
     # it is carried here as the equivalent exponent of (AG / reference AG).
     pow_glucose_lifespan <- -0.427; label("Power exponent of (AG / 149 mg/dL) on the RBC lifespan (unitless)") # Table S6 GAMMA = 0.427, sign-flipped for (AG/149)
@@ -120,7 +120,7 @@ Tan_2025_adomeglivant_igrh <- function() {
     # Table S6 footnote b: additive IIV on PLAC, CV% = 100 * sqrt(OMEGA) / THETA,
     # so OMEGA = (CV * THETA)^2.
     etaiplac ~ (0.393 * 0.122)^2 # Table S6 PLAC IIV 39.3 %CV (additive)
-    etallsp ~ log(1 + 0.523^2) # Table S6 LSP IIV 52.3 %CV (exponential)
+    etalt_precursor_lifespan ~ log(1 + 0.523^2) # Table S6 LSP IIV 52.3 %CV (exponential)
 
     # ---- Residual error ----
     propSd <- 0.290; label("Proportional residual error, adomeglivant concentration (fraction)") # Table S2 proportional residual error 0.290
@@ -160,18 +160,18 @@ Tan_2025_adomeglivant_igrh <- function() {
     kin_hb <- exp(lkin_hb) / 24
     k_glycation <- exp(lk_glycation)
     mtt_rbc <- exp(lmtt_rbc)
-    lsp <- exp(llsp + etallsp)
+    t_precursor_lifespan <- exp(lt_precursor_lifespan + etalt_precursor_lifespan)
 
     cag <- glucose * mmoll_to_mgdl
     kls <- nc / (mtt_rbc * (cag / ag_ref)^pow_glucose_lifespan * 24)
     glyc <- k_glycation * cag / 24
-    prec <- exp(-k_glycation * cag * lsp)
+    prec <- exp(-k_glycation * cag * t_precursor_lifespan)
 
     # Steady state at the baseline average glucose.
     cag0 <- rbase_glucose * mmoll_to_mgdl
     kls0 <- nc / (mtt_rbc * (cag0 / ag_ref)^pow_glucose_lifespan * 24)
     glyc0 <- k_glycation * cag0 / 24
-    prec0 <- exp(-k_glycation * cag0 * lsp)
+    prec0 <- exp(-k_glycation * cag0 * t_precursor_lifespan)
     rho0 <- kls0 / (kls0 + glyc0)
     ic_n01 <- prec0 * kin_hb / (kls0 + glyc0)
     ic_n02 <- ic_n01 * rho0

@@ -77,14 +77,14 @@ str(rxode2::rxode(readModelDb("Pandey_2023_hydroxyurea"))$population)
 | `gamma_e` | 1.6 | Pandey 2022 Table 3 (median) |
 | `kdse,max` | 0.17 1/day | Pandey 2022 Table 3 (median) |
 | `Kdse,50` | 0.43 uM | Pandey 2022 Table 3 (median) |
-| `kte` | 0.2 1/day | Pandey 2022 Table 3 (median) |
+| `ktr_erythroid` | 0.2 1/day | Pandey 2022 Table 3 (median) |
 | `kde,max` | 0.03 1/day | Pandey 2022 Table 3 (median) |
 | `Kde,50` | 310 uM | Pandey 2022 Table 3 (median) |
 | `alpha` | 0.37 fL/uM | Pandey 2022 Table 3 (median) |
 | `kmet` | 1.2 uM/day | Pandey 2022 Table 5 (median) |
 | `Kmet` | 27 uM | Pandey 2022 Table 5 (median) |
 | `kdeg_hbf_intermediate` | 0.03 1/day | Pandey 2022 Table 5 (median) |
-| `kaf` | 1.5 pg/day | Pandey 2022 Table 5 (median) |
+| `kprod_max_hbf_activated` | 1.5 pg/day | Pandey 2022 Table 5 (median) |
 | `Kaf` | 13 uM | Pandey 2022 Table 5 (median) |
 | `n` | 3.2 | Pandey 2022 Table 5 (median) |
 | `kdeg_hbf` | 0.07 1/day | Pandey 2022 Table 5 (median) |
@@ -265,15 +265,15 @@ last <- s1[s1$time == 2999, ]
 C <- last$Cavg_uM
 ci_ss <- th[["kmet"]] * C / (th[["kmmet"]] + C) / th[["kdeg_hbf_intermediate"]]
 fm_ss <- (th[["kdeg_hbf"]] * th[["rbase_fm"]] +
-  th[["kaf"]] * ci_ss^th[["hill_hbf"]] / (th[["kaf50"]]^th[["hill_hbf"]] + ci_ss^th[["hill_hbf"]])) / th[["kdeg_hbf"]]
+  th[["kprod_max_hbf_activated"]] * ci_ss^th[["hill_hbf"]] / (th[["kaf50"]]^th[["hill_hbf"]] + ci_ss^th[["hill_hbf"]])) / th[["kdeg_hbf"]]
 kde_ss <- th[["kdemax"]] * (1 - C / (th[["kde50"]] + C))
 kdse_ss <- th[["kdsemax"]] * C / (th[["kdse50"]] + C)
-prol0 <- th[["kdemax"]] * th[["rbase_rbc"]] / th[["kte"]]
-kpemax <- th[["kte"]] * prol0 * (th[["ec50_feedback_rbc"]]^th[["hill_rbc"]] + th[["rbase_rbc"]]^th[["hill_rbc"]]) /
+prol0 <- th[["kdemax"]] * th[["rbase_rbc"]] / th[["ktr_erythroid"]]
+kpemax <- th[["ktr_erythroid"]] * prol0 * (th[["ec50_feedback_rbc"]]^th[["hill_rbc"]] + th[["rbase_rbc"]]^th[["hill_rbc"]]) /
   th[["ec50_feedback_rbc"]]^th[["hill_rbc"]]
 rbc_ss <- uniroot(function(ne) {
   kpemax * th[["ec50_feedback_rbc"]]^th[["hill_rbc"]] / (th[["ec50_feedback_rbc"]]^th[["hill_rbc"]] + ne^th[["hill_rbc"]]) -
-    (th[["kte"]] + kdse_ss) * kde_ss * ne / th[["kte"]]
+    (th[["ktr_erythroid"]] + kdse_ss) * kde_ss * ne / th[["ktr_erythroid"]]
 }, c(0.01, 10), tol = 1e-12)$root
 ss <- data.frame(
   quantity = c("MCV (fL)", "Mean cell HbF (pg)", "RBC (10^12/L)"),
@@ -558,8 +558,8 @@ part_sim <- rxode2::rxSolve(mod,
   as.data.frame() |>
   dplyr::filter(time == round(time))
 # Each participant's own kte must be in force (params rows map to ids in order).
-kte_used <- part_sim |> dplyr::distinct(id, kte)
-stopifnot(all(abs(kte_used$kte / s2$kte[match(kte_used$id, s2$id)] - 1) < 1e-8))
+kte_used <- part_sim |> dplyr::distinct(id, ktr_erythroid)
+stopifnot(all(abs(kte_used$ktr_erythroid / s2$ktr_erythroid[match(kte_used$id, s2$id)] - 1) < 1e-8))
 part_sim |>
   dplyr::select(time, regimen, `MCV (fL)` = MCV, `Mean cell HbF (pg)` = hbf_mc) |>
   tidyr::pivot_longer(-c(time, regimen)) |>

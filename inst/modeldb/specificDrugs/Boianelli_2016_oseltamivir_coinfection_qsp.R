@@ -65,10 +65,8 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     "ec50r_ratio",
     "lec50s",
     "lgammaM",
-    "lm",
     "ma_star",
     "n_phago",
-    "u0",
     "z_feedback",
     "lk_eclipse_infected",
     "lf_virus_resistant",
@@ -229,7 +227,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     label("Maximal virus-driven decrease in phagocytosis rate psi (unitless)") # Table 1: psi = 0.87
     lfeedback_bacteria_virus <- fixed(log(1.2e-3))
     label("Positive bacterial feedback on viral replication a ((CFU/mL)^-0.5)") # Table 1: a = 1.2e-3 (unit CFU mL^-z, z = 0.5)
-    lm <- fixed(log(27))
+    lkgrow_bacteria <- fixed(log(27))
     label("Bacterial logistic growth rate m (1/day)") # Table 1: m = 27
     lpopmax <- fixed(log(2.3e8))
     label("Pneumococcus carrying capacity KB (CFU/mL)") # Table 1: KB = 2.3e8
@@ -253,7 +251,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     label("Alveolar-macrophage quasi-steady-state count MA* (cells)") # Smith 2013 Table 1: MA = 1e6
 
     # Initial uninfected target epithelial cells (Section 2.2).
-    u0 <- fixed(1e7)
+    target0 <- fixed(1e7)
     label("Initial uninfected target lung epithelial cells U(0) (cells)") # Section 2.2: U(0) = 1e7
   })
 
@@ -273,7 +271,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     slope_virus_popmax <- exp(lslope_virus_popmax)
     imax_virus_phagocytosis <- exp(limax_virus_phagocytosis)
     feedback_bacteria_virus <- exp(lfeedback_bacteria_virus)
-    m <- exp(lm)
+    kgrow_bacteria <- exp(lkgrow_bacteria)
     popmax <- exp(lpopmax)
     ic50_virus_phagocytosis <- exp(lic50_virus_phagocytosis)
     gammaM <- exp(lgammaM)
@@ -315,9 +313,9 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     # n^2*MA* term appears in both numerator and denominator.
     phago <- gammaM * (n^2 * ma_star) / (n^2 * ma_star + bacteria^2) * bacteria *
       (1 - imax_virus_phagocytosis * v_total / (v_total + ic50_virus_phagocytosis))
-    d/dt(bacteria) <- m * bacteria * (1 - bacteria / (popmax * (1 + slope_virus_popmax * v_total))) - phago
+    d/dt(bacteria) <- kgrow_bacteria * bacteria * (1 - bacteria / (popmax * (1 + slope_virus_popmax * v_total))) - phago
 
-    target(0) <- u0
+    target(0) <- target0
 
     # Outputs for the validation vignette (no residual error is reported).
     log10_virus <- log10(v_total + 1)

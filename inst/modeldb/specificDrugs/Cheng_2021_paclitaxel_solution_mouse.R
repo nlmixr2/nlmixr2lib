@@ -27,7 +27,7 @@ Cheng_2021_paclitaxel_solution_mouse <- function() {
     notes = "Destructive sampling, n = 3 mice per time point at 2 h and 1, 2, 5 and 12 days (Methods 2.1.1); PTX measured by LC/MS/MS in blood/plasma and lung (tumor-bearing site); tissue ng/g converted to ng/mL assuming 1 g/mL. Concentrations recorded as 0 were excluded."
   )
 
-  paper_specific_parameters <- c("lperm", "ldif", "lrtumor")
+  paper_specific_parameters <- c("lpermeability_ptx", "ldiffusivity_ptx", "lrtumor")
 
   ini({
     # Estimated, Table 1 (PTX solution data)
@@ -38,8 +38,8 @@ Cheng_2021_paclitaxel_solution_mouse <- function() {
     lfu <- log(0.0237); label("Plasma-to-blood scaling factor of free PTX fuPTX (unitless)") # Table 1: 0.0237 (46%)
 
     # Literature / assumed, fixed (Table 1; control stream $THETA FIX and $PK constants)
-    lperm <- fixed(log(0.0875)); label("Permeability of free PTX PPTX (cm/h)") # Table 1: 0.0875, literature [31,33]
-    ldif <- fixed(log(0.01)); label("Diffusion coefficient of free PTX DPTX (cm^2/h)") # Table 1: 0.01, literature [31,33]
+    lpermeability_ptx <- fixed(log(0.0875)); label("Permeability of free PTX PPTX (cm/h)") # Table 1: 0.0875, literature [31,33]
+    ldiffusivity_ptx <- fixed(log(0.01)); label("Diffusion coefficient of free PTX DPTX (cm^2/h)") # Table 1: 0.01, literature [31,33]
     lvoid_frac <- fixed(log(0.44)); label("Tumor fraction accessible by free PTX EPTX (unitless)") # Table 1: 0.44, literature [31,33]
     lr_krogh <- fixed(log(0.0008)); label("Inter-capillary (Krogh) distance Rkrogh, as coded (cm)") # Table 1: 0.0008; control stream RKROGH = 0.0008
     lr_capillary <- fixed(log(0.0075)); label("Tumor capillary radius Rcap, as coded (cm)") # Table 1: 0.0075; control stream RCAP = 0.0075
@@ -57,8 +57,8 @@ Cheng_2021_paclitaxel_solution_mouse <- function() {
     vc <- exp(lvc)
     vp <- exp(lvp)
     fu <- exp(lfu)
-    perm <- exp(lperm)
-    dif <- exp(ldif)
+    permeability_ptx <- exp(lpermeability_ptx)
+    diffusivity_ptx <- exp(ldiffusivity_ptx)
     void_frac <- exp(lvoid_frac)
     r_krogh <- exp(lr_krogh)
     r_capillary <- exp(lr_capillary)
@@ -66,7 +66,7 @@ Cheng_2021_paclitaxel_solution_mouse <- function() {
     rtumor <- exp(lrtumor)
 
     # Vascular (2 P Rcap / Rkrogh^2) plus surface (6 D / Rtumor^2) exchange, 1/h
-    kx <- 2 * perm * r_capillary / (r_krogh * r_krogh) + 6 * dif / (rtumor * rtumor)
+    kx <- 2 * permeability_ptx * r_capillary / (r_krogh * r_krogh) + 6 * diffusivity_ptx / (rtumor * rtumor)
 
     cc_blood <- central / vc
     ct <- tumor_ptx / v_tumor

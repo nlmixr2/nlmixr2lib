@@ -36,7 +36,7 @@ Savic_2010_warfarin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("logitstep_ge1", "logit_ge2")
+  paper_specific_parameters <- c("logitstep_ge1", "logit_grade_ge2")
 
   compartmentData <- list(
     depot = list(analyte = "warfarin", units = "mg", specimen = "administration site", verified = FALSE),
@@ -104,7 +104,7 @@ Savic_2010_warfarin <- function() {
     # estimation used a linear-scale random intercept on alpha1
     # (omega2_alpha1 = 8.74; linear-scale variance).
     # ============================================================
-    logit_ge2 <- -10.5       ; label("Cumulative-logit intercept for P(Y >= 2) (unitless)")                                       # Fig. 4: alpha1 = -10.5 (RSE 15%)
+    logit_grade_ge2 <- -10.5       ; label("Cumulative-logit intercept for P(Y >= 2) (unitless)")                                       # Fig. 4: alpha1 = -10.5 (RSE 15%)
     logitstep_ge1 <- 5.41        ; label("Increment from intercept for P(Y >= 2) to intercept for P(Y >= 1); positive (unitless)")    # Fig. 4: alpha2 = 5.41 (RSE 17%)
     slope_logit_ce   <- 4.5         ; label("PD slope of cumulative logit on Ce (1/(mg/L))")                                              # Fig. 4: beta = 4.5 (RSE 12%)
 
@@ -119,7 +119,7 @@ Savic_2010_warfarin <- function() {
     etalvc    ~ 0.0478    # Fig. 4: omega2_V = 0.0478 (RSE 28%)
     etalcl    ~ 0.0797    # Fig. 4: omega2_Cl = 0.0797 (RSE 26%)
     etalke0   ~ 0.0229    # Fig. 4: omega2_ke0 = 0.0229 (RSE 87%)
-    etalogit_ge2 ~ 8.74      # Fig. 4: omega2_alpha1 = 8.74 (RSE 49%); linear-scale eta on alpha1 (cumulative-logit intercept)
+    etalogit_grade_ge2 ~ 8.74      # Fig. 4: omega2_alpha1 = 8.74 (RSE 49%); linear-scale eta on alpha1 (cumulative-logit intercept)
 
     # ============================================================
     # PK residual error. Savic 2010 Fig. 4 reports both an
@@ -145,7 +145,7 @@ Savic_2010_warfarin <- function() {
     cl   <- exp(lcl   + etalcl)
     ke0  <- exp(lke0  + etalke0)
 
-    logit_ge2_ind <- logit_ge2 + etalogit_ge2
+    logit_ge2_ind <- logit_grade_ge2 + etalogit_grade_ge2
 
     # ============================================================
     # 2. Micro-constants and ODEs. One-compartment oral PK with a

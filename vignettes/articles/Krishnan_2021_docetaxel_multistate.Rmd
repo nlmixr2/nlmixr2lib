@@ -82,7 +82,7 @@ baseline SLD 56 mm (range 10-221), ECOG 0/1 in 108/75 patients. Docetaxel
 | Model element | Value | Source |
 |---|---|---|
 | Tumour ODE, K-PD | `d/dt(TS) = kgrow*TS - kSHR*A*exp(-LAMBDA*t)*TS`; `d/dt(A) = -KPD*A` | Equations 1-2; Supplementary S3 `$DES` |
-| `lkgrow`, `lres`, `lkkill`, `lrbase_tumor_size`, `lkel` | 0.00576, 0.0703, 0.000809, 58.9 mm, 0.66 | Table 2 |
+| `lkgrow`, `lkdecay_drug_effect`, `lkkill`, `lrbase_tumor_size`, `lkel` | 0.00576, 0.0703, 0.000809, 58.9 mm, 0.66 | Table 2 |
 | IIV (`etalkgrow` ... `etalkel`) | CV 126, 46, 48, 77, 22 %; `omega^2 = log(1 + CV^2)` | Table 2; scale checked against Figure S1 below |
 | `expSd` | 0.22 (log scale) | Table 2 'RUV 22%'; Supplementary S3 `Y = LOG(A7) + W*EPS(1)` |
 | State ODEs | `S1(0) = 1`; flows as printed | Equations 3-7 |
@@ -212,7 +212,7 @@ while (length(age) < n_sub) {
   age <- c(age, a[a >= 29 & a <= 83])
 }
 age <- age[seq_len(n_sub)]
-eta_nm <- c("etalkgrow", "etalres", "etalkkill", "etalrbase_tumor_size", "etalkel")
+eta_nm <- c("etalkgrow", "etalkdecay_drug_effect", "etalkkill", "etalrbase_tumor_size", "etalkel")
 th_nm <- sub("^eta", "", eta_nm)
 etas <- sapply(eta_nm, function(e) rnorm(n_sub, 0, sqrt(om[[e]])))
 pars <- data.frame(id = seq_len(n_sub))
@@ -643,12 +643,12 @@ dose <- PKNCA::PKNCAdose(data.frame(id = 1L, treatment = "docetaxel 175 mg", tim
                         amt ~ time | treatment + id)
 nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc, dose,
   intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)))
-res <- as.data.frame(nca$result) |> filter(PPTESTCD %in% c("aucinf.obs", "half.life"))
+kdecay_drug_effect <- as.data.frame(nca$result) |> filter(PPTESTCD %in% c("aucinf.obs", "half.life"))
 expected <- c(aucinf.obs = dose_mg / exp(th[["lkel"]]), half.life = log(2) / exp(th[["lkel"]]))
-res$expected <- expected[res$PPTESTCD]
-knitr::kable(res |> select(PPTESTCD, PPORRES, expected), digits = 3,
+kdecay_drug_effect$expected <- expected[kdecay_drug_effect$PPTESTCD]
+knitr::kable(kdecay_drug_effect |> select(PPTESTCD, PPORRES, expected), digits = 3,
   caption = "K-PD amount: PKNCA against the closed form (mg*week, week).")
-stopifnot(all(abs(res$PPORRES / res$expected - 1) < 0.01))
+stopifnot(all(abs(kdecay_drug_effect$PPORRES / kdecay_drug_effect$expected - 1) < 0.01))
 ```
 
 # Assumptions and deviations

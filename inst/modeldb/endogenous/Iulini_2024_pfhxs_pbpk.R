@@ -175,10 +175,9 @@ Iulini_2024_pfhxs_pbpk <- function() {
     "milkconsumption",
     "oralexpo",
     "pfasmaternal",
-    "pt",
+    "ratio_cord_maternal_serum",
     "skinarea",
-    "skinthickness",
-    "tmc"
+    "skinthickness"
   )
 
   ini({
@@ -226,7 +225,7 @@ Iulini_2024_pfhxs_pbpk <- function() {
     # and the transporter maximum re-calibrated to an 8.2-year half-life; the
     # other partition coefficients, free fraction and urinary rate are PFOS.
     # =====================================================================
-    tmc <- fixed(7000)
+    vmax_renal_reabsorption <- fixed(7000)
     label("Maximum renal resorption rate, Tmc (ug/h/kg^0.75)") # Table 3, PFHxS Tmc; calibrated to an 8.2-year half-life (Fragki et al. 2023)
     km_renal_reabsorption <- fixed(23)
     label("Renal resorption affinity, Kt (ug/L)") # Table 3, PFHxS Kt (based on PFOS)
@@ -253,7 +252,7 @@ Iulini_2024_pfhxs_pbpk <- function() {
     # =====================================================================
     pfasmaternal <- fixed(2.0)
     label("Maternal serum PFHxS concentration at delivery (ug/L)") # supplement, maternal serum at delivery (EFSA code default placeholder)
-    pt <- fixed(0.74)
+    ratio_cord_maternal_serum <- fixed(0.74)
     label("Placental transfer ratio, cord/maternal serum (unitless)") # supplement, PT
     kp_milk <- fixed(0.015)
     label("Breast-milk / maternal-serum concentration ratio (unitless)") # text, 0.015 for PFOS and PFHxS
@@ -313,7 +312,7 @@ Iulini_2024_pfhxs_pbpk <- function() {
     QR <- QCP - QL - QF - QK - QG - QSk
 
     # ---- renal transporter capacity and urinary rate constant -----------
-    Tm <- tmc * BW^0.75
+    Tm <- vmax_renal_reabsorption * BW^0.75
     kurine <- kurine_scaled * BW^(-0.25)
 
     # ---- free fractions in tissues (Free / partition) -------------------
@@ -377,7 +376,7 @@ Iulini_2024_pfhxs_pbpk <- function() {
     # Flow-limited equilibrium: amount_x = CONCbirth * Px * Vx_birth. The
     # supplement hard-codes these multipliers for PFOA/PFNA only; the
     # equilibrium form reproduces them and generalises to every PFAS.
-    CONCbirth <- pfasmaternal * pt
+    CONCbirth <- pfasmaternal * ratio_cord_maternal_serum
     VRbirth <- bwbirth * (0.84 - fvol_liver - fvol_fat - fvol_kidney - fvol_filtrate - fvol_gut - fvol_plasma) -
       (skinarea * skinthickness) / 1000
     plasma(0) <- CONCbirth * fu * fvol_plasma * bwbirth

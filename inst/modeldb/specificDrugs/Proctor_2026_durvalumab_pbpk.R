@@ -20,7 +20,7 @@ Proctor_2026_durvalumab_pbpk <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. verified = TRUE: every state below was checked against the
   # Appendix S3 Species sheet, which names each species and its compartment scope.
-  paper_specific_parameters <- c("lclup", "lcss_alb", "lcss_igg", "tequil")
+  paper_specific_parameters <- c("lclup_norm", "lcss_alb", "lcss_igg", "tequil")
 
   compartmentData <- list(
     vp_lung = list(analyte = "durvalumab", units = "nmol", specimen = "tissue", verified = TRUE),
@@ -613,7 +613,7 @@ Proctor_2026_durvalumab_pbpk <- function() {
     lkdeg_exp_kdes      <- log(0.010019/24) ; label("Rate constant of the decline in kdeg, k_des (1/h)")                        # Table 1 k_tv 0.0100 1/day (SE 0.000621, RSE 6.2%); Appendix S3 ktv = 1.0019e-2 /day, converted to /h
 
     # ---- Fixed system parameters (Table S2 / Appendix S3 Parameters) --------
-    lclup    <- fixed(log(1.22))      ; label("Pinocytosis uptake clearance per unit endosomal volume (1/h)")      # Table S2 CL_up 1.22 1/hour
+    lclup_norm    <- fixed(log(1.22))      ; label("Pinocytosis uptake clearance per unit endosomal volume (1/h)")      # Table S2 CL_up 1.22 1/hour
     lfcrn_igg <- fixed(log(62.67))    ; label("Endosomal FcRn concentration, IgG binding site (uM)")               # Table S2 FcRn_IGG 6.267e-5 M
     lfcrn_alb <- fixed(log(125.34))   ; label("Endosomal FcRn concentration, albumin binding site (uM)")           # Table S2 FcRn_ALB 1.2534e-4 M
     lcss_alb <- fixed(log(600))       ; label("Steady-state plasma albumin concentration (uM)")                    # Table S2 Css,ALB 6.0e-4 M = 40.2 g/L at MW 67000
@@ -686,22 +686,22 @@ Proctor_2026_durvalumab_pbpk <- function() {
     gfr   <- 7200.0    # glomerular filtration rate (mL/h)
     qurine <- 58.0  # urine flow (mL/h)
 
-    clup  <- exp(lclup)   # pinocytosis uptake per unit endosomal volume (1/h)
-    clup_lung <- clup * ve_lung
-    clup_heart <- clup * ve_heart
-    clup_muscle <- clup * ve_muscle
-    clup_skin <- clup * ve_skin
-    clup_adipose <- clup * ve_adipose
-    clup_bone <- clup * ve_bone
-    clup_brain <- clup * ve_brain
-    clup_kidney <- clup * ve_kidney
-    clup_liver <- clup * ve_liver
-    clup_small_intestine <- clup * ve_small_intestine
-    clup_large_intestine <- clup * ve_large_intestine
-    clup_pancreas <- clup * ve_pancreas
-    clup_thymus <- clup * ve_thymus
-    clup_spleen <- clup * ve_spleen
-    clup_other <- clup * ve_other
+    clup_norm  <- exp(lclup_norm)   # pinocytosis uptake per unit endosomal volume (1/h)
+    clup_lung <- clup_norm * ve_lung
+    clup_heart <- clup_norm * ve_heart
+    clup_muscle <- clup_norm * ve_muscle
+    clup_skin <- clup_norm * ve_skin
+    clup_adipose <- clup_norm * ve_adipose
+    clup_bone <- clup_norm * ve_bone
+    clup_brain <- clup_norm * ve_brain
+    clup_kidney <- clup_norm * ve_kidney
+    clup_liver <- clup_norm * ve_liver
+    clup_small_intestine <- clup_norm * ve_small_intestine
+    clup_large_intestine <- clup_norm * ve_large_intestine
+    clup_pancreas <- clup_norm * ve_pancreas
+    clup_thymus <- clup_norm * ve_thymus
+    clup_spleen <- clup_norm * ve_spleen
+    clup_other <- clup_norm * ve_other
 
     # Total arterial plasma flow leaving the lung to all systemic organs.
     sumq_sys <- q_heart + q_muscle + q_skin + q_adipose + q_bone + q_brain + q_kidney + q_liver + q_small_intestine + q_large_intestine + q_pancreas + q_thymus + q_spleen + q_other

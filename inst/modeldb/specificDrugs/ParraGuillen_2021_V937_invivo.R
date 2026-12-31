@@ -31,7 +31,7 @@ ParraGuillen_2021_V937_invivo <- function() {
   )
   vignette <- "ParraGuillen_2021_V937"
 
-  paper_specific_parameters <- c("kvir", "fvas", "rf", "ratio", "rnavol", "tc0", "moi50")
+  paper_specific_parameters <- c("f_vascular_tumor", "ratio", "rnavol", "moi50")
 
   units <- list(
     time = "day",
@@ -100,27 +100,27 @@ ParraGuillen_2021_V937_invivo <- function() {
     label("First-order death (lysis) rate of infected cells in vivo (1/day)") # Table 2 (delta invivo = 0.17 1/day, RSE 16.1%)
     kgrow_net_tumour <- 0.0601
     label("Net tumour-cell growth rate constant, primary lesion (1/day)") # Table 2 (lambda1 = 0.0601 1/day, RSE 6.8%; secondary lesion lambda2 = 0.129)
-    kvir <- 232
+    kel_virus <- 232
     label("First-order viral degradation (elimination) rate from serum (1/day)") # Table 2 (KVIR = 232 1/day, RSE 14%; t1/2 ~ 4.3 min)
     q_tumor <- fixed(144)
     label("Blood flow to the tumour (mL/day)") # Table 2 (QTUM = 144 mL/day); literature value Baxter 1995
     v_serum <- fixed(0.974)
     label("Serum volume (mL)") # Table 2 (VS = 0.974 mL); literature value Baxter 1995 / Mitruka 1981
-    fvas <- fixed(0.07)
+    f_vascular_tumor <- fixed(0.07)
     label("Fraction of baseline tumour volume that is vascular (fraction)") # Table 2 (FVAS = 0.07); literature value Baxter 1995
-    rf <- 623
+    kp_tumor <- 623
     label("Tumour retention factor (viral affinity for the tumour) (unitless)") # Table 2 (RF = 623, RSE 12.4%)
     ratio <- 170
     label("Number of viral RNA copies per TCID50 (copies/TCID50)") # Table 2 (RATIO = 170, RSE 4.5%)
     rnavol <- 1580
     label("Scaling factor converting tumour virus to copies/ug RNA (not stated)") # Table 2 (RNAVOL = 1580, RSE 50.1%); see vignette Errata on normalization
-    tc0 <- 256
+    rbase_tumor_size <- 256
     label("Baseline tumour size, primary lesion (mm^3)") # Table 2 (Tc_01 = 256 mm3, RSE 19.1%; secondary lesion Tc_02 = 148)
     moi50 <- fixed(1e-6)
     label("Multiplicity of infection giving half-maximal infectivity (unitless)") # Methods: MOI50 fixed to 1e-6 after sensitivity analysis
     etakdeath_infected ~ 0.261
     label("IIV on infected-cell death rate") # Table 2 (delta invivo variability 54.6% CV, RSE 21.6%); omega2 = log(1 + 0.546^2)
-    etatc0 ~ 0.330
+    etarbase_tumor_size ~ 0.330
     label("IIV on baseline tumour size") # Table 2 (Tc_01 variability 62.5% CV, RSE 20%); omega2 = log(1 + 0.625^2)
     expSd_serum_tcid <- 1.743
     label("Additive log-scale residual SD, serum viral load in TCID50/mL (fraction)") # Table 2 (additive error log10 TCID50/mL = 0.757, RSE 8.8%); converted to natural-log SD (x ln10)
@@ -137,10 +137,10 @@ ParraGuillen_2021_V937_invivo <- function() {
 
     # Individual (between-animal) parameters: exponential IIV on delta and tc0.
     delta_i <- kdeath_infected * exp(etakdeath_infected)
-    tc0_i <- tc0 * exp(etatc0)
+    tc0_i <- rbase_tumor_size * exp(etarbase_tumor_size)
 
     # Tumour vascular volume = FVAS of baseline tumour volume; mm3 -> mL (1e-3).
-    VVAS <- fvas * tc0_i * 1e-3
+    VVAS <- f_vascular_tumor * tc0_i * 1e-3
 
     # Multiplicity-of-infection gate: cancels infection when virus is negligible
     # relative to the total tumour-cell burden (introduced for simulation).
@@ -149,10 +149,10 @@ ParraGuillen_2021_V937_invivo <- function() {
     infect <- FMOI * kinfect * uTC * VLVAS
 
     # Serum <-> tumour-vasculature exchange (minimum physiological model).
-    exch <- q_tumor * (VLS / v_serum - VLVAS / (rf * VVAS))
+    exch <- q_tumor * (VLS / v_serum - VLVAS / (kp_tumor * VVAS))
 
     # ODEs (eqs 4-7). alpha and beta are fixed from the in vitro model.
-    d/dt(VLS) <- -exch - kvir * VLS
+    d/dt(VLS) <- -exch - kel_virus * VLS
     d/dt(VLVAS) <- exch - infect + delta_i * n_burst * iTC
     d/dt(uTC) <- kgrow_net_tumour * uTC - infect
     d/dt(iTC) <- infect - delta_i * iTC

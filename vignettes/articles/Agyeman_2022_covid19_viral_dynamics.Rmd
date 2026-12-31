@@ -98,7 +98,7 @@ tables; incubation periods come from the Results text and Figures S1 and S2.
 | T(0), `lT0` (cells/mL) | - | - | 1e8 | 1.3e5 | - | - | 1e8 | 1.3e5 |
 | I1(0), `lI10` (cells/mL) | - | - | - | 1/30 | - | - | - | 1/30 |
 | V(0) at infection, `lV0` (copies/mL) | - | - | 1 | 0.1 | - | - | 1 | 0.1 |
-| Incubation period, `tinc` (day) | - | - | 0.5 | 0.5 | - | - | 1 | 1.5 |
+| Incubation period, `tdelay_symptom_onset` (day) | - | - | 0.5 | 0.5 | - | - | 1 | 1.5 |
 
 | Equation | Source |
 |---|---|
@@ -195,8 +195,8 @@ onset. TCL and TCLE run on time since infection; their `tsymptom` output
 ```{r simulate}
 sim_one <- function(name, structure, dataset) {
   ui <- uis[[name]]
-  tinc <- if (structure %in% c("TCL", "TCLE")) ui$theta[["tinc"]] else 0
-  ev <- rxode2::et(seq(0, 14 + tinc, by = 0.1))
+  tdelay_symptom_onset <- if (structure %in% c("TCL", "TCLE")) ui$theta[["tdelay_symptom_onset"]] else 0
+  ev <- rxode2::et(seq(0, 14 + tdelay_symptom_onset, by = 0.1))
   out <- as.data.frame(rxode2::rxSolve(ui, ev, returnType = "data.frame"))
   if (!"tsymptom" %in% names(out)) out$tsymptom <- out$time
   tibble(

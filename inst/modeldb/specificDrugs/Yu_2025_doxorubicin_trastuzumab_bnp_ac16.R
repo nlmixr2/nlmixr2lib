@@ -56,12 +56,12 @@ Yu_2025_doxorubicin_trastuzumab_bnp_ac16 <- function() {
     notes = "BNP measured by ELISA in the culture supernatant and normalised to baseline. Fitted in Monolix 2021R1."
   )
 
-  paper_specific_parameters <- c("lkbnp", "lsbnp1", "lsbnp2")
+  paper_specific_parameters <- c("lsbnp1", "lsbnp2")
 
   ini({
     lkdeg_dox <- fixed(log(0.022)); label("First-order degradation rate constant of DOX in medium kdeg (1/h)") # Table 1 'k deg' 0.022 (fix), from Vaidya 2021 (ref 27); Supplement code Kdeg = 0.022
     lks <- log(1); label("First-order decay rate constant of the TmAb stimulus of BNP release ks (1/h)") # Table 1 'k s (h-1)' 1 (RSE 0.1%)
-    lkbnp <- fixed(log(0.202)); label("BNP turnover rate constant kbnp (1/h)") # Table 1 'k bnp (h-1)' 0.20 (fix) from ref 27; Supplement code Kbnp = 0.202
+    lkturnover_bnp <- fixed(log(0.202)); label("BNP turnover rate constant kbnp (1/h)") # Table 1 'k bnp (h-1)' 0.20 (fix) from ref 27; Supplement code Kbnp = 0.202
     lsbnp1 <- log(0.086); label("Slope for DOX stimulation of BNP release Sbnp1 (1/nM)") # Table 1 'Sbnp1 (nM-1)' 0.086 (RSE 23%)
     lsbnp2 <- log(0.005); label("Slope for TmAb stimulation of BNP release Sbnp2 (1/nM)") # Table 1 'Sbnp2 (nM-1)' 0.005 (RSE 17%)
 
@@ -71,7 +71,7 @@ Yu_2025_doxorubicin_trastuzumab_bnp_ac16 <- function() {
   model({
     kdeg_dox <- exp(lkdeg_dox)
     ks <- exp(lks)
-    kbnp <- exp(lkbnp)
+    kturnover_bnp <- exp(lkturnover_bnp)
     sbnp1 <- exp(lsbnp1)
     sbnp2 <- exp(lsbnp2)
 
@@ -85,9 +85,9 @@ Yu_2025_doxorubicin_trastuzumab_bnp_ac16 <- function() {
 
     # Eqs 13-15: indirect response with two transit compartments; additive
     # DOX and TmAb stimulation of production
-    d/dt(bnp1) <- kbnp * (1 + sbnp2 * bnp_tmab + sbnp1 * conc_dox) - kbnp * bnp1
-    d/dt(bnp2) <- kbnp * (bnp1 - bnp2)
-    d/dt(bnp3) <- kbnp * (bnp2 - bnp3)
+    d/dt(bnp1) <- kturnover_bnp * (1 + sbnp2 * bnp_tmab + sbnp1 * conc_dox) - kturnover_bnp * bnp1
+    d/dt(bnp2) <- kturnover_bnp * (bnp1 - bnp2)
+    d/dt(bnp3) <- kturnover_bnp * (bnp2 - bnp3)
 
     bnp1(0) <- 1
     bnp2(0) <- 1

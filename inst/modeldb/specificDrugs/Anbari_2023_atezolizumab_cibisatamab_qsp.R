@@ -32,7 +32,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
   vignette <- "Anbari_2023_atezolizumab_cibisatamab_qsp"
 
   units <- list(
-    time = "day",
+    time = "unit_day",
     dosing = "nmol",
     concentration = "nmol/L"
   )
@@ -56,7 +56,10 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     "vol_v_c",
     "vol_v_p",
     "k_m1p0_tcr_nonsignal",
-    "k_m1p1_tcr_nonsignal"
+    "k_m1p1_tcr_nonsignal",
+    "unit_cell",
+    "unit_day",
+    "n_generations_tcr"
   )
 
   population <- list(
@@ -97,11 +100,11 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
 
     # ---- Tumour, cell-clearance and unit-carrier parameters ----
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment (estimated) (1/day)")  # Table S4 (k_cell_clear = 0.1 1/day)
-    cell <- fixed(1); label("unit parameter for calculation (cell)")  # Table S4 (cell = 1 cell)
-    day <- fixed(1); label("unit parameter for calculation (day)")  # Table S4 (day = 1 day)
+    unit_cell <- fixed(1); label("unit parameter for calculation (cell)")  # Table S4 (cell = 1 cell)
+    unit_day <- fixed(1); label("unit parameter for calculation (day)")  # Table S4 (day = 1 day)
     vol_cell <- fixed(2.572440785e-12); label("Average volume of cancer cell Volume of a cancer cell calculated based on... (L/cell)")  # Table S4 (vol_cell = 2572.440785 micrometer^3/cell)
     vol_tcell <- fixed(1.750157098e-13); label("Average volume of T cells Volume of a T cell calculated based on the... (L/cell)")  # Table S4 (vol_Tcell = 175.0157098 micrometer^3/cell)
-    ve_t <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Table S4 (Ve_T = 0.37 dimensionless)
+    void_frac_tumor <- fixed(0.37); label("Void fraction of the tumor (Finley 2012, PMID: 22547351) (unitless)")  # Table S4 (Ve_T = 0.37 dimensionless)
     k_c1_growth <- fixed(0.005); label("Cancer cell growth rate (Ryu 2014, PMID: 24895040; Desai, PMID: 16489089) (1/day)")  # Table S4 (k_C1_growth = 0.005 1/day)
     c_max <- fixed(8.628907822e+11); label("Cancer cell capacity derived (cell)")  # Table S4 (C_max = 8.628907822e+11 cell)
     k_c1_death <- fixed(1e-05); label("Cancer cell death rate from innate immune cells (Palsson 2013, PMID:... (1/day)")  # Table S4 (k_C1_death = 1e-05 1/day)
@@ -133,7 +136,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     k_il2_sec <- fixed(0.00072); label("rate of IL2 secretion from T cells (Han 2012, PMID: 22160692; Thurley 2015... (nmol/cell/day)")  # Table S4 (k_IL2_sec = 3e-05 nanomole/cell/h)
     il2_50 <- fixed(0.32); label("T cell activation half-maximal IL2 concentration (Marchingo 2014, PMID:... (nM)")  # Table S4 (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(0.0032); label("Treg activation half-maximal IL2 concentration (Wang and Smith 1987, PMID:... (nM)")  # Table S4 (IL2_50_Treg = 0.0032 nanomolarity)
-    n0 <- fixed(5); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014... (unitless)")  # Table S4 (N0 = 5 dimensionless)
+    n_generations_tcr <- fixed(5); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014... (unitless)")  # Table S4 (N0 = 5 dimensionless)
     n_il2_cd8 <- fixed(11); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014... (unitless)")  # Table S4 (N_IL2_CD8 = 11 dimensionless)
     n_il2_cd4 <- fixed(8); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014... (unitless)")  # Table S4 (N_IL2_CD4 = 8 dimensionless)
     k_treg <- fixed(0.1); label("Rate of T cell death by Tregs (estimated) (1/day)")  # Table S4 (k_Treg = 0.1 1/day)
@@ -157,7 +160,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     k_nt1_pro <- fixed(320000000); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (cell/day)")  # Table S4 (k_nT1_pro = 320000000 cell/day)
     km_nt1_pro <- fixed(1000000000); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID:... (cell)")  # Table S4 (K_nT1_pro = 1000000000 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Table S4 (k_nT1_death = 0.002 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Table S4 (k_T1 = 0.1 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Table S4 (k_T1 = 0.1 1/day)
     k_c_t1 <- fixed(0.9); label("Rate of cancer cell death by T cells (Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Table S4 (k_C_T1 = 0.9 1/day)
     k_c_btcell <- fixed(0.5); label("Rate of cancer cell death by TCE activated T cells (fitted) (1/day)")  # Table S4 (k_C_BTcell = 0.5 1/day)
     k_c_btreg <- fixed(0); label("Rate of cancer cell death by TCE activated Tregs (fitted) (1/day)")  # Table S4 (k_C_BTreg = 0 1/day)
@@ -169,7 +172,7 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     k_mapc_death <- fixed(0.02); label("Rate of mAPC death(Marino and Kirschner 2004, PMID: 15038983) (1/day)")  # Table S4 (k_mAPC_death = 0.02 1/day)
     apc0_t <- fixed(400000000); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal... (cell/L)")  # Table S4 (APC0_T = 400000 cell/milliliter)
     apc0_ln <- fixed(1200000000); label("Steady state density of all APC subtypes in the LN (Catron 2004, PMID:... (cell/L)")  # Table S4 (APC0_LN = 1200000 cell/milliliter)
-    k_c <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_c = 2 1/day)
+    kdeg_cytokine <- fixed(2); label("Cytokine rate constant (Chen 2014, PMID: 25184733) (1/day)")  # Table S4 (k_c = 2 1/day)
     c0 <- fixed(1); label("Baseline cytokine concentration (Chen 2014, PMID: 25184733) (nM)")  # Table S4 (c0 = 1e-09 molarity)
     ec50_apc_maturation <- fixed(1); label("Cytokine concentration for half-maximal APC maturation (Chen 2014, PMID:... (nM)")  # Table S4 (c50 = 1e-09 molarity)
     damps <- fixed(1.34e-05); label("Concentration of cytokines released per dying cancer cell (Milo 2013, PMID:... (nmol/cell)")  # Table S4 (DAMPs = 1.34e-14 mole/cell)
@@ -439,9 +442,9 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     x_V_T_mAPC <- q_V_T_mAPC
     x_V_T_MDSC <- q_V_T_MDSC
     x_V_T_Th <- q_V_T_Th
-    C_total <- (((0*cell)+x_V_T_C1)+x_V_T_C2)   # Table S5 rule 2
-    T_total <- ((((0*cell)+x_V_T_T0)+x_V_T_T1)+x_V_T_Th)   # Table S5 rule 3
-    vol_V_T <- ((((((x_V_T_C_x+C_total)*vol_cell)+((((x_V_T_T1_exh+x_V_T_Th_exh)+T_total)+x_V_T_Th)*vol_tcell))/ve_t)+(vol_cell*x_V_T_C1))+(vol_cell*x_V_T_C2))   # Table S5 rule 1
+    C_total <- (((0*unit_cell)+x_V_T_C1)+x_V_T_C2)   # Table S5 rule 2
+    T_total <- ((((0*unit_cell)+x_V_T_T0)+x_V_T_T1)+x_V_T_Th)   # Table S5 rule 3
+    vol_V_T <- ((((((x_V_T_C_x+C_total)*vol_cell)+((((x_V_T_T1_exh+x_V_T_Th_exh)+T_total)+x_V_T_Th)*vol_tcell))/void_frac_tumor)+(vol_cell*x_V_T_C1))+(vol_cell*x_V_T_C2))   # Table S5 rule 1
     x_V_T_c <- q_V_T_c/vol_V_T
     x_V_T_P0 <- q_V_T_P0/vol_V_T
     x_V_T_P1 <- q_V_T_P1/vol_V_T
@@ -454,13 +457,13 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     x_V_T_cibis <- q_V_T_cibis/vol_V_T
 
     # ---------- algebraic / repeated-assignment rules (Table S5) ----------
-    T_LN_total <- ((((0*cell)+x_V_LN_T0)+x_V_LN_T1)+x_V_LN_Th)   # Table S5 rule 4
+    T_LN_total <- ((((0*unit_cell)+x_V_LN_T0)+x_V_LN_T1)+x_V_LN_Th)   # Table S5 rule 4
     Tregs_ <- x_V_T_T0   # Table S5 rule 6
-    N_aT <- (n0+((n_il2_cd8*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 7
-    N_aT0 <- (n0+((n_il2_cd4*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 8
-    H_APC <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT0*n_t0_clones))+cell))   # Table S5 rule 9
-    H_mAPC <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT1*n_t1_clones))+cell))   # Table S5 rule 10
-    H_APCh <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT0*n_t1_clones))+cell))   # Table S5 rule 11
+    N_aT <- (n_generations_tcr+((n_il2_cd8*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 7
+    N_aT0 <- (n_generations_tcr+((n_il2_cd4*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 8
+    H_APC <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT0*n_t0_clones))+unit_cell))   # Table S5 rule 9
+    H_mAPC <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT1*n_t1_clones))+unit_cell))   # Table S5 rule 10
+    H_APCh <- ((n_sites_apc*x_V_LN_mAPC)/(((n_sites_apc*x_V_LN_mAPC)+(x_V_LN_nT0*n_t1_clones))+unit_cell))   # Table S5 rule 11
     pTCR_p0_MHC_total <- (((a_k_M1p0_TCR_off/(a_k_M1p0_TCR_off+a_phi_M1p0_TCR))*((a_k_M1p0_TCR_p/(a_k_M1p0_TCR_off+a_k_M1p0_TCR_p)))^(n_m1p0_tcr))*(0.5*((((x_A_s_M1p0/n_t0_clones)+tcr_p0_total)+(a_k_M1p0_TCR_off/k_m1p0_tcr_on))-(tcr_p0_total*sqrt(((((((x_A_s_M1p0/n_t0_clones)+tcr_p0_total)+(a_k_M1p0_TCR_off/k_m1p0_tcr_on))/tcr_p0_total))^(2)-(((4*x_A_s_M1p0)/n_t0_clones)/tcr_p0_total)))))))   # Table S5 rule 12
     H_P0 <- (pTCR_p0_MHC_total/(pTCR_p0_MHC_total+p0_50))   # Table S5 rule 13
     pTCR_p1_MHC_total <- (((a_k_M1p1_TCR_off/(a_k_M1p1_TCR_off+a_phi_M1p1_TCR))*((a_k_M1p1_TCR_p/(a_k_M1p1_TCR_off+a_k_M1p1_TCR_p)))^(n_m1p1_tcr))*(0.5*((((x_A_s_M1p1/n_t1_clones)+tcr_p1_total)+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))-(tcr_p1_total*sqrt(((((((x_A_s_M1p1/n_t1_clones)+tcr_p1_total)+(a_k_M1p1_TCR_off/k_m1p1_tcr_on))/tcr_p1_total))^(2)-(((4*x_A_s_M1p1)/n_t1_clones)/tcr_p1_total)))))))   # Table S5 rule 14
@@ -473,10 +476,10 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     H_MDSC_C1 <- (1-((ic50_no_ctl/(ic50_no_ctl+x_V_T_NO))*(1-(x_V_T_ArgI/(ic50_argi_ctl+x_V_T_ArgI)))))   # Table S5 rule 38
     H_TGF_reg <- (x_V_T_TGF/(x_V_T_TGF+tgf_50_reg))   # Table S5 rule 39
     H_TGF_CTL <- (x_V_T_TGF/(x_V_T_TGF+tgf_50_ctl))   # Table S5 rule 40
-    N_aTh <- (n0+((n_il2_cd4*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 41
+    N_aTh <- (n_generations_tcr+((n_il2_cd4*x_V_LN_IL2)/(il2_50+x_V_LN_IL2)))   # Table S5 rule 41
     H_CEA_C1_T1 <- (((x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^(n_cea_cd3)/(((x_TCEsyn_T1_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^(n_cea_cd3)+1))   # Table S5 rule 44
     H_CEA_C1_T0 <- (((x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^(n_cea_cd3)/(((x_TCEsyn_T0_C1_CEA_cibis_CEA_CD3/cea_cd3_50))^(n_cea_cd3)+1))   # Table S5 rule 47
-    R_Tcell <- ((((((((((0*cell)/day)+((a_k_T1_death+a_k_C1_therapy)*x_V_T_C1))+((((((((k_c_t1*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((k_c_btreg*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0))+((a_k_T1_death+a_k_C2_therapy)*x_V_T_C2))+((((((((k_c_t1*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((k_c_btreg*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0))   # Table S5 rule 5
+    R_Tcell <- ((((((((((0*unit_cell)/unit_day)+((a_k_T1_death+a_k_C1_therapy)*x_V_T_C1))+((((((((k_c_t1*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((k_c_btreg*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0))+((a_k_T1_death+a_k_C2_therapy)*x_V_T_C2))+((((((((k_c_t1*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))*(1-H_MDSC_C1)))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((k_c_btreg*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0))   # Table S5 rule 5
 
     # ---------- reaction rates (Table S6) ----------
     v1 <- (k_cell_clear*x_V_T_C_x)   # R1 Clearance of dead cancer cells from tumor
@@ -531,29 +534,29 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v50 <- (a_k_T1_death*x_V_P_T1)   # R50 T cell death in the peripheral compartment
     v51 <- (a_k_T1_death*x_V_LN_T1)   # R51 T cell death in the lymph node compartment
     v52 <- (a_k_T1_death*x_V_T_T1)   # R52 T cell death in the tumor compartment
-    v53 <- (((k_treg*x_V_T_T1)*Tregs_)/((x_V_T_T1+Tregs_)+cell))   # R53 T cell death from Tregs
-    v54 <- ((((k_treg_tce*x_V_T_T1)*Tregs_)/((x_V_T_T1+Tregs_)+cell))*H_CEA_C1_T0)   # R54 T cell death from Tregs
-    v55 <- ((((k_t1*x_V_T_T1)*C_total)/((C_total+x_V_T_T1)+cell))*H_PD1_C1)   # R55 T cell death from cancer
+    v53 <- (((k_treg*x_V_T_T1)*Tregs_)/((x_V_T_T1+Tregs_)+unit_cell))   # R53 T cell death from Tregs
+    v54 <- ((((k_treg_tce*x_V_T_T1)*Tregs_)/((x_V_T_T1+Tregs_)+unit_cell))*H_CEA_C1_T0)   # R54 T cell death from Tregs
+    v55 <- ((((kdeath_tcell_exhaustion*x_V_T_T1)*C_total)/((C_total+x_V_T_T1)+unit_cell))*H_PD1_C1)   # R55 T cell death from cancer
     v56 <- (q_T1_P_in*x_V_C_T1)   # R56 T cell transport into the peripheral compartment
     v57 <- (q_T1_P_out*x_V_P_T1)   # R57 T cell transport out of the peripheral compartment
     v58 <- (((q_T1_T_in*vol_V_T)*x_V_C_T1)*((C_total)^(2)/((C_total)^(2)+kc_rec)))   # R58 T cell transport into the tumor compartment
     v59 <- (k_t1_lymph_node_out*x_V_LN_T1)   # R59 T cell transport out of the lymph node compartment
     v60 <- (k_il2_sec*x_V_LN_aT1)   # R60 IL2 secretion from activated T cells
-    v61 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R61 Cancer cell killing by T cells
-    v62 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R62 Cancer cell killing by T cells
+    v61 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R61 Cancer cell killing by T cells
+    v62 <- (((((((((k_c_t1*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1))+((((((k_c_btcell*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+(((((((k_c_btreg*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))   # R62 Cancer cell killing by T cells
     v63 <- (k_apc_death*((apc0_t*vol_V_T)-x_V_T_APC))   # R63 APC recruitment/death in the tumour
     v64 <- (k_apc_death*((apc0_ln*m_V_LN)-x_V_LN_APC))   # R64 APC recruitment/death in LN
     v65 <- (((k_apc_mat*x_V_T_c)/(x_V_T_c+ec50_apc_maturation))*x_V_T_APC)   # R65 APC maturation in the tumour
     v66 <- (k_apc_mig*x_V_T_mAPC)   # R66 APC migration to the lymph node
     v67 <- (k_mapc_death*x_V_T_mAPC)   # R67 mAPC death in the tumour
     v68 <- (k_mapc_death*x_V_LN_mAPC)   # R68 mAPC death in the lymph node
-    v69 <- (k_c*(c0-x_V_T_c))   # R69 Baseline cytokine secretion/degradation
+    v69 <- (kdeg_cytokine*(c0-x_V_T_c))   # R69 Baseline cytokine secretion/degradation
     v70 <- (R_Tcell*damps)   # R70 Cytokine release in response to the tumour
     v71 <- (((kout*x_A_e_M1)*m_A_e)-((kin*x_A_s_M1)*m_A_s))   # R71 MHC translocation
-    v72 <- (n_t0_clones*(((((((((p0_c1*(a_k_C1_death+a_k_C1_therapy))*x_V_T_C1)+((((((((p0_c1*k_c_t1)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p0_c1*k_c_btcell)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((((p0_c1*k_c_btreg)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))+((p0_c2*(a_k_C2_death+a_k_C2_therapy))*x_V_T_C2))+((((((((p0_c2*k_c_t1)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p0_c2*k_c_btcell)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((((p0_c2*k_c_btreg)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1))))   # R72 Antigen deposition from dying cancer cells
+    v72 <- (n_t0_clones*(((((((((p0_c1*(a_k_C1_death+a_k_C1_therapy))*x_V_T_C1)+((((((((p0_c1*k_c_t1)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p0_c1*k_c_btcell)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p0_c1*k_c_btreg)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))+((p0_c2*(a_k_C2_death+a_k_C2_therapy))*x_V_T_C2))+((((((((p0_c2*k_c_t1)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p0_c2*k_c_btcell)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p0_c2*k_c_btreg)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1))))   # R72 Antigen deposition from dying cancer cells
     v73 <- ((k_xp0_deg*x_V_T_P0)*vol_V_T)   # R73 Free antigen degradation
     v74 <- (((k_p0_up*x_V_T_APC)*x_V_T_P0)*vol_V_T)   # R74 Antigen uptake by mature antigen presenting cells
-    v75 <- (((k_p0_up*cell)*x_V_T_P0)*m_V_e)   # R75 Antigen uptake by mature antigen presenting cells
+    v75 <- (((k_p0_up*unit_cell)*x_V_T_P0)*m_V_e)   # R75 Antigen uptake by mature antigen presenting cells
     v76 <- ((k_antigen0_deg*x_V_e_P0)*m_V_e)   # R76 Antigen degradation in APC endosomes
     v77 <- ((k_epitope0_deg*x_V_e_p0)*m_V_e)   # R77 Epitope degradation in APC endosomes
     v78 <- (((k_p0_on*x_V_e_p0)*x_A_e_M1)*m_A_e)   # R78 Antigen-MHC binding in endosome
@@ -561,10 +564,10 @@ Anbari_2023_atezolizumab_cibisatamab_qsp <- function() {
     v80 <- (((k_p0_d1*k_p0_on)*x_A_s_M1p0)*m_A_s)   # R80 Antigen-MHC unbinding on APC surface
     v81 <- ((kout*x_A_e_M1p0)*m_A_e)   # R81 Antigen-MHC translocation
     v81b <- ((kout*x_A_e_M1p1)*m_A_e)   # R81b Antigen-MHC translocation (P1 mirror of R81; omitted from 
-    v82 <- (n_t1_clones*(((((((((p1_c1*(a_k_C1_death+a_k_C1_therapy))*x_V_T_C1)+((((((((p1_c1*k_c_t1)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p1_c1*k_c_btcell)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((((p1_c1*k_c_btreg)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))+((p1_c2*(a_k_C2_death+a_k_C2_therapy))*x_V_T_C2))+((((((((p1_c2*k_c_t1)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p1_c2*k_c_btcell)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T1))+((((((((p1_c2*k_c_btreg)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+cell))*H_CEA_C1_T0)*(1-H_MDSC_C1))))   # R82 Antigen deposition from dying cancer cells
+    v82 <- (n_t1_clones*(((((((((p1_c1*(a_k_C1_death+a_k_C1_therapy))*x_V_T_C1)+((((((((p1_c1*k_c_t1)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p1_c1*k_c_btcell)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p1_c1*k_c_btreg)*x_V_T_T1)*x_V_T_C1)/(((1.2*x_V_T_C1)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1)))+((p1_c2*(a_k_C2_death+a_k_C2_therapy))*x_V_T_C2))+((((((((p1_c2*k_c_t1)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*(1-H_TGF_CTL))*(1-H_PD1_C1)))+(((((((p1_c2*k_c_btcell)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T1))+((((((((p1_c2*k_c_btreg)*x_V_T_T1)*x_V_T_C2)/(((1.2*x_V_T_C2)+x_V_T_T1)+unit_cell))*x_V_T_T1)/((x_V_T_T1+(11*Tregs_))+unit_cell))*H_CEA_C1_T0)*(1-H_MDSC_C1))))   # R82 Antigen deposition from dying cancer cells
     v83 <- ((k_xp1_deg*x_V_T_P1)*vol_V_T)   # R83 Free antigen degradation
     v84 <- (((k_p1_up*x_V_T_APC)*x_V_T_P1)*vol_V_T)   # R84 Antigen uptake by mature antigen presenting cells
-    v85 <- (((k_p1_up*cell)*x_V_T_P1)*m_V_e)   # R85 Antigen uptake by mature antigen presenting cells
+    v85 <- (((k_p1_up*unit_cell)*x_V_T_P1)*m_V_e)   # R85 Antigen uptake by mature antigen presenting cells
     v86 <- ((k_antigen1_deg*x_V_e_P1)*m_V_e)   # R86 Antigen degradation in APC endosomes
     v87 <- ((k_epitope1_deg*x_V_e_p1)*m_V_e)   # R87 Epitope degradation in APC endosomes
     v88 <- (((k_p1_on*x_V_e_p1)*x_A_e_M1)*m_A_e)   # R88 Antigen-MHC binding in endosome

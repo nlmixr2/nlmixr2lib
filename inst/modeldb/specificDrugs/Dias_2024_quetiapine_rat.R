@@ -48,8 +48,6 @@ Dias_2024_quetiapine_rat <- function() {
     "modulator",
     "nano"
   )
-  paper_specific_parameters <- c("lknp", "leqtp", "lkmod", "lnp0")
-
   covariateData <- list(
     CONC_QTP_BRAIN_UNBOUND = list(
       description = paste0(
@@ -247,7 +245,7 @@ Dias_2024_quetiapine_rat <- function() {
     label("Baseline mPFC extracellular dopamine concentration DA0 (ng/mL)")
     # Table S1: DA0 0.288 ng/mL (3% RSE); bootstrap median 0.288 (0.274-0.304)
 
-    leqtp <- log(37.7)
+    lslope_dopamine_release <- log(37.7)
     label("Linear slope of the quetiapine effect on dopamine release EQTP (mL/ng)")
     # Table S1: EQTP 37.7 (66% RSE); bootstrap median 39.3 (33.4-59.4)
 
@@ -255,15 +253,15 @@ Dias_2024_quetiapine_rat <- function() {
     label("Effect-compartment rate constant Keo (1/h)")
     # Table S1: Keo 0.418 /h (50% RSE); bootstrap median 0.436 (0.371-0.661)
 
-    lkmod <- log(0.564)
+    lkout_modulator <- log(0.564)
     label("Negative-feedback modulator turnover rate constant Kmod (1/h)")
     # Table S1: Kmod 0.564 /h (44% RSE); bootstrap median 0.566 (0.352-0.967)
 
-    lknp <- log(3.34)
+    lkdeg_nanoparticle <- log(3.34)
     label("First-order nanoparticle degradation rate constant KNP (1/h)")
     # Table S1: KNP 3.34 /h (17% RSE); bootstrap median 3.22 (2.54-4.32); no IIV
 
-    lnp0 <- log(4.7e4)
+    lrbase_nanoparticle <- log(4.7e4)
     label("Initial nanoparticle effect amount NP0; QLNC groups only (ng/mL)")
     # Table S1: NP0 4.7e4 ng/mL (144% RSE); bootstrap median 5.0e4 (6.4e3-8.2e5)
 
@@ -276,7 +274,7 @@ Dias_2024_quetiapine_rat <- function() {
     # Table S1: theta_DA0,SPR 0.0095 (20% RSE); bootstrap median 0.0093 (0.0056-0.0123)
     # Discussion restates the whole expression: DA0 = 0.288 * [1 + 0.0095 * (PPI - PPImd)]
 
-    cov_score_ppi_eqtp <- 0.0243
+    cov_score_ppi_slope_dopamine_release <- 0.0243
     label("PPI effect on the quetiapine effect slope EQTP; linear about PPImd (1/%)")
     # Table S1: theta_EQTP,SPR 0.0243 (47% RSE); bootstrap median 0.0265 (0.0077-0.0407)
 
@@ -294,10 +292,10 @@ Dias_2024_quetiapine_rat <- function() {
 
     etalkpin ~ 0.36^2            # Table S1: Kin IIV 36% (27% RSE), shrinkage 29%
     etalrbase_dopamine ~ 0.16^2  # Table S1: DA0 IIV 16% (16% RSE), shrinkage 8%
-    etaleqtp ~ 0.51^2            # Table S1: EQTP IIV 51% (45% RSE), shrinkage 43%
+    etalslope_dopamine_release ~ 0.51^2            # Table S1: EQTP IIV 51% (45% RSE), shrinkage 43%
     etalke0 ~ 0.54^2             # Table S1: Keo IIV 54% (49% RSE), shrinkage 38%
-    etalkmod ~ 0.62^2            # Table S1: Kmod IIV 62% (25% RSE), shrinkage 58%
-    etalnp0 ~ 1.51^2             # Table S1: NP0 IIV 151% (29% RSE), shrinkage 38%
+    etalkout_modulator ~ 0.62^2            # Table S1: Kmod IIV 62% (25% RSE), shrinkage 58%
+    etalrbase_nanoparticle ~ 1.51^2             # Table S1: NP0 IIV 151% (29% RSE), shrinkage 38%
 
     # Residual error. NM-TRAN $ERROR is Y = IPRED + W * EPS(1) with
     # W = THETA(5), i.e. a pure additive error whose SD is estimated as a
@@ -329,22 +327,22 @@ Dias_2024_quetiapine_rat <- function() {
     # ---- Individual parameters -------------------------------------------
     rbase_precursor1 <- exp(lrbase_precursor1)          # BASEPOOL (no IIV)
     kpin <- exp(lkpin + etalkpin)                       # RFORM = Kin
-    knp <- exp(lknp)                                    # KELNANO (no IIV)
+    kdeg_nanoparticle <- exp(lkdeg_nanoparticle)                                    # KELNANO (no IIV)
 
     # Covariate effects are applied to the typical value exactly as in
     # $PK: TVBASE = THETA(3) * (1 + THETA(10) * (PPI - 33.4)) then
     # BASE = TVBASE * EXP(ETA(3)); likewise TVSLPE / SLPE.
     rbase_dopamine <- exp(lrbase_dopamine + etalrbase_dopamine) *
       (1 + cov_score_ppi_rbase_dopamine * (SCORE_PPI - ppiMedian))   # BASE = DA0
-    eqtp <- exp(leqtp + etaleqtp) *
-      (1 + cov_score_ppi_eqtp * (SCORE_PPI - ppiMedian))             # SLPE = EQTP
+    slope_dopamine_release <- exp(lslope_dopamine_release + etalslope_dopamine_release) *
+      (1 + cov_score_ppi_slope_dopamine_release * (SCORE_PPI - ppiMedian))             # SLPE = EQTP
 
     ke0 <- exp(lke0 + etalke0)                          # KEO
-    kmod <- exp(lkmod + etalkmod)                       # KMOD
+    kout_modulator <- exp(lkout_modulator + etalkout_modulator)                       # KMOD
 
     # NP0 is gated by the formulation indicator: $PK sets DNANO = 0 unless
     # NANO == 1, so the solution (FQ) groups start with an empty nano state.
-    np0 <- exp(lnp0 + etalnp0) * FORM_QTP_QLNC          # DNANO
+    rbase_nanoparticle <- exp(lrbase_nanoparticle + etalrbase_nanoparticle) * FORM_QTP_QLNC          # DNANO
 
     # ---- Derived rate constants ------------------------------------------
     # Results: "the parameters Kin and Kout are derived from the expressions
@@ -362,7 +360,7 @@ Dias_2024_quetiapine_rat <- function() {
     precursor1(0) <- rbase_precursor1
     dopamine(0) <- rbase_dopamine
     modulator(0) <- 1
-    nano(0) <- np0
+    nano(0) <- rbase_nanoparticle
 
     # ---- Drug effect ------------------------------------------------------
     # Results: f(CQTP) = EQTP * Cu,brain,e and g(NP) = 1 / (1 + NP), so the
@@ -372,7 +370,7 @@ Dias_2024_quetiapine_rat <- function() {
     # NANO == 0 and DEFF = 1 + SLPE * A(5) / (1 + ANTAG) when NANO == 1 --
     # which the single expression below reproduces exactly, because nano is
     # identically zero for the FQ groups.
-    deff <- 1 + eqtp * effect / (1 + nano)
+    deff <- 1 + slope_dopamine_release * effect / (1 + nano)
 
     # ---- ODE system --------------------------------------------------------
     # Eq (1) / DADT(1)
@@ -393,7 +391,7 @@ Dias_2024_quetiapine_rat <- function() {
     # is applied to the instantaneous dopamine concentration.
     d/dt(auc_dopamine) <- dopamine
     # Eq (4) / DADT(4)
-    d/dt(modulator) <- kmod * (dopamine / rbase_dopamine - modulator)
+    d/dt(modulator) <- kout_modulator * (dopamine / rbase_dopamine - modulator)
     # DADT(5) = KEO * CONC - A(5): the effect compartment equilibrates
     # towards ke0 * Cu,brain with an implicit first-order rate constant of
     # 1 /h (the bare "- A(5)" term). This is the form the authors ran and it
@@ -408,7 +406,7 @@ Dias_2024_quetiapine_rat <- function() {
     # See the vignette Errata for the full argument.
     d/dt(effect) <- ke0 * CONC_QTP_BRAIN_UNBOUND - effect
     # Eq (5) / DADT(6)
-    d/dt(nano) <- -knp * nano
+    d/dt(nano) <- -kdeg_nanoparticle * nano
 
     # ---- Observation and error ---------------------------------------------
     dopamine ~ add(addSd)

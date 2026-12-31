@@ -61,9 +61,6 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     "k_cneg_cpos",
     "halfsat_squared_te1",
     "k_crowding_cneg",
-    "volb",
-    "st",
-    "vi",
     "k_te1_te2",
     "k_te2_te1",
     "sf_tcr_expression",
@@ -225,10 +222,10 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # =====================================================================
     # Fixed physiological constants (Results text, NOT Table 1).
     # =====================================================================
-    volb  <- fixed(1.4e3) ; label("Blood compartment volume (mm^3)")   # Results: Vol_b = 1.4e3 mm^3 (ref 39)
+    v_blood  <- fixed(1.4e3) ; label("Blood compartment volume (mm^3)")   # Results: Vol_b = 1.4e3 mm^3 (ref 39)
     v_lymph_node <- fixed(0.25)  ; label("Lymph-node compartment volume (mm^3)") # Results: Vol_ln = 0.25 mm^3 (ref 40)
-    st    <- fixed(6e-7)  ; label("Average size of a B16F10 tumor cell (mm^3)") # Results: s_t = 6e-7 mm^3 (ref 41)
-    vi    <- fixed(1e-7)  ; label("Average size of a T effector cell (mm^3)")   # Results: V_i = 1e-7 mm^3 (ref 42)
+    v_tumor_cell    <- fixed(6e-7)  ; label("Average size of a B16F10 tumor cell (mm^3)") # Results: s_t = 6e-7 mm^3 (ref 41)
+    v_tcell_effector    <- fixed(1e-7)  ; label("Average size of a T effector cell (mm^3)")   # Results: V_i = 1e-7 mm^3 (ref 42)
     # Small-volume regularizer epsilon. The paper describes it only as "a
     # small positive constant" and uses epsilon ~= 0 in the stability
     # analysis; it prints no numeric value. It guards the tumor-fraction
@@ -247,7 +244,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     #   Vol_t  = eps + st*C + vi*te3     tumor compartment volume (mm^3)
     # ===================================================================
     c_total <- cpos + cneg
-    volt <- floor_denominator + st * c_total + vi * te3
+    volt <- floor_denominator + v_tumor_cell * c_total + v_tcell_effector * te3
 
     # Saturable adenovirus-antigen activation term, shared by eqs (1)-(2).
     lvsat <- lv / (lv + km_adenovirus_antigen)
@@ -265,17 +262,17 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     #     blood naive cells, vaccination-driven proliferation gated by the
     #     immune-checkpoint saturation term alpha_sat/(alpha_sat + te1^2),
     #     influx from blood and efflux to blood.
-    d/dt(te1) <- k_tn_te1 * (tn * volb / v_lymph_node) * lvsat +
+    d/dt(te1) <- k_tn_te1 * (tn * v_blood / v_lymph_node) * lvsat +
       kgrow_te1 * te1 * lvsat * (halfsat_squared_te1 / (halfsat_squared_te1 + te1^2)) +
-      k_te2_te1 * (te2 * volb / v_lymph_node) - k_te1_te2 * te1
+      k_te2_te1 * (te2 * v_blood / v_lymph_node) - k_te1_te2 * te1
 
     # (3) Adenovirus-induced antigen. Exponential decay between impulses
     #     (eq. (10) adds LV_k at each vaccination time via the event table).
     d/dt(lv) <- -kdeg_lv * lv
 
     # (4) Effector CD8+ T cells in blood.
-    d/dt(te2) <- -kdeath_te2 * te2 + k_te1_te2 * (te1 * v_lymph_node / volb) - k_te2_te1 * te2 +
-      k_te3_te2 * (cneg / (floor_denominator + c_total)) * (te3 * volt / volb) - k_te2_te3 * te2
+    d/dt(te2) <- -kdeath_te2 * te2 + k_te1_te2 * (te1 * v_lymph_node / v_blood) - k_te2_te1 * te2 +
+      k_te3_te2 * (cneg / (floor_denominator + c_total)) * (te3 * volt / v_blood) - k_te2_te3 * te2
 
     # (5) MHC class I positive tumor cells.
     d/dt(cpos) <- k_cneg_cpos * (ifng / (ec50_ifng + ifng)) * cneg - kgrow_tumor * cpos -
@@ -287,7 +284,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
       kgrow_tumor * cneg - k_crowding_cneg * cneg^2 + 2 * kgrow_tumor * cpos
 
     # (7) Effector CD8+ T cells in the tumor microenvironment.
-    d/dt(te3) <- k_te2_te3 * (te2 * volb / volt) - k_te3_te2 * te3 * (cneg / (floor_denominator + c_total)) +
+    d/dt(te3) <- k_te2_te3 * (te2 * v_blood / volt) - k_te3_te2 * te3 * (cneg / (floor_denominator + c_total)) +
       kgrow_te3 * (cpos / (floor_denominator + c_total)) * te3 - kdeath_te3 * te3
 
     # (8) Interferon-gamma in the tumor.
@@ -314,7 +311,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # beta1. The exact gene-expression equation is not printed; the
     # proportional reading is documented in the vignette Errata.
     # ===================================================================
-    tumor_vol <- st * c_total
+    tumor_vol <- v_tumor_cell * c_total
     tumor_cells <- c_total
     tcr_ln <- sf_tcr_expression * te1
     tcr_blood <- sf_tcr_expression * te2

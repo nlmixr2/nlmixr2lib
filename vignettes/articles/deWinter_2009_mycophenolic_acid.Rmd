@@ -100,8 +100,8 @@ table collects them for review.
 | `lkon_mpag` (k_on MPAG)                                     | 0.0133 L/(h*umol)  | log(0.0133)         | Table 2               |
 | `lkoff_mpag` (k_off MPAG)                                    | 93.1 1/h           | log(93.1)           | Table 2               |
 | `lcl_mpag` (CL fMPAG / F)                              | 4.75 L/h           | log(4.75)           | Table 2               |
-| `ltgb` (TGB)                                           | 7.90 h             | log(7.90)           | Table 2               |
-| `ldgb` (DGB, fixed)                                    | 1.00 h             | fixed(log(1.00))    | Table 2 (fixed)       |
+| `ltdelay_gallbladder_emptying` (TGB)                                           | 7.90 h             | log(7.90)           | Table 2               |
+| `ldur_gallbladder_emptying` (DGB, fixed)                                    | 1.00 h             | fixed(log(1.00))    | Table 2 (fixed)       |
 | `lk_gallbladder_mpag_central` (k72, fixed)                                    | 10.0 1/h           | fixed(log(10.0))    | Table 2 (fixed)       |
 | `lk_central_mpag_gallbladder_mpag` (k57)                                           | 0.0796 1/h         | log(0.0796)         | Table 2               |
 | `cov_crcl_cl_mpag` (CRCL exponent on CL fMPAG)           | 1.36               | 1.36                | Table 2 covariate effects |
@@ -112,7 +112,7 @@ table collects them for review.
 | `etalcl`   IPV CL fMPA                                 |  97% CV            | log(1+0.97^2)=0.663 | Table 2               |
 | `etalbmax` IPV BMAX                                    |  48% CV            | log(1+0.48^2)=0.207 | Table 2               |
 | `etalcl_mpag` IPV CL fMPAG                             | 106% CV            | log(1+1.06^2)=0.753 | Table 2               |
-| `etaltgb` IPV TGB                                      | 141% CV (additive in source; packaged as log-normal) | log(1+1.41^2)=1.095 | Table 2               |
+| `etaltdelay_gallbladder_emptying` IPV TGB                                      | 141% CV (additive in source; packaged as log-normal) | log(1+1.41^2)=1.095 | Table 2               |
 | `etalk_central_mpag_gallbladder_mpag` IPV k57 (FIXED)                              |  71% CV (fixed)    | fixed(log(1+0.71^2))=fixed(0.408) | Table 2 |
 | `expSd` (residual error on tMPA, log-additive)        | 0.52               | 0.52                | Table 2 additive error tMPA  |
 | `expSd_Cc_unbound` (residual error on fMPA)                 | 0.993              | 0.993               | Table 2 additive error fMPA  |
@@ -574,7 +574,7 @@ source.
 - **TGB IIV: log-normal vs additive.** The source paper used an
   additive eta on TGB (Results section: "IPV was described with an
   additional error model for TGB and with an exponential error model
-  for k57"). The packaged model uses a log-normal IIV on `ltgb` for
+  for k57"). The packaged model uses a log-normal IIV on `ltdelay_gallbladder_emptying` for
   uniformity with the other parameters; the eta variance is set to
   `log(1 + 1.41^2) = 1.095` to preserve the reported 141% CV. The
   difference between additive-eta and log-normal at the population

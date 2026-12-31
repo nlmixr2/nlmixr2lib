@@ -68,8 +68,6 @@ Bosch_2022_liraglutide_qsp <- function() {
     "lkaglc",
     "lke0ins",
     "lkelglc",
-    "lqgip",
-    "lqglc",
     "lvcgip",
     "lvcglc",
     "lvcglg",
@@ -240,7 +238,7 @@ Bosch_2022_liraglutide_qsp <- function() {
     # =====================================================================
     lclglc_t2dm  <- fixed(log(1.72))    ; label("Insulin-independent glucose clearance in T2DM CLglc (L/h)")                                     # Table 3, Fixed to Jauslin 2011
     lclglci_t2dm <- fixed(log(0.0256))  ; label("Insulin-dependent glucose clearance in T2DM CLglci ((L/h)/(pmol/L))")                            # Table 3, Fixed to Jauslin 2011
-    lqglc        <- fixed(log(26.5))    ; label("Glucose intercompartmental clearance Qglc (L/h)")                                                # Table 3, Fixed to Silber 2007 / Jauslin 2011
+    lq_glucose        <- fixed(log(26.5))    ; label("Glucose intercompartmental clearance Qglc (L/h)")                                                # Table 3, Fixed to Silber 2007 / Jauslin 2011
     lvcglc       <- fixed(log(9.33))    ; label("Glucose central volume of distribution VCglc (L)")                                               # Table 3, Fixed to Silber 2007 / Jauslin 2011
     lvpglc       <- fixed(log(8.56))    ; label("Glucose peripheral volume of distribution VPglc (L)")                                            # Table 3, Fixed to Silber 2007 / Jauslin 2011
     lkaglc       <- log(0.853)          ; label("Glucose absorption rate from buffer to central KAglc (1/h)")                                     # Table 3, estimated (RSE 14.1%)
@@ -293,7 +291,7 @@ Bosch_2022_liraglutide_qsp <- function() {
     # =====================================================================
     lclgip <- fixed(log(86.8))          ; label("GIP clearance CLgip (L/h)")                                                                      # Table 3, Fixed to a re-fit of Vilsboll 2006
     lvcgip <- fixed(log(9.21))          ; label("GIP central volume of distribution VCgip (L)")                                                   # Table 3, Fixed to a re-fit of Vilsboll 2006
-    lqgip  <- fixed(log(49.4))          ; label("GIP intercompartmental clearance Qgip (L/h)")                                                    # Table 3, Fixed to a re-fit of Vilsboll 2006
+    lq_gip  <- fixed(log(49.4))          ; label("GIP intercompartmental clearance Qgip (L/h)")                                                    # Table 3, Fixed to a re-fit of Vilsboll 2006
     lvpgip <- fixed(log(22.8))          ; label("GIP peripheral volume of distribution VPgip (L)")                                                # Table 3, Fixed to a re-fit of Vilsboll 2006
 
     # =====================================================================
@@ -383,7 +381,7 @@ Bosch_2022_liraglutide_qsp <- function() {
     # ---------------------------------------------------------------------
     clglc  <- exp(lclglc_t2dm  + cov_dis_diab0_lclglc  * (1 - DIS_DIAB))
     clglci <- exp(lclglci_t2dm + cov_dis_diab0_lclglci * (1 - DIS_DIAB))
-    qglc   <- exp(lqglc)
+    q_glucose   <- exp(lq_glucose)
     vcglc  <- exp(lvcglc)
     vpglc  <- exp(lvpglc)
     kaglc  <- exp(lkaglc)
@@ -403,7 +401,7 @@ Bosch_2022_liraglutide_qsp <- function() {
 
     clgip  <- exp(lclgip)
     vcgip  <- exp(lvcgip)
-    qgip   <- exp(lqgip)
+    q_gip   <- exp(lq_gip)
     vpgip  <- exp(lvpgip)
 
     # HV-only sub-effects: gated on (1 - DIS_DIAB) so T2DM sees exactly 0.
@@ -531,10 +529,10 @@ Bosch_2022_liraglutide_qsp <- function() {
     # ---------------------------------------------------------------------
     # Micro-constants for two-compartment glucose and GIP distribution.
     # ---------------------------------------------------------------------
-    k27  <- qglc / vcglc
-    k72  <- qglc / vpglc
-    k612 <- qgip / vcgip
-    k126 <- qgip / vpgip
+    k27  <- q_glucose / vcglc
+    k72  <- q_glucose / vpglc
+    k612 <- q_gip / vcgip
+    k126 <- q_gip / vpgip
 
     # ---------------------------------------------------------------------
     # ODE system (Bosch 2022 Eqs. 1-3, 8, 13, 17, 25 + drug PK).

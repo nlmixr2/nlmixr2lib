@@ -165,9 +165,9 @@ states14 <- c(
 flux_residual <- function(ui) {
   th <- ui$theta
   r <- c(
-    mn_bar = th[["a_mn"]] - th[["del_mn"]] - th[["ratio_m_mn"]] * (th[["lam_m_ig"]] + th[["lam_m_mu1"]]),
+    mn_bar = th[["kprod_macrophage_naive"]] - th[["del_mn"]] - th[["ratio_m_mn"]] * (th[["lam_m_ig"]] + th[["lam_m_mu1"]]),
     m_bar = (th[["lam_m_ig"]] + th[["lam_m_mu1"]]) - th[["del_m"]],
-    tn_bar = th[["a_tn"]] - th[["del_tn"]] -
+    tn_bar = th[["kprod_tcell_naive"]] - th[["del_tn"]] -
       th[["ratio_th_tn"]] * (th[["lam_th_m"]] + th[["lam_th_d"]]) -
       th[["ratio_tc_tn"]] * (th[["lam_tc_m"]] + th[["lam_tc_th"]] + th[["lam_tc_d"]]) -
       th[["ratio_tr_tn"]] * th[["lam_tr_mu1"]],
@@ -175,7 +175,7 @@ flux_residual <- function(ui) {
     tr_bar = th[["lam_tr_mu1"]] - th[["del_tr"]],
     tc_bar = (th[["lam_tc_m"]] + th[["lam_tc_th"]] + th[["lam_tc_d"]]) -
       (th[["del_tc"]] + th[["del_tc_tr"]] + th[["del_tc_mu1"]]),
-    dn_bar = th[["a_dn"]] - th[["del_dn"]] - th[["ratio_d_dn"]] * (th[["lam_d_c"]] + th[["lam_d_h"]]),
+    dn_bar = th[["kprod_dendritic_naive"]] - th[["del_dn"]] - th[["ratio_d_dn"]] * (th[["lam_d_c"]] + th[["lam_d_h"]]),
     d_bar = (th[["lam_d_c"]] + th[["lam_d_h"]]) - (th[["del_d"]] + th[["del_d_c"]]),
     cancer_bar = (1 - 1 / th[["c0_bar"]]) * (2 * th[["lam_c_half"]] + th[["lam_c_mu1"]] + th[["lam_c_mu2"]]) -
       (th[["del_c"]] + th[["del_c_tc"]] + th[["del_c_ig"]]),

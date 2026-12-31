@@ -49,8 +49,6 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     "fcost_pmult",
     "growth_ecoli",
     "growth_pmult",
-    "k_ce",
-    "k_le",
     "k_plasma_colon",
     "k_plasma_lung",
     "pmult_r0",
@@ -142,9 +140,9 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     label("Net drug transfer rate, plasma -> colon (1/h)")  # Table 1 'alpha'; estimated
     k_plasma_lung <- fixed(0.16)
     label("Net drug transfer rate, plasma -> lung (1/h)")  # Table 1 'gamma'; estimated
-    k_ce <- fixed(0.53)
+    kel_colon <- fixed(0.53)
     label("Drug elimination rate from colon (1/h)")  # Table 1 'vartheta'; estimated
-    k_le <- fixed(0.24)
+    kel_lung <- fixed(0.24)
     label("Drug elimination rate from lung (1/h)")  # Table 1 'delta'; estimated
 
     # ---- Commensal E. coli (gut / colon) ------------------------------------
@@ -199,8 +197,8 @@ ChandraDeb_2024_enrofloxacin_cattle <- function() {
     # depot_sc holds total mg of drug; plasma/colon/lung are concentrations.
     d/dt(depot_sc) <- -ka * depot_sc
     d/dt(plasma) <- f_conversion_depot_sc_plasma * ka * depot_sc - (k_plasma_colon + k_plasma_lung) * plasma
-    d/dt(colon) <- k_plasma_colon * plasma - k_ce * colon
-    d/dt(lung) <- k_plasma_lung * plasma - k_le * lung
+    d/dt(colon) <- k_plasma_colon * plasma - kel_colon * colon
+    d/dt(lung) <- k_plasma_lung * plasma - kel_lung * lung
 
     # ---- Commensal E. coli in the gut ---------------------------------------
     # Logistic growth against the shared carrying capacity, minus a sigmoidal

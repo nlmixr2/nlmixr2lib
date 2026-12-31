@@ -29,7 +29,6 @@ Lee_2022_donepezil_dog_doe_ivivc <- function() {
   vignette <- "Lee_2022_donepezil"
   paper_specific_parameters <- c(
     "ltime_fabs_max",
-    "lam50",
     "lactose_pct",
     "hpmc100_pct",
     "hpmc4000_pct",
@@ -101,7 +100,7 @@ Lee_2022_donepezil_dog_doe_ivivc <- function() {
     lhill_fabs <- log(5); label("Hill coefficient of the Fabs decline gamma (unitless)") # Table 4 Hill coefficient gamma = 5
 
     # ---- In vivo Michaelis-Menten dissolution (Eq 3-4, Table 4) -----------
-    lam50 <- log(0.90); label("Dose-normalised amount at half-maximal in vivo dissolution rate AM50,in vivo/dose (fraction)") # Table 4 AM50,in vivo = 0.90
+    lkm_dissolution <- log(0.90); label("Dose-normalised amount at half-maximal in vivo dissolution rate AM50,in vivo/dose (fraction)") # Table 4 AM50,in vivo = 0.90
 
     # ---- Tablet composition inputs (w/w %, Tables 1-2) --------------------
     # Default: the SR-2 (medium) validation tablet (Table 2). Override per
@@ -147,7 +146,7 @@ Lee_2022_donepezil_dog_doe_ivivc <- function() {
     ka <- exp(lka + etalka)
     tabs <- exp(ltime_fabs_max + etaltime_fabs_max)
     hill_fabs <- exp(lhill_fabs)
-    am50 <- exp(lam50)
+    km_dissolution <- exp(lkm_dissolution)
 
     # DoE regression (Equation 8): reciprocal in vitro maximum dissolution
     # rate from the composition (raw w/w %).
@@ -171,7 +170,7 @@ Lee_2022_donepezil_dog_doe_ivivc <- function() {
     dose_tab <- podo(depot)
     if (is.na(dose_tab)) dose_tab <- 0
     rdiss <- 0
-    if (dose_tab > 0) rdiss <- vmax * depot / (am50 + depot / dose_tab)
+    if (dose_tab > 0) rdiss <- vmax * depot / (km_dissolution + depot / dose_tab)
 
     kel <- cl / vc
     k12 <- q / vc

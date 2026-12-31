@@ -84,8 +84,8 @@ is equation (10).
 | `halfsat_squared_te1`, `ec50_ifng`, `ec50_tnfa`, `km_adenovirus_antigen` (saturation) | Table 1 | Table 1 |
 | `ksyn_tnfa_constitutive`, `ksyn_ifng`, `ksyn_tnfa_autocrine` (cytokine production) | Table 1 | Table 1 |
 | `k_crowding_cneg`, `sf_tcr_expression` | Table 1 | Table 1 |
-| `volb` = 1400, `v_lymph_node` = 0.25 mm^3 | text | Model calibration (refs 39, 40) |
-| `st` = 6e-7, `vi` = 1e-7 mm^3 | text | Model calibration (refs 41, 42) |
+| `v_blood` = 1400, `v_lymph_node` = 0.25 mm^3 | text | Model calibration (refs 39, 40) |
+| `v_tumor_cell` = 6e-7, `v_tcell_effector` = 1e-7 mm^3 | text | Model calibration (refs 41, 42) |
 | `tn(0)` = 0.0714 cells/mm^3 | 100 cells / 1.4e3 mm^3 | Model calibration |
 | `cneg(0)` = 2e6 cells | implanted tumor | Model calibration |
 | first vaccination `LV1` = 1.100481e6 RLU/mm^3 on day 5 | text | Model calibration / Fig. 6 |

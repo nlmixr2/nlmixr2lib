@@ -71,7 +71,7 @@ With `C` the individual steady-state atogepant trough concentration (nM) and
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `ec50` | 0.412 nM | Table 4 'Atogepant Cmin EC50'; Data S1 THETA(1) |
-| `pbo` | 0.852 | Table 4 'Placebo effect'; Data S1 THETA(2) |
+| `placebo_effect` | 0.852 | Table 4 'Placebo effect'; Data S1 THETA(2) |
 | `lthalf_onset` | log(0.407 month) | Table 4 'TEF50 (month)'; Data S1 THETA(3) |
 | `emax` | 0.665 | Table 4 'Atogepant Cmin Emax'; Data S1 THETA(4) |
 | `cov_migraine_days_bl_emax` | -0.0166 per day/month | Table 4 'Baseline MMD on atogepant Emax'; Data S1 THETA(5) |
@@ -79,7 +79,7 @@ With `C` the individual steady-state atogepant trough concentration (nM) and
 | `cov_migraine_days_bl_thalf_onset` | log(1.02) per day/month | Table 4 'Baseline MMD on TEF50' (printed as exp(THETA(7))) |
 | `cov_migraine_oral_preventive_ir_thalf_onset` | log(0.628) | Table 4 'Previously failed treatments on TEF50' (printed as exp(THETA(8))) |
 | `cov_race_asian_eff` | -0.326 | Table 4 'Asian race on combined placebo & atogepant effect'; Data S1 THETA(9) |
-| `etapbo` | 0.793 (variance) | Table 4 'IIV on placebo effect' (110 %CV) |
+| `etaplacebo_effect` | 0.793 (variance) | Table 4 'IIV on placebo effect' (110 %CV) |
 | `etaemax` | 1.67 (variance) | Table 4 'IIV on atogepant Emax' (208 %CV) |
 | `addSdEpisodic` | sqrt(3.34) days/month | Table 4 'Additive error episodic (days2)' |
 | `addSdChronic` | sqrt(7.98) days/month | Table 4 'Additive error chronic (days2)' |

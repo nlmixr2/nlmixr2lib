@@ -93,7 +93,7 @@ per scenario.
 |---|---|---|
 | Fractional organ volumes (gut, kidney, liver, lung) | `fvol_gut`, `fvol_kidney`, `fvol_liver`, `fvol_lung` | Methods 2.3 (1.71%, 0.44%, 2.10%, 0.76%); Table S7 |
 | Fractional blood-pool volumes | `fvol_arterial`, `fvol_venous` | Table S7 (0.0257, 0.0514 L/kg) |
-| Portal and hepatic-venous fractional volumes | `fvpo`, `fvol_hepatic_vein` | Archived SBML `FVpo`, `FVhv` (not tabulated) |
+| Portal and hepatic-venous fractional volumes | `fvol_portal_vein`, `fvol_hepatic_vein` | Archived SBML `FVpo`, `FVhv` (not tabulated) |
 | Fractional blood flows | `fq_gut`, `fq_hepatic_vein`, `fq_kidney`, `fq_lung` | Methods 2.3 (18.00%, 21.50%, 19.00%, 100%); Table S7 |
 | Cardiac output, hematocrit | `covbw`, `hct` | Table S7 `COBW` (1.55 mL/s/kg; SBML 1.548), `HCT` (0.51) |
 | Blood fraction, cardiac function, enterocyte and RAAS volumes | `fblood`, `fcardio`, `v_entero`, `v_plasma` | Archived SBML `Fblood`, `f_cardiac_function`, `GU__Ventero`, `Vplasma` |

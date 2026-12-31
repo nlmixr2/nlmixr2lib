@@ -61,8 +61,6 @@ Canini_2018_setrobuvir <- function() {
     notes = "Population sourced from Canini 2018 Methods, Table 1 (PK study designs), and Table 2 (baseline characteristics of the 27 treated patients: 5 GT1A + 6 GT1B in arm 1 200 mg; 3 GT1A + 5 GT1B in arm 2 400 mg; 4 GT1A + 4 GT1B in arm 3 800 mg). Median initial viral load ranged from 5.71 to 6.89 log10 IU/mL across dose arms (Table 2). Baseline viral load was not significantly associated with dose group (P = 0.35, Spearman). Baseline demographics beyond genotype and viral load are not tabulated in the main paper; the Additional file 1 supplement was not available when this model was built."
   )
 
-  paper_specific_parameters <- c("lc_1a", "lc_1b")
-
   ini({
     # =========================================================================
     # Setrobuvir PK - two-compartment with first-order absorption and lag time.
@@ -131,8 +129,8 @@ Canini_2018_setrobuvir <- function() {
     # invent variances.
     # =========================================================================
 
-    lc_1a <- log(3.86 / 24);  label("Viral clearance rate c for HCV genotype 1a; source 3.86 /day (1/h)")   # Canini 2018 Table 3: c GT1A = 3.86 /d (RSE 12%); no IIV tabulated
-    lc_1b <- log(6.98 / 24);  label("Viral clearance rate c for HCV genotype 1b; source 6.98 /day (1/h)")   # Canini 2018 Table 3: c GT1B = 6.98 /d (RSE  6%); no IIV tabulated
+    lkel_virus_1a <- log(3.86 / 24);  label("Viral clearance rate c for HCV genotype 1a; source 3.86 /day (1/h)")   # Canini 2018 Table 3: c GT1A = 3.86 /d (RSE 12%); no IIV tabulated
+    lkel_virus_1b <- log(6.98 / 24);  label("Viral clearance rate c for HCV genotype 1b; source 6.98 /day (1/h)")   # Canini 2018 Table 3: c GT1B = 6.98 /d (RSE  6%); no IIV tabulated
     lkdeath_infected    <- log(0.0933 / 24); label("Loss rate of productively infected cells d; source 0.0933 /day (1/h)")# Canini 2018 Table 3: d = 0.0933 /d (RSE 52%); no IIV tabulated - text says 163-167% (see Errata)
 
     # =========================================================================
@@ -193,8 +191,8 @@ Canini_2018_setrobuvir <- function() {
     hill_1b_i <- exp(lhill_1b + etalhill_1b)
     hill_i    <- hill_1a_i * (1 - HCV_GT1B) + hill_1b_i * HCV_GT1B
 
-    c_1a_typ  <- exp(lc_1a)
-    c_1b_typ  <- exp(lc_1b)
+    c_1a_typ  <- exp(lkel_virus_1a)
+    c_1b_typ  <- exp(lkel_virus_1b)
     c_ind     <- c_1a_typ * (1 - HCV_GT1B) + c_1b_typ * HCV_GT1B
     d_ind     <- exp(lkdeath_infected)
 

@@ -56,7 +56,7 @@ Ding_2024_ivermectin <- function() {
     "ns1_transit9",
     "ns1"
   )
-  paper_specific_parameters <- c("lkab", "lgam_ns1", "lkbase_ns1")
+  paper_specific_parameters <- c("lkneutralization_virus", "lgam_ns1", "lkbase_ns1")
 
   covariateData <- list(
     WT = list(
@@ -253,7 +253,7 @@ Ding_2024_ivermectin <- function() {
     lkdeath_infected <- log(2.76); label("Death rate constant of virus-producing cells delta (1/day)") # Table 1 'delta (1/day)' = 2.76
     lp <- log(10^3.3); label("Virus production rate constant p (copies/cell/day)") # Table 1 'p (copy/mL/day)' = 10^3.3
     lkel_virus <- log(3.04); label("Innate-immunity virus elimination rate constant c (1/day)") # Table 1 'c (1/day)' = 3.04
-    lkab <- log(4.58); label("Antibody-driven virus neutralisation rate constant kH (1/day)") # Table 1 'k H (1/day)' = 4.58
+    lkneutralization_virus <- log(4.58); label("Antibody-driven virus neutralisation rate constant kH (1/day)") # Table 1 'k H (1/day)' = 4.58
     lktr_eclipse <- log(6.73); label("Transit rate constant from infected to virus-producing cells KTR (1/day)") # Table 1 'KTR (1/day)' = 6.73
     ltarget0 <- fixed(log(3.5e5)); label("Initial target-cell concentration T0 (cells/mL)") # Methods 'fixed at a value of 3.5 x 10^5 cells/mL'; NONMEM T0 = 3.5*(10**5) (Table 1 prints 3.5 x 10^6)
     lvirus0 <- fixed(log(1)); label("Initial viral load V0 (copies/mL)") # Table 1 'V0' = 1 (fixed); Methods '1 dengue RNA copy number/mL'
@@ -341,7 +341,7 @@ Ding_2024_ivermectin <- function() {
     p <- exp(lp * (1 + cov_sero1_p * DENV_SEROTYPE1 + cov_sero3_p * DENV_SEROTYPE3))
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected) * (1 + cov_age_kdeath_infected * (min(AGE, 20) - 20))
     kel_virus <- exp(lkel_virus)
-    kab <- exp(lkab)
+    kneutralization_virus <- exp(lkneutralization_virus)
     ktr_eclipse <- exp(lktr_eclipse)
     target0 <- exp(ltarget0)
     virus0 <- exp(lvirus0)
@@ -377,7 +377,7 @@ Ding_2024_ivermectin <- function() {
     d/dt(eclipse3) <- ktr_eclipse * eclipse2 - ktr_eclipse * eclipse3
     d/dt(eclipse4) <- ktr_eclipse * eclipse3 - ktr_eclipse * eclipse4
     d/dt(infected) <- ktr_eclipse * eclipse4 - kdeath_infected * infected
-    d/dt(virus) <- p * infected - kel_virus * virus - kab * ab_norm * virus
+    d/dt(virus) <- p * infected - kel_virus * virus - kneutralization_virus * ab_norm * virus
 
     # NS1 delay chain is fed by (not drained from) the producing cells
     d/dt(ns1_transit1) <- infected - ktr_ns1 * ns1_transit1

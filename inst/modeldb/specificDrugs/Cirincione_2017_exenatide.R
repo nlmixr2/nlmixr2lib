@@ -66,8 +66,6 @@ Cirincione_2017_exenatide <- function() {
     notes = "Demographics from Cirincione 2017 Table 1. 195 subjects across 8 clinical trials; concentrations quantified by 2 immunoassays (Studies 1 and 5 had distinct residual error magnitudes)."
   )
 
-  paper_specific_parameters <- c("lkmka", "ttau")
-
   ini({
     # Structural parameters — Cirincione 2017 Table 2 (reference CRCL = 80 mL/min/1.73 m^2, reference WT = 84.8 kg)
     lcl       <- log(4.58);  label("Linear clearance at reference CRCL (L/h)")                      # Table 2: Cl_int = 4.58 L/h
@@ -79,8 +77,8 @@ Cirincione_2017_exenatide <- function() {
     lvmax    <- log(1.55);   label("Maximum Michaelis-Menten clearance (ug/h)")                     # Table 2: Vmax = 1.55 ug/h
     lkm      <- log(0.567);  label("Michaelis-Menten constant for saturable clearance (ng/mL)")      # Table 2: Km = 567 pg/mL = 0.567 ng/mL (expressed in concentration units matching Cc = central(ug)/vc(L))
     lkamax   <- log(12.8);   label("Maximum first-order absorption rate (1/h)")                     # Table 2: ka_max = 12.8 /h (RSE 42.5%)
-    lkmka    <- log(16.9);   label("Michaelis-Menten constant for saturable absorption (ug)")        # Table 2: Km_ka = 16.9 ug
-    ttau     <- fixed(1.35); label("Duration of zero-order absorption (h)")                         # Results p. 520: tau fixed at 1.35 hr
+    lkm_absorption    <- log(16.9);   label("Michaelis-Menten constant for saturable absorption (ug)")        # Table 2: Km_ka = 16.9 ug
+    d1     <- fixed(1.35); label("Duration of zero-order absorption (h)")                         # Results p. 520: tau fixed at 1.35 hr
     lfdepot  <- fixed(0);    label("Log absolute SC bioavailability; 0 = exp(0) = 1, i.e., no loss at injection site (fraction)")                               # Results p. 520: F fixed to 1 (absolute F not identifiable)
     logitffo  <- logit(0.628); label("Fraction of dose entering first-order absorption (fraction)")   # Table 2: fr = 0.628
 
@@ -104,7 +102,7 @@ Cirincione_2017_exenatide <- function() {
     vmax  <- exp(lvmax)
     km    <- exp(lkm + etalkm)
     kamax <- exp(lkamax)
-    kmka  <- exp(lkmka)
+    km_absorption  <- exp(lkm_absorption)
     fr    <- expit(logitffo)
 
     # Micro-constants
@@ -115,12 +113,12 @@ Cirincione_2017_exenatide <- function() {
     kel <- cl / vc + vmax / (km * vc + central)
 
     # Sequential absorption: zero-order over [0, tau], then saturable first-order
-    mtime(tau) <- ttau
+    mtime(tau) <- d1
 
     kzero <- (1 - fr) * podo(depot) / tau
     if (tad(depot) > tau) kzero <- 0.0
 
-    ka <- fr * kamax / (kmka + depot)
+    ka <- fr * kamax / (km_absorption + depot)
     if (tad(depot) <= tau) ka <- 0.0
 
     d/dt(depot)       <- -ka * depot - kzero

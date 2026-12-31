@@ -65,12 +65,10 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     "fv_blood",
     "vmax1c",
     "vmax2c",
-    "km_liver_diazinon_imhp",
     "vmax3c",
     "vmax4c",
-    "mppgl",
-    "mpb",
-    "kas",
+    "conc_protein_plasma",
+    "k_stomach_liver",
     "k_stomach_intestine",
     "ke_imhp",
     "ke_detp",
@@ -233,7 +231,7 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     # ---- in vitro -> in vivo scaling factors (Methods) ------------------
     mppgl <- fixed(35.0)
     label("Liver microsomal protein yield per gram liver (mg/g)") # Methods: 35 mg microsomal protein/g liver for rat (Medinsky et al. 1994)
-    mpb <- fixed(60.0)
+    conc_protein_plasma <- fixed(60.0)
     label("Plasma total protein concentration (mg/mL)") # Table 2 / Methods: 60 mg/mL for rat plasma
 
     # =====================================================================
@@ -241,7 +239,7 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     # =====================================================================
     fa <- fixed(0.80)
     label("Fraction of oral dose absorbed (fraction)") # Methods: fa = 0.8 in rat (Poet et al. 2004)
-    kas <- fixed(0.10)
+    k_stomach_liver <- fixed(0.10)
     label("First-order absorption rate, stomach -> liver (1/h)") # Methods: KaS = 0.1 /h for rat (Poet et al. 2004)
     k_stomach_intestine <- fixed(0.48)
     label("First-order transfer rate, stomach -> intestine (1/h)") # Methods: KsI = 0.48 /h both species (Poet et al. 2004)
@@ -307,7 +305,7 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     vmax1 <- vmax1c * mppgl * (vl * 1000) * 60 / 1000
     vmax2 <- vmax2c * mppgl * (vl * 1000) * 60 / 1000
     vmax3 <- vmax3c * mppgl * (vl * 1000) * 60 / 1000
-    vmax4 <- vmax4c * mpb * (0.55 * vb * 1000) * 60 / 1000
+    vmax4 <- vmax4c * conc_protein_plasma * (0.55 * vb * 1000) * 60 / 1000
 
     # -------------------------------------------------------------------
     # 3. Concentrations (umol/L). Tissue concentration c = amount/volume;
@@ -354,11 +352,11 @@ Zhao_2021_diazinon_rat_pbpk <- function() {
     #    the DZN loss term and the DZN->DZO reaction); the supplement's
     #    'CLDZO' in that term is a transcription typo (see vignette Errata).
     # -------------------------------------------------------------------
-    d/dt(a_stomach) <- -(kas + k_stomach_intestine) * a_stomach
+    d/dt(a_stomach) <- -(k_stomach_liver + k_stomach_intestine) * a_stomach
     f(a_stomach) <- fa
     d/dt(a_intestine) <- k_stomach_intestine * a_stomach - ka_intestine * a_intestine
 
-    d/dt(a_liver_dzn) <- kas * a_stomach + ka_intestine * a_intestine +
+    d/dt(a_liver_dzn) <- k_stomach_liver * a_stomach + ka_intestine * a_intestine +
       ql * (cb_dzn - cvl_dzn) - r_dzn_dzo - r_dzn_imhp
     d/dt(a_fat_dzn) <- qf * (cb_dzn - cvf_dzn)
     d/dt(a_rich_dzn) <- qr * (cb_dzn - cvr_dzn)

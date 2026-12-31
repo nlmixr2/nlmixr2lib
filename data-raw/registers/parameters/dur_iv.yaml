@@ -11,5 +11,13 @@ former_names:
   now: dur_iv
   models: 1
   step: one-meaning
+- name: ldur
+  now: ldur_iv
+  models: 6
+  step: short-names
+- name: tinf
+  now: dur_iv
+  models: 1
+  step: short-names
 gloss: canonical duration of an intravenous input
 section: Paper-named mechanistic parameters

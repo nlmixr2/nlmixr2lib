@@ -32,15 +32,7 @@ Rubinson_2017_anthrax_protective_antigen <- function() {
     sep = " "
   )
   vignette <- "Rubinson_2017_anthrax_protective_antigen"
-  paper_specific_parameters <- c(
-    "lrbase",
-    "ltlag_growth_gompertz",
-    "lmum",
-    "lpa_plateau",
-    "llam2",
-    "lmum2",
-    "ttx"
-  )
+  paper_specific_parameters <- c("lpa_plateau", "time_start_antibiotic")
 
   units <- list(
     time = "h",
@@ -82,26 +74,26 @@ Rubinson_2017_anthrax_protective_antigen <- function() {
     label("Initial plasma protective antigen concentration at time zero, N0 (ng/mL)") # Rubinson 2017 Table A3 Human Median 'N0' = 1.20 ng/mL (min 0.98, max 1.59; carried from monkey)
     ltlag_growth_gompertz <- fixed(log(112))
     label("Lag time for the first protective antigen growth phase, lambda (h)") # Rubinson 2017 Table A3 Human Median 'lambda' = 112 h (min 89, max 136; extrapolated via Table A2)
-    lmum <- fixed(log(0.332))
+    lkgrow_gompertz <- fixed(log(0.332))
     label("Maximum specific growth rate for the first phase, mu_m (1/h)") # Rubinson 2017 Table A3 Human Median 'mu_m' = 0.332 1/h (min 0.198, max 0.465; extrapolated via Table A2)
     lpa_plateau <- fixed(log(12.81))
     label("Plateau magnitude ln(N_inf/N0) of the first growth phase, A (unitless)") # Rubinson 2017 Table A3 Human Median 'A' = 12.81 (min 11.65, max 13.98)
-    llam2 <- fixed(log(244))
+    ltlag_growth_exponential <- fixed(log(244))
     label("Lag time for the second protective antigen growth phase, lambda_2 (h)") # Rubinson 2017 Table A3 Human Median 'lambda_2' = 244 h (min 202, max 287; extrapolated via Table A2)
-    lmum2 <- fixed(log(0.48))
+    lkgrow_exponential <- fixed(log(0.48))
     label("Maximum specific growth rate for the second phase, mu_m,2 (1/h)") # Rubinson 2017 Table A3 Human Median 'mu_m,2' = 0.48 1/h (min 0.14, max 1.09; carried from monkey)
     lkel <- fixed(log(0.0368))
     label("First-order protective antigen elimination rate constant after antibiotic treatment, k_elm,PA (1/h)") # Rubinson 2017 Table A3 Human Median 'k_elm,PA' = 0.0368 1/h (carried from rabbit; Corey 2013 Table 3 levofloxacin + raxibacumab)
 
     # Simulation scenario parameter for antibiotic intervention time (Corey 2013 Eq. 10)
-    ttx <- fixed(1e6)
+    time_start_antibiotic <- fixed(1e6)
     label("Antibiotic treatment initiation time post spore exposure; default untreated (h)") # Corey 2013 Eq. 10 't_tx'; Rubinson 2017 Methods (0-14 day treatment scenarios; 1e6 h = untreated Figure A2 default)
 
     # Inter-individual variability inherited from untreated rabbits (Corey 2013 Table 2, n = 104;
     # Rubinson 2017 Methods: 'set equal to that observed for a large rabbit population [21]').
     # Converted from CV% via omega^2 = log(CV^2 + 1).
     etalpa_plateau ~ fixed(0.058290) # Corey 2013 Table 2 'A' IIV CV = 24.5% (RSE 29.9%), omega^2 = log(0.245^2 + 1) = 0.058290
-    etalmum2 ~ fixed(0.088396) # Corey 2013 Table 2 'mu_m,2' IIV CV = 30.4% (RSE 21.1%), omega^2 = log(0.304^2 + 1) = 0.088396
+    etalkgrow_exponential ~ fixed(0.088396) # Corey 2013 Table 2 'mu_m,2' IIV CV = 30.4% (RSE 21.1%), omega^2 = log(0.304^2 + 1) = 0.088396
 
     # Residual variability inherited from untreated rabbits (Corey 2013 Table 2)
     propSd_protective_antigen <- fixed(0.612)
@@ -112,30 +104,30 @@ Rubinson_2017_anthrax_protective_antigen <- function() {
     # Individual PA kinetic parameters
     rbase <- exp(lrbase)
     tlag_growth_gompertz <- exp(ltlag_growth_gompertz)
-    mum <- exp(lmum)
+    kgrow_gompertz <- exp(lkgrow_gompertz)
     pa_plateau <- exp(lpa_plateau + etalpa_plateau)
-    lam2 <- exp(llam2)
-    mum2 <- exp(lmum2 + etalmum2)
+    tlag_growth_exponential <- exp(ltlag_growth_exponential)
+    kgrow_exponential <- exp(lkgrow_exponential + etalkgrow_exponential)
     kel <- exp(lkel)
 
     # Effective growth time capped at antibiotic intervention time ttx (Corey 2013 Eq. 10)
-    t_eff <- min(t, ttx)
+    t_eff <- min(t, time_start_antibiotic)
 
     # First growth phase: Zwietering modified Gompertz equation (Corey 2013 Eq. 8)
     e_const <- exp(1)
-    alpha <- log(rbase) + pa_plateau * exp(-exp((mum * e_const / pa_plateau) * (tlag_growth_gompertz - t_eff) + 1))
+    alpha <- log(rbase) + pa_plateau * exp(-exp((kgrow_gompertz * e_const / pa_plateau) * (tlag_growth_gompertz - t_eff) + 1))
 
     # Second exponential growth phase after second lag time lam2 (Corey 2013 Eq. 9)
     beta <- 0
-    if (t_eff >= lam2) {
-      beta <- exp(mum2 * (t_eff - lam2) - 1)
+    if (t_eff >= tlag_growth_exponential) {
+      beta <- exp(kgrow_exponential * (t_eff - tlag_growth_exponential) - 1)
     }
 
     # Composite PA concentration prior to post-treatment decay (Corey 2013 Eq. 7)
     pa_pre <- exp(alpha) + beta
 
     # Post-treatment monoexponential PA elimination (Corey 2013 Eq. 10)
-    t_post <- max(t - ttx, 0)
+    t_post <- max(t - time_start_antibiotic, 0)
     protective_antigen <- pa_pre * exp(-kel * t_post)
 
     # Proportional residual variability (Corey 2013 Table 2)

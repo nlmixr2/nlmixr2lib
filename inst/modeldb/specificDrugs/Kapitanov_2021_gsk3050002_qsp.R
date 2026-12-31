@@ -53,12 +53,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     "ccl20_plasma",
     "ccl20_soa"
   )
-  paper_specific_parameters <- c(
-    "fsc",
-    "kpst",
-    "tp0",
-    "v_soa"
-  )
+  paper_specific_parameters <- c("k_target_plasma_soa")
 
   compartmentData <- list(
     depot = list(analyte = "GSK3050002", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -106,7 +101,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     lcl <- fixed(log(0.475)); label("Drug elimination clearance Cl (L/day)")     # Table 4 Cl = 0.475 L/d
     lq <- fixed(log(0.374)); label("Drug distributive clearance Q (L/day)")      # Table 4 Q = 0.374 L/d
     lka <- fixed(log(0.26)); label("First-order SC absorption rate (1/day)")     # Inherited Table 3 ka = 0.26 1/d (not re-listed in Table 4)
-    fsc <- fixed(0.60); label("SC bioavailability (fraction)")                   # Inherited Table 3 F = 60%
+    fdepot <- fixed(0.60); label("SC bioavailability (fraction)")                   # Inherited Table 3 F = 60%
 
     # --- SoA geometry / drug distribution (Drug Distribution Parameters).
     kpuu_site_of_action <- fixed(0.20); label("SoA:plasma free-drug concentration ratio (fraction)") # text: measured skin:plasma drug ratio 20%
@@ -120,10 +115,10 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     #     SoA degradation is zero (synthesized in skin, eliminated in plasma).
     kdeg_ccl20p <- fixed(66.54); label("CCL20 degradation rate in plasma (1/day)") # text: half-life ~15 min -> ln(2)/(15/1440) = 66.54 /day
     kdeg_ccl20s <- fixed(0); label("CCL20 degradation rate at SoA (1/day)")      # text: CCL20 eliminated in plasma only
-    kpst <- fixed(0.13); label("CCL20 distribution rate, plasma to SoA (1/day)") # Inherited Table 5 kps = 0.13 1/day (= Qtarget/VP)
+    k_target_plasma_soa <- fixed(0.13); label("CCL20 distribution rate, plasma to SoA (1/day)") # Inherited Table 5 kps = 0.13 1/day (= Qtarget/VP)
 
     # --- Drug-free initial CCL20 concentrations (text; pM -> nM).
-    tp0 <- fixed(0.030); label("Initial free CCL20 in plasma (nM)")              # text: plasma CCL20 ~30 pM = 0.030 nM
+    rbase_target_plasma <- fixed(0.030); label("Initial free CCL20 in plasma (nM)")              # text: plasma CCL20 ~30 pM = 0.030 nM
     rbase_ccl20_soa <- fixed(0.300); label("Initial free CCL20 at SoA/skin (nM)")            # text: skin CCL20 assumed 10-fold plasma = 300 pM = 0.300 nM
   })
 
@@ -160,15 +155,15 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     #    skin synthesis. The SoA->plasma rate follows from the drug-free skin
     #    balance (Eq 16, no drug, kdeg_ccl20s = 0).
     # ===================================================================
-    ksyn_ccl20s <- kdeg_ccl20p * tp0 * (vc / v_soa)
-    kspt <- (kpst * (vc / v_soa) * tp0 + ksyn_ccl20s) / rbase_ccl20_soa
+    ksyn_ccl20s <- kdeg_ccl20p * rbase_target_plasma * (vc / v_soa)
+    kspt <- (k_target_plasma_soa * (vc / v_soa) * rbase_target_plasma + ksyn_ccl20s) / rbase_ccl20_soa
 
     # ===================================================================
     # 3. Free antibody: plasma, peripheral tissue, SoA (skin). Eqs 1-3 with
     #    the bivalent first-arm term (2*kon forward).
     # ===================================================================
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- fsc * ka * depot / vc +
+    d/dt(central) <- fdepot * ka * depot / vc +
       ksp * (v_soa / vc) * drug_soa + ktp * (vt / vc) * peripheral1 -
       kps * central - kpt * central +
       koff * complex_plasma - 2 * kon * central * ccl20_plasma - kel * central
@@ -201,11 +196,11 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     #    with plasma synthesis 0 (skin-only synthesis) and SoA degradation 0
     #    (plasma-only elimination).
     # ===================================================================
-    d/dt(ccl20_plasma) <- kspt * (v_soa / vc) * ccl20_soa - kpst * ccl20_plasma +
+    d/dt(ccl20_plasma) <- kspt * (v_soa / vc) * ccl20_soa - k_target_plasma_soa * ccl20_plasma +
       koff * complex_plasma - 2 * kon * central * ccl20_plasma -
       kon * complex_plasma * ccl20_plasma + 2 * koff * complex2_plasma -
       kdeg_ccl20p * ccl20_plasma
-    d/dt(ccl20_soa) <- kpst * (vc / v_soa) * ccl20_plasma - kspt * ccl20_soa +
+    d/dt(ccl20_soa) <- k_target_plasma_soa * (vc / v_soa) * ccl20_plasma - kspt * ccl20_soa +
       koff * complex_soa - 2 * kon * drug_soa * ccl20_soa -
       kon * complex_soa * ccl20_soa + 2 * koff * complex2_soa +
       ksyn_ccl20s - kdeg_ccl20s * ccl20_soa
@@ -213,7 +208,7 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     # ===================================================================
     # 7. Drug-free initial conditions (text). Drug states start at zero.
     # ===================================================================
-    ccl20_plasma(0) <- tp0
+    ccl20_plasma(0) <- rbase_target_plasma
     ccl20_soa(0) <- rbase_ccl20_soa
 
     # ===================================================================
@@ -223,6 +218,6 @@ Kapitanov_2021_gsk3050002_qsp <- function() {
     # ===================================================================
     Cc <- central
     cov_soa <- 100 * (1 - ccl20_soa / rbase_ccl20_soa)
-    cov_plasma <- 100 * (1 - ccl20_plasma / tp0)
+    cov_plasma <- 100 * (1 - ccl20_plasma / rbase_target_plasma)
   })
 }

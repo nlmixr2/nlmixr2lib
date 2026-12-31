@@ -56,7 +56,7 @@ Koolen_2010_docetaxel <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lki_ritonavir", "lcli0")
+  paper_specific_parameters <- c("lki_ritonavir")
 
   compartmentData <- list(
     depot = list(analyte = "docetaxel", units = "mg", specimen = "administration site", verified = FALSE),
@@ -190,7 +190,7 @@ Koolen_2010_docetaxel <- function() {
     # (Wilkinson 1975, Methods Equations 1-3) that ties elimination
     # to intrinsic clearance modulated by ritonavir.
     # ============================================================
-    lcli0   <- log(113)                ; label("Uninhibited intrinsic clearance, CLi,0 (L/h)")            # Table 2: CL i,0 = 113 L/h, CV 19%
+    lclint_uninhibited   <- log(113)                ; label("Uninhibited intrinsic clearance, CLi,0 (L/h)")            # Table 2: CL i,0 = 113 L/h, CV 19%
     lvc_iv  <- log(9.8)                ; label("Docetaxel central volume after IV dosing, V_central_iv (L)") # Table 2: V2 (iv) = 9.8 L, CV 10%
     lvc_oral  <- log(44.0)               ; label("Docetaxel central volume after oral dosing, V_central_po (L)") # Table 2: V2 (po) = 44.0 L, CV 17%
     lq      <- log(6.9)                ; label("Inter-compartmental clearance Q1 between central and peripheral1 (L/h)") # Table 2: Q1 = 6.9 L/h, CV 12%
@@ -243,7 +243,7 @@ Koolen_2010_docetaxel <- function() {
     # and is applied here to the (CLi,0, V_central_iv) eta block.
     # V_central_po, MAT, F_gut and Ki carry independent etas.
     # ============================================================
-    etalcli0 + etalvc_iv ~ c(
+    etalclint_uninhibited + etalvc_iv ~ c(
       log(1 + 0.60^2),
       0.446 * sqrt(log(1 + 0.60^2) * log(1 + 0.45^2)),
       log(1 + 0.45^2)
@@ -303,7 +303,7 @@ Koolen_2010_docetaxel <- function() {
     # ------------------------------------------------------------
     # Individual docetaxel structural parameters.
     # ------------------------------------------------------------
-    cli0     <- exp(lcli0 + etalcli0)
+    clint_uninhibited     <- exp(lclint_uninhibited + etalclint_uninhibited)
     vc_iv    <- exp(lvc_iv + etalvc_iv)
     vc_po    <- exp(lvc_oral + etalvc_oral)
     q        <- exp(lq)
@@ -337,7 +337,7 @@ Koolen_2010_docetaxel <- function() {
     # well-stirred model treats hepatic extraction and elimination
     # symmetrically.
     # ------------------------------------------------------------
-    cli      <- cli0 / (1 + Cc_rtv / ki_ritonavir)
+    cli      <- clint_uninhibited / (1 + Cc_rtv / ki_ritonavir)
     fhep     <- q_liver / (cli + q_liver)
     cl       <- q_liver * cli / (cli + q_liver)
 

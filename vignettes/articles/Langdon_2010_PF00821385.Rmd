@@ -152,7 +152,7 @@ dog_tab <- data.frame(
     sprintf("%.2f", exp(dog_ini$est[dog_ini$name == "lka"])),
     sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "lrbase"])),
     sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "lamp"])),
-    sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "lpeak"])),
+    sprintf("%.1f", exp(dog_ini$est[dog_ini$name == "ltime_peak_neutrophil_surge"])),
     sprintf("%.2f", exp(dog_ini$est[dog_ini$name == "lslope"]))
   )
 )
@@ -180,7 +180,7 @@ hum_tab <- data.frame(
     sprintf("%.3f", exp(hum_ini$est[hum_ini$name == "lka"])),
     sprintf("%.1f", exp(hum_ini$est[hum_ini$name == "lrbase"])),
     sprintf("%.2f", exp(hum_ini$est[hum_ini$name == "lamp"])),
-    sprintf("%.1f", exp(hum_ini$est[hum_ini$name == "lpeak"])),
+    sprintf("%.1f", exp(hum_ini$est[hum_ini$name == "ltime_peak_neutrophil_surge"])),
     sprintf("%.2f", exp(hum_ini$est[hum_ini$name == "lslope"]))
   )
 )

@@ -37,5 +37,9 @@ former_names:
   now: kns_liver
   models: 4
   step: one-meaning
+- name: ps
+  now: kns_spleen
+  models: 4
+  step: short-names
 gloss: canonical linear non-saturable protein-binding constant
 section: Paper-named mechanistic parameters

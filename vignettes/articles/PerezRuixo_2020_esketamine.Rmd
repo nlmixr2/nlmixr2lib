@@ -67,7 +67,7 @@ place.
 | `FRn` | 0.54 | Table 3, Esketamine / Absorption / Nasal dose |
 | `dose_frn_effect` | 0.62 | Table 3 footnote: "Dose effect is the dose-dependent effect in FRn" |
 | `cov_japanese_FRn` | 1.34 | Table 3, Esketamine / Absorption / Nasal dose |
-| `ka_n` (1/h) | 2.93 | Table 3 |
+| `ka_nasal` (1/h) | 2.93 | Table 3 |
 | `Dsw` (h) | 0.53 | Table 3 |
 | `ka_sw` (1/h) | 1.45 | Table 3 |
 | `Dpo` (h) | 0.32 | Table 3 |
@@ -214,7 +214,7 @@ stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
 # Simulation
 
 Each (stratum, dose) combination is simulated as a separate `rxSolve`
-call so the dose-specific effective `logitfrn` can be passed. Results
+call so the dose-specific effective `logitf_nasal_absorption` can be passed. Results
 are stacked into a single data frame for downstream plotting and NCA.
 
 ```{r simulate}
@@ -230,7 +230,7 @@ for (i in seq_along(events_list)) {
   dose_mg <- ev$dose_mg[1L]
   FRn_eff <- effective_FRn(dose_mg)
   params  <- theta_default
-  params[["logitfrn"]] <- logit(FRn_eff)
+  params[["logitf_nasal_absorption"]] <- logit(FRn_eff)
   s <- rxode2::rxSolve(
     mod, events = ev, params = params,
     keep = c("stratum", "dose_mg", "RACE_ASIAN", "RACE_JAPANESE", "AGE",
@@ -577,7 +577,7 @@ and `dur()` applied per compartment), which reproduces the published
 exactly and matches the Fig. 1 schematic. The three depots are:
 
 - `depot`  -- nasal cavity (intranasal dose; `F = FRn`; first-order
-  `ka_n` into central).
+  `ka_nasal` into central).
 - `depot2` -- oral depot loaded by the swallowed portion of an
   intranasal dose (`F = (1-FRn)*Fgut`; zero-order over `Dsw`,
   first-order `ka_sw` into liver).

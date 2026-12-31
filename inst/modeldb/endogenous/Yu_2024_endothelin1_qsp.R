@@ -738,14 +738,14 @@ Yu_2024_endothelin1_qsp <- function() {
     "kf_ic",
     "ki_co",
     "ki_vp",
-    "kia",
-    "kib",
-    "l_cd",
-    "l_dct",
-    "l_dl",
+    "ki_inhibitor_et_a",
+    "ki_inhibitor_et_b",
+    "tubule_length_collecting_duct",
+    "tubule_length_distal_convoluted",
+    "dl_per_l",
     "l_lh_asc",
     "l_lh_des",
-    "l_m3",
+    "m3_per_l",
     "l_pt_s1_nom",
     "l_pt_s2_nom",
     "l_pt_s3_nom",
@@ -908,8 +908,6 @@ Yu_2024_endothelin1_qsp <- function() {
     "venous_pressure_stiffness_scale",
     "venous_return_scale",
     "viscosity_length_constant",
-    "vm1",
-    "vm2",
     "receptor_cent_total",
     "receptor_peri_total",
     "e_ece_biget",
@@ -921,8 +919,8 @@ Yu_2024_endothelin1_qsp <- function() {
   ini({
     # Constants and unit conversions
     dl_ml <- fixed(0.01); label("dl ml (not stated)") # calcNomParams.R line 24: 0.01
-    l_dl <- fixed(10); label("L dL (not stated)") # calcNomParams.R line 25: 10
-    l_m3 <- fixed(0.001); label("L m3 (not stated)") # calcNomParams.R line 27: 0.001
+    dl_per_l <- fixed(10); label("L dL (not stated)") # calcNomParams.R line 25: 10
+    m3_per_l <- fixed(0.001); label("L m3 (not stated)") # calcNomParams.R line 27: 0.001
     viscosity_length_constant <- fixed(1.5e-09); label("viscosity length constant (not stated)") # calcNomParams.R line 35: 1.5e-09
     viscosity_tubular_fluid <- fixed(1.16667e-05); label("gamma (not stated)") # calcNomParams.R line 36: 1.16667e-05; 'viscosity of tubular fluid'
     bv_scale_species <- fixed(1); label("BV scale species (unitless)") # calcNomParams.R line 44: 1
@@ -982,8 +980,8 @@ Yu_2024_endothelin1_qsp <- function() {
     l_pt_s3_nom <- fixed(0.004); label("L pt s3 nom (m)") # calcNomParams.R line 130: 0.004; 'm'
     l_lh_des <- fixed(0.01); label("L lh des (not stated)") # calcNomParams.R line 131: 0.01; 'm'
     l_lh_asc <- fixed(0.01); label("L lh asc (not stated)") # calcNomParams.R line 132: 0.01; 'm'
-    l_dct <- fixed(0.005); label("L dct (m)") # calcNomParams.R line 133: 0.005; 'm'
-    l_cd <- fixed(0.01); label("L cd (not stated)") # calcNomParams.R line 134: derived, L_lh_des
+    tubule_length_distal_convoluted <- fixed(0.005); label("L dct (m)") # calcNomParams.R line 133: 0.005; 'm'
+    tubule_length_collecting_duct <- fixed(0.01); label("L cd (not stated)") # calcNomParams.R line 134: derived, L_lh_des
     tubular_compliance <- fixed(0.2); label("tubular compliance (not stated)") # calcNomParams.R line 136: 0.2
     pc_pt_s1_mmhg <- fixed(20); label("Pc pt s1 mmHg (not stated)") # calcNomParams.R line 137: 20; 'mmHg'
     pc_pt_s2_mmhg <- fixed(15); label("Pc pt s2 mmHg (not stated)") # calcNomParams.R line 138: 15
@@ -1044,9 +1042,9 @@ Yu_2024_endothelin1_qsp <- function() {
     dri_ka <- fixed(0.00661086666666667); label("DRI KA (not stated)") # calcNomParams.R line 241: 0.396652/60
     dri_vc <- fixed(9136.96); label("DRI Vc (not stated)") # calcNomParams.R line 242: 9136.96
     dri_k21 <- fixed(0.0020095); label("DRI K21 (not stated)") # calcNomParams.R line 243: 0.12057/60
-    vm1 <- fixed(28162); label("Vm1 (not stated)") # calcNomParams.R line 245: 28162
+    vmax_elimination_aliskiren <- fixed(28162); label("Vm1 (not stated)") # calcNomParams.R line 245: 28162
     km_elimination_aliskiren <- fixed(1.01686); label("Km1 (not stated)") # calcNomParams.R line 246: 1.01686
-    vm2 <- fixed(466200); label("Vm2 (not stated)") # calcNomParams.R line 247: 466200
+    vmax_distribution_aliskiren <- fixed(466200); label("Vm2 (not stated)") # calcNomParams.R line 247: 466200
     km_distribution_aliskiren <- fixed(30); label("Km2 (not stated)") # calcNomParams.R line 248: 30
     nom_preafferent_pressure <- fixed(71); label("nom preafferent pressure (not stated)") # calcNomParams.R line 257: derived, nominal_map_setpoint - nom_renal_blood_flow_L_min * nom_preafferent_arteriole_resistance
     nom_glomerular_pressure <- fixed(60.8812821427397); label("nom glomerular pressure (not stated)") # calcNomParams.R line 260: derived, nom_preafferent_pressure - nom_renal_blood_flow_L_min * (L_m3 * viscosity_length_constant/(nom_afferent_diameter^4)/baseline_nephrons)
@@ -1104,8 +1102,8 @@ Yu_2024_endothelin1_qsp <- function() {
     thalf_inhibition_et_a <- fixed(60); label("ETA halflife (not stated)") # calcNomParams.R line 447: 60; '12 min'
     etb_halflife <- fixed(60); label("ETB halflife (not stated)") # calcNomParams.R line 448: 60; '60 min'
     c_ib_peri <- fixed(0.02); label("C Ib peri (not stated)") # calcNomParams.R line 449: 0.02; 'delay constant'
-    kia <- fixed(0.73); label("Kia (not stated)") # calcNomParams.R line 466: 0.73; 'https://pubmed.ncbi.nlm.nih.gov/7768260/, https://bpspubs.onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.1476-5381.1996.tb15212.x'
-    kib <- fixed(24300); label("Kib (not stated)") # calcNomParams.R line 467: 24300; 'theta$Kia*4e4'
+    ki_inhibitor_et_a <- fixed(0.73); label("Kia (not stated)") # calcNomParams.R line 466: 0.73; 'https://pubmed.ncbi.nlm.nih.gov/7768260/, https://bpspubs.onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.1476-5381.1996.tb15212.x'
+    ki_inhibitor_et_b <- fixed(24300); label("Kib (not stated)") # calcNomParams.R line 467: 24300; 'theta$Kia*4e4'
 
     # ET-1 effects
     et1_eta_venous_resistance_scale <- fixed(0); label("ET1 ETA venous resistance scale (unitless)") # calcNomParams.R line 476: 0
@@ -1166,7 +1164,7 @@ Yu_2024_endothelin1_qsp <- function() {
     sna_stiffness_slope <- fixed(0.1); label("sna stiffness slope (unitless)") # calcNomParams.R line 593: 0.1
     sna_venous_stiffness_scale <- fixed(-0.532); label("sna venous stiffness scale (unitless)") # calcNomParams.R line 594: -0.532; 'Fit to Schmidlin RSE 538% (not identified)'
     map_rsna_scale <- fixed(0.8082); label("MAP rsna scale (unitless)") # calcNomParams.R line 595: 0.8082; 'Fit to Schmidlin and Molstrom RSE 16.2%'
-    q_na <- fixed(1); label("Q Na (not stated)") # calcNomParams.R line 600: 1
+    q_sodium_interstitial <- fixed(1); label("Q Na (not stated)") # calcNomParams.R line 600: 1
     q_na_store <- fixed(0.0243); label("Q Na store (not stated)") # calcNomParams.R line 601: 0.0243; 'fit to Schmidlin, Molstrom, and Dapa'
     max_stored_sodium <- fixed(500); label("max stored sodium (mmol)") # calcNomParams.R line 603: 500; 'mmol'
     na_controller_gain <- fixed(0.05); label("Na controller gain (unitless)") # calcNomParams.R line 606: 0.05
@@ -1402,10 +1400,10 @@ Yu_2024_endothelin1_qsp <- function() {
 
     I <- ETB_inhibitor_effect + ETA_inhibitor_effect
 
-    I_Kia <- I/kia
-    I_Kib <- I/kib
-    I_Kib_peri <- I_peri/kib
-    I_Kia_peri <- I_peri/kia
+    I_Kia <- I/ki_inhibitor_et_a
+    I_Kib <- I/ki_inhibitor_et_b
+    I_Kib_peri <- I_peri/ki_inhibitor_et_b
+    I_Kia_peri <- I_peri/ki_inhibitor_et_a
 
     # Assume constant receptor concentrations, pmol/L
       ETA_cent_total <- rbase_receptor_et_a_central
@@ -1441,9 +1439,9 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Cubic polynomial coefficient
     a1 <- -1/kd_et1^2
-    b1 <- ET1_peri_total/kd_et1^2 - 2/kd_et1 - I_peri/(kd_et1*kib) - I_peri/(kd_et1*kia) - (1/kd_et1^2)*(ETA_peri_total + ETB_peri_total)
-    cc1 <- 2*ET1_peri_total/kd_et1 + ET1_peri_total*I_peri/(kd_et1*kia) + ET1_peri_total*I_peri/(kd_et1*kib) - (1+I_peri/kia+I_peri/kib+I_peri^2/(kia*kib)) - (1/kd_et1)*(ETA_peri_total*(1+I_peri/kib) + ETB_peri_total*(1+I_peri/kia))
-    d1 <- ET1_peri_total*(1+I_peri/kia + I_peri /kib + I_peri^2/(kia*kib))
+    b1 <- ET1_peri_total/kd_et1^2 - 2/kd_et1 - I_peri/(kd_et1*ki_inhibitor_et_b) - I_peri/(kd_et1*ki_inhibitor_et_a) - (1/kd_et1^2)*(ETA_peri_total + ETB_peri_total)
+    cc1 <- 2*ET1_peri_total/kd_et1 + ET1_peri_total*I_peri/(kd_et1*ki_inhibitor_et_a) + ET1_peri_total*I_peri/(kd_et1*ki_inhibitor_et_b) - (1+I_peri/ki_inhibitor_et_a+I_peri/ki_inhibitor_et_b+I_peri^2/(ki_inhibitor_et_a*ki_inhibitor_et_b)) - (1/kd_et1)*(ETA_peri_total*(1+I_peri/ki_inhibitor_et_b) + ETB_peri_total*(1+I_peri/ki_inhibitor_et_a))
+    d1 <- ET1_peri_total*(1+I_peri/ki_inhibitor_et_a + I_peri /ki_inhibitor_et_b + I_peri^2/(ki_inhibitor_et_a*ki_inhibitor_et_b))
 
     # Make leading coefficient one
     a <- a1/a1
@@ -1477,9 +1475,9 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Cubic polynomial coefficient
     a2 <- -1/kd_et1^2
-    b2 <- ET1_cent_total/kd_et1^2 - 2/kd_et1 - I/(kd_et1*kib) - I/(kd_et1*kia) - (1/kd_et1^2)*(ETA_cent_total + ETB_cent_total)
-    cc2 <- 2*ET1_cent_total/kd_et1 + ET1_cent_total*I/(kd_et1*kia) + ET1_cent_total*I/(kd_et1*kib) - (1+I/kia+I/kib+I^2/(kia*kib)) - (1/kd_et1)*(ETA_cent_total*(1+I/kib) + ETB_cent_total*(1+I/kia))
-    d2 <- ET1_cent_total*(1+I/kia + I /kib + I^2/(kia*kib))
+    b2 <- ET1_cent_total/kd_et1^2 - 2/kd_et1 - I/(kd_et1*ki_inhibitor_et_b) - I/(kd_et1*ki_inhibitor_et_a) - (1/kd_et1^2)*(ETA_cent_total + ETB_cent_total)
+    cc2 <- 2*ET1_cent_total/kd_et1 + ET1_cent_total*I/(kd_et1*ki_inhibitor_et_a) + ET1_cent_total*I/(kd_et1*ki_inhibitor_et_b) - (1+I/ki_inhibitor_et_a+I/ki_inhibitor_et_b+I^2/(ki_inhibitor_et_a*ki_inhibitor_et_b)) - (1/kd_et1)*(ETA_cent_total*(1+I/ki_inhibitor_et_b) + ETB_cent_total*(1+I/ki_inhibitor_et_a))
+    d2 <- ET1_cent_total*(1+I/ki_inhibitor_et_a + I /ki_inhibitor_et_b + I^2/(ki_inhibitor_et_a*ki_inhibitor_et_b))
 
     # Make leading coefficient one
     aa <- a2/a2
@@ -1704,8 +1702,8 @@ Yu_2024_endothelin1_qsp <- function() {
     IC_sodium_amount <- 10*25 # mmol
     IC_Na_concentration <- IC_sodium_amount/intracellular_fluid_volume
 
-    plasma_protein_concentration <- plasma_protein_amount / (blood_volume_L * l_dl)
-    ISF_protein_concentration <- isf_protein_amount / (interstitial_fluid_volume * l_dl)
+    plasma_protein_concentration <- plasma_protein_amount / (blood_volume_L * dl_per_l)
+    ISF_protein_concentration <- isf_protein_amount / (interstitial_fluid_volume * dl_per_l)
 
     IC_protein_amount <- 127*25
     IC_protein_concentration <- IC_protein_amount/intracellular_fluid_volume
@@ -1807,7 +1805,7 @@ Yu_2024_endothelin1_qsp <- function() {
     # It may respond myogenically as well. Some studies suggest the upstream portion responds myogenically while the distal portion responds to TGF. Thus, one could consider the
     # myogenically responsive portion as part of the preafferent resistance.
     # The dilation/constriction of the arterioles is limited, and thus the total combined effect of all regulators must saturate
-    nom_afferent_arteriole_resistance <- l_m3*viscosity_length_constant/(nom_afferent_diameter^4)
+    nom_afferent_arteriole_resistance <- m3_per_l*viscosity_length_constant/(nom_afferent_diameter^4)
     afferent_arteriole_signal_multiplier <- (AT1_effect_on_aff + ET1_ETAETB_effect_on_aff)*tubulo_glomerular_feedback_effect * ANP_effect_on_aff*glomerular_pressure_autoreg_signal*RBF_autoreg_signal*ccb_effect_on_afferent_resistance
     aff_adjust_int <- 1-aff_signal_nonlin_scale/2
     afferent_arteriole_adjusted_signal_multiplier <- aff_adjust_int + aff_signal_nonlin_scale/(1+exp((1-afferent_arteriole_signal_multiplier)/aff_signal_nonlin_slope))
@@ -1816,7 +1814,7 @@ Yu_2024_endothelin1_qsp <- function() {
     # Efferent Arteriole Resistance
     # The efferent arteriole responses to AT1-bound AngII and ANP.
     # The dilation/constriction of the arterioles is limited, and thus the total combined effect of all regulators must saturate
-    nom_efferent_arteriole_resistance <- l_m3*viscosity_length_constant/(nom_efferent_diameter^4)
+    nom_efferent_arteriole_resistance <- m3_per_l*viscosity_length_constant/(nom_efferent_diameter^4)
 
     efferent_arteriole_signal_multiplier <- (AT1_effect_on_eff + ET1_ETAETB_effect_on_eff) * ANP_effect_on_eff *ccb_effect_on_efferent_resistance*RBF_autoreg_signal_efferent
     eff_adjust_int <- 1-eff_signal_nonlin_scale/2
@@ -2215,9 +2213,9 @@ Yu_2024_endothelin1_qsp <- function() {
     glucose_concentration_out_DCT <- glucose_out_DCT/water_out_DCT
 
     # Assume sodium reabsorption at a constant fraction of delivery
-    R_dct <- -log(1-e_dct_sodreab)/l_dct
+    R_dct <- -log(1-e_dct_sodreab)/tubule_length_distal_convoluted
 
-    Na_out_DCT <- Na_in_DCT*exp(-R_dct*l_dct)
+    Na_out_DCT <- Na_in_DCT*exp(-R_dct*tubule_length_distal_convoluted)
     Na_concentration_out_DCT <- Na_out_DCT/water_out_DCT
 
     osmolality_out_DCT <- 2*Na_concentration_out_DCT + glucose_concentration_out_DescLoH + urea_concentration_in_AscLoH
@@ -2252,8 +2250,8 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Assume sodium reabsorbed at fractional rate eta
     e_cd_sodreab_adj <- e_cd_sodreab*excess_flow_effec_on_cd
-    R_cd <- -log(1-e_cd_sodreab_adj)/l_cd
-    Na_reabsorbed_CD <- min(Na_in_CD*(1-exp(-R_cd*l_cd)),cd_na_reabs_threshold)
+    R_cd <- -log(1-e_cd_sodreab_adj)/tubule_length_collecting_duct
+    Na_reabsorbed_CD <- min(Na_in_CD*(1-exp(-R_cd*tubule_length_collecting_duct)),cd_na_reabs_threshold)
     Na_out_CD <- Na_in_CD-Na_reabsorbed_CD
 
     CD_Na_reabs_fraction <- 1-Na_out_CD/Na_in_CD
@@ -2352,12 +2350,12 @@ Yu_2024_endothelin1_qsp <- function() {
     B1 <- (4*tubular_compliance+1)*128*viscosity_tubular_fluid/pi
     mean_cd_water_flow <- (water_in_CD-water_out_CD)/2
     B2_cd <- (Pc_cd^(4*tubular_compliance))/(dc_cd^4)
-    P_in_cd <- (0^(4*tubular_compliance+1)+B1*B2_cd*(mean_cd_water_flow/1e3)*l_cd)^(1/(4*tubular_compliance+1))
+    P_in_cd <- (0^(4*tubular_compliance+1)+B1*B2_cd*(mean_cd_water_flow/1e3)*tubule_length_collecting_duct)^(1/(4*tubular_compliance+1))
     P_in_cd_mmHg <- (P_in_cd+P_interstitial)/mmHg_Nperm2_conv
 
     # DCT
     B2_dt <- (Pc_dt^(4*tubular_compliance))/(dc_dt^4)
-    P_in_dt <- (P_in_cd^(4*tubular_compliance+1)+B1*B2_dt*(water_in_DCT/1e3)*l_dct)^(1/(4*tubular_compliance+1))
+    P_in_dt <- (P_in_cd^(4*tubular_compliance+1)+B1*B2_dt*(water_in_DCT/1e3)*tubule_length_distal_convoluted)^(1/(4*tubular_compliance+1))
     P_in_dt_mmHg <- (P_in_dt+P_interstitial)/mmHg_Nperm2_conv
 
     # Asc LoH
@@ -2401,7 +2399,7 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # Renal Oxygenation ##############################
 
-      hemoglobin_concentration <- hemoglobin_amount / (blood_volume_L * l_dl)
+      hemoglobin_concentration <- hemoglobin_amount / (blood_volume_L * dl_per_l)
 
     # Oxygen concentration in ml O2 / 100 ml (well-established empirical relationship)
       arterial_oxygen_concentration_ml <- hemoglobin_concentration*1.36 * sao2 + 0.0031*pao2
@@ -2508,8 +2506,8 @@ Yu_2024_endothelin1_qsp <- function() {
 
     DRI_central_conc <- DRI_central/dri_vc
     d/dt(DRI_depot)   <- -dri_ka*DRI_depot
-    d/dt(DRI_central) <- dri_ka*DRI_depot - (vm1/(km_elimination_aliskiren*dri_vc + DRI_central))*DRI_central + dri_k21*DRI_periph -(vm2/(km_distribution_aliskiren*dri_vc + DRI_central))*DRI_central
-    d/dt(DRI_periph)  <- (vm2/(km_distribution_aliskiren*dri_vc + DRI_central))*DRI_central - dri_k21*DRI_periph
+    d/dt(DRI_central) <- dri_ka*DRI_depot - (vmax_elimination_aliskiren/(km_elimination_aliskiren*dri_vc + DRI_central))*DRI_central + dri_k21*DRI_periph -(vmax_distribution_aliskiren/(km_distribution_aliskiren*dri_vc + DRI_central))*DRI_central
+    d/dt(DRI_periph)  <- (vmax_distribution_aliskiren/(km_distribution_aliskiren*dri_vc + DRI_central))*DRI_central - dri_k21*DRI_periph
     d/dt(DRI_eff)  <- dri_kdel*(DRI_central_conc-DRI_eff)
 
     d/dt(AngI) <- plasma_renin_activity - (AngI) * (chymase_activity + ACE_activity) - (AngI) * AngI_degradation_rate
@@ -2524,8 +2522,8 @@ Yu_2024_endothelin1_qsp <- function() {
     d/dt(intracellular_fluid_volume) <- interstitial_intracellular_flux
 
     # Change in total body sodium over time is determined by the different between sodium intake and excretion
-    d/dt(sodium_amount) <- Na_intake -  Na_excretion_via_urine  + q_na*(IF_Na_concentration - Na_concentration)
-    d/dt(IF_sodium_amount) <- q_na*(Na_concentration - IF_Na_concentration) - sodium_storate_rate
+    d/dt(sodium_amount) <- Na_intake -  Na_excretion_via_urine  + q_sodium_interstitial*(IF_Na_concentration - Na_concentration)
+    d/dt(IF_sodium_amount) <- q_sodium_interstitial*(Na_concentration - IF_Na_concentration) - sodium_storate_rate
 
     d/dt(stored_sodium) <- sodium_storate_rate
 

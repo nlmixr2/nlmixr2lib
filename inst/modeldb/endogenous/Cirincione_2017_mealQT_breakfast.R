@@ -23,8 +23,6 @@ Cirincione_2017_mealQT_breakfast <- function() {
     concentration = "mg/dL"
   )
 
-  paper_specific_parameters <- c("lvg")
-
   compartmentData <- list(
     depot = list(
       analyte = "meal carbohydrate (apparent glucose dose)",
@@ -80,7 +78,7 @@ Cirincione_2017_mealQT_breakfast <- function() {
 
   ini({
     # Glucose sub-model (Eq. 1). Table 1, 'Breakfast Window' column.
-    lvg <- log(781)
+    lv_glucose <- log(781)
     label("Glucose volume of distribution Vg (dL)") # Table 1 Vg = 781 dL (RSE 20.6%)
     lka_glucose <- fixed(log(1.72))
     label("First-order absorption rate of meal glucose ka_glu (1/h)") # Table 1 ka_glu = 1.72 1/h, RSE 'NE'; Methods: fixed to 1.72 h-1 (ref 20)
@@ -126,7 +124,7 @@ Cirincione_2017_mealQT_breakfast <- function() {
   })
 
   model({
-    vg <- exp(lvg)
+    v_glucose <- exp(lv_glucose)
     ka_glucose <- exp(lka_glucose)
     kout_glucose <- exp(lkout_glucose + etalkout_glucose)
     rbase_glucose <- exp(lrbase_glucose)
@@ -147,7 +145,7 @@ Cirincione_2017_mealQT_breakfast <- function() {
     hr(0) <- rbase_hr
 
     d/dt(depot) <- -ka_glucose * depot
-    d/dt(glucose) <- ka_glucose * depot / vg + kin_glucose - kout_glucose * glucose
+    d/dt(glucose) <- ka_glucose * depot / v_glucose + kin_glucose - kout_glucose * glucose
     d/dt(hr) <- kin_hr * (1 + sstim_glucose_hr * (glucose - rbase_glucose)) - kout_hr * hr
     d/dt(effect) <- ktr * (glucose - rbase_glucose - effect)
 

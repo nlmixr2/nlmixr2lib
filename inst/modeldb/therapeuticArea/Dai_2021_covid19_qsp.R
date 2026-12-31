@@ -90,7 +90,7 @@ Dai_2021_covid19_qsp <- function() {
     "AT1_postclear",
     "AT2_postclear"
   )
-  paper_specific_parameters <- c("b_n", "f_int", "k_v_innate")
+  paper_specific_parameters <- c("f_int", "k_v_innate", "prod_virus")
 
   units <- list(
     time = "h",
@@ -250,11 +250,11 @@ Dai_2021_covid19_qsp <- function() {
     # description column (see the vignette). Model time unit is hours.
 
     # ---- Viral and alveolar cell dynamics ----
-    a_v <- 0.8; label("Viral shedding rate per infected cell (virions/mL/cell/h)") # Table S6 Parameters row 1
+    prod_virus <- 0.8; label("Viral shedding rate per infected cell (virions/mL/cell/h)") # Table S6 Parameters row 1
     kinfect <- 4.725e-12; label("Viral infection (endocytosis) rate constant of AT2 cells (mL/virion/h)") # Table S6 Parameters row 2
     km_int_ifnb <- 36; label("IC50 of type I IFN inhibition of AT2 infection (pmol)") # Table S6 Parameters row 3
     f_int <- 1; label("Fraction of endocytosed virus removed from the free pool (unitless)") # Table S6 Parameters row 6
-    b_v <- 0.00555; label("Endogenous viral clearance rate (1/h)") # Table S6 Parameters row 4
+    kel_virus <- 0.00555; label("Endogenous viral clearance rate (1/h)") # Table S6 Parameters row 4
     k_v_innate <- 1e-11; label("Phagocytic clearance of virus and infected cells by DC and M1 (1/cell/h)") # Table S6 Parameters row 5
     kgrow_at2 <- 0.0002674166666667; label("Basal regeneration rate of AT2 cells (1/h)") # Table S6 Parameters row 7
     k_mu_at2 <- 30; label("Amplification of AT2 regeneration by alveolar-cell deficit (unitless)") # Table S6 Parameters row 31
@@ -273,7 +273,7 @@ Dai_2021_covid19_qsp <- function() {
     km_damage_il1b <- 1727404.56; label("EC50 of IL-1b-induced alveolar damage (pmol)") # Table S6 Parameters row 27
     k_damage_ifng <- 0.01; label("Weight of IFNg-induced alveolar damage (unitless)") # Table S6 Parameters row 28
     km_damage_ifng <- 53222.4; label("EC50 of IFNg-induced alveolar damage (pmol)") # Table S6 Parameters row 29
-    b_i <- 0.015; label("Non-specific death rate of infected cells (1/h)") # Table S6 Parameters row 16
+    kdeath_infected <- 0.015; label("Non-specific death rate of infected cells (1/h)") # Table S6 Parameters row 16
     k_kill <- 1.84166e-9; label("CTL killing rate constant of infected cells (1/cell/h)") # Table S6 Parameters row 13
     k_ifnb_kill <- 1.1; label("Maximal type I IFN potentiation of CTL killing (unitless)") # Table S6 Parameters row 12
     km_kill <- 5e5; label("EC50 of type I IFN potentiation of CTL killing (pmol)") # Table S6 Parameters row 14
@@ -282,9 +282,9 @@ Dai_2021_covid19_qsp <- function() {
     b_dat1 <- 0.05; label("Death rate of damaged AT1 and damaged AT2 cells (1/h)") # Table S6 Parameters row 21
 
     # ---- Dendritic cells ----
-    a_dc <- 1.15e8; label("Maximal activation rate of dendritic cells (cells/h)") # Table S6 Parameters row 33
+    kprod_dc <- 1.15e8; label("Maximal activation rate of dendritic cells (cells/h)") # Table S6 Parameters row 33
     kbasal_dc <- 0; label("Basal activation of dendritic cells (unitless)") # Table S6 Parameters row 34
-    b_dc <- 0.001041666666667; label("Death rate of activated dendritic cells (1/h)") # Table S6 Parameters row 35
+    kdeath_dc <- 0.001041666666667; label("Death rate of activated dendritic cells (1/h)") # Table S6 Parameters row 35
     k_dc_tnfa <- 10; label("Maximal TNFa induction of DC activation (unitless)") # Table S6 Parameters row 36
     km_dc_tnfa <- 3193.344; label("EC50 of TNFa induction of DC activation (pmol)") # Table S6 Parameters row 37
     k_dc_ifng <- 10; label("Maximal IFNg induction of DC activation (unitless)") # Table S6 Parameters row 38
@@ -293,16 +293,16 @@ Dai_2021_covid19_qsp <- function() {
 
     # ---- Innate antigen sensing (shared by DC, M1 and N) ----
     emax_activation_virus <- 0.3; label("Maximal innate-cell activation by virus (unitless)") # Table S6 Parameters row 45
-    km_v <- 5e11; label("EC50 of innate-cell activation by virus (virions/mL)") # Table S6 Parameters row 48
+    ec50_activation_virus <- 5e11; label("EC50 of innate-cell activation by virus (virions/mL)") # Table S6 Parameters row 48
     emax_activation_infected <- 0.03; label("Maximal innate-cell activation by infected cells (unitless)") # Table S6 Parameters row 46
-    km_i <- 5e9; label("EC50 of innate-cell activation by infected cells (cells)") # Table S6 Parameters row 49
+    ec50_activation_infected <- 5e9; label("EC50 of innate-cell activation by infected cells (cells)") # Table S6 Parameters row 49
     k_dat <- 0.3; label("Maximal innate-cell activation by damaged alveolar cells (unitless)") # Table S6 Parameters row 47
     km_dat <- 5e9; label("EC50 of innate-cell activation by damaged alveolar cells (cells)") # Table S6 Parameters row 50
 
     # ---- Macrophages ----
-    a_m1 <- 4e8; label("Maximal activation rate of M1 macrophages (cells/h)") # Table S6 Parameters row 43
+    kprod_m1 <- 4e8; label("Maximal activation rate of M1 macrophages (cells/h)") # Table S6 Parameters row 43
     kbasal_m1 <- 0; label("Basal activation of M1 macrophages (unitless)") # Table S6 Parameters row 44
-    b_m1 <- 0.002791666666667; label("Death rate of activated M1 macrophages (1/h)") # Table S6 Parameters row 53
+    kdeath_m1 <- 0.002791666666667; label("Death rate of activated M1 macrophages (1/h)") # Table S6 Parameters row 53
     k_m1_tnfa <- 10; label("Maximal TNFa induction of M1 activation (unitless)") # Table S6 Parameters row 54
     km_m1_tnfa <- 3200.6016; label("EC50 of TNFa induction of M1 activation (pmol)") # Table S6 Parameters row 55
     k_m1_gmcsf <- 10; label("Maximal GM-CSF induction of M1 (and DC) activation (unitless)") # Table S6 Parameters row 56
@@ -312,9 +312,9 @@ Dai_2021_covid19_qsp <- function() {
     km_m1_il10 <- 167.40864; label("IC50 of IL-10 inhibition of M1 activation (pmol)") # Table S6 Parameters row 60
 
     # ---- Neutrophils ----
-    a_n <- 79354300000; label("Maximal activation rate of neutrophils (cells/h)") # Table S6 Parameters row 62
+    kprod_neutrophil <- 79354300000; label("Maximal activation rate of neutrophils (cells/h)") # Table S6 Parameters row 62
     kbasal_n <- 0; label("Basal activation of neutrophils (unitless)") # Table S6 Parameters row 61
-    b_n <- 0.61800335297; label("Death rate of activated neutrophils (1/h)") # Table S6 Parameters row 71
+    kdeath_neutrophil <- 0.61800335297; label("Death rate of activated neutrophils (1/h)") # Table S6 Parameters row 71
     k_n_ifng <- 10; label("Maximal IFNg induction of neutrophil activation (unitless)") # Table S6 Parameters row 63
     km_n_ifng <- 53222.4; label("EC50 of IFNg induction of neutrophil activation (pmol)") # Table S6 Parameters row 64
     k_n_tnfa <- 0.1; label("Maximal TNFa induction of neutrophil activation (unitless)") # Table S6 Parameters row 65
@@ -486,8 +486,8 @@ Dai_2021_covid19_qsp <- function() {
     ktr_GMCSF <- 0.1; label("Alveolar-to-plasma transport rate of GM-CSF (1/h)") # Table S6 Parameters row 216
 
     # ---- Homeostatic references and viral-clearance event ----
-    hat1 <- 2e10; label("Reference healthy AT1 cell number for deficit-driven regeneration (cells)") # Table S6 IC row 2 (AT1 initial condition); IC.AT1 in covid19_dxdt.m
-    hat2 <- 3e10; label("Reference healthy AT2 cell number for deficit-driven regeneration (cells)") # Table S6 IC row 3 (AT2 initial condition); IC.AT2 in covid19_dxdt.m
+    rbase_at1 <- 2e10; label("Reference healthy AT1 cell number for deficit-driven regeneration (cells)") # Table S6 IC row 2 (AT1 initial condition); IC.AT1 in covid19_dxdt.m
+    rbase_at2 <- 3e10; label("Reference healthy AT2 cell number for deficit-driven regeneration (cells)") # Table S6 IC row 3 (AT2 initial condition); IC.AT2 in covid19_dxdt.m
     v_abort <- 100; label("Viral load below which infection and shedding stop after the peak, as viral RNA (molecules/mL)") # covidEventsFcn.m: position = x(1) - 1e2
   })
 
@@ -531,8 +531,8 @@ Dai_2021_covid19_qsp <- function() {
     # (in cells it would demand steps below machine precision).
     cleared <- (vpeaked > 1e-3) * (V < v_abort)
     inf_on <- 1 - cleared
-    refAT1 <- cleared * (AT1 - AT1_postclear * hat1) + (1 - cleared) * hat1
-    refAT2 <- cleared * (AT2 - AT2_postclear * hat2) + (1 - cleared) * hat2
+    refAT1 <- cleared * (AT1 - AT1_postclear * rbase_at1) + (1 - cleared) * rbase_at1
+    refAT2 <- cleared * (AT2 - AT2_postclear * rbase_at2) + (1 - cleared) * rbase_at2
 
     # ---- Alveolar to plasma transport ----
     tr_TNFa <- ktr_TNFa * TNFa
@@ -558,7 +558,7 @@ Dai_2021_covid19_qsp <- function() {
 
     # ---- Virus and alveolar cells (Supplementary Equations 1-6) ----
     virus_endocytosis <- inf_on * kinfect * AT2 * V * (1 - IFNb / (km_int_ifnb + IFNb))
-    prod_virus_shedding <- inf_on * a_v * I
+    prod_virus_shedding <- inf_on * prod_virus * I
     damage_cyt_AT <- k_damage_cyt *
       (k_damage_tnfa * (TNFa / (km_damage_tnfa + TNFa)) +
         k_damage_il6 * (IL6 / (km_damage_il6 + IL6)) +
@@ -569,10 +569,10 @@ Dai_2021_covid19_qsp <- function() {
     # After clearance the deficits follow directly from AT*_postclear,
     # avoiding the cancellation of two ~1e10 cell counts at the max(., 0)
     # kink.
-    defAT_raw <- cleared * (-(AT1_postclear * hat1 + AT2_postclear * hat2)) +
+    defAT_raw <- cleared * (-(AT1_postclear * rbase_at1 + AT2_postclear * rbase_at2)) +
       (1 - cleared) * ((refAT1 + refAT2) - (AT2 + AT1))
     defAT <- defAT_raw * (defAT_raw > 0)
-    defAT1_raw <- cleared * (-AT1_postclear * hat1) + (1 - cleared) * (refAT1 - AT1)
+    defAT1_raw <- cleared * (-AT1_postclear * rbase_at1) + (1 - cleared) * (refAT1 - AT1)
     defAT1 <- defAT1_raw * (defAT1_raw > 0)
     growth_AT2 <- kgrow_at2 * (1 + k_mu_at2 * (defAT / (km_at1_at2 * (refAT1 + refAT2) + defAT))) * AT2
     diff_AT2 <- k_at1_at2 * AT2 * (1 + k_diff_at1 * defAT1 / (km_at1_at2 * refAT1 + defAT1))
@@ -583,18 +583,18 @@ Dai_2021_covid19_qsp <- function() {
     rhs_AT1 <- kgrow_at1 * defAT1_raw - damage_ROS_AT2 * AT1 - b_at1 * AT1 -
       damage_cyt_AT * AT1 + diff_AT2
 
-    d/dt(V) <- prod_virus_shedding - f_int * virus_endocytosis - b_v * V -
+    d/dt(V) <- prod_virus_shedding - f_int * virus_endocytosis - kel_virus * V -
       k_v_innate * V * (M1 + pDC)
     d/dt(AT1) <- rhs_AT1
     d/dt(AT2) <- rhs_AT2
-    d/dt(I) <- virus_endocytosis - b_i * I - kill_CTL_I - k_v_innate * I * (M1 + pDC) -
+    d/dt(I) <- virus_endocytosis - kdeath_infected * I - kill_CTL_I - k_v_innate * I * (M1 + pDC) -
       damage_ROS_AT2 * I
     # Damaged AT2 cells use the damaged-AT1 death rate b_dAT1, as coded.
     d/dt(dAT1) <- damage_ROS_AT2 * AT1 - b_dat1 * dAT1 + damage_cyt_AT * AT1
     d/dt(dAT2) <- damage_ROS_AT2 * (I + AT2) - b_dat1 * dAT2 + damage_cyt_AT * AT2
 
     # ---- Innate immune cells (Supplementary Equations 7-9) ----
-    sense <- emax_activation_virus * V / (km_v + V) + emax_activation_infected * I / (km_i + I) +
+    sense <- emax_activation_virus * V / (ec50_activation_virus + V) + emax_activation_infected * I / (ec50_activation_infected + I) +
       k_dat * (dAT1 + dAT2) / (km_dat + dAT1 + dAT2)
 
     act_pDC_TNFa <- k_dc_tnfa * (TNFa / (km_dc_tnfa + TNFa))
@@ -602,22 +602,22 @@ Dai_2021_covid19_qsp <- function() {
     # DC activation by GM-CSF uses the macrophage GM-CSF parameters, as coded.
     act_pDC_GMCSF <- k_m1_gmcsf * (GMCSF / (km_m1_gmcsf + GMCSF))
     inh_pDC_IL10 <- km_dc_il10 / (km_dc_il10 + IL10)
-    d/dt(pDC) <- a_dc * (kbasal_dc + sense) * (1 + act_pDC_TNFa + act_pDC_IFNg + act_pDC_GMCSF) *
-      inh_pDC_IL10 - b_dc * pDC - tr_pDC * vol_alv_ml
+    d/dt(pDC) <- kprod_dc * (kbasal_dc + sense) * (1 + act_pDC_TNFa + act_pDC_IFNg + act_pDC_GMCSF) *
+      inh_pDC_IL10 - kdeath_dc * pDC - tr_pDC * vol_alv_ml
 
     act_M1_TNFa <- k_m1_tnfa * (TNFa / (km_m1_tnfa + TNFa))
     act_M1_GMCSF <- k_m1_gmcsf * (GMCSF / (km_m1_gmcsf + GMCSF))
     act_M1_IFNg <- k_m1_ifng * (IFNg / (km_m1_ifng + IFNg))
     inh_M1_IL10 <- km_m1_il10 / (km_m1_il10 + IL10)
-    d/dt(M1) <- a_m1 * (kbasal_m1 + sense) * (1 + act_M1_TNFa + act_M1_GMCSF + act_M1_IFNg) *
-      inh_M1_IL10 - b_m1 * M1 - tr_M1 * vol_alv_ml
+    d/dt(M1) <- kprod_m1 * (kbasal_m1 + sense) * (1 + act_M1_TNFa + act_M1_GMCSF + act_M1_IFNg) *
+      inh_M1_IL10 - kdeath_m1 * M1 - tr_M1 * vol_alv_ml
 
     act_N_IFNg <- k_n_ifng * IFNg / (IFNg + km_n_ifng)
     act_N_TNFa <- k_n_tnfa * TNFa / (TNFa + km_n_tnfa)
     act_N_GMCSF <- k_n_gmcsf * GMCSF / (GMCSF + km_n_gmcsf)
     rec_N_IL17c <- k_n_il17c * IL17_c / (IL17_c + km_n_il17c)
-    d/dt(N) <- a_n * (kbasal_n + sense) * (1 + act_N_IFNg + act_N_TNFa + act_N_GMCSF) +
-      rec_N_IL17c - b_n * N - tr_N * vol_alv_ml
+    d/dt(N) <- kprod_neutrophil * (kbasal_n + sense) * (1 + act_N_IFNg + act_N_TNFa + act_N_GMCSF) +
+      rec_N_IL17c - kdeath_neutrophil * N - tr_N * vol_alv_ml
 
     # ---- Adaptive immune cells (Supplementary Equations 10-13; main-text Eq. 1) ----
     act_Th1_IL12 <- k_th1_il2 * (IL12 / (k_th1_il12 + IL12)) *
@@ -694,9 +694,9 @@ Dai_2021_covid19_qsp <- function() {
     d/dt(FER_c) <- a_fer_c + tr_FER / vol_plasma - b_fer * FER_c
 
     # ---- Plasma immune cells (Supplementary Equation 28) ----
-    d/dt(pDC_c) <- tr_pDC * vol_alv_ml / vol_plasma - pDC_c * b_dc
-    d/dt(M1_c) <- tr_M1 * vol_alv_ml / vol_plasma - M1_c * b_m1
-    d/dt(N_c) <- tr_N * vol_alv_ml / vol_plasma - N_c * b_n
+    d/dt(pDC_c) <- tr_pDC * vol_alv_ml / vol_plasma - pDC_c * kdeath_dc
+    d/dt(M1_c) <- tr_M1 * vol_alv_ml / vol_plasma - M1_c * kdeath_m1
+    d/dt(N_c) <- tr_N * vol_alv_ml / vol_plasma - N_c * kdeath_neutrophil
     d/dt(Th1_c) <- tr_Th1 * vol_alv_ml / vol_plasma - Th1_c * b_th1
     d/dt(Th17_c) <- tr_Th17 * vol_alv_ml / vol_plasma - Th17_c * b_th17
     d/dt(CTL_c) <- tr_CTL * vol_alv_ml / vol_plasma - CTL_c * b_ctl
@@ -710,8 +710,8 @@ Dai_2021_covid19_qsp <- function() {
 
     # ---- Viral-clearance bookkeeping states ----
     d/dt(vpeaked) <- (V >= v_abort)
-    d/dt(AT1_postclear) <- cleared * rhs_AT1 / hat1
-    d/dt(AT2_postclear) <- cleared * rhs_AT2 / hat2
+    d/dt(AT1_postclear) <- cleared * rhs_AT1 / rbase_at1
+    d/dt(AT2_postclear) <- cleared * rhs_AT2 / rbase_at2
 
     # ---- Reported outputs (unit conversions from function_run_model.m) ----
     viral_load <- V # viral RNA molecules/mL

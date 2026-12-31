@@ -92,7 +92,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     notes = "Baseline demographics from Ma 2020 Table 2 (DAS28-CRP final dataset, n=2082 across NCT01061736 Part A/B [MOBILITY phase II/III] and NCT01709578 [TARGET phase III]). Baseline mean DAS28-CRP was not reported in Table 2 for the DAS28-CRP dataset itself (the ANC dataset reported 6.03, consistent with the modelled BASE of 6.06 in Table 3). Sources pooled 17,229 DAS28-CRP observations through week 24."
   )
 
-  paper_specific_parameters <- c("lplb")
+  paper_specific_parameters <- c("lconc_placebo_equivalent")
 
   ini({
     # --------------------------------------------------------------------------
@@ -121,7 +121,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     lemax  <- 0.237;      label("Logit-transformed maximum drug effect on kin (unitless)") # Ma 2020 Table 3, Log(emax) row; emax = 1/(1+exp(-lemax)) = 0.559, matching the paper's stated 55.9% maximum decrease
     lic50  <- log(2.32);  label("Sarilumab concentration at 50% of emax (mg/L)")          # Ma 2020 Table 3, ic50 row (2.32 mg/L)
     lkout  <- log(0.0264);label("First-order loss rate constant kout (1/day)")            # Ma 2020 Table 3, kout row (0.0264 day^-1)
-    lplb   <- log(0.991); label("Placebo/background DMARD effect, in sarilumab concentration units (mg/L)") # Ma 2020 Table 3, PLB row (0.991 mg/L)
+    lconc_placebo_equivalent   <- log(0.991); label("Placebo/background DMARD effect, in sarilumab concentration units (mg/L)") # Ma 2020 Table 3, PLB row (0.991 mg/L)
     hill  <- fixed(1);   label("Hill coefficient for the sigmoidal drug effect (unitless)") # Ma 2020 Table 3, gamma row (1 fixed)
 
     # Continuous-covariate exponents on BASE (power form; paper narrative describes
@@ -161,7 +161,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     etalemax ~ log(1 + 0.712^2)  # Ma 2020 Table 3: Log(emax) IIV 71.2% CV
     etalic50 ~ 1.252     # Ma 2020 Table 3: ic50 IIV 158% CV
     etalkout ~ log(1 + 0.842^2)  # Ma 2020 Table 3: kout IIV 84.2% CV
-    etalplb  ~ 0.7431    # Ma 2020 Table 3: PLB IIV 105% CV
+    etalconc_placebo_equivalent  ~ 0.7431    # Ma 2020 Table 3: PLB IIV 105% CV
 
     # --------------------------------------------------------------------------
     # Residual errors.
@@ -201,7 +201,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     emax    <- expit(lemax_i)
     ic50    <- exp(lic50 + etalic50)
     kout    <- exp(lkout + etalkout) * cov_pricort_kout^PRICORT
-    PLB     <- exp(lplb  + etalplb)
+    PLB     <- exp(lconc_placebo_equivalent  + etalconc_placebo_equivalent)
     kin     <- kout * rbase
 
     # ------------------------------------------------------------------

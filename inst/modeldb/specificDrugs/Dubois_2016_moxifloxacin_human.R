@@ -36,7 +36,7 @@ Dubois_2016_moxifloxacin_human <- function() {
     sep = " "
   )
   vignette <- "Dubois_2016_qtc_interspecies"
-  paper_specific_parameters <- c("lbrr")
+  paper_specific_parameters <- c("lpow_rr")
   units <- list(
     time = "h",
     dosing = "(none; PD-only model fed by an external moxifloxacin plasma-concentration covariate)",
@@ -147,7 +147,7 @@ Dubois_2016_moxifloxacin_human <- function() {
     lqtb <- log(399)
     label("Baseline corrected QT interval QTc0 at RR = 1 s (ms)") # Table IV Healthy subjects moxifloxacin: QTc0 = 399 ms (394-403)
 
-    lbrr <- log(0.40)
+    lpow_rr <- log(0.40)
     label("QT-RR correction exponent alpha (unitless)") # Table IV: alpha = 0.40 (0.38-0.42)
 
     lamp <- log(2.4)
@@ -175,7 +175,7 @@ Dubois_2016_moxifloxacin_human <- function() {
     # (CV/100 * slope)^2.
     # ================================================================
     etalqtb ~ 0.0025069 # Table IV BSV(QT0) = 5.01% -> log(1 + 0.0501^2)
-    etalbrr ~ 0.1553785 # Table IV BSV(alpha) = 41% -> log(1 + 0.41^2)
+    etalpow_rr ~ 0.1553785 # Table IV BSV(alpha) = 41% -> log(1 + 0.41^2)
     etalamp ~ 0.0028051 # Table IV BSV(A) = 5.3% -> log(1 + 0.053^2)
     etaltacro ~ 0.0318862 # Table IV BSV(phi) = 18% -> log(1 + 0.18^2)
     etaslope ~ 2.5568e-06 # Table IV BSV(slope) = 41% -> (0.41 * 0.0039)^2
@@ -189,7 +189,7 @@ Dubois_2016_moxifloxacin_human <- function() {
 
   model({
     qtb <- exp(lqtb + etalqtb) + cov_sexf_qtb * SEXF
-    brr <- exp(lbrr + etalbrr)
+    pow_rr <- exp(lpow_rr + etalpow_rr)
     amp <- exp(lamp + etalamp)
     tacro <- exp(ltacro + etaltacro)
     slope_i <- slope + etaslope
@@ -200,7 +200,7 @@ Dubois_2016_moxifloxacin_human <- function() {
     # Dubois 2016 Eq. 1: QT-RR power correction + 24-h circadian baseline
     # + linear concentration-effect term. t is clock time (h); phi
     # (tacro) is the clock time at which the circadian rhythm peaks.
-    qt <- qtb * rr^brr +
+    qt <- qtb * rr^pow_rr +
       amp * cos(2 * pi * (t - tacro) / 24) +
       slope_i * CP_MOXIFLOXACIN_NM
 

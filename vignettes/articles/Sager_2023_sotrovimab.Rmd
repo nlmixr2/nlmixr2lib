@@ -153,9 +153,9 @@ c(f_female = round(f_female, 4), ka_half_life_h = round(ka_half_life, 1))
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `logitprog` (intercept) | -4.169 | Table 3, "Intercept / Overall response (logit)" |
-| `cov_nrisk_gt1_logitprog` | 1.887 | Table 3, "Additive shift in INT for RISKCATN = 1" |
-| `cov_conc_sotro_168h_logitprog` | -0.02037 | Table 3, "Slope for concentration at 168h (1/[ug/mL])" |
+| `logitprob_progression` (intercept) | -4.169 | Table 3, "Intercept / Overall response (logit)" |
+| `cov_nrisk_gt1_logitprob_progression` | 1.887 | Table 3, "Additive shift in INT for RISKCATN = 1" |
+| `cov_conc_sotro_168h_logitprob_progression` | -0.02037 | Table 3, "Slope for concentration at 168h (1/[ug/mL])" |
 | `logit(p) = INT + SLP*CP168` | n/a | `MODEL CODE S2 $PRED` |
 | no random effect | n/a | `MODEL CODE S2 $OMEGA 0 FIX` |
 
@@ -910,7 +910,7 @@ and 500 mg i.m. arms differ only in scale.
   C(168h) model is shipped.
 
 * **Convention-checker warnings on the exposure-response model.**
-  `checkModelConventions()` flags `prog` as a non-canonical observation
+  `checkModelConventions()` flags `prob_progression` as a non-canonical observation
   variable and `rx.prog.binom` as a non-canonical residual-error
   parameter. Both are artefacts of encoding a Bernoulli endpoint with
   `~ dbinom(1, p)`; the already-registered
@@ -928,7 +928,7 @@ and 500 mg i.m. arms differ only in scale.
   delta-predominant period (88.2% of sequenced participants). Sager 2023
   states explicitly that these limitations may prevent the
   exposure-response relationship from generalizing across SARS-CoV-2
-  variants. The `logitprog` intercept is described as a
+  variants. The `logitprob_progression` intercept is described as a
   "model-estimated placebo response" but is an extrapolation to zero
   exposure, not an observed placebo rate; the authors note that
   real-world evidence suggests roughly 9.1% progression in unvaccinated

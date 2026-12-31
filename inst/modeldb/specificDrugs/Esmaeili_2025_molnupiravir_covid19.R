@@ -51,7 +51,6 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
   paper_specific_parameters <- c(
     "lk_peripheral_plasma",
     "lk_plasma_peripheral",
-    "lkcl",
     "log10beta",
     "log10paf",
     "log10phi",
@@ -59,7 +58,6 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     "log10rho",
     "logitt_symptom_onset",
     "molmass",
-    "t0",
     "vzero",
     "pow_dose_k_plasma_peripheral"
   )
@@ -221,7 +219,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     label("Virion clearance rate c = gamma (1/day)") # Table S4: gamma = 15 /day (Goyal et al.)
     vzero <- fixed(97)
     label("Initial viral inoculum at infection (copies/mL)") # Table S4: V0 = 97 copies/mL (fixed)
-    t0 <- fixed(1e7)
+    target0 <- fixed(1e7)
     label("Initial number of susceptible target cells (cells/mL)") # Table S4: S0 = 1e7 cells (Ortiz et al.)
 
     # --- Molnupiravir PK, fixed from the phase I population fit (Supplemental
@@ -231,7 +229,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     label("First-order absorption rate ka (1/day)") # Table S1: ka_pop = 21.763 /day
     lk_peripheral_plasma <- fixed(log(1.30550))
     label("Peripheral-to-plasma transfer rate kLP (1/day)") # Table S1: kLP_pop = 1.3055 /day
-    lkcl <- fixed(log(19.0391))
+    lkel <- fixed(log(19.0391))
     label("Plasma elimination rate kCL (1/day)") # Table S1: kCL_pop = 19.039 /day
     lk_plasma_peripheral <- fixed(log(324.14))
     label("Dose coefficient of the plasma-to-peripheral rate kPL, evaluated at 1 mg (1/day)") # Table S1 (800 mg row): kPL1 = 324.14; kPL = kPL1*Dose^alpha
@@ -303,7 +301,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     # Molnupiravir PK (no IIV)
     ka <- exp(lka)
     k_peripheral_plasma <- exp(lk_peripheral_plasma)
-    kcl <- exp(lkcl)
+    kel <- exp(lkel)
     k_plasma_peripheral <- exp(lk_plasma_peripheral)
     v_plasma <- exp(lv_plasma)
     # Dose-dependent plasma-to-peripheral rate (Supplemental Table 1)
@@ -329,7 +327,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
 
     # PK (Equation 2): depot -> central -> peripheral1
     d/dt(depot) <- -ka * depot
-    d/dt(central) <- ka * depot + k_peripheral_plasma * peripheral1 - (kcl + kpl) * central
+    d/dt(central) <- ka * depot + k_peripheral_plasma * peripheral1 - (kel + kpl) * central
     d/dt(peripheral1) <- kpl * central - k_peripheral_plasma * peripheral1
 
     # Viral dynamics (Equations 1A-1D with the Equation 4 production split)
@@ -341,7 +339,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     d/dt(virus_mut) <- prodon * eps * pit * infected - kel_virus * virus_mut
 
     # Initial conditions at infection (t = 0): susceptible pool and inoculum
-    target(0) <- t0
+    target(0) <- target0
     virus(0) <- vzero
 
     # Days since symptom onset, for plotting against trial time

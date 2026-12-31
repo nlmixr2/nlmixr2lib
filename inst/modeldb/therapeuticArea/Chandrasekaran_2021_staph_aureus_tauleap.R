@@ -14,17 +14,17 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
   # MRG32k3a generator and kseg the output-segment counter.
   paper_specific_compartments <- c("unadjusted", "adjusted", "mrg1", "mrg2", "mrg3", "mrg4", "mrg5", "mrg6", "kseg")
   paper_specific_parameters <- c(
-    "area",
+    "area_skin_inoculated",
     "dens_max",
     "dt_seg",
     "hyp_soap",
-    "ied",
+    "threshold_lesion_load",
     "int32_counts",
     "k_unadjusted_adjusted",
     "kcoop",
     "klogis",
     "ncrit",
-    "tend",
+    "time_end_output",
     "tol_tauleap"
   )
 
@@ -108,12 +108,12 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
     k_unadjusted_adjusted <- fixed(0.0102); label("Un-adjusted to host-adjusted transition rate r2 (1/day)") # Table S2 row 5: r2 = 1.02e-02
     klogis <- fixed(3.91e-7); label("Logistic growth rate constant of adjusted bacteria r3 (cm^2/(CFU*day))") # Table S2 row 5: r3 = 3.91e-07
     dens_max <- fixed(8.70e6); label("Logistic carrying capacity imax (CFU/cm^2)") # Table S2 row 5: imax = 8.70e+06
-    area <- fixed(3); label("Skin area over which the inoculum is spread A (cm^2)") # authors' code staph/utils/data.py get_singh_data(): A = 3.0 cm^2
+    area_skin_inoculated <- fixed(3); label("Skin area over which the inoculum is spread A (cm^2)") # authors' code staph/utils/data.py get_singh_data(): A = 3.0 cm^2
 
     # ---- Stochastic logistic-growth process (Table 1; d1 = 0 hypothesis) ----
     kcoop <- fixed(1.70); label("Second-order cooperative birth rate b2, stochastic (1/(CFU*day))") # Table S2 row 5: b2 = 1.70
     kdeath_adj <- fixed(0); label("First-order death rate of adjusted bacteria d1, stochastic (1/day)") # Results 'Assessing stochastic model fit': rank-1 solutions found with d1 = 0
-    ied <- fixed(7.97e6); label("Individual effective dose i_thresh: load at or above which a lesion develops (CFU)") # Table S2 row 5: ithresh = 7.97e+06
+    threshold_lesion_load <- fixed(7.97e6); label("Individual effective dose i_thresh: load at or above which a lesion develops (CFU)") # Table S2 row 5: ithresh = 7.97e+06
 
     # ---- No-alcohol (soap-washed skin, inoculated 24 h later) hypotheses ----
     kdeath_unadj_soap <- fixed(13.43); label("r1* hypothesis: death rate of un-adjusted bacteria on soap-washed skin (1/day)") # authors' code results/pred_consts.csv Dataset 2, Parameterset 5, Hyp 2: 13.4345
@@ -124,7 +124,7 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
     tol_tauleap <- fixed(0.03); label("Tau-selection error-control parameter epsilon (unitless)") # authors' code staph/utils/tau_twocomp.py: eps = 0.03
     ncrit <- fixed(10); label("Critical-reaction threshold nc (count)") # authors' code staph/utils/tau_twocomp.py: nc = 10
     dt_seg <- fixed(0.25); label("Output segment length: the chain is advanced and reported every dt_seg (day)")
-    tend <- fixed(6); label("Last time at which output segments are scheduled (day)") # authors' code: t_max = 6.0; Singh 1971 lesions scored by day 6
+    time_end_output <- fixed(6); label("Last time at which output segments are scheduled (day)") # authors' code: t_max = 6.0; Singh 1971 lesions scored by day 6
     int32_counts <- fixed(1); label("1 = per-leap reaction counts wrap as 32-bit integers, as in the authors' simulation that the parameters were fitted with; 0 = exact chain (unitless)") # authors' code staph/utils/tau_twocomp.py: K = np.zeros(nprop, dtype=np.int32)
     mrg_seed1 <- fixed(12345); label("MRG32k3a generator seed 1 (set per subject) (unitless)")
     mrg_seed2 <- fixed(12345); label("MRG32k3a generator seed 2 (set per subject) (unitless)")
@@ -148,7 +148,7 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
     }
     # Eq. (3): b1 - d1 = r3 * imax and b2 - d2 = -2 * r3 / A
     kbirth_adj <- kdeath_adj + klogis * dens_max
-    kcomp <- kcoop + 2 * klogis / area
+    kcomp <- kcoop + 2 * klogis / area_skin_inoculated
 
     # ---- Stochastic state: bacterial counts, MRG32k3a generator, segment counter ----
     d/dt(unadjusted) <- 0
@@ -175,12 +175,12 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
     # end before that segment's update has tstate == time.
     tstate <- kseg / nsd
     cfu <- unadjusted + adjusted
-    dens <- cfu / area
+    dens <- cfu / area_skin_inoculated
     log_cfu <- log10(cfu + 1)
     if (cfu < 0.5) {
       outcome <- 0
     } else {
-      if (cfu >= ied) {
+      if (cfu >= threshold_lesion_load) {
         outcome <- 2
       } else {
         outcome <- 1
@@ -192,7 +192,7 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
     # 3 I + I -> I + I + I (kcoop), 4 I -> 0 (kdi), 5 I + I -> I (kcomp).
     # The segment that starts at t advances the counts from t to t + dt_seg; the
     # result is written at t and reported on the next segment's row.
-    if (t >= kseg / nsd - 1e-9 && (kseg + 1) / nsd <= tend + 1e-9) {
+    if (t >= kseg / nsd - 1e-9 && (kseg + 1) / nsd <= time_end_output + 1e-9) {
       r10 <- mrg1; r11 <- mrg2; r12 <- mrg3; r20 <- mrg4; r21 <- mrg5; r22 <- mrg6
       nh <- unadjusted
       ni <- adjusted

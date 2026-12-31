@@ -23,11 +23,11 @@ Lau_2026_paracetamol <- function() {
     "lcle_cysmer",
     "lcle_gluc",
     "lcle_sulf",
-    "ldgb",
+    "ldur_gallbladder_emptying",
     "fclint_gut",
     "lclperm",
-    "fgb",
-    "lkgg",
+    "f_gallbladder_gluc",
+    "lk_gallbladder_depot2",
     "ltgb1_papaya",
     "ltgb2_papaya",
     "ltgb1_chen",
@@ -195,9 +195,9 @@ Lau_2026_paracetamol <- function() {
     # that were found to fit each fasting state; each study has two
     # emptying events 180 min apart, each lasting 6 min. All six start
     # times carry the same single log-normal IIV (etaltgb).
-    fgb            <- fixed(0.1)      ; label("Fraction of newly formed PCM-GLU routed into the gallbladder F_GB (fraction)")        # Table 2 F_GB = 0.1 fixed; Results 3.2.1: 'The fraction of PCM-GLU routed into the gallbladder was fixed at 0.1, representing 10% of the total PCM-GLU formed'; control stream THETA(23)
-    lkgg           <- fixed(log(10))  ; label("Gallbladder-to-reuptake transfer rate constant k_GG during emptying (1/min)") # Table 2 / Table S1 k_GG = 10 1/min fixed; control stream THETA(22)
-    ldgb           <- fixed(log(6))   ; label("Duration of each gallbladder emptying window (min)")                       # Table 2 'Duration of gallbladder emptying' = 6 min fixed; Table S1 same; control stream THETA(33)
+    f_gallbladder_gluc            <- fixed(0.1)      ; label("Fraction of newly formed PCM-GLU routed into the gallbladder F_GB (fraction)")        # Table 2 F_GB = 0.1 fixed; Results 3.2.1: 'The fraction of PCM-GLU routed into the gallbladder was fixed at 0.1, representing 10% of the total PCM-GLU formed'; control stream THETA(23)
+    lk_gallbladder_depot2           <- fixed(log(10))  ; label("Gallbladder-to-reuptake transfer rate constant k_GG during emptying (1/min)") # Table 2 / Table S1 k_GG = 10 1/min fixed; control stream THETA(22)
+    ldur_gallbladder_emptying           <- fixed(log(6))   ; label("Duration of each gallbladder emptying window (min)")                       # Table 2 'Duration of gallbladder emptying' = 6 min fixed; Table S1 same; control stream THETA(33)
     ltgb1_papaya    <- fixed(log(60))  ; label("Study 1 (PAPAYA) first gallbladder emptying start time (min)")            # Table 2 'Start gallbladder emptying, Study 1' = 60 fixed; control stream THETA(32)
     ltgb2_papaya    <- fixed(log(240)) ; label("Study 1 (PAPAYA) second gallbladder emptying start time (min)")           # Table 2 'Start gallbladder emptying, Study 1' = 240 fixed; control stream THETA(36)
     ltgb1_chen      <- fixed(log(480)) ; label("Study 2 (Chen) first gallbladder emptying start time (min)")              # Table 2 'Start gallbladder emptying, Study 2' = 480 fixed; control stream THETA(35)
@@ -328,16 +328,16 @@ Lau_2026_paracetamol <- function() {
     # solver break point so the discontinuous gate is integrated exactly,
     # and the [start, end) window reproduces MPAST(n) - MPAST(n+1).
     # ------------------------------------------------------------------
-    dgb  <- exp(ldgb)
-    kgg  <- exp(lkgg)
+    dur_gallbladder_emptying  <- exp(ldur_gallbladder_emptying)
+    k_gallbladder_depot2  <- exp(lk_gallbladder_depot2)
     tgb1 <- (exp(ltgb1_papaya) * STUDY_PAPAYA + exp(ltgb1_chen) * STUDY_CHEN +
                exp(ltgb1_vanrongen) * studyIv) * exp(etaltgb)
     tgb2 <- (exp(ltgb2_papaya) * STUDY_PAPAYA + exp(ltgb2_chen) * STUDY_CHEN +
                exp(ltgb2_vanrongen) * studyIv) * exp(etaltgb)
     mtime(tgbStart1) <- tgb1
-    mtime(tgbEnd1)   <- tgb1 + dgb
+    mtime(tgbEnd1)   <- tgb1 + dur_gallbladder_emptying
     mtime(tgbStart2) <- tgb2
-    mtime(tgbEnd2)   <- tgb2 + dgb
+    mtime(tgbEnd2)   <- tgb2 + dur_gallbladder_emptying
     gbOpen <- ((t >= tgbStart1) & (t < tgbEnd1)) + ((t >= tgbStart2) & (t < tgbEnd2))
 
     # ------------------------------------------------------------------
@@ -377,7 +377,7 @@ Lau_2026_paracetamol <- function() {
     # ------------------------------------------------------------------
     d/dt(depot)            <- -ka * depot
     d/dt(central)          <-  fh * liverin - (qha / vc) * central - (qpv / vc) * central
-    d/dt(transit1_gluc)    <-  (1 - fgb) * liverin * eh_gluc - ktr_gluc * transit1_gluc
+    d/dt(transit1_gluc)    <-  (1 - f_gallbladder_gluc) * liverin * eh_gluc - ktr_gluc * transit1_gluc
     d/dt(central_gluc)     <-  ktr_gluc * transit1_gluc - kel_gluc * central_gluc
     d/dt(central_sulf)     <-  liverin * eh_sulf - k_sulf_cp * central_sulf +
                                k_sulf_pc * peripheral1_sulf - kel_sulf * central_sulf
@@ -385,8 +385,8 @@ Lau_2026_paracetamol <- function() {
     d/dt(transit1_cysmer)  <-  liverin * eh_cysmer - ktr_cysmer * transit1_cysmer
     d/dt(central_cysmer)   <-  ktr_cysmer * transit1_cysmer +
                                agutwm * (qvilli / v_gut_wall) - kel_cysmer * central_cysmer
-    d/dt(gallbladder)      <-  fgb * liverin * eh_gluc - kgg * gallbladder * gbOpen
-    d/dt(depot2)           <-  kgg * gallbladder * gbOpen - ka_depot2 * depot2
+    d/dt(gallbladder)      <-  f_gallbladder_gluc * liverin * eh_gluc - k_gallbladder_depot2 * gallbladder * gbOpen
+    d/dt(depot2)           <-  k_gallbladder_depot2 * gallbladder * gbOpen - ka_depot2 * depot2
 
     # Fraction absorbed applies to the oral dosing compartment (control
     # stream F1 = Fa on compartment 1). Intravenous doses go directly to

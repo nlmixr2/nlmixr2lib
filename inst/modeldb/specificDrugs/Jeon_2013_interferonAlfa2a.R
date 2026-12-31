@@ -81,7 +81,7 @@ Jeon_2013_interferonAlfa2a <- function() {
     notes = "Randomized, double-blind, active-controlled, dose-escalation Phase I clinical study; PK sampling at pre-dose and 0.75, 1.5, 3, 6, 8, 10, 12, 18, 24, 30, 36, 48, 60, 72, 96, 120, 144, 168, 192 h post-injection; PD (neopterin) sampling at pre-dose and 3, 8, 12, 18, 24, 36, 48, 72, 96, 120, 144, 168, 192, 264 h post-injection. Demographics summarised in Jeon 2013 Table 1; only the four SR-IFN-alpha groups (n = 24) contributed to the PK-PD model."
   )
 
-  paper_specific_parameters <- c("lk_ec50_increase", "lrf", "lga", "lca", "lecb")
+  paper_specific_parameters <- c("lk_ec50_increase")
 
   ini({
     # ---------------------------------------------------------------
@@ -92,7 +92,7 @@ Jeon_2013_interferonAlfa2a <- function() {
     ld2  <- log(20.2)    ; label("Duration of zero-order absorption D2 (h)")                                            # Jeon 2013 Table 4: D2 = 20.2 h
     lka  <- log(0.00653) ; label("First-order absorption rate constant Ka (1/h)")                                       # Jeon 2013 Table 4: Ka = 0.00653 1/h
     ltlag <- log(85.7)   ; label("Lag time to start of first-order absorption ALAG (h)")                                # Jeon 2013 Table 4: ALAG = 85.7 h
-    lrf  <- log(0.185)   ; label("Logit parameter RF for zero-order absorbed fraction; Fz = exp(RF)/(1 + exp(RF)) (unitless)")     # Jeon 2013 Table 4: RF = 0.185 (Fz = e^RF / (1 + e^RF) per Table 4 footnote b)
+    llogitf_zero_order  <- log(0.185)   ; label("Logit parameter RF for zero-order absorbed fraction; Fz = exp(RF)/(1 + exp(RF)) (unitless)")     # Jeon 2013 Table 4: RF = 0.185 (Fz = e^RF / (1 + e^RF) per Table 4 footnote b)
 
     # ---------------------------------------------------------------
     # PD STRUCTURAL PARAMETERS - Jeon 2013 Table 4, "Pharmacodynamics" rows
@@ -100,10 +100,10 @@ Jeon_2013_interferonAlfa2a <- function() {
     lrbase <- log(5.85)   ; label("Baseline serum neopterin BASE (nmol/L)")                                              # Jeon 2013 Table 4: BASE = 5.85 nmol/L
     lkout <- log(0.0311) ; label("First-order elimination rate of serum neopterin Kout (1/h)")                          # Jeon 2013 Table 4: Kout = 0.0311 1/h
     lemax <- log(16.1)   ; label("Maximum stimulatory effect on neopterin production EMAX; multiplier on Kin (unitless)") # Jeon 2013 Table 4: EMAX = 16.1
-    lga   <- log(1.24)   ; label("Hill coefficient GA on the sigmoid stimulation function (unitless)")                  # Jeon 2013 Table 4: GA = 1.24
-    lca   <- log(405)    ; label("Coefficient CA in EC50(t) = ECB * (1 + CA * (1 - exp(-CB*t))) (unitless)")            # Jeon 2013 Table 4: CA = 405
+    lhill   <- log(1.24)   ; label("Hill coefficient GA on the sigmoid stimulation function (unitless)")                  # Jeon 2013 Table 4: GA = 1.24
+    lemax_ec50_increase   <- log(405)    ; label("Coefficient CA in EC50(t) = ECB * (1 + CA * (1 - exp(-CB*t))) (unitless)")            # Jeon 2013 Table 4: CA = 405
     lk_ec50_increase   <- log(0.0068) ; label("Coefficient CB in EC50(t) = ECB * (1 + CA * (1 - exp(-CB*t))) (1/h)")                 # Jeon 2013 Table 4: CB = 0.0068 1/h
-    lecb  <- log(2.17)   ; label("Baseline of EC50 ECB (pg/mL)")                                                        # Jeon 2013 Table 4: ECB = 2.17 (same units as Cc, pg/mL)
+    lec50_baseline  <- log(2.17)   ; label("Baseline of EC50 ECB (pg/mL)")                                                        # Jeon 2013 Table 4: ECB = 2.17 (same units as Cc, pg/mL)
     lmtt  <- log(14.6)   ; label("Mean transit time MTT (h)")                                                           # Jeon 2013 Table 4: MTT = 14.6 h
 
     # ---------------------------------------------------------------
@@ -123,7 +123,7 @@ Jeon_2013_interferonAlfa2a <- function() {
     etalcl ~ log(1 + 0.261^2)  # Jeon 2013 Table 4: omega_CL = 26.1%
     etalvc ~ log(1 + 0.238^2)  # Jeon 2013 Table 4: omega_V = 23.8%
     etald2 ~ log(1 + 0.357^2)  # Jeon 2013 Table 4: omega_D2 = 35.7%
-    etalrf ~ log(1 + 0.347^2)  # Jeon 2013 Table 4: omega_RF = 34.7%
+    etallogitf_zero_order ~ log(1 + 0.347^2)  # Jeon 2013 Table 4: omega_RF = 34.7%
     etalka ~ log(1 + 0.77^2)  # Jeon 2013 Table 4: omega_Ka = 77.0%
 
     # PD IIV: BASE, CB, GA, ECB, MTT (no IIV reported on Kout, EMAX, CA).
@@ -134,8 +134,8 @@ Jeon_2013_interferonAlfa2a <- function() {
     #   omega^2_MTT  = log(0.1336^2 + 1) = 0.01769
     etalrbase ~ log(1 + 0.1385^2)  # Jeon 2013 Table 4: omega_BASE = 13.85%
     etalk_ec50_increase   ~ log(1 + 0.5731^2)  # Jeon 2013 Table 4: omega_CB = 57.31%
-    etalga   ~ log(1 + 0.1351^2)  # Jeon 2013 Table 4: omega_GA = 13.51%
-    etalecb  ~ log(1 + 0.2131^2)  # Jeon 2013 Table 4: omega_ECB = 21.31%
+    etalhill   ~ log(1 + 0.1351^2)  # Jeon 2013 Table 4: omega_GA = 13.51%
+    etalec50_baseline  ~ log(1 + 0.2131^2)  # Jeon 2013 Table 4: omega_ECB = 21.31%
     etalmtt  ~ log(1 + 0.1336^2)  # Jeon 2013 Table 4: omega_MTT = 13.36%
 
     # ---------------------------------------------------------------
@@ -174,10 +174,10 @@ Jeon_2013_interferonAlfa2a <- function() {
     d2   <- exp(ld2   + etald2)
     ka   <- exp(lka   + etalka)
     alag <- exp(ltlag)
-    rf   <- exp(lrf   + etalrf)
+    logitf_zero_order   <- exp(llogitf_zero_order   + etallogitf_zero_order)
     # Fz: zero-order absorbed fraction via logit transform of RF
     # (Jeon 2013 Table 4 footnote b: Fz = e^RF / (1 + e^RF)).
-    fz   <- expit(rf)
+    fz   <- expit(logitf_zero_order)
 
     kel <- cl / vc
 
@@ -188,10 +188,10 @@ Jeon_2013_interferonAlfa2a <- function() {
     rbase <- exp(lrbase + etalrbase)
     kout <- exp(lkout)
     emax <- exp(lemax)
-    ga   <- exp(lga   + etalga)
-    ca   <- exp(lca)
+    hill   <- exp(lhill   + etalhill)
+    emax_ec50_increase   <- exp(lemax_ec50_increase)
     k_ec50_increase   <- exp(lk_ec50_increase   + etalk_ec50_increase)
-    ecb  <- exp(lecb  + etalecb)
+    ec50_baseline  <- exp(lec50_baseline  + etalec50_baseline)
     mtt  <- exp(lmtt  + etalmtt)
 
     # At baseline (no drug) the turnover system holds neopterin = BASE
@@ -208,7 +208,7 @@ Jeon_2013_interferonAlfa2a <- function() {
     # CDF-of-exponential shape that raises EC50 from ECB at t = 0 toward
     # an asymptote of ECB * (1 + CA) as t -> infinity.
     # ---------------------------------------------------------------
-    ec50t <- ecb * (1 + ca * (1 - exp(-k_ec50_increase * t)))
+    ec50t <- ec50_baseline * (1 + emax_ec50_increase * (1 - exp(-k_ec50_increase * t)))
 
     # ---------------------------------------------------------------
     # ODE system
@@ -227,7 +227,7 @@ Jeon_2013_interferonAlfa2a <- function() {
     # ECB is reported on the same pg/mL scale as Cc (Jeon 2013 Table 4
     # baseline of EC50), so the Hill expression uses Cc (pg/mL) directly:
     #   stim = EMAX * Cc^GA / (EC50(t)^GA + Cc^GA)
-    stim <- emax * Cc^ga / (ec50t^ga + Cc^ga)
+    stim <- emax * Cc^hill / (ec50t^hill + Cc^hill)
 
     # Neopterin turnover with one transit compartment delaying the signal.
     # Paper compartments A(3) = transit, A(4) = neopterin observation; the

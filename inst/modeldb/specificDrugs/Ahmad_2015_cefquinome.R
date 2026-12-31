@@ -31,7 +31,6 @@ Ahmad_2015_cefquinome <- function() {
     sep = " "
   )
   vignette <- "Ahmad_2015_cefquinome"
-  paper_specific_parameters <- c("lkmax")
   units <- list(
     time = "h",
     dosing = "mg/kg",
@@ -106,7 +105,7 @@ Ahmad_2015_cefquinome <- function() {
     label("Net bacterial growth rate knet (1/h)") # Results, ex vivo fit: 'the net growth rate was knet = 0.6915 h-1'
     lbmax <- log(10^9.25)
     label("Maximum bacterial density Bmax (CFU/mL)") # Results, ex vivo fit: 'the maximum number of bacteria Bmax was (10E9.25)'
-    lkmax <- log(1.67)
+    lemax_kill <- log(1.67)
     label("Maximum cefquinome kill rate Emax (1/h)") # Results, ex vivo fit: 'the maximum killing rate was Emax = 1.67 h-1'
     lec50 <- log(0.06)
     label("Serum cefquinome concentration giving half the maximum kill rate EC50 (ug/mL)") # Results, ex vivo fit: 'EC50 = 0.06 ug/mL'
@@ -130,7 +129,7 @@ Ahmad_2015_cefquinome <- function() {
     k21 <- exp(lk21)
     kgrow <- exp(lkgrow)
     bmax <- exp(lbmax)
-    kmax <- exp(lkmax)
+    emax_kill <- exp(lemax_kill)
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     inoc <- exp(linoc)
@@ -143,7 +142,7 @@ Ahmad_2015_cefquinome <- function() {
     # max(Cc, 0): after washout the solver can return a slightly negative
     # concentration, where the non-integer power is undefined.
     cc_pos <- max(Cc, 0)
-    kill <- kmax * cc_pos^hill / (ec50^hill + cc_pos^hill)
+    kill <- emax_kill * cc_pos^hill / (ec50^hill + cc_pos^hill)
     d/dt(bact) <- kgrow * (1 - bact / bmax) * bact - kill * bact
     bact(0) <- inoc
 

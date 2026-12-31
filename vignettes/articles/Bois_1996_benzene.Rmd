@@ -71,7 +71,7 @@ population-SD column.
 
 | Element | Value (typical) | Source |
 |---|---|---|
-| Ventilation/perfusion ratio `vpr` | 1.7 | Table 2, VPR `exp(mu)` |
+| Ventilation/perfusion ratio `ratio_ventilation_perfusion` | 1.7 | Table 2, VPR `exp(mu)` |
 | Flow coefficients `q_rapidly_perfused_density/scfpp/scff/scfbm/scfl` | 0.34 / 0.041 / 0.029 / 0.19 / 1.0 | Table 2 (per unit tissue mass) |
 | Volume coefficients `fvol_rapidly_perfused/scvf/scvbm/scvl` | 0.23 / 0.25 / 0.052 / 0.031 | Table 2 (fractions of LM; fat of WT) |
 | Blood/air partition `pc_blood_air` | 9.65 | Table 2, Pba `exp(mu)` |
@@ -82,7 +82,7 @@ population-SD column.
 | Endogenous phenol formation `kf` | 0.014 mg/min | Table 2, Kf `exp(mu)` |
 | Metabolite excretion `kurine_metab` | 0.0016 /min | Table 2, Ke `exp(mu)` |
 | Urine formation `fu` | 0.0025 L/min | Table 2, Fu `exp(mu)` |
-| Phenol fraction `fp` | 0.78 | Table 2, fp `exp(mu)` |
+| Phenol fraction `f_urine_phenol` | 0.78 | Table 2, fp `exp(mu)` |
 | Residual (log-scale SD) blood / air / urine | 0.22 / 0.17 / 0.22 | Results (CV ~24 / 19 / 24%) |
 
 **Units check (per ODE term).** Tissue concentrations `C_i` are mg/L, volumes
@@ -109,14 +109,14 @@ bz <- readModelDb("Bois_1996_benzene")
 # Typical-value model (between-subject variability zeroed).
 bz_tv <- rxode2::zeroRe(bz)
 
-sim_bz <- function(mod, times, wt, cexp, texp) {
+sim_bz <- function(mod, times, wt, conc_air_mgl, t_exposure_end) {
   obs <- data.frame(
     id = 1L, time = times, amt = NA_real_, evid = 0L,
     cmt = NA_character_, dvid = 1L, WT = wt
   )
   as.data.frame(rxode2::rxSolve(
     mod, obs,
-    params = c(cexp = cexp, texp = texp),
+    params = c(conc_air_mgl = conc_air_mgl, t_exposure_end = t_exposure_end),
     atol = 1e-12, rtol = 1e-10, maxsteps = 1e6
   ))
 }
@@ -135,8 +135,8 @@ exposure (Figure 4B/D).
 
 ```{r fig-timecourse}
 tt <- seq(0, 2880, by = 5) # 48 h, minutes
-hi <- sim_bz(bz_tv, tt, wt = 55, cexp = 10 * ppm_to_mgL, texp = 240)
-lo <- sim_bz(bz_tv, tt, wt = 55, cexp = 1.7 * ppm_to_mgL, texp = 240)
+hi <- sim_bz(bz_tv, tt, wt = 55, conc_air_mgl = 10 * ppm_to_mgL, t_exposure_end = 240)
+lo <- sim_bz(bz_tv, tt, wt = 55, conc_air_mgl = 1.7 * ppm_to_mgL, t_exposure_end = 240)
 
 bz_long <- bind_rows(
   transform(hi, exposure = "10 ppm"),
@@ -174,7 +174,7 @@ grid <- seq(0, d3w, by = 60)
 ppm_levels <- c(0.001, 0.01, 0.1, 1, 10)
 
 last_day <- function(ppm) {
-  s <- sim_bz(bz_tv, grid, wt = 73, cexp = ppm * ppm_to_mgL, texp = 1e12)
+  s <- sim_bz(bz_tv, grid, wt = 73, conc_air_mgl = ppm * ppm_to_mgL, t_exposure_end = 1e12)
   a <- s[nrow(s), ]
   b <- s[s$time == d3w - 1440, ]
   data.frame(
@@ -228,7 +228,7 @@ coh_obs <- do.call(rbind, lapply(seq_len(nsub), function(i) {
 }))
 coh <- as.data.frame(rxode2::rxSolve(
   bz, coh_obs,
-  params = c(cexp = 0.001 * ppm_to_mgL, texp = 1e12),
+  params = c(conc_air_mgl = 0.001 * ppm_to_mgL, t_exposure_end = 1e12),
   atol = 1e-12, rtol = 1e-10, maxsteps = 1e6
 ))
 
@@ -262,7 +262,7 @@ frac_typ <- 100 * f1$total_mg_day / f1$inhaled_mg_day
 frac_range <- diff(range(lin$fraction_pct))
 
 # 3. Baseline urinary phenol with no exposure (endogenous steady state).
-base <- sim_bz(bz_tv, c(0, 600), wt = 73, cexp = 0, texp = 0)
+base <- sim_bz(bz_tv, c(0, 600), wt = 73, conc_air_mgl = 0, t_exposure_end = 0)
 phenol_base <- tail(base$Cphu, 1)
 
 val <- data.frame(
@@ -326,7 +326,7 @@ stopifnot(
   quantity.** Because metabolism is linear over the studied range, the paper
   reports that only the `Vmax/Km` scaling coefficients retain meaning (the
   first-order metabolic rate). The file parameterises the liver and bone-marrow
-  first-order rates `rkml`, `rkmbm` directly and recovers `Km = Vmax/rate`.
+  first-order rates `k_met_liver`, `rkmbm` directly and recovers `Km = Vmax/rate`.
 * **Inhalation enters as a concentration forcing.** `CEXP` is the time-constant
   chamber air concentration while `t < TEXP`; there is no dosing compartment.
   The vignette overrides `CEXP`/`TEXP` per scenario. The pulmonary exchange is

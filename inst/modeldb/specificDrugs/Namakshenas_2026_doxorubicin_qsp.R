@@ -54,7 +54,6 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     "f_release_42c",
     "c0lip",
     "fiw_tumor",
-    "fpst",
     "k_uptake_efflux",
     "kelim_dox",
     "kelim_lip",
@@ -182,7 +181,7 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     density_cell_tumor <- fixed(5e8) ; label("Tumor cell density (cells/mL)")               # Table 1 rho_cells = 5e8 cells/mL (Del Monte 2009)
 
     # --- Transport parameters (Table 1) ---
-    fpst <- fixed(0.047)    ; label("Systemic-to-tumor plasma flow (mL/mL/s)")     # Table 1 FpST = 0.047 mL_blood/(mL_tissue.s) (Ten Hagen 2021); converted to /h in model()
+    q_tumor_plasma <- fixed(0.047)    ; label("Systemic-to-tumor plasma flow (mL/mL/s)")     # Table 1 FpST = 0.047 mL_blood/(mL_tissue.s) (Ten Hagen 2021); converted to /h in model()
     ppe_dox <- fixed(39.6)  ; label("DOX permeability-surface area product (1/h)") # Table 1 Ppedox.Spe,vas = 39.6 /h (Ramajayam 2021)
     ppe_lip <- fixed(0.245) ; label("TSL permeability-surface area product (1/h)") # Table 1 Ppelip.Spe,vas = 0.245 /h (Gasselhuber 2012)
     ttran <- fixed(5)       ; label("Tumor transit time (s)")                      # Table 1 ttran = 5 s (Ten Hagen 2021); converted to h in model()
@@ -233,7 +232,7 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     # ===================================================================
     r37 <- 3600 / time_constant_release_37c         # 37 C characteristic release rate (1/h)
     r42 <- 3600 / time_constant_release_42c         # 42 C characteristic release rate (1/h)
-    fpst_h <- fpst * 3600       # systemic-to-tumor plasma flow (mL/(mL.h))
+    fpst_h <- q_tumor_plasma * 3600       # systemic-to-tumor plasma flow (mL/(mL.h))
     ttran_h <- ttran / 3600     # tumor transit time (h)
     # (ng/1e5 cells) -> (ug/mL) using the tumor cell density: a per-cell
     # amount of 1 ng/1e5 cells at rho_cells cells/mL is rho_cells/1e8 ug/mL.

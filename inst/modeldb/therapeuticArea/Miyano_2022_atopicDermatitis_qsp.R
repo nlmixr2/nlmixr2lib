@@ -47,17 +47,9 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     "ox40l"
   )
   paper_specific_parameters <- c(
-    "lslope_il4_barrier_recovery_inhibition",
-    "lslope_pathogens_barrier_degradation",
-    "lksyn_th17_il17",
-    "lksyn_th22_il22",
-    "lksyn_th2_il31",
-    "lksyn_tslp_ox40l",
-    "lksyn_ox40l",
     "lk_recovery_barrier_placebo",
     "lk_pathogen_th17_differentiation",
     "lk_pathogen_th22_differentiation",
-    "lslope_ifng_th1_differentiation",
     "lk_pathogen_th2_differentiation",
     "lk_recovery_barrier",
     "lk_pathogen_th1_differentiation",
@@ -70,7 +62,7 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     "r_tslp",
     "r_ox40l",
     "c_rifng",
-    "e_a2"
+    "sf_il13_inhibition"
   )
 
   units <- list(
@@ -331,7 +323,7 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     r_tslp    <- fixed(0)   ; label("TSLP inhibition fraction by drug; 0=no inhibition; 0.99=full antibody inhibition (fraction)")             # paper Sec 2.3, r_inhibit
     r_ox40l   <- fixed(0)   ; label("OX40L inhibition fraction by drug; 0=no inhibition; 0.99=full antibody inhibition (fraction)")            # paper Sec 2.3, r_inhibit
     c_rifng   <- fixed(0)   ; label("Additive rIFNg concentration in skin; 0=no rIFNg; 210=rIFNg 50 ug/m^2 qd SC arm (unitless)")               # paper Sec 2.3 Eq, c_rIFNg
-    e_a2      <- fixed(1)   ; label("Tralokinumab effective-inhibition factor multiplier; 1.0 for lebrikizumab/dupilumab; 0.4396 for tralokinumab (unitless)")   # paper Sec 4.2 (e_a2 = 0.44); AD_QSP_model.py L140
+    sf_il13_inhibition      <- fixed(1)   ; label("Tralokinumab effective-inhibition factor multiplier; 1.0 for lebrikizumab/dupilumab; 0.4396 for tralokinumab (unitless)")   # paper Sec 4.2 (e_a2 = 0.44); AD_QSP_model.py L140
   })
 
   model({
@@ -405,7 +397,7 @@ Miyano_2022_atopicDermatitis_qsp <- function() {
     # Tralokinumab:   r_il13 is applied as r_il13 * e_a2 (e_a2 = 0.4396,
     # other IL-13 antibodies use e_a2 = 1). AD_QSP_model.py L140,144-151.
     IL4_eff  <- (1 - r_il4)             * il4
-    IL13_eff <- (1 - r_il13 * e_a2)     * il13
+    IL13_eff <- (1 - r_il13 * sf_il13_inhibition)     * il13
     IL17_eff <- (1 - r_il17)            * il17
     IL22_eff <- (1 - r_il22)            * il22
     IL31_eff <- (1 - r_il31)            * il31

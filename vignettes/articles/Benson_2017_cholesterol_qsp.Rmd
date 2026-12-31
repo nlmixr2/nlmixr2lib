@@ -74,7 +74,7 @@ summarize every structural parameter, reaction equation, and unit check.
 
 | Parameter group | Model parameter(s) | Value(s) | Units | Source location |
 |---|---|---|---|---|
-| Pathway input & competing fraction | `j_in`, `f_comp` | `0.5`, `0.01` | `1/s`, `fraction` | Benson 2017 Fig 2A cone 1 & Fig S1 rosuvastatin IC10-IC90 (`j_in`); Watterson 2013 Sec 2.2 (`f_comp = 1/100`) |
+| Pathway input & competing fraction | `ksyn_acoa`, `f_comp` | `0.5`, `0.01` | `1/s`, `fraction` | Benson 2017 Fig 2A cone 1 & Fig S1 rosuvastatin IC10-IC90 (`ksyn_acoa`); Watterson 2013 Sec 2.2 (`f_comp = 1/100`) |
 | Terminal efflux constants | `k_squal_out`, `k_ggpp_out` | `1`, `1` | `1/s` | Watterson 2013 Sec 2.2 / Benson 2017 Fig 1 (terminal sinks equal production at steady state) |
 | Enzyme levels (Table 2) | `enz_hmgcs1`, `enz_hmgcr`, `enz_mvk`, `enz_pmvk`, `enz_mvd`, `enz_idi1`, `enz_fdps`, `enz_ggps1`, `enz_fdft1` | `1441`, `258`, `76`, `874`, `111`, `2707`, `7029`, `86`, `3425` | `unitless` | Benson 2017 Table 2 (normalized macrophage microarray levels from Watterson 2013) |
 | Unmeasured IDI2 level | `enz_idi2` | `2707` | `unitless` | Table 2 prints `-`; set equal to paralogue `IDI1` (`2707`), present in SBML `re10` and matching Fig 2B wild-type off-target flux (`1.09e-6 1/s`) |

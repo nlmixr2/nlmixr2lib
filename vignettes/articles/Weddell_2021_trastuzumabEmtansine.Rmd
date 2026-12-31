@@ -88,8 +88,8 @@ human, HER2-positive metastatic breast cancer.
 | `rbase_target` = 17000 nM | fixed | SBML `Ag_initial` (Table S1: 10^6 receptors/cell) |
 | `kint` = `kdeg` = 0.1188 /h | fixed | Table S1 (SBML 0.12) |
 | `kdeg_adc_internal` = 0.033 /h | fixed | Table S1 |
-| `d_ab` = 3.6e-8 m^2/h, `p_ab` = 7.2e-5 m/h, `void_frac` = 0.24 | fixed | Table S1 |
-| `r_krogh` = 78 um, `r_capillary` = 8 um, `dr` = 5 um, `nr` = 14 | fixed | Table S1 |
+| `diffusivity_adc` = 3.6e-8 m^2/h, `perm_capillary_adc` = 7.2e-5 m/h, `void_frac` = 0.24 | fixed | Table S1 |
+| `r_krogh` = 78 um, `r_capillary` = 8 um, `step_radial` = 5 um, `n_radial_points` = 14 | fixed | Table S1 |
 | `tumor_mass0` = 5 g | fixed | Table S1 |
 | `kgrow` = 1.8e-4 /h, `kgrow_linear` = 4.583e-5 g/h, `pow_growth_switch` = 20 | fixed | Table S1 (SBML `L0` 0.00117, `L1` 4.58e-5) |
 | `kkill` = 2.08e-5 /h | fixed | Table S1 |

@@ -27,8 +27,6 @@ Netterberg_2017_docetaxel <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lsl", "lba", "lmt", "lpo")
-
   compartmentData <- list(
     circ = list(analyte = "neutrophils", units = "mg", specimen = "whole blood", verified = FALSE),
     precursor1 = list(analyte = "progenitor cells", units = "mg", specimen = "not applicable", verified = FALSE),
@@ -108,15 +106,15 @@ Netterberg_2017_docetaxel <- function() {
     # against the publication was not performed; this is documented in
     # the vignette Errata.
     # ------------------------------------------------------------------
-    lba <- log(5.21965);          label("Baseline ANC BA (10^9 cells/L)")                                                            # .mod $THETA(1); .lst FINAL TH 1 = 5.22
-    lmt <- log(84.1791);          label("Mean transit time MT through the proliferation -> circulation chain (h)")                   # .mod $THETA(2); .lst FINAL TH 2 = 84.2
+    lrbase_anc <- log(5.21965);          label("Baseline ANC BA (10^9 cells/L)")                                                            # .mod $THETA(1); .lst FINAL TH 1 = 5.22
+    lmtt <- log(84.1791);          label("Mean transit time MT through the proliferation -> circulation chain (h)")                   # .mod $THETA(2); .lst FINAL TH 2 = 84.2
 
     # SL slope: Kloft 2006 reports the slope in L/umol; the .mod converts to 1/(mg/L) using the docetaxel
     # MW (807.88 g/mol, rounded to 808): `SL = THETA(3) / 808 * 1000` where THETA(3) carries L/umol units.
     # Pre-converting the value here keeps the model body free of the MW factor and lets the input
     # CP_MGL covariate be in mg/L directly (the bundle's NM-TRAN data file ships CP in mg/L).
-    lsl <- log(15.5711 / 808 * 1000); label("Linear drug-effect slope SL on docetaxel concentration (1/(mg/L))")                     # .mod $THETA(3) = 15.5711 L/umol; pre-converted via docetaxel MW 808 -> 19.27 1/(mg/L)
-    lpo <- log(0.144543);         label("Feedback exponent PO on the (BA / circ) feedback term (unitless)")                          # .mod $THETA(4); .lst FINAL TH 4 = 0.145
+    lslope <- log(15.5711 / 808 * 1000); label("Linear drug-effect slope SL on docetaxel concentration (1/(mg/L))")                     # .mod $THETA(3) = 15.5711 L/umol; pre-converted via docetaxel MW 808 -> 19.27 1/(mg/L)
+    lpow_feedback <- log(0.144543);         label("Feedback exponent PO on the (BA / circ) feedback term (unitless)")                          # .mod $THETA(4); .lst FINAL TH 4 = 0.145
 
     # ------------------------------------------------------------------
     # Covariate effects - Kloft 2006 docetaxel arm.
@@ -125,12 +123,12 @@ Netterberg_2017_docetaxel <- function() {
     # piecewise-linear AAG effect on BACOV uses two separate slopes around
     # the cohort median 1.34 g/L.
     # ------------------------------------------------------------------
-    cov_sexf_ba       <- -0.121451;  label("Multiplicative effect of female sex on baseline ANC (unitless)")                          # .mod $THETA(11); .lst FINAL TH11 = -0.121
-    cov_ecogge1_ba    <-  0.130406;  label("Multiplicative effect of ECOG performance status >= 1 on baseline ANC (unitless)")        # .mod $THETA(8);  .lst FINAL TH 8 =  0.130
-    cov_pc_ba         <- -0.146837;  label("Multiplicative effect of prior anticancer therapy on baseline ANC (unitless)")            # .mod $THETA(7);  .lst FINAL TH 7 = -0.147
-    cov_aag_low_ba    <-  0.174677;  label("Piecewise-linear AAG slope on baseline ANC for AAG <= 1.34 g/L (1/(g/L))")                 # .mod $THETA(9);  .lst FINAL TH 9 =  0.175
-    cov_aag_high_ba   <-  0.494618;  label("Piecewise-linear AAG slope on baseline ANC for AAG  > 1.34 g/L (1/(g/L))")                 # .mod $THETA(10); .lst FINAL TH10 =  0.495
-    cov_aag_sl        <- -0.350693;  label("Linear AAG slope on the drug-effect slope SL, centered at AAG = 1.34 g/L (1/(g/L))")       # .mod $THETA(6);  .lst FINAL TH 6 = -0.351
+    cov_sexf_rbase_anc       <- -0.121451;  label("Multiplicative effect of female sex on baseline ANC (unitless)")                          # .mod $THETA(11); .lst FINAL TH11 = -0.121
+    cov_ecogge1_rbase_anc    <-  0.130406;  label("Multiplicative effect of ECOG performance status >= 1 on baseline ANC (unitless)")        # .mod $THETA(8);  .lst FINAL TH 8 =  0.130
+    cov_pc_rbase_anc         <- -0.146837;  label("Multiplicative effect of prior anticancer therapy on baseline ANC (unitless)")            # .mod $THETA(7);  .lst FINAL TH 7 = -0.147
+    cov_aag_low_rbase_anc    <-  0.174677;  label("Piecewise-linear AAG slope on baseline ANC for AAG <= 1.34 g/L (1/(g/L))")                 # .mod $THETA(9);  .lst FINAL TH 9 =  0.175
+    cov_aag_high_rbase_anc   <-  0.494618;  label("Piecewise-linear AAG slope on baseline ANC for AAG  > 1.34 g/L (1/(g/L))")                 # .mod $THETA(10); .lst FINAL TH10 =  0.495
+    cov_aag_slope        <- -0.350693;  label("Linear AAG slope on the drug-effect slope SL, centered at AAG = 1.34 g/L (1/(g/L))")       # .mod $THETA(6);  .lst FINAL TH 6 = -0.351
 
     # ------------------------------------------------------------------
     # Inter-individual variability - Kloft 2006 docetaxel arm.
@@ -140,9 +138,9 @@ Netterberg_2017_docetaxel <- function() {
     # parameter was set to 0 here (estimated to 0.0216452 in the original
     # publication)"). This deviation is documented in vignette Errata.
     # ------------------------------------------------------------------
-    etalba ~ 0.0639703   # .mod $OMEGA(1,1); .lst FINAL ETA1 = 6.40e-2 (variance on log-eta scale)
-    etalmt ~ 0.0191785   # .mod $OMEGA(2,2); .lst FINAL ETA2 = 1.92e-2
-    etalsl ~ 0.128412    # .mod $OMEGA(3,3); .lst FINAL ETA3 = 1.28e-1
+    etalrbase_anc ~ 0.0639703   # .mod $OMEGA(1,1); .lst FINAL ETA1 = 6.40e-2 (variance on log-eta scale)
+    etalmtt ~ 0.0191785   # .mod $OMEGA(2,2); .lst FINAL ETA2 = 1.92e-2
+    etalslope ~ 0.128412    # .mod $OMEGA(3,3); .lst FINAL ETA3 = 1.28e-1
 
     # ------------------------------------------------------------------
     # Residual error - Kloft 2006 docetaxel arm.
@@ -161,26 +159,26 @@ Netterberg_2017_docetaxel <- function() {
     # Composite baseline-ANC covariate factor - Kloft 2006 .mod $PK BACOV
     # block: BACOV = (1 + BASEX) * (1 + BAPERF) * (1 + BAPC) * (1 + BAAAG)
     aag_dev <- AAG - 1.34
-    ba_aag_eff <- ifelse(aag_dev <= 0, cov_aag_low_ba * aag_dev, cov_aag_high_ba * aag_dev)
+    ba_aag_eff <- ifelse(aag_dev <= 0, cov_aag_low_rbase_anc * aag_dev, cov_aag_high_rbase_anc * aag_dev)
     ba_cov <-
-      (1 + cov_sexf_ba    * SEXF) *
-      (1 + cov_ecogge1_ba * ECOG_GE1) *
-      (1 + cov_pc_ba      * PRIOR_ANTICANCER) *
+      (1 + cov_sexf_rbase_anc    * SEXF) *
+      (1 + cov_ecogge1_rbase_anc * ECOG_GE1) *
+      (1 + cov_pc_rbase_anc      * PRIOR_ANTICANCER) *
       (1 + ba_aag_eff)
 
     # Drug-effect-slope covariate factor - Kloft 2006 .mod $PK SLCOV block
-    sl_cov <- 1 + cov_aag_sl * aag_dev
+    sl_cov <- 1 + cov_aag_slope * aag_dev
 
     # Individual parameters (PD layer - the only layer in this PD-only model)
-    ba <- exp(lba + etalba) * ba_cov
-    mt <- exp(lmt + etalmt)
-    sl <- exp(lsl + etalsl) * sl_cov
-    po <- exp(lpo)
+    rbase_anc <- exp(lrbase_anc + etalrbase_anc) * ba_cov
+    mtt <- exp(lmtt + etalmtt)
+    slope <- exp(lslope + etalslope) * sl_cov
+    pow_feedback <- exp(lpow_feedback)
 
     # Transit-rate constant: the chain has 3 transit compartments plus the
     # proliferation and circulating compartments, so KTR = (NN + 1) / MTT = 4 / MTT
     # per the .mod $PK block (`K = 4/MT`).
-    ktr <- 4 / mt
+    ktr <- 4 / mtt
 
     # ------------------------------------------------------------------
     # Drug effect (linear)
@@ -188,7 +186,7 @@ Netterberg_2017_docetaxel <- function() {
     # CP_MGL is the time-varying docetaxel plasma concentration (mg/L),
     # supplied per event row from an upstream popPK simulation. SL has
     # been pre-converted to 1/(mg/L) so the product is unitless.
-    drug <- sl * CP_MGL
+    drug <- slope * CP_MGL
 
     # ------------------------------------------------------------------
     # Friberg myelosuppression chain (Kloft 2006 docetaxel arm).
@@ -205,7 +203,7 @@ Netterberg_2017_docetaxel <- function() {
     # vignette as post-hoc summaries of the simulated ANC trajectory.
     # ------------------------------------------------------------------
     d/dt(circ)       <-  ktr * precursor4 - ktr * circ
-    d/dt(precursor1) <-  ktr * precursor1 * (1 - drug) * (ba / circ)^po - ktr * precursor1
+    d/dt(precursor1) <-  ktr * precursor1 * (1 - drug) * (rbase_anc / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <-  ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <-  ktr * precursor2 - ktr * precursor3
     d/dt(precursor4) <-  ktr * precursor3 - ktr * precursor4
@@ -215,11 +213,11 @@ Netterberg_2017_docetaxel <- function() {
     # trick (`F1=BA; F2=BA; ...; F5=BA` combined with TIME=0 AMT=1 records on
     # CMT=1..5 in the bundle's NM-TRAN dataset, which initializes each compartment
     # to BA via F_i * 1 = BA at TIME=0).
-    circ(0)       <- ba
-    precursor1(0) <- ba
-    precursor2(0) <- ba
-    precursor3(0) <- ba
-    precursor4(0) <- ba
+    circ(0)       <- rbase_anc
+    precursor1(0) <- rbase_anc
+    precursor2(0) <- rbase_anc
+    precursor3(0) <- rbase_anc
+    precursor4(0) <- rbase_anc
 
     # ------------------------------------------------------------------
     # Observation: absolute neutrophil count ANC (10^9 cells/L) on linear scale.

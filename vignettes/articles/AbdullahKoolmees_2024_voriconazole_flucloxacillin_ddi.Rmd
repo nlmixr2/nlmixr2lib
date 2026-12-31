@@ -124,7 +124,7 @@ source location. Collected here for review:
 | Liver ODE (equation 17) | n/a | Appendix I equation 17 |
 | Kidney ODE (equation 18) | n/a | Appendix I equation 18 |
 | Tissue volumes `v_*` | 18.2, 10.5, 1.45, 0.65, 0.33, 0.31, 1.8, 0.5, 29, 0.15, 5.6 L | Table 3 "Tissue volume (L)"; supplement "System Parameters" |
-| Cardiac output `q_co` | 390 L/h | Supplement `CA = 6.5 * 60` |
+| Cardiac output `q_cardiac_output` | 390 L/h | Supplement `CA = 6.5 * 60` |
 | Blood-flow fractions `fq_*` | 0.05, 0.05, 0.12, 0.15, 0.04, 0.19, 0.17, 0.03, 0.065 | Supplement `Qxx = <fraction> * CA`; resulting L/h in Table 3 |
 | Blood split `f_venous` / `f_arterial` | 0.705 / 0.295 | Supplement `Vve = 0.705*Vbl`, `Var = 0.295*Vbl` |
 | `wt_ref` | 73 kg | Supplement `Weight = 73` |

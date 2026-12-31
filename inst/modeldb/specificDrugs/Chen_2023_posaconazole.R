@@ -248,7 +248,7 @@ Chen_2023_posaconazole <- function() {
     lvc <- log(144); label("Central volume of distribution (L)")  # Table 2: Vc = 144 L (RSE 4.70%)
     lvp_hv <- log(119); label("Peripheral volume of distribution in healthy volunteers (L)")  # Table 2: Vp,HV = 119 L (RSE 3.10%)
     lvp_patient <- log(119 * (1 + 0.844)); label("Peripheral volume of distribution in patients (L)")  # Table 2: Vp,PAT = Vp,HV * (1 + 0.844) = 219.4 L (theta_Vp,PAT = 0.844, RSE 29.7%)
-    lq_hv <- log(50.6); label("Intercompartmental clearance in healthy volunteers (L/h)")  # Table 2: Q_HV = 50.6 L/h (RSE 4.90%)
+    lq_healthy <- log(50.6); label("Intercompartmental clearance in healthy volunteers (L/h)")  # Table 2: Q_HV = 50.6 L/h (RSE 4.90%)
     lq_patient <- log(50.6 * (1 - 0.675)); label("Intercompartmental clearance in patients (L/h)")  # Table 2: Q_PAT = Q_HV * (1 - 0.675) = 16.45 L/h (theta_Q,PAT = -0.675, RSE 10.3%)
 
     # Covariate effects on oral suspension bioavailability, transit rate, and clearance (Table 2; mmc1.docx)
@@ -322,7 +322,7 @@ Chen_2023_posaconazole <- function() {
     cl <- exp(lcl + etalcl) * (1 + cov_alb_cl * hypoalb)
     vc <- exp(lvc + etalvc)
     vp <- ifelse(DIS_HEALTHY == 1, exp(lvp_hv), exp(lvp_patient))
-    q <- ifelse(DIS_HEALTHY == 1, exp(lq_hv), exp(lq_patient))
+    q <- ifelse(DIS_HEALTHY == 1, exp(lq_healthy), exp(lq_patient))
 
     # 3. Micro-constants
     kel <- cl / vc

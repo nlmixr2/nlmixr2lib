@@ -105,7 +105,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
   # the paper propagates uncertainty by sampling the variance-covariance
   # matrix rather than through model-level variability.
   # ==========================================================================
-  paper_specific_parameters <- c("log10_viral_load_max", "vlmin", "fc")
+  paper_specific_parameters <- c("log10_viral_load_max", "vlmin", "sf_sn_titre_calibration")
 
   ini({
     log10_viral_load_max <- 4.86
@@ -120,7 +120,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
     vlmin <- fixed(1.6)
     label("Minimum log10 post-challenge peak viral load; not a directly published value (back-solved) (log10 copies)")  # not from source as a single number -- back-solved to 1.6 from Figure 3 + Table 2 + Fc; see vignette Assumptions and deviations
 
-    fc <- 143.9
+    sf_sn_titre_calibration <- 143.9
     label("Calibration factor mapping the clinical SN/HCS ratio onto the RM SN-titre axis (unitless)")  # Kandala 2022 Figure 3 / Results: 143.9, 95% CI [90.9, 196.9]
 
     # Residual is a placeholder: the paper's calibration residual scale is not
@@ -139,7 +139,7 @@ Kandala_2022_covid19Vaccine_calibrated_mbma <- function() {
     # ln2 is spelled out because rxode2 provides log() but not log2().
     # ======================================================================
     ln2 <- 0.693147180559945
-    sn_cal_log2 <- log(SN_HCS_RATIO * fc) / ln2
+    sn_cal_log2 <- log(SN_HCS_RATIO * sf_sn_titre_calibration) / ln2
 
     # ======================================================================
     # RM viral-load suppression curve at the calibrated titre (Kandala 2022

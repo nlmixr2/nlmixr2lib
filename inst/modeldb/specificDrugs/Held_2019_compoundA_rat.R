@@ -33,7 +33,7 @@ Held_2019_compoundA_rat <- function() {
     "tnfa",
     "tnfa_periph"
   )
-  paper_specific_parameters <- c("lklps", "lk_distribution_tnfa")
+  paper_specific_parameters <- c("lk_distribution_tnfa")
   units <- list(
     time = "h",
     dosing = "umol/kg (test-compound A into depot); ug/kg (LPS into lps)",
@@ -130,7 +130,7 @@ Held_2019_compoundA_rat <- function() {
     label("Oral bioavailability of test-compound A, F (fraction)") # Methods after Eq. 2: bioavailability F set to unity
 
     # ---- LPS challenge & TNF-alpha turnover PD (Table 3; Eqs. 3-5, 7) ------
-    lklps <- log(8.36)
+    lkel_lps <- log(8.36)
     label("First-order elimination rate constant of LPS from biophase, kLPS (1/h)") # Table 3: kLPS = 8.36 h^-1 (CV 29%, t1/2 5 min)
     lks <- log(3.28)
     label("First-order signal transduction rate constant across S1-S3, ks (1/h)") # Table 3: ks = 3.28 h^-1 (CV 8.1%, t1/2 13 min)
@@ -156,7 +156,7 @@ Held_2019_compoundA_rat <- function() {
     # ---- Inter-individual variability (Tables 3-5; Appendix 1, diagonal) ---
     # Appendix 1: Vmax normal; kLPS, SC50, kout, IC50 log-normal; Imax logit-normal; no correlations.
     etalvmax ~ 0.115^2 # Table 4: Vmax IIV = 11.5% CV (IIV CV 22%); normal distribution vmax = exp(lvmax) * (1 + etalvmax)
-    etalklps ~ log(0.304^2 + 1) # Table 3: kLPS IIV = 30.4% (IIV CV 19%); log-normal omega^2 = log(CV^2 + 1)
+    etalkel_lps ~ log(0.304^2 + 1) # Table 3: kLPS IIV = 30.4% (IIV CV 19%); log-normal omega^2 = log(CV^2 + 1)
     etalsc50 ~ log(0.090^2 + 1) # Table 3: SC50 IIV = 9.0% (IIV CV 42%); log-normal omega^2 = log(CV^2 + 1)
     etalkout ~ log(0.148^2 + 1) # Table 3: kout IIV = 14.8% (IIV CV 34%); log-normal omega^2 = log(CV^2 + 1)
     etalogitimax ~ 0.251^2 # Table 5: Imax IIV = 25.1% (IIV CV 68%); logit-normal omega = 0.251 on logit scale (matches Fig 11 VPC)
@@ -180,7 +180,7 @@ Held_2019_compoundA_rat <- function() {
     km <- exp(lkm)
 
     # Individual LPS challenge and TNF-alpha turnover parameters (Eqs. 3-5, 7, Table 3, Appendix 1)
-    klps <- exp(lklps + etalklps)
+    kel_lps <- exp(lkel_lps + etalkel_lps)
     ks <- exp(lks)
     km_lps <- exp(lkm_lps)
     smax <- exp(lsmax)
@@ -202,7 +202,7 @@ Held_2019_compoundA_rat <- function() {
     f(depot) <- exp(lfdepot)
 
     # Eq. 3: LPS biophase compartment (IV bolus dose in ug/kg)
-    d/dt(lps) <- -klps * lps
+    d/dt(lps) <- -kel_lps * lps
 
     # Eq. 4: Three-compartment LPS signal transduction chain (S1 -> S2 -> S3)
     d/dt(signal1) <- ks * (lps / (km_lps + lps) - signal1)

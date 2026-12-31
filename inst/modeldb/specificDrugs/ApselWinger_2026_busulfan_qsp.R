@@ -70,17 +70,11 @@ ApselWinger_2026_busulfan_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "ldkr",
-    "ldd50",
     "lt12_circ",
-    "ldikr",
-    "lhikr",
-    "lpc50",
     "lthoming",
     "dhealth",
     "prfact",
     "trfact",
-    "lbr50",
     "lrpc_gcsf",
     "ltarget_small_total",
     "lt12_gcsf_zero",
@@ -297,9 +291,9 @@ ApselWinger_2026_busulfan_qsp <- function() {
     label("Busulfan direct-effect EC50 on proliferation, EC50 (ng/L)") # Appendix 2 Tab 3 row 27 & Tab 5 row 2: EC50 = 200000 ng/L (range 1e5-2e6)
     lemax <- fixed(log(1))
     label("Busulfan direct-effect maximum inhibition, Emax (unitless)") # Appendix 2 Tab 3 row 28: Emax = 1
-    ldkr <- fixed(log(1 / 24))
+    lkkill_busulfan <- fixed(log(1 / 24))
     label("Delayed busulfan bone-marrow neutrophil apoptosis rate, dkr (1/h)") # Appendix 2 Tab 3 row 23 & Tab 5 row 3: dkr = 0.04166667 1/h (1/24; range 1.3889e-3 to 1.25)
-    ldd50 <- fixed(log(1e7))
+    lec50_delayed_damage <- fixed(log(1e7))
     label("Busulfan delayed-damage EC50, DD50 (ng/L)") # Appendix 2 Tab 5 row 4: DD50 = 1e7 ng/L (range 1e6-3e7; note Tab 3 row 19 lists 1e6)
     lmtt_damage <- fixed(log(168))
     label("Transit delay time for busulfan delayed damage, tau (h)") # Appendix 2 Tab 3 row 68 & Tab 5 row 5: tau = 168 h (range 12-504)
@@ -316,11 +310,11 @@ ApselWinger_2026_busulfan_qsp <- function() {
     label("Half-life of circulating neutrophils, t12circ (h)") # Appendix 2 Tab 3 row 67 & Tab 5 row 9: t12circ = 7 h (range 3-12)
     lrbase_anc <- fixed(log(1.2e9))
     label("Homeostatic circulating ANC setpoint, ANC0ss (cell/L)") # Appendix 2 Tab 3 row 6: ANC0ss = 1.2e9 cell/L (Tab 5 row 10 range 1-3 x10^9 cell/L)
-    ldikr <- fixed(log(1 / 168))
+    lkkill_host_cells <- fixed(log(1 / 168))
     label("Host-cell apoptosis rate induced by donor cells, dikr (1/h)") # Appendix 2 Tab 3 row 21 & Tab 5 row 6: dikr = 5.952381e-3 1/h (1/168; range 5.952e-4 to 5.952e-2)
-    lhikr <- fixed(log(3 / 168))
+    lkkill_donor_cells <- fixed(log(3 / 168))
     label("Donor-cell apoptosis rate induced by host cells, hikr (1/h)") # Appendix 2 Tab 5 row 7: hikr = 1.785714e-2 1/h (3/168; range 1.786e-3 to 0.1786; note Tab 3 row 35 lists 5.952e-3)
-    lpc50 <- fixed(log(7.5e7))
+    lec50_allee_proliferating_cells <- fixed(log(7.5e7))
     label("Proliferating-cell growth half-saturation constant, PC50 (cell/L)") # Appendix 2 Tab 3 row 58: PC50 = 75000000 cell/L
     hill <- fixed(2)
     label("Proliferating-cell growth Hill exponent, Phi (unitless)") # Appendix 2 Tab 3 row 59: Phi = 2
@@ -337,7 +331,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     label("G-CSF bound-receptor feedback gain on proliferation, prfact (unitless)") # Appendix 2 Tab 3 row 60: prfact = 1
     trfact <- fixed(0.3)
     label("G-CSF bound-receptor feedback gain on transit rate, trfact (unitless)") # Appendix 2 Tab 3 row 75: trfact = 0.3
-    lbr50 <- fixed(log(0.05))
+    lec50_gcsf_receptor_occupancy <- fixed(log(0.05))
     label("G-CSF bound-receptor fraction EC50, br50 (unitless)") # Appendix 2 Tab 3 row 13: br50 = 0.05
     lrbase_gcsf <- fixed(log(24.3))
     label("Homeostatic G-CSF concentration, GCSF0 (ng/L)") # Appendix 2 Tab 3 row 34: GCSF0 = 24.3 ng/L
@@ -410,18 +404,18 @@ ApselWinger_2026_busulfan_qsp <- function() {
     vc <- exp(lvc)
     ec50 <- exp(lec50)
     emax <- exp(lemax)
-    dkr <- exp(ldkr)
-    dd50 <- exp(ldd50)
+    kkill_busulfan <- exp(lkkill_busulfan)
+    ec50_delayed_damage <- exp(lec50_delayed_damage)
     mtt_damage <- exp(lmtt_damage)
     kdam <- exp(lkdam)
     mtt <- exp(lmtt)
     t12_circ <- exp(lt12_circ)
     rbase_anc <- exp(lrbase_anc)
-    dikr <- exp(ldikr)
-    hikr <- exp(lhikr)
-    pc50 <- exp(lpc50)
+    kkill_host_cells <- exp(lkkill_host_cells)
+    kkill_donor_cells <- exp(lkkill_donor_cells)
+    ec50_allee_proliferating_cells <- exp(lec50_allee_proliferating_cells)
     thoming <- exp(lthoming)
-    br50 <- exp(lbr50)
+    ec50_gcsf_receptor_occupancy <- exp(lec50_gcsf_receptor_occupancy)
     rbase_gcsf <- exp(lrbase_gcsf)
     kd_gcsf <- exp(lkd_gcsf)
     mw_gcsf <- exp(lmw_gcsf)
@@ -505,15 +499,15 @@ ApselWinger_2026_busulfan_qsp <- function() {
     his <- hostcells / allcells0
 
     dpr_effect <- 1 - emax * drug_ngl / (ec50 + drug_ngl)
-    dkr_effect <- ddamage / (dd50 + ddamage)
+    dkr_effect <- ddamage / (ec50_delayed_damage + ddamage)
     fbspace <- min(1, allcells0 / max(allcells, 1e-12))
 
     mgcsf <- gcsf / mw_gcsf
     target_total <- target_small_total + rpc_gcsf * (allcells + anc_total)
     b_term <- (mgcsf + target_total + kd_gcsf) / target_total
     brfrac <- 0.5 * (b_term - sqrt(max(0, b_term^2 - 4 * mgcsf / target_total)))
-    fbkprol1 <- 1 + prfact * (brfrac / (brfrac + br50) - brfrac0 / (brfrac0 + br50))
-    fbktr1 <- 1 + trfact * (brfrac / (brfrac + br50) - brfrac0 / (brfrac0 + br50))
+    fbkprol1 <- 1 + prfact * (brfrac / (brfrac + ec50_gcsf_receptor_occupancy) - brfrac0 / (brfrac0 + ec50_gcsf_receptor_occupancy))
+    fbktr1 <- 1 + trfact * (brfrac / (brfrac + ec50_gcsf_receptor_occupancy) - brfrac0 / (brfrac0 + ec50_gcsf_receptor_occupancy))
 
     chemo_apop <- ap1_fludarabine * ce_fludarabine +
       ap1_clofarabine * ce_clofarabine +
@@ -523,8 +517,8 @@ ApselWinger_2026_busulfan_qsp <- function() {
 
     hpc_pos <- max(hpc, 0)
     dpc_pos <- max(dpc_marrow, 0)
-    allee_host <- (hpc_pos / pc50)^hill / (1 + (hpc_pos / pc50)^hill)
-    allee_donor <- (dpc_pos / pc50)^hill / (1 + (dpc_pos / pc50)^hill)
+    allee_host <- (hpc_pos / ec50_allee_proliferating_cells)^hill / (1 + (hpc_pos / ec50_allee_proliferating_cells)^hill)
+    allee_donor <- (dpc_pos / ec50_allee_proliferating_cells)^hill / (1 + (dpc_pos / ec50_allee_proliferating_cells)^hill)
 
     homing_rate <- (1 / thoming) * dpc_central *
       max(0, 1 - (hpc + dpc_marrow) / bm_ss)
@@ -552,31 +546,31 @@ ApselWinger_2026_busulfan_qsp <- function() {
 
     # Host neutrophil pathway
     d/dt(hpc) <- kprolh * fbkprol1 * fbspace * dpr_effect * hpc * allee_host -
-      ktr * hpc * fbktr1 - dikr * dis * hpc
+      ktr * hpc * fbktr1 - kkill_host_cells * dis * hpc
     d/dt(hn1) <- ktr * hpc * fbktr1 - ktr * hn1 * fbktr1 -
-      dkr * dkr_effect * hn1 - dikr * dis * hn1 - chemo_apop * hn1
+      kkill_busulfan * dkr_effect * hn1 - kkill_host_cells * dis * hn1 - chemo_apop * hn1
     d/dt(hn2) <- ktr * hn1 * fbktr1 - ktr * hn2 * fbktr1 -
-      dkr * dkr_effect * hn2 - dikr * dis * hn2
+      kkill_busulfan * dkr_effect * hn2 - kkill_host_cells * dis * hn2
     d/dt(hn3) <- ktr * hn2 * fbktr1 - ktr * hn3 * fbktr1 -
-      dkr * dkr_effect * hn3 - dikr * dis * hn3
+      kkill_busulfan * dkr_effect * hn3 - kkill_host_cells * dis * hn3
     d/dt(hn4) <- ktr * hn3 * fbktr1 - ktr * hn4 * fbktr1 -
-      dkr * dkr_effect * hn4 - dikr * dis * hn4
-    d/dt(hanc) <- ktr * hn4 * fbktr1 - kcirc * hanc - dikr * dis * hanc
+      kkill_busulfan * dkr_effect * hn4 - kkill_host_cells * dis * hn4
+    d/dt(hanc) <- ktr * hn4 * fbktr1 - kcirc * hanc - kkill_host_cells * dis * hanc
 
     # Donor neutrophil pathway (cell count conserved across cc -> bm homing)
     d/dt(dpc_central) <- -homing_rate
     d/dt(dpc_marrow) <- homing_rate * (vc / v_marrow) +
       kprold * fbkprol1 * fbspace * dpr_effect * dpc_marrow * allee_donor -
-      ktr * dpc_marrow * fbktr1 - hikr * his * dpc_marrow
+      ktr * dpc_marrow * fbktr1 - kkill_donor_cells * his * dpc_marrow
     d/dt(dn1) <- ktr * dpc_marrow * fbktr1 - ktr * dn1 * fbktr1 -
-      dkr * dkr_effect * dn1 - hikr * his * dn1 - chemo_apop * dn1
+      kkill_busulfan * dkr_effect * dn1 - kkill_donor_cells * his * dn1 - chemo_apop * dn1
     d/dt(dn2) <- ktr * dn1 * fbktr1 - ktr * dn2 * fbktr1 -
-      dkr * dkr_effect * dn2 - hikr * his * dn2
+      kkill_busulfan * dkr_effect * dn2 - kkill_donor_cells * his * dn2
     d/dt(dn3) <- ktr * dn2 * fbktr1 - ktr * dn3 * fbktr1 -
-      dkr * dkr_effect * dn3 - hikr * his * dn3
+      kkill_busulfan * dkr_effect * dn3 - kkill_donor_cells * his * dn3
     d/dt(dn4) <- ktr * dn3 * fbktr1 - ktr * dn4 * fbktr1 -
-      dkr * dkr_effect * dn4 - hikr * his * dn4
-    d/dt(danc) <- ktr * dn4 * fbktr1 - kcirc * danc - hikr * his * danc
+      kkill_busulfan * dkr_effect * dn4 - kkill_donor_cells * his * dn4
+    d/dt(danc) <- ktr * dn4 * fbktr1 - kcirc * danc - kkill_donor_cells * his * danc
 
     # Endogenous / exogenous G-CSF dynamics
     d/dt(gcsf) <- kin_gcsf - (ke_gcsf + kanc * anc_total) * gcsf

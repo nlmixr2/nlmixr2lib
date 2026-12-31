@@ -48,19 +48,10 @@ CortesRios_2022_spirapril <- function() {
     "acro12",
     "amp24",
     "acro24",
-    "kout_sbp",
-    "kout_dbp",
-    "ka",
-    "amp_ka",
     "acro_ka",
-    "fvd",
-    "ic50",
-    "imax",
-    "hill",
+    "ratio_fdepot_vc",
     "keprod",
     "kemet",
-    "km",
-    "amp_kemet",
     "acro_kemet"
   )
   population <- list(
@@ -108,7 +99,7 @@ CortesRios_2022_spirapril <- function() {
     label("Amplitude of the circadian metabolite-elimination rate (1/h)") # Table E, spirapril 'Ae2' = 0.946
     acro_kemet <- -30.193
     label("Acrophase of the circadian metabolite-elimination rate, radians (unitless)") # Table E, spirapril 'Oe2' = -30.193
-    fvd <- fixed(0.0179)
+    ratio_fdepot_vc <- fixed(0.0179)
     label("Bioavailability over volume of distribution F/Vd (1/L)") # Table C, spirapril 'F/Vd' = 0.0179 (F=50%, Vd=28 L)
     ic50 <- fixed(0.373)
     label("Metabolite concentration for 50% inhibition, literature value used as a plain number (unitless)") # Table C, spirapril 'IC50' = 0.373 nM [spiraprilat (active metabolite)]
@@ -133,7 +124,7 @@ CortesRios_2022_spirapril <- function() {
     kemet_t <- kemet + amp_kemet * cos(2 * pi / 24 * t + acro_kemet)
     # Two-compartment prodrug/metabolite PK (Eqs 8-10); concentrations lumped with F/Vd.
     d/dt(depot) <- -kat * depot
-    d/dt(central) <- fvd * depot * kat - (keprod_t + km) * central
+    d/dt(central) <- ratio_fdepot_vc * depot * kat - (keprod_t + km) * central
     d/dt(metabolite) <- km * central - kemet_t * metabolite
     # Fractional inhibition of BP production by the ACTIVE METABOLITE (Eqs 11-12).
     inh <- imax * metabolite^hill / (ic50^hill + metabolite^hill)

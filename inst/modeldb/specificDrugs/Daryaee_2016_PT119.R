@@ -15,7 +15,7 @@ Daryaee_2016_PT119 <- function() {
     sep = " "
   )
   vignette <- "Daryaee_2016_saFabI"
-  paper_specific_parameters <- c("es0", "koff", "pm_ki", "ratio_km_substrate")
+  paper_specific_parameters <- c("pm_ki", "ratio_km_substrate")
   units <- list(
     time = "h",
     dosing = "none (inhibitor concentration supplied via the CP_PT119_UM covariate, uM)",
@@ -86,7 +86,7 @@ Daryaee_2016_PT119 <- function() {
     # regrowth phase directly (eqn S14 with the drug washed out), set es0 to the
     # engaged complex fraction reached at washout. When M is changed, update es0
     # to 1/(1+M) for a drug-free start.
-    es0 <- fixed(0.6896552)
+    rbase_enzyme_substrate_complex <- fixed(0.6896552)
     label("Initial ES complex fraction [ES]0; design input (fraction)")
 
     # ---- Drug-target kinetics (Table 2, PT119 output column) -------------
@@ -130,7 +130,7 @@ Daryaee_2016_PT119 <- function() {
 
     # ---- Initial conditions ----------------------------------------------
     # es starts at [ES]0 (default = uninhibited 1/beta); bact at the design N0.
-    es(0) <- es0
+    es(0) <- rbase_enzyme_substrate_complex
     bact(0) <- exp(linoc)
 
     # ---- Output ----------------------------------------------------------

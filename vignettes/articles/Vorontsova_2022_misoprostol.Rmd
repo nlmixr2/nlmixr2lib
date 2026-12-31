@@ -83,7 +83,7 @@ below collects them in one place for review.
 | `lvc` (log V/Fb)                                           | log(610) L        | Table 2 V/Fb row                           |
 | `lvmax` (log Vmax/Fb)                                      | log(5.45) pg/mL/h | Table 2 Vmax/Fb row (units interpreted; see Assumptions and deviations) |
 | `lkm` (log Km)                                             | log(2.5) pg/mL    | Table 2 Km row (units interpreted; see Assumptions and deviations) |
-| `lfvb` (log F_v/b)                                         | log(2.3)          | Table 2 F_v/b row                          |
+| `lfdepot_vaginal` (log F_v/b)                                         | log(2.3)          | Table 2 F_v/b row                          |
 | `lka_buccal_25`                                            | log(0.709) 1/h    | Table 2 ka (buccal, 25 microgram) row      |
 | `lka_buccal_50`                                            | log(0.537) 1/h    | Table 2 ka (buccal, 50 microgram) row      |
 | `lka_vaginal_25`                                           | log(0.464) 1/h    | Table 2 ka (vaginal, 25 microgram) row     |

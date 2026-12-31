@@ -29,8 +29,6 @@ Clinckers_2008_MHD_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lk_effect_central", "lv3a", "lv3b", "lv3c")
-
   compartmentData <- list(
     depot = list(
       analyte = "10,11-dihydro-10-hydroxy-carbamazepine (MHD)",
@@ -134,13 +132,13 @@ Clinckers_2008_MHD_rat <- function() {
     lvc  <- log(0.484)
     label("Central volume of distribution V2 (L)")                                    # Clinckers 2008 Table 2: V2 = 484 mL = 0.484 L
 
-    lv3a <- log(0.813)
+    lv_biophase_control <- log(0.813)
     label("Biophase volume of distribution V3 under control conditions V3a (L)")      # Clinckers 2008 Table 2: V3a = 813 mL = 0.813 L
 
-    lv3b <- log(0.563)
+    lv_biophase_seizure <- log(0.563)
     label("Biophase volume of distribution V3 during acute seizures V3b (L)")         # Clinckers 2008 Table 2: V3b = 563 mL = 0.563 L (P < 0.05 vs V3a)
 
-    lv3c <- log(0.407)
+    lv_biophase_efflux_inhibited <- log(0.407)
     label("Biophase volume of distribution V3 during efflux-transporter blockade V3c (L)")  # Clinckers 2008 Table 2: V3c = 407 mL = 0.407 L (P < 0.05 vs V3a)
 
     ltlag <- log(3.23)
@@ -164,8 +162,8 @@ Clinckers_2008_MHD_rat <- function() {
     # --------------------------------------------------------------------
     etalk_central_effect ~ 0.14                                                                    # Clinckers 2008 Table 2: omega^2(k23) = 0.14
     etalk_effect_central ~ 0.153                                                                   # Clinckers 2008 Table 2: omega^2(k32) = 0.153
-    etalv3a ~ 0.078                                                                   # Clinckers 2008 Table 2: omega^2(V3a) = 0.078
-    etalv3c ~ 0.0187                                                                  # Clinckers 2008 Table 2: omega^2(V3c) = 0.0187
+    etalv_biophase_control ~ 0.078                                                                   # Clinckers 2008 Table 2: omega^2(V3a) = 0.078
+    etalv_biophase_efflux_inhibited ~ 0.0187                                                                  # Clinckers 2008 Table 2: omega^2(V3c) = 0.0187
     etalfr  ~ 0.0975                                                                  # Clinckers 2008 Table 2: omega^2(F1) = 0.0975
     etald2  ~ 0.0575                                                                  # Clinckers 2008 Table 2: omega^2(D2) = 0.0575
 
@@ -223,12 +221,12 @@ Clinckers_2008_MHD_rat <- function() {
     #   verapamil   (SEIZURE_ACUTE = 0, EFFLUX_INHIB = 1) -> V3c * exp(etalv3c)
     # Each per-condition v3 is computed on its own simple line so the
     # mu-referencing parser recognises the eta -> log-parameter mapping.
-    v3a <- exp(lv3a + etalv3a)
-    v3b <- exp(lv3b)
-    v3c <- exp(lv3c + etalv3c)
-    v3  <- v3a * (1 - SEIZURE_ACUTE) * (1 - EFFLUX_INHIB) +
-           v3b *      SEIZURE_ACUTE  * (1 - EFFLUX_INHIB) +
-           v3c * (1 - SEIZURE_ACUTE) *      EFFLUX_INHIB
+    v_biophase_control <- exp(lv_biophase_control + etalv_biophase_control)
+    v_biophase_seizure <- exp(lv_biophase_seizure)
+    v_biophase_efflux_inhibited <- exp(lv_biophase_efflux_inhibited + etalv_biophase_efflux_inhibited)
+    v3  <- v_biophase_control * (1 - SEIZURE_ACUTE) * (1 - EFFLUX_INHIB) +
+           v_biophase_seizure *      SEIZURE_ACUTE  * (1 - EFFLUX_INHIB) +
+           v_biophase_efflux_inhibited * (1 - SEIZURE_ACUTE) *      EFFLUX_INHIB
 
     # Absorption modifiers
     alag <- exp(ltlag)

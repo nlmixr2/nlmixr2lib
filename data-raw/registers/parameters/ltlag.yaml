@@ -66,5 +66,17 @@ former_names:
   now: ltlag_traff
   models: 1
   step: greek-letters
+- name: llag2
+  now: ltlag_depot2
+  models: 1
+  step: short-names
+- name: llagt
+  now: ltlag
+  models: 1
+  step: short-names
+- name: llam2
+  now: ltlag_growth_exponential
+  models: 1
+  step: short-names
 gloss: canonical log-transformed absorption lag time
 section: Log-transformed structural PK parameters

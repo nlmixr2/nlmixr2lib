@@ -66,8 +66,8 @@ the published model; `OBJV = 11151.253`).
 | `lemax0` ↔ EMAX0 | log(3.17) | `.lst` FINAL PARAMETER ESTIMATE TH 5 |
 | `led50` ↔ ED50 (mg/week) | log(12900) | `.lst` FINAL PARAMETER ESTIMATE TH 6 |
 | `lb01` ↔ B01 | log(0.626) | `.lst` FINAL PARAMETER ESTIMATE TH 7 |
-| `lb11` ↔ B11 | log(7.24) | `.lst` FINAL PARAMETER ESTIMATE TH 8 |
-| `lb21` ↔ B21 | log(0.330) | `.lst` FINAL PARAMETER ESTIMATE TH 9 |
+| `llogit_increment_le1_pdv1` ↔ B11 | log(7.24) | `.lst` FINAL PARAMETER ESTIMATE TH 8 |
+| `llogit_increment_le1_pdv2` ↔ B21 | log(0.330) | `.lst` FINAL PARAMETER ESTIMATE TH 9 |
 | `lemax1` ↔ EMAX1 | log(6.65) | `.lst` FINAL PARAMETER ESTIMATE TH 10 |
 | `lemax2` ↔ EMAX2 | log(8.92) | `.lst` FINAL PARAMETER ESTIMATE TH 11 |
 | `cov_crcl_b` ↔ TCLCR (1/(mL/min)) | 0.00650 | `.lst` FINAL PARAMETER ESTIMATE TH 12 |
@@ -102,7 +102,7 @@ dataset:
    higher previous grades.
 4. The "dose-off" baseline check: with no dosing, `eff_s* = 0` and the
    typical-subject probabilities reduce to the Markov transition matrix
-   defined by `logite0_pdv0`, `logite0_pdv1`, `logite0_pdv2`, `lb01`, `lb11`, `lb21` alone.
+   defined by `logite0_pdv0`, `logite0_pdv1`, `logite0_pdv2`, `lb01`, `llogit_increment_le1_pdv1`, `llogit_increment_le1_pdv2` alone.
 
 # Virtual cohort
 

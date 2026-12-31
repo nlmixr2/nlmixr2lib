@@ -77,10 +77,10 @@ initial assignment, reaction and ODE.
 | `vp` (L) | 2.99 | 1.71e-3 | Table 1 (Vper); Table S5 |
 | `v_tumor` (L) | 0.01 | 1.70e-4 | Table 1 (Vtum); Methods |
 | `kp_tumor` | 0.61 | 0.61 | Results (tumor-to-serum ratio at 24 h); Data S1 #29 |
-| `fint` | 0.55 | 0.55 | Methods; Data S1 #30 |
+| `f_interstitial_tumor` | 0.55 | 0.55 | Methods; Data S1 #30 |
 | `kon` (L/nmol/h) | 11.85 | 11.85 | Table 1; Table S4 |
 | `kd` (nmol/L, in vitro) | 0.01862 | 0.01862 | Table S4 (18.62 pmol/L); Data S1 #31 |
-| `fadj` | 30 | 30 | Results ("30 times the initial value"); Data S1 #70 |
+| `sf_kd_in_vitro` | 30 | 30 | Results ("30 times the initial value"); Data S1 #70 |
 | `thalf_cpx` (h) | 1.71 | 1.71 | Table S4; Data S1 #47 |
 | `mw` (g/mol) | 148653.5 | 148653.5 | Data S1 #67 |
 | CCR8 expression per Treg / Tconv / CD8 (central, peripheral, tumor) | 400 / 575 / 0; 1803 / 812 / 1274; 3573 / 906 / 1790 | -- | Data S1 #32-40 |

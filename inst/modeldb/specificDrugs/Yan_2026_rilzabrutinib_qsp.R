@@ -102,8 +102,6 @@ Yan_2026_rilzabrutinib_qsp <- function() {
     )
   )
 
-  paper_specific_parameters <- c("btk0")
-
   ini({
     mw_ril <- fixed(665.77)
     label("Molecular weight of rilzabrutinib (g/mol)")
@@ -137,7 +135,7 @@ Yan_2026_rilzabrutinib_qsp <- function() {
     # koff 'was optimized to 1.2 x 10^-5 s^-1 from its original literature
     # value to improve the fit between observed and predicted BO'.
 
-    btk0 <- fixed(100)
+    target_total <- fixed(100)
     label("Initial (total) BTK concentration (nmol/L)")
     # Yan 2026 Table 1, BO parameters block, 'Initial BTK (uM)' = 0.10
     # (from Xu 2022, ref 15); Methods: 'set to a default value of 0.1 uM'.
@@ -155,13 +153,13 @@ Yan_2026_rilzabrutinib_qsp <- function() {
     # with BTK_free = BTK_0 - BTK_complex (BTK is not resynthesised or
     # degraded in Eq. 1, so the total pool is constant).
     kon <- koff / kd
-    btk_unbound <- btk0 - complex
+    btk_unbound <- target_total - complex
     d/dt(complex) <- kon * btk_unbound * cc_unbound_nm - koff * complex
 
     # BTK occupancy: Yan 2026 Methods, 'the percentage of BTK targets bound
     # by RIL to form the drug-target complex'. occ is the fraction, bo the
     # percentage the paper reports.
-    occ <- complex / btk0
+    occ <- complex / target_total
     bo <- 100 * occ
   })
 }

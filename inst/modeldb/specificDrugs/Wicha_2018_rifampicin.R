@@ -30,14 +30,15 @@ Wicha_2018_rifampicin <- function() {
   paper_specific_parameters <- c(
     "lfd_ec50",
     "lfd_emax",
-    "lfg_k",
-    "lkelf",
+    "lk_plasma_elf",
     "lsd_ec50",
     "lsd_emax",
     "lke_in",
     "lke_out_max",
     "lke_out_50",
-    "lnd_k"
+    "lk_fast_nonm",
+    "lk_slow_nonm",
+    "lk_slow_fast"
   )
 
   compartmentData <- list(
@@ -188,7 +189,7 @@ Wicha_2018_rifampicin <- function() {
     # input with R_ELF being the total-plasma ratio (the unbound-plasma ratio
     # R_ELF/unbound = 1.28 is recovered post hoc by dividing by fu = 0.2).
     # =========================================================================
-    lkelf   <- fixed(log(41.58 * 24))
+    lk_plasma_elf   <- fixed(log(41.58 * 24))
     label("Plasma-to-ELF effect-compartment rate constant kELF (1/day)")
     # Wicha 2018 Table 1 kELF = 41.58/h FIX (Clewe 2015). x 24 h/day. Equivalent
     # to a 1-minute equilibration half-life; ELF concentration tracks plasma at
@@ -235,15 +236,15 @@ Wicha_2018_rifampicin <- function() {
     # growth rate kG are human-specific (Wicha 2018 Table 1 'Value' column
     # 'human' line).
     # =========================================================================
-    lkfn     <- fixed(log(0.897e-6))
+    lk_fast_nonm     <- fixed(log(0.897e-6))
     label("Transfer rate from fast- to nonmultiplying state kFN (1/day)")
     # Wicha 2018 Table 1 kFN = 0.897e-6/day FIX (Clewe 2016 ref 4).
 
-    lksn     <- fixed(log(0.186))
+    lk_slow_nonm     <- fixed(log(0.186))
     label("Transfer rate from slow- to nonmultiplying state kSN (1/day)")
     # Wicha 2018 Table 1 kSN = 0.186/day FIX (Clewe 2016 ref 4).
 
-    lksf     <- fixed(log(0.0145))
+    lk_slow_fast     <- fixed(log(0.0145))
     label("Transfer rate from slow- to fast-multiplying state kSF (1/day)")
     # Wicha 2018 Table 1 kSF = 0.0145/day FIX (Clewe 2016 ref 4).
 
@@ -261,7 +262,7 @@ Wicha_2018_rifampicin <- function() {
     # also lists kG = 0.150 hollow-fiber estimated and kG = 0.206 mouse;
     # human and mouse share the kG = 0.206 value per the Clewe 2016 reference).
 
-    lf0      <- fixed(log(4.1))
+    lrbase_fast      <- fixed(log(4.1))
     label("Initial bacterial number of fast-multiplying state F0 (1/mL)")
     # Wicha 2018 Table 1 F0 = 4.1/mL FIX (Clewe 2016 ref 4); the hollow-fiber
     # column lists 4.1 * 50 to account for the larger inoculum, not used here.
@@ -276,7 +277,7 @@ Wicha_2018_rifampicin <- function() {
     # Wicha 2018 Table 1 Bmax = 2.42e8/mL for human prediction FIX (Clewe 2016
     # ref 4). The same row lists 2.02e9 (hollow-fiber) and 4e6 (mouse).
 
-    lfg_k    <- fixed(log(0.017))
+    lslope_inhibition_growth_fast    <- fixed(log(0.017))
     label("Linear inhibition of fast-multiplying bacterial growth FG,k (L/mg)")
     # Wicha 2018 Table 1 FG,k = 0.017 L/mg FIX (Clewe 2016 ref 4).
 
@@ -296,7 +297,7 @@ Wicha_2018_rifampicin <- function() {
     label("Rifampicin concentration at half SD,Emax (mg/L)")
     # Wicha 2018 Table 1 SD,EC50 = 13.4 mg/L FIX (Clewe 2016 ref 4).
 
-    lnd_k    <- fixed(log(0.24))
+    lslope_death_nonm    <- fixed(log(0.24))
     label("Linear nonmultiplying death rate ND,k (L/(mg*day))")
     # Wicha 2018 Table 1 ND,k = 0.24 L/(mg*day) FIX (Clewe 2016 ref 4).
     # Wicha 2018 Table 1 prints the unit string as 'L * mg * days-1'; the
@@ -367,27 +368,27 @@ Wicha_2018_rifampicin <- function() {
     ntr   <- exp(lntr   + etalntr)
 
     # Fixed structural and PD parameters back-transformed from log-scale.
-    kelf       <- exp(lkelf)
+    k_plasma_elf       <- exp(lk_plasma_elf)
     relf       <- exp(lrelf)
     fu_plasma       <- exp(lfu_plasma)
     ke_in      <- exp(lke_in)
     ke_out_max <- exp(lke_out_max)
     ke_out_50  <- exp(lke_out_50)
-    kfn        <- exp(lkfn)
-    ksn        <- exp(lksn)
-    ksf        <- exp(lksf)
+    k_fast_nonm        <- exp(lk_fast_nonm)
+    k_slow_nonm        <- exp(lk_slow_nonm)
+    k_slow_fast        <- exp(lk_slow_fast)
     kns        <- exp(lkns)
     kfslin     <- exp(lkfslin)
     kgrow         <- exp(lkgrow)
-    f0         <- exp(lf0)
+    rbase_fast         <- exp(lrbase_fast)
     rbase         <- exp(lrbase)
     bmax       <- exp(lbmax)
-    fg_k       <- exp(lfg_k)
+    slope_inhibition_growth_fast       <- exp(lslope_inhibition_growth_fast)
     fd_emax    <- exp(lfd_emax)
     fd_ec50    <- exp(lfd_ec50)
     sd_emax    <- exp(lsd_emax)
     sd_ec50    <- exp(lsd_ec50)
-    nd_k       <- exp(lnd_k)
+    slope_death_nonm       <- exp(lslope_death_nonm)
 
     # -----------------------------------------------------------------------
     # 2. Saturable dose-dependent bioavailability (Svensson 2018 Table 1
@@ -441,7 +442,7 @@ Wicha_2018_rifampicin <- function() {
     #    (998/day) input rate gives a ~1-minute equilibration half-life so
     #    Celf tracks plasma rapidly.
     # -----------------------------------------------------------------------
-    d/dt(effect1) <- kelf * (relf * Cc - effect1)
+    d/dt(effect1) <- k_plasma_elf * (relf * Cc - effect1)
     Celf <- effect1
 
     # -----------------------------------------------------------------------
@@ -477,11 +478,11 @@ Wicha_2018_rifampicin <- function() {
     #    variability simulation users can override fd_ec50, sd_ec50, fg_k,
     #    nd_k in the rxode2 model parameter table.
     # -----------------------------------------------------------------------
-    fg_inhib <- 1 - fg_k * Cpae
+    fg_inhib <- 1 - slope_inhibition_growth_fast * Cpae
     if (fg_inhib < 0) fg_inhib <- 0
     fd_drug  <- fd_emax * Cpae / (fd_ec50 + Cpae)
     sd_drug  <- sd_emax * Cpae / (sd_ec50 + Cpae)
-    nd_drug  <- nd_k * Cpae
+    nd_drug  <- slope_death_nonm * Cpae
 
     # -----------------------------------------------------------------------
     # 9. Total live bacteria. The 1e-6 floor avoids log(0) when the killing
@@ -498,14 +499,14 @@ Wicha_2018_rifampicin <- function() {
     #     bacteria, ND_drug a death rate on nonmultiplying bacteria.
     # -----------------------------------------------------------------------
     d/dt(fast) <- kgrow * fast * log(bmax / bact_total) * fg_inhib -
-                  kfs * fast - kfn * fast + ksf * slow -
+                  kfs * fast - k_fast_nonm * fast + k_slow_fast * slow -
                   fd_drug * fast
-    d/dt(slow) <- kfs * fast - ksf * slow - ksn * slow + kns * nonm -
+    d/dt(slow) <- kfs * fast - k_slow_fast * slow - k_slow_nonm * slow + kns * nonm -
                   sd_drug * slow
-    d/dt(nonm) <- kfn * fast + ksn * slow - kns * nonm -
+    d/dt(nonm) <- k_fast_nonm * fast + k_slow_nonm * slow - kns * nonm -
                   nd_drug * nonm
 
-    fast(0) <- f0
+    fast(0) <- rbase_fast
     slow(0) <- rbase
     nonm(0) <- 0
 

@@ -42,5 +42,37 @@ former_names:
   now: popmax_confluence
   models: 1
   step: greek-letters
+- name: CCM
+  now: popmax_b_memory_per_t_helper
+  models: 1
+  step: short-names
+- name: CCN
+  now: popmax_bcell_naive_per_tcell
+  models: 1
+  step: short-names
+- name: cc_m
+  now: popmax_bcell_memory_per_tcell_functional
+  models: 1
+  step: short-names
+- name: cc_n
+  now: popmax_bcell_naive_per_tcell_functional
+  models: 1
+  step: short-names
+- name: ccm
+  now: popmax_b_memory_per_t_helper
+  models: 1
+  step: short-names
+- name: ccn
+  now: popmax_bcell_naive_per_tcell
+  models: 4
+  step: short-names
+- name: kcap
+  now: popmax_bacteria
+  models: 1
+  step: short-names
+- name: khm
+  now: popmax_memory_cd4_t_cell
+  models: 1
+  step: short-names
 gloss: canonical logistic carrying-capacity level of a growth state
 section: Paper-named mechanistic parameters

@@ -44,7 +44,7 @@ vanOs_2024_lefamulin_pkpd <- function() {
     "bact_subcutis",
     "bact_muscle"
   )
-  paper_specific_parameters <- c("lqsub", "lqsub_deep", "pbmax", "vsub", "vsub_deep", "pow_mic_ec50")
+  paper_specific_parameters <- c("lqsub_deep", "pbmax", "vsub_deep", "pow_mic_ec50")
 
   compartmentData <- list(
     central = list(analyte = "lefamulin (unbound)", units = "mg", specimen = "plasma", verified = TRUE),
@@ -161,8 +161,8 @@ vanOs_2024_lefamulin_pkpd <- function() {
     kd    <- fixed(2.07); label("Plasma protein dissociation constant KD (mg/L)")       # Table 1: KD 2.07, fixed
 
     # ---- Soft-tissue distribution (Table 1) --------------------------------
-    lqsub       <- log(2.16); label("Intercompartmental clearance central-subcutaneous ISF Qsub (L/h)")        # Table 1: Qsub 2.16, %RSE 15.6
-    vsub       <- fixed(2.29); label("Subcutaneous ISF volume Vsub (L)")                                       # Table 1: Vsub 2.29, fixed (physiological)
+    lq_subcutis       <- log(2.16); label("Intercompartmental clearance central-subcutaneous ISF Qsub (L/h)")        # Table 1: Qsub 2.16, %RSE 15.6
+    v_subcutis_interstitial       <- fixed(2.29); label("Subcutaneous ISF volume Vsub (L)")                                       # Table 1: Vsub 2.29, fixed (physiological)
     lq_muscle       <- log(2.04); label("Intercompartmental clearance central-muscle ISF Qmus (L/h)")              # Table 1: Qmus 2.04, %RSE 20.5
     v_muscle_interstitial       <- fixed(3.91); label("Muscle ISF volume Vmus (L)")                                             # Table 1: Vmus 3.91, fixed (physiological)
     lqsub_deep <- log(0.623); label("Intercompartmental clearance subcutaneous ISF-deep tissue Qsub_p (L/h)") # Table 1: Qsub_p 0.623, %RSE 20.9
@@ -218,7 +218,7 @@ vanOs_2024_lefamulin_pkpd <- function() {
     vp <- exp(lvp + etalvp)
     q2 <- exp(lq2 + etalq2)
     vp2 <- exp(lvp2)
-    qsub_i <- exp(lqsub)
+    qsub_i <- exp(lq_subcutis)
     qmus_i <- exp(lq_muscle)
     qsub_deep <- exp(lqsub_deep + etalqsub_deep)
     q_muscle_deep <- exp(lq_muscle_deep + etalq_muscle_deep)
@@ -228,19 +228,19 @@ vanOs_2024_lefamulin_pkpd <- function() {
     # plasma concentration; the full dose enters central.
     d/dt(central) <- -(cl + q + q2 + qsub_i + qmus_i) / vc * central +
       q / vp * peripheral1 + q2 / vp2 * peripheral2 +
-      qsub_i / vsub * subcutis + qmus_i / v_muscle_interstitial * muscle
+      qsub_i / v_subcutis_interstitial * subcutis + qmus_i / v_muscle_interstitial * muscle
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
     d/dt(peripheral2) <- q2 / vc * central - q2 / vp2 * peripheral2
     d/dt(subcutis) <- qsub_i / vc * central -
-      (qsub_i + qsub_deep) / vsub * subcutis + qsub_deep / vsub_deep * subcutis_deep
-    d/dt(subcutis_deep) <- qsub_deep / vsub * subcutis - qsub_deep / vsub_deep * subcutis_deep
+      (qsub_i + qsub_deep) / v_subcutis_interstitial * subcutis + qsub_deep / vsub_deep * subcutis_deep
+    d/dt(subcutis_deep) <- qsub_deep / v_subcutis_interstitial * subcutis - qsub_deep / vsub_deep * subcutis_deep
     d/dt(muscle) <- qmus_i / vc * central -
       (qmus_i + q_muscle_deep) / v_muscle_interstitial * muscle + q_muscle_deep / v_muscle_deep * muscle_deep
     d/dt(muscle_deep) <- q_muscle_deep / v_muscle_interstitial * muscle - q_muscle_deep / v_muscle_deep * muscle_deep
 
     # ---- Unbound site concentrations (mg/L) and total plasma output --------
     Cc <- central / vc
-    Csub <- subcutis / vsub
+    Csub <- subcutis / v_subcutis_interstitial
     Cmus <- muscle / v_muscle_interstitial
     # Total plasma concentration via the saturable binding relationship.
     Ct <- Cc + pbmax * Cc / (kd + Cc)

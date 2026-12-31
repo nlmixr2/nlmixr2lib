@@ -99,7 +99,7 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("sf_liver", "clapp_cot_mf", "clapp_cot_fm", "ncot", "sf_amniotic")
+  paper_specific_parameters <- c("sf_liver", "clapp_cot_mf", "clapp_cot_fm", "n_cotyledon", "sf_amniotic")
 
   ini({
     # Every value is a fixed input of the deposited Berkeley Madonna script
@@ -143,7 +143,7 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
     clapp_cot_fm <- fixed(1.03); label("Apparent ex vivo fetal-to-maternal cotyledon clearance; per cotyledon (mL/min)") # Table 1 'CL app cot fm 1.03 +/- 0.23'
     fu_perfusion_maternal <- fixed(0.048); label("Fraction unbound in maternal perfusion buffer (unitless)") # Table 1 'fu mf 0.048'
     fu_perfusion_fetal <- fixed(0.043); label("Fraction unbound in fetal perfusion buffer (unitless)") # Table 1 'fu fm 0.043'
-    ncot <- fixed(30); label("Number of cotyledons per placenta (count)") # Table 1 'Ncot 30'
+    n_cotyledon <- fixed(30); label("Number of cotyledons per placenta (count)") # Table 1 'Ncot 30'
 
     # Amniotic-fluid exchange (Underwood 2005 flows scaled by A_SF)
     sf_amniotic <- fixed(3); label("Amniotic-fluid exchange scaling factor, A_SF (unitless)") # File S2 A_SF = 3 (fitted to one amniotic-fluid value, Discussion)
@@ -225,8 +225,8 @@ Freriksen_2020_dolutegravir_pregnancy_pbpk <- function() {
     cl_liver <- clint_hep * sf_liver
 
     # ---- Placental clearance (Methods Eqs; File S2 'Cotyledon clearance') ----
-    cl_plac_mf <- clapp_cot_mf / fu_perfusion_maternal * (60 / 1000) * fu_blood * ncot # L/h
-    cl_plac_fm <- clapp_cot_fm / fu_perfusion_fetal * (60 / 1000) * fu_blood_fetal * ncot # L/h
+    cl_plac_mf <- clapp_cot_mf / fu_perfusion_maternal * (60 / 1000) * fu_blood * n_cotyledon # L/h
+    cl_plac_fm <- clapp_cot_fm / fu_perfusion_fetal * (60 / 1000) * fu_blood_fetal * n_cotyledon # L/h
 
     # ---- Concentrations (mg/L) ----
     c_gut <- gut / v_gut

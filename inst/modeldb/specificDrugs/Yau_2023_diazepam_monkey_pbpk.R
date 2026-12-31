@@ -80,6 +80,13 @@ Yau_2023_diazepam_monkey_pbpk <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lsf_kpu_bone_brain_muscle_pancreas_other",
+    "lsf_kpu_kidney_spleen_liver",
+    "lsf_kpu_skin_lung_gut_stomach_heart",
+    "lsf_kpu_adipose"
+  )
+
   ini({
     # Total blood clearance, fixed to the observed value so that all
     # investigated distribution models were compared on an equal
@@ -90,13 +97,13 @@ Yau_2023_diazepam_monkey_pbpk <- function() {
 
     # Tissue Kpu scaling factors -- Model 3D (four scalars,
     # k-means clustering). Estimated on the log scale in NONMEM.
-    lsf1 <- log(0.425); label("Kpu scalar group 1; bone, brain, muscle, pancreas, rest of body (unitless)")
+    lsf_kpu_bone_brain_muscle_pancreas_other <- log(0.425); label("Kpu scalar group 1; bone, brain, muscle, pancreas, rest of body (unitless)")
     # ^ Yau 2023 Table 3, Model 3D
-    lsf2 <- log(14.8); label("Kpu scalar group 2; kidney, spleen, liver (unitless)")
+    lsf_kpu_kidney_spleen_liver <- log(14.8); label("Kpu scalar group 2; kidney, spleen, liver (unitless)")
     # ^ Yau 2023 Table 3, Model 3D
-    lsf3 <- log(3.38); label("Kpu scalar group 3; skin, lung, gut, stomach, heart (unitless)")
+    lsf_kpu_skin_lung_gut_stomach_heart <- log(3.38); label("Kpu scalar group 3; skin, lung, gut, stomach, heart (unitless)")
     # ^ Yau 2023 Table 3, Model 3D
-    lsf4 <- log(1.2); label("Kpu scalar group 4; adipose (unitless)")
+    lsf_kpu_adipose <- log(1.2); label("Kpu scalar group 4; adipose (unitless)")
     # ^ Yau 2023 Table 3, Model 3D
 
     propSd <- 0.628; label("Proportional residual error (fraction)")
@@ -317,26 +324,26 @@ Yau_2023_diazepam_monkey_pbpk <- function() {
 
     # Model 3D tissue -> scalar mapping (Yau 2023 Table 1: four
     # scalars, k-means clustering on rat tissue-composition data).
-    sf1 <- exp(lsf1)   # bone, brain, muscle, pancreas, rest of body
-    sf2 <- exp(lsf2)   # kidney, spleen, liver
-    sf3 <- exp(lsf3)   # skin, lung, gut, stomach, heart
-    sf4 <- exp(lsf4)   # adipose
+    sf_kpu_bone_brain_muscle_pancreas_other <- exp(lsf_kpu_bone_brain_muscle_pancreas_other)   # bone, brain, muscle, pancreas, rest of body
+    sf_kpu_kidney_spleen_liver <- exp(lsf_kpu_kidney_spleen_liver)   # kidney, spleen, liver
+    sf_kpu_skin_lung_gut_stomach_heart <- exp(lsf_kpu_skin_lung_gut_stomach_heart)   # skin, lung, gut, stomach, heart
+    sf_kpu_adipose <- exp(lsf_kpu_adipose)   # adipose
 
     # Kb = Kpu * SF * fu_b (companion Appendix S1 Eq S7 with Eq 10).
-    kb_bone      <- kpu_bone      * sf1 * fu_blood
-    kb_brain     <- kpu_brain     * sf1 * fu_blood
-    kb_muscle    <- kpu_muscle    * sf1 * fu_blood
-    kb_pancreas  <- kpu_pancreas  * sf1 * fu_blood
-    kb_other     <- kpu_other     * sf1 * fu_blood
-    kb_kidney    <- kpu_kidney    * sf2 * fu_blood
-    kb_spleen    <- kpu_spleen    * sf2 * fu_blood
-    kb_liver     <- kpu_liver     * sf2 * fu_blood
-    kb_skin      <- kpu_skin      * sf3 * fu_blood
-    kb_lung      <- kpu_lung      * sf3 * fu_blood
-    kb_gut       <- kpu_gut       * sf3 * fu_blood
-    kb_stomach   <- kpu_stomach   * sf3 * fu_blood
-    kb_heart     <- kpu_heart     * sf3 * fu_blood
-    kb_adipose   <- kpu_adipose   * sf4 * fu_blood
+    kb_bone      <- kpu_bone      * sf_kpu_bone_brain_muscle_pancreas_other * fu_blood
+    kb_brain     <- kpu_brain     * sf_kpu_bone_brain_muscle_pancreas_other * fu_blood
+    kb_muscle    <- kpu_muscle    * sf_kpu_bone_brain_muscle_pancreas_other * fu_blood
+    kb_pancreas  <- kpu_pancreas  * sf_kpu_bone_brain_muscle_pancreas_other * fu_blood
+    kb_other     <- kpu_other     * sf_kpu_bone_brain_muscle_pancreas_other * fu_blood
+    kb_kidney    <- kpu_kidney    * sf_kpu_kidney_spleen_liver * fu_blood
+    kb_spleen    <- kpu_spleen    * sf_kpu_kidney_spleen_liver * fu_blood
+    kb_liver     <- kpu_liver     * sf_kpu_kidney_spleen_liver * fu_blood
+    kb_skin      <- kpu_skin      * sf_kpu_skin_lung_gut_stomach_heart * fu_blood
+    kb_lung      <- kpu_lung      * sf_kpu_skin_lung_gut_stomach_heart * fu_blood
+    kb_gut       <- kpu_gut       * sf_kpu_skin_lung_gut_stomach_heart * fu_blood
+    kb_stomach   <- kpu_stomach   * sf_kpu_skin_lung_gut_stomach_heart * fu_blood
+    kb_heart     <- kpu_heart     * sf_kpu_skin_lung_gut_stomach_heart * fu_blood
+    kb_adipose   <- kpu_adipose   * sf_kpu_adipose * fu_blood
 
     # ===== Clearance partitioning (companion Appendix S1) =====
     # Total blood clearance is fixed to the observed value; the
@@ -407,20 +414,20 @@ Yau_2023_diazepam_monkey_pbpk <- function() {
     # Companion Appendix S1 Eq S8; only the liver carries an
     # extraction-ratio correction. Reported as an output so the
     # vignette can check it against the published value.
-    vssb <- (kpu_lung     * sf3 * v_lung +
-             kpu_kidney   * sf2 * v_kidney +
-             kpu_heart    * sf3 * v_heart +
-             kpu_spleen   * sf2 * v_spleen +
-             kpu_liver    * sf2 * v_liver * (1 - clh / q_hv) +
-             kpu_stomach  * sf3 * v_stomach +
-             kpu_gut      * sf3 * v_gut +
-             kpu_pancreas * sf1 * v_pancreas +
-             kpu_muscle   * sf1 * v_muscle +
-             kpu_bone     * sf1 * v_bone +
-             kpu_skin     * sf3 * v_skin +
-             kpu_brain    * sf1 * v_brain +
-             kpu_other    * sf1 * v_other +
-             kpu_adipose  * sf4 * v_adipose) * fu_plasma / bp +
+    vssb <- (kpu_lung     * sf_kpu_skin_lung_gut_stomach_heart * v_lung +
+             kpu_kidney   * sf_kpu_kidney_spleen_liver * v_kidney +
+             kpu_heart    * sf_kpu_skin_lung_gut_stomach_heart * v_heart +
+             kpu_spleen   * sf_kpu_kidney_spleen_liver * v_spleen +
+             kpu_liver    * sf_kpu_kidney_spleen_liver * v_liver * (1 - clh / q_hv) +
+             kpu_stomach  * sf_kpu_skin_lung_gut_stomach_heart * v_stomach +
+             kpu_gut      * sf_kpu_skin_lung_gut_stomach_heart * v_gut +
+             kpu_pancreas * sf_kpu_bone_brain_muscle_pancreas_other * v_pancreas +
+             kpu_muscle   * sf_kpu_bone_brain_muscle_pancreas_other * v_muscle +
+             kpu_bone     * sf_kpu_bone_brain_muscle_pancreas_other * v_bone +
+             kpu_skin     * sf_kpu_skin_lung_gut_stomach_heart * v_skin +
+             kpu_brain    * sf_kpu_bone_brain_muscle_pancreas_other * v_brain +
+             kpu_other    * sf_kpu_bone_brain_muscle_pancreas_other * v_other +
+             kpu_adipose  * sf_kpu_adipose * v_adipose) * fu_plasma / bp +
             v_arterial + v_venous
     # Published Vss,b for this fit: 12.16 L.
 

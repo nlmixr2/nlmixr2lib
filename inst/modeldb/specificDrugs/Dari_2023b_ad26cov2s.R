@@ -29,15 +29,13 @@ Dari_2023b_ad26cov2s <- function() {
     "antibody_periph"
   )
   paper_specific_parameters <- c(
-    "k_ag",
-    "ke_s",
     "lkab_s",
     "ke_gc",
-    "ln_gc",
     "ligm_wtvna",
-    "lkigm",
     "lpow_wtvna",
-    "lratio_wtvna_antibody"
+    "lratio_wtvna_antibody",
+    "k_bcell_memory_plasma_short",
+    "k_germinal_center_plasma_long"
   )
 
   compartmentData <- list(
@@ -137,31 +135,31 @@ Dari_2023b_ad26cov2s <- function() {
 
   ini({
     # Antigen (virtual K-PD compartment)
-    k_ag <- fixed(0.065)
+    kdeg_antigen <- fixed(0.065)
     label("Apparent decay rate of the vaccine-generated S-protein antigen (1/day)") # Table 1 'Ad26 antigen decay, kAg' = 0.065, fixed
 
     # Memory-B-cell (M1) and germinal-centre (M2) pathways
     kp_ag <- fixed(1)
     label("Antigen-dependent production rate of memory B cells and germinal centres (cells/antigen/day)") # Table 1 'kpAg' = 1, fixed
-    lkp_m <- log(0.0167)
+    lkgrow_bcell_memory <- log(0.0167)
     label("Antigen-independent memory-B-cell growth rate kpM (1/day)") # Table 1 'kpM' = 0.0167 (95% CI 0.0121-0.0213)
-    ke_m <- fixed(0)
+    kdeath_bcell_memory <- fixed(0)
     label("Memory-B-cell elimination rate keM1 (1/day)") # Table 1 'keM1 and keM2' = 0, fixed due to short follow-up
     ke_gc <- fixed(0)
     label("Germinal-centre elimination rate keM2 (1/day)") # Table 1 'keM1 and keM2' = 0, fixed due to short follow-up
     n_mem <- fixed(10.7e4)
     label("Maximum memory-B-cell count N1 (cells)") # Table 1 'N1' = 10.7 x 10^4, fixed to the mean of multiple runs
-    ln_gc <- log(0.129e4)
+    lpopmax_germinal_center <- log(0.129e4)
     label("Maximum germinal-centre B-cell count N2 (cells)") # Table 1 'N2' = 0.129 x 10^4 (95% CI 0.033-0.225 x 10^4)
 
     # Plasma-cell differentiation and loss
-    kp_s <- fixed(0.5e-5)
+    k_bcell_memory_plasma_short <- fixed(0.5e-5)
     label("Short-lived plasma-cell differentiation rate kpS (1/(antigen*day))") # Table 1 'kpS' = 0.5 x 10^-5, fixed (sensitivity analysis)
-    kp_l <- fixed(0.5e-5)
+    k_germinal_center_plasma_long <- fixed(0.5e-5)
     label("Long-lived plasma-cell differentiation rate kpL (1/(antigen*day))") # Table 1 'kpL' = 0.5 x 10^-5, fixed (sensitivity analysis)
-    ke_s <- fixed(0.578)
+    kdeath_plasma_short <- fixed(0.578)
     label("Short-lived plasma-cell elimination rate keS (1/day)") # Table 1 'keS' = 0.578 /day, fixed
-    lke_l <- log(19.1e-4)
+    lkdeath_plasma_long <- log(19.1e-4)
     label("Long-lived plasma-cell elimination rate keL (1/day)") # Table 1 'keL' = 19.1 x 10^-4 (95% CI 15.2-23.0 x 10^-4); unit printed as /year, read as /day (see vignette)
 
     # Antibody production and disposition
@@ -183,7 +181,7 @@ Dari_2023b_ad26cov2s <- function() {
     label("Constant ratio of neutralizing IgG to binding antibody; IC50 titer per EU/mL (unitless)") # Table 1 'beta' = 3.85 (95% CI 2.27-5.43)
     ligm_wtvna <- log(6.10)
     label("Baseline IgM contribution to the neutralizing-to-binding ratio; IC50 titer per EU/mL (unitless)") # Table 1 'IgM' = 6.10 (95% CI 2.98-9.22)
-    lkigm <- log(0.0368)
+    lkdecay_igm <- log(0.0368)
     label("First-order decay rate of the IgM contribution kIgM (1/day)") # Table 1 'kIgM' = 0.0368 (95% CI 0.00858-0.065)
 
     # Covariate effects (Appendix S1: power model for continuous, theta * (1 + estimate * indicator) for categorical)
@@ -211,25 +209,25 @@ Dari_2023b_ad26cov2s <- function() {
 
   model({
     # Individual parameters
-    kp_m <- exp(lkp_m)
-    n_gc <- exp(ln_gc)
-    ke_l <- exp(lke_l)
+    kgrow_bcell_memory <- exp(lkgrow_bcell_memory)
+    popmax_germinal_center <- exp(lpopmax_germinal_center)
+    kdeath_plasma_long <- exp(lkdeath_plasma_long)
     kab_s <- exp(lkab_s + etalkab_s) * (AGE / 55)^cov_age_kab_s
     kab_l <- exp(lkab_l + etalkab_l) * (AGE / 55)^cov_age_kab_l * (1 + cov_sexf_kab_l * SEXF)
     pow_wtvna <- exp(lpow_wtvna)
     ratio_wtvna_antibody <- exp(lratio_wtvna_antibody)
     igm_wtvna <- exp(ligm_wtvna)
-    kigm <- exp(lkigm)
+    kdecay_igm <- exp(lkdecay_igm)
 
     # Eq. 1-7. Seronegative participants: every state starts at zero and each
     # vaccine dose is a bolus into antigen.
-    d/dt(antigen) <- -k_ag * antigen
-    d/dt(bcell_memory) <- (kp_ag * antigen + kp_m * bcell_memory) * (1 - bcell_memory / n_mem) -
-      (kp_s * antigen + ke_m) * bcell_memory
-    d/dt(germinal_center) <- kp_ag * antigen * (1 - germinal_center / n_gc) -
-      (kp_l * antigen + ke_gc) * germinal_center
-    d/dt(plasma_short) <- kp_s * antigen * bcell_memory - ke_s * plasma_short
-    d/dt(plasma_long) <- kp_l * antigen * germinal_center - ke_l * plasma_long
+    d/dt(antigen) <- -kdeg_antigen * antigen
+    d/dt(bcell_memory) <- (kp_ag * antigen + kgrow_bcell_memory * bcell_memory) * (1 - bcell_memory / n_mem) -
+      (k_bcell_memory_plasma_short * antigen + kdeath_bcell_memory) * bcell_memory
+    d/dt(germinal_center) <- kp_ag * antigen * (1 - germinal_center / popmax_germinal_center) -
+      (k_germinal_center_plasma_long * antigen + ke_gc) * germinal_center
+    d/dt(plasma_short) <- k_bcell_memory_plasma_short * antigen * bcell_memory - kdeath_plasma_short * plasma_short
+    d/dt(plasma_long) <- k_germinal_center_plasma_long * antigen * germinal_center - kdeath_plasma_long * plasma_long
     d/dt(antibody) <- kab_s * plasma_short + kab_l * plasma_long - ke_ab * antibody -
       kab_p * antibody + kp_ab * antibody_periph
     d/dt(antibody_periph) <- kab_p * antibody - kp_ab * antibody_periph
@@ -244,7 +242,7 @@ Dari_2023b_ad26cov2s <- function() {
     # whose IgM part decays with time since the prime; Eq. 9 is the log10 slope
     # applied to that neutralizing-equivalent level (IC50 titer), i.e.
     # log10(wtvna) = alpha * log10(ratio * antibody).
-    wtvna <- ((ratio_wtvna_antibody + igm_wtvna * exp(-kigm * t)) * antibody)^pow_wtvna
+    wtvna <- ((ratio_wtvna_antibody + igm_wtvna * exp(-kdecay_igm * t)) * antibody)^pow_wtvna
 
     Cc ~ lnorm(expSd)
     wtvna ~ lnorm(expSd_wtvna)

@@ -34,7 +34,7 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     concentration = "ng/L (total and unbound LNG in serum); SHBG in nmol/L; residual device content in mg"
   )
 
-  paper_specific_parameters <- c("lri")
+  paper_specific_parameters <- c("lk_release_first", "lrate_release_second")
 
   compartmentData <- list(
     depot = list(analyte = "levonorgestrel", units = "mg", specimen = "administration site", verified = TRUE),
@@ -111,9 +111,9 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     # of the device compartment is applied inside model() so that ini()
     # carries the tabulated number. C13 is dimensionless.
     # ------------------------------------------------------------------
-    lc12 <- log(222)     ; label("Zero-order release rate C12 (ng/h)")                          # Table S2, final comprehensive model, C12 LNG-IUS 8 = 222 (219-225) ng/h
-    lc13 <- log(0.0257)  ; label("Second release process coefficient C13 (unitless)")      # Table S2, final comprehensive model, C13 LNG-IUS 8 = 0.0257 (0.0223-0.0291)
-    lt1  <- log(756)     ; label("Time parameter T1 for the drop in release process 2 (h)")     # Table S2, final comprehensive model, T1 LNG-IUS 8 = 756 (540-972)
+    lk_release_first <- log(222)     ; label("Zero-order release rate C12 (ng/h)")                          # Table S2, final comprehensive model, C12 LNG-IUS 8 = 222 (219-225) ng/h
+    lrate_release_second <- log(0.0257)  ; label("Second release process coefficient C13 (unitless)")      # Table S2, final comprehensive model, C13 LNG-IUS 8 = 0.0257 (0.0223-0.0291)
+    ltime_constant_release_second  <- log(756)     ; label("Time parameter T1 for the drop in release process 2 (h)")     # Table S2, final comprehensive model, T1 LNG-IUS 8 = 756 (540-972)
 
     # Absolute bioavailability on the logit scale: TF = 4.24 gives
     # F = 0.986, matching the value Table S2 prints in parentheses.
@@ -131,7 +131,7 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     lrbase_shbg <- log(51.5)             ; label("Baseline SHBG serum concentration SBL_IUS at 66 kg (nmol/L)")     # Table S2, final comprehensive model, SBL_IUS = 51.5 (50.6-52.4)
     lkout_shbg  <- fixed(log(0.00313))   ; label("First-order elimination rate constant of SHBG KOUT (1/h)")        # Table S2, final comprehensive model, KOUT = 0.00313, fixed to the final iv-oral value (footnote f)
     lmtt_effect        <- fixed(log(13.7))      ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")# Table S2, final comprehensive model, tau = 13.7, fixed to the final iv-oral value (footnote f)
-    lri         <- fixed(log(0.232))     ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232, fixed to the final iv-oral value (footnote f)
+    lslope_inhibition_shbg         <- fixed(log(0.232))     ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)") # Table S2, final comprehensive model, R_I = 0.232, fixed to the final iv-oral value (footnote f)
 
     # Body-weight power exponents.
     cov_wt_cl         <-  0.823  ; label("Body-weight power exponent on clearance, (WT/66)^cov_wt_cl (unitless)")                 # Table S2, final comprehensive model, C_WGHT,CL = 0.823 (0.770-0.876)
@@ -164,9 +164,9 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
 
     # Release parameters. c12 converts ng/h to the mg/h scale of the
     # device compartment; c13 is dimensionless.
-    c12 <- exp(lc12) * 1e-6
-    c13 <- exp(lc13)
-    t1  <- exp(lt1)
+    k_release_first <- exp(lk_release_first) * 1e-6
+    rate_release_second <- exp(lrate_release_second)
+    time_constant_release_second  <- exp(ltime_constant_release_second)
 
     vc <- exp(lvc)
     cl <- exp(lcl + cov_wt_cl * log(WT / wtRef) + etalcl)
@@ -178,7 +178,7 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     k32 <- q / vp
 
     mtt_effect        <- exp(lmtt_effect)
-    ri         <- exp(lri)
+    slope_inhibition_shbg         <- exp(lslope_inhibition_shbg)
     rbase_shbg <- exp(lrbase_shbg + cov_wt_rbase_shbg * log(WT / wtRef) + etalrbase_shbg)
     kout_shbg  <- exp(lkout_shbg)
     kin_shbg   <- rbase_shbg * kout_shbg
@@ -191,11 +191,11 @@ Reinecke_2018_levonorgestrel_lngIus8 <- function() {
     temp3 <- temp2^2 + (KDS / KALB) * A3nM
     fuLNG <- (1 / A3nM) * (-temp2 + sqrt(temp3))
 
-    inh <- ri * effect
+    inh <- slope_inhibition_shbg * effect
 
     # LNG-IUS 8 release branch of Table S3a.
-    input1 <- c12
-    input2 <- c13 * depot / (t1 + t)
+    input1 <- k_release_first
+    input2 <- rate_release_second * depot / (time_constant_release_second + t)
 
     d/dt(depot)       <- -input1 - input2
     d/dt(central)     <-  input1 + input2 - (k20 + k23) * fuLNG * central + k32 * peripheral1

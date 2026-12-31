@@ -21,10 +21,7 @@ MethvenJeknic_2026_attrcm_fpe_invitro <- function() {
     "lkd2_acoramidis",
     "lkd1_tafamidis",
     "lkd2_tafamidis",
-    "s_fl",
-    "b_fl",
-    "tet0",
-    "alb0",
+    "intercept_fluorescence",
     "probe0"
   )
 
@@ -120,12 +117,12 @@ MethvenJeknic_2026_attrcm_fpe_invitro <- function() {
 
     # ---- Probe and optical readout (Table S5) ----
     lk_ttr_tetramer_ttr_tetramer_probe <- log(1.926e5); label("Covalent probe modification of free tetramer, ki (1/M/h)") # Table S5 ki = 1.926e5 (Fit)
-    s_fl <- 1.0589; label("Linear slope from fraction of probe reacted to fraction of total fluorescence, s (unitless)") # Table S5 s = 1.0589 (Fit)
-    b_fl <- fixed(0); label("Linear intercept of the fluorescence readout, b (fraction)") # Table S5 b = 0 (Assumed)
+    slope_fluorescence <- 1.0589; label("Linear slope from fraction of probe reacted to fraction of total fluorescence, s (unitless)") # Table S5 s = 1.0589 (Fit)
+    intercept_fluorescence <- fixed(0); label("Linear intercept of the fluorescence readout, b (fraction)") # Table S5 b = 0 (Assumed)
 
     # ---- Assay initial conditions (Table S1) ----
-    tet0 <- fixed(4.9); label("Initial TTR tetramer (uM)") # Table S1 T = 4.9 uM (5 uM x 0.98 dilution)
-    alb0 <- fixed(2548); label("Albumin drug-binding sites, four per albumin molecule (uM)") # Table S1 A = 2548 uM (650 uM x 0.98 x 4)
+    rbase_ttr_tetramer <- fixed(4.9); label("Initial TTR tetramer (uM)") # Table S1 T = 4.9 uM (5 uM x 0.98 dilution)
+    rbase_albumin <- fixed(2548); label("Albumin drug-binding sites, four per albumin molecule (uM)") # Table S1 A = 2548 uM (650 uM x 0.98 x 4)
     probe0 <- fixed(3.6); label("Initial covalent probe (uM)") # Table S1 P = 3.6 uM
   })
   model({
@@ -165,11 +162,11 @@ MethvenJeknic_2026_attrcm_fpe_invitro <- function() {
 
     # Table S1 (uM -> nM); drug and probe are added together at time 0, so
     # no binding has equilibrated beforehand.
-    ttr_tetramer(0) <- 1000 * tet0
-    albumin(0) <- 1000 * alb0
+    ttr_tetramer(0) <- 1000 * rbase_ttr_tetramer
+    albumin(0) <- 1000 * rbase_albumin
     probe(0) <- 1000 * probe0
 
     # Fluorescence as a fraction of total, F(t) = s * [T:P] / ([T:P] + [P]) + b.
-    fluor <- s_fl * ttr_tetramer_probe / (ttr_tetramer_probe + probe) + b_fl
+    fluor <- slope_fluorescence * ttr_tetramer_probe / (ttr_tetramer_probe + probe) + intercept_fluorescence
   })
 }

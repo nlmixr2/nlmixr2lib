@@ -86,15 +86,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     "glucose",
     "insulin"
   )
-  paper_specific_parameters <- c(
-    "lslope_glc_gut_glp1",
-    "lslope_glucose_insulin",
-    "lk_depot_transit1",
-    "lrmaxc",
-    "lrmaxp",
-    "lcf1",
-    "lcf2"
-  )
+  paper_specific_parameters <- c("lk_depot_transit1", "lrmaxc", "lrmaxp", "lsf_activity_dpp4")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. The four glucose_gut_* states hold GRAMS of glucose
@@ -184,7 +176,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     lkdeg   <- log(0.110)        ; label("Hydrolysis rate of vildagliptin by DPP-4 k_deg (1/h)")       # Companion Table 1: k_deg = 0.110 (BSV 81%, SE 26%)
     lrmaxc  <- log(5.0)          ; label("Total DPP-4 in the central compartment R_maxC (nmol)")       # Companion Table 1: R_maxC = 5.0 (BSV 12%, SE 4%)
     lrmaxp  <- log(13000)        ; label("Total DPP-4 in the peripheral compartment R_maxP (nmol)")    # Companion Table 1 prints "R_maxP (mmol) 13.0"; the SI prefix is a typeset loss. 13 umol / 5 nmol = 2600-fold matches that paper's own ">2000-fold" statement, whereas 13 mmol would be 2.6e6-fold (and ~1.4 kg of a 110 kDa enzyme). Encoded as 13000 nmol = 13 umol.
-    lcf1    <- log(2.80)         ; label("DPP-4 amount to activity conversion cf1 (mU/mL/min/nmol)") # Companion Table 1: cf1 = 2.80 (BSV 17%, SE 5%)
+    lsf_activity_dpp4    <- log(2.80)         ; label("DPP-4 amount to activity conversion cf1 (mU/mL/min/nmol)") # Companion Table 1: cf1 = 2.80 (BSV 17%, SE 5%)
 
     # =================================================================
     # PD layer -- this paper, Table 1 (p. 380). BSV is reported by
@@ -197,7 +189,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     # --- Active GLP-1 ---
     lkout_glp_lin <- log(2.07)   ; label("Non-saturable elimination rate constant of active GLP-1 k_out_glp_lin (1/h)")  # Table 1: k_out_glp_lin = 2.07 (BSV 100%, SE 25%)
     lslope_glc_gut_glp1           <- log(0.049)  ; label("Stimulation of GLP-1 production by gut nutrient S1 (1/g)")                      # Table 1: S1 = 0.049 g^-1 (BSV 25%, SE 8%). The body text (p. 376) prints "S1 (mg-1)"; Table 1 is correct -- see vignette Errata.
-    lcf2          <- log(0.641)  ; label("Free-DPP-4 amount to GLP-1 elimination rate conversion cf2 (1/h/nmol)")         # Table 1: cf2 = 0.641 (BSV 89%, SE 25%)
+    lkdeg_glp1_dpp4          <- log(0.641)  ; label("Free-DPP-4 amount to GLP-1 elimination rate conversion cf2 (1/h/nmol)")         # Table 1: cf2 = 0.641 (BSV 89%, SE 25%)
     lrbase_glp       <- log(1.68)   ; label("Baseline active GLP-1 B_glp (pmol/L)")                                          # Table 1: B_glp = 1.68 (BSV 67%, SE 17%)
 
     # --- Meal glucose input: bioavailability factors and absorption rates ---
@@ -258,11 +250,11 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     etalkdeg  ~ 0.6561     # Companion Table 1: BSV k_deg 81%
     etalrmaxc ~ 0.0144     # Companion Table 1: BSV R_maxC 12%
     etalrmaxp ~ 0.4096     # Companion Table 1: BSV R_maxP 64%
-    etalcf1   ~ 0.0289     # Companion Table 1: BSV cf1 17%
+    etalsf_activity_dpp4   ~ 0.0289     # Companion Table 1: BSV cf1 17%
 
     etalkout_glp_lin ~ 1.0000     # Table 1: BSV k_out_glp_lin 100%
     etalslope_glc_gut_glp1           ~ 0.0625     # Table 1: BSV S1 25%
-    etalcf2          ~ 0.7921     # Table 1: BSV cf2 89%
+    etalkdeg_glp1_dpp4          ~ 0.7921     # Table 1: BSV cf2 89%
     etalrbase_glp       ~ 0.4489     # Table 1: BSV B_glp 67%
 
     etalfdepot_breakfast ~ 0.0729 # Table 1: BSV F_B 27%
@@ -336,11 +328,11 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     kdegv <- exp(lkdeg  + etalkdeg)
     rmaxc <- exp(lrmaxc + etalrmaxc)
     rmaxp <- exp(lrmaxp + etalrmaxp)
-    cf1   <- exp(lcf1   + etalcf1)
+    sf_activity_dpp4   <- exp(lsf_activity_dpp4   + etalsf_activity_dpp4)
 
     kout_glp_lin <- exp(lkout_glp_lin + etalkout_glp_lin)
     slope_glc_gut_glp1           <- exp(lslope_glc_gut_glp1           + etalslope_glc_gut_glp1)
-    cf2          <- exp(lcf2          + etalcf2)
+    kdeg_glp1_dpp4          <- exp(lkdeg_glp1_dpp4          + etalkdeg_glp1_dpp4)
     bl_glp       <- exp(lrbase_glp       + etalrbase_glp)
 
     f_breakfast  <- exp(lfdepot_breakfast + etalfdepot_breakfast)
@@ -423,9 +415,9 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     # proportional to the free plasma DPP-4 amount, which vildagliptin
     # depletes. Steady state: k_in_glp = B_glp * (k_out_glp_lin + R_maxC*cf2).
     # -----------------------------------------------------------------
-    kin_glp <- bl_glp * (kout_glp_lin + rmaxc * cf2)
+    kin_glp <- bl_glp * (kout_glp_lin + rmaxc * kdeg_glp1_dpp4)
     d/dt(glp1) <- kin_glp * (1 + slope_glc_gut_glp1 * glc_gut) -
-      (kout_glp_lin + central_dpp4_unbound * cf2) * glp1
+      (kout_glp_lin + central_dpp4_unbound * kdeg_glp1_dpp4) * glp1
     glp1(0) <- bl_glp
 
     # -----------------------------------------------------------------
@@ -452,7 +444,7 @@ Landersdorfer_2012_vildagliptin_qsp <- function() {
     # Observations
     # -----------------------------------------------------------------
     Cc   <- Cc_nM * mw_vilda / 1000   # vildagliptin plasma concentration (ng/mL)
-    DPP4 <- cf1 * central_dpp4_unbound             # DPP-4 activity in plasma (mU/mL/min)
+    DPP4 <- sf_activity_dpp4 * central_dpp4_unbound             # DPP-4 activity in plasma (mU/mL/min)
     Cglp <- glp1                      # active GLP-1 (pmol/L)
     Cglc <- glucose                   # plasma glucose (mg/dL)
     Cins <- insulin                   # plasma insulin (mIU/L)

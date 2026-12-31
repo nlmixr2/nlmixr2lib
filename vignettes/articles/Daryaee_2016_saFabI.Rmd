@@ -83,7 +83,7 @@ global fit). `koff` is stored in 1/h (the table reports 1/min).
 | `kgrow` (lambda) | 1.2 /h | Table 2, PT119 output `lambda (kgrowth)` |
 | `kkillmax` (epsilon) | 2.1 /h | Table 2, PT119 output `epsilon (kkillmax)` |
 | `linoc` | log(1e6) | Methods: log-phase culture diluted 100-fold (~1e6 CFU/mL at exposure) |
-| `es0` | 1/(1+M) = 0.690 | Supplementary eqn S14 initial `[ES]0`; default = uninhibited equilibrium |
+| `rbase_enzyme_substrate_complex` | 1/(1+M) = 0.690 | Supplementary eqn S14 initial `[ES]0`; default = uninhibited equilibrium |
 | `d[ES]/dt`, `dN/dt` | n/a | Eqn 5; Supplementary eqns S10, S12-S14 |
 
 ## Units
@@ -139,7 +139,7 @@ The numerical solve must match it.
 mod <- readModelDb("Daryaee_2016_PT119")
 
 koff <- 0.96; pm_ki <- 0.041; ratio_km_substrate <- 0.45; kgrowth <- 1.2; kkill <- 2.1
-beta <- 1 + ratio_km_substrate; N0 <- 1e6; es0 <- 0.6896552
+beta <- 1 + ratio_km_substrate; N0 <- 1e6; rbase_enzyme_substrate_complex <- 0.6896552
 C <- 8 # uM (4x MIC for PT119)
 kappa <- koff * (1 + C * pm_ki / beta)
 esss <- (koff / beta) / kappa
@@ -151,8 +151,8 @@ sim <- rxode2::rxSolve(
 )
 # Eqn S14 and the es solution of eqn S11.
 N_s14 <- N0 * exp((kgrowth - kkill * (1 - esss)) * tt +
-  kkill * (es0 - esss) / kappa * (1 - exp(-kappa * tt)))
-es_s11 <- esss + (es0 - esss) * exp(-kappa * tt)
+  kkill * (rbase_enzyme_substrate_complex - esss) / kappa * (1 - exp(-kappa * tt)))
+es_s11 <- esss + (rbase_enzyme_substrate_complex - esss) * exp(-kappa * tt)
 
 stopifnot(
   max(abs(sim$bact - N_s14) / N_s14) < 1e-5,
@@ -206,7 +206,7 @@ t_plus1 <- function(bact) {
 solve0 <- function(es_start, k4_h) {
   rxode2::rxSolve(
     mod, data.frame(id = 1L, time = tt2, CP_PT119_UM = 0, evid = 0L),
-    params = c(es0 = es_start, koff = k4_h),
+    params = c(rbase_enzyme_substrate_complex = es_start, koff = k4_h),
     covsInterpolation = "locf", returnType = "data.frame"
   )$bact
 }
@@ -243,7 +243,7 @@ pae_one <- function(k4_h, pm_ki, ratio_km_substrate, kgrowth, kkill, es_start) {
   t_plus1(
     rxode2::rxSolve(
       mod, data.frame(id = 1L, time = tt2, CP_PT119_UM = 0, evid = 0L),
-      params = c(es0 = es_start, koff = k4_h, pm_ki = pm_ki, ratio_km_substrate = ratio_km_substrate,
+      params = c(rbase_enzyme_substrate_complex = es_start, koff = k4_h, pm_ki = pm_ki, ratio_km_substrate = ratio_km_substrate,
                  kgrow = kgrowth, kkill = kkill),
       covsInterpolation = "locf", returnType = "data.frame"
     )$bact
@@ -331,7 +331,7 @@ the molecular weight supplies the free plasma concentration profile through
   combination `pm/Ki`, so it is not a separate model parameter; its value
   (0.098 uM for PT119) is recorded in a comment in the model file.
 - **Initial complex fraction `[ES]0`.** Eqn S14 treats `[ES]0` as an explicit
-  input. The maintainers expose it as the parameter `es0`, defaulting to the
+  input. The maintainers expose it as the parameter `rbase_enzyme_substrate_complex`, defaulting to the
   uninhibited equilibrium `1/(1+M)`. For the PAE regrowth phase the paper fit a
   separate `[ES]0` per drug concentration; those values are not tabulated, so the
   validation uses a common engaged `[ES]0` and checks the PAE *ordering* against

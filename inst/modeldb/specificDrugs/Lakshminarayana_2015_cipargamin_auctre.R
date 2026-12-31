@@ -44,7 +44,7 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lpmin", "tre")
+  paper_specific_parameters <- c("lparasitemia_min", "conc_threshold_pkpd")
 
   compartmentData <- list(
     parasites = list(
@@ -79,7 +79,7 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
   )
 
   ini({
-    lpmin <- log(0.13)
+    lparasitemia_min <- log(0.13)
     label("Minimum percent parasitemia Pmin (%)") # Table 5, AUC0-48/TRE column, Pmin = 0.13 (0.09 to 0.20)
     lpmax <- log(32.66)
     label("Maximum percent parasitemia Pmax (%)") # Table 5, AUC0-48/TRE column, Pmax = 32.66 (25.06 to 42.56)
@@ -88,7 +88,7 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
     hill <- -1.63
     label("Hill slope s on the log10 index scale; negative = parasitemia falls with exposure (unitless)") # Table 5, AUC0-48/TRE column, Hill slope = -1.63 (-2.04 to -1.22)
 
-    tre <- fixed(0.048)
+    conc_threshold_pkpd <- fixed(0.048)
     label("PK-PD threshold TRE = 2 x P. berghei IC99 (ug/mL)") # Results: IC99 = 61.6 nM; 2 x IC99 = 123 nM or 48 ng/ml used as TRE
 
     # Results: standard deviation of the regression Sy.x = 0.22 (log10
@@ -98,16 +98,16 @@ Lakshminarayana_2015_cipargamin_auctre <- function() {
   })
 
   model({
-    pmin <- exp(lpmin)
+    parasitemia_min <- exp(lparasitemia_min)
     pmax <- exp(lpmax)
     ec50 <- exp(lec50)
 
     # Equation 1 with x = AUC0-48/TRE. With s < 0,
     # 1 / (1 + 10^((log10 EC50 - log10 x) * s)) = EC50^h / (EC50^h + x^h), h = -s,
     # which stays defined at x = 0 (vehicle control).
-    auc_tre <- AUC_CIPARGAMIN / tre
+    auc_tre <- AUC_CIPARGAMIN / conc_threshold_pkpd
     h <- -hill
-    log10_par <- log10(pmin) + (log10(pmax) - log10(pmin)) * ec50^h / (ec50^h + auc_tre^h)
+    log10_par <- log10(parasitemia_min) + (log10(pmax) - log10(parasitemia_min)) * ec50^h / (ec50^h + auc_tre^h)
     parasites <- 10^log10_par
 
     parasites ~ lnorm(expSd)

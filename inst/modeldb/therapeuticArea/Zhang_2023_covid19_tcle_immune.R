@@ -125,7 +125,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
     label("Free-virus clearance rate c (1/day)") # Table 3, c and k fixed column: c = 20 (fixed)
     lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)") # Table 3, c and k fixed column: k = 3 (fixed)
-    ldf <- fixed(log(0.4))
+    lkdeath_effector <- fixed(log(0.4))
     label("Elimination rate of the immune response dF (1/day)") # Table 3: dF = 0.4 (fixed); Methods 'Assumptions on parameters'
     ltarget0 <- fixed(log(1.33e5))
     label("Target cells at contact T(0) (cells/mL)") # Table 3: T0 = 1.33 x 10^5 (fixed); Methods 'Assumptions on parameters'
@@ -158,7 +158,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
     k_production_virus <- exp(lk_production_virus)
     kel_virus <- exp(lkel_virus)
     ktr_eclipse <- exp(lktr_eclipse)
-    dF <- exp(ldf)
+    dF <- exp(lkdeath_effector)
     T0 <- exp(ltarget0)
 
     # Results 'Parameter estimation': R0 = rho*beta*T0 / (delta*(c + beta*T0 +

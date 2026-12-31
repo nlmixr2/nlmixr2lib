@@ -25,15 +25,12 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     "lkaSun",
     "lkdVegf",
     "lkoutVegf",
-    "lqMet",
-    "lqSun",
     "lvcMet",
     "lvcSun",
     "lvegfHostBl",
     "lvegfBl_total",
     "lvpMet",
-    "lvpSun",
-    "lwtBl"
+    "lvpSun"
   )
   units <- list(
     time = "day",
@@ -164,7 +161,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     # ---- Sunitinib PK (Houk 2009, fixed; reproduced from the clinical code) -
     lclSun <- fixed(log(51.8)); label("Sunitinib apparent clearance CL/F at reference covariates (L/h)") # Clinical code: CL = 51.8 L/h (x24 to L/day)
     lvcSun <- fixed(log(2030)); label("Sunitinib apparent central volume Vc/F at WT 77.2 kg (L)") # Clinical code: Vd = 2030 L (2030*1000 mL)
-    lqSun <- fixed(log(7.22)); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Clinical code: CLd = 7.22 L/h
+    lq_sunitinib <- fixed(log(7.22)); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Clinical code: CLd = 7.22 L/h
     lvpSun <- fixed(log(583)); label("Sunitinib apparent peripheral volume Vp/F (L)") # Clinical code: Vp = 583 L
     lkaSun <- fixed(log(0.195)); label("Sunitinib absorption rate constant ka (1/h)") # Clinical code: Ka = 0.195 1/h
     cov_wt_vcSun <- fixed(0.459); label("Power exponent of WT/77.2 on sunitinib Vc/F (unitless)") # Clinical code: Vd ~ (weight/77.2)^0.459
@@ -172,7 +169,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     # ---- SU12662 metabolite PK (Houk 2009, fixed) --------------------------
     lcl_su12662 <- fixed(log(29.6)); label("SU12662 apparent clearance CLm/F at reference covariates (L/h)") # Clinical code: CLm = 29.6 L/h
     lvcMet <- fixed(log(3080)); label("SU12662 apparent central volume Vcm/F at WT 77.2 kg (L)") # Clinical code: Vdm = 3080 L
-    lqMet <- fixed(log(23.3)); label("SU12662 apparent intercompartmental clearance Qm/F (L/h)") # Clinical code: CLdm = 23.3 L/h
+    lq_su12662 <- fixed(log(23.3)); label("SU12662 apparent intercompartmental clearance Qm/F (L/h)") # Clinical code: CLdm = 23.3 L/h
     lvpMet <- fixed(log(289)); label("SU12662 apparent peripheral volume Vpm/F (L)") # Clinical code: Vpm = 289 L
     lkaMet <- fixed(log(0.290)); label("SU12662 absorption rate constant kam (1/h)") # Clinical code: Kam = 0.290 1/h
     cov_wt_cl_su12662 <- fixed(0.296); label("Power exponent of WT/77.2 on SU12662 CLm/F (unitless)") # Clinical code: CLm ~ (weight/77.2)^0.296
@@ -201,7 +198,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     # ---- VEGF baselines and tumour (scenario inputs) -----------------------
     lvegfHostBl <- fixed(log(80)); label("Host (healthy-volunteer) baseline VEGF VEGF_HOST_BL (pg/mL)") # Methods: baseline VEGF in healthy subjects = 80 pg/ml (fixed)
     lvegfBl_total <- log(270); label("Baseline total plasma VEGF VEGF_TOTAL_BL (pg/mL)") # Clinical code default 270 pg/ml (mRCC); scenario input (SD 290, PD 270, etc.)
-    lwtBl <- fixed(log(1)); label("Baseline (normalized) tumour volume WT_BL (unitless)") # Clinical code: WT_BL = 1 (normalized)
+    lrbase_tumor_volume <- fixed(log(1)); label("Baseline (normalized) tumour volume WT_BL (unitless)") # Clinical code: WT_BL = 1 (normalized)
     kge <- 0; label("First-order tumour growth rate Kg (1/day)") # Methods: SD Kg=0, PR Kg=-0.012, PD Kg=0.006 1/day; scenario input
   })
 
@@ -210,7 +207,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
       (1 - 0.0876 * SEXF) * (1 - 0.13 * RACE_ASIAN) *
       (1 - 0.285 * TUMTP_GIST) * (1 - 0.269 * TUMTP_OTHER) * (1 - 0.258 * TUMTP_RCC)
     vcSun <- exp(lvcSun) * (WT / 77.2)^cov_wt_vcSun
-    qSun <- exp(lqSun) * 24
+    q_sunitinib <- exp(lq_sunitinib) * 24
     vpSun <- exp(lvpSun)
     kaSun <- exp(lkaSun) * 24
 
@@ -218,7 +215,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
       (1 - 0.274 * SEXF) * (1 - 0.123 * RACE_ASIAN) * (1 - 0.0652 * ECOG_GE1) *
       (1 - 0.224 * TUMTP_GIST) * (1 - 0.287 * TUMTP_OTHER) * (1 - 0.257 * TUMTP_RCC)
     vcMet <- exp(lvcMet) * (WT / 77.2)^cov_wt_vcMet * (1 - 0.241 * SEXF)
-    qMet <- exp(lqMet) * 24
+    q_su12662 <- exp(lq_su12662) * 24
     vpMet <- exp(lvpMet)
     kaMet <- exp(lkaMet) * 24
 
@@ -234,12 +231,12 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     koutVegf <- exp(lkoutVegf)
     vegfHostBl <- exp(lvegfHostBl)
     vegfBl_total <- exp(lvegfBl_total)
-    wtBl <- exp(lwtBl)
+    rbase_tumor_volume <- exp(lrbase_tumor_volume)
 
     # Sunitinib two-compartment PK (dose mg; conc mg/L * 1000 = ng/mL).
     kelSun <- clSun / vcSun
-    k12Sun <- qSun / vcSun
-    k21Sun <- qSun / vpSun
+    k12Sun <- q_sunitinib / vcSun
+    k21Sun <- q_sunitinib / vpSun
     d/dt(depot) <- -kaSun * depot
     d/dt(central) <- kaSun * depot - (kelSun + k12Sun) * central + k21Sun * peripheral1
     d/dt(peripheral1) <- k12Sun * central - k21Sun * peripheral1
@@ -247,8 +244,8 @@ Sharan_2014_sunitinib_human_qsp <- function() {
 
     # SU12662 two-compartment PK (same dose into its own depot).
     kelMet <- cl_su12662 / vcMet
-    k12Met <- qMet / vcMet
-    k21Met <- qMet / vpMet
+    k12Met <- q_su12662 / vcMet
+    k21Met <- q_su12662 / vpMet
     d/dt(depot_su12662) <- -kaMet * depot_su12662
     d/dt(central_su12662) <- kaMet * depot_su12662 - (kelMet + k12Met) * central_su12662 + k21Met * peripheral1_su12662
     d/dt(peripheral1_su12662) <- k12Met * central_su12662 - k21Met * peripheral1_su12662
@@ -279,12 +276,12 @@ Sharan_2014_sunitinib_human_qsp <- function() {
 
     # Simple first-order clinical tumour growth (Eq. 26).
     d/dt(tumor) <- kge * tumor
-    tumor(0) <- wtBl
+    tumor(0) <- rbase_tumor_volume
 
     # Host and tumour VEGF production (Eq. 8, 13, 23-25).
     ksynVegfH <- koutVegf * vegfHostBl
     vegfTmBl <- vegfBl_total - vegfHostBl
-    ksynVegf0Tm <- koutVegf * vegfTmBl / wtBl
+    ksynVegf0Tm <- koutVegf * vegfTmBl / rbase_tumor_volume
     ksynVegfTm <- ksynVegf0Tm * tumor
 
     # abs() guards the even Hill power against transient solver negatives.

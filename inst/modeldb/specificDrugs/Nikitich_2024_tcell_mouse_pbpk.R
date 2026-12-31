@@ -59,7 +59,6 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
   paper_specific_parameters <- c(
     "fccr7",
     "fccr7_ex",
-    "lkapo",
     "lkdel3",
     "lkdel4",
     "lk_blood_lung",
@@ -158,7 +157,7 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     label("Rate constant of T cell migration from lungs to generalized LNs; mu25 (1/h)") # Table 1 mu25 = 0.51 1/h (RSE 1.70)
     lk_liver_ln <- log(0.54)
     label("Rate constant of T cell migration from liver to generalized LNs; mu45 (1/h)") # Table 1 mu45 = 0.54 1/h (RSE 1.71)
-    lkapo <- log(0.004)
+    lkdeath_tcell_blood <- log(0.004)
     label("Rate constant of T cell apoptosis in blood; kapo (1/h)") # Table 1 kapo = 0.004 1/h (RSE 1.00)
     lvmax_pro <- log(12281)
     label("Maximal rate of homeostatic T cell proliferation in spleen; Vmaxpro (cells/h)") # Table 1 Vmaxpro = 12281 (RSE 1.77); unit not printed, cells/h from Eq. 8 dimensions
@@ -227,7 +226,7 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     k_liver_ln <- exp(lk_liver_ln)
     k_ln_blood <- exp(lk_ln_blood)
     k_regln_ln <- exp(lk_regln_ln)
-    kapo <- exp(lkapo)
+    kdeath_tcell_blood <- exp(lkdeath_tcell_blood)
     vinf_thymus <- exp(lvinf_thymus)
     vmax_pro <- exp(lvmax_pro)
     ec50_pro <- exp(lec50_pro)
@@ -261,11 +260,11 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     # Endogenous T cells, Eqs. 1, 3, 5, 8, 12, 13
     d/dt(t_blood) <- vinf_thymus -
       t_blood * ((1 - fccr7) * k_blood_lung + k_blood_spleen + (1 - fccr7) * k_blood_liver + fccr7 * k_blood_ln + fccr7 * k_blood_regln) +
-      k_lung_blood * t_lung + k_liver_blood * t_liver + k_ln_blood * t_ln + k_spleen_blood * t_spleen - kapo * t_blood
+      k_lung_blood * t_lung + k_liver_blood * t_liver + k_ln_blood * t_ln + k_spleen_blood * t_spleen - kdeath_tcell_blood * t_blood
     # Exogenous T cells in blood, Eq. 2
     d/dt(tex_blood) <- -tex_blood *
       ((1 - fccr7_ex) * mu12ex + (1 - fccr7_ex) * k_blood_liver + mu13ex + fccr7_ex * mu15ex + fccr7_ex * mu16ex) +
-      k_lung_blood * tex_lung + k_liver_blood * tex_liver + k_ln_blood * tex_ln + k_spleen_blood * tex_spleen - kapo * tex_blood
+      k_lung_blood * tex_lung + k_liver_blood * tex_liver + k_ln_blood * tex_ln + k_spleen_blood * tex_spleen - kdeath_tcell_blood * tex_blood
     d/dt(t_lung) <- (1 - fccr7) * k_blood_lung * t_blood - k_lung_blood * t_lung - k_lung_ln * t_lung # Eq. 3
     d/dt(tex_lung) <- (1 - fccr7_ex) * mu12ex * tex_blood - k_lung_blood * tex_lung - k_lung_ln * tex_lung - kdeg * tex_lung # Eq. 4
     d/dt(t_liver) <- (1 - fccr7) * k_blood_liver * t_blood - k_liver_blood * t_liver - k_liver_ln * t_liver # Eq. 5
@@ -290,10 +289,10 @@ Nikitich_2024_tcell_mouse_pbpk <- function() {
     # kapo * t_blood = vinf_thymus + splenic proliferation, and the spleen
     # balance mu31 * S = mu13 * t_blood + proliferation then reduces to a
     # quadratic in the splenic count S, whose positive root is used.
-    a_ss <- k_blood_spleen / kapo
+    a_ss <- k_blood_spleen / kdeath_tcell_blood
     b_ss <- k_spleen_blood * ec50_pro - a_ss * vinf_thymus - (1 + a_ss) * vmax_pro
     t_spleen_ss <- (-b_ss + sqrt(b_ss^2 + 4 * k_spleen_blood * a_ss * vinf_thymus * ec50_pro)) / (2 * k_spleen_blood)
-    t_blood_ss <- (vinf_thymus + vmax_pro * t_spleen_ss / (ec50_pro + t_spleen_ss)) / kapo
+    t_blood_ss <- (vinf_thymus + vmax_pro * t_spleen_ss / (ec50_pro + t_spleen_ss)) / kdeath_tcell_blood
     t_lung_ss <- (1 - fccr7) * k_blood_lung * t_blood_ss / (k_lung_blood + k_lung_ln)
     t_liver_ss <- (1 - fccr7) * k_blood_liver * t_blood_ss / (k_liver_blood + k_liver_ln)
     t_regln_ss <- fccr7 * k_blood_regln * t_blood_ss / k_regln_ln

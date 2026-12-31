@@ -77,13 +77,13 @@ four files share are listed once.
 | Parameter | Value | Source |
 |-----------|-------|--------|
 | `lcl`, `lq`, `lvc`, `lvp`, `lfu` (free PTX) | 0.909 mL/h, 0.336 mL/h, 6.64 mL, 18.5 mL, 0.0237 | Table 1 (estimated in the PTX-solution fit; fixed in later fits) |
-| `lperm`, `ldif`, `lvoid_frac` (free PTX) | 0.0875 cm/h, 0.01 cm^2/h, 0.44 | Table 1, literature refs 31, 33 (fixed) |
-| `lcl_np`, `lq_np`, `lvc_np`, `lvp_np` | 0.241 mL/h, 0.0627 mL/h, 1.32 mL, 43.2 mL | Table 1 (estimated in the NP fit) |
+| `lpermeability_ptx`, `ldiffusivity_ptx`, `lvoid_frac` (free PTX) | 0.0875 cm/h, 0.01 cm^2/h, 0.44 | Table 1, literature refs 31, 33 (fixed) |
+| `lcl_np`, `lq_nanoparticle`, `lvc_np`, `lvp_np` | 0.241 mL/h, 0.0627 mL/h, 1.32 mL, 43.2 mL | Table 1 (estimated in the NP fit) |
 | `lfu_np` | 0.00302 (NP model); 0.003 (nano-MSC and PK-PD models) | Table 1; control streams `FUPLNP = 0.003` |
 | `lperm_np`, `ldif_np`, `lvoid_frac_np` | 0.00035 cm/h, 3.6e-6 cm^2/h, 0.055 | Table 1, literature refs 43, 44, 33 (fixed) |
 | `lkrel` | 0.0085 1/h | Table 1; Results 3.2 (first-order fit of in vitro release) |
-| `lkexo` | 0.081 1/h | Table 1; Results 3.2 (0.56 1/h x 0.148 mg PTX/mg NP = 0.083, then profiled to 0.081) |
-| `lkct`, `lk12` | 1.45 1/h, 10.2 1/h | Table 1 (estimated in the nano-MSC fit) |
+| `lkexocytosis_msc` | 0.081 1/h | Table 1; Results 3.2 (0.56 1/h x 0.148 mg PTX/mg NP = 0.083, then profiled to 0.081) |
+| `lk_central_tumor_msc`, `lk12` | 1.45 1/h, 10.2 1/h | Table 1 (estimated in the nano-MSC fit) |
 | `lvc_msc` | 7.15e-8 mL (PK); 7.1e-8 mL (PK-PD) | Table 1; PK-PD control stream `VPLMSC = 0.000000071` |
 | `lvp_msc` | 15021 mL | Table 1 |
 | `lr_krogh`, `lr_capillary` | 0.0008 cm, 0.0075 cm | Table 1; control streams `RKROGH`, `RCAP` (see Assumptions) |
@@ -454,7 +454,7 @@ simulated mice per scenario.
 
 ```{r fig8-sims}
 scen <- tibble::tribble(
-  ~panel, ~label, ~maint, ~ii, ~krel, ~kexo,
+  ~panel, ~label, ~maint, ~ii, ~krel, ~kexocytosis_msc,
   "A", "0.125e6 every 3.5 days", 3125, 84, 0.0085, 0.081,
   "A", "0.25e6 every week", 6250, 168, 0.0085, 0.081,
   "A", "0.5e6 every two weeks", 12500, 336, 0.0085, 0.081,
@@ -476,7 +476,7 @@ scen_events <- function(i, n, id_offset = 0L) {
   )
 }
 scen_ui <- function(i) {
-  rxode2::ini(tgi, lkrel = log(scen$krel[i]), lkexo = log(scen$kexo[i]))
+  rxode2::ini(tgi, lkrel = log(scen$krel[i]), lkexocytosis_msc = log(scen$kexocytosis_msc[i]))
 }
 fig8_typ <- bind_rows(lapply(seq_len(nrow(scen)), function(i) {
   out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(scen_ui(i)), scen_events(i, 1)))

@@ -516,12 +516,10 @@ Campbell_2023_manganese_human_pbpk <- function() {
     "kdep_nasal",
     "knose_to_bulb",
     "f_diet_uptake",
-    "kgi",
+    "k_gut_lumen_emptying",
     "f_enterocyte",
-    "kent",
+    "k_enterocyte_gut_lumen_lower",
     "f_intake_diet",
-    "ksc",
-    "kip",
     "dose_mn54",
     "diet_mn_mgd",
     "diet_mn_ppm",
@@ -700,11 +698,11 @@ Campbell_2023_manganese_human_pbpk <- function() {
     # ---- gastrointestinal parameters (Table 2) --------------------------
     f_diet_uptake <- fixed(0.06)
     label("Fraction of dietary Mn bioavailable, FDIETUP (unitless)")  # Table 2, FDIETUP human; independently confirmed by the Figure 9 caption ("solid line: FDIETUP = 0.06") and the Figure 8A text. One of only two parameters re-estimated for the human.
-    kgi <- fixed(0.06)
+    k_gut_lumen_emptying <- fixed(0.06)
     label("Rate constant of Mn uptake from GI lumen to epithelium, KGI (1/h)")  # CORRECTED from Table 2, which prints 0.0026 for the human column. At 0.0026 the gut-lumen half-life is 267 h, so unabsorbed oral tracer is still in the gut at day 10 and Figure 9 retention is ~54% instead of the published ~5%, and the printed 3-way FDIETUP/KBILEC sensitivity fan collapses. At 0.06 (the monkey value, t1/2 11.6 h) all nine Figure 9 anchors land at 1.15x mean fold-error vs 9.62x. See Errata.
     f_enterocyte <- fixed(0.005)
     label("Fraction of gut-lumen Mn taken into the GI epithelium, FENT (unitless)")  # Table 2, FENT human
-    kent <- fixed(0.0022)
+    k_enterocyte_gut_lumen_lower <- fixed(0.0022)
     label("Rate constant of Mn release from GI epithelium by sloughing, KENT (1/h)")  # Table 2, KENT
     kfeces <- fixed(0.6)
     label("Faecal excretion rate constant, KFECES (1/h)")  # Table 2, KFECES
@@ -725,9 +723,9 @@ Campbell_2023_manganese_human_pbpk <- function() {
     # =====================================================================
     f_intake_diet <- fixed(0)
     label("Dietary intake factor, INFAC -- NOT REPORTED by Campbell 2023 (kg/day/kg^0.75)")  # supplement, "INFAC = 99.9; # Dietary Intake Factors (kg/day/BW) (from EPA 1986)". Not needed for the human model: Campbell 2023 specifies the human diet in mg/day ("An average dietary intake of 3 mg/day Mn"), so use diet_mn_mgd and leave this at 0. The sensitivity analysis (Table 3) accordingly reports INFAC as not sensitive (NS) in the human.
-    ksc <- fixed(0)
+    ka_sc <- fixed(0)
     label("Absorption rate constant from the subcutaneous injection site, KSBQ; NOT REPORTED (1/h)")  # supplement "Dosing Controls"; no human sc study is simulated, so this route is inert by default
-    kip <- fixed(0)
+    ka_ip <- fixed(0)
     label("Transfer rate constant from the peritoneal space to liver, KIPSLOW; NOT REPORTED (1/h)")  # supplement "Dosing Controls"; no human ip study is simulated, so this route is inert by default
     dose_mn54 <- fixed(1)
     label("Administered 54Mn tracer dose, for expressing whole-body retention as a percentage (ug)")  # scenario input; retention is a ratio, so any positive value works provided it matches the dosed amount
@@ -942,10 +940,10 @@ Campbell_2023_manganese_human_pbpk <- function() {
       kdr_li * liver_bound - ka_bind * bf_li * c_liver - Rbile + Rabs_liver
     d/dt(liver_bound) <- -kdr_li * liver_bound + ka_bind * bf_li * c_liver
     # ---- gut -------------------------------------------------------------
-    d/dt(gut_lumen) <- Rdiet * diet_on * (1 - f_diet_uptake) - kgi * gut_lumen
-    d/dt(enterocyte) <- f_enterocyte * kgi * gut_lumen - kent * enterocyte
-    d/dt(gut_lumen_lower) <- (1 - f_enterocyte) * kgi * gut_lumen -
-      kfeces * gut_lumen_lower + kent * enterocyte + Rbile * (1 - f_diet_uptake)
+    d/dt(gut_lumen) <- Rdiet * diet_on * (1 - f_diet_uptake) - k_gut_lumen_emptying * gut_lumen
+    d/dt(enterocyte) <- f_enterocyte * k_gut_lumen_emptying * gut_lumen - k_enterocyte_gut_lumen_lower * enterocyte
+    d/dt(gut_lumen_lower) <- (1 - f_enterocyte) * k_gut_lumen_emptying * gut_lumen -
+      kfeces * gut_lumen_lower + k_enterocyte_gut_lumen_lower * enterocyte + Rbile * (1 - f_diet_uptake)
     d/dt(a_feces) <- kfeces * gut_lumen_lower
     # ---- brain -----------------------------------------------------------
     d/dt(brain_vascular) <- q_brain * (c_art - c_brain_vas) +
@@ -981,8 +979,8 @@ Campbell_2023_manganese_human_pbpk <- function() {
     d/dt(arterial) <- qc * c_lung_vas - qc * c_art + kshal_lu * depot_lung
     d/dt(venous) <- q_liver * c_liver_vas + q_brain * c_brain_vas +
       q_other * c_other_vas + q_bone * c_bone_vas + q_nose * c_nasal_vas -
-      qc * c_ven + ksc * depot_sc
-    d/dt(depot_sc) <- -ksc * depot_sc
+      qc * c_ven + ka_sc * depot_sc
+    d/dt(depot_sc) <- -ka_sc * depot_sc
     # ---- cumulative intake, for the mass-balance check -------------------
     d/dt(a_oral) <- Rdiet * diet_on
     d/dt(a_inhaled) <- Rinh_lung + Rinh_nasal + Rinh_olf
@@ -998,17 +996,17 @@ Campbell_2023_manganese_human_pbpk <- function() {
       kdr_lu * lung_mn54_bound - ka_bind * bf_lu * t_c_lung + kdep_lu * depot_lung_mn54
     d/dt(lung_mn54_bound) <- -kdr_lu * lung_mn54_bound + ka_bind * bf_lu * t_c_lung
     d/dt(nasal_respiratory_mn54) <- q_nose * (t_c_art - t_c_nasal_vas)
-    d/dt(depot_ip_mn54) <- -kip * depot_ip_mn54
+    d/dt(depot_ip_mn54) <- -ka_ip * depot_ip_mn54
     d/dt(liver_vas_mn54) <- q_liver * (t_c_art - t_c_liver_vas) + kout_li * liver_mn54 -
       kin_li * liver_vas_mn54
     d/dt(liver_mn54) <- kin_li * liver_vas_mn54 - kout_li * liver_mn54 +
       kdr_li * liver_mn54_bound - ka_bind * bf_li * t_c_liver - t_Rbile +
-      t_Rabs_liver + kip * depot_ip_mn54
+      t_Rabs_liver + ka_ip * depot_ip_mn54
     d/dt(liver_mn54_bound) <- -kdr_li * liver_mn54_bound + ka_bind * bf_li * t_c_liver
-    d/dt(gut_lumen_mn54) <- -kgi * gut_lumen_mn54
-    d/dt(enterocyte_mn54) <- f_enterocyte * kgi * gut_lumen_mn54 - kent * enterocyte_mn54
-    d/dt(gut_lumen_lower_mn54) <- (1 - f_enterocyte) * kgi * gut_lumen_mn54 -
-      kfeces * gut_lumen_lower_mn54 + kent * enterocyte_mn54 + t_Rbile * (1 - f_diet_uptake)
+    d/dt(gut_lumen_mn54) <- -k_gut_lumen_emptying * gut_lumen_mn54
+    d/dt(enterocyte_mn54) <- f_enterocyte * k_gut_lumen_emptying * gut_lumen_mn54 - k_enterocyte_gut_lumen_lower * enterocyte_mn54
+    d/dt(gut_lumen_lower_mn54) <- (1 - f_enterocyte) * k_gut_lumen_emptying * gut_lumen_mn54 -
+      kfeces * gut_lumen_lower_mn54 + k_enterocyte_gut_lumen_lower * enterocyte_mn54 + t_Rbile * (1 - f_diet_uptake)
     d/dt(a_feces_mn54) <- kfeces * gut_lumen_lower_mn54
     d/dt(brain_vascular_mn54) <- q_brain * (t_c_art - t_c_brain_vas) +
       kout_gp * brain_globus_pallidus_mn54 + kout_ob * brain_olfactory_bulb_mn54 +
@@ -1045,8 +1043,8 @@ Campbell_2023_manganese_human_pbpk <- function() {
     d/dt(arterial_mn54) <- qc * t_c_lung_vas - qc * t_c_art + kshal_lu * depot_lung_mn54
     d/dt(venous_mn54) <- q_liver * t_c_liver_vas + q_brain * t_c_brain_vas +
       q_other * t_c_other_vas + q_bone * t_c_bone_vas + q_nose * t_c_nasal_vas -
-      qc * t_c_ven + ksc * depot_sc_mn54
-    d/dt(depot_sc_mn54) <- -ksc * depot_sc_mn54
+      qc * t_c_ven + ka_sc * depot_sc_mn54
+    d/dt(depot_sc_mn54) <- -ka_sc * depot_sc_mn54
 
     # =====================================================================
     # Observations (supplement, CalcOutputs). Tissue concentrations are

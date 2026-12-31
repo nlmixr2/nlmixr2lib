@@ -120,8 +120,7 @@ Thomaseth_1998_tcdd <- function() {
     "fliverlean",
     "flipadipose",
     "flipliver",
-    "flipother",
-    "ladj0"
+    "flipother"
   )
 
   ini({
@@ -169,7 +168,7 @@ Thomaseth_1998_tcdd <- function() {
     flipother <- fixed(0.022)
     label("Lipid fraction of other tissue (unitless)") # page 745: LV_other = 0.022 * V_other (2.2%)
 
-    ladj0 <- fixed(7)
+    rbase_tcdd_lipid_adjusted <- fixed(7)
     label("Assumed lipid-adjusted serum TCDD at the start of the simulation (1e-6 ppm)") # page 745/749: initial condition fixed to 7 ppt (mean unexposed level)
 
     # -------------------------------------------------------------------
@@ -210,7 +209,7 @@ Thomaseth_1998_tcdd <- function() {
     voth0 <- 1000 - vadip0 - vliv0
     tlv0 <- flipadipose * vadip0 + flipliver * vliv0 + flipother * voth0
     bw0 <- BMI * (HT / 100)^2
-    tcdd(0) <- ladj0 * tlv0 * bw0
+    tcdd(0) <- rbase_tcdd_lipid_adjusted * tlv0 * bw0
 
     # Whole-body TCDD burden (pg), Equation 1. Elimination = kf * (liver
     # lipid / total lipid) * X; input = (background + occupational) * bw.

@@ -95,8 +95,8 @@ state_names <- rxode2::rxModelVars(ui)$state
 paper simulates corticosterone (the rodent glucocorticoid) and compares phase
 order with mouse and rat data, without naming a strain. There is no observed
 cohort. The paper's "in-silico population" is a Sobol sample of the three
-coupling strengths (light sensitivity `vl`, VIP coupling `vc2`, AVP coupling
-`vcoe`), kept when the corticosterone profile stays within +/-20% of the
+coupling strengths (light sensitivity `vl`, VIP coupling `coef_vip_coupling_shell`, AVP coupling
+`emax_avp_crh_degradation`), kept when the corticosterone profile stays within +/-20% of the
 nominal one (Figure 6). In the packaged model a virtual individual is a set of
 `ini()` overrides for these three parameters, not a draw of random effects.
 
@@ -120,13 +120,13 @@ nominal one (Figure 6). In the packaged model a virtual individual is a set of
 
 | Parameter(s) | Value(s) | Source |
 |---|---|---|
-| `vl`, `kl`, `vc1`, `cm`, `kvs1`, `kdv1` | 0.25, 50, 0.1, 1, 1.5, 1.5 | Table 1 rows 8, 9, 4, 5, 28, 29 |
-| Core clock `v1bm` ... `k7dm` | Becker-Weimann constants x 1.02 | Table 1 rows 1-27 (rounded); exact products from `nominal.m` |
-| `vc2`, `ce` | 1.0126, 3.0919 | Table 1 rows 33-34 (1.01, 3); exact values from `nominal.m` |
-| Shell clock `v1be` ... `k7de` | Becker-Weimann constants x 1.036 | `nominal.m`; Table 1 rows 30-54 print these x about 1.14 |
+| `vl`, `km_light`, `coef_vip_coupling_core`, `hill_vip_core`, `ksyn_vip`, `kdeg_vip` | 0.25, 50, 0.1, 1, 1.5, 1.5 | Table 1 rows 8, 9, 4, 5, 28, 29 |
+| Core clock `vmax_transcription_per_cry_core` ... `kdeg_clock_bmal1_core` | Becker-Weimann constants x 1.02 | Table 1 rows 1-27 (rounded); exact products from `nominal.m` |
+| `coef_vip_coupling_shell`, `hill_vip_shell` | 1.0126, 3.0919 | Table 1 rows 33-34 (1.01, 3); exact values from `nominal.m` |
+| Shell clock `vmax_transcription_per_cry_shell` ... `kdeg_clock_bmal1_shell` | Becker-Weimann constants x 1.036 | `nominal.m`; Table 1 rows 30-54 print these x about 1.14 |
 | `hill_inhibition_shell_per_cry` | 8 | `nominal.m` (Table 1 row 35 prints 9) |
-| `sc1` ... `sc7` | 1.1, 1.1, 1.05, 1.1, 1.1, 1.1, 1.1 | `nominal.m` only |
-| `kvs2`, `kdv2`, `vcoe`, `hill_avp` | 1, 1, 0.85, 3 | Table 1 rows 55, 56, 61, 62 |
+| `sf_time_per_cry_mrna_shell` ... `sf_time_clock_bmal1_shell` | 1.1, 1.1, 1.05, 1.1, 1.1, 1.1, 1.1 | `nominal.m` only |
+| `ksyn_avp`, `kdeg_avp`, `emax_avp_crh_degradation`, `hill_avp` | 1, 1, 0.85, 3 | Table 1 rows 55, 56, 61, 62 |
 | HPA `ksyn_crh` ... `km_cort` | 0.3819 ... 0.1807 | Table 1 rows 57-69 (rounded); full precision from `nominal.m` vectors `k`, `k2` |
 | `ksyn_grm`, `kdeg_grm`, `ksyn_gr`, `f_receptor_recycled`, `k_nuclear_recycling`, `kdeg_gr`, `k_nuclear_translocation` | 2.9, 0.1124, 1.1988, 0.49, 0.57, 0.0572, 0.63 | Table 1 rows 70-73, 75-77; full precision from `nominal.m` vector `h` |
 | `ic50_grm` | 26.2 | `nominal.m` `h(12)` only |
@@ -205,7 +205,7 @@ three share one free-running period.
 
 ```{r periods}
 ev_dd <- make_events(1, 4800, function(t) 0 * t, dt = 0.1)
-sim_unc <- solve_li(ev_dd, params = c(light_sensitivity = 0, vc2 = 0, vcoe = 0))
+sim_unc <- solve_li(ev_dd, params = c(light_sensitivity = 0, coef_vip_coupling_shell = 0, emax_avp_crh_degradation = 0))
 sim_dd <- solve_li(ev_dd)
 late <- function(d) d[d$time >= 3600, ]
 u <- late(sim_unc)
@@ -296,16 +296,16 @@ describes. The model's curve agrees with the published one to a median
 
 The couplings are restored one at a time, as in the commented branch of
 `nominal.m`: all three are zero for the first 100 days after a 1200 h burn-in,
-then VIP coupling (`vc2`) is restored, then AVP coupling (`vcoe`) at day 200,
+then VIP coupling (`coef_vip_coupling_shell`) is restored, then AVP coupling (`emax_avp_crh_degradation`) at day 200,
 then light sensitivity (`vl`) at day 300. Each stage starts from the final
 state of the previous one.
 
 ```{r fig4}
 stage_pars <- list(
-  c(light_sensitivity = 0, vc2 = 0, vcoe = 0),
-  c(light_sensitivity = 0, vc2 = 1.0126, vcoe = 0),
-  c(light_sensitivity = 0, vc2 = 1.0126, vcoe = 0.85),
-  c(light_sensitivity = 0.25, vc2 = 1.0126, vcoe = 0.85)
+  c(light_sensitivity = 0, coef_vip_coupling_shell = 0, emax_avp_crh_degradation = 0),
+  c(light_sensitivity = 0, coef_vip_coupling_shell = 1.0126, emax_avp_crh_degradation = 0),
+  c(light_sensitivity = 0, coef_vip_coupling_shell = 1.0126, emax_avp_crh_degradation = 0.85),
+  c(light_sensitivity = 0.25, coef_vip_coupling_shell = 1.0126, emax_avp_crh_degradation = 0.85)
 )
 stage_start <- c(0, 1200 + 2400, 1200 + 4800, 1200 + 7200)
 stage_end <- c(stage_start[-1], 1200 + 9600)
@@ -397,7 +397,7 @@ and 6 h advance, with each peak about 1 h later (see Assumptions).
 The authors' repository ships the results it computed for every selected
 virtual individual (files `select_0215_combineddd.txt` and
 `shifting_time_5comp.txt`). Six individuals are re-simulated here with the
-packaged model, overriding `vl`, `vc2` and `vcoe`, and compared with those
+packaged model, overriding `vl`, `coef_vip_coupling_shell` and `emax_avp_crh_degradation`, and compared with those
 numbers using the authors' own definitions:
 
 * **12-h jet lag:** permanent 12-h inversion of the light schedule at 2400 h;
@@ -415,13 +415,13 @@ numbers using the authors' own definitions:
 ind <- data.frame(
   id = 1:6,
   light_sensitivity = c(0.6875, 0.15625, 0.60552978515625, 0.1002197265625, 0.5174560546875, 0.20916748046875),
-  vc2 = c(1.775, 0.9875, 1.2584228515625, 1.023388671875, 1.194189453125, 1.5864013671875),
-  vcoe = c(0.84375, 0.759375, 0.845745849609375, 0.77991943359375, 0.85543212890625, 0.829522705078125),
+  coef_vip_coupling_shell = c(1.775, 0.9875, 1.2584228515625, 1.023388671875, 1.194189453125, 1.5864013671875),
+  emax_avp_crh_degradation = c(0.84375, 0.759375, 0.845745849609375, 0.77991943359375, 0.85543212890625, 0.829522705078125),
   resync12_code = c(28.07, 49.06, 26.06, 62.02, 35.04, 44.06),
   gap_code = c(0.00245, -0.20802, 0.00055, -0.20516, -0.00158, -0.22119),
   transient_code = c(23.26, 3.61, 22.48, 3.78, 14.05, 3.71)
 )
-pars <- ind[, c("id", "light_sensitivity", "vc2", "vcoe")]
+pars <- ind[, c("id", "light_sensitivity", "coef_vip_coupling_shell", "emax_avp_crh_degradation")]
 
 # 12-h jet lag
 sim_inv <- solve_li(make_events(ind$id, 4800, function(t) ifelse(t < 2400, light_ld(t), light_inverted(t))), params = pars)
@@ -455,9 +455,9 @@ ind_cmp <- ind |>
          group_code = ifelse(abs(gap_code) < 0.05, "B", "A"),
          group = ifelse(abs(gap) < 0.05, "B", "A"))
 ind_cmp |>
-  select(light_sensitivity, vc2, vcoe, resync12_code, resync12, gap_code, gap, transient_code, transient, group_code, group) |>
+  select(light_sensitivity, coef_vip_coupling_shell, emax_avp_crh_degradation, resync12_code, resync12, gap_code, gap, transient_code, transient, group_code, group) |>
   rename(
-    "light_sensitivity" = light_sensitivity, "vc2" = vc2, "vcoe" = vcoe,
+    "light_sensitivity" = light_sensitivity, "coef_vip_coupling_shell" = coef_vip_coupling_shell, "emax_avp_crh_degradation" = emax_avp_crh_degradation,
     "12-h jet lag, days (authors)" = resync12_code, "12-h jet lag, days (model)" = resync12,
     "Shift-work period - 24 h (authors)" = gap_code, "Shift-work period - 24 h (model)" = gap,
     "Transient max shift, h (authors)" = transient_code, "Transient max shift, h (model)" = transient,
@@ -494,7 +494,7 @@ individual; group B is the code's example (`vl = 0.6875`, `vc2 = 1.775`,
 ```{r fig11}
 t_shift <- 24 * 7 * 30
 fig11_fun <- function(t) ifelse(t < t_shift, light_ld(t), alt_fun(t))
-ab <- data.frame(id = 1:2, light_sensitivity = c(0.25, 0.6875), vc2 = c(1.0126, 1.775), vcoe = c(0.85, 0.84375))
+ab <- data.frame(id = 1:2, light_sensitivity = c(0.25, 0.6875), coef_vip_coupling_shell = c(1.0126, 1.775), emax_avp_crh_degradation = c(0.85, 0.84375))
 sim11 <- solve_li(make_events(ab$id, 24 * 7 * 20 + 24 * 400, fig11_fun, dt = 0.25), params = ab)
 sim11 <- sim11[sim11$time >= 24 * 7 * 20, ]
 acto11 <- bind_rows(lapply(1:2, function(i) {
@@ -545,7 +545,7 @@ the authors' own per-individual outputs above confirms the choice.
 * **Shell constants (Table 1 rows 30-54):** the table prints each constant
   times about 1.14. The code multiplies the Becker-Weimann constants by 1.036
   and then each shell equation by its own time scale (1.1, 1.1, 1.05, 1.1,
-  1.1, 1.1, 1.1). These are not equivalent: the same `k2te` and `k3te` enter
+  1.1, 1.1, 1.1). These are not equivalent: the same `k_per_cry_shell_nuc_per_cry_shell` and `k_nuc_per_cry_shell_per_cry_shell` enter
   Eqs. 11 and 12 with different factors, and the Michaelis constants sit inside
   saturable terms. The code form is used, with `sc1..sc7` as parameters.
 * **Light scale:** Eq. 1 uses light = 1 and `Kl = 50`; the code uses an input
@@ -553,10 +553,10 @@ the authors' own per-individual outputs above confirms the choice.
   phase-response pulse ("nearly 12 times" the daytime intensity) is 0.5 / 0.04
   = 12.5 in these units.
 * **Full-precision constants:** the clock products (for example
-  `k1im` = 0.56 x 1.02 = 0.5712, printed 0.57), `vc2` = 1.0126 (printed 1.01),
-  `ce` = 3.0919 (printed 3) and the HPA constants (taken from Rao and
+  `ki_transcription_per_cry_core` = 0.56 x 1.02 = 0.5712, printed 0.57), `coef_vip_coupling_shell` = 1.0126 (printed 1.01),
+  `hill_vip_shell` = 3.0919 (printed 3) and the HPA constants (taken from Rao and
   Androulakis 2019 to 15 digits) are the code's values.
-* **Table 1 compartment labels:** row 30 (`v1be`) is labelled "Core" and row
+* **Table 1 compartment labels:** row 30 (`vmax_transcription_per_cry_shell`) is labelled "Core" and row
   57 (`kp1`) "Shell"; both are evidently the shell and HPA axis respectively,
   from the equations they enter.
 

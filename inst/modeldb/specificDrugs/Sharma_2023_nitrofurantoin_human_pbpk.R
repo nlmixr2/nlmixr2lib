@@ -32,18 +32,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
   )
   dosing <- c("a_plasma", "a_gut_lumen")
 
-  paper_specific_parameters <- c(
-    "tmc",
-    "ffiltrate",
-    "bwrabbit",
-    "bwrat",
-    "scaling",
-    "qurinec",
-    "trc",
-    "vehrc",
-    "kehr",
-    "kgutabs"
-  )
+  paper_specific_parameters <- c("ffiltrate", "bwrabbit", "bwrat", "scaling", "qurinec", "vehrc", "kgutabs")
 
   compartmentData <- list(
     a_gut_lumen = list(analyte = "nitrofurantoin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -219,8 +208,8 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # resolution (printed 11.45; fitted and deposited 13.45).
     # ==================================================================
     qurinec <- 13.45 ; label("Urine excretion rate coefficient; rabbit-scaled (1/h/kg)")              # deposited human file + V4 posterior mean 13.456; Table S4 typo 11.45
-    trc     <- 1.334 ; label("Tubular reabsorption rate coefficient; rabbit-scaled (L/h/kg)")          # deposited human file 1.334; Table S4 krc 1.33; V4 posterior mean 1.3349
-    tmc     <- 8.024 ; label("Maximum active tubular secretion rate coefficient; rabbit-scaled (mg/h/kg)")  # deposited human file 8.024; Table S4 8.02; V4 posterior mean 8.0241
+    cl_tubular_reabsorption     <- 1.334 ; label("Tubular reabsorption rate coefficient; rabbit-scaled (L/h/kg)")          # deposited human file 1.334; Table S4 krc 1.33; V4 posterior mean 1.3349
+    vmax_tubular_secretion     <- 8.024 ; label("Maximum active tubular secretion rate coefficient; rabbit-scaled (mg/h/kg)")  # deposited human file 8.024; Table S4 8.02; V4 posterior mean 8.0241
     km_tubular_secretion      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")          # Table S4 Kt 0.059 (0.043-0.079); V4 posterior mean 0.0593
 
     # ==================================================================
@@ -234,7 +223,7 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     # (hierarchical model V5a), scaled by rat body weight.
     # ==================================================================
     vehrc   <- 0.527  ; label("Maximum hepatobiliary excretion rate coefficient; rat-scaled (mg/h/kg)") # deposited human file 0.527; Table S4 rat column 0.52 (0.43-0.66)
-    kehr    <- 0.017  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")           # Table S4 rat column 0.017 (0.0014-0.063)
+    km_biliary_excretion    <- 0.017  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")           # Table S4 rat column 0.017 (0.0014-0.063)
     kbile   <- 0.25   ; label("Bile-to-gut-lumen transfer rate coefficient; rat-scaled (1/h/kg)")       # deposited human file 0.25; Table S4 rat column 0.256 (0.007-0.83)
     kgutabs <- 2.11   ; label("Gut-lumen absorption rate coefficient; rat-scaled (1/h/kg)")             # Table S4 rat column 2.11 (1.80-2.48)
     kfeces  <- 0.0187 ; label("Faecal excretion rate constant from gut lumen (1/h)")                    # Table S4 rat column 0.0187 (0.00063-0.0649)
@@ -260,13 +249,13 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     etafu               ~ fixed(0.02465) # Distrib(fu, LogNormal, 0.41, 1.17)
     etabpr              ~ fixed(0.02465) # Distrib(Kbp, LogNormal, 0.76, 1.17)
     etaqurinec          ~ fixed(0.02465) # Distrib(QurineC, LogNormal, 13.45, 1.17)
-    etatrc              ~ fixed(0.02465) # Distrib(Trc, LogNormal, 1.334, 1.17)
-    etatmc              ~ fixed(0.02465) # Distrib(Tmc, LogNormal, 8.024, 1.17)
+    etacl_tubular_reabsorption              ~ fixed(0.02465) # Distrib(Trc, LogNormal, 1.334, 1.17)
+    etavmax_tubular_secretion              ~ fixed(0.02465) # Distrib(Tmc, LogNormal, 8.024, 1.17)
     etakm_tubular_secretion               ~ fixed(0.02465) # Distrib(Kt, LogNormal, 0.059, 1.17)
     etavmax_liver            ~ fixed(0.02465) # Distrib(VmaxC, LogNormal, 0.472, 1.17)
     etakm               ~ fixed(0.02465) # Distrib(Km, LogNormal, 5.83, 1.17)
     etavehrc            ~ fixed(0.02465) # Distrib(Vehrc, LogNormal, 0.527, 1.17)
-    etakehr             ~ fixed(0.02465) # Distrib(Kehr, LogNormal, 0.017, 1.17)
+    etakm_biliary_excretion             ~ fixed(0.02465) # Distrib(Kehr, LogNormal, 0.017, 1.17)
     etakbile            ~ fixed(0.02465) # Distrib(kbile, LogNormal, 0.25, 1.17)
     etakgutabs          ~ fixed(0.02465) # Distrib(kgutabs, LogNormal, 2.11, 1.17)
     etakfeces           ~ fixed(0.02465) # Distrib(kfeces, LogNormal, 0.0187, 1.17)
@@ -290,13 +279,13 @@ Sharma_2023_nitrofurantoin_human_pbpk <- function() {
     fu_i     <- fu               * exp(etafu)
     kbp_i    <- bpr              * exp(etabpr)
     qurinec_i  <- qurinec          * exp(etaqurinec)
-    trc_i    <- trc              * exp(etatrc)
-    tmc_i    <- tmc              * exp(etatmc)
+    trc_i    <- cl_tubular_reabsorption              * exp(etacl_tubular_reabsorption)
+    tmc_i    <- vmax_tubular_secretion              * exp(etavmax_tubular_secretion)
     kt_i     <- km_tubular_secretion               * exp(etakm_tubular_secretion)
     vmaxc_i  <- vmax_liver            * exp(etavmax_liver)
     km_i     <- km               * exp(etakm)
     vehrc_i  <- vehrc            * exp(etavehrc)
-    kehr_i   <- kehr             * exp(etakehr)
+    kehr_i   <- km_biliary_excretion             * exp(etakm_biliary_excretion)
     kbile_i  <- kbile            * exp(etakbile)
     kgutabs_i <- kgutabs         * exp(etakgutabs)
     kfeces_i  <- kfeces          * exp(etakfeces)

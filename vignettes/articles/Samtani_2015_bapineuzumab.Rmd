@@ -56,20 +56,20 @@ here:
 | `cov_male_rbase` (theta_Ro_SEX) | 0.938 | Table 3 |
 | `cov_apoe4_non_rbase` (theta_Ro_ApoE4_0) | 0.952 | Table 3 |
 | `cov_conmed_ad_ge2_rbase` (theta_Ro_Comed) | 1.19 | Table 3 |
-| `sl` (theta_alpha) | 0.219 /year | Table 3 |
-| `cov_t_diag_ad_sl` (theta_alpha_YSO) | 0.0506 /year | Table 3 |
-| `cov_age_sl` (theta_alpha_AGE) | 1.08 | Table 3 |
-| `cov_male_sl` (theta_alpha_SEX) | 1.05 | Table 3 |
-| `cov_apoe4_non_sl` (theta_alpha_ApoE4_0) | 0.96 | Table 3 |
-| `cov_apoe4_hom_sl` (theta_alpha_ApoE4_2) | 1.00 | Table 3 |
-| `cov_conmed_ad_ge2_sl` (theta_alpha_Comed) | 1.11 | Table 3 |
+| `kprog` (theta_alpha) | 0.219 /year | Table 3 |
+| `cov_t_diag_ad_kprog` (theta_alpha_YSO) | 0.0506 /year | Table 3 |
+| `cov_age_kprog` (theta_alpha_AGE) | 1.08 | Table 3 |
+| `cov_male_kprog` (theta_alpha_SEX) | 1.05 | Table 3 |
+| `cov_apoe4_non_kprog` (theta_alpha_ApoE4_0) | 0.96 | Table 3 |
+| `cov_apoe4_hom_kprog` (theta_alpha_ApoE4_2) | 1.00 | Table 3 |
+| `cov_conmed_ad_ge2_kprog` (theta_alpha_Comed) | 1.11 | Table 3 |
 | `lshape_richards` (beta) | log(6.03) | Table 3 |
 | `emax_placebo` (theta_plbmax) | 0.696 points | Table 3 |
 | `cov_mmse_emax_placebo` (theta_MMSE) | 0.582 points per MMSE point | Table 3 |
 | `lkplacebo` (theta_kplb) | log(3.59) /year | Table 3 |
 | `etalrbase` variance | 0.377^2 = 0.142129 | Table 3 (SD of eta1) |
-| `etasl` variance | 0.171^2 = 0.029241 | Table 3 (SD of eta2) |
-| `etalrbase`-`etasl` covariance | 0.00988 | Table 3 footnote |
+| `etakprog` variance | 0.171^2 = 0.029241 | Table 3 (SD of eta2) |
+| `etalrbase`-`etakprog` covariance | 0.00988 | Table 3 footnote |
 | `lprecision_beta` (tau) | log(76.0) | Table 3 |
 | `cloglog_drop_p1` ... `_p6` | -4.320, -4.031, -3.904, -4.042, -3.865, -4.319 | Table 4 |
 | `cov_adas_cog_drop` | 0.039 per point | Table 4 |
@@ -124,7 +124,7 @@ solve_no_omega <- function(mod, events, ...) {
 ```{r typical-checks}
 ui <- rxode2::rxode2(readModelDb("Samtani_2015_bapineuzumab_adascog"))
 th <- ui$theta
-alpha <- th[["sl"]]
+alpha <- th[["kprog"]]
 beta <- exp(th[["lshape_richards"]])
 
 # Typical patient (Discussion): 74-year-old woman, one APOE-epsilon4 allele,
@@ -163,8 +163,8 @@ cov_tab <- data.frame(
                 "Two AD comedications: progression rate 11% higher"),
   Paper_pct = c(-6, 19, -5, 5, 11),
   Model_pct = round(100 * (c(th[["cov_male_rbase"]], th[["cov_conmed_ad_ge2_rbase"]],
-                             th[["cov_apoe4_non_rbase"]], th[["cov_male_sl"]],
-                             th[["cov_conmed_ad_ge2_sl"]]) - 1), 1)
+                             th[["cov_apoe4_non_rbase"]], th[["cov_male_kprog"]],
+                             th[["cov_conmed_ad_ge2_kprog"]]) - 1), 1)
 )
 knitr::kable(cov_tab |> rename("Paper (%)" = Paper_pct, "Model (%)" = Model_pct))
 stopifnot(all(abs(cov_tab$Paper_pct - cov_tab$Model_pct) < 1))
@@ -183,7 +183,7 @@ ref_cov <- data.frame(T_DIAG_AD = 0, AGE = 74, SEXF = 1, APOE4_HET = 1,
                       SCORE_MMSE = 21)
 ode_ev <- tidyr::crossing(id = 1:4, time = tgrid) |>
   mutate(evid = 0, etalrbase = c(-1.2, -0.3, 0.5, 1.0)[id],
-         etasl = c(0.1, 0.3, -0.1, 0.2)[id]) |>
+         etakprog = c(0.1, 0.3, -0.1, 0.2)[id]) |>
   bind_cols(ref_cov[rep(1, 4 * length(tgrid)), ])
 ode_sim <- solve_no_omega(rxode2::zeroRe(mod_adas, "omega"), ode_ev)
 ode_chk <- ode_sim |>
@@ -304,7 +304,7 @@ typ_r0 <- with(cohort, exp(th[["lrbase"]]) * exp(th[["cov_t_diag_ad_rbase"]] * T
   th[["cov_apoe4_non_rbase"]]^(1 - APOE4_HET - APOE4_HOM) *
   th[["cov_conmed_ad_ge2_rbase"]]^CONMED_AD_GE2)
 cohort$etalrbase <- log(cohort$R0 / typ_r0)
-cohort$etasl <- rnorm(nrow(cohort), 0, sqrt(ui$omega["etasl", "etasl"]))
+cohort$etakprog <- rnorm(nrow(cohort), 0, sqrt(ui$omega["etakprog", "etakprog"]))
 
 vpc_ev <- tidyr::crossing(id = cohort$id, week = weeks) |>
   left_join(cohort, by = "id") |>

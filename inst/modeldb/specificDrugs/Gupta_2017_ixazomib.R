@@ -53,7 +53,7 @@ Gupta_2017_ixazomib <- function() {
     notes = "Demographics from Gupta 2017 Table 2. Patients receiving fixed-dose oral ixazomib (the approved 4 mg once-weekly regimen) made up the majority of the pooled dataset; BSA-based dosing was used in the early phase I studies before the switch to fixed dosing supported by Gupta 2015 (Br J Clin Pharmacol 79:789-800). Severe renal impairment and moderate/severe hepatic impairment were studied separately (label dose 3 mg) and are not represented in this analysis dataset."
   )
 
-  paper_specific_parameters <- c("sd0", "sd1", "ksd")
+  paper_specific_parameters <- c("sd_resid_ss", "sd_resid_initial")
 
   ini({
     # ------------------------------------------------------------------
@@ -113,9 +113,9 @@ Gupta_2017_ixazomib <- function() {
     # SD (`errSd`) is computed in `model()` and passed to `lnorm()`.
     # All three components are estimated.
     # ------------------------------------------------------------------
-    sd0  <- 0.46 ; label("Steady-state residual SD on log-concentration; Karlsson 1995 SD0 (unitless)")  # Gupta 2017 Table 3 SD0 = 0.46 (RSE 3%)
-    sd1  <- 1.90 ; label("Initial residual SD on log-concentration at t=0 post-dose; Karlsson 1995 SD1 (unitless)") # Gupta 2017 Table 3 SD1 = 1.90 (RSE 11%)
-    ksd  <- 0.84 ; label("Rate constant of residual-SD decline post-dose (1/h)")                # Gupta 2017 Table 3 KSD = 0.84 (RSE 22%); residual SD t1/2 = log(2)/0.84 = 50 min
+    sd_resid_ss  <- 0.46 ; label("Steady-state residual SD on log-concentration; Karlsson 1995 SD0 (unitless)")  # Gupta 2017 Table 3 SD0 = 0.46 (RSE 3%)
+    sd_resid_initial  <- 1.90 ; label("Initial residual SD on log-concentration at t=0 post-dose; Karlsson 1995 SD1 (unitless)") # Gupta 2017 Table 3 SD1 = 1.90 (RSE 11%)
+    kdecay_sd_resid  <- 0.84 ; label("Rate constant of residual-SD decline post-dose (1/h)")                # Gupta 2017 Table 3 KSD = 0.84 (RSE 22%); residual SD t1/2 = log(2)/0.84 = 50 min
   })
 
   model({
@@ -174,7 +174,7 @@ Gupta_2017_ixazomib <- function() {
     # plateau" so the time-after-dose interpretation is consistent
     # with the paper's text.
     # ------------------------------------------------------------------
-    errSd <- sd0 + (sd1 - sd0) * exp(-ksd * tad())
+    errSd <- sd_resid_ss + (sd_resid_initial - sd_resid_ss) * exp(-kdecay_sd_resid * tad())
     Cc ~ lnorm(errSd)
   })
 }

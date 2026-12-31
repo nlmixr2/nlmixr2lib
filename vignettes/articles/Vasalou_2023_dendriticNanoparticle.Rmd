@@ -66,7 +66,7 @@ Mechanistic features worth noting:
 
 * The **dose enters `blood_np` only** -- just the conjugate is administered.
 * The conjugate **extravasates** into liver and spleen at fitted rates
-  (`nbl`, `nbs`); `nbr` is fixed at zero. There is **no separate nanoparticle
+  (`ps_liver_nanoparticle`, `ps_spleen_nanoparticle`); `ps_other_nanoparticle` is fixed at zero. There is **no separate nanoparticle
   clearance term**: the conjugate disappears only by releasing its API.
 * API **release is first-order and compartment-specific**, and the rate
   constants differ ~20-fold between blood and spleen (t50 = 5.5 h in blood,

@@ -84,7 +84,7 @@ The same information is available programmatically via
 | `logitp02_dys` (P02D = P12D) | logit(0.0459) | Table 2; THETA(3) |
 | `logitp02_nmpp` (P02N) | logit(0.0522) | Table 2; THETA(13) |
 | `logitp12_nmpp` (P12N) | logit(0.0375) | Table 2; THETA(14) |
-| `logitp03` (P03D = P13D = P03N = P13N) | logit(0.242) | Table 2; THETA(5) |
+| `logitprob_dropout_month7` (P03D = P13D = P03N = P13N) | logit(0.242) | Table 2; THETA(5) |
 | `etalogitp01_dys`, `etalogitp01_nmpp` | variances 1.26, 2.17; covariance 1.64 | Table 2; `$OMEGA BLOCK(2)` |
 | Transition logits, e.g. `logit(P01) = Pla01 + Emax01 * Cavg / (EC50,01 + Cavg) + eta` | n/a | Equations 1-3; control stream `$PRED` |
 | Proportional covariate forms `theta * (1 + e * (X - median))` | n/a | Supplementary Material S1 Equation 1; control stream |

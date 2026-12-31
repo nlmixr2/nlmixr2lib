@@ -247,9 +247,9 @@ ref <- tibble::tibble(
     sprintf("%.0f pM (%.1f ng/mL)", exp(th[["lsbcma0_central"]]),
             exp(th[["lsbcma0_central"]]) / PM_PER_NGML),
     sprintf("%.0f cells/uL", exp(th[["ltcell0_central"]])),
-    sprintf("%s cells/uL", format(round(exp(th[["lmm0"]])), big.mark = ",")),
+    sprintf("%s cells/uL", format(round(exp(th[["lrbase_myeloma_cells"]])), big.mark = ",")),
     sprintf("%.1f g/L", exp(th[["lmprotein0"]])),
-    sprintf("%.0f mg/L", exp(th[["lflc0"]]))
+    sprintf("%.0f mg/L", exp(th[["lrbase_flc"]]))
   ),
   `Published range (Suppl Table 2)` = c(
     "185-153520 pM (1-830 ng/mL)", "16-2580 cells/uL", "0-450000 cells/uL",
@@ -288,7 +288,7 @@ doubling_time <- function(sim) {
 }
 dt_expected_days <- log(2) / exp(th[["ltumor_exp_growth"]]) / 24
 untreated_low <- solve_untreated(seq(0, 3000, by = 10),
-                                 params = c(lmm0 = log(4500)))
+                                 params = c(lrbase_myeloma_cells = log(4500)))
 dt_low_days <- doubling_time(untreated_low)
 dt_ref_days <- doubling_time(untreated)
 ```
@@ -716,9 +716,9 @@ vp_params <- data.frame(
   ## over the published ranges (see Assumptions and deviations).
   lsbcma0_central = runif_log(n_vp, 185, 153520),
   ltcell0_central = runif_log(n_vp, 16, 2580),
-  lmm0            = runif_log(n_vp, 450, 450000),
+  lrbase_myeloma_cells            = runif_log(n_vp, 450, 450000),
   lmprotein0      = runif_log(n_vp, 5, 70),
-  lflc0           = runif_log(n_vp, 0.92, 174680)
+  lrbase_flc           = runif_log(n_vp, 0.92, 174680)
 )
 
 vp <- solve_qsp(mm3_dose_t, mm3_dose_mg, seq(0, mm3_end, by = 24),

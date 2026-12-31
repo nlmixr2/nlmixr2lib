@@ -90,7 +90,7 @@ summarize all parameter values, structural ODEs, and dimensional consistency.
 | Parameter | Mouse (`Rhodes_2018_h56ic31_mouse_qsp`) | Human (`Rhodes_2018_h56ic31_human_qsp`) | Units | Status | Source location |
 |---|---|---|---|---|---|
 | `lkdeath_tem` (`kdeath_tem`) | `log(0.3)` | `log(0.2)` | 1/day | Fixed (NE) | Table 1 (refs. 52, 53) |
-| `lr_cm` (`r_cm`) | `log(1.8)` | `log(1.8)` | 1/day | Fixed (NE) | Supplement p. 33 Monolix code (`Rmem = 1.8`; Table 1 prints 0.4 from 10 h doubling time) |
+| `lkgrow_cm` (`kgrow_cm`) | `log(1.8)` | `log(1.8)` | 1/day | Fixed (NE) | Supplement p. 33 Monolix code (`Rmem = 1.8`; Table 1 prints 0.4 from 10 h doubling time) |
 | `lk_cm1_tem2` (`k_cm1_tem2`) | `log(10)` | `log(10)` | 1/day | Fixed (NE) | Table 1 & Supplement p. 33 (`BCM = 10`) |
 | `t_revacc` | `16` | `56` | day | Fixed | Supplement p. 33 Monolix code (`16` for mice; day 56 for humans, Table S4) |
 | `tem1_0` | `1` | `40` | cells (SFU/10^6) | Fixed | Supplement p. 33 Monolix code (`E_0 = 1`, `40 for humans`) |
@@ -624,7 +624,7 @@ match Figure 3 exactly: **8 ug** (SF = 10), **4 ug** (SF = 5), and **0.8 ug**
   (`tem2`, `cm2`) compartments to prevent continuous recycling after
   revaccination. Both packaged models implement the published 4-compartment
   Monolix ODEs.
-- **CM replication rate `r_cm` (`1.8 /day` in Monolix code vs. `0.4 /day` in
+- **CM replication rate `kgrow_cm` (`1.8 /day` in Monolix code vs. `0.4 /day` in
   Table 1)**: Main-text Methods state that CM cells replicate once every 10 h
   (`10/24 = 0.417` days doubling time), and Table 1 prints `R_CM = 0.4 (per
   day)`. However, the published Monolix code (Supplementary Material p. 33)
@@ -633,7 +633,7 @@ match Figure 3 exactly: **8 ug** (SF = 10), **4 ug** (SF = 5), and **0.8 ug**
   mouse post-revaccination peak (~3-fold) and human Table S2 day-224 responses,
   whereas the Monolix code value `1.8 /day` reproduces Supplementary Figure S5
   and all 24 doses of Supplementary Table S2 within ~2-4%. Following the
-  authors' fitted code, `lr_cm` is set to `fixed(log(1.8))`.
+  authors' fitted code, `lkgrow_cm` is set to `fixed(log(1.8))`.
 - **Mouse revaccination onset time (`16` days in Monolix code vs. day 15 in
   prose)**: Mouse revaccination was administered on day 15 (with the first
   post-boost ELISPOT measurement on day 16), and the published Monolix code

@@ -85,7 +85,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     "a_metabolized_gut",
     "auc_blood"
   )
-  paper_specific_parameters <- c("f_oatp1b1", "r_km", "k_stomach", "sf_transit_intestine")
+  paper_specific_parameters <- c("f_oatp1b1", "ratio_km_oatp1b3_oatp1b1", "k_stomach", "sf_transit_intestine")
 
   # Time in hours. The deposited code works in molar units: the blood,
   # tissue, liver, lumen and enterocyte states hold concentrations in
@@ -206,7 +206,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # FIXED COMPOUND CONSTANTS -- Table S1A (and the identical
     # assignments in the deposited code).
     # =================================================================
-    r_km <- fixed(0.235)
+    ratio_km_oatp1b3_oatp1b1 <- fixed(0.235)
     label("Ratio of the OATP1B3 to the OATP1B1 Michaelis-Menten constant (unitless)") # code rKm=0.235; in vitro 39.9/170 nM (Results); Table 2 footnote prints 0.236
     ps_dif_ratio_liver <- fixed(0.24)
     label("Hepatic passive influx-to-efflux clearance ratio PSdif,inf/PSeff (unitless)") # Table S1A gamma 0.24 (in silico prediction)
@@ -402,7 +402,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # OATP1B1 activity is reduced in c.521 CC subjects (the deposited
     # code's MT_GZR states multiply only this term by RA_mt).
     ra_oatp1b1 <- 1 - SNP_SLCO1B1_RS4149056_HOM * (1 - ra_oatp1b1_mt)
-    km_oatp1b3 <- r_km * km_oatp1b1
+    km_oatp1b3 <- ratio_km_oatp1b3_oatp1b1 * km_oatp1b1
     vmax_oatp1b1 <- ra_oatp1b1 * km_oatp1b1 * f_oatp1b1 * ps_act_inf
     vmax_oatp1b3 <- km_oatp1b3 * (1 - f_oatp1b1) * ps_act_inf
     vmax_pgp <- km_pgp * f_bile * cl_int_elim

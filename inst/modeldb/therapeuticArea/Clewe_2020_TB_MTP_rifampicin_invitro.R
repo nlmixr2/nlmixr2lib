@@ -39,11 +39,13 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
   paper_specific_parameters <- c(
     "lfd_ec50",
     "lfd_emax",
-    "lfg_k",
     "lnd_ec50",
     "lnd_emax",
     "lsd_ec50",
-    "lsd_emax"
+    "lsd_emax",
+    "lk_fbugs_nbugs",
+    "lk_sbugs_fbugs",
+    "lk_sbugs_nbugs"
   )
 
   compartmentData <- list(
@@ -109,19 +111,19 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     lkfslin <- fixed(log(0.165741 / 100))
     label("Slope of the time-dependent F->S transfer rate kFSlin (1/day^2)") # S2 NMcode THETA(2) = 0.165741, /100; Table 1 kFSLin = 0.166 x 10^-2
 
-    lkfn <- fixed(log(0.897017 / 1e6))
+    lk_fbugs_nbugs <- fixed(log(0.897017 / 1e6))
     label("First-order F->N transfer rate kFN (1/day)") # S2 NMcode THETA(3) = 0.897017, /1000000; Table 1 kFN = 0.897 x 10^-6
 
-    lksf <- fixed(log(0.144782 / 10))
+    lk_sbugs_fbugs <- fixed(log(0.144782 / 10))
     label("First-order S->F transfer rate kSF (1/day)") # S2 NMcode THETA(4) = 0.144782, /10; Table 1 kSF = 0.0145
 
-    lksn <- fixed(log(0.185543))
+    lk_sbugs_nbugs <- fixed(log(0.185543))
     label("First-order S->N transfer rate kSN (1/day)") # S2 NMcode THETA(5) = 0.185543; Table 1 kSN = 0.186
 
     lkns <- fixed(log(0.122668 / 100))
     label("First-order N->S transfer rate kNS (1/day)") # S2 NMcode THETA(6) = 0.122668, /100; Table 1 kNS = 0.123 x 10^-2
 
-    lf0 <- fixed(log(4.1044))
+    lrbase_fbugs <- fixed(log(4.1044))
     label("Initial fast-multiplying bacterial number F0 (cells/mL)") # S2 NMcode THETA(7) = 4.1044; Table 1 F0 = 4.11
 
     lrbase <- fixed(log(9770.73))
@@ -131,7 +133,7 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     label("Carrying capacity of the stationary-phase cultures Bmax,stationary (cells/mL)") # S2 NMcode THETA(9) = 46.03, *1000000; Table 1 Bmax,stationary (CFU + MPN) = 46 x 10^6
 
     # Rifampicin exposure-response (Table 1, CFU + MPN column).
-    lfg_k <- fixed(log(0.017))
+    lslope_inhibition_growth_fbugs <- fixed(log(0.017))
     label("Linear rifampicin inhibition of fast-multiplying growth FGk (L/mg)") # Table 1 FGk = 0.017; S2 NMcode THETA(11)
 
     lfd_emax <- fixed(log(2.15))
@@ -166,14 +168,14 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
   model({
     kgrow <- exp(lkgrow)
     kfslin <- exp(lkfslin)
-    kfn <- exp(lkfn)
-    ksf <- exp(lksf)
-    ksn <- exp(lksn)
+    k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
+    k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
+    k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
     kns <- exp(lkns)
-    f0 <- exp(lf0)
+    rbase_fbugs <- exp(lrbase_fbugs)
     s0 <- exp(lrbase)
     bmax <- exp(lbmax)
-    fg_k <- exp(lfg_k)
+    slope_inhibition_growth_fbugs <- exp(lslope_inhibition_growth_fbugs)
     fd_emax <- exp(lfd_emax)
     fd_ec50 <- exp(lfd_ec50)
     sd_emax <- exp(lsd_emax)
@@ -181,7 +183,7 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     nd_emax <- exp(lnd_emax)
     nd_ec50 <- exp(lnd_ec50)
 
-    fbugs(0) <- f0
+    fbugs(0) <- rbase_fbugs
     sbugs(0) <- s0
     nbugs(0) <- 0.00001
 
@@ -193,14 +195,14 @@ Clewe_2020_TB_MTP_rifampicin_invitro <- function() {
     # Rifampicin effects (Eqs. 6-8 and S2 NMcode $DES): linear inhibition of
     # F growth floored at zero, Emax kill of F, S and N.
     crif <- CONC_RIFAMPICIN_MGL
-    efg <- max(1 - fg_k * crif, 0)
+    efg <- max(1 - slope_inhibition_growth_fbugs * crif, 0)
     efd <- fd_emax * crif / (fd_ec50 + crif)
     esd <- sd_emax * crif / (sd_ec50 + crif)
     end_rif <- nd_emax * crif / (nd_ec50 + crif)
 
-    d/dt(fbugs) <- fbugs * efg * growthfunc + ksf * sbugs - kfs * fbugs - kfn * fbugs - efd * fbugs
-    d/dt(sbugs) <- kfs * fbugs + kns * nbugs - ksn * sbugs - ksf * sbugs - esd * sbugs
-    d/dt(nbugs) <- ksn * sbugs + kfn * fbugs - kns * nbugs - end_rif * nbugs
+    d/dt(fbugs) <- fbugs * efg * growthfunc + k_sbugs_fbugs * sbugs - kfs * fbugs - k_fbugs_nbugs * fbugs - efd * fbugs
+    d/dt(sbugs) <- kfs * fbugs + kns * nbugs - k_sbugs_nbugs * sbugs - k_sbugs_fbugs * sbugs - esd * sbugs
+    d/dt(nbugs) <- k_sbugs_nbugs * sbugs + k_fbugs_nbugs * fbugs - kns * nbugs - end_rif * nbugs
 
     log_cfu <- log(fbugs + sbugs)
     log_bacteria_total <- log(fbugs + sbugs + nbugs)

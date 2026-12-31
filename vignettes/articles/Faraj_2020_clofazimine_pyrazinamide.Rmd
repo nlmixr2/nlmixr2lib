@@ -121,12 +121,12 @@ consolidate the provenance of all equations and parameters.
 | Parameter | Value | Source location |
 |---|---|---|
 | `lkgrow` (`kG`) | `fixed(log(0.206))` 1/day | Table 1; Supp. Text 3 & 4 |
-| `lkfn` (`kFN`) | `fixed(log(8.98e-7))` 1/day | Table 1 (Supp. Text 3 & 4 use `8.97e-7`) |
-| `lksn` (`kSN`) | `fixed(log(0.186))` 1/day | Table 1; Supp. Text 3 & 4 |
-| `lksf` (`kSF`) | `fixed(log(0.0145))` 1/day | Table 1; Supp. Text 3 & 4 |
+| `lk_fast_nonm` (`kFN`) | `fixed(log(8.98e-7))` 1/day | Table 1 (Supp. Text 3 & 4 use `8.97e-7`) |
+| `lk_slow_nonm` (`kSN`) | `fixed(log(0.186))` 1/day | Table 1; Supp. Text 3 & 4 |
+| `lk_slow_fast` (`kSF`) | `fixed(log(0.0145))` 1/day | Table 1; Supp. Text 3 & 4 |
 | `lkns` (`kNS`) | `fixed(log(0.00123))` 1/day | Table 1; Supp. Text 3 & 4 (`N -> S`) |
 | `lkfslin` (`kFSlin`) | `fixed(log(0.00166))` 1/day^2 | Table 1; Supp. Text 3 & 4 |
-| `lf0` (`F0`) | `fixed(log(4.11))` CFU/mL | Table 1 (Supp. Text 3 & 4 use `4.1`) |
+| `lrbase_fast` (`F0`) | `fixed(log(4.11))` CFU/mL | Table 1 (Supp. Text 3 & 4 use `4.1`) |
 | `lrbase` (`S0`) | `fixed(log(9770))` CFU/mL | Table 1; Supp. Text 3 & 4 |
 
 # Virtual cohort

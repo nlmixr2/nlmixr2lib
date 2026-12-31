@@ -156,8 +156,6 @@ Mohlmann_2026_prednisolone <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkcbg", "lkalb")
-
   compartmentData <- list(
     depot = list(analyte = "prednisolone", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "prednisolone unbound", units = "mg", specimen = "serum", verified = TRUE),
@@ -207,8 +205,8 @@ Mohlmann_2026_prednisolone <- function() {
     cov_wt_vc <- fixed(1); label("Allometric exponent on Vc and Vp (unitless)") # Online Resource 3 '(WGT/70)**1'
 
     # Equilibrium dissociation constants of the binding model (Eq. 2), umol/L.
-    lkalb <- log(200); label("Dissociation constant of prednisolone for albumin, Kalb (umol/L)") # Online Resource 3 THETA(6) = 200; Table 2 Kalb 200 uM
-    lkcbg <- log(0.0476); label("Dissociation constant of prednisolone for corticosteroid-binding globulin, KCBG (umol/L)") # Online Resource 3 THETA(7) = 0.0476; Table 2 KCBG 0.048 uM (rounded); Results 3.4 '0.0476'
+    lkd_albumin <- log(200); label("Dissociation constant of prednisolone for albumin, Kalb (umol/L)") # Online Resource 3 THETA(6) = 200; Table 2 Kalb 200 uM
+    lkd_cbg <- log(0.0476); label("Dissociation constant of prednisolone for corticosteroid-binding globulin, KCBG (umol/L)") # Online Resource 3 THETA(7) = 0.0476; Table 2 KCBG 0.048 uM (rounded); Results 3.4 '0.0476'
 
     # Cohort effects on CL, multiplicative (THETA^indicator); reference is
     # the autoimmune cohort.
@@ -241,8 +239,8 @@ Mohlmann_2026_prednisolone <- function() {
     vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     q <- exp(lq) * (WT / 70)^cov_wt_cl
     vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc
-    kalb <- exp(lkalb)
-    kcbg <- exp(lkcbg)
+    kd_albumin <- exp(lkd_albumin)
+    kd_cbg <- exp(lkd_cbg)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -269,7 +267,7 @@ Mohlmann_2026_prednisolone <- function() {
     Cc <- central / vc * 2.77
     # Total concentration (Eqs 1-2; control stream CP): unbound plus
     # saturable CBG binding plus linear albumin binding.
-    Ctot <- Cc + Cc * cbg_um / (Cc + kcbg) + Cc * alb_um / kalb
+    Ctot <- Cc + Cc * cbg_um / (Cc + kd_cbg) + Cc * alb_um / kd_albumin
 
     Cc ~ prop(propSd)
     Ctot ~ prop(propSd_Ctot)

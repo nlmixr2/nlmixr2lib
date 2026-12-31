@@ -14,11 +14,11 @@ Terranova_2018_paclitaxel <- function() {
   paper_specific_parameters <- c(
     "lcoef_body_composition",
     "lcoef_tumor_cachexia",
-    "lgu",
+    "lenergy_investment_ratio_tumor",
     "lw_initial",
     "len_initial",
-    "lni",
-    "lgr",
+    "lenergy_conductance",
+    "lenergy_investment_ratio_host",
     "lv1inf",
     "lsf_proliferation_basal",
     "lmax_rate_loss_body_weight"
@@ -85,7 +85,7 @@ Terranova_2018_paclitaxel <- function() {
     # ----- Estimated DEB-TGI parameters (.ctl $THETA non-FIX entries) -----
     lkdeath          <- log(0.0223)  ; label("Body-weight reduction rate constant from tumor (1/day)")                            # .ctl $THETA(1)  = 0.0223  ; mu_POP
     lcoef_tumor_cachexia        <- log(13.3)    ; label("Cachexia coupling parameter coupling tumor mass to host energy budget (unitless)") # .ctl $THETA(2)  = 13.3    ; mu_u_POP
-    lgu          <- log(11.7)    ; label("Tumor energy-budget threshold for cachexia onset (unitless)")                       # .ctl $THETA(3)  = 11.7    ; gu_POP
+    lenergy_investment_ratio_tumor          <- log(11.7)    ; label("Tumor energy-budget threshold for cachexia onset (unitless)")                       # .ctl $THETA(3)  = 11.7    ; gu_POP
     lmax_rate_loss_body_weight  <- log(0.185)   ; label("Maximum body-weight loss rate cap (g/day)")                                 # .ctl $THETA(4)  = 0.185   ; delta_Vmax_POP
     lw_initial   <- log(21.2)    ; label("Initial mouse body weight (g)")                                                         # .ctl $THETA(5)  = 21.2    ; W_initial_POP
     lv_tumor1_initial <- log(0.0023)  ; label("Initial proliferating tumor mass (g)")                                                  # .ctl $THETA(6)  = 0.0023  ; Vu1_initial_POP
@@ -113,8 +113,8 @@ Terranova_2018_paclitaxel <- function() {
     lvc         <- fixed(log(813.1))   ; label("Paclitaxel central-compartment volume Vc -- from upstream popPK; source-unit volume; consistent with k10/k12/k21 and AMT (not stated)")  # .ctl $THETA(15) = 813.1   FIX ; V1_POP
     len_initial <- fixed(log(1.3))     ; label("Initial enzyme density EN; DEB host-energy state (unitless)")                                   # .ctl $THETA(16) = 1.3     FIX ; En_initial_POP
     lcoef_body_composition         <- fixed(log(0.184))   ; label("DEB host-body composition coupling xi between EN and structural body component Z (unitless)")  # .ctl $THETA(17) = 0.184   FIX ; xi_POP
-    lni         <- fixed(log(1.2242))  ; label("Tumor proliferation rate scaling ni; DEB (unitless)")                                           # .ctl $THETA(18) = 1.2242  FIX ; ni_POP
-    lgr         <- fixed(log(12.2))    ; label("Tumor energy-budget rate constant gr; DEB (unitless)")                                          # .ctl $THETA(19) = 12.2    FIX ; gr_POP
+    lenergy_conductance         <- fixed(log(1.2242))  ; label("Tumor proliferation rate scaling ni; DEB (unitless)")                                           # .ctl $THETA(18) = 1.2242  FIX ; ni_POP
+    lenergy_investment_ratio_host         <- fixed(log(12.2))    ; label("Tumor energy-budget rate constant gr; DEB (unitless)")                                          # .ctl $THETA(19) = 12.2    FIX ; gr_POP
     lv1inf      <- fixed(log(22.6))    ; label("Asymptotic tumor-volume scale V1inf; DEB (g)")                                                  # .ctl $THETA(20) = 22.6    FIX ; V1inf_POP
     lsf_proliferation_basal      <- fixed(log(1.0))     ; label("Basal proliferation factor rho_b; set to 1 = unrestricted untreated growth (unitless)")                   # .ctl $THETA(21) = 1.0     FIX ; rho_b_POP
   })
@@ -134,7 +134,7 @@ Terranova_2018_paclitaxel <- function() {
     # ------------------------------------------------------------------
     kdeath          <- exp(lkdeath)
     coef_tumor_cachexia        <- exp(lcoef_tumor_cachexia)
-    gu          <- exp(lgu)
+    energy_investment_ratio_tumor          <- exp(lenergy_investment_ratio_tumor)
     max_rate_loss_body_weight  <- exp(lmax_rate_loss_body_weight)
     w_initial   <- exp(lw_initial)
     v_tumor1_initial <- exp(lv_tumor1_initial)
@@ -148,8 +148,8 @@ Terranova_2018_paclitaxel <- function() {
     vc          <- exp(lvc)
     en_initial  <- exp(len_initial)
     coef_body_composition          <- exp(lcoef_body_composition)
-    ni          <- exp(lni)
-    gr          <- exp(lgr)
+    energy_conductance          <- exp(lenergy_conductance)
+    energy_investment_ratio_host          <- exp(lenergy_investment_ratio_host)
     v1inf       <- exp(lv1inf)
     sf_proliferation_basal       <- exp(lsf_proliferation_basal)
 
@@ -160,7 +160,7 @@ Terranova_2018_paclitaxel <- function() {
     #    at t=0 so the user-visible bodyWeight starts at w_initial (.ctl
     #    $PK L99).
     # ------------------------------------------------------------------
-    M         <- ni / (v1inf^(1/3) * gr)
+    M         <- energy_conductance / (v1inf^(1/3) * energy_investment_ratio_host)
     z_initial <- w_initial / (1 + en_initial * coef_body_composition)
 
     # ------------------------------------------------------------------
@@ -178,10 +178,10 @@ Terranova_2018_paclitaxel <- function() {
     # 5. SWITCH thresholds selecting between three structural-body
     #    dynamics regimes (.ctl $DES L126-127).
     # ------------------------------------------------------------------
-    switch1 <- ((1 - ku) * ni * bodyEn * bodyZ^(2/3) - gr * M * bodyZ) /
-               (gr + (1 - ku) * bodyEn)
-    switch2 <- ((1 - ku) * ni * bodyEn * bodyZ^(2/3) - gr * M * bodyZ) /
-               ((1 - ku) * (bodyEn + omeg * gr))
+    switch1 <- ((1 - ku) * energy_conductance * bodyEn * bodyZ^(2/3) - energy_investment_ratio_host * M * bodyZ) /
+               (energy_investment_ratio_host + (1 - ku) * bodyEn)
+    switch2 <- ((1 - ku) * energy_conductance * bodyEn * bodyZ^(2/3) - energy_investment_ratio_host * M * bodyZ) /
+               ((1 - ku) * (bodyEn + omeg * energy_investment_ratio_host))
 
     # ------------------------------------------------------------------
     # 6. Piecewise dev_VU1 (proliferating-tumor flux) and dev_Z
@@ -197,23 +197,23 @@ Terranova_2018_paclitaxel <- function() {
     #    cases above are exhaustive.
     # ------------------------------------------------------------------
     if (switch1 >= 0) {
-      dev_tumor1 <- ((ni * bodyZ^(2/3) + M * bodyZ) * gr * ku * bodyEn) /
-                 ((gr * gu) + (1 - ku) * gu * bodyEn + 1.0e-5) -
+      dev_tumor1 <- ((energy_conductance * bodyZ^(2/3) + M * bodyZ) * energy_investment_ratio_host * ku * bodyEn) /
+                 ((energy_investment_ratio_host * energy_investment_ratio_tumor) + (1 - ku) * energy_investment_ratio_tumor * bodyEn + 1.0e-5) -
                  kdeath * tumor1 -
                  drug_slope * tumor1 * Cc
-      dev_Z   <- ((1 - ku) * ni * bodyEn * bodyZ^(2/3) - gr * M * bodyZ) /
-                 (gr + (1 - ku) * bodyEn + 1.0e-5)
+      dev_Z   <- ((1 - ku) * energy_conductance * bodyEn * bodyZ^(2/3) - energy_investment_ratio_host * M * bodyZ) /
+                 (energy_investment_ratio_host + (1 - ku) * bodyEn + 1.0e-5)
     } else if (switch2 >= -max_rate_loss_body_weight) {
-      dev_tumor1 <- (gr * M * ku * bodyZ) / (gu * (1 - ku) + 1.0e-5) -
+      dev_tumor1 <- (energy_investment_ratio_host * M * ku * bodyZ) / (energy_investment_ratio_tumor * (1 - ku) + 1.0e-5) -
                  kdeath * tumor1 -
                  drug_slope * Cc * tumor1
-      dev_Z   <- ((1 - ku) * ni * bodyEn * bodyZ^(2/3) - gr * M * bodyZ) /
-                 ((1 - ku) * (bodyEn + omeg * gr) + 1.0e-5)
+      dev_Z   <- ((1 - ku) * energy_conductance * bodyEn * bodyZ^(2/3) - energy_investment_ratio_host * M * bodyZ) /
+                 ((1 - ku) * (bodyEn + omeg * energy_investment_ratio_host) + 1.0e-5)
     } else {
-      dev_tumor1 <- (ku / (gu + 1.0e-5)) *
-                 (bodyEn * ni * bodyZ^(2/3) +
+      dev_tumor1 <- (ku / (energy_investment_ratio_tumor + 1.0e-5)) *
+                 (bodyEn * energy_conductance * bodyZ^(2/3) +
                   max_rate_loss_body_weight * bodyEn +
-                  max_rate_loss_body_weight * omeg * gr) -
+                  max_rate_loss_body_weight * omeg * energy_investment_ratio_host) -
                  kdeath * tumor1 -
                  drug_slope * Cc * tumor1
       dev_Z   <- -max_rate_loss_body_weight
@@ -232,7 +232,7 @@ Terranova_2018_paclitaxel <- function() {
     d/dt(central)     <- k21 * peripheral1 - (kel + k12) * central                       # .ctl DADT(1)
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1                               # .ctl DADT(3)
     d/dt(bodyZ)       <- dev_Z                                                           # .ctl DADT(2)
-    d/dt(bodyEn)      <- (ni / bodyZ^(1/3)) *                                            # .ctl DADT(4)
+    d/dt(bodyEn)      <- (energy_conductance / bodyZ^(1/3)) *                                            # .ctl DADT(4)
                           (rho * (v1inf / (tumor1 + bodyZ))^(2/3) - bodyEn)
     d/dt(tumor1)      <- dev_tumor1                                                         # .ctl DADT(5)
     d/dt(tumor2)      <- drug_slope * Cc * tumor1 - ktr * tumor2                             # .ctl DADT(6)

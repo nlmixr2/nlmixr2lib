@@ -20,8 +20,8 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     "kill_max",
     "mgt_r",
     "mgt_s",
-    "k_sd",
-    "k_ds",
+    "k_susceptible_dormant",
+    "k_dormant_susceptible",
     "killc50",
     "k_adapt",
     "g_inhib_max",
@@ -85,9 +85,9 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     label("log10 initial constitutively-resistant inoculum; CFU_R,0 (log10 CFU/mL)")  # Cheah 2016 Table 1, ATCC 19606
 
     # Susceptible<->dormant transition rate constants (1/h).
-    k_sd <- 0.00635
+    k_susceptible_dormant <- 0.00635
     label("Transition rate constant from susceptible into dormant state; k_SD (1/h)")  # Cheah 2016 Table 1, ATCC 19606
-    k_ds <- 3.19
+    k_dormant_susceptible <- 3.19
     label("Transition rate constant from dormant back into susceptible state; k_DS (1/h)")  # Cheah 2016 Table 1, ATCC 19606
 
     # ===============================================================
@@ -294,9 +294,9 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
     d/dt(bact_s) <- bact_s * (
         kg_s * (1 - cfu_total / cfumax) * (1 - f_cost) -
         kill -
-        k_sd -
+        k_susceptible_dormant -
         kel_ivm
-      ) + k_ds * bact_d
+      ) + k_dormant_susceptible * bact_d
 
     # Eq 2: dCFU_R/dt = CFU_R * [k_growth,R * (1 - CFU_total/CFU_max) - CL/V]
     d/dt(bact_r) <- bact_r * (
@@ -305,7 +305,7 @@ Cheah_2016_polymyxin_ATCC19606 <- function() {
       )
 
     # Eq 3: dPop_D/dt = k_SD * CFU_S - (k_DS + CL/V) * Pop_D
-    d/dt(bact_d) <- k_sd * bact_s - ((k_ds) + (kel_ivm)) * bact_d
+    d/dt(bact_d) <- k_susceptible_dormant * bact_s - ((k_dormant_susceptible) + (kel_ivm)) * bact_d
 
     # Eq 9: dR_adaptive/dt = k_adapt * (Stim - R_adaptive)
     d/dt(r_adapt) <- k_adapt * (stim - r_adapt)

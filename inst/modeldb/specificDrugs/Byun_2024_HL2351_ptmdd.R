@@ -22,7 +22,7 @@ Byun_2024_HL2351_ptmdd <- function() {
   vignette <- "Byun_2024_tmdd_approximations"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
 
-  paper_specific_parameters <- c("lc_il1r_t", "lk_recycling_fcrn", "lkss2", "lkup", "lk_depot_abs_site")
+  paper_specific_parameters <- c("lc_il1r_t", "lk_recycling_fcrn", "lk_depot_abs_site")
 
   compartmentData <- list(
     depot = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -72,7 +72,7 @@ Byun_2024_HL2351_ptmdd <- function() {
     lvc <- log(11.3); label("Apparent central volume of distribution (L)") # Table 4 case 1 pTMDD Vc = 11.3; S1 Text (d) THETA(8)
     lq <- log(0.0279); label("Apparent inter-compartmental clearance (L/h)") # Table 4 case 1 pTMDD Q = 0.0279; S1 Text (d) THETA(9)
     la_kss1 <- log(162); label("Drug-FcRn QSS constant in the absorption space (nmol)") # Table 4 case 1 pTMDD KSS1 = 162; S1 Text (d) THETA(2)
-    lkss2 <- log(14.7); label("Drug-IL1R QSS constant in central (nmol/L)") # Table 4 case 1 pTMDD KSS2 = 14.7; S1 Text (d) THETA(13)
+    lkss_il1r <- log(14.7); label("Drug-IL1R QSS constant in central (nmol/L)") # Table 4 case 1 pTMDD KSS2 = 14.7; S1 Text (d) THETA(13)
     ltlag <- log(0.326); label("Subcutaneous absorption lag time (h)") # S1 Text (d) THETA(15) Alag1 = 0.326 (not in Table 4)
 
     # Held constant at literature values (Table 4 asterisk; S1 Text (d) FIX).
@@ -109,7 +109,7 @@ Byun_2024_HL2351_ptmdd <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     a_kss1 <- exp(la_kss1)
-    kss2 <- exp(lkss2)
+    kss_il1r <- exp(lkss_il1r)
     kint <- exp(lkint)
     c_il1r_t <- exp(lc_il1r_t)
     a_fcrn_t <- exp(la_fcrn_t)
@@ -125,7 +125,7 @@ Byun_2024_HL2351_ptmdd <- function() {
     a_unbound <- abs_site - a_fcrn_d
     # Central (concentrations): Ccpx = Rtot*Ct/(KSS2+Ct+Rtot); Cfree = Ct - Ccpx.
     Cc_total <- central / vc
-    c_cpx <- c_il1r_t * Cc_total / (kss2 + Cc_total + c_il1r_t)
+    c_cpx <- c_il1r_t * Cc_total / (kss_il1r + Cc_total + c_il1r_t)
     Cc_unbound <- Cc_total - c_cpx
 
     # States in the S1 Text (d) $MODEL order: DEPOT, ABS, CENTRAL, PERIPH.

@@ -349,70 +349,27 @@ Campbell_2016_atrazine_human_pbpk <- function() {
 
   paper_specific_parameters <- c(
     "clr_dactc",
-
     "clr_deac",
-
     "clr_diac",
-
     "kalbc",
-
     "kaor2_atrac",
-
     "kaor2_dactc",
-
     "kaor2_deac",
-
     "kaor2_diac",
-
     "kdaalbc",
-
     "kelim_atrac",
-
     "kelim_dactc",
-
     "kelim_deac",
-
     "kelim_diac",
-
     "kor1_or2c",
-
-    "qadc",
-
     "qhtlc",
-
-    "qmac",
-
     "qpitc",
-
-    "qroc",
-
-    "qrpc",
-
-    "qspc",
-
-    "vadc",
-
-    "vblc",
-
     "vhtlc",
-
-    "vmac",
-
     "vmaxc_atra_dea",
-
     "vmaxc_atra_dia",
-
     "vmaxc_dea",
-
     "vmaxc_dia",
-
-    "vpitc",
-
-    "vroc",
-
-    "vrpc",
-
-    "vspc"
+    "vpitc"
   )
   units <- list(
     time = "h",
@@ -463,17 +420,17 @@ Campbell_2016_atrazine_human_pbpk <- function() {
     label("Hypothalamus volume, fraction of body weight (L/kg)") # Appendix 1 Parts B/C VHTLC (Table 1 lists 1.04e-5 rat / 1.4e-5 human)
     fvol_fat <- fixed(0.21)
     label("Fat volume, fraction of body weight (L/kg)") # Table 1 VFC
-    vmac <- fixed(0.00034)
+    fvol_mammary <- fixed(0.00034)
     label("Mammary volume, fraction of body weight (L/kg)") # Table 1 VMAC
-    vroc <- fixed(0.00048)
+    fvol_gonad <- fixed(0.00048)
     label("Gonad (testes/ovaries) volume, fraction of body weight (L/kg)") # Table 1 VROC
-    vadc <- fixed(0.0002)
+    fvol_adrenal <- fixed(0.0002)
     label("Adrenal volume, fraction of body weight (L/kg)") # Table 1 VADC
-    vrpc <- fixed(0.25)
+    fvol_rapidly_perfused <- fixed(0.25)
     label("Rapidly perfused lumped-volume coefficient (L/kg)") # Table 1 VRPC = 0.25 (lumped remainder: 0.25*BW minus named rapidly-perfused organs)
-    vspc <- fixed(0.91)
+    fvol_rapidly_and_slowly_perfused <- fixed(0.91)
     label("Slowly perfused lumped-volume coefficient (L/kg)") # Table 1 VSPC = 0.91 (lumped remainder)
-    vblc <- fixed(0.079)
+    fvol_blood <- fixed(0.079)
     label("Blood volume, fraction of body weight (L/kg)") # Table 1 VBLC
     qcc <- fixed(15.6)
     label("Cardiac output coefficient (L/h/kg^0.75)") # Table 1 QCC
@@ -487,15 +444,15 @@ Campbell_2016_atrazine_human_pbpk <- function() {
     label("Hypothalamus blood flow, fraction of cardiac output (unitless)") # Table 1 QHTLC
     fq_fat <- fixed(0.05)
     label("Fat blood flow, fraction of cardiac output (unitless)") # Table 1 QFC
-    qmac <- fixed(0.0002)
+    fq_mammary <- fixed(0.0002)
     label("Mammary blood flow, fraction of cardiac output (unitless)") # Table 1 QMAC = 0.0002
-    qroc <- fixed(0.0012)
+    fq_gonad <- fixed(0.0012)
     label("Gonad blood flow, fraction of cardiac output (unitless)") # Table 1 QROC
-    qadc <- fixed(0.003)
+    fq_adrenal <- fixed(0.003)
     label("Adrenal blood flow, fraction of cardiac output (unitless)") # Table 1 QADC
-    qspc <- fixed(0.19)
+    fq_slowly_perfused <- fixed(0.19)
     label("Slowly perfused blood flow, fraction of cardiac output (unitless)") # Table 1 QSPC
-    qrpc <- fixed(1.0)
+    fq_all_tissues <- fixed(1.0)
     label("Rapidly perfused blood flow coefficient (unitless)") # Table 1 QRPC = 1 (remainder of cardiac output)
     # ==================================================================
     # Chemical-specific parameters -- Table 3 (molecular weights, metabolism, clearance) and Appendix 1.
@@ -580,12 +537,12 @@ Campbell_2016_atrazine_human_pbpk <- function() {
     vpit <- vpitc * bw
     vhtl <- vhtlc * bw
     vf <- fvol_fat * bw
-    vma <- vmac * bw
-    vro <- vroc * bw
-    vad <- vadc * bw
-    vrp <- vrpc * bw - vl - vbr - vhtl - vro - vad
-    vsp <- (vspc - vrpc) * bw - vpit - vf - vma
-    vbl <- vblc * bw
+    vma <- fvol_mammary * bw
+    vro <- fvol_gonad * bw
+    vad <- fvol_adrenal * bw
+    vrp <- fvol_rapidly_perfused * bw - vl - vbr - vhtl - vro - vad
+    vsp <- (fvol_rapidly_and_slowly_perfused - fvol_rapidly_perfused) * bw - vpit - vf - vma
+    vbl <- fvol_blood * bw
 
     qc <- qcc * bw^0.75
     ql <- fq_liver * qc
@@ -593,11 +550,11 @@ Campbell_2016_atrazine_human_pbpk <- function() {
     qpit <- qpitc * qc
     qhtl <- qhtlc * qc
     qf <- fq_fat * qc
-    qma <- qmac * qc
-    qro <- qroc * qc
-    qad <- qadc * qc
-    qsp <- qspc * qc
-    qrp <- qrpc * qc - ql - qbr - qpit - qhtl - qf - qsp - qma - qro - qad
+    qma <- fq_mammary * qc
+    qro <- fq_gonad * qc
+    qad <- fq_adrenal * qc
+    qsp <- fq_slowly_perfused * qc
+    qrp <- fq_all_tissues * qc - ql - qbr - qpit - qhtl - qf - qsp - qma - qro - qad
 
     # ---- body-weight scaled rate constants ----
     kor1_or2 <- kor1_or2c / bw^0.25

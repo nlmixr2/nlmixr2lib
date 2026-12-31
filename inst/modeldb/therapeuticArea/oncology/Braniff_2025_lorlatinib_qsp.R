@@ -47,7 +47,6 @@ Braniff_2025_lorlatinib_qsp <- function() {
   # cycling_cells and damaged_cells1..damaged_cells5 are canonical.
   paper_specific_compartments <- c("palk", "ras", "perk", "pakt", "ps6")
   paper_specific_parameters <- c(
-    "lkg0",
     "lratio_necrotic_proliferating",
     "f_necrotic_core_initial",
     "lthickness_proliferating_shell",
@@ -248,7 +247,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # ---------------------------------------------------------------------
     # Shell-and-core tumor growth. Braniff 2025 Supplement S1 and Figure 1.
     # ---------------------------------------------------------------------
-    lkg0            <- fixed(log(0.646))   ; label("Basal net growth rate of the proliferating shell kg0 (1/day)")              # Braniff 2025 Table S1 range 0.1 to 1.5 1/day; reference value = 39% of the range, digitised from Figure 6a (responder median ~41%, non-responder median ~36%)
+    lkgrow_basal            <- fixed(log(0.646))   ; label("Basal net growth rate of the proliferating shell kg0 (1/day)")              # Braniff 2025 Table S1 range 0.1 to 1.5 1/day; reference value = 39% of the range, digitised from Figure 6a (responder median ~41%, non-responder median ~36%)
     lmtt_necrotic_compartment   <- fixed(log(0.212))   ; label("Per-compartment transit time of the necrotic clearance chain tau (day)")    # Braniff 2025 Table S1 range 0.04 to 0.9 day; reference value = 20% of the range, digitised from the Figure S2 marginal (sharply right-skewed, peaked near the lower bound). Figure 1 labels the Nn1->...->Nn4->0 transitions with rate 1/tau.
     lratio_necrotic_proliferating       <- fixed(log(0.582))   ; label("Core-shell ratio rho_core = sum(necrotic) / proliferating (unitless)")      # Braniff 2025 Table S3 range 0.15 to 0.75; reference value = 72% of the range, digitised from the Figure S2 marginal (strongly left-skewed, peaked near the upper bound)
     lthickness_proliferating_shell    <- fixed(log(3.652))   ; label("Proliferating shell thickness delta_shell (mm)")                            # Braniff 2025 Table S3 range 0.07 to 1.3 cm = 0.7 to 13 mm; reference value = 24% of the range, digitised from Figure 6a (responder median ~27%, non-responder median ~19%). Expressed in mm here so it shares units with the SLD output.
@@ -294,7 +293,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
     hill_apop    <- exp(lhill_apop)
     kc50_apop    <- exp(lkc50_apop)
     kkill_scale  <- exp(lkkill_scale)
-    kg0          <- exp(lkg0)
+    kgrow_basal          <- exp(lkgrow_basal)
     mtt_necrotic_compartment <- exp(lmtt_necrotic_compartment)
     ratio_necrotic_proliferating     <- exp(lratio_necrotic_proliferating)
     thickness_proliferating_shell  <- exp(lthickness_proliferating_shell)
@@ -333,7 +332,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
     # growing side of the growth/clearance bifurcation.
     phi_n     <- ratio_necrotic_proliferating / (1 + ratio_necrotic_proliferating)
     phi_n_ss  <- phi_n / (1 - f_offset_necrotic_stasis)
-    ke_necrotic <- 1 / ((1 / kg0) * (phi_n_ss / (1 - phi_n_ss)) -
+    ke_necrotic <- 1 / ((1 / kgrow_basal) * (phi_n_ss / (1 - phi_n_ss)) -
                         4 * mtt_necrotic_compartment)
 
     # Necrotic clearance-chain transit rate (Braniff Figure 1 labels the
@@ -425,11 +424,11 @@ Braniff_2025_lorlatinib_qsp <- function() {
     #    here; it satisfies Table S3 and reproduces Figure 4b. See the
     #    vignette "Assumptions and deviations" for the full falsification.
     # =====================================================================
-    grow  <- kg0 * (1 - kkill) * cycling_cells
+    grow  <- kgrow_basal * (1 - kkill) * cycling_cells
     clear <- ktr * damaged_cells5
     kn    <- (ratio_necrotic_proliferating * grow + clear) / ((1 + ratio_necrotic_proliferating) * cycling_cells)
 
-    d/dt(cycling_cells)  <- (1 - kkill) * kg0 * cycling_cells -
+    d/dt(cycling_cells)  <- (1 - kkill) * kgrow_basal * cycling_cells -
                             kn * cycling_cells
     d/dt(damaged_cells1) <- kn * cycling_cells - ke_necrotic * damaged_cells1
     d/dt(damaged_cells2) <- ke_necrotic * damaged_cells1 - ktr * damaged_cells2

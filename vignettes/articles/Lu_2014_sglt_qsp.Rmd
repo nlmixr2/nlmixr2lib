@@ -63,7 +63,7 @@ comments in `inst/modeldb/specificDrugs/Lu_2014_sglt_qsp.R`):
 | `fvol_proximal_convoluted_tubule`             | `0.7` | Lu 2014 Table 2 (assumed) |
 | `lv_bladder`                | `log(0.2)` L | Lu 2014 Table 2 (Brown et al. 2011) |
 | `lgfr`               | `log(6.65)` L/h | Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range midpoint) |
-| `lkx`                | `log(0.83)` L/h | Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range midpoint) |
+| `lq_bladder_voiding`                | `log(0.83)` L/h | Lu 2014 Table 2 (DeFronzo et al. 2013 healthy baseline range midpoint) |
 | `lvmax_sglt1`             | `log(20.0)` mmol/h | Lu 2014 Table 2 calibrated |
 | `lvmax_sglt2`             | `log(93.5)` mmol/h | Lu 2014 Table 2 calibrated (healthy) |
 | `cov_t2dm_vmax_sglt2`       | `0.176` | Lu 2014 Table 2: Vmax2 = 110 vs 93.5 mmol/h |
@@ -345,7 +345,7 @@ ggplot(fig6a, aes(loss_of_function_pct, daily_uge_g)) +
   in the model file for the conversion factors.
 * **Constant `GFR` and `KX` per simulation.** The Lu 2014 paper uses
   study-specific GFR and urine-flow ranges (Table 2). The packaged
-  model exposes `gfr` and `kx` as estimable typical-value parameters
+  model exposes `gfr` and `q_bladder_voiding` as estimable typical-value parameters
   with the DeFronzo healthy-baseline range midpoints (6.65 L/h GFR,
   0.83 L/h KX); users can override per-simulation by passing
   `params = c(lgfr = log(X), lkx = log(Y))` to `rxSolve`. For

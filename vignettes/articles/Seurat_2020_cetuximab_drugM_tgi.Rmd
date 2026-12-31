@@ -61,13 +61,13 @@ The same information is available programmatically via
 | `lkkill_soc` (KDSoC) | 0.015 1/week, fixed | Table 1 |
 | `lkkill_cetuximab` (KDC) | 0.00025 L/(mg week^2) | Table 1 |
 | `kkill_drugm` (KDM) | 0.00025 L/(mg week^2); 0 under H0 | Table 1; Methods "Scenarios" |
-| `lres` (KR) | 0.2 1/week, fixed | Table 1 |
+| `lkdecay_drug_effect` (KR) | 0.2 1/week, fixed | Table 1 |
 | `int_drugm_cetuximab` (INT) | 2 (synergy); 0 (additivity) | Table 1 |
 | `lauc50_int` (INT50) | 75 mg week/L, fixed | Table 1 |
 | `etalcl_cetuximab`, `etalcl_drugm` | 0.0025, 0.01, fixed | Table 1 omega^2 |
 | `etalrbase` | 0.5 | Table 1 omega^2 |
 | `etalkkill_soc` | 1.5, fixed | Table 1 omega^2 |
-| `etalkkill_cetuximab`, `etalres` block | 1.5, cov 1, 1 | Table 1 omega^2 and Cov(eta KR, eta KDC) (rho = 0.82) |
+| `etalkkill_cetuximab`, `etalkdecay_drug_effect` block | 1.5, cov 1, 1 | Table 1 omega^2 and Cov(eta KR, eta KDC) (rho = 0.82) |
 | `etakkill_drugm` | 1 | Table 1 omega^2 |
 | `etaint_drugm_cetuximab` (additive) | 0.16 | Table 1 omega^2; Methods, Equation 4 text |
 | `propSd` | sqrt(0.023) = 0.1517 | Table 1 sigma^2 prop; Equation 4 |

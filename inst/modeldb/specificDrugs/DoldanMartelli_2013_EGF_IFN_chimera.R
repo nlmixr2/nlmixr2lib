@@ -6,18 +6,11 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
   paper_specific_parameters <- c(
     "height_egfr",
     "height_ifnr",
-    "koff_egf",
-    "kon_egf",
-    "koff_ifn",
-    "kon_ifn",
     "conc_ligand",
     "diff_egfr",
-    "ke2",
     "diff_ifnr",
     "area_cell",
-    "dist_linker",
-    "r1_0",
-    "r2_0"
+    "dist_linker"
   )
 
   units <- list(
@@ -80,7 +73,7 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
     # Override k2on / k2off / ke2 to switch to K133A or R144A IFN mutants (see vignette).
     kon_ifn  <- fixed(0.22);    label("IFN-to-IFNR 3D association rate constant, WT IFNalpha-2a; K133A=0.041, R144A=0.021 (1/(nmol/L)/min)")  # paper Table 1, ref 29
     koff_ifn <- fixed(0.66);    label("IFN-IFNR dissociation rate constant, WT IFNalpha-2a; K133A=1.08, R144A=2.58 (1/min)")                  # paper Table 1, ref 29
-    ke2   <- fixed(0.046);   label("Internalization rate of IFN-bound complex C2 (1/min)")              # paper Table 1, ref 28; same value for WT and mutants
+    kint_ifn   <- fixed(0.046);   label("Internalization rate of IFN-bound complex C2 (1/min)")              # paper Table 1, ref 28; same value for WT and mutants
     height_ifnr    <- fixed(50);      label("IFNR extracellular-domain height above membrane; Angstrom (1e-10 m)")        # paper Table 1, ref 34
     diff_ifnr    <- fixed(1e-10);   label("IFNR membrane lateral diffusion coefficient (cm^2/s)")              # paper Table 1, ref 21
 
@@ -90,8 +83,8 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
 
     # ----- Initial receptor counts: Daudi-EGFR defaults (paper Table 1, ref 14) -----
     # Override to R1_0=22, R2_0=2800 for parental Daudi cells (see vignette).
-    r1_0  <- fixed(5640);    label("Initial EGFR molecules per cell, Daudi-EGFR default; parental Daudi=22 (molecules/cell)")     # paper Table 1, ref 14
-    r2_0  <- fixed(3600);    label("Initial IFNR molecules per cell, Daudi-EGFR default; parental Daudi=2800 (molecules/cell)")  # paper Table 1, ref 14
+    rbase_egfr  <- fixed(5640);    label("Initial EGFR molecules per cell, Daudi-EGFR default; parental Daudi=22 (molecules/cell)")     # paper Table 1, ref 14
+    rbase_ifnr  <- fixed(3600);    label("Initial IFNR molecules per cell, Daudi-EGFR default; parental Daudi=2800 (molecules/cell)")  # paper Table 1, ref 14
 
     # ----- Extracellular ligand stimulation (held constant per paper Methods) -----
     conc_ligand     <- fixed(1);       label("Extracellular chimeric-ligand concentration; held constant per paper Methods (nmol/L)")  # paper Methods Eq. 11-15 explanation
@@ -110,13 +103,13 @@ DoldanMartelli_2013_EGF_IFN_chimera <- function() {
     DD1    <- diff_egfr
     kk2on  <- kon_ifn
     kk2off <- koff_ifn
-    kke2   <- ke2
+    kke2   <- kint_ifn
     hh2    <- height_ifnr
     DD2    <- diff_ifnr
     AA     <- area_cell
     aa     <- dist_linker
-    RR1_0  <- r1_0
-    RR2_0  <- r2_0
+    RR1_0  <- rbase_egfr
+    RR2_0  <- rbase_ifnr
     LL     <- conc_ligand
 
     # Physical constants

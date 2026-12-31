@@ -92,7 +92,7 @@ st <- tibble::tribble(
   "kint,ADC; kint,mAb", "0.112 (est.); 0.027 1/h [45]", "Table 1",
   "kon,Tubulin; koff,Tubulin; Tubulin", "0.00187 1/nM/h; 0.545 1/h; 500 nM", "Table 1 [46,47], [48]",
   "kin; kout", "0.075 [49]; 0.0116 1/h (est.)", "Table 1",
-  "fdec", "30.8", "Table 1 (estimated)",
+  "sf_deconjugation_tumor", "30.8", "Table 1 (estimated)",
   "FIT; F; ka", "0.75; 0.476; 0.0498 1/h", "Table 1 (route-specific, estimated)",
   "DAR0", "3.5", "Results 3.1 / Figure S1 (HIC)",
   "kgl; kge", "3.08 mm^3/h; 0.0018 1/h", "Table 1 (growth, estimated from controls)",

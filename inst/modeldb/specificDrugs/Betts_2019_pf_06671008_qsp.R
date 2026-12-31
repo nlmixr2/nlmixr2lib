@@ -24,8 +24,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     "d_diff",
     "mpcad",
     "tumor_cells_g",
-    "tcellst_tumor",
-    "lmmax"
+    "tcellst_tumor"
   )
 
   compartmentData <- list(
@@ -129,7 +128,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     # Tumor growth (HCT-116 T-cell engrafted; Betts 2019 Table II p6 col a)
     ltumor_exp_growth        <- log(0.30);        label("Exponential tumor growth rate kg0 (1/day)")                       # Table II p6 col a: kg0 = 0.30 (fixed from unperturbed fit)
     lkgrow         <- log(105);         label("Linear tumor growth rate kg (mm^3/day)")                          # Table II p6 col a: kg = 105 (4% CV)
-    lmmax       <- fixed(log(3800)); label("Maximum tumor volume Mmax (mm^3)")                                # Table II p6 col a: Mmax = 3.8e3 (fixed from unperturbed fit)
+    lpopmax_tumor       <- fixed(log(3800)); label("Maximum tumor volume Mmax (mm^3)")                                # Table II p6 col a: Mmax = 3.8e3 (fixed from unperturbed fit)
     pow_growth_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth (unitless)")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
 
     # Tumor kill (HCT-116 T-cell engrafted; Betts 2019 Table II p7 col a)
@@ -169,7 +168,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     # ============================================================
     kg0_i  <- exp(ltumor_exp_growth + etaltumor_exp_growth)                    # 1/day
     kg_i   <- exp(lkgrow  + etalkgrow)                     # mm^3/day
-    mmax   <- exp(lmmax)                             # mm^3
+    popmax_tumor   <- exp(lpopmax_tumor)                             # mm^3
     kmax_i <- exp(lkkill)                             # 1/day
     kc50_i <- exp(lkc50)                             # nM
     tau_i  <- exp(lmtt_damaged_cells)                              # day
@@ -257,7 +256,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     kkill <- kmax_i * trimer / (kc50_i + trimer)                                       # 1/day (Eq 17)
 
     # Modified Simeoni logistic switch (Eq 18): exponential-then-linear growth minus kill
-    grow_num <- kg0_i * (1 - w_safe / mmax) * cycling_cells
+    grow_num <- kg0_i * (1 - w_safe / popmax_tumor) * cycling_cells
     grow_den <- (1 + (kg0_i / kg_i)^pow_growth_switch * w_safe^pow_growth_switch)^(1.0 / pow_growth_switch)
     d/dt(cycling_cells)  <- grow_num / grow_den - kkill * cycling_cells                 # (Eq 18)
     d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / tau_i               # (Eq 19)

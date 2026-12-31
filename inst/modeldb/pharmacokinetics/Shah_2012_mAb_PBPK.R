@@ -13,8 +13,6 @@ Shah_2012_mAb_PBPK <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lclup")
-
   compartmentData <- list(
     vp_heart = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
     vp_lung = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
@@ -146,7 +144,7 @@ Shah_2012_mAb_PBPK <- function() {
     # clearance, lymph-node outflow, lung flows and liver lymph flow. See the
     # vignette's Errata.
     lfcrn   <- log(4.98e-5);  label("Endosomal FcRn concentration (mol/L)")        # Table 6 (CV% 11.1)
-    lclup   <- log(0.0366);   label("Pinocytosis rate per unit whole-body endosomal volume (L/h/L)") # Table 6 (CV% 3.48)
+    lcl_pinocytosis_per_v_endosome   <- log(0.0366);   label("Pinocytosis rate per unit whole-body endosomal volume (L/h/L)") # Table 6 (CV% 3.48)
     lkdeg   <- log(42.9);     label("Endosomal degradation rate of FcRn-unbound mAb (1/h)") # Table 6 (CV% 15.7)
     lf_lymph_node_flow  <- log(9.1);      label("Lymph-node outflow per unit lung plasma flow, C_LNLF (unitless)") # Table 6 (CV% > 50)
 
@@ -157,7 +155,7 @@ Shah_2012_mAb_PBPK <- function() {
 
   model({
     fcrn_M  <- exp(lfcrn)
-    clup_pv <- exp(lclup)
+    clup_pv <- exp(lcl_pinocytosis_per_v_endosome)
     kdeg    <- exp(lkdeg)
     c_lnlf  <- exp(lf_lymph_node_flow)
     kon_M   <- exp(lkon)

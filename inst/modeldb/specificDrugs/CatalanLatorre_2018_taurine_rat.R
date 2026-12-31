@@ -37,8 +37,6 @@ CatalanLatorre_2018_taurine_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkm_secretion", "lkin", "lvms", "lvmr", "lkmr")
-
   compartmentData <- list(
     depot = list(analyte = "taurine", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "taurine", units = "mg", specimen = "plasma", verified = FALSE),
@@ -125,10 +123,10 @@ CatalanLatorre_2018_taurine_rat <- function() {
     lvc  <- log(0.0416)  ; label("Central volume of distribution Vc; per animal (L)")        # Table 3 Vc = 0.0416 L (CV 17.5)
     lk12 <- log(2.61)    ; label("Inter-compartmental rate constant K12 (1/h)")             # Table 3 K12 = 2.61 (CV 44.8)
     lk21 <- log(0.73)    ; label("Inter-compartmental rate constant K21 (1/h)")             # Table 3 K21 = 0.73 (CV 48.1)
-    lvms <- log(192.0)   ; label("Saturable tubular secretion Vmax Vms; per animal (mg/h)")  # Table 3 Vms = 192.0 (CV 56.3)
+    lvmax_secretion <- log(192.0)   ; label("Saturable tubular secretion Vmax Vms; per animal (mg/h)")  # Table 3 Vms = 192.0 (CV 56.3)
     lkm_secretion <- log(399)     ; label("Saturable tubular secretion Km Kms (mg/L)")               # Table 3 Kms = 399 (CV 110)
-    lvmr <- log(16.9)    ; label("Saturable tubular reabsorption Vmax Vmr; per animal (mg/h)")  # Table 3 Vmr = 16.9 (CV 457)
-    lkmr <- log(96.1)    ; label("Saturable tubular reabsorption Km Kmr (mg/L)")            # Table 3 Kmr = 96.1 (CV 190)
+    lvmax_reabsorption <- log(16.9)    ; label("Saturable tubular reabsorption Vmax Vmr; per animal (mg/h)")  # Table 3 Vmr = 16.9 (CV 457)
+    lkm_reabsorption <- log(96.1)    ; label("Saturable tubular reabsorption Km Kmr (mg/L)")            # Table 3 Kmr = 96.1 (CV 190)
     lka  <- log(1.19)    ; label("First-order oral absorption rate ka (1/h)")               # Table 3 Ka  = 1.19 (CV 18.2)
 
     # ----------------------------------------------------------
@@ -141,7 +139,7 @@ CatalanLatorre_2018_taurine_rat <- function() {
     # exp(lvms); the offset coefficient is FVms_DN - 1 = -0.094,
     # i.e. a 9.4% reduction in Vms for UN animals.
     # ----------------------------------------------------------
-    cov_mal_nourish_vms <- -0.094 ; label("Fractional shift in Vms for malnutrition (UN) status (unitless)")  # Table 3 FVms_DN = 0.906 (CV 15.1), encoded as 0.906 - 1
+    cov_mal_nourish_vmax_secretion <- -0.094 ; label("Fractional shift in Vms for malnutrition (UN) status (unitless)")  # Table 3 FVms_DN = 0.906 (CV 15.1), encoded as 0.906 - 1
 
     # ----------------------------------------------------------
     # IIV (BSV in paper) -- omega^2 = log(CV^2 + 1) conversion.
@@ -158,7 +156,7 @@ CatalanLatorre_2018_taurine_rat <- function() {
     etalvc  ~ log(1 + 0.506^2)  # Table 3 BSV Vc  = 50.6%  CV (CV 52.7)
     etalk12 ~ log(1 + 1.204^2)  # Table 3 BSV K12 = 120.4% CV (CV 38.7)
     etalk21 ~ log(1 + 0.934^2)  # Table 3 BSV K21 = 93.4%  CV (CV 293)
-    etalvms ~ 0.02882   # Table 3 BSV Vms = 17.1%  CV (CV 285)
+    etalvmax_secretion ~ 0.02882   # Table 3 BSV Vms = 17.1%  CV (CV 285)
     etalka  ~ log(1 + 0.696^2)  # Table 3 BSV ka  = 69.6%  CV (CV 42.3)
 
     # ----------------------------------------------------------
@@ -179,16 +177,16 @@ CatalanLatorre_2018_taurine_rat <- function() {
     vc  <- exp(lvc  + etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
-    vms <- exp(lvms + etalvms)
+    vmax_secretion <- exp(lvmax_secretion + etalvmax_secretion)
     km_secretion <- exp(lkm_secretion)
-    vmr <- exp(lvmr)
-    kmr <- exp(lkmr)
+    vmax_reabsorption <- exp(lvmax_reabsorption)
+    km_reabsorption <- exp(lkm_reabsorption)
     ka  <- exp(lka  + etalka)
 
     # ----------------------------------------------------------
     # 2. Covariate effect: malnutrition reduces secretion Vmax.
     # ----------------------------------------------------------
-    vms_eff <- vms * (1 + cov_mal_nourish_vms * MAL_NOURISH)
+    vms_eff <- vmax_secretion * (1 + cov_mal_nourish_vmax_secretion * MAL_NOURISH)
 
     # ----------------------------------------------------------
     # 3. Endogenous-baseline initialisation.
@@ -215,9 +213,9 @@ CatalanLatorre_2018_taurine_rat <- function() {
     # Peripheral A2 is set so that the inter-compartmental flux
     # is balanced (K12 * A1 = K21 * A2) at t = 0.
     # ----------------------------------------------------------
-    Acoef <- kin - vms_eff + vmr
-    Bcoef <- kin * (km_secretion + kmr) - vms_eff * kmr + vmr * km_secretion
-    Ccoef <- kin * km_secretion * kmr
+    Acoef <- kin - vms_eff + vmax_reabsorption
+    Bcoef <- kin * (km_secretion + km_reabsorption) - vms_eff * km_reabsorption + vmax_reabsorption * km_secretion
+    Ccoef <- kin * km_secretion * km_reabsorption
     Cp0   <- (-Bcoef - sqrt(Bcoef * Bcoef - 4 * Acoef * Ccoef)) / (2 * Acoef)
 
     central(0)     <- Cp0 * vc
@@ -234,7 +232,7 @@ CatalanLatorre_2018_taurine_rat <- function() {
     d/dt(depot)       <- -ka * depot
     d/dt(central)     <-  ka * depot + kin -
                           vms_eff * Cc / (km_secretion + Cc) +
-                          vmr     * Cc / (kmr + Cc) -
+                          vmax_reabsorption     * Cc / (km_reabsorption + Cc) -
                           k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 

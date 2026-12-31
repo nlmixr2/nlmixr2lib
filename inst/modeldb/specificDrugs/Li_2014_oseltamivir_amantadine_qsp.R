@@ -125,7 +125,6 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     "lk_ifn_ctl",
     "lk_protect",
     "lk_revert",
-    "lk_nk",
     "lk_ctl_act",
     "lk_ctl_kill",
     "lk_apc_mig",
@@ -133,8 +132,7 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     "lk_apc_inf",
     "lk_ifn_apc",
     "lk_apc_turn",
-    "f_ctl_lung",
-    "apc0"
+    "f_ctl_lung"
   )
 
   ini({
@@ -204,7 +202,7 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     label("IFN-induced protection (refractory-state) rate constant, K26 (1/(pg/mL)/h)") # Table S2: K26 = 0.0003995
     lk_revert <- log(8.066e-5)
     label("Reversion rate constant from the refractory state, K27 (1/h)") # Table S2: K27 = 8.066*10-5
-    lk_nk <- log(1.614e-7)
+    lkkill_nk <- log(1.614e-7)
     label("IFN-induced NK killing rate constant of infected cells, K28 (1/(pg/mL)/h)") # Table S2: K28 = 1.614*10-7
     lk_ctl_act <- log(0.1135)
     label("Activation rate constant of CD8+ T cells by lymph-node APC, K32 (1/h)") # Table S2: K32 = 0.1135
@@ -244,7 +242,7 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     label("Delay of CTL migration from lymph node to lung (h)") # Methods; Table S1 footnote c
     tdelay_apc_mig <- fixed(24)
     label("Delay of infected-APC migration from lung to lymph node (h)") # Methods; Table S1 footnote f
-    apc0 <- fixed(1e5)
+    rbase_apc_naive <- fixed(1e5)
     label("Balance (and initial) level of inactivated lung APC (cells)") # Methods; Table S1 'K59*(1E5 - A)'; Table S3: A = 1*105
     target0 <- fixed(4e8)
     label("Initial uninfected lung epithelial cells (cells)") # Table S3: EpitheliumLung = 4*108
@@ -281,7 +279,7 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     kdeg_ifn <- exp(lkdeg_ifn)
     k_protect <- exp(lk_protect)
     k_revert <- exp(lk_revert)
-    k_nk <- exp(lk_nk)
+    kkill_nk <- exp(lkkill_nk)
     k_ctl_act <- exp(lk_ctl_act)
     k_ctl_kill <- exp(lk_ctl_kill)
     k_apc_mig <- exp(lk_apc_mig)
@@ -330,22 +328,22 @@ Li_2014_oseltamivir_amantadine_qsp <- function() {
     d/dt(target) <- -kinfect * virus * target + k_revert * refractory - k_protect * ifna * target
     d/dt(refractory) <- -k_revert * refractory + k_protect * ifna * target
     d/dt(eclipse) <- kinfect * virus * target - inh_replication * ktr_eclipse * eclipse -
-      k_ctl_kill * eclipse * ctl_lung - k_nk * ifna * eclipse
+      k_ctl_kill * eclipse * ctl_lung - kkill_nk * ifna * eclipse
     d/dt(infected) <- inh_replication * ktr_eclipse * eclipse - kdeath_infected * infected -
-      k_ctl_kill * infected * ctl_lung - k_nk * ifna * infected
+      k_ctl_kill * infected * ctl_lung - kkill_nk * ifna * infected
     d/dt(virus) <- inh_release * p_virus * infected - kel_virus * virus
 
     # ------------------------------------------------------------------
     # Lung and lymphatic immune-response modules -- Table S1.
     # ------------------------------------------------------------------
-    d/dt(apc_naive) <- k_apc_turn * (apc0 - apc_naive) - k_apc_inf * virus * apc_naive
+    d/dt(apc_naive) <- k_apc_turn * (rbase_apc_naive - apc_naive) - k_apc_inf * virus * apc_naive
     d/dt(apc_infected) <- k_apc_inf * virus * apc_naive - kdeg_apc_inf * apc_infected
     d/dt(apc_activated) <- k_apc_mig * apc_migrated - kdeg_apc_act * apc_activated
     d/dt(ctl) <- k_ctl_act * apc_activated - kdeg_ctl * ctl
     d/dt(ifna) <- k_ifn_ctl * ctl_lung + k_ifn_inf * infected + k_ifn_apc * apc_infected - kdeg_ifn * ifna
 
     target(0) <- target0
-    apc_naive(0) <- apc0
+    apc_naive(0) <- rbase_apc_naive
     virus(0) <- virus0
 
     # Li 2014 plots titres as log10(titre + 1): 'a pseudo count of 1 is

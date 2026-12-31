@@ -41,7 +41,7 @@ Naik_2013_fasiglifam <- function() {
   )
   vignette <- "Naik_2013_fasiglifam"
   paper_specific_compartments <- c("glucose", "Hba1c")
-  paper_specific_parameters <- c("emax_placebo", "bla1", "lka1c", "hl_placebo")
+  paper_specific_parameters <- c("hl_placebo")
 
   units <- list(
     time = "h",
@@ -306,10 +306,10 @@ Naik_2013_fasiglifam <- function() {
     # by KA1C. KIG = BLA1 * KA1C / FPG is the steady-state anchor.
     # Reference typical subject: female, DD = 4.61 y, BFPG = 163.5 mg/dL.
     # ================================================================
-    bla1 <- 8.25                 ; label("Baseline HbA1c BLA1 for the typical subject (%)")               # Table 2 BLA1 = 8.25 pct (0.5 pct RSE); s05 TH1
-    cov_dd_bla1 <- 0.0133          ; label("Linear (additive) coefficient of (T_DIAG_DIAB - 4.61) on BLA1 (%/year)")   # Table 2 'DD on BLA1' = 0.0133 pct/year (55.6 pct RSE); s05 TH6
-    cov_bfpg_bla1 <- 0.00181       ; label("Exponential coefficient of (FPG - 163.5) on BLA1 (1/(mg/dL))")     # Table 2 'BFPG on BLA1' = 0.00181 pct/(mg/dL) (5.1 pct RSE); s05 TH7 -- entered in supplement s05 as EXP(TH7 * (BLI - 163.5)) so 0.00181 is an exponential coefficient (see vignette Errata)
-    lka1c <- log(0.00052)        ; label("First-order rate constant for HbA1c elimination KA1C (1/h)")       # Table 2 KA1C = 0.00052 1/h (11.3 pct RSE); s05 TH2
+    rbase_hba1c <- 8.25                 ; label("Baseline HbA1c BLA1 for the typical subject (%)")               # Table 2 BLA1 = 8.25 pct (0.5 pct RSE); s05 TH1
+    cov_dd_rbase_hba1c <- 0.0133          ; label("Linear (additive) coefficient of (T_DIAG_DIAB - 4.61) on BLA1 (%/year)")   # Table 2 'DD on BLA1' = 0.0133 pct/year (55.6 pct RSE); s05 TH6
+    cov_bfpg_rbase_hba1c <- 0.00181       ; label("Exponential coefficient of (FPG - 163.5) on BLA1 (1/(mg/dL))")     # Table 2 'BFPG on BLA1' = 0.00181 pct/(mg/dL) (5.1 pct RSE); s05 TH7 -- entered in supplement s05 as EXP(TH7 * (BLI - 163.5)) so 0.00181 is an exponential coefficient (see vignette Errata)
+    lkout_hba1c <- log(0.00052)        ; label("First-order rate constant for HbA1c elimination KA1C (1/h)")       # Table 2 KA1C = 0.00052 1/h (11.3 pct RSE); s05 TH2
     hl_placebo <- fixed(720)     ; label("Placebo-effect half-life HL; per Naik 2013 Methods: '720 h observed based upon graphical analysis of data' (h)")   # Table 2 HL = 720 h FIXED; s05 TH3 FIX
     emax_placebo <- 0.0590                ; label("Maximum placebo response MPL for typical female subject (unitless)")   # Table 2 MPL = 0.0590 (21.7 pct RSE); s05 TH4
     cov_male_emax_placebo <- 0.0363     ; label("Additive shift on MPL for male (unitless)")                        # Table 2 'Gender on MPL' = 0.0363 (32.1 pct RSE); s05 TH5
@@ -319,8 +319,8 @@ Naik_2013_fasiglifam <- function() {
     # (35.0 pct RSE), omega^2 MPL = 0.305 (44.9 pct RSE) -- Table 2
     # 'Pharmacokinetic-efficacy analysis' rows + s05 OMEGA + OMEGA
     # BLOCK(2).
-    etabla1 ~ 0.0057
-    etalka1c + etaemax_placebo ~ c(0.95,
+    etarbase_hba1c ~ 0.0057
+    etalkout_hba1c + etaemax_placebo ~ c(0.95,
                           0.506, 0.305)
     expSd_Hba1c <- sqrt(0.00164); label("Residual SD on the log scale, HbA1c (unitless)")   # Table 2 sigma^2 (additive on log-transformed scale) = 0.00164 (3.3 pct RSE); s05 SIGMA1
   })
@@ -399,11 +399,11 @@ Naik_2013_fasiglifam <- function() {
     # LIFE(t) = 1 - MPL * (1 - exp(-ln(2) * t / HL_pl))
     # dHbA1c/dt = KIG * LIFE(t) * glucose - KA1C * HbA1c
     # ================================================================
-    bla1_typ_dd  <- bla1 + cov_dd_bla1 * (T_DIAG_DIAB - ref_dd)
-    bla1_typ_fpg <- bla1_typ_dd * exp(cov_bfpg_bla1 * (FPG - ref_bfpg))
-    bla1_i       <- bla1_typ_fpg * exp(etabla1)
+    bla1_typ_dd  <- rbase_hba1c + cov_dd_rbase_hba1c * (T_DIAG_DIAB - ref_dd)
+    bla1_typ_fpg <- bla1_typ_dd * exp(cov_bfpg_rbase_hba1c * (FPG - ref_bfpg))
+    bla1_i       <- bla1_typ_fpg * exp(etarbase_hba1c)
 
-    ka1c_i <- exp(lka1c + etalka1c)
+    ka1c_i <- exp(lkout_hba1c + etalkout_hba1c)
 
     mpl_typ <- emax_placebo + cov_male_emax_placebo * (1.0 - SEXF)
     mpl_i   <- mpl_typ * exp(etaemax_placebo)

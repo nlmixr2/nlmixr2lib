@@ -30,7 +30,7 @@ ui <- rxode2::rxode(mod)
 * Open-access full text: [PMC12850558](https://pmc.ncbi.nlm.nih.gov/articles/PMC12850558/)
 * Companion model and data archive: [Zenodo record 15831437](https://doi.org/10.5281/zenodo.15831437) (`Appendix 1.xlsx` patient profiles; `Appendix 2.xlsx` SimBiology compartments, species, initial parameters, reactions, and key parameter ranges)
 
-Apsel Winger et al. (2026) developed a 25-state mechanistic quantitative systems pharmacology (QSP) model of absolute neutrophil count (ANC) nadir and recovery following paediatric haematopoietic cell transplantation (HCT) with busulfan-based conditioning. Extending the classic Friberg myelosuppression model, the system tracks two parallel maturation pathways -- one for host neutrophils (`hpc`, `hn1`-`hn4`, `hanc`) and one for donor neutrophils (`dpc_central`, `dpc_marrow`, `dn1`-`dn4`, `danc`) -- coupled through bone-marrow crowding feedback (`FBspace`), reciprocal donor-host immune cross-killing (`dikr`, `hikr`), direct and 5-stage delayed busulfan cytotoxicity (`EC50`, `ddamage1`-`ddamage5`, `DD50`, `dkr`), five concomitant conditioning chemotherapy effect states (fludarabine, clofarabine, melphalan, thiotepa, cyclophosphamide), and a receptor-binding endogenous/exogenous granulocyte colony-stimulating factor (G-CSF) feedback loop adapted from Melhem et al.
+Apsel Winger et al. (2026) developed a 25-state mechanistic quantitative systems pharmacology (QSP) model of absolute neutrophil count (ANC) nadir and recovery following paediatric haematopoietic cell transplantation (HCT) with busulfan-based conditioning. Extending the classic Friberg myelosuppression model, the system tracks two parallel maturation pathways -- one for host neutrophils (`hpc`, `hn1`-`hn4`, `hanc`) and one for donor neutrophils (`dpc_central`, `dpc_marrow`, `dn1`-`dn4`, `danc`) -- coupled through bone-marrow crowding feedback (`FBspace`), reciprocal donor-host immune cross-killing (`kkill_host_cells`, `kkill_donor_cells`), direct and 5-stage delayed busulfan cytotoxicity (`EC50`, `ddamage1`-`ddamage5`, `DD50`, `kkill_busulfan`), five concomitant conditioning chemotherapy effect states (fludarabine, clofarabine, melphalan, thiotepa, cyclophosphamide), and a receptor-binding endogenous/exogenous granulocyte colony-stimulating factor (G-CSF) feedback loop adapted from Melhem et al.
 
 Rather than estimating population fixed effects or inter-individual variance matrices, the authors simulated a library of 100,000 parameterisations sampled uniformly across nine key parameter bounds (`Appendix 2.xlsx` Tab 5) and used Metropolis-Hastings Bayesian inference to filter patient-specific posterior digital twins. The packaged model encodes the deterministic QSP ODE system at its nominal reference parameter values (`fixed()`).
 
@@ -58,22 +58,22 @@ param_trace <- tibble::tribble(
   "lvc", "Vcc", "15.7", "L", "Patient-specific (TDM)", "Appendix 2 Tab 3 row 78",
   "lec50", "EC50", "200000", "ng/L", "1e5 to 2e6", "Appendix 2 Tab 3 row 27; Tab 5 row 2",
   "lemax", "Emax", "1", "unitless", "Fixed", "Appendix 2 Tab 3 row 28",
-  "ldkr", "dkr", "0.041667 (1/24)", "1/h", "1.389e-3 to 1.25", "Appendix 2 Tab 3 row 23; Tab 5 row 3",
-  "ldd50", "DD50", "1e7", "ng/L", "1e6 to 3e7 (Tab 3: 1e6)", "Appendix 2 Tab 5 row 4; Tab 3 row 19",
+  "lkkill_busulfan", "kkill_busulfan", "0.041667 (1/24)", "1/h", "1.389e-3 to 1.25", "Appendix 2 Tab 3 row 23; Tab 5 row 3",
+  "lec50_delayed_damage", "DD50", "1e7", "ng/L", "1e6 to 3e7 (Tab 3: 1e6)", "Appendix 2 Tab 5 row 4; Tab 3 row 19",
   "lmtt_damage", "tau", "168", "h", "12 to 504", "Appendix 2 Tab 3 row 68; Tab 5 row 5",
   "lkdam", "kdam", "1", "1/h", "Fixed", "Appendix 2 Tab 3 row 40",
   "lmtt", "MMT", "210", "h", "150 to 300", "Appendix 2 Tab 3 row 56; Tab 5 row 8",
   "lt12_circ", "t12circ", "7", "h", "3 to 12", "Appendix 2 Tab 3 row 67; Tab 5 row 9",
   "lrbase_anc", "ANC0ss", "1.2e9", "cell/L", "1e9 to 3e9", "Appendix 2 Tab 3 row 6; Tab 5 row 10",
-  "ldikr", "dikr", "5.952e-3 (1/168)", "1/h", "5.952e-4 to 5.952e-2", "Appendix 2 Tab 3 row 21; Tab 5 row 6",
-  "lhikr", "hikr", "1.786e-2 (3/168)", "1/h", "1.786e-3 to 0.1786 (Tab 3: 5.952e-3)", "Appendix 2 Tab 5 row 7; Tab 3 row 35",
-  "lpc50", "PC50", "7.5e7", "cell/L", "Fixed", "Appendix 2 Tab 3 row 58",
+  "lkkill_host_cells", "kkill_host_cells", "5.952e-3 (1/168)", "1/h", "5.952e-4 to 5.952e-2", "Appendix 2 Tab 3 row 21; Tab 5 row 6",
+  "lkkill_donor_cells", "kkill_donor_cells", "1.786e-2 (3/168)", "1/h", "1.786e-3 to 0.1786 (Tab 3: 5.952e-3)", "Appendix 2 Tab 5 row 7; Tab 3 row 35",
+  "lec50_allee_proliferating_cells", "PC50", "7.5e7", "cell/L", "Fixed", "Appendix 2 Tab 3 row 58",
   "hill", "Phi", "2", "unitless", "Fixed", "Appendix 2 Tab 3 row 59",
   "lthoming", "thoming", "10", "h", "Fixed", "Appendix 2 Tab 3 row 74",
   "dhealth", "dhealth", "1", "unitless", "Patient-specific (1 = healthy)", "Appendix 2 Tab 3 row 20",
   "prfact", "prfact", "1", "unitless", "Fixed", "Appendix 2 Tab 3 row 60",
   "trfact", "trfact", "0.3", "unitless", "Fixed", "Appendix 2 Tab 3 row 75",
-  "lbr50", "br50", "0.05", "unitless", "Fixed", "Appendix 2 Tab 3 row 13",
+  "lec50_gcsf_receptor_occupancy", "ec50_gcsf_receptor_occupancy", "0.05", "unitless", "Fixed", "Appendix 2 Tab 3 row 13",
   "lrbase_gcsf", "GCSF0", "24.3", "ng/L", "Fixed", "Appendix 2 Tab 3 row 34",
   "lkd_gcsf", "kdGCSF", "0.0237", "nmol/L", "Fixed", "Appendix 2 Tab 3 row 41",
   "lmw_gcsf", "MWGCSF", "19600", "ng/nmol", "Fixed", "Appendix 2 Tab 3 row 57",
@@ -386,7 +386,7 @@ Simulated 4-day busulfan cumulative AUCs match the Table 2 target medians within
 
 # Virtual cohort and prior-bound sensitivity (Table 3 and Appendix 2 Tab 5)
 
-To mirror the uniform prior ensemble used by Apsel Winger et al. (`Appendix 2.xlsx` Tab 5), we sample 60 virtual patients (well below the 200-subject per-arm limit) uniformly across the nine key parameter ranges (`EC50`, `dkr`, `DD50`, `tau`, `dikr`, `hikr`, `MMT`, `t12circ`, `ANC0ss`) under a representative allogeneic busulfan/fludarabine conditioning protocol (busulfan cAUC = 68 mg*h/L on Days -8 to -5, fludarabine on Days -5 to -2, donor graft on Day 0, G-CSF from Day +5 to +20).
+To mirror the uniform prior ensemble used by Apsel Winger et al. (`Appendix 2.xlsx` Tab 5), we sample 60 virtual patients (well below the 200-subject per-arm limit) uniformly across the nine key parameter ranges (`EC50`, `kkill_busulfan`, `DD50`, `tau`, `kkill_host_cells`, `kkill_donor_cells`, `MMT`, `t12circ`, `ANC0ss`) under a representative allogeneic busulfan/fludarabine conditioning protocol (busulfan cAUC = 68 mg*h/L on Days -8 to -5, fludarabine on Days -5 to -2, donor graft on Day 0, G-CSF from Day +5 to +20).
 
 ```{r prior-ensemble, fig.width = 7, fig.height = 4.5}
 set.seed(20261229)
@@ -403,11 +403,11 @@ prior_draws <- tibble::tibble(
   WT = 22,
   NEUT = runif(n_virt, 1.5, 4.0),
   lec50 = log(runif(n_virt, 1e5, 2e6)),
-  ldkr = log(runif(n_virt, 1.388889e-3, 1.25)),
-  ldd50 = log(runif(n_virt, 1e6, 3e7)),
+  lkkill_busulfan = log(runif(n_virt, 1.388889e-3, 1.25)),
+  lec50_delayed_damage = log(runif(n_virt, 1e6, 3e7)),
   lmtt_damage = log(runif(n_virt, 12, 504)),
-  ldikr = log(runif(n_virt, 5.952381e-4, 5.952381e-2)),
-  lhikr = log(runif(n_virt, 1.785714e-3, 0.1785714)),
+  lkkill_host_cells = log(runif(n_virt, 5.952381e-4, 5.952381e-2)),
+  lkkill_donor_cells = log(runif(n_virt, 1.785714e-3, 0.1785714)),
   lmtt = log(runif(n_virt, 150, 300)),
   lt12_circ = log(runif(n_virt, 3, 12)),
   lrbase_anc = log(runif(n_virt, 1e9, 3e9))
@@ -635,11 +635,11 @@ stopifnot(!anyDuplicated(unique(ev_cases[, c("id", "time", "evid")])))
 # - Patient 83 (autologous): minimal immune cross-killing (dikr = 6e-4, hikr = 1.8e-3)
 case_params <- tibble::tibble(
   id = 1:4,
-  ldd50 = log(c(1e7, 1e6, 1e7, 1e7)),
-  ldkr = log(c(1 / 24, 0.50, 1 / 24, 1 / 24)),
+  lec50_delayed_damage = log(c(1e7, 1e6, 1e7, 1e7)),
+  lkkill_busulfan = log(c(1 / 24, 0.50, 1 / 24, 1 / 24)),
   lmtt_damage = log(c(168, 400, 168, 168)),
-  ldikr = log(c(1 / 168, 1 / 168, 1 / 168, 6e-4)),
-  lhikr = log(c(3 / 168, 0.15, 3 / 168, 1.8e-3))
+  lkkill_host_cells = log(c(1 / 168, 1 / 168, 1 / 168, 6e-4)),
+  lkkill_donor_cells = log(c(3 / 168, 0.15, 3 / 168, 1.8e-3))
 )
 
 sim_cases <- rxode2::rxSolve(
@@ -707,9 +707,9 @@ ggplot(plot_cases, aes(x = day, y = anc_y, colour = compartment, linetype = comp
   theme(legend.position = "bottom")
 ```
 
-## Sensitivity to Tab 3 vs. Tab 5 nominal parameters (`DD50` and `hikr`)
+## Sensitivity to Tab 3 vs. Tab 5 nominal parameters (`DD50` and `kkill_donor_cells`)
 
-`Appendix 2.xlsx` reports two slightly different initial values for `DD50` (`1e6 ng/L` in Tab 3 vs. `1e7 ng/L` in Tab 5) and `hikr` (`5.952e-3 1/h` in Tab 3 vs. `1.786e-2 1/h` in Tab 5). The table below compares both parameterisations on the Patient 7 protocol (`WT = 22 kg`, `NEUT = 4.0`, donor graft `2e9` cells, G-CSF Days +5 to +20):
+`Appendix 2.xlsx` reports two slightly different initial values for `DD50` (`1e6 ng/L` in Tab 3 vs. `1e7 ng/L` in Tab 5) and `kkill_donor_cells` (`5.952e-3 1/h` in Tab 3 vs. `1.786e-2 1/h` in Tab 5). The table below compares both parameterisations on the Patient 7 protocol (`WT = 22 kg`, `NEUT = 4.0`, donor graft `2e9` cells, G-CSF Days +5 to +20):
 
 ```{r tab3-vs-tab5}
 ev_sens <- dplyr::bind_rows(
@@ -718,8 +718,8 @@ ev_sens <- dplyr::bind_rows(
 )
 params_sens <- tibble::tibble(
   id = 1:2,
-  ldd50 = log(c(1e7, 1e6)),
-  lhikr = log(c(3 / 168, 1 / 168))
+  lec50_delayed_damage = log(c(1e7, 1e6)),
+  lkkill_donor_cells = log(c(3 / 168, 1 / 168))
 )
 sim_sens <- rxode2::rxSolve(
   mod, events = ev_sens, params = params_sens,
@@ -757,7 +757,7 @@ sim_sens |>
 
 # Assumptions and deviations
 
-* **Appendix 2 Tab 5 vs. Tab 3 values**: `Appendix 2.xlsx` Tab 3 (`Initial Parameters`) lists `DD50 = 1e6 ng/L` and `hikr = 5.952e-3 1/h` (1/168), whereas Tab 5 (`Key parameters ranges`) lists `DD50` initial value `1e7 ng/L` (range `1e6-3e7`, making `1e6` the lower bound) and `hikr` initial value `1.786e-2 1/h` (3/168, the geometric midpoint of its symmetric 10x range `1.786e-3-0.1786`). The packaged model adopts Tab 5's nominal initial values (`DD50 = 1e7`, `hikr = 3/168`) and documents the Tab 3 values in the `ini()` comments and the sensitivity comparison above. Tab 5 also prints `ANC0ss` as `1.2` (range `1-3`) while linking its units cell to Tab 3's `cell/L`; `1.2e9 cell/L` from Tab 3 is used so all neutrophil compartments share consistent `cell/L` units.
+* **Appendix 2 Tab 5 vs. Tab 3 values**: `Appendix 2.xlsx` Tab 3 (`Initial Parameters`) lists `DD50 = 1e6 ng/L` and `hikr = 5.952e-3 1/h` (1/168), whereas Tab 5 (`Key parameters ranges`) lists `DD50` initial value `1e7 ng/L` (range `1e6-3e7`, making `1e6` the lower bound) and `kkill_donor_cells` initial value `1.786e-2 1/h` (3/168, the geometric midpoint of its symmetric 10x range `1.786e-3-0.1786`). The packaged model adopts Tab 5's nominal initial values (`DD50 = 1e7`, `hikr = 3/168`) and documents the Tab 3 values in the `ini()` comments and the sensitivity comparison above. Tab 5 also prints `ANC0ss` as `1.2` (range `1-3`) while linking its units cell to Tab 3's `cell/L`; `1.2e9 cell/L` from Tab 3 is used so all neutrophil compartments share consistent `cell/L` units.
 * **Differences between main-text prose/Figure 2A and Appendix 2 Tab 4**: Where the manuscript prose and schematic diverge from the authors' SimBiology export (`Appendix 2.xlsx` Tab 4), the model follows Tab 4 (the implemented reactions):
   1. `Dpr_effect` acts on proliferation (`null -> hpc`, `null -> dpc_marrow`) in Tab 4, whereas Figure 2A also depicts an orange direct-effect marker on transit arrows.
   2. Concomitant conditioning chemotherapy apoptosis (`ap1_* * ce_*`) acts on the first transit compartments (`hn1`, `dn1`) in Tab 4 rather than directly on the proliferating compartments (`hpc`, `dpc_marrow`) as summarised in Methods prose.

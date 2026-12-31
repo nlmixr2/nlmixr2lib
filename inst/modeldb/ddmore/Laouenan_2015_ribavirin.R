@@ -56,8 +56,6 @@ Laouenan_2015_ribavirin <- function() {
     notes = "Population n = 15 and treatment-arm split (9 TVR + 6 BOC) confirmed via the Laouenan 2015 publication (PMID 26225222, doi:10.1002/psp4.8) abstract in PubMed. The DDMORE bundle's `Simulated_Laouenant_2015_CPTPSP_hb_RBV.txt` simulated dataset reproduces 15 subject identifiers from the same study. Demographic detail (age range, weight range, sex distribution, race) is reported in the publication's Table 1 but the publication PDF / PMC full text was not available when this model was built, so the corresponding fields are recorded as NA. The bundle's CAT column (BOC / TVR) records the protease-inhibitor arm but does not enter the PD model equations; the treatment effect on PK is absorbed into the per-subject CSS_RBV / K_RBV upstream-PK regressors."
   )
 
-  paper_specific_parameters <- c("lhb0")
-
   ini({
     # Final population estimates from the DDMORE bundle's Output_real_Laouenant_2015_CPTPSP_hb_RBV
     # listing (Monolix mlxtran fit; "Estimation of the population parameters" block,
@@ -66,7 +64,7 @@ Laouenan_2015_ribavirin <- function() {
     # difference is documented in the validation vignette's Errata and follows the
     # DDMORE-source convention of using the .lst final estimates verbatim. The
     # publication does not report typical kout,Hb or hb0 values for direct comparison.
-    lhb0  <- log(14.3)    ; label("Typical baseline hemoglobin Hb0 (g/dL)")                   # Output_real_Laouenant_2015_CPTPSP_hb_RBV: hb0 = 14.3
+    lrbase_hb  <- log(14.3)    ; label("Typical baseline hemoglobin Hb0 (g/dL)")                   # Output_real_Laouenant_2015_CPTPSP_hb_RBV: hb0 = 14.3
     lkout <- log(0.124)   ; label("Hemoglobin elimination (turnover) rate constant kout,Hb (1/day)")  # Output_real_Laouenant_2015_CPTPSP_hb_RBV: Kout = 0.124
     lec50 <- log(8.28e3)  ; label("Ribavirin half-maximal inhibitory concentration on Hb synthesis EC50 (ng/mL)")  # Output_real_Laouenant_2015_CPTPSP_hb_RBV: EC50 = 8.28e+003
 
@@ -78,7 +76,7 @@ Laouenan_2015_ribavirin <- function() {
     # the additional correlation matrices in the listing are correlations among the
     # parameter ESTIMATES from the linearized FIM, not structural random-effect
     # correlations.
-    etalhb0  ~ 0.00728   # omega_hb0  = 0.0853 -> var = 0.0853^2 = 0.00728
+    etalrbase_hb  ~ 0.00728   # omega_hb0  = 0.0853 -> var = 0.0853^2 = 0.00728
     etalkout ~ 0.147     # omega_Kout = 0.383  -> var = 0.383^2  = 0.147
     etalec50 ~ 0.0906    # omega_EC50 = 0.301  -> var = 0.301^2  = 0.0906
 
@@ -93,7 +91,7 @@ Laouenan_2015_ribavirin <- function() {
     # Individual parameters - log-normal etas around the typical values, matching
     # Monolix's default log-normal distribution for the structural parameters Hb0,
     # kout,Hb, and IC50RBV.
-    hb0  <- exp(lhb0  + etalhb0)
+    rbase_hb  <- exp(lrbase_hb  + etalrbase_hb)
     kout <- exp(lkout + etalkout)
     ec50 <- exp(lec50 + etalec50)
 
@@ -114,8 +112,8 @@ Laouenan_2015_ribavirin <- function() {
     # rate is kout * hb. The full ODE matches the publication's
     # `dHb/dt = kin,Hb * (1 - Imax * CRBV/(IC50RBV + CRBV)) - kout,Hb * Hb` and the
     # mlxtran `ddt_hb = hb0*Kout*(1-(riba/(riba+EC50))) - Kout*hb` verbatim.
-    d/dt(hb) <- hb0 * kout * (1 - riba / (riba + ec50)) - kout * hb
-    hb(0)    <- hb0
+    d/dt(hb) <- rbase_hb * kout * (1 - riba / (riba + ec50)) - kout * hb
+    hb(0)    <- rbase_hb
 
     # Observation - additive residual error on hemoglobin. The mlxtran model
     # exports `output = hb`; the listing's residual model is plain additive.

@@ -33,7 +33,6 @@ Henin_2012_felodipine <- function() {
   vignette <- "Henin_2012_gastrointestinal_transit_time_absorption"
   paper_specific_compartments <- c("fundus", "antrum", "proximal_si", "distal_si", "colon")
   paper_specific_parameters <- c(
-    "sig",
     "lk_fundus_antrum",
     "lk_antrum_proximal_si_fasted",
     "lk_antrum_proximal_si_fed",
@@ -201,7 +200,7 @@ Henin_2012_felodipine <- function() {
     # ~ 0.22 h at SIG = 20). Held FIXED to preserve the paper's mechanistic
     # intent of a sharp step-function switch between GI regions.
     # ------------------------------------------------------------------
-    sig          <- fixed(20) ; label("STEP-function sigmoidicity factor SIG; not reported in paper (unitless)") # Paper Eq 1; specific SIG value not reported in Henin 2012 (see vignette Errata) -- FIXED at 20 per common practice
+    slope_step_switch          <- fixed(20) ; label("STEP-function sigmoidicity factor SIG; not reported in paper (unitless)") # Paper Eq 1; specific SIG value not reported in Henin 2012 (see vignette Errata) -- FIXED at 20 per common practice
 
     # ------------------------------------------------------------------
     # Residual error (Table I): 23% proportional on plasma felodipine
@@ -272,10 +271,10 @@ Henin_2012_felodipine <- function() {
     # No-return-to-fundus subpopulation only: fundus -> antrum -> PSI
     # -> DSI -> colon in monotonic order (see description).
     # ------------------------------------------------------------------
-    s_fa           <- expit(sig * (t - IP_FA))
-    s_apsi         <- expit(sig * (t - IP_APSI))
-    s_psidsi       <- expit(sig * (t - IP_PSI_DSI))
-    s_dsic         <- expit(sig * (t - IP_DSI_C))
+    s_fa           <- expit(slope_step_switch * (t - IP_FA))
+    s_apsi         <- expit(slope_step_switch * (t - IP_APSI))
+    s_psidsi       <- expit(slope_step_switch * (t - IP_PSI_DSI))
+    s_dsic         <- expit(slope_step_switch * (t - IP_DSI_C))
 
     pos_fundus     <- 1 - s_fa
     pos_antrum     <- s_fa - s_apsi

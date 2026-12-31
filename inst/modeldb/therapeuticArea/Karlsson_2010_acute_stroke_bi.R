@@ -106,7 +106,7 @@ Karlsson_2010_acute_stroke_bi <- function() {
     )
   )
 
-  paper_specific_parameters <- c("logitimpr", "logitdecl")
+  paper_specific_parameters <- c("logitf_improvement", "logitf_decline")
 
   ini({
     # ==================================================================
@@ -158,25 +158,25 @@ Karlsson_2010_acute_stroke_bi <- function() {
 
     # ----- Relative improvement magnitude on the logit scale; source
     #       IM / IMZ. No IIV -- see the note below. -----------------
-    logitimpr                 <- -0.666
+    logitf_improvement                 <- -0.666
     label("Logit-scale relative-improvement intercept (unitless)")
     # Supplement A BI table, "Impr (4)" = -0.666 (rel SE 0.3153; LLP 95% CI -1.0247 to -0.303974); source THETA(4)
-    cov_score_bi_prev_impr      <- 0.0156
+    cov_score_bi_prev_f_improvement      <- 0.0156
     label("Change in the logit-scale relative improvement per Barthel Index point of the previous score; unitless per BI point (unitless)")
     # Supplement A BI table, "IMPBI (11)" = 0.0156 (rel SE 0.1288; LLP 95% CI 0.01176-0.01938); source THETA(11), IMPBI = THETA(11)*PBI
-    cov_age_impr                <- -0.0124
+    cov_age_f_improvement                <- -0.0124
     label("Change in the logit-scale relative improvement per year of age above 73 years (1/year)")
     # Supplement A BI table, "IMAGE (14)" = -0.0124 (rel SE 0.3540; LLP 95% CI -0.0200412 to -0.00494234); source THETA(14), IMAGE = THETA(14)*(AGE-73)
-    cov_score_nihss_impr        <- -0.0325
+    cov_score_nihss_f_improvement        <- -0.0325
     label("Change in the logit-scale relative improvement per NIHSS point of the baseline NIHSS score; unitless per NIHSS point (unitless)")
     # Supplement A BI table, "IMBNIH (15)" = -0.0325 (rel SE 0.3323; LLP 95% CI -0.0503072 to -0.0143383); source THETA(15), IMBNH = THETA(15)*BNIH
 
     # ----- Relative decline magnitude on the logit scale; source
     #       DE / DEZ. ----------------------------------------------
-    logitdecl                 <- 0.0417
+    logitf_decline                 <- 0.0417
     label("Logit-scale relative-decline intercept (unitless)")
     # Supplement A BI table, "Decl (5)" = 0.0417 (rel SE 10.58; LLP 95% CI -0.344889 to 0.5067 -- spans zero); source THETA(5)
-    cov_t_prevobs_decl          <- -0.0332
+    cov_t_prevobs_f_decline          <- -0.0332
     label("Change in the logit-scale relative decline per day since the previous observation (1/day)")
     # Supplement A BI table, "DETLS (9)" = -0.0332 (rel SE 0.5151; LLP 95% CI -0.0496589 to -0.0204928); source THETA(9), DETLS = THETA(9)*TLS
 
@@ -217,7 +217,7 @@ Karlsson_2010_acute_stroke_bi <- function() {
     # variability"; the control stream and the estimates table both
     # contradict that, and the equation governs. Recorded in the
     # vignette Assumptions and deviations.
-    etalogitdecl ~ 1.25
+    etalogitf_decline ~ 1.25
     # Supplement A BI table, "IIV on decline (1)" = 1.25 (rel SE 0.4064; LLP 95% CI 0.74843-1.93402); source OMEGA(1)
   })
 
@@ -230,14 +230,14 @@ Karlsson_2010_acute_stroke_bi <- function() {
     #    IM = THETA(4) + IMCOV + RV          (no eta)
     #    DE = THETA(5) + DECOV + ETA(1) + RV
     # ------------------------------------------------------------------
-    logitimpr_i <- logitimpr +
-      cov_score_bi_prev_impr * SCORE_BI_PREV +
-      cov_age_impr * (AGE - 73) +
-      cov_score_nihss_impr * SCORE_NIHSS
+    logitimpr_i <- logitf_improvement +
+      cov_score_bi_prev_f_improvement * SCORE_BI_PREV +
+      cov_age_f_improvement * (AGE - 73) +
+      cov_score_nihss_f_improvement * SCORE_NIHSS
 
-    logitdecl_i <- logitdecl +
-      cov_t_prevobs_decl * T_PREVOBS +
-      etalogitdecl
+    logitdecl_i <- logitf_decline +
+      cov_t_prevobs_f_decline * T_PREVOBS +
+      etalogitf_decline
 
     imz <- expit(logitimpr_i)
     dez <- expit(logitdecl_i)

@@ -41,20 +41,17 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
 
   paper_specific_compartments <- c("hba1c_drug")
   paper_specific_parameters <- c(
-    "lkonset_placebo_hba1c",
     "pfmax_naive",
     "pfmax_nonnaive",
     "pfmax_addon",
     "pfmax_mixed",
-    "lkfp",
     "disfp",
     "slopefd",
     "phmax_naive",
     "phmax_nonnaive",
     "phmax_addon",
     "phmax_mixed",
-    "dishp",
-    "lkin2"
+    "dishp"
   )
 
   covariateData <- list(
@@ -286,7 +283,7 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     pfmax_mixed <- 4.30
     label("Maximal placebo effect on FPG, mixed stratum; signed, positive = rise (mg/dL)")  # Yao 2023 Table 2 Pfmax4 (RSE 55.0%)
 
-    lkfp <- log(0.340)
+    lkonset_fpg <- log(0.340)
     label("First-order onset rate constant of the FPG response Kfp (1/week)")  # Yao 2023 Table 2 (RSE 55.0%; half-life 2 weeks)
 
     disfp <- 3.13
@@ -320,7 +317,7 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     lkout <- log(0.200)
     label("First-order elimination rate constant of HbA1c Kout (1/week)")  # Yao 2023 Table 2 (RSE 3.00%; half-life 3.5 weeks)
 
-    lkin2 <- log(0.500)
+    lkin_hba1c_fpg_independent <- log(0.500)
     label("FPG-independent zero-order production rate of HbA1c Kin2 (%/week)")  # Yao 2023 Table 2 (RSE 5.00%)
 
     # ----- Between-study variability; diagonal ------------------------------
@@ -375,10 +372,10 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
 
     fpgbase   <- exp(lrbase_fpg   + eta_study_lrbase_fpg)
     hba1cbase <- exp(lrbase_hba1c + eta_study_lrbase_hba1c)
-    kfp       <- exp(lkfp  + eta_study_lkfp)
+    konset_fpg       <- exp(lkonset_fpg  + eta_study_lkfp)
     konset_placebo_hba1c       <- exp(lkonset_placebo_hba1c  + eta_study_lkhp)
     kout      <- exp(lkout + eta_study_lkout)
-    kin2      <- exp(lkin2)
+    kin_hba1c_fpg_independent      <- exp(lkin_hba1c_fpg_independent)
 
     # Signed parameters carry their exponential inter-study variability as a
     # multiplicative factor so the sign is preserved.
@@ -457,7 +454,7 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     # onset factor and changes nothing else. See the vignette Assumptions and
     # deviations section.
     # ======================================================================
-    onsetFpg   <- 1 - exp(-kfp * t)
+    onsetFpg   <- 1 - exp(-konset_fpg * t)
     fpgPlacebo <- fpgbase + pfmax * onsetFpg + disfp / 100 * t
     fpg        <- fpgPlacebo + slopefd_i * UGEc * onsetFpg
 
@@ -496,11 +493,11 @@ Yao_2023_sglt2_endpoints_mbma <- function() {
     # to HbA1c_baseline and double the predicted HbA1c.
     # ======================================================================
     hba1cPlacebo <- hba1cbase + phmax * (1 - exp(-konset_placebo_hba1c * t)) + dishp_i / 100 * t
-    kin          <- kout * hba1cbase - kin2
+    kin          <- kout * hba1cbase - kin_hba1c_fpg_independent
     hba1c        <- hba1cPlacebo + hba1c_drug
 
     hba1c_drug(0)    <- 0
-    d/dt(hba1c_drug) <- fpg / fpgbase * kin + kin2 - kout * hba1c
+    d/dt(hba1c_drug) <- fpg / fpgbase * kin + kin_hba1c_fpg_independent - kout * hba1c
 
     # ======================================================================
     # 6. Outputs and residual error

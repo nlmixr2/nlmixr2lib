@@ -78,5 +78,13 @@ former_names:
   now: tacro3
   models: 1
   step: grandfathered-list
+- name: ac24
+  now: tacro1
+  models: 1
+  step: short-names
+- name: ac6
+  now: tacro2
+  models: 1
+  step: short-names
 gloss: canonical bare acrophases of a multi-harmonic cosine rhythm
 section: Paper-named mechanistic parameters

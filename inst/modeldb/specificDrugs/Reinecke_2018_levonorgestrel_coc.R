@@ -40,11 +40,6 @@ Reinecke_2018_levonorgestrel_coc <- function() {
   )
   dosing <- c("depot", "depot_ethinylestradiol")
 
-  paper_specific_parameters <- c(
-    "lri",
-    "lslope_synthesis_shbg_ethinylestradiol"
-  )
-
   compartmentData <- list(
     depot = list(analyte = "levonorgestrel", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "levonorgestrel", units = "mg", specimen = "serum", verified = TRUE),
@@ -150,7 +145,7 @@ Reinecke_2018_levonorgestrel_coc <- function() {
     lrbase_shbg <- log(62.6)      ; label("Baseline SHBG serum concentration SBL_COC (nmol/L)")                           # Table S2, final COC model, SBL_COC = 62.6 (50.3-74.9)
     lkout_shbg  <- log(0.00615)   ; label("First-order elimination rate constant of SHBG KOUT (1/h)")                     # Table S2, final COC model, KOUT,COC = 0.00615 (0.00431-0.00799)
     lmtt_effect        <- fixed(log(13.7))  ; label("Delay time constant tau of the levonorgestrel effect on SHBG (h)")          # Table S2, final iv-oral model, tau = 13.7; fixed here (footnote h)
-    lri         <- fixed(log(0.232)) ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)")     # Table S2, final iv-oral model, R_I = 0.232; fixed here (footnote h)
+    lslope_inhibition_shbg         <- fixed(log(0.232)) ; label("Linear inhibition factor RI of SHBG synthesis by delayed LNG (L/nmol)")     # Table S2, final iv-oral model, R_I = 0.232; fixed here (footnote h)
     lslope_synthesis_shbg_ethinylestradiol         <- log(17.0)      ; label("Linear stimulation factor RS of SHBG synthesis by delayed ethinylestradiol (L/nmol)")  # Table S2, final COC model, R_S = 17.0 (13.2-20.8)
 
     # ------------------------------------------------------------------
@@ -227,7 +222,7 @@ Reinecke_2018_levonorgestrel_coc <- function() {
 
     # SHBG turnover parameters.
     mtt_effect        <- exp(lmtt_effect)
-    ri         <- exp(lri)
+    slope_inhibition_shbg         <- exp(lslope_inhibition_shbg)
     slope_synthesis_shbg_ethinylestradiol         <- exp(lslope_synthesis_shbg_ethinylestradiol)
     rbase_shbg <- exp(lrbase_shbg + etalrbase_shbg)
     kout_shbg  <- exp(lkout_shbg)
@@ -251,7 +246,7 @@ Reinecke_2018_levonorgestrel_coc <- function() {
 
     # Delayed inhibition of SHBG synthesis by LNG and delayed stimulation
     # by ethinylestradiol (Table S3a, "SHBG").
-    inh <- ri * effect
+    inh <- slope_inhibition_shbg * effect
     ind <- slope_synthesis_shbg_ethinylestradiol * effect_ethinylestradiol
 
     # Levonorgestrel ODEs.

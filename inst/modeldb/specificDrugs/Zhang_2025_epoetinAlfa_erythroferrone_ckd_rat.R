@@ -55,7 +55,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
   # compartments; see the vignette "Assumptions and deviations" section for
   # the naming proposal left for the register maintainer.
   paper_specific_compartments <- c("erfe", "erfe_base", "erfe_induced")
-  paper_specific_parameters <- c("lmch", "ampn", "ampc")
+  paper_specific_parameters <- c("lmch", "amplification_bfue_cfue", "amplification_cfue_erythroblast")
 
   compartmentData <- list(
     central = list(analyte = "epoetin alfa", units = "mIU/kg", specimen = "plasma", verified = TRUE),
@@ -133,8 +133,8 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     # Structural amplification factors: the number of CFU-E produced by one
     # BFU-E (AMPN) and the number of erythroblasts produced by one CFU-E
     # (AMPC). Both assumed equal to 2^5 = 32 by the authors, i.e. fixed.
-    ampn <- fixed(32);          label("BFU-E to CFU-E amplification factor AMPN (cells/cell)")         # Methods after eq 11: AMPN = AMPC = 2^5
-    ampc <- fixed(32);          label("CFU-E to erythroblast amplification factor AMPC (cells/cell)")  # Methods after eq 11: AMPN = AMPC = 2^5
+    amplification_bfue_cfue <- fixed(32);          label("BFU-E to CFU-E amplification factor AMPN (cells/cell)")         # Methods after eq 11: AMPN = AMPC = 2^5
+    amplification_cfue_erythroblast <- fixed(32);          label("CFU-E to erythroblast amplification factor AMPC (cells/cell)")  # Methods after eq 11: AMPN = AMPC = 2^5
 
     # =================================================================
     # ERYTHROFERRONE -- estimated (Zhang 2025 Table 1)
@@ -202,7 +202,7 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     # equal to T. That choice makes kIN0 exactly equal to precursor1(0) / T,
     # i.e. it closes the progenitor balance at the paper's own printed
     # initial conditions. Documented in the vignette Errata.
-    kin0 <- rbc0 / ((mtt_rbc + t_precursor_lifespan) * ampn * ampc)
+    kin0 <- rbc0 / ((mtt_rbc + t_precursor_lifespan) * amplification_bfue_cfue * amplification_cfue_erythroblast)
 
     # Baseline erythroblast pool. The paper writes precursor3(0) = RET0 but
     # never reports RET0; the zero-net-flux steady state of eq 8,
@@ -232,8 +232,8 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     # ---------------------------------------------------------------
     d/dt(precursor1)   <- kin0 * (1 + slope * Cc) *
                           (rbc0 / erythrocytes)^pow_feedback - precursor1 / t_precursor_lifespan
-    d/dt(precursor2)   <- ampn * precursor1 / t_precursor_lifespan - precursor2 / t_precursor_lifespan
-    d/dt(precursor3)   <- ampc * precursor2 / t_precursor_lifespan - precursor3 / t_precursor_lifespan
+    d/dt(precursor2)   <- amplification_bfue_cfue * precursor1 / t_precursor_lifespan - precursor2 / t_precursor_lifespan
+    d/dt(precursor3)   <- amplification_cfue_erythroblast * precursor2 / t_precursor_lifespan - precursor3 / t_precursor_lifespan
     d/dt(precursor4)   <- precursor3 / t_precursor_lifespan - precursor4 / t_precursor_lifespan
     d/dt(erythrocytes) <- precursor4 / t_precursor_lifespan - erythrocytes / mtt_rbc
 
@@ -281,8 +281,8 @@ Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat <- function() {
     #    Total circulating cells partition into reticulocytes and mature
     #    erythrocytes, so precursor4(0) + erythrocytes(0) = RBC0.
     # ---------------------------------------------------------------
-    precursor1(0)   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc * ampn)
-    precursor2(0)   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * ampc)
+    precursor1(0)   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * amplification_cfue_erythroblast * amplification_bfue_cfue)
+    precursor2(0)   <- rbc0 * t_precursor_lifespan / ((mtt_rbc + t_precursor_lifespan) * amplification_cfue_erythroblast)
     precursor3(0)   <- ret0
     precursor4(0)   <- rbc0 * t_precursor_lifespan / (mtt_rbc + t_precursor_lifespan)
     erythrocytes(0) <- rbc0 - rbc0 * t_precursor_lifespan / (mtt_rbc + t_precursor_lifespan)

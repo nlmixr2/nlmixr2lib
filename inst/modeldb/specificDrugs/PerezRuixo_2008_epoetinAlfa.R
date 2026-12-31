@@ -153,8 +153,6 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lret0", "ltr")
-
   ini({
     # =================================================================
     # PK STRUCTURAL PARAMETERS
@@ -216,8 +214,8 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # Np = NR = 10 age compartments and M = 5 signal-transduction
     # transit compartments are fixed structural choices (Methods).
     # =================================================================
-    lret0 <- log(1.24);   label("Baseline reticulocyte percentage RET0; % reticulocytes (%)")        # Table II Model D, Original dataset
-    ltr   <- log(62.2);   label("Mean lifespan of circulating reticulocytes TR (h)")              # Table II Model D, Original dataset
+    lrbase_reticulocyte <- log(1.24);   label("Baseline reticulocyte percentage RET0; % reticulocytes (%)")        # Table II Model D, Original dataset
+    lmtt_reticulocyte   <- log(62.2);   label("Mean lifespan of circulating reticulocytes TR (h)")              # Table II Model D, Original dataset
     lt_precursor_lifespan   <- log(118);    label("Mean lifespan of precursor cells Tp (h)")                        # Table II Model D, Original dataset
     lsc50 <- log(7.61);   label("EPO concentration for 50% of max progenitor production SC50 (IU/L)")  # Table II Model D, Original dataset
     lec50 <- log(56.3);   label("EPO concentration for 50% of max signal EC50 (IU/L)")            # Table II Model D, Original dataset
@@ -233,8 +231,8 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # Methods 'The stimulation of kin was described as in model A as
     # well as equations for P1, ..., PNp.').
     # =================================================================
-    etalret0 ~ log(1 + 0.198^2)  # Table II Model D, IIV(RET0) = 19.8%
-    etaltr   ~ log(1 + 0.362^2)  # Table II Model D, IIV(TR)   = 36.2%
+    etalrbase_reticulocyte ~ log(1 + 0.198^2)  # Table II Model D, IIV(RET0) = 19.8%
+    etalmtt_reticulocyte   ~ log(1 + 0.362^2)  # Table II Model D, IIV(TR)   = 36.2%
     etalt_precursor_lifespan   ~ log(1 + 0.274^2)  # Table II Model D, IIV(Tp)   = 27.4%
     etalsc50 ~ log(1 + 1.07^2)  # Table II Model D, IIV(SC50) = 107%
 
@@ -278,8 +276,8 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     emax_f <- exp(lemax_f)
     ed50_f <- exp(led50_f)
 
-    ret0 <- exp(lret0 + etalret0)
-    tr   <- exp(ltr   + etaltr)
+    rbase_reticulocyte <- exp(lrbase_reticulocyte + etalrbase_reticulocyte)
+    mtt_reticulocyte   <- exp(lmtt_reticulocyte   + etalmtt_reticulocyte)
     t_precursor_lifespan   <- exp(lt_precursor_lifespan   + etalt_precursor_lifespan)
     sc50 <- exp(lsc50 + etalsc50)
     ec50 <- exp(lec50)
@@ -305,7 +303,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     # eq 13). At C = BSL, production = kin * BSL / (SC50 + BSL) and the
     # zero-net-flux closure on the reticulocyte chain forces this to
     # equal RET0 / TR.
-    kin <- (ret0 / tr) * (sc50 + bsl) / bsl
+    kin <- (rbase_reticulocyte / mtt_reticulocyte) * (sc50 + bsl) / bsl
 
     # Baseline signal level: the steady-state of the signal-transduction
     # chain at C = BSL (Perez-Ruixo 2008 eq 23 implicit form). All five
@@ -315,7 +313,7 @@ PerezRuixo_2008_epoetinAlfa <- function() {
 
     # Per-compartment first-order transfer rates.
     k_p      <- np / t_precursor_lifespan           # precursor age transfer (h^-1)
-    k_r      <- nr / tr           # baseline reticulocyte age transfer (h^-1)
+    k_r      <- nr / mtt_reticulocyte           # baseline reticulocyte age transfer (h^-1)
     rate_sig <- 1 / mtt_signal_transit           # signal transit rate (h^-1)
 
     # ---------------------------------------------------------------
@@ -446,27 +444,27 @@ PerezRuixo_2008_epoetinAlfa <- function() {
     transit4(0) <- sig0
     transit5(0) <- sig0
 
-    precursor1(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
-    precursor2(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
-    precursor3(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
-    precursor4(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
-    precursor5(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
-    precursor6(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
-    precursor7(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
-    precursor8(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
-    precursor9(0)  <- (t_precursor_lifespan / np) * (ret0 / tr)
-    precursor10(0) <- (t_precursor_lifespan / np) * (ret0 / tr)
+    precursor1(0)  <- (t_precursor_lifespan / np) * (rbase_reticulocyte / mtt_reticulocyte)
+    precursor2(0)  <- (t_precursor_lifespan / np) * (rbase_reticulocyte / mtt_reticulocyte)
+    precursor3(0)  <- (t_precursor_lifespan / np) * (rbase_reticulocyte / mtt_reticulocyte)
+    precursor4(0)  <- (t_precursor_lifespan / np) * (rbase_reticulocyte / mtt_reticulocyte)
+    precursor5(0)  <- (t_precursor_lifespan / np) * (rbase_reticulocyte / mtt_reticulocyte)
+    precursor6(0)  <- (t_precursor_lifespan / np) * (rbase_reticulocyte / mtt_reticulocyte)
+    precursor7(0)  <- (t_precursor_lifespan / np) * (rbase_reticulocyte / mtt_reticulocyte)
+    precursor8(0)  <- (t_precursor_lifespan / np) * (rbase_reticulocyte / mtt_reticulocyte)
+    precursor9(0)  <- (t_precursor_lifespan / np) * (rbase_reticulocyte / mtt_reticulocyte)
+    precursor10(0) <- (t_precursor_lifespan / np) * (rbase_reticulocyte / mtt_reticulocyte)
 
-    retic1(0)  <- ret0 / nr
-    retic2(0)  <- ret0 / nr
-    retic3(0)  <- ret0 / nr
-    retic4(0)  <- ret0 / nr
-    retic5(0)  <- ret0 / nr
-    retic6(0)  <- ret0 / nr
-    retic7(0)  <- ret0 / nr
-    retic8(0)  <- ret0 / nr
-    retic9(0)  <- ret0 / nr
-    retic10(0) <- ret0 / nr
+    retic1(0)  <- rbase_reticulocyte / nr
+    retic2(0)  <- rbase_reticulocyte / nr
+    retic3(0)  <- rbase_reticulocyte / nr
+    retic4(0)  <- rbase_reticulocyte / nr
+    retic5(0)  <- rbase_reticulocyte / nr
+    retic6(0)  <- rbase_reticulocyte / nr
+    retic7(0)  <- rbase_reticulocyte / nr
+    retic8(0)  <- rbase_reticulocyte / nr
+    retic9(0)  <- rbase_reticulocyte / nr
+    retic10(0) <- rbase_reticulocyte / nr
 
     # ---------------------------------------------------------------
     # 10. Per-output residual error.

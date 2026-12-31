@@ -37,7 +37,15 @@ Boger_2018_inhaled_pbpk <- function() {
   # dose between case studies (Table 1).
   covariateData <- list()
 
-  paper_specific_parameters <- c("density_particle", "vdiff", "vrr", "rmu", "rsd", "mccvel", "vrapid", "vslow")
+  paper_specific_parameters <- c(
+    "vdiff",
+    "ratio_stagnant_layer_radius",
+    "mean_radius_particle",
+    "sd_radius_particle",
+    "mccvel",
+    "vrapid",
+    "vslow"
+  )
 
   compartmentData <- list(
     a_spleen = list(analyte = "generic neutral small molecule", units = "nmol", specimen = "tissue", verified = TRUE),
@@ -2387,9 +2395,9 @@ Boger_2018_inhaled_pbpk <- function() {
     peff <- fixed(0.01510974984); label("Effective airway permeability (dm/h)")                  # Table 2 P_app = 1.5e-6 cm/s, converted per Sjogren 2013 (Appendix S2 +drug/CalcPeffFromPapp.m)
     vdiff <- fixed(0.0003054532316); label("Aqueous diffusion coefficient (dm^2/h)")               # Table 2, v_diff = 8.5e-6 cm^2/s (Stokes-Einstein, MW 250)
     density_particle <- fixed(4000000000); label("Particle density (nmol/dm^3)")                          # Table 2, rho = 1 g/cm^3 and MW = 250 g/mol
-    vrr <- fixed(1); label("Stagnant-layer thickness relative to particle radius (unitless)")    # Appendix S2 +drug/loadData.m (data.dr = 1)
-    rmu <- fixed(1.5e-05); label("Mean particle radius (dm)")                              # Case study 1/3 wide PSD: d ~ N(3, 0.6) um, so r ~ N(1.5, 0.3) um
-    rsd <- fixed(3e-06); label("SD of particle radius (dm)")                             # Case study 1/3 wide PSD (Results, case study 2 definition)
+    ratio_stagnant_layer_radius <- fixed(1); label("Stagnant-layer thickness relative to particle radius (unitless)")    # Appendix S2 +drug/loadData.m (data.dr = 1)
+    mean_radius_particle <- fixed(1.5e-05); label("Mean particle radius (dm)")                              # Case study 1/3 wide PSD: d ~ N(3, 0.6) um, so r ~ N(1.5, 0.3) um
+    sd_radius_particle <- fixed(3e-06); label("SD of particle radius (dm)")                             # Case study 1/3 wide PSD (Results, case study 2 definition)
     mccvel <- fixed(2.16); label("Mucociliary clearance velocity at the trachea (dm/h)") # Eq. 2, alpha_0 = 3.6 mm/minute (Yeates 1975)
 
     # ------- tissue-to-plasma partition coefficients (Table 2) -------
@@ -2430,21 +2438,21 @@ Boger_2018_inhaled_pbpk <- function() {
     kplung <- kpu_lung * fu
     # Nernst-Brunner shrinkage rate in squared radius (Eq. 10):
     # dz/dt = -2 * vdiff / (dens * vrr) * (cs - fuelf * C_elf).
-    kdiss <- 2 * vdiff / (density_particle * vrr)
+    kdiss <- 2 * vdiff / (density_particle * ratio_stagnant_layer_radius)
     # Particle-mass coefficient of Eq. S1: mass per unit depth =
     # pmc * sum_j pmass_j.
     pmc <- density_particle * 2 / 3 * pi
 
     # ---- particle size classes: K equal-width radius bins ----
-    hr <- 7 * rsd / 8
-    rba <- rmu + ( -3.5) * hr; hza <- 2 * rba * hr
-    rbb <- rmu + ( -2.5) * hr; hzb <- 2 * rbb * hr
-    rbc <- rmu + ( -1.5) * hr; hzc <- 2 * rbc * hr
-    rbd <- rmu + ( -0.5) * hr; hzd <- 2 * rbd * hr
-    rbe <- rmu + (  0.5) * hr; hze <- 2 * rbe * hr
-    rbf <- rmu + (  1.5) * hr; hzf <- 2 * rbf * hr
-    rbg <- rmu + (  2.5) * hr; hzg <- 2 * rbg * hr
-    rbh <- rmu + (  3.5) * hr; hzh <- 2 * rbh * hr
+    hr <- 7 * sd_radius_particle / 8
+    rba <- mean_radius_particle + ( -3.5) * hr; hza <- 2 * rba * hr
+    rbb <- mean_radius_particle + ( -2.5) * hr; hzb <- 2 * rbb * hr
+    rbc <- mean_radius_particle + ( -1.5) * hr; hzc <- 2 * rbc * hr
+    rbd <- mean_radius_particle + ( -0.5) * hr; hzd <- 2 * rbd * hr
+    rbe <- mean_radius_particle + (  0.5) * hr; hze <- 2 * rbe * hr
+    rbf <- mean_radius_particle + (  1.5) * hr; hzf <- 2 * rbf * hr
+    rbg <- mean_radius_particle + (  2.5) * hr; hzg <- 2 * rbg * hr
+    rbh <- mean_radius_particle + (  3.5) * hr; hzh <- 2 * rbh * hr
 
     # ---- systemic concentrations ----
     cart <- a_arterial / v_arterial

@@ -101,8 +101,7 @@ Marcantonio_2022_infliximab <- function() {
     "s1_conc",
     "lkclear_l1",
     "lkclear_r1",
-    "lkclear_s1",
-    "v"
+    "lkclear_s1"
   )
 
   ini({
@@ -130,7 +129,7 @@ Marcantonio_2022_infliximab <- function() {
     # -------------------------------------------------------------------------
     # System parameters.
     # -------------------------------------------------------------------------
-    v           <- fixed(5);                    label("Central compartment volume of distribution (L)")                                     # Marcantonio 2022 Table 2 Volume; typical mAb Vd (Pearson 1995, Ovacik 2018)
+    vc           <- fixed(5);                    label("Central compartment volume of distribution (L)")                                     # Marcantonio 2022 Table 2 Volume; typical mAb Vd (Pearson 1995, Ovacik 2018)
     kon         <- fixed(0.001 * 86400);        label("Bimolecular association rate constant for all reversible binding (L/nmol/day)")     # Marcantonio 2022 Assess default (kon = 0.001 nM-1 s-1 converted to 1/nM/day)
 
     # Placeholder proportional residual error.
@@ -155,15 +154,15 @@ Marcantonio_2022_infliximab <- function() {
     # -------------------------------------------------------------------------
     # Steady-state initial conditions (identical algebra as adalimumab).
     # -------------------------------------------------------------------------
-    R1_total <- r1_conc * v
-    L1_0     <- l1_conc * v
-    S1_0     <- s1_conc * v
-    L1R1_0   <- (kon * L1_0 * R1_total / v) /
-                  (kon * L1_0 / v + koffL1R1 + kclearR1)
+    R1_total <- r1_conc * vc
+    L1_0     <- l1_conc * vc
+    S1_0     <- s1_conc * vc
+    L1R1_0   <- (kon * L1_0 * R1_total / vc) /
+                  (kon * L1_0 / vc + koffL1R1 + kclearR1)
     R1_0     <- R1_total - L1R1_0
-    ksynth_L1 <- kon * L1_0 * R1_0 / v - koffL1R1 * L1R1_0 + kclearL1 * L1_0
+    ksynth_L1 <- kon * L1_0 * R1_0 / vc - koffL1R1 * L1R1_0 + kclearL1 * L1_0
     kshed_R1  <- kclearS1 * S1_0 / R1_0
-    ksynth_R1 <- kon * L1_0 * R1_0 / v - koffL1R1 * L1R1_0 +
+    ksynth_R1 <- kon * L1_0 * R1_0 / vc - koffL1R1 * L1R1_0 +
                    kclearR1 * R1_0 + kshed_R1 * R1_0
 
     # -------------------------------------------------------------------------
@@ -174,32 +173,32 @@ Marcantonio_2022_infliximab <- function() {
 
     d/dt(Ab_00) <-  ka * depot -
                     kclearAb * Ab_00 -
-                    kon2Ab * L1 * Ab_00 / v + koffAb * Ab_0L -
-                    kon1Ab * L1 * Ab_00 / v + koffAb * Ab_L0
+                    kon2Ab * L1 * Ab_00 / vc + koffAb * Ab_0L -
+                    kon1Ab * L1 * Ab_00 / vc + koffAb * Ab_L0
 
-    d/dt(Ab_0L) <-  kon2Ab * L1 * Ab_00 / v - koffAb * Ab_0L -
+    d/dt(Ab_0L) <-  kon2Ab * L1 * Ab_00 / vc - koffAb * Ab_0L -
                     kclearAb * Ab_0L -
-                    kon1Ab * L1 * Ab_0L / v + koffAb * Ab_LL
+                    kon1Ab * L1 * Ab_0L / vc + koffAb * Ab_LL
 
-    d/dt(Ab_L0) <-  kon1Ab * L1 * Ab_00 / v - koffAb * Ab_L0 -
+    d/dt(Ab_L0) <-  kon1Ab * L1 * Ab_00 / vc - koffAb * Ab_L0 -
                     kclearAb * Ab_L0 -
-                    kon2Ab * L1 * Ab_L0 / v + koffAb * Ab_LL
+                    kon2Ab * L1 * Ab_L0 / vc + koffAb * Ab_LL
 
-    d/dt(Ab_LL) <-  kon1Ab * L1 * Ab_0L / v - koffAb * Ab_LL +
-                    kon2Ab * L1 * Ab_L0 / v - koffAb * Ab_LL -
+    d/dt(Ab_LL) <-  kon1Ab * L1 * Ab_0L / vc - koffAb * Ab_LL +
+                    kon2Ab * L1 * Ab_L0 / vc - koffAb * Ab_LL -
                     kclearAb * Ab_LL
 
     d/dt(L1)   <-  ksynth_L1 - kclearL1 * L1 -
-                    kon * L1 * R1 / v + koffL1R1 * L1R1 -
-                    kon2Ab * L1 * Ab_00 / v + koffAb * Ab_0L -
-                    kon1Ab * L1 * Ab_00 / v + koffAb * Ab_L0 -
-                    kon1Ab * L1 * Ab_0L / v + koffAb * Ab_LL -
-                    kon2Ab * L1 * Ab_L0 / v + koffAb * Ab_LL
+                    kon * L1 * R1 / vc + koffL1R1 * L1R1 -
+                    kon2Ab * L1 * Ab_00 / vc + koffAb * Ab_0L -
+                    kon1Ab * L1 * Ab_00 / vc + koffAb * Ab_L0 -
+                    kon1Ab * L1 * Ab_0L / vc + koffAb * Ab_LL -
+                    kon2Ab * L1 * Ab_L0 / vc + koffAb * Ab_LL
 
     d/dt(R1)   <-  ksynth_R1 - kclearR1 * R1 - kshed_R1 * R1 -
-                    kon * L1 * R1 / v + koffL1R1 * L1R1
+                    kon * L1 * R1 / vc + koffL1R1 * L1R1
 
-    d/dt(L1R1) <-  kon * L1 * R1 / v - koffL1R1 * L1R1 -
+    d/dt(L1R1) <-  kon * L1 * R1 / vc - koffL1R1 * L1R1 -
                     kclearL1R1 * L1R1
 
     d/dt(S1)   <-  kshed_R1 * R1 - kclearS1 * S1
@@ -209,7 +208,7 @@ Marcantonio_2022_infliximab <- function() {
     L1R1(0) <- L1R1_0
     S1(0)   <- S1_0
 
-    Cc <- Ab_00 / v
+    Cc <- Ab_00 / vc
     Cc ~ prop(propSd)
   })
 }

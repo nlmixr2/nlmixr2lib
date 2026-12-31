@@ -11,5 +11,9 @@ former_names:
   now: ltumor0
   models: 1
   step: one-meaning
+- name: tb0
+  now: tumor0
+  models: 2
+  step: short-names
 gloss: canonical initial tumour-cell count or concentration
 section: Paper-named mechanistic parameters

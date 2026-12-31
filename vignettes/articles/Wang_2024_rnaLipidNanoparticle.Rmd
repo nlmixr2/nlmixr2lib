@@ -99,7 +99,7 @@ free ionizable lipid (Eq. 5), and the free lipid is hydrolysed by esterase
 
 The cellular model (paper Figure 3, right panel) is a linear trafficking chain:
 early endosome to late endosome to lysosome, with the late endosome additionally
-egressing material out of the cell (`keg`) and undergoing an endosomal-escape
+egressing material out of the cell (`k_le_medium`) and undergoing an endosomal-escape
 event (`krel`) that sends a fraction `frel` of its siRNA into the cytoplasm and
 the remainder, plus all the lipid, into an autophagosome that matures into an
 autolysosome.
@@ -139,7 +139,7 @@ the published figure panels.
 | human | `lp_liver`, `lp_other`, `lkin` | 5.7e-4, 3.6e-5, 10.8241 | Figure 7 |
 | human | `p_spleen`, `kel_other` switched off | 0 | Section 3.1.4 |
 | cell | trafficking chain `dM/dt` | n/a | Eqs. (10)-(17); Supporting Information section 4.2 |
-| cell | `lkee_le`, `lkle_ly`, `lkeg` | 3.3820, 0.2094, 0.5222 | Figure 8C, "Reduced model" column |
+| cell | `lkee_le`, `lkle_ly`, `lk_le_medium` | 3.3820, 0.2094, 0.5222 | Figure 8C, "Reduced model" column |
 | cell | `lkrel_c12200`, `lkrel_mc3`, `lkrel_l319` | 0.0080, 0.0058, 0.0157 | Figures 8C and 9D |
 | cell | `frel` | 0.5 | Figure 9D; section 3.2.2 |
 | cell | `kAP_AL = kLE_LY` | n/a | Section 2.2.2 |
@@ -694,7 +694,7 @@ must all agree.
 * probability that internalised siRNA undergoes a release event = `krel / (krel + kLE_LY + keg)`
 
 ```{r cell-closed-form}
-kle_ly <- 0.2094; keg <- 0.5222; frel_v <- 0.5
+kle_ly <- 0.2094; k_le_medium <- 0.5222; frel_v <- 0.5
 krels  <- c(`C12-200` = 0.0080, MC3 = 0.0058, L319 = 0.0157)
 
 cell_final <- cell_sim |>
@@ -707,7 +707,7 @@ cell_check <- cell_final |>
     krel = krels[lipid],
     cf_release = krel / (krel + kle_ly),
     cf_cyto    = frel_v * krel / (krel + kle_ly),
-    cf_prob    = krel / (krel + kle_ly + keg)
+    cf_prob    = krel / (krel + kle_ly + k_le_medium)
   ) |>
   dplyr::select(lipid,
                 sim_release = fracReleaseEvent, cf_release,
@@ -829,7 +829,7 @@ model, so it is recorded here rather than packaged.
   the tabulated whole-organ volume exactly.
 * **Complex cellular model not packaged.** Figure 3 also defines a "complex"
   cellular structure that models LNP disassembly explicitly, fitted only to
-  C12-200 (`k_disassembly_lnp` 0.4462 1/h, `keg` 33.6746 1/h; Figure 8C). Two things stop it
+  C12-200 (`k_disassembly_lnp` 0.4462 1/h, `k_le_medium` 33.6746 1/h; Figure 8C). Two things stop it
   from being reproducible: its re-association rate `kass` has no reported value
   (Figure 3 draws the disassembly arrow as unidirectional, implying zero, but
   the paper never says so), and C12-200's cytoplasmic-delivery fraction `frel`

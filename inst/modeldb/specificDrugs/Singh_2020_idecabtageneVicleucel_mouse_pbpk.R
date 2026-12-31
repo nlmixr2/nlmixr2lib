@@ -41,7 +41,15 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
   # model lumps); its extravascular space uses the registered is_gut form.
   # Same choice as Tsai_2022_cart_liver_tumor_mouse.R.
   paper_specific_compartments <- c("vp_gut")
-  paper_specific_parameters <- c("l_lymph", "vi_gi", "vi_other", "tumor_cell_density", "gam_kill", "gam_exp")
+  paper_specific_parameters <- c(
+    "l_lymph",
+    "vi_gi",
+    "vi_other",
+    "tumor_cell_density",
+    "gam_kill",
+    "gam_exp",
+    "k_transmigration_gut"
+  )
 
   units <- list(
     time = "h",
@@ -206,7 +214,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("Vascular-to-extravascular transmigration rate, other tissues; J_Others (1/h)") # Table 2 JCAR-T Others = 86.8 (Fixed), from Khot 2019
     j_brain <- fixed(1.4)
     label("Vascular-to-extravascular transmigration rate, brain; J_Brain (1/h)") # Table 2 JCAR-T Brain = 1.4 (Fixed), from Khot 2019
-    j_gi <- fixed(9.05)
+    k_transmigration_gut <- fixed(9.05)
     label("Vascular-to-extravascular transmigration rate, GI tract; J_GI (1/h)") # Table 2 JCAR-T GI = 9.05 (Fixed), from Khot 2019
     lkel <- fixed(log(0.0288))
     label("First-order CAR T-cell elimination rate from the liver extravascular space; Kel_Liver (1/h)") # code Kdep_Liver = 0.0288; Table 2 KelLiver = 0.029 (15.1%) is the rounded value
@@ -283,8 +291,8 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     d/dt(is_brain) <- (j_brain * vp_brain * v_brain_vascular - q_lymph_brain * is_brain) / v_brain_extravascular
     d/dt(vp_other) <- (q_other * vp_lung - j_other * vp_other * v_other_vascular - (q_other - q_lymph_other) * vp_other) / v_other_vascular
     d/dt(is_other) <- (j_other * vp_other * v_other_vascular - q_lymph_other * is_other) / vi_other
-    d/dt(vp_gut) <- (q_gut * vp_lung - j_gi * vp_gut * v_gut_vascular - (q_gut - q_lymph_gut) * vp_gut) / v_gut_vascular
-    d/dt(is_gut) <- (j_gi * vp_gut * v_gut_vascular - q_lymph_gut * is_gut) / vi_gi
+    d/dt(vp_gut) <- (q_gut * vp_lung - k_transmigration_gut * vp_gut * v_gut_vascular - (q_gut - q_lymph_gut) * vp_gut) / v_gut_vascular
+    d/dt(is_gut) <- (k_transmigration_gut * vp_gut * v_gut_vascular - q_lymph_gut * is_gut) / vi_gi
     d/dt(vp_liver) <- (q_liver * vp_lung - j_liver * vp_liver * v_liver_vascular -
       (q_gut - q_lymph_gut + q_spleen - q_lymph_spleen + q_liver - q_lymph_liver) * vp_liver +
       (q_gut - q_lymph_gut) * vp_gut + (q_spleen - q_lymph_spleen) * vp_spleen) / v_liver_vascular

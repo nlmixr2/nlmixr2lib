@@ -38,8 +38,6 @@ Henin_2012_diclofenac <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("sig")
-
   compartmentData <- list(
     depot = list(analyte = "diclofenac", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "diclofenac", units = "mg", specimen = "plasma", verified = FALSE),
@@ -127,7 +125,7 @@ Henin_2012_diclofenac <- function() {
     # reported in the paper; SIG = 20 is used to give a sharp transition
     # between GI regions (see vignette Errata).
     # ------------------------------------------------------------------
-    sig         <- fixed(20)  ; label("STEP function sigmoidicity SIG; not reported (unitless)")             # Paper Eq 1; SIG value not reported (see vignette Errata)
+    slope_step_switch         <- fixed(20)  ; label("STEP function sigmoidicity SIG; not reported (unitless)")             # Paper Eq 1; SIG value not reported (see vignette Errata)
 
     # ------------------------------------------------------------------
     # Combined additive + proportional residual error (Table III).
@@ -180,9 +178,9 @@ Henin_2012_diclofenac <- function() {
     # transit is a single event (IP_APSI); IP_FA is not used because
     # no drug is released in the stomach.
     # ------------------------------------------------------------------
-    s_apsi      <- expit(sig * (t - IP_APSI))
-    s_psidsi    <- expit(sig * (t - IP_PSI_DSI))
-    s_dsic      <- expit(sig * (t - IP_DSI_C))
+    s_apsi      <- expit(slope_step_switch * (t - IP_APSI))
+    s_psidsi    <- expit(slope_step_switch * (t - IP_PSI_DSI))
+    s_dsic      <- expit(slope_step_switch * (t - IP_DSI_C))
 
     pos_stomach <- 1 - s_apsi
     pos_psi     <- s_apsi - s_psidsi

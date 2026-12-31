@@ -101,8 +101,6 @@ Hasegawa_2018_denosumab_qsp <- function() {
   paper_specific_parameters <- c(
     "ob_fast0",
     "ob_slow0",
-    "oc0",
-    "rob0",
     "lumped20",
     "tgfb_act0",
     "rank_rankl0",
@@ -117,8 +115,6 @@ Hasegawa_2018_denosumab_qsp <- function() {
     "ld_lumped2",
     "ld_rankl",
     "lk_lumped2_cmx",
-    "lr_oc",
-    "ld_oc",
     "frho_tgf_oc",
     "gam_tgf_oc",
     "a_cmx_oc",
@@ -167,9 +163,9 @@ Hasegawa_2018_denosumab_qsp <- function() {
     label("Initial fast-osteoblast amount FOB(t0) (not stated)") # Eq 19 FOB(t0) = 0.0040; nonlinear_lumped.mod IC1
     ob_slow0 <- fixed(0.0010)
     label("Initial slow-osteoblast amount SOB(t0) (not stated)") # Eq 20 SOB(t0) = 0.0010; nonlinear_lumped.mod IC2
-    oc0 <- fixed(0.0012)
+    rbase_oc <- fixed(0.0012)
     label("Initial osteoclast amount OC(t0) (not stated)") # Eq 16 OC(t0) = 0.0012; nonlinear_lumped.mod IC3
-    rob0 <- fixed(0.0010)
+    rbase_rob <- fixed(0.0010)
     label("Initial responding-osteoblast amount ROB(t0) (not stated)") # Eq 18 ROB(t0) = 0.0010; nonlinear_lumped.mod IC4
     lumped20 <- fixed(1.4001)
     label("Initial RANKL-related lumped state L2(t0) (not stated)") # Eq 14 L2(t0) = 1.4001; nonlinear_lumped.mod IC5
@@ -209,9 +205,9 @@ Hasegawa_2018_denosumab_qsp <- function() {
     label("Rate constant from L2 to CMX, k_L2->CMX (1/h)") # Table 1 k_L2->CMX = 0.0000190; THETA(12) = .000019 FIX
 
     # ---- Osteoclasts (Eq 24) ----
-    lr_oc <- fixed(log(0.00000298))
+    lkprod_oc <- fixed(log(0.00000298))
     label("Production rate of OC, R_OC; amount/h (not stated)") # Table 1 R_OC = 0.00000298; THETA(6) = .00298 FIX (x 1/1000)
-    ld_oc <- log(0.0898)
+    lkdeath_oc <- log(0.0898)
     label("Degradation rate constant of OC, d_OC (1/h)") # Table 1 d_OC after estimation = 0.0898 (5.4% RSE)
     frho_tgf_oc <- fixed(0.878215)
     label("Minimum TGF effect on OC degradation as a fraction of TGF(t0), rho1/TGF(t0) (unitless)") # nonlinear_lumped.mod E0PICOC = 0.878215*PIC0 (Table 1 rho1 = 0.200)
@@ -293,8 +289,8 @@ Hasegawa_2018_denosumab_qsp <- function() {
     d_rankl <- exp(ld_rankl)
     kss_rankl <- exp(lkss_rankl)
     k_lumped2_cmx <- exp(lk_lumped2_cmx)
-    r_oc <- exp(lr_oc)
-    d_oc <- exp(ld_oc)
+    kprod_oc <- exp(lkprod_oc)
+    kdeath_oc <- exp(lkdeath_oc)
     d_tgf <- exp(ld_tgf)
     r_rob <- exp(lr_rob)
     k_rob_ob <- exp(lk_rob_ob)
@@ -304,7 +300,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
 
     # TGF production is tied to the initial TGF/OC ratio (stream K36 = K60*IC6/IC3;
     # Table 1 k_OC->TGF = 5.66).
-    k_oc_tgf <- d_tgf * tgfb_act0 / oc0
+    k_oc_tgf <- d_tgf * tgfb_act0 / rbase_oc
 
     # 3. Hill-function constants, derived exactly as the stream derives them.
     #    TGF effect on ROB production (Eq 26): rho3, a3 = rho3 + emax, delta3.
@@ -339,7 +335,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
 
     d/dt(ob_fast) <- k_rob_ob * (1 - f_sob) * rob - d_fob * ob_fast # Eq 27
     d/dt(ob_slow) <- k_rob_ob * f_sob * rob - d_sob * ob_slow # Eq 28
-    d/dt(oc) <- r_oc - d_oc * eff_tgf_oc * eff_cmx_oc * oc # Eq 24
+    d/dt(oc) <- kprod_oc - kdeath_oc * eff_tgf_oc * eff_cmx_oc * oc # Eq 24
     d/dt(rob) <- r_rob * eff_tgf_rob - k_rob_ob * rob # Eq 26
     d/dt(lumped2) <- r_lumped2 + k_ob_rankl * (ob_fast + ob_slow) + k_cmx_l * rank_rankl -
       (d_lumped2 + drug_rankl / 3) * lumped2 # Eq 22
@@ -350,13 +346,13 @@ Hasegawa_2018_denosumab_qsp <- function() {
 
     # Eq 4 with R_in = k_out * 100 (stream RIN_BMD and K_BMD).
     d/dt(BMD_LS) <- kout * 100 * ((ob_fast + ob_slow) / (ob_fast0 + ob_slow0))^gam_ob_bmd -
-      kout * (oc / oc0)^gam_oc_bmd * BMD_LS
+      kout * (oc / rbase_oc)^gam_oc_bmd * BMD_LS
 
     target_total(0) <- rbase_target
     ob_fast(0) <- ob_fast0
     ob_slow(0) <- ob_slow0
-    oc(0) <- oc0
-    rob(0) <- rob0
+    oc(0) <- rbase_oc
+    rob(0) <- rbase_rob
     lumped2(0) <- lumped20
     tgfb_act(0) <- tgfb_act0
     rank_rankl(0) <- rank_rankl0

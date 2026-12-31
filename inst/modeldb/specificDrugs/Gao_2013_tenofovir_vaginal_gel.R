@@ -29,13 +29,12 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
   vignette <- "Gao_2013_tenofovir_vaginal_gel"
 
   paper_specific_parameters <- c(
-    "DE",
-    "DG",
-    "DS",
-    "hE",
-    "hG",
-    "hS",
-    "kL",
+    "diffusivity_epithelium",
+    "diffusivity_gel",
+    "diffusivity_stroma",
+    "thickness_epithelium",
+    "thickness_gel_half_layer",
+    "thickness_stroma",
     "sa_mucosa",
     "k_gel_dilution",
     "k_stroma_central",
@@ -106,30 +105,30 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
 
   ini({
     sa_mucosa <- fixed(100); label("Mucosal cross-sectional / net surface area (cm^2)") # Methods 'a net surface area of 100 cm2' [35,36]
-    hG <- fixed(0.04); label("Gel half-layer thickness (cm)") # Table 1 hG = 0.04 cm; 400 um half-gel, symmetric about the centreline (4 mL over 100 cm2)
-    hE <- fixed(0.02); label("Epithelium thickness (cm)") # Table 1 hE = 0.02 cm (200 um)
-    hS <- fixed(0.28); label("Stroma thickness (cm)") # Table 1 hS = 0.28 cm (2800 um)
-    DG <- fixed(6e-6); label("Gel diffusion coefficient (cm^2/s)") # Table 1 DG = 6e-6 cm2/s
-    DE <- fixed(5e-8); label("Epithelium diffusion coefficient (cm^2/s)") # Table 1 DE = 5e-8 cm2/s
-    DS <- fixed(5e-8); label("Stroma diffusion coefficient (cm^2/s)") # Table 1 DS = 5e-8 cm2/s
+    thickness_gel_half_layer <- fixed(0.04); label("Gel half-layer thickness (cm)") # Table 1 hG = 0.04 cm; 400 um half-gel, symmetric about the centreline (4 mL over 100 cm2)
+    thickness_epithelium <- fixed(0.02); label("Epithelium thickness (cm)") # Table 1 hE = 0.02 cm (200 um)
+    thickness_stroma <- fixed(0.28); label("Stroma thickness (cm)") # Table 1 hS = 0.28 cm (2800 um)
+    diffusivity_gel <- fixed(6e-6); label("Gel diffusion coefficient (cm^2/s)") # Table 1 DG = 6e-6 cm2/s
+    diffusivity_epithelium <- fixed(5e-8); label("Epithelium diffusion coefficient (cm^2/s)") # Table 1 DE = 5e-8 cm2/s
+    diffusivity_stroma <- fixed(5e-8); label("Stroma diffusion coefficient (cm^2/s)") # Table 1 DS = 5e-8 cm2/s
     k_gel_dilution <- fixed(0.551); label("Gel dilution/leakage loss rate (1/h)") # Table 1 kD = 0.551 1/hr (fitted, Nelder-Mead to Schwartz 2011 PK)
     k_stroma_central <- fixed(0.122); label("Stroma-to-blood/lymphatic transfer rate (1/h)") # Table 1 kB = 0.122 1/hr (fitted)
-    kL <- fixed(1.19); label("Blood first-order loss rate (1/h)") # Table 1 kL = 1.19 1/hr (fitted)
+    kel <- fixed(1.19); label("Blood first-order loss rate (1/h)") # Table 1 kL = 1.19 1/hr (fitted)
     conc_gel_loaded <- fixed(1e7); label("Loaded gel concentration (ng/mL)") # Table 1 C0 = 1e7 ng/mL (1% gel = 10 mg/mL; table image shows 10^7, trimmed text mangled the exponent to '107')
     vc <- fixed(75); label("Blood compartment volume of distribution (L)") # Table 1 VB = 75 L [17]
   })
 
   model({
     # Diffusion coefficients cm^2/s -> cm^2/hr (time unit of the model is hours)
-    DGh <- DG * 3600
-    DEh <- DE * 3600
-    DSh <- DS * 3600
+    DGh <- diffusivity_gel * 3600
+    DEh <- diffusivity_epithelium * 3600
+    DSh <- diffusivity_stroma * 3600
     # Method-of-lines mesh: nG=5 gel, nE=5 epithelium, nS=25 stroma
     # equal-width cells within each layer. dx recomputed from the thickness
     # parameters so hE can be varied (Table 3) without re-meshing.
-    dxG <- hG / 5
-    dxE <- hE / 5
-    dxS <- hS / 25
+    dxG <- thickness_gel_half_layer / 5
+    dxE <- thickness_epithelium / 5
+    dxS <- thickness_stroma / 25
     # Cell volumes (cm^3 = mL): cross-sectional area A times cell width.
     vG <- sa_mucosa * dxG
     vE <- sa_mucosa * dxE
@@ -264,24 +263,24 @@ Gao_2013_tenofovir_vaginal_gel <- function() {
     d/dt(stroma_slab24) <- Js23 - Js24 - k_stroma_central * stroma_slab24
     d/dt(stroma_slab25) <- Js24 - k_stroma_central * stroma_slab25
     # Blood plasma (Eq. 3a): input from stroma, first-order loss kL.
-    d/dt(central) <- MdotSB - kL * central
+    d/dt(central) <- MdotSB - kel * central
     
     # Depth-averaged (volume-averaged) concentrations per compartment (ng/mL).
-    Cgel <- (gel_slab1 + gel_slab2 + gel_slab3 + gel_slab4 + gel_slab5) / (sa_mucosa * hG)
-    Cepi <- (epithelium_slab1 + epithelium_slab2 + epithelium_slab3 + epithelium_slab4 + epithelium_slab5) / (sa_mucosa * hE)
-    Cstroma <- (stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25) / (sa_mucosa * hS)
+    Cgel <- (gel_slab1 + gel_slab2 + gel_slab3 + gel_slab4 + gel_slab5) / (sa_mucosa * thickness_gel_half_layer)
+    Cepi <- (epithelium_slab1 + epithelium_slab2 + epithelium_slab3 + epithelium_slab4 + epithelium_slab5) / (sa_mucosa * thickness_epithelium)
+    Cstroma <- (stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25) / (sa_mucosa * thickness_stroma)
     # Simulated biopsy = epithelium + full stroma averaged over their combined
     # depth (standard 3 mm punch = 0.02 cm epithelium + 0.28 cm stroma).
-    Cbiopsy <- (epithelium_slab1 + epithelium_slab2 + epithelium_slab3 + epithelium_slab4 + epithelium_slab5 + stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25) / (sa_mucosa * (hE + hS))
+    Cbiopsy <- (epithelium_slab1 + epithelium_slab2 + epithelium_slab3 + epithelium_slab4 + epithelium_slab5 + stroma_slab1 + stroma_slab2 + stroma_slab3 + stroma_slab4 + stroma_slab5 + stroma_slab6 + stroma_slab7 + stroma_slab8 + stroma_slab9 + stroma_slab10 + stroma_slab11 + stroma_slab12 + stroma_slab13 + stroma_slab14 + stroma_slab15 + stroma_slab16 + stroma_slab17 + stroma_slab18 + stroma_slab19 + stroma_slab20 + stroma_slab21 + stroma_slab22 + stroma_slab23 + stroma_slab24 + stroma_slab25) / (sa_mucosa * (thickness_epithelium + thickness_stroma))
     # Plasma concentration (ng/mL): blood amount / VB, VB in L -> mL.
     Cc <- central / (vc * 1000)
     
     # Initial condition: the gel is loaded uniformly at C0 (Eq. 2e); the
     # epithelium, stroma and blood start drug-free (Eq. 2f, 2g).
-    gel_slab1(0) <- conc_gel_loaded * sa_mucosa * hG / 5
-    gel_slab2(0) <- conc_gel_loaded * sa_mucosa * hG / 5
-    gel_slab3(0) <- conc_gel_loaded * sa_mucosa * hG / 5
-    gel_slab4(0) <- conc_gel_loaded * sa_mucosa * hG / 5
-    gel_slab5(0) <- conc_gel_loaded * sa_mucosa * hG / 5
+    gel_slab1(0) <- conc_gel_loaded * sa_mucosa * thickness_gel_half_layer / 5
+    gel_slab2(0) <- conc_gel_loaded * sa_mucosa * thickness_gel_half_layer / 5
+    gel_slab3(0) <- conc_gel_loaded * sa_mucosa * thickness_gel_half_layer / 5
+    gel_slab4(0) <- conc_gel_loaded * sa_mucosa * thickness_gel_half_layer / 5
+    gel_slab5(0) <- conc_gel_loaded * sa_mucosa * thickness_gel_half_layer / 5
   })
 }

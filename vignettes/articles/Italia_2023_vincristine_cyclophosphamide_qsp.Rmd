@@ -77,7 +77,7 @@ its printed counterpart.
 | `ltaumax` | log(10) day | Table 1 Tmax = 10 days; code `tau_max` |
 | `cthres` | 0.01 (ng/mL + umol/L) | Supplementary S3.4; code `drug_c_th` |
 | `lcl_vcr`, `lcl_cpm` | log(13.68), log(1.77) L/h/m^2 | Supplementary S3; code `CL_VCR_child`, `CL_CPM_child` |
-| `ltbw` | log(0.58) L/kg | Supplementary S3 (total body water 58% of body weight); code `TBW` |
+| `lv_total_body_water` | log(0.58) L/kg | Supplementary S3 (total body water 58% of body weight); code `TBW` |
 | `mw_cpm` | 261.086 g/mol | code `CPM_molar_mass` |
 | BSA | `sqrt(HT * WT / 3600)` | Supplementary S3 (Mosteller); code `BSA` |
 | Infusion durations | VCR 48 h, CPM 96 h per 336-h cycle | code `h_admin_VCR = 2*24`, `h_admin_CPM = 4*24` (the paper text says 56 h for CPM) |

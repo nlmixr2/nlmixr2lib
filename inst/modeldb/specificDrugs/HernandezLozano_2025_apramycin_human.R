@@ -43,7 +43,6 @@ HernandezLozano_2025_apramycin_human <- function() {
     "bact_d2b"
   )
   paper_specific_parameters <- c(
-    "gam",
     "lkg1ken591",
     "lkg1k_atcc",
     "redukgk_en591",
@@ -220,7 +219,7 @@ HernandezLozano_2025_apramycin_human <- function() {
     lbmaxb <- fixed(log(10^7.07)); label("Log maximum bacterial density in bladder; per organ (CFU)")                           # Table 1: Bmax,b = 7.07 log10 CFU/organ, Fixed
     linocb <- fixed(log(10^5)); label("Log initial bacterial density in bladder; per organ (CFU)")                              # Methods, Prediction of human efficacy: "initial bacterial densities were set to 10^6 and 10^5 per organ for kidneys and bladder, respectively"
 
-    gam <- fixed(1); label("Power on the MIC-normalized drug effect, kidneys and bladder (unitless)")                      # Table 1: gamma = 1, Fixed (kidneys and bladder)
+    pow_drug_effect <- fixed(1); label("Power on the MIC-normalized drug effect, kidneys and bladder (unitless)")                      # Table 1: gamma = 1, Fixed (kidneys and bladder)
 
     # ---- Inter-individual variability (Zhao 2022 Table 2, plasma+urine) --
     # Reported as CV%; converted with omega^2 = log(CV^2 + 1) per the table
@@ -303,8 +302,8 @@ HernandezLozano_2025_apramycin_human <- function() {
 
     # ---- 3. Drug effect, kidney (pH 7.4) ---------------------------------
     cmick <- Cc_unbound / micKidney
-    kdrug1k <- slope_sk * cmick^gam
-    kdrug2k <- slope_rk * cmick^gam
+    kdrug1k <- slope_sk * cmick^pow_drug_effect
+    kdrug2k <- slope_rk * cmick^pow_drug_effect
     kada1to2k <- kadak * cmick
 
     b_kidney_total <- bact_s1k + bact_d1k + bact_s2k + bact_d2k
@@ -313,8 +312,8 @@ HernandezLozano_2025_apramycin_human <- function() {
 
     # ---- 4. Drug effect, bladder (pH 6) ----------------------------------
     cmicb <- Cc_unbound / micBladder
-    kdrug1b <- slope_sb * cmicb^gam
-    kdrug2b <- slope_rb * cmicb^gam
+    kdrug1b <- slope_sb * cmicb^pow_drug_effect
+    kdrug2b <- slope_rb * cmicb^pow_drug_effect
     kada1to2b <- kadab * cmicb
 
     b_bladder_total <- bact_s1b + bact_d1b + bact_s2b + bact_d2b

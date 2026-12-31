@@ -47,7 +47,6 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     "niac_action_nefa"
   )
   paper_specific_parameters <- c(
-    "lsynt",
     "tidle_pump",
     "lkoutr_insulin",
     "lkn_insulin",
@@ -177,7 +176,7 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     lvmax <- log(164); label("Maximal elimination rate Vmax1 (umol/kg/h)") # Table 2: Vmax1 = 164 (RSE 5.1%)
     lkm <- fixed(log(18.9)); label("Michaelis constant Km1 (umol/L)") # Table 2: Km1 = 18.9 (literature)
     lvc <- fixed(log(0.323)); label("Plasma volume of distribution Vp (L/kg)") # Table 2: Vp = 0.323 (literature)
-    lsynt <- fixed(log(0.168)); label("Endogenous NiAc synthesis Synt (umol/kg/h)") # Table 2: Synt = 0.168 (literature)
+    lksyn_nicotinic_acid <- fixed(log(0.168)); label("Endogenous NiAc synthesis Synt (umol/kg/h)") # Table 2: Synt = 0.168 (literature)
 
     # Insulin model (Table 2, obese)
     lrbase_insulin <- log(3.26); label("Baseline insulin I0 (nmol/L)") # Table 2: I0 = 3.26 (RSE 12%)
@@ -209,7 +208,7 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     # so omega^2 = (CV/100)^2.
     etalka ~ 0.643204 # Table 2: BSV ka 80.2%
     etalvmax ~ 0.050176 # Table 2: BSV Vmax1 22.4%
-    etalsynt ~ 0.9025 # Table 2: BSV Synt 95%
+    etalksyn_nicotinic_acid ~ 0.9025 # Table 2: BSV Synt 95%
     etalrbase_insulin ~ 0.010609 # Table 2: BSV I0 10.3%
     etalic50_insulin ~ 3.61 # Table 2: BSV IC50NI 190%
     etalktol_insulin ~ 9.61 # Table 2: BSV ktolI 310%
@@ -230,7 +229,7 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     vmax <- exp(lvmax + etalvmax)
     km <- exp(lkm)
     vc <- exp(lvc)
-    synt <- exp(lsynt + etalsynt)
+    ksyn_nicotinic_acid <- exp(lksyn_nicotinic_acid + etalksyn_nicotinic_acid)
 
     rbase_insulin <- exp(lrbase_insulin + etalrbase_insulin)
     kout_insulin <- exp(lkout_insulin)
@@ -273,10 +272,10 @@ Andersson_2017_nicotinicAcid_obese_rat <- function() {
     Cc <- central / vc
     d/dt(pump) <- -kpump * pump
     d/dt(depot) <- fpump * kpump * pump - ka * depot
-    d/dt(central) <- ka * depot + synt - vmax * Cc / (km + Cc)
+    d/dt(central) <- ka * depot + ksyn_nicotinic_acid - vmax * Cc / (km + Cc)
 
     # Endogenous NiAc steady state: Synt = Vmax1 * C / (Km1 + C)
-    cp0 <- synt * km / (vmax - synt)
+    cp0 <- ksyn_nicotinic_acid * km / (vmax - ksyn_nicotinic_acid)
     central(0) <- cp0 * vc
 
     # Insulin (Eqs. 7-17; obese rats have the dynamic efficacy of Eq. 16)

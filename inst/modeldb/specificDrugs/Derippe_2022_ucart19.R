@@ -75,7 +75,6 @@ Derippe_2022_ucart19 <- function() {
     "k_elim_blood",
     "k_host_t_vs_ucart19",
     "kcmem_low",
-    "kefc",
     "keff_al_host_nk",
     "keff_al_host_t",
     "keff_fc_host_nk",
@@ -209,7 +208,7 @@ Derippe_2022_ucart19 <- function() {
     # ================================================================
     # Lymphodepletion effects (Supplementary Table S1).
     # ================================================================
-    kefc <- fixed(0.5)
+    kel_fludarabine_cyclophosphamide <- fixed(0.5)
     label("First-order elimination rate of the FC K-PD compartment (1/day)") # Table S1 (fixed)
     keff_fc_host_nk <- fixed(2)
     label("Second-order FC elimination factor on host NK, tissue (1/day)") # Table S1 (fixed)
@@ -482,7 +481,7 @@ Derippe_2022_ucart19 <- function() {
     # ---- Lymphodepletion PK ----
     d/dt(AlCentral) <- -AlCentral * (K12 + KE) + AlPeriph * K21
     d/dt(AlPeriph) <- -AlPeriph * K21 + AlCentral * K12
-    d/dt(FC) <- -FC * kefc
+    d/dt(FC) <- -FC * kel_fludarabine_cyclophosphamide
 
     # ---- Host T lymphocytes ----
     d/dt(HostT1TISSUE) <-

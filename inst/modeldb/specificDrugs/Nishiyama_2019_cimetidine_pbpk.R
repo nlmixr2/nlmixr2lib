@@ -95,7 +95,6 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "ratio_pd_ion_union",
-    "qgfr",
     "sa_urine_cd",
     "sa_urine_dt",
     "sa_urine_pt",
@@ -105,7 +104,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     "volt_urine_pt",
     "volt_urine_dt",
     "volt_urine_cd",
-    "pd",
+    "perm_pampa",
     "r_oct2",
     "sa_r_pt",
     "sa_r_dt",
@@ -114,8 +113,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     "volt_vpt",
     "volt_vdt",
     "volt_vcd",
-    "ph_b",
-    "ph_c"
+    "ph_cell"
   )
 
   compartmentData <- list(
@@ -209,7 +207,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     # Kidney -- Table S4. The Vmax values already carry the relative
     # activity factor of Burt 2016, so they are whole-organ maxima.
     # ---------------------------------------------------------------
-    pd <- fixed(7.9e-5)
+    perm_pampa <- fixed(7.9e-5)
     label("Passive permeability from the PAMPA assay (m/h)") # Table S4: Pd 7.9e-5 m/h
     r_oct2 <- fixed(1.32)
     label("OCT2 influx-to-efflux clearance ratio (unitless)") # Table S4: ROCT2,inf/eff 1.32
@@ -257,7 +255,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     # ---------------------------------------------------------------
     q_kidney <- fixed(74.4)
     label("Renal blood flow (L/h)") # Table S3: Qr 74.4 L/h
-    qgfr <- fixed(7.50)
+    gfr <- fixed(7.50)
     label("Glomerular filtration rate (L/h)") # Table S3: QGFR 7.50 L/h
     q_urine <- fixed(0.06)
     label("Urine flow (L/h)") # Table S3: Qurine 0.06 L/h
@@ -287,9 +285,9 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     label("Collecting-duct basolateral membrane potential (mV)") # Table S3: collecting duct vessel -70 mV
     volt_urine_cd <- fixed(-30)
     label("Collecting-duct luminal membrane potential (mV)") # Table S3: collecting duct lumen -30 mV
-    ph_b <- fixed(7.4)
+    ph_blood <- fixed(7.4)
     label("Vascular pH (unitless)") # Table S3: vessel pH 7.4
-    ph_c <- fixed(7.2)
+    ph_cell <- fixed(7.2)
     label("Tubular-cell pH (unitless)") # Table S3: cell pH 7.2
     ph_urine_pt <- fixed(7.0)
     label("Proximal-tubule luminal pH (unitless)") # Table S3: proximal tubule lumen pH 7.0
@@ -314,10 +312,10 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
 
     # --- Henderson-Hasselbalch ionised / unionised fractions at each pH
     #     (Suppl. S2, cimetidine 'Other calculations').
-    fr_ion <- 1 / (1 + 10^(ph_b - pka))
-    fr_union <- fr_ion * 10^(ph_b - pka)
-    fc_ion <- 1 / (1 + 10^(ph_c - pka))
-    fc_union <- fc_ion * 10^(ph_c - pka)
+    fr_ion <- 1 / (1 + 10^(ph_blood - pka))
+    fr_union <- fr_ion * 10^(ph_blood - pka)
+    fc_ion <- 1 / (1 + 10^(ph_cell - pka))
+    fc_union <- fc_ion * 10^(ph_cell - pka)
     f_urine_ion_pt <- 1 / (1 + 10^(ph_urine_pt - pka))
     f_urine_union_pt <- f_urine_ion_pt * 10^(ph_urine_pt - pka)
     f_urine_ion_dt <- 1 / (1 + 10^(ph_urine_dt - pka))
@@ -350,7 +348,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     #     permeability and an ionised permeability lambda times smaller;
     #     each membrane then recombines them at the local pH, with the
     #     ionised component carrying the Goldman potential factor.
-    pd_union <- pd / (fr_ion * ratio_pd_ion_union + fr_union)
+    pd_union <- perm_pampa / (fr_ion * ratio_pd_ion_union + fr_union)
     pd_ion <- pd_union * ratio_pd_ion_union
     ps_r_pt_difinf <- pd_union * sa_r_pt * 1000 * fr_union +
       pd_ion * sa_r_pt * 1000 * nvpt / (envpt - 1) * fr_ion
@@ -391,8 +389,8 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     km_mate <- km_mate_um * mw
     vmax_mate <- vmax_mate_umol * mw
 
-    q_urine1 <- qgfr
-    dqu <- (qgfr - q_urine) / 5
+    q_urine1 <- gfr
+    dqu <- (gfr - q_urine) / 5
     q_urine2 <- q_urine1 - dqu
     q_urine3 <- q_urine2 - dqu
     q_urine4 <- q_urine3 - dqu
@@ -482,7 +480,7 @@ Nishiyama_2019_cimetidine_pbpk <- function() {
     d/dt(a_metab) <- cl_met_h * c_hc
 
     d/dt(glom_b) <- q_kidney * c_blood - qr1 * c_glom_b - fu * q_urine1 * c_glom_b / bpr
-    d/dt(glom_urine) <- qgfr * (fu * c_glom_b / bpr - c_glom_urine)
+    d/dt(glom_urine) <- gfr * (fu * c_glom_b / bpr - c_glom_urine)
 
     d/dt(pt1_b) <- qr1 * c_glom_b + ps_r_pt_difeff / 3 * c_pt1_c - jo2_1 - joat_1 -
       ps_r_pt_difinf / 3 * fu * c_pt1_b / bpr - qr2 * c_pt1_b

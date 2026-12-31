@@ -113,7 +113,7 @@ consolidate all parameters, ODEs, and dimensional checks.
 | `lkp_liver` | `log(4.39074)` | `log(2.74221)` | unitless | Supp 2 (`PL`; Supp 1 Table 2 rounds to 4.4 and 2.7) |
 | `lkp_rapidly_perfused` | `log(4.39074)` | `log(2.74221)` | unitless | Supp 2 (`PR`; Supp 1 Table 2 rounds to 4.4 and 2.7) |
 | `lkp_slowly_perfused` | `log(1.11843)` | `log(0.861839)` | unitless | Supp 2 (`PS`; Supp 1 Table 2 rounds to 1.1 and 0.86) |
-| `s9p` | 87000 | 87000 | mg/kg | Methods (`87 g/kg liver`, Chiu & Ginsberg 2011); Supp 2 (`S9P = 87*1000`) |
+| `s9pgl` | 87000 | 87000 | mg/kg | Methods (`87 g/kg liver`, Chiu & Ginsberg 2011); Supp 2 (`S9P = 87*1000`) |
 | `clint_s9_male` | 175 | 392 | uL/min/mg | Table 2; Supp 2 comments (`male: 175`, `male: 392`) |
 | `clint_s9_female` | 65.52 | 431.6 | uL/min/mg | Supp 2 (`CLintS9 = 65.52`, `431.6`); Table 2 prints E2 as `65.5 +/- 12.3` |
 | `fu` | 0.050 | 0.040 | fraction | Results (RED assay in rat serum: `0.050 +/- 0.005` E2, `0.040 +/- 0.001` BPA) |
@@ -399,7 +399,7 @@ run_sensitivity <- function(ui, mw, dose_mg_kg, compound_label) {
     "kin",          "lktr",                TRUE,
     "PS",           "lkp_slowly_perfused", TRUE,
     "CLint",        "clint_s9_female",     FALSE,
-    "S9P",          "s9p",                 FALSE
+    "S9P",          "s9pgl",                 FALSE
   )
 
   sc_vals <- vapply(seq_len(nrow(param_spec)), function(i) {

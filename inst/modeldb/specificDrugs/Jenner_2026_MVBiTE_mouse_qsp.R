@@ -102,7 +102,6 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     "dbite",
     "ddead",
     "dtcell",
-    "dvir",
     "ebase",
     "k_recruitment_t_cell",
     "tcell0"
@@ -120,7 +119,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     label("Viral infectivity rate (1/day)") # Table 2 (beta in vivo = 25 1/day; in vitro 270.8, S1 Fig)
     km_inf <- fixed(9.04e5)
     label("Infection half-effect (Michaelis-Menten half-saturation) (cells)") # Table 2 (eta = 9.04e5 cells, S1 Fig)
-    dvir <- fixed(23.11)
+    kel_virus <- fixed(23.11)
     label("Virus decay rate (1/day)") # Table 2 (dV = 23.11 1/day, S1 Fig)
     alphav <- fixed(100.56)
     label("Virions produced per infected cell (virions/cell)") # Table 2 (alphaV = 100.56 virions/cell, S1 Fig)
@@ -173,7 +172,7 @@ Jenner_2026_MVBiTE_mouse_qsp <- function() {
     # Eq 2: dead cells / debris (gain from infection and kill, disintegration).
     d/dt(dead) <- infFlux + killFlux - ddead * dead
     # Eq 3: oncolytic virus (produced by infection, decays).
-    d/dt(virus) <- infFlux - dvir * virus
+    d/dt(virus) <- infFlux - kel_virus * virus
     # Eq 4: BiTE (alphaB released per lysing/infected cell, first-order decay).
     d/dt(bite) <- alphab * infFlux - dbite * bite
     # Eq 5: CD3+ effector T cells (recruited by dead-cell debris, decay).

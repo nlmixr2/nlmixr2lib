@@ -90,7 +90,7 @@ collects them for review.
 | `v_rapidly_perfused` | 37.08 / 9.43 mL/kg | Supp Table S2 (ATN liver+lung; MET kidney+lung); deposited `V1` |
 | `v_slowly_perfused` | 897.94 mL/kg | Equation 9 closure; deposited `V2` |
 | `v_kidney` / `v_liver` | 6.16 / 33.81 mL/kg | Supp Table S2; deposited `Vkid` / `Vliver` |
-| `q_co` | 179.91 mL/min/kg | Supp Table S2; deposited `Qco` |
+| `q_cardiac_output` | 179.91 mL/min/kg | Supp Table S2; deposited `Qco` |
 | `q_kidney` / `q_liver` | 29.00 / 75.34 mL/min/kg | Supp Table S2; deposited `Qkid` / `Qliver` |
 | `kp_kidney` / `kp_liver` | 3.0 / 62.25 | Methods 2.2.2 / 2.2.3 (GastroPlus 9.9 predictions) |
 | `bpr_control` | 1.000 / 1.508 | Methods 2.2.3; deposited `Rb_H` |

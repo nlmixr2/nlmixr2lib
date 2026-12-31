@@ -86,28 +86,28 @@ files carry the same code.
 |---|---|---|
 | `lkdeg_dox` (DOX degradation in medium) | log(0.022) 1/h, fixed | Table 1 `k deg` (fix, from Vaidya 2021); Supplement `Kdeg = 0.022` |
 | `pow_doxorubicin_cas9` | 1.68 | Table 1 |
-| `lsc1` | log(0.046e-2) nM^-c1 | Table 1 `Sc1 (10^-2 nM^-1)` 0.046 |
+| `lslope_doxorubicin_cas9` | log(0.046e-2) nM^-c1 | Table 1 `Sc1 (10^-2 nM^-1)` 0.046 |
 | `lkcas9s` | log(0.093e-3) 1/h | Table 1 `k cas9s (10^-3 h^-1)` 0.093 |
-| `lsc2` | log(0.057) nM^-c2 | Table 1 `Sc2` |
+| `lslope_trastuzumab_cas9` | log(0.057) nM^-c2 | Table 1 `Sc2` |
 | `lkcas9` | log(0.083) 1/h | Table 1 |
 | `lkcas3` | log(0.87) 1/h | Table 1 |
 | `pow_trastuzumab_cas9` | 0.99 | Table 1 |
 | `pow_cas9_cas3` | 4.48 | Table 1 |
-| `etalsc1`, `etalsc2` | 0.049^2, 0.99^2 | Table 1 `IIVSc1`, `IIVSc2` (omega as SD) |
+| `etalslope_doxorubicin_cas9`, `etalslope_trastuzumab_cas9` | 0.049^2, 0.99^2 | Table 1 `IIVSc1`, `IIVSc2` (omega as SD) |
 | `propSd_cas92`, `propSd_cas33` | 0.18, 0.43 | Table 1 protein-model `Ba`, `Bb` |
 | `lsmax_cas3` | log(0.23) 1/h | Table 1 `Smaxcas3` |
 | `hill_cas3` | 1.5 | Table 1 |
 | `lsc50_cas3` | log(2.56) | Table 1 `SC50cas3` |
 | `lktr_death` | log(0.023) 1/h | Table 1 `k tr` |
 | `lkgrow` | log(0.035) 1/h | Table 1 `k g` |
-| `lkd2` | log(0.022) 1/nM | Table 1 `kd2` |
-| `etalkd2` | 0.69^2 | Table 1 `IIVkd2` |
+| `lslope_inhibition_doxorubicin` | log(0.022) 1/nM | Table 1 `slope_inhibition_doxorubicin` |
+| `etalslope_inhibition_doxorubicin` | 0.69^2 | Table 1 `IIVkd2` |
 | `propSd_viability` | 0.36 | Table 1 death-model `Ba` |
 | `lks` | log(1) 1/h | Table 1 `k s` |
-| `lkbnp` | log(0.202) 1/h, fixed | Table 1 `k bnp` 0.20 (fix); Supplement `Kbnp = 0.202` |
+| `lkturnover_bnp` | log(0.202) 1/h, fixed | Table 1 `k bnp` 0.20 (fix); Supplement `Kbnp = 0.202` |
 | `lsbnp1`, `lsbnp2` | log(0.086), log(0.005) 1/nM | Table 1 (fixed in the human model) |
 | `propSd_bnp3` (in vitro) | 0.44 | Table 1 BNP-model `B` |
-| `lfsct` | log(0.86) | Table 1 `f Sct` |
+| `lsf_slope_trastuzumab_bnp` | log(0.86) | Table 1 `f Sct` |
 | `propSd_bnp3` (human) | 0.63 | Table 1 human-model `B` |
 | DOX degradation ODE | -- | Eq 1; Supplement `ddt_Cdox` |
 | Caspase-9 ODEs (`cas9s`, `cas91`, `cas92`) | -- | Eqs 2-4; Supplement protein-dynamics code |
@@ -307,7 +307,7 @@ stopifnot(
 ```
 
 The published Figure 3 curves are group-level fits, with empirical-Bayes
-estimates on the DOX growth-inhibition slope `kd2` (omega 0.69) and on the
+estimates on the DOX growth-inhibition slope `slope_inhibition_doxorubicin` (omega 0.69) and on the
 caspase slopes. The typical-value curves above therefore match the control
 panel and the ordering of the panels, not each panel's exact level. For
 example, the typical DOX 25 nM group reaches 12.3 at 96 h, while the

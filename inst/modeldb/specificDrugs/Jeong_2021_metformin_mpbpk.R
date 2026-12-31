@@ -235,7 +235,7 @@ Jeong_2021_metformin_mpbpk <- function() {
     v_blood_dog <- fixed(2520); label("Blood volume VB, dog (mL)") # Supplementary Table S2 Dog VB = 2520 mL
     v_blood_horse <- fixed(39800); label("Blood volume VB, horse (mL)") # Supplementary Table S2 Horse VB = 39800 mL
 
-    q_co <- fixed(5690); label("Cardiac output QCO, human (mL/min)") # Supplementary Table S2 Man QCO = 5690 mL/min
+    q_cardiac_output <- fixed(5690); label("Cardiac output QCO, human (mL/min)") # Supplementary Table S2 Man QCO = 5690 mL/min
     q_co_mouse <- fixed(14.0); label("Cardiac output QCO, mouse (mL/min)") # Supplementary Table S2 Mouse QCO = 14.0 mL/min
     q_co_rat <- fixed(80.0); label("Cardiac output QCO, rat (mL/min)") # Supplementary Table S2 Rat QCO = 80.0 mL/min
     q_co_rabbit <- fixed(395); label("Cardiac output QCO, rabbit (mL/min)") # Supplementary Table S2 Rabbit QCO = 395 mL/min
@@ -280,7 +280,7 @@ Jeong_2021_metformin_mpbpk <- function() {
     qcoMin <-
       isMouse * q_co_mouse + isRat * q_co_rat + isRabbit * q_co_rabbit + isCat * q_co_cat +
       isMonkey * q_co_monkey + isMinipig * q_co_minipig + isDog * q_co_dog +
-      isHorse * q_co_horse + isHuman * q_co
+      isHorse * q_co_horse + isHuman * q_cardiac_output
     clPerKg <-
       isMouse * exp(lcl_mouse) + isRat * exp(lcl_rat) + isRabbit * exp(lcl_rabbit) +
       isCat * exp(lcl_cat) + isMonkey * exp(lcl_monkey) + isMinipig * exp(lcl_minipig) +

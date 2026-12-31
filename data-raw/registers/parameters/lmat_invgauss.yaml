@@ -27,6 +27,15 @@ notes: The unnumbered `_invgauss` suffix marks a SINGLE inverse-Gaussian input, 
   times of TRANSIT-chain absorption models, not of an inverse-Gaussian density. Ratified
   by the maintainers alongside the Ollier 2015 dabigatran extraction (sidecar request-001,
   q2 option A), documenting names already shipped by `Doodnaught_2017_buprenorphine_cat.R`.
+former_names:
+- name: lmt1
+  now: lmat_invgauss_fast
+  models: 2
+  step: short-names
+- name: lmt2
+  now: lmat_invgauss_slow
+  models: 2
+  step: short-names
 gloss: canonical log-transformed mean absorption time and coefficient of variation
   of a single inverse-Gaussian input density
 section: Log-transformed structural PK parameters

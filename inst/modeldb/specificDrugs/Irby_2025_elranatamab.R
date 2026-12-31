@@ -177,10 +177,9 @@ Irby_2025_elranatamab <- function() {
     "logit_tr_crs_nocrs",
     "dos_crs_nocrs",
     "ldos_nocrs_crs",
-    "lmat_nocrs_crs",
     "lmet_nocrs_crs",
     "lmet_crs_nocrs",
-    "logit_crs",
+    "logitprob_crs",
     "logit_tr_nocrs_crs"
   )
 
@@ -234,8 +233,8 @@ Irby_2025_elranatamab <- function() {
 
     # Part 1, incidence (mixture probability), M1 '$MIX'. M2 does not carry
     # these, so Table 2 is the only source of the final values.
-    logit_crs <- -8.82; label("Logit of the probability of any-grade CRS at CMAX = 1 ng/mL (unitless)") # Table 2 PROB = -8.82
-    cov_cmax_logit_crs <- 1.82; label("Change in the CRS-incidence logit per unit natural log of CMAX in ng/mL (unitless)") # Table 2 'Cmax,event on PROB' = 1.82 (OR 6.2)
+    logitprob_crs <- -8.82; label("Logit of the probability of any-grade CRS at CMAX = 1 ng/mL (unitless)") # Table 2 PROB = -8.82
+    cov_cmax_logitprob_crs <- 1.82; label("Change in the CRS-incidence logit per unit natural log of CMAX in ng/mL (unitless)") # Table 2 'Cmax,event on PROB' = 1.82 (OR 6.2)
 
     # No IIV ($OMEGA 0 FIX, M1) and no residual error (Bernoulli mixture /
     # Markov likelihood). The fixed additive SD lets rxode2 attach an error
@@ -246,7 +245,7 @@ Irby_2025_elranatamab <- function() {
   model({
     # Part 1: incidence (M1 '$MIX'; Eq. 1). The 0.0001 offset is in the
     # source code and keeps the log finite at CMAX = 0.
-    logit_crs_i <- logit_crs + cov_cmax_logit_crs * log(CMAX + 0.0001)
+    logit_crs_i <- logitprob_crs + cov_cmax_logitprob_crs * log(CMAX + 0.0001)
     prob_crs <- expit(logit_crs_i)
 
     # Part 2: covariate-adjusted Markov parameters (M1 '$PRED', MIXNUM = 1).

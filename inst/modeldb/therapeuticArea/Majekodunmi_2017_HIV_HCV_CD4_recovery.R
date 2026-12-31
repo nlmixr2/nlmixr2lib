@@ -119,7 +119,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     )
   )
 
-  paper_specific_parameters <- c("e0_cd4", "k_recovery_cd4", "asy")
+  paper_specific_parameters <- c("k_recovery_cd4", "asymptote_cd4")
 
   population <- list(
     species = "human",
@@ -147,11 +147,11 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # ====================================================================
 
     # ---------- Asymptote (long-term CD4 z score) ----------
-    asy <- -1.07
+    asymptote_cd4 <- -1.07
     label("Typical long-term CD4 z score after ART, for a Ukrainian child starting ART at 4.3 y (unitless)")
     # Majekodunmi 2017 Table 2 Asy 'Estimate' = -1.07
 
-    cov_age_asy <- -0.11
+    cov_age_asymptote_cd4 <- -0.11
     label("Linear-additive effect of age at ART start on asy, per year above 4.3 y (1/year)")
     # Majekodunmi 2017 Table 2 Asy:age 'Estimate' = -0.11
 
@@ -216,7 +216,7 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # Variance of REs from Table 2 (column 'Variance of REs'). Encoded as
     # additive normal etas on the natural (z-score) scale for asy and int;
     # additive normal on the linear (1/year) scale for krec.
-    etaasy  ~ 1.83  # Majekodunmi 2017 Table 2 Variance of REs (Asy) = 1.83
+    etaasymptote_cd4  ~ 1.83  # Majekodunmi 2017 Table 2 Variance of REs (Asy) = 1.83
     etae0_cd4 ~ 4.78  # Majekodunmi 2017 Table 2 Variance of REs (Int) = 4.78
     etak_recovery_cd4 ~ 0.39  # Majekodunmi 2017 Table 2 Variance of REs (c)   = 0.39
 
@@ -244,9 +244,9 @@ Majekodunmi_2017_HIV_HCV_CD4_recovery <- function() {
     # ----- 1. Individual asy (long-term z score) -----
     # Linear-additive age effect centred at 4.3 years (Table 2 footnote
     # reference age). Additive eta on z-score scale.
-    asy_indiv <- asy +
-                 cov_age_asy * (AGE - 4.3) +
-                 etaasy
+    asy_indiv <- asymptote_cd4 +
+                 cov_age_asymptote_cd4 * (AGE - 4.3) +
+                 etaasymptote_cd4
 
     # ----- 2. Individual int (pre-ART z score) -----
     # Linear-additive age effect centred at 4.3 years, plus EPPICC-country

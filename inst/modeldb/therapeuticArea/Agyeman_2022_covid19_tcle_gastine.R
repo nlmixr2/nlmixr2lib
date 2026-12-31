@@ -30,7 +30,7 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
   vignette <- "Agyeman_2022_covid19_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse")
-  paper_specific_parameters <- c("leclipse0", "lk_production_virus", "tinc")
+  paper_specific_parameters <- c("leclipse0", "lk_production_virus")
 
   units <- list(
     time = "day",
@@ -108,7 +108,7 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
     label("Eclipse-phase cells at infection I1(0) (cells/mL)") # Table S2 footnote: I1(0) = 1/30 cells/ml (for TCLE)
     lvirus0 <- fixed(log(0.1))
     label("Free virus at infection V(0) (copies/mL)") # Table S2 footnote: V(0) = 0.1 copies/ml (for TCLE)
-    tinc <- fixed(0.5)
+    tdelay_symptom_onset <- fixed(0.5)
     label("Incubation period from infection to symptom onset (day)") # Results and Figure S1: 0.5 day gave the lowest BIC for TCLE with dataset A
 
     # Section 2.3: log-normal IIV on every estimated parameter; variances not
@@ -147,7 +147,7 @@ Agyeman_2022_covid19_tcle_gastine <- function() {
     infected(0) <- 0
     virus(0) <- V0
 
-    tsymptom <- t - tinc
+    tsymptom <- t - tdelay_symptom_onset
 
     log10_viral_load <- log10(virus)
     log10_viral_load ~ add(addSd)

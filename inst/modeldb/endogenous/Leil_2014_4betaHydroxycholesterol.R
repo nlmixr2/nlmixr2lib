@@ -17,7 +17,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
   paper_specific_parameters <- c(
     "lki_ketoconazole_unbound",
     "duration_induction",
-    "lfpe",
+    "lsf_cl_gut_first_pass",
     "lki_hydroxycholesterol_4beta",
     "lfoldind_liver",
     "lfoldind_gut"
@@ -93,7 +93,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     # Midazolam PK -- Table 1 posterior means; structure from the
     # Supplementary NONMEM $PK / $DES blocks.
     # ---------------------------------------------------------------
-    lfpe <- log(1.0)
+    lsf_cl_gut_first_pass <- log(1.0)
     label("Midazolam gut first-pass scaling factor FPE (unitless)")
     # Table 1 'F_M MDZ bioavailability' posterior mean 1.0 (SD 0.1). In the
     # control stream this parameter (FPE) multiplies the gut-wall
@@ -178,7 +178,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
     # SD of the eta (omega); squared here to give the variance. All etas
     # are log-normal except FK, which is additive on the logit scale.
     # ---------------------------------------------------------------
-    etalfpe ~ 0.1764 # Table 1 posterior ISV F_M 0.42 -> 0.42^2
+    etalsf_cl_gut_first_pass ~ 0.1764 # Table 1 posterior ISV F_M 0.42 -> 0.42^2
     etalka ~ 0.3721 # Table 1 posterior ISV K_Am 0.61 -> 0.61^2
     etalq ~ 0.2704 # Table 1 posterior ISV Q_m 0.52 -> 0.52^2
     etalvc ~ 0.7569 # Table 1 posterior ISV V_Cm 0.87 -> 0.87^2
@@ -224,7 +224,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
   })
   model({
     # Individual parameters ------------------------------------------------
-    fpe <- exp(lfpe + etalfpe)
+    sf_cl_gut_first_pass <- exp(lsf_cl_gut_first_pass + etalsf_cl_gut_first_pass)
     ka <- exp(lka + etalka)
     q <- exp(lq + etalq)
     vc <- exp(lvc + etalvc)
@@ -292,7 +292,7 @@ Leil_2014_4betaHydroxycholesterol <- function() {
 
     # ODEs -------------------------------------------------------------------
     d/dt(depot) <- -ktr * depot
-    d/dt(transit1) <- ktr * depot - ktr * transit1 - cl_gut * fpe * transit1
+    d/dt(transit1) <- ktr * depot - ktr * transit1 - cl_gut * sf_cl_gut_first_pass * transit1
     d/dt(transit2) <- ktr * transit1 - ka * transit2
     d/dt(central) <- ka * transit2 + q / vp * peripheral1 - q / vc * central - cl_liver / vc * central
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1

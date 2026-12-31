@@ -103,10 +103,10 @@ Karakitsios_2025_bedaquiline_rat_pbpk <- function() {
     # =====================================================================
     q_lung       <- fixed(4800)   ; label("Lung blood flow rate Qlung (mL/h)")                    # Table S3 rat blood flow rate = 4800 mL/h
     sa_cells    <- fixed(3900)   ; label("Surface area of lung cells SAcells (cm^2)")            # Table S3 rat surface area lung cells = 3900 cm^2
-    v_pb        <- fixed(0.314)  ; label("Volume of pulmonary blood VPB (mL)")                   # Table S3 rat volume of pulmonary blood = 0.314 mL
-    v_ew        <- fixed(0.103)  ; label("Volume of lung extracellular water VEW (mL)")          # Table S3 rat volume of EW = 0.103 mL
+    v_pulmonary_blood        <- fixed(0.314)  ; label("Volume of pulmonary blood VPB (mL)")                   # Table S3 rat volume of pulmonary blood = 0.314 mL
+    v_lung_extracellular_water        <- fixed(0.103)  ; label("Volume of lung extracellular water VEW (mL)")          # Table S3 rat volume of EW = 0.103 mL
     v_lysosome  <- fixed(0.0124) ; label("Volume of lung lysosomes VLYS (mL)")                   # Table S3 rat volume of lysosomes = 0.0124 mL
-    v_iw        <- fixed(0.811)  ; label("Volume of lung intracellular water VIW (mL)")          # Table S3 rat volume of IW = 0.811 mL
+    v_lung_intracellular_water        <- fixed(0.811)  ; label("Volume of lung intracellular water VIW (mL)")          # Table S3 rat volume of IW = 0.811 mL
     ph_plasma   <- fixed(7.4)    ; label("Plasma pH (unitless)")                                 # Table S3 rat pH_plasma = 7.4
     ph_ew       <- fixed(7.4)    ; label("Lung extracellular-water pH (unitless)")               # Table S3 rat pH_EW = 7.4
     ph_iw       <- fixed(7.36)   ; label("Lung intracellular-water pH (unitless)")               # Table S3 rat pH_IW = 7.36
@@ -175,8 +175,8 @@ Karakitsios_2025_bedaquiline_rat_pbpk <- function() {
     # 3. Derived lung constants.
     kewb     <- (fu_plasma / fu_ew) * (x_ew / x_plasma)
     ps       <- perm_cells * sa_cells
-    v_ew_eff <- (v_ew + v_pb / kewb) / fu_ew
-    v_iw_eff <- v_iw + kp_lysosome * v_lysosome
+    v_ew_eff <- (v_lung_extracellular_water + v_pulmonary_blood / kewb) / fu_ew
+    v_iw_eff <- v_lung_intracellular_water + kp_lysosome * v_lysosome
 
     cblood <- (central / vc) * bpr
     jperm  <- ps * (lung_ew * fi_ew - fu_iw * lung_iw * fi_iw)
@@ -201,9 +201,9 @@ Karakitsios_2025_bedaquiline_rat_pbpk <- function() {
     c_lung_ew  <- lung_ew / fu_ew
     c_lung_pb  <- c_lung_ew / kewb
     c_lysosome <- kp_lysosome * lung_iw
-    c_lung <- (c_lung_pb * v_pb + c_lung_ew * v_ew +
-               lung_iw * v_iw + c_lysosome * v_lysosome) /
-              (v_pb + v_ew + v_iw + v_lysosome)
+    c_lung <- (c_lung_pb * v_pulmonary_blood + c_lung_ew * v_lung_extracellular_water +
+               lung_iw * v_lung_intracellular_water + c_lysosome * v_lysosome) /
+              (v_pulmonary_blood + v_lung_extracellular_water + v_lung_intracellular_water + v_lysosome)
     Cc_unbound <- Cc * fu_plasma
 
     Cc ~ prop(propSd)

@@ -56,5 +56,9 @@ former_names:
   now: kinact_lox5_lta4
   models: 1
   step: numbered-series
+- name: k_mg
+  now: kinact_plasmin_macroglobulin
+  models: 1
+  step: short-names
 gloss: canonical first-order covalent inactivation rate constant
 section: Paper-named mechanistic parameters

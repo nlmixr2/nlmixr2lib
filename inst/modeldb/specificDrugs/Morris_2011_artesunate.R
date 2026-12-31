@@ -26,7 +26,7 @@ Morris_2011_artesunate <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("ldur", "llagt")
+  paper_specific_parameters <- c("ldur_zero_order")
 
   compartmentData <- list(
     depot = list(analyte = "artesunate", units = "nmol", specimen = "administration site", verified = FALSE),
@@ -91,10 +91,10 @@ Morris_2011_artesunate <- function() {
     lka     <- log(4.28)
     label("First-order absorption rate constant K12 for the lagged first-order arm of AS absorption (1/h)")  # Morris 2011 Table 2: K12 = 4.28 1/h (%RSE 23.6)
 
-    ldur    <- log(4.04)
+    ldur_zero_order    <- log(4.04)
     label("Duration D2 of the zero-order arm of AS absorption (h)")  # Morris 2011 Table 2: D2 = 4.04 h (%RSE 19.5)
 
-    llagt   <- log(0.627)
+    ltlag   <- log(0.627)
     label("Lag time ALAG1 for the lagged first-order arm of AS absorption (h)")  # Morris 2011 Table 2: ALAG1 = 0.627 h (%RSE 10.9)
 
     lfdepot <- log(0.864)
@@ -130,8 +130,8 @@ Morris_2011_artesunate <- function() {
     # (interpreted here as fixed at zero, the standard NONMEM action for an
     # omega with poor precision).
     etalka     ~ 1.84    # Morris 2011 Table 2: var(eta_K12) = 1.84 (%RSE 25.3; reported as 136 %CV = 100*sqrt(1.84))
-    etaldur    ~ 1.33    # Morris 2011 Table 2: var(eta_D2) = 1.33 (%RSE 22.9; reported as 115 %CV)
-    etallagt   ~ 0.573   # Morris 2011 Table 2: var(eta_ALAG) = 0.573 (%RSE 20.8; reported as 75.7 %CV)
+    etaldur_zero_order    ~ 1.33    # Morris 2011 Table 2: var(eta_D2) = 1.33 (%RSE 22.9; reported as 115 %CV)
+    etaltlag   ~ 0.573   # Morris 2011 Table 2: var(eta_ALAG) = 0.573 (%RSE 20.8; reported as 75.7 %CV)
     etalvc     ~ 0.604   # Morris 2011 Table 2: var(eta_V2/F) = 0.604 (%RSE 30.1; reported as 77.7 %CV)
     etalcl_dihydroart ~ 0.0802  # Morris 2011 Table 2: var(eta_CLM/F) = 0.0802 (%RSE 24.9; reported as 28.3 %CV)
     etalvc_dihydroart ~ 0.0790  # Morris 2011 Table 2: var(eta_V3/F) = 0.0790 (%RSE 34.7; reported as 28.1 %CV)
@@ -155,8 +155,8 @@ Morris_2011_artesunate <- function() {
     # elimination threshold. The only covariate retained in the final
     # model is pregnancy status on DHA apparent clearance.
     ka     <- exp(lka     + etalka)
-    dur_zo <- exp(ldur    + etaldur)
-    lagt   <- exp(llagt   + etallagt)
+    dur_zo <- exp(ldur_zero_order    + etaldur_zero_order)
+    tlag   <- exp(ltlag   + etaltlag)
     fr_fo  <- exp(lfdepot)
     cl     <- exp(lcl)
     vc     <- exp(lvc     + etalvc)
@@ -194,7 +194,7 @@ Morris_2011_artesunate <- function() {
     # arm) carrying the same full molar dose amount, and f() splits the
     # absorbed fraction between the two arms.
     f(depot)     <- fr_fo
-    alag(depot)  <- lagt
+    alag(depot)  <- tlag
     f(central)   <- 1 - fr_fo
     dur(central) <- dur_zo
 

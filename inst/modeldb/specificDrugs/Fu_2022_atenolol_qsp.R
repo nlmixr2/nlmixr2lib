@@ -45,8 +45,7 @@ Fu_2022_atenolol_qsp <- function() {
   paper_specific_compartments <- c("hr", "edv", "tpr", "ctr")
   paper_specific_parameters <- c(
     "hor_tpr",
-    "lfb",
-    "ltic",
+    "ldur_isovolumic_contraction",
     "lv0_s1",
     "lv0_s2",
     "hor_hr_s1",
@@ -150,7 +149,7 @@ Fu_2022_atenolol_qsp <- function() {
     lrbase_edv <- fixed(log(31.13))       ; label("Baseline end-diastolic volume BSL_EDV; literature value (mL)")     # Fu 2022 Table 2 (fixed; the paper attributes the value to reference 29 and notes it must be fixed to avoid over-parameterization)
     lkout    <- log(0.830)              ; label("Shared turnover elimination rate Kout for HR / EDV / TPR / CTR (1/h)")      # Fu 2022 Table 2 (final model column) 0.830 (RSE 21.8%); Kout_HR = Kout_EDV = Kout_TPR = Kout_CTR = Kout (Table 2 footnote a)
     lfb      <- log(0.00558)            ; label("MAP-mediated negative-feedback strength FB (1/mmHg)")                       # Fu 2022 Table 2 (final model column) 0.00558 (RSE 12.5%)
-    ltic     <- fixed(log(0.256))       ; label("Isovolumic contraction time TIC; from Templeton 1979 (s)")           # Fu 2022 Methods Eq 7 (TIC = 0.256 s reported for a typical young Beagle by Templeton 1979; kept in seconds so the CTRM = CTR * EDV / TIC identity retains the source's mmHg/s units for dP/dtmax)
+    ldur_isovolumic_contraction     <- fixed(log(0.256))       ; label("Isovolumic contraction time TIC; from Templeton 1979 (s)")           # Fu 2022 Methods Eq 7 (TIC = 0.256 s reported for a typical young Beagle by Templeton 1979; kept in seconds so the CTRM = CTR * EDV / TIC identity retains the source's mmHg/s units for dP/dtmax)
 
     # Circadian: horizontal displacement of TPR is shared across studies (24-h period; but TPR uses a 3x-frequency cosine ==> effective period = 8 h per Fu 2022 Methods 'Circadian rhythms in hemodynamic variables' -- the paper tested 8/12/24 h and identified the optimal period per variable).
     hor_tpr  <- 6.33                    ; label("Circadian horizontal displacement Hor_TPR (h)")                             # Fu 2022 Table 2 (final model column) 6.33 (RSE 1.96%)
@@ -253,7 +252,7 @@ Fu_2022_atenolol_qsp <- function() {
     rbase_edv  <- exp(lrbase_edv)                      # FIXED at 31.13 mL per Fu 2022 Table 2
     kout     <- exp(lkout)
     fb       <- exp(lfb)
-    tic      <- exp(ltic)                          # 0.256 s -- Fu 2022 CTL keeps TIC in s; CTRM is mmHg/s and CTR is mmHg/mL so tic_s in seconds keeps the identity CTRM = CTR * EDV / TIC in mmHg/s
+    dur_isovolumic_contraction      <- exp(ldur_isovolumic_contraction)                          # 0.256 s -- Fu 2022 CTL keeps TIC in s; CTRM is mmHg/s and CTR is mmHg/mL so tic_s in seconds keeps the identity CTRM = CTR * EDV / TIC in mmHg/s
     amp      <- exp(lamp_typ)
 
     # ---------------------------------------------------------------------
@@ -270,7 +269,7 @@ Fu_2022_atenolol_qsp <- function() {
     # TIC appears only in the algebraic CTRM <-> CTR / EDV identity and
     # does not need to be in the same time unit as the ODEs.
     # ---------------------------------------------------------------------
-    bsl_ctr <- bsl_ctrm * tic / rbase_edv
+    bsl_ctr <- bsl_ctrm * dur_isovolumic_contraction / rbase_edv
     bsl_ea  <- bsl_hr   * rbase_tpr
     bsl_esv <- (rbase_edv * bsl_ea + v0 * bsl_ctr) / (bsl_ea + bsl_ctr)
     bsl_sv  <- rbase_edv - bsl_esv
@@ -328,7 +327,7 @@ Fu_2022_atenolol_qsp <- function() {
     CO   <- hr * SV                                # mL/min (cardiac output)
     MAP  <- tpr * CO                               # mmHg (mean arterial pressure)
     HR   <- hr                                     # named observation variable (beats/min)
-    CTRM <- ctr * edv / tic                        # dP/dtmax (mmHg/s), Fu 2022 Methods Eq 7
+    CTRM <- ctr * edv / dur_isovolumic_contraction                        # dP/dtmax (mmHg/s), Fu 2022 Methods Eq 7
 
     # ---------------------------------------------------------------------
     # 8. MAP feedback -- capped at (FB*MAP) < 0.99 to prevent division-by-

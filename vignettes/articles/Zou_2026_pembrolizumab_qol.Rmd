@@ -69,9 +69,9 @@ tribble(
   "Baseline QoL E0", "logite0", "Table S1 'Baseline QoL score (E0)'", "0.656 (RSE 5.16%)",
   "Maximal toxicity Emax", "logitemax", "Table S1 'Maximal toxicity reducing QoL (Emax)'", "0.0268 (RSE 36.2%)",
   "Toxicity rate Kp", "lkel", "Table S1 'Toxicity offset rate (Kp, 1/week)'", "0.0705 /week (RSE 30.4%)",
-  "Improvement rate SLP", "lslp", "Table S1 'QoL improvement rate (SLP, 1/week)'", "9.98e-4 /week (RSE 24.1%)",
+  "Improvement rate SLP", "lslope_qol_improvement", "Table S1 'QoL improvement rate (SLP, 1/week)'", "9.98e-4 /week (RSE 24.1%)",
   "Control effect on Emax", "cov_trt_emax", "Table S1 'Effect of control arm on Emax'", "-0.758 (RSE 32.6%)",
-  "Control effect on SLP", "cov_trt_slp", "Table S1 'Effect of control arm on SLP'", "-1.4 (RSE 32.2%)",
+  "Control effect on SLP", "cov_trt_slope_qol_improvement", "Table S1 'Effect of control arm on SLP'", "-1.4 (RSE 32.2%)",
   "BSV on Emax", "eta_study_emax", "Table S1 'Standard deviation of BSVEmax'", "SD 0.783 (shrinkage 17.3%)",
   "BSV on E0", "eta_study_e0", "Table S1 'Standard deviation of BSVE0'", "SD 0.667 (shrinkage 29.9%)",
   "BTAV on E0", "eta_arm_e0", "Table S1 'Standard deviation of BTAE0'", "SD 0.867 (shrinkage 20%)",
@@ -89,9 +89,9 @@ published <- c(
   logite0    = log(0.656 / (1 - 0.656)),
   logitemax  = log(0.0268 / (1 - 0.0268)),
   lkel       = log(0.0705),
-  lslp       = log(9.98e-4),
+  lslope_qol_improvement       = log(9.98e-4),
   cov_trt_emax = -0.758,
-  cov_trt_slp  = -1.4,
+  cov_trt_slope_qol_improvement  = -1.4,
   addSd      = 1.1
 )
 stopifnot(
@@ -124,7 +124,7 @@ stopifnot(0.94 * 0.001 > 5.44e-4, 0.94 * 0.001 < 1.498e-3)
 
 The model file works directly on the `1/week` scale. A constant factor shifts
 `log(SLP)` without changing its log-scale standard deviation or its log-scale
-covariate coefficient, so `eta_arm_slp` and `cov_trt_slp` are untouched by the
+covariate coefficient, so `eta_arm_slp` and `cov_trt_slope_qol_improvement` are untouched by the
 change of scale.
 
 # Structural model
@@ -189,7 +189,7 @@ closed <- as.data.frame(sim) |>
   mutate(id = as.integer(id)) |>
   left_join(etas, by = "id") |>
   mutate(
-    q_ref   = e0Arm - emaxArm * (1 - exp(-kel * time)) + slp * time,
+    q_ref   = e0Arm - emaxArm * (1 - exp(-kel * time)) + slope_qol_improvement * time,
     sat_ref = pmin(pmax(q_ref, 0.01), 0.99)
   )
 
@@ -220,8 +220,8 @@ stopifnot(
   max(abs(closed$emaxArm - plogis(published[["logitemax"]] +
                                     published[["cov_trt_emax"]] * closed$TRT +
                                     closed$eta_study_emax))) < 1e-12,
-  max(abs(closed$slp - exp(published[["lslp"]] +
-                             published[["cov_trt_slp"]] * closed$TRT +
+  max(abs(closed$slope_qol_improvement - exp(published[["lslope_qol_improvement"]] +
+                             published[["cov_trt_slope_qol_improvement"]] * closed$TRT +
                              closed$eta_arm_slp))) < 1e-12,
   max(abs(closed$kel - 0.0705)) < 1e-12
 )
@@ -278,7 +278,7 @@ eff <- tv |>
   transmute(
     Arm = ifelse(TRT == 0, "Pembrolizumab", "Control"),
     `Maximal toxicity (GHS/QoL points)` = 100 * emaxArm,
-    `Improvement rate (points/week)`    = 100 * slp
+    `Improvement rate (points/week)`    = 100 * slope_qol_improvement
   )
 eff |> knitr::kable(digits = 4)
 

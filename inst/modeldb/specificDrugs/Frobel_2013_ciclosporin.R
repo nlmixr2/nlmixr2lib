@@ -20,8 +20,6 @@ Frobel_2013_ciclosporin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lh1", "lh2", "lh3", "lh4", "lh5")
-
   compartmentData <- list(
     cumhaz = list(
       analyte = "first acute rejection event",
@@ -206,11 +204,11 @@ Frobel_2013_ciclosporin <- function() {
     # survival in NONMEM 7.2.0). The hazard units are 1/day; the log
     # form is taken inside ini() so the natural typical-value
     # parameterisation in model() is exp(lh<n>).
-    lh1 <- log(0.00465); label("Log baseline hazard for t <= 5 days post-transplant (1/day)")  # Table 3, row 1
-    lh2 <- log(0.05780); label("Log baseline hazard for 5 < t <= 8 days post-transplant (1/day)")  # Table 3, row 2
-    lh3 <- log(0.01870); label("Log baseline hazard for 8 < t <= 25 days post-transplant (1/day)")  # Table 3, row 3
-    lh4 <- log(0.00470); label("Log baseline hazard for 25 < t <= 100 days post-transplant (1/day)")  # Table 3, row 4
-    lh5 <- log(0.00013); label("Log baseline hazard for t > 100 days post-transplant (1/day)")  # Table 3, row 5
+    lhaz_base_day0to5 <- log(0.00465); label("Log baseline hazard for t <= 5 days post-transplant (1/day)")  # Table 3, row 1
+    lhaz_base_day5to8 <- log(0.05780); label("Log baseline hazard for 5 < t <= 8 days post-transplant (1/day)")  # Table 3, row 2
+    lhaz_base_day8to25 <- log(0.01870); label("Log baseline hazard for 8 < t <= 25 days post-transplant (1/day)")  # Table 3, row 3
+    lhaz_base_day25to100 <- log(0.00470); label("Log baseline hazard for 25 < t <= 100 days post-transplant (1/day)")  # Table 3, row 4
+    lhaz_base_day100plus <- log(0.00013); label("Log baseline hazard for t > 100 days post-transplant (1/day)")  # Table 3, row 5
 
     # No IIV. The paper explicitly states that "as only one observation
     # was available per individual, random effects on the baseline
@@ -226,11 +224,11 @@ Frobel_2013_ciclosporin <- function() {
   })
   model({
     # Back-transformed piecewise hazards (1/day).
-    h1 <- exp(lh1)
-    h2 <- exp(lh2)
-    h3 <- exp(lh3)
-    h4 <- exp(lh4)
-    h5 <- exp(lh5)
+    haz_base_day0to5 <- exp(lhaz_base_day0to5)
+    haz_base_day5to8 <- exp(lhaz_base_day5to8)
+    haz_base_day8to25 <- exp(lhaz_base_day8to25)
+    haz_base_day25to100 <- exp(lhaz_base_day25to100)
+    haz_base_day100plus <- exp(lhaz_base_day100plus)
 
     # Piecewise-exponential step-function baseline hazard, with
     # break-points identified by tentatively removing steps of an
@@ -238,10 +236,10 @@ Frobel_2013_ciclosporin <- function() {
     # significantly increase OFV (Methods, "Development of the base
     # model"; Figure 1). The final time cut-offs in days are 5, 8,
     # 25, and 100.
-    hazard <- ifelse(t <= 5, h1,
-              ifelse(t <= 8, h2,
-              ifelse(t <= 25, h3,
-              ifelse(t <= 100, h4, h5))))
+    hazard <- ifelse(t <= 5, haz_base_day0to5,
+              ifelse(t <= 8, haz_base_day5to8,
+              ifelse(t <= 25, haz_base_day8to25,
+              ifelse(t <= 100, haz_base_day25to100, haz_base_day100plus))))
 
     # Cumulative hazard and survival probability.
     d/dt(cumhaz) <- hazard

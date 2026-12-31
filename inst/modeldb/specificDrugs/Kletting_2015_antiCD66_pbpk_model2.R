@@ -80,8 +80,8 @@ Kletting_2015_antiCD66_pbpk_model2 <- function() {
   paper_specific_parameters <- c(
     "ex_liver",
     "ex_spleen",
-    "crm",
-    "rim",
+    "sf_red_marrow",
+    "f_immunoreactive_arm",
     "ratio_vol_liver",
     "ratio_vol_spleen",
     "enhancement",
@@ -565,9 +565,9 @@ Kletting_2015_antiCD66_pbpk_model2 <- function() {
     ex_liver <- fixed(0.226) ; label("Liver fraction of the extravascular delay compartment, exL (unitless)")    # Table 1
     ex_spleen <- fixed(0.098) ; label("Spleen fraction of the extravascular delay compartment, exS (unitless)") # Table 1
     fq_red_marrow <- fixed(0.0073) ; label("Fraction of total plasma flow reaching the red marrow, fRM (unitless)")      # Table 1 reports fRM in per cent
-    crm <- fixed(1.20) ; label("Individual correction of the L2-L4 to whole red marrow scaling factor, cRM (unitless)") # Table 1
+    sf_red_marrow <- fixed(1.20) ; label("Individual correction of the L2-L4 to whole red marrow scaling factor, cRM (unitless)") # Table 1
     kdeg_antibody_bound <- fixed(6.8e-5) ; label("Degradation rate of bound antibody, lambda_db (1/min)")       # Table 1 reports lambda_db in units of 1e-5 /min
-    rim <- fixed(0.806) ; label("Probability that one antibody arm is immunoreactive, r_im (unitless)")  # Table 1
+    f_immunoreactive_arm <- fixed(0.806) ; label("Probability that one antibody arm is immunoreactive, r_im (unitless)")  # Table 1
     v_serum <- fixed(3.00) ; label("Total serum volume, V (L)")                                        # Table 1
     # ---- Model 2 organ-size weights (S1 Text Eq 9) -----------------------
     # V_MRI,<organ> / V_Cal,<organ>: individually measured (MRI) over
@@ -694,12 +694,12 @@ Kletting_2015_antiCD66_pbpk_model2 <- function() {
     # S1 Text Eqs 10-16. Dose the same total nmol of antibody into each of the
     # six main vascular compartments; bioavailability applies the radiolabelled
     # fraction and the immunoreactivity split r^2 : 2 r (1 - r) : (1 - r)^2.
-    f(ab_fa_plasma_lab) <- frac_labeled * rim^2
-    f(ab_ha_plasma_lab) <- frac_labeled * 2 * rim * (1 - rim)
-    f(ab_na_plasma_lab) <- frac_labeled * (1 - rim)^2
-    f(ab_fa_plasma_unlab) <- (1 - frac_labeled) * rim^2
-    f(ab_ha_plasma_unlab) <- (1 - frac_labeled) * 2 * rim * (1 - rim)
-    f(ab_na_plasma_unlab) <- (1 - frac_labeled) * (1 - rim)^2
+    f(ab_fa_plasma_lab) <- frac_labeled * f_immunoreactive_arm^2
+    f(ab_ha_plasma_lab) <- frac_labeled * 2 * f_immunoreactive_arm * (1 - f_immunoreactive_arm)
+    f(ab_na_plasma_lab) <- frac_labeled * (1 - f_immunoreactive_arm)^2
+    f(ab_fa_plasma_unlab) <- (1 - frac_labeled) * f_immunoreactive_arm^2
+    f(ab_ha_plasma_unlab) <- (1 - frac_labeled) * 2 * f_immunoreactive_arm * (1 - f_immunoreactive_arm)
+    f(ab_na_plasma_unlab) <- (1 - frac_labeled) * (1 - f_immunoreactive_arm)^2
 
     # ============================== ODEs ================================
     # ---- Free antibody, main vascular compartment (Eqs 28, 34, 39) -----
@@ -971,7 +971,7 @@ Kletting_2015_antiCD66_pbpk_model2 <- function() {
 
     # Eq 20 with Table A: the L2-L4 gamma-camera reading the model predicts.
     kScale <- (k_ref_height / HT) / k_ref_fraction
-    abMarrowRoi <- crm * (abMarrow + xBlood) / kScale
+    abMarrowRoi <- sf_red_marrow * (abMarrow + xBlood) / kScale
 
     # Whole-body retained radiolabelled material (nmol). Not a published
     # equation: the whole-body gamma-camera signal is every radiolabelled state

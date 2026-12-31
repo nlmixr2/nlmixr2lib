@@ -206,7 +206,7 @@ Ren_2024_aloeemodin_rat <- function() {
     "slow_rhein",
     "blood_rhein"
   )
-  paper_specific_parameters <- c("bprae", "bprrh", "cell_dl", "kmag1", "kmag2", "kmag3", "kmrh", "vls9")
+  paper_specific_parameters <- c("bprae", "bprrh", "cell_dl", "kmag1", "kmag2", "kmag3")
 
   population <- list(
     species = "rat (Sprague-Dawley, male)",
@@ -311,7 +311,7 @@ Ren_2024_aloeemodin_rat <- function() {
     # =====================================================================
     mppgl <- fixed(46)
     label("Liver microsomal protein yield; mg microsomal protein per g liver (mg/g)") # SI code, MPL = 46 (rat)
-    vls9 <- fixed(165)
+    s9pgl <- fixed(165)
     label("Liver S9 protein yield; mg S9 protein per g liver (mg/g)") # SI code, VLS9 = 165 (rat)
 
     # =====================================================================
@@ -320,7 +320,7 @@ Ren_2024_aloeemodin_rat <- function() {
     # =====================================================================
     vmax_rhc <- fixed(0.4716)
     label("Unscaled Vmax, aloe-emodin to rhein; per mg microsomal protein (nmol/min/mg)") # SI code VmaxRHc; Table 1 unscaled Vmax 0.472 (rat)
-    kmrh <- fixed(4.314)
+    km_rhein_formation <- fixed(4.314)
     label("Km, aloe-emodin to rhein (uM)") # SI code KmRH; Table 1 Km 4.31 (rat)
 
     # =====================================================================
@@ -373,9 +373,9 @@ Ren_2024_aloeemodin_rat <- function() {
     # Microsomal: nmol/min/mg -> umol/h over the whole liver microsomal pool.
     VmaxRH <- vmax_rhc / 1000 * 60 * mppgl * VL * 1000
     # Liver S9: nmol/min/mg -> umol/h over the whole liver S9 pool.
-    VmaxAG1 <- vmax_ag1c / 1000 * 60 * vls9 * VL * 1000
-    VmaxAG2 <- vmax_ag2c / 1000 * 60 * vls9 * VL * 1000
-    VmaxAG3 <- vmax_ag3c / 1000 * 60 * vls9 * VL * 1000
+    VmaxAG1 <- vmax_ag1c / 1000 * 60 * s9pgl * VL * 1000
+    VmaxAG2 <- vmax_ag2c / 1000 * 60 * s9pgl * VL * 1000
+    VmaxAG3 <- vmax_ag3c / 1000 * 60 * s9pgl * VL * 1000
     # ---- scaled rhein hepatic intrinsic clearance (L/h) -----------------
     CLintRH <- cell_dl * VL * (clint_hepatic_rh * 60 * 1e-3)
 
@@ -414,7 +414,7 @@ Ren_2024_aloeemodin_rat <- function() {
     # excretion rates (umol/h), all driven by the venous liver / kidney
     # equilibrium concentration.
     # =====================================================================
-    rRHform <- VmaxRH * CVLAE / (kmrh + CVLAE)
+    rRHform <- VmaxRH * CVLAE / (km_rhein_formation + CVLAE)
     rAEG1 <- VmaxAG1 * CVLAE / (kmag1 + CVLAE)
     rAEG2 <- VmaxAG2 * CVLAE / (kmag2 + CVLAE)
     rAEG3 <- VmaxAG3 * CVLAE / (kmag3 + CVLAE)

@@ -46,7 +46,7 @@ static physiologically based renal clearance model:
 
 The model has no time course: every record returns the clearances implied by
 its covariates and drug properties. The drug properties (`fu_nw`, `kp_rbc`,
-`clint_ats`, `bind_aag`) and `rta` are fixed `ini()` placeholders. They can be
+`clint_ats`, `bind_aag`) and `ratio_transporter_activity_obese_normal` are fixed `ini()` placeholders. They can be
 supplied per record as data columns of the same name, which is how this
 vignette sweeps the paper's hypothetical drugs.
 
@@ -83,7 +83,7 @@ transporter activity (rTA) of 20, 50, 100, 150, 200 or 250%.
 | BP | 1 + Hct x (fu x Kp - 1) | Supplement Eq. 3 |
 | `ptcpgk` | 99.4 | Supplement section 2 (Simcyp V22) |
 | `bmi_nw` | 20 kg/m^2 | Methods (normal-weight subject) |
-| `fu_nw`, `kp_rbc`, `clint_ats`, `bind_aag`, `rta` | placeholders 0.5, 1, 50, 0 (HSA), 1 | Methods (swept values) |
+| `fu_nw`, `kp_rbc`, `clint_ats`, `bind_aag`, `ratio_transporter_activity_obese_normal` | placeholders 0.5, 1, 50, 0 (HSA), 1 | Methods (swept values) |
 
 # Typical subjects
 
@@ -534,7 +534,7 @@ stopifnot(
 rtas <- c(0.2, 0.5, 1, 1.5, 2, 2.5)
 fig_grid <- expand.grid(
   BMI = bmis[-1], fu_nw = c(0.05, 0.5, 0.95), bind_aag = c(0, 1),
-  clint_ats = c(5, 50, 500), kp_rbc = 1, rta = rtas
+  clint_ats = c(5, 50, 500), kp_rbc = 1, ratio_transporter_activity_obese_normal = rtas
 ) |>
   left_join(subjects, by = "BMI")
 fig_ref <- rep_sim |>
@@ -549,7 +549,7 @@ fig_sim <- solve_rows(fig_grid) |>
     protein = ifelse(bind_aag == 1, "AAG-bound", "HSA-bound"),
     fu_lab = paste0("fu nw ", 100 * fu_nw, "%"),
     clint_lab = factor(paste0("CLint_ATS ", clint_ats), levels = paste0("CLint_ATS ", c(5, 50, 500))),
-    rTA = factor(paste0(100 * rta, "%"), levels = paste0(100 * rtas, "%"))
+    rTA = factor(paste0(100 * ratio_transporter_activity_obese_normal, "%"), levels = paste0(100 * rtas, "%"))
   )
 ggplot(fig_sim, aes(BMI, rel, colour = rTA)) +
   geom_point() +
@@ -567,19 +567,19 @@ fig3_read <- data.frame(
   protein = c("HSA-bound", "HSA-bound", "HSA-bound", "AAG-bound", "AAG-bound", "AAG-bound"),
   fu_nw = c(0.05, 0.05, 0.05, 0.05, 0.05, 0.95),
   clint_ats = c(5, 5, 50, 5, 500, 5),
-  rta = c(2.5, 0.2, 2.5, 2.5, 0.2, 2.5),
+  ratio_transporter_activity_obese_normal = c(2.5, 0.2, 2.5, 2.5, 0.2, 2.5),
   BMI = c(60, 25, 60, 60, 60, 60),
   read = c(355, 60, 370, 190, 35, 260)
 )
 fig3_cmp <- fig3_read |>
   left_join(
-    fig_sim |> select(protein, fu_nw, clint_ats, rta, BMI, rel),
-    by = c("protein", "fu_nw", "clint_ats", "rta", "BMI")
+    fig_sim |> select(protein, fu_nw, clint_ats, ratio_transporter_activity_obese_normal, BMI, rel),
+    by = c("protein", "fu_nw", "clint_ats", "ratio_transporter_activity_obese_normal", "BMI")
   )
 fig3_cmp |>
-  mutate(fu_nw = 100 * fu_nw, rta = 100 * rta) |>
+  mutate(fu_nw = 100 * fu_nw, ratio_transporter_activity_obese_normal = 100 * ratio_transporter_activity_obese_normal) |>
   rename(
-    "Binding" = protein, "fu nw (%)" = fu_nw, "CLint_ATS" = clint_ats, "rTA (%)" = rta,
+    "Binding" = protein, "fu nw (%)" = fu_nw, "CLint_ATS" = clint_ats, "rTA (%)" = ratio_transporter_activity_obese_normal,
     "Read from Figure 3 (%)" = read, "Model (%)" = rel
   ) |>
   knitr::kable(digits = 0)
@@ -616,9 +616,9 @@ statements. CLint_ATS is taken as 32 linearly equidistant values from 2 to
 ```{r full-grid}
 full <- expand.grid(
   BMI = bmis, fu_nw = c(0.05, 0.25, 0.5, 0.75, 0.95, 1), bind_aag = c(0, 1),
-  kp_rbc = kps, clint_ats = seq(2, 500, length.out = 32), rta = rtas
+  kp_rbc = kps, clint_ats = seq(2, 500, length.out = 32), ratio_transporter_activity_obese_normal = rtas
 ) |>
-  filter(BMI > 20 | rta == 1) |>
+  filter(BMI > 20 | ratio_transporter_activity_obese_normal == 1) |>
   left_join(subjects, by = "BMI")
 full_sim <- solve_rows(full)
 full_ref <- full_sim |>
@@ -636,7 +636,7 @@ full_rel <- full_sim |>
 
 # rTA 100%: largest change in CLr and largest |PE| per BMI
 full_rel |>
-  filter(rta == 1) |>
+  filter(ratio_transporter_activity_obese_normal == 1) |>
   group_by(BMI) |>
   summarise(
     change = 100 * max(abs(rel - 1)),
@@ -650,13 +650,13 @@ full_rel |>
   knitr::kable(digits = 1)
 
 expo_rta1 <- full_rel |>
-  filter(rta == 1) |>
+  filter(ratio_transporter_activity_obese_normal == 1) |>
   group_by(bind_aag) |>
   summarise(min = min(expo), max = max(expo))
 expo_rta1
 range(full_rel$expo)
 
-bmi25 <- full_rel |> filter(BMI == 25, rta == 1)
+bmi25 <- full_rel |> filter(BMI == 25, ratio_transporter_activity_obese_normal == 1)
 stopifnot(
   # 'When BMI is below 30 and rTA remains unchanged ... differed less than 30%'
   max(abs(bmi25$rel - 1)) < 0.3,

@@ -31,7 +31,6 @@ Guo_2021_hiv_activation <- function() {
   paper_specific_parameters <- c(
     "lk_cellfree",
     "lkcell",
-    "lpvir",
     "scale_density_infected",
     "scale_kernel_switch",
     "a_eps",
@@ -194,7 +193,7 @@ Guo_2021_hiv_activation <- function() {
     lkel_virus <- fixed(log(23)); label("Viral clearance rate d (1/day)") # Table 1: d = 23 day-1 (Rong and Perelson 2009b)
     lk_cellfree <- fixed(log(2.4e-8)); label("Infection rate by cell-free virus k2 (mL/copies/day)") # Table 1: k2 = 2.4 x 10^-8 ml/day (Rong and Perelson 2009b)
     lkcell <- fixed(log(2e-6)); label("Rate of cell-to-cell viral transmission k1 (mL/cells/day)") # Table 1: k1 = 2 x 10^-6 ml/day (Wang et al. 2017b)
-    lpvir <- fixed(log(2000)); label("Viral production rate of a fully productive infected cell eta(1) (copies/cell/day)") # Section 5.1: eta(y) = 200 x (11^y - 1), eta(1) = 2000 virus/cell
+    lprod_virus <- fixed(log(2000)); label("Viral production rate of a fully productive infected cell eta(1) (copies/cell/day)") # Section 5.1: eta(y) = 200 x (11^y - 1), eta(1) = 2000 virus/cell
     kdeath_infected_latent <- fixed(0.001); label("Death rate of completely latent infected cells alpha(0) (1/day)") # Section 5.1: alpha(0) = 0.001 day-1, alpha(x) = 1.001 - 0.001^x
     loc_density_infected <- fixed(0.8); label("Location of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: beta1 = 0.8
     scale_density_infected <- fixed(0.2); label("Scale of the status density of newly infected cells beta(x) (unitless)") # Section 5.1, Eq. 11: r1 = 0.2
@@ -211,7 +210,7 @@ Guo_2021_hiv_activation <- function() {
     kel_virus <- exp(lkel_virus)
     kcell <- exp(lkcell)
     k_cellfree <- exp(lk_cellfree)
-    pvir <- exp(lpvir)
+    prod_virus <- exp(lprod_virus)
 
     # Activation-status grid: N = 20 equal bins on x in [0, 1], midpoints
     # x_i = (i - 0.5) / 20, bin width h = 0.05. State infected<i> is the
@@ -314,26 +313,26 @@ Guo_2021_hiv_activation <- function() {
 
     # Viral production eta(y) = 200 (11^y - 1) virions/cell/day (Section 5.1),
     # written as pvir / 10 * (11^y - 1) so that eta(0) = 0 and eta(1) = pvir.
-    prod1 <- pvir / 10 * (11^0.025 - 1)
-    prod2 <- pvir / 10 * (11^0.075 - 1)
-    prod3 <- pvir / 10 * (11^0.125 - 1)
-    prod4 <- pvir / 10 * (11^0.175 - 1)
-    prod5 <- pvir / 10 * (11^0.225 - 1)
-    prod6 <- pvir / 10 * (11^0.275 - 1)
-    prod7 <- pvir / 10 * (11^0.325 - 1)
-    prod8 <- pvir / 10 * (11^0.375 - 1)
-    prod9 <- pvir / 10 * (11^0.425 - 1)
-    prod10 <- pvir / 10 * (11^0.475 - 1)
-    prod11 <- pvir / 10 * (11^0.525 - 1)
-    prod12 <- pvir / 10 * (11^0.575 - 1)
-    prod13 <- pvir / 10 * (11^0.625 - 1)
-    prod14 <- pvir / 10 * (11^0.675 - 1)
-    prod15 <- pvir / 10 * (11^0.725 - 1)
-    prod16 <- pvir / 10 * (11^0.775 - 1)
-    prod17 <- pvir / 10 * (11^0.825 - 1)
-    prod18 <- pvir / 10 * (11^0.875 - 1)
-    prod19 <- pvir / 10 * (11^0.925 - 1)
-    prod20 <- pvir / 10 * (11^0.975 - 1)
+    prod1 <- prod_virus / 10 * (11^0.025 - 1)
+    prod2 <- prod_virus / 10 * (11^0.075 - 1)
+    prod3 <- prod_virus / 10 * (11^0.125 - 1)
+    prod4 <- prod_virus / 10 * (11^0.175 - 1)
+    prod5 <- prod_virus / 10 * (11^0.225 - 1)
+    prod6 <- prod_virus / 10 * (11^0.275 - 1)
+    prod7 <- prod_virus / 10 * (11^0.325 - 1)
+    prod8 <- prod_virus / 10 * (11^0.375 - 1)
+    prod9 <- prod_virus / 10 * (11^0.425 - 1)
+    prod10 <- prod_virus / 10 * (11^0.475 - 1)
+    prod11 <- prod_virus / 10 * (11^0.525 - 1)
+    prod12 <- prod_virus / 10 * (11^0.575 - 1)
+    prod13 <- prod_virus / 10 * (11^0.625 - 1)
+    prod14 <- prod_virus / 10 * (11^0.675 - 1)
+    prod15 <- prod_virus / 10 * (11^0.725 - 1)
+    prod16 <- prod_virus / 10 * (11^0.775 - 1)
+    prod17 <- prod_virus / 10 * (11^0.825 - 1)
+    prod18 <- prod_virus / 10 * (11^0.875 - 1)
+    prod19 <- prod_virus / 10 * (11^0.925 - 1)
+    prod20 <- prod_virus / 10 * (11^0.975 - 1)
 
     # Efficacy of ART against cell-to-cell transmission by cells at status y:
     # exponential exp(-a y) (eps_linear = 0) or linear max(1 - b y, 0)

@@ -74,17 +74,14 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     "bio_ab",
     "clb_coef",
     "clp_coef",
-    "drv",
     "exp_frc",
     "frc_mem",
     "hl_apc",
     "hl_depot_deg",
     "hl_uptake",
     "immune_lit",
-    "kapd",
     "k_death_cd8",
     "ket_mult",
-    "kmab",
     "kmt_mult",
     "k_turnover_naive_t_cell",
     "koni_mhc",
@@ -348,7 +345,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # ---------------------------------------------------------------------
     kon <- fixed(0.576); label("BiAb-peptide association rate constant (1/(nM*h))") # TC1model.txt KON (STUD>=1); Table 2 kon = 0.576
     koff <- fixed(0.259); label("BiAb-peptide dissociation rate constant (1/h)") # TC1model.txt KOFF (STUD>=1); Table 2 koff = 0.259
-    drv <- fixed(50e-6); label("Injection-site binding reaction volume (L)") # TC1model.txt DRV (EXPERIMENT>=1) = 50*1e-6
+    v_injection_site <- fixed(50e-6); label("Injection-site binding reaction volume (L)") # TC1model.txt DRV (EXPERIMENT>=1) = 50*1e-6
     mtt_ln <- fixed(6.09063); label("Mean transit time, injection site to draining lymph node (h)") # TC1model.txt PLMTT = ILMTT = 6.09063
     smtt_pep <- fixed(0.249282); label("Mean absorption time of free peptide (h)") # TC1model.txt SMTTUNPEP = 0.249282
     mtt_ln_plasma <- fixed(0.0120801); label("Mean transit time, lymph node to plasma (h)") # TC1model.txt LN1CMTT = 0.0120801
@@ -358,7 +355,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     clb_coef <- fixed(0.0224383); label("BiAb linear clearance coefficient at 20 g (mL/h)") # TC1model.txt CLB (STUD>0) = 0.0224383*(WT/20)^0.75/1000
     vcb_coef <- fixed(0.929406); label("BiAb central volume coefficient at 20 g (mL)") # TC1model.txt VCB = 0.929406*(WT/20)/1000
     vmax_ab <- fixed(0.0327985); label("BiAb Michaelis-Menten maximum elimination rate, deposited value divided by 1000 in model (nmol/h)") # TC1model.txt VMAX (STUD>0) = 0.0327985/1000
-    kmab <- fixed(0.0458258); label("BiAb Michaelis-Menten constant, deposited value divided by 1000 in model (nmol/L)") # TC1model.txt KM = 0.0458258/1000
+    km_biab <- fixed(0.0458258); label("BiAb Michaelis-Menten constant, deposited value divided by 1000 in model (nmol/L)") # TC1model.txt KM = 0.0458258/1000
     clp_coef <- fixed(273.389); label("Peptide clearance coefficient at 20 g (mL/h)") # TC1model.txt CLP (STUD>0) = 273.389*(WT/20)^0.75/1000
     vcp_coef <- fixed(1.27843); label("Peptide central volume coefficient at 20 g (mL)") # TC1model.txt VCP = 1.27843*(WT/20)/1000
 
@@ -380,7 +377,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     k_death_cd8 <- fixed(0.022); label("CD8+ T-cell activation-linked death scale, deposited value divided by 24 in model (1/day)") # TC1model.txt KAT (CD8) = 0.022/24
     ket_mult <- fixed(2.02); label("Effector-memory death-rate multiple of KAT (unitless)") # TC1model.txt KET = 2.02*KAT
     kmt_mult <- fixed(0.2); label("Central-memory death-rate multiple of KAT (unitless)") # TC1model.txt KMT = 0.2*KAT
-    kapd <- fixed(0.62754); label("CD8+ activation/proliferation/differentiation rate, deposited value divided by 24 in model (1/day)") # TC1model.txt KAPD (CD8) = 0.62754/24 (KACT = KP = KDIFF = KAPD)
+    kact_cd8 <- fixed(0.62754); label("CD8+ activation/proliferation/differentiation rate, deposited value divided by 24 in model (1/day)") # TC1model.txt KAPD (CD8) = 0.62754/24 (KACT = KP = KDIFF = KAPD)
     kpep50 <- fixed(11.0177e3); label("Peptide-MHC number for half-maximal T-cell effect (molecules)") # TC1model.txt KPEP50 = 11.0177*1E3
     exp_frc <- fixed(5.08485e-6); label("Peptide-specific fraction of naive lymph-node T cells (fraction)") # TC1model.txt EXP_FRC_ALL (TC-1) = 5.08485/1E6
     immune_lit <- fixed(8.5e9); label("Immune-cell density of lymph-node tissue (cells/g)") # TC1model.txt IMMUNE_LIT = 8.5E9 (Suppl. Table S4)
@@ -438,8 +435,8 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     f12 <- (1 - frac_pop) * bio_ab # BiAb fraction to inguinal depot
     f5 <- frac_pop # peptide fraction to popliteal depot
     f6 <- (1 - frac_pop) # peptide fraction to inguinal depot
-    konDpop <- kon / (drv * f11)
-    konDing <- kon / (drv * f12)
+    konDpop <- kon / (v_injection_site * f11)
+    konDing <- kon / (v_injection_site * f12)
     konP <- kon / vcb
     konLpop <- kon / (wtpln * 1e-6)
     konLing <- kon / (wtiln * 1e-6)
@@ -455,7 +452,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     katH <- k_death_cd8 / 24
     ket <- ket_mult * katH
     kmt <- kmt_mult * katH
-    kapdH <- kapd / 24 # KACT = KP = KDIFF
+    kapdH <- kact_cd8 / 24 # KACT = KP = KDIFF
 
     # --- naive T-cell baselines (operator ruling B lymph-node weights) ---
     baseTnPop <- immune_lit * wtpln * 1e-3 * exp_frc
@@ -468,7 +465,7 @@ Ibrahim_2026_vaccineTumor_tc1_qsp <- function() {
     # vmaxAb and kmAb are the deposited pre-/1000 values (TC1model.txt
     # VMAX = 0.0327985/1000, KM = 0.0458258/1000).
     ab_plasma_total <- ab_plasma + rc_plasma + rc2_plasma
-    mmScale <- ((vmax_ab / 1000) / (kmab / 1000 + ab_plasma_total / vcb)) *
+    mmScale <- ((vmax_ab / 1000) / (km_biab / 1000 + ab_plasma_total / vcb)) *
       (WT / 20)^0.75 / vcb
 
     # popliteal injection-site depots

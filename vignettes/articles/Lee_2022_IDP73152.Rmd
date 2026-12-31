@@ -258,13 +258,13 @@ venous_organs <- c(
 flow_check <- do.call(rbind, lapply(sp_names, function(sp) {
   x <- th[[sp]]
   named <- sum(vapply(venous_organs, function(o) unname(x[[paste0("q_", o)]]), numeric(1)))
-  q_rest <- unname(x[["q_co"]]) - named
+  q_rest <- unname(x[["q_cardiac_output"]]) - named
   data.frame(
     species = sp,
-    cardiac_output = unname(x[["q_co"]]),
+    cardiac_output = unname(x[["q_cardiac_output"]]),
     named_tissue_flow = named,
     rest_of_body = q_rest,
-    rest_pct = 100 * q_rest / unname(x[["q_co"]])
+    rest_pct = 100 * q_rest / unname(x[["q_cardiac_output"]])
   )
 }))
 stopifnot(all(flow_check$rest_of_body > 0))

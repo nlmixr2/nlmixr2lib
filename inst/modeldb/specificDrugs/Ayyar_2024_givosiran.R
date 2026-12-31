@@ -4,15 +4,14 @@ Ayyar_2024_givosiran <- function() {
   vignette <- "Ayyar_2024_givosiran"
   paper_specific_compartments <- c("cyto", "cyto_asn1", "risc")
   paper_specific_parameters <- c(
-    "lcl_formation_elimination_asn1",
     "lrisc_total",
     "lkassk",
     "lkdisk",
     "lkassl",
     "lkdisl",
-    "lfesc",
+    "lf_escape_endosome",
     "lkdege",
-    "lkcle",
+    "lk_cleavage_galnac",
     "lkonapp",
     "lkcomplx",
     "lkdegc"
@@ -161,9 +160,9 @@ Ayyar_2024_givosiran <- function() {
     lkassl   <- log(0.00035); label("Liver binding association constant k_ass_l (1/h)")          # Table 1, shared rat/human: 0.00035 (58% RSE)
     lkdisl   <- log(0.0036);  label("Liver binding dissociation constant k_dis_l (1/h)")         # Table 1, shared rat/human: 0.0036 (29% RSE)
     lv_hepatocyte    <- log(0.69);    label("Liver hepatocyte cellular volume V_hep (L)")                # Table 1, human (allometric exponent b_vol=1.0; rat 0.00272 L)
-    lfesc    <- log(0.01);    label("Escaped fraction of endosomal siRNA f_esc (unitless)")      # Table 1, fixed at 0.01 (1%); paper text p.180
+    lf_escape_endosome    <- log(0.01);    label("Escaped fraction of endosomal siRNA f_esc (unitless)")      # Table 1, fixed at 0.01 (1%); paper text p.180
     lkdege   <- log(0.007);   label("Endosomal degradation rate constant k_deg_e (1/h)")         # Table 1, human (allometric, b_deg=-0.24; rat 0.028, monkey 0.013)
-    lkcle    <- log(1.32);    label("GalNAc cleavage rate from GalNAc-siRNA k_cle (1/h)")        # Table 1, shared across species: 1.32 (= k_off; Ayyar 2021)
+    lk_cleavage_galnac    <- log(1.32);    label("GalNAc cleavage rate from GalNAc-siRNA k_cle (1/h)")        # Table 1, shared across species: 1.32 (= k_off; Ayyar 2021)
     lkonapp  <- log(1.4e-5);  label("RISC association rate constant k_on_app (1/(nM*h))")        # Table 1, shared rat/human: 1.4e-5 (36% RSE)
     lrisc_total <- log(30);      label("Total liver RISC concentration RISC_tot (nM)")              # Table 1, fixed across species: 30 (paper Table 1)
     lkcomplx <- log(0.042);   label("RISC-loaded siRNA degradation rate k_complx (1/h)")         # Table 1, shared rat/human: 0.042 (31% RSE)
@@ -204,9 +203,9 @@ Ayyar_2024_givosiran <- function() {
     kassl   <- exp(lkassl)
     kdisl   <- exp(lkdisl)
     v_hepatocyte    <- exp(lv_hepatocyte)
-    fesc    <- exp(lfesc)
+    f_escape_endosome    <- exp(lf_escape_endosome)
     kdege   <- exp(lkdege)
-    kcle    <- exp(lkcle)
+    k_cleavage_galnac    <- exp(lk_cleavage_galnac)
     konapp  <- exp(lkonapp)
     risc_total <- exp(lrisc_total)
     kcomplx <- exp(lkcomplx)
@@ -280,21 +279,21 @@ Ayyar_2024_givosiran <- function() {
     d/dt(complex_asn1) <- flux_met_bind - flux_met_unbind - flux_met_int
 
     # Eq 6: internalized parent-ASGPR complex (nmol)
-    d/dt(liver) <- flux_par_int - kcle * liver
+    d/dt(liver) <- flux_par_int - k_cleavage_galnac * liver
 
     # Eq 7: internalized metabolite-ASGPR complex (nmol)
-    d/dt(liver_asn1) <- flux_met_int - kcle * liver_asn1
+    d/dt(liver_asn1) <- flux_met_int - k_cleavage_galnac * liver_asn1
 
     # Eq 8: free endosomal parent siRNA (nmol)
     # Two kdeg_e terms: degradation and escape-to-cytosol; both retained
     # exactly as in paper Eq 8.
-    d/dt(liver_endo) <- kcle * liver -
-                      kdege * liver_endo - fesc * kdege * liver_endo -
+    d/dt(liver_endo) <- k_cleavage_galnac * liver -
+                      kdege * liver_endo - f_escape_endosome * kdege * liver_endo -
                       kassl * liver_endo + kdisl * liver_deep
 
     # Eq 9: free endosomal metabolite siRNA (nmol)
-    d/dt(liver_endo_asn1) <- kcle * liver_asn1 -
-                           kdege * liver_endo_asn1 - fesc * kdege * liver_endo_asn1 -
+    d/dt(liver_endo_asn1) <- k_cleavage_galnac * liver_asn1 -
+                           kdege * liver_endo_asn1 - f_escape_endosome * kdege * liver_endo_asn1 -
                            kassl * liver_endo_asn1 + kdisl * liver_deep_asn1
 
     # Eq 10: liver endosomal parent bound pool (nmol)
@@ -304,12 +303,12 @@ Ayyar_2024_givosiran <- function() {
     d/dt(liver_deep_asn1) <- kassl * liver_endo_asn1 - kdisl * liver_deep_asn1
 
     # Eq 12: free cytoplasmic parent siRNA (nmol; paper concentration form * Vhep)
-    d/dt(cyto) <- fesc * kdege * liver_endo -
+    d/dt(cyto) <- f_escape_endosome * kdege * liver_endo -
                   kdegc * cyto -
                   flux_par_risc
 
     # Eq 13: free cytoplasmic metabolite siRNA (nmol)
-    d/dt(cyto_asn1) <- fesc * kdege * liver_endo_asn1 -
+    d/dt(cyto_asn1) <- f_escape_endosome * kdege * liver_endo_asn1 -
                        kdegc * cyto_asn1 -
                        flux_met_risc
 

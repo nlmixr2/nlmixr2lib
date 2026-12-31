@@ -15,5 +15,9 @@ former_names:
   now: lk_resistance_on
   models: 11
   step: one-meaning
+- name: kar
+  now: k_resistance_on
+  models: 1
+  step: short-names
 gloss: canonical rate constant of the onset of adaptive resistance
 section: Paper-named mechanistic parameters

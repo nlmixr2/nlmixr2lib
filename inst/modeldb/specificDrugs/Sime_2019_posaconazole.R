@@ -225,7 +225,7 @@ Sime_2019_posaconazole <- function() {
     )
   )
 
-  paper_specific_parameters <- c("nalb")
+  paper_specific_parameters <- c("n_binding_sites_albumin")
 
   ini({
     # ------------------------------------------------------------------------
@@ -272,7 +272,7 @@ Sime_2019_posaconazole <- function() {
     # Binding stoichiometry. Methods 'Structural base model and binding model',
     # final sentence: 'N was assumed to be 1.' Not estimated.
     # ------------------------------------------------------------------------
-    nalb <- fixed(1); label("Number of posaconazole binding sites per albumin molecule (unitless)")
+    n_binding_sites_albumin <- fixed(1); label("Number of posaconazole binding sites per albumin molecule (unitless)")
     # Methods, Eq. 3 definition list: 'N is the number of posaconazole binding sites per molecule of albumin. N was assumed to be 1.'
 
     # ------------------------------------------------------------------------
@@ -341,7 +341,7 @@ Sime_2019_posaconazole <- function() {
     #      Bmax = Alb * N * (Mposa / MAlb) * 1000
     #    The 1000 converts the albumin concentration from g/L to mg/L so that
     #    Bmax is a posaconazole concentration in mg/L, matching KD.
-    bmax <- ALB * nalb * (MW_POSA / MW_ALB) * 1000
+    bmax <- ALB * n_binding_sites_albumin * (MW_POSA / MW_ALB) * 1000
 
     # 4. Plasma concentrations of the two central species.
     Cc_unbound <- central / vc

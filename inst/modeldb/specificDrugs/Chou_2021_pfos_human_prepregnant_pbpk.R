@@ -141,7 +141,7 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     lkm_apical           <- fixed(log(64.4));  label("Michaelis constant, apical transporters (mg/L)")              # Table 2 human 'Km_apical' before-pregnancy = 64.4
     lrafbaso             <- fixed(log(1));      label("Relative activity factor, basolateral transporters (unitless)") # Table 2 human 'RAFbaso' = 1
     lrafapi              <- fixed(log(0.001));  label("Relative activity factor, apical transporters (unitless)")      # Table 2 human 'RAFapi' before-pregnancy = 0.001
-    lkdif                <- fixed(log(0.001));  label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Table 2 human 'Kdif' = 0.001
+    lps_dif_proximal_tubule                <- fixed(log(0.001));  label("Diffusion rate, kidney blood to proximal tubule cells (L/h)")   # Table 2 human 'Kdif' = 0.001
     lk_ptc_plasma             <- fixed(log(0.150));  label("Efflux rate constant, tubule cells to plasma KeffluxC (1/h/kg^-0.25)")  # Table 2 human 'KeffluxC' before-pregnancy = 0.150
 
     # Residual error placeholder: the paper reports no residual-error
@@ -173,7 +173,7 @@ Chou_2021_pfos_human_prepregnant_pbpk <- function() {
     Km_apical <- exp(lkm_apical)
     RAFbaso   <- exp(lrafbaso)
     RAFapi    <- exp(lrafapi)
-    Kdif      <- exp(lkdif)
+    Kdif      <- exp(lps_dif_proximal_tubule)
     KeffluxC  <- exp(lk_ptc_plasma)
 
     # =====================================================================

@@ -94,7 +94,6 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     "vleaky_wo_bm",
     "lflow1",
     "lflow2",
-    "ba",
     "cd3_per_cell",
     "cd38_per_cell",
     "cd38_per_monocyte",
@@ -499,7 +498,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     # for ISB 2001 (source reference 36), not fitted here.
     lcl <- fixed(log(0.253)); label("Non-specific plasma clearance (L/day)")                               # Table 1, Human QSP model; scaled from hFcRn mouse
     lka <- fixed(log(0.5));   label("Subcutaneous absorption rate constant (1/day)")                       # Table S2, Human QSP model: KA
-    ba <- fixed(0.75);  label("Subcutaneous bioavailability (unitless)")                             # Table S2, Human QSP model: BA
+    fdepot <- fixed(0.75);  label("Subcutaneous bioavailability (unitless)")                             # Table S2, Human QSP model: BA
 
     # ================================================================
     # Target densities (molecules per cell) and soluble target
@@ -672,7 +671,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
          (1 - reflection_vascular_leaky) * lflow2 * f_bm * plasma -
          (1 - reflection_vascular_tight) * lflow1 * plasma +
          lq_lymph * lymph +
-         ka * ba * depot) / vp
+         ka * fdepot * depot) / vp
 
     d/dt(drug_cd3cd4) <-
       (kon_cd3_d * plasma * u_cd3cd4 - koff_cd3_d * drug_cd3cd4) -
@@ -988,7 +987,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
 
     # The SC depot loses drug both to systemic absorption (Ka*BA) and to
     # presystemic loss (Ka*(1-BA)), so it empties at Ka regardless of BA.
-    d/dt(depot) <- -ka * (1 - ba) * depot - ka * ba * depot
+    d/dt(depot) <- -ka * (1 - fdepot) * depot - ka * fdepot * depot
 
     # ================================================================
     # 7. Active species and the nACT exposure metric.

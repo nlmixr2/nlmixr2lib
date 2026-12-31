@@ -19,5 +19,9 @@ former_names:
   now: k12
   models: 2
   step: grandfathered-list
+- name: k12p
+  now: k12_pac1
+  models: 1
+  step: short-names
 gloss: canonical bare central-to-first-peripheral rate constant
 section: Bare structural PK parameters

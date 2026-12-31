@@ -100,14 +100,14 @@ below collects them in one place for review.
 | `ld2` (D2) | log(20.2) | Jeon 2013 Table 4 |
 | `lka` (Ka) | log(0.00653) | Jeon 2013 Table 4 |
 | `lalag` (ALAG) | log(85.7) | Jeon 2013 Table 4 |
-| `lrf` (RF) | log(0.185) | Jeon 2013 Table 4; logit form per Table 4 footnote b |
+| `llogitf_zero_order` (RF) | log(0.185) | Jeon 2013 Table 4; logit form per Table 4 footnote b |
 | `lbase` (BASE) | log(5.85) | Jeon 2013 Table 4 |
 | `lkout` (Kout) | log(0.0311) | Jeon 2013 Table 4 |
 | `lemax` (EMAX) | log(16.1) | Jeon 2013 Table 4 |
-| `lga` (GA, Hill) | log(1.24) | Jeon 2013 Table 4 |
-| `lca` (CA) | log(405) | Jeon 2013 Table 4 |
+| `lhill` (GA, Hill) | log(1.24) | Jeon 2013 Table 4 |
+| `lemax_ec50_increase` (CA) | log(405) | Jeon 2013 Table 4 |
 | `lk_ec50_increase` (CB) | log(0.0068) | Jeon 2013 Table 4 |
-| `lecb` (ECB) | log(2.17) | Jeon 2013 Table 4 |
+| `lec50_baseline` (ECB) | log(2.17) | Jeon 2013 Table 4 |
 | `lmtt` (MTT) | log(14.6) | Jeon 2013 Table 4 |
 | IIV PK: omega_CL, omega_V, omega_D2, omega_RF, omega_Ka | CV% | Jeon 2013 Table 4 (converted to log-scale variance via omega^2 = log(CV^2 + 1)) |
 | IIV PD: omega_BASE, omega_CB, omega_GA, omega_ECB, omega_MTT | CV% | Jeon 2013 Table 4 (converted to log-scale variance via omega^2 = log(CV^2 + 1)) |

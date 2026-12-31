@@ -70,8 +70,8 @@ The per-parameter origin is recorded as an in-file comment next to each
 
 | Equation / parameter | Value (SE)     | Source location          |
 |----------------------|---------------:|--------------------------|
-| `asy` (typical long-term z score, Ukraine ref, AGE = 4.3 y) | -1.07 (0.08) | Table 2 row Asy |
-| `cov_age_asy`          | -0.11 (0.03)   | Table 2 row Asy:age      |
+| `asymptote_cd4` (typical long-term z score, Ukraine ref, AGE = 4.3 y) | -1.07 (0.08) | Table 2 row Asy |
+| `cov_age_asymptote_cd4`          | -0.11 (0.03)   | Table 2 row Asy:age      |
 | `e0_cd4` (typical pre-ART z score, Ukraine ref, AGE = 4.3 y) | -2.42 (0.28) | Table 2 row Int |
 | `cov_age_e0_cd4`    | -0.29 (0.09)   | Table 2 row Int:age      |
 | `cov_region_poland_e0_cd4`      | +0.44 (0.29) | Table 2 row Int:Poland      |
@@ -92,7 +92,7 @@ The per-parameter origin is recorded as an in-file comment next to each
 | Asymptotic-recovery functional form | n/a | Methods 'Mixed-effects Modeling' and Equation 1 |
 
 Variances of random effects are encoded as **additive normal** on the
-natural (z-score) scale for `asy` and `e0_cd4`, and additive normal
+natural (z-score) scale for `asymptote_cd4` and `e0_cd4`, and additive normal
 on the linear (1/year) scale for `k_recovery_cd4`, matching the source paper's
 "Variance of REs" column (which reports raw variances, not %CV).
 
@@ -201,7 +201,7 @@ ggplot(sim_3a, aes(x = time, y = Cc, colour = age_label, linetype = age_label)) 
 Figure 3B compares the typical-value trajectories for an 8-year-old
 monoinfected child (solid line) versus an 8-year-old HIV/HCV
 coinfected child (long-dashed line). Both share the same intercept
-and asymptote (HCV coinfection does not affect `e0_cd4` or `asy`),
+and asymptote (HCV coinfection does not affect `e0_cd4` or `asymptote_cd4`),
 but coinfection slows the recovery rate by a factor of `1 + cov_hcv_pos_krec =
 0.23`, taking ~2 years to reach half-recovery instead of ~5 months.
 
@@ -248,12 +248,12 @@ asy_pop  <- -1.07
 int_pop  <- -2.42
 krec_pop <- 1.55
 ref_age  <- 4.3
-cov_age_asy       <- -0.11
+cov_age_asymptote_cd4       <- -0.11
 cov_age_e0_cd4 <- -0.29
 cov_hcv_pos_k_recovery_cd4  <- -0.77
 
 closed_form <- function(t, age, hcv) {
-  asy_i <- asy_pop + cov_age_asy       * (age - ref_age)
+  asy_i <- asy_pop + cov_age_asymptote_cd4       * (age - ref_age)
   int_i <- int_pop + cov_age_e0_cd4 * (age - ref_age)
   k_i   <- krec_pop * (1 + cov_hcv_pos_k_recovery_cd4 * hcv)
   asy_i + (int_i - asy_i) * exp(-k_i * t)
@@ -446,8 +446,8 @@ unaffected by country.
 
 * **Additive normal IIV on krec (the recovery-rate constant).** Table
   2's "Variance of REs" column reports raw variances (not %CV), so
-  the random effects on `asy`, `e0_cd4`, and `k_recovery_cd4` are encoded as
-  additive normal etas on the natural (z-score) scale for `asy` and
+  the random effects on `asymptote_cd4`, `e0_cd4`, and `k_recovery_cd4` are encoded as
+  additive normal etas on the natural (z-score) scale for `asymptote_cd4` and
   `e0_cd4`, and additive normal on the linear (1/year) scale for
   `k_recovery_cd4`. The latter is unusual for a positive rate constant -- with
   SD = 0.62 around a typical value of 1.55 (mono) or 0.357 (coinf),
@@ -499,7 +499,7 @@ unaffected by country.
 * **Age covariate is time-fixed at ART initiation.** Although a child
   ages during the follow-up window, the source model uses the age at
   ART initiation as a time-fixed baseline covariate on `e0_cd4`
-  and `asy`. The packaged model expects the same AGE column on every
+  and `asymptote_cd4`. The packaged model expects the same AGE column on every
   observation row for a given subject; the rxode2 `time` column
   carries duration on ART (in years).
 

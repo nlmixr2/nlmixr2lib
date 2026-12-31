@@ -133,7 +133,7 @@ obs_rows <- function(times) {
 | `log10_beta` | -4.33, fixed | Supplementary Table 5, Previous RV217 |
 | `log10_pi` | 1.32, fixed | Supplementary Table 5, Previous RV217 |
 | `lkdeath_infected` (kappa) | 0.43, fixed | Supplementary Table 5, Previous RV217 |
-| `lnpow` (n) | 0.14, fixed | Supplementary Table 5, Previous RV217 |
+| `lpow_infected_density` (n) | 0.14, fixed | Supplementary Table 5, Previous RV217 |
 | `lkel_virus` (gamma) | 23 /day, fixed | Supplementary Table 5; `g = 23` in `PKPD_Holte.txt` |
 | `b_pi_ic80` | -0.07 | Supplementary Table 5, Indirect effects |
 | `log10_ic80_ref` | 0.638, fixed | Methods Eq. 6 (median, not printed); authors' scripts `log10(gmt80ls) - 0.638` |
@@ -142,7 +142,7 @@ obs_rows <- function(times) {
 | `etalkdeath_target`, `etalog10_beta`, `etalkdeath_infected` | SD 1.37, 0.61, 0.39 | Supplementary Table 5, Previous RV217 |
 | `etalog10_pi` | SD 0.14 | Supplementary Table 5, Indirect effects |
 | correlations of the four etas above | 0.91, -0.77, -0.22, -0.71, -0.41, 0.18 | Supplementary Table 5, Present RV217 |
-| `etalnpow` | SD 0.26, fixed | Supplementary Table 5, Previous RV217 |
+| `etalpow_infected_density` | SD 0.26, fixed | Supplementary Table 5, Previous RV217 |
 | `expSd_viral_load` | 1.16 (natural log), fixed | Supplementary Table 5 sigma_V; Monolix log-normal constant error in the authors' scripts |
 | Viral ODEs | | Methods Eq. 5; `PKPD_Holte.txt` (adds `- beta S V` to the virus equation) |
 | Neutralization | | Methods Eq. 7 |
@@ -181,7 +181,7 @@ ka_events <- dplyr::bind_rows(lapply(seq_len(nrow(pl)), function(i) {
       etalog10_pi = p$lp_mode - (th[["log10_pi"]] +
         th[["b_pi_ic80"]] * (log10(p$gmt80ls) - th[["log10_ic80_ref"]])),
       etalkdeath_infected = log(p$dI_mode) - th[["lkdeath_infected"]],
-      etalnpow = log(p$n_mode) - th[["lnpow"]]
+      etalpow_infected_density = log(p$n_mode) - th[["lpow_infected_density"]]
     )
 }))
 

@@ -114,7 +114,7 @@ Agoram_2006_darbepoetin_alfa <- function() {
     )
   )
 
-  paper_specific_parameters <- c("leepo", "f0depot", "p1depot")
+  paper_specific_parameters <- c("f0depot", "p1depot")
 
   ini({
     # Structural PK parameters (Agoram 2006 Table 3 'Final population covariate
@@ -125,7 +125,7 @@ Agoram_2006_darbepoetin_alfa <- function() {
     lvp   <- log(1.21);   label("Peripheral volume (L)")                                               # Agoram 2006 Table 3: V2 = 1.21 L (%SEP 40.4)
     lq    <- log(0.0153); label("Inter-compartmental clearance (L/h)")                                 # Agoram 2006 Table 3: Q  = 0.0153 L/h (%SEP 38.1)
     lka   <- log(0.0212); label("Typical first-order SC absorption rate Ka at AGE 47 years (1/h)")     # Agoram 2006 Table 3: Ka = 0.0212 1/h (%SEP 3.54)
-    leepo <- log(0.0867); label("Typical endogenous-EPO contribution to serum concentration (ng/mL)")  # Agoram 2006 Table 3: eEPO = 0.0867 ng/mL (%SEP 4.19)
+    lrbase_epo <- log(0.0867); label("Typical endogenous-EPO contribution to serum concentration (ng/mL)")  # Agoram 2006 Table 3: eEPO = 0.0867 ng/mL (%SEP 4.19)
 
     # SC bioavailability as a linear function of SC dose amount (Agoram 2006
     # Results equation 7: F = F0 + p1 * Dose; Dose in ug). IIV on F0 and p1
@@ -148,7 +148,7 @@ Agoram_2006_darbepoetin_alfa <- function() {
     etalcl   ~ 0.075    # Agoram 2006 Table 3: omega^2 CL    = 0.075   (~CV 27.4%)
     etalvc   ~ 0.227    # Agoram 2006 Table 3: omega^2 V1    = 0.227   (~CV 47.6%)
     etalka   ~ 0.0832   # Agoram 2006 Table 3: omega^2 Ka    = 0.0832  (~CV 28.8%)
-    etaleepo ~ 0.132    # Agoram 2006 Table 3: omega^2 eEPO  = 0.132   (~CV 36.3%)
+    etalrbase_epo ~ 0.132    # Agoram 2006 Table 3: omega^2 eEPO  = 0.132   (~CV 36.3%)
 
     # Residual error - exponential (NONMEM Y = F * exp(eps), eps ~ N(0,
     # sigma^2)); encoded here as Cc ~ lnorm(expSd) with SD on the log scale.
@@ -163,7 +163,7 @@ Agoram_2006_darbepoetin_alfa <- function() {
     vp   <- exp(lvp)
     q    <- exp(lq)
     ka   <- exp(lka + etalka) * (AGE / 47)^cov_age_ka
-    eepo <- exp(leepo + etaleepo)
+    rbase_epo <- exp(lrbase_epo + etalrbase_epo)
 
     # Micro-constants for the two-compartment disposition.
     kel <- cl / vc
@@ -185,7 +185,7 @@ Agoram_2006_darbepoetin_alfa <- function() {
     # Total measured serum concentration = simulated darbepoetin alfa +
     # individual eEPO. Dose in ug, central in ug, vc in L -> central/vc in
     # ug/L = ng/mL; eepo also in ng/mL.
-    Cc <- central / vc + eepo
+    Cc <- central / vc + rbase_epo
     Cc ~ lnorm(expSd)
   })
 }

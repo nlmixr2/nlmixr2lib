@@ -68,7 +68,7 @@ physiological scaling parameters, together with the published ODE equations.
 
 | Parameter / equation | Value | Units | Source location |
 |---|---|---|---|
-| `jin` | 0.0017 | L/h | Table 1, Table S5, Table S6 (SE 0.00032), DataSheet2.xlsx `Jin` |
+| `cl_lnp_vascular_isf` | 0.0017 | L/h | Table 1, Table S5, Table S6 (SE 0.00032), DataSheet2.xlsx `Jin` |
 | `kup` | 0.9063 | 1/h | Table S5, Table S6 (SE 0.1), DataSheet2.xlsx `kup` (Table 1: 0.91) |
 | `kescape` | 0.0056 | 1/h | Table 1, Table S5, Table S6 (SE 0.012), DataSheet2.xlsx `kescape` |
 | `kdeg_endo` | 1.6486 | 1/h | Table S5, Table S6 (SE 0.82), DataSheet2.xlsx `kdeg_Endo` (Table 1: 1.65) |
@@ -84,7 +84,7 @@ physiological scaling parameters, together with the published ODE equations.
 | `kon_bil`, `koff_bil`, `kcat_bil` | 3.6, 932, 3.96 (fixed) | 1/(nM*h), 1/h, 1/h | Table S5, DataSheet2.xlsx `kon`, `koff`, `kcat` |
 | `kdeg_bil_slow` | 0.0126 (fixed) | 1/h | Table S5 `Kdeg_Bil_slow`, DataSheet2.xlsx `kdeg_Bil_slow` |
 | `bil_ic`, `f_ibil0` | 500, 0.85 (fixed) | nmol, fraction | DataSheet2.xlsx `Bil_IC`, Methods p. 4, Rules R46/R77 |
-| `krecycle_base`, `f_p` | 5, 0.05 (fixed) | 1/h, unitless | DataSheet2.xlsx `krecycle_base`, `f_p`; Figs. 7C and 8 (0 in Figs. 3-6) |
+| `krecycle_base`, `sf_recycled_lnp_uptake` | 5, 0.05 (fixed) | 1/h, unitless | DataSheet2.xlsx `krecycle_base`, `sf_recycled_lnp_uptake`; Figs. 7C and 8 (0 in Figs. 3-6) |
 | `bw_ref`, `cov_wt_vol`, `cov_wt_flow`, `liver_mass_ref` | 280, 1, 0.75, 15.7 (fixed) | g, unitless, unitless, g | Methods p. 4, DataSheet2.xlsx Rules R29, R47-R75 |
 | 19 reference volumes `v_*_ref` | 2.84e-5 to 4.38e-2 (fixed) | L | DataSheet2.xlsx Parameters R52-R70 (280 g rat; Tables S1-S4) |
 | 9 reference flows `q_*_ref`, `l_*_ref` | 4.22e-5 to 2.945 (fixed) | L/h | DataSheet2.xlsx Parameters R72-R80 (280 g rat; Tables S1-S3) |
@@ -308,7 +308,7 @@ ggplot(sim_q2w, aes(day, bil_total)) +
 ## Figure 4 and Table 2: Local sensitivity analysis of hepatocyte UGT AUC
 
 Replicates Figure 4 and Table 2 of Miyazawa et al. (2024): each of the six
-LNP/mRNA design parameters (`jin`, `kup`, `kdeg_endo`, `kescape`,
+LNP/mRNA design parameters (`cl_lnp_vascular_isf`, `kup`, `kdeg_endo`, `kescape`,
 `kdeg_mrna_hep`, `ktranslate`) is perturbed by +50% and -50% around baseline
 (`WT = 0.139 kg`, single IV bolus `0.5 mg/kg`, `krecycle_base = 0`), and the
 percentage change in cumulative hepatocyte UGT1A1 AUC (`ugt_auc` at 500 h) is
@@ -331,7 +331,7 @@ base_auc <- solve_ugt_auc(mod_norec)
 
 sens_spec <- tibble::tribble(
   ~param,           ~label,         ~base_val, ~paper_pos_pct, ~paper_neg_pct,
-  "jin",            "Jin",          0.0017,     5,              -11,
+  "cl_lnp_vascular_isf",            "Jin",          0.0017,     5,              -11,
   "kup",            "kup",          0.9063,    27,              -11,
   "kdeg_endo",      "kdeg_Endo",    1.6486,   100,              -33,
   "kescape",        "kescape",      0.0056,    50,              -50,
@@ -476,21 +476,21 @@ ev_7e <- dplyr::bind_rows(
   data.frame(id = 1L, time = c(0, 1000), amt = NA_real_, evid = 0L, cmt = "lnp_venous", WT = 0.139)
 )
 krec_grid <- seq(0, 5, by = 0.5)
-fig7e_df <- tidyr::crossing(krecycle_base = krec_grid, f_p = c(0.0025, 0.05)) |>
+fig7e_df <- tidyr::crossing(krecycle_base = krec_grid, sf_recycled_lnp_uptake = c(0.0025, 0.05)) |>
   dplyr::rowwise() |>
   dplyr::mutate(
     ugt_auc = {
-      m_tmp <- mod |> ini(krecycle_base = krecycle_base, f_p = f_p)
+      m_tmp <- mod |> ini(krecycle_base = krecycle_base, sf_recycled_lnp_uptake = sf_recycled_lnp_uptake)
       tail(rxode2::rxSolve(m_tmp, events = ev_7e)$ugt_auc, 1)
     }
   ) |>
   dplyr::ungroup() |>
-  dplyr::mutate(fp_label = sprintf("f_p = %g", f_p))
+  dplyr::mutate(fp_label = sprintf("f_p = %g", sf_recycled_lnp_uptake))
 
 # Verify opposite monotonicity of UGT AUC with krecycle_base (Fig. 7E)
-auc_hi_0 <- fig7e_df$ugt_auc[fig7e_df$f_p == 0.05 & fig7e_df$krecycle_base == 0]
-auc_hi_5 <- fig7e_df$ugt_auc[fig7e_df$f_p == 0.05 & fig7e_df$krecycle_base == 5]
-auc_lo_5 <- fig7e_df$ugt_auc[fig7e_df$f_p == 0.0025 & fig7e_df$krecycle_base == 5]
+auc_hi_0 <- fig7e_df$ugt_auc[fig7e_df$sf_recycled_lnp_uptake == 0.05 & fig7e_df$krecycle_base == 0]
+auc_hi_5 <- fig7e_df$ugt_auc[fig7e_df$sf_recycled_lnp_uptake == 0.05 & fig7e_df$krecycle_base == 5]
+auc_lo_5 <- fig7e_df$ugt_auc[fig7e_df$sf_recycled_lnp_uptake == 0.0025 & fig7e_df$krecycle_base == 5]
 stopifnot(auc_hi_5 > auc_hi_0 * 1.4, auc_lo_5 < auc_hi_0 * 0.85)
 
 ggplot(fig7e_df, aes(krecycle_base, ugt_auc, color = fp_label, linetype = fp_label)) +
@@ -510,8 +510,8 @@ ggplot(fig7e_df, aes(krecycle_base, ugt_auc, color = fp_label, linetype = fp_lab
 ## Figure 8A: Virtual cohort dosing-schedule efficacy (Q1W, Q2W, Q4W)
 
 Replicates Figure 8A of Miyazawa et al. (2024) with a virtual cohort of
-`N = 60` adult rats (varying the nine parameters `jin`, `kup`, `kdeg_mrna_hep`,
-`kescape`, `krecycle_base`, `ktranslate`, `WT`, `bil_ic`, and `f_p` with 30% CV
+`N = 60` adult rats (varying the nine parameters `cl_lnp_vascular_isf`, `kup`, `kdeg_mrna_hep`,
+`kescape`, `krecycle_base`, `ktranslate`, `WT`, `bil_ic`, and `sf_recycled_lnp_uptake` with 30% CV
 log-normal variability, `krecycle_base = 5 1/h` and `f_p = 0.05` mean). Five
 doses are given under Q1W (every 7 d), Q2W (every 14 d), or Q4W (every 28 d);
 efficacy is the percentage of virtual animals maintaining `totalBil < 100 nmol`
@@ -525,14 +525,14 @@ rln30 <- function(n, mean_val) mean_val * exp(stats::rnorm(n, mean = 0, sd = sd_
 
 vpop_pars <- tibble::tibble(
   id = seq_len(n_vpop),
-  jin = rln30(n_vpop, 0.0017),
+  cl_lnp_vascular_isf = rln30(n_vpop, 0.0017),
   kup = rln30(n_vpop, 0.9063),
   kdeg_mrna_hep = rln30(n_vpop, 0.1232),
   kescape = rln30(n_vpop, 0.0056),
   krecycle_base = rln30(n_vpop, 5),
   ktranslate = rln30(n_vpop, 61540),
   bil_ic = rln30(n_vpop, 500),
-  f_p = rln30(n_vpop, 0.05)
+  sf_recycled_lnp_uptake = rln30(n_vpop, 0.05)
 )
 vpop_wt <- rln30(n_vpop, 0.139)
 

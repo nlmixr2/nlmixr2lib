@@ -106,15 +106,15 @@ entry. The table below collects them in one place.
 | `lk21` (KTP) | 5 / 2 / 1.8 / 5 per h | Table 1, row `KTP` |
 | `lkel` (KdP) | 0.035 / 0.18 / 0.06 / 0.2 per h | Table 1, row `KdP` |
 | `lkel_peripheral1` (KdT) | 0.035 / 0.18 / 0.06 / 0.2 per h | Table 1, row `KdT` |
-| `rap` (RAP) | 3 / 0.1 / 1 / 3 | Table 1, row `RAP` |
-| `rtp` (RTP) | 0.2 / 1 / 0.4 / 0.01 | Table 1, row `RTP` |
+| `sf_ka_depot_loss` (RAP) | 3 / 0.1 / 1 / 3 | Table 1, row `RAP` |
+| `sf_peripheral1_rate` (RTP) | 0.2 / 1 / 0.4 / 0.01 | Table 1, row `RTP` |
 | Initial AC concentration per dose | Table of 6 doses x 3 echinocandins | Table 3; SMX from the Table 3 footnote ("For SMX, 500 and 550 (ug/ml) were used for applied dosages of 200 and 250 (mg/kg) respectively") |
 | `d/dt(trophic) = KsTro*trophic - KdTro*trophic^2 - KTA*trophic + KAT*asci` | n/a | Table 4 "trophic Form"; Methods equation (d) |
 | `d/dt(asci) = KTA*trophic - KAT*asci - KdAsci*asci` | n/a | Table 4 "asci"; Methods equation (e) |
 | `kstro` (KsTro) | 1 per day | Table 4, "Basal Parameter Values" |
 | `kdtro` (KdTro) | 1e-7 per day | Table 4, "Basal Parameter Values" |
 | `k_asci_trophic` (KAT) | 0.1 per day | Table 4, "Basal Parameter Values" |
-| `kta` (KTA) | 0.1 per day | Table 4, "Basal Parameter Values" |
+| `k_trophic_asci` (KTA) | 0.1 per day | Table 4, "Basal Parameter Values" |
 | `kdasci` (KdAsci) | 2e-12 per day | Table 4, "Basal Parameter Values" |
 | `vdasci = kdAsci + ME*E/(E+Ec50)` (echinocandin) | n/a | Table 5, "Echinocandin effect on asci death" |
 | `vta = kTA*(1 - E/(E+Ec50))` (echinocandin) | n/a | Table 5, "Echinocandin effect on asci Formation" |
@@ -149,9 +149,9 @@ Liu 2018 reports. This is a deterministic identity, so it is asserted tightly.
 pd_par <- ui[["pneumocystis"]]$theta
 tro_ss <- with(
   as.list(pd_par),
-  (kstro - kta + k_asci_trophic * kta / (k_asci_trophic + kdasci)) / kdtro
+  (kstro - k_trophic_asci + k_asci_trophic * k_trophic_asci / (k_asci_trophic + kdasci)) / kdtro
 )
-asci_ss <- with(as.list(pd_par), kta * tro_ss / (k_asci_trophic + kdasci))
+asci_ss <- with(as.list(pd_par), k_trophic_asci * tro_ss / (k_asci_trophic + kdasci))
 
 # Integrate far past equilibration and compare against the closed form.
 ev_pd_long <- data.frame(
@@ -350,7 +350,7 @@ the cohort is reproducible across machines and thread counts.
 ```{r figure-5cd}
 set.seed(20260918)
 n_pop <- 200L # cohort cap is 200 per arm
-pd_names <- c("kstro", "kdtro", "kta", "k_asci_trophic", "kdasci")
+pd_names <- c("kstro", "kdtro", "k_trophic_asci", "k_asci_trophic", "kdasci")
 basal <- pd_par[pd_names]
 
 pop <- as.data.frame(lapply(basal, \(b) runif(n_pop, 0.7 * b, 1.3 * b)))
@@ -455,7 +455,7 @@ auc_closed <- function(model) {
   k21 <- exp(p$lk21)
   kel <- exp(p$lkel)
   kel_peripheral1 <- exp(p$lkel_peripheral1)
-  1 / ((k12 + kel) - k12 * k21 * p$rtp / (p$rtp * k21 + kel_peripheral1)) / p$rap
+  1 / ((k12 + kel) - k12 * k21 * p$sf_peripheral1_rate / (p$sf_peripheral1_rate * k21 + kel_peripheral1)) / p$sf_ka_depot_loss
 }
 
 # Single i.p. / p.o. dose, observed on a fine grid over 10 days. Observation

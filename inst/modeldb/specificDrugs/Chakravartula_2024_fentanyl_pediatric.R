@@ -55,7 +55,10 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     "coef_spencer_o2_co2_denominator",
     "coef_spencer_o2_co2_numerator",
     "po2_depression_lower",
-    "po2_depression_upper"
+    "po2_depression_upper",
+    "sf_spencer_dissociation",
+    "gain_chemoreflex_peripheral",
+    "gain_chemoreflex_central"
   )
 
   compartmentData <- list(
@@ -231,7 +234,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     label("Baseline wakefulness drive W (L/min)")                                            # Table S4 age 10: W = 6.142 (adult 6.620)
 
     # ===== Alveolar / gas-exchange parameters (v_a age-varying; Table S1) =====
-    v_a         <- fixed(1.691)
+    v_alveolar         <- fixed(1.691)
     label("Alveolar / lung volume V_A (L)")                                                  # Table S1 age 10: lung volume = 1.691 L (adult 3.28)
     p_i_co2     <- fixed(0.0)
     label("Inspired CO2 partial pressure P_I_co2; room-air = 0 (mmHg)")                     # Mann 2022 / FDA delaypars.R: P_I_co2 = 0
@@ -269,7 +272,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     label("Spencer cross-term alpha2 (O2 effect on CO2 binding) (1/mmHg)")                           # Mann 2022 / FDA delaypars.R: alpha2 = 0.05591
     coef_spencer_o2_co2_numerator    <- fixed(0.03255)
     label("Spencer cross-term beta2 (O2 effect on CO2 binding) (1/mmHg)")                            # Mann 2022 / FDA delaypars.R: beta2 = 0.03255
-    z_sp        <- fixed(0.02272)
+    sf_spencer_dissociation        <- fixed(0.02272)
     label("Spencer scale Z (not stated)")                                                                # Mann 2022 / FDA delaypars.R: Z = 0.02272
     c1_spencer  <- fixed(9.0)
     label("Spencer O2-asymptote C1Spencer (not stated)")                                                # Mann 2022 / FDA delaypars.R: C1Spencer = 9
@@ -285,7 +288,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     label("Tissue blood-flow O2-sensitivity coefficient rou (unitless)")                    # Mann 2022 / FDA delaypars.R: rou = 0.32
     v_brain         <- fixed(1.205)
     label("Brain volume V_B (L)")                                                           # Table S1 age 10: brain volume = 1.205 L (adult 1.320)
-    v_t         <- fixed(19.165)
+    v_tissue         <- fixed(19.165)
     label("Peripheral-tissue (other tissue) volume V_T (L)")                                # Table S1 age 10: other tissue volume = 19.165 L (adult 38.680)
     m_b_co2_lmin <- fixed(0.065)
     label("Brain CO2 metabolic production rate M_B_co2 at baseline (L/min)")                # Table S2 age 10: M_B_co2 = 0.065 (adult 0.040)
@@ -347,9 +350,9 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     label("Peripheral-drive filtering time-constant tau_Dp; = 7 s (min)")                  # Mann 2022 / FDA delaypars.R: tau_Dp = 7 s
     time_constant_drive_central_min  <- fixed(1.0)
     label("Central-drive filtering time-constant tau_Dc; = 60 s (min)")                    # Mann 2022 / FDA delaypars.R: tau_Dc = 60 s
-    g_dp        <- fixed(2.5)
+    gain_chemoreflex_peripheral        <- fixed(2.5)
     label("Peripheral-drive gain G_Dp (not stated)")                                                    # Mann 2022 / FDA delaypars.R: G_Dp = 2.5
-    g_dc        <- fixed(2.0)
+    gain_chemoreflex_central        <- fixed(2.0)
     label("Central-drive gain G_Dc (not stated)")                                                       # Mann 2022 / FDA delaypars.R: G_Dc = 2
 
     # ===== Chemoreflex transport-delay durations (unchanged from Mann 2022) =====
@@ -365,7 +368,7 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     label("Baseline brain O2 partial pressure P_B_o2_0 (mmHg)")                            # Mann 2022 / FDA delaypars.R: P_B_o2_0 = 32 (reference set-point, not age-tabulated)
 
     # ===== Central ventilatory depression factor alphaH (unchanged from Mann 2022) =====
-    gh          <- fixed(10.0)
+    slope_hypoxic_depression          <- fixed(10.0)
     label("Hypoxic ventilatory depression slope G_H (unitless)")                            # Mann 2022 / FDA delaypars.R: Gh = 10
     po2_depression_lower  <- fixed(29.8)
     label("alphaH lower-saturation brain O2 threshold theta_Hmin (mmHg)")                  # Mann 2022 / FDA delaypars.R: theta_Hmin = 29.8
@@ -435,36 +438,36 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     f2_b   <- p_b_co2 * (1 + coef_spencer_o2_co2_numerator * p_b_o2) /
               (k2_spencer * (1 + coef_spencer_o2_co2_denominator * p_b_o2))
     f2_b_p <- (f2_b > 0) * f2_b
-    c_vb_co2 <- z_sp * c2_spencer * (f2_b_p^(1 / a2_spencer)) /
+    c_vb_co2 <- sf_spencer_dissociation * c2_spencer * (f2_b_p^(1 / a2_spencer)) /
                 (1 + f2_b_p^(1 / a2_spencer))
     f1_b   <- p_b_o2 * (1 + coef_spencer_co2_o2_numerator * p_b_co2) /
               (k1_spencer * (1 + coef_spencer_co2_o2_denominator * p_b_co2))
     f1_b_p <- (f1_b > 0) * f1_b
-    c_vb_o2  <- z_sp * c1_spencer * (f1_b_p^(1 / a1_spencer)) /
+    c_vb_o2  <- sf_spencer_dissociation * c1_spencer * (f1_b_p^(1 / a1_spencer)) /
                 (1 + f1_b_p^(1 / a1_spencer))
 
     # Tissue venous concentrations
     f2_t   <- p_t_co2 * (1 + coef_spencer_o2_co2_numerator * p_t_o2) /
               (k2_spencer * (1 + coef_spencer_o2_co2_denominator * p_t_o2))
     f2_t_p <- (f2_t > 0) * f2_t
-    c_vt_co2 <- z_sp * c2_spencer * (f2_t_p^(1 / a2_spencer)) /
+    c_vt_co2 <- sf_spencer_dissociation * c2_spencer * (f2_t_p^(1 / a2_spencer)) /
                 (1 + f2_t_p^(1 / a2_spencer))
     f1_t   <- p_t_o2 * (1 + coef_spencer_co2_o2_numerator * p_t_co2) /
               (k1_spencer * (1 + coef_spencer_co2_o2_denominator * p_t_co2))
     f1_t_p <- (f1_t > 0) * f1_t
-    c_vt_o2  <- z_sp * c1_spencer * (f1_t_p^(1 / a1_spencer)) /
+    c_vt_o2  <- sf_spencer_dissociation * c1_spencer * (f1_t_p^(1 / a1_spencer)) /
                 (1 + f1_t_p^(1 / a1_spencer))
 
     # End-tidal (alveolar) concentrations
     f2_e   <- palv_co2 * (1 + coef_spencer_o2_co2_numerator * palv_o2) /
               (k2_spencer * (1 + coef_spencer_o2_co2_denominator * palv_o2))
     f2_e_p <- (f2_e > 0) * f2_e
-    c_e_co2 <- z_sp * c2_spencer * (f2_e_p^(1 / a2_spencer)) /
+    c_e_co2 <- sf_spencer_dissociation * c2_spencer * (f2_e_p^(1 / a2_spencer)) /
                (1 + f2_e_p^(1 / a2_spencer))
     f1_e   <- palv_o2 * (1 + coef_spencer_co2_o2_numerator * palv_co2) /
               (k1_spencer * (1 + coef_spencer_co2_o2_denominator * palv_co2))
     f1_e_p <- (f1_e > 0) * f1_e
-    c_e_o2  <- z_sp * c1_spencer * (f1_e_p^(1 / a1_spencer)) /
+    c_e_o2  <- sf_spencer_dissociation * c1_spencer * (f1_e_p^(1 / a1_spencer)) /
                (1 + f1_e_p^(1 / a1_spencer))
 
     # ===== Blood flow control (PEDIATRIC: brain uses yco2 + y_child_o2) =====
@@ -488,9 +491,9 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     c_a_o2  <- (1 - s1_shunt) * c_e_o2  + s1_shunt * c_v_o2
 
     # ===== Spencer reverse mapping (C -> P) for arterial partial pressures =====
-    asat_co2 <- z_sp * c2_spencer - c_a_co2
+    asat_co2 <- sf_spencer_dissociation * c2_spencer - c_a_co2
     asat_co2_pos <- (asat_co2 > 1e-9) * asat_co2 + (asat_co2 <= 1e-9) * 1e-9
-    asat_o2  <- z_sp * c1_spencer - c_a_o2
+    asat_o2  <- sf_spencer_dissociation * c1_spencer - c_a_o2
     asat_o2_pos  <- (asat_o2  > 1e-9) * asat_o2  + (asat_o2  <= 1e-9) * 1e-9
     c_a_co2_pos <- (c_a_co2 > 1e-9) * c_a_co2 + (c_a_co2 <= 1e-9) * 1e-9
     c_a_o2_pos  <- (c_a_o2  > 1e-9) * c_a_o2  + (c_a_o2  <= 1e-9) * 1e-9
@@ -539,9 +542,9 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     plag_f_pc <- k_fpc * log(log_arg_safe) * f_pc_o2_mod_num / f_pc_o2_mod_den
 
     # ===== alphaH dynamics (unchanged from Mann 2022) =====
-    hstat_low  <- 1 + gh * (po2_depression_lower - p_b_o2_0) / p_b_o2_0
-    hstat_mid  <- 1 + gh * (p_b_o2 - p_b_o2_0) / p_b_o2_0
-    hstat_high <- 1 + gh * (po2_depression_upper - p_b_o2_0) / p_b_o2_0
+    hstat_low  <- 1 + slope_hypoxic_depression * (po2_depression_lower - p_b_o2_0) / p_b_o2_0
+    hstat_mid  <- 1 + slope_hypoxic_depression * (p_b_o2 - p_b_o2_0) / p_b_o2_0
+    hstat_high <- 1 + slope_hypoxic_depression * (po2_depression_upper - p_b_o2_0) / p_b_o2_0
     hstat <- (p_b_o2 <= po2_depression_lower) * hstat_low +
              (p_b_o2 >  po2_depression_lower) * (p_b_o2 <= po2_depression_upper) * hstat_mid +
              (p_b_o2 >  po2_depression_upper) * hstat_high
@@ -562,15 +565,15 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     # ===== Gas-exchange ODEs (Magosso / Ursino) =====
     venti_alveolar <- venti * b_max
     d/dt(palv_co2) <- (venti_alveolar * (p_i_co2 - palv_co2) +
-                      lumbda * q_total * (1 - s1_shunt) * (c_v_co2 - c_e_co2)) / v_a
+                      lumbda * q_total * (1 - s1_shunt) * (c_v_co2 - c_e_co2)) / v_alveolar
     d/dt(palv_o2)  <- (venti_alveolar * (p_i_o2_init - palv_o2) +
-                      lumbda * q_total * (1 - s1_shunt) * (c_v_o2 - c_e_o2)) / v_a
+                      lumbda * q_total * (1 - s1_shunt) * (c_v_o2 - c_e_o2)) / v_alveolar
 
     d/dt(cb_co2) <- (qb * (c_a_co2 - c_vb_co2) + m_b_co2_real * m_o2_safety_brain) / v_brain
     d/dt(cb_o2)  <- (qb * (c_a_o2  - c_vb_o2 ) + m_b_o2_real  * m_o2_safety_brain) / v_brain
 
-    d/dt(ct_co2) <- (qt * (c_a_co2 - c_vt_co2) + m_t_co2_real * m_o2_safety_tissue) / v_t
-    d/dt(ct_o2)  <- (qt * (c_a_o2  - c_vt_o2 ) + m_t_o2_real  * m_o2_safety_tissue) / v_t
+    d/dt(ct_co2) <- (qt * (c_a_co2 - c_vt_co2) + m_t_co2_real * m_o2_safety_tissue) / v_tissue
+    d/dt(ct_o2)  <- (qt * (c_a_o2  - c_vt_o2 ) + m_t_o2_real  * m_o2_safety_tissue) / v_tissue
 
     # CBF response filters: yco2 (CO2, age tau), yo2 (tissue O2, adult tau),
     # y_child_o2 (brain O2, child tau). (Chakravartula 2024 eqs 1, 5, 3.)
@@ -578,8 +581,8 @@ Chakravartula_2024_fentanyl_pediatric <- function() {
     d/dt(yo2)  <- (psai_o2  - yo2)  / time_constant_cbf_o2_min
     d/dt(y_child_o2) <- (psai_o2_child - y_child_o2) / time_constant_cbf_o2_child_min
 
-    d/dt(dp_state) <- (-dp_state + av1 * g_dp * (plag_f_pc - f_pc_0)) / time_constant_drive_peripheral_min
-    d/dt(dc_state) <- (-dc_state + av2 * g_dc * (clag_p_b_co2 - p_b_co2_0)) / time_constant_drive_central_min
+    d/dt(dp_state) <- (-dp_state + av1 * gain_chemoreflex_peripheral * (plag_f_pc - f_pc_0)) / time_constant_drive_peripheral_min
+    d/dt(dc_state) <- (-dc_state + av2 * gain_chemoreflex_central * (clag_p_b_co2 - p_b_co2_0)) / time_constant_drive_central_min
 
     d/dt(alpha_h) <- (hstat - alpha_h) / time_constant_depression_factor_min
 

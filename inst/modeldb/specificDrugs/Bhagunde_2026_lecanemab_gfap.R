@@ -251,8 +251,6 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lprog")
-
   ini({
     # ---------------------------------------------------------------- #
     # Layer 1 -- lecanemab population PK (two-compartment, zero-order   #
@@ -294,7 +292,7 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     lrbase <- log(315); label("Baseline plasma GFAP at the reference subject (pg/mL)")                   # Bhagunde 2026 Table 1: Baseline GFAP = 315 pg/mL (RSE 1.66%)
     lkin   <- log(5.6); label("Zero-order plasma GFAP production rate at the reference subject (pg/mL/h)")  # Bhagunde 2026 Table 1: KinG = 5.6 pg/mL/h (RSE 23.5%), KoutG is derived as KinG / BGFAP
     logitslope_gfap <- log(0.237 / (1 - 0.237)); label("Logit of the slope of the relative-plaque-reduction effect on GFAP production; SLP, unitless in (0,1) (unitless)")  # Bhagunde 2026 Table 1: SLP (logit) = 0.237 (RSE 8.33%), logit(0.237) = -1.16920, matching the additive-on-logit IIV
-    lprog  <- log(0.0307); label("Linear disease-progression drift on GFAP production (1/year)")            # Bhagunde 2026 Table 1: DP = 0.0307 /year (RSE 0.279%)
+    lkprog  <- log(0.0307); label("Linear disease-progression drift on GFAP production (1/year)")            # Bhagunde 2026 Table 1: DP = 0.0307 /year (RSE 0.279%)
 
     cov_age_rbase          <- 1.03;  label("Power exponent for age on baseline GFAP, (AGE/72)^e (unitless)")                    # Bhagunde 2026 Table 1: Age on baseline GFAP (power) = 1.03 (RSE 12.1%)
     cov_wt_rbase           <- -0.66; label("Power exponent for body weight on baseline GFAP, (WT/72)^e (unitless)")             # Bhagunde 2026 Table 1: Weight on baseline GFAP (power) = -0.66 (RSE 10.2%)
@@ -372,10 +370,10 @@ Bhagunde_2026_lecanemab_gfap <- function() {
     # Kept on its own line so rxode2 recognises the mu-referenced expression
     logit_slp <- logitslope_gfap + etalogitslope_gfap
     slp  <- expit(logit_slp)
-    prog <- exp(lprog) / hrs_per_year
+    kprog <- exp(lkprog) / hrs_per_year
 
     # dGFAP/dt = KinG * (1 - SLP * relative plaque reduction + DP * TIME) - KoutG * GFAP
-    d/dt(gfap) <- kin * (1 - slp * plaque_red + prog * t) - kout * gfap
+    d/dt(gfap) <- kin * (1 - slp * plaque_red + kprog * t) - kout * gfap
     gfap(0)    <- rbase
 
     gfap ~ prop(propSd)

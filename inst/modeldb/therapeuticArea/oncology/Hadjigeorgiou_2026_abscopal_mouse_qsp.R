@@ -1021,14 +1021,10 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     "k_sup_treg_apc",
     "k_sup_treg_te1",
     "l_tumor_ref",
-    "la_c",
     "la_c_dc",
     "la_c_dead_dc",
     "la_c_dead_m1",
     "la_c_m1",
-    "la_im",
-    "lb_c",
-    "lb_im",
     "lc_i_max_lnode",
     "lclear_tumor_dead",
     "lk_prol_tn",
@@ -1050,8 +1046,8 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     "treg_i_bone0",
     "treg_i_spleen0",
     "treg_v_max_blood",
-    "x_dc",
-    "x_m1",
+    "f_maturation_apc_dc",
+    "f_maturation_apc_m1",
     "x_m1_to_m2"
   )
 
@@ -1094,16 +1090,16 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     lk_prol_tn <- log(84.8)
     label("Proliferation rate constant of naive CD8+ T cells in lymph nodes (1/day)")  # Supp Table 2: k_prolTN = 84.8 [d^-1]
 
-    la_c <- log(4.28)
+    lradiosensitivity_linear_cancer <- log(4.28)
     label("Cancer-cell linear-quadratic radiosensitivity first-order parameter alpha (1/Gy)")  # Supp Table 2: a_c = 4.28 [Gy^-1]
 
-    lb_c <- log(0.17)
+    lradiosensitivity_quadratic_cancer <- log(0.17)
     label("Cancer-cell linear-quadratic radiosensitivity second-order parameter beta (1/Gy^2)")  # Supp Table 2: b_c = 0.17 [Gy^-2]
 
-    la_im <- log(3.23)
+    lradiosensitivity_linear_immune <- log(3.23)
     label("Lymph-node immune-cell linear-quadratic radiosensitivity first-order parameter (1/Gy)")  # Supp Table 2: a_IM = 3.23 [Gy^-1]
 
-    lb_im <- log(39.7)
+    lradiosensitivity_quadratic_immune <- log(39.7)
     label("Lymph-node immune-cell linear-quadratic radiosensitivity second-order parameter (1/Gy^2)")  # Supp Table 2: b_IM bimodal peak at 39.7 and 48.3 [Gy^-2]; both yield S_f_Im < 1e-159 (1 - S_f_Im == 1.0 in IEEE 754 double)
 
     lk_tn_ctrl <- log(3.33e-5)
@@ -1320,10 +1316,10 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     f_recirc_phagocyte_tumor <- fixed(0.1)
     label("Recirculation fraction of APC, DC, M1, and M2 from tumor to lymph nodes (fraction)")  # Supp Table 3: delta_*tumor = 0.1 for APC, DC, M1, M2
 
-    x_dc <- fixed(0.75)
+    f_maturation_apc_dc <- fixed(0.75)
     label("Fraction of phagocytosing DCs maturing into APCs (fraction)")  # Supp Table 3: x_DC = 0.75
 
-    x_m1 <- fixed(0.75)
+    f_maturation_apc_m1 <- fixed(0.75)
     label("Fraction of phagocytosing M1 macrophages maturing into APCs (fraction)")  # Supp Table 3: x_M1 = 0.75
 
     kgrow_dc_bone <- fixed(6.2)
@@ -1432,10 +1428,10 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     a_c_dead_dc <- exp(la_c_dead_dc)
     a_c_dead_m1 <- exp(la_c_dead_m1)
     k_prol_tn <- exp(lk_prol_tn)
-    a_c <- exp(la_c)
-    b_c <- exp(lb_c)
-    a_im <- exp(la_im)
-    b_im <- exp(lb_im)
+    radiosensitivity_linear_cancer <- exp(lradiosensitivity_linear_cancer)
+    radiosensitivity_quadratic_cancer <- exp(lradiosensitivity_quadratic_cancer)
+    radiosensitivity_linear_immune <- exp(lradiosensitivity_linear_immune)
+    radiosensitivity_quadratic_immune <- exp(lradiosensitivity_quadratic_immune)
 
     # RT enhances naive T-cell activation (k_TN) and effector cytolysis (k_rc1)
     # in both T1-RT and T1-RT + LN-RT arms relative to Control (Supp Table 2).
@@ -1455,9 +1451,9 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     l_tumor_i <- l_tumor_ref / v_i_tumor0
 
     # Linear-quadratic radiotherapy kill rate constants (Supp Eq 6 & Table 1)
-    s_f_c <- exp(-a_c * dose_radio - b_c * dose_radio^2)
+    s_f_c <- exp(-radiosensitivity_linear_cancer * dose_radio - radiosensitivity_quadratic_cancer * dose_radio^2)
     k_radio <- (1 - s_f_c) / dt_radio
-    s_f_im <- exp(-a_im * dose_radio_im - b_im * dose_radio_im^2)
+    s_f_im <- exp(-radiosensitivity_linear_immune * dose_radio_im - radiosensitivity_quadratic_immune * dose_radio_im^2)
     k_radio_im <- (1 - s_f_im) / dt_radio
 
     # Smooth C2 rectangular pulses matching COMSOL Rectangle rect1 (day 10)
@@ -1839,16 +1835,16 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     d_m_i_tumor_dead1 <- (-a_c_dead_dc * c_i_tumor_dead1 * (dc_i_tumor1 + apc_i_tumor1) - a_c_dead_m1 * c_i_tumor_dead1 * m1_i_tumor1 - clear_tumor_dead * c_i_tumor_dead1 + c_i_tumor1 * (k_rc1 * te1_i_tumor1 + k_radio * rect1_val)) * v_i_tumor1
     d/dt(m_i_tumor_dead1) <- d_m_i_tumor_dead1
     d/dt(m_dc_v_tumor1) <- q_tumor1 * dc_v_blood - (q_tumor1 - l_tumor1) * dc_v_tumor1 - j_dc_tumor * sat_t1 * dc_v_tumor1 * v_v_tumor1
-    d_m_dc_i_tumor1 <- j_dc_tumor * sat_t1 * dc_v_tumor1 * v_v_tumor1 - l_tumor1 * sat_lnode * f_recirc_phagocyte_tumor * dc_i_tumor1 - x_dc * (a_c_dc * c_i_tumor1 + a_c_dead_dc * c_i_tumor_dead1) * dc_i_tumor1 * v_i_tumor1
+    d_m_dc_i_tumor1 <- j_dc_tumor * sat_t1 * dc_v_tumor1 * v_v_tumor1 - l_tumor1 * sat_lnode * f_recirc_phagocyte_tumor * dc_i_tumor1 - f_maturation_apc_dc * (a_c_dc * c_i_tumor1 + a_c_dead_dc * c_i_tumor_dead1) * dc_i_tumor1 * v_i_tumor1
     d/dt(m_dc_i_tumor1) <- d_m_dc_i_tumor1
     d/dt(m_apc_v_tumor1) <- q_tumor1 * apc_v_blood - (q_tumor1 - l_tumor1) * apc_v_tumor1 - (k_sup_m2_apc * m2_v_tumor1 + k_sup_treg_apc * treg_v_tumor1) * apc_v_tumor1 * v_v_tumor1 - j_organ * sat_t1 * apc_v_tumor1 * v_v_tumor1
-    d_m_apc_i_tumor1 <- j_organ * sat_t1 * apc_v_tumor1 * v_v_tumor1 - l_tumor1 * sat_lnode * f_recirc_phagocyte_tumor * apc_i_tumor1 + x_dc * (a_c_dc * c_i_tumor1 + a_c_dead_dc * c_i_tumor_dead1) * dc_i_tumor1 * v_i_tumor1 + x_m1 * (a_c_m1 * c_i_tumor1 + a_c_dead_m1 * c_i_tumor_dead1) * m1_i_tumor1 * v_i_tumor1 - (k_sup_m2_apc * m2_i_tumor1 + k_sup_treg_apc * treg_i_tumor1) * apc_i_tumor1 * v_i_tumor1
+    d_m_apc_i_tumor1 <- j_organ * sat_t1 * apc_v_tumor1 * v_v_tumor1 - l_tumor1 * sat_lnode * f_recirc_phagocyte_tumor * apc_i_tumor1 + f_maturation_apc_dc * (a_c_dc * c_i_tumor1 + a_c_dead_dc * c_i_tumor_dead1) * dc_i_tumor1 * v_i_tumor1 + f_maturation_apc_m1 * (a_c_m1 * c_i_tumor1 + a_c_dead_m1 * c_i_tumor_dead1) * m1_i_tumor1 * v_i_tumor1 - (k_sup_m2_apc * m2_i_tumor1 + k_sup_treg_apc * treg_i_tumor1) * apc_i_tumor1 * v_i_tumor1
     d/dt(m_apc_i_tumor1) <- d_m_apc_i_tumor1
     d/dt(m_te1_v_tumor1) <- q_tumor1 * te1_v_blood - (q_tumor1 - l_tumor1) * te1_v_tumor1 - (k_sup_m2_te1 * m2_v_tumor1 + k_sup_treg_te1 * treg_v_tumor1) * te1_v_tumor1 * v_v_tumor1 - j_te1_tumor * sat_t1 * te1_v_tumor1 * v_v_tumor1
     d_m_te1_i_tumor1 <- j_te1_tumor * sat_t1 * te1_v_tumor1 * v_v_tumor1 - (k_sup_m2_te1 * m2_i_tumor1 + k_sup_treg_te1 * treg_i_tumor1) * te1_i_tumor1 * v_i_tumor1
     d/dt(m_te1_i_tumor1) <- d_m_te1_i_tumor1
     d/dt(m_m1_v_tumor1) <- q_tumor1 * m1_v_blood - (q_tumor1 - l_tumor1) * m1_v_tumor1 - j_m1_tumor * sat_t1 * m1_v_tumor1 * v_v_tumor1
-    d_m_m1_i_tumor1 <- j_m1_tumor * sat_t1 * m1_v_tumor1 * v_v_tumor1 - l_tumor1 * sat_lnode * f_recirc_phagocyte_tumor * m1_i_tumor1 - x_m1 * (a_c_m1 * c_i_tumor1 + a_c_dead_m1 * c_i_tumor_dead1) * m1_i_tumor1 * v_i_tumor1 - x_m1_to_m2 * c_i_tumor1 * m1_i_tumor1 * v_i_tumor1
+    d_m_m1_i_tumor1 <- j_m1_tumor * sat_t1 * m1_v_tumor1 * v_v_tumor1 - l_tumor1 * sat_lnode * f_recirc_phagocyte_tumor * m1_i_tumor1 - f_maturation_apc_m1 * (a_c_m1 * c_i_tumor1 + a_c_dead_m1 * c_i_tumor_dead1) * m1_i_tumor1 * v_i_tumor1 - x_m1_to_m2 * c_i_tumor1 * m1_i_tumor1 * v_i_tumor1
     d/dt(m_m1_i_tumor1) <- d_m_m1_i_tumor1
     d/dt(m_m2_v_tumor1) <- q_tumor1 * m2_v_blood - (q_tumor1 - l_tumor1) * m2_v_tumor1 - j_m2_tumor * sat_t1 * m2_v_tumor1 * v_v_tumor1
     d_m_m2_i_tumor1 <- j_m2_tumor * sat_t1 * m2_v_tumor1 * v_v_tumor1 - l_tumor1 * sat_lnode * f_recirc_phagocyte_tumor * m2_i_tumor1 + x_m1_to_m2 * c_i_tumor1 * m1_i_tumor1 * v_i_tumor1
@@ -1866,16 +1862,16 @@ Hadjigeorgiou_2026_abscopal_mouse_qsp <- function() {
     d_m_i_tumor_dead2 <- (-a_c_dead_dc * c_i_tumor_dead2 * (dc_i_tumor2 + apc_i_tumor2) - a_c_dead_m1 * c_i_tumor_dead2 * m1_i_tumor2 - clear_tumor_dead * c_i_tumor_dead2 + c_i_tumor2 * (k_rc1 * te1_i_tumor2)) * v_i_tumor2
     d/dt(m_i_tumor_dead2) <- d_m_i_tumor_dead2
     d/dt(m_dc_v_tumor2) <- q_tumor2 * dc_v_blood - (q_tumor2 - l_tumor2) * dc_v_tumor2 - j_dc_tumor * sat_t2 * dc_v_tumor2 * v_v_tumor2
-    d_m_dc_i_tumor2 <- j_dc_tumor * sat_t2 * dc_v_tumor2 * v_v_tumor2 - l_tumor2 * sat_lnode * f_recirc_phagocyte_tumor * dc_i_tumor2 - x_dc * (a_c_dc * c_i_tumor2 + a_c_dead_dc * c_i_tumor_dead2) * dc_i_tumor2 * v_i_tumor2
+    d_m_dc_i_tumor2 <- j_dc_tumor * sat_t2 * dc_v_tumor2 * v_v_tumor2 - l_tumor2 * sat_lnode * f_recirc_phagocyte_tumor * dc_i_tumor2 - f_maturation_apc_dc * (a_c_dc * c_i_tumor2 + a_c_dead_dc * c_i_tumor_dead2) * dc_i_tumor2 * v_i_tumor2
     d/dt(m_dc_i_tumor2) <- d_m_dc_i_tumor2
     d/dt(m_apc_v_tumor2) <- q_tumor2 * apc_v_blood - (q_tumor2 - l_tumor2) * apc_v_tumor2 - (k_sup_m2_apc * m2_v_tumor2 + k_sup_treg_apc * treg_v_tumor2) * apc_v_tumor2 * v_v_tumor2 - j_organ * sat_t2 * apc_v_tumor2 * v_v_tumor2
-    d_m_apc_i_tumor2 <- j_organ * sat_t2 * apc_v_tumor2 * v_v_tumor2 - l_tumor2 * sat_lnode * f_recirc_phagocyte_tumor * apc_i_tumor2 + x_dc * (a_c_dc * c_i_tumor2 + a_c_dead_dc * c_i_tumor_dead2) * dc_i_tumor2 * v_i_tumor2 + x_m1 * (a_c_m1 * c_i_tumor2 + a_c_dead_m1 * c_i_tumor_dead2) * m1_i_tumor2 * v_i_tumor2 - (k_sup_m2_apc * m2_i_tumor2 + k_sup_treg_apc * treg_i_tumor2) * apc_i_tumor2 * v_i_tumor2
+    d_m_apc_i_tumor2 <- j_organ * sat_t2 * apc_v_tumor2 * v_v_tumor2 - l_tumor2 * sat_lnode * f_recirc_phagocyte_tumor * apc_i_tumor2 + f_maturation_apc_dc * (a_c_dc * c_i_tumor2 + a_c_dead_dc * c_i_tumor_dead2) * dc_i_tumor2 * v_i_tumor2 + f_maturation_apc_m1 * (a_c_m1 * c_i_tumor2 + a_c_dead_m1 * c_i_tumor_dead2) * m1_i_tumor2 * v_i_tumor2 - (k_sup_m2_apc * m2_i_tumor2 + k_sup_treg_apc * treg_i_tumor2) * apc_i_tumor2 * v_i_tumor2
     d/dt(m_apc_i_tumor2) <- d_m_apc_i_tumor2
     d/dt(m_te1_v_tumor2) <- q_tumor2 * te1_v_blood - (q_tumor2 - l_tumor2) * te1_v_tumor2 - (k_sup_m2_te1 * m2_v_tumor2 + k_sup_treg_te1 * treg_v_tumor2) * te1_v_tumor2 * v_v_tumor2 - j_te1_tumor * sat_t2 * te1_v_tumor2 * v_v_tumor2
     d_m_te1_i_tumor2 <- j_te1_tumor * sat_t2 * te1_v_tumor2 * v_v_tumor2 - (k_sup_m2_te1 * m2_i_tumor2 + k_sup_treg_te1 * treg_i_tumor2) * te1_i_tumor2 * v_i_tumor2
     d/dt(m_te1_i_tumor2) <- d_m_te1_i_tumor2
     d/dt(m_m1_v_tumor2) <- q_tumor2 * m1_v_blood - (q_tumor2 - l_tumor2) * m1_v_tumor2 - j_m1_tumor * sat_t2 * m1_v_tumor2 * v_v_tumor2
-    d_m_m1_i_tumor2 <- j_m1_tumor * sat_t2 * m1_v_tumor2 * v_v_tumor2 - l_tumor2 * sat_lnode * f_recirc_phagocyte_tumor * m1_i_tumor2 - x_m1 * (a_c_m1 * c_i_tumor2 + a_c_dead_m1 * c_i_tumor_dead2) * m1_i_tumor2 * v_i_tumor2 - x_m1_to_m2 * c_i_tumor2 * m1_i_tumor2 * v_i_tumor2
+    d_m_m1_i_tumor2 <- j_m1_tumor * sat_t2 * m1_v_tumor2 * v_v_tumor2 - l_tumor2 * sat_lnode * f_recirc_phagocyte_tumor * m1_i_tumor2 - f_maturation_apc_m1 * (a_c_m1 * c_i_tumor2 + a_c_dead_m1 * c_i_tumor_dead2) * m1_i_tumor2 * v_i_tumor2 - x_m1_to_m2 * c_i_tumor2 * m1_i_tumor2 * v_i_tumor2
     d/dt(m_m1_i_tumor2) <- d_m_m1_i_tumor2
     d/dt(m_m2_v_tumor2) <- q_tumor2 * m2_v_blood - (q_tumor2 - l_tumor2) * m2_v_tumor2 - j_m2_tumor * sat_t2 * m2_v_tumor2 * v_v_tumor2
     d_m_m2_i_tumor2 <- j_m2_tumor * sat_t2 * m2_v_tumor2 * v_v_tumor2 - l_tumor2 * sat_lnode * f_recirc_phagocyte_tumor * m2_i_tumor2 + x_m1_to_m2 * c_i_tumor2 * m1_i_tumor2 * v_i_tumor2

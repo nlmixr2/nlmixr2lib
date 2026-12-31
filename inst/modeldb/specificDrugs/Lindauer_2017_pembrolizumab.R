@@ -39,7 +39,7 @@ Lindauer_2017_pembrolizumab <- function() {
     "target_tumor",
     "tumor_vol"
   )
-  paper_specific_parameters <- c("n_pd1_tc", "ll0", "ll1", "lsltg")
+  paper_specific_parameters <- c("n_pd1_tc")
 
   units <- list(time = "day", dosing = "mg", concentration = "ug/mL")
 
@@ -185,10 +185,10 @@ Lindauer_2017_pembrolizumab <- function() {
     #   fast,   allometric:           l0 = 0.0088, sltg = 2.575E-06
     #   fast,   growth-proportional:  l0 = 0.0088, sltg = 1.542E-06
     # ----------------------------------------------------------------------
-    ll0        <- log(0.0036);    label("Tumor exponential growth-rate constant L0; medium-growth scenario (1/day)")        # Lindauer 2017 Table S3 medium growth = 0.0036/day (doubling time 193 d)
-    ll1        <- fixed(log(1e6)); label("Tumor linear growth-rate constant L1; effectively disabled for human melanoma (exponential growth only) (mL/day)")  # Lindauer 2017 Table S3 "L1 NA" (linear growth not used for human; "Methods")
+    lkgrow_exponential        <- log(0.0036);    label("Tumor exponential growth-rate constant L0; medium-growth scenario (1/day)")        # Lindauer 2017 Table S3 medium growth = 0.0036/day (doubling time 193 d)
+    lkgrow_linear        <- fixed(log(1e6)); label("Tumor linear growth-rate constant L1; effectively disabled for human melanoma (exponential growth only) (mL/day)")  # Lindauer 2017 Table S3 "L1 NA" (linear growth not used for human; "Methods")
     lrbase     <- log(41.5);      label("Initial tumor volume W0 at start of treatment (mL)")                                 # Lindauer 2017 Table S3 baseline = 41.5 mL (= 64 mm SLD per Chiu/Ouellet, sphere conversion)
-    lsltg      <- fixed(log(2.575e-6)); label("Drug-effect slope SLtg on tumor; allometric scaling (1/day)")                  # Lindauer 2017 Table S3 medium/allometric SLtg = 2.575E-06
+    lslope_drug_effect      <- fixed(log(2.575e-6)); label("Drug-effect slope SLtg on tumor; allometric scaling (1/day)")                  # Lindauer 2017 Table S3 medium/allometric SLtg = 2.575E-06
     lpow_drug_effect     <- fixed(log(2.28)); label("Exponent of the drug-effect power function (unitless)")                            # Lindauer 2017 Table S2 mouse PK/PD gamma = 2.28 (kept for human)
     pow_growth_switch        <- fixed(20);      label("Simeoni shape parameter; standard PSI = 20 (unitless)")                            # Simeoni 2004 PSI = 20 (cited by Lindauer 2017)
 
@@ -199,7 +199,7 @@ Lindauer_2017_pembrolizumab <- function() {
     #   L0:  CV 59.4% -> omega^2 = log(0.594^2 + 1) = 0.30220
     #   W0:  CV 37.5% -> omega^2 = log(0.375^2 + 1) = 0.13158
     # ----------------------------------------------------------------------
-    etall0    ~ log(1 + 0.594^2)  # Lindauer 2017 Table S2 IIV L0 = 59.4% CV
+    etalkgrow_exponential    ~ log(1 + 0.594^2)  # Lindauer 2017 Table S2 IIV L0 = 59.4% CV
     etalrbase ~ log(1 + 0.375^2)  # Lindauer 2017 Table S2 IIV W0 = 37.5% CV
 
     # ----------------------------------------------------------------------
@@ -236,10 +236,10 @@ Lindauer_2017_pembrolizumab <- function() {
     km   <- exp(lkm)
 
     # ---- Tumor growth structural parameters (with IIV on L0 and W0) ----
-    l0     <- exp(ll0 + etall0)
-    l1     <- exp(ll1)
+    kgrow_exponential     <- exp(lkgrow_exponential + etalkgrow_exponential)
+    kgrow_linear     <- exp(lkgrow_linear)
     rbase  <- exp(lrbase + etalrbase)
-    sltg   <- exp(lsltg)
+    slope_drug_effect   <- exp(lslope_drug_effect)
     pow_drug_effect  <- exp(lpow_drug_effect)
 
     # ---- Unit conversion factors ----
@@ -299,7 +299,7 @@ Lindauer_2017_pembrolizumab <- function() {
     # max(R0_tumor, 0): past washout, integration noise can take R0_tumor
     # slightly negative, where the non-integer power is NaN.
     R0_tumor_pos <- max(R0_tumor, 0)
-    DE <- sltg * R0_tumor_pos^pow_drug_effect
+    DE <- slope_drug_effect * R0_tumor_pos^pow_drug_effect
 
     # ============================================================
     # ODE system. Equations follow Lindauer 2017 supplement
@@ -393,7 +393,7 @@ Lindauer_2017_pembrolizumab <- function() {
     # Tumor volume (mL/day; Lindauer 2017 supplement "Tumor volume",
     # Simeoni-style exp-to-linear growth with the drug effect DE).
     d/dt(tumor_vol) <-
-        l0 * tumor_vol / (1 + (l0 / l1 * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch) -
+        kgrow_exponential * tumor_vol / (1 + (kgrow_exponential / kgrow_linear * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch) -
       DE * tumor_vol
 
     # ---- Initial conditions ----

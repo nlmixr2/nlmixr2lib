@@ -81,7 +81,7 @@ Ait-Oudhia 2012 Tables 1 and 2 unless noted otherwise.
 | `lksyn` -- IL-1beta zero-order production | log(7.4 ng/day) | Table 1 footnote (theta_ksyn = C_TL(0) * CL_DL) |
 | `cov_wt_cl_q` = 3/4 (fixed) | -- | Methods, Data analysis paragraph page 9 |
 | `cov_wt_vc_vp` = 1 (fixed) | -- | Methods, Data analysis paragraph page 9 |
-| `lcrp0` -- baseline CRP | log(8.44) mg/L | Table 2, theta_CRP0 row |
+| `lrbase_crp` -- baseline CRP | log(8.44) mg/L | Table 2, theta_CRP0 row |
 | `lkout` -- CRP transit rate | log(1.06) 1/day | Table 2, theta_kout row |
 | `lpow_il1b` -- IL-1beta stimulation exponent | log(0.25) | Table 2, theta_beta row |
 | `lpow_crp_transit` -- CRP amplification exponent | log(1.92) | Table 2, theta_gamma row |

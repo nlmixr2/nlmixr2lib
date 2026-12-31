@@ -60,7 +60,7 @@ Kim_2017_fimasartan <- function() {
     notes = "Open-label, single-dose, parallel-group study. Plasma fimasartan sampled at 0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 24, 32, 48 h post-dose. SBP and DBP sampled at 0, 1, 2, 3, 4, 8, 12, 24, 32, 48 h post-dose, each measurement preceded by a >= 5-minute seated rest. Covariates of age, weight, albumin, bilirubin, AST, ALT, gamma-GT, creatinine, and prothrombin time (INR) were screened but not retained in the final structural PK model (Kim 2017 Discussion); the only covariate effect retained is the hepatic-impairment indicator on relative bioavailability."
   )
 
-  paper_specific_parameters <- c("fhealthy", "il1", "il2", "lbase_sbp", "lbase_dbp")
+  paper_specific_parameters <- c("fhealthy", "lbase_sbp", "lbase_dbp")
 
   ini({
     # ====================================================================
@@ -94,8 +94,8 @@ Kim_2017_fimasartan <- function() {
     # 'relative bioavailability scalar' rather than a strict fraction-
     # bounded-to-1 quantity.
     fhealthy <- fixed(0.18);  label("Reference bioavailability F in healthy subjects; from Kim 2008 (unitless)")  # Kim 2017 Methods 'Population pharmacokinetic analysis' citing Kim 2008
-    il1      <- 0.0873;       label("Additive increment on F for mild hepatic impairment (unitless)")                   # Kim 2017 Table 2: IL1 = 0.0873, RSE 142.1 % (95 % CI 0.001-0.668)
-    il2      <- 0.896;        label("Additive increment on F for moderate hepatic impairment (unitless)")               # Kim 2017 Table 2: IL2 = 0.896, RSE 19.7 % (95 % CI 0.607-1.481)
+    cov_hepimp_mild_fdepot      <- 0.0873;       label("Additive increment on F for mild hepatic impairment (unitless)")                   # Kim 2017 Table 2: IL1 = 0.0873, RSE 142.1 % (95 % CI 0.001-0.668)
+    cov_hepimp_modsev_fdepot      <- 0.896;        label("Additive increment on F for moderate hepatic impairment (unitless)")               # Kim 2017 Table 2: IL2 = 0.896, RSE 19.7 % (95 % CI 0.607-1.481)
 
     # IIV on the PK parameters. Kim 2017 Table 2 reports between-subject
     # variability as CV%; convert to log-scale variance via omega^2 =
@@ -192,7 +192,7 @@ Kim_2017_fimasartan <- function() {
 
     # Total relative bioavailability and the split into first-order
     # (depot) and zero-order (central infusion) fractions.
-    f_total <- fhealthy + il1 * HEPIMP_MILD + il2 * HEPIMP_MODSEV
+    f_total <- fhealthy + cov_hepimp_mild_fdepot * HEPIMP_MILD + cov_hepimp_modsev_fdepot * HEPIMP_MODSEV
     f1      <- (1 - f_zero_order) * f_total
     f2      <- f_zero_order       * f_total
 

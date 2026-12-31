@@ -83,8 +83,8 @@ them in one place for review.
 | `lka` (ka/F) | 0.345 1/h | Table 1, "ka/F (1/h)", Final model (RSE 10%) |
 | `lkbm` (k2G/F) | 0.023 1/h, FIXED | Table 1, "k2G/F (1/h)" = 0.023 (FIX) |
 | `lkehc` (kG1/F) | 2 1/h, FIXED | Table 1, "kG1/F (1/h)" = 2 (FIX) |
-| `ltgb` (FLAG onset) | 8 h post-dose, FIXED | Results: "the starting and ending time of hepato-enteral circulation was set as 8-10 h" |
-| `ldgb` (FLAG duration) | 2 h, FIXED | Results, same sentence (10 h - 8 h) |
+| `lt_ehc` (FLAG onset) | 8 h post-dose, FIXED | Results: "the starting and ending time of hepato-enteral circulation was set as 8-10 h" |
+| `ldur_ehc` (FLAG duration) | 2 h, FIXED | Results, same sentence (10 h - 8 h) |
 | `etalcl` | 0.198051 = log(1 + 0.468^2) | Table 1, "IIV_CL/F" = 46.8% CV; Methods Equation 1 (exponential IIV) |
 | `etalvc` | 0.098654 = log(1 + 0.322^2) | Table 1, "IIV_V/F" = 32.2% CV; Methods Equation 1 |
 | `etalka` | 0.201903 = log(1 + 0.473^2) | Table 1, "IIV_k12" = 47.3% CV; Methods Equation 1 (see note below) |
@@ -715,8 +715,8 @@ sensitive of the two to the missing dose effect.
   mass balance is restored exactly, which the steady-state gate above confirms
   to within 0.07%. Users simulating single doses should be aware that the
   terminal tail is slightly under-predicted for this reason.
-* **`FLAG` window bounds encoded as onset plus duration.** `ltgb` = 8 h and
-  `ldgb` = 2 h reproduce the stated 8-10 h window; the 2 h duration is the
+* **`FLAG` window bounds encoded as onset plus duration.** `lt_ehc` = 8 h and
+  `ldur_ehc` = 2 h reproduce the stated 8-10 h window; the 2 h duration is the
   arithmetic difference, not a separately published value. Both are wrapped
   in `fixed()` because the authors set rather than estimated them (Table 1
   gives them no estimate, RSE, or bootstrap interval).

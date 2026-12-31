@@ -28,22 +28,18 @@ Schirm_2020_erythropoiesis_iron <- function() {
     "w_RET",
     "w_MEB",
     "w_PEB",
-    "w_CE",
-    "w_BE",
+    "sf_epor_density_cfu_e",
+    "sf_epor_density_bfu_e",
     "P_endo_max",
     "b_EPO",
-    "P50",
+    "p50_oxygen_hemoglobin",
     "PA_nor_O2",
     "del_SO2",
     "gam_ery",
     "HB_nor",
-    "kFa",
-    "kFe",
     "kFDelay",
-    "kFL",
+    "k_sc_lymph_EPO",
     "kLDelay",
-    "kLa",
-    "kLe",
     "pdelta",
     "S_a_min",
     "S_a_nor",
@@ -54,8 +50,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     "BE_a_nor",
     "BE_a_int",
     "BE_a_max",
-    "w_E",
-    "w_S",
+    "sf_proliferation_feedback_erythroid",
+    "sf_proliferation_feedback_stem_cell",
     "thet_E",
     "BE_A_min",
     "BE_A_nor",
@@ -85,7 +81,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     "MEB_T_nor",
     "MEB_T_max",
     "MEB_T_b",
-    "qRET",
+    "f_reticulocyte",
     "ERY_T_rnd",
     "ERY_T_age",
     "ERY_s_nor",
@@ -98,10 +94,9 @@ Schirm_2020_erythropoiesis_iron <- function() {
     "FERR_P_nor",
     "TRF_nor",
     "TSAT_0",
-    "d_Fe",
-    "k_ul",
+    "f_iron_recycling_loss",
+    "k_TRFu_TRFl",
     "k_PEB",
-    "k_MM",
     "TRFZ_max",
     "TRFZ_min",
     "TRFZ_nor",
@@ -592,13 +587,13 @@ Schirm_2020_erythropoiesis_iron <- function() {
     w_RET <- fixed(0.05); label("Table S3 'wRET' (unitless)")
     w_MEB <- fixed(0.0917); label("Table S3 'wMEB' (fitted) (unitless)")
     w_PEB <- fixed(0.236); label("Table S3 'wPEB' (fitted) (unitless)")
-    w_CE <- fixed(4.33); label("Table S3 'wCE' (fitted) (unitless)")
-    w_BE <- fixed(0.0614); label("Table S3 'wBE' (fitted) (unitless)")
+    sf_epor_density_cfu_e <- fixed(4.33); label("Table S3 'wCE' (fitted) (unitless)")
+    sf_epor_density_bfu_e <- fixed(0.0614); label("Table S3 'wBE' (fitted) (unitless)")
 
     # Endogenous EPO production (Supp. Table S2 / S3)
     P_endo_max <- fixed(200); label("Table S2/S3 'P endo max'; maximum EPO production (set) (unitless)")
     b_EPO <- fixed(5.298317); label("Table S2 'bEPO' = ln(200); EPO production sensitivity (set) (unitless)")
-    P50 <- fixed(26.5); label("Table S2/S3 'P50' (mmHg); pO2 at 50% saturation (mmHg)")
+    p50_oxygen_hemoglobin <- fixed(26.5); label("Table S2/S3 'P50' (mmHg); pO2 at 50% saturation (mmHg)")
     PA_nor_O2 <- fixed(97); label("Table S2/S3 'P A O2' (mmHg); arterial pO2 (mmHg)")
     del_SO2 <- fixed(20); label("Table S2/S3 'DSO2' (%); arteriovenous desaturation (%)")
     gam_ery <- fixed(2.65); label("Table S2/S3 'gamma'; oxygen Hill coefficient (unitless)")
@@ -607,13 +602,13 @@ Schirm_2020_erythropoiesis_iron <- function() {
     # ===================================================================
     # EPO subcutaneous / lymphatic absorption (Supp. Table S4)
     # ===================================================================
-    kFa <- fixed(0.206); label("Table S4 'kF a' (1/h); EPO sc fast-route efflux (fitted) (1/h)")
-    kFe <- fixed(1.19); label("Table S4 'kF e' (1/h); EPO sc fast-route loss (fitted) (1/h)")
+    ka_direct_EPO <- fixed(0.206); label("Table S4 'kF a' (1/h); EPO sc fast-route efflux (fitted) (1/h)")
+    kel_sc_EPO <- fixed(1.19); label("Table S4 'kF e' (1/h); EPO sc fast-route loss (fitted) (1/h)")
     kFDelay <- fixed(1.13); label("Table S4 'kFDelay' (1/h); fast-route transit (fitted) (1/h)")
-    kFL <- fixed(10.5); label("Table S4 'kFL' (1/h); EPO sc lymphatic-route efflux (fitted) (1/h)")
+    k_sc_lymph_EPO <- fixed(10.5); label("Table S4 'kFL' (1/h); EPO sc lymphatic-route efflux (fitted) (1/h)")
     kLDelay <- fixed(0.149); label("Table S4 'kLDelay' (1/h); lymphatic-route transit (fitted) (1/h)")
-    kLa <- fixed(0.288); label("Table S4 'kL a' (1/h); lymph->central absorption (fitted) (1/h)")
-    kLe <- fixed(0.499); label("Table S4 'kL e' (1/h); lymphatic-route loss (fitted) (1/h)")
+    ka_lymph_EPO <- fixed(0.288); label("Table S4 'kL a' (1/h); lymph->central absorption (fitted) (1/h)")
+    kel_lymph_EPO <- fixed(0.499); label("Table S4 'kL e' (1/h); lymphatic-route loss (fitted) (1/h)")
 
     # ===================================================================
     # Cell-kinetic parameters (Supp. Table S5)
@@ -629,8 +624,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     BE_a_nor <- fixed(0.33); label("Table S5 'anor BE' (fraction)")
     BE_a_int <- fixed(0.66); label("Table S5 'aint BE' (fraction)")
     BE_a_max <- fixed(1.0); label("Table S5 'amax BE' (fraction)")
-    w_E <- fixed(0.3); label("Table S5 'wE'; erythroid weight in proliferation regulation (unitless)")
-    w_S <- fixed(1.0); label("Table S5 'wS'; stem weight in proliferation regulation (unitless)")
+    sf_proliferation_feedback_erythroid <- fixed(0.3); label("Table S5 'wE'; erythroid weight in proliferation regulation (unitless)")
+    sf_proliferation_feedback_stem_cell <- fixed(1.0); label("Table S5 'wS'; stem weight in proliferation regulation (unitless)")
     thet_E <- fixed(-2); label("Table S5 'thetaE'; erythroid weight in self-renewal (unitless)")
 
     # Amplifications (A) and transit times (T) regulated by internalised EPO
@@ -665,7 +660,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     MEB_T_b <- fixed(0.329); label("Table S4 'T bMEB' (fitted) (unitless)")
 
     # Reticulocyte / erythrocyte parameters (Supp. Table S3)
-    qRET <- fixed(0.016); label("Table S3 'qRET'; reticulocyte fraction of red cells (fraction)")
+    f_reticulocyte <- fixed(0.016); label("Table S3 'qRET'; reticulocyte fraction of red cells (fraction)")
     ERY_T_rnd <- fixed(1020); label("Table S3 'T rnd ERY' (h); random-removal transit (h)")
     ERY_T_age <- fixed(3060); label("Table S3 'T age ERY' (h); age-removal transit (~127.5 d) (h)")
     ERY_s_nor <- fixed(0.9); label("Table S3 'snor ERY'; age-vs-random split at steady state (fraction)")
@@ -684,10 +679,10 @@ Schirm_2020_erythropoiesis_iron <- function() {
     # ===================================================================
     # Iron-metabolism parameters (Supp. Table S7)
     # ===================================================================
-    d_Fe <- fixed(0.364); label("Table S7 'dFe'; fraction of recycled iron lost (fraction)")
-    k_ul <- fixed(38.4); label("Table S7 'kul'; transferrin iron-binding rate (fitted) (1/h)")
+    f_iron_recycling_loss <- fixed(0.364); label("Table S7 'dFe'; fraction of recycled iron lost (fraction)")
+    k_TRFu_TRFl <- fixed(38.4); label("Table S7 'kul'; transferrin iron-binding rate (fitted) (1/h)")
     k_PEB <- fixed(0.206); label("Table S7 'kPEB'; erythroblast iron absorption (fitted) (1/h)")
-    k_MM <- fixed(9.88); label("Table S7 'kMM'; Michaelis constant of TRF iron uptake (fitted) (unitless)")
+    km_iron_binding_transferrin <- fixed(9.88); label("Table S7 'kMM'; Michaelis constant of TRF iron uptake (fitted) (unitless)")
     TRFZ_max <- fixed(0.999); label("Table S7 'TRFZmax' (fitted) (unitless)")
     TRFZ_min <- fixed(1.04); label("Table S7 'TRFZmin' (fitted) (unitless)")
     TRFZ_nor <- fixed(1.0); label("Table S7 'TRFZnor' (unitless)")
@@ -767,8 +762,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     CERY_age_each <- ERY_s_nor * CPEBout_nor * ERY_T_age / 10
     CERY_rnd_nor <- (1 - ERY_s_nor) * CPEBout_nor * ERY_T_rnd
     CERY_nor <- ERY_s_nor * CPEBout_nor * ERY_T_age + (1 - ERY_s_nor) * CPEBout_nor * ERY_T_rnd
-    CRET_nor <- CERY_nor * qRET / (1 - qRET)
-    RET_T_nor <- (qRET / (1 - qRET)) * ((1 - ERY_s_nor) * ERY_T_rnd + ERY_s_nor * ERY_T_age)
+    CRET_nor <- CERY_nor * f_reticulocyte / (1 - f_reticulocyte)
+    RET_T_nor <- (f_reticulocyte / (1 - f_reticulocyte)) * ((1 - ERY_s_nor) * ERY_T_rnd + ERY_s_nor * ERY_T_age)
 
     # --- iron carried through the lineage ---
     CFeUnitfactor <- CPEBout_nor / (k_PEB + d_TRFl) # normfe = (k_PEB+d_TRFl)*TRFl_0^alpha
@@ -778,23 +773,23 @@ Schirm_2020_erythropoiesis_iron <- function() {
     CFeERY_rnd_nor <- (1 - ERY_s_nor) * CPEBout_nor * ERY_T_rnd
     CFeERY_nor <- ERY_s_nor * CPEBout_nor * ERY_T_age + (1 - ERY_s_nor) * CPEBout_nor * ERY_T_rnd
     CFeERyout_nor <- CPEBout_nor
-    CFeRET_nor <- CFeERY_nor * qRET / (1 - qRET)
+    CFeRET_nor <- CFeERY_nor * f_reticulocyte / (1 - f_reticulocyte)
 
     # --- EPO PK-PD steady state ---
     CEPO_rb_0 <- (kon / (koff + kint)) * rbase * EPO_serum
     k_syn <- kdeg * rbase + kint * CEPO_rb_0
     CEPO_peri_0 <- (kepo12 / kepo21) * EPO_serum * EPO_Vc
-    S_t_nor_O2 <- 100 / ((P50 / PA_nor_O2)^gam_ery + 1) - del_SO2
-    P_t_nor_O2 <- P50 * (S_t_nor_O2 / (100 - S_t_nor_O2))^(1 / gam_ery)
+    S_t_nor_O2 <- 100 / ((p50_oxygen_hemoglobin / PA_nor_O2)^gam_ery + 1) - del_SO2
+    P_t_nor_O2 <- p50_oxygen_hemoglobin * (S_t_nor_O2 / (100 - S_t_nor_O2))^(1 / gam_ery)
 
     # --- iron-metabolism steady-state-derived rate constants ---
     F_entero_nor <- FeDiet_nor
     Fe_oral_in_nor <- FeDiet_nor * (1 + d_entero + ZFerro_nor)
     k_intest <- F_entero_nor / (Fe_oral_in_nor / (Fe_intest_max + Fe_oral_in_nor) / (d_entero + ZFerro_nor))
-    k_HB <- (1 - d_Fe) / (FHB_0 * ZFerro_nor)
-    k_lu <- (k_ul * TRFu_0 * NTBI_0 / (k_MM + NTBI_0) - (k_PEB + d_TRFl) * TRFl_0^pow_iron_uptake_erythroblast) / TRFl_0
-    kFeTRF <- (-(F_entero_nor + kiron_storage * F_S_0 + k_HB * FHB_0) * ZFerro_nor + kiron_storage * NTBI_0 + k_ul * TRFu_0 * NTBI_0 / (k_MM + NTBI_0)) / (k_lu * TRFl_0)
-    d_TRFu <- (-k_ul * TRFu_0 * NTBI_0 / (k_MM + NTBI_0) + k_lu * TRFl_0 + k_PEB * TRFl_0^pow_iron_uptake_erythroblast + k_TRFu * TRFZ_nor) / TRFu_0
+    k_HB <- (1 - f_iron_recycling_loss) / (FHB_0 * ZFerro_nor)
+    k_lu <- (k_TRFu_TRFl * TRFu_0 * NTBI_0 / (km_iron_binding_transferrin + NTBI_0) - (k_PEB + d_TRFl) * TRFl_0^pow_iron_uptake_erythroblast) / TRFl_0
+    kFeTRF <- (-(F_entero_nor + kiron_storage * F_S_0 + k_HB * FHB_0) * ZFerro_nor + kiron_storage * NTBI_0 + k_TRFu_TRFl * TRFu_0 * NTBI_0 / (km_iron_binding_transferrin + NTBI_0)) / (k_lu * TRFl_0)
+    d_TRFu <- (-k_TRFu_TRFl * TRFu_0 * NTBI_0 / (km_iron_binding_transferrin + NTBI_0) + k_lu * TRFl_0 + k_PEB * TRFl_0^pow_iron_uptake_erythroblast + k_TRFu * TRFZ_nor) / TRFu_0
     hep_deg <- HEP_nor / HEP_0
     F_P_0 <- kFeTRF * TRFl_0 + NTBI_0
 
@@ -817,8 +812,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     HB <- HB_nor * CFeERYtot / CFeERY_nor
 
     # --- endogenous EPO production (paper Eq. S endogenous EPO) ---
-    S_t_O2 <- 100 / ((P50 / PA_nor_O2)^gam_ery + 1) - del_SO2 * (HB_nor / HB)
-    P_t_O2 <- P50 * (S_t_O2 / (100 - S_t_O2))^(1 / gam_ery)
+    S_t_O2 <- 100 / ((p50_oxygen_hemoglobin / PA_nor_O2)^gam_ery + 1) - del_SO2 * (HB_nor / HB)
+    P_t_O2 <- p50_oxygen_hemoglobin * (S_t_O2 / (100 - S_t_O2))^(1 / gam_ery)
     EPO_prod <- P_endo_max * exp(-b_EPO * P_t_O2 / P_t_nor_O2)
     P_endo_EPO <- (EPO_serum * kel - CEPO_rb_0 * koff + kon * rbase * EPO_serum) * EPO_prod
 
@@ -826,8 +821,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     CEPO_int_rel <- EPOrb / CEPO_rb_0
 
     # --- free-receptor production feedback (paper Eq. 5) ---
-    R_erythro_rel <- (w_RET * CRET + w_MEB * CMEBsum + w_PEB * CPEB + w_CE * CCE + w_BE * CBE) /
-      (w_RET * CRET_nor + w_MEB * CMEB_norsum + w_PEB * CPEB_nor + w_CE * CCE_nor + w_BE * CBE_nor)
+    R_erythro_rel <- (w_RET * CRET + w_MEB * CMEBsum + w_PEB * CPEB + sf_epor_density_cfu_e * CCE + sf_epor_density_bfu_e * CBE) /
+      (w_RET * CRET_nor + w_MEB * CMEB_norsum + w_PEB * CPEB_nor + sf_epor_density_cfu_e * CCE_nor + sf_epor_density_bfu_e * CBE_nor)
 
     # --- stem / progenitor relative pools ---
     Cs_rel <- Cs
@@ -844,7 +839,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     p <- pdelta * tanh(-thet_S * (Cs_rel - 1) - thet_E * (CE_rel - 1)) + 0.5
 
     # proliferative fraction S_a (sigmoidal in log pool ratios)
-    xS <- w_E * log(CE_rel) + w_S * ((Cs_rel <= 1) * log(Cs_rel) + (Cs_rel > 1) * (Cs_rel - 1))
+    xS <- sf_proliferation_feedback_erythroid * log(CE_rel) + sf_proliferation_feedback_stem_cell * ((Cs_rel <= 1) * log(Cs_rel) + (Cs_rel > 1) * (Cs_rel - 1))
     yS <- -(0.5 / log(2)) *
       (log((S_a_int - S_a_max) / (S_a_min - S_a_int)) - log((S_a_nor - S_a_max) / (S_a_min - S_a_nor))) * xS +
       0.5 * log((S_a_nor - S_a_max) / (S_a_min - S_a_nor))
@@ -895,17 +890,17 @@ Schirm_2020_erythropoiesis_iron <- function() {
     # ===================================================================
     # EPO absorption model (paper Eqs. S7-S10); EPO is dosed into EPOsc.
     # ===================================================================
-    d/dt(EPOsc) <- -EPOsc * (kFa + kFL + kFe)
-    d/dt(EPOF1) <- EPOsc * kFa - kFDelay * EPOF1
+    d/dt(EPOsc) <- -EPOsc * (ka_direct_EPO + k_sc_lymph_EPO + kel_sc_EPO)
+    d/dt(EPOF1) <- EPOsc * ka_direct_EPO - kFDelay * EPOF1
     d/dt(EPOF2) <- kFDelay * EPOF1 - kFDelay * EPOF2
     d/dt(EPOF3) <- kFDelay * EPOF2 - kFDelay * EPOF3
     d/dt(EPOF4) <- kFDelay * EPOF3 - kFDelay * EPOF4
-    d/dt(EPOL1) <- EPOsc * kFL - kLDelay * EPOL1
+    d/dt(EPOL1) <- EPOsc * k_sc_lymph_EPO - kLDelay * EPOL1
     d/dt(EPOL2) <- kLDelay * EPOL1 - kLDelay * EPOL2
     d/dt(EPOL3) <- kLDelay * EPOL2 - kLDelay * EPOL3
     d/dt(EPOL4) <- kLDelay * EPOL3 - kLDelay * EPOL4
-    d/dt(EPOLy) <- kLDelay * EPOL4 - EPOLy * (kLa + kLe)
-    EPO_exog <- (EPOLy * kLa + kFDelay * EPOF4) / EPO_Vc
+    d/dt(EPOLy) <- kLDelay * EPOL4 - EPOLy * (ka_lymph_EPO + kel_lymph_EPO)
+    EPO_exog <- (EPOLy * ka_lymph_EPO + kFDelay * EPOF4) / EPO_Vc
 
     # ===================================================================
     # EPO PK-PD (paper Eqs. 3-5)
@@ -1023,7 +1018,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
 
     # non-transferrin-bound iron (IV iron is dosed into NTBI)
     d/dt(NTBI) <- (Fentero + kiron_storage * FS + k_HB * FHB) * ZFerro + k_lu * kFeTRF * TRFl -
-      kiron_storage * NTBI - k_ul * TRFu * NTBI / (k_MM + NTBI)
+      kiron_storage * NTBI - k_TRFu_TRFl * TRFu * NTBI / (km_iron_binding_transferrin + NTBI)
 
     # storage iron (liver)
     d/dt(FS) <- -kiron_storage * FS * ZFerro + kiron_storage * NTBI
@@ -1032,12 +1027,12 @@ Schirm_2020_erythropoiesis_iron <- function() {
     z_var <- (k_TRFFP * F_P / F_P_0 + k_TRFHB * HB / HB_nor + k_TRFFS * FS / F_S_0 + k_TRFHEP * HEP / HEP_0) /
       (k_TRFFP + k_TRFHB + k_TRFFS + k_TRFHEP)
     TRFZ <- TRFZ_max - (TRFZ_max - TRFZ_min) * exp(-log((TRFZ_max - TRFZ_min) / (TRFZ_max - TRFZ_nor)) * z_var^TRFZ_b)
-    d/dt(TRFl) <- k_ul * TRFu * NTBI / (k_MM + NTBI) - k_lu * TRFl - (k_PEB + d_TRFl) * CPEBout_rel * TRFl^pow_iron_uptake_erythroblast
-    d/dt(TRFu) <- -k_ul * TRFu * NTBI / (k_MM + NTBI) + k_lu * TRFl + k_PEB * CPEBout_rel * TRFl^pow_iron_uptake_erythroblast +
+    d/dt(TRFl) <- k_TRFu_TRFl * TRFu * NTBI / (km_iron_binding_transferrin + NTBI) - k_lu * TRFl - (k_PEB + d_TRFl) * CPEBout_rel * TRFl^pow_iron_uptake_erythroblast
+    d/dt(TRFu) <- -k_TRFu_TRFl * TRFu * NTBI / (km_iron_binding_transferrin + NTBI) + k_lu * TRFl + k_PEB * CPEBout_rel * TRFl^pow_iron_uptake_erythroblast +
       k_TRFu * CPEBout_rel * TRFZ - d_TRFu * TRFu
 
     # haemoglobin-recycling iron
-    d/dt(FHB) <- (1 - d_Fe) * CFeERyout_rel - k_HB * FHB * ZFerro
+    d/dt(FHB) <- (1 - f_iron_recycling_loss) * CFeERyout_rel - k_HB * FHB * ZFerro
 
     # chemotherapy toxic-insult delay chain (dosed into ksiCD1)
     d/dt(ksiCD1) <- -k_cyclodox_delay * ksiCD1

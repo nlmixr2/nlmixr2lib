@@ -85,13 +85,13 @@ collects all parameters and equations in one place.
 | `lec50` | EC50 | `log(30)` (varied 10-800) | `log(30)` (varied 10-800) | ng/mL | Section 2.3; Supplement S2/S3 default |
 | `target0` | T0 | `7e7` | `7e7` | cells | Table 1; Section 2.2; Supplement S2/S3 |
 | `virus0` | V0 | `1e4` | `1e4` | EID50/mL | Section 2.2; Supplement S2/S3 |
-| `g_t` | gT | `0.8` | `0.8` | 1/day | Table 1; Supplement S2/S3 |
-| `p_v` | pV | `210` | `210` | (EID50/mL)/cell/day | Table 1; Supplement S2/S3 |
+| `kgrow_target` | gT | `0.8` | `0.8` | 1/day | Table 1; Supplement S2/S3 |
+| `prod_virus` | pV | `210` | `210` | (EID50/mL)/cell/day | Table 1; Supplement S2/S3 |
 | `kel_virus` | deltaV | `5` | `5` | 1/day | Table 1; Supplement S2/S3 |
 | `kdeath_infected` | deltaI | `2` | `2` | 1/day | Table 1; Supplement S2/S3 |
 | `kuptake_virus` | beta | `5e-7` | `5e-7` | 1/cell/day | Table 1; Supplement S2/S3 |
 | `kinfect` | beta' | `3e-8` | `3e-8` | 1/(EID50/mL)/day | Table 1; Supplement S2/S3 |
-| `p_f` | pF | -- | `1e-5` | 1/cell/day (non-dim IFN) | Table 1; Supplement S3 |
+| `kprod_ifn` | pF | -- | `1e-5` | 1/cell/day (non-dim IFN) | Table 1; Supplement S3 |
 | `kdeg_ifn` | deltaF | -- | `2` | 1/day | Table 1; Supplement S3 |
 | `k_target_refractory` | phi | -- | `0.33` | 1/day (non-dim IFN) | Table 1; Supplement S3 |
 | `k_refractory_target` | rho | -- | `2.6` | 1/day | Table 1; Supplement S3 |
@@ -101,14 +101,14 @@ collects all parameters and equations in one place.
 | `kneut_ab_long` | kappaL | -- | `0.4` | 1/(pg/mL)/day | Table 1; Supplement S3 |
 | `kstim_cd8_naive` | betaCn | -- | `1` | 1/day | Table 1; Supplement S3 |
 | `kstim_bcell_naive` | betaBn | -- | `0.03` | 1/day | Table 1; Supplement S3 |
-| `h_c` | hC | -- | `1e4` | EID50/mL | Table 1; Supplement S3 |
-| `h_b` | hB | -- | `1e4` | EID50/mL | Table 1; Supplement S3 |
-| `p_c` | pC | -- | `7.2` | unitless (Table 1 prints d^-1) | Table 1; Eq. (10); Supplement S3 |
-| `p_b` | pB | -- | `2.08` | unitless (Table 1 prints d^-1; S3 typo 20.8) | Table 1; Eq. (12) |
+| `ec50_virus_cd8` | hC | -- | `1e4` | EID50/mL | Table 1; Supplement S3 |
+| `ec50_virus_bcell` | hB | -- | `1e4` | EID50/mL | Table 1; Supplement S3 |
+| `pow_expansion_cd8` | pC | -- | `7.2` | unitless (Table 1 prints d^-1) | Table 1; Eq. (10); Supplement S3 |
+| `pow_expansion_bcell` | pB | -- | `2.08` | unitless (Table 1 prints d^-1; S3 typo 20.8) | Table 1; Eq. (12) |
 | `kdeath_cd8_effector` | deltaE | -- | `0.57` | 1/day | Table 1; Supplement S3 |
 | `kdeath_plasma_b` | deltaP | -- | `0.5` | 1/day | Table 1; Supplement S3 |
-| `p_s` | pS | -- | `12` | (pg/mL)/cell/day | Table 1; Supplement S3 |
-| `p_l` | pL | -- | `4` | (pg/mL)/cell/day | Table 1; Supplement S3 |
+| `kprod_ab_short` | pS | -- | `12` | (pg/mL)/cell/day | Table 1; Supplement S3 |
+| `kprod_ab_long` | pL | -- | `4` | (pg/mL)/cell/day | Table 1; Supplement S3 |
 | `kdeg_ab_short` | deltaS | -- | `2` | 1/day | Table 1; Supplement S3 |
 | `kdeg_ab_long` | deltaL | -- | `0.015` | 1/day | Table 1; Supplement S3 |
 | `tdelay_cd8` | tauC | -- | `6` | day | Table 1; Eq. (10); Supplement S3 |

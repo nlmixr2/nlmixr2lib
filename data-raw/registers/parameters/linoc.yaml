@@ -21,5 +21,9 @@ former_names:
   now: inoc
   models: 1
   step: one-meaning
+- name: lcfu0
+  now: linoc
+  models: 5
+  step: short-names
 gloss: canonical starting bacterial inoculum density, log-transformed and bare
 section: Paper-named mechanistic parameters

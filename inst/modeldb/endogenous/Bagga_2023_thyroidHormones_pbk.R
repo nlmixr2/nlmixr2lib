@@ -45,30 +45,7 @@ Bagga_2023_thyroidHormones_pbk <- function() {
   # blood, RB = RB blood, L = Liver blood, RBT = RB tissue proper, LT = Liver
   # tissue proper.
   paper_specific_parameters <- c(
-    "fm_other_t4_t3",
     "alb_conc_total",
-    "fu_liver_t3",
-    "fu_rest_of_body_t3",
-    "fu_liver_t4",
-    "fu_rest_of_body_t4",
-    "ksyn_thyroid_t4",
-    "kmet_rest_of_body_t4_base",
-    "cl_liver_influx_t4",
-    "kmet_liver_t4_base",
-    "cl_liver_influx_t3",
-    "cl_rest_of_body_efflux_t4_base",
-    "cl_rest_of_body_efflux_t3_base",
-    "cl_liver_efflux_t4_base",
-    "cl_liver_efflux_t3_base",
-    "kmet_rest_of_body_t3_base",
-    "kmet_liver_t3_base",
-    "r_xb",
-    "kel_xb",
-    "koff_x_ttr",
-    "koff_t4_ttr",
-    "koff_x_tbg",
-    "koff_t4_albumin",
-    "koff_t3_tbg",
     "kdt3alb",
     "kdt3tbg",
     "kdt3ttr",
@@ -268,7 +245,7 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     label("X-TTR dissociation constant (pM)") # MATLAB CMD param.kdXTTR (same as KdT4TTR)
     kdxtbg <- fixed(60)
     label("X-TBG dissociation constant (pM)") # MATLAB CMD param.kdXTBG (same as KdT4TBG)
-    r_xb <- fixed(0)
+    kprod_x_blood <- fixed(0)
     label("X zero-order production rate in Body Blood (pmol/s)") # 0 = no EDC
     kel_xb <- fixed(0)
     label("X first-order clearance rate in Body Blood (1/s)") # 0 = no EDC
@@ -418,7 +395,7 @@ Bagga_2023_thyroidHormones_pbk <- function() {
     d/dt(T3LT) <- (cl_liver_influx_t3 * fT3L - cl_liver_efflux_t3 * T3LT * fu_liver_t3) / VLT + kmet_liver_t4_t3 * T4LT * fu_liver_t4 - kmet_liver_t3 * T3LT * fu_liver_t3
 
     # --- EDC X and X-TTR species ---
-    d/dt(XB) <- r_xb / VB - kel_xb * XB - kon_x_ttr * XB * TTRB - kon_x_tbg * XB * TBGB + koff_x_ttr * XTTRB + koff_x_tbg * XTBGB + (XT * QT + XRB * QRB + XL * QL - XB * QC) / VB
+    d/dt(XB) <- kprod_x_blood / VB - kel_xb * XB - kon_x_ttr * XB * TTRB - kon_x_tbg * XB * TBGB + koff_x_ttr * XTTRB + koff_x_tbg * XTBGB + (XT * QT + XRB * QRB + XL * QL - XB * QC) / VB
     d/dt(XTTRB) <- kon_x_ttr * XB * TTRB - koff_x_ttr * XTTRB + (XTTRT * QT + XTTRRB * QRB + XTTRL * QL - XTTRB * QC) / VB
     d/dt(XT) <- -kon_x_ttr * XT * TTRT - kon_x_tbg * XT * TBGT + koff_x_ttr * XTTRT + koff_x_tbg * XTBGT + (XB - XT) * QT / VTB
     d/dt(XTTRT) <- kon_x_ttr * XT * TTRT - koff_x_ttr * XTTRT + (XTTRB - XTTRT) * QT / VTB

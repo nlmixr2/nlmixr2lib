@@ -27,5 +27,9 @@ former_names:
   now: ltumor_lin_growth
   models: 1
   step: numbered-series
+- name: lkgl
+  now: ltumor_lin_growth
+  models: 5
+  step: short-names
 gloss: canonical log-transformed linear-phase tumour growth rate
 section: Paper-named mechanistic parameters

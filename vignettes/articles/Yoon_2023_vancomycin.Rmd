@@ -99,7 +99,7 @@ XML; they do not survive plain-text extraction of the PDF.
 | `cov_crcl_cl` (lambda) | 0.655 | Table 3 |
 | `tmat50_cl` | 43.9 weeks | Table 3 |
 | `h_pma_cl` (gamma) | 2.08 | Table 3 |
-| `ktox` | 0.00598 /day | Table 3 |
+| `kdecay_creatinine_clearance` | 0.00598 /day | Table 3 |
 | `cov_age_vc` (kV) | 0.00957 /yr | Table 3 |
 | `cov_bun_cl` (kBUN) | -0.00874 dL/mg | Table 3 |
 | `cov_dis_renal_cl` (thetaREN) | -0.237 | Table 3 |
@@ -115,7 +115,7 @@ XML; they do not survive plain-text extraction of the PDF.
 | `lrbase` (CRP0) | 110 mg/L | Table 4 |
 | `lkprog` (kD) | 0.00192 /h | Table 4 |
 | `cov_auc_kprog` (alpha) | 0.000239 L/(mg*h) | Table 4 |
-| `scrp` (SCRP) | 102 | Table 4 |
+| `slope_severity_crp` (SCRP) | 102 | Table 4 |
 | `etalkprog` | CV 147.6% | Table 4 |
 | `etalrbase` | CV 107.2% | Table 4 |
 | `propSd_crp` | CV 54.9% | Table 4 |
@@ -483,8 +483,8 @@ crp_at <- function(a, tt) {
 # ktr * (1 + SCRP) / kCRP -- an algebraic consequence of starting severity at 1
 # and the chain at its severity-implied steady state, while CRP itself starts
 # at the separately estimated CRP0.
-plateau_none <- ktr_none * (1 + th[["scrp"]]) / exp(th[["lkout"]])
-plateau_pne  <- ktr_pne  * (1 + th[["scrp"]]) / exp(th[["lkout"]])
+plateau_none <- ktr_none * (1 + th[["slope_severity_crp"]]) / exp(th[["lkout"]])
+plateau_pne  <- ktr_pne  * (1 + th[["slope_severity_crp"]]) / exp(th[["lkout"]])
 
 # Percentage separation between the lowest and highest dose arms, early vs late,
 # expressed relative to the recommended-dose arm at the same time.
@@ -555,16 +555,16 @@ possible, and Figure 6 settles it:
 # `crp(0) <-` statements inside model() ahead of any `inits =` argument, so the
 # alternative cannot be imposed at solve time anyway.)
 chain_ss <- exp(th[["lkout"]]) * 110 / ktr_none        # chain value in equilibrium with CRP0
-sev_ss   <- (chain_ss - 1) / th[["scrp"]]              # severity that implies
+sev_ss   <- (chain_ss - 1) / th[["slope_severity_crp"]]              # severity that implies
 
 # d/dt(crp) at t = 0 under each reading:
-slope_packaged <- ktr_none * (1 + th[["scrp"]]) - exp(th[["lkout"]]) * 110
+slope_packaged <- ktr_none * (1 + th[["slope_severity_crp"]]) - exp(th[["lkout"]]) * 110
 slope_equilib  <- ktr_none * chain_ss             - exp(th[["lkout"]]) * 110
 
 init_cmp <- tibble::tibble(
   Reading = c("severity(0) = 1 (packaged)", "chain in equilibrium with CRP0"),
   `severity(0)` = c(1, sev_ss),
-  `chain(0)` = c(1 + th[["scrp"]], chain_ss),
+  `chain(0)` = c(1 + th[["slope_severity_crp"]], chain_ss),
   `Initial dCRP/dt (mg/L/h)` = c(slope_packaged, slope_equilib),
   `CRP plateau (mg/L)` = c(plateau_none, 110)
 )

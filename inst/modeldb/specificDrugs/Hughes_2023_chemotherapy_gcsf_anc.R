@@ -212,11 +212,6 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "lstm1",
-    "lstm2"
-  )
-
   compartmentData <- list(
     depot_kpd = list(analyte = "chemotherapy", units = "normalized dose", specimen = "not applicable", verified = TRUE),
     depot = list(analyte = "filgrastim", units = "normalized dose", specimen = "administration site", verified = TRUE),
@@ -273,12 +268,12 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     lslope <- log(106.682); label("Linear chemotherapy kill coefficient SLOPE; L per normalized dose (L)") # Supplement 2 THETA(3) = 106.682; Table 2: SLOPE = 107 (RSE 2.8%)
     lmtt <- log(126.246); label("Mean transit time through the maturation chain MTT (h)") # Supplement 2 THETA(4) = 126.246; Table 2: MTT = 126 h (RSE 1.4%)
     lpow_feedback <- fixed(log(0.16)); label("Feedback exponent gamma (unitless)") # Table 2: FB exponent = 0.16 fixed (Kloft 2006 mean); Supplement 2 THETA(5) = 0.16 FIX
-    lstm1 <- log(0.960093); label("G-CSF stimulation of proliferation ST1; per normalized-dose unit of G-CSF central amount (unitless)") # Supplement 2 THETA(20) = 0.960093; Table 2: ST1 = 0.960 (RSE 4.9%)
-    lstm2 <- log(0.701233); label("G-CSF stimulation of maturation ST2; per normalized-dose unit of G-CSF central amount (unitless)") # Supplement 2 THETA(21) = 0.701233; Table 2: ST2 = 0.701 (RSE 6.2%)
+    lslope_gcsf_proliferation <- log(0.960093); label("G-CSF stimulation of proliferation ST1; per normalized-dose unit of G-CSF central amount (unitless)") # Supplement 2 THETA(20) = 0.960093; Table 2: ST1 = 0.960 (RSE 4.9%)
+    lslope_gcsf_maturation <- log(0.701233); label("G-CSF stimulation of maturation ST2; per normalized-dose unit of G-CSF central amount (unitless)") # Supplement 2 THETA(21) = 0.701233; Table 2: ST2 = 0.701 (RSE 6.2%)
 
     # Continuous covariate effects (power models)
     cov_age_slope <- 0.751727; label("Power exponent of AGE/57.2 on SLOPE (unitless)") # Supplement 2 THETA(27) = 0.751727; Table 2: Sage = 0.752 (RSE 11%)
-    cov_age_stm1 <- 0.160139; label("Power exponent of AGE/57.2 on ST1 (unitless)") # Supplement 2 THETA(28) = 0.160139; Table 2: Page = 0.160 (RSE 17%)
+    cov_age_slope_gcsf_proliferation <- 0.160139; label("Power exponent of AGE/57.2 on ST1 (unitless)") # Supplement 2 THETA(28) = 0.160139; Table 2: Page = 0.160 (RSE 17%)
     cov_alb_mtt <- 0.325695; label("Power exponent of ALB/4.1 g/dL on MTT (unitless)") # Supplement 2 THETA(29) = 0.325695; Table 2: Malb = 0.326 (RSE 6.0%)
 
     # Regimen effects on SLOPE (multiplicative theta^indicator; Figure 2b)
@@ -301,7 +296,7 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     # IIV (exponential). Supplement 2 $OMEGA gives variances; Table 2 reports their square roots as %.
     etalslope ~ 0.608128 # Supplement 2 $OMEGA 1 = 0.608128; Table 2 omega SLOPE 78.0%
     etalmtt ~ 0.108427 # Supplement 2 $OMEGA 2 = 0.108427; Table 2 omega MTT 32.9%
-    etalstm1 ~ 0.00997778 # Supplement 2 $OMEGA 4 = 0.00997778; Table 2 omega ST1 9.99%
+    etalslope_gcsf_proliferation ~ 0.00997778 # Supplement 2 $OMEGA 4 = 0.00997778; Table 2 omega ST1 9.99%
     etalcirc0 ~ fixed(0.162848) # Supplement 2: CIRC0 = CIRCBL*EXP(ETA(3)*SIGMA(1,1)**0.5) with unit $OMEGA 3 and $SIGMA 0.162848; Table 2 omega CIRC0 40.4%, equal to the residual variability
 
     # Residual error: additive on log(ANC)
@@ -342,15 +337,15 @@ Hughes_2023_chemotherapy_gcsf_anc <- function() {
     slope <- exp(lslope + etalslope) * drg_slope * (AGE / 57.2)^cov_age_slope
     mtt <- exp(lmtt + etalmtt) * drg_mtt * (alb_gdl / 4.1)^cov_alb_mtt
     pow_feedback <- exp(lpow_feedback)
-    stm1 <- exp(lstm1 + etalstm1) * (AGE / 57.2)^cov_age_stm1
-    stm2 <- exp(lstm2)
+    slope_gcsf_proliferation <- exp(lslope_gcsf_proliferation + etalslope_gcsf_proliferation) * (AGE / 57.2)^cov_age_slope_gcsf_proliferation
+    slope_gcsf_maturation <- exp(lslope_gcsf_maturation)
     circ0 <- circbl * exp(etalcirc0)
     ktr <- 4 / mtt
 
     # Drug effects. G-CSF acts on its central AMOUNT (Supplement 2 $DES ST1/ST2 use A(8)).
     edrug <- slope * depot_kpd / vc
-    st1 <- stm1 * central
-    st2 <- 1 + stm2 * central
+    st1 <- slope_gcsf_proliferation * central
+    st2 <- 1 + slope_gcsf_maturation * central
 
     # Feedback acts only while circulating neutrophils are below baseline.
     feedb <- 1

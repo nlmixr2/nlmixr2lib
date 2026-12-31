@@ -29,14 +29,12 @@ Taghibakhshi_2019_tumor_spheroid_qsp <- function() {
   )
   vignette <- "Taghibakhshi_2019_tumor_spheroid"
   paper_specific_parameters <- c(
-    "knec",
     "d_glucose",
     "d_oxygen",
     "ccrit_glucose",
     "ccrit_oxygen",
     "cmed_glucose",
     "cmed_oxygen",
-    "rad0",
     "width_switch_ccrit"
   )
 
@@ -1237,7 +1235,7 @@ Taghibakhshi_2019_tumor_spheroid_qsp <- function() {
     # Growth equation (Equation 5; Table 1)
     kgrow <- fixed(0.033); label("Proliferation rate constant A (1/h)") # Table 1 A = 3.3 x 10^-2 1/h (from the 21-h exponential cell doubling time, footnote)
     kdeath <- fixed(1.2153e-9); label("Apoptosis rate constant Ap (1/s)") # Table 1 Ap = 1.2153 x 10^-9 1/s (Mahmood et al.)
-    knec <- fixed(2e-6); label("Necrosis rate constant An (1/s)") # Table 1 An = 2 x 10^-6 1/s (Mahmood et al.)
+    kdeg_necrotic <- fixed(2e-6); label("Necrosis rate constant An (1/s)") # Table 1 An = 2 x 10^-6 1/s (Mahmood et al.)
 
     # Nutrient transport and consumption in EMT6/Ro tissue (Equations 2-4; Table 1)
     d_glucose <- fixed(4.22e-11); label("Diffusion coefficient of glucose in EMT6/Ro tissue D1 (m^2/s)") # Table 1 D1 = 4.22 x 10^-11 m^2/s
@@ -1252,7 +1250,7 @@ Taghibakhshi_2019_tumor_spheroid_qsp <- function() {
     # Culture conditions and initial size (Sections 2.1.3, 2.4 and 3.1.1)
     cmed_glucose <- fixed(0.8); label("Glucose concentration of the culture medium (mM)") # Section 2.4 and Figure 3a: 0.8 mM glucose (0.6-1 mM in Figure 4a)
     cmed_oxygen <- fixed(0.28); label("Oxygen concentration of the culture medium (mM)") # Section 2.4 and Figure 3a: 0.28 mM oxygen (0.22-0.34 mM in Figure 4a)
-    rad0 <- fixed(0.024286); label("Initial spheroid radius (mm)") # Section 3.1.1: initial radius 24.286 um (Figures 4a and 5)
+    rbase_radius_spheroid <- fixed(0.024286); label("Initial spheroid radius (mm)") # Section 3.1.1: initial radius 24.286 um (Figures 4a and 5)
 
     # Numerical regularisation of the zone switch (not from the paper)
     width_switch_ccrit <- fixed(0.01); label("Relative width of the smooth switch at the critical concentrations (fraction)") # Maintainers' choice (not in the paper); 0.003 changes the 550-h tumour volume by 0.006% and the necrotic volume by 0.04%
@@ -1264,7 +1262,7 @@ Taghibakhshi_2019_tumor_spheroid_qsp <- function() {
     vm_glucose <- vmax_glucose * 3600
     vm_oxygen <- vmax_oxygen * 3600
     kapop <- kdeath * 3600
-    knecr <- knec * 3600
+    knecr <- kdeg_necrotic * 3600
 
     # Spheroid radius (mm) from the volume state (mm^3)
     rad <- (3 * tumor / (4 * pi))^(1 / 3)
@@ -1671,7 +1669,7 @@ Taghibakhshi_2019_tumor_spheroid_qsp <- function() {
     dvol <- kgrow * (tumor - vol_nonprolif) - kapop * (tumor - vol_necrotic) - knecr * vol_necrotic
     drad <- dvol / (4 * pi * rad^2)
     d/dt(tumor) <- dvol
-    tumor(0) <- 4 / 3 * pi * rad0^3
+    tumor(0) <- 4 / 3 * pi * rbase_radius_spheroid^3
 
     # Equations 2-4 by the method of lines in xi = r / R. Each line is
     # diffusion (finite-volume, spherical) + frame motion - zone-weighted

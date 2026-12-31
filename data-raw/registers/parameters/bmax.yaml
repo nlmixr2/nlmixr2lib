@@ -19,5 +19,9 @@ former_names:
   now: bmax_uptake
   models: 1
   step: one-meaning
+- name: sm
+  now: bmax_dna
+  models: 1
+  step: short-names
 gloss: canonical bare maximum binding capacity
 section: Bare structural PK parameters

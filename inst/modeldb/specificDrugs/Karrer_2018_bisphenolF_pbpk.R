@@ -100,7 +100,7 @@ Karrer_2018_bisphenolF_pbpk <- function() {
   paper_specific_compartments <- c("depot_td_thermalpaper", "depot_td_personalcare")
 
   paper_specific_parameters <- c(
-    "ge_c",
+    "coef_k_gastric_emptying",
     "kgiing_c",
     "kgiins_c",
     "ehrrate_c",
@@ -114,7 +114,8 @@ Karrer_2018_bisphenolF_pbpk <- function() {
     "ahl_tp",
     "ahl_pcp",
     "period_oral",
-    "period_dermal"
+    "period_dermal",
+    "coef_k_small_intestine_liver"
   )
 
   ini({
@@ -172,8 +173,8 @@ Karrer_2018_bisphenolF_pbpk <- function() {
     # Uptake, EHR and clearance -- Table 8. BPF inherits the BPA calibration
     # for oral uptake and urinary clearance; EHR = 0% (met1g = 1).
     # =====================================================================
-    ge_c <- fixed(3.50); label("Table 8, gastric emptying coefficient (1/h/kg^-0.25)")
-    k1_c <- fixed(2.10); label("Table 8, BPF oral uptake small-intestine->liver coefficient; (BPA value) (1/h/kg^-0.25)")
+    coef_k_gastric_emptying <- fixed(3.50); label("Table 8, gastric emptying coefficient (1/h/kg^-0.25)")
+    coef_k_small_intestine_liver <- fixed(2.10); label("Table 8, BPF oral uptake small-intestine->liver coefficient; (BPA value) (1/h/kg^-0.25)")
     kgiing_c <- fixed(50.0); label("Table 8, glucuronide enterocyte->serum transport coefficient (1/h/kg^-0.25)")
     kgiins_c <- fixed(50.0); label("Table 8, sulfate enterocyte->serum transport coefficient (1/h/kg^-0.25)")
     ehrrate_c <- fixed(0.20); label("Table 8, glucuronide reuptake-from-gut (EHR) coefficient; inactive since met2g = 0 (1/h/kg^-0.25)")
@@ -232,8 +233,8 @@ Karrer_2018_bisphenolF_pbpk <- function() {
     vmax_liver_sulf_total <- vmax_liver_sulf * v_liver * 1000
     vmax_gut_gluc_total <- vmax_gut_gluc * WT
 
-    ge <- ge_c / WT^0.25
-    k1 <- k1_c / WT^0.25
+    ge <- coef_k_gastric_emptying / WT^0.25
+    k1 <- coef_k_small_intestine_liver / WT^0.25
     kgiing <- kgiing_c / WT^0.25
     kgiins <- kgiins_c / WT^0.25
     ehrrate <- ehrrate_c / WT^0.25

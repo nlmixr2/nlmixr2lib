@@ -1,11 +1,9 @@
 names:
-- f_ex
 - fperf_salgland
 - rdens_salgland
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
-  f_ex: excreted fraction of the glomerular filtered load.
   fperf_salgland: serum flow density of salivary glands.
   rdens_salgland: PSMA binding-site density in salivary glands.
 example_models:

@@ -5,5 +5,10 @@ role: Number of tumour cells per unit tumour volume.
 example_models:
 - Benzekry_2024_sunitinib_mouse.R
 - Bilous_2019_nsclc_bm_dormancy_patient1.R
+former_names:
+- name: ntum
+  now: cell_density_pd1_tumor
+  models: 1
+  step: short-names
 gloss: canonical number of tumour cells per unit tumour volume
 section: Paper-named mechanistic parameters

@@ -18,14 +18,12 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
   paper_specific_parameters <- c(
     "ki_inact_lsd1",
     "llsd1tot",
-    "lte50",
     "b_grp",
-    "lk50p",
     "lkmaxpq",
     "lkmaxqp",
     "k50pq",
     "k50qp",
-    "bs",
+    "f_basal_switch_quiesc_prolif",
     "prolif0"
   )
 
@@ -144,7 +142,7 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
     # ==================================================================
     # GRP mRNA biomarker -- Eqs. 10-12, Table S2.
     # ==================================================================
-    lte50 <- log(26.513)
+    lic50_engagement_grp <- log(26.513)
     label("Target engagement giving half-maximal GRP suppression K50 (%)") # Table S2 K50 = 26.513
     hill_te <- 2.0819
     label("Hill coefficient of TE on GRP production n (unitless)") # Table S2 n = 2.0819
@@ -159,7 +157,7 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
     # ==================================================================
     lkgrow <- log(0.0037)
     label("Intrinsic growth rate constant of proliferating cells kP (1/h)") # Table S2 kP in vivo = 0.0037
-    lk50p <- log(100000)
+    lic50_growth_prolif <- log(100000)
     label("Proliferating-cell level giving half-maximal growth k50P (mm^3)") # Table S2 k50P = 100000 ('Same'); rateconstants_vivo_BEST.txt
     lkmaxpq <- log(0.5932)
     label("Maximal proliferating-to-quiescent switching rate kmaxPQ (1/h)") # Table S2 kmaxPQ = 0.5932
@@ -173,7 +171,7 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
     label("Hill coefficient of the P-to-Q switch nPQ (unitless)") # Table S2 nPQ = 3.8313
     hill_qp <- 37.455
     label("Hill coefficient of the Q-to-P switch nQP (unitless)") # Table S2 nQP = 37.455
-    bs <- 0.033328
+    f_basal_switch_quiesc_prolif <- 0.033328
     label("Basal bias term of Q-to-P switching bs (unitless)") # Table S2 bs = 0.033328
 
     prolif0 <- fixed(70)
@@ -224,14 +222,14 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
 
     # GRP mRNA biomarker, Eqs. 10-12. With TE = 0 the steady state is
     # GRP = 1 (the untreated level, Table S1).
-    te50 <- exp(lte50)
+    ic50_engagement_grp <- exp(lic50_engagement_grp)
     kdeg_grp <- exp(lkdeg_grp)
     m_grp <- b_grp - kdeg_grp
     kmax_grp <- -m_grp * grp + b_grp
     # Past washout, integration noise can take TE slightly negative, where the
     # non-integer Hill power is NaN.
     TE_pos <- max(TE, 0)
-    d/dt(grp) <- kmax_grp * te50^hill_te / (te50^hill_te + TE_pos^hill_te) -
+    d/dt(grp) <- kmax_grp * ic50_engagement_grp^hill_te / (ic50_engagement_grp^hill_te + TE_pos^hill_te) -
       kdeg_grp * grp
     grp(0) <- 1
 
@@ -240,18 +238,18 @@ Bouhaddou_2020_iadademstat_mouse <- function() {
     # RunModelVitro.m) only guards against a round-off BM of -1e-17 being
     # raised to the non-integer power nPQ.
     kgrow <- exp(lkgrow)
-    k50p <- exp(lk50p)
+    ic50_growth_prolif <- exp(lic50_growth_prolif)
     kmaxpq <- exp(lkmaxpq)
     kmaxqp <- exp(lkmaxqp)
     bm_grp <- abs(1 - grp)
     bmpq <- bm_grp
     bmqp <- 1 - bm_grp
-    vp <- kgrow * (1 - prolif / (k50p + prolif)) * prolif
+    vp <- kgrow * (1 - prolif / (ic50_growth_prolif + prolif)) * prolif
     vpq <- kmaxpq * bmpq^hill_pq / (k50pq^hill_pq + bmpq^hill_pq) * prolif
     # Integration noise can take bmqp slightly negative, where the non-integer
     # Hill power is NaN.
     bmqp_pos <- max(bmqp, 0)
-    vqp <- kmaxqp * (bmqp_pos^hill_qp / (k50qp^hill_qp + bmqp_pos^hill_qp) + bs) * quiesc
+    vqp <- kmaxqp * (bmqp_pos^hill_qp / (k50qp^hill_qp + bmqp_pos^hill_qp) + f_basal_switch_quiesc_prolif) * quiesc
     d/dt(prolif) <- vp - vpq + vqp
     d/dt(quiesc) <- vpq - vqp
     prolif(0) <- prolif0

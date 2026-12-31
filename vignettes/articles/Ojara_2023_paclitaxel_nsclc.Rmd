@@ -79,8 +79,8 @@ str(os()$population)
 | `tumor_size(0) = TUMSZ` (observed baseline) | n/a | Methods; IIV only on growth and drug-effect parameters |
 | `ltumor_lin_growth` (Kg) | 1.03 um/h = 1.03e-3 mm/h | Table 1 |
 | `lkkill` (beta02_pac) | 2.30e-5 (umol/L*h)^-1 h^-1 | Table 1 |
-| `lres` (lambda) | 8.75e-4 1/h | Table 1 |
-| `etaltumor_lin_growth`, `etalkkill`, `etalres` | CV 117%, 86.3%, 53.9% | Table 1 (variance = (CV/100)^2; see below) |
+| `lkdecay_drug_effect` (lambda) | 8.75e-4 1/h | Table 1 |
+| `etaltumor_lin_growth`, `etalkkill`, `etalkdecay_drug_effect` | CV 117%, 86.3%, 53.9% | Table 1 (variance = (CV/100)^2; see below) |
 | `expSd` | 0.179 | Table 1, exponential residual model CV 17.9% |
 | Dropout hazard `haz_base * exp(beta * (BASE - TS)/BASE)` | n/a | Appendix S1, equation 6 |
 | `lhaz_base` (dropout lambda0) | 0.000473 1/h | Table S4, right column (both arms) |
@@ -106,10 +106,10 @@ AUCcycle (18.3 umol*h/L) and median baseline (8.3 cm) into a shrinkage rate of
 ini_tgi <- tgi()$iniDf
 th <- setNames(ini_tgi$est, ini_tgi$name)
 kkill <- exp(th[["lkkill"]])
-res <- exp(th[["lres"]])
+kdecay_drug_effect <- exp(th[["lkdecay_drug_effect"]])
 tumor_lin_growth <- exp(th[["ltumor_lin_growth"]])
 
-reduction <- 1 - exp(-res * c(42, 84) * 24)
+reduction <- 1 - exp(-kdecay_drug_effect * c(42, 84) * 24)
 shrink_cm_week <- kkill * 18.3 * 83 * 168 / 10
 
 checks_tgi <- tibble::tibble(
@@ -169,7 +169,7 @@ params_fig3 <- data.frame(
   id = scenarios$id,
   etaltumor_lin_growth = scenarios$eta_kgl,
   etalkkill = scenarios$eta_kkill,
-  etalres = 0
+  etalkdecay_drug_effect = 0
 )
 # zeroRe() removes the random effects, so the eta columns of `params` set
 # each scenario's parameter percentiles exactly. rxode2 warns that the

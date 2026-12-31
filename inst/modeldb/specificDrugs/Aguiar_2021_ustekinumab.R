@@ -111,7 +111,7 @@ Aguiar_2021_ustekinumab <- function() {
     notes = "Prospective observational study (Aguiar 2021). The PK assay is for unbound (free) ustekinumab via ImmunoGuide ELISA (LOQ 0.35 ug/mL); the modelled observation Cc is therefore free drug in nmol/L. Antidrug antibodies were not detected in any sample. Baseline demographics from Aguiar 2021 Table 1."
   )
 
-  paper_specific_parameters <- c("lfc0", "lc50_pd")
+  paper_specific_parameters <- c("lc50_pd")
 
   ini({
     # ----- Drug PK structure -----
@@ -143,9 +143,9 @@ Aguiar_2021_ustekinumab <- function() {
     # degradation rate. Initial total-target concentration = Ksyn / Kdeg = T0.
     lksyn  <- log(9.86e-9);  label("Target synthesis rate constant at reference CRP (nmol/L/day)") # Aguiar 2021 Table 2 final-model Ksyn; footnote d
     lkdeg  <- log(9.26e-10); label("First-order target degradation rate constant (1/day)")        # Aguiar 2021 Table 2 final-model Kdeg
-    lvc_t  <- log(2.44);     label("Central volume of distribution for target (L)")          # Aguiar 2021 Table 2 final-model Vc-target
-    lq_t   <- log(0.493);    label("Target intercompartmental clearance (L/day)")              # Aguiar 2021 Table 2 final-model Qtarget
-    lvp_t  <- log(11.0);     label("Peripheral volume of distribution for target (L)")       # Aguiar 2021 Table 2 final-model Vp-target
+    lvc_target  <- log(2.44);     label("Central volume of distribution for target (L)")          # Aguiar 2021 Table 2 final-model Vc-target
+    lq_target   <- log(0.493);    label("Target intercompartmental clearance (L/day)")              # Aguiar 2021 Table 2 final-model Qtarget
+    lvp_target  <- log(11.0);     label("Peripheral volume of distribution for target (L)")       # Aguiar 2021 Table 2 final-model Vp-target
 
     cov_crp_ksyn <- 0.0846; label("Linear-deviation coefficient of baseline CRP on Ksyn; relative (1/(mg/L))") # Aguiar 2021 Table 2 footnote d; (1 + 0.0846 * (CRP - 3))
 
@@ -156,8 +156,8 @@ Aguiar_2021_ustekinumab <- function() {
     # ----- PD: indirect-response model on fecal calprotectin -----
     # FC0 reference = patients without baseline ulcers (102 mg/kg).
     lkout       <- log(0.0581);     label("First-order FC degradation rate (1/day)")             # Aguiar 2021 Table 3 final-model Kout
-    lfc0        <- log(102);        label("Baseline fecal calprotectin in patients without baseline ulcers (mg/kg)") # Aguiar 2021 Table 3 final-model FC0 without ulcers
-    cov_endo_ulcer_fc0 <- log(213 / 102); label("Multiplicative log effect of baseline endoscopic ulcers on FC0 (unitless)") # Aguiar 2021 Table 3 final-model FC0 with ulcers (213 mg/kg) vs without (102 mg/kg)
+    lrbase_fecal_calprotectin        <- log(102);        label("Baseline fecal calprotectin in patients without baseline ulcers (mg/kg)") # Aguiar 2021 Table 3 final-model FC0 without ulcers
+    cov_endo_ulcer_rbase_fecal_calprotectin <- log(213 / 102); label("Multiplicative log effect of baseline endoscopic ulcers on FC0 (unitless)") # Aguiar 2021 Table 3 final-model FC0 with ulcers (213 mg/kg) vs without (102 mg/kg)
     lemax_pd    <- log(2.19);       label("Maximum stimulation factor of unbound target on FC production (unitless)") # Aguiar 2021 Table 3 final-model Emax = 219%
     lc50_pd     <- log(2.46);       label("Unbound-target concentration at half-maximum FC stimulation (nmol/L)") # Aguiar 2021 Table 3 final-model C50
 
@@ -172,7 +172,7 @@ Aguiar_2021_ustekinumab <- function() {
     etalvp         ~ log(1 + 0.241^2)  # 24.1% CV (Aguiar 2021 Table 2)
     etalogitfdepot ~ 0.02993   # SD = 0.173 on logit scale (Aguiar 2021 Table 2; reported as %, SD)
     etalksyn       ~ log(1 + 0.992^2)  # 99.2% CV (Aguiar 2021 Table 2)
-    etalfc0        ~ log(1 + 0.99^2)  # 99.0% CV (Aguiar 2021 Table 3)
+    etalrbase_fecal_calprotectin        ~ log(1 + 0.99^2)  # 99.0% CV (Aguiar 2021 Table 3)
 
     # ----- Residual error -----
     # Combined additive + proportional on free ustekinumab in central (Cc, nmol/L).
@@ -217,9 +217,9 @@ Aguiar_2021_ustekinumab <- function() {
     # the same baseline value (no drug -> only free target -> Tf = total).
     ksyn <- exp(lksyn + etalksyn) * (1 + cov_crp_ksyn * (CRP - 3))
     kdeg <- exp(lkdeg)
-    vc_t <- exp(lvc_t)
-    vp_t <- exp(lvp_t)
-    q_t  <- exp(lq_t)
+    vc_target <- exp(lvc_target)
+    vp_target <- exp(lvp_target)
+    q_target  <- exp(lq_target)
     kint <- exp(lkint)
     kd   <- exp(lkd)
 
@@ -227,7 +227,7 @@ Aguiar_2021_ustekinumab <- function() {
 
     # ----- PD parameters -----
     kout    <- exp(lkout)
-    fc0     <- exp(lfc0 + cov_endo_ulcer_fc0 * ENDO_ULCER + etalfc0)
+    rbase_fecal_calprotectin     <- exp(lrbase_fecal_calprotectin + cov_endo_ulcer_rbase_fecal_calprotectin * ENDO_ULCER + etalrbase_fecal_calprotectin)
     emax_pd <- exp(lemax_pd)
     c50_pd  <- exp(lc50_pd)
 
@@ -262,21 +262,21 @@ Aguiar_2021_ustekinumab <- function() {
     d/dt(target_total)    <-  ksyn -
                                 kdeg * target_unbound -
                                 kint * complex -
-                                (q_t / vc) * (target_unbound - target_peripheral)
-    d/dt(target_peripheral) <-  (q_t / vp_t) * (target_unbound - target_peripheral)
+                                (q_target / vc) * (target_unbound - target_peripheral)
+    d/dt(target_peripheral) <-  (q_target / vp_target) * (target_unbound - target_peripheral)
 
     # FC indirect-response: unbound target stimulates FC production. Production
     # is normalized by the baseline stimulation so that FC = fc0 at SS without
     # drug (Aguiar 2021 Table 3 footnote a).
     stim_baseline <- 1 + emax_pd * t0    / (c50_pd + t0)
     stim_fc       <- 1 + emax_pd * target_unbound / (c50_pd + target_unbound)
-    kin <- kout * fc0 / stim_baseline
+    kin <- kout * rbase_fecal_calprotectin / stim_baseline
     d/dt(fc) <- kin * stim_fc - kout * fc
 
     # Initial conditions: target at SS (T0), FC at baseline FC0.
     target_total(0)    <- t0
     target_peripheral(0) <- t0
-    fc(0)                <- fc0
+    fc(0)                <- rbase_fecal_calprotectin
 
     # Bioavailability for SC depot (FCGR3A-stratified); IV induction doses go
     # directly to central (cmt = central) with f(central) = 1 by default.

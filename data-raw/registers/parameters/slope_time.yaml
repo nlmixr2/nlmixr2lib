@@ -44,5 +44,13 @@ former_names:
   now: slope_time
   models: 1
   step: greek-letters
+- name: lfc1
+  now: lslope_time_constant_release
+  models: 1
+  step: short-names
+- name: lte0
+  now: lslope_time_prob_stay
+  models: 1
+  step: short-names
 gloss: canonical linear-in-time slope of an endpoint trajectory
 section: Paper-named mechanistic parameters

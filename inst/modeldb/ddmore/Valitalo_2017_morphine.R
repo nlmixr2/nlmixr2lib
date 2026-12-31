@@ -181,7 +181,6 @@ Valitalo_2017_morphine <- function() {
     "discr_vas_video",
     "discr_vas_bedside",
     "presuct",
-    "suct",
     "aftsuct"
   )
 
@@ -388,7 +387,7 @@ Valitalo_2017_morphine <- function() {
     label("Typical baseline pain, before suctioning (unitless)")
     # Valitalo 2017 Table 2, h_bl,1 = -0.27 (SE 0.0615);
     # .mod $THETA(53) = -0.27.
-    suct     <- 1.15
+    rbase_pain_suctioning     <- 1.15
     label("Typical baseline pain, during suctioning (unitless)")
     # Valitalo 2017 Table 2, h_bl,2 = 1.15 (SE 0.0581);
     # .mod $THETA(54) = 1.15.
@@ -424,7 +423,7 @@ Valitalo_2017_morphine <- function() {
     # Correlations reported in Valitalo 2017 Results "Pharmacodynamic
     # model" paragraph: 54% (pre vs intra), 44% (intra vs post),
     # 69% (pre vs post).
-    etapresuct + etasuct + etaaftsuct ~ c(0.311,
+    etapresuct + etarbase_pain_suctioning + etaaftsuct ~ c(0.311,
                                     0.172, 0.34,
                                     0.216, 0.153, 0.317)
     # .mod $OMEGA BLOCK(3); paper Table 2 SDs + correlations paragraph.
@@ -453,7 +452,7 @@ Valitalo_2017_morphine <- function() {
     #   MU_2 = THETA(54); suctpain   = MU_2 + ETA(2)
     #   MU_3 = THETA(55); aftsuctpain = MU_3 + ETA(3)
     presuctpain  <- presuct + etapresuct
-    suctpain     <- suct    + etasuct
+    suctpain     <- rbase_pain_suctioning    + etarbase_pain_suctioning
     aftsuctpain  <- aftsuct + etaaftsuct
 
     # Select the baseline by MOMENT covariate (1 = before, 2 = during,
@@ -462,7 +461,7 @@ Valitalo_2017_morphine <- function() {
     #   IF (moment.EQ.3) PAIN=aftsuctpain.
     pain_state_typ <-
       presuct  * (MOMENT == 1) +
-      suct     * (MOMENT == 2) +
+      rbase_pain_suctioning     * (MOMENT == 2) +
       aftsuct  * (MOMENT == 3)
     pain_state <-
       presuctpain * (MOMENT == 1) +

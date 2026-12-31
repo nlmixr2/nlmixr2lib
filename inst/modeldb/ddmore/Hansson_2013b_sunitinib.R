@@ -23,8 +23,6 @@ Hansson_2013b_sunitinib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkkill", "lk_resistance_on", "lksk", "lkv3")
-
   compartmentData <- list(
     skit_drug = list(analyte = "soluble KIT", units = "mg", specimen = "plasma", verified = FALSE),
     skit_pla = list(analyte = "soluble KIT", units = "mg", specimen = "plasma", verified = FALSE),
@@ -154,7 +152,7 @@ Hansson_2013b_sunitinib <- function() {
     # .mod stores the magnitude as a positive THETA(2) and inverts the sign
     # in the tumor ODE via `(-SKIT)` -- see model() block). Magnitude
     # 0.00282/week = 1.679e-5 /h.
-    lksk    <- log(0.00282 / 24 / 7); label("sKIT-driven tumor shrinkage rate KSKIT magnitude; paper Table 3 = 0.00282/week (1/h)") # .lst TH 2 = 2.82E-03 /week
+    lkkill_skit    <- log(0.00282 / 24 / 7); label("sKIT-driven tumor shrinkage rate KSKIT magnitude; paper Table 3 = 0.00282/week (1/h)") # .lst TH 2 = 2.82E-03 /week
     # Resistance / regrowth rate (paper Table 3: lambda = 0.0217/week =
     # 1.292e-4 /h).
     lk_resistance_on    <- log(0.0217 / 24 / 7); label("Resistance appearance / tumor regrowth rate LAMBDA; paper Table 3 = 0.0217/week (1/h)") # .lst TH 3 = 2.17E-02 /week
@@ -168,7 +166,7 @@ Hansson_2013b_sunitinib <- function() {
     # sVEGFR-3-driven tumor shrinkage rate (paper Table 3: KsVEGFR3 =
     # -0.0371/week; same effect-direction convention as KSKIT, encoded as
     # positive magnitude with sign-inversion in the tumor ODE).
-    lkv3    <- log(0.0371 / 24 / 7); label("sVEGFR-3-driven tumor shrinkage rate KVEGFR3 magnitude; paper Table 3 = 0.0371/week (1/h)") # .lst TH 6 = 3.71E-02 /week
+    lkkill_svegfr3    <- log(0.0371 / 24 / 7); label("sVEGFR-3-driven tumor shrinkage rate KVEGFR3 magnitude; paper Table 3 = 0.0371/week (1/h)") # .lst TH 6 = 3.71E-02 /week
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- Output_real_TGI_GIST.lst FINAL OMEGA
@@ -186,7 +184,7 @@ Hansson_2013b_sunitinib <- function() {
     # (the IPP construction of Dansirikul / Silber / Karlsson 2008).
     # ----------------------------------------------------------------------
     etalkgrow    ~ 0.290           # .lst FINAL OMEGA(1,1) = 2.90E-01 (paper Table 3 IIV CV = 54%)
-    etalksk   ~ 5.91            # .lst FINAL OMEGA(2,2) = 5.91E+00 (paper Table 3 IIV CV = 243%)
+    etalkkill_skit   ~ 5.91            # .lst FINAL OMEGA(2,2) = 5.91E+00 (paper Table 3 IIV CV = 243%)
     etalkkill ~ 1.42            # .lst FINAL OMEGA(4,4) = 1.42E+00 (paper Table 3 IIV CV = 119%)
     etaibase  ~ fixed(1)        # .lst FINAL OMEGA(5,5) = 1.00E+00 FIX (IPP baseline-residual eta; std = 1)
   })
@@ -198,10 +196,10 @@ Hansson_2013b_sunitinib <- function() {
 
     # 2. Individual structural parameters (lognormal IIV; paper Table 3).
     kgrow     <- exp(lkgrow     + etalkgrow)
-    ksk    <- exp(lksk    + etalksk)
+    kkill_skit    <- exp(lkkill_skit    + etalkkill_skit)
     k_resistance_on    <- exp(lk_resistance_on)              # OMEGA(3) FIX 0 in source -- no IIV on lambda
     kkill  <- exp(lkkill  + etalkkill)
-    kv3    <- exp(lkv3)              # the .mod assigns no eta to KVEG3 (KVEG3 = TVKV3, no EXP(ETA))
+    kkill_svegfr3    <- exp(lkkill_svegfr3)              # the .mod assigns no eta to KVEG3 (KVEG3 = TVKV3, no EXP(ETA))
 
     # 3. Biomarker indirect-response sub-model (sKIT treated, sKIT placebo,
     #    sVEGFR-3) with simple-Imax drug effect on Kin. All three Kin / Kout
@@ -254,8 +252,8 @@ Hansson_2013b_sunitinib <- function() {
     #    BAS_SKIT -- skit_pla drifts upward over time via the linear
     #    disease-progression term, so the relative-change driver tracks the
     #    drug-induced deviation from the simulated untreated trajectory.
-    skit_eff    <- ((skit_pla     - skit_drug) / skit_pla)    * ksk   # = ((A(2) - A(1)) / A(2)) * KSKIT
-    svegfr3_eff <- ((BAS_SVEGFR3  - svegfr3)   / BAS_SVEGFR3) * kv3   # = ((BASE3 - A(3)) / BASE3) * KVEG3
+    skit_eff    <- ((skit_pla     - skit_drug) / skit_pla)    * kkill_skit   # = ((A(2) - A(1)) / A(2)) * KSKIT
+    svegfr3_eff <- ((BAS_SVEGFR3  - svegfr3)   / BAS_SVEGFR3) * kkill_svegfr3   # = ((BASE3 - A(3)) / BASE3) * KVEG3
     auc_eff     <- auc * kkill
 
     # 6. Tumor SLD ODE. Hansson 2013 e84 Eq. 4:

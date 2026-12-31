@@ -77,8 +77,8 @@ report (reference 18 of the paper), not in this one.
 | Fetal reservoir `V_f` (`v_fres`) | 284 mL | Section 2.5.1.1 |
 | Maternal part of cotyledon `V_mp` (`v_mcot`) | 23 mL, fixed | Section 2.5.1.2 |
 | Fetal part of cotyledon `V_fp` (`v_fcot`) | 35 mL, fixed | Section 2.5.1.2 |
-| `D_cot` (`ldcot`) | 36 mL/min (81%) | Table 1 |
-| `K_pe` (`lkpe`) | 0.0126 1/min (229%) | Table 1 |
+| `D_cot` (`lcl_passive_diffusion`) | 36 mL/min (81%) | Table 1 |
+| `K_pe` (`lkel_fetal_cotyledon`) | 0.0126 1/min (229%) | Table 1 |
 | `K_f,m` (`lkp_cotyledon`) | 0.737 (35%) | Table 1 |
 | Maternal reservoir balance | Equation 5 | Section 2.5.1.2 |
 | Maternal cotyledon balance | Equation 6 | Section 2.5.1.2 |
@@ -255,7 +255,7 @@ parameters, so a tight bound is correct.
 ```{r mass-balance}
 ev_mb <- et(amt = dose_ug, cmt = "maternal_reservoir") |>
   et(c(10, 60, 210, 5000), cmt = "maternal_reservoir")
-mb <- as.data.frame(rxSolve(mod, ev_mb, params = c(lkpe = log(1e-12)))) |>
+mb <- as.data.frame(rxSolve(mod, ev_mb, params = c(lkel_fetal_cotyledon = log(1e-12)))) |>
   mutate(total = maternal_reservoir + maternal_cotyledon + fetal_cotyledon + fetal_reservoir)
 c_eq <- dose_ug / (280 + 284 + 0.737 * (23 + 35))
 mb_end <- mb[mb$time == 5000, ]
@@ -357,7 +357,7 @@ as.data.frame(nca$result) |>
   near 9.5 ug/mL, the likely source of the early fetal difference.
 * **K_pe is retained.** The authors left `K_pe` out of the whole-body PBPK
   model because it was small and imprecise, but it is part of the fitted ex
-  vivo model and is kept here; set `lkpe` to a very small value to remove it.
+  vivo model and is kept here; set `lkel_fetal_cotyledon` to a very small value to remove it.
 * **No variability.** Between-placenta variability and the residual-error
   model were estimated (Section 2.5.1.2) but their final values are not
   reported, so the file carries typical values only and has no residual-error

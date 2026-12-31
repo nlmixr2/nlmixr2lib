@@ -20,15 +20,12 @@ Scheuher_2023_ADC_human_qsp <- function() {
   paper_specific_parameters <- c(
     "lkcleave",
     "lkonab",
-    "lkdab",
     "lkendoher2",
     "lkrecher2",
     "lkdegher2",
     "lkonpl",
-    "lkdpl",
     "lkinpl",
     "lkoutpl",
-    "lpcpl",
     "lrpcher2",
     "lrpcnormal",
     "ltpercell",
@@ -46,12 +43,11 @@ Scheuher_2023_ADC_human_qsp <- function() {
     "lpdist12_ab",
     "ltdist12_pl",
     "lpdist12_pl",
-    "lpab",
-    "ldab",
-    "lppl",
-    "ldpl",
-    "ltdouble",
-    "lklin"
+    "lpermeability_vascular_antibody",
+    "ldiffusivity_antibody",
+    "lpermeability_vascular_payload",
+    "ldiffusivity_payload",
+    "ltdouble"
   )
 
   compartmentData <- list(
@@ -176,7 +172,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
 
     # HER2 binding (identical to in vitro / mouse)
     lkonab <- fixed(log(1e-4 * 3600)); label("HER2 binding association rate (1/nM/h)")
-    lkdab  <- log(0.3); label("HER2:ADC K_D_Ab (nM)")
+    lkd_her2_antibody  <- log(0.3); label("HER2:ADC K_D_Ab (nM)")
 
     # HER2 receptor kinetics carried from mouse
     lkendoher2 <- log(4.27e-5 * 3600); label("HER2 endocytosis (1/h)")
@@ -187,10 +183,10 @@ Scheuher_2023_ADC_human_qsp <- function() {
 
     # Payload binding
     lkonpl <- fixed(log(1e-3 * 3600)); label("Payload:target association (1/nM/h)")
-    lkdpl  <- log(930); label("Payload:target K_D_PL; DM1 (nM)")
+    lkd_payload_target  <- log(930); label("Payload:target K_D_PL; DM1 (nM)")
     lkinpl <- log(5.95e-5 * 3600); label("Payload influx (1/h)")
     lkoutpl <- log(3.95e-5 * 3600); label("Payload efflux (1/h)")
-    lpcpl <- log(0.51); label("Payload tumor partition Pc_PL (unitless)")
+    lkp_tumor_payload <- log(0.51); label("Payload tumor partition Pc_PL (unitless)")
 
     # Cell / target constants
     lvcell    <- fixed(log(2e-12));  label("Cell volume (L)")                     # Table S2d: 2e-12 L
@@ -231,10 +227,10 @@ Scheuher_2023_ADC_human_qsp <- function() {
     lpdist12_pl <- log(83.02); label("Payload partition coefficient (unitless)")
 
     # Krogh / tumor uptake
-    lpab <- log(50.34);  label("Vascular permeability of Ab/ADC (um/day)")
-    ldab <- log(1.74e5); label("Diffusivity of Ab/ADC (um^2/day)")
-    lppl <- log(924);    label("Vascular permeability of payload (um/day)")
-    ldpl <- log(1.1e7);  label("Diffusivity of payload (um^2/day)")
+    lpermeability_vascular_antibody <- log(50.34);  label("Vascular permeability of Ab/ADC (um/day)")
+    ldiffusivity_antibody <- log(1.74e5); label("Diffusivity of Ab/ADC (um^2/day)")
+    lpermeability_vascular_payload <- log(924);    label("Vascular permeability of payload (um/day)")
+    ldiffusivity_payload <- log(1.1e7);  label("Diffusivity of payload (um^2/day)")
     lr_capillary   <- fixed(log(8));    label("Capillary radius (um)")
     lr_krogh <- fixed(log(75));   label("Krogh cylinder radius (um)")
     lf_volume_available_tumor_ab <- fixed(log(0.24)); label("Tumor void fraction, Ab (fraction)")
@@ -248,7 +244,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     lv_tumor_initial   <- log(0.0016); label("Initial human tumor volume V_tumor_i (L)")         # Table S2d: 0.0016 L
 
     ltdouble <- log(25 * 24); label("Human tumor doubling time (h)")                   # Table S2d: 25 day
-    lklin    <- log(621 / 24); label("Human linear tumor growth k_lin (mm^3/h)")       # Table S2d: 621 mm^3/day
+    lkgrow_linear    <- log(621 / 24); label("Human linear tumor growth k_lin (mm^3/h)")       # Table S2d: 621 mm^3/day
 
     # Kill parameters from mouse N87 T-DM1 (Table S2c)
     lkkill_max <- log(0.139 / 24); label("Kill max k_kill_max; T-DM1 mean (1/h)")       # Table S2e: mean 1.39e-1 /day
@@ -266,11 +262,11 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # -------------------------------------------------------------------
     kdec       <- exp(lkdec)
     DAR        <- exp(lmdar)
-    konab      <- exp(lkonab); kdab <- exp(lkdab); koffab <- konab * kdab
+    konab      <- exp(lkonab); kd_her2_antibody <- exp(lkd_her2_antibody); koffab <- konab * kd_her2_antibody
     kendoher2  <- exp(lkendoher2); krecher2 <- exp(lkrecher2); kdegher2 <- exp(lkdegher2)
     kcleave    <- exp(lkcleave)
-    konpl      <- exp(lkonpl); kdpl <- exp(lkdpl); koffpl <- konpl * kdpl
-    kinpl      <- exp(lkinpl); koutpl <- exp(lkoutpl); Pcpl <- exp(lpcpl)
+    konpl      <- exp(lkonpl); kd_payload_target <- exp(lkd_payload_target); koffpl <- konpl * kd_payload_target
+    kinpl      <- exp(lkinpl); koutpl <- exp(lkoutpl); Pcpl <- exp(lkp_tumor_payload)
     Vcell      <- exp(lvcell)
     RPCher2    <- exp(lrpcher2); RPCnormal <- exp(lrpcnormal)
     Tpercell   <- exp(ltpercell)
@@ -290,11 +286,11 @@ Scheuher_2023_ADC_human_qsp <- function() {
     tdist12_ab <- exp(ltdist12_ab); Pdist12_ab <- exp(lpdist12_ab)
     tdist12_pl <- exp(ltdist12_pl); Pdist12_pl <- exp(lpdist12_pl)
 
-    Pab <- exp(lpab); Dab <- exp(ldab); Ppl <- exp(lppl); Dpl <- exp(ldpl)
+    Pab <- exp(lpermeability_vascular_antibody); Dab <- exp(ldiffusivity_antibody); Ppl <- exp(lpermeability_vascular_payload); Dpl <- exp(ldiffusivity_payload)
     Rcap <- exp(lr_capillary); Rkrogh <- exp(lr_krogh); f_volume_available_tumor_ab <- exp(lf_volume_available_tumor_ab); f_volume_available_tumor_pl <- exp(lf_volume_available_tumor_pl)
 
     pow_growth_switch <- exp(lpow_growth_switch); Vtumor_max <- exp(lv_tumor_max); Vtumor_i <- exp(lv_tumor_initial)
-    tdouble <- exp(ltdouble); klin_h <- exp(lklin)
+    tdouble <- exp(ltdouble); klin_h <- exp(lkgrow_linear)
     kkill_max <- exp(lkkill_max); tau_kill <- exp(lmtt_damaged); kc50 <- exp(lkc50); nHill <- exp(lhill)
 
     # -------------------------------------------------------------------

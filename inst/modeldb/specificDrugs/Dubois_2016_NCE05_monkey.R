@@ -37,7 +37,7 @@ Dubois_2016_NCE05_monkey <- function() {
     sep = " "
   )
   vignette <- "Dubois_2016_qtc_interspecies"
-  paper_specific_parameters <- c("lbrr")
+  paper_specific_parameters <- c("lpow_rr")
   units <- list(
     time = "h",
     dosing = "(none; PD-only model fed by an external NCE05 plasma-concentration covariate)",
@@ -120,7 +120,7 @@ Dubois_2016_NCE05_monkey <- function() {
     lqtb <- log(367)
     label("Baseline corrected QT interval QTc0 at RR = 1 s (ms)") # Table IV Monkeys NCE05: QTc0 = 367 ms (349-390)
 
-    lbrr <- log(0.55)
+    lpow_rr <- log(0.55)
     label("QT-RR correction exponent alpha (unitless)") # Table IV: alpha = 0.55 (0.50-0.60)
 
     lamp <- log(7.6)
@@ -138,7 +138,7 @@ Dubois_2016_NCE05_monkey <- function() {
     # additive-eta slope gives variance (CV/100 * slope)^2).
     # ================================================================
     etalqtb ~ 0.0027004 # Table IV BSV(QT0) = 5.2% -> log(1 + 0.052^2)
-    etalbrr ~ 0.0003609 # Table IV BSV(alpha) = 1.9% -> log(1 + 0.019^2)
+    etalpow_rr ~ 0.0003609 # Table IV BSV(alpha) = 1.9% -> log(1 + 0.019^2)
     etalamp ~ 0.0006758 # Table IV BSV(A) = 2.6% -> log(1 + 0.026^2)
     etaltacro ~ 0.0010235 # Table IV BSV(phi) = 3.2% -> log(1 + 0.032^2)
     etaslope ~ 8.53776e-05 # Table IV BSV(slope) = 42% -> (0.42 * 0.022)^2
@@ -152,7 +152,7 @@ Dubois_2016_NCE05_monkey <- function() {
 
   model({
     qtb <- exp(lqtb + etalqtb)
-    brr <- exp(lbrr + etalbrr)
+    pow_rr <- exp(lpow_rr + etalpow_rr)
     amp <- exp(lamp + etalamp)
     tacro <- exp(ltacro + etaltacro)
     slope_i <- slope + etaslope
@@ -163,7 +163,7 @@ Dubois_2016_NCE05_monkey <- function() {
     # Dubois 2016 Eq. 1: QT-RR power correction + 24-h circadian baseline
     # + linear concentration-effect term. t is clock time (h); phi
     # (tacro) is the clock time at which the circadian rhythm peaks.
-    qt <- qtb * rr^brr +
+    qt <- qtb * rr^pow_rr +
       amp * cos(2 * pi * (t - tacro) / 24) +
       slope_i * CP_NCE05_NM
 

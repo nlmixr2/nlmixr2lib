@@ -27,8 +27,7 @@ Sinek_2009_cisplatin_qsp <- function() {
   vignette <- "Sinek_2009_tumor_cell_pkpd"
   paper_specific_parameters <- c(
     "k_repair_dna_bound",
-    "sv",
-    "texp",
+    "conc_medium_exposure",
     "k_medium_cytosol",
     "k_cytosol_medium",
     "k_cytosol_dna_bound"
@@ -103,9 +102,9 @@ Sinek_2009_cisplatin_qsp <- function() {
     label("Hill PD exponent m (unitless)")
     # Experimental inputs (imposed exposure conditions); override per simulation
     # via rxSolve(params=). Defaults reproduce the monolayer IC50 reference.
-    sv <- fixed(7.05) # extracellular/medium concentration during exposure (uM); default = reported IC50,mono (Table 2, Cis 7.05 uM)
+    conc_medium_exposure <- fixed(7.05) # extracellular/medium concentration during exposure (uM); default = reported IC50,mono (Table 2, Cis 7.05 uM)
     label("Extracellular (medium) drug concentration during exposure sv (uM)")
-    texp <- fixed(120) # exposure duration (min); 2 h bolus then washout (Section 3.2)
+    t_exposure_end <- fixed(120) # exposure duration (min); 2 h bolus then washout (Section 3.2)
     label("Exposure duration texp (min)")
   })
 
@@ -113,7 +112,7 @@ Sinek_2009_cisplatin_qsp <- function() {
     # Extracellular (medium) drug concentration s1 (uM), held constant at sv
     # during the exposure window and zero afterwards (monolayer / 'modified
     # Eqs. (2)' form, where the extracellular ODE is dropped and s1 is fixed).
-    s1 <- sv * (t < texp)
+    s1 <- conc_medium_exposure * (t < t_exposure_end)
 
     # Convert extracellular concentration (uM = umol/L) to an intracellular
     # amount rate (fmole/cell): multiply by the cell volume. Vc[fL] * 1e-6 =

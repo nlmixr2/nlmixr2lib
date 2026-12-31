@@ -156,7 +156,7 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
     # ---- Adaptation (Table 1, in vitro and in vivo column) --------------
     lkon <- log(0.386); label("Log adaptation onset rate constant kon, shared (L/(mg*h))")                      # Table 1: kon = 0.386 mL/(ug*h) (RSE 19%); mL/(ug*h) = L/(mg*h)
     lkoff <- fixed(log(0.0139)); label("Log adaptation offset rate constant koff, shared (1/h)")                # Table 1: koff = 0.0139 1/h (Fixed)
-    lar50 <- log(1.18); label("Log fraction in ASon giving a 50% reduction in Emax, AS50, shared (unitless)")   # Table 1: AS50 = 1.18 (RSE 12%)
+    lec50_adaptive_resistance <- log(1.18); label("Log fraction in ASon giving a 50% reduction in Emax, AS50, shared (unitless)")   # Table 1: AS50 = 1.18 (RSE 12%)
 
     # ---- Residual error --------------------------------------------------
     addSd_log_cfu_invitro <- 0.877; label("Additive residual SD on the in vitro log10 count (log10 CFU/mL)")    # Table 1: RES vitro = 0.877 log10 CFU/mL (RSE 5.1%); footnote b: SD scale
@@ -173,7 +173,7 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
     hill <- exp(lhill)
     kon <- exp(lkon)
     koff <- exp(lkoff)
-    ar50 <- exp(lar50)
+    ec50_adaptive_resistance <- exp(lec50_adaptive_resistance)
 
     # Eq 6 with a setting-specific beta (Paramvivo = Paramvitro * Ratio,
     # retained for beta only).
@@ -188,9 +188,9 @@ Saporta_2024_afabicin_invitro_mouse <- function() {
     conc_thigh <- fu * CP_AFABICIN_DESPHOSPHONO_MGL
 
     # ---- 3. Drug effect, Eq 5 and sigmoid Emax ---------------------------
-    emax_t <- emax * (1 - aron / (aron + ar50))
+    emax_t <- emax * (1 - aron / (aron + ec50_adaptive_resistance))
     kdrug <- emax_t * conc^hill / (ec50^hill + conc^hill)
-    emax_t_thigh <- emax * (1 - aron_thigh / (aron_thigh + ar50))
+    emax_t_thigh <- emax * (1 - aron_thigh / (aron_thigh + ec50_adaptive_resistance))
     kdrug_thigh <- emax_t_thigh * conc_thigh^hill / (ec50_thigh^hill + conc_thigh^hill)
 
     # ---- 4. Density-dependent transfer into the dormant state -------------

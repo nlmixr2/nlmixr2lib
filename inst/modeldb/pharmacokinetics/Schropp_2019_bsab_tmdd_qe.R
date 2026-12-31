@@ -27,7 +27,7 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     "lkinta",
     "lkintb",
     "lkintab",
-    "kdum",
+    "k_depot_iv_central",
     "lcoop_crosslinking"
   )
 
@@ -120,7 +120,7 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     # kdum = 1 / 0.0001 = 1e4 1/day. It is mass-conserving (the time integral of
     # the input equals the dose exactly) and, being smooth, is kinder to the
     # solver than a discontinuous rate.
-    kdum <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment; numerical device, not a PK parameter (1/day)")  # 1 / TDUR with TDUR = 0.0001 day, the authors' own short-infusion duration (S5, S9, S10)
+    k_depot_iv_central <- fixed(1e4); label("Rate constant of the dummy i.v. input compartment; numerical device, not a PK parameter (1/day)")  # 1 / TDUR with TDUR = 0.0001 day, the authors' own short-infusion duration (S5, S9, S10)
 
     propSd <- fixed(0); label("Proportional residual error; ZERO - not reported for this model in the source (fraction)")
   })
@@ -150,8 +150,8 @@ Schropp_2019_bsab_tmdd_qe <- function() {
     target_b(0) <- ksynb / kdegb
 
     # Eq 42: the dummy i.v. input compartment. `in_iv` is the paper's In_IV(t).
-    d/dt(depot_iv) <- -kdum * depot_iv
-    in_iv <- kdum * depot_iv
+    d/dt(depot_iv) <- -k_depot_iv_central * depot_iv
+    in_iv <- k_depot_iv_central * depot_iv
 
     # Eq 15: s.c. depot, which needs no special treatment - the paper notes that
     # 'in case of an absorption compartment, the internal dosing mechanisms from

@@ -7,8 +7,6 @@ Chatelut_1999_interferon_alfa_2b <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("ltk0")
-
   compartmentData <- list(
     depot = list(analyte = "interferon alfa 2b", units = "ng", specimen = "administration site", verified = FALSE),
     central = list(analyte = "interferon alfa 2b", units = "ng", specimen = "plasma", verified = FALSE)
@@ -56,7 +54,7 @@ Chatelut_1999_interferon_alfa_2b <- function() {
     # with 95% confidence interval; values below are the mean point estimates.
 
     lfr_zo <- log(0.24);   label("Fraction of bioavailable dose absorbed via the zero-order arm, Fz (unitless)")  # Table 3: Fz = 0.24 (95% CI 0.16-0.32)
-    ltk0   <- log(2.5);    label("Duration of zero-order absorption phase, tk0 (h)")                              # Table 3: tk0 = 2.5 h (95% CI 1.9-3.0)
+    ld1   <- log(2.5);    label("Duration of zero-order absorption phase, tk0 (h)")                              # Table 3: tk0 = 2.5 h (95% CI 1.9-3.0)
     lka    <- log(0.18);   label("First-order absorption rate constant for the post-zero-order phase, ka (1/h)")  # Table 3: ka = 0.18 1/h (95% CI 0.14-0.22)
     lvc    <- log(91);     label("Apparent central volume of distribution per m^2 of BSA, V/F (L/m^2)")           # Table 3: V/F = 91 L/m^2 (95% CI 72-110)
     lcl    <- log(36.5);   label("Apparent oral clearance CL/F in patients with normal renal function (L/h)")     # Table 3: CL/F (normal renal) = 36.5 L/h (95% CI 30.3-42.7)
@@ -73,7 +71,7 @@ Chatelut_1999_interferon_alfa_2b <- function() {
     # was used for the interpatient variabilities', i.e. theta_i = theta * exp(eta).
     # Convert CV% to log-scale variance: omega^2 = log(1 + CV^2).
     etalfr_zo ~ 0.1034   # Table 3: Fz IIV 33% CV -> log(1 + 0.33^2) = log(1.1089) = 0.1034
-    etaltk0   ~ 0.1034   # Table 3: tk0 IIV 33% CV -> same calculation
+    etald1   ~ 0.1034   # Table 3: tk0 IIV 33% CV -> same calculation
     etalka    ~ 0.1484   # Table 3: ka IIV 40% CV -> log(1 + 0.40^2) = log(1.1600) = 0.1484
     etalvc    ~ 0.03922  # Table 3: V/F IIV 20% CV -> log(1 + 0.20^2) = log(1.04)   = 0.03922
     etalcl    ~ 0.1349   # Table 3: CL/F IIV 38% CV -> log(1 + 0.38^2) = log(1.1444) = 0.1349
@@ -90,7 +88,7 @@ Chatelut_1999_interferon_alfa_2b <- function() {
   model({
     # Individual PK parameters.
     fr_zo <- exp(lfr_zo + etalfr_zo)
-    tk0   <- exp(ltk0 + etaltk0)
+    d1   <- exp(ld1 + etald1)
     ka    <- exp(lka  + etalka)
 
     # V/F is linear-proportional to BSA (Chatelut 1999 reports V/F in L/m^2;
@@ -111,13 +109,13 @@ Chatelut_1999_interferon_alfa_2b <- function() {
     # remaining (1 - Fz) * Dose absorbs at first-order rate ka. This is the
     # rxode2 idiom used in Horita_2018_rifampicin.R for the same structural
     # model.
-    mtime(tk_switch) <- tk0
+    mtime(tk_switch) <- d1
 
-    kzero <- fr_zo * podo(depot) / tk0
-    if (tad(depot) > tk0) kzero <- 0.0
+    kzero <- fr_zo * podo(depot) / d1
+    if (tad(depot) > d1) kzero <- 0.0
 
     ka_eff <- ka
-    if (tad(depot) <= tk0) ka_eff <- 0.0
+    if (tad(depot) <= d1) ka_eff <- 0.0
 
     d/dt(depot)   <- -ka_eff * depot - kzero
     d/dt(central) <-  ka_eff * depot + kzero - kel * central

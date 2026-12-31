@@ -37,10 +37,10 @@ Per-parameter origin is recorded as an in-file comment next to each `ini()` entr
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (ka)             | `log(3.85)` 1/day  | Table II combined right (RSE 11.2%) |
-| `lktr1` (ktr1)         | `log(0.105)` 1/day | Table II combined right (RSE 9.50%) |
-| `lntr1` (N1)           | `log(0.570)`       | Table II combined right (RSE 17.2%) |
-| `lktr2` (ktr2)         | `log(0.591)` 1/day | Table II combined right (RSE 17.9%) |
-| `lntr2` (N2)           | `log(26.1)`        | Table II combined right (RSE 19.6%) |
+| `lktr_early` (ktr1)         | `log(0.105)` 1/day | Table II combined right (RSE 9.50%) |
+| `lntr_early` (N1)           | `log(0.570)`       | Table II combined right (RSE 17.2%) |
+| `lktr_late` (ktr2)         | `log(0.591)` 1/day | Table II combined right (RSE 17.9%) |
+| `lntr_late` (N2)           | `log(26.1)`        | Table II combined right (RSE 19.6%) |
 | `lfdepot` (f1)             | `log(0.0118)` (1.18%) | Table II combined right (RSE 8.56%) |
 | `lf_transit1` (f2)             | `log(0.480)` (48.0%) | Table II combined right (RSE 8.77%) |
 | `f3` (derived)         | `1 - f1 - f2`      | Methods page 488 (parameterisation: f3 = 1 - (f1 + f2)) |
@@ -55,7 +55,7 @@ Per-parameter origin is recorded as an in-file comment next to each `ini()` entr
 | `cov_crcl_cl` (CL_eGFR)  | `fixed(0.838)`     | Table II combined right (NE, fixed from IR) |
 | `cov_wt_vc` (Vc_wtkg)    | `fixed(2.67)`      | Table II combined right (NE, fixed from IR) |
 | `etalka` IIV           | `0.2550` (CV 53.9%) | Table II combined right; omega^2 = log(1 + 0.539^2) |
-| `etalktr2` IIV         | `0.0292` (CV 17.2%) | Table II combined right; omega^2 = log(1 + 0.172^2) |
+| `etalktr_late` IIV         | `0.0292` (CV 17.2%) | Table II combined right; omega^2 = log(1 + 0.172^2) |
 | `etalfdepot` IIV           | `0.3680` (CV 66.7%) | Table II combined right; omega^2 = log(1 + 0.667^2) |
 | `etalfrel_sd` IIV       | `0.1755` (CV 43.8%) | Table II combined right; omega^2 = log(1 + 0.438^2) |
 | `expSdSD`              | `0.684` (log SD)   | Table II combined right (RSE 4.58%) |

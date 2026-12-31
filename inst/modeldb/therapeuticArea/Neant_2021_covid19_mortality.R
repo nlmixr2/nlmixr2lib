@@ -45,7 +45,7 @@ Neant_2021_covid19_mortality <- function() {
   # register entry.
   paper_specific_compartments <- c("eclipse", "virus_ni", "immune")
 
-  paper_specific_parameters <- c("lpT0", "lTinf", "T0", "lk_eclipse_infected", "f_virus_infectious")
+  paper_specific_parameters <- c("lprod_virus_rbase_target", "lk_eclipse_infected", "f_virus_infectious")
 
   units <- list(
     time = "day",
@@ -183,7 +183,7 @@ Neant_2021_covid19_mortality <- function() {
     # are its square.
     lkinfect <- log(1.46e-5)
     label("Infection rate beta (mL/virion/day)") # Table 2 Model F: beta = 1.46e-5 mL.virus^-1.d^-1 (RSE 23.4%)
-    lpT0 <- log(1.48e11)
+    lprod_virus_rbase_target <- log(1.48e11)
     label("Product p*T0 of viral production rate and target-cell density (virions/mL/day)") # Table 2 Model F: pT0 = 1.48e11 virus.mL^-1.d^-1 (RSE 26.8%); only the product is identifiable
     lkdeath_infected <- log(0.33)
     label("Baseline loss rate of productively infected cells delta (1/day)") # Table 2 Model F: delta = 0.33 1/day (RSE 30.0%)
@@ -193,7 +193,7 @@ Neant_2021_covid19_mortality <- function() {
     label("Maximal antigen-driven immune clearance of infected cells phi, age >= 65 years (1/day)") # Table 2 Model F: phi age(>=65) = 0.65 1/day (RSE 23.3%)
     lec50_kill_effector <- log(70)
     label("Immune-effector level giving half-maximal clearance theta (unitless)") # Table 2 Model F: theta = 70 F.mL^-1 (RSE 80.8%)
-    lTinf <- log(4.8)
+    ltdelay_symptom_onset <- log(4.8)
     label("Time from infection to symptom onset Tinf (day)") # Table 2 Model F: Tinf = 4.8 days (RSE 3.2%)
 
     # Viral-kinetic constants held at literature / assumption values
@@ -203,20 +203,20 @@ Neant_2021_covid19_mortality <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # Methods / Fig. S7: reference model k = 4 1/day
     lkel_virus <- fixed(log(10))
     label("Virion clearance rate c (1/day)") # Methods: c fixed to 10 1/day
-    ldf <- fixed(log(0.4))
+    lkdeath_effector <- fixed(log(0.4))
     label("Immune-effector decay rate df (1/day)") # Methods: df fixed to 0.4 1/day
     f_virus_infectious <- fixed(1e-4)
     label("Fraction of produced virions that are infectious mu (fraction)") # Methods: mu fixed to 10^-4
-    T0 <- fixed(1.33e5)
+    target0 <- fixed(1.33e5)
     label("Target-cell density at infection T0 (cells/mL)") # Methods: T0 fixed to 1.33e5 cells/mL (4e8 URT cells / 30 mL * 1% ACE2+)
 
     # Between-subject variability (Table 2 Model F 'Random effect SD'; the
     # variances are the squares of the reported SDs).
     etalkinfect ~ 0.4225 # Table 2 Model F: SD of beta random effect 0.65 (RSE 26.1%); 0.65^2
-    etalpT0 ~ 3.3124 # Table 2 Model F: SD of pT0 random effect 1.82 (RSE 7.7%); 1.82^2
+    etalprod_virus_rbase_target ~ 3.3124 # Table 2 Model F: SD of pT0 random effect 1.82 (RSE 7.7%); 1.82^2
     etalkdeath_infected ~ 0.8649 # Table 2 Model F: SD of delta random effect 0.93 (RSE 22.3%); 0.93^2
     etalphi ~ 0.04 # Table 2 Model F: SD of phi random effect 0.20 (RSE 31.2%), shared by both age strata; 0.20^2
-    etalTinf ~ 0.0144 # Table 2 Model F: SD of Tinf random effect 0.12 (RSE 14.7%); 0.12^2
+    etaltdelay_symptom_onset ~ 0.0144 # Table 2 Model F: SD of Tinf random effect 0.12 (RSE 14.7%); 0.12^2
 
     # Residual error (Table 2 Model F): additive on the log10 scale.
     addSd_log10_viral_load <- 1.49
@@ -242,17 +242,17 @@ Neant_2021_covid19_mortality <- function() {
     # Individual viral-kinetic parameters; age >= 65 years selects the second
     # typical value of phi (Table 2), with one random effect shared by strata.
     kinfect <- exp(lkinfect + etalkinfect)
-    pT0 <- exp(lpT0 + etalpT0)
+    prod_virus_rbase_target <- exp(lprod_virus_rbase_target + etalprod_virus_rbase_target)
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     phi <- exp(lkkill_immune_agelt65 * (1 - AGE_GE65) + lkkill_immune_agege65 * AGE_GE65 + etalphi)
     ec50_kill_effector <- exp(lec50_kill_effector)
-    Tinf <- exp(lTinf + etalTinf)
+    tdelay_symptom_onset <- exp(ltdelay_symptom_onset + etaltdelay_symptom_onset)
     k_eclipse_infected <- exp(lk_eclipse_infected)
     kel_virus <- exp(lkel_virus)
-    dfimm <- exp(ldf)
+    dfimm <- exp(lkdeath_effector)
 
     # Only the product p*T0 is identifiable; recover p with T0 fixed.
-    p <- pT0 / T0
+    p <- prod_virus_rbase_target / target0
 
     # Equation 2 with the Model F antigen-driven loss term (Equation 1):
     # the productively infected cells are cleared at delta plus the saturable
@@ -268,7 +268,7 @@ Neant_2021_covid19_mortality <- function() {
     # Initial conditions at infection (Methods, 'Initial conditions at
     # infection'): one productively infected cell in the 30 mL URT gives
     # infected(0) = 1/30 cells/mL; target starts at T0, all other states 0.
-    target(0) <- T0
+    target(0) <- target0
     infected(0) <- 1 / 30
 
     # Total measured viral load = infectious + noninfectious virions (same
@@ -278,7 +278,7 @@ Neant_2021_covid19_mortality <- function() {
     log10_viral_load <- log10(v_total + 1e-10)
 
     # Map model time (days since infection) to days since symptom onset.
-    tsymptom <- t - Tinf
+    tsymptom <- t - tdelay_symptom_onset
 
     # Instantaneous loss rate of productively infected cells (Fig. 3B): the
     # baseline delta plus the saturable antigen-driven term. Ranges from delta

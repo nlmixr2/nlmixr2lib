@@ -22,7 +22,7 @@ Jayachandran_2015_mercaptopurine <- function() {
   )
   vignette <- "Jayachandran_2015_mercaptopurine"
 
-  paper_specific_parameters <- c("vcm")
+  paper_specific_parameters <- c("stoich_central_rbc_tgn")
   units <- list(time = "day", dosing = "pmol", concentration = "pmol/8e8 RBCs")
   dosing <- "depot"
 
@@ -92,7 +92,7 @@ Jayachandran_2015_mercaptopurine <- function() {
     label("Michaelis-Menten constant for 6-TGN conversion (pmol)") # Table 2 K = 15.11
     kel_rbc_tgn <- fixed(0.08)
     label("6-TGN elimination rate from RBCs (1/day)") # Table 2 kme = 0.08
-    vcm <- fixed(1)
+    stoich_central_rbc_tgn <- fixed(1)
     label("Stoichiometric coefficient for 6-TGN conversion (unitless)") # 1:1 conversion, not tabulated (see vignette)
 
     # Inter-individual variability on the conversion rate kcm. Table 2 reports a
@@ -121,7 +121,7 @@ Jayachandran_2015_mercaptopurine <- function() {
     # absorbed into the estimated kcm; see vignette.
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - vmax_central_rbc_tgn * central / (km_tgn + central)
-    d/dt(rbc_tgn) <- vcm * vmax_central_rbc_tgn * central / (km_tgn + central) - kel_rbc_tgn * rbc_tgn
+    d/dt(rbc_tgn) <- stoich_central_rbc_tgn * vmax_central_rbc_tgn * central / (km_tgn + central) - kel_rbc_tgn * rbc_tgn
 
     # Observed variable: 6-TGN concentration in peripheral red cells (Table 1,
     # xm; the fitted output in Figs 5, 8, 9).

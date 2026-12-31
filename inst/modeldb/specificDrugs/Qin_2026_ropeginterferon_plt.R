@@ -27,7 +27,7 @@ Qin_2026_ropeginterferon_plt <- function() {
     concentration = "ug/L total serum ropeg (Cc, = ng/mL); platelet count circ_plt in 10^9/L"
   )
 
-  paper_specific_parameters <- c("ltarget0_total", "ltarget_ss_total", "logitep")
+  paper_specific_parameters <- c("ltarget_ss_total", "logitf_inhibition_treatment")
 
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = TRUE),
@@ -111,7 +111,7 @@ Qin_2026_ropeginterferon_plt <- function() {
     lrbase <- log(884); label("Typical initial platelet count (10^9/L)") # Qin 2026 Table 3, PLT: PLT0 (10^9/L) 884 (RSE 1.67%)
     logitimax <- logit(0.598); label("Logit of the maximum fractional inhibition of platelet production by ropeg (unitless)") # Qin 2026 Table 3, PLT: Imax,P 0.598 (RSE 1.26%)
     lic50 <- log(7.02); label("Total serum ropeg concentration giving half of Imax on platelet production (ng/mL)") # Qin 2026 Table 3, PLT: IC50,P (ng/mL) 7.02 (RSE 1.86%)
-    logitep <- logit(0.121); label("Logit of EP, the empirical fractional reduction of platelet production from the start of treatment (unitless)") # Qin 2026 Table 3, PLT: EPP 0.121 (RSE 1.86%)
+    logitf_inhibition_treatment <- logit(0.121); label("Logit of EP, the empirical fractional reduction of platelet production from the start of treatment (unitless)") # Qin 2026 Table 3, PLT: EPP 0.121 (RSE 1.86%)
     lhill <- log(1.86); label("Hill coefficient of the Imax function (unitless)") # Qin 2026 Table 3, PLT: gamma 1.86 (RSE 2.02%)
 
     # Table 3 omega = SD and 'COV' = covariance (control-stream initial
@@ -123,7 +123,7 @@ Qin_2026_ropeginterferon_plt <- function() {
       0.0998, 0.346921
     ) # Qin 2026 Table 3, PLT: omega PLT0 0.353 and HImax,P 0.589 (squared); COV PLT0-HImax,P 0.0998
     etalic50 ~ 1.0404 # Qin 2026 Table 3, PLT: omega for IC50,P 1.02 (RSE 9.3%, shrinkage 24%); 1.02^2
-    etalogitep ~ 2.25 # Qin 2026 Table 3, PLT: omega for EPP 1.5 (RSE 11.5%, shrinkage 31.9%); 1.5^2
+    etalogitf_inhibition_treatment ~ 2.25 # Qin 2026 Table 3, PLT: omega for EPP 1.5 (RSE 11.5%, shrinkage 31.9%); 1.5^2
 
     propSd_circ_plt <- 0.116; label("Proportional residual SD on platelet count (fraction)") # Qin 2026 Table 3, PLT: sigma of proportional residual error 0.116 (RSE 0.541%)
     addSd_circ_plt <- 0.103; label("Additive residual SD on platelet count (10^9/L)") # Qin 2026 Table 3, PLT: sigma of additional residual error (10^9/L) 0.103 (RSE 3.67%)
@@ -164,7 +164,7 @@ Qin_2026_ropeginterferon_plt <- function() {
     kin <- rbase * kout
     imax <- expit(logitimax + etalogitimax)
     ic50 <- exp(lic50 + etalic50)
-    ep <- expit(logitep + etalogitep)
+    f_inhibition_treatment <- expit(logitf_inhibition_treatment + etalogitf_inhibition_treatment)
     hill <- exp(lhill)
 
     # max(Cc, 0): past washout, integration noise can take Cc slightly
@@ -175,7 +175,7 @@ Qin_2026_ropeginterferon_plt <- function() {
     # DADT(4) = KINH*(1 - INHH)*(1 - EP) - A(4)*KOUTH, A_0(4) = PLT0;
     # EP applies from TIME >= 0.
     circ_plt(0) <- rbase
-    d/dt(circ_plt) <- kin * (1 - inh) * (1 - ep) - kout * circ_plt
+    d/dt(circ_plt) <- kin * (1 - inh) * (1 - f_inhibition_treatment) - kout * circ_plt
 
     circ_plt ~ add(addSd_circ_plt) + prop(propSd_circ_plt)
   })

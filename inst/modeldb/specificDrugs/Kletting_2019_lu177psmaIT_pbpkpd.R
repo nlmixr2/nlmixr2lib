@@ -214,8 +214,10 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     "rfrac_prostate",
     "rfrac_spleen",
     "rfrac_tumorrest",
-    "xk",
-    "ratio_sieving_ligand_edta"
+    "f_filtration",
+    "ratio_sieving_ligand_edta",
+    "kbind_serum_protein",
+    "f_excreted_filtered"
   )
 
   compartmentData <- list(
@@ -461,7 +463,7 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     kon        <- fixed(0.046)    ; label("Association rate onto PSMA (L/nmol/min)")           # Supplemental Table A1, k_on = 0.046 l/nmol/min
     kd         <- fixed(1)        ; label("PSMA dissociation constant (nmol/L)")               # Supplemental Table A1, K_D = 1 nmol/l; k_off = K_D * k_on
     kint       <- fixed(0.001)    ; label("Internalisation rate, all PSMA-positive regions (1/min)") # Supplemental Table A1, lambda_TU,int = 0.001 /min; every other organ set equal to it
-    kpr        <- fixed(4.7e-4)   ; label("Binding rate of peptide to serum protein (1/min)")  # Supplemental Table A1, k_PR = 4.7e-4 /min
+    kbind_serum_protein        <- fixed(4.7e-4)   ; label("Binding rate of peptide to serum protein (1/min)")  # Supplemental Table A1, k_PR = 4.7e-4 /min
     kdecay_physical <- fixed(7.15e-5)  ; label("Physical decay rate of the label, 177Lu (1/min)")   # Supplemental Table A1, lambda_phy = 7.15e-5 (177Lu) / 1.03e-2 (68Ga) /min
 
     # ---- Fitted PK parameters: jackknife population means (Supplemental Table C1) ----
@@ -504,8 +506,8 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
 
     # ---- Renal handling ----
     ratio_sieving_ligand_edta <- fixed(0.66) ; label("Ratio of sieving coefficients, PSMA I&T to 51Cr-EDTA (unitless)") # Supplemental Table A1, phi_Therapy = 0.66 (phi_PET = 0.75)
-    f_ex    <- fixed(0.96) ; label("Tubular excretion fraction of the filtered load (unitless)")      # Supplemental Table A1, f_ex = 0.96
-    xk      <- fixed(0.18) ; label("Filtered fraction of the renal serum flow x_k (unitless)")        # Supplemental Table A1 lists x_k as fitted but Table C1 omits it; Begum 2018 Supplemental Table C1, x_k = 0.18 (fixed), same 13 patients
+    f_excreted_filtered    <- fixed(0.96) ; label("Tubular excretion fraction of the filtered load (unitless)")      # Supplemental Table A1, f_ex = 0.96
+    f_filtration      <- fixed(0.18) ; label("Filtered fraction of the renal serum flow x_k (unitless)")        # Supplemental Table A1 lists x_k as fitted but Table C1 omits it; Begum 2018 Supplemental Table C1, x_k = 0.18 (fixed), same 13 patients
 
     # ---- Between-patient variability. Supplemental Table C1 and Table 2 give
     # each fitted parameter as population mean +/- SD; encoded log-normal
@@ -710,9 +712,9 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     # Brain PS = 0: no interstitial state.
 
     # ---- Renal filtration and excretion ----
-    gfr    <- fq_kidney * xk                   # GFR = F_K * x_k
+    gfr    <- fq_kidney * f_filtration                   # GFR = F_K * x_k
     f_fil  <- gfr * ratio_sieving_ligand_edta                    # F_fil = GFR * phi
-    f_exc  <- f_fil * f_ex                     # F_ex = F_fil * f_ex
+    f_exc  <- f_fil * f_excreted_filtered                     # F_ex = F_fil * f_ex
     f_reab <- f_fil - f_exc                    # returned to the vasculature via the tubular cells
 
     # ---- Binding-site densities and numbers, R_i,0 = [R_i,0] * V_i,total ----
@@ -771,7 +773,7 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     # Veins, Supplement A Eq 7, plus the outflow to the lungs that the printed equation
     # omits (F_TOTAL, as in Supplement A Eq 5). Spleen and GI drain into the liver rather than
     # into the veins, so the liver returns F_L + F_S + F_GI (Supplemental Figure B2).
-    d/dt(pven_lab) <- - kpr * pven_lab - fq_total * pven_lab / vv_ven +
+    d/dt(pven_lab) <- - kbind_serum_protein * pven_lab - fq_total * pven_lab / vv_ven +
       (fq_liver + fq_spleen + fq_gi) * pv_liver_lab / vv_liver +
       fq_tumor1 * pv_tumor1_lab / vv_tumor1 +
       fq_tumor2 * pv_tumor2_lab / vv_tumor2 +
@@ -789,7 +791,7 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
       fq_brain * pv_brain_lab / vv_brain - kdecay_physical * pven_lab
 
     # Peptide bound to serum protein, Supplement A Eq 13
-    d/dt(pprp_lab) <- kpr * pven_lab - kdecay_physical * pprp_lab
+    d/dt(pprp_lab) <- kbind_serum_protein * pven_lab - kdecay_physical * pprp_lab
 
     # Free peptide, vascular spaces
     d/dt(pv_tumor1_lab) <- ps_tumor1 * (pint_tumor1_lab / vi_tumor1 - pv_tumor1_lab / vv_tumor1) +
@@ -929,7 +931,7 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
     # Veins, Supplement A Eq 7, plus the outflow to the lungs that the printed equation
     # omits (F_TOTAL, as in Supplement A Eq 5). Spleen and GI drain into the liver rather than
     # into the veins, so the liver returns F_L + F_S + F_GI (Supplemental Figure B2).
-    d/dt(pven_unl) <- - kpr * pven_unl - fq_total * pven_unl / vv_ven +
+    d/dt(pven_unl) <- - kbind_serum_protein * pven_unl - fq_total * pven_unl / vv_ven +
       (fq_liver + fq_spleen + fq_gi) * pv_liver_unl / vv_liver +
       fq_tumor1 * pv_tumor1_unl / vv_tumor1 +
       fq_tumor2 * pv_tumor2_unl / vv_tumor2 +
@@ -947,7 +949,7 @@ Kletting_2019_lu177psmaIT_pbpkpd <- function() {
       fq_brain * pv_brain_unl / vv_brain + kdecay_physical * pven_lab
 
     # Peptide bound to serum protein, Supplement A Eq 13
-    d/dt(pprp_unl) <- kpr * pven_unl + kdecay_physical * pprp_lab
+    d/dt(pprp_unl) <- kbind_serum_protein * pven_unl + kdecay_physical * pprp_lab
 
     # Free peptide, vascular spaces
     d/dt(pv_tumor1_unl) <- ps_tumor1 * (pint_tumor1_unl / vi_tumor1 - pv_tumor1_unl / vv_tumor1) +

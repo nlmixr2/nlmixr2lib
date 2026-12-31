@@ -121,7 +121,7 @@ Yip_2021_carbamazepine <- function() {
     notes = "Baseline demographics in Yip 2021 Table 3; SNP distribution in Table 4. Model fit in NONMEM 7.3 (FOCE-I) using closed-form analytical solutions with DOWHILE dose superposition; maintenance-group subjects were modelled as 8 weeks of BID dosing to approximate steady state. Twenty SNPs in 11 genes (ABCB1, ABCC2, UGT2B7, EPHX1, CYP2C8, CYP2C19, CYP2B6, CYP3A4, CYP3A5, MPO, POR; Table 2) and 15 comedications were screened; only EPHX1 rs2234922 416G/G (on CBZE clearance) and phenytoin and total daily dose (on CLTOT) were retained. Interoccasion variability was tested but failed to produce acceptable fits."
   )
 
-  paper_specific_parameters <- c("lkastar", "lfm1")
+  paper_specific_parameters <- c("lkastar")
 
   ini({
     # Structural PK -- parent carbamazepine (CBZ), 1-compartment with
@@ -137,7 +137,7 @@ Yip_2021_carbamazepine <- function() {
     # (to 2OH, 3OH) = CLTOT*FM1/2 (Eqs 6-8). FIXED at 0.64 for
     # identifiability (36% of CBZ -> CBZE by prior mass balance); a small
     # IIV was still estimated on it (Table 5).
-    lfm1 <- fixed(log(0.64)); label("Log fraction of parent clearance to the 2OH + 3OH hydroxy metabolites FM1 (unitless)") # Yip 2021 Table 5 + Methods 2.8: FM1 fixed to 0.64
+    lfm_hydroxy <- fixed(log(0.64)); label("Log fraction of parent clearance to the 2OH + 3OH hydroxy metabolites FM1 (unitless)") # Yip 2021 Table 5 + Methods 2.8: FM1 fixed to 0.64
 
     # Structural PK -- metabolite elimination clearances (apparent), all
     # sharing one apparent metabolite volume lvc_met (= V2; shared across
@@ -165,7 +165,7 @@ Yip_2021_carbamazepine <- function() {
     # V1    13.6%: log(1 + 0.136^2) = 0.018327
     # V2   149.7%: log(1 + 1.497^2) = 1.17595
     etalcl ~ 0.062044 # Yip 2021 Table 5: 25.3% IIV on CLTOT
-    etalfm1 ~ 0.003961 # Yip 2021 Table 5: 6.3% IIV on FM1 (ETA-shrinkage 65%)
+    etalfm_hydroxy ~ 0.003961 # Yip 2021 Table 5: 6.3% IIV on FM1 (ETA-shrinkage 65%)
     etalcl_cbze ~ 0.074960 # Yip 2021 Table 5: 27.9% IIV on CL2E (CBZE elimination)
     etalcl_2oh ~ 0.164606 # Yip 2021 Table 5: 42.3% IIV on CL3E (2OH-CBZ elimination)
     etalcl_3oh ~ 0.112458 # Yip 2021 Table 5: 34.5% IIV on CL4E (3OH-CBZ elimination)
@@ -192,7 +192,7 @@ Yip_2021_carbamazepine <- function() {
     # 2. Remaining individual parameters.
     vc <- exp(lvc + etalvc)
     vmet <- exp(lvc_met + etalvc_met)
-    fm1 <- exp(lfm1 + etalfm1)
+    fm_hydroxy <- exp(lfm_hydroxy + etalfm_hydroxy)
     kastar <- exp(lkastar + etalkastar)
 
     # Metabolite elimination clearances with their covariate effects.
@@ -214,9 +214,9 @@ Yip_2021_carbamazepine <- function() {
     #    conversion (concentrations are molar).
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
-    d/dt(central_cbze) <- (1 - fm1) * kel * central - kel_cbze * central_cbze
-    d/dt(central_2oh) <- (fm1 / 2) * kel * central - kel_2oh * central_2oh
-    d/dt(central_3oh) <- (fm1 / 2) * kel * central - kel_3oh * central_3oh
+    d/dt(central_cbze) <- (1 - fm_hydroxy) * kel * central - kel_cbze * central_cbze
+    d/dt(central_2oh) <- (fm_hydroxy / 2) * kel * central - kel_2oh * central_2oh
+    d/dt(central_3oh) <- (fm_hydroxy / 2) * kel * central - kel_3oh * central_3oh
 
     # 5. Observations (mmol/L) and exponential (log-normal) residual error.
     Cc <- central / vc

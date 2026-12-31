@@ -91,7 +91,7 @@ entry. The table below groups them by block; the per-entry comments in
 |---|---|---|
 | Tissue-layer state variables | 220 states | SI Table S1 |
 | Tissue-layer initial values | `NP0IS` ... `NB0_17`, `NT0` | SI Table S2 |
-| General / mRNA / injection site | `kdmrna`, `VLN`, `VBL`, `kdeg`, `KmRNA`, `SFmRNA`, `mrnamax`, `ksat`, `width_switch_mrna`, `expAg` | SI Table S3 |
+| General / mRNA / injection site | `kdmrna`, `VLN`, `VBL`, `kdeg`, `KmRNA`, `SFmRNA`, `mrnamax`, `kdeg_mrna_regulatory`, `width_switch_mrna`, `expAg` | SI Table S3 |
 | APC kinetics (4 populations x 7) | `k*NP`, `k*MN`, `k*mDC`, `k*pDC` | SI Table S3, fitted on Liang 2017 |
 | DC antigen-exposure transitions | `ktrM*`, `ktrH*`, `katrH*`, `katrM*`, `katrL*`, `NmaxMHC*` | SI Table S3, derived via SI Section S3 from the molecular layer |
 | T-cell kinetics | `KNT`, `KMT`, `kdt*T`, `fAT`, `kact_nt`, `kact_mt`, `kprol_at` | SI Table S3 |
@@ -353,7 +353,7 @@ stopifnot(length(gmr) == 2, all(gmr > 0.5), all(gmr < 2))
 
 ## Non-linear dose-immunogenicity relationship
 
-The saturable mRNA-degradation term (`ksat`, `mrnamax`) is what makes the
+The saturable mRNA-degradation term (`kdeg_mrna_regulatory`, `mrnamax`) is what makes the
 response markedly less than dose-proportional -- the mechanism the paper
 invokes for the observed dose/protection non-linearity.
 

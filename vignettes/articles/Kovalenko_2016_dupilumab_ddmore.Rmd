@@ -83,7 +83,7 @@ estimates and are not used here.
 | `lka` (absorption rate, log scale) | `-1.04` -> ka ~= 0.353 1/d | FINAL TH 4 (POPKA) |
 | `lfdepot` (SC bioavailability, log scale) | `log(0.615)` (linear-MU `BIO = MU_5 + ETA(5)` in `.ctl` re-stored on log scale) | FINAL TH 5 (POPBIO) = 0.615 linear |
 | `k12` (central->peripheral, linear scale per `.ctl`) | `0.0475` 1/d | FINAL TH 6 (POPK23) |
-| `k32` (peripheral->central, linear scale per `.ctl`) | `0.105` 1/d | FINAL TH 7 (POPK32) |
+| `k21` (peripheral->central, linear scale per `.ctl`) | `0.105` 1/d | FINAL TH 7 (POPK32) |
 | `Km` (Michaelis-Menten constant, fixed) | `fixed(0.01)` mg/L | FINAL TH 8 (POPKM); `.ctl $THETA(8) (0.01 FIXED)` |
 | `propSd` (proportional SD on log scale) | `0.0377` | FINAL TH 9 (POPSD1) |
 | `addSd` (additive SD, fixed) | `fixed(0.03)` mg/L | `.ctl $ERROR SD2 = 0.03` |
@@ -346,7 +346,7 @@ knitr::kable(
   `K23 = MU_6 + ETA(6)`, and `K32 = MU_7 + ETA(7)` on the linear
   scale. ETA(5)-ETA(7) are FIXED at 0 in the bundle, so the linear-MU
   form has no IIV behaviour. We store `lfdepot` on the log scale
-  (nlmixr2lib convention) and `k12`, `k32` on the linear scale (the
+  (nlmixr2lib convention) and `k12`, `k21` on the linear scale (the
   per-rate-constant values are small and the convention checker does
   not flag them). The typical-value predictions are identical.
 - **Residual error linearized.** The `.ctl` writes

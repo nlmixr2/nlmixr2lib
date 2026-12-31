@@ -153,7 +153,7 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     "int_cm",
     "int_fst",
     "int_nfmi",
-    "z975"
+    "quantile_normal_975"
   )
 
   ini({
@@ -256,7 +256,7 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     # in Volkova 2023 Section 2.4: the upper bound of the 95% CI for the
     # meta-analysis average must be below zero, i.e. 1.96 * SE(theta) + theta = 0
     # at the minimal N. A structural constant of the method, not a fitted value.
-    z975 <- fixed(1.96) ; label("Two-sided 95% standard-normal quantile used in the sample-size formula (unitless)")  # Volkova 2023 Section 2.4 and Supplementary File 2
+    quantile_normal_975 <- fixed(1.96) ; label("Two-sided 95% standard-normal quantile used in the sample-size formula (unitless)")  # Volkova 2023 Section 2.4 and Supplementary File 2
   })
 
   model({
@@ -318,7 +318,7 @@ Volkova_2023_lipidLowering_mace_mbma <- function() {
     # =======================================================================
     rr_target  <- exp(LOGRR_TARGET)
     n_required <-
-      z975 * z975 * (2 - 4 * K_CTRL * rr_target + 2 * rr_target) /
+      quantile_normal_975 * quantile_normal_975 * (2 - 4 * K_CTRL * rr_target + 2 * rr_target) /
       (K_CTRL * rr_target * LOGRR_TARGET * LOGRR_TARGET)
   })
 }

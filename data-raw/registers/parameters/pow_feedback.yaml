@@ -129,5 +129,21 @@ former_names:
   now: lpow_feedback
   models: 1
   step: greek-letters
+- name: lgam
+  now: lpow_feedback
+  models: 1
+  step: short-names
+- name: locpw
+  now: pow_feedback_local
+  models: 1
+  step: short-names
+- name: lpo
+  now: lpow_feedback
+  models: 1
+  step: short-names
+- name: spw
+  now: pow_feedback_systemic
+  models: 1
+  step: short-names
 gloss: canonical feedback exponent of a Friberg-type model
 section: Paper-named mechanistic parameters

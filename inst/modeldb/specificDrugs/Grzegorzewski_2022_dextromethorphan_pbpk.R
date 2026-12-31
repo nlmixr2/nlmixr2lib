@@ -332,7 +332,6 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-    "cobw",
     "f_shunting_forearm",
     "mr_dxm",
     "ftissue_dxm",
@@ -359,7 +358,7 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     # The whole-body circulation ODEs are not printed in the paper; they and
     # the physiological constants Table 2 omits were taken from the cited
     # model archive (Zenodo 7025683, dextromethorphan_body_flat.xml).
-    cobw <- fixed(1.548); label("Cardiac output per body weight (mL/s/kg)")  # Table 2 COBW
+    q_cardiac_output_per_wt <- fixed(1.548); label("Cardiac output per body weight (mL/s/kg)")  # Table 2 COBW
     hct <- fixed(0.51); label("Hematocrit (fraction)")  # Table 2 HCT, upper range male
     fblood <- fixed(0.02); label("Blood fraction of organ volume (unitless)")  # SBML Fblood
 
@@ -504,7 +503,7 @@ Grzegorzewski_2022_dextromethorphan_pbpk <- function() {
     vfo_plasma <- 1 * fblood * (1 - hct)
 
     # ============ Blood flows (L/min) ============
-    co <- WT * cobw
+    co <- WT * q_cardiac_output_per_wt
     qc <- (co / 1000) * 60
     fqre <- 1 - (fq_kidney + fq_hepatic_vein + fq_forearm)
 

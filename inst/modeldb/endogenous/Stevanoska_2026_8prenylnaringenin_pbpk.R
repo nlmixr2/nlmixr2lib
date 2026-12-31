@@ -276,10 +276,6 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     "area_li",
     "area_si",
     "ccyp1a2",
-    "fu_8pn",
-    "fu_8pngluc",
-    "fu_ixn",
-    "fu_ixngluc",
     "kmg8pn",
     "kmgixngluc",
     "kml8pn",
@@ -291,8 +287,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     "sfmprot",
     "tpass_li",
     "tpass_si",
-    "vgs9",
-    "vls9"
+    "s9_protein_per_gram_intestine"
   )
 
   population <- list(
@@ -493,7 +488,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     # Hepatic / intestinal metabolism scaling factors (SI2 'Kinetic
     # parameters')
     # =====================================================================
-    vls9 <- fixed(107.3)
+    s9pgl <- fixed(107.3)
     label("Liver S9 protein yield (mg/g)") # SI2, VLS9 (reference 8)
     sfmprot <- fixed(40)
     label("Liver microsomal protein yield (mg/g)") # SI2, SFmprot (reference 8)
@@ -501,7 +496,7 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
     label("CYP1A2 abundance (pmol/mg)") # SI2, cCYP1A2 (reference 9)
     isef <- fixed(0.17)
     label("Intersystem extrapolation factor for CYP1A2 (unitless)") # SI2, ISEF (reference 9)
-    vgs9 <- fixed(35.2)
+    s9_protein_per_gram_intestine <- fixed(35.2)
     label("Small-intestine S9 protein yield (mg/g)") # SI2, VGS9 (reference 11)
 
     # ---- iXN hepatic glucuronidation (unscaled; SI2, experimental) ------
@@ -582,10 +577,10 @@ Stevanoska_2026_8prenylnaringenin_pbpk <- function() {
 
     # ---- scaled Vmax values (umol/h) ------------------------------------
     # Liver / SI S9: nmol/min/mg -> umol/h over the whole tissue S9 pool.
-    VmaxLIXNGlucs <- vmax_lixngluc / 1000 * 60 * vls9 * L * bw
-    VmaxGIXNGlucs <- vmax_gixngluc / 1000 * 60 * vgs9 * G * bw
-    VmaxL8PNs <- vmax_l8pn / 1000 * 60 * vls9 * L * bw
-    VmaxG8PNs <- vmax_g8pn / 1000 * 60 * vgs9 * G * bw
+    VmaxLIXNGlucs <- vmax_lixngluc / 1000 * 60 * s9pgl * L * bw
+    VmaxGIXNGlucs <- vmax_gixngluc / 1000 * 60 * s9_protein_per_gram_intestine * G * bw
+    VmaxL8PNs <- vmax_l8pn / 1000 * 60 * s9pgl * L * bw
+    VmaxG8PNs <- vmax_g8pn / 1000 * 60 * s9_protein_per_gram_intestine * G * bw
     # Hepatic CYP1A2: pmol/min/pmol CYP1A2 -> umol/h via ISEF and abundance.
     VmaxLiXN8PNs <- (vmax_lixn8pnc * ccyp1a2 * sfmprot * isef) / 1000000 * 60 * L * bw
     # Microbial: umol/h/g feces -> umol/h over total fecal mass.

@@ -42,7 +42,6 @@ Hu_2022_mAb_pbpk <- function() {
     "hep_rt",
     "heprt_mean",
     "heprt_sxx",
-    "igg0",
     "k_lymnode",
     "kd60_0",
     "koff60",
@@ -50,14 +49,14 @@ Hu_2022_mAb_pbpk <- function() {
     "kon60_igg",
     "kon74",
     "n_mab_reg",
-    "r_l",
-    "r_s",
+    "radius_large_pore",
+    "radius_small_pore",
     "rse_sdiffconv",
     "rse_spino",
     "sdiffconv_int",
     "spino_int",
-    "x_j",
-    "x_p"
+    "f_isogravimetric_flow",
+    "coef_two_pore_permeability"
   )
 
   compartmentData <- list(
@@ -552,16 +551,16 @@ Hu_2022_mAb_pbpk <- function() {
     kon60_igg <- fixed(13.42); label("Endogenous IgG-FcRn association rate constant at pH 6.0 (1/(nM*day))") # not printed in Hu 2022 (Table 4 lists kon6.0 as antibody-specific); inherited from Hu & D'Argenio 2020 Table 6, kon6.0 = 13.42
 
     # ---- Two-pore transport (Table 4; Hu & D'Argenio 2020 Eqs. 29-34) ----
-    r_s <- fixed(4.44); label("Small pore radius (nm)") # Table 4, rS = 4.440
-    r_l <- fixed(22.85); label("Large pore radius (nm)") # Table 4, rL = 22.85
+    radius_small_pore <- fixed(4.44); label("Small pore radius (nm)") # Table 4, rS = 4.440
+    radius_large_pore <- fixed(22.85); label("Large pore radius (nm)") # Table 4, rL = 22.85
     f_hydraulic_conductance_small_pore <- fixed(0.958); label("Fractional hydraulic conductance of small pores (unitless)") # Table 4, alphaS = 0.9580
     f_hydraulic_conductance_large_pore <- fixed(0.042); label("Fractional hydraulic conductance of large pores (unitless)") # Table 4, alphaL = 0.04200
-    x_p <- fixed(13197); label("Two-pore permeability constant XP (nm^3)") # Hu & D'Argenio 2020 text after Eq. 32, XP = 13197 nm^3 (Li & Shah 2019)
-    x_j <- fixed(0.38); label("Isogravimetric flow as a fraction of organ lymph flow, XJ (unitless)") # Hu & D'Argenio 2020 text after Eq. 32, XJ = 0.38; reproduces Hu 2022 Table 4 JisoLiver = 0.38*261 = 99.18
+    coef_two_pore_permeability <- fixed(13197); label("Two-pore permeability constant XP (nm^3)") # Hu & D'Argenio 2020 text after Eq. 32, XP = 13197 nm^3 (Li & Shah 2019)
+    f_isogravimetric_flow <- fixed(0.38); label("Isogravimetric flow as a fraction of organ lymph flow, XJ (unitless)") # Hu & D'Argenio 2020 text after Eq. 32, XJ = 0.38; reproduces Hu 2022 Table 4 JisoLiver = 0.38*261 = 99.18
     mw_igg <- fixed(150000); label("Endogenous IgG molecular weight for its two-pore terms (g/mol)") # Table 4 header: two-pore values given for a 150 kDa IgG
 
     # ---- Endogenous IgG and central compartments (S6) --------------------
-    igg0 <- fixed(15400); label("Endogenous IgG production rate (nmol/day)") # Supplement S6, 1.540 x 10^4 nmol/day
+    ksyn_igg <- fixed(15400); label("Endogenous IgG production rate (nmol/day)") # Supplement S6, 1.540 x 10^4 nmol/day
     v_venous <- fixed(1947); label("Central venous plasma volume (mL)") # Methods and Supplement S6
     v_arterial <- fixed(755); label("Central arterial plasma volume (mL)") # Methods and Supplement S6
     k_lymnode <- fixed(23.83); label("Rate constant of transit out of the lymph node (1/day)") # Supplement S6
@@ -679,11 +678,11 @@ Hu_2022_mAb_pbpk <- function() {
     sigma_l_igg <- 0.000035 * mw_igg^0.717
     afrac_s_igg <- 0.2352 * exp(-0.00008295 * mw_igg) + 0.7767 * exp(-0.00053095 * mw_igg)
     afrac_l_igg <- 0.3429 * exp(-0.00012175 * mw_igg) + 0.6571 * exp(-0.00000421 * mw_igg)
-    pe_s_igg <- (-x_j + f_hydraulic_conductance_small_pore) * (1 - sigma_s_igg) * ae_igg * r_s^2 / (x_p * afrac_s_igg * f_hydraulic_conductance_small_pore)
-    pe_l_igg <- (x_j + f_hydraulic_conductance_large_pore) * (1 - sigma_l_igg) * ae_igg * r_l^2 / (x_p * afrac_l_igg * f_hydraulic_conductance_large_pore)
+    pe_s_igg <- (-f_isogravimetric_flow + f_hydraulic_conductance_small_pore) * (1 - sigma_s_igg) * ae_igg * radius_small_pore^2 / (coef_two_pore_permeability * afrac_s_igg * f_hydraulic_conductance_small_pore)
+    pe_l_igg <- (f_isogravimetric_flow + f_hydraulic_conductance_large_pore) * (1 - sigma_l_igg) * ae_igg * radius_large_pore^2 / (coef_two_pore_permeability * afrac_l_igg * f_hydraulic_conductance_large_pore)
     # permeability-surface area products per unit organ lymph flow (Eq. 33)
-    pss_igg <- x_p / ae_igg * afrac_s_igg * (1 - f_hydraulic_conductance_large_pore) / r_s^2
-    psl_igg <- x_p / ae_igg * afrac_l_igg * f_hydraulic_conductance_large_pore / r_l^2
+    pss_igg <- coef_two_pore_permeability / ae_igg * afrac_s_igg * (1 - f_hydraulic_conductance_large_pore) / radius_small_pore^2
+    psl_igg <- coef_two_pore_permeability / ae_igg * afrac_l_igg * f_hydraulic_conductance_large_pore / radius_large_pore^2
     # diffusion factor Pe/(exp(Pe) - 1) of the two-pore flux
     dfs_igg <- pe_s_igg / (exp(pe_s_igg) - 1)
     dfl_igg <- pe_l_igg / (exp(pe_l_igg) - 1)
@@ -692,17 +691,17 @@ Hu_2022_mAb_pbpk <- function() {
     sigma_l_mab <- 0.000035 * mw^0.717
     afrac_s_mab <- 0.2352 * exp(-0.00008295 * mw) + 0.7767 * exp(-0.00053095 * mw)
     afrac_l_mab <- 0.3429 * exp(-0.00012175 * mw) + 0.6571 * exp(-0.00000421 * mw)
-    pe_s_mab <- (-x_j + f_hydraulic_conductance_small_pore) * (1 - sigma_s_mab) * ae_mab * r_s^2 / (x_p * afrac_s_mab * f_hydraulic_conductance_small_pore)
-    pe_l_mab <- (x_j + f_hydraulic_conductance_large_pore) * (1 - sigma_l_mab) * ae_mab * r_l^2 / (x_p * afrac_l_mab * f_hydraulic_conductance_large_pore)
+    pe_s_mab <- (-f_isogravimetric_flow + f_hydraulic_conductance_small_pore) * (1 - sigma_s_mab) * ae_mab * radius_small_pore^2 / (coef_two_pore_permeability * afrac_s_mab * f_hydraulic_conductance_small_pore)
+    pe_l_mab <- (f_isogravimetric_flow + f_hydraulic_conductance_large_pore) * (1 - sigma_l_mab) * ae_mab * radius_large_pore^2 / (coef_two_pore_permeability * afrac_l_mab * f_hydraulic_conductance_large_pore)
     # permeability-surface area products per unit organ lymph flow (Eq. 33)
-    pss_mab <- x_p / ae_mab * afrac_s_mab * (1 - f_hydraulic_conductance_large_pore) / r_s^2
-    psl_mab <- x_p / ae_mab * afrac_l_mab * f_hydraulic_conductance_large_pore / r_l^2
+    pss_mab <- coef_two_pore_permeability / ae_mab * afrac_s_mab * (1 - f_hydraulic_conductance_large_pore) / radius_small_pore^2
+    psl_mab <- coef_two_pore_permeability / ae_mab * afrac_l_mab * f_hydraulic_conductance_large_pore / radius_large_pore^2
     # diffusion factor Pe/(exp(Pe) - 1) of the two-pore flux
     dfs_mab <- pe_s_mab / (exp(pe_s_mab) - 1)
     dfl_mab <- pe_l_mab / (exp(pe_l_mab) - 1)
     # isogravimetric and pore lymph flows per unit organ lymph flow (Eq. 34)
-    fjs <- (1 - f_hydraulic_conductance_large_pore) - x_j
-    fjl <- f_hydraulic_conductance_large_pore + x_j
+    fjs <- (1 - f_hydraulic_conductance_large_pore) - f_isogravimetric_flow
+    fjl <- f_hydraulic_conductance_large_pore + f_isogravimetric_flow
 
     # ---- Concentrations (nM = 1000 * nmol / mL) ---------------------------
     vsub_lung <- v_lung_endosomal / 3
@@ -975,7 +974,7 @@ Hu_2022_mAb_pbpk <- function() {
     d/dt(e74b_fcrn_other) <- koff74 * (e74b_iggfc_other + e74b_mabfc_other) - kon74 * (e74b_igg_other + e74b_mab_other) * e74b_fcrn_other + (e60_fcrn_other - e74b_fcrn_other) / mtt_endosome
 
     # ==== Central venous and arterial plasma (Supplement S5, Plasma) ====
-    d/dt(venous_igg) <- igg0 + ((q_liver + q_gut - q_lymph_gut + q_spleen - q_lymph_spleen - q_lymph_liver) * c_vasc_igg_liver + (q_heart - q_lymph_heart) * c_vasc_igg_heart + (q_kidney - q_lymph_kidney) * c_vasc_igg_kidney + (q_muscle - q_lymph_muscle) * c_vasc_igg_muscle + (q_skin - q_lymph_skin) * c_vasc_igg_skin + (q_other - q_lymph_other) * c_vasc_igg_other - q_lung * c_venous_igg + q_lymves * c_lymves_igg) / 1000
+    d/dt(venous_igg) <- ksyn_igg + ((q_liver + q_gut - q_lymph_gut + q_spleen - q_lymph_spleen - q_lymph_liver) * c_vasc_igg_liver + (q_heart - q_lymph_heart) * c_vasc_igg_heart + (q_kidney - q_lymph_kidney) * c_vasc_igg_kidney + (q_muscle - q_lymph_muscle) * c_vasc_igg_muscle + (q_skin - q_lymph_skin) * c_vasc_igg_skin + (q_other - q_lymph_other) * c_vasc_igg_other - q_lung * c_venous_igg + q_lymves * c_lymves_igg) / 1000
     d/dt(arterial_igg) <- ((q_lung - q_lymph_lung) * c_vasc_igg_lung - (q_heart + q_liver + q_spleen + q_gut + q_kidney + q_muscle + q_skin + q_other) * c_arterial_igg) / 1000
     d/dt(venous_mab) <- ((q_liver + q_gut - q_lymph_gut + q_spleen - q_lymph_spleen - q_lymph_liver) * c_vasc_mab_liver + (q_heart - q_lymph_heart) * c_vasc_mab_heart + (q_kidney - q_lymph_kidney) * c_vasc_mab_kidney + (q_muscle - q_lymph_muscle) * c_vasc_mab_muscle + (q_skin - q_lymph_skin) * c_vasc_mab_skin + (q_other - q_lymph_other) * c_vasc_mab_other - q_lung * c_venous_mab + q_lymves * c_lymves_mab) / 1000
     d/dt(arterial_mab) <- ((q_lung - q_lymph_lung) * c_vasc_mab_lung - (q_heart + q_liver + q_spleen + q_gut + q_kidney + q_muscle + q_skin + q_other) * c_arterial_mab) / 1000

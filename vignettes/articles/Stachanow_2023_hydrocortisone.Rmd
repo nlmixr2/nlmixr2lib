@@ -88,7 +88,7 @@ collected here.
 | `lkt_abs` (Km) | 4810 nmol (fixed) | Stachanow 2022 Table 1 |
 | `lfdepot` (F) | 1 (fixed) | Stachanow 2022 Table 1 |
 | `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Stachanow 2022 Methods; supplement `$PK` |
-| `lkcbg` (Kd for CBG) | 9.71 nmol/L (fixed) | Stachanow 2022 Table 1 |
+| `lkd_cbg` (Kd for CBG) | 9.71 nmol/L (fixed) | Stachanow 2022 Table 1 |
 | `nsalb` (NSAlb) | 4.15 (fixed) | Stachanow 2022 Table 1 |
 | `lbs_cbg` (binding sites per CBG) | 1 (fixed) | Stachanow 2022 supplement `$THETA` 6 |
 | `bmax` | `TRANSCORTIN * 1000 / 52` nmol/L | Stachanow 2022 supplement `$PK` (`CBGmol = CBG2*1000/52`) |
@@ -324,7 +324,7 @@ fractions.
 
 ```{r binding-check}
 th <- mod$theta
-kd <- exp(th[["lkcbg"]])
+kd <- exp(th[["lkd_cbg"]])
 ns <- th[["nsalb"]]
 bmax <- 22.4 * 1000 / 52
 chk_bind <- sim_typ |>

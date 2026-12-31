@@ -27,7 +27,6 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
     "la_rec",
     "lb_rec",
     "lc_rec",
-    "lr_cm",
     "t_revacc",
     "tem1_0",
     "lk_cm1_tem2",
@@ -113,7 +112,7 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
   ini({
     # Fixed literature / mechanistic parameters (Table 1 & Supplement p. 33 Monolix code)
     lkdeath_tem <- fixed(log(0.3)); label("TEM cell terminal death rate, literature value from Sprent 1973 (1/day)") # Table 1 (0.3 /day, NE, ref 52)
-    lr_cm <- fixed(log(1.8)); label("CM cell replication rate during revaccination burst, from Monolix code (1/day)") # Supplement p. 33 Monolix code (Rmem = 1.8 /day; Table 1 prints 0.4 from 10 h doubling time)
+    lkgrow_cm <- fixed(log(1.8)); label("CM cell replication rate during revaccination burst, from Monolix code (1/day)") # Supplement p. 33 Monolix code (Rmem = 1.8 /day; Table 1 prints 0.4 from 10 h doubling time)
     lk_cm1_tem2 <- fixed(log(10)); label("CM1 to TEM2 burst transition rate after replication (1/day)") # Table 1 (10 /day, NE) & Supplement p. 33 (BCM = 10)
     t_revacc <- fixed(16); label("Revaccination onset time in published Monolix code (day)") # Supplement p. 33 Monolix code (t >= 16; revaccination administered day 15)
     tem1_0 <- fixed(1); label("Initial baseline TEM1 count, median mouse ELISPOT (cells)") # Supplement p. 33 Monolix code (E_0 = 1 SFU/10^6 splenocytes)
@@ -142,7 +141,7 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
   model({
     # 1. Fixed biological rates
     kdeath_tem  <- exp(lkdeath_tem)
-    r_cm    <- exp(lr_cm)
+    kgrow_cm    <- exp(lkgrow_cm)
     k_cm1_tem2 <- exp(lk_cm1_tem2)
 
     # 2. Individual parameters (dose-group stratified beta_tem)
@@ -165,7 +164,7 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
 
     r_cm_t <- 0
     if (time >= t_revacc && time < (t_revacc + tdelay_cm)) {
-      r_cm_t <- r_cm
+      r_cm_t <- kgrow_cm
     }
     beta_cm_t <- 0
     if (time >= (t_revacc + tdelay_cm)) {

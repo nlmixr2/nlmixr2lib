@@ -106,7 +106,7 @@ comment naming its origin. They are collected here for review.
 | `bl_vkh2` (VKH2(0)) | 0.1 rel. units | Wajima 2009 reference initial value; Zenodo code archive |
 | `bl_ii` (II(0)) | 1394.4 nmol/L | Wajima 2009 reference initial value; Zenodo code archive |
 | `bl_vii` (VII(0)) | 10.0 nmol/L | Wajima 2009 reference initial value; Zenodo code archive |
-| `bl_x` (X(0)) | 174.3 nmol/L | Wajima 2009 reference initial value; Zenodo code archive |
+| `rbase_factor_x` (X(0)) | 174.3 nmol/L | Wajima 2009 reference initial value; Zenodo code archive |
 | all `eta*` variances | 0.16 (= 0.4^2) | Equation (3) / Supplementary Equation S2 |
 | `addSd` | 0 (fixed) | Not reported; the model was never fitted to data |
 

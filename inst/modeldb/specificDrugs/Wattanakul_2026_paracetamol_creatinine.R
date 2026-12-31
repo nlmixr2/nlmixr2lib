@@ -72,7 +72,7 @@ Wattanakul_2026_paracetamol_creatinine <- function() {
 
   paper_specific_compartments <- c("crcfb")
 
-  paper_specific_parameters <- c("kcr", "plateau_cr")
+  paper_specific_parameters <- c("plateau_cr")
 
   ini({
     # Wattanakul 2026 Table 3. Random effects in Table 3 are on the
@@ -80,11 +80,11 @@ Wattanakul_2026_paracetamol_creatinine <- function() {
     # the supplement creatinine stream's $OMEGA / $SIGMA values are the
     # squares of the Table 3 entries ($SIGMA 63 -> sqrt = 7.94 = Table 3
     # sigma; $OMEGA 0.00121 -> sqrt = 0.0348 vs Table 3 0.0377).
-    kcr <- 0.0477
+    kdecay_creatinine_change <- 0.0477
     label("Rate constant of the exponential change in creatinine towards its plateau, kappa (1/h)") # Table 3: kappa = 0.0477 1/h (RSE 5.6%)
     plateau_cr <- -9.9
     label("Plateau percentage change from baseline in creatinine for KDIGO stage 0 (%)") # Table 3: Plateau = -9.9% (RSE 8.0%)
-    cov_auc_paracetamol_kcr <- 0.254
+    cov_auc_paracetamol_kdecay_creatinine_change <- 0.254
     label("Fractional increase in kappa per unit log10 paracetamol AUC0-72h; per log10(mg*h/L) (not stated)") # Table 3: theta_AUC72H on kappa = 0.254 (RSE 12.9%); Results 3.2.1: 25.4% per 10-fold increase in AUC0-72H
     cov_kdigo_aki_1_plateau_cr <- 1.77
     label("Fractional increase in the plateau for KDIGO stage 1 at enrollment (unitless)") # Table 3: theta_KDIGO-1 = 1.77 (RSE 8.9%)
@@ -94,7 +94,7 @@ Wattanakul_2026_paracetamol_creatinine <- function() {
     label("Fractional increase in the plateau for KDIGO stage 3 at enrollment (unitless)") # Table 3: theta_KDIGO-3 = 6.52 (RSE 19.2%)
 
     # Additive IIV (variance = Table 3 SD squared)
-    etakcr ~ 0.00142129 # Table 3: IIV kappa = 0.0377 (SD, arithmetic scale); 0.0377^2
+    etakdecay_creatinine_change ~ 0.00142129 # Table 3: IIV kappa = 0.0377 (SD, arithmetic scale); 0.0377^2
     etaplateau_cr ~ 148.84 # Table 3: IIV Plateau = 12.2 (SD, arithmetic scale); 12.2^2
 
     addSd <- 7.94
@@ -113,7 +113,7 @@ Wattanakul_2026_paracetamol_creatinine <- function() {
       cov_kdigo_aki_2_plateau_cr * KDIGO_AKI_2 +
       cov_kdigo_aki_3_plateau_cr * KDIGO_AKI_3
 
-    kcr_i <- kcr * (1 + cov_auc_paracetamol_kcr * lauc_paracetamol) + etakcr
+    kcr_i <- kdecay_creatinine_change * (1 + cov_auc_paracetamol_kdecay_creatinine_change * lauc_paracetamol) + etakdecay_creatinine_change
     plateau_cr_i <- plateau_cr * kdigo_plateau + etaplateau_cr
 
     # Methods Eq. 7 with BaseCR fixed to 0 (stream

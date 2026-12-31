@@ -13,13 +13,6 @@ Fromage_2025_mycophenolic_acid <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
-  paper_specific_parameters <- c(
-    "lmtt_fast",
-    "lmtt_slow",
-    "lntr1",
-    "lntr2"
-  )
-
   compartmentData <- list(
     depot = list(
       analyte = "enteric-coated mycophenolate sodium",
@@ -227,12 +220,12 @@ Fromage_2025_mycophenolic_acid <- function() {
   ini({
     # Double-gamma absorption, component 1 (the fast phase). Stored as
     # (ntr, mtt); a1 = ntr1 + 1 and b1 = a1/mtt1 recover Table 2 exactly.
-    lntr1 <- log(1280.97 - 1); label("Gamma component 1 shape minus 1 (unitless)")  # Fromage 2025 Table 2: a1 = 1280.97 (RSE 0.25%); ntr1 = a1 - 1
+    lntr_fast <- log(1280.97 - 1); label("Gamma component 1 shape minus 1 (unitless)")  # Fromage 2025 Table 2: a1 = 1280.97 (RSE 0.25%); ntr1 = a1 - 1
     lmtt_fast <- log(1280.97 / 418.42); label("Gamma component 1 mean absorption time MAT1 (h)")   # Fromage 2025 Table 2: a1 = 1280.97, b1 = 418.42 1/h; MAT1 = a1/b1 = 3.061 h
 
     # Double-gamma absorption, component 2 (the slow phase; carries the
     # indication covariate).
-    lntr2 <- log(395.34 - 1); label("Gamma component 2 shape minus 1 (unitless)")   # Fromage 2025 Table 2: a2 = 395.34 (RSE 2.30%); ntr2 = a2 - 1
+    lntr_slow <- log(395.34 - 1); label("Gamma component 2 shape minus 1 (unitless)")   # Fromage 2025 Table 2: a2 = 395.34 (RSE 2.30%); ntr2 = a2 - 1
     lmtt_slow <- log(395.34 / 95.69); label("Gamma component 2 mean absorption time MAT2 (h)")     # Fromage 2025 Table 2: a2 = 395.34, b2 = 95.69 1/h; MAT2 = a2/b2 = 4.131 h (the paper's Discussion quotes 4.09 h for this group; see vignette Errata)
 
     # Fraction of the dose absorbed through the fast (component 1) phase.
@@ -268,9 +261,9 @@ Fromage_2025_mycophenolic_acid <- function() {
   })
   model({
     # Individual parameters
-    ntr1   <- exp(lntr1)
+    ntr_fast   <- exp(lntr_fast)
     mtt_fast   <- exp(lmtt_fast + etalmtt_fast)
-    ntr2   <- exp(lntr2)
+    ntr_slow   <- exp(lntr_slow)
     vc     <- exp(lvc + etalvc)
     kel    <- exp(lkel + etalkel)
     fdepot <- exp(lfdepot)
@@ -290,9 +283,9 @@ Fromage_2025_mycophenolic_acid <- function() {
 
     # Gamma shape / rate parameters of the two absorption components
     # (Fromage 2025 Section 2.2.1). ai = ntri + 1, bi = ai/mtti.
-    ga1 <- ntr1 + 1
+    ga1 <- ntr_fast + 1
     gb1 <- ga1 / mtt_fast
-    ga2 <- ntr2 + 1
+    ga2 <- ntr_slow + 1
     gb2 <- ga2 / mtt_slow
 
     # Dose-registration state; always empty (see compartmentData notes).

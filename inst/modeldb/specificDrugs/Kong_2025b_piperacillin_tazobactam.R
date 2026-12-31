@@ -33,7 +33,7 @@ Kong_2025b_piperacillin_tazobactam <- function() {
   vignette <- "Kong_2025b_piperacillin_tazobactam"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
-  paper_specific_parameters <- c("ltdec50", "lfdbs", "lfdbs_taz")
+  paper_specific_parameters <- c("ltdec50", "lratio_dried_blood_spot_plasma", "lfdbs_taz")
 
   compartmentData <- list(
     central = list(analyte = "piperacillin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -209,7 +209,7 @@ Kong_2025b_piperacillin_tazobactam <- function() {
     # Piperacillin fraction unbound and dried-blood-spot ratios.
     lfu <- log(0.645); label("Piperacillin fraction unbound in plasma (fraction)")                             # Table 3 fUNB = 0.645; ESM3 TH15 -0.439
     lfu_sukarnjanaset <- fixed(log(1)); label("Piperacillin fraction unbound in the Sukarnjanaset 2019 study (fraction)") # Table 3 fUNB_Sukarnjanaset = 1 FIX; ESM3 TH16 '0 FIX'
-    lfdbs <- log(0.368); label("Ratio of piperacillin dried-blood-spot to plasma concentration (fraction)")    # Table 3 fDBS PIP = 0.368; ESM3 TH17 -1.00
+    lratio_dried_blood_spot_plasma <- log(0.368); label("Ratio of piperacillin dried-blood-spot to plasma concentration (fraction)")    # Table 3 fDBS PIP = 0.368; ESM3 TH17 -1.00
     lfdbs_taz <- log(0.448); label("Ratio of tazobactam dried-blood-spot to plasma concentration (fraction)")  # Table 3 fDBS TAZ = 0.448; ESM3 TH18 -0.802
 
     # Sime 2014 study effects on piperacillin (Eqs. 21-22).
@@ -297,10 +297,10 @@ Kong_2025b_piperacillin_tazobactam <- function() {
     # mg/L. Cc and Cc_taz are plasma concentrations, or dried-blood-spot
     # concentrations on records with SAMPLE_DBS = 1.
     fu <- exp(lfu) * (1 - STUDY_SUKARNJANASET2019) + exp(lfu_sukarnjanaset) * STUDY_SUKARNJANASET2019
-    fdbs <- exp(lfdbs)
+    ratio_dried_blood_spot_plasma <- exp(lratio_dried_blood_spot_plasma)
     fdbs_taz <- exp(lfdbs_taz)
 
-    Cc <- central / vc * (1 + (fdbs - 1) * SAMPLE_DBS)
+    Cc <- central / vc * (1 + (ratio_dried_blood_spot_plasma - 1) * SAMPLE_DBS)
     Cc_unbound <- central / vc * fu
     Cc_taz <- central_taz / vc_taz * (1 + (fdbs_taz - 1) * SAMPLE_DBS)
 

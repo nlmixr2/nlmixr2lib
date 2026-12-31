@@ -91,7 +91,7 @@ collects them.
 | `lvp`   (Vp/F, FIX)         | 5.06 L          | Ngo 2020 Table 1 |
 | `la_kss1`  (AKSS1)          | 237 nmol        | Ngo 2020 Table 1 |
 | `la_fcrn_t` (AFcRn_t)       | 749 nmol        | Ngo 2020 Table 1 |
-| `lkss2` (KSS2)              | 14.5 nmol/L     | Ngo 2020 Table 1 |
+| `lkss_il1r` (KSS2)              | 14.5 nmol/L     | Ngo 2020 Table 1 |
 | `lc_il1r_t` (CIL1R_t)       | 2.23 nmol/L     | Ngo 2020 Table 1 |
 | `lalag` (Alag)              | 0.312 h         | Ngo 2020 Table 1 |
 | IIV `etalk_depot_abs_site` (Ka1)         | 97.4% CV → ω² = 0.6672 | Ngo 2020 Table 1 |

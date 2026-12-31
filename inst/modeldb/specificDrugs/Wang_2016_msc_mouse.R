@@ -47,12 +47,6 @@ Wang_2016_msc_mouse <- function() {
   dosing <- "venous"
 
   paper_specific_parameters <- c(
-    "fart",
-    "fb_heart",
-    "fb_kidney",
-    "fb_liver",
-    "fb_rest",
-    "fb_spleen",
     "karrest_heart",
     "karrest_kidney",
     "karrest_liver",
@@ -179,7 +173,7 @@ Wang_2016_msc_mouse <- function() {
     # total blood volume; the arterial/venous split is the standard PBPK 1/3
     # arterial : 2/3 venous (see vignette Errata). The organ profiles are
     # insensitive to this split.
-    fart <- fixed(0.3333333)
+    f_arterial <- fixed(0.3333333)
     label("Arterial fraction of total blood volume (unitless)") # assumed, see Errata
 
     # ================================================================
@@ -284,8 +278,8 @@ Wang_2016_msc_mouse <- function() {
     vvki <- vki * fb_kidney
     vvhe <- vhe * fb_heart
     vvrest <- vrest * fb_rest
-    va <- fart * vbl
-    vvb <- (1 - fart) * vbl
+    va <- f_arterial * vbl
+    vvb <- (1 - f_arterial) * vbl
 
     # ---- Concentrations ----
     # Blood pools.

@@ -35,10 +35,7 @@ Levitt_2019_cannabinol_pbpk <- function() {
     sep = " "
   )
   vignette <- "Levitt_2019_PKQuest_HLS_ECS"
-  paper_specific_parameters <- c(
-    "lPLW",
-    "lfLB"
-  )
+  paper_specific_parameters <- c("lf_lipid_blood")
 
   units <- list(time = "min", dosing = "mg", concentration = "mg/L")
   dosing <- c("venous")
@@ -103,14 +100,14 @@ Levitt_2019_cannabinol_pbpk <- function() {
     # Levitt 2019 text: cannabinol has "a very high oil/water partition of
     # about 200,000" (entered in the PKQuest "Kfwat" box, Fig. 5). Enters
     # the HLS partition Eq. (3).
-    lPLW <- fixed(log(200000))
+    lkp_lipid_water <- fixed(log(200000))
     label("Cannabinol lipid/water partition coefficient P_L/W (unitless)")
 
     # Blood (plasma) fat fraction fLB. One of only two adjustable
     # parameters in the paper; Levitt 2019 text: cannabinol fit used a
     # "blood fat fraction (0.0075)". Overrides the Table 1 default of
     # 0.015. Enters the denominator of Eq. (3).
-    lfLB <- fixed(log(0.0075))
+    lf_lipid_blood <- fixed(log(0.0075))
     label("Blood fat fraction fLB (unitless)")
 
     # Fractional liver clearance: fraction of total liver inflow (hepatic
@@ -171,8 +168,8 @@ Levitt_2019_cannabinol_pbpk <- function() {
     # ---- HLS tissue/blood partition coefficients, Eq. (3) ----
     # K_i = (1 - fL_i + PLW * fL_i) / (1 - fLB + PLW * fLB), with fL_i the
     # Table 1 lipid fraction of organ i and fLB the blood fat fraction.
-    plw <- exp(lPLW)
-    flb <- exp(lfLB)
+    plw <- exp(lkp_lipid_water)
+    flb <- exp(lf_lipid_blood)
     kden <- 1 - flb + plw * flb
     kp_liver <- (1 - 0.02 + plw * 0.02) / kden
     kp_intestine <- (1 - 0.016 + plw * 0.016) / kden

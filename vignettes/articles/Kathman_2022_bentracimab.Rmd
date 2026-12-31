@@ -74,7 +74,7 @@ the printed prose is ambiguous.
 | TAM `lvc_tam`, `lvp_tam`, `lq_tam` (fixed) | 1.95, 3.74, 1.48 | Table 3 |
 | PB2452 `lcl_target`, `lvc_target`, `lqp`, `lvp_target` (fixed) | 0.631, 1.05, -0.765, 1.28 | Table 3; S1 `$PK` |
 | `lk1` (Kon), `lk1_tam` (Kon2) | -5.56, -3.74 | Table 3 THETA2, THETA5 |
-| `lkd` (fixed), `lkd2` | -4, 2.04 | Table 3; THETA3 |
+| `lkd` (fixed), `lkd_complex_delayed` | -4, 2.04 | Table 3; THETA3 |
 | `lktr`, `cov_wt_ktr` | -1.22, 1.46 | Table 3 THETA4, THETA13 |
 | `lemax_fm`, `lec50_fm`, `hill_fm` (fixed) | 2.98, 9.36, 2 | Table 3 THETA6, THETA7; Results (Hill = 2) |
 | `lec50`, `lemax` (fixed) | 10.6, -0.1 | Table 3 THETA1; Emax = EXP(-0.1) |

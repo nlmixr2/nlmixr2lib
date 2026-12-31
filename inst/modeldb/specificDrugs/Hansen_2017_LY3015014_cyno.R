@@ -35,7 +35,7 @@ Hansen_2017_LY3015014_cyno <- function() {
   # and converted to nmol of antibody binding sites per kg (2 binding sites
   # per 150 kDa IgG). Antibody and PCSK9 concentrations are molar (nM);
   # LDL-C is in mg/dL.
-  paper_specific_parameters <- c("f_clc", "k_cleavage_pcsk9", "lkfl", "ratio_kn218", "ratio_knf")
+  paper_specific_parameters <- c("f_clc", "k_cleavage_pcsk9", "ratio_kn218", "ratio_knf")
   units <- list(time = "h", dosing = "mg/kg", concentration = "nM")
 
   compartmentData <- list(
@@ -120,7 +120,7 @@ Hansen_2017_LY3015014_cyno <- function() {
     # ================= PCSK9 turnover, cleavage, and TMDD (Table 2) =====
     lkin <- log(0.511)
     label("Zero-order full-length PCSK9 production rate Kin (nM/h)") # Table 2: Kin = 0.511 (SE 0.120) nM/h
-    lkfl <- log(0.0472)
+    lkel_pcsk9_full_length <- log(0.0472)
     label("First-order elimination rate constant of free full-length PCSK9 kFL (1/h)") # Table 2: kFL = 0.0472 (SE 0.0362) 1/h
     k_cleavage_pcsk9 <- 0.164
     label("First-order furin cleavage rate constant of free full-length PCSK9 kCL (1/h)") # Table 2: kCL = 0.164 (SE 0.0532) 1/h
@@ -172,7 +172,7 @@ Hansen_2017_LY3015014_cyno <- function() {
     vc_L <- vc / 1000 # L/kg
 
     kin <- exp(lkin) # nM/h
-    kfl <- exp(lkfl) # 1/h
+    kel_pcsk9_full_length <- exp(lkel_pcsk9_full_length) # 1/h
     kclc <- f_clc * k_cleavage_pcsk9 # 1/h
     kabfl <- exp(lkint) # 1/h
     kd_fl <- exp(lkd_fl) # nM
@@ -192,7 +192,7 @@ Hansen_2017_LY3015014_cyno <- function() {
     kn218 <- ratio_kn218 * k_cleavage_pcsk9 # kN218 = 2.5 * kCL (1/h)
 
     # 2. Baseline initial conditions (Equations 16-18 and steady state of Equation 19)
-    fl0 <- kin / (k_cleavage_pcsk9 + kfl)
+    fl0 <- kin / (k_cleavage_pcsk9 + kel_pcsk9_full_length)
     if (k_cleavage_pcsk9 > 0) {
       nf0 <- (k_cleavage_pcsk9 / knf) * fl0
       n218_0 <- (k_cleavage_pcsk9 / kn218) * fl0
@@ -270,7 +270,7 @@ Hansen_2017_LY3015014_cyno <- function() {
       k21 * peripheral1
     d/dt(peripheral1) <- k12 * ab_unbound * vc_L - k21 * peripheral1
     d/dt(pcsk9_fl) <- kin -
-      kfl * fl_unbound -
+      kel_pcsk9_full_length * fl_unbound -
       k_cleavage_pcsk9 * fl_unbound -
       kabfl * ab_fl -
       kclc * ab_fl

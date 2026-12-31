@@ -58,7 +58,14 @@ Xu_2020_clopidogrel_pbpk <- function() {
     "wall_colon_h4",
     "aggregation"
   )
-  paper_specific_parameters <- c("pbsf", "kef_duodenum", "kef_jejunum", "kef_ileum", "abund_cyp2b6", "kirre")
+  paper_specific_parameters <- c(
+    "mass_protein_microsomal_liver",
+    "kef_duodenum",
+    "kef_jejunum",
+    "kef_ileum",
+    "abund_cyp2b6",
+    "kirre"
+  )
 
   covariateData <- list(
     CYP2C19_UM = list(
@@ -429,7 +436,7 @@ Xu_2020_clopidogrel_pbpk <- function() {
     kef_ileum <- fixed(0.16);    label("Ileum wall P-gp efflux rate constant Kb,3 (1/h)")    # Methods: Kb,3 0.16 h-1
 
     # ---- Hepatic metabolism (Eqs 11-15, Table 3) ---------------------------
-    pbsf <- fixed(55120); label("Total hepatic microsomal protein PBSF (mg)") # Methods 'In liver': 55,120 mg
+    mass_protein_microsomal_liver <- fixed(55120); label("Total hepatic microsomal protein PBSF (mg)") # Methods 'In liver': 55,120 mg
     # Clopidogrel -> 2-oxo-clopidogrel. Vmax in pmol/min/pmol P450, Km in uM
     # (total microsomal; the unbound Km is Km * fumic), content in pmol P450/mg.
     vmax_cyp1a2 <- fixed(2.27);  label("CYP1A2 Vmax, clopidogrel; pmol/min/pmol P450 (pmol/min/pmol)")  # Table 3 CYP1A2 CLOP Vmax
@@ -664,12 +671,12 @@ Xu_2020_clopidogrel_pbpk <- function() {
     # the unbound liver concentration enters in uM (mg/L x 1000 / MW).
     c_liver_unbound_um <- c_liver_unbound * 1000 / mw
     c_liver_oxoclop_unbound_um <- c_liver_oxoclop_unbound * 1000 / mw_oxoclop
-    clint_cyp_clop <- pbsf * 60e-6 * (
+    clint_cyp_clop <- mass_protein_microsomal_liver * 60e-6 * (
       vmax_cyp1a2 * abund_cyp1a2 * f_cyp1a2 / (km_cyp1a2 * fu_microsomes + c_liver_unbound_um) +
         vmax_cyp2b6 * abund_cyp2b6 * f_cyp2b6 / (km_cyp2b6 * fu_microsomes + c_liver_unbound_um) +
         vmax_cyp2c19 * abund_cyp2c19 * f_cyp2c19 / (km_cyp2c19 * fu_microsomes + c_liver_unbound_um)
     )
-    clint_cyp_oxoclop <- pbsf * 60e-6 * (
+    clint_cyp_oxoclop <- mass_protein_microsomal_liver * 60e-6 * (
       vmax_cyp2b6_oxoclop * abund_cyp2b6 * f_cyp2b6 / (km_cyp2b6_oxoclop * fu_microsomes_oxoclop + c_liver_oxoclop_unbound_um) +
         vmax_cyp2c9_oxoclop * abund_cyp2c9 * f_cyp2c9 / (km_cyp2c9_oxoclop * fu_microsomes_oxoclop + c_liver_oxoclop_unbound_um) +
         vmax_cyp3a4_oxoclop * abund_cyp3a4 * f_cyp3a4 / (km_cyp3a4_oxoclop * fu_microsomes_oxoclop + c_liver_oxoclop_unbound_um) +

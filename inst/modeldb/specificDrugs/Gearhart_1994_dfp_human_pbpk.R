@@ -53,7 +53,7 @@ Gearhart_1994_dfp_human_pbpk <- function() {
     "ache_inh_plasma",
     "ache_aged_plasma"
   )
-  paper_specific_parameters <- c("k_inhibition_ache", "kreg", "kage")
+  paper_specific_parameters <- c("k_inhibition_ache", "kreactivation_ache", "kaging_ache")
 
   units <- list(
     time = "h",
@@ -261,9 +261,9 @@ Gearhart_1994_dfp_human_pbpk <- function() {
     # =====================================================================
     k_inhibition_ache <- fixed(14.16)
     label("AChE bimolecular inhibition rate constant (1/uM/h)") # Table 3, Enzyme inhibition, human = 14.16 (= Table 1 AChE)
-    kreg <- fixed(0.016)
+    kreactivation_ache <- fixed(0.016)
     label("AChE regeneration rate constant, inhibited -> free (1/h)") # Table 3, Enzyme regeneration, human = 0.016
-    kage <- fixed(0.150)
+    kaging_ache <- fixed(0.150)
     label("AChE aging rate constant, inhibited -> aged (1/h)") # Table 3, Enzyme aging, human = 0.150
     kdeg_brain <- fixed(0.010)
     label("AChE first-order degradation rate constant, brain (1/h)") # Table 3, Enzyme degradation Brain, human = 0.010
@@ -380,16 +380,16 @@ Gearhart_1994_dfp_human_pbpk <- function() {
     dfp_plasma_uM <- c_venous * 1000 / mw
 
     d/dt(ache_brain_unbound) <- kdeg_brain * (1 - ache_brain_unbound) -
-      k_inhibition_ache * dfp_brain_uM * ache_brain_unbound + kreg * ache_inh_brain
+      k_inhibition_ache * dfp_brain_uM * ache_brain_unbound + kreactivation_ache * ache_inh_brain
     d/dt(ache_inh_brain) <- k_inhibition_ache * dfp_brain_uM * ache_brain_unbound -
-      kreg * ache_inh_brain - kage * ache_inh_brain
-    d/dt(ache_aged_brain) <- kage * ache_inh_brain
+      kreactivation_ache * ache_inh_brain - kaging_ache * ache_inh_brain
+    d/dt(ache_aged_brain) <- kaging_ache * ache_inh_brain
 
     d/dt(ache_plasma_unbound) <- kdeg_plasma * (1 - ache_plasma_unbound) -
-      k_inhibition_ache * dfp_plasma_uM * ache_plasma_unbound + kreg * ache_inh_plasma
+      k_inhibition_ache * dfp_plasma_uM * ache_plasma_unbound + kreactivation_ache * ache_inh_plasma
     d/dt(ache_inh_plasma) <- k_inhibition_ache * dfp_plasma_uM * ache_plasma_unbound -
-      kreg * ache_inh_plasma - kage * ache_inh_plasma
-    d/dt(ache_aged_plasma) <- kage * ache_inh_plasma
+      kreactivation_ache * ache_inh_plasma - kaging_ache * ache_inh_plasma
+    d/dt(ache_aged_plasma) <- kaging_ache * ache_inh_plasma
 
     ache_brain_unbound(0) <- 1
     ache_plasma_unbound(0) <- 1

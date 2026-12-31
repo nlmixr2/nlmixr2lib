@@ -38,7 +38,7 @@ Wang_2024_evorpacept_qsp <- function() {
   vignette <- "Wang_2024_evorpacept_qsp"
 
   units <- list(
-    time = "day",
+    time = "unit_day",
     dosing = "nmol",
     concentration = "nmol/L"
   )
@@ -60,7 +60,10 @@ Wang_2024_evorpacept_qsp <- function() {
     "rbc_cd47",
     "krec_acd47",
     "k_m1p0_tcr_nonsignal",
-    "k_m1p1_tcr_nonsignal"
+    "k_m1p1_tcr_nonsignal",
+    "unit_cell",
+    "unit_day",
+    "n_generations_tcr"
   )
 
   population <- list(
@@ -101,11 +104,11 @@ Wang_2024_evorpacept_qsp <- function() {
 
     # ---- model parameters (Supplementary Table S2) ----
     k_cell_clear <- fixed(0.1); label("Rate of dead cell clearance from tumour compartment (estimated) (1/day)")  # Table S2 (k_cell_clear = 0.1 1/day)
-    cell <- fixed(1.6605390671738466e-15); label("unit parameter for calculation (nmol)")  # Table S2 (cell = 1 cell)
-    day <- fixed(1.0); label("unit parameter for calculation (day)")  # Table S2 (day = 1 day)
+    unit_cell <- fixed(1.6605390671738466e-15); label("unit parameter for calculation (nmol)")  # Table S2 (cell = 1 cell)
+    unit_day <- fixed(1.0); label("unit parameter for calculation (day)")  # Table S2 (day = 1 day)
     vol_cell <- fixed(1521.9824287231045); label("Average volume of cancer cell Volume of a cancer cell calculated based on cancer ... (L/nmol)")  # Table S2 (vol_cell = 2527.3112824468485 micrometer^3/cell)
     vol_tcell <- fixed(105.3969239624137); label("Average volume of T cells Volume of a T cell calculated based on the average T ce... (L/nmol)")  # Table S2 (vol_Tcell = 175.01570979953922 micrometer^3/cell)
-    ve_t <- fixed(0.75); label("Void fraction of the tumor (Zhang 2010, PMID: 20713014) (unitless)")  # Table S2 (Ve_T = 0.75 dimensionless)
+    void_frac_tumor <- fixed(0.75); label("Void fraction of the tumor (Zhang 2010, PMID: 20713014) (unitless)")  # Table S2 (Ve_T = 0.75 dimensionless)
     k_c1_growth <- fixed(0.007); label("Cancer cell growth rate (Usuda 1994, PMID: 7922975) (1/day)")  # Table S2 (k_C1_growth = 0.007 1/day)
     c_max <- fixed(0.000249080860076077); label("Cancer cell capacity estimated (nmol)")  # Table S2 (C_max = 150000000000 cell)
     k_c1_death <- fixed(0.0001); label("Cancer cell death rate from innate immune cells (Palsson 2013, PMID: 24074340) (1/day)")  # Table S2 (k_C1_death = 0.0001 1/day)
@@ -131,7 +134,7 @@ Wang_2024_evorpacept_qsp <- function() {
     k_il2_sec <- fixed(433594134720.0); label("rate of IL2 secretion from T cells (Han 2012, PMID: 22160692; Thurley 2015, PMID:... (nmol/nmol/day)")  # Table S2 (k_IL2_sec = 3e-05 nanomole/cell/h)
     il2_50 <- fixed(0.32); label("T cell activation half-maximal IL2 concentration (Marchingo 2014, PMID: 25430770) (nM)")  # Table S2 (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(0.32); label("Treg activation half-maximal IL2 concentration (Wang and Smith 1987, PMID: 3116143) (nM)")  # Table S2 (IL2_50_Treg = 0.32 nanomolarity)
-    n0 <- fixed(2.0); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014, PMID: ... (unitless)")  # Table S2 (N0 = 2 dimensionless)
+    n_generations_tcr <- fixed(2.0); label("numer of activated T cell generation by TCR signaling only(Marchingo 2014, PMID: ... (unitless)")  # Table S2 (N0 = 2 dimensionless)
     n_costim <- fixed(3.0); label("numer of activated T cell generation by co-stimulatory signaling only (Marchingo ... (unitless)")  # Table S2 (N_costim = 3 dimensionless)
     n_il2_cd8 <- fixed(11.0); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: ... (unitless)")  # Table S2 (N_IL2_CD8 = 11 dimensionless)
     n_il2_cd4 <- fixed(8.0); label("maximum number of activated T cell generations due to IL2 (Marchingo 2014, PMID: ... (unitless)")  # Table S2 (N_IL2_CD4 = 8 dimensionless)
@@ -153,7 +156,7 @@ Wang_2024_evorpacept_qsp <- function() {
     k_nt1_pro <- fixed(5.313725014956309e-07); label("rate of nT1 proliferation (Braber 2012, PMID: 22365666) (nmol/day)")  # Table S2 (k_nT1_pro = 320000000 cell/day)
     km_nt1_pro <- fixed(1.6605390671738465e-06); label("half-maximal peripheral proliferation of of nT1 (Braber 2012, PMID: 22365666) (nmol)")  # Table S2 (K_nT1_pro = 1000000000 cell)
     k_nt1_death <- fixed(0.002); label("rate of nT1 death (Braber 2012, PMID: 22365666) (1/day)")  # Table S2 (k_nT1_death = 0.002 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Table S2 (k_T1 = 0.1 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (estimated) (1/day)")  # Table S2 (k_T1 = 0.1 1/day)
     k_c_t1 <- fixed(0.9); label("Rate of cancer cell death by T cells (Robertson-Tessi 2012, PMID: 22051568) (1/day)")  # Table S2 (k_C_T1 = 0.9 1/day)
     k_ifng_tsec <- fixed(240.8856304); label("rate of IFNg secretion from CD8 T cells (Autenshlyus 2021, PMID: 34059727; Borj 2... (nmol/nmol/day)")  # Table S2 (k_IFNg_Tsec = 4e-13 nanomole/cell/day)
     k_t_c <- fixed(1.2); label("Dependence of Teff killing rate on Teff/C ratio (Robertson-Tessi 2012, PMID: 2205... (unitless)")  # Table S2 (K_T_C = 1.2 dimensionless)
@@ -404,14 +407,14 @@ Wang_2024_evorpacept_qsp <- function() {
     a_IL2_50_Treg <- il2_50_treg
     a_Kc_aPDL1 <- km_apdl1
     a_Kc_rec <- kc_rec
-    a_N0 <- n0
+    a_N0 <- n_generations_tcr
     a_NO_50_Teff <- no_50_teff
     a_TCR_p0_total <- tcr_p0_total
     a_TCR_p1_total <- tcr_p1_total
     a_TGFb_50 <- tgfb_50
     a_TGFb_50_Teff <- tgfb_50_teff
     a_TGFbase <- tgfbase
-    a_cell <- cell
+    a_cell <- unit_cell
     a_k_C1_death <- k_c1_death
     a_k_M1p0_TCR_off <- k_m1p0_tcr_off
     a_k_M1p0_TCR_p <- k_m1p0_tcr_p
@@ -580,7 +583,7 @@ Wang_2024_evorpacept_qsp <- function() {
     C_total <- 0*a_cell+x_V_T_C1   # Table S5 (C_total)
     T_total <- 0*a_cell+x_V_T_T0+x_V_T_T1+x_V_T_Th   # Table S5 (T_total)
     M_total <- x_V_T_Mac_M1+x_V_T_Mac_M2   # Table S5 (M_total)
-    vol_V_T <- ((x_V_T_C_x+C_total)*vol_cell+(x_V_T_T1_exh+x_V_T_Th_exh+T_total)*vol_tcell)/ve_t+M_total*vol_mcell/ve_t   # Table S5 rule 1
+    vol_V_T <- ((x_V_T_C_x+C_total)*vol_cell+(x_V_T_T1_exh+x_V_T_Th_exh+T_total)*vol_tcell)/void_frac_tumor+M_total*vol_mcell/void_frac_tumor   # Table S5 rule 1
     x_V_T_IFNg <- q_V_T_IFNg/vol_V_T
     x_V_T_P0 <- q_V_T_P0/vol_V_T
     x_V_T_P1 <- q_V_T_P1/vol_V_T
@@ -597,7 +600,7 @@ Wang_2024_evorpacept_qsp <- function() {
 
     # ---- algebraic / repeated-assignment rules (Table S5) ----
     T_LN_total <- 0*a_cell+x_V_LN_T0+x_V_LN_T1+x_V_LN_Th   # Table S5 (T_total_LN)
-    k_C1_therapy <- 0/day   # Table S5 (k_C1_therapy)
+    k_C1_therapy <- 0/unit_day   # Table S5 (k_C1_therapy)
     Tregs_ <- x_V_T_T0   # Table S5 (Tregs_)
     H_APC <- n_sites_apc*x_V_LN_mAPC/(n_sites_apc*x_V_LN_mAPC+x_V_LN_nT0*n_t0_clones+a_cell)   # Table S5 (H_APC)
     H_mAPC <- n_sites_apc*x_V_LN_mAPC/(n_sites_apc*x_V_LN_mAPC+x_V_LN_nT1*n_t1_clones+a_cell)   # Table S5 (H_mAPC)
@@ -629,7 +632,7 @@ Wang_2024_evorpacept_qsp <- function() {
     H_IL10 <- x_V_T_IL10/(a_IL10_50+x_V_T_IL10)   # Table S5 (H_IL10)
     H_IL10_phago <- x_V_T_IL10/(a_IL10_50_phago+x_V_T_IL10)   # Table S5 (H_IL10_phago)
     H_IL12 <- x_V_T_IL12/(a_IL12_50+x_V_T_IL12)   # Table S5 (H_IL12)
-    R_Tcell <- 0*a_cell/day+(a_k_C1_death+k_C1_therapy)*x_V_T_C1+k_c_t1*x_V_T_C1*x_V_T_T1/(k_t_c*x_V_T_C1+x_V_T_T1+a_cell)*x_V_T_T1/(x_V_T_T1+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+k_m1_phago*x_V_T_C1*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C1+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)   # Table S5 (R_Tcell)
+    R_Tcell <- 0*a_cell/unit_day+(a_k_C1_death+k_C1_therapy)*x_V_T_C1+k_c_t1*x_V_T_C1*x_V_T_T1/(k_t_c*x_V_T_C1+x_V_T_T1+a_cell)*x_V_T_T1/(x_V_T_T1+k_t_treg*Tregs_+a_cell)*(1-H_TGFb_Teff)*(1-H_PD1_C1)*(1-H_MDSC)+k_m1_phago*x_V_T_C1*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C1+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)   # Table S5 (R_Tcell)
     N_aT <- a_N0+n_costim*H_CD28_APC+n_il2_cd8*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Table S5 (N_aT)
     N_aT0 <- a_N0+n_costim*H_CD28_APC+n_il2_cd4*x_V_LN_IL2/(a_IL2_50+x_V_LN_IL2)   # Table S5 (N_aT0)
 
@@ -685,7 +688,7 @@ Wang_2024_evorpacept_qsp <- function() {
     v49 <- k_t1_death*x_V_T_T1   # R49 T cell death in the tumor compartment
     v50 <- k_cell_clear*x_V_T_T1*(a_Kc_rec/(C_total^2+a_Kc_rec))   # R50 T cell clearance upon antigen clearance
     v51 <- k_treg*x_V_T_T1*Tregs_/(x_V_T_T1+Tregs_+a_cell)*H_IL10   # R51 T cell death from Tregs
-    v52 <- k_t1*x_V_T_T1*C_total/(C_total+x_V_T_T1+a_cell)*H_PD1_C1   # R52 T cell death from cancer
+    v52 <- kdeath_tcell_exhaustion*x_V_T_T1*C_total/(C_total+x_V_T_T1+a_cell)*H_PD1_C1   # R52 T cell death from cancer
     v53 <- q_T1_P_in*x_V_C_T1   # R53 T cell transport into the peripheral compartment
     v54 <- q_T1_P_out*x_V_P_T1   # R54 T cell transport out of the peripheral compartment
     v55 <- q_T1_T_in*vol_V_T*x_V_C_T1*(C_total^2/(C_total^2+a_Kc_rec))   # R55 T cell transport into the tumor compartment

@@ -90,9 +90,9 @@ comments in `inst/modeldb/ddmore/Bizzotto_2016_glucose.R`):
 | `lvmax0`                    | `log(338)` umol/min/m^2            | `STRUCTURAL` `typ_Vmax0` |
 | `lemax`                     | `log(4812)` umol/min/m^2           | `STRUCTURAL` `typ_Emax` |
 | `lgamma`                    | `log(1.62)`                        | `STRUCTURAL` `typ_gamma` |
-| `lkmi`                      | `log(784)` pmol/L                  | `STRUCTURAL` `typ_KmI` |
-| `lt12i`                     | `log(15.9)` min                    | `STRUCTURAL` `typ_t12I` |
-| `lt12g`                     | `fixed(log(0.7))` min              | `STRUCTURAL` `typ_t12G` (`fix = true`) |
+| `lec50_vmax_insulin`                      | `log(784)` pmol/L                  | `STRUCTURAL` `typ_KmI` |
+| `lthalf_action_insulin`                     | `log(15.9)` min                    | `STRUCTURAL` `typ_t12I` |
+| `lthalf_action_glucose`                     | `fixed(log(0.7))` min              | `STRUCTURAL` `typ_t12G` (`fix = true`) |
 | `lv_total`                     | `log(12648)` mL                    | `STRUCTURAL` `typ_V` |
 | `lflambda3`                 | `log(0.0582 / 0.9418)`             | `STRUCTURAL` `typ_flambda3` |
 | `lflambda2`                 | `log(0.154  / 0.846)`              | `STRUCTURAL` `typ_flambda2` |
@@ -102,7 +102,7 @@ comments in `inst/modeldb/ddmore/Bizzotto_2016_glucose.R`):
 | `etalkm`                   | `~ 0.219` (log-scale variance)     | `VARIABILITY` `var_KmG` |
 | `etalemax`                  | `~ 0.112`                          | `VARIABILITY` `var_Emax` |
 | `etalgamma + etalkmi` block | `c(0.111, -0.0752, 0.263)`         | `VARIABILITY` `var_gamma`, `corr_gamma_KmI = -0.44`, `var_KmI` |
-| `etalt12i`                  | `~ 0.151`                          | `VARIABILITY` `var_t12I` |
+| `etalthalf_action_insulin`                  | `~ 0.151`                          | `VARIABILITY` `var_t12I` |
 | `etalv_total`                  | `~ 0.0557`                         | `VARIABILITY` `var_V` |
 | `etalflambda3`              | `~ 0.179`                          | `VARIABILITY` `var_flambda3` |
 | `etalogitfq_channel1`                    | `~ 0.773`                          | `VARIABILITY` `var_w1` |

@@ -46,11 +46,11 @@ Per-parameter origins are recorded as in-file comments next to each `ini()` entr
 | nlmixr2 parameter | Source NONMEM symbol | .lst FINAL value | Role |
 |-------------------|----------------------|------------------|------|
 | `b01` (-6.12)     | `THETA(1)` B01       | TH 1 = -6.12E+00 | logit(P(AE >= 1) | PREV = 0)        |
-| `b11` (1.67)      | `THETA(2)` B11       | TH 2 = 1.67E+00  | logit increment for PREV in {1,2}    |
-| `b21` (1.59)      | `THETA(3)` B21       | TH 3 = 1.59E+00  | logit increment for PREV >= 3        |
-| `b02` (-3.20)     | `THETA(4)` B02       | TH 4 = -3.20E+00 | gap to logit(P(AE >= 2)) | PREV = 0 |
-| `b12` (-7.65)     | `THETA(5)` B12       | TH 5 = -7.65E+00 | gap | PREV in {1,2}                  |
-| `b22` (-0.214)    | `THETA(6)` B22       | TH 6 = -2.14E-01 | gap | PREV >= 3                      |
+| `intercept_logit_ge1_prev_grade1_2` (1.67)      | `THETA(2)` B11       | TH 2 = 1.67E+00  | logit increment for PREV in {1,2}    |
+| `intercept_logit_ge1_prev_grade3plus` (1.59)      | `THETA(3)` B21       | TH 3 = 1.59E+00  | logit increment for PREV >= 3        |
+| `dlogit_grade_ge2_prev0` (-3.20)     | `THETA(4)` B02       | TH 4 = -3.20E+00 | gap to logit(P(AE >= 2)) | PREV = 0 |
+| `diff_logit_ge2_prev_grade1_2` (-7.65)     | `THETA(5)` B12       | TH 5 = -7.65E+00 | gap | PREV in {1,2}                  |
+| `diff_logit_ge2_prev_grade3plus` (-0.214)    | `THETA(6)` B22       | TH 6 = -2.14E-01 | gap | PREV >= 3                      |
 | `lkel` (log 2.33) | `THETA(7)` TVK       | TH 7 = 2.33E+00  | K-PD elimination rate (1/week)       |
 | `emax_pdv0` (4.04)    | `THETA(8)` EMAX0     | TH 8 = 4.04E+00  | Emax | PREV = 0                       |
 | `emax_nopdv0` (-0.483)  | `THETA(9)` EMAX1     | TH 9 = -4.83E-01 | Emax | PREV >= 1                      |
@@ -184,8 +184,8 @@ prev_grid <- expand.grid(prev = 0:3, time = 0.5)  # mid-week between doses
 prev_grid$exposure_used <- 6900  # the simulated mid-week central state from the cohort above
 
 # Re-evaluate aa1 / aa2 by hand at the typical-value parameters.
-b01 <- -6.12; b11 <- 1.67; b21 <- 1.59
-b02 <- -3.20; b12 <- -7.65; b22 <- -0.214
+b01 <- -6.12; intercept_logit_ge1_prev_grade1_2 <- 1.67; intercept_logit_ge1_prev_grade3plus <- 1.59
+dlogit_grade_ge2_prev0 <- -3.20; diff_logit_ge2_prev_grade1_2 <- -7.65; diff_logit_ge2_prev_grade3plus <- -0.214
 emax_pdv0 <- 4.04; emax_nopdv0 <- -0.483
 led50 <- 7.69; ed50 <- exp(led50)
 e_hypert <- 0.539; e_regi <- -0.399; e_cmax <- 0.000902
@@ -198,13 +198,13 @@ a1 <- function(prev) {
   fps0 <- prev < 0.5
   fps1 <- prev >= 0.5 & prev < 2.5
   fps2 <- prev >= 2.5
-  fps0 * b01 + fps1 * b11 + fps2 * b21  # NOTE: b11/b21 are increments per source
+  fps0 * b01 + fps1 * intercept_logit_ge1_prev_grade1_2 + fps2 * intercept_logit_ge1_prev_grade3plus  # NOTE: b11/b21 are increments per source
 }
 a2 <- function(prev) {
   fps0 <- prev < 0.5
   fps1 <- prev >= 0.5 & prev < 2.5
   fps2 <- prev >= 2.5
-  a1(prev) + (fps0 * b02 + fps1 * b12 + fps2 * b22)
+  a1(prev) + (fps0 * dlogit_grade_ge2_prev0 + fps1 * diff_logit_ge2_prev_grade1_2 + fps2 * diff_logit_ge2_prev_grade3plus)
 }
 
 prev_grid$aa1 <- a1(prev_grid$prev) + eff(prev_grid$prev, prev_grid$exposure_used)

@@ -19,5 +19,10 @@ notes: PK-Sim and similar platforms compute this internally from lipophilicity a
   such a paper, evaluate the platform's own stored formula rather than substituting
   a literature blood-to-plasma ratio, and check the implied B:P against the published
   value.
+former_names:
+- name: ep
+  now: kp_rbc
+  models: 5
+  step: short-names
 gloss: canonical red-cell to plasma concentration ratio
 section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

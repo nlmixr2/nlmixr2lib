@@ -16,15 +16,7 @@ Kim_2019_tacrolimus <- function() {
     concentration = "ng/mL (tacrolimus); ug/mL (MPA, MPAG, AcMPAG)"
   )
 
-  paper_specific_parameters <- c(
-    "lehc",
-    "lk21",
-    "lk12_mpa",
-    "lk21_mpa",
-    "lkel_acmpag",
-    "lmtime1",
-    "lmtime2"
-  )
+  paper_specific_parameters <- c("lmtime1", "lmtime2")
 
   compartmentData <- list(
     depot = list(analyte = "tacrolimus", units = "mg", specimen = "administration site", verified = TRUE),
@@ -139,7 +131,7 @@ Kim_2019_tacrolimus <- function() {
     lvc_mpag <- log(1.76);        label("MPAG apparent volume V/F (L)")                      # Table 2 V MPAG = 1.76 L
     cov_slco1b3_vc_mpag <- 1.2;     label("SLCO1B3 rs4149117 T-carrier multiplier on MPAG volume (unitless)") # Table 2 SLCO1B3 on V MPAG = 1.2
     lkel_mpag     <- log(0.103);       label("MPAG elimination rate constant k70 (1/h)")          # Table 2 k70 = 0.103 1/h
-    lehc     <- fixed(log(0.367)); label("Fraction of MPAG elimination via the bile; EHC (fraction)")  # Table 2 EHC = 0.367 FIX
+    lf_ehc     <- fixed(log(0.367)); label("Fraction of MPAG elimination via the bile; EHC (fraction)")  # Table 2 EHC = 0.367 FIX
     lkehc     <- fixed(log(18.4)); label("Gallbladder emptying rate constant k84 (1/h)")      # Table 2 k84 = 18.4 FIX
     lmtime1  <- fixed(log(7.96)); label("Gallbladder emptying start MTIME1, after the dose (h)") # Table 2 MTIME1 = 7.96 FIX
     lmtime2  <- fixed(log(1));    label("Gallbladder emptying duration MTIME2 (h)")          # Table 2 MTIME2 = 1 FIX
@@ -178,7 +170,7 @@ Kim_2019_tacrolimus <- function() {
 
     vc_mpag <- exp(lvc_mpag) * cov_slco1b3_vc_mpag^SNP_SLCO1B3_RS4149117_T_CARRIER
     kel_mpag     <- exp(lkel_mpag)
-    ehc     <- exp(lehc)
+    f_ehc     <- exp(lf_ehc)
     kehc     <- exp(lkehc)
     mtime1  <- exp(lmtime1)
     mtime2  <- exp(lmtime2)
@@ -199,7 +191,7 @@ Kim_2019_tacrolimus <- function() {
     ke_mpa <- cl_mpa / vc_mpa
     kmet_mpa_mpag    <- fm_mpag * ke_mpa
     kmet_mpa_acmpag    <- (1 - fm_mpag) * ke_mpa * cov_ugt2b7_kmet_mpa_acmpag^SNP_UGT2B7_RS7439366_T_CARRIER
-    k_central_mpag_gallbladder    <- ehc * kel_mpag / (1 - ehc)
+    k_central_mpag_gallbladder    <- f_ehc * kel_mpag / (1 - f_ehc)
 
     # Gallbladder empties into the MPA GI compartment from MTIME1 to
     # MTIME1 + MTIME2 h after each MMF dose. The window is anchored to the most

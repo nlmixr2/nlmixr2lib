@@ -35,7 +35,7 @@ Dubois_2016_moxifloxacin_dog <- function() {
     sep = " "
   )
   vignette <- "Dubois_2016_qtc_interspecies"
-  paper_specific_parameters <- c("lbrr")
+  paper_specific_parameters <- c("lpow_rr")
   units <- list(
     time = "h",
     dosing = "(none; PD-only model fed by an external moxifloxacin plasma-concentration covariate)",
@@ -121,7 +121,7 @@ Dubois_2016_moxifloxacin_dog <- function() {
     lqtb <- log(240)
     label("Baseline corrected QT interval QTc0 at RR = 1 s (ms)") # Table IV Dogs moxifloxacin: QTc0 = 240 ms (238-242)
 
-    lbrr <- log(0.28)
+    lpow_rr <- log(0.28)
     label("QT-RR correction exponent alpha (unitless)") # Table IV: alpha = 0.28 (0.22-0.35)
 
     lamp <- log(4.6)
@@ -140,7 +140,7 @@ Dubois_2016_moxifloxacin_dog <- function() {
     # variance (CV/100 * slope)^2.
     # ================================================================
     etalqtb ~ 0.0041645 # Table IV BSV(QT0) = 6.46% -> log(1 + 0.0646^2)
-    etalbrr ~ 0.5536552 # Table IV BSV(alpha) = 86% -> log(1 + 0.86^2)
+    etalpow_rr ~ 0.5536552 # Table IV BSV(alpha) = 86% -> log(1 + 0.86^2)
     etalamp ~ 0.0095582 # Table IV BSV(A) = 9.8% -> log(1 + 0.098^2)
     etaltacro ~ 0.0167588 # Table IV BSV(phi) = 13% -> log(1 + 0.13^2)
     etaslope ~ 1.96e-08 # Table IV BSV(slope) = 25% -> (0.25 * 0.00056)^2
@@ -154,7 +154,7 @@ Dubois_2016_moxifloxacin_dog <- function() {
 
   model({
     qtb <- exp(lqtb + etalqtb)
-    brr <- exp(lbrr + etalbrr)
+    pow_rr <- exp(lpow_rr + etalpow_rr)
     amp <- exp(lamp + etalamp)
     tacro <- exp(ltacro + etaltacro)
     slope_i <- slope + etaslope
@@ -165,7 +165,7 @@ Dubois_2016_moxifloxacin_dog <- function() {
     # Dubois 2016 Eq. 1: QT-RR power correction + 24-h circadian baseline
     # + linear concentration-effect term. t is clock time (h); phi
     # (tacro) is the clock time at which the circadian rhythm peaks.
-    qt <- qtb * rr^brr +
+    qt <- qtb * rr^pow_rr +
       amp * cos(2 * pi * (t - tacro) / 24) +
       slope_i * CP_MOXIFLOXACIN_NM
 

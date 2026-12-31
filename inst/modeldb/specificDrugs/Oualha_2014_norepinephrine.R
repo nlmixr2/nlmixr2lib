@@ -26,8 +26,6 @@ Oualha_2014_norepinephrine <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lksyn", "lmap0", "ldmap")
-
   compartmentData <- list(
     central = list(analyte = "norepinephrine", units = "ug", specimen = "plasma", verified = FALSE)
   )
@@ -150,19 +148,19 @@ Oualha_2014_norepinephrine <- function() {
     # ---- Hemodynamic Emax sub-model (Table 3 of Oualha 2014) -----------
     # Paper PK/PD modelling Eq.: MAP(t) = MAP0 + dMAP * Cc / (Cc + EC50)
     # where dMAP = MAPmax - MAP0.
-    lmap0 <- log(34)        ; label("Typical basal MAP at PCA = 9 months (mmHg)")           # Table 3: MAP0 = 34 mmHg, RSE 5%
-    ldmap <- log(32)        ; label("Typical drug-induced max MAP increase, org dysfn <=3 (mmHg)") # Table 3: dMAP = 32 mmHg (org dysfn 1-3), RSE 24%
+    lrbase_map <- log(34)        ; label("Typical basal MAP at PCA = 9 months (mmHg)")           # Table 3: MAP0 = 34 mmHg, RSE 5%
+    lemax_map <- log(32)        ; label("Typical drug-induced max MAP increase, org dysfn <=3 (mmHg)") # Table 3: dMAP = 32 mmHg (org dysfn 1-3), RSE 24%
     lec50 <- log(4.11)      ; label("NorEp concentration producing 50% of dMAP (ug/L)")     # Table 3: EC50_MAP = 4.11 ug/L, RSE 43%
 
     # Power-of-PCA covariate effect on basal MAP0:
     # MAP0_i = MAP0 * (PCA / 9)^theta_PCA, theta_PCA = 0.166 (Table 3).
-    cov_page_map0 <- 0.166    ; label("Postmenstrual age (months) power exponent on MAP0 (unitless)") # Table 3 / Results: theta_PCA = 0.166, RSE 19%
+    cov_page_rbase_map <- 0.166    ; label("Postmenstrual age (months) power exponent on MAP0 (unitless)") # Table 3 / Results: theta_PCA = 0.166, RSE 19%
 
     # Categorical (binary) ORG_FAIL_COUNT effect on dMAP: 32 mmHg for org
     # dysfn <=3 (reference); 12 mmHg for org dysfn >=4. Encoded as an
     # additive log-shift on log(dMAP): e = log(12 / 32) = -0.981 applied
     # only when orgf_high = 1.
-    cov_orgf_high_dmap <- log(12 / 32) ; label("Additive log-shift on dMAP for ORG_FAIL_COUNT >= 4 (unitless)") # Table 3: dMAP 32 -> 12 across strata
+    cov_orgf_high_emax_map <- log(12 / 32) ; label("Additive log-shift on dMAP for ORG_FAIL_COUNT >= 4 (unitless)") # Table 3: dMAP 32 -> 12 across strata
 
     # IIV on log(MAP0) and log(dMAP). Table 3 reports sqrt(omega^2) =
     # 0.17 and 0.3, respectively; the Results paragraph 2 of
@@ -172,8 +170,8 @@ Oualha_2014_norepinephrine <- function() {
     # apparent transcription typo: no EC50 IIV is reported anywhere
     # else in the paper, while the dMAP IIV value matches the Results
     # paragraph 2 number.
-    etalmap0 ~ 0.0289       # SD = 0.17 ; Table 3: eta_MAP0, RSE 15%
-    etaldmap ~ 0.09         # SD = 0.30 ; Table 3: eta_dMAP, RSE 36%
+    etalrbase_map ~ 0.0289       # SD = 0.17 ; Table 3: eta_MAP0, RSE 15%
+    etalemax_map ~ 0.09         # SD = 0.30 ; Table 3: eta_dMAP, RSE 36%
 
     # ---- Residual error ------------------------------------------------
     propSd     <- 0.25      ; label("Proportional residual SD on NorEp concentration (fraction)") # Table 2: residual proportional = 0.25, RSE 17%
@@ -195,8 +193,8 @@ Oualha_2014_norepinephrine <- function() {
     # ---- Individual hemodynamic parameters ------------------------------
     # Power-of-PAGE effect on basal MAP0; additive log-shift on dMAP for
     # the high organ-dysfunction stratum.
-    map0 <- exp(lmap0 + etalmap0) * (PAGE / 9)^cov_page_map0
-    dmap <- exp(ldmap + etaldmap + cov_orgf_high_dmap * orgf_high)
+    rbase_map <- exp(lrbase_map + etalrbase_map) * (PAGE / 9)^cov_page_rbase_map
+    emax_map <- exp(lemax_map + etalemax_map + cov_orgf_high_emax_map * orgf_high)
     ec50 <- exp(lec50)
 
     # ---- Initial conditions ---------------------------------------------
@@ -212,7 +210,7 @@ Oualha_2014_norepinephrine <- function() {
 
     # ---- Observations and residual error --------------------------------
     Cc  <- central / vc
-    MAP <- map0 + dmap * Cc / (Cc + ec50)
+    MAP <- rbase_map + emax_map * Cc / (Cc + ec50)
 
     Cc  ~ prop(propSd)
     MAP ~ prop(propSd_MAP)

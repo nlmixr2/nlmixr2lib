@@ -28,8 +28,6 @@ Mian_2020_acetaminophen_placentaperfusion <- function() {
     "fetal_cotyledon",
     "fetal_reservoir"
   )
-  paper_specific_parameters <- c("lkp_cotyledon", "ldcot", "lkpe")
-
   # The reservoirs hold the perfusion medium, which is not a biological matrix
   # in the specimen vocabulary, hence "not applicable"; the two cotyledon
   # states are the perfused placental tissue.
@@ -84,8 +82,8 @@ Mian_2020_acetaminophen_placentaperfusion <- function() {
     # standard error)'; the bracketed numbers are %, and Section 3.2 calls the
     # 229 for K_pe a 'high imprecision').
     # ------------------------------------------------------------------
-    ldcot <- log(36); label("Transcotyledon passive diffusion clearance, D_cot (mL/min)")   # Table 1: D_cot = 36 (81) mL/min; same value in both directions (Section 2.5.1.2: 'no polarity was assumed')
-    lkpe <- log(0.0126); label("Placental elimination rate constant from the fetal part, K_pe (1/min)") # Table 1: K_pe = 0.0126 (229) /min
+    lcl_passive_diffusion <- log(36); label("Transcotyledon passive diffusion clearance, D_cot (mL/min)")   # Table 1: D_cot = 36 (81) mL/min; same value in both directions (Section 2.5.1.2: 'no polarity was assumed')
+    lkel_fetal_cotyledon <- log(0.0126); label("Placental elimination rate constant from the fetal part, K_pe (1/min)") # Table 1: K_pe = 0.0126 (229) /min
     lkp_cotyledon <- log(0.737); label("Partition coefficient between the fetal and maternal compartment, K_f,m (unitless)") # Table 1: K_f,m = 0.737 (35)
 
     # Between-placenta variability and the residual-error model were
@@ -96,8 +94,8 @@ Mian_2020_acetaminophen_placentaperfusion <- function() {
   })
 
   model({
-    dcot <- exp(ldcot)
-    kpe <- exp(lkpe)
+    cl_passive_diffusion <- exp(lcl_passive_diffusion)
+    kel_fetal_cotyledon <- exp(lkel_fetal_cotyledon)
     kp_cotyledon <- exp(lkp_cotyledon)
 
     # Concentrations (ug/mL) from amounts (ug) and volumes (mL).
@@ -113,9 +111,9 @@ Mian_2020_acetaminophen_placentaperfusion <- function() {
     # and the fetal outflow, as printed.
     d/dt(maternal_reservoir) <- q_mat * c_mcot / kp_cotyledon - q_mat * c_mres                          # Eq 5
     d/dt(maternal_cotyledon) <- q_mat * c_mres - q_mat * c_mcot / kp_cotyledon -
-      dcot * c_mcot + dcot * c_fcot                                                            # Eq 6
+      cl_passive_diffusion * c_mcot + cl_passive_diffusion * c_fcot                                                            # Eq 6
     d/dt(fetal_cotyledon) <- q_fet * c_fres - q_fet * c_fcot / kp_cotyledon +
-      dcot * c_mcot - dcot * c_fcot - kpe * v_fcot * c_fcot                                    # Eq 7
+      cl_passive_diffusion * c_mcot - cl_passive_diffusion * c_fcot - kel_fetal_cotyledon * v_fcot * c_fcot                                    # Eq 7
     d/dt(fetal_reservoir) <- q_fet * c_fcot / kp_cotyledon - q_fet * c_fres                             # Eq 8
 
     # Observed quantities: acetaminophen in the maternal and fetal reservoirs.

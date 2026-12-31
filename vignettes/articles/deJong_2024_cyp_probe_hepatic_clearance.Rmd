@@ -98,7 +98,7 @@ and the 13 probe drug parameter sets.
 | `q_liver` (Eq. 9) | `fq_liver * qc * 1000` | mL/min | Main text Eq. 9; Online Resource 2 p. 1 |
 | `mppgl` | `39.79` | mg/g | Online Resource 1 Table 5 header; Online Resource 3 line 117 |
 | `liver_mass` | `1614` | g | Online Resource 1 Table 5 header; Online Resource 3 line 116 |
-| `dn` | `0.17` | unitless | Main text after Eq. 4; Online Resource 3 line 108 |
+| `dispersion_number_liver` | `0.17` | unitless | Main text after Eq. 4; Online Resource 3 line 108 |
 | `fq_liver` | `0.25` | fraction | Main text Eq. 9 |
 | `qc` | `6` | L/min | Online Resource 1 Table 6 (`CO` healthy; gives `Qh = 1500 mL/min`) |
 | `alb_ref` | `42` | g/L | Online Resource 1 Table 6 (`42 mg/mL = 42 g/L`) |
@@ -116,7 +116,7 @@ and the 13 probe drug parameter sets.
 - `q_liver`: `fq_liver [fraction] * qc [L/min] * 1000 [mL/L]` = `mL/min`.
 - `rn`: `(fu_eff / bpr_eff) * (clint_liver [mL/min] / q_liver [mL/min])` =
   unitless.
-- `a_disp`, `eh`: functions of dimensionless `rn` and `dn` = unitless.
+- `a_disp`, `eh`: functions of dimensionless `rn` and `dispersion_number_liver` = unitless.
 - `cl_plasma`: `q_liver [mL/min] * eh [unitless] * bpr_eff [unitless]` =
   `mL/min`.
 

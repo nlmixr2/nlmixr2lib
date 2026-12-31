@@ -44,8 +44,6 @@ VanWart_2025_telavancin <- function() {
     "propSd_Cc_phase3"
   )
 
-  paper_specific_parameters <- c("ldur")
-
   compartmentData <- list(
     central = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "telavancin", units = "mg", specimen = "plasma", verified = TRUE),
@@ -459,7 +457,7 @@ VanWart_2025_telavancin <- function() {
     # across the 21 studies (Table S1), so it is anchored here rather than
     # estimated; the variability around it is the estimated omega^2 below.
     # =====================================================================
-    ldur <- fixed(log(1)); label("Intravenous infusion duration D1, paper default (h)") # Methods, Data handling: "the infusion duration (D1) was fixed to a value of 1 hour for subjects in the Phase 2 or 3 clinical studies in which this information was not recorded"; no D1 typical value appears in Table 2
+    ldur_iv <- fixed(log(1)); label("Intravenous infusion duration D1, paper default (h)") # Methods, Data handling: "the infusion duration (D1) was fixed to a value of 1 hour for subjects in the Phase 2 or 3 clinical studies in which this information was not recorded"; no D1 typical value appears in Table 2
 
     # =====================================================================
     # Epithelial lining fluid biophase sub-model (Van Wart 2025 Table S4).
@@ -512,7 +510,7 @@ VanWart_2025_telavancin <- function() {
     # Covariance between CLd and Vp = 0.0565 (%SEM 9.10, 90% CI 0.0419-0.0798)
     # => correlation 0.0565 / sqrt(0.128 * 0.0477) = 0.723
 
-    etaldur ~ 0.0793
+    etaldur_iv ~ 0.0793
     # Table 2: omega^2 for D1 = 0.0793 (28.2% CV, %SEM 9.10, 90% CI 0.0727-0.0874)
 
     etalcl_hemodialysis ~ 0.0651
@@ -623,7 +621,7 @@ VanWart_2025_telavancin <- function() {
       bmin^cov_bmi_vp *
       infect_vp
 
-    dur_inf <- exp(ldur + etaldur)
+    dur_inf <- exp(ldur_iv + etaldur_iv)
 
     k_central_elf <- exp(lk_central_elf)
     kel_elf <- exp(lkel_elf + etalkel_elf)

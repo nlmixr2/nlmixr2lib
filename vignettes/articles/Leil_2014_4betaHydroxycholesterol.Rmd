@@ -80,7 +80,7 @@ conversions are from the NONMEM control stream in the Supplementary Data.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lfpe` (FPE, gut first-pass scaling) | 1.0 | Table 1 'F_M' posterior mean; `FPE` in `$PK` |
+| `lsf_cl_gut_first_pass` (FPE, gut first-pass scaling) | 1.0 | Table 1 'F_M' posterior mean; `FPE` in `$PK` |
 | `lka` (KAm) | 3.91 1/h | Table 1 |
 | `lq` (Qm) | 13.4 L/h | Table 1 |
 | `lvc` (VCm) | 45.3 L | Table 1 |
@@ -541,7 +541,7 @@ adjusted.
 - **`F_M` is not a bioavailability.** Table 1 labels `F_M` as "MDZ
   bioavailability"; in the control stream the same parameter (`FPE`) scales the
   gut-wall CYP3A4 clearance in the first-pass transit state. It is encoded as
-  `lfpe` with that role.
+  `lsf_cl_gut_first_pass` with that role.
 - **Between-subject variability as SD.** Table 1's "Posterior ISV" column is
   read as the SD of each eta and squared to a variance. The prior-ISV column
   confirms the scale: the `$OMEGA` priors of 0.1, 0.2 and 0.001 print as 0.32,

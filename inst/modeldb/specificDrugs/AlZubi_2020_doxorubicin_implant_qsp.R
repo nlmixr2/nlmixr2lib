@@ -21,7 +21,7 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     "d_ablated_bound",
     "d_tumor_bound",
     "d_normal_bound",
-    "fabl",
+    "f_radius_ablated",
     "kbind_alb",
     "kunbind_alb",
     "sv_tum",
@@ -29,16 +29,15 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     "lsv_nor",
     "khyd_tum",
     "khyd_nor",
-    "pv",
+    "pressure_microvascular",
     "oncotic_pressure_plasma",
     "oncotic_pressure_interstitium_tumor",
     "oncotic_pressure_interstitium_normal",
-    "plym",
-    "pinf",
+    "pressure_lymphatic",
+    "pressure_interstitial_boundary",
     "ke_cell",
     "kc_cell",
-    "phie",
-    "dc0",
+    "f_volume_extracellular",
     "kcrowd"
   )
 
@@ -2902,7 +2901,7 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     lka_slow <- fixed(log(0.018)); label("Sustained-release rate constant k_s (1/h)") # Table 3 k_s = 1-25 x 10^-6 1/s; Figure 10 / text value 5 x 10^-6 1/s = 0.018 1/h (also simulated: 0.0036 and 0.09 1/h)
 
     # Geometry (Model geometry section)
-    fabl <- fixed(0.9); label("Ablated fraction of the tumour radius (fraction)") # Model geometry: 90% ablated tumour (also 0.8, and 0 = no ablation)
+    f_radius_ablated <- fixed(0.9); label("Ablated fraction of the tumour radius (fraction)") # Model geometry: 90% ablated tumour (also 0.8, and 0 = no ablation)
 
     # Doxorubicin transport (Table 5; m^2/s, 1/s, m/s)
     d_ablated_unbound <- fixed(5.34e-10); label("Diffusivity of free doxorubicin in the ablated tumour D_a (m^2/s)") # Table 5 D_a free = 5.34 x 10^-10 m^2/s
@@ -2926,21 +2925,21 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     lsv_nor <- fixed(4.17e-7); label("Lymphatic filtration coefficient of normal tissue L_l S_l/V (1/(Pa*s))") # Table 4 L_l S_l/V normal = 4.17 x 10^-7 1/(Pa s); tumour = 0
     khyd_tum <- fixed(3.1e-14); label("Interstitial hydraulic conductivity of tumour k (m^2/(Pa*s))") # Table 4 k tumour = 3.10 x 10^-14 m^2/(Pa s)
     khyd_nor <- fixed(6.4e-15); label("Interstitial hydraulic conductivity of normal tissue k (m^2/(Pa*s))") # Table 4 k normal = 6.40 x 10^-15 m^2/(Pa s)
-    pv <- fixed(2080); label("Microvascular blood pressure P_v (Pa)") # Table 4 P_v = 2080 Pa (tumour and normal)
+    pressure_microvascular <- fixed(2080); label("Microvascular blood pressure P_v (Pa)") # Table 4 P_v = 2080 Pa (tumour and normal)
     oncotic_pressure_plasma <- fixed(2666); label("Plasma osmotic pressure pi_v (Pa)") # Table 4 pi_v = 2666 Pa (tumour and normal)
     oncotic_pressure_interstitium_tumor <- fixed(2000); label("Interstitial osmotic pressure in tumour pi_i (Pa)") # Table 4 pi_i tumour = 2000 Pa
     oncotic_pressure_interstitium_normal <- fixed(1333); label("Interstitial osmotic pressure in normal tissue pi_i (Pa)") # Table 4 pi_i normal = 1333 Pa
     reflection_vascular_tumor <- fixed(0.82); label("Osmotic reflection coefficient in tumour sigma (fraction)") # Table 4 sigma tumour = 0.82
     reflection_vascular_normal <- fixed(0.91); label("Osmotic reflection coefficient in normal tissue sigma (fraction)") # Table 4 sigma normal = 0.91
-    plym <- fixed(0); label("Intra-lymphatic hydrostatic pressure P_l (Pa)") # Table 4 P_l = 0 Pa
-    pinf <- fixed(0); label("Interstitial fluid pressure at the outer normal-tissue boundary P_inf (Pa)") # Eq. 28; value not printed, set to 0 Pa (= P_l); reproduces the Figure 3 mean pressures
+    pressure_lymphatic <- fixed(0); label("Intra-lymphatic hydrostatic pressure P_l (Pa)") # Table 4 P_l = 0 Pa
+    pressure_interstitial_boundary <- fixed(0); label("Interstitial fluid pressure at the outer normal-tissue boundary P_inf (Pa)") # Eq. 28; value not printed, set to 0 Pa (= P_l); reproduces the Figure 3 mean pressures
 
     # Tumour cells (Table 2)
     vmax_cell <- fixed(4.67e-3); label("Maximum transmembrane transport rate V_max (ng/(s*10^5 cells))") # Table 2 V_max = 4.67 x 10^-3 ng/(s 10^5 cells)
     ke_cell <- fixed(2.19e-4); label("Extracellular half-saturation constant of influx k_e (kg/m^3)") # Table 2 k_e = 2.19 x 10^-4 kg/m3
     kc_cell <- fixed(1.37); label("Intracellular half-saturation constant of efflux k_c (ng/10^5 cells)") # Table 2 k_c = 1.37 ng/10^5 cells
-    phie <- fixed(0.4); label("Extracellular volume fraction phi_e (fraction)") # Table 2 phi_e = 0.4
-    dc0 <- fixed(1e10); label("Initial tumour-cell density D_c0 (10^5 cells/m^3)") # Table 2 D_c0 = 1 x 10^10 10^5 cells/m3
+    f_volume_extracellular <- fixed(0.4); label("Extracellular volume fraction phi_e (fraction)") # Table 2 phi_e = 0.4
+    rbase_tumor_cell_density <- fixed(1e10); label("Initial tumour-cell density D_c0 (10^5 cells/m^3)") # Table 2 D_c0 = 1 x 10^10 10^5 cells/m3
     kgrow <- fixed(5.78e-6); label("Tumour-cell natural growth rate constant k_gr (1/s)") # Table 2 k_gr = 5.78 x 10^-6 1/s
     kdeath <- fixed(2.78e-6); label("Tumour-cell natural death rate constant k_dr (1/s)") # Table 2 k_dr = 2.78 x 10^-6 1/s
     kcrowd <- fixed(3e-16); label("Tumour-cell density saturation constant k_m (m^3/(s*10^5 cells))") # Table 2 k_m = 3 x 10^-16 m3/(s 10^5 cells)
@@ -2964,15 +2963,15 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     # Geometry (m): implant radius 1.5 mm, tumour radius 10 mm, normal rim 5 mm
     rtum <-        0.01
     rnor <-       0.015
-    rin <- fabl * rtum
+    rin <- f_radius_ablated * rtum
     if (rin <      0.0015) rin <-      0.0015
 
     # Steady-state interstitial fluid pressure (Eq. 1-7, 23-28), closed form
     # of the spherically symmetric problem: u = r (P - Pe) obeys u'' = alpha^2 u.
-    pe_tum <- pv - reflection_vascular_tumor * (oncotic_pressure_plasma - oncotic_pressure_interstitium_tumor)
+    pe_tum <- pressure_microvascular - reflection_vascular_tumor * (oncotic_pressure_plasma - oncotic_pressure_interstitium_tumor)
     lvs_tum <- lhydraulic_conductivity_tumor * sv_tum
     lvs_nor <- lp_nor * sv_nor
-    pe_nor <- (lvs_nor * (pv - reflection_vascular_normal * (oncotic_pressure_plasma - oncotic_pressure_interstitium_normal)) + lsv_nor * plym) / (lvs_nor + lsv_nor)
+    pe_nor <- (lvs_nor * (pressure_microvascular - reflection_vascular_normal * (oncotic_pressure_plasma - oncotic_pressure_interstitium_normal)) + lsv_nor * pressure_lymphatic) / (lvs_nor + lsv_nor)
     alp <- sqrt(lvs_tum / khyd_tum)
     bet <- sqrt((lvs_nor + lsv_nor) / khyd_nor)
     ea <- exp(-alp * (rtum - rin))
@@ -2980,7 +2979,7 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     gg <- ea * (alp * rin - 1) / (alp * rin + 1)
     m1 <- 1 + gg * ea
     m2 <- alp * (1 - gg * ea)
-    c0 <- rnor * (pinf - pe_nor)
+    c0 <- rnor * (pressure_interstitial_boundary - pe_nor)
     n1 <- c0 * eb
     n2 <- 1 - eb^2
     n3 <- bet * c0 * eb
@@ -2997,7 +2996,7 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     g_tumor_bound <- p_tumor_bound * sv_tum
     g_normal_unbound <- p_normal_unbound * sv_nor
     g_normal_bound <- p_normal_bound * sv_nor
-    kecell <- ke_cell * phie
+    kecell <- ke_cell * f_volume_extracellular
 
     # Shell region indicators (ablated / viable tumour) and pressures
     abl1 <- 1 - (rin <   0.0015499)
@@ -5126,210 +5125,210 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     d/dt(slab102_bound) <- 3600 * ((jb101 - jb102) / 4.975041667e-09 - (kunbind_alb * slab102_bound - kbind_alb * slab102_unbound) - via102 * g_tumor_bound * slab102_bound)
     d/dt(intracell_slab102) <- 3600 * via102 * (zin102 - zef102)
     d/dt(tumor_slab102) <- 3600 * via102 * ((kgrow - kdeath) * tumor_slab102 - kkill * intracell_slab102 / (intracell_slab102 + ec50) * tumor_slab102 - kcrowd * tumor_slab102^2)
-    phl103 <- lsv_nor * (prs103 - plym)
+    phl103 <- lsv_nor * (prs103 - pressure_lymphatic)
     d/dt(slab103_unbound) <- 3600 * ((jf102 - jf103) / 5.025041667e-09 + (kunbind_alb * slab103_bound - kbind_alb * slab103_unbound) - (g_normal_unbound + phl103) * slab103_unbound)
     d/dt(slab103_bound) <- 3600 * ((jb102 - jb103) / 5.025041667e-09 - (kunbind_alb * slab103_bound - kbind_alb * slab103_unbound) - (g_normal_bound + phl103) * slab103_bound)
-    phl104 <- lsv_nor * (prs104 - plym)
+    phl104 <- lsv_nor * (prs104 - pressure_lymphatic)
     d/dt(slab104_unbound) <- 3600 * ((jf103 - jf104) / 5.075291667e-09 + (kunbind_alb * slab104_bound - kbind_alb * slab104_unbound) - (g_normal_unbound + phl104) * slab104_unbound)
     d/dt(slab104_bound) <- 3600 * ((jb103 - jb104) / 5.075291667e-09 - (kunbind_alb * slab104_bound - kbind_alb * slab104_unbound) - (g_normal_bound + phl104) * slab104_bound)
-    phl105 <- lsv_nor * (prs105 - plym)
+    phl105 <- lsv_nor * (prs105 - pressure_lymphatic)
     d/dt(slab105_unbound) <- 3600 * ((jf104 - jf105) / 5.125791667e-09 + (kunbind_alb * slab105_bound - kbind_alb * slab105_unbound) - (g_normal_unbound + phl105) * slab105_unbound)
     d/dt(slab105_bound) <- 3600 * ((jb104 - jb105) / 5.125791667e-09 - (kunbind_alb * slab105_bound - kbind_alb * slab105_unbound) - (g_normal_bound + phl105) * slab105_bound)
-    phl106 <- lsv_nor * (prs106 - plym)
+    phl106 <- lsv_nor * (prs106 - pressure_lymphatic)
     d/dt(slab106_unbound) <- 3600 * ((jf105 - jf106) / 5.176541667e-09 + (kunbind_alb * slab106_bound - kbind_alb * slab106_unbound) - (g_normal_unbound + phl106) * slab106_unbound)
     d/dt(slab106_bound) <- 3600 * ((jb105 - jb106) / 5.176541667e-09 - (kunbind_alb * slab106_bound - kbind_alb * slab106_unbound) - (g_normal_bound + phl106) * slab106_bound)
-    phl107 <- lsv_nor * (prs107 - plym)
+    phl107 <- lsv_nor * (prs107 - pressure_lymphatic)
     d/dt(slab107_unbound) <- 3600 * ((jf106 - jf107) / 5.227541667e-09 + (kunbind_alb * slab107_bound - kbind_alb * slab107_unbound) - (g_normal_unbound + phl107) * slab107_unbound)
     d/dt(slab107_bound) <- 3600 * ((jb106 - jb107) / 5.227541667e-09 - (kunbind_alb * slab107_bound - kbind_alb * slab107_unbound) - (g_normal_bound + phl107) * slab107_bound)
-    phl108 <- lsv_nor * (prs108 - plym)
+    phl108 <- lsv_nor * (prs108 - pressure_lymphatic)
     d/dt(slab108_unbound) <- 3600 * ((jf107 - jf108) / 5.278791667e-09 + (kunbind_alb * slab108_bound - kbind_alb * slab108_unbound) - (g_normal_unbound + phl108) * slab108_unbound)
     d/dt(slab108_bound) <- 3600 * ((jb107 - jb108) / 5.278791667e-09 - (kunbind_alb * slab108_bound - kbind_alb * slab108_unbound) - (g_normal_bound + phl108) * slab108_bound)
-    phl109 <- lsv_nor * (prs109 - plym)
+    phl109 <- lsv_nor * (prs109 - pressure_lymphatic)
     d/dt(slab109_unbound) <- 3600 * ((jf108 - jf109) / 5.330291667e-09 + (kunbind_alb * slab109_bound - kbind_alb * slab109_unbound) - (g_normal_unbound + phl109) * slab109_unbound)
     d/dt(slab109_bound) <- 3600 * ((jb108 - jb109) / 5.330291667e-09 - (kunbind_alb * slab109_bound - kbind_alb * slab109_unbound) - (g_normal_bound + phl109) * slab109_bound)
-    phl110 <- lsv_nor * (prs110 - plym)
+    phl110 <- lsv_nor * (prs110 - pressure_lymphatic)
     d/dt(slab110_unbound) <- 3600 * ((jf109 - jf110) / 5.382041667e-09 + (kunbind_alb * slab110_bound - kbind_alb * slab110_unbound) - (g_normal_unbound + phl110) * slab110_unbound)
     d/dt(slab110_bound) <- 3600 * ((jb109 - jb110) / 5.382041667e-09 - (kunbind_alb * slab110_bound - kbind_alb * slab110_unbound) - (g_normal_bound + phl110) * slab110_bound)
-    phl111 <- lsv_nor * (prs111 - plym)
+    phl111 <- lsv_nor * (prs111 - pressure_lymphatic)
     d/dt(slab111_unbound) <- 3600 * ((jf110 - jf111) / 5.434041667e-09 + (kunbind_alb * slab111_bound - kbind_alb * slab111_unbound) - (g_normal_unbound + phl111) * slab111_unbound)
     d/dt(slab111_bound) <- 3600 * ((jb110 - jb111) / 5.434041667e-09 - (kunbind_alb * slab111_bound - kbind_alb * slab111_unbound) - (g_normal_bound + phl111) * slab111_bound)
-    phl112 <- lsv_nor * (prs112 - plym)
+    phl112 <- lsv_nor * (prs112 - pressure_lymphatic)
     d/dt(slab112_unbound) <- 3600 * ((jf111 - jf112) / 5.486291667e-09 + (kunbind_alb * slab112_bound - kbind_alb * slab112_unbound) - (g_normal_unbound + phl112) * slab112_unbound)
     d/dt(slab112_bound) <- 3600 * ((jb111 - jb112) / 5.486291667e-09 - (kunbind_alb * slab112_bound - kbind_alb * slab112_unbound) - (g_normal_bound + phl112) * slab112_bound)
-    phl113 <- lsv_nor * (prs113 - plym)
+    phl113 <- lsv_nor * (prs113 - pressure_lymphatic)
     d/dt(slab113_unbound) <- 3600 * ((jf112 - jf113) / 1.113033333e-08 + (kunbind_alb * slab113_bound - kbind_alb * slab113_unbound) - (g_normal_unbound + phl113) * slab113_unbound)
     d/dt(slab113_bound) <- 3600 * ((jb112 - jb113) / 1.113033333e-08 - (kunbind_alb * slab113_bound - kbind_alb * slab113_unbound) - (g_normal_bound + phl113) * slab113_bound)
-    phl114 <- lsv_nor * (prs114 - plym)
+    phl114 <- lsv_nor * (prs114 - pressure_lymphatic)
     d/dt(slab114_unbound) <- 3600 * ((jf113 - jf114) / 1.134233333e-08 + (kunbind_alb * slab114_bound - kbind_alb * slab114_unbound) - (g_normal_unbound + phl114) * slab114_unbound)
     d/dt(slab114_bound) <- 3600 * ((jb113 - jb114) / 1.134233333e-08 - (kunbind_alb * slab114_bound - kbind_alb * slab114_unbound) - (g_normal_bound + phl114) * slab114_bound)
-    phl115 <- lsv_nor * (prs115 - plym)
+    phl115 <- lsv_nor * (prs115 - pressure_lymphatic)
     d/dt(slab115_unbound) <- 3600 * ((jf114 - jf115) / 1.155633333e-08 + (kunbind_alb * slab115_bound - kbind_alb * slab115_unbound) - (g_normal_unbound + phl115) * slab115_unbound)
     d/dt(slab115_bound) <- 3600 * ((jb114 - jb115) / 1.155633333e-08 - (kunbind_alb * slab115_bound - kbind_alb * slab115_unbound) - (g_normal_bound + phl115) * slab115_bound)
-    phl116 <- lsv_nor * (prs116 - plym)
+    phl116 <- lsv_nor * (prs116 - pressure_lymphatic)
     d/dt(slab116_unbound) <- 3600 * ((jf115 - jf116) / 1.177233333e-08 + (kunbind_alb * slab116_bound - kbind_alb * slab116_unbound) - (g_normal_unbound + phl116) * slab116_unbound)
     d/dt(slab116_bound) <- 3600 * ((jb115 - jb116) / 1.177233333e-08 - (kunbind_alb * slab116_bound - kbind_alb * slab116_unbound) - (g_normal_bound + phl116) * slab116_bound)
-    phl117 <- lsv_nor * (prs117 - plym)
+    phl117 <- lsv_nor * (prs117 - pressure_lymphatic)
     d/dt(slab117_unbound) <- 3600 * ((jf116 - jf117) / 1.199033333e-08 + (kunbind_alb * slab117_bound - kbind_alb * slab117_unbound) - (g_normal_unbound + phl117) * slab117_unbound)
     d/dt(slab117_bound) <- 3600 * ((jb116 - jb117) / 1.199033333e-08 - (kunbind_alb * slab117_bound - kbind_alb * slab117_unbound) - (g_normal_bound + phl117) * slab117_bound)
-    phl118 <- lsv_nor * (prs118 - plym)
+    phl118 <- lsv_nor * (prs118 - pressure_lymphatic)
     d/dt(slab118_unbound) <- 3600 * ((jf117 - jf118) / 1.221033333e-08 + (kunbind_alb * slab118_bound - kbind_alb * slab118_unbound) - (g_normal_unbound + phl118) * slab118_unbound)
     d/dt(slab118_bound) <- 3600 * ((jb117 - jb118) / 1.221033333e-08 - (kunbind_alb * slab118_bound - kbind_alb * slab118_unbound) - (g_normal_bound + phl118) * slab118_bound)
-    phl119 <- lsv_nor * (prs119 - plym)
+    phl119 <- lsv_nor * (prs119 - pressure_lymphatic)
     d/dt(slab119_unbound) <- 3600 * ((jf118 - jf119) / 1.243233333e-08 + (kunbind_alb * slab119_bound - kbind_alb * slab119_unbound) - (g_normal_unbound + phl119) * slab119_unbound)
     d/dt(slab119_bound) <- 3600 * ((jb118 - jb119) / 1.243233333e-08 - (kunbind_alb * slab119_bound - kbind_alb * slab119_unbound) - (g_normal_bound + phl119) * slab119_bound)
-    phl120 <- lsv_nor * (prs120 - plym)
+    phl120 <- lsv_nor * (prs120 - pressure_lymphatic)
     d/dt(slab120_unbound) <- 3600 * ((jf119 - jf120) / 1.265633333e-08 + (kunbind_alb * slab120_bound - kbind_alb * slab120_unbound) - (g_normal_unbound + phl120) * slab120_unbound)
     d/dt(slab120_bound) <- 3600 * ((jb119 - jb120) / 1.265633333e-08 - (kunbind_alb * slab120_bound - kbind_alb * slab120_unbound) - (g_normal_bound + phl120) * slab120_bound)
-    phl121 <- lsv_nor * (prs121 - plym)
+    phl121 <- lsv_nor * (prs121 - pressure_lymphatic)
     d/dt(slab121_unbound) <- 3600 * ((jf120 - jf121) / 1.288233333e-08 + (kunbind_alb * slab121_bound - kbind_alb * slab121_unbound) - (g_normal_unbound + phl121) * slab121_unbound)
     d/dt(slab121_bound) <- 3600 * ((jb120 - jb121) / 1.288233333e-08 - (kunbind_alb * slab121_bound - kbind_alb * slab121_unbound) - (g_normal_bound + phl121) * slab121_bound)
-    phl122 <- lsv_nor * (prs122 - plym)
+    phl122 <- lsv_nor * (prs122 - pressure_lymphatic)
     d/dt(slab122_unbound) <- 3600 * ((jf121 - jf122) / 1.311033333e-08 + (kunbind_alb * slab122_bound - kbind_alb * slab122_unbound) - (g_normal_unbound + phl122) * slab122_unbound)
     d/dt(slab122_bound) <- 3600 * ((jb121 - jb122) / 1.311033333e-08 - (kunbind_alb * slab122_bound - kbind_alb * slab122_unbound) - (g_normal_bound + phl122) * slab122_bound)
-    phl123 <- lsv_nor * (prs123 - plym)
+    phl123 <- lsv_nor * (prs123 - pressure_lymphatic)
     d/dt(slab123_unbound) <- 3600 * ((jf122 - jf123) / 3.378645833e-08 + (kunbind_alb * slab123_bound - kbind_alb * slab123_unbound) - (g_normal_unbound + phl123) * slab123_unbound)
     d/dt(slab123_bound) <- 3600 * ((jb122 - jb123) / 3.378645833e-08 - (kunbind_alb * slab123_bound - kbind_alb * slab123_unbound) - (g_normal_bound + phl123) * slab123_bound)
-    phl124 <- lsv_nor * (prs124 - plym)
+    phl124 <- lsv_nor * (prs124 - pressure_lymphatic)
     d/dt(slab124_unbound) <- 3600 * ((jf123 - jf124) / 3.525520833e-08 + (kunbind_alb * slab124_bound - kbind_alb * slab124_unbound) - (g_normal_unbound + phl124) * slab124_unbound)
     d/dt(slab124_bound) <- 3600 * ((jb123 - jb124) / 3.525520833e-08 - (kunbind_alb * slab124_bound - kbind_alb * slab124_unbound) - (g_normal_bound + phl124) * slab124_bound)
-    phl125 <- lsv_nor * (prs125 - plym)
+    phl125 <- lsv_nor * (prs125 - pressure_lymphatic)
     d/dt(slab125_unbound) <- 3600 * ((jf124 - jf125) / 3.675520833e-08 + (kunbind_alb * slab125_bound - kbind_alb * slab125_unbound) - (g_normal_unbound + phl125) * slab125_unbound)
     d/dt(slab125_bound) <- 3600 * ((jb124 - jb125) / 3.675520833e-08 - (kunbind_alb * slab125_bound - kbind_alb * slab125_unbound) - (g_normal_bound + phl125) * slab125_bound)
-    phl126 <- lsv_nor * (prs126 - plym)
+    phl126 <- lsv_nor * (prs126 - pressure_lymphatic)
     d/dt(slab126_unbound) <- 3600 * ((jf125 - jf126) / 3.828645833e-08 + (kunbind_alb * slab126_bound - kbind_alb * slab126_unbound) - (g_normal_unbound + phl126) * slab126_unbound)
     d/dt(slab126_bound) <- 3600 * ((jb125 - jb126) / 3.828645833e-08 - (kunbind_alb * slab126_bound - kbind_alb * slab126_unbound) - (g_normal_bound + phl126) * slab126_bound)
-    phl127 <- lsv_nor * (prs127 - plym)
+    phl127 <- lsv_nor * (prs127 - pressure_lymphatic)
     d/dt(slab127_unbound) <- 3600 * ((jf126 - jf127) / 3.984895833e-08 + (kunbind_alb * slab127_bound - kbind_alb * slab127_unbound) - (g_normal_unbound + phl127) * slab127_unbound)
     d/dt(slab127_bound) <- 3600 * ((jb126 - jb127) / 3.984895833e-08 - (kunbind_alb * slab127_bound - kbind_alb * slab127_unbound) - (g_normal_bound + phl127) * slab127_bound)
-    phl128 <- lsv_nor * (prs128 - plym)
+    phl128 <- lsv_nor * (prs128 - pressure_lymphatic)
     d/dt(slab128_unbound) <- 3600 * ((jf127 - jf128) / 4.144270833e-08 + (kunbind_alb * slab128_bound - kbind_alb * slab128_unbound) - (g_normal_unbound + phl128) * slab128_unbound)
     d/dt(slab128_bound) <- 3600 * ((jb127 - jb128) / 4.144270833e-08 - (kunbind_alb * slab128_bound - kbind_alb * slab128_unbound) - (g_normal_bound + phl128) * slab128_bound)
-    phl129 <- lsv_nor * (prs129 - plym)
+    phl129 <- lsv_nor * (prs129 - pressure_lymphatic)
     d/dt(slab129_unbound) <- 3600 * ((jf128 - jf129) / 4.306770833e-08 + (kunbind_alb * slab129_bound - kbind_alb * slab129_unbound) - (g_normal_unbound + phl129) * slab129_unbound)
     d/dt(slab129_bound) <- 3600 * ((jb128 - jb129) / 4.306770833e-08 - (kunbind_alb * slab129_bound - kbind_alb * slab129_unbound) - (g_normal_bound + phl129) * slab129_bound)
-    phl130 <- lsv_nor * (prs130 - plym)
+    phl130 <- lsv_nor * (prs130 - pressure_lymphatic)
     d/dt(slab130_unbound) <- 3600 * ((jf129 - jf130) / 4.472395833e-08 + (kunbind_alb * slab130_bound - kbind_alb * slab130_unbound) - (g_normal_unbound + phl130) * slab130_unbound)
     d/dt(slab130_bound) <- 3600 * ((jb129 - jb130) / 4.472395833e-08 - (kunbind_alb * slab130_bound - kbind_alb * slab130_unbound) - (g_normal_bound + phl130) * slab130_bound)
-    phl131 <- lsv_nor * (prs131 - plym)
+    phl131 <- lsv_nor * (prs131 - pressure_lymphatic)
     d/dt(slab131_unbound) <- 3600 * ((jf130 - jf131) / 9.454166667e-08 + (kunbind_alb * slab131_bound - kbind_alb * slab131_unbound) - (g_normal_unbound + phl131) * slab131_unbound)
     d/dt(slab131_bound) <- 3600 * ((jb130 - jb131) / 9.454166667e-08 - (kunbind_alb * slab131_bound - kbind_alb * slab131_unbound) - (g_normal_bound + phl131) * slab131_bound)
-    phl132 <- lsv_nor * (prs132 - plym)
+    phl132 <- lsv_nor * (prs132 - pressure_lymphatic)
     d/dt(slab132_unbound) <- 3600 * ((jf131 - jf132) / 1.015416667e-07 + (kunbind_alb * slab132_bound - kbind_alb * slab132_unbound) - (g_normal_unbound + phl132) * slab132_unbound)
     d/dt(slab132_bound) <- 3600 * ((jb131 - jb132) / 1.015416667e-07 - (kunbind_alb * slab132_bound - kbind_alb * slab132_unbound) - (g_normal_bound + phl132) * slab132_bound)
-    phl133 <- lsv_nor * (prs133 - plym)
+    phl133 <- lsv_nor * (prs133 - pressure_lymphatic)
     d/dt(slab133_unbound) <- 3600 * ((jf132 - 0) / 1.087916667e-07 + (kunbind_alb * slab133_bound - kbind_alb * slab133_unbound) - (g_normal_unbound + phl133) * slab133_unbound)
     d/dt(slab133_bound) <- 3600 * ((jb132 - 0) / 1.087916667e-07 - (kunbind_alb * slab133_bound - kbind_alb * slab133_unbound) - (g_normal_bound + phl133) * slab133_bound)
 
     # Initial tumour cell density: viable (non-ablated) tumour shells only
-    tumor_slab1(0) <- via1 * dc0
-    tumor_slab2(0) <- via2 * dc0
-    tumor_slab3(0) <- via3 * dc0
-    tumor_slab4(0) <- via4 * dc0
-    tumor_slab5(0) <- via5 * dc0
-    tumor_slab6(0) <- via6 * dc0
-    tumor_slab7(0) <- via7 * dc0
-    tumor_slab8(0) <- via8 * dc0
-    tumor_slab9(0) <- via9 * dc0
-    tumor_slab10(0) <- via10 * dc0
-    tumor_slab11(0) <- via11 * dc0
-    tumor_slab12(0) <- via12 * dc0
-    tumor_slab13(0) <- via13 * dc0
-    tumor_slab14(0) <- via14 * dc0
-    tumor_slab15(0) <- via15 * dc0
-    tumor_slab16(0) <- via16 * dc0
-    tumor_slab17(0) <- via17 * dc0
-    tumor_slab18(0) <- via18 * dc0
-    tumor_slab19(0) <- via19 * dc0
-    tumor_slab20(0) <- via20 * dc0
-    tumor_slab21(0) <- via21 * dc0
-    tumor_slab22(0) <- via22 * dc0
-    tumor_slab23(0) <- via23 * dc0
-    tumor_slab24(0) <- via24 * dc0
-    tumor_slab25(0) <- via25 * dc0
-    tumor_slab26(0) <- via26 * dc0
-    tumor_slab27(0) <- via27 * dc0
-    tumor_slab28(0) <- via28 * dc0
-    tumor_slab29(0) <- via29 * dc0
-    tumor_slab30(0) <- via30 * dc0
-    tumor_slab31(0) <- via31 * dc0
-    tumor_slab32(0) <- via32 * dc0
-    tumor_slab33(0) <- via33 * dc0
-    tumor_slab34(0) <- via34 * dc0
-    tumor_slab35(0) <- via35 * dc0
-    tumor_slab36(0) <- via36 * dc0
-    tumor_slab37(0) <- via37 * dc0
-    tumor_slab38(0) <- via38 * dc0
-    tumor_slab39(0) <- via39 * dc0
-    tumor_slab40(0) <- via40 * dc0
-    tumor_slab41(0) <- via41 * dc0
-    tumor_slab42(0) <- via42 * dc0
-    tumor_slab43(0) <- via43 * dc0
-    tumor_slab44(0) <- via44 * dc0
-    tumor_slab45(0) <- via45 * dc0
-    tumor_slab46(0) <- via46 * dc0
-    tumor_slab47(0) <- via47 * dc0
-    tumor_slab48(0) <- via48 * dc0
-    tumor_slab49(0) <- via49 * dc0
-    tumor_slab50(0) <- via50 * dc0
-    tumor_slab51(0) <- via51 * dc0
-    tumor_slab52(0) <- via52 * dc0
-    tumor_slab53(0) <- via53 * dc0
-    tumor_slab54(0) <- via54 * dc0
-    tumor_slab55(0) <- via55 * dc0
-    tumor_slab56(0) <- via56 * dc0
-    tumor_slab57(0) <- via57 * dc0
-    tumor_slab58(0) <- via58 * dc0
-    tumor_slab59(0) <- via59 * dc0
-    tumor_slab60(0) <- via60 * dc0
-    tumor_slab61(0) <- via61 * dc0
-    tumor_slab62(0) <- via62 * dc0
-    tumor_slab63(0) <- via63 * dc0
-    tumor_slab64(0) <- via64 * dc0
-    tumor_slab65(0) <- via65 * dc0
-    tumor_slab66(0) <- via66 * dc0
-    tumor_slab67(0) <- via67 * dc0
-    tumor_slab68(0) <- via68 * dc0
-    tumor_slab69(0) <- via69 * dc0
-    tumor_slab70(0) <- via70 * dc0
-    tumor_slab71(0) <- via71 * dc0
-    tumor_slab72(0) <- via72 * dc0
-    tumor_slab73(0) <- via73 * dc0
-    tumor_slab74(0) <- via74 * dc0
-    tumor_slab75(0) <- via75 * dc0
-    tumor_slab76(0) <- via76 * dc0
-    tumor_slab77(0) <- via77 * dc0
-    tumor_slab78(0) <- via78 * dc0
-    tumor_slab79(0) <- via79 * dc0
-    tumor_slab80(0) <- via80 * dc0
-    tumor_slab81(0) <- via81 * dc0
-    tumor_slab82(0) <- via82 * dc0
-    tumor_slab83(0) <- via83 * dc0
-    tumor_slab84(0) <- via84 * dc0
-    tumor_slab85(0) <- via85 * dc0
-    tumor_slab86(0) <- via86 * dc0
-    tumor_slab87(0) <- via87 * dc0
-    tumor_slab88(0) <- via88 * dc0
-    tumor_slab89(0) <- via89 * dc0
-    tumor_slab90(0) <- via90 * dc0
-    tumor_slab91(0) <- via91 * dc0
-    tumor_slab92(0) <- via92 * dc0
-    tumor_slab93(0) <- via93 * dc0
-    tumor_slab94(0) <- via94 * dc0
-    tumor_slab95(0) <- via95 * dc0
-    tumor_slab96(0) <- via96 * dc0
-    tumor_slab97(0) <- via97 * dc0
-    tumor_slab98(0) <- via98 * dc0
-    tumor_slab99(0) <- via99 * dc0
-    tumor_slab100(0) <- via100 * dc0
-    tumor_slab101(0) <- via101 * dc0
-    tumor_slab102(0) <- via102 * dc0
+    tumor_slab1(0) <- via1 * rbase_tumor_cell_density
+    tumor_slab2(0) <- via2 * rbase_tumor_cell_density
+    tumor_slab3(0) <- via3 * rbase_tumor_cell_density
+    tumor_slab4(0) <- via4 * rbase_tumor_cell_density
+    tumor_slab5(0) <- via5 * rbase_tumor_cell_density
+    tumor_slab6(0) <- via6 * rbase_tumor_cell_density
+    tumor_slab7(0) <- via7 * rbase_tumor_cell_density
+    tumor_slab8(0) <- via8 * rbase_tumor_cell_density
+    tumor_slab9(0) <- via9 * rbase_tumor_cell_density
+    tumor_slab10(0) <- via10 * rbase_tumor_cell_density
+    tumor_slab11(0) <- via11 * rbase_tumor_cell_density
+    tumor_slab12(0) <- via12 * rbase_tumor_cell_density
+    tumor_slab13(0) <- via13 * rbase_tumor_cell_density
+    tumor_slab14(0) <- via14 * rbase_tumor_cell_density
+    tumor_slab15(0) <- via15 * rbase_tumor_cell_density
+    tumor_slab16(0) <- via16 * rbase_tumor_cell_density
+    tumor_slab17(0) <- via17 * rbase_tumor_cell_density
+    tumor_slab18(0) <- via18 * rbase_tumor_cell_density
+    tumor_slab19(0) <- via19 * rbase_tumor_cell_density
+    tumor_slab20(0) <- via20 * rbase_tumor_cell_density
+    tumor_slab21(0) <- via21 * rbase_tumor_cell_density
+    tumor_slab22(0) <- via22 * rbase_tumor_cell_density
+    tumor_slab23(0) <- via23 * rbase_tumor_cell_density
+    tumor_slab24(0) <- via24 * rbase_tumor_cell_density
+    tumor_slab25(0) <- via25 * rbase_tumor_cell_density
+    tumor_slab26(0) <- via26 * rbase_tumor_cell_density
+    tumor_slab27(0) <- via27 * rbase_tumor_cell_density
+    tumor_slab28(0) <- via28 * rbase_tumor_cell_density
+    tumor_slab29(0) <- via29 * rbase_tumor_cell_density
+    tumor_slab30(0) <- via30 * rbase_tumor_cell_density
+    tumor_slab31(0) <- via31 * rbase_tumor_cell_density
+    tumor_slab32(0) <- via32 * rbase_tumor_cell_density
+    tumor_slab33(0) <- via33 * rbase_tumor_cell_density
+    tumor_slab34(0) <- via34 * rbase_tumor_cell_density
+    tumor_slab35(0) <- via35 * rbase_tumor_cell_density
+    tumor_slab36(0) <- via36 * rbase_tumor_cell_density
+    tumor_slab37(0) <- via37 * rbase_tumor_cell_density
+    tumor_slab38(0) <- via38 * rbase_tumor_cell_density
+    tumor_slab39(0) <- via39 * rbase_tumor_cell_density
+    tumor_slab40(0) <- via40 * rbase_tumor_cell_density
+    tumor_slab41(0) <- via41 * rbase_tumor_cell_density
+    tumor_slab42(0) <- via42 * rbase_tumor_cell_density
+    tumor_slab43(0) <- via43 * rbase_tumor_cell_density
+    tumor_slab44(0) <- via44 * rbase_tumor_cell_density
+    tumor_slab45(0) <- via45 * rbase_tumor_cell_density
+    tumor_slab46(0) <- via46 * rbase_tumor_cell_density
+    tumor_slab47(0) <- via47 * rbase_tumor_cell_density
+    tumor_slab48(0) <- via48 * rbase_tumor_cell_density
+    tumor_slab49(0) <- via49 * rbase_tumor_cell_density
+    tumor_slab50(0) <- via50 * rbase_tumor_cell_density
+    tumor_slab51(0) <- via51 * rbase_tumor_cell_density
+    tumor_slab52(0) <- via52 * rbase_tumor_cell_density
+    tumor_slab53(0) <- via53 * rbase_tumor_cell_density
+    tumor_slab54(0) <- via54 * rbase_tumor_cell_density
+    tumor_slab55(0) <- via55 * rbase_tumor_cell_density
+    tumor_slab56(0) <- via56 * rbase_tumor_cell_density
+    tumor_slab57(0) <- via57 * rbase_tumor_cell_density
+    tumor_slab58(0) <- via58 * rbase_tumor_cell_density
+    tumor_slab59(0) <- via59 * rbase_tumor_cell_density
+    tumor_slab60(0) <- via60 * rbase_tumor_cell_density
+    tumor_slab61(0) <- via61 * rbase_tumor_cell_density
+    tumor_slab62(0) <- via62 * rbase_tumor_cell_density
+    tumor_slab63(0) <- via63 * rbase_tumor_cell_density
+    tumor_slab64(0) <- via64 * rbase_tumor_cell_density
+    tumor_slab65(0) <- via65 * rbase_tumor_cell_density
+    tumor_slab66(0) <- via66 * rbase_tumor_cell_density
+    tumor_slab67(0) <- via67 * rbase_tumor_cell_density
+    tumor_slab68(0) <- via68 * rbase_tumor_cell_density
+    tumor_slab69(0) <- via69 * rbase_tumor_cell_density
+    tumor_slab70(0) <- via70 * rbase_tumor_cell_density
+    tumor_slab71(0) <- via71 * rbase_tumor_cell_density
+    tumor_slab72(0) <- via72 * rbase_tumor_cell_density
+    tumor_slab73(0) <- via73 * rbase_tumor_cell_density
+    tumor_slab74(0) <- via74 * rbase_tumor_cell_density
+    tumor_slab75(0) <- via75 * rbase_tumor_cell_density
+    tumor_slab76(0) <- via76 * rbase_tumor_cell_density
+    tumor_slab77(0) <- via77 * rbase_tumor_cell_density
+    tumor_slab78(0) <- via78 * rbase_tumor_cell_density
+    tumor_slab79(0) <- via79 * rbase_tumor_cell_density
+    tumor_slab80(0) <- via80 * rbase_tumor_cell_density
+    tumor_slab81(0) <- via81 * rbase_tumor_cell_density
+    tumor_slab82(0) <- via82 * rbase_tumor_cell_density
+    tumor_slab83(0) <- via83 * rbase_tumor_cell_density
+    tumor_slab84(0) <- via84 * rbase_tumor_cell_density
+    tumor_slab85(0) <- via85 * rbase_tumor_cell_density
+    tumor_slab86(0) <- via86 * rbase_tumor_cell_density
+    tumor_slab87(0) <- via87 * rbase_tumor_cell_density
+    tumor_slab88(0) <- via88 * rbase_tumor_cell_density
+    tumor_slab89(0) <- via89 * rbase_tumor_cell_density
+    tumor_slab90(0) <- via90 * rbase_tumor_cell_density
+    tumor_slab91(0) <- via91 * rbase_tumor_cell_density
+    tumor_slab92(0) <- via92 * rbase_tumor_cell_density
+    tumor_slab93(0) <- via93 * rbase_tumor_cell_density
+    tumor_slab94(0) <- via94 * rbase_tumor_cell_density
+    tumor_slab95(0) <- via95 * rbase_tumor_cell_density
+    tumor_slab96(0) <- via96 * rbase_tumor_cell_density
+    tumor_slab97(0) <- via97 * rbase_tumor_cell_density
+    tumor_slab98(0) <- via98 * rbase_tumor_cell_density
+    tumor_slab99(0) <- via99 * rbase_tumor_cell_density
+    tumor_slab100(0) <- via100 * rbase_tumor_cell_density
+    tumor_slab101(0) <- via101 * rbase_tumor_cell_density
+    tumor_slab102(0) <- via102 * rbase_tumor_cell_density
 
     # Outputs
     vrisk <- 1.162916667e-10 * via1 + 1.240416667e-10 * via2 + 1.320416667e-10 * via3 + 1.402916667e-10 * via4 + 1.487916667e-10 * via5 + 1.575416667e-10 * via6 + 1.665416667e-10 * via7 + 1.757916667e-10 * via8 + 1.852916667e-10 * via9 + 1.950416667e-10 * via10 + 2.050416667e-10 * via11 + 2.152916667e-10 * via12 + 2.257916667e-10 * via13 + 2.365416667e-10 * via14 + 2.475416667e-10 * via15 + 2.587916667e-10 * via16 + 2.702916667e-10 * via17 + 2.820416667e-10 * via18 + 2.940416667e-10 * via19 + 3.062916667e-10 * via20 + 6.503333333e-10 * via21 + 7.023333333e-10 * via22 + 7.563333333e-10 * via23 + 8.123333333e-10 * via24 + 8.703333333e-10 * via25 + 9.303333333e-10 * via26 + 9.923333333e-10 * via27 + 1.056333333e-09 * via28 + 1.122333333e-09 * via29 + 1.190333333e-09 * via30 + 3.286458333e-09 * via31 + 3.755208333e-09 * via32 + 4.255208333e-09 * via33 + 4.786458333e-09 * via34 + 5.348958333e-09 * via35 + 5.942708333e-09 * via36 + 6.567708333e-09 * via37 + 7.223958333e-09 * via38 + 7.911458333e-09 * via39 + 8.630208333e-09 * via40 + 9.380208333e-09 * via41 + 1.016145833e-08 * via42 + 4.290333333e-09 * via43 + 4.422333333e-09 * via44 + 4.556333333e-09 * via45 + 4.692333333e-09 * via46 + 4.830333333e-09 * via47 + 4.970333333e-09 * via48 + 5.112333333e-09 * via49 + 5.256333333e-09 * via50 + 5.402333333e-09 * via51 + 5.550333333e-09 * via52 + 2.831291667e-09 * via53 + 2.869041667e-09 * via54 + 2.907041667e-09 * via55 + 2.945291667e-09 * via56 + 2.983791667e-09 * via57 + 3.022541667e-09 * via58 + 3.061541667e-09 * via59 + 3.100791667e-09 * via60 + 3.140291667e-09 * via61 + 3.180041667e-09 * via62 + 3.220041667e-09 * via63 + 3.260291667e-09 * via64 + 3.300791667e-09 * via65 + 3.341541667e-09 * via66 + 3.382541667e-09 * via67 + 3.423791667e-09 * via68 + 3.465291667e-09 * via69 + 3.507041667e-09 * via70 + 3.549041667e-09 * via71 + 3.591291667e-09 * via72 + 3.633791667e-09 * via73 + 3.676541667e-09 * via74 + 3.719541667e-09 * via75 + 3.762791667e-09 * via76 + 3.806291667e-09 * via77 + 3.850041667e-09 * via78 + 3.894041667e-09 * via79 + 3.938291667e-09 * via80 + 3.982791667e-09 * via81 + 4.027541667e-09 * via82 + 4.072541667e-09 * via83 + 4.117791667e-09 * via84 + 4.163291667e-09 * via85 + 4.209041667e-09 * via86 + 4.255041667e-09 * via87 + 4.301291667e-09 * via88 + 4.347791667e-09 * via89 + 4.394541667e-09 * via90 + 4.441541667e-09 * via91 + 4.488791667e-09 * via92 + 4.536291667e-09 * via93 + 4.584041667e-09 * via94 + 4.632041667e-09 * via95 + 4.680291667e-09 * via96 + 4.728791667e-09 * via97 + 4.777541667e-09 * via98 + 4.826541667e-09 * via99 + 4.875791667e-09 * via100 + 4.925291667e-09 * via101 + 4.975041667e-09 * via102
     c_risk_unbound <- (1.162916667e-10 * via1 * slab1_unbound + 1.240416667e-10 * via2 * slab2_unbound + 1.320416667e-10 * via3 * slab3_unbound + 1.402916667e-10 * via4 * slab4_unbound + 1.487916667e-10 * via5 * slab5_unbound + 1.575416667e-10 * via6 * slab6_unbound + 1.665416667e-10 * via7 * slab7_unbound + 1.757916667e-10 * via8 * slab8_unbound + 1.852916667e-10 * via9 * slab9_unbound + 1.950416667e-10 * via10 * slab10_unbound + 2.050416667e-10 * via11 * slab11_unbound + 2.152916667e-10 * via12 * slab12_unbound + 2.257916667e-10 * via13 * slab13_unbound + 2.365416667e-10 * via14 * slab14_unbound + 2.475416667e-10 * via15 * slab15_unbound + 2.587916667e-10 * via16 * slab16_unbound + 2.702916667e-10 * via17 * slab17_unbound + 2.820416667e-10 * via18 * slab18_unbound + 2.940416667e-10 * via19 * slab19_unbound + 3.062916667e-10 * via20 * slab20_unbound + 6.503333333e-10 * via21 * slab21_unbound + 7.023333333e-10 * via22 * slab22_unbound + 7.563333333e-10 * via23 * slab23_unbound + 8.123333333e-10 * via24 * slab24_unbound + 8.703333333e-10 * via25 * slab25_unbound + 9.303333333e-10 * via26 * slab26_unbound + 9.923333333e-10 * via27 * slab27_unbound + 1.056333333e-09 * via28 * slab28_unbound + 1.122333333e-09 * via29 * slab29_unbound + 1.190333333e-09 * via30 * slab30_unbound + 3.286458333e-09 * via31 * slab31_unbound + 3.755208333e-09 * via32 * slab32_unbound + 4.255208333e-09 * via33 * slab33_unbound + 4.786458333e-09 * via34 * slab34_unbound + 5.348958333e-09 * via35 * slab35_unbound + 5.942708333e-09 * via36 * slab36_unbound + 6.567708333e-09 * via37 * slab37_unbound + 7.223958333e-09 * via38 * slab38_unbound + 7.911458333e-09 * via39 * slab39_unbound + 8.630208333e-09 * via40 * slab40_unbound + 9.380208333e-09 * via41 * slab41_unbound + 1.016145833e-08 * via42 * slab42_unbound + 4.290333333e-09 * via43 * slab43_unbound + 4.422333333e-09 * via44 * slab44_unbound + 4.556333333e-09 * via45 * slab45_unbound + 4.692333333e-09 * via46 * slab46_unbound + 4.830333333e-09 * via47 * slab47_unbound + 4.970333333e-09 * via48 * slab48_unbound + 5.112333333e-09 * via49 * slab49_unbound + 5.256333333e-09 * via50 * slab50_unbound + 5.402333333e-09 * via51 * slab51_unbound + 5.550333333e-09 * via52 * slab52_unbound + 2.831291667e-09 * via53 * slab53_unbound + 2.869041667e-09 * via54 * slab54_unbound + 2.907041667e-09 * via55 * slab55_unbound + 2.945291667e-09 * via56 * slab56_unbound + 2.983791667e-09 * via57 * slab57_unbound + 3.022541667e-09 * via58 * slab58_unbound + 3.061541667e-09 * via59 * slab59_unbound + 3.100791667e-09 * via60 * slab60_unbound + 3.140291667e-09 * via61 * slab61_unbound + 3.180041667e-09 * via62 * slab62_unbound + 3.220041667e-09 * via63 * slab63_unbound + 3.260291667e-09 * via64 * slab64_unbound + 3.300791667e-09 * via65 * slab65_unbound + 3.341541667e-09 * via66 * slab66_unbound + 3.382541667e-09 * via67 * slab67_unbound + 3.423791667e-09 * via68 * slab68_unbound + 3.465291667e-09 * via69 * slab69_unbound + 3.507041667e-09 * via70 * slab70_unbound + 3.549041667e-09 * via71 * slab71_unbound + 3.591291667e-09 * via72 * slab72_unbound + 3.633791667e-09 * via73 * slab73_unbound + 3.676541667e-09 * via74 * slab74_unbound + 3.719541667e-09 * via75 * slab75_unbound + 3.762791667e-09 * via76 * slab76_unbound + 3.806291667e-09 * via77 * slab77_unbound + 3.850041667e-09 * via78 * slab78_unbound + 3.894041667e-09 * via79 * slab79_unbound + 3.938291667e-09 * via80 * slab80_unbound + 3.982791667e-09 * via81 * slab81_unbound + 4.027541667e-09 * via82 * slab82_unbound + 4.072541667e-09 * via83 * slab83_unbound + 4.117791667e-09 * via84 * slab84_unbound + 4.163291667e-09 * via85 * slab85_unbound + 4.209041667e-09 * via86 * slab86_unbound + 4.255041667e-09 * via87 * slab87_unbound + 4.301291667e-09 * via88 * slab88_unbound + 4.347791667e-09 * via89 * slab89_unbound + 4.394541667e-09 * via90 * slab90_unbound + 4.441541667e-09 * via91 * slab91_unbound + 4.488791667e-09 * via92 * slab92_unbound + 4.536291667e-09 * via93 * slab93_unbound + 4.584041667e-09 * via94 * slab94_unbound + 4.632041667e-09 * via95 * slab95_unbound + 4.680291667e-09 * via96 * slab96_unbound + 4.728791667e-09 * via97 * slab97_unbound + 4.777541667e-09 * via98 * slab98_unbound + 4.826541667e-09 * via99 * slab99_unbound + 4.875791667e-09 * via100 * slab100_unbound + 4.925291667e-09 * via101 * slab101_unbound + 4.975041667e-09 * via102 * slab102_unbound) / vrisk
     c_risk_bound <- (1.162916667e-10 * via1 * slab1_bound + 1.240416667e-10 * via2 * slab2_bound + 1.320416667e-10 * via3 * slab3_bound + 1.402916667e-10 * via4 * slab4_bound + 1.487916667e-10 * via5 * slab5_bound + 1.575416667e-10 * via6 * slab6_bound + 1.665416667e-10 * via7 * slab7_bound + 1.757916667e-10 * via8 * slab8_bound + 1.852916667e-10 * via9 * slab9_bound + 1.950416667e-10 * via10 * slab10_bound + 2.050416667e-10 * via11 * slab11_bound + 2.152916667e-10 * via12 * slab12_bound + 2.257916667e-10 * via13 * slab13_bound + 2.365416667e-10 * via14 * slab14_bound + 2.475416667e-10 * via15 * slab15_bound + 2.587916667e-10 * via16 * slab16_bound + 2.702916667e-10 * via17 * slab17_bound + 2.820416667e-10 * via18 * slab18_bound + 2.940416667e-10 * via19 * slab19_bound + 3.062916667e-10 * via20 * slab20_bound + 6.503333333e-10 * via21 * slab21_bound + 7.023333333e-10 * via22 * slab22_bound + 7.563333333e-10 * via23 * slab23_bound + 8.123333333e-10 * via24 * slab24_bound + 8.703333333e-10 * via25 * slab25_bound + 9.303333333e-10 * via26 * slab26_bound + 9.923333333e-10 * via27 * slab27_bound + 1.056333333e-09 * via28 * slab28_bound + 1.122333333e-09 * via29 * slab29_bound + 1.190333333e-09 * via30 * slab30_bound + 3.286458333e-09 * via31 * slab31_bound + 3.755208333e-09 * via32 * slab32_bound + 4.255208333e-09 * via33 * slab33_bound + 4.786458333e-09 * via34 * slab34_bound + 5.348958333e-09 * via35 * slab35_bound + 5.942708333e-09 * via36 * slab36_bound + 6.567708333e-09 * via37 * slab37_bound + 7.223958333e-09 * via38 * slab38_bound + 7.911458333e-09 * via39 * slab39_bound + 8.630208333e-09 * via40 * slab40_bound + 9.380208333e-09 * via41 * slab41_bound + 1.016145833e-08 * via42 * slab42_bound + 4.290333333e-09 * via43 * slab43_bound + 4.422333333e-09 * via44 * slab44_bound + 4.556333333e-09 * via45 * slab45_bound + 4.692333333e-09 * via46 * slab46_bound + 4.830333333e-09 * via47 * slab47_bound + 4.970333333e-09 * via48 * slab48_bound + 5.112333333e-09 * via49 * slab49_bound + 5.256333333e-09 * via50 * slab50_bound + 5.402333333e-09 * via51 * slab51_bound + 5.550333333e-09 * via52 * slab52_bound + 2.831291667e-09 * via53 * slab53_bound + 2.869041667e-09 * via54 * slab54_bound + 2.907041667e-09 * via55 * slab55_bound + 2.945291667e-09 * via56 * slab56_bound + 2.983791667e-09 * via57 * slab57_bound + 3.022541667e-09 * via58 * slab58_bound + 3.061541667e-09 * via59 * slab59_bound + 3.100791667e-09 * via60 * slab60_bound + 3.140291667e-09 * via61 * slab61_bound + 3.180041667e-09 * via62 * slab62_bound + 3.220041667e-09 * via63 * slab63_bound + 3.260291667e-09 * via64 * slab64_bound + 3.300791667e-09 * via65 * slab65_bound + 3.341541667e-09 * via66 * slab66_bound + 3.382541667e-09 * via67 * slab67_bound + 3.423791667e-09 * via68 * slab68_bound + 3.465291667e-09 * via69 * slab69_bound + 3.507041667e-09 * via70 * slab70_bound + 3.549041667e-09 * via71 * slab71_bound + 3.591291667e-09 * via72 * slab72_bound + 3.633791667e-09 * via73 * slab73_bound + 3.676541667e-09 * via74 * slab74_bound + 3.719541667e-09 * via75 * slab75_bound + 3.762791667e-09 * via76 * slab76_bound + 3.806291667e-09 * via77 * slab77_bound + 3.850041667e-09 * via78 * slab78_bound + 3.894041667e-09 * via79 * slab79_bound + 3.938291667e-09 * via80 * slab80_bound + 3.982791667e-09 * via81 * slab81_bound + 4.027541667e-09 * via82 * slab82_bound + 4.072541667e-09 * via83 * slab83_bound + 4.117791667e-09 * via84 * slab84_bound + 4.163291667e-09 * via85 * slab85_bound + 4.209041667e-09 * via86 * slab86_bound + 4.255041667e-09 * via87 * slab87_bound + 4.301291667e-09 * via88 * slab88_bound + 4.347791667e-09 * via89 * slab89_bound + 4.394541667e-09 * via90 * slab90_bound + 4.441541667e-09 * via91 * slab91_bound + 4.488791667e-09 * via92 * slab92_bound + 4.536291667e-09 * via93 * slab93_bound + 4.584041667e-09 * via94 * slab94_bound + 4.632041667e-09 * via95 * slab95_bound + 4.680291667e-09 * via96 * slab96_bound + 4.728791667e-09 * via97 * slab97_bound + 4.777541667e-09 * via98 * slab98_bound + 4.826541667e-09 * via99 * slab99_bound + 4.875791667e-09 * via100 * slab100_bound + 4.925291667e-09 * via101 * slab101_bound + 4.975041667e-09 * via102 * slab102_bound) / vrisk
     cintra_risk <- (1.162916667e-10 * via1 * intracell_slab1 + 1.240416667e-10 * via2 * intracell_slab2 + 1.320416667e-10 * via3 * intracell_slab3 + 1.402916667e-10 * via4 * intracell_slab4 + 1.487916667e-10 * via5 * intracell_slab5 + 1.575416667e-10 * via6 * intracell_slab6 + 1.665416667e-10 * via7 * intracell_slab7 + 1.757916667e-10 * via8 * intracell_slab8 + 1.852916667e-10 * via9 * intracell_slab9 + 1.950416667e-10 * via10 * intracell_slab10 + 2.050416667e-10 * via11 * intracell_slab11 + 2.152916667e-10 * via12 * intracell_slab12 + 2.257916667e-10 * via13 * intracell_slab13 + 2.365416667e-10 * via14 * intracell_slab14 + 2.475416667e-10 * via15 * intracell_slab15 + 2.587916667e-10 * via16 * intracell_slab16 + 2.702916667e-10 * via17 * intracell_slab17 + 2.820416667e-10 * via18 * intracell_slab18 + 2.940416667e-10 * via19 * intracell_slab19 + 3.062916667e-10 * via20 * intracell_slab20 + 6.503333333e-10 * via21 * intracell_slab21 + 7.023333333e-10 * via22 * intracell_slab22 + 7.563333333e-10 * via23 * intracell_slab23 + 8.123333333e-10 * via24 * intracell_slab24 + 8.703333333e-10 * via25 * intracell_slab25 + 9.303333333e-10 * via26 * intracell_slab26 + 9.923333333e-10 * via27 * intracell_slab27 + 1.056333333e-09 * via28 * intracell_slab28 + 1.122333333e-09 * via29 * intracell_slab29 + 1.190333333e-09 * via30 * intracell_slab30 + 3.286458333e-09 * via31 * intracell_slab31 + 3.755208333e-09 * via32 * intracell_slab32 + 4.255208333e-09 * via33 * intracell_slab33 + 4.786458333e-09 * via34 * intracell_slab34 + 5.348958333e-09 * via35 * intracell_slab35 + 5.942708333e-09 * via36 * intracell_slab36 + 6.567708333e-09 * via37 * intracell_slab37 + 7.223958333e-09 * via38 * intracell_slab38 + 7.911458333e-09 * via39 * intracell_slab39 + 8.630208333e-09 * via40 * intracell_slab40 + 9.380208333e-09 * via41 * intracell_slab41 + 1.016145833e-08 * via42 * intracell_slab42 + 4.290333333e-09 * via43 * intracell_slab43 + 4.422333333e-09 * via44 * intracell_slab44 + 4.556333333e-09 * via45 * intracell_slab45 + 4.692333333e-09 * via46 * intracell_slab46 + 4.830333333e-09 * via47 * intracell_slab47 + 4.970333333e-09 * via48 * intracell_slab48 + 5.112333333e-09 * via49 * intracell_slab49 + 5.256333333e-09 * via50 * intracell_slab50 + 5.402333333e-09 * via51 * intracell_slab51 + 5.550333333e-09 * via52 * intracell_slab52 + 2.831291667e-09 * via53 * intracell_slab53 + 2.869041667e-09 * via54 * intracell_slab54 + 2.907041667e-09 * via55 * intracell_slab55 + 2.945291667e-09 * via56 * intracell_slab56 + 2.983791667e-09 * via57 * intracell_slab57 + 3.022541667e-09 * via58 * intracell_slab58 + 3.061541667e-09 * via59 * intracell_slab59 + 3.100791667e-09 * via60 * intracell_slab60 + 3.140291667e-09 * via61 * intracell_slab61 + 3.180041667e-09 * via62 * intracell_slab62 + 3.220041667e-09 * via63 * intracell_slab63 + 3.260291667e-09 * via64 * intracell_slab64 + 3.300791667e-09 * via65 * intracell_slab65 + 3.341541667e-09 * via66 * intracell_slab66 + 3.382541667e-09 * via67 * intracell_slab67 + 3.423791667e-09 * via68 * intracell_slab68 + 3.465291667e-09 * via69 * intracell_slab69 + 3.507041667e-09 * via70 * intracell_slab70 + 3.549041667e-09 * via71 * intracell_slab71 + 3.591291667e-09 * via72 * intracell_slab72 + 3.633791667e-09 * via73 * intracell_slab73 + 3.676541667e-09 * via74 * intracell_slab74 + 3.719541667e-09 * via75 * intracell_slab75 + 3.762791667e-09 * via76 * intracell_slab76 + 3.806291667e-09 * via77 * intracell_slab77 + 3.850041667e-09 * via78 * intracell_slab78 + 3.894041667e-09 * via79 * intracell_slab79 + 3.938291667e-09 * via80 * intracell_slab80 + 3.982791667e-09 * via81 * intracell_slab81 + 4.027541667e-09 * via82 * intracell_slab82 + 4.072541667e-09 * via83 * intracell_slab83 + 4.117791667e-09 * via84 * intracell_slab84 + 4.163291667e-09 * via85 * intracell_slab85 + 4.209041667e-09 * via86 * intracell_slab86 + 4.255041667e-09 * via87 * intracell_slab87 + 4.301291667e-09 * via88 * intracell_slab88 + 4.347791667e-09 * via89 * intracell_slab89 + 4.394541667e-09 * via90 * intracell_slab90 + 4.441541667e-09 * via91 * intracell_slab91 + 4.488791667e-09 * via92 * intracell_slab92 + 4.536291667e-09 * via93 * intracell_slab93 + 4.584041667e-09 * via94 * intracell_slab94 + 4.632041667e-09 * via95 * intracell_slab95 + 4.680291667e-09 * via96 * intracell_slab96 + 4.728791667e-09 * via97 * intracell_slab97 + 4.777541667e-09 * via98 * intracell_slab98 + 4.826541667e-09 * via99 * intracell_slab99 + 4.875791667e-09 * via100 * intracell_slab100 + 4.925291667e-09 * via101 * intracell_slab101 + 4.975041667e-09 * via102 * intracell_slab102) / vrisk
-    surv_frac <- (1.162916667e-10 * via1 * tumor_slab1 + 1.240416667e-10 * via2 * tumor_slab2 + 1.320416667e-10 * via3 * tumor_slab3 + 1.402916667e-10 * via4 * tumor_slab4 + 1.487916667e-10 * via5 * tumor_slab5 + 1.575416667e-10 * via6 * tumor_slab6 + 1.665416667e-10 * via7 * tumor_slab7 + 1.757916667e-10 * via8 * tumor_slab8 + 1.852916667e-10 * via9 * tumor_slab9 + 1.950416667e-10 * via10 * tumor_slab10 + 2.050416667e-10 * via11 * tumor_slab11 + 2.152916667e-10 * via12 * tumor_slab12 + 2.257916667e-10 * via13 * tumor_slab13 + 2.365416667e-10 * via14 * tumor_slab14 + 2.475416667e-10 * via15 * tumor_slab15 + 2.587916667e-10 * via16 * tumor_slab16 + 2.702916667e-10 * via17 * tumor_slab17 + 2.820416667e-10 * via18 * tumor_slab18 + 2.940416667e-10 * via19 * tumor_slab19 + 3.062916667e-10 * via20 * tumor_slab20 + 6.503333333e-10 * via21 * tumor_slab21 + 7.023333333e-10 * via22 * tumor_slab22 + 7.563333333e-10 * via23 * tumor_slab23 + 8.123333333e-10 * via24 * tumor_slab24 + 8.703333333e-10 * via25 * tumor_slab25 + 9.303333333e-10 * via26 * tumor_slab26 + 9.923333333e-10 * via27 * tumor_slab27 + 1.056333333e-09 * via28 * tumor_slab28 + 1.122333333e-09 * via29 * tumor_slab29 + 1.190333333e-09 * via30 * tumor_slab30 + 3.286458333e-09 * via31 * tumor_slab31 + 3.755208333e-09 * via32 * tumor_slab32 + 4.255208333e-09 * via33 * tumor_slab33 + 4.786458333e-09 * via34 * tumor_slab34 + 5.348958333e-09 * via35 * tumor_slab35 + 5.942708333e-09 * via36 * tumor_slab36 + 6.567708333e-09 * via37 * tumor_slab37 + 7.223958333e-09 * via38 * tumor_slab38 + 7.911458333e-09 * via39 * tumor_slab39 + 8.630208333e-09 * via40 * tumor_slab40 + 9.380208333e-09 * via41 * tumor_slab41 + 1.016145833e-08 * via42 * tumor_slab42 + 4.290333333e-09 * via43 * tumor_slab43 + 4.422333333e-09 * via44 * tumor_slab44 + 4.556333333e-09 * via45 * tumor_slab45 + 4.692333333e-09 * via46 * tumor_slab46 + 4.830333333e-09 * via47 * tumor_slab47 + 4.970333333e-09 * via48 * tumor_slab48 + 5.112333333e-09 * via49 * tumor_slab49 + 5.256333333e-09 * via50 * tumor_slab50 + 5.402333333e-09 * via51 * tumor_slab51 + 5.550333333e-09 * via52 * tumor_slab52 + 2.831291667e-09 * via53 * tumor_slab53 + 2.869041667e-09 * via54 * tumor_slab54 + 2.907041667e-09 * via55 * tumor_slab55 + 2.945291667e-09 * via56 * tumor_slab56 + 2.983791667e-09 * via57 * tumor_slab57 + 3.022541667e-09 * via58 * tumor_slab58 + 3.061541667e-09 * via59 * tumor_slab59 + 3.100791667e-09 * via60 * tumor_slab60 + 3.140291667e-09 * via61 * tumor_slab61 + 3.180041667e-09 * via62 * tumor_slab62 + 3.220041667e-09 * via63 * tumor_slab63 + 3.260291667e-09 * via64 * tumor_slab64 + 3.300791667e-09 * via65 * tumor_slab65 + 3.341541667e-09 * via66 * tumor_slab66 + 3.382541667e-09 * via67 * tumor_slab67 + 3.423791667e-09 * via68 * tumor_slab68 + 3.465291667e-09 * via69 * tumor_slab69 + 3.507041667e-09 * via70 * tumor_slab70 + 3.549041667e-09 * via71 * tumor_slab71 + 3.591291667e-09 * via72 * tumor_slab72 + 3.633791667e-09 * via73 * tumor_slab73 + 3.676541667e-09 * via74 * tumor_slab74 + 3.719541667e-09 * via75 * tumor_slab75 + 3.762791667e-09 * via76 * tumor_slab76 + 3.806291667e-09 * via77 * tumor_slab77 + 3.850041667e-09 * via78 * tumor_slab78 + 3.894041667e-09 * via79 * tumor_slab79 + 3.938291667e-09 * via80 * tumor_slab80 + 3.982791667e-09 * via81 * tumor_slab81 + 4.027541667e-09 * via82 * tumor_slab82 + 4.072541667e-09 * via83 * tumor_slab83 + 4.117791667e-09 * via84 * tumor_slab84 + 4.163291667e-09 * via85 * tumor_slab85 + 4.209041667e-09 * via86 * tumor_slab86 + 4.255041667e-09 * via87 * tumor_slab87 + 4.301291667e-09 * via88 * tumor_slab88 + 4.347791667e-09 * via89 * tumor_slab89 + 4.394541667e-09 * via90 * tumor_slab90 + 4.441541667e-09 * via91 * tumor_slab91 + 4.488791667e-09 * via92 * tumor_slab92 + 4.536291667e-09 * via93 * tumor_slab93 + 4.584041667e-09 * via94 * tumor_slab94 + 4.632041667e-09 * via95 * tumor_slab95 + 4.680291667e-09 * via96 * tumor_slab96 + 4.728791667e-09 * via97 * tumor_slab97 + 4.777541667e-09 * via98 * tumor_slab98 + 4.826541667e-09 * via99 * tumor_slab99 + 4.875791667e-09 * via100 * tumor_slab100 + 4.925291667e-09 * via101 * tumor_slab101 + 4.975041667e-09 * via102 * tumor_slab102) / (vrisk * dc0)
+    surv_frac <- (1.162916667e-10 * via1 * tumor_slab1 + 1.240416667e-10 * via2 * tumor_slab2 + 1.320416667e-10 * via3 * tumor_slab3 + 1.402916667e-10 * via4 * tumor_slab4 + 1.487916667e-10 * via5 * tumor_slab5 + 1.575416667e-10 * via6 * tumor_slab6 + 1.665416667e-10 * via7 * tumor_slab7 + 1.757916667e-10 * via8 * tumor_slab8 + 1.852916667e-10 * via9 * tumor_slab9 + 1.950416667e-10 * via10 * tumor_slab10 + 2.050416667e-10 * via11 * tumor_slab11 + 2.152916667e-10 * via12 * tumor_slab12 + 2.257916667e-10 * via13 * tumor_slab13 + 2.365416667e-10 * via14 * tumor_slab14 + 2.475416667e-10 * via15 * tumor_slab15 + 2.587916667e-10 * via16 * tumor_slab16 + 2.702916667e-10 * via17 * tumor_slab17 + 2.820416667e-10 * via18 * tumor_slab18 + 2.940416667e-10 * via19 * tumor_slab19 + 3.062916667e-10 * via20 * tumor_slab20 + 6.503333333e-10 * via21 * tumor_slab21 + 7.023333333e-10 * via22 * tumor_slab22 + 7.563333333e-10 * via23 * tumor_slab23 + 8.123333333e-10 * via24 * tumor_slab24 + 8.703333333e-10 * via25 * tumor_slab25 + 9.303333333e-10 * via26 * tumor_slab26 + 9.923333333e-10 * via27 * tumor_slab27 + 1.056333333e-09 * via28 * tumor_slab28 + 1.122333333e-09 * via29 * tumor_slab29 + 1.190333333e-09 * via30 * tumor_slab30 + 3.286458333e-09 * via31 * tumor_slab31 + 3.755208333e-09 * via32 * tumor_slab32 + 4.255208333e-09 * via33 * tumor_slab33 + 4.786458333e-09 * via34 * tumor_slab34 + 5.348958333e-09 * via35 * tumor_slab35 + 5.942708333e-09 * via36 * tumor_slab36 + 6.567708333e-09 * via37 * tumor_slab37 + 7.223958333e-09 * via38 * tumor_slab38 + 7.911458333e-09 * via39 * tumor_slab39 + 8.630208333e-09 * via40 * tumor_slab40 + 9.380208333e-09 * via41 * tumor_slab41 + 1.016145833e-08 * via42 * tumor_slab42 + 4.290333333e-09 * via43 * tumor_slab43 + 4.422333333e-09 * via44 * tumor_slab44 + 4.556333333e-09 * via45 * tumor_slab45 + 4.692333333e-09 * via46 * tumor_slab46 + 4.830333333e-09 * via47 * tumor_slab47 + 4.970333333e-09 * via48 * tumor_slab48 + 5.112333333e-09 * via49 * tumor_slab49 + 5.256333333e-09 * via50 * tumor_slab50 + 5.402333333e-09 * via51 * tumor_slab51 + 5.550333333e-09 * via52 * tumor_slab52 + 2.831291667e-09 * via53 * tumor_slab53 + 2.869041667e-09 * via54 * tumor_slab54 + 2.907041667e-09 * via55 * tumor_slab55 + 2.945291667e-09 * via56 * tumor_slab56 + 2.983791667e-09 * via57 * tumor_slab57 + 3.022541667e-09 * via58 * tumor_slab58 + 3.061541667e-09 * via59 * tumor_slab59 + 3.100791667e-09 * via60 * tumor_slab60 + 3.140291667e-09 * via61 * tumor_slab61 + 3.180041667e-09 * via62 * tumor_slab62 + 3.220041667e-09 * via63 * tumor_slab63 + 3.260291667e-09 * via64 * tumor_slab64 + 3.300791667e-09 * via65 * tumor_slab65 + 3.341541667e-09 * via66 * tumor_slab66 + 3.382541667e-09 * via67 * tumor_slab67 + 3.423791667e-09 * via68 * tumor_slab68 + 3.465291667e-09 * via69 * tumor_slab69 + 3.507041667e-09 * via70 * tumor_slab70 + 3.549041667e-09 * via71 * tumor_slab71 + 3.591291667e-09 * via72 * tumor_slab72 + 3.633791667e-09 * via73 * tumor_slab73 + 3.676541667e-09 * via74 * tumor_slab74 + 3.719541667e-09 * via75 * tumor_slab75 + 3.762791667e-09 * via76 * tumor_slab76 + 3.806291667e-09 * via77 * tumor_slab77 + 3.850041667e-09 * via78 * tumor_slab78 + 3.894041667e-09 * via79 * tumor_slab79 + 3.938291667e-09 * via80 * tumor_slab80 + 3.982791667e-09 * via81 * tumor_slab81 + 4.027541667e-09 * via82 * tumor_slab82 + 4.072541667e-09 * via83 * tumor_slab83 + 4.117791667e-09 * via84 * tumor_slab84 + 4.163291667e-09 * via85 * tumor_slab85 + 4.209041667e-09 * via86 * tumor_slab86 + 4.255041667e-09 * via87 * tumor_slab87 + 4.301291667e-09 * via88 * tumor_slab88 + 4.347791667e-09 * via89 * tumor_slab89 + 4.394541667e-09 * via90 * tumor_slab90 + 4.441541667e-09 * via91 * tumor_slab91 + 4.488791667e-09 * via92 * tumor_slab92 + 4.536291667e-09 * via93 * tumor_slab93 + 4.584041667e-09 * via94 * tumor_slab94 + 4.632041667e-09 * via95 * tumor_slab95 + 4.680291667e-09 * via96 * tumor_slab96 + 4.728791667e-09 * via97 * tumor_slab97 + 4.777541667e-09 * via98 * tumor_slab98 + 4.826541667e-09 * via99 * tumor_slab99 + 4.875791667e-09 * via100 * tumor_slab100 + 4.925291667e-09 * via101 * tumor_slab101 + 4.975041667e-09 * via102 * tumor_slab102) / (vrisk * rbase_tumor_cell_density)
     c_normal_max_unbound <- (df102 /       5e-05 * slab102_unbound + d_normal_unbound /       5e-05 * slab103_unbound) / (df102 /       5e-05 + d_normal_unbound /       5e-05)
     c_normal_max_bound <- (db102 /       5e-05 * slab102_bound + d_normal_bound /       5e-05 * slab103_bound) / (db102 /       5e-05 + d_normal_bound /       5e-05)
     c_normal_unbound <- (5.025041667e-09 * slab103_unbound + 5.075291667e-09 * slab104_unbound + 5.125791667e-09 * slab105_unbound + 5.176541667e-09 * slab106_unbound + 5.227541667e-09 * slab107_unbound + 5.278791667e-09 * slab108_unbound + 5.330291667e-09 * slab109_unbound + 5.382041667e-09 * slab110_unbound + 5.434041667e-09 * slab111_unbound + 5.486291667e-09 * slab112_unbound + 1.113033333e-08 * slab113_unbound + 1.134233333e-08 * slab114_unbound + 1.155633333e-08 * slab115_unbound + 1.177233333e-08 * slab116_unbound + 1.199033333e-08 * slab117_unbound + 1.221033333e-08 * slab118_unbound + 1.243233333e-08 * slab119_unbound + 1.265633333e-08 * slab120_unbound + 1.288233333e-08 * slab121_unbound + 1.311033333e-08 * slab122_unbound + 3.378645833e-08 * slab123_unbound + 3.525520833e-08 * slab124_unbound + 3.675520833e-08 * slab125_unbound + 3.828645833e-08 * slab126_unbound + 3.984895833e-08 * slab127_unbound + 4.144270833e-08 * slab128_unbound + 4.306770833e-08 * slab129_unbound + 4.472395833e-08 * slab130_unbound + 9.454166667e-08 * slab131_unbound + 1.015416667e-07 * slab132_unbound + 1.087916667e-07 * slab133_unbound) / 7.916666667e-07

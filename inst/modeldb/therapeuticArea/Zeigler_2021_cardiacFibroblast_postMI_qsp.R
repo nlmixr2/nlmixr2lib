@@ -298,7 +298,7 @@ Zeigler_2021_cardiacFibroblast_postMI_qsp <- function() {
     "dncag_cgmp",
     "w_input_mechanical",
     "w_input_forskolin",
-    "tmi",
+    "t_myocardial_infarction",
     "fc_amp_tgfb",
     "fc_tdecay_tgfb",
     "fc_trise_tgfb",
@@ -1243,7 +1243,7 @@ Zeigler_2021_cardiacFibroblast_postMI_qsp <- function() {
     w_input_mechanical <- fixed(0.6) ; label("Weight of the mechanical (stretch) input; normalized (unitless)") # SimulateDrugs_Dynamic.m wNew(3) = 0.6; Methods 'simulations were conducted with mechanical stimulus set to 0.6'
     w_input_forskolin <- fixed(0.1) ; label("Weight of the forskolin input; normalized (unitless)") # fib617_params.m w(11) = 0.1 (not overwritten in SimulateDrugs_Dynamic.m)
     w_input_pre_infarct <- fixed(0.1) ; label("Weight of every paracrine input before the infarct; normalized (unitless)") # InputCurve.m InputCsim = [ones(9,168).*0.1, InputC] 'add a week's worth of normal stimulation'
-    tmi <- fixed(168) ; label("Time of myocardial infarction after the start of the simulation (h)") # InputCurve.m: 168 h of baseline before the post-MI curves; SimulateDrugs_Dynamic.m timePointsOfInterest 168 = day 0
+    t_myocardial_infarction <- fixed(168) ; label("Time of myocardial infarction after the start of the simulation (h)") # InputCurve.m: 168 h of baseline before the post-MI curves; SimulateDrugs_Dynamic.m timePointsOfInterest 168 = day 0
 
     # Idealized post-MI fold change of each paracrine input,
     #   FC(tpost) = 1 + amp * exp(-tpost / tdecay) * (1 - exp(-tpost / trise)),
@@ -1328,7 +1328,7 @@ Zeigler_2021_cardiacFibroblast_postMI_qsp <- function() {
     # table is interpolated linearly, so the last baseline hour ramps to
     # the curve's value at the infarct, and the curve itself (sampled
     # hourly in the code) is evaluated continuously afterwards.
-    tpost <- t - tmi
+    tpost <- t - t_myocardial_infarction
     wcurve_TGFB <- wslope_tgfb * (1 + fc_amp_tgfb * exp(-max(tpost, 0) / fc_tdecay_tgfb) * (1 - exp(-max(tpost, 0) / fc_trise_tgfb))) + wint_tgfb
     w_inputTGFB <- w_input_pre_infarct
     if (tpost >= -1) w_inputTGFB <- w_input_pre_infarct + (tpost + 1) * (wslope_tgfb + wint_tgfb - w_input_pre_infarct)

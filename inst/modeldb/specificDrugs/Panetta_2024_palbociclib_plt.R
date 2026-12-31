@@ -72,7 +72,7 @@ Panetta_2024_palbociclib_plt <- function() {
     notes = "Estimated in Monolix 2023R1 by SAEM with the palbociclib pharmacokinetics fixed to each individual's post hoc estimates (section 2.4.2). Observed thrombocytopenia was mild: only three of 31 patients reached grade 1 or worse, and the median (5th-95th percentile) nadir from the individual model estimates was 169 (59, 240) x 10^9/L. Unlike the neutrophil model, the courses 3 and 4 platelet predictions were biased, over-predicting depletion by a median of 8.0% (p = 4 x 10^-4)."
   )
 
-  paper_specific_parameters <- c("logitfktr")
+  paper_specific_parameters <- c("logitratio_ktr_kin")
 
   ini({
     # =========================================================================
@@ -119,7 +119,7 @@ Panetta_2024_palbociclib_plt <- function() {
     #   fk_bp = 0.52 / 0.93 = 0.559140,  logit(0.559140) = 0.237618.
     # The implied mean transit time from marrow to circulation is
     # 4 / k_bp = 4 / 0.52 = 7.69 days.
-    logitfktr <- qlogis(0.52 / 0.93)
+    logitratio_ktr_kin <- qlogis(0.52 / 0.93)
     label("logit(fk_bp): logit of the transit rate constant expressed as a fraction of kin (unitless)")  # Table 3B: k_bp = 0.52 /day (RSE 5.9%) with kin = 0.93 /day
 
     lkout <- fixed(log(4.80)); label("kout: elimination rate of circulating platelets (1/day)")  # Table 3B: kout = 4.80 /day, reported as Fixed
@@ -141,7 +141,7 @@ Panetta_2024_palbociclib_plt <- function() {
     #   IIV: 0.076 / 0.440860 = 0.17239,  IOV: 0.059 / 0.440860 = 0.13383.
     # Round-trip check: expit(0.237618 +/- 0.17239) gives k_bp between 0.484
     # and 0.556 /day, a 7.6% CV.
-    etalogitfktr ~ 0.17239^2  # Table 3B: IIV k_bp = 7.6% (RSE 99.1%)
+    etalogitratio_ktr_kin ~ 0.17239^2  # Table 3B: IIV k_bp = 7.6% (RSE 99.1%)
 
     etaiov_kin_1  ~ log(0.041^2 + 1)
     label("Inter-occasion variability in kin, occasion 1 (log-scale variance)")   # Table 3B: IOV kin  = 4.1%  (RSE 43.8%) -> 0.00168
@@ -176,7 +176,7 @@ Panetta_2024_palbociclib_plt <- function() {
     iov_cl   <- oc1 * etaiov_cl_1   + oc2 * etaiov_cl_2
     iov_kin  <- oc1 * etaiov_kin_1  + oc2 * etaiov_kin_2
     iov_ic50 <- oc1 * etaiov_ic50_1 + oc2 * etaiov_ic50_2
-    iov_fktr <- oc1 * etaiov_fktr_1 + oc2 * etaiov_fktr_2
+    iov_ratio_ktr_kin <- oc1 * etaiov_fktr_1 + oc2 * etaiov_fktr_2
 
     # ---- 2. Individual parameters ----
     tlag <- exp(ltlag + etaltlag)
@@ -189,8 +189,8 @@ Panetta_2024_palbociclib_plt <- function() {
     ic50  <- exp(lic50 + etalic50 + iov_ic50)
     kout  <- exp(lkout)
     hill  <- exp(lhill)
-    fktr  <- expit(logitfktr + etalogitfktr + iov_fktr)
-    ktr   <- fktr * kin
+    ratio_ktr_kin  <- expit(logitratio_ktr_kin + etalogitratio_ktr_kin + iov_ratio_ktr_kin)
+    ktr   <- ratio_ktr_kin * kin
 
     # ---- 3. Palbociclib PK: one compartment, first-order absorption ----
     kel <- cl / vc
@@ -208,7 +208,7 @@ Panetta_2024_palbociclib_plt <- function() {
     # KM = k_bp / (kin - k_bp) * Ncirc0 = fk_bp / (1 - fk_bp) * Ncirc0 after
     # kin cancels. At the typical values that is
     # 0.559140 / 0.440860 * 267.40 = 339.14 x 10^9/L.
-    km_fb <- fktr / (1 - fktr) * rbase
+    km_fb <- ratio_ktr_kin / (1 - ratio_ktr_kin) * rbase
 
     # ---- 6. Platelet dynamics: Equations 1-5 applied to platelets ----
     # Equation 1 as printed omits the trailing N_PBM factor on the bracketed

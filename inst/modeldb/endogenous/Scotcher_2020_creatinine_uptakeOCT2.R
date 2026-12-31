@@ -188,7 +188,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     cl_nonrenal_creatinine <- fixed(0.17); label("Non-renal creatinine clearance (L/h)") # Table 1 CLnonrenal 0.17; .mat system(3)
     gfr <- fixed(7.5); label("Glomerular filtration rate (L/h)") # Table 1 GFR 7.5; .mat system(4)
     v_ptbi <- fixed(0.08176); label("Proximal tubule blood and interstitium water volume (L)") # Table 1 V_3 0.0818; Table S-2 V_PT,bi 0.08176; .mat system(5)
-    q_pt <- fixed(58.449); label("Blood flow rate to the proximal tubule (L/h)") # Table 1 Q_PT,blood 58.45; Table S-2 58.449; .mat system(6)
+    q_proximal_tubule_blood <- fixed(58.449); label("Blood flow rate to the proximal tubule (L/h)") # Table 1 Q_PT,blood 58.45; Table S-2 58.449; .mat system(6)
     v_ptc <- fixed(0.066076); label("Proximal tubule intracellular water volume (L)") # Table 1 V_4 0.0661; Table S-2 V_PT,cell 0.066076; .mat system(7)
     v_ptfilt <- fixed(0.053529); label("Proximal tubule filtrate (luminal) volume (L)") # Table 1 V_5 0.0535; Table S-2 V_PT,filt 0.053529; .mat system(8)
     q_ptdt <- fixed(2.7); label("Filtrate flow rate exiting the proximal tubule (L/h)") # Table 1 Q_PT-U,filt 2.7; .mat system(9)
@@ -206,8 +206,8 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     sa_dt <- fixed(2073.45115); label("Distal tubule surface area (cm^2)") # reabivive.m 'Papp/1000000*60*2073.45115'
     sa_cd <- fixed(453.48631793); label("Collecting duct surface area (cm^2)") # reabivive.m 'Papp/1000000*60*453.48631793'
     q_loh <- fixed(35); label("Filtrate flow in the loop of Henle (mL/min)") # reabivive.m 'CLintLoH/(CLintLoH+35)'
-    q_dt <- fixed(17.8); label("Filtrate flow in the distal tubule (mL/min)") # reabivive.m 'CLintDT/(CLintDT+17.8)'
-    q_cd <- fixed(6.3); label("Filtrate flow in the collecting duct (mL/min)") # reabivive.m 'CLintCD/(CLintCD+6.3)'
+    q_distal_tubule <- fixed(17.8); label("Filtrate flow in the distal tubule (mL/min)") # reabivive.m 'CLintDT/(CLintDT+17.8)'
+    q_collecting_duct <- fixed(6.3); label("Filtrate flow in the collecting duct (mL/min)") # reabivive.m 'CLintCD/(CLintCD+6.3)'
 
     # Transporter intrinsic clearances: OAT2 fitted, the others at fixed ratios
     # to OAT2 (Eq 22, .mat 'optimList.Rel' row 1). The OCT2 ratio applies to
@@ -372,8 +372,8 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     clint_dt <- papp_creatinine / 1e6 * 60 * sa_dt
     clint_cd <- papp_creatinine / 1e6 * 60 * sa_cd
     f_reab_dt <- 1 - (1 - clint_loh / (clint_loh + q_loh)) *
-      (1 - clint_dt / (clint_dt + q_dt)) *
-      (1 - clint_cd / (clint_cd + q_cd))
+      (1 - clint_dt / (clint_dt + q_distal_tubule)) *
+      (1 - clint_cd / (clint_cd + q_collecting_duct))
 
     # --- Transporter intrinsic clearances (Eq 22) ---
     clint_oct2 <- clint_oat2 * ratio_clint_oct2_oat2
@@ -389,7 +389,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     # Blood, cell and filtrate concentrations per unit central concentration
     # (Cramer's rule), then the central concentration from the whole-body
     # balance rsyn = cl_nr * C + urinary excretion rate.
-    ss_m11 <- -(clpd_para + q_pt + clpd_mem + clint_oat2 + oct2_in)
+    ss_m11 <- -(clpd_para + q_proximal_tubule_blood + clpd_mem + clint_oat2 + oct2_in)
     ss_m12 <- clpd_mem + oct2_out
     ss_m13 <- clpd_para
     ss_m21 <- clint_oat2 + oct2_in + clpd_mem
@@ -398,7 +398,7 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     ss_m31 <- clpd_para
     ss_m32 <- clint_mate1 + clint_mate2k + clpd_mem
     ss_m33 <- -(q_ptdt + clpd_mem + clpd_para)
-    ss_r1 <- -q_pt
+    ss_r1 <- -q_proximal_tubule_blood
     ss_r3 <- -gfr
     ss_det <- ss_m11 * (ss_m22 * ss_m33 - ss_m23 * ss_m32) -
       ss_m12 * (ss_m21 * ss_m33 - ss_m23 * ss_m31) +
@@ -534,10 +534,10 @@ Scotcher_2020_creatinine_uptakeOCT2 <- function() {
     # Eqs 12-17 (uptake variant: Eqs S-18 to S-23)
     d/dt(depot_creatinine) <- -ka_creatinine * depot_creatinine
     d/dt(central_creatinine) <- ksyn_creatinine + ka_creatinine * depot_creatinine +
-      j_out_pt * f_reab_dt + q_pt * c_blood -
-      (cl_nonrenal_creatinine + gfr + q_pt) * c_cent
-    d/dt(pt_blood) <- q_pt * c_cent + clpd_mem * c_cell + clpd_para * c_filt -
-      (clpd_para + q_pt + clpd_mem) * c_blood - j_oct2 - j_oat2
+      j_out_pt * f_reab_dt + q_proximal_tubule_blood * c_blood -
+      (cl_nonrenal_creatinine + gfr + q_proximal_tubule_blood) * c_cent
+    d/dt(pt_blood) <- q_proximal_tubule_blood * c_cent + clpd_mem * c_cell + clpd_para * c_filt -
+      (clpd_para + q_proximal_tubule_blood + clpd_mem) * c_blood - j_oct2 - j_oat2
     d/dt(pt_cell) <- j_oat2 + j_oct2 + clpd_mem * c_blood + clpd_mem * c_filt -
       2 * clpd_mem * c_cell - j_mate
     d/dt(pt_filtrate) <- j_mate + clpd_mem * c_cell + gfr * c_cent + clpd_para * c_blood -

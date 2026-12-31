@@ -153,7 +153,7 @@ Yoon_2023_vancomycin <- function() {
     notes = "Retrospective analysis of electronic medical records; 1,526 vancomycin concentrations from 542 patients for PK (22 aged under 4 years, 18 aged 4-19 years, 502 adults) and 845 CRP measurements from 128 of those patients for PD. Demographics are Yoon 2023 Tables 1 (PK) and 2 (PD). The PD subset has median age 63 years, median weight 57.15 kg, 38.3% female and median CRP 73 mg/L. Mean length of stay 20 days (range 2-113 days). Vancomycin assayed by a KIMS immunoassay on a Roche Cobas c702 with a lower limit of quantitation of 4.0 mg/L; the cohort is Korean, so race is recorded as Asian although the paper does not tabulate it."
   )
 
-  paper_specific_parameters <- c("kcr_agege30", "kcr_agelt30", "ktox", "scrp")
+  paper_specific_parameters <- c("kcr_agege30", "kcr_agelt30")
 
   ini({
     # ------------------------------------------------------------------
@@ -184,7 +184,7 @@ Yoon_2023_vancomycin <- function() {
     kcr_agege30 <- -0.0127; label("Age coefficient of creatinine production rate for age >= 30 years (1/year)")  # Yoon 2023 Table 3 kCr (if age >= 30) = -0.0127 (RSE 14.3%)
     kcr_agelt30 <-  0.0193; label("Age coefficient of creatinine production rate for age < 30 years (1/year)")   # Yoon 2023 Table 3 kCr (if age < 30) = 0.0193 (RSE 37.9%)
     cov_crcl_cl   <-  0.655;  label("Exponent on the creatinine-clearance ratio for CL (unitless)")                # Yoon 2023 Table 3 lambda = 0.655 (RSE 3.66%)
-    ktox        <-  0.00598; label("First-order rate of nephrotoxicity-driven decline in creatinine clearance (1/day)")  # Yoon 2023 Table 3 ktox = 0.00598 (RSE 19.9%)
+    kdecay_creatinine_clearance        <-  0.00598; label("First-order rate of nephrotoxicity-driven decline in creatinine clearance (1/day)")  # Yoon 2023 Table 3 ktox = 0.00598 (RSE 19.9%)
 
     # Maturation of clearance with postmenstrual age (Yoon 2023 Eq. 8).
     tmat50_cl <- 43.9; label("Postmenstrual age at 50% mature CL (week)")               # Yoon 2023 Table 3 PMA50 = 43.9 (RSE 16.3%)
@@ -206,7 +206,7 @@ Yoon_2023_vancomycin <- function() {
     lkout  <- fixed(log(0.0365)); label("First-order elimination rate constant of circulating CRP (1/h)")        # Yoon 2023 Results 3.3: "kCRP was fixed at 0.0365 h-1 based on the prior knowledge that CRP's half-life was 19 h"; log(2)/19 = 0.0365. Table 4 prints "0.365 FIX", a decimal-point slip - see vignette Errata.
     lrbase <- log(110);     label("Initial circulating CRP concentration (mg/L)")                                # Yoon 2023 Table 4 CRP0 = 110 (RSE 8.4%)
     lkprog  <- log(0.00192); label("First-order disease-progression rate constant (1/h)")                         # Yoon 2023 Table 4 kD = 0.00192 (RSE 29.2%)
-    scrp   <- 102;          label("Scaling factor of disease severity on CRP production (unitless)")             # Yoon 2023 Table 4 SCRP = 102 (RSE 6.56%)
+    slope_severity_crp   <- 102;          label("Scaling factor of disease severity on CRP production (unitless)")             # Yoon 2023 Table 4 SCRP = 102 (RSE 6.56%)
 
     cov_dis_pneumonia_ktr <- 0.0058;   label("Additive change in the CRP transit rate constant with pneumonia (1/h)")  # Yoon 2023 Table 4 thetaPNE = 0.0058 (RSE 17.2%)
     cov_auc_kprog          <- 0.000239; label("Coefficient of cumulative vancomycin AUC on the drug effect (L/(mg*h))") # Yoon 2023 Table 4 alpha = 0.000239 (RSE 8.12%)
@@ -263,7 +263,7 @@ Yoon_2023_vancomycin <- function() {
     # ------------------------------------------------------------------
     kcr  <- kcr_agege30 * (AGE >= 30) + kcr_agelt30 * (AGE < 30)
     rcr  <- 64.2 * exp(kcr * (AGE - 30))
-    crcl <- rcr / CREAT * exp(-ktox * t / 24)
+    crcl <- rcr / CREAT * exp(-kdecay_creatinine_clearance * t / 24)
     fren <- (crcl / 64.2)^cov_crcl_cl
 
     # 2. Maturation factor Fmat (Yoon 2023 Eq. 8); PAGE in weeks.
@@ -316,7 +316,7 @@ Yoon_2023_vancomycin <- function() {
 
     # 9. CRP cascade (Yoon 2023 Eq. 9-13). Kin = Kout = ktr, "assumed for
     #    numerical simplicity" (Methods section 2.5).
-    d/dt(prol)     <- ktr * (1 + scrp * severity) - ktr * prol
+    d/dt(prol)     <- ktr * (1 + slope_severity_crp * severity) - ktr * prol
     d/dt(transit1) <- ktr * (prol - transit1)
     d/dt(transit2) <- ktr * (transit1 - transit2)
     d/dt(crp)      <- ktr * transit2 - kcrp * crp
@@ -332,9 +332,9 @@ Yoon_2023_vancomycin <- function() {
     #     to be consistent with CRP0 instead removes that fall and is
     #     falsified by Figure 6.
     severity(0) <- 1
-    prol(0)     <- 1 + scrp
-    transit1(0) <- 1 + scrp
-    transit2(0) <- 1 + scrp
+    prol(0)     <- 1 + slope_severity_crp
+    transit1(0) <- 1 + slope_severity_crp
+    transit2(0) <- 1 + slope_severity_crp
     crp(0)      <- crp0
 
     # 11. Observations. Trough and peak vancomycin samples share the

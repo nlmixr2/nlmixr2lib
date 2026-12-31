@@ -17,20 +17,7 @@ Oualha_2014_epinephrine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lemax_glucose_production",
-    "lksyn",
-    "lhr0",
-    "lhrmax",
-    "lc50hr",
-    "lsvsvr0",
-    "lsvsvrmax",
-    "lc50svsvr",
-    "lgly0",
-    "lrgly",
-    "lc50gly",
-    "llac0"
-  )
+  paper_specific_parameters <- c("lhrmax", "lc50hr", "lsvsvr0", "lsvsvrmax", "lc50svsvr", "lc50gly")
 
   compartmentData <- list(
     central = list(analyte = "epinephrine", units = "ug", specimen = "plasma", verified = FALSE),
@@ -115,7 +102,7 @@ Oualha_2014_epinephrine <- function() {
     etalcl + etalksyn ~ c(1, 0.968, 1.21)
 
     # ---- Hemodynamic sub-model (Table 3, "Hemodynamic population parameters") ----
-    lhr0      <- log(133)    ; label("Typical basal heart rate at age = 1 month (beats/min)")            # Table 3: HR0 = 133 b/min
+    lrbase_hr      <- log(133)    ; label("Typical basal heart rate at age = 1 month (beats/min)")            # Table 3: HR0 = 133 b/min
     lhrmax    <- log(180)    ; label("Maximal heart rate at infinite Ep concentration (beats/min)")      # Table 3: HR_max = 180 b/min
     lc50hr    <- log(5.71)   ; label("Ep concentration producing 50% of HR_max effect (ug/L)")       # Table 3: C50_HR = 5.71 ug/L
     lsvsvr0   <- log(0.31)   ; label("Typical basal SV * SVR product at age = 1 month (mmHg*min/beat)") # Table 3: SV*SVR0 = 0.31 (algebraic unit mmHg per beat per minute)
@@ -127,7 +114,7 @@ Oualha_2014_epinephrine <- function() {
     #   HR0_i      = HR0     * age_i ^ (-0.061)
     #   SV*SVR0_i  = SV*SVR0 * age_i ^ ( 0.094)
     # with age in months (paper convention, not years).
-    cov_age_hr0    <- -0.061   ; label("Age (months) power exponent on basal HR0 (unitless)")          # Table 3 / Results: theta_age (HR0) = -0.061
+    cov_age_rbase_hr    <- -0.061   ; label("Age (months) power exponent on basal HR0 (unitless)")          # Table 3 / Results: theta_age (HR0) = -0.061
     cov_age_svsvr0 <-  0.094   ; label("Age (months) power exponent on basal SV*SVR0 (unitless)")      # Table 3 / Results: theta_age (SV*SVR0) = 0.094
 
     # RACHS-1 categorical effect on SV*SVR_max: SV*SVR_max = 0.44 when
@@ -137,7 +124,7 @@ Oualha_2014_epinephrine <- function() {
     cov_rachs1_high_svsvrmax <- log(0.26 / 0.44) ; label("Additive log-shift on SV*SVR_max for RACHS-1 in {3,4} (unitless)") # Table 3: SV*SVR_max = 0.44 (RACHS-1=2) -> 0.26 (RACHS-1=3,4)
 
     # IIV on log(HR0), log(C50_HR), log(SV*SVR0), log(SV*SVR_max).
-    etalhr0       ~ 0.0196     # SD = 0.14   ; Table 3 eta_HR0
+    etalrbase_hr       ~ 0.0196     # SD = 0.14   ; Table 3 eta_HR0
     etalc50hr     ~ 1.4884     # SD = 1.22   ; Table 3 eta_C50HR
     etalsvsvr0    ~ 0.0169     # SD = 0.13   ; Table 3 eta_SV*SVR0
     etalsvsvrmax  ~ 0.0529     # SD = 0.23   ; Table 3 eta_SV*SVRmax
@@ -147,16 +134,16 @@ Oualha_2014_epinephrine <- function() {
     # R_GLY is stored as the per-hour equivalent (0.04 * 60 = 2.4) and
     # k_GLY / k_LAC are derived in model() from the steady-state
     # assumptions (Eq. 12-13).
-    lgly0   <- log(5.46)     ; label("Basal plasma glucose level (mmol/L)")                          # Table 3: GLY0 = 5.46 mmol/L
+    lrbase_glucose   <- log(5.46)     ; label("Basal plasma glucose level (mmol/L)")                          # Table 3: GLY0 = 5.46 mmol/L
     lemax_glucose_production   <- log(1.69)     ; label("Maximal stimulation of glucose zero-order production rate (unitless)") # Table 3: G_max = 1.69
-    lrgly   <- log(0.04 * 60); label("Plasma glucose zero-order production rate (mmol/L/h)")         # Table 3: R_GLY = 0.04 mmol/L/min -> 2.4 mmol/L/h
+    lkprod_glucose   <- log(0.04 * 60); label("Plasma glucose zero-order production rate (mmol/L/h)")         # Table 3: R_GLY = 0.04 mmol/L/min -> 2.4 mmol/L/h
     lc50gly <- log(0.52)     ; label("Ep concentration producing 50% of glucose-production stimulation (ug/L)") # Table 3: C50_GLY = 0.52 ug/L
-    llac0   <- log(1.23)     ; label("Basal plasma lactate level (mmol/L)")                          # Table 3: LAC0 = 1.23 mmol/L
+    lrbase_lactate   <- log(1.23)     ; label("Basal plasma lactate level (mmol/L)")                          # Table 3: LAC0 = 1.23 mmol/L
 
-    etalgly0 ~ 0.0441         # SD = 0.21   ; Table 3 eta_GLY0
+    etalrbase_glucose ~ 0.0441         # SD = 0.21   ; Table 3 eta_GLY0
     etalemax_glucose_production ~ 0.0454         # SD = 0.213  ; Table 3 eta_Gmax
-    etalrgly ~ 1              # SD = 1      ; Table 3 eta_RGLY
-    etallac0 ~ 0.1089         # SD = 0.33   ; Table 3 eta_LAC0
+    etalkprod_glucose ~ 1              # SD = 1      ; Table 3 eta_RGLY
+    etalrbase_lactate ~ 0.1089         # SD = 0.33   ; Table 3 eta_LAC0
 
     # ---- Residual error ------------------------------------------------
     # Per-output residual errors (Table 2 and Table 3). Ep, HR, and MAP
@@ -184,7 +171,7 @@ Oualha_2014_epinephrine <- function() {
     vc <- exp(lvc) * WT^cov_wt_vc            # Vc = 0.08 * WT (L), per Eq. 5
 
     # ---- Individual hemodynamic parameters -------------------------------
-    hr0      <- exp(lhr0      + etalhr0     ) * age_mo^cov_age_hr0
+    rbase_hr      <- exp(lrbase_hr      + etalrbase_hr     ) * age_mo^cov_age_rbase_hr
     hrmax    <- exp(lhrmax)
     c50hr    <- exp(lc50hr    + etalc50hr)
     svsvr0   <- exp(lsvsvr0   + etalsvsvr0  ) * age_mo^cov_age_svsvr0
@@ -192,18 +179,18 @@ Oualha_2014_epinephrine <- function() {
     c50svsvr <- exp(lc50svsvr)
 
     # ---- Individual metabolic parameters ---------------------------------
-    gly0   <- exp(lgly0  + etalgly0)
+    rbase_glucose   <- exp(lrbase_glucose  + etalrbase_glucose)
     emax_glucose_production   <- exp(lemax_glucose_production  + etalemax_glucose_production)
-    rgly   <- exp(lrgly  + etalrgly)
+    kprod_glucose   <- exp(lkprod_glucose  + etalkprod_glucose)
     c50gly <- exp(lc50gly)
-    lac0   <- exp(llac0  + etallac0)
+    rbase_lactate   <- exp(lrbase_lactate  + etalrbase_lactate)
 
     # Derive k_GLY and k_LAC from the steady-state assumption (Eq. 12-13).
     # Units check: rgly [mmol/L/h] / gly0 [mmol/L] = kgly [1/h]. Similarly
     # klac = rgly / lac0 [1/h] using k_LAC = k_GLY * GLY0 / LAC0 = R_GLY /
     # LAC0 (substituting Eq. 12 into Eq. 13).
-    kgly <- rgly / gly0
-    klac <- rgly / lac0
+    kgly <- kprod_glucose / rbase_glucose
+    klac <- kprod_glucose / rbase_lactate
 
     # ---- Initial conditions ----------------------------------------------
     # central holds total (exogenous + endogenous) Ep amount. At baseline,
@@ -214,8 +201,8 @@ Oualha_2014_epinephrine <- function() {
     # levels (Eq. 12-13). Compartment names use the canonical lowercase
     # endogenous-species form (glucose, lactate); the published-name
     # observations GLY / LAC are derived algebraically below.
-    glucose(0) <- gly0
-    lactate(0) <- lac0
+    glucose(0) <- rbase_glucose
+    lactate(0) <- rbase_lactate
 
     # ---- ODE system ------------------------------------------------------
     # PK: dA/dt = q0 + Rate - cl * Cc (Eq. 1 augmented by the endogenous
@@ -231,7 +218,7 @@ Oualha_2014_epinephrine <- function() {
     # Hemodynamic sub-model (Eq. 6, 7, 8). CVP enters MAP additively; the
     # cohort median 11 mmHg is used when CVP is not supplied as a
     # per-subject covariate (handled in the vignette).
-    HR    <- hr0 + (hrmax - hr0) * Cc / (Cc + c50hr)
+    HR    <- rbase_hr + (hrmax - rbase_hr) * Cc / (Cc + c50hr)
     SVSVR <- svsvr0 + (svsvrmax - svsvr0) * Cc / (Cc + c50svsvr)
     MAP   <- HR * SVSVR + CVP
 
@@ -239,7 +226,7 @@ Oualha_2014_epinephrine <- function() {
     # Eq. 11 (lactate produced at the rate of glucose elimination and
     # itself first-order eliminated).
     Sglu          <- 1 + emax_glucose_production * Cc / (Cc + c50gly)
-    d/dt(glucose) <- rgly * Sglu - kgly * glucose
+    d/dt(glucose) <- kprod_glucose * Sglu - kgly * glucose
     d/dt(lactate) <- kgly * glucose - klac * lactate
 
     # Published-name observation aliases for the lowercase compartments

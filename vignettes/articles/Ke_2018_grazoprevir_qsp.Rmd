@@ -150,7 +150,7 @@ shared_trace <- tibble::tribble(
   "delta",        "kdeath_infected",     "0.14",       "1/day",               "SI Table S9 (Neumann 1998, Ref. 7); fixed in Cure/Full models",
   "w",            "w_drug",        "0.49",       "1/day",               "SI Table S9 (Brainard 2010, Ref. 10); fixed",
   "Treatment",    "t_stop_grazoprevir",       "7",          "day",                 "Methods Eqs. 4 and 8: max(t - 7, 0); fixed",
-  "r_1",          "r_s1",          "1",          "unitless",            "Methods: baseline strain fitness r1 = 1; fixed",
+  "r_1",          "fitness_s1",          "1",          "unitless",            "Methods: baseline strain fitness r1 = 1; fixed",
   "d/dt(T)",      "target",        "Eq. 5",      "cells/(mL*day)",      "Methods Eq. 5 (p. E7146)",
   "d/dt(I_i)",    "infected_si",   "Eq. 6, 9",   "cells/(mL*day)",      "Methods Eqs. 6 and 9 (p. E7146)",
   "d/dt(V_i)",    "virus_si",      "Eq. 7, 8",   "copies/(mL*day)",     "Methods Eqs. 7 and 8 (p. E7146)"
@@ -587,9 +587,9 @@ mod4_sup <- models[[4]] |> rxode2::ini(c(
   log10_i0_s2 = -2.62,
   log10_i0_s3 = -12.29,
   log10_i0_s4 = -7.79,
-  lr_s2 = log(0.67),
-  lr_s3 = log(0.73),
-  lr_s4 = log(0.89),
+  lfitness_s2 = log(0.67),
+  lfitness_s3 = log(0.73),
+  lfitness_s4 = log(0.89),
   log10_phi_s1 = 5.00,
   log10_phi_s3 = -0.83,
   log10_phi_s4 = 2.05

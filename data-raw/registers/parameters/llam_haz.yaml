@@ -102,5 +102,13 @@ former_names:
   now: llam_haz_fracture
   models: 1
   step: greek-letters
+- name: gm_c
+  now: lam_haz_makeham
+  models: 4
+  step: short-names
+- name: lh0
+  now: llam_haz
+  models: 3
+  step: short-names
 gloss: canonical log-transformed Weibull scale rate of a time-to-event hazard
 section: Paper-named mechanistic parameters

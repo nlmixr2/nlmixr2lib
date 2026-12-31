@@ -121,7 +121,7 @@ The same ODE structure supports Darbepoetin Alfa, eight additional EPO SC inject
 darbe_pkpd <- tibble::tibble(
   Parameter = c(
     "k_el_EPO", "k_12_EPO", "k_21_EPO", "k_on_EPO", "k_off_EPO", "R_0_EPO", "k_int_EPO", "k_deg_EPO",
-    "w_RET", "w_MEB", "w_PEB", "w_CE", "w_BE",
+    "w_RET", "w_MEB", "w_PEB", "sf_epor_density_cfu_e", "sf_epor_density_bfu_e",
     "T_BE_min", "T_BE_nor", "T_BE_max", "T_BE_b",
     "A_BE_min", "A_BE_nor", "A_BE_max", "A_BE_b",
     "A_CE_min", "A_CE_nor", "A_CE_max", "A_CE_b",
@@ -129,7 +129,7 @@ darbe_pkpd <- tibble::tibble(
     "T_PEB_min", "T_PEB_nor", "T_PEB_max", "T_PEB_b",
     "A_PEB_min", "A_PEB_nor", "A_PEB_max", "A_PEB_b",
     "T_MEB_min", "T_MEB_nor", "T_MEB_max", "T_MEB_b",
-    "k_a_F", "k_e_F", "k_Delay_L", "k_a_L", "kel_lymph", "k_Delay_F", "k_FL"
+    "k_a_F", "k_e_F", "k_Delay_L", "k_a_L", "kel_lymph", "k_Delay_F", "k_sc_lymph_EPO"
   ),
   "EPO Alfa (abdomen/upper arm)" = c(
     0.102, 0.079, 0.084, 0.070, 14.27, 64.31, 2, 0.101,
@@ -163,7 +163,7 @@ knitr::kable(
 )
 
 epo_sc_sites <- tibble::tibble(
-  Parameter = c("k_a_F", "k_e_F", "k_Delay_L", "k_a_L", "kel_lymph", "k_Delay_F", "k_FL"),
+  Parameter = c("k_a_F", "k_e_F", "k_Delay_L", "k_a_L", "kel_lymph", "k_Delay_F", "k_sc_lymph_EPO"),
   "Alfa abd/u.arm" = c(0.5320, 0.2713, 0.0390, 0.1172, 0.4334, 0.3275, 1.0074),
   "Alfa forearm"   = c(0.7786, 0.1337, 0.0510, 0.0901, 0.4904, 0.3259, 3.6252),
   "Alfa shoulder"  = c(0.7119, 0.1263, 0.1460, 0.1326, 0.4066, 0.6029, 3.9596),
@@ -198,13 +198,13 @@ chemo_tab <- tibble::tibble(
   FC = c(1.038, 1.038, 8.425, 8.425, 1.038, 8.425, 1.121, 1.308, 1.277, 1.121, 1.308, 1.277),
   k_Delay_bm = c(0.061, 0.061, 0.116, 0.116, 0.061, 0.116, 0.064, 0.050, 0.018, 0.064, 0.050, 0.018),
   kkill_stem_cell = c(0.023, 0.135, 0.000, 0.000, 0.135, 0.000, 0.136, 0.000, 0.000, 0.136, 0.003, 0.301),
-  k_CG = c(0.915, 0.653, 0.008, 0.008, 7.273, 0.008, 0.733, 0.054, 0.891, 0.742, 1.277, 0.891),
+  kkill_cfu_gm = c(0.915, 0.653, 0.008, 0.008, 7.273, 0.008, 0.733, 0.054, 0.891, 0.742, 1.277, 0.891),
   k_PGB = c(0.334, 0.013, 0.500, 0.071, 0.043, 0.051, 0.093, 0.189, 3.495, 0.130, 13.297, 3.495),
   k_MGB = c(0.040, 0.001, 0.002, 0.002, 0.001, 0.001, 0.000, 0.001, 0.001, 0.000, 0.008, 0.001),
   k_Delay_ly = c(0.008, 0.008, 0.106, 0.106, 0.008, 0.106, 0.028, 0.030, 0.140, 0.028, 0.030, 0.140),
-  k_LY = c(14.49, 17.68, 0.042, 0.042, 40.00, 3.602, 4.747, 2.697, 0.334, 12.59, 42.26, 0.350),
-  k_BE = c(0.001, 0.001, 0.000, 0.000, 0.001, 0.000, 0.001, 0.000, 0.000, 0.017, 1.549, 0.001),
-  k_CE = c(0.011, 0.011, 0.000, 0.000, 0.012, 0.000, 0.003, 0.023, 1.423, 0.010, 9.670, 1.797),
+  coef_toxicity_lymphocyte = c(14.49, 17.68, 0.042, 0.042, 40.00, 3.602, 4.747, 2.697, 0.334, 12.59, 42.26, 0.350),
+  kkill_bfu_e = c(0.001, 0.001, 0.000, 0.000, 0.001, 0.000, 0.001, 0.000, 0.000, 0.017, 1.549, 0.001),
+  kkill_cfu_e = c(0.011, 0.011, 0.000, 0.000, 0.012, 0.000, 0.003, 0.023, 1.423, 0.010, 9.670, 1.797),
   k_PEB = c(0.019, 0.016, 0.034, 0.034, 0.019, 0.009, 0.035, 0.170, 0.046, 0.035, 1.595, 0.984),
   k_MEB = c(0.319, 0.319, 0.028, 0.028, 0.363, 0.019, 0.018, 0.023, 0.010, 0.749, 0.249, 0.153),
   k_RET = c(0.000, 0.000, 0.000, 0.000, 0.000, 0.000, 0.001, 0.001, 0.000, 0.007, 0.085, 0.001)
@@ -303,7 +303,7 @@ k_syn_0      <- p["k_deg_EPO"] * p["R_0_EPO"] + p["k_int_EPO"] * EPO_rb_0
 EPO_cent_res <- P_EPO_0 - p["k_on_EPO"] * p["R_0_EPO"] * EPO_cent_0 + p["k_off_EPO"] * EPO_rb_0 - p["k_el_EPO"] * EPO_cent_0
 EPO_R_res    <- p["k_off_EPO"] * EPO_rb_0 - p["k_on_EPO"] * p["R_0_EPO"] * EPO_cent_0 - p["k_deg_EPO"] * p["R_0_EPO"] + k_syn_0
 
-GCSF_cent_0  <- p["VD_F"] * p["C_GCSF_cent_ref"]
+GCSF_cent_0  <- p["v_central_filgrastim"] * p["C_GCSF_cent_ref"]
 P_GCSF_ref   <- GCSF_cent_0 * (p["k_unspecific_F"] + p["v_max_GRA_F"] / (p["k_m_GRA_F"] + GCSF_cent_0))
 GCSF_res     <- P_GCSF_ref - p["k_unspecific_F"] * GCSF_cent_0 - p["v_max_GRA_F"] * GCSF_cent_0 / (p["k_m_GRA_F"] + GCSF_cent_0)
 

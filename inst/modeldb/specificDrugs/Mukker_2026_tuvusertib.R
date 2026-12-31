@@ -28,11 +28,6 @@ Mukker_2026_tuvusertib <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
-  paper_specific_parameters <- c(
-    "lkcl",
-    "slp"
-  )
-
   compartmentData <- list(
     depot = list(analyte = "tuvusertib", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "tuvusertib", units = "mg", specimen = "plasma", verified = TRUE),
@@ -128,8 +123,8 @@ Mukker_2026_tuvusertib <- function() {
     # KCL is both the zero-order production rate INTO the clearance compartment
     # and the drug-free first-order loss rate constant out of it, so the state
     # sits at 1 in the absence of drug (see model() for the algebra).
-    lkcl  <- log(0.0878); label("Clearance-compartment turnover rate constant (1/h)") # Table 1: KCL = 0.0878 1/h (0.0682, 0.115)
-    slp   <- 0.303;       label("Tuvusertib effect on clearance-compartment loss; SLP (%/(ng/mL))") # Table 1: SLP = 0.303 %/(ng/mL) (0.216, 0.407)
+    lkout_clearance_capacity  <- log(0.0878); label("Clearance-compartment turnover rate constant (1/h)") # Table 1: KCL = 0.0878 1/h (0.0682, 0.115)
+    slope_clearance_capacity   <- 0.303;       label("Tuvusertib effect on clearance-compartment loss; SLP (%/(ng/mL))") # Table 1: SLP = 0.303 %/(ng/mL) (0.216, 0.407)
 
     # --- Interindividual variability -----------------------------------------
     # Table 1 reports IIV as %CV; omega^2 = log(CV^2 + 1) for a log-normal.
@@ -150,7 +145,7 @@ Mukker_2026_tuvusertib <- function() {
     q    <- exp(lq)
     vp   <- exp(lvp)
     tlag <- exp(ltlag)
-    kcl  <- exp(lkcl)
+    kout_clearance_capacity  <- exp(lkout_clearance_capacity)
 
     # --- Observation ----------------------------------------------------------
     # Amounts are in mg and volumes in L, so central/vc is mg/L; x1000 converts
@@ -171,7 +166,7 @@ Mukker_2026_tuvusertib <- function() {
     # reduced the tuvusertib clearance").
     # SLP is tabulated in %/(ng/mL), so it enters the dimensionless bracket
     # as slp/100 with Cc in ng/mL.
-    d/dt(clearance_capacity) <- kcl - kcl * (1 + slp / 100 * Cc) * clearance_capacity
+    d/dt(clearance_capacity) <- kout_clearance_capacity - kout_clearance_capacity * (1 + slope_clearance_capacity / 100 * Cc) * clearance_capacity
     clearance_capacity(0)    <- 1
 
     # --- Disposition ----------------------------------------------------------

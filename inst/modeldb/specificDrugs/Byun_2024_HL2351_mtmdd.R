@@ -22,7 +22,7 @@ Byun_2024_HL2351_mtmdd <- function() {
   vignette <- "Byun_2024_tmdd_approximations"
   units <- list(time = "h", dosing = "nmol", concentration = "nmol/L")
 
-  paper_specific_parameters <- c("lc_il1r_t", "lk_recycling_fcrn", "lkss2", "lkup", "lk_depot_abs_site")
+  paper_specific_parameters <- c("lc_il1r_t", "lk_recycling_fcrn", "lk_depot_abs_site")
 
   compartmentData <- list(
     depot = list(analyte = "HL2351", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -72,7 +72,7 @@ Byun_2024_HL2351_mtmdd <- function() {
     lvc <- log(11.6); label("Apparent central volume of distribution (L)") # Table 4 case 1 mTMDD Vc = 11.6; S1 Text (b) THETA(8) 11.7
     lq <- log(0.0145); label("Apparent inter-compartmental clearance (L/h)") # Table 4 case 1 mTMDD Q = 0.0145; S1 Text (b) THETA(9)
     la_kss1 <- log(5.97); label("Drug-FcRn Michaelis-Menten constant in the absorption space (nmol)") # Table 4 case 1 mTMDD KSS1 = 5.97; S1 Text (b) THETA(2) 5.99
-    lkss2 <- log(67.8); label("Drug-IL1R Michaelis-Menten constant in central (nmol/L)") # Table 4 case 1 mTMDD KSS2 = 67.8; S1 Text (b) THETA(13)
+    lkss_il1r <- log(67.8); label("Drug-IL1R Michaelis-Menten constant in central (nmol/L)") # Table 4 case 1 mTMDD KSS2 = 67.8; S1 Text (b) THETA(13)
     ltlag <- log(0.407); label("Subcutaneous absorption lag time (h)") # S1 Text (b) THETA(15) Alag1 = 0.407 (not in Table 4)
 
     # Held constant at literature values (Table 4 asterisk; S1 Text (b) FIX).
@@ -109,7 +109,7 @@ Byun_2024_HL2351_mtmdd <- function() {
     q <- exp(lq)
     vp <- exp(lvp)
     a_kss1 <- exp(la_kss1)
-    kss2 <- exp(lkss2)
+    kss_il1r <- exp(lkss_il1r)
     kint <- exp(lkint)
     c_il1r_t <- exp(lc_il1r_t)
     a_fcrn_t <- exp(la_fcrn_t)
@@ -122,7 +122,7 @@ Byun_2024_HL2351_mtmdd <- function() {
     # Acpx = FcRn*A(2)/(KSS1+A(2)); Cf = A(3)/V3; Ccpx = Rtot*Cf/(KSS2+Cf).
     a_fcrn_d <- a_fcrn_t * abs_site / (a_kss1 + abs_site)
     Cc_total <- central / vc
-    c_cpx <- c_il1r_t * Cc_total / (kss2 + Cc_total)
+    c_cpx <- c_il1r_t * Cc_total / (kss_il1r + Cc_total)
 
     # States in the S1 Text (b) $MODEL order: DEPOT, ABS, CENTRAL, PERIPH.
     d/dt(depot) <- -k_depot_abs_site * depot

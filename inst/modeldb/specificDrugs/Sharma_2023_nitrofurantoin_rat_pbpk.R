@@ -29,7 +29,7 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
   )
   dosing <- c("a_plasma", "a_gut_lumen")
 
-  paper_specific_parameters <- c("tmc", "ffiltrate", "qfiltrate", "qurinec", "trc", "vehrc", "kehr", "kgutabs")
+  paper_specific_parameters <- c("ffiltrate", "qfiltrate", "qurinec", "vehrc", "kgutabs")
 
   compartmentData <- list(
     a_gut_lumen = list(analyte = "nitrofurantoin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -126,8 +126,8 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     # 11.45-vs-13.45 Table S4 typo resolution; the same value applies here.
     # ------------------------------------------------------------------
     qurinec <- 13.45 ; label("Urine excretion rate coefficient (1/h/kg)")                               # deposited files + V4 posterior mean 13.456; Table S4 typo 11.45
-    trc     <- 1.33  ; label("Tubular reabsorption rate coefficient (L/h/kg)")                          # Table S4 krc, Fitted, 1.33 (1.11-1.56); V4 posterior mean 1.3349
-    tmc     <- 8.02  ; label("Maximum active tubular secretion rate coefficient (mg/h/kg)")             # Table S4 Tmc, Fitted, 8.02 (6.78-9.30); V4 posterior mean 8.0241
+    cl_tubular_reabsorption     <- 1.33  ; label("Tubular reabsorption rate coefficient (L/h/kg)")                          # Table S4 krc, Fitted, 1.33 (1.11-1.56); V4 posterior mean 1.3349
+    vmax_tubular_secretion     <- 8.02  ; label("Maximum active tubular secretion rate coefficient (mg/h/kg)")             # Table S4 Tmc, Fitted, 8.02 (6.78-9.30); V4 posterior mean 8.0241
     km_tubular_secretion      <- 0.059 ; label("Concentration at half-maximal active tubular secretion (mg/L)")           # Table S4 Kt, Fitted, 0.059 (0.043-0.079); V4 posterior mean 0.0593
     vmax_liver   <- 0.47  ; label("Maximum hepatic metabolism rate coefficient; per g liver (mg/h/g)")              # Table S4 VmaxC, Fitted, 0.47 (0.42-0.53); V4 posterior mean 0.4729
     km      <- 5.83  ; label("Concentration at half-maximal hepatic metabolism (mg/L)")                 # Table S4 Km, Fitted, 5.83 (4.96-6.82); V4 posterior mean 5.8324
@@ -139,7 +139,7 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     # (Table S4 note: parameters marked ** use rat body weight as the basis).
     # ------------------------------------------------------------------
     vehrc   <- 0.52   ; label("Maximum hepatobiliary excretion rate coefficient (mg/h/kg)")             # Table S4 Vehrc rat column, Fitted, 0.52 (0.43-0.66)
-    kehr    <- 0.017  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")           # Table S4 Kehr rat column, Fitted, 0.017 (0.0014-0.063)
+    km_biliary_excretion    <- 0.017  ; label("Concentration at half-maximal hepatobiliary excretion (mg/L)")           # Table S4 Kehr rat column, Fitted, 0.017 (0.0014-0.063)
     kbile   <- 0.256  ; label("Bile-to-gut-lumen transfer rate coefficient (1/h/kg)")                   # Table S4 kbile rat column, Fitted, 0.256 (0.007-0.83)
     kgutabs <- 2.11   ; label("Gut-lumen absorption rate coefficient (1/h/kg)")                         # Table S4 kgutabs rat column, Fitted, 2.11 (1.80-2.48)
     kfeces  <- 0.0187 ; label("Faecal excretion rate constant from gut lumen (1/h)")                    # Table S4 kfeces rat column, Fitted, 0.0187 (0.00063-0.0649)
@@ -180,8 +180,8 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     # 3. Body-weight scaling of the fitted rate parameters.
     # ================================================================
     qurine    <- qurinec * bw
-    tr        <- trc     * bw
-    tm        <- tmc     * bw
+    tr        <- cl_tubular_reabsorption     * bw
+    tm        <- vmax_tubular_secretion     * bw
     vmax      <- vmax_liver   * 1000 * v_liver
     vehr      <- vehrc   * bw
     kbile_s   <- kbile   * bw
@@ -222,7 +222,7 @@ Sharma_2023_nitrofurantoin_rat_pbpk <- function() {
     # 7. Hepatic processes
     # ================================================================
     metabolism     <- vmax * c_liver * fu / (km   + c_liver * fu)
-    biliary_efflux <- vehr * c_liver * fu / (kehr + c_liver * fu)
+    biliary_efflux <- vehr * c_liver * fu / (km_biliary_excretion + c_liver * fu)
 
     # ================================================================
     # 8. ODE system -- 13 mass-balance amount states (mg).

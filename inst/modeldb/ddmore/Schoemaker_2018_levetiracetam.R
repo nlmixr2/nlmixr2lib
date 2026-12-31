@@ -76,7 +76,7 @@ Schoemaker_2018_levetiracetam <- function() {
     notes = "Population field detail is intentionally sparse: the DDMORE bundle for DDMODEL00000239 ships the .ctl, the .res, and the simulated dataset (39065 rows; 6107 adult monthly-count records and 32958 pediatric daily-count records by the bundle's own PED column), but not a baseline-demographics table. The Schoemaker 2018 publication PDF was not available when this model was built, so subject counts, study counts, and demographic distributions are not populated. The publication abstract (reproduced verbatim in the bundle's DDMODEL00000239.rdf model-has-description block) confirms the model fit is to a combined adult + pediatric (4-16 years) LEV cohort and reports 33.5% as the mixture-responder fraction. Update population fields when the publication PDF becomes available."
   )
 
-  paper_specific_parameters <- c("es50", "lbase_ped")
+  paper_specific_parameters <- c("lbase_ped")
 
   ini({
     # ------------------------------------------------------------------
@@ -107,7 +107,7 @@ Schoemaker_2018_levetiracetam <- function() {
     # ------------------------------------------------------------------
 
     lrbase   <- -1.09;        label("Typical log baseline seizure rate (seizures/day)")             # Output_real_P241.res TH 1
-    es50    <- 2.75;         label("Markov ES50; seizures-per-record at which Markov amplitude is half-max (seizures)") # Output_real_P241.res TH 2
+    ec50_previous_seizure_count    <- 2.75;         label("Markov ES50; seizures-per-record at which Markov amplitude is half-max (seizures)") # Output_real_P241.res TH 2
     lsmax   <- 1.28;         label("Maximum Markov amplitude on log-rate scale; added to log baseline rate as PDV -> Inf, only when CHILD = 1 (unitless)") # Output_real_P241.res TH 3
     lplac   <- -0.16;        label("Typical log placebo effect during active treatment phase; added to log rate when TRT_PHASE = 1 (unitless)") # Output_real_P241.res TH 4
     lemax   <- -3.13;        label("Typical log Emax; Emax drug effect on log rate; negative because increased exposure suppresses count (unitless)") # Output_real_P241.res TH 5
@@ -191,7 +191,7 @@ Schoemaker_2018_levetiracetam <- function() {
     # For adult records (CHILD = 0) the source dataset uses PDV = -99 as
     # a sentinel; the CHILD multiplier zeroes the term so the sentinel
     # value is harmless.
-    markov_addend <- CHILD * exp(lsmax_subject) * PDV / (es50 + PDV)
+    markov_addend <- CHILD * exp(lsmax_subject) * PDV / (ec50_previous_seizure_count + PDV)
     log_rate_baseline <- ls0_subject + markov_addend
 
     # Drug-effect Hill term (Emax on CAV). CAV is in mg/L; exp(lec50) is

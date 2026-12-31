@@ -925,7 +925,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "c_max",
-    "durp",
+    "dur_absorption_entinostat",
     "il12_50",
     "il7_50",
     "k_a1_ent",
@@ -939,7 +939,6 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     "k_deg_no",
     "k_dose2",
     "kc_ent",
-    "lagp",
     "n_treg_ctla4",
     "vol_v_c",
     "vol_v_p",
@@ -947,7 +946,8 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     "virus_burst_size",
     "il12_max",
     "il7_max",
-    "k_m1p1_tcr_nonsignal"
+    "k_m1p1_tcr_nonsignal",
+    "n_generations_tcr"
   )
 
   ini({
@@ -985,7 +985,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     k_il2_sec <- fixed(433594223280); label("rate of IL2 secretion from T cells (1/day)")  # Yamada S5 / Wang 2020 S2 (k_IL2_sec = 3e-05 nanomole/cell/hour)
     il2_50 <- fixed(1.9270854368e+14); label("T cell activation half-maximal IL2 concentration (count/L)")  # Yamada S5 / Wang 2020 S2 (IL2_50 = 0.32 nanomolarity)
     il2_50_treg <- fixed(1.9270854368e+12); label("Treg activation half-maximal IL2 concentration (count/L)")  # Yamada S5 / Wang 2020 S2 (IL2_50_Treg = 0.0032 nanomolarity)
-    n0 <- fixed(2); label("numer of activated T cell generation by TCR signaling only (unitless)")  # Yamada S5 / Wang 2020 S2 (N0 = 2 dimensionless)
+    n_generations_tcr <- fixed(2); label("numer of activated T cell generation by TCR signaling only (unitless)")  # Yamada S5 / Wang 2020 S2 (N0 = 2 dimensionless)
     n_costim <- fixed(3); label("numer of activated T cell generation by co-stimulatory signaling only (unitless)")  # Yamada S5 / Wang 2020 S2 (N_costim = 3 [2 - 5] dimensionless)
     n_il2 <- fixed(11); label("maximum number of activated T cell generations due to IL2 (unitless)")  # Yamada S5 / Wang 2020 S2 (N_IL2 = 11 dimensionless)
     k_treg <- fixed(1); label("Rate of T cell death by Tregs (1/day)")  # Yamada S5 / Wang 2020 S2 (k_Treg = 1 [0.1 - 1] 1/day); SBML deposit carries 2
@@ -999,7 +999,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     q_T1_P_out <- fixed(1); label("rate of T1 tranport out of the peripheral compartment (1/day)")  # Yamada S5 / Wang 2020 S2 (q_T1_P_out = 1 1/day)
     q_T1_T_in <- fixed(4.824); label("rate of T1 tranport into the tumour compartment calculated based on T cell transmigration rate and T cell ... (1/(L*day))")  # Yamada S5 / Wang 2020 S2 (q_T1_T_in = 3.35e-06 1/(centimeter^3*minute))
     k_t1_lymph_node_out <- fixed(24); label("rate of T1 tranport out of the LN compartment (1/day)")  # Yamada S5 / Wang 2020 S2 (q_T1_LN_out = 24 1/day)
-    k_t1 <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (1/day)")  # Yamada S5 / Wang 2020 S2 (k_T1 = 0.1 [0.05 - 0.5] 1/day)
+    kdeath_tcell_exhaustion <- fixed(0.1); label("Rate of T cell exhaustion by cancer cells (1/day)")  # Yamada S5 / Wang 2020 S2 (k_T1 = 0.1 [0.05 - 0.5] 1/day)
     k_c_t1 <- fixed(2); label("Rate of cancer cell death by T cells (1/day)")  # Yamada S5 / Wang 2020 S2 (k_C_T1 = 2 [2 - 10] 1/day)
     k_apc_mat <- fixed(1.5); label("Maximum rate of APC maturation (1/day)")  # Yamada S5 / Wang 2020 S2 (k_APC_mat = 1.5 1/day)
     k_apc_mig <- fixed(4); label("Rate of APC migration (1/day)")  # Yamada S5 / Wang 2020 S2 (k_APC_mig = 4 1/day)
@@ -1007,7 +1007,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     k_mapc_death <- fixed(0.02); label("Rate of mAPC death (1/day)")  # Yamada S5 / Wang 2020 S2 (k_mAPC_death = 0.02 1/day)
     apc0_t <- fixed(400000000); label("Steady state density of CD103+ APCs in the tumor, calculated to fit basal APC equal to 26000/cm^3 from (count/L)")  # Yamada S5 / Wang 2020 S2 (APC0_T = 400000 cell/milliliter)
     apc0_ln <- fixed(1200000000); label("Steady state density of all APC subtypes in the LN- divided by 10 to only take CD103+ based on (count/L)")  # Yamada S5 / Wang 2020 S2 (APC0_LN = 1200000 cell/milliliter)
-    k_c <- fixed(2); label("Cytokine rate constant (1/day)")  # Yamada S5 / Wang 2020 S2 (k_c = 2 1/day)
+    kdeg_cytokine <- fixed(2); label("Cytokine rate constant (1/day)")  # Yamada S5 / Wang 2020 S2 (k_c = 2 1/day)
     c0 <- fixed(6.02214199e+14); label("Baseline cytokine concentration (count/L)")  # Yamada S5 / Wang 2020 S2 (c0 = 1e-09 molarity)
     ec50_apc_maturation <- fixed(6.02214199e+14); label("Cytokine concentration for half-maximal APC maturation (count/L)")  # Yamada S5 / Wang 2020 S2 (c50 = 1e-09 molarity)
     damps <- fixed(8069670266.6); label("Concentration of cytokines released per dying cancer cell (unitless)")  # Yamada S5 / Wang 2020 S2 (DAMPs = 1.34e-14 mole/cell)
@@ -1137,8 +1137,8 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     k_a2_ent <- fixed(59.28); label("GI absorption rate (1/day)")  # Yamada S5 / Wang 2020 S2 (k_a2_ENT = 2.47 [2.47 - 7.47] 1/hour); SBML deposit carries 2.5
     k_cln_ent <- fixed(1.76628443751e+21); label("Non-linear clearance rate of entinostat (count/(L*day))")  # Yamada S5 / Wang 2020 S2 (k_cln_ENT = 1.22e-4 [6e-5 - 1.22e-4] mole/(liter*hour)); full precision 0.000122207654715555 from the SBML deposit
     kc_ent <- fixed(5.64763049312e+18); label("Kd for non-linear clearnance (count/L)")  # Yamada S5 / Wang 2020 S2 (Kc_ENT = 9.378109155345853e-06 mole/liter)
-    lagp <- fixed(0.151966666667); label("Tlag (entinostat) (day)")  # Yamada S5 / Wang 2020 S2 (lagP = 3.6472 hour)
-    durp <- fixed(0.0074875); label("Duration of zero-order absorption (entinostat) (day)")  # Yamada S5 / Wang 2020 S2 (durP = 0.1797 hour)
+    tlag_entinostat <- fixed(0.151966666667); label("Tlag (entinostat) (day)")  # Yamada S5 / Wang 2020 S2 (lagP = 3.6472 hour)
+    dur_absorption_entinostat <- fixed(0.0074875); label("Duration of zero-order absorption (entinostat) (day)")  # Yamada S5 / Wang 2020 S2 (durP = 0.1797 hour)
     k_dose2 <- fixed(0.3312); label("First-order absorption rate (1/day)")  # Yamada S5 / Wang 2020 S2 (k_dose2 = 0.0138 1/hour)
     q_P_ENT <- fixed(27648); label("Volumetric flow rate of entinostat into peripheral tissues (L/day)")  # Yamada S5 / Wang 2020 S2 (q_P_ENT = 320 milliliter/second)
     q_T_ENT <- fixed(276480); label("Volumetric flow rate of entinostat into tumor tissues (L/day)")  # Yamada S5 / Wang 2020 S2 (q_T_ENT = 3200 [3200 - 3420] milliliter/second)
@@ -1349,8 +1349,8 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     H_Treg_P <- (((x_V_P_Treg_CTLA4_ipi+(2*x_V_P_Treg_CTLA4_ipi_CTLA4))/treg_ctla4_50))^n_treg_ctla4/((((x_V_P_Treg_CTLA4_ipi+(2*x_V_P_Treg_CTLA4_ipi_CTLA4))/treg_ctla4_50))^n_treg_ctla4+1)   # Table S4 (H_Treg_P)
     H_MDSC_C1 <- 1-((1-(x_V_T_NO/(ic50_no_ctl+x_V_T_NO)))*(1-(x_V_T_ArgI/(ic50_argi_ctl+x_V_T_ArgI)))*(1-(x_V_T_ENT/(x_V_T_ENT+ic50_ent_argi))))   # Table S4 (H_MDSC_C1)
     H_ENT_C1 <- x_V_T_ENT/(x_V_T_ENT+ic50_ent_c)   # Table S4 (H_ENT_C1)
-    R_Tcell <- (((k_t1*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*(1-H_PD1_C1)*(1-H_MDSC_C1))   # Table S4 (R_Tcell)
-    N_aT <- n0+(n_costim*H_CD28_APC)+((n_il2*x_V_LN_IL2)/(il2_50+x_V_LN_IL2))   # Table S4 (N_aT)
+    R_Tcell <- (((kdeath_tcell_exhaustion*x_V_T_T1*x_V_T_C1)/(C_total+T_total+1))*(1-H_PD1_C1)*(1-H_MDSC_C1))   # Table S4 (R_Tcell)
+    N_aT <- n_generations_tcr+(n_costim*H_CD28_APC)+((n_il2*x_V_LN_IL2)/(il2_50+x_V_LN_IL2))   # Table S4 (N_aT)
 
     # Wang 2020 Table S6 event (inherited platform; Yamada tabulates no events):
     # cancer cells are set to zero once fewer than 0.9 cells
@@ -1391,7 +1391,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v28 <- k_t1_death*x_V_T_T1   # R28 T cell death in the tumour compartment
     v29 <- k_t1_death*x_V_LN_T1   # R29 T cell death in the lymph node compartment
     v30 <- (k_treg*x_V_T_T1*Tregs_)/(C_total+T_total+1)   # R30 T cell death from Tregs
-    v31 <- ((k_t1*x_V_T_T1*C_total)/(C_total+T_total+1))*H_PD1_C1   # R31 T cell death from cancer
+    v31 <- ((kdeath_tcell_exhaustion*x_V_T_T1*C_total)/(C_total+T_total+1))*H_PD1_C1   # R31 T cell death from cancer
     v32 <- q_T1_P_in*x_V_C_T1   # R32 T cell transport into the peripheral compartment
     v33 <- q_T1_P_out*x_V_P_T1   # R33 T cell transport out of the peripheral compartment
     v34 <- q_T1_T_in*vol_V_T*x_V_C_T1   # R34 T cell transport into the tumour compartment
@@ -1405,7 +1405,7 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     v41 <- k_apc_mig*x_V_T_mAPC   # R41 APC migration to the lymph node
     v42 <- k_mapc_death*x_V_T_mAPC   # R42 mAPC death in the tumour
     v43 <- k_mapc_death*x_V_LN_mAPC   # R43 mAPC death in the lymph node
-    v44 <- k_c*(c0-x_V_T_c)*vol_V_T   # R44 Baseline cytokine secretion/degradation
+    v44 <- kdeg_cytokine*(c0-x_V_T_c)*vol_V_T   # R44 Baseline cytokine secretion/degradation
     v45 <- R_Tcell*damps   # R45 Cytokine release in response to the tumour
     v46 <- (kout*x_A_e_M1*m_A_e)-(kin*x_A_s_M1*m_A_s)   # R46 MHC translocation
     v47 <- n_t0_clones*p0_c1*((a_k_C1_death+a_k_C1_therapy+(((k_c_t1*x_V_T_T1)/(C_total+T_total+1))*(1-H_PD1_C1*0.65)))*x_V_T_C1+kdeath_infected*x_V_T_Cit)*vol_V_T   # R47 Antigen deposition from dying cancer cells (incl. virus-lysed infected cells)
@@ -1700,9 +1700,9 @@ Yamada_2025_oncolyticVirus_human_qsp <- function() {
     # F_ENT_buccal enters the buccal depot as a zero-order input over durP; the
     # remainder enters Dose2 as a bolus after the lag lagP (Figure 2A). ----
     f(q_V_C_ENT_Buccal) <- f_ent_buccal
-    dur(q_V_C_ENT_Buccal) <- durp
+    dur(q_V_C_ENT_Buccal) <- dur_absorption_entinostat
     f(q_V_C_Dose2) <- 1 - f_ent_buccal
-    alag(q_V_C_Dose2) <- lagp
+    alag(q_V_C_Dose2) <- tlag_entinostat
 
     # ---- outputs ----
     # tumour diameter [cm] from the total tumour volume assuming a sphere

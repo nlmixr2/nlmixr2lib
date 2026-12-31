@@ -87,7 +87,7 @@ entry. The table below collects the structural provenance in one place.
 | `ec50_cip_slp`, `ec50_cip_pwr` | 1.38, 0.996 | Table 1, EC50 = 1.38 x MIC^0.996 FIX |
 | `ec50_cip_r` | 1.53 mg/L | Table 1, FIX |
 | `fmut_cip`, `fmut_prc47` | 1.23e-6, 3.91e-3 | Table 1, both FIX |
-| `ksnc_max`, `ksnc50`, `hill_snc`, `kncs`, `tnc` | 4.69, 0.183, 20, 0.449, 3.2 | Table 1, all FIX |
+| `ksnc_max`, `ksnc50`, `hill_snc`, `k_noncolony_susceptible`, `t_noncolony_transfer_end` | 4.69, 0.183, 20, 0.449, 3.2 | Table 1, all FIX |
 | `emax_cst_s` | 50 /h | Table 1, FIX to stabilise (sensitivity over 30/50/100/150) |
 | `emax_cstrc47`, `emax_cst_r_lab`, `emax_cstpr` | 1.44, 2.44, 2.44 /h | Table 1 (1.1% RSE) |
 | `ec50_cst` | 0.110 mg/L | Table 1 (1.4% RSE) |
@@ -96,7 +96,7 @@ entry. The table below collects the structural provenance in one place.
 | `fmut_cst` | 3.80e-6 | Table 1 (1.7% RSE) |
 | `int_cstc47`, `int_cst347`, `int_cip` | 0.541, 1.19, 1.60 | Table 1 (1.3 / 3.2 / 0.75% RSE) |
 | `fuMin`, `fuMax`, `fuC50` | 0.328, 1 FIX, 0.522 mg/L | Supplementary Table S1 |
-| `kbin_max`, `ic50_binding_colistin_bound`, `kunb` | 0.189 /h, 0.0347 mg/L, 0.122 /h | Supplementary Table S1 |
+| `kbin_max`, `ic50_binding_colistin_bound`, `koff_labware_colistin` | 0.189 /h, 0.0347 mg/L, 0.122 /h | Supplementary Table S1 |
 | `addSd` | 1.2983 log10 CFU/mL | `run422b_clean.mod` `$ERROR`: `W = SQRT(SIGMA(1) + SIGMA(2))` |
 | Ciprofloxacin popPK (`vcCip`, `vpCip`, `qCip`, `clCip`) | 38 L, 73 L, 60 L/h, 18 L/h | `PKPD_CIPCST_run422b.cpp` `$PARAM` (Khachman 2011) |
 | Colistimethate/colistin popPK | see model file | `PKPD_CIPCST_run422b.cpp` `$PARAM` (Kristoffersson 2020) |

@@ -75,7 +75,7 @@ MATLAB code (`Inputs.m`, `Momin2021.m`, `SchmidtPerm.m`, `SchmidtVoid.m`).
 |---|---|---|---|
 | `lmw` (`Mw`) | `log(137)` | kDa | Fig. 1e; `Momin2021.m` line 111 (lead construct `LAIR-LAIR-MSAH464Q-IL2`) |
 | `lkd_col` (`Kd,col`) | `log(14e-9)` | M | `Momin2021.m` line 111 (`14e-9 M`; Fig. 1e reports `13 nM`, Fig. 2c scatter `13.8e-9 M`) |
-| `lrcap` (`Rcap`) | `log(8e-6)` | m | Supplementary Table 1 (`8 um`); `Inputs.m` line 56 (`8E-6`) |
+| `lr_capillary` (`Rcap`) | `log(8e-6)` | m | Supplementary Table 1 (`8 um`); `Inputs.m` line 56 (`8E-6`) |
 | `lr_krogh` (`RKrogh`) | `log(75e-6)` | m | Supplementary Table 1 (`75 um`); `Inputs.m` line 57 (`75E-6`) |
 | `lv_tumor` (`Vtumor`) | `log(100e-6)` | L | `Momin2021.m` line 619 (`100E-6` L = `100 mm^3`; Supp. Table 1 prints `50 mm^3`) |
 | `lv_blood` (`Vblood`) | `log(2e-3)` | L | Supplementary Table 1 (`~2 mL`); `Momin2021.m` line 619 (`2E-3` L) |

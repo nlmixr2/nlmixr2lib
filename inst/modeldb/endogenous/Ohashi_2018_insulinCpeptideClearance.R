@@ -36,7 +36,14 @@ Ohashi_2018_insulinCpeptideClearance <- function() {
   paper_specific_residual_sds <- c("addSd_Ic", "addSd_CPc")
   # Constants of the published insulin / C-peptide clearance equations and of the
   # insulin-infusion forcing function, under the symbols of the paper.
-  paper_specific_parameters <- c("kratio", "kIout", "kCPout", "ii1", "ii2", "ii3")
+  paper_specific_parameters <- c(
+    "kratio",
+    "kIout",
+    "kCPout",
+    "amplitude_insulin_infusion",
+    "coef_time_insulin_infusion",
+    "plateau_insulin_infusion"
+  )
 
   units <- list(
     time = "min",
@@ -194,9 +201,9 @@ Ohashi_2018_insulinCpeptideClearance <- function() {
     # (Biostator-controlled) infusion rather than estimated as model parameters; the clamp
     # protocol (40 mU/m^2/min) was identical for every subject, so the defaults are the medians
     # across all 111 subjects (Supplementary Table S9) and are held fixed().
-    ii1 <- fixed(29.373) ; label("Insulin-infusion forcing amplitude, paper symbol ii1 (pmol/kg/min)") # Table S9 median across subjects: ii1 = 29.373
-    ii2 <- fixed(-0.28156) ; label("Insulin-infusion forcing decay rate, paper symbol ii2 (1/min)") # Table S9 median across subjects: ii2 = -0.28156
-    ii3 <- fixed(8.7273) ; label("Insulin-infusion forcing plateau, paper symbol ii3 (pmol/kg/min)") # Table S9 median across subjects: ii3 = 8.7273
+    amplitude_insulin_infusion <- fixed(29.373) ; label("Insulin-infusion forcing amplitude, paper symbol ii1 (pmol/kg/min)") # Table S9 median across subjects: ii1 = 29.373
+    coef_time_insulin_infusion <- fixed(-0.28156) ; label("Insulin-infusion forcing decay rate, paper symbol ii2 (1/min)") # Table S9 median across subjects: ii2 = -0.28156
+    plateau_insulin_infusion <- fixed(8.7273) ; label("Insulin-infusion forcing plateau, paper symbol ii3 (pmol/kg/min)") # Table S9 median across subjects: ii3 = 8.7273
 
     # ================= Residual error =================
     # The model is deterministic: Ohashi 2018 fit each subject by minimising a residual sum of
@@ -231,7 +238,7 @@ Ohashi_2018_insulinCpeptideClearance <- function() {
     # Insulin infusion forcing function (Eqs. 7-8): nonzero only during the euglycemic clamp
     # (t > 100 min). BV is blood volume in L/kg (75 or 65 mL/kg by sex); influx is in pmol/L/min.
     bv <- (75 * (1 - SEXF) + 65 * SEXF) * 1e-3
-    influx <- (t > 100) * (ii1 * exp(ii2 * (t - 100)) + ii3) / bv
+    influx <- (t > 100) * (amplitude_insulin_infusion * exp(coef_time_insulin_infusion * (t - 100)) + plateau_insulin_infusion) / bv
 
     # Eq. 3: serum insulin. Post-hepatic delivery kratio*vCPin, peripheral clearance kIout, and
     # the exogenous infusion; I(0) = Ib (= INS_BL).

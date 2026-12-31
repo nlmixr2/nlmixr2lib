@@ -10,5 +10,13 @@ former_names:
   now: f_ehc
   models: 1
   step: one-meaning
+- name: lehc
+  now: lf_ehc
+  models: 2
+  step: short-names
+- name: lehcp
+  now: lf_ehc
+  models: 2
+  step: short-names
 gloss: canonical fraction of eliminated drug reabsorbed by enterohepatic circulation
 section: Paper-named mechanistic parameters

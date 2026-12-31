@@ -84,7 +84,7 @@ Supplementary Figure 2.
 | `lkbtoc` (kBtoC) | 0.00032 1/h | Table 1 |
 | `ladjnmax` (ADJNmax) | 4.13 | Table 1 |
 | `ladjk0` (ADJk0) | 0.96 | Table 1 |
-| `mics` (fixed) | 3.13 mg/L | Results (naive MIC) |
+| `mic_susceptible` (fixed) | 3.13 mg/L | Results (naive MIC) |
 | `micls` (fixed) | 50 mg/L | Supplementary Figure 2 (regrown, without biofilm) |
 | `etalk0` / `etalpopmax` / `etalkkill_max` | 8.99 / 10.04 / 9.60 CV% | Table 1 |
 | ODEs `d/dt(...)` | n/a | Equations 3, 5, 7, 9, 12-23 |

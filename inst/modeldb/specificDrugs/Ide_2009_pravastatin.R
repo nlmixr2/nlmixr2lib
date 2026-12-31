@@ -97,8 +97,6 @@ Ide_2009_pravastatin <- function() {
   #   similar reasons).
   # * `tg` parameter. Encoded as `ltg` (log-transformed gallbladder-emptying
   #   time). Not in the canonical PK-parameter register; paper-named.
-  paper_specific_parameters <- c("ltg")
-
   ini({
     # Erlang absorption (Ide 2009 Table II, Final Model).
     # Mean transit time MTT and number of transit compartments N_depot = 8
@@ -122,7 +120,7 @@ Ide_2009_pravastatin <- function() {
     #      mechanism).
     lk12 <- log(0.183); label("Central -> gallbladder rate constant k12 (1/h)")                      # Table II Final Model K12 = 0.183 1/h (RSE 10.3%)
     lk21 <- log(0.436); label("Gallbladder -> central rate constant k21; gated by t >= tg (1/h)")    # Table II Final Model K21 = 0.436 1/h (RSE 6.8%)
-    ltg  <- log(3.61);  label("Gallbladder-emptying time tg (h)")                                    # Table II Final Model tg = 3.61 h (RSE 1.6%)
+    ltdelay_gallbladder_emptying  <- log(3.61);  label("Gallbladder-emptying time tg (h)")                                    # Table II Final Model tg = 3.61 h (RSE 1.6%)
 
     # Bioavailability anchor: population-mean apparent bioavailability Fa
     # from gastric conversion. Fa = AUCpra / (AUCpra + AUCrms); using Table II
@@ -171,7 +169,7 @@ Ide_2009_pravastatin <- function() {
     vc  <- exp(lvc  + etalvc)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21)
-    tg  <- exp(ltg)
+    tdelay_gallbladder_emptying  <- exp(ltdelay_gallbladder_emptying)
 
     # Erlang transit absorption: chain of N_depot = 8 compartments linked
     # by the common rate constant ktr = N_depot / MTT (Savic 2007 formulation,
@@ -192,7 +190,7 @@ Ide_2009_pravastatin <- function() {
     # accumulates from t = 0 via k12 and begins releasing via k21 only at
     # t >= tg. `t` is rxode2's absolute time variable.
     flow_c_to_g <- k12 * central
-    flow_g_to_c <- k21 * gallbladder * (t >= tg)
+    flow_g_to_c <- k21 * gallbladder * (t >= tdelay_gallbladder_emptying)
 
     # ODE system
     d/dt(depot)       <- -ktr * depot

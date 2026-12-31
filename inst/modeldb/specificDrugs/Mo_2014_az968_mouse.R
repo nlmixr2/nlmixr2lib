@@ -19,7 +19,7 @@ Mo_2014_az968_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkin_tumor", "ltd_div", "ltd_apo", "lpwth")
+  paper_specific_parameters <- c("ltd_div", "ltd_apo", "lcoef_division_efficiency")
 
   compartmentData <- list(
     depot = list(analyte = "AZ968", units = "mg/kg", specimen = "administration site", verified = TRUE),
@@ -55,7 +55,7 @@ Mo_2014_az968_mouse <- function() {
     # Lifespan TGI parameters: Mo 2014 Table 4 (left, Lifespan TGI Model).
     ltd_div <- fixed(log(1.28)); label("Tumor cell lifespan (doubling time) T (day)") # Table 4: T = 1.28 day, grid search
     ltd_apo <- fixed(log(5.56)); label("Apoptosis duration TA (day)") # Table 4: TA = 5.56 day, grid search
-    lpwth <- log(80.8); label("Linear-phase division-efficiency product pwth = (p0 - 1) wth (mm^3)") # Table 4: Pwth = 80.8 mm^3
+    lcoef_division_efficiency <- log(80.8); label("Linear-phase division-efficiency product pwth = (p0 - 1) wth (mm^3)") # Table 4: Pwth = 80.8 mm^3
     lkin_tumor <- log(49.9); label("Tumor production rate before the experiment kin0 (mm^3/day)") # Table 4: kin0 = 49.9 mm^3/day
     ldrug_slope <- log(2.30e-3); label("Second-order drug potency constant k2 (mL/ng/day)") # Table 4: k2 = 2.30e-3 mL/ng/day
     lrbase_tumor <- fixed(log(180)); label("Tumor volume at the first dose w0 (mm^3)") # Figure 8 caption: initial tumor volume fixed at 180 mm^3
@@ -80,7 +80,7 @@ Mo_2014_az968_mouse <- function() {
   model({
     td_div <- exp(ltd_div)
     td_apo <- exp(ltd_apo)
-    pwth <- exp(lpwth)
+    coef_division_efficiency <- exp(lcoef_division_efficiency)
     kin_tumor <- exp(lkin_tumor)
     drugSlope <- exp(ldrug_slope)
     rbase <- exp(lrbase_tumor)
@@ -109,7 +109,7 @@ Mo_2014_az968_mouse <- function() {
 
     # Tumor volume w = M + A (Eq. 17); linear-phase efficiency p(w) (Eq. 16)
     tumor_vol <- cycling_cells + damaged_cells1
-    pw <- 1 + pwth / tumor_vol
+    pw <- 1 + coef_division_efficiency / tumor_vol
     # Non-cycle-specific linear drug effect (Eq. 18)
     eff <- drugSlope * Cc
 
@@ -121,124 +121,124 @@ Mo_2014_az968_mouse <- function() {
     # code additionally holds p_d1 out until t = T.
     w_d1 <- rbase
     if (t >= td_div) {w_d1 <- delay(cycling_cells, td_div) + delay(damaged_cells1, td_div)}
-    p_d1 <- 1; if (t >= td_div) {p_d1 <- 1 + pwth / w_d1}
+    p_d1 <- 1; if (t >= td_div) {p_d1 <- 1 + coef_division_efficiency / w_d1}
     w_d2 <- rbase
     if (t >= 2 * td_div) {w_d2 <- delay(cycling_cells, 2 * td_div) + delay(damaged_cells1, 2 * td_div)}
-    p_d2 <- 1; if (t >= 1.5 * td_div) {p_d2 <- 1 + pwth / w_d2}
+    p_d2 <- 1; if (t >= 1.5 * td_div) {p_d2 <- 1 + coef_division_efficiency / w_d2}
     w_d3 <- rbase
     if (t >= 3 * td_div) {w_d3 <- delay(cycling_cells, 3 * td_div) + delay(damaged_cells1, 3 * td_div)}
-    p_d3 <- 1; if (t >= 2.5 * td_div) {p_d3 <- 1 + pwth / w_d3}
+    p_d3 <- 1; if (t >= 2.5 * td_div) {p_d3 <- 1 + coef_division_efficiency / w_d3}
     w_d4 <- rbase
     if (t >= 4 * td_div) {w_d4 <- delay(cycling_cells, 4 * td_div) + delay(damaged_cells1, 4 * td_div)}
-    p_d4 <- 1; if (t >= 3.5 * td_div) {p_d4 <- 1 + pwth / w_d4}
+    p_d4 <- 1; if (t >= 3.5 * td_div) {p_d4 <- 1 + coef_division_efficiency / w_d4}
     w_d5 <- rbase
     if (t >= 5 * td_div) {w_d5 <- delay(cycling_cells, 5 * td_div) + delay(damaged_cells1, 5 * td_div)}
-    p_d5 <- 1; if (t >= 4.5 * td_div) {p_d5 <- 1 + pwth / w_d5}
+    p_d5 <- 1; if (t >= 4.5 * td_div) {p_d5 <- 1 + coef_division_efficiency / w_d5}
     w_d6 <- rbase
     if (t >= 6 * td_div) {w_d6 <- delay(cycling_cells, 6 * td_div) + delay(damaged_cells1, 6 * td_div)}
-    p_d6 <- 1; if (t >= 5.5 * td_div) {p_d6 <- 1 + pwth / w_d6}
+    p_d6 <- 1; if (t >= 5.5 * td_div) {p_d6 <- 1 + coef_division_efficiency / w_d6}
     w_d7 <- rbase
     if (t >= 7 * td_div) {w_d7 <- delay(cycling_cells, 7 * td_div) + delay(damaged_cells1, 7 * td_div)}
-    p_d7 <- 1; if (t >= 6.5 * td_div) {p_d7 <- 1 + pwth / w_d7}
+    p_d7 <- 1; if (t >= 6.5 * td_div) {p_d7 <- 1 + coef_division_efficiency / w_d7}
     w_d8 <- rbase
     if (t >= 8 * td_div) {w_d8 <- delay(cycling_cells, 8 * td_div) + delay(damaged_cells1, 8 * td_div)}
-    p_d8 <- 1; if (t >= 7.5 * td_div) {p_d8 <- 1 + pwth / w_d8}
+    p_d8 <- 1; if (t >= 7.5 * td_div) {p_d8 <- 1 + coef_division_efficiency / w_d8}
     w_d9 <- rbase
     if (t >= 9 * td_div) {w_d9 <- delay(cycling_cells, 9 * td_div) + delay(damaged_cells1, 9 * td_div)}
-    p_d9 <- 1; if (t >= 8.5 * td_div) {p_d9 <- 1 + pwth / w_d9}
+    p_d9 <- 1; if (t >= 8.5 * td_div) {p_d9 <- 1 + coef_division_efficiency / w_d9}
     w_d10 <- rbase
     if (t >= 10 * td_div) {w_d10 <- delay(cycling_cells, 10 * td_div) + delay(damaged_cells1, 10 * td_div)}
-    p_d10 <- 1; if (t >= 9.5 * td_div) {p_d10 <- 1 + pwth / w_d10}
+    p_d10 <- 1; if (t >= 9.5 * td_div) {p_d10 <- 1 + coef_division_efficiency / w_d10}
     w_d11 <- rbase
     if (t >= 11 * td_div) {w_d11 <- delay(cycling_cells, 11 * td_div) + delay(damaged_cells1, 11 * td_div)}
-    p_d11 <- 1; if (t >= 10.5 * td_div) {p_d11 <- 1 + pwth / w_d11}
+    p_d11 <- 1; if (t >= 10.5 * td_div) {p_d11 <- 1 + coef_division_efficiency / w_d11}
     w_d12 <- rbase
     if (t >= 12 * td_div) {w_d12 <- delay(cycling_cells, 12 * td_div) + delay(damaged_cells1, 12 * td_div)}
-    p_d12 <- 1; if (t >= 11.5 * td_div) {p_d12 <- 1 + pwth / w_d12}
+    p_d12 <- 1; if (t >= 11.5 * td_div) {p_d12 <- 1 + coef_division_efficiency / w_d12}
     w_d13 <- rbase
     if (t >= 13 * td_div) {w_d13 <- delay(cycling_cells, 13 * td_div) + delay(damaged_cells1, 13 * td_div)}
-    p_d13 <- 1; if (t >= 12.5 * td_div) {p_d13 <- 1 + pwth / w_d13}
+    p_d13 <- 1; if (t >= 12.5 * td_div) {p_d13 <- 1 + coef_division_efficiency / w_d13}
     w_d14 <- rbase
     if (t >= 14 * td_div) {w_d14 <- delay(cycling_cells, 14 * td_div) + delay(damaged_cells1, 14 * td_div)}
-    p_d14 <- 1; if (t >= 13.5 * td_div) {p_d14 <- 1 + pwth / w_d14}
+    p_d14 <- 1; if (t >= 13.5 * td_div) {p_d14 <- 1 + coef_division_efficiency / w_d14}
     w_d15 <- rbase
     if (t >= 15 * td_div) {w_d15 <- delay(cycling_cells, 15 * td_div) + delay(damaged_cells1, 15 * td_div)}
-    p_d15 <- 1; if (t >= 14.5 * td_div) {p_d15 <- 1 + pwth / w_d15}
+    p_d15 <- 1; if (t >= 14.5 * td_div) {p_d15 <- 1 + coef_division_efficiency / w_d15}
     w_d16 <- rbase
     if (t >= 16 * td_div) {w_d16 <- delay(cycling_cells, 16 * td_div) + delay(damaged_cells1, 16 * td_div)}
-    p_d16 <- 1; if (t >= 15.5 * td_div) {p_d16 <- 1 + pwth / w_d16}
+    p_d16 <- 1; if (t >= 15.5 * td_div) {p_d16 <- 1 + coef_division_efficiency / w_d16}
     w_d17 <- rbase
     if (t >= 17 * td_div) {w_d17 <- delay(cycling_cells, 17 * td_div) + delay(damaged_cells1, 17 * td_div)}
-    p_d17 <- 1; if (t >= 16.5 * td_div) {p_d17 <- 1 + pwth / w_d17}
+    p_d17 <- 1; if (t >= 16.5 * td_div) {p_d17 <- 1 + coef_division_efficiency / w_d17}
     w_d18 <- rbase
     if (t >= 18 * td_div) {w_d18 <- delay(cycling_cells, 18 * td_div) + delay(damaged_cells1, 18 * td_div)}
-    p_d18 <- 1; if (t >= 17.5 * td_div) {p_d18 <- 1 + pwth / w_d18}
+    p_d18 <- 1; if (t >= 17.5 * td_div) {p_d18 <- 1 + coef_division_efficiency / w_d18}
     w_d19 <- rbase
     if (t >= 19 * td_div) {w_d19 <- delay(cycling_cells, 19 * td_div) + delay(damaged_cells1, 19 * td_div)}
-    p_d19 <- 1; if (t >= 18.5 * td_div) {p_d19 <- 1 + pwth / w_d19}
+    p_d19 <- 1; if (t >= 18.5 * td_div) {p_d19 <- 1 + coef_division_efficiency / w_d19}
     w_d20 <- rbase
     if (t >= 20 * td_div) {w_d20 <- delay(cycling_cells, 20 * td_div) + delay(damaged_cells1, 20 * td_div)}
-    p_d20 <- 1; if (t >= 19.5 * td_div) {p_d20 <- 1 + pwth / w_d20}
+    p_d20 <- 1; if (t >= 19.5 * td_div) {p_d20 <- 1 + coef_division_efficiency / w_d20}
     w_d21 <- rbase
     if (t >= 21 * td_div) {w_d21 <- delay(cycling_cells, 21 * td_div) + delay(damaged_cells1, 21 * td_div)}
-    p_d21 <- 1; if (t >= 20.5 * td_div) {p_d21 <- 1 + pwth / w_d21}
+    p_d21 <- 1; if (t >= 20.5 * td_div) {p_d21 <- 1 + coef_division_efficiency / w_d21}
     w_d22 <- rbase
     if (t >= 22 * td_div) {w_d22 <- delay(cycling_cells, 22 * td_div) + delay(damaged_cells1, 22 * td_div)}
-    p_d22 <- 1; if (t >= 21.5 * td_div) {p_d22 <- 1 + pwth / w_d22}
+    p_d22 <- 1; if (t >= 21.5 * td_div) {p_d22 <- 1 + coef_division_efficiency / w_d22}
     w_d23 <- rbase
     if (t >= 23 * td_div) {w_d23 <- delay(cycling_cells, 23 * td_div) + delay(damaged_cells1, 23 * td_div)}
-    p_d23 <- 1; if (t >= 22.5 * td_div) {p_d23 <- 1 + pwth / w_d23}
+    p_d23 <- 1; if (t >= 22.5 * td_div) {p_d23 <- 1 + coef_division_efficiency / w_d23}
     w_d24 <- rbase
     if (t >= 24 * td_div) {w_d24 <- delay(cycling_cells, 24 * td_div) + delay(damaged_cells1, 24 * td_div)}
-    p_d24 <- 1; if (t >= 23.5 * td_div) {p_d24 <- 1 + pwth / w_d24}
+    p_d24 <- 1; if (t >= 23.5 * td_div) {p_d24 <- 1 + coef_division_efficiency / w_d24}
     w_d25 <- rbase
     if (t >= 25 * td_div) {w_d25 <- delay(cycling_cells, 25 * td_div) + delay(damaged_cells1, 25 * td_div)}
-    p_d25 <- 1; if (t >= 24.5 * td_div) {p_d25 <- 1 + pwth / w_d25}
+    p_d25 <- 1; if (t >= 24.5 * td_div) {p_d25 <- 1 + coef_division_efficiency / w_d25}
     w_d26 <- rbase
     if (t >= 26 * td_div) {w_d26 <- delay(cycling_cells, 26 * td_div) + delay(damaged_cells1, 26 * td_div)}
-    p_d26 <- 1; if (t >= 25.5 * td_div) {p_d26 <- 1 + pwth / w_d26}
+    p_d26 <- 1; if (t >= 25.5 * td_div) {p_d26 <- 1 + coef_division_efficiency / w_d26}
     w_d27 <- rbase
     if (t >= 27 * td_div) {w_d27 <- delay(cycling_cells, 27 * td_div) + delay(damaged_cells1, 27 * td_div)}
-    p_d27 <- 1; if (t >= 26.5 * td_div) {p_d27 <- 1 + pwth / w_d27}
+    p_d27 <- 1; if (t >= 26.5 * td_div) {p_d27 <- 1 + coef_division_efficiency / w_d27}
     w_d28 <- rbase
     if (t >= 28 * td_div) {w_d28 <- delay(cycling_cells, 28 * td_div) + delay(damaged_cells1, 28 * td_div)}
-    p_d28 <- 1; if (t >= 27.5 * td_div) {p_d28 <- 1 + pwth / w_d28}
+    p_d28 <- 1; if (t >= 27.5 * td_div) {p_d28 <- 1 + coef_division_efficiency / w_d28}
     w_d29 <- rbase
     if (t >= 29 * td_div) {w_d29 <- delay(cycling_cells, 29 * td_div) + delay(damaged_cells1, 29 * td_div)}
-    p_d29 <- 1; if (t >= 28.5 * td_div) {p_d29 <- 1 + pwth / w_d29}
+    p_d29 <- 1; if (t >= 28.5 * td_div) {p_d29 <- 1 + coef_division_efficiency / w_d29}
     w_d30 <- rbase
     if (t >= 30 * td_div) {w_d30 <- delay(cycling_cells, 30 * td_div) + delay(damaged_cells1, 30 * td_div)}
-    p_d30 <- 1; if (t >= 29.5 * td_div) {p_d30 <- 1 + pwth / w_d30}
+    p_d30 <- 1; if (t >= 29.5 * td_div) {p_d30 <- 1 + coef_division_efficiency / w_d30}
     w_d31 <- rbase
     if (t >= 31 * td_div) {w_d31 <- delay(cycling_cells, 31 * td_div) + delay(damaged_cells1, 31 * td_div)}
-    p_d31 <- 1; if (t >= 30.5 * td_div) {p_d31 <- 1 + pwth / w_d31}
+    p_d31 <- 1; if (t >= 30.5 * td_div) {p_d31 <- 1 + coef_division_efficiency / w_d31}
     w_d32 <- rbase
     if (t >= 32 * td_div) {w_d32 <- delay(cycling_cells, 32 * td_div) + delay(damaged_cells1, 32 * td_div)}
-    p_d32 <- 1; if (t >= 31.5 * td_div) {p_d32 <- 1 + pwth / w_d32}
+    p_d32 <- 1; if (t >= 31.5 * td_div) {p_d32 <- 1 + coef_division_efficiency / w_d32}
     w_d33 <- rbase
     if (t >= 33 * td_div) {w_d33 <- delay(cycling_cells, 33 * td_div) + delay(damaged_cells1, 33 * td_div)}
-    p_d33 <- 1; if (t >= 32.5 * td_div) {p_d33 <- 1 + pwth / w_d33}
+    p_d33 <- 1; if (t >= 32.5 * td_div) {p_d33 <- 1 + coef_division_efficiency / w_d33}
     w_d34 <- rbase
     if (t >= 34 * td_div) {w_d34 <- delay(cycling_cells, 34 * td_div) + delay(damaged_cells1, 34 * td_div)}
-    p_d34 <- 1; if (t >= 33.5 * td_div) {p_d34 <- 1 + pwth / w_d34}
+    p_d34 <- 1; if (t >= 33.5 * td_div) {p_d34 <- 1 + coef_division_efficiency / w_d34}
     w_d35 <- rbase
     if (t >= 35 * td_div) {w_d35 <- delay(cycling_cells, 35 * td_div) + delay(damaged_cells1, 35 * td_div)}
-    p_d35 <- 1; if (t >= 34.5 * td_div) {p_d35 <- 1 + pwth / w_d35}
+    p_d35 <- 1; if (t >= 34.5 * td_div) {p_d35 <- 1 + coef_division_efficiency / w_d35}
     w_d36 <- rbase
     if (t >= 36 * td_div) {w_d36 <- delay(cycling_cells, 36 * td_div) + delay(damaged_cells1, 36 * td_div)}
-    p_d36 <- 1; if (t >= 35.5 * td_div) {p_d36 <- 1 + pwth / w_d36}
+    p_d36 <- 1; if (t >= 35.5 * td_div) {p_d36 <- 1 + coef_division_efficiency / w_d36}
     w_d37 <- rbase
     if (t >= 37 * td_div) {w_d37 <- delay(cycling_cells, 37 * td_div) + delay(damaged_cells1, 37 * td_div)}
-    p_d37 <- 1; if (t >= 36.5 * td_div) {p_d37 <- 1 + pwth / w_d37}
+    p_d37 <- 1; if (t >= 36.5 * td_div) {p_d37 <- 1 + coef_division_efficiency / w_d37}
     w_d38 <- rbase
     if (t >= 38 * td_div) {w_d38 <- delay(cycling_cells, 38 * td_div) + delay(damaged_cells1, 38 * td_div)}
-    p_d38 <- 1; if (t >= 37.5 * td_div) {p_d38 <- 1 + pwth / w_d38}
+    p_d38 <- 1; if (t >= 37.5 * td_div) {p_d38 <- 1 + coef_division_efficiency / w_d38}
     w_d39 <- rbase
     if (t >= 39 * td_div) {w_d39 <- delay(cycling_cells, 39 * td_div) + delay(damaged_cells1, 39 * td_div)}
-    p_d39 <- 1; if (t >= 38.5 * td_div) {p_d39 <- 1 + pwth / w_d39}
+    p_d39 <- 1; if (t >= 38.5 * td_div) {p_d39 <- 1 + coef_division_efficiency / w_d39}
     w_d40 <- rbase
     if (t >= 40 * td_div) {w_d40 <- delay(cycling_cells, 40 * td_div) + delay(damaged_cells1, 40 * td_div)}
-    p_d40 <- 1; if (t >= 39.5 * td_div) {p_d40 <- 1 + pwth / w_d40}
+    p_d40 <- 1; if (t >= 39.5 * td_div) {p_d40 <- 1 + coef_division_efficiency / w_d40}
     prod_div <- 1 *
       p_d1 * p_d2 * p_d3 * p_d4 * p_d5 * p_d6 * p_d7 * p_d8 * p_d9 * p_d10 *
       p_d11 * p_d12 * p_d13 * p_d14 * p_d15 * p_d16 * p_d17 * p_d18 * p_d19 * p_d20 *

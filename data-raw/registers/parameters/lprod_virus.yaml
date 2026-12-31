@@ -12,5 +12,10 @@ example_models:
 - Owens_2024_covid19_treiv.R
 - Rao_2023_covid19_qsp.R
 - Shekhtman_2024_bulevirtide.R
+former_names:
+- name: lpvir
+  now: lprod_virus
+  models: 2
+  step: short-names
 gloss: virion production rate per infected cell
 section: Parameters shared within one model lineage

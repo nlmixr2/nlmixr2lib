@@ -61,11 +61,11 @@ taken each day with probability alpha (0 to 1).
 | Model element | Source location | Value / form |
 |---|---|---|
 | Within-host ODEs (T, T*, M, M*, V) | Eq. 1; Eq. 5 with one strain | `d/dt(tcell_uninfected)` ... `d/dt(virus)` |
-| `s_t`, `s_m` | Table 2 | 1e4, 150 cells/mL/day |
+| `kprod_tcell_uninfected`, `kprod_macrophage_uninfected` | Table 2 | 1e4, 150 cells/mL/day |
 | `k_infection_tcell`, `k_infection_macrophage` | Table 2 | 4.5714e-8, 4.3333e-11 mL/virion/day |
-| `p_t`, `p_m` | Table 2 | 38, 35 virions/cell/day |
+| `prod_virus_tcell`, `prod_virus_macrophage` | Table 2 | 38, 35 virions/cell/day |
 | `kdeath_tcell`, `kdeath_infected_tcell`, `kdeath_macrophage`, `kdeath_infected_macrophage`, `kel_virus` | Table 2 | 0.01, 0.4, 0.001, 0.001, 2.4 /day |
-| `kprol_t_cell`, `kprol_macrophage`, `c_t`, `ec50_proliferation_macrophage` | Table 2 | 0.01, 0.003 /day; 3e5, 2.2e5 virions/mL |
+| `kprol_t_cell`, `kprol_macrophage`, `ec50_virus_tcell_proliferation`, `ec50_proliferation_macrophage` | Table 2 | 0.01, 0.003 /day; 3e5, 2.2e5 virions/mL |
 | `fitcost` | Eq. 1 (wild type); Methods, fitness-cost paragraph | 0 (wild type); 0.3015 for every mutant |
 | `init_tcell`, `init_macro`, `init_virus` | Results, "Details of model simulations" | 1e6, 150 cells/mL; 1 virion/mL |
 | `v_plasma`; infected cells at t = 0 | Methods (3,000 mL plasma); Results, "Measuring the therapy success" | one infected T cell and one infected macrophage per plasma |

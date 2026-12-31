@@ -16,7 +16,7 @@ Wan_2025_imatinib_qsp <- function() {
     "aemmp",
     "aeaac"
   )
-  paper_specific_parameters <- c("latp50_ref", "lcth", "leec", "lkinj", "n_atp")
+  paper_specific_parameters <- c("latp50_ref", "lconc_threshold_injury", "lk_injury_cardiomyocyte", "n_atp")
 
   units <- list(
     time = "h",
@@ -166,12 +166,12 @@ Wan_2025_imatinib_qsp <- function() {
     h_het <- fixed(0.422); label("Heterogeneous-distribution factor H = IC50,2D / IC50,3D (unitless)") # Table S8 Imatinib prints IC50,3D 33 and IC50,2D 78.2 uM; H = 33 / 78.2 = 0.422 reproduces Table S1 Ceff 0.47 uM (78.2 / 33 gives 2.68 uM), so the two columns are read as transposed
 
     # In vitro toxicodynamic parameters for imatinib (Wan 2025 Table 1)
-    lkinj <- fixed(log(0.18)); label("Rate constant of conversion of normal to injured cardiomyocytes, kinj (1/h)") # Table 1 Imatinib kinj = 18 x 1e-2 (header unit printed as uM; Eq. 2 requires 1/h)
+    lk_injury_cardiomyocyte <- fixed(log(0.18)); label("Rate constant of conversion of normal to injured cardiomyocytes, kinj (1/h)") # Table 1 Imatinib kinj = 18 x 1e-2 (header unit printed as uM; Eq. 2 requires 1/h)
     lec50_inj <- fixed(log(72.74)); label("Cin above threshold giving half-maximal injury, EC50inj (umol/L)") # Table 1 Imatinib EC50inj = 72.74 uM
     hill_inj <- fixed(3); label("Hill coefficient of the injury effect, hill_inj (unitless)") # Table 1 Imatinib hill_inj = 3
-    lcth <- fixed(log(19.8)); label("Threshold concentration for cell injury, Cth (umol/L)") # Table 1 Imatinib Cth = 19.8 uM
+    lconc_threshold_injury <- fixed(log(19.8)); label("Threshold concentration for cell injury, Cth (umol/L)") # Table 1 Imatinib Cth = 19.8 uM
     lec50_mmp <- fixed(log(16.41)); label("Concentration halving MMP production, EC50MMP (umol/L)") # Table 1 Imatinib EC50MMP = 16.41 uM
-    leec <- fixed(log(32.97)); label("Concentration giving half-maximal effect on average contractile force, EEC (umol/L)") # Table 1 Imatinib EEC = 32.97 uM
+    lec50_contractile_force <- fixed(log(32.97)); label("Concentration giving half-maximal effect on average contractile force, EEC (umol/L)") # Table 1 Imatinib EEC = 32.97 uM
 
     # System-dependent toxicodynamic parameters shared by all TKIs
     emax_inj <- fixed(1); label("Maximal injury effect, Emax_inj (unitless)") # Section 4.2.1: Emax_inj fixed at 1
@@ -186,7 +186,7 @@ Wan_2025_imatinib_qsp <- function() {
     lkout_edv <- fixed(log(0.0308)); label("Dissipation rate constant of LVEDV, kout_LVEDV (1/h)") # Sang 2021 Table 1 human 0.0308
     lkout_hr <- fixed(log(2.83)); label("Dissipation rate constant of HR, kout_HR (1/h)") # Sang 2021 Table 1 human 2.83
     lkout_tpr <- fixed(log(0.875)); label("Dissipation rate constant of TPR, kout_TPR (1/h)") # Sang 2021 Table 1 human 0.875
-    lfb0 <- fixed(log(0.0029)); label("MAP feedback constant at the reference MAP, FB_MAP_0 (1/mmHg)") # Sang 2021 Table 1 FB_MAP_0 2.9e-3
+    lgain_feedback_map <- fixed(log(0.0029)); label("MAP feedback constant at the reference MAP, FB_MAP_0 (1/mmHg)") # Sang 2021 Table 1 FB_MAP_0 2.9e-3
     cov_mean_arterial_pressure_bl_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Sang 2021 Eq. 8 exponent -1.98
     lfb_lvesv <- fixed(log(0.0042)); label("Feedback of LVESV on LVEDV dissipation, FB_LVESV, cardiovascular healthy (1/mL)") # Wan 2025 Table 2 FB_LVESV Healthy 0.0042
     lfb_lvesv_hypert <- fixed(log(0.0045)); label("FB_LVESV in hypertension (1/mL)") # Wan 2025 Table 2 FB_LVESV Hypertension 0.0045
@@ -227,17 +227,17 @@ Wan_2025_imatinib_qsp <- function() {
     cin <- Cc / mw * 1000 * fu * kp_heart * h_het
 
     # ---- Cardiomyocyte viability (Eqs. 1-8) ----
-    kinj <- exp(lkinj)
+    k_injury_cardiomyocyte <- exp(lk_injury_cardiomyocyte)
     ec50_inj <- exp(lec50_inj)
-    cth <- exp(lcth)
+    conc_threshold_injury <- exp(lconc_threshold_injury)
     mtt_inj_stage <- exp(lmtt_inj_stage)
-    cin_th <- cin - cth
+    cin_th <- cin - conc_threshold_injury
     if (cin_th < 0) {
       cin_th <- 0
     }
     einj <- emax_inj * cin_th^hill_inj / (cin_th^hill_inj + ec50_inj^hill_inj)
-    d/dt(fnor) <- -einj * fnor * kinj
-    d/dt(finj1) <- einj * fnor * kinj - finj1 / mtt_inj_stage
+    d/dt(fnor) <- -einj * fnor * k_injury_cardiomyocyte
+    d/dt(finj1) <- einj * fnor * k_injury_cardiomyocyte - finj1 / mtt_inj_stage
     d/dt(finj2) <- finj1 / mtt_inj_stage - finj2 / mtt_inj_stage
     d/dt(finj3) <- finj2 / mtt_inj_stage - finj3 / mtt_inj_stage
     fnor(0) <- 1
@@ -257,7 +257,7 @@ Wan_2025_imatinib_qsp <- function() {
 
     # ---- Average contractile force (Eqs. 12-14) ----
     atp50_ref <- exp(latp50_ref)
-    eaac <- cin / (cin + exp(leec))
+    eaac <- cin / (cin + exp(lec50_contractile_force))
     # Eq. 13 is applied as ATP50 = ATP50_ref / (1 - EAAC): the printed
     # ATP50_ref x (1 - EAAC) would make the drug raise contractility. Eq. 14 is
     # multiplied through by (1 - EAAC) so it stays finite as EAAC -> 1.
@@ -286,7 +286,7 @@ Wan_2025_imatinib_qsp <- function() {
     # 106.596 mmHg is the reference MAP of the Sang 2021 MAP-feedback relation
     sv_bl <- LVEDV_BL - LVESV_BL
     tpr_bl <- MEAN_ARTERIAL_PRESSURE_BL / (HR_BL * sv_bl)
-    fb_map <- exp(lfb0) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^cov_mean_arterial_pressure_bl_fb
+    fb_map <- exp(lgain_feedback_map) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^cov_mean_arterial_pressure_bl_fb
 
     kin_sv <- kout_sv * sv_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
     kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)

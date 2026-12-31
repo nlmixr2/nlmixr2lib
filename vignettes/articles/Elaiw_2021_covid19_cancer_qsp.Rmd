@@ -57,8 +57,8 @@ cancer co-infected with SARS-CoV-2; `population$n_subjects` is 0 and
 |---|---|---|
 | Model structure, 6 ODEs | `d/dt(nutrient)` ... `d/dt(antibody)` | Model (1), section 2 |
 | `lkin_nutrient` (mu) | 0.02 | Table 2 |
-| `lkdil` (theta) | 0.02 | Table 2 |
-| `lkinf` (eta3) | 0.55 | Table 2 |
+| `lkdilution` (theta) | 0.02 | Table 2 |
+| `lkinfect` (eta3) | 0.55 | Table 2 |
 | `lyield_target`, `lyield_tumor` (sigma1, sigma2) | 0.8, 0.8 | Table 2 |
 | `lp_virus` (sigma3) | 0.24 | Table 2 |
 | `lkstim_ctl` (sigma4) | 0.1 | Table 2 |

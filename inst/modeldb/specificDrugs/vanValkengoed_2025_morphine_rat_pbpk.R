@@ -56,14 +56,14 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
   dosing <- c("central") # morphine IV infusion into plasma (Table 1)
 
   paper_specific_parameters <- c(
-    "erc",
+    "ratio_efflux_corrected",
     "f_sa_bcsfb_para",
     "f_sa_trans",
     "pgp_vitro",
     "pgp_vivo",
     "ph_lyso",
     "ph_mv",
-    "vphb",
+    "f_phospholipid_brain",
     "width_bbb"
   )
 
@@ -139,7 +139,7 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     # ===================================================================
     papp <- fixed(2.08)
     label("In vitro apparent A-to-B permeability with P-gp inhibition, x10^-6 cm/s (unitless)") # Table 3 morphine Caco-2 Papp,A:B[I] 2.08 (Crowe 2002)
-    erc <- fixed(1.6)
+    ratio_efflux_corrected <- fixed(1.6)
     label("In vitro corrected efflux ratio (unitless)") # Table 3 morphine Caco-2 ERc 1.6 (Crowe 2002)
     pgp_vitro <- fixed(4.7)
     label("In vitro Caco-2 average P-gp expression (fmol/ug)") # Table 4 Caco-2 average 4.7
@@ -169,7 +169,7 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     label("Subarachnoid-space CSF volume (mL)") # Suppl. Table 1 VSAS 0.135
     v_brain_total <- fixed(1.88)
     label("Total brain volume (mL)") # Suppl. Table 1 Vbrain 1.88
-    vphb <- fixed(0.0533)
+    f_phospholipid_brain <- fixed(0.0533)
     label("Brain phospholipid volume fraction (unitless)") # Suppl. Table 1 Vphb 0.0533
 
     q_brain <- fixed(2.87)
@@ -237,12 +237,12 @@ vanValkengoed_2025_morphine_rat_pbpk <- function() {
     #      separate PHF is applied at the BBB. ----
     cl_passive <- papp * 1e-6 * sa_bbb * 60
     ref <- pgp_vivo / pgp_vitro
-    cl_pgp <- (erc - 1) * 2 * papp * 1e-6 * (f_sa_trans * sa_bbb) * ref * 60
+    cl_pgp <- (ratio_efflux_corrected - 1) * 2 * papp * 1e-6 * (f_sa_trans * sa_bbb) * ref * 60
 
     # ---- brain-cell-membrane and lysosome clearances (Saleh 2021). CL_wo
     #      (water->membrane) and CL_ow (membrane->water) share the octanol-water
     #      partition 10^logP, so at steady state C_BCM/C_water = 10^logP. ----
-    v_bcm <- vphb * v_brain_total
+    v_bcm <- f_phospholipid_brain * v_brain_total
     cl_wo <- p0 * sa_bcm
     cl_ow <- cl_wo / 10^logp
     q_lyso <- p0 * sa_lyso

@@ -150,7 +150,7 @@ moa <- list(
 )
 
 sim_arm <- function(pff = FALSE, tg = FALSE, tg_over = 1.7, bc_str_coef = 4,
-                    virus = FALSE, aav = 3, virus_time = 2000,
+                    virus = FALSE, sf_asyn_overexpression_aav = 3, virus_time = 2000,
                     mab = "none", mgkg = 20,
                     im_inh = NULL, im_start = T_AB,
                     days = 120, grid = 12) {
@@ -165,7 +165,7 @@ sim_arm <- function(pff = FALSE, tg = FALSE, tg_over = 1.7, bc_str_coef = 4,
   ev <- rxode2::et(ev, seq(0, T_PFF + days * 24, by = grid))
   p <- c(sw_pff = as.numeric(pff),
          sw_tg = as.numeric(tg), tg_over = tg_over, bc_str_coef = bc_str_coef,
-         sw_virus = as.numeric(virus), aav = aav, virus_time = virus_time,
+         sw_virus = as.numeric(virus), sf_asyn_overexpression_aav = sf_asyn_overexpression_aav, virus_time = virus_time,
          moa[[mab]])
   if (!is.null(im_inh)) {
     p <- c(p, sw_im_inh = 1, im_inh_rate = im_inh, time_im_inh = im_start)
@@ -293,8 +293,8 @@ arms <- list(
   `wild type`               = list(),
   `Thy1 line 61 (2x, uniform)` = list(tg = TRUE, tg_over = 2,   bc_str_coef = 1),
   `A53T M83 (1.7x, 2x striatal)` = list(tg = TRUE, tg_over = 1.7, bc_str_coef = 2),
-  `viral A53T (3x)`         = list(virus = TRUE, aav = 3, virus_time = 0),
-  `viral A53T (6x)`         = list(virus = TRUE, aav = 6, virus_time = 0)
+  `viral A53T (3x)`         = list(virus = TRUE, sf_asyn_overexpression_aav = 3, virus_time = 0),
+  `viral A53T (6x)`         = list(virus = TRUE, sf_asyn_overexpression_aav = 6, virus_time = 0)
 )
 
 overexp <- lapply(names(arms), function(nm) {

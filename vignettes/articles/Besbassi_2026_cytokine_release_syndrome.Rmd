@@ -277,12 +277,12 @@ guidance that severe CRS also needs corticosteroids.
 # scale IL-6 degradation after `tint`. `tint` is supplied per solve.
 toci <- tgn |>
   rxode2::model(
-    jfeedback <- ksyn_il6_feedback * max(il6 - bl_il6, 0) * (il6 / (kmfb + il6)) * fmac * (t < tint)
+    jfeedback <- ksyn_il6_feedback * max(il6 - bl_il6, 0) * (il6 / (km_il6_feedback + il6)) * fmac * (t < tint)
   ) |>
   rxode2::model(
     d / dt(il6) <- kdegil6 * (1 - 0.7 * (t >= tint)) * bl_il6 +
       kprodil6mac * dmac * macpool_eff * fil10 +
-      phiT * kprodil6mac * tcell_producing * fil10 +
+      f_il6_prod_tcell * kprodil6mac * tcell_producing * fil10 +
       jfeedback - kdegil6 * (1 - 0.7 * (t >= tint)) * il6
   )
 

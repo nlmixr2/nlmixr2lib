@@ -23,7 +23,13 @@ Girard_2012_pimasertib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("b02", "b11", "b12", "b21", "b22")
+  paper_specific_parameters <- c(
+    "dlogit_grade_ge2_prev0",
+    "intercept_logit_ge1_prev_grade1_2",
+    "diff_logit_ge2_prev_grade1_2",
+    "intercept_logit_ge1_prev_grade3plus",
+    "diff_logit_ge2_prev_grade3plus"
+  )
 
   compartmentData <- list(
     central = list(analyte = "pimasertib", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -106,25 +112,25 @@ Girard_2012_pimasertib <- function() {
     label("Logit intercept for P(ocular AE >= grade 1) given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 1 = -6.12E+00 (B01).
 
-    b11 <- 1.67
+    intercept_logit_ge1_prev_grade1_2 <- 1.67
     label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE in {1,2} (unitless)")
     # .lst TH 2 = 1.67E+00 (B11).
 
-    b21 <- 1.59
+    intercept_logit_ge1_prev_grade3plus <- 1.59
     label("Increment to logit intercept for P(AE >= 1) given PREV_AE_SCORE >= 3 (unitless)")
     # .lst TH 3 = 1.59E+00 (B21).
 
     # Cumulative-logit increment from logit(P(AE >= 1)) to logit(P(AE >= 2))
     # (also Markov-conditioned). Negative values keep PC2 < PC1 (monotone CDF).
-    b02 <- -3.20
+    dlogit_grade_ge2_prev0 <- -3.20
     label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE = 0 (unitless)")
     # .lst TH 4 = -3.20E+00 (B02).
 
-    b12 <- -7.65
+    diff_logit_ge2_prev_grade1_2 <- -7.65
     label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE in {1,2} (unitless)")
     # .lst TH 5 = -7.65E+00 (B12).
 
-    b22 <- -0.214
+    diff_logit_ge2_prev_grade3plus <- -0.214
     label("Logit gap from P(AE >= 1) to P(AE >= 2) given PREV_AE_SCORE >= 3 (unitless)")
     # .lst TH 6 = -2.14E-01 (B22).
 
@@ -197,8 +203,8 @@ Girard_2012_pimasertib <- function() {
     fps2 <- (PREV_AE_SCORE >= 2.5)
 
     # 2. Per-stratum cumulative-logit intercepts for AE >= 1 and AE >= 2.
-    a1 <- fps0 * b01 + fps1 * b11 + fps2 * b21
-    a2 <- a1 + (fps0 * b02 + fps1 * b12 + fps2 * b22)
+    a1 <- fps0 * b01 + fps1 * intercept_logit_ge1_prev_grade1_2 + fps2 * intercept_logit_ge1_prev_grade3plus
+    a2 <- a1 + (fps0 * dlogit_grade_ge2_prev0 + fps1 * diff_logit_ge2_prev_grade1_2 + fps2 * diff_logit_ge2_prev_grade3plus)
 
     # 3. Per-stratum Emax (the source comments out the IF(PREVSCOR.GE.3) branch
     #    that would have selected emax2; we follow the executable convention

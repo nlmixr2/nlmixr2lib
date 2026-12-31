@@ -14,7 +14,6 @@ names:
 - phos_eff_gam
 - phos_filt_frac
 - phos_gut_init
-- pic0
 - picobgam
 - picobgamkb
 - picocgam
@@ -37,7 +36,6 @@ name_notes:
   phos_eff_gam: Hill exponent of phosphate inhibition of 1-alpha-hydroxylase.
   phos_filt_frac: fraction of plasma phosphate available for glomerular filtration.
   phos_gut_init: baseline dietary phosphate amount in gut.
-  pic0: baseline active TGF-beta concentration and baseline Pic feedback value.
   picobgam: Hill exponent of active TGF-beta on osteoblast differentiation.
   picobgamkb: Hill exponent of active TGF-beta on osteoblast apoptosis.
   picocgam: Hill exponent of active TGF-beta on osteoclast differentiation.

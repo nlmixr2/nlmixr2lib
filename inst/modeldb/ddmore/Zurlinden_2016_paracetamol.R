@@ -166,8 +166,6 @@ Zurlinden_2016_paracetamol <- function() {
     "ugt_ki",
     "kpaps_syn",
     "kga_syn",
-    "tg",
-    "tp",
     "sf_cl_renal_apap",
     "sf_cl_renal_as",
     "sf_cl_renal_ag",
@@ -221,8 +219,8 @@ Zurlinden_2016_paracetamol <- function() {
     cl_renal_as         <- exp( -2.0404)  ; label("AS renal blood clearance per body weight (L/h/kg)")                            # line 8:   lnCLC_AS       = -2.0404
 
     # Bi-exponential gastric-emptying time constants (hours)
-    tg             <- exp( -1.1567)  ; label("Gastric-emptying time constant Tg (h)")                                        # line 20:  lnTg           = -1.1567
-    tp             <- exp( -2.0559)  ; label("Gastric-emptying time constant Tp (h)")                                        # line 10:  lnTp           = -2.0559
+    time_constant_gastric_emptying_slow             <- exp( -1.1567)  ; label("Gastric-emptying time constant Tg (h)")                                        # line 20:  lnTg           = -1.1567
+    time_constant_gastric_emptying_fast             <- exp( -2.0559)  ; label("Gastric-emptying time constant Tp (h)")                                        # line 10:  lnTp           = -2.0559
 
     # ---------------------------------------------------------------------
     # Physiological constants from Executable_APAP.model (NOT estimated;
@@ -482,7 +480,7 @@ Zurlinden_2016_paracetamol <- function() {
     r_renal_apap <- CLR_APAP * CA_APAP
     r_renal_apaps   <- CLR_AS   * CA_AS
     r_renal_apapg   <- CLR_AG   * CA_AG
-    gastric_in   <- true_dose * (exp(-t / tg) - exp(-t / tp)) / (tg - tp)
+    gastric_in   <- true_dose * (exp(-t / time_constant_gastric_emptying_slow) - exp(-t / time_constant_gastric_emptying_fast)) / (time_constant_gastric_emptying_slow - time_constant_gastric_emptying_fast)
 
     # ---------------------------------------------------------------------
     # 10. APAP ODE system (9 states). Bundle lines 753-780.

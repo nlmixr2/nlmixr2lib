@@ -87,7 +87,7 @@ Table 1 of the paper.
 | Element | Value | Source location |
 |---|---|---|
 | PBPK equations (bound, internalised, vascular, interstitial, kidney, veins, arteries, protein-bound) | -- | Supplement A, Eqs. 1-13; Supplemental Figures A, B1-B3, C, D |
-| `kon`, `kd`, `kint`, `kpr`, `kdecay_physical` | 0.046 L/nmol/min, 1 nmol/L, 0.001 /min, 4.7e-4 /min, 7.15e-5 /min | Supplemental Table A1 |
+| `kon`, `kd`, `kint`, `kbind_serum_protein`, `kdecay_physical` | 0.046 L/nmol/min, 1 nmol/L, 0.001 /min, 4.7e-4 /min, 7.15e-5 /min | Supplemental Table A1 |
 | `lrdens_kidney`, `lrdens_tumor1`, `lrdens_tumor2` | log(16), log(45), log(45) nmol/L | Supplemental Table C1 |
 | `lkrel_kidney`, `lkrel_tumor1`, `lkrel_tumor2` | log(2.2e-4), log(1.4e-4), log(1.4e-4) /min | Supplemental Table C1 |
 | `lq_tumor1_density`, `lq_tumor2_density`, `lq_tumor_rest_density`, `lq_kidney_density` | log(0.14), log(0.14), log(0.06), log(4.0) mL/min/g | Supplemental Table C1 |
@@ -99,8 +99,8 @@ Table 1 of the paper.
 | `rdens_salgland`, `krel_salgland`, `fperf_salgland`, `kps_salgland` | 42 nmol/L, 3.7e-4 /min, 0.16 and 0.4 mL/min/g | Supplemental Table A1 |
 | `rfrac_tumorrest`, `rfrac_prostate`, `rfrac_liver`, `rfrac_spleen`, `rfrac_gi` | 1, 0.1, 0.05, 0.2, 0.06 | Supplemental Table A1 (prostate factor: see Assumptions) |
 | `q_prostate_density`, `ps_tumor_density`, `ps_muscle_density`, `ps_liver_density`, `ps_prostate_density` | 0.18, 0.6, 0.02, 2, 0.1 mL/min/g | Supplemental Table A1 |
-| `ratio_sieving_ligand_edta`, `f_ex` | 0.66, 0.96 | Supplemental Table A1 |
-| `xk` | 0.18 | Begum 2018 Supplemental Table C1 (see Assumptions) |
+| `ratio_sieving_ligand_edta`, `f_excreted_filtered` | 0.66, 0.96 | Supplemental Table A1 |
+| `f_filtration` | 0.18 | Begum 2018 Supplemental Table C1 (see Assumptions) |
 | Renal serum flow `F_K = (f_K,C - 0.026*Age) * V_K * (1-H)`, `GFR = F_K * x_k` | -- | Supplemental Table A1 |
 | Organ volumes (`c * BW/71`), vascular and interstitial fractions, alpha ratios, serum flow fractions | -- | Supplemental Table A1 |
 | Tumour volume (Eq. 1), BED (Eq. 2), Lea-Catcheside factor (Eq. 3), dose rate and dose (Eqs. 4-5) | -- | Main text; Supplement A Eqs. 14-18 |

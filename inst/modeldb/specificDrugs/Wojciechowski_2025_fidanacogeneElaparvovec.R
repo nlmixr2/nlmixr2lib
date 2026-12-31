@@ -245,7 +245,7 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lktau")
+  paper_specific_parameters <- c("lktranslation")
 
   ini({
     # FIX disposition (nonacog alfa stage; Table 2). Volumes and clearances in L
@@ -260,7 +260,7 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
 
     # Gene therapy (Table 2; run57.mod converts each half-life to a rate constant)
     lthalf_ksyn <- log(34.9); label("Half-life of FIX synthesis, ln(2)/ksyn (day)") # Table 2 'Half-life of FIX synthesis (ksyn; d)' = 34.9
-    lktau <- log(24.0); label("Translation constant ktau; x 1e-13 (IU/vg/h)") # Table 2 'Translation constant (ktau; IU/vg x 10^-13 h^-1)' = 24.0
+    lktranslation <- log(24.0); label("Translation constant ktau; x 1e-13 (IU/vg/h)") # Table 2 'Translation constant (ktau; IU/vg x 10^-13 h^-1)' = 24.0
     lthalf_kdeg <- log(423); label("Half-life of transgene degradation, ln(2)/kdeg (week)") # Table 2 'Half-life of transgene degradation (kdeg; weeks)' = 423
     lthalf_ktrd <- log(4.90); label("Half-life of productive-to-non-productive transgene transition (week)") # Table 2 'ktr,d; weeks' = 4.90
     lthalf_ktrp <- log(62.6); label("Half-life of non-productive-to-productive transgene transition (week)") # Table 2 'ktr,p; weeks' = 62.6
@@ -277,7 +277,7 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
     cov_age_fixa <- 0.0395; label("Power exponent of age/35 on relative FIX activity FIXA (unitless)") # Table 2 'Effect of age on FIXA (referenced to 35 years)' = 0.0395
     cov_form_p1_ksyn <- 0.356; label("Fractional change in ksyn for manufacturing process 1 (fraction)") # Table 2 'Effect of manufacturing process 1 on ksyn' = 0.356
     cov_form_p2_ksyn <- 0.658; label("Fractional change in ksyn for manufacturing process 2 (fraction)") # Table 2 'Effect of manufacturing process 2 on ksyn' = 0.658
-    cov_wt_ktau <- 1.08; label("Power exponent of WT/70 on ktau (unitless)") # Table 2 'Effect of body weight on ktau (referenced to 70 kg)' = 1.08
+    cov_wt_ktranslation <- 1.08; label("Power exponent of WT/70 on ktau (unitless)") # Table 2 'Effect of body weight on ktau (referenced to 70 kg)' = 1.08
 
     # Study effects (Table 2; reference = all other studies)
     cov_study1002_rbase <- 0.788; label("Fractional change in BASE for study B1821002 (fraction)") # Table 2 'Effect of B1821002 study on BASE' = 0.788
@@ -303,7 +303,7 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
 
     # Inter-individual variability (Table 2, variances)
     etalrbase ~ 0.419 # Table 2 omega2 BASE = 0.419
-    etalktau ~ 0.657 # Table 2 omega2 ktau = 0.657 (Box-Cox transformed in model)
+    etalktranslation ~ 0.657 # Table 2 omega2 ktau = 0.657 (Box-Cox transformed in model)
 
     # Residual error: additive on log scale; THETA is the SD, SIGMA fixed to 1
     expSd <- 0.276; label("Log-scale residual SD for the reference studies; log IU/dL (unitless)") # Table 2 'Standard deviation of residuals (RUV; SD)' = 0.276
@@ -341,8 +341,8 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
     ktrd <- MIX_TRANSIENT_EXPR * log(2) / (168 * exp(lthalf_ktrd)) * (WT / 70)^cov_wt_krate
     ktrp <- MIX_TRANSIENT_EXPR * log(2) / (168 * exp(lthalf_ktrp)) * (WT / 70)^cov_wt_krate
     # Box-Cox transformed random effect on the translation constant (IU/vg/h)
-    phi_lktau <- (exp(etalktau)^boxcox_lktau - 1) / boxcox_lktau
-    ktau <- exp(lktau + phi_lktau) / 1e13 * (WT / 70)^cov_wt_ktau
+    phi_lktau <- (exp(etalktranslation)^boxcox_lktau - 1) / boxcox_lktau
+    ktranslation <- exp(lktranslation + phi_lktau) / 1e13 * (WT / 70)^cov_wt_ktranslation
 
     # Extended half-life FIX product (Diao 2014), referenced to 73 kg
     cl_ehl <- exp(lcl_ehl) * (WT / 73)^cov_wt_cl_ehl
@@ -358,7 +358,7 @@ Wojciechowski_2025_fidanacogeneElaparvovec <- function() {
     d/dt(transgene) <- -kdeg * transgene - ktrd * transgene + ktrp * transgene_np
     d/dt(transgene_np) <- ktrd * transgene - ktrp * transgene_np - kdeg * transgene_np
     # FIX at the site of synthesis (IU)
-    d/dt(fix_cell) <- ktau * transgene - ksyn * fix_cell
+    d/dt(fix_cell) <- ktranslation * transgene - ksyn * fix_cell
     # FIX disposition (IU): endogenous production cl * rbase, transgene-derived
     # FIX, and standard half-life FIX replacement doses into central
     d/dt(central) <- cl * rbase + ksyn * fix_cell -

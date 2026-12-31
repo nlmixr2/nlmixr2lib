@@ -311,15 +311,15 @@ tauleap_r <- function(rx_get, src, par, K, g = NULL, record = integer()) {
       npre <- par$ntau
     }
     nres <- draw_counts(par$a_total * fmat * dt, g)
-    ndth <- pmin(draw_counts(y * (1 - exp(-par$dy * dt)), g), y)
+    ndth <- pmin(draw_counts(y * (1 - exp(-par$kdeath_infected * dt)), g), y)
     for (ip in 0:npre) {
       rs <- if (ip < npre) {
         (1 - par$start_suppressed) * outer(par$r0, par$fit) + par$start_suppressed * rk
       } else {
         rk
       }
-      sden <- par$lambda + par$dy * rowSums(rs * y)
-      ninf <- draw_counts(dt * par$dy * par$lambda * rs * y / sden, g)
+      sden <- par$lambda + par$kdeath_infected * rowSums(rs * y)
+      ninf <- draw_counts(dt * par$kdeath_infected * par$lambda * rs * y / sden, g)
       narr <- ninf
       if (ntr > 0) {
         nm <- draw_counts(ninf[, trans_tab$i_from, drop = FALSE] * matrix(trans_tab$u, N, ntr, byrow = TRUE), g)
@@ -498,7 +498,7 @@ run_cohort <- function(coh, regimen, start_suppressed, n_days, nld, eval_days, k
     y0_total = if (start_suppressed == 1) rep(3000, N) else setpoint,
     lambda = setpoint * r0 / (r0 - 1),
     f = if (S == 1) 1 else strain_tab$f, fit = if (S == 1) 1 else strain_tab$fit,
-    a_total = 3000, dy = 1, nld = nld, ntau = nld, start_suppressed = start_suppressed, r0 = r0
+    a_total = 3000, kdeath_infected = 1, nld = nld, ntau = nld, start_suppressed = start_suppressed, r0 = r0
   )
   res <- tauleap_r(rx_from_cohort, src, par, src$K, record = eval_days * nld)
   data.frame(
@@ -562,7 +562,7 @@ ev_val <- rbind(
 ev_val <- ev_val[order(ev_val$id, ev_val$time, -ev_val$evid), ]
 ev_val$HIV_VLOAD <- 56234
 ev_val$CRCL <- 104.5
-p_val <- data.frame(eta_val, seeds_val, dt_leap = 1 / nld_val, tend = days_val)
+p_val <- data.frame(eta_val, seeds_val, dt_leap = 1 / nld_val, time_end_schedule = days_val)
 sim_val <- rxSolve(ui$efv_tau, ev_val, params = p_val, maxExtra = 0L, method = "lsoda", returnType = "data.frame")
 
 S <- strain_names
@@ -587,7 +587,7 @@ stopifnot(effect_err < 1e-9)
 rx_list <- lapply(0:(K_val - 1), function(k) rx_model[leap$k == k, , drop = FALSE])
 first <- leap[leap$k == 0, ]
 par_val <- list(
-  y0_total = first$y0_total, lambda = first$lambda, f = strain_tab$f, fit = strain_tab$fit, a_total = 3000, dy = 1,
+  y0_total = first$y0_total, lambda = first$lambda, f = strain_tab$f, fit = strain_tab$fit, a_total = 3000, kdeath_infected = 1,
   nld = nld_val, ntau = nld_val, start_suppressed = 0, r0 = first$r0
 )
 g <- new.env(parent = emptyenv())
@@ -634,7 +634,7 @@ ev_drv <- rbind(
 )
 ev_drv <- ev_drv[order(ev_drv$id, ev_drv$time, -ev_drv$evid), ]
 ev_drv$HIV_VLOAD <- 56234
-p_drv <- data.frame(eta_drv, seeds_drv, dt_leap = 1 / nld_val, tend = days_drv, start_suppressed = 1)
+p_drv <- data.frame(eta_drv, seeds_drv, dt_leap = 1 / nld_val, time_end_schedule = days_drv, start_suppressed = 1)
 sim_drv <- rxSolve(ui$drv_tau, ev_drv, params = p_drv, maxExtra = 0L, method = "lsoda", returnType = "data.frame")
 sim_drv$k <- round(sim_drv$time * nld_val)
 leap_drv <- sim_drv[abs(sim_drv$time * nld_val - sim_drv$k) < 1e-6 & !duplicated(paste(sim_drv$id, sim_drv$k)), ]
@@ -642,7 +642,7 @@ leap_drv <- leap_drv[order(leap_drv$k, leap_drv$id), ]
 K_drv <- days_drv * nld_val
 first_drv <- leap_drv[leap_drv$k == 0, ]
 par_drv <- list(
-  y0_total = first_drv$y0_total, lambda = first_drv$lambda, f = 1, fit = 1, a_total = 3000, dy = 1,
+  y0_total = first_drv$y0_total, lambda = first_drv$lambda, f = 1, fit = 1, a_total = 3000, kdeath_infected = 1,
   nld = nld_val, ntau = nld_val, start_suppressed = 1, r0 = first_drv$r0
 )
 rx_drv <- lapply(0:(K_drv - 1), function(k) matrix(leap_drv$rx_wt[leap_drv$k == k], ncol = 1))
@@ -801,7 +801,7 @@ ev_mf <- rbind(
 ev_mf <- ev_mf[order(ev_mf$id, ev_mf$time, -ev_mf$evid), ]
 ev_mf$HIV_VLOAD <- 10^4.75
 ev_mf$CRCL <- 104.5
-p_mf <- data.frame(id = seq_len(n_mf), mrg_seeds(n_mf, 13), dt_leap = 1 / 240, tend = days_mf + 0.5)
+p_mf <- data.frame(id = seq_len(n_mf), mrg_seeds(n_mf, 13), dt_leap = 1 / 240, time_end_schedule = days_mf + 0.5)
 tau_mf <- rxSolve(rxode2::zeroRe(ui$efv_tau), ev_mf, params = p_mf, maxExtra = 0L, method = "lsoda", returnType = "data.frame")
 mf <- tau_mf |>
   filter(abs(time - round(time) - 0.001) < 1e-9) |>

@@ -62,7 +62,7 @@ collects them in one place for review.
 | `cov_wt_cl_q` (allometric exponent on CL, Q) | 0.75 | Hennig 2008 Table 2 footnote (f = 3/4 for clearance) |
 | `cov_wt_vc_vp` (allometric exponent on Vc, Vper) | 1.00 | Hennig 2008 Table 2 footnote (f = 1 for volume) |
 | `llag` (log infusion lag) | log(0.40) | Hennig 2008 Table 2, tlag, Covariate model column |
-| `ldur` (log infusion duration, fixed) | log(0.5) | Hennig 2008 Table 2, D2 (fixed); Methods page 503 |
+| `ldur_iv` (log infusion duration, fixed) | log(0.5) | Hennig 2008 Table 2, D2 (fixed); Methods page 503 |
 | BSV CL (full block element)   | 11.70% CV -> omega^2 = 0.013596 | Hennig 2008 Table 2, Random parameters |
 | BSV Vc (full block element)   | 11.66% CV -> omega^2 = 0.013504 | Hennig 2008 Table 2, Random parameters |
 | BSV Vper (full block element) | 41.95% CV -> omega^2 = 0.162102 | Hennig 2008 Table 2, Random parameters |

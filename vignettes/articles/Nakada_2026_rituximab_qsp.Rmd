@@ -63,14 +63,14 @@ Every parameter value in `inst/modeldb/specificDrugs/Nakada_2026_rituximab_qsp.R
 | `v_bone_marrow`, `v_sys`, `v_slo` | `1.12192`, `5.274`, `0.38164` | Fixed | L | Tables S1/S2 (`Vbm` 1.12, `Vslo` 0.382); Data S2 (`V_sys` 5.274, Sender 2023) |
 | `q_lymph_tight`, `q_lymph_leaky`, `q_lymph_total`, `q_bone_marrow` | `0.04028`, `0.08056`, `0.1208`, `2.554` | Fixed | L/h | Table S1 (0.0403, 0.0806, 0.121, 2.55); Data S2 |
 | `kp_bone_marrow_rtx` | `0.17` | Fixed | unitless | Table S1 (0.170, Boucek & Turner 2014); Data S2 `Kp_bm` |
-| `lcl_fpnl`, `lq_gc`, `lvp_gc` | `log(28.1651)`, `log(28.2583)`, `log(41.4985)` | Estimated (CV 5.6-19.8%) | L/h, L/h, L | Table S3 Step 1a (28.2, 28.3, 41.5); Data S2 |
+| `lcl_fpnl`, `lq_glucocorticoid`, `lvp_gc` | `log(28.1651)`, `log(28.2583)`, `log(41.4985)` | Estimated (CV 5.6-19.8%) | L/h, L/h, L | Table S3 Step 1a (28.2, 28.3, 41.5); Data S2 |
 | `lcl_mp`, `lkbcv_mp` | `log(21.859)`, `log(0.42672)` | Estimated (CV 10.7%, 9.9%) | L/h, 1/h | Table S3 Step 1b (21.9, 0.427); Data S2 |
 | `lcl_pns`, `lka_pns`, `lkbcv_pns`, `lkm_pns` | `log(106.52)`, `log(0.206616)`, `log(2.2928)`, `log(119217)` | Estimated (CV 7.8-62.5%) | L/h, 1/h, 1/h, nmol | Table S3 Step 1c (107, 0.207, 2.29, 119 umol); Data S2 `Kd_PNS` |
 | `fu_mp`, `fu_pns` | `0.768`, `0.5` | Fixed | fraction | Table S1 (0.768, 0.500); Data S2 |
 | `kp_bone_marrow_mp`, `kp_bone_marrow_fpnl`, `kp_bone_marrow_pns` | `0.86064`, `0.39681`, `1.0268` | Fixed | unitless | Table S1 (0.861, 0.397, 1.03, Simcyp V20); Data S2 |
 | `imax_cd20_rtx`, `lkss_cd20_rtx`, `lkelm_cd20_rtx` | `0.95255`, `log(24.0)`, `log(5.5618)` | Estimated (CV 2.2%, 18.7%, <0.1%) | fraction, nmol/L, 1/h | Table S3 Steps 3 & 5a (0.953, 24.0, 5.56); Data S2 |
 | `kkill_rtx`, `lkc50_rtx` | `1.0`, `log(0.07319)` | Fixed | unitless, nmol/L | Table S3 Step 5a (1.00 FIX, 0.0732 FIX); Data S2 |
-| `sf_cd20_preb`, `rd20` | `0.5`, `56334` | Fixed | fraction, molecules/cell | Table S2 (0.5, 56334); Data S2 |
+| `sf_cd20_preb`, `cd20_per_cell` | `0.5`, `56334` | Fixed | fraction, molecules/cell | Table S2 (0.5, 56334); Data S2 |
 | `lsmax_pn`, `lkkill_mp`, `lkkill_pn` | `log(0.6137)`, `log(20.497)`, `log(87.329)` | Estimated (CV 4.0%, 8.1%, 16.8%) | L/nmol, unitless, unitless | Table S3 Step 4 (0.614, 20.5, 87.3); Data S2 |
 | `smax_mp`, `kc50_pn`, `kc50_mp`, `smax_gcb` | `0.01783`, `51.4`, `26.9`, `38008` | Fixed | L/nmol, nmol/L, nmol/L, unitless | Data S2 (`Smax_MP`, `KC50_PN`, `KC50_MP`, `Smax_GCB`; Mager 2003) |
 | `lk_differentiation_b_cell`, `lkap_b`, `lk_migration_b_cell`, `lkap_slo`, `lkap_bm` | `log(0.038462)`, `log(0.00825)`, `log(6.6667)`, `log(0.00081338)`, `log(0.00016876)` | Fixed | 1/h | Table S2 (0.0385, 0.00825, 6.67, 0.000813, 0.000169); Data S2 |

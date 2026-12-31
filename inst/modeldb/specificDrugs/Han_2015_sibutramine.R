@@ -75,7 +75,7 @@ Han_2015_sibutramine <- function() {
     notes = "120 abdominally obese adults with metabolic syndrome were enrolled (60 sibutramine, 57 placebo, 3 excluded from PK; Table 1). To address the sparseness of patient PK samples (sparse 4-point sampling at predose, week 4 single sample, week 8 single sample, and week 24 predose), data from a separate full-PK study in 16 healthy young Korean male subjects (208 observations per metabolite) were merged into the PK dataset, giving 422 patient + 416 healthy = 838 PK observations total. A patient-vs-healthy indicator (ISP) was tested as a covariate and was not significant on any PK or PD parameter; ISP is therefore not included in this model file. Body-weight measurements (the PD endpoint) come from the patient cohort only (every 4 weeks for 24 weeks, n = 120 subjects). All subjects maintained their usual exercise and physical activity; dietary guidelines of 500-600 kcal/day deficit were provided and dietary intake was recorded by 24-hour recall. Cohort details per Han 2015 Table 1 and Study procedures section."
   )
 
-  paper_specific_parameters <- c("lfwc", "bex")
+  paper_specific_parameters <- c("lwt_offset_female", "pow_bmi_placebo")
 
   ini({
     # PK structural parameters. Time unit = day. Paper reports per-hour values
@@ -99,10 +99,10 @@ Han_2015_sibutramine <- function() {
     # coefficient (`p_fem + eta`); bex is left on linear scale because the
     # estimate is negative (Table 2 BEX = -4.74).
     lmw     <- log(89.1)         ; label("Typical baseline body weight in males (kg)")  # Han 2015 Table 2: MW = 89.1 kg (Baseline body weight; BASE = MW - SEX * FWC)
-    lfwc    <- log(11.4)         ; label("Female weight correction subtracted from MW for females (kg)")  # Han 2015 Table 2: FWC = 11.4 kg
+    lwt_offset_female    <- log(11.4)         ; label("Female weight correction subtracted from MW for females (kg)")  # Han 2015 Table 2: FWC = 11.4 kg
     lkout  <- log(0.00947)      ; label("Body-weight loss rate constant (1/day)")  # Han 2015 Table 2: k_out = 0.00947 day^-1 (asymptotic-weight-loss half-life = ln(2)/k_out = 73.2 days; Discussion)
     p_fem   <- 0.0327            ; label("Placebo-effect coefficient in females at reference BMI 30.1; fraction of k_in inhibited (fraction)")  # Han 2015 Table 2: P_fem = 0.0327
-    bex     <- -4.74             ; label("Exponent of mean-normalised baseline BMI on placebo effect (unitless)")  # Han 2015 Table 2: BEX = -4.74; negative exponent gives larger placebo effect at lower BMI (Discussion)
+    pow_bmi_placebo     <- -4.74             ; label("Exponent of mean-normalised baseline BMI on placebo effect (unitless)")  # Han 2015 Table 2: BEX = -4.74; negative exponent gives larger placebo effect at lower BMI (Discussion)
     lemax   <- log(0.0735)       ; label("Maximal drug inhibition of weight gain (fraction)")  # Han 2015 Table 2: E_max = 0.0735 (paper Discussion: 'Empirical maximal efficacy was 7.35%')
     lauc50  <- log(106)          ; label("Sum-AUC at half-maximal drug inhibition AUC_50 (h*ng/mL)")  # Han 2015 Table 2: AUC_50 = 106 h*ng/mL
 
@@ -184,8 +184,8 @@ Han_2015_sibutramine <- function() {
     # for females the same eta shifts MW in log-space before the additive
     # female-weight correction FWC is subtracted.
     mw    <- exp(lmw + etalmw)
-    fwc   <- exp(lfwc)
-    base  <- mw - SEXF * fwc
+    wt_offset_female   <- exp(lwt_offset_female)
+    base  <- mw - SEXF * wt_offset_female
     kout <- exp(lkout)
     k_in  <- kout * base
 
@@ -194,7 +194,7 @@ Han_2015_sibutramine <- function() {
     # eta is applied to p_fem so that the additive variability lives only on
     # the female-side coefficient (consistent with the paper's structure).
     p_fem_i <- p_fem + etap_fem
-    p_max   <- p_fem_i * SEXF * (BMI / 30.1)^bex
+    p_max   <- p_fem_i * SEXF * (BMI / 30.1)^pow_bmi_placebo
 
     # Drug effect (sigmoidal Emax on AUC_ss,sum).
     emax   <- exp(lemax)

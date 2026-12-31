@@ -188,7 +188,7 @@ Zingmark_2003_clomethiazole <- function() {
     )
   )
 
-  paper_specific_parameters <- c("wt50")
+  paper_specific_parameters <- c("wt_cap_cl")
 
   ini({
     # ------------------------------------------------------------
@@ -220,7 +220,7 @@ Zingmark_2003_clomethiazole <- function() {
     # transformed -- the source value is mid-range so the encoded
     # form matches the paper's reported point estimate directly).
     # ------------------------------------------------------------
-    wt50 <- 100; label("Body weight cap for the piecewise WT-CL relationship (kg)") # Table 3: WT50 = 100 kg (95% CI 89.3-110.7)
+    wt_cap_cl <- 100; label("Body weight cap for the piecewise WT-CL relationship (kg)") # Table 3: WT50 = 100 kg (95% CI 89.3-110.7)
 
     # ------------------------------------------------------------
     # Liver-enzyme-inducer effect on the population-typical CL at
@@ -275,8 +275,8 @@ Zingmark_2003_clomethiazole <- function() {
     #    WT_capped = WT * (1 - F) + WT50 * F, so the WT-on-CL
     #    fractional change is fixed at WT_capped above WT50.
     # ------------------------------------------------------------
-    f_wt     <- WT^50 / (WT^50 + wt50^50)
-    wt_eff   <- WT * (1 - f_wt) + wt50 * f_wt
+    f_wt     <- WT^50 / (WT^50 + wt_cap_cl^50)
+    wt_eff   <- WT * (1 - f_wt) + wt_cap_cl * f_wt
 
     # ------------------------------------------------------------
     # 2. WT-CL slope is itself piecewise in the inducer indicator:

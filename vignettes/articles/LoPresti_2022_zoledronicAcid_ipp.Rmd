@@ -91,11 +91,11 @@ at zero (Section 3.5).
 | rhoZY (pmol/mg/uM) | `lsf_medium_intracellular` | 25.46 | 14.91 | 25.46 | 14.91 | Table 2 |
 | Y*+ (uM) | `evid = 5` amount | -- | 0 | -- | 0 | Table 2 |
 | kXG (1/h) | `kdeg_ipp_irreducible` | 0.101 | 0 | 0.081 | 0 | Tables 4 / 3 |
-| kXGZ (1/h) | `lkxgz` | 13.25 | 2.391 | -- | -- | Table 4 |
+| kXGZ (1/h) | `lkdeg_ipp_suppressible` | 13.25 | 2.391 | -- | -- | Table 4 |
 | lambdaGZ (mg/pmol) | `lslope_inhibition_zoledronic_acid` | 0.195 | 0.377 | -- | -- | Table 4 |
-| kXGU (1/h/%) | `lkxgu` | -- | -- | 0.051 | 0.224 | Table 3 |
-| kBUZ (mg/pmol/h) | `lkbuz` | -- | -- | 0.099 | 0.150 | Table 3 |
-| kUBG (1/h) | `lkubg` | -- | -- | 0.168 | 0.057 | Table 3 |
+| kXGU (1/h/%) | `lkdeg_ipp_fpps_unbound` | -- | -- | 0.051 | 0.224 | Table 3 |
+| kBUZ (mg/pmol/h) | `lkon_fpps` | -- | -- | 0.099 | 0.150 | Table 3 |
+| kUBG (1/h) | `lkoff_max_fpps` | -- | -- | 0.168 | 0.057 | Table 3 |
 | lambdaUBG (mg/pmol) | `lslope_inhibition_ipp` | -- | -- | 1.806 | 0.017 | Table 3 |
 | G0 (pmol/mg) | `lrbase` | 12.71 | 2.704 | 27.32 | 0.988 | Tables 4 / 3 |
 | kG (pmol/mg/h) | `kin` (derived) | 169.7 | 6.466 | 141.7 | 22.18 | Tables 4 / 3; Section 2.2 |
@@ -119,9 +119,9 @@ The derived `kin` and `kxg_total` reproduce the printed kG and kXGtot:
 derived <- function(name) {
   p <- ui[[name]]$theta
   if (grepl("model1", name)) {
-    kxg_total <- p[["kdeg_ipp_irreducible"]] + exp(p[["lkxgz"]])
+    kxg_total <- p[["kdeg_ipp_irreducible"]] + exp(p[["lkdeg_ipp_suppressible"]])
   } else {
-    kxg_total <- exp(p[["lkxgu"]]) * 100 + p[["kdeg_ipp_irreducible"]]
+    kxg_total <- exp(p[["lkdeg_ipp_fpps_unbound"]]) * 100 + p[["kdeg_ipp_irreducible"]]
   }
   c(kxg_total = kxg_total, kin = kxg_total * exp(p[["lrbase"]]))
 }

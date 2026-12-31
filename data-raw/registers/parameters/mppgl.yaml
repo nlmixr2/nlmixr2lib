@@ -11,5 +11,21 @@ former_names:
   now: mppgl
   models: 7
   step: one-meaning
+- name: MPL
+  now: mppgl
+  models: 1
+  step: short-names
+- name: mpy
+  now: mppgl
+  models: 2
+  step: short-names
+- name: vlm
+  now: mppgl
+  models: 2
+  step: short-names
+- name: vlmp
+  now: mppgl
+  models: 9
+  step: short-names
 gloss: canonical microsomal protein per gram of liver
 section: Paper-named mechanistic parameters

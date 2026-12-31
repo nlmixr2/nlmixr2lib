@@ -72,14 +72,14 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     "kdiff_gc",
     "kback_ta",
     "kback_ga",
-    "ai_h",
+    "f_apoptotic_epidermis_healthy",
     "kdesq",
     "sf_psoriasis_sc",
     "sf_psoriasis_ta",
     "sf_psoriasis_transit",
     "sf_psoriasis_desquamation",
     "sf_psoriasis_popmax_sc",
-    "ai_d",
+    "f_apoptotic_epidermis_psoriatic",
     "kmax_immune",
     "khalf_immune",
     "a_prol",
@@ -224,7 +224,7 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     kback_ga <- fixed(1.00e-6); label("Back-conversion rate constant, growth-arrested to transit-amplifying cells (1/day)") # Table 1 k-2h = 1.00 x 10^-6 d^-1; code km2 (also used for psoriatic cells, kmps2 = km2)
     emax_kprol_sc <- fixed(100); label("Maximum fold increase of stem cell proliferation rate (unitless)") # Table 1 omega = 100; code omega
     hill_sc <- fixed(3); label("Steepness of stem cell proliferation regulation by transit-amplifying cells (unitless)") # Table 1 n = 3; code n
-    ai_h <- fixed(0.0012); label("Epidermal apoptosis index, healthy skin (fraction)") # Table 1 AIh = 0.12%; code AIh = 0.0012
+    f_apoptotic_epidermis_healthy <- fixed(0.0012); label("Epidermal apoptosis index, healthy skin (fraction)") # Table 1 AIh = 0.12%; code AIh = 0.0012
     kdesq <- fixed(7.14e-2); label("Healthy corneocyte desquamation rate constant (1/day)") # Table 1 alphah = 7.14 x 10^-2 d^-1; code alpha
 
     # --- Psoriatic (diseased) keratinocytes: fold changes on the healthy
@@ -238,7 +238,7 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     sf_psoriasis_transit <- fixed(5); label("Fold change of psoriatic cell transit (differentiation) rate (unitless)") # Table 1 rho_tr = 5; code rhoTr
     sf_psoriasis_desquamation <- fixed(4); label("Fold change of psoriatic corneocyte desquamation (unitless)") # Table 1 rho_de = 4; code rhoDe
     sf_psoriasis_popmax_sc <- fixed(3.5); label("Fold change of stem cell growth capacity in psoriasis (unitless)") # Table 1 lambda = 3.5; code lambda
-    ai_d <- fixed(0.00035); label("Epidermal apoptosis index, psoriatic skin (fraction)") # Table 1 AId = 0.035%; code AId = 0.00035
+    f_apoptotic_epidermis_psoriatic <- fixed(0.00035); label("Epidermal apoptosis index, psoriatic skin (fraction)") # Table 1 AId = 0.035%; code AId = 0.00035
     kmax_immune <- fixed(6); label("Maximum immune removal rate of psoriatic stem cells (cell/mm^2/day)") # Table 1 Kp = 6; code Kp (mm^-2 d^-1)
     khalf_immune <- fixed(380); label("Psoriatic stem cell density for half-maximal immune activation, before activation switch (cell/mm^2)") # Table 1 Ka = 380; code Ka = 380, overwritten by sqrt(3) x Psch / 10 once Psc_d >= 0.1 x Psc_h (see model())
 
@@ -293,11 +293,11 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     #    term theta_apop is added separately in every ODE, as in the code).
     #    beta1 uses the homeostatic symmetric division rate.
     # ===================================================================
-    beta_sc_h <- ai_h * kdivs_sc_hom / (1 - ai_h)
-    beta_ta_h <- ai_h * kdivs_ta / (1 - ai_h)
-    beta_ga_h <- ai_h * kdiff_ga / (1 - ai_h)
-    beta_sp_h <- ai_h * kdiff_sp / (1 - ai_h)
-    beta_gc_h <- ai_h * kdiff_gc / (1 - ai_h)
+    beta_sc_h <- f_apoptotic_epidermis_healthy * kdivs_sc_hom / (1 - f_apoptotic_epidermis_healthy)
+    beta_ta_h <- f_apoptotic_epidermis_healthy * kdivs_ta / (1 - f_apoptotic_epidermis_healthy)
+    beta_ga_h <- f_apoptotic_epidermis_healthy * kdiff_ga / (1 - f_apoptotic_epidermis_healthy)
+    beta_sp_h <- f_apoptotic_epidermis_healthy * kdiff_sp / (1 - f_apoptotic_epidermis_healthy)
+    beta_gc_h <- f_apoptotic_epidermis_healthy * kdiff_gc / (1 - f_apoptotic_epidermis_healthy)
 
     # ===================================================================
     # 3. Homeostatic healthy stem and transit-amplifying densities (the
@@ -327,10 +327,10 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     kdiff_ga_d <- sf_psoriasis_transit * kdiff_ga
     kdiff_sp_d <- sf_psoriasis_transit * kdiff_sp
     kdesq_d <- sf_psoriasis_desquamation * kdesq
-    beta_sc_d <- ai_d * kdivs_sc_d / (1 - ai_d) # Eq. 17
-    beta_ta_d <- ai_d * kdivs_ta_d / (1 - ai_d)
-    beta_ga_d <- ai_d * kdiff_ga_d / (1 - ai_d)
-    beta_sp_d <- ai_d * kdiff_sp_d / (1 - ai_d)
+    beta_sc_d <- f_apoptotic_epidermis_psoriatic * kdivs_sc_d / (1 - f_apoptotic_epidermis_psoriatic) # Eq. 17
+    beta_ta_d <- f_apoptotic_epidermis_psoriatic * kdivs_ta_d / (1 - f_apoptotic_epidermis_psoriatic)
+    beta_ga_d <- f_apoptotic_epidermis_psoriatic * kdiff_ga_d / (1 - f_apoptotic_epidermis_psoriatic)
+    beta_sp_d <- f_apoptotic_epidermis_psoriatic * kdiff_sp_d / (1 - f_apoptotic_epidermis_psoriatic)
 
     # ===================================================================
     # 5. Healthy stem cell regulation by the TOTAL transit-amplifying

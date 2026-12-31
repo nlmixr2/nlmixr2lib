@@ -195,7 +195,7 @@ Han_2025_midazolam_pbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lpbsf")
+  paper_specific_parameters <- c("lsf_microsomal_protein_liver")
 
   ini({
     # ================= MIDAZOLAM drug-specific parameters =================
@@ -227,7 +227,7 @@ Han_2025_midazolam_pbpk <- function() {
     # PBSF and the three intestinal-wall intrinsic clearances are system /
     # drug-system hybrids rather than Table S1 drug properties, but Han 2025
     # give them random effects, so they are lifted out of model() into ini().
-    lpbsf      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
+    lsf_microsomal_protein_liver      <- fixed(log(64220));  label("Adult hepatic microsomal protein scaling factor PBSF (mg)")  # Table S2 footnote: 1690 g liver x 38 mg microsomal protein/g; Phoenix control stream tvPBSF = 64220
     # Supplementary Eq S5 gives duodenal / jejunal / ileal CYP3A contents of
     # 9.7 / 38.4 / 22.4 nmol and states that CLint,gwi was scaled on CYP3A
     # content in intestine and liver, but never prints the resulting mL/min.
@@ -263,7 +263,7 @@ Han_2025_midazolam_pbpk <- function() {
     etalfu_plasma      ~ fixed(0.05415);  label("IIV on fraction unbound in plasma (variance, log scale)")
     etalclint_hepatic  ~ fixed(0.05415);  label("IIV on hepatic intrinsic clearance (variance, log scale)")
     etalpeff      ~ fixed(0.05415);  label("IIV on effective intestinal permeability (variance, log scale)")
-    etalpbsf      ~ fixed(0.05415);  label("IIV on hepatic microsomal protein scaling factor (variance, log scale)")
+    etalsf_microsomal_protein_liver      ~ fixed(0.05415);  label("IIV on hepatic microsomal protein scaling factor (variance, log scale)")
     etalclint_duodenum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on duodenal wall intrinsic clearance (variance, log scale)")
     etalclint_jejunum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on jejunal wall intrinsic clearance (variance, log scale)")
     etalclint_ileum_wall_cyp3a4    ~ fixed(0.05415);  label("IIV on ileal wall intrinsic clearance (variance, log scale)")
@@ -296,7 +296,7 @@ Han_2025_midazolam_pbpk <- function() {
     fu_plasma     <- exp(lfu_plasma + etalfu_plasma)
     cl_int_l <- exp(lclint_hepatic + etalclint_hepatic)
     peff     <- exp(lpeff + etalpeff)
-    pbsf     <- exp(lpbsf + etalpbsf)
+    sf_microsomal_protein_liver     <- exp(lsf_microsomal_protein_liver + etalsf_microsomal_protein_liver)
 
     # =====================================================================
     # 1. Age regime. Han 2025 develops the adult model on the fixed Table S2
@@ -509,9 +509,9 @@ Han_2025_midazolam_pbpk <- function() {
     # branches -- which build the microsomal-protein amount from MPPGL x liver
     # weight rather than from the adult PBSF -- are scaled by the same draw.
     # pbsf_scl is 1 at eta = 0, so the typical-value model is unchanged.
-    pbsf_scl <- pbsf / 64220
+    pbsf_scl <- sf_microsomal_protein_liver / 64220
     clint_hepatic <- is_ped * (cl_int_l * r_cyp_ped * mppgl_ped * wp_liver * pbsf_scl) +
-                is_adl * (cl_int_l * pbsf) +
+                is_adl * (cl_int_l * sf_microsomal_protein_liver) +
                 is_ger * (cl_int_l * r_cyp_ger * mppgl_ger * wg_liver * pbsf_scl)
 
     # Intestinal-wall CYP3A4. The adult typical values come from the Phoenix

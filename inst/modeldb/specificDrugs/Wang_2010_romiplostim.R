@@ -17,8 +17,6 @@ Wang_2010_romiplostim <- function() {
     "plt9",
     "plt10"
   )
-  paper_specific_parameters <- c("lbmax_platelet", "ltplt")
-
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
@@ -113,7 +111,7 @@ Wang_2010_romiplostim <- function() {
     # as numeric constants in model() rather than as estimable thetas.
     # ---------------------------------------------------------------------
     lt_precursor_lifespan    <- log(142);     label("Mean megakaryocyte precursor-cell lifespan TP (h)")                     # Wang 2010 Table I: TP = 142 h (~5.9 days; RSE 5.1%)
-    ltplt  <- log(253);     label("Mean platelet lifespan TPLT (h)")                                       # Wang 2010 Table I: TPLT = 253 h (~10.5 days; RSE 1.6%)
+    lt_plt  <- log(253);     label("Mean platelet lifespan TPLT (h)")                                       # Wang 2010 Table I: TPLT = 253 h (~10.5 days; RSE 1.6%)
 
     # ---------------------------------------------------------------------
     # Baseline platelet count (lrbase) - the source paper fixed PLT0 to
@@ -153,7 +151,7 @@ Wang_2010_romiplostim <- function() {
     ec50  <- exp(lec50)
     emax  <- exp(lemax)
     t_precursor_lifespan    <- exp(lt_precursor_lifespan)
-    tplt  <- exp(ltplt)
+    t_plt  <- exp(lt_plt)
     rbase <- exp(lrbase)
 
     # ---------------------------------------------------------------------
@@ -162,7 +160,7 @@ Wang_2010_romiplostim <- function() {
     # compartments ... NPLT = 10 age compartments").
     # ---------------------------------------------------------------------
     np_per_tp     <- 10 / t_precursor_lifespan     # transit rate constant in the precursor chain (1/h)
-    nplt_per_tplt <- 10 / tplt   # transit rate constant in the platelet chain (1/h)
+    nplt_per_tplt <- 10 / t_plt   # transit rate constant in the platelet chain (1/h)
 
     # ---------------------------------------------------------------------
     # Total circulating platelet count (sum of the 10 age compartments,
@@ -216,7 +214,7 @@ Wang_2010_romiplostim <- function() {
     # holds rbase / NPLT cells/L. The catenary chain transfer-rate
     # constants are NP/TP for precursors and NPLT/TPLT for platelets.
     # ---------------------------------------------------------------------
-    kin <- rbase / tplt
+    kin <- rbase / t_plt
 
     d/dt(precursor1)  <- kin * (1 + stim) - np_per_tp * precursor1
     d/dt(precursor2)  <- np_per_tp * precursor1 - np_per_tp * precursor2
@@ -249,16 +247,16 @@ Wang_2010_romiplostim <- function() {
     # Initial conditions (drug-free steady state; Wang 2010 Eqs 7, 15, 16).
     # central / peripheral1 / depot default to 0 (no drug at t = 0).
     # ---------------------------------------------------------------------
-    precursor1(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor2(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor3(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor4(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor5(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor6(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor7(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor8(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor9(0)  <- rbase * t_precursor_lifespan / (10 * tplt)
-    precursor10(0) <- rbase * t_precursor_lifespan / (10 * tplt)
+    precursor1(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor2(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor3(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor4(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor5(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor6(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor7(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor8(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor9(0)  <- rbase * t_precursor_lifespan / (10 * t_plt)
+    precursor10(0) <- rbase * t_precursor_lifespan / (10 * t_plt)
 
     plt1(0)  <- rbase / 10
     plt2(0)  <- rbase / 10

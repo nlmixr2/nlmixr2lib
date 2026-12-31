@@ -27,7 +27,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
   )
   vignette <- "Yoneyama_2019_irinotecan"
 
-  paper_specific_parameters <- c("cv_ratio", "lk_ent", "lk_ppc", "lk_sc")
+  paper_specific_parameters <- c("cv_ratio", "lk_ent", "lk_ppc")
   units <- list(
     time = "day",
     dosing = "umol",
@@ -234,7 +234,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
     # ------------------------------------------------------------------
     lsc_ss <- fixed(log(10))
     label("Steady-state number of stem cells per crypt, literature value (cells)") # Table 2 SCss = 10 cells (Shankaran 2018)
-    lk_sc <- fixed(log(0.333))
+    lkgrow_stem <- fixed(log(0.333))
     label("Stem cell doubling rate constant, literature value (1/day)") # Table 2 k1 = 0.333 1/day (Shankaran 2018)
     lk_ppc <- fixed(log(0.75))
     label("Proliferative progenitor cell doubling rate constant, literature value (1/day)") # Table 2 k2 = 0.75 1/day (Shankaran 2018)
@@ -269,7 +269,7 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
     k21_sn38 <- exp(lk21_sn38)
 
     sc_ss <- exp(lsc_ss)
-    k_sc <- exp(lk_sc)
+    kgrow_stem <- exp(lkgrow_stem)
     k_ppc <- exp(lk_ppc)
     k_ent <- exp(lk_ent)
     kkill <- exp(lkkill)
@@ -279,8 +279,8 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
 
     # 2. Steady-state constants (nPPC = 5 -> 2^5 = 32 cells per stem cell)
     kin <- rbase * kout
-    ppc1_ss <- sc_ss * (k_sc / k_ppc)
-    enbl <- 32 * sc_ss * (k_sc / k_ent) * cv_ratio
+    ppc1_ss <- sc_ss * (kgrow_stem / k_ppc)
+    enbl <- 32 * sc_ss * (kgrow_stem / k_ent) * cv_ratio
 
     # 3. Concentrations and derived cytotoxicity / feedback terms
     # Amounts are in umol and volumes in L -> amount/V is in uM;
@@ -303,8 +303,8 @@ Yoneyama_2019_irinotecan_human_qsp <- function() {
     d/dt(peripheral1_sn38) <- k12_sn38 * central_sn38 - k21_sn38 * peripheral1_sn38
 
     # 5. ODE system -- Human intestinal crypt-villus cell dynamics (nPPC = 5)
-    d/dt(stem) <- k_sc * sc_ss * fdbc - k_sc * stem - kl_tadc * stem * (abs(sc_ss / stem))^hill
-    d/dt(ppc1) <- k_sc * stem - k_ppc * ppc1 - kl_tadc * ppc1 * (abs(ppc1_ss / ppc1))^hill
+    d/dt(stem) <- kgrow_stem * sc_ss * fdbc - kgrow_stem * stem - kl_tadc * stem * (abs(sc_ss / stem))^hill
+    d/dt(ppc1) <- kgrow_stem * stem - k_ppc * ppc1 - kl_tadc * ppc1 * (abs(ppc1_ss / ppc1))^hill
     d/dt(ppc2) <- 2 * k_ppc * ppc1 - k_ppc * ppc2 - kl_tadc * ppc2 * (abs(2 * ppc1_ss / ppc2))^hill
     d/dt(ppc3) <- 2 * k_ppc * ppc2 - k_ppc * ppc3 - kl_tadc * ppc3 * (abs(4 * ppc1_ss / ppc3))^hill
     d/dt(ppc4) <- 2 * k_ppc * ppc3 - k_ppc * ppc4 - kl_tadc * ppc4 * (abs(8 * ppc1_ss / ppc4))^hill

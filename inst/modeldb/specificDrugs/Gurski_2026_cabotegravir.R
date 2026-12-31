@@ -51,7 +51,7 @@ Gurski_2026_cabotegravir <- function() {
     "sd_trait_cellfree",
     "s_cellfree",
     "trait_cellfree0",
-    "lcinj",
+    "lconc_per_injection",
     "sd_trait_c2c",
     "s_c2c",
     "trait_c2c0",
@@ -139,7 +139,7 @@ Gurski_2026_cabotegravir <- function() {
 
   ini({
     # ---- CAB-LA PK/PD (Eq 3; fitted in the authors' earlier work) ----------
-    lcinj <- fixed(log(5.04)); label("Plasma cabotegravir concentration immediately after one injection (ug/mL)") # Eq 3, C(t) = 5.04 exp(-0.0363 t)
+    lconc_per_injection <- fixed(log(5.04)); label("Plasma cabotegravir concentration immediately after one injection (ug/mL)") # Eq 3, C(t) = 5.04 exp(-0.0363 t)
     lkel <- fixed(log(0.0363)); label("Cabotegravir elimination rate constant (1/day)") # Eq 3, decay constant 0.0363 day^-1
     lic50 <- fixed(log(0.018)); label("Cabotegravir concentration for 50% inhibition of integration IC50 (ug/mL)") # Eq 3, IC50 = 0.018 (Hill coefficient n = 1, Eq 1-2)
 
@@ -170,11 +170,11 @@ Gurski_2026_cabotegravir <- function() {
 
   model({
     # ---- 1. PK/PD (Eq 1, 3, 4) -----------------------------------------------
-    cinj <- exp(lcinj)
+    conc_per_injection <- exp(lconc_per_injection)
     kel <- exp(lkel)
     ic50 <- exp(lic50)
     d/dt(central) <- -kel * central
-    Cc <- cinj * central
+    Cc <- conc_per_injection * central
     # Eq 1 with n = 1: Feff = 1 - IC50 / (IC50 + C)
     feff <- Cc / (ic50 + Cc)
 

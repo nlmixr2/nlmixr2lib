@@ -15,5 +15,21 @@ former_names:
   now: ktr_bile
   models: 2
   step: grandfathered-list
+- name: kMB
+  now: ktr_megakaryoblast
+  models: 1
+  step: short-names
+- name: kMK
+  now: ktr_megakaryocyte
+  models: 1
+  step: short-names
+- name: kfb
+  now: ktr_food_intake_feedback
+  models: 1
+  step: short-names
+- name: ktl
+  now: ktr_leukocyte
+  models: 1
+  step: short-names
 gloss: canonical transit-chain rate constant
 section: Paper-named mechanistic parameters

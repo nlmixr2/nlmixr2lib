@@ -41,7 +41,7 @@ Goyal_2020_bnab <- function() {
 
   dosing <- c("ab1", "ab2")
 
-  paper_specific_parameters <- c("lkexp", "lprodv", "lmkill", "ldeltaE", "lrcoef", "lcells_susceptible0", "lI0", "lM10")
+  paper_specific_parameters <- c("lpow_infected", "lprodv", "lmkill", "ldeltaE", "lrcoef", "lcells_susceptible0")
 
   units <- list(
     time = "day",
@@ -149,7 +149,7 @@ Goyal_2020_bnab <- function() {
     label("Infection (infectivity) rate beta (1/virion/day)") # Table S2: log10 beta = -7.23
     lkdeath_infected <- fixed(log(3.13))
     label("Innate density-dependent infected-cell death coefficient delta (1/day)") # Table S2: delta = 3.13
-    lkexp <- fixed(log(0.08))
+    lpow_infected <- fixed(log(0.08))
     label("Density-dependence exponent k (unitless)") # Table S2: k = 0.08
     lprodv <- fixed(log(10^(2.59)))
     label("Viral production rate prodv (virions/cell/day)") # Table S2: log10 pi = 2.59
@@ -170,9 +170,9 @@ Goyal_2020_bnab <- function() {
 
     lcells_susceptible0 <- fixed(log(1e7))
     label("Initial susceptible target cells S(tinit) (cells)") # Methods: S(tinit) = 1e7 cells
-    lI0 <- fixed(log(1))
+    lrbase_infected <- fixed(log(1))
     label("Initial infected cells I(tinit) (cells)") # Methods: I(tinit) = 1 cell
-    lM10 <- fixed(log(1))
+    lrbase_precursor1 <- fixed(log(1))
     label("Initial precursor-1 cells M1(tinit) (cells)") # Methods: M1(tinit) = 1 cell
   })
 
@@ -182,7 +182,7 @@ Goyal_2020_bnab <- function() {
     EC50 <- exp(lec50)
     kinfect <- exp(lkinfect)
     kdeath_infected <- exp(lkdeath_infected)
-    kexp <- exp(lkexp)
+    pow_infected <- exp(lpow_infected)
     prodv <- exp(lprodv)
     kel_virus <- exp(lkel_virus)
     mkill <- exp(lmkill)
@@ -192,8 +192,8 @@ Goyal_2020_bnab <- function() {
     deltaE <- exp(ldeltaE)
     rcoef <- exp(lrcoef)
     S0 <- exp(lcells_susceptible0)
-    I0 <- exp(lI0)
-    M10 <- exp(lM10)
+    rbase_infected <- exp(lrbase_infected)
+    rbase_precursor1 <- exp(lrbase_precursor1)
 
     # =======================================================================
     # bNAb PK as two first-order decay phases; CB = ab1 + ab2 (Methods).
@@ -208,7 +208,7 @@ Goyal_2020_bnab <- function() {
     # inhibit beta by a factor 1 - eff).
     eff <- CB / (CB + EC50)
 
-    innate_percell <- kdeath_infected * infected^kexp
+    innate_percell <- kdeath_infected * infected^pow_infected
     acquired_percell <- mkill * effector^rcoef / (effector^rcoef + ec50_kill_effector^rcoef)
 
     # =======================================================================
@@ -224,9 +224,9 @@ Goyal_2020_bnab <- function() {
     d/dt(effector) <- q * precursor2 - deltaE * effector
 
     target(0) <- S0
-    infected(0) <- I0
-    virus(0) <- prodv * I0 / kel_virus
-    precursor1(0) <- M10
+    infected(0) <- rbase_infected
+    virus(0) <- prodv * rbase_infected / kel_virus
+    precursor1(0) <- rbase_precursor1
     precursor2(0) <- 0
     effector(0) <- 0
 

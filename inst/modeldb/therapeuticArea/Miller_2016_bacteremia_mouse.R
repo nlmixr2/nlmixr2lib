@@ -98,7 +98,7 @@ Miller_2016_bacteremia_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("fsep", "bact0_lung", "bact0_spleen", "bact0_liver", "bact0_blood")
+  paper_specific_parameters <- c("f_separation_device", "bact0_lung", "bact0_spleen", "bact0_liver", "bact0_blood")
 
   ini({
     # Net bacterial growth rates (proliferation minus immune clearance), 1/h.
@@ -143,7 +143,7 @@ Miller_2016_bacteremia_mouse <- function() {
     # Extracorporeal separation device.
     q_blood_circuit <- fixed(0.36)
     label("Blood flow through the separation device; as run (mL/min)") # S11 code Q_E = .36, multiplied by 60 like the organ flows; text: one-fifth of 1.80 mL blood volume
-    fsep <- fixed(0)
+    f_separation_device <- fixed(0)
     label("Bacterial separation efficiency f(rf); 0 = device off, 1 = 100% (fraction)") # eqs 4-5, Table 2 (100%); default 0 = antibiotic alone
 
     # Initial bacterial concentrations at the simulation start (3 h after
@@ -183,14 +183,14 @@ Miller_2016_bacteremia_mouse <- function() {
       q_liver / v_liver * bact_blood +
       q_spleen / (v_spleen * kp_spleen) * bact_spleen -
       (q_liver + q_spleen) / (v_liver * kp_liver) * bact_liver
-    d/dt(bact_device) <- q_device / v_device * bact_blood * fsep -
-      q_device / (v_device * kp_device) * bact_device * (1 - fsep)
+    d/dt(bact_device) <- q_device / v_device * bact_blood * f_separation_device -
+      q_device / (v_device * kp_device) * bact_device * (1 - f_separation_device)
     d/dt(bact_blood) <- kgrow_blood * bact_blood +
       (q_liver + q_spleen) / (v_liver * kp_liver) * bact_liver +
       q_lung / (v_lung * kp_lung) * bact_lung +
-      q_device / (v_device * kp_device) * bact_device * (1 - fsep) -
+      q_device / (v_device * kp_device) * bact_device * (1 - f_separation_device) -
       (q_liver / v_liver + q_spleen / v_spleen + q_lung / v_lung +
-        fsep * q_device / v_device) * bact_blood
+        f_separation_device * q_device / v_device) * bact_blood
 
     bact_lung(0) <- bact0_lung
     bact_spleen(0) <- bact0_spleen

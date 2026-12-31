@@ -8,9 +8,6 @@ names:
 - f_pc_min
 - fl_minfrac
 - fn_maxfrac
-- g_dc
-- g_dp
-- gh
 - k_fpc
 - k_pc_steep
 - lumbda
@@ -32,9 +29,6 @@ name_notes:
   f_pc_min: peripheral chemoreflex drive O2-modulation lower limit.
   fl_minfrac: minimum metabolic fraction during chronic suppression.
   fn_maxfrac: maximum metabolic fraction during compensation.
-  g_dc: central chemoreflex drive gain.
-  g_dp: peripheral chemoreflex drive gain.
-  gh: hypoxic ventilatory depression slope.
   k_fpc: peripheral chemoreflex drive scaling factor.
   k_pc_steep: peripheral chemoreflex drive O2-modulation steepness.
   lumbda: blood-to-gas partition coefficient in respiratory-control model.

@@ -52,7 +52,7 @@ AitOudhia_2012_canakinumab <- function() {
     notes = "Demographics from Ait-Oudhia 2012 Results, 'Data were obtained...' paragraph (page 2). Body-weight, age, gender, and methotrexate were tested as covariates; only body weight was retained (page 2-3). Per-study breakdown is described in Supplementary Table S1 (not available when this model was built). Other covariate-effect coefficients (age, gender, methotrexate) were tested and dropped during model building and are not encoded here."
   )
 
-  paper_specific_parameters <- c("lcrp0", "acrshift", "lpow_crp_transit", "lpow_il1b")
+  paper_specific_parameters <- c("acrshift", "lpow_crp_transit", "lpow_il1b")
 
   ini({
     # ------------------------------------------------------------------
@@ -79,7 +79,7 @@ AitOudhia_2012_canakinumab <- function() {
     # ------------------------------------------------------------------
     # CRP transduction parameters (Ait-Oudhia 2012 Table 2).
     # ------------------------------------------------------------------
-    lcrp0   <- log(8.44);   label("Baseline CRP concentration (mg/L)")                                         # Ait-Oudhia 2012 Table 2
+    lrbase_crp   <- log(8.44);   label("Baseline CRP concentration (mg/L)")                                         # Ait-Oudhia 2012 Table 2
     lkout   <- log(1.06);   label("First-order transit rate constant for CRP chain (1/day)")                   # Ait-Oudhia 2012 Table 2
     lpow_il1b   <- log(0.25);   label("Power coefficient beta for the free-IL-1beta stimulatory function (unitless)")    # Ait-Oudhia 2012 Table 2
     lpow_crp_transit  <- log(1.92);   label("Power coefficient gamma applied to the input of the third CRP transit (unitless)") # Ait-Oudhia 2012 Table 2
@@ -113,7 +113,7 @@ AitOudhia_2012_canakinumab <- function() {
     etalq      ~ log(1 + 0.132^2)  # Ait-Oudhia 2012 Table 1 Q   CV 13.2%
     etalkd     ~ log(1 + 0.34^2)  # Ait-Oudhia 2012 Table 1 Kd  CV 34%
     etalfdepot ~ 0.001353  # log(1 + 0.0368^2); Ait-Oudhia 2012 Table 1 F  CV 3.68%
-    etalcrp0   ~ log(1 + 0.669^2)  # Ait-Oudhia 2012 Table 2 CRP0  CV 66.9%
+    etalrbase_crp   ~ log(1 + 0.669^2)  # Ait-Oudhia 2012 Table 2 CRP0  CV 66.9%
     etalkout   ~ log(1 + 0.324^2)  # Ait-Oudhia 2012 Table 2 kout  CV 32.4%
     etalpow_il1b   ~ log(1 + 0.753^2)  # Ait-Oudhia 2012 Table 2 beta  CV 75.3%
     etalpow_crp_transit  ~ log(1 + 0.636^2)  # Ait-Oudhia 2012 Table 2 gamma CV 63.6%
@@ -171,7 +171,7 @@ AitOudhia_2012_canakinumab <- function() {
     ksyn   <- exp(lksyn) / (MWE * 1000)
 
     # CRP and ACR individual parameters
-    crp0   <- exp(lcrp0  + etalcrp0)
+    rbase_crp   <- exp(lrbase_crp  + etalrbase_crp)
     kout   <- exp(lkout  + etalkout)
     pow_il1b   <- exp(lpow_il1b  + etalpow_il1b)
     pow_crp_transit  <- exp(lpow_crp_transit + etalpow_crp_transit)
@@ -227,7 +227,7 @@ AitOudhia_2012_canakinumab <- function() {
     # CRP0; therefore kin = (CRP0 * kout^gamma)^(1/gamma). Stimulation
     # by free IL-1beta is the normalized power form (Methods page 8):
     # S(t) = (Cf,L / Cf,L(0))^beta.
-    kin <- (crp0 * kout^pow_crp_transit)^(1 / pow_crp_transit)
+    kin <- (rbase_crp * kout^pow_crp_transit)^(1 / pow_crp_transit)
     s_t <- (il1b_unbound_nmol / il1b_baseline_unbound)^pow_il1b
 
     d/dt(crp1) <- kin * s_t - kout * crp1
@@ -253,7 +253,7 @@ AitOudhia_2012_canakinumab <- function() {
     central_il1b(0) <- ksyn * vc / cll
     crp1(0)         <- kin / kout
     crp2(0)         <- kin / kout
-    crp3(0)         <- crp0
+    crp3(0)         <- rbase_crp
     acrl(0)         <- 1
 
     # ------------------------------------------------------------------

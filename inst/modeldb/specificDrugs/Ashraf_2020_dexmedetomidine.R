@@ -27,10 +27,9 @@ Ashraf_2020_dexmedetomidine <- function() {
   )
   vignette <- "Ashraf_2020_dexmedetomidine"
   paper_specific_parameters <- c(
-    "lkfat",
-    "lffat",
+    "lk_depot_fat",
+    "lf_available_fat",
     "lec50neRel",
-    "lce0",
     "lkoutr",
     "lkoutp",
     "fspill",
@@ -51,7 +50,6 @@ Ashraf_2020_dexmedetomidine <- function() {
     "lec50dexDap",
     "lhillHtnDap",
     "lke0hrNe",
-    "le0hr",
     "lec50neHr",
     "lhillNeHr",
     "leminHr",
@@ -193,13 +191,13 @@ Ashraf_2020_dexmedetomidine <- function() {
     # --- Subcutaneous absorption (Table 2); printed ESM p.5 ODEs ---
     lka_fast <- log(0.983); label("Fast SC absorption rate ka,FAST (1/h)") # Table 2
     lka_slow <- log(0.151); label("Slow SC absorption rate ka,SLOW (1/h)") # Table 2
-    lkfat <- log(3.36); label("SC-fat partition rate kFAT (1/h)") # Table 2
+    lk_depot_fat <- log(3.36); label("SC-fat partition rate kFAT (1/h)") # Table 2
     lfdepot <- log(0.788); label("Bioavailable depot fraction FDEPOT (fraction)") # Table 2
-    lffat <- log(0.552); label("Fraction entering the fat layer FFAT (fraction)") # Table 2
+    lf_available_fat <- log(0.552); label("Fraction entering the fat layer FFAT (fraction)") # Table 2
 
     # --- Norepinephrine indirect-response model (Table 2) ---
     lec50neRel <- log(0.334); label("DEX conc for 50% NE-release inhibition (ng/mL)") # Table 2 EC50,NE; table unit 'nM' is a misprint, see vignette
-    lce0 <- log(0.814); label("Baseline plasma NE CE0 (nM)") # Table 2
+    lrbase_norepinephrine <- log(0.814); label("Baseline plasma NE CE0 (nM)") # Table 2
     lkoutr <- log(9.03); label("NE loss from release compartment kOUT,R (1/h)") # Table 2
     lkoutp <- log(11.4); label("NE loss from plasma kOUT,P (1/h)") # Table 2
     fspill <- fixed(0.15); label("NE spill-over fraction to plasma fSPILL (fraction)") # Table 2, fixed
@@ -226,7 +224,7 @@ Ashraf_2020_dexmedetomidine <- function() {
 
     # --- Heart rate model (Table 3, HR) ---
     lke0hrNe <- log(6.15); label("HR biophase rate, NE arm ke0,HR_NE (1/h)") # Table 3
-    le0hr <- log(62.0); label("Baseline HR E0,HR (1/min)") # Table 3, beats/min
+    lrbase_hr <- log(62.0); label("Baseline HR E0,HR (1/min)") # Table 3, beats/min
     lec50neHr <- log(3.12); label("HR biophase NE for 50% effect EC50,NE (nM)") # Table 3
     lhillNeHr <- log(2.85); label("HR Hill, NE effect gamma,NE (unitless)") # Table 3
     leminHr <- log(24.28); label("HR at 100% NE inhibition EMIN,HR (1/min)") # Table 3, beats/min
@@ -242,8 +240,8 @@ Ashraf_2020_dexmedetomidine <- function() {
     etalcl ~ 0.015376 # Table 2 'eta,CL1' SD 0.124
     etalvc ~ 0.207936 # Table 2 'eta,V1' SD 0.456
     etalfdepot ~ 0.017161 # Table 2 'eta,FDEPOT' SD 0.131
-    etalffat ~ 0.113569 # Table 2 'eta,FFAT' SD 0.337
-    etalce0 ~ 0.198916 # Table 2 'eta,CE0' SD 0.446
+    etalf_available_fat ~ 0.113569 # Table 2 'eta,FFAT' SD 0.337
+    etalrbase_norepinephrine ~ 0.198916 # Table 2 'eta,CE0' SD 0.446
     etalkoutr ~ 0.056169 # Table 2 'eta,kOUT,R' SD 0.237
     etalec50neSap ~ 0.198025 # Table 3 SAP 'eta,EC50,NE' SD 0.445
     etale0sap ~ 0.010816 # Table 3 SAP 'eta,E0,SAP' SD 0.104
@@ -268,9 +266,9 @@ Ashraf_2020_dexmedetomidine <- function() {
     vp <- exp(lvp)
     kafast <- exp(lka_fast)
     kaslow <- exp(lka_slow)
-    kfat <- exp(lkfat)
+    k_depot_fat <- exp(lk_depot_fat)
     fdepot <- exp(lfdepot + etalfdepot)
-    ffat <- exp(lffat + etalffat)
+    f_available_fat <- exp(lf_available_fat + etalf_available_fat)
 
     k10 <- cl / vc
     k12 <- q / vc
@@ -281,11 +279,11 @@ Ashraf_2020_dexmedetomidine <- function() {
 
     # --- Norepinephrine indirect-response parameters ---
     ec50neRel <- exp(lec50neRel)
-    ce0 <- exp(lce0 + etalce0)
+    rbase_norepinephrine <- exp(lrbase_norepinephrine + etalrbase_norepinephrine)
     koutr <- exp(lkoutr + etalkoutr)
     koutp <- exp(lkoutp)
     # Release-compartment baseline from plasma baseline: C_NE,P = C_NE,R * fspill
-    rbaseR <- ce0 / fspill
+    rbaseR <- rbase_norepinephrine / fspill
     kinr0 <- rbaseR * koutr # de novo NE release rate at t=0
     kinp <- koutr * fspill # NE spill-over rate into plasma
     # DEX-inhibited NE synthesis (hyperbolic Imax, Emax=1)
@@ -313,7 +311,7 @@ Ashraf_2020_dexmedetomidine <- function() {
 
     # --- Heart-rate parameters ---
     ke0hrNe <- exp(lke0hrNe)
-    e0hr <- exp(le0hr)
+    rbase_hr <- exp(lrbase_hr)
     ec50neHr <- exp(lec50neHr + etalec50neHr)
     hillNeHr <- exp(lhillNeHr)
     eminHr <- exp(leminHr)
@@ -322,8 +320,8 @@ Ashraf_2020_dexmedetomidine <- function() {
     hillNr <- exp(lhillNr)
 
     # --- Pharmacokinetic ODEs (ESM p.5, printed verbatim) ---
-    d/dt(depot) <- -kafast * depot * fdepot - kfat * depot
-    d/dt(fat) <- kfat * depot * ffat - kaslow * fat
+    d/dt(depot) <- -kafast * depot * fdepot - k_depot_fat * depot
+    d/dt(fat) <- k_depot_fat * depot * f_available_fat - kaslow * fat
     d/dt(central) <- kafast * depot + kaslow * fat - k10 * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
 
@@ -331,7 +329,7 @@ Ashraf_2020_dexmedetomidine <- function() {
     d/dt(release) <- kinr - koutr * release
     d/dt(neplasma) <- kinp * release - koutp * neplasma
     release(0) <- rbaseR
-    neplasma(0) <- ce0
+    neplasma(0) <- rbase_norepinephrine
 
     # --- Blood-pressure effect-compartment ODEs (ESM p.9) ---
     d/dt(esapNe) <- ke0hpnSap * release - ke0hpnSap * esapNe
@@ -376,7 +374,7 @@ Ashraf_2020_dexmedetomidine <- function() {
     NEp <- neplasma
     SAP <- ifelse(time <= 0, e0sap, sapHat)
     DAP <- ifelse(time <= 0, e0dap, dapHat)
-    HR <- ifelse(time <= 0, e0hr, hrHat)
+    HR <- ifelse(time <= 0, rbase_hr, hrHat)
 
     Cc ~ prop(propSd)
     NEp ~ add(addSd_NEp)

@@ -68,7 +68,6 @@ Italia_2026_lu177psma617_qsp <- function() {
     "m_marrow",
     "m_parotid",
     "m_whole_body",
-    "mt0",
     "krepair_tumor",
     "sgamma_wb",
     "suv_kidney",
@@ -177,7 +176,7 @@ Italia_2026_lu177psma617_qsp <- function() {
 
     # Initial proliferating tumor mass; sets tumorProlif(0). Table 2 MT(0)
     # range (0, 100) g -> midpoint 50.
-    mt0 <- fixed(50)
+    rbase_tumor_mass <- fixed(50)
     label("Initial tumor mass MT(0) (g)") # Table 2, range (0,100), midpoint
 
     # Organ masses (g), Table 2 midpoints.
@@ -256,9 +255,9 @@ Italia_2026_lu177psma617_qsp <- function() {
     # Remaining-body mass and its SUV, derived once from the whole-body
     # balance using the initial tumor mass (Eqs. 2-3; matches the deposited
     # code, which fixes both per patient from MT(0)).
-    mRestBody <- m_whole_body - m_marrow - mass_kidney - m_parotid - m_lacrimal - mt0
+    mRestBody <- m_whole_body - m_marrow - mass_kidney - m_parotid - m_lacrimal - rbase_tumor_mass
     suvRestBody <- (suv_whole_body * m_whole_body -
-      (suv_tumor * mt0 + suv_kidney * mass_kidney + suv_parotid * m_parotid +
+      (suv_tumor * rbase_tumor_mass + suv_kidney * mass_kidney + suv_parotid * m_parotid +
         suv_lacrimal * m_lacrimal + suv_marrow * m_marrow)) / mRestBody
 
     # Live total tumor mass (Eq. 5d) and SUVmean-weighted injection fractions
@@ -310,7 +309,7 @@ Italia_2026_lu177psma617_qsp <- function() {
 
     # Initial condition: before the first injection the tumor is entirely
     # proliferating, activities and doses are zero (Section 2.8).
-    tumorProlif(0) <- mt0
+    tumorProlif(0) <- rbase_tumor_mass
 
     # Primary readout: total tumor mass (g); a lethal threshold of 1000 g
     # defines overall survival. Absorbed doses adTumor/adKidney/... (Gy) are

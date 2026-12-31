@@ -37,5 +37,25 @@ former_names:
   now: slope_inhibition_mir
   models: 2
   step: greek-letters
+- name: kMN
+  now: slope_inhibition_nk_kill_mdsc
+  models: 1
+  step: short-names
+- name: kRN
+  now: slope_inhibition_nk_kill_treg
+  models: 1
+  step: short-names
+- name: kq
+  now: slope_inhibition_phagocytosis_quiescent
+  models: 1
+  step: short-names
+- name: p13
+  now: slope_inhibition_socs3
+  models: 1
+  step: short-names
+- name: slp1
+  now: slope_inhibition_ibrutinib
+  models: 3
+  step: short-names
 gloss: canonical inhibition per unit of the inhibitor
 section: Paper-named mechanistic parameters

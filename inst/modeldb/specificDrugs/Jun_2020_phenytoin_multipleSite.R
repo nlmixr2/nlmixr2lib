@@ -51,7 +51,7 @@ Jun_2020_phenytoin_multipleSite <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkd2", "lbmax2")
+  paper_specific_parameters <- c("lbmax2")
 
   compartmentData <- list(
     depot = list(analyte = "phenytoin", units = "mg", specimen = "administration site", verified = TRUE),
@@ -98,7 +98,7 @@ Jun_2020_phenytoin_multipleSite <- function() {
     lbmax  <- log(191);          label("Maximum binding capacity of binding site 1, Bmax1 (mg/L)")   # Table 4: Bmax = 191 (RSE 20.5%), first entry
     lkd    <- fixed(log(38.8));  label("Equilibrium dissociation constant of binding site 1, KD1 (mg/L)") # Table 4: KD = 38.8 fix, first entry; Results: fixed to 38.8 and 24.3 mg/L (ref 30)
     lbmax2 <- log(61.5);         label("Maximum binding capacity of binding site 2, Bmax2 (mg/L)")   # Table 4: Bmax = 61.5 (RSE 38.6%), second entry
-    lkd2   <- fixed(log(24.3));  label("Equilibrium dissociation constant of binding site 2, KD2 (mg/L)") # Table 4: KD = 24.3 fix, second entry
+    lkd_binding_site2   <- fixed(log(24.3));  label("Equilibrium dissociation constant of binding site 2, KD2 (mg/L)") # Table 4: KD = 24.3 fix, second entry
 
     # IIV -- Monolix omega is the SD of the log-normal random effect; squared.
     etalvc    ~ 0.383161  # Table 4: omega_Vd = 0.619 (RSE 19.2%); 0.619^2
@@ -119,7 +119,7 @@ Jun_2020_phenytoin_multipleSite <- function() {
     bmax  <- exp(lbmax + etalbmax)
     kd    <- exp(lkd)
     bmax2 <- exp(lbmax2 + etalbmax2)
-    kd2   <- exp(lkd2)
+    kd_binding_site2   <- exp(lkd_binding_site2)
 
     # Unbound concentration (central / Vd; see Jun_2020_phenytoin).
     Cc <- central / vc
@@ -130,7 +130,7 @@ Jun_2020_phenytoin_multipleSite <- function() {
     f(depot) <- exp(lfdepot)
 
     # Total concentration, sum over two saturable sites (Eq. 4).
-    Ctot <- Cc + bmax * Cc / (kd + Cc) + bmax2 * Cc / (kd2 + Cc)
+    Ctot <- Cc + bmax * Cc / (kd + Cc) + bmax2 * Cc / (kd_binding_site2 + Cc)
 
     Cc   ~ prop(propSd)
     Ctot ~ prop(propSd_Ctot)

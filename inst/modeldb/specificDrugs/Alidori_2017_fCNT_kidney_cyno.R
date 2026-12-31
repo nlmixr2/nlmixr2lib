@@ -22,7 +22,7 @@ Alidori_2017_fCNT_kidney_cyno <- function() {
   # C1 is the canonical renal `kidney` compartment; C2 (the proximal-tubule-cell hold-up
   # volume) is a genuinely paper-mechanistic state with no canonical role.
   paper_specific_compartments <- c("kidney_ptc")
-  paper_specific_parameters <- c("kelim", "kup", "kseq", "kret")
+  paper_specific_parameters <- c("kelim", "k_kidney_kidney_ptc", "k_kidney_ptc_kidney")
 
   units <- list(
     time = "min",
@@ -97,9 +97,9 @@ Alidori_2017_fCNT_kidney_cyno <- function() {
     label("Blood -> kidney uptake rate constant k1 (1/min)") # S1 Table 'k1' = 0.93922 (Fig 3B 0.939)
     kelim <- fixed(0.15439)
     label("Kidney -> urine elimination rate constant k2 (1/min)") # S1 Table 'k2' = 0.15439 (Fig 3B 0.154)
-    kseq <- fixed(0.02875)
+    k_kidney_kidney_ptc <- fixed(0.02875)
     label("Kidney -> proximal-tubule-cell sink rate constant k3 (1/min)") # S1 Table 'k3' = 0.02875 (Fig 3B 0.0289)
-    kret <- fixed(0.00382)
+    k_kidney_ptc_kidney <- fixed(0.00382)
     label("Tubule-cell sink -> kidney return rate constant k4 (1/min)") # S1 Table 'k4' = 0.00382 (Fig 3B 0.00382)
 
     # Renal blood-volume fraction, fixed at 15% in the fit. Alidori 2017 Compartmental modeling
@@ -126,8 +126,8 @@ Alidori_2017_fCNT_kidney_cyno <- function() {
     #   kidney (C1) --k3--> kidney_ptc (C2)      (resorption into tubule-cell sink)
     #   kidney_ptc (C2) --k4--> kidney (C1)      (slow return)
     # Both states hold SUV of the non-blood tissue signal; the hold-up sink C2 delays washout.
-    d/dt(kidney) <- kup * SUV_BLOOD - (kelim + kseq) * kidney + kret * kidney_ptc
-    d/dt(kidney_ptc) <- kseq * kidney - kret * kidney_ptc
+    d/dt(kidney) <- kup * SUV_BLOOD - (kelim + k_kidney_kidney_ptc) * kidney + k_kidney_ptc_kidney * kidney_ptc
+    d/dt(kidney_ptc) <- k_kidney_kidney_ptc * kidney - k_kidney_ptc_kidney * kidney_ptc
     kidney(0) <- 0
     kidney_ptc(0) <- 0
 

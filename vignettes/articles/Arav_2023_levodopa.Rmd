@@ -75,12 +75,12 @@ str(rxode2::rxode(readModelDb("Arav_2023_levodopa"))$population)
 | Duration of the emptying stop `dur_ge_lag` | 0.5 h | Eq. 3; Table 1 'Lag duration' |
 | Tablet gastric residence `tres_stomach` | 1 (healthy) / 1.5 (PD) h | Eqs. 2, 4; Table 1 'Stomach residence time' |
 | Tablet position `usi * (tad - tres_stomach)` | | Eq. 5 |
-| SI length `length_small_intestine`, radius `rsi` | 282 cm, 2.5 cm | Table 1 |
-| Transit velocity `usi`, dispersion `dsi` | 94 cm/h, 1800 cm^2/h | Eq. 6; Table 1 |
+| SI length `length_small_intestine`, radius `radius_small_intestine` | 282 cm, 2.5 cm | Table 1 |
+| Transit velocity `velocity_small_intestine`, dispersion `dispersion_small_intestine` | 94 cm/h, 1800 cm^2/h | Eq. 6; Table 1 |
 | Pylorus inflow = gastric emptying | | Eq. 7 |
 | Ileocecal outflow `uout * C`, `uout` = 0 until `tcecum` | `tcecum` = 5.5 (healthy) / 6 (PD) h | Eq. 8; Table 1 'SI emptying time' |
 | Uptake `(2 SA / R) * phimax * C / (Km + C)` | `phimax` = 5.868 mg/h/cm^2, `km_lnaa` = 1.47 mg/cm^3 | Eqs. 10-11; Table 1 'LNAA' |
-| Fold factor: 1 before `ldu/2`, `fold_max` to `lje/2`, linear to 1 at L | `ldu` = 20 cm, `lje` = 104 cm, `fold_max` = 3 | Methods 'The Small Intestine'; Supplementary 'Surface area of the SI'; authors' `LevodopaIntestine.C` |
+| Fold factor: 1 before `ldu/2`, `fold_max` to `lje/2`, linear to 1 at L | `duodenum_length` = 20 cm, `jejunum_length` = 104 cm, `fold_max` = 3 | Methods 'The Small Intestine'; Supplementary 'Surface area of the SI'; authors' `LevodopaIntestine.C` |
 | Villus area per unit mucosa: density x (2 pi r^2 + 2 pi r h) | r = 50 um, h = 800 to 500 um, 25 /mm^2 | Supplementary 'Surface area of the SI'; `LevodopaIntestine.C` |
 | Microvillus factor `amp_microvilli` | 25 | Supplementary 'Surface area of the SI' |
 | Blood, `d/dt(central) = uptake - kel * central` | `kel` = 0.4608 /h, Vd = 63 L | Eq. 12; Table 1 'Body' |

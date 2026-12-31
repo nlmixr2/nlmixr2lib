@@ -175,7 +175,7 @@ Scotcher_2020b_creatinine_nakada <- function() {
     ksyn_creatinine <- fixed(53.2); label("Endogenous creatinine synthesis rate, 70 kg reference (mg/h)") # Table S-5 Rsyn 53.2 (footnote b: mean of 0.665, 0.696, 0.919 mg/h/kg * 70 kg)
     freab <- fixed(0.339); label("Fraction of filtered and secreted creatinine reabsorbed (unitless)") # Table S-5 F_Reab 0.339 (footnote c: mean of 0.387, 0.386, 0.244)
     gfr <- fixed(5.803); label("Glomerular filtration rate, 70 kg reference (L/h)") # Table S-5 GFR 5.803 (footnote d: 0.0829 L/h/kg * 70 kg)
-    q_rp <- fixed(30.1); label("Renal plasma flow rate, 70 kg reference (L/h)") # Table S-5 Q_R,p 30.1 (footnote e: 0.43 L/h/kg * 70 kg)
+    q_renal_plasma <- fixed(30.1); label("Renal plasma flow rate, 70 kg reference (L/h)") # Table S-5 Q_R,p 30.1 (footnote e: 0.43 L/h/kg * 70 kg)
     fu_creatinine <- fixed(1); label("Unbound fraction of creatinine in plasma (fraction)") # Table S-5 fu,p 1
     clint_rs <- fixed(3.185); label("Intrinsic clearance for tubular secretion of creatinine (L/h)") # Table S-5 CL_int,rs 3.185 (footnote f: mean of 0.0413, 0.0478, 0.0474 L/h/kg * 70 kg)
     ft_oat2 <- fixed(0.887); label("Fraction of basolateral creatinine uptake mediated by OAT2 (fraction)") # Table S-5 f_T,1 (OAT2) 0.887
@@ -373,8 +373,8 @@ Scotcher_2020b_creatinine_nakada <- function() {
 
     # --- Analytic steady state of uninhibited creatinine (Eqs S1-S3) ---
     clint_sec_ss <- clint_rs * (ft_oat2 + ft_oct2) * (ft_mate1 + ft_mate2k)
-    cl_sec_ss <- q_rp * fu_creatinine * clint_sec_ss /
-      (q_rp + fu_creatinine * clint_sec_ss)
+    cl_sec_ss <- q_renal_plasma * fu_creatinine * clint_sec_ss /
+      (q_renal_plasma + fu_creatinine * clint_sec_ss)
     cl_ss <- (1 - freab) * (fu_creatinine * gfr + cl_sec_ss)
     css_creatinine <- ksyn_creatinine / cl_ss
 
@@ -444,8 +444,8 @@ Scotcher_2020b_creatinine_nakada <- function() {
     r_mate1 <- ft_mate1 * finh_mate1
     r_mate2k <- ft_mate2k * finh_mate2k
     clint_sec_eff <- clint_rs * (r_oat2 + r_oct2) * (r_mate1 + r_mate2k)
-    cl_sec <- q_rp * fu_creatinine * clint_sec_eff /
-      (q_rp + fu_creatinine * clint_sec_eff)
+    cl_sec <- q_renal_plasma * fu_creatinine * clint_sec_eff /
+      (q_renal_plasma + fu_creatinine * clint_sec_eff)
     clr_creatinine <- (1 - freab) * (fu_creatinine * gfr + cl_sec)
 
     # --- Creatinine ODE (Eq S1, written in amount state mg) ---

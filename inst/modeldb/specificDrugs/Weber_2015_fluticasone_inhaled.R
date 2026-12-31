@@ -27,7 +27,7 @@ Weber_2015_fluticasone_inhaled <- function() {
   )
   vignette <- "Weber_2015_fluticasone_inhaled"
   paper_specific_compartments <- c("LC1", "LC2", "LP1", "LP2")
-  paper_specific_parameters <- c("lk_dissolution_lung", "logitflung", "logitfc", "lkmuc", "lkpulc", "lkpulp")
+  paper_specific_parameters <- c("lk_dissolution_lung", "logitflung", "logitf_dose_central_lung", "lkpulc", "lkpulp")
 
   dosing <- c("LC1", "LP1")
 
@@ -113,13 +113,13 @@ Weber_2015_fluticasone_inhaled <- function() {
     # that are naturally bound between 0 and 1 (F_Lung and F_C)".
     # Typical values from Table I (FP Diskus reference product).
     logitflung <- log(0.16 / (1 - 0.16)); label("Logit of fraction of emitted dose deposited in lung F_Lung (unitless)") # Weber 2015 Table I: F_Lung = 0.16
-    logitfc    <- log(0.50 / (1 - 0.50)); label("Logit of fraction of lung dose deposited in central lung regions F_C (unitless)") # Weber 2015 Table I: F_C = 0.50
+    logitf_dose_central_lung    <- log(0.50 / (1 - 0.50)); label("Logit of fraction of lung dose deposited in central lung regions F_C (unitless)") # Weber 2015 Table I: F_C = 0.50
 
     # Lung-deposition rate constants on the log scale (Weber 2015 Table I,
     # FP Diskus reference product). All k values are first-order
     # (Methods, "Pharmacokinetic Model" section).
     lk_dissolution_lung <- log(0.189); label("Log pulmonary dissolution rate kdiss (1/h)")                     # Weber 2015 Table I: k_diss  = 0.189 1/h
-    lkmuc  <- log(0.938); label("Log mucociliary clearance rate kmuc, central lung only (1/h)")    # Weber 2015 Table I: k_muc   = 0.938 1/h
+    lkel_mucociliary  <- log(0.938); label("Log mucociliary clearance rate kmuc, central lung only (1/h)")    # Weber 2015 Table I: k_muc   = 0.938 1/h
     lkpulc <- log(10);    label("Log pulmonary absorption rate from central lung kpulc (1/h)")     # Weber 2015 Table I: k_pul,C = 10 1/h
     lkpulp <- log(20);    label("Log pulmonary absorption rate from peripheral lung kpulp (1/h)")  # Weber 2015 Table I: k_pul,P = 20 1/h
 
@@ -143,9 +143,9 @@ Weber_2015_fluticasone_inhaled <- function() {
     # check). BSV terms are diagonal (no inter-parameter correlation
     # reported in Weber 2015 Table I).
     etalogitflung ~ 0.0862                # Weber 2015 Table I: BSV F_Lung  30% CV -> log(1 + 0.30^2) = 0.0862
-    etalogitfc    ~ 0.0862                # Weber 2015 Table I: BSV F_C     30% CV -> log(1 + 0.30^2) = 0.0862
+    etalogitf_dose_central_lung    ~ 0.0862                # Weber 2015 Table I: BSV F_C     30% CV -> log(1 + 0.30^2) = 0.0862
     etalk_dissolution_lung     ~ 0.0862                # Weber 2015 Table I: BSV k_diss  30% CV -> log(1 + 0.30^2) = 0.0862
-    etalkmuc      ~ 0.0862                # Weber 2015 Table I: BSV k_muc   30% CV -> log(1 + 0.30^2) = 0.0862
+    etalkel_mucociliary      ~ 0.0862                # Weber 2015 Table I: BSV k_muc   30% CV -> log(1 + 0.30^2) = 0.0862
     etalkpulc     ~ 0.0862                # Weber 2015 Table I: BSV k_pul,C 30% CV -> log(1 + 0.30^2) = 0.0862
     etalkpulp     ~ 0.0862                # Weber 2015 Table I: BSV k_pul,P 30% CV -> log(1 + 0.30^2) = 0.0862
     etalcl        ~ 0.0862                # Weber 2015 Table I: BSV CL      30% CV -> log(1 + 0.30^2) = 0.0862
@@ -164,11 +164,11 @@ Weber_2015_fluticasone_inhaled <- function() {
     # The mu-referenced logit sum sits on its own line so nlmixr2's parser
     # recognises the eta as mu-referenced (Aguiar 2021 ustekinumab pattern).
     logit_flung_i <- logitflung + etalogitflung
-    logit_fc_i    <- logitfc    + etalogitfc
+    logit_fc_i    <- logitf_dose_central_lung    + etalogitf_dose_central_lung
     flung <- expit(logit_flung_i)
-    fc    <- expit(logit_fc_i)
+    f_dose_central_lung    <- expit(logit_fc_i)
     k_dissolution_lung <- exp(lk_dissolution_lung + etalk_dissolution_lung)
-    kmuc  <- exp(lkmuc  + etalkmuc)
+    kel_mucociliary  <- exp(lkel_mucociliary  + etalkel_mucociliary)
     kpulc <- exp(lkpulc + etalkpulc)
     kpulp <- exp(lkpulp + etalkpulp)
     cl    <- exp(lcl    + etalcl)
@@ -183,7 +183,7 @@ Weber_2015_fluticasone_inhaled <- function() {
     # respectively; LC2 and LP2 hold dissolved FP ready for pulmonary
     # absorption. Mucociliary clearance kmuc removes undissolved
     # particles from central lung regions only (no kmuc on LP1).
-    d/dt(LC1) <- -k_dissolution_lung * LC1 - kmuc * LC1
+    d/dt(LC1) <- -k_dissolution_lung * LC1 - kel_mucociliary * LC1
     d/dt(LC2) <-  k_dissolution_lung * LC1 - kpulc * LC2
     d/dt(LP1) <- -k_dissolution_lung * LP1
     d/dt(LP2) <-  k_dissolution_lung * LP1 - kpulp * LP2
@@ -202,8 +202,8 @@ Weber_2015_fluticasone_inhaled <- function() {
     # (1 - flung) fraction (oropharyngeal deposition and swallowed
     # drug) is assumed to have negligible systemic bioavailability per
     # Weber 2015 Methods and Discussion.
-    f(LC1) <- flung * fc
-    f(LP1) <- flung * (1 - fc)
+    f(LC1) <- flung * f_dose_central_lung
+    f(LP1) <- flung * (1 - f_dose_central_lung)
 
     # Plasma concentration. Dose enters in ug, vc is in L, so
     # central / vc yields ug/L = ng/mL.

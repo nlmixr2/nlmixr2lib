@@ -100,7 +100,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lf0_untreated", "lksd_rif")
+  paper_specific_parameters <- c("lf0_untreated", "lksd_rif", "lk_sbugs_fbugs", "lk_fbugs_nbugs", "lk_sbugs_nbugs")
 
   ini({
     # ---- Rifampicin PK: all FIXED from the upstream mouse popPK (S2 $THETA 1-6) ----
@@ -136,7 +136,7 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     # S2 $THETA(6) = 0.656 FIX; Methods text 'bioavailability was estimated as 65.6%'.
 
     # ---- MTP natural growth (Table 1) ----
-    lf0 <- log(331000)
+    lrbase_fbugs <- log(331000)
     label("Initial fast-multiplying bacteria F0 in rifampicin-treated mice; per lungs (CFU)")
     # Table 1: F0 treated = 331000, RSE 54.1%.
 
@@ -152,15 +152,15 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     label("Slope of the time-dependent F->S transfer rate, kFS = kFSlin * t (1/h^2)")
     # Table 1: kFSlin = 2.96e-5 1/h^2, RSE 29.8%; Eq. 1.
 
-    lksf <- fixed(log(6.042e-4))
+    lk_sbugs_fbugs <- fixed(log(6.042e-4))
     label("First-order S->F transfer rate kSF (1/h)")
     # Table 1: 6.04e-4 FIX; S2 $THETA(12) = 0.006042 FIX with KSF = THETA(12)/10 (in vitro 0.0145 1/day / 24).
 
-    lkfn <- fixed(log(3.7375e-8))
+    lk_fbugs_nbugs <- fixed(log(3.7375e-8))
     label("First-order F->N transfer rate kFN (1/h)")
     # Table 1: 3.74e-8 FIX; S2 $THETA(11) = 0.037375 FIX with KFN = THETA(11)/1e6 (in vitro 0.897e-6 1/day / 24).
 
-    lksn <- fixed(log(7.75e-3))
+    lk_sbugs_nbugs <- fixed(log(7.75e-3))
     label("First-order S->N transfer rate kSN (1/h)")
     # Table 1: 7.75e-3 FIX; S2 $THETA(13) = 0.007750 FIX (in vitro 0.186 1/day / 24).
 
@@ -236,9 +236,9 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     # ---- MTP rate constants ----
     kgrow <- exp(lkgrow)
     kfslin <- exp(lkfslin)
-    ksf <- exp(lksf)
-    kfn <- exp(lkfn)
-    ksn <- exp(lksn)
+    k_sbugs_fbugs <- exp(lk_sbugs_fbugs)
+    k_fbugs_nbugs <- exp(lk_fbugs_nbugs)
+    k_sbugs_nbugs <- exp(lk_sbugs_nbugs)
     kns <- exp(lkns)
     kfs <- kfslin * t # time-dependent F->S transfer (Eq. 1)
 
@@ -259,15 +259,15 @@ Chen_2017_TB_MTP_rifampicin_mouse <- function() {
     # ---- Three-state bacterial system (Eqs. 6-8) ----
     # Initial fast-multiplying count depends on treatment group; slow- and
     # non-multiplying inocula were not supported by the data and are 0.
-    fbugs(0) <- exp(lf0) * TRT_RIFAMPICIN + exp(lf0_untreated) * (1 - TRT_RIFAMPICIN)
+    fbugs(0) <- exp(lrbase_fbugs) * TRT_RIFAMPICIN + exp(lf0_untreated) * (1 - TRT_RIFAMPICIN)
     sbugs(0) <- 0
     nbugs(0) <- 0
 
     d/dt(fbugs) <- kgrow * (1 - ifg) * fbugs - efd * fbugs -
-      kfs * fbugs + ksf * sbugs - kfn * fbugs
-    d/dt(sbugs) <- kfs * fbugs - ksf * sbugs + kns * nbugs -
-      ksn * sbugs - esd * sbugs
-    d/dt(nbugs) <- kfn * fbugs + ksn * sbugs - kns * nbugs
+      kfs * fbugs + k_sbugs_fbugs * sbugs - k_fbugs_nbugs * fbugs
+    d/dt(sbugs) <- kfs * fbugs - k_sbugs_fbugs * sbugs + kns * nbugs -
+      k_sbugs_nbugs * sbugs - esd * sbugs
+    d/dt(nbugs) <- k_fbugs_nbugs * fbugs + k_sbugs_nbugs * sbugs - kns * nbugs
 
     # ---- Observation: natural log of culturable CFU (F + S) ----
     # S2 $ERROR: IPRED = LOG(A(3)+A(4)); non-multiplying N bacteria do not

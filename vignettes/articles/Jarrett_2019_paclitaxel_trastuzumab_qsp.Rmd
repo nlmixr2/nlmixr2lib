@@ -83,7 +83,7 @@ S.1-S.3 and Table 5) are passed via `rxSolve(params = ...)`.
 | `kdecay_toxicity_paclitaxel` (`gamma_P`) | `6.35` | `1/day` | Table 2 & Table S.2 median (range 5.37-9.63) |
 | `t_delay_p` (`t_P*`) | `1.48` | `day` | Table 2 & Table S.2 median (range 1.38-1.58) |
 | `kint_paclitaxel` (`alpha_P`) | `0.68` | `1/day` | Table 2 & Table S.2 median (range 0.58-0.75) |
-| `syn` (`S`, `S1`) | `1` | `unitless` | Table 2 nominal (monotherapy / no synergy); Table 5 calibrated 0.09-1.47 |
+| `interaction_paclitaxel_trastuzumab` (`S`, `S1`) | `1` | `unitless` | Table 2 nominal (monotherapy / no synergy); Table 5 calibrated 0.09-1.47 |
 | `her2_exp` (`HER2_exp`) | `1.94e6` | `receptors/cell` | Table 2 (assigned) & `rhsinvitro.m` `ExpressionPerCell` |
 | `r_cell` | `0.00125` | `cm` | Methods (`1.25 x 10^-3 cm`) & `rhsinvitro.m` `cellradius` |
 | `area_well` | `0.32` | `cm^2` | Methods (`0.32 cm^2`) & `rhsinvitro.m` `areaofdish` |
@@ -277,7 +277,7 @@ sim_fig5a <- rxode2::rxSolve(
   params = c(
     kgrow = 0.84, popmax_confluence = 0.91,
     slope_paclitaxel_popmax = 93, kdecay_toxicity_paclitaxel = 6.68, t_delay_p = 1.48, kint_paclitaxel = 0.67,
-    t0_cells = 1.6e4, af_unbound = 0, pf_unbound = pac_nM_to_pf(25), t_start_p = 1, syn = 1
+    t0_cells = 1.6e4, af_unbound = 0, pf_unbound = pac_nM_to_pf(25), t_start_p = 1, interaction_paclitaxel_trastuzumab = 1
   )
 ) |>
   as.data.frame() |>
@@ -355,7 +355,7 @@ sim_d4 <- vapply(seq_len(nrow(pac_sets)), function(i) {
       kgrow = r$k, popmax_confluence = r$theta,
       slope_paclitaxel_popmax = r$dP, kdecay_toxicity_paclitaxel = r$gP, t_delay_p = r$tP, kint_paclitaxel = r$aP,
       t0_cells = r$t0_conf * cell_num_convert,
-      af_unbound = 0, pf_unbound = pac_nM_to_pf(r$dose_nM), t_start_p = 1, syn = 1
+      af_unbound = 0, pf_unbound = pac_nM_to_pf(r$dose_nM), t_start_p = 1, interaction_paclitaxel_trastuzumab = 1
     )
   )
   tail(s$confluence, 1)
@@ -398,7 +398,7 @@ matches the mild day 0-1 growth in Figure 6.
 
 ```{r figure-6}
 combo_specs <- tibble::tribble(
-  ~regimen,            ~curve,                 ~t_start_a, ~t_start_p, ~syn,
+  ~regimen,            ~curve,                 ~t_start_a, ~t_start_p, ~interaction_paclitaxel_trastuzumab,
   "Pac -> TmAb",       "Without synergy (S=1)",         2,          1, 1.00,
   "Pac -> TmAb",       "With synergy (Table 5)",        2,          1, 0.09,
   "Simultaneous",      "Without synergy (S=1)",         1,          1, 1.00,
@@ -421,7 +421,7 @@ sim_combo <- dplyr::bind_rows(lapply(seq_len(nrow(combo_specs)), function(i) {
       pf_unbound = pac_nM_to_pf(25),
       t_start_a = r$t_start_a,
       t_start_p = r$t_start_p,
-      syn = r$syn
+      interaction_paclitaxel_trastuzumab = r$interaction_paclitaxel_trastuzumab
     )
   ) |>
     as.data.frame() |>

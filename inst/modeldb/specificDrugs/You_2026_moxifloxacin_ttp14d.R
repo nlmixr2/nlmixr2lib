@@ -108,8 +108,8 @@ You_2026_moxifloxacin_ttp14d <- function() {
   )
 
   paper_specific_parameters <- c(
-    "a_bi",
-    "b_bi",
+    "amplitude_log_ttp_slow",
+    "amplitude_log_ttp_fast",
     "b_bi_moxi",
     "lkttp_slow",
     "lkttp_slow_moxi",
@@ -120,10 +120,10 @@ You_2026_moxifloxacin_ttp14d <- function() {
   ini({
     # Supplementary Table S2. Time in days, TTP in hours. A_bi and B_bi
     # are on the log scale: each term of TTP is exp(A_bi) or exp(B_bi).
-    a_bi <- 3.43; label("A_bi, log amplitude of the first TTP term (h)") # Table S2 'A_bi 3.43 (RSE 2%)'
+    amplitude_log_ttp_slow <- 3.43; label("A_bi, log amplitude of the first TTP term (h)") # Table S2 'A_bi 3.43 (RSE 2%)'
     lkttp_slow <- log(0.0419); label("alpha_bi, first slope, control arm (1/day)") # Table S2 'alpha_bi control 0.0419 (RSE 8.3%)'
     lkttp_slow_moxi <- log(0.0477); label("alpha_bi, first slope, moxifloxacin arms (1/day)") # Table S2 'alpha_bi isoniazid or ethambutol 0.0477 (RSE 6%)'
-    b_bi <- 4.54; label("B_bi, log amplitude of the second TTP term, control arm (h)") # Table S2 'B_bi control 4.54 (RSE 0.7%)'
+    amplitude_log_ttp_fast <- 4.54; label("B_bi, log amplitude of the second TTP term, control arm (h)") # Table S2 'B_bi control 4.54 (RSE 0.7%)'
     b_bi_moxi <- 4.56; label("B_bi, log amplitude of the second TTP term, moxifloxacin arms (h)") # Table S2 'B_bi isoniazid or ethambutol 4.56 (RSE 0.6%)'
     lkttp_fast <- log(0.0645); label("beta_bi, second slope, control arm (1/day)") # Table S2 'beta_bi control 0.0645 (RSE 2.8%)'
     lkttp_fast_moxi <- log(0.0737); label("beta_bi, second slope, moxifloxacin arms (1/day)") # Table S2 'beta_bi isoniazid or ethambutol 0.0737 (RSE 2%)'
@@ -145,7 +145,7 @@ You_2026_moxifloxacin_ttp14d <- function() {
     # variance scale'). One omega is reported for 'slope' with one shrinkage
     # value although the model has two slopes; it is encoded as one eta
     # shared by alpha_bi and beta_bi.
-    etaa_bi ~ 0.0427 # Table S2 'omega2 baseline 0.0427 (RSE 10.2%, shrinkage 27%)'
+    etaamplitude_log_ttp_slow ~ 0.0427 # Table S2 'omega2 baseline 0.0427 (RSE 10.2%, shrinkage 27%)'
     etalslope_bi ~ 0.785 # Table S2 'omega2 slope 0.785 (RSE 9.7%, shrinkage 47%)'
 
     propSd <- 0.3132; label("Proportional residual error (fraction)") # Table S2 'sigma2 0.0981 (RSE 2.8%, shrinkage 14%)', a variance: sqrt(0.0981)
@@ -157,14 +157,14 @@ You_2026_moxifloxacin_ttp14d <- function() {
     moxi <- TRT_MOXIFLOXACIN_FOR_ETHAMBUTOL + TRT_MOXIFLOXACIN_FOR_ISONIAZID
 
     alpha_tv <- exp(lkttp_slow) * (1 - moxi) + exp(lkttp_slow_moxi) * moxi
-    b_tv <- b_bi * (1 - moxi) + b_bi_moxi * moxi
+    b_tv <- amplitude_log_ttp_fast * (1 - moxi) + b_bi_moxi * moxi
     beta_tv <- exp(lkttp_fast) * (1 - moxi) + exp(lkttp_fast_moxi) * moxi
 
-    abi_i <- a_bi *
+    abi_i <- amplitude_log_ttp_slow *
       (1 + cov_nocavity_abi * (1 - LUNG_CAVITY)) *
       (1 + cov_sexf_abi * SEXF) *
       (1 + cov_smoke_abi * SMOKE) *
-      exp(etaa_bi)
+      exp(etaamplitude_log_ttp_slow)
     bbi_i <- b_tv *
       (1 + cov_asian_bbi * RACE_ASIAN) *
       (1 + cov_racemissing_bbi * RACE_MISSING) *

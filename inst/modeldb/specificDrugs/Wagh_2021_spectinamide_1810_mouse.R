@@ -71,7 +71,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkillmax", "lkpae")
+  paper_specific_parameters <- c("lkillmax")
 
   ini({
     # =========================================================================
@@ -155,7 +155,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     label("Hill coefficient g of bacterial kill function (unitless)")
     # Wagh 2021 Table 3: g = 1.58 (RSE 23.1%).
 
-    lkpae   <- log(0.0142)
+    lkdecay_post_antibiotic_effect   <- log(0.0142)
     label("First-order PAE decay rate K_PAE (1/h)")
     # Wagh 2021 Table 3: K_PAE = 0.0142 1/h (RSE 74.6%); corresponds to a
     # PAE half-life of log(2) / K_PAE = 48.8 h (Wagh 2021 Discussion).
@@ -217,7 +217,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     killmax_base <- exp(lkillmax)
     ec50     <- exp(lec50)
     hill     <- exp(lhill)
-    kpae     <- exp(lkpae)
+    kdecay_post_antibiotic_effect     <- exp(lkdecay_post_antibiotic_effect)
 
     # -----------------------------------------------------------------------
     # 2. Study-specific effective K_kill_max. STUDY_WAGH_2 = 0 (study 1
@@ -263,7 +263,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # -----------------------------------------------------------------------
     k_load_pae <- 100
     weight_up  <- expit(50 * (Cc - effect))
-    d/dt(effect) <- k_load_pae * weight_up * (Cc - effect) - kpae * effect
+    d/dt(effect) <- k_load_pae * weight_up * (Cc - effect) - kdecay_post_antibiotic_effect * effect
     Cpae <- effect
 
     # -----------------------------------------------------------------------

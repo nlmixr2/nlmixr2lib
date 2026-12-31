@@ -169,7 +169,13 @@ Courlet_2023_cabamiquine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lt50_release_liver", "lscale_release_liver", "linoculum")
+  paper_specific_parameters <- c(
+    "lt50_release_liver",
+    "lscale_release_liver",
+    "linoculum",
+    "lk_liver_blood",
+    "lf_invasion_sporozoite"
+  )
 
   ini({
     # =========================================================================
@@ -218,10 +224,10 @@ Courlet_2023_cabamiquine <- function() {
     # =========================================================================
     lec50_liver <- log(0.66);         label("Liver-stage EC50, EC50,l (ng/mL)")                                   # Table 1 row 'EC 50,l (ng/mL) = 0.66 (RSE 19.9%)'
     lkgrow_liver <- fixed(log(0.072)); label("Liver-stage parasite growth rate constant kgr,l (1/h)")             # Table 1 row 'Parasite growth rate in liver (k gr,l ) b = 0.072' (footnote b). Fig. 2: 'k gr,l fixed to ln(30000)/(6x24) = 0.072 h^-1'; Methods: '30,000 merozoites are released by each infected hepatocyte after 6 days'
-    lklb    <- fixed(log(6));         label("Rate of merozoites invading erythrocytes on leaving hepatocytes klb (1/h)") # Table 1 row 'Rate of merozoites invading erythrocytes (k lb /h) b = 6' (footnote b); ln(2)/6 = 6.9 min, matching Methods 'a quick invasion of erythrocytes by merozoites (10 min)'
+    lk_liver_blood    <- fixed(log(6));         label("Rate of merozoites invading erythrocytes on leaving hepatocytes klb (1/h)") # Table 1 row 'Rate of merozoites invading erythrocytes (k lb /h) b = 6' (footnote b); ln(2)/6 = 6.9 min, matching Methods 'a quick invasion of erythrocytes by merozoites (10 min)'
     lt50_release_liver    <- fixed(log(144));       label("Time by which half the infected hepatocytes have burst T50 (h)")     # Table 1 row 'Time by which half the hepatocytes burst after infection (T 50 , h) b = 144' (footnote b); Fig. 2: 'with T50 fixed to 6 days'
     lscale_release_liver <- fixed(log(0.1));     label("Spread of the hepatocyte-burst release around T50, sigma_lb (h)")    # Table 1 row 'Distribution of release around time (sigma lb ) b = 0.1' (footnote b); the logistic 5-95% span is +/- ln(19)*0.1 = +/- 17.7 min, matching Methods 'a release of the major part of merozoites at day 6 +/- 30 min'
-    lfinc   <- fixed(log(0.0012));    label("Fraction of inoculated sporozoites that invade hepatocytes Finc (fraction)") # Table 1 row 'Fraction of infectious inoculated sporozoites invading hepatocytes (F inc ) b = 0.0012' (footnote b); 0.0012 * 3200 = 3.84, matching Methods 'a typical value of four infected hepatocytes with IIV'
+    lf_invasion_sporozoite   <- fixed(log(0.0012));    label("Fraction of inoculated sporozoites that invade hepatocytes Finc (fraction)") # Table 1 row 'Fraction of infectious inoculated sporozoites invading hepatocytes (F inc ) b = 0.0012' (footnote b); 0.0012 * 3200 = 3.84, matching Methods 'a typical value of four infected hepatocytes with IIV'
     linoculum <- fixed(log(3200));    label("Number of sporozoites inoculated in the SpzCh challenge; sporozoites (unitless)") # Methods 'Data set': 'the drug administered 2 h or 96 h after inoculation of approximately 3,200 sporozoites (strain NF54)'
     lv_blood <- fixed(log(5));         label("Blood volume used to convert liver-released merozoites to parasites/mL (L)") # Methods 'Joint blood- and liver-stage modeling': 'The blood volume was assumed to be 5 L for all subjects (14)'
 
@@ -247,7 +253,7 @@ Courlet_2023_cabamiquine <- function() {
     etalemax   ~ fixed(0.0354637)  # Table 1 'IIV on kki a = 19'            -> omega^2 = log(1 + 0.19^2) = 0.0354637 (footnote a)
     etalec50   ~ 0.1844027         # Table 1 'IIV on EC50,b,IBSM = 45 (RSE 16.8%)' -> omega^2 = log(1 + 0.45^2) = 0.1844027 (estimated)
     etalkgrow  ~ fixed(0.0142973)  # Table 1 'IIV on kgr,b a = 12'          -> omega^2 = log(1 + 0.12^2) = 0.0142973 (footnote a)
-    etalfinc   ~ fixed(0.0194104)  # Table 1 'IIV on Finc b = 14'           -> omega^2 = log(1 + 0.14^2) = 0.0194104 (footnote b)
+    etalf_invasion_sporozoite   ~ fixed(0.0194104)  # Table 1 'IIV on Finc b = 14'           -> omega^2 = log(1 + 0.14^2) = 0.0194104 (footnote b)
 
     # Table 1 fixes the correlation between the blood and liver growth-rate
     # random effects at exactly 1 ('Correlation between kgr,b and kgr,l = 1
@@ -324,10 +330,10 @@ Courlet_2023_cabamiquine <- function() {
     hill        <- exp(lhill)
     kdelay          <- exp(lkdelay)
     ec50_liver  <- exp(lec50_liver)
-    klb         <- exp(lklb)
+    k_liver_blood         <- exp(lk_liver_blood)
     t50_release_liver         <- exp(lt50_release_liver)
     scale_release_liver    <- exp(lscale_release_liver)
-    finc        <- exp(lfinc + etalfinc)
+    f_invasion_sporozoite        <- exp(lf_invasion_sporozoite + etalf_invasion_sporozoite)
     inoculum    <- exp(linoculum)
     v_blood      <- exp(lv_blood)
 
@@ -414,17 +420,17 @@ Courlet_2023_cabamiquine <- function() {
     tr_lb <- expit(z_lb)
 
     d/dt(parasite_liver) <- kgrow_liver * parasite_liver -
-                              klb * tr_lb * parasite_liver -
+                              k_liver_blood * tr_lb * parasite_liver -
                               kkill_liver * parasite_liver
     d/dt(parasite_blood) <- kgrow * parasite_blood -
                               kkill_blood * parasite_blood +
-                              klb * tr_lb * parasite_liver / (1000 * v_blood)
+                              k_liver_blood * tr_lb * parasite_liver / (1000 * v_blood)
 
     # Inoculation. The SpzCh design starts the infection at the liver stage
     # (Finc * inoculum infected hepatocytes) and the IBSM design starts it
     # directly at the blood stage (baseline parasitemia P0); STUDY_SPZCH
     # selects between them so one model file reproduces both trial designs.
-    parasite_liver(0) <- finc * inoculum * STUDY_SPZCH
+    parasite_liver(0) <- f_invasion_sporozoite * inoculum * STUDY_SPZCH
     parasite_blood(0) <- rbase_parasite_blood * (1 - STUDY_SPZCH)
 
     # =========================================================================

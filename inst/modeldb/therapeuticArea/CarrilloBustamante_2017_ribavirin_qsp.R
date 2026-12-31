@@ -45,15 +45,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
 
   paper_specific_compartments <- c("ast")
 
-  paper_specific_parameters <- c(
-    "lED50F",
-    "lED50R",
-    "lcA",
-    "lsx",
-    "t_treat_end",
-    "t_treat_start",
-    "lyield_ast_infected"
-  )
+  paper_specific_parameters <- c("lED50F", "lED50R", "t_treat_end", "t_treat_start", "lyield_ast_infected")
   units <- list(
     time = "day",
     dosing = paste(
@@ -172,7 +164,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     label("Viral production rate p (FFU/day)") # Table 1 Model C: p = 1.82 FFU/day (22%)
     lyield_ast_infected <- log(18.0e-4)
     label("AST released per dying infected cell alpha (U*mL/L/cells)") # Table 1 Model C: alpha = 18.0 x10^-4 (15%)
-    lsx <- log(66.80)
+    lksyn_ast <- log(66.80)
     label("Constant AST source rate sx (U/L/day)") # Table 1 Model C: s_x = 66.80 U/l (6%)
     lED50F <- log(3.9)
     label("Favipiravir dose for 50% production inhibition ED50F (mg/kg)") # Table 1 Model C: ED50F = 3.9 mg/kg (49%)
@@ -186,7 +178,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # =========================================================================
     lkel_virus <- fixed(log(20))
     label("Free-virion clearance rate c (1/day)") # Methods: c fixed to 20 /day
-    lcA <- fixed(log(1))
+    lkel_ast <- fixed(log(1))
     label("AST clearance rate cA (1/day)") # Methods: cA fixed to 1 /day
     ltarget0 <- fixed(log(1e6))
     label("Initial target-cell density T0 (cells/mL)") # Methods/Table 1: T0 = 1e6 cells/ml
@@ -224,11 +216,11 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     kdeath_infected <- exp(lkdeath_infected)
     p <- exp(lp)
     yield_ast_infected <- exp(lyield_ast_infected)
-    sx <- exp(lsx)
+    ksyn_ast <- exp(lksyn_ast)
     ED50F <- exp(lED50F)
     ED50R <- exp(lED50R)
     kel_virus <- exp(lkel_virus)
-    cA <- exp(lcA)
+    kel_ast <- exp(lkel_ast)
     target0 <- exp(ltarget0)
     virus0 <- exp(lvirus0)
 
@@ -265,7 +257,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     d/dt(target) <- -beta * virus * target
     d/dt(infected) <- beta * virus * target - delta_eff * infected
     d/dt(virus) <- p_eff * infected - kel_virus * virus
-    d/dt(ast) <- sx + yield_ast_infected * delta_eff * infected - cA * ast
+    d/dt(ast) <- ksyn_ast + yield_ast_infected * delta_eff * infected - kel_ast * ast
 
     # =========================================================================
     # 5. Initial conditions (Methods). All target cells uninfected; no
@@ -275,7 +267,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     target(0) <- target0
     infected(0) <- 0
     virus(0) <- virus0
-    ast(0) <- sx / cA
+    ast(0) <- ksyn_ast / kel_ast
 
     # =========================================================================
     # 6. Observations (Methods, Parameter estimation): additive error on the

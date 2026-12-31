@@ -95,7 +95,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     notes = "Experiment 1 mimicked imipenem 4 g/day plus tobramycin (Log CFU0 4.93); experiment 2 mimicked imipenem 5 g/day plus tobramycin (Log CFU0 4.78). The packaged ini() uses experiment 1's Log CFU0 = 4.93 as the default; switch to 4.78 to reproduce experiment 2. The MBM was fit in S-ADAPT using importance sampling (pmethod = 4); the coefficient of correlation for observed versus population-fitted log10 viable counts was at least 0.98. Random effects (eta) are NOT estimated in the source -- the paper reports population mean parameter estimates with relative standard errors only (between-curves variability was fixed to a final small CV), so the packaged model contains no etas and is intended for typical-value simulation only. See Yadav 2017 Methods (page 8 = e01268-17 p. 8) and Table 1."
   )
 
-  paper_specific_parameters <- c("mgt")
+  paper_specific_parameters <- c("time_generation_mean")
 
   ini({
     # =============================================================
@@ -113,7 +113,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # Table 1 reports k12,SR^-1 = 142 (min) and k12,IR^-1 = 142 (min)
     # -- identical for the two subpopulations -- with a single SE of
     # 9.21 percent, so a single parameter is encoded.
-    mgt <- 142
+    time_generation_mean <- 142
     label("Mean generation time; shared across IPM-S/TOB-R and IPM-I/TOB-R (min)")  # Yadav 2017 Table 1 (k12,SR^-1 = k12,IR^-1)
 
     # Initial total inoculum and carrying capacity (log10 CFU/thigh).
@@ -188,7 +188,7 @@ Yadav_2017_imipenem_tobramycin <- function() {
     # Slow S1 -> S2 transition rate (1/h). MGT is in minutes per
     # Table 1, so divide 60 min/h by the minutes-per-generation.
     # Shared across the two subpopulations per Table 1.
-    k12 <- 60 / mgt
+    k12 <- 60 / time_generation_mean
 
     # =============================================================
     # Plateau factor (logistic carrying-capacity attenuation)

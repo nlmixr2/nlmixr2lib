@@ -184,7 +184,7 @@ published post hoc medians of 71.2% / 38.4% / 49.8%. For artesunate, whose
 apparent bioavailability is `F * fp`, it gives 12.1% / 6.48% / 8.45% against
 published 12.6% / 6.19% / 7.62%. That agreement is what establishes the
 multiplicative form `F = F_typ * (1 + 0.866 * acute) * (1 - 0.233 * pregnant)`
-and the role of `fp` as a split of the absorbed flux rather than of the dose.
+and the role of `f_escape_first_pass` as a split of the absorbed flux rather than of the dose.
 
 # Typical-value simulation
 
@@ -258,7 +258,7 @@ whole ODE system rather than of any single parameter:
 
 * Intravenous: `AUCinf(AS) = Dose / CL_AS` and `AUCinf(DHA) = Dose / CL_DHA`,
   because every mole given becomes a mole of DHA.
-* Oral: `AUCinf(AS) = F * fp * Dose / CL_AS`, because only the `fp` share of
+* Oral: `AUCinf(AS) = F * fp * Dose / CL_AS`, because only the `f_escape_first_pass` share of
   the absorbed flux ever appears as AS, and `AUCinf(DHA) = F * Dose / CL_DHA`,
   because the pre-systemic and systemic conversion routes both end at DHA.
 
@@ -702,7 +702,7 @@ stopifnot(
 * **Inter-occasion variability is omitted.** The paper estimates IOV of 60.2%
   CV on the first-pass fraction BIO, and no IIV on it. Packaged library models
   do not carry IOV (the same convention as `Bukkems_2021_raltegravir` and
-  `Kloprogge_2014_quinine`), so `fp` is a deterministic typical value here.
+  `Kloprogge_2014_quinine`), so `f_escape_first_pass` is a deterministic typical value here.
   Simulated between-subject spread in artesunate exposure is therefore narrower
   than the paper's, and DHA exposure is essentially unaffected because the IOV
   redistributes flux between the two entry routes without changing the total.

@@ -88,13 +88,12 @@ Hethey_2021_aluminium_pbtk <- function() {
   paper_specific_parameters <- c(
     "lgut2blo",
     "lk_cit2_mix",
-    "logitfbio",
-    "logitilsk",
-    "logitimus",
-    "logitibon",
-    "logitibra",
-    "lgfrr",
-    "lgfrh"
+    "logitf_uptake_liver_spleen_kidney",
+    "logitf_uptake_muscle",
+    "logitf_uptake_bone",
+    "logitf_uptake_brain",
+    "lsf_gfr_rat",
+    "lsf_gfr_human"
   )
 
   # Compartments that receive doses (set via the event-table cmt column):
@@ -193,33 +192,33 @@ Hethey_2021_aluminium_pbtk <- function() {
     # logit-normally distributed fractional parameters (entered as logit of the
     # typical value): oral bioavailability F and the tissue uptake (intrusion)
     # coefficients I* (each a fraction in (0,1)).
-    logitfbio <- log(0.00182 / (1 - 0.00182))
+    logitfdepot <- log(0.00182 / (1 - 0.00182))
     label("Logit oral bioavailability F (fraction)")   # run613 F_pop = 0.00182 = 0.182% (logitNormal); Table 3
-    logitilsk <- log(0.000885 / (1 - 0.000885))
+    logitf_uptake_liver_spleen_kidney <- log(0.000885 / (1 - 0.000885))
     label("Logit uptake coefficient, liver/spleen/kidney Ilsk (fraction)")   # run613 Ilsk_pop = 0.000885 (logitNormal); Table 3
-    logitimus <- fixed(log(0.00981 / (1 - 0.00981)))
+    logitf_uptake_muscle <- fixed(log(0.00981 / (1 - 0.00981)))
     label("Logit uptake coefficient, muscle Imus (fraction)")   # run613 Imus_pop = 0.00981 (logitNormal, no IIV); Table 3
-    logitibon <- log(0.019 / (1 - 0.019))
+    logitf_uptake_bone <- log(0.019 / (1 - 0.019))
     label("Logit uptake coefficient, bone Ibon (fraction)")   # run613 Ibon_pop = 0.019 (logitNormal); Table 3
-    logitibra <- fixed(log(2.14e-5 / (1 - 2.14e-5)))
+    logitf_uptake_brain <- fixed(log(2.14e-5 / (1 - 2.14e-5)))
     label("Logit uptake coefficient, brain Ibra (fraction)")   # run613 Ibra_pop = 2.14e-5 (logitNormal, no IIV); Table 3
 
     # GFR scaling factors (typical value 1, fixed): the species-/sex-specific
     # reference GFR (L/h) is multiplied by these in model(); each carries its
     # own log-normal IIV.
-    lgfrr <- fixed(log(1))
+    lsf_gfr_rat <- fixed(log(1))
     label("Log rat GFR scaling factor GFRR (unitless)")   # run613 GFRR_pop = 1 FIXED (logNormal)
-    lgfrh <- fixed(log(1))
+    lsf_gfr_human <- fixed(log(1))
     label("Log human GFR scaling factor GFRH (unitless)")   # run613 GFRH_pop = 1 FIXED (logNormal)
 
     # ===== Inter-individual / inter-study variability (variances = omega^2) =====
     etalgut2blo ~ 1.7956   # omega_gut2blo = 1.34 (SD, logNormal)
     etalpc_bone ~ 0.309136   # omega_Kbon = 0.556 (SD, logNormal)
-    etalogitfbio ~ 1.0609   # omega_F = 1.03 (SD on logit scale)
-    etalogitilsk ~ 1.9321   # omega_Ilsk = 1.39 (SD on logit scale)
-    etalogitibon ~ 0.582169   # omega_Ibon = 0.763 (SD on logit scale)
-    etalgfrr ~ 0.799236   # omega_GFRR = 0.894 (SD, logNormal)
-    etalgfrh ~ 0.145161   # omega_GFRH = 0.381 (SD, logNormal)
+    etalogitfdepot ~ 1.0609   # omega_F = 1.03 (SD on logit scale)
+    etalogitf_uptake_liver_spleen_kidney ~ 1.9321   # omega_Ilsk = 1.39 (SD on logit scale)
+    etalogitf_uptake_bone ~ 0.582169   # omega_Ibon = 0.763 (SD on logit scale)
+    etalsf_gfr_rat ~ 0.799236   # omega_GFRR = 0.894 (SD, logNormal)
+    etalsf_gfr_human ~ 0.145161   # omega_GFRH = 0.381 (SD, logNormal)
 
     # ===== Residual error: additive on log-predicted fid amount =====
     # run613 a1..a9; encoded as log-normal error on each derived fid amount
@@ -316,16 +315,16 @@ Hethey_2021_aluminium_pbtk <- function() {
     Kbon <- exp(lpc_bone + etalpc_bone)
     Krob <- 1   # run613 Krob_pop = 1 FIXED (rest of body, Table 3)
     kCit2Mix <- exp(lk_cit2_mix)
-    Fbio <- expit(logitfbio + etalogitfbio)
-    Ilsk <- expit(logitilsk + etalogitilsk)
-    Imus <- expit(logitimus)
-    Ibon <- expit(logitibon + etalogitibon)
-    Ibra <- expit(logitibra)
+    Fbio <- expit(logitfdepot + etalogitfdepot)
+    Ilsk <- expit(logitf_uptake_liver_spleen_kidney + etalogitf_uptake_liver_spleen_kidney)
+    Imus <- expit(logitf_uptake_muscle)
+    Ibon <- expit(logitf_uptake_bone + etalogitf_uptake_bone)
+    Ibra <- expit(logitf_uptake_brain)
     Irob <- 1   # run613 Irob_pop = 1 FIXED (rest of body, Table 3)
 
     # GFR (L/h): reference value x estimated scaling factor, by species.
-    GFR_r <- exp(lgfrr + etalgfrr) * GFRref_r
-    GFR_h <- exp(lgfrh + etalgfrh) * GFRref_h
+    GFR_r <- exp(lsf_gfr_rat + etalsf_gfr_rat) * GFRref_r
+    GFR_h <- exp(lsf_gfr_human + etalsf_gfr_human) * GFRref_h
     GFR <- isRat * GFR_r + (1 - isRat) * GFR_h
 
     # ======================================================================

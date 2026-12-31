@@ -31,11 +31,6 @@ Mullauer_2012_verapamil_rat <- function() {
 
   paper_specific_residual_sds <- c("propSd_Cbrain")
 
-  paper_specific_parameters <- c(
-    "lvbr1",
-    "lvbr2"
-  )
-
   units <- list(
     time = "min",
     dosing = "kBq",
@@ -176,15 +171,15 @@ Mullauer_2012_verapamil_rat <- function() {
 
     # Brain 2-compartment parameters (Table 4, Rat WB all-data column).
     # Vbr2 was set to 2 mL (total volume of a rat brain, ref [38]).
-    lvbr1 <- log(0.132);       label("Central brain compartment (brain_csf) volume Vbr1 (mL)")                                # Table 4 rat WB: Vbr1 = 0.132 mL (RSE 11.3%)
-    lvbr2 <- fixed(log(2));    label("Peripheral brain compartment (brain_deep) volume Vbr2, total rat brain volume (mL)")    # Table 4 rat WB & Results: Vbr2 = 2 mL (total rat brain volume, ref [38])
+    lv_brain_csf <- log(0.132);       label("Central brain compartment (brain_csf) volume Vbr1 (mL)")                                # Table 4 rat WB: Vbr1 = 0.132 mL (RSE 11.3%)
+    lv_brain_deep <- fixed(log(2));    label("Peripheral brain compartment (brain_deep) volume Vbr2, total rat brain volume (mL)")    # Table 4 rat WB & Results: Vbr2 = 2 mL (total rat brain volume, ref [38])
     lcl_brain_influx  <- log(5.62);        label("BBB influx clearance central to brain_csf Qin (mL/min)")                                # Table 4 rat WB: Qin = 5.62 mL/min (RSE 12.5%)
     lcl_brain_efflux <- log(3.60);        label("BBB efflux clearance brain_csf to central Qout (mL/min)")                               # Table 4 rat WB: Qout = 3.60 mL/min (RSE 12.5%)
     lq_brain_csf_deep  <- log(0.115);       label("Inter-compartmental brain clearance brain_csf to brain_deep Qbr (mL/min)")              # Table 4 rat WB: Qbr = 0.115 mL/min (RSE 3.05%)
 
     # Covariate effects (Table 4, Rat WB column; multiplicative theta^cov
     # form in Equations 5a, 5b, and 6 stored on the log scale).
-    cov_dis_postse_pilocarpine_vbr1 <- log(1.84)
+    cov_dis_postse_pilocarpine_v_brain_csf <- log(1.84)
     label("Log fractional change in Vbr1 for 48-h post pilocarpine-SE rats; theta = 1.84 (unitless)")                         # Table 4 rat WB & Eq. 6: EffSE = 1.84 (RSE 11.7%)
     cov_conmed_tariquidar_cl_brain_efflux <- log(0.161)
     label("Log fractional change in Qout with 3 mg/kg tariquidar; theta = 0.161 (unitless)")                                  # Table 4 rat WB & Eq. 5a: Efftariquidar (3 mg/kg) = 0.161 (RSE 4.16%)
@@ -222,8 +217,8 @@ Mullauer_2012_verapamil_rat <- function() {
     q    <- exp(lq   + etalvp)
     q2   <- exp(lq2  + etalcl)
 
-    vbr1 <- exp(lvbr1 + cov_dis_postse_pilocarpine_vbr1 * DIS_POSTSE_PILOCARPINE)
-    vbr2 <- exp(lvbr2)
+    v_brain_csf <- exp(lv_brain_csf + cov_dis_postse_pilocarpine_v_brain_csf * DIS_POSTSE_PILOCARPINE)
+    v_brain_deep <- exp(lv_brain_deep)
     cl_brain_influx  <- exp(lcl_brain_influx)
     cl_brain_efflux <- exp(lcl_brain_efflux +
                 cov_conmed_tariquidar_cl_brain_efflux * tar3 +
@@ -233,8 +228,8 @@ Mullauer_2012_verapamil_rat <- function() {
 
     # 3. Concentrations driving ODE mass-transfer fluxes (kBq/mL)
     cpl  <- central    / vc
-    cbr1 <- brain_csf  / vbr1
-    cbr2 <- brain_deep / vbr2
+    cbr1 <- brain_csf  / v_brain_csf
+    cbr2 <- brain_deep / v_brain_deep
 
     # 4. ODE system (Figure 2, Equations 3 and 4; amounts in kBq, time in min)
     d/dt(central)     <- -cl   * cpl -
@@ -251,7 +246,7 @@ Mullauer_2012_verapamil_rat <- function() {
 
     # 5. Observations and proportional residual error
     Cc     <- cpl
-    Cbrain <- (brain_csf + brain_deep) / (vbr1 + vbr2)
+    Cbrain <- (brain_csf + brain_deep) / (v_brain_csf + v_brain_deep)
 
     Cc     ~ prop(propSd)
     Cbrain ~ prop(propSd_Cbrain)

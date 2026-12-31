@@ -32,29 +32,18 @@ Tornoe_2006_degarelix <- function() {
   dosing <- c("depot", "depot2")
 
   paper_specific_compartments <- c("feedback", "lhpool", "lh", "testosterone")
-  paper_specific_parameters <- c(
-    "lkef",
-    "logitfburst",
-    "logitfdeg",
-    "lkelh",
-    "ldeltapd",
-    "lketet",
-    "llmax",
-    "ll50",
-    "lhbase",
-    "ltbase"
-  )
+  paper_specific_parameters <- c("logitfburst", "ldeltapd", "lketet", "lhbase", "ltbase")
 
   paper_specific_etas <- c(
     "etalkaslow",
     "etalogitfburst",
-    "etalogitfdeg",
+    "etalogitfdepot",
     "etalkrel",
     "etalic50",
     "etaldeltapd",
-    "etalkef",
-    "etallmax",
-    "etall50"
+    "etalkel_feedback",
+    "etalemax_lh",
+    "etalec50_lh"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -136,7 +125,7 @@ Tornoe_2006_degarelix <- function() {
     # logit(0.0573) = log(0.0573 / (1 - 0.0573)) = -2.798.
     # logit(0.240)  = log(0.240  / (1 - 0.240))  = -1.153.
     logitfburst   <- log(0.0573 / (1 - 0.0573))      ; label("Logit-transformed rapid-release fraction Fr at 40 mg/mL (unitless)") # Table 3: Fr_40 = 0.0573 (RSE 6.30%)
-    logitfdeg <- log(0.240  / (1 - 0.240))       ; label("Logit-transformed bioavailability F at 40 mg/mL (unitless)")         # Table 3: F_40  = 0.240  (RSE 6.83%)
+    logitfdepot <- log(0.240  / (1 - 0.240))       ; label("Logit-transformed bioavailability F at 40 mg/mL (unitless)")         # Table 3: F_40  = 0.240  (RSE 6.83%)
 
     # ----------------------------------------------------------------
     # HPG-axis PD -- Table 4. Degarelix-study-specific values are
@@ -146,18 +135,18 @@ Tornoe_2006_degarelix <- function() {
     # modulated by the feedback compartment for the GnRH receptor
     # blocker via H5(F) = H6(F) = F.
     # ----------------------------------------------------------------
-    lkelh     <- log(0.535)                      ; label("LH elimination rate ke,LH; degarelix-specific (1/h)")         # Table 4: ke,LH^# = 0.535 (RSE 4.14%)
+    lkel_lh     <- log(0.535)                      ; label("LH elimination rate ke,LH; degarelix-specific (1/h)")         # Table 4: ke,LH^# = 0.535 (RSE 4.14%)
     lkrel     <- log(0.00241)                    ; label("LH pool release rate krel,LH (1/h)")                          # Table 4: krel,LH = 0.00241 (RSE 6.36%)
     limax     <- log(0.942)                      ; label("Maximal degarelix inhibition of LH pool release Imax (unitless)") # Table 4: Imax = 0.942 (RSE 0.155%)
     lic50     <- log(1.49)                       ; label("Potency of degarelix inhibition IC50 (ng/mL)")                # Table 4: IC50 = 1.49 (RSE 5.04%)
     ldeltapd  <- log(1.97)                       ; label("Sigmoidicity of degarelix inhibition delta (unitless)")       # Table 4: delta = 1.97 (RSE 3.45%)
 
-    lkef      <- log(0.00497)                    ; label("Feedback elimination ke,F; degarelix-specific (1/h)")          # Table 4: ke,F^# = 0.00497 (RSE 4.87%)
+    lkel_feedback      <- log(0.00497)                    ; label("Feedback elimination ke,F; degarelix-specific (1/h)")          # Table 4: ke,F^# = 0.00497 (RSE 4.87%)
     lpow_feedback   <- log(0.56)                       ; label("Feedback-stimulation exponent lambda; degarelix-specific (unitless)") # Table 4: lambda^# = 0.56 (RSE 1.00%)
 
     lketet    <- log(0.0901)                     ; label("Testosterone elimination rate ke,Te (1/h)")                   # Table 4: ke,Te = 0.0901 (RSE 2.72%)
-    llmax     <- log(77.5)                       ; label("Maximal LH stimulation of Te secretion Lmax (unitless)")      # Table 4: Lmax = 77.5 (RSE 3.51%)
-    ll50      <- log(5.18)                       ; label("LH producing half-maximal Te stimulation L50 (IU/L)")         # Table 4: L50 = 5.18 (RSE 2.98%)
+    lemax_lh     <- log(77.5)                       ; label("Maximal LH stimulation of Te secretion Lmax (unitless)")      # Table 4: Lmax = 77.5 (RSE 3.51%)
+    lec50_lh      <- log(5.18)                       ; label("LH producing half-maximal Te stimulation L50 (IU/L)")         # Table 4: L50 = 5.18 (RSE 2.98%)
     lhill_lh    <- log(1.9)                        ; label("Sigmoidicity of LH-to-Te stimulation kappa (unitless)")       # Table 4: kappa = 1.9 (RSE 0.836%)
 
     lhbase    <- log(6.98)                       ; label("Baseline LH LH_base; degarelix-specific (IU/L)")              # Table 4: LH_base^# = 6.98 (RSE 1.34%)
@@ -172,14 +161,14 @@ Tornoe_2006_degarelix <- function() {
     etalvc       ~ log(1 + 0.246^2)              # Table 3 IIV Vc    CV 24.6% (RSE 32.3)
     etalka_slow   ~ log(1 + 0.444^2)              # Table 3 IIV t_1/2,slow,40 CV 44.4% (RSE 7.30); same on log-rate
     etalogitfburst   ~ (0.378 / (1 - 0.0573))^2      # Table 3 IIV Fr_40 CV 37.8% (RSE 10.5) on logit scale
-    etalogitfdeg ~ (0.232 / (1 - 0.240))^2       # Table 3 IIV F_40  CV 23.2% (RSE 13.4) on logit scale
+    etalogitfdepot ~ (0.232 / (1 - 0.240))^2       # Table 3 IIV F_40  CV 23.2% (RSE 13.4) on logit scale
 
     etalkrel     ~ log(1 + 0.834^2)              # Table 4 IIV krel,LH CV 83.4% (RSE 3.25)
     etalic50     ~ log(1 + 0.595^2)              # Table 4 IIV IC50    CV 59.5% (RSE 6.44)
     etaldeltapd  ~ log(1 + 0.389^2)              # Table 4 IIV delta   CV 38.9% (RSE 6.73)
-    etalkef      ~ log(1 + 0.591^2)              # Table 4 IIV ke,F    CV 59.1% (RSE 4.69)
-    etallmax     ~ log(1 + 0.517^2)              # Table 4 IIV Lmax    CV 51.7% (RSE 6.24)
-    etall50      ~ log(1 + 0.460^2)              # Table 4 IIV L50     CV 46.0% (RSE 5.42)
+    etalkel_feedback      ~ log(1 + 0.591^2)              # Table 4 IIV ke,F    CV 59.1% (RSE 4.69)
+    etalemax_lh     ~ log(1 + 0.517^2)              # Table 4 IIV Lmax    CV 51.7% (RSE 6.24)
+    etalec50_lh      ~ log(1 + 0.460^2)              # Table 4 IIV L50     CV 46.0% (RSE 5.42)
 
     # ----------------------------------------------------------------
     # Residual error: proportional ("constant CV") on the untransformed
@@ -202,7 +191,7 @@ Tornoe_2006_degarelix <- function() {
     ka_fast <- exp(lka_fast)
     ka_slow <- exp(lka_slow + etalka_slow)
     fr     <- expit(logitfburst   + etalogitfburst)
-    fdeg   <- expit(logitfdeg + etalogitfdeg)
+    fdepot   <- expit(logitfdepot + etalogitfdepot)
 
     # 2-compartment disposition micro-constants
     kel    <- cl / vc
@@ -213,16 +202,16 @@ Tornoe_2006_degarelix <- function() {
     # 2. Individual PD parameters (degarelix-study-specific values
     #    plus shared structural PD parameters)
     # ----------------------------------------------------------------
-    kelh    <- exp(lkelh)
+    kel_lh    <- exp(lkel_lh)
     krel    <- exp(lkrel + etalkrel)
     imax    <- exp(limax)
     ic50    <- exp(lic50 + etalic50)
     deltapd <- exp(ldeltapd + etaldeltapd)
-    kef     <- exp(lkef  + etalkef)
+    kel_feedback     <- exp(lkel_feedback  + etalkel_feedback)
     pow_feedback  <- exp(lpow_feedback)
     ketet   <- exp(lketet)
-    lmax    <- exp(llmax + etallmax)
-    l50     <- exp(ll50  + etall50)
+    emax_lh    <- exp(lemax_lh + etalemax_lh)
+    ec50_lh     <- exp(lec50_lh  + etalec50_lh)
     hill_lh   <- exp(lhill_lh)
     lhbasei <- exp(lhbase)
     tbasei  <- exp(ltbase)
@@ -234,9 +223,9 @@ Tornoe_2006_degarelix <- function() {
     #   beta_Te = ke,Te * Te_base
     #             / (1 + Lmax * LH_base^kappa
     #                   / (L50^kappa + LH_base^kappa))
-    bf    <- kef
-    blh   <- kelh * lhbasei
-    h3_ss <- lmax * lhbasei^hill_lh / (l50^hill_lh + lhbasei^hill_lh)
+    bf    <- kel_feedback
+    blh   <- kel_lh * lhbasei
+    h3_ss <- emax_lh * lhbasei^hill_lh / (ec50_lh^hill_lh + lhbasei^hill_lh)
     bte   <- ketet * tbasei / (1 + h3_ss)
 
     # ----------------------------------------------------------------
@@ -252,8 +241,8 @@ Tornoe_2006_degarelix <- function() {
                           k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
 
-    f(depot)  <- fr   * fdeg
-    f(depot2) <- (1 - fr) * fdeg
+    f(depot)  <- fr   * fdepot
+    f(depot2) <- (1 - fr) * fdepot
 
     # ----------------------------------------------------------------
     # 4. HPG-axis PD ODE system (Tornoe 2007 Results, system of ODEs).
@@ -264,15 +253,15 @@ Tornoe_2006_degarelix <- function() {
     # the unit of IC50, Te_base).
     cp_deg <- central / vc * 1000                 # degarelix Cp (ng/mL)
     h2     <- -imax * cp_deg^deltapd / (ic50^deltapd + cp_deg^deltapd)
-    h3     <- lmax * lh^hill_lh / (l50^hill_lh + lh^hill_lh)
+    h3     <- emax_lh * lh^hill_lh / (ec50_lh^hill_lh + lh^hill_lh)
     h4     <- (testosterone / tbasei)^pow_feedback
     h5_f   <- feedback
     h6_f   <- feedback
 
-    d/dt(feedback)     <-  bf  * h4 - kef * feedback
+    d/dt(feedback)     <-  bf  * h4 - kel_feedback * feedback
     d/dt(lhpool)       <-  blh * h5_f -
                            krel * lhpool * (1 + h2) * h6_f
-    d/dt(lh)           <-  krel * lhpool * (1 + h2) * h6_f - kelh * lh
+    d/dt(lh)           <-  krel * lhpool * (1 + h2) * h6_f - kel_lh * lh
     d/dt(testosterone) <-  bte * (1 + h3) - ketet * testosterone
 
     # Steady-state initial conditions (Tornoe 2007 Results):

@@ -27,7 +27,7 @@ vanOs_2024_ceftaroline_pd <- function() {
   units <- list(time = "h", dosing = "mg/L", concentration = "mg/L")
 
   paper_specific_compartments <- c("drug", "resistance", "bacteria")
-  paper_specific_parameters <- c("armax", "kar", "pow_mic_ec50")
+  paper_specific_parameters <- c("armax", "pow_mic_ec50")
 
   compartmentData <- list(
     drug = list(analyte = "ceftaroline", units = "mg/L", specimen = "culture medium", verified = TRUE),
@@ -102,7 +102,7 @@ vanOs_2024_ceftaroline_pd <- function() {
     hill <- 1.76; label("Hill coefficient in the drug-effect equation (unitless)")                 # Table 3 (Ceftaroline): h 1.76, %RSE 5.4
     pow_mic_ec50 <- 0.841; label("Power exponent of the MIC-EC50 relationship (unitless)")                # Table 3 (Ceftaroline): gamma 0.841, %RSE 2.9
 
-    kar <- 0.108; label("Rate constant of adaptive-resistance development kAR (L/(mg*h))")         # Table 3 (Ceftaroline): kAR 0.108, %RSE 18.2
+    k_resistance_on <- 0.108; label("Rate constant of adaptive-resistance development kAR (L/(mg*h))")         # Table 3 (Ceftaroline): kAR 0.108, %RSE 18.2
     armax <- 0.44; label("Maximum fractional reduction in drug effect from adaptive resistance ARmax (fraction)") # Table 3 (Ceftaroline): ARmax 0.44, %RSE 5.3
     kdeg <- -0.012; label("Zero-order in vitro drug degradation rate kdeg (1/h)")                  # Table 3 (Ceftaroline): kdeg -0.012, %RSE 5.4
 
@@ -120,7 +120,7 @@ vanOs_2024_ceftaroline_pd <- function() {
     drug(0) <- CONC_CEFTAROLINE_MGL
 
     # Concentration-driven adaptive resistance (Supplement: dAR/dt = kAR*C*(1-AR/ARmax)).
-    d/dt(resistance) <- kar * drug * (1 - resistance / armax)
+    d/dt(resistance) <- k_resistance_on * drug * (1 - resistance / armax)
     resistance(0) <- 0
 
     kkill <- emax * drug^hill / (ec_eff^hill + drug^hill)

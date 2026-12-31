@@ -27,7 +27,16 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
   )
   vignette <- "Nazari_2018_tocilizumab_mouse_qsp"
 
-  paper_specific_parameters <- c("a_out", "la_in", "lkr_il6", "lkr_tcz", "lrt_d", "lrt_e", "lrt_s", "s_init")
+  paper_specific_parameters <- c(
+    "a_out",
+    "lsf_amplification_csc_progenitor",
+    "lkr_il6",
+    "lkr_tcz",
+    "lreceptor_il6_total_differentiated",
+    "lreceptor_il6_total_progenitor",
+    "lreceptor_il6_total_csc",
+    "s_init"
+  )
   units <- list(
     time = "day",
     dosing = "fmol",
@@ -161,7 +170,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
 
     # --- Tumor cell kinetics (Tables 2 and 3) ---
     a_out        <- fixed(2);                 label("Progenitor-to-differentiated division amplification factor Aout (unitless)") # Table 2: Aout = 2 [26]
-    la_in        <- log(2);                   label("Stem-to-progenitor amplification factor Ain (unitless)") # Table 3: Ain = 2 (Best fit to data)
+    lsf_amplification_csc_progenitor        <- log(2);                   label("Stem-to-progenitor amplification factor Ain (unitless)") # Table 3: Ain = 2 (Best fit to data)
     lkgrow_csc     <- fixed(log(0.6));          label("Cancer stem cell division rate alphaS (1/day)") # Table 2: alphaS = 0.6 day^-1 [19, 40]
     lkgrow_progenitor     <- fixed(log(log(2) / 1.04)); label("Progenitor cell differentiation rate alphaE (1/day)") # Table 2: alphaE = log(2)/1.04 day^-1 [19, 40]
     lkdeath_max_csc     <- fixed(log(1.5 * 0.6 * 0.014)); label("Maximum cancer stem cell death rate deltaS (1/day)") # Table 3: deltaS = 1.5*alphaS*PSmin* = 0.0126 day^-1 (Assumed, based on mathematical analysis)
@@ -171,7 +180,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     # --- CSC self-renewal probability parameters (Tables 2 and 3; Eqs 5-6) ---
     ps_min_star  <- fixed(0.014);       label("Minimum CSC self-renewal probability without IL-6 PSmin* (fraction)") # Table 2: PSmin* = 0.014 [17]
     ps_max       <- fixed(0.90);        label("Maximum CSC self-renewal probability PSmax (fraction)") # Table 2: PSmax = 0.90
-    lp_ns        <- log(728455);        label("Half-maximal niche stem cell count PNs (unitless)") # Table 3: PNs = 728455 dimensionless (Best fit to data)
+    lic50_self_renewal_csc        <- log(728455);        label("Half-maximal niche stem cell count PNs (unitless)") # Table 3: PNs = 728455 dimensionless (Best fit to data)
     hill_niche   <- fixed(2.6);         label("Hill exponent for niche regulation of CSC self-renewal n (unitless)") # Table 3: n = 2.6 (Assumed)
     lemax_il6_ps_min        <- log(0.04);          label("IL-6 modulation factor on minimum CSC self-renewal muS (unitless)") # Table 3: mu = 0.04 (Best fit to data)
     lslope_inhibition_il6   <- log(2.38);          label("IL-6 pro-survival effect parameter on tumor cell death gamma_i (unitless)") # Table 3: gamma_i = 2.38 (Best fit to data)
@@ -183,9 +192,9 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     # Kept on the natural scale so the IL-6-free simulation (rho = 0; Figs 5A, 6) can be run directly
     ksyn_il6_cell      <- fixed(7e-7);           label("Tumor cell IL-6 secretion rate rho (fmol/cell/day)") # Table 2: rho = 7e-7 fmol/cell/day [45-47]
     lkp_il6      <- log(24.95);            label("IL-6--IL-6R complex internalization and receptor recycling rate kp (1/day)") # Table 3: kp = 24.95 day^-1 (Best fit to data)
-    lrt_s        <- fixed(log(1.66e-6));   label("Total IL-6 receptors per cancer stem cell RTS (fmol/cell)") # Table 2: RTS = 1.66e-6 fmol/cell [48-51]
-    lrt_e        <- fixed(log(1.66e-6 / 8)); label("Total IL-6 receptors per progenitor cell RTE (fmol/cell)") # Table 2: RTE = (1/8)*RTS = 2.075e-7 fmol/cell [8]
-    lrt_d        <- fixed(log(1.66e-6 / 8)); label("Total IL-6 receptors per differentiated cell RTD (fmol/cell)") # Table 2: RTD = (1/8)*RTS = 2.075e-7 fmol/cell [8]
+    lreceptor_il6_total_csc        <- fixed(log(1.66e-6));   label("Total IL-6 receptors per cancer stem cell RTS (fmol/cell)") # Table 2: RTS = 1.66e-6 fmol/cell [48-51]
+    lreceptor_il6_total_progenitor        <- fixed(log(1.66e-6 / 8)); label("Total IL-6 receptors per progenitor cell RTE (fmol/cell)") # Table 2: RTE = (1/8)*RTS = 2.075e-7 fmol/cell [8]
+    lreceptor_il6_total_differentiated        <- fixed(log(1.66e-6 / 8)); label("Total IL-6 receptors per differentiated cell RTD (fmol/cell)") # Table 2: RTD = (1/8)*RTS = 2.075e-7 fmol/cell [8]
 
     # --- Experimental initial condition (Methods, Estimating baseline parameter values) ---
     s_init       <- fixed(1000); label("Initial transplanted HNSCC cancer stem cells S(0) (unitless)") # Methods: S(0) = 1000 cells, E(0) = D(0) = 0
@@ -202,14 +211,14 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     kf_tcz_vol <- exp(lkf_tcz)
     kr_tcz     <- exp(lkr_tcz)
 
-    a_in       <- exp(la_in)
+    sf_amplification_csc_progenitor       <- exp(lsf_amplification_csc_progenitor)
     kgrow_csc    <- exp(lkgrow_csc)
     kgrow_progenitor    <- exp(lkgrow_progenitor)
     kdeath_max_csc    <- exp(lkdeath_max_csc)
     kdeath_max_progenitor    <- exp(lkdeath_max_progenitor)
     kdeath_max_differentiated    <- exp(lkdeath_max_differentiated)
 
-    p_ns       <- exp(lp_ns)
+    ic50_self_renewal_csc       <- exp(lic50_self_renewal_csc)
     emax_il6_ps_min       <- exp(lemax_il6_ps_min)
     slope_inhibition_il6  <- exp(lslope_inhibition_il6)
 
@@ -217,9 +226,9 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     kr_il6     <- exp(lkr_il6)
     kdeg_il6 <- exp(lkdeg_il6)
     kp_il6     <- exp(lkp_il6)
-    rt_s       <- exp(lrt_s)
-    rt_e       <- exp(lrt_e)
-    rt_d       <- exp(lrt_d)
+    receptor_il6_total_csc       <- exp(lreceptor_il6_total_csc)
+    receptor_il6_total_progenitor       <- exp(lreceptor_il6_total_progenitor)
+    receptor_il6_total_differentiated       <- exp(lreceptor_il6_total_differentiated)
 
     # 2. Tumor cell total, volume (uL = mm^3; 1 cell = 1e-6 uL, S1 Appendix Table S2),
     #    and volume-dependent TCZ association rate
@@ -229,15 +238,15 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
 
     # 3. Fractional receptor occupancies (Eq 2 and S1 Appendix)
     #    Guards prevent 0/0 at t = 0 when progenitor(0) = differentiated(0) = 0
-    phi_s     <- ifelse(csc > 1e-12, il6_csc / (rt_s * csc), 0)
-    phi_e     <- ifelse(progenitor > 1e-12, il6_progenitor / (rt_e * progenitor), 0)
-    phi_d     <- ifelse(differentiated > 1e-12, il6_differentiated / (rt_d * differentiated), 0)
-    phi_s_tcz <- ifelse(csc > 1e-12, tcz_csc / (rt_s * csc), 0)
+    phi_s     <- ifelse(csc > 1e-12, il6_csc / (receptor_il6_total_csc * csc), 0)
+    phi_e     <- ifelse(progenitor > 1e-12, il6_progenitor / (receptor_il6_total_progenitor * progenitor), 0)
+    phi_d     <- ifelse(differentiated > 1e-12, il6_differentiated / (receptor_il6_total_differentiated * differentiated), 0)
+    phi_s_tcz <- ifelse(csc > 1e-12, tcz_csc / (receptor_il6_total_csc * csc), 0)
 
     # 4. CSC self-renewal probability (Eqs 5-6)
     ps_min <- emax_il6_ps_min * (ps_max - ps_min_star) * phi_s + ps_min_star
     csc_pos <- max(csc, 0)
-    p_s    <- (ps_max - ps_min) * (p_ns^hill_niche / (p_ns^hill_niche + csc_pos^hill_niche)) + ps_min
+    p_s    <- (ps_max - ps_min) * (ic50_self_renewal_csc^hill_niche / (ic50_self_renewal_csc^hill_niche + csc_pos^hill_niche)) + ps_min
 
     # 5. Proliferation and death rates (Eqs 1, 3, 4, 14-19)
     kdeath_s <- kdeath_max_csc / (1 + slope_inhibition_il6 * phi_s)
@@ -245,7 +254,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     kdeath_d <- kdeath_max_differentiated / (1 + slope_inhibition_il6 * phi_d)
 
     prol_s  <- kgrow_csc * p_s * csc
-    prol_e  <- a_in * kgrow_csc * (1 - p_s) * csc - kgrow_progenitor * progenitor
+    prol_e  <- sf_amplification_csc_progenitor * kgrow_csc * (1 - p_s) * csc - kgrow_progenitor * progenitor
     prol_d  <- a_out * kgrow_progenitor * progenitor
 
     death_s <- kdeath_s * csc
@@ -253,9 +262,9 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     death_d <- kdeath_d * differentiated
 
     # 6. Free IL-6 receptors by exact receptor conservation (Eqs 20-22; S1 Appendix)
-    rs_unbound <- rt_s * csc - il6_csc - tcz_csc
-    re_unbound <- rt_e * progenitor - il6_progenitor - tcz_progenitor
-    rd_unbound <- rt_d * differentiated - il6_differentiated - tcz_differentiated
+    rs_unbound <- receptor_il6_total_csc * csc - il6_csc - tcz_csc
+    re_unbound <- receptor_il6_total_progenitor * progenitor - il6_progenitor - tcz_progenitor
+    rd_unbound <- receptor_il6_total_differentiated * differentiated - il6_differentiated - tcz_differentiated
 
     # 7. Two-compartment TCZ PK (Eq 23; states in fmol)
     d/dt(central)     <- -k12 * central + k21 * peripheral1 - kel * central

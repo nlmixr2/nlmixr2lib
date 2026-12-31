@@ -16,7 +16,7 @@ PerezRuixo_2025_posdinemab <- function() {
 
   # Issue #482: what molecule each compartment holds, in what units, in what
   # biological matrix. Verified against Perez-Ruixo 2025 Methods / Figure 1.
-  paper_specific_parameters <- c("lkdeg", "lqisf", "aff_isf_ratio", "seed_ratio")
+  paper_specific_parameters <- c("aff_isf_ratio", "seed_ratio")
 
   compartmentData <- list(
     central = list(analyte = "posdinemab", units = "pmol", specimen = "serum", verified = TRUE),
@@ -73,7 +73,7 @@ PerezRuixo_2025_posdinemab <- function() {
     # ----- Posdinemab CSF / ISF distribution (Table 2; allometric) -----------
     lq_csf  <- log(4.02e-6);  label("Posdinemab intercompartmental clearance central<->CSF; 70 kg ref (L/h)") # Table 2: 4.02 x 10^-6 L/h
     lv_csf  <- log(229e-3);   label("Posdinemab CSF volume of distribution; 70 kg ref (L)")        # Table 2: 229 x 10^-3 L = 0.229 L
-    lqisf  <- log(1.83e-3);  label("Posdinemab intercompartmental clearance CSF<->ISF; 70 kg ref (L/h)") # Table 2: 1.83 x 10^-3 L/h
+    lq_isf  <- log(1.83e-3);  label("Posdinemab intercompartmental clearance CSF<->ISF; 70 kg ref (L/h)") # Table 2: 1.83 x 10^-3 L/h
     lvisf  <- log(43.4e-3);  label("Posdinemab ISF volume of distribution; 70 kg ref (L)")        # Table 2: 43.4 x 10^-3 L = 0.0434 L
 
     # ----- Allometric exponents (Results: fixed; Germovsek 2021 priors) ------
@@ -134,7 +134,7 @@ PerezRuixo_2025_posdinemab <- function() {
     vp    <- exp(lvp   + etalvp)   * wt_v
     q_csf  <- exp(lq_csf + etalq_csf) * wt_cl
     v_csf  <- exp(lv_csf + etalv_csf) * wt_v
-    qisf  <- exp(lqisf)            * wt_cl
+    q_isf  <- exp(lq_isf)            * wt_cl
     visf  <- exp(lvisf + etalvisf) * wt_v
 
     # Mechanistic parameters.
@@ -178,9 +178,9 @@ PerezRuixo_2025_posdinemab <- function() {
     # species in the physiologic compartment.
     d/dt(central)    <- -cl * Cc - q * Cc + q * Cp - q_csf * Cc + q_csf * Ccsf
     d/dt(peripheral1) <-  q * Cc - q * Cp
-    d/dt(csf)        <-  q_csf * Cc - q_csf * Ccsf - qisf * Ccsf + qisf * Cisf -
+    d/dt(csf)        <-  q_csf * Cc - q_csf * Ccsf - q_isf * Ccsf + q_isf * Cisf -
                           kon * target * csf + koff * complex * v_csf
-    d/dt(isf)        <-  qisf * Ccsf - qisf * Cisf -
+    d/dt(isf)        <-  q_isf * Ccsf - q_isf * Cisf -
                           kon_isf * target_isf * isf + koff_isf * complex_isf * visf
 
     # Free p217+tau in CSF (pmol/L).

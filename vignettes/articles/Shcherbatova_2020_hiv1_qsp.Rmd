@@ -60,12 +60,12 @@ below collect the provenance in one place.
 
 | Stage | Equations | Parameters (Table 1) |
 |-------|-----------|----------------------|
-| Entry | 1-2 | `k_v_unbound_v_bound`, `dvir` (= `d`), `d_bound`, `kfuse` |
-| Reverse transcription | 3-4 | `kRT`, `dRNAcor`, `dDNAcor` |
+| Entry | 1-2 | `k_v_unbound_v_bound`, `kel_virus` (= `d`), `d_bound`, `kfuse` |
+| Reverse transcription | 3-4 | `k_RNAcor_DNAcor`, `dRNAcor`, `dDNAcor` |
 | Integration | 5-6 | `kDNAt`, `dDNAnuc`, `kint`, `dDNAint` |
 | Transcription + Tat/Rev regulation | 7-14 | `TRcell`, `TRTat`, `thetaTat`, `thetaRev`, `imax_rev_splicing`, `ktpRNA`, `keRNAg`, `keRNAss`, `keRNAds`, `kssRNAg`, `kdsRNAss`, `dRNAg`, `dRNAss`, `dRNAds` |
 | Translation | 15-19 | `ktranslation`, `fgGagPol`, `fgGag`, `fssgp160`, `fdsTat`, `fdsRev`, `dpTat`, `dpRev`, `dpGagPol`, `dpGag`, `dpgp160` |
-| Transport, assembly, budding, maturation | 20-26 | `ktpGagPol`, `ktpGag`, `ktpgp160`, `dmemGagPol`, `dmemGag`, `dmemgp160`, `kcomb`, `NRNA`, `NGag`, `NGagPol`, `Ngp160`, `dcomb`, `kbud`, `dbud` (= `d`), `kmat_virion` |
+| Transport, assembly, budding, maturation | 20-26 | `ktpGagPol`, `ktpGag`, `ktpgp160`, `dmemGagPol`, `dmemGag`, `dmemgp160`, `kcomb`, `n_rna_per_virion`, `n_gag_per_virion`, `NGagPol`, `Ngp160`, `dcomb`, `k_Vprevirion_Vbud`, `kdeg_virion_budded` (= `d`), `kmat_virion` |
 
 Several Table 1 entries define a value for a family of species: `dRNAi` (= 0.12
 for `i` in {g, ss, ds}), `keRNAi` (= 2.3 for `i` in {g, ss}), `dp,j` (= 0.09 for
@@ -76,7 +76,7 @@ perturbed separately in the sensitivity analysis.
 ## Units and dimensional consistency
 
 All rate constants are in `1/h`; thresholds (`thetaTat`, `thetaRev`) and
-stoichiometries (`NGag`, `NGagPol`, `Ngp160`, `NRNA`) are molecule counts;
+stoichiometries (`n_gag_per_virion`, `NGagPol`, `Ngp160`, `n_rna_per_virion`) are molecule counts;
 fractions (`fg,*`, `fss,*`, `fds,*`, `imax_rev_splicing`) are unitless; `ktranslation` is
 proteins per mRNA per hour, which reduces to `1/h` because the mRNA count it
 multiplies is a pure number. Each state is a count of molecules (or virions), so
@@ -173,23 +173,23 @@ tab2 <- tibble::tribble(
   "TRTat", 1500, 1971,
   "kDNAt", 0.12, 938,
   "imax_rev_splicing", 0.9, 895,
-  "kRT", 0.43, 781,
+  "k_RNAcor_DNAcor", 0.43, 781,
   "kint", 0.14, 712,
   "keRNAg", 2.3, 415,
-  "kbud", 2.0, 412,
+  "k_Vprevirion_Vbud", 2.0, 412,
   "kmat_virion", 2.4, 285,
   "k_v_unbound_v_bound", 3.1, 250,
   "kfuse", 0.7, 166,
   "kdsRNAss", 2.4, 104,
   # Negative effect on J (Gag contribution via NGag; d via dvir; dbud separate)
-  "NGag", 5000, -1810,
-  "dvir", 0.38, -1721,
+  "n_gag_per_virion", 5000, -1810,
+  "kel_virus", 0.38, -1721,
   "ktpRNA", 2.8, -1697,
   "dRNAcor", 0.21, -602,
   "dcomb", 0.52, -364,
   "dDNAcor", 0.03, -268,
   "kssRNAg", 2.4, -262,
-  "dbud", 0.38, -242,
+  "kdeg_virion_budded", 0.38, -242,
   "dRNAg", 0.12, -161,
   "thetaRev", 77000, -118
 )
@@ -232,8 +232,8 @@ tab2 |>
 Every recomputed sensitivity reproduces the published value, matching both the
 sign (which steps raise vs. lower virion output) and the magnitude. The two
 strongest positive targets -- Tat-induced transcription (`TRTat`) and Gag
-availability for assembly (via `NGag`, the paper's `kcomb*NGag` Gag-contribution
-row) -- and the strongest controllable losses (`dvir`, `ktpRNA`) are all
+availability for assembly (via `n_gag_per_virion`, the paper's `kcomb*NGag` Gag-contribution
+row) -- and the strongest controllable losses (`kel_virus`, `ktpRNA`) are all
 recovered, confirming the full 24-state model is wired correctly rather than only
 the scalar `J`.
 
@@ -255,10 +255,10 @@ stopifnot(all(sign(tab2$fd) == sign(tab2$paper)))
   individually named members (e.g. `dRNAg`, `dRNAss`, `dRNAds`) with identical
   values, so each species' rate can be perturbed independently in the
   sensitivity analysis.
-- **`dbud` kept distinct from `dvir`.** Table 1 sets the budded-immature-particle
-  degradation rate `dbud` equal to the free/mature-virion clearance rate `d`
+- **`kdeg_virion_budded` kept distinct from `kel_virus`.** Table 1 sets the budded-immature-particle
+  degradation rate `kdeg_virion_budded` equal to the free/mature-virion clearance rate `d`
   (both 0.38 /h). The maintainers encode them as two parameters with the same
-  value so that the separate Table 2 sensitivity rows for `d` (1721) and `dbud`
+  value so that the separate Table 2 sensitivity rows for `d` (1721) and `kdeg_virion_budded`
   (242) each reproduce; collapsing them into one parameter would yield their sum
   (~1963) instead.
 - **`cumVmat` bookkeeping state.** The paper's output functional
@@ -277,5 +277,5 @@ stopifnot(all(sign(tab2$fd) == sign(tab2$paper)))
   response is saturated. The maintainers therefore omit `kcomb` (and the
   composite `kcomb*NGag` / `ktrans*f` rows, which are products of two tabulated
   parameters) from the finite-difference reproduction above; the Gag-contribution
-  magnitude is still recovered through the single parameter `NGag`.
+  magnitude is still recovered through the single parameter `n_gag_per_virion`.
 - **No correction notice** for this article was found as of 2026-12-26.

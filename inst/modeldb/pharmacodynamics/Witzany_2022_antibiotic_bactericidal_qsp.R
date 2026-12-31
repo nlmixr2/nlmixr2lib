@@ -64,7 +64,14 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     "bact_mp_persister",
     "bact_mp_res"
   )
-  paper_specific_parameters <- c("c_mut", "c_res", "k_growing_persister", "k_persister_growing")
+  paper_specific_parameters <- c(
+    "c_mut",
+    "c_res",
+    "k_growing_persister",
+    "k_persister_growing",
+    "sf_k_growing_persister_high_persister",
+    "sf_k_persister_growing_high_persister"
+  )
 
   compartmentData <- list(
     central = list(
@@ -199,8 +206,8 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     # ---- Persistence switching parameters (Table S2; main.R) ----
     k_growing_persister <- fixed(1.2e-6); label("Forward switching rate into persister state for N and M, sF (1/h)") # Table S2: sF = 1.2 x 10^-6 h^-1; main.R: s_F = 1.2e-6
     k_persister_growing <- fixed(0.1); label("Back-switching rate from persister to growing state for N and M, sB (1/h)") # Table S2: sB = 0.1 h^-1; main.R: s_B = 0.1
-    h_f <- fixed(833.3333); label("Fold increase in forward switching rate for high-persisters, hF (unitless)") # main.R: h_F = 833.3333 (Table S2 rounded to 833.3)
-    h_b <- fixed(1e-3); label("Fold decrease in back-switching rate for high-persisters, hB (unitless)") # Table S2: hB = 10^-3; main.R: h_B = 1e-3
+    sf_k_growing_persister_high_persister <- fixed(833.3333); label("Fold increase in forward switching rate for high-persisters, hF (unitless)") # main.R: h_F = 833.3333 (Table S2 rounded to 833.3)
+    sf_k_persister_growing_high_persister <- fixed(1e-3); label("Fold decrease in back-switching rate for high-persisters, hB (unitless)") # Table S2: hB = 10^-3; main.R: h_B = 1e-3
   })
 
   model({
@@ -215,8 +222,8 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     # Derived hyper-mutator mutation rates and high-persister switching rates
     mu_hm_res <- h_mut * f_mutation_res
     mu_hm_hp <- h_mut * f_mutation_hp
-    s_f_hp <- h_f * k_growing_persister
-    s_b_hp <- h_b * k_persister_growing
+    s_f_hp <- sf_k_growing_persister_high_persister * k_growing_persister
+    s_b_hp <- sf_k_persister_growing_high_persister * k_persister_growing
 
     # Equilibrium initial wildtype growing (N) and persister (Np) subpopulations
     # per calculate_y() in mutator_persister_evolution_main.R (yields Np(0) ~= 571 CFU

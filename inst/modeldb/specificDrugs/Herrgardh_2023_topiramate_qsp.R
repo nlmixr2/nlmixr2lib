@@ -102,11 +102,10 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "b_empt",
     "b_glut",
     "b_ins",
-    "b_ir",
-    "bat",
-    "be",
+    "coef_insulin_resistance_ir_expression",
+    "f_adaptive_thermogenesis",
     "bradykinin",
-    "btef",
+    "f_thermic_effect_feeding",
     "d_empt",
     "dei_ss",
     "dmeal",
@@ -114,11 +113,9 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "etaf",
     "etal",
     "f_glucose",
-    "fcin",
-    "g_b",
+    "f_carbohydrate_intake",
     "k_portal_liver",
     "glut1",
-    "i_b",
     "ins_offset",
     "insulin_secretion_basal",
     "joules",
@@ -164,47 +161,34 @@ Herrgardh_2023_topiramate_qsp <- function() {
     "k_gluin",
     "k_gri",
     "kdelay_insulin_action",
-    "k_i1",
-    "k_i2",
     "k_insulin_binding",
-    "k_ml",
-    "k_p1",
-    "k_p2",
-    "k_p3",
-    "k_p4",
     "k_plasma_slow_tissue",
     "k_renal_extraction",
     "k_sec",
     "k_slow_tissue_plasma",
-    "kbf",
     "kglut",
     "kglutdeg",
-    "kir",
     "kirdeg",
-    "lmax",
-    "m_1",
-    "m_2",
-    "m_4",
-    "m_5",
-    "m_6",
+    "k_liver_plasma_insulin",
+    "k_plasma_liver_insulin",
     "maintenance_energy_fat",
     "maintenance_energy_lean",
-    "nc",
+    "sf_adipocyte_tissue_uptake",
     "scale_uptake_adipocyte",
     "k_metabolism_g6p",
     "k_efflux_gluin",
     "k_influx_gluin",
-    "pae",
-    "rhof",
-    "rhog",
-    "rhol",
+    "ratio_energy_expenditure_rmr",
+    "energy_density_fat",
+    "energy_density_glycogen",
+    "energy_density_lean",
     "scale_ir",
     "t50_intake_adaptation",
-    "tat",
     "threshold_renal_extraction",
-    "u_ii",
-    "pf",
-    "energy_cost_physical_activity"
+    "uptake_glucose_insulin_independent",
+    "sf_divisor_glucose_transport_adipose",
+    "energy_cost_physical_activity",
+    "k_insulin_action_adipose"
   )
 
   compartmentData <- list(
@@ -431,18 +415,18 @@ Herrgardh_2023_topiramate_qsp <- function() {
     # Table S6; the deposit file is
     # scripts/models/multimodel.txt (MODEL PARAMETERS block).
     joules <- fixed(4183); label("Joules per kcal used throughout the energy balance (J/kcal)") # Table S6 joules 4183
-    fcin <- fixed(0.4); label("Carbohydrate fraction of energy intake (fraction)") # Table S6 fCIn 0.4
-    pae <- fixed(1.5); label("Physical activity factor: baseline energy expenditure / RMR (unitless)") # Table S6 PAE 1.5
-    rhol <- fixed(7.6e6); label("Energy density of lean tissue (J/kg)") # Table S6 rhol 7.6e6
-    rhof <- fixed(39.5e6); label("Energy density of fat (J/kg)") # Table S6 rhof 39.5e6
-    rhog <- fixed(17.6e6); label("Energy density of glycogen (J/kg)") # Table S6 rhog 17.6e6
+    f_carbohydrate_intake <- fixed(0.4); label("Carbohydrate fraction of energy intake (fraction)") # Table S6 fCIn 0.4
+    ratio_energy_expenditure_rmr <- fixed(1.5); label("Physical activity factor: baseline energy expenditure / RMR (unitless)") # Table S6 PAE 1.5
+    energy_density_lean <- fixed(7.6e6); label("Energy density of lean tissue (J/kg)") # Table S6 rhol 7.6e6
+    energy_density_fat <- fixed(39.5e6); label("Energy density of fat (J/kg)") # Table S6 rhof 39.5e6
+    energy_density_glycogen <- fixed(17.6e6); label("Energy density of glycogen (J/kg)") # Table S6 rhog 17.6e6
     maintenance_energy_fat <- fixed(13000); label("Fat-mass maintenance energy cost (J/kg/day)") # Table S6 gf 13000
     maintenance_energy_lean <- fixed(92000); label("Lean-mass maintenance energy cost (J/kg/day)") # Table S6 gl 92000
     etal <- fixed(960000); label("Energy cost of lean tissue synthesis (J/kg)") # Table S6 etal 960000
     etaf <- fixed(750000); label("Energy cost of fat synthesis (J/kg)") # Table S6 etaf 750000
-    btef <- fixed(0.1); label("Thermic effect of feeding coefficient (fraction)") # Table S6 bTEF 0.1
-    bat <- fixed(0.14); label("Adaptive thermogenesis coefficient, as a fraction of the energy-intake change (fraction)") # Table S6 bAT 0.14
-    tat <- fixed(14); label("Adaptive thermogenesis time constant (day)") # Table S6 tAT 14
+    f_thermic_effect_feeding <- fixed(0.1); label("Thermic effect of feeding coefficient (fraction)") # Table S6 bTEF 0.1
+    f_adaptive_thermogenesis <- fixed(0.14); label("Adaptive thermogenesis coefficient, as a fraction of the energy-intake change (fraction)") # Table S6 bAT 0.14
+    time_constant_adaptive_thermogenesis <- fixed(14); label("Adaptive thermogenesis time constant (day)") # Table S6 tAT 14
     energy_cost_physical_activity <- fixed(30); label("Physical activity energy cost per kg body weight (J/kg/day)") # Table S6 delta 30; multimodel.txt delta = 30
 
     # Baseline adaptive thermogenesis (Table S5 / S10). The other baseline
@@ -467,7 +451,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     lkel <- fixed(log(0.2625)); label("Topiramate elimination rate constant (1/h)") # Table S7 k10 0.2625 (= CL/V = 1.21/4.61)
     lk12 <- fixed(log(0.577)); label("Topiramate central-to-tissue rate constant (1/h)") # Table S7 K23 0.577
     lk21 <- fixed(log(0.0586)); label("Topiramate tissue-to-central rate constant (1/h)") # Table S7 K32 0.0586
-    lmax <- fixed(0.161411312363267); label("Maximal fractional reduction of energy intake by topiramate (fraction)") # Table S5 lmax 0.161411312363267
+    imax_topiramate <- fixed(0.161411312363267); label("Maximal fractional reduction of energy intake by topiramate (fraction)") # Table S5 lmax 0.161411312363267
     ic50 <- fixed(0.149118981539457); label("Topiramate concentration at half-maximal intake reduction (mg/L)") # Table S5 IC50 0.149118981539457
     hill_topiramate <- fixed(1); label("Hill coefficient of the topiramate effect (unitless)") # Table S5 h2 1
 
@@ -476,23 +460,23 @@ Herrgardh_2023_topiramate_qsp <- function() {
     b_clgi <- fixed(0.605258205407204); label("Insulin-resistance effect on liver and muscle glucose uptake (unitless)") # Table S6 bCLGI 0.605258205407204
     b_egp <- fixed(1.142839561915420); label("Insulin-resistance effect on endogenous glucose production (unitless)") # Table S6 bEGP 1.142839561915420
     b_ins <- fixed(0.749598731223457); label("Insulin-resistance effect on portal insulin secretion (unitless)") # Table S6 bIns 0.749598731223457
-    b_ir <- fixed(1.3696); label("Insulin-resistance effect on insulin-receptor expression (unitless)") # Table S6 bIR 1.3696
+    coef_insulin_resistance_ir_expression <- fixed(1.3696); label("Insulin-resistance effect on insulin-receptor expression (unitless)") # Table S6 bIR 1.3696
     b_glut <- fixed(1.5865); label("Insulin-resistance effect on GLUT4 expression (unitless)") # Table S6 bGLUT 1.5865
     b_diab <- fixed(0.8962); label("Insulin-resistance effect on the mTORC1-to-IRS1 feedback (unitless)") # Table S6 bdiabetes 0.8962
 
     # Organ/tissue level (Dalla Man meal model): Topiramate column of
     # Table S3, i.e. the Herrgardh 2021 values (multimodel.txt defaults).
-    v_g <- fixed(1.88); label("Glucose distribution volume (dL/kg)") # Table S3 Topiramate column (Herrgardh 2021) VG 1.88
+    vc_glucose <- fixed(1.88); label("Glucose distribution volume (dL/kg)") # Table S3 Topiramate column (Herrgardh 2021) VG 1.88
     k_plasma_slow_tissue <- fixed(0.065); label("Glucose transfer, plasma to slow tissue (1/min)") # Table S3 Topiramate column (Herrgardh 2021) k1 0.065
     k_slow_tissue_plasma <- fixed(0.079); label("Glucose transfer, slow tissue to plasma (1/min)") # Table S3 Topiramate column (Herrgardh 2021) k2 0.079
-    g_b <- fixed(95); label("Basal plasma glucose (mg/dL)") # Table S3 Topiramate column (Herrgardh 2021) Gb 95
-    v_i <- fixed(0.05); label("Insulin distribution volume (L/kg)") # Table S3 Topiramate column (Herrgardh 2021) VI 0.05
-    m_1 <- fixed(0.19); label("Insulin transfer, liver to plasma (1/min)") # Table S3 Topiramate column (Herrgardh 2021) m1 0.19
-    m_2 <- fixed(0.484); label("Insulin transfer, plasma to liver (1/min)") # Table S3 Topiramate column (Herrgardh 2021) m2 0.484
-    m_4 <- fixed(0.194); label("Peripheral insulin degradation (1/min)") # Table S3 Topiramate column (Herrgardh 2021) m4 0.194
-    m_5 <- fixed(0.0304); label("Slope of hepatic insulin extraction on secretion (min*kg/pmol)") # Table S3 Topiramate column (Herrgardh 2021) m5 0.0304
-    m_6 <- fixed(0.6471); label("Intercept of hepatic insulin extraction (unitless)") # Table S3 Topiramate column (Herrgardh 2021) m6 0.6471
-    i_b <- fixed(25); label("Basal plasma insulin (pmol/L)") # Table S3 Topiramate column (Herrgardh 2021) Ib 25
+    rbase_glucose <- fixed(95); label("Basal plasma glucose (mg/dL)") # Table S3 Topiramate column (Herrgardh 2021) Gb 95
+    vc_insulin <- fixed(0.05); label("Insulin distribution volume (L/kg)") # Table S3 Topiramate column (Herrgardh 2021) VI 0.05
+    k_liver_plasma_insulin <- fixed(0.19); label("Insulin transfer, liver to plasma (1/min)") # Table S3 Topiramate column (Herrgardh 2021) m1 0.19
+    k_plasma_liver_insulin <- fixed(0.484); label("Insulin transfer, plasma to liver (1/min)") # Table S3 Topiramate column (Herrgardh 2021) m2 0.484
+    kdeg_insulin_peripheral <- fixed(0.194); label("Peripheral insulin degradation (1/min)") # Table S3 Topiramate column (Herrgardh 2021) m4 0.194
+    slope_hepatic_extraction_secretion <- fixed(0.0304); label("Slope of hepatic insulin extraction on secretion (min*kg/pmol)") # Table S3 Topiramate column (Herrgardh 2021) m5 0.0304
+    rbase_hepatic_extraction <- fixed(0.6471); label("Intercept of hepatic insulin extraction (unitless)") # Table S3 Topiramate column (Herrgardh 2021) m6 0.6471
+    rbase_insulin <- fixed(25); label("Basal plasma insulin (pmol/L)") # Table S3 Topiramate column (Herrgardh 2021) Ib 25
     insulin_secretion_basal <- fixed(1.8); label("Basal insulin secretion (pmol/kg/min)") # Table S3 Topiramate column (Herrgardh 2021) Sb 1.8
     k_gastric_emptying_max <- fixed(0.0558); label("Maximal gastric emptying rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kmax 0.0558
     k_gastric_emptying_min <- fixed(0.008); label("Minimal gastric emptying rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kmin 0.008
@@ -501,12 +485,12 @@ Herrgardh_2023_topiramate_qsp <- function() {
     f_glucose <- fixed(0.9); label("Fraction of absorbed glucose appearing in plasma (fraction)") # Table S3 Topiramate column (Herrgardh 2021) f 0.9
     b_empt <- fixed(0.82); label("Gastric emptying shape parameter b, as a fraction of the meal (fraction)") # Table S3 Topiramate column (Herrgardh 2021) b 0.82
     d_empt <- fixed(0.01); label("Gastric emptying shape parameter d, as a fraction of the meal (fraction)") # Table S3 Topiramate column (Herrgardh 2021) dd 0.01
-    k_p1 <- fixed(2.7); label("Extrapolated EGP at zero glucose and insulin (mg/kg/min)") # Table S3 Topiramate column (Herrgardh 2021) kp1 2.7
-    k_p2 <- fixed(0.0021); label("Liver glucose effectiveness (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kp2 0.0021
-    k_p3 <- fixed(0.009); label("Amplitude of delayed insulin action on the liver (mg*L/kg/min/pmol)") # Table S3 Topiramate column (Herrgardh 2021) kp3 0.009
-    k_p4 <- fixed(0.0618); label("Amplitude of portal insulin action on the liver (mg/min/pmol)") # Table S3 Topiramate column (Herrgardh 2021) kp4 0.0618
+    kprod_egp_extrapolated <- fixed(2.7); label("Extrapolated EGP at zero glucose and insulin (mg/kg/min)") # Table S3 Topiramate column (Herrgardh 2021) kp1 2.7
+    slope_egp_glucose <- fixed(0.0021); label("Liver glucose effectiveness (1/min)") # Table S3 Topiramate column (Herrgardh 2021) kp2 0.0021
+    slope_egp_insulin_delayed <- fixed(0.009); label("Amplitude of delayed insulin action on the liver (mg*L/kg/min/pmol)") # Table S3 Topiramate column (Herrgardh 2021) kp3 0.009
+    slope_egp_insulin_portal <- fixed(0.0618); label("Amplitude of portal insulin action on the liver (mg/min/pmol)") # Table S3 Topiramate column (Herrgardh 2021) kp4 0.0618
     kdelay_insulin_action <- fixed(0.0079); label("Delay rate between insulin signal and insulin action (1/min)") # Table S3 Topiramate column (Herrgardh 2021) ki 0.0079
-    p_2u <- fixed(0.0331); label("Rate of insulin action on adipose tissue (1/min)") # Table S3 Topiramate column (Herrgardh 2021) p2U 0.0331
+    k_insulin_action_adipose <- fixed(0.0331); label("Rate of insulin action on adipose tissue (1/min)") # Table S3 Topiramate column (Herrgardh 2021) p2U 0.0331
     k_sec <- fixed(2.3); label("Pancreatic responsivity to the rate of glucose change (pmol*dL/kg/mg)") # Table S3 Topiramate column (Herrgardh 2021) K 2.3
     kout_provision <- fixed(0.05); label("Delay between glucose signal and insulin secretion (1/min)") # Table S3 Topiramate column (Herrgardh 2021) alpha 0.05
     responsivity_static_glucose <- fixed(0.11); label("Pancreatic responsivity to glucose (pmol*dL/kg/min/mg)") # Table S3 Topiramate column (Herrgardh 2021) beta 0.11
@@ -516,21 +500,21 @@ Herrgardh_2023_topiramate_qsp <- function() {
     dmeal <- fixed(78000); label("Meal size D in the gastric emptying function (mg)") # multimodel_pred.txt D = 78000, never changed by the scripts; Table S3 states D equals the 1 g/kg meal (101000 / 94759)
 
     # Organ/tissue parameters shared by both studies (Table S4; deposit values).
-    u_ii <- fixed(0.830871862015361); label("Insulin-independent glucose utilisation (mg/kg/min)") # Table S4 Uii 0.831
-    k_i1 <- fixed(0.047611502708533); label("Rate of remote insulin action build-up (1/min)") # Table S4 k1 0.0476 (multimodel.txt kI1)
-    k_i2 <- fixed(0.042883597145619); label("Rate of remote insulin action decay (1/min)") # Table S4 k2 0.0429 (multimodel.txt kI2)
-    v_m <- fixed(0.881325333507003); label("Basal maximal muscle glucose uptake (mg/kg/min)") # Table S4 Vm 0.881
-    v_mx <- fixed(0.040935870268503); label("Insulin-dependent increase in maximal muscle glucose uptake (mg*L/kg/min/pmol)") # Table S4 Vmx 0.0409
+    uptake_glucose_insulin_independent <- fixed(0.830871862015361); label("Insulin-independent glucose utilisation (mg/kg/min)") # Table S4 Uii 0.831
+    kin_insulin_action_remote <- fixed(0.047611502708533); label("Rate of remote insulin action build-up (1/min)") # Table S4 k1 0.0476 (multimodel.txt kI1)
+    kout_insulin_action_remote <- fixed(0.042883597145619); label("Rate of remote insulin action decay (1/min)") # Table S4 k2 0.0429 (multimodel.txt kI2)
+    vmax_muscle_uptake_basal <- fixed(0.881325333507003); label("Basal maximal muscle glucose uptake (mg/kg/min)") # Table S4 Vm 0.881
+    slope_vmax_muscle_uptake_insulin <- fixed(0.040935870268503); label("Insulin-dependent increase in maximal muscle glucose uptake (mg*L/kg/min/pmol)") # Table S4 Vmx 0.0409
     km_muscle_uptake <- fixed(476.3512108268108); label("Michaelis-Menten constant of muscle glucose uptake (mg/kg)") # Table S4 Km 476
-    v_l <- fixed(2.004669019320863); label("Basal maximal liver glucose uptake (mg/kg/min)") # Table S4 Vl 2.00
-    v_lx <- fixed(0.043932686418002); label("Insulin-dependent increase in maximal liver glucose uptake (mg*L/kg/min/pmol)") # Table S4 Vlx 0.0439
-    k_ml <- fixed(354.8519629537153); label("Michaelis-Menten constant of liver glucose uptake (mg/kg)") # Table S4 Kl 355
-    be <- fixed(3); label("Basal blood-flow term of adipose insulin delivery (not stated)") # Table S4 be 3
+    vmax_liver_uptake_basal <- fixed(2.004669019320863); label("Basal maximal liver glucose uptake (mg/kg/min)") # Table S4 Vl 2.00
+    slope_vmax_liver_uptake_insulin <- fixed(0.043932686418002); label("Insulin-dependent increase in maximal liver glucose uptake (mg*L/kg/min/pmol)") # Table S4 Vlx 0.0439
+    km_liver_uptake <- fixed(354.8519629537153); label("Michaelis-Menten constant of liver glucose uptake (mg/kg)") # Table S4 Kl 355
+    rbase_blood_flow_adipose <- fixed(3); label("Basal blood-flow term of adipose insulin delivery (not stated)") # Table S4 be 3
     bradykinin <- fixed(1); label("Bradykinin scaling of adipose blood flow (unitless)") # Table S4 bradykinin 1
-    kbf <- fixed(0.01); label("Insulin dependence of adipose blood flow (L/pmol)") # Table S1 kbf 0.01
+    slope_blood_flow_insulin <- fixed(0.01); label("Insulin dependence of adipose blood flow (L/pmol)") # Table S1 kbf 0.01
     ins_offset <- fixed(7); label("Insulin offset in the adipose blood-flow term (pmol/L)") # Table S1 INSoffset 7
-    pf <- fixed(34); label("Adipose glucose transport scaling divisor (unitless)") # multimodel.txt pf = 34 (not printed in Additional file 1)
-    nc <- fixed(2.1e-06); label("Scaling from adipocyte glucose transport to tissue uptake (not stated)") # Table S1 nC 2.1e-06
+    sf_divisor_glucose_transport_adipose <- fixed(34); label("Adipose glucose transport scaling divisor (unitless)") # multimodel.txt pf = 34 (not printed in Additional file 1)
+    sf_adipocyte_tissue_uptake <- fixed(2.1e-06); label("Scaling from adipocyte glucose transport to tissue uptake (not stated)") # Table S1 nC 2.1e-06
     k_transport_glut4 <- fixed(724.242); label("GLUT4-mediated glucose transport rate (not stated)") # Table S1 k8 724.242
     glut1 <- fixed(7042.19); label("GLUT1-mediated glucose transport (not stated)") # Table S1 glut1 7042.19
     scale_uptake_adipocyte <- fixed(0.178910658618042); label("Adipocyte glucose uptake scaling (unitless)") # Table S1 p1 0.179
@@ -586,7 +570,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     k_s6p_s6 <- fixed(30.9967); label("S6 dephosphorylation (1/min)") # Table S1 k9b2 30.9967
 
     # IR and GLUT4 turnover added in Herrgardh 2023 (Equations 13-20; Table S2).
-    kir <- fixed(0.0323845); label("IR protein expression rate (%/min)") # Table S2 kIR 0.0323845
+    ksyn_insulin_receptor <- fixed(0.0323845); label("IR protein expression rate (%/min)") # Table S2 kIR 0.0323845
     kirdeg <- fixed(1); label("Internalized IR degradation rate (1/min)") # Table S2 kIRdeg 1
     kglut <- fixed(62.81266); label("GLUT4 protein expression rate (%/min)") # Table S2 kGLUT 62.81266
     kglutdeg <- fixed(1); label("Membrane GLUT4 degradation rate (1/min)") # Table S2 kGLUTdeg 1
@@ -614,7 +598,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     f_ir_clgi <- 1 + b_clgi * log(xf) * scale_ir
     f_ir_egp <- 1 + b_egp * log(xf) * scale_ir
     f_ir_ins <- 1 + b_ins * log(xf) * scale_ir
-    f_ir_ir <- 1 - b_ir * log(xf)
+    f_ir_ir <- 1 - coef_insulin_resistance_ir_expression * log(xf)
     f_ir_glut4 <- 1 - b_glut * log(xf)
     f_ir_diab <- 1 - b_diab * log(xf)
 
@@ -629,77 +613,77 @@ Herrgardh_2023_topiramate_qsp <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     Cc <- central / vc
     cc_pos <- max(Cc, 0)
-    ic_top <- 1 - lmax * cc_pos^hill_topiramate / (cc_pos^hill_topiramate + ic50^hill_topiramate)
+    ic_top <- 1 - imax_topiramate * cc_pos^hill_topiramate / (cc_pos^hill_topiramate + ic50^hill_topiramate)
 
     # ---- Whole-body level (Hall 2011; Additional file 1 Eqs 43-47, 122-144) ----
-    cc_hall <- 10.4 * rhol / rhof
+    cc_hall <- 10.4 * energy_density_lean / energy_density_fat
     pfrac <- cc_hall / (cc_hall + fat)
-    ee_init <- pae * rmr_init
+    ee_init <- ratio_energy_expenditure_rmr * rmr_init
     ei_init <- ee_init
-    ci_init <- fcin * ei_init
+    ci_init <- f_carbohydrate_intake * ei_init
     kg <- ci_init / (gly_init * gly_init)
     dei_init <- ei_restr * joules
     ei_veh <- ei_init + dei_init - (dei_init - dei_ss * joules) * (t^hill_intake_adaptation / (t^hill_intake_adaptation + t50_intake_adaptation^hill_intake_adaptation))
     ei <- ei_veh * ic_top
-    ci <- fcin * ei_veh
+    ci <- f_carbohydrate_intake * ei_veh
     bw <- fat + lean + (1 + 2.7) * gly + ecf
-    tef <- btef * (ei - ei_init)
+    tef <- f_thermic_effect_feeding * (ei - ei_init)
     kk <- ee_init - (maintenance_energy_fat * f_init + maintenance_energy_lean * l_init + energy_cost_physical_activity * bw_init)
-    ee <- (-bw * energy_cost_physical_activity * rhof * rhol - kk * rhof * rhol - rhof * rhol * tef - rhof * rhol * at +
-      etal * pfrac * rhof * ci + etaf * rhol * ci - etaf * pfrac * rhol * ci -
-      etal * pfrac * rhof * ei - etaf * rhol * ei + etaf * pfrac * rhol * ei -
-      maintenance_energy_fat * rhof * rhol * fat - etal * kg * pfrac * rhof * gly * gly -
-      etaf * kg * rhol * gly * gly + etaf * kg * pfrac * rhol * gly * gly -
-      maintenance_energy_lean * rhof * rhol * lean) / (-etal * pfrac * rhof - etaf * rhol + etaf * pfrac * rhol - rhof * rhol)
+    ee <- (-bw * energy_cost_physical_activity * energy_density_fat * energy_density_lean - kk * energy_density_fat * energy_density_lean - energy_density_fat * energy_density_lean * tef - energy_density_fat * energy_density_lean * at +
+      etal * pfrac * energy_density_fat * ci + etaf * energy_density_lean * ci - etaf * pfrac * energy_density_lean * ci -
+      etal * pfrac * energy_density_fat * ei - etaf * energy_density_lean * ei + etaf * pfrac * energy_density_lean * ei -
+      maintenance_energy_fat * energy_density_fat * energy_density_lean * fat - etal * kg * pfrac * energy_density_fat * gly * gly -
+      etaf * kg * energy_density_lean * gly * gly + etaf * kg * pfrac * energy_density_lean * gly * gly -
+      maintenance_energy_lean * energy_density_fat * energy_density_lean * lean) / (-etal * pfrac * energy_density_fat - etaf * energy_density_lean + etaf * pfrac * energy_density_lean - energy_density_fat * energy_density_lean)
     ebal <- ei - ee
     vgly <- ci - kg * gly^2
-    vat <- (bat * (ei - ei_init) - at) / tat
-    d/dt(gly) <- vgly / rhog
+    vat <- (f_adaptive_thermogenesis * (ei - ei_init) - at) / time_constant_adaptive_thermogenesis
+    d/dt(gly) <- vgly / energy_density_glycogen
     d/dt(ecf) <- 0
-    d/dt(fat) <- (1 - pfrac) * (ebal - vgly) / rhof
-    d/dt(lean) <- pfrac * (ebal - vgly) / rhol
+    d/dt(fat) <- (1 - pfrac) * (ebal - vgly) / energy_density_fat
+    d/dt(lean) <- pfrac * (ebal - vgly) / energy_density_lean
     d/dt(at) <- vat
 
     # ---- Organ/tissue level (Dalla Man meal model; Eqs 6-9, 22-23, 28-42) ----
-    insulin <- ip / v_i
-    glucose_mgdl <- gp / v_g
+    insulin <- ip / vc_insulin
+    glucose_mgdl <- gp / vc_glucose
     aa <- 5 / 2 / (1 - b_empt) / dmeal
     cc_empt <- 5 / 2 / d_empt / dmeal
-    egp <- (k_p1 - (k_p2 * gp + k_p3 * i_d + k_p4 * ipo)) * f_ir_egp
+    egp <- (kprod_egp_extrapolated - (slope_egp_glucose * gp + slope_egp_insulin_delayed * i_d + slope_egp_insulin_portal * ipo)) * f_ir_egp
     renal <- k_renal_extraction * (gp - threshold_renal_extraction)
     s_ins <- k_portal_liver * ipo
-    he <- -m_5 * s_ins + m_6
-    m_3 <- he * m_1 / (1 - he)
+    he <- -slope_hepatic_extraction_secretion * s_ins + rbase_hepatic_extraction
+    m_3 <- he * k_liver_plasma_insulin / (1 - he)
     qsto <- qsto1 + qsto2
     ra <- f_glucose * ka_glucose * qgut / bw
     k_empt <- k_gastric_emptying_min + (k_gastric_emptying_max - k_gastric_emptying_min) / 2 *
       (tanh(aa * (qsto - b_empt * dmeal)) - tanh(cc_empt * (qsto - d_empt * dmeal)) + 2)
-    bfe_f <- bradykinin * (be + kbf * (ins_f + ins_offset))
-    s_po <- ysec + k_sec * (egp + ra - renal - u_ii - k_plasma_slow_tissue * gp + k_slow_tissue_plasma * gt) / v_g + insulin_secretion_basal
-    v_mmax <- v_m + v_mx * insx
-    v_lmax <- v_l + v_lx * insx
-    ins_fe <- nc * (k_transport_glut4 * glut4m / pf + glut1 / pf + bfe_f)
+    bfe_f <- bradykinin * (rbase_blood_flow_adipose + slope_blood_flow_insulin * (ins_f + ins_offset))
+    s_po <- ysec + k_sec * (egp + ra - renal - uptake_glucose_insulin_independent - k_plasma_slow_tissue * gp + k_slow_tissue_plasma * gt) / vc_glucose + insulin_secretion_basal
+    v_mmax <- vmax_muscle_uptake_basal + slope_vmax_muscle_uptake_insulin * insx
+    v_lmax <- vmax_liver_uptake_basal + slope_vmax_liver_uptake_insulin * insx
+    ins_fe <- sf_adipocyte_tissue_uptake * (k_transport_glut4 * glut4m / sf_divisor_glucose_transport_adipose + glut1 / sf_divisor_glucose_transport_adipose + bfe_f)
     v_in <- k_influx_gluin * gt * ins_fe
     v_out <- k_efflux_gluin * gluin
     u_idm <- xl * (v_mmax * gt / (km_muscle_uptake + gt)) / f_ir_clgi
-    u_idl <- v_lmax * (gt / (k_ml + gt)) / f_ir_clgi
+    u_idl <- v_lmax * (gt / (km_liver_uptake + gt)) / f_ir_clgi
     u_idf <- xf * (v_in - v_out)
     u_id <- u_idf + u_idm + u_idl
-    d/dt(gp) <- (egp + ra - renal - u_ii - k_plasma_slow_tissue * gp + k_slow_tissue_plasma * gt) * tconv
+    d/dt(gp) <- (egp + ra - renal - uptake_glucose_insulin_independent - k_plasma_slow_tissue * gp + k_slow_tissue_plasma * gt) * tconv
     d/dt(gt) <- (-u_id + k_plasma_slow_tissue * gp - k_slow_tissue_plasma * gt) * tconv
-    d/dt(il) <- (-m_1 * il - m_3 * il + m_2 * ip + s_ins) * tconv
-    d/dt(ip) <- (-m_2 * ip - m_4 * ip + m_1 * il) * tconv
+    d/dt(il) <- (-k_liver_plasma_insulin * il - m_3 * il + k_plasma_liver_insulin * ip + s_ins) * tconv
+    d/dt(ip) <- (-k_plasma_liver_insulin * ip - kdeg_insulin_peripheral * ip + k_liver_plasma_insulin * il) * tconv
     d/dt(qsto1) <- -k_gri * qsto1 * tconv
     d/dt(qsto2) <- (-k_empt * qsto2 + k_gri * qsto1) * tconv
     d/dt(qgut) <- (-ka_glucose * qgut + k_empt * qsto2) * tconv
     d/dt(i_1) <- -kdelay_insulin_action * (i_1 - insulin) * tconv
     d/dt(i_d) <- -kdelay_insulin_action * (i_d - i_1) * tconv
     d/dt(ipo) <- (-k_portal_liver * ipo + s_po) * f_ir_ins * tconv
-    d/dt(ysec) <- -kout_provision * (ysec - responsivity_static_glucose * (glucose_mgdl - g_b)) * tconv
+    d/dt(ysec) <- -kout_provision * (ysec - responsivity_static_glucose * (glucose_mgdl - rbase_glucose)) * tconv
     # Adipose insulin moves only while solid meal glucose is in the stomach
     # (multimodel.txt factor Q_sto1/(Q_sto1 + 0.01)).
-    d/dt(ins_f) <- (-p_2u * ins_f + p_2u * (insulin - i_b)) * tconv * (qsto1 / (qsto1 + 0.01))
-    d/dt(insx) <- (k_i1 * (insulin - i_b) - k_i2 * insx) * tconv
+    d/dt(ins_f) <- (-k_insulin_action_adipose * ins_f + k_insulin_action_adipose * (insulin - rbase_insulin)) * tconv * (qsto1 / (qsto1 + 0.01))
+    d/dt(insx) <- (kin_insulin_action_remote * (insulin - rbase_insulin) - kout_insulin_action_remote * insx) * tconv
 
     # ---- Cell level (Brannmark adipocyte signalling; Eqs 1-27, 78-113, 145-148) ----
     v1a <- irm * k_insulin_binding * (ins_f + 5) * 1e-3
@@ -738,7 +722,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     v9b2 <- s6p * k_s6p_s6
     v_g6p <- v_g6pmax * gluin / (k_gluin + gluin) / (k_g6p + g6p)
     v_met <- k_metabolism_g6p * g6p
-    vir <- kir * f_ir_ir
+    vir <- ksyn_insulin_receptor * f_ir_ir
     virdeg <- kirdeg * iri
     vglut <- kglut * f_ir_glut4
     vglutdeg <- kglutdeg * glut4m

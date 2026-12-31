@@ -257,9 +257,7 @@ Navid_2016_theophylline_pbpk <- function() {
     "eren_px",
     "eren_cip",
     "fabs_cip",
-    "tge",
-    "tsi",
-    "nsi"
+    "n_transit_small_intestine"
   )
 
   ini({
@@ -524,11 +522,11 @@ Navid_2016_theophylline_pbpk <- function() {
     label("Renal extraction ratio, ciprofloxacin (unitless)")  # Table 3, row E(kidney) CIP
     fabs_cip <- fixed(0.7)
     label("Fraction of dose absorbed, ciprofloxacin (unitless)")  # Table 3, row F(CIP)
-    tge <- fixed(30)
+    time_constant_gastric_emptying <- fixed(30)
     label("Gastric emptying time (min)")  # Table 3, rows Tge(CAF), Tge(THP), Tge(CIP), all 30; supplement section 1 'Tge for all four drugs were set to 30 minutes'
-    tsi <- fixed(199)
+    mtt_small_intestine <- fixed(199)
     label("Small-intestinal transit time (min)")  # Table 3, rows Tsi(CAF), Tsi(THP), Tsi(CIP), all 199; supplement section 1
-    nsi <- fixed(7)
+    n_transit_small_intestine <- fixed(7)
     label("Number of small-intestine transit compartments (count)")  # supplement section 1, N = 7 per Yu and Amidon
     ka_limit_mult <- fixed(100)
     label("Absorption rate constant as a multiple of Kt for a fully absorbed drug (unitless)")  # numerical stand-in for the F = 1 singularity of Ka = Kt*((1-F)^(-1/N)-1); see Errata
@@ -654,10 +652,10 @@ Navid_2016_theophylline_pbpk <- function() {
     q_ha <- q_liver - q_gut - q_spleen
 
     # ---- absorption rate constants (supplement section 1) ------------
-    kge <- 1 / tge
-    kt <- nsi / tsi
+    kge <- 1 / time_constant_gastric_emptying
+    kt <- n_transit_small_intestine / mtt_small_intestine
     # Ka = Kt * (1/((1-F)^(1/N)) - 1). F(CIP) = 0.7 evaluates directly.
-    ka_cip <- kt * ((1 - fabs_cip)^(-1 / nsi) - 1)
+    ka_cip <- kt * ((1 - fabs_cip)^(-1 / n_transit_small_intestine) - 1)
     # Table 3 gives F(THP) = F(CAF) = 1 exactly, for which that expression
     # is singular: complete absorption requires Ka -> Inf, and the limit is
     # gastric-emptying-limited absorption. ka_limit_mult is the numerical

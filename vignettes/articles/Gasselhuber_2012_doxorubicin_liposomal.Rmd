@@ -103,7 +103,7 @@ parameters. `flag_thermosensitive_liposome` selects the TSL systemic-plasma lipo
 into free plasma instead of the liposomal pool; `rrel_heat` is the
 heat-triggered tumor release rate that is active only inside the heating
 window `[theat_on, theat_off)`; `rrel_base_sys` is the body-temperature leak
-(`R37`); `clip` is the liposome clearance; `slope_efflux` is 1 for DOX-sensitive and
+(`R37`); `kel_liposome` is the liposome clearance; `slope_efflux` is 1 for DOX-sensitive and
 10 for MDR cells.
 
 ```{r formulations}
@@ -113,13 +113,13 @@ forms <- list(
   "Free-DOX" = c(is_unencapsulated = 1, slope_efflux = 1),
   "Stealth (Doxil)" = c(
     flag_thermosensitive_liposome = 0, is_unencapsulated = 0, rrel_base_tumor = k_rel, rrel_heat = 0,
-    rrel_base_sys = k_rel, rrel_heat_sys = 0, clip = 0.0339, slope_efflux = 1
+    rrel_base_sys = k_rel, rrel_heat_sys = 0, kel_liposome = 0.0339, slope_efflux = 1
   ),
   "TSL-i (fast)" = c(slope_efflux = 1), # model defaults
   "TSL-i (slow)" = c(rrel_heat = 90, slope_efflux = 1), # slow TSL-i R = 0.025 1/s = 90 1/h
   "TSL-e" = c(
     flag_thermosensitive_liposome = 1, is_unencapsulated = 0, rrel_base_tumor = 0, rrel_heat = 1 / tau_e,
-    rrel_base_sys = 0, rrel_heat_sys = 1 / tau_e, clip = 0.0339,
+    rrel_base_sys = 0, rrel_heat_sys = 1 / tau_e, kel_liposome = 0.0339,
     theat_on = 24, theat_off = 24.5, slope_efflux = 1
   )
 )
@@ -141,7 +141,7 @@ Supporting Information; Table 1 of the main text):
 | Free DOX in tumor cells (`tumor_cell`, Eq 6) | SI Eq 6: El-Kareh two-mechanism uptake `k3ci(k1ci*ce + k2ci*ce/(Kici+ce) - k5ci*ci)` |
 | Free DOX in systemic plasma (`central`, Eq 9) | SI Eq 9: perfusion exchange, clearance `ke`, tissue exchange `k_central_tissue`/`kt`, body-temperature release `R37` |
 | Free DOX in lumped body tissue (`tissue`, Eq 10) | SI Eq 10 |
-| Free DOX in heart (`heart`, Eq 11) | SI Eq 11: `kph`/`khp` |
+| Free DOX in heart (`heart`, Eq 11) | SI Eq 11: `k_central_heart`/`k_heart_central` |
 | Bolus as initial concentration (`dose/VD` free, `dose/VpB` liposomal) | SI "initial concentrations" |
 | Tumor total (Eq 7) and bioavailable (Eq 8) tissue readouts | SI Eqs 7-8, volume-fraction weighted |
 

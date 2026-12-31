@@ -118,7 +118,7 @@ Without extracellular EGF stimulation (`egf0 = 0`), no receptor dimerization or 
 theta0 <- as.data.frame(as.list(mod$theta))
 ev_rest <- rxode2::et(c(0, 1800, 3600, 7200), cmt = "erk_pp")
 p_rest <- theta0
-p_rest$egf0 <- 0
+p_rest$rbase_egf <- 0
 sim_rest <- rxode2::rxSolve(
   mod, ev_rest,
   params = p_rest, returnType = "data.frame",
@@ -541,11 +541,11 @@ ggplot(iso_df, aes(fracA, fracB)) +
 
 # Assumptions and deviations
 
-- **Clamped extracellular inputs.** Supplementary Table S1a flags `EGF`, `Drug1`, `Drug2`, and `Drug3` with `Input = 1` and molar concentrations (`8.00E-09 M` for EGF), while all 122 intracellular species are in `molecules/cell`. In `model()`, these four inputs are held constant (`d/dt = 0`) and initialized from the unfixed scenario parameters `egf0`, `drug1_0`, `drug2_0`, and `drug3_0` (which may also be dosed at `t = 0`).
+- **Clamped extracellular inputs.** Supplementary Table S1a flags `EGF`, `Drug1`, `Drug2`, and `Drug3` with `Input = 1` and molar concentrations (`8.00E-09 M` for EGF), while all 122 intracellular species are in `molecules/cell`. In `model()`, these four inputs are held constant (`d/dt = 0`) and initialized from the unfixed scenario parameters `rbase_egf`, `drug1_0`, `drug2_0`, and `drug3_0` (which may also be dosed at `t = 0`).
 - **Continuous 2-hour AUC integrals and EGFR `IC50`.** Four bookkeeping integral states (`auc_pperk`, `auc_egfr`, `auc_braf`, `auc_mek`) integrate the continuous ODE trajectories over `0-7200 s`. This reproduces all three single-agent `GI50` values (`19.1`, `112.3`, `29.1 nM` vs. `19`, `113`, `29 nM`) and all three combination indices (`0.4579`, `0.6927`, `0.8746`) to four decimal places. For free `EGFR`, continuous integration yields `IC50 = 8.1 nM` versus `10 nM` in Supplementary Figure S5 because free `EGFR` drops within milliseconds of `Drug2` binding (`k402 = 2.3392e9 1/(M*s)`), making discrete trapezoid integration sensitive to the initial output step size.
 - **Unused zero-valued rows in Table S1b.** Four parameters listed in Supplementary Table S1b (`k0`, `kd0`, `k63`, `kd16`, all `0.00E+00`) do not appear in any of the 190 reactions of Table S1c and are omitted from `ini()`.
 - **Log-scale storage of `ksyn_egfr` and `kon_ras_gdp_gtp_complex`.** Table S1b parameters `ksyn_egfr` (zero-order EGFR synthesis) and `kon_ras_gdp_gtp_complex` (Ras-GDP exchange catalysis) share names with canonical two-compartment PK micro-constants and are therefore stored on the log scale (`lksyn_egfr`, `lkon_ras_gdp_gtp_complex`) and back-transformed inside `model()`.
-- **Fixed vs. unfixed parameters.** The four scenario concentrations (`egf0`, `drug1_0`, `drug2_0`, `drug3_0`) and the three drug-target association constants calibrated by Huang et al. (`kon_drug1_mek`, `kon_drug2_egfr`, `kon_drug3_braf`) are left unfixed; the 16 baseline intracellular abundances and 116 literature/fixed kinetic constants are wrapped in `fixed()`.
+- **Fixed vs. unfixed parameters.** The four scenario concentrations (`rbase_egf`, `drug1_0`, `drug2_0`, `drug3_0`) and the three drug-target association constants calibrated by Huang et al. (`kon_drug1_mek`, `kon_drug2_egfr`, `kon_drug3_braf`) are left unfixed; the 16 baseline intracellular abundances and 116 literature/fixed kinetic constants are wrapped in `fixed()`.
 - **Farnesyltransferase inhibitor (FTI) extension omitted.** Main Text Figure 5 additionally reports predicted isobolograms for an FTI combined with MEK or BRaf inhibitors (`CI = 0.742` and `0.7798`), described qualitatively as inhibiting Ras-GDP to Ras-GTP transformation at `IC50 = 10 nM`. Because neither the FTI species, its reaction stoichiometry, nor its `kon`/`koff` constants are tabulated in the article or Supplementary Table S1, the FTI extension is not encoded.
 - **Supplementary Figure S3 baseline amplitude.** In the paper's Supplementary Figure S3, the control (`PP2A = 4e4`) curve peaks near `3.5e6` molecules/cell (matching the `MKP3 = 1.5e7` trace of Supplementary Figure S4), whereas Table S1a specifies `phosphatase3 = 1.00E+07` (`peak = 8.29e6`, matching Supplementary Figure S1 and the `MKP3 = 1e7` control of Supplementary Figure S4). The packaged model uses the tabulated Table S1a baseline (`1.00E+07`), which preserves the reported PP2A behavior (minimal peak change, large duration reduction).
 - **Table S1c reaction R127 transcribed verbatim.** Reaction `R127` (`BRaf-Ras-GTP + CRaf* <-> BRaf-Drug3-CRaf-Ras-GTP`, `kon_raf`/`koff_raf`) is encoded verbatim as printed in Supplementary Table S1c (p. 13).

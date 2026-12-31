@@ -100,14 +100,13 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
 
   paper_specific_parameters <- c(
     "energy_expenditure_per_fat",
-    "rmr",
+    "energy_expenditure_resting_per_ffm",
     "tat_slope",
     "tat_int",
     "ed_fat",
     "ed_lean",
     "bwc_0",
     "bwc_inf",
-    "kbwc",
     "pow_overfeeding"
   )
 
@@ -132,7 +131,7 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     hill_ro <- 3; label("Sigmoidicity of P(RO), rho (unitless)") # Fig 7a: 'rho 3 (dimensionless)'
     pow_overfeeding <- 1.3; label("Overfeeding exponent, beta (unitless)") # Fig 7a: 'beta 1.3 (dimensionless)'
     energy_expenditure_per_fat <- 2.3; label("FGF21 energy expenditure per g body fat at P = 1, epsilon (kJ/(day*g))") # Fig 7a: 'epsilon 2.3 kJ/(day*g FFM)'; Eq 11 and the text apply it to total adipose tissue (TAT)
-    rmr <- fixed(0.86); label("Resting metabolic rate; fat-free mass (kJ/(day*g))") # Methods: 'measured as 0.86 kJ/(g fat free mass) [23]'
+    energy_expenditure_resting_per_ffm <- fixed(0.86); label("Resting metabolic rate; fat-free mass (kJ/(day*g))") # Methods: 'measured as 0.86 kJ/(g fat free mass) [23]'
     tat_slope <- fixed(0.46); label("Slope of total adipose tissue on body weight (g/g)") # Eq 6: TAT = 0.46*BW - 9.9 g
     tat_int <- fixed(9.9); label("Intercept of total adipose tissue on body weight (g)") # Eq 6
     ed_fat <- fixed(39.5); label("Energy content of body fat (kJ/g)") # Methods: 'Body fat contains approximately 39.5 kJ/g' [22]
@@ -143,7 +142,7 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     # Fig 7b vehicle model curve (IV study), digitised and fitted by the maintainers.
     bwc_0 <- fixed(43.25); label("Vehicle-group body weight at day 0 (g)") # Fig 7b black curve, digitised
     bwc_inf <- fixed(56.83); label("Vehicle-group body-weight asymptote (g)") # Fig 7b black curve, digitised
-    kbwc <- fixed(0.01226); label("Vehicle-group body-weight approach rate (1/day)") # Fig 7b black curve, digitised
+    kgrow_body_weight_vehicle <- fixed(0.01226); label("Vehicle-group body-weight approach rate (1/day)") # Fig 7b black curve, digitised
   })
 
   model({
@@ -188,19 +187,19 @@ Weng_2015_PF05231023_dio_mouse_qsp <- function() {
     # Vehicle-group body weight and food intake (Eq 8; g, g/day, kJ/day)
     day <- t / 24
     ed <- tat_slope * ed_fat + (1 - tat_slope) * ed_lean
-    bwc <- bwc_inf - (bwc_inf - bwc_0) * exp(-kbwc * day)
-    dbwc <- kbwc * (bwc_inf - bwc_0) * exp(-kbwc * day)
-    fic <- rmr * (bwc - (tat_slope * bwc - tat_int)) + dbwc * ed
+    bwc <- bwc_inf - (bwc_inf - bwc_0) * exp(-kgrow_body_weight_vehicle * day)
+    dbwc <- kgrow_body_weight_vehicle * (bwc_inf - bwc_0) * exp(-kgrow_body_weight_vehicle * day)
+    fic <- energy_expenditure_resting_per_ffm * (bwc - (tat_slope * bwc - tat_int)) + dbwc * ed
 
     # Treated group (Eqs 6, 9-13)
     bw(0) <- 1000 * WT_BASE
     tat <- tat_slope * bw - tat_int
     ffm <- bw - tat
-    fic_0 <- rmr * (bwc_0 - (tat_slope * bwc_0 - tat_int)) + kbwc * (bwc_inf - bwc_0) * ed
+    fic_0 <- energy_expenditure_resting_per_ffm * (bwc_0 - (tat_slope * bwc_0 - tat_int)) + kgrow_body_weight_vehicle * (bwc_inf - bwc_0) * ed
     fi_0 <- fic_0 * (bwc_0 / (1000 * WT_BASE))^pow_overfeeding
     fi <- fi_0 * peff + fic * (bwc / bw)^pow_overfeeding * (1 - peff)
     de_fgf21 <- energy_expenditure_per_fat * peff * tat
-    de <- fi - rmr * ffm - de_fgf21
+    de <- fi - energy_expenditure_resting_per_ffm * ffm - de_fgf21
     d/dt(bw) <- de / ed / 24
   })
 }

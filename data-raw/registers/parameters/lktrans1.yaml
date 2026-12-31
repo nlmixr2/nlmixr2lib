@@ -1,5 +1,4 @@
 names:
-- lkdif
 - lktrans1
 - lktrans2
 - lktrans3
@@ -9,8 +8,6 @@ names:
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
-  lkdif: log-transformed passive diffusion clearance between kidney blood and proximal
-    tubule cells.
   lktrans1: log-transformed mother-to-fetus placental transfer clearance.
   lktrans2: log-transformed fetus-to-mother placental transfer clearance.
   lktrans3: log-transformed fetus-to-amniotic-fluid transfer clearance.

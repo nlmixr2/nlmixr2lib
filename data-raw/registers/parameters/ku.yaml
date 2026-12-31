@@ -17,5 +17,10 @@ notes: Equal to the first-order rate constant of the curve only in the Monomolec
   point, which is why it is not filed under `kgrow` (a life-cycle-anchored multiplication
   rate) or `p` (a TGI proliferation constant). The Guk 2017 body-weight model uses
   `lkgrow` for its own rate constant and is not an example of this entry.
+former_names:
+- name: gku
+  now: ku
+  models: 3
+  step: short-names
 gloss: canonical maximal relative growth rate of a Richards-family growth curve
 section: Paper-named mechanistic parameters

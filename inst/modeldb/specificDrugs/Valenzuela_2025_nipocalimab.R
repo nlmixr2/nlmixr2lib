@@ -10,13 +10,12 @@ Valenzuela_2025_nipocalimab <- function() {
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
     "lfcrn0",
-    "ligg0",
     "frigg0_m281_004",
-    "sigg",
-    "eigg",
+    "pow_mgadl_slope_igg",
     "idecplacebo",
-    "eadl",
-    "splacebo"
+    "pow_mgadl_placebo",
+    "splacebo",
+    "lratio_recycled_degraded_igg"
   )
 
   compartmentData <- list(
@@ -108,17 +107,17 @@ Valenzuela_2025_nipocalimab <- function() {
     lkdeg   <- log(1.3);    label("Degradation rate of free FcRn (1/day)")                                # Table 3: kdeg = 1.3 1/d (fixed per paper)
 
     # ---- IgG indirect-response (Table 3) ----
-    ligg0          <- log(11.4);   label("IgG baseline concentration in non-Vivacity-MG studies (g/L)")    # Table 3: IgG0 = 11.4 g/L
+    lrbase_igg          <- log(11.4);   label("IgG baseline concentration in non-Vivacity-MG studies (g/L)")    # Table 3: IgG0 = 11.4 g/L
     frigg0_m281_004 <- 0.777;      label("Fractional scaling of IgG baseline for study MOM-M281-004 (fraction)") # Table 3: FR_IgG0,M281-004 = 0.777
     lkdeg_IgG      <- log(0.217);  label("IgG degradation rate in absence of FcRn recycling (1/day)")     # Table 3: kdeg,IgG = 0.217 1/d
-    ligk           <- log(5.08);   label("FcRn-mediated IgG recycling parameter IgK (unitless)")          # Table 3: IgK = 5.08 (treated on log scale for exponential IIV)
+    lratio_recycled_degraded_igg           <- log(5.08);   label("FcRn-mediated IgG recycling parameter IgK (unitless)")          # Table 3: IgK = 5.08 (treated on log scale for exponential IIV)
 
     # ---- MG-ADL PD (Table 3) ----
     lke0        <- log(0.414); label("IgG effect-compartment rate constant for MG-ADL (1/day)")           # Table 3: ke0 = 0.414 1/d
-    sigg        <- -0.216;     label("Slope between MG-ADL change and IgG reduction; points per 10% IgG reduction (1/(10 %))") # Table 3: S_IgG = -0.216 pts/10%reduction; note the 10x unit conversion in model()
-    eigg        <- 0.871;      label("Exponent of MG-ADL baseline effect on S_IgG (unitless)")            # Table 3: E_IgG = 0.871
+    slope_mgadl_igg        <- -0.216;     label("Slope between MG-ADL change and IgG reduction; points per 10% IgG reduction (1/(10 %))") # Table 3: S_IgG = -0.216 pts/10%reduction; note the 10x unit conversion in model()
+    pow_mgadl_slope_igg        <- 0.871;      label("Exponent of MG-ADL baseline effect on S_IgG (unitless)")            # Table 3: E_IgG = 0.871
     idecplacebo <- -1.08;      label("Typical initial placebo decrease in MG-ADL after treatment start (unitless)") # Table 3: IDec_placebo = -1.08 pts
-    eadl        <- 1.23;       label("Exponent of MG-ADL baseline effect on IDec_placebo (unitless)")      # Table 3: E_ADL = 1.23
+    pow_mgadl_placebo        <- 1.23;       label("Exponent of MG-ADL baseline effect on IDec_placebo (unitless)")      # Table 3: E_ADL = 1.23
     splacebo    <- -0.0594;    label("Slope of placebo effect over time on MG-ADL; points/week (1/week)")          # Table 3: S_placebo = -0.0594 pts/week
 
     # ---- IIV (exponential on PK / FcRn / IgG params; additive on MG-ADL params) ----
@@ -132,15 +131,15 @@ Valenzuela_2025_nipocalimab <- function() {
     etalcl       ~ 0.05644    # Table 3 IIV CV 24.1%
     etalvc       ~ 0.02225    # Table 3 IIV CV 15.0%
     etalfcrn0    ~ 0.06062    # Table 3 IIV CV 25.0%
-    etaligg0     ~ 0.04686    # Table 3 IIV CV 21.9%
+    etalrbase_igg     ~ 0.04686    # Table 3 IIV CV 21.9%
     etalkdeg_IgG ~ 0.02816    # Table 3 IIV CV 16.9%
-    etaligk      ~ 0.06690    # Table 3 IIV CV 26.3%
+    etalratio_recycled_degraded_igg      ~ 0.06690    # Table 3 IIV CV 26.3%
 
     # MG-ADL additive IIV values reported in Table 3 (1.89 and 3.76 under "IIV, CV%" column
     # but MG-ADL model uses additive IIV per paper Methods; values are interpreted as NONMEM
     # OMEGA variances in squared parameter units). Correlation between etaidecplacebo and
     # etasigg is -0.733; covariance = -0.733 * sqrt(1.89) * sqrt(3.76) = -1.954.
-    etaidecplacebo + etasigg ~ c(1.89,
+    etaidecplacebo + etaslope_mgadl_igg ~ c(1.89,
                                  -1.954, 3.76)
     etasplacebo ~ 0.125     # Table 3 IIV (additive; variance in (pts/week)^2)
 
@@ -187,9 +186,9 @@ Valenzuela_2025_nipocalimab <- function() {
 
     # ---- Individual IgG parameters ----
     # IgG baseline: IgG0 for non-Vivacity-MG subjects; IgG0 * FRIgG0_M281_004 for MOM-M281-004 subjects.
-    IgG_BL <- exp(ligg0 + etaligg0) * (1 - (1 - frigg0_m281_004) * STUDY_M281_004)
+    IgG_BL <- exp(lrbase_igg + etalrbase_igg) * (1 - (1 - frigg0_m281_004) * STUDY_M281_004)
     kdeg_IgG <- exp(lkdeg_IgG + etalkdeg_IgG)                 # 1/day
-    IgK_i <- exp(ligk + etaligk)                              # unitless
+    IgK_i <- exp(lratio_recycled_degraded_igg + etalratio_recycled_degraded_igg)                              # unitless
     # FcRn-mediated IgG recycling rate (Eq. 5): krec = kdeg * IgK / (1 + IgK).
     krec_IgG <- kdeg_IgG * IgK_i / (1 + IgK_i)
     # Steady-state IgG synthesis (Eq. 4): ksyn_IgG = (kdeg_IgG - krec_IgG) * IgG_baseline.
@@ -197,8 +196,8 @@ Valenzuela_2025_nipocalimab <- function() {
 
     # ---- Individual MG-ADL parameters ----
     ke0         <- exp(lke0)
-    idec_i      <- (idecplacebo + etaidecplacebo) * (SCORE_MGADL / 7)^eadl
-    sigg_i      <- (sigg + etasigg)
+    idec_i      <- (idecplacebo + etaidecplacebo) * (SCORE_MGADL / 7)^pow_mgadl_placebo
+    sigg_i      <- (slope_mgadl_igg + etaslope_mgadl_igg)
     splacebo_i  <- (splacebo + etasplacebo)
 
     # Dose in mg (rxode2 convention) goes directly into the central compartment
@@ -249,7 +248,7 @@ Valenzuela_2025_nipocalimab <- function() {
     # (t > 0 gate). IgG-driven effect: S_IgG is reported per 10% IgG reduction; multiply by 10
     # to convert the fractional effect-compartment output to "number of 10% reductions".
     placebo_cfb <- (t > 0) * (idec_i + splacebo_i * t / 7)
-    igg_cfb     <- 10 * sigg_i * effect * (SCORE_MGADL / 7)^eigg
+    igg_cfb     <- 10 * sigg_i * effect * (SCORE_MGADL / 7)^pow_mgadl_slope_igg
     dMGADL      <- placebo_cfb + igg_cfb
 
     # ---- Residual-error models (per-assay / per-phase switches on PK; single form on others) ----

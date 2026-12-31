@@ -72,7 +72,7 @@ in `inst/modeldb/specificDrugs/Nielsen_2015_vigabatrin.R`. Collected here:
 | `cov_study_221_astime` | -0.3740 | Table 3 "D AS - Study 221" (SE 0.3640) |
 | `lktime` | -5.000 | Table 3 "LN k" (SE 0.2780); Eq. 10d |
 | `laquad` | -1.2900 | Table 3 "LN a" (SE 0.2280); Eq. 10f |
-| `lblin` | -0.1220 | Table 3 "LN b" (SE 0.1180); Eq. 10f |
+| `lcoef_drug_effect_linear` | -0.1220 | Table 3 "LN b" (SE 0.1180); Eq. 10f |
 | `cov_wt_dosenorm` | -0.6080 | Table 3 "WT on DNORM" (SE 0.1740); Eq. 10e |
 | `boxcox_baseline_rate` | 0.7450 | Table 3 "SHAPE - Adults" (SE 0.1040); Eq. 9 |
 | `lsd_rbase` | -0.3190 | Table 3 "LN v - lambda - Adults" (SE 0.0552) |
@@ -80,7 +80,7 @@ in `inst/modeldb/specificDrugs/Nielsen_2015_vigabatrin.R`. Collected here:
 | `cov_study_192_sd_rbase` | 0.8860 | Table 3 "D LN v - lambda - Study 192" (SE 0.1220) |
 | `cov_study_221_sd_rbase` | 0.3580 | Table 3 "D LN v - lambda - Study 221" (SE 0.0989) |
 | `etaastime` | var 4.0068 | Table 3 "LN v - AS" = 0.6940 (SE 0.2130); var = exp(2 x 0.694) |
-| `etalblin` | var 0.7603 | Table 3 "LN v - b" = -0.1370 (SE 0.0699); var = exp(2 x -0.137) |
+| `etalcoef_drug_effect_linear` | var 0.7603 | Table 3 "LN v - b" = -0.1370 (SE 0.0699); var = exp(2 x -0.137) |
 | `etalrbase` | fixed 1 | standard normal; rescaled in `model()` by the study-dependent SD |
 | negative-binomial likelihood | -- | Eq. 1 |
 | multiplicative rate structure | -- | Eq. 2, Eq. 10a |
@@ -138,14 +138,14 @@ share no code, so this checks that the model file evaluates the source equations
 ```{r closed-form}
 TH <- list(lrbase = -1.07, e_age = -0.418, astime = -0.156,
            d118 = 0.12, d192 = -0.584, d221 = -0.374,
-           lktime = -5, laquad = -1.29, lblin = -0.122, cov_wt = -0.608)
+           lktime = -5, laquad = -1.29, lcoef_drug_effect_linear = -0.122, cov_wt = -0.608)
 
 closed_lambda <- function(AGE, WT, DOSE, tday, s118 = 0, s192 = 0, s221 = 0) {
   rbase <- exp(TH$lrbase + TH$e_age * (log(AGE) - log(24)))
   AS <- TH$astime + TH$d118 * s118 + TH$d192 * s192 + TH$d221 * s221
   ftime <- exp(AS * (1 - exp(-exp(TH$lktime) * tday)) * (tday >= 1))
   x <- DOSE * (WT / 60)^TH$cov_wt / 3000
-  fdrug <- exp(exp(TH$laquad) * x^2 - exp(TH$lblin) * x)
+  fdrug <- exp(exp(TH$laquad) * x^2 - exp(TH$lcoef_drug_effect_linear) * x)
   rbase * ftime * fdrug
 }
 

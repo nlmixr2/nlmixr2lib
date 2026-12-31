@@ -133,7 +133,8 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     "k_feces_duodenum",
     "k_feces_jejunum",
     "k_feces_ileum",
-    "sf_transit_intestine"
+    "sf_transit_intestine",
+    "lperm_dif_renal"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -244,7 +245,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Transit rate constant through the three-compartment bile chain (1/h)")                                 # Table 1 k_bile, median 0.241
     llr_renal <- log(6.41)
     label("Apical-to-basolateral membrane surface-area ratio in proximal tubule epithelium (unitless)")           # Table 1 LR_renal, median 6.41
-    lp_d <- log(3.4e-07)
+    lperm_dif_renal <- log(3.4e-07)
     label("Passive diffusion clearance per unit membrane surface area in renal cells (L/h/m^2)")                  # Table 1 P_d, median 3.4e-07
     lps_dif_ent_be <- log(5.88)
     label("Passive diffusion clearance across the enterocyte basolateral membrane (L/h)")                         # Table 1 PS_difentBE, median 5.88
@@ -456,7 +457,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     cl_renal_pgp <- exp(lcl_renal_pgp)
     ktr_bile <- exp(lktr_bile)
     lr_renal <- exp(llr_renal)
-    p_d <- exp(lp_d)
+    perm_dif_renal <- exp(lperm_dif_renal)
     ps_dif_ent_be <- exp(lps_dif_ent_be)
     sfkp <- exp(lsfkp)
     pc_adipose <- exp(lpc_adipose)
@@ -494,18 +495,18 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    negligible, which is the paper's finding that apixaban
     #    undergoes neither tubular secretion nor reabsorption and that
     #    CL_renal is simply fu_b * GFR (Discussion; Table S1A).
-    ps_dif_pro_ce_ve <- p_d * sa_v_pt                     # Data S1 PSdifproCEtoVE
-    ps_dif_pro_ve_ce <- p_d * sa_v_pt                     # Data S1 PSdifproVEtoCE
-    ps_dif_pro_ce_pt <- p_d * sa_urine_pt * lr_renal          # Data S1 PSdifproCEtoPT
-    ps_dif_pro_pt_ce <- p_d * sa_urine_pt * lr_renal          # Data S1 PSdifproPTtoCE
-    ps_dif_dis_ce_ve <- p_d * sa_v_dt                     # Data S1 PSdifdisCEtoVE
-    ps_dif_dis_ve_ce <- p_d * sa_v_dt                     # Data S1 PSdifdisVEtoCE
-    ps_dif_dis_ce_dt <- p_d * sa_urine_dt                     # Data S1 PSdifdisCEtoDT
-    ps_dif_dis_dt_ce <- p_d * sa_urine_dt                     # Data S1 PSdifdisDTtoCE
-    ps_dif_col_ce_ve <- p_d * sa_v_cd                     # Data S1 PSdifcolCEtoVE
-    ps_dif_col_ve_ce <- p_d * sa_v_cd                     # Data S1 PSdifcolVEtoCE
-    ps_dif_col_ce_cd <- p_d * sa_urine_cd                     # Data S1 PSdifcolCEtoCD
-    ps_dif_col_cd_ce <- p_d * sa_urine_cd                     # Data S1 PSdifcolCDtoCE
+    ps_dif_pro_ce_ve <- perm_dif_renal * sa_v_pt                     # Data S1 PSdifproCEtoVE
+    ps_dif_pro_ve_ce <- perm_dif_renal * sa_v_pt                     # Data S1 PSdifproVEtoCE
+    ps_dif_pro_ce_pt <- perm_dif_renal * sa_urine_pt * lr_renal          # Data S1 PSdifproCEtoPT
+    ps_dif_pro_pt_ce <- perm_dif_renal * sa_urine_pt * lr_renal          # Data S1 PSdifproPTtoCE
+    ps_dif_dis_ce_ve <- perm_dif_renal * sa_v_dt                     # Data S1 PSdifdisCEtoVE
+    ps_dif_dis_ve_ce <- perm_dif_renal * sa_v_dt                     # Data S1 PSdifdisVEtoCE
+    ps_dif_dis_ce_dt <- perm_dif_renal * sa_urine_dt                     # Data S1 PSdifdisCEtoDT
+    ps_dif_dis_dt_ce <- perm_dif_renal * sa_urine_dt                     # Data S1 PSdifdisDTtoCE
+    ps_dif_col_ce_ve <- perm_dif_renal * sa_v_cd                     # Data S1 PSdifcolCEtoVE
+    ps_dif_col_ve_ce <- perm_dif_renal * sa_v_cd                     # Data S1 PSdifcolVEtoCE
+    ps_dif_col_ce_cd <- perm_dif_renal * sa_urine_cd                     # Data S1 PSdifcolCEtoCD
+    ps_dif_col_cd_ce <- perm_dif_renal * sa_urine_cd                     # Data S1 PSdifcolCDtoCE
 
     #    Renal plasma flows between nephron segments.
     q_renal_gl_pt <- q_renal - q_gfr                                          # Data S1 QrGLtoPT

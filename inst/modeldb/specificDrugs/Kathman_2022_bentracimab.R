@@ -75,8 +75,6 @@ Kathman_2022_bentracimab <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lkd2")
-
   compartmentData <- list(
     depot = list(analyte = "ticagrelor", units = "nmol", specimen = "administration site", verified = TRUE),
     transit1 = list(analyte = "ticagrelor", units = "nmol", specimen = "administration site", verified = TRUE),
@@ -146,7 +144,7 @@ Kathman_2022_bentracimab <- function() {
     lk1 <- -5.56; label("Second-order association rate constant of PB2452 with TICA, Kon (1/(nmol/L)/h)") # Kathman 2022 Table 3, Kon = EXP(THETA2), THETA2 = -5.56
     lk1_tam <- -3.74; label("Second-order association rate constant of PB2452 with TAM, Kon2 (1/(nmol/L)/h)") # Kathman 2022 Table 3, Kon2 = EXP(THETA5), THETA5 = -3.74
     lkd <- fixed(-4); label("Equilibrium dissociation constant Kd setting the plasma-complex off-rate Koff = Kon * Kd (nmol/L)") # Kathman 2022 Table 3, Kd = EXP(-4), 'Fixed in model' (from the preclinical model, reference 11)
-    lkd2 <- 2.04; label("Dissociation constant Kd2 setting the release rate from the delayed complex pools Koff2 = Kon * Kd2 (nmol/L)") # Kathman 2022 Table 3, Kd2 = EXP(THETA3), THETA3 = 2.04
+    lkd_complex_delayed <- 2.04; label("Dissociation constant Kd2 setting the release rate from the delayed complex pools Koff2 = Kon * Kd2 (nmol/L)") # Kathman 2022 Table 3, Kd2 = EXP(THETA3), THETA3 = 2.04
     lktr <- -1.22; label("Transfer rate constant of the plasma complexes into the delayed complex pools at WT = 77.5 kg, Ktr (1/h)") # Kathman 2022 Table 3, Ktr = EXP(THETA4 + THETA13*(LOG(WT)-4.35)), THETA4 = -1.22
     cov_wt_ktr <- 1.46; label("Power exponent of body weight on Ktr (unitless)") # Kathman 2022 Table 3, THETA13 = 1.46
 
@@ -168,7 +166,7 @@ Kathman_2022_bentracimab <- function() {
     # estimated etas are encoded as uncorrelated.
     etalec50 ~ 0.054289 # Kathman 2022 Table 3, EC50 IIV 23.3% -> 0.233^2 (ETA1)
     etalk1 ~ 0.190096 # Kathman 2022 Table 3, Kon IIV 43.6% -> 0.436^2 (ETA2)
-    etalkd2 ~ 0.067081 # Kathman 2022 Table 3, Kd2 IIV 25.9% -> 0.259^2 (ETA3)
+    etalkd_complex_delayed ~ 0.067081 # Kathman 2022 Table 3, Kd2 IIV 25.9% -> 0.259^2 (ETA3)
     etalktr ~ 0.0625 # Kathman 2022 Table 3, Ktr IIV 25.0% -> 0.250^2 (ETA4)
     etalk1_tam ~ 0.092416 # Kathman 2022 Table 3, Kon2 IIV 30.4% -> 0.304^2 (ETA5)
     etalemax_fm ~ 0.055696 # Kathman 2022 Table 3, Emaxf IIV 23.6% -> 0.236^2 (ETA6)
@@ -220,12 +218,12 @@ Kathman_2022_bentracimab <- function() {
     k1 <- exp(lk1 + etalk1)
     k1_tam <- exp(lk1_tam + etalk1_tam)
     kd <- exp(lkd)
-    kd2 <- exp(lkd2 + etalkd2)
+    kd_complex_delayed <- exp(lkd_complex_delayed + etalkd_complex_delayed)
     ktr <- exp(lktr + cov_wt_ktr * (log(WT) - 4.35) + etalktr)
     # Both off-rates use the TICA association constant Kon, including the TAM
     # complexes (Supplementary Material S1: koff = kon*Kd, koff2 = kon*Kd2).
     k2 <- k1 * kd
-    k2_rec <- k1 * kd2
+    k2_rec <- k1 * kd_complex_delayed
 
     # PD
     ec50 <- exp(lec50 + etalec50)

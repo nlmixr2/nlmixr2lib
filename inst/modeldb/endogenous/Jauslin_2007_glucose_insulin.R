@@ -41,15 +41,10 @@ Jauslin_2007_glucose_insulin <- function() {
   )
   paper_specific_parameters <- c(
     "labsg50",
-    "lbiog",
-    "lclg",
-    "lcli",
     "lgscale",
-    "liprg",
+    "lpow_glucose_insulin_secretion",
     "liscale",
-    "lvg",
-    "lvi",
-    "rese"
+    "sf_ruv_early_ivgtt"
   )
 
   compartmentData <- list(
@@ -156,24 +151,24 @@ Jauslin_2007_glucose_insulin <- function() {
     # values. CLGI-IV typical value is fixed from Silber, but its IIV and the
     # CLGI-IV / CLGI-PO correlation are estimated (sidecar q3).
     # =====================================================================
-    lvg <- fixed(log(9.33)); label("Central glucose volume of distribution VG (L)") # Table I 'VG, L' 9.33 (fixed, Silber)
+    lvc_glucose <- fixed(log(9.33)); label("Central glucose volume of distribution VG (L)") # Table I 'VG, L' 9.33 (fixed, Silber)
     lvp_glucose <- fixed(log(8.56)); label("Peripheral glucose volume of distribution VP (L)") # Table I 'VP, L' 8.56 (fixed, Silber)
-    lclg <- fixed(log(0.0287)); label("Insulin-independent glucose clearance CLG (L/min)") # Table I 'CLG, L/min' 0.0287 (fixed, Silber patient value)
+    lcl_glucose_insulin_independent <- fixed(log(0.0287)); label("Insulin-independent glucose clearance CLG (L/min)") # Table I 'CLG, L/min' 0.0287 (fixed, Silber patient value)
     lclgi_iv <- fixed(log(0.00297)); label("Insulin-dependent glucose clearance, IVGTT CLGI-IV (L/min/(mU/L))") # Table I 'CLGI-IV' 0.00297 (typical fixed, Silber; IIV estimated)
     lclgi_po <- log(0.0059); label("Insulin-dependent glucose clearance, OGTT CLGI-PO (L/min/(mU/L))") # Table I 'CLGI-PO' 0.0059 (estimated)
     lq_glucose <- fixed(log(0.442)); label("Glucose intercompartmental clearance Q (L/min)") # Table I 'Q, L/min' 0.442 (fixed, Silber)
     lkge <- fixed(log(0.0289)); label("Effect-delay rate constant, glucose on insulin secretion kGE (1/min)") # Table I 'kGE, /min' 0.0289 (= Silber kGE2, fixed)
     lgscale <- fixed(log(0.891)); label("Scaling factor for the patient baseline glucose GScale (unitless)") # Table I 'GScale' 0.891 (fixed, Silber)
-    lbiog <- log(0.811); label("Oral glucose bioavailability BIOG (fraction)") # Table I 'BIOG' 0.811 (estimated)
+    lfdepot_glucose <- log(0.811); label("Oral glucose bioavailability BIOG (fraction)") # Table I 'BIOG' 0.811 (estimated)
     lmtt <- log(34.9); label("Mean transit time of glucose absorption MTT (min)") # Table I 'MTT, min' 34.9 (estimated)
     lntr <- log(1.27); label("Number of glucose transit compartments n (unitless)") # Table I 'n' 1.27 (estimated)
     lemax <- log(1.47); label("Maximal incretin effect of the glucose absorption rate on insulin secretion Emax (unitless)") # Table I 'Emax' 1.47 (estimated)
     labsg50 <- log(14.8); label("Glucose absorption rate producing 50 percent of Emax, ABSG50 ((mg/dL)*L/min)") # Table I 'ABSG50' 14.8 in (mg/dL)*L/min (= 148 mg/min); sidecar q2
 
-    lvi <- fixed(log(6.09)); label("Insulin volume of distribution VI (L)") # Table I 'VI, L' 6.09 (fixed, Silber)
-    lcli <- fixed(log(1.22)); label("Insulin clearance CLI (L/min)") # Table I 'CLI, L/min' 1.22 (fixed, Silber)
+    lvc_insulin <- fixed(log(6.09)); label("Insulin volume of distribution VI (L)") # Table I 'VI, L' 6.09 (fixed, Silber)
+    lcl_insulin <- fixed(log(1.22)); label("Insulin clearance CLI (L/min)") # Table I 'CLI, L/min' 1.22 (fixed, Silber)
     lke0_insulin <- fixed(log(0.0213)); label("Effect-delay rate constant, insulin on glucose elimination kIE (1/min)") # Table I 'kIE, /min' 0.0213 (fixed, Silber)
-    liprg <- fixed(log(1.42)); label("Power of the glucose effect on insulin secretion IPRG (unitless)") # Table I 'IPRG' 1.42 (fixed, Silber)
+    lpow_glucose_insulin_secretion <- fixed(log(1.42)); label("Power of the glucose effect on insulin secretion IPRG (unitless)") # Table I 'IPRG' 1.42 (fixed, Silber)
     liscale <- fixed(log(0.93)); label("Scaling factor for the patient baseline insulin IScale (unitless)") # Table I 'IScale' 0.93 (fixed, Silber)
 
     # =====================================================================
@@ -184,7 +179,7 @@ Jauslin_2007_glucose_insulin <- function() {
     # CorrQ-VI = -0.35); CLGI-IV / CLGI-PO are an estimated 2x2 block
     # (CorrCLGI-IV-CLGI-PO = 0.77, sidecar q3). covariance = r * SD1 * SD2.
     # =====================================================================
-    etalvg + etalq_glucose + etalvi ~ fixed(c(
+    etalvc_glucose + etalq_glucose + etalvc_insulin ~ fixed(c(
       0.09,
       -0.19125, 0.7225,
       0.08733, -0.121975, 0.1681
@@ -194,11 +189,11 @@ Jauslin_2007_glucose_insulin <- function() {
       0.170016, 0.2116
     ) # Table I CLGI-IV (48%), CLGI-PO (46%) IIV with CorrCLGI-IV-CLGI-PO = 0.77 (estimated)
     etalvp_glucose ~ fixed(0.09) # Table I VP IIV 30% -> 0.30^2 (Silber value)
-    etalclg ~ fixed(0.3481) # Table I CLG IIV 59% -> 0.59^2 (Silber value)
+    etalcl_glucose_insulin_independent ~ fixed(0.3481) # Table I CLG IIV 59% -> 0.59^2 (Silber value)
     etalkge ~ fixed(0.7225) # Table I kGE IIV 85% -> 0.85^2 (Silber value)
-    etalcli ~ fixed(0.0841) # Table I CLI IIV 29% -> 0.29^2 (Silber value)
+    etalcl_insulin ~ fixed(0.0841) # Table I CLI IIV 29% -> 0.29^2 (Silber value)
     etalke0_insulin ~ fixed(0.3364) # Table I kIE IIV 58% -> 0.58^2 (Silber value)
-    etaliprg ~ fixed(0.1225) # Table I IPRG IIV 35% -> 0.35^2 (Silber value)
+    etalpow_glucose_insulin_secretion ~ fixed(0.1225) # Table I IPRG IIV 35% -> 0.35^2 (Silber value)
     etalmtt ~ 0.0121 # Table I MTT IIV 11% -> 0.11^2 (estimated)
     etalemax ~ 0.3025 # Table I Emax IIV 55% -> 0.55^2 (estimated)
     etalabsg50 ~ 1.2996 # Table I ABSG50 IIV 114% -> 1.14^2 (estimated)
@@ -218,7 +213,7 @@ Jauslin_2007_glucose_insulin <- function() {
     expSd_Gc_oral <- 0.0732; label("Log-scale residual SD on total glucose, OGTT (unitless)") # Table I 'RESG-PO, %' 7.32
     expSd_Hc <- 0.0512; label("Log-scale residual SD on labelled (hot) glucose, IVGTT (unitless)") # Table I 'RESH, %' 5.12
     expSd_Ic <- 0.252; label("Log-scale residual SD on insulin (unitless)") # Table I 'RESI, %' 25.2
-    rese <- 3.31; label("Residual multiplier for <2 min early IVGTT samples RESE (unitless)") # Table I 'RESE' 3.31
+    sf_ruv_early_ivgtt <- 3.31; label("Residual multiplier for <2 min early IVGTT samples RESE (unitless)") # Table I 'RESE' 3.31
   })
 
   model({
@@ -227,23 +222,23 @@ Jauslin_2007_glucose_insulin <- function() {
     iov_vpg <- oc1 * etaiov_vpg
 
     # Individual parameters (log-normal; mu-reference form).
-    vg <- exp(lvg + etalvg)
+    vc_glucose <- exp(lvc_glucose + etalvc_glucose)
     vp_glucose <- exp(lvp_glucose + etalvp_glucose + iov_vpg)
-    clg <- exp(lclg + etalclg)
+    cl_glucose_insulin_independent <- exp(lcl_glucose_insulin_independent + etalcl_glucose_insulin_independent)
     clgi_iv <- exp(lclgi_iv + etalclgi_iv)
     clgi_po <- exp(lclgi_po + etalclgi_po)
     q_glucose <- exp(lq_glucose + etalq_glucose)
     kge <- exp(lkge + etalkge)
     gscale <- exp(lgscale)
-    biog <- exp(lbiog)
+    fdepot_glucose <- exp(lfdepot_glucose)
     mtt <- exp(lmtt + etalmtt)
     ntr <- exp(lntr)
     emax <- exp(lemax + etalemax)
     absg50 <- exp(labsg50 + etalabsg50)
-    vi <- exp(lvi + etalvi)
-    cli <- exp(lcli + etalcli)
+    vc_insulin <- exp(lvc_insulin + etalvc_insulin)
+    cl_insulin <- exp(lcl_insulin + etalcl_insulin)
     ke0_insulin <- exp(lke0_insulin + etalke0_insulin)
-    iprg <- exp(liprg + etaliprg)
+    pow_glucose_insulin_secretion <- exp(lpow_glucose_insulin_secretion + etalpow_glucose_insulin_secretion)
     iscale <- exp(liscale)
 
     # Route-dependent insulin-dependent glucose clearance (ROUTE_ORAL = 1
@@ -270,19 +265,19 @@ Jauslin_2007_glucose_insulin <- function() {
     kca <- ntr / mtt
     tad_g <- tad(glucose_depot)
     dose_g <- podo(glucose_depot)
-    absg <- kca * exp(log(dose_g * biog + 1e-30) + ntr * log(kca * tad_g + 1e-10) - kca * tad_g - lgamma(ntr + 1))
+    absg <- kca * exp(log(dose_g * fdepot_glucose + 1e-30) + ntr * log(kca * tad_g + 1e-10) - kca * tad_g - lgamma(ntr + 1))
     absg_c <- ROUTE_ORAL * absg / 10
 
     # Constant endogenous glucose production at the fasting steady state
     # (Jauslin 2007 Eq 5), route-matched so each provocation starts at
     # steady state; and baseline insulin secretion (Silber 2007 Eq 14).
-    gprod0 <- gss * (clg + clgi * iss)
-    isec0 <- iss * cli
+    gprod0 <- gss * (cl_glucose_insulin_independent + clgi * iss)
+    isec0 <- iss * cl_insulin
 
     # Insulin secretion (Jauslin 2007 Eqs 6-7): baseline rate x the
     # effect-delayed glucose power control GCM = (GE/GSS)^IPRG (Silber 2007
     # Eq 15) x the Emax incretin effect of the glucose absorption rate.
-    gcm <- (glucose_effect / gss)^iprg
+    gcm <- (glucose_effect / gss)^pow_glucose_insulin_secretion
     iabsg <- 1 + emax * absg_c / (absg_c + absg50)
     isec <- isec0 * gcm * iabsg
 
@@ -291,28 +286,28 @@ Jauslin_2007_glucose_insulin <- function() {
     # insulin-dependent / intercompartmental elimination.
     d/dt(glucose_depot) <- 0
     d/dt(glucose) <- absg_c + gprod0 + (q_glucose / vp_glucose) * glucose_peripheral -
-      (clg / vg + clgi / vg * insulin_effect + q_glucose / vg) * glucose
-    d/dt(glucose_peripheral) <- (q_glucose / vg) * glucose - (q_glucose / vp_glucose) * glucose_peripheral
+      (cl_glucose_insulin_independent / vc_glucose + clgi / vc_glucose * insulin_effect + q_glucose / vc_glucose) * glucose
+    d/dt(glucose_peripheral) <- (q_glucose / vc_glucose) * glucose - (q_glucose / vp_glucose) * glucose_peripheral
 
     # Labelled (hot) tracer glucose (Silber 2007 Eqs 9-10): identical
     # disposition to total glucose but no endogenous production; dosed only
     # in the IVGTT.
     d/dt(glucose_hot) <- (q_glucose / vp_glucose) * glucose_hot_peripheral -
-      (clg / vg + clgi / vg * insulin_effect + q_glucose / vg) * glucose_hot
-    d/dt(glucose_hot_peripheral) <- (q_glucose / vg) * glucose_hot - (q_glucose / vp_glucose) * glucose_hot_peripheral
+      (cl_glucose_insulin_independent / vc_glucose + clgi / vc_glucose * insulin_effect + q_glucose / vc_glucose) * glucose_hot
+    d/dt(glucose_hot_peripheral) <- (q_glucose / vc_glucose) * glucose_hot - (q_glucose / vp_glucose) * glucose_hot_peripheral
 
     # Effect compartments and insulin.
-    d/dt(glucose_effect) <- kge * (glucose / vg - glucose_effect)
-    d/dt(insulin) <- isec - (cli / vi) * insulin
-    d/dt(insulin_effect) <- ke0_insulin * (insulin / vi - insulin_effect)
+    d/dt(glucose_effect) <- kge * (glucose / vc_glucose - glucose_effect)
+    d/dt(insulin) <- isec - (cl_insulin / vc_insulin) * insulin
+    d/dt(insulin_effect) <- ke0_insulin * (insulin / vc_insulin - insulin_effect)
 
     # Fasting steady-state initial conditions (scaled baseline).
-    glucose(0) <- gss * vg
+    glucose(0) <- gss * vc_glucose
     glucose_peripheral(0) <- gss * vp_glucose
     glucose_hot(0) <- 0
     glucose_hot_peripheral(0) <- 0
     glucose_effect(0) <- gss
-    insulin(0) <- iss * vi
+    insulin(0) <- iss * vc_insulin
     insulin_effect(0) <- iss
 
     # IVGTT glucose boluses are supplied in mg; the central glucose amount is
@@ -323,13 +318,13 @@ Jauslin_2007_glucose_insulin <- function() {
     f(glucose_hot) <- 0.1
 
     # Observations.
-    Gc <- glucose / vg
-    Hc <- glucose_hot / vg + 1e-6
-    Ic <- insulin / vi
+    Gc <- glucose / vc_glucose
+    Hc <- glucose_hot / vc_glucose + 1e-6
+    Ic <- insulin / vc_insulin
 
     # Residuals: route-switched RESG with the <2 min early-IVGTT RESE
     # multiplier; RESH (hot, with the same early multiplier); RESI.
-    rese_mult <- 1 + (rese - 1) * (t < 2) * (1 - ROUTE_ORAL)
+    rese_mult <- 1 + (sf_ruv_early_ivgtt - 1) * (t < 2) * (1 - ROUTE_ORAL)
     resg <- (expSd_Gc_oral * ROUTE_ORAL + expSd_Gc_iv * (1 - ROUTE_ORAL)) * rese_mult
     resh <- expSd_Hc * rese_mult
     Gc ~ lnorm(resg)

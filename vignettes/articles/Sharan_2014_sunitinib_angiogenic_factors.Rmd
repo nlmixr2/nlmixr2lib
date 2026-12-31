@@ -75,7 +75,7 @@ between-subject variability.
 | Parameter | File (`ini`) | Value | Source |
 |---|---|---|---|
 | k0 / k1 | `ltumor_exp_growth` / `ltumor_lin_growth` | 0.3602 1/day / 94.386 mm^3/day | Table 1 |
-| Wt0 | `lwt0` | 0.1 mm^3 | Table 1 |
+| Wt0 | `lrbase_tumor_volume` | 0.1 mm^3 | Table 1 |
 | k2 / k2_50 / k3 | `lkkill` / `lec50_kill` / `ldamage_transit` | 0.2719 1/day / 1.602 ug/mL / 4.942 1/day | Table 1 |
 | W1 | `lslope_feedback` | 0.4238 | Table 1 |
 | n3 / psi | `lhill_kill` / `pow_growth_switch` | 5 / 20 | Table 1 / Methods |
@@ -84,7 +84,7 @@ between-subject variability.
 
 | Layer | File (`ini`) | Value | Source |
 |---|---|---|---|
-| Mouse ka / ke / V/F | `lka` / `lkel` / `lvf` | 7.58 / 2.11 1/day / 7.49 L/kg | Suppl. Table S2 (rat) |
+| Mouse ka / ke / V/F | `lka` / `lkel` / `lvc` | 7.58 / 2.11 1/day / 7.49 L/kg | Suppl. Table S2 (rat) |
 | Human sunitinib CL/F, Vc/F, Q/F, Vp/F, ka | `lclSun` ... `lkaSun` | 51.8 L/h, 2030 L, 7.22 L/h, 583 L, 0.195 1/h | Houk 2009 (clinical code) |
 | Human SU12662 CLm/F, Vcm/F, Qm/F, Vpm/F, kam | `lclMet` ... `lkaMet` | 29.6 L/h, 3080 L, 23.3 L/h, 289 L, 0.290 1/h | Houk 2009 (clinical code) |
 | Unbound fractions | `fu_sunitinib` / `fu_su12662` | 0.05 / 0.10 | Methods (95% / 90% binding) |

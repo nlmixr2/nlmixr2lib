@@ -390,7 +390,7 @@ Thakre_2025_venetoclax <- function() {
     "laza_prol",
     "fdiff",
     "fnorm",
-    "n_bm",
+    "ncell_mononuclear_bone_marrow",
     "hb_plt",
     "hb_anc",
     "hb_rbc"
@@ -450,7 +450,7 @@ Thakre_2025_venetoclax <- function() {
     pow_feedback_anc <- fixed(0.148); label("Feedback exponent for neutrophils (unitless)") # Methods 'gammaN = 0.148'; control stream 'GAMN = 0.148 ;fixed'
     fdiff <- fixed(0.01); label("Impaired-differentiation factor of MDS stem cells fdiff (unitless)") # control stream 'IMPDIFF = 0.01 ; impaired differentiation of MDS stem cells (fixed)'
     fnorm <- fixed(0.1); label("Initial normal stem cells as a fraction of initial MDS stem cells (unitless)") # control stream 'FNORM = 0.1'; 'A04 = FNORM*A05'
-    n_bm <- fixed(1000); label("Mononuclear cells in the bone marrow (10^9 cells)") # control stream 'A05 = (PERBLA/100)*1E12/1E9 ; ... assuming 10^12 mononuclear cells in BM'
+    ncell_mononuclear_bone_marrow <- fixed(1000); label("Mononuclear cells in the bone marrow (10^9 cells)") # control stream 'A05 = (PERBLA/100)*1E12/1E9 ; ... assuming 10^12 mononuclear cells in BM'
     v_blood <- fixed(5); label("Blood volume (L)") # control stream 'VPB = 5 ;blood volume'
     hb_plt <- fixed(300); label("Healthy reference platelet count HBP (10^9/L)") # control stream 'HBP = 300*VPB'
     hb_anc <- fixed(5.15); label("Healthy reference neutrophil count HBN (10^9/L)") # control stream 'HBN = 5.15*VPB'
@@ -557,7 +557,7 @@ Thakre_2025_venetoclax <- function() {
     ktr_rbc <- 4 / (mtt_rbc / 24 + 1e-6)
 
     # ---- Pre-treatment (diseased) steady state, 10^9 cells ----
-    a0_hsc_mds <- BMBLAST_PCT / 100 * n_bm
+    a0_hsc_mds <- BMBLAST_PCT / 100 * ncell_mononuclear_bone_marrow
     a0_hsc <- fnorm * a0_hsc_mds
     a0_circ_anc <- NEUT * v_blood
     a0_circ_plt <- PLT_BASE * v_blood
@@ -654,7 +654,7 @@ Thakre_2025_venetoclax <- function() {
     d/dt(circ_rbc) <- ktr_rbc * transit3_rbc - kdel_rbc * circ_rbc
 
     # ---- Observations ----
-    bmblast <- 100 * hsc_mds / n_bm # percent blasts in the bone marrow
+    bmblast <- 100 * hsc_mds / ncell_mononuclear_bone_marrow # percent blasts in the bone marrow
     ANC <- circ_anc / v_blood # 10^9 cells/L
     PLT <- circ_plt / v_blood # 10^9 cells/L
     RBC <- circ_rbc / 1000 / v_blood # 10^12 cells/L

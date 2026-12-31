@@ -264,28 +264,28 @@ The paper reports an average efficacy (Eq. 3) of 82% over the 5-day course of
 
 ```{r efficacy}
 eff_run <- function(prf_value) {
-  m <- rxode2::zeroRe(rxode2::ini(ui_nba, lprf = log(prf_value)))
+  m <- rxode2::zeroRe(rxode2::ini(ui_nba, lratio_ic50_invivo_invitro = log(prf_value)))
   ev <- cbind(subject_events(1, seq(0, 4.5, by = 0.5), 300, seq(0, 15, by = 0.005)), cov0)
   rxSolve(m, ev, returnType = "data.frame", hmax = 0.05) |>
     distinct(time, .keep_all = TRUE) |>
-    mutate(prf = factor(prf_value))
+    mutate(ratio_ic50_invivo_invitro = factor(prf_value))
 }
 eff <- bind_rows(eff_run(61), eff_run(1))
 eave <- eff |>
   filter(time <= 5) |>
-  group_by(prf) |>
+  group_by(ratio_ic50_invivo_invitro) |>
   summarise(e_ave = mean(eps), .groups = "drop")
-knitr::kable(eave |> rename("prf" = prf, "Average efficacy over days 0-5" = e_ave), digits = 4)
+knitr::kable(eave |> rename("ratio_ic50_invivo_invitro" = ratio_ic50_invivo_invitro, "Average efficacy over days 0-5" = e_ave), digits = 4)
 
-ggplot(eff, aes(time, eps, colour = prf)) +
+ggplot(eff, aes(time, eps, colour = ratio_ic50_invivo_invitro)) +
   geom_line() +
   labs(
-    x = "Days since treatment start", y = "Drug efficacy", colour = "prf",
+    x = "Days since treatment start", y = "Drug efficacy", colour = "ratio_ic50_invivo_invitro",
     caption = "Replicates Fig. 2e (typical PK, 300 mg twice daily for 5 days)."
   )
 
-e61 <- eave$e_ave[eave$prf == "61"]
-e1 <- eave$e_ave[eave$prf == "1"]
+e61 <- eave$e_ave[eave$ratio_ic50_invivo_invitro == "61"]
+e1 <- eave$e_ave[eave$ratio_ic50_invivo_invitro == "1"]
 stopifnot(
   length(e61) == 1, length(e1) == 1,
   abs(e61 - 0.82) < 0.02,
@@ -385,12 +385,12 @@ the population distribution, so the comparison is qualitative.
 set.seed(20240612)
 n_trial <- 200
 eta_tr <- draw_etas(ui_nba, n_trial)
-eta_tr$etalprf <- 0
+eta_tr$etalratio_ic50_invivo_invitro <- 0
 incub <- rgamma(n_trial, shape = (4.61 / 2.24)^2, scale = 2.24^2 / 4.61)
 t_start <- incub + runif(n_trial, 0, 3)
 
-trial_arm <- function(prf, dosed) {
-  m <- rxode2::zeroRe(rxode2::ini(ui_nba, lprf = log(prf)))
+trial_arm <- function(ratio_ic50_invivo_invitro, dosed) {
+  m <- rxode2::zeroRe(rxode2::ini(ui_nba, lratio_ic50_invivo_invitro = log(ratio_ic50_invivo_invitro)))
   ev <- bind_rows(lapply(seq_len(n_trial), function(i) {
     dose_times <- if (dosed) t_start[i] + seq(0, 4.5, by = 0.5) else numeric(0)
     obs <- t_start[i] + seq(0, 15, by = 0.05)

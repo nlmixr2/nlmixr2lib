@@ -38,8 +38,6 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
   )
   paper_specific_parameters <- c(
     "lk_cll_blood_cll_subpop3",
-    "lslp2",
-    "lslp3",
     "pbtk_base",
     "lnrmbld_tn",
     "lnrmbld_rr",
@@ -216,11 +214,11 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     label("Log ibrutinib-induced death rate constant of CLL cells in lymphoid tissue (1/day)")  # S4 run100 tkdt1 = -1.7320378 -> 0.177 (t1/2 = 3.92 d); Table 1 kd,tiss = 0.177 (95% CI 0.0972-0.322)
 
     # --- ibrutinib effect slopes ---------------------------------------
-    slp1  <- fixed(1)
+    slope_inhibition_ibrutinib  <- fixed(1)
     label("Slope of the ibrutinib inhibitory effect on proliferation (kp) and homing (kh) (unitless)")  # Table 1 'slp1 = 1 FIX'; S4 run100 slp1 = 1
-    lslp2 <- 2.4260423
+    lslope_detachment_fast <- 2.4260423
     label("Log slope of the ibrutinib stimulatory effect on detachment of cll_subpop1 from stroma (unitless)")  # S4 run100 tslp2 = 2.4260423 -> 11.3; Table 1 slp2 = 11.3 (95% CI 7.32-17.5); 1 + 11.3 = 12.3-fold enhancement
-    lslp3 <- -2.3192759
+    lslope_detachment_slow <- -2.3192759
     label("Log slope of the ibrutinib stimulatory effect on detachment of cll_subpop2 from stroma (unitless)")  # S4 run100 tslp3 = -2.3192759 -> 0.0983; Table 1 slp3 = 0.0983 (95% CI 0.0423-0.229); 1 + 0.0983 = 1.1-fold enhancement
 
     # --- subpopulation fractions (logit scale) --------------------------
@@ -294,8 +292,8 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     k_cll_blood_cll_subpop3       <- exp(lk_cll_blood_cll_subpop3 + etalk_cll_blood_cll_subpop3)
     kd_bld   <- exp(lkd_bld + etalkd_bld)
     kd_tiss  <- exp(lkd_tiss + etalkd_tiss)
-    slp2     <- exp(lslp2)
-    slp3     <- exp(lslp3)
+    slope_detachment_fast     <- exp(lslope_detachment_fast)
+    slope_detachment_slow     <- exp(lslope_detachment_slow)
 
     kout_pbtk   <- exp(lkout_pbtk + etalkout_pbtk)
     iauc50_pbtk <- exp(lauc50_pbtk + etalauc50_pbtk)
@@ -334,11 +332,11 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     # equal to kp'; S4 run100 krdt = kp1).
     kdtch <- kgrow
 
-    eff_prol  <- slp1 * pbtk_eff * resist    # inhibition of CLL proliferation
+    eff_prol  <- slope_inhibition_ibrutinib * pbtk_eff * resist    # inhibition of CLL proliferation
     eff_death <- kd_tiss * pbtk_eff * resist # ibrutinib-induced death of cll_subpop3
-    eff_home  <- slp1 * pbtk_eff             # blockade of homing blood -> tissue
-    eff_dtch1 <- slp2 * pbtk_eff             # enhanced detachment of cll_subpop1
-    eff_dtch2 <- slp3 * pbtk_eff             # enhanced detachment of cll_subpop2
+    eff_home  <- slope_inhibition_ibrutinib * pbtk_eff             # blockade of homing blood -> tissue
+    eff_dtch1 <- slope_detachment_fast * pbtk_eff             # enhanced detachment of cll_subpop1
+    eff_dtch2 <- slope_detachment_slow * pbtk_eff             # enhanced detachment of cll_subpop2
 
     # Scaling factors between the SPD (cm^2) and cell-count (10^9 cells)
     # measurement scales (Ibrahim 2023 Results 'PK-SPD-leukocyte model';

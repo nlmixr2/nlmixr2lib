@@ -105,7 +105,7 @@ the packaged `Muhamad_2025_cholecalciferol_pbpk` sibling.
 | `propSd` | 0.0186 | Huang 2026 Table S4 Model 3 |
 | `addSd` | 0.00394 nmol/L | Huang 2026 Table S4 Model 3 |
 | `lka` (Ka) | 0.19 h^-1, fixed | Muhamad 2025 Table S4 |
-| `lmclh` (MCLH) | 0.222, fixed | Muhamad 2025 Table S4 |
+| `lcl_hepatic_repeated_dose` (MCLH) | 0.222, fixed | Muhamad 2025 Table S4 |
 | `lpc_liver` (Kpl) | 1, fixed | Muhamad 2025 Table S4 |
 | `lpc_other` (Kprb) | 0.09, fixed | Muhamad 2025 Table S4 |
 | `lpc_liver_25d3` (Kp25l) | 1, fixed | Muhamad 2025 Table S4 |
@@ -130,7 +130,7 @@ the packaged `Muhamad_2025_cholecalciferol_pbpk` sibling.
 | `q_co`, `q_liver`, `q_other` | blood flows | L/h |
 | `v_venous`, `v_arterial`, `v_liver`, `v_other` | volumes | L |
 | `ka` | absorption rate constant | 1/h |
-| `mclh`, `clmax` | hepatic clearances | L/h (see Errata) |
+| `cl_hepatic_repeated_dose`, `clmax` | hepatic clearances | L/h (see Errata) |
 | `ec50_cl` | half-maximal 25(OH)D3 concentration | nmol/L |
 | `hill`, `fm_25d3`, `kp_*` | shape / partition / fraction | unitless |
 | `endog` | endogenous vitamin D3 input | nmol/h |

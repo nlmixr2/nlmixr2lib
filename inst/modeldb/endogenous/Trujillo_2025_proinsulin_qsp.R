@@ -168,12 +168,11 @@ Trujillo_2025_proinsulin_qsp <- function() {
     "lnormal_ggn",
     "lk_mins",
     "lk_mpro",
-    "ltmg",
     "lbasal_glp",
     "lnormal_vggn",
     "lnormal_bggn",
     "ldefect_bggn",
-    "afx",
+    "f_glucagon_regulation_intact",
     "lk_cpro"
   )
 
@@ -265,7 +264,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
 
     # --- Renal handling ---------------------------------------------------
     lka_tubglu   <- fixed(log(1.13))   ; label("Glomerular filtration of glucose Ka_TubGlu (dL/min)")                  # Table S3 Ka_TubGlu
-    ltmg         <- fixed(log(180))    ; label("Maximum tubular glucose reabsorption TmG (mg/min)")                    # Table S3 TmG
+    lvmax_glucose_reabsorption         <- fixed(log(180))    ; label("Maximum tubular glucose reabsorption TmG (mg/min)")                    # Table S3 TmG
     lkm_ugr      <- fixed(log(100))    ; label("Tubular glucose reabsorption Km Km_UGR (mg)")                          # Table S3 Km_UGR
     lka_uge      <- fixed(log(0.01))   ; label("Urinary glucose excretion rate constant Ka_UGE (1/min)")               # Table S3 Ka_UGE
 
@@ -303,7 +302,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     lkm_ggn      <- fixed(log(0.02))   ; label("Glucose Km for glucagon suppression Km_GGN (dL/mg)")                        # Table S3 Km_GGN
     ldefect_bggn <- fixed(log(4))      ; label("Glucagon dysregulation basal secretion defective_BasalGGN (pmol/min)")      # Table S3 defective_BasalGGN
     lkm_def_bggn <- fixed(log(0.75))   ; label("Km of the glucagon dysregulation term Km_defective_BasalGGN (unitless)")    # Table S3 Km_defective_BasalGGN
-    afx          <- fixed(1)           ; label("Glucagon regulation intactness factor afx; 1 = intact (unitless)")          # Table S3 afx = 1 / 0.8 / 0.9 / 0.8
+    f_glucagon_regulation_intact          <- fixed(1)           ; label("Glucagon regulation intactness factor afx; 1 = intact (unitless)")          # Table S3 afx = 1 / 0.8 / 0.9 / 0.8
 
     # --- Hypothetical proinsulin-to-insulin conversion therapy ------------
     lk_cpro      <- fixed(log(20))     ; label("Proinsulin-to-insulin conversion time constant K_CPro; gated by ON_TREATMENT (min)")  # Table S3 K_CPro; Eq 6; Section 2.6 chose the ~7 pM/min rate this produces
@@ -345,7 +344,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     vmax_ot     <- exp(lvmax_ot)
     km_ot       <- exp(lkm_ot)
     ka_tubglu   <- exp(lka_tubglu)
-    tmg         <- exp(ltmg)
+    vmax_glucose_reabsorption         <- exp(lvmax_glucose_reabsorption)
     km_ugr      <- exp(lkm_ugr)
     ka_uge      <- exp(lka_uge)
     vmax_gsis   <- exp(lvmax_gsis)
@@ -420,7 +419,7 @@ Trujillo_2025_proinsulin_qsp <- function() {
     brain_gluc_uptake <- vmax_brain * conc_glucose / (km_brain + conc_glucose)            # Table S2 BrainGlucoseUptake
     other_gluc_uptake <- vmax_ot * conc_glucose / (km_ot + conc_glucose)                  # Table S2 OtherTissueGlucoseUptake
     filtration    <- ka_tubglu * conc_glucose                                             # Table S2 Filtration
-    reabsorption  <- tmg * tubular_glucose / (km_ugr + tubular_glucose)                   # Table S2 Reabsorption
+    reabsorption  <- vmax_glucose_reabsorption * tubular_glucose / (km_ugr + tubular_glucose)                   # Table S2 Reabsorption
     gluc_pl_to_tub <- filtration - reabsorption                                           # Table S2 GlucosePlasmaToTubular
     tub_gluc_excr <- ka_uge * tubular_glucose                                             # Table S2 TubularGlucoseExcretion
 
@@ -451,8 +450,8 @@ Trujillo_2025_proinsulin_qsp <- function() {
     glp_inact_other <- kd_aglp * glp1                                                     # Table S2 GLPInactivationByGLP
     inactive_glp_cl <- kd_iglp * glp1_inactive                                            # Table S2 InactiveGLPClearance
     glucagon_secr   <- normal_bggn +
-      defect_bggn * (1 - afx) / (km_def_bggn + (1 - afx)) +
-      normal_vggn * afx / ((km_ggn^4) * (conc_glucose^4) + 1)                             # Table S2 PlasmaGlucagonSecretion
+      defect_bggn * (1 - f_glucagon_regulation_intact) / (km_def_bggn + (1 - f_glucagon_regulation_intact)) +
+      normal_vggn * f_glucagon_regulation_intact / ((km_ggn^4) * (conc_glucose^4) + 1)                             # Table S2 PlasmaGlucagonSecretion
     glucagon_clear  <- glucagon / 15                                                      # Table S2 PlasmaGlucagonClearance (15 min time constant hardcoded in the source)
 
     # ===================================================================

@@ -172,7 +172,6 @@ Yang_2026_deha_rat_pbpk <- function() {
     "kk_meha",
     "klg_meha",
     "ksp_meha",
-    "vmic",
     "seffc_adipose",
     "seffc_bone",
     "seffc_brain",
@@ -185,10 +184,10 @@ Yang_2026_deha_rat_pbpk <- function() {
     "seffc_skin",
     "seffc_spleen",
     "radius_intestine",
-    "k_du",
-    "k_je",
-    "k_il",
-    "k_co"
+    "k_duodenum_jejunum",
+    "k_jejunum_ileum",
+    "k_ileum_colon",
+    "k_colon_feces"
   )
 
   ini({
@@ -426,7 +425,7 @@ Yang_2026_deha_rat_pbpk <- function() {
     label("Hematocrit (unitless)") # code 7.2/(10.04+7.2)
     mppgl <- fixed(44.5)
     label("Microsomal protein per gram liver (mg/g)") # code / doi:10.1002/bdd.1959
-    vmic <- fixed(2)
+    v_microsomal_incubation_per_protein <- fixed(2)
     label("Microsomal incubation volume per protein (mL/mg)") # code 1/0.5
 
     # Tissue effective surface-area coefficients (m^2/g tissue); Table S2.
@@ -461,13 +460,13 @@ Yang_2026_deha_rat_pbpk <- function() {
     label("Intestinal radius (cm)") # code / Issa et al. 2003
     kst <- fixed(0.024)
     label("Stomach transit rate constant (1/min)") # Table S1 / code 1.44/60
-    k_du <- fixed(0.041)
+    k_duodenum_jejunum <- fixed(0.041)
     label("Duodenum transit rate constant (1/min)") # Table S1 / code 2.46/60
-    k_je <- fixed(0.0136667)
+    k_jejunum_ileum <- fixed(0.0136667)
     label("Jejunum transit rate constant (1/min)") # Table S1 / code 0.82/60
-    k_il <- fixed(0.0136667)
+    k_ileum_colon <- fixed(0.0136667)
     label("Ileum transit rate constant (1/min)") # Table S1 / code 0.82/60
-    k_co <- fixed(0.0026667)
+    k_colon_feces <- fixed(0.0026667)
     label("Colon transit rate constant (1/min)") # Table S1 / code 0.16/60
 
     # ----------------------------------------------------------------
@@ -625,8 +624,8 @@ Yang_2026_deha_rat_pbpk <- function() {
     ksp_me_t <- kusp_me * fu_spleen_me_c
 
     # Hepatic intrinsic clearance (mL/min) scaled from microsomal stability.
-    clint_mic_de <- kmic_deha * vmic / fu_deha * mppgl * w_liver
-    clint_mic_me <- kmic_meha * vmic / fu_meha * mppgl * w_liver
+    clint_mic_de <- kmic_deha * v_microsomal_incubation_per_protein / fu_deha * mppgl * w_liver
+    clint_mic_me <- kmic_meha * v_microsomal_incubation_per_protein / fu_meha * mppgl * w_liver
 
     # Arterial (sum over arterial-side tissues incl. gut/spleen) and venous
     # (lung) vascular lipase clearances for DEHA (Eqs 6, 8).
@@ -858,11 +857,11 @@ Yang_2026_deha_rat_pbpk <- function() {
     d/dt(lymph_deha) <- xin_lymph_de - xout_lymph_de - xmet_lymph_de
 
     d/dt(gi_stomach) <- -kst * gi_stomach
-    d/dt(gi_duodenum) <- kst * gi_stomach - frac_dis * ka_du * gi_duodenum - k_du * gi_duodenum
-    d/dt(gi_jejunum) <- k_du * gi_duodenum - frac_dis * ka_je * gi_jejunum - k_je * gi_jejunum
-    d/dt(gi_ileum) <- k_je * gi_jejunum - frac_dis * ka_il * gi_ileum - k_il * gi_ileum
-    d/dt(gi_colon) <- k_il * gi_ileum - frac_dis * ka_co * gi_colon - k_co * gi_colon
-    d/dt(gi_feces) <- k_co * gi_colon
+    d/dt(gi_duodenum) <- kst * gi_stomach - frac_dis * ka_du * gi_duodenum - k_duodenum_jejunum * gi_duodenum
+    d/dt(gi_jejunum) <- k_duodenum_jejunum * gi_duodenum - frac_dis * ka_je * gi_jejunum - k_jejunum_ileum * gi_jejunum
+    d/dt(gi_ileum) <- k_jejunum_ileum * gi_jejunum - frac_dis * ka_il * gi_ileum - k_ileum_colon * gi_ileum
+    d/dt(gi_colon) <- k_ileum_colon * gi_ileum - frac_dis * ka_co * gi_colon - k_colon_feces * gi_colon
+    d/dt(gi_feces) <- k_colon_feces * gi_colon
 
     d/dt(art_meha) <- xin_ar_me - xout_ar_me - xmet_ar_me
     d/dt(ven_meha) <- xin_ve_me - xout_ve_me - xmet_ve_me

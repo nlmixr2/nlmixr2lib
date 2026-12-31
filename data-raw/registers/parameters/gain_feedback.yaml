@@ -27,5 +27,21 @@ former_names:
   now: gain_feedback_self_renewal_granuloid
   models: 1
   step: greek-letters
+- name: gam
+  now: gain_feedback_villus
+  models: 10
+  step: short-names
+- name: lfb0
+  now: lgain_feedback_map
+  models: 22
+  step: short-names
+- name: llam0
+  now: lgain_feedback_resistance
+  models: 1
+  step: short-names
+- name: lstdm
+  now: lgain_feedback_synthesis
+  models: 1
+  step: short-names
 gloss: canonical gain of a linear feedback
 section: Paper-named mechanistic parameters

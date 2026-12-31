@@ -76,7 +76,7 @@ DeVito_2026_synb1618_qsp <- function() {
     "ci_max",
     "j_uptake_ap_max",
     "j_uptake_bl_max",
-    "k_ct",
+    "k_colon_transit",
     "k_gastric_emptying",
     "vol_co1",
     "vol_co2",
@@ -160,7 +160,7 @@ DeVito_2026_synb1618_qsp <- function() {
     # ---- Gastrointestinal transit rate constants (DeVito 2026 Table 1) ----
     k_gastric_emptying <- fixed(0.984); label("Gastric emptying rate constant, Ke (1/h)") # Table 1, row Ke = 0.984 h^-1 (ref 79)
     k_small_intestine_transit <- fixed(2.069); label("Small intestinal transit rate constant, Kt (1/h)") # Table 1, row Kt = 2.069 h^-1 (ref 33)
-    k_ct <- fixed(0.086); label("Colonic transit rate constant, Kct = 3 / 35 h (1/h)") # Table 1, row Kct = 0.086 h^-1 (ref 64)
+    k_colon_transit <- fixed(0.086); label("Colonic transit rate constant, Kct = 3 / 35 h (1/h)") # Table 1, row Kct = 0.086 h^-1 (ref 64)
 
     # ---- Phe, TCA, and SYNB1618 PAL parameters (DeVito 2026 Table 4) ------
     ka_phe_si <- fixed(2.88); label("Phenylalanine absorption rate constant in small intestine, ka,Phe (1/h)") # Table 4, row ka,Phe = 2.88 h^-1 (ref 42, Mays & Nair 2021)
@@ -285,21 +285,21 @@ DeVito_2026_synb1618_qsp <- function() {
     # ---- Colon compartments 1-3 (Table 5, Eq. 30) -------------------------
     phe_co1_uM <- max(phe_co1, 0) / vol_co1
     f_co1 <- vmax_pal * max(probiotic_co1, 0) * phe_co1_uM / (km_pal + phe_co1_uM)
-    d/dt(phe_co1) <- k_small_intestine_transit * phe_si7 - k_ct * phe_co1 - f_co1
-    d/dt(tca_co1) <- k_small_intestine_transit * tca_si7 + f_co1 - (k_ct + ka_tca_co) * tca_co1
-    d/dt(probiotic_co1) <- k_small_intestine_transit * probiotic_si7 - k_ct * probiotic_co1
+    d/dt(phe_co1) <- k_small_intestine_transit * phe_si7 - k_colon_transit * phe_co1 - f_co1
+    d/dt(tca_co1) <- k_small_intestine_transit * tca_si7 + f_co1 - (k_colon_transit + ka_tca_co) * tca_co1
+    d/dt(probiotic_co1) <- k_small_intestine_transit * probiotic_si7 - k_colon_transit * probiotic_co1
 
     phe_co2_uM <- max(phe_co2, 0) / vol_co2
     f_co2 <- vmax_pal * max(probiotic_co2, 0) * phe_co2_uM / (km_pal + phe_co2_uM)
-    d/dt(phe_co2) <- k_ct * (phe_co1 - phe_co2) - f_co2
-    d/dt(tca_co2) <- k_ct * (tca_co1 - tca_co2) + f_co2 - ka_tca_co * tca_co2
-    d/dt(probiotic_co2) <- k_ct * (probiotic_co1 - probiotic_co2)
+    d/dt(phe_co2) <- k_colon_transit * (phe_co1 - phe_co2) - f_co2
+    d/dt(tca_co2) <- k_colon_transit * (tca_co1 - tca_co2) + f_co2 - ka_tca_co * tca_co2
+    d/dt(probiotic_co2) <- k_colon_transit * (probiotic_co1 - probiotic_co2)
 
     phe_co3_uM <- max(phe_co3, 0) / vol_co3
     f_co3 <- vmax_pal * max(probiotic_co3, 0) * phe_co3_uM / (km_pal + phe_co3_uM)
-    d/dt(phe_co3) <- k_ct * (phe_co2 - phe_co3) - f_co3
-    d/dt(tca_co3) <- k_ct * (tca_co2 - tca_co3) + f_co3 - ka_tca_co * tca_co3
-    d/dt(probiotic_co3) <- k_ct * (probiotic_co2 - probiotic_co3)
+    d/dt(phe_co3) <- k_colon_transit * (phe_co2 - phe_co3) - f_co3
+    d/dt(tca_co3) <- k_colon_transit * (tca_co2 - tca_co3) + f_co3 - ka_tca_co * tca_co3
+    d/dt(probiotic_co3) <- k_colon_transit * (probiotic_co2 - probiotic_co3)
 
     # ---- Cumulative urinary hippuric acid (Table 5) -----------------------
     d/dt(ha_urine) <- ka_tca_si * (tca_si1 + tca_si2 + tca_si3 + tca_si4 + tca_si5 + tca_si6 + tca_si7) +

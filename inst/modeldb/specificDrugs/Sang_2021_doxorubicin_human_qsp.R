@@ -120,7 +120,7 @@ Sang_2021_doxorubicin_human_qsp <- function() {
     lkout_tpr <- fixed(log(0.875)); label("Dissipation rate constant of TPR, kout_TPR (1/h)") # Table 1 human 0.875 (= 3.58 * 0.2445)
 
     # Parameters kept constant across species
-    lfb0 <- fixed(log(0.0029)); label("MAP feedback constant at the reference MAP, FB_MAP_0 (1/mmHg)") # Table 1 FB_MAP_0 human 2.9e-3 ('Constant across species')
+    lgain_feedback_map <- fixed(log(0.0029)); label("MAP feedback constant at the reference MAP, FB_MAP_0 (1/mmHg)") # Table 1 FB_MAP_0 human 2.9e-3 ('Constant across species')
     cov_mean_arterial_pressure_bl_fb <- fixed(-1.98); label("Power exponent of baseline MAP on the MAP feedback constant (unitless)") # Eq. 8, fixed exponent -1.98 (Snelder 2014)
     lauc50_ep <- fixed(log(1390)); label("Heart AUC at half-maximal bioenergy-production impairment, AUC50_EP (ug*h/mL)") # Table 1 AUC50_EP human 1390 ('Constant across species'; unit printed as mg*h/mL)
     hill_ep <- fixed(3); label("Hill coefficient of the bioenergy-production effect (unitless)") # Results 'bioenergy production (h = 3)'
@@ -152,7 +152,7 @@ Sang_2021_doxorubicin_human_qsp <- function() {
     # which Table 1 does not list among the rescaled parameters.
     sv_bl <- LVEDV_BL - LVESV_BL
     tpr_bl <- MEAN_ARTERIAL_PRESSURE_BL / (HR_BL * sv_bl)
-    fb_map <- exp(lfb0) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^cov_mean_arterial_pressure_bl_fb
+    fb_map <- exp(lgain_feedback_map) * (MEAN_ARTERIAL_PRESSURE_BL / 106.596)^cov_mean_arterial_pressure_bl_fb
 
     kin_sv <- kout_sv * sv_bl / (1 - fb_map * MEAN_ARTERIAL_PRESSURE_BL)
     kin_edv <- kout_edv * (1 - fb_lvesv * LVESV_BL) * LVEDV_BL / (1 + fb_map * MEAN_ARTERIAL_PRESSURE_BL)

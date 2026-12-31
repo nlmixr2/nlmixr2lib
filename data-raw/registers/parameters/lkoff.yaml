@@ -1839,5 +1839,57 @@ former_names:
   now: koff_Ras_GTP_PKP_PhoB
   models: 1
   step: reaction-constants
+- name: Ikd
+  now: koff_darunavir_pr_dimer
+  models: 1
+  step: short-names
+- name: RTkd
+  now: koff_rt_heterodimer
+  models: 1
+  step: short-names
+- name: kmC
+  now: koff_ramiprilat_ace_c_site
+  models: 1
+  step: short-names
+- name: kmN
+  now: koff_ramiprilat_ace_n_site
+  models: 1
+  step: short-names
+- name: kr35
+  now: koff_rcomplex_ras_gdp
+  models: 1
+  step: short-names
+- name: kunb
+  now: koff_labware_colistin
+  models: 1
+  step: short-names
+- name: lkso
+  now: lkoff_plasma_protein
+  models: 1
+  step: short-names
+- name: lkubg
+  now: lkoff_max_fpps
+  models: 2
+  step: short-names
+- name: lkwo
+  now: lkoff_plasma_protein_weak
+  models: 2
+  step: short-names
+- name: p2cl
+  now: koff_il6_il6r
+  models: 1
+  step: short-names
+- name: p2tr
+  now: koff_il6_sil6r
+  models: 1
+  step: short-names
+- name: p4cl
+  now: koff_il6_il6r_gp130
+  models: 1
+  step: short-names
+- name: p4tr
+  now: koff_il6_sil6r_gp130
+  models: 1
+  step: short-names
 gloss: canonical binding dissociation rate constant, log-transformed and bare
 section: Paper-named mechanistic parameters

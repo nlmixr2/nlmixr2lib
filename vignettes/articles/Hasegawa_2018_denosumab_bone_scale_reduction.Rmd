@@ -79,7 +79,7 @@ work in hours with the same values, and one "month" in this article is 720 h.
 | BMD indirect response | Eq 4, R_in = k_out x 100 | Paper Methods; stream `RIN_BMD`, `K_BMD` |
 | Initial conditions | L1 30,082; L2 1.4001; CMX 2.2283e-4; OC 0.0012; TGF 0.2281; ROB 0.0010; FOB 0.0040; SOB 0.0010 | Eqs 13-20; stream `IC1`-`IC8` |
 | Fixed bone rate constants | Table 1 "before estimation" | Table 1; stream `$THETA` |
-| `ld_oc` | 0.0898 /h | Table 1, after estimation (5.4% RSE) |
+| `lkdeath_oc` | 0.0898 /h | Table 1, after estimation (5.4% RSE) |
 | `lr_lumped2` | 0.00337 /h | Table 1, after estimation (9.1% RSE) |
 | `lkss_rankl` | 63.4 ng/mL | Table 1, after estimation (63.7% RSE) |
 | `lkout` (QSP) | 0.000533 /h | Results text (24.6% RSE) |
@@ -104,7 +104,7 @@ Table 1 entries.
 ini_val <- function(ui, nm) ui$iniDf$est[ui$iniDf$name == nm]
 q <- uis$qsp
 tgf0 <- ini_val(q, "tgfb_act0")
-oc0 <- ini_val(q, "oc0")
+rbase_oc <- ini_val(q, "rbase_oc")
 pil0 <- ini_val(q, "rank_rankl0") / 10
 rho3 <- ini_val(q, "frho_tgf_rob") * tgf0
 emax3 <- ini_val(q, "emax_tgf_rob")
@@ -120,7 +120,7 @@ derived <- data.frame(
     rho3, rho3 + emax3, emax3 * tgf0 / (tgf0 - rho3) - tgf0,
     rho1, rho1 + emax1, emax1 * tgf0 / (tgf0 - rho1) - tgf0,
     ((a2 - rho2) * (pil0^g2 / (a2 - 1)) - pil0^g2)^(1 / g2),
-    exp(ini_val(q, "ld_tgf")) * tgf0 / oc0
+    exp(ini_val(q, "ld_tgf")) * tgf0 / rbase_oc
   )
 )
 derived$rel_diff_pct <- round(100 * (derived$packaged / derived$table1 - 1), 2)

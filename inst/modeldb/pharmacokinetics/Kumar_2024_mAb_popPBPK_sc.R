@@ -49,11 +49,7 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "lclup",
-    "lkdeg_subcutaneous",
-    "lfold_uptake_subcutaneous_lymph"
-  )
+  paper_specific_parameters <- c("lclup_norm")
 
   compartmentData <- list(
     vp_heart = list(analyte = "mAb", units = "nmol", specimen = "tissue", verified = FALSE),
@@ -222,7 +218,7 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
 
   ini({
     # --- Re-estimated by Kumar 2024 (Supplementary Table S2; RSE% in comments) ---
-    lclup <- log(0.32)
+    lclup_norm <- log(0.32)
     label("Pinocytosis rate per unit endosomal volume CLup (L/h/L)") # Suppl Table S2, 0.32 (RSE 5.6%)
     lkdeg <- log(26.1)
     label("Endosomal degradation rate of FcRn-unbound mAb kdeg (1/h)") # Suppl Table S2, 26.1 (RSE 11%)
@@ -247,14 +243,14 @@ Kumar_2024_mAb_popPBPK_sc <- function() {
     # --- Inter-antibody variability (Supplementary Table S2) ---
     # omega values are the standard deviations of the log-normal random
     # effects; nlmixr2 takes the VARIANCE, so each is squared here.
-    etalclup ~ 0.5329 # omega_CLup = 73% (RSE 3.2%); 0.73^2
+    etalclup_norm ~ 0.5329 # omega_CLup = 73% (RSE 3.2%); 0.73^2
     etalkdeg ~ 0.2116 # omega_kdeg = 46% (RSE 17.6%); 0.46^2
     etalkdeg_subcutaneous ~ 3.7249 # omega_kSC = 193% (RSE 24.7%); 1.93^2
     etalfold_uptake_subcutaneous_lymph ~ 0.2401 # omega_S_LU = 49% (RSE 21.1%); 0.49^2
   })
 
   model({
-    clup_pv <- exp(lclup + etalclup)
+    clup_pv <- exp(lclup_norm + etalclup_norm)
     kdeg <- exp(lkdeg + etalkdeg)
     kdeg_subcutaneous <- exp(lkdeg_subcutaneous + etalkdeg_subcutaneous)
     s_lu <- exp(lfold_uptake_subcutaneous_lymph + etalfold_uptake_subcutaneous_lymph)

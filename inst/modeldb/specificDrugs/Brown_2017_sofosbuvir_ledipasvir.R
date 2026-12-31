@@ -39,9 +39,6 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     "lec50d1r",
     "lec50d1s",
     "lec50d2s",
-    "lh1r",
-    "lh1s",
-    "lh2s",
     "lklossr1",
     "lklosss",
     "lkturnr1",
@@ -132,9 +129,9 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     label("Log EC50 of LDV for the susceptible population, EC50-D1s (pg/mL)") # Table 2: EC50-D1s 4.147 pg/ml
     lec50d2s <- log(57356)
     label("Log EC50 of SOF for the susceptible population, EC50-D2s (pg/mL)") # Table 2: EC50-D2s 57,356 pg/ml
-    lh1s <- log(0.997)
+    lhill_ldv_susceptible <- log(0.997)
     label("Log Hill coefficient of LDV for the susceptible population, HD1-s (unitless)") # Table 2: HD1-s 0.997
-    lh2s <- log(2.985)
+    lhill_sof_susceptible <- log(2.985)
     label("Log Hill coefficient of SOF for the susceptible population, HD2-s (unitless)") # Table 2: HD2-s 2.985
     alphas <- 0.315
     label("Greco URSA drug-interaction term for the susceptible population, alpha-s (unitless)") # Table 2: alpha-s 0.315 (95% CI -0.15 to 2.4; CI crosses 0 = additive)
@@ -146,7 +143,7 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     label("Log first-order rate of replicon loss, LDV-resistant population, Kloss-R1 (1/day)") # Table 2: Kloss-R1 0.793 /day
     lec50d1r <- log(18.625)
     label("Log EC50 of LDV for the LDV-resistant population, EC50-D1R (pg/mL)") # Table 2: EC50-D1R 18.625 pg/ml (4.5-fold higher than EC50-D1s)
-    lh1r <- log(3.253)
+    lhill_ldv_resistant <- log(3.253)
     label("Log Hill coefficient of LDV for the LDV-resistant population, HD1-R (unitless)") # Table 2: HD1-R 3.253
     alphad1r <- 0.334
     label("Greco URSA drug-interaction term for the LDV-resistant population, alpha-D1r (unitless)") # Table 2: alpha-D1r 0.334 (95% CI -2.6 to 0.63; CI crosses 0 = additive)
@@ -156,7 +153,7 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     label("Maximal replicon level in the logistic carrying function, POPMAX (log10 RLU)") # Table 2: POPMAX 21.446 log10 RLU; model uses 10^popmax_log10 in G
 
     # ---- Simulation initial conditions (Figure 5 scenario; override per arm) ----
-    n0 <- fixed(5e5)
+    rbase_replicon <- fixed(5e5)
     label("Baseline total replicon level at time 0 (RLU)") # Figure 5 caption: baseline replicon level of 500,000 RLU
     fracres0 <- fixed(0.002)
     label("Baseline fraction of replicons that are LDV-resistant at time 0 (unitless)") # Figure 5 caption: 0.2% of the population harbouring RAVs to LDV
@@ -172,12 +169,12 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     klosss <- exp(lklosss)
     ec50d1s <- exp(lec50d1s)
     ec50d2s <- exp(lec50d2s)
-    h1s <- exp(lh1s)
-    h2s <- exp(lh2s)
+    hill_ldv_susceptible <- exp(lhill_ldv_susceptible)
+    hill_sof_susceptible <- exp(lhill_sof_susceptible)
     kturnr1 <- exp(lkturnr1)
     klossr1 <- exp(lklossr1)
     ec50d1r <- exp(lec50d1r)
-    h1r <- exp(lh1r)
+    hill_ldv_resistant <- exp(lhill_ldv_resistant)
 
     # Drug concentrations in pg/mL (LDV already pg/mL; SOF covariate is ng/mL).
     d1 <- CONC_LEDIPASVIR_PGML
@@ -193,12 +190,12 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     c1s <- d1 / ec50d1s
     c2s <- d2 / ec50d2s
     c3s <- alphas * c1s * c2s
-    a1s <- 1 / h1s
-    a2s <- 1 / h2s
-    a3s <- 0.5 / h1s + 0.5 / h2s
+    a1s <- 1 / hill_ldv_susceptible
+    a2s <- 1 / hill_sof_susceptible
+    a3s <- 0.5 / hill_ldv_susceptible + 0.5 / hill_sof_susceptible
     ms <- 1
     if (c1s + c2s + c3s > 0) {
-      ws <- max(h1s * log(c1s + 1e-99), h2s * log(c2s + 1e-99))
+      ws <- max(hill_ldv_susceptible * log(c1s + 1e-99), hill_sof_susceptible * log(c2s + 1e-99))
       es1 <- c1s * exp(-a1s * ws)
       es2 <- c2s * exp(-a2s * ws)
       es3 <- c3s * exp(-a3s * ws)
@@ -240,12 +237,12 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     c1r <- d1 / ec50d1r
     c2r <- d2 / ec50d2s
     c3r <- alphad1r * c1r * c2r
-    a1r <- 1 / h1r
-    a2r <- 1 / h2s
-    a3r <- 0.5 / h1r + 0.5 / h2s
+    a1r <- 1 / hill_ldv_resistant
+    a2r <- 1 / hill_sof_susceptible
+    a3r <- 0.5 / hill_ldv_resistant + 0.5 / hill_sof_susceptible
     mr <- 1
     if (c1r + c2r + c3r > 0) {
-      wr <- max(h1r * log(c1r + 1e-99), h2s * log(c2r + 1e-99))
+      wr <- max(hill_ldv_resistant * log(c1r + 1e-99), hill_sof_susceptible * log(c2r + 1e-99))
       er1 <- c1r * exp(-a1r * wr)
       er2 <- c2r * exp(-a2r * wr)
       er3 <- c3r * exp(-a3r * wr)
@@ -289,8 +286,8 @@ Brown_2017_sofosbuvir_ledipasvir <- function() {
     d/dt(replicon_sus) <- replicon_sus * (kturns * ms * g - klosss)
     d/dt(replicon_res) <- replicon_res * (kturnr1 * mr * g - klossr1)
 
-    replicon_sus(0) <- n0 * (1 - fracres0)
-    replicon_res(0) <- n0 * fracres0
+    replicon_sus(0) <- rbase_replicon * (1 - fracres0)
+    replicon_res(0) <- rbase_replicon * fracres0
 
     # System outputs are log10 RLU. Fig 4A validates the total replicon
     # population and Fig 4B the LDV-resistant subpopulation; the susceptible

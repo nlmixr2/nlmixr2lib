@@ -51,9 +51,9 @@ The same information is available programmatically via the model's
 | `hill` | `fixed(1)` | Table 2 P1NP, "c FIX" (Discussion: c=0.920 caused instability) |
 | `lrbmax` | `log(0.0479)` /mg | Table 2 P1NP, "RBmax" |
 | `lt50_rebound`   | `log(1.13)` weeks | Table 2 P1NP, "T50" |
-| `slp`    | `0.162` ng/mL/week | Table 2 P1NP, "SLP" |
+| `slope_placebo`    | `0.162` ng/mL/week | Table 2 P1NP, "SLP" |
 | `etalkel+etaledk50+etalbl` block | `omega^2` 0.9025, 0.4290, 0.2172; cov per Table 2 q-correlations | Table 2 P1NP, "IIV %CV" and "q" rows |
-| `etaslp` | `0.928^2 = 0.8612` | Table 2 P1NP, "IIV SD [g_SLP] = 0.928" |
+| `etaslope_placebo` | `0.928^2 = 0.8612` | Table 2 P1NP, "IIV SD [g_SLP] = 0.928" |
 | `propSd` | `0.152` | Table 2 P1NP, "Residual variability %CV [e] = 15.2" |
 | `d/dt(depot_kpd) = -kel * depot_kpd` | K-PD effect compartment | Methods, K-PD model equations |
 | `d/dt(effect) = ks * rebound * inhibition - kd * effect` | Biomarker dynamics | Methods, K-PD model + Results rebound equation |

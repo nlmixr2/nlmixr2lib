@@ -22,8 +22,6 @@ Clewe_2015_rifampicin <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkelf", "lkac", "lrac")
-
   compartmentData <- list(
     depot = list(analyte = "Rifampicin", units = "mg", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "Rifampicin", units = "mg", specimen = "administration site", verified = FALSE),
@@ -89,8 +87,8 @@ Clewe_2015_rifampicin <- function() {
     # equilibration half-life, effectively instantaneous; Clewe 2015 Results
     # paragraph 2 'an equilibration half-life of about 1 min').
     # =========================================================================
-    lkelf   <- fixed(log(41.58))        ; label("Plasma-to-ELF effect-compartment rate constant (1/h)")                                      # Clewe 2015 Table 1: kELF = 41.58/h FIX (equivalent to a 1-min equilibration half-life)
-    lkac    <- fixed(log(41.58))        ; label("Plasma-to-AC effect-compartment rate constant (1/h)")                                       # Clewe 2015 Table 1: kAC = 41.58/h FIX (equivalent to a 1-min equilibration half-life)
+    lke0_elf   <- fixed(log(41.58))        ; label("Plasma-to-ELF effect-compartment rate constant (1/h)")                                      # Clewe 2015 Table 1: kELF = 41.58/h FIX (equivalent to a 1-min equilibration half-life)
+    lke0_alveolar_cell    <- fixed(log(41.58))        ; label("Plasma-to-AC effect-compartment rate constant (1/h)")                                       # Clewe 2015 Table 1: kAC = 41.58/h FIX (equivalent to a 1-min equilibration half-life)
 
     # =========================================================================
     # Pseudo-steady-state ELF/plasma and AC/plasma concentration ratios
@@ -102,7 +100,7 @@ Clewe_2015_rifampicin <- function() {
     # is assumed negligible.
     # =========================================================================
     lrelf   <- log(0.26)                ; label("ELF / plasma concentration ratio at pseudo steady-state (unitless)")                       # Clewe 2015 Table 1: R_ELF/plasma = 0.26 (95% CI 0.21-0.31; RSE 4.3%); R_ELF/unbound-plasma = 1.28 after dividing by fu = 0.2
-    lrac    <- log(1.1)                 ; label("AC / plasma concentration ratio at pseudo steady-state (unitless)")                         # Clewe 2015 Table 1: R_AC/plasma = 1.1 (95% CI 0.92-1.35; RSE 6.2%); R_AC/unbound-plasma = 5.5 after dividing by fu = 0.2
+    lkp_alveolar_cell    <- log(1.1)                 ; label("AC / plasma concentration ratio at pseudo steady-state (unitless)")                         # Clewe 2015 Table 1: R_AC/plasma = 1.1 (95% CI 0.92-1.35; RSE 6.2%); R_AC/unbound-plasma = 5.5 after dividing by fu = 0.2
 
     # =========================================================================
     # IIV. Clewe 2015 reports IIV only on CL/F (88.8% CV); no IIV was
@@ -141,10 +139,10 @@ Clewe_2015_rifampicin <- function() {
     kenz  <- exp(lkenz)
     emax  <- exp(lemax)
     ec50  <- exp(lec50)
-    kelf  <- exp(lkelf)
-    kac   <- exp(lkac)
+    ke0_elf  <- exp(lke0_elf)
+    ke0_alveolar_cell   <- exp(lke0_alveolar_cell)
     relf  <- exp(lrelf)
-    rac   <- exp(lrac)
+    kp_alveolar_cell   <- exp(lkp_alveolar_cell)
 
     # --- 3. Transit-compartment rate constant. Savic-Karlsson convention:
     #        ktr = (N + 1) / MTT. With N = 1, ktr = 2 / 0.71 = 2.817/h.
@@ -180,8 +178,8 @@ Clewe_2015_rifampicin <- function() {
     #        The state variables effect1 and effect2 hold the ELF and AC
     #        concentrations directly (mg/L), so the observation outputs
     #        Celf and Cac below are bare aliases.
-    d/dt(effect1) <- kelf * (relf * Cc - effect1)
-    d/dt(effect2) <- kac  * (rac  * Cc - effect2)
+    d/dt(effect1) <- ke0_elf * (relf * Cc - effect1)
+    d/dt(effect2) <- ke0_alveolar_cell  * (kp_alveolar_cell  * Cc - effect2)
 
     # --- 7. Bioavailability (anchor at 1; CL/F and V/F are apparent
     #        F-relative).

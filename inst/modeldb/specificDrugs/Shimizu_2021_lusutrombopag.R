@@ -56,7 +56,7 @@ Shimizu_2021_lusutrombopag <- function() {
   # Cao_2025_ferricCarboxymaltose_rat; the three thrombopoietin states are
   # specific to the Jin & Krzyzanski 2004 TPO binding model.
   paper_specific_compartments <- c("tpo", "tpo_ns", "tpo_complex")
-  paper_specific_parameters <- c("k_tpo_tpo_ns", "knf", "rp0", "lpp", "sps_healthy")
+  paper_specific_parameters <- c("k_tpo_tpo_ns", "k_tpo_ns_tpo", "ln_platelets_per_megakaryocyte", "sps_healthy")
 
   paper_specific_compartment_pattern <- "^(mk|plt)[0-9]+$"
   # The two baseline etas act on a population-selected typical value
@@ -368,14 +368,14 @@ Shimizu_2021_lusutrombopag <- function() {
     # -------------------------------------------------------------------
     kon <- fixed(1.32); label("TPO binding rate to platelet c-Mpl receptor, kon (1/pM/day)") # Table 1 kon = 1.3; deposited code kon = 1.32
     koff <- fixed(60); label("TPO dissociation rate from the receptor, koff (1/day)") # Table 1 koff = 60; deposited code koff = 60
-    knf <- fixed(1.152); label("TPO nonspecific-binding return rate, knf (1/day)") # Table 1 knf = 1.2; deposited code knf = 1.152
+    k_tpo_ns_tpo <- fixed(1.152); label("TPO nonspecific-binding return rate, knf (1/day)") # Table 1 knf = 1.2; deposited code knf = 1.152
     k_tpo_tpo_ns <- fixed(3.12); label("TPO nonspecific-binding rate, kfn (1/day)") # Table 1 kfn = 3.1; deposited code kfn = 3.12
     # kint is named in Text S1 (the TPO-receptor complex internalization rate)
     # but no value is printed in the paper; the deposited healthy script sets
     # kint = 2.4 and the CLD script kint = 2.4 * 0.78 / 1.4 (scaled by TPO0).
     kint <- fixed(2.4); label("TPO-receptor complex internalization rate at healthy TPO0, kint (1/day)") # deposited Healthy/initial_values_constants_for_platelet.m kint = 2.4
     # The deposited CLD script scales Rp,0 by PLT0: mpl = 164 * PLT0 / 20.
-    rp0 <- fixed(164); label("TPO receptor concentration on platelets at healthy PLT0, Rp,0 (pM)") # Table 1 Rp,0 = 164 pM; deposited code mpl = 164
+    rbase_tpo_receptor_healthy <- fixed(164); label("TPO receptor concentration on platelets at healthy PLT0, Rp,0 (pM)") # Table 1 Rp,0 = 164 pM; deposited code mpl = 164
 
     # -------------------------------------------------------------------
     # Baselines (Table 1; 'in house data')
@@ -391,7 +391,7 @@ Shimizu_2021_lusutrombopag <- function() {
     lkout <- fixed(log(1)); label("Cell division / maturation / aging rate constant without TPO effect, kout (1/day)") # Table 1 kout = 1 /day
     # Used for CLD patients only; for healthy subjects PP is derived from the
     # steady state (Text S1: PP = PLT0 / %SPS / (2^26 * 9 / blood volume)).
-    lpp <- fixed(log(2500)); label("Platelets produced per megakaryocyte in CLD patients, PP (count)") # Table 1 PP = 2,500; deposited CLD code PP = 2500
+    ln_platelets_per_megakaryocyte <- fixed(log(2500)); label("Platelets produced per megakaryocyte in CLD patients, PP (count)") # Table 1 PP = 2,500; deposited CLD code PP = 2500
     # Text S1: '%SPS ... (fixed as 1/3 in healthy subjects)'; deposited
     # healthy code spleen = 2/3 is the complementary plasma fraction.
     sps_healthy <- fixed(1 / 3); label("Splenic platelet sequestration fraction in healthy subjects, %SPS (fraction)") # Text S1 %SPS = 1/3; Discussion 33.3%
@@ -403,7 +403,7 @@ Shimizu_2021_lusutrombopag <- function() {
     # -------------------------------------------------------------------
     etalrbase_plt ~ fixed(0.1484) # Methods 'IIV ... set at 40%'; omega^2 = log(1 + 0.4^2)
     etalrbase_tpo ~ fixed(0.1484) # Methods 'IIV ... set at 40%'; omega^2 = log(1 + 0.4^2)
-    etalpp ~ fixed(0.1484) # Methods 'IIV ... set at 40%'; omega^2 = log(1 + 0.4^2)
+    etaln_platelets_per_megakaryocyte ~ fixed(0.1484) # Methods 'IIV ... set at 40%'; omega^2 = log(1 + 0.4^2)
     etalkout ~ fixed(0.1484) # Methods 'IIV ... set at 40%'; omega^2 = log(1 + 0.4^2)
   })
 
@@ -429,7 +429,7 @@ Shimizu_2021_lusutrombopag <- function() {
     # i.e. both scale with the population baseline relative to the healthy
     # typical value (identity for healthy subjects).
     kint_i <- kint * rbase_tpo / exp(lrbase_tpo_healthy)
-    rp0_i <- rp0 * rbase_plt / exp(lrbase_plt_healthy)
+    rp0_i <- rbase_tpo_receptor_healthy * rbase_plt / exp(lrbase_plt_healthy)
 
     # Baseline progenitor division rate relative to kout (Text S2): the TPO
     # Emax term at TPO0. Equals 1 for healthy subjects by construction of
@@ -441,8 +441,8 @@ Shimizu_2021_lusutrombopag <- function() {
     # Healthy: %SPS fixed at 1/3 and PP derived so PLT(0) = PLT0.
     # CLD: PP = 2500 and %SPS derived so PLT(0) = PLT0 (Equation 10).
     pp_healthy <- rbase_plt * blood_volume / ((1 - sps_healthy) * 2^nprolif * nplt_cmt * kout1_0)
-    pp_cld <- exp(lpp + etalpp)
-    pp <- DIS_HEALTHY * pp_healthy + (1 - DIS_HEALTHY) * pp_cld
+    pp_cld <- exp(ln_platelets_per_megakaryocyte + etaln_platelets_per_megakaryocyte)
+    n_platelets_per_megakaryocyte <- DIS_HEALTHY * pp_healthy + (1 - DIS_HEALTHY) * pp_cld
     fplasma_cld <- rbase_plt * blood_volume / (pp_cld * 2^nprolif * nplt_cmt * kout1_0)
     fplasma <- DIS_HEALTHY * (1 - sps_healthy) + (1 - DIS_HEALTHY) * fplasma_cld
     sps <- 1 - fplasma
@@ -479,12 +479,12 @@ Shimizu_2021_lusutrombopag <- function() {
 
     # 5. Thrombopoietin binding model (Text S1 X42-X44). The receptor pool
     # scales with the plasma platelet count relative to its baseline.
-    d/dt(tpo) <- kint_i * (kon * rbase_tpo * rp0_i / (koff + kint_i)) - kon * tpo * rp0_i * (PLT / rbase_plt) + koff * tpo_complex - k_tpo_tpo_ns * tpo + knf * tpo_ns
-    d/dt(tpo_ns) <- k_tpo_tpo_ns * tpo - knf * tpo_ns
+    d/dt(tpo) <- kint_i * (kon * rbase_tpo * rp0_i / (koff + kint_i)) - kon * tpo * rp0_i * (PLT / rbase_plt) + koff * tpo_complex - k_tpo_tpo_ns * tpo + k_tpo_ns_tpo * tpo_ns
+    d/dt(tpo_ns) <- k_tpo_tpo_ns * tpo - k_tpo_ns_tpo * tpo_ns
     d/dt(tpo_complex) <- kon * tpo * rp0_i * (PLT / rbase_plt) - (koff + kint_i) * tpo_complex
 
     tpo(0) <- rbase_tpo
-    tpo_ns(0) <- k_tpo_tpo_ns / knf * rbase_tpo
+    tpo_ns(0) <- k_tpo_tpo_ns / k_tpo_ns_tpo * rbase_tpo
     tpo_complex(0) <- kon * rbase_tpo * rp0_i / (koff + kint_i)
 
     # 6. Megakaryocyte progenitor proliferation (Text S1 X1-X27): each
@@ -527,7 +527,7 @@ Shimizu_2021_lusutrombopag <- function() {
 
     # Platelet life-cycle (Text S1 X33-X41): pp platelets shed per
     # megakaryocyte, then nine one-day aging compartments.
-    d/dt(plt1) <- pp * kout * mk5 - kout * plt1
+    d/dt(plt1) <- n_platelets_per_megakaryocyte * kout * mk5 - kout * plt1
     d/dt(plt2) <- kout * plt1 - kout * plt2
     d/dt(plt3) <- kout * plt2 - kout * plt3
     d/dt(plt4) <- kout * plt3 - kout * plt4
@@ -570,14 +570,14 @@ Shimizu_2021_lusutrombopag <- function() {
     mk3(0) <- 2^nprolif * kout1_0
     mk4(0) <- 2^nprolif * kout1_0
     mk5(0) <- 2^nprolif * kout1_0
-    plt1(0) <- pp * 2^nprolif * kout1_0
-    plt2(0) <- pp * 2^nprolif * kout1_0
-    plt3(0) <- pp * 2^nprolif * kout1_0
-    plt4(0) <- pp * 2^nprolif * kout1_0
-    plt5(0) <- pp * 2^nprolif * kout1_0
-    plt6(0) <- pp * 2^nprolif * kout1_0
-    plt7(0) <- pp * 2^nprolif * kout1_0
-    plt8(0) <- pp * 2^nprolif * kout1_0
-    plt9(0) <- pp * 2^nprolif * kout1_0
+    plt1(0) <- n_platelets_per_megakaryocyte * 2^nprolif * kout1_0
+    plt2(0) <- n_platelets_per_megakaryocyte * 2^nprolif * kout1_0
+    plt3(0) <- n_platelets_per_megakaryocyte * 2^nprolif * kout1_0
+    plt4(0) <- n_platelets_per_megakaryocyte * 2^nprolif * kout1_0
+    plt5(0) <- n_platelets_per_megakaryocyte * 2^nprolif * kout1_0
+    plt6(0) <- n_platelets_per_megakaryocyte * 2^nprolif * kout1_0
+    plt7(0) <- n_platelets_per_megakaryocyte * 2^nprolif * kout1_0
+    plt8(0) <- n_platelets_per_megakaryocyte * 2^nprolif * kout1_0
+    plt9(0) <- n_platelets_per_megakaryocyte * 2^nprolif * kout1_0
   })
 }

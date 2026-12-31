@@ -84,7 +84,7 @@ constants from Supplemental Text section 3.
 |---|---|---|---|---|
 | Drug-intrinsic rate (log) | `lk_inhibition` | log(212.82) | 1/(day*(umol/L)^m) | Suppl. Table 1, ABC, `k_inhibition` = 212.82 |
 | Hill coefficient | `hill` | 0.95 | unitless | Suppl. Table 1, ABC, `m-value` = 0.95 |
-| Susceptible->committed rate | `kHIV` | 8.32 | 1/day | Suppl. Table 1, ABC (nRTI class) = 8.32 |
+| Susceptible->committed rate | `k_xpre_xpost` | 8.32 | 1/day | Suppl. Table 1, ABC (nRTI class) = 8.32 |
 | Susceptible-stage decay | `kdeath_xpre` | 0.3466 | 1/day | Suppl. Table 1, ABC = 0.3466 (2-day half-life) |
 | Inhibited-stage decay | `kdeath_xinhib` | 0.3466 | 1/day | Add. File 3: delta_I = delta_pre |
 | Inhibition-reversal rate | `koff` | 0 | 1/day | Main text: neglected (tight binding) |
@@ -99,13 +99,13 @@ constants from Supplemental Text section 3.
 # Per-drug parameters (Supplemental Table 1)
 
 The viral-cycle rate constants are class-specific: `kdeath_xpre` = 0.3466/day for
-every drug except the fusion inhibitors (8.32/day), and `kHIV` is 8.32/day
+every drug except the fusion inhibitors (8.32/day), and `k_xpre_xpost` is 8.32/day
 (nRTI), 4.16/day (nnRTI), 1.39/day (PI), 8.32/day (FI) or 24.0/day (INI). The
 full table, transcribed from the source:
 
 ```{r drugtab}
 drugs <- tibble::tribble(
-  ~class,  ~drug,            ~IC50,   ~m,    ~kdeath_xpre, ~kHIV,  ~k_inhibition,
+  ~class,  ~drug,            ~IC50,   ~m,    ~kdeath_xpre, ~k_xpre_xpost,  ~k_inhibition,
   "nRTI",  "3TC",            0.0298,  1.15,  0.3466,     8.32,   492.48,
   "nRTI",  "ABC",            0.0344,  0.95,  0.3466,     8.32,   212.82,
   "nRTI",  "AZT",            0.1823,  0.85,  0.3466,     8.32,   36.82,
@@ -144,7 +144,7 @@ knitr::kable(drugs, caption = "Supplemental Table 1 (Sedaghat 2011).")
 # applied concentrations and return funaffected and the derived IC50.
 solve_drug <- function(mod, par, conc, tmax = 300) {
   pars <- c(
-    lk_inhibition = log(par$k_inhibition), hill = par$m, kHIV = par$kHIV,
+    lk_inhibition = log(par$k_inhibition), hill = par$m, k_xpre_xpost = par$k_xpre_xpost,
     kdeath_xpre = par$kdeath_xpre, kdeath_xinhib = par$kdeath_xpre, koff = 0
   )
   do.call(rbind, lapply(conc, function(c0) {
@@ -164,10 +164,10 @@ closed form $1/(1 + k_\mathrm{drug}\,c^{m}/(\delta_\mathrm{pre}+k_\mathrm{HIV}))
 (Eq 5 with $k_{-I}=0$) to numerical precision.
 
 ```{r eq5}
-abc <- list(k_inhibition = 212.82, m = 0.95, kdeath_xpre = 0.3466, kHIV = 8.32)
+abc <- list(k_inhibition = 212.82, m = 0.95, kdeath_xpre = 0.3466, k_xpre_xpost = 8.32)
 grid <- 10^seq(-3, 1, length.out = 25)
 ode <- solve_drug(mod, abc, grid)
-ode$closed_form <- 1 / (1 + abc$k_inhibition * grid^abc$m / (abc$kdeath_xpre + abc$kHIV))
+ode$closed_form <- 1 / (1 + abc$k_inhibition * grid^abc$m / (abc$kdeath_xpre + abc$k_xpre_xpost))
 ode$pct_diff <- 100 * (ode$f_unaffected - ode$closed_form) / ode$closed_form
 cat(sprintf("max |ODE - closed form| = %.2e (relative %.2e%%)\n",
             max(abs(ode$f_unaffected - ode$closed_form)),
@@ -178,7 +178,7 @@ stopifnot(max(abs(ode$pct_diff)) < 0.1)
 # Validation 2 -- derived IC50 reproduces Supplemental Table 1
 
 The closed-form IC50 (Eq 6) computed inside the model, from each drug's
-`k_inhibition`, `m`, `kdeath_xpre` and `kHIV`, must return the published IC50 column.
+`k_inhibition`, `m`, `kdeath_xpre` and `k_xpre_xpost`, must return the published IC50 column.
 The relationship `kdrug = (kdeath_xpre + kHIV) / IC50^m` is the one the authors
 used to populate the `k_inhibition` column, so this is a round-trip check of the
 table's internal consistency and of the model code.
@@ -189,7 +189,7 @@ ic50_check <- drugs %>%
   mutate(
     ic50_model = solve_drug(
       mod,
-      list(k_inhibition = k_inhibition, m = m, kdeath_xpre = kdeath_xpre, kHIV = kHIV),
+      list(k_inhibition = k_inhibition, m = m, kdeath_xpre = kdeath_xpre, k_xpre_xpost = k_xpre_xpost),
       conc = IC50
     )$ic50,
     pct_err = 100 * (ic50_model - IC50) / IC50
@@ -227,12 +227,12 @@ at_ic50 <- drugs %>%
   mutate(
     ic50_model = solve_drug(
       mod,
-      list(k_inhibition = k_inhibition, m = m, kdeath_xpre = kdeath_xpre, kHIV = kHIV),
+      list(k_inhibition = k_inhibition, m = m, kdeath_xpre = kdeath_xpre, k_xpre_xpost = k_xpre_xpost),
       conc = IC50
     )$ic50,
     fun_at_ic50 = solve_drug(
       mod,
-      list(k_inhibition = k_inhibition, m = m, kdeath_xpre = kdeath_xpre, kHIV = kHIV),
+      list(k_inhibition = k_inhibition, m = m, kdeath_xpre = kdeath_xpre, k_xpre_xpost = k_xpre_xpost),
       conc = ic50_model
     )$f_unaffected
   ) %>%
@@ -250,15 +250,15 @@ and shows that halving abacavir's IC50 (to 0.0172 umol/L) improves its activity.
 The curves are plotted log-log as in the paper.
 
 ```{r fig4b, fig.cap = "Replicates Figure 4B of Sedaghat 2011: funaffected vs concentration for nelfinavir and abacavir (two IC50 values)."}
-nfv  <- list(k_inhibition = 44.32,  m = 1.81, kdeath_xpre = 0.3466, kHIV = 1.39)
+nfv  <- list(k_inhibition = 44.32,  m = 1.81, kdeath_xpre = 0.3466, k_xpre_xpost = 1.39)
 # abacavir with IC50 halved: kdrug doubles-ish via kdrug = (dpre+kHIV)/IC50^m.
-abc_half_kdrug <- (abc$kdeath_xpre + abc$kHIV) / (0.0172)^abc$m
+abc_half_kdrug <- (abc$kdeath_xpre + abc$k_xpre_xpost) / (0.0172)^abc$m
 cgrid <- 10^seq(-3, 1, length.out = 60)
 curves <- bind_rows(
   solve_drug(mod, nfv, cgrid) %>% mutate(curve = "nelfinavir (IC50 0.1668)"),
   solve_drug(mod, abc, cgrid) %>% mutate(curve = "abacavir (IC50 0.0344)"),
   solve_drug(mod, list(k_inhibition = abc_half_kdrug, m = abc$m,
-                       kdeath_xpre = abc$kdeath_xpre, kHIV = abc$kHIV), cgrid) %>%
+                       kdeath_xpre = abc$kdeath_xpre, k_xpre_xpost = abc$k_xpre_xpost), cgrid) %>%
     mutate(curve = "abacavir (IC50 0.0172)")
 )
 ggplot(curves, aes(conc, f_unaffected, colour = curve)) +

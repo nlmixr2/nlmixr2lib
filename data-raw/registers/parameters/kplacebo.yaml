@@ -39,5 +39,9 @@ former_names:
   now: lkplacebo
   models: 4
   step: one-meaning
+- name: lkp_f
+  now: lkplacebo_fpg
+  models: 1
+  step: short-names
 gloss: canonical rate constant of an algebraic exponential placebo time course
 section: Paper-named mechanistic parameters

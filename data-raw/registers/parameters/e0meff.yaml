@@ -1,5 +1,4 @@
 names:
-- da
 - e0meff
 - e0rankl
 - ecc_phos_init
@@ -14,7 +13,6 @@ names:
 - intra_po_init
 - j14ocgam
 - j14ocmax
-- k14a
 - koutl
 - lsurv_ocgam
 - moc_ratio_gam
@@ -22,7 +20,6 @@ names:
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
-  da: osteoclast and precursor differentiation rate constant.
   e0meff: RANK-RANKL-complex effect on osteoclast formation at zero complex.
   e0rankl: osteoclast survival factor at zero RANK-ligand occupancy.
   ecc_phos_init: baseline extracellular phosphate amount.
@@ -37,7 +34,6 @@ name_notes:
   intra_po_init: baseline intracellular phosphate amount.
   j14ocgam: Hill exponent of osteoclast effect on bone-to-plasma calcium flux.
   j14ocmax: maximal osteoclast-driven bone-to-plasma calcium flux term.
-  k14a: rate constant for calcium transfer from non-exchangeable to exchangeable bone.
   koutl: first-order elimination rate constant of free RANK ligand.
   lsurv_ocgam: Hill exponent of RANK-ligand occupancy on osteoclast survival.
   moc_ratio_gam: Hill exponent of RANK-RANKL-to-osteoclast ratio on bone calcium release.

@@ -11,7 +11,7 @@ Kaushal_2024_mRNA0184_cyno <- function() {
   )
   vignette <- "Kaushal_2024_mRNA0184"
   paper_specific_compartments <- c("rel2vlk", "rel2vlk_p")
-  paper_specific_parameters <- c("lcl20", "lcl_rel2vlk", "lcl12", "lcl23", "lkprot")
+  paper_specific_parameters <- c("lkprot")
 
   units <- list(
     time = "h",
@@ -85,17 +85,17 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     # plasma-2 (K23) and plasma-2 -> tissue (K32) directions.
     # =====================================================================
     lvc   <- fixed(log(112)); label("V1, Rel2-vlk mRNA volume of distribution in plasma, shared by both plasma compartments (mL)") # Table 1, fixed from a prior estimation run
-    lcl12 <- log(258);        label("CL, plasma-1 -> tissue intercompartmental clearance of Rel2-vlk mRNA (mL/h)")                  # Table 1 tvCL, SE 25.3%
-    lcl20 <- log(42.4);       label("CL2, systemic (tissue) elimination clearance of Rel2-vlk mRNA (mL/h)")                         # Table 1 tvCL2, SE 5.85%
+    lcl_plasma_tissue <- log(258);        label("CL, plasma-1 -> tissue intercompartmental clearance of Rel2-vlk mRNA (mL/h)")                  # Table 1 tvCL, SE 25.3%
+    lcl_tissue <- log(42.4);       label("CL2, systemic (tissue) elimination clearance of Rel2-vlk mRNA (mL/h)")                         # Table 1 tvCL2, SE 5.85%
     lvp   <- log(160);        label("V2, Rel2-vlk mRNA volume of distribution in tissue / target site (mL)")                        # Table 1 tvV2, SE 34.1%
-    lcl23 <- log(9.86);       label("CL3, tissue <-> plasma-2 intercompartmental clearance of Rel2-vlk mRNA, same value both directions (mL/h)") # Table 1 tvCL3, SE 1.22%
+    lcl_tissue_plasma_delayed <- log(9.86);       label("CL3, tissue <-> plasma-2 intercompartmental clearance of Rel2-vlk mRNA, same value both directions (mL/h)") # Table 1 tvCL3, SE 1.22%
 
     # IIV on the mRNA PK parameters (Table 1 eta rows). Phoenix NLME
     # reports the Omega diagonal as VARIANCES on the log scale, which is
     # the scale nlmixr2 expects here; see vignette Assumptions.
-    etalcl12 ~ 0.266   # Table 1 etaCL,  SE 0.106, shrinkage 36.8%
+    etalcl_plasma_tissue ~ 0.266   # Table 1 etaCL,  SE 0.106, shrinkage 36.8%
     etalvp   ~ 1.06    # Table 1 etaV2,  SE 0.253, shrinkage 23.9%
-    etalcl23 ~ 0.171   # Table 1 etaCL3, SE 0.034, shrinkage 16.6%
+    etalcl_tissue_plasma_delayed ~ 0.171   # Table 1 etaCL3, SE 0.034, shrinkage 16.6%
 
     # Proportional residual SD on Rel2-vlk mRNA (Table 1, SE 0.080;
     # eps-shrinkage 12.3%).
@@ -155,10 +155,10 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     # Individual parameters.
     # ------------------------------------------------------------------
     vc    <- exp(lvc)
-    cl12  <- exp(lcl12 + etalcl12)
-    cl20  <- exp(lcl20)
+    cl_plasma_tissue  <- exp(lcl_plasma_tissue + etalcl_plasma_tissue)
+    cl_tissue  <- exp(lcl_tissue)
     vp    <- exp(lvp + etalvp)
-    cl23  <- exp(lcl23 + etalcl23)
+    cl_tissue_plasma_delayed  <- exp(lcl_tissue_plasma_delayed + etalcl_tissue_plasma_delayed)
 
     ke0   <- exp(lke0)
     vcp   <- exp(lvc_prot)
@@ -173,11 +173,11 @@ Kaushal_2024_mRNA0184_cyno <- function() {
     # Both plasma compartments share vc (= V1). State expressions are
     # written inline inside d/dt() on purpose.
     # ------------------------------------------------------------------
-    d/dt(central)     <- -cl12 * (central / vc)
-    d/dt(peripheral1) <-  cl12 * (central / vc) -
-      cl23 * (peripheral1 / vp) + cl23 * (peripheral2 / vc) -
-      cl20 * (peripheral1 / vp)
-    d/dt(peripheral2) <-  cl23 * (peripheral1 / vp) - cl23 * (peripheral2 / vc)
+    d/dt(central)     <- -cl_plasma_tissue * (central / vc)
+    d/dt(peripheral1) <-  cl_plasma_tissue * (central / vc) -
+      cl_tissue_plasma_delayed * (peripheral1 / vp) + cl_tissue_plasma_delayed * (peripheral2 / vc) -
+      cl_tissue * (peripheral1 / vp)
+    d/dt(peripheral2) <-  cl_tissue_plasma_delayed * (peripheral1 / vp) - cl_tissue_plasma_delayed * (peripheral2 / vc)
 
     # ------------------------------------------------------------------
     # Hypothetical effect compartment (carried as a CONCENTRATION, the

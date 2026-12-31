@@ -48,7 +48,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     "pa_fat_coef",
     "pa_brain_coef",
     "pa_slowly_perfused_coef",
-    "kmf"
+    "sf_restrictive_clearance"
   )
 
   compartmentData <- list(
@@ -151,7 +151,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     ka <- fixed(5) ; label("Oral uptake rate constant (1/h)") # Table 1S, KA
     flnode <- fixed(0.086) ; label("Fraction of the oral dose absorbed via lymph, bypassing hepatic first pass (unitless)") # Table 1S, LYMPHSWTCH
     fu_plasma <- fixed(0.1) ; label("Fraction unbound in plasma (unitless)") # Table 1S, FuPLS
-    kmf <- fixed(5) ; label("Empirical free-concentration adjustment factor for restrictive clearance (unitless)") # Table 1S, KMF (fitted)
+    sf_restrictive_clearance <- fixed(5) ; label("Empirical free-concentration adjustment factor for restrictive clearance (unitless)") # Table 1S, KMF (fitted)
 
     # --- Compound-specific hepatic clearance (deltamethrin, adult 25Y) ----
     clint_liver <- fixed(7418.58) ; label("Total hepatic intrinsic clearance, deltamethrin adult; per kg liver (L/h/kg)") # Supplementary 3, DLM total Clint at 25Y (= Table 1S VKM1C DLM)
@@ -184,7 +184,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
 
     # Liver, GI and rapidly-perfused tissues share the liver:plasma partition.
     # Table 1S footnote: scaled PLIV = 0.7524 * exp(log(4.451/0.7524) * exp(-0.1555 * kmf))
-    PLIV <- 0.7524 * exp(log(4.451 / 0.7524) * exp(-0.1555 * kmf))
+    PLIV <- 0.7524 * exp(log(4.451 / 0.7524) * exp(-0.1555 * sf_restrictive_clearance))
     PGI <- PLIV
     PRP <- PLIV
 
@@ -232,7 +232,7 @@ Mallick_2020_pyrethroids_pbpk <- function() {
     # 3. Absorption and metabolism.
     # -------------------------------------------------------------------
     avlbl_dose <- ka * gut_lumen # rate of oral absorption (umol/h)
-    LRAM <- VKM1 * (CLf / kmf) # first-order restrictive hepatic metabolism (umol/h)
+    LRAM <- VKM1 * (CLf / sf_restrictive_clearance) # first-order restrictive hepatic metabolism (umol/h)
 
     # -------------------------------------------------------------------
     # 4. Mass-balance ODE system (Supplementary 4, Model Equations).

@@ -6,5 +6,10 @@ example_models:
 - PerezRuixo_2008_epoetinAlfa.R
 - Wang_2010_romiplostim.R
 - Zhang_2025_epoetinAlfa_erythroferrone_ckd_rat.R
+former_names:
+- name: llsp
+  now: lt_precursor_lifespan
+  models: 2
+  step: short-names
 gloss: canonical log-transformed mean lifespan of precursor cells
 section: Paper-named mechanistic parameters

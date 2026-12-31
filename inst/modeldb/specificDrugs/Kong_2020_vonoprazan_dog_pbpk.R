@@ -44,7 +44,7 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
   )
   paper_specific_parameters <- c(
     "ki_atpase",
-    "pbsf"
+    "sf_microsomal_protein_body"
   )
 
   compartmentData <- list(
@@ -134,7 +134,7 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     v_cecum_wall    <- fixed(13);  label("Cecum wall volume (mL)")     # Table 1 Cecum
     v_colon_wall    <- fixed(46); label("Colon wall volume (mL)")     # Table 1 Colon
 
-    q_co      <- fixed(968.33);    label("Cardiac output = lung blood flow (mL/min)") # Table 1 Lungs blood flow; supplement tvQtotal
+    q_cardiac_output      <- fixed(968.33);    label("Cardiac output = lung blood flow (mL/min)") # Table 1 Lungs blood flow; supplement tvQtotal
     q_heart   <- fixed(43.3);     label("Heart blood flow (mL/min)")    # Table 1 Heart
     q_brain   <- fixed(145);     label("Brain blood flow (mL/min)")    # Table 1 Brain
     q_muscle  <- fixed(170);     label("Muscle blood flow (mL/min)")   # Table 1 Muscle
@@ -172,7 +172,7 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     fu     <- fixed(0.17);   label("Fraction unbound in plasma (unitless)")               # Methods 'fu were 0.32 (rat), 0.17 (dog)'
     vmax   <- fixed(0.16);   label("Microsomal Vmax of M-I formation; per mg protein (nmol/min/mg)") # Results 'Vmax,M-I values ... of rats, dogs ... were 1.50, 0.16' nmol/min/mg protein
     km     <- fixed(90.97);  label("Microsomal Km of M-I formation (uM)")                 # Results 'Km,M-I values were 12.94 (rat), 90.97 (dog)' uM
-    pbsf   <- fixed(16592.7);  label("Physiologically based scaling factor, microsomal protein per body (mg)") # Methods 'PBSF values were 409.92 (rat), 16592.7 (dog)' mg protein/body
+    sf_microsomal_protein_body   <- fixed(16592.7);  label("Physiologically based scaling factor, microsomal protein per body (mg)") # Methods 'PBSF values were 409.92 (rat), 16592.7 (dog)' mg protein/body
     cl_other <- fixed(150);  label("Other (extrahepatic + non-M-I) clearance from venous blood (mL/min)") # Methods '25, 150, and 616 mL/min in rats, dogs and humans'; Results 'calculated CLother value was 17.65 mL/min/kg' (Eq 4)
     mw     <- fixed(345.08); label("Vonoprazan molecular weight used for uM <-> ng/mL conversion (g/mol)") # supplement tvKm 4693.14 ng/mL / Results Km 13.60 uM
     ps_stomach <- fixed(6.37); label("Stomach permeability-surface area product PS (mL/min)") # Results 'PS values in the stomach of dogs ... 6.37 mL/min' (Eq 14)
@@ -245,7 +245,7 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
     # from uM and nmol/min/mg to mg/mL and mg/min/mg with mw.
     c_liver_unbound <- fu * cv_liver
     km_mass  <- km * mw * 1e-6
-    met_liver <- pbsf * vmax * mw * 1e-6 * c_liver_unbound / (km_mass + c_liver_unbound)
+    met_liver <- sf_microsomal_protein_body * vmax * mw * 1e-6 * c_liver_unbound / (km_mass + c_liver_unbound)
 
     # ================= Gut lumen (Eqs 15-16), amounts in mg ==============
     d/dt(stomach)  <- -ktr_stomach * stomach
@@ -291,12 +291,12 @@ Kong_2020_vonoprazan_dog_pbpk <- function() {
       q_liver * cv_liver - met_liver
 
     # ================= Lung and blood pools (Eqs 3, 6, 7) ================
-    d/dt(lung) <- q_co * (c_venous - cv_lung)
-    d/dt(arterial) <- q_co * (cv_lung - c_arterial)
+    d/dt(lung) <- q_cardiac_output * (c_venous - cv_lung)
+    d/dt(arterial) <- q_cardiac_output * (cv_lung - c_arterial)
     d/dt(venous) <- q_heart * cv_heart + q_brain * cv_brain + q_muscle * cv_muscle +
       q_adipose * cv_adipose + q_skin * cv_skin + q_kidney * cv_kidney +
       q_liver * cv_liver + q_other * cv_other -
-      q_co * c_venous - cl_other * c_venous
+      q_cardiac_output * c_venous - cl_other * c_venous
 
     # ================= PD: H+/K+-ATPase inhibition (Eq 22) ===============
     # Unbound extravascular stomach concentration in uM drives binding.

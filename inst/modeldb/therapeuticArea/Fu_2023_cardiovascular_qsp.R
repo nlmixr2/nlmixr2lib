@@ -23,11 +23,7 @@ Fu_2023_cardiovascular_qsp <- function() {
   # (Snelder 2013, Snelder 2014, van Rijn 2011 dog CVS, etc.) these three
   # hemodynamic states may be promoted to first-class canonicals.
   paper_specific_compartments <- c("hr", "svt", "tpr")
-  paper_specific_parameters <- c(
-    "hor_hr",
-    "hor_tpr",
-    "lfb"
-  )
+  paper_specific_parameters <- c("hor_hr", "hor_tpr")
 
   units <- list(
     time = "h",
@@ -142,7 +138,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     # baseline (A(2) = BSLHR) the term is 1 and SV = A(3) = BSLSV.
     # When HR rises above baseline, actual SV decreases proportional
     # to log(HR/BSLHR) with slope HRSV.
-    lhrsv <- fixed(log(0.312))    ; label("HR-on-SV direct coupling constant, HRSV (unitless)")  # Fu 2023 Suppl. S1 $THETA TH11 (0.312 FIX)
+    lslope_hr_sv <- fixed(log(0.312))    ; label("HR-on-SV direct coupling constant, HRSV (unitless)")  # Fu 2023 Suppl. S1 $THETA TH11 (0.312 FIX)
 
     # ---- Circadian rhythm parameters (fixed) ---------------------
     # HR circadian rhythm: cosine with amplitude AMPHR and horizontal
@@ -207,7 +203,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     kout_HR       <- exp(lkout_HR)
     kout_SV       <- exp(lkout_SV)
     kout_TPR      <- exp(lkout_TPR)
-    hrsv          <- exp(lhrsv)
+    slope_hr_sv          <- exp(lslope_hr_sv)
 
     # ---- Derived hemodynamic baselines ---------------------------
     # SV baseline = CO / HR (Fu 2023 Suppl. S1 $PK: BSLSV =
@@ -236,7 +232,7 @@ Fu_2023_cardiovascular_qsp <- function() {
     # Actual SV incorporates the direct HR-on-SV coupling: SV =
     # SVT * (1 - HRSV * log(HR/BSLHR)) (Fu 2023 Suppl. S1 $DES).
     # CO = HR * SV and MAP = CO * TPR.
-    sv_actual <- svt * (1 - hrsv * log(hr / bsl_HR))
+    sv_actual <- svt * (1 - slope_hr_sv * log(hr / bsl_HR))
     co        <- hr * sv_actual
     map       <- co * tpr
 

@@ -25,8 +25,6 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     "lk_lnp_endosome_mrna_cyto",
     "lk_lnp_attached_lnp_endosome",
     "ldmrna",
-    "ldugt",
-    "ktbg",
     "lkclearbil",
     "lkclearmgt",
     "lkcleardgt",
@@ -154,7 +152,7 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     # ---- mRNA and UGT1A1 protein turnover ------------------------------
     ldmrna <- log(1.07e-05 * 3600); label("Cytoplasmic mRNA degradation, dmRNA (1/h)") # Table 1, dmRNA = 1.07E-05 1/s
     lksyn_ugt1a1 <- log(17.73 * 3600); label("Translation rate of UGT1A1 from mRNA, kt (1/h)") # Table 1, kt = 17.73 1/s
-    ldugt <- log(6.76e-06 * 3600); label("Cytoplasmic UGT1A1 protein degradation, dUGTc (1/h)") # Table 1, dUGTc = 6.76E-06 1/s
+    lkdeg_ugt1a1 <- log(6.76e-06 * 3600); label("Cytoplasmic UGT1A1 protein degradation, dUGTc (1/h)") # Table 1, dUGTc = 6.76E-06 1/s
 
     # Endogenous (drug-independent) UGT1A1 translation. Reaction (8) of
     # Supplemental Model 2 carries a zero-order background translation
@@ -163,7 +161,7 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     # of UGT1A1 activity, and a non-zero ktbg would conjugate bilirubin
     # before dosing and so contradict Table 1's own rule that kprod is set to
     # reproduce a steady-state total bilirubin governed by kclearBil alone.
-    ktbg <- fixed(0); label("Endogenous background UGT1A1 translation (nmol/L/h)") # Supplemental Model 2 reaction (8); value not reported - see vignette Errata
+    ksyn_ugt1a1_endogenous <- fixed(0); label("Endogenous background UGT1A1 translation (nmol/L/h)") # Supplemental Model 2 reaction (8); value not reported - see vignette Errata
 
     # ---- Bilirubin conjugation kinetics --------------------------------
     lkon <- log(0.001 * 3600); label("Enzyme-substrate association rate, kon (1/nM/h)") # Table 1, kon = 0.001 1/nM/s (Fixed); typical protein-protein on-rate
@@ -222,7 +220,7 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     k_lnp_endosome_mrna_cyto <- exp(lk_lnp_endosome_mrna_cyto)
     dmrna <- exp(ldmrna)
     ksyn_ugt1a1 <- exp(lksyn_ugt1a1)
-    dugt <- exp(ldugt)
+    kdeg_ugt1a1 <- exp(lkdeg_ugt1a1)
     kon <- exp(lkon)
     koff <- exp(lkoff)
     kcat <- exp(lkcat)
@@ -254,10 +252,10 @@ Apgar_2018_ALXN1540_human_qsp <- function() {
     v04_edeg <- kdeg_lnp_endosome * lnp_endosome # (4) fails to escape from endosome
     v05_escape <- k_lnp_endosome_mrna_cyto * lnp_endosome # (5) escape from endosome
     v07_mdeg <- dmrna * mrna_cyto # (7) mRNA degrades
-    v08_bgtrans <- ktbg * vc # (8) endogenous translation (zero order)
+    v08_bgtrans <- ksyn_ugt1a1_endogenous * vc # (8) endogenous translation (zero order)
     v09_trans <- ksyn_ugt1a1 * mrna_cyto # (9) translation
-    v10_udeg <- dugt * ugt_cyto # (10) cytoplasmic protein degrades
-    v10_cdeg <- dugt * bil_ugt # (10) complexed protein degrades, releasing bilirubin
+    v10_udeg <- kdeg_ugt1a1 * ugt_cyto # (10) cytoplasmic protein degrades
+    v10_cdeg <- kdeg_ugt1a1 * bil_ugt # (10) complexed protein degrades, releasing bilirubin
     v11_bind <- kon * ugt_cyto * bil / vc # (11) glucuronidation, bilirubin binding
     v11_unbind <- koff * bil_ugt # (11) glucuronidation, bilirubin unbinding
     v12_cat <- kcat * bil_ugt # (12) glucuronidation, bilirubin to monoglucuronide

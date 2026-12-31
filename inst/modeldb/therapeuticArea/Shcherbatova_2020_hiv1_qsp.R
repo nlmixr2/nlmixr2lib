@@ -197,10 +197,9 @@ Shcherbatova_2020_hiv1_qsp <- function() {
 
   paper_specific_parameters <- c(
     "k_v_unbound_v_bound",
-    "dvir",
     "d_bound",
     "kfuse",
-    "kRT",
+    "k_RNAcor_DNAcor",
     "dRNAcor",
     "dDNAcor",
     "kDNAt",
@@ -236,13 +235,12 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     "dmemGag",
     "dmemgp160",
     "kcomb",
-    "NRNA",
-    "NGag",
+    "n_rna_per_virion",
+    "n_gag_per_virion",
     "NGagPol",
     "Ngp160",
     "dcomb",
-    "kbud",
-    "dbud",
+    "k_Vprevirion_Vbud",
     "V0_unbound",
     "kmat_virion"
   )
@@ -252,12 +250,12 @@ Shcherbatova_2020_hiv1_qsp <- function() {
 
     # Entry (Eqs 1-2)
     k_v_unbound_v_bound <- fixed(3.1); label("Rate of virion binding to CD4+ T cell membrane (1/h)") # Table 1 (range 2.1-6.0)
-    dvir <- fixed(0.38); label("Clearance rate of free and mature virions (1/h)") # Table 1 'd' (range 0.38-1.5)
+    kel_virus <- fixed(0.38); label("Clearance rate of free and mature virions (1/h)") # Table 1 'd' (range 0.38-1.5)
     d_bound <- fixed(0.0008); label("Degradation rate of bound virions (1/h)") # Table 1 (range 4.8e-4-1.9e-3)
     kfuse <- fixed(0.7); label("Rate of virion fusion with the cell (1/h)") # Table 1 (range 0.42-2.2)
 
     # Reverse transcription (Eqs 3-4)
-    kRT <- fixed(0.43); label("Reverse transcription rate (1/h)") # Table 1 (range 0.43-1.02)
+    k_RNAcor_DNAcor <- fixed(0.43); label("Reverse transcription rate (1/h)") # Table 1 (range 0.43-1.02)
     dRNAcor <- fixed(0.21); label("Degradation rate of genomic RNA in cytoplasm (1/h)") # Table 1
     dDNAcor <- fixed(0.03); label("Degradation rate of proviral DNA in cytoplasm (1/h)") # Table 1 (range 0.016-0.2)
 
@@ -304,13 +302,13 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     dmemGag <- fixed(0.004); label("Degradation rate of membrane-anchored Gag (1/h)") # Table 1
     dmemgp160 <- fixed(0.014); label("Degradation rate of membrane-associated gp160 (1/h)") # Table 1
     kcomb <- fixed(8); label("Incorporation rate of molecules into pre-virion complexes (1/h)") # Table 1 (range 6-12)
-    NRNA <- fixed(2); label("Number of viral RNA transcripts in a new virion (molecules)") # Table 1
-    NGag <- fixed(5000); label("Number of Gag molecules in a new virion (molecules)") # Table 1 (range 2500-5000)
+    n_rna_per_virion <- fixed(2); label("Number of viral RNA transcripts in a new virion (molecules)") # Table 1
+    n_gag_per_virion <- fixed(5000); label("Number of Gag molecules in a new virion (molecules)") # Table 1 (range 2500-5000)
     NGagPol <- fixed(250); label("Number of Gag-Pol molecules in a new virion (molecules)") # Table 1 (range 125-250)
     Ngp160 <- fixed(24); label("Number of gp160 molecules in a new virion (molecules)") # Table 1 (range 12-105)
     dcomb <- fixed(0.52); label("Degradation rate of assembled pre-virion complex (1/h)") # Table 1 (range 0.33-1.25)
-    kbud <- fixed(2.0); label("Budding rate of new virions (1/h)") # Table 1 (range 1.3-4.5)
-    dbud <- fixed(0.38); label("Degradation rate of budded immature particles; dbud = d (1/h)") # Table 1 'dbud = d' (clearance rate of mature virions); kept distinct from dvir so Table 2 sensitivities reproduce
+    k_Vprevirion_Vbud <- fixed(2.0); label("Budding rate of new virions (1/h)") # Table 1 (range 1.3-4.5)
+    kdeg_virion_budded <- fixed(0.38); label("Degradation rate of budded immature particles; dbud = d (1/h)") # Table 1 'dbud = d' (clearance rate of mature virions); kept distinct from dvir so Table 2 sensitivities reproduce
     kmat_virion <- fixed(2.4); label("Maturation rate of budded virions (1/h)") # Table 1
 
     # Initial free-virion count (Results 2.2)
@@ -327,12 +325,12 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     prodMem <- PmemGagPol * PmemGag * Pmemgp160
 
     # --- Entry (Eqs 1-2) ---
-    d/dt(V_unbound) <- -k_v_unbound_v_bound * V_unbound - dvir * V_unbound
+    d/dt(V_unbound) <- -k_v_unbound_v_bound * V_unbound - kel_virus * V_unbound
     d/dt(V_bound) <- k_v_unbound_v_bound * V_unbound - (kfuse + d_bound) * V_bound
 
     # --- Reverse transcription (Eqs 3-4) ---
-    d/dt(RNAcor) <- kfuse * V_bound - (kRT + dRNAcor) * RNAcor
-    d/dt(DNAcor) <- kRT * RNAcor - (kDNAt + dDNAcor) * DNAcor
+    d/dt(RNAcor) <- kfuse * V_bound - (k_RNAcor_DNAcor + dRNAcor) * RNAcor
+    d/dt(DNAcor) <- k_RNAcor_DNAcor * RNAcor - (kDNAt + dDNAcor) * DNAcor
 
     # --- Integration (Eqs 5-6) ---
     d/dt(DNAnuc) <- kDNAt * DNAcor - (kint + dDNAnuc) * DNAnuc
@@ -360,16 +358,16 @@ Shcherbatova_2020_hiv1_qsp <- function() {
     d/dt(PmemGagPol) <- ktpGagPol * PGagPol -
       kcomb * NGagPol * RNAmem * prodMem - dmemGagPol * PmemGagPol
     d/dt(PmemGag) <- ktpGag * PGag -
-      kcomb * NGag * RNAmem * prodMem - dmemGag * PmemGag
+      kcomb * n_gag_per_virion * RNAmem * prodMem - dmemGag * PmemGag
     d/dt(Pmemgp160) <- ktpgp160 * Pgp160 -
       kcomb * Ngp160 * RNAmem * prodMem - dmemgp160 * Pmemgp160
     d/dt(RNAmem) <- ktpRNA * mRNAcg -
-      kcomb * NRNA * RNAmem * prodMem - dRNAg * RNAmem
+      kcomb * n_rna_per_virion * RNAmem * prodMem - dRNAg * RNAmem
 
     # --- Budding and maturation (Eqs 24-26); dbud = d numerically (Table 1) ---
-    d/dt(Vprevirion) <- kcomb * RNAmem * prodMem - (kbud + dcomb) * Vprevirion
-    d/dt(Vbud) <- kbud * Vprevirion - (kmat_virion + dbud) * Vbud
-    d/dt(Vmat) <- kmat_virion * Vbud - dvir * Vmat
+    d/dt(Vprevirion) <- kcomb * RNAmem * prodMem - (k_Vprevirion_Vbud + dcomb) * Vprevirion
+    d/dt(Vbud) <- k_Vprevirion_Vbud * Vprevirion - (kmat_virion + kdeg_virion_budded) * Vbud
+    d/dt(Vmat) <- kmat_virion * Vbud - kel_virus * Vmat
 
     # --- Functional J = int_0^T Vmat dt (Sensitivity Analysis) ---
     d/dt(cumVmat) <- Vmat

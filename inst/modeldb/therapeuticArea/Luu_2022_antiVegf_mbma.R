@@ -9,7 +9,7 @@ Luu_2022_antiVegf_mbma <- function() {
     response = "SCORE_BCVA (arm-mean ETDRS letters, 0-100), output bcva"
   )
 
-  paper_specific_parameters <- c("ldemax0", "lgss", "logitemaxss")
+  paper_specific_parameters <- c("ldemax0", "lbcva_ss", "logitemaxss")
 
   compartmentData <- list(
     central = list(
@@ -94,7 +94,7 @@ Luu_2022_antiVegf_mbma <- function() {
 
   ini({
     # Disease progression (Luu 2022 Table 1; estimated from sham data only)
-    lgss <- log(35.4); label("Steady-state SCORE_BCVA under natural disease progression, gss = kin/kout; ETDRS letters (unitless)") # Table 1 'g ss' 35.4 letters (RSE 1.46%)
+    lbcva_ss <- log(35.4); label("Steady-state SCORE_BCVA under natural disease progression, gss = kin/kout; ETDRS letters (unitless)") # Table 1 'g ss' 35.4 letters (RSE 1.46%)
     lthalf_kout <- log(21.6); label("Half-life of SCORE_BCVA deterioration, ln2/kout, at baseline 56.4 letters (week)") # Table 1 'HL_kout' 21.6 weeks (RSE 22.4%)
 
     # Vitreous PK (Luu 2022 Eq 2, Table 1)
@@ -150,11 +150,11 @@ Luu_2022_antiVegf_mbma <- function() {
       TRT_ABICIPAR * 34 + (1 - trt)
 
     # Disease progression; kin follows from gss = kin/kout
-    gss <- exp(lgss)
+    bcva_ss <- exp(lbcva_ss)
     lbcva <- log(SCORE_BCVA / 56.4)
     thalf_kout <- exp(lthalf_kout + cov_score_bcva_thalf_kout * lbcva + eta_arm_thalf_kout)
     kout <- log(2) / thalf_kout
-    kin <- gss * kout
+    kin <- bcva_ss * kout
 
     # Drug effect parameters. Emax_ss is logit-normal with the covariate on the
     # logit scale; dEmax0 is log-normal.

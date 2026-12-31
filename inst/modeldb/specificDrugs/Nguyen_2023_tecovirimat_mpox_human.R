@@ -38,7 +38,7 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
   vignette <- "Nguyen_2023_tecovirimat_mpox"
 
   paper_specific_compartments <- c("eclipse", "virus_ni")
-  paper_specific_parameters <- c("i10", "lpmut0", "t0", "f_virus_infectious")
+  paper_specific_parameters <- c("lpmut0", "f_virus_infectious")
 
   units <- list(
     time = "day",
@@ -156,8 +156,8 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     lktr_eclipse <- fixed(log(4)); label("Eclipse-to-productive transition rate k (1/day)") # Materials and methods 'Assumptions on parameter values': k fixed to 4 per day
     lkel_virus <- fixed(log(10)); label("Virion clearance rate c (1/day)") # Materials and methods 'Assumptions on parameter values': c fixed to 10 virions/day
     f_virus_infectious <- fixed(1e-3); label("Proportion of produced virions that are infectious mu (fraction)") # Materials and methods 'Model building and parameter estimation': mu fixed to 10^-3
-    t0 <- fixed(2e5); label("Susceptible target cells per lesion at infection T0 (cells)") # S7 Fig caption reference model: T0 = 200,000 cells (Methods text derives 2.3 x 10^5); see vignette
-    i10 <- fixed(1); label("Eclipse-phase cells per lesion at infection I1(0) (cells)") # back-solved from the deposited individual predictions (S1 Data, Data C): I1(0)/T0 = 5e-6
+    target0 <- fixed(2e5); label("Susceptible target cells per lesion at infection T0 (cells)") # S7 Fig caption reference model: T0 = 200,000 cells (Methods text derives 2.3 x 10^5); see vignette
+    rbase_eclipse <- fixed(1); label("Eclipse-phase cells per lesion at infection I1(0) (cells)") # back-solved from the deposited individual predictions (S1 Data, Data C): I1(0)/T0 = 5e-6
     v_skin_lesion <- fixed(0.5); label("Skin-lesion distribution volume (mL)") # Materials and methods 'Model building and parameter estimation': volume approximately 0.5 mL; S7 Fig reference model
 
     # Inter-individual variability. Tecovirimat PK: S2 Table human 'IIV (%)'
@@ -205,8 +205,8 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
-    p <- pmut0 / (f_virus_infectious * t0)
-    beta <- R0 * kel_virus * kdeath_infected / (p * t0 * f_virus_infectious)
+    p <- pmut0 / (f_virus_infectious * target0)
+    beta <- R0 * kel_virus * kdeath_infected / (p * target0 * f_virus_infectious)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
@@ -227,8 +227,8 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
     d/dt(virus) <- f_virus_infectious * p * (1 - eps) * infected - kel_virus * virus
     d/dt(virus_ni) <- (1 - f_virus_infectious) * p * (1 - eps) * infected - kel_virus * virus_ni
-    target(0) <- t0
-    eclipse(0) <- i10
+    target(0) <- target0
+    eclipse(0) <- rbase_eclipse
 
     # Total (infectious + non-infectious) lesion viral load in copies/mL. The
     # 1e-5 copies/mL floor keeps the log finite at infection and matches the

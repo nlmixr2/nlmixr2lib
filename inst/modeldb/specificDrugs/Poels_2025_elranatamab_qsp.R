@@ -54,14 +54,11 @@ Poels_2025_elranatamab_qsp <- function() {
     "cr_ic50",
     "cr_emax",
     "cr_ec50",
-    "cr_n",
     "lksat_tc",
     "lksat_trimer_tc",
     "lsbcma0_central",
     "ltcell0_central",
-    "lmm0",
     "lmprotein0",
-    "lflc0",
     "cytokine0_central",
     "sbcma_pm_per_ngml",
     "offset_ratio_denominator"
@@ -257,7 +254,7 @@ Poels_2025_elranatamab_qsp <- function() {
     cr_ic50  <- fixed(10000);   label("Cumulative cytokine exposure giving 50% release inhibition (pg/mL*h)")  # Suppl Table 3 Sect 2.3: IC50, from literature [2]
     cr_emax  <- fixed(80590);   label("Maximum cytokine release rate (pg/mL/h)")                    # Suppl Table 3 Sect 2.3: Emax, from literature [2]
     cr_ec50  <- fixed(0.5);     label("Trimer concentration giving 50% of maximum cytokine release (pM)")  # Suppl Table 3 Sect 2.3: EC50, from literature [2]
-    cr_n     <- fixed(1);       label("Hill coefficient for cytokine release (unitless)")           # Suppl Table 3 Sect 2.3: n2C, from literature [2]
+    hill_cytokine_release     <- fixed(1);       label("Hill coefficient for cytokine release (unitless)")           # Suppl Table 3 Sect 2.3: n2C, from literature [2]
 
     # --- Cytokine- and trimer-dependent T-cell retention in bone marrow ---
     # Supplementary Table 3 lists Imax_TC as "Estimated" with a value of
@@ -288,9 +285,9 @@ Poels_2025_elranatamab_qsp <- function() {
     # deviations. Vary them to reproduce the paper's virtual populations.
     lsbcma0_central   <- log(5329);   label("Baseline free soluble BCMA in central; published range 185-153520 = 1-830 ng/mL (pM)")   # Suppl Table 2: sBCMA_c range; default = geometric midpoint, no point estimate published
     ltcell0_central   <- log(203);    label("Baseline CD3+ T cells in central; published range 16-2580 (cells/uL)")                   # Suppl Table 2: Tc_c range; default = geometric midpoint, no point estimate published
-    lmm0              <- log(2.25e5); label("Baseline myeloma-cell burden in bone marrow; published range 0-450000 (cells/uL)")       # Suppl Table 2: MM range; default = arithmetic midpoint (range starts at 0, so no geometric midpoint exists)
+    lrbase_myeloma_cells              <- log(2.25e5); label("Baseline myeloma-cell burden in bone marrow; published range 0-450000 (cells/uL)")       # Suppl Table 2: MM range; default = arithmetic midpoint (range starts at 0, so no geometric midpoint exists)
     lmprotein0        <- log(18.7);   label("Baseline serum M-protein; published range 0-70 (g/L)")                                   # Suppl Table 2: M_P range; default = geometric midpoint of 5-70 g/L, 5 g/L being the IMWG measurability floor the paper cites
-    lflc0             <- log(400.9);  label("Baseline involved serum free light chain; published range 0.92-174680 (mg/L)")           # Suppl Table 2: FLC range; default = geometric midpoint, no point estimate published
+    lrbase_flc             <- log(400.9);  label("Baseline involved serum free light chain; published range 0.92-174680 (mg/L)")           # Suppl Table 2: FLC range; default = geometric midpoint, no point estimate published
     cytokine0_central <- fixed(2.857); label("Baseline cytokine (IL-6) concentration in central (pg/mL)")                             # Suppl Table 2: C_c initial value, reported explicitly
 
     # --- Unit conversion --------------------------------------------------
@@ -349,9 +346,9 @@ Poels_2025_elranatamab_qsp <- function() {
 
     sbcma0_central <- exp(lsbcma0_central)
     tcell0_central <- exp(ltcell0_central)
-    mm0            <- exp(lmm0)
+    rbase_myeloma_cells            <- exp(lrbase_myeloma_cells)
     mprotein0      <- exp(lmprotein0)
-    flc0           <- exp(lflc0)
+    rbase_flc           <- exp(lrbase_flc)
 
     # =================================================================
     # 3. Micro-constants. Suppl Eq 1 writes the peripheral return as
@@ -423,7 +420,7 @@ Poels_2025_elranatamab_qsp <- function() {
     # over repeated cycles, and C^n overflows to Inf (Inf / Inf = NaN) once
     # cauc passes about 1e123. At cauc_pos = 0, IC50 / 0 = Inf gives ih = 0.
     ih    <- cr_imax / (1 + (cr_ic50 / cauc_pos)^cr_n_ih)                                # Suppl Eq 38
-    r_syn <- cr_emax * trimer_pos^cr_n / (cr_ec50^cr_n + trimer_pos^cr_n)                # Suppl Eq 38
+    r_syn <- cr_emax * trimer_pos^hill_cytokine_release / (cr_ec50^hill_cytokine_release + trimer_pos^hill_cytokine_release)                # Suppl Eq 38
 
     # =================================================================
     # 8. ODE system
@@ -459,8 +456,8 @@ Poels_2025_elranatamab_qsp <- function() {
       kdeg_cyt * cytokine_central                                             # Suppl Eq 7
 
     # --- Paraproteins (Suppl Eqs 11-12) ------------------------------
-    d/dt(mprotein) <- kdeg_mprotein * (mprotein0 / mm0) * mm_total - kdeg_mprotein * mprotein  # Suppl Eq 11
-    d/dt(flc)      <- kdeg_flc * (flc0 / mm0) * mm_total - kdeg_flc * flc                      # Suppl Eq 12
+    d/dt(mprotein) <- kdeg_mprotein * (mprotein0 / rbase_myeloma_cells) * mm_total - kdeg_mprotein * mprotein  # Suppl Eq 11
+    d/dt(flc)      <- kdeg_flc * (rbase_flc / rbase_myeloma_cells) * mm_total - kdeg_flc * flc                      # Suppl Eq 12
 
     # --- Bone marrow drug and sBCMA (Suppl Eqs 13-14) ----------------
     d/dt(bonemarrow) <-
@@ -470,7 +467,7 @@ Poels_2025_elranatamab_qsp <- function() {
       ktr_ab_bone_marrow_c * bonemarrow + ktr_ab_c_bone_marrow * vc / v_bone_marrow * central                  # Suppl Eq 13
 
     d/dt(target_bonemarrow) <-
-      kdeg_sbcma * vc / v_bone_marrow * (sbcma0_central / mm0) * mm_total -
+      kdeg_sbcma * vc / v_bone_marrow * (sbcma0_central / rbase_myeloma_cells) * mm_total -
       ktr_sbcma_bone_marrow_c * target_bonemarrow -
       kon_bcma * bonemarrow * target_bonemarrow + koff_bcma * complex_bonemarrow           # Suppl Eq 14
 
@@ -553,12 +550,12 @@ Poels_2025_elranatamab_qsp <- function() {
     trimer(0)             <- 0
     tcell_central(0)      <- tcell0_central
     tcell_bonemarrow(0)        <- tcell0_bonemarrow
-    cycling_cells(0)      <- mm0
+    cycling_cells(0)      <- rbase_myeloma_cells
     damaged_cells1(0)     <- 0
     damaged_cells2(0)     <- 0
     damaged_cells3(0)     <- 0
     mprotein(0)           <- mprotein0
-    flc(0)                <- flc0
+    flc(0)                <- rbase_flc
     cytokine_bonemarrow(0)     <- 0
     cytokine_transit1(0)  <- 0
     cytokine_transit2(0)  <- 0
