@@ -14,7 +14,15 @@ source_aliases:
   note: '`IC80`, `gmt80ls`, `IC80(ls)` -- Reeves 2023 Methods (Eqs. 1, 3, 6) and Supplementary
     Data 1 and 3 (least-sensitive acquired isolate); same orientation, no value transformation.'
   from: bullet
-example_models: Reeves_2023_vrc01.R
+- alias: V
+  note: '`V` (`v`) -- Huang 2018 Methods: VRC01 IC80 of the challenge SHIV (NHP fit) or
+    of the exposing HIV-1 drawn from a 177-pseudovirus panel (human prediction); same
+    orientation, no value transformation.'
+  from: bullet
+example_models:
+- Reeves_2023_vrc01.R
+- Huang_2018_vrc01_pe_nhp.R
+- Huang_2018_vrc01_pe_5fold.R
 notes: 'Reference: paper-specific; state the centring value in `covariateData[[IC80_HIV_ENVELOPE]]$reference_category`
   when the IC80 also enters as a covariate effect (the founding model centres log10
   IC80 at 0.638, 4.35 ug/mL). The 80%-inhibition sibling of `IC50_HIV_ENVELOPE`, registered

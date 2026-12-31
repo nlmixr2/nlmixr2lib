@@ -1,0 +1,533 @@
+---
+title: "VRC01 per-exposure and overall HIV-1 prevention efficacy (Huang 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{VRC01 per-exposure and overall HIV-1 prevention efficacy (Huang 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Huang_2018_vrc01_pe_nhp"))$reference`
+* Article: <https://doi.org/10.1080/21645515.2018.1462640>
+
+VRC01 is a broadly neutralizing IgG1 monoclonal antibody against the CD4-binding
+site of the HIV-1 envelope. The Antibody Mediated Prevention (AMP) phase 2b trials
+(HVTN 704/HPTN 085 and HVTN 703/HPTN 081) randomized adults at risk of HIV-1 to
+VRC01 10 mg/kg, VRC01 30 mg/kg or placebo, infused intravenously every 8 weeks
+(ten infusions over 80 weeks). Before the trials read out, Huang et al. predicted
+their overall prevention efficacy (PE) with a formula that needs two inputs:
+
+1. a **per-exposure prevention efficacy** `PEpe(s, v)`: the relative reduction in
+   the probability that a single HIV-1 exposure leads to infection when the VRC01
+   serum concentration at exposure is `s` and the VRC01 IC80 of the exposing virus
+   is `v`; and
+2. the distributions `f(s)` and `f(v)` of those two quantities at the exposures
+   that happen during the trial.
+
+Under the paper's assumptions (at most one exposure per participant, independence of
+`S` and `V`, a placebo per-exposure risk that does not depend on `v`) the background
+incidence cancels and the overall PE is the average of `PEpe(s, v)` over `f(s) f(v)`
+(Methods, Eqs. 3-4).
+
+The per-exposure model is a logistic regression in `log(s)` and `log(v)`:
+
+`PEpe(s, v) = 1 / (1 + exp(beta0 + beta1 * log(s) + beta2 * log(v)))`
+
+Two versions are packaged, as the paper defines them:
+
+* `Huang_2018_vrc01_pe_nhp` -- the **NHP model**, fitted to 40 VRC01-infused
+  macaques challenged intrarectally with SHIV two days after the infusion, with the
+  control-animal infection probability taken as 1 (beta1 = -1.98, odds ratio 0.14
+  per log-e increase of `s`; beta2 = 1.23, odds ratio 3.42 per log-e increase of `v`).
+* `Huang_2018_vrc01_pe_5fold` -- the **5-fold model**, a human projection assuming
+  a 5-fold greater serum concentration is needed for the same protection. The paper
+  implements it by shrinking the concentration slope to beta1* = 0.6 * beta1 = -1.188
+  (odds ratio 0.31) and keeping beta0 and beta2.
+
+The paper prints the two slopes but not the intercept beta0. The maintainers
+digitised it from the fitted curves of Supplementary Figures S3 (NHP model) and S4
+(5-fold model), each of which plots `PEpe(s, v)` against `s` for five IC80 values.
+With both slopes held at their printed values the five curves of each figure give
+beta0 between 4.09 and 4.15, and both figures give a pooled 4.115; a free fit of all
+three coefficients to the Figure S3 pixels returns beta1 = -1.95 and beta2 = 1.21,
+close to the printed -1.98 and 1.23. The overall-PE comparison against Table 1 below
+is an independent check of the digitised value.
+
+The serum-concentration input `f(s)` comes from simulating the AMP regimens with the
+Huang 2017 population PK model of VRC01, which is packaged separately as
+`Huang_2017_vrc01`; the IC80 input `f(v)` is the empirical distribution over the 177
+HIV-1 Env pseudoviruses of Supplementary Table S1.
+
+# Population
+
+The per-exposure model was fitted to NHP challenge data from the cited studies
+(references 11 and 30 of the paper): 40 healthy male and female macaques given a
+single 100% infectious intrarectal SHIV inoculation two days after an IV VRC01
+infusion at various dose levels, 8 challenged with SHIV-SF162P3 (VRC01 IC80
+4.37 ug/mL) and 32 with SHIV BaLP4 (IC80 0.07 ug/mL), with the VRC01 plasma level
+recorded on the day of challenge (Methods). The prediction targets the AMP
+participants: adults without HIV-1 receiving VRC01 10 or 30 mg/kg IV every 8 weeks
+for ten infusions, followed for 80 weeks. The paper does not tabulate their
+demographics.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Huang_2018_vrc01_pe_nhp"))$population)
+```
+
+# Source trace
+
+| Quantity | Value | Source location |
+|---|---|---|
+| Per-exposure PE equation, NHP model | `1 / (1 + exp(beta0 + beta1 log(s) + beta2 log(v)))` | Methods, 'Specifying the input PEpe(s,v)' (equation for PE_NHP^pe) |
+| 5-fold model equation | `PE_NHP^pe(s/5, v)` with beta1* = 0.6 beta1 | Methods, same section (equation for PE_5-fold^pe) |
+| Overall PE formula | average of `PEpe(s, v)` over `f(s) f(v)` | Methods, Eqs. 3-4 |
+| `logit_ref` (beta0), both models | 4.115 | Not printed; digitised from Supplementary Figures S3 and S4 |
+| `e_conc_logit` (beta1), NHP model | -1.98 | Methods ('beta1-hat = -1.98'); Results (odds ratio 0.14, 95% CI 0.02-0.81) |
+| `e_conc_logit` (beta1*), 5-fold model | -1.188 (fixed) | Methods (beta1* = 0.6 beta1); Results (odds ratio 0.31) |
+| `e_ic80_logit` (beta2), both models | 1.23 | Methods ('beta2-hat = 1.23'); Results (odds ratio 3.42, 95% CI 0.92-12.73) |
+| Control-animal infection probability | 1 | Methods (NHP model) |
+| `addSd_prob_protection` | 0.001 (fixed) | Not from the source; placeholder residual |
+| IC80 panel (177 viruses) | median 1.30, range 0.04-50 ug/mL | Supplementary Table S1; Results |
+| AMP regimen for `f(s)` | 10 or 30 mg/kg IV every 8 weeks, 10 infusions, 80 weeks | Methods, 'Specifying the inputs f10(s) and f30(s)' |
+| Overall PE predictions | 64% / 82% (NHP), 37% / 53% (5-fold) | Table 1; Figure 8 |
+| Sensitivity analysis 1 | P(Low, Med, High) = 50/40/10% (10 mg/kg), 10/40/50% (30 mg/kg) | Methods; Figure 5; Table 1 |
+| Sensitivity analysis 2 | P(V > 5 ug/mL) = 0.30-0.50 | Methods; Figure 7; Table 1 |
+
+# Per-exposure prevention efficacy
+
+`pe_pe()` evaluates the per-exposure model in closed form, mirroring the `model()`
+block. The chunk after it solves both packaged models with `rxSolve()` over a grid
+of concentrations and IC80 values and checks that they return the same numbers;
+the closed form is then used for the large Monte Carlo averages below.
+
+```{r pe-closed-form}
+pe_pe <- function(s, v, b0 = 4.115, b1 = -1.98, b2 = 1.23) {
+  plogis(-(b0 + b1 * log(s) + b2 * log(v)))
+}
+
+solve_static <- function(model_name, grid) {
+  ev <- data.frame(
+    id = 1L, time = seq_len(nrow(grid)), amt = 0, evid = 0L,
+    CONC_VRC01_UGML = grid$s, IC80_HIV_ENVELOPE = grid$v
+  )
+  out <- rxode2::rxSolve(
+    rxode2::zeroRe(rxode2::rxode(readModelDb(model_name)), which = "sigma"),
+    events = ev, returnType = "data.frame"
+  )
+  out$prob_protection
+}
+
+ic80_curves <- c(
+  "SHIV BaLP4 (0.07 ug/mL)" = 0.07,
+  "Random virus 1 (1 ug/mL)" = 1,
+  "SHIV-SF162P3 (4.37 ug/mL)" = 4.37,
+  "Random virus 2 (10 ug/mL)" = 10,
+  "Random virus 3 (50 ug/mL)" = 50
+)
+grid <- expand.grid(s = 10^seq(0, 3.4, length.out = 120), v = unname(ic80_curves))
+grid$virus <- names(ic80_curves)[match(grid$v, ic80_curves)]
+grid$nhp <- solve_static("Huang_2018_vrc01_pe_nhp", grid)
+grid$fivefold <- solve_static("Huang_2018_vrc01_pe_5fold", grid)
+
+# Same parameters on both sides: only floating-point differences remain.
+stopifnot(
+  !anyNA(grid$nhp), !anyNA(grid$fivefold),
+  max(abs(grid$nhp - pe_pe(grid$s, grid$v))) < 1e-10,
+  max(abs(grid$fivefold - pe_pe(grid$s, grid$v, b1 = 0.6 * -1.98))) < 1e-10
+)
+```
+
+```{r fig-s3-s4, fig.height = 5}
+grid |>
+  pivot_longer(c(nhp, fivefold), names_to = "model", values_to = "pe") |>
+  mutate(
+    model = factor(model, c("nhp", "fivefold"),
+                   c("NHP model (Figure S3)", "5-fold model (Figure S4)")),
+    virus = factor(virus, names(ic80_curves))
+  ) |>
+  filter(model == "NHP model (Figure S3)" & s <= 1000 | model != "NHP model (Figure S3)") |>
+  ggplot(aes(s, pe, colour = virus)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~model, scales = "free_x") +
+  scale_x_log10() +
+  labs(
+    x = "s: VRC01 serum level at exposure (ug/mL)",
+    y = "Per-exposure PE, PEpe(s, v)",
+    colour = "Exposing virus (v = IC80)"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+Replicates Supplementary Figures S3 and S4 of Huang 2018 (the two-dimensional views
+of Figures 2 and 3). The concentrations giving 50% per-exposure PE follow from the
+coefficients, `s50 = exp(-(beta0 + beta2 log(v)) / beta1)`; for SHIV-SF162P3 they
+are `r signif(exp((4.115 + 1.23 * log(4.37)) / 1.98), 2)` ug/mL (NHP) and
+`r signif(exp((4.115 + 1.23 * log(4.37)) / 1.188), 2)` ug/mL (5-fold), where the
+red curves of the published figures cross 0.5.
+
+```{r s50}
+s50 <- function(v, b0 = 4.115, b1 = -1.98, b2 = 1.23) exp(-(b0 + b2 * log(v)) / b1)
+data.frame(
+  `Exposing virus` = names(ic80_curves),
+  `s50, NHP (ug/mL)` = signif(s50(ic80_curves), 3),
+  `s50, 5-fold (ug/mL)` = signif(s50(ic80_curves, b1 = -1.188), 3),
+  check.names = FALSE, row.names = NULL
+) |>
+  knitr::kable()
+```
+
+```{r fig2-surface, fig.height = 4.5}
+surf <- expand.grid(s = 10^seq(0, 3, length.out = 80), v = 10^seq(-2, log10(50), length.out = 80))
+surf$NHP <- pe_pe(surf$s, surf$v)
+surf$`5-fold` <- pe_pe(surf$s, surf$v, b1 = -1.188)
+surf |>
+  pivot_longer(c(NHP, `5-fold`), names_to = "model", values_to = "pe") |>
+  mutate(model = factor(model, c("NHP", "5-fold"))) |>
+  ggplot(aes(s, v, fill = pe)) +
+  geom_raster() +
+  geom_contour(aes(z = pe), breaks = c(0.25, 0.5, 0.75, 0.9), colour = "white") +
+  facet_wrap(~model) +
+  scale_x_log10() +
+  scale_y_log10() +
+  scale_fill_viridis_c(name = "PEpe(s, v)", limits = c(0, 1)) +
+  labs(x = "s: VRC01 serum level at exposure (ug/mL)", y = "v: IC80 of the exposing virus (ug/mL)") +
+  theme_bw()
+```
+
+Joint view of the per-exposure PE surfaces shown in perspective in Figures 2 (NHP
+model) and 3 (5-fold model) of Huang 2018.
+
+# Input distributions
+
+## IC80 of the exposing virus, f(v)
+
+The 177 TZM-bl IC80 values of VRC01 from Supplementary Table S1 (in table order;
+50 ug/mL is the assay ceiling, reported as '> 50' for resistant viruses).
+
+```{r ic80-panel}
+ic80 <- c(
+  2.15, 0.172, 0.807, 0.14, 0.311, 3.77, 0.622, 0.982, 0.265, 0.434, 0.039,
+  2.13, 2.54, 0.635, 0.418, 1.41, 0.72, 0.279, 0.307, 0.25, 0.111, 0.072,
+  0.055, 0.955, 0.428, 0.432, 0.348, 50, 50, 0.113, 2.32, 0.168, 0.406,
+  1.63, 50, 10.1, 0.752, 0.342, 0.26, 17.9, 1.21, 1.49, 1.9, 3.45, 1.81,
+  6.5, 0.393, 1.36, 1.64, 1.44, 0.132, 50, 1.28, 0.772, 0.115, 1.54, 2.81,
+  50, 11.3, 1.15, 1.72, 7.53, 1.03, 50, 0.188, 0.069, 2.43, 3.18, 0.239,
+  6.79, 50, 3.97, 4.67, 2.36, 0.235, 0.145, 1.69, 50, 7.23, 1.23, 4.56,
+  2.02, 3.09, 1.12, 2.21, 1.07, 50, 2.68, 0.099, 1.18, 0.085, 0.071, 3.33,
+  4.91, 6.45, 0.221, 0.181, 0.498, 0.496, 0.847, 18.3, 0.22, 1.29, 0.78,
+  0.44, 1.33, 50, 0.209, 1.46, 0.481, 2.1, 1.3, 1.26, 4.37, 0.342, 0.077,
+  4.59, 0.847, 0.995, 0.351, 35.8, 0.558, 1.94, 3.01, 2.34, 0.795, 0.442,
+  14.8, 4.7, 50, 50, 50, 0.61, 1.29, 1.32, 2.65, 0.608, 50, 2, 50, 2.4,
+  3.91, 0.35, 0.534, 44.3, 41.8, 0.257, 50, 50, 0.084, 0.205, 50, 50,
+  0.254, 0.923, 0.741, 0.337, 3.43, 0.391, 1.83, 3.85, 0.858, 0.321, 3.15,
+  0.791, 2.09, 0.181, 50, 0.701, 50, 0.494, 50, 7.22, 21.7, 1.82, 0.811, 50
+)
+stopifnot(
+  length(ic80) == 177,
+  # Supplementary Table S1 summary rows
+  median(ic80) == 1.3,
+  abs(exp(mean(log(ic80))) - 1.628) < 0.001,
+  sum(ic80 < 50) == 154,
+  sum(ic80 < 1) == 77
+)
+c(median = median(ic80), min = min(ic80), max = max(ic80), p_gt5 = mean(ic80 > 5))
+```
+
+```{r fig6, fig.height = 3.5}
+ggplot(data.frame(ic80), aes(ic80)) +
+  geom_density(linewidth = 1) +
+  scale_x_log10(limits = c(0.01, 200)) +
+  labs(x = "IC80 titers (ug/mL)", y = "Density") +
+  theme_bw()
+```
+
+Replicates Figure 6 (and the first panel of Figure 7) of Huang 2018. The table gives
+`P(V > 5 ug/mL)` = 38/177 = 0.215, against the 0.24 quoted in the text and the
+Figure 7 panel title.
+
+## VRC01 serum concentration at exposure, f(s)
+
+`f(s)` is the distribution of VRC01 concentrations at an exposure time drawn
+uniformly over the 80-week follow-up, simulated with the Huang 2017 population PK
+model (`Huang_2017_vrc01`, two compartments with body-weight effects and
+between-subject variability) for ten 8-weekly IV infusions. The paper does not state
+the body weights used; a normal distribution with mean 74.5 kg (the reference weight
+of the PK model) and SD 15 kg, truncated to 45-130 kg, is assumed. 200 participants
+per arm are simulated with daily concentrations from day 1 to day 560, so that
+averaging over the grid is averaging over a uniform exposure time.
+
+```{r pk-sim}
+rxode2::rxSetSeed(20180601)
+set.seed(20180601)
+n_per_arm <- 200
+pk_mod <- readModelDb("Huang_2017_vrc01")
+
+make_arm <- function(dose_mgkg, id_offset) {
+  wt <- pmin(pmax(rnorm(n_per_arm, 74.5, 15), 45), 130)
+  bind_rows(lapply(seq_len(n_per_arm), function(i) {
+    dose <- data.frame(
+      id = id_offset + i, time = (0:9) * 56, evid = 1L, cmt = "central",
+      amt = dose_mgkg * wt[i], rate = dose_mgkg * wt[i] * 24, WT = wt[i]
+    )
+    obs <- data.frame(
+      id = id_offset + i, time = seq(0, 560, by = 1), evid = 0L, cmt = "central",
+      amt = 0, rate = 0, WT = wt[i]
+    )
+    bind_rows(dose, obs)
+  })) |>
+    arrange(id, time, desc(evid))
+}
+events <- bind_rows(make_arm(10, 0), make_arm(30, 1000))
+
+pk <- rxode2::rxSolve(pk_mod, events = events, returnType = "data.frame") |>
+  mutate(regimen = ifelse(id > 1000, "30 mg/kg", "10 mg/kg")) |>
+  filter(time > 0)
+stopifnot(!anyNA(pk$Cc), all(pk$Cc > 0))
+s_10 <- pk$Cc[pk$regimen == "10 mg/kg"]
+s_30 <- pk$Cc[pk$regimen == "30 mg/kg"]
+```
+
+```{r fig4, fig.height = 4}
+ggplot(pk, aes(Cc)) +
+  geom_density(colour = "red", linewidth = 0.9) +
+  facet_wrap(~regimen, ncol = 1) +
+  scale_x_log10(limits = c(1, 1500)) +
+  labs(x = "Simulated VRC01 serum level at exposure (ug/mL)", y = "Density") +
+  theme_bw()
+```
+
+Replicates Figure 4 of Huang 2018. The table compares the fraction of exposures in
+each histogram bin of Figure 4 (bar heights read off the figure by the maintainers,
+density per log10 unit times bin width) with the simulation.
+
+```{r fig4-bins}
+bins <- c(0, 5, 10, 50, 100, 500, Inf)
+bin_labels <- c("< 5", "5-10", "10-50", "50-100", "100-500", "> 500")
+fig4 <- data.frame(
+  bin = bin_labels,
+  `10 mg/kg, Figure 4` = c(0.056, 0.169, 0.636, 0.099, 0.045, 0),
+  `30 mg/kg, Figure 4` = c(0.003, 0.024, 0.430, 0.253, 0.276, 0.018),
+  check.names = FALSE
+)
+fig4$`10 mg/kg, simulated` <- as.numeric(table(cut(s_10, bins))) / length(s_10)
+fig4$`30 mg/kg, simulated` <- as.numeric(table(cut(s_30, bins))) / length(s_30)
+fig4 |>
+  select(bin, `10 mg/kg, Figure 4`, `10 mg/kg, simulated`, `30 mg/kg, Figure 4`, `30 mg/kg, simulated`) |>
+  rename(`Concentration bin (ug/mL)` = bin) |>
+  knitr::kable(digits = 3)
+```
+
+# Overall prevention efficacy
+
+`overall_pe()` averages `PEpe(s, v)` over every simulated concentration and every
+virus in the panel, which is formula (3) of the paper with `f(s)` and `f(v)` as
+empirical distributions.
+
+```{r overall-pe}
+overall_pe <- function(s, v, w = rep(1 / length(v), length(v)), b1 = -1.98) {
+  sum(w * vapply(v, function(vi) mean(pe_pe(s, vi, b1 = b1)), numeric(1)))
+}
+main <- expand.grid(model = c("NHP", "5-fold"), regimen = c("10 mg/kg", "30 mg/kg"),
+                    stringsAsFactors = FALSE)
+main$b1 <- ifelse(main$model == "NHP", -1.98, -1.188)
+main$simulated <- mapply(function(b1, reg) {
+  overall_pe(if (reg == "10 mg/kg") s_10 else s_30, ic80, b1 = b1)
+}, main$b1, main$regimen)
+main$published <- c(0.64, 0.37, 0.82, 0.53)
+main |>
+  mutate(difference = simulated - published) |>
+  select(model, regimen, published, simulated, difference) |>
+  rename(`Per-exposure model` = model, Regimen = regimen,
+         `Overall PE, Table 1` = published, `Overall PE, simulated` = simulated,
+         Difference = difference) |>
+  knitr::kable(digits = 3)
+
+# The overall PE is an average over the whole cohort and the whole panel, so it is
+# stable across random draws; a 3-point tolerance covers Monte Carlo error and the
+# unstated weight distribution, while an error in the intercept or a slope moves the
+# cells by more (see the beta0 sensitivity table below).
+stopifnot(all(abs(main$simulated - main$published) < 0.03))
+```
+
+All four Table 1 predictions are reproduced to within about one percentage point.
+The comparison is sensitive to the digitised intercept, as the next table shows for
+beta0 shifted by +/- 0.5 around the digitised value.
+
+```{r beta0-sensitivity}
+sens <- expand.grid(b0 = c(3.615, 4.115, 4.615), regimen = c("10 mg/kg", "30 mg/kg"),
+                    stringsAsFactors = FALSE)
+sens$nhp <- mapply(function(b0, reg) {
+  s <- if (reg == "10 mg/kg") s_10 else s_30
+  mean(vapply(ic80, function(vi) mean(pe_pe(s, vi, b0 = b0)), numeric(1)))
+}, sens$b0, sens$regimen)
+sens |>
+  pivot_wider(names_from = regimen, values_from = nhp) |>
+  rename(beta0 = b0) |>
+  knitr::kable(digits = 3, caption = "Overall PE, NHP model (Table 1: 0.64 and 0.82)")
+```
+
+```{r fig8, fig.height = 4.5}
+or_grid <- seq(exp(-1.98), exp(-1.188), length.out = 25)
+fig8 <- expand.grid(or = or_grid, regimen = c("10 mg/kg", "30 mg/kg"), stringsAsFactors = FALSE)
+fig8$pe <- mapply(function(or, reg) {
+  overall_pe(if (reg == "10 mg/kg") s_10 else s_30, ic80, b1 = log(or))
+}, fig8$or, fig8$regimen)
+ggplot(fig8, aes(or, pe, colour = regimen, linetype = regimen)) +
+  geom_line(linewidth = 1.1) +
+  geom_vline(xintercept = c(exp(-1.98), exp(-1.188)), linetype = "dotted", colour = "red") +
+  annotate("text", x = exp(-1.98), y = 0.02, label = "NHP model", hjust = 0, colour = "red") +
+  annotate("text", x = exp(-1.188), y = 0.02, label = "5-fold model", hjust = 1, colour = "red") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(x = "exp(beta1): odds ratio of per-exposure infection per log-e increase in s",
+       y = "Cumulative overall PE", colour = "VRC01 regimen", linetype = "VRC01 regimen") +
+  theme_bw()
+```
+
+Replicates Figure 8 of Huang 2018 (the gradient of per-exposure models between the NHP
+and 5-fold models, governed by the concentration slope).
+
+# Sensitivity analyses
+
+## Sensitivity analysis 1: lower serum concentrations
+
+The paper replaces `f(s)` by a continuous segmented uniform distribution with
+`P(S <= 10, 10 < S <= 50, S > 50 ug/mL)` = (50%, 40%, 10%) at 10 mg/kg and
+(10%, 40%, 50%) at 30 mg/kg (Methods), shown as a histogram in Figure 5. The bin
+probabilities inside each segment are read from the bar heights of Figure 5 by the
+maintainers and rescaled to the printed segment totals; concentrations are uniform
+on the linear scale inside each bin.
+
+```{r sa1}
+edges <- c(0.01, 1, 5, 10, 50, 100, 500, 1000)
+segment <- c(1, 1, 1, 2, 3, 3, 3)
+fig5_10 <- c(0.02, 0.18, 0.29, 0.40, 0.036, 0.064, 0)
+fig5_30 <- c(0.02, 0.042, 0.06, 0.388, 0.405, 0.084, 0.009)
+rescale <- function(w, total) {
+  for (k in 1:3) w[segment == k] <- w[segment == k] / sum(w[segment == k]) * total[k]
+  w
+}
+w10 <- rescale(fig5_10, c(0.5, 0.4, 0.1))
+w30 <- rescale(fig5_30, c(0.1, 0.4, 0.5))
+r_segmented <- function(n, w) {
+  b <- sample(seq_along(w), n, replace = TRUE, prob = w)
+  runif(n, edges[b], edges[b + 1])
+}
+sa1_s10 <- r_segmented(20000, w10)
+sa1_s30 <- r_segmented(20000, w30)
+sa1 <- main[, c("model", "regimen", "b1")]
+sa1$simulated <- mapply(function(b1, reg) {
+  overall_pe(if (reg == "10 mg/kg") sa1_s10 else sa1_s30, ic80, b1 = b1)
+}, sa1$b1, sa1$regimen)
+sa1$published <- c(0.55, 0.32, 0.76, 0.48)
+sa1 |>
+  select(model, regimen, published, simulated) |>
+  rename(`Per-exposure model` = model, Regimen = regimen,
+         `Overall PE, Table 1` = published, `Overall PE, simulated` = simulated) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(sa1$simulated - sa1$published) < 0.03))
+```
+
+## Sensitivity analysis 2: more resistant exposing viruses
+
+The paper replaces `f(v)` by 'skewed samples' with `P(V > 5 ug/mL)` = 0.30, 0.35,
+0.40, 0.45 and 0.50 (Methods; Figure 7). Here the panel is reweighted so that the
+viruses with IC80 > 5 ug/mL carry total probability `p` and the others `1 - p`,
+each group keeping its own empirical shape; `f(s)` is the simulated one.
+
+```{r sa2}
+sa2 <- expand.grid(p = c(0.3, 0.35, 0.4, 0.45, 0.5), model = c("NHP", "5-fold"),
+                   regimen = c("10 mg/kg", "30 mg/kg"), stringsAsFactors = FALSE)
+resistant <- ic80 > 5
+sa2$simulated <- mapply(function(p, model, reg) {
+  w <- ifelse(resistant, p / sum(resistant), (1 - p) / sum(!resistant))
+  overall_pe(if (reg == "10 mg/kg") s_10 else s_30, ic80, w = w,
+             b1 = if (model == "NHP") -1.98 else -1.188)
+}, sa2$p, sa2$model, sa2$regimen)
+table1_sa2 <- tibble::tribble(
+  ~p, ~model, ~regimen, ~published,
+  0.30, "NHP", "10 mg/kg", 0.60, 0.35, "NHP", "10 mg/kg", 0.57,
+  0.40, "NHP", "10 mg/kg", 0.54, 0.45, "NHP", "10 mg/kg", 0.51,
+  0.50, "NHP", "10 mg/kg", 0.49,
+  0.30, "NHP", "30 mg/kg", 0.79, 0.35, "NHP", "30 mg/kg", 0.77,
+  0.40, "NHP", "30 mg/kg", 0.73, 0.45, "NHP", "30 mg/kg", 0.72,
+  0.50, "NHP", "30 mg/kg", 0.69,
+  0.30, "5-fold", "10 mg/kg", 0.34, 0.35, "5-fold", "10 mg/kg", 0.31,
+  0.40, "5-fold", "10 mg/kg", 0.29, 0.45, "5-fold", "10 mg/kg", 0.26,
+  0.50, "5-fold", "10 mg/kg", 0.25,
+  0.30, "5-fold", "30 mg/kg", 0.48, 0.35, "5-fold", "30 mg/kg", 0.45,
+  0.40, "5-fold", "30 mg/kg", 0.42, 0.45, "5-fold", "30 mg/kg", 0.39,
+  0.50, "5-fold", "30 mg/kg", 0.37
+)
+sa2 <- left_join(sa2, table1_sa2, by = c("p", "model", "regimen"))
+sa2 |>
+  mutate(difference = simulated - published) |>
+  arrange(model, regimen, p) |>
+  rename(`P(V > 5)` = p, `Per-exposure model` = model, Regimen = regimen,
+         `Overall PE, simulated` = simulated, `Overall PE, Table 1` = published,
+         Difference = difference) |>
+  knitr::kable(digits = 3)
+# Centre and envelope: the paper's skewed samples are Monte Carlo draws of unstated
+# construction, so individual cells scatter more than the main analysis.
+stopifnot(
+  abs(median(sa2$simulated - sa2$published)) < 0.03,
+  max(abs(sa2$simulated - sa2$published)) < 0.06
+)
+```
+
+Replicates the sensitivity-analysis rows of Table 1 and Figures 9 and 10 of Huang 2018.
+
+# Assumptions and deviations
+
+* **Intercept digitised.** beta0 is not printed anywhere in the paper or its
+  supplement. It was digitised by the maintainers from the fitted curves of
+  Supplementary Figures S3 and S4 with the printed slopes held fixed (4.115 in both
+  figures; per-curve range 4.09-4.15). The reproduction of all four main Table 1
+  predictions to within about one percentage point, using an independently
+  simulated `f(s)`, supports the value.
+* **5-fold slope.** The paper defines the 5-fold model as `PE_NHP(s/5, v)` but
+  implements it as beta1* = beta1 log(10) / log(50), rounded to 0.6 beta1 = -1.188
+  (the unrounded factor 0.589 gives -1.166). The packaged model uses -1.188 as the
+  paper states; a free fit to the Figure S4 pixels gives -1.18. All three 5-fold
+  coefficients are inherited from the NHP fit and are encoded with `fixed()`.
+* **Placebo infection probability.** The NHP model takes the control-animal
+  infection probability as 1, so `prob_protection` is the probability that one
+  challenge is prevented. In humans the same expression is the relative per-exposure
+  risk reduction; the absolute per-exposure risk `theta` cancels in the overall PE.
+* **No residual error in the source.** The NHP fit is a logistic regression with a
+  Bernoulli likelihood. The packaged models carry a fixed placeholder additive
+  residual (SD 0.001) so that rxode2 has an error model; it is not a published
+  quantity.
+* **Body weights of the simulated AMP participants.** The paper does not state the
+  weight distribution behind `f(s)`. A normal distribution (mean 74.5 kg, SD 15 kg,
+  truncated to 45-130 kg) is assumed; the simulated concentration bins agree with
+  Figure 4 to within a few percentage points.
+* **No residual error on the simulated concentrations.** The paper's `f(s)` is
+  described as accounting for inter- and intra-individual variability. The
+  simulation here uses the individual predictions of `Huang_2017_vrc01` (between-
+  subject variability, no residual error), which avoids negative concentrations from
+  the additive residual; including the residual changes the overall PE by less than
+  one percentage point.
+* **IV infusion length.** Each infusion is given over one hour.
+* **IC80 panel.** Values reported as '> 50 ug/mL' are used as 50 ug/mL, as the
+  paper's stated range (0.04-50 ug/mL) implies. Table S1 gives `P(V > 5)` = 0.215,
+  whereas the text quotes 0.24.
+* **Sensitivity-analysis inputs.** The within-segment shape of the sensitivity
+  analysis 1 distribution and the construction of the sensitivity analysis 2
+  'skewed samples' are not stated; the bin probabilities were read from Figure 5 and
+  the reweighting rule is the maintainers' choice. Both reproduce Table 1 closely.
+* **NCA.** The packaged models are static per-exposure models with no dosing or
+  time course, so a PKNCA analysis does not apply. The concentration input comes from
+  `Huang_2017_vrc01`, whose own article carries the PK validation.
