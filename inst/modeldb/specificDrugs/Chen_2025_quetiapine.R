@@ -113,16 +113,16 @@ Chen_2025_quetiapine <- function() {
     # Allometric exponents. Methods, Equation (iii): "O was an allometric
     # coefficients of 0.75 and 1 for CL/F and V/F, respectively", citing
     # Anderson & Holford 2008 (reference 39). Asserted, not estimated.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70 (unitless)") # Methods Eq. iii and Results Eq. vi exponent 0.75
-    e_wt_vc <- fixed(1); label("Allometric exponent on V/F for WT/70 (unitless)") # Methods Eq. iii and Results Eq. vii exponent 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F for WT/70 (unitless)") # Methods Eq. iii and Results Eq. vi exponent 0.75
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V/F for WT/70 (unitless)") # Methods Eq. iii and Results Eq. vii exponent 1
 
     # Concomitant-medication effects on CL/F, in the linear-shift form of
     # Methods Equation (v), P_i = TV(P) * (1 + theta * Q_i). Results Equation
     # (vi) prints the assembled terms as (1 - 0.460 * PAR) * (1 - 0.518 * FLU);
     # the Abstract's clearance ratios 1.00:0.54:0.48:0.26 are 1, 1 - 0.460,
     # 1 - 0.518 and their product 0.260.
-    e_par_cl <- -0.460; label("Proportional change in CL/F with concomitant paroxetine (fraction)") # Table 3: theta_PAR = -0.460 (SE 29.8%; bootstrap median -0.322 [-0.637, -0.090])
-    e_fluvox_cl <- -0.518; label("Proportional change in CL/F with concomitant fluvoxamine (fraction)") # Table 3: theta_FLU = -0.518 (SE 43.4%; bootstrap median -0.350 [-0.748, -0.034])
+    cov_par_cl <- -0.460; label("Proportional change in CL/F with concomitant paroxetine (fraction)") # Table 3: theta_PAR = -0.460 (SE 29.8%; bootstrap median -0.322 [-0.637, -0.090])
+    cov_fluvox_cl <- -0.518; label("Proportional change in CL/F with concomitant fluvoxamine (fraction)") # Table 3: theta_FLU = -0.518 (SE 43.4%; bootstrap median -0.350 [-0.748, -0.034])
 
     # Between-subject variability. Methods Equation (i): D_i = TV(D) * exp(eta_i).
     # Table 3 labels the row 'omega_CL/F' (not omega^2); 0.322 is read as the
@@ -147,10 +147,10 @@ Chen_2025_quetiapine <- function() {
     #   CL/F = 141 * (weight/70)^0.75 * (1 - 0.460 * PAR) * (1 - 0.518 * FLU)
     #   V/F  = 1460 * (weight/70)
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_par_cl * CONMED_PAROXETINE) *
-      (1 + e_fluvox_cl * CONMED_FLUVOXAMINE)
-    vc <- exp(lvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_par_cl * CONMED_PAROXETINE) *
+      (1 + cov_fluvox_cl * CONMED_FLUVOXAMINE)
+    vc <- exp(lvc) * (WT / 70)^cov_wt_vc
 
     kel <- cl / vc
 
