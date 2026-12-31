@@ -59,8 +59,7 @@ Spinosa_2026_bivalent_mab_mpbpk <- function() {
     "flymph_leaky",
     "flymph_tight",
     "flymph_tumor",
-    "sigma_tumor",
-    "chi_ther",
+    "sf_avidity_ther",
     "cells_per_ml",
     "rpc_ther"
   )
@@ -158,16 +157,16 @@ Spinosa_2026_bivalent_mab_mpbpk <- function() {
     flymph_leaky <- fixed(0.58); label("Fraction of lymph flow through leaky tissue (fraction)") # workbook f_lea_D1 = 0.58
     flymph_tight <- fixed(0.35); label("Fraction of lymph flow through tight tissue (fraction)") # workbook f_tig_D1 = 0.35
     flymph_tumor <- fixed(0.07); label("Fraction of lymph flow through the tumor (fraction)") # workbook f_eff_D1 = 0.07
-    sigma_leaky <- fixed(0.7); label("Vascular reflection coefficient, leaky tissue (unitless)") # workbook sig_lea_D1 = 0.7
-    sigma_tight <- fixed(0.95); label("Vascular reflection coefficient, tight tissue (unitless)") # workbook sig_tig_D1 = 0.95
-    sigma_tumor <- fixed(0.7); label("Vascular reflection coefficient, tumor (unitless)") # workbook sig_eff_D1 = 0.7
-    sigma_l <- fixed(0.2); label("Lymphatic reflection coefficient (unitless)") # workbook sig_lym_D1 = 0.2
+    reflection_vascular_leaky <- fixed(0.7); label("Vascular reflection coefficient, leaky tissue (unitless)") # workbook sig_lea_D1 = 0.7
+    reflection_vascular_tight <- fixed(0.95); label("Vascular reflection coefficient, tight tissue (unitless)") # workbook sig_tig_D1 = 0.95
+    reflection_vascular_tumor <- fixed(0.7); label("Vascular reflection coefficient, tumor (unitless)") # workbook sig_eff_D1 = 0.7
+    reflection_lymph <- fixed(0.2); label("Lymphatic reflection coefficient (unitless)") # workbook sig_lym_D1 = 0.2
     mw <- fixed(150000); label("Antibody molecular weight (g/mol)") # workbook MWab_D1 = 150000
 
     # Binding
     kon_ther <- fixed(3.6); label("Monovalent association rate constant for the therapeutic receptor (1/nM/day)") # workbook kon_R1_D1 = 3.6
     kd_ther <- fixed(10); label("Equilibrium dissociation constant for the therapeutic receptor (nM)") # Table S4 bivalent antibody = 10 nM
-    chi_ther <- fixed(1000); label("Effective avidity factor for the second arm binding (unitless)") # project variant '6. AVIDITY: same cell bv mAb' avid_R1 = 1e9 per 1e6 cells/mL
+    sf_avidity_ther <- fixed(1000); label("Effective avidity factor for the second arm binding (unitless)") # project variant '6. AVIDITY: same cell bv mAb' avid_R1 = 1e9 per 1e6 cells/mL
 
     # Receptor expression (Table S3) and turnover (workbook)
     cells_per_ml <- fixed(1e6); label("Cells expressing the therapeutic receptor in every compartment (cells/mL)") # Table S3 = 10^6 cells/mL
@@ -190,12 +189,12 @@ Spinosa_2026_bivalent_mab_mpbpk <- function() {
     l_tight <- flymph_tight * q_lymph
     l_tumor <- flymph_tumor * q_lymph
 
-    k_c_leaky <- l_leaky * (1 - sigma_leaky) / vc
-    k_c_tight <- l_tight * (1 - sigma_tight) / vc
-    k_c_tumor <- l_tumor * (1 - sigma_tumor) / vc
-    k_leaky_l <- l_leaky * (1 - sigma_l) / vleaky
-    k_tight_l <- l_tight * (1 - sigma_l) / vtight
-    k_tumor_l <- l_tumor * (1 - sigma_l) / v_tumor_isf
+    k_c_leaky <- l_leaky * (1 - reflection_vascular_leaky) / vc
+    k_c_tight <- l_tight * (1 - reflection_vascular_tight) / vc
+    k_c_tumor <- l_tumor * (1 - reflection_vascular_tumor) / vc
+    k_leaky_l <- l_leaky * (1 - reflection_lymph) / vleaky
+    k_tight_l <- l_tight * (1 - reflection_lymph) / vtight
+    k_tumor_l <- l_tumor * (1 - reflection_lymph) / v_tumor_isf
     k_l_c <- q_lymph / v_lymph
     kel <- cl / vc
 
@@ -212,13 +211,13 @@ Spinosa_2026_bivalent_mab_mpbpk <- function() {
     target_ther_tumor(0) <- bl_ther
 
     b1_c <- kon2_ther * central * target_ther_central - kon_ther * kd_ther * drug_ther_central
-    b2_c <- chi_ther * kon_ther * drug_ther_central * target_ther_central - kon2_ther * kd_ther * drug2_ther_central
+    b2_c <- sf_avidity_ther * kon_ther * drug_ther_central * target_ther_central - kon2_ther * kd_ther * drug2_ther_central
     b1_lk <- kon2_ther * leaky * target_ther_leaky - kon_ther * kd_ther * drug_ther_leaky
-    b2_lk <- chi_ther * kon_ther * drug_ther_leaky * target_ther_leaky - kon2_ther * kd_ther * drug2_ther_leaky
+    b2_lk <- sf_avidity_ther * kon_ther * drug_ther_leaky * target_ther_leaky - kon2_ther * kd_ther * drug2_ther_leaky
     b1_tt <- kon2_ther * tight * target_ther_tight - kon_ther * kd_ther * drug_ther_tight
-    b2_tt <- chi_ther * kon_ther * drug_ther_tight * target_ther_tight - kon2_ther * kd_ther * drug2_ther_tight
+    b2_tt <- sf_avidity_ther * kon_ther * drug_ther_tight * target_ther_tight - kon2_ther * kd_ther * drug2_ther_tight
     b1_tu <- kon2_ther * tumor_isf * target_ther_tumor - kon_ther * kd_ther * drug_ther_tumor
-    b2_tu <- chi_ther * kon_ther * drug_ther_tumor * target_ther_tumor - kon2_ther * kd_ther * drug2_ther_tumor
+    b2_tu <- sf_avidity_ther * kon_ther * drug_ther_tumor * target_ther_tumor - kon2_ther * kd_ther * drug2_ther_tumor
 
     d/dt(central) <- -kel * central - (k_c_leaky + k_c_tight + k_c_tumor) * central +
       k_l_c * v_lymph / vc * lymph - b1_c

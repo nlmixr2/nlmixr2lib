@@ -23,15 +23,7 @@ Girard_2012_pimasertib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c(
-    "b02",
-    "b11",
-    "b12",
-    "b21",
-    "b22",
-    "emax_pdv0",
-    "lhaz_base"
-  )
+  paper_specific_parameters <- c("b02", "b11", "b12", "b21", "b22")
 
   compartmentData <- list(
     central = list(analyte = "pimasertib", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -178,7 +170,7 @@ Girard_2012_pimasertib <- function() {
     label("Log of Weibull baseline-hazard scale parameter; 1/week^alpha at TIME = 1 (not stated)")
     # .lst TH16 = -3.32E+00 (LNLAMBDA). Source: LAMBDA = EXP(THETA(16)).
 
-    lalpha <- 0.232
+    lalfa_haz <- 0.232
     label("Log of Weibull baseline-hazard shape parameter (unitless)")
     # .lst TH17 = 2.32E-01 (LNALPHA). Source: ALPHA = EXP(THETA(17)).
 
@@ -244,8 +236,8 @@ Girard_2012_pimasertib <- function() {
     #    hazard; the source DVID == 4 / DVID == 5 likelihood expressions
     #    Y = exp(-cumhaz)*hazard / Y = exp(-cumhaz) consume cumhaz).
     haz_base <- exp(lhaz_base)
-    alpha  <- exp(lalpha)
-    hazard <- haz_base * alpha * (time + 1e-12)^(alpha - 1) * exp(cov_dose_haz * DOSE)
+    alfa_haz  <- exp(lalfa_haz)
+    hazard <- haz_base * alfa_haz * (time + 1e-12)^(alfa_haz - 1) * exp(cov_dose_haz * DOSE)
     d/dt(cumhaz) <- hazard
     survival <- exp(-cumhaz)
 

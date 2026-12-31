@@ -368,7 +368,7 @@ the nM of Table 1 to the umol/L the ODEs require.
 ```{r tableS10}
 
 clint_hepatic_overall <- exp(th[["lclint_hepatic_overall"]])
-beta_hep <- th[["beta_hep"]]
+f_elimination_liver <- th[["f_elimination_liver"]]
 rdif <- exp(th[["lrdif"]])
 f_bile <- th[["f_bile"]]
 ps_dif_eff <- exp(th[["lps_dif_eff"]])
@@ -379,12 +379,12 @@ km_glu_bile <- exp(th[["lkm_glu_bile"]])
 ratio_gb <- th[["ratio_glubile_pgp"]]
 vmax_ratio_ugt <- th[["vmax_ratio_ugt"]]
 
-ps_dif_inf <- rdif / (1 + rdif) * clint_hepatic_overall / beta_hep
+ps_dif_inf <- rdif / (1 + rdif) * clint_hepatic_overall / f_elimination_liver
 ps_dif_ratio_liver <- ps_dif_inf / ps_dif_eff
-vmax_uptake <- km_oatp / (1 + rdif) * clint_hepatic_overall / beta_hep
-vmax_pgp <- km_pgp * f_bile * clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / ps_dif_ratio_liver
-vmax_ugt <- km_ugt * (1 - f_bile) * clint_hepatic_overall / (1 - beta_hep) * rdif / (1 + rdif) / ps_dif_ratio_liver
-vmax_glu_bile <- km_glu_bile * ratio_gb * f_bile * clint_hepatic_overall / (1 - beta_hep) *
+vmax_uptake <- km_oatp / (1 + rdif) * clint_hepatic_overall / f_elimination_liver
+vmax_pgp <- km_pgp * f_bile * clint_hepatic_overall / (1 - f_elimination_liver) * rdif / (1 + rdif) / ps_dif_ratio_liver
+vmax_ugt <- km_ugt * (1 - f_bile) * clint_hepatic_overall / (1 - f_elimination_liver) * rdif / (1 + rdif) / ps_dif_ratio_liver
+vmax_glu_bile <- km_glu_bile * ratio_gb * f_bile * clint_hepatic_overall / (1 - f_elimination_liver) *
   rdif / (1 + rdif) / ps_dif_ratio_liver
 
 s10 <- tibble::tibble(
@@ -428,11 +428,11 @@ of medians.
 cl_ugt <- vmax_ugt / km_ugt
 cl_pgp <- vmax_pgp / km_pgp
 c(beta_recomputed = (cl_pgp + cl_ugt) / (ps_dif_eff + cl_pgp + cl_ugt),
-  beta_ini = beta_hep,
+  beta_ini = f_elimination_liver,
   f_bile_recomputed = cl_pgp / (cl_pgp + cl_ugt),
   f_bile_ini = f_bile)
 stopifnot(
-  abs((cl_pgp + cl_ugt) / (ps_dif_eff + cl_pgp + cl_ugt) - beta_hep) < 1e-8,
+  abs((cl_pgp + cl_ugt) / (ps_dif_eff + cl_pgp + cl_ugt) - f_elimination_liver) < 1e-8,
   abs(cl_pgp / (cl_pgp + cl_ugt) - f_bile) < 1e-8
 )
 ```
@@ -563,7 +563,7 @@ CL~OATP1B3~, CL~UGT1A3~ = (1 - f~bile~) PS~difeff~ beta / (1 - beta) and
 CL~P-gp~ = f~bile~ PS~difeff~ beta / (1 - beta).
 
 ```{r pgx}
-cl_oatp <- clint_hepatic_overall / (beta_hep * (1 + rdif))
+cl_oatp <- clint_hepatic_overall / (f_elimination_liver * (1 + rdif))
 ps_inf <- rdif * cl_oatp
 
 pgx_params <- function(scale_oatp = 1, scale_ugt = 1) {
@@ -571,7 +571,7 @@ pgx_params <- function(scale_oatp = 1, scale_ugt = 1) {
   cl_u <- scale_ugt * cl_ugt
   b <- (cl_pgp + cl_u) / (ps_dif_eff + cl_pgp + cl_u)
   c(lclint_hepatic_overall = log((ps_inf + cl_o) * b),
-    beta_hep = b,
+    f_elimination_liver = b,
     lrdif = log(ps_inf / cl_o),
     f_bile = cl_pgp / (cl_pgp + cl_u))
 }

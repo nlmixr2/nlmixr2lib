@@ -64,7 +64,7 @@ IIV) to the same four-state TGI system:
    vasculature after a delay `tlag_vascular_normalization` (~1.19 days), multiplying the cytotoxic
    kill rate by `Q(t) = 1 + delta * C_bev(t - tau)`. Following the authors'
    Monolix models, `tlag_vascular_normalization` is encoded directly as `alag(depot_bevacizumab)` in
-   mice (logit-normal bounded in `(0, 10)` days via `tau = 10 * tau_bound`)
+   mice (logit-normal bounded in `(0, 10)` days via `tau = 10 * f_tlag_vascular_normalization`)
    and `alag(central_bevacizumab)` in humans.
 3. **Tumor growth and cell death.** Proliferating tumor cells
    (`cycling_cells`, `V`) follow Gompertz growth
@@ -123,11 +123,11 @@ checks.
 | `lka_bevacizumab`, `lkel_bevacizumab`, `lvc_bevacizumab` | `2.6875 /day`, `0.1143 /day`, `2.38 mL` (fixed) | Supplement 3 `models/final_model.txt`; Table S3 (rounds to 2.69, 0.11, 2.38) |
 | `lka_cisplatin`, `lkel_cisplatin`, `lvc_cisplatin` | `66.5421 /day`, `0.2868 /day`, `65.1131 mL` (fixed) | Supplement 3 `models/final_model.txt`; Table S3 (rounds to 66.54, 0.29, 65.11) |
 | `lka_pemetrexed`, `lkel_pemetrexed`, `lvc_pemetrexed` | `28.6 /day`, `2.1328 /day`, `102.7673 mL` (fixed) | Supplement 3 `models/final_model.txt`; Table S3 (rounds to 28.60, 2.13, 102.77) |
-| `lalpha` | `0.766004 /day` (RSE 1.06%) | `populationParameters.txt` `alpha_pop`; Table 1 rounds to `0.77` |
-| `lbeta` | `0.0431692 /day` (RSE 1.16%) | `populationParameters.txt` `beta_pop`; Table 1 rounds to `0.04` |
+| `lkgrow_gompertz` | `0.766004 /day` (RSE 1.06%) | `populationParameters.txt` `alpha_pop`; Table 1 rounds to `0.77` |
+| `lkdecay_growth` | `0.0431692 /day` (RSE 1.16%) | `populationParameters.txt` `beta_pop`; Table 1 rounds to `0.04` |
 | `lkkill` | `35.7382 mL/(mg*day)` (RSE 17.79%) | `populationParameters.txt` `gamma_pop`; Table 1: `35.74` |
-| `ldelta` | `3.72586 mL/mg` (RSE 24.70%) | `populationParameters.txt` `delta_pop`; Table 1: `3.73` |
-| `logittau_bound` (`tau = 10 * tau_bound`) | `0.119256` (`tau = 1.193 day`, RSE 1.46%) | `populationParameters.txt` `tau_bound_pop`; Table 1: `1.19 days` |
+| `lslope_vascular_normalization_bevacizumab` | `3.72586 mL/mg` (RSE 24.70%) | `populationParameters.txt` `delta_pop`; Table 1: `3.73` |
+| `logitf_tlag_vascular_normalization` (`tau = 10 * f_tlag_vascular_normalization`) | `0.119256` (`tau = 1.193 day`, RSE 1.46%) | `populationParameters.txt` `tau_bound_pop`; Table 1: `1.19 days` |
 | `lrbase_tumor` (`V0`) | `1.21186` RFU (SE 0.273, RSE 22.55%) | `populationParameters.txt` `V0_pop` (see Assumptions and deviations re Table 1 `3.4`) |
 | `ldamage_transit` (`k`) | `0.3 /day` (fixed) | Table 1; `manuscript-12-9-18.mlxtran` `k1_pop = k2_pop = k3_pop = 0.3 FIXED` |
 | `vcell` (`Vc`) | `0.0005064` RFU/cell (fixed) | Results (p. 579); `models/final_model.txt` `Vc = .0005064` |
@@ -142,8 +142,8 @@ checks.
 | `lcl_bevacizumab`, `lvc_bevacizumab`, `lk12_bevacizumab`, `lk21_bevacizumab` | `0.216291 L/day`, `2.80412 L`, `0.223 /day`, `0.215 /day` (fixed) | Supplement 3 `param.R` (Lu 2008); Table 2 rounds to `0.2, 2.8, Q=0.6, V2=2.9` |
 | `lcl_cisplatin`, `lvc_cisplatin`, `lq_cisplatin`, `lvp_cisplatin` | `6.48 L/day`, `22.3 L`, `456 L/day`, `77 L` (fixed) | Supplement 3 `param.R` (Urien 2005); Table 2 (`CL` rounded to `6.5`) |
 | `lcl_pemetrexed`, `lvc_pemetrexed`, `lq_pemetrexed`, `lvp_pemetrexed` | `131.904 L/day`, `12.9 L`, `20.736 L/day`, `3.38 L` (fixed) | Supplement 3 `param.R` (Latz 2006); Table 2 (`131.9, 12.9, 20.7, 3.38`) |
-| `lalpha`, `lbeta` | `0.0284 /day`, `1.03e-3 /day` (fixed) | Table 2 and `param.R` (Bilous 2018) |
-| `lkkill`, `ldelta`, `ltlag_vascular_normalization`, `ldamage_transit` | `35.7 mL/(mg*day)`, `3.73 mL/mg`, `1.19 day`, `0.3 /day` (fixed) | Table 2 and `param.R` (carried from mouse fit) |
+| `lkgrow_gompertz`, `lkdecay_growth` | `0.0284 /day`, `1.03e-3 /day` (fixed) | Table 2 and `param.R` (Bilous 2018) |
+| `lkkill`, `lslope_vascular_normalization_bevacizumab`, `ltlag_vascular_normalization`, `ldamage_transit` | `35.7 mL/(mg*day)`, `3.73 mL/mg`, `1.19 day`, `0.3 /day` (fixed) | Table 2 and `param.R` (carried from mouse fit) |
 | `lrbase_tumor` (`V0`), `vcell` (`Vc`) | `3 cm^3`, `0.01 cm^3` (fixed) | Table 2 and `alt-model.txt` (`V0 = 3`, `Vc = 10E-3`) |
 
 ## Dimensional analysis
@@ -395,7 +395,7 @@ vpc_sum <- sim_vpc |>
   )
 
 ggplot(vpc_sum, aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", kgrow_gompertz = 0.25) +
   geom_line(color = "steelblue4", linewidth = 0.9) +
   facet_wrap(~arm) +
   coord_cartesian(ylim = c(2, 11)) +
@@ -524,11 +524,11 @@ th <- ui_mouse$theta
 om_sd <- sqrt(diag(ui_mouse$omega))
 ind_params <- data.frame(
   id = seq_len(n_iiv),
-  lalpha = th[["lalpha"]] + rnorm(n_iiv, 0, om_sd[["etalalpha"]]),
-  lbeta = th[["lbeta"]] + rnorm(n_iiv, 0, om_sd[["etalbeta"]]),
+  lkgrow_gompertz = th[["lkgrow_gompertz"]] + rnorm(n_iiv, 0, om_sd[["etalkgrow_gompertz"]]),
+  lkdecay_growth = th[["lkdecay_growth"]] + rnorm(n_iiv, 0, om_sd[["etalkdecay_growth"]]),
   lkkill = th[["lkkill"]] + rnorm(n_iiv, 0, om_sd[["etalkkill"]]),
-  ldelta = th[["ldelta"]] + rnorm(n_iiv, 0, om_sd[["etaldelta"]]),
-  logittau_bound = th[["logittau_bound"]] + rnorm(n_iiv, 0, om_sd[["etalogittau_bound"]]),
+  lslope_vascular_normalization_bevacizumab = th[["lslope_vascular_normalization_bevacizumab"]] + rnorm(n_iiv, 0, om_sd[["etalslope_vascular_normalization_bevacizumab"]]),
+  logitf_tlag_vascular_normalization = th[["logitf_tlag_vascular_normalization"]] + rnorm(n_iiv, 0, om_sd[["etalogitf_tlag_vascular_normalization"]]),
   lrbase_tumor = th[["lrbase_tumor"]] + rnorm(n_iiv, 0, om_sd[["etalrbase_tumor"]])
 )
 
@@ -672,7 +672,7 @@ p1 <- ggplot(human_auc, aes(gap, auc)) +
 
 # Panel B: Tumor volume over time by gap (subset every 0.5 day for clean plotting)
 p2 <- ggplot(human_df |> filter(round(gap * 10) %% 5 == 0), aes(time, tumor_vol, group = gap, color = gap)) +
-  geom_line(alpha = 0.85) +
+  geom_line(kgrow_gompertz = 0.85) +
   geom_vline(xintercept = c(17, 38, 59), linetype = "dotted") +
   labs(
     x = "Time (days)",
@@ -726,12 +726,12 @@ implementation that produced the published estimates and figures:
   Table 1 appears to have printed `exp(1.21186) ~= 3.36` while retaining the
   SE and RSE of `1.21186`. The packaged model uses `1.21186`.
 * **Mouse parameter precision, units, and IIV in Table 1.** Table 1 rounds
-  `alpha` (`0.77` vs `0.766004`), `beta` (`0.04` vs `0.0431692`), reports
+  `kgrow_gompertz` (`0.77` vs `0.766004`), `kdecay_growth` (`0.04` vs `0.0431692`), reports
   `omega_tau_bound = 0.01730` multiplied by 10 as `0.17` (even though
-  `tau_bound` is logit-normal on `(0, 1)`), computes `IIV (CV%)` as
+  `f_tlag_vascular_normalization` is logit-normal on `(0, 1)`), computes `IIV (CV%)` as
   `100 * omega / theta` (visible in `functions_for_simulation.R`), labels the
   residual SD `a = 0.43` as "Residual error variance", and prints `(mg day)^-1`
-  for both `kkill` (`mL/(mg*day)`) and `delta` (`mL/mg`). The packaged model
+  for both `kkill` (`mL/(mg*day)`) and `slope_vascular_normalization_bevacizumab` (`mL/mg`). The packaged model
   uses the exact unrounded Monolix estimates from `populationParameters.txt`.
 * **Mouse dataset counts and treatment-arm regressor `g`.** Methods cites 90
   injected mice and Table S1 lists 76 mice with cytotoxic dosing on days 14,

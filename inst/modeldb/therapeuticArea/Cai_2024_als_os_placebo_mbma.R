@@ -88,7 +88,7 @@ Cai_2024_als_os_placebo_mbma <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lmu_logt")
+  paper_specific_parameters <- c("lmean_log_time")
 
   population <- list(
     species = "human",
@@ -110,7 +110,7 @@ Cai_2024_als_os_placebo_mbma <- function() {
     # log-normal distribution; Equation 5 and the magnitudes (exp(3.04) =
     # 20.9 months) identify MU as the location (mean of log OS time) and
     # SIGM as the scale (SD of log OS time).
-    lmu_logt <- log(3.04)
+    lmean_log_time <- log(3.04)
     label("Log of the location mu of the log-normal base survival distribution; back-transform 3.04 = mean of log OS time in months (unitless)") # Table 2 'MU' = 3.04 (RSE 2.80%)
     lsd_log_time <- log(0.916)
     label("Log of the scale sigma of the log-normal base survival distribution; back-transform 0.916 = SD of log OS time (unitless)") # Table 2 'SIGM' = 0.916 (RSE 5.80%)
@@ -134,7 +134,7 @@ Cai_2024_als_os_placebo_mbma <- function() {
 
   model({
     # Additional file 1 Equation 7: P_i = P_pop * exp(eta_i).
-    mu_logt <- exp(lmu_logt + eta_study_lmu_logt)
+    mean_log_time <- exp(lmean_log_time + eta_study_lmu_logt)
     sd_log_time <- exp(lsd_log_time + eta_study_lsdlogt)
 
     # Main-text Equation 1: hazard multiplier. RILUZOLE is a proportion.
@@ -147,7 +147,7 @@ Cai_2024_als_os_placebo_mbma <- function() {
     # integral of the log-normal hazard is -log(1 - Phi(z)), so the
     # proportional-hazards survival is the base survival raised to hr_cov.
     # The 1e-6 month offset keeps log() finite at t = 0, where sur = 1.
-    z_os <- (log(t + 1e-6) - mu_logt) / sd_log_time
+    z_os <- (log(t + 1e-6) - mean_log_time) / sd_log_time
     cumhaz <- -log(1 - pnorm(z_os)) * hr_cov
     sur <- exp(-cumhaz)
 

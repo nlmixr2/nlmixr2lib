@@ -291,7 +291,7 @@ McBride_2025_radamts13_qsp <- function() {
     spike_day      <- fixed(56.04229659); label("Start day of the acute TTP event (day)")                                    # Data S2 L63 (virtual patient #621); not paper-tabulated
     spike_duration <- fixed(168);         label("Duration of the acute TTP event (h)")                                       # Data S2 L72
     spike_steep    <- fixed(0.5);         label("Transition half-width of the event pulse (h)")                              # Data S2 L168-L169
-    tau_pd         <- fixed(0.1);         label("Transfer time constant from the PK central compartment into the PD ADAMTS13 pool (h)")  # Data S2 L89
+    time_constant_radam_transfer         <- fixed(0.1);         label("Transfer time constant from the PK central compartment into the PD ADAMTS13 pool (h)")  # Data S2 L89
   })
 
   model({
@@ -471,7 +471,7 @@ McBride_2025_radamts13_qsp <- function() {
     # r22/r23/r45 therefore do not deplete this pool. Methods S1 Eq 5
     # prints only the binding terms and omits the PK input; see the
     # vignette Errata.
-    d/dt(radam) <- (cc_central_nM - radam) / tau_pd
+    d/dt(radam) <- (cc_central_nM - radam) / time_constant_radam_transfer
 
     # rADAMTS13 PK, amounts in mg (Data S2 L318-L319 in concentration form)
     d/dt(central)     <- -(kel + k12) * central + k21 * peripheral1

@@ -44,7 +44,6 @@ Poels_2025_elranatamab_qsp <- function() {
     "cytokine_transit5"
   )
   paper_specific_parameters <- c(
-    "ltumor_exp_growth",
     "lktc_c_bm",
     "lktc_bm_c",
     "lmm_max",
@@ -64,7 +63,8 @@ Poels_2025_elranatamab_qsp <- function() {
     "lmprotein0",
     "lflc0",
     "cytokine0_central",
-    "sbcma_pm_per_ngml"
+    "sbcma_pm_per_ngml",
+    "offset_ratio_denominator"
   )
 
   compartmentData <- list(
@@ -227,7 +227,7 @@ Poels_2025_elranatamab_qsp <- function() {
     lktc_c_bm <- log(0.2);        label("T-cell transport rate, central to bone marrow (1/h)")      # Suppl Table 3 Sect 1.2: k_TC_c_BM, estimated with clinical data and literature
     lktc_bm_c <- log(0.3893);     label("T-cell transport rate, bone marrow to central (1/h)")      # Suppl Table 3 Sect 1.2: k_TC_BM_c, estimated with clinical data and literature
     kel_tc    <- fixed(0.1046);   label("T-cell elimination rate in central (1/h)")                 # Suppl Table 3 Sect 1.2: kel_T, fixed from literature [1] (Betts 2019)
-    lbeta_prod <- log(1);         label("Basal cytokine production rate (pg/mL/h)")                 # Suppl Table 3 Sect 1.2: beta_prod, estimated from literature [14]
+    lkprod_cytokine <- log(1);         label("Basal cytokine production rate (pg/mL/h)")                 # Suppl Table 3 Sect 1.2: beta_prod, estimated from literature [14]
     lkdeg_cyt  <- log(0.5);       label("Cytokine degradation rate (1/h)")                          # Suppl Table 3 Sect 1.2: kdeg_cyt, estimated with clinical data and literature
     lktr_cyt   <- log(0.625);     label("Cytokine transit rate, bone marrow chain to central (1/h)")  # Suppl Table 3 Sect 1.2: ktr_cyt, estimated with clinical data and literature
 
@@ -239,15 +239,15 @@ Poels_2025_elranatamab_qsp <- function() {
     v_bone_marrow         <- fixed(1.75);       label("Volume of the bone marrow compartment (L)")            # Suppl Table 3 Sect 2.2: V_BM, fixed from literature [11,10]
     ltumor_exp_growth        <- log(3.32e-4);      label("Exponential-phase myeloma growth rate (1/h)")          # Suppl Table 3 Sect 2.2: kg0, calibrated with clinical data and literature
     ltumor_lin_growth        <- log(1500);         label("Linear-phase myeloma growth rate (cells/uL/h)")        # Suppl Table 3 Sect 2.2: kg1, calibrated with clinical data and literature
-    psi_switch  <- fixed(20);         label("Exponential-to-linear growth switch exponent (unitless)")  # Suppl Table 3 Sect 2.2: psi, fixed from literature [9] (Simeoni 2004)
-    lalpha_kill <- log(0.02);         label("Maximum trimer-driven myeloma kill rate (1/h)")        # Suppl Table 3 Sect 2.2: alpha_kill, calibrated with clinical data
+    pow_growth_switch  <- fixed(20);         label("Exponential-to-linear growth switch exponent (unitless)")  # Suppl Table 3 Sect 2.2: psi, fixed from literature [9] (Simeoni 2004)
+    lkkill_trimer <- log(0.02);         label("Maximum trimer-driven myeloma kill rate (1/h)")        # Suppl Table 3 Sect 2.2: alpha_kill, calibrated with clinical data
     lkm_kill    <- log(4.25e-4);      label("Trimer:myeloma-cell ratio at half-maximum kill (pM/(cells/uL))")  # Suppl Table 3 Sect 2.2: km, estimated with clinical data and literature
     lhill_kill     <- log(0.8);          label("Hill coefficient of the trimer-driven kill term (unitless)")  # Suppl Table 3 Sect 2.2: n_kill, calibrated with clinical data
-    ltau_mm     <- log(24);           label("Transit time through the myeloma-cell death chain (h)")  # Suppl Table 3 Sect 2.2: tau_M [tau TA], calibrated with clinical data and literature
+    lmtt_mm     <- log(24);           label("Transit time through the myeloma-cell death chain (h)")  # Suppl Table 3 Sect 2.2: tau_M [tau TA], calibrated with clinical data and literature
     lmm_max     <- log(3e6);          label("Maximum myeloma-cell burden in bone marrow (cells/uL)")  # Suppl Table 3 Sect 2.2: MM_max, estimated with clinical data
-    lalpha_resis <- log(0.5);         label("Maximum multiplicative increase in half-maximal kill from resistance (unitless)")  # Suppl Table 3 Sect 2.2: alpha_resis, calibrated with clinical data
-    lbeta_resis  <- log(0.1);         label("Rate at which resistance reaches its maximum effect (1/h)")  # Suppl Table 3 Sect 2.2: beta_resis, calibrated with clinical data
-    ltau_resis   <- log(600);         label("Time at which resistance begins (h)")                  # Suppl Table 3 Sect 2.2: tau_resis, estimated with clinical data
+    lemax_resis <- log(0.5);         label("Maximum multiplicative increase in half-maximal kill from resistance (unitless)")  # Suppl Table 3 Sect 2.2: alpha_resis, calibrated with clinical data
+    lkonset_resis  <- log(0.1);         label("Rate at which resistance reaches its maximum effect (1/h)")  # Suppl Table 3 Sect 2.2: beta_resis, calibrated with clinical data
+    ltlag_resis   <- log(600);         label("Time at which resistance begins (h)")                  # Suppl Table 3 Sect 2.2: tau_resis, estimated with clinical data
     lbcma_density <- log(12590);      label("Membrane BCMA receptor density (receptors/cell)")             # Suppl Table 3 Sect 2.2: BCMA density, calibrated with clinical data and literature [3]
     lcd3_density  <- log(6e4);        label("CD3 receptor density (receptors/cell)")                             # Suppl Table 3 Sect 2.3: CD3 density, calibrated with clinical data and literature [5]
 
@@ -276,7 +276,7 @@ Poels_2025_elranatamab_qsp <- function() {
     # value. It is a solver guard, not a calibrated quantity; the default is
     # 12 orders of magnitude below the smallest baseline myeloma burden of
     # Supplementary Table 2. See vignette Assumptions and deviations.
-    eps_kill <- fixed(1e-6); label("Numerical stabiliser in the trimer:myeloma-cell ratio (cells/uL)")  # Suppl Sect 1.2.2, value not reported
+    offset_ratio_denominator <- fixed(1e-6); label("Numerical stabiliser in the trimer:myeloma-cell ratio (cells/uL)")  # Suppl Sect 1.2.2, value not reported
 
     # --- Baseline states (Supplementary Table 2 sampling ranges) ---------
     # The paper publishes sampling RANGES, not point estimates: every result
@@ -325,20 +325,20 @@ Poels_2025_elranatamab_qsp <- function() {
     ktr_ab_bone_marrow_c <- exp(lktr_ab_bone_marrow_c)
     ktc_c_bm    <- exp(lktc_c_bm)
     ktc_bm_c    <- exp(lktc_bm_c)
-    beta_prod   <- exp(lbeta_prod)
+    kprod_cytokine   <- exp(lkprod_cytokine)
     kdeg_cyt    <- exp(lkdeg_cyt)
     ktr_cyt     <- exp(lktr_cyt)
 
     tumor_exp_growth         <- exp(ltumor_exp_growth)
     tumor_lin_growth         <- exp(ltumor_lin_growth)
-    alpha_kill  <- exp(lalpha_kill)
+    kkill_trimer  <- exp(lkkill_trimer)
     km_kill     <- exp(lkm_kill)
     hill_kill      <- exp(lhill_kill)
-    tau_mm      <- exp(ltau_mm)
+    mtt_mm      <- exp(lmtt_mm)
     mm_max      <- exp(lmm_max)
-    alpha_resis <- exp(lalpha_resis)
-    beta_resis  <- exp(lbeta_resis)
-    tau_resis   <- exp(ltau_resis)
+    emax_resis <- exp(lemax_resis)
+    konset_resis  <- exp(lkonset_resis)
+    tlag_resis   <- exp(ltlag_resis)
     bcma_density <- exp(lbcma_density)
     cd3_density  <- exp(lcd3_density)
 
@@ -399,12 +399,12 @@ Poels_2025_elranatamab_qsp <- function() {
     #    absent until t = tau_resis and then rises to alpha_resis. Flagged
     #    in the vignette Assumptions and deviations.
     # =================================================================
-    resis_time  <- max(0, t - tau_resis)
-    km_kill_t   <- km_kill * (1 + alpha_resis * (1 - exp(-beta_resis * resis_time)))
+    resis_time  <- max(0, t - tlag_resis)
+    km_kill_t   <- km_kill * (1 + emax_resis * (1 - exp(-konset_resis * resis_time)))
 
     trimer_pos   <- max(trimer, 0)
-    trimer_ratio <- trimer_pos / (eps_kill + cycling_cells)
-    kmkill_rate  <- alpha_kill * trimer_ratio^hill_kill /
+    trimer_ratio <- trimer_pos / (offset_ratio_denominator + cycling_cells)
+    kmkill_rate  <- kkill_trimer * trimer_ratio^hill_kill /
       (km_kill_t^hill_kill + trimer_ratio^hill_kill)
 
     # =================================================================
@@ -455,7 +455,7 @@ Poels_2025_elranatamab_qsp <- function() {
       ktc_bm_c * tcell_bonemarrow * v_bone_marrow / vc * (1 - t_inh)                         # Suppl Eq 6
 
     d/dt(cytokine_central) <-
-      beta_prod + ktr_cyt * cytokine_transit5 * v_bone_marrow / vc -
+      kprod_cytokine + ktr_cyt * cytokine_transit5 * v_bone_marrow / vc -
       kdeg_cyt * cytokine_central                                             # Suppl Eq 7
 
     # --- Paraproteins (Suppl Eqs 11-12) ------------------------------
@@ -498,11 +498,11 @@ Poels_2025_elranatamab_qsp <- function() {
 
     # --- Myeloma cells: Simeoni growth with transduction chain --------
     growth_num <- tumor_exp_growth * (1 - mm_total / mm_max)
-    growth_den <- (1 + (tumor_exp_growth / tumor_lin_growth * mm_total)^psi_switch)^(1 / psi_switch)
+    growth_den <- (1 + (tumor_exp_growth / tumor_lin_growth * mm_total)^pow_growth_switch)^(1 / pow_growth_switch)
     d/dt(cycling_cells)  <- growth_num / growth_den * cycling_cells - kmkill_rate * cycling_cells  # Suppl Eq 24
-    d/dt(damaged_cells1) <- kmkill_rate * cycling_cells - 4 / tau_mm * damaged_cells1              # Suppl Eq 25
-    d/dt(damaged_cells2) <- 4 / tau_mm * (damaged_cells1 - damaged_cells2)                         # Suppl Eq 26
-    d/dt(damaged_cells3) <- 4 / tau_mm * (damaged_cells2 - damaged_cells3)                         # Suppl Eq 27
+    d/dt(damaged_cells1) <- kmkill_rate * cycling_cells - 4 / mtt_mm * damaged_cells1              # Suppl Eq 25
+    d/dt(damaged_cells2) <- 4 / mtt_mm * (damaged_cells1 - damaged_cells2)                         # Suppl Eq 26
+    d/dt(damaged_cells3) <- 4 / mtt_mm * (damaged_cells2 - damaged_cells3)                         # Suppl Eq 27
 
     # --- T cells and cytokines in bone marrow (Suppl Eqs 28, 30-36) ---
     d/dt(tcell_bonemarrow) <-
@@ -514,7 +514,7 @@ Poels_2025_elranatamab_qsp <- function() {
     d/dt(cytokine_transit3) <- ktr_cyt * cytokine_transit2 - (ktr_cyt + kdeg_cyt) * cytokine_transit3  # Suppl Eq 33
     d/dt(cytokine_transit4) <- ktr_cyt * cytokine_transit3 - (ktr_cyt + kdeg_cyt) * cytokine_transit4  # Suppl Eq 34
     d/dt(cytokine_transit5) <- ktr_cyt * cytokine_transit4 - (ktr_cyt + kdeg_cyt) * cytokine_transit5  # Suppl Eq 35
-    d/dt(cauc)      <- cytokine_bonemarrow - beta_prod                                             # Suppl Eq 36
+    d/dt(cauc)      <- cytokine_bonemarrow - kprod_cytokine                                             # Suppl Eq 36
 
     # =================================================================
     # 9. Dose-level adjustments
@@ -579,9 +579,9 @@ Poels_2025_elranatamab_qsp <- function() {
     cytokineSerum <- cytokine_central                                        # serum IL-6-like cytokine (pg/mL)
     tumorBurden <- mm_total                                                    # total myeloma burden in marrow (cells/uL)
     # "Effective binding ratio" of the Results text: trimers per BCMA receptor.
-    bindingRatio <- trimer / (bcma_bonemarrow_total + eps_kill)
+    bindingRatio <- trimer / (bcma_bonemarrow_total + offset_ratio_denominator)
     # R_trimer of Supplementary Eq 39: trimer per BCMA-bound drug complex.
-    trimerFraction <- trimer / (trimer + drug_bcma_bonemarrow + eps_kill)
+    trimerFraction <- trimer / (trimer + drug_bcma_bonemarrow + offset_ratio_denominator)
 
     Cc ~ prop(propSd)
   })

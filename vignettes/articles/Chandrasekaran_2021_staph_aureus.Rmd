@@ -119,7 +119,7 @@ chain.
 | $b_1 = d_1 + r_3 i_{max}$, $d_2 = b_2 + 2 r_3 / A$ | `kbirth_adj`, `kcomp` | derived | Eq. 3 |
 | $r_1^*$ (soap-washed skin) | `kdeath_unadj_soap` | 13.43 /day | authors' code, `results/pred_consts.csv` (dataset 2, parameter set 5, hypothesis 2) |
 | $r_{mf}$ (soap-washed skin) | `kdeath_mf` | 11.62 /day | authors' code, `results/pred_consts.csv` (dataset 2, parameter set 5, hypothesis 6) |
-| Tau-leap error control $\epsilon$, critical threshold $n_c$ | `tau_eps`, `ncrit` | 0.03, 10 | authors' code, `tau_twocomp.py` |
+| Tau-leap error control $\epsilon$, critical threshold $n_c$ | `tol_tauleap`, `ncrit` | 0.03, 10 | authors' code, `tau_twocomp.py` |
 | Simulation end | `tend` | 6 days | authors' code (`t_max = 6.0`); lesions scored by day 6 |
 | 32-bit reaction counts | `int32_counts` | 1 | authors' code, `tau_twocomp.py` (`K = np.zeros(nprop, dtype=np.int32)`) and `dev_thresh.py` (`r_to_load()`) |
 | Deterministic model | ODEs | Eqs. 1-2 (Supplementary Methods for $r_1^*$, $r_{mf}$) | |

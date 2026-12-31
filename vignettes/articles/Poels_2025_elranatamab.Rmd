@@ -275,7 +275,7 @@ tcell_drift <- max(abs(untreated$tcell_central / untreated$tcell_central[1] - 1)
 
 ## (2) With no trimer there is no cytokine release, so circulating cytokine
 ##     relaxes to the basal balance beta_prod / kdeg_cyt.
-cyt_ss_expected <- exp(th[["lbeta_prod"]]) / exp(th[["lkdeg_cyt"]])
+cyt_ss_expected <- exp(th[["lkprod_cytokine"]]) / exp(th[["lkdeg_cyt"]])
 cyt_ss_observed <- untreated$cytokineSerum[nrow(untreated)]
 
 ## (3) Untreated myeloma grows at kg0 while burden is far below MMmax, so the
@@ -323,7 +323,7 @@ stopifnot(
 
 Note that the baseline circulating cytokine value in Supplementary Table 2
 (2.857 pg/mL) is **not** the model's own basal steady state
-(`beta_prod / kdeg_cyt` = `r sprintf("%.2f", cyt_ss_expected)` pg/mL), so an
+(`kprod_cytokine / kdeg_cyt` = `r sprintf("%.2f", cyt_ss_expected)` pg/mL), so an
 untreated simulation relaxes from the tabulated initial condition to
 `r sprintf("%.2f", cyt_ss_expected)` pg/mL within a few hours. Both values are
 transcribed exactly as published; the discrepancy is noted below.
@@ -705,12 +705,12 @@ vp_params <- data.frame(
   ## Sampled uniformly on the linear scale, as the paper states.
   lcd3_density  = log(runif_pct(n_vp, 6e4, 0.25)),
   lbcma_density = log(runif_pct(n_vp, 1.259e4, 0.25)),
-  lbeta_resis   = log(runif_fold(n_vp, 0.1, 2)),
-  lalpha_resis  = log(runif_fold(n_vp, 0.5, 2)),
+  lkonset_resis   = log(runif_fold(n_vp, 0.1, 2)),
+  lemax_resis  = log(runif_fold(n_vp, 0.5, 2)),
   ltumor_exp_growth          = log(runif_fold(n_vp, 3.32e-4, 10)),
   ltumor_lin_growth          = log(runif_fold(n_vp, 1500, 10)),
-  lalpha_kill   = log(runif_fold(n_vp, 0.02, 10)),
-  ltau_mm       = log(stats::runif(n_vp, 24, 30)),
+  lkkill_trimer   = log(runif_fold(n_vp, 0.02, 10)),
+  lmtt_mm       = log(stats::runif(n_vp, 24, 30)),
   lhill_kill       = log(stats::runif(n_vp, 0.5, 1.5)),
   ## Five sampled baseline states, Supplementary Table 2, drawn LOG-uniformly
   ## over the published ranges (see Assumptions and deviations).
@@ -949,7 +949,7 @@ plus the paper's persistent-responder enrolment logic).
   therefore uses the arithmetic midpoint, and M-protein, whose geometric
   midpoint is taken over 5-70 g/L using the IMWG measurability floor of
   0.5 g/dL that the paper itself cites. None of these is a published estimate.
-* **Numerical stabiliser `eps_kill`.** Supplementary Section 1.2.2 introduces
+* **Numerical stabiliser `offset_ratio_denominator`.** Supplementary Section 1.2.2 introduces
   `epsilon` as "a small value introduced for numerical stability" in the
   trimer:myeloma-cell ratio and gives no value. It is a solver guard, not a
   calibrated quantity; the default 1e-6 cells/uL is twelve orders of magnitude
@@ -972,7 +972,7 @@ plus the paper's persistent-responder enrolment logic).
   24-30 h per Table 1.
 * **Baseline circulating cytokine.** Supplementary Table 2 initialises the
   central cytokine state at 2.857 pg/mL, but the model's own basal balance is
-  `beta_prod / kdeg_cyt` = `r sprintf("%.2f", cyt_ss_expected)` pg/mL. Both are
+  `kprod_cytokine / kdeg_cyt` = `r sprintf("%.2f", cyt_ss_expected)` pg/mL. Both are
   transcribed as published; an untreated simulation relaxes from one to the
   other within a few hours.
 * **M-protein units in Figure 2b.** Figure 2b labels the M-protein axis
@@ -990,12 +990,12 @@ plus the paper's persistent-responder enrolment logic).
 ## Equations transcribed with a documented correction or caveat
 
 * **Resistance onset (Supplementary Section 1.2.2).** As printed,
-  `km_kill = km * (1 + alpha_resis * (1 - exp(-beta_resis * (t - tau_resis))))`
+  `km_kill = km * (1 + emax_resis * (1 - exp(-konset_resis * (t - tlag_resis))))`
   diverges to large *negative* half-maximal kill values before
-  `t = tau_resis` (`exp(+0.1 * 600)` is of order 1e26), which contradicts the
-  stated meaning of `tau_resis` as "the time it takes for the resistance to
+  `t = tlag_resis` (`exp(+0.1 * 600)` is of order 1e26), which contradicts the
+  stated meaning of `tlag_resis` as "the time it takes for the resistance to
   occur". The elapsed time is floored at zero, so resistance is absent until
-  `tau_resis` and then rises to `alpha_resis`. This is the only equation
+  `tlag_resis` and then rises to `emax_resis`. This is the only equation
   changed from its printed form.
 * **Mass balance of the marrow BsAb-sBCMA dimer.** Supplementary Eq 17 places
   the factor `V_BM / V_c` on the *loss* of `complex_bonemarrow` as well as on its

@@ -83,9 +83,9 @@ Supplementary Table S3. Paper parameter K numbers are kept in each `label()`.
 | `lcl_amantadine` / `lvc_amantadine` (CLAMT / VDAMT) | log(12850) mL/h / log(325900) mL | same | Table S2 |
 | `lic50_oselcarb` (1/K17) | log(1/0.0445) ng/mL | log(1/0.0237) | Table S2; Table S1 footnote d |
 | `lic50_amantadine` (1/K22) | log(1/0.07987) ng/mL | log(1/0.25710) | Table S2; Table S1 footnote b |
-| `lbeta` (K11, epithelial infection) | log(1.04e-5) | log(4.74e-6) | Table S2 |
+| `lkinfect` (K11, epithelial infection) | log(1.04e-5) | log(4.74e-6) | Table S2 |
 | `lktr_eclipse` (K13, eclipse transition) | log(0.06191) 1/h | log(0.11661) | Table S2 |
-| `ldelta` (K14, infected-cell death) | log(0.4196) 1/h | log(0.35438) | Table S2 |
+| `lkdeath_infected` (K14, infected-cell death) | log(0.4196) 1/h | log(0.35438) | Table S2 |
 | `lp_virus` (K16, virus release) | log(0.00231) | log(0.000933) | Table S2 |
 | `lkel_virus` (K18, virus elimination) | log(0.6007) 1/h | log(0.31658) | Table S2 |
 | `lk_ifn_ctl` (K24) | log(0.01439) | -- | Table S2 |
@@ -104,7 +104,7 @@ Supplementary Table S3. Paper parameter K numbers are kept in each `label()`.
 | `lk_ifn_apc` (K57) | log(0.01177) | -- | Table S2 |
 | `lk_apc_turn` (K59) | log(6.459e-7) 1/h | -- | Table S2 |
 | `f_ctl_lung` | fixed(0.15) | -- | Methods; Table S1 footnote c |
-| `tau_ctl_mig` / `tau_apc_mig` | fixed(12) h / fixed(24) h | -- | Methods; Table S1 footnotes c, f |
+| `tdelay_ctl_mig` / `tdelay_apc_mig` | fixed(12) h / fixed(24) h | -- | Methods; Table S1 footnotes c, f |
 | `apc0` | fixed(1e5) cells | -- | Methods; Table S1; Table S3 |
 | `target0` | fixed(4e8) cells | same | Table S3 |
 | `virus0` | fixed(10) TCID50/mL | same | Methods 'Calculation of synergy'; per-figure values in Table S3 |

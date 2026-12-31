@@ -71,5 +71,25 @@ former_names:
   now: vmax_phosphorylation_akt
   models: 1
   step: numbered-series
+- name: gamma0_cd8
+  now: vmax_infiltration_cd8
+  models: 2
+  step: greek-letters
+- name: gamma0_tam
+  now: vmax_recruitment_tam
+  models: 2
+  step: greek-letters
+- name: gamma0_tam_chen2021
+  now: vmax_recruitment_tam_chen2021
+  models: 1
+  step: greek-letters
+- name: gamma0_tam_wang2018
+  now: vmax_recruitment_tam_wang2018
+  models: 1
+  step: greek-letters
+- name: rho_bind
+  now: vmax_binding_meropenem
+  models: 2
+  step: greek-letters
 gloss: canonical bare Michaelis-Menten Vmax
 section: Bare structural PK parameters

@@ -216,7 +216,7 @@ Jansen_2024_ena001_propofol_hvr_qsp <- function() {
     lpco2_base <- log(5.2); label("Baseline alveolar PCO2 (kPa)")  # Table 2 PCO2 at baseline = 5.2 kPa
     lpo2_base <- log(14.7); label("Baseline alveolar PO2 (kPa)")  # Table 2 PO2 at baseline = 14.7 kPa
     lvd_vent <- log(2.6); label("Dead-space ventilation (L/min)")  # Table 2 Vp (dead space ventilation) = 2.6 L/min
-    ltau_eff <- log(0.78); label("Effect-site gas-pressure time constant (min)")  # Table 2 tau = 0.78 min
+    ltime_constant_effect_site <- log(0.78); label("Effect-site gas-pressure time constant (min)")  # Table 2 tau = 0.78 min
     lve_base <- log(5.0); label("Baseline minute ventilation (L/min)")  # Table 2 Ventilation at baseline = 5.0 L/min
     lg_co2 <- log(10.7); label("Hypercapnic ventilatory sensitivity G (L/min/kPa)")  # Table 2 G = 10.7 L/min/kPa
     ls_o2 <- log(0.13); label("Hypoxic ventilatory sensitivity S (L/min/%)")  # Table 2 S = 0.13 L/min/%
@@ -282,7 +282,7 @@ Jansen_2024_ena001_propofol_hvr_qsp <- function() {
     pco2_base <- exp(lpco2_base)
     po2_base <- exp(lpo2_base)
     vd_vent <- exp(lvd_vent)
-    tau_eff <- exp(ltau_eff)
+    time_constant_effect_site <- exp(ltime_constant_effect_site)
     ve_base <- exp(lve_base)
     g_co2 <- exp(lg_co2 + etalg_co2)
     s_o2 <- exp(ls_o2 + etals_o2)
@@ -360,8 +360,8 @@ Jansen_2024_ena001_propofol_hvr_qsp <- function() {
       lam0 * q_co * (cven_o2 - ccont_o2_alv)) / v_alv
     d/dt(cven_co2) <- (q_co * (ccont_co2_alv - cven_co2) + lam2 * vco2_prod) / vts_co2
     d/dt(cven_o2) <- (q_co * (ccont_o2_alv - cven_o2) - lam2 * vo2_cons) / vts_o2
-    d/dt(peff_co2) <- (palv_co2 - peff_co2) / tau_eff
-    d/dt(peff_o2) <- (palv_o2 - peff_o2) / tau_eff
+    d/dt(peff_co2) <- (palv_co2 - peff_co2) / time_constant_effect_site
+    d/dt(peff_o2) <- (palv_o2 - peff_o2) / time_constant_effect_site
 
     # ===================================================================
     # 7. Baseline initial conditions. Gas pressures start at the estimated

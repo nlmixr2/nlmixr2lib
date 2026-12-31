@@ -161,13 +161,13 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_human <- function() {
     label("Pemetrexed peripheral volume, from Latz 2006 (L)") # Table 2 and param.R v2_pem = 3.38 L
 
     # ---- Human pharmacodynamics (Table 2; Supplement 3 param.R and alt-model.txt)
-    lalpha <- fixed(log(0.0284))
+    lkgrow_gompertz <- fixed(log(0.0284))
     label("Human NSCLC Gompertz proliferation rate alpha, from Bilous 2018 (1/day)") # Table 2 and param.R alpha = 0.0284 /day
-    lbeta <- fixed(log(1.03e-3))
+    lkdecay_growth <- fixed(log(1.03e-3))
     label("Human NSCLC Gompertz deceleration rate beta, from Bilous 2018 (1/day)") # Table 2 and param.R beta = 1.03e-3 /day
     lkkill <- fixed(log(35.7))
     label("Combined pemetrexed/cisplatin log-kill potency gamma, taken from mouse fit (mL/(mg*day))") # Table 2 and param.R gamma = 35.7
-    ldelta <- fixed(log(3.73))
+    lslope_vascular_normalization_bevacizumab <- fixed(log(3.73))
     label("Bevacizumab vascular-normalization synergy delta, taken from mouse fit (mL/mg)") # Table 2 and param.R delta = 3.73
     ltlag_vascular_normalization <- fixed(log(1.19))
     label("Vascular-normalization delay tau, taken from mouse fit (day)") # Table 2 tau = 1.19 days; param.R tau = 0.119 * 10
@@ -201,10 +201,10 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_human <- function() {
     vp_pemetrexed <- exp(lvp_pemetrexed)
 
     # 2. Fixed human PD parameters
-    alpha <- exp(lalpha)
-    beta <- exp(lbeta)
+    kgrow_gompertz <- exp(lkgrow_gompertz)
+    kdecay_growth <- exp(lkdecay_growth)
     kkill <- exp(lkkill)
-    delta <- exp(ldelta)
+    slope_vascular_normalization_bevacizumab <- exp(lslope_vascular_normalization_bevacizumab)
     tlag_vascular_normalization <- exp(ltlag_vascular_normalization)
     rbase_tumor <- exp(lrbase_tumor)
     damage_transit <- exp(ldamage_transit)
@@ -232,10 +232,10 @@ Schneider_2019_bevacizumab_pemetrexed_cisplatin_human <- function() {
 
     # 4. Tumor growth inhibition ODEs (alt-model.txt)
     Cc_cyto <- Cc_cisplatin + Cc_pemetrexed
-    vascular_quality <- 1 + delta * Cc_bevacizumab
+    vascular_quality <- 1 + slope_vascular_normalization_bevacizumab * Cc_bevacizumab
     kill_rate <- kkill * vascular_quality * Cc_cyto
 
-    d/dt(cycling_cells) <- (alpha - beta * log(cycling_cells / vcell)) * cycling_cells - kill_rate * cycling_cells
+    d/dt(cycling_cells) <- (kgrow_gompertz - kdecay_growth * log(cycling_cells / vcell)) * cycling_cells - kill_rate * cycling_cells
     d/dt(damaged_cells1) <- kill_rate * cycling_cells - damage_transit * damaged_cells1
     d/dt(damaged_cells2) <- damage_transit * (damaged_cells1 - damaged_cells2)
     d/dt(damaged_cells3) <- damage_transit * (damaged_cells2 - damaged_cells3)

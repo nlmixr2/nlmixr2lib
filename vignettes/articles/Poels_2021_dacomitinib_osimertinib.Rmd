@@ -508,8 +508,8 @@ ev_pat <- dplyr::bind_rows(lapply(seq_len(nrow(arm_sched)), function(a) {
 # The same patient (PK and mutation-rate draws) receives both schedules.
 draws <- rxode2::rxSolve(ui, ev_pat[ev_pat$id <= n_pat, ])
 eta_names <- c("etalcl", "etalq", "etalvc", "etalka", "etalvp", "etalka_osimertinib",
-               "etalcl_osimertinib", "etalvc_osimertinib", "etalmu_t790m",
-               "etalmu_nras", "etalmu_c797s")
+               "etalcl_osimertinib", "etalvc_osimertinib", "etalf_mutation_t790m",
+               "etalf_mutation_nras", "etalf_mutation_c797s")
 eta_pat <- as.data.frame(draws$params)[, c("id", eta_names)]
 eta_pat$id <- as.integer(as.character(eta_pat$id))
 stopifnot(nrow(eta_pat) == n_pat, all(apply(eta_pat[, eta_names], 2, sd) > 0))

@@ -32,8 +32,6 @@ Yoneyama_2022_AMG211_qsp <- function() {
     "as_a0s_drug",
     "rl_pore",
     "rs_pore",
-    "alpha_l",
-    "alpha_s",
     "xj_iso",
     "starling_dp",
     "l_bm",
@@ -108,8 +106,8 @@ Yoneyama_2022_AMG211_qsp <- function() {
     as_a0s_drug <- fixed(0.00267); label("Fractional accessible small-pore area for 54 kDa AMG211 (unitless)") # Table 2: AS/A0S = 0.00267
     rl_pore     <- fixed(22.85);   label("Endothelial large-pore radius (nm)") # Table 2 (ref 24): rL = 22.85
     rs_pore     <- fixed(4.44);    label("Endothelial small-pore radius (nm)") # Table 2 (ref 24): rS = 4.44
-    alpha_l     <- fixed(0.042);   label("Fractional hydraulic conductance of large pores (unitless)") # Table 2 (ref 24): alphaL = 0.042
-    alpha_s     <- fixed(0.958);   label("Fractional hydraulic conductance of small pores (unitless)") # Table 2 (ref 24): alphaS = 0.958
+    f_hydraulic_conductance_large_pore     <- fixed(0.042);   label("Fractional hydraulic conductance of large pores (unitless)") # Table 2 (ref 24): alphaL = 0.042
+    f_hydraulic_conductance_small_pore     <- fixed(0.958);   label("Fractional hydraulic conductance of small pores (unitless)") # Table 2 (ref 24): alphaS = 0.958
     xj_iso      <- fixed(0.38);    label("Isogravimetric lymph flow coefficient (unitless)") # Table 2 (ref 24): xj = 0.38
     starling_dp <- fixed(1);       label("Starling net transvascular pressure difference (mmHg)") # Table 2 (ref 24): DeltaP - sigma_a*DeltaPi = 1
 
@@ -162,13 +160,13 @@ Yoneyama_2022_AMG211_qsp <- function() {
     # Two-pore coefficients for 54 kDa AMG211 via S1 Text Eqs S15-S18
     c_tp       <- (8.3144626 * 310.15 / (6 * 3.141592653589793 * 6.02214076e23)) *
                   (8 / (starling_dp * 133.322368)) * 1e27
-    xpl_drug   <- c_tp * (1 / ae_drug) * al_a0l_drug * (alpha_l / (rl_pore * rl_pore))
-    xps_drug   <- c_tp * (1 / ae_drug) * as_a0s_drug * (alpha_s / (rs_pore * rs_pore))
-    pel_drug   <- (alpha_l + xj_iso) * (1 - sigvl_drug) / xpl_drug
-    pes_drug   <- (alpha_s - xj_iso) * (1 - sigvs_drug) / xps_drug
+    xpl_drug   <- c_tp * (1 / ae_drug) * al_a0l_drug * (f_hydraulic_conductance_large_pore / (rl_pore * rl_pore))
+    xps_drug   <- c_tp * (1 / ae_drug) * as_a0s_drug * (f_hydraulic_conductance_small_pore / (rs_pore * rs_pore))
+    pel_drug   <- (f_hydraulic_conductance_large_pore + xj_iso) * (1 - sigvl_drug) / xpl_drug
+    pes_drug   <- (f_hydraulic_conductance_small_pore - xj_iso) * (1 - sigvs_drug) / xps_drug
     psgen_drug <- (xpl_drug * pel_drug) / (exp(pel_drug) - 1) +
                   (xps_drug * pes_drug) / (exp(pes_drug) - 1)
-    jgen_drug  <- 1 - (alpha_l + xj_iso) * sigvl_drug - (alpha_s - xj_iso) * sigvs_drug
+    jgen_drug  <- 1 - (f_hydraulic_conductance_large_pore + xj_iso) * sigvl_drug - (f_hydraulic_conductance_small_pore - xj_iso) * sigvs_drug
 
     # Effective T-cell transmigration flows Q'' and retention factors
     qpp_bm       <- (q_bone_marrow    * j_bm)    / (q_bone_marrow    + j_bm)

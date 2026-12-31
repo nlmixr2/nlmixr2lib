@@ -41,7 +41,7 @@ Volkova_2012_ceftiofur_cattle_qsp <- function() {
   )
   vignette <- "Volkova_2012_ceftiofur_cattle_qsp"
   paper_specific_parameters <- c(
-    "alpha_fit",
+    "fitcost",
     "f_init_nmax",
     "f_res_inflow",
     "k_flow",
@@ -153,7 +153,7 @@ Volkova_2012_ceftiofur_cattle_qsp <- function() {
 
     # Kept untransformed because the global sensitivity analysis explores
     # alpha ~ U(-0.2, 0.2) (allowing a negative fitness cost = fitness gain).
-    alpha_fit <- fixed(0.05)
+    fitcost <- fixed(0.05)
     label("Resistance fitness cost as a fraction of specific growth rate r, alpha (fraction)") # Table 1: a (text alpha) = 0.05 (from [42])
 
     # Cattle-class resistant fraction in ingested in-flow (Table 1, upsilon;
@@ -235,7 +235,7 @@ Volkova_2012_ceftiofur_cattle_qsp <- function() {
       (1 - f_res_inflow) * k_flow * n_total -
       k_flow * bact_susceptible
 
-    d/dt(bact_resistant) <- kgrow * (1 - alpha_fit) * (1 - n_total / nmax) * er * bact_resistant +
+    d/dt(bact_resistant) <- kgrow * (1 - fitcost) * (1 - n_total / nmax) * er * bact_resistant +
       k_plasmid * bact_resistant * bact_susceptible / n_total_safe +
       f_res_inflow * k_flow * n_total -
       k_flow * bact_resistant

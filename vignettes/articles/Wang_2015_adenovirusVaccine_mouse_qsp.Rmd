@@ -81,7 +81,7 @@ is equation (10).
 | `kgrow_te1`, `kgrow_tumor`, `kgrow_te3` (proliferation) | Table 1 | Table 1 |
 | `k_te1_te2`, `k_te2_te1`, `k_te2_te3`, `k_te3_te2` (T-cell flows) | Table 1 | Table 1 |
 | `ksyn_tn`-`kkill_cpos` (production / transfer) | Table 1 | Table 1 |
-| `alpha_sat`, `ec50_ifng`, `ec50_tnfa`, `km_adenovirus_antigen` (saturation) | Table 1 | Table 1 |
+| `halfsat_squared_te1`, `ec50_ifng`, `ec50_tnfa`, `km_adenovirus_antigen` (saturation) | Table 1 | Table 1 |
 | `ksyn_tnfa_constitutive`, `ksyn_ifng`, `ksyn_tnfa_autocrine` (cytokine production) | Table 1 | Table 1 |
 | `k_crowding_cneg`, `sf_tcr_expression` | Table 1 | Table 1 |
 | `volb` = 1400, `v_lymph_node` = 0.25 mm^3 | text | Model calibration (refs 39, 40) |
@@ -227,7 +227,7 @@ stopifnot(sim$lv[1] == 0) # no antigen before vaccination
   are observed directly. This matches the paper, which presents point-trajectory
   comparisons rather than prediction intervals.
 
-* **Small-volume regularizer `eps` (epsilon).** The paper describes `epsilon`
+* **Small-volume regularizer `floor_denominator` (epsilon).** The paper describes `epsilon`
   only as "a small positive constant representing a small volume of tissue that
   excludes tumor and effector CD8+ T cells" and sets `epsilon` approximately 0
   in its stability analysis; it prints no numeric value. `epsilon` guards the
@@ -270,6 +270,6 @@ stopifnot(sim$lv[1] == 0) # no antigen before vaccination
   vaccinations and enhanced T-cell cytotoxicity / proliferation by changing dose
   timing or specific parameters at simulation time. These are simulation
   scenarios over the same calibrated model, reproducible by supplying a
-  multi-dose event table into `lv` and/or overriding `kkill_cpos` / `kgrow_te3` / `alpha_sat`
+  multi-dose event table into `lv` and/or overriding `kkill_cpos` / `kgrow_te3` / `halfsat_squared_te1`
   at `rxSolve()` time; they are not separate models.
 ```

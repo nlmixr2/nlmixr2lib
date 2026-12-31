@@ -59,7 +59,8 @@ Wang_2024_evorpacept_qsp <- function() {
     "k_cl_acd47",
     "rbc_cd47",
     "krec_acd47",
-    "chi_cd47_acd47_3d"
+    "k_m1p0_tcr_nonsignal",
+    "k_m1p1_tcr_nonsignal"
   )
 
   population <- list(
@@ -182,7 +183,7 @@ Wang_2024_evorpacept_qsp <- function() {
     k_m1p0_tcr_on <- fixed(5203129616.640002); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*nmol/dm^2))")  # Table S2 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400.0); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Table S2 (k_M1p0_TCR_off = 1 1/second)
     k_m1p0_tcr_p <- fixed(86400.0); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S2 (k_M1p0_TCR_p = 1 1/second)
-    phi_m1p0_tcr <- fixed(7776.0); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signa... (1/day)")  # Table S2 (phi_M1p0_TCR = 0.09 1/second)
+    k_m1p0_tcr_nonsignal <- fixed(7776.0); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signa... (1/day)")  # Table S2 (phi_M1p0_TCR = 0.09 1/second)
     n_m1p0_tcr <- fixed(10.0); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Table S2 (N_M1p0_TCR = 10 dimensionless)
     tcr_p0_total <- fixed(0.0017238567613680398); label("Total number of TCR molecules per naive T cell calculated based on the number of ... (nmol/dm^2)")  # Table S2 (TCR_p0_tot = 103.81308067036068 molecule/micrometer^2)
     k_p1_up <- fixed(8671882694400000.0); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/nmol)")  # Table S2 (k_P1_up = 14.4 1/day/cell)
@@ -196,7 +197,7 @@ Wang_2024_evorpacept_qsp <- function() {
     k_m1p1_tcr_on <- fixed(5203129616.640002); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*nmol/dm^2))")  # Table S2 (k_M1p1_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p1_tcr_off <- fixed(86400.0); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Table S2 (k_M1p1_TCR_off = 1 1/second)
     k_m1p1_tcr_p <- fixed(86400.0); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S2 (k_M1p1_TCR_p = 1 1/second)
-    phi_m1p1_tcr <- fixed(7776.0); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signa... (1/day)")  # Table S2 (phi_M1p1_TCR = 0.09 1/second)
+    k_m1p1_tcr_nonsignal <- fixed(7776.0); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signa... (1/day)")  # Table S2 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10.0); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Table S2 (N_M1p1_TCR = 10 dimensionless)
     tcr_p1_total <- fixed(0.0017238567613680398); label("Total number of TCR molecules per naive T cell calculated based on the number of ... (nmol/dm^2)")  # Table S2 (TCR_p1_tot = 103.81308067036068 molecule/micrometer^2)
     q_P_aPD1 <- fixed(0.791424); label("Capillary filtration rate of aPD1 between central and peripheral compartment(Aham... (L/day)")  # Table S2 (q_P_aPD1 = 9.16e-06 liter/second)
@@ -253,9 +254,9 @@ Wang_2024_evorpacept_qsp <- function() {
     koff_cd80_pdl1 <- fixed(519782.4); label("koff of CD80-PDL1 binding calculated based on the measured kd and kon (Cheng 2014... (1/day)")  # Table S2 (koff_CD80_PDL1 = 6.016 1/second)
     koff_ctla4_actla4 <- fixed(602.25984); label("koff of CTLA4-aCTLA4 binding calculated based on the measured kd and kon (Wang 20... (1/day)")  # Table S2 (koff_CTLA4_aCTLA4 = 0.0069706 1/second)
     koff_cd80_cd80 <- fixed(866.5920000000001); label("koff of CD80 self-association calculated based on the measured kd and kon (Ikemiz... (1/day)")  # Table S2 (koff_CD80_CD80 = 0.01003 1/second)
-    chi_pd1_apd1 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_PD1_aPD1 = 33.33333309532274 1/nanometer)
-    chi_pdl1_apdl1 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_PDL1_aPDL1 = 33.33333309532274 1/nanometer)
-    chi_ctla4_actla4 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_CTLA4_aCTLA4 = 33.33333309532274 1/nanometer)
+    crossarm_efficiency_pd1_apd1 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_PD1_aPD1 = 33.33333309532274 1/nanometer)
+    crossarm_efficiency_pdl1_apdl1 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_PDL1_aPDL1 = 33.33333309532274 1/nanometer)
+    crossarm_efficiency_ctla4_actla4 <- fixed(3333333309.5322742); label("Antibody cross-arm binding efficiency that also includes the conversion of kon fr... (1/dm)")  # Table S2 (Chi_CTLA4_aCTLA4 = 33.33333309532274 1/nanometer)
     pd1_50 <- fixed(9.963234403043078e-05); label("PD1/PDL1 concentration for half-maximal T cell inactivation (Jafarnejad 2019, PMI... (nmol/dm^2)")  # Table S2 (PD1_50 = 6 molecule/micrometer^2)
     n_pd1 <- fixed(2.0); label("Hill coefficient for PD1/PDL1 half-maximal T cell inactivation (estimated) (unitless)")  # Table S2 (n_PD1 = 2 dimensionless)
     cd28_cd8x_50 <- fixed(0.0033210781343476926); label("CD28-CD80/CD28-CD86 concentration for half-maximal T cell co-estimulation estimat... (nmol/dm^2)")  # Table S2 (CD28_CD8X_50 = 200 molecule/micrometer^2)
@@ -329,7 +330,7 @@ Wang_2024_evorpacept_qsp <- function() {
     kdeg_aCD47 <- fixed(3.0); label("Degradation rate of anti-CD47 antibody in the endosomal compartment (Kendrick 201... (1/day)")  # Table S2 (kdeg_aCD47 = 3 1/day)
     kon_cd47_acd47 <- fixed(0.792); label("Association rate of anti-CD47 antibody and CD47 (1/day/nM)")  # Table S2 (kon_CD47_aCD47 = 0.00055 1/minute/nanomolarity)
     koff_cd47_acd47 <- fixed(1.584); label("Dissociation rate of anti-CD47 antibody and CD47 (fitted) (1/day)")  # Table S2 (koff_CD47_aCD47 = 0.0011 1/minute)
-    chi_cd47_acd47_3d <- fixed(100.0); label("aCD47 antibody cross-arm binding strength (unitless)")  # Table S2 (Chi_CD47_aCD47_3D = 100 dimensionless)
+    crossarm_efficiency_cd47_acd47_3d <- fixed(100.0); label("aCD47 antibody cross-arm binding strength (unitless)")  # Table S2 (Chi_CD47_aCD47_3D = 100 dimensionless)
     kon_cd47_sirpa <- fixed(9000000.0); label("kon of CD47-SIRPa binding (Hayes 2020, PMID: 31964705) (1/(nM*day*dm))")  # Table S2 (kon_CD47_SIRPa = 0.0625 1/(micromolarity*minute*nanometer))
     koff_cd47_sirpa <- fixed(432.0); label("koff of CD47-SIRPa binding (Hayes 2020, PMID: 31964705) (1/day)")  # Table S2 (koff_CD47_SIRPa = 0.3 1/minute)
     sirpa_50 <- fixed(0.0006143994548543231); label("SIRPa occupancy for half-maximal CD47/SIRPa inhibition on phagocytosis of cancer ... (nmol/dm^2)")  # Table S2 (SIRPa_50 = 37 molecule/micrometer^2)
@@ -418,8 +419,8 @@ Wang_2024_evorpacept_qsp <- function() {
     a_k_M1p1_TCR_p <- k_m1p1_tcr_p
     a_p0_50 <- p0_50
     a_p1_50 <- p1_50
-    a_phi_M1p0_TCR <- phi_m1p0_tcr
-    a_phi_M1p1_TCR <- phi_m1p1_tcr
+    a_phi_M1p0_TCR <- k_m1p0_tcr_nonsignal
+    a_phi_M1p1_TCR <- k_m1p1_tcr_nonsignal
 
     # ---- compartment capacities ----
     m_V_C <- vol_v_c
@@ -745,9 +746,9 @@ Wang_2024_evorpacept_qsp <- function() {
     v110 <- kon_pd1_pdl1*x_syn_T_C1_PD1*x_syn_T_C1_PDL1-koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1   # R110 binding and unbinding of PD1 PDL1 in synapse
     v111 <- kon_pd1_pdl2*x_syn_T_C1_PD1*x_syn_T_C1_PDL2-koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2   # R111 binding and unbinding of PD1 PDL2 in synapse
     v112 <- 2*kon_pd1_apd1*(x_syn_T_C1_PD1*x_V_T_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_T_C1_PD1_aPD1   # R112 binding and unbinding of PD1 to aPD1 on T surface in synapse
-    v113 <- chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_C1_PD1*x_syn_T_C1_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_C1_PD1_aPD1_PD1   # R113 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
+    v113 <- crossarm_efficiency_pd1_apd1*kon_pd1_apd1*(x_syn_T_C1_PD1*x_syn_T_C1_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_C1_PD1_aPD1_PD1   # R113 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
     v114 <- 2*kon_pdl1_apdl1*(x_syn_T_C1_PDL1*x_V_T_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_PDL1_aPDL1   # R114 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v115 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_PDL1_aPDL1_PDL1   # R115 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
+    v115 <- crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_PDL1_aPDL1_PDL1   # R115 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
     v116 <- 2*kon_cd28_cd80*x_syn_T_C1_CD28*x_syn_T_C1_CD80-koff_cd28_cd80*x_syn_T_C1_CD28_CD80   # R116 binding and unbinding of CD28 and CD80 in synapse
     v117 <- kon_cd28_cd80*x_syn_T_C1_CD28*x_syn_T_C1_CD28_CD80-2*koff_cd28_cd80*x_syn_T_C1_CD28_CD80_CD28   # R117 binding and unbinding of CD28-CD80 and CD28 in synapse
     v118 <- kon_cd28_cd86*x_syn_T_C1_CD28*x_syn_T_C1_CD86-koff_cd28_cd86*x_syn_T_C1_CD28_CD86   # R118 binding and unbinding of CD28 and CD86 in synapse
@@ -759,13 +760,13 @@ Wang_2024_evorpacept_qsp <- function() {
     v124 <- 2*kon_ctla4_cd86*x_syn_T_C1_CTLA4*x_syn_T_C1_CD86-koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4   # R124 binding and unbinding of CTLA4 and CD86 in synapse
     v125 <- kon_ctla4_cd86*x_syn_T_C1_CD86_CTLA4*x_syn_T_C1_CD86-2*koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4_CD86   # R125 binding and unbinding of CD86-CTLA4 and CD86 in synapse
     v126 <- 4*kon_ctla4_actla4*(x_syn_T_C1_CTLA4*x_V_T_aCTLA4/f_volume_available_t_actla4)-koff_ctla4_actla4*x_syn_T_C1_CTLA4_aCTLA4   # R126 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
-    v127 <- 2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_C1_CTLA4_aCTLA4_CTLA4   # R127 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
+    v127 <- 2*crossarm_efficiency_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_C1_CTLA4_aCTLA4_CTLA4   # R127 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
     v128 <- kon_cd80_cd80*x_syn_T_C1_CD80m*x_syn_T_C1_CD80m-koff_cd80_cd80*x_syn_T_C1_CD80   # R128 self-association and dissociation of CD80 monomers in synapse
     v129 <- kon_cd80_pdl1*x_syn_T_C1_CD80m*x_syn_T_C1_PDL1-koff_cd80_pdl1*x_syn_T_C1_PDL1_CD80   # R129 binding and unbinding of CD80 and PDL1 in synapse
     v130 <- kon_cd28_cd80*x_syn_T_C1_PDL1_CD80*x_syn_T_C1_CD28-koff_cd28_cd80*x_syn_T_C1_PDL1_CD80_CD28   # R130 binding and unbinding of PDL1-CD80 and CD28 in synapse
     v131 <- 2*kon_ctla4_cd80*x_syn_T_C1_PDL1_CD80*x_syn_T_C1_CTLA4-koff_ctla4_cd80*x_syn_T_C1_PDL1_CD80_CTLA4   # R131 binding and unbinding of PDL1-CD80 and CTLA4 in synapse
     v132 <- 2*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_V_T_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1   # R132 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v133 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1_TPDL1   # R133 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
+    v133 <- crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_C1_TPDL1_aPDL1_TPDL1   # R133 binding and unbinding of PDL1 to PDL1-aPDL1 on C1 surface in synapse
     v134 <- k_out_pdl1*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_PDL1_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell))   # R134 Translocation of PDL1 between cell surface and cytoplasm
     v135 <- k_out_pdl1*r_pdl2apc*x_V_T_IFNg/(x_V_T_IFNg+a_IFNg_50_ind)*(1-x_syn_T_APC_PDL2_total/(apc_pdl1_base*r_pdl1_ifng/a_cancer_cell*r_pdl2apc))   # R135 Translocation of PDL2 between cell surface and cytoplasm
     v136 <- k_in_pdl1*(apc_pdl1_base/a_cancer_cell-x_syn_T_APC_PDL1_total)   # R136 Translocation of PDL1 between cell surface and cytoplasm
@@ -773,9 +774,9 @@ Wang_2024_evorpacept_qsp <- function() {
     v138 <- kon_pd1_pdl1*x_syn_T_APC_PD1*x_syn_T_APC_PDL1-koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1   # R138 binding and unbinding of PD1 PDL1 in synapse
     v139 <- kon_pd1_pdl2*x_syn_T_APC_PD1*x_syn_T_APC_PDL2-koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2   # R139 binding and unbinding of PD1 PDL2 in synapse
     v140 <- 2*kon_pd1_apd1*(x_syn_T_APC_PD1*x_V_LN_aPD1/f_volume_available_ln_apd1)-koff_pd1_apd1*x_syn_T_APC_PD1_aPD1   # R140 binding and unbinding of PD1 to aPD1 on T surface in synapse
-    v141 <- chi_pd1_apd1*kon_pd1_apd1*(x_syn_T_APC_PD1*x_syn_T_APC_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_APC_PD1_aPD1_PD1   # R141 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
+    v141 <- crossarm_efficiency_pd1_apd1*kon_pd1_apd1*(x_syn_T_APC_PD1*x_syn_T_APC_PD1_aPD1)-2*koff_pd1_apd1*x_syn_T_APC_PD1_aPD1_PD1   # R141 binding and unbinding of PD1 to PD1-aPD1 on T surface in synapse
     v142 <- 2*kon_pdl1_apdl1*(x_syn_T_APC_PDL1*x_V_LN_aPDL1/f_volume_available_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_PDL1_aPDL1   # R142 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
-    v143 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_PDL1_aPDL1_PDL1   # R143 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
+    v143 <- crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_PDL1_aPDL1_PDL1   # R143 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
     v144 <- 2*kon_cd28_cd80*x_syn_T_APC_CD28*x_syn_T_APC_CD80-koff_cd28_cd80*x_syn_T_APC_CD28_CD80   # R144 binding and unbinding of CD28 and CD80 in synapse
     v145 <- kon_cd28_cd80*x_syn_T_APC_CD28*x_syn_T_APC_CD28_CD80-2*koff_cd28_cd80*x_syn_T_APC_CD28_CD80_CD28   # R145 binding and unbinding of CD28-CD80 and CD28 in synapse
     v146 <- kon_cd28_cd86*x_syn_T_APC_CD28*x_syn_T_APC_CD86-koff_cd28_cd86*x_syn_T_APC_CD28_CD86   # R146 binding and unbinding of CD28 and CD86 in synapse
@@ -787,13 +788,13 @@ Wang_2024_evorpacept_qsp <- function() {
     v152 <- 2*kon_ctla4_cd86*x_syn_T_APC_CTLA4*x_syn_T_APC_CD86-koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4   # R152 binding and unbinding of CTLA4 and CD86 in synapse
     v153 <- kon_ctla4_cd86*x_syn_T_APC_CD86_CTLA4*x_syn_T_APC_CD86-2*koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4_CD86   # R153 binding and unbinding of CD86-CTLA4 and CD86 in synapse
     v154 <- 4*kon_ctla4_actla4*(x_syn_T_APC_CTLA4*x_V_LN_aCTLA4/f_volume_available_ln_actla4)-koff_ctla4_actla4*x_syn_T_APC_CTLA4_aCTLA4   # R154 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
-    v155 <- 2*chi_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_APC_CTLA4_aCTLA4_CTLA4   # R155 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
+    v155 <- 2*crossarm_efficiency_ctla4_actla4*kon_ctla4_actla4*(x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_aCTLA4)-2*koff_ctla4_actla4*x_syn_T_APC_CTLA4_aCTLA4_CTLA4   # R155 binding and unbinding of CTLA4 to aCTLA4 on T surface in synapse
     v156 <- kon_cd80_cd80*x_syn_T_APC_CD80m*x_syn_T_APC_CD80m-koff_cd80_cd80*x_syn_T_APC_CD80   # R156 self-association and dissociation of CD80 monomers in synapse
     v157 <- kon_cd80_pdl1*x_syn_T_APC_CD80m*x_syn_T_APC_PDL1-koff_cd80_pdl1*x_syn_T_APC_PDL1_CD80   # R157 binding and unbinding of CD80 and PDL1 in synapse
     v158 <- kon_cd28_cd80*x_syn_T_APC_PDL1_CD80*x_syn_T_APC_CD28-koff_cd28_cd80*x_syn_T_APC_PDL1_CD80_CD28   # R158 binding and unbinding of PDL1-CD80 and CD28 in synapse
     v159 <- 2*kon_ctla4_cd80*x_syn_T_APC_PDL1_CD80*x_syn_T_APC_CTLA4-koff_ctla4_cd80*x_syn_T_APC_PDL1_CD80_CTLA4   # R159 binding and unbinding of PDL1-CD80 and CTLA4 in synapse
     v160 <- 2*kon_pdl1_apdl1*(x_syn_T_APC_TPDL1*x_V_LN_aPDL1/f_volume_available_ln_apdl1)-koff_pdl1_apdl1*x_syn_T_APC_TPDL1_aPDL1   # R160 binding and unbinding of PDL1 to aPDL1 on APC surface in synapse
-    v161 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_TPDL1_aPDL1_TPDL1   # R161 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
+    v161 <- crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_T_APC_TPDL1_aPDL1_TPDL1   # R161 binding and unbinding of PDL1 to PDL1-aPDL1 on APC surface in synapse
     v162 <- k_th_act*H_APCh*H_P1*x_V_LN_nT0   # R162 Naive T cell activation
     v163 <- k_th_act*H_APCh*H_P1*x_V_LN_nT0*n_t1_clones   # R163 Naive T cell activation
     v164 <- k_t0_pro/N_aTh*x_V_LN_aTh   # R164 aTh cell proliferation
@@ -846,7 +847,7 @@ Wang_2024_evorpacept_qsp <- function() {
     v211 <- kint_CD47*x_V_C_CD47_aCD47/f_volume_available_c_acd47   # R211 Internalization of CD47-aCD47 on red blood cell
     v212 <- kint_CD47*x_V_C_CD47_aCD47_CD47/f_volume_available_c_acd47   # R212 Internalization of CD47-aCD47-CD47 on red blood cell
     v213 <- 2*kon_cd47_acd47*x_V_C_aCD47/f_volume_available_c_acd47*x_V_C_CD47/f_volume_available_c_acd47-koff_cd47_acd47*x_V_C_CD47_aCD47/f_volume_available_c_acd47   # R213 Binding and unbinding of anti-CD47 antibody to CD47 on red blood cell
-    v214 <- chi_cd47_acd47_3d*kon_cd47_acd47*x_V_C_CD47_aCD47/f_volume_available_c_acd47*x_V_C_CD47/f_volume_available_c_acd47-2*koff_cd47_acd47*x_V_C_CD47_aCD47_CD47/f_volume_available_c_acd47   # R214 Binding and unbinding of CD47-aCD47 complex to CD47 on red blood cell
+    v214 <- crossarm_efficiency_cd47_acd47_3d*kon_cd47_acd47*x_V_C_CD47_aCD47/f_volume_available_c_acd47*x_V_C_CD47/f_volume_available_c_acd47-2*koff_cd47_acd47*x_V_C_CD47_aCD47_CD47/f_volume_available_c_acd47   # R214 Binding and unbinding of CD47-aCD47 complex to CD47 on red blood cell
     v215 <- kint_aCD47*x_V_C_aCD47/f_volume_available_c_acd47   # R215 Internalization of anti-CD47 antibody by endothelial cells
     v216 <- koff_fcrn_acd47/kd_FcRn_aCD47*x_V_endo_aCD47*x_V_endo_FcRn-koff_fcrn_acd47*x_V_endo_FcRn_aCD47   # R216 Binding and unbinding of anti-CD47 antibody to neonatal Fc receptor in the endosomal compartment
     v217 <- krec_acd47*x_V_endo_FcRn_aCD47   # R217 Recycling of anti-CD47 antibody from endothelial cell back into plasma
@@ -861,13 +862,13 @@ Wang_2024_evorpacept_qsp <- function() {
     v226 <- kon_pd1_pdl1*x_syn_M_C_PD1*x_syn_M_C_PDL1-koff_pd1_pdl1*x_syn_M_C_PD1_PDL1   # R226 binding and unbinding of PD1 PDL1 in synapse
     v227 <- kon_pd1_pdl2*x_syn_M_C_PD1*x_syn_M_C_PDL2-koff_pd1_pdl2*x_syn_M_C_PD1_PDL2   # R227 binding and unbinding of PD1 PDL2 in synapse
     v228 <- 2*kon_pd1_apd1*(x_syn_M_C_PD1*x_V_T_aPD1/f_volume_available_t_apd1)-koff_pd1_apd1*x_syn_M_C_PD1_aPD1   # R228 binding and unbinding of PD1 to aPD1 on macrophage surface in synapse
-    v229 <- chi_pd1_apd1*kon_pd1_apd1*(x_syn_M_C_PD1*x_syn_M_C_PD1_aPD1)-2*koff_pd1_apd1*x_syn_M_C_PD1_aPD1_PD1   # R229 binding and unbinding of PD1 to PD1-aPD1 on macrophage surface in synapse
+    v229 <- crossarm_efficiency_pd1_apd1*kon_pd1_apd1*(x_syn_M_C_PD1*x_syn_M_C_PD1_aPD1)-2*koff_pd1_apd1*x_syn_M_C_PD1_aPD1_PD1   # R229 binding and unbinding of PD1 to PD1-aPD1 on macrophage surface in synapse
     v230 <- 2*kon_pdl1_apdl1*(x_syn_M_C_PDL1*x_V_T_aPDL1/f_volume_available_t_apdl1)-koff_pdl1_apdl1*x_syn_M_C_PDL1_aPDL1   # R230 binding and unbinding of PDL1 to aPDL1 on C1 surface in synapse
-    v231 <- chi_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_M_C_PDL1*x_syn_M_C_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_M_C_PDL1_aPDL1_PDL1   # R231 binding and unbinding of PDL1 to PDL1-aPDL1 on cancer cell surface in synapse
+    v231 <- crossarm_efficiency_pdl1_apdl1*kon_pdl1_apdl1*(x_syn_M_C_PDL1*x_syn_M_C_PDL1_aPDL1)-2*koff_pdl1_apdl1*x_syn_M_C_PDL1_aPDL1_PDL1   # R231 binding and unbinding of PDL1 to PDL1-aPDL1 on cancer cell surface in synapse
     v232 <- kon_cd80_cd80*x_syn_M_C_CD80m*x_syn_M_C_CD80m-koff_cd80_cd80*x_syn_M_C_CD80   # R232 self-association and dissociation of CD80 monomers in synapse
     v233 <- kon_cd80_pdl1*x_syn_M_C_CD80m*x_syn_M_C_PDL1-koff_cd80_pdl1*x_syn_M_C_PDL1_CD80   # R233 binding and unbinding of CD80 and PDL1 in synapse
     v234 <- 2*kon_cd47_acd47*(x_syn_M_C_CD47*x_V_T_aCD47/f_volume_available_t_acd47)-koff_cd47_acd47*x_syn_M_C_CD47_aCD47   # R234 binding and unbinding of CD47 to aCD47 on cancer cell surface in synapse
-    v235 <- chi_cd47_acd47_3d*kon_cd47_acd47/d_syn*(x_syn_M_C_CD47*x_syn_M_C_CD47_aCD47)-2*koff_cd47_acd47*x_syn_M_C_CD47_aCD47_CD47   # R235 binding and unbinding of CD47 to CD47-aCD47 on cancer cell surface in synapse
+    v235 <- crossarm_efficiency_cd47_acd47_3d*kon_cd47_acd47/d_syn*(x_syn_M_C_CD47*x_syn_M_C_CD47_aCD47)-2*koff_cd47_acd47*x_syn_M_C_CD47_aCD47_CD47   # R235 binding and unbinding of CD47 to CD47-aCD47 on cancer cell surface in synapse
     v236 <- kint_CD47*x_syn_M_C_CD47_aCD47   # R236 Internalization of CD47-aCD47 on cancer cell
     v237 <- kint_CD47*x_syn_M_C_CD47_aCD47_CD47   # R237 Internalization of CD47-aCD47-CD47 on cancer cell
     v238 <- k_m1_phago*x_V_T_C1*x_V_T_Mac_M1/(x_V_T_Mac_M1+k_mac_c*x_V_T_C1+a_cell)*(1-H_Mac_C)*(1-H_IL10_phago)   # R238 M1 macrophage-mediated killing of cancer cell

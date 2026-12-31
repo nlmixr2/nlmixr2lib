@@ -485,8 +485,8 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     kdelay_insulin_action <- fixed(0.007136581220000962); label("Delay rate between insulin signal and insulin action (1/min)") # Table S3 ki 0.00714
     p_2u <- fixed(0.031574982639687825); label("Rate of insulin action on adipose tissue (1/min)") # Table S3 p2U 0.0316
     k_sec <- fixed(2.493487345888497); label("Pancreatic responsivity to the rate of glucose change (pmol*dL/kg/mg)") # Table S3 K 2.49
-    alpha_sec <- fixed(0.048032522137671056); label("Delay between glucose signal and insulin secretion (1/min)") # Table S3 alpha 0.0480
-    beta_sec <- fixed(0.10116062473595067); label("Pancreatic responsivity to glucose (pmol*dL/kg/min/mg)") # Table S3 beta 0.101
+    kout_provision <- fixed(0.048032522137671056); label("Delay between glucose signal and insulin secretion (1/min)") # Table S3 alpha 0.0480
+    responsivity_static_glucose <- fixed(0.10116062473595067); label("Pancreatic responsivity to glucose (pmol*dL/kg/min/mg)") # Table S3 beta 0.101
     k_portal_liver <- fixed(0.4918363019611968); label("Transfer rate between portal vein and liver (1/min)") # Table S3 gamma 0.492
     k_renal_extraction <- fixed(0.00045775017048966843); label("Renal glucose extraction rate (1/min)") # Table S3 ke10 0.000458
     threshold_renal_extraction <- fixed(344.5076669051642); label("Renal glucose extraction threshold (mg/kg)") # Table S3 ke2 345
@@ -662,7 +662,7 @@ Herrgardh_2023_insulinResistance_qsp <- function() {
     d/dt(i_1) <- -kdelay_insulin_action * (i_1 - insulin) * tconv
     d/dt(i_d) <- -kdelay_insulin_action * (i_d - i_1) * tconv
     d/dt(ipo) <- (-k_portal_liver * ipo + s_po) * f_ir_ins * tconv
-    d/dt(ysec) <- -alpha_sec * (ysec - beta_sec * (glucose_mgdl - g_b)) * tconv
+    d/dt(ysec) <- -kout_provision * (ysec - responsivity_static_glucose * (glucose_mgdl - g_b)) * tconv
     # Adipose insulin moves only while solid meal glucose is in the stomach
     # (multimodel.txt factor Q_sto1/(Q_sto1 + 0.01)).
     d/dt(ins_f) <- (-p_2u * ins_f + p_2u * (insulin - i_b)) * tconv * (qsto1 / (qsto1 + 0.01))

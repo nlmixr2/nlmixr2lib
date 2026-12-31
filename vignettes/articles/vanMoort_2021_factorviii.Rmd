@@ -88,7 +88,7 @@ Aafact (2%).
 | `etalcl`, `etalvc` block | 37.6 %CV, 14.1 %CV, r = 0.456 | Table 2 final model |
 | `addSd` | 0.0065 IU/mL | Table 2 final model, 0.65 IU/dL |
 | `propSd` | 0.137 | Table 2 final model, 13.7% |
-| `theta_bdp` | fixed(0) (unreported) | Supplementary Table S2 model 13 'correction for FVIII-BDD' |
+| `f_underread_bdd` | fixed(0) (unreported) | Supplementary Table S2 model 13 'correction for FVIII-BDD' |
 | Endogenous baseline (`FVIIIRECENT`) | additive | Methods 'PK modelling' |
 
 # Virtual cohort
@@ -475,7 +475,7 @@ as.data.frame(nca_res) |>
   correction added no parameter (9 parameters in both models 10 and 13), so
   it was fixed, but its value is not reported anywhere in the paper or the
   supplement. It is encoded in the form the same group used in Preijers 2021
-  (`Cc = prediction * (1 - theta_bdp * FORM_FVIII_BDD)`) with `theta_bdp`
+  (`Cc = prediction * (1 - f_underread_bdd * FORM_FVIII_BDD)`) with `f_underread_bdd`
   held at `fixed(0)`, so `FORM_FVIII_BDD` currently has no effect. The
   population parameters describe the FVIII activity of full-length and
   plasma-derived products; Refacto AF samples (4 of 57 patients) would read

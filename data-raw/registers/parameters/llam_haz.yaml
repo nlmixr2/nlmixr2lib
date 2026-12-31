@@ -58,5 +58,49 @@ former_names:
   now: llam_haz
   models: 3
   step: one-meaning
+- name: llambda12
+  now: llam_haz_dropout
+  models: 1
+  step: greek-letters
+- name: llambda13
+  now: llam_haz_death
+  models: 1
+  step: greek-letters
+- name: llambda_death
+  now: llam_haz_death
+  models: 1
+  step: greek-letters
+- name: llambda_drop_pr0
+  now: llam_haz_drop_pr0
+  models: 2
+  step: greek-letters
+- name: llambda_drop_pr1
+  now: llam_haz_drop_pr1
+  models: 2
+  step: greek-letters
+- name: llambda_drop_pr2
+  now: llam_haz_drop_pr2
+  models: 2
+  step: greek-letters
+- name: llambda_drop_pr3
+  now: llam_haz_drop_pr3
+  models: 2
+  step: greek-letters
+- name: llambda_drop_pr4
+  now: llam_haz_drop_pr4
+  models: 2
+  step: greek-letters
+- name: llambda_haz
+  now: llam_haz
+  models: 1
+  step: greek-letters
+- name: llambda_os
+  now: llam_haz_os
+  models: 1
+  step: greek-letters
+- name: theta_h
+  now: llam_haz_fracture
+  models: 1
+  step: greek-letters
 gloss: canonical log-transformed Weibull scale rate of a time-to-event hazard
 section: Paper-named mechanistic parameters

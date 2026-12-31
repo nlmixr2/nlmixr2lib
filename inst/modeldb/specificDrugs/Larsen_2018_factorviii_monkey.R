@@ -84,7 +84,7 @@ Larsen_2018_factorviii_monkey <- function() {
     lvc      <- log(145)         ; label("Central volume of distribution (mL)")            # Table 3 Monkey V     = 145 mL [RSE 5%]
     lcl      <- log(13.1)        ; label("Clearance at C=0 (mL/h)")                        # Table 3 Monkey CL    = 13.1 mL/h [RSE 13%]
     lrbase   <- log(1.75)        ; label("Endogenous baseline FVIII activity (IU/mL)")     # Table 3 Monkey Base FVIII = 1.75 IU/mL [RSE 7%]
-    lbeta_cl <- log(0.0355)      ; label("Nonlinear CL slope on FVIII activity (mL/IU)")   # Table 3 Monkey beta = 0.0355 [RSE 8%]
+    lslope_conc_cl <- log(0.0355)      ; label("Nonlinear CL slope on FVIII activity (mL/IU)")   # Table 3 Monkey beta = 0.0355 [RSE 8%]
 
     cov_wt_vc <- fixed(1)          ; label("Allometric exponent on Vc (unitless)")           # Larsen 2018 Eq. 2
     cov_wt_cl <- fixed(0.75)       ; label("Allometric exponent on CL_0 (unitless)")         # Larsen 2018 Eq. 2 + Sec 2.5 note
@@ -101,11 +101,11 @@ Larsen_2018_factorviii_monkey <- function() {
     vc      <- exp(lvc)                * (WT / 2.96)^cov_wt_vc
     cl_0    <- exp(lcl + etalcl)       * (WT / 2.96)^cov_wt_cl
     rbase   <- exp(lrbase + etalrbase)
-    beta_cl <- exp(lbeta_cl)
+    slope_conc_cl <- exp(lslope_conc_cl)
 
     Cc <- central / vc + rbase
 
-    cl <- cl_0 * exp(beta_cl * Cc)
+    cl <- cl_0 * exp(slope_conc_cl * Cc)
 
     d/dt(central) <- -cl * central / vc
 

@@ -28,12 +28,10 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
   paper_specific_parameters <- c(
     "kmax_transition",
     "bact_rod0",
-    "phi_rod",
     "r_growth",
     "r_nutrient",
-    "rho_bind",
-    "rho_kill",
-    "t50"
+    "t50",
+    "k_bact_spherical_bact_rod"
   )
   units <- list(time = "min", dosing = "ug/mL", concentration = "ug/mL")
 
@@ -112,20 +110,20 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
     # --- Antibiotic-free bacterial growth and natural death (Eq 10, Table 3) ---
     r_growth <- 5.1e-3; label("Growth rate constant of rod-shaped bacteria (1/min)") # Eq 10 and Table 3: r = 5.1e-3 min^-1 (fitted without meropenem, then held constant)
     r_nutrient <- 8.9e-3; label("Nutrient consumption rate constant by rod-shaped bacteria per unit OD (1/min)") # Eq 10 and Table 3: r_tilde = 8.9e-3 OD^-1 min^-1
-    phi_rod <- 7.8e-6; label("Natural death rate constant of rod-shaped bacteria (1/min)") # Eq 10 and Table 3: phi = 7.8e-6 min^-1
+    kdeath_bact_rod <- 7.8e-6; label("Natural death rate constant of rod-shaped bacteria (1/min)") # Eq 10 and Table 3: phi = 7.8e-6 min^-1
 
     # --- Meropenem decay: natural first-order and irreversible PBP binding (Table 3, Theta2) ---
-    alpha_abx <- 5.5e-6; label("Natural first-order meropenem decay rate constant, Theta2 (1/min)") # Table 3 (Theta2): alpha = 5.5e-6 min^-1 (LHS-selected; unidentifiable from OD alone)
-    rho_bind <- 8.2e-3; label("Maximum meropenem decay rate due to irreversible PBP binding per unit OD, Theta2 (ug/(mL*min))") # Table 3 (Theta2): rho_tilde = 8.2e-3 ug mL^-1 OD^-1 min^-1 (LHS-selected; unidentifiable from OD alone)
+    kdeg_meropenem <- 5.5e-6; label("Natural first-order meropenem decay rate constant, Theta2 (1/min)") # Table 3 (Theta2): alpha = 5.5e-6 min^-1 (LHS-selected; unidentifiable from OD alone)
+    vmax_binding_meropenem <- 8.2e-3; label("Maximum meropenem decay rate due to irreversible PBP binding per unit OD, Theta2 (ug/(mL*min))") # Table 3 (Theta2): rho_tilde = 8.2e-3 ug mL^-1 OD^-1 min^-1 (LHS-selected; unidentifiable from OD alone)
 
     # --- Morphological transition and reversion (Table 3) ---
     kmax_transition <- 5.4e-3; label("Maximum transition rate constant from rod-shaped to spherical cells (1/min)") # Table 3: gamma = 5.4e-3 min^-1
-    delta_rev <- 1.8e-3; label("Reversion rate constant from spherical to rod-shaped cells (1/min)") # Table 3: delta = 1.8e-3 min^-1
+    k_bact_spherical_bact_rod <- 1.8e-3; label("Reversion rate constant from spherical to rod-shaped cells (1/min)") # Table 3: delta = 1.8e-3 min^-1
     ec50_transition <- 0.47; label("Meropenem concentration for half-maximal rod-to-spherical transition rate (ug/mL)") # Table 3 and Eqs 2-3: T50 = 0.47 ug mL^-1 (note: Table 2 prose swaps T50/A50 descriptions; Eqs 2-4 and Methods text govern)
 
     # --- Spherical-cell natural death and antibiotic-induced rod killing (Table 3) ---
-    psi_sph <- 1.2e-5; label("Natural death rate constant of spherical bacteria (1/min)") # Table 3: psi = 1.2e-5 min^-1
-    rho_kill <- 1.7e-3; label("Maximum antibiotic-induced killing rate constant of rod-shaped bacteria (1/min)") # Table 3: rho = 1.7e-3 min^-1
+    kdeath_bact_spherical <- 1.2e-5; label("Natural death rate constant of spherical bacteria (1/min)") # Table 3: psi = 1.2e-5 min^-1
+    kkill_max_meropenem <- 1.7e-3; label("Maximum antibiotic-induced killing rate constant of rod-shaped bacteria (1/min)") # Table 3: rho = 1.7e-3 min^-1
     a50 <- 0.13; label("Meropenem concentration for half-maximal killing and irreversible-binding rate (ug/mL)") # Table 3 and Eqs 2, 4: A50 = 0.13 ug mL^-1 (note: Table 2 prose swaps T50/A50 descriptions; Eqs 2-4 and Methods text govern)
 
     # --- Initial conditions (Eq 6, Eq 10, Table 4) ---
@@ -143,19 +141,19 @@ Spalding_2018_meropenem_recovery_qsp <- function() {
     # Saturable meropenem-driven rates (Eqs 2-4)
     # T50 governs rod-to-spherical transition (Eqs 2-3); A50 governs killing and binding (Eqs 2, 4).
     k_rod_to_sph <- kmax_transition * abx_pos / (ec50_transition + abx_pos)
-    k_abx_kill <- rho_kill * abx_pos / (a50 + abx_pos)
-    k_abx_bind <- rho_bind * abx_pos / (a50 + abx_pos)
+    k_abx_kill <- kkill_max_meropenem * abx_pos / (a50 + abx_pos)
+    k_abx_bind <- vmax_binding_meropenem * abx_pos / (a50 + abx_pos)
 
     # Coupled ODE system (Eqs 2-5)
     d/dt(bact_rod) <- r_growth * nut_pos * bact_rod -
       k_rod_to_sph * bact_rod +
-      delta_rev * bact_spherical -
+      k_bact_spherical_bact_rod * bact_spherical -
       k_abx_kill * bact_rod -
-      phi_rod * bact_rod
+      kdeath_bact_rod * bact_rod
     d/dt(bact_spherical) <- k_rod_to_sph * bact_rod -
-      delta_rev * bact_spherical -
-      psi_sph * bact_spherical
-    d/dt(meropenem) <- -alpha_abx * abx_pos - k_abx_bind * bact_rod
+      k_bact_spherical_bact_rod * bact_spherical -
+      kdeath_bact_spherical * bact_spherical
+    d/dt(meropenem) <- -kdeg_meropenem * abx_pos - k_abx_bind * bact_rod
     d/dt(nutrient) <- -r_nutrient * nut_pos * bact_rod
 
     # Initial conditions (Eq 6); meropenem(0) = A0 is dosed into `meropenem` at t = 0

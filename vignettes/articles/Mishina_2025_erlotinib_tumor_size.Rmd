@@ -45,8 +45,8 @@ All individual parameters are log-normal. Continuous covariates enter as
 `log(COV / median)` on the log parameter (a power model), with the medians of
 Supplement Table S1. The dependent variable was `log(SLD + 1)` with an additive
 residual error (S5 model code `LN_DV = log(... + 1)`), which the package
-expresses as `tumor_size ~ add(addSd) + yeoJohnson(lambda_tumor_size)` with
-`lambda_tumor_size` fixed to 0: for non-negative SLD the Yeo-Johnson transform
+expresses as `tumor_size ~ add(addSd) + yeoJohnson(yeojohnson_resid_tumor_size)` with
+`yeojohnson_resid_tumor_size` fixed to 0: for non-negative SLD the Yeo-Johnson transform
 with lambda 0 is exactly `log(SLD + 1)`. The output `tumor_size` is in cm, the
 unit the model was fitted in (the `+ 1` is 1 cm).
 

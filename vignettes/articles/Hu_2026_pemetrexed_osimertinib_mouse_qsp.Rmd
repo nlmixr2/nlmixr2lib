@@ -127,7 +127,7 @@ rows sourced from *Assumed Value* or *Literature* are fixed, rows sourced from
 | `lpow_bim` (`pow_bim`) | 0.595 | Table S19, IVIVE from Figure 7L |
 | `lpow_g1_egfr_signal` (`gamma_G1`) | 8, fixed | Table S19, Assumed Value |
 | `lpow_prolif_egfr_signal` (`gamma_EGFR`) | 3.998 | Table S19, IVIVE from Figure 7A,B |
-| `psi` | 20, fixed | Table S19, Literature (Simeoni 2004) |
+| `pow_growth_switch` | 20, fixed | Table S19, Literature (Simeoni 2004) |
 | `tumor_vol0` | 200 mm3, fixed | Table S20, initial value of X1 |
 | eta variances (all 21) | 0.0861777 = ln(1 + 0.30^2), fixed | Supplementary Method S1.7, Equations (S10)-(S12): 30% CV log-normal |
 | `propSd_tumor_vol` | 0, fixed | Not reported: Hu 2026 calibrates to mean tumour volumes and simulates only |
@@ -672,7 +672,7 @@ stopifnot(
   30% log-normally distributed inter-individual variability". Etas with the
   prescribed fixed variance `ln(1 + 0.30^2)` are therefore placed on all 21
   pharmacodynamic and tumour-growth parameters. Two quantities are excluded:
-  the Simeoni switching exponent `psi`, which is a numerical smoothing
+  the Simeoni switching exponent `pow_growth_switch`, which is a numerical smoothing
   exponent taken from Simeoni 2004 rather than a biological parameter, and the
   baseline tumour volume, which Method S1.7 does not list among the varied
   quantities. No eta is placed on the pharmacokinetic parameters -- the mouse

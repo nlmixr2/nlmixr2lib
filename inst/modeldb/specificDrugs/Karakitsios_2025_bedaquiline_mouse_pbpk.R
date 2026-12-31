@@ -209,7 +209,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     # the time integral of kcaseum converges, so the choice is weakly
     # influential: over 0-24 h, tau = 1e-3 and tau = 1e-6 differ by ~7% in
     # the cumulative diffusion, and less thereafter. See vignette Errata.
-    tau_caseum <- fixed(1e-3) ; label("Onset-time regulariser tau of equation (S15) (h)")  # equation (S15): "Critical time tau was fixed to a very small positive constant"; value not reported
+    tdelay_caseum_onset <- fixed(1e-3) ; label("Onset-time regulariser tau of equation (S15) (h)")  # equation (S15): "Critical time tau was fixed to a very small positive constant"; value not reported
 
     # Fixed geometry of the infected lung.
     flys_cell   <- fixed(0.078) ; label("Lysosomal contribution to cellular volume fLys(AM) (unitless)")  # Supporting Information: 7.8% average in rat alveolar macrophages (Ufuk 2017), assumed equal across species
@@ -333,7 +333,7 @@ Karakitsios_2025_bedaquiline_mouse_pbpk <- function() {
     #    caseum1 / KpCaseum, and the effective volume factor (1 + ratio1/KpCaseum)
     #    divides the caseum1 derivative.
     # -------------------------------------------------------------------
-    kcaseum   <- kcas / (t + tau_caseum)^h_caseum
+    kcaseum   <- kcas / (t + tdelay_caseum_onset)^h_caseum
     x_foamy   <- (r_lys + 1) / (1 + kp_foamy * r_lys)
     vfac_cas1 <- 1 + ratio_cas1 / kp_caseum
 

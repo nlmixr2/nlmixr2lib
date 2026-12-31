@@ -49,13 +49,7 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     "macro_infected"
   )
   paper_specific_parameters <- c(
-    "ec50_proliferation_macrophage",
     "c_t",
-    "delta_m",
-    "delta_m_inf",
-    "delta_t",
-    "delta_t_inf",
-    "delta_v",
     "fc_3tc",
     "fc_abc",
     "fc_d4t",
@@ -215,11 +209,11 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     k_infection_macrophage <- fixed(4.3333e-11); label("Infection rate constant of macrophages k_M (mL/virion/day)") # Table 2, k_M = 4.3333e-11
     p_t <- fixed(38); label("Virion production per infected CD4+ T cell p_T (virions/cell/day)") # Table 2, p_T = 38
     p_m <- fixed(35); label("Virion production per infected macrophage p_M (virions/cell/day)") # Table 2, p_M = 35
-    delta_t <- fixed(0.01); label("Death rate of uninfected CD4+ T cells delta_T (1/day)") # Table 2, delta_T = 0.01
-    delta_t_inf <- fixed(0.4); label("Death rate of infected CD4+ T cells delta_T* (1/day)") # Table 2, delta_T* = 0.4
-    delta_m <- fixed(0.001); label("Death rate of uninfected macrophages delta_M (1/day)") # Table 2, delta_M = 0.001
-    delta_m_inf <- fixed(0.001); label("Death rate of infected macrophages delta_M* (1/day)") # Table 2, delta_M* = 0.001
-    delta_v <- fixed(2.4); label("Clearance rate of free virions delta_V (1/day)") # Table 2, delta_V = 2.4
+    kdeath_tcell <- fixed(0.01); label("Death rate of uninfected CD4+ T cells delta_T (1/day)") # Table 2, delta_T = 0.01
+    kdeath_infected_tcell <- fixed(0.4); label("Death rate of infected CD4+ T cells delta_T* (1/day)") # Table 2, delta_T* = 0.4
+    kdeath_macrophage <- fixed(0.001); label("Death rate of uninfected macrophages delta_M (1/day)") # Table 2, delta_M = 0.001
+    kdeath_infected_macrophage <- fixed(0.001); label("Death rate of infected macrophages delta_M* (1/day)") # Table 2, delta_M* = 0.001
+    kel_virus <- fixed(2.4); label("Clearance rate of free virions delta_V (1/day)") # Table 2, delta_V = 2.4
     kprol_t_cell <- fixed(0.01); label("Maximum virus-driven proliferation rate of CD4+ T cells rho_T (1/day)") # Table 2, rho_T = 0.01
     kprol_macrophage <- fixed(0.003); label("Maximum virus-driven proliferation rate of macrophages rho_M (1/day)") # Table 2, rho_M = 0.003
     c_t <- fixed(3e5); label("Virion level for half-maximal CD4+ T-cell proliferation c_T (virions/mL)") # Table 2, c_T = 3e5
@@ -316,16 +310,16 @@ Tunc_2023_HIV_nrti_qsp <- function() {
     virus(0) <- init_virus
 
     d/dt(tcell_uninfected) <- s_t - beta_t * tcell_uninfected * virus -
-      delta_t * tcell_uninfected +
+      kdeath_tcell * tcell_uninfected +
       kprol_t_cell * virus / (c_t + virus) * tcell_uninfected
     d/dt(tcell_infected) <- beta_t * tcell_uninfected * virus -
-      delta_t_inf * tcell_infected
+      kdeath_infected_tcell * tcell_infected
     d/dt(macro_uninfected) <- s_m - beta_m * macro_uninfected * virus -
-      delta_m * macro_uninfected +
+      kdeath_macrophage * macro_uninfected +
       kprol_macrophage * virus / (ec50_proliferation_macrophage + virus) * macro_uninfected
     d/dt(macro_infected) <- beta_m * macro_uninfected * virus -
-      delta_m_inf * macro_infected
-    d/dt(virus) <- p_t * tcell_infected + p_m * macro_infected - delta_v * virus
+      kdeath_infected_macrophage * macro_infected
+    d/dt(virus) <- p_t * tcell_infected + p_m * macro_infected - kel_virus * virus
 
     # ---- 5. Observations ----------------------------------------------------
     # CD4+ count in cells/uL; the source defines the AIDS phase as fewer than

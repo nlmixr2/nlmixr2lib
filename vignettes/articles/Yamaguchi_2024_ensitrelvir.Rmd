@@ -223,7 +223,7 @@ social-contact matrix (Li 2021). Ensitrelvir lowers the force of infection by
 the factor `(1 - sir * trt)`, where `trt` is the fraction of infected
 individuals treated and `sir` the per-treated-case secondary-infection reduction
 (the transmission-mitigation rate, 0.10-0.15 in the paper). Immunity-loss rate
-`omega` switches the immune-duration scenario (6 months by default; override to
+`k_rec_snp` switches the immune-duration scenario (6 months by default; override to
 `365/360` for 1 year). The model runs in **years**.
 
 ## Source trace

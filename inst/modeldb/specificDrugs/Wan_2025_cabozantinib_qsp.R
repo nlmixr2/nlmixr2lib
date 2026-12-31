@@ -4,14 +4,7 @@ Wan_2025_cabozantinib_qsp <- function() {
   vignette <- "Wan_2025_tki_cardiotoxicity"
 
   paper_specific_compartments <- c("fnor", "finj1", "finj2", "finj3", "mmp", "atp", "sv", "edv", "tpr", "aemmp")
-  paper_specific_parameters <- c(
-    "latp50_ref",
-    "lcth",
-    "lfb_lvesv_dcm",
-    "lfb_lvesv_hypert",
-    "lkinj",
-    "n_atp"
-  )
+  paper_specific_parameters <- c("latp50_ref", "lcth", "lkinj", "n_atp")
 
   units <- list(
     time = "h",
@@ -167,7 +160,7 @@ Wan_2025_cabozantinib_qsp <- function() {
 
     # System-dependent toxicodynamic parameters shared by all TKIs
     emax_inj <- fixed(1); label("Maximal injury effect, Emax_inj (unitless)") # Section 4.2.1: Emax_inj fixed at 1
-    ltau_inj <- fixed(log(4.9)); label("Mean transit time of each injured-cell stage, tau (h)") # Sang 2024 Table I DOX-TRZ tau = 4.9 h (adopted per Wan Section 4.2.4)
+    lmtt_inj_stage <- fixed(log(4.9)); label("Mean transit time of each injured-cell stage, tau (h)") # Sang 2024 Table I DOX-TRZ tau = 4.9 h (adopted per Wan Section 4.2.4)
     lkin_mmp <- fixed(log(0.96)); label("Zero-order MMP production rate constant, kin_MMP (1/h)") # Sang 2024 Table I kin_MMP = 0.96 1/h (adopted per Wan Section 4.2.4)
     lkin_atp <- fixed(log(0.032)); label("ATP production rate constant, kin_ATP (1/h)") # Sang 2024 Table I kin_ATP = 0.032 1/h (adopted per Wan Section 4.2.4)
     n_atp <- fixed(0.8); label("Power of MMP on ATP production, n (unitless)") # Sang 2024 Table I n = 0.8 (adopted per Wan Section 4.2.4)
@@ -229,16 +222,16 @@ Wan_2025_cabozantinib_qsp <- function() {
     kinj <- exp(lkinj)
     ec50_inj <- exp(lec50_inj)
     cth <- exp(lcth)
-    tau_inj <- exp(ltau_inj)
+    mtt_inj_stage <- exp(lmtt_inj_stage)
     cin_th <- cin - cth
     if (cin_th < 0) {
       cin_th <- 0
     }
     einj <- emax_inj * cin_th^hill_inj / (cin_th^hill_inj + ec50_inj^hill_inj)
     d/dt(fnor) <- -einj * fnor * kinj
-    d/dt(finj1) <- einj * fnor * kinj - finj1 / tau_inj
-    d/dt(finj2) <- finj1 / tau_inj - finj2 / tau_inj
-    d/dt(finj3) <- finj2 / tau_inj - finj3 / tau_inj
+    d/dt(finj1) <- einj * fnor * kinj - finj1 / mtt_inj_stage
+    d/dt(finj2) <- finj1 / mtt_inj_stage - finj2 / mtt_inj_stage
+    d/dt(finj3) <- finj2 / mtt_inj_stage - finj3 / mtt_inj_stage
     fnor(0) <- 1
     survival <- fnor + finj1 + finj2 + finj3
 

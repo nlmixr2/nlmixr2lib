@@ -168,9 +168,9 @@ Zurlinden_2016_paracetamol <- function() {
     "kga_syn",
     "tg",
     "tp",
-    "alpha_apap",
-    "alpha_as",
-    "alpha_ag",
+    "sf_cl_renal_apap",
+    "sf_cl_renal_as",
+    "sf_cl_renal_ag",
     "oral_dose_apap_mg"
   )
 
@@ -257,9 +257,9 @@ Zurlinden_2016_paracetamol <- function() {
     fq_rapidly_perfused            <- 0.215   ; label("Rapidly-perfused blood-flow fraction (unitless)") # line 45
 
     # Renal-clearance scalars (alpha) per chemical (unitless)
-    alpha_apap     <- 1.0     ; label("APAP renal-clearance scalar (unitless)")  # line 59
-    alpha_as       <- 1.0     ; label("AS renal-clearance scalar (unitless)")    # line 60
-    alpha_ag       <- 1.0     ; label("AG renal-clearance scalar (unitless)")    # line 61
+    sf_cl_renal_apap     <- 1.0     ; label("APAP renal-clearance scalar (unitless)")  # line 59
+    sf_cl_renal_as       <- 1.0     ; label("AS renal-clearance scalar (unitless)")    # line 60
+    sf_cl_renal_ag       <- 1.0     ; label("AG renal-clearance scalar (unitless)")    # line 61
 
     # Blood:plasma ratio (also reused for AG and AS in the bundle's CalcOutputs)
     bpr_apap        <- 0.9     ; label("Blood:plasma ratio for APAP; reused for AG and AS by the bundle (unitless)")  # line 63
@@ -377,9 +377,9 @@ Zurlinden_2016_paracetamol <- function() {
     # 5. Renal clearances (L/h) and allometric metabolic Vmax (mcmol/h).
     #    Bundle lines 638-649.
     # ---------------------------------------------------------------------
-    CLR_APAP  <- alpha_apap * cl_renal_apap * WT
-    CLR_AS    <- alpha_as   * cl_renal_as   * WT
-    CLR_AG    <- alpha_ag   * cl_renal_ag   * WT
+    CLR_APAP  <- sf_cl_renal_apap * cl_renal_apap * WT
+    CLR_AS    <- sf_cl_renal_as   * cl_renal_as   * WT
+    CLR_AG    <- sf_cl_renal_ag   * cl_renal_ag   * WT
     CYP_Vmax  <- cyp_vmaxc  * WT^0.75
     UGT_Vmax  <- ugt_vmaxc  * WT^0.75
     SULT_Vmax <- sult_vmaxc * WT^0.75

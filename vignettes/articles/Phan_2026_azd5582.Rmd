@@ -61,7 +61,7 @@ collects the structural and estimated parameters of M26.
 | `alphapop` (alpha) | 4.5561 | Table E `alpha`; `alpha_pop` |
 | `gammapop` (gamma) | 2.2534 | Table E `gamma`; `gamma_pop` |
 | `omegarpop` (omega) | 0.040016 | Table E `omega`; `omega_pop` |
-| `eps_apop` (epsilon_A) | 0.158653 | Table E `epsA`; `eps_A_pop` |
+| `ratio_reactivated_infected_pop` (epsilon_A) | 0.158653 | Table E `epsA`; `eps_A_pop` |
 | `zeta10pop` (log10 zeta, ref) | 1.28224 | Table E `log10 zeta1`; `L_scale_exp_pop` |
 | `bzetarhmab` | 1.08398 | `beta_L_scale_exp_Group_RhmAb_AZD5582` |
 | `bzetan803` | -0.506349 | `beta_RhmAb_N803` (0.5776) minus `beta_RhmAb` (1.084) |
@@ -239,9 +239,9 @@ c(ten_dose = decline10, five_dose = decline5)
 
 ```{r closed-form}
 p <- readModelDb("Phan_2026_azd5582_qsp")()
-est <- vapply(c("eps_apop", "omegarpop", "gammapop", "deltai"),
+est <- vapply(c("ratio_reactivated_infected_pop", "omegarpop", "gammapop", "deltai"),
               function(nm) p$theta[[nm]], numeric(1))
-epsA <- est[["eps_apop"]]; omega <- est[["omegarpop"]]
+epsA <- est[["ratio_reactivated_infected_pop"]]; omega <- est[["omegarpop"]]
 gamma <- est[["gammapop"]]; deltaI <- est[["deltai"]]
 N <- 10; M <- 10
 

@@ -158,7 +158,7 @@ the organ- and antibody-specific values (Salgado 2022 Tables 1 and 2).
 
 | Parameter | Value | Source |
 |-----------|-------|--------|
-| `sigma_l` (sigma_L) | 0.2 (fixed) | Table 1 footnote (ref 27) |
+| `reflection_lymph` (sigma_L) | 0.2 (fixed) | Table 1 footnote (ref 27) |
 | `q_tumor_lymph_node` (Laff) | 0.004 L/h (fixed) | Table 1 footnote (ref 28) |
 | `q_lymph_node_plasma` (Leff) | 0.004 L/h (fixed) | Table 1 footnote (ref 28) |
 | `lv_lnode` (VISF,TDLN) | log(0.0000584 L) (fixed) | Table 1 footnote (ref 28) |
@@ -174,7 +174,7 @@ the organ- and antibody-specific values (Salgado 2022 Tables 1 and 2).
 
 ```{r source-trace}
 param_names <- c(
-  "sigma_v", "q_lymph_organ", "v_isf_tumor", "lvc", "r0_tumor", "r0_lnode",
+  "reflection_vascular", "q_lymph_organ", "v_isf_tumor", "lvc", "r0_tumor", "r0_lnode",
   "kd", "kd_fcrn", "dln", "lcl"
 )
 ptab <- lapply(seq_len(nrow(models)), function(i) {
@@ -182,7 +182,7 @@ ptab <- lapply(seq_len(nrow(models)), function(i) {
   est <- stats::setNames(ini$est, ini$name)[param_names]
   data.frame(
     panel = models$panel[i],
-    sigma_V = est[["sigma_v"]],
+    sigma_V = est[["reflection_vascular"]],
     Lorgan = est[["q_lymph_organ"]],
     VISF_PT = est[["v_isf_tumor"]],
     Vp = exp(est[["lvc"]]),
@@ -368,7 +368,7 @@ The values are used exactly as printed, including the CLp column.
 
 ```{r figure-5}
 brT <- mods[["e"]]
-appE_common <- c(sigma_v = 0.87, q_lymph_organ = 0.008, v_isf_tumor = 0.1122, lvc = log(5),
+appE_common <- c(reflection_vascular = 0.87, q_lymph_organ = 0.008, v_isf_tumor = 0.1122, lvc = log(5),
                  r0_tumor = 500, kd = 5, kd_fcrn = 2400, dln = 5)
 fig5 <- dplyr::bind_rows(
   simulate_suv(brT, params = c(appE_common, q_tumor_lymph_node = 0.04, q_lymph_node_plasma = 0.004, r0_lnode = 100, lcl = log(0.004))) |>

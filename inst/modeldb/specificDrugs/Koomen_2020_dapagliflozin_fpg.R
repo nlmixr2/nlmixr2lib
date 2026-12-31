@@ -63,10 +63,7 @@ Koomen_2020_dapagliflozin_fpg <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "alpha_pbo",
-    "ltd_pbo"
-  )
+  paper_specific_parameters <- c("ltd_pbo", "lpow_pbo")
 
   population <- list(
     species = "human",
@@ -88,8 +85,8 @@ Koomen_2020_dapagliflozin_fpg <- function() {
     lrbase_placebo <- log(160); label("Baseline FPG, placebo arm (mg/dL)") # Supplemental Table 2 theta1 'Baseline (placebo)' = 160 (RSE 0.55%)
     lrbase_dapa <- log(159); label("Baseline FPG, dapagliflozin arm (mg/dL)") # Supplemental Table 2 theta7 'Baseline (dapagliflozin)' = 159 (RSE 1.77%)
     cov_t_diag_diab_rbase <- 0.0274; label("Proportional baseline change per unit of log(T_DIAG_DIAB/10) (unitless)") # Supplemental Table 2 theta9 'Covariate on baseline' = 0.0274 (RSE 6.21%)
-    alpha_pbo <- 0.0386; label("Amplitude of the proportional Weibull placebo/disease term at time zero (fraction)") # Supplemental Table 2 theta2 'Alpha' = 0.0386 (RSE 16.6%)
-    lbeta_pbo <- log(0.927); label("Shape exponent of the Weibull placebo/disease term (unitless)") # Supplemental Table 2 theta3 'Beta' = 0.927 (RSE 7.39%)
+    emax_pbo <- 0.0386; label("Amplitude of the proportional Weibull placebo/disease term at time zero (fraction)") # Supplemental Table 2 theta2 'Alpha' = 0.0386 (RSE 16.6%)
+    lpow_pbo <- log(0.927); label("Shape exponent of the Weibull placebo/disease term (unitless)") # Supplemental Table 2 theta3 'Beta' = 0.927 (RSE 7.39%)
     ltd_pbo <- log(42.5); label("Time scale of the Weibull placebo/disease term (day)") # Supplemental Table 2 theta4 'Td' = 42.5 (RSE 10.9%)
     emax_alpha <- 0.109; label("Maximum reduction of the Weibull amplitude by dapagliflozin (fraction)") # Supplemental Table 2 theta5 'Emax' = 0.109 (RSE 13.9%)
     lec50_alpha <- log(0.161); label("AUC giving half of emax_alpha, on the AUC_DAPA/1000 scale (ug*h/mL)") # Supplemental Table 2 theta6 'C50' = 0.161 (RSE 46.1%)
@@ -98,7 +95,7 @@ Koomen_2020_dapagliflozin_fpg <- function() {
     lec50_add <- log(0.258); label("AUC giving half of emax_add, on the AUC_DAPA/1000 scale (ug*h/mL)") # Supplemental Table 2 theta11 'C502 (Emax 3)' = 0.258 (RSE 60.9%)
 
     etalrbase_placebo ~ 0.0459 # Supplemental Table 2 Omega(1,1) 'Baseline (placebo)' = 0.0459 (CV 21.7%), exponential
-    etaalpha_pbo ~ 0.0335 # Supplemental Table 2 Omega(2,2) 'Alpha' = 0.0335 (SD 0.183), additive normal (ALPHA = THETA(2) + ETA(2))
+    etaemax_pbo ~ 0.0335 # Supplemental Table 2 Omega(2,2) 'Alpha' = 0.0335 (SD 0.183), additive normal (ALPHA = THETA(2) + ETA(2))
     etalrbase_dapa ~ 0.0328 # Supplemental Table 2 Omega(3,3) 'Baseline (dapagliflozin)' = 0.0328 (CV 18.3%), exponential
 
     propSd <- 0.154919; label("Proportional residual error (fraction)") # Supplemental Table 2 sigma1 'Proportional error' = 0.024 (variance); sqrt(0.024) = 0.1549
@@ -124,9 +121,9 @@ Koomen_2020_dapagliflozin_fpg <- function() {
     drug_add <- emax_add * auc / (exp(lec50_add) + auc)
 
     # Proportional Weibull placebo / disease term
-    alpha <- alpha_pbo + etaalpha_pbo
+    alpha <- emax_pbo + etaemax_pbo
     kweib <- (tday / exp(ltd_pbo)) * (1 + drug_k)
-    disease <- (alpha - drug_alpha) * exp(-kweib^exp(lbeta_pbo))
+    disease <- (alpha - drug_alpha) * exp(-kweib^exp(lpow_pbo))
 
     fpg <- rbase * (1 + disease) - drug_add
     fpg ~ prop(propSd)

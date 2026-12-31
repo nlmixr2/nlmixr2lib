@@ -18,7 +18,6 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "leps_ab",
     "lkcleave",
     "lkonab",
     "lkdab",
@@ -173,13 +172,13 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
 
     lr_capillary   <- fixed(log(8));    label("Capillary radius R_cap (um)")                  # Table S2b: 8 um
     lr_krogh <- fixed(log(75));   label("Krogh cylinder radius R_Krogh (um)")           # Table S2b: 75 um
-    leps_ab <- fixed(log(0.24)); label("Tumor void fraction for Ab/ADC epsilon_Ab (fraction)")    # Table S2b: 0.24
-    leps_pl <- fixed(log(0.44)); label("Tumor void fraction for payload epsilon_PL (fraction)")   # Table S2b: 0.44
+    lf_volume_available_tumor_ab <- fixed(log(0.24)); label("Tumor void fraction for Ab/ADC epsilon_Ab (fraction)")    # Table S2b: 0.24
+    lf_volume_available_tumor_pl <- fixed(log(0.44)); label("Tumor void fraction for payload epsilon_PL (fraction)")   # Table S2b: 0.44
 
     # -------------------------------------------------------------------
     # PD parameters (N87 T-DM1 default, Table S2c)
     # -------------------------------------------------------------------
-    lpsi <- fixed(log(20)); label("Growth-phase-switch parameter psi (unitless)")                 # Table S2c: 20
+    lpow_growth_switch <- fixed(log(20)); label("Growth-phase-switch parameter psi (unitless)")                 # Table S2c: 20
     lv_tumor_max <- fixed(log(5e-3)); label("Maximum tumor volume V_tumor_max (L)")     # Table S2c: 5e-3 L (assumed)
     lv_tumor_initial <- log(2e-4); label("Initial tumor volume V_tumor_i (L)")                # 200 mm^3 typical mouse xenograft start (2e-4 L = 200 mm^3)
 
@@ -237,10 +236,10 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     Dpl        <- exp(ldpl)
     Rcap       <- exp(lr_capillary)
     Rkrogh     <- exp(lr_krogh)
-    eps_ab     <- exp(leps_ab)
-    eps_pl     <- exp(leps_pl)
+    f_volume_available_tumor_ab     <- exp(lf_volume_available_tumor_ab)
+    f_volume_available_tumor_pl     <- exp(lf_volume_available_tumor_pl)
 
-    psi        <- exp(lpsi)
+    pow_growth_switch        <- exp(lpow_growth_switch)
     Vtumor_max <- exp(lv_tumor_max)
     Vtumor_i   <- exp(lv_tumor_initial)
 
@@ -282,10 +281,10 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     Ntot <- n1 + n2 + n3 + n4
     # Guard against Ntot=0 during warmup
     Ntot_safe <- Ntot + 1e-12
-    Vtumor <- (Ntot_safe * Vcell) / (1 - eps_pl)
-    Vext_tumor_ab <- eps_ab * Vtumor    # Volume accessible to Ab/ADC
-    Vext_tumor_pl <- eps_pl * Vtumor    # Volume accessible to payload
-    Vint_tumor    <- (1 - eps_pl) * Vtumor  # Intracellular tumor volume
+    Vtumor <- (Ntot_safe * Vcell) / (1 - f_volume_available_tumor_pl)
+    Vext_tumor_ab <- f_volume_available_tumor_ab * Vtumor    # Volume accessible to Ab/ADC
+    Vext_tumor_pl <- f_volume_available_tumor_pl * Vtumor    # Volume accessible to payload
+    Vint_tumor    <- (1 - f_volume_available_tumor_pl) * Vtumor  # Intracellular tumor volume
 
     # Krogh cylinder / surface-exchange tumor uptake rate constants
     # k_13,X = (2*P_X*Rcap/Rkrogh^2 + 6*D_X*Rcap/Vtumor^(2/3)) * Vtumor/Vcentral
@@ -299,9 +298,9 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     krogh_pl <- 2 * Ppl_h * Rcap / (Rkrogh^2) + 6 * Dpl_h * Rcap / (Vtumor_mm3^(2/3) * 1000)
 
     k13_ab <- krogh_ab * Vtumor / Vcentral
-    k31_ab <- krogh_ab / eps_ab
+    k31_ab <- krogh_ab / f_volume_available_tumor_ab
     k13_pl <- krogh_pl * Vtumor / Vcentral
-    k31_pl <- krogh_pl / eps_pl
+    k31_pl <- krogh_pl / f_volume_available_tumor_pl
 
     # -------------------------------------------------------------------
     # 3. Reactions and rate laws (Table S3c; aggregated tumor-interior form)
@@ -389,14 +388,14 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     kkill <- kkill_max * Cpl_intra^nHill / (kc50^nHill + Cpl_intra^nHill)
 
     # Simeoni-style growth rate: exp for small tumors, transitioning to linear
-    Nmax <- (1 - eps_pl) * Vtumor_max / Vcell
+    Nmax <- (1 - f_volume_available_tumor_pl) * Vtumor_max / Vcell
     # w = exp(1/psi) * log(2 * Ntot * Vcell / (tdouble * (1-eps_pl) * klin_h * 1e6)) style
     # Use the paper's inferred k_growth formulation
     growth_num <- (log(2) / tdouble) * (1 - Ntot_safe / Nmax)
-    growth_denom_arg <- log(2) * Ntot_safe * Vcell / (tdouble * (1 - eps_pl) * klin_h * 1e-6)
+    growth_denom_arg <- log(2) * Ntot_safe * Vcell / (tdouble * (1 - f_volume_available_tumor_pl) * klin_h * 1e-6)
     # Ensure positive base for the psi-th root
-    growth_denom_pos <- 1 + max(growth_denom_arg, 0)^psi
-    k_growth <- growth_num / (growth_denom_pos^(1/psi))
+    growth_denom_pos <- 1 + max(growth_denom_arg, 0)^pow_growth_switch
+    k_growth <- growth_num / (growth_denom_pos^(1/pow_growth_switch))
 
     # Cell death outflow fraction (for aggregate species leaving tumor when N4 -> death)
     death_frac <- (n4 / Ntot_safe) / tau_kill
@@ -466,7 +465,7 @@ Scheuher_2023_ADC_mouse_qsp <- function() {
     # 6. Initial conditions
     # -------------------------------------------------------------------
     # Initial tumor cells and steady-state HER2
-    N_i <- (1 - eps_pl) * Vtumor_i / Vcell
+    N_i <- (1 - f_volume_available_tumor_pl) * Vtumor_i / Vcell
     n1(0) <- N_i
     n2(0) <- 0
     n3(0) <- 0

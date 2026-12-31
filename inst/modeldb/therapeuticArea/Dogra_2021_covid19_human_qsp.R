@@ -78,7 +78,6 @@ Dogra_2021_covid19_human_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kInfect",
     "Pv",
     "lamLM",
     "lamMM",
@@ -122,7 +121,6 @@ Dogra_2021_covid19_human_qsp <- function() {
     "yH0",
     "yK0",
     "yB0",
-    "v_upper0",
     "TAPC",
     "TT",
     "TBC",
@@ -295,7 +293,7 @@ Dogra_2021_covid19_human_qsp <- function() {
     # label.
 
     # ---- Viral dynamics and transport (Table 2, fixed from reduced-model fit) ----
-    kInfect <- fixed(4.05); label("Infection rate of target cells (mL/virion/day)") # Table 2 'I'
+    kinfect <- fixed(4.05); label("Infection rate of target cells (mL/virion/day)") # Table 2 'I'
     Pv <- fixed(19.03); label("Virus production rate in infected cells (virion/cell/day)") # Table 2 'Pv'
     kdeath_infected <- fixed(0.15); label("Cytopathic death rate of infected cells (1/day)") # Table 2 'D1'
     lamLM <- fixed(1.31); label("Viral elimination rate by macrophages in LRT (1/day)") # Table 2 'lambda_LMphi'
@@ -377,42 +375,42 @@ Dogra_2021_covid19_human_qsp <- function() {
     V_total <- v_upper + vL + vG + vM + vH + vK + vB + vP
 
     # ---- Upper respiratory tract (URT), eqs 1-3 ----
-    d/dt(yUH) <- -kInfect * yUH * v_upper
-    d/dt(yUI) <- kInfect * yUH * v_upper - kdeath_infected * yUI - DCD8 * yUI * CD8a
+    d/dt(yUH) <- -kinfect * yUH * v_upper
+    d/dt(yUI) <- kinfect * yUH * v_upper - kdeath_infected * yUI - DCD8 * yUI * CD8a
     d/dt(v_upper) <- Pv * yUI / supp - C1 * v_upper - C2 * v_upper - DAb * v_upper * Ab
 
     # ---- Lower respiratory tract (LRT), eqs 4-6 ----
-    d/dt(yLH) <- -kInfect * yLH * vL
-    d/dt(yLI) <- kInfect * yLH * vL - kdeath_infected * yLI - DCD8 * yLI * CD8a
+    d/dt(yLH) <- -kinfect * yLH * vL
+    d/dt(yLI) <- kinfect * yLH * vL - kdeath_infected * yLI - DCD8 * yLI * CD8a
     d/dt(vL) <- Pv * yLI / supp + C1 * v_upper - k_absorption_lrt_plasma * vL - DAb * vL * Ab - lamLM * vL
 
     # ---- Interferon (innate immunity), eq 7 ----
     d/dt(IFN) <- GIFN + PIFN * (yUI + yLI) - DIFN * IFN
 
     # ---- Gastrointestinal tract (GI), eqs 8-10 ----
-    d/dt(yGH) <- -kInfect * yGH * vG
-    d/dt(yGI) <- kInfect * yGH * vG - kdeath_infected * yGI - DCD8 * yGI * CD8a
+    d/dt(yGH) <- -kinfect * yGH * vG
+    d/dt(yGI) <- kinfect * yGH * vG - kdeath_infected * yGI - DCD8 * yGI * CD8a
     d/dt(vG) <- Pv * yGI / supp + C2 * v_upper - A2 * vG - DAb * vG * Ab
 
     # ---- Mononuclear phagocytic system (MPS = liver + spleen), eqs 11-13 ----
-    d/dt(yMH) <- -kInfect * yMH * vM
-    d/dt(yMI) <- kInfect * yMH * vM - kdeath_infected * yMI - DCD8 * yMI * CD8a
+    d/dt(yMH) <- -kinfect * yMH * vM
+    d/dt(yMI) <- kinfect * yMH * vM - kdeath_infected * yMI - DCD8 * yMI * CD8a
     d/dt(vM) <- Pv * yMI / supp + A2 * vG + k_transport_hepatic_artery * vP - HV * vM - Eexcr * vM -
       DAb * vM * Ab - lamMM * vM
 
     # ---- Heart, eqs 14-16 ----
-    d/dt(yHH) <- -kInfect * yHH * vH
-    d/dt(yHI) <- kInfect * yHH * vH - kdeath_infected * yHI - DCD8 * yHI * CD8a
+    d/dt(yHH) <- -kinfect * yHH * vH
+    d/dt(yHI) <- kinfect * yHH * vH - kdeath_infected * yHI - DCD8 * yHI * CD8a
     d/dt(vH) <- Pv * yHI / supp + COA * vP - COV * vH - DAb * vH * Ab
 
     # ---- Kidneys, eqs 17-19 ----
-    d/dt(yKH) <- -kInfect * yKH * vK
-    d/dt(yKI) <- kInfect * yKH * vK - kdeath_infected * yKI - DCD8 * yKI * CD8a
+    d/dt(yKH) <- -kinfect * yKH * vK
+    d/dt(yKI) <- kinfect * yKH * vK - kdeath_infected * yKI - DCD8 * yKI * CD8a
     d/dt(vK) <- Pv * yKI / supp + k_transport_renal_artery * vP - k_transport_renal_vein * vK - DAb * vK * Ab
 
     # ---- Brain, eqs 20-22 ----
-    d/dt(yBH) <- -kInfect * yBH * vB
-    d/dt(yBI) <- kInfect * yBH * vB - kdeath_infected * yBI - DCD8 * yBI * CD8a
+    d/dt(yBH) <- -kinfect * yBH * vB
+    d/dt(yBI) <- kinfect * yBH * vB - kdeath_infected * yBI - DCD8 * yBI * CD8a
     d/dt(vB) <- Pv * yBI / supp + CAA * vP - JV * vB - DAb * vB * Ab
 
     # ---- Plasma free virus, eq 23 ----

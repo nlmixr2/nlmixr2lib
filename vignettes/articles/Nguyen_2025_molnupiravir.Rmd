@@ -353,7 +353,7 @@ stopifnot(
   on the Monolix inter-parameter correlation matrix and on the trial's sampled
   infection- and treatment-initiation times, none of which are reported. Values
   were transcribed exactly from Table 1 and the supplement and were not tuned.
-* **Framework constants and initial conditions.** `T0`, `mu0`, `kappa`, `c`, the
+* **Framework constants and initial conditions.** `T0`, `f_virus_infectious`, `k_eclipse_infected`, `c`, the
   infection-to-symptom delay `tI`, and the seed of one productively infected
   cell per 30 mL (`infected(0) = 1/30`) are taken from Neant et al. (PNAS 2021),
   the framework paper that Nguyen et al. cite for these fixed values; the

@@ -55,6 +55,8 @@ Mody_2022_cisplatin_cimetidine_static_huh7 <- function() {
     notes = "Static 72-h endpoint assay, at least triplicate wells per condition against matched vehicle controls. Only psi was estimated in Eq 2; every other parameter was fixed from the single-agent Eq-1 fits."
   )
 
+  paper_specific_parameters <- c("lsf_kc50_combination")
+
   ini({
     # ================================================================
     # SINGLE-AGENT CONCENTRATION-RESPONSE -- Mody 2022 Table 1 (Huh7)
@@ -84,7 +86,7 @@ Mody_2022_cisplatin_cimetidine_static_huh7 <- function() {
     label("Hill coefficient gamma for CIM (unitless)") # Table 1 Huh7: 3.12 (9.87% RSE)
 
     # The only parameter estimated in Eq 2.
-    lpsi <- log(0.95)
+    lsf_kc50_combination <- log(0.95)
     label("CIS-CIM interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)") # Results / Figure 2 caption: psi = 0.95
 
     # Table 1 reports %RSE on point estimates only; no residual-error
@@ -99,14 +101,14 @@ Mody_2022_cisplatin_cimetidine_static_huh7 <- function() {
     ic50_cisplatin <- exp(lic50_cisplatin)
     imax_cimetidine <- exp(limax_cimetidine)
     ic50_cimetidine <- exp(lic50_cimetidine)
-    psi <- exp(lpsi)
+    sf_kc50_combination <- exp(lsf_kc50_combination)
 
     # Competitive interaction model, Eq 2. Each drug contributes a
     # psi-scaled, Hill-transformed concentration ratio; the two ratios
     # compete in a shared denominator that also carries the +1 for the
     # drug-free state. Hill coefficients are on the natural scale.
-    ratio_cisplatin <- (CONC_CISPLATIN_UM / (psi * ic50_cisplatin))^hill_cisplatin
-    ratio_cimetidine <- (CONC_CIMETIDINE_UM / (psi * ic50_cimetidine))^hill_cimetidine
+    ratio_cisplatin <- (CONC_CISPLATIN_UM / (sf_kc50_combination * ic50_cisplatin))^hill_cisplatin
+    ratio_cimetidine <- (CONC_CIMETIDINE_UM / (sf_kc50_combination * ic50_cimetidine))^hill_cimetidine
 
     viability <- rbase *
       (1 - (imax_cisplatin * ratio_cisplatin + imax_cimetidine * ratio_cimetidine) /

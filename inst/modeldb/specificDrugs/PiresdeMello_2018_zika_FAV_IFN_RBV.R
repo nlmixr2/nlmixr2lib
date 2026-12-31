@@ -249,7 +249,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     # other drug concentration is 0, so the same single expression handles
     # mono and combination input without a branch.
     # ---------------------------------------------------------------------
-    psi           <- fixed(1.37)
+    interaction_fav_rbv           <- fixed(1.37)
     label("PSI -- FAV+RBV competitive-interaction antagonism factor (unitless)")
     # Table 1: PSI = 1 (monotherapy) or 1.37 (combination), RSE 8.21 percent.
 
@@ -310,7 +310,7 @@ PiresdeMello_2018_zika_FAV_IFN_RBV <- function() {
     # CONC_FAV_UM and CONC_RBV_UGML are strictly positive, and psi_eff = 1
     # otherwise -- so a FAV-only or RBV-only regimen recovers the mono
     # Hill IC50 without antagonism scaling.
-    psi_eff <- 1 + (psi - 1) * (CONC_FAV_UM > 0) * (CONC_RBV_UGML > 0)
+    psi_eff <- 1 + (interaction_fav_rbv - 1) * (CONC_FAV_UM > 0) * (CONC_RBV_UGML > 0)
     xfav <- (cfav / (psi_eff * ic50_fav))^hill_fav
     xrbv <- (crbv / (psi_eff * ic50_rbv))^hill_rbv
     inh  <- 1 - (imax_fav * xfav + imax_rbv * xrbv) /

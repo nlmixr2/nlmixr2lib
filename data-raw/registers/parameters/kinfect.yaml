@@ -1,0 +1,85 @@
+names:
+- kinfect
+type: paper-named-param
+role: 'Infection rate constant of a viral-dynamics model: the second-order rate at which free virus infects target cells, `kinfect * target * virus`. Units are the reciprocal of the virus units per time. Log form `lkinfect`; suffixed with the target cell or site when a model has several (`kinfect_tcell`, `lkinfect_nasopharynx`).'
+example_models:
+- Agyeman_2022_covid19_rtcl_gastine.R
+- Agyeman_2022_covid19_rtcl_neant.R
+- Agyeman_2022_covid19_tcl_gastine.R
+- Agyeman_2022_covid19_tcl_neant.R
+- Agyeman_2022_covid19_tcle_gastine.R
+- Agyeman_2022_covid19_tcle_neant.R
+- AvilaPoncedeLeon_2026_molnupiravir.R
+- AvilaPoncedeLeon_2026_nirmatrelvir.R
+notes: 'Papers write it `beta`. Paired with `kdeath_infected` (loss of infected cells), `prod_virus` (virus produced per infected cell) and `kel_virus` (clearance of free virus).'
+former_names:
+- name: beta_inf
+  now: kinfect
+  models: 16
+  step: greek-letters
+- name: beta_infect
+  now: kinfect
+  models: 1
+  step: greek-letters
+- name: beta_m
+  now: kinfect_macrophage
+  models: 2
+  step: greek-letters
+- name: beta_t
+  now: kinfect
+  models: 3
+  step: greek-letters
+- name: beta_t
+  now: kinfect_tcell
+  models: 5
+  step: greek-letters
+- name: kInfect
+  now: kinfect
+  models: 2
+  step: greek-letters
+- name: k_infect
+  now: kinfect
+  models: 1
+  step: greek-letters
+- name: kappa
+  now: kinfect_max
+  models: 1
+  step: greek-letters
+- name: lbeta
+  now: lkinfect
+  models: 43
+  step: greek-letters
+- name: lbeta_inf
+  now: lkinfect
+  models: 3
+  step: greek-letters
+- name: lbeta_infect
+  now: lkinfect
+  models: 3
+  step: greek-letters
+- name: lbeta_infect
+  now: lkinfect_fast
+  models: 1
+  step: greek-letters
+- name: lbeta_nasopharynx
+  now: lkinfect_nasopharynx
+  models: 1
+  step: greek-letters
+- name: lbeta_trachea
+  now: lkinfect_trachea
+  models: 1
+  step: greek-letters
+- name: lbeta_ts
+  now: lkinfect_tau_seed
+  models: 1
+  step: greek-letters
+- name: lk_infect
+  now: lkinfect
+  models: 1
+  step: greek-letters
+- name: omega_c2c
+  now: kinfect_c2c
+  models: 1
+  step: greek-letters
+gloss: canonical viral infection rate constant
+section: Paper-named mechanistic parameters

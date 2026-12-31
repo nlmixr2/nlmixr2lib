@@ -72,7 +72,7 @@ sources:
 | NICHE compartment volumes, thicknesses, flows, surface areas (`Vdr`, `Vcr`, `Qcr`, `Scr`, ...) | Table 1 |
 | Blood / lymph / lymph-node volumes and lymph flows (`Vb`, `Vly`, `Lly`, `Vln`, `Lln`) | Table 2 |
 | Major-organ volumes and flows (`Vl`, `Ql`, `Vk`, `Qk`, `Vs`, `Qs`, ...) | Table 3 |
-| Diffusion coefficients `D`, `Dfs`; reflection coefficients `sigma_l`, `sigma_s`, `sigma_k` | Table 4 |
+| Diffusion coefficients `D`, `Dfs`; reflection coefficients `reflection_vascular_liver`, `reflection_vascular_spleen`, `reflection_vascular_kidney` | Table 4 |
 | Fitted capillary permeabilities `Pcr`, `Pfc`, `Psk`; degradation `kdeg` | Table 5 |
 | Membrane release rate `kmem` | Results 4.2 (reservoir release %/day); see Assumptions |
 | Diffusion-length (`xfc`, `xsk`) and diffusion-rate (`kfc`, `ksk`) relations | Supplement Eqs. S1-S2, 9-10 |
@@ -275,7 +275,7 @@ stopifnot(all(closed_err < 1e-3))
   per hour. With this value the reservoir retains ~55-60% of the loaded dose at
   day 30, consistent with the paper's "at least 30%" statement.
 - **Reflection coefficients.** The liver / spleen / kidney reflection
-  coefficients (`sigma_l`, `sigma_s`, `sigma_k`, Table 4) are used as tabulated.
+  coefficients (`reflection_vascular_liver`, `reflection_vascular_spleen`, `reflection_vascular_kidney`, Table 4) are used as tabulated.
   The paper derives them from the molecule and organ-pore radii via the
   hydrodynamic functions of Eqs. 11 and S6-S8; those radii are not re-implemented
   here because the resulting coefficients are given directly.

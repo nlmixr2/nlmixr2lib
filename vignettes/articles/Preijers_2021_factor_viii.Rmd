@@ -86,7 +86,7 @@ The same information is available programmatically via
 | `lvc` (V1 at 68 kg, 40 y) | log(2.930 L) | Table 2 final model: 2930 mL/68 kg (RSE 4%) |
 | `lq` (Q2 at 68 kg) | log(0.172 L/h) | Table 2 final model: 172 mL/h/68 kg (RSE 19%) |
 | `lvp` (V2 at 68 kg) | log(1.810 L) | Table 2 final model: 1810 mL/68 kg (RSE 10%) |
-| `theta_bdp` (Refacto AF fraction) | 0.30 | Table 2 final model: 'B-domain deleted recombinant factor VIII' 0.30 (RSE 14%) |
+| `f_underread_bdd` (Refacto AF fraction) | 0.30 | Table 2 final model: 'B-domain deleted recombinant factor VIII' 0.30 (RSE 14%) |
 | `cov_age_cl` | -0.12 | Table 2 final model 'CL - Age' (RSE 26%); footnote `(AGE/40)^-0.12` |
 | `cov_age_vc` | -0.09 | Table 2 final model 'V1 - Age' (RSE 24%); footnote `(AGE/40)^-0.09` |
 | `cov_blood_cl` | 0.14 | Table 2 final model 'CL - Blood group O' 14% (RSE 6%); footnote `1.14^BG` |

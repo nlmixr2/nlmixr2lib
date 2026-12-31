@@ -86,8 +86,8 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
 
     # ---- Within-host viral dynamics (Table 1, nasal typical values) --------
     # beta, pvir, phi, rho reported on log10 scale; stored back-transformed.
-    beta_inf <- 0.00123027 ; label("Viral infectivity rate (mL/PFU/day)")       # Table 1 nasal = 10^-2.91 (lung = 10^-2.14 = 0.00724436)
-    delta <- 2.96      ; label("Productively infected cell death rate (1/day)")      # Table 1 nasal (lung = 3.07)
+    kinfect <- 0.00123027 ; label("Viral infectivity rate (mL/PFU/day)")       # Table 1 nasal = 10^-2.91 (lung = 10^-2.14 = 0.00724436)
+    kdeath_infected <- 2.96      ; label("Productively infected cell death rate (1/day)")      # Table 1 nasal (lung = 3.07)
     f_virus_infectious <- 0.0075       ; label("Infectious fraction of produced virus (fraction)")   # Table 1 nasal (lung = 0.018)
     pvir <- 63.0957    ; label("Viral production rate per infected cell (1/day)")     # Table 1 nasal = 10^1.8 (lung = 10^1.26 = 18.197)
     k_s_rref <- 2.34423e-5  ; label("Rate of conversion of susceptible to refractory cells (1/cell/day)")  # Table 1 nasal = 10^-4.63 (lung = 10^-4.34 = 4.57088e-5)
@@ -116,9 +116,9 @@ AvilaPoncedeLeon_2026_nirmatrelvir <- function() {
     # the authors' selected model (Table S1 'Eclipse refractory'; the displayed
     # Methods equation showing a delta*Vpfu clearance is an internal
     # inconsistency -- see the vignette Errata).
-    d/dt(S) <- -beta_inf * Vpfu * S - k_s_rref * Icell * S + k_rref_s * Rref
-    d/dt(Ecl) <- beta_inf * Vpfu * S - ktr_eclipse * Ecl
-    d/dt(Icell) <- ktr_eclipse * Ecl - delta * Icell
+    d/dt(S) <- -kinfect * Vpfu * S - k_s_rref * Icell * S + k_rref_s * Rref
+    d/dt(Ecl) <- kinfect * Vpfu * S - ktr_eclipse * Ecl
+    d/dt(Icell) <- ktr_eclipse * Ecl - kdeath_infected * Icell
     d/dt(Rref) <- k_s_rref * Icell * S - k_rref_s * Rref
     d/dt(Vpfu) <- (1 - eff) * f_virus_infectious * pvir * Icell - kel_virus * Vpfu
     d/dt(Vni) <- (1 - eff) * (1 - f_virus_infectious) * pvir * Icell - kel_virus * Vni

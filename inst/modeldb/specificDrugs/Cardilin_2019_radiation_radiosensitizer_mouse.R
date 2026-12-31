@@ -95,7 +95,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
 
     # --- Radiation parameters: Table 1 (printed in kGy^-1; converted to Gy^-1) ---
     lslope_inhibition_rad <- log(0.0040); label("Long-term radiation growth-inhibition coefficient gamma (1/Gy)") # Table 1: gamma = 4.0 kGy^-1 (RSE 14%) = 0.0040 Gy^-1
-    lalpha <- log(0.054); label("LQ linear radiation parameter alpha (1/Gy)") # Table 1: alpha = 54.0 kGy^-1 (RSE 18%) = 0.054 Gy^-1
+    lradiosensitivity_linear <- log(0.054); label("LQ linear radiation parameter alpha (1/Gy)") # Table 1: alpha = 54.0 kGy^-1 (RSE 18%) = 0.054 Gy^-1
     abratio <- fixed(10); label("LQ alpha/beta ratio (Gy)") # Methods, Computational methods: alpha/beta fixed to 10
 
     # --- Radiosensitizer potency parameters: Table 1 ---
@@ -126,7 +126,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     # Mathematica mixed-effects framework uses (Cardilin 2018 Table 1 footnote).
     etalrbase_cycling_cells ~ 0.25 # Table 1: V0 BSV 50% -> 0.50^2
     etalslope_inhibition_rad ~ 0.2116 # Table 1: gamma BSV 46% -> 0.46^2
-    etalalpha ~ 0.1764 # Table 1: alpha BSV 42% -> 0.42^2
+    etalradiosensitivity_linear ~ 0.1764 # Table 1: alpha BSV 42% -> 0.42^2
 
     # --- Residual error (Table 1) ---
     propSd <- 0.24; label("Proportional residual error on tumor volume (fraction)") # Table 1: sigma_a = 24.0% (proportional)
@@ -139,8 +139,8 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     kdeath <- exp(lkdeath)
     rbase_cycling_cells <- exp(lrbase_cycling_cells + etalrbase_cycling_cells)
     slope_inhibition_rad <- exp(lslope_inhibition_rad + etalslope_inhibition_rad)
-    alpha <- exp(lalpha + etalalpha)
-    beta <- alpha / abratio
+    radiosensitivity_linear <- exp(lradiosensitivity_linear + etalradiosensitivity_linear)
+    beta <- radiosensitivity_linear / abratio
     bRad <- exp(lb_rad)
     bRad_total <- exp(lb_rad_total)
     kel <- exp(lkel)
@@ -158,7 +158,7 @@ Cardilin_2019_radiation_radiosensitizer_mouse <- function() {
     # 3. Radiosensitizer plasma concentration (Eq. 1)
     Cc <- central / vf
 
-    lethal <- (1 + bRad * Cc) * (alpha * rad_dose + beta * rad_dose * rad_dose)
+    lethal <- (1 + bRad * Cc) * (radiosensitivity_linear * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot
 
     # 4. Long-term growth inhibition by the accumulated dose (Eq. 4)

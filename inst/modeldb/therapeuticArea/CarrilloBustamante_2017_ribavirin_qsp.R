@@ -51,7 +51,8 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     "lcA",
     "lsx",
     "t_treat_end",
-    "t_treat_start"
+    "t_treat_start",
+    "lyield_ast_infected"
   )
   units <- list(
     time = "day",
@@ -165,11 +166,11 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # =========================================================================
     lreproduction_basic <- log(4.96)
     label("Basic reproductive number R0 (unitless)") # Table 1 Model C: R0 = 4.96 (r.s.e 13%)
-    ldelta <- log(0.60)
+    lkdeath_infected <- log(0.60)
     label("Infected-cell death rate delta (1/day)") # Table 1 Model C: delta_I = 0.60 /day (16%)
     lp <- log(1.82)
     label("Viral production rate p (FFU/day)") # Table 1 Model C: p = 1.82 FFU/day (22%)
-    lalpha <- log(18.0e-4)
+    lyield_ast_infected <- log(18.0e-4)
     label("AST released per dying infected cell alpha (U*mL/L/cells)") # Table 1 Model C: alpha = 18.0 x10^-4 (15%)
     lsx <- log(66.80)
     label("Constant AST source rate sx (U/L/day)") # Table 1 Model C: s_x = 66.80 U/l (6%)
@@ -220,9 +221,9 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # values, so the typical-value form is encoded (see vignette Errata).
     # =========================================================================
     reproduction_basic <- exp(lreproduction_basic)
-    delta <- exp(ldelta)
+    kdeath_infected <- exp(lkdeath_infected)
     p <- exp(lp)
-    alpha <- exp(lalpha)
+    yield_ast_infected <- exp(lyield_ast_infected)
     sx <- exp(lsx)
     ED50F <- exp(lED50F)
     ED50R <- exp(lED50R)
@@ -236,7 +237,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     # / (p * T0)). Only the product p * T0 is identifiable, so beta uses the
     # baseline (untreated) p and delta.
     # =========================================================================
-    beta <- reproduction_basic * kel_virus * delta / (p * target0)
+    beta <- reproduction_basic * kel_virus * kdeath_infected / (p * target0)
 
     # =========================================================================
     # 3. Dose-dependent Emax (Hill = 1) drug effectiveness, gated to the
@@ -251,7 +252,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     gamma <- on_treat * DOSE_RIBAVIRIN_MGKG / (DOSE_RIBAVIRIN_MGKG + ED50R)
 
     p_eff <- p * (1 - eps) # favipiravir reduces viral production
-    delta_eff <- delta * (1 - gamma) # Model C: ribavirin protects infected cells
+    delta_eff <- kdeath_infected * (1 - gamma) # Model C: ribavirin protects infected cells
 
     # =========================================================================
     # 4. ODE system (Eqs 1-4; Model C uses delta_eff in the I and A equations
@@ -264,7 +265,7 @@ CarrilloBustamante_2017_ribavirin_qsp <- function() {
     d/dt(target) <- -beta * virus * target
     d/dt(infected) <- beta * virus * target - delta_eff * infected
     d/dt(virus) <- p_eff * infected - kel_virus * virus
-    d/dt(ast) <- sx + alpha * delta_eff * infected - cA * ast
+    d/dt(ast) <- sx + yield_ast_infected * delta_eff * infected - cA * ast
 
     # =========================================================================
     # 5. Initial conditions (Methods). All target cells uninfected; no

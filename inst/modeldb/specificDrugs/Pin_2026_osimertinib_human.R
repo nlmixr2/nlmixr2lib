@@ -40,15 +40,14 @@ Pin_2026_osimertinib_human <- function() {
   paper_specific_parameters <- c(
     "c50arrest",
     "c50kill",
-    "logite0_diarrhea_grade0",
-    "logite0_diarrhea_grade2",
     "gam",
     "hillarrest",
     "hillkill",
     "karrest",
     "r_inj",
     "inj50_0",
-    "inj50_2"
+    "inj50_2",
+    "kdetach_dead"
   )
 
   units <- list(
@@ -117,11 +116,11 @@ Pin_2026_osimertinib_human <- function() {
     # Human epithelial cell dynamics. Values from the authors' deposited
     # MATLAB code (Data S2, GI_human_Integr_Abema.m), which reproduces the
     # Table 2 villus injury; Table S3 prints a different set (see vignette).
-    lambda_s <- fixed(log(2) / (21 / 12 * 29.7))
+    kgrow_stem <- fixed(log(2) / (21 / 12 * 29.7))
     label("Stem-cell proliferation rate lambda_S (1/h)") # Table S3 and deposited code: ln(2)/(21/12 x 29.7)
-    lambda_p <- fixed(log(2) / 29.7)
+    kgrow_proliferative <- fixed(log(2) / 29.7)
     label("Proliferative-cell proliferation rate lambda_P (1/h)") # Table S3 and deposited code: ln(2)/29.7
-    tau_dead <- fixed(log(2) / 12)
+    kdetach_dead <- fixed(log(2) / 12)
     label("Detachment rate of dead cells tau_Dead (1/h)") # deposited code tau_A = log(2)/12 (Table S3 prints 1/12)
     gam <- fixed(3.41394)
     label("Villus-to-crypt proliferation feedback strength gamma (unitless)") # deposited code gamma = 3.41394 (Table S3 prints 5.31)
@@ -169,8 +168,8 @@ Pin_2026_osimertinib_human <- function() {
   })
   model({
     # Steady-state-derived transfer and shedding rates (Table S3).
-    delta_sp <- lambda_s
-    delta_pd <- lambda_p * (1 + gam / 2) + delta_sp * sss / pss
+    delta_sp <- kgrow_stem
+    delta_pd <- kgrow_proliferative * (1 + gam / 2) + delta_sp * sss / pss
     delta_dv <- delta_pd * pss / dss
     tau_v <- delta_dv * dss / vss
 
@@ -185,16 +184,16 @@ Pin_2026_osimertinib_human <- function() {
     crowd <- ((stem + prolif + nonprolif) / (sss + pss + dss + carr + cdead))^mm
 
     # Epithelial cell dynamics (Eqs E7-E14).
-    d/dt(stem) <- lambda_s * stem * (1 - farrest - fkill) - delta_sp * stem * stem / sss
+    d/dt(stem) <- kgrow_stem * stem * (1 - farrest - fkill) - delta_sp * stem * stem / sss
     d/dt(prolif) <- delta_sp * stem * stem / sss +
-      lambda_p * prolif * (1 + feedback - farrest - fkill) - delta_pd * prolif
+      kgrow_proliferative * prolif * (1 + feedback - farrest - fkill) - delta_pd * prolif
     d/dt(nonprolif) <- delta_pd * prolif - delta_dv * nonprolif * crowd
     d/dt(villus) <- delta_dv * nonprolif * crowd - tau_v * villus
-    d/dt(carr) <- farrest * (lambda_s * stem + lambda_p * prolif) - delta_dv * carr * crowd
-    d/dt(cdead) <- fkill * (lambda_s * stem + lambda_p * prolif) -
-      delta_dv * cdead * crowd - tau_dead * cdead
+    d/dt(carr) <- farrest * (kgrow_stem * stem + kgrow_proliferative * prolif) - delta_dv * carr * crowd
+    d/dt(cdead) <- fkill * (kgrow_stem * stem + kgrow_proliferative * prolif) -
+      delta_dv * cdead * crowd - kdetach_dead * cdead
     d/dt(varr) <- delta_dv * carr * crowd - tau_v * varr
-    d/dt(vdead) <- delta_dv * cdead * crowd - tau_v * vdead - tau_dead * vdead
+    d/dt(vdead) <- delta_dv * cdead * crowd - tau_v * vdead - kdetach_dead * vdead
 
     stem(0) <- sss
     prolif(0) <- pss

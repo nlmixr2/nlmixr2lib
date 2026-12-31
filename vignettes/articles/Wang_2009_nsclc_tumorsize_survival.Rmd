@@ -144,7 +144,7 @@ equations, units, and parameter values for audit.
 | Week-8 tumor response | `ptr_wk8 = (BASE - TS(8)) / BASE = -RCFB8_SLD` | Dimensionless fraction (positive = tumor shrinkage; `RCFB8_SLD` negative = tumor shrinkage) | Results, p. 168; Discussion, p. 171 |
 | Included OS (Eq. 1) | `log(T) = alpha0 + alpha1*ECOG + alpha2*(TUMSZ - 8.5) + alpha3*PTR_wk8 + eps_TD` | `T` in `day`; `alpha0` in `log(day)`; `alpha1`, `alpha3`, `sigma_TD` unitless; `alpha2` in `1/cm` times `(TUMSZ - 8.5)` in `cm` | Eq. 1, p. 168; Table 3, p. 169 |
 | Excluded OS (Eq. 2) | `log(T) = alpha0 + alpha1*ECOG + eps_TD` | `T` in `day`; `alpha0` in `log(day)`; `alpha1`, `sigma_TD` unitless | Eq. 2, p. 169; Table 3, p. 169 |
-| Log-normal survivor | `S(t) = 1 - pnorm((log(t + del_t) - mu_os_logdays) / sigma_os)`, `median_os = exp(mu_os_logdays)` | `S(t)` dimensionless probability in `[0, 1]`; `median_os` in `day`; `hazard` in `1/day` | Methods, p. 173 |
+| Log-normal survivor | `S(t) = 1 - pnorm((log(t + del_t) - mu_os_logdays) / sd_log_time)`, `median_os = exp(mu_os_logdays)` | `S(t)` dimensionless probability in `[0, 1]`; `median_os` in `day`; `hazard` in `1/day` | Methods, p. 173 |
 
 ## Tumor-size model parameters (Table 2, p. 169)
 
@@ -619,7 +619,7 @@ stopifnot(
    reports the scale parameter as the standard deviation of `log(T)`, and the
    published values (`0.68-0.72` included, `0.94-1.40` excluded) match both
    Figure 2 survival slopes and other published NSCLC log-normal AFT models.
-   All six OS models therefore treat Table 3 `sigma_TD` as `sigma_os`, the SD
+   All six OS models therefore treat Table 3 `sigma_TD` as `sd_log_time`, the SD
    of `log(T)`.
 4. **Table 2 `PC` `M_BASE` standard error typo.** Table 2 prints `M_BASE` for
    the `PC` arm as `8 (03)`; the point estimate `8` cm is unaffected, and `03`

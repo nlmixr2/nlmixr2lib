@@ -250,11 +250,11 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
     label("Time from infection to symptom onset, unvaccinated (day)") # Table S1: tinf_unvaccinated = 73 h (fixed from Ref 17)
     ltinf_vaccinated <- fixed(log(3.5833333))
     label("Time from infection to symptom onset, vaccinated (day)") # Table S1: tinf_vaccinated = 86 h (fixed)
-    lbeta <- fixed(log(1.78e-3))
+    lkinfect <- fixed(log(1.78e-3))
     label("Infection rate of target cells by infectious virus beta (mL/virion/day)") # Table S1: beta = 1.78e-3 /day (fixed)
     lp <- fixed(log(2.89e3))
     label("Production rate of infectious virus per infected cell p (virions/cell/day)") # Table S1: p = 2.89e3 /day (fixed)
-    ldelta <- fixed(log(0.0266))
+    lkdeath_infected <- fixed(log(0.0266))
     label("Loss rate of productively infected cells delta (1/day)") # Table S1: delta = 0.0266 /day (fixed)
     lkia <- fixed(log(9.32e4))
     label("In-activation rate of infectious virus kia (1/day)") # Table S1 prints 0.0932; resolved to 9.32e4 /day via Ref 17 NONMEM code (see Yamaguchi_2024_covid19_viral_dynamics)
@@ -332,9 +332,9 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
       limmpow * (1 - SARS_VACCINATED) + limmpow_vaccinated * SARS_VACCINATED +
         etalimmpow
     )
-    beta <- exp(lbeta)
+    kinfect <- exp(lkinfect)
     p <- exp(lp + etalp)
-    delta <- exp(ldelta)
+    kdeath_infected <- exp(lkdeath_infected)
     kia <- exp(lkia)
     kel_virus <- exp(lkel_virus)
     ktr_eclipse <- exp(lktr_eclipse)
@@ -354,9 +354,9 @@ Yamaguchi_2024_ensitrelvir_highEC50 <- function() {
     # Equations 1-6 (per day); c is replaced by the drug-promoted clearance
     # ceff for both virus species. The immune-effector production coefficient
     # is 24/day, as in the viral-dynamic backbone (Ref 17 NONMEM code).
-    d/dt(target) <- -beta * virus_inf * target
-    d/dt(eclipse) <- beta * virus_inf * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * (1 + immune^immpow) * infected
+    d/dt(target) <- -kinfect * virus_inf * target
+    d/dt(eclipse) <- kinfect * virus_inf * target - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * (1 + immune^immpow) * infected
     d/dt(virus_inf) <- p * infected - kia * virus_inf - ceff * virus_inf
     d/dt(virus_noninf) <- kia * virus_inf - ceff * virus_noninf
     d/dt(immune) <- 24 * infected - dF * immune

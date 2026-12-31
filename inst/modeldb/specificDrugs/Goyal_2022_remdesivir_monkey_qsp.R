@@ -54,24 +54,22 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
   paper_specific_etas <- c(
     "etalkmet_gs441524",
     "etalkmet_gs443902",
-    "etaldelta_nasal",
-    "etaldelta_lung",
+    "etalkdeath_infected_nasal",
+    "etalkdeath_infected_lung",
     "etalk_density",
-    "etalpi_nasal",
-    "etalpi_lung",
-    "etalrho_lung",
-    "etalnu_nasal",
-    "etalnu_lung"
+    "etalprod_virus_nasal",
+    "etalprod_virus_lung",
+    "etalkrefractory_lung",
+    "etaltdelay_nasal",
+    "etaltdelay_lung"
   )
 
   paper_specific_parameters <- c(
     "lk_density",
-    "lpi_nasal",
-    "lpi_lung",
-    "lrho_lung",
+    "lprod_virus_nasal",
+    "lprod_virus_lung",
+    "lkrefractory_lung",
     "lr_lung",
-    "lnu_nasal",
-    "lnu_lung",
     "moi",
     "su0",
     "sl0",
@@ -259,30 +257,30 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     # whereas Table S6 and the authors' R scripts (Fig_5A.R, Fig_5B.R) confirm
     # both are log10 values: pi_U = 10^2.77 /day, pi_L = 10^1.0 /day.
     # =========================================================================
-    lbeta <- log(10^(-6.73))
+    lkinfect <- log(10^(-6.73))
     label("Target cell infection rate constant betaU = betaL (1/(virion*day))") # Table S4: Log10(beta) = -6.73 (RSE 2.44%)
-    ldelta_nasal <- log(0.95)
+    lkdeath_infected_nasal <- log(0.95)
     label("Infected nasal cell death rate coefficient deltaU; day^-1 cells^-k (1/day)") # Table S4: deltaU = 0.95 (RSE 18.6%)
-    ldelta_lung <- log(0.4)
+    lkdeath_infected_lung <- log(0.4)
     label("Infected lung cell death rate coefficient deltaL; day^-1 cells^-k (1/day)") # Table S4: deltaL = 0.4 (RSE 33.4%)
     lk_density <- log(0.09)
     label("Density-dependent infected cell death exponent kU = kL (unitless)") # Table S4: k = 0.09 (RSE 25.6%)
-    lpi_nasal <- log(10^2.77)
+    lprod_virus_nasal <- log(10^2.77)
     label("Nasal viral production rate per infected cell piU (1/day)") # Table S4/S6 & Fig_5A.R: Log10(piU) = 2.77 (RSE 5.8%)
-    lpi_lung <- log(10^1.0)
+    lprod_virus_lung <- log(10^1.0)
     label("Lung viral production rate per infected cell piL (1/day)") # Table S4/S6 & Fig_5A.R: Log10(piL) = 1.0 (RSE 16.1%)
     lkel_virus <- fixed(log(15))
     label("Free SARS-CoV-2 clearance rate gammaU = gammaL (1/day)") # Methods: gammaL = gammaU = 15 /day
 
-    lrho_lung <- log(10^(-6.88))
+    lkrefractory_lung <- log(10^(-6.88))
     label("Infection-dependent refractory conversion rate in lung rhoL (1/(cell*day))") # Table S7: Log10(rhoL) = -6.88 (RSE 3.17%)
     lr_lung <- log(2)
     label("Maximum logistic proliferation rate of lung epithelial cells rL (1/day)") # Table S7: rL = 2 /day (RSE 0.08%; upper bound in Methods)
     lec50 <- log(10^0.34)
     label("In vivo EC50 of tissue GS-441524 in nasal and lung compartments (nM/g)") # Table S7: Log10(EC50) = 0.34 (RSE 32%); Table S6: 2.2 nM/gm
-    lnu_nasal <- log(0.29)
+    ltdelay_nasal <- log(0.29)
     label("Pharmacological delay of remdesivir antiviral activity in nasal mucosa nuU (day)") # Table S7: nuU = 0.29 day (RSE 42%)
-    lnu_lung <- log(0.09)
+    ltdelay_lung <- log(0.09)
     label("Pharmacological delay of remdesivir antiviral activity in lung nuL (day)") # Table S7: nuL = 0.09 day (RSE 176%)
 
     # Fixed initial conditions and study protocol timing (Methods & Fig_5A.R / Fig_5B.R)
@@ -310,15 +308,15 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     etalvp_gs441524 ~ 0.01908684     # Table S2: Log10(V3T) SD 0.06 -> (0.06*ln(10))^2
     etalvp_gs443902 ~ 0.05301898     # Table S2: Log10(V4T) SD 0.10 -> (0.10*ln(10))^2
 
-    etaldelta_nasal ~ 0.1296         # Table S4: deltaU SD 0.36 -> 0.36^2
-    etaldelta_lung ~ 0.0169          # Table S4: deltaL SD 0.13 -> 0.13^2
+    etalkdeath_infected_nasal ~ 0.1296         # Table S4: deltaU SD 0.36 -> 0.36^2
+    etalkdeath_infected_lung ~ 0.0169          # Table S4: deltaL SD 0.13 -> 0.13^2
     etalk_density ~ 0.0036           # Table S4: k SD 0.06 -> 0.06^2
-    etalpi_nasal ~ 0.002120759       # Table S4: Log10(piU) SD 0.02 -> (0.02*ln(10))^2
-    etalpi_lung ~ 0.1357286          # Table S4: Log10(piL) SD 0.16 -> (0.16*ln(10))^2
+    etalprod_virus_nasal ~ 0.002120759       # Table S4: Log10(piU) SD 0.02 -> (0.02*ln(10))^2
+    etalprod_virus_lung ~ 0.1357286          # Table S4: Log10(piL) SD 0.16 -> (0.16*ln(10))^2
 
-    etalrho_lung ~ fixed(0.05301898) # Table S7: Log10(rhoL) SD 0.1 -> (0.1*ln(10))^2
-    etalnu_nasal ~ fixed(0.01)       # Table S7: nuU SD 0.1 -> 0.1^2
-    etalnu_lung ~ fixed(0.01)        # Table S7: nuL SD 0.1 -> 0.1^2
+    etalkrefractory_lung ~ fixed(0.05301898) # Table S7: Log10(rhoL) SD 0.1 -> (0.1*ln(10))^2
+    etaltdelay_nasal ~ fixed(0.01)       # Table S7: nuU SD 0.1 -> 0.1^2
+    etaltdelay_lung ~ fixed(0.01)        # Table S7: nuL SD 0.1 -> 0.1^2
 
     # Residual error: additive on log10 viral load per STAR Methods; magnitudes
     # are not reported in the paper or supplement and are held at fixed(0).
@@ -351,18 +349,18 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     vp_gs443902 <- exp(lvp_gs443902 + etalvp_gs443902)
 
     # 2. Individual viral dynamics and PD parameters
-    beta <- exp(lbeta)
-    delta_nasal <- exp(ldelta_nasal + etaldelta_nasal)
-    delta_lung <- exp(ldelta_lung + etaldelta_lung)
+    kinfect <- exp(lkinfect)
+    kdeath_infected_nasal <- exp(lkdeath_infected_nasal + etalkdeath_infected_nasal)
+    kdeath_infected_lung <- exp(lkdeath_infected_lung + etalkdeath_infected_lung)
     k_density <- exp(lk_density + etalk_density)
-    pi_nasal <- exp(lpi_nasal + etalpi_nasal)
-    pi_lung <- exp(lpi_lung + etalpi_lung)
+    prod_virus_nasal <- exp(lprod_virus_nasal + etalprod_virus_nasal)
+    prod_virus_lung <- exp(lprod_virus_lung + etalprod_virus_lung)
     kel_virus <- exp(lkel_virus)
-    rho_lung <- exp(lrho_lung + etalrho_lung)
+    krefractory_lung <- exp(lkrefractory_lung + etalkrefractory_lung)
     r_lung <- exp(lr_lung)
     ec50 <- exp(lec50)
-    nu_nasal <- exp(lnu_nasal + etalnu_nasal)
-    nu_lung <- exp(lnu_lung + etalnu_lung)
+    tdelay_nasal <- exp(ltdelay_nasal + etaltdelay_nasal)
+    tdelay_lung <- exp(ltdelay_lung + etaltdelay_lung)
 
     # 3. Initial viral-dynamics states (Fig_5A.R / Fig_5B.R). Note that the
     # authors' published code initializes IL(0) = 4 * moi * SU(0) (matching
@@ -370,8 +368,8 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     # Methods prose prints 4 * m * SL(0).
     iu0 <- moi * su0
     il0 <- 4 * moi * su0
-    virus_upper0 <- pi_nasal * iu0 / kel_virus
-    vl0 <- pi_lung * il0 / kel_virus
+    virus_upper0 <- prod_virus_nasal * iu0 / kel_virus
+    vl0 <- prod_virus_lung * il0 / kel_virus
 
     # 4. Remdesivir PK ODEs (STAR Methods & Fig_5B.R; k3T = k3e = k24T = 0)
     d/dt(central) <- -(kel + kmet_gs704277 + k12) * central + k21 * peripheral1
@@ -394,28 +392,28 @@ Goyal_2022_remdesivir_monkey_qsp <- function() {
     # 6. Pharmacodynamic antiviral efficacy (tissue GS-441524 as surrogate for
     # active triphosphate, gated by site-specific onset delays after t_tx).
     c_nuc_pos <- max(Ctissue_gs441524, 0)
-    efficacy_nasal <- (t > t_tx + nu_nasal) * c_nuc_pos / (c_nuc_pos + ec50)
-    efficacy_lung <- (t > t_tx + nu_lung) * c_nuc_pos / (c_nuc_pos + ec50)
+    efficacy_nasal <- (t > t_tx + tdelay_nasal) * c_nuc_pos / (c_nuc_pos + ec50)
+    efficacy_lung <- (t > t_tx + tdelay_lung) * c_nuc_pos / (c_nuc_pos + ec50)
 
     # 7. Dual-site SARS-CoV-2 viral dynamics ODEs (Figure 4B reduced best model)
     # Nasal passages (no proliferation, no refractory cells)
     iu_pos <- max(infected_nasal, 0)
-    d/dt(target_nasal) <- -beta * virus_nasal * target_nasal
-    d/dt(infected_nasal) <- beta * virus_nasal * target_nasal -
-      delta_nasal * iu_pos^(1 + k_density)
-    d/dt(virus_nasal) <- pi_nasal * infected_nasal * (1 - efficacy_nasal) -
+    d/dt(target_nasal) <- -kinfect * virus_nasal * target_nasal
+    d/dt(infected_nasal) <- kinfect * virus_nasal * target_nasal -
+      kdeath_infected_nasal * iu_pos^(1 + k_density)
+    d/dt(virus_nasal) <- prod_virus_nasal * infected_nasal * (1 - efficacy_nasal) -
       kel_virus * virus_nasal
 
     # Lung / BAL (logistic epithelial proliferation + infection-dependent refractory cells)
     il_pos <- max(infected_lung, 0)
     lung_cap_frac <- 1 - (target_lung + infected_lung + refractory_lung) / sl0
     d/dt(target_lung) <- r_lung * target_lung * lung_cap_frac -
-      beta * virus_lung * target_lung - rho_lung * target_lung * infected_lung
-    d/dt(infected_lung) <- beta * virus_lung * target_lung -
-      delta_lung * il_pos^(1 + k_density)
-    d/dt(virus_lung) <- pi_lung * infected_lung * (1 - efficacy_lung) -
+      kinfect * virus_lung * target_lung - krefractory_lung * target_lung * infected_lung
+    d/dt(infected_lung) <- kinfect * virus_lung * target_lung -
+      kdeath_infected_lung * il_pos^(1 + k_density)
+    d/dt(virus_lung) <- prod_virus_lung * infected_lung * (1 - efficacy_lung) -
       kel_virus * virus_lung
-    d/dt(refractory_lung) <- rho_lung * target_lung * infected_lung +
+    d/dt(refractory_lung) <- krefractory_lung * target_lung * infected_lung +
       r_lung * refractory_lung * lung_cap_frac
 
     target_nasal(0) <- su0

@@ -1,0 +1,145 @@
+names:
+- time_constant
+type: paper-named-param
+role: 'Time constant of a first-order response or filter, `d/dt(x) = (input - x) / time_constant_<x>`: the time to cover 63% of a step. Always suffixed with the response. Log form `ltime_constant_<x>`.'
+example_models:
+- Baston_2016_basalGanglia.R
+- CalvoGallego_2022_alendronate_qsp.R
+- Chakravartula_2024_fentanyl_pediatric.R
+- Jansen_2024_ena001_propofol_hvr_qsp.R
+- Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp.R
+- LopezPalau_2020_glucose_t2dm_qsp.R
+- Mann_2022_respiratory_physiology.R
+- McBride_2025_radamts13_qsp.R
+notes: 'Papers write it `tau`. A delay before anything happens is `tdelay_<x>` or `tlag_<x>`; the mean residence time of a transit chain is `mtt_<x>`; where the paper gives the reciprocal, name the rate constant.'
+former_names:
+- name: gamma
+  now: time_constant_ogtt_memory
+  models: 1
+  step: grandfathered-list
+- name: lrho_bw
+  now: ltime_constant_bw
+  models: 3
+  step: greek-letters
+- name: ltau_eff
+  now: ltime_constant_effect_site
+  models: 1
+  step: greek-letters
+- name: ltau_noise
+  now: ltime_constant_noise
+  models: 1
+  step: greek-letters
+- name: tau37
+  now: time_constant_release_37c
+  models: 1
+  step: greek-letters
+- name: tau42
+  now: time_constant_release_42c
+  models: 1
+  step: greek-letters
+- name: tau_child_o2_min
+  now: time_constant_cbf_o2_child_min
+  models: 1
+  step: greek-letters
+- name: tau_co2_min
+  now: time_constant_cbf_co2_min
+  models: 1
+  step: greek-letters
+- name: tau_co2_min
+  now: time_constant_chemoreflex_co2
+  models: 1
+  step: greek-letters
+- name: tau_dc_min
+  now: time_constant_drive_central
+  models: 1
+  step: greek-letters
+- name: tau_dc_min
+  now: time_constant_drive_central_min
+  models: 1
+  step: greek-letters
+- name: tau_diff_ca
+  now: time_constant_diff_ca
+  models: 1
+  step: greek-letters
+- name: tau_diff_k
+  now: time_constant_diff_k
+  models: 1
+  step: greek-letters
+- name: tau_diff_na
+  now: time_constant_diff_na
+  models: 1
+  step: greek-letters
+- name: tau_dp_min
+  now: time_constant_drive_peripheral
+  models: 1
+  step: greek-letters
+- name: tau_dp_min
+  now: time_constant_drive_peripheral_min
+  models: 1
+  step: greek-letters
+- name: tau_dsb
+  now: time_constant_dsb_repair
+  models: 1
+  step: greek-letters
+- name: tau_e
+  now: time_constant_aqp9_inactivation
+  models: 1
+  step: greek-letters
+- name: tau_fast
+  now: time_constant_fast
+  models: 2
+  step: greek-letters
+- name: tau_gam
+  now: time_constant_hepatic_glucagon_counterregulation
+  models: 1
+  step: greek-letters
+- name: tau_h_min
+  now: time_constant_depression_central
+  models: 1
+  step: greek-letters
+- name: tau_h_min
+  now: time_constant_depression_factor_min
+  models: 1
+  step: greek-letters
+- name: tau_i
+  now: time_constant_hepatic_insulin_action
+  models: 1
+  step: greek-letters
+- name: tau_lat
+  now: time_constant_lateral_inhibition
+  models: 1
+  step: greek-letters
+- name: tau_m
+  now: time_constant_membrane
+  models: 1
+  step: greek-letters
+- name: tau_mid
+  now: time_constant_mid
+  models: 2
+  step: greek-letters
+- name: tau_o2_min
+  now: time_constant_cbf_o2_min
+  models: 1
+  step: greek-letters
+- name: tau_o2_min
+  now: time_constant_chemoreflex_o2
+  models: 1
+  step: greek-letters
+- name: tau_pd
+  now: time_constant_radam_transfer
+  models: 1
+  step: greek-letters
+- name: tau_pmo
+  now: time_constant_decay_pmo
+  models: 1
+  step: greek-letters
+- name: tau_slow
+  now: time_constant_slow
+  models: 2
+  step: greek-letters
+- name: tau_tr
+  now: time_constant_nsr_jsr
+  models: 1
+  step: greek-letters
+gloss: canonical time constant of a first-order response
+section: Paper-named mechanistic parameters

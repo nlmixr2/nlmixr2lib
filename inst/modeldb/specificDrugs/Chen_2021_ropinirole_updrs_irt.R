@@ -235,9 +235,6 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     "diff_i31_2",
     "diff_i31_3",
     "diff_i31_4",
-    "psi0_prs",
-    "psi0_ndrs",
-    "psi0_drs",
     "ldpsi_side",
     "dpsi_prs_adv",
     "dpsi_ndrs_adv",
@@ -621,11 +618,11 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     diff_i31_4 <- fixed(3.58311); label("UPDRS item 31 (body bradykinesia and hypokinesia): increment from difficulty threshold 3 to 4 (unitless)") # Supplement IRM code $THETA 262 'I31DIF4GR4', FIX
 
     # ---- Early-stage (EASE-PD Monotherapy) latent baselines, fixed ----
-    psi0_prs <- fixed(0.535086)
+    rbase_severity_prs <- fixed(0.535086)
     label("Latent severity baseline, patient-reported items, early-PD study (unitless)") # Supplement IRM code $THETA 263 'PRS - PSI mean for 168', FIX
-    psi0_ndrs <- fixed(0.219256)
+    rbase_severity_ndrs <- fixed(0.219256)
     label("Latent severity baseline, clinician-assessed non-sided items, early-PD study (unitless)") # Supplement IRM code $THETA 264 'NDRS - PSI mean for 168', FIX
-    psi0_drs <- fixed(0.357909)
+    rbase_severity_drs <- fixed(0.357909)
     label("Latent severity baseline, clinician-assessed sided items on the more-disabled side, early-PD study (unitless)") # Supplement IRM code $THETA 265 'DRS - PSI mean for 168', FIX
     ldpsi_side <- fixed(log(1.95523))
     label("Log decrease in sided-item latent severity on the less-disabled side (unitless)") # Supplement IRM code $THETA 266 'decrease in psi for being the unaffected side for 168' = (0, 1.95523) FIX; applied in both studies
@@ -668,7 +665,7 @@ Chen_2021_ropinirole_updrs_irt <- function() {
 
     # ---- Between-subject variability ----
     # Early-PD study, fixed (Supplement IRM code $OMEGA FIX BLOCK(3), ETA 1-3).
-    etapsi0_prs + etapsi0_ndrs + etapsi0_drs ~ fix(0.772954, 0.765836, 1.23394, 0.546159, 0.79182, 0.810719)
+    etarbase_severity_prs + etarbase_severity_ndrs + etarbase_severity_drs ~ fix(0.772954, 0.765836, 1.23394, 0.546159, 0.79182, 0.810719)
     # Advanced-PD study (ETA 4-6), Table S2: SDs 1.38 (RSE 3.9%), 1.63
     # (3.7%), 1.22 (3.8%); correlations 0.790 (PRS-NDRS), 0.639 (PRS-DRS),
     # 0.755 (NDRS-DRS). Variances 1.9044, 2.6569, 1.4884; covariances
@@ -704,9 +701,9 @@ Chen_2021_ropinirole_updrs_irt <- function() {
     # advanced-PD etas on the advanced-PD shifts (psi0 + shift + eta is the
     # code's THETA(263) + ETA(4) + THETA(268), and so on). The sided-item eta
     # ETA(6) is shared by both sides, so the less-disabled side reuses it.
-    base_prs_early <- psi0_prs + etapsi0_prs
-    base_ndrs_early <- psi0_ndrs + etapsi0_ndrs
-    base_drs_early <- psi0_drs + etapsi0_drs
+    base_prs_early <- rbase_severity_prs + etarbase_severity_prs
+    base_ndrs_early <- rbase_severity_ndrs + etarbase_severity_ndrs
+    base_drs_early <- rbase_severity_drs + etarbase_severity_drs
     shift_prs <- dpsi_prs_adv + etadpsi_prs_adv
     shift_ndrs <- dpsi_ndrs_adv + etadpsi_ndrs_adv
     shift_drss <- dpsi_drss_adv + etadpsi_drss_adv
@@ -714,13 +711,13 @@ Chen_2021_ropinirole_updrs_irt <- function() {
 
     early <- STUDY_EASE_PD_MONO
     psi_prs <- early * base_prs_early +
-      (1 - early) * (psi0_prs + shift_prs + (plac_prs + eff_prs) * (1 - exp(-kplacebo_prs * t)))
+      (1 - early) * (rbase_severity_prs + shift_prs + (plac_prs + eff_prs) * (1 - exp(-kplacebo_prs * t)))
     psi_ndrs <- early * base_ndrs_early +
-      (1 - early) * (psi0_ndrs + shift_ndrs + (plac_ndrs + eff_ndrs) * (1 - exp(-kplacebo_ndrs * t)))
+      (1 - early) * (rbase_severity_ndrs + shift_ndrs + (plac_ndrs + eff_ndrs) * (1 - exp(-kplacebo_ndrs * t)))
     psi_drss <- early * base_drs_early +
-      (1 - early) * (psi0_drs + shift_drss + (plac_drss + eff_drss) * (1 - exp(-kplacebo_drss * t)))
+      (1 - early) * (rbase_severity_drs + shift_drss + (plac_drss + eff_drss) * (1 - exp(-kplacebo_drss * t)))
     psi_drsd <- early * (base_drs_early - dpsi_side) +
-      (1 - early) * (psi0_drs + shift_drsd - dpsi_side + (plac_drsd + eff_drsd) * (1 - exp(-kplacebo_drsd * t)))
+      (1 - early) * (rbase_severity_drs + shift_drsd - dpsi_side + (plac_drsd + eff_drsd) * (1 - exp(-kplacebo_drsd * t)))
 
     # Mixture ($MIX): class 1 (probability THETA(267)) has the right side
     # more disabled (LEFTBAD = 0), class 2 the left side (LEFTBAD = 1).

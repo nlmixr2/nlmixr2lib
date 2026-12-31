@@ -30,5 +30,10 @@ notes: 'Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. **Di
   a fractional effect in `[0, 1]`): `psimin` is a signed net-growth asymptote, not
   a rate scaled by a separate effect term. Keep the value signed negative. Paired
   with `psimax`, `zmic` and `hill`.'
+former_names:
+- name: psi_min
+  now: psimin
+  models: 4
+  step: greek-letters
 gloss: canonical saturating net kill rate of the Regoes Hill function
 section: Paper-named mechanistic parameters

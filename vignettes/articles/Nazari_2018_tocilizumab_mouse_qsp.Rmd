@@ -93,11 +93,11 @@ equations, and state dimensions in one place for review.
 | `lkr_tcz` | `krI` | `21.6` | `1/day` | Fixed (literature) | S1 Appendix Table S2 |
 | `a_out` | `Aout` | `2` | `unitless` | Fixed (literature) | Table 2 |
 | `la_in` | `Ain` | `2` | `unitless` | Estimated (best fit) | Table 3 |
-| `lalpha_s` | `alphaS` | `0.6` | `1/day` | Fixed (literature) | Table 2 |
-| `lalpha_e` | `alphaE` | `log(2) / 1.04` (`0.6665`) | `1/day` | Fixed (literature) | Table 2 |
-| `ldelta_s` | `deltaS` | `1.5 * 0.6 * 0.014` (`0.0126`) | `1/day` | Fixed (assumed) | Table 3 |
-| `ldelta_e` | `deltaE` | `0.0612` | `1/day` | Fixed (assumed = `deltaD`) | Table 3 |
-| `ldelta_d` | `deltaD` | `0.0612` | `1/day` | Fixed (literature range) | Table 3 |
+| `lkgrow_csc` | `alphaS` | `0.6` | `1/day` | Fixed (literature) | Table 2 |
+| `lkgrow_progenitor` | `alphaE` | `log(2) / 1.04` (`0.6665`) | `1/day` | Fixed (literature) | Table 2 |
+| `lkdeath_max_csc` | `deltaS` | `1.5 * 0.6 * 0.014` (`0.0126`) | `1/day` | Fixed (assumed) | Table 3 |
+| `lkdeath_max_progenitor` | `deltaE` | `0.0612` | `1/day` | Fixed (assumed = `deltaD`) | Table 3 |
+| `lkdeath_max_differentiated` | `deltaD` | `0.0612` | `1/day` | Fixed (literature range) | Table 3 |
 | `ps_min_star` | `PSmin*` | `0.014` | `fraction` | Fixed (literature) | Table 2 |
 | `ps_max` | `PSmax` | `0.90` | `fraction` | Fixed (literature) | Table 2 |
 | `lp_ns` | `PNs` | `728455` | `unitless` | Estimated (best fit) | Table 3 |
@@ -106,8 +106,8 @@ equations, and state dimensions in one place for review.
 | `lslope_inhibition_il6` | `gamma_i` | `2.38` | `unitless` | Estimated (best fit) | Table 3 |
 | `lkf_il6` | `kf` | `2.35` | `1/fmol/day` | Fixed (literature) | Table 2 |
 | `lkr_il6` | `kr` | `2.24` | `1/day` | Fixed (literature) | Table 2 |
-| `llambda_il6` | `lambda` (`lambda_L`) | `0.4152` | `1/day` | Fixed (literature) | Table 2 |
-| `rho_il6` | `rho` | `7e-7` | `fmol/cell/day` | Fixed (literature) | Table 2 |
+| `lkdeg_il6` | `lambda` (`lambda_L`) | `0.4152` | `1/day` | Fixed (literature) | Table 2 |
+| `ksyn_il6_cell` | `rho` | `7e-7` | `fmol/cell/day` | Fixed (literature) | Table 2 |
 | `lkp_il6` | `kp` | `24.95` | `1/day` | Estimated (best fit) | Table 3 |
 | `lrt_s` | `RTS` | `1.66e-6` | `fmol/cell` | Fixed (literature) | Table 2 |
 | `lrt_e` | `RTE` | `1.66e-6 / 8` (`2.075e-7`) | `fmol/cell` | Fixed (literature) | Table 2 |
@@ -233,7 +233,7 @@ baseline CSC percentage of `2.1%` (S1 Appendix).
 sim_pre_no_il6 <- rxode2::rxSolve(
   mod,
   events = ev_pre,
-  params = c(rho_il6 = 0),
+  params = c(ksyn_il6_cell = 0),
   method = "lsoda",
   rtol = 1e-10,
   atol = 1e-12,
@@ -295,7 +295,7 @@ fig6_df <- dplyr::bind_rows(lapply(rho_grid, function(r) {
   rxode2::rxSolve(
     mod,
     events = ev_pre,
-    params = c(rho_il6 = r),
+    params = c(ksyn_il6_cell = r),
     method = "lsoda",
     rtol = 1e-10,
     atol = 1e-12

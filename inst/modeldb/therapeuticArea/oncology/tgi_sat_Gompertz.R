@@ -22,8 +22,8 @@ tgi_sat_Gompertz <- function() {
     lcl <- 1 ; label("Clearance; CL (vol_unit/time_unit)")
     lvc  <- 3.45 ; label("Central volume of distribution (vol_unit)")
     lkgl <- 0.7; label("Zero-order linear growth rate; tumor size/time_unit (not stated)")
-    lalpha <- 0.6; label("parameter one (not stated)")
-    lbeta <- 0.8; label("parameter two (not stated)")
+    lkgrow_gompertz <- 0.6; label("parameter one (not stated)")
+    lkdecay_growth <- 0.8; label("parameter two (not stated)")
     propSd <- 0.5 ; label("PK proportional residual error (fraction)")
     propSd_tumor_size <- 0.5 ; label("Tumor size proportional residual error (fraction)")
     addSd_tumor_size <- 30 ; label("Tumor size additive residual error; tumor volume (not stated)")
@@ -35,15 +35,15 @@ tgi_sat_Gompertz <- function() {
     cl <- exp(lcl)
     vc  <- exp(lvc)
     kgl <- exp(lkgl)
-    alpha <- exp(lalpha)
-    beta <- exp(lbeta)
+    kgrow_gompertz <- exp(lkgrow_gompertz)
+    kdecay_growth <- exp(lkdecay_growth)
     
     kel <- cl / vc
     tumor_size(0) <- rbase
 
     d/dt(depot) <- -ka*depot
     d/dt(central) <- ka*depot-kel*central
-    d/dt(tumor_size) <- (alpha-beta*log(tumor_size))*tumor_size
+    d/dt(tumor_size) <- (kgrow_gompertz-kdecay_growth*log(tumor_size))*tumor_size
     
     Cc <- central / vc
     Cc ~ prop(propSd)

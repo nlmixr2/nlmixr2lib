@@ -19,14 +19,10 @@ Sharan_2014_sunitinib_human_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "fu_su12662",
-    "fu_sunitinib",
-    "lalpha50",
     "lclSun",
     "lemaxVegf",
     "lkaMet",
     "lkaSun",
-
     "lkdVegf",
     "lkoutVegf",
     "lqMet",
@@ -35,7 +31,6 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     "lvcSun",
     "lvegfHostBl",
     "lvegfBl_total",
-
     "lvpMet",
     "lvpSun",
     "lwtBl"
@@ -198,8 +193,8 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     lmtt_ang <- fixed(log(1.327)); label("Transcriptional-feedback time delay tau2 (day)") # Table 1: tau2 = 1.327 day
 
     # ---- Feedback regulation of VEGF turnover (Table 1 + clinical scaling) --
-    lalpha <- fixed(log(10.2)); label("Maximum feedback stimulation of VEGF alpha (unitless)") # Table 1: alpha = 10.2 (kept across species)
-    lalpha50 <- fixed(log(1.46)); label("Feedback-stimulation constant for VEGF alpha50, clinical (unitless)") # Methods: alpha50 = 1.46 (clinical) vs 0.53 preclinical; clinical code alpha_50 = 1.46
+    lemax_feedback_vegf <- fixed(log(10.2)); label("Maximum feedback stimulation of VEGF alpha (unitless)") # Table 1: alpha = 10.2 (kept across species)
+    lec50_feedback_vegf <- fixed(log(1.46)); label("Feedback-stimulation constant for VEGF alpha50, clinical (unitless)") # Methods: alpha50 = 1.46 (clinical) vs 0.53 preclinical; clinical code alpha_50 = 1.46
     lhill_feedback <- fixed(log(6)); label("Hill coefficient for feedback regulation n2 (unitless)") # Table 1: n2 = 6 (fixed)
     lkoutVegf <- fixed(log(4.807)); label("VEGF degradation rate constant Kout_VEGF (1/day)") # Table 1: Kout_VEGF = 4.807 1/day
 
@@ -233,8 +228,8 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     hill_inhibition <- exp(lhill_inhibition)
     mtt_signal <- exp(lmtt_signal)
     mtt_ang <- exp(lmtt_ang)
-    alpha <- exp(lalpha)
-    alpha50 <- exp(lalpha50)
+    emax_feedback_vegf <- exp(lemax_feedback_vegf)
+    ec50_feedback_vegf <- exp(lec50_feedback_vegf)
     hill_feedback <- exp(lhill_feedback)
     koutVegf <- exp(lkoutVegf)
     vegfHostBl <- exp(lvegfHostBl)
@@ -293,7 +288,7 @@ Sharan_2014_sunitinib_human_qsp <- function() {
     ksynVegfTm <- ksynVegf0Tm * tumor
 
     # abs() guards the even Hill power against transient solver negatives.
-    stimVegf <- 1 + alpha * abs(fb)^hill_feedback / (alpha50^hill_feedback + abs(fb)^hill_feedback)
+    stimVegf <- 1 + emax_feedback_vegf * abs(fb)^hill_feedback / (ec50_feedback_vegf^hill_feedback + abs(fb)^hill_feedback)
     d/dt(vegf) <- (ksynVegfH + ksynVegfTm) * stimVegf - koutVegf * vegf
     d/dt(vegf_host) <- ksynVegfH * stimVegf - koutVegf * vegf_host
     vegf(0) <- vegfBl_total

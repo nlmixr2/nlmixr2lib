@@ -390,8 +390,8 @@ derivative, and compartment volume ratio.
 
 ```{r charge-conservation}
 th <- ui$theta
-vcell <- 1000 * th["pi_ord"] * th["cell_rad"]^2 * th["cell_len"]
-Ageo <- 2 * th["pi_ord"] * th["cell_rad"]^2 + 2 * th["pi_ord"] * th["cell_rad"] * th["cell_len"]
+vcell <- 1000 * th["const_pi"] * th["cell_rad"]^2 * th["cell_len"]
+Ageo <- 2 * th["const_pi"] * th["cell_rad"]^2 + 2 * th["const_pi"] * th["cell_rad"] * th["cell_len"]
 Acap <- th["rcg"] * Ageo
 vmyo <- th["f_vmyo"] * vcell
 vnsr <- th["f_vnsr"] * vcell
@@ -725,7 +725,7 @@ ggplot(dplyr::filter(ead_df, time <= 1600), aes(x = time, y = Vm, colour = Regim
   1. `tau_h,slow` uses `0.009794` (`model.m` L105, `main.cpp` L405; Text S1 p. 6 prints `0.009764`).
   2. `tau_a` uses `18.4099` and `29.3814` (`model.m` L143, `main.cpp` L445; Text S1 p. 8 rounds to `18.41` and `29.38`).
   3. `tau_i,slow` uses `1.780e-8` (`model.m` L152, `main.cpp` L458; Text S1 p. 8 prints `1.7808e-8`).
-  4. Cylindrical cell geometry (`vcell`, `Ageo`) uses literal `pi_ord = 3.14` (`model.m` L18-19, `main.cpp` L150-151).
+  4. Cylindrical cell geometry (`vcell`, `Ageo`) uses literal `const_pi = 3.14` (`model.m` L18-19, `main.cpp` L150-151).
 * **Errata and publisher notices (checked 2026-12-19).**
   1. PLOS Publisher's Note (2011-09-14) corrected three Text S1 typos: `IKur` replaced by `IKb` in `d[K+]i/dt`, `INa + INaL` meaning `INa,fast + INa,late` in `d[Na+]i/dt`, and `GNaCa` units corrected to `uC/uF`. All three were already correct in the official code and are used here.
   2. PLOS Publisher's Note (2012-11-28) confirmed that the final model uses fixed `Aff = 0.6` (matching Text S1 and official code); only one subplot of Figure 1C had plotted an earlier formulation.

@@ -36,5 +36,13 @@ former_names:
   now: slope_time_logit_nab
   models: 1
   step: one-meaning
+- name: kappa_drop
+  now: slope_time_haz_drop
+  models: 2
+  step: greek-letters
+- name: theta_time
+  now: slope_time
+  models: 1
+  step: greek-letters
 gloss: canonical linear-in-time slope of an endpoint trajectory
 section: Paper-named mechanistic parameters

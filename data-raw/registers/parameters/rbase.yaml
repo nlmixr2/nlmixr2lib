@@ -133,5 +133,29 @@ former_names:
   now: rbase_betacell
   models: 2
   step: grandfathered-list
+- name: eta_cent0_total
+  now: rbase_receptor_et_a_central
+  models: 1
+  step: greek-letters
+- name: eta_peri0_total
+  now: rbase_receptor_et_a_peripheral
+  models: 1
+  step: greek-letters
+- name: psi0
+  now: rbase_latent_disease
+  models: 1
+  step: greek-letters
+- name: psi0_drs
+  now: rbase_severity_drs
+  models: 1
+  step: greek-letters
+- name: psi0_ndrs
+  now: rbase_severity_ndrs
+  models: 1
+  step: greek-letters
+- name: psi0_prs
+  now: rbase_severity_prs
+  models: 1
+  step: greek-letters
 gloss: canonical baseline-value parameter
 section: Paper-named mechanistic parameters

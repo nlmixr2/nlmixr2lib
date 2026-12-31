@@ -72,8 +72,8 @@ the figures below.
 
 | Equation / parameter | Nasal value | Lung value | Source |
 |---|---|---|---|
-| Viral infectivity `beta_inf` | 10^-2.91 | 10^-2.14 | Table 1 |
-| Infected-cell death `delta` | 2.96 /day | 3.07 /day | Table 1 |
+| Viral infectivity `kinfect` | 10^-2.91 | 10^-2.14 | Table 1 |
+| Infected-cell death `kdeath_infected` | 2.96 /day | 3.07 /day | Table 1 |
 | Infectious fraction `f_virus_infectious` | 0.0075 | 0.018 | Table 1 |
 | Production `pvir` | 10^1.8 /day | 10^1.26 /day | Table 1 |
 | Refractory conversion `k_s_rref` | 10^-4.63 | 10^-4.34 | Table 1 |
@@ -105,7 +105,7 @@ typical values at solve time.
 ```{r params}
 # Lung / BAL typical values (Table 1) and in-vivo EC50 (Table 2).
 lung_vd <- c(
-  beta_inf = 10^-2.14, delta = 3.07, f_virus_infectious = 0.018,
+  kinfect = 10^-2.14, kdeath_infected = 3.07, f_virus_infectious = 0.018,
   pvir = 10^1.26, k_s_rref = 10^-4.34, k_rref_s = 10^-1.98
 )
 ec50_lung_nir <- 10^1.78
@@ -380,7 +380,7 @@ knitr::kable(pk_summary, caption = "Simulated plasma PK; paper reports peak ~300
 # Assumptions and deviations
 
 - **Infectious-virus clearance uses the free-virus rate `kel_virus` (= c), not the
-  infected-cell death rate `delta`.** The authors' selected model ("Eclipse
+  infected-cell death rate `kdeath_infected`.** The authors' selected model ("Eclipse
   refractory", Table S1, bolded) clears `Vpfu` at the same rate as viral RNA, and
   the text states twice that "infectious viruses were cleared at the same rate as
   viral RNA" and that "VRNA and VTCID50 decay at a clearance rate, c". The

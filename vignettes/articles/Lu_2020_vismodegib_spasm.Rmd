@@ -89,7 +89,7 @@ final estimates for the weekly-spaced data.
 | DTMM `lslp_ae`, `etalslp_ae` | log(18.8), 0.211^2 | Table 1 DTMM Slope, CV% (slope) 21.1 |
 | DTMM previous-grade conditioning (`PREV_AE_SCORE`) | Eq. 7 | Methods; Model S1 'PDV' blocks |
 | CTMM `lslp01_ae`, `lslp10_ae`, `lslp02_ae`, `lslp20_ae` | log 0.053, 32.14, 0.014, 8.94 | Table 1 CTMM Slope01, Slope10, Slope02, Slope20 |
-| CTMM `llambda10` (K10) | log(0.115) /day | Table 1 CTMM K10 |
+| CTMM `lk_muscle_spasm_g1_g0` (K10) | log(0.115) /day | Table 1 CTMM K10 |
 | CTMM slope12 = 0.1 x typical slope01; K20 = K10; K21 = 0.01 x K10 | fixed relations | Table 1 CTMM; Model S1 'SLP12=0.1*EXP(MU_1)', 'K20=K10', 'K21=0.01*K10' |
 | CTMM `etalslp01_ae`, `etalslp10_ae`, `etalslp02_ae`, `etalslp20_ae` | 0.860^2, 0.975^2, 1.463^2, 0.804^2 | Table 1 CTMM CV% 86.0, 97.5, 146.3, 80.4 |
 | CTMM transition rates and floors at zero | Eqs. 8-13 | Methods; Model S1 $DES ('IF (KT10.LT.0) KT10=0') |

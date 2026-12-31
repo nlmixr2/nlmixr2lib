@@ -102,7 +102,7 @@ Golzaryan 2025 unless stated otherwise.
 | `kd` | 1 nmol/L | Table S2 lists "1 or 8"; resolved by Kletting 2016 (see Errata) |
 | `kint` | 0.001 1/min | Table S2, ref (12) |
 | `kpr` | 4.7e-4 1/min | Table S2, ref (12) |
-| `lambda_phy` | 7.15e-5 1/min | Table S2 |
+| `kdecay_physical` | 7.15e-5 1/min | Table S2 |
 | `krel_kidney`, `krel_salgland`, `krel_tumor` | 2.9e-4, 4.2e-4, 1.5e-4 1/min | Table S6 (patient 2, fitted) |
 | `rdens_kidney`, `rdens_salgland`, `rdens_tumor1`, `rdens_tumor2` | 14, 38, 57, 19 nmol/L | Table S6 (patient 2, fitted) |
 | `rdens_tumorrest` | 266 nmol/L | Table S2, ref (11) |
@@ -115,7 +115,7 @@ Golzaryan 2025 unless stated otherwise.
 | `ps_muscle_density` | 0.02 mL/min/g | Table S2, ref (18) |
 | `ps_prostate_density` | 0.1 mL/min/g | Table S2, ref (8) |
 | `ps_liver_density` = `ps_muscle_density` x 100 | 2 mL/min/g | Table S2, ref (18) |
-| `phi_gfr` | 0.66 | Table S2, ref (15) |
+| `ratio_sieving_ligand_edta` | 0.66 | Table S2, ref (15) |
 | `f_ex` | 0.96 | Table S2, ref (17) |
 | `bgcorr_tumor1`, `bgcorr_tumor2` | 0.0064, 0.0013 | Table S6 (patient 2, fitted) |
 | Total serum volume `V_P = 2.8 (1 - H) BSA` | n/a | Table S2, ref (7) |
@@ -247,7 +247,7 @@ The strongest available structural check. Labelled peptide can only leave the
 body by urinary excretion or by release from the internalised pool (the paper
 assumes released peptide and free 177Lu are cleared directly), and it can only
 be destroyed by physical decay. So the sum of everything labelled, divided by
-`exp(-lambda_phy * t)`, must equal the injected labelled amount at every time
+`exp(-kdecay_physical * t)`, must equal the injected labelled amount at every time
 point.
 
 ```{r massbalance}
@@ -640,7 +640,7 @@ The paper reports no plasma or serum NCA, so there is nothing to compare
 against; the block below is a descriptive summary of the venous serum
 labelled-peptide profile, and a check that the disposition is physically
 sensible. The terminal half-life should approach but not exceed the physical
-half-life of 177Lu (`log(2)/lambda_phy` = `r round(log(2) / 7.15e-5 / 1440, 2)`
+half-life of 177Lu (`log(2)/kdecay_physical` = `r round(log(2) / 7.15e-5 / 1440, 2)`
 days), because the peptide cannot clear more slowly than the label decays.
 
 ```{r pknca}

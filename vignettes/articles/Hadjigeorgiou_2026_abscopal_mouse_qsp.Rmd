@@ -102,7 +102,7 @@ matches `[state units] / day`.
 | ODE family | State units | Representative RHS term | Term units | Consistent? |
 |---|---|---|---|---|
 | Organ vascular/extravascular immune density (`dc_v_*`, `dc_i_*`, etc.) | `cells/cm^3` | `(q_org * C_in - j_org * sat * C * V_v) / V` | `(cm^3/day * cells/cm^3) / cm^3 = cells/(cm^3*day)` | Yes |
-| Treg thymic production in lung vasculature (`treg_v_lung`) | `cells/cm^3` | `(phi_treg_thymos * treg_v_lung * sat_v_im) / v_lung_vascular` | `(cm^3/day * cells/cm^3) / cm^3 = cells/(cm^3*day)` | Yes |
+| Treg thymic production in lung vasculature (`treg_v_lung`) | `cells/cm^3` | `(kgrow_treg_thymos * treg_v_lung * sat_v_im) / v_lung_vascular` | `(cm^3/day * cells/cm^3) / cm^3 = cells/(cm^3*day)` | Yes |
 | Suppression and T-cell priming (`apc_*`, `te1_*`, `tn_i_lnode`) | `cells/cm^3` | `k_tn * tn_i_lnode * apc_i_lnode` | `(cm^3/(cell*day)) * (cells/cm^3)^2 = cells/(cm^3*day)` | Yes |
 | Tumor cell counts (`m_i_tumor1`, `m_i_tumor_dead1`, `m_*_tumor1`) | `cells` | `a_c_dc * c_i_tumor1 * apc_i_tumor1 * v_i_tumor1` | `(cm^3/(cell*day)) * (cells/cm^3)^2 * cm^3 = cells/day` | Yes |
 | Radiotherapy linear-quadratic kill (`k_radio * rect1_val`) | `1/day` | `(1 - exp(-a_c * D - b_c * D^2)) / dt_radio` | `1 / day` (integrated over `dt_radio` gives `1 - S_f`) | Yes |

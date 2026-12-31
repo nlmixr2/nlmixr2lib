@@ -42,13 +42,13 @@ Hu_2017_peginterferon_beta_1a <- function() {
     notes = "Hu 2017 Table 1 final PK population: 239 males and 570 females, predominantly White (n=668) and Asian (n=96). 1512 patients were randomized 1:1:1 to placebo, peginterferon beta-1a 125 ug SC Q2W, or peginterferon beta-1a 125 ug SC Q4W in ADVANCE; the final PK analysis excluded BLQ data (62%), concentrations beyond 10 days postdose due to missing dose information (4%), three sparse PK subjects with positive baseline measurement, one outlier concentration (14700 pg/mL), and concentrations with positive anti-IFN antibodies (0.8%). Intensive PK sampling was performed in 25 subjects (12 on Q2W, 13 on Q4W); the remainder had sparse sampling."
   )
 
-  paper_specific_parameters <- c("ltheta_diff")
+  paper_specific_parameters <- c("ldiff_ka_kel")
 
   ini({
     # Structural parameters at typical BMI = 23.71 kg/m^2 (Hu 2017 Table 3 final model)
     lcl         <- log(3.28);  label("Typical clearance at BMI 23.71 kg/m^2 (L/h)")          # Hu 2017 Table 3 theta_1
     lvc         <- log(435);   label("Typical central volume at BMI 23.71 kg/m^2 (L)")       # Hu 2017 Table 3 theta_2
-    ltheta_diff <- log(0.207); label("Log of (ka - kel) used to constrain absorption rate above elimination rate (1/h)") # Hu 2017 Table 3 theta_5 (eq 1)
+    ldiff_ka_kel <- log(0.207); label("Log of (ka - kel) used to constrain absorption rate above elimination rate (1/h)") # Hu 2017 Table 3 theta_5 (eq 1)
 
     # BMI covariate effects (final model only retains BMI; Hu 2017 eqs 12-13)
     cov_bmi_cl <- 0.779;  label("Exponent of BMI/23.71 on clearance (unitless)")                # Hu 2017 Table 3 theta_3
@@ -71,7 +71,7 @@ Hu_2017_peginterferon_beta_1a <- function() {
     # Absorption rate constrained above elimination rate (Hu 2017 eq 1):
     #   ka_i = theta_diff + cl_i / vc_i, with theta_diff > 0 to prevent flip-flop.
     kel <- cl / vc
-    ka  <- exp(ltheta_diff) + kel
+    ka  <- exp(ldiff_ka_kel) + kel
 
     # Bioavailability is fixed at F = 1 because no IV data were available
     # (Hu 2017 Methods, Population PK Model section). No explicit lfdepot parameter

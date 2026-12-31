@@ -33,7 +33,7 @@ Pin_2026_lazertinib_organoid <- function() {
     "hillarrest",
     "hillkill",
     "karrest",
-    "delta_pn",
+    "k_prolif_nonprolif",
     "kwaste",
     "kkillwaste",
     "c50waste",
@@ -41,7 +41,8 @@ Pin_2026_lazertinib_organoid <- function() {
     "nref",
     "n_proliferative_day0",
     "n_dead_day0",
-    "waste_day0"
+    "waste_day0",
+    "kdetach_dead"
   )
 
   units <- list(
@@ -104,13 +105,13 @@ Pin_2026_lazertinib_organoid <- function() {
 
   ini({
     # hSIO cell dynamics -- Pin 2026 Table 1, Lazertinib column.
-    lambda_p <- 0.0253
+    kgrow_proliferative <- 0.0253
     label("Proliferation rate of proliferative cells lambda_P (1/h)") # Table 1, Lazertinib column: 0.0253
-    delta_pn <- 0.4393
+    k_prolif_nonprolif <- 0.4393
     label("Transfer rate proliferative to non-proliferative delta_PN (1/h)") # Table 1, Lazertinib column: 0.4393
     k_nonprolif_dead <- 0.8786
     label("Transfer rate non-proliferative to dead delta_ND (1/h)") # Table 1, Lazertinib column: 0.8786
-    tau_d <- fixed(log(2) / 12)
+    kdetach_dead <- fixed(log(2) / 12)
     label("Detachment rate of dead cells tau_D (1/h)") # Table 1: ln(2)/12, fixed [ref 16]
     kwaste <- fixed(0.1)
     label("Cell waste production rate k_waste (1/(cell/h))") # Table 1: 0.1, fixed
@@ -158,12 +159,12 @@ Pin_2026_lazertinib_organoid <- function() {
     wastekill <- kkillwaste * waste / (waste + c50waste)
 
     # hSIO cell dynamics (Eqs 1-4).
-    d/dt(prolif) <- lambda_p * prolif * (1 - farrest - fkill) -
-      delta_pn * prolif * prolif / pref - wastekill * prolif
-    d/dt(nonprolif) <- delta_pn * prolif * prolif / pref + lambda_p * prolif * farrest -
+    d/dt(prolif) <- kgrow_proliferative * prolif * (1 - farrest - fkill) -
+      k_prolif_nonprolif * prolif * prolif / pref - wastekill * prolif
+    d/dt(nonprolif) <- k_prolif_nonprolif * prolif * prolif / pref + kgrow_proliferative * prolif * farrest -
       k_nonprolif_dead * nonprolif * nonprolif / nref - wastekill * nonprolif
-    d/dt(dead) <- k_nonprolif_dead * nonprolif * nonprolif / nref + lambda_p * prolif * fkill -
-      tau_d * dead + wastekill * (prolif + nonprolif)
+    d/dt(dead) <- k_nonprolif_dead * nonprolif * nonprolif / nref + kgrow_proliferative * prolif * fkill -
+      kdetach_dead * dead + wastekill * (prolif + nonprolif)
     d/dt(waste) <- kwaste * (prolif + nonprolif) - kel_waste * waste
 
     prolif(0) <- n_proliferative_day0

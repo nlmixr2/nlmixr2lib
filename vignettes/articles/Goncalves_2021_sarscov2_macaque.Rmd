@@ -37,7 +37,7 @@ inter-compartment viral migration (`g`) did not improve BIC and was not
 distinguishable from zero (S4 Text Table A), the final model sets `g = 0` and
 couples the two upper-respiratory compartments statistically through shared
 subject-level random effects on infectivity (`beta`) and viral production (`p`),
-and a shared infected-cell loss rate (`delta`) across sites (S4 Text Table B).
+and a shared infected-cell loss rate (`kdeath_infected`) across sites (S4 Text Table B).
 Because this is a mechanistic natural-history viral dynamics model without
 systemic drug pharmacokinetics, validation follows mechanistic checks
 (disease-free equilibrium, dimensional analysis, cell mass balance, derived
@@ -89,13 +89,13 @@ below collect every equation, parameter, and dimensional unit in one place.
 | `T_X(0) = T0_X; I1_X(0) = I2_X(0) = 0` | Initial conditions at `t = 0` | Methods, "Fixed parameters"; S2 Text |
 | `V_X^I(0) = V0_X * mu; V_X^NI(0) = V0_X * (1 - mu)` | Initial conditions at `t = 0` | S2 Text lines 30-34; S8 Text rebuttal (Reviewer 2) |
 | `log10_viral_load_X = log10(max(V_X^I + V_X^NI, 1e-5))` | Observation equation | Methods, Eq. (6); S2 Text lines 50-51 |
-| `lbeta_nasopharynx` (`beta_N`) | `log(1.2e-3)` mL/copies/day | Table 1 (RSE 12%); S3 Text Table B |
-| `lbeta_trachea` (`beta_T`) | `log(1.8e-3)` mL/copies/day | Table 1 (RSE 42%); S3 Text Table C |
+| `lkinfect_nasopharynx` (`beta_N`) | `log(1.2e-3)` mL/copies/day | Table 1 (RSE 12%); S3 Text Table B |
+| `lkinfect_trachea` (`beta_T`) | `log(1.8e-3)` mL/copies/day | Table 1 (RSE 42%); S3 Text Table C |
 | `lp_nasopharynx` (`p_N`) | `log(4.8e4)` copies/cell/day | Table 1 (RSE 40%); S3 Text Table B |
 | `lp_trachea` (`p_T`) | `log(2.2e4)` copies/cell/day | Table 1 (RSE 49%) |
 | `lV0_nasopharynx` (`V_N,0`) | `log(1.7e6)` copies/mL | Table 1 (RSE 9%); S8 Text rebuttal |
 | `lV0_trachea` (`V_T,0`) | `log(8.0e7)` copies/mL | Table 1 (RSE 9%); S8 Text rebuttal |
-| `ldelta` (`delta`) | `log(1.9)` 1/day | Table 1 (RSE 9%); S4 Text Table B |
+| `lkdeath_infected` (`kdeath_infected`) | `log(1.9)` 1/day | Table 1 (RSE 9%); S4 Text Table B |
 | `lkel_virus` (`kel_virus`) | `fixed(log(10))` 1/day | Table 1 and Methods, "Fixed parameters" |
 | `f_virus_infectious` | `fixed(1e-4)` (fraction) | Methods, "Fixed parameters"; S3 Text Tables B-C; S8 Text rebuttal (see Assumptions regarding Table 1 typo) |
 | `lk_eclipse_infected` (`k_eclipse_infected`) | `fixed(log(3))` 1/day | Table 1 and Methods, "Fixed parameters" (8 h eclipse phase) |
@@ -103,7 +103,7 @@ below collect every equation, parameter, and dimensional unit in one place.
 | `lT0_trachea` (`T_T,0`) | `fixed(log(1.88e4))` cells/mL | Table 1 and Methods (0.1% ACE2+TMPRSS2+) |
 | `etalbeta` (shared IIV on `beta_N`, `beta_T`) | `(0.3 * log(10))^2 = 0.4772` | Table 1 (SD 0.3, RSE 33%) + S2 Text (`beta = 10^(bet)`) |
 | `etalp` (shared IIV on `p_N`, `p_T`) | `1.0^2 = 1.0` | Table 1 (SD 1.0, RSE 27%); Eq. (7); S2 Text |
-| `etaldelta` (IIV on `delta`) | `0.2^2 = 0.04` | Table 1 (SD 0.2, RSE 37%); Eq. (7); S2 Text |
+| `etalkdeath_infected` (IIV on `kdeath_infected`) | `0.2^2 = 0.04` | Table 1 (SD 0.2, RSE 37%); Eq. (7); S2 Text |
 | `addSd_log10_viral_load_nasopharynx` (`sigma_N`) | `1.19` log10 copies/mL | Table 1 (RSE 6%); Eq. (6) |
 | `addSd_log10_viral_load_trachea` (`sigma_T`) | `1.06` log10 copies/mL | Table 1 (RSE 6%); Eq. (6) |
 | `imax_beta`, `imax_p`, `imax_f_infectious`, `inoculum_scale` | `fixed(0)` / `fixed(1)` | Methods, "Simulations of a prophylactic treatment"; Figure 6; S6 Text |
@@ -183,8 +183,8 @@ stopifnot(
 
 # Trapezoidal cumulative dead cells: integral_0^t delta * infected(s) ds
 cum_trap <- function(x, y) c(0, cumsum(diff(x) * (head(y, -1) + tail(y, -1)) / 2))
-dead_N <- cum_trap(sim_det$time, sim_det$delta * sim_det$infected_nasopharynx)
-dead_T <- cum_trap(sim_det$time, sim_det$delta * sim_det$infected_trachea)
+dead_N <- cum_trap(sim_det$time, sim_det$kdeath_infected * sim_det$infected_nasopharynx)
+dead_T <- cum_trap(sim_det$time, sim_det$kdeath_infected * sim_det$infected_trachea)
 mass_err_N <- max(abs((sim_det$target_nasopharynx + sim_det$eclipse_nasopharynx +
   sim_det$infected_nasopharynx + dead_N) / 1.98e4 - 1))
 mass_err_T <- max(abs((sim_det$target_trachea + sim_det$eclipse_trachea +
@@ -199,7 +199,7 @@ derived_tbl <- tibble::tribble(
   "Burst size N, trachea", "11,000 (CI95% 4,000-19,000)", sprintf("%.0f", sim_det$burst_size_trachea[1]), "copies/cell",
   "p_N * T_N0", "9.5e8 (CI95% 2.0-17e8)", sprintf("%.2e", sim_det$p_nasopharynx[1] * 1.98e4), "copies/mL/day",
   "p_T * T_T0", "3.9e8 (CI95% 1.2-17.7e8)", sprintf("%.2e", sim_det$p_trachea[1] * 1.88e4), "copies/mL/day",
-  "Infected-cell half-life (log(2)/delta)", "9 (CI95% 7-13)", sprintf("%.2f", log(2) / sim_det$delta[1] * 24), "h",
+  "Infected-cell half-life (log(2)/delta)", "9 (CI95% 7-13)", sprintf("%.2f", log(2) / sim_det$kdeath_infected[1] * 24), "h",
   "Max cell mass-balance error (nasopharynx)", "0", sprintf("%.2e", mass_err_N), "relative",
   "Max cell mass-balance error (trachea)", "0", sprintf("%.2e", mass_err_T), "relative"
 )
@@ -220,7 +220,7 @@ stopifnot(
   abs(sim_det$R0_trachea[1] / 3.8 - 1) < 0.10,
   abs(sim_det$burst_size_nasopharynx[1] / 25000 - 1) < 0.05,
   abs(sim_det$burst_size_trachea[1] / 11000 - 1) < 0.10,
-  abs((log(2) / sim_det$delta[1] * 24) - 9) < 0.5
+  abs((log(2) / sim_det$kdeath_infected[1] * 24) - 9) < 0.5
 )
 ```
 
@@ -444,7 +444,7 @@ ggplot(s6_long, aes(time, log10_vl, colour = compartment, linetype = efficacy_la
 # Virtual cohort simulation (Figures 1 and 3)
 
 To verify the full population model (structural ODEs plus shared IIV on `beta`,
-`p`, and `delta`, and compartment-specific residual errors `sigma_N` and
+`p`, and `kdeath_infected`, and compartment-specific residual errors `sigma_N` and
 `sigma_T`), we simulate a virtual cohort of 200 cynomolgus macaques challenged
 with `10^6` pfu. Both endpoints (`dvid = 1` for nasopharynx, `dvid = 2` for
 trachea) are exercised so the residual-error path is verified alongside the
@@ -615,7 +615,7 @@ stopifnot(
   `beta_N`. However, the authors' published Monolix structural model file
   (S2 Text) parameterizes `beta` on the base-10 log scale (`beta = 10^(bet)`,
   `bet2 = bet + b_bet`, `beta2 = 10^(bet2)`) while parameterizing `p` and
-  `delta` on the natural-log scale (`p2 = p * exp(b_p)`,
+  `kdeath_infected` on the natural-log scale (`p2 = p * exp(b_p)`,
   `delta2 = delta * exp(b_delta)`). Because `log10(beta)` is negative, Monolix
   assigns a Normal distribution to `bet`, so the estimated SD `0.3` is on the
   base-10 log scale. Following the authors' published model code, the

@@ -31,16 +31,7 @@ ParraGuillen_2021_V937_invivo <- function() {
   )
   vignette <- "ParraGuillen_2021_V937"
 
-  paper_specific_parameters <- c(
-    "kvir",
-    "v_serum",
-    "fvas",
-    "rf",
-    "ratio",
-    "rnavol",
-    "tc0",
-    "moi50"
-  )
+  paper_specific_parameters <- c("kvir", "fvas", "rf", "ratio", "rnavol", "tc0", "moi50")
 
   units <- list(
     time = "day",
@@ -103,9 +94,9 @@ ParraGuillen_2021_V937_invivo <- function() {
   ini({
     n_burst <- fixed(208)
     label("Infectious virions released per infected cell over its life span (TCID50/cells)") # Table 2 (alpha = 208); fixed from the in vitro model
-    beta_inf <- fixed(0.489e-8 * 24)
+    kinfect <- fixed(0.489e-8 * 24)
     label("Second-order viral infectivity rate constant (1/(TCID50*day))") # Table 2 (beta = 0.489e-8 1/TCID50/h); fixed from the in vitro model and converted h->day (x24)
-    delta <- 0.17
+    kdeath_infected <- 0.17
     label("First-order death (lysis) rate of infected cells in vivo (1/day)") # Table 2 (delta invivo = 0.17 1/day, RSE 16.1%)
     kgrow_net_tumour <- 0.0601
     label("Net tumour-cell growth rate constant, primary lesion (1/day)") # Table 2 (lambda1 = 0.0601 1/day, RSE 6.8%; secondary lesion lambda2 = 0.129)
@@ -127,7 +118,7 @@ ParraGuillen_2021_V937_invivo <- function() {
     label("Baseline tumour size, primary lesion (mm^3)") # Table 2 (Tc_01 = 256 mm3, RSE 19.1%; secondary lesion Tc_02 = 148)
     moi50 <- fixed(1e-6)
     label("Multiplicity of infection giving half-maximal infectivity (unitless)") # Methods: MOI50 fixed to 1e-6 after sensitivity analysis
-    etadelta ~ 0.261
+    etakdeath_infected ~ 0.261
     label("IIV on infected-cell death rate") # Table 2 (delta invivo variability 54.6% CV, RSE 21.6%); omega2 = log(1 + 0.546^2)
     etatc0 ~ 0.330
     label("IIV on baseline tumour size") # Table 2 (Tc_01 variability 62.5% CV, RSE 20%); omega2 = log(1 + 0.625^2)
@@ -145,7 +136,7 @@ ParraGuillen_2021_V937_invivo <- function() {
     CELLS_PER_MM3 <- 1e6 # tumour volume <-> cell-count conversion (Makkat 2007)
 
     # Individual (between-animal) parameters: exponential IIV on delta and tc0.
-    delta_i <- delta * exp(etadelta)
+    delta_i <- kdeath_infected * exp(etakdeath_infected)
     tc0_i <- tc0 * exp(etatc0)
 
     # Tumour vascular volume = FVAS of baseline tumour volume; mm3 -> mL (1e-3).
@@ -155,7 +146,7 @@ ParraGuillen_2021_V937_invivo <- function() {
     # relative to the total tumour-cell burden (introduced for simulation).
     MOI <- VLVAS / (uTC + iTC + 1e-30)
     FMOI <- MOI / (MOI + moi50)
-    infect <- FMOI * beta_inf * uTC * VLVAS
+    infect <- FMOI * kinfect * uTC * VLVAS
 
     # Serum <-> tumour-vasculature exchange (minimum physiological model).
     exch <- q_tumor * (VLS / v_serum - VLVAS / (rf * VVAS))

@@ -18,7 +18,6 @@ Betts_2019_pf_06671008_qsp <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "ltumor_exp_growth",
     "lv1_perkg",
     "lv2_perkg",
     "lcld_perkg",
@@ -131,7 +130,7 @@ Betts_2019_pf_06671008_qsp <- function() {
     ltumor_exp_growth        <- log(0.30);        label("Exponential tumor growth rate kg0 (1/day)")                       # Table II p6 col a: kg0 = 0.30 (fixed from unperturbed fit)
     lkgrow         <- log(105);         label("Linear tumor growth rate kg (mm^3/day)")                          # Table II p6 col a: kg = 105 (4% CV)
     lmmax       <- fixed(log(3800)); label("Maximum tumor volume Mmax (mm^3)")                                # Table II p6 col a: Mmax = 3.8e3 (fixed from unperturbed fit)
-    psi_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth (unitless)")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
+    pow_growth_switch  <- fixed(20);        label("Switch exponent between exponential and linear tumor growth (unitless)")     # Table II p6: psi = 20 (fixed based on Simeoni ref 22)
 
     # Tumor kill (HCT-116 T-cell engrafted; Betts 2019 Table II p7 col a)
     lkkill  <- log(2.71);           label("Maximum tumor kill rate kmax (1/day)")                              # Table II p7 col a: kmax = 2.71 (14% CV)
@@ -259,7 +258,7 @@ Betts_2019_pf_06671008_qsp <- function() {
 
     # Modified Simeoni logistic switch (Eq 18): exponential-then-linear growth minus kill
     grow_num <- kg0_i * (1 - w_safe / mmax) * cycling_cells
-    grow_den <- (1 + (kg0_i / kg_i)^psi_switch * w_safe^psi_switch)^(1.0 / psi_switch)
+    grow_den <- (1 + (kg0_i / kg_i)^pow_growth_switch * w_safe^pow_growth_switch)^(1.0 / pow_growth_switch)
     d/dt(cycling_cells)  <- grow_num / grow_den - kkill * cycling_cells                 # (Eq 18)
     d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / tau_i               # (Eq 19)
     d/dt(damaged_cells2) <- (damaged_cells1 - damaged_cells2) / tau_i                    # (Eq 20)

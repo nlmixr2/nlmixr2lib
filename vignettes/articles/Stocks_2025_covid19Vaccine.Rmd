@@ -36,9 +36,9 @@ induced.
 
 * **Asymptotic model** (`Stocks_2025_covid19Vaccine_asymptotic_qsp`): long-lived
   plasma cells are induced, so the antibody level settles to a persistent floor
-  `phi_l / mu_a` rather than decaying to zero. `r uiAsym$description`
+  `ksyn_antibody_long_lived / kdeg_antibody` rather than decaying to zero. `r uiAsym$description`
 * **Single-cell model** (`Stocks_2025_covid19Vaccine_singlecell_qsp`): long-lived
-  plasma cells are not induced (`phi_l = 0`), so the antibody decays to zero.
+  plasma cells are not induced (`ksyn_antibody_long_lived = 0`), so the antibody decays to zero.
   `r uiSC$description`
 
 This is a mechanistic / systems model: there is no drug, no dosing event and no
@@ -85,17 +85,17 @@ plasma cells `Ps`, long-lived plasma cells `Pl` and antibody `A`:
 $$\frac{dP_s}{dt} = -\mu_s P_s,\quad \frac{dP_l}{dt} = -\mu_l P_l,\quad \frac{dA}{dt} = \phi_s P_s + \phi_l P_l - \mu_a A.$$
 
 Setting `mu_l = 0` (long-lived plasma cells live forever) and folding the
-secretion rate into the initial cell count via `Phi_s = phi_s * Ps0` and
-`Phi_l = phi_l * Pl0` gives the two packaged ODE systems. The packaged files
+secretion rate into the initial cell count via `Phi_s = rbase_plasmablast * Ps0` and
+`Phi_l = ksyn_antibody_long_lived * Pl0` gives the two packaged ODE systems. The packaged files
 carry the plasmablast production directly as a decaying state whose value is the
-instantaneous antibody production rate, so no separate `phi_s`/`Ps0` split is
+instantaneous antibody production rate, so no separate `rbase_plasmablast`/`Ps0` split is
 needed.
 
 | Model line | Source | Content |
 |---|---|---|
-| `d/dt(plasmablast) = -mu_s * plasmablast` | Eq A 1a | Short-lived plasma cells decay first-order; `plasmablast(0) = phi_s` |
-| `d/dt(antibody) = plasmablast + phi_l - mu_a * antibody` (asymptotic) | Eq A 1c, A 2 | Antibody produced by short- and long-lived plasma cells, degraded first-order; `antibody(0) = bl_ab` |
-| `d/dt(antibody) = plasmablast - mu_a * antibody` (single-cell) | Eq A 1c, A 3 | Single-cell model sets `phi_l = 0` |
+| `d/dt(plasmablast) = -mu_s * plasmablast` | Eq A 1a | Short-lived plasma cells decay first-order; `plasmablast(0) = rbase_plasmablast` |
+| `d/dt(antibody) = plasmablast + ksyn_antibody_long_lived - kdeg_antibody * antibody` (asymptotic) | Eq A 1c, A 2 | Antibody produced by short- and long-lived plasma cells, degraded first-order; `antibody(0) = bl_ab` |
+| `d/dt(antibody) = plasmablast - kdeg_antibody * antibody` (single-cell) | Eq A 1c, A 3 | Single-cell model sets `ksyn_antibody_long_lived = 0` |
 | `Cc = antibody` | | Observed serum antibody titre (AU/mL) |
 
 The closed-form solutions the authors fit (equations A 2 and A 3) are, with
@@ -139,21 +139,21 @@ dplyr::bind_rows(
 |---|---|---|
 | time | day | Decay rates are ~0.005-0.03 /day |
 | `antibody`, `Cc`, `bl_ab` (`A0`) | AU/mL | Roche Elecsys anti-RBD arbitrary units; a semi-quantitative assay, so the unit is not a physical SI unit |
-| `plasmablast`, `phi_s`, `phi_l` | AU/mL/day | Productive capacity: the plasmablast state's value is the instantaneous antibody production rate |
-| `kdeath_plasmablast`, `mu_a` | 1/day | Decay rate constants |
+| `plasmablast`, `rbase_plasmablast`, `ksyn_antibody_long_lived` | AU/mL/day | Productive capacity: the plasmablast state's value is the instantaneous antibody production rate |
+| `kdeath_plasmablast`, `kdeg_antibody` | 1/day | Decay rate constants |
 
 ## Dimensional analysis
 
-`d/dt(antibody)` is `AU/mL/day`. The production terms `plasmablast` and `phi_l`
-are both `AU/mL/day`, and the loss term `mu_a * antibody` is
+`d/dt(antibody)` is `AU/mL/day`. The production terms `plasmablast` and `ksyn_antibody_long_lived`
+are both `AU/mL/day`, and the loss term `kdeg_antibody * antibody` is
 `(1/day) * (AU/mL) = AU/mL/day`. Consistent. The resting antibody level of the
-asymptotic model, `phi_l / mu_a`, is `(AU/mL/day) / (1/day) = AU/mL`, a titre.
+asymptotic model, `ksyn_antibody_long_lived / kdeg_antibody`, is `(AU/mL/day) / (1/day) = AU/mL`, a titre.
 
 # The 14 identifiable group fits (Table 2)
 
 ```{r table2}
 groups <- tibble::tribble(
-  ~vaccine, ~age, ~dose, ~interval, ~n, ~model, ~phi_s, ~phi_l, ~kdeath_plasmablast, ~mu_a, ~A0,
+  ~vaccine, ~age, ~dose, ~interval, ~n, ~model, ~rbase_plasmablast, ~ksyn_antibody_long_lived, ~kdeath_plasmablast, ~kdeg_antibody, ~A0,
   # First dose (single-cell, A0 = 0)
   "ChAdOx1-S", "35-54", "1st", NA, 352L, "single-cell", 0.835, NA, 0.00588, 0.00593, 0,
   "ChAdOx1-S", "55-74", "1st", NA, 870L, "single-cell", 0.621, NA, 0.00490, 0.00509, 0,
@@ -176,8 +176,8 @@ groups$group <- with(groups, paste0(vaccine, " ", age, " ", dose,
 knitr::kable(
   dplyr::select(groups, Vaccine = vaccine, Age = age, Dose = dose,
                 Interval = interval, n = n, Model = model,
-                `Phi_s` = phi_s, `Phi_l` = phi_l, `mu_s` = kdeath_plasmablast,
-                `mu_a` = mu_a, `A0` = A0),
+                `Phi_s` = rbase_plasmablast, `Phi_l` = ksyn_antibody_long_lived, `mu_s` = kdeath_plasmablast,
+                kdeg_antibody = kdeg_antibody, `A0` = A0),
   caption = "Stocks 2025 Table 2: the 14 identifiable group fits."
 )
 ```
@@ -191,12 +191,12 @@ check: a single transcription error in any equation or any of the 14 parameter
 sets would break it.
 
 ```{r closed-form}
-asym_cf <- function(t, phi_s, phi_l, kdeath_plasmablast, mu_a, A0) {
-  phi_l / mu_a + phi_s / (mu_a - kdeath_plasmablast) * exp(-kdeath_plasmablast * t) +
-    (A0 - phi_l / mu_a - phi_s / (mu_a - kdeath_plasmablast)) * exp(-mu_a * t)
+asym_cf <- function(t, rbase_plasmablast, ksyn_antibody_long_lived, kdeath_plasmablast, kdeg_antibody, A0) {
+  ksyn_antibody_long_lived / kdeg_antibody + rbase_plasmablast / (kdeg_antibody - kdeath_plasmablast) * exp(-kdeath_plasmablast * t) +
+    (A0 - ksyn_antibody_long_lived / kdeg_antibody - rbase_plasmablast / (kdeg_antibody - kdeath_plasmablast)) * exp(-kdeg_antibody * t)
 }
-sc_cf <- function(t, phi_s, kdeath_plasmablast, mu_a, A0) {
-  phi_s / (mu_a - kdeath_plasmablast) * (exp(-kdeath_plasmablast * t) - exp(-mu_a * t)) + A0 * exp(-mu_a * t)
+sc_cf <- function(t, rbase_plasmablast, kdeath_plasmablast, kdeg_antibody, A0) {
+  rbase_plasmablast / (kdeg_antibody - kdeath_plasmablast) * (exp(-kdeath_plasmablast * t) - exp(-kdeg_antibody * t)) + A0 * exp(-kdeg_antibody * t)
 }
 
 tt <- seq(0, 365, by = 1)
@@ -204,16 +204,16 @@ ev <- rxode2::et(tt)
 
 solve_group <- function(g) {
   if (g$model == "asymptotic") {
-    pars <- c(lphi_s = log(g$phi_s), lphi_l = log(g$phi_l),
-              lkdeath_plasmablast = log(g$kdeath_plasmablast), lmu_a = log(g$mu_a),
+    pars <- c(lrbase_plasmablast = log(g$rbase_plasmablast), lksyn_antibody_long_lived = log(g$ksyn_antibody_long_lived),
+              lkdeath_plasmablast = log(g$kdeath_plasmablast), lkdeg_antibody = log(g$kdeg_antibody),
               lbl_ab = log(max(g$A0, 1e-8)))
     sol <- as.data.frame(rxode2::rxSolve(uiAsym, ev, params = pars))
-    sol$cf <- asym_cf(tt, g$phi_s, g$phi_l, g$kdeath_plasmablast, g$mu_a, g$A0)
+    sol$cf <- asym_cf(tt, g$rbase_plasmablast, g$ksyn_antibody_long_lived, g$kdeath_plasmablast, g$kdeg_antibody, g$A0)
   } else {
-    pars <- c(lphi_s = log(g$phi_s), lkdeath_plasmablast = log(g$kdeath_plasmablast),
-              lmu_a = log(g$mu_a), lbl_ab = log(max(g$A0, 1e-8)))
+    pars <- c(lrbase_plasmablast = log(g$rbase_plasmablast), lkdeath_plasmablast = log(g$kdeath_plasmablast),
+              lkdeg_antibody = log(g$kdeg_antibody), lbl_ab = log(max(g$A0, 1e-8)))
     sol <- as.data.frame(rxode2::rxSolve(uiSC, ev, params = pars))
-    sol$cf <- sc_cf(tt, g$phi_s, g$kdeath_plasmablast, g$mu_a, g$A0)
+    sol$cf <- sc_cf(tt, g$rbase_plasmablast, g$kdeath_plasmablast, g$kdeg_antibody, g$A0)
   }
   # Keep only a consistent column set: the two models' solves carry different
   # state columns (the asymptotic model has phi_l), which would break rbind.
@@ -289,19 +289,19 @@ reproduced from the packaged solves below.
 
 ## Asymptotic groups reach a persistent floor; single-cell groups decay to zero
 
-For an asymptotic group the long-term antibody level is `phi_l / mu_a`; for a
+For an asymptotic group the long-term antibody level is `ksyn_antibody_long_lived / kdeg_antibody`; for a
 single-cell group it is zero.
 
 ```{r floor}
 late <- dplyr::filter(sims, .data$time == 365)
 floor_chk <- dplyr::left_join(
-  dplyr::select(groups, group, model, phi_l, mu_a),
+  dplyr::select(groups, group, model, ksyn_antibody_long_lived, kdeg_antibody),
   dplyr::select(late, group, Cc365 = Cc),
   by = "group"
 )
 floor_chk <- dplyr::mutate(
   floor_chk,
-  resting = ifelse(.data$model == "asymptotic", .data$phi_l / .data$mu_a, 0)
+  resting = ifelse(.data$model == "asymptotic", .data$ksyn_antibody_long_lived / .data$kdeg_antibody, 0)
 )
 knitr::kable(
   dplyr::transmute(floor_chk, Group = group, Model = model,
@@ -330,13 +330,13 @@ stopifnot(
 
 ## Antibody half-life is in the tens of days
 
-The antibody half-life is `log(2) / mu_a`. The paper reports point estimates of
+The antibody half-life is `log(2) / kdeg_antibody`. The paper reports point estimates of
 23-116 days across groups.
 
 ```{r halflife}
-groups <- dplyr::mutate(groups, antibody_halflife_d = log(2) / mu_a)
+groups <- dplyr::mutate(groups, antibody_halflife_d = log(2) / kdeg_antibody)
 knitr::kable(
-  dplyr::select(groups, Group = group, `mu_a (1/day)` = mu_a,
+  dplyr::select(groups, Group = group, `mu_a (1/day)` = kdeg_antibody,
                 `Antibody half-life (days)` = antibody_halflife_d) |>
     dplyr::mutate(`Antibody half-life (days)` = round(`Antibody half-life (days)`, 1)),
   caption = "Antibody half-life by group."
@@ -357,13 +357,13 @@ stopifnot(
 
 ## Plasmablast productive capacity is higher for BNT162b2 and rises with the second dose
 
-The paper finds `phi_s` greater for BNT162b2 than ChAdOx1-S and 10- to 440-fold
+The paper finds `rbase_plasmablast` greater for BNT162b2 than ChAdOx1-S and 10- to 440-fold
 higher after the second dose.
 
 ```{r phis}
 phis_summary <- groups |>
   dplyr::group_by(vaccine, dose) |>
-  dplyr::summarise(median_phi_s = median(phi_s), .groups = "drop")
+  dplyr::summarise(median_phi_s = median(rbase_plasmablast), .groups = "drop")
 knitr::kable(phis_summary, digits = 3,
              caption = "Median plasmablast productive capacity (phi_s) by vaccine and dose.")
 ```
@@ -372,10 +372,10 @@ knitr::kable(phis_summary, digits = 3,
 # Second-dose phi_s is far larger than first-dose phi_s for both vaccines, and
 # the second-dose BNT162b2 fold-increase is the larger of the two (the paper:
 # 10-100x for ChAdOx1-S, 70-440x for BNT162b2).
-pfz1 <- median(groups$phi_s[groups$vaccine == "BNT162b2" & groups$dose == "1st"])
-pfz2 <- median(groups$phi_s[groups$vaccine == "BNT162b2" & groups$dose == "2nd"])
-az1 <- median(groups$phi_s[groups$vaccine == "ChAdOx1-S" & groups$dose == "1st"])
-az2 <- median(groups$phi_s[groups$vaccine == "ChAdOx1-S" & groups$dose == "2nd"])
+pfz1 <- median(groups$rbase_plasmablast[groups$vaccine == "BNT162b2" & groups$dose == "1st"])
+pfz2 <- median(groups$rbase_plasmablast[groups$vaccine == "BNT162b2" & groups$dose == "2nd"])
+az1 <- median(groups$rbase_plasmablast[groups$vaccine == "ChAdOx1-S" & groups$dose == "1st"])
+az2 <- median(groups$rbase_plasmablast[groups$vaccine == "ChAdOx1-S" & groups$dose == "2nd"])
 stopifnot(
   pfz2 / pfz1 > az2 / az1,  # BNT162b2 shows the larger second-dose rise
   pfz2 > az2,               # BNT162b2 second-dose phi_s exceeds ChAdOx1-S
@@ -396,7 +396,7 @@ stopifnot(
 
 * **Vaccination is encoded as an initial condition, not a dose.** The model has
   no drug and no dosing event: the vaccine-induced plasma cell population enters
-  as the initial plasmablast amount `plasmablast(0) = phi_s`, and the antibody
+  as the initial plasmablast amount `plasmablast(0) = rbase_plasmablast`, and the antibody
   present at the time of the (second) dose enters as `antibody(0) = bl_ab`
   (`A0`). First-dose groups have `A0 = 0`; the vignette passes a negligible
   `1e-8` for those groups because the parameter is carried on the log scale, a
@@ -404,7 +404,7 @@ stopifnot(
 
 * **Two model structures, two files.** The authors present two models and select
   one per group (Table 2). They are packaged as two files
-  (`_asymptotic_qsp`, `_singlecell_qsp`); the single-cell model is the `phi_l = 0`
+  (`_asymptotic_qsp`, `_singlecell_qsp`); the single-cell model is the `ksyn_antibody_long_lived = 0`
   special case of the asymptotic model. Each file ships one representative group;
   this vignette reproduces all 14 group fits by overriding the `ini()` values
   from Table 2.
@@ -412,12 +412,12 @@ stopifnot(
 * **Table 2 typographical correction.** For the BNT162b2 55-74 first-dose group,
   Table 2 prints `mu_s = 0.116`, which lies well outside that cell's own 95% HPD
   credible interval `[0.00409, 0.0258]` and is inconsistent with the paired
-  `mu_a = 0.0121`. This is read as `0.0116` (a dropped leading zero), the value
+  `kdeg_antibody = 0.0121`. This is read as `0.0116` (a dropped leading zero), the value
   used above.
 
-* **Productive-capacity units.** `phi_s` and `phi_l` are "productive
+* **Productive-capacity units.** `rbase_plasmablast` and `ksyn_antibody_long_lived` are "productive
   capacities", the product of a secretion rate and an initial plasma cell count
-  (`Phi_s = phi_s * Ps0`), defined by the authors so the model is structurally
+  (`Phi_s = rbase_plasmablast * Ps0`), defined by the authors so the model is structurally
   identifiable from antibody data alone. They carry units of AU/mL/day. The
   antibody titre itself is in the assay's arbitrary units (Roche Elecsys
   anti-RBD), which are semi-quantitative, so the `ini()` labels mark the unit as
@@ -427,4 +427,4 @@ stopifnot(
   plasma cell decay rate `mu_l`, but the authors fix `mu_l = 0` (long-lived
   plasma cells live forever) following the hepatitis A analysis they build on.
   The packaged models encode this directly: the long-lived contribution is the
-  constant `phi_l`.
+  constant `ksyn_antibody_long_lived`.

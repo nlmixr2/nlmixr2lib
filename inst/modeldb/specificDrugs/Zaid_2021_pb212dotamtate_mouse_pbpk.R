@@ -94,9 +94,9 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     "kdiss_rbc",
     "kass_hwpp",
     "kdiss_hwpp",
-    "theta_p",
+    "ratio_sieving_peptide",
     "fexc_p",
-    "theta_f",
+    "ratio_sieving_free_radionuclide",
     "fexc_f",
     "kendo_kidney",
     "vfrac_tumor_int"
@@ -222,9 +222,9 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
 
     # ---- Kidney (Table S1) -------------------------------------------------
     gfr          <- fixed(0.0001)    ; label("Glomerular filtration rate (L/min)")                  # Table S1, GFR = 0.0001
-    theta_p      <- fixed(0.97)      ; label("Sieving coefficient ratio, peptide (unitless)")                  # Table S1, Theta_p = 0.97
+    ratio_sieving_peptide      <- fixed(0.97)      ; label("Sieving coefficient ratio, peptide (unitless)")                  # Table S1, Theta_p = 0.97
     fexc_p       <- fixed(0.98)      ; label("Excretion fraction, peptide (fraction)")                         # Table S1, f_exc,p = 0.98
-    theta_f      <- fixed(1)         ; label("Sieving coefficient ratio, free radionuclides (unitless)")       # Table S1, Theta_f = 1
+    ratio_sieving_free_radionuclide      <- fixed(1)         ; label("Sieving coefficient ratio, free radionuclides (unitless)")       # Table S1, Theta_f = 1
     fexc_f       <- fixed(0)         ; label("Excretion fraction, free radionuclides (fraction)")              # Table S1, f_exc,f = 0.0
     v_kidney_proximal_tubule        <- fixed(0.0001449) ; label("Volume of the kidney proximal tubules (L)")           # Table S1, V_K_Prox_Tub = 0.0001449
     kendo_kidney <- fixed(0.03)      ; label("Renal non-specific tubular uptake rate (1/min)")      # Table S1, lambda_Endo,k = 0.03; Methods 2.1
@@ -1072,17 +1072,17 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       qp_kidney * pb_v_kidney / vv_kidney +
       k_recycling_endosome * pb_endo_kidney + koff * kidney_pb_bound -
       kon / vv_kidney * kidney_target_unbound * pb_v_kidney -
-      gfr * theta_p * pb_v_kidney / vv_kidney -
+      gfr * ratio_sieving_peptide * pb_v_kidney / vv_kidney -
       lam_pb * pb_v_kidney
     d/dt(bis_v_kidney) <- qp_kidney * bis_art / vv_art -
       qp_kidney * bis_v_kidney / vv_kidney +
       k_recycling_endosome * bis_endo_kidney + koff * kidney_bis_bound -
       kon / vv_kidney * kidney_target_unbound * bis_v_kidney -
-      gfr * theta_p * bis_v_kidney / vv_kidney +
+      gfr * ratio_sieving_peptide * bis_v_kidney / vv_kidney +
       lam_gr * pb_v_kidney - lam_bi * bis_v_kidney
     d/dt(bi_v_kidney) <- qp_kidney * bi_art / vv_art -
       qp_kidney * bi_v_kidney / vv_kidney -
-      gfr * theta_f * bi_v_kidney / vv_kidney +
+      gfr * ratio_sieving_free_radionuclide * bi_v_kidney / vv_kidney +
       lam_ex * kidney_pb_bound +
       kdiss_hwpp * bihwpp_v_kidney - kass_hwpp * bi_v_kidney +
       kdiss_rbc * birbc_v_kidney - kass_rbc * bi_v_kidney -
@@ -1095,14 +1095,14 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
       kass_rbc * bi_v_kidney - kdiss_rbc * birbc_v_kidney - lam_bi * birbc_v_kidney
     d/dt(tl_v_kidney) <- qp_kidney * tl_art / vv_art -
       qp_kidney * tl_v_kidney / vv_kidney -
-      gfr * theta_f * tl_v_kidney / vv_kidney +
+      gfr * ratio_sieving_free_radionuclide * tl_v_kidney / vv_kidney +
       lam_bia * kidney_bis_bound +
       lam_bia * (bis_v_kidney + bi_v_kidney + bihwpp_v_kidney + birbc_v_kidney) - lam_tl * tl_v_kidney
     d/dt(cold_v_kidney) <- qp_kidney * cold_art / vv_art -
       qp_kidney * cold_v_kidney / vv_kidney +
       k_recycling_endosome * cold_endo_kidney + koff * kidney_cold_bound -
       kon / vv_kidney * kidney_target_unbound * cold_v_kidney -
-      gfr * theta_p * cold_v_kidney / vv_kidney +
+      gfr * ratio_sieving_peptide * cold_v_kidney / vv_kidney +
       lam_ex * pb_v_kidney + lam_bi * bis_v_kidney
     d/dt(kidney_pb_bound) <- -koff * kidney_pb_bound + kon / vv_kidney * kidney_target_unbound * pb_v_kidney -
       kint * kidney_pb_bound - lam_pb * kidney_pb_bound
@@ -1130,20 +1130,20 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     # Proximal tubule (Eqs 51-55): filtered peptide and free nuclides;
     # a fraction f_exc leaves to the urine, the rest is taken up
     # non-specifically (peptide) or by the tubular cells (free 212Bi).
-    d/dt(pb_tub_kidney) <- gfr * theta_p * pb_v_kidney / vv_kidney -
-      gfr * theta_p * fexc_p * pb_tub_kidney / v_kidney_proximal_tubule - kendo_kidney * pb_tub_kidney -
+    d/dt(pb_tub_kidney) <- gfr * ratio_sieving_peptide * pb_v_kidney / vv_kidney -
+      gfr * ratio_sieving_peptide * fexc_p * pb_tub_kidney / v_kidney_proximal_tubule - kendo_kidney * pb_tub_kidney -
       lam_pb * pb_tub_kidney
-    d/dt(bis_tub_kidney) <- gfr * theta_p * bis_v_kidney / vv_kidney -
-      gfr * theta_p * fexc_p * bis_tub_kidney / v_kidney_proximal_tubule - kendo_kidney * bis_tub_kidney +
+    d/dt(bis_tub_kidney) <- gfr * ratio_sieving_peptide * bis_v_kidney / vv_kidney -
+      gfr * ratio_sieving_peptide * fexc_p * bis_tub_kidney / v_kidney_proximal_tubule - kendo_kidney * bis_tub_kidney +
       lam_gr * pb_tub_kidney - lam_bi * bis_tub_kidney
-    d/dt(bi_tub_kidney) <- gfr * theta_f * bi_v_kidney / vv_kidney -
-      gfr * theta_f * fexc_f * bi_tub_kidney / v_kidney_proximal_tubule - kup_kidney * bi_tub_kidney +
+    d/dt(bi_tub_kidney) <- gfr * ratio_sieving_free_radionuclide * bi_v_kidney / vv_kidney -
+      gfr * ratio_sieving_free_radionuclide * fexc_f * bi_tub_kidney / v_kidney_proximal_tubule - kup_kidney * bi_tub_kidney +
       lam_ex * pb_tub_kidney - lam_bi * bi_tub_kidney
-    d/dt(tl_tub_kidney) <- gfr * theta_f * tl_v_kidney / vv_kidney -
-      gfr * theta_f * fexc_f * tl_tub_kidney / v_kidney_proximal_tubule +
+    d/dt(tl_tub_kidney) <- gfr * ratio_sieving_free_radionuclide * tl_v_kidney / vv_kidney -
+      gfr * ratio_sieving_free_radionuclide * fexc_f * tl_tub_kidney / v_kidney_proximal_tubule +
       lam_bia * (bis_tub_kidney + bi_tub_kidney) - lam_tl * tl_tub_kidney
-    d/dt(cold_tub_kidney) <- gfr * theta_p * cold_v_kidney / vv_kidney -
-      gfr * theta_p * fexc_p * cold_tub_kidney / v_kidney_proximal_tubule - kendo_kidney * cold_tub_kidney +
+    d/dt(cold_tub_kidney) <- gfr * ratio_sieving_peptide * cold_v_kidney / vv_kidney -
+      gfr * ratio_sieving_peptide * fexc_p * cold_tub_kidney / v_kidney_proximal_tubule - kendo_kidney * cold_tub_kidney +
       lam_ex * pb_tub_kidney + lam_bi * bis_tub_kidney
     # Renal non-specific uptake compartment (Eqs 56-59)
     d/dt(pb_nsp_kidney) <- kendo_kidney * pb_tub_kidney - lam_pb * pb_nsp_kidney
@@ -1155,14 +1155,14 @@ Zaid_2021_pb212dotamtate_mouse_pbpk <- function() {
     d/dt(cold_nsp_kidney) <- kendo_kidney * cold_tub_kidney + lam_ex * pb_nsp_kidney +
       lam_bi * bis_nsp_kidney
     # Urinary excretion (Eqs 60-64); cumulative amounts, decaying in place
-    d/dt(pb_exc_kidney) <- gfr * theta_p * fexc_p * pb_tub_kidney / v_kidney_proximal_tubule - lam_pb * pb_exc_kidney
-    d/dt(bis_exc_kidney) <- gfr * theta_p * fexc_p * bis_tub_kidney / v_kidney_proximal_tubule +
+    d/dt(pb_exc_kidney) <- gfr * ratio_sieving_peptide * fexc_p * pb_tub_kidney / v_kidney_proximal_tubule - lam_pb * pb_exc_kidney
+    d/dt(bis_exc_kidney) <- gfr * ratio_sieving_peptide * fexc_p * bis_tub_kidney / v_kidney_proximal_tubule +
       lam_gr * pb_exc_kidney - lam_bi * bis_exc_kidney
-    d/dt(bi_exc_kidney) <- gfr * theta_f * fexc_f * bi_tub_kidney / v_kidney_proximal_tubule +
+    d/dt(bi_exc_kidney) <- gfr * ratio_sieving_free_radionuclide * fexc_f * bi_tub_kidney / v_kidney_proximal_tubule +
       lam_ex * pb_exc_kidney - lam_bi * bi_exc_kidney
-    d/dt(tl_exc_kidney) <- gfr * theta_f * fexc_f * tl_tub_kidney / v_kidney_proximal_tubule +
+    d/dt(tl_exc_kidney) <- gfr * ratio_sieving_free_radionuclide * fexc_f * tl_tub_kidney / v_kidney_proximal_tubule +
       lam_bia * (bis_exc_kidney + bi_exc_kidney) - lam_tl * tl_exc_kidney
-    d/dt(cold_exc_kidney) <- gfr * theta_p * fexc_p * cold_tub_kidney / v_kidney_proximal_tubule +
+    d/dt(cold_exc_kidney) <- gfr * ratio_sieving_peptide * fexc_p * cold_tub_kidney / v_kidney_proximal_tubule +
       lam_ex * pb_exc_kidney + lam_bi * bis_exc_kidney
     # ---- muscle (no sst2) ----
     d/dt(pb_v_muscle) <- qp_muscle * pb_art / vv_art -

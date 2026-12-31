@@ -229,5 +229,17 @@ former_names:
   now: f_volume_available_t_teben
   models: 1
   step: gamma-x
+- name: leps_ab
+  now: lf_volume_available_tumor_ab
+  models: 3
+  step: greek-letters
+- name: leps_mmae
+  now: lf_volume_available_tumor_mmae
+  models: 1
+  step: greek-letters
+- name: leps_pl
+  now: lf_volume_available_tumor_pl
+  models: 2
+  step: greek-letters
 gloss: canonical fraction of a compartment volume available to a drug
 section: Paper-named mechanistic parameters

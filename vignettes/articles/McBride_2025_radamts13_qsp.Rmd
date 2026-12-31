@@ -77,7 +77,7 @@ implementation) plus a driver script (`Run_ADAMTS13_model.m`).
 | Eq 3c: `f_a13`, saturable enhancement of aggregate lysis | Methods S1 Eq 3c |
 | Eqs 4-25: the 23 pharmacodynamic ODEs | Methods S1 Eqs 4-25; Data S2 `ADAMTS13_Model.m` L182-L315 |
 | Two-compartment rADAMTS13 PK, allometric on body weight | Table S1 "Human PK parameters"; Data S2 L75-L81, L318-L319 |
-| PK-to-PD transfer `d/dt(radam) = (Cc_nM - radam)/tau_pd` | Data S2 L316; main text Figure 1 footnote a |
+| PK-to-PD transfer `d/dt(radam) = (Cc_nM - radam)/time_constant_radam_transfer` | Data S2 L316; main text Figure 1 footnote a |
 | Acute-event pulse in the elongated-VWF fraction (tanh) | Methods ("pulse-shape rise in the active amount of VWF"); Data S2 L168-L169 |
 | Platelet count = free `platelet` state x 6.02e5 | Data S2 `Run_ADAMTS13_model.m` L116 |
 

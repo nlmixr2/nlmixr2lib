@@ -156,7 +156,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     "ffrac_sf1",
     "ffrac_sf2",
     "ffrac_sf3",
-    "lvsf"
+    "lvsf",
+    "ldur_stress"
   )
 
   ini({
@@ -221,7 +222,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     lic50_cortisol <- log(0.0383); label("Plasma DEX concentration for 50% inhibition of cortisol production IC50 (ng/mL)") # Table III: 0.0383 (CV 8.9%)
     imax_cortisol <- fixed(1); label("Maximal inhibition of cortisol production Imax (fraction)") # Table III: 1.0 (fixed)
     lrmax_stress <- log(50.53); label("Stress-induced maximal cortisol surge after dosing Rmax,stress (ng/mL)") # Results (Fig. 8 paragraph): mean 50.53 of the three study estimates in Table III
-    ltau_stress <- fixed(log(0.34)); label("Duration of the stress-induced cortisol surge tau (h)") # Table III: 0.34 (fixed)
+    ldur_stress <- fixed(log(0.34)); label("Duration of the stress-induced cortisol surge tau (h)") # Table III: 0.34 (fixed)
 
     # ---- Glucose: DEX-stimulated production (Table III) ----
     # The ADAPT glucose code labels P(2) 'EC50' and P(3) 'Emax' (Psym) but
@@ -364,7 +365,7 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     kout_cortisol <- exp(lkout_cortisol)
     ic50_cortisol <- exp(lic50_cortisol)
     rmax_stress <- exp(lrmax_stress)
-    tau_stress <- exp(ltau_stress)
+    dur_stress <- exp(ldur_stress)
     omega_circ <- 2 * pi / 24
     # Circadian baseline (Eq. 13) and the production rate that sustains it (Eq. 15)
     cortisol_bl <- rbase_cortisol + amp_cortisol * cos(omega_circ * (t - tacro_cortisol))
@@ -375,8 +376,8 @@ Yu_2026_dexamethasone_horse_mpbpk <- function() {
     # tad() is NA before the first dose, so the surge is off until then.
     tad_dose <- tad()
     stress <- 0
-    if (tad_dose >= 0 && tad_dose < tau_stress) {
-      stress <- rmax_stress / tau_stress
+    if (tad_dose >= 0 && tad_dose < dur_stress) {
+      stress <- rmax_stress / dur_stress
     }
     inh_cortisol <- imax_cortisol * Cc / (Cc + ic50_cortisol)
     # Eq. 16 with R = cortisol_bl + cortisol_dev: substituting Eq. 15 gives

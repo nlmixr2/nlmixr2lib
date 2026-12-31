@@ -25,16 +25,7 @@ Hosseini_2024_flt3lfc_human <- function() {
     "cdc1",
     "cdc2"
   )
-  paper_specific_parameters <- c(
-    "clp",
-    "kd_complex_sb",
-    "kd_complex_db",
-    "kon_complex_sb",
-    "kon_complex_db",
-    "kdeg2_dc",
-    "f_cdc1",
-    "fcflag"
-  )
+  paper_specific_parameters <- c("clp", "kdeg2_dc", "f_cdc1", "fcflag")
 
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
 
@@ -152,9 +143,9 @@ Hosseini_2024_flt3lfc_human <- function() {
     f_isf_available          <- fixed(0.8);     label("Fraction of interstitial space available to IgG1 (unitless)") # Table S2 Kp, Cao 2013
     q_lymph_total        <- fixed(0.121);   label("Total lymph flow (L/h)")                                     # Table S2 L, Cao 2013
     clp         <- fixed(6.94e-3); label("Nonspecific clearance of FLT3L-Fc from plasma (L/h)")        # Table S2 CLp, allometrically scaled from the cynomolgus monkey fit
-    sigma_tight <- fixed(0.985);   label("Vascular reflection coefficient, tight tissues (unitless)")  # Table S2 sigma_tight, fit from cynomolgus monkey data
-    sigma_leaky <- fixed(0.656);   label("Vascular reflection coefficient, leaky tissues (unitless)")  # Table S2 sigma_leaky, fit from cynomolgus monkey data
-    sigma_l <- fixed(0.2);     label("Lymphatic reflection coefficient (unitless)")                # Table S2 sigma_lymph, Cao 2013
+    reflection_vascular_tight <- fixed(0.985);   label("Vascular reflection coefficient, tight tissues (unitless)")  # Table S2 sigma_tight, fit from cynomolgus monkey data
+    reflection_vascular_leaky <- fixed(0.656);   label("Vascular reflection coefficient, leaky tissues (unitless)")  # Table S2 sigma_leaky, fit from cynomolgus monkey data
+    reflection_lymph <- fixed(0.2);     label("Lymphatic reflection coefficient (unitless)")                # Table S2 sigma_lymph, Cao 2013
 
     # ---- FLT3 target turnover, binding and expansion (Table S2, Human column;
     #      human-derived scenario refined against GS-3583 PK) ----
@@ -261,19 +252,19 @@ Hosseini_2024_flt3lfc_human <- function() {
 
     # ---- FLT3L-Fc disposition, minimal PBPK (Eq 1 and supplement ODEs) ----
     d/dt(plasma) <- -bind1 * v_plasma * mw_ug_nmol -
-      (1 - sigma_tight) * ltight * cp_ugL -
-      (1 - sigma_leaky) * lleaky * cp_ugL +
+      (1 - reflection_vascular_tight) * ltight * cp_ugL -
+      (1 - reflection_vascular_leaky) * lleaky * cp_ugL +
       q_lymph_total * clymph_ugL -
       clp * cp_ugL
 
-    d/dt(tight) <- (1 - sigma_tight) * ltight * cp_ugL -
-      (1 - sigma_l) * ltight * ctight_ugL
+    d/dt(tight) <- (1 - reflection_vascular_tight) * ltight * cp_ugL -
+      (1 - reflection_lymph) * ltight * ctight_ugL
 
-    d/dt(leaky) <- (1 - sigma_leaky) * lleaky * cp_ugL -
-      (1 - sigma_l) * lleaky * cleaky_ugL
+    d/dt(leaky) <- (1 - reflection_vascular_leaky) * lleaky * cp_ugL -
+      (1 - reflection_lymph) * lleaky * cleaky_ugL
 
-    d/dt(lymph) <- (1 - sigma_l) * ltight * ctight_ugL +
-      (1 - sigma_l) * lleaky * cleaky_ugL -
+    d/dt(lymph) <- (1 - reflection_lymph) * ltight * ctight_ugL +
+      (1 - reflection_lymph) * lleaky * cleaky_ugL -
       q_lymph_total * clymph_ugL
 
     # ---- FLT3 target and complexes in plasma (Eq 2-4) ----

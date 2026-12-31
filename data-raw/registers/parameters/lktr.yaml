@@ -67,5 +67,13 @@ former_names:
   now: lktr_bile
   models: 2
   step: grandfathered-list
+- name: ldelta_reg
+  now: lktr_reg
+  models: 3
+  step: greek-letters
+- name: ldelta_tol
+  now: lktr_tol
+  models: 2
+  step: greek-letters
 gloss: canonical log-transformed first-order transit / effect-delay rate constant
 section: Paper-named mechanistic parameters

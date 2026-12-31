@@ -64,9 +64,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
   paper_specific_parameters <- c(
     "ec50r_ratio",
     "lec50s",
-    "lkkill_infected_bacteria",
     "lgammaM",
-    "lic50_virus_phagocytosis",
     "lm",
     "ma_star",
     "n_phago",
@@ -211,11 +209,11 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     # IAV-Sp model parameters (Equations 5-12). Table 1 median values,
     # estimated from adult mice by Smith et al. 2013 (mu from Hayden 2001).
     # ==================================================================
-    lbeta <- fixed(log(2.8e-6))
+    lkinfect <- fixed(log(2.8e-6))
     label("Virus infectivity beta ((TCID50/mL)^-1*day^-1)") # Table 1: beta = 2.8e-6
     lk_eclipse_infected <- fixed(log(4.0))
     label("Eclipse-phase transition rate k (1/day)") # Table 1: k = 4.0
-    ldelta <- fixed(log(0.89))
+    lkdeath_infected <- fixed(log(0.89))
     label("Productively-infected cell clearance rate delta (1/day)") # Table 1: delta = 0.89
     lp <- fixed(log(25.1))
     label("Viral replication rate p ((TCID50/mL)*day^-1)") # Table 1: p = 25.1
@@ -227,7 +225,7 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     label("Resistant-virus appearance probability mu (unitless)") # Table 1: mu = 2e-6 (Hayden 2001)
     lslope_virus_popmax <- fixed(log(1.2e-8))
     label("Virus-driven increase in bacterial carrying capacity phi ((TCID50/mL)^-1)") # Table 1: phi = 1.2e-8
-    lpsi <- fixed(log(0.87))
+    limax_virus_phagocytosis <- fixed(log(0.87))
     label("Maximal virus-driven decrease in phagocytosis rate psi (unitless)") # Table 1: psi = 0.87
     lfeedback_bacteria_virus <- fixed(log(1.2e-3))
     label("Positive bacterial feedback on viral replication a ((CFU/mL)^-0.5)") # Table 1: a = 1.2e-3 (unit CFU mL^-z, z = 0.5)
@@ -265,15 +263,15 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     kel_oselcarb <- exp(lkel_oselcarb)
     ec50s <- exp(lec50s)
     ec50r <- ec50r_ratio * ec50s
-    beta <- exp(lbeta)
+    kinfect <- exp(lkinfect)
     k_eclipse_infected <- exp(lk_eclipse_infected)
-    delta <- exp(ldelta)
+    kdeath_infected <- exp(lkdeath_infected)
     p <- exp(lp)
     c_vir <- exp(lkel_virus)
     kkill_infected_bacteria <- exp(lkkill_infected_bacteria)
     f_virus_resistant <- exp(lf_virus_resistant)
     slope_virus_popmax <- exp(lslope_virus_popmax)
-    psi <- exp(lpsi)
+    imax_virus_phagocytosis <- exp(limax_virus_phagocytosis)
     feedback_bacteria_virus <- exp(lfeedback_bacteria_virus)
     m <- exp(lm)
     popmax <- exp(lpopmax)
@@ -305,18 +303,18 @@ Boianelli_2016_oseltamivir_coinfection_qsp <- function() {
     # I1 = eclipse, I2 = infected, J1 = eclipse_resistant,
     # J2 = infected_resistant, V = virus, VR = virus_resistant, B = bacteria.
     # ------------------------------------------------------------------
-    d/dt(target) <- -beta * target * v_total
-    d/dt(eclipse) <- beta * target * virus - k_eclipse_infected * eclipse - kkill_infected_bacteria * bacteria * eclipse
-    d/dt(infected) <- k_eclipse_infected * eclipse - delta * infected - kkill_infected_bacteria * bacteria * infected
-    d/dt(eclipse_resistant) <- beta * target * virus_resistant - k_eclipse_infected * eclipse_resistant - kkill_infected_bacteria * bacteria * eclipse_resistant
-    d/dt(infected_resistant) <- k_eclipse_infected * eclipse_resistant - delta * infected_resistant - kkill_infected_bacteria * bacteria * infected_resistant
+    d/dt(target) <- -kinfect * target * v_total
+    d/dt(eclipse) <- kinfect * target * virus - k_eclipse_infected * eclipse - kkill_infected_bacteria * bacteria * eclipse
+    d/dt(infected) <- k_eclipse_infected * eclipse - kdeath_infected * infected - kkill_infected_bacteria * bacteria * infected
+    d/dt(eclipse_resistant) <- kinfect * target * virus_resistant - k_eclipse_infected * eclipse_resistant - kkill_infected_bacteria * bacteria * eclipse_resistant
+    d/dt(infected_resistant) <- k_eclipse_infected * eclipse_resistant - kdeath_infected * infected_resistant - kkill_infected_bacteria * bacteria * infected_resistant
     d/dt(virus) <- (1 - f_virus_resistant) * p * repl_feedback * (1 - eps_s) * infected - c_vir * virus
     d/dt(virus_resistant) <- f_virus_resistant * p * repl_feedback * ((1 - eps_s) * infected + (1 - eps_r) * infected_resistant) - c_vir * virus_resistant
 
     # Phagocytosis (Equation 12): saturating in B, reduced by virus. The
     # n^2*MA* term appears in both numerator and denominator.
     phago <- gammaM * (n^2 * ma_star) / (n^2 * ma_star + bacteria^2) * bacteria *
-      (1 - psi * v_total / (v_total + ic50_virus_phagocytosis))
+      (1 - imax_virus_phagocytosis * v_total / (v_total + ic50_virus_phagocytosis))
     d/dt(bacteria) <- m * bacteria * (1 - bacteria / (popmax * (1 + slope_virus_popmax * v_total))) - phago
 
     target(0) <- u0

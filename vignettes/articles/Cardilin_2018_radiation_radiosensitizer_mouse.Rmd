@@ -64,7 +64,7 @@ entry. The table collects them for review.
 | `lkdeath` (kill rate kk) | 0.28 1/day | Table 1 |
 | `lcap` (capacity K) | 2200 mm^3 | Table 1 |
 | `lrbase_cycling_cells` (initial volume V0) | 40.0 mm^3 | Table 1 |
-| `lalpha` (LQ alpha) | 0.08 1/Gy | Table 1 |
+| `lradiosensitivity_linear` (LQ alpha) | 0.08 1/Gy | Table 1 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods + Table 1 footnote |
 | `la_death` (natural-death stim., paper "a") | 0.09 mL/ug | Table 1 + Discussion ("9% per ug/mL") |
 | `lbRad` (radiation synergy, paper "b") | 0.45 mL/ug | Table 1 + Discussion ("45% per ug/mL") |
@@ -226,7 +226,7 @@ vpc6 <- sim6 |>
             Q95 = quantile(tumor_vol, 0.95, na.rm = TRUE), .groups = "drop")
 
 ggplot(vpc6, aes(time, Q50)) +
-  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), radiosensitivity_linear = 0.25) +
   geom_line(linewidth = 0.7) +
   labs(x = "Time (day)", y = expression("Tumor volume (mm"^3*")"),
        title = "Replicates Figure 5 of Cardilin et al. (2018)",

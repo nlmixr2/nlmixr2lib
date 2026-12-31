@@ -32,16 +32,16 @@ Mohamed_2019_upadacitinib_tnfir <- function() {
   )
 
   paper_specific_parameters <- c(
-    "llambda01",
-    "llambda0d",
-    "llambda10",
-    "llambda12",
-    "llambda1d",
-    "llambda21",
-    "llambda23",
-    "llambda32",
-    "llambda2d",
-    "llambda3d"
+    "lk_noresp_acr20",
+    "lk_noresp_dropout",
+    "lk_acr20_noresp",
+    "lk_acr20_acr50",
+    "lk_acr20_dropout",
+    "lk_acr50_acr20",
+    "lk_acr50_acr70",
+    "lk_acr70_acr50",
+    "lk_acr50_dropout",
+    "lk_acr70_dropout"
   )
 
   compartmentData <- list(
@@ -151,16 +151,16 @@ Mohamed_2019_upadacitinib_tnfir <- function() {
     # ---- Markov transition rates (Mohamed 2019 Table S1, 1/day) --------------
     # The paper's K01 ... K3D. Named lambdaXY here because k12 is the PK
     # micro-constant; model() converts from 1/day to 1/h.
-    llambda01 <- log(0.0209); label("Rate no response -> ACR20, placebo (1/day)") # Table S1: K01 = 0.0209 1/day
-    llambda10 <- log(0.0339); label("Rate ACR20 -> no response (1/day)") # Table S1: K10 = 0.0339 1/day
-    llambda12 <- log(0.0309); label("Rate ACR20 -> ACR50, placebo (1/day)") # Table S1: K12 = 0.0309 1/day
-    llambda21 <- log(0.0589); label("Rate ACR50 -> ACR20 (1/day)") # Table S1: K21 = 0.0589 1/day
-    llambda23 <- log(0.0269); label("Rate ACR50 -> ACR70, placebo (1/day)") # Table S1: K23 = 0.0269 1/day
-    llambda32 <- log(0.0263); label("Rate ACR70 -> ACR50 (1/day)") # Table S1: K32 = 0.0263 1/day
-    llambda0d <- log(0.00269); label("Rate no response -> dropout (1/day)") # Table S1: K0D = 0.00269 1/day
-    llambda1d <- log(0.000246); label("Rate ACR20 -> dropout (1/day)") # Table S1: K1D = 0.000246 1/day
-    llambda2d <- log(0.000871); label("Rate ACR50 -> dropout (1/day)") # Table S1: K2D = 0.000871 1/day
-    llambda3d <- fixed(log(1e-10)); label("Rate ACR70 -> dropout (1/day)") # Table S1: K3D = 1E-10 (fixed)
+    lk_noresp_acr20 <- log(0.0209); label("Rate no response -> ACR20, placebo (1/day)") # Table S1: K01 = 0.0209 1/day
+    lk_acr20_noresp <- log(0.0339); label("Rate ACR20 -> no response (1/day)") # Table S1: K10 = 0.0339 1/day
+    lk_acr20_acr50 <- log(0.0309); label("Rate ACR20 -> ACR50, placebo (1/day)") # Table S1: K12 = 0.0309 1/day
+    lk_acr50_acr20 <- log(0.0589); label("Rate ACR50 -> ACR20 (1/day)") # Table S1: K21 = 0.0589 1/day
+    lk_acr50_acr70 <- log(0.0269); label("Rate ACR50 -> ACR70, placebo (1/day)") # Table S1: K23 = 0.0269 1/day
+    lk_acr70_acr50 <- log(0.0263); label("Rate ACR70 -> ACR50 (1/day)") # Table S1: K32 = 0.0263 1/day
+    lk_noresp_dropout <- log(0.00269); label("Rate no response -> dropout (1/day)") # Table S1: K0D = 0.00269 1/day
+    lk_acr20_dropout <- log(0.000246); label("Rate ACR20 -> dropout (1/day)") # Table S1: K1D = 0.000246 1/day
+    lk_acr50_dropout <- log(0.000871); label("Rate ACR50 -> dropout (1/day)") # Table S1: K2D = 0.000871 1/day
+    lk_acr70_dropout <- fixed(log(1e-10)); label("Rate ACR70 -> dropout (1/day)") # Table S1: K3D = 1E-10 (fixed)
 
     # ---- Drug effect on the upward transitions (Methods equation) -----------
     lemax <- log(0.766); label("Maximum fractional increase of K01, K12 and K23 at the reference hsCRP, after week 2 (unitless)") # Table S1: Emax = 0.766
@@ -217,27 +217,27 @@ Mohamed_2019_upadacitinib_tnfir <- function() {
     drug <- 1 + emax * cc_pos^hill / (ec50^hill + cc_pos^hill)
 
     # ---- Transition rates (1/day in the source, / 24 for 1/h) --------------
-    lambda01 <- exp(llambda01) / 24 * drug
-    lambda10 <- exp(llambda10) / 24
-    lambda12 <- exp(llambda12) / 24 * drug
-    lambda21 <- exp(llambda21) / 24
-    lambda23 <- exp(llambda23) / 24 * drug
-    lambda32 <- exp(llambda32) / 24
-    lambda0d <- exp(llambda0d) / 24
-    lambda1d <- exp(llambda1d) / 24
-    lambda2d <- exp(llambda2d) / 24
-    lambda3d <- exp(llambda3d) / 24
+    k_noresp_acr20 <- exp(lk_noresp_acr20) / 24 * drug
+    k_acr20_noresp <- exp(lk_acr20_noresp) / 24
+    k_acr20_acr50 <- exp(lk_acr20_acr50) / 24 * drug
+    k_acr50_acr20 <- exp(lk_acr50_acr20) / 24
+    k_acr50_acr70 <- exp(lk_acr50_acr70) / 24 * drug
+    k_acr70_acr50 <- exp(lk_acr70_acr50) / 24
+    k_noresp_dropout <- exp(lk_noresp_dropout) / 24
+    k_acr20_dropout <- exp(lk_acr20_dropout) / 24
+    k_acr50_dropout <- exp(lk_acr50_dropout) / 24
+    k_acr70_dropout <- exp(lk_acr70_dropout) / 24
 
     # ---- State-occupancy probabilities (Figure 1) --------------------------
     # Everyone starts as a non-responder; dropout is absorbing.
-    d/dt(s_noresp) <- -(lambda01 + lambda0d) * s_noresp + lambda10 * s_acr20
-    d/dt(s_acr20) <- lambda01 * s_noresp - (lambda10 + lambda12 + lambda1d) * s_acr20 +
-      lambda21 * s_acr50
-    d/dt(s_acr50) <- lambda12 * s_acr20 - (lambda21 + lambda23 + lambda2d) * s_acr50 +
-      lambda32 * s_acr70
-    d/dt(s_acr70) <- lambda23 * s_acr50 - (lambda32 + lambda3d) * s_acr70
-    d/dt(s_dropout) <- lambda0d * s_noresp + lambda1d * s_acr20 + lambda2d * s_acr50 +
-      lambda3d * s_acr70
+    d/dt(s_noresp) <- -(k_noresp_acr20 + k_noresp_dropout) * s_noresp + k_acr20_noresp * s_acr20
+    d/dt(s_acr20) <- k_noresp_acr20 * s_noresp - (k_acr20_noresp + k_acr20_acr50 + k_acr20_dropout) * s_acr20 +
+      k_acr50_acr20 * s_acr50
+    d/dt(s_acr50) <- k_acr20_acr50 * s_acr20 - (k_acr50_acr20 + k_acr50_acr70 + k_acr50_dropout) * s_acr50 +
+      k_acr70_acr50 * s_acr70
+    d/dt(s_acr70) <- k_acr50_acr70 * s_acr50 - (k_acr70_acr50 + k_acr70_dropout) * s_acr70
+    d/dt(s_dropout) <- k_noresp_dropout * s_noresp + k_acr20_dropout * s_acr20 + k_acr50_dropout * s_acr50 +
+      k_acr70_dropout * s_acr70
     s_noresp(0) <- 1
 
     # Responder probabilities with dropouts counted as non-responders (NRI):

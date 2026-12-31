@@ -135,5 +135,17 @@ former_names:
   now: ec50_bcr_occupied
   models: 3
   step: grandfathered-list
+- name: kappa
+  now: ec50_tumor_ctl_prolif
+  models: 1
+  step: greek-letters
+- name: phi_e
+  now: ec50_kill_effector
+  models: 1
+  step: greek-letters
+- name: theta_sig
+  now: ec50_crowding
+  models: 1
+  step: greek-letters
 gloss: canonical bare effect-compartment EC50
 section: Paper-named mechanistic parameters

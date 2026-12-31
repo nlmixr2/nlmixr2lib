@@ -49,7 +49,7 @@ Dodds_2021_covid19_viralkinetic <- function() {
   vignette <- "Dodds_2021_covid19_viralkinetic"
 
   paper_specific_compartments <- c("eclipse")
-  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus")
+  paper_specific_parameters <- c("lk_production_virus")
 
   units <- list(
     time = "day",
@@ -125,7 +125,7 @@ Dodds_2021_covid19_viralkinetic <- function() {
     label("Initial free-virion concentration V0 (copies/mL)")                   # Dodds 2021 Section 2.1: V0 = 0.1 #/mL
     lktr_eclipse     <- fixed(log(3))
     label("Eclipse-to-productive transition rate k (1/day)")                    # Dodds 2021 Section 2.1: k = 3 1/d
-    ldelta <- fixed(log(0.60))
+    lkdeath_infected <- fixed(log(0.60))
     label("Productively-infected cell death rate delta (1/day)")                # Dodds 2021 Section 2.1: delta = 0.60 1/d
     lk_production_virus   <- fixed(log(22.7))
     label("Virion production rate rho (virions/cell/day)")                      # Dodds 2021 Section 2.1: rho = 22.7 1/d
@@ -175,7 +175,7 @@ Dodds_2021_covid19_viralkinetic <- function() {
     T0    <- exp(ltarget0)
     V0    <- exp(lvirus0)
     ktr_eclipse     <- exp(lktr_eclipse)
-    delta <- exp(ldelta)
+    kdeath_infected <- exp(lkdeath_infected)
     k_production_virus   <- exp(lk_production_virus)
     kel_virus     <- exp(lkel_virus)
     R0    <- exp(lreproduction_basic)
@@ -189,7 +189,7 @@ Dodds_2021_covid19_viralkinetic <- function() {
     #        = 2.21e-5 mL/#/day
     # which matches the beta value reported in Section 2.1.
     # =========================================================================
-    beta <- R0 * delta * kel_virus / (T0 * (k_production_virus - R0 * delta))
+    beta <- R0 * kdeath_infected * kel_virus / (T0 * (k_production_virus - R0 * kdeath_infected))
 
     # =========================================================================
     # 3. Heaviside step function for the intervention onset (Dodds 2021
@@ -203,7 +203,7 @@ Dodds_2021_covid19_viralkinetic <- function() {
     beta_eff  <- beta  * (1 - imax_beta  * step_active)
     k_eff     <- ktr_eclipse     * (1 - imax_ktr_eclipse     * step_active)
     rho_eff   <- k_production_virus   * (1 - imax_rho   * step_active)
-    delta_eff <- delta * (1 + smax_delta * step_active)
+    delta_eff <- kdeath_infected * (1 + smax_delta * step_active)
     c_eff     <- kel_virus     * (1 + smax_kel_virus     * step_active)
 
     # =========================================================================

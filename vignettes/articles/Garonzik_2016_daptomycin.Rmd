@@ -94,7 +94,7 @@ Table 2.
 | Log10 FR_I               | `fri_log10`      | -3.65    | log10 (fraction of CFU0) | Table 2 |
 | Log10 FR_r               | `frr_log10`      | -5.67    | log10 (fraction of CFU0) | Table 2 |
 | MTT_lag                  | `lmtt_lag`       | 75.5     | h            | Table 2 |
-| beta (FIXED)             | `beta_lag`       | 10.0     | (unitless)   | Table 2 |
+| beta (FIXED)             | `pow_lag`       | 10.0     | (unitless)   | Table 2 |
 | MTT_K12                  | `lmtt_k12`       | 20.2     | h            | Table 2 |
 | Log10 IC50_K12           | `ic50_k12_log10` | 7.81     | log10 CFU/mL | Table 2 |
 | Imax_K12 (FIXED)         | `imax_k12`       | 0.99     | (unitless)   | Table 2 |

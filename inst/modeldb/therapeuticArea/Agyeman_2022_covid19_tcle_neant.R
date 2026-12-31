@@ -31,7 +31,7 @@ Agyeman_2022_covid19_tcle_neant <- function() {
   vignette <- "Agyeman_2022_covid19_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse")
-  paper_specific_parameters <- c("leclipse0", "ltarget0", "lvirus0", "lk_production_virus", "tinc")
+  paper_specific_parameters <- c("leclipse0", "lk_production_virus", "tinc")
 
   units <- list(
     time = "day",
@@ -91,9 +91,9 @@ Agyeman_2022_covid19_tcle_neant <- function() {
   )
 
   ini({
-    lbeta <- log(9.79e-5)
+    lkinfect <- log(9.79e-5)
     label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S3, TCLE column: beta = 9.79 x 10^-5 (RSE 7.8%)
-    ldelta <- log(0.81)
+    lkdeath_infected <- log(0.81)
     label("Death rate of productively infected cells delta (1/day)") # Table S3, TCLE column: delta = 0.81 1/day (RSE 12.4%)
     lk_production_virus <- log(2.84e3)
     label("Viral production rate rho (copies/cell/day)") # Table S3, TCLE column: rho = 2.84 x 10^3 copies/ml.day^-1 (RSE 3.5%)
@@ -113,8 +113,8 @@ Agyeman_2022_covid19_tcle_neant <- function() {
 
     # Section 2.3: log-normal IIV on every estimated parameter; variances not
     # reported in the paper or Supporting Information, so held at zero.
-    etalbeta ~ fixed(0)
-    etaldelta ~ fixed(0)
+    etalkinfect ~ fixed(0)
+    etalkdeath_infected ~ fixed(0)
     etalk_production_virus ~ fixed(0)
     etalkel_virus ~ fixed(0)
     etalktr_eclipse ~ fixed(0)
@@ -126,8 +126,8 @@ Agyeman_2022_covid19_tcle_neant <- function() {
   })
 
   model({
-    beta <- exp(lbeta + etalbeta)
-    delta <- exp(ldelta + etaldelta)
+    kinfect <- exp(lkinfect + etalkinfect)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kel_virus <- exp(lkel_virus + etalkel_virus)
     ktr_eclipse <- exp(lktr_eclipse + etalktr_eclipse)
@@ -138,10 +138,10 @@ Agyeman_2022_covid19_tcle_neant <- function() {
     # Equation 4. The printed dI1/dt carries a leading minus on beta*T*V; the
     # infection flux is a gain for I1 (Figure 1D, and Equation 7 reproduces the
     # tabulated R0 only with this sign).
-    d/dt(target) <- -beta * target * virus
-    d/dt(eclipse) <- beta * target * virus - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
-    d/dt(virus) <- k_production_virus * infected - kel_virus * virus - beta * target * virus
+    d/dt(target) <- -kinfect * target * virus
+    d/dt(eclipse) <- kinfect * target * virus - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
+    d/dt(virus) <- k_production_virus * infected - kel_virus * virus - kinfect * target * virus
     target(0) <- T0
     eclipse(0) <- I10
     infected(0) <- 0

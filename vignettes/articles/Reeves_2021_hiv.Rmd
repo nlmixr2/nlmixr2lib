@@ -83,18 +83,18 @@ The per-parameter provenance is recorded inline in
 | `ltdet` ($t_{\text{det}}$) | `log(10.52)` day | Table S2 (`tdet_pop = 10.52`, RSE 5.69%) |
 | `lalphaS` ($\alpha_S$) | `log(42.7)` cells/uL/day | Table S2 (`alphaS_pop = 42.7`, RSE 49.78%; no IIV in Model 2h) |
 | `ldeltaS` ($\delta_S$) | `log(0.001)` 1/day | Table S2 (`deltaS_pop = 0.001`, RSE 28.17%) |
-| `lbeta` ($\beta$) | `-4.31 * log(10)` (`4.898e-5` uL/virion/day) | Table S2 (`log10(beta)_pop = -4.31`, RSE 2.95%) |
+| `lkinfect` ($\beta$) | `-4.31 * log(10)` (`4.898e-5` uL/virion/day) | Table S2 (`log10(beta)_pop = -4.31`, RSE 2.95%) |
 | `lk_production_virus` ($\pi$, coded as `k_production_virus`) | `1.33 * log(10)` (`21.38` virions/cell/day) | Table S2 (`log10(pi)_pop = 1.33`, RSE 16.51%) |
-| `lkappa` ($\kappa$) | `log(0.42)` `(cells/uL)^-h/day` | Table S2 (`kappa_pop = 0.42`, RSE 39.14%) |
+| `lkdeath_infected` ($\kappa$) | `log(0.42)` `(cells/uL)^-h/day` | Table S2 (`kappa_pop = 0.42`, RSE 39.14%) |
 | `lkilling_exponent` ($h$) | `log(0.15)` unitless | Table S2 (`h_pop = 0.15`, RSE 17.73%) |
 | `lkel_virus` ($\gamma$) | `fixed(log(23))` 1/day | Methods Section 4.2 & Table S3 caption (Ramratnam et al. 1999) |
 | `lV0` ($V_0$) | `fixed(log(0.01))` copies/mL | Methods Section 4.2 & Table S3 caption (`V(-tdet) = 0.01 copies/mL`) |
 | `etaltdet` | `0.2704` (`0.52^2`) | Table S2 (`omega_tdet = 0.52`, RSE 11.46%) |
 | `etalkilling_exponent` | `0.0484` (`0.22^2`) | Table S2 (`omega_h = 0.22`, RSE 41.45%) |
 | `etaldeltaS` | `2.0164` (`1.42^2`) | Table S2 (`omega_deltaS = 1.42`, RSE 16.48%) |
-| `etalbeta` | `1.972836` (`(0.61 * log(10))^2`) | Table S2 (`omega_log10beta = 0.61`, RSE 12.16%) |
+| `etalkinfect` | `1.972836` (`(0.61 * log(10))^2`) | Table S2 (`omega_log10beta = 0.61`, RSE 12.16%) |
 | `etalk_production_virus` | `1.325475` (`(0.50 * log(10))^2`) | Table S2 (`omega_log10pi = 0.50`, RSE 16.43%) |
-| `etalkappa` | `0.2500` (`0.50^2`) | Table S2 (`omega_deltaI = 0.50`, RSE 40.67%; Model 2h `sigma_kappa` in Table S1) |
+| `etalkdeath_infected` | `0.2500` (`0.50^2`) | Table S2 (`omega_deltaI = 0.50`, RSE 40.67%; Model 2h `sigma_kappa` in Table S1) |
 | 4x4 block correlations | Higham nearest-PD repair of `(0.67, 0.51, 0.60, -0.21, 0.58, 0.47)` | Table S2 (max shift `0.00179`, exact 2-decimal round-trip) |
 | `addSd` ($\sigma_V$) | `0.45` log10 copies/mL | Table S2 (`sigma_V = 0.45`, RSE 3.25%) |
 
@@ -223,7 +223,7 @@ bind_rows(s_low, s_high) |>
 ## Random-effects covariance block verification
 
 Supplementary Table S2 reports the four-parameter correlated random-effects
-block (`deltaS`, `log10(beta)`, `log10(pi)`, `kappa`) to two decimal places.
+block (`deltaS`, `log10(beta)`, `log10(pi)`, `kdeath_infected`) to two decimal places.
 When assembled directly from the rounded correlations, the smallest eigenvalue
 is `-0.00368`, so Cholesky decomposition fails. The packaged block uses the
 nearest positive-definite correlation matrix (Higham projection), shifting no
@@ -232,7 +232,7 @@ interval) and rounding back to every published two-decimal correlation:
 
 ```{r omega-check}
 om <- mod$omega
-blk_names <- c("etaldeltaS", "etalbeta", "etalk_production_virus", "etalkappa")
+blk_names <- c("etaldeltaS", "etalkinfect", "etalk_production_virus", "etalkdeath_infected")
 om_blk <- om[blk_names, blk_names]
 eig_vals <- eigen(om_blk, symmetric = TRUE)$values
 cor_blk <- cov2cor(om_blk)
@@ -270,7 +270,7 @@ the three-compartment dynamics in Supplementary Figure 2a.
 
 ```{r s3-load}
 s3 <- tibble::tribble(
-  ~participant, ~tdet, ~deltaS, ~log10beta, ~log10pi, ~kappa, ~h,
+  ~participant, ~tdet, ~deltaS, ~log10beta, ~log10pi, ~kdeath_infected, ~h,
   10066L,  9.62324, 0.00015132, -4.65193, 0.909672, 0.277224, 0.123357,
   10203L,  8.54516, 0.00204632, -3.26718, 0.817297, 0.527654, 0.127292,
   10220L,  6.65122, 0.00313841, -3.08099, 0.620871, 0.401491, 0.114859,
@@ -326,9 +326,9 @@ indiv_params <- s3 |>
     id = id,
     etaltdet = log(tdet) - th[["ltdet"]],
     etaldeltaS = log(deltaS) - th[["ldeltaS"]],
-    etalbeta = log10beta * log(10) - th[["lbeta"]],
+    etalkinfect = log10beta * log(10) - th[["lkinfect"]],
     etalk_production_virus = log10pi * log(10) - th[["lk_production_virus"]],
-    etalkappa = log(kappa) - th[["lkappa"]],
+    etalkdeath_infected = log(kdeath_infected) - th[["lkdeath_infected"]],
     etalkilling_exponent = log(h) - th[["lkilling_exponent"]]
   )
 
@@ -566,7 +566,7 @@ ggplot() +
 Comparing the Table S2 population parameters against the 46 Table S3 individual
 EBEs confirms positive shrinkage on every random effect and verifies that Table
 S2's `omega_deltaI = 0.50` and `corr(deltaS, deltaI) = 0.60` correspond to
-Model 2h's `kappa`:
+Model 2h's `kdeath_infected`:
 
 ```{r ebe-summary}
 ebe_tab <- tibble::tibble(
@@ -577,7 +577,7 @@ ebe_tab <- tibble::tibble(
     exp(mean(log(s3$deltaS))),
     mean(s3$log10beta),
     mean(s3$log10pi),
-    exp(mean(log(s3$kappa))),
+    exp(mean(log(s3$kdeath_infected))),
     exp(mean(log(s3$h)))
   ),
   Pop_omega = c(0.52, 1.42, 0.61, 0.50, 0.50, 0.22),
@@ -586,7 +586,7 @@ ebe_tab <- tibble::tibble(
     sd(log(s3$deltaS)),
     sd(s3$log10beta),
     sd(s3$log10pi),
-    sd(log(s3$kappa)),
+    sd(log(s3$kdeath_infected)),
     sd(log(s3$h))
   )
 )
@@ -617,7 +617,7 @@ stopifnot(all(ebe_tab$EBE_sd < ebe_tab$Pop_omega))
   Section 4.2 models $\log_{10}\beta_i = \theta_\beta + \eta_{\beta,i}$ and
   $\log_{10}\pi_i = \theta_\pi + \eta_{\pi,i}$ as normal on the base-10 log
   scale. The packaged model encodes the mathematically identical distribution
-  on the natural-log scale (`lbeta = -4.31 * log(10)`, `lrho = 1.33 * log(10)`,
+  on the natural-log scale (`lkinfect = -4.31 * log(10)`, `lrho = 1.33 * log(10)`,
   with SDs multiplied by `log(10)` and correlations unchanged) and names $\pi$
   as `k_production_virus` to avoid shadowing the mathematical constant `pi` in R and C.
 * **Table S2 notation typo (`omega_deltaI` / `corr(deltaS, deltaI)`).**
@@ -625,7 +625,7 @@ stopifnot(all(ebe_tab$EBE_sd < ebe_tab$Pop_omega))
   `corr(deltaS, deltaI) = 0.60`, a notation carryover from Model 1 (which had
   linear death rate $\delta_I$) in place of Model 2h's $\kappa$. Supplementary
   Table S1 row 2h (`sigma_kappa` and `Omega(deltaS, kappa)`) and the Table S3
-  EBEs confirm both entries belong to `kappa`.
+  EBEs confirm both entries belong to `kdeath_infected`.
 * **Positive-definiteness repair of the 4x4 correlation block.** Rounded to two
   decimal places in Table S2, the six printed correlations yield a mildly
   indefinite matrix (smallest eigenvalue `-0.00368`). The packaged `ini()`

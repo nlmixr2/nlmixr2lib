@@ -158,7 +158,7 @@ Lu_2022_patritumab <- function() {
     lkrel    <- log(0.030 * 24);   label("First-order DXd release-rate constant Krel from intact ADC; converted from 0.030 1/h (1/day)")  # Lu 2022 Table 3: Krel = 0.030 1/h
     lcl_dxd   <- log(5.713 * 24);   label("Linear clearance of unconjugated DXd CLDXd; converted from 5.713 L/h (L/day)")                  # Lu 2022 Table 3: CLDXd = 5.713 L/h
     lf_pir_late   <- log(0.648);        label("Factor 1 multiplier on PIR for cycles >= 2 (unitless)")                                          # Lu 2022 Table 3: theta = 0.648
-    lbeta    <- log(0.180 * 24);   label("Exponential decline rate constant beta of factor 2 within each dosing cycle; converted from 0.180 1/h (1/day)") # Lu 2022 Table 3: beta = 0.180 1/h
+    lkdecay_pir    <- log(0.180 * 24);   label("Exponential decline rate constant beta of factor 2 within each dosing cycle; converted from 0.180 1/h (1/day)") # Lu 2022 Table 3: beta = 0.180 1/h
 
     # Covariate effects on unconjugated DXd (Lu 2022 Table 3).
     cov_wt_krel         <- -0.467;  label("Power exponent of WT on Krel (unitless)")                                                                          # Lu 2022 Table 3: Weight-Krel = -0.467
@@ -226,7 +226,7 @@ Lu_2022_patritumab <- function() {
       (1 + cov_hepmild_cl_dxd * HEPIMP_MILD) *
       (1 + cov_hepmod_cl_dxd  * HEPIMP_MOD_OR_MISSING)
     theta_factor1 <- exp(lf_pir_late)
-    beta_pir      <- exp(lbeta)
+    beta_pir      <- exp(lkdecay_pir)
 
     # Apparent volume of distribution for unconjugated DXd. Lu 2022
     # Figure 1 caption identifies VDXd as a model parameter but neither

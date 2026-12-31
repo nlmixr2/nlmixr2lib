@@ -37,5 +37,13 @@ former_names:
   now: kout_pdl1
   models: 2
   step: grandfathered-list
+- name: alpha_sec
+  now: kout_provision
+  models: 2
+  step: greek-letters
+- name: lalpha
+  now: lkout_provision
+  models: 3
+  step: greek-letters
 gloss: canonical indirect-response elimination rate
 section: Paper-named mechanistic parameters

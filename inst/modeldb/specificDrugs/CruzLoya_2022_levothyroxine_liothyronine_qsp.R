@@ -43,7 +43,6 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     "k_f4",
     "bmi_m_ref",
     "bmi_f_ref",
-    "cov_male_k_t3_fast_elim",
     "vb_a",
     "vb_n",
     "dial_t4_sec",
@@ -70,14 +69,13 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     "t3_bind_c",
     "t3_bind_d",
     "k_t3_absorb",
-    "phi_circ",
+    "phase_circadian_tsh",
     "k_deg_tsh_hypo",
     "k50_tsh",
     "t4p_eu",
     "t3p_eu",
     "k_deg_t3_brain",
     "k_lag_hypo",
-    "km_lag_brain_t3",
     "k_t4_dissolve",
     "k_t4_excrete",
     "k_t3_dissolve",
@@ -379,7 +377,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     dial_t3_exc    <- fixed(0.88)       ; label("Gut T3 fecal excretion dial multiplier (unitless)")                     # thyrosim_odes.jl p[60] = dial[4] = 0.88
 
     # Inherited THYROSIM T4 distribution, protein binding, and conversion constants (thyrosim_odes.jl p[2:18])
-    tau_delay      <- fixed(8)          ; label("Total TSH-to-thyroidal-secretion delay time constant tau (h)")          # thyrosim_odes.jl p[2] = 8; kdelay = 5/8
+    tdelay_tsh_secretion      <- fixed(8)          ; label("Total TSH-to-thyroidal-secretion delay time constant tau (h)")          # thyrosim_odes.jl p[2] = 8; kdelay = 5/8
     k_t4_fast_pl   <- fixed(0.868)      ; label("Fast-tissue to plasma T4 transfer rate k12 (1/h)")                      # thyrosim_odes.jl p[3]
     k_t4_slow_pl   <- fixed(0.108)      ; label("Slow-tissue to plasma T4 transfer rate k13 (1/h)")                      # thyrosim_odes.jl p[4]
     k_t4_pl_slow   <- fixed(584)        ; label("Plasma free T4 to slow-tissue transfer rate k31free (1/h)")             # thyrosim_odes.jl p[5]
@@ -409,7 +407,7 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     k_t3_absorb    <- fixed(0.88)       ; label("Gut-to-plasma oral T3 absorption rate k3absorb (1/h)")                  # thyrosim_odes.jl p[28]
 
     # Inherited THYROSIM TSH degradation, brain T3, and oral dissolution/excretion constants (thyrosim_odes.jl p[33:46])
-    phi_circ       <- fixed(-3.71)      ; label("Circadian TSH secretion phase shift phi in radians (unitless)")                         # thyrosim_odes.jl p[33]
+    phase_circadian_tsh       <- fixed(-3.71)      ; label("Circadian TSH secretion phase shift phi in radians (unitless)")                         # thyrosim_odes.jl p[33]
     k_deg_tsh_hypo <- fixed(0.53)       ; label("Basal hypothyroid TSH degradation rate kdegTSH-HYPO (1/h)")             # thyrosim_odes.jl p[34]
     k50_tsh        <- fixed(23)         ; label("Half-saturation constant for TSH saturable degradation K50TSH (mU)")    # thyrosim_odes.jl p[36]
     t4p_eu         <- fixed(0.29)       ; label("Reference euthyroid plasma T4 scaling factor T4P-EU (unitless)")        # thyrosim_odes.jl p[38]
@@ -505,13 +503,13 @@ CruzLoya_2022_levothyroxine_liothyronine_qsp <- function() {
     t3b_pos     <- max(t3_brain, 0)
 
     f_circ    <- t3b_lag_pos^hill_circ / (t3b_lag_pos^hill_circ + k_circ^hill_circ)
-    sr_tsh    <- (ksyn_tsh_max + amp_circadian_tsh * f_circ * sin(pi / 12 * time - phi_circ)) *
+    sr_tsh    <- (ksyn_tsh_max + amp_circadian_tsh * f_circ * sin(pi / 12 * time - phase_circadian_tsh)) *
       (k_sr_tsh^hill_sr_tsh / (k_sr_tsh^hill_sr_tsh + t3b_lag_pos^hill_sr_tsh))
     f_deg_tsh <- k_deg_tsh_hypo + vmax_tsh / (k50_tsh + q7)
     f_lag     <- k_lag_hypo + 2 * t3b_pos^11 / (km_lag_brain_t3^11 + t3b_pos^11)
     f4_brain  <- k3_brain * (1 + 5 * k_f4^hill_f4 / (k_f4^hill_f4 + t3b_pos^hill_f4))
     nl_d1_fast <- vmax_d1_fast / (km_d1_fast + q2)
-    k_delay    <- 5 / tau_delay
+    k_delay    <- 5 / tdelay_tsh_secretion
 
     # ===================================================================
     # 3. 19-ODE p-THYROSIM system (thyrosim_odes.jl lines 493-513)

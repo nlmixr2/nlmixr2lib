@@ -89,13 +89,13 @@ trace_tbl <- tibble::tribble(
   ~`Paper symbol`, ~`Model name`, ~`Theta1 (elimination)`, ~`Theta2 (recovery)`, ~`Units`, ~`Source location`,
   "r", "r_growth", "5.1e-3", "5.1e-3", "1/min", "Eq 10, Table 2, Table 3",
   "r_tilde", "r_nutrient", "8.9e-3", "8.9e-3", "1/(OD*min)", "Eq 10, Table 2, Table 3",
-  "phi", "phi_rod", "7.8e-6", "7.8e-6", "1/min", "Eq 10, Table 2, Table 3",
-  "alpha", "alpha_abx", "1.4e-8", "5.5e-6", "1/min", "Table 2, Table 3 (LHS-selected)",
+  "phi", "kdeath_bact_rod", "7.8e-6", "7.8e-6", "1/min", "Eq 10, Table 2, Table 3",
+  "alpha", "kdeg_meropenem", "1.4e-8", "5.5e-6", "1/min", "Table 2, Table 3 (LHS-selected)",
   "gamma", "kmax_transition", "5.4e-3", "5.4e-3", "1/min", "Table 2, Table 3",
-  "delta", "delta_rev", "1.8e-3", "1.8e-3", "1/min", "Table 2, Table 3",
-  "psi", "psi_sph", "1.2e-5", "1.2e-5", "1/min", "Table 2, Table 3",
-  "rho", "rho_kill", "1.7e-3", "1.7e-3", "1/min", "Table 2, Table 3",
-  "rho_tilde", "rho_bind", "2.9e-3", "8.2e-3", "ug/(mL*OD*min)", "Table 2, Table 3 (LHS-selected)",
+  "delta", "k_bact_spherical_bact_rod", "1.8e-3", "1.8e-3", "1/min", "Table 2, Table 3",
+  "psi", "kdeath_bact_spherical", "1.2e-5", "1.2e-5", "1/min", "Table 2, Table 3",
+  "rho", "kkill_max_meropenem", "1.7e-3", "1.7e-3", "1/min", "Table 2, Table 3",
+  "rho_tilde", "vmax_binding_meropenem", "2.9e-3", "8.2e-3", "ug/(mL*OD*min)", "Table 2, Table 3 (LHS-selected)",
   "T50", "ec50_transition", "0.47", "0.47", "ug/mL", "Table 3, Eqs 2-3, Methods prose*",
   "A50", "a50", "0.13", "0.13", "ug/mL", "Table 3, Eqs 2, 4, Methods prose*",
   "H0 (A0 = 2 ug/mL)", "bact_rod0", "0.23", "0.22", "OD", "Table 4 (0.17 at A0 = 0 in Eq 10)",
@@ -205,7 +205,7 @@ s_cons <- solve_arm(
   mod_elim,
   a0 = 2,
   times = seq(0, 2000, by = 100),
-  params = c(n0 = 0, phi_rod = 0, psi_sph = 0, rho_kill = 0, bact_rod0 = 0.23)
+  params = c(n0 = 0, kdeath_bact_rod = 0, kdeath_bact_spherical = 0, kkill_max_meropenem = 0, bact_rod0 = 0.23)
 )
 cons_err <- max(abs((s_cons$bact_rod + s_cons$bact_spherical) - 0.23))
 stopifnot(cons_err < 1e-9)
@@ -481,18 +481,18 @@ ggplot(fig9_df, aes(x = time, y = prop, color = set, linetype = set)) +
 
 Using `Theta2` at `A0 = 2 ug/mL` and `10 ug/mL`, Spalding et al. (2018)
 explored three therapeutic strategies: (a-b) inhibiting the rod-to-spherical
-transition (`kmax_transition`), (c-d) inhibiting reversion (`delta_rev`), and (e-f)
-accelerating spherical-cell lysis (`psi_sph`, representing co-administration of
+transition (`kmax_transition`), (c-d) inhibiting reversion (`k_bact_spherical_bact_rod`), and (e-f)
+accelerating spherical-cell lysis (`kdeath_bact_spherical`, representing co-administration of
 antimicrobial peptides that permeabilise exposed spherical cytoplasmic
-membranes). Increasing `psi_sph` to `0.01 /min` rapidly eradicates the
+membranes). Increasing `kdeath_bact_spherical` to `0.01 /min` rapidly eradicates the
 population even at `2 ug/mL` meropenem.
 
 ```{r figure-10, fig.height = 7.0}
 t_fig10 <- seq(0, 10000, by = 50)
 sweep_specs <- list(
   list(param = "kmax_transition", panel_label = "Varying gamma (rod -> spherical)", vals = c(5.4e-3, 1e-3, 1e-4, 1e-5)),
-  list(param = "delta_rev", panel_label = "Varying delta (spherical -> rod)", vals = c(1.8e-3, 1e-3, 1e-4, 1e-5)),
-  list(param = "psi_sph", panel_label = "Varying psi (spherical lysis)", vals = c(1.2e-5, 1e-4, 1e-3, 1e-2))
+  list(param = "k_bact_spherical_bact_rod", panel_label = "Varying delta (spherical -> rod)", vals = c(1.8e-3, 1e-3, 1e-4, 1e-5)),
+  list(param = "kdeath_bact_spherical", panel_label = "Varying psi (spherical lysis)", vals = c(1.2e-5, 1e-4, 1e-3, 1e-2))
 )
 
 fig10_df <- dplyr::bind_rows(lapply(sweep_specs, function(sp) {
@@ -511,7 +511,7 @@ fig10_df <- dplyr::bind_rows(lapply(sweep_specs, function(sp) {
 }))
 
 # Verify the key therapeutic prediction of Fig 10(e): psi_sph = 0.01 /min drives OD < 1e-3 by 4000 min at 2 ug/mL
-s10_amp <- solve_arm(mod_recov, a0 = 2, times = c(0, 4000), params = c(bact_rod0 = 0.24, psi_sph = 0.01))
+s10_amp <- solve_arm(mod_recov, a0 = 2, times = c(0, 4000), params = c(bact_rod0 = 0.24, kdeath_bact_spherical = 0.01))
 stopifnot(s10_amp$od[s10_amp$time == 4000] < 1e-3)
 
 ggplot(fig10_df, aes(x = time, y = od, color = val_rank, linetype = val_rank)) +

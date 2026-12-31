@@ -92,7 +92,7 @@ table below collects the complete parameter and equation provenance.
 | `lkdeg_medium_vector` ($k_{\text{de}}$) | `log(0.112)` | 1/h | Table I (p. 206); Results p. 201 (Fig. 2, $t_{1/2} = 6.2\text{ h}$) |
 | `lk_binding_vector` ($K_{\text{b}}$) | `log(3.38e-8)` | cm^3/(cell*h) | Table I (p. 206); Results p. 201 (Fig. 2, $X_{\text{avg}} = 1.19\times 10^6\text{ cells/cm}^3$) |
 | `lkdeg_intracellular_vector` ($k_{\text{di}}$) | `log(0.0012)` | 1/h | Table I (p. 206); Results p. 202 (Fig. 3, $t_{1/2} \approx 600\text{ h}$) |
-| `ltau_traff` ($\tau$) | `log(11.2)` | h | Table I (p. 206); Results p. 202 (Fig. 4) |
+| `ltlag_traff` ($\tau$) | `log(11.2)` | h | Table I (p. 206); Results p. 202 (Fig. 4) |
 | `lk_nuclear_import` ($k_{\text{n}}$, fixed) | `fixed(log(0.067))` | 1/h | Table I (p. 206); Eq. 23 (p. 202), $\ln(2)/(t_{\text{d}}/2)$ with $t_{\text{d}} = 20.8\text{ h}$ |
 | `lkgrow` ($\mu$, fixed) | `fixed(log(0.033))` | 1/h | Table I (p. 206), $\ln(2)/t_{\text{d}}$ with $t_{\text{d}} = 20.8\text{ h}$ |
 | `ldiam_v` ($d_{\text{v}}$, fixed) | `fixed(log(1.15e-5))` | cm | Results p. 201 (TEM mean diameter 115 nm) |
@@ -350,7 +350,7 @@ stopifnot(
 
 ggplot(sim_fig4, aes(time, rel_transduced)) +
   geom_line(linewidth = 0.9) +
-  geom_vline(xintercept = exp(ui$theta[["ltau_traff"]]), linetype = "dashed", colour = "grey40") +
+  geom_vline(xintercept = exp(ui$theta[["ltlag_traff"]]), linetype = "dashed", colour = "grey40") +
   coord_cartesian(xlim = c(0, 100), ylim = c(0, 1.05)) +
   labs(
     x = "Time (h)",
@@ -556,7 +556,7 @@ param_map <- c(
   kdeg_medium_vector = "lkdeg_medium_vector",
   Kb = "lk_binding_vector",
   kdeg_intracellular_vector = "lkdeg_intracellular_vector",
-  tau = "ltau_traff",
+  tau = "ltlag_traff",
   k_nuclear_import = "lk_nuclear_import"
 )
 
@@ -649,7 +649,7 @@ fig8_ref |>
   positivity threshold $1/e \approx 0.368$ of the literal linear DDE
   $\dot{y} = -k_{\text{n}} y(t - \tau)$, so an unclamped DDE drives
   $C_{\text{c}}$ negative and overshoots Figure 4 to 1.09. Gating nuclear import
-  on $t \ge \tau$ (`kn_eff <- ifelse(t >= tau_traff, kn, 0)`) preserves strict
+  on $t \ge \tau$ (`kn_eff <- ifelse(t >= tlag_traff, kn, 0)`) preserves strict
   non-negativity, reproduces Figure 4's sharp onset at 11.2 h, and reproduces
   all 10 sensitivity bars of Figure 8 to within 0.08 -- including the
   diagnostic shift of $k_{\text{de}}$ sensitivity from $-0.60$ at

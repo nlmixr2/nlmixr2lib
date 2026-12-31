@@ -127,7 +127,7 @@ Abbiati_2021_avadomide_dlbcl <- function() {
     # Neutrophil life-cycle model (Eqs. 1-8) -- Table I, DLBCL column
     # -----------------------------------------------------------------------
     lpow_feedback <- log(0.01); label("Exponent of the proliferation feedback on transit-2 level (unitless)") # Table I, gamma = 0.01 (DLBCL, regressed)
-    lbeta <- fixed(log(20)); label("Exponent of the marrow-egress feedback on circulating ANC (unitless)") # Table I, beta = 20 (type A)
+    lpow_feedback_egress <- fixed(log(20)); label("Exponent of the marrow-egress feedback on circulating ANC (unitless)") # Table I, beta = 20 (type A)
     # Baseline ANC is patient-specific: Table I prints 4.5E9 cell/L as an
     # example typical value and the virtual patients draw it from the
     # clinical distribution (Figure 4b). Carried here in 10^9 cells/L.
@@ -152,7 +152,7 @@ Abbiati_2021_avadomide_dlbcl <- function() {
     ec50 <- exp(lec50)
     hill <- exp(lhill)
     pow_feedback <- exp(lpow_feedback)
-    beta <- exp(lbeta)
+    pow_feedback_egress <- exp(lpow_feedback_egress)
     circ0 <- exp(lcirc0)
     thalf_circ <- exp(lthalf_circ)
     kd_mat <- exp(lkd_mat)
@@ -203,7 +203,7 @@ Abbiati_2021_avadomide_dlbcl <- function() {
     # and the reservoir is emptied to ~1e-14. The default liblsoda solver can
     # then fail for patients with a high baseline ANC; solve with a stiff BDF
     # solver, e.g. rxSolve(..., method = "cvode", atol = 1e-10, rtol = 1e-10).
-    fb_egress <- (circ0 / circ)^beta # Eq. 8, feedback egress
+    fb_egress <- (circ0 / circ)^pow_feedback_egress # Eq. 8, feedback egress
     flux_mat <- vmax * eff_mat * transit2 / (km + transit2)
 
     d/dt(prol) <- kprol * fb_prol * prol - ktr1 * prol

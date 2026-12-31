@@ -314,9 +314,9 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     label("Erlotinib oral bioavailability (fraction)") # Supplement s03 F_erl = .6; Table 2 footnote bioavailability = 60%
 
     # ---- Tumor growth (Table 3; Equation 2)
-    lalpha <- log(0.00304)
+    lkgrow_gompertz <- log(0.00304)
     label("Gompertz growth rate at baseline volume alpha (1/day)") # Table 3 alpha = 0.00304 day-1 (RSE 2.72%)
-    lbeta <- log(0.0398)
+    lkdecay_growth <- log(0.0398)
     label("Gompertz growth deceleration beta (1/day)") # Table 3 beta = 0.0398 day-1 (RSE 1.37%)
     ltlag_vascular_normalization <- log(0.254)
     label("Delay between bevacizumab administration and vascular normalisation tau (day)") # Table 3 tau = 0.254 day (RSE 0.723%)
@@ -380,8 +380,8 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     # ---- IIV (Table 3 'IIV' column = SD of the random effect; variance = SD^2).
     # Log-normal for every parameter except p, which is logit-normal. No
     # correlations were estimated.
-    etalalpha ~ 1.22^2 # Table 3 IIV alpha 1.22 (SD of the random effect)
-    etalbeta ~ 0.62^2 # Table 3 IIV beta 0.62 (SD of the random effect)
+    etalkgrow_gompertz ~ 1.22^2 # Table 3 IIV alpha 1.22 (SD of the random effect)
+    etalkdecay_growth ~ 0.62^2 # Table 3 IIV beta 0.62 (SD of the random effect)
     etaltlag_vascular_normalization ~ 0.304^2 # Table 3 IIV tau 0.304 (SD of the random effect)
     etaldamage_transit ~ 3.41^2 # Table 3 IIV kk 3.41 (SD of the random effect)
     etalw_cisplatin_rel ~ 3.59^2 # Table 3 IIV w cisplatin rel 3.59 (SD of the random effect)
@@ -455,8 +455,8 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     fdepot_erlotinib <- exp(lfdepot_erlotinib)
 
     # 2. Individual pharmacodynamic parameters
-    alpha <- exp(lalpha + etalalpha)
-    beta <- exp(lbeta + etalbeta)
+    kgrow_gompertz <- exp(lkgrow_gompertz + etalkgrow_gompertz)
+    kdecay_growth <- exp(lkdecay_growth + etalkdecay_growth)
     tlag_vascular_normalization <- exp(ltlag_vascular_normalization + etaltlag_vascular_normalization)
     damage_transit <- exp(ldamage_transit + etaldamage_transit)
     w_cisplatin_rel <- exp(lw_cisplatin_rel + etalw_cisplatin_rel)
@@ -554,7 +554,7 @@ Schneider_2025_bevacizumab_nsclc_tgi <- function() {
     v_pos <- max(0, cycling_cells)
     inj_pos <- max(0, injured_cells)
     if (cycling_cells > 0) {
-      dv <- (alpha - beta * log(cycling_cells / v0)) * cycling_cells - q_gamma * cycling_cells - q_rho * cycling_cells + kinj * inj_pos * frepair
+      dv <- (kgrow_gompertz - kdecay_growth * log(cycling_cells / v0)) * cycling_cells - q_gamma * cycling_cells - q_rho * cycling_cells + kinj * inj_pos * frepair
     } else {
       dv <- kinj * inj_pos * frepair
     }

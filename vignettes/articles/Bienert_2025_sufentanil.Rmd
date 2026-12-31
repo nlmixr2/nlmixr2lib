@@ -78,7 +78,7 @@ str(pop[c("species", "n_subjects", "age_range", "age_median", "weight_median", "
 | IIV correlations | 21 posterior-mean rho | Deposited `deliv/tables/torsten/3b/parameters-table.csv` |
 | Omega = diag(omega) rho diag(omega) | | Statistical Methods |
 | `expSd` | 0.31 | Table 1, sigma mean |
-| `nu` | 3.81 | Table 1, nu mean |
+| `dof_resid` | 3.81 | Table 1, nu mean |
 | Student-t residual on log(C) | | Statistical Methods |
 
 # Replicating Figure S10: dosing to an epidural steady state
@@ -341,9 +341,9 @@ built to describe.
   0.135 1/h. The model uses the printed 0.14.
 - **Residual error.** The paper fits `log(Cobs)` with a Student-t error of scale
   sigma and nu degrees of freedom. This is encoded as `lnorm(expSd) + dt(nu)`;
-  rxode2 uses the same scale parameterisation as Stan. `nu` is the paper's name
+  rxode2 uses the same scale parameterisation as Stan. `dof_resid` is the paper's name
   for the degrees of freedom. No canonical name exists for a t-distribution
-  degrees-of-freedom parameter, so `checkModelConventions()` warns that `nu` is
+  degrees-of-freedom parameter, so `checkModelConventions()` warns that `dof_resid` is
   not one of `propSd` / `addSd` / `expSd`; the warning is expected.
 - **Epidural distribution compartment.** The paper's A4 exchanges only with the
   epidural absorption compartment, never with plasma, a role no registered

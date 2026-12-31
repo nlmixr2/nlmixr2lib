@@ -40,7 +40,7 @@ Both use the shifted logistic function of Supplementary Table 1,
   TTP(t) = t_base + (t_max - t_base) / (1 + exp(-alpha (t - t_shift))),
 
 with time on treatment `t` in weeks and TTP in days. In the library the
-parameters are `rbase` (t_base), `ttp_max` (t_max), `alpha` and `ttp_t50`
+parameters are `rbase` (t_base), `ttp_max` (t_max), `krise_ttp` and `ttp_t50`
 (t_shift, the time to half of the rise). TTP values above the 44-day
 culture limit were treated as right-censored with the M3 method, so
 `t_max` (152-162 days) is a modelling artefact and the useful output is
@@ -99,11 +99,11 @@ ini_rpt <- rxode2::rxode(mod_rpt)$iniDf
 est <- function(ini, nm) ini$est[ini$name == nm]
 
 # Closed form of the shifted logistic and of its first crossing of 44 days.
-ttp_closed <- function(t, rbase, ttp_max, alpha, ttp_t50) {
-  rbase + (ttp_max - rbase) / (1 + exp(-alpha * (t - ttp_t50)))
+ttp_closed <- function(t, rbase, ttp_max, krise_ttp, ttp_t50) {
+  rbase + (ttp_max - rbase) / (1 + exp(-krise_ttp * (t - ttp_t50)))
 }
-tcc_closed <- function(rbase, ttp_max, alpha, ttp_t50, limit = 44) {
-  ttp_t50 - log((ttp_max - rbase) / (limit - rbase) - 1) / alpha
+tcc_closed <- function(rbase, ttp_max, krise_ttp, ttp_t50, limit = 44) {
+  ttp_t50 - log((ttp_max - rbase) / (limit - rbase) - 1) / krise_ttp
 }
 
 # Typical (eta = 0) individual parameters for a covariate data frame,
@@ -115,7 +115,7 @@ typ_rif <- function(cov) {
       est(ini_rif, "cov_chest_xray_extent_limited_ttp_max")^cov$CHEST_XRAY_EXTENT_LIMITED *
       est(ini_rif, "cov_chest_xray_extent_extensive_ttp_max")^cov$CHEST_XRAY_EXTENT_EXTENSIVE *
       est(ini_rif, "cov_smear_low_ttp_max")^cov$SPUTUM_SMEAR_LOW,
-    alpha = exp(est(ini_rif, "lalpha")),
+    krise_ttp = exp(est(ini_rif, "lkrise_ttp")),
     ttp_t50 = exp(est(ini_rif, "lttp_t50")) *
       est(ini_rif, "cov_cough_nonproductive_ttp_t50")^cov$COUGH_NONPRODUCTIVE *
       est(ini_rif, "cov_cough_none_ttp_t50")^cov$COUGH_NONE
@@ -125,7 +125,7 @@ typ_rpt <- function(cov, auc_divisor = 1000) {
   data.frame(
     rbase = exp(est(ini_rpt, "lrbase")),
     ttp_max = exp(est(ini_rpt, "lttp_max")),
-    alpha = exp(est(ini_rpt, "lalpha")),
+    krise_ttp = exp(est(ini_rpt, "lkrise_ttp")),
     ttp_t50 = exp(est(ini_rpt, "lttp_t50")) *
       (1 - est(ini_rpt, "cov_auc_ttp_t50") * cov$AUC_RIFAPENTINE / auc_divisor) *
       est(ini_rpt, "cov_nonafrica_ttp_t50")^(1 - cov$REGION_AFRICA) *
@@ -167,8 +167,8 @@ sol_rif <- rxode2::rxSolve(rxode2::zeroRe(mod_rif), ev_rif, returnType = "data.f
 sol_rpt <- rxode2::rxSolve(rxode2::zeroRe(mod_rpt), ev_rpt, returnType = "data.frame")
 p_rif <- typ_rif(ev_rif)
 p_rpt <- typ_rpt(ev_rpt)
-closed_rif <- ttp_closed(ev_rif$time, p_rif$rbase, p_rif$ttp_max, p_rif$alpha, p_rif$ttp_t50)
-closed_rpt <- ttp_closed(ev_rpt$time, p_rpt$rbase, p_rpt$ttp_max, p_rpt$alpha, p_rpt$ttp_t50)
+closed_rif <- ttp_closed(ev_rif$time, p_rif$rbase, p_rif$ttp_max, p_rif$krise_ttp, p_rif$ttp_t50)
+closed_rpt <- ttp_closed(ev_rpt$time, p_rpt$rbase, p_rpt$ttp_max, p_rpt$krise_ttp, p_rpt$ttp_t50)
 data.frame(
   model = c("Gewitz_2021_rifampicin_ttp", "Gewitz_2021_rifapentine_ttp"),
   combinations = c(nrow(cov_rif), nrow(cov_rpt)),
@@ -202,7 +202,7 @@ eta_grid <- expand.grid(za = zq, zt = zq)
 tcc_dist <- function(p, om_alpha, om_t50) {
   tcc_closed(
     p$rbase, p$ttp_max,
-    p$alpha * exp(sqrt(om_alpha) * eta_grid$za),
+    p$krise_ttp * exp(sqrt(om_alpha) * eta_grid$za),
     p$ttp_t50 * exp(sqrt(om_t50) * eta_grid$zt)
   )
 }
@@ -236,14 +236,14 @@ paper_rpt <- rbind(
 
 om <- function(ini, nm) ini$est[ini$name == nm]
 sim_rif <- t(vapply(rows_rif, function(cv) {
-  q3(tcc_dist(typ_rif(cv), om(ini_rif, "etalalpha"), om(ini_rif, "etalttp_t50")))
+  q3(tcc_dist(typ_rif(cv), om(ini_rif, "etalkrise_ttp"), om(ini_rif, "etalttp_t50")))
 }, numeric(3)))
 lab_rpt <- character(0)
 sim_rpt <- NULL
 for (g in names(grp_rpt)) {
   for (a in names(auc_hilo)) {
     cv <- dplyr::mutate(grp_rpt[[g]], AUC_RIFAPENTINE = auc_hilo[[a]])
-    sim_rpt <- rbind(sim_rpt, q3(tcc_dist(typ_rpt(cv), om(ini_rpt, "etalalpha"), om(ini_rpt, "etalttp_t50"))))
+    sim_rpt <- rbind(sim_rpt, q3(tcc_dist(typ_rpt(cv), om(ini_rpt, "etalkrise_ttp"), om(ini_rpt, "etalttp_t50"))))
     lab_rpt <- c(lab_rpt, paste(g, a, sep = ", "))
   }
 }
@@ -301,7 +301,7 @@ divisors do not.
 ref_cv <- function(a) dplyr::mutate(ref_rpt, AUC_RIFAPENTINE = a)
 scale_chk <- do.call(rbind, lapply(c(500, 1000, 2000, 10000), function(d) {
   med <- vapply(auc_hilo, function(a) {
-    stats::median(tcc_dist(typ_rpt(ref_cv(a), d), om(ini_rpt, "etalalpha"), om(ini_rpt, "etalttp_t50")))
+    stats::median(tcc_dist(typ_rpt(ref_cv(a), d), om(ini_rpt, "etalkrise_ttp"), om(ini_rpt, "etalttp_t50")))
   }, numeric(1))
   data.frame(divisor = d, high = med[[1]], low = med[[2]])
 }))
@@ -332,7 +332,7 @@ weeks <- c(2, 4, 6, 8, 12, 16, 20, 24)
 p_censored <- function(p, w, om_a, om_t, sd, form = "prop") {
   # p: one row of typical parameters; w: weight of that covariate cell.
   out <- vapply(weeks, function(t) {
-    pred <- ttp_closed(t, p$rbase, p$ttp_max, p$alpha * exp(sqrt(om_a) * eg40$za), p$ttp_t50 * exp(sqrt(om_t) * eg40$zt))
+    pred <- ttp_closed(t, p$rbase, p$ttp_max, p$krise_ttp * exp(sqrt(om_a) * eg40$za), p$ttp_t50 * exp(sqrt(om_t) * eg40$zt))
     pc <- if (form == "prop") {
       1 - stats::pnorm((44 / pred - 1) / sd)
     } else {
@@ -368,7 +368,7 @@ expected <- function(cells, typ, ini, form = "prop") {
   pr <- typ(cells)
   tot <- 0
   for (i in seq_len(nrow(cells))) {
-    tot <- tot + p_censored(pr[i, ], cells$w[i], om(ini, "etalalpha"), om(ini, "etalttp_t50"), om(ini, "propSd"), form)
+    tot <- tot + p_censored(pr[i, ], cells$w[i], om(ini, "etalkrise_ttp"), om(ini, "etalttp_t50"), om(ini, "propSd"), form)
   }
   tot / sum(cells$w)
 }
@@ -473,7 +473,7 @@ stopifnot(
 
 ```{r stochastic_plot, fig.cap = "Simulated individual TTP trajectories (censored at the 44-day MGIT limit, dashed line), 200 participants per drug."}
 ggplot(stoch, aes(time, ttp_obs, group = id)) +
-  geom_line(alpha = 0.15) +
+  geom_line(krise_ttp = 0.15) +
   geom_hline(yintercept = 44, linetype = "dashed") +
   facet_wrap(~drug) +
   scale_x_continuous(breaks = c(0, 2, 4, 6, 8, 12, 16, 20, 24)) +
@@ -505,7 +505,7 @@ fig4 <- do.call(rbind, lapply(seq_len(nrow(combos)), function(i) {
   do.call(rbind, lapply(names(z_t), function(q) {
     data.frame(
       combo = combos$combo[i], exposure = combos$exposure[i], curve = q, time = tgrid,
-      ttp = ttp_closed(tgrid, p$rbase, p$ttp_max, p$alpha, p$ttp_t50 * exp(sqrt(om(ini_rpt, "etalttp_t50")) * z_t[[q]]))
+      ttp = ttp_closed(tgrid, p$rbase, p$ttp_max, p$krise_ttp, p$ttp_t50 * exp(sqrt(om(ini_rpt, "etalttp_t50")) * z_t[[q]]))
     )
   }))
 }))
@@ -540,7 +540,7 @@ Figure 4, the same small delay as the Table 3 medians.
 auc_axis <- seq(100, 1000, by = 10)
 er <- data.frame(AUC_RIFAPENTINE = auc_axis, REGION_AFRICA = 1, SPUTUM_SMEAR_LOW = 0, COUGH_NONPRODUCTIVE = 0, COUGH_NONE = 0)
 pe <- typ_rpt(er)
-er$tcc <- tcc_closed(pe$rbase, pe$ttp_max, pe$alpha, pe$ttp_t50)
+er$tcc <- tcc_closed(pe$rbase, pe$ttp_max, pe$krise_ttp, pe$ttp_t50)
 ggplot(er, aes(AUC_RIFAPENTINE, tcc)) +
   geom_line() +
   labs(x = "Exposure (AUC0-24, ug*h/mL)", y = "Typical time to culture conversion (weeks)") +

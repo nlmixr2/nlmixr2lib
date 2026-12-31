@@ -15,20 +15,13 @@ Srimani_2022_ixazomib_mprotein <- function() {
 
   paper_specific_compartments <- c("mprotein_rel", "cumhaz_relapse")
   paper_specific_parameters <- c(
-    "lkgrow_resistant",
     "lk_response_mprotein",
     "lyss",
-    "llambda0_drop",
-    "lambda_rss_drop",
     "lt0_drop",
-    "llambda_mprot_drop",
-    "llambda0_relapse",
+    "lsf_haz_relapse",
     "probit_tnadir0",
-    "alpha_ixa_relapse",
-    "alpha_kr_relapse",
-    "alpha_kr0_relapse",
-    "llambda0_pfs",
-    "lambda_ixa_pfs"
+    "offset_time_haz_relapse",
+    "lthreshold_mprotein_haz_drop"
   )
 
   compartmentData <- list(
@@ -160,25 +153,25 @@ Srimani_2022_ixazomib_mprotein <- function() {
     addSd_mprotein <- fixed(0.5); label("Additive residual error on M-protein (g/L)") # Table 2 Add. Error = 0.500 (fix)
 
     # Dropout hazard -- Equations 8-9, Table 2 'Dropout model'.
-    llambda0_drop <- -10.1; label("Log baseline dropout hazard (1/h)") # Table 2 lambda0 = -10.1 (0.00697/week)
-    lambda_rss_drop <- 0.0000125; label("Dropout hazard per unit relative steady-state M-protein Rss (1/h)") # Table 2 lambda_RSS = 0.0000125
+    lhaz_base_drop <- -10.1; label("Log baseline dropout hazard (1/h)") # Table 2 lambda0 = -10.1 (0.00697/week)
+    slope_rss_haz_drop <- 0.0000125; label("Dropout hazard per unit relative steady-state M-protein Rss (1/h)") # Table 2 lambda_RSS = 0.0000125
     let50_drop <- 8.14; label("Log time to half-maximal dropout onset after t0 (h)") # Table 2 ET50 = 8.14 (20.4 week)
     lt0_drop <- 6.86; label("Log dropout hazard lag time t0 (h)") # Table 2 t0 = 6.86 (5.68 week)
-    llambda_mprot_drop <- -6.60; label("Log dropout hazard per unit M-protein relative to baseline above the threshold (1/h)") # Table 2 lambda_M-protein = -6.60 (0.228/week)
-    lalpha_bl_drop <- 0.148; label("Log M-protein threshold relative to baseline that switches on the M-protein dropout hazard (fraction)") # Table 2 alpha_BL = 0.148 (116%)
+    lslope_mprotein_haz_drop <- -6.60; label("Log dropout hazard per unit M-protein relative to baseline above the threshold (1/h)") # Table 2 lambda_M-protein = -6.60 (0.228/week)
+    lthreshold_mprotein_haz_drop <- 0.148; label("Log M-protein threshold relative to baseline that switches on the M-protein dropout hazard (fraction)") # Table 2 alpha_BL = 0.148 (116%)
 
     # Relapse hazard -- Equations 10-12, Table 2 'Relapse model'.
-    llambda0_relapse <- -1.23; label("Log multiplier on the log-logistic relapse hazard (unitless)") # Table 2 lambda0 = -1.23
-    lalpha_relapse <- 10.9; label("Log baseline log-logistic scale alpha0 of time to relapse (h)") # Table 2 alpha = 10.9 (321 week)
-    lbeta_relapse <- 0.938; label("Log log-logistic shape beta of time to relapse (unitless)") # Table 2 beta = 0.938 (2.56)
+    lsf_haz_relapse <- -1.23; label("Log multiplier on the log-logistic relapse hazard (unitless)") # Table 2 lambda0 = -1.23
+    ltime_haz_relapse <- 10.9; label("Log baseline log-logistic scale alpha0 of time to relapse (h)") # Table 2 alpha = 10.9 (321 week)
+    lshape_haz_relapse <- 0.938; label("Log log-logistic shape beta of time to relapse (unitless)") # Table 2 beta = 0.938 (2.56)
     probit_tnadir0 <- -1.67; label("Probit of the fraction of patients with no estimable nadir time (unitless)") # Table 2 P_tnadir,0 = -1.67 (4.71%)
-    alpha_ixa_relapse <- 0.0509; label("Linear ixazomib-concentration effect on the relapse scale alpha (mL/ng)") # Table 2 alpha_IXA = 0.0509
-    alpha_kr_relapse <- -2960; label("Exponential kR coefficient on the relapse scale alpha (h)") # Table 2 alpha_kR = -2960 (-17.6 week)
-    alpha_kr0_relapse <- 0.0509; label("Intercept added to the exponential kR term of the relapse scale alpha (unitless)") # Table 2 alpha_kR,0 = 0.0509
+    cov_cc_time_haz_relapse <- 0.0509; label("Linear ixazomib-concentration effect on the relapse scale alpha (mL/ng)") # Table 2 alpha_IXA = 0.0509
+    cov_k_response_time_haz_relapse <- -2960; label("Exponential kR coefficient on the relapse scale alpha (h)") # Table 2 alpha_kR = -2960 (-17.6 week)
+    offset_time_haz_relapse <- 0.0509; label("Intercept added to the exponential kR term of the relapse scale alpha (unitless)") # Table 2 alpha_kR,0 = 0.0509
 
     # PFS hazard -- Equation 13, Table 2 'PFS model'.
-    llambda0_pfs <- -9.21; label("Log baseline PFS hazard for the median patient (1/h)") # Table 2 lambda0 = -9.21 (0.0168/week)
-    lambda_ixa_pfs <- -0.00108; label("Log-hazard coefficient of weekly ixazomib AUC on PFS (mL/(ng*h))") # Table 2 lambda_IXA = -0.00108
+    lhaz_base_pfs <- -9.21; label("Log baseline PFS hazard for the median patient (1/h)") # Table 2 lambda0 = -9.21 (0.0168/week)
+    cov_aucwk_pfs <- -0.00108; label("Log-hazard coefficient of weekly ixazomib AUC on PFS (mL/(ng*h))") # Table 2 lambda_IXA = -0.00108
     let50_pfs <- 7.82; label("Log time to half-maximal PFS hazard onset (h)") # Table 2 ET50 = 7.82 (14.8 week)
     cov_kr_pfs <- 0.798; label("Power exponent of kR on the PFS hazard (unitless)") # Table 2 lambda0 (kR) = 0.798
     cov_yss_pfs <- 0.680; label("Power exponent of Yss on the PFS hazard (unitless)") # Table 2 lambda0 (Yss) = 0.680
@@ -237,20 +230,20 @@ Srimani_2022_ixazomib_mprotein <- function() {
     et50_drop <- exp(let50_drop)
     tstar_drop <- (t - t0_drop) * (t > t0_drop)
     gamma_drop <- tstar_drop / (et50_drop + tstar_drop)
-    alpha_bl_drop <- exp(lalpha_bl_drop)
-    hazard_mprot_drop <- exp(llambda_mprot_drop) * (mprotein / MCPROT) * (mprotein > alpha_bl_drop * MCPROT)
-    hazard_drop <- (exp(llambda0_drop) + lambda_rss_drop * rss + hazard_mprot_drop) * gamma_drop
+    threshold_mprotein_haz_drop <- exp(lthreshold_mprotein_haz_drop)
+    hazard_mprot_drop <- exp(lslope_mprotein_haz_drop) * (mprotein / MCPROT) * (mprotein > threshold_mprotein_haz_drop * MCPROT)
+    hazard_drop <- (exp(lhaz_base_drop) + slope_rss_haz_drop * rss + hazard_mprot_drop) * gamma_drop
     d/dt(cumhaz_drop) <- hazard_drop
     surv_drop <- exp(-cumhaz_drop)
 
     # Relapse hazard (Equations 10-12): log-logistic hazard whose scale alpha
     # is accelerated by the instantaneous ixazomib concentration and by kR.
-    alpha_relapse <- exp(lalpha_relapse) * (1 + alpha_ixa_relapse * Cc) *
-      (exp(alpha_kr_relapse * k_response_mprotein) + alpha_kr0_relapse)
-    beta_relapse <- exp(lbeta_relapse)
-    tsc_relapse <- t / alpha_relapse
-    hazard_relapse <- exp(llambda0_relapse) * (beta_relapse / alpha_relapse) *
-      tsc_relapse^(beta_relapse - 1) / (1 + tsc_relapse^beta_relapse)
+    time_haz_relapse <- exp(ltime_haz_relapse) * (1 + cov_cc_time_haz_relapse * Cc) *
+      (exp(cov_k_response_time_haz_relapse * k_response_mprotein) + offset_time_haz_relapse)
+    shape_haz_relapse <- exp(lshape_haz_relapse)
+    tsc_relapse <- t / time_haz_relapse
+    hazard_relapse <- exp(lsf_haz_relapse) * (shape_haz_relapse / time_haz_relapse) *
+      tsc_relapse^(shape_haz_relapse - 1) / (1 + tsc_relapse^shape_haz_relapse)
     d/dt(cumhaz_relapse) <- hazard_relapse
     surv_relapse <- exp(-cumhaz_relapse)
     p_tnadir0 <- phi(probit_tnadir0)
@@ -258,9 +251,9 @@ Srimani_2022_ixazomib_mprotein <- function() {
     # PFS hazard (Equation 13): covariates centred on the efficacy-dataset
     # medians kR = 0.001488/h, Yss = 0.15 and baseline M-protein = 23 g/L.
     et50_pfs <- exp(let50_pfs)
-    hazard_pfs <- exp(llambda0_pfs) *
+    hazard_pfs <- exp(lhaz_base_pfs) *
       (k_response_mprotein / 0.001488)^cov_kr_pfs * (yss / 0.15)^cov_yss_pfs * (MCPROT / 23)^cov_mcprot_pfs *
-      (t / (t + et50_pfs)) * exp(lambda_ixa_pfs * aucwk)
+      (t / (t + et50_pfs)) * exp(cov_aucwk_pfs * aucwk)
     d/dt(cumhaz_pfs) <- hazard_pfs
     surv_pfs <- exp(-cumhaz_pfs)
 

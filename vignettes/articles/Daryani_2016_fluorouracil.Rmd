@@ -67,7 +67,7 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | `kin_int_tumor`, `kout_int_tumor` | 1.82, 0.334 1/h | Table 1 K34,m, K43,m |
 | `vmax_ecf`, `km_ecf` | 0.00633 umol/h/kg, 0.0107 uM | Supplementary Material 9 K30, KM2; Table 1 |
 | `kgrow`, `cov_study_exp23_kgrow` | 0.158, +0.102 1/h | Table 1; Equations 7-9 |
-| `kgrow_lin`, `psi` | 214,000 1/h, 0.0936 | Table 1; Equation 1 |
+| `kgrow_lin`, `pow_growth_switch` | 214,000 1/h, 0.0936 | Table 1; Equation 1 |
 | `kmax`, `ec50`, `hill` | 0.658 1/h, 2.12 uM, 1.22 | Table 1; Equation 6 |
 | `ktr` | 0.946 1/h | Table 1 Kdel,m; Equations 2-4 |
 | Mouse IIV | 12.2, 22.1, 31.1, 7.8, 26.1, 40.6, 30.4 % CV | Table 1 |

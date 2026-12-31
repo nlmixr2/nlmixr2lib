@@ -28,7 +28,7 @@ in 655 hospitalised patients of the French COVID cohort (admitted before 1 April
 limited model with an eclipse phase and an antigen-driven immune response (the
 paper's "Model F", selected over five alternative immune mechanisms by BIC and
 residual error, SI Appendix Table S4). Productively infected cells are cleared
-at a baseline rate `delta` plus a saturable antigen-driven term
+at a baseline rate `kdeath_infected` plus a saturable antigen-driven term
 `phi * immune / (immune + theta)`; only the maximal immune clearance `phi`
 depends on age (`AGE_GE65`). A joint parametric survival sub-model couples the
 current log10 viral load to the mortality hazard.
@@ -61,9 +61,9 @@ effect SDs are on the log scale; the packaged variances are their squares.
 
 | Parameter | Value (RSE %) | Random-effect SD | Source |
 |-----------|---------------|------------------|--------|
-| `beta` infection rate (mL/virion/day) | 1.46e-5 (23.4) | 0.65 | Table 2, Final model |
+| `kinfect` infection rate (mL/virion/day) | 1.46e-5 (23.4) | 0.65 | Table 2, Final model |
 | `pT0` production x target density (virions/mL/day) | 1.48e11 (26.8) | 1.82 | Table 2, Final model |
-| `delta` baseline infected-cell loss (1/day) | 0.33 (30.0) | 0.93 | Table 2, Final model |
+| `kdeath_infected` baseline infected-cell loss (1/day) | 0.33 (30.0) | 0.93 | Table 2, Final model |
 | `phi` immune clearance, < 65 / >= 65 y (1/day) | 0.92 (8.67) / 0.65 (23.3) | 0.20 (shared) | Table 2, Final model |
 | `ec50_kill_effector` half-max immune level (unitless) | 70 (80.8) | - | Table 2, Final model |
 | `Tinf` infection-to-symptom time (day) | 4.8 (3.2) | 0.12 | Table 2, Final model |
@@ -150,7 +150,7 @@ stopifnot(
 
 Figure 3A shows the median viral-load trajectory (slower decline after peak in
 older patients); Figure 3B shows the instantaneous loss rate of infected cells
-rising from `delta` to `delta + phi` around the peak and falling back as the
+rising from `kdeath_infected` to `delta + phi` around the peak and falling back as the
 antigen stimulus wanes.
 
 ```{r fig3, fig.width = 7, fig.height = 3.2}

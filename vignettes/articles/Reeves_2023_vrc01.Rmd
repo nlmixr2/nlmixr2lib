@@ -128,18 +128,18 @@ obs_rows <- function(times) {
 | `cov_study_hvtn704_vp` | 0.165 | Supplementary Table 4, 'Study influence on Vp' |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | SD 0.172, 0.248, 0.064, 0.145 | Supplementary Table 4 |
 | `propSd` | 0.188 | Supplementary Table 4 |
-| `lalpha_s` (alpha_S) | 38.26 cells/uL/day, fixed | Supplementary Table 5, Previous RV217 |
-| `ldelta_s` (delta_S) | 6.77e-4 /day, fixed | Supplementary Table 5, Previous RV217 |
+| `lkprod_target` (alpha_S) | 38.26 cells/uL/day, fixed | Supplementary Table 5, Previous RV217 |
+| `lkdeath_target` (delta_S) | 6.77e-4 /day, fixed | Supplementary Table 5, Previous RV217 |
 | `log10_beta` | -4.33, fixed | Supplementary Table 5, Previous RV217 |
 | `log10_pi` | 1.32, fixed | Supplementary Table 5, Previous RV217 |
-| `lkappa` (kappa) | 0.43, fixed | Supplementary Table 5, Previous RV217 |
+| `lkdeath_infected` (kappa) | 0.43, fixed | Supplementary Table 5, Previous RV217 |
 | `lnpow` (n) | 0.14, fixed | Supplementary Table 5, Previous RV217 |
 | `lkel_virus` (gamma) | 23 /day, fixed | Supplementary Table 5; `g = 23` in `PKPD_Holte.txt` |
 | `b_pi_ic80` | -0.07 | Supplementary Table 5, Indirect effects |
 | `log10_ic80_ref` | 0.638, fixed | Methods Eq. 6 (median, not printed); authors' scripts `log10(gmt80ls) - 0.638` |
 | `log10_rho` | 2.79823 | Supplementary Table 5 (2.80); Supplementary Data 3 `lrho_mode`; Results rho = 628 |
 | `hill_imp` | 1.2318108, fixed | Methods (population mean Hill slope); Supplementary Data 3 `hill_ls` of censored IC80 |
-| `etaldelta_s`, `etalog10_beta`, `etalkappa` | SD 1.37, 0.61, 0.39 | Supplementary Table 5, Previous RV217 |
+| `etalkdeath_target`, `etalog10_beta`, `etalkdeath_infected` | SD 1.37, 0.61, 0.39 | Supplementary Table 5, Previous RV217 |
 | `etalog10_pi` | SD 0.14 | Supplementary Table 5, Indirect effects |
 | correlations of the four etas above | 0.91, -0.77, -0.22, -0.71, -0.41, 0.18 | Supplementary Table 5, Present RV217 |
 | `etalnpow` | SD 0.26, fixed | Supplementary Table 5, Previous RV217 |
@@ -176,11 +176,11 @@ ka_events <- dplyr::bind_rows(lapply(seq_len(nrow(pl)), function(i) {
     dplyr::mutate(
       id = i, WT = 70, STUDY_HVTN704 = 0,
       IC50_HIV_ENVELOPE = p$gmt50ls, IC80_HIV_ENVELOPE = p$gmt80ls,
-      etaldelta_s = log(p$dS_mode) - th[["ldelta_s"]],
+      etalkdeath_target = log(p$dS_mode) - th[["lkdeath_target"]],
       etalog10_beta = p$lBt0_mode - th[["log10_beta"]],
       etalog10_pi = p$lp_mode - (th[["log10_pi"]] +
         th[["b_pi_ic80"]] * (log10(p$gmt80ls) - th[["log10_ic80_ref"]])),
-      etalkappa = log(p$dI_mode) - th[["lkappa"]],
+      etalkdeath_infected = log(p$dI_mode) - th[["lkdeath_infected"]],
       etalnpow = log(p$n_mode) - th[["lnpow"]]
     )
 }))

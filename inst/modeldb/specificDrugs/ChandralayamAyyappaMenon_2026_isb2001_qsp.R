@@ -489,9 +489,9 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     lflow1 <- fixed(0.96); label("Lymph flow for tight tissue (L/day)")                             # Table S2, Human QSP model: L1
     lflow2 <- fixed(1.95); label("Lymph flow for leaky tissue (L/day)")                             # Table S2, Human QSP model: L2
 
-    sigma_tight <- fixed(0.945); label("Vascular reflection coefficient, tight tissue (unitless)")   # Table S2, Human QSP model: sigma1
-    sigma_leaky <- fixed(0.697); label("Vascular reflection coefficient, leaky tissue (unitless)")   # Table S2, Human QSP model: sigma2
-    sigma_l     <- fixed(0.2);   label("Lymphatic capillary reflection coefficient (unitless)")      # Table S2, Human QSP model: sigmaL
+    reflection_vascular_tight <- fixed(0.945); label("Vascular reflection coefficient, tight tissue (unitless)")   # Table S2, Human QSP model: sigma1
+    reflection_vascular_leaky <- fixed(0.697); label("Vascular reflection coefficient, leaky tissue (unitless)")   # Table S2, Human QSP model: sigma2
+    reflection_lymph     <- fixed(0.2);   label("Lymphatic capillary reflection coefficient (unitless)")      # Table S2, Human QSP model: sigmaL
 
     # Non-specific clearance, allometrically scaled to a 70 kg human from
     # the hFcRn Tg32 mouse estimate (0.272 mL/day, Table 1). Bioavailability
@@ -668,9 +668,9 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
       (kon_cd38_d * plasma * u_scd38 - koff_cd38_d * complex_scd38) -
       (kon_cd38_d * plasma * u_cd38_other - koff_cd38_d * drug_cd38_other) -
       kel * plasma +
-      (-(1 - sigma_leaky) * lflow2 * f_leaky * plasma -
-         (1 - sigma_leaky) * lflow2 * f_bm * plasma -
-         (1 - sigma_tight) * lflow1 * plasma +
+      (-(1 - reflection_vascular_leaky) * lflow2 * f_leaky * plasma -
+         (1 - reflection_vascular_leaky) * lflow2 * f_bm * plasma -
+         (1 - reflection_vascular_tight) * lflow1 * plasma +
          lq_lymph * lymph +
          ka * ba * depot) / vp
 
@@ -837,8 +837,8 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
       (kon_cd38_d * bonemarrow * u_cd38_bm - koff_cd38_d * drug_cd38_bonemarrow) -
       (kon_bcma_d * bonemarrow * u_sbcma_bm - koff_bcma_d * complex_sbcma_bonemarrow) -
       (kon_cd38_d * bonemarrow * u_scd38_bm - koff_cd38_d * complex_scd38_bonemarrow) +
-      ((1 - sigma_leaky) * lflow2 * f_bm * plasma -
-         lflow2 * (1 - sigma_l) * f_bm * bonemarrow) / v_bone_marrow_interstitial
+      ((1 - reflection_vascular_leaky) * lflow2 * f_bm * plasma -
+         lflow2 * (1 - reflection_lymph) * f_bm * bonemarrow) / v_bone_marrow_interstitial
 
     d/dt(drug_cd3cd4_bonemarrow) <-
       (kon_cd3_d * bonemarrow * u_cd3cd4_bm - koff_cd3_d * drug_cd3cd4_bonemarrow) -
@@ -976,15 +976,15 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     # ================================================================
     # 6. ODE system - remaining mPBPK compartments and the SC depot.
     # ================================================================
-    d/dt(tight) <- (-(1 - sigma_l) * lflow1 * tight + (1 - sigma_tight) * lflow1 * plasma) / vtight
+    d/dt(tight) <- (-(1 - reflection_lymph) * lflow1 * tight + (1 - reflection_vascular_tight) * lflow1 * plasma) / vtight
 
-    d/dt(lymph) <- (lflow2 * (1 - sigma_l) * f_leaky * leaky +
-                      (1 - sigma_l) * lflow1 * tight +
-                      lflow2 * (1 - sigma_l) * f_bm * bonemarrow -
+    d/dt(lymph) <- (lflow2 * (1 - reflection_lymph) * f_leaky * leaky +
+                      (1 - reflection_lymph) * lflow1 * tight +
+                      lflow2 * (1 - reflection_lymph) * f_bm * bonemarrow -
                       lq_lymph * lymph) / v_lymph
 
-    d/dt(leaky) <- (-lflow2 * (1 - sigma_l) * f_leaky * leaky +
-                      (1 - sigma_leaky) * lflow2 * f_leaky * plasma) / vleaky_wo_bm
+    d/dt(leaky) <- (-lflow2 * (1 - reflection_lymph) * f_leaky * leaky +
+                      (1 - reflection_vascular_leaky) * lflow2 * f_leaky * plasma) / vleaky_wo_bm
 
     # The SC depot loses drug both to systemic absorption (Ka*BA) and to
     # presystemic loss (Ka*(1-BA)), so it empties at Ka regardless of BA.

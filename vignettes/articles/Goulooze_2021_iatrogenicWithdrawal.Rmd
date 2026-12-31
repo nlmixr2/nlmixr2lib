@@ -81,7 +81,7 @@ The same information is available programmatically via
 | Truncated generalized Poisson, Markov inflation | -- | Methods; SM3 `$ERROR` (`P0`-`P10`, `PTOT`, `PIN0`, `PIN1`, `PIN2`, `YY`) |
 | `lrbase` | log(0.564) | Table II typical baseline |
 | `etalrbase` | 0.833 | Table II IIV baseline 114% CV, as `log(1 + 1.14^2)` |
-| `delta_gp` | 0.428 | Table II delta |
+| `dispersion_gp` | 0.428 | Table II delta |
 | `logitpin00` | logit(0.401) | Table II pi_0\|0 |
 | `logitpin0x` | logit(0.216) | Table II pi_0\|x |
 | `logitpin12` | logit(0.0698) | Table II pi_+-1 = pi_+-2 |
@@ -342,7 +342,7 @@ ref <- mapply(
   dv = lik_sim$DV, pdv = lik_sim$PDV, first = lik_sim$PDV < 0,
   lam = lik_sim$lambda_nrs,
   MoreArgs = list(
-    delta = th[["delta_gp"]],
+    delta = th[["dispersion_gp"]],
     pin00 = plogis(th[["logitpin00"]]),
     pin0x = plogis(th[["logitpin0x"]]),
     pin12 = plogis(th[["logitpin12"]])

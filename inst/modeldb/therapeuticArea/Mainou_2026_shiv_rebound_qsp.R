@@ -148,7 +148,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     # on the log10 scale (Normal) as the paper reports them and are back-
     # transformed with 10^(.) in model(); delta, c and tstart are log-normal.
     # =====================================================================
-    ldelta <- log(0.17)
+    lkdeath_infected <- log(0.17)
     label("Infected-cell death rate delta (1/day)") # Table S7 model 111AC1: delta_pop = 0.17
 
     log10pt0 <- 6.416
@@ -178,7 +178,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     # (log scale for the log-normal parameters, log10 scale for log10pT0 and
     # log10beta). The random effects of c and log10(beta) are correlated
     # (correlation 0.922).
-    etaldelta ~ 0.751689 # SD(omega_delta) = 0.867 -> 0.867^2
+    etalkdeath_infected ~ 0.751689 # SD(omega_delta) = 0.867 -> 0.867^2
     etalog10pt0 ~ 0.0441 # SD(omega_log10pT0) = 0.21 -> 0.21^2
     etaltstart ~ 0.638401 # SD(omega_tstart) = 0.799 -> 0.799^2
     etalkel_virus + etalog10beta ~ c(
@@ -194,7 +194,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
   model({
     # Back-transform. log10(pT0) and log10(beta) carry the additive rebound
     # covariate effect; delta, c and tstart are log-normal.
-    delta <- exp(ldelta + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     pt0 <- 10^(log10pt0 + cov_viral_rebound_log10pt0 * VIRAL_REBOUND + etalog10pt0)
     kel_virus <- exp(lkel_virus + etalkel_virus)
     beta <- 10^(log10beta + cov_viral_rebound_log10beta * VIRAL_REBOUND + etalog10beta)
@@ -214,7 +214,7 @@ Mainou_2026_shiv_rebound_qsp <- function() {
     #   dI/dt = beta*T*V - delta*I
     #   dV/dt = p*I - c*V, with p*T0 estimated as the composite pt0
     d/dt(target) <- grow * (kdeath_target * (1 - target) - beta * target * virus)
-    d/dt(infected) <- grow * (beta * target * virus - delta * infected)
+    d/dt(infected) <- grow * (beta * target * virus - kdeath_infected * infected)
     d/dt(virus) <- grow * (pt0 * infected - kel_virus * virus)
 
     target(0) <- 1

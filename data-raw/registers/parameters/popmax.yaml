@@ -34,5 +34,13 @@ former_names:
   now: popmax_tumor
   models: 2
   step: grandfathered-list
+- name: rho_ln
+  now: popmax_tp_ln
+  models: 1
+  step: greek-letters
+- name: theta_cc
+  now: popmax_confluence
+  models: 1
+  step: greek-letters
 gloss: canonical logistic carrying-capacity level of a growth state
 section: Paper-named mechanistic parameters

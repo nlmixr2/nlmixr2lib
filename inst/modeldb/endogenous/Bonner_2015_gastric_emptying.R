@@ -126,11 +126,11 @@ Bonner_2015_gastric_emptying <- function() {
     "lshape_weibull_slow",
     "lscale_weibull_fast",
     "lscale_weibull_slow",
-    "ltheta_aq",
-    "ltheta_bm",
-    "ltheta_fm",
-    "ltheta_ss",
-    "ltheta_sol"
+    "lsf_meal_aqueous",
+    "lsf_meal_breast_milk",
+    "lsf_meal_formula",
+    "lsf_meal_semisolid",
+    "lsf_meal_solid"
   )
 
   ini({
@@ -162,11 +162,11 @@ Bonner_2015_gastric_emptying <- function() {
     # (gamma2, both, or a shape parameter) are documented in the
     # validation vignette's Errata.
     # ---------------------------------------------------------------------
-    ltheta_aq  <- log(0.697); label("Log of the aqueous test-meal coefficient theta_Aqueous (unitless)")            # Table 3: theta_Aqueous = 0.697
-    ltheta_bm  <- log(0.959); label("Log of the breast-milk test-meal coefficient theta_Breast_milk (unitless)")    # Table 3: theta_Breast_milk = 0.959
-    ltheta_fm  <- log(1.15);  label("Log of the formula test-meal coefficient theta_Form (unitless)")               # Table 3: theta_Form = 1.15
-    ltheta_ss  <- log(1.61);  label("Log of the semi-solid test-meal coefficient theta_Semi_solid (unitless)")      # Table 3: theta_Semi_solid = 1.61
-    ltheta_sol <- log(1.99);  label("Log of the solid test-meal coefficient theta_Solid (unitless)")                # Table 3: theta_Solid = 1.99
+    lsf_meal_aqueous  <- log(0.697); label("Log of the aqueous test-meal coefficient theta_Aqueous (unitless)")            # Table 3: theta_Aqueous = 0.697
+    lsf_meal_breast_milk  <- log(0.959); label("Log of the breast-milk test-meal coefficient theta_Breast_milk (unitless)")    # Table 3: theta_Breast_milk = 0.959
+    lsf_meal_formula  <- log(1.15);  label("Log of the formula test-meal coefficient theta_Form (unitless)")               # Table 3: theta_Form = 1.15
+    lsf_meal_semisolid  <- log(1.61);  label("Log of the semi-solid test-meal coefficient theta_Semi_solid (unitless)")      # Table 3: theta_Semi_solid = 1.61
+    lsf_meal_solid <- log(1.99);  label("Log of the solid test-meal coefficient theta_Solid (unitless)")                # Table 3: theta_Solid = 1.99
 
     # ---------------------------------------------------------------------
     # Between-study variability. Bonner 2015 Table 3 "Variability,
@@ -227,12 +227,12 @@ Bonner_2015_gastric_emptying <- function() {
     # approved among the three plausible
     # placements (gamma1, gamma2, or both); see vignette Errata.
     # ---------------------------------------------------------------------
-    theta_meal_raw <- exp(ltheta_aq)  * MEAL_AQUEOUS +
-                      exp(ltheta_bm)  * MEAL_BREASTMILK +
-                      exp(ltheta_fm)  * MEAL_FORMULA +
-                      exp(ltheta_ss)  * MEAL_SEMISOLID +
-                      exp(ltheta_sol) * MEAL_SOLID
-    theta_meal_ratio <- theta_meal_raw / exp(ltheta_aq)
+    theta_meal_raw <- exp(lsf_meal_aqueous)  * MEAL_AQUEOUS +
+                      exp(lsf_meal_breast_milk)  * MEAL_BREASTMILK +
+                      exp(lsf_meal_formula)  * MEAL_FORMULA +
+                      exp(lsf_meal_semisolid)  * MEAL_SEMISOLID +
+                      exp(lsf_meal_solid) * MEAL_SOLID
+    theta_meal_ratio <- theta_meal_raw / exp(lsf_meal_aqueous)
     gamma1_eff <- gamma1_i * theta_meal_ratio
 
     # ---------------------------------------------------------------------

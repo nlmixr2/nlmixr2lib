@@ -123,7 +123,7 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
     # --- Estimated structural parameters (Table 2, model 4) ---
     lrbase_core <- log(3.83); label("Initial quiescent-core depth Q0 (mm)") # Table 2 Q0 = 3.83 (RSE 2%)
     lp <- log(0.239); label("Baseline logistic rim growth rate lambda (1/day)") # Table 2 lambda = 0.239 (RSE 3%)
-    lalpha_rt <- log(3.06); label("APC recruitment by RT alpha; cells/(Gy*mm*day) per mm rim (cells/(Gy*mm*day)/mm)") # Table 2 alpha = 3.06 (RSE 2%)
+    lkprod_apc_rt <- log(3.06); label("APC recruitment by RT alpha; cells/(Gy*mm*day) per mm rim (cells/(Gy*mm*day)/mm)") # Table 2 alpha = 3.06 (RSE 2%)
     lkexh <- log(0.278); label("Natural CD8 T-cell exhaustion rate beta (1/day)") # Table 2 beta = 0.278 (RSE 23%)
 
     # Drug effects: each indicator adds gamma to the divisor of the exhaustion
@@ -174,7 +174,7 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
     # Individual parameters
     q0 <- exp(lrbase_core + etalrbase_core)
     lambda <- exp(lp + etalp)
-    alpha_rt <- exp(lalpha_rt)
+    kprod_apc_rt <- exp(lkprod_apc_rt)
     kexh <- exp(lkexh + etalkexh)
 
     # RT input (Equation 2): rt_dose Gy for t < rt_end in RT-treated mice
@@ -189,7 +189,7 @@ Hodson_2023_radiotherapy_antipdl1_olaparib_azd0156_mouse <- function() {
     d/dt(rim) <- lambda * rim * (1 - rim / kcap_rim) + kptq * rim * cd8_cells * fq - kkill_cd8 * rim * cd8_cells
     d/dt(core) <- lambda * rim^2 / kcap_rim - kptq * rim * cd8_cells * fq
     # Equation 2: APCs recruited by RT-induced cell death in the rim
-    d/dt(apc_cells) <- kin_apc_cells + alpha_rt * rim * rt - kout_apc_cells * apc_cells
+    d/dt(apc_cells) <- kin_apc_cells + kprod_apc_rt * rim * rt - kout_apc_cells * apc_cells
     # Model 4: CD8 T cells activated by APCs and exhausted at kexh_trt
     d/dt(cd8_cells) <- kact_cd8 * apc_cells - kexh_trt * cd8_cells
 

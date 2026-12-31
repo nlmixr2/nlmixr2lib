@@ -78,10 +78,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     "gammatr",
     "k12p",
     "k21p",
-    "kappa",
     "kelim",
     "kep",
-    "kprod_immune_cell",
     "kq",
     "potency",
     "psihalf",
@@ -220,8 +218,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
 
     # --- Oncolytic-virus infection and lysis (Supp Table 1; Jenner 2021,
     #     vaccinia arm). ---
-    kappa <- fixed(0.054) ; label("Virion infection rate (1/day)")                 # Supp Table 1 kappa = 0.054, 'Jenner et al.'
-    delta <- fixed(2.48)  ; label("Infected-cell lysis rate (1/day)")              # Supp Table 1 delta = 2.48, 'Jenner et al.'
+    kinfect_max <- fixed(0.054) ; label("Virion infection rate (1/day)")                 # Supp Table 1 kappa = 0.054, 'Jenner et al.'
+    kdeath_infected <- fixed(2.48)  ; label("Infected-cell lysis rate (1/day)")              # Supp Table 1 delta = 2.48, 'Jenner et al.'
     n_burst <- fixed(1.12)  ; label("Virion burst size (virions/cell)")              # Supp Table 1 alpha = 1.12, 'Jenner et al.'
     kdecay_virion <- fixed(40.3)  ; label("Virion decay rate (1/day)")                     # Supp Table 1 omega = 40.3, 'Jenner et al.'
     etahalf <- fixed(0.51); label("Virion half-effect concentration (virions)")    # Supp Table 1 eta_1/2 = 0.51, 'Jenner et al.'
@@ -285,7 +283,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     tprod <- kel * trail_homeostatic + kon * (trail_receptor_total - trail_complex_ss) * trail_homeostatic
 
     # Saturating virion infection rate, Eq 6: kappa * V / (eta_1/2 + V).
-    inf_rate <- kappa * virus / (etahalf + virus)
+    inf_rate <- kinfect_max * virus / (etahalf + virus)
 
     # Innate immune phagocytosis pressures, Eqs 9-10.
     psi_q <- k_contact_phagocyte_tumor * phagocyte / (1 + kq * quiescent)
@@ -294,8 +292,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     psi_total <- psi_g * (g1 + n_active) + psi_q * quiescent
     # Cytokine production, Eq 11 (rho = 1).
     cprod <- cprodstar +
-      (cprodmax - cprodstar) * (delta * infected + psi_total) /
-        (psihalf + delta * infected + psi_total)
+      (cprodmax - cprodstar) * (kdeath_infected * infected + psi_total) /
+        (psihalf + kdeath_infected * infected + psi_total)
     # Cytokine-driven phagocyte recruitment, Eq 13.
     phi_c <- kprod_immune_cell * cytokine / (chalf + cytokine)
 
@@ -330,8 +328,8 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # Oncolytic-virus dynamics (Eqs 28-29). G1 and active cells are infected;
     # each infection consumes one virion; lysis releases alpha virions.
     # ===================================================================
-    d/dt(infected) <- inf_rate * (g1 + n_active) - delta * infected
-    d/dt(virus) <- n_burst * delta * infected - kdecay_virion * virus -
+    d/dt(infected) <- inf_rate * (g1 + n_active) - kdeath_infected * infected
+    d/dt(virus) <- n_burst * kdeath_infected * infected - kdecay_virion * virus -
       inf_rate * (g1 + n_active)
 
     # ===================================================================
@@ -355,7 +353,7 @@ LeSauteurRobitaille_2023_pac1OncolyticVirus_qsp <- function() {
     # homeostatic baseline; trail_periph is an amount (ng), converted back to
     # concentration via vt.
     # ===================================================================
-    d/dt(trail) <- alphat * delta * infected - kel * trail -
+    d/dt(trail) <- alphat * kdeath_infected * infected - kel * trail -
       kon * (trail_receptor_total - trail_complex) * trail - k12 * trail +
       k21 * trail_periph / vc_trail + tprod
     d/dt(trail_complex) <- kon * trail_receptor_total * trail - (kint + kon * trail) * trail_complex

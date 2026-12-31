@@ -45,16 +45,7 @@ Neant_2021_covid19_mortality <- function() {
   # register entry.
   paper_specific_compartments <- c("eclipse", "virus_ni", "immune")
 
-  paper_specific_parameters <- c(
-    "lpT0",
-    "lphi_agelt65",
-    "lphi_agege65",
-    "lTinf",
-    "T0",
-    "llambda_os",
-    "lk_eclipse_infected",
-    "f_virus_infectious"
-  )
+  paper_specific_parameters <- c("lpT0", "lTinf", "T0", "lk_eclipse_infected", "f_virus_infectious")
 
   units <- list(
     time = "day",
@@ -190,15 +181,15 @@ Neant_2021_covid19_mortality <- function() {
     # Random effects are log-normal: psi_i = gamma * exp(eta_i), so the
     # 'Random effect SD' column is the SD of eta_i and the variances below
     # are its square.
-    lbeta <- log(1.46e-5)
+    lkinfect <- log(1.46e-5)
     label("Infection rate beta (mL/virion/day)") # Table 2 Model F: beta = 1.46e-5 mL.virus^-1.d^-1 (RSE 23.4%)
     lpT0 <- log(1.48e11)
     label("Product p*T0 of viral production rate and target-cell density (virions/mL/day)") # Table 2 Model F: pT0 = 1.48e11 virus.mL^-1.d^-1 (RSE 26.8%); only the product is identifiable
-    ldelta <- log(0.33)
+    lkdeath_infected <- log(0.33)
     label("Baseline loss rate of productively infected cells delta (1/day)") # Table 2 Model F: delta = 0.33 1/day (RSE 30.0%)
-    lphi_agelt65 <- log(0.92)
+    lkkill_immune_agelt65 <- log(0.92)
     label("Maximal antigen-driven immune clearance of infected cells phi, age < 65 years (1/day)") # Table 2 Model F: phi age(<65) = 0.92 1/day (RSE 8.67%)
-    lphi_agege65 <- log(0.65)
+    lkkill_immune_agege65 <- log(0.65)
     label("Maximal antigen-driven immune clearance of infected cells phi, age >= 65 years (1/day)") # Table 2 Model F: phi age(>=65) = 0.65 1/day (RSE 23.3%)
     lec50_kill_effector <- log(70)
     label("Immune-effector level giving half-maximal clearance theta (unitless)") # Table 2 Model F: theta = 70 F.mL^-1 (RSE 80.8%)
@@ -221,9 +212,9 @@ Neant_2021_covid19_mortality <- function() {
 
     # Between-subject variability (Table 2 Model F 'Random effect SD'; the
     # variances are the squares of the reported SDs).
-    etalbeta ~ 0.4225 # Table 2 Model F: SD of beta random effect 0.65 (RSE 26.1%); 0.65^2
+    etalkinfect ~ 0.4225 # Table 2 Model F: SD of beta random effect 0.65 (RSE 26.1%); 0.65^2
     etalpT0 ~ 3.3124 # Table 2 Model F: SD of pT0 random effect 1.82 (RSE 7.7%); 1.82^2
-    etaldelta ~ 0.8649 # Table 2 Model F: SD of delta random effect 0.93 (RSE 22.3%); 0.93^2
+    etalkdeath_infected ~ 0.8649 # Table 2 Model F: SD of delta random effect 0.93 (RSE 22.3%); 0.93^2
     etalphi ~ 0.04 # Table 2 Model F: SD of phi random effect 0.20 (RSE 31.2%), shared by both age strata; 0.20^2
     etalTinf ~ 0.0144 # Table 2 Model F: SD of Tinf random effect 0.12 (RSE 14.7%); 0.12^2
 
@@ -243,17 +234,17 @@ Neant_2021_covid19_mortality <- function() {
     label("OS log-hazard-ratio coefficient for chronic pulmonary disease (unitless)") # Table 2 Model F: chronic pulmonary disease HR 2.31 (RSE 36.8%)
     cov_vl_os <- log(1.31)
     label("OS log-hazard-ratio coefficient per log10 viral load, nu (unitless)") # Table 2 Model F: viral load HR 1.31 per log10 copies/mL (RSE 17.0%)
-    llambda_os <- fixed(log(1))
+    llam_haz_os <- fixed(log(1))
     label("Baseline overall-survival hazard rate lambda; NOT reported, held at 1/day (1/day)") # Methods: exponential baseline hazard with constant rate lambda; value not reported in paper or SI
   })
 
   model({
     # Individual viral-kinetic parameters; age >= 65 years selects the second
     # typical value of phi (Table 2), with one random effect shared by strata.
-    beta <- exp(lbeta + etalbeta)
+    kinfect <- exp(lkinfect + etalkinfect)
     pT0 <- exp(lpT0 + etalpT0)
-    delta <- exp(ldelta + etaldelta)
-    phi <- exp(lphi_agelt65 * (1 - AGE_GE65) + lphi_agege65 * AGE_GE65 + etalphi)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
+    phi <- exp(lkkill_immune_agelt65 * (1 - AGE_GE65) + lkkill_immune_agege65 * AGE_GE65 + etalphi)
     ec50_kill_effector <- exp(lec50_kill_effector)
     Tinf <- exp(lTinf + etalTinf)
     k_eclipse_infected <- exp(lk_eclipse_infected)
@@ -266,9 +257,9 @@ Neant_2021_covid19_mortality <- function() {
     # Equation 2 with the Model F antigen-driven loss term (Equation 1):
     # the productively infected cells are cleared at delta plus the saturable
     # immune term phi * immune / (immune + theta).
-    d/dt(target) <- -beta * virus * target
-    d/dt(eclipse) <- beta * virus * target - k_eclipse_infected * eclipse
-    d/dt(infected) <- k_eclipse_infected * eclipse - delta * infected - phi * immune / (immune + ec50_kill_effector) * infected
+    d/dt(target) <- -kinfect * virus * target
+    d/dt(eclipse) <- kinfect * virus * target - k_eclipse_infected * eclipse
+    d/dt(infected) <- k_eclipse_infected * eclipse - kdeath_infected * infected - phi * immune / (immune + ec50_kill_effector) * infected
     d/dt(virus) <- f_virus_infectious * p * infected - kel_virus * virus
     d/dt(virus_ni) <- (1 - f_virus_infectious) * p * infected - kel_virus * virus_ni
     # Equation 3: immune effector stimulated by infected cells, decays at df.
@@ -292,7 +283,7 @@ Neant_2021_covid19_mortality <- function() {
     # Instantaneous loss rate of productively infected cells (Fig. 3B): the
     # baseline delta plus the saturable antigen-driven term. Ranges from delta
     # (low antigen) to delta + phi (maximal immune effect at peak infection).
-    loss_rate <- delta + phi * immune / (immune + ec50_kill_effector)
+    loss_rate <- kdeath_infected + phi * immune / (immune + ec50_kill_effector)
 
     # Joint overall-survival hazard (Table 2 Model F). hi(t) = lambda *
     # exp(sum gamma_j z_ij + nu * log10 V(t)). The baseline rate lambda is
@@ -300,14 +291,14 @@ Neant_2021_covid19_mortality <- function() {
     # RELATIVE overall-survival hazard: the viral-load coupling (HR 1.31 per
     # log10) and the risk-factor hazard ratios are reproduced, but the
     # absolute survival level is not (see vignette Errata).
-    lambda_os <- exp(llambda_os)
+    lam_haz_os <- exp(llam_haz_os)
     rel_hazard_os <- exp(
       cov_male_os * (1 - SEXF) +
         cov_age65_os * AGE_GE65 +
         cov_cpd_os * DIS_PULM_CHRONIC +
         cov_vl_os * log10_viral_load
     )
-    hazard_os <- lambda_os * rel_hazard_os
+    hazard_os <- lam_haz_os * rel_hazard_os
     d/dt(cumhaz_os) <- hazard_os
     sur_os <- exp(-cumhaz_os)
 

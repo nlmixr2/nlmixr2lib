@@ -99,16 +99,16 @@ Supplementary Material.
 | `vlymph` (Vlymph) | 5.2 L | Supp. text following equation (S8) |
 | `lvc` (Vplasma) | 2.6 L (fixed) | Supp. text following equation (S8) |
 | **Single dosage group (7 mg)** | | |
-| `sigma_tight` (rc1_mean) | 0.9584 | Table 3 |
-| `sigma_leaky` (rc2_mean) | 0.7645 | Table 3 |
+| `reflection_vascular_tight` (rc1_mean) | 0.9584 | Table 3 |
+| `reflection_vascular_leaky` (rc2_mean) | 0.7645 | Table 3 |
 | `lcl` (CLp_mean) | 0.0065 L/h | Table 3 |
 | `etalcl` (omega_CLp) | 0.0775 -> var 0.00600625 | Table 3 |
 | `etalvc` (omega_V) | 0.0699 -> var 0.00488601 | Table 3 |
 | `expSd` (sigma_1) | 0.0758 | Table 3 |
 | (sigma_2, no individual analogue) | 0.2316 | Table 3 |
 | **Five dosage groups (meta-analysis)** | | |
-| `sigma_tight` (rc1_mean) | 0.9504 | Table 4 |
-| `sigma_leaky` (rc2_mean) | 0.7674 | Table 4 |
+| `reflection_vascular_tight` (rc1_mean) | 0.9504 | Table 4 |
+| `reflection_vascular_leaky` (rc2_mean) | 0.7674 | Table 4 |
 | `lcl` (CLp_mean) | 0.0064 L/h | Table 4 |
 | `eta_study_lcl` (gamma_CLp) | 0.1254 -> var 0.01572516 | Table 4 |
 | `eta_study_sigma_tight` (gamma_rc1) | 0.0338 -> var 0.00114244 | Table 4 |
@@ -196,8 +196,8 @@ sim <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
   rxode2::rxSolve(
     mod_one, events = ev, omega = NA,
     params = c(lcl         = a$log_clp,
-               sigma_tight = exp(a$log_rc1),
-               sigma_leaky = exp(a$log_rc2)),
+               reflection_vascular_tight = exp(a$log_rc1),
+               reflection_vascular_leaky = exp(a$log_rc2)),
     keep = c("arm"), returnType = "data.frame"
   )
 }))
@@ -423,8 +423,8 @@ sim_typ <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
   rxode2::rxSolve(
     mod_one, ev, omega = NA,
     params = c(lcl         = a$log_clp,
-               sigma_tight = exp(a$log_rc1),
-               sigma_leaky = exp(a$log_rc2)),
+               reflection_vascular_tight = exp(a$log_rc1),
+               reflection_vascular_leaky = exp(a$log_rc2)),
     returnType = "data.frame", atol = 1e-10, rtol = 1e-10
   ) |>
     dplyr::transmute(id = i, arm = a$arm, time, Cc)
@@ -597,7 +597,7 @@ stopifnot(max(abs(total - 7)) < 1e-3)
   four independent random effects.
 - **No IIV on the reflection coefficients.** The authors tried this and found
   the resulting simulated SDs deviated substantially from the observed ones
-  (Section 2.2), so no eta is placed on `sigma_tight` or `sigma_leaky` in
+  (Section 2.2), so no eta is placed on `reflection_vascular_tight` or `reflection_vascular_leaky` in
   either model.
 - **Time unit is hours, and lymph flow is converted.** The paper reports CLp
   in L/h and samples in hours, so `units$time` is `"h"` and the `ini()` value

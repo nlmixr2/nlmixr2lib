@@ -86,7 +86,7 @@ collects the trail in one place.
 | `INH = ACub / (kd + ACub)`, `kd = 4 ug/L` (fixed, Ref 31) | 4 ug/L | Methods (Ref 31 Mendel 2003) |
 | sVEGFR2 indirect-response (Eq 7) | n/a | Methods, Eq 7 |
 | `lr0_svegfr2` -> R0 baseline | 18.3 ug/L | Table 2 |
-| `lalpha_svegfr2` -> intrinsic activity alpha | 0.77 | Table 2 |
+| `lslope_inhibition_svegfr2` -> intrinsic activity alpha | 0.77 | Table 2 |
 | `lkout_svegfr2` -> kout | 0.175 1/day (fixed, Lindauer 2010) | Table 2 footnote a |
 | `kin_svegfr2 = R0 * kout` | derived | Methods |
 | Tumor growth (Eq 8) `dTG/dt = kg * (1 - H(t)) * TG` | n/a | Methods, Eq 8 |

@@ -156,10 +156,10 @@ Li_2026_PF06804103 <- function() {
 
     # ---- Repeated time-to-event grade >= 2 peripheral neuropathy (Li 2026 Table 2) ----
     lktr <- -7.47; label("Log transit rate constant into and out of the neuropathy transit and effect compartments (1/h)") # Table 2 'Thetalog(KTR) (hr-1)' = -7.47 (RSE 12%)
-    lalpha_haz <- -15.2; label("Log slope of the Weibull scale on effect-compartment concentration (mL/ng/h)") # Table 2 'Thetalog(alpha)' = -15.2 (RSE 8%)
+    lslope_lam_haz <- -15.2; label("Log slope of the Weibull scale on effect-compartment concentration (mL/ng/h)") # Table 2 'Thetalog(alpha)' = -15.2 (RSE 8%)
     lgam_haz <- -0.959; label("Log Weibull shape parameter (unitless)") # Table 2 'Thetalog(gamma)' = -0.959 (RSE 10%)
 
-    etalalpha_haz ~ 0.0205 # Table 2 'omega2 log(alpha)' = 0.0205 (CV 14%)
+    etalslope_lam_haz ~ 0.0205 # Table 2 'omega2 log(alpha)' = 0.0205 (CV 14%)
 
     # ---- Tumor dynamics (Li 2026 Table 3) ----
     lp <- log(1.958e-5); label("Tumor growth rate KG for a 63.45-kg patient with baseline SLD exp(3.98) mm (1/h)") # Table 3 'ThetaKG (hr-1)' = 0.00001958 (RSE 54%)
@@ -196,7 +196,7 @@ Li_2026_PF06804103 <- function() {
     # The hazard is driven by the concentration in ng/mL (the units of the
     # authors' simulation code, Supporting Information S1), i.e. 1000 * Cc.
     ktr <- exp(lktr)
-    alpha_haz <- exp(lalpha_haz + etalalpha_haz)
+    slope_lam_haz <- exp(lslope_lam_haz + etalslope_lam_haz)
     gam_haz <- exp(lgam_haz)
     cp_ngml <- 1000 * Cc
 
@@ -205,7 +205,7 @@ Li_2026_PF06804103 <- function() {
 
     # Weibull hazard (Supporting Information S2 eq 3-4); the 1e-6 offsets
     # and the zero hazard at t = 0 follow the authors' $DES block.
-    lam_haz <- alpha_haz * effect
+    lam_haz <- slope_lam_haz * effect
     hazard <- 0
     if (t > 0) {
       hazard <- gam_haz * (lam_haz + 1e-6)^gam_haz * (t + 1e-6)^(gam_haz - 1)

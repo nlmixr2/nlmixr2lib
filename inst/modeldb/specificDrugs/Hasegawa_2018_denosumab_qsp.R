@@ -122,7 +122,6 @@ Hasegawa_2018_denosumab_qsp <- function() {
     "frho_tgf_oc",
     "gam_tgf_oc",
     "a_cmx_oc",
-    "rho_cmx_oc",
     "gam_cmx_oc",
     "ld_tgf",
     "lr_rob",
@@ -222,7 +221,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
     label("Sigmoidicity of the TGF effect on OC degradation, gamma1 (unitless)") # Table 1 gamma1 = 1; stream PICOC has no exponent
     a_cmx_oc <- fixed(3.8034)
     label("Maximum CMX effect on OC degradation, a2 (unitless)") # Table 1 a2 = 3.80; nonlinear_lumped.mod E0RANKL = 3.8034
-    rho_cmx_oc <- fixed(0.4698)
+    emin_cmx_oc <- fixed(0.4698)
     label("Minimum CMX effect on OC degradation, rho2 (unitless)") # Table 1 rho2 = 0.470; nonlinear_lumped.mod EMAXL = 0.4698
     gam_cmx_oc <- fixed(3.0902)
     label("Sigmoidicity of the CMX effect on OC degradation, gamma2 (unitless)") # Table 1 gamma2 = 3.09; nonlinear_lumped.mod LSURVOCGAM = 3.0902
@@ -317,7 +316,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
     #    CMX effect on OC degradation (Eq 24): driver CMX/10, delta2 chosen so
     #    the effect equals 1 at CMX(t0).
     pil0 <- rank_rankl0 / 10
-    delta_cmx_oc <- ((a_cmx_oc - rho_cmx_oc) * (pil0^gam_cmx_oc / (a_cmx_oc - 1)) -
+    delta_cmx_oc <- ((a_cmx_oc - emin_cmx_oc) * (pil0^gam_cmx_oc / (a_cmx_oc - 1)) -
       pil0^gam_cmx_oc)^(1 / gam_cmx_oc)
 
     eff_tgf_rob <- rho_tgf_rob + emax_tgf_rob * tgfb_act^gam_tgf_rob /
@@ -325,7 +324,7 @@ Hasegawa_2018_denosumab_qsp <- function() {
     eff_tgf_oc <- rho_tgf_oc + emax_tgf_oc * tgfb_act^gam_tgf_oc /
       (tgfb_act^gam_tgf_oc + delta_tgf_oc^gam_tgf_oc)
     pil <- rank_rankl / 10
-    eff_cmx_oc <- a_cmx_oc - (a_cmx_oc - rho_cmx_oc) * pil^gam_cmx_oc /
+    eff_cmx_oc <- a_cmx_oc - (a_cmx_oc - emin_cmx_oc) * pil^gam_cmx_oc /
       (pil^gam_cmx_oc + delta_cmx_oc^gam_cmx_oc)
 
     # Denosumab removal of the RANKL-related state (Eq 22; stream DRUG/3).

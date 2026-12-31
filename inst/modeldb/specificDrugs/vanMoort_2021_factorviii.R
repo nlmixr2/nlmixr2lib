@@ -4,7 +4,7 @@ vanMoort_2021_factorviii <- function() {
   vignette <- "vanMoort_2021_factorviii"
   units <- list(time = "h", dosing = "IU", concentration = "IU/mL")
 
-  paper_specific_parameters <- c("theta_bdp")
+  paper_specific_parameters <- c("f_underread_bdd")
 
   compartmentData <- list(
     central = list(analyte = "factor viii", units = "IU", specimen = "plasma", verified = TRUE),
@@ -74,7 +74,7 @@ vanMoort_2021_factorviii <- function() {
 
     # B-domain-deleted product correction: fixed in the source model
     # (Supplementary Table S2 model 13) but its value is unreported.
-    theta_bdp <- fixed(0); label("Fractional under-read of measured FVIII for B-domain-deleted Refacto AF; unreported in source (unitless)") # Supplementary Table S2 model 13 'correction for FVIII-BDD'; value not reported
+    f_underread_bdd <- fixed(0); label("Fractional under-read of measured FVIII for B-domain-deleted Refacto AF; unreported in source (unitless)") # Supplementary Table S2 model 13 'correction for FVIII-BDD'; value not reported
 
     # IIV (exponential). Table 2 reports %CV; omega^2 = log(1 + CV^2).
     # Covariance = r * sqrt(omega2_CL * omega2_V1) with r = 0.456.
@@ -108,7 +108,7 @@ vanMoort_2021_factorviii <- function() {
     # Dose in IU and vc in L give IU/L; divide by 1000 for IU/mL. The
     # endogenous baseline is added and the BDD-product correction applied
     # as in the same group's Preijers 2021 model.
-    Cc <- (central / vc / 1000 + FVIIIRECENT) * (1 - theta_bdp * FORM_FVIII_BDD)
+    Cc <- (central / vc / 1000 + FVIIIRECENT) * (1 - f_underread_bdd * FORM_FVIII_BDD)
     Cc ~ add(addSd) + prop(propSd)
   })
 }

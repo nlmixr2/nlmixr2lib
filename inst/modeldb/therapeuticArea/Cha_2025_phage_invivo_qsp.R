@@ -94,7 +94,6 @@ Cha_2025_phage_invivo_qsp <- function() {
     "I"
   )
   paper_specific_parameters <- c(
-    "km_kill_immune",
     "b50imm",
     "bacteria_0",
     "burst_mpa",
@@ -108,14 +107,14 @@ Cha_2025_phage_invivo_qsp <- function() {
     "log10kinfw_mpa",
     "log10kinfw_ppa",
     "log10kinfw_ppb",
-    "phi_mmm",
-    "phi_mmw",
-    "phi_mwm",
-    "phi_mww",
-    "phi_wmm",
-    "phi_wmw",
-    "phi_wwm",
-    "phi_www"
+    "coef_genotype_mmm",
+    "coef_genotype_mmw",
+    "coef_genotype_mwm",
+    "coef_genotype_mww",
+    "coef_genotype_wmm",
+    "coef_genotype_wmw",
+    "coef_genotype_wwm",
+    "coef_genotype_www"
   )
 
   # Phages are dosed into the central lung titre compartments.
@@ -292,21 +291,21 @@ Cha_2025_phage_invivo_qsp <- function() {
     label("Burst size of PP-B (virions/cell)") # in vitro Table 1 = 19.5
 
     # ---- Subpopulation structure (logit coefficients, from in vitro) -----
-    phi_www <- fixed(0)
+    coef_genotype_www <- fixed(0)
     label("Logit coefficient, all-sensitive genotype, reference (unitless)") # in vitro Table 1 = 0 fixed
-    phi_wwm <- fixed(-4.89892747057375)
+    coef_genotype_wwm <- fixed(-4.89892747057375)
     label("Logit coefficient, PP-B-resistant genotype (unitless)") # in vitro Table 1 = -4.9
-    phi_wmw <- fixed(-7.81216273988249)
+    coef_genotype_wmw <- fixed(-7.81216273988249)
     label("Logit coefficient, PP-A-resistant genotype (unitless)") # in vitro Table 1 = -7.81
-    phi_wmm <- fixed(-7.98297677819687)
+    coef_genotype_wmm <- fixed(-7.98297677819687)
     label("Logit coefficient, PP-A+PP-B-resistant genotype (unitless)") # in vitro Table 1 = -7.98
-    phi_mww <- fixed(-6.83093459478167)
+    coef_genotype_mww <- fixed(-6.83093459478167)
     label("Logit coefficient, MP-A-resistant genotype (unitless)") # in vitro Table 1 = -6.83
-    phi_mwm <- fixed(-7.30874765879888)
+    coef_genotype_mwm <- fixed(-7.30874765879888)
     label("Logit coefficient, MP-A+PP-B-resistant genotype (unitless)") # in vitro Table 1 = -7.31
-    phi_mmw <- fixed(-17.1200513745545)
+    coef_genotype_mmw <- fixed(-17.1200513745545)
     label("Logit coefficient, MP-A+PP-A-resistant genotype (unitless)") # in vitro Table 1 = -17.1
-    phi_mmm <- fixed(-16.3142555665037)
+    coef_genotype_mmm <- fixed(-16.3142555665037)
     label("Logit coefficient, all-resistant genotype (unitless)") # in vitro Table 1 = -16.3
 
     # ---- Phage PK (two-compartment lung; calibrated to in vivo) ----------
@@ -351,14 +350,14 @@ Cha_2025_phage_invivo_qsp <- function() {
     kinfM_PPB <- 10^log10kinfm_ppb
 
     # Genotype fractions from the logit coefficients.
-    e000 <- exp(phi_www)
-    e001 <- exp(phi_wwm)
-    e010 <- exp(phi_wmw)
-    e011 <- exp(phi_wmm)
-    e100 <- exp(phi_mww)
-    e101 <- exp(phi_mwm)
-    e110 <- exp(phi_mmw)
-    e111 <- exp(phi_mmm)
+    e000 <- exp(coef_genotype_www)
+    e001 <- exp(coef_genotype_wwm)
+    e010 <- exp(coef_genotype_wmw)
+    e011 <- exp(coef_genotype_wmm)
+    e100 <- exp(coef_genotype_mww)
+    e101 <- exp(coef_genotype_mwm)
+    e110 <- exp(coef_genotype_mmw)
+    e111 <- exp(coef_genotype_mmm)
     totfr <- e000 + e001 + e010 + e011 + e100 + e101 + e110 + e111
     fr000 <- e000 / totfr
     fr001 <- e001 / totfr

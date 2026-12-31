@@ -69,8 +69,6 @@ Patidar_2024_mAb_human <- function() {
     "atc_l"
   )
   paper_specific_parameters <- c(
-    "alpha_l",
-    "q_lymph_total",
     "ve1",
     "ve2",
     "x_j",
@@ -204,8 +202,8 @@ Patidar_2024_mAb_human <- function() {
     vv2    <- fixed(0.745);  label("Vascular volume in leaky tissue (L)")                                               # Patidar 2024 Suppl. Table 1 (Shah 2012)
     vis1   <- fixed(10.14);  label("Interstitial fluid volume in tight tissue (L)")                                     # Patidar 2024 Suppl. Table 1 (Shah 2012)
     vis2   <- fixed(5.46);   label("Interstitial fluid volume in leaky tissue (L)")                                     # Patidar 2024 Suppl. Table 1 (Shah 2012)
-    sigma_tight <- fixed(0.94); label("Vascular reflection coefficient, tight tissue (unitless)")                        # Patidar 2024 Suppl. Table 1 (Yuan 2018)
-    sigma_leaky <- fixed(0.69); label("Vascular reflection coefficient, leaky tissue (unitless)")                        # Patidar 2024 Suppl. Table 1 (Yuan 2018)
+    reflection_vascular_tight <- fixed(0.94); label("Vascular reflection coefficient, tight tissue (unitless)")                        # Patidar 2024 Suppl. Table 1 (Yuan 2018)
+    reflection_vascular_leaky <- fixed(0.69); label("Vascular reflection coefficient, leaky tissue (unitless)")                        # Patidar 2024 Suppl. Table 1 (Yuan 2018)
     f_recycling_vascular     <- fixed(0.715);  label("Fraction of endosomal recycling directed to vascular space (unitless)")              # Patidar 2024 Suppl. Table 1 (Shah 2012)
     fcrn_b <- fixed(49800);  label("Total FcRn concentration in endosomes (nM)")                                         # Patidar 2024 Suppl. Table 1: 49.8 uM (Yuan 2018)
     gfr    <- fixed(0);      label("Glomerular filtration rate (L/h)")                                                   # Patidar 2024 Suppl. Table 1 prints "--" for the human GFR. Renal clearance is insignificant for antibodies larger than 4 nm (Patidar 2024 "Size-based transport"), so it is switched off rather than filled in from an off-disk source; supply a value to model a human antibody fragment
@@ -249,7 +247,7 @@ Patidar_2024_mAb_human <- function() {
     # Table 2 states that these values apply "for both mouse and human physiology".
     r_large <- fixed(22.85); label("Large pore radius (nm)")                                                              # Patidar 2024 Suppl. Table 2 (Li & Shah 2019)
     r_small <- fixed(4.44);  label("Small pore radius (nm)")                                                              # Patidar 2024 Suppl. Table 2 (Li & Shah 2019)
-    alpha_l <- fixed(0.042); label("Fraction of hydraulic conductivity through large pores (unitless)")                    # Patidar 2024 Suppl. Table 2 (Li & Shah 2019)
+    f_hydraulic_conductance_large_pore <- fixed(0.042); label("Fraction of hydraulic conductivity through large pores (unitless)")                    # Patidar 2024 Suppl. Table 2 (Li & Shah 2019)
     x_j     <- fixed(0.38);  label("Isogravimetric recirculation flow as a fraction of tissue lymph flow (unitless)")      # Patidar 2024 Suppl. Table 2: Jiso = 0.38*L_i (Li & Shah 2019 Suppl. Eq. 14)
     xp_nm3  <- fixed(13197); label("Two-pore permeability constant Xp (nm^3)")                                             # Li & Shah 2019 Suppl. Eq. 20
   })
@@ -286,13 +284,13 @@ Patidar_2024_mAb_human <- function() {
 
     # Size-independent groupings of the PS expressions
     # (Li & Shah 2019 Suppl. Eqs. 23-24); PS_i = xps * L_i (Eqs. 21-22)
-    xps <- xp_nm3 * (1 / ae) * a_small_frac * (1 - alpha_l) / r_small^2
-    xpl <- xp_nm3 * (1 / ae) * a_large_frac * alpha_l / r_large^2
+    xps <- xp_nm3 * (1 / ae) * a_small_frac * (1 - f_hydraulic_conductance_large_pore) / r_small^2
+    xpl <- xp_nm3 * (1 / ae) * a_large_frac * f_hydraulic_conductance_large_pore / r_large^2
 
     # Peclet numbers (Li & Shah 2019 Suppl. Eqs. 29-30). Tissue lymph flow
     # cancels, so a single Pe applies to both tissue compartments.
-    pe_l <- (x_j + alpha_l) * (1 - sigma_large) / xpl
-    pe_s <- (-x_j + (1 - alpha_l)) * (1 - sigma_small) / xps
+    pe_l <- (x_j + f_hydraulic_conductance_large_pore) * (1 - sigma_large) / xpl
+    pe_s <- (-x_j + (1 - f_hydraulic_conductance_large_pore)) * (1 - sigma_small) / xps
 
     # Lymph flow through large and small pores (Patidar 2024 eqs. A40-A43).
     # The small-pore flows carry -Jiso, not +Jiso as printed in A41/A43:
@@ -300,10 +298,10 @@ Patidar_2024_mAb_human <- function() {
     # in through small pores, so J_large + J_small must equal the tissue
     # lymph flow. This is the form given by the cited upstream derivation
     # (Li & Shah 2019 Suppl. Eq. 30).
-    jl1 <- (x_j + alpha_l) * q_lymph_tight
-    js1 <- (-x_j + (1 - alpha_l)) * q_lymph_tight
-    jl2 <- (x_j + alpha_l) * q_lymph_leaky
-    js2 <- (-x_j + (1 - alpha_l)) * q_lymph_leaky
+    jl1 <- (x_j + f_hydraulic_conductance_large_pore) * q_lymph_tight
+    js1 <- (-x_j + (1 - f_hydraulic_conductance_large_pore)) * q_lymph_tight
+    jl2 <- (x_j + f_hydraulic_conductance_large_pore) * q_lymph_leaky
+    js2 <- (-x_j + (1 - f_hydraulic_conductance_large_pore)) * q_lymph_leaky
 
     # Permeability-surface area products (Li & Shah 2019 Suppl. Eqs. 21-22)
     ps_l1 <- xpl * q_lymph_tight
@@ -415,7 +413,7 @@ Patidar_2024_mAb_human <- function() {
     # =====================================================================
     d/dt(a_p) <- krec * ve / vp * fcrna_e -
                  spino_p * kup_p_per_h * a_p +
-                 (q_lymph_total * a_l - (1 - sigma_tight) * q_lymph_tight * a_p - (1 - sigma_leaky) * q_lymph_leaky * a_p) / vp -
+                 (q_lymph_total * a_l - (1 - reflection_vascular_tight) * q_lymph_tight * a_p - (1 - reflection_vascular_leaky) * q_lymph_leaky * a_p) / vp -
                  bind_p
 
     # A2 as printed is -(kpt - Spino*kup_p)*T_p - Spino*kup_p*T_p, which sums
@@ -424,7 +422,7 @@ Patidar_2024_mAb_human <- function() {
     d/dt(t_p) <- ksyn - bind_p - kpt_per_h * t_p
 
     d/dt(atc_p) <- bind_p +
-                   (q_lymph_total * atc_l - (1 - sigma_tight) * q_lymph_tight * atc_p - (1 - sigma_leaky) * q_lymph_leaky * atc_p) / vp +
+                   (q_lymph_total * atc_l - (1 - reflection_vascular_tight) * q_lymph_tight * atc_p - (1 - reflection_vascular_leaky) * q_lymph_leaky * atc_p) / vp +
                    krec * ve / vp * fcrnatc_e -
                    spino_p * kup_p_per_h * atc_p
 
@@ -472,13 +470,13 @@ Patidar_2024_mAb_human <- function() {
     # membrane-antigen degradation constant k_p,Tm, and mass balance with A15
     # requires the membrane complex ATm_v1 here.
     # =====================================================================
-    d/dt(a_v1) <- (1 - sigma_tight) * q_lymph_tight * a_p / vv1 -
+    d/dt(a_v1) <- (1 - reflection_vascular_tight) * q_lymph_tight * a_p / vv1 -
                   flux_tp1 / vv1 +
                   f_recycling_vascular * krec * ve1 / vv1 * fcrna_e1 -
                   spino1 * kup_per_h * a_v1 -
                   bind_v1 - bind_r1 - bind_m1
 
-    d/dt(atc_v1) <- (1 - sigma_tight) * q_lymph_tight * atc_p / vv1 +
+    d/dt(atc_v1) <- (1 - reflection_vascular_tight) * q_lymph_tight * atc_p / vv1 +
                     f_recycling_vascular * krec * ve1 / vv1 * fcrnatc_e1 -
                     spino1 * kup_per_h * atc_v1 +
                     bind_v1
@@ -532,13 +530,13 @@ Patidar_2024_mAb_human <- function() {
     # =====================================================================
     # Leaky tissue -- vascular space (Patidar 2024 eqs. A24-A29)
     # =====================================================================
-    d/dt(a_v2) <- (1 - sigma_leaky) * q_lymph_leaky * a_p / vv2 -
+    d/dt(a_v2) <- (1 - reflection_vascular_leaky) * q_lymph_leaky * a_p / vv2 -
                   (cl_renal * a_v2 + flux_tp2) / vv2 +
                   f_recycling_vascular * krec * ve2 / vv2 * fcrna_e2 -
                   spino2 * kup_per_h * a_v2 -
                   bind_v2 - bind_r2 - bind_m2
 
-    d/dt(atc_v2) <- (1 - sigma_leaky) * q_lymph_leaky * atc_p / vv2 +
+    d/dt(atc_v2) <- (1 - reflection_vascular_leaky) * q_lymph_leaky * atc_p / vv2 +
                     f_recycling_vascular * krec * ve2 / vv2 * fcrnatc_e2 -
                     spino2 * kup_per_h * atc_v2 +
                     bind_v2

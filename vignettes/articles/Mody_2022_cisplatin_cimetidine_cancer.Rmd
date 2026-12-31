@@ -81,7 +81,7 @@ entry. Collected here for review (values shown Huh7 / MDA-MB-468):
 | `limax_cimetidine` (Imax,CIM) | 0.99 / 1 | Table 1 |
 | `lic50_cimetidine` (IC50,CIM) | 3.19 mM = 3190 uM / 3.28 mM = 3280 uM | Table 1 |
 | `hill_cimetidine` (gamma,CIM) | 3.12 / 1.83 | Table 1 |
-| `lpsi` (Layer A) | 0.95 / 1.27 | Results, Figure 2 caption |
+| `lsf_kc50_combination` (Layer A) | 0.95 / 1.27 | Results, Figure 2 caption |
 | `dR/dt = kg*R` | n/a | Eq 3 |
 | `lrbase` (R0) | 100 % (fixed) | Table 2 |
 | `lkgrow` (kg) | 0.011 / 0.018 1/h | Table 2 |
@@ -91,7 +91,7 @@ entry. Collected here for review (values shown Huh7 / MDA-MB-468):
 | `lkkill_cimetidine` (Smax,CIM) | 0.106 / 0.096 1/h | Table 2 |
 | `lkc50_cimetidine` (SC50,CIM) | 36886.97 / 21453.95 uM | Table 2 |
 | `lktr_cimetidine` (1/tau,CIM) | 1.92 / 0.523 1/h | Table 2 |
-| `lpsi` (Layer B) | 0.96 / 2.2 | Table 2 |
+| `lsf_kc50_combination` (Layer B) | 0.96 / 2.2 | Table 2 |
 | Transit chain, kill function, Eq 5i | n/a | Eqs 4a-4e (single agent), 5a-5i (combination) |
 
 # Layer A: static 72-hour concentration-response
@@ -103,8 +103,8 @@ degradation in the medium, the same covariate parameterisation carries over to
 the time-course layer below.
 
 ```{r layerA-grid}
-static_predict <- function(model, cis, cim, psi = NULL) {
-  if (!is.null(psi)) model <- rxode2::ini(model, lpsi = log(psi))
+static_predict <- function(model, cis, cim, sf_kc50_combination = NULL) {
+  if (!is.null(sf_kc50_combination)) model <- rxode2::ini(model, lsf_kc50_combination = log(sf_kc50_combination))
   ev <- data.frame(
     id = seq_along(cis), time = 0, evid = 0, amt = NA_real_,
     CONC_CISPLATIN_UM = cis, CONC_CIMETIDINE_UM = cim
@@ -137,11 +137,11 @@ gateA1 <- lapply(names(mA), function(k) {
   bind_rows(
     tibble(`Cell line` = cell_label[[k]], Drug = "CIS",
            `IC50 (uM)` = ic50_cis,
-           Predicted = static_predict(mA[[k]], ic50_cis, 0, psi = 1),
+           Predicted = static_predict(mA[[k]], ic50_cis, 0, sf_kc50_combination = 1),
            Expected  = 100 * (1 - imax_cis / 2)),
     tibble(`Cell line` = cell_label[[k]], Drug = "CIM",
            `IC50 (uM)` = ic50_cim,
-           Predicted = static_predict(mA[[k]], 0, ic50_cim, psi = 1),
+           Predicted = static_predict(mA[[k]], 0, ic50_cim, sf_kc50_combination = 1),
            Expected  = 100 * (1 - imax_cim / 2))
   )
 }) |> bind_rows() |> mutate(`Abs. difference` = abs(Predicted - Expected))
@@ -168,7 +168,7 @@ cr <- bind_rows(
     mA[[cell]],
     cis = if (drug == "CIS") conc else 0,
     cim = if (drug == "CIM") conc else 0,
-    psi = 1
+    sf_kc50_combination = 1
   )) |>
   ungroup() |>
   mutate(`Cell line` = cell_label[cell])
@@ -187,13 +187,13 @@ ggplot(cr, aes(conc, viability, colour = `Cell line`)) +
 ```{r layerA-psi}
 psiA <- tibble(
   `Cell line`  = unname(cell_label[names(mA)]),
-  psi          = vapply(mA, function(m) exp(m$theta[["lpsi"]]), numeric(1)),
+  sf_kc50_combination          = vapply(mA, function(m) exp(m$theta[["lsf_kc50_combination"]]), numeric(1)),
   Interpretation = c("modestly synergistic/additive", "antagonistic")
 )
 knitr::kable(psiA, digits = 3,
              caption = "Layer A interaction parameter (Results / Figure 2 caption).")
 # OCT2-negative Huh7 psi < 1; OCT2-positive MDA-MB-468 psi > 1.
-stopifnot(psiA$psi[1] < 1, psiA$psi[2] > 1)
+stopifnot(psiA$sf_kc50_combination[1] < 1, psiA$sf_kc50_combination[2] > 1)
 ```
 
 # Layer B: cellular PD time course
@@ -203,8 +203,8 @@ medium, so each drug's driving concentration is a constant covariate supplied on
 the observation records; there are no dosing events.
 
 ```{r layerB-helper}
-run_B <- function(model, cis = 0, cim = 0, psi = NULL, tmax = 96, by = 2) {
-  if (!is.null(psi)) model <- rxode2::ini(model, lpsi = log(psi))
+run_B <- function(model, cis = 0, cim = 0, sf_kc50_combination = NULL, tmax = 96, by = 2) {
+  if (!is.null(sf_kc50_combination)) model <- rxode2::ini(model, lsf_kc50_combination = log(sf_kc50_combination))
   ev <- as.data.frame(rxode2::et(seq(0, tmax, by = by)))
   # Time-varying covariates must be added to the data frame (not the rxEt
   # object, which silently drops column assignments); here they are constant.
@@ -242,7 +242,7 @@ the stimulus is genuinely constant with no extra setup.
 
 ```{r gateB2}
 gateB2 <- lapply(names(mB), function(k) {
-  m <- rxode2::ini(mB[[k]], lpsi = log(1))
+  m <- rxode2::ini(mB[[k]], lsf_kc50_combination = log(1))
   s <- run_B(m, cis = 1, tmax = 5000, by = 10)
   stopifnot(!anyNA(s$transit3_cisplatin))
   kkill <- exp(m$theta[["lkkill_cisplatin"]]); kc50 <- exp(m$theta[["lkc50_cisplatin"]])
@@ -274,7 +274,7 @@ single <- bind_rows(
     run_B(mB[[cell]],
           cis = if (drug == "CIS") conc else 0,
           cim = if (drug == "CIM") conc else 0,
-          psi = 1) |> select(time, viability)
+          sf_kc50_combination = 1) |> select(time, viability)
   )) |>
   ungroup() |> tidyr::unnest(sim) |>
   mutate(`Cell line` = cell_label[cell])
@@ -306,8 +306,8 @@ combo <- expand_grid(cell = names(mB), cis = c(0.05, 0.5), cim = c(500, 2000)) |
   rowwise() |>
   mutate(
     Combination = list(run_B(mB[[cell]], cis = cis, cim = cim) |> select(time, viability)),
-    `CIS alone` = list(run_B(mB[[cell]], cis = cis, psi = 1) |> select(time, viability)),
-    `CIM alone` = list(run_B(mB[[cell]], cim = cim, psi = 1) |> select(time, viability))
+    `CIS alone` = list(run_B(mB[[cell]], cis = cis, sf_kc50_combination = 1) |> select(time, viability)),
+    `CIM alone` = list(run_B(mB[[cell]], cim = cim, sf_kc50_combination = 1) |> select(time, viability))
   ) |>
   ungroup() |>
   pivot_longer(c(Combination, `CIS alone`, `CIM alone`), names_to = "arm", values_to = "sim") |>
@@ -328,18 +328,18 @@ ggplot(combo, aes(time, viability, colour = arm)) +
 The time-course interaction parameter should agree in direction with the static
 competitive-interaction fit: synergistic/additive (`psi < 1`) in OCT2-negative
 Huh7 and antagonistic (`psi > 1`) in OCT2-positive MDA-MB-468. The sign of the
-effect on killing is checked directly: at a fixed combination, a larger `psi`
+effect on killing is checked directly: at a fixed combination, a larger `sf_kc50_combination`
 raises `SC50,CIS` and so reduces cisplatin killing, lifting the viability curve.
 
 ```{r gateB3}
-cmp_last <- function(k, psi) tail(
-  run_B(mB[[k]], cis = 0.5, cim = 2000, psi = psi, tmax = 96, by = 4)$viability, 1
+cmp_last <- function(k, sf_kc50_combination) tail(
+  run_B(mB[[k]], cis = 0.5, cim = 2000, sf_kc50_combination = sf_kc50_combination, tmax = 96, by = 4)$viability, 1
 )
 gateB3 <- tibble(
   `Cell line` = unname(cell_label[names(mB)]),
-  psi = vapply(mB, function(m) exp(m$theta[["lpsi"]]), numeric(1)),
-  `Viability at psi (fitted)` = c(cmp_last("huh7", exp(mB$huh7$theta[["lpsi"]])),
-                                  cmp_last("mdamb468", exp(mB$mdamb468$theta[["lpsi"]]))),
+  sf_kc50_combination = vapply(mB, function(m) exp(m$theta[["lsf_kc50_combination"]]), numeric(1)),
+  `Viability at psi (fitted)` = c(cmp_last("huh7", exp(mB$huh7$theta[["lsf_kc50_combination"]])),
+                                  cmp_last("mdamb468", exp(mB$mdamb468$theta[["lsf_kc50_combination"]]))),
   `Viability at psi = 1`      = c(cmp_last("huh7", 1), cmp_last("mdamb468", 1))
 )
 knitr::kable(gateB3, digits = 3,
@@ -347,9 +347,9 @@ knitr::kable(gateB3, digits = 3,
 # Huh7 psi < 1 kills slightly more than additive (lower viability); MDA-MB-468
 # psi > 1 kills less than additive (higher viability).
 stopifnot(
-  gateB3$psi[1] < 1,
+  gateB3$sf_kc50_combination[1] < 1,
   gateB3$`Viability at psi (fitted)`[1] <= gateB3$`Viability at psi = 1`[1] + 1e-6,
-  gateB3$psi[2] > 1,
+  gateB3$sf_kc50_combination[2] > 1,
   gateB3$`Viability at psi (fitted)`[2] >= gateB3$`Viability at psi = 1`[2] - 1e-6
 )
 ```
@@ -359,10 +359,10 @@ stopifnot(
 | Gate | Scope | Result |
 |---|---|---|
 | A1 | Eq 2 collapses to Eq 1 at the published IC50 (both drugs) | PASS (agreement < 1e-6 %) |
-| A2 | Layer A `psi` direction (synergistic Huh7, antagonistic MDA-MB-468) | PASS |
+| A2 | Layer A `sf_kc50_combination` direction (synergistic Huh7, antagonistic MDA-MB-468) | PASS |
 | B1 | Untreated control equals `100*exp(kg*t)` | PASS (relative error < 1e-4) |
 | B2 | Transit chain converges on the Hill kill rate | PASS (relative difference < 1%) |
-| B3 | Time-course `psi` direction matches the static analysis | PASS |
+| B3 | Time-course `sf_kc50_combination` direction matches the static analysis | PASS |
 
 # Assumptions and deviations
 
@@ -377,14 +377,14 @@ stopifnot(
   viability at baseline (i.e., 100%)", so the static models use 100.
 - **Single-agent arms correspond to `psi = 1`.** The paper fits single agents
   with Eqs 4a-4e, which carry no interaction term, and combinations with Eqs
-  5a-5i, where `psi` multiplies `SC50,CIS` only (Eq 5a). The packaged models
-  encode the combination form; setting `lpsi` to `log(1)` recovers the
+  5a-5i, where `sf_kc50_combination` multiplies `SC50,CIS` only (Eq 5a). The packaged models
+  encode the combination form; setting `lsf_kc50_combination` to `log(1)` recovers the
   single-agent equations exactly, which is what this vignette does wherever it
   plots a single-agent arm.
 - **The CIS half-maximal kill parameters are fixed in the combination fit.** As
   in the paper, the single-agent arms were fitted first and those parameters
-  held fixed while `psi` was estimated from the combination data; this keeps
-  `psi` and `SC50,CIS` separately identifiable.
+  held fixed while `sf_kc50_combination` was estimated from the combination data; this keeps
+  `sf_kc50_combination` and `SC50,CIS` separately identifiable.
 - **No IIV is reported.** Both tables give point estimates with %RSE only, so no
   between-well or between-experiment random effects are encoded. The models carry
   no omegas; all figures are typical-value predictions.

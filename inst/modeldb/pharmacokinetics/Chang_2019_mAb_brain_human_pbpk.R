@@ -145,7 +145,7 @@ Chang_2019_mAb_brain_human_pbpk <- function() {
     # Three parameters estimated against rat brain + systemic mAb datasets (Chang 2019 Table 3)
     lkdeg         <- fixed(log(26.6)); label("Endosomal degradation rate of FcRn-unbound mAb; transferred from rat fit (1/h)")  # Chang 2019 Table 3: rat estimate transferred to this species (26.6 1/h, CV 12.7%)
     lclup_brain   <- fixed(log(0.03)); label("Pinocytosis rate per unit brain capillary endosomal volume; transferred from rat fit (L/h/L)")  # Chang 2019 Table 3: rat estimate transferred to this species (0.03 L/h/L, CV 38.2%)
-    sigma_v_bcsfb <- fixed(0.9974); label("Vascular reflection coefficient for blood-CSF barrier; transferred from rat fit (unitless)")  # Chang 2019 Table 3: rat estimate transferred to this species (0.9974, CV 0.039%)
+    reflection_vascular_bcsfb <- fixed(0.9974); label("Vascular reflection coefficient for blood-CSF barrier; transferred from rat fit (unitless)")  # Chang 2019 Table 3: rat estimate transferred to this species (0.9974, CV 0.039%)
 
     # Peripheral platform parameters inherited from Shah & Betts 2012 (Chang 2019 p. 12-13, Supplementary Table 6)
     lclup  <- fixed(log(0.55));     label("Pinocytosis rate per unit endosomal volume for non-brain tissues; literature value (L/h/L)") # Chang 2019 p. 13 and Supplementary Table 6
@@ -160,7 +160,7 @@ Chang_2019_mAb_brain_human_pbpk <- function() {
   model({
     kdeg        <- exp(lkdeg)
     clup_br     <- exp(lclup_brain)
-    sig_v_bcsfb <- sigma_v_bcsfb
+    sig_v_bcsfb <- reflection_vascular_bcsfb
     clup        <- exp(lclup)
     fcrn_M      <- exp(lfcrn)
     c_lnlf      <- exp(lf_lymph_node_flow)

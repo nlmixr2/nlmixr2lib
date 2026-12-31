@@ -211,7 +211,7 @@ ev_s7 <- backbones |>
 s7 <- rxSolve(mod_kva, ev_s7, omega = NA, sigma = NA, returnType = "data.frame",
               keep = "backbone")
 s7 <- s7 |>
-  transmute(backbone, K10 = lambda10, K21 = lambda21, K32 = lambda32,
+  transmute(backbone, K10 = k_kva1_kva0, K21 = k_kva2_kva1, K32 = k_kva34_kva2,
             GNu = gnu, GMu = gmu_i, GNd = gnd)
 paper_s7 <- tibble::tribble(
   ~backbone,     ~K10,     ~K21,     ~K32,    ~GNu,    ~GMu,   ~GNd,
@@ -274,9 +274,9 @@ gnd <- exp(pars$lgnd) * pars$cov_bor_gnd
 rates <- tibble::tibble(
   conc = conc,
   `up (0->1, 1->2, 2->3/4)` = gnu * cn^gmu,
-  `down 1->0` = exp(pars$llambda10) * pars$cov_bor_lambda10 * gnd / (1 + gnd * cn^pars$gmd),
-  `down 2->1` = exp(pars$llambda21) * gnd / (1 + gnd * cn^pars$gmd),
-  `down 3/4->2` = exp(pars$llambda32) * gnd / (1 + gnd * cn^pars$gmd)
+  `down 1->0` = exp(pars$lk_kva1_kva0) * pars$cov_bor_k_kva1_kva0 * gnd / (1 + gnd * cn^pars$gmd),
+  `down 2->1` = exp(pars$lk_kva2_kva1) * gnd / (1 + gnd * cn^pars$gmd),
+  `down 3/4->2` = exp(pars$lk_kva34_kva2) * gnd / (1 + gnd * cn^pars$gmd)
 )
 rates |>
   filter(conc > 0) |>

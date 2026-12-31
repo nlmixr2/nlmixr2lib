@@ -50,7 +50,7 @@ The table below collects them in one place for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lalpha` (alpha)         | log(0.0832) | Xiang 2018 Table 1, row 1 (a) |
+| `lslope_bai` (alpha)         | log(0.0832) | Xiang 2018 Table 1, row 1 (a) |
 | `lkin_tnf` (kinTNF)      | log(3740)   | Xiang 2018 Table 1, row 2 (k_inTNFa) |
 | `lkout_tnf` (koutTNF)    | log(0.0463) | Xiang 2018 Table 1, row 3 (k_outTNFa) |
 | `lkin_il6` (kinIL6)      | log(0.353)  | Xiang 2018 Table 1, row 4 (k_inIL-6) |
@@ -59,7 +59,7 @@ The table below collects them in one place for review.
 | `lkin_inos` (kiniNOS)    | log(0.00169)| Xiang 2018 Table 1, row 7 (k_iniNOS) |
 | `lmtt_inos` (tau2)           | log(1.41)   | Xiang 2018 Table 1, row 8 (tau_2) |
 | `lkin_no` (kinNO)        | log(0.0605) | Xiang 2018 Table 1, row 9 (k_inNO) |
-| `ldelta` (delta)         | log(1.35)   | Xiang 2018 Table 1, row 10 (delta) |
+| `lpow_inos` (delta)         | log(1.35)   | Xiang 2018 Table 1, row 10 (delta) |
 | `kout_inos`              | fixed(0)    | Xiang 2018 Results, Model Simulation paragraph 1 (koutiNOS fixed to 0) |
 | `kout_no`                | fixed(0)    | Xiang 2018 Results, Model Simulation paragraph 1 (koutNO fixed to 0) |
 | `lrbase_tnf`             | log(1000)   | Xiang 2018 Figure 4A, control curve at t = 0 (digitised) |
@@ -124,7 +124,7 @@ side of each ODE in `model()`; the left-hand side must equal
 ```{r param-table, echo = FALSE}
 tibble::tribble(
   ~Parameter,    ~`Paper (Table 1)`, ~`File (ini)`,        ~CV_pct_in_paper,
-  "alpha",       0.0832,             exp(-2.4866),          "15%",
+  "slope_bai",       0.0832,             exp(-2.4866),          "15%",
   "kinTNF",      3740,               exp(8.2267),           "6%",
   "koutTNF",     0.0463,             exp(-3.0719),          "32%",
   "kinIL6",      0.353,              exp(-1.0413),          "9%",
@@ -133,7 +133,7 @@ tibble::tribble(
   "kiniNOS",     0.00169,            exp(-6.3819),          "9%",
   "mtt_inos",        1.41,               exp(0.3436),           "13%",
   "kinNO",       0.0605,             exp(-2.8042),          "37%",
-  "delta",       1.35,               exp(0.3001),           "9%",
+  "pow_inos",       1.35,               exp(0.3001),           "9%",
   "koutiNOS",    0,                  0,                     "fixed to 0",
   "koutNO",      0,                  0,                     "fixed to 0"
 ) |>

@@ -37,7 +37,7 @@ with total hemoglobin (tHb) measured pre-donation and at multiple time points
 during regeneration via the optimised CO-rebreathing method (Schmidt 2005).
 
 Tetschke 2018 fit the model to 276 tHb observations from 29 subjects in NONMEM
-7.4 with FOCE-I, diagonal OMEGA, exponential (log-normal) IIV on `beta` and
+7.4 with FOCE-I, diagonal OMEGA, exponential (log-normal) IIV on `sf_maturation` and
 `gain_feedback`, and an additive residual error model. The subject-specific Base value
 was held fixed per subject from the arithmetic mean of pre-donation tHb
 measurements (Section 3.3). The additive residual SD was not reported in the
@@ -62,7 +62,7 @@ collects them in one place for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lbeta = log(1.02)` (typical beta) | 1.02 | Tetschke 2018 Section 4.2 (population fixed effect, SE 0.151) |
+| `lsf_maturation = log(1.02)` (typical beta) | 1.02 | Tetschke 2018 Section 4.2 (population fixed effect, SE 0.151) |
 | `lgamma = log(0.46)` (typical gamma) | 0.46 | Tetschke 2018 Section 4.2 (population fixed effect, SE 0.0651) |
 | `etalbeta ~ 0.294` (IIV variance) | 0.294 | Tetschke 2018 Section 4.2 (diagonal OMEGA, SE 0.125) |
 | `etalgamma ~ 0.346` (IIV variance) | 0.346 | Tetschke 2018 Section 4.2 (diagonal OMEGA, SE 0.148) |
@@ -107,7 +107,7 @@ mixing in the published equations is preserved verbatim by design.
 
 ```{r param-table}
 data.frame(
-  parameter   = c("beta", "gain_feedback",
+  parameter   = c("sf_maturation", "gain_feedback",
                   "IIV(beta) variance", "IIV(gamma) variance",
                   "k1 (1/d)", "k2 (1/d)", "alpha (1/d)",
                   "Base reference (g)"),
@@ -251,8 +251,8 @@ ggplot(vpc_summary, aes(time, Q50)) +
 
 # Sensitivity analysis (replicates Tetschke 2018 Figure 2 and Figure 3)
 
-The paper's Figures 2 and 3 are Monte-Carlo plots showing how varying `beta`
-(holding `gain_feedback` fixed) and `gain_feedback` (holding `beta` fixed) shape the
+The paper's Figures 2 and 3 are Monte-Carlo plots showing how varying `sf_maturation`
+(holding `gain_feedback` fixed) and `gain_feedback` (holding `sf_maturation` fixed) shape the
 regeneration trajectory. Reproduce the same sensitivity here using a typical
 `Base = 885.42`:
 
@@ -269,7 +269,7 @@ ev_one <- function(THB_MASS) {
 beta_grid  <- seq(0.6, 3.0, length.out = 8)
 sens_beta  <- do.call(rbind, lapply(beta_grid, function(b) {
   mod_b <- mod_typ |>
-    rxode2::ini(lbeta = log(b))
+    rxode2::ini(lsf_maturation = log(b))
   s <- rxode2::rxSolve(mod_b, events = ev_one(885.42), returnType = "data.frame")
   s$beta_set <- b
   s
@@ -277,7 +277,7 @@ sens_beta  <- do.call(rbind, lapply(beta_grid, function(b) {
 
 ggplot(sens_beta, aes(time, thb, group = beta_set, colour = beta_set)) +
   geom_line() +
-  scale_colour_viridis_c(name = "beta") +
+  scale_colour_viridis_c(name = "sf_maturation") +
   labs(x = "Time (day)", y = "tHb (g)",
        title = "Sensitivity to beta (gamma fixed at typical 0.46)",
        caption = "Replicates Tetschke 2018 Figure 2 -- larger beta -> faster regeneration.") +
@@ -311,7 +311,7 @@ values from Tetschke 2018 Table 1.
 
 ```{r mass-balance}
 Base  <- 885.42
-beta  <- 1.02
+sf_maturation  <- 1.02
 gain_feedback <- 0.46
 k1    <- 1 / 8
 k2    <- 1 / 6
@@ -328,9 +328,9 @@ c(
   X0     = X0,    Fb_bar = Fb_bar
 )
 
-dx1 <- beta * (X0 - k1 * x1_bar) + Fb_bar * x1_bar
-dx2 <- beta * (k1 * x1_bar - k2 * x2_bar)
-dx3 <- beta * (k2 * x2_bar - alpha * x3_bar)
+dx1 <- sf_maturation * (X0 - k1 * x1_bar) + Fb_bar * x1_bar
+dx2 <- sf_maturation * (k1 * x1_bar - k2 * x2_bar)
+dx3 <- sf_maturation * (k2 * x2_bar - alpha * x3_bar)
 c(dx1 = dx1, dx2 = dx2, dx3 = dx3)
 
 stopifnot(abs(dx1) < 1e-9, abs(dx2) < 1e-9, abs(dx3) < 1e-9)

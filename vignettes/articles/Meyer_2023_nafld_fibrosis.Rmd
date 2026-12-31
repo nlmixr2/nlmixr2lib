@@ -75,12 +75,12 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | Chain structure, F0 <-> F1 <-> F2 <-> F3 <-> F4 | -- | Figure 1; Methods 'Model development' |
 | Non-progressors never leave F0; only F0 starters can be non-progressors | -- | Methods 'Model development'; `run_fibrosis_model.m` and `run_fibrosis_model_popgen.m` in the model code |
-| `ltau_f0_f1`, `ltau_f1_f0` | log(5.7), log(10) months | Table 3 'Fitted parameters', F0 <-> F1 |
-| `ltau_f1_f2`, `ltau_f2_f1` | log(86), log(51) months | Table 3 'Fitted parameters', F1 <-> F2 |
-| `ltau_f2_f3`, `ltau_f3_f2` | log(97), log(208) months | Table 3 'Fitted parameters', F2 <-> F3 |
-| `ltau_f3_f4`, `ltau_f4_f3` | log(116), log(526) months | Table 3 'Fitted parameters', F3 <-> F4 |
+| `lmtt_f0_f1`, `lmtt_f1_f0` | log(5.7), log(10) months | Table 3 'Fitted parameters', F0 <-> F1 |
+| `lmtt_f1_f2`, `lmtt_f2_f1` | log(86), log(51) months | Table 3 'Fitted parameters', F1 <-> F2 |
+| `lmtt_f2_f3`, `lmtt_f3_f2` | log(97), log(208) months | Table 3 'Fitted parameters', F2 <-> F3 |
+| `lmtt_f3_f4`, `lmtt_f4_f3` | log(116), log(526) months | Table 3 'Fitted parameters', F3 <-> F4 |
 | `fprog` | 0.64 | Table 3 'Progressor fraction'; Discussion ('64%') |
-| `ltau_f0_f1_cusi2016` ... `ltau_f3_f4_cusi2016` | log(9.3), log(68), log(52), log(374) months | Table 3 'Placebo (alpha)' Forward column |
+| `lmtt_f0_f1_cusi2016` ... `lmtt_f3_f4_cusi2016` | log(9.3), log(68), log(52), log(374) months | Table 3 'Placebo (alpha)' Forward column |
 | Placebo backward taus = natural history | 10, 51, 208, 526 months | Table 3 'Placebo (alpha)' Backward column; Methods (alpha acts on forward rates only) |
 | `ltau_*_pioglitazone` (8 values) | 139, 3.8, 1750, 7.6, 1570, 171, 374000, 2140 months | Table 3 'Pioglitazone (alpha beta)' columns |
 | Rates `p = 1/tau`; `alpha`, `beta` as rate multipliers | -- | Table 3 footnote ('tau_n Reaction Time (months) 1/p_n'); `fibrosis_model_construct.m` |

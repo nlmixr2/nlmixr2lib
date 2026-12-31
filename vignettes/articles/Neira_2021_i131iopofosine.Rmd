@@ -57,7 +57,7 @@ Table 3 'Blood Fraction [%]' converted to fractions.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lambda_phy` | ln(2) / (8.0252 d x 24 h/d) = 0.003599 1/h, fixed | Eq. 5 and Eqs. SM1-SM9 (symbol only); 131I half-life from ICRP Publication 107 (not printed in the paper) |
+| `kdecay_physical` | ln(2) / (8.0252 d x 24 h/d) = 0.003599 1/h, fixed | Eq. 5 and Eqs. SM1-SM9 (symbol only); 131I half-life from ICRP Publication 107 (not printed in the paper) |
 | `lk_central_heart` | log(0.23) | Table 3 'Blood to heart fast' |
 | `lk_heart_central` | log(6.8) | Table 3 'Heart fast to blood' |
 | `lk_heart_heart_deep` | log(9.3e-4) | Table 3 'Heart fast to slow' |
@@ -101,7 +101,7 @@ Table 3 'Blood Fraction [%]' converted to fractions.
 | Quantity | Units | Note |
 |----------|-------|------|
 | every state, every `A<organ>` output | % of injected activity | dose `amt = 100` into `central` |
-| every rate constant, `lambda_phy` | 1/h | each term `k * y` is %IA/h, matching `d/dt(y)` |
+| every rate constant, `kdecay_physical` | 1/h | each term `k * y` is %IA/h, matching `d/dt(y)` |
 | `fblood_<organ>` | fraction | multiplies the blood activity, giving %IA |
 
 Each ODE term is a rate constant (1/h) times an activity (%IA), so every right
@@ -394,7 +394,7 @@ size is consistent with rounding of Table 3 rather than a structural error.
   cumulative excreted activity, decaying physically, which is what the urine
   data of Grudzinski 2017 measure (Figure 5b).
 * **Isotope.** The model is the 131I form. The same rate constants describe
-  124I-CLR1404 biokinetics, but with a different `lambda_phy`
+  124I-CLR1404 biokinetics, but with a different `kdecay_physical`
   (124I half-life 4.18 days); a user simulating 124I PET imaging would replace
   that one fixed value.
 * **Models not extracted.** The paper also fits the same structure to

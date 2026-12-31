@@ -84,7 +84,7 @@ the ODE block (structure). The table collects the key origins.
 | IP depot ODE | n/a | Supplement Eq. S24 |
 | `pup` (max phagocytosis rate) | 0.995 mL/h/mL | Table S7; optimized (Section 3.4) |
 | `kbile` (biliary excretion) | 0.0128 1/h | Table S7; optimized (Section 3.4) |
-| `sigma_l` (lymph reflection) | 0.64 | Table S7; optimized (Section 3.4) |
+| `reflection_lymph` (lymph reflection) | 0.64 | Table S7; optimized (Section 3.4) |
 | `fbio` (IP bioavailability) | 0.76 | Table S7; optimized (Section 3.4) |
 | `clup` (pino/exocytosis) | 0.05 mL/h/mL | Table S7 (Section 2.9.3) |
 | `km` (phagocytosis half-saturation) | 5000 ug/mL | Table S7 (Alkilany & Murphy) |

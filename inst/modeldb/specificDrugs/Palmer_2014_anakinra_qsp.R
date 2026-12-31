@@ -68,11 +68,6 @@ Palmer_2014_anakinra_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "bl_beta_cell",
-    "bl_f_pi",
-    "bl_glucose",
-    "bl_il1ra",
-    "bl_isc",
     "il1b_healthy",
     "k_rep",
     "kf_pi",
@@ -88,11 +83,10 @@ Palmer_2014_anakinra_qsp <- function() {
     "k_uptake_glucose_insulin_independent",
     "kxgi",
     "kxi",
-    "lambda_a1c",
+    "pow_glucose_glycation",
     "tgl",
     "vf_pi",
     "vfg_pi",
-    "hill_insulin_secretion",
     "vha",
     "vhr",
     "vla",
@@ -102,7 +96,9 @@ Palmer_2014_anakinra_qsp <- function() {
     "xha",
     "xhr",
     "xla",
-    "xlr"
+    "xlr",
+    "kequil_isc",
+    "kequil_pi"
   )
   units <- list(
     time = "day",
@@ -286,7 +282,7 @@ Palmer_2014_anakinra_qsp <- function() {
     # --- HbA1c 12-transit RBC sub-model (Supplement 4 Step 1, Supplement 5 paramsHbA1C) ---
     ktr_rbc    <- fixed(12 / 100);  label("RBC transit rate constant Ktr; 12 compartments over 100-day lifespan (1/day)") # Supplement 5 paramsHbA1C Ktr -> 12/100 (Lledo-Garcia 2012, 2013)
     kin_rbc    <- fixed(1.05);      label("RBC hemoglobin synthesis rate Kin; cancels in HbA1c percentage (not stated)")  # Supplement 5 paramsHbA1C Kin -> 1.05 (Hamren 2008)
-    lambda_a1c <- fixed(0.743);     label("Power exponent of glucose on hemoglobin glycation lambda (unitless)")          # Supplement 5 paramsHbA1C lambda -> 0.743 (Hamren 2008)
+    pow_glucose_glycation <- fixed(0.743);     label("Power exponent of glucose on hemoglobin glycation lambda (unitless)")          # Supplement 5 paramsHbA1C lambda -> 0.743 (Hamren 2008)
     kglucose   <- fixed(0.000292);  label("Glucose-dependent glycation rate constant Kglucose (1/(mM^0.743*day))")        # Supplement 5 paramsHbA1C Kglucose -> 0.000292 (Hamren 2008)
 
     # --- IL-1R competitive modulation (Supplement 4 Eq 4, Table S2, Supplement 5 paramsModulation) ---
@@ -297,7 +293,7 @@ Palmer_2014_anakinra_qsp <- function() {
     ks_isc  <- fixed(0.291008087106099); label("Maximal insulin secretion scaling factor ks (pM/(min*%))")        # Table S2 ks = 0.291; Supplement 5 exact SS = 0.2910080871060985
     vs_isc  <- fixed(0.7);               label("Maximal fractional inhibition of insulin secretion vs (unitless)") # Table S2 vs = 0.7 (Maedler 2002, 2006); Supplement 5
     kms_isc <- fixed(0.021);             label("Half-maximal IL-1R modulation for secretion inhibition kms (unitless)") # Table S2 kms = 0.021; Supplement 5
-    tau_isc <- fixed(0.5);               label("Equilibration rate constant for insulin secretion capacity taus (1/day)") # Table S2 tau_s = 0.5 day^-1; Supplement 5 taus -> 0.5
+    kequil_isc <- fixed(0.5);               label("Equilibration rate constant for insulin secretion capacity taus (1/day)") # Table S2 tau_s = 0.5 day^-1; Supplement 5 taus -> 0.5
 
     # --- Proinsulin-to-insulin secretion factor (Supplement 4 Eq 9, Table S2, Supplement 5 paramsFunction) ---
     kf_pi   <- fixed(0.00957753808779191); label("Basal proinsulin secretion scaling factor kf (unitless)")              # Table S2 kf = 0.00958; Supplement 5 exact SS = 0.009577538087791911
@@ -306,7 +302,7 @@ Palmer_2014_anakinra_qsp <- function() {
     vfg_pi  <- fixed(4);                   label("Maximal glucose-driven fold increase in PI/I secretion vfg (unitless)") # Table S2 vfg = 4 (Borjesson 2007); Supplement 5
     kmfg_pi <- fixed(9);                   label("Glucose EC50 for PI/I secretion factor kmfg; assumed equal to Gh (mM)") # Table S2 kmfg = 9 mM; Supplement 5
     xfg_pi  <- fixed(4);                   label("Hill exponent for glucose effect on PI/I factor xfg; assumed equal to vh (unitless)") # Table S2 xfg = 4; Supplement 5
-    tau_pi  <- fixed(0.5);                 label("Equilibration rate constant for PI/I secretion factor tauf (1/day)")   # Table S2 tau_f = 0.5 day^-1; Supplement 5 tauf -> 0.5
+    kequil_pi  <- fixed(0.5);                 label("Equilibration rate constant for PI/I secretion factor tauf (1/day)")   # Table S2 tau_f = 0.5 day^-1; Supplement 5 tauf -> 0.5
 
     # --- Beta-cell turnover: apoptosis and replication (Supplement 4 Eqs 6-8, Table S2, Supplement 5 paramsTurnover) ---
     k_apop_beta_cell <- fixed(0.000552021517102881); label("Basal beta-cell apoptosis rate scaling factor ka (1/day)")       # Table S2 ka = 0.000552 day^-1; Supplement 5 exact SS = 0.000552021517102881
@@ -357,7 +353,7 @@ Palmer_2014_anakinra_qsp <- function() {
     il1ra(0)     <- bl_il1ra
 
     # Analytical steady-state initialization of the 12 non-glycated and 12 glycated RBC transit pools
-    kg0   <- kglucose * bl_glucose^lambda_a1c
+    kg0   <- kglucose * bl_glucose^pow_glucose_glycation
     r_rbc <- ktr_rbc / (ktr_rbc + kg0)
     tot0  <- kin_rbc / ktr_rbc
     rbc1(0)  <- tot0 * r_rbc
@@ -445,8 +441,8 @@ Palmer_2014_anakinra_qsp <- function() {
 
     # 7. Beta-cell mass, insulin secretion capacity, and PI/I factor ODEs (Eqs 5, 6, 9)
     d/dt(beta_cell) <- (replication - apoptosis) * beta_cell
-    d/dt(isc)       <- tau_isc * (ks_isc * (1 - vs_isc * il1r / (kms_isc + il1r)) - isc)
-    d/dt(f_pi)      <- tau_pi * (
+    d/dt(isc)       <- kequil_isc * (ks_isc * (1 - vs_isc * il1r / (kms_isc + il1r)) - isc)
+    d/dt(f_pi)      <- kequil_pi * (
       kf_pi *
         (1 + vf_pi * il1r / (kmf_pi + il1r)) *
         (1 + vfg_pi * glucose^xfg_pi / (kmfg_pi^xfg_pi + glucose^xfg_pi)) -
@@ -466,7 +462,7 @@ Palmer_2014_anakinra_qsp <- function() {
     d/dt(il1ra) <- 0
 
     # 9. HbA1c 12-transit RBC glycation chain (Supplement 5 eqsHbA1C)
-    kg <- kglucose * glucose^lambda_a1c
+    kg <- kglucose * glucose^pow_glucose_glycation
     d/dt(rbc1)  <- kin_rbc - ktr_rbc * rbc1 - kg * rbc1
     d/dt(rbc2)  <- ktr_rbc * rbc1  - ktr_rbc * rbc2  - kg * rbc2
     d/dt(rbc3)  <- ktr_rbc * rbc2  - ktr_rbc * rbc3  - kg * rbc3

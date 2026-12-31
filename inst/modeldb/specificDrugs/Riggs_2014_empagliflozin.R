@@ -64,7 +64,7 @@ Riggs_2014_empagliflozin <- function() {
     "fpg_base_d",
     "fpg_base_e",
     "lkhba1cin",
-    "eta_share",
+    "sf_eta_khba1cout",
     "lhba1c_base",
     "lhba1c_base_c",
     "lhba1c_base_d",
@@ -370,7 +370,7 @@ Riggs_2014_empagliflozin <- function() {
     lkhba1cout <- log(0.167 / 168) ; label("First-order HbA1c removal rate constant kHbA1c,out (1/h)")   # Table 2 theta_26 = 0.167 week^-1 -> /168 h per week
     lkhba1cin  <- log(0.078 / 168) ; label("HbA1c production rate constant kHbA1c,in; FPG (%/h/(mmol/L))")  # Table 2 theta_27 = 0.078 pct week^-1 mmol/L^-1 -> /168
     hba1c_limit <- 3.34 ; label("HbA1c physiologic limit parameter HbA1c,limit (%)")   # Table 2 theta_22 = 3.34 pct (bootstrap median 3.52)
-    eta_share   <- 2.7  ; label("Shared-eta scaling: eta on kHbA1c,out equals theta_29 times the eta on kHbA1c,in (unitless)")  # Table 2 theta_29 = 2.7 (bootstrap median 2.59)
+    sf_eta_khba1cout   <- 2.7  ; label("Shared-eta scaling: eta on kHbA1c,out equals theta_29 times the eta on kHbA1c,in (unitless)")  # Table 2 theta_29 = 2.7 (bootstrap median 2.59)
 
     # Baseline HbA1c is study-specific. Study B carries the un-suffixed
     # name so that the IIV below pairs with a fixed effect of the same
@@ -514,7 +514,7 @@ Riggs_2014_empagliflozin <- function() {
     # The eta on kHbA1c,out is theta_29 times the eta on kHbA1c,in
     # (Table 2 theta_29 = 2.7), not an independent random effect.
     khba1cin  <- exp(lkhba1cin  + etalkhba1cin)
-    khba1cout <- exp(lkhba1cout + eta_share * etalkhba1cin)
+    khba1cout <- exp(lkhba1cout + sf_eta_khba1cout * etalkhba1cin)
     d/dt(hba1c) <- khba1cin * glucose - khba1cout * hba1c * (1 - hba1c_limit / hba1c)
     hba1c(0)    <- hba1c_base
 

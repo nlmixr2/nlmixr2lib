@@ -52,12 +52,7 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     "fetus_betamethasone",
     "depot_im_acetate_betamethasone"
   )
-  paper_specific_parameters <- c(
-    "lvamniotic",
-    "lvfetus",
-    "bpr_fetal",
-    "rho_tissue"
-  )
+  paper_specific_parameters <- c("lvamniotic", "lvfetus")
 
   compartmentData <- list(
     depot_oral_dexamethasone = list(
@@ -151,7 +146,7 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
     lv_placenta <- fixed(log(0.640)); label("Placenta volume V^p (L)") # Table S2: 0.640 L (Abduljalil 2012)
     lvamniotic <- fixed(log(0.886)); label("Amniotic fluid volume V_a (L)") # Table S2: 0.886 L (Abduljalil 2012)
     bw_maternal <- fixed(76.27); label("Typical maternal body weight BW^m (kg)") # Table S2: 76.27 kg (Abduljalil 2012)
-    rho_tissue <- fixed(1); label("Tissue density rho (kg/L)") # Table S2: 1.0 kg/L, assigned; Methods Eq. 13
+    density <- fixed(1); label("Tissue density rho (kg/L)") # Table S2: 1.0 kg/L, assigned; Methods Eq. 13
     bpr <- fixed(1); label("Maternal blood-to-plasma ratio R^m_b (unitless)") # Table S2: 1.0, assigned; Methods 'were set to 1'
     bpr_fetal <- fixed(1); label("Fetal blood-to-plasma ratio R^f_b (unitless)") # Table S2: 1.0, assigned
     clrat_fetal <- fixed(33.8); label("Ratio of maternal to fetal elimination clearance CL^m / CL^f (unitless)") # Table S2 footnote and Methods: CL^f = CL^m / 33.8 (CYP3A4 vs CYP3A7, Stevens 2003)
@@ -198,7 +193,7 @@ Krzyzanski_2023_corticosteroids_mpbpk <- function() {
 
     # Eq. 13: maternal tissue volume = body volume less blood, fetus, placenta
     # and amniotic fluid (65.65 L; Table S2 prints 65.66)
-    vtissue <- bw_maternal / rho_tissue - v_blood - vfetus - v_placenta - vamniotic
+    vtissue <- bw_maternal / density - v_blood - vfetus - v_placenta - vamniotic
     # Eq. 14: split between Tissue 1 and Tissue 2
     vp <- frac_vt_tissue1 * vtissue
     vp2 <- (1 - frac_vt_tissue1) * vtissue

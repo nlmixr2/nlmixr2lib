@@ -206,7 +206,7 @@ while the arterial residual stays very low -- the paper's central result.
 ```{r fig4bc}
 # Chronic: on for 60 min out of every 1440 min (once daily), 10 days.
 ev_chronic <- rxode2::et(seq(0, 10 * 1440, by = 2))
-s_chr <- solve_case("human", "xenon", ev_chronic, extra = c(tau_exp = 1440, t_exp = 60))
+s_chr <- solve_case("human", "xenon", ev_chronic, extra = c(tperiod_exposure = 1440, t_exp = 60))
 
 # Figure 4b: poorly-perfused fat concentration over the 10 days.
 ggplot(s_chr, aes(time / 1440, fat_poor)) +

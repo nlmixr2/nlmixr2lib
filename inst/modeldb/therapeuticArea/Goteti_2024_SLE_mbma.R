@@ -392,12 +392,12 @@ Goteti_2024_SLE_mbma <- function() {
   )
 
   paper_specific_parameters <- c(
-    "theta_wk4_sri",
-    "delta_wk24_sri",
-    "theta_wk4_bicla",
-    "delta_wk24_bicla",
-    "beta_sledai_mu",
-    "beta_sledai_delta",
+    "disease_latent_wk4_sri",
+    "change_latent_wk24_sri",
+    "disease_latent_wk4_bicla",
+    "change_latent_wk24_bicla",
+    "coef_sledai_baseline",
+    "coef_sledai_change",
     "c_sri5",
     "c_sri6"
   )
@@ -424,24 +424,24 @@ Goteti_2024_SLE_mbma <- function() {
     # the latent scale.
     # ============================================================
 
-    theta_wk4_sri <- log(0.170 / (1 - 0.170))
+    disease_latent_wk4_sri <- log(0.170 / (1 - 0.170))
     label("SRI: latent SLE disease at week 4, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale equivalent 0.170 per Table 3 (unitless)")
     # Goteti 2024 Table 3 theta_wk4,SRI = 0.170 (90% CI 0.147, 0.197);
     # logit(0.170) = log(0.170/0.830) = -1.5872.
 
-    delta_wk24_sri <- log(0.469 / (1 - 0.469)) -
+    change_latent_wk24_sri <- log(0.469 / (1 - 0.469)) -
                       log(0.170 / (1 - 0.170))
     label("SRI: latent-scale increment from week 4 to week 24, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale wk-24 value 0.469 per Table 3 for theta_wk4,SRI + delta_wk24,SRI (unitless)")
     # Table 3 theta_wk4,SRI + delta_wk24,SRI = 0.469 (90% CI 0.419,
     # 0.520); on latent scale = logit(0.469) - logit(0.170) = -0.1241 -
     # (-1.5872) = 1.4631.
 
-    theta_wk4_bicla <- log(0.247 / (1 - 0.247))
+    disease_latent_wk4_bicla <- log(0.247 / (1 - 0.247))
     label("BICLA: latent SLE disease at week 4, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale equivalent 0.247 per Table 3 (unitless)")
     # Table 3 theta_wk4,BICLA = 0.247 (90% CI 0.233, 0.262);
     # logit(0.247) = log(0.247/0.753) = -1.1155.
 
-    delta_wk24_bicla <- log(0.412 / (1 - 0.412)) -
+    change_latent_wk24_bicla <- log(0.412 / (1 - 0.412)) -
                         log(0.247 / (1 - 0.247))
     label("BICLA: latent-scale increment from week 4 to week 24, placebo + SoC, SLEDAI = 10.5; logit scale; probability-scale wk-24 value 0.412 per Table 3 for theta_wk4,BICLA + delta_wk24,BICLA (unitless)")
     # Table 3 theta_wk4,BICLA + delta_wk24,BICLA = 0.412 (90% CI 0.354,
@@ -457,11 +457,11 @@ Goteti_2024_SLE_mbma <- function() {
     # SLEDAI covariate (Goteti 2024 Eq 8) - multiplicative on latent
     # scale.
     # ============================================================
-    beta_sledai_mu <- 0.208
+    coef_sledai_baseline <- 0.208
     label("SLEDAI relative-change coefficient on latent mu_ijk; per unit SLEDAI above 10.5 (unitless)")
     # Table 3 beta_SLEDAI,0 = 0.208 (90% CI 0.165, 0.251).
 
-    beta_sledai_delta <- 0.255
+    coef_sledai_change <- 0.255
     label("SLEDAI relative-change coefficient on latent delta_ijk; per unit SLEDAI above 10.5 (unitless)")
     # Table 3 beta_SLEDAI,delta = 0.255 (90% CI 0.210, 0.302).
 
@@ -598,8 +598,8 @@ Goteti_2024_SLE_mbma <- function() {
     # centered at 10.5; enters multiplicatively as (1 + beta * x_ij) on
     # both mu and delta.
     sledai_dev <- SCORE_SLEDAI - 10.5
-    sledai_mu_fx    <- 1 + beta_sledai_mu    * sledai_dev
-    sledai_delta_fx <- 1 + beta_sledai_delta * sledai_dev
+    sledai_mu_fx    <- 1 + coef_sledai_baseline    * sledai_dev
+    sledai_delta_fx <- 1 + coef_sledai_change * sledai_dev
 
     # -------- Continuous-Emax drug effects (Eq 9) ------
     # Each per-drug xi is (Dose * Emax) / (Dose + ED50); zero when the
@@ -634,14 +634,14 @@ Goteti_2024_SLE_mbma <- function() {
 
     # -------- Study-arm latent parameters (Eq 6, 7 with study etas) ---
     # SRI endpoint
-    theta_wk4_SRI_i    <- theta_wk4_sri    + eta_wk4_SRI
-    delta_wk24_SRI_i   <- delta_wk24_sri   + eta_delta_SRI
+    theta_wk4_SRI_i    <- disease_latent_wk4_sri    + eta_wk4_SRI
+    delta_wk24_SRI_i   <- change_latent_wk24_sri   + eta_delta_SRI
     delta_SRI          <- delta_wk24_SRI_i / (a4 - a24)
     mu_SRI             <- theta_wk4_SRI_i  - delta_SRI * (1 - a4)
 
     # BICLA endpoint
-    theta_wk4_BICLA_i  <- theta_wk4_bicla  + eta_wk4_BICLA
-    delta_wk24_BICLA_i <- delta_wk24_bicla + eta_delta_BICLA
+    theta_wk4_BICLA_i  <- disease_latent_wk4_bicla  + eta_wk4_BICLA
+    delta_wk24_BICLA_i <- change_latent_wk24_bicla + eta_delta_BICLA
     delta_BICLA        <- delta_wk24_BICLA_i / (a4 - a24)
     mu_BICLA           <- theta_wk4_BICLA_i  - delta_BICLA * (1 - a4)
 

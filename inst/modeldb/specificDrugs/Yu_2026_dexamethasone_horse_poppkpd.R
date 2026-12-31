@@ -172,7 +172,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lfconv_iso", "lfconv_pho", "lfia")
+  paper_specific_parameters <- c("lfconv_iso", "lfconv_pho", "lfia", "ldur_stress")
 
   ini({
     # Structure: Yu 2026 Eqs. 1-14 and the NONMEM control streams in the
@@ -226,7 +226,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     imax_cortisol <- fixed(1); label("Maximal inhibition of cortisol production Imax (fraction)") # Table 3: 1 FIX
     hill_cortisol <- 1.19; label("Hill coefficient of cortisol inhibition gamma (unitless)") # Table 3 and Table S3: 1.19 (RSE 5%)
     lrmax_stress <- log(24.7); label("Stress-induced maximal cortisol surge after dosing Rmax,stress (ng/mL)") # Table 3: 24.7 ng/mL (RSE 5.7%)
-    ltau_stress <- fixed(log(0.34)); label("Duration of the stress-induced cortisol surge tau (h)") # Table 3: 0.34 FIX
+    ldur_stress <- fixed(log(0.34)); label("Duration of the stress-induced cortisol surge tau (h)") # Table 3: 0.34 FIX
 
     # ---- Between-subject variability ----
     # The PK control stream applies ETA(1) to both CLh and Kd
@@ -328,7 +328,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     kout_cortisol <- exp(lkout_cortisol)
     ic50_cortisol <- exp(lic50_cortisol)
     rmax_stress <- exp(lrmax_stress)
-    tau_stress <- exp(ltau_stress)
+    dur_stress <- exp(ldur_stress)
     omega_circ <- 2 * pi / 24
     # Circadian baseline (Eq. 11) and the production rate that sustains it (Eq. 13)
     cortisol_bl <- rbase_cortisol + amp_cortisol * cos(omega_circ * (t - tacro_cortisol))
@@ -340,8 +340,8 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     # tad() is NA before the first dose, so the surge is off until then.
     tad_dose <- tad()
     stress <- 0
-    if (STUDY_TOUTAIN1984 == 1 && tad_dose >= 0 && tad_dose < tau_stress) {
-      stress <- rmax_stress / tau_stress
+    if (STUDY_TOUTAIN1984 == 1 && tad_dose >= 0 && tad_dose < dur_stress) {
+      stress <- rmax_stress / dur_stress
     }
     cc_pos <- max(Cc, 0)
     inh_cortisol <- imax_cortisol * cc_pos^hill_cortisol /

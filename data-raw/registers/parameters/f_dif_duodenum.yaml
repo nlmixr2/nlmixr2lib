@@ -1,15 +1,10 @@
 names:
-- alpha_transit
-- beta_hep
 - f_dif_duodenum
 - f_dif_ileum
 - f_dif_jejunum
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
-  alpha_transit: global scaling factor applied to intestinal transit rate constants.
-  beta_hep: fraction of hepatocyte disposition routed to elimination rather than sinusoidal
-    efflux.
   f_dif_duodenum: duodenal fraction of small-intestinal passive diffusion clearance
     or surface area.
   f_dif_ileum: ileal fraction of small-intestinal passive diffusion clearance or surface

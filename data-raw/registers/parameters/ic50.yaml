@@ -79,5 +79,13 @@ former_names:
   now: ic50_oxygen
   models: 2
   step: grandfathered-list
+- name: psi
+  now: ic50_feedback_erythrocytes
+  models: 1
+  step: greek-letters
+- name: tau_gate
+  now: ic50_absorption_blood_ca
+  models: 1
+  step: greek-letters
 gloss: canonical bare half-maximal inhibitory concentration
 section: Paper-named mechanistic parameters

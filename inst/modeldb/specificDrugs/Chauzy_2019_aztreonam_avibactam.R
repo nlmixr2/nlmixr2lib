@@ -84,14 +84,14 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     "ec50b_atm_s12",
     "ec50b_atm_s15",
     "ec50b_atm_s16",
-    "alpha_s1",
-    "alpha_s12",
-    "alpha_s15",
-    "alpha_s16",
-    "beta_s1",
-    "beta_s12",
-    "beta_s15",
-    "beta_s16",
+    "coef_ec50a_avi_s1",
+    "coef_ec50a_avi_s12",
+    "coef_ec50a_avi_s15",
+    "coef_ec50a_avi_s16",
+    "coef_ec50b_avi_s1",
+    "coef_ec50b_avi_s12",
+    "coef_ec50b_avi_s15",
+    "coef_ec50b_avi_s16",
     "resfac_s1",
     "resfac_s12",
     "resfac_s15",
@@ -99,7 +99,11 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     "degmin_s1",
     "degmin_s12",
     "degmin_s15",
-    "degmin_s16"
+    "degmin_s16",
+    "coef_deg_log10cfu_s1",
+    "coef_deg_log10cfu_s12",
+    "coef_deg_log10cfu_s15",
+    "coef_deg_log10cfu_s16"
   )
 
   ini({
@@ -134,14 +138,14 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     ec50b_atm_s12 <- 0.494;    label("Second term B of the aztreonam EC50 bi-exponential, C. freundii 974673 (mg/L)")  # Table 2: B 0.494 (RSE 6.5%); Code THETA(16)
     ec50b_atm_s15 <- 0.241;    label("Second term B of the aztreonam EC50 bi-exponential, E. cloacae 1285905 (mg/L)")  # Table 2: B 0.241 (RSE 6.7%); Code THETA(17)
     ec50b_atm_s16 <- 0.402;    label("Second term B of the aztreonam EC50 bi-exponential, E. cloacae 1318536 (mg/L)")  # Table 2: B 0.402 (RSE 5.7%); Code THETA(18)
-    alpha_s1  <- 0.42;     label("Avibactam exponential constant on the A term of the aztreonam EC50, E. coli 1266865 (L/mg)")      # Table 2: alpha 0.42 (RSE 1.5%); Code THETA(19)
-    alpha_s12 <- 37.2;     label("Avibactam exponential constant on the A term of the aztreonam EC50, C. freundii 974673 (L/mg)")   # Table 2: alpha 37.2 (RSE 1.2%); Code THETA(20)
-    alpha_s15 <- 25.9;     label("Avibactam exponential constant on the A term of the aztreonam EC50, E. cloacae 1285905 (L/mg)")   # Table 2: alpha 25.9 (RSE 3.1%); Code THETA(21)
-    alpha_s16 <- 42.3;     label("Avibactam exponential constant on the A term of the aztreonam EC50, E. cloacae 1318536 (L/mg)")   # Table 2: alpha 42.3 (RSE 2.8%); Code THETA(22)
-    beta_s1   <- fixed(0); label("Avibactam exponential constant on the B term of the aztreonam EC50, E. coli 1266865 (L/mg)")      # Table 2: beta 0 fix; Code THETA(23) FIX
-    beta_s12  <- 0.548;    label("Avibactam exponential constant on the B term of the aztreonam EC50, C. freundii 974673 (L/mg)")   # Table 2: beta 0.548 (RSE 1.8%); Code THETA(24)
-    beta_s15  <- 0.602;    label("Avibactam exponential constant on the B term of the aztreonam EC50, E. cloacae 1285905 (L/mg)")   # Table 2: beta 0.602 (RSE 3.4%); Code THETA(25)
-    beta_s16  <- 0.412;    label("Avibactam exponential constant on the B term of the aztreonam EC50, E. cloacae 1318536 (L/mg)")   # Table 2: beta 0.412 (RSE 5.8%); Code THETA(26)
+    coef_ec50a_avi_s1  <- 0.42;     label("Avibactam exponential constant on the A term of the aztreonam EC50, E. coli 1266865 (L/mg)")      # Table 2: alpha 0.42 (RSE 1.5%); Code THETA(19)
+    coef_ec50a_avi_s12 <- 37.2;     label("Avibactam exponential constant on the A term of the aztreonam EC50, C. freundii 974673 (L/mg)")   # Table 2: alpha 37.2 (RSE 1.2%); Code THETA(20)
+    coef_ec50a_avi_s15 <- 25.9;     label("Avibactam exponential constant on the A term of the aztreonam EC50, E. cloacae 1285905 (L/mg)")   # Table 2: alpha 25.9 (RSE 3.1%); Code THETA(21)
+    coef_ec50a_avi_s16 <- 42.3;     label("Avibactam exponential constant on the A term of the aztreonam EC50, E. cloacae 1318536 (L/mg)")   # Table 2: alpha 42.3 (RSE 2.8%); Code THETA(22)
+    coef_ec50b_avi_s1   <- fixed(0); label("Avibactam exponential constant on the B term of the aztreonam EC50, E. coli 1266865 (L/mg)")      # Table 2: beta 0 fix; Code THETA(23) FIX
+    coef_ec50b_avi_s12  <- 0.548;    label("Avibactam exponential constant on the B term of the aztreonam EC50, C. freundii 974673 (L/mg)")   # Table 2: beta 0.548 (RSE 1.8%); Code THETA(24)
+    coef_ec50b_avi_s15  <- 0.602;    label("Avibactam exponential constant on the B term of the aztreonam EC50, E. cloacae 1285905 (L/mg)")   # Table 2: beta 0.602 (RSE 3.4%); Code THETA(25)
+    coef_ec50b_avi_s16  <- 0.412;    label("Avibactam exponential constant on the B term of the aztreonam EC50, E. cloacae 1318536 (L/mg)")   # Table 2: beta 0.412 (RSE 5.8%); Code THETA(26)
 
     # --- Aztreonam Hill coefficient gamma (Table 2; Code THETA 27-30) ---
     hill_atm_s1  <- 1.48; label("Hill coefficient of the aztreonam kill, E. coli 1266865 (unitless)")      # Table 2: gamma 1.48 (RSE 8.1%); Code THETA(27)
@@ -177,10 +181,10 @@ Chauzy_2019_aztreonam_avibactam <- function() {
     degmin_s12 <- 0.00462;   label("Minimum degradation rate constant of aztreonam, C. freundii 974673 (1/h)")    # Table 2: Degmin 0.00462 (RSE 8.9%); Code THETA(47)
     degmin_s15 <- 0.000129;  label("Minimum degradation rate constant of aztreonam, E. cloacae 1285905 (1/h)")    # Table 2: Degmin 0.000129 (RSE 2.9%); Code THETA(48)
     degmin_s16 <- 0.000166;  label("Minimum degradation rate constant of aztreonam, E. cloacae 1318536 (1/h)")    # Table 2: Degmin 0.000166 (RSE 2.7%); Code THETA(49)
-    psi_s1  <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. coli 1266865, per log10 unit of CFU/mL (unitless)")      # Code IF(STRAIN.EQ.1) TVPSI = 1 (inert, degmin_s1 = 0)
-    psi_s12 <- 0.563;        label("Exponential constant linking log10 bacterial density to aztreonam degradation, C. freundii 974673, per log10 unit of CFU/mL (unitless)")   # Table 2: psi 0.563 (RSE 2.2%); Code THETA(50)
-    psi_s15 <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. cloacae 1285905, per log10 unit of CFU/mL (unitless)")   # Table 2: psi 1 fix; Code THETA(51) FIX
-    psi_s16 <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. cloacae 1318536, per log10 unit of CFU/mL (unitless)")   # Table 2: psi 1 fix; Code THETA(52) FIX
+    coef_deg_log10cfu_s1  <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. coli 1266865, per log10 unit of CFU/mL (unitless)")      # Code IF(STRAIN.EQ.1) TVPSI = 1 (inert, degmin_s1 = 0)
+    coef_deg_log10cfu_s12 <- 0.563;        label("Exponential constant linking log10 bacterial density to aztreonam degradation, C. freundii 974673, per log10 unit of CFU/mL (unitless)")   # Table 2: psi 0.563 (RSE 2.2%); Code THETA(50)
+    coef_deg_log10cfu_s15 <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. cloacae 1285905, per log10 unit of CFU/mL (unitless)")   # Table 2: psi 1 fix; Code THETA(51) FIX
+    coef_deg_log10cfu_s16 <- fixed(1);     label("Exponential constant linking log10 bacterial density to aztreonam degradation, E. cloacae 1318536, per log10 unit of CFU/mL (unitless)")   # Table 2: psi 1 fix; Code THETA(52) FIX
 
     # --- Inhibition of aztreonam degradation by avibactam (Table 2; Code THETA 53-58) ---
     ic50_avi_s1  <- fixed(1);  label("Avibactam concentration halving the aztreonam degradation rate, E. coli 1266865 (mg/L)")      # Code IF(STRAIN.EQ.1) TVIC50 = 1 (inert, degmin_s1 = 0)
@@ -211,15 +215,15 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       emax_atm <- emax_atm_s1
       ec50a_atm <- ec50a_atm_s1
       ec50b_atm <- ec50b_atm_s1
-      alpha <- alpha_s1
-      beta_avi <- beta_s1
+      alpha <- coef_ec50a_avi_s1
+      beta_avi <- coef_ec50b_avi_s1
       hill_atm <- hill_atm_s1
       resfac <- resfac_s1
       emax_avi <- emax_avi_s1
       ec50_avi <- ec50_avi_s1
       hill_avi <- hill_avi_s1
       degmin <- degmin_s1
-      psi <- psi_s1
+      psi <- coef_deg_log10cfu_s1
       ic50_avi <- ic50_avi_s1
       hill_inh <- hill_inh_s1
       sd_cfu <- addSd_log_cfu_s1
@@ -230,15 +234,15 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       emax_atm <- emax_atm_s12
       ec50a_atm <- ec50a_atm_s12
       ec50b_atm <- ec50b_atm_s12
-      alpha <- alpha_s12
-      beta_avi <- beta_s12
+      alpha <- coef_ec50a_avi_s12
+      beta_avi <- coef_ec50b_avi_s12
       hill_atm <- hill_atm_s12
       resfac <- resfac_s12
       emax_avi <- emax_avi_s12
       ec50_avi <- ec50_avi_s12
       hill_avi <- hill_avi_s12
       degmin <- degmin_s12
-      psi <- psi_s12
+      psi <- coef_deg_log10cfu_s12
       ic50_avi <- ic50_avi_s12
       hill_inh <- hill_inh_s12
       sd_cfu <- addSd_log_cfu_s12
@@ -249,15 +253,15 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       emax_atm <- emax_atm_s15
       ec50a_atm <- ec50a_atm_s15
       ec50b_atm <- ec50b_atm_s15
-      alpha <- alpha_s15
-      beta_avi <- beta_s15
+      alpha <- coef_ec50a_avi_s15
+      beta_avi <- coef_ec50b_avi_s15
       hill_atm <- hill_atm_s15
       resfac <- resfac_s15
       emax_avi <- emax_avi_s15
       ec50_avi <- ec50_avi_s15
       hill_avi <- hill_avi_s15
       degmin <- degmin_s15
-      psi <- psi_s15
+      psi <- coef_deg_log10cfu_s15
       ic50_avi <- ic50_avi_s15
       hill_inh <- hill_inh_s15
       sd_cfu <- addSd_log_cfu_s15
@@ -268,15 +272,15 @@ Chauzy_2019_aztreonam_avibactam <- function() {
       emax_atm <- emax_atm_s16
       ec50a_atm <- ec50a_atm_s16
       ec50b_atm <- ec50b_atm_s16
-      alpha <- alpha_s16
-      beta_avi <- beta_s16
+      alpha <- coef_ec50a_avi_s16
+      beta_avi <- coef_ec50b_avi_s16
       hill_atm <- hill_atm_s16
       resfac <- resfac_s16
       emax_avi <- emax_avi_s16
       ec50_avi <- ec50_avi_s16
       hill_avi <- hill_avi_s16
       degmin <- degmin_s16
-      psi <- psi_s16
+      psi <- coef_deg_log10cfu_s16
       ic50_avi <- ic50_avi_s16
       hill_inh <- hill_inh_s16
       sd_cfu <- addSd_log_cfu_s16

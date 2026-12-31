@@ -27,5 +27,9 @@ former_names:
   now: tlag_inha
   models: 1
   step: one-meaning
+- name: tau_Ab_Igx
+  now: tlag_Ab_Igx
+  models: 1
+  step: greek-letters
 gloss: canonical bare absorption lag time
 section: Bare structural PK parameters

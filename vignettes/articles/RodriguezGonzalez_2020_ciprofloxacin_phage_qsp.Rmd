@@ -79,8 +79,8 @@ directly against the authors' deposited MATLAB code (`simRHM_WT.m`,
 | `kgrow_phage_sensitive` ($r_P$) | `0.75` | `1/h` | All 4 | Table 2; `simRHM_WT.m` `p.r` |
 | `kgrow_antibiotic_sensitive` ($r_A$) | `0.675` | `1/h` | All 4 | Table 3; `simRHM_WT.m` `p.rp` |
 | `tsmax_bacteria` ($K_C$) | `1e10` | `CFU/g` | All 4 | Table 2; `simRHM_WT.m` `p.Kc` |
-| `mu1` ($\mu_1$) | `2.85e-8` | `fraction` | All 4 | Table 3; `simRHM_WT.m` `p.m` |
-| `mu2` ($\mu_2$) | `2.85e-8` | `fraction` | All 4 | Table 3; `simRHM_WT.m` `p.m2` |
+| `f_mutation_bp_ba` ($\mu_1$) | `2.85e-8` | `fraction` | All 4 | Table 3; `simRHM_WT.m` `p.m` |
+| `f_mutation_ba_bp` ($\mu_2$) | `2.85e-8` | `fraction` | All 4 | Table 3; `simRHM_WT.m` `p.m2` |
 | `k_adsorption_phage` ($\tilde{\phi}$, HM) | `5.4e-8` | `(g/PFU)^0.6/h` | HM, Partial | Table 2 (HM); `simRHM_WT.m` `p.phi` |
 | `pow_phage_infection` ($\gamma$, HM) | `0.6` | `unitless` | HM, Partial | Table 2 (HM); `simRHM_WT.m` `p.g` |
 | `k_adsorption_phage` ($\phi$, PS/LI) | `5.4e-8` | `g/(PFU*h)` | PS, LI | Table 2 (PS, LI); `simRPS_WT.m`, `simLIR.m` |

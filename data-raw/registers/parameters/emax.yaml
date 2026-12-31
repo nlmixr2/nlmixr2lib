@@ -91,5 +91,53 @@ former_names:
   now: imax_rev_splicing
   models: 1
   step: grandfathered-list
+- name: alpha_pbo
+  now: emax_pbo
+  models: 1
+  step: greek-letters
+- name: beta_cip
+  now: imax_effect_loss_cip
+  models: 1
+  step: greek-letters
+- name: beta_col
+  now: imax_effect_loss_col
+  models: 1
+  step: greek-letters
+- name: beta_comb
+  now: imax_effect_loss_comb
+  models: 1
+  step: greek-letters
+- name: beta_drug
+  now: emax_pain
+  models: 1
+  step: greek-letters
+- name: beta_fus
+  now: imax_effect_loss_fus
+  models: 1
+  step: greek-letters
+- name: beta_gen
+  now: imax_effect_loss_gen
+  models: 1
+  step: greek-letters
+- name: beta_mer
+  now: imax_effect_loss_mer
+  models: 1
+  step: greek-letters
+- name: delta_g
+  now: emax_nmda_ab40
+  models: 1
+  step: greek-letters
+- name: eta_inhibition
+  now: imax_inhibitor_et_a
+  models: 1
+  step: greek-letters
+- name: iota_m
+  now: imax_adsorption_macrophage
+  models: 1
+  step: greek-letters
+- name: omega_sc
+  now: emax_kprol_sc
+  models: 1
+  step: greek-letters
 gloss: canonical bare maximal drug-effect increment
 section: Paper-named mechanistic parameters

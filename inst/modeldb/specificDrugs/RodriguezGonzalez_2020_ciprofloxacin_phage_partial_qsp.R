@@ -29,11 +29,7 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
   )
   vignette <- "RodriguezGonzalez_2020_ciprofloxacin_phage_qsp"
   paper_specific_parameters <- c(
-    "tsmax_bacteria",
-    "mu1",
-    "mu2",
     "f_adsorption_bact_a",
-    "tsmax_immune",
     "bp0",
     "ba0",
     "immune0",
@@ -114,9 +110,9 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     label("Maximum growth rate of antibiotic-sensitive bacteria rA (1/h)") # Table 3 'rA' = 0.675 h^-1; extended_model/immunocompetent/simRHM_WT.m p.rp = 0.675
     tsmax_bacteria <- fixed(1e10)
     label("Bacterial carrying capacity KC (CFU/g)") # Table 2 'KC' = 1e10 CFU/g; extended_model/immunocompetent/simRHM_WT.m p.Kc = 1e10
-    mu1 <- fixed(2.85e-8)
+    f_mutation_bp_ba <- fixed(2.85e-8)
     label("Mutation probability from BP to BA per cell division mu1 (fraction)") # Table 3 'mu1' = 2.85e-8; extended_model/immunocompetent/simRHM_WT.m p.m = 2.85e-8
-    mu2 <- fixed(2.85e-8)
+    f_mutation_ba_bp <- fixed(2.85e-8)
     label("Mutation probability from BA to BP per cell division mu2 (fraction)") # Table 3 'mu2' = 2.85e-8; extended_model/immunocompetent/simRHM_WT.m p.m2 = 2.85e-8
 
     # --- Phage infection (HM model), partial resistance factor, burst size, and decay ---
@@ -190,8 +186,8 @@ RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp <- function() {
     growth_a <- kgrow_antibiotic_sensitive * ba * (1 - bact_total / tsmax_bacteria)
 
     # Partial resistance ODEs (Text S2 Eqs. S21-S25; extended_model/immunocompetent/rhmODE.m)
-    d/dt(bact_p) <- growth_p * (1 - mu1) + mu2 * growth_a - imm_kill * bp - bp * fp - ab_kill_p * bp
-    d/dt(bact_a) <- growth_a * (1 - mu2) + mu1 * growth_p - imm_kill * ba - ab_kill_a * ba - f_adsorption_bact_a * ba * fp
+    d/dt(bact_p) <- growth_p * (1 - f_mutation_bp_ba) + f_mutation_ba_bp * growth_a - imm_kill * bp - bp * fp - ab_kill_p * bp
+    d/dt(bact_a) <- growth_a * (1 - f_mutation_ba_bp) + f_mutation_bp_ba * growth_p - imm_kill * ba - ab_kill_a * ba - f_adsorption_bact_a * ba * fp
     d/dt(phage) <- n_burst * bp * fp + f_adsorption_bact_a * n_burst * ba * fp - kdecay_phage * ph
     d/dt(immune) <- kgrow_immune * im * (1 - im / tsmax_immune) * (bact_total / (bact_total + ec50_activation_immune))
     d/dt(central) <- -kel * ab

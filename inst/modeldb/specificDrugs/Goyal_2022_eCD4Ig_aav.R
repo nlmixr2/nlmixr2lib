@@ -43,7 +43,6 @@ Goyal_2022_eCD4Ig_aav <- function() {
   paper_specific_compartments <- c("vaav", "iaav", "ada", "nk")
 
   paper_specific_parameters <- c(
-    "km_ada_elimination",
     "rd",
     "lambdad",
     "betaAAV",
@@ -127,7 +126,7 @@ Goyal_2022_eCD4Ig_aav <- function() {
     label("Maximum ADA exhaustion rate sd (not stated)") # Table S11 median: s_d = 117.65
     e50 <- fixed(1.5e-6)
     label("eCD4Ig concentration for half-maximal ADA exhaustion e50 (ug/mL)") # Table S11 median: e_50 = 1.5e-6
-    zeta <- fixed(0.475)
+    kgrow_nk <- fixed(0.475)
     label("NK expansion rate zeta (1/cell/day)") # Table S11 median: zeta = 0.475
     n50 <- fixed(150)
     label("Transduced-cell level for half-maximal NK expansion n50 (cells)") # Table S11 median: n_50 = 1.5e2
@@ -176,7 +175,7 @@ Goyal_2022_eCD4Ig_aav <- function() {
     d/dt(peripheral1) <- k12 * central - ktb * peripheral1
     d/dt(ada) <- lambdad + rt * central / (ec50_ada_feedback * fb + central) -
       st * central / (e50 * fb + central) - cd * ada
-    d/dt(nk) <- lambdaN + zeta * nk * iaav / (n50 + iaav) - cN * nk
+    d/dt(nk) <- lambdaN + kgrow_nk * nk * iaav / (n50 + iaav) - cN * nk
 
     vaav(0) <- VAAV0
     iaav(0) <- 0

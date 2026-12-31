@@ -51,10 +51,12 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     "ratio_kel_complex_virus",
     "le10",
     "le20",
-    "lsigma_adapt",
+    "lkadapt_immune",
     "lt_adapt",
     "lk_target_refractory",
-    "lk_refractory_target"
+    "lk_refractory_target",
+    "logitratio_kinfect_resistant_sensitive",
+    "ratio_kdeath_infected_max"
   )
 
   units <- list(
@@ -156,13 +158,13 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
   )
 
   ini({
-    lbeta <- log(10^-8.48)
+    lkinfect <- log(10^-8.48)
     label("Infection rate constant of BAM-sensitive virus beta1 (mL/(copies*day))") # Supplement Table C: beta = 10^-8.48 (innate immune response model)
-    logitbeta_ratio <- log(0.98 / 0.02)
+    logitratio_kinfect_resistant_sensitive <- log(0.98 / 0.02)
     label("Logit of resistant-to-sensitive infection-rate ratio beta2/beta1 (unitless)") # Not in Supplement Table C; median of Table 2 per-participant beta2/beta1 (0.98, 0.98, 0.99, 0.99, 0.99, 0.86, 0.98) = 0.98
-    ldelta <- log(2.38)
+    lkdeath_infected <- log(2.38)
     label("Baseline infected-cell death rate delta (1/day)") # Supplement Table C: delta = 2.38 (innate immune response model)
-    delta_max_ratio <- fixed(10)
+    ratio_kdeath_infected_max <- fixed(10)
     label("Maximal-to-baseline infected-cell death-rate ratio deltaM/delta (unitless)") # Methods Eq. 3: 'For simplicity, we set deltaM = 10 delta'
     lktr_eclipse <- fixed(log(4))
     label("Eclipse-to-productive infection transition rate k (1/day)") # Methods 'Population fitting' and Supplement Table C: k = 4 per day, fixed
@@ -180,7 +182,7 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     label("Initial BAM-sensitive eclipse cells E1(0) (cells)") # Methods 'Population fitting': E1(0) = 1 cell
     le20 <- log(2.12e-7)
     label("Initial BAM-resistant eclipse cells E2(0) (cells)") # Back-solved so that E2 first reaches 1 cell at t** = 2.33 days (Supplement Table C, mean of the 7 participants); see vignette
-    lsigma_adapt <- log(0.24)
+    lkadapt_immune <- log(0.24)
     label("Emergence rate of the adaptive immune response sigma (1/day)") # Supplement Table C: sigma = 0.24 (innate immune response model)
     lt_adapt <- log(18.18)
     label("Time after infection at which adaptive immunity begins t* (day)") # Supplement Table C: t* = 18.18 (innate immune response model)
@@ -200,14 +202,14 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     # Methods 'Population fitting': Monolix estimated the mean and variance of
     # every fitted parameter; the variances are not reported, so the IIV is
     # held at zero.
-    etalbeta ~ fixed(0)
-    etalogitbeta_ratio ~ fixed(0)
-    etaldelta ~ fixed(0)
+    etalkinfect ~ fixed(0)
+    etalogitratio_kinfect_resistant_sensitive ~ fixed(0)
+    etalkdeath_infected ~ fixed(0)
     etalp_virus ~ fixed(0)
     etalk_target_refractory ~ fixed(0)
     etalk_refractory_target ~ fixed(0)
     etale20 ~ fixed(0)
-    etalsigma_adapt ~ fixed(0)
+    etalkadapt_immune ~ fixed(0)
     etalt_adapt ~ fixed(0)
 
     # The residual-error models of the Monolix fit are not reported.
@@ -218,10 +220,10 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
   })
 
   model({
-    beta1 <- exp(lbeta + etalbeta)
-    beta2 <- beta1 * expit(logitbeta_ratio + etalogitbeta_ratio)
-    delta <- exp(ldelta + etaldelta)
-    delta_max <- delta_max_ratio * delta
+    beta1 <- exp(lkinfect + etalkinfect)
+    beta2 <- beta1 * expit(logitratio_kinfect_resistant_sensitive + etalogitratio_kinfect_resistant_sensitive)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
+    delta_max <- ratio_kdeath_infected_max * kdeath_infected
     ktr_eclipse <- exp(lktr_eclipse)
     p_virus <- exp(lp_virus + etalp_virus)
     kel_virus <- exp(lkel_virus)
@@ -230,7 +232,7 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
     T0 <- exp(ltarget0)
     E10 <- exp(le10)
     E20 <- exp(le20 + etale20)
-    sigma_adapt <- exp(lsigma_adapt + etalsigma_adapt)
+    kadapt_immune <- exp(lkadapt_immune + etalkadapt_immune)
     t_adapt <- exp(lt_adapt + etalt_adapt)
     kel <- exp(lkel)
 
@@ -243,9 +245,9 @@ Phan_2024_bamlanivimab_innate_qsp <- function() {
 
     # Eq. 3: adaptive immunity raises the infected-cell loss rate from delta
     # towards deltaM from t* onwards.
-    delta_t <- delta
+    delta_t <- kdeath_infected
     if (t >= t_adapt) {
-      delta_t <- delta_max - (delta_max - delta) * exp(-sigma_adapt * (t - t_adapt))
+      delta_t <- delta_max - (delta_max - kdeath_infected) * exp(-kadapt_immune * (t - t_adapt))
     }
 
     # Eq. 4: linear rise to Amax over the infusion with no elimination, then

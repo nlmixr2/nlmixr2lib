@@ -18,7 +18,6 @@ Scheuher_2023_ADC_human_qsp <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "leps_ab",
     "lkcleave",
     "lkonab",
     "lkdab",
@@ -38,7 +37,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     "lncell_central",
     "lncell_peri",
     "lcsher2_c",
-    "lchi_shed_ab",
+    "lf_shed_bound_ab",
     "lmwsher2",
     "ltdist12_sher2",
     "lpdist12_sher2",
@@ -210,7 +209,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
 
     # Soluble HER2 physiology
     lcsher2_c <- log(8);    label("Baseline sHER2 concentration in central; healthy (ng/mL)")  # Table S2d: 8 ng/mL (Jensen 2003)
-    lchi_shed_ab <- fixed(log(1e-12)); label("Fraction shedding when HER2 bound to Ab chi_shed (fraction)")  # Table S2d: 0 (Perrier 2018)
+    lf_shed_bound_ab <- fixed(log(1e-12)); label("Fraction shedding when HER2 bound to Ab chi_shed (fraction)")  # Table S2d: 0 (Perrier 2018)
     lmwsher2 <- fixed(log(1e5)); label("Soluble HER2 molecular weight (g/mol)")
     lthalf_sher2 <- log(5); label("sHER2 half-life (h)")                                    # Table S2d: 5 hour
     lthalf_sher2_ab <- log(11.6 * 24); label("sHER2:ADC/Ab complex half-life (h)")          # Table S2d: 11.6 day
@@ -238,13 +237,13 @@ Scheuher_2023_ADC_human_qsp <- function() {
     ldpl <- log(1.1e7);  label("Diffusivity of payload (um^2/day)")
     lr_capillary   <- fixed(log(8));    label("Capillary radius (um)")
     lr_krogh <- fixed(log(75));   label("Krogh cylinder radius (um)")
-    leps_ab <- fixed(log(0.24)); label("Tumor void fraction, Ab (fraction)")
-    leps_pl <- fixed(log(0.44)); label("Tumor void fraction, PL (fraction)")
+    lf_volume_available_tumor_ab <- fixed(log(0.24)); label("Tumor void fraction, Ab (fraction)")
+    lf_volume_available_tumor_pl <- fixed(log(0.44)); label("Tumor void fraction, PL (fraction)")
 
     # -------------------------------------------------------------------
     # PD parameters (Table S2d + S2e: human HER2+ MBC, using N87 T-DM1 defaults)
     # -------------------------------------------------------------------
-    lpsi <- fixed(log(20)); label("Growth-phase switch psi (unitless)")
+    lpow_growth_switch <- fixed(log(20)); label("Growth-phase switch psi (unitless)")
     lv_tumor_max <- fixed(log(0.5238));  label("Max human tumor volume V_tumor_max (L)")  # Table S2d: 0.5238 L
     lv_tumor_initial   <- log(0.0016); label("Initial human tumor volume V_tumor_i (L)")         # Table S2d: 0.0016 L
 
@@ -279,7 +278,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     NcellCentral <- exp(lncell_central); NcellPeri <- exp(lncell_peri)
 
     CsHER2_c    <- exp(lcsher2_c)
-    chi_shed_ab <- exp(lchi_shed_ab)
+    f_shed_bound_ab <- exp(lf_shed_bound_ab)
     MWsHER2     <- exp(lmwsher2)
     thalf_sher2 <- exp(lthalf_sher2)
     thalf_sher2_ab <- exp(lthalf_sher2_ab)
@@ -292,9 +291,9 @@ Scheuher_2023_ADC_human_qsp <- function() {
     tdist12_pl <- exp(ltdist12_pl); Pdist12_pl <- exp(lpdist12_pl)
 
     Pab <- exp(lpab); Dab <- exp(ldab); Ppl <- exp(lppl); Dpl <- exp(ldpl)
-    Rcap <- exp(lr_capillary); Rkrogh <- exp(lr_krogh); eps_ab <- exp(leps_ab); eps_pl <- exp(leps_pl)
+    Rcap <- exp(lr_capillary); Rkrogh <- exp(lr_krogh); f_volume_available_tumor_ab <- exp(lf_volume_available_tumor_ab); f_volume_available_tumor_pl <- exp(lf_volume_available_tumor_pl)
 
-    psi <- exp(lpsi); Vtumor_max <- exp(lv_tumor_max); Vtumor_i <- exp(lv_tumor_initial)
+    pow_growth_switch <- exp(lpow_growth_switch); Vtumor_max <- exp(lv_tumor_max); Vtumor_i <- exp(lv_tumor_initial)
     tdouble <- exp(ltdouble); klin_h <- exp(lklin)
     kkill_max <- exp(lkkill_max); tau_kill <- exp(lmtt_damaged); kc50 <- exp(lkc50); nHill <- exp(lhill)
 
@@ -337,19 +336,19 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # Krogh cylinder tumor uptake (uses dynamic tumor volume)
     Ntot <- n1 + n2 + n3 + n4
     Ntot_safe <- Ntot + 1e-12
-    Vtumor <- (Ntot_safe * Vcell) / (1 - eps_pl)
-    Vext_tumor_ab <- eps_ab * Vtumor
-    Vext_tumor_pl <- eps_pl * Vtumor
-    Vint_tumor    <- (1 - eps_pl) * Vtumor
+    Vtumor <- (Ntot_safe * Vcell) / (1 - f_volume_available_tumor_pl)
+    Vext_tumor_ab <- f_volume_available_tumor_ab * Vtumor
+    Vext_tumor_pl <- f_volume_available_tumor_pl * Vtumor
+    Vint_tumor    <- (1 - f_volume_available_tumor_pl) * Vtumor
     Vtumor_mm3 <- Vtumor * 1e6
 
     Pab_h <- Pab / 24; Dab_h <- Dab / 24; Ppl_h <- Ppl / 24; Dpl_h <- Dpl / 24
     krogh_ab <- 2 * Pab_h * Rcap / (Rkrogh^2) + 6 * Dab_h * Rcap / (Vtumor_mm3^(2/3) * 1000)
     krogh_pl <- 2 * Ppl_h * Rcap / (Rkrogh^2) + 6 * Dpl_h * Rcap / (Vtumor_mm3^(2/3) * 1000)
     k13_ab <- krogh_ab * Vtumor / Vcentral
-    k31_ab <- krogh_ab / eps_ab
+    k31_ab <- krogh_ab / f_volume_available_tumor_ab
     k13_pl <- krogh_pl * Vtumor / Vcentral
-    k31_pl <- krogh_pl / eps_pl
+    k31_pl <- krogh_pl / f_volume_available_tumor_pl
 
     # sHER2 tumor distribution
     k13_sher2 <- (log(2) / tdist13_sher2) * Pdist12_sher2 / (Pdist13_sher2 + Vcentral / Vext_tumor_ab)
@@ -403,8 +402,8 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # sHER2 dynamics (shedding + binding + clearance + distribution)
     v96  <- kshed_her2 * her2_nc_c                     # shed from HER2 (central)
     v97  <- kelim_sher2 * sher2_c                       # sHER2 clearance central
-    v98  <- kshed_her2 * chi_shed_ab * her2adc_nc_c    # shed from HER2:ADC
-    v99  <- kshed_her2 * chi_shed_ab * her2ab_nc_c     # shed from HER2:Ab
+    v98  <- kshed_her2 * f_shed_bound_ab * her2adc_nc_c    # shed from HER2:ADC
+    v99  <- kshed_her2 * f_shed_bound_ab * her2ab_nc_c     # shed from HER2:Ab
     v100 <- kelim_sher2_ab * sher2adc_c                # sHER2:ADC clearance
     v101 <- kelim_sher2_ab * sher2ab_c                 # sHER2:Ab clearance
     v102f <- konab / Vcentral * sher2_c * adc_central; v102r <- koffab * sher2adc_c
@@ -412,8 +411,8 @@ Scheuher_2023_ADC_human_qsp <- function() {
 
     v104 <- kshed_her2 * her2_nc_p
     v105 <- kelim_sher2 * sher2_p
-    v106 <- kshed_her2 * chi_shed_ab * her2adc_nc_p
-    v107 <- kshed_her2 * chi_shed_ab * her2ab_nc_p
+    v106 <- kshed_her2 * f_shed_bound_ab * her2adc_nc_p
+    v107 <- kshed_her2 * f_shed_bound_ab * her2ab_nc_p
     v108 <- kelim_sher2_ab * sher2adc_p
     v109 <- kelim_sher2_ab * sher2ab_p
     v110f <- konab / Vperi * sher2_p * adc_peripheral; v110r <- koffab * sher2adc_p
@@ -428,8 +427,8 @@ Scheuher_2023_ADC_human_qsp <- function() {
 
     # Tumor cell HER2 shedding into sHER2_tumor
     v118 <- kshed_her2 * her2_surf_tumor
-    v119 <- kshed_her2 * chi_shed_ab * her2_ab_surf_tumor
-    v120 <- kshed_her2 * chi_shed_ab * her2_adc_surf_tumor
+    v119 <- kshed_her2 * f_shed_bound_ab * her2_ab_surf_tumor
+    v120 <- kshed_her2 * f_shed_bound_ab * her2_adc_surf_tumor
 
     v121f <- konab / Vext_tumor_ab * sher2_tumor * adc_ext_tumor; v121r <- koffab * sher2adc_tumor
     v122f <- konab / Vext_tumor_ab * sher2_tumor * ab_ext_tumor;  v122r <- koffab * sher2ab_tumor
@@ -466,11 +465,11 @@ Scheuher_2023_ADC_human_qsp <- function() {
     Cpl_intra <- (pl_cyto_tumor + tpl_cyto_tumor) / Vint_tumor
     kkill <- kkill_max * Cpl_intra^nHill / (kc50^nHill + Cpl_intra^nHill)
 
-    Nmax <- (1 - eps_pl) * Vtumor_max / Vcell
+    Nmax <- (1 - f_volume_available_tumor_pl) * Vtumor_max / Vcell
     growth_num <- (log(2) / tdouble) * (1 - Ntot_safe / Nmax)
-    growth_denom_arg <- log(2) * Ntot_safe * Vcell / (tdouble * (1 - eps_pl) * klin_h * 1e-6)
-    growth_denom_pos <- 1 + max(growth_denom_arg, 0)^psi
-    k_growth <- growth_num / (growth_denom_pos^(1/psi))
+    growth_denom_arg <- log(2) * Ntot_safe * Vcell / (tdouble * (1 - f_volume_available_tumor_pl) * klin_h * 1e-6)
+    growth_denom_pos <- 1 + max(growth_denom_arg, 0)^pow_growth_switch
+    k_growth <- growth_num / (growth_denom_pos^(1/pow_growth_switch))
 
     death_frac <- (n4 / Ntot_safe) / tau_kill
 
@@ -549,7 +548,7 @@ Scheuher_2023_ADC_human_qsp <- function() {
     # -------------------------------------------------------------------
     # Initial conditions
     # -------------------------------------------------------------------
-    N_i <- (1 - eps_pl) * Vtumor_i / Vcell
+    N_i <- (1 - f_volume_available_tumor_pl) * Vtumor_i / Vcell
     n1(0) <- N_i
     her2_surf_tumor(0) <- HER2_0_tumor_pc * N_i
     her2_endo_tumor(0) <- HER2_endo_0_tumor_pc * N_i

@@ -34,7 +34,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lcap", "lrbase_cycling_cells", "lvf", "la_death")
+  paper_specific_parameters <- c("lcap", "lvf", "la_death")
 
   compartmentData <- list(
     central = list(analyte = "radiosensitizer", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -83,7 +83,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
 
     # Linear-quadratic radiation parameters. alpha/beta was FIXED to 10
     # (Methods; Table 1 footnote), so beta is derived as alpha/abratio.
-    lalpha  <- log(0.08)  ; label("LQ linear radiation parameter alpha (1/Gy)")        # Table 1
+    lradiosensitivity_linear  <- log(0.08)  ; label("LQ linear radiation parameter alpha (1/Gy)")        # Table 1
     abratio <- fixed(10)  ; label("LQ alpha/beta ratio (Gy)")                  # Methods (fixed at 10)
 
     # Radiosensitizer pharmacodynamic coefficients. The Table 1 letters and the
@@ -130,8 +130,8 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     kdeath     <- exp(lkdeath)
     cap    <- exp(lcap + etalcap)
     rbase_cycling_cells     <- exp(lrbase_cycling_cells + etalrbase_cycling_cells)
-    alpha  <- exp(lalpha)
-    beta   <- alpha / abratio
+    radiosensitivity_linear  <- exp(lradiosensitivity_linear)
+    beta   <- radiosensitivity_linear / abratio
     aDeath <- exp(la_death)
     bRad   <- exp(lb_rad)
     kel     <- exp(lkel + etalkel)
@@ -153,7 +153,7 @@ Cardilin_2018_radiation_radiosensitizer_mouse <- function() {
     Vtot <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3 + irrad1 + irrad2
     logi <- 1 - Vtot / cap                    # logistic capacity factor
 
-    lethal  <- (1 + bRad * Cc) * (alpha * rad_dose + beta * rad_dose * rad_dose)
+    lethal  <- (1 + bRad * Cc) * (radiosensitivity_linear * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot       # near-instantaneous LQ kill at each fraction
 
     d/dt(central)  <- -kel * central           # RS1 PK (mg/kg)

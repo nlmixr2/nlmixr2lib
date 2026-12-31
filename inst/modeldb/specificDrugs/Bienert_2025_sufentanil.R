@@ -37,7 +37,7 @@ Bienert_2025_sufentanil <- function() {
   # downstream of the depot and exchanges with central, and `depot2` is a
   # second dosing route. It is therefore whitelisted here.
   paper_specific_compartments <- c("depot_peripheral")
-  paper_specific_parameters <- c("nu", "lk_depot_depot_peripheral", "lk_depot_peripheral_depot")
+  paper_specific_parameters <- c("lk_depot_depot_peripheral", "lk_depot_peripheral_depot")
 
   dosing <- "depot"
 
@@ -159,7 +159,7 @@ Bienert_2025_sufentanil <- function() {
     # (the simulated log residual has variance expSd^2 * nu / (nu - 2)).
     # ------------------------------------------------------------------
     expSd <- 0.31; label("Residual scale on the log concentration; Student-t (unitless)") # Table 1: sigma mean = 0.31
-    nu <- 3.81; label("Degrees of freedom of the Student-t residual error (unitless)")    # Table 1: nu mean = 3.81
+    dof_resid <- 3.81; label("Degrees of freedom of the Student-t residual error (unitless)")    # Table 1: nu mean = 3.81
   })
   model({
     # 1. Individual parameters (log-normal IIV on every parameter).
@@ -189,6 +189,6 @@ Bienert_2025_sufentanil <- function() {
 
     # 4. Observation: ug / L * 1000 = pg/mL (the Stan code's '/ V1 * 1000').
     Cc <- 1000 * central / vc
-    Cc ~ lnorm(expSd) + dt(nu)
+    Cc ~ lnorm(expSd) + dt(dof_resid)
   })
 }

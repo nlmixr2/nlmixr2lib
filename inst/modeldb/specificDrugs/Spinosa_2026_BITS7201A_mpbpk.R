@@ -146,9 +146,9 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     lq_lymph <- fixed(log(41.4288)); label("Total lymph flow (mL/day/kg)") # workbook L_D1 = 41.4288
     flymph_leaky <- fixed(0.65); label("Fraction of lymph flow through leaky tissue (fraction)") # workbook f_lea_D1 = 0.65
     flymph_tight <- fixed(0.35); label("Fraction of lymph flow through tight tissue (fraction)") # workbook f_tig_D1 = 0.35
-    sigma_leaky <- fixed(0.7); label("Vascular reflection coefficient, leaky tissue (unitless)") # workbook sig_lea_D1 = 0.7
-    sigma_tight <- fixed(0.95); label("Vascular reflection coefficient, tight tissue (unitless)") # workbook sig_tig_D1 = 0.95
-    sigma_l <- fixed(0.2); label("Lymphatic reflection coefficient (unitless)") # workbook sig_lym_D1 = 0.2
+    reflection_vascular_leaky <- fixed(0.7); label("Vascular reflection coefficient, leaky tissue (unitless)") # workbook sig_lea_D1 = 0.7
+    reflection_vascular_tight <- fixed(0.95); label("Vascular reflection coefficient, tight tissue (unitless)") # workbook sig_tig_D1 = 0.95
+    reflection_lymph <- fixed(0.2); label("Lymphatic reflection coefficient (unitless)") # workbook sig_lym_D1 = 0.2
     mw <- fixed(150000); label("Antibody molecular weight (g/mol)") # workbook MWab_D1 = 150000; Data S1 text '150 kDa'
     bw <- fixed(70); label("Body weight used to scale the per-kg volumes for flat-mg doses (kg)") # workbook BW = 70
 
@@ -182,10 +182,10 @@ Spinosa_2026_BITS7201A_mpbpk <- function() {
     # constants (1/day) in the units of the compartment being left; the
     # receiving compartment gains the same amount, i.e. the flux times the
     # volume ratio (Data S1 'transport_between_compartments').
-    k_c_leaky <- l_leaky * (1 - sigma_leaky) / vc
-    k_c_tight <- l_tight * (1 - sigma_tight) / vc
-    k_leaky_l <- l_leaky * (1 - sigma_l) / vleaky
-    k_tight_l <- l_tight * (1 - sigma_l) / vtight
+    k_c_leaky <- l_leaky * (1 - reflection_vascular_leaky) / vc
+    k_c_tight <- l_tight * (1 - reflection_vascular_tight) / vc
+    k_leaky_l <- l_leaky * (1 - reflection_lymph) / vleaky
+    k_tight_l <- l_tight * (1 - reflection_lymph) / vtight
     k_l_c <- q_lymph / v_lymph
     kel <- cl / vc
 

@@ -34,7 +34,6 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
   paper_specific_parameters <- c(
     "fgrow_lysis_reduction",
     "log10_carrying_capacity",
-    "ltlag_growth_intracellular",
     "lbact_extracellular0",
     "lburst_size",
     "luptake_n0",
@@ -246,10 +245,10 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
     ltarget0 <- fixed(log(2e4))
     label("Initial uninfected HeLa host cell count at infection, T(t=0) (cells)") # Poster Fig 6B: T_{t=0} = 2*10^4 cells (Fixed)
 
-    lbeta <- fixed(log(1.5e-6))
+    lkinfect <- fixed(log(1.5e-6))
     label("Second-order host-cell infection rate constant, beta (1/(CFU*h))") # Poster Fig 6B: beta = 1.5*10^-6 (printed as h^-1; dimensionally 1/(CFU*h), Fixed)
 
-    ldelta <- log(10^0.942)
+    lkdeath_infected <- log(10^0.942)
     label("First-order lysis rate constant of terminal infected host cells, delta (1/h)") # Poster Fig 6B: delta = 0.942 log10(h^-1) (95% CI 0.258-1.626), i.e. 10^0.942 = 8.75 1/h
 
     lburst_size <- log(98.4)
@@ -304,8 +303,8 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
     tlag_growth_intracellular <- exp(ltlag_growth_intracellular)
     bact_extracellular0 <- exp(lbact_extracellular0)
     target0 <- exp(ltarget0)
-    beta <- exp(lbeta)
-    delta <- exp(ldelta)
+    kinfect <- exp(lkinfect)
+    kdeath_infected <- exp(lkdeath_infected)
     burst_size <- exp(lburst_size)
     uptake_n0 <- exp(luptake_n0)
 
@@ -374,16 +373,16 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
     d/dt(bact_extracellular) <- kgrow_extracellular *
       (1 - (bact_extracellular + bact_intracellular) / carrying_capacity) *
       sw1 * (1 - eff_ab) * bact_extracellular -
-      uptake_n0 * beta * bact_extracellular * target +
-      delta * burst_size * infected17
+      uptake_n0 * kinfect * bact_extracellular * target +
+      kdeath_infected * burst_size * infected17
 
     # Uninfected target HeLa cells: depleted by infection (-beta * Be * T) and
     # replenished by HDT-mediated intracellular clearance across all transit
     # stages (+sum_{k=0}^{n} I_k * EFF_HDT; Poster Fig 6A).
-    d/dt(target) <- -beta * bact_extracellular * target + eff_hdt * infected_total
+    d/dt(target) <- -kinfect * bact_extracellular * target + eff_hdt * infected_total
 
     # Infected host-cell transit chain (I_0 .. I_17, Poster Fig 3 & Fig 6A)
-    d/dt(infected0) <- beta * bact_extracellular * target - sg * infected0 - eff_hdt * infected0
+    d/dt(infected0) <- kinfect * bact_extracellular * target - sg * infected0 - eff_hdt * infected0
     d/dt(infected1) <- sg * (infected0 - infected1) - eff_hdt * infected1
     d/dt(infected2) <- sg * (infected1 - infected2) - eff_hdt * infected2
     d/dt(infected3) <- sg * (infected2 - infected3) - eff_hdt * infected3
@@ -400,7 +399,7 @@ vanLieshout_2025_vancomycin_gw296115x_invitro <- function() {
     d/dt(infected14) <- sg * (infected13 - infected14) - eff_hdt * infected14
     d/dt(infected15) <- sg * (infected14 - infected15) - eff_hdt * infected15
     d/dt(infected16) <- sg * (infected15 - infected16) - eff_hdt * infected16
-    d/dt(infected17) <- sg * infected16 - delta * infected17 - eff_hdt * infected17
+    d/dt(infected17) <- sg * infected16 - kdeath_infected * infected17 - eff_hdt * infected17
 
     # 5. Initial conditions at infection start (t = 0 h, MOI 10; Poster Fig 6B)
     # To simulate the experimental gentamicin wash at t = 1.0 h (-0.25 h

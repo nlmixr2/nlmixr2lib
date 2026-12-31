@@ -74,15 +74,15 @@ MATLAB file `cellDensity_Psoriasis_BL_piecewise.m`.
 | `kprol_ta`, `kdivs_ta`, `kdiva_ta` | 1.40e-2, 1.73e-2, 1.38e-1 /day | Table 1 `gamma2h`, `k2sh`, `k2ah` |
 | `kdiff_ga`, `kdiff_sp`, `kdiff_gc` | 0.216, 0.0556, 0.111 /day | Table 1 `k3h`, `k4h`, `k5h` |
 | `kback_ta`, `kback_ga` | 1e-6, 1e-6 /day | Table 1 `k-1h`, `k-2h` |
-| `omega_sc`, `hill_sc` | 100, 3 | Table 1 `omega`, `n` |
+| `emax_kprol_sc`, `hill_sc` | 100, 3 | Table 1 `omega`, `n` |
 | `ai_h`, `ai_d` | 0.0012, 0.00035 | Table 1 `AIh` (0.12%), `AId` (0.035%) |
 | `kdesq` | 0.0714 /day | Table 1 `alphah` |
-| `rho_sc`, `rho_ta`, `rho_tr`, `rho_de` | 4, 4, 5, 4 | Table 1 |
-| `lambda_sc` | 3.5 | Table 1 `lambda` |
+| `sf_psoriasis_sc`, `sf_psoriasis_ta`, `sf_psoriasis_transit`, `sf_psoriasis_desquamation` | 4, 4, 5, 4 | Table 1 |
+| `sf_psoriasis_popmax_sc` | 3.5 | Table 1 `lambda` |
 | `kmax_immune`, `khalf_immune` | 6 cell/mm^2/day, 380 cell/mm^2 | Table 1 `Kp`, `Ka` |
 | `a_prol`, `b_prol` | 1, -0.003404 cm^2/J | Table 1 `a_gamma`, `b_gamma` (estimated; Table 1 prints `b_gamma` rounded to -3.40e-3, the code carries -0.003404) |
 | `fabs_epidermis` | 0.579 | Table 1 `xi_abs` (57.9%) |
-| `theta_apop_500`, `theta_apop_750` | 0.039, 0.05 /day | Table 1 `thetaBLbeta` |
+| `kapop_bluelight_500`, `kapop_bluelight_750` | 0.039, 0.05 /day | Table 1 `thetaBLbeta` |
 | `bl_*` initial densities | 362 ... 77,633 cell/mm^2 | Table 3 |
 | `bl_lpsi` | 5.34 | Deposited Figure 6A driver `LPSI0 = 5.34`; Results give 5.52 / 5.17 for the two Pfaff arms |
 | `DOSE_BLUELIGHT_JCM2` | 90 J/cm^2 base regimen | Table 2 |
@@ -364,7 +364,7 @@ the code. Every difference is listed here.
 * **Psoriatic rate constants.** Table 1 lists a "calculated" psoriatic value
   for each rate, described as the healthy rate times the matching fold change
   `rho`. The printed numbers do not equal those products. For example,
-  `gamma1d = 1.16e-2` against `rho_sc x gamma1hom = 4 x 3.30e-3 = 1.32e-2`;
+  `gamma1d = 1.16e-2` against `sf_psoriasis_sc x gamma1hom = 4 x 3.30e-3 = 1.32e-2`;
   most printed values match a factor of 3.5 or 4.5 instead. The code and the
   deposited SBML both compute the products with `rho = 4, 4, 5, 4`. The
   packaged model does the same, so the Table 1 "calculated" column is not
@@ -378,7 +378,7 @@ the code. Every difference is listed here.
   once. The code's form is kept.
 * **Psoriatic granular cells.** Eq. 11 sets their derivative to 0 with an
   initial density of 0, so the state is not carried. Psoriatic spinous cells
-  feed the psoriatic corneocytes directly at rate `rho_tr x k4h`, as in the
+  feed the psoriatic corneocytes directly at rate `sf_psoriasis_transit x k4h`, as in the
   code. Eq. 12 as printed takes its input from the empty granular pool.
 * **Logistic stem cell growth.** The code uses `1 - (Psc_h + Psc_d / lambda)
   / Pscmax` for healthy stem cells and `1 - (Psc_h + Psc_d) / (lambda Pscmax)`

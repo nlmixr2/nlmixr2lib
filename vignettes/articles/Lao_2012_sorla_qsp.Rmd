@@ -60,7 +60,7 @@ Additional file 1. The model equations map as follows.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `alpha_total`, `beta_total` | 5520, 13.1 fmol | Table S4 |
+| `alpha_secretase_total`, `beta_secretase_total` | 5520, 13.1 fmol | Table S4 |
 | `sorla_mono`, `sorla_dim` | 12.3, 2.43e5 fmol | Table S4 (SORLA_monomer, SORLA_dimer) |
 | `keq_g1`, `keq_g2`, `keq_g3` | 1.19e-9, 2.00e-7, 4.45e11 1/fmol | Table S4 (KG1, KG2, KG3) |
 | `keq_cs1`, `keq_cs2`, `keq_e1`, `keq_e2` | 2.01e8, 2.38, 0.0733, 2.41 | Table S4 (KCS1, KCS2, KE1, KE2) |
@@ -152,8 +152,8 @@ ref_solve <- function(app_total, sorla_total, p) {
       g1 <- keq_g1 * x; g2 <- keq_g2 * x; g2d <- keq_g3 * g2^2
       cs1 <- keq_cs1 * g1; cs2d <- keq_cs2 * g2d
       e1 <- keq_e1 * cs1; e2d <- keq_e2 * cs2d
-      ai <- pos_root(2 * keq_c3 * keq_c2^2 * (1 + cs2d / km_a2d), 1 + keq_c1 * (1 + cs1 / km_a1) + keq_c2, alpha_total)
-      bi <- pos_root(2 * keq_b3 * keq_b2^2 * (1 + e2d / km_b2d), 1 + keq_b1 * (1 + e1 / km_b1) + keq_b2, beta_total)
+      ai <- pos_root(2 * keq_c3 * keq_c2^2 * (1 + cs2d / km_a2d), 1 + keq_c1 * (1 + cs1 / km_a1) + keq_c2, alpha_secretase_total)
+      bi <- pos_root(2 * keq_b3 * keq_b2^2 * (1 + e2d / km_b2d), 1 + keq_b1 * (1 + e1 / km_b1) + keq_b2, beta_secretase_total)
       a1 <- keq_c1 * ai; a2 <- keq_c2 * ai; a2d <- keq_c3 * a2^2
       b1 <- keq_b1 * bi; b2 <- keq_b2 * bi; b2d <- keq_b3 * b2^2
       ca1 <- a1 * cs1 / km_a1; cb1 <- b1 * e1 / km_b1
@@ -218,8 +218,8 @@ mb <- chk %>%
     app_rebuilt = app_init + app_g1 + app_cs1 + app_e1 + c_app_alpha1 + c_app_beta1 +
       c_app_sorla1 + app_g2 + 2 * (app_g2d + app_cs2d + app_e2d + c_app_alpha2d + c_app_beta2d) +
       c_app_sorla2,
-    alpha_rebuilt = p[["alpha_total"]] - (alpha_1 + c_app_alpha1 + alpha_2 + 2 * (alpha_2d + c_app_alpha2d)),
-    beta_rebuilt = p[["beta_total"]] - (beta_1 + c_app_beta1 + beta_2 + 2 * (beta_2d + c_app_beta2d))
+    alpha_rebuilt = p[["alpha_secretase_total"]] - (alpha_1 + c_app_alpha1 + alpha_2 + 2 * (alpha_2d + c_app_alpha2d)),
+    beta_rebuilt = p[["beta_secretase_total"]] - (beta_1 + c_app_beta1 + beta_2 + 2 * (beta_2d + c_app_beta2d))
   )
 # alpha_rebuilt / beta_rebuilt are the free alpha_init / beta_init implied by
 # the per-pathway totals; they are positive and below the totals.

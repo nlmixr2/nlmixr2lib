@@ -13,7 +13,7 @@ Baston_2016_basalGanglia <- function() {
     "sig_u0",
     "stim1",
     "stim2",
-    "theta_go",
+    "threshold_activity_go",
     "w_cs_other",
     "w_cs_same",
     "w_ct",
@@ -33,7 +33,9 @@ Baston_2016_basalGanglia <- function() {
     "w_ns_same",
     "w_stne",
     "w_tc",
-    "w_ti"
+    "w_ti",
+    "gain_dopamine_go",
+    "gain_dopamine_nogo"
   )
   units <- list(time = "ms", dosing = "not applicable", concentration = "unitless")
 
@@ -174,15 +176,15 @@ Baston_2016_basalGanglia <- function() {
     stim2 <- fixed(0); label("Sensory stimulus to action channel 2, s_2 (unitless)") # Results: first stimulus S = [1 0]
 
     # Neuron dynamics (Table 4; Appendix Equations 8 and 10)
-    tau_m <- fixed(24); label("Membrane time constant tau (ms)") # Table 4, tau = 24 ms
-    tau_lat <- fixed(120); label("Time constant of cortical lateral inhibition tau_L (ms)") # Table 4, tau_L = 120 ms
+    time_constant_membrane <- fixed(24); label("Membrane time constant tau (ms)") # Table 4, tau = 24 ms
+    time_constant_lateral_inhibition <- fixed(120); label("Time constant of cortical lateral inhibition tau_L (ms)") # Table 4, tau_L = 120 ms
     sig_slope <- fixed(4); label("Sigmoid central slope a (unitless)") # Table 4, a = 4
     sig_u0 <- fixed(1); label("Sigmoid central position u0 (unitless)") # Table 4, u0 = 1
 
     # Dopamine, acetylcholine and tonic inputs (Table 4)
-    theta_go <- fixed(0.3); label("Go-activity threshold of the dopamine contrast-enhancement term theta_G (unitless)") # Table 4, theta_G = 0.3
-    alpha_go <- fixed(1); label("Dopamine gain on Go neurons alpha (unitless)") # Table 4, alpha = 1
-    beta_nogo <- fixed(-1); label("Dopamine gain on NoGo neurons beta (unitless)") # Table 4, beta = -1
+    threshold_activity_go <- fixed(0.3); label("Go-activity threshold of the dopamine contrast-enhancement term theta_G (unitless)") # Table 4, theta_G = 0.3
+    gain_dopamine_go <- fixed(1); label("Dopamine gain on Go neurons alpha (unitless)") # Table 4, alpha = 1
+    gain_dopamine_nogo <- fixed(-1); label("Dopamine gain on NoGo neurons beta (unitless)") # Table 4, beta = -1
     gain_dopamine_chi <- fixed(-1); label("Dopamine gain on the cholinergic interneuron gamma (unitless)") # Table 4, gamma = -1
     i_gpe <- fixed(1); label("Tonic external input to GPe I_E (unitless)") # Table 4, I_E = 1
     i_gpi <- fixed(3); label("Tonic external input to GPi I_I (unitless)") # Table 4, I_I = 3
@@ -233,35 +235,35 @@ Baston_2016_basalGanglia <- function() {
     energy <- 2 * y_cortex1 * y_cortex2
 
     # Equations 11-12: cortex with lateral inhibition and thalamic feedback
-    d/dt(u_lat1) <- (-u_lat1 + w_lat * y_cortex2) / tau_lat
-    d/dt(u_lat2) <- (-u_lat2 + w_lat * y_cortex1) / tau_lat
-    d/dt(u_cortex1) <- (-u_cortex1 + w_cs_same * stim1 + w_cs_other * stim2 + u_lat1 + w_ct * y_thal1) / tau_m
-    d/dt(u_cortex2) <- (-u_cortex2 + w_cs_other * stim1 + w_cs_same * stim2 + u_lat2 + w_ct * y_thal2) / tau_m
+    d/dt(u_lat1) <- (-u_lat1 + w_lat * y_cortex2) / time_constant_lateral_inhibition
+    d/dt(u_lat2) <- (-u_lat2 + w_lat * y_cortex1) / time_constant_lateral_inhibition
+    d/dt(u_cortex1) <- (-u_cortex1 + w_cs_same * stim1 + w_cs_other * stim2 + u_lat1 + w_ct * y_thal1) / time_constant_membrane
+    d/dt(u_cortex2) <- (-u_cortex2 + w_cs_other * stim1 + w_cs_same * stim2 + u_lat2 + w_ct * y_thal2) / time_constant_membrane
 
     # Equation 14: Go neurons with dopamine contrast enhancement and ChI inhibition
-    d/dt(u_go1) <- (-u_go1 + w_gs_same * stim1 + w_gs_other * stim2 + w_gc * y_cortex1 + alpha_go * d_input * (y_go1 - theta_go) + w_gh * y_chi) / tau_m
-    d/dt(u_go2) <- (-u_go2 + w_gs_other * stim1 + w_gs_same * stim2 + w_gc * y_cortex2 + alpha_go * d_input * (y_go2 - theta_go) + w_gh * y_chi) / tau_m
+    d/dt(u_go1) <- (-u_go1 + w_gs_same * stim1 + w_gs_other * stim2 + w_gc * y_cortex1 + gain_dopamine_go * d_input * (y_go1 - threshold_activity_go) + w_gh * y_chi) / time_constant_membrane
+    d/dt(u_go2) <- (-u_go2 + w_gs_other * stim1 + w_gs_same * stim2 + w_gc * y_cortex2 + gain_dopamine_go * d_input * (y_go2 - threshold_activity_go) + w_gh * y_chi) / time_constant_membrane
 
     # Equation 16: NoGo neurons
-    d/dt(u_nogo1) <- (-u_nogo1 + w_ns_same * stim1 + w_ns_other * stim2 + w_nc * y_cortex1 + beta_nogo * d_input + w_nh * y_chi) / tau_m
-    d/dt(u_nogo2) <- (-u_nogo2 + w_ns_other * stim1 + w_ns_same * stim2 + w_nc * y_cortex2 + beta_nogo * d_input + w_nh * y_chi) / tau_m
+    d/dt(u_nogo1) <- (-u_nogo1 + w_ns_same * stim1 + w_ns_other * stim2 + w_nc * y_cortex1 + gain_dopamine_nogo * d_input + w_nh * y_chi) / time_constant_membrane
+    d/dt(u_nogo2) <- (-u_nogo2 + w_ns_other * stim1 + w_ns_same * stim2 + w_nc * y_cortex2 + gain_dopamine_nogo * d_input + w_nh * y_chi) / time_constant_membrane
 
     # Equation 18 (leak term on the GPe state; the printed -u_i^N is a typographical slip)
-    d/dt(u_gpe1) <- (-u_gpe1 + w_en * y_nogo1 + w_estn * y_stn + i_gpe) / tau_m
-    d/dt(u_gpe2) <- (-u_gpe2 + w_en * y_nogo2 + w_estn * y_stn + i_gpe) / tau_m
+    d/dt(u_gpe1) <- (-u_gpe1 + w_en * y_nogo1 + w_estn * y_stn + i_gpe) / time_constant_membrane
+    d/dt(u_gpe2) <- (-u_gpe2 + w_en * y_nogo2 + w_estn * y_stn + i_gpe) / time_constant_membrane
 
     # Equation 20: GPi / SNr
-    d/dt(u_gpi1) <- (-u_gpi1 + w_ig * y_go1 + w_ie * y_gpe1 + w_istn * y_stn + i_gpi) / tau_m
-    d/dt(u_gpi2) <- (-u_gpi2 + w_ig * y_go2 + w_ie * y_gpe2 + w_istn * y_stn + i_gpi) / tau_m
+    d/dt(u_gpi1) <- (-u_gpi1 + w_ig * y_go1 + w_ie * y_gpe1 + w_istn * y_stn + i_gpi) / time_constant_membrane
+    d/dt(u_gpi2) <- (-u_gpi2 + w_ig * y_go2 + w_ie * y_gpe2 + w_istn * y_stn + i_gpi) / time_constant_membrane
 
     # Equation 22: STN
-    d/dt(u_stn) <- (-u_stn + k_energy * energy + w_stne * (y_gpe1 + y_gpe2)) / tau_m
+    d/dt(u_stn) <- (-u_stn + k_energy * energy + w_stne * (y_gpe1 + y_gpe2)) / time_constant_membrane
 
     # Equation 25: thalamus
-    d/dt(u_thal1) <- (-u_thal1 + w_ti * y_gpi1 + w_tc * y_cortex1) / tau_m
-    d/dt(u_thal2) <- (-u_thal2 + w_ti * y_gpi2 + w_tc * y_cortex2) / tau_m
+    d/dt(u_thal1) <- (-u_thal1 + w_ti * y_gpi1 + w_tc * y_cortex1) / time_constant_membrane
+    d/dt(u_thal2) <- (-u_thal2 + w_ti * y_gpi2 + w_tc * y_cortex2) / time_constant_membrane
 
     # Equation 27: cholinergic interneuron
-    d/dt(u_chi) <- (-u_chi + i_chi + gain_dopamine_chi * d_input) / tau_m
+    d/dt(u_chi) <- (-u_chi + i_chi + gain_dopamine_chi * d_input) / time_constant_membrane
   })
 }

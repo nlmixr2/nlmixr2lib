@@ -169,7 +169,7 @@ Courlet_2023_cabamiquine <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lt50_release_liver", "lsigma_lb", "linoculum")
+  paper_specific_parameters <- c("lt50_release_liver", "lscale_release_liver", "linoculum")
 
   ini({
     # =========================================================================
@@ -220,7 +220,7 @@ Courlet_2023_cabamiquine <- function() {
     lkgrow_liver <- fixed(log(0.072)); label("Liver-stage parasite growth rate constant kgr,l (1/h)")             # Table 1 row 'Parasite growth rate in liver (k gr,l ) b = 0.072' (footnote b). Fig. 2: 'k gr,l fixed to ln(30000)/(6x24) = 0.072 h^-1'; Methods: '30,000 merozoites are released by each infected hepatocyte after 6 days'
     lklb    <- fixed(log(6));         label("Rate of merozoites invading erythrocytes on leaving hepatocytes klb (1/h)") # Table 1 row 'Rate of merozoites invading erythrocytes (k lb /h) b = 6' (footnote b); ln(2)/6 = 6.9 min, matching Methods 'a quick invasion of erythrocytes by merozoites (10 min)'
     lt50_release_liver    <- fixed(log(144));       label("Time by which half the infected hepatocytes have burst T50 (h)")     # Table 1 row 'Time by which half the hepatocytes burst after infection (T 50 , h) b = 144' (footnote b); Fig. 2: 'with T50 fixed to 6 days'
-    lsigma_lb <- fixed(log(0.1));     label("Spread of the hepatocyte-burst release around T50, sigma_lb (h)")    # Table 1 row 'Distribution of release around time (sigma lb ) b = 0.1' (footnote b); the logistic 5-95% span is +/- ln(19)*0.1 = +/- 17.7 min, matching Methods 'a release of the major part of merozoites at day 6 +/- 30 min'
+    lscale_release_liver <- fixed(log(0.1));     label("Spread of the hepatocyte-burst release around T50, sigma_lb (h)")    # Table 1 row 'Distribution of release around time (sigma lb ) b = 0.1' (footnote b); the logistic 5-95% span is +/- ln(19)*0.1 = +/- 17.7 min, matching Methods 'a release of the major part of merozoites at day 6 +/- 30 min'
     lfinc   <- fixed(log(0.0012));    label("Fraction of inoculated sporozoites that invade hepatocytes Finc (fraction)") # Table 1 row 'Fraction of infectious inoculated sporozoites invading hepatocytes (F inc ) b = 0.0012' (footnote b); 0.0012 * 3200 = 3.84, matching Methods 'a typical value of four infected hepatocytes with IIV'
     linoculum <- fixed(log(3200));    label("Number of sporozoites inoculated in the SpzCh challenge; sporozoites (unitless)") # Methods 'Data set': 'the drug administered 2 h or 96 h after inoculation of approximately 3,200 sporozoites (strain NF54)'
     lv_blood <- fixed(log(5));         label("Blood volume used to convert liver-released merozoites to parasites/mL (L)") # Methods 'Joint blood- and liver-stage modeling': 'The blood volume was assumed to be 5 L for all subjects (14)'
@@ -326,7 +326,7 @@ Courlet_2023_cabamiquine <- function() {
     ec50_liver  <- exp(lec50_liver)
     klb         <- exp(lklb)
     t50_release_liver         <- exp(lt50_release_liver)
-    sigma_lb    <- exp(lsigma_lb)
+    scale_release_liver    <- exp(lscale_release_liver)
     finc        <- exp(lfinc + etalfinc)
     inoculum    <- exp(linoculum)
     v_blood      <- exp(lv_blood)
@@ -410,7 +410,7 @@ Courlet_2023_cabamiquine <- function() {
     #    control fail for a substantial minority of simulated subjects, so
     #    the exponent is clamped to a range that is still far beyond
     #    saturation (exp(500) ~ 1e217, i.e. tr_lb ~ 1e-217 versus 0).
-    z_lb  <- max(min((t - t50_release_liver) / sigma_lb, 500), -500)
+    z_lb  <- max(min((t - t50_release_liver) / scale_release_liver, 500), -500)
     tr_lb <- expit(z_lb)
 
     d/dt(parasite_liver) <- kgrow_liver * parasite_liver -

@@ -93,14 +93,14 @@ str(mod_irm$population)
 | IRM graded-response model | P(score >= k) = expit(discr (psi - cumulative diff)) | IRM code 'Graded response model implementation' |
 | IRM UPDRS category mapping | UP0-UP4 from P0-P4 and the `fr` fractions | IRM code 'Probabilities', `ENDPT = 2` lines |
 | IRM item groups and side classes | items 1-17; 18, 19, 200, 207, 27-31; sided 201-206, 208-219 | IRM code `PATITEMS`, `NDEXITEMS`, `LEFTITEMS` |
-| IRM early-PD latent baselines (`psi0_prs`, `psi0_ndrs`, `psi0_drs`) | 0.535086, 0.219256, 0.357909 FIX | IRM code `$THETA` 263-265 |
+| IRM early-PD latent baselines (`rbase_severity_prs`, `rbase_severity_ndrs`, `rbase_severity_drs`) | 0.535086, 0.219256, 0.357909 FIX | IRM code `$THETA` 263-265 |
 | IRM less-disabled-side decrease (`ldpsi_side`) | 1.95523 FIX | IRM code `$THETA` 266 |
 | IRM mixture probability, right side worse (`p_rightworse`) | 0.558 | Table S2 THETA 267; code `$MIX` |
 | IRM advanced-PD baseline shifts (`dpsi_*_adv`) | 0.671, 1.36, 0.311, 1.20 | Table S2 THETA 268-271 |
 | IRM placebo shifts (`plac_*`) | -0.167, -0.172, -0.300, -0.0591 | Table S2 THETA 272-275; Results |
 | IRM onset rates (`lkplacebo_*`) | 0.150, 0.299, 0.224, 0.274 /week | Table S2 THETA 276-279; Results |
 | IRM drug shift (`drug_psi`) and its fixed ratios (`fdrug_*`) | -0.539; 1, 1, 1 FIX | Table S2 THETA 280; code `$THETA` 281-283 |
-| IRM early-PD etas (`etapsi0_prs`, `etapsi0_ndrs`, `etapsi0_drs`) | block FIX | IRM code `$OMEGA FIX BLOCK(3)` |
+| IRM early-PD etas (`etarbase_severity_prs`, `etarbase_severity_ndrs`, `etarbase_severity_drs`) | block FIX | IRM code `$OMEGA FIX BLOCK(3)` |
 | IRM advanced-PD etas (`etadpsi_prs_adv`, `etadpsi_ndrs_adv`, `etadpsi_drss_adv`) | SD 1.38, 1.63, 1.22; correlations 0.790, 0.639, 0.755 | Table S2 OMEGA 4-6 |
 | IRM eta on the side decrease (`etaldpsi_side`) | CV 0.323 | Table S2 OMEGA(7,7) |
 

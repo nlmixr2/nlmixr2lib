@@ -82,7 +82,7 @@ Li_2023_RC88_hybrid_ovcar3m_mouse_tgi <- function() {
     lkkill <- log(0.215); label("Maximum kill rate Kmax (1/h)") # Table S4: Kmax = 0.215 1/h (-)
     lkc50 <- log(42.3); label("RC88 concentration giving half-maximal kill KC50 (ug/mL)") # Table S4: KC50 = 42.3 ug/mL (-)
     ltsmax <- log(4967); label("Tumor carrying capacity Emax (mm^3)") # Table S4: Emax = 4967 mm^3 (-)
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table S4: psi = 20 (fixed)
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table S4: psi = 20 (fixed)
 
     # The measured initial tumor volume of each animal was the initial
     # condition of E1 (Methods); treatment started at about 250 mm^3. Override
@@ -119,7 +119,7 @@ Li_2023_RC88_hybrid_ovcar3m_mouse_tgi <- function() {
     # Li 2023 Equation 2. The per-volume growth rate Kg falls from KgEx to
     # Kgrow/E once E passes Kgrow/KgEx, and to zero as E approaches Emax.
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
-    kg <- tumorExpGrowth * (1 - tumor_vol / tsmax) / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi)
+    kg <- tumorExpGrowth * (1 - tumor_vol / tsmax) / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch)
     kkill <- kmax * Cc / (kc50 + Cc)
 
     d/dt(cycling_cells) <- (kg - kkill) * cycling_cells

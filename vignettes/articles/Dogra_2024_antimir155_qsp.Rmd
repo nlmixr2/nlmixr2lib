@@ -323,13 +323,13 @@ stopifnot(
 
 Before treatment the molecular species sit at the analytic equilibria of
 Eqs. S1-S7: miR-155 about 1.4 pM (Figure 2J), free PD-L1 at
-`g0_pdl1 / ((1 + eps_mir * M) * kdeg_pdl1)` and free PD-1 near
+`g0_pdl1 / ((1 + slope_inhibition_mir * M) * kdeg_pdl1)` and free PD-1 near
 `g0_pd1 / kdeg_pd1`.
 
 ```{r human-equilibrium}
 pre <- sim_h |> dplyr::filter(scenario == "Control", time == 100)
 th <- setNames(ui_h$iniDf$est, ui_h$iniDf$name)
-pdl1_eq <- th[["g0_pdl1"]] / ((1 + th[["eps_mir"]] * pre$mir_tumor) * th[["kdeg_pdl1"]])
+pdl1_eq <- th[["g0_pdl1"]] / ((1 + th[["slope_inhibition_mir"]] * pre$mir_tumor) * th[["kdeg_pdl1"]])
 data.frame(
   quantity = c("miR-155, cancer cells (pM)", "free PD-L1, cancer cells (pM)", "free PD-1 (pM)"),
   simulated = c(pre$mir_tumor, pre$pdl1_tumor, pre$pd1_tcell),

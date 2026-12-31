@@ -183,13 +183,13 @@ closed_form <- function(p, b) {
   treg0 <- b$REGULATORY_TCELL_ABS / 1000
   bln <- p[["fin"]] / (b$LEUKEMIC_BCELL_LYMPH_NODE_BASE * (p[["fout"]] + p[["kdeath"]]))
   flux <- p[["fout"]] * b$LEUKEMIC_BCELL_LYMPH_NODE_BASE * bln # lymph-node outflux, 10^9 cells/L/day
-  treg_abs <- sqrt(flux / p[["mu_treg"]]) # absolute Treg count at steady state
+  treg_abs <- sqrt(flux / p[["kdeath_treg_treg"]]) # absolute Treg count at steady state
   c(
     cll_lnode = bln,
     cll_blood = flux / (bbl0 * p[["kdeath"]]),
-    cd4_blood = flux / (b$CD4_ABS / 1000 * p[["mu_cd4"]] * treg_abs),
-    cd8_blood = flux / (b$CD8_ABS / 1000 * p[["mu_cd8"]] * treg_abs),
-    nk_blood = flux / (b$NATURAL_KILLER_CELL_ABS / 1000 * p[["mu_nk"]] * treg_abs),
+    cd4_blood = flux / (b$CD4_ABS / 1000 * p[["kdeath_cd4_treg"]] * treg_abs),
+    cd8_blood = flux / (b$CD8_ABS / 1000 * p[["kdeath_cd8_treg"]] * treg_abs),
+    nk_blood = flux / (b$NATURAL_KILLER_CELL_ABS / 1000 * p[["kdeath_nk_treg"]] * treg_abs),
     treg_blood = treg_abs / treg0
   )
 }
@@ -316,7 +316,7 @@ nlme_claims <- data.frame(
   stated = c(44, 5, 1.3),
   model = c(exp(est[["cov_lymphocytosis_prolonged_fout"]]),
             1 / exp(est[["cov_lymphocytosis_prolonged_fin"]]),
-            exp(est[["cov_lymphocytosis_prolonged_mu_cd4"]]))
+            exp(est[["cov_lymphocytosis_prolonged_kdeath_cd4_treg"]]))
 )
 knitr::kable(nlme_claims, digits = 2)
 stopifnot(

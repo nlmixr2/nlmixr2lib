@@ -135,7 +135,7 @@ collects the equations and the parameter blocks.
 
 Several of the authors' symbols are renamed: `f` is `f_glucose`, `b` and `dd` are
 `b_empt` and `d_empt`, `D` is `dmeal`, `K` is `k_sec`, `alpha`, `beta` and
-`gamma` are `alpha_sec`, `beta_sec` and `k_portal_liver`, the insulin-action rates
+`gamma` are `kout_provision`, `responsivity_static_glucose` and `k_portal_liver`, the insulin-action rates
 `kI1` and `kI2` (Table S4 `k1`, `k2`) are `k_i1` and `k_i2`, the uptake
 Michaelis-Menten constants `Km` and `Kl` are `km_muscle_uptake` and `k_ml`, `scale` is
 `scale_ir`, `bdiabetes` is `b_diab`, and the signalling intermediate `X` /

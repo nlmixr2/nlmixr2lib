@@ -161,5 +161,13 @@ former_names:
   now: lkcat_inactivation_ras
   models: 1
   step: numbered-series
+- name: kappa_bak
+  now: kcat_bak_bim
+  models: 1
+  step: greek-letters
+- name: kappa_bax
+  now: kcat_bax_bim
+  models: 1
+  step: greek-letters
 gloss: canonical catalytic rate constant
 section: Paper-named mechanistic parameters

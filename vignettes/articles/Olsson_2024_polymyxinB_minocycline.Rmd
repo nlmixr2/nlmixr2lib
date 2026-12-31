@@ -122,9 +122,9 @@ stopifnot(
   val("log10_cfumax") == 9.53,
   val("tlag") == 0.304,
   val("slope1_pmb") == 0.0690,
-  val("gamma1_pmb") == 1.20,
+  val("pow_drug_effect_pmb") == 1.20,
   val("slope1_mino") == 0.339,
-  val("gamma1_mino") == 0.546,
+  val("pow_drug_effect_mino") == 0.546,
   val("emax_int") == 2.45,
   val("ec50_int") == 0.285
 )

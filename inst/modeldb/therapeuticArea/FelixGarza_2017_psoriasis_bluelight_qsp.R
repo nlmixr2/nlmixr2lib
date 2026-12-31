@@ -72,22 +72,21 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     "kdiff_gc",
     "kback_ta",
     "kback_ga",
-    "omega_sc",
     "ai_h",
     "kdesq",
-    "rho_sc",
-    "rho_ta",
-    "rho_tr",
-    "rho_de",
-    "lambda_sc",
+    "sf_psoriasis_sc",
+    "sf_psoriasis_ta",
+    "sf_psoriasis_transit",
+    "sf_psoriasis_desquamation",
+    "sf_psoriasis_popmax_sc",
     "ai_d",
     "kmax_immune",
     "khalf_immune",
     "a_prol",
     "b_prol",
     "fabs_epidermis",
-    "theta_apop_500",
-    "theta_apop_750"
+    "kapop_bluelight_500",
+    "kapop_bluelight_750"
   )
 
   units <- list(
@@ -223,7 +222,7 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     kdiff_gc <- fixed(1.11e-1); label("Healthy granular to corneocyte differentiation rate constant (1/day)") # Table 1 k5h = 1.11 x 10^-1 d^-1; code k5
     kback_ta <- fixed(1.00e-6); label("Back-conversion rate constant, transit-amplifying to stem cells (1/day)") # Table 1 k-1h = 1.00 x 10^-6 d^-1; code km1 (also used for psoriatic cells, kmps1 = km1)
     kback_ga <- fixed(1.00e-6); label("Back-conversion rate constant, growth-arrested to transit-amplifying cells (1/day)") # Table 1 k-2h = 1.00 x 10^-6 d^-1; code km2 (also used for psoriatic cells, kmps2 = km2)
-    omega_sc <- fixed(100); label("Maximum fold increase of stem cell proliferation rate (unitless)") # Table 1 omega = 100; code omega
+    emax_kprol_sc <- fixed(100); label("Maximum fold increase of stem cell proliferation rate (unitless)") # Table 1 omega = 100; code omega
     hill_sc <- fixed(3); label("Steepness of stem cell proliferation regulation by transit-amplifying cells (unitless)") # Table 1 n = 3; code n
     ai_h <- fixed(0.0012); label("Epidermal apoptosis index, healthy skin (fraction)") # Table 1 AIh = 0.12%; code AIh = 0.0012
     kdesq <- fixed(7.14e-2); label("Healthy corneocyte desquamation rate constant (1/day)") # Table 1 alphah = 7.14 x 10^-2 d^-1; code alpha
@@ -234,11 +233,11 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     #     1.16e-2 vs rho_sc x gamma1hom = 1.32e-2); the deposited code (and
     #     the deposited SBML) computes them from these fold changes, which
     #     is what is done in model(). See the vignette.
-    rho_sc <- fixed(4); label("Fold change of stem cell proliferation in psoriasis (unitless)") # Table 1 rho_sc = 4; code rhoSC
-    rho_ta <- fixed(4); label("Fold change of transit-amplifying cell proliferation in psoriasis (unitless)") # Table 1 rho_ta = 4; code rhoTA
-    rho_tr <- fixed(5); label("Fold change of psoriatic cell transit (differentiation) rate (unitless)") # Table 1 rho_tr = 5; code rhoTr
-    rho_de <- fixed(4); label("Fold change of psoriatic corneocyte desquamation (unitless)") # Table 1 rho_de = 4; code rhoDe
-    lambda_sc <- fixed(3.5); label("Fold change of stem cell growth capacity in psoriasis (unitless)") # Table 1 lambda = 3.5; code lambda
+    sf_psoriasis_sc <- fixed(4); label("Fold change of stem cell proliferation in psoriasis (unitless)") # Table 1 rho_sc = 4; code rhoSC
+    sf_psoriasis_ta <- fixed(4); label("Fold change of transit-amplifying cell proliferation in psoriasis (unitless)") # Table 1 rho_ta = 4; code rhoTA
+    sf_psoriasis_transit <- fixed(5); label("Fold change of psoriatic cell transit (differentiation) rate (unitless)") # Table 1 rho_tr = 5; code rhoTr
+    sf_psoriasis_desquamation <- fixed(4); label("Fold change of psoriatic corneocyte desquamation (unitless)") # Table 1 rho_de = 4; code rhoDe
+    sf_psoriasis_popmax_sc <- fixed(3.5); label("Fold change of stem cell growth capacity in psoriasis (unitless)") # Table 1 lambda = 3.5; code lambda
     ai_d <- fixed(0.00035); label("Epidermal apoptosis index, psoriatic skin (fraction)") # Table 1 AId = 0.035%; code AId = 0.00035
     kmax_immune <- fixed(6); label("Maximum immune removal rate of psoriatic stem cells (cell/mm^2/day)") # Table 1 Kp = 6; code Kp (mm^-2 d^-1)
     khalf_immune <- fixed(380); label("Psoriatic stem cell density for half-maximal immune activation, before activation switch (cell/mm^2)") # Table 1 Ka = 380; code Ka = 380, overwritten by sqrt(3) x Psch / 10 once Psc_d >= 0.1 x Psc_h (see model())
@@ -247,8 +246,8 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     a_prol <- 1; label("Blue light proliferation-factor coefficient a_gamma (unitless)") # Table 1 a_gamma = 1, estimated from Liebmann 2010; code aProl = 1
     b_prol <- -0.003404; label("Blue light proliferation-factor exponent coefficient b_gamma (cm^2/J)") # Table 1 b_gamma = -3.40 x 10^-3 (rounded), estimated from Liebmann 2010; unrounded value from code bProl = -0.003404 and deposited SBML
     fabs_epidermis <- fixed(0.579); label("Epidermal blue light energy absorbance, low-perfused skin types 1-3 (fraction)") # Table 1 xi_abs = 57.9% (unpublished optical model); code st(2) = 0.579
-    theta_apop_500 <- fixed(0.039); label("Blue light apoptosis rate increment at fluences 500 to <750 J/cm^2 (1/day)") # Table 1 thetaBLbeta 500-750 = 3.9 x 10^-2 (Awakowicz 2009); code apopFBL = 0.039
-    theta_apop_750 <- fixed(0.05); label("Blue light apoptosis rate increment at fluences >= 750 J/cm^2 (1/day)") # Table 1 thetaBLbeta >750 = 5 x 10^-2 (Awakowicz 2009); code apopFBL = 0.05
+    kapop_bluelight_500 <- fixed(0.039); label("Blue light apoptosis rate increment at fluences 500 to <750 J/cm^2 (1/day)") # Table 1 thetaBLbeta 500-750 = 3.9 x 10^-2 (Awakowicz 2009); code apopFBL = 0.039
+    kapop_bluelight_750 <- fixed(0.05); label("Blue light apoptosis rate increment at fluences >= 750 J/cm^2 (1/day)") # Table 1 thetaBLbeta >750 = 5 x 10^-2 (Awakowicz 2009); code apopFBL = 0.05
 
     # --- Initial keratinocyte densities of the psoriatic epidermis
     #     (Table 3; identical to x0 in the deposited driver scripts).
@@ -283,10 +282,10 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     theta_prol <- a_prol * exp(b_prol * fluence_abs) # Eq. 14
     theta_apop <- 0
     if (DOSE_BLUELIGHT_JCM2 >= 500) {
-      theta_apop <- theta_apop_500
+      theta_apop <- kapop_bluelight_500
     }
     if (DOSE_BLUELIGHT_JCM2 >= 750) {
-      theta_apop <- theta_apop_750
+      theta_apop <- kapop_bluelight_750
     }
 
     # ===================================================================
@@ -319,15 +318,15 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     #    AND again in its ODE (code: gamma2ps = rhoTA*gamma2*thetaBLprol,
     #    then gamma2ps*thetaBLprol in f(8)); kept as deposited.
     # ===================================================================
-    kprol_sc_d <- rho_sc * kprol_sc_hom
-    kdivs_sc_d <- rho_sc * kdivs_sc_hom
-    kdiva_sc_d <- rho_sc * kdiva_sc_hom
-    kprol_ta_d <- rho_ta * kprol_ta * theta_prol
-    kdivs_ta_d <- rho_ta * kdivs_ta
-    kdiva_ta_d <- rho_ta * kdiva_ta
-    kdiff_ga_d <- rho_tr * kdiff_ga
-    kdiff_sp_d <- rho_tr * kdiff_sp
-    kdesq_d <- rho_de * kdesq
+    kprol_sc_d <- sf_psoriasis_sc * kprol_sc_hom
+    kdivs_sc_d <- sf_psoriasis_sc * kdivs_sc_hom
+    kdiva_sc_d <- sf_psoriasis_sc * kdiva_sc_hom
+    kprol_ta_d <- sf_psoriasis_ta * kprol_ta * theta_prol
+    kdivs_ta_d <- sf_psoriasis_ta * kdivs_ta
+    kdiva_ta_d <- sf_psoriasis_ta * kdiva_ta
+    kdiff_ga_d <- sf_psoriasis_transit * kdiff_ga
+    kdiff_sp_d <- sf_psoriasis_transit * kdiff_sp
+    kdesq_d <- sf_psoriasis_desquamation * kdesq
     beta_sc_d <- ai_d * kdivs_sc_d / (1 - ai_d) # Eq. 17
     beta_ta_d <- ai_d * kdivs_ta_d / (1 - ai_d)
     beta_ga_d <- ai_d * kdiff_ga_d / (1 - ai_d)
@@ -337,7 +336,7 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     # 5. Healthy stem cell regulation by the TOTAL transit-amplifying
     #    population (Eq. 13).
     # ===================================================================
-    reg_sc <- omega_sc / (1 + (omega_sc - 1) * ((transamp_h + transamp_d) / pta_hom)^hill_sc)
+    reg_sc <- emax_kprol_sc / (1 + (emax_kprol_sc - 1) * ((transamp_h + transamp_d) / pta_hom)^hill_sc)
     kprol_sc_h <- reg_sc * kprol_sc_hom
     kdivs_sc_h <- reg_sc * kdivs_sc_hom
     kdiva_sc_h <- reg_sc * kdiva_sc_hom
@@ -358,7 +357,7 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     #    so psoriatic spinous cells feed the psoriatic corneocytes directly
     #    (code f(12)).
     # ===================================================================
-    d/dt(stem_h) <- (kprol_sc_h * theta_prol * (1 - (stem_h + stem_d / lambda_sc) / psc_max) -
+    d/dt(stem_h) <- (kprol_sc_h * theta_prol * (1 - (stem_h + stem_d / sf_psoriasis_popmax_sc) / psc_max) -
       kdivs_sc_h - beta_sc_h - theta_apop) * stem_h + kback_ta * transamp_h
     d/dt(transamp_h) <- (2 * kdivs_sc_h + kdiva_sc_h) * stem_h +
       (kprol_ta * theta_prol - kdivs_ta - beta_ta_h - kback_ta - theta_apop) * transamp_h +
@@ -369,7 +368,7 @@ FelixGarza_2017_psoriasis_bluelight_qsp <- function() {
     d/dt(granular_h) <- kdiff_sp * spinous_h - (kdiff_gc + beta_gc_h + theta_apop) * granular_h
     d/dt(corneo_h) <- kdiff_gc * granular_h - (kdesq + theta_apop) * corneo_h
 
-    d/dt(stem_d) <- (kprol_sc_d * theta_prol * (1 - (stem_h + stem_d) / (lambda_sc * psc_max)) -
+    d/dt(stem_d) <- (kprol_sc_d * theta_prol * (1 - (stem_h + stem_d) / (sf_psoriasis_popmax_sc * psc_max)) -
       kdivs_sc_d - beta_sc_d - theta_apop) * stem_d -
       kmax_immune * stem_d^2 / (khalf_imm^2 + stem_d^2) + kback_ta * transamp_d
     d/dt(transamp_d) <- (2 * kdivs_sc_d + kdiva_sc_d) * stem_d +

@@ -15,7 +15,7 @@ Chang_2011_PF04455242_human <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("lkappa", "lki_kor", "lwtscale_placebo", "x_scale")
+  paper_specific_parameters <- c("lshape_placebo", "lki_kor", "lwtscale_placebo", "x_scale")
 
   compartmentData <- list(
     central = list(analyte = "PF04455242", units = "mg", specimen = "plasma", verified = FALSE),
@@ -99,7 +99,7 @@ Chang_2011_PF04455242_human <- function() {
     # administration (t = 0 at the IM spiradoline dose).
     # ------------------------------------------------------------------
     lrbase  <- log(9.53);  label("Baseline plasma prolactin BL (ng/mL)")                          # Table IV
-    lkappa  <- log(2.49);  label("Weibull placebo shape parameter kappa (unitless)")              # Table IV
+    lshape_placebo  <- log(2.49);  label("Weibull placebo shape parameter kappa (unitless)")              # Table IV
     lwtscale_placebo <- log(0.943); label("Weibull placebo scale parameter lambda (h)")                    # Table IV
     lki_kor     <- log(39.2);  label("PF-04455242 in vivo Ki at human KOR (ng/mL)")                   # Table IV
     lhill   <- log(1.5);   label("Hill coefficient (paper gamma) on the antagonism term (unitless)")  # Table IV (text mentions 1.66 once in Results, but Table IV and Discussion both report 1.5; see vignette Errata)
@@ -137,7 +137,7 @@ Chang_2011_PF04455242_human <- function() {
     # 2. PD typical-value parameters.
     # ------------------------------------------------------------------
     rbase  <- exp(lrbase + etalrbase)
-    kappa  <- exp(lkappa)
+    shape_placebo  <- exp(lshape_placebo)
     wtscale_placebo <- exp(lwtscale_placebo + etalwtscale_placebo)
     ki_kor     <- exp(lki_kor)
     hill   <- exp(lhill)
@@ -172,9 +172,9 @@ Chang_2011_PF04455242_human <- function() {
 
     # Weibull placebo (Eq. 12). The (t > 0) gate keeps the formula at
     # zero for t <= 0 (where the Weibull PDF is undefined / pre-stimulus).
-    stim_placebo <- (t > 0) * rbase * (kappa / wtscale_placebo) *
-                    (t / wtscale_placebo)^(kappa - 1) *
-                    exp(-(t / wtscale_placebo)^kappa)
+    stim_placebo <- (t > 0) * rbase * (shape_placebo / wtscale_placebo) *
+                    (t / wtscale_placebo)^(shape_placebo - 1) *
+                    exp(-(t / wtscale_placebo)^shape_placebo)
 
     # Antagonism factor (Eq. 11 dimensionless quotient). Reduces to 1
     # when Cpf = 0 (placebo arm) and shrinks toward zero as Cpf grows

@@ -73,7 +73,7 @@ Time is in hours (`h`) throughout. All cell-stage compartments (`S`, `BE`, `CE`,
 
 | ODE / algebraic quantity | State / output unit | RHS term units | Check |
 |---|---|---|---|
-| `d/dt(S)` | `unitless/h` | `(2p-1)*S*a_S/tau_S`: `1 * 1 * 1 / h`; `k_S*Psi_bm*S`: `(1/h) * 1 * 1` | Consistent (`unitless/h`) |
+| `d/dt(S)` | `unitless/h` | `(2p-1)*S*a_S/cycle_duration_stem_cell`: `1 * 1 * 1 / h`; `k_S*Psi_bm*S`: `(1/h) * 1 * 1` | Consistent (`unitless/h`) |
 | `d/dt(BE)`, `d/dt(CG)` | `unitless/h` | `alpha*S_out*A_in`: `1 * (1/h) * 1`; `C*a/T`: `1 * 1 / h`; `k*Psi_bm*C`: `(1/h)*1*1` | Consistent (`unitless/h`) |
 | `d/dt(CE)`, `d/dt(PEB)`, `d/dt(PGB)` | `unitless/h` | `C_in*A_in`: `(1/h) * 1`; `C/T`: `1/h`; `k*Psi_bm*C`: `(1/h)*1*1` | Consistent (`unitless/h`) |
 | `d/dt(MEB_i)`, `d/dt(G4_i..G6_i)` | `unitless/h` | `(N/T)*C`: `(1/h) * 1`; `k*Psi_bm*C`: `(1/h)*1*1` | Consistent (`unitless/h`) |
@@ -276,12 +276,12 @@ At steady state, every compartment's inflow balances its outflow and every cytok
 ```{r flux-check}
 p <- setNames(ui$iniDf$est, ui$iniDf$name)
 
-S_out_nor    <- 2 * (1 - 0.5) * 1 * p["a_S_nor"] / p["tau_S"]
+S_out_nor    <- 2 * (1 - 0.5) * 1 * p["a_S_nor"] / p["cycle_duration_stem_cell"]
 A_in         <- function(A) (A - 1) / (log(A) / log(2))
 A_out        <- function(A) A / A_in(A)
 
-BE_nor       <- p["alpha_E"] * S_out_nor * A_in(p["A_BE_nor"]) * p["T_BE_nor"] / p["a_BE_nor"]
-BE_flux_res  <- p["alpha_E"] * S_out_nor * A_in(p["A_BE_nor"]) - BE_nor * p["a_BE_nor"] / p["T_BE_nor"]
+BE_nor       <- p["f_commit_erythroid"] * S_out_nor * A_in(p["A_BE_nor"]) * p["T_BE_nor"] / p["a_BE_nor"]
+BE_flux_res  <- p["f_commit_erythroid"] * S_out_nor * A_in(p["A_BE_nor"]) - BE_nor * p["a_BE_nor"] / p["T_BE_nor"]
 BE_out_nor   <- BE_nor * A_out(p["A_BE_nor"]) * p["a_BE_nor"] / p["T_BE_nor"]
 
 CE_nor       <- BE_out_nor * A_in(p["A_CE_nor"]) * p["T_CE_nor"]
@@ -291,7 +291,7 @@ RET_nor      <- PEB_out_nor * T_RET_nor
 ERY_nor      <- PEB_out_nor * (p["s_ERY_nor"] * p["T_ERY_age"] + (1 - p["s_ERY_nor"]) * p["T_ERY_rnd"])
 q_RET_check  <- RET_nor / (RET_nor + ERY_nor)
 
-PGB_out_nor  <- p["alpha_G"] * S_out_nor * p["A_CG_F_nor"] * p["A_PGB_F_nor"]
+PGB_out_nor  <- p["f_commit_myeloid"] * S_out_nor * p["A_CG_F_nor"] * p["A_PGB_F_nor"]
 G6_out_nor   <- p["A_G6_F_nor"] * PGB_out_nor
 GRA_nor      <- G6_out_nor * p["T_GRA_nor"]
 GRA_flux_res <- G6_out_nor - GRA_nor / p["T_GRA_nor"]
@@ -684,6 +684,6 @@ stopifnot(
   * Table A.4 (pp. 19--20) swaps the prose descriptions of `A_CGP` and `T_CGP` relative to their symbols; cross-checking against Scholz 2012 Additional file 1 p. 8 and Figures 4 and 9 confirms that the symbol names and numerical values (`A_CG_P = 4.210/356.7/668.7`, `T_CG_P = 0.8480/1.687/57.60`) are correct. Similarly, Table A.3 (`a_CG^{int}`/`a_CG^{max}`), Table A.5 (`a_BE^{int}`/`a_BE^{max}`), and Table A.6 (`T_PEB^{min}`) contain minor description typos while their symbols and values are unambiguous.
   * Scholz 2012 Table 3 labels `v_max` and `v_max^{GRA}` as `[h^-1]`; dimensional analysis of Eqs. A.47 and A.49 (with amounts and `k_m` in `ug`) confirms their units are `ug/h`.
 * **Pegfilgrastim late-tail PK discrepancy:** With the exact published Pegfilgrastim PK parameters (`k_u_P = 0.0874 1/h`, `k_12_P = 0.0746 1/h`, `k_21_P = 0.5475 1/h`, identical in both Scholz 2012 Table 3 and Schirm 2014 Table A.4), every eigenvalue of the Pegfilgrastim disposition matrix at low concentrations is `<= -0.0874 1/h` (terminal half-life ~6.5--9 h). Consequently, simulated Pegfilgrastim clears faster than the ~2-day terminal tail shown in Scholz 2012 Fig. 4C--D and Schirm 2014 Fig. 4 (right), shifting the simulated single-dose 300 ug Pegfilgrastim stem-cell peak from day 28 to day 14.5. In accordance with library policy, the published parameter values are preserved verbatim without tuning; multi-cycle CHOP-14 + 6000 ug Pegfilgrastim WBC and HB dynamics (Figure 9) remain in close agreement with the published curves.
-* **Numerical solver guard for absent Pegfilgrastim:** Power terms `C^b` with small exponents (`omega_P_b = 0.0680`, `T_CG_P_b = 0.0396`) have an infinite derivative at `C = 0`, which stalls LSODA in Pegfilgrastim-free runs. The model evaluates Pegfilgrastim regulatory functions only when `C_GCSF_peg_rel_del > 1e-12` (returning `omega_P = 0` otherwise), leaving all Pegfilgrastim-free trajectories exact and Pegfilgrastim-dosed trajectories numerically unaffected.
+* **Numerical solver guard for absent Pegfilgrastim:** Power terms `C^b` with small exponents (`pow_peg_fil_ratio = 0.0680`, `T_CG_P_b = 0.0396`) have an infinite derivative at `C = 0`, which stalls LSODA in Pegfilgrastim-free runs. The model evaluates Pegfilgrastim regulatory functions only when `C_GCSF_peg_rel_del > 1e-12` (returning `omega_P = 0` otherwise), leaving all Pegfilgrastim-free trajectories exact and Pegfilgrastim-dosed trajectories numerically unaffected.
 * **Covariate interpolation and chemotherapy schedule representation:** All event tables containing the time-varying `CONMED_STEROID` step function (prednisone) are built for and solved with `covsInterpolation = "locf"`. The packaged model carries one bone-marrow (`CX_bm_1..4`) and one lymphocyte (`CX_ly_1..4`) 4-stage chemotherapy delay chain (exact for co-administered regimens sharing a single delay constant such as CHOP, with first-cycle factor `ffc` applied to Cycle 1 infusion `amt = 24 * ffc, dur = 24`); multi-agent regimens with distinct per-drug delay constants (e.g., CHOEP, BEACOPP, E-T-C) require additive delay chains per drug component.
 * **Literature correction check:** No correction or erratum notice is present in the PMC deposit (`PMC4046020`, `2026-12-24`); online publisher notice feeds could not be queried in an offline environment.

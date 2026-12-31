@@ -95,9 +95,9 @@ Every parameter carries a trailing in-file comment in `inst/modeldb/specificDrug
 | Tumor tissue | `kon_fcrn`, `koff_fcrn` | 0.792 1/(nM h), 23.9 1/h | Table S1 rows K_on,FcRn / K_off,FcRn |
 | Tumor tissue | `v_lnode` | 0.274 L | Table S1 row V_LN = 274,000 uL (see Errata) |
 | Two-pore | `r_pore_l`, `r_pore_s` | 22.85, 4.44 nm | Appendix S1 params `r_L`, `r_S` (Li & Shah 2019) |
-| Two-pore | `alpha_l`, `alpha_s` | 0.042, 0.958 | Appendix S1 params `alpha_L`, `alpha_S` |
-| Two-pore | `sigma_alb_l`, `sigma_alb_s` | 0.108, 0.95 | Appendix S1 params `sigma_alb_L`, `sigma_alb_S` |
-| Two-pore | `delta_pressure_osmotic`, `st_force`, `gas_constant`, `temp_k` | 10 mmHg, 1 mmHg, 62.363, 310 K | Appendix S1 params `delta_P`, `St_force`, `Rgas`, `Temp` |
+| Two-pore | `f_hydraulic_conductance_large_pore`, `f_hydraulic_conductance_small_pore` | 0.042, 0.958 | Appendix S1 params `alpha_L`, `alpha_S` |
+| Two-pore | `reflection_albumin_large_pore`, `reflection_albumin_small_pore` | 0.108, 0.95 | Appendix S1 params `sigma_alb_L`, `sigma_alb_S` |
+| Two-pore | `pressure_osmotic`, `st_force`, `gas_constant`, `temp_k` | 10 mmHg, 1 mmHg, 62.363, 310 K | Appendix S1 params `delta_P`, `St_force`, `Rgas`, `Temp` |
 | Binding | `kon_lag3`, `koff_lag3` | 5.2 1/(nM h), 0.144 1/h | Table S1 rows K_on,LAG-3 / K_off,LAG-3 |
 | Binding | `kout_lag3` | 0.00246 1/h | Table S1 row K_deg,LAG-3; Appendix S3 sets K_out = K_deg,LAG-3 |
 | Final (Table 2) | `n_tcell` | 6430 | Table 2, final average two-pore model |

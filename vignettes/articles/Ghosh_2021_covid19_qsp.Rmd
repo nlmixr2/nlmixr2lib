@@ -35,8 +35,8 @@ pharmacology (QSP) model of within-host SARS-CoV-2 infection coupled to innate
 (cytokines and natural killer cells) and adaptive (cytotoxic T lymphocytes, B
 lymphocytes, and antibodies with a Heaviside activation delay) immune responses.
 Antiviral drugs enter via fractional inhibition of healthy-cell infection
-(`eps1`) and viral production from infected cells (`eps2`), while vaccination
-removes the antibody activation delay (`tau_ab = 0`).
+(`efficacy_infection`) and viral production from infected cells (`efficacy_production`), while vaccination
+removes the antibody activation delay (`tdelay_antibody = 0`).
 
 # Population and biological context
 
@@ -74,12 +74,12 @@ check for audit.
 | `d/dt(bcell)` ($B$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | cells/mL/day | Eq. 1 and Eq. 6 |
 | `d/dt(antibody)` ($A$) | Eq. 1 / Eq. 6 | Eq. 1 / Eq. 6 | molecules/mL/day | Eq. 1 and Eq. 6 with Heaviside $G(t - \tau)$ |
 | `R0`, `Rc` | Eq. 2 / Eq. 7 | Eq. 2 / Eq. 7 | unitless | Theorem 1 (Eq. 2); Model with Antiviral Treatment (Eq. 7) |
-| `lbeta` ($\beta$, est.) | `1.7505e-6` | `5.561e-7` | mL/(copies*day) | Model Validation Using Real Data |
+| `lkinfect` ($\beta$, est.) | `1.7505e-6` | `5.561e-7` | mL/(copies*day) | Model Validation Using Real Data |
 | `lk1` ($k_1$, est.) | `379` | `128` | 1/day | Model Validation Using Real Data; Table 1 |
 | `lk_neutralization_cytokine` ($p_2$, est.) | `0.2805` | `0.9403` | mL/(cells*day) | Model Validation Using Real Data; Table 1 |
 | `lp3` ($p_3$, est.) | `0.0316` | `0.0057` | mL/(molecules*day) | Model Validation Using Real Data; Table 1 |
-| `lmu3` ($\mu_3$, est.) | `0.8108` | `0.99` | 1/day | Model Validation Using Real Data; Table 1 |
-| `lpi_h` ($\Pi$) | `4e3` | `4e3` | cells/mL/day | Table 1 [41] |
+| `lkel_virus` ($\mu_3$, est.) | `0.8108` | `0.99` | 1/day | Model Validation Using Real Data; Table 1 |
+| `lkprod_target` ($\Pi$) | `4e3` | `4e3` | cells/mL/day | Table 1 [41] |
 | `lslope_inhibition_virus` ($\gamma$) | `0.5` | `0.5` | mL/copies | Table 1 (assumed) |
 | `lp1` ($p_1$) | `0.001` | `0.001` | mL/(cells*day) | Table 1 (assumed) |
 | `lp4` ($p_4$) | `3e-7` | `3e-7` | mL/(copies*day) | Table 1 (assumed) |
@@ -89,15 +89,15 @@ check for audit.
 | `llam1` ($\lambda_1$) | `0.1` | `0.1` | mL/(cells*day) | Table 1 [35] |
 | `llam2` ($\lambda_2$) | `0.01` | `0.01` | mL/(cells*day) | Table 1 [35] |
 | `lprod_ab` ($\eta$) | `0.05` | `0.05` | 1/day | Table 1 range 0-1; Model Validation Using Real Data (`eta = 0.05`) |
-| `lmu1` ($\mu_1$) | `0.14` | `0.14` | 1/day | Table 1 [35] |
-| `lmu2` ($\mu_2$) | `0.65` | `0.65` | 1/day | Table 1 range 0-1; Model Validation Using Real Data (`mu2 = 0.65`) |
-| `lmu4` ($\mu_4$) | `0.7` | `0.7` | 1/day | Table 1 (assumed) |
-| `lmu5` ($\mu_5$) | `0.07` | `0.07` | 1/day | Table 1 [37] |
-| `lmu6` ($\mu_6$) | `1` | `1` | 1/day | Table 1 (assumed) |
-| `lmu7` ($\mu_7$) | `0.2` | `0.2` | 1/day | Table 1 (assumed) |
-| `lmu8` ($\mu_8$) | `0.07` | `0.07` | 1/day | Table 1 (assumed) |
-| `tau_ab` ($\tau$) | `7` | `7` | day | Table 1 range 7-14 [42]; Figs. 2-7 (`tau = 7`; `0` for vaccinated) |
-| `eps1`, `eps2` ($\epsilon_1, \epsilon_2$) | `0`, `0` | `0`, `0` | fraction | Model with Antiviral Treatment (Eq. 6; `0` = untreated) |
+| `lkdeath_target` ($\mu_1$) | `0.14` | `0.14` | 1/day | Table 1 [35] |
+| `lkdeath_infected` ($\mu_2$) | `0.65` | `0.65` | 1/day | Table 1 range 0-1; Model Validation Using Real Data (`mu2 = 0.65`) |
+| `lkdeg_cytokine` ($\mu_4$) | `0.7` | `0.7` | 1/day | Table 1 (assumed) |
+| `lkdeath_nkcell` ($\mu_5$) | `0.07` | `0.07` | 1/day | Table 1 [37] |
+| `lkdeath_tcell` ($\mu_6$) | `1` | `1` | 1/day | Table 1 (assumed) |
+| `lkdeath_bcell` ($\mu_7$) | `0.2` | `0.2` | 1/day | Table 1 (assumed) |
+| `lkdeg_antibody` ($\mu_8$) | `0.07` | `0.07` | 1/day | Table 1 (assumed) |
+| `tdelay_antibody` ($\tau$) | `7` | `7` | day | Table 1 range 7-14 [42]; Figs. 2-7 (`tau = 7`; `0` for vaccinated) |
+| `efficacy_infection`, `efficacy_production` ($\epsilon_1, \epsilon_2$) | `0`, `0` | `0`, `0` | fraction | Model with Antiviral Treatment (Eq. 6; `0` = untreated) |
 | `target0`, `infected0`, `virus0` | `4e5`, `3e-4`, `357` | `4e5`, `3e-4`, `357` | cells/mL, cells/mL, copies/mL | Numerical Simulation initial conditions |
 | `cytokine0`, `nkcell0`, `tcell0`, `bcell0`, `antibody0` | `0`, `100`, `500`, `100`, `0` | `0`, `100`, `500`, `100`, `0` | cells/mL (first four), molecules/mL (`antibody0`) | Numerical Simulation initial conditions |
 
@@ -108,7 +108,7 @@ declared in "Numerical Simulation" and the parameter units in Table 1:
 
 | State (units) | RHS term | Product of units | Matches `[state]/day`? |
 |---|---|---|---|
-| `target` (cells/mL) | `pi_h` | `cells/mL/day` | Yes |
+| `target` (cells/mL) | `kprod_target` | `cells/mL/day` | Yes |
 | `target` (cells/mL) | `(1 - eps1) * beta * target * virus` | `1 * [mL/(copies*day)] * [cells/mL] * [copies/mL]` = `cells/mL/day` | Yes |
 | `target` (cells/mL) | `mu1 * target` | `[1/day] * [cells/mL]` = `cells/mL/day` | Yes |
 | `infected` (cells/mL) | `p1 * tcell * infected`, `p5 * nkcell * infected` | `[mL/(cells*day)] * [cells/mL] * [cells/mL]` = `cells/mL/day` | Yes |
@@ -200,9 +200,9 @@ stopifnot(
 # 3. Theorem 1: local stability of E0 when R0 < 1 (beta = 2e-8, k1 = 500, mu3 = 0.9 => R0 = 0.488)
 mod_subcrit <- mod_a |>
   ini(
-    lbeta = log(2e-8),
+    lkinfect = log(2e-8),
     lk1 = log(500),
-    lmu3 = log(0.9),
+    lkel_virus = log(0.9),
     lk_neutralization_cytokine = log(0.001),
     lp3 = log(0.05)
   )
@@ -215,12 +215,12 @@ stopifnot(
 )
 
 # 4. Symbolic and numerical flux balance at E0 and immune-free persistence E1
-pi_h <- 4e3; mu1 <- 0.14; mu2 <- 0.65; mu3_a <- 0.8108
+kprod_target <- 4e3; kdeath_target <- 0.14; kdeath_infected <- 0.65; mu3_a <- 0.8108
 beta_a <- 1.7505e-6; k1_a <- 379
-r0_a <- pi_h * beta_a * k1_a / (mu1 * mu2 * mu3_a)
-h1 <- pi_h / (mu1 * r0_a)
-i1 <- (mu1 * mu3_a / (beta_a * k1_a)) * (r0_a - 1)
-v1 <- (mu1 / beta_a) * (r0_a - 1)
+r0_a <- kprod_target * beta_a * k1_a / (kdeath_target * kdeath_infected * mu3_a)
+h1 <- kprod_target / (kdeath_target * r0_a)
+i1 <- (kdeath_target * mu3_a / (beta_a * k1_a)) * (r0_a - 1)
+v1 <- (kdeath_target / beta_a) * (r0_a - 1)
 
 flux_tbl <- tibble::tibble(
   check = c(
@@ -230,9 +230,9 @@ flux_tbl <- tibble::tibble(
     "E1 V flux (k1*I1 - mu3*V1)"
   ),
   residual = c(
-    pi_h - mu1 * h_star,
-    pi_h - beta_a * h1 * v1 - mu1 * h1,
-    beta_a * h1 * v1 - mu2 * i1,
+    kprod_target - kdeath_target * h_star,
+    kprod_target - beta_a * h1 * v1 - kdeath_target * h1,
+    beta_a * h1 * v1 - kdeath_infected * i1,
     k1_a * i1 - mu3_a * v1
   )
 )
@@ -330,12 +330,12 @@ ev_bif <- data.frame(
 
 bif_df <- do.call(rbind, lapply(beta_grid, function(b) {
   s <- rxode2::rxSolve(
-    mod_subcrit |> ini(lbeta = log(b)),
+    mod_subcrit |> ini(lkinfect = log(b)),
     ev_bif,
     rtol = 1e-8,
     atol = 1e-10
   ) |> as.data.frame()
-  data.frame(beta = b, R0 = s$R0[nrow(s)], V_asymp = s$virus[nrow(s)])
+  data.frame(kinfect = b, R0 = s$R0[nrow(s)], V_asymp = s$virus[nrow(s)])
 }))
 
 stopifnot(
@@ -470,11 +470,11 @@ antiviral drugs that block infection ($\epsilon_1$) or block viral production
 ```{r figure-6, fig.width = 7.5, fig.height = 3.8}
 mod_avg <- mod_a |>
   ini(
-    lbeta = log((1.7505e-6 + 5.561e-7) / 2),
+    lkinfect = log((1.7505e-6 + 5.561e-7) / 2),
     lk1 = log((379 + 128) / 2),
     lk_neutralization_cytokine = log((0.2805 + 0.9403) / 2),
     lp3 = log((0.0316 + 0.0057) / 2),
-    lmu3 = log((0.8108 + 0.99) / 2)
+    lkel_virus = log((0.8108 + 0.99) / 2)
   )
 
 ev_tx <- data.frame(
@@ -488,13 +488,13 @@ ev_tx <- data.frame(
 eff_grid <- c(0, 0.3, 0.5, 0.7, 0.9)
 
 sim_eps1 <- do.call(rbind, lapply(eff_grid, function(e) {
-  rxode2::rxSolve(mod_avg |> ini(eps1 = e, eps2 = 0), ev_tx, rtol = 1e-9, atol = 1e-11) |>
+  rxode2::rxSolve(mod_avg |> ini(efficacy_infection = e, efficacy_production = 0), ev_tx, rtol = 1e-9, atol = 1e-11) |>
     as.data.frame() |>
     mutate(efficacy = factor(e), mechanism = "Block infection (eps1)")
 }))
 
 sim_eps2 <- do.call(rbind, lapply(eff_grid, function(e) {
-  rxode2::rxSolve(mod_avg |> ini(eps1 = 0, eps2 = e), ev_tx, rtol = 1e-9, atol = 1e-11) |>
+  rxode2::rxSolve(mod_avg |> ini(efficacy_infection = 0, efficacy_production = e), ev_tx, rtol = 1e-9, atol = 1e-11) |>
     as.data.frame() |>
     mutate(efficacy = factor(e), mechanism = "Block viral production (eps2)")
 }))
@@ -540,7 +540,7 @@ against delayed activation ($\tau = 3, 5, 7$ days).
 ```{r figure-7, fig.width = 6.5, fig.height = 3.5}
 tau_grid <- c(7, 5, 3, 0)
 sim_vax <- do.call(rbind, lapply(tau_grid, function(tv) {
-  rxode2::rxSolve(mod_avg |> ini(tau_ab = tv), ev_tx, rtol = 1e-9, atol = 1e-11) |>
+  rxode2::rxSolve(mod_avg |> ini(tdelay_antibody = tv), ev_tx, rtol = 1e-9, atol = 1e-11) |>
     as.data.frame() |>
     mutate(tau_label = factor(paste0("tau = ", tv, " day"), levels = paste0("tau = ", tau_grid, " day")))
 }))
@@ -589,7 +589,7 @@ ggplot(sim_vax, aes(time, log10_viral_load, color = tau_label)) +
 * **Parameter naming adjustments:** The paper's antibody production rate
   $\eta$ is named `prod_ab` (`lprod_ab` in `ini()`) so it does not collide with
   nlmixr2's `eta*` random-effect naming convention, and healthy-cell influx
-  $\Pi$ is named `pi_h` (`lpi_h` in `ini()`) to avoid shadowing the built-in
+  $\Pi$ is named `kprod_target` (`lkprod_target` in `ini()`) to avoid shadowing the built-in
   mathematical constant `pi`.
 * **Unit shorthand in Table 1:** Ghosh (2021) Table 1 prints `k1` (viral
   production rate from infected cells) and `eta` (antibody production rate from

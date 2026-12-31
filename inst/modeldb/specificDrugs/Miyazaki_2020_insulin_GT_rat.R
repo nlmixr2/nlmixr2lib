@@ -118,7 +118,7 @@ Miyazaki_2020_insulin_GT_rat <- function() {
     label("Basal plasma glucose concentration G00 (mg/dL)") # Theoretical, after Eq. 5: G00 = 105.12 mg/dL
 
     # GLUT4 translocation (Eqs. 7 and 8)
-    lalpha <- log(0.153)
+    lslope_glut4_stimulation <- log(0.153)
     label("Transit coefficient alpha from plasma insulin above basal to GLUT4 stimulation; signal units per ng/mL per min (1/(ng/mL)/min)") # Table S1: alpha = 0.153 +/- 0.56
     ltab <- fixed(log(3))
     label("Time for intracellular GLUT4 to translocate to the cell surface TAB (min)") # Table S1: TAB = 3 FIX
@@ -152,7 +152,7 @@ Miyazaki_2020_insulin_GT_rat <- function() {
     vc <- exp(lvc)
     rbase_insulin <- exp(lrbase_insulin)
     rbase_glucose <- exp(lrbase_glucose)
-    alpha <- exp(lalpha)
+    slope_glut4_stimulation <- exp(lslope_glut4_stimulation)
     tab <- exp(ltab)
     tba <- exp(ltba)
     ec50 <- exp(lec50)
@@ -176,7 +176,7 @@ Miyazaki_2020_insulin_GT_rat <- function() {
     # Eqs. 7 and 8: plasma insulin above basal drives GLUT4 into the
     # intracellular pool, which translocates to the surface (TAB) and is
     # internalised again (TBA).
-    d/dt(glut4_inactive) <- alpha * (Cc - rbase_insulin) - glut4_inactive / tab
+    d/dt(glut4_inactive) <- slope_glut4_stimulation * (Cc - rbase_insulin) - glut4_inactive / tab
     d/dt(glut4_active) <- glut4_inactive / tab - glut4_active / tba
 
     # Eq. 5 with SIG = G4B. The signal is non-negative analytically; max()

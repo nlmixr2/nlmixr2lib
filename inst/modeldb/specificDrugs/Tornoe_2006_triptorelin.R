@@ -29,7 +29,6 @@ Tornoe_2006_triptorelin <- function() {
 
   paper_specific_compartments <- c("feedback", "lhpool", "lh", "testosterone")
   paper_specific_parameters <- c(
-    "lkappa",
     "lkef",
     "logitfburst",
     "lksc1",
@@ -147,7 +146,7 @@ Tornoe_2006_triptorelin <- function() {
     lketet  <- log(0.0901) ; label("Testosterone elimination rate constant ke,Te (1/h)")             # Table 4: ke,Te = 0.0901 (RSE 2.72%)
     llmax   <- log(77.5)   ; label("Maximal LH stimulation of testosterone secretion Lmax (unitless)") # Table 4: Lmax = 77.5 (RSE 3.51%)
     ll50    <- log(5.18)   ; label("LH concentration producing half-maximal testosterone stimulation L50 (IU/L)") # Table 4: L50 = 5.18 (RSE 2.98%)
-    lkappa  <- log(1.9)    ; label("Sigmoidicity of LH-to-testosterone stimulation kappa (unitless)") # Table 4: kappa = 1.9 (RSE 0.836%)
+    lhill_lh  <- log(1.9)    ; label("Sigmoidicity of LH-to-testosterone stimulation kappa (unitless)") # Table 4: kappa = 1.9 (RSE 0.836%)
 
     lhbase  <- log(4.76)   ; label("Baseline LH concentration LH_base; triptorelin-specific (IU/L)") # Table 4: LH_base* = 4.76 (RSE 1.80%)
     ltbase  <- log(4.85)   ; label("Baseline testosterone concentration Te_base; triptorelin-specific (ng/mL)") # Table 4: Te_base* = 4.85 (RSE 1.64%)
@@ -212,7 +211,7 @@ Tornoe_2006_triptorelin <- function() {
     ketet   <- exp(lketet)
     lmax    <- exp(llmax + etallmax)
     l50     <- exp(ll50  + etall50)
-    kappa   <- exp(lkappa)
+    hill_lh   <- exp(lhill_lh)
     lhbasei <- exp(lhbase)
     tbasei  <- exp(ltbase)
 
@@ -225,7 +224,7 @@ Tornoe_2006_triptorelin <- function() {
     #                   / (L50^kappa + LH_base^kappa))
     bf    <- kef
     blh   <- kelh * lhbasei
-    h3_ss <- lmax * lhbasei^kappa / (l50^kappa + lhbasei^kappa)
+    h3_ss <- lmax * lhbasei^hill_lh / (l50^hill_lh + lhbasei^hill_lh)
     bte   <- ketet * tbasei / (1 + h3_ss)
 
     # ----------------------------------------------------------------
@@ -262,7 +261,7 @@ Tornoe_2006_triptorelin <- function() {
     lh_pos      <- max(lh, 0)
     te_rel_pos  <- max(testosterone / tbasei, 0)
     h1      <- emax * cp_trip_pos^hill / (ec50^hill + cp_trip_pos^hill)
-    h3      <- lmax * lh_pos^kappa / (l50^kappa + lh_pos^kappa)
+    h3      <- lmax * lh_pos^hill_lh / (l50^hill_lh + lh_pos^hill_lh)
     h4      <- te_rel_pos^pow_feedback
     h5_f    <- 1 / feedback
     h6_f    <- 1 / feedback

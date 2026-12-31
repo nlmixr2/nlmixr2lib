@@ -75,14 +75,10 @@ Michelet_2025_BI754111_mpbpk <- function() {
     "complex_blood_int_zr89"
   )
   paper_specific_parameters <- c(
-    "alpha_l",
-    "alpha_s",
-    "delta_pressure_osmotic",
+    "pressure_osmotic",
     "lclsat",
     "r_pore_l",
     "r_pore_s",
-    "sigma_alb_l",
-    "sigma_alb_s",
     "st_force",
     "n_lag3_tc",
     "krec_lag3",
@@ -255,11 +251,11 @@ Michelet_2025_BI754111_mpbpk <- function() {
     # ======================================================================
     r_pore_l    <- fixed(22.85); label("Large-pore radius (nm)")                                                      # Appendix S1 param r_L = 22.85 nm (Li & Shah 2019)
     r_pore_s    <- fixed(4.44);  label("Small-pore radius (nm)")                                                      # Appendix S1 param r_S = 4.44 nm (Li & Shah 2019)
-    alpha_l     <- fixed(0.042); label("Fractional hydraulic conductance of large pores (unitless)")                  # Appendix S1 param alpha_L = 0.042
-    alpha_s     <- fixed(0.958); label("Fractional hydraulic conductance of small pores (unitless)")                  # Appendix S1 param alpha_S = 0.958
-    sigma_alb_l <- fixed(0.108); label("Albumin reflection coefficient for large pores (unitless)")                   # Appendix S1 param sigma_alb_L = 0.108
-    sigma_alb_s <- fixed(0.95);  label("Albumin reflection coefficient for small pores (unitless)")                   # Appendix S1 param sigma_alb_S = 0.95
-    delta_pressure_osmotic     <- fixed(10);    label("Osmotic pressure across the tissue vascular endothelial membrane (mmHg)")     # Appendix S1 param delta_P = 10 mmHg
+    f_hydraulic_conductance_large_pore     <- fixed(0.042); label("Fractional hydraulic conductance of large pores (unitless)")                  # Appendix S1 param alpha_L = 0.042
+    f_hydraulic_conductance_small_pore     <- fixed(0.958); label("Fractional hydraulic conductance of small pores (unitless)")                  # Appendix S1 param alpha_S = 0.958
+    reflection_albumin_large_pore <- fixed(0.108); label("Albumin reflection coefficient for large pores (unitless)")                   # Appendix S1 param sigma_alb_L = 0.108
+    reflection_albumin_small_pore <- fixed(0.95);  label("Albumin reflection coefficient for small pores (unitless)")                   # Appendix S1 param sigma_alb_S = 0.95
+    pressure_osmotic     <- fixed(10);    label("Osmotic pressure across the tissue vascular endothelial membrane (mmHg)")     # Appendix S1 param delta_P = 10 mmHg
     st_force    <- fixed(1);     label("Starling force (mmHg)")                                                       # Appendix S1 param St_force = 1 mmHg
     gas_constant        <- fixed(62.363); label("Gas constant (L*mmHg/K/mol)")                                                # Appendix S1 param Rgas = 62.363
     temp_k      <- fixed(310);   label("Body temperature (K)")                                                        # Appendix S1 param Temp = 310 K
@@ -369,11 +365,11 @@ Michelet_2025_BI754111_mpbpk <- function() {
     a_ao_s   <- 0.2352 * exp(-0.00008295 * mw_mab) + 0.7767 * exp(-0.00053095 * mw_mab)
     a_ao_l   <- 0.3429 * exp(-0.00012175 * mw_mab) + 0.6571 * exp(-0.00000421 * mw_mab)
     xp       <- (gas_constant * temp_k / (6 * 3.141593 * avogadro)) * (8 / st_force) * 1e24
-    xp_s     <- xp * a_ao_s * alpha_s / (a_e * r_pore_s^2)
-    xp_l     <- xp * a_ao_l * alpha_l / (a_e * r_pore_l^2)
-    xj       <- alpha_l * alpha_s * (sigma_alb_s - sigma_alb_l) * delta_pressure_osmotic / st_force
-    pe_s     <- (-xj + alpha_s) * (1 - sigma_s) / xp_s
-    pe_l     <- (xj + alpha_l) * (1 - sigma_l) / xp_l
+    xp_s     <- xp * a_ao_s * f_hydraulic_conductance_small_pore / (a_e * r_pore_s^2)
+    xp_l     <- xp * a_ao_l * f_hydraulic_conductance_large_pore / (a_e * r_pore_l^2)
+    xj       <- f_hydraulic_conductance_large_pore * f_hydraulic_conductance_small_pore * (reflection_albumin_small_pore - reflection_albumin_large_pore) * pressure_osmotic / st_force
+    pe_s     <- (-xj + f_hydraulic_conductance_small_pore) * (1 - sigma_s) / xp_s
+    pe_l     <- (xj + f_hydraulic_conductance_large_pore) * (1 - sigma_l) / xp_l
 
     # ---- concentrations (nM) of the unlabeled and labeled species ----
     Cp    <- central     / vc
@@ -387,8 +383,8 @@ Michelet_2025_BI754111_mpbpk <- function() {
 
     # ---- two-pore clearance from vascular into interstitial space (L/h) ----
     cis_cvs_ratio <- (Cis + Cis_h + 1e-7) / (Cvs + Cvs_h + 1e-7)
-    cl_conv <- (-xj + alpha_s) * (1 - sigma_s) * lymph +
-      (xj + alpha_l) * (1 - sigma_l) * lymph
+    cl_conv <- (-xj + f_hydraulic_conductance_small_pore) * (1 - sigma_s) * lymph +
+      (xj + f_hydraulic_conductance_large_pore) * (1 - sigma_l) * lymph
     cl_diff <- xp_s * lymph * (1 - cis_cvs_ratio) * pe_s / (exp(pe_s) - 1) +
       xp_l * lymph * (1 - cis_cvs_ratio) * pe_l / (exp(pe_l) - 1)
     cl_vs_is <- cl_conv + cl_diff

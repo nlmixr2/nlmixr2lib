@@ -502,26 +502,26 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     # 'obtained in the optimized logic-based ODE model' were assigned to the
     # MaBoSS node-activation transition rates).
     # ---------------------------------------------------------------------
-    tau_EGFR <- 1 ; label("Lifetime parameter tau of EGFR (1/min)") # logicODEparameters_nodes.txt tau_EGFR; cfg $u_EGFR = 1
-    tau_IGF1_R <- 0 ; label("Lifetime parameter tau of IGF1_R; zero, so IGF1_R is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_IGF1_R; cfg $u_IGF1_R = 0
-    tau_IL6R <- 0.000313976514259364 ; label("Lifetime parameter tau of IL6R (1/min)") # logicODEparameters_nodes.txt tau_IL6R; cfg $u_IL6R
-    tau_TNFR <- 0 ; label("Lifetime parameter tau of TNFR; zero, so TNFR is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_TNFR; cfg $u_TNFR = 0
-    tau_AR <- 0.0372178932277208 ; label("Lifetime parameter tau of AR (1/min)") # logicODEparameters_nodes.txt tau_AR; cfg $u_AR
-    tau_PI3K <- 0.0021076346277392 ; label("Lifetime parameter tau of PI3K (1/min)") # logicODEparameters_nodes.txt tau_PI3K; cfg $u_PI3K
-    tau_AKT <- 0.0142451029797276 ; label("Lifetime parameter tau of AKT (1/min)") # logicODEparameters_nodes.txt tau_AKT; cfg $u_AKT
-    tau_mTOR <- 0.0262595544549834 ; label("Lifetime parameter tau of mTOR (1/min)") # logicODEparameters_nodes.txt tau_mTOR; cfg $u_mTOR
-    tau_RPS6 <- 0.023113503254164 ; label("Lifetime parameter tau of RPS6 (1/min)") # logicODEparameters_nodes.txt tau_RPS6; cfg $u_RPS6
-    tau_GSK3a <- 0.0377782342041935 ; label("Lifetime parameter tau of GSK3a (1/min)") # logicODEparameters_nodes.txt tau_GSK3a; cfg $u_GSK3a
-    tau_Jak <- 0.00801935194391314 ; label("Lifetime parameter tau of Jak (1/min)") # logicODEparameters_nodes.txt tau_Jak; cfg $u_Jak
-    tau_Stat3 <- 0.00481896239850702 ; label("Lifetime parameter tau of Stat3 (1/min)") # logicODEparameters_nodes.txt tau_Stat3; cfg $u_Stat3
-    tau_RAS <- 0.000929779281639963 ; label("Lifetime parameter tau of RAS (1/min)") # logicODEparameters_nodes.txt tau_RAS; cfg $u_RAS
-    tau_MEK <- 0.0866293601256323 ; label("Lifetime parameter tau of MEK (1/min)") # logicODEparameters_nodes.txt tau_MEK; cfg $u_MEK
-    tau_ERK1_2 <- 0.0277052045529414 ; label("Lifetime parameter tau of ERK1_2 (1/min)") # logicODEparameters_nodes.txt tau_ERK1_2; cfg $u_ERK1_2
-    tau_Rac <- 0.0603798602331782 ; label("Lifetime parameter tau of Rac (1/min)") # logicODEparameters_nodes.txt tau_Rac; cfg $u_Rac
-    tau_p38 <- 0.11875303258739 ; label("Lifetime parameter tau of p38 (1/min)") # logicODEparameters_nodes.txt tau_p38; cfg $u_p38
-    tau_HSP27 <- 0.0715007312382617 ; label("Lifetime parameter tau of HSP27 (1/min)") # logicODEparameters_nodes.txt tau_HSP27; cfg $u_HSP27
-    tau_JNK <- 0.015887038493103 ; label("Lifetime parameter tau of JNK (1/min)") # logicODEparameters_nodes.txt tau_JNK; cfg $u_JNK
-    tau_IKKa <- 0 ; label("Lifetime parameter tau of IKKa; zero, so IKKa is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_IKKa; cfg $u_IKKa = 0
+    kturnover_EGFR <- 1 ; label("Lifetime parameter tau of EGFR (1/min)") # logicODEparameters_nodes.txt tau_EGFR; cfg $u_EGFR = 1
+    kturnover_IGF1_R <- 0 ; label("Lifetime parameter tau of IGF1_R; zero, so IGF1_R is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_IGF1_R; cfg $u_IGF1_R = 0
+    kturnover_IL6R <- 0.000313976514259364 ; label("Lifetime parameter tau of IL6R (1/min)") # logicODEparameters_nodes.txt tau_IL6R; cfg $u_IL6R
+    kturnover_TNFR <- 0 ; label("Lifetime parameter tau of TNFR; zero, so TNFR is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_TNFR; cfg $u_TNFR = 0
+    kturnover_AR <- 0.0372178932277208 ; label("Lifetime parameter tau of AR (1/min)") # logicODEparameters_nodes.txt tau_AR; cfg $u_AR
+    kturnover_PI3K <- 0.0021076346277392 ; label("Lifetime parameter tau of PI3K (1/min)") # logicODEparameters_nodes.txt tau_PI3K; cfg $u_PI3K
+    kturnover_AKT <- 0.0142451029797276 ; label("Lifetime parameter tau of AKT (1/min)") # logicODEparameters_nodes.txt tau_AKT; cfg $u_AKT
+    kturnover_mTOR <- 0.0262595544549834 ; label("Lifetime parameter tau of mTOR (1/min)") # logicODEparameters_nodes.txt tau_mTOR; cfg $u_mTOR
+    kturnover_RPS6 <- 0.023113503254164 ; label("Lifetime parameter tau of RPS6 (1/min)") # logicODEparameters_nodes.txt tau_RPS6; cfg $u_RPS6
+    kturnover_GSK3a <- 0.0377782342041935 ; label("Lifetime parameter tau of GSK3a (1/min)") # logicODEparameters_nodes.txt tau_GSK3a; cfg $u_GSK3a
+    kturnover_Jak <- 0.00801935194391314 ; label("Lifetime parameter tau of Jak (1/min)") # logicODEparameters_nodes.txt tau_Jak; cfg $u_Jak
+    kturnover_Stat3 <- 0.00481896239850702 ; label("Lifetime parameter tau of Stat3 (1/min)") # logicODEparameters_nodes.txt tau_Stat3; cfg $u_Stat3
+    kturnover_RAS <- 0.000929779281639963 ; label("Lifetime parameter tau of RAS (1/min)") # logicODEparameters_nodes.txt tau_RAS; cfg $u_RAS
+    kturnover_MEK <- 0.0866293601256323 ; label("Lifetime parameter tau of MEK (1/min)") # logicODEparameters_nodes.txt tau_MEK; cfg $u_MEK
+    kturnover_ERK1_2 <- 0.0277052045529414 ; label("Lifetime parameter tau of ERK1_2 (1/min)") # logicODEparameters_nodes.txt tau_ERK1_2; cfg $u_ERK1_2
+    kturnover_Rac <- 0.0603798602331782 ; label("Lifetime parameter tau of Rac (1/min)") # logicODEparameters_nodes.txt tau_Rac; cfg $u_Rac
+    kturnover_p38 <- 0.11875303258739 ; label("Lifetime parameter tau of p38 (1/min)") # logicODEparameters_nodes.txt tau_p38; cfg $u_p38
+    kturnover_HSP27 <- 0.0715007312382617 ; label("Lifetime parameter tau of HSP27 (1/min)") # logicODEparameters_nodes.txt tau_HSP27; cfg $u_HSP27
+    kturnover_JNK <- 0.015887038493103 ; label("Lifetime parameter tau of JNK (1/min)") # logicODEparameters_nodes.txt tau_JNK; cfg $u_JNK
+    kturnover_IKKa <- 0 ; label("Lifetime parameter tau of IKKa; zero, so IKKa is frozen at basal (1/min)") # logicODEparameters_nodes.txt tau_IKKa; cfg $u_IKKa = 0
 
     # ---------------------------------------------------------------------
     # Edge strengths k (unitless). Supplement logicODEparameters_edges.txt,
@@ -628,26 +628,26 @@ Traynard_2017_prostateSignaling_qsp <- function() {
     # (1 - inhibitor_array[j])), so a fully inhibited node cannot leave its
     # initial condition.
     # =====================================================================
-    d/dt(EGFR) <- tau_EGFR * (fEgfEgfr - EGFR)
-    d/dt(IGF1_R) <- tau_IGF1_R * (fIgf1Igf1r - IGF1_R)
-    d/dt(IL6R) <- tau_IL6R * (fIl6Il6r - IL6R)
-    d/dt(TNFR) <- tau_TNFR * (fTnfaTnfr - TNFR)
-    d/dt(AR) <- tau_AR * (bAr - AR)
-    d/dt(PI3K) <- tau_PI3K * (bPi3k - PI3K) * (1 - PI3K_INHIBITED)
-    d/dt(AKT) <- tau_AKT * (fPi3kAkt - AKT)
-    d/dt(mTOR) <- tau_mTOR * (fAktMtor - mTOR) * (1 - MTOR_INHIBITED)
-    d/dt(RPS6) <- tau_RPS6 * (fMtorRps6 - RPS6)
-    d/dt(GSK3a) <- tau_GSK3a * (fAktGsk3a - GSK3a)
-    d/dt(Jak) <- tau_Jak * (fIl6rJak - Jak)
-    d/dt(Stat3) <- tau_Stat3 * (fJakStat3 - Stat3)
-    d/dt(RAS) <- tau_RAS * (bRas - RAS)
-    d/dt(MEK) <- tau_MEK * (fRasMek - MEK) * (1 - MEK_INHIBITED)
-    d/dt(ERK1_2) <- tau_ERK1_2 * (fMekErk - ERK1_2)
-    d/dt(Rac) <- tau_Rac * (fRasRac - Rac)
-    d/dt(p38) <- tau_p38 * (fRacP38 - p38) * (1 - P38_INHIBITED)
-    d/dt(HSP27) <- tau_HSP27 * (fP38Hsp27 - HSP27)
-    d/dt(JNK) <- tau_JNK * (bJnk - JNK)
-    d/dt(IKKa) <- tau_IKKa * (fTnfrIkka - IKKa) * (1 - IKK_INHIBITED)
+    d/dt(EGFR) <- kturnover_EGFR * (fEgfEgfr - EGFR)
+    d/dt(IGF1_R) <- kturnover_IGF1_R * (fIgf1Igf1r - IGF1_R)
+    d/dt(IL6R) <- kturnover_IL6R * (fIl6Il6r - IL6R)
+    d/dt(TNFR) <- kturnover_TNFR * (fTnfaTnfr - TNFR)
+    d/dt(AR) <- kturnover_AR * (bAr - AR)
+    d/dt(PI3K) <- kturnover_PI3K * (bPi3k - PI3K) * (1 - PI3K_INHIBITED)
+    d/dt(AKT) <- kturnover_AKT * (fPi3kAkt - AKT)
+    d/dt(mTOR) <- kturnover_mTOR * (fAktMtor - mTOR) * (1 - MTOR_INHIBITED)
+    d/dt(RPS6) <- kturnover_RPS6 * (fMtorRps6 - RPS6)
+    d/dt(GSK3a) <- kturnover_GSK3a * (fAktGsk3a - GSK3a)
+    d/dt(Jak) <- kturnover_Jak * (fIl6rJak - Jak)
+    d/dt(Stat3) <- kturnover_Stat3 * (fJakStat3 - Stat3)
+    d/dt(RAS) <- kturnover_RAS * (bRas - RAS)
+    d/dt(MEK) <- kturnover_MEK * (fRasMek - MEK) * (1 - MEK_INHIBITED)
+    d/dt(ERK1_2) <- kturnover_ERK1_2 * (fMekErk - ERK1_2)
+    d/dt(Rac) <- kturnover_Rac * (fRasRac - Rac)
+    d/dt(p38) <- kturnover_p38 * (fRacP38 - p38) * (1 - P38_INHIBITED)
+    d/dt(HSP27) <- kturnover_HSP27 * (fP38Hsp27 - HSP27)
+    d/dt(JNK) <- kturnover_JNK * (bJnk - JNK)
+    d/dt(IKKa) <- kturnover_IKKa * (fTnfrIkka - IKKa) * (1 - IKK_INHIBITED)
 
     # =====================================================================
     # Initial conditions. Every state starts at the normalized basal

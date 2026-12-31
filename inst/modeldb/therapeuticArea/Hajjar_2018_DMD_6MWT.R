@@ -80,7 +80,7 @@ Hajjar_2018_DMD_6MWT <- function() {
     notes = "All individual-level data were digitised from the published figures of the six contributing studies using GraphClick version 3.0.3 (source poster Methods step 1a) rather than obtained as raw subject records. The model was first fit to the healthy-subject data and then refit to the pooled (healthy + DMD) dataset with the healthy parameters held fixed during the DMD parameter estimation step (source poster Results bullet 2). MTIME and KIN were estimated using the (small) healthy-subject dataset, so the corresponding RSEs reported in source Table 2 are large (323% on MTIME, 138% on KIN) relative to the precise DMD-only parameters."
   )
 
-  paper_specific_parameters <- c("lkcov")
+  paper_specific_parameters <- c("lkcov", "lcoef_disease")
 
   ini({
     # ============================================================
@@ -116,8 +116,8 @@ Hajjar_2018_DMD_6MWT <- function() {
     ltlag_kin <- log(1.75)      ; label("Log production-rate change-point lag; KIN switches on at age MTIME (year)")  # Hajjar 2018 Table 2 MTIME = 1.75 years
     lkin   <- log(321 * 12)  ; label("Log zero-order production rate for 6MWT in healthy reference (m/year)")        # Hajjar 2018 Table 2 KIN = 321 m/month (3852 m/year, healthy reference)
     lkcov  <- log(0.63)      ; label("Log multiplier on KIN for DMD subjects; KCOV (unitless)")                       # Hajjar 2018 Table 2 KCOV = 0.63
-    lalpha <- log(9.85e-6)   ; label("Log latent disease-process pre-exponential coefficient; DMD subjects only (unitless)")    # Hajjar 2018 Table 2 alpha = 9.85E-06
-    lbeta  <- log(0.995)     ; label("Log latent disease-process exponential growth rate; DMD only (1/year)")         # Hajjar 2018 Table 2 beta = 0.995
+    lcoef_disease <- log(9.85e-6)   ; label("Log latent disease-process pre-exponential coefficient; DMD subjects only (unitless)")    # Hajjar 2018 Table 2 alpha = 9.85E-06
+    lkgrow_disease  <- log(0.995)     ; label("Log latent disease-process exponential growth rate; DMD only (1/year)")         # Hajjar 2018 Table 2 beta = 0.995
 
     # ---------------- Between-subject variability ----------------
     # Source Table 2 reports CV%-style BSVs; the variance on the
@@ -131,8 +131,8 @@ Hajjar_2018_DMD_6MWT <- function() {
     # printed NONMEM code.
     etalkout  ~ 0.0275    # log(1 + 0.167^2) ~ 0.0275; Hajjar 2018 Table 2 KOUT BSV 16.7% (DMD subjects)
     etalkin   ~ 0.000882  # log(1 + 0.0297^2) ~ 0.000882; Hajjar 2018 Table 2 KIN BSV 2.97% (shared)
-    etalalpha ~ 0.0987    # log(1 + 0.322^2) ~ 0.0987; Hajjar 2018 Table 2 alpha BSV 32.2% (DMD subjects)
-    etalbeta  ~ 0.0366    # log(1 + 0.193^2) ~ 0.0366; Hajjar 2018 Table 2 beta BSV 19.3% (DMD subjects)
+    etalcoef_disease ~ 0.0987    # log(1 + 0.322^2) ~ 0.0987; Hajjar 2018 Table 2 alpha BSV 32.2% (DMD subjects)
+    etalkgrow_disease  ~ 0.0366    # log(1 + 0.193^2) ~ 0.0366; Hajjar 2018 Table 2 beta BSV 19.3% (DMD subjects)
 
     # ---------------- Residual error ----------------
     addSd <- 42.0 ; label("Additive residual standard deviation on 6MWT (m)")  # Hajjar 2018 Table 2 SD of residual error = 42.0 m
@@ -166,8 +166,8 @@ Hajjar_2018_DMD_6MWT <- function() {
     kin0       <- exp(lkin   + etalkin)
     kcov_eff   <- DIS_DMD * exp(lkcov) + (1 - DIS_DMD) * 1.0
     kin_typ    <- kin0 * kcov_eff
-    alpha_dis  <- DIS_DMD * exp(lalpha + etalalpha)
-    beta_dis   <- exp(lbeta + etalbeta)
+    alpha_dis  <- DIS_DMD * exp(lcoef_disease + etalcoef_disease)
+    beta_dis   <- exp(lkgrow_disease + etalkgrow_disease)
     tlag_kin   <- exp(ltlag_kin)
 
     # ----- Change-point on KIN (source poster Results bullet 4 and

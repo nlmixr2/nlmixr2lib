@@ -35,7 +35,6 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
   paper_specific_parameters <- c(
     "af_unbound",
     "area_well",
-    "eta_a",
     "her2_exp",
     "pf_unbound",
     "syn",
@@ -43,8 +42,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     "t_delay_a",
     "t_delay_p",
     "t_start_a",
-    "t_start_p",
-    "theta_cc"
+    "t_start_p"
   )
   units <- list(
     time = "day",
@@ -96,16 +94,16 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     kgrow <- 0.83
     label("Tumor cell logistic growth rate k (1/day)") # Table 2 & Table S.1 median across 7 control sets (range 0.36-1.12)
 
-    theta_cc <- 0.67
+    popmax_confluence <- 0.67
     label("Tumor cell carrying capacity theta in fractionated confluence (fraction)") # Table 2 & Table S.1 median across 7 control sets (range 0.44-0.91); scaled by cell_num_convert in rhsinvitro.m
 
-    eta_a <- 2.51
+    slope_trastuzumab_bound <- 2.51
     label("Antiproliferative effect per scaled bound trastuzumab eta_A (unitless)") # Table 2 & Table S.3 median (25 ug/mL; range 1.82-4.29); multiplied by 100 / her2_exp in rhsinvitro.m
 
     t_delay_a <- 1.93
     label("Time of onset for bound trastuzumab signaling delay t_A* (day)") # Table 2 & Table S.3 median (50 ug/mL; range 1.80-1.99)
 
-    beta_a <- 8.78
+    kon_trastuzumab <- 8.78
     label("Trastuzumab HER2 binding rate beta_A, scaled by 1e-19 in ODE (1/day)") # Table 2 & Table S.3 median (25 ug/mL; range 6.62-9.26)
 
     slope_paclitaxel_popmax <- 23
@@ -117,7 +115,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     t_delay_p <- 1.48
     label("Time at which acute paclitaxel toxicity factor passes unity t_P* (day)") # Table 2 & Table S.2 median (range 1.38-1.58)
 
-    alpha_p <- 0.68
+    kint_paclitaxel <- 0.68
     label("Paclitaxel internalization rate alpha_P per fractional confluence (1/day)") # Table 2 & Table S.2 median (range 0.58-0.75)
 
     syn <- 1
@@ -168,7 +166,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     # Delayed onset at t_delay_a + t_start_a - 1; scaling factor 100 / her2_exp
     # follows the authors' rhsinvitro.m implementation.
     ab_active <- (time >= (t_delay_a + t_start_a - 1))
-    ab_adjust <- 1 - ab_active * eta_a * 100 * trastuzumab_bound / her2_exp
+    ab_adjust <- 1 - ab_active * slope_trastuzumab_bound * 100 * trastuzumab_bound / her2_exp
 
     # Paclitaxel carrying-capacity modifier (Eqs. 3, 5 & rhsinvitro.m lines 95-101)
     # Effective carrying capacity in cells; floored at 1 cell if negative
@@ -177,7 +175,7 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
     pi_effect <- (time >= t_start_p) * slope_paclitaxel_popmax *
       (exp(-kdecay_toxicity_paclitaxel * (time - (t_delay_p + t_start_p - 1))) + syn) *
       internalized_paclitaxel
-    pi_adjust_raw <- (theta_cc - pi_effect) * cell_num_convert
+    pi_adjust_raw <- (popmax_confluence - pi_effect) * cell_num_convert
     pi_adjust <- ifelse(pi_adjust_raw < 0, 1, pi_adjust_raw)
 
     # Sign guard preventing spurious positive tumor growth when both ab_adjust
@@ -193,10 +191,10 @@ Jarrett_2019_paclitaxel_trastuzumab_qsp <- function() {
 
     # Coupled 3-ODE system (Eqs. 5-7 & rhsinvitro.m lines 107-115)
     d/dt(tumor) <- kgrow * eff_ab_adjust * cc_term * tumor
-    d/dt(trastuzumab_bound) <- beta_a * 1e-19 *
+    d/dt(trastuzumab_bound) <- kon_trastuzumab * 1e-19 *
       (af_unbound - trastuzumab_bound) *
       (tumor * her2_exp - trastuzumab_bound) * a_on
-    d/dt(internalized_paclitaxel) <- (alpha_p *
+    d/dt(internalized_paclitaxel) <- (kint_paclitaxel *
       (pf_unbound - internalized_paclitaxel) *
       tumor / cell_num_convert) * p_on
 

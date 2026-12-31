@@ -44,8 +44,8 @@ Lao_2012_sorla_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "alpha_total",
-    "beta_total",
+    "alpha_secretase_total",
+    "beta_secretase_total",
     "keq_b1",
     "keq_b2",
     "keq_b3",
@@ -149,8 +149,8 @@ Lao_2012_sorla_qsp <- function() {
 
     # --- Conserved secretase totals and the SORLA partition at 100%
     #     SORLA_Tot (Equations 1, 2, 4).
-    alpha_total <- fixed(5.52e3) ; label("Total alpha-secretase, alpha_Tot (fmol)")  # Table S4 alpha_Tot = 5.52 x 10^3 fmol
-    beta_total <- fixed(1.31e1) ; label("Total beta-secretase, beta_Tot (fmol)")  # Table S4 beta_Tot = 1.31 x 10^1 fmol
+    alpha_secretase_total <- fixed(5.52e3) ; label("Total alpha-secretase, alpha_Tot (fmol)")  # Table S4 alpha_Tot = 5.52 x 10^3 fmol
+    beta_secretase_total <- fixed(1.31e1) ; label("Total beta-secretase, beta_Tot (fmol)")  # Table S4 beta_Tot = 1.31 x 10^1 fmol
     sorla_mono <- fixed(1.23e1) ; label("SORLA assigned to monomer processing at 100% SORLA_Tot (fmol)")  # Table S4 SORLA_monomer = 1.23 x 10^1 fmol
     sorla_dim <- fixed(2.43e5) ; label("SORLA assigned to dimer processing at 100% SORLA_Tot (fmol)")  # Table S4 SORLA_dimer = 2.43 x 10^5 fmol
 
@@ -229,10 +229,10 @@ Lao_2012_sorla_qsp <- function() {
         e2d <- keq_e2 * cs2d
         aqa <- 2 * keq_c3 * keq_c2^2 * (1 + cs2d / km_a2d)
         aqb <- 1 + keq_c1 * (1 + cs1 / km_a1) + keq_c2
-        ainit <- 2 * alpha_total / (aqb + sqrt(aqb^2 + 4 * aqa * alpha_total))
+        ainit <- 2 * alpha_secretase_total / (aqb + sqrt(aqb^2 + 4 * aqa * alpha_secretase_total))
         bqa <- 2 * keq_b3 * keq_b2^2 * (1 + e2d / km_b2d)
         bqb <- 1 + keq_b1 * (1 + e1 / km_b1) + keq_b2
-        binit <- 2 * beta_total / (bqb + sqrt(bqb^2 + 4 * bqa * beta_total))
+        binit <- 2 * beta_secretase_total / (bqb + sqrt(bqb^2 + 4 * bqa * beta_secretase_total))
         f_total <- x0 + g1 + cs1 + e1 + keq_c1 * ainit * cs1 / km_a1 +
           keq_b1 * binit * e1 / km_b1 + g2 +
           2 * (g2d + cs2d + e2d + keq_c3 * (keq_c2 * ainit)^2 * cs2d / km_a2d +
@@ -255,10 +255,10 @@ Lao_2012_sorla_qsp <- function() {
       e2d <- keq_e2 * cs2d
       aqa <- 2 * keq_c3 * keq_c2^2 * (1 + cs2d / km_a2d)
       aqb <- 1 + keq_c1 * (1 + cs1 / km_a1) + keq_c2
-      alpha_init <- 2 * alpha_total / (aqb + sqrt(aqb^2 + 4 * aqa * alpha_total))
+      alpha_init <- 2 * alpha_secretase_total / (aqb + sqrt(aqb^2 + 4 * aqa * alpha_secretase_total))
       bqa <- 2 * keq_b3 * keq_b2^2 * (1 + e2d / km_b2d)
       bqb <- 1 + keq_b1 * (1 + e1 / km_b1) + keq_b2
-      beta_init <- 2 * beta_total / (bqb + sqrt(bqb^2 + 4 * bqa * beta_total))
+      beta_init <- 2 * beta_secretase_total / (bqb + sqrt(bqb^2 + 4 * bqa * beta_secretase_total))
       a1n <- keq_c1 * alpha_init
       a2dn <- keq_c3 * (keq_c2 * alpha_init)^2
       b1n <- keq_b1 * beta_init

@@ -64,7 +64,7 @@ place.
 | `lsde` (DAS+EVE slope on caspase-3 production, L/nmol)         | log(0.306)   | Ande 2018 Table 3 (S_DE) |
 | `lkgrow` (Simeoni exponential growth, 1/h)                  | log(0.0077)  | Ande 2018 Table 3 (lambda0) |
 | `ltumor_lin_growth` (Simeoni linear growth, cells/h)                   | log(7.3)     | Ande 2018 Table 3 (lambda1) |
-| `lpsi` (Simeoni transition exponent, FIXED)                    | log(20)      | Ande 2018 Table 3 (psi, FIXED) |
+| `lpow_growth_switch` (Simeoni transition exponent, FIXED)                    | log(20)      | Ande 2018 Table 3 (psi, FIXED) |
 | `lkd` (Cell death rate per unit caspase change, 1/h)          | log(0.0096)  | Ande 2018 Table 3 (kd) |
 | `ltumor0` (Initial JIMT-1 cell count, cells)                       | log(1.51e8)  | Ande 2018 Figure 6B (initial treatment-arm point); maintainer-derived |
 | `lpac_mw` (Paclitaxel MW conversion, ug/nmol, FIXED)           | log(0.85391) | PubChem CID 36314 (PAC MW 853.91 g/mol) |

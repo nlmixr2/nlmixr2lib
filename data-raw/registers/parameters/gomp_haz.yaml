@@ -6,6 +6,11 @@ example_models:
 - Abrantes_2020_octocogAlfa.R
 - Hong_2026_datopotamab_os.R
 - Keutzer_2023_linezolid_anemia.R
+former_names:
+- name: lalpha_ev2
+  now: lgomp_haz_ev2
+  models: 1
+  step: greek-letters
 gloss: canonical Gompertz hazard shape parameter, the coefficient of time on the log
   hazard
 section: Paper-named mechanistic parameters

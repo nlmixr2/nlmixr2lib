@@ -153,8 +153,6 @@ HernandezLozano_2019_erlotinib_4c_dif <- function() {
     )
   )
 
-  paper_specific_parameters <- c("beta_pv_erlbl", "beta_pv_erlpost", "beta_pv_rifbl", "beta_pv_rifpost")
-
   ini({
     # Mean of the six per-subject estimates printed in Hernandez Lozano 2019 Table II / Table IV,
     # 4C model, 'Dual input function' columns, 'Mean +/- SD' rows. The per-subject fits are a
@@ -170,7 +168,7 @@ HernandezLozano_2019_erlotinib_4c_dif <- function() {
     label("Hepatocyte-to-intrahepatic-bile-duct transfer rate constant k3; erlotinib-study baseline scan (1/min)") # Table II 'Baseline scan' Mean +/- SD = 0.247 +/- 0.284 1/min
     ktr_bile_erlbl <- fixed(0.009)
     label("Intrahepatic-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k5; erlotinib-study baseline scan (1/min)") # Table II 'Baseline scan' Mean +/- SD = 0.009 +/- 0.002 1/min
-    beta_pv_erlbl <- fixed(1.494)
+    thalf_portal_vein_erlbl <- fixed(1.494)
     label("Portal-vein impulse-response parameter beta; erlotinib-study baseline scan (min)") # Table II 'Baseline scan' Mean +/- SD = 1.494 +/- 0.570 min
 
     # [11C]erlotinib + erlotinib study, second scan 3 h after 300 mg oral erlotinib
@@ -182,7 +180,7 @@ HernandezLozano_2019_erlotinib_4c_dif <- function() {
     label("Hepatocyte-to-intrahepatic-bile-duct transfer rate constant k3; scan after oral erlotinib (1/min)") # Table II 'Second scan (after oral erlotinib)' Mean +/- SD = 0.016 +/- 0.010 1/min
     ktr_bile_erlpost <- fixed(0.014)
     label("Intrahepatic-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k5; scan after oral erlotinib (1/min)") # Table II 'Second scan (after oral erlotinib)' Mean +/- SD = 0.014 +/- 0.008 1/min
-    beta_pv_erlpost <- fixed(1.432)
+    thalf_portal_vein_erlpost <- fixed(1.432)
     label("Portal-vein impulse-response parameter beta; scan after oral erlotinib (min)") # Table II 'Second scan (after oral erlotinib)' Mean +/- SD = 1.432 +/- 0.621 min
 
     # [11C]erlotinib + rifampicin study, baseline scan
@@ -194,7 +192,7 @@ HernandezLozano_2019_erlotinib_4c_dif <- function() {
     label("Hepatocyte-to-intrahepatic-bile-duct transfer rate constant k3; rifampicin-study baseline scan (1/min)") # Table IV 'Baseline scan' Mean +/- SD = 0.659 +/- 0.353 1/min
     ktr_bile_rifbl <- fixed(0.011)
     label("Intrahepatic-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k5; rifampicin-study baseline scan (1/min)") # Table IV 'Baseline scan' Mean +/- SD = 0.011 +/- 0.002 1/min
-    beta_pv_rifbl <- fixed(1.336)
+    thalf_portal_vein_rifbl <- fixed(1.336)
     label("Portal-vein impulse-response parameter beta; rifampicin-study baseline scan (min)") # Table IV 'Baseline scan' Mean +/- SD = 1.336 +/- 0.429 min
 
     # [11C]erlotinib + rifampicin study, second scan after 600 mg i.v. rifampicin
@@ -206,7 +204,7 @@ HernandezLozano_2019_erlotinib_4c_dif <- function() {
     label("Hepatocyte-to-intrahepatic-bile-duct transfer rate constant k3; scan after i.v. rifampicin (1/min)") # Table IV 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.170 +/- 0.208 1/min
     ktr_bile_rifpost <- fixed(0.045)
     label("Intrahepatic-to-extrahepatic-bile-duct/gall-bladder transfer rate constant k5; scan after i.v. rifampicin (1/min)") # Table IV 'Second scan (after i.v. rifampicin)' Mean +/- SD = 0.045 +/- 0.066 1/min
-    beta_pv_rifpost <- fixed(1.956)
+    thalf_portal_vein_rifpost <- fixed(1.956)
     label("Portal-vein impulse-response parameter beta; scan after i.v. rifampicin (min)") # Table IV 'Second scan (after i.v. rifampicin)' Mean +/- SD = 1.956 +/- 0.269 min
 
     # Fixed physiological constants (not estimated)
@@ -247,8 +245,8 @@ HernandezLozano_2019_erlotinib_4c_dif <- function() {
       sel_erlbl * ktr_bile_erlbl + sel_erlpost * ktr_bile_erlpost +
       sel_rifbl * ktr_bile_rifbl + sel_rifpost * ktr_bile_rifpost
     beta_pv <-
-      sel_erlbl * beta_pv_erlbl + sel_erlpost * beta_pv_erlpost +
-      sel_rifbl * beta_pv_rifbl + sel_rifpost * beta_pv_rifpost
+      sel_erlbl * thalf_portal_vein_erlbl + sel_erlpost * thalf_portal_vein_erlpost +
+      sel_rifbl * thalf_portal_vein_rifbl + sel_rifpost * thalf_portal_vein_rifpost
 
     # Portal-vein input C_PV (Eqs. 1-2), the sum of the pvconv quadrature states solved below.
     cpv <- pvconv1 + pvconv2 + pvconv3 + pvconv4 + pvconv5 + pvconv6 + pvconv7 +

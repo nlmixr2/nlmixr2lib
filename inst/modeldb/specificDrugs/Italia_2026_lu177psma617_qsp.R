@@ -54,16 +54,14 @@ Italia_2026_lu177psma617_qsp <- function() {
     "adMarrow"
   )
   paper_specific_parameters <- c(
-    "alpha_lq",
     "bcr_kidney",
     "bcr_lacrimal",
     "bcr_marrow",
     "bcr_parotid",
     "bcr_rest_body",
     "bcr_tumor",
-    "beta_lq",
     "eelu177",
-    "eps_interact",
+    "prob_lesion_interaction",
     "k_removal_tumor_lethal",
     "mass_kidney",
     "m_lacrimal",
@@ -71,7 +69,7 @@ Italia_2026_lu177psma617_qsp <- function() {
     "m_parotid",
     "m_whole_body",
     "mt0",
-    "mu_tumor",
+    "krepair_tumor",
     "sgamma_wb",
     "suv_kidney",
     "suv_lacrimal",
@@ -195,11 +193,11 @@ Italia_2026_lu177psma617_qsp <- function() {
     label("Whole-body mass MWB (g)") # Table 2, range (6e4,1e5), midpoint
 
     # Linear-quadratic radiosensitivity, Table 2 midpoints.
-    alpha_lq <- fixed(0.08)
+    radiosensitivity_linear <- fixed(0.08)
     label("Linear LQ coefficient alpha (1/Gy)") # Table 2, range (0.01,0.15), midpoint
-    beta_lq <- fixed(0.0305)
+    radiosensitivity_quadratic <- fixed(0.0305)
     label("Quadratic LQ coefficient beta (1/Gy^2)") # Table 2, range (0.003,0.058), midpoint
-    eps_interact <- fixed(0.5)
+    prob_lesion_interaction <- fixed(0.5)
     label("Sublethal-lesion interaction probability epsilon (unitless)") # Table 2, range (0,1), midpoint
 
     # Tumor-cell turnover rates (1/h), Table 2 midpoints.
@@ -241,9 +239,9 @@ Italia_2026_lu177psma617_qsp <- function() {
     # Fixed physical / radiobiological constants (Table 3).
     eelu177 <- fixed(0.0849)
     label("Energy emitted per beta decay of 177Lu, Ee (mJ/MBq/h)") # Table 3
-    lambda_phy <- fixed(0.0044)
+    kdecay_physical <- fixed(0.0044)
     label("Physical decay constant of 177Lu lambda_phy (1/h)") # Table 3
-    mu_tumor <- fixed(0.365)
+    krepair_tumor <- fixed(0.365)
     label("Sublethal-damage repair rate in tumor muT (1/h)") # Table 3
     sgamma_wb <- fixed(1.85e-6)
     label("Whole-body gamma self-dose S-value S_gamma,WB (Gy*kg^0.667/MBq/h)") # Table 3
@@ -253,7 +251,7 @@ Italia_2026_lu177psma617_qsp <- function() {
     # Yield of sublethal lesions per unit absorbed dose. The as-run code and
     # the S1 File spreadsheet both define p = sqrt(beta/eps); printed Table 4
     # gives 'beta/eps', a typo (see vignette Errata).
-    p <- sqrt(beta_lq / eps_interact)
+    p <- sqrt(radiosensitivity_quadratic / prob_lesion_interaction)
 
     # Remaining-body mass and its SUV, derived once from the whole-body
     # balance using the initial tumor mass (Eqs. 2-3; matches the deposited
@@ -280,25 +278,25 @@ Italia_2026_lu177psma617_qsp <- function() {
     # Tumor absorbed dose rate (Table 4: Dtumor = ST*AT, ST = Ee*MT^-0.99) and
     # the activity-dependent linear-quadratic transition rates (Table 4).
     Dtumor <- eelu177 * MT^(-0.99) * actTumor
-    kalpha <- alpha_lq * Dtumor
+    kalpha <- radiosensitivity_linear * Dtumor
     kp <- 2 * p * Dtumor
-    kpp <- (p + alpha_lq) * eps_interact * Dtumor
+    kpp <- (p + radiosensitivity_linear) * prob_lesion_interaction * Dtumor
 
     # Tumor-mass dynamics (Eqs. 5a-5c).
     d/dt(tumorProlif) <- kgrow * tumorProlif - (kp + kalpha) * tumorProlif +
-      mu_tumor * tumorSublethal
-    d/dt(tumorSublethal) <- kp * tumorProlif - (mu_tumor + kpp) * tumorSublethal
+      krepair_tumor * tumorSublethal
+    d/dt(tumorSublethal) <- kp * tumorProlif - (krepair_tumor + kpp) * tumorSublethal
     d/dt(tumorLethal) <- kalpha * tumorProlif + kpp * tumorSublethal -
       k_removal_tumor_lethal * tumorLethal
 
     # Mono-exponential activity clearance (Eqs. 5e-5j): physical decay plus
     # organ-specific biological clearance.
-    d/dt(actTumor) <- -(lambda_phy + bcr_tumor) * actTumor
-    d/dt(actKidney) <- -(lambda_phy + bcr_kidney) * actKidney
-    d/dt(actParotid) <- -(lambda_phy + bcr_parotid) * actParotid
-    d/dt(actLacrimal) <- -(lambda_phy + bcr_lacrimal) * actLacrimal
-    d/dt(actMarrow) <- -(lambda_phy + bcr_marrow) * actMarrow
-    d/dt(actRestBody) <- -(lambda_phy + bcr_rest_body) * actRestBody
+    d/dt(actTumor) <- -(kdecay_physical + bcr_tumor) * actTumor
+    d/dt(actKidney) <- -(kdecay_physical + bcr_kidney) * actKidney
+    d/dt(actParotid) <- -(kdecay_physical + bcr_parotid) * actParotid
+    d/dt(actLacrimal) <- -(kdecay_physical + bcr_lacrimal) * actLacrimal
+    d/dt(actMarrow) <- -(kdecay_physical + bcr_marrow) * actMarrow
+    d/dt(actRestBody) <- -(kdecay_physical + bcr_rest_body) * actRestBody
 
     # Cumulative absorbed dose (Table 4: DX = SX * cumulated activity,
     # SX = Ee/MX; red marrow adds the whole-body gamma self-dose term).

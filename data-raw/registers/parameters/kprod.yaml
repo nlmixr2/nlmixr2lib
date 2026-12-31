@@ -1,0 +1,129 @@
+names:
+- kprod
+type: paper-named-param
+role: 'Production rate of a cell population, mediator or other species that the model does not derive from a baseline: zero-order (amount per time) or per producing cell, as the `label()` states. `kprod_target` is the supply of uninfected target cells in a viral-dynamics model. Log form `lkprod_<x>`.'
+example_models:
+- CalvoGallego_2022_alendronate_qsp.R
+- Cao_2026_lecanemab.R
+- Chen_2014_immunogenicity_qsp.R
+- Deng_2025_mpxv_id_macaque_qsp.R
+- Deng_2025_mpxv_ir_macaque_qsp.R
+- Deng_2025_mpxv_iv_macaque_qsp.R
+- Duwal_2018_dolutegravir.R
+- Duwal_2019_efavirenz.R
+notes: 'Papers write it `lambda`, `s`, `alpha` or `pi`. Synthesis in a turnover model is `ksyn_<x>` or `kin_<x>`; virus produced per infected cell is `prod_virus`.'
+former_names:
+- name: k10_dntp
+  now: kprod_max_salvage
+  models: 9
+  step: numbered-series
+- name: k1_dntp
+  now: kprod_max_nucp
+  models: 9
+  step: numbered-series
+- name: alpha_ab
+  now: kprod_ab
+  models: 1
+  step: greek-letters
+- name: alpha_ada
+  now: kprod_ada
+  models: 1
+  step: greek-letters
+- name: beta_no
+  now: kprod_no
+  models: 1
+  step: greek-letters
+- name: beta_opg
+  now: kprod_opg
+  models: 1
+  step: greek-letters
+- name: beta_pth
+  now: kprod_pth
+  models: 1
+  step: greek-letters
+- name: beta_rankl_obp
+  now: kprod_rankl_obp
+  models: 1
+  step: greek-letters
+- name: beta_rankl_ocy
+  now: kprod_rankl_ocy
+  models: 1
+  step: greek-letters
+- name: beta_scl
+  now: kprod_scl
+  models: 1
+  step: greek-letters
+- name: lalpha_pgrna
+  now: lkprod_pgrna
+  models: 1
+  step: greek-letters
+- name: lalpha_r
+  now: lkprod_vrna
+  models: 3
+  step: greek-letters
+- name: lalpha_rt
+  now: lkprod_apc_rt
+  models: 1
+  step: greek-letters
+- name: lalpha_s
+  now: lkprod_target
+  models: 1
+  step: greek-letters
+- name: lambda_m
+  now: kprod_macrophage_uninfected
+  models: 2
+  step: greek-letters
+- name: lambda_t
+  now: kprod_target
+  models: 1
+  step: greek-letters
+- name: lambda_t
+  now: kprod_tcell
+  models: 1
+  step: greek-letters
+- name: lambda_t
+  now: kprod_tcell_uninfected
+  models: 4
+  step: greek-letters
+- name: lbeta_prod
+  now: lkprod_cytokine
+  models: 1
+  step: greek-letters
+- name: llambda0_tc
+  now: lkprod_thymus_tc
+  models: 1
+  step: greek-letters
+- name: llambda0_treg
+  now: lkprod_thymus_treg
+  models: 1
+  step: greek-letters
+- name: llambda1
+  now: lkprod_target
+  models: 3
+  step: greek-letters
+- name: llambda_t
+  now: lkprod_target
+  models: 3
+  step: greek-letters
+- name: llambda_target
+  now: lkprod_target
+  models: 1
+  step: greek-letters
+- name: lpi_h
+  now: lkprod_target
+  models: 2
+  step: greek-letters
+- name: lpsi0
+  now: lkprod_tau_seed_minimal
+  models: 1
+  step: greek-letters
+- name: lpsi1
+  now: lkprod_tau_seed_oligomer
+  models: 1
+  step: greek-letters
+- name: lpsi2
+  now: lkprod_tau_seed_tangle
+  models: 1
+  step: greek-letters
+gloss: canonical production rate
+section: Paper-named mechanistic parameters

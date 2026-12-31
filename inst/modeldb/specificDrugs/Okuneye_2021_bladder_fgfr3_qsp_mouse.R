@@ -56,19 +56,12 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
 
   paper_specific_parameters <- c(
     "receptor_fgfr3_total",
-    "kgrow_fgfr3",
-    "kkill_ctl",
     "gammaT",
-    "kgrow_ctl_max",
-    "kappa",
-    "kdeath_ctl_tumor",
-    "kdeath_ctl",
     "rhoP",
     "rhoL",
     "ratio_pdl1_upregulation",
     "kyq",
     "muLA",
-    "kdeg_antipdl1",
     "ctl0"
   )
 
@@ -173,7 +166,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
     # --- Cytotoxic T cell dynamics (Table 2, "T cell related") ---
     kin_ctl     <- fixed(1.3e4)    ; label("T cell recruitment/activation rate (cell/day)")             # Table 2 mu = 1.3e4, baseline of (1-2)e4, ref [19] (table prints cell^-1 d^-1; dimensionally cell d^-1)
     kgrow_ctl_max <- fixed(0.3044)   ; label("Maximum T cell proliferation rate (1/day)")                 # Table 2 alphaY = 0.3044 d^-1, baseline of 0.1-0.5, refs [19,20,24]
-    kappa  <- fixed(2.019e7)  ; label("Tumor cell count for half-maximal T cell proliferation (cell)") # Table 2 kappa = 2.019e7 cell, baseline of 1e6 to 3e7, ref [19]
+    ec50_tumor_ctl_prolif  <- fixed(2.019e7)  ; label("Tumor cell count for half-maximal T cell proliferation (cell)") # Table 2 kappa = 2.019e7 cell, baseline of 1e6 to 3e7, ref [19]
     kdeath_ctl_tumor <- fixed(3.422e-10); label("Tumor-mediated T cell death rate (1/(cell*day))")           # Table 2 delta2 = 3.422e-10 cell^-1 d^-1, baseline of (2-4)e-10, ref [19]
     kdeath_ctl <- fixed(0.0412)   ; label("Natural T cell death rate (1/day)")                         # Table 2 deltaY = 0.0412 d^-1, baseline of 0-0.05, ref [18]
 
@@ -230,7 +223,7 @@ Okuneye_2021_bladder_fgfr3_qsp_mouse <- function() {
 
     # Cytotoxic T cells (Equation 4, or Equation 9 under anti-PD-L1 therapy;
     # the checkpoint factor fsup carries the anti-PD-L1 effect).
-    d/dt(ctl) <- (kin_ctl + kgrow_ctl_max * tumor / (kappa + tumor) * ctl) * fsup -
+    d/dt(ctl) <- (kin_ctl + kgrow_ctl_max * tumor / (ec50_tumor_ctl_prolif + tumor) * ctl) * fsup -
       kdeath_ctl_tumor * tumor * ctl - kdeath_ctl * ctl
 
     # Anti-PD-L1 antibody (Equation 8): depletion through PD-L1 binding plus

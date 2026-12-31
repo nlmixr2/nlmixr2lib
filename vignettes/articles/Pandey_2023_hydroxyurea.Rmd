@@ -269,16 +269,16 @@ fm_ss <- (th[["kdeg_hbf"]] * th[["rbase_fm"]] +
 kde_ss <- th[["kdemax"]] * (1 - C / (th[["kde50"]] + C))
 kdse_ss <- th[["kdsemax"]] * C / (th[["kdse50"]] + C)
 prol0 <- th[["kdemax"]] * th[["rbase_rbc"]] / th[["kte"]]
-kpemax <- th[["kte"]] * prol0 * (th[["psi_rbc"]]^th[["hill_rbc"]] + th[["rbase_rbc"]]^th[["hill_rbc"]]) /
-  th[["psi_rbc"]]^th[["hill_rbc"]]
+kpemax <- th[["kte"]] * prol0 * (th[["ec50_feedback_rbc"]]^th[["hill_rbc"]] + th[["rbase_rbc"]]^th[["hill_rbc"]]) /
+  th[["ec50_feedback_rbc"]]^th[["hill_rbc"]]
 rbc_ss <- uniroot(function(ne) {
-  kpemax * th[["psi_rbc"]]^th[["hill_rbc"]] / (th[["psi_rbc"]]^th[["hill_rbc"]] + ne^th[["hill_rbc"]]) -
+  kpemax * th[["ec50_feedback_rbc"]]^th[["hill_rbc"]] / (th[["ec50_feedback_rbc"]]^th[["hill_rbc"]] + ne^th[["hill_rbc"]]) -
     (th[["kte"]] + kdse_ss) * kde_ss * ne / th[["kte"]]
 }, c(0.01, 10), tol = 1e-12)$root
 ss <- data.frame(
   quantity = c("MCV (fL)", "Mean cell HbF (pg)", "RBC (10^12/L)"),
   simulated = c(last$MCV, last$hbf_mc, last$RBC),
-  analytic = c(th[["rbase_mcv"]] + th[["alpha_mcv"]] * C, fm_ss, rbc_ss)
+  analytic = c(th[["rbase_mcv"]] + th[["slope_mcv"]] * C, fm_ss, rbc_ss)
 )
 knitr::kable(ss, digits = 4, caption = "Day-3000 state vs. analytic steady state, uninterrupted 20 mg/kg/day.")
 stopifnot(all(abs(ss$simulated / ss$analytic - 1) < 1e-3))
@@ -518,7 +518,7 @@ id kmet kmmet kdi kaf kaf50 hill_hbf kdf
 ")
 stopifnot(nrow(s2) == 40, nrow(s4) == 40)
 # psi_rbc is tabulated in cells/L; the model carries 10^12 cells/L.
-s2$psi_rbc <- s2$psi_rbc / 1e12
+s2$ec50_feedback_rbc <- s2$ec50_feedback_rbc / 1e12
 typical <- th[c(names(s2)[-1], names(s4)[-1])]
 summ <- dplyr::bind_rows(
   lapply(names(s2)[-1], function(p) data.frame(parameter = p, x = s2[[p]])),

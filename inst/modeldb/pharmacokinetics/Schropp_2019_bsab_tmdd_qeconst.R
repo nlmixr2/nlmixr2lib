@@ -23,7 +23,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
   # peripheral compartment was neglected'. The paper's s.c.-plus-peripheral
   # example (Figure 5d-f) is simulated with the FULL model instead, which is
   # available as Schropp_2019_bsab_tmdd_full.
-  paper_specific_parameters <- c("lkd_target_a", "lkd_target_b", "ltarget_a_total", "ltarget_b_total", "kdum")
+  paper_specific_parameters <- c("ltarget_a_total", "ltarget_b_total", "kdum", "lcoop_crosslinking")
 
   compartmentData <- list(
     depot_iv = list(
@@ -75,7 +75,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     # ---- Rapid-binding parameters ---------------------------------------------
     lkd_target_a <- fixed(log(0.1)); label("Equilibrium dissociation constant of the BsAb for receptor A (nM)")  # Table 2 simulation-estimation, true K_D1 = 0.1 nM
     lkd_target_b <- fixed(log(1)); label("Equilibrium dissociation constant of the BsAb for receptor B (nM)")    # Table 2 simulation-estimation, true K_D2 = 1 nM
-    lalpha <- fixed(log(1)); label("Cross-linking cooperativity factor alpha (unitless)")  # Table 2 simulation-estimation, alpha = 1 and FIXED by the authors in every fit
+    lcoop_crosslinking <- fixed(log(1)); label("Cross-linking cooperativity factor alpha (unitless)")  # Table 2 simulation-estimation, alpha = 1 and FIXED by the authors in every fit
 
     # ---- Constant total receptors (Eqs 23-24) ---------------------------------
     ltarget_a_total <- fixed(log(10)); label("Constant total concentration of receptor A (nM)")    # Table 2 simulation-estimation, true R_A^0 = 10 nM
@@ -115,7 +115,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
 
     kd_target_a <- exp(lkd_target_a)
     kd_target_b <- exp(lkd_target_b)
-    alpha <- exp(lalpha)
+    coop_crosslinking <- exp(lcoop_crosslinking)
     target_a_total <- exp(ltarget_a_total)
     target_b_total <- exp(ltarget_b_total)
     kint <- exp(lkint)
@@ -131,8 +131,8 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     # The branch reproduces the authors' own `IF (C.GT.0)` guard in S10: at
     # C = 0 the quadratic degenerates (its leading coefficient vanishes) and the
     # free receptor is simply its own constant total, R_totB^0.
-    qa <- (1 + central / kd_target_b) * (central / (alpha * kd_target_a * kd_target_b))
-    qb <- (central * (target_a_total - target_b_total)) / (alpha * kd_target_a * kd_target_b) +
+    qa <- (1 + central / kd_target_b) * (central / (coop_crosslinking * kd_target_a * kd_target_b))
+    qb <- (central * (target_a_total - target_b_total)) / (coop_crosslinking * kd_target_a * kd_target_b) +
       (1 + central / kd_target_a) * (1 + central / kd_target_b)
     qd <- -target_b_total * (1 + central / kd_target_a)
     if (central > 0) {
@@ -142,26 +142,26 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     }
 
     # Eq 26: free receptor A, given R_B.
-    ra <- target_a_total / (1 + central / kd_target_a + rb * central / (alpha * kd_target_a * kd_target_b))
+    ra <- target_a_total / (1 + central / kd_target_a + rb * central / (coop_crosslinking * kd_target_a * kd_target_b))
 
     # Table 1: only m_11 and the determinant are needed, because the constant
     # total receptors leave a single differential equation. Transcribed from the
     # authors' NONMEM stream S10.
     det1 <- central * kd_target_b * ra^2 + central^2 * kd_target_b * ra +
       central * kd_target_a * rb^2 + central^2 * kd_target_a * rb + central^2 * ra * rb
-    det2 <- alpha * kd_target_a^2 * kd_target_b^2 + central * kd_target_a * kd_target_b * ra +
+    det2 <- coop_crosslinking * kd_target_a^2 * kd_target_b^2 + central * kd_target_a * kd_target_b * ra +
       central * kd_target_a * kd_target_b * rb + kd_target_a * kd_target_b * ra * rb
-    det3 <- alpha * central * kd_target_a * kd_target_b^2 + alpha * central * kd_target_a^2 * kd_target_b +
-      alpha * central^2 * kd_target_a * kd_target_b
-    det4 <- alpha * kd_target_a * kd_target_b^2 * ra + alpha * kd_target_a^2 * kd_target_b * rb +
-      alpha * central * kd_target_a * kd_target_b * ra + alpha * central * kd_target_a * kd_target_b * rb
-    det <- (det1 + det2 + det3 + det4) / (alpha * kd_target_a^2 * kd_target_b^2)
+    det3 <- coop_crosslinking * central * kd_target_a * kd_target_b^2 + coop_crosslinking * central * kd_target_a^2 * kd_target_b +
+      coop_crosslinking * central^2 * kd_target_a * kd_target_b
+    det4 <- coop_crosslinking * kd_target_a * kd_target_b^2 * ra + coop_crosslinking * kd_target_a^2 * kd_target_b * rb +
+      coop_crosslinking * central * kd_target_a * kd_target_b * ra + coop_crosslinking * central * kd_target_a * kd_target_b * rb
+    det <- (det1 + det2 + det3 + det4) / (coop_crosslinking * kd_target_a^2 * kd_target_b^2)
 
     m111 <- central^2 * kd_target_b * ra + central^2 * kd_target_a * rb +
-      alpha * kd_target_a^2 * kd_target_b^2 + central * kd_target_a * kd_target_b * ra
-    m112 <- central * kd_target_a * kd_target_b * rb + alpha * central * kd_target_a * kd_target_b^2 +
-      alpha * central * kd_target_a^2 * kd_target_b + alpha * central^2 * kd_target_a * kd_target_b
-    m11 <- (m111 + m112) / (alpha * kd_target_a^2 * kd_target_b^2)
+      coop_crosslinking * kd_target_a^2 * kd_target_b^2 + central * kd_target_a * kd_target_b * ra
+    m112 <- central * kd_target_a * kd_target_b * rb + coop_crosslinking * central * kd_target_a * kd_target_b^2 +
+      coop_crosslinking * central * kd_target_a^2 * kd_target_b + coop_crosslinking * central^2 * kd_target_a * kd_target_b
+    m11 <- (m111 + m112) / (coop_crosslinking * kd_target_a^2 * kd_target_b^2)
 
     # Eq 25: the single free-BsAb differential equation. Every internalisation
     # term shares the one rate k_int, which is what makes the total receptors
@@ -169,7 +169,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     g1 <- in_iv / vc + ka * depot_sc / vc - kel * central -
       kint * (ra * central) / kd_target_a -
       kint * (rb * central) / kd_target_b -
-      kint * (ra * rb * central) / (alpha * kd_target_a * kd_target_b)
+      kint * (ra * rb * central) / (coop_crosslinking * kd_target_a * kd_target_b)
 
     d/dt(central) <- (m11 / det) * g1
 
@@ -178,7 +178,7 @@ Schropp_2019_bsab_tmdd_qeconst <- function() {
     # Eqs 20-22: the complexes, algebraic under rapid binding.
     complexA <- central * ra / kd_target_a
     complexB <- central * rb / kd_target_b
-    trimerAB <- central * ra * rb / (alpha * kd_target_a * kd_target_b)
+    trimerAB <- central * ra * rb / (coop_crosslinking * kd_target_a * kd_target_b)
 
     # Eq 11. R_totA and R_totB are constant by construction (Eq 23), so they are
     # not recomputed here - they are the parameters rtota0 and rtotb0.

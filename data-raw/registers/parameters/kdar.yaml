@@ -19,5 +19,10 @@ notes: Not `kdec`. In the same Rathi 2021 model `kdec` (0.059 /day) is the loss 
   not move mass between states. Use `kdec` when the model tracks per-molecule deconjugation
   as a transfer between states, and `kdar` when the model collapses the DAR distribution
   into one empirical, dose-reset ratio.
+former_names:
+- name: lbeta
+  now: lkdar
+  models: 1
+  step: greek-letters
 gloss: canonical decline rate of an empirical time-varying drug-to-antibody ratio
 section: Paper-named mechanistic parameters

@@ -29,5 +29,13 @@ former_names:
   now: slope_inhibition_ps6k1_irs
   models: 1
   step: one-meaning
+- name: eps_cplx
+  now: slope_inhibition_pdl1pd1
+  models: 2
+  step: greek-letters
+- name: eps_mir
+  now: slope_inhibition_mir
+  models: 2
+  step: greek-letters
 gloss: canonical inhibition per unit of the inhibitor
 section: Paper-named mechanistic parameters

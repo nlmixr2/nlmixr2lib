@@ -122,12 +122,12 @@ dimensional-analysis verification in one place.
 | Reference body volume `v_body` | `59.7 L` (with BSA `1.9 m^2` for dose conversion) | Section 2.2.2, Eq. (30) |
 | Cell-cycle vulnerable fraction `f_vuln` | `0.5` | Table 2 (`f`), ref. [84] |
 | Cell-cycle time parameter `cell_cycle_h` | `16 h` (`tau = min(t, f * a)`, `f + 1/a - tau/a`) | `chemo_qspmodel.py` & notebooks (Table 2 prints `0.6667 day`; see Assumptions and deviations) |
-| Drug efficacy `beta_mtx_i`, `beta_mtx_c` | `2.4780 L/mg` | Table 2, Eq. (31), ref. [84] |
-| Drug efficacy `beta_dox_i`, `beta_dox_c` | `1.8328 L/mg` (DOX-resistant cancer: `0.2845 L/mg`) | Table 2, Eq. (32), `chemo_resistant_dynamics.ipynb` |
-| Drug efficacy `beta_cddp_i`, `beta_cddp_c` | `0.1467 L/mg` (CDDP-resistant cancer: `0.0133 L/mg`) | Table 2, Eq. (33), `chemo_resistant_dynamics.ipynb` |
+| Drug efficacy `slope_effect_mtx_immune`, `slope_effect_mtx_cancer` | `2.4780 L/mg` | Table 2, Eq. (31), ref. [84] |
+| Drug efficacy `slope_effect_dox_immune`, `slope_effect_dox_cancer` | `1.8328 L/mg` (DOX-resistant cancer: `0.2845 L/mg`) | Table 2, Eq. (32), `chemo_resistant_dynamics.ipynb` |
+| Drug efficacy `slope_effect_cddp_immune`, `slope_effect_cddp_cancer` | `0.1467 L/mg` (CDDP-resistant cancer: `0.0133 L/mg`) | Table 2, Eq. (33), `chemo_resistant_dynamics.ipynb` |
 | Chemo kill rates `k_cancer`, `k_immune` | `0.9 /day` (`K_C`), `0.6 /day` (`K_MN`..`K_D`) | Table 2, Section 2.3, refs. [89, 102] |
 | Cisplatin cytotoxic enhancement `del_c_tc_cddp` | `1` (assumed; doubles Tc killing at saturation) | Table 2 (`delta_CTcA3`), Section 2.3 |
-| Chemo necrotic fraction `alpha_nca` | `0.8` (assumed) | Table 2 (`alpha_NCA`), Section 2.3 |
+| Chemo necrotic fraction `f_necrotic_chemo` | `0.8` (assumed) | Table 2 (`alpha_NCA`), Section 2.3 |
 | Drug decay rates `del_mtx`, `del_dox`, `del_cddp` | `1.4466`, `8.3178`, `39.9253 /day` (t1/2 = 11.5 h, 2 h, 25 min) | Table 2, Section 2.3, Eq. (34), refs. [104-106] |
 | Literature immune/cytokine decay rates (12 rates) | `del_mn = 0.693` ... `del_h = 58.7 /day` | `qspmodel.py::OS_QSP_Functions.SS_system` (`globvals`), ref. [58] |
 | Intrinsic tumor growth `lam_c_half` and `c0_bar` | `0.01662 /day` (multiplied by 2 in ODE), `C0 / C_inf = 2` | `qspmodel.py` (`par[10]`, `par[48]`), ref. [58] |
@@ -143,7 +143,7 @@ Every term in the 17 ODEs is dimensionally consistent:
 | `d/dt(mtx)`, `d/dt(dox)`, `d/dt(cddp)` | `mg / day` | IV infusion rate (`mg / day`) minus `del_* * A` (`(1/day) * mg`) |
 | `Cc_mtx`, `Cc_dox`, `Cc_cddp` | `mg / L` | `A / v_body` (`mg / L`) |
 | `beta_* * Cc_*` | `unitless` | `(L / mg) * (mg / L) = 1` (argument of `exp()`) |
-| `alpha_nca_bar` | `unitless` | `alpha_nca * cancer_ss / necrotic_ss` (`fraction * cells / cells`) |
+| `alpha_nca_bar` | `unitless` | `f_necrotic_chemo * cancer_ss / necrotic_ss` (`fraction * cells / cells`) |
 | `cancer_cells`, `cells_total`, ... | `cells` | `X_bar * X_ss` (`unitless * cells`) |
 
 # Mechanistic validation
@@ -165,21 +165,21 @@ states14 <- c(
 flux_residual <- function(ui) {
   th <- ui$theta
   r <- c(
-    mn_bar = th[["a_mn"]] - th[["del_mn"]] - th[["alpha_mnm"]] * (th[["lam_m_ig"]] + th[["lam_m_mu1"]]),
+    mn_bar = th[["a_mn"]] - th[["del_mn"]] - th[["ratio_m_mn"]] * (th[["lam_m_ig"]] + th[["lam_m_mu1"]]),
     m_bar = (th[["lam_m_ig"]] + th[["lam_m_mu1"]]) - th[["del_m"]],
     tn_bar = th[["a_tn"]] - th[["del_tn"]] -
-      th[["alpha_tnth"]] * (th[["lam_th_m"]] + th[["lam_th_d"]]) -
-      th[["alpha_tntc"]] * (th[["lam_tc_m"]] + th[["lam_tc_th"]] + th[["lam_tc_d"]]) -
-      th[["alpha_tntr"]] * th[["lam_tr_mu1"]],
+      th[["ratio_th_tn"]] * (th[["lam_th_m"]] + th[["lam_th_d"]]) -
+      th[["ratio_tc_tn"]] * (th[["lam_tc_m"]] + th[["lam_tc_th"]] + th[["lam_tc_d"]]) -
+      th[["ratio_tr_tn"]] * th[["lam_tr_mu1"]],
     th_bar = (th[["lam_th_m"]] + th[["lam_th_d"]]) - (th[["del_th"]] + th[["del_th_tr"]] + th[["del_th_mu1"]]),
     tr_bar = th[["lam_tr_mu1"]] - th[["del_tr"]],
     tc_bar = (th[["lam_tc_m"]] + th[["lam_tc_th"]] + th[["lam_tc_d"]]) -
       (th[["del_tc"]] + th[["del_tc_tr"]] + th[["del_tc_mu1"]]),
-    dn_bar = th[["a_dn"]] - th[["del_dn"]] - th[["alpha_dnd"]] * (th[["lam_d_c"]] + th[["lam_d_h"]]),
+    dn_bar = th[["a_dn"]] - th[["del_dn"]] - th[["ratio_d_dn"]] * (th[["lam_d_c"]] + th[["lam_d_h"]]),
     d_bar = (th[["lam_d_c"]] + th[["lam_d_h"]]) - (th[["del_d"]] + th[["del_d_c"]]),
     cancer_bar = (1 - 1 / th[["c0_bar"]]) * (2 * th[["lam_c_half"]] + th[["lam_c_mu1"]] + th[["lam_c_mu2"]]) -
       (th[["del_c"]] + th[["del_c_tc"]] + th[["del_c_ig"]]),
-    necrotic_bar = th[["alpha_nc_bar"]] * (th[["del_c"]] + th[["del_c_tc"]] + th[["del_c_ig"]]) - th[["del_n"]],
+    necrotic_bar = th[["sf_necrotic_natural_bar"]] * (th[["del_c"]] + th[["del_c_tc"]] + th[["del_c_ig"]]) - th[["del_n"]],
     ifng_bar = th[["lam_ig_th"]] + th[["lam_ig_tc"]] - th[["del_ig"]],
     mu1_bar = th[["lam_mu1_th"]] + th[["lam_mu1_m"]] + th[["lam_mu1_c"]] - th[["del_mu1"]],
     mu2_bar = th[["lam_mu2_th"]] + th[["lam_mu2_m"]] + th[["lam_mu2_c"]] - th[["del_mu2"]],
@@ -477,16 +477,16 @@ ggplot(fig3_long, aes(time, value, color = cluster)) +
 
 In Section 3.3 and `chemo_resistant_dynamics.ipynb`, drug resistance is modeled
 on cancer cells only (immune cells retain sensitive drug efficacies):
-`beta_dox_c = 0.2845 L/mg` for DOX-resistant tumors and
-`beta_cddp_c = 0.0133 L/mg` for CDDP-resistant tumors.
+`slope_effect_dox_cancer = 0.2845 L/mg` for DOX-resistant tumors and
+`slope_effect_cddp_cancer = 0.0133 L/mg` for CDDP-resistant tumors.
 
 ```{r figure-5-table-3, fig.width = 9, fig.height = 4.5}
 # Replicates Figure 5 and Table 3 of Le 2021
 scenarios <- list(
   "Sensitive" = NULL,
-  "Resistant to DOX" = c(beta_dox_c = 0.2845),
-  "Resistant to CDDP" = c(beta_cddp_c = 0.0133),
-  "Resistant to DOX + CDDP" = c(beta_dox_c = 0.2845, beta_cddp_c = 0.0133)
+  "Resistant to DOX" = c(slope_effect_dox_cancer = 0.2845),
+  "Resistant to CDDP" = c(slope_effect_cddp_cancer = 0.0133),
+  "Resistant to DOX + CDDP" = c(slope_effect_dox_cancer = 0.2845, slope_effect_cddp_cancer = 0.0133)
 )
 
 sim_res <- dplyr::bind_rows(lapply(names(scenarios), function(sc) {
@@ -878,8 +878,8 @@ ggplot(sim_fig8, aes(time, cancer_cells, color = cluster)) +
 5. **Chemo-resistant efficacy coefficients.** Section 2.3 notes that
    doxorubicin- and cisplatin-resistant efficacy coefficients were converted
    from Gardner (2000) [84], but their numerical values are not tabulated in
-   Table 2. The exact converted values (`beta_dox_c = 0.2845 L/mg` and
-   `beta_cddp_c = 0.0133 L/mg`) were taken from `chemo_resistant_dynamics.ipynb`
+   Table 2. The exact converted values (`slope_effect_dox_cancer = 0.2845 L/mg` and
+   `slope_effect_cddp_cancer = 0.0133 L/mg`) were taken from `chemo_resistant_dynamics.ipynb`
    in the authors' GitHub deposit and reproduce Table 3 within `< 0.5%`.
 6. **Dosing units (`mg` via `v_body = 59.7 L`).** Equations (25)-(27) write
    drug states in concentration units (`mg/L`) with doses converted from

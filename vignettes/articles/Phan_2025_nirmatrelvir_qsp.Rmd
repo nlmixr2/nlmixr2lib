@@ -62,7 +62,7 @@ week for two weeks then weekly. Viral loads were reported relative to the first
 positive test and shifted to days post-infection by the fit (symptom onset to
 infection time estimated at a typical 2.06 days). Values below the assay limit
 of detection were left-censored. The final model carried no covariates: a
-rebounder covariate on the baseline death rate `delta0` was screened but not
+rebounder covariate on the baseline death rate `kdeath_infected_base` was screened but not
 retained (BICc difference < 4).
 
 ```{r population}
@@ -91,7 +91,7 @@ Materials and Methods ("Data fitting") and reproduced in that code. Each
 | `log10(p)` | 2.65 | `Pop_est(2)`; log-normal |
 | `rho` (1/day) | 0.17 | `Pop_est(3)`; logit-normal on [0, 1] |
 | `-log10(phi)` | 6.49 | `Pop_est(4)`; logit-normal on [5, 12] |
-| `delta0` (1/day) | 1.85 | `Pop_est(5)`; log-normal |
+| `kdeath_infected_base` (1/day) | 1.85 | `Pop_est(5)`; log-normal |
 | `t*` (day) | 13.1 | `Pop_est(6)`; logit-normal on [7, 28] |
 | `log10(Krho)` | 0.67 | `Pop_est(8)`; log-normal |
 | `k` (1/day) | 4 | authors' `model()` (fixed) |

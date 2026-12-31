@@ -22,7 +22,7 @@ Rong_2010_telaprevir <- function() {
     "2010;2(30):30ra32. doi:10.1126/scitranslmed.3000544"
   )
   vignette <- "Rong_2010_telaprevir"
-  paper_specific_parameters <- c("eps_r", "eps_s", "lbetainf", "lrho_t", "r_fit", "s_target", "lf_virus_resistant")
+  paper_specific_parameters <- c("lbetainf", "r_fit", "s_target", "lf_virus_resistant")
   units <- list(
     time = "day",
     dosing = "not applicable",
@@ -79,15 +79,15 @@ Rong_2010_telaprevir <- function() {
   )
 
   ini({
-    lrho_t <- log(2.00)
+    lkgrow_target <- log(2.00)
     label("Maximum proliferation rate of target hepatocytes rhoT (1/day)") # Table 2, Average row: rhoT = 2.00 +/- 0.59 /day
-    ldelta <- log(0.44)
+    lkdeath_infected <- log(0.44)
     label("Loss rate of productively infected cells delta (1/day)") # Table 2, Average row: delta = 0.44 +/- 0.09 /day
     lf_virus_resistant <- log(6.14e-6)
     label("Probability that wild-type replication yields drug-resistant virus mu (fraction)") # Table 2, Average row: mu = 6.14 +/- 5.46 (x 1e-6)
-    eps_s <- 0.99860
+    efficacy_sensitive <- 0.99860
     label("Telaprevir efficacy in blocking production of drug-sensitive virus eps_s (fraction)") # Table 2, Average row: eps_s = 0.99860 +/- 0.00210
-    eps_r <- 0.011
+    efficacy_resistant <- 0.011
     label("Telaprevir efficacy in blocking production of drug-resistant virus eps_r (fraction)") # Table 2, Average row: eps_r = 0.011 +/- 0.017
     lbetainf <- log(8.88e-8)
     label("Infection rate constant of target cells by free virus beta (mL/virion/day)") # Table 2, Average row: beta = 8.88 +/- 8.29 (x 1e-8 mL/day/virion)
@@ -109,8 +109,8 @@ Rong_2010_telaprevir <- function() {
   })
 
   model({
-    rho_t <- exp(lrho_t)
-    delta <- exp(ldelta)
+    kgrow_target <- exp(lkgrow_target)
+    kdeath_infected <- exp(lkdeath_infected)
     f_virus_resistant <- exp(lf_virus_resistant)
     betainf <- exp(lbetainf)
     ps <- exp(lp)
@@ -120,24 +120,24 @@ Rong_2010_telaprevir <- function() {
     tsmax_hepatocyte <- exp(ltsmax_hepatocyte)
 
     # Untreated coexistence steady state (supplement, 'Steady states of Eq. (1)')
-    t_ss <- kel_virus * delta / ((1 - f_virus_resistant) * betainf * ps)
-    vs_ss <- (s_target + rho_t * t_ss * (1 - (t_ss + n_nontarget) / tsmax_hepatocyte) - kdeath_target * t_ss) /
-      (betainf * t_ss * (1 - r_fit) / (1 - f_virus_resistant - r_fit) * (1 + rho_t * t_ss / (delta * tsmax_hepatocyte)))
+    t_ss <- kel_virus * kdeath_infected / ((1 - f_virus_resistant) * betainf * ps)
+    vs_ss <- (s_target + kgrow_target * t_ss * (1 - (t_ss + n_nontarget) / tsmax_hepatocyte) - kdeath_target * t_ss) /
+      (betainf * t_ss * (1 - r_fit) / (1 - f_virus_resistant - r_fit) * (1 + kgrow_target * t_ss / (kdeath_infected * tsmax_hepatocyte)))
     vr_ss <- f_virus_resistant / (1 - f_virus_resistant - r_fit) * vs_ss
     target(0) <- t_ss
-    infected(0) <- betainf / delta * vs_ss * t_ss
-    infected_resistant(0) <- betainf / delta * vr_ss * t_ss
+    infected(0) <- betainf / kdeath_infected * vs_ss * t_ss
+    infected_resistant(0) <- betainf / kdeath_infected * vr_ss * t_ss
     virus(0) <- vs_ss
     virus_resistant(0) <- vr_ss
 
     # Eq. (1); the drug effect is constant from time 0 (telaprevir start)
     hep_total <- target + infected + infected_resistant + n_nontarget
-    d/dt(target) <- s_target + rho_t * target * (1 - hep_total / tsmax_hepatocyte) - kdeath_target * target -
+    d/dt(target) <- s_target + kgrow_target * target * (1 - hep_total / tsmax_hepatocyte) - kdeath_target * target -
       betainf * virus * target - betainf * virus_resistant * target
-    d/dt(infected) <- betainf * virus * target - delta * infected
-    d/dt(infected_resistant) <- betainf * virus_resistant * target - delta * infected_resistant
-    d/dt(virus) <- (1 - f_virus_resistant) * (1 - eps_s) * ps * infected - kel_virus * virus
-    d/dt(virus_resistant) <- f_virus_resistant * (1 - eps_s) * ps * infected + (1 - eps_r) * pr * infected_resistant -
+    d/dt(infected) <- betainf * virus * target - kdeath_infected * infected
+    d/dt(infected_resistant) <- betainf * virus_resistant * target - kdeath_infected * infected_resistant
+    d/dt(virus) <- (1 - f_virus_resistant) * (1 - efficacy_sensitive) * ps * infected - kel_virus * virus
+    d/dt(virus_resistant) <- f_virus_resistant * (1 - efficacy_sensitive) * ps * infected + (1 - efficacy_resistant) * pr * infected_resistant -
       kel_virus * virus_resistant
 
     viral_load <- virus + virus_resistant

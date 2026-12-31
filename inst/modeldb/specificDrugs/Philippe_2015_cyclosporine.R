@@ -19,7 +19,7 @@ Philippe_2015_cyclosporine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("alpha_ie", "gamma2", "conc_trough_optimal_lower")
+  paper_specific_parameters <- c("conc_trough_optimal_upper", "conc_trough_optimal_lower")
 
   compartmentData <- list(
     depot = list(analyte = "cyclosporine", units = "mg", specimen = "administration site", verified = FALSE),
@@ -106,10 +106,10 @@ Philippe_2015_cyclosporine <- function() {
     # they carry %rse in Table II - so they are NOT wrapped in fixed();
     # only the IIV is omitted.
     haz_base <- 0.0027; label("Baseline hazard of response without treatment (1/day)")           # Table II: lambda0 = 0.0027 day-1 (rse 58%)
-    alpha_ie <- 0.028;  label("Elimination rate constant of effective concentration (1/day)")    # Table II: alpha = 0.028 day-1 (rse 107%); implied half-life ln(2)/alpha = 25 days
+    kel_effect <- 0.028;  label("Elimination rate constant of effective concentration (1/day)")    # Table II: alpha = 0.028 day-1 (rse 107%); implied half-life ln(2)/alpha = 25 days
     slope_ie <- 17.2;   label("Hazard slope on Ce (mL/ng)")                                      # Table II: slope = 17.2 mL/ng (rse 102%)
     conc_trough_optimal_lower  <- 87;     label("Lower bound of optimal CsA trough concentration range (ng/mL)")   # Table II: gamma1 = 87 ng/mL (rse 3%)
-    gamma2  <- 120;    label("Upper bound of optimal CsA trough concentration range (ng/mL)")   # Table II: gamma2 = 120 ng/mL (rse 3%)
+    conc_trough_optimal_upper  <- 120;    label("Upper bound of optimal CsA trough concentration range (ng/mL)")   # Table II: gamma2 = 120 ng/mL (rse 3%)
   })
   model({
     # Individual PK parameters (allometric scaling per Methods Eq. 4 with
@@ -147,7 +147,7 @@ Philippe_2015_cyclosporine <- function() {
     # H2 = 1 if Ctrough < gamma2, both 0 otherwise. We use the predicted
     # Cc as the Ctrough input (see vignette Assumptions and deviations).
     H1 <- (Cc_ngmL > conc_trough_optimal_lower)
-    H2 <- (Cc_ngmL < gamma2)
+    H2 <- (Cc_ngmL < conc_trough_optimal_upper)
 
     # Interface model (Eq. 5):
     #   dCe/dt = -alpha * Ce + sqrt((Ctrough - gamma1) * (gamma2 - Ctrough) * H1 * H2)
@@ -155,8 +155,8 @@ Philippe_2015_cyclosporine <- function() {
     # This model's TIME axis is in hours (consistent with the PK ka in
     # 1/h and Tlag in h); we therefore divide alpha and the sqrt
     # production term by 24 to express the equation per hour.
-    alphaIE_h    <- alpha_ie / 24
-    production_h <- sqrt((Cc_ngmL - conc_trough_optimal_lower) * (gamma2 - Cc_ngmL) * H1 * H2) / 24
+    alphaIE_h    <- kel_effect / 24
+    production_h <- sqrt((Cc_ngmL - conc_trough_optimal_lower) * (conc_trough_optimal_upper - Cc_ngmL) * H1 * H2) / 24
     d/dt(effect) <- -alphaIE_h * effect + production_h
     effect(0)    <- 0
 

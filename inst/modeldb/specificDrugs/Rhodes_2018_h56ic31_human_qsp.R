@@ -26,10 +26,11 @@ Rhodes_2018_h56ic31_human_qsp <- function() {
     "la_rec",
     "lb_rec",
     "lc_rec",
-    "lmu_tem",
     "lr_cm",
     "t_revacc",
-    "tem1_0"
+    "tem1_0",
+    "lk_cm1_tem2",
+    "lk_tem_cm"
   )
   units <- list(
     time = "day",
@@ -92,22 +93,22 @@ Rhodes_2018_h56ic31_human_qsp <- function() {
 
   ini({
     # Fixed literature / mechanistic parameters (Table 1 & Supplement p. 33 Monolix code)
-    lmu_tem <- fixed(log(0.2)); label("TEM cell terminal death rate, literature value from Hao 2014 (1/day)") # Table 1 (0.2 /day, NE, ref 53)
+    lkdeath_tem <- fixed(log(0.2)); label("TEM cell terminal death rate, literature value from Hao 2014 (1/day)") # Table 1 (0.2 /day, NE, ref 53)
     lr_cm <- fixed(log(1.8)); label("CM cell replication rate during revaccination burst, from Monolix code (1/day)") # Supplement p. 33 Monolix code (Rmem = 1.8 /day; Table 1 prints 0.4 from 10 h doubling time)
-    lbeta_cm <- fixed(log(10)); label("CM1 to TEM2 burst transition rate after replication (1/day)") # Table 1 (10 /day, NE) & Supplement p. 33 (BCM = 10)
+    lk_cm1_tem2 <- fixed(log(10)); label("CM1 to TEM2 burst transition rate after replication (1/day)") # Table 1 (10 /day, NE) & Supplement p. 33 (BCM = 10)
     t_revacc <- fixed(56); label("Revaccination time (day)") # Methods & Table S4: revaccination on day 56
     tem1_0 <- fixed(40); label("Initial baseline TEM1 count, median human ELISPOT (cells)") # Supplement p. 33 Monolix code comment (40 for humans, SFU/10^6 PBMC)
 
     # Estimated population typical parameters (Table 1, Analysis 1ii, Monolix SAEM)
-    lbeta_tem <- log(0.022); label("TEM to CM transition rate at 50 ug H56/H1 (1/day)") # Table 1 Analysis 1ii (0.022 /day, RSE 27%)
-    ltau_cm <- log(0.5); label("CM1 replication duration after revaccination (day)") # Table 1 Analysis 1ii (0.5 days, RSE 30%)
+    lk_tem_cm <- log(0.022); label("TEM to CM transition rate at 50 ug H56/H1 (1/day)") # Table 1 Analysis 1ii (0.022 /day, RSE 27%)
+    ltdelay_cm <- log(0.5); label("CM1 replication duration after revaccination (day)") # Table 1 Analysis 1ii (0.5 days, RSE 30%)
     la_rec <- log(58); label("TEM recruitment Gaussian amplitude, SFU per million PBMC per day (cells/day)") # Table 1 Analysis 1ii (a = 58, RSE 23%)
     lb_rec <- log(20.1); label("TEM recruitment Gaussian peak time after vaccination (day)") # Table 1 Analysis 1ii (b = 20.1 days, RSE 20%)
     lc_rec <- log(9.8); label("TEM recruitment Gaussian width parameter (day)") # Table 1 Analysis 1ii (c = 9.8 days, RSE 13%)
 
     # Inter-individual variability: lognormal SD held at 0.5 (variance = 0.5^2 = 0.25) on all 5 estimated parameters
-    etalbeta_tem ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
-    etaltau_cm   ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
+    etalk_tem_cm ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
+    etaltdelay_cm   ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
     etala_rec    ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
     etalb_rec    ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
     etalc_rec    ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
@@ -119,13 +120,13 @@ Rhodes_2018_h56ic31_human_qsp <- function() {
 
   model({
     # 1. Fixed biological rates
-    mu_tem  <- exp(lmu_tem)
+    kdeath_tem  <- exp(lkdeath_tem)
     r_cm    <- exp(lr_cm)
-    beta_cm <- exp(lbeta_cm)
+    k_cm1_tem2 <- exp(lk_cm1_tem2)
 
     # 2. Individual parameters
-    beta_tem <- exp(lbeta_tem + etalbeta_tem)
-    tau_cm   <- exp(ltau_cm + etaltau_cm)
+    k_tem_cm <- exp(lk_tem_cm + etalk_tem_cm)
+    tdelay_cm   <- exp(ltdelay_cm + etaltdelay_cm)
     a_rec    <- exp(la_rec + etala_rec)
     b_rec    <- exp(lb_rec + etalb_rec)
     c_rec    <- exp(lc_rec + etalc_rec)
@@ -135,19 +136,19 @@ Rhodes_2018_h56ic31_human_qsp <- function() {
     delta_revacc <- a_rec * exp(-((time - (t_revacc + b_rec))^2) / (2 * c_rec^2))
 
     r_cm_t <- 0
-    if (time >= t_revacc && time < (t_revacc + tau_cm)) {
+    if (time >= t_revacc && time < (t_revacc + tdelay_cm)) {
       r_cm_t <- r_cm
     }
     beta_cm_t <- 0
-    if (time >= (t_revacc + tau_cm)) {
-      beta_cm_t <- beta_cm
+    if (time >= (t_revacc + tdelay_cm)) {
+      beta_cm_t <- k_cm1_tem2
     }
 
     # 4. ODE system (Supplement Eqs 1-4 and Monolix code pp. 33-34)
-    d/dt(tem1) <- delta_prim - beta_tem * tem1 - mu_tem * tem1
-    d/dt(cm1)  <- beta_tem * tem1 + r_cm_t * cm1 - beta_cm_t * cm1
-    d/dt(tem2) <- delta_revacc - beta_tem * tem2 - mu_tem * tem2 + beta_cm_t * cm1
-    d/dt(cm2)  <- beta_tem * tem2
+    d/dt(tem1) <- delta_prim - k_tem_cm * tem1 - kdeath_tem * tem1
+    d/dt(cm1)  <- k_tem_cm * tem1 + r_cm_t * cm1 - beta_cm_t * cm1
+    d/dt(tem2) <- delta_revacc - k_tem_cm * tem2 - kdeath_tem * tem2 + beta_cm_t * cm1
+    d/dt(cm2)  <- k_tem_cm * tem2
 
     # 5. Initial conditions (cm1, tem2, cm2 default to 0)
     tem1(0) <- tem1_0

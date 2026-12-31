@@ -30,7 +30,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
   vignette <- "Esmaeili_2024_nirmatrelvir_covid19"
 
   paper_specific_compartments <- c("refractory", "eclipse")
-  paper_specific_parameters <- c("lprf", "ltarget0", "lvirus0", "lk_refractory_target", "lk_target_refractory")
+  paper_specific_parameters <- c("lprf", "lk_refractory_target", "lk_target_refractory")
 
   units <- list(
     time = "day",
@@ -150,7 +150,7 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     # ---- Viral dynamics (Table S5) ----
     # log10-scale parameters of the source carried on the natural-log scale:
     # ln(x) = log10(x) * log(10); ln-scale SDs are log10-scale SDs * log(10).
-    lbeta <- log(10^-7.28)
+    lkinfect <- log(10^-7.28)
     label("Viral infectivity beta (mL/copies/day)") # Table S5 'log10 beta' = -7.28
     lp <- log(10^2.72)
     label("Virion production rate per productively infected cell pi (copies/mL/cell/day)") # Table S5 'log10 pi' = 2.72
@@ -158,11 +158,11 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     label("Reversion rate of refractory to susceptible cells rho (1/day)") # Table S5 'log10 rho' = -1.57
     lk_target_refractory <- log(10^-5.01)
     label("Conversion rate of susceptible to refractory cells phi (1/cell/day)") # Table S5 'log10 phi' = -5.01
-    ldelta <- log(1.49)
+    lkdeath_infected <- log(1.49)
     label("Infected-cell clearance rate delta (1/day)") # Table S5 'delta' = 1.49
     lm_adapt <- log(20.9)
     label("Acquired-immunity increase in infected-cell clearance m (1/day)") # Table S5 'm' = 20.9
-    ltau_adapt <- log(10.8)
+    ltdelay_adapt <- log(10.8)
     label("Onset of acquired immunity relative to detection, NBA reference tau (day)") # Table S5 'tau' = 10.8
     logitt_detection <- log(2.13 / (20 - 2.13))
     label("Delay from infection to detection, NBA reference tzero, logit of tzero on (0, 20) days (unitless)") # Table S5 't0' = 2.13, 'logit[0,20]'
@@ -206,12 +206,12 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     label("In vivo potency reduction factor prf = IC50 in vivo / IC50 in vitro (unitless)") # Table S5 'Potency reduction factor for PLATCOV treatment arm' = 40.3
 
     # ---- IIV (Table S5 SDs; log10-scale SDs x log(10), squared) ----
-    etalbeta ~ 0.0169849 # Table S5 log10 beta SD 5.66e-2
+    etalkinfect ~ 0.0169849 # Table S5 log10 beta SD 5.66e-2
     etalp ~ 0.512805 # Table S5 log10 pi SD 0.311
     etalk_refractory_target ~ 4.60536 # Table S5 log10 rho SD 0.932
     etalk_target_refractory ~ 7.38236 # Table S5 log10 phi SD 1.18
-    etaldelta ~ 0.309136 # Table S5 delta SD 0.556
-    etaltau_adapt ~ 0.223729 # Table S5 tau SD 0.473
+    etalkdeath_infected ~ 0.309136 # Table S5 delta SD 0.556
+    etaltdelay_adapt ~ 0.223729 # Table S5 tau SD 0.473
     etalm_adapt ~ 0.300304 # Table S5 m SD 0.548
     etalogitt_detection ~ 0.207936 # Table S5 t0 SD 0.456 (logit scale)
     etalprf ~ 0.682276 # Table S5 prf SD 0.826
@@ -223,20 +223,20 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
 
   model({
     # 1. Individual viral-dynamic parameters
-    beta <- exp(lbeta + etalbeta)
+    kinfect <- exp(lkinfect + etalkinfect)
     p <- exp(lp + etalp)
     k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
     k_target_refractory <- exp(lk_target_refractory + etalk_target_refractory)
-    delta <- exp(ldelta + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     m_adapt <- exp(lm_adapt + etalm_adapt)
-    tau_adapt <- exp(ltau_adapt + cov_platcov_tau * STUDY_PLATCOV + cov_unvacc_tau * (1 - SARS_VACCINE_GE2DOSES) + etaltau_adapt)
+    tdelay_adapt <- exp(ltdelay_adapt + cov_platcov_tau * STUDY_PLATCOV + cov_unvacc_tau * (1 - SARS_VACCINE_GE2DOSES) + etaltdelay_adapt)
     logittzero_i <- logitt_detection + cov_platcov_t_detection * STUDY_PLATCOV + etalogitt_detection
     t_detection <- 20 / (1 + exp(-logittzero_i))
     kel_virus <- exp(lkel_virus)
     ktr_eclipse <- exp(lktr_eclipse)
 
     # Acquired cytolytic response m(t): on from tzero + tau days since infection
-    t_adapt <- t_detection + tau_adapt
+    t_adapt <- t_detection + tdelay_adapt
     madapt_t <- 0
     if (t >= t_adapt) madapt_t <- m_adapt
 
@@ -260,10 +260,10 @@ Esmaeili_2024_nirmatrelvir_covid19_platcov <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot + k21 * peripheral1 - (kel + k12) * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(target) <- -beta * target * virus_pos - k_target_refractory * infected * target + k_refractory_target * refractory
+    d/dt(target) <- -kinfect * target * virus_pos - k_target_refractory * infected * target + k_refractory_target * refractory
     d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
-    d/dt(eclipse) <- beta * target * virus_pos - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected - madapt_t * infected
+    d/dt(eclipse) <- kinfect * target * virus_pos - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected - madapt_t * infected
     d/dt(virus) <- (1 - eps) * p * infected - kel_virus * virus
 
     target(0) <- exp(ltarget0)

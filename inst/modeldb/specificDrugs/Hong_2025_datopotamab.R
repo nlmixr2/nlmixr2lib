@@ -152,7 +152,7 @@ Hong_2025_datopotamab <- function() {
     lcl_dxd   <- log(2.66 * 24);  label("DXd linear clearance at reference covariates (L/day)")  # Hong 2025 Table 2, Eq. 14: 2.66 L/h * 24 h/day = 63.84 L/day
     lvc_dxd   <- log(25.1);       label("DXd central volume at reference (L)")                    # Hong 2025 Table 2, Eq. 15
     lfactor1  <- log(0.696);      label("DAR scaling factor for cycle 2 and later (unitless)")  # Hong 2025 Table 2, Eq. 13
-    lbeta     <- log(0.259);      label("Within-cycle DAR exponential decay rate constant (1/day)") # Hong 2025 Table 2, Eq. 13
+    lkdecay_dar     <- log(0.259);      label("Within-cycle DAR exponential decay rate constant (1/day)") # Hong 2025 Table 2, Eq. 13
 
     # ----- Covariate effects on Dato-DXd parameters (Hong 2025 Table 1 / Eq. 8-12).
     # Continuous covariates enter as power models (CovEff = (Cov / Cov_ref)^theta;
@@ -239,7 +239,7 @@ Hong_2025_datopotamab <- function() {
       (1 + cov_sexf_vc_dxd * SEXF)
 
     factor1 <- exp(lfactor1)
-    beta    <- exp(lbeta)
+    kdecay_dar    <- exp(lkdecay_dar)
 
     # ----- Dato-DXd plasma concentration (mg/L = ug/mL) and instantaneous
     # elimination rates. The Michaelis-Menten elimination rate has units of
@@ -256,7 +256,7 @@ Hong_2025_datopotamab <- function() {
     # cycle exponential decay e^(-beta * tad) is the same in every cycle.
     factor_dar <- factor1
     if (CYCLE < 2) factor_dar <- 1.0
-    dar <- 4.0 * (0.25 + 0.75 * exp(-beta * tad())) * factor_dar
+    dar <- 4.0 * (0.25 + 0.75 * exp(-kdecay_dar * tad())) * factor_dar
 
     # ----- DXd formation rate (mg/day): the total Dato-DXd elimination rate
     # is converted to a DXd mass rate using the per-antibody DAR (mol DXd /

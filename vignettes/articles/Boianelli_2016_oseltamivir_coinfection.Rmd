@@ -65,15 +65,15 @@ and is taken from the upstream Smith et al. 2013 Table 1.
 | `kel_oselcarb` (OC elimination) | 0.136 /h | Table 1 |
 | `EC50S` (sensitive strain) | 0.5 / 10 / 35 uM | Section 2.1 |
 | `EC50R` / `EC50S` ratio | 400 (200 explored) | Section 2.2 (Gubareva 2001) |
-| `beta` (infectivity) | 2.8e-6 | Table 1 |
+| `kinfect` (infectivity) | 2.8e-6 | Table 1 |
 | `k_eclipse_infected` (eclipse transition) | 4.0 /day | Table 1 |
-| `delta` (infected-cell clearance) | 0.89 /day | Table 1 |
+| `kdeath_infected` (infected-cell clearance) | 0.89 /day | Table 1 |
 | `p` (viral replication) | 25.1 /day | Table 1 |
 | `c` (viral clearance) | 28.4 /day | Table 1 |
 | `kkill_infected_bacteria` (bacterial toxicity) | 5.2e-10 | Table 1 |
 | `f_virus_resistant` (resistance appearance) | 2e-6 | Table 1 (Hayden 2001) |
 | `slope_virus_popmax` (carrying-capacity increase) | 1.2e-8 | Table 1 |
-| `psi` (phagocytosis decrease) | 0.87 | Table 1 |
+| `imax_virus_phagocytosis` (phagocytosis decrease) | 0.87 | Table 1 |
 | `a` (bacterial feedback) | 1.2e-3 | Table 1 |
 | `m` (bacterial growth) | 27 /day | Table 1 |
 | `KB` (Sp carrying capacity) | 2.3e8 | Table 1 |
@@ -240,12 +240,12 @@ subjects per arm for the 75 mg twice-daily curative regimen.
 # regardless).
 set.seed(20160601)
 
-sampled <- c("lka", "lkf", "lkel_oselcarb", "lbeta", "lk_eclipse_infected", "ldelta", "lp", "lkel_virus", "lkkill_infected_bacteria",
-             "lf_virus_resistant", "lslope_virus_popmax", "lpsi", "lfeedback_bacteria_virus", "lm", "lpopmax", "lic50_virus_phagocytosis", "lgammaM",
+sampled <- c("lka", "lkf", "lkel_oselcarb", "lkinfect", "lk_eclipse_infected", "lkdeath_infected", "lp", "lkel_virus", "lkkill_infected_bacteria",
+             "lf_virus_resistant", "lslope_virus_popmax", "limax_virus_phagocytosis", "lfeedback_bacteria_virus", "lm", "lpopmax", "lic50_virus_phagocytosis", "lgammaM",
              "n_phago", "z_feedback")
-med <- c(lka = 1.01 * 24, lkf = 0.684 * 24, lkel_oselcarb = 0.136 * 24, lbeta = 2.8e-6,
-         lk_eclipse_infected = 4.0, ldelta = 0.89, lp = 25.1, lkel_virus = 28.4, lkkill_infected_bacteria = 5.2e-10,
-         lf_virus_resistant = 2e-6, lslope_virus_popmax = 1.2e-8, lpsi = 0.87, lfeedback_bacteria_virus = 1.2e-3, lm = 27,
+med <- c(lka = 1.01 * 24, lkf = 0.684 * 24, lkel_oselcarb = 0.136 * 24, lkinfect = 2.8e-6,
+         lk_eclipse_infected = 4.0, lkdeath_infected = 0.89, lp = 25.1, lkel_virus = 28.4, lkkill_infected_bacteria = 5.2e-10,
+         lf_virus_resistant = 2e-6, lslope_virus_popmax = 1.2e-8, limax_virus_phagocytosis = 0.87, lfeedback_bacteria_virus = 1.2e-3, lm = 27,
          lpopmax = 2.3e8, lic50_virus_phagocytosis = 1.8e3, lgammaM = 1.35e-4, n_phago = 5.0,
          z_feedback = 0.5)
 

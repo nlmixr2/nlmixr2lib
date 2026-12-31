@@ -101,24 +101,18 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     "a_mn",
     "a_tn",
     "a_dn",
-    "alpha_mnm",
-    "alpha_tnth",
-    "alpha_tntr",
-    "alpha_tntc",
-    "alpha_dnd",
-    "alpha_nc_bar",
+    "ratio_m_mn",
+    "ratio_th_tn",
+    "ratio_tr_tn",
+    "ratio_tc_tn",
+    "ratio_d_dn",
+    "sf_necrotic_natural_bar",
     "f_vuln",
     "cell_cycle_h",
-    "beta_mtx_i",
-    "beta_dox_i",
-    "beta_cddp_i",
-    "beta_mtx_c",
-    "beta_dox_c",
-    "beta_cddp_c",
     "k_cancer",
     "k_immune",
     "del_c_tc_cddp",
-    "alpha_nca",
+    "f_necrotic_chemo",
     "del_mtx",
     "del_dox",
     "del_cddp",
@@ -133,8 +127,8 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     "cancer_ss",
     "necrotic_ss",
     "ifng_ss",
-    "mu1_ss",
-    "mu2_ss",
+    "ss_cytokine_suppressive",
+    "ss_cytokine_il6_il17",
     "hmgb1_ss"
   )
 
@@ -308,12 +302,12 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     a_tn <- fixed(1.791749493); label("Non-dimensional influx rate of naive T cells, A_bar_TN (1/day)") # qspmodel.py par[46], Cluster 2
     a_dn <- fixed(2.395794055); label("Non-dimensional influx rate of naive dendritic cells, A_bar_DN (1/day)") # qspmodel.py par[47], Cluster 2
     c0_bar <- fixed(          2); label("Non-dimensional cancer carrying capacity, C0 / C_inf (unitless)") # qspmodel.py par[48] = 2
-    alpha_mnm <- fixed(0.5672116437); label("Steady-state ratio M_inf / M_N_inf (unitless)") # qspmodel.py par[49], Cluster 2
-    alpha_tnth <- fixed(0.1884803066); label("Steady-state ratio T_h_inf / T_N_inf (unitless)") # qspmodel.py par[50], Cluster 2
-    alpha_tntr <- fixed(0.08286428245); label("Steady-state ratio T_r_inf / T_N_inf (unitless)") # qspmodel.py par[51], Cluster 2
-    alpha_tntc <- fixed(0.03014424792); label("Steady-state ratio T_c_inf / T_N_inf (unitless)") # qspmodel.py par[52], Cluster 2
-    alpha_dnd <- fixed(0.7992201702); label("Steady-state ratio D_inf / D_N_inf (unitless)") # qspmodel.py par[53], Cluster 2
-    alpha_nc_bar <- fixed(28.25471633); label("Non-dimensional necrotic conversion ratio for drug-free death, 0.75 * C_inf / N_inf (unitless)") # qspmodel.py par[54], Cluster 2
+    ratio_m_mn <- fixed(0.5672116437); label("Steady-state ratio M_inf / M_N_inf (unitless)") # qspmodel.py par[49], Cluster 2
+    ratio_th_tn <- fixed(0.1884803066); label("Steady-state ratio T_h_inf / T_N_inf (unitless)") # qspmodel.py par[50], Cluster 2
+    ratio_tr_tn <- fixed(0.08286428245); label("Steady-state ratio T_r_inf / T_N_inf (unitless)") # qspmodel.py par[51], Cluster 2
+    ratio_tc_tn <- fixed(0.03014424792); label("Steady-state ratio T_c_inf / T_N_inf (unitless)") # qspmodel.py par[52], Cluster 2
+    ratio_d_dn <- fixed(0.7992201702); label("Steady-state ratio D_inf / D_N_inf (unitless)") # qspmodel.py par[53], Cluster 2
+    sf_necrotic_natural_bar <- fixed(28.25471633); label("Non-dimensional necrotic conversion ratio for drug-free death, 0.75 * C_inf / N_inf (unitless)") # qspmodel.py par[54], Cluster 2
 
     # ==========================================================================
     # Chemotherapy parameters (Table 2; Section 2.2.2; Section 2.3; chemo_qspmodel.py)
@@ -321,16 +315,16 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     v_body <- fixed(59.7); label("Reference adult male body volume for mg-to-mg/L conversion (L)") # Section 2.2.2, Eq. (30)
     f_vuln <- fixed(0.5); label("Initial fraction of cells in MTX-vulnerable cell-cycle phase, f (fraction)") # Table 2: f = 0.5
     cell_cycle_h <- fixed(16); label("Cell cycle duration used in published MTX phase factor, a (h)") # chemo_qspmodel.py / notebooks: a = 16 (Table 2 prints 0.6667 day)
-    beta_mtx_i <- fixed(2.4780); label("Methotrexate efficacy coefficient on immune cells, beta_1 (L/mg)") # Table 2 & Eq. (31): beta_1 = 2.4780 L/mg
-    beta_dox_i <- fixed(1.8328); label("Doxorubicin efficacy coefficient on immune cells, beta_2 (L/mg)") # Table 2 & Eq. (32): beta_2 = 1.8328 L/mg
-    beta_cddp_i <- fixed(0.1467); label("Cisplatin efficacy coefficient on immune cells, beta_3 (L/mg)") # Table 2 & Eq. (33): beta_3 = 0.1467 L/mg
-    beta_mtx_c <- fixed(2.4780); label("Methotrexate efficacy coefficient on cancer cells, beta_1C (L/mg)") # Table 2 & chemo_resistant_dynamics.ipynb: 2.4780 L/mg
-    beta_dox_c <- fixed(1.8328); label("Doxorubicin efficacy coefficient on cancer cells, beta_2C; 0.2845 if DOX-resistant (L/mg)") # Table 2 (sensitive 1.8328); chemo_resistant_dynamics.ipynb (DOX-R 0.2845)
-    beta_cddp_c <- fixed(0.1467); label("Cisplatin efficacy coefficient on cancer cells, beta_3C; 0.0133 if CDDP-resistant (L/mg)") # Table 2 (sensitive 0.1467); chemo_resistant_dynamics.ipynb (CDDP-R 0.0133)
+    slope_effect_mtx_immune <- fixed(2.4780); label("Methotrexate efficacy coefficient on immune cells, beta_1 (L/mg)") # Table 2 & Eq. (31): beta_1 = 2.4780 L/mg
+    slope_effect_dox_immune <- fixed(1.8328); label("Doxorubicin efficacy coefficient on immune cells, beta_2 (L/mg)") # Table 2 & Eq. (32): beta_2 = 1.8328 L/mg
+    slope_effect_cddp_immune <- fixed(0.1467); label("Cisplatin efficacy coefficient on immune cells, beta_3 (L/mg)") # Table 2 & Eq. (33): beta_3 = 0.1467 L/mg
+    slope_effect_mtx_cancer <- fixed(2.4780); label("Methotrexate efficacy coefficient on cancer cells, beta_1C (L/mg)") # Table 2 & chemo_resistant_dynamics.ipynb: 2.4780 L/mg
+    slope_effect_dox_cancer <- fixed(1.8328); label("Doxorubicin efficacy coefficient on cancer cells, beta_2C; 0.2845 if DOX-resistant (L/mg)") # Table 2 (sensitive 1.8328); chemo_resistant_dynamics.ipynb (DOX-R 0.2845)
+    slope_effect_cddp_cancer <- fixed(0.1467); label("Cisplatin efficacy coefficient on cancer cells, beta_3C; 0.0133 if CDDP-resistant (L/mg)") # Table 2 (sensitive 0.1467); chemo_resistant_dynamics.ipynb (CDDP-R 0.0133)
     k_cancer <- fixed(0.9); label("Chemotherapy-induced cancer cell death rate, K_C (1/day)") # Table 2: K_C = 0.9 /day
     k_immune <- fixed(0.6); label("Chemotherapy-induced immune cell death rate, K_MN..K_D (1/day)") # Table 2: K_MN..K_D = 0.6 /day
     del_c_tc_cddp <- fixed(1); label("Cisplatin enhancement factor for cytotoxic cancer killing, delta_CTcA3; assumed (unitless)") # Table 2 & Section 2.3: delta_CTcA3 = 1 (assumed)
-    alpha_nca <- fixed(0.8); label("Fraction of chemo-killed cancer cells becoming necrotic, alpha_NCA; assumed (fraction)") # Table 2 & Section 2.3: alpha_NCA = 0.8 (assumed)
+    f_necrotic_chemo <- fixed(0.8); label("Fraction of chemo-killed cancer cells becoming necrotic, alpha_NCA; assumed (fraction)") # Table 2 & Section 2.3: alpha_NCA = 0.8 (assumed)
     del_mtx <- fixed(1.4466); label("Methotrexate elimination rate constant, delta_A1 (1/day)") # Table 2 & Eq. (34): half-life 11.5 h -> 1.4466 /day
     del_dox <- fixed(8.3178); label("Doxorubicin elimination rate constant, delta_A2 (1/day)") # Table 2 & Eq. (34): half-life 2 h -> 8.3178 /day
     del_cddp <- fixed(39.9253); label("Cisplatin elimination rate constant, delta_A3 (1/day)") # Table 2 & Eq. (34): half-life 25 min -> 39.9253 /day
@@ -350,8 +344,8 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     cancer_ss <- fixed(1.603843356e+10); label("Steady-state cancer cell count, C_inf (cells)") # TARGET_steady_states.csv, Cluster 2
     necrotic_ss <- fixed(425728045.9); label("Steady-state necrotic cell count, N_inf (cells)") # TARGET_steady_states.csv, Cluster 2
     ifng_ss <- fixed(0.04851891117); label("Steady-state IFN-gamma level, I_gamma_inf (unitless)") # TARGET_steady_states.csv, Cluster 2
-    mu1_ss <- fixed( 20.7135306); label("Steady-state cytokine group mu1 level, mu1_inf (unitless)") # TARGET_steady_states.csv, Cluster 2
-    mu2_ss <- fixed(1.610956158); label("Steady-state cytokine group mu2 level, mu2_inf (unitless)") # TARGET_steady_states.csv, Cluster 2
+    ss_cytokine_suppressive <- fixed( 20.7135306); label("Steady-state cytokine group mu1 level, mu1_inf (unitless)") # TARGET_steady_states.csv, Cluster 2
+    ss_cytokine_il6_il17 <- fixed(1.610956158); label("Steady-state cytokine group mu2 level, mu2_inf (unitless)") # TARGET_steady_states.csv, Cluster 2
     hmgb1_ss <- fixed(4.948465303); label("Steady-state HMGB1 level, H_inf (unitless)") # TARGET_steady_states.csv, Cluster 2
   })
   model({
@@ -361,7 +355,7 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     Cc_cddp <- cddp / v_body
 
     # Non-dimensional chemo-induced necrotic conversion ratio (Appendix A)
-    alpha_nca_bar <- alpha_nca * cancer_ss / necrotic_ss
+    alpha_nca_bar <- f_necrotic_chemo * cancer_ss / necrotic_ss
 
     # Methotrexate cell-cycle phase factor following authors' chemo_qspmodel.py:
     # tau = min(t, f * a), mtx_phase = f + 1/a - tau/a with a = 16 (see vignette Errata)
@@ -369,12 +363,12 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     mtx_phase <- f_vuln + 1 / cell_cycle_h - tau_mtx / cell_cycle_h
 
     # Exponential saturation drug effects on immune cells and cancer cells
-    eff_mtx_i <- (1 - exp(-beta_mtx_i * Cc_mtx)) * mtx_phase
-    eff_dox_i <- 1 - exp(-beta_dox_i * Cc_dox)
-    eff_cddp_i <- 1 - exp(-beta_cddp_i * Cc_cddp)
-    eff_mtx_c <- (1 - exp(-beta_mtx_c * Cc_mtx)) * mtx_phase
-    eff_dox_c <- 1 - exp(-beta_dox_c * Cc_dox)
-    eff_cddp_c <- 1 - exp(-beta_cddp_c * Cc_cddp)
+    eff_mtx_i <- (1 - exp(-slope_effect_mtx_immune * Cc_mtx)) * mtx_phase
+    eff_dox_i <- 1 - exp(-slope_effect_dox_immune * Cc_dox)
+    eff_cddp_i <- 1 - exp(-slope_effect_cddp_immune * Cc_cddp)
+    eff_mtx_c <- (1 - exp(-slope_effect_mtx_cancer * Cc_mtx)) * mtx_phase
+    eff_dox_c <- 1 - exp(-slope_effect_dox_cancer * Cc_dox)
+    eff_cddp_c <- 1 - exp(-slope_effect_cddp_cancer * Cc_cddp)
 
     kill_immune <- k_immune * (eff_mtx_i + eff_dox_i + eff_cddp_i)
     kill_cancer <- k_cancer * (eff_mtx_c + eff_dox_c + eff_cddp_c)
@@ -385,14 +379,14 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     # Non-dimensional ODEs for immune cells, cancer cells, necrotic cells, cytokines
     # (Appendix A Eqs. A18-A27 and chemo_qspmodel.py)
     d/dt(mn_bar) <- a_mn - del_mn * mn_bar -
-      alpha_mnm * mn_bar * (lam_m_ig * ifng_bar + lam_m_mu1 * mu1_bar) -
+      ratio_m_mn * mn_bar * (lam_m_ig * ifng_bar + lam_m_mu1 * mu1_bar) -
       kill_immune * mn_bar
     d/dt(m_bar) <- mn_bar * (lam_m_ig * ifng_bar + lam_m_mu1 * mu1_bar) -
       del_m * m_bar - kill_immune * m_bar
     d/dt(tn_bar) <- a_tn - del_tn * tn_bar -
-      alpha_tnth * tn_bar * (lam_th_m * m_bar + lam_th_d * d_bar) -
-      alpha_tntc * tn_bar * (lam_tc_m * m_bar + lam_tc_th * th_bar + lam_tc_d * d_bar) -
-      alpha_tntr * lam_tr_mu1 * tn_bar * mu1_bar -
+      ratio_th_tn * tn_bar * (lam_th_m * m_bar + lam_th_d * d_bar) -
+      ratio_tc_tn * tn_bar * (lam_tc_m * m_bar + lam_tc_th * th_bar + lam_tc_d * d_bar) -
+      ratio_tr_tn * lam_tr_mu1 * tn_bar * mu1_bar -
       kill_immune * tn_bar
     d/dt(th_bar) <- tn_bar * (lam_th_m * m_bar + lam_th_d * d_bar) -
       th_bar * (del_th + del_th_tr * tr_bar + del_th_mu1 * mu1_bar) -
@@ -403,14 +397,14 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
       tc_bar * (del_tc + del_tc_tr * tr_bar + del_tc_mu1 * mu1_bar) -
       kill_immune * tc_bar
     d/dt(dn_bar) <- a_dn - del_dn * dn_bar -
-      alpha_dnd * dn_bar * (lam_d_c * cancer_bar + lam_d_h * hmgb1_bar) -
+      ratio_d_dn * dn_bar * (lam_d_c * cancer_bar + lam_d_h * hmgb1_bar) -
       kill_immune * dn_bar
     d/dt(d_bar) <- dn_bar * (lam_d_c * cancer_bar + lam_d_h * hmgb1_bar) -
       d_bar * (del_d + del_d_c * cancer_bar) - kill_immune * d_bar
     d/dt(cancer_bar) <- cancer_bar * (1 - cancer_bar / c0_bar) *
       (2 * lam_c_half + lam_c_mu1 * mu1_bar + lam_c_mu2 * mu2_bar) -
       nat_cancer_kill * cancer_bar - kill_cancer * cancer_bar
-    d/dt(necrotic_bar) <- alpha_nc_bar * nat_cancer_kill * cancer_bar +
+    d/dt(necrotic_bar) <- sf_necrotic_natural_bar * nat_cancer_kill * cancer_bar +
       alpha_nca_bar * kill_cancer * cancer_bar - del_n * necrotic_bar
     d/dt(ifng_bar) <- lam_ig_th * th_bar + lam_ig_tc * tc_bar - del_ig * ifng_bar
     d/dt(mu1_bar) <- lam_mu1_th * th_bar + lam_mu1_m * m_bar +
@@ -456,8 +450,8 @@ Le_2021_methotrexate_doxorubicin_cisplatin_cluster2_qsp <- function() {
     cancer_cells <- cancer_bar * cancer_ss
     necrotic_cells <- necrotic_bar * necrotic_ss
     ifng_conc <- ifng_bar * ifng_ss
-    mu1_conc <- mu1_bar * mu1_ss
-    mu2_conc <- mu2_bar * mu2_ss
+    mu1_conc <- mu1_bar * ss_cytokine_suppressive
+    mu2_conc <- mu2_bar * ss_cytokine_il6_il17
     hmgb1_conc <- hmgb1_bar * hmgb1_ss
     cells_total <- mn_cells + m_cells + tn_cells + th_cells + tr_cells +
       tc_cells + dn_cells + d_cells + cancer_cells + necrotic_cells

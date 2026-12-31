@@ -61,9 +61,9 @@ Chen_2019_cinacalcet <- function() {
   paper_specific_parameters <- c(
     "f_ionized_ca",
     "lratio_patient",
-    "lambda_ro_patient",
+    "pow_ro_patient",
     "lratio_hv",
-    "lambda_ro_hv",
+    "pow_ro_hv",
     "lpow_pth_patient",
     "lpow_pth_hv"
   )
@@ -89,7 +89,7 @@ Chen_2019_cinacalcet <- function() {
     lratio_patient <- log(0.072); label("Allosteric ratio alpha/Ki, patients; multiplies Cc in ng/mL (mL/ng)") # Table 4 'RatioPatient' = 0.072 (printed 'L mM-1'; see vignette for the concentration unit)
     lkout_ca_patient <- log(0.03); label("First-order Ca elimination rate Kout,Ca, patients (1/h)") # Table 4 'Kout,Ca Patient' = 0.03 (printed 'L h-1'); t1/2 23.1 h (Results)
     lpow_pth_patient <- log(0.07); label("Power on PTH change for Ca production (gamma), patients (unitless)") # Table 4 'Power on PTHPatient' = 0.07; Table 2 Eq. 3
-    lambda_ro_patient <- -3.30; label("Power on receptor-occupancy change for PTH (lambda), patients (unitless)") # Table 4 'Power on ROPatient' = -3.30; Table 2 Eq. 2
+    pow_ro_patient <- -3.30; label("Power on receptor-occupancy change for PTH (lambda), patients (unitless)") # Table 4 'Power on ROPatient' = -3.30; Table 2 Eq. 2
 
     # PD parameters, healthy-volunteer stratum -- Chen 2019 Table 4
     lrbase_pth_hv <- log(2.38); label("Baseline iPTH, healthy volunteers PTH0 (pmol/L)") # Table 4 'PTH0 HV' = 2.38 pM
@@ -97,7 +97,7 @@ Chen_2019_cinacalcet <- function() {
     lratio_hv <- log(0.02); label("Allosteric ratio alpha/Ki, healthy volunteers (mL/ng)") # Table 4 'RatioHV' = 0.02
     lkout_ca_hv <- log(0.01); label("First-order Ca elimination rate Kout,Ca, healthy volunteers (1/h)") # Table 4 'Kout,Ca HV' = 0.01
     lpow_pth_hv <- log(1.80); label("Power on PTH change for Ca production (gamma), healthy volunteers (unitless)") # Table 4 'Power on PTHHV' = 1.80
-    lambda_ro_hv <- -10.03; label("Power on receptor-occupancy change for PTH (lambda), healthy volunteers (unitless)") # Table 4 'Power on ROHV' = -10.03
+    pow_ro_hv <- -10.03; label("Power on receptor-occupancy change for PTH (lambda), healthy volunteers (unitless)") # Table 4 'Power on ROHV' = -10.03
 
     # IIV -- variances omega^2 = log(1 + CV^2) from the %CV in Tables 3 and 4
     etalka ~ 0.71315 # Table 3 'omega Ka' = 102% CV
@@ -151,7 +151,7 @@ Chen_2019_cinacalcet <- function() {
     pow_pth <- exp(
       lpow_pth_patient * (1 - hv) + lpow_pth_hv * hv + etalpow_pth
     )
-    lambda_ro <- (lambda_ro_patient * (1 - hv) + lambda_ro_hv * hv) *
+    lambda_ro <- (pow_ro_patient * (1 - hv) + pow_ro_hv * hv) *
       exp(etalambda_ro)
 
     # Table 2 Eq. 6: Kin,Ca = Ca0 * Kout,Ca

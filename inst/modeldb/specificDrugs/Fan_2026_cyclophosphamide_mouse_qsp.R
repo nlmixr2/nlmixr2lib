@@ -49,7 +49,6 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     "treg_lung"
   )
   paper_specific_parameters <- c(
-    "lv_brain_ecf",
     "lk_blood_spleen",
     "lk_spleen_blood",
     "lk_blood_lnode",
@@ -66,10 +65,8 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     "lh50_tc",
     "lh50_th",
     "lh50_treg",
-    "llambda_b",
-    "llambda_r",
-    "llambda0_tc",
-    "llambda0_treg",
+    "lt50_thymus",
+    "lshape_thymus",
     "cap_spleen_tc",
     "cap_spleen_th",
     "cap_spleen_treg",
@@ -264,10 +261,10 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     lh50_treg <- log(4289.14); label("Regulatory T-cell amount at half-maximal proliferation hreg (cells)") # Table 1: hreg = 4.3e3 (RSE 24.6%); full precision 0.428914e4 from the authors' notebook
 
     # ---- Thymic output lambda_i(t) (Eq. 10)
-    llambda_b <- log(28.7); label("Time after transplant at which thymic output reaches half of lambda0 (day)") # Table 1: lambda_b = 28.7 (RSE 4.64%)
-    llambda_r <- fixed(log(20)); label("Steepness of the thymic-output rise lambda_r (unitless)") # Table 1: lambda_r = 20 (calibrated)
-    llambda0_tc <- log(4.65186605e9); label("Zero-order thymic output of cytotoxic and helper T cells lambda0 (cells/day)") # Table 1: lambda0,c = 4.65e9 (RSE 6.84%), lambda0,h assumed equal; full precision from the authors' notebook
-    llambda0_treg <- log(6.865977e7); label("Zero-order thymic output of regulatory T cells lambda0,reg (cells/day)") # Table 1: lambda0,reg = 6.87e7 (RSE 9.68%); full precision from the authors' notebook
+    lt50_thymus <- log(28.7); label("Time after transplant at which thymic output reaches half of lambda0 (day)") # Table 1: lambda_b = 28.7 (RSE 4.64%)
+    lshape_thymus <- fixed(log(20)); label("Steepness of the thymic-output rise lambda_r (unitless)") # Table 1: lambda_r = 20 (calibrated)
+    lkprod_thymus_tc <- log(4.65186605e9); label("Zero-order thymic output of cytotoxic and helper T cells lambda0 (cells/day)") # Table 1: lambda0,c = 4.65e9 (RSE 6.84%), lambda0,h assumed equal; full precision from the authors' notebook
+    lkprod_thymus_treg <- log(6.865977e7); label("Zero-order thymic output of regulatory T cells lambda0,reg (cells/day)") # Table 1: lambda0,reg = 6.87e7 (RSE 9.68%); full precision from the authors' notebook
 
     # ---- Homing capacities (Eq. 11): amount giving 50% inhibition of entry.
     # 'Maximum of observations' in Table 1; full precision from the notebook.
@@ -383,17 +380,17 @@ Fan_2026_cyclophosphamide_mouse_qsp <- function() {
     h50_tc <- exp(lh50_tc)
     h50_th <- exp(lh50_th)
     h50_treg <- exp(lh50_treg)
-    lambda_b <- exp(llambda_b)
-    lambda_r <- exp(llambda_r)
-    lambda0_tc <- exp(llambda0_tc)
-    lambda0_th <- lambda0_tc
-    lambda0_treg <- exp(llambda0_treg)
+    t50_thymus <- exp(lt50_thymus)
+    shape_thymus <- exp(lshape_thymus)
+    kprod_thymus_tc <- exp(lkprod_thymus_tc)
+    lambda0_th <- kprod_thymus_tc
+    kprod_thymus_treg <- exp(lkprod_thymus_treg)
 
     # Thymic output (Eq. 10); t is days since transplant
-    thymus <- (1 - exp(-2 * t / lambda_b)) / (1 + exp(lambda_r * (1 - t / lambda_b)))
-    lambda_tc <- lambda0_tc * thymus
+    thymus <- (1 - exp(-2 * t / t50_thymus)) / (1 + exp(shape_thymus * (1 - t / t50_thymus)))
+    lambda_tc <- kprod_thymus_tc * thymus
     lambda_th <- lambda0_th * thymus
-    lambda_treg <- lambda0_treg * thymus
+    lambda_treg <- kprod_thymus_treg * thymus
 
     # Saturable homing into spleen, lymph node and liver (Eq. 11); the spleen
     # and lymph-node amounts include both residence sub-compartments.

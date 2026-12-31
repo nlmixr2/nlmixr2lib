@@ -79,7 +79,7 @@ comment. The table below collects all provenance entries together.
 | `u_mut` (`u`) | `3e-6` | `1e-6` | unitless (prob/division) | Methods p. 17; Supplementary file 1; `multistep.evolution.R` |
 | `mic` (`MIC`) | `1` | `1` | unitless (`xMIC`) | Methods p. 15; `multistep.evolution.R` (`MIC = 1`) |
 | `hill` (`kappa`) | `1.5` | `5` | unitless | Methods p. 17; Supplementary file 1; `multistep.evolution.R` |
-| `psi_min` | `-5` | `-50` | `1/h` | Methods p. 17; Supplementary file 1; `multistep.evolution.R` (`phimin`) |
+| `psimin` | `-5` | `-50` | `1/h` | Methods p. 17; Supplementary file 1; `multistep.evolution.R` (`phimin`) |
 | `benefit_mut` (`b`) | `28` | `4.5` | unitless (`xMIC`) | Table 1 p. 5 class means (swept over `2-100 xMIC` in Supplementary file 1) |
 | `cost_slope` | `0.0087` | `0.0087` | unitless | Methods p. 16 (`slope = 0.0087`); `run.diff.pars.R` line 6 |
 | `cost_int` | `0.0565` | `0.0565` | unitless | `run.diff.pars.R` line 6 (`cost = log(benefit)*0.0087 + 0.0565`) |
@@ -97,7 +97,7 @@ Each ODE state, derived quantity, and flux term is dimensionally consistent:
 | `cost_mut = cost_slope * log(benefit_mut) + cost_int` | `1 * 1 + 1` | unitless | Yes |
 | `psi_max,i = kgrow * (1 - cost_mut)^i - kdeath` | `(1/h) * 1 - (1/h)` | `1/h` | Yes |
 | `ratio_i = (Cc_pos / (mic * b_i))^hill` | `(xMIC / xMIC)^1` | unitless | Yes |
-| `gamma_drug,i = (psi_max,i - psi_min) * ratio_i / (ratio_i - psi_min / psi_max,i)` | `(1/h) * 1 / (1 - (1/h)/(1/h))` | `1/h` | Yes |
+| `gamma_drug,i = (psi_max,i - psimin) * ratio_i / (ratio_i - psimin / psi_max,i)` | `(1/h) * 1 / (1 - (1/h)/(1/h))` | `1/h` | Yes |
 | `cap = 1 - bact_total / bmax` | `1 - CFU / CFU` | unitless | Yes |
 | `d/dt(bact_mi)` growth & mutation terms | `(1/h) * 1 * CFU * 1` | `CFU/h` | Yes (`[bact_mi]/[time]`) |
 | `d/dt(bact_mi)` death term `-(kdeath + gamma_drug,i) * bact_mi` | `(1/h + 1/h) * CFU` | `CFU/h` | Yes (`[bact_mi]/[time]`) |
@@ -265,7 +265,7 @@ concentrations `a` (`0-50 xMIC`) for the susceptible wildtype (`M0`, black), a m
 mutant sequence requiring three mutations to overcome a typical `10 xMIC` dose (blue,
 illustrated with `b = 3.5 xMIC` so `MIC_1 = 3.5`, `MIC_2 = 7.0`, `MIC_3 = 10.5 xMIC`),
 and a single-step mutant (`b = 25 xMIC`, orange) for both AB (solid, `kappa = 1.5`,
-`psi_min = -5 /h`) and AMP (dashed, `kappa = 5`, `psi_min = -50 /h`).
+`psimin = -5 /h`) and AMP (dashed, `kappa = 5`, `psimin = -50 /h`).
 
 ```{r figure-1a, fig.width = 7, fig.height = 4.5}
 conc_grid <- c(seq(0, 5, by = 0.1), seq(5.5, 50, by = 0.5))
@@ -700,7 +700,7 @@ res_exp |>
   supports both via the event table (bolus vs. `dur = 1`).
 - **Auxiliary sensitivity extensions not packaged separately.** The paper also explores
   three auxiliary extensions: (i) bacteriostatic drug action (Figure 3-figure supplement 6,
-  adding immune clearance `gamma_cl = 0.1 /h`, for which the exact reduced `psi_min` value
+  adding immune clearance `gamma_cl = 0.1 /h`, for which the exact reduced `psimin` value
   is not numerically reported in the text, Supplementary file 1, or Source code 1),
   (ii) horizontal gene transfer via a resistance plasmid (`alpha = 3e-10 /h`,
   `beta = 3e-8 /h`, Figure 2-figure supplements 3-4, which did not alter treatment failure

@@ -88,7 +88,14 @@ Choi_2024_cd123nkce_nhp <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ltada", "nkp46_receptors", "cd123_receptors", "ltarget_scale", "ltarget_exp")
+  paper_specific_parameters <- c(
+    "ltada",
+    "nkp46_receptors",
+    "cd123_receptors",
+    "ltarget_scale",
+    "ltarget_exp",
+    "lpow_tolerance"
+  )
 
   ini({
     # Linear PK, per kg body weight (Table 1, in vivo NHP column; estimated)
@@ -150,7 +157,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     label("First-order growth rate constant of CD123+ cells (1/h)") # Table 1 NHP: kg = 0.31 (RSE 50%)
     lktol <- log(0.0032)
     label("Rate constant of the tolerance moderator of CD123+ cell regrowth (1/h)") # Table 1 NHP: ktol = 0.0032 (RSE 55.9%)
-    ldelta_tol <- log(0.18)
+    lpow_tolerance <- log(0.18)
     label("Power coefficient of the tolerance feedback on CD123+ cell growth (unitless)") # Table 1 NHP: delta = 0.18 (RSE 32.4%)
 
     # NK-cell redistribution (Table 1 NHP; Appendix S1 Eq 19)
@@ -179,7 +186,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     etaltarget_scale ~ 0.3721 # Table 1 NHP: IIV alpha = 0.61 (RSE 19.8%)
     etalkgrow ~ 0.6889 # Table 1 NHP: IIV kg = 0.83 (RSE 26.8%)
     etalktol ~ 2.6569 # Table 1 NHP: IIV ktol = 1.63 (RSE 43.6%)
-    etaldelta_tol ~ 0.2809 # Table 1 NHP: IIV delta = 0.53 (RSE 35.5%)
+    etalpow_tolerance ~ 0.2809 # Table 1 NHP: IIV delta = 0.53 (RSE 35.5%)
   })
 
   model({
@@ -205,7 +212,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     hill <- exp(lhill)
     kgrow <- exp(lkgrow + etalkgrow)
     ktol <- exp(lktol + etalktol)
-    delta_tol <- exp(ldelta_tol + etaldelta_tol)
+    pow_tolerance <- exp(lpow_tolerance + etalpow_tolerance)
     kout <- exp(lkout)
     slope_nk <- exp(lslope_nk)
 
@@ -266,7 +273,7 @@ Choi_2024_cd123nkce_nhp <- function() {
     nkcell_central(0) <- rbase_nk
 
     # CD123+ cells with moderator-mediated tolerance (Appendix S1 Eqs 20-21)
-    d/dt(cd123cell_central) <- kgrow * (1 - (moderator1 / rbase_cd123)^delta_tol) * cd123cell_central -
+    d/dt(cd123cell_central) <- kgrow * (1 - (moderator1 / rbase_cd123)^pow_tolerance) * cd123cell_central -
       kkill * cd123cell_central
     d/dt(moderator1) <- ktol * (cd123cell_central - moderator1)
     cd123cell_central(0) <- rbase_cd123

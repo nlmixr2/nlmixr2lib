@@ -71,7 +71,7 @@ Ozawa_2007_docetaxel <- function() {
     notes = "Baseline characteristics from Ozawa 2007 Table 1. Median (range) baseline laboratory values: albumin 3.7 (2.6-4.5) g/dL, total bilirubin 0.6 (0.2-1.2) mg/dL, AST 24 (11-310) IU/L, ALT 20 (6-140) IU/L, alkaline phosphatase 249 (93-1382) IU/L, creatinine 0.6 (0.4-1.3) mg/dL, AGP 90 (51-241) mg/dL. Forty-six subjects had < 3 prior chemotherapy regimens, 16 had >= 3. Body weight range and median are not reported in Table 1 (dose is given as mg/m^2 only). 395 ANC observations across 62 subjects fed the PD analysis. The PK and PD parameters were estimated in two sequential steps (popPK first using FOCEI, then PD using FO with individual posthoc PK parameters as input columns) but the `ini()` block below encodes the joint typical-value model so simulation reproduces both layers in one rxode2 solve."
   )
 
-  paper_specific_parameters <- c("lgamma1", "lmit", "lip0")
+  paper_specific_parameters <- c("lmit", "lip0")
 
   ini({
     # ---- Three-compartment IV PK (Ozawa 2007 Table 2; ADVAN11 TRANS4) -------
@@ -100,7 +100,7 @@ Ozawa_2007_docetaxel <- function() {
     # DELAY1..3, INPUT2, OBS) and the constraint kprol = ktr = kcirc = 4/MTT (Methods).
     lmtt        <- log(113);   label("MTT: mean transit time through proliferation -> circulation chain (h)")    # Table 3: theta_MTT    = 113   (SE 4.62)
     lslope      <- log(17.9);  label("SLOPE: linear drug-effect slope on proliferation (1/(mg/L))")              # Table 3: theta_SLOPE  = 17.9  (SE 1.75)
-    lgamma1     <- log(0.196); label("gamma1: feedback exponent on (Circ0/Circ) (unitless)")                     # Table 3: theta_gamma1 = 0.196 (SE 0.013)
+    lpow_feedback     <- log(0.196); label("gamma1: feedback exponent on (Circ0/Circ) (unitless)")                     # Table 3: theta_gamma1 = 0.196 (SE 0.013)
     lmit        <- log(35.5);  label("MIT: mean input time of the dexamethasone-induced ANC bump (h)")           # Table 3: theta_MIT    = 35.5  (SE 5.08)
     lip0        <- log(5.19);  label("IP0: initial input-compartment amount, dexamethasone-driven (10^9 cells/L)") # Table 3: theta_IP0  = 5.19  (SE 1.51)
     cov_aag_slope <- -1.38;      label("gamma2: AGP power-law exponent on SLOPE; negative (unitless)")             # Table 3: theta_gamma2 = -1.38 (SE 0.287)
@@ -139,7 +139,7 @@ Ozawa_2007_docetaxel <- function() {
     # MTT, SLOPE, IP0 carry IIV (Table 3); gamma1 and MIT typical-only (Appendix I $OMEGA fixes
     # their etas to 0).
     mtt    <- exp(lmtt + etalmtt)
-    gamma1 <- exp(lgamma1)
+    pow_feedback <- exp(lpow_feedback)
     mit    <- exp(lmit)
     ip0    <- exp(lip0 + etalip0)
 
@@ -180,7 +180,7 @@ Ozawa_2007_docetaxel <- function() {
     # `NEUT` covariate). Self-renewing proliferation rate kprol = ktr per the steady-state
     # assumption (Methods); clearance rate from the circulating pool kcirc = ktr per the
     # parameter-reduction assumption (Methods).
-    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (NEUT / circ)^gamma1 - ktr * precursor1
+    d/dt(precursor1) <- ktr * precursor1 * (1 - edrug) * (NEUT / circ)^pow_feedback - ktr * precursor1
     d/dt(precursor2) <- ktr * precursor1 - ktr * precursor2
     d/dt(precursor3) <- ktr * precursor2 - ktr * precursor3
     d/dt(precursor4) <- ktr * precursor3 - ktr * precursor4

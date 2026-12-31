@@ -89,10 +89,8 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     "kr_bcl2_bim",
     "kf_bax_bim",
     "kr_bax_bim",
-    "kappa_bax",
     "kf_bak_bim",
     "kr_bak_bim",
-    "kappa_bak",
     "kf_mcl1_bax",
     "kr_mcl1_bax",
     "kf_mcl1_bak",
@@ -111,11 +109,6 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     "bax_0",
     "bak_0",
     "casp3_0",
-    "k0_mcl1",
-    "k0_bcl2",
-    "k0_bim",
-    "k0_bax",
-    "k0_bak",
     "khalf_myc_mcl1",
     "khalf_myc_bcl2",
     "n2",
@@ -132,13 +125,9 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     "K11",
     "khalf_chop_bak",
     "khalf_ven_bax",
-    "lambda_0",
-    "lambda_bcl2",
     "khalf_bcl2_proliferation",
-    "lambda_cmyc",
     "K15",
     "K16",
-    "omega_casp3",
     "K17",
     "init_mcl1",
     "init_bcl2",
@@ -363,9 +352,9 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Combination weight for tedizolid on c-Myc production, w_121; taken from Przedborski 2021 (unitless)") # Table D: 2.423; TFPars(16)
     q_14 <- fixed(208.89961)
     label("Combination cooperativity for c-Myc destabilization, q_14; taken from Przedborski 2021 (unitless)") # Table D: 208.90; TFPars(17)
-    tau_111 <- fixed(0.863131 * 12)
+    tdelay_venetoclax_cmyc <- fixed(0.863131 * 12)
     label("Time delay for venetoclax-induced c-Myc production, tau_111; taken from Przedborski 2021 (h)") # Table D: 10.36 h; TFPars(18)*12 = 10.3576 h
-    tau_121 <- fixed(2.285103 * 12)
+    tdelay_tedizolid_cmyc <- fixed(2.285103 * 12)
     label("Time delay for tedizolid-induced c-Myc production, tau_121; taken from Przedborski 2021 (h)") # Table D: 27.42 h; TFPars(19)*12 = 27.4212 h
 
     k_chop_1 <- fixed(382.49187)
@@ -392,9 +381,9 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Hill coefficient for tedizolid-accelerated Chop decay, n_224; taken from Przedborski 2021 (unitless)") # Table D: 0.6346; TFPars(30)
     q_21 <- fixed(113.76057)
     label("Combination cooperativity for Chop production, q_21; taken from Przedborski 2021 (unitless)") # Table D: 113.76; TFPars(32)
-    tau_224 <- fixed(0.499996 * 12)
+    tdelay_tedizolid_chop_decay <- fixed(0.499996 * 12)
     label("Time delay for tedizolid-accelerated Chop decay, tau_224; taken from Przedborski 2021 (h)") # Table D: 6.00 h; TFPars(20)*12 = 6.0000 h
-    tau_221 <- fixed(0.418970 * 12)
+    tdelay_tedizolid_chop <- fixed(0.418970 * 12)
     label("Time delay for tedizolid-induced Chop production, tau_221; taken from Przedborski 2021 (h)") # Table D: 5.028 h; TFPars(21)*12 = 5.0276 h
 
     # =========================================================================
@@ -447,13 +436,13 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Forward binding rate of Bim and Bax, k3; literature value from Table F (1/(nM*h))") # Table F: k3 = 2.57e-6 nM^-1 s^-1
     kr_bax_bim <- fixed(2.57e-4 * 3600)
     label("Reverse dissociation rate of Bim:Bax, k-3; literature value from Table F (1/h)") # Table F: k-3 = 2.57e-4 s^-1
-    kappa_bax <- fixed(1.16e-1 * 3600)
+    kcat_bax_bim <- fixed(1.16e-1 * 3600)
     label("Catalytic activation rate of Bax from Bim:Bax, kappa3; literature value from Table F (1/h)") # Table F: kappa3 = 1.16e-1 s^-1
     kf_bak_bim <- fixed(2.57e-6 * 3600)
     label("Forward binding rate of Bim and Bak, k4; literature value from Table F (1/(nM*h))") # Table F: k4 = 2.57e-6 nM^-1 s^-1
     kr_bak_bim <- fixed(2.57e-4 * 3600)
     label("Reverse dissociation rate of Bim:Bak, k-4; literature value from Table F (1/h)") # Table F: k-4 = 2.57e-4 s^-1
-    kappa_bak <- fixed(1.16e-1 * 3600)
+    kcat_bak_bim <- fixed(1.16e-1 * 3600)
     label("Catalytic activation rate of Bak from Bim:Bak, kappa4; literature value from Table F (1/h)") # Table F: kappa4 = 1.16e-1 s^-1
     kf_mcl1_bax <- fixed(2.6e-8 * 3600)
     label("Forward binding rate of Mcl-1 and Bax*, k5; literature value from Table F (1/(nM*h))") # Table F: k5 = 2.6e-8 nM^-1 s^-1
@@ -565,15 +554,15 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     hill_venetoclax_bax <- 2.060800458146430
     label("Hill coefficient for venetoclax inhibition of Bax, n13 (unitless)") # Table G: 2.06; myPars(38)
 
-    lambda_0 <- 0.530205713378790 / 12
+    kgrow_basal <- 0.530205713378790 / 12
     label("Background cellular proliferation rate, lambda_0 (1/h)") # Table G: 0.0442 /h; myPars(26)/12
-    lambda_bcl2 <- 0.846708465943897 / 12
+    kgrow_bcl2 <- 0.846708465943897 / 12
     label("Bcl-2-dependent cellular proliferation rate, lambda_Bcl2 (1/h)") # Table G: 0.0706 /h; myPars(24)/12
     khalf_bcl2_proliferation <- 1.858928933236780
     label("Half-saturation constant for Bcl-2 proliferation term, K14; normalized to bcl2_0 (unitless)") # Table G: 1.86 [Bcl-2]_0; myPars(28)
     hill_bcl2_proliferation <- 6.699538751856998
     label("Hill coefficient for Bcl-2 proliferation term, n14 (unitless)") # Table G: 6.70; myPars(44)
-    lambda_cmyc <- 1.726707485864304 / 12
+    kgrow_cmyc <- 1.726707485864304 / 12
     label("c-Myc-dependent cellular proliferation rate, lambda_cMyc (1/h)") # Table G: 0.144 /h; myPars(25)/12
     K15 <- 10.993215713647745
     label("Half-saturation constant for c-Myc proliferation term, K15; normalized to untreated c-Myc (unitless)") # Table G: 11.0 [c-Myc]_0; myPars(39)
@@ -583,7 +572,7 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     label("Half-saturation constant for tedizolid inhibition of proliferation, K16; normalized to ted_ref (unitless)") # Table G: 3.72 [Ted]_0; myPars(46)
     hill_tedizolid_proliferation <- 1.025447266055947
     label("Hill coefficient for tedizolid inhibition of proliferation, n16 (unitless)") # Table G: 1.03; myPars(47)
-    omega_casp3 <- 1.638885619999066 / 12
+    kdeath_casp3 <- 1.638885619999066 / 12
     label("Maximum Caspase-3-dependent cell death rate, Omega_Casp3 (1/h)") # Table G: 0.137 /h; myPars(27)/12
     K17 <- 0.521150510527861
     label("Half-saturation Casp-3* fraction for cell death, K17 (unitless)") # Table G: 0.521; myPars(40)
@@ -690,10 +679,10 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     ted_norm <- max(ted_int / ted_ref, 0)
 
     # Four discrete temporal delays in transcription-factor regulation (Table D).
-    ven_lag_111_total <- max((delay(ven_int, tau_111) + delay(bcl2_ven, tau_111)) / ven_ref, 0)
-    ted_lag_121 <- max(delay(ted_int, tau_121) / ted_ref, 0)
-    ted_lag_224 <- max(delay(ted_int, tau_224) / ted_ref, 0)
-    ted_lag_221 <- max(delay(ted_int, tau_221) / ted_ref, 0)
+    ven_lag_111_total <- max((delay(ven_int, tdelay_venetoclax_cmyc) + delay(bcl2_ven, tdelay_venetoclax_cmyc)) / ven_ref, 0)
+    ted_lag_121 <- max(delay(ted_int, tdelay_tedizolid_cmyc) / ted_ref, 0)
+    ted_lag_224 <- max(delay(ted_int, tdelay_tedizolid_chop_decay) / ted_ref, 0)
+    ted_lag_221 <- max(delay(ted_int, tdelay_tedizolid_chop) / ted_ref, 0)
 
     # Combination-therapy indicator: in the authors' MATLAB code, the c-Myc
     # production weights w_111 and w_121 apply only when both drugs are present
@@ -754,8 +743,8 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
       k0_bim - d_bim * bim -
       kf_mcl1_bim * mcl1 * bim + kr_mcl1_bim * mcl1_bim -
       kf_bcl2_bim * bcl2 * bim + kr_bcl2_bim * bcl2_bim -
-      kf_bax_bim * bax * bim + (kr_bax_bim + kappa_bax) * bim_bax -
-      kf_bak_bim * bak * bim + (kr_bak_bim + kappa_bak) * bim_bak
+      kf_bax_bim * bax * bim + (kr_bax_bim + kcat_bax_bim) * bim_bax -
+      kf_bak_bim * bak * bim + (kr_bak_bim + kcat_bak_bim) * bim_bak
 
     # (4) Free inactive Bax (Eq. A.21)
     bax_tf <- (ch / K11)^hill_chop_bax + (cm / K6)^n6 + (ch / K11)^hill_chop_bax * (cm / K6)^n6
@@ -768,13 +757,13 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
       d_bak * bak - kf_bak_bim * bim * bak + kr_bak_bim * bim_bak
 
     # (6) Activated Bax* (Eq. A.23)
-    d/dt(abax) <- kappa_bax * bim_bax -
+    d/dt(abax) <- kcat_bax_bim * bim_bax -
       kf_bcl2_bax * bcl2 * abax + kr_bcl2_bax * bcl2_abax -
       kf_mcl1_bax * mcl1 * abax + kr_mcl1_bax * mcl1_abax -
       d_bax * abax
 
     # (7) Activated Bak* (Eq. A.24)
-    d/dt(abak) <- kappa_bak * bim_bak -
+    d/dt(abak) <- kcat_bak_bim * bim_bak -
       kf_bcl2_bak * bcl2 * abak + kr_bcl2_bak * bcl2_abak -
       kf_mcl1_bak * mcl1 * abak + kr_mcl1_bak * mcl1_abak -
       d_bak * abak
@@ -799,13 +788,13 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     d/dt(bcl2_bim) <- kf_bcl2_bim * bcl2 * bim - kf_bcl2_bim * bcl2_bim - d_bcl2_bim * bcl2_bim
 
     # (13) Bim:Bax complex (Eq. A.31)
-    d/dt(bim_bax) <- kf_bax_bim * bim * bax - (kr_bax_bim + kappa_bax + d_bim_bax) * bim_bax
+    d/dt(bim_bax) <- kf_bax_bim * bim * bax - (kr_bax_bim + kcat_bax_bim + d_bim_bax) * bim_bax
 
     # (14) Bim:Bak complex (Eq. A.32; authors' treatment code uses kf_bak_bim
     #      rather than kr_bak_bim in the dissociation term -- retained verbatim
     #      to match the published simulations; see vignette Assumptions and
     #      deviations).
-    d/dt(bim_bak) <- kf_bak_bim * bim * bak - (kf_bak_bim + kappa_bak + d_bim_bak) * bim_bak
+    d/dt(bim_bak) <- kf_bak_bim * bim * bak - (kf_bak_bim + kcat_bak_bim + d_bim_bak) * bim_bak
 
     # (15) Mcl-1:Bax* complex (Eq. A.33)
     d/dt(mcl1_abax) <- kf_mcl1_bax * mcl1 * abax - (kr_mcl1_bax + d_mcl1_abax) * mcl1_abax
@@ -844,11 +833,11 @@ Przedborski_2022_venetoclax_tedizolid_qsp <- function() {
     bcl2_rel <- max(bcl2 / bcl2_0, 0)
     acasp3_frac <- max(acasp3 / (casp3 + acasp3), 0)
     r_prolif <- (
-      lambda_0 +
-        lambda_bcl2 * bcl2_rel^hill_bcl2_proliferation / (khalf_bcl2_proliferation^hill_bcl2_proliferation + bcl2_rel^hill_bcl2_proliferation) +
-        lambda_cmyc * cm^hill_cmyc_proliferation / (K15^hill_cmyc_proliferation + cm^hill_cmyc_proliferation)
+      kgrow_basal +
+        kgrow_bcl2 * bcl2_rel^hill_bcl2_proliferation / (khalf_bcl2_proliferation^hill_bcl2_proliferation + bcl2_rel^hill_bcl2_proliferation) +
+        kgrow_cmyc * cm^hill_cmyc_proliferation / (K15^hill_cmyc_proliferation + cm^hill_cmyc_proliferation)
     ) / (1 + (ted_norm / K16)^hill_tedizolid_proliferation)
-    r_death <- omega_casp3 * acasp3_frac^hill_casp3_death / (K17^hill_casp3_death + acasp3_frac^hill_casp3_death)
+    r_death <- kdeath_casp3 * acasp3_frac^hill_casp3_death / (K17^hill_casp3_death + acasp3_frac^hill_casp3_death)
 
     d/dt(live_cells) <- (r_prolif - r_death) * live_cells
     d/dt(dead_cells) <- r_death * live_cells

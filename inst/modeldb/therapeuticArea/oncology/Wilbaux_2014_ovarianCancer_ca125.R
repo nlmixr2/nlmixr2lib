@@ -3,7 +3,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
   reference <- "Wilbaux M, Henin E, Oza A, Colomban O, Pujade-Lauraine E, Freyer G, Tod M, You B. Prediction of tumour response induced by chemotherapy using modelling of CA-125 kinetics in recurrent ovarian cancer patients. Br J Cancer. 2014;110(6):1517-1524. doi:10.1038/bjc.2014.75"
   vignette <- "Wilbaux_2014_ovarianCancer_ca125"
   paper_specific_compartments <- c("ca125")
-  paper_specific_parameters <- c("lkprol", "lambda_ca125")
+  paper_specific_parameters <- c("lkprol")
 
   paper_specific_etas <- c(
     "etalkprol",
@@ -14,7 +14,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     "etalk2",
     "etalrbase_ca125"
   )
-  paper_specific_residual_sds <- c("addSd_ca125", "lambda_ca125")
+  paper_specific_residual_sds <- c("addSd_ca125", "boxcox_resid_ca125")
   units <- list(
     time = "day",
     dosing = "a.u. (arbitrary K-PD dose, 1 unit per chemotherapy cycle)",
@@ -221,7 +221,7 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
     # scale; the boxCox(lambda) factor below applies the same transformation
     # to predicted and observed CA-125 when forming the likelihood.
     addSd_ca125  <- 0.165             ; label("CA-125 additive residual SD on Box-Cox(lambda) scale (unitless)")          # Table 2 (CA-125 residual = 0.165)
-    lambda_ca125 <- fixed(-0.16)      ; label("CA-125 Box-Cox transformation parameter lambda (unitless)")     # Methods, Data management (R car::powerTransform estimate)
+    boxcox_resid_ca125 <- fixed(-0.16)      ; label("CA-125 Box-Cox transformation parameter lambda (unitless)")     # Methods, Data management (R car::powerTransform estimate)
   })
 
   model({
@@ -263,6 +263,6 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
 
     # Observations and error model
     tumor_size ~ lnorm(expSd_tumor_size)
-    ca125      ~ add(addSd_ca125) + boxCox(lambda_ca125)
+    ca125      ~ add(addSd_ca125) + boxCox(boxcox_resid_ca125)
   })
 }

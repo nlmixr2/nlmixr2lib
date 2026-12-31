@@ -38,7 +38,6 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
   )
   paper_specific_parameters <- c(
     "lk_cll_blood_cll_subpop3",
-    "llambda_dec",
     "lslp2",
     "lslp3",
     "pbtk_base",
@@ -231,7 +230,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     label("Logit of frc2, the fraction of CLLtiss,baseline that belongs to the released third subpopulation (unitless)")  # S4 run100 poplogit_fr2 = -1.3357462 -> frc2 = 0.208; Table 1 frc2 = 0.208 (95% CI 0.123-0.331)
 
     # --- resistance -----------------------------------------------------
-    llambda_dec <- -7.0012733
+    lkdecay_drug_effect <- -7.0012733
     label("Log exponential decay constant of the ibrutinib proliferation/apoptosis effect over time (1/day)")  # S4 run100 tlmbd = -7.0012733 -> 0.000911 (t1/2 = 761 d); Table 1 lambda_dec = 0.000911 (95% CI 0.000489-0.0017)
 
     # --- Box-Cox shape for the two baseline random effects --------------
@@ -253,7 +252,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
     etalogit_frc2     ~ 1.41655     # S4 run100 eta.frc2;    Table 1 frc2 CV% = 177
     etalauc50_pbtk   ~ 2.281496    # S4 run100 eta.ic50;    Table 1 IAUC50,pBTK CV% = 297
     etalkout_pbtk     ~ 2.190465    # S4 run100 eta.kout;    Table 1 kout,pBTK CV% = 282
-    etallambda_dec    ~ 0.8146673   # S4 run100 eta.lmbd;    Table 1 lambda_dec CV% = 112
+    etalkdecay_drug_effect    ~ 0.8146673   # S4 run100 eta.lmbd;    Table 1 lambda_dec CV% = 112
 
     # Correlated block: baseline SPD and normal lymph-node size.
     # Table 1 footnote b: 'The 63% estimated correlation between omega^2 for
@@ -300,7 +299,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
 
     kout_pbtk   <- exp(lkout_pbtk + etalkout_pbtk)
     iauc50_pbtk <- exp(lauc50_pbtk + etalauc50_pbtk)
-    lambda_dec  <- exp(llambda_dec + etallambda_dec)
+    kdecay_drug_effect  <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     odds_frc1 <- exp(logit_frc1 + etalogit_frc1)
     frc1      <- odds_frc1 / (1 + odds_frc1)
@@ -328,7 +327,7 @@ Ibrahim_2023_ibrutinib_leukocyte_spd <- function() {
 
     # Resistance: the proliferation and tissue-apoptosis effects decay
     # exponentially with time (Appendix S2: resist = exp(-lambda_dec * t)).
-    resist <- exp(-lambda_dec * t)
+    resist <- exp(-kdecay_drug_effect * t)
 
     # Detachment rate constant was assumed equal to the proliferation rate
     # constant (Ibrahim 2023 Table 1 footnote c: 'kdtch was assumed to be

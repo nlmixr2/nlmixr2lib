@@ -84,31 +84,20 @@ Sottile_2026_adalimumab_qsp <- function() {
     "k_maturation_nk",
     "at_apc",
     "atm_apc",
-    "ka_adalimumab",
     "ax",
     "b_m",
     "b_n",
-    "ec50_apoptosis_tcell_methotrexate",
-    "kkill_ba_methotrexate",
-    "kkill_bma_methotrexate",
     "capacity_apc",
     "capacity_memory_b_cell",
     "convx",
     "d_ada",
     "d_tnfa",
-    "kel_adalimumab",
     "dx",
-    "kkill_nk1_methotrexate",
-    "emax_apoptosis_tcell_methotrexate",
     "k100",
     "k101",
     "k_b0",
     "k_h0",
     "k_nk",
-    "kappa0",
-    "kappa1",
-    "kappa3",
-    "kappa5",
     "khm",
     "mba",
     "md",
@@ -122,7 +111,6 @@ Sottile_2026_adalimumab_qsp <- function() {
     "mtx_on_apc",
     "mtx_on_breg",
     "mtx_on_nk",
-    "mu10",
     "nk1_0",
     "pa",
     "pprob",
@@ -133,7 +121,6 @@ Sottile_2026_adalimumab_qsp <- function() {
     "rprob",
     "rps",
     "sprob",
-    "v_adalimumab",
     "k_maturation_apc",
     "scale_supply_breg"
   )
@@ -224,10 +211,10 @@ Sottile_2026_adalimumab_qsp <- function() {
     k101 <- fixed(0.166); label("Binding rate of ADA to adalimumab (mL/(ug*day))")  # Table A (k101 = 0.166 (ug/mL day)^-1)
     d_ada <- fixed(2.07); label("Anti-drug antibody clearance rate (1/day)")  # Table H (delta_A = 2.07 (day)^-1)
     pa <- fixed(0.00269); label("ADA production rate per plasma cell (ug/(cell*day))")  # Table H / code p_A=2.69e-3 ug/(cell day)
-    kappa0 <- fixed(1e-6); label("Background TNF-alpha production rate (ug/mL/day)")  # Table H (kappa_0 = 1e-6 (ug/mL)/day)
-    kappa1 <- fixed(1e-9); label("TNF-alpha production rate by APCs (ug/(cell*day))")  # Table H (kappa_1 = 1e-9 (ug/cell)/day)
-    kappa3 <- fixed(1e-9); label("TNF-alpha production rate by activated CD4+ T cells (ug/(cell*day))")  # Table H (kappa_3 = 1e-9 (ug/cell)/day)
-    kappa5 <- fixed(2.5e-8); label("TNF-alpha production rate by mature NK cells (ug/(cell*day))")  # Table H (kappa_5 = 2.5e-8 (ug/cell)/day)
+    ksyn_tnfa_basal <- fixed(1e-6); label("Background TNF-alpha production rate (ug/mL/day)")  # Table H (kappa_0 = 1e-6 (ug/mL)/day)
+    ksyn_tnfa_apc <- fixed(1e-9); label("TNF-alpha production rate by APCs (ug/(cell*day))")  # Table H (kappa_1 = 1e-9 (ug/cell)/day)
+    ksyn_tnfa_activated_cd4 <- fixed(1e-9); label("TNF-alpha production rate by activated CD4+ T cells (ug/(cell*day))")  # Table H (kappa_3 = 1e-9 (ug/cell)/day)
+    ksyn_tnfa_mature_nk <- fixed(2.5e-8); label("TNF-alpha production rate by mature NK cells (ug/(cell*day))")  # Table H (kappa_5 = 2.5e-8 (ug/cell)/day)
 
     # ---- antigen-presenting cells (Table G) ----
     md <- fixed(0.2); label("Resting APC death rate mu_D (1/day)")  # Table G (mu_D = 0.2 (day)^-1)
@@ -274,7 +261,7 @@ Sottile_2026_adalimumab_qsp <- function() {
     mps <- fixed(0.13); label("Short-lived plasma cell death rate mu_Ps (1/day)")  # Table J (mu_Ps = 0.13 (day)^-1)
     kdeath_plasma_cell <- fixed(0.01); label("Long-lived plasma cell death rate mu_P (1/day)")  # Table J (mu_P = 0.01 (day)^-1)
     scale_supply_breg <- fixed(1); label("B10 (Breg) cell supply/scaling K10 (cells/mL)")  # Table J (K10 = 1, scaled)
-    mu10 <- fixed(0.032); label("B10 cell turnover rate mu_10 (1/day)")  # Table J (mu_10 = mu_Ba = 0.032)
+    kdeath_b10 <- fixed(0.032); label("B10 cell turnover rate mu_10 (1/day)")  # Table J (mu_10 = mu_Ba = 0.032)
 
     # ---- methotrexate modes of action (Tables C-F, Section C.5) ----
     kkill_d0_methotrexate <- fixed(209.4); label("MTX suppression rate on resting APCs gamma_1 (mL/(ug*day))")  # Table D (gamma_1 = 209.4 (ug/mL day)^-1)
@@ -326,8 +313,8 @@ Sottile_2026_adalimumab_qsp <- function() {
     d/dt(mtx) <- ax * depotMtx / (v_adalimumab * convx) - dx * mtx
 
     # --- TNF-alpha ---
-    d/dt(TNFa) <- kappa0 + kappa1 * (D0 + D1) + kappa3 * (Ha + Hma) +
-      kappa5 * NK1 - d_tnfa * TNFa - k100 * TNFa * central
+    d/dt(TNFa) <- ksyn_tnfa_basal + ksyn_tnfa_apc * (D0 + D1) + ksyn_tnfa_activated_cd4 * (Ha + Hma) +
+      ksyn_tnfa_mature_nk * NK1 - d_tnfa * TNFa - k100 * TNFa * central
 
     # --- anti-drug antibody ---
     d/dt(ADA) <- pa * Ps + pa * P - d_ada * ADA
@@ -384,7 +371,7 @@ Sottile_2026_adalimumab_qsp <- function() {
       mtx_on_nk * phiNK1
 
     # --- B regulatory (B10) cells ---
-    d/dt(B10) <- mu10 * (scale_supply_breg + mtx_on_breg * phiBreg - B10)
+    d/dt(B10) <- kdeath_b10 * (scale_supply_breg + mtx_on_breg * phiBreg - B10)
 
     # --- initial conditions (biological baseline before treatment) ---
     depotAda(0) <- 0

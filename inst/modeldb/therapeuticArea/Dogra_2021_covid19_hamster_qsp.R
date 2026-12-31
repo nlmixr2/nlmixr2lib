@@ -57,7 +57,6 @@ Dogra_2021_covid19_hamster_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kInfect",
     "Pv",
     "lamLM",
     "lamMM",
@@ -84,8 +83,7 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     "yM0",
     "yH0",
     "yK0",
-    "yB0",
-    "v_upper0"
+    "yB0"
   )
 
   units <- list(
@@ -189,7 +187,7 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     # rxode2 does not mis-promote the comment to a label.
 
     # ---- Viral dynamics and transport (Table 2, estimated) ----
-    kInfect <- 4.05; label("Infection rate of target cells (mL/virion/day)") # Table 2 'I'
+    kinfect <- 4.05; label("Infection rate of target cells (mL/virion/day)") # Table 2 'I'
     Pv <- 19.03; label("Virus production rate in infected cells (virion/cell/day)") # Table 2 'Pv'
     kdeath_infected <- 0.15; label("Cytopathic death rate of infected cells (1/day)") # Table 2 'D1'
     lamLM <- 1.31; label("Viral elimination rate by macrophages in LRT (1/day)") # Table 2 'lambda_LMphi'
@@ -237,41 +235,41 @@ Dogra_2021_covid19_hamster_qsp <- function() {
     supp <- 1 + epsIFN * IFN
 
     # ---- Upper respiratory tract (URT), eqs 1-3 ----
-    d/dt(yUH) <- -kInfect * yUH * v_upper
-    d/dt(yUI) <- kInfect * yUH * v_upper - kdeath_infected * yUI
+    d/dt(yUH) <- -kinfect * yUH * v_upper
+    d/dt(yUI) <- kinfect * yUH * v_upper - kdeath_infected * yUI
     d/dt(v_upper) <- Pv * yUI / supp - C1 * v_upper - C2 * v_upper
 
     # ---- Lower respiratory tract (LRT), eqs 4-6 ----
-    d/dt(yLH) <- -kInfect * yLH * vL
-    d/dt(yLI) <- kInfect * yLH * vL - kdeath_infected * yLI
+    d/dt(yLH) <- -kinfect * yLH * vL
+    d/dt(yLI) <- kinfect * yLH * vL - kdeath_infected * yLI
     d/dt(vL) <- Pv * yLI / supp + C1 * v_upper - k_absorption_lrt_plasma * vL - lamLM * vL
 
     # ---- Interferon (innate immunity), eq 7 ----
     d/dt(IFN) <- GIFN + PIFN * (yUI + yLI) - DIFN * IFN
 
     # ---- Gastrointestinal tract (GI), eqs 8-10 ----
-    d/dt(yGH) <- -kInfect * yGH * vG
-    d/dt(yGI) <- kInfect * yGH * vG - kdeath_infected * yGI
+    d/dt(yGH) <- -kinfect * yGH * vG
+    d/dt(yGI) <- kinfect * yGH * vG - kdeath_infected * yGI
     d/dt(vG) <- Pv * yGI / supp + C2 * v_upper - A2 * vG
 
     # ---- Mononuclear phagocytic system (MPS = liver + spleen), eqs 11-13 ----
-    d/dt(yMH) <- -kInfect * yMH * vM
-    d/dt(yMI) <- kInfect * yMH * vM - kdeath_infected * yMI
+    d/dt(yMH) <- -kinfect * yMH * vM
+    d/dt(yMI) <- kinfect * yMH * vM - kdeath_infected * yMI
     d/dt(vM) <- Pv * yMI / supp + A2 * vG + k_transport_hepatic_artery * vP - HV * vM - Eexcr * vM - lamMM * vM
 
     # ---- Heart, eqs 14-16 ----
-    d/dt(yHH) <- -kInfect * yHH * vH
-    d/dt(yHI) <- kInfect * yHH * vH - kdeath_infected * yHI
+    d/dt(yHH) <- -kinfect * yHH * vH
+    d/dt(yHI) <- kinfect * yHH * vH - kdeath_infected * yHI
     d/dt(vH) <- Pv * yHI / supp + COA * vP - COV * vH
 
     # ---- Kidneys, eqs 17-19 ----
-    d/dt(yKH) <- -kInfect * yKH * vK
-    d/dt(yKI) <- kInfect * yKH * vK - kdeath_infected * yKI
+    d/dt(yKH) <- -kinfect * yKH * vK
+    d/dt(yKI) <- kinfect * yKH * vK - kdeath_infected * yKI
     d/dt(vK) <- Pv * yKI / supp + k_transport_renal_artery * vP - k_transport_renal_vein * vK
 
     # ---- Brain, eqs 20-22 ----
-    d/dt(yBH) <- -kInfect * yBH * vB
-    d/dt(yBI) <- kInfect * yBH * vB - kdeath_infected * yBI
+    d/dt(yBH) <- -kinfect * yBH * vB
+    d/dt(yBI) <- kinfect * yBH * vB - kdeath_infected * yBI
     d/dt(vB) <- Pv * yBI / supp + CAA * vP - JV * vB
 
     # ---- Plasma free virus, eq 23 ----

@@ -132,7 +132,8 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     "sa_v_cd",
     "k_feces_duodenum",
     "k_feces_jejunum",
-    "k_feces_ileum"
+    "k_feces_ileum",
+    "sf_transit_intestine"
   )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
@@ -231,7 +232,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     # parameter set of the publication. CGNM is a fixed-effects
     # least-squares method: none of these carries an IIV term.
     # =================================================================
-    beta_hep <- 0.983
+    f_elimination_liver <- 0.983
     label("Fraction of hepatocyte disposition that is elimination rather than sinusoidal efflux (unitless)")      # Table 1 beta, median 0.983
     lclint_hepatic_overall <- log(22.5)
     label("Overall hepatic intrinsic clearance, unbound (L/h)")                                                   # Table 1 CL_int,all, median 22.5
@@ -423,7 +424,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     label("Fraction of intestinal passive diffusion clearance in the ileum (unitless)")                           # Table S3C Fdif_ileum = 0.529
 
     # --- Intestinal transit ------------------------------------------
-    alpha_transit <- fixed(0.5)
+    sf_transit_intestine <- fixed(0.5)
     label("Scaling factor applied to every intestinal transit rate constant (unitless)")                          # Table S3C Alpha = 0.5; Data S1 Alpha=0.5
     k_feces_duodenum <- fixed(5.12)
     label("Transit rate constant, duodenum to jejunum, before alpha scaling (1/h)")                               # Data S1 kfeces_duodenum=2.56*2; Table S3C 5.12 (GastroPlus)
@@ -474,10 +475,10 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    three assignments below, which is exactly what Data S1 codes.
     # -----------------------------------------------------------------
     fu_blood <- fu_plasma / bpr                                     # Data S1 fb=fp/Rb; Table S4 fb = 0.12
-    ps_dif_inf <- clint_hepatic_overall / beta_hep                   # Data S1 PSdifinf = CLintall / Beta
-    ps_dif_eff <- clint_hepatic_overall / beta_hep                   # Data S1 PSdifeff = CLintall / Beta
-    vmax_pgp <- km_pgp * f_bile / (1 - beta_hep) * clint_hepatic_overall         # Data S1 VmaxPgp
-    vmax_cyp <- km_cyp * (1 - f_bile) / (1 - beta_hep) * clint_hepatic_overall   # Data S1 VmaxCYP
+    ps_dif_inf <- clint_hepatic_overall / f_elimination_liver                   # Data S1 PSdifinf = CLintall / Beta
+    ps_dif_eff <- clint_hepatic_overall / f_elimination_liver                   # Data S1 PSdifeff = CLintall / Beta
+    vmax_pgp <- km_pgp * f_bile / (1 - f_elimination_liver) * clint_hepatic_overall         # Data S1 VmaxPgp
+    vmax_cyp <- km_cyp * (1 - f_bile) / (1 - f_elimination_liver) * clint_hepatic_overall   # Data S1 VmaxCYP
     vmax_pgp_ent <- vmax_pgp * vmax_ratio_pgp             # Data S1 VmaxPgpent = VmaxPgp * VmaxtoliverPgp
     vmax_cyp_ent <- vmax_cyp * vmax_ratio_cyp             # Data S1 VmaxCYPent = VmaxCYP * VmaxtoliverCYP
     ps_dif_ent_eb <- ps_dif_ent_be / ps_dif_ratio_enterocyte            # Data S1 PSdifentEB = PSdifentBE / Gammaent
@@ -633,15 +634,15 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
     #    apically secreted drug back from that enterocyte. The duodenum
     #    additionally receives gastric emptying and bile.
     d/dt(duodenum_lumen) <- (depot * ka + bile_to_duodenum -
-      (alpha_transit * k_feces_duodenum * v_duodenum_lumen +
+      (sf_transit_intestine * k_feces_duodenum * v_duodenum_lumen +
          lr_ent * ps_dif_ent_be * f_dif_duodenum) * duodenum_lumen +
       sec_duo) / v_duodenum_lumen                          # Data S1 d/dt(y12)
-    d/dt(jejunum_lumen) <- (alpha_transit * k_feces_duodenum * v_duodenum_lumen * duodenum_lumen -
-      (alpha_transit * k_feces_jejunum * v_jejunum_lumen +
+    d/dt(jejunum_lumen) <- (sf_transit_intestine * k_feces_duodenum * v_duodenum_lumen * duodenum_lumen -
+      (sf_transit_intestine * k_feces_jejunum * v_jejunum_lumen +
          lr_ent * ps_dif_ent_be * f_dif_jejunum) * jejunum_lumen +
       sec_jej) / v_jejunum_lumen                           # Data S1 d/dt(y13)
-    d/dt(ileum_lumen) <- (alpha_transit * k_feces_jejunum * v_jejunum_lumen * jejunum_lumen -
-      (alpha_transit * k_feces_ileum * v_ileum_lumen +
+    d/dt(ileum_lumen) <- (sf_transit_intestine * k_feces_jejunum * v_jejunum_lumen * jejunum_lumen -
+      (sf_transit_intestine * k_feces_ileum * v_ileum_lumen +
          lr_ent * ps_dif_ent_be * f_dif_ileum) * ileum_lumen +
       sec_ile) / v_ileum_lumen                             # Data S1 d/dt(y14)
 
@@ -718,7 +719,7 @@ Tsuchitani_2026_apixaban_pbpk <- function() {
 
     #    Excretion, metabolite and exposure accumulators (amounts).
     d/dt(a_urine) <- q_urine_cd * tube_cd                                      # Data S1 d/dt(y33)
-    d/dt(a_feces) <- alpha_transit * k_feces_ileum * v_ileum_lumen * ileum_lumen   # Data S1 d/dt(y29)
+    d/dt(a_feces) <- sf_transit_intestine * k_feces_ileum * v_ileum_lumen * ileum_lumen   # Data S1 d/dt(y29)
     d/dt(a_metab_gut) <- met_duo + met_jej + met_ile                           # Data S1 d/dt(y30)
     d/dt(a_metab_liver) <- met_liver_flux                                      # Data S1 d/dt(y32)
     d/dt(auc_blood) <- central                                                 # Data S1 d/dt(y31)

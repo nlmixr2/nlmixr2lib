@@ -6,12 +6,10 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
   paper_specific_parameters <- c(
     "lkeff_medium",
     "keff_intracellular",
-    "lrho_zy",
-    "kdeg_ipp_irreducible",
+    "lsf_medium_intracellular",
     "lkxgu",
     "lkbuz",
-    "lkubg",
-    "llambda_ubg"
+    "lkubg"
   )
 
   units <- list(
@@ -60,7 +58,7 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
     lk_intracellular_medium <- log(18.06); label("ZA transfer rate constant from cells to medium kYZ (1/h)") # Table 2: kYZ = 18.06 /h (Section 3.2 text: 18.0644 /h; the authors call it an unlikely value)
     lkeff_medium <- log(0.029); label("ZA loss (degradation) rate constant in the medium kXY (1/h)") # Table 2: kXY = 0.029 /h
     keff_intracellular <- fixed(0); label("ZA loss (degradation) rate constant within the cells kXZ (1/h)") # Table 2: kXZ = 0; Section 3.5: estimated at extremely small values and fixed at zero
-    lrho_zy <- log(14.91); label("Conversion factor from medium ZA concentration to intracellular ZA content rhoZY (pmol/mg/uM)") # Table 2: rhoZY = 14.91 pmol/mgprot/uM
+    lsf_medium_intracellular <- log(14.91); label("Conversion factor from medium ZA concentration to intracellular ZA content rhoZY (pmol/mg/uM)") # Table 2: rhoZY = 14.91 pmol/mgprot/uM
 
     # IPP antigen dynamics sub-model: Lo Presti 2022 Table 3, Model 2 'Pulse' column
     kdeg_ipp_irreducible <- 0; label("Irreducible IPP elimination rate constant at zero unbound enzyme kXG (1/h)") # Table 3: kXG = 0 /h (estimated at zero)
@@ -68,7 +66,7 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
     lrbase <- log(0.988); label("Drug-free baseline intracellular IPP G0 (pmol/mg)") # Table 3: G0 = 0.988 pmol/mgprot
     lkbuz <- log(0.150); label("Second-order rate constant of FPPS complex formation from intracellular ZA and unbound enzyme kBUZ (mg/pmol/h)") # Table 3: kBUZ = 0.150 /h/(pmol/mgprot)
     lkubg <- log(0.057); label("Maximum dissociation rate constant of the bound FPPS complex kUBG (1/h)") # Table 3: kUBG = 0.057 /h
-    llambda_ubg <- log(0.017); label("Rate of exponential decay of complex dissociation with intracellular IPP lambdaUBG (mg/pmol)") # Table 3: lambdaUBG = 0.017 /(pmol/mgprot)
+    lslope_inhibition_ipp <- log(0.017); label("Rate of exponential decay of complex dissociation with intracellular IPP lambdaUBG (mg/pmol)") # Table 3: lambdaUBG = 0.017 /(pmol/mgprot)
   })
 
   model({
@@ -78,12 +76,12 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
     k_medium_intracellular <- exp(lk_medium_intracellular)
     k_intracellular_medium <- exp(lk_intracellular_medium)
     keff_medium <- exp(lkeff_medium)
-    rho_zy <- exp(lrho_zy)
+    sf_medium_intracellular <- exp(lsf_medium_intracellular)
     kxgu <- exp(lkxgu)
     rbase <- exp(lrbase)
     kbuz <- exp(lkbuz)
     kubg <- exp(lkubg)
-    lambda_ubg <- exp(llambda_ubg)
+    slope_inhibition_ipp <- exp(lslope_inhibition_ipp)
 
     # Section 2.2: kG = (kXGU * U(t0) + kXG) * G0 = kXGtot * G0, the production
     # rate that holds IPP at G0 with all enzyme unbound (Table 3: kXGtot =
@@ -95,8 +93,8 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
     # is not an ODE term: the medium replacement at t* = 1 h is an evid = 5
     # event that resets medium to Y*+ = 0 uM.
     d/dt(medium) <- -(k_medium_intracellular + keff_medium) * medium +
-      k_intracellular_medium / rho_zy * intracellular
-    d/dt(intracellular) <- rho_zy * k_medium_intracellular * medium -
+      k_intracellular_medium / sf_medium_intracellular * intracellular
+    d/dt(intracellular) <- sf_medium_intracellular * k_medium_intracellular * medium -
       (keff_intracellular + k_intracellular_medium) * intracellular
 
     # Eq 5: unbound FPPS percentage (the algebraic variable of the DAE).
@@ -105,7 +103,7 @@ LoPresti_2022_zoledronicAcid_model2_pulse <- function() {
     # Eq 4: complex formation from ZA and unbound enzyme; dissociation slowed
     # by IPP.
     d/dt(fpps_bound) <- kbuz * intracellular * fpps_unbound -
-      kubg * exp(-lambda_ubg * ipp) * fpps_bound
+      kubg * exp(-slope_inhibition_ipp * ipp) * fpps_bound
 
     # Eq 6
     d/dt(ipp) <- kin - (kxgu * fpps_unbound + kdeg_ipp_irreducible) * ipp

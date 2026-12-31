@@ -635,6 +635,39 @@ what it is (drop the `l` for a natural-scale parameter):
 | the interaction coefficient of a two-drug combination model | `interaction_<a>_<b>` |
 | a growth, degradation, decay or binding rate constant | `kgrow_<x>`, `kdeg_<x>`, `kdecay_<x>`, `kon_<x>` |
 
+**No parameter name leads with a Greek letter.** A paper's symbol is not a
+name: `beta` is an infection rate in one paper, a hybrid rate constant in the
+next and a regression coefficient in a third. Name the quantity (drop the `l`
+for a natural-scale parameter):
+
+| The paper writes | and means | Name |
+|---|---|---|
+| `beta` | viral infection rate constant, `beta * T * V` | `lkinfect`, `lkinfect_<cell>` |
+| `delta` | loss rate of infected cells | `lkdeath_infected` |
+| `c` | clearance of free virus | `lkel_virus` |
+| `p`, `pi` | virus produced per infected cell | `lprod_virus` |
+| `lambda`, `s` | supply of target cells; another production rate | `lkprod_target`, `lkprod_<x>` |
+| `epsilon`, `eta` | fraction of a viral step a drug blocks | `efficacy_<drug or step>`, `logitefficacy_<x>` |
+| `psi` | Simeoni exponential-to-linear switch exponent | `pow_growth_switch` |
+| `sigma` | reflection coefficient | `reflection_vascular`, `reflection_lymph`, `reflection_vascular_tight`, `reflection_<barrier>_<site>` |
+| `tau` | a delay, a lag, a mean transit time, a first-order time constant | `tdelay_<x>`, `tlag_<x>`, `mtt_<x>`, `time_constant_<x>`; a `tau` that is a rate is named as the rate |
+| `alpha`, `beta` (radiation) | linear-quadratic cell-kill coefficients | `radiosensitivity_linear`, `radiosensitivity_quadratic` |
+| `alpha`, `beta` (Gompertz) | initial growth rate; decay rate of the growth rate | `lkgrow_gompertz`, `lkdecay_growth` |
+| `chi` | cross-arm binding efficiency of a bivalent antibody | `crossarm_efficiency_<target>_<drug>` |
+| `beta` (extended clearance) | fraction of intracellular drug eliminated | `f_elimination_<organ>` |
+| `nu` | degrees of freedom of a Student-t residual | `dof_resid` |
+| `mu`, `delta`, `lambda`, `rho` | a death, degradation, production or growth rate | `kdeath_<x>`, `kdeg_<x>`, `kprod_<x>`, `kgrow_<x>` |
+| `theta`, `beta` | a regression coefficient, a slope, a scaling factor, a fraction | `coef_<x>`, `slope_<x>`, `sf_<x>`, `f_<x>`, `ratio_<a>_<b>` |
+
+The letters stay only where they are the quantity's own name, and those names
+are exact in the register (a suffixed form needs its own line in the entry):
+`lalpha` / `lbeta` / `lgamma_disp` for the hybrid rate constants of a bi- or
+tri-exponential disposition, `lgamma` for the generalized-logistic growth
+exponent, `gamma_sd` / `lambda_sd` for the Pmetrics error terms, and an analyte
+whose name contains the letter (`pi3k_total`). Every rename is recorded in
+`data-raw/name-history/renames.tsv` and, for registered names, in the entry's
+`former_names`.
+
 The `lnn` / `nn_fix` form is reserved for Wang & co-authors'
 sigmoidicity exponent in specific BDE / morphine-like models and is a
 distinct canonical from `lhill`.

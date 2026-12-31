@@ -92,7 +92,7 @@ The table below collects the structural equations and parameters in one place.
 | Erythropoiesis / MCV ODEs | Eqn. 7 | p. 8 |
 | Erythroid feedback `kpr(R)` | Eqn. 8 | p. 9 |
 | Erythroid drug effect `ERdrug` | Eqn. 9 | p. 9 |
-| `kpr_max`, `psi`, `gammar` | 1.4, 4.02e11, 0.1 | Table 3 |
+| `kpr_max`, `ic50_feedback_erythrocytes`, `gammar` | 1.4, 4.02e11, 0.1 | Table 3 |
 | `ERmax`, `ECR50` | 0.0022, 82.2 | Table 3 |
 | `ktr`, `kdeg_erythrocytes`, `slope_6tgn_mcv`, `rbase_mcv` | 0.702, 0.0085, 0.055, 85 | Table 3 |
 | leukocyte unit conversion `conv_wbc` (kg/L) | 15.5 | Results 3.1.2 |

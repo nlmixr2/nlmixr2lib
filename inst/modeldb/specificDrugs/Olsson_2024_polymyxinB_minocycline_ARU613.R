@@ -94,14 +94,12 @@ Olsson_2024_polymyxinB_minocycline_ARU613 <- function() {
   paper_specific_parameters <- c(
     "slope1_mino",
     "slope2_mino",
-    "gamma1_mino",
     "slope3_mino",
     "slope1_pmb",
     "slope2_pmb",
-    "gamma1_pmb",
     "slope3_pmb",
     "slope4_int",
-    "gamma4_int"
+    "pow_pmb_kon_mino"
   )
 
   ini({
@@ -115,20 +113,20 @@ Olsson_2024_polymyxinB_minocycline_ARU613 <- function() {
     # --- Minocycline single-drug parameters (Table 3, MIN ARU613) -----------
     slope1_mino <- 0.339; label("Slope of the power function for the MIN kill rate, Slope1 (L/mg/h)") # Table 3: Slope1 MIN ARU613 = 0.339
     slope2_mino <- 0.000179; label("Slope of the linear function for the MIN adaptive-resistance on-rate, Slope2 (L/mg/h)") # Table 3: Slope2 MIN ARU613 = 0.000179
-    gamma1_mino <- 0.546; label("Exponent of the power function for the MIN kill rate, gamma1 (unitless)") # Table 3: gamma1 MIN ARU613 = 0.546
+    pow_drug_effect_mino <- 0.546; label("Exponent of the power function for the MIN kill rate, gamma1 (unitless)") # Table 3: gamma1 MIN ARU613 = 0.546
     slope3_mino <- -10.2; label("Slope of the linear adaptive-resistance function for MIN, Slope3 (unitless)") # Table 3: Slope3 MIN ARU613 = -10.2
 
     # --- Polymyxin B single-drug parameters (Table 3, PMB ARU613) -----------
     slope1_pmb <- 0.0690; label("Slope of the power function for the PMB kill rate, Slope1 (L/mg/h)") # Table 3: Slope1 PMB ARU613 = 0.0690
     slope2_pmb <- 0.00402; label("Slope of the linear function for the PMB adaptive-resistance on-rate, Slope2 (L/mg/h)") # Table 3: Slope2 PMB ARU613 = 0.00402
-    gamma1_pmb <- 1.20; label("Exponent of the power function for the PMB kill rate, gamma1 (unitless)") # Table 3: gamma1 PMB ARU613 = 1.20
+    pow_drug_effect_pmb <- 1.20; label("Exponent of the power function for the PMB kill rate, gamma1 (unitless)") # Table 3: gamma1 PMB ARU613 = 1.20
     slope3_pmb <- 1; label("Slope of the linear adaptive-resistance function for PMB, Slope3 (unitless)") # Table 3: Slope3 PMB ARU613 = 1
 
     # --- PMB-on-MIN interaction (Table 3, combination-specific ARU613) ------
     emax_int <- 2.45; label("Maximum fractional increase of the MIN kill rate by PMB, Emax (unitless)") # Table 3: Emax ARU613 = 2.45
     ec50_int <- 0.285; label("PMB concentration giving half of Emax on the MIN kill rate, EC50 (mg/L)") # Table 3: EC50 ARU613 = 0.285 mg/L
     slope4_int <- 8.32; label("Slope of the PMB power function on the MIN adaptive-resistance on-rate, Slope4 (unitless)") # Table 3: Slope4 ARU613 = 8.32
-    gamma4_int <- 0.479; label("Exponent of the PMB power function on the MIN adaptive-resistance on-rate, gamma4 (unitless)") # Table 3: gamma4 ARU613 = 0.479
+    pow_pmb_kon_mino <- 0.479; label("Exponent of the PMB power function on the MIN adaptive-resistance on-rate, gamma4 (unitless)") # Table 3: gamma4 ARU613 = 0.479
 
     # --- Residual error -------------------------------------------------------
     addSd <- fixed(0); label("Additive residual SD on the log10 bacterial count; not reported (log10 CFU/mL)") # Not reported in Olsson 2024 (typical-value predictions only)
@@ -144,8 +142,8 @@ Olsson_2024_polymyxinB_minocycline_ARU613 <- function() {
 
     # Eqs 4-5: power-function kill rates. PMB raises the MIN kill rate through an
     # Emax function of the PMB concentration (Eq 5 reduces to Eq 4 when cpmb = 0).
-    kdrug_pmb <- slope1_pmb * cpmb^gamma1_pmb
-    kdrug_mino <- slope1_mino * cmino^gamma1_mino * (1 + emax_int * cpmb / (ec50_int + cpmb))
+    kdrug_pmb <- slope1_pmb * cpmb^pow_drug_effect_pmb
+    kdrug_mino <- slope1_mino * cmino^pow_drug_effect_mino * (1 + emax_int * cpmb / (ec50_int + cpmb))
 
     # Eq 6: adaptive-resistance inhibition, beta = 1 for PMB and -1 for MIN.
     inh_pmb <- 1 - slope3_pmb * aron_pmb
@@ -154,7 +152,7 @@ Olsson_2024_polymyxinB_minocycline_ARU613 <- function() {
     # Eqs 9-10: on-rates of adaptive resistance. PMB raises the MIN on-rate
     # through a power function of the PMB concentration (Eq 10).
     kon_pmb <- slope2_pmb * cpmb
-    kon_mino <- slope2_mino * cmino * (1 + slope4_int * cpmb^gamma4_int)
+    kon_mino <- slope2_mino * cmino * (1 + slope4_int * cpmb^pow_pmb_kon_mino)
 
     # Eqs 1-2: bacterial states. The growth term is gated off once the total
     # count falls below 0.01 CFU/mL (1 CFU in the 100 mL working volume): the

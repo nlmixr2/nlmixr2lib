@@ -108,7 +108,7 @@ collects them. Table I rows marked type "C" (computed) are derived inside
 | `lhill` (n_PD) | 2 (estimated) | 2 (held) | 2 (held) | Table I |
 | `emax` (Emax,PD) | 0.9 | 0.9 | 0.9 | Table I (type A) |
 | `lpow_feedback` | 0.02 | 0.01 | 0.017 | Table I (type R) |
-| `lbeta` | 20 | 20 | 20 | Table I (type A) |
+| `lpow_feedback_egress` | 20 | 20 | 20 | Table I (type A) |
 | `lcirc0` (Circ0, 10^9 cells/L) | 4.5 | 4.5 | 4.5 | Table I (example typical value; patient-specific input) |
 | `lthalf_circ` (t1/2, h) | 30 | 30 | 30 | Table I; Results, "Model Parameterization" |
 | `lkd_mat` (kd, 1/h) | 0.001 | 0.001 | 0.001 | Table I (type A) |

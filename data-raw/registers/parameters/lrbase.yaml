@@ -128,5 +128,9 @@ former_names:
   now: lrbase_sbugs
   models: 1
   step: grandfathered-list
+- name: lphi_s
+  now: lrbase_plasmablast
+  models: 2
+  step: greek-letters
 gloss: canonical log-transformed baseline level of a PD / turnover state
 section: Paper-named mechanistic parameters

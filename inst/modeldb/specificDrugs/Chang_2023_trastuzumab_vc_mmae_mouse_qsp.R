@@ -156,9 +156,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     "tumor4"
   )
   paper_specific_parameters <- c(
-    "leps_ab",
     "lfsc",
-    "ltumor_lin_growth",
     "lclmab",
     "lcldmab",
     "lv1mab",
@@ -211,8 +209,8 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     ld_mmae <- fixed(log(1.04)); label("Diffusion rate of MMAE DMMAE (mm^2/h)") # Table 1: 1.04 [41]
     lr_capillary <- fixed(log(0.008)); label("Tumor blood-capillary radius Rcap (mm)") # Table 1: 0.008 [43]
     lr_krogh <- fixed(log(0.075)); label("Average inter-capillary (Krogh) distance Rkrough (mm)") # Table 1: 0.075 [43]
-    leps_ab <- fixed(log(0.24)); label("Tumor void fraction for ADC epsilon_ADC (unitless)") # Table 1: 0.24 [41]
-    leps_mmae <- fixed(log(0.44)); label("Tumor void fraction for MMAE epsilon_MMAE (unitless)") # Table 1: 0.44 [41]
+    lf_volume_available_tumor_ab <- fixed(log(0.24)); label("Tumor void fraction for ADC epsilon_ADC (unitless)") # Table 1: 0.24 [41]
+    lf_volume_available_tumor_mmae <- fixed(log(0.44)); label("Tumor void fraction for MMAE epsilon_MMAE (unitless)") # Table 1: 0.44 [41]
 
     lkon_ag <- fixed(log(1.25)); label("ADC-HER2 association rate kon,Antigen (1/nM/h)") # Table 1: 1.25 [44]
     lkoff_ag <- fixed(log(2.26)); label("ADC-HER2 dissociation rate koff,Antigen (1/h)") # Table 1: 2.26 [44]
@@ -277,8 +275,8 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     d_mmae <- exp(ld_mmae)
     r_capillary <- exp(lr_capillary)
     r_krogh <- exp(lr_krogh)
-    eps_adc <- exp(leps_ab)
-    eps_mmae <- exp(leps_mmae)
+    eps_adc <- exp(lf_volume_available_tumor_ab)
+    f_volume_available_tumor_mmae <- exp(lf_volume_available_tumor_mmae)
     kon_ag <- exp(lkon_ag)
     koff_ag <- exp(lkoff_ag)
     kint_cplx <- exp(lkint_cplx)
@@ -328,7 +326,7 @@ Chang_2023_trastuzumab_vc_mmae_mouse_qsp <- function() {
     ex_adc <- kx_adc * (c_adc - (adc_tumor_unbound / vtumor) / eps_adc) * vtumor
     ex_mab <- kx_adc * (c_mab - (mab_tumor_unbound / vtumor) / eps_adc) * vtumor
     ex_acpl <- kx_adc * (c_acpl - (acpl_tumor_unbound / vtumor) / eps_adc) * vtumor
-    ex_mmae <- kx_mmae * (c_mmae - (mmae_ext_tumor / vtumor) / eps_mmae) * vtumor
+    ex_mmae <- kx_mmae * (c_mmae - (mmae_ext_tumor / vtumor) / f_volume_available_tumor_mmae) * vtumor
 
     # ---- HER2 antigen binding in tumor extracellular space (nmol/h) ----
     # Each species competes for antigen reduced only by its own bound form, as

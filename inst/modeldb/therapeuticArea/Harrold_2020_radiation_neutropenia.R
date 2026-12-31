@@ -77,7 +77,7 @@ Harrold_2020_radiation_neutropenia <- function() {
     notes = "Two pivotal NHP studies: filgrastim pivotal (n = 22 placebo + n = 24 drug = 46; reference 14) and pegfilgrastim pivotal (n = 23 placebo + n = 23 drug = 46; reference 13). Median baseline ANC differs between studies (filgrastim 4.78, pegfilgrastim 1.77 x 10^9 cells/L; Table I and Results). Only the filgrastim pivotal study had female subjects (n = 4 per cohort). The ANC response model was fit to the combined 1346 placebo measurements; the OS model was fit separately per study (5000 bootstrap draws for the OS model)."
   )
 
-  paper_specific_parameters <- c("lambda_bc_filg", "lambda_bc_peg", "lpow_radiation")
+  paper_specific_parameters <- c("pow_boxcox_anc_filgrastim", "pow_boxcox_anc_pegfilgrastim", "lpow_radiation")
 
   ini({
     # ----------------------------------------------------------------------
@@ -109,8 +109,8 @@ Harrold_2020_radiation_neutropenia <- function() {
     # ----------------------------------------------------------------------
     cov_anc_haz_filg <- -2.15     ; label("Filgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)")  # Table III filgrastim: lambda_ANC = -2.15 (95% CI -3.32, -0.966; RSE 28%)
     cov_anc_haz_peg  <- -0.229    ; label("Pegfilgrastim study: hazard slope lambda_ANC on Box-Cox(ANCe) (Eq. 10) (unitless)") # Table III pegfilgrastim: lambda_ANC = -0.229 (95% CI -1.12, -0.00638; RSE 58%)
-    lambda_bc_filg <- -0.347    ; label("Filgrastim study: Box-Cox power parameter lambda_BC (unitless)")        # Table III filgrastim: lambda_BC = -0.347 (95% CI -0.616, -0.0772; RSE 40%)
-    lambda_bc_peg  <-  0.300    ; label("Pegfilgrastim study: Box-Cox power parameter lambda_BC (unitless)")     # Table III pegfilgrastim: lambda_BC = 0.300 (95% CI -0.107, 0.915; RSE 39%)
+    pow_boxcox_anc_filgrastim <- -0.347    ; label("Filgrastim study: Box-Cox power parameter lambda_BC (unitless)")        # Table III filgrastim: lambda_BC = -0.347 (95% CI -0.616, -0.0772; RSE 40%)
+    pow_boxcox_anc_pegfilgrastim  <-  0.300    ; label("Pegfilgrastim study: Box-Cox power parameter lambda_BC (unitless)")     # Table III pegfilgrastim: lambda_BC = 0.300 (95% CI -0.107, 0.915; RSE 39%)
     lke0_filg      <- log(0.668); label("Filgrastim study: effect-compartment equilibration rate k_e0 (1/day)")  # Table III filgrastim: k_e0 = 0.668 (95% CI 0.592, 0.745; RSE 6%)
     lke0_peg       <- log(0.156); label("Pegfilgrastim study: effect-compartment equilibration rate k_e0 (1/day)") # Table III pegfilgrastim: k_e0 = 0.156 (95% CI 0.0221, 0.374; RSE 46%)
 
@@ -153,7 +153,7 @@ Harrold_2020_radiation_neutropenia <- function() {
     # Study-specific OS hazard parameters selected by the STUDY_HARROLD_PEG
     # indicator (0 = filgrastim, 1 = pegfilgrastim; Table III).
     lambda_anc <- cov_anc_haz_filg  * (1 - STUDY_HARROLD_PEG) + cov_anc_haz_peg  * STUDY_HARROLD_PEG
-    lambda_bc  <- lambda_bc_filg  * (1 - STUDY_HARROLD_PEG) + lambda_bc_peg  * STUDY_HARROLD_PEG
+    lambda_bc  <- pow_boxcox_anc_filgrastim  * (1 - STUDY_HARROLD_PEG) + pow_boxcox_anc_pegfilgrastim  * STUDY_HARROLD_PEG
     ke0        <- exp(lke0_filg) * (1 - STUDY_HARROLD_PEG) + exp(lke0_peg) * STUDY_HARROLD_PEG
 
     # ------------------------------------------------------------------

@@ -93,12 +93,6 @@ Dogra_2024_antimir155_human_qsp <- function() {
   paper_specific_parameters <- c(
     "a_am",
     "a_mir",
-    "bl_cd8",
-    "bl_mir",
-    "bl_pd1",
-    "bl_pdl1",
-    "bl_tam",
-    "bl_tumor",
     "clatezo",
     "clchemo",
     "clpembro",
@@ -106,18 +100,11 @@ Dogra_2024_antimir155_human_qsp <- function() {
     "d_chemo",
     "d_np",
     "dx_cap",
-    "eps_cplx",
-    "eps_mir",
     "g0_mir",
     "g0_pd1",
     "g0_pdl1",
-    "gamma0_cd8",
-    "gamma0_tam",
     "gtran_mir",
     "kcl_np",
-    "koff_atezo",
-    "koff_pd1",
-    "koff_pembro",
     "len_ic",
     "sa_tumor",
     "vatezo",
@@ -271,7 +258,7 @@ Dogra_2024_antimir155_human_qsp <- function() {
     g0_mir <- 15.4 ; label("miR-155 production rate (pM/week)") # Table S1 g0^M = 15.4 pM/wk (Fit)
     gtran_mir <- 0.045 ; label("miR-155 exosomal transfer rate constant from TAMs to cancer cells (1/week)") # Table S1 g_tran = 0.045 (Fit)
     kdeg_mir <- fixed(11) ; label("miR-155 degradation rate constant (1/week)") # Table S1 delta_M = 11 wk^-1 (ref 10)
-    eps_mir <- 9.17 ; label("Efficiency of miR-155 at suppressing PD-L1 production (1/pM)") # Table S1 eps_M = 9.17 pM^-1 (Fit)
+    slope_inhibition_mir <- 9.17 ; label("Efficiency of miR-155 at suppressing PD-L1 production (1/pM)") # Table S1 eps_M = 9.17 pM^-1 (Fit)
     km_mir <- 0.26 ; label("Michaelis constant for miR-155 effects on tumor growth and chemoresistance (pM)") # Table S1 k_M = 0.26 pM (Fit)
     a_mir <- 9.89 ; label("Stimulation factor for miR-155 effects on tumor growth and chemoresistance (unitless)") # Table S1 A_M,L = 9.89 (Fit)
 
@@ -290,12 +277,12 @@ Dogra_2024_antimir155_human_qsp <- function() {
     koff_pembro <- fixed(154.36) ; label("PD-1/pembrolizumab unbinding rate constant (1/week)") # Table S1 k_off,Ab2 = 1.5436e2 (H; IS, ref 13)
 
     # --- TAMs and CD8+ T cells (Table S1, H values)
-    gamma0_tam <- fixed(0.0103) ; label("Maximum TAM recruitment rate (cm^3/week)") # Table S1 gamma0^Mphi = 0.0103 (H; Fit, IS)
+    vmax_recruitment_tam <- fixed(0.0103) ; label("Maximum TAM recruitment rate (cm^3/week)") # Table S1 gamma0^Mphi = 0.0103 (H; Fit, IS)
     kdeath_tam <- fixed(0.0208) ; label("TAM death rate constant (1/week)") # Table S1 delta_Mphi = 0.0208 (H; ref 15, IS)
-    gamma0_cd8 <- fixed(0.0135) ; label("Maximum CD8+ T cell infiltration rate (cm^3/week)") # Table S1 gamma0^CD8 = 0.0135 (H; Fit, IS)
+    vmax_infiltration_cd8 <- fixed(0.0135) ; label("Maximum CD8+ T cell infiltration rate (cm^3/week)") # Table S1 gamma0^CD8 = 0.0135 (H; Fit, IS)
     kdeath_cd8 <- fixed(0.21) ; label("CD8+ T cell death rate constant (1/week)") # Table S1 delta_CD8 = 0.21 (H; IS, ref 16)
     kkill_cd8 <- fixed(3) ; label("Maximal CD8+ T cell-induced tumor death rate constant (1/(cm^3*week))") # Table S1 delta_immun = 3 cm^-3 wk^-1 (H; Fit, IS)
-    eps_cplx <- fixed(4.49e9) ; label("Efficiency of the PD-L1/PD-1 complex in suppressing CD8+ T cell killing (1/pM)") # Table S1 eps = 4.49e9 pM^-1 (H; Fit, IS)
+    slope_inhibition_pdl1pd1 <- fixed(4.49e9) ; label("Efficiency of the PD-L1/PD-1 complex in suppressing CD8+ T cell killing (1/pM)") # Table S1 eps = 4.49e9 pM^-1 (H; Fit, IS)
 
     # --- Tumor (Table S1, 'Tumor related parameters')
     km_tam <- 0.27 ; label("Michaelis constant for tumor effects on TAM recruitment (cm^3)") # Table S1 k_L,Mphi = 0.27 cm^3 (Fit)
@@ -374,13 +361,13 @@ Dogra_2024_antimir155_human_qsp <- function() {
     # --- Molecular species (Eqs. S1-S7) ---
     d/dt(mir_tumor) <- g0_mir + gtran_mir * mir_tam * tam / tumor -
       kdeg_mir * (1 + a_am * am_tumor / (ec50_am + am_tumor)) * mir_tumor
-    d/dt(pdl1_tumor) <- g0_pdl1 / (1 + eps_mir * mir_tumor) - kdeg_pdl1 * pdl1_tumor -
+    d/dt(pdl1_tumor) <- g0_pdl1 / (1 + slope_inhibition_mir * mir_tumor) - kdeg_pdl1 * pdl1_tumor -
       kon_pd1 * pdl1_tumor * pd1_tcell - kon_atezo * pdl1_tumor * atezo_tumor +
       koff_pd1 * pdl1pd1_tumor + koff_atezo * atezopdl1_tumor
     d/dt(pdl1pd1_tumor) <- kon_pd1 * pdl1_tumor * pd1_tcell - koff_pd1 * pdl1pd1_tumor
     d/dt(mir_tam) <- g0_mir - gtran_mir * mir_tam -
       kdeg_mir * (1 + a_am * am_tam / (ec50_am + am_tam)) * mir_tam
-    d/dt(pdl1_tam) <- g0_pdl1 / (1 + eps_mir * mir_tam) - kdeg_pdl1 * pdl1_tam -
+    d/dt(pdl1_tam) <- g0_pdl1 / (1 + slope_inhibition_mir * mir_tam) - kdeg_pdl1 * pdl1_tam -
       kon_pd1 * pdl1_tam * pd1_tcell - kon_atezo * pdl1_tam * atezo_tam +
       koff_pd1 * pdl1pd1_tam + koff_atezo * atezopdl1_tam
     d/dt(pdl1pd1_tam) <- kon_pd1 * pdl1_tam * pd1_tcell - koff_pd1 * pdl1pd1_tam
@@ -389,10 +376,10 @@ Dogra_2024_antimir155_human_qsp <- function() {
       koff_pd1 * (pdl1pd1_tumor + pdl1pd1_tam) + koff_pembro * pembropd1_tcell
 
     # --- Cell populations (Eqs. S8-S10) ---
-    d/dt(tam) <- gamma0_tam * tumor / (km_tam + tumor) - kdeath_tam * tam
-    d/dt(cd8) <- gamma0_cd8 * tumor / (km_cd8 + tumor) - kdeath_cd8 * cd8
+    d/dt(tam) <- vmax_recruitment_tam * tumor / (km_tam + tumor) - kdeath_tam * tam
+    d/dt(cd8) <- vmax_infiltration_cd8 * tumor / (km_cd8 + tumor) - kdeath_cd8 * cd8
     d/dt(tumor) <- kgrow * tumor * hmir -
-      kkill_cd8 / (1 + eps_cplx * (pdl1pd1_tumor + pdl1pd1_tam)) * tumor * cd8 -
+      kkill_cd8 / (1 + slope_inhibition_pdl1pd1 * (pdl1pd1_tumor + pdl1pd1_tam)) * tumor * cd8 -
       kkill_chemo * cis_tumor / (ec50_chemo * hmir + cis_tumor) * tumor
 
     # --- Nanoparticles and anti-miR-155 (Eqs. S11-S16) ---

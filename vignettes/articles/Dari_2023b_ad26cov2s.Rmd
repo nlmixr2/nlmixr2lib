@@ -96,8 +96,8 @@ the same trace.
 | `kab_s`, age 55 ((EU/mL)/cell/day) | 3.01 | Table 1 'kAbS' |
 | `kab_l`, male aged 55 ((EU/mL)/cell/day) | 0.394 | Table 1 'kAbL' |
 | `kab_p`, `kp_ab`, `ke_ab` (1/day) | 0.2075, 0.2716, 0.0556 (fixed) | Table 1 |
-| `alpha_wtvna` | 0.732 | Table 1 'alpha'; Results 'Correlation between S-ELISA and wtVNA' |
-| `beta_wtvna` (IC50 per EU/mL) | 3.85 | Table 1 'beta' |
+| `pow_wtvna` | 0.732 | Table 1 'alpha'; Results 'Correlation between S-ELISA and wtVNA' |
+| `ratio_wtvna_antibody` (IC50 per EU/mL) | 3.85 | Table 1 'beta' |
 | `igm_wtvna` (IC50 per EU/mL) | 6.10 | Table 1 'IgM' |
 | `kigm` (1/day) | 0.0368 | Table 1 'kIgM' |
 | `cov_age_kab_s`, `cov_age_kab_l` | -0.221, -0.867 | Table 1; power model `(AGE/55)^e`, Appendix S1 'Covariate analysis' |
@@ -345,8 +345,8 @@ fig2b <- tibble::tribble(
   259, -0.33,
   385, -0.30
 )
-alpha <- exp(ui$theta[["lalpha_wtvna"]])
-beta <- exp(ui$theta[["lbeta_wtvna"]])
+alpha <- exp(ui$theta[["lpow_wtvna"]])
+beta <- exp(ui$theta[["lratio_wtvna_antibody"]])
 igm <- exp(ui$theta[["ligm_wtvna"]])
 kigm <- exp(ui$theta[["lkigm"]])
 

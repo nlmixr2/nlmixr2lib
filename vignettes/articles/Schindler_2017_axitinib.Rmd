@@ -86,8 +86,8 @@ printed per week divided by 7) and the IIV convention.
 | dbp | `lrbase_dbp`, `boxcox_dbp`, `lmrt_dbp`, `lemax_dbp`, `lslope_dbp` | log(78.9), -5.42, log(4.92), log(0.197), log(0.00127) | Table 3 'Diastolic blood pressure model' |
 | dbp | `etalrbase_dbp`, `addSd_dbp` | 0.00453, 6.13 mmHg | Table 3; Supplement 2 dBP `$OMEGA`, `$SIGMA 37.6` |
 | dbp | `d/dt(dbp)`, Box-Cox eta | n/a | Eq. 4; Supplement 2 dBP `$PK` / `$DES` |
-| os | `beta0_os`, `lshape_reciprocal_os`, `cov_sld_os` | 7.09, log(0.298), 0.0115 /mm | Table 3 'Overall survival model'; Eqs. 5-6 |
-| os | `beta0_cens`, `lshape_reciprocal_cens` | 6.21, log(0.162) | Supplement 2 OS control stream `$THETA` |
+| os | `ltime_haz_os`, `lshape_reciprocal_os`, `cov_sld_os` | 7.09, log(0.298), 0.0115 /mm | Table 3 'Overall survival model'; Eqs. 5-6 |
+| os | `ltime_haz_cens`, `lshape_reciprocal_cens` | 6.21, log(0.162) | Supplement 2 OS control stream `$THETA` |
 | os | sVEGFR-3 / tumour sub-model (fixed) | as biomarkers_sld | Supplement 2 OS control stream `$PK` / `$DES` |
 | skit | `lrbase_skit`, `slope_skit`, IIV, `expSd_skit` | log(37700), 7.71 pg/mL/day, 0.21^2, 19^2, 0.124 | Supplement 1 'Final sKIT model', Eq. S1 |
 

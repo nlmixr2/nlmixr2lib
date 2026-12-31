@@ -105,7 +105,7 @@ Shahraz_2024_falbikitug <- function() {
     )
   )
 
-  paper_specific_parameters <- c("llifr_ss", "gp130_ss", "coef_qlif", "mu_qlif")
+  paper_specific_parameters <- c("llifr_ss", "gp130_ss", "coef_qlif", "pow_mw_qlif")
 
   ini({
     # --- Fitted AZD0171 PK and LIF / LIFR parameters (medians of individual fits) ---
@@ -136,7 +136,7 @@ Shahraz_2024_falbikitug <- function() {
     mw_lif <- fixed(25); label("Molecular weight of LIF (kDa)") # Table S4 MW_LIF 25
     mw_drug_lif <- fixed(175); label("Molecular weight of the AZD0171:LIF complex (kDa)") # Table S4 MW_DrugLIF 175
     coef_qlif <- fixed(2.25); label("Coefficient of the Li 2017 size-clearance relation for LIF intercompartmental clearance (L/h)") # Table S4 gamma 2.25, Li 2017
-    mu_qlif <- fixed(2.48); label("Exponent of the Li 2017 size-clearance relation for LIF intercompartmental clearance (unitless)") # Table S4 mu 2.48, Li 2017
+    pow_mw_qlif <- fixed(2.48); label("Exponent of the Li 2017 size-clearance relation for LIF intercompartmental clearance (unitless)") # Table S4 mu 2.48, Li 2017
 
     # --- Between-patient variability for the virtual-patient simulations ---
     # Results: the five fitted parameters were 'taken from a log-normal
@@ -180,7 +180,7 @@ Shahraz_2024_falbikitug <- function() {
     pcap_drug <- (-10.43 * log(mw_drug) + 53.46) * 3600 / 1000
     pcap_drug_lif <- (-10.43 * log(mw_drug) + 53.46) * 3600 / 1000
     # Li 2017 relation, Table S5 rule 7 (0.271 L/h)
-    q_lif <- coef_qlif * mw_lif^(-mu_qlif) * (70 / 0.028)^0.75
+    q_lif <- coef_qlif * mw_lif^(-pow_mw_qlif) * (70 / 0.028)^0.75
     # Tumor radius from volume, Table S5 rule 8 (L -> cm^3)
     r_tumor <- (3 * v_tumor * 1000 / (4 * pi))^(1 / 3)
 

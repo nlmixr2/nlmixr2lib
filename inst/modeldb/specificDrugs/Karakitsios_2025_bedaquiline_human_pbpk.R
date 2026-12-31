@@ -244,7 +244,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
 
     # Equation (S15) tau: "fixed to a very small positive constant to avoid
     # infinities for t = 0"; the value is not reported. See vignette Errata.
-    tau_caseum  <- fixed(1e-3)  ; label("Onset-time regulariser tau of equation (S15) (h)")
+    tdelay_caseum_onset  <- fixed(1e-3)  ; label("Onset-time regulariser tau of equation (S15) (h)")
     flys_cell   <- fixed(0.078) ; label("Lysosomal contribution to cellular volume fLys(AM) (unitless)")  # Supporting Information: 7.8% in rat alveolar macrophages (Ufuk 2017), "assumed that the lysosomal contribution to the cellular volume in humans is the same as in rats"
     ratio_cas1  <- fixed(1.67)  ; label("Volume ratio outer caseum : caseum-1 (unitless)")        # Supporting Information: "The same value of 1.67 was used for ratio1 in humans as well"
     ratio_inner <- fixed(1.0)   ; label("Volume ratio caseum(n-1) : caseum(n) for n = 2..6 (unitless)")   # Supporting Information: "a value equal to 1 was used for all other ratios, namely ratio2 to ratio6"
@@ -367,7 +367,7 @@ Karakitsios_2025_bedaquiline_human_pbpk <- function() {
     # -------------------------------------------------------------------
     # 8. Infected lung -- caseous granuloma, equations (S12)-(S15).
     # -------------------------------------------------------------------
-    kcaseum   <- kcas / (t + tau_caseum)^h_caseum
+    kcaseum   <- kcas / (t + tdelay_caseum_onset)^h_caseum
     x_foamy   <- (r_lys + 1) / (1 + kp_foamy * r_lys)
     vfac_cas1 <- 1 + ratio_cas1 / kp_caseum
 

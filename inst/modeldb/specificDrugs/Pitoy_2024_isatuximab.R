@@ -15,8 +15,6 @@ Pitoy_2024_isatuximab <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "mg/L")
   dosing <- c("central", "depot_kpd_dexamethasone", "depot_kpd_pomalidomide")
 
-  paper_specific_parameters <- c("llambda_pfs")
-
   compartmentData <- list(
     central = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "isatuximab", units = "mg", specimen = "plasma", verified = TRUE),
@@ -237,7 +235,7 @@ Pitoy_2024_isatuximab <- function() {
 
     # --- PFS submodel (Pitoy 2024 Table 3, log-logistic TTE part).
     lshape_haz_pfs <- log(1.86); label("Log-logistic shape parameter alpha of the baseline PFS hazard (unitless)") # Table 3: alpha = 1.86 (RSE 10%)
-    llambda_pfs <- log(293.3); label("Log-logistic scale parameter lambda of the baseline PFS hazard (day)") # Table 3: lambda = 293.3 days (RSE 27%)
+    ltime_haz_pfs <- log(293.3); label("Log-logistic scale parameter lambda of the baseline PFS hazard (day)") # Table 3: lambda = 293.3 days (RSE 27%)
     cov_mprotein_slope_pfs <- 14; label("Log-hazard coefficient beta_M of the serum M-protein slope dM/dt on PFS (day*L/g)") # Table 3: beta_M = 14 (RSE 9%)
     cov_b2m_pfs <- 0.52; label("Log-hazard coefficient beta_B2MBL of log(B2M/4.38) on PFS (unitless)") # Table 3: beta_B2MBL = 0.52 (RSE 20%)
     cov_dexamethasone_pfs <- -0.59; label("Log-hazard coefficient beta_DEX of dexamethasone co-administration on PFS (unitless)") # Table 3: beta_DEX = -0.59 (RSE 20%)
@@ -315,10 +313,10 @@ Pitoy_2024_isatuximab <- function() {
 
     # --- PFS: log-logistic baseline hazard * exp(baseline covariates + link
     # coefficient * dM/dt), with hazard starting at t = 0 (first dose).
-    lambda_pfs <- exp(llambda_pfs)
+    time_haz_pfs <- exp(ltime_haz_pfs)
     shape_haz_pfs <- exp(lshape_haz_pfs)
-    tsc_pfs <- t / lambda_pfs
-    hazard0_pfs <- (shape_haz_pfs / lambda_pfs) * tsc_pfs^(shape_haz_pfs - 1) / (1 + tsc_pfs^shape_haz_pfs)
+    tsc_pfs <- t / time_haz_pfs
+    hazard0_pfs <- (shape_haz_pfs / time_haz_pfs) * tsc_pfs^(shape_haz_pfs - 1) / (1 + tsc_pfs^shape_haz_pfs)
     # Cap log-hazard multiplier at 50 to avoid floating-point overflow when
     # extreme IIV draws drive rapid regrowth; at the cap survival is already 0.
     linpred_pfs <- cov_dexamethasone_pfs * CONMED_DEXAMETHASONE +

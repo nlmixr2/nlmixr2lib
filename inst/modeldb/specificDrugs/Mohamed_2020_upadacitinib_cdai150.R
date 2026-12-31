@@ -21,7 +21,13 @@ Mohamed_2020_upadacitinib_cdai150 <- function() {
   # Markov state-occupancy probabilities (s_<state> namespace), not drug
   # compartments.
   paper_specific_compartments <- c("s_noresp", "s_resp", "s_dropout")
-  paper_specific_parameters <- c("llambda01", "llambda0d", "llambda10", "llambda1d", "lscale_lambda")
+  paper_specific_parameters <- c(
+    "lk_noresp_resp",
+    "lk_noresp_dropout",
+    "lk_resp_noresp",
+    "lk_resp_dropout",
+    "lscale_lambda"
+  )
 
   units <- list(
     time = "h",
@@ -80,13 +86,13 @@ Mohamed_2020_upadacitinib_cdai150 <- function() {
     # Placebo K01 and K10 were fixed from the placebo-only fit (Supplement
     # Methods). Table S5 footnote b: every rate was estimated as exp(theta);
     # the control stream writes 10**THETA.
-    llambda01 <- fixed(log(0.0000813))
+    lk_noresp_resp <- fixed(log(0.0000813))
     label("Placebo rate CDAI >= 150 -> CDAI < 150 (1/h)") # Table S5 'K01 [1/hour]' CDAI < 150 = 0.0000813 fix
-    llambda10 <- fixed(log(0.000309))
+    lk_resp_noresp <- fixed(log(0.000309))
     label("Placebo rate CDAI < 150 -> CDAI >= 150 (1/h)") # Table S5 'K10 [1/hour]' CDAI < 150 = 0.000309 fix
-    llambda0d <- log(0.0000708)
+    lk_noresp_dropout <- log(0.0000708)
     label("Rate CDAI >= 150 -> dropout (1/h)") # Table S5 'K0D [1/hour]' CDAI < 150 = 0.0000708
-    llambda1d <- log(0.0000427)
+    lk_resp_dropout <- log(0.0000427)
     label("Rate CDAI < 150 -> dropout (1/h)") # Table S5 'K1D [1/hour]' CDAI < 150 = 0.0000427
     lscale_lambda <- log(1.25)
     label("Multiplicative factor on both K01 and K10 at all times (unitless)") # Table S5 'Multiplicative factor for K01 and K10 for all times' = 1.25 (footnote f)
@@ -98,7 +104,7 @@ Mohamed_2020_upadacitinib_cdai150 <- function() {
     label("Steady-state trough upadacitinib concentration giving half of Emax (ng/mL)") # Table S5 'EC50 (ng/mL)' CDAI < 150 = 10.2
     lhill <- fixed(log(1))
     label("Hill coefficient of the concentration-effect relationship (unitless)") # Table S7 example control stream (clinical remission) 'HILL=THETA(9)' with THETA(9) = 1 FIX; same template assumed
-    cov_early_lambda01 <- 3.60
+    cov_early_k_noresp_resp <- 3.60
     label("Constant added to the K01 drug-effect factor during the first four weeks (unitless)") # Table S5 'Increase parameter for K01 in first 4 weeks' = 3.60; footnote e: (1 + Emax model + theta3) x K01
 
     # Placeholder residual: the Markov likelihood is categorical (observed state
@@ -124,19 +130,19 @@ Mohamed_2020_upadacitinib_cdai150 <- function() {
     early <- 0
     if (t <= 672) early <- 1
     scale_lambda <- exp(lscale_lambda)
-    lambda01 <- exp(llambda01) * (eff + cov_early_lambda01 * early) * scale_lambda
-    lambda10 <- exp(llambda10) * scale_lambda
-    lambda0d <- exp(llambda0d)
-    lambda1d <- exp(llambda1d)
+    k_noresp_resp <- exp(lk_noresp_resp) * (eff + cov_early_k_noresp_resp * early) * scale_lambda
+    k_resp_noresp <- exp(lk_resp_noresp) * scale_lambda
+    k_noresp_dropout <- exp(lk_noresp_dropout)
+    k_resp_dropout <- exp(lk_resp_dropout)
 
     # ---- State-occupancy probabilities (Figure S3) -------------------------------
     # The control stream integrates the transition probabilities from the
     # previous observed state; integrating the occupancy probabilities from
     # 'everyone starts with CDAI >= 150' gives the population curves the paper
     # simulates. Dropout is absorbing.
-    d/dt(s_noresp) <- -(lambda01 + lambda0d) * s_noresp + lambda10 * s_resp
-    d/dt(s_resp) <- lambda01 * s_noresp - (lambda10 + lambda1d) * s_resp
-    d/dt(s_dropout) <- lambda0d * s_noresp + lambda1d * s_resp
+    d/dt(s_noresp) <- -(k_noresp_resp + k_noresp_dropout) * s_noresp + k_resp_noresp * s_resp
+    d/dt(s_resp) <- k_noresp_resp * s_noresp - (k_resp_noresp + k_resp_dropout) * s_resp
+    d/dt(s_dropout) <- k_noresp_dropout * s_noresp + k_resp_dropout * s_resp
     s_noresp(0) <- 1
 
     # CDAI < 150 and not dropped out (nonresponder imputation).

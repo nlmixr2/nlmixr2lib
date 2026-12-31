@@ -41,7 +41,7 @@ Byun_2019_adc_bystander_delay_qsp <- function() {
     "tumor_neg"
   )
 
-  paper_specific_parameters <- c("beta_agpos", "c_growth", "theta_delay", "tumor_max")
+  paper_specific_parameters <- c("f_agpos", "c_growth", "tumor_max")
   units <- list(
     time = "day",
     dosing = "nM (initial intracellular payload concentration c0 in cint_p at t = 0; set c0 = 0 for untreated control or to dose via event table)",
@@ -140,7 +140,7 @@ Byun_2019_adc_bystander_delay_qsp <- function() {
     label("Payload cellular influx rate constant kin (1/day)") # Results: scaled to kin = 1/day (literature Khera 2018 [16]: 8.46e-2/min = 121.824/day)
     kout <- fixed(2)
     label("Payload cellular efflux rate constant kout; 0 turns off bystander killing (1/day)") # Results: k = kout/kin = 2 with kin = 1/day (kout = 0 for no bystander killing in Fig. 5a)
-    beta_agpos <- fixed(0.5)
+    f_agpos <- fixed(0.5)
     label("Proportion of target-positive Ag+ tumor cells beta (fraction)") # Methods & Results: beta in (0, 1]; swept 0.1 to 1.0 in Fig. 5
     c0 <- fixed(200)
     label("Initial intracellular payload concentration in Ag+ cells C0 (nM)") # Methods: Cint,p(0) = 200 nM
@@ -164,14 +164,14 @@ Byun_2019_adc_bystander_delay_qsp <- function() {
     label("Initial total tumor volume T0 (mm^3)") # Methods: initial tumor size T0 = 1000 mm^3; T1(0) = beta*T0, T2(0) = (1 - beta)*T0
     tumor_max <- fixed(20000)
     label("Maximum tumor volume carrying capacity Tmax (mm^3)") # Results: Tmax = 2e4 mm^3 assumed for logistic growth F(t) = 1 - T/Tmax
-    theta_delay <- fixed(0.1)
+    mtt_delay_stage <- fixed(0.1)
     label("Erlang age-structure stage time constant theta (day)") # Results (Eq. 3): 'The rate parameter theta is chosen as 0.1 days'
   })
 
   model({
     rbase <- exp(lrbase)
-    t1_init <- beta_agpos * rbase
-    t2_init <- (1 - beta_agpos) * rbase
+    t1_init <- f_agpos * rbase
+    t2_init <- (1 - f_agpos) * rbase
 
     # Initial conditions (Methods & Results, Eq. 3)
     # Note: the paper states F_phi^1(0) = c*E0*T0 and F_phi^m(0) = 0 for m > 1
@@ -190,8 +190,8 @@ Byun_2019_adc_bystander_delay_qsp <- function() {
     tumor_neg(0) <- t2_init
 
     # Eq. 2: Intracellular and extracellular payload exchange (closed in vitro system)
-    d/dt(cint_p) <- beta_agpos * kin * cext_p - kout * cint_p
-    d/dt(cint_n) <- (1 - beta_agpos) * kin * cext_p - kout * cint_n
+    d/dt(cint_p) <- f_agpos * kin * cext_p - kout * cint_p
+    d/dt(cint_n) <- (1 - f_agpos) * kin * cext_p - kout * cint_n
     d/dt(cext_p) <- -kin * cext_p + kout * cint_p + kout * cint_n
 
     # Independent Emax inhibition functions for Ag+ and Ag- tumor subpopulations (Methods)
@@ -200,16 +200,16 @@ Byun_2019_adc_bystander_delay_qsp <- function() {
 
     # Eq. 3: Age-structured Erlang transit TGI (n = 3 stages, inferred from Fig. 5)
     # Ag+ subpopulation (T1)
-    d/dt(fphi_pos1) <- c_growth * e_pos * (1 - tumor_pos / tumor_max) * tumor_pos - (1 / theta_delay) * fphi_pos1
-    d/dt(fphi_pos2) <- (1 / theta_delay) * (fphi_pos1 - fphi_pos2)
-    d/dt(fphi_pos3) <- (1 / theta_delay) * (fphi_pos2 - fphi_pos3)
-    d/dt(tumor_pos) <- (1 / theta_delay) * fphi_pos3 - kdeg * tumor_pos
+    d/dt(fphi_pos1) <- c_growth * e_pos * (1 - tumor_pos / tumor_max) * tumor_pos - (1 / mtt_delay_stage) * fphi_pos1
+    d/dt(fphi_pos2) <- (1 / mtt_delay_stage) * (fphi_pos1 - fphi_pos2)
+    d/dt(fphi_pos3) <- (1 / mtt_delay_stage) * (fphi_pos2 - fphi_pos3)
+    d/dt(tumor_pos) <- (1 / mtt_delay_stage) * fphi_pos3 - kdeg * tumor_pos
 
     # Ag- subpopulation (T2)
-    d/dt(fphi_neg1) <- c_growth * e_neg * (1 - tumor_neg / tumor_max) * tumor_neg - (1 / theta_delay) * fphi_neg1
-    d/dt(fphi_neg2) <- (1 / theta_delay) * (fphi_neg1 - fphi_neg2)
-    d/dt(fphi_neg3) <- (1 / theta_delay) * (fphi_neg2 - fphi_neg3)
-    d/dt(tumor_neg) <- (1 / theta_delay) * fphi_neg3 - kdeg * tumor_neg
+    d/dt(fphi_neg1) <- c_growth * e_neg * (1 - tumor_neg / tumor_max) * tumor_neg - (1 / mtt_delay_stage) * fphi_neg1
+    d/dt(fphi_neg2) <- (1 / mtt_delay_stage) * (fphi_neg1 - fphi_neg2)
+    d/dt(fphi_neg3) <- (1 / mtt_delay_stage) * (fphi_neg2 - fphi_neg3)
+    d/dt(tumor_neg) <- (1 / mtt_delay_stage) * fphi_neg3 - kdeg * tumor_neg
 
     # Derived observables (Fig. 5)
     cint_total <- cint_p + cint_n

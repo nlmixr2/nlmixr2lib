@@ -33,11 +33,7 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     "pow_ala",
     "pow_pbg",
     "pow_tpor",
-    "theta_phe_ala",
-    "theta_phe_heme",
-    "theta_pbgd_s",
-    "theta_pbgd_l",
-    "theta_por1_0",
+    "offset_por1_baseline",
     "s_serum_liver",
     "lk_urine_ala",
     "lk_urine_pbg",
@@ -323,26 +319,26 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     # Table 2, row 'gamma_tPOR': 1.45 (95% CI 1.25-1.70).
 
     # ---- Phenobarbital-induced acute attacks (Table 2; Equations 9-10) ------
-    theta_phe_ala <- 2.99e-2
+    slope_phe_ala <- 2.99e-2
     label("Slope of phenobarbital stimulation of hepatic ALA synthesis (L/mg)")
     # Table 2, row 'theta_Phe,ALA': 2.99e-2 L * mg^-1 (95% CI 1.91e-2 to 4.03e-2).
 
-    theta_phe_heme <- 7.23e-2
+    slope_phe_heme <- 7.23e-2
     label("Slope of phenobarbital stimulation of hepatic heme degradation (L/mg)")
     # Table 2, row 'theta_Phe,Heme': 7.23e-2 L * mg^-1 (95% CI 1.00e-2 to 4.19e-1).
 
     # ---- Exogenous PBGD effects (Table 2; Equations 11-13; Figure S2) -------
-    theta_pbgd_s <- 1.38e-4
+    slope_conversion_pbgd_serum <- 1.38e-4
     label("Efficiency of exogenous PBGD conversion of PBG to POR1 in serum (uL*h/pmol)")
     # Table 2, row 'theta_PBGD,S': 1.38e-4 uL serum * h * pmol URO^-1
     # (95% CI 5.70e-5 to 2.38e-4).
 
-    theta_pbgd_l <- 1.03e-4
+    slope_conversion_pbgd_liver <- 1.03e-4
     label("Efficiency of exogenous PBGD conversion of PBG to tPOR in liver (uL*h/pmol)")
     # Table 2, row 'theta_PBGD,L': 1.03e-4 uL serum * h * pmol URO^-1
     # (95% CI 4.24e-5 to 1.63e-4).
 
-    theta_por1_0 <- fixed(0.10)
+    offset_por1_baseline <- fixed(0.10)
     label("Offset yielding baseline POR1 fraction of 0.909 without exogenous PBGD (unitless)")
     # Table 2, row 'theta_POR1,0': 0.10 (no CI; Methods: parameter held constant
     # so FPOR1 = 1 / (1 + 0.10) = 0.909 at baseline).
@@ -412,7 +408,7 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     h_ala_0 <- 1
     h_pbg_0 <- (kenz * km) / (vmax - kenz)
     h_tpor_0 <- 1
-    h_heme_0 <- 1 - 1 / (1 + theta_por1_0)
+    h_heme_0 <- 1 - 1 / (1 + offset_por1_baseline)
 
     h_ala(0) <- h_ala_0
     h_pbg(0) <- h_pbg_0
@@ -439,25 +435,25 @@ VeraYunca_2022_rhPBGD_mouse_qsp <- function() {
     d/dt(central_phe) <- -(cl_phe / vCc_phe) * central_phe
 
     # ---- 6. Hepatic PBGD effects and heme precursors ODEs (Figure S2) -------
-    e_pbgd_l <- 1 + theta_pbgd_l * s_sl * (Cc + effect)
-    f_por1 <- 1 / (e_pbgd_l + theta_por1_0)
+    e_pbgd_l <- 1 + slope_conversion_pbgd_liver * s_sl * (Cc + effect)
+    f_por1 <- 1 / (e_pbgd_l + offset_por1_baseline)
 
     fdbk_heme <- (h_heme_0 / h_heme)^pow_feedback_heme
     fdbk_pbg <- (h_pbg_0 / h_pbg)^pow_feedback_pbgd
     mm_pbgd <- vmax / (km + h_pbg)
 
-    d/dt(h_ala) <- kenz * fdbk_heme * (1 + theta_phe_ala * Cc_phe) -
+    d/dt(h_ala) <- kenz * fdbk_heme * (1 + slope_phe_ala * Cc_phe) -
       kenz * fdbk_pbg * h_ala
     d/dt(h_pbg) <- kenz * fdbk_pbg * h_ala -
       mm_pbgd * e_pbgd_l * h_pbg
     d/dt(h_tpor) <- mm_pbgd * e_pbgd_l * h_pbg - kenz * h_tpor
     d/dt(h_heme) <- kenz * h_tpor * (1 - f_por1) -
-      kenz * (1 + theta_phe_heme * Cc_phe) * h_heme
+      kenz * (1 + slope_phe_heme * Cc_phe) * h_heme
 
     # ---- 7. Blood heme precursors & urinary excretion (Figure S2) -----------
     b_ala <- h_ala
     b_pbg <- h_pbg
-    b_por1 <- theta_pbgd_s * Cc * b_pbg + h_tpor * f_por1
+    b_por1 <- slope_conversion_pbgd_serum * Cc * b_pbg + h_tpor * f_por1
 
     d/dt(urine_ala) <- k_urine_ala * (b_ala^pow_ala)
     d/dt(urine_pbg) <- k_urine_pbg * (b_pbg^pow_pbg)

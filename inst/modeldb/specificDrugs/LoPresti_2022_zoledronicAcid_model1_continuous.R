@@ -3,14 +3,7 @@ LoPresti_2022_zoledronicAcid_model1_continuous <- function() {
   reference <- "Lo Presti E, D'Orsi L, De Gaetano A. A Mathematical Model of In Vitro Cellular Uptake of Zoledronic Acid and Isopentenyl Pyrophosphate Accumulation. Pharmaceutics. 2022;14(6):1262. doi:10.3390/pharmaceutics14061262"
   vignette <- "LoPresti_2022_zoledronicAcid_ipp"
 
-  paper_specific_parameters <- c(
-    "lkeff_medium",
-    "keff_intracellular",
-    "lrho_zy",
-    "kdeg_ipp_irreducible",
-    "lkxgz",
-    "llambda_gz"
-  )
+  paper_specific_parameters <- c("lkeff_medium", "keff_intracellular", "lsf_medium_intracellular", "lkxgz")
 
   units <- list(
     time = "h",
@@ -50,23 +43,23 @@ LoPresti_2022_zoledronicAcid_model1_continuous <- function() {
     lk_intracellular_medium <- log(0.001); label("ZA transfer rate constant from cells to medium kYZ (1/h)") # Table 2: kYZ = 0.001 /h
     lkeff_medium <- log(0.004); label("ZA loss (degradation) rate constant in the medium kXY (1/h)") # Table 2: kXY = 0.004 /h
     keff_intracellular <- fixed(0); label("ZA loss (degradation) rate constant within the cells kXZ (1/h)") # Table 2: kXZ = 0; Section 3.5: estimated at extremely small values and fixed at zero
-    lrho_zy <- log(25.46); label("Conversion factor from medium ZA concentration to intracellular ZA content rhoZY (pmol/mg/uM)") # Table 2: rhoZY = 25.46 pmol/mgprot/uM
+    lsf_medium_intracellular <- log(25.46); label("Conversion factor from medium ZA concentration to intracellular ZA content rhoZY (pmol/mg/uM)") # Table 2: rhoZY = 25.46 pmol/mgprot/uM
 
     # IPP antigen dynamics sub-model: Lo Presti 2022 Table 4, Model 1 'Continuous' column
     kdeg_ipp_irreducible <- 0.101; label("Irreducible IPP elimination rate constant kXG (1/h)") # Table 4: kXG = 0.101 /h
     lkxgz <- log(13.25); label("ZA-suppressible IPP elimination rate constant kXGZ (1/h)") # Table 4: kXGZ = 13.25 /h
     lrbase <- log(12.71); label("Drug-free baseline intracellular IPP G0 (pmol/mg)") # Table 4: G0 = 12.71 pmol/mgprot
-    llambda_gz <- log(0.195); label("Rate of exponential decay of the suppressible IPP elimination with intracellular ZA lambdaGZ (mg/pmol)") # Table 4: lambdaGZ = 0.195 /(pmol/mgprot)
+    lslope_inhibition_zoledronic_acid <- log(0.195); label("Rate of exponential decay of the suppressible IPP elimination with intracellular ZA lambdaGZ (mg/pmol)") # Table 4: lambdaGZ = 0.195 /(pmol/mgprot)
   })
 
   model({
     k_medium_intracellular <- exp(lk_medium_intracellular)
     k_intracellular_medium <- exp(lk_intracellular_medium)
     keff_medium <- exp(lkeff_medium)
-    rho_zy <- exp(lrho_zy)
+    sf_medium_intracellular <- exp(lsf_medium_intracellular)
     kxgz <- exp(lkxgz)
     rbase <- exp(lrbase)
-    lambda_gz <- exp(llambda_gz)
+    slope_inhibition_zoledronic_acid <- exp(lslope_inhibition_zoledronic_acid)
 
     # Section 2.2: kG = (kXG + kXGZ) * G0 = kXGtot * G0, the production rate
     # that holds IPP at G0 in the absence of ZA (Table 4: kXGtot = 13.35 /h,
@@ -78,12 +71,12 @@ LoPresti_2022_zoledronicAcid_model1_continuous <- function() {
     # pmol/mg protein in the cells, so Z + rho_zy * Y is conserved by the
     # exchange terms.
     d/dt(medium) <- -(k_medium_intracellular + keff_medium) * medium +
-      k_intracellular_medium / rho_zy * intracellular
-    d/dt(intracellular) <- rho_zy * k_medium_intracellular * medium -
+      k_intracellular_medium / sf_medium_intracellular * intracellular
+    d/dt(intracellular) <- sf_medium_intracellular * k_medium_intracellular * medium -
       (keff_intracellular + k_intracellular_medium) * intracellular
 
     # Eq 3: intracellular ZA suppresses the suppressible part of IPP elimination.
-    d/dt(ipp) <- kin - (kdeg_ipp_irreducible + kxgz * exp(-lambda_gz * intracellular)) * ipp
+    d/dt(ipp) <- kin - (kdeg_ipp_irreducible + kxgz * exp(-slope_inhibition_zoledronic_acid * intracellular)) * ipp
     ipp(0) <- rbase
   })
 }

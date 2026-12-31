@@ -68,17 +68,17 @@ Viral dynamics model (`Lisowski_2026_PB28_viraldynamics`), joint
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `lbeta` (beta)       | 2.85e-7 mL/(PFUe*h) | Table 2 |
+| `lkinfect` (beta)       | 2.85e-7 mL/(PFUe*h) | Table 2 |
 | `ltauL` (tauL)       | 11.96 h    | Table 2 |
 | `ltauI` (tauI)       | 4.50 h     | Table 2 |
 | `nlat` (nL, fixed)   | 4          | Table 2 |
 | `lp_virus` (p)       | 3.09e5 PFUe/(h*mL) | Table 2 |
-| `lomega0` (omega0)   | 0.62       | Table 2 |
+| `larea_kwash` (omega0)   | 0.62       | Table 2 |
 | `emax` (fixed)       | 1          | Table 2 |
 | `lic50` (IC50,eps)   | 0.257 uM   | Table 2 |
 | `hill` (N_eps)       | 0.86       | Table 2 |
-| `omega_t` (fixed)    | 1 h        | Methods (washing rate) |
-| `omega_d` (fixed)    | 0.05 h     | Methods (washing rate) |
+| `time_wash` (fixed)    | 1 h        | Methods (washing rate) |
+| `sd_time_wash` (fixed)    | 0.05 h     | Methods (washing rate) |
 | `d/dt(target ... virus)` | n/a    | Equations 1-5 |
 | `eff` (Hill)         | n/a        | Equation 6 |
 | `wash` (Gaussian)    | n/a        | Equation 7 |

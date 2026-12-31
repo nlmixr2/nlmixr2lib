@@ -308,5 +308,13 @@ former_names:
   now: hill_tv
   models: 9
   step: gamma-x
+- name: kappa
+  now: hill_favipiravir
+  models: 1
+  step: greek-letters
+- name: lkappa
+  now: lhill_lh
+  models: 2
+  step: greek-letters
 gloss: canonical Hill / sigmoid-shape coefficient
 section: Paper-named mechanistic parameters

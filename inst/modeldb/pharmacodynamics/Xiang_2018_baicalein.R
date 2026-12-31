@@ -123,11 +123,13 @@ Xiang_2018_baicalein <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lpow_inos")
+
   ini({
     # ------------------------------------------------------------------
     # Estimated typical-value mechanism parameters (Xiang 2018 Table 1).
     # ------------------------------------------------------------------
-    lalpha <- log(0.0832)
+    lslope_bai <- log(0.0832)
     label("alpha -- log-linear coefficient of baicalein inhibition on TNF-alpha production (unitless)")
     # Xiang 2018 Table 1, row 1: a = 0.0832, RSE 15%. The Discussion
     # rephrases the magnitude as "TNF-alpha inhibition increases by about
@@ -181,7 +183,7 @@ Xiang_2018_baicalein <- function() {
     # to have units uM/h. Same Table-1 unit-label slip as kinTNFa;
     # see vignette Errata.
 
-    ldelta <- log(1.35)
+    lpow_inos <- log(1.35)
     label("delta -- exponential amplification of iNOS for NO production (unitless)")
     # Xiang 2018 Table 1, row 10: delta = 1.35, RSE 9%. NO is
     # amplified from iNOS as iNOS^delta in Eq 7.
@@ -256,7 +258,7 @@ Xiang_2018_baicalein <- function() {
     # ================================================================
     # 1. Back-transform estimated structural parameters from log scale.
     # ================================================================
-    alpha      <- exp(lalpha)
+    slope_bai      <- exp(lslope_bai)
     kin_tnf    <- exp(lkin_tnf)
     kout_tnf   <- exp(lkout_tnf)
     kin_il6    <- exp(lkin_il6)
@@ -265,7 +267,7 @@ Xiang_2018_baicalein <- function() {
     kin_inos   <- exp(lkin_inos)
     mtt_inos       <- exp(lmtt_inos)
     kin_no     <- exp(lkin_no)
-    delta      <- exp(ldelta)
+    pow_inos      <- exp(lpow_inos)
     rbase_tnf  <- exp(lrbase_tnf)
     rbase_il6  <- exp(lrbase_il6)
     rbase_inos <- exp(lrbase_inos)
@@ -280,7 +282,7 @@ Xiang_2018_baicalein <- function() {
     #    less than 5% at the three tested concentrations (10, 20,
     #    40 uM); see vignette Errata.
     # ================================================================
-    f_bai <- alpha * log(CONC_BAI_UM + 1)
+    f_bai <- slope_bai * log(CONC_BAI_UM + 1)
 
     # ================================================================
     # 3. TNF-alpha indirect response (Xiang 2018 Eq 1):
@@ -324,7 +326,7 @@ Xiang_2018_baicalein <- function() {
     #    koutNO held at 0 per source (same plateau rationale as
     #    koutiNOS).
     # ================================================================
-    d/dt(no) <- kin_no * inos^delta - kout_no * no
+    d/dt(no) <- kin_no * inos^pow_inos - kout_no * no
 
     # ================================================================
     # 8. Initial conditions: control (t = 0) measurements. Setting

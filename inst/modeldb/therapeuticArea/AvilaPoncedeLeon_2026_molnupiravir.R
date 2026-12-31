@@ -90,8 +90,8 @@ AvilaPoncedeLeon_2026_molnupiravir <- function() {
     ec50 <- 338.84      ; label("In-vivo plasma EC50 for viral inhibition (ng/mL)")  # Table 2, NHP nasal = 10^2.53 (lung/BAL = 10^2.1 = 125.89)
 
     # ---- Within-host viral dynamics (Table 1, nasal typical values) --------
-    beta_inf <- 0.00123027 ; label("Viral infectivity rate (mL/PFU/day)")       # Table 1 nasal = 10^-2.91 (lung = 10^-2.14 = 0.00724436)
-    delta <- 2.96      ; label("Productively infected cell death rate (1/day)")      # Table 1 nasal (lung = 3.07)
+    kinfect <- 0.00123027 ; label("Viral infectivity rate (mL/PFU/day)")       # Table 1 nasal = 10^-2.91 (lung = 10^-2.14 = 0.00724436)
+    kdeath_infected <- 2.96      ; label("Productively infected cell death rate (1/day)")      # Table 1 nasal (lung = 3.07)
     f_virus_infectious <- 0.0075       ; label("Infectious fraction of produced virus (fraction)")   # Table 1 nasal (lung = 0.018)
     pvir <- 63.0957    ; label("Viral production rate per infected cell (1/day)")     # Table 1 nasal = 10^1.8 (lung = 10^1.26 = 18.197)
     k_s_rref <- 2.34423e-5  ; label("Rate of conversion of susceptible to refractory cells (1/cell/day)")  # Table 1 nasal = 10^-4.63 (lung = 10^-4.34 = 4.57088e-5)
@@ -119,9 +119,9 @@ AvilaPoncedeLeon_2026_molnupiravir <- function() {
     # (1 - eff) splits into infectious (mu) and non-infectious (1 - mu).
     # Vpfu is cleared at the free-virus rate cvir (authors' selected model;
     # see the vignette Errata re: the displayed delta*Vpfu equation).
-    d/dt(S) <- -beta_inf * Vpfu * S - k_s_rref * Icell * S + k_rref_s * Rref
-    d/dt(Ecl) <- beta_inf * Vpfu * S - ktr_eclipse * Ecl
-    d/dt(Icell) <- ktr_eclipse * Ecl - delta * Icell
+    d/dt(S) <- -kinfect * Vpfu * S - k_s_rref * Icell * S + k_rref_s * Rref
+    d/dt(Ecl) <- kinfect * Vpfu * S - ktr_eclipse * Ecl
+    d/dt(Icell) <- ktr_eclipse * Ecl - kdeath_infected * Icell
     d/dt(Rref) <- k_s_rref * Icell * S - k_rref_s * Rref
     d/dt(Vpfu) <- (1 - eff) * f_virus_infectious * pvir * Icell - kel_virus * Vpfu
     d/dt(Vni) <- (1 - eff) * (1 - f_virus_infectious) * pvir * Icell - kel_virus * Vni

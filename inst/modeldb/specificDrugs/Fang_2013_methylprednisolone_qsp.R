@@ -72,11 +72,9 @@ Fang_2013_methylprednisolone_qsp <- function() {
     "camp0",
     "food0",
     "foodmax",
-    "rbase_glucose",
     "grm0_adi",
     "grm0_liv",
     "grm0_mus",
-    "rbase_insulin",
     "ic50c",
     "ic50rm_adi",
     "ic50rm_liv",
@@ -96,7 +94,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     "kt_adipose",
     "kt_liver",
     "kt_muscle",
-    "lambda_amp",
+    "pow_pepckm",
     "lep0",
     "lepm0",
     "pepck0",
@@ -108,10 +106,6 @@ Fang_2013_methylprednisolone_qsp <- function() {
     "rf_liv",
     "rf_mus",
     "s_lepm",
-    "sc50_camp_g",
-    "sc50_f",
-    "sc50_il6",
-    "sc50_p",
     "sd_pm",
     "sfi",
     "sfood",
@@ -379,7 +373,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     ss_pm <- fixed(2.11) ; label("DRn stimulation of PEPCK mRNA production, per fmol/mg protein (mg/fmol)")  # Table 5 SsPm = 2.11
     sd_pm <- fixed(2.90) ; label("TC stimulation of PEPCK mRNA degradation (unitless)")  # Table 5 SdPm = 2.90
     pepckm0 <- fixed(430) ; label("Baseline PEPCK mRNA, fmol/g liver (fmol/g)")  # Table 5 PEPCKm(0) = 430 (infusion groups)
-    lambda_amp <- fixed(0.004) ; label("PEPCK mRNA-to-protein amplification exponent (unitless)")  # Table 5 lambda = 0.004
+    pow_pepckm <- fixed(0.004) ; label("PEPCK mRNA-to-protein amplification exponent (unitless)")  # Table 5 lambda = 0.004
     smax_p <- fixed(2.11) ; label("Maximum cAMP stimulation of PEPCK synthesis (unitless)")  # Table 5 SmaxP = 2.11
     sc50_p <- fixed(0.0055) ; label("cAMP change for half-maximal PEPCK synthesis, pmol/g liver (pmol/g)")  # Table 5 SC50_P = 0.0055
     kd_p <- fixed(0.017) ; label("PEPCK protein loss rate constant (1/h)")  # Table 5 (PEPCK dynamics) = 0.017 /h
@@ -454,7 +448,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     ks_lep <- kd_lep * lep0 / lepm0
     ks_camp <- kd_camp * camp0
     ks_pepckm <- kd_pepckm * pepckm0
-    ks_pepck <- kd_p * pepck0 / pepckm0^lambda_amp
+    ks_pepck <- kd_p * pepck0 / pepckm0^pow_pepckm
     ks_il6r1m <- kd_il6r1m  # IL6R1m(0) = 1
     ks_irs1m <- kd_irs1m / (1 - 1 / (ic50_il6_irs + 1))  # IRS1m(0) = 1, tc_il5(0) = 1, DRn = 0
 
@@ -506,7 +500,7 @@ Fang_2013_methylprednisolone_qsp <- function() {
     d/dt(camp) <- ks_camp - kd_camp * (1 - drn_liv / (ic50c + drn_liv)) * camp
     d/dt(tc) <- ktr_tc * (drn_liv - tc)
     d/dt(pepckm) <- ks_pepckm * (1 + ss_pm * drn_liv) - kd_pepckm * (1 + sd_pm * tc) * pepckm
-    d/dt(pepck) <- ks_pepck * (1 + smax_p * (camp - camp0) / (sc50_p + (camp - camp0))) * pepckm^lambda_amp - kd_p * pepck
+    d/dt(pepck) <- ks_pepck * (1 + smax_p * (camp - camp0) / (sc50_p + (camp - camp0))) * pepckm^pow_pepckm - kd_p * pepck
 
     # ===================================================================
     # Skeletal muscle: IL-6R1 mRNA, a five-compartment transit chain and

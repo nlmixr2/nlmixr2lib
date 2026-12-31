@@ -143,9 +143,9 @@ Dogra_2023_covid19vaccine <- function() {
     # Drive the healthy_cell / infected_cell / virus subsystem. For a pure vaccine
     # simulation, healthy_cell(0) = infected_cell(0) = virus(0) = 0 and this
     # subsystem stays quiescent.
-    beta_inf   <- 0.004;    label("Viral infectivity rate of healthy respiratory cells; mL/GE/day (mL/(genome*day))")                                                                                 # Dogra 2023 Table 1 beta row (estimated)
-    delta_ic   <- 0.15;     label("Cytopathic death rate of infected cells (1/day)")                                                                                                 # Dogra 2023 Table 1 delta row (ref 57)
-    delta_c    <- 4.51e-5;  label("Infected-cell death rate mediated by effector CD8+ T-cells (mL/cell/day)")                                                                        # Dogra 2023 Table 1 delta_C row (estimated)
+    kinfect   <- 0.004;    label("Viral infectivity rate of healthy respiratory cells; mL/GE/day (mL/(genome*day))")                                                                                 # Dogra 2023 Table 1 beta row (estimated)
+    kdeath_infected   <- 0.15;     label("Cytopathic death rate of infected cells (1/day)")                                                                                                 # Dogra 2023 Table 1 delta row (ref 57)
+    kkill_infected_cd8    <- 4.51e-5;  label("Infected-cell death rate mediated by effector CD8+ T-cells (mL/cell/day)")                                                                        # Dogra 2023 Table 1 delta_C row (estimated)
     p_v        <- 3.39;     label("Virion production rate by infected cells; GE/cell/day (genomes/(cell*day))")                                                                                          # Dogra 2023 Table 1 P_v row (estimated)
     k_ifn1     <- 4.86;     label("Michaelis constant for type-I IFN suppression of virion production (pg/mL)")                                                                      # Dogra 2023 Table 1 K_IFN1 row (estimated)
     k_apc      <- 1.16;     label("Rate of virus clearance by naive APCs (mL/cell/day)")                                                                                             # Dogra 2023 Table 1 k_APC row (estimated)
@@ -157,14 +157,14 @@ Dogra_2023_covid19vaccine <- function() {
     km_activation_apc        <- 0.50;     label("Michaelis constant for antigen-induced APC activation; VCH -- IC calibration reports 0.0625 (1/mL)")                                              # Dogra 2023 Table 1 K_v row VCH column (estimated); IC value 0.0625 documented but VCH used here
     k_ifn2     <- 0.0835;   label("Michaelis constant for type-II IFN amplification of T-cell activation (pg/mL)")                                                                   # Dogra 2023 Table 1 K_IFN2 row (estimated)
     apc_bar    <- 1e6;      label("Carrying capacity of naive APCs (cell/mL)")                                                                                                       # Dogra 2023 Table 1 APC_bar row (ref 57; 10^6)
-    delta_apc  <- 0.2;      label("Death rate of activated APCs (1/day)")                                                                                                            # Dogra 2023 Table 1 delta_APC row (ref 57)
+    kdeath_apc  <- 0.2;      label("Death rate of activated APCs (1/day)")                                                                                                            # Dogra 2023 Table 1 delta_APC row (ref 57)
 
     # ---- Cellular immunity parameters (CD4 and CD8 T-cells) --------------------
     kgrow_cd4  <- 1.5122;   label("Growth rate of naive CD4+ T-cells (1/day)")                                                                                                       # Dogra 2023 Table 1 gamma_CD4 row (ref 67)
     cd4_bar    <- 10^5.8;   label("Carrying capacity of naive CD4+ T-cells; 10^5.8 ~ 6.31e5 (cell/mL)")                                                                               # Dogra 2023 Table 1 CD4_bar row (ref 57; 10^5.8)
     k_il6      <- 18.93;    label("Michaelis constant for IL-6-induced naive T-cell exhaustion (pg/mL)")                                                                             # Dogra 2023 Table 1 K_IL6 row (estimated)
     t_cd4      <- 0.0223;   label("Activation rate of naive CD4+ T-cells (mL/cell/day)")                                                                                             # Dogra 2023 Table 1 T_CD4 row (estimated)
-    delta_t    <- 0.00039;  label("Death rate of effector CD4+ and CD8+ T-cells; VCH -- IC calibration reports 0.0075 (1/day)")                                                      # Dogra 2023 Table 1 delta_T row VCH column (estimated); IC value 0.0075 documented but VCH used here
+    kdeath_tcell_effector    <- 0.00039;  label("Death rate of effector CD4+ and CD8+ T-cells; VCH -- IC calibration reports 0.0075 (1/day)")                                                      # Dogra 2023 Table 1 delta_T row VCH column (estimated); IC value 0.0075 documented but VCH used here
     kgrow_cd8  <- 2.0794;   label("Growth rate of naive CD8+ T-cells (1/day)")                                                                                                       # Dogra 2023 Table 1 gamma_CD8 row (ref 67)
     cd8_bar    <- 1e5;      label("Carrying capacity of naive CD8+ T-cells (cell/mL)")                                                                                               # Dogra 2023 Table 1 CD8_bar row (ref 57; 10^5)
     t_cd8      <- 0.023;    label("Activation rate of naive CD8+ T-cells (mL/cell/day)")                                                                                             # Dogra 2023 Table 1 T_CD8 row (estimated)
@@ -180,7 +180,7 @@ Dogra_2023_covid19vaccine <- function() {
 
     # ---- Immunity mediator (cytokine) parameters -------------------------------
     p_ifn1     <- 4.2;      label("Production rate of type-I interferon per infected or vaccine-affected cell (pg/cell/day)")                                                        # Dogra 2023 Table 1 P_IFN1 row (estimated)
-    delta_cyt  <- 1.71;     label("First-order degradation rate of cytokines IFN1, IFN2, IL-6 (1/day)")                                                                              # Dogra 2023 Table 1 delta_cyt row (estimated)
+    kdeg_cytokine  <- 1.71;     label("First-order degradation rate of cytokines IFN1, IFN2, IL-6 (1/day)")                                                                              # Dogra 2023 Table 1 delta_cyt row (estimated)
     p_ifn2     <- 0.174;    label("Production rate of type-II interferon per effector CD4+ or CD8+ T-cell (pg/cell/day)")                                                            # Dogra 2023 Table 1 P_IFN2 row (estimated)
     p_il6      <- 0.273;    label("Production rate of IL-6 per effector CD4+ / CD8+ T-cell or activated APC (pg/cell/day)")                                                          # Dogra 2023 Table 1 P_IL6 row (estimated)
 
@@ -217,7 +217,7 @@ Dogra_2023_covid19vaccine <- function() {
     # ---- Naive and activated APCs (Eq S2, S3) ---------------------------------
     activation_apc <- t_apc * apc * ag / (km_activation_apc + ag)
     d/dt(apc)        <- kgrow_apc * apc * (1 - apc / apc_bar) - activation_apc
-    d/dt(apc_active) <- activation_apc - delta_apc * apc_active
+    d/dt(apc_active) <- activation_apc - kdeath_apc * apc_active
 
     # ---- Naive and effector CD4+ T-cells (Eq S4, S5) --------------------------
     il6_exhaustion <- 1 - il6 / (k_il6 + il6)
@@ -225,13 +225,13 @@ Dogra_2023_covid19vaccine <- function() {
     cd4_capacity   <- f_immune * cd4_bar * il6_exhaustion
     activation_cd4 <- t_cd4 * apc_active * cd4 * ifn2_amp
     d/dt(cd4)          <- kgrow_cd4 * cd4 * (1 - cd4 / cd4_capacity) - activation_cd4
-    d/dt(cd4_effector) <- activation_cd4 - delta_t * cd4_effector
+    d/dt(cd4_effector) <- activation_cd4 - kdeath_tcell_effector * cd4_effector
 
     # ---- Naive and effector CD8+ T-cells (Eq S6, S7) --------------------------
     cd8_capacity   <- f_immune * cd8_bar * il6_exhaustion
     activation_cd8 <- t_cd8 * apc_active * cd8 * ifn2_amp
     d/dt(cd8)          <- kgrow_cd8 * cd8 * (1 - cd8 / cd8_capacity) - activation_cd8
-    d/dt(cd8_effector) <- activation_cd8 - delta_t * cd8_effector
+    d/dt(cd8_effector) <- activation_cd8 - kdeath_tcell_effector * cd8_effector
 
     # ---- Naive and activated B-cells, plasma cells, antibody (Eq S8-S11) ------
     activation_b      <- t_b * apc_active * bcell
@@ -242,17 +242,17 @@ Dogra_2023_covid19vaccine <- function() {
     d/dt(antibody)      <- p_ab * plasma_cell - cl_ab * antibody
 
     # ---- Cytokines (Eq S12-S14) -----------------------------------------------
-    d/dt(ifn1) <- p_ifn1 * (infected_cell + depot_antigen) - delta_cyt * ifn1
-    d/dt(ifn2) <- p_ifn2 * (cd4_effector + cd8_effector) - delta_cyt * ifn2
-    d/dt(il6)  <- p_il6  * (cd4_effector + cd8_effector + apc_active) - delta_cyt * il6
+    d/dt(ifn1) <- p_ifn1 * (infected_cell + depot_antigen) - kdeg_cytokine * ifn1
+    d/dt(ifn2) <- p_ifn2 * (cd4_effector + cd8_effector) - kdeg_cytokine * ifn2
+    d/dt(il6)  <- p_il6  * (cd4_effector + cd8_effector + apc_active) - kdeg_cytokine * il6
 
     # ---- SARS-CoV-2 infection subsystem (Eq S15-S17) --------------------------
     # For a pure vaccine simulation set healthy_cell(0) = infected_cell(0) =
     # virus(0) = 0 in the event table and this subsystem stays quiescent;
     # setting virus(0) > 0 activates infection dynamics.
-    infection_flux <- beta_inf * healthy_cell * virus
+    infection_flux <- kinfect * healthy_cell * virus
     d/dt(healthy_cell)  <- -infection_flux
-    d/dt(infected_cell) <- infection_flux - delta_ic * infected_cell - delta_c * infected_cell * cd8_effector
+    d/dt(infected_cell) <- infection_flux - kdeath_infected * infected_cell - kkill_infected_cd8 * infected_cell * cd8_effector
     d/dt(virus)         <- p_v * infected_cell * (1 - ifn1 / (k_ifn1 + ifn1)) - k_ab * virus * antibody - k_apc * virus * apc
 
     # ---- Initial conditions (Eq S2-S17) ---------------------------------------

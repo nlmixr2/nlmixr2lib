@@ -163,7 +163,6 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     "volt_h",
     "pd_met",
     "r_oct2_met",
-    "beta_kidney_met",
     "lr_mate_dif_met",
     "sa_r_pt",
     "sa_r_dt",
@@ -316,7 +315,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     label("Overall hepatic intrinsic clearance (L/h)") # Table S1: CLint,all 10.7 L/h, held constant; back-calculated from the 250 mg intravenous data of Tucker 1981
     rdif_met <- fixed(0.186)
     label("Hepatic passive-to-active uptake clearance ratio (unitless)") # Table S1: Rdif 0.186
-    beta_liver_met <- fixed(0.5)
+    f_elimination_liver_met <- fixed(0.5)
     label("Hepatic elimination fraction beta (unitless)") # Table S1: beta,liver 0.5, held constant; fitting was insensitive to 0.2 / 0.5 / 0.8
     r_oct1_met <- fixed(1.32)
     label("OCT1 influx-to-efflux clearance ratio (unitless)") # Table S1: ROCT1,inf/eff 1.32
@@ -336,7 +335,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     label("OCT2 Michaelis constant for metformin (umol/L)") # Table S1 in vitro Km: OCT2 geometric mean 1,178 umol/L (range 810-1,465)
     km_mate_um_met <- fixed(740)
     label("MATE Michaelis constant for metformin (umol/L)") # Table S1 in vitro Km: MATEs geometric mean 740 umol/L (range 283-1,980)
-    beta_kidney_met <- fixed(0.1)
+    f_elimination_kidney_met <- fixed(0.1)
     label("Renal secretion rate-determining fraction beta (unitless)") # Methods: beta,kidney not identifiable, held at 0.1, 0.3, 0.5 or 0.8; 0.1 shipped
     lr_mate_dif_met <- log(183)
     label("Ratio of MATE intrinsic clearance to luminal passive efflux clearance (unitless)") # Table 1, 250 mg, beta,kidney 0.1: RMATE/dif 183 +/- 30.1
@@ -748,11 +747,11 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
 
     gamma_h_met <- 1 / enh
 
-    ps_h_act_met <- clint_all_met / (beta_liver_met * (1 + rdif_met))
+    ps_h_act_met <- clint_all_met / (f_elimination_liver_met * (1 + rdif_met))
     ps_h_difinf_met <- ps_h_act_met * rdif_met
     ps_h_difeff_met <- ps_h_difinf_met / gamma_h_met
     # Erratum eq. 1, as the authors ran it; see the metformin model file.
-    cl_met_met <- clint_all_met / (1 - beta_liver_met) * rdif_met / ((1 + rdif_met) * gamma_h_met)
+    cl_met_met <- clint_all_met / (1 - f_elimination_liver_met) * rdif_met / ((1 + rdif_met) * gamma_h_met)
     km_oct1_met <- km_oct1_um_met * mw_met
     vmax_oct1_met <- ps_h_act_met * km_oct1_met
 
@@ -772,7 +771,7 @@ Nishiyama_2019_metformin_cimetidine_ddi_pbpk <- function() {
     ps_mate_met <- ps_urine_pt_difeff_met * r_mate_dif_met
     km_mate_met <- km_mate_um_met * mw_met
     vmax_mate_met <- ps_mate_met * km_mate_met
-    ps_oct2_met <- ((r_mate_dif_met + 1) * ps_urine_pt_difeff_met * (1 - beta_kidney_met) / beta_kidney_met -
+    ps_oct2_met <- ((r_mate_dif_met + 1) * ps_urine_pt_difeff_met * (1 - f_elimination_kidney_met) / f_elimination_kidney_met -
       ps_r_pt_difeff_met) * r_oct2_met / envpt
     km_oct2_met <- km_oct2_um_met * mw_met
     vmax_oct2_met <- ps_oct2_met * km_oct2_met

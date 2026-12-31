@@ -46,16 +46,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
   )
   vignette <- "Menon_2024_parkinsonPathogenesis"
   paper_specific_compartments <- c("alpha_syn", "fagg", "proteasome_unbound", "pcomplex", "ros")
-  paper_specific_parameters <- c(
-    "ksyn_ros_alpha_syn",
-    "kdeg_alpha_syn",
-    "nu",
-    "ksyn_proteasome",
-    "kagg",
-    "krem",
-    "d_asyn",
-    "k_asyn"
-  )
+  paper_specific_parameters <- c("kagg", "krem", "d_asyn", "k_asyn")
 
   units <- list(
     time = "h",
@@ -173,7 +164,7 @@ Menon_2024_parkinsonPathogenesis <- function() {
     kon_fagg_proteasome  <- 0.0042;  label("Rate constant of proteasome binding to larger alpha-synuclein aggregates (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' gamma = 0.0042 h^-1. Supinfo2 Eq (1)/(2)/(3): gamma*[F]*[P] is the bimolecular binding rate producing CP.
 
-    nu     <- 0.0042;  label("Rate constant of proteolysis of the proteasome-aggregate complex (h^-1)")
+    kdeg_pcomplex     <- 0.0042;  label("Rate constant of proteolysis of the proteasome-aggregate complex (h^-1)")
     # Supinfo3 Table 'Figure 2 (A), Figure S1(C,D)' nu = 0.0042 h^-1. Supinfo2 Eq (2)/(3): -nu*[CP] releases proteasome back to free pool while removing the aggregate.
 
     d_asyn <- 10;      label("Susceptibility of ROS production to misfolded alpha-synuclein (unitless)")
@@ -231,10 +222,10 @@ Menon_2024_parkinsonPathogenesis <- function() {
     d/dt(fagg)     <- kagg * alpha_syn - kon_fagg_proteasome * fagg * proteasome_unbound
 
     # Eq (2): d[CP]/dt = gamma*[F]*[P] - nu*[CP]
-    d/dt(pcomplex) <- kon_fagg_proteasome * fagg * proteasome_unbound - nu * pcomplex
+    d/dt(pcomplex) <- kon_fagg_proteasome * fagg * proteasome_unbound - kdeg_pcomplex * pcomplex
 
     # Eq (3): d[P]/dt = sigma - kP*[P] - gamma*[F]*[P] + nu*[CP]
-    d/dt(proteasome_unbound)    <- ksyn_proteasome - kdeg_proteasome * proteasome_unbound - kon_fagg_proteasome * fagg * proteasome_unbound + nu * pcomplex
+    d/dt(proteasome_unbound)    <- ksyn_proteasome - kdeg_proteasome * proteasome_unbound - kon_fagg_proteasome * fagg * proteasome_unbound + kdeg_pcomplex * pcomplex
 
     # Eq (4): d[alpha_syn]/dt = m + k3*[ROS] - kagg*[alpha_syn]
     #                           - k4*[P]*[alpha_syn] - krem*[alpha_syn]

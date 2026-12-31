@@ -47,15 +47,15 @@ All three models share the same equations (Methods, Equations 1-7), in days:
 * Energy balance (Eq. 4-6), with `bw_pctcfb` the percent change in BW and
   `energyintakecfb` the percent change in EI:
   `energyintakecfb = effect - kcomp_ei * bw_pctcfb`,
-  energy expenditure change `eecfb = eps_ee * bw_pctcfb`, and
-  `rho_bw * d/dt(bw_pctcfb) = energyintakecfb - eecfb`.
-  The paper's rho, epsilon and kcomp are packaged as `rho_bw`, `eps_ee` and
+  energy expenditure change `eecfb = slope_ee_bw * bw_pctcfb`, and
+  `time_constant_bw * d/dt(bw_pctcfb) = energyintakecfb - eecfb`.
+  The paper's rho, epsilon and kcomp are packaged as `time_constant_bw`, `slope_ee_bw` and
   `kcomp_ei`; the qualifiers keep them apart from other models' uses of a bare
   `rho` or `eps`.
 
 Weight loss (`bw_pctcfb < 0`) lowers energy expenditure and raises appetite, both
 of which slow the loss; at steady state
-`bw_pctcfb = E / (eps_ee + kcomp_ei)` and `energyintakecfb = eps_ee * bw_pctcfb`.
+`bw_pctcfb = E / (slope_ee_bw + kcomp_ei)` and `energyintakecfb = slope_ee_bw * bw_pctcfb`.
 
 # Population
 
@@ -88,8 +88,8 @@ str(readModelDb("Zheng_2023_compoundh_cyno")()$population)
 | `hill` | fixed(1) | -- | Table 1, footnote b |
 | `slope_drug` (E_dula, %/(ng/mL)) | -- | -0.27 | Table 1 |
 | `lmtt` (tau, day) | log(1.7) | log(0.43) | Table 1 |
-| `lrho_bw` (rho, day) | log(97) | log(149) | Table 1 |
-| `leps_ee` (epsilon) | log(3.1) | log(7.2) | Table 1 |
+| `ltime_constant_bw` (rho, day) | log(97) | log(149) | Table 1 |
+| `lslope_ee_bw` (epsilon) | log(3.1) | log(7.2) | Table 1 |
 | `lkcomp_ei` (kcomp) | log(2.8) | fixed(log(2.8)) | Table 1 ('fixed based on CpdH') |
 | `addSd` (PK) | sqrt(28.2) = 5.31 ug/mL | sqrt(201) = 14.2 ng/mL | Table 1 (printed as variances) |
 | `addSd_energyintakecfb` (%) | sqrt(267) = 16.3 | sqrt(90.2) = 9.50 | Table 1 (printed as variances) |

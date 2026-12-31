@@ -273,8 +273,8 @@ adult_overrides <- c(
   brain_weight_g = 1500, m_b_co2_lmin = 0.040, m_b_o2_0_lmin = -0.050,
   m_t_co2_lmin = 0.160, m_t_o2_0_lmin = -0.200, wmax_drive = 6.620,
   rbase_wakefulness_drive = 6.620, p_b_co2_0 = 45.27, f_pc_0 = 3.670,
-  aco2_drive = -30.0, bco2_drive = 60.0, tau_co2_min = 20 / 60,
-  c1o2_child = 17.0, tau_child_o2_min = 10 / 60
+  aco2_drive = -30.0, bco2_drive = 60.0, time_constant_cbf_co2_min = 20 / 60,
+  c1o2_child = 17.0, time_constant_cbf_o2_child_min = 10 / 60
 )
 
 ev_phys <- data.frame(time = seq(0, 60, by = 1), evid = 0L, amt = 0,

@@ -30,7 +30,7 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
   )
   vignette <- "Nguyen_2017_sofosbuvir_ledipasvir"
 
-  paper_specific_parameters <- c("llog10rbase", "lkappa", "finf0", "llambda_finf", "lfinf_m2", "lk_assembly_secretion")
+  paper_specific_parameters <- c("llog10rbase", "lsf_kdeg_vrna", "finf0", "lfinf_m2", "lk_assembly_secretion")
 
   units <- list(
     time = "day",
@@ -84,37 +84,37 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
     label("Baseline (pre-treatment) HCV RNA on the log10 scale, log10(V0) (log10 IU/mL)") # Table 1: log10(V0) = 5.96 (RSE 1%)
     lkel_virus <- log(14.4)
     label("Plasma virion clearance rate c (1/day)") # Table 1: c = 14.4 (RSE 12%)
-    ldelta <- log(0.198)
+    lkdeath_infected <- log(0.198)
     label("Loss rate of infected cells delta, SOF + RBV or SOF + LDV + GS-9451 (1/day)") # Table 1: delta SOF+RBV or SOF+LDV+GS-9451 = 0.198 (RSE 7%)
-    cov_trt_ledipasvir_delta <- log(0.141 / 0.198)
+    cov_trt_ledipasvir_kdeath_infected <- log(0.141 / 0.198)
     label("Log-scale shift of delta for SOF + LDV with or without GS-9669 (unitless)") # Table 1: delta SOF+LDV+/-GS-9669 = 0.141 (RSE 9%), p = 0.0025
     ltlag_effect <- log(0.071)
     label("Delay Tlag before the treatment effect starts (day)") # Table 1: Tlag = 0.071 (RSE 8%), variability 0
-    lalpha_r <- fixed(log(40))
+    lkprod_vrna <- fixed(log(40))
     label("Intracellular viral RNA production rate alpha (1/day)") # Table 1: alpha = 40, fixed (RSE '-')
     lk_assembly_secretion <- log(4.44)
     label("Virion assembly and secretion rate rho (1/day)") # Table 1: rho = 4.44 (RSE 9%)
     lkdeg_vrna <- log(0.87)
     label("Intracellular viral RNA degradation rate mu (1/day)") # Table 1: mu = 0.87 (RSE 9%), variability 0
-    lkappa <- fixed(log(1))
+    lsf_kdeg_vrna <- fixed(log(1))
     label("Drug-induced enhancement factor kappa of intracellular RNA degradation (unitless)") # Table 1: kappa = 1, fixed; Methods: fixed to 1 for identifiability
 
     # Treatment effectiveness (Table 1; logit-normal)
-    logiteps_alpha <- logit(0.9996)
+    logitefficacy_rna_production <- logit(0.9996)
     label("Effectiveness in blocking viral RNA production eps_alpha, SOF + RBV (fraction)") # Table 1: eps_alpha SOF+RBV = 0.9996 (RSE 2%)
-    cov_trt_ledipasvir_eps_alpha <- logit(0.98) - logit(0.9996)
+    cov_trt_ledipasvir_efficacy_rna_production <- logit(0.98) - logit(0.9996)
     label("Logit-scale shift of eps_alpha for SOF + LDV with or without GS-9669 or GS-9451 (unitless)") # Table 1: eps_alpha SOF+LDV+/-DAA = 0.98 (RSE 5%), p < 1e-10
-    logiteps_s <- logit(0.997)
+    logitefficacy_assembly_secretion <- logit(0.997)
     label("Effectiveness in blocking virion assembly/secretion eps_s, SOF + LDV with or without GS-9669 or GS-9451 (fraction)") # Table 1: eps_s SOF+LDV+/-DAA = 0.997 (RSE 3%); Methods: eps_s fixed to 0 for SOF+RBV
 
     # Extended model: proportion of infectious virus (not estimated from data)
     finf0 <- fixed(0.01)
     label("Pre-treatment proportion of infectious virus p0 (fraction)") # Methods: p0 fixed at values from 0.1% to 100%; Results and Table 2 use p0 = 1% as the main case
-    llambda_finf <- fixed(log(0.166))
+    lkdecay_finf <- fixed(log(0.166))
     label("Model 1 decay rate lambda of the infectious proportion, SOF + LDV at p0 = 1% (1/day)") # Table 2: SOF + LDV, p0 = 1%, lambda = 0.166 (95th percentile; calibrated, not estimated)
-    cov_trt_radalbuvir_lambda_finf <- fixed(log(0.247 / 0.166))
+    cov_trt_radalbuvir_kdecay_finf <- fixed(log(0.247 / 0.166))
     label("Log-scale shift of lambda for SOF + LDV + GS-9669 at p0 = 1% (unitless)") # Table 2: SOF + LDV + GS-9669, p0 = 1%, lambda = 0.247
-    cov_trt_vedroprevir_lambda_finf <- fixed(log(0.217 / 0.166))
+    cov_trt_vedroprevir_kdecay_finf <- fixed(log(0.217 / 0.166))
     label("Log-scale shift of lambda for SOF + LDV + GS-9451 at p0 = 1% (unitless)") # Table 2: SOF + LDV + GS-9451, p0 = 1%, lambda = 0.217
     lfinf_m2 <- fixed(log(9.5e-7))
     label("Model 2 on-treatment proportion of infectious virus p_I, SOF + LDV (fraction)") # Table S3: SOF+LDV, 8 weeks, pI = 9.5e-7
@@ -128,10 +128,10 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
     # logit-normal on eps_alpha and eps_s. Tlag, alpha, mu and kappa: 0.
     etallog10rbase ~ 0.017689 # Table 1: log10(V0) variability 0.133 (RSE 4%); 0.133^2
     etalkel_virus ~ 0.844561 # Table 1: c variability 0.919 (RSE 11%); 0.919^2
-    etaldelta ~ 0.369664 # Table 1: delta variability 0.608 (RSE 4%), shared by both groups; 0.608^2
+    etalkdeath_infected ~ 0.369664 # Table 1: delta variability 0.608 (RSE 4%), shared by both groups; 0.608^2
     etalk_assembly_secretion ~ 0.5625 # Table 1: rho variability 0.75 (RSE 9%); 0.75^2
-    etalogiteps_alpha ~ 1.0404 # Table 1: eps_alpha variability 1.02 (RSE 9%), shared by both groups; 1.02^2
-    etalogiteps_s ~ 0.725904 # Table 1: eps_s variability 0.852 (RSE 13%); 0.852^2
+    etalogitefficacy_rna_production ~ 1.0404 # Table 1: eps_alpha variability 1.02 (RSE 9%), shared by both groups; 1.02^2
+    etalogitefficacy_assembly_secretion ~ 0.725904 # Table 1: eps_s variability 0.852 (RSE 13%); 0.852^2
 
     # Residual error on log10 HCV RNA: the paper does not report it.
     addSd_log10_viral_load <- fixed(0)
@@ -144,22 +144,22 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
     kel_virus <- exp(lkel_virus + etalkel_virus)
     # delta 0.141 /day for SOF + LDV and SOF + LDV + GS-9669; 0.198 /day for
     # SOF + RBV and SOF + LDV + GS-9451 (Table 1).
-    delta <- exp(ldelta + cov_trt_ledipasvir_delta * TRT_LEDIPASVIR * (1 - TRT_VEDROPREVIR) + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + cov_trt_ledipasvir_kdeath_infected * TRT_LEDIPASVIR * (1 - TRT_VEDROPREVIR) + etalkdeath_infected)
     tlag_effect <- exp(ltlag_effect)
-    alpha_r <- exp(lalpha_r)
+    kprod_vrna <- exp(lkprod_vrna)
     k_assembly_secretion <- exp(lk_assembly_secretion + etalk_assembly_secretion)
     kdeg_vrna <- exp(lkdeg_vrna)
-    kappa <- exp(lkappa)
-    eps_alpha <- expit(logiteps_alpha + cov_trt_ledipasvir_eps_alpha * TRT_LEDIPASVIR + etalogiteps_alpha)
+    sf_kdeg_vrna <- exp(lsf_kdeg_vrna)
+    efficacy_rna_production <- expit(logitefficacy_rna_production + cov_trt_ledipasvir_efficacy_rna_production * TRT_LEDIPASVIR + etalogitefficacy_rna_production)
     # eps_s is fixed to 0 without an NS5A or protease inhibitor (Methods).
-    eps_s <- TRT_LEDIPASVIR * expit(logiteps_s + etalogiteps_s)
+    efficacy_assembly_secretion <- TRT_LEDIPASVIR * expit(logitefficacy_assembly_secretion + etalogitefficacy_assembly_secretion)
 
     # Eq. 1 definitions: A, B and the pre-treatment scaling N.
-    a_r <- (1 - eps_alpha) * alpha_r
-    b_rna <- (1 - eps_s) * k_assembly_secretion + kappa * kdeg_vrna
-    n_ss <- k_assembly_secretion * (alpha_r + delta) / (delta * (k_assembly_secretion + kdeg_vrna + delta))
-    pref <- (1 - eps_s) * kel_virus * k_assembly_secretion / n_ss
-    coef_cell <- a_r / (b_rna * delta)
+    a_r <- (1 - efficacy_rna_production) * kprod_vrna
+    b_rna <- (1 - efficacy_assembly_secretion) * k_assembly_secretion + sf_kdeg_vrna * kdeg_vrna
+    n_ss <- k_assembly_secretion * (kprod_vrna + kdeath_infected) / (kdeath_infected * (k_assembly_secretion + kdeg_vrna + kdeath_infected))
+    pref <- (1 - efficacy_assembly_secretion) * kel_virus * k_assembly_secretion / n_ss
+    coef_cell <- a_r / (b_rna * kdeath_infected)
     coef_rna <- n_ss / k_assembly_secretion - coef_cell
 
     # The solution is V0 until the delay Tlag has elapsed.
@@ -167,17 +167,17 @@ Nguyen_2017_sofosbuvir_ledipasvir <- function() {
     e_c <- exp(-kel_virus * t_eff)
 
     # Eq. 1: total virus (infectious + non-infectious), the observed quantity.
-    vl <- v0 * (e_c + pref * (coef_cell / (delta - kel_virus) * (e_c - exp(-delta * t_eff)) +
-      coef_rna / (b_rna + delta - kel_virus) * (e_c - exp(-(b_rna + delta) * t_eff))))
+    vl <- v0 * (e_c + pref * (coef_cell / (kdeath_infected - kel_virus) * (e_c - exp(-kdeath_infected * t_eff)) +
+      coef_rna / (b_rna + kdeath_infected - kel_virus) * (e_c - exp(-(b_rna + kdeath_infected) * t_eff))))
 
     # Eq. 3 (Model 1): infectious virus when the infectious proportion of newly
     # released virions decays as p0 * exp(-lambda * t). lambda is 0 (constant
     # proportion p0) for SOF + RBV, for which no lambda was calibrated.
-    lambda_finf <- TRT_LEDIPASVIR * exp(llambda_finf + cov_trt_radalbuvir_lambda_finf * TRT_RADALBUVIR +
-      cov_trt_vedroprevir_lambda_finf * TRT_VEDROPREVIR)
-    vl_inf <- finf0 * v0 * (e_c + pref * (coef_cell / (delta + lambda_finf - kel_virus) *
-      (e_c - exp(-(delta + lambda_finf) * t_eff)) +
-      coef_rna / (b_rna + delta + lambda_finf - kel_virus) * (e_c - exp(-(b_rna + lambda_finf + delta) * t_eff))))
+    kdecay_finf <- TRT_LEDIPASVIR * exp(lkdecay_finf + cov_trt_radalbuvir_kdecay_finf * TRT_RADALBUVIR +
+      cov_trt_vedroprevir_kdecay_finf * TRT_VEDROPREVIR)
+    vl_inf <- finf0 * v0 * (e_c + pref * (coef_cell / (kdeath_infected + kdecay_finf - kel_virus) *
+      (e_c - exp(-(kdeath_infected + kdecay_finf) * t_eff)) +
+      coef_rna / (b_rna + kdeath_infected + kdecay_finf - kel_virus) * (e_c - exp(-(b_rna + kdecay_finf + kdeath_infected) * t_eff))))
 
     # Supplementary Eq. 14 (Model 2): the infectious proportion of newly
     # released virions drops at once to p_I; virions present at treatment

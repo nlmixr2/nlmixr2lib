@@ -182,10 +182,10 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     # and are used on that scale.
     ltarget0 <- fixed(log(400)); label("Uninfected target-cell pool at symptom onset (1e6 cells)")                  # Table 1: 4 x 10^8 (Fixed, Baccam 2006); stream THETA(1) = 400 FIX
     lvirus0  <- log(10^(7.60 - 6)); label("Viral load at symptom onset; log10 copies/mL = 7.60 (1e6 copies/mL)")    # Table 1: log10 viral load at onset of symptoms = 7.60 (%RSE 9.05)
-    lbeta    <- log(5.23e-7);    label("Infection rate constant beta; stream scale ((1e6*copies/mL)^-1*day^-1)")    # Table 1: beta = 5.23 x 10^-7 (%RSE 31.2)
+    lkinfect    <- log(5.23e-7);    label("Infection rate constant beta; stream scale ((1e6*copies/mL)^-1*day^-1)")    # Table 1: beta = 5.23 x 10^-7 (%RSE 31.2)
     lp       <- log(0.0844);     label("Virus production rate PV (day^-1)")                                       # Table 1: PV = 0.0844 day^-1 (%RSE 26.1)
     lkel_virus       <- log(1.42);       label("Virus elimination rate CV (day^-1)")                                      # Table 1: CV = 1.42 day^-1 (%RSE 2.30)
-    ldelta   <- log(0.290);      label("Death rate of infected cells DI (day^-1)")                                # Table 1: DI = 0.290 day^-1 (%RSE 3.04)
+    lkdeath_infected   <- log(0.290);      label("Death rate of infected cells DI (day^-1)")                                # Table 1: DI = 0.290 day^-1 (%RSE 3.04)
     lemax    <- log(0.462);      label("Maximum antibody-driven increase in the virus elimination rate (day^-1)") # Table 1: Emax = 0.462 (%RSE 3.90), footnote c
     lec50    <- log(0.467);      label("Bamlanivimab EC50 on virus elimination (ug/mL)")                          # Table 1: EC50 = 0.467 ug/mL (%RSE 16.3)
     ec50_ratio_ete <- fixed(3);  label("Etesevimab EC50 as a multiple of the bamlanivimab EC50 (unitless)")       # Results 'Viral dynamic modeling' and Table 1 footnote c: EC50 x 3; stream '(EC50*3)'
@@ -201,12 +201,12 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     etalvirus0 ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA BLOCK(1) 0.0225
     # Table 1: IIV beta 2526%, PV 47.2%, CV 85.4% -> variances 6.460, 0.2011,
     # 0.5477; correlations beta-PV 0.939, beta-CV 0.344, PV-CV 0.359.
-    etalbeta + etalp + etalkel_virus ~ c(
+    etalkinfect + etalp + etalkel_virus ~ c(
       6.460,
       1.0703, 0.2011,
       0.6471, 0.11916, 0.5477
     )
-    etaldelta ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA 0.0225
+    etalkdeath_infected ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA 0.0225
     etalemax  ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA 0.0225
     etalec50  ~ fixed(0.0225) # Table 1: 15% CV, set for SAEM efficiency (footnote b); stream OMEGA 0.0225
 
@@ -240,10 +240,10 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
     # ---- Viral-dynamic parameters (stream $PK, mu-referenced) ----
     target0 <- exp(ltarget0)
     virus0  <- exp(lvirus0 + etalvirus0)
-    beta    <- exp(lbeta + etalbeta)
+    kinfect    <- exp(lkinfect + etalkinfect)
     p       <- exp(lp + etalp)
     kel_virus       <- exp(lkel_virus + etalkel_virus)
-    delta   <- exp(ldelta + etaldelta)
+    kdeath_infected   <- exp(lkdeath_infected + etalkdeath_infected)
     emax    <- exp(lemax + etalemax)
     ec50    <- exp(lec50 + etalec50)
     ec50_ete <- ec50 * ec50_ratio_ete
@@ -264,8 +264,8 @@ Chigutsa_2021_bamlanivimab_etesevimab <- function() {
 
     # Target-cell-limited viral dynamics (Methods equations; stream $DES)
     d/dt(virus)    <- p * infected - kel_virus * virus - eff * virus - eff_ete * virus
-    d/dt(target)   <- -beta * target * virus
-    d/dt(infected) <- beta * target * virus - delta * infected
+    d/dt(target)   <- -kinfect * target * virus
+    d/dt(infected) <- kinfect * target * virus - kdeath_infected * infected
 
     # Time 0 is the onset of symptoms; infected cells start at zero.
     virus(0)    <- virus0

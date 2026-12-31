@@ -60,7 +60,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     "vol_v_p",
     "kc_nabp",
     "k_o",
-    "f_cvg_out"
+    "f_cvg_out",
+    "k_m1p0_tcr_nonsignal",
+    "k_m1p1_tcr_nonsignal"
   )
 
   population <- list(
@@ -191,7 +193,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_m1p0_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*molecules/dm^2))")  # Ippolito Table S2 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p0_TCR_off = 1 1/second)
     k_m1p0_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p0_TCR_p = 1 1/second)
-    phi_m1p0_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling... (1/day)")  # Ippolito Table S2 (phi_M1p0_TCR = 0.09 1/second)
+    k_m1p0_tcr_nonsignal <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling... (1/day)")  # Ippolito Table S2 (phi_M1p0_TCR = 0.09 1/second)
     n_m1p0_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Ippolito Table S2 (N_M1p0_TCR = 10 dimensionless)
     tcr_p0_total <- fixed(1038130806704); label("Total number of TCR molecules per naive T cell calculated based on the number of mole... (molecules/dm^2)")  # Ippolito Table S2 (TCR_p0_tot = 103.813080670361 molecule/micrometer^2)
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/day/cell)")  # Ippolito Table S2 (k_P1_up = 14.4 1/day/cell)
@@ -206,7 +208,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     k_m1p1_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (1/(day*molecules/dm^2))")  # Ippolito Table S2 (k_M1p1_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p1_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p1_TCR_off = 1 1/second)
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Ippolito Table S2 (k_M1p1_TCR_p = 1 1/second)
-    phi_m1p1_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling... (1/day)")  # Ippolito Table S2 (phi_M1p1_TCR = 0.09 1/second)
+    k_m1p1_tcr_nonsignal <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling... (1/day)")  # Ippolito Table S2 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Ippolito Table S2 (N_M1p1_TCR = 10 dimensionless)
     tcr_p1_total <- fixed(1038130806704); label("Total number of TCR molecules per naive T cell calculated based on the number of mole... (molecules/dm^2)")  # Ippolito Table S2 (TCR_p1_tot = 103.813080670361 molecule/micrometer^2)
     kon_pd1_pdl1 <- fixed(5.04e+08); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (1/(nM*dm*day))")  # Ippolito Table S2 (kon_PD1_PDL1 = 0.0583333333333333 1/(micromolarity*nanometer*second))
@@ -259,9 +261,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     koff_ctla4_cd86 <- fixed(449280); label("koff of CTLA4-CD86 binding calculated based on the measured kd and kon (Jansson 2005,... (1/day)")  # Ippolito Table S2 (koff_CTLA4_CD86 = 5.2 1/second)
     koff_cd80_pdl1 <- fixed(518745.6); label("koff of CD80-PDL1 binding calculated based on the measured kd and kon (Jansson 2005, ... (1/day)")  # Ippolito Table S2 (koff_CD80_PDL1 = 6.004 1/second)
     koff_ctla4_actla4 <- fixed(602.25984); label("koff of CTLA4-aCTLA4 binding calculated based on the measured kd and kon (Wang 2014, ... (1/day)")  # Ippolito Table S2 (koff_CTLA4_aCTLA4 = 0.0069706 1/second)
-    chi_pd1_apd1 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_PD1_aPD1 = 33.3333330953227 1/nanometer)
-    chi_pdl1_apdl1 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_PDL1_aPDL1 = 33.3333330953227 1/nanometer)
-    chi_ctla4_actla4 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_CTLA4_aCTLA4 = 33.3333330953227 1/nanometer)
+    crossarm_efficiency_pd1_apd1 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_PD1_aPD1 = 33.3333330953227 1/nanometer)
+    crossarm_efficiency_pdl1_apdl1 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_PDL1_aPDL1 = 33.3333330953227 1/nanometer)
+    crossarm_efficiency_ctla4_actla4 <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3... (1/dm)")  # Ippolito Table S2 (Chi_CTLA4_aCTLA4 = 33.3333330953227 1/nanometer)
     pd1_50 <- fixed(6e+10); label("PD1/PDL1 concentration for half-maximal T cell inactivation (estimated) (molecules/dm^2)")  # Ippolito Table S2 (PD1_50 = 6 molecule/micrometer^2)
     n_pd1 <- fixed(2); label("Hill coefficient for PD1/PDL1 half-maximal T cell inactivation (estimated) (unitless)")  # Ippolito Table S2 (n_PD1 = 2 dimensionless)
     cd28_cd8x_50 <- fixed(2e+12); label("CD28-CD80/CD28-CD86 concentration for half-maximal T cell co-estimulation (estimated) (molecules/dm^2)")  # Ippolito Table S2 (CD28_CD8X_50 = 200 molecule/micrometer^2)
@@ -444,7 +446,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_M1p0_TCR_on <- k_m1p0_tcr_on
     p_k_M1p0_TCR_off <- k_m1p0_tcr_off
     p_k_M1p0_TCR_p <- k_m1p0_tcr_p
-    p_phi_M1p0_TCR <- phi_m1p0_tcr
+    p_phi_M1p0_TCR <- k_m1p0_tcr_nonsignal
     p_N_M1p0_TCR <- n_m1p0_tcr
     p_TCR_p0_total <- tcr_p0_total
     p_k_P1_up <- k_p1_up
@@ -459,7 +461,7 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_k_M1p1_TCR_on <- k_m1p1_tcr_on
     p_k_M1p1_TCR_off <- k_m1p1_tcr_off
     p_k_M1p1_TCR_p <- k_m1p1_tcr_p
-    p_phi_M1p1_TCR <- phi_m1p1_tcr
+    p_phi_M1p1_TCR <- k_m1p1_tcr_nonsignal
     p_N_M1p1_TCR <- n_m1p1_tcr
     p_TCR_p1_total <- tcr_p1_total
     p_kon_PD1_PDL1 <- kon_pd1_pdl1
@@ -512,9 +514,9 @@ Ippolito_2024_pacmilimab_qsp <- function() {
     p_koff_CTLA4_CD86 <- koff_ctla4_cd86
     p_koff_CD80_PDL1 <- koff_cd80_pdl1
     p_koff_CTLA4_aCTLA4 <- koff_ctla4_actla4
-    p_Chi_PD1_aPD1 <- chi_pd1_apd1
-    p_Chi_PDL1_aPDL1 <- chi_pdl1_apdl1
-    p_Chi_CTLA4_aCTLA4 <- chi_ctla4_actla4
+    p_Chi_PD1_aPD1 <- crossarm_efficiency_pd1_apd1
+    p_Chi_PDL1_aPDL1 <- crossarm_efficiency_pdl1_apdl1
+    p_Chi_CTLA4_aCTLA4 <- crossarm_efficiency_ctla4_actla4
     p_PD1_50 <- pd1_50
     p_n_PD1 <- n_pd1
     p_CD28_CD8X_50 <- cd28_cd8x_50

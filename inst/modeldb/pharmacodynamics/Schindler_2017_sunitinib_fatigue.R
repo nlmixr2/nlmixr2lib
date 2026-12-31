@@ -21,7 +21,7 @@ Schindler_2017_sunitinib_fatigue <- function() {
   )
   vignette <- "Schindler_2017_mCTMM"
   paper_specific_compartments <- c("svegfr3", "pscore0", "pscore1", "pscore2", "pscore3")
-  paper_specific_parameters <- c("lmet", "theta_svegfr3")
+  paper_specific_parameters <- c("lmet")
 
   units <- list(
     time = "h",
@@ -114,7 +114,7 @@ Schindler_2017_sunitinib_fatigue <- function() {
     dlogit_grade_ge2         <- -1.08;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2; constrained negative (unitless)")                     # Table II Fatigue: b_2 = -1.08 (RSE 7.9%)
     dlogit_grade_ge3         <- -1.92;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3; constrained negative (unitless)")                     # Table II Fatigue: b_3 = -1.92 (RSE 10%)
     lmet       <- log(909);  label("Log mean equilibration time between two consecutive states; Eq. 7 (h)")                    # Table II Fatigue: MET = 909 h (= 37.9 days; RSE 11%)
-    theta_svegfr3 <- -1.87;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits; Eq. 12 (unitless)") # Table II Fatigue: theta_sVEGFR3 = -1.87 (RSE 15%)
+    slope_svegfr3 <- -1.87;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits; Eq. 12 (unitless)") # Table II Fatigue: theta_sVEGFR3 = -1.87 (RSE 15%)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table II footnote a: additive;
@@ -128,7 +128,7 @@ Schindler_2017_sunitinib_fatigue <- function() {
     # `alpha_1 + (b_2)`).
     # ---------------------------------------------------------------------
     etalogit_grade_ge1        ~ 0.593   # SD 0.770 -> var 0.593; additive BSV on alpha_1  (Table II Fatigue omega_alpha1 = 0.770, RSE 19%)
-    etatheta_svegfr3 ~ 1.1449  # SD 1.07  -> var 1.145; exponential BSV on theta_sVEGFR3 (Table II Fatigue omega_theta_sVEGFR3 = 1.07, RSE 7.7%)
+    etaslope_svegfr3 ~ 1.1449  # SD 1.07  -> var 1.145; exponential BSV on theta_sVEGFR3 (Table II Fatigue omega_theta_sVEGFR3 = 1.07, RSE 7.7%)
 
     # ---------------------------------------------------------------------
     # Residual-error placeholder on the derived expected-grade output.
@@ -183,7 +183,7 @@ Schindler_2017_sunitinib_fatigue <- function() {
     #    sign of the negative pop estimate.
     # ------------------------------------------------------------
     logit_grade_ge1_ind <- logit_grade_ge1 + etalogit_grade_ge1
-    theta_sv   <- theta_svegfr3 * exp(etatheta_svegfr3)
+    theta_sv   <- slope_svegfr3 * exp(etaslope_svegfr3)
 
     # ------------------------------------------------------------
     # 6. Steady-state cumulative probabilities (Eq. 12).

@@ -36,7 +36,9 @@ Park_2026b_tigecycline_qsp <- function() {
     "lvcart",
     "lvcent",
     "micls",
-    "mics"
+    "mics",
+    "ltime_weibull_bf",
+    "lshape_weibull_bf"
   )
 
   compartmentData <- list(
@@ -119,9 +121,9 @@ Park_2026b_tigecycline_qsp <- function() {
     label("Log first-order chemical degradation rate constant of tigecycline in 7H9, kdeg (1/h)") # Table 1: kdeg = 0.046 1/h, 'Fixed' (Park 2026a stability study)
 
     # ---- Tigecycline absorption into biofilm: Weibull ka,BF (Table 1) ------
-    lalpha_bf <- fixed(log(518.12))
+    ltime_weibull_bf <- fixed(log(518.12))
     label("Log Weibull scale parameter for biofilm absorption, alpha (h)") # Table 1: alpha = 518.12, 'Fixed'
-    lbeta_bf <- fixed(log(0.78))
+    lshape_weibull_bf <- fixed(log(0.78))
     label("Log Weibull shape parameter for biofilm absorption, beta (unitless)") # Table 1: beta = 0.78, 'Fixed'
 
     # ---- Biofilm formation (Table 1) --------------------------------------
@@ -173,8 +175,8 @@ Park_2026b_tigecycline_qsp <- function() {
     k21 <- exp(lk21)
     kel <- exp(lkel)
     kdeg <- exp(lkdeg)
-    alpha_bf <- exp(lalpha_bf)
-    beta_bf <- exp(lbeta_bf)
+    time_weibull_bf <- exp(ltime_weibull_bf)
+    shape_weibull_bf <- exp(lshape_weibull_bf)
     vbfmax <- exp(lvbfmax)
     kbfform <- exp(lkbfform)
     kbfel <- 0 # fixed to a negligible value (biofilm persists once formed; Methods, Biofilm formation)
@@ -196,7 +198,7 @@ Park_2026b_tigecycline_qsp <- function() {
     # before any biofilm has formed. Both are numerical regularizations.
     teps <- 1e-6
     veps <- 1e-8
-    ka_bf <- (beta_bf / alpha_bf) * ((t + teps) / alpha_bf)^(beta_bf - 1)
+    ka_bf <- (shape_weibull_bf / time_weibull_bf) * ((t + teps) / time_weibull_bf)^(shape_weibull_bf - 1)
 
     # ---- Biofilm volume and compartment concentrations (Eq 6, 8, 10, 11) ---
     vbf <- vbfmax * bfmat / 100

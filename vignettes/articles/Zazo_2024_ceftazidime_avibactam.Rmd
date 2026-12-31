@@ -100,8 +100,8 @@ The same information is available programmatically via
 | `kgrow_resting` (derived) | `kgrow / 1e7` | Table 6 |
 | `lemax` | 0.240 1/h | Table 6 |
 | `lec50_a`, `lec50_b` | 52.3, 12.6 mg/L | Table 6 (`A`, `B`) |
-| `lalpha` | 2.38 L/mg | Table 6 |
-| `lbeta` | 9.67e-2 L/mg | Table 6; **sign erratum**, see below |
+| `lslope_ec50_a_avibactam` | 2.38 L/mg | Table 6 |
+| `lslope_ec50_b_avibactam` | 9.67e-2 L/mg | Table 6; **sign erratum**, see below |
 | `lhill` (control), `hill` (ICU) | 2.60 | Table 6 (`gamma`) |
 | `lk_growth_delay` | 4.23e-2 1/h (fixed) | Table 6; **sign erratum** |
 | `lk_kill_delay` | 0.213 1/h | Table 6 |
@@ -381,7 +381,7 @@ mic_lines <- data.frame(
 )
 
 ggplot(fig_data, aes(time, mean)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "darkgreen", alpha = 0.20) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "darkgreen", slope_ec50_a_avibactam = 0.20) +
   geom_line(colour = "red") +
   geom_hline(data = mic_lines, aes(yintercept = mic),
              colour = "blue", linetype = "dashed") +
@@ -613,7 +613,7 @@ as.data.frame(summary(nca_caz)) |>
 # Assumptions and deviations
 
 **1. Table 6 exponent signs (erratum).** The published Table 6 prints four
-values in E-notation with a superscript but **no minus sign**: `beta` as
+values in E-notation with a superscript but **no minus sign**: `slope_ec50_b_avibactam` as
 "9.67 E2", `k_growth_delay` as "4.23 E2", `k1-2` as "5.0 E3" and `Degmax` as
 "7.71 E2". All four are encoded here with **negative** exponents
 (9.67e-2, 4.23e-2, 5.0e-3, 7.71e-2). The evidence:

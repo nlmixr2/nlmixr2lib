@@ -140,63 +140,63 @@ Meyer_2023_nafld_fibrosis <- function() {
   ini({
     # Natural-history transition rates, entered as Meyer 2023 Table 3 mean
     # reaction times tau = 1/p (months), 'Fitted parameters' column.
-    ltau_f0_f1 <- log(5.7); label("Mean time to progress F0 -> F1, natural history (month)") # Table 3 'F0 <-> F1' Forward = 5.7
-    ltau_f1_f0 <- log(10); label("Mean time to regress F1 -> F0, natural history (month)") # Table 3 'F0 <-> F1' Backward = 10
-    ltau_f1_f2 <- log(86); label("Mean time to progress F1 -> F2, natural history (month)") # Table 3 'F1 <-> F2' Forward = 86
-    ltau_f2_f1 <- log(51); label("Mean time to regress F2 -> F1, natural history (month)") # Table 3 'F1 <-> F2' Backward = 51
-    ltau_f2_f3 <- log(97); label("Mean time to progress F2 -> F3, natural history (month)") # Table 3 'F2 <-> F3' Forward = 97
-    ltau_f3_f2 <- log(208); label("Mean time to regress F3 -> F2, natural history (month)") # Table 3 'F2 <-> F3' Backward = 208
-    ltau_f3_f4 <- log(116); label("Mean time to progress F3 -> F4, natural history (month)") # Table 3 'F3 <-> F4' Forward = 116
-    ltau_f4_f3 <- log(526); label("Mean time to regress F4 -> F3, natural history (month)") # Table 3 'F3 <-> F4' Backward = 526
+    lmtt_f0_f1 <- log(5.7); label("Mean time to progress F0 -> F1, natural history (month)") # Table 3 'F0 <-> F1' Forward = 5.7
+    lmtt_f1_f0 <- log(10); label("Mean time to regress F1 -> F0, natural history (month)") # Table 3 'F0 <-> F1' Backward = 10
+    lmtt_f1_f2 <- log(86); label("Mean time to progress F1 -> F2, natural history (month)") # Table 3 'F1 <-> F2' Forward = 86
+    lmtt_f2_f1 <- log(51); label("Mean time to regress F2 -> F1, natural history (month)") # Table 3 'F1 <-> F2' Backward = 51
+    lmtt_f2_f3 <- log(97); label("Mean time to progress F2 -> F3, natural history (month)") # Table 3 'F2 <-> F3' Forward = 97
+    lmtt_f3_f2 <- log(208); label("Mean time to regress F3 -> F2, natural history (month)") # Table 3 'F2 <-> F3' Backward = 208
+    lmtt_f3_f4 <- log(116); label("Mean time to progress F3 -> F4, natural history (month)") # Table 3 'F3 <-> F4' Forward = 116
+    lmtt_f4_f3 <- log(526); label("Mean time to regress F4 -> F3, natural history (month)") # Table 3 'F3 <-> F4' Backward = 526
     fprog <- 0.64; label("Fraction of subjects starting in F0 who are progressors (fraction)") # Table 3 'Progressor fraction' = 0.64 (Estimated); Discussion '64%'
 
     # Cusi 2016 placebo arm: forward taus after the trial-specific fold
     # changes alpha (Table 3 'Placebo (alpha)' Forward column). The backward
     # taus in that column equal the natural-history ones (alpha acts on the
     # forward rates only, Methods 'Pioglitazone intervention').
-    ltau_f0_f1_cusi2016 <- log(9.3); label("Mean time to progress F0 -> F1, Cusi 2016 placebo arm (month)") # Table 3 'F0 <-> F1' Placebo Forward = 9.3
-    ltau_f1_f2_cusi2016 <- log(68); label("Mean time to progress F1 -> F2, Cusi 2016 placebo arm (month)") # Table 3 'F1 <-> F2' Placebo Forward = 68
-    ltau_f2_f3_cusi2016 <- log(52); label("Mean time to progress F2 -> F3, Cusi 2016 placebo arm (month)") # Table 3 'F2 <-> F3' Placebo Forward = 52
-    ltau_f3_f4_cusi2016 <- log(374); label("Mean time to progress F3 -> F4, Cusi 2016 placebo arm (month)") # Table 3 'F3 <-> F4' Placebo Forward = 374
+    lmtt_f0_f1_cusi2016 <- log(9.3); label("Mean time to progress F0 -> F1, Cusi 2016 placebo arm (month)") # Table 3 'F0 <-> F1' Placebo Forward = 9.3
+    lmtt_f1_f2_cusi2016 <- log(68); label("Mean time to progress F1 -> F2, Cusi 2016 placebo arm (month)") # Table 3 'F1 <-> F2' Placebo Forward = 68
+    lmtt_f2_f3_cusi2016 <- log(52); label("Mean time to progress F2 -> F3, Cusi 2016 placebo arm (month)") # Table 3 'F2 <-> F3' Placebo Forward = 52
+    lmtt_f3_f4_cusi2016 <- log(374); label("Mean time to progress F3 -> F4, Cusi 2016 placebo arm (month)") # Table 3 'F3 <-> F4' Placebo Forward = 374
 
     # Cusi 2016 pioglitazone arm: taus after alpha and the pioglitazone fold
     # changes beta (Table 3 'Pioglitazone (alpha beta)' columns).
-    ltau_f0_f1_pioglitazone <- log(139); label("Mean time to progress F0 -> F1, Cusi 2016 pioglitazone arm (month)") # Table 3 'F0 <-> F1' Pioglitazone Forward = 139
-    ltau_f1_f0_pioglitazone <- log(3.8); label("Mean time to regress F1 -> F0, Cusi 2016 pioglitazone arm (month)") # Table 3 'F0 <-> F1' Pioglitazone Backward = 3.8
-    ltau_f1_f2_pioglitazone <- log(1750); label("Mean time to progress F1 -> F2, Cusi 2016 pioglitazone arm (month)") # Table 3 'F1 <-> F2' Pioglitazone Forward = 1,750
-    ltau_f2_f1_pioglitazone <- log(7.6); label("Mean time to regress F2 -> F1, Cusi 2016 pioglitazone arm (month)") # Table 3 'F1 <-> F2' Pioglitazone Backward = 7.6
-    ltau_f2_f3_pioglitazone <- log(1570); label("Mean time to progress F2 -> F3, Cusi 2016 pioglitazone arm (month)") # Table 3 'F2 <-> F3' Pioglitazone Forward = 1,570
-    ltau_f3_f2_pioglitazone <- log(171); label("Mean time to regress F3 -> F2, Cusi 2016 pioglitazone arm (month)") # Table 3 'F2 <-> F3' Pioglitazone Backward = 171
-    ltau_f3_f4_pioglitazone <- log(374000); label("Mean time to progress F3 -> F4, Cusi 2016 pioglitazone arm (month)") # Table 3 'F3 <-> F4' Pioglitazone Forward = 374,000
-    ltau_f4_f3_pioglitazone <- log(2140); label("Mean time to regress F4 -> F3, Cusi 2016 pioglitazone arm (month)") # Table 3 'F3 <-> F4' Pioglitazone Backward = 2,140
+    lmtt_f0_f1_pioglitazone <- log(139); label("Mean time to progress F0 -> F1, Cusi 2016 pioglitazone arm (month)") # Table 3 'F0 <-> F1' Pioglitazone Forward = 139
+    lmtt_f1_f0_pioglitazone <- log(3.8); label("Mean time to regress F1 -> F0, Cusi 2016 pioglitazone arm (month)") # Table 3 'F0 <-> F1' Pioglitazone Backward = 3.8
+    lmtt_f1_f2_pioglitazone <- log(1750); label("Mean time to progress F1 -> F2, Cusi 2016 pioglitazone arm (month)") # Table 3 'F1 <-> F2' Pioglitazone Forward = 1,750
+    lmtt_f2_f1_pioglitazone <- log(7.6); label("Mean time to regress F2 -> F1, Cusi 2016 pioglitazone arm (month)") # Table 3 'F1 <-> F2' Pioglitazone Backward = 7.6
+    lmtt_f2_f3_pioglitazone <- log(1570); label("Mean time to progress F2 -> F3, Cusi 2016 pioglitazone arm (month)") # Table 3 'F2 <-> F3' Pioglitazone Forward = 1,570
+    lmtt_f3_f2_pioglitazone <- log(171); label("Mean time to regress F3 -> F2, Cusi 2016 pioglitazone arm (month)") # Table 3 'F2 <-> F3' Pioglitazone Backward = 171
+    lmtt_f3_f4_pioglitazone <- log(374000); label("Mean time to progress F3 -> F4, Cusi 2016 pioglitazone arm (month)") # Table 3 'F3 <-> F4' Pioglitazone Forward = 374,000
+    lmtt_f4_f3_pioglitazone <- log(2140); label("Mean time to regress F4 -> F3, Cusi 2016 pioglitazone arm (month)") # Table 3 'F3 <-> F4' Pioglitazone Backward = 2,140
   })
 
   model({
     # Natural-history transition rates p1-p8 (1/month), p = 1/tau.
-    k_f0_f1 <- 1 / exp(ltau_f0_f1)
-    k_f1_f0 <- 1 / exp(ltau_f1_f0)
-    k_f1_f2 <- 1 / exp(ltau_f1_f2)
-    k_f2_f1 <- 1 / exp(ltau_f2_f1)
-    k_f2_f3 <- 1 / exp(ltau_f2_f3)
-    k_f3_f2 <- 1 / exp(ltau_f3_f2)
-    k_f3_f4 <- 1 / exp(ltau_f3_f4)
-    k_f4_f3 <- 1 / exp(ltau_f4_f3)
+    k_f0_f1 <- 1 / exp(lmtt_f0_f1)
+    k_f1_f0 <- 1 / exp(lmtt_f1_f0)
+    k_f1_f2 <- 1 / exp(lmtt_f1_f2)
+    k_f2_f1 <- 1 / exp(lmtt_f2_f1)
+    k_f2_f3 <- 1 / exp(lmtt_f2_f3)
+    k_f3_f2 <- 1 / exp(lmtt_f3_f2)
+    k_f3_f4 <- 1 / exp(lmtt_f3_f4)
+    k_f4_f3 <- 1 / exp(lmtt_f4_f3)
 
     # Placebo fold changes alpha (forward rates only) and pioglitazone fold
     # changes beta (all rates), as rate multipliers: the Table 3 columns are
     # tau_fitted / alpha and tau_fitted / (alpha * beta).
-    alpha_f0_f1 <- exp(ltau_f0_f1 - ltau_f0_f1_cusi2016)
-    alpha_f1_f2 <- exp(ltau_f1_f2 - ltau_f1_f2_cusi2016)
-    alpha_f2_f3 <- exp(ltau_f2_f3 - ltau_f2_f3_cusi2016)
-    alpha_f3_f4 <- exp(ltau_f3_f4 - ltau_f3_f4_cusi2016)
-    beta_f0_f1 <- exp(ltau_f0_f1_cusi2016 - ltau_f0_f1_pioglitazone)
-    beta_f1_f0 <- exp(ltau_f1_f0 - ltau_f1_f0_pioglitazone)
-    beta_f1_f2 <- exp(ltau_f1_f2_cusi2016 - ltau_f1_f2_pioglitazone)
-    beta_f2_f1 <- exp(ltau_f2_f1 - ltau_f2_f1_pioglitazone)
-    beta_f2_f3 <- exp(ltau_f2_f3_cusi2016 - ltau_f2_f3_pioglitazone)
-    beta_f3_f2 <- exp(ltau_f3_f2 - ltau_f3_f2_pioglitazone)
-    beta_f3_f4 <- exp(ltau_f3_f4_cusi2016 - ltau_f3_f4_pioglitazone)
-    beta_f4_f3 <- exp(ltau_f4_f3 - ltau_f4_f3_pioglitazone)
+    alpha_f0_f1 <- exp(lmtt_f0_f1 - lmtt_f0_f1_cusi2016)
+    alpha_f1_f2 <- exp(lmtt_f1_f2 - lmtt_f1_f2_cusi2016)
+    alpha_f2_f3 <- exp(lmtt_f2_f3 - lmtt_f2_f3_cusi2016)
+    alpha_f3_f4 <- exp(lmtt_f3_f4 - lmtt_f3_f4_cusi2016)
+    beta_f0_f1 <- exp(lmtt_f0_f1_cusi2016 - lmtt_f0_f1_pioglitazone)
+    beta_f1_f0 <- exp(lmtt_f1_f0 - lmtt_f1_f0_pioglitazone)
+    beta_f1_f2 <- exp(lmtt_f1_f2_cusi2016 - lmtt_f1_f2_pioglitazone)
+    beta_f2_f1 <- exp(lmtt_f2_f1 - lmtt_f2_f1_pioglitazone)
+    beta_f2_f3 <- exp(lmtt_f2_f3_cusi2016 - lmtt_f2_f3_pioglitazone)
+    beta_f3_f2 <- exp(lmtt_f3_f2 - lmtt_f3_f2_pioglitazone)
+    beta_f3_f4 <- exp(lmtt_f3_f4_cusi2016 - lmtt_f3_f4_pioglitazone)
+    beta_f4_f3 <- exp(lmtt_f4_f3 - lmtt_f4_f3_pioglitazone)
 
     r_f0_f1 <- k_f0_f1 * alpha_f0_f1^STUDY_CUSI2016 * beta_f0_f1^TRT_PIOGLITAZONE
     r_f1_f0 <- k_f1_f0 * beta_f1_f0^TRT_PIOGLITAZONE

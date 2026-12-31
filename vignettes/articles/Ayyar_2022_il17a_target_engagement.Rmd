@@ -124,9 +124,9 @@ complexed) had been converted with the complex mass.
 | `lvc` (Vp) | 2.6 L | shared | Table 2 |
 | `lvleaky` (V2) | 4.368 L | shared | DataSheet2 THETA(9); Table 2 prints 4.37 |
 | `lv_skin_interstitial` / `lv_muscle_interstitial` / `lv_lymph` | 1.81 / 6.3 / 2.6 L | shared | Table 2 |
-| `sigma_skin` | 0.630 | 0.63 (fixed to secukinumab) | Table 2, footnote b |
-| `sigma_muscle` / `sigma_l` | 0.95 / 0.2 | shared | Table 2 |
-| `sigma_leaky` | 0.363 | 0.524 | Table 2 (estimated for each drug) |
+| `reflection_vascular_skin` | 0.630 | 0.63 (fixed to secukinumab) | Table 2, footnote b |
+| `reflection_vascular_muscle` / `reflection_lymph` | 0.95 / 0.2 | shared | Table 2 |
+| `reflection_vascular_leaky` | 0.363 | 0.524 | Table 2 (estimated for each drug) |
 | `lkdeg` / `lkdeg_skin` | 45.5 / 2.44 1/day | shared | Table 2 |
 | `lkint` | 1.24 1/day | 1.24 (fixed to secukinumab) | Table 2, footnote b |
 | `lkint_skin` | 0.34 1/day | shared | Table 2 (= 2.5 x Ls / Vs) |
@@ -571,7 +571,7 @@ knitr::kable(nca_tab, digits = 2)
   the complex mass.
 * **Ixekizumab parameters fixed to secukinumab.** Table 2 footnote b states
   that the ixekizumab serum complex elimination rate `kint` and skin reflection
-  coefficient `sigma_skin` were "assumed to be the same as for secukinumab".
+  coefficient `reflection_vascular_skin` were "assumed to be the same as for secukinumab".
   They are coded as `fixed()` in the ixekizumab model.
 * **Leaky-tissue volume.** The control stream fixes V2 = 4.368 L; Table 2
   prints the rounded 4.37 L. The unrounded value is used.

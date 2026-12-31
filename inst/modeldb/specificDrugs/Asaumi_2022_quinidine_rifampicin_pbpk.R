@@ -504,7 +504,7 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     label("Rifampicin unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Rifampicin f_B CL_int,all 0.251
     rdif_rif <- fixed(0.129)
     label("Rifampicin Rdif,inf,liver (unitless)") # Table 1 Rifampicin R_dif,inf,liver 0.129
-    beta_rif <- fixed(0.2)
+    f_elimination_liver_rifampicin <- fixed(0.2)
     label("Rifampicin hepatic beta (unitless)") # Table 1 Rifampicin beta_liver 0.2
     ps_dif_ratio_liver_rifampicin <- fixed(0.778)
     label("Rifampicin gamma_inf,liver (unitless)") # Table 1 Rifampicin gamma_inf,liver 0.778
@@ -665,10 +665,10 @@ Asaumi_2022_quinidine_rifampicin_pbpk <- function() {
     # 2. Rifampicin (Supplementary Material S1 'Case 1: rifampicin').
     # ------------------------------------------------------------------
     cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
-    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / beta_rif * km_oatp_rif
-    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif
-    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / ps_dif_ratio_liver_rifampicin
-    cl_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / ps_dif_ratio_liver_rifampicin
+    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
+    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
+    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
+    cl_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
     clr_rif <- exp(lcl_renal_rif) * WT
     pc_muscle_rif <- sfkp_rif * exp(lpc_muscle_rif)
     pc_skin_rif <- sfkp_rif * exp(lpc_skin_rif)

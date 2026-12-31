@@ -190,7 +190,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     lpow_bim                <- log(0.595);   label("Power on (1 - EGFR) in the Bim-driven apoptosis term; log-transformed (unitless)")         # Table S19 gamma_bim = 0.595 (IVIVE, Figure 7L)
     lpow_g1_egfr_signal     <- fixed(log(8)); label("Power of EGFR level on the k1 transition; G1-arrest antagonism; log-transformed (unitless)")        # Table S19 gamma_G1 = 8 (Assumed Value)
     lpow_prolif_egfr_signal <- log(3.998);   label("Power of EGFR level on the proliferation rate of X1; log-transformed (unitless)")          # Table S19 gamma_EGFR = 3.998 (IVIVE, Figure 7A,B)
-    psi                       <- fixed(20);    label("Simeoni switching exponent psi (unitless)")                                                # Table S19 psi = 20 (Literature, Simeoni 2004 doi:10.1158/0008-5472.CAN-03-2524)
+    pow_growth_switch                       <- fixed(20);    label("Simeoni switching exponent psi (unitless)")                                                # Table S19 psi = 20 (Literature, Simeoni 2004 doi:10.1158/0008-5472.CAN-03-2524)
     tumor_vol0                <- fixed(200);   label("Tumour volume at randomisation (mm^3)")                                                     # Table S20 initial value X1 = 200 mm3
 
     # --- Between-subject variability -------------------------------------
@@ -354,7 +354,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     # proliferating pool) rather than on the total tumour volume; Table S17
     # row 1 and printed Equation (10) agree on this, so X1 is used here.
     prolif <- tumorExpGrowth * cycling_cells /
-      (1 + (tumorExpGrowth * cycling_cells / tumorLinGrowth)^psi)^(1 / psi)
+      (1 + (tumorExpGrowth * cycling_cells / tumorLinGrowth)^pow_growth_switch)^(1 / pow_growth_switch)
 
     # Folate-depletion stimulation of the X1 -> X2 transition.
     # gamma_folate is fixed at 1 and therefore absent (footnote to Table S17).
@@ -390,7 +390,7 @@ Hu_2026_pemetrexed_osimertinib_mouse_qsp <- function() {
     #    no drug effects; used only to compute real-time TGI%.
     # ==================================================================
     prolif_unperturbed <- tumorExpGrowth * cycling_cells_unperturbed /
-      (1 + (tumorExpGrowth * cycling_cells_unperturbed / tumorLinGrowth)^psi)^(1 / psi)
+      (1 + (tumorExpGrowth * cycling_cells_unperturbed / tumorLinGrowth)^pow_growth_switch)^(1 / pow_growth_switch)
 
     d/dt(cycling_cells_unperturbed)  <- prolif_unperturbed - damageRate * cycling_cells_unperturbed
     d/dt(damaged_cells1_unperturbed) <- damageRate * cycling_cells_unperturbed -

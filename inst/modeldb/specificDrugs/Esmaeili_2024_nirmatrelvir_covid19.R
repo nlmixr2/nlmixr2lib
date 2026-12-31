@@ -34,7 +34,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
   vignette <- "Esmaeili_2024_nirmatrelvir_covid19"
 
   paper_specific_compartments <- c("refractory", "eclipse")
-  paper_specific_parameters <- c("lprf", "ltarget0", "lvirus0", "lk_refractory_target", "lk_target_refractory")
+  paper_specific_parameters <- c("lprf", "lk_refractory_target", "lk_target_refractory")
 
   units <- list(
     time = "day",
@@ -168,7 +168,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     # The paper estimates beta, pi, rho and phi on the log10 scale with normal
     # random effects; they are carried here on the natural-log scale, exactly:
     # ln(x) = log10(x) * log(10), so ln-scale SDs are log10-scale SDs * log(10).
-    lbeta <- log(10^-7.30607)
+    lkinfect <- log(10^-7.30607)
     label("Viral infectivity beta (mL/copies/day)") # Table S1 'log10 beta' = -7.31; deposit log10beta_pop = -7.30607
     lp <- log(10^2.73847)
     label("Virion production rate per productively infected cell pi (copies/mL/cell/day)") # Table S1 'log10 pi' = 2.74; deposit log10pi_pop = 2.73847
@@ -176,11 +176,11 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     label("Reversion rate of refractory to susceptible cells rho (1/day)") # Table S1 'log10 rho' = -1.62; deposit log10rho_pop = -1.62033
     lk_target_refractory <- log(10^-5.29267)
     label("Conversion rate of susceptible to refractory cells phi (1/cell/day)") # Table S1 'log10 phi' = -5.29; deposit log10phi_pop = -5.29267
-    ldelta <- log(1.37931)
+    lkdeath_infected <- log(1.37931)
     label("Infected-cell clearance rate delta (1/day)") # Table S1 'delta' = 1.38; deposit delta_pop = 1.37931
     lm_adapt <- log(16.3609)
     label("Acquired-immunity increase in infected-cell clearance m (1/day)") # Table S1 'm' = 16.4; deposit m_pop = 16.3609
-    ltau_adapt <- log(15.9489)
+    ltdelay_adapt <- log(15.9489)
     label("Onset of acquired immunity relative to detection tau (day)") # Table S1 'tau' = 15.9; deposit tau_pop = 15.9489
     logitt_detection <- log(2.07532 / (20 - 2.07532))
     label("Delay from infection to detection tzero, logit of tzero on (0, 20) days (unitless)") # Table S1 't0' = 2.08, 'logit[0,20]'; deposit tzero_pop = 2.07532
@@ -228,13 +228,13 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     label("In vivo potency reduction factor prf = IC50 in vivo / IC50 in vitro (unitless)") # Table S5 'prf' = 40.3; Fig. 3h median 39.79; authors' code prf_mean = 40.33
 
     # ---- IIV ----
-    etalbeta ~ 0.0116506 # Table S1 log10 beta random-effect SD 0.047 (deposit 0.0468769) x log(10), squared
-    etalp + etalk_target_refractory + etaldelta ~ c(
+    etalkinfect ~ 0.0116506 # Table S1 log10 beta random-effect SD 0.047 (deposit 0.0468769) x log(10), squared
+    etalp + etalk_target_refractory + etalkdeath_infected ~ c(
       0.529643,
       0.371338, 7.61999,
       0.134380, -0.380018, 0.319114
     ) # Table S1 SDs log10 pi 0.316, log10 phi 1.2 (x log(10)), delta 0.565; deposit corr_log10pi_log10phi 0.184842, corr_log10pi_delta 0.326866, corr_log10phi_delta -0.243699
-    etaltau_adapt + etalk_refractory_target ~ c(
+    etaltdelay_adapt + etalk_refractory_target ~ c(
       0.212716,
       -0.555761, 5.01245
     ) # Table S1 SDs tau 0.461, log10 rho 0.972 (x log(10)); deposit corr_tau_log10rho -0.538223
@@ -257,13 +257,13 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
   model({
     # 1. Individual viral-dynamic parameters. Covariate shifts on phi are on the
     # log10 scale in the source, hence the log(10) factor.
-    beta <- exp(lbeta + etalbeta)
+    kinfect <- exp(lkinfect + etalkinfect)
     p <- exp(lp + etalp)
     k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
     k_target_refractory <- exp(lk_target_refractory + log(10) * (cov_omicron_k_target_refractory * SARS_VARIANT_OMICRON + cov_unknownvariant_k_target_refractory * SARS_VARIANT_UNKNOWN) + etalk_target_refractory)
-    delta <- exp(ldelta + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     m_adapt <- exp(lm_adapt + etalm_adapt)
-    tau_adapt <- exp(ltau_adapt + cov_omicron_tau * SARS_VARIANT_OMICRON + cov_unknownvariant_tau * SARS_VARIANT_UNKNOWN + cov_vacc_tau * SARS_VACCINE_GE2DOSES + etaltau_adapt)
+    tdelay_adapt <- exp(ltdelay_adapt + cov_omicron_tau * SARS_VARIANT_OMICRON + cov_unknownvariant_tau * SARS_VARIANT_UNKNOWN + cov_vacc_tau * SARS_VACCINE_GE2DOSES + etaltdelay_adapt)
     logittzero_i <- logitt_detection + etalogitt_detection
     t_detection <- 20 / (1 + exp(-logittzero_i))
     kel_virus <- exp(lkel_virus)
@@ -271,7 +271,7 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
 
     # Acquired cytolytic response m(t): 0 before, m after tzero + tau days
     # since infection (tau is measured from detection, Eq. 1f).
-    t_adapt <- t_detection + tau_adapt
+    t_adapt <- t_detection + tdelay_adapt
     madapt_t <- 0
     if (t >= t_adapt) madapt_t <- m_adapt
 
@@ -298,10 +298,10 @@ Esmaeili_2024_nirmatrelvir_covid19 <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot + k21 * peripheral1 - (kel + k12) * central
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(target) <- -beta * target * virus_pos - k_target_refractory * infected * target + k_refractory_target * refractory
+    d/dt(target) <- -kinfect * target * virus_pos - k_target_refractory * infected * target + k_refractory_target * refractory
     d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
-    d/dt(eclipse) <- beta * target * virus_pos - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected - madapt_t * infected
+    d/dt(eclipse) <- kinfect * target * virus_pos - ktr_eclipse * eclipse
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected - madapt_t * infected
     d/dt(virus) <- (1 - eps) * p * infected - kel_virus * virus
 
     target(0) <- exp(ltarget0)

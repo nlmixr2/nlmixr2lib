@@ -95,8 +95,8 @@ information (`readModelDb("Theodore_2026_10E8iMab_plwoh")()$population`).
 | Viral-load parameter | Value | Source location |
 |---|---|---|
 | `V(t) = V0 [A1 e^(-delta t) + A2 e^(-mu_M t) + (1 - A1 - A2) e^(-c t)]`, `A1 = K/(c - delta)`, `A2 = (c - K)/(c - mu_M)` | -- | Methods 'VL analysis' |
-| `delta` | log(2)/0.69 /day | Methods (first-phase half-life 0.69 days) |
-| `mu_m` | log(2)/25 /day | Methods (second-phase half-life 25 days) |
+| `kdeath_infected` | log(2)/0.69 /day | Methods (first-phase half-life 0.69 days) |
+| `kdeath_infected_long_lived` | log(2)/25 /day | Methods (second-phase half-life 25 days) |
 | `cl_virus` (c) | 23 /day | Methods |
 | `tlag_vl` | 2 days | Methods; Fig. 3d legend |
 | `k_vl` (K) | 22.58 (median; 22.14, 22.65, 22.58) | Extended Data Table 3 |

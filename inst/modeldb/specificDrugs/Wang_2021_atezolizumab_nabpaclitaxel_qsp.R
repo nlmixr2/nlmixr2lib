@@ -67,7 +67,9 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     "vol_v_2",
     "vol_v_3",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "k_m1p0_tcr_nonsignal",
+    "k_m1p1_tcr_nonsignal"
   )
 
   population <- list(
@@ -193,7 +195,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     k_m1p0_tcr_on <- fixed(5203129616.64); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (dm^2/(nmol*day))")  # Table S4 (k_M1p0_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p0_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p0_TCR_off = 1 1/second)
     k_m1p0_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p0_TCR_p = 1 1/second)
-    phi_m1p0_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling(Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (phi_M1p0_TCR = 0.09 1/second)
+    k_m1p0_tcr_nonsignal <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling(Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (phi_M1p0_TCR = 0.09 1/second)
     n_m1p0_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Table S4 (N_M1p0_TCR = 10 dimensionless)
     tcr_p0_total <- fixed(0.00172385676137); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR (Lever 2014, PMID: 25145757) and T cell surface area (nmol/dm^2)")  # Table S4 (TCR_p0_tot = 103.81308067 molecule/micrometer^2)
     k_p1_up <- fixed(14.4); label("Rate of antigen uptake by APCs (Chen 2014, PMID: 25184733) (1/(cell*day))")  # Table S4 (k_P1_up = 14.4 1/day/cell)
@@ -208,7 +210,7 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     k_m1p1_tcr_on <- fixed(5203129616.64); label("Rate of TCR binding to MHC-peptide complex (Lever 2014, PMID: 25145757) (dm^2/(nmol*day))")  # Table S4 (k_M1p1_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p1_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p1_TCR_off = 1 1/second)
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (k_M1p1_TCR_p = 1 1/second)
-    phi_m1p1_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling(Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (phi_M1p1_TCR = 0.09 1/second)
+    k_m1p1_tcr_nonsignal <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling(Lever 2014, PMID: 25145757) (1/day)")  # Table S4 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (Lever 2014, PMID: 25145757) (unitless)")  # Table S4 (N_M1p1_TCR = 10 dimensionless)
     tcr_p1_total <- fixed(0.00172385676137); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR (Lever 2014, PMID: 25145757) and T cell surface area (nmol/dm^2)")  # Table S4 (TCR_p1_tot = 103.81308067 molecule/micrometer^2)
     kon_pd1_pdl1 <- fixed(504000000); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (Cheng 2013, PMID: 23417675) (dm^2/(nmol*day))")  # Table S4 (kon_PD1_PDL1 = 0.0583333333333 1/(micromolarity*nanometer*second))
@@ -261,9 +263,9 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     koff_ctla4_cd86 <- fixed(449280); label("koff of CTLA4-CD86 binding calculated based on the measured kd and kon (Jansson 2005, PMID: 16034096) (1/day)")  # Table S4 (koff_CTLA4_CD86 = 5.2 1/second)
     koff_cd80_pdl1 <- fixed(518745.6); label("koff of CD80-PDL1 binding calculated based on the measured kd and kon (Jansson 2005, PMID: 16034096) (1/day)")  # Table S4 (koff_CD80_PDL1 = 6.004 1/second)
     koff_ctla4_ipi <- fixed(602.25984); label("koff of CTLA4-ipilimumab binding calculated based on the measured kd and kon (Wang 2014, PMID: 24872026) (1/day)")  # Table S4 (koff_CTLA4_ipi = 0.0069706 1/second)
-    chi_pd1_nivo <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (estimated based on Wang 2014, PMID: 24872026) (1/dm)")  # Table S4 (Chi_PD1_nivo = 3.33333330953 1/nanometer)
-    chi_pdl1_atezo <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (Wang 2014, PMID: 24872026) (1/dm)")  # Table S4 (Chi_PDL1_atezo = 33.3333330953 1/nanometer)
-    chi_ctla4_ipi <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (estimated) (1/dm)")  # Table S4 (Chi_CTLA4_ipi = 3.33333330953 1/nanometer)
+    crossarm_efficiency_pd1_nivo <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (estimated based on Wang 2014, PMID: 24872026) (1/dm)")  # Table S4 (Chi_PD1_nivo = 3.33333330953 1/nanometer)
+    crossarm_efficiency_pdl1_atezo <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (Wang 2014, PMID: 24872026) (1/dm)")  # Table S4 (Chi_PDL1_atezo = 33.3333330953 1/nanometer)
+    crossarm_efficiency_ctla4_ipi <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (estimated) (1/dm)")  # Table S4 (Chi_CTLA4_ipi = 3.33333330953 1/nanometer)
     pd1_50 <- fixed(0.000830269533587); label("PD1/PDL1 concentration for half-maximal T cell inactivation (estimated) (nmol/dm^2)")  # Table S4 (PD1_50 = 50 molecule/micrometer^2)
     n_pd1 <- fixed(2); label("Hill coefficient for PD1/PDL1 half-maximal T cell inactivation (estimated) (unitless)")  # Table S4 (n_PD1 = 2 dimensionless)
     cd28_cd8x_50 <- fixed(0.00332107813435); label("CD28-CD80/CD28-CD86 concentration for half-maximal T cell co-estimulation (estimated) (nmol/dm^2)")  # Table S4 (CD28_CD8X_50 = 200 molecule/micrometer^2)
@@ -400,8 +402,8 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     a_k_T1_death <- k_t1_death
     a_p0_50 <- p0_50
     a_p1_50 <- p1_50
-    a_phi_M1p0_TCR <- phi_m1p0_tcr
-    a_phi_M1p1_TCR <- phi_m1p1_tcr
+    a_phi_M1p0_TCR <- k_m1p0_tcr_nonsignal
+    a_phi_M1p1_TCR <- k_m1p1_tcr_nonsignal
 
     # ---------- tumour volume at time zero (Table S6 rule 1 with the Table S3 cell counts) ----------
     vol_V_T0 <- (4700000*vol_cell)/ve_t
@@ -704,9 +706,9 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     v113 <- (((kon_pd1_pdl1*x_syn_T_C1_PD1)*x_syn_T_C1_PDL1)-(koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1))*vol_syn_t_c1   # R113 syn_T_C1.PD1 + syn_T_C1.PDL1 <-> syn_T_C1.PD1_PDL1: binding and unbinding of PD1 PDL1 in synapse
     v114 <- (((kon_pd1_pdl2*x_syn_T_C1_PD1)*x_syn_T_C1_PDL2)-(koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2))*vol_syn_t_c1   # R114 syn_T_C1.PD1 + syn_T_C1.PDL2 <-> syn_T_C1.PD1_PDL2: binding and unbinding of PD1 PDL2 in synapse
     v115 <- (((2*kon_pd1_nivo)*((x_syn_T_C1_PD1*x_V_T_nivo)/f_volume_available_t_nivo))-(koff_pd1_nivo*x_syn_T_C1_PD1_nivo))*vol_syn_t_c1   # R115 syn_T_C1.PD1 <-> syn_T_C1.PD1_nivo: binding and unbinding of PD1 to Nivo on T surface in synapse
-    v116 <- (((chi_pd1_nivo*kon_pd1_nivo)*(x_syn_T_C1_PD1*x_syn_T_C1_PD1_nivo))-((2*koff_pd1_nivo)*x_syn_T_C1_PD1_nivo_PD1))*vol_syn_t_c1   # R116 syn_T_C1.PD1_nivo + syn_T_C1.PD1 <-> syn_T_C1.PD1_nivo_PD1: binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
+    v116 <- (((crossarm_efficiency_pd1_nivo*kon_pd1_nivo)*(x_syn_T_C1_PD1*x_syn_T_C1_PD1_nivo))-((2*koff_pd1_nivo)*x_syn_T_C1_PD1_nivo_PD1))*vol_syn_t_c1   # R116 syn_T_C1.PD1_nivo + syn_T_C1.PD1 <-> syn_T_C1.PD1_nivo_PD1: binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
     v117 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_PDL1*x_V_T_atezo)/f_volume_available_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_PDL1_atezo))*vol_syn_t_c1   # R117 syn_T_C1.PDL1 <-> syn_T_C1.PDL1_atezo: binding and unbinding of PDL1 to atezo on C1 surface in synapse
-    v118 <- (((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_C1_PDL1_atezo_PDL1))*vol_syn_t_c1   # R118 syn_T_C1.PDL1_atezo + syn_T_C1.PDL1 <-> syn_T_C1.PDL1_atezo_PDL1: binding and unbinding of PDL1 to PDL1-atezo on C1 surface in synapse
+    v118 <- (((crossarm_efficiency_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_C1_PDL1_atezo_PDL1))*vol_syn_t_c1   # R118 syn_T_C1.PDL1_atezo + syn_T_C1.PDL1 <-> syn_T_C1.PDL1_atezo_PDL1: binding and unbinding of PDL1 to PDL1-atezo on C1 surface in synapse
     v119 <- ((((2*kon_cd28_cd80)*x_syn_T_C1_CD28)*x_syn_T_C1_CD80)-(koff_cd28_cd80*x_syn_T_C1_CD28_CD80))*vol_syn_t_c1   # R119 syn_T_C1.CD28 + syn_T_C1.CD80 <-> syn_T_C1.CD28_CD80: binding and unbinding of CD28 and CD80 in synapse
     v120 <- (((kon_cd28_cd80*x_syn_T_C1_CD28)*x_syn_T_C1_CD28_CD80)-((2*koff_cd28_cd80)*x_syn_T_C1_CD28_CD80_CD28))*vol_syn_t_c1   # R120 syn_T_C1.CD28_CD80 + syn_T_C1.CD28 <-> syn_T_C1.CD28_CD80_CD28: binding and unbinding of CD28-CD80 and CD28 in synapse
     v121 <- (((kon_cd28_cd86*x_syn_T_C1_CD28)*x_syn_T_C1_CD86)-(koff_cd28_cd86*x_syn_T_C1_CD28_CD86))*vol_syn_t_c1   # R121 syn_T_C1.CD28 + syn_T_C1.CD86 <-> syn_T_C1.CD28_CD86: binding and unbinding of CD28 and CD86 in synapse
@@ -718,11 +720,11 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     v127 <- ((((2*kon_ctla4_cd86)*x_syn_T_C1_CTLA4)*x_syn_T_C1_CD86)-(koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4))*vol_syn_t_c1   # R127 syn_T_C1.CTLA4 + syn_T_C1.CD86 <-> syn_T_C1.CD86_CTLA4: binding and unbinding of CTLA4 and CD86 in synapse
     v128 <- (((kon_ctla4_cd86*x_syn_T_C1_CD86_CTLA4)*x_syn_T_C1_CD86)-((2*koff_ctla4_cd86)*x_syn_T_C1_CD86_CTLA4_CD86))*vol_syn_t_c1   # R128 syn_T_C1.CD86_CTLA4 + syn_T_C1.CD86 <-> syn_T_C1.CD86_CTLA4_CD86: binding and unbinding of CD86-CTLA4 and CD86 in synapse
     v129 <- (((4*kon_ctla4_ipi)*((x_syn_T_C1_CTLA4*x_V_T_ipi)/f_volume_available_t_ipi))-(koff_ctla4_ipi*x_syn_T_C1_CTLA4_ipi))*vol_syn_t_c1   # R129 syn_T_C1.CTLA4 <-> syn_T_C1.CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on T surface in synapse
-    v130 <- (((chi_ctla4_ipi*kon_ctla4_ipi)*(x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_ipi))-((2*koff_ctla4_ipi)*x_syn_T_C1_CTLA4_ipi_CTLA4))*vol_syn_t_c1   # R130 syn_T_C1.CTLA4_ipi + syn_T_C1.CTLA4 <-> syn_T_C1.CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to Ipi on T surface in synapse
+    v130 <- (((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi)*(x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_ipi))-((2*koff_ctla4_ipi)*x_syn_T_C1_CTLA4_ipi_CTLA4))*vol_syn_t_c1   # R130 syn_T_C1.CTLA4_ipi + syn_T_C1.CTLA4 <-> syn_T_C1.CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to Ipi on T surface in synapse
     v131 <- ((((2*kon_cd80_pdl1)*x_syn_T_C1_CD80)*x_syn_T_C1_TPDL1)-(koff_cd80_pdl1*x_syn_T_C1_TPDL1_CD80))*vol_syn_t_c1   # R131 syn_T_C1.CD80 + syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_CD80: binding and unbinding of CD80 and PDL1 in synapse
     v132 <- (((kon_cd80_pdl1*x_syn_T_C1_TPDL1_CD80)*x_syn_T_C1_TPDL1)-((2*koff_cd80_pdl1)*x_syn_T_C1_TPDL1_CD80_TPDL1))*vol_syn_t_c1   # R132 syn_T_C1.TPDL1_CD80 + syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_CD80_TPDL1: binding and unbinding of PDL1-CD80 and PDL1 in synapse
     v133 <- (((2*kon_pdl1_atezo)*((x_syn_T_C1_TPDL1*x_V_T_atezo)/f_volume_available_t_atezo))-(koff_pdl1_atezo*x_syn_T_C1_TPDL1_atezo))*vol_syn_t_c1   # R133 syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_atezo: binding and unbinding of PDL1 to atezo on C1 surface in synapse
-    v134 <- (((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_C1_TPDL1_atezo_TPDL1))*vol_syn_t_c1   # R134 syn_T_C1.TPDL1_atezo + syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_atezo_TPDL1: binding and unbinding of PDL1 to PDL1-atezo on C1 surface in synapse
+    v134 <- (((crossarm_efficiency_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_C1_TPDL1_atezo_TPDL1))*vol_syn_t_c1   # R134 syn_T_C1.TPDL1_atezo + syn_T_C1.TPDL1 <-> syn_T_C1.TPDL1_atezo_TPDL1: binding and unbinding of PDL1 to PDL1-atezo on C1 surface in synapse
     v135 <- (((k_out_pdl1*x_V_T_IFNg)/(x_V_T_IFNg+a_IFNg_50_ind))*(1-(x_syn_T_APC_PDL1_total/((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell))))   # R135 null -> syn_T_APC.PDL1: Translocation of PDL1 between cell surface and cytoplasm
     v136 <- ((((k_out_pdl1*r_pdl2apc)*x_V_T_IFNg)/(x_V_T_IFNg+a_IFNg_50_ind))*(1-(x_syn_T_APC_PDL2_total/(((apc_pdl1_base*r_pdl1_ifng)/a_cancer_cell)*r_pdl2apc))))   # R136 null -> syn_T_APC.PDL2: Translocation of PDL2 between cell surface and cytoplasm
     v137 <- (k_in_pdl1*((apc_pdl1_base/a_cancer_cell)-x_syn_T_APC_PDL1_total))*vol_syn_t_apc   # R137 null -> syn_T_APC.PDL1: Translocation of PDL1 between cell surface and cytoplasm
@@ -730,9 +732,9 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     v139 <- (((kon_pd1_pdl1*x_syn_T_APC_PD1)*x_syn_T_APC_PDL1)-(koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1))*vol_syn_t_apc   # R139 syn_T_APC.PD1 + syn_T_APC.PDL1 <-> syn_T_APC.PD1_PDL1: binding and unbinding of PD1 PDL1 in synapse
     v140 <- (((kon_pd1_pdl2*x_syn_T_APC_PD1)*x_syn_T_APC_PDL2)-(koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2))*vol_syn_t_apc   # R140 syn_T_APC.PD1 + syn_T_APC.PDL2 <-> syn_T_APC.PD1_PDL2: binding and unbinding of PD1 PDL2 in synapse
     v141 <- (((2*kon_pd1_nivo)*((x_syn_T_APC_PD1*x_V_LN_nivo)/f_volume_available_ln_nivo))-(koff_pd1_nivo*x_syn_T_APC_PD1_nivo))*vol_syn_t_apc   # R141 syn_T_APC.PD1 <-> syn_T_APC.PD1_nivo: binding and unbinding of PD1 to Nivo on T surface in synapse
-    v142 <- (((chi_pd1_nivo*kon_pd1_nivo)*(x_syn_T_APC_PD1*x_syn_T_APC_PD1_nivo))-((2*koff_pd1_nivo)*x_syn_T_APC_PD1_nivo_PD1))*vol_syn_t_apc   # R142 syn_T_APC.PD1_nivo + syn_T_APC.PD1 <-> syn_T_APC.PD1_nivo_PD1: binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
+    v142 <- (((crossarm_efficiency_pd1_nivo*kon_pd1_nivo)*(x_syn_T_APC_PD1*x_syn_T_APC_PD1_nivo))-((2*koff_pd1_nivo)*x_syn_T_APC_PD1_nivo_PD1))*vol_syn_t_apc   # R142 syn_T_APC.PD1_nivo + syn_T_APC.PD1 <-> syn_T_APC.PD1_nivo_PD1: binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
     v143 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_PDL1*x_V_LN_atezo)/f_volume_available_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_PDL1_atezo))*vol_syn_t_apc   # R143 syn_T_APC.PDL1 <-> syn_T_APC.PDL1_atezo: binding and unbinding of PDL1 to atezo on APC surface in synapse
-    v144 <- (((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_APC_PDL1_atezo_PDL1))*vol_syn_t_apc   # R144 syn_T_APC.PDL1_atezo + syn_T_APC.PDL1 <-> syn_T_APC.PDL1_atezo_PDL1: binding and unbinding of PDL1 to PDL1-atezo on APC surface in synapse
+    v144 <- (((crossarm_efficiency_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_APC_PDL1_atezo_PDL1))*vol_syn_t_apc   # R144 syn_T_APC.PDL1_atezo + syn_T_APC.PDL1 <-> syn_T_APC.PDL1_atezo_PDL1: binding and unbinding of PDL1 to PDL1-atezo on APC surface in synapse
     v145 <- ((((2*kon_cd28_cd80)*x_syn_T_APC_CD28)*x_syn_T_APC_CD80)-(koff_cd28_cd80*x_syn_T_APC_CD28_CD80))*vol_syn_t_apc   # R145 syn_T_APC.CD28 + syn_T_APC.CD80 <-> syn_T_APC.CD28_CD80: binding and unbinding of CD28 and CD80 in synapse
     v146 <- (((kon_cd28_cd80*x_syn_T_APC_CD28)*x_syn_T_APC_CD28_CD80)-((2*koff_cd28_cd80)*x_syn_T_APC_CD28_CD80_CD28))*vol_syn_t_apc   # R146 syn_T_APC.CD28_CD80 + syn_T_APC.CD28 <-> syn_T_APC.CD28_CD80_CD28: binding and unbinding of CD28-CD80 and CD28 in synapse
     v147 <- (((kon_cd28_cd86*x_syn_T_APC_CD28)*x_syn_T_APC_CD86)-(koff_cd28_cd86*x_syn_T_APC_CD28_CD86))*vol_syn_t_apc   # R147 syn_T_APC.CD28 + syn_T_APC.CD86 <-> syn_T_APC.CD28_CD86: binding and unbinding of CD28 and CD86 in synapse
@@ -744,15 +746,15 @@ Wang_2021_atezolizumab_nabpaclitaxel_qsp <- function() {
     v153 <- ((((2*kon_ctla4_cd86)*x_syn_T_APC_CTLA4)*x_syn_T_APC_CD86)-(koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4))*vol_syn_t_apc   # R153 syn_T_APC.CTLA4 + syn_T_APC.CD86 <-> syn_T_APC.CD86_CTLA4: binding and unbinding of CTLA4 and CD86 in synapse
     v154 <- (((kon_ctla4_cd86*x_syn_T_APC_CD86_CTLA4)*x_syn_T_APC_CD86)-((2*koff_ctla4_cd86)*x_syn_T_APC_CD86_CTLA4_CD86))*vol_syn_t_apc   # R154 syn_T_APC.CD86_CTLA4 + syn_T_APC.CD86 <-> syn_T_APC.CD86_CTLA4_CD86: binding and unbinding of CD86-CTLA4 and CD86 in synapse
     v155 <- (((4*kon_ctla4_ipi)*((x_syn_T_APC_CTLA4*x_V_LN_ipi)/f_volume_available_ln_ipi))-(koff_ctla4_ipi*x_syn_T_APC_CTLA4_ipi))*vol_syn_t_apc   # R155 syn_T_APC.CTLA4 <-> syn_T_APC.CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on T surface in synapse
-    v156 <- (((chi_ctla4_ipi*kon_ctla4_ipi)*(x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_ipi))-((2*koff_ctla4_ipi)*x_syn_T_APC_CTLA4_ipi_CTLA4))*vol_syn_t_apc   # R156 syn_T_APC.CTLA4_ipi + syn_T_APC.CTLA4 <-> syn_T_APC.CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to Ipi on T surface in synapse
+    v156 <- (((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi)*(x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_ipi))-((2*koff_ctla4_ipi)*x_syn_T_APC_CTLA4_ipi_CTLA4))*vol_syn_t_apc   # R156 syn_T_APC.CTLA4_ipi + syn_T_APC.CTLA4 <-> syn_T_APC.CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to Ipi on T surface in synapse
     v157 <- ((((2*kon_cd80_pdl1)*x_syn_T_APC_CD80)*x_syn_T_APC_TPDL1)-(koff_cd80_pdl1*x_syn_T_APC_TPDL1_CD80))*vol_syn_t_apc   # R157 syn_T_APC.CD80 + syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_CD80: binding and unbinding of CD80 and PDL1 in synapse
     v158 <- (((kon_cd80_pdl1*x_syn_T_APC_TPDL1_CD80)*x_syn_T_APC_TPDL1)-((2*koff_cd80_pdl1)*x_syn_T_APC_TPDL1_CD80_TPDL1))*vol_syn_t_apc   # R158 syn_T_APC.TPDL1_CD80 + syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_CD80_TPDL1: binding and unbinding of PDL1-CD80 and PDL1 in synapse
     v159 <- (((2*kon_pdl1_atezo)*((x_syn_T_APC_TPDL1*x_V_LN_atezo)/f_volume_available_ln_atezo))-(koff_pdl1_atezo*x_syn_T_APC_TPDL1_atezo))*vol_syn_t_apc   # R159 syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_atezo: binding and unbinding of PDL1 to atezo on APC surface in synapse
-    v160 <- (((chi_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_APC_TPDL1_atezo_TPDL1))*vol_syn_t_apc   # R160 syn_T_APC.TPDL1_atezo + syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_atezo_TPDL1: binding and unbinding of PDL1 to PDL1-atezo on APC surface in synapse
+    v160 <- (((crossarm_efficiency_pdl1_atezo*kon_pdl1_atezo)*(x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_atezo))-((2*koff_pdl1_atezo)*x_syn_T_APC_TPDL1_atezo_TPDL1))*vol_syn_t_apc   # R160 syn_T_APC.TPDL1_atezo + syn_T_APC.TPDL1 <-> syn_T_APC.TPDL1_atezo_TPDL1: binding and unbinding of PDL1 to PDL1-atezo on APC surface in synapse
     v161 <- ((kon_ctla4_ipi*((x_V_T_Treg_CTLA4*x_V_T_ipi)/f_volume_available_c_ipi))-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi))   # R161 V_T.Treg_CTLA4 <-> V_T.Treg_CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on Treg surface in Tumor
-    v162 <- ((((chi_ctla4_ipi*kon_ctla4_ipi)*(x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi))/a_t_cell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4))   # R162 V_T.Treg_CTLA4_ipi + V_T.Treg_CTLA4 <-> V_T.Treg_CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
+    v162 <- ((((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi)*(x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi))/a_t_cell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4))   # R162 V_T.Treg_CTLA4_ipi + V_T.Treg_CTLA4 <-> V_T.Treg_CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
     v163 <- ((kon_ctla4_ipi*((x_V_P_Treg_CTLA4*x_V_P_ipi)/f_volume_available_p_ipi))-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi))   # R163 V_P.Treg_CTLA4 <-> V_P.Treg_CTLA4_ipi: binding and unbinding of CTLA4 to Ipi on Treg surface in Peripheral compartment
-    v164 <- ((((chi_ctla4_ipi*kon_ctla4_ipi)*(x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi))/a_t_cell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4))   # R164 V_P.Treg_CTLA4_ipi + V_P.Treg_CTLA4 <-> V_P.Treg_CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
+    v164 <- ((((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi)*(x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi))/a_t_cell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4))   # R164 V_P.Treg_CTLA4_ipi + V_P.Treg_CTLA4 <-> V_P.Treg_CTLA4_ipi_CTLA4: binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
     v165 <- ((k_ctla4_adcc*x_V_T_T0)*H_Treg_T)   # R165 V_T.T0 -> null: CTLA4 ADCC in the tumor compartment
     v166 <- ((k_ctla4_adcc*x_V_P_T0)*H_Treg_P)   # R166 V_P.T0 -> null: CTLA4 ADCC in the peripheral compartment
     v167 <- ((k_rec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC))*(x_V_T_CCL2/(a_EC50_CCL2_rec+x_V_T_CCL2)))   # R167 null -> V_T.MDSC: MDSC recruitment into the tumor compartment

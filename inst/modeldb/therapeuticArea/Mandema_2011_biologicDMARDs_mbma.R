@@ -248,10 +248,10 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
   )
 
   paper_specific_parameters <- c(
-    "theta_acr20",
-    "theta_acr70",
-    "theta_acr20_naive",
-    "theta_acr70_naive",
+    "shift_e0_acr20",
+    "shift_e0_acr70",
+    "shift_e0_acr20_naive",
+    "shift_e0_acr70_naive",
     "scale_acr20",
     "scale_acr70",
     "cov_mtx"
@@ -314,11 +314,11 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # Mandema 2011 p. 830: "a typical placebo response of 24% for ACR 20, 8.6%
     # for ACR 50, and 2.7% for ACR 70"; logit(0.086) = -2.363483.
 
-    theta_acr20 <- fixed(1.210804)
+    shift_e0_acr20 <- fixed(1.210804)
     label("Mean logit-scale shift of the ACR 20 placebo response from the ACR 50 placebo response (unitless)")
     # logit(0.240) - logit(0.086) = -1.152680 - (-2.363483) = 1.210804.
 
-    theta_acr70 <- fixed(-1.221064)
+    shift_e0_acr70 <- fixed(-1.221064)
     label("Mean logit-scale shift of the ACR 70 placebo response from the ACR 50 placebo response (unitless)")
     # logit(0.027) - logit(0.086) = -3.584547 - (-2.363483) = -1.221064.
 
@@ -342,11 +342,11 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # Recovered from Mandema 2011 Table 3 + the 32/24/12 percentage-point
     # methotrexate statement (p. 833); logit(0.092671) = -2.281447.
 
-    theta_acr20_naive <- fixed(1.278057)
+    shift_e0_acr20_naive <- fixed(1.278057)
     label("Mean logit-scale shift of the ACR 20 placebo response from ACR 50, methotrexate-naive population (unitless)")
     # logit(0.268275) - logit(0.092671) = 1.278057; recovered as above.
 
-    theta_acr70_naive <- fixed(-1.225014)
+    shift_e0_acr70_naive <- fixed(-1.225014)
     label("Mean logit-scale shift of the ACR 70 placebo response from ACR 50, methotrexate-naive population (unitless)")
     # logit(0.029129) - logit(0.092671) = -1.225014; recovered as above.
 
@@ -514,7 +514,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # (X_ij - Xbar) + eta_Emax,i) with a binary X, i.e. it scales the whole
     # biologic treatment effect.
     # ------------------------------------------------------------------------
-    beta_eastasia <- fixed(0.33)
+    cov_region_eastasia_emax <- fixed(0.33)
     label("Fractional increase in the biologic treatment effect for trials carried out in East Asia (unitless)")
     # Mandema 2011 p. 831: "In trials carried out in Asia, the reported
     # treatment effects were significantly (33% (95% CI, 12 to 54%)) greater
@@ -591,7 +591,7 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # biologic effect. It is NOT applied to the randomized-methotrexate mean
     # effect below, which has no Emax to modify.
     g_bio <- (g_antitnf + g_antiil1 + g_cd28 + g_cd20 + g_antiil6) *
-      (1 + beta_eastasia * REGION_EASTASIA)
+      (1 + cov_region_eastasia_emax * REGION_EASTASIA)
 
     # ---- Randomized methotrexate: a dose-independent mean effect -----------
     # Only presence matters; the source estimated no methotrexate dose
@@ -632,8 +632,8 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
 
     # ---- Per-arm responder probabilities, methotrexate-inadequate responders
     # (the Table 2 population: placebo means background methotrexate).
-    e0_20 <- e0_acr50 + theta_acr20
-    e0_70 <- e0_acr50 + theta_acr70
+    e0_20 <- e0_acr50 + shift_e0_acr20
+    e0_70 <- e0_acr50 + shift_e0_acr70
     p_acr20 <- expit(e0_20    + g_acr20)
     p_acr50 <- expit(e0_acr50 + g_acr50)
     p_acr70 <- expit(e0_70    + g_acr70)
@@ -644,8 +644,8 @@ Mandema_2011_biologicDMARDs_mbma <- function() {
     # (relative to placebo) for MTX-naive patients vs. patients who had shown
     # inadequate response to prior MTX treatment." Only the placebo response
     # differs, and it is slightly larger.
-    e0_20_naive <- e0_acr50_naive + theta_acr20_naive
-    e0_70_naive <- e0_acr50_naive + theta_acr70_naive
+    e0_20_naive <- e0_acr50_naive + shift_e0_acr20_naive
+    e0_70_naive <- e0_acr50_naive + shift_e0_acr70_naive
     p_acr20_naive <- expit(e0_20_naive    + g_acr20)
     p_acr50_naive <- expit(e0_acr50_naive + g_acr50)
     p_acr70_naive <- expit(e0_70_naive    + g_acr70)

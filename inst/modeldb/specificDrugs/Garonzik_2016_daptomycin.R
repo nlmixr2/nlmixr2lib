@@ -118,7 +118,7 @@ Garonzik_2016_daptomycin <- function() {
     "cfu0_log10",
     "fri_log10",
     "frr_log10",
-    "beta_lag",
+    "pow_lag",
     "cfum_log10"
   )
 
@@ -142,7 +142,7 @@ Garonzik_2016_daptomycin <- function() {
 
     # ---- Bacterial life-cycle structural parameters ----
     lmtt_lag    <- log(75.5);                label("Mean transit time for lag phase (h)")                       # Garonzik 2016 Table 2 (MTT_lag)
-    beta_lag    <- fixed(10.0);              label("Sigmoidicity constant for lag-phase function (unitless)") # Garonzik 2016 Table 2 (beta; reported with 0% SE = FIXED)
+    pow_lag    <- fixed(10.0);              label("Sigmoidicity constant for lag-phase function (unitless)") # Garonzik 2016 Table 2 (beta; reported with 0% SE = FIXED)
     lmtt_k12    <- log(20.2);                label("Mean transit time S1 -> S2; k12 = 1/MTT_K12 (h)")          # Garonzik 2016 Table 2 (MTT_K12)
     ic50_k12_log10 <- 7.81;                  label("CFU/mL for 50% inhibition of k12 transition; log10 IC50_K12 (log10 CFU/mL)")        # Garonzik 2016 Table 2 (Log10IC50_K12)
     imax_k12    <- fixed(0.99);              label("Maximum inhibition of k12 at high CFU/mL (unitless)") # Garonzik 2016 Table 2 (IMAX_K12)
@@ -226,7 +226,7 @@ Garonzik_2016_daptomycin <- function() {
     plateau   <- 1 - cfu_total / (cfu_total + cfu_m)        # Eq 5
     rep_term  <- 2 * plateau                                 # Eq 6
 
-    lag_term  <- 1 - exp(-(kgrow_lag * t) ^ beta_lag)             # Eq 3
+    lag_term  <- 1 - exp(-(kgrow_lag * t) ^ pow_lag)             # Eq 3
     inhib_growth <- 1 - imax_k12 * cfu_total / (cfu_total + ic50_k12)
     k12es_s   <- lag_term * k12_s * inhib_growth             # Eq 7 (susceptible)
     k12es_i   <- lag_term * k12_i * inhib_growth             # Eq 7 (intermediate)

@@ -169,7 +169,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     lslope_inhibition_rad_study3 <- log(0.0022); label("Long-term radiation growth-inhibition coefficient gamma, study 3 (1/Gy)") # Table 4 'gamma3' = 0.02 (RSE 15%) /10; Results prose 13% at 60 Gy; Fig. 5a intercept 143 Gy
 
     # --- Linear-quadratic radiation parameters ---
-    lalpha <- log(0.06); label("LQ linear radiation parameter alpha (1/Gy)") # Table 4: alpha = 0.06 1/Gy (RSE 7%)
+    lradiosensitivity_linear <- log(0.06); label("LQ linear radiation parameter alpha (1/Gy)") # Table 4: alpha = 0.06 1/Gy (RSE 7%)
     abratio <- fixed(10); label("LQ alpha/beta ratio (Gy)") # Computational methods: alpha/beta set to 10 Gy
 
     # --- Radiosensitizer potency (Table 4; linear in Cmax, Eqs. 9-10) ---
@@ -192,7 +192,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # population covariance matrix, so variance = (BSV / 100)^2. No
     # correlation (Computational methods). One eta per parameter, shared by the
     # study-specific typical values (Eq. 14).
-    etalalpha ~ 0.25 # Table 4: alpha BSV 50% -> 0.50^2
+    etalradiosensitivity_linear ~ 0.25 # Table 4: alpha BSV 50% -> 0.50^2
     etalslope_inhibition_rad ~ 0.4096 # Table 4: gamma BSV 64% -> 0.64^2
     etalv0 ~ 0.16 # Table 4: V0 BSV 40% -> 0.40^2
 
@@ -213,8 +213,8 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     kdeath <- exp(lkdeath)
     v0 <- exp(lv0_typ + etalv0)
     slope_inhibition_rad <- exp(lslope_inhibition_rad_typ + etalslope_inhibition_rad)
-    alpha <- exp(lalpha + etalalpha)
-    beta <- alpha / abratio
+    radiosensitivity_linear <- exp(lradiosensitivity_linear + etalradiosensitivity_linear)
+    beta <- radiosensitivity_linear / abratio
 
     # 3. Radiosensitizer enhancement factors at the time of irradiation. Each
     # treatment group receives at most one radiosensitizer, so at most one Cmax
@@ -232,7 +232,7 @@ Baaz_2023_radiation_radiosensitizer_mouse <- function() {
     # input integrates to (1 + b C) D. krad is a solver device
     # (large => near-instantaneous), not a fitted parameter.
     krad <- 5000
-    lethal <- killEnh * (alpha * rad_dose + beta * rad_dose * rad_dose)
+    lethal <- killEnh * (radiosensitivity_linear * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot
 
     # 5. Long-term growth inhibition, linear in the accumulated effective dose

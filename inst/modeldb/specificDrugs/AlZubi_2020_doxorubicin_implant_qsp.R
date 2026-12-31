@@ -30,11 +30,9 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     "khyd_tum",
     "khyd_nor",
     "pv",
-    "pi_vas",
-    "pi_tum",
-    "pi_nor",
-    "sigma_tum",
-    "sigma_nor",
+    "oncotic_pressure_plasma",
+    "oncotic_pressure_interstitium_tumor",
+    "oncotic_pressure_interstitium_normal",
     "plym",
     "pinf",
     "ke_cell",
@@ -2929,11 +2927,11 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
     khyd_tum <- fixed(3.1e-14); label("Interstitial hydraulic conductivity of tumour k (m^2/(Pa*s))") # Table 4 k tumour = 3.10 x 10^-14 m^2/(Pa s)
     khyd_nor <- fixed(6.4e-15); label("Interstitial hydraulic conductivity of normal tissue k (m^2/(Pa*s))") # Table 4 k normal = 6.40 x 10^-15 m^2/(Pa s)
     pv <- fixed(2080); label("Microvascular blood pressure P_v (Pa)") # Table 4 P_v = 2080 Pa (tumour and normal)
-    pi_vas <- fixed(2666); label("Plasma osmotic pressure pi_v (Pa)") # Table 4 pi_v = 2666 Pa (tumour and normal)
-    pi_tum <- fixed(2000); label("Interstitial osmotic pressure in tumour pi_i (Pa)") # Table 4 pi_i tumour = 2000 Pa
-    pi_nor <- fixed(1333); label("Interstitial osmotic pressure in normal tissue pi_i (Pa)") # Table 4 pi_i normal = 1333 Pa
-    sigma_tum <- fixed(0.82); label("Osmotic reflection coefficient in tumour sigma (fraction)") # Table 4 sigma tumour = 0.82
-    sigma_nor <- fixed(0.91); label("Osmotic reflection coefficient in normal tissue sigma (fraction)") # Table 4 sigma normal = 0.91
+    oncotic_pressure_plasma <- fixed(2666); label("Plasma osmotic pressure pi_v (Pa)") # Table 4 pi_v = 2666 Pa (tumour and normal)
+    oncotic_pressure_interstitium_tumor <- fixed(2000); label("Interstitial osmotic pressure in tumour pi_i (Pa)") # Table 4 pi_i tumour = 2000 Pa
+    oncotic_pressure_interstitium_normal <- fixed(1333); label("Interstitial osmotic pressure in normal tissue pi_i (Pa)") # Table 4 pi_i normal = 1333 Pa
+    reflection_vascular_tumor <- fixed(0.82); label("Osmotic reflection coefficient in tumour sigma (fraction)") # Table 4 sigma tumour = 0.82
+    reflection_vascular_normal <- fixed(0.91); label("Osmotic reflection coefficient in normal tissue sigma (fraction)") # Table 4 sigma normal = 0.91
     plym <- fixed(0); label("Intra-lymphatic hydrostatic pressure P_l (Pa)") # Table 4 P_l = 0 Pa
     pinf <- fixed(0); label("Interstitial fluid pressure at the outer normal-tissue boundary P_inf (Pa)") # Eq. 28; value not printed, set to 0 Pa (= P_l); reproduces the Figure 3 mean pressures
 
@@ -2971,10 +2969,10 @@ AlZubi_2020_doxorubicin_implant_qsp <- function() {
 
     # Steady-state interstitial fluid pressure (Eq. 1-7, 23-28), closed form
     # of the spherically symmetric problem: u = r (P - Pe) obeys u'' = alpha^2 u.
-    pe_tum <- pv - sigma_tum * (pi_vas - pi_tum)
+    pe_tum <- pv - reflection_vascular_tumor * (oncotic_pressure_plasma - oncotic_pressure_interstitium_tumor)
     lvs_tum <- lhydraulic_conductivity_tumor * sv_tum
     lvs_nor <- lp_nor * sv_nor
-    pe_nor <- (lvs_nor * (pv - sigma_nor * (pi_vas - pi_nor)) + lsv_nor * plym) / (lvs_nor + lsv_nor)
+    pe_nor <- (lvs_nor * (pv - reflection_vascular_normal * (oncotic_pressure_plasma - oncotic_pressure_interstitium_normal)) + lsv_nor * plym) / (lvs_nor + lsv_nor)
     alp <- sqrt(lvs_tum / khyd_tum)
     bet <- sqrt((lvs_nor + lsv_nor) / khyd_nor)
     ea <- exp(-alp * (rtum - rin))

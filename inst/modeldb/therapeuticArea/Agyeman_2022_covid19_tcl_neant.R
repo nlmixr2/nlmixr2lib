@@ -35,7 +35,7 @@ Agyeman_2022_covid19_tcl_neant <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus", "tinc")
+  paper_specific_parameters <- c("lk_production_virus", "tinc")
 
   compartmentData <- list(
     target = list(
@@ -81,9 +81,9 @@ Agyeman_2022_covid19_tcl_neant <- function() {
   )
 
   ini({
-    lbeta <- log(1.54e-3)
+    lkinfect <- log(1.54e-3)
     label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S3, TCL column: beta = 1.54 x 10^-3 (RSE 17.1%)
-    ldelta <- log(0.74)
+    lkdeath_infected <- log(0.74)
     label("Death rate of infected cells delta (1/day)") # Table S3, TCL column: delta = 0.74 1/day (RSE 25.3%)
     lk_production_virus <- log(0.29)
     label("Viral production rate rho; copies/mL per infected cell/mL per day (copies/(cell*day))") # Table S3, TCL column: rho = 0.29 copies/ml.day^-1 (RSE 21.4%)
@@ -99,8 +99,8 @@ Agyeman_2022_covid19_tcl_neant <- function() {
 
     # Section 2.3: log-normal IIV on every estimated parameter; variances not
     # reported in the paper or Supporting Information, so held at zero.
-    etalbeta ~ fixed(0)
-    etaldelta ~ fixed(0)
+    etalkinfect ~ fixed(0)
+    etalkdeath_infected ~ fixed(0)
     etalk_production_virus ~ fixed(0)
     etalkel_virus ~ fixed(0)
 
@@ -111,8 +111,8 @@ Agyeman_2022_covid19_tcl_neant <- function() {
   })
 
   model({
-    beta <- exp(lbeta + etalbeta)
-    delta <- exp(ldelta + etaldelta)
+    kinfect <- exp(lkinfect + etalkinfect)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kel_virus <- exp(lkel_virus + etalkel_virus)
     T0 <- exp(ltarget0)
@@ -121,8 +121,8 @@ Agyeman_2022_covid19_tcl_neant <- function() {
     # Equation 3. The printed dI/dt carries a leading minus on beta*T*V; the
     # infection flux is a gain for I (Figure 1C, and Equation 6 reproduces the
     # tabulated R0 only with this sign).
-    d/dt(target) <- -beta * target * virus
-    d/dt(infected) <- beta * target * virus - delta * infected
+    d/dt(target) <- -kinfect * target * virus
+    d/dt(infected) <- kinfect * target * virus - kdeath_infected * infected
     d/dt(virus) <- k_production_virus * infected - kel_virus * virus
     target(0) <- T0
     infected(0) <- 0

@@ -6,8 +6,6 @@ names:
 - qt0_lmin
 - rou_factor
 - s1_shunt
-- theta_hmax
-- theta_hmin
 - wmax_drive
 - z_sp
 type: model-family-param
@@ -20,8 +18,6 @@ name_notes:
   qt0_lmin: baseline non-brain tissue blood flow.
   rou_factor: tissue blood-flow O2-sensitivity coefficient.
   s1_shunt: pulmonary venous-admixture shunt fraction.
-  theta_hmax: upper-saturation brain O2 threshold for hypoxic depression.
-  theta_hmin: lower-saturation brain O2 threshold for hypoxic depression.
   wmax_drive: maximum wakefulness drive.
   z_sp: Spencer blood-gas dissociation scaling parameter.
 example_models:

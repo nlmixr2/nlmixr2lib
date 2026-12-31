@@ -1,0 +1,185 @@
+names:
+- reflection
+type: paper-named-param
+role: 'Reflection coefficient of a solute at a capillary wall or other barrier: the fraction of the solute held back when fluid crosses, so convective transport carries `flow * (1 - reflection_<x>) * concentration`. Unitless, between 0 and 1. Always suffixed with the barrier: `reflection_vascular` and `reflection_lymph` for the vascular and lymphatic sides of a tissue in antibody PBPK models, `reflection_vascular_leaky` / `reflection_vascular_tight` for tissue classes, then the organ or the solute (`reflection_vascular_bbb`, `reflection_lymph_myostatin`). Logit form `logitreflection_<x>`.'
+example_models:
+- Aborig_2019_goldNanoparticle_mouse_pbpk.R
+- Aborig_2019_goldNanoparticle_rat_pbpk.R
+- AlZubi_2020_doxorubicin_implant_qsp.R
+- Ayyar_2022_ixekizumab_mpbpk.R
+- Ayyar_2022_secukinumab_mpbpk.R
+- Bloomingdale_2021_mab_brain_mpbpk_human.R
+- Bloomingdale_2021_mab_brain_mpbpk_monkey.R
+- Bloomingdale_2021_mab_brain_mpbpk_mouse.R
+notes: 'Papers write it `sigma`: `sigma_V`, `sigma_L`, `sigma_1` (leaky), `sigma_2` (tight).'
+former_names:
+- name: logitsigma_bbb
+  now: logitreflection_vascular_bbb
+  models: 3
+  step: greek-letters
+- name: logitsigma_bcsfb
+  now: logitreflection_vascular_bcsfb
+  models: 3
+  step: greek-letters
+- name: logitsigma_csf_isf
+  now: logitreflection_csf_isf
+  models: 3
+  step: greek-letters
+- name: sigma1_ineb
+  now: reflection_vascular_leaky_ineb
+  models: 1
+  step: greek-letters
+- name: sigma1_rtx
+  now: reflection_vascular_leaky_rtx
+  models: 1
+  step: greek-letters
+- name: sigma2_ineb
+  now: reflection_vascular_tight_ineb
+  models: 1
+  step: greek-letters
+- name: sigma2_rtx
+  now: reflection_vascular_tight_rtx
+  models: 1
+  step: greek-letters
+- name: sigma_alb_l
+  now: reflection_albumin_large_pore
+  models: 1
+  step: greek-letters
+- name: sigma_alb_s
+  now: reflection_albumin_small_pore
+  models: 1
+  step: greek-letters
+- name: sigma_bbb
+  now: reflection_vascular_bbb
+  models: 4
+  step: greek-letters
+- name: sigma_bcsfb
+  now: reflection_vascular_bcsfb
+  models: 4
+  step: greek-letters
+- name: sigma_bisf
+  now: reflection_lymph_brain_isf
+  models: 3
+  step: greek-letters
+- name: sigma_colon_healthy
+  now: reflection_vascular_colon_healthy
+  models: 1
+  step: greek-letters
+- name: sigma_colon_ibd
+  now: reflection_vascular_colon_ibd
+  models: 1
+  step: greek-letters
+- name: sigma_csf
+  now: reflection_glymphatic_csf
+  models: 4
+  step: greek-letters
+- name: sigma_csf
+  now: reflection_lymph_subarachnoid
+  models: 3
+  step: greek-letters
+- name: sigma_is_act
+  now: reflection_lymph_activin
+  models: 7
+  step: greek-letters
+- name: sigma_is_drug
+  now: reflection_lymph_drug
+  models: 7
+  step: greek-letters
+- name: sigma_is_myo
+  now: reflection_lymph_myostatin
+  models: 7
+  step: greek-letters
+- name: sigma_isf
+  now: reflection_glymphatic_brain_isf
+  models: 4
+  step: greek-letters
+- name: sigma_k
+  now: reflection_vascular_kidney
+  models: 3
+  step: greek-letters
+- name: sigma_l
+  now: reflection_lymph
+  models: 38
+  step: greek-letters
+- name: sigma_l
+  now: reflection_vascular_liver
+  models: 3
+  step: greek-letters
+- name: sigma_leaky
+  now: reflection_vascular_leaky
+  models: 34
+  step: greek-letters
+- name: sigma_lym
+  now: reflection_lymph
+  models: 1
+  step: greek-letters
+- name: sigma_muscle
+  now: reflection_vascular_muscle
+  models: 2
+  step: greek-letters
+- name: sigma_nor
+  now: reflection_vascular_normal
+  models: 1
+  step: greek-letters
+- name: sigma_s
+  now: reflection_vascular_spleen
+  models: 3
+  step: greek-letters
+- name: sigma_skin
+  now: reflection_vascular_skin
+  models: 2
+  step: greek-letters
+- name: sigma_tight
+  now: reflection_vascular_tight
+  models: 32
+  step: greek-letters
+- name: sigma_tl
+  now: reflection_lymph_peripheral_tissue
+  models: 3
+  step: greek-letters
+- name: sigma_tl
+  now: reflection_lymph_tissue
+  models: 4
+  step: greek-letters
+- name: sigma_tum
+  now: reflection_vascular_tumor
+  models: 1
+  step: greek-letters
+- name: sigma_tumor
+  now: reflection_vascular_tumor
+  models: 2
+  step: greek-letters
+- name: sigma_tv
+  now: reflection_vascular_peripheral_tissue
+  models: 3
+  step: greek-letters
+- name: sigma_tv
+  now: reflection_vascular_tissue
+  models: 4
+  step: greek-letters
+- name: sigma_v
+  now: reflection_vascular
+  models: 14
+  step: greek-letters
+- name: sigma_v_act
+  now: reflection_vascular_activin
+  models: 7
+  step: greek-letters
+- name: sigma_v_bcsfb
+  now: reflection_vascular_bcsfb
+  models: 4
+  step: greek-letters
+- name: sigma_v_drug
+  now: reflection_vascular_drug
+  models: 7
+  step: greek-letters
+- name: sigma_v_myo
+  now: reflection_vascular_myostatin
+  models: 7
+  step: greek-letters
+- name: sigma_vas
+  now: reflection_vascular
+  models: 1
+  step: greek-letters
+gloss: canonical reflection coefficient at a barrier
+section: Paper-named mechanistic parameters

@@ -54,5 +54,17 @@ former_names:
   now: ltlag_late
   models: 2
   step: grandfathered-list
+- name: ltau_resis
+  now: ltlag_resis
+  models: 1
+  step: greek-letters
+- name: ltau_sof
+  now: ltlag_sofosbuvir
+  models: 2
+  step: greek-letters
+- name: ltau_traff
+  now: ltlag_traff
+  models: 1
+  step: greek-letters
 gloss: canonical log-transformed absorption lag time
 section: Log-transformed structural PK parameters

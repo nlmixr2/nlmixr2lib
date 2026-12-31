@@ -96,7 +96,7 @@ All values come from Li 2023 Table 2 (PK) and supplementary Tables S2-S4
 | Structure | Figure 1a | Figure 1c | Figure 1c | Methods 'PK/PD model' |
 
 **TGI models (Tables S2-S4; equations 1-3).** The mouse PK above is fixed
-in every TGI model. `psi` is fixed at 20 and `lrbase_tumor` at 250 mm^3
+in every TGI model. `pow_growth_switch` is fixed at 20 and `lrbase_tumor` at 250 mm^3
 (Methods: tumors staged at about 250 mm^3).
 
 | Model | Parameter | OVCAR3 (S) | OVCAR3 (M) | H292 |

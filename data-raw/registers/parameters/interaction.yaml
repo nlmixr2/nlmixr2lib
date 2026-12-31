@@ -45,5 +45,21 @@ former_names:
   now: interaction_statin_bempedoic_acid
   models: 4
   step: gamma-x
+- name: alpha_dbp
+  now: interaction_amlodipine_valsartan_dbp
+  models: 1
+  step: greek-letters
+- name: alpha_sbp
+  now: interaction_amlodipine_valsartan_sbp
+  models: 1
+  step: greek-letters
+- name: beta2_u50
+  now: interaction_remimazolam_fentanyl
+  models: 2
+  step: greek-letters
+- name: psi
+  now: interaction_fav_rbv
+  models: 1
+  step: greek-letters
 gloss: canonical interaction coefficient of a two-drug combination model
 section: Paper-named mechanistic parameters

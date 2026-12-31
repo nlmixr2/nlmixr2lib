@@ -93,11 +93,11 @@ Every `ini()` value is carried with an in-file comment in
 
 | Model | Parameter | Value | SE | Source location |
 |---|---|---|---|---|
-| OS | `mu_os_int` | 1.855 | 0.0613 | Table 2, row "Intercept" |
+| OS | `mean_log_time_os_int` | 1.855 | 0.0613 | Table 2, row "Intercept" |
 | OS | `cov_dcr_mu_os` | 0.939 | 0.0646 | Table 2, row "DCR" |
 | OS | `cov_alb_lt35_mu_os` | -0.270 | 0.0601 | Table 2, row "Albumin < 3.5 (g/dL)" |
-| OS | `lsigma_os` | -0.370 | 0.0308 | Table 2, row "Log (scale)" |
-| PFS | `mu_pfs_int` | 0.466 | 0.0477 | Table 3, row "Intercept" |
+| OS | `lsd_log_time_os` | -0.370 | 0.0308 | Table 2, row "Log (scale)" |
+| PFS | `mean_log_time_pfs_int` | 0.466 | 0.0477 | Table 3, row "Intercept" |
 | PFS | `cov_dcr_mu_pfs` | 1.378 | 0.0525 | Table 3, row "DCR" |
 | PFS | `cov_bev_mu_pfs` | 0.232 | 0.0429 | Table 3, row "Bevacizumab" |
 | PFS | `lsd_log_time_pfs` | -0.641 | 0.0282 | Table 3, row "Log (scale)" |
@@ -202,7 +202,7 @@ stopifnot(max(abs(sim_os$median_os - exp(sim_os$mu_os))) < 1e-10)
 stopifnot(max(abs(sim_os$cumhazard_os + log(sim_os$sur_os))) < 1e-8)
 
 # 3. sur_os matches the closed-form log-normal survivor function.
-sur_closed <- 1 - pnorm((log(sim_os$time) - sim_os$mu_os) / sim_os$sigma_os)
+sur_closed <- 1 - pnorm((log(sim_os$time) - sim_os$mu_os) / sim_os$sd_log_time_os)
 stopifnot(max(abs(sim_os$sur_os - sur_closed)) < 1e-6)
 
 # 4. Covariate effects are exact multipliers on the median. Compare the four
@@ -508,7 +508,7 @@ mixture_median <- function(mus, sigma, w) {
           c(0.01, 500))$root
 }
 
-sigma_os  <- exp(-0.370)
+sd_log_time_os  <- exp(-0.370)
 sd_log_time_pfs <- exp(-0.641)
 
 arm_medians <- arms |>
@@ -518,7 +518,7 @@ arm_medians <- arms |>
     w = list(c(dcr * (1 - p_alb_low), dcr * p_alb_low,
                (1 - dcr) * (1 - p_alb_low), (1 - dcr) * p_alb_low)),
     median_os  = mixture_median(1.855 + 0.939 * c(1, 1, 0, 0) - 0.270 * c(0, 1, 0, 1),
-                                sigma_os, w),
+                                sd_log_time_os, w),
     median_pfs = mixture_median(0.466 + 1.378 * c(1, 1, 0, 0) + 0.232 * bev,
                                 sd_log_time_pfs, w)
   ) |>

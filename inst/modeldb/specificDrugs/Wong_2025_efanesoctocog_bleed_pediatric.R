@@ -57,7 +57,7 @@ Wong_2025_efanesoctocog_bleed_pediatric <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lgam_haz", "beta_fviii")
+  paper_specific_parameters <- c("lgam_haz", "coef_fviii", "lpow_fviii")
 
   compartmentData <- list(
     central = list(analyte = "efanesoctocog alfa (FVIII activity)", units = "IU", specimen = "plasma", verified = TRUE),
@@ -105,8 +105,8 @@ Wong_2025_efanesoctocog_bleed_pediatric <- function() {
     # ------------------------------------------------------------------
     llam_haz <- log(0.0000429); label("Constant (scale) of the Weibull base hazard, lambda (1/h)") # Table S6 pediatric 'Constant of the base hazard (lambda)' = 0.0000429 1/h (RSE 58.2%)
     lgam_haz <- log(0.694); label("Shape of the Weibull base hazard, gamma (unitless)") # Table S6 pediatric 'Shape parameter of the base hazard (gamma)' = 0.694 (RSE 14.5%)
-    beta_fviii <- -0.00535; label("Constant of the FVIII-activity effect on the hazard, beta (dL/IU)") # Table S6 pediatric 'Constant of the FVIII effect (beta)' = -0.00535 dL/IU (RSE 1.55%)
-    lalpha_fviii <- log(1.27); label("Power exponent of FVIII activity in the hazard effect, alpha (unitless)") # Table S6 pediatric 'Shape parameter of FVIII effect (alpha)' = 1.27 (RSE 4.37%)
+    coef_fviii <- -0.00535; label("Constant of the FVIII-activity effect on the hazard, beta (dL/IU)") # Table S6 pediatric 'Constant of the FVIII effect (beta)' = -0.00535 dL/IU (RSE 1.55%)
+    lpow_fviii <- log(1.27); label("Power exponent of FVIII activity in the hazard effect, alpha (unitless)") # Table S6 pediatric 'Shape parameter of FVIII effect (alpha)' = 1.27 (RSE 4.37%)
 
     # Table S6 pediatric 'IIV base hazard' = 186 CV% (RSE 260%), converted
     # with the log-normal convention of the paper's Table S4:
@@ -133,7 +133,7 @@ Wong_2025_efanesoctocog_bleed_pediatric <- function() {
     # --- bleed hazard -----------------------------------------------------
     lam <- exp(llam_haz)
     gam <- exp(lgam_haz)
-    alpha_fviii <- exp(lalpha_fviii)
+    pow_fviii <- exp(lpow_fviii)
 
     # Time since the start of efanesoctocog alfa treatment. With gamma < 1
     # the base hazard is infinite at t = 0 (an integrable singularity); the
@@ -142,7 +142,7 @@ Wong_2025_efanesoctocog_bleed_pediatric <- function() {
     tw <- max(t, 1e-4)
 
     cfviii <- max(Cc, 0)
-    fviii_effect <- exp(beta_fviii * cfviii^alpha_fviii)
+    fviii_effect <- exp(coef_fviii * cfviii^pow_fviii)
 
     hazard <- lam * gam * (lam * tw)^(gam - 1) * fviii_effect * exp(etalhaz)
 

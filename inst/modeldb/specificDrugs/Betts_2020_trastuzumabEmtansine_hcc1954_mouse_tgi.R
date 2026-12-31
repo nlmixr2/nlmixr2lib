@@ -97,7 +97,7 @@ Betts_2020_trastuzumabEmtansine_hcc1954_mouse_tgi <- function() {
     lkkill <- log(0.319); label("Maximum kill rate kk,max (1/day)") # Table 3, HCC-1954 CLX: kk,max = 0.319 1/day (CV 7%)
     lkc50 <- log(8.63); label("ADC plasma concentration at half-maximal kill rate kc50 (ug/mL)") # Table 3, HCC-1954 CLX: kc50 = 8.63 ug/mL (CV 10%)
     lhill <- fixed(log(1.5)); label("Hill coefficient n of the kill-rate function (unitless)") # Table 3, HCC-1954 CLX: n = 1.5 (-), fixed
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 3, HCC-1954 CLX: psi = 20 (-); Methods: fixed to 20 in all cases
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 3, HCC-1954 CLX: psi = 20 (-); Methods: fixed to 20 in all cases
 
     # Monolix omega is the SD of the log-normal random effect; the variance is
     # its square. Both were fixed from the unperturbed-growth fit (Methods).
@@ -125,7 +125,7 @@ Betts_2020_trastuzumabEmtansine_hcc1954_mouse_tgi <- function() {
     # Equations 2-5. As printed, the logistic limit and the exponential-to-
     # linear switch both use the total volume TV.
     growth <- tumorExpGrowth * (1 - tumor_vol / tsmax) * cycling_cells /
-      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi)
+      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch)
     d/dt(cycling_cells) <- growth - kkill * cycling_cells
     d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / mtt_damaged_cells
     d/dt(damaged_cells2) <- (damaged_cells1 - damaged_cells2) / mtt_damaged_cells

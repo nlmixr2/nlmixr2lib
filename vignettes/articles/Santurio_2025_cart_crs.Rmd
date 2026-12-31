@@ -114,7 +114,7 @@ and literature sources are in S2 Table.
 st <- tibble::tribble(
   ~Parameter, ~Value, ~Unit, ~Meaning, ~Source,
   "k_ci_ce",    "0.0011",   "1/day",        "Injected CAR-T activation rate",       "S3 Table (M44)",
-  "kappa",  "3.9881",   "1/day",        "Expander CAR-T expansion rate",        "S3 Table (M44)",
+  "kgrow_expander",  "3.9881",   "1/day",        "Expander CAR-T expansion rate",        "S3 Table (M44)",
   "k_memory_formation",    "0.0101",   "1/day",        "Persister (memory) formation rate",    "S3 Table (M44)",
   "muI",    "7.4764",   "1/day",        "Injected CAR-T death/distribution",    "S3 Table (M44)",
   "muE",    "0.3697",   "1/day",        "Expander CAR-T death/exhaustion",      "S3 Table (M44)",
@@ -130,7 +130,7 @@ st <- tibble::tribble(
   "deltaM", "0.6286",   "1/day",        "Macrophage death rate",                "S3 Table (M44)",
   "sigmaI", "29.901",   "ng/L/day",     "Endogenous IL-6 production",           "S3 Table (M44)",
   "deltaI", "5.9801",   "1/day",        "IL-6 natural decay",                   "S3 Table (M44)",
-  "alpha",  "1.621e-6", "ng/L/day/cell","IL-6 release per activated macrophage","S3 Table (M44)",
+  "ksyn_il6_macrophage",  "1.621e-6", "ng/L/day/cell","IL-6 release per activated macrophage","S3 Table (M44)",
   "betaB",  "9.777e-12","1/day/cell",   "Activation: antigen-binding",          "S3 Table (M44)",
   "betaK",  "7.038e-15","1/day/cell",   "Activation: DAMPs release",            "S3 Table (M44)",
   "betaC",  "6.92e-9",  "1/day/cell",   "Activation: CD40-CD40L contact",       "S3 Table (M44, row 'betaM')",

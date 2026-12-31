@@ -183,7 +183,7 @@ Every `ini()` value carries an in-file comment naming its source. In summary:
 | `tacro_cortisol` | 8.94 h (8:56 AM) | ADAPT cortisol code; Table III |
 | `lkout_cortisol` | 0.405 1/h | Table III |
 | `lic50_cortisol`, `imax_cortisol` | 0.0383 ng/mL, 1 (fixed) | Table III |
-| `lrmax_stress`, `ltau_stress` | 50.53 ng/mL, 0.34 h (fixed) | Results (Fig. 8 paragraph); Table III |
+| `lrmax_stress`, `ldur_stress` | 50.53 ng/mL, 0.34 h (fixed) | Results (Fig. 8 paragraph); Table III |
 | `lrbase_glucose` | 5.14 mmol/L | Results: maximal glucose 11.24 mM = E0 (1 + 1.187) |
 | `lkout_glucose` | 0.0485 1/h | Table III |
 | `lemax_glucose`, `lec50_glucose` | 0.799, 1.187 ng/mL | Table III values as assigned by the ADAPT glucose code (Table III prints them the other way round; see Figure 9 below) |

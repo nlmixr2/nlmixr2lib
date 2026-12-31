@@ -248,8 +248,8 @@ parameters, so the difference is numerical error only.
 
 ```{r discretisation-check}
 th <- ui$theta
-alpha <- exp(th[["lalpha_gomp"]])
-beta <- exp(th[["lbeta_gomp"]])
+alpha <- exp(th[["lkgrow_gompertz"]])
+beta <- exp(th[["lkdecay_growth"]])
 lambda <- exp(th[["lkgrow"]])
 k_formation_metastases <- exp(th[["lk_formation_metastases"]])
 x_eg <- max((alpha - lambda) / beta, 0)

@@ -32,5 +32,13 @@ former_names:
   now: lshape_haz_pfs
   models: 2
   step: lgamma
+- name: lalpha_compev2
+  now: lshape_haz_compev2
+  models: 1
+  step: greek-letters
+- name: lbeta_relapse
+  now: lshape_haz_relapse
+  models: 1
+  step: greek-letters
 gloss: canonical shape of a log-logistic hazard
 section: Paper-named mechanistic parameters

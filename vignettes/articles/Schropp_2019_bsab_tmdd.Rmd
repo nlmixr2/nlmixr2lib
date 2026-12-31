@@ -289,13 +289,13 @@ settings: `K_D1 = K_D2 = 0.01` nM, `RtotA = 10` nM, `RtotB = 100` nM,
 `alpha = 1`.
 
 ```{r fig2}
-eb_curve <- function(C, kd_target_a, kd_target_b, alpha, target_a_total, target_b_total) {
-  qa <- (1 + C / kd_target_b) * (C / (alpha * kd_target_a * kd_target_b))
-  qb <- (C * (target_a_total - target_b_total)) / (alpha * kd_target_a * kd_target_b) + (1 + C / kd_target_a) * (1 + C / kd_target_b)
+eb_curve <- function(C, kd_target_a, kd_target_b, coop_crosslinking, target_a_total, target_b_total) {
+  qa <- (1 + C / kd_target_b) * (C / (coop_crosslinking * kd_target_a * kd_target_b))
+  qb <- (C * (target_a_total - target_b_total)) / (coop_crosslinking * kd_target_a * kd_target_b) + (1 + C / kd_target_a) * (1 + C / kd_target_b)
   qd <- -target_b_total * (1 + C / kd_target_a)
   rb <- ifelse(C > 0, (-qb + sqrt(qb^2 - 4 * qa * qd)) / (2 * qa), target_b_total)
-  ra <- target_a_total / (1 + C / kd_target_a + rb * C / (alpha * kd_target_a * kd_target_b))
-  trimer <- C * ra * rb / (alpha * kd_target_a * kd_target_b)
+  ra <- target_a_total / (1 + C / kd_target_a + rb * C / (coop_crosslinking * kd_target_a * kd_target_b))
+  trimer <- C * ra * rb / (coop_crosslinking * kd_target_a * kd_target_b)
   tibble::tibble(
     C = C, RA = ra, RB = rb,
     complexA = C * ra / kd_target_a, complexB = C * rb / kd_target_b, trimer = trimer,
@@ -304,7 +304,7 @@ eb_curve <- function(C, kd_target_a, kd_target_b, alpha, target_a_total, target_
 }
 
 eb <- eb_curve(10^seq(-6, 6, length.out = 2000),
-  kd_target_a = 0.01, kd_target_b = 0.01, alpha = 1, target_a_total = 10, target_b_total = 100
+  kd_target_a = 0.01, kd_target_b = 0.01, coop_crosslinking = 1, target_a_total = 10, target_b_total = 100
 )
 
 ggplot(eb, aes(Ctot, trimer)) +
@@ -525,7 +525,7 @@ s5 |>
 w <- filter(s5, time > 1e-3)
 in_range <- mean(w$Cc_total >= R0A - 1e-6 & w$Cc_total <= R0B + 1e-6)
 trimer_max_possible <- max(eb_curve(10^seq(-6, 6, length.out = 4000),
-  kd_target_a = 0.1, kd_target_b = 1, alpha = 1, target_a_total = R0A, target_b_total = R0B
+  kd_target_a = 0.1, kd_target_b = 1, coop_crosslinking = 1, target_a_total = R0A, target_b_total = R0B
 )$trimer)
 
 tibble::tibble(
@@ -617,7 +617,7 @@ is left to clear linearly.
 
 The paper's identifiability study is reproduced as a table, not re-run. Study 1
 fitted free BsAb only and could not identify `K_D1` / `K_D2`; Study 2 added free
-receptor A and B measurements and recovered them. `alpha` was fixed throughout.
+receptor A and B measurements and recovered them. `coop_crosslinking` was fixed throughout.
 The model file's defaults are the **true** values column.
 
 ```{r table2}
@@ -626,7 +626,7 @@ tibble::tribble(
   "k_el", "1/day", "0.1", "0.126", "0.118", "0.104", "0.104",
   "K_D1", "nM", "0.1", "0.1 (fixed)", "0.1 (fixed)", "0.114", "0.13",
   "K_D2", "nM", "1", "1 (fixed)", "1 (fixed)", "1.05", "1.04",
-  "alpha", "-", "1 (fixed)", "1 (fixed)", "1 (fixed)", "1 (fixed)", "1 (fixed)",
+  "coop_crosslinking", "-", "1 (fixed)", "1 (fixed)", "1 (fixed)", "1 (fixed)", "1 (fixed)",
   "R_A^0", "nM", "10", "7.05", "8.18", "9.78", "9.79",
   "R_B^0", "nM", "100", "78.3", "87.5", "100", "100",
   "k_int", "1/day", "0.1", "0.105", "0.103", "0.100", "0.100",
@@ -708,7 +708,7 @@ stopifnot(
   while `peripheral1`, `depot_sc` and `depot_iv` hold amounts. This
   reproduces the published equations and the authors' NONMEM code exactly rather
   than renormalising them.
-* **`alpha = 1` throughout.** The paper fixes `alpha` in every fit and states
+* **`alpha = 1` throughout.** The paper fixes `coop_crosslinking` in every fit and states
   that its Table 2 simplification (`k_on3 = k_on2` etc.) is equivalent to
   `alpha = 1`. No non-unity value is reported anywhere, so none is encoded.
 * **QE model defaults are converted, not transcribed.** `K_D1 = 0.001` nM and

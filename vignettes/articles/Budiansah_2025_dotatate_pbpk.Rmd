@@ -65,7 +65,7 @@ sites.
 This packaging writes that pair in the algebraically equivalent **total /
 labelled** basis. Summing the paper's two printed equations cancels every decay
 term, so the total-peptide states obey the same equations with no decay, while
-the labelled states keep `-lambda_phy` and lose their decay-gain term. The
+the labelled states keep `-kdecay_physical` and lose their decay-gain term. The
 paper's unlabelled states are recovered as `P_unl = P_tot - P_lab * 0.082 nmol`.
 The change of basis removes a scale separation of about `1e3`: 140 MBq of 111In
 is only 0.082 nmol of the 75 nmol of DOTATATE injected. It also lets the
@@ -274,7 +274,7 @@ in proportion to the infusion duration, and should vanish into solver noise for
 a bolus.
 
 ```{r identity}
-lambda_phy <- 1.71e-4
+kdecay_physical <- 1.71e-4
 
 id_err <- function(dur) {
   ev <- if (is.na(dur)) {
@@ -296,7 +296,7 @@ id_err <- function(dur) {
   probe <- c("pv_liver", "pint_kidney", "rp_tumor", "pintern_kidney",
              "pintra_kidney", "pprp", "pven", "part")
   max(vapply(probe, function(st) {
-    pred <- s[[paste0(st, "_tot")]] / 75 * exp(-lambda_phy * s$time)
+    pred <- s[[paste0(st, "_tot")]] / 75 * exp(-kdecay_physical * s$time)
     # Score the identity over each compartment's top six orders of magnitude,
     # where the solve is numerically resolved. In the deep tail several states
     # decay to ~1e-30, far below the 1e-12 absolute tolerance, so a relative
@@ -570,7 +570,7 @@ surrogate, the TIAC must be recomputed with the 90Y decay constant -- which in
 this model is a single parameter change.
 
 ```{r absorbed-dose}
-mod_y90 <- rxode2::ini(modz, lambda_phy = 1.80e-4)
+mod_y90 <- rxode2::ini(modz, kdecay_physical = 1.80e-4)
 
 sim_y90 <- rxSolve(
   mod_y90, events = dose_events(cohort$id),

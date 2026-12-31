@@ -133,7 +133,7 @@ Parkinson_2013_MRK560 <- function() {
     # Table 5). AP (Eq. 3) is a logistic function of age that sets the
     # drug-free soluble level; kin,sol = AP * kout,sol (Eq. 5).
     # ------------------------------------------------------------------
-    lalpha_sol <- log(6620) ; label("Soluble Abeta40 AP upper asymptote, alpha (pg/mg)")  # Table 5 Alpha = 6620 pg/mg
+    lemax_sol <- log(6620) ; label("Soluble Abeta40 AP upper asymptote, alpha (pg/mg)")  # Table 5 Alpha = 6620 pg/mg
     leci_sol <- log(18.1) ; label("Soluble Abeta40 AP inflection age, ECi (month)")  # Table 5 ECi = 18.1 months
     lpslope_sol <- log(7.5) ; label("Soluble Abeta40 AP logistic slope, P (unitless)")  # Table 5 P = 7.5
     lrbase_sol <- log(57.1) ; label("Soluble Abeta40 baseline (young-animal floor) (pg/mg)")  # Table 5 Baseline, soluble = 57.1 pg/mg
@@ -146,7 +146,7 @@ Parkinson_2013_MRK560 <- function() {
     # produced in proportion to soluble Abeta40 via the age-dependent
     # SCALE logistic (Eqs. 9-11).
     # ------------------------------------------------------------------
-    lalpha_insol <- log(6.5) ; label("Insoluble SCALE upper asymptote, alpha2, Eq. 11 (unitless)")  # Table 5 Alpha2 = 6.5
+    lemax_insol <- log(6.5) ; label("Insoluble SCALE upper asymptote, alpha2, Eq. 11 (unitless)")  # Table 5 Alpha2 = 6.5
     leci_insol <- log(7610) ; label("Insoluble SCALE inflection age, ECi2 (h)")  # Table 5 ECi2 = 7610 h
     lpslope_insol <- log(9.1) ; label("Insoluble SCALE logistic slope, P2 (unitless)")  # Table 5 P2 = 9.1
     lkout_insol <- log(0.001) ; label("Insoluble Abeta40 loss rate constant, kout,insol (1/h)")  # Table 5 Kout,insoluble = 0.001 1/h (t1/2 = 30.5 days)
@@ -192,7 +192,7 @@ Parkinson_2013_MRK560 <- function() {
     age_m <- PAGE + t / 730.5
     age_h <- PAGE * 730.5 + t
 
-    alpha_sol <- exp(lalpha_sol)
+    emax_sol <- exp(lemax_sol)
     eci_sol <- exp(leci_sol)
     pslope_sol <- exp(lpslope_sol)
     rbase_sol <- exp(lrbase_sol)
@@ -200,7 +200,7 @@ Parkinson_2013_MRK560 <- function() {
     imax <- exp(limax)
     sl <- exp(lsl)
 
-    alpha_insol <- exp(lalpha_insol)
+    emax_insol <- exp(lemax_insol)
     eci_insol <- exp(leci_insol)
     pslope_insol <- exp(lpslope_insol)
     kout_insol <- exp(lkout_insol)
@@ -210,7 +210,7 @@ Parkinson_2013_MRK560 <- function() {
     # the plateau alpha, inflecting at ECi (Eq. 3, with the baseline floor
     # and slope P that the main text specifies; see vignette Errata). AP is
     # the drug-free soluble Abeta40 level at a given age.
-    ap <- rbase_sol + (alpha_sol - rbase_sol) / (1 + (eci_sol / age_m)^pslope_sol)
+    ap <- rbase_sol + (emax_sol - rbase_sol) / (1 + (eci_sol / age_m)^pslope_sol)
 
     # kin,sol = AP * kout,sol (Eq. 5); IC50 = AP / SL (Eq. 8); model C
     # relative inhibition of production (Eq. 7).
@@ -224,7 +224,7 @@ Parkinson_2013_MRK560 <- function() {
     # into the insoluble pool, so that insoluble production holds the
     # measured insoluble baseline in young animals (vehicle-stable) and
     # reaches ~alpha2-fold scaling of the soluble increment in old animals.
-    scale_insol <- alpha_insol / (1 + (eci_insol / age_h)^pslope_insol)
+    scale_insol <- emax_insol / (1 + (eci_insol / age_h)^pslope_insol)
     kin_insol <- (rbase_insol + (abeta40sol_brain - rbase_sol) * scale_insol) * kout_insol
 
     d/dt(abeta40sol_brain) <- kin_sol * (1 - inhib) - kout_sol * abeta40sol_brain
@@ -233,8 +233,8 @@ Parkinson_2013_MRK560 <- function() {
     # Initialise each pool at its drug-free steady state for the mouse's age
     # at the start of the interval (fast soluble turnover equilibrates to AP;
     # slow insoluble turnover must start at its age-appropriate level).
-    ap0 <- rbase_sol + (alpha_sol - rbase_sol) / (1 + (eci_sol / PAGE)^pslope_sol)
-    scale0 <- alpha_insol / (1 + (eci_insol / (PAGE * 730.5))^pslope_insol)
+    ap0 <- rbase_sol + (emax_sol - rbase_sol) / (1 + (eci_sol / PAGE)^pslope_sol)
+    scale0 <- emax_insol / (1 + (eci_insol / (PAGE * 730.5))^pslope_insol)
     abeta40sol_brain(0) <- ap0
     abeta40insol_brain(0) <- rbase_insol + (ap0 - rbase_sol) * scale0
 

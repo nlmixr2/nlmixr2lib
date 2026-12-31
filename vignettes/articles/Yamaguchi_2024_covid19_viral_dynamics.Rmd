@@ -74,9 +74,9 @@ str(mod()$population[c("species", "n_subjects", "n_observations", "disease_state
 | `T(0)=T0, I1(0)=0, I2(0)=1/30, Vi(0)=Vni(0)=0, F(0)=0` | initial conditions | Methods; Data S1 `A_0()` |
 | viral load `log10(Vi + Vni)`, viral titer `log10(Vi)` | outputs | Eqs. 7-8; Data S1 `$ERROR` |
 | `tinf` unvaccinated / vaccinated | 73 h / 86 h | Table 2 |
-| `beta` (mL/virion/day) | 1.78e-3 | Table 2 |
+| `kinfect` (mL/virion/day) | 1.78e-3 | Table 2 |
 | `p` (virions/cell/day) | 2.89e3 | Table 2 |
-| `delta` (1/day) | 0.0266 | Table 2 |
+| `kdeath_infected` (1/day) | 0.0266 | Table 2 |
 | `c` (1/day) | 3.92 | Table 2 |
 | `kia` (1/day) | 9.32e4 | Table 2 (0.0932) x 10^6 per Data S1 MU_7 (see deviations) |
 | `immpow` (theta) unvaccinated / vaccinated | 0.295 / 0.318 | Table 2 |
@@ -281,7 +281,7 @@ stopifnot(
 * **`kia` is `0.0932 x 10^6 = 9.32e4` /day, not the `0.0932` printed in Table
   2.** The NONMEM control stream (Data S1, `MU_7 = LOG(THETA(7)*10**6)`) applies
   a `x 10^6` scaling that Table 2 omits for this parameter (it keeps the
-  scalings for `beta`, `x 10^-3`, and `p`, `x 10^4`). The paper's own
+  scalings for `kinfect`, `x 10^-3`, and `p`, `x 10^4`). The paper's own
   quasi-steady-state identity fixes it: the simulated Vi/Vni ratio of about
   `4.3e-5` equals `c / kia = 3.92 / 9.32e4`, whereas the printed `0.0932` would
   give a ratio of about 42 (Vi larger than Vni), contradicting both the figures

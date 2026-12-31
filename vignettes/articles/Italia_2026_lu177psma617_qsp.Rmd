@@ -233,8 +233,8 @@ pars_keep <- setdiff(names(violet), "suv_whole_body") # suvWholeBody is also a m
 solve_vp <- function(v) {
   pr <- c(
     mt0 = v$mt0, mass_kidney = v$mass_kidney, m_parotid = v$m_parotid, m_lacrimal = v$m_lacrimal,
-    m_marrow = v$m_marrow, alpha_lq = v$alpha_lq, beta_lq = v$beta_lq, eps_interact = v$eps_interact,
-    mu_tumor = v$mu_tumor, k_removal_tumor_lethal = v$k_removal_tumor_lethal, kgrow = v$kgrow, lambda_phy = v$lambda_phy,
+    m_marrow = v$m_marrow, radiosensitivity_linear = v$radiosensitivity_linear, radiosensitivity_quadratic = v$radiosensitivity_quadratic, prob_lesion_interaction = v$prob_lesion_interaction,
+    krepair_tumor = v$krepair_tumor, k_removal_tumor_lethal = v$k_removal_tumor_lethal, kgrow = v$kgrow, kdecay_physical = v$kdecay_physical,
     bcr_tumor = v$bcr_tumor, bcr_kidney = v$bcr_kidney, bcr_parotid = v$bcr_parotid,
     bcr_lacrimal = v$bcr_lacrimal, bcr_marrow = v$bcr_marrow, bcr_rest_body = v$bcr_rest_body,
     m_whole_body = v$m_whole_body, suv_tumor = v$suv_tumor, suv_parotid = v$suv_parotid,

@@ -166,7 +166,14 @@ DAgate_2020_bph_ipss_mbma <- function() {
     )
   )
 
-  paper_specific_parameters <- c("ldisp")
+  paper_specific_parameters <- c(
+    "ldisp",
+    "lkimprove_pbo",
+    "lkimprove_tamsulosin",
+    "lkimprove_dutasteride",
+    "lkimprove_watchful_waiting",
+    "lkimprove_tamsulosin_dutasteride"
+  )
 
   ini({
     # ================================================================
@@ -182,7 +189,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
     label("Disease (symptom) progression rate DISP at IPSS_BL = 16; IPSS points (1/month)")
     # Table 2 'DISP, disease progression rate' 0.347 (printed 'months-1'); control stream THETA(1) 0.0116 /day x 30 = 0.348.
 
-    ldelta_pbo <- fixed(log(0.061))
+    lkimprove_pbo <- fixed(log(0.061))
     label("Maximum placebo effect DELTA_placebo at 4 y symptom duration (1/month)")
     # Table 2 'DELTA placebo, placebo effect' 0.061 months-1; control stream THETA(2) 0.00202 /day x 30 = 0.0606.
 
@@ -190,7 +197,7 @@ DAgate_2020_bph_ipss_mbma <- function() {
     label("Half-life of the placebo effect in non-drinkers (month)")
     # Table 2 'T1/2, placebo t1/2' 7.263 months; control stream THETA(3) 218 days / 30 = 7.27.
 
-    cov_t_sympt_bph_delta_pbo <- fixed(-0.025)
+    cov_t_sympt_bph_kimprove_pbo <- fixed(-0.025)
     label("Linear effect of BPH symptom duration on the placebo magnitude (1/year)")
     # Table 2 'BPHDUR on magnitude of placebo effect' -0.025; control stream THETA(4) -0.0245, centred at 4.00.
 
@@ -206,19 +213,19 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # Treatment effects (Table 3), estimated with the placebo model fixed.
     # Each is a constant first-order rate added to the placebo effect.
     # ================================================================
-    ldelta_tamsulosin <- log(0.015)
+    lkimprove_tamsulosin <- log(0.015)
     label("Tamsulosin monotherapy effect DELTA_tamsulosin (1/month)")
     # Table 3 'DELTA tamsulosin, effect of tamsulosin' 0.015 months-1.
 
-    ldelta_dutasteride <- log(0.016)
+    lkimprove_dutasteride <- log(0.016)
     label("Dutasteride monotherapy effect DELTA_dutasteride (1/month)")
     # Table 3 'DELTA dutasteride, effect of dutasteride' 0.016 months-1.
 
-    ldelta_ww <- log(0.018)
+    lkimprove_watchful_waiting <- log(0.018)
     label("Watchful-waiting effect DELTA_WW (1/month)")
     # Table 3 'DELTA WW, effect of watchful waiting' 0.018 months-1.
 
-    ldelta_fdc <- log(0.032)
+    lkimprove_tamsulosin_dutasteride <- log(0.032)
     label("Tamsulosin-dutasteride combination effect DELTA_FDC (1/month)")
     # Table 3 'DELTA FDC, effect of combination therapy' 0.032 months-1.
 
@@ -232,17 +239,17 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # (-0.544, 0.307, -0.965) are applied to the Table 2 variances:
     # cov = r * sqrt(var_i * var_j).
     # ================================================================
-    etaldisp + etaldelta_pbo + etalthalf_pbo ~ fixed(c(
+    etaldisp + etalkimprove_pbo + etalthalf_pbo ~ fixed(c(
       0.997,
       -0.9117, 2.822,
       0.5097, -2.6909, 2.758
     ))
     # Table 2 'IIV on disease progression rate' 0.997, 'IIV on placebo effect' 2.822, 'IIV on placebo t1/2' 2.758; off-diagonals from control stream $OMEGA BLOCK(3) correlations
 
-    etaldelta_tamsulosin ~ 1.923  # Table 3 'IIV on the effect of tamsulosin' 1.923
-    etaldelta_dutasteride ~ 1.734  # Table 3 'IIV on the effect of dutasteride' 1.734
-    etaldelta_ww ~ 1.812  # Table 3 'IIV on the effect of watchful waiting' 1.812
-    etaldelta_fdc ~ 1.449  # Table 3 'IIV on the effect of combination therapy' 1.449
+    etalkimprove_tamsulosin ~ 1.923  # Table 3 'IIV on the effect of tamsulosin' 1.923
+    etalkimprove_dutasteride ~ 1.734  # Table 3 'IIV on the effect of dutasteride' 1.734
+    etalkimprove_watchful_waiting ~ 1.812  # Table 3 'IIV on the effect of watchful waiting' 1.812
+    etalkimprove_tamsulosin_dutasteride ~ 1.449  # Table 3 'IIV on the effect of combination therapy' 1.449
 
     # ================================================================
     # Residual error: additive, one SD per treatment arm (Tables 2 and 3,
@@ -275,19 +282,19 @@ DAgate_2020_bph_ipss_mbma <- function() {
     # Control stream: DISP and DELTp carry their etas only when ARM = 0;
     # T12p carries its eta in every arm.
     disp <- exp(ldisp + etaldisp * pbo) * (1 + cov_ipss_bl_disp * (IPSS_BL - 16))
-    delta_pbo <- exp(ldelta_pbo + etaldelta_pbo * pbo) * (1 + cov_t_sympt_bph_delta_pbo * (T_SYMPT_BPH - 4))
+    kimprove_pbo <- exp(lkimprove_pbo + etalkimprove_pbo * pbo) * (1 + cov_t_sympt_bph_kimprove_pbo * (T_SYMPT_BPH - 4))
     thalf_pbo <- exp(lthalf_pbo + etalthalf_pbo) * (1 + cov_alcohol_use_thalf_pbo * ALCOHOL_USE)
 
-    delta_tamsulosin <- exp(ldelta_tamsulosin + etaldelta_tamsulosin)
-    delta_dutasteride <- exp(ldelta_dutasteride + etaldelta_dutasteride)
-    delta_ww <- exp(ldelta_ww + etaldelta_ww)
-    delta_fdc <- exp(ldelta_fdc + etaldelta_fdc)
+    kimprove_tamsulosin <- exp(lkimprove_tamsulosin + etalkimprove_tamsulosin)
+    kimprove_dutasteride <- exp(lkimprove_dutasteride + etalkimprove_dutasteride)
+    kimprove_watchful_waiting <- exp(lkimprove_watchful_waiting + etalkimprove_watchful_waiting)
+    kimprove_tamsulosin_dutasteride <- exp(lkimprove_tamsulosin_dutasteride + etalkimprove_tamsulosin_dutasteride)
 
     # Equation 2: placebo effect decays from the start of treatment (t = 0).
-    eff_pbo <- delta_pbo * exp(-t * log(2) / thalf_pbo)
+    eff_pbo <- kimprove_pbo * exp(-t * log(2) / thalf_pbo)
     # Equation 3: constant treatment effect selected by the arm.
-    eff_trt <- delta_tamsulosin * TRT_TAMSULOSIN + delta_dutasteride * TRT_DUTASTERIDE +
-      delta_fdc * TRT_TAMSULOSIN_DUTASTERIDE + delta_ww * TRT_WATCHFUL_WAITING
+    eff_trt <- kimprove_tamsulosin * TRT_TAMSULOSIN + kimprove_dutasteride * TRT_DUTASTERIDE +
+      kimprove_tamsulosin_dutasteride * TRT_TAMSULOSIN_DUTASTERIDE + kimprove_watchful_waiting * TRT_WATCHFUL_WAITING
 
     # Equation 1 (control stream DADT(1)); 35 is the IPSS scale maximum.
     ipss(0) <- IPSS_BL

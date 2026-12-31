@@ -89,17 +89,17 @@ summarize all parameter values, structural ODEs, and dimensional consistency.
 
 | Parameter | Mouse (`Rhodes_2018_h56ic31_mouse_qsp`) | Human (`Rhodes_2018_h56ic31_human_qsp`) | Units | Status | Source location |
 |---|---|---|---|---|---|
-| `lmu_tem` (`mu_tem`) | `log(0.3)` | `log(0.2)` | 1/day | Fixed (NE) | Table 1 (refs. 52, 53) |
+| `lkdeath_tem` (`kdeath_tem`) | `log(0.3)` | `log(0.2)` | 1/day | Fixed (NE) | Table 1 (refs. 52, 53) |
 | `lr_cm` (`r_cm`) | `log(1.8)` | `log(1.8)` | 1/day | Fixed (NE) | Supplement p. 33 Monolix code (`Rmem = 1.8`; Table 1 prints 0.4 from 10 h doubling time) |
-| `lbeta_cm` (`beta_cm`) | `log(10)` | `log(10)` | 1/day | Fixed (NE) | Table 1 & Supplement p. 33 (`BCM = 10`) |
+| `lk_cm1_tem2` (`k_cm1_tem2`) | `log(10)` | `log(10)` | 1/day | Fixed (NE) | Table 1 & Supplement p. 33 (`BCM = 10`) |
 | `t_revacc` | `16` | `56` | day | Fixed | Supplement p. 33 Monolix code (`16` for mice; day 56 for humans, Table S4) |
 | `tem1_0` | `1` | `40` | cells (SFU/10^6) | Fixed | Supplement p. 33 Monolix code (`E_0 = 1`, `40 for humans`) |
-| `lbeta_tem` (`beta_tem`) | Low `log(0.23)`, Mid `log(0.15)`, High `log(0.05)` | `log(0.022)` | 1/day | Estimated (E) | Table 1 (mouse RSE 30/29/26%; human RSE 27%) |
-| `ltau_cm` (`tau_cm`) | `log(1.15)` | `log(0.5)` | day | Estimated (E) | Table 1 (mouse RSE 15%; human RSE 30%) |
+| `lk_tem_cm` (`k_tem_cm`) | Low `log(0.23)`, Mid `log(0.15)`, High `log(0.05)` | `log(0.022)` | 1/day | Estimated (E) | Table 1 (mouse RSE 30/29/26%; human RSE 27%) |
+| `ltdelay_cm` (`tdelay_cm`) | `log(1.15)` | `log(0.5)` | day | Estimated (E) | Table 1 (mouse RSE 15%; human RSE 30%) |
 | `la_rec` (`a_rec`) | `log(100)` | `log(58)` | cells/day | Estimated (E) | Table 1 (mouse RSE 13%; human RSE 23%) |
 | `lb_rec` (`b_rec`) | `log(6.2)` | `log(20.1)` | day | Estimated (E) | Table 1 (mouse RSE 10%; human RSE 20%) |
 | `lc_rec` (`c_rec`) | `log(1)` | `log(9.8)` | day | Estimated (E) | Table 1 (mouse RSE 7%; human RSE 13%) |
-| BSV (`etalbeta_tem`, `etaltau_cm`, `etala_rec`, `etalb_rec`, `etalc_rec`) | `0.25` (SD 0.5) | `0.25` (SD 0.5) | variance | Fixed | Table 1 footnote & Supplement p. 34 (log-normal SD = 0.5) |
+| BSV (`etalk_tem_cm`, `etaltdelay_cm`, `etala_rec`, `etalb_rec`, `etalc_rec`) | `0.25` (SD 0.5) | `0.25` (SD 0.5) | variance | Fixed | Table 1 footnote & Supplement p. 34 (log-normal SD = 0.5) |
 | `addSd_ifng`, `propSd_ifng` | `0`, `0` | `0`, `0` | cells, fraction | Fixed (unreported) | Methods: combined residual error `Y = f + (a + b*f)*e`; values not published |
 
 ## Structural ODEs and dimensional analysis
@@ -117,10 +117,10 @@ Let `[C]` denote ELISPOT cell count (`SFU/10^6 splenocytes` in mice or
 |---|---|---|---|---|
 | `delta_prim` | `a_rec * exp(-(time - b_rec)^2 / (2 * c_rec^2))` | `[C]/[T]` | `[C]/[T] * unitless` | Main Methods Eq. & Supplement p. 33 (`d1`) |
 | `delta_revacc` | `a_rec * exp(-(time - (t_revacc + b_rec))^2 / (2 * c_rec^2))` | `[C]/[T]` | `[C]/[T] * unitless` | Main Methods Eq. & Supplement p. 33 (`dR`) |
-| `d/dt(tem1)` | `delta_prim - beta_tem * tem1 - mu_tem * tem1` | `[C]/[T]` | `[C]/[T] - (1/[T])*[C] - (1/[T])*[C]` | Supplement Eq. 1 & p. 34 (`ddt_E`) |
-| `d/dt(cm1)` | `beta_tem * tem1 + r_cm_t * cm1 - beta_cm_t * cm1` | `[C]/[T]` | `(1/[T])*[C] + (1/[T])*[C] - (1/[T])*[C]` | Supplement Eq. 2 & p. 34 (`ddt_M`) |
-| `d/dt(tem2)` | `delta_revacc - beta_tem * tem2 - mu_tem * tem2 + beta_cm_t * cm1` | `[C]/[T]` | `[C]/[T] - (1/[T])*[C] - (1/[T])*[C] + (1/[T])*[C]` | Supplement Eq. 3 & p. 34 (`ddt_E2`) |
-| `d/dt(cm2)` | `beta_tem * tem2` | `[C]/[T]` | `(1/[T])*[C]` | Supplement Eq. 4 & p. 34 (`ddt_M2`) |
+| `d/dt(tem1)` | `delta_prim - k_tem_cm * tem1 - kdeath_tem * tem1` | `[C]/[T]` | `[C]/[T] - (1/[T])*[C] - (1/[T])*[C]` | Supplement Eq. 1 & p. 34 (`ddt_E`) |
+| `d/dt(cm1)` | `k_tem_cm * tem1 + r_cm_t * cm1 - beta_cm_t * cm1` | `[C]/[T]` | `(1/[T])*[C] + (1/[T])*[C] - (1/[T])*[C]` | Supplement Eq. 2 & p. 34 (`ddt_M`) |
+| `d/dt(tem2)` | `delta_revacc - k_tem_cm * tem2 - kdeath_tem * tem2 + beta_cm_t * cm1` | `[C]/[T]` | `[C]/[T] - (1/[T])*[C] - (1/[T])*[C] + (1/[T])*[C]` | Supplement Eq. 3 & p. 34 (`ddt_E2`) |
+| `d/dt(cm2)` | `k_tem_cm * tem2` | `[C]/[T]` | `(1/[T])*[C]` | Supplement Eq. 4 & p. 34 (`ddt_M2`) |
 | `ifng` | `tem1 + cm1 + tem2 + cm2` | `[C]` | `[C] + [C] + [C] + [C]` | Supplement p. 34 (`Total = E + M + E2 + M2`) |
 
 Every term on the right-hand side of all four ODEs has units `[C]/[T]`
@@ -134,13 +134,13 @@ against analytical properties of the system:
 
 1. **Zero-recruitment baseline decay and mass conservation**: when antigen
    recruitment is turned off (`a_rec -> 0`), initial `tem1(0) = tem1_0` decays
-   exponentially at rate `beta_tem + mu_tem` with closed-form solution
-   `tem1(t) = tem1_0 * exp(-(beta_tem + mu_tem) * t)` and transfers fraction
-   `beta_tem / (beta_tem + mu_tem)` into `cm1` prior to revaccination.
+   exponentially at rate `k_tem_cm + kdeath_tem` with closed-form solution
+   `tem1(t) = tem1_0 * exp(-(k_tem_cm + kdeath_tem) * t)` and transfers fraction
+   `k_tem_cm / (k_tem_cm + kdeath_tem)` into `cm1` prior to revaccination.
 2. **Post-revaccination CM1 proliferation factor**: over the replication window
-   `[t_revacc, t_revacc + tau_cm]` (when `tem1` is negligible), `cm1` grows
-   exponentially by `exp(r_cm * tau_cm)` and then drains into `tem2` at rate
-   `beta_cm = 10 /day`, confirming exact timing of both piecewise gates.
+   `[t_revacc, t_revacc + tdelay_cm]` (when `tem1` is negligible), `cm1` grows
+   exponentially by `exp(r_cm * tdelay_cm)` and then drains into `tem2` at rate
+   `k_cm1_tem2 = 10 /day`, confirming exact timing of both piecewise gates.
 
 ```{r mechanistic-checks}
 mod_h_typ <- rxode2::zeroRe(ui_human)
@@ -453,11 +453,11 @@ stopifnot(
 
 ## Allometric human dose-response translation at day 224 (Figure 3 and Table S2)
 
-In Analysis 2, Rhodes et al. (2018) mapped the mouse dose-dependent `beta_tem`
+In Analysis 2, Rhodes et al. (2018) mapped the mouse dose-dependent `k_tem_cm`
 curve (Supplementary Figure S9) onto the human IS/ID model across dose
 allometric scaling factors (SF) of 10, 5, and 1, predicting the day-224
 IFN-gamma response for human doses of 0.1-500 ug (Supplementary Table S2 and
-Figure 3). Below we feed the published Table S2 human `beta_tem` schedule
+Figure 3). Below we feed the published Table S2 human `k_tem_cm` schedule
 directly into `Rhodes_2018_h56ic31_human_qsp` (deterministic typical value) and
 compare every dose against the published day-224 responses.
 
@@ -504,7 +504,7 @@ sim_day224 <- vapply(table_s2$btem_human, function(bt) {
   out <- rxode2::rxSolve(
     mod_h_typ,
     events = ev_d224,
-    params = c(lbeta_tem = log(bt_eff)),
+    params = c(lk_tem_cm = log(bt_eff)),
     rtol = 1e-8,
     atol = 1e-10
   )
@@ -565,7 +565,7 @@ fig3_df <- dplyr::bind_rows(lapply(seq_len(nrow(sf_specs)), function(i) {
     out <- rxode2::rxSolve(
       mod_h_typ,
       events = ev_d224,
-      params = c(lbeta_tem = log(max(bt, 1e-9))),
+      params = c(lk_tem_cm = log(max(bt, 1e-9))),
       rtol = 1e-8,
       atol = 1e-10
     )
@@ -608,7 +608,7 @@ ggplot2::ggplot(fig3_df, ggplot2::aes(x = human_dose, y = ifng_day224)) +
   ggplot2::theme_bw()
 ```
 
-Every dose in Supplementary Table S2 with non-zero rounded `beta_tem` (`>= 0.004`
+Every dose in Supplementary Table S2 with non-zero rounded `k_tem_cm` (`>= 0.004`
 1/day, human doses 0.7-500 ug) agrees with the published day-224 predictions
 within 8.5% (typical error 2-4%, consistent with rounding the Table 1 human
 parameters to 2 significant figures), and the predicted optimal human doses
@@ -646,8 +646,8 @@ match Figure 3 exactly: **8 ug** (SF = 10), **4 ug** (SF = 5), and **0.8 ug**
   reported in Table 1 or the supplement. Both models encode `addSd_ifng` and
   `propSd_ifng` as `fixed(0)` placeholders so the combined error structure is
   explicit without fabricating unstated values.
-- **Between-subject variability**: All five estimated parameters (`beta_tem`,
-  `tau_cm`, `a_rec`, `b_rec`, `c_rec`) carry log-normal BSV with SD held at 0.5
+- **Between-subject variability**: All five estimated parameters (`k_tem_cm`,
+  `tdelay_cm`, `a_rec`, `b_rec`, `c_rec`) carry log-normal BSV with SD held at 0.5
   (`omega^2 = 0.25`, `fixed(0.25)`) per Table 1 and Supplementary Material p. 34.
   Note that on the mouse Low/Middle dose groups, the stochastic median at day 56
   with unrounded Table 1 point estimates sits somewhat higher than Figure 2A-B

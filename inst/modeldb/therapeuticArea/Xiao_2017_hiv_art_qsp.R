@@ -37,7 +37,6 @@ Xiao_2017_hiv_art_qsp <- function() {
   # Weibull modulation, life-expectancy, treatment-benefit-index and adherence
   # constants of the Xiao 2017 framework; no other model uses them.
   paper_specific_parameters <- c(
-    "lk_infect",
     "lwscale_infect",
     "lwshape_infect",
     "lwscale_prod",
@@ -49,9 +48,8 @@ Xiao_2017_hiv_art_qsp <- function() {
     "lt_life_untreated",
     "f_rate_art",
     "eff_art",
-    "ltau50_art",
+    "lt50_art",
     "fold_tau50_resist",
-    "frac_eff_resist",
     "lt_natural_death",
     "t_art",
     "t_resist",
@@ -145,9 +143,9 @@ Xiao_2017_hiv_art_qsp <- function() {
     label("Supply rate of uninfected CD4+ T cells from precursors, s (cells/uL/day)") # Table 1: s = 15
     lkdeath_target <- fixed(log(0.02))
     label("Death rate of uninfected CD4+ T cells, d (1/day)") # Table 1: d = 0.02
-    lk_infect <- fixed(log(2.1818e-7))
+    lkinfect <- fixed(log(2.1818e-7))
     label("Infection rate per virion without ART, k (uL/virion/day)") # Table 1: k = 2.1818x10^-7
-    ldelta <- fixed(log(0.35))
+    lkdeath_infected <- fixed(log(0.35))
     label("Death rate of productively infected cells, delta (1/day)") # Table 1: delta = 0.35
     lp_virus <- fixed(log(3928.6))
     label("Virions produced per infected cell without ART, lambda (virions/cell/day)") # Table 1: lambda = 3928.6
@@ -180,7 +178,7 @@ Xiao_2017_hiv_art_qsp <- function() {
     label("Factor on k and lambda while on ART, l (unitless)") # Table 1 footnote: l = 0.935 (k bar = l k, lambda bar = l lambda)
     eff_art <- 0.95
     label("Drug efficacy of combination therapy, eta (unitless)") # Table 1: eta = 0.95 [0.5 1]
-    ltau50_art <- log(30 * 365)
+    lt50_art <- log(30 * 365)
     label("Duration of treatment giving half the maximal TBI, tau50 (day)") # Table 1: tau50 = 30 [20, 100] x 365 days
     fold_tau50_resist <- 3
     label("Fold increase of tau50 after drug resistance emerges, p (unitless)") # Table 1 footnote: p = 3 (tau50 bar = p tau50)
@@ -208,8 +206,8 @@ Xiao_2017_hiv_art_qsp <- function() {
   model({
     s <- exp(lkin_target)
     dd <- exp(lkdeath_target)
-    k <- exp(lk_infect)
-    delta <- exp(ldelta)
+    k <- exp(lkinfect)
+    kdeath_infected <- exp(lkdeath_infected)
     p_virus <- exp(lp_virus)
     kel_virus <- exp(lkel_virus)
     wscale_infect <- exp(lwscale_infect)
@@ -221,7 +219,7 @@ Xiao_2017_hiv_art_qsp <- function() {
     wscale_prod_art <- exp(lwscale_prod_art)
     wshape_prod_art <- exp(lwshape_prod_art)
     t_life_untreated <- exp(lt_life_untreated)
-    tau50 <- exp(ltau50_art)
+    tau50 <- exp(lt50_art)
     t_natural_death <- exp(lt_natural_death)
 
     on_art <- 0
@@ -284,7 +282,7 @@ Xiao_2017_hiv_art_qsp <- function() {
 
     # Eq. (1).
     d/dt(target) <- s - dd * target - k_t * virus * target
-    d/dt(infected) <- k_t * virus * target - delta * infected
+    d/dt(infected) <- k_t * virus * target - kdeath_infected * infected
     d/dt(virus) <- p_virus_t * infected - kel_virus * virus
 
     target(0) <- target0

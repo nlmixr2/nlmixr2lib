@@ -13,7 +13,7 @@ Hu_2026_clesrovimab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("thalf_pna_cl")
+  paper_specific_parameters <- c("f_cl_birth")
 
   compartmentData <- list(
     depot = list(analyte = "clesrovimab", units = "mg", specimen = "administration site", verified = FALSE),
@@ -98,7 +98,7 @@ Hu_2026_clesrovimab <- function() {
     cov_wt_vc_vp <- 0.662; label("Allometric (WT) exponent shared across Vc/F and Vp/F (unitless)")
 
     # Maturation parameters for CL (Hill-type function of adjusted postnatal age)
-    beta_cl <- 0.579; label("Fractional CL maturation at birth for a full-term infant (unitless)")
+    f_cl_birth <- 0.579; label("Fractional CL maturation at birth for a full-term infant (unitless)")
     thalf_pna_cl  <- 20.3;  label("Maturation half-life for CL/F (month)")
 
     # Race effects on CL/F relative to White/Other reference
@@ -122,7 +122,7 @@ Hu_2026_clesrovimab <- function() {
     AAGEADJ <- PNA + (GA - 40) / 4.345
 
     # Maturation function for CL (approaches 1 at full maturity)
-    maturation_cl <- 1 - (1 - beta_cl) * exp(-AAGEADJ * log(2) / thalf_pna_cl)
+    maturation_cl <- 1 - (1 - f_cl_birth) * exp(-AAGEADJ * log(2) / thalf_pna_cl)
 
     # Race effect on CL (multiplicative; White/Other is reference = 1)
     race_cl <- 1 + cov_race_asian_cl * RACE_ASIAN + cov_race_black_cl * RACE_BLACK + cov_race_multi_cl * RACE_MULTI

@@ -83,7 +83,9 @@ Hartung_2025_aluminium_pbpk <- function() {
     "ltk0_im_ah",
     "ltk0_im_ap",
     "ltk0_sc_ah",
-    "ltk0_sc_ahsitu"
+    "ltk0_sc_ahsitu",
+    "lratio_al_ca_blo2bon",
+    "lratio_al_ca_bon2blo"
   )
 
   # Compartments that receive doses (set via the event-table cmt column):
@@ -250,9 +252,9 @@ Hartung_2025_aluminium_pbpk <- function() {
     label("Log tissue:blood partition coefficient, rest of body Krob (unitless)")   # run041 Krob_pop = 0.5497 (logNormal, no IIV)
     lk_cit2_mix <- fixed(log(0.0308563980400948))
     label("Log citrate-to-mix conversion rate constant kCit2Mix (1/h)")   # run041 kCit2Mix_pop = 0.030856 (logNormal, no IIV)
-    lalpha <- log(0.565918930604242)
+    lratio_al_ca_blo2bon <- log(0.565918930604242)
     label("Log Al:Ca bone-uptake proportionality factor alpha (unitless)")   # run041 alpha_pop = 0.56592 (logNormal)
-    lbeta <- fixed(log(1))
+    lratio_al_ca_bon2blo <- fixed(log(1))
     label("Log Al:Ca bone-release proportionality factor beta (unitless)")   # run041 beta_pop = 1 FIXED (logNormal, random effect only)
     lgfrh <- fixed(log(1))
     label("Log human GFR scaling factor GFRH (unitless)")   # run041 GFRH_pop = 1 FIXED (logNormal)
@@ -295,8 +297,8 @@ Hartung_2025_aluminium_pbpk <- function() {
     etalgut2blo ~ 6.0820   # omega_gut2blo = 2.46617 (SD, logNormal)
     etalogitfbio ~ 0.96785   # omega_F = 0.983794 (SD on logit scale)
     etalogitilsk ~ 1.84483   # omega_Ilsk = 1.358244 (SD on logit scale)
-    etalalpha ~ 0.77913   # omega_alpha = 0.882682 (SD, logNormal)
-    etalbeta ~ 0.20744   # omega_beta = 0.455459 (SD, logNormal)
+    etalratio_al_ca_blo2bon ~ 0.77913   # omega_alpha = 0.882682 (SD, logNormal)
+    etalratio_al_ca_bon2blo ~ 0.20744   # omega_beta = 0.455459 (SD, logNormal)
     etalgfrh ~ 0.18998   # omega_GFRH = 0.435868 (SD, logNormal)
     etalgfrr ~ 0.74651   # omega_GFRR = 0.864010 (SD, logNormal)
     etalf_baseline_newborn ~ 0.36   # correlated newborn-baseline factor, SD 0.6 (MLXTRAN Mix0iiv)
@@ -518,8 +520,8 @@ Hartung_2025_aluminium_pbpk <- function() {
     Kmus <- exp(lpc_muscle)
     Krob <- exp(lpc_other)
     kCit2Mix <- exp(lk_cit2_mix)
-    alpha <- exp(lalpha + etalalpha)
-    beta <- exp(lbeta + etalbeta)
+    ratio_al_ca_blo2bon <- exp(lratio_al_ca_blo2bon + etalratio_al_ca_blo2bon)
+    ratio_al_ca_bon2blo <- exp(lratio_al_ca_bon2blo + etalratio_al_ca_bon2blo)
     GFRH <- exp(lgfrh + etalgfrh)
     GFRR <- exp(lgfrr + etalgfrr)
     Fbio <- expit(logitfbio + etalogitfbio)
@@ -553,7 +555,7 @@ Hartung_2025_aluminium_pbpk <- function() {
     kblo2bra <- Ibra * Qbra / Vblo
     kblo2kid <- Ilsk * Qkid / Vblo
     kblo2oth <- Irob * Qrob / Vblo
-    kblo2bon <- alpha * kCa_blo2bon
+    kblo2bon <- ratio_al_ca_blo2bon * kCa_blo2bon
 
     kliv2blo <- Qliv / Vliv / Klsk
     kspl2blo <- Qspl / Vspl / Klsk
@@ -561,7 +563,7 @@ Hartung_2025_aluminium_pbpk <- function() {
     kbra2blo <- 0   # brain modelled as a sink (Kbra = Inf)
     kkid2blo <- Qkid / Vkid / Klsk
     koth2blo <- Qrob / Vrob / Krob
-    kbon2blo <- beta * kCa_bon2blo
+    kbon2blo <- ratio_al_ca_bon2blo * kCa_bon2blo
     kgut2blo <- gut2blo
 
     # ======================================================================

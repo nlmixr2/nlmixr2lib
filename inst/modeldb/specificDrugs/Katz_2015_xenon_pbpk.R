@@ -36,7 +36,6 @@ Katz_2015_xenon_pbpk <- function() {
   paper_specific_parameters <- c(
     "ventilation_alveolar",
     "pct_dose",
-    "p_total",
     "rgas",
     "t_exp",
     "temp",
@@ -46,7 +45,8 @@ Katz_2015_xenon_pbpk <- function() {
     "vf_liver",
     "vf_muscle",
     "vf_poor_perf",
-    "vf_rich_perf"
+    "vf_rich_perf",
+    "tperiod_exposure"
   )
   units <- list(
     time = "min",
@@ -160,7 +160,7 @@ Katz_2015_xenon_pbpk <- function() {
     label("Inhaled gas volume percent during exposure (%)") # Table 2 '50 % xenon'; Results '50 % xenon for one hour'
     t_exp <- fixed(60)
     label("Exposure on-duration per cycle (min)") # Results 'exposure of 50 % xenon for one hour'
-    tau_exp <- fixed(1e9)
+    tperiod_exposure <- fixed(1e9)
     label("Exposure cycle length, default far beyond the single-exposure horizon (min)") # single 60-min exposure default; chronic once-daily is tau_exp = 1440 (Fig. 4b)
 
     # =====================================================================
@@ -242,7 +242,7 @@ Katz_2015_xenon_pbpk <- function() {
     # is a square wave driven by the exposure schedule: on for t_exp out of
     # every tau_exp minutes. (time %% tau_exp) < t_exp is 1 during exposure.
     # ==================================================================
-    pct_gas <- pct_dose * ((time %% tau_exp) < t_exp)
+    pct_gas <- pct_dose * ((time %% tperiod_exposure) < t_exp)
     cinhaled <- (p_total / (rgas * temp)) * (pct_gas / 100) # Eq. 2
 
     # Tissue volumes (L) and perfusions (L/min).

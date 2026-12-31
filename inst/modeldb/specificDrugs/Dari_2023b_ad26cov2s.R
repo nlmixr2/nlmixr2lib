@@ -28,7 +28,17 @@ Dari_2023b_ad26cov2s <- function() {
     "antibody",
     "antibody_periph"
   )
-  paper_specific_parameters <- c("k_ag", "ke_s", "lkab_s", "ke_gc", "ln_gc", "ligm_wtvna", "lkigm")
+  paper_specific_parameters <- c(
+    "k_ag",
+    "ke_s",
+    "lkab_s",
+    "ke_gc",
+    "ln_gc",
+    "ligm_wtvna",
+    "lkigm",
+    "lpow_wtvna",
+    "lratio_wtvna_antibody"
+  )
 
   compartmentData <- list(
     antigen = list(
@@ -167,9 +177,9 @@ Dari_2023b_ad26cov2s <- function() {
     label("Serum antibody elimination rate keAb (1/day)") # Table 1 'keAb' = 0.0556, fixed
 
     # Neutralizing-antibody link (Eq. 8-9)
-    lalpha_wtvna <- log(0.732)
+    lpow_wtvna <- log(0.732)
     label("Slope of log10 wtVNA titer on log10 neutralizing-equivalent binding antibody (unitless)") # Table 1 'alpha' = 0.732 (95% CI 0.691-0.773)
-    lbeta_wtvna <- log(3.85)
+    lratio_wtvna_antibody <- log(3.85)
     label("Constant ratio of neutralizing IgG to binding antibody; IC50 titer per EU/mL (unitless)") # Table 1 'beta' = 3.85 (95% CI 2.27-5.43)
     ligm_wtvna <- log(6.10)
     label("Baseline IgM contribution to the neutralizing-to-binding ratio; IC50 titer per EU/mL (unitless)") # Table 1 'IgM' = 6.10 (95% CI 2.98-9.22)
@@ -206,8 +216,8 @@ Dari_2023b_ad26cov2s <- function() {
     ke_l <- exp(lke_l)
     kab_s <- exp(lkab_s + etalkab_s) * (AGE / 55)^cov_age_kab_s
     kab_l <- exp(lkab_l + etalkab_l) * (AGE / 55)^cov_age_kab_l * (1 + cov_sexf_kab_l * SEXF)
-    alpha_wtvna <- exp(lalpha_wtvna)
-    beta_wtvna <- exp(lbeta_wtvna)
+    pow_wtvna <- exp(lpow_wtvna)
+    ratio_wtvna_antibody <- exp(lratio_wtvna_antibody)
     igm_wtvna <- exp(ligm_wtvna)
     kigm <- exp(lkigm)
 
@@ -234,7 +244,7 @@ Dari_2023b_ad26cov2s <- function() {
     # whose IgM part decays with time since the prime; Eq. 9 is the log10 slope
     # applied to that neutralizing-equivalent level (IC50 titer), i.e.
     # log10(wtvna) = alpha * log10(ratio * antibody).
-    wtvna <- ((beta_wtvna + igm_wtvna * exp(-kigm * t)) * antibody)^alpha_wtvna
+    wtvna <- ((ratio_wtvna_antibody + igm_wtvna * exp(-kigm * t)) * antibody)^pow_wtvna
 
     Cc ~ lnorm(expSd)
     wtvna ~ lnorm(expSd_wtvna)

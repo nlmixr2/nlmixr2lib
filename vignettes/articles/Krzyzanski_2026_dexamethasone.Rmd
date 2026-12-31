@@ -85,7 +85,7 @@ Per-parameter origins are also recorded as in-file comments next to each
 | `lvc` (V/F, L) | log(103) | log(79.6) | Table 3; THETA(2) |
 | `lka` (ka, 1/h) | log(2.92) | log(1.63) | Table 3; THETA(3) |
 | `ratio_cord_central` (FMR) | 0.329 | 0.329 | Table 3; THETA(4); Eq 25 |
-| `omega_cohort_lcl` (between-cohort SD of log CL/F) | -- | 0.30 | Table 3; THETA(5) = OM1 |
+| `sd_cohort_lcl` (between-cohort SD of log CL/F) | -- | 0.30 | Table 3; THETA(5) = OM1 |
 | `p_cohort1`, `p_cohort2` (cohort probabilities) | -- | fixed 0.2954089751509 / sqrt(pi), 1.181635900604 / sqrt(pi) | Appendix 1 `$MIX`; Table S1b |
 | `etalcl` | -- | fixed 0 | Appendix 1 `$OMEGA 0.0 FIX` |
 | `expSd` (maternal) | sqrt(0.145) | sqrt(0.0611) | Table 3, sigma_m^2; Eq 28 |
@@ -445,12 +445,12 @@ stopifnot(all(abs(nca_wide$PPORRES / nca_wide$ref - 1) < 0.03))
   values above, computed with the ODE solution, still match Table 3.
 * **Mixture encoding.** The 3-cohort model uses rxode2's native `mix()` with
   the fixed Gauss-Hermite weights as mixing probabilities and the
-  between-cohort SD `omega_cohort_lcl` as a fixed effect, exactly as in the
+  between-cohort SD `sd_cohort_lcl` as a fixed effect, exactly as in the
   `$MIX` control stream. A zero-variance `etalcl ~ fixed(0)` mirrors the
   stream's `$OMEGA 0.0 FIX` and is kept because `mix()` requires an eta; it
   makes rxode2 print a "simulation without 'omega'" message, which is
   harmless. The maintainers ratified the names `p_cohort1`, `p_cohort2` and
-  `omega_cohort_lcl` for this first library use of `mix()`.
+  `sd_cohort_lcl` for this first library use of `mix()`.
 * **1-cohort model has no eta.** The paper fixes the 1-cohort IIV at zero, so
   the model carries no random effect; simulations vary only through the
   residual error.

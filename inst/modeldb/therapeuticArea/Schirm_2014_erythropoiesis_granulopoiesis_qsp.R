@@ -263,11 +263,9 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "k_sc_F",
     "k_sc_P",
     "k_unspecific_F",
-    "omega_P_b",
-    "omega_P_nor",
+    "pow_peg_fil_ratio",
+    "f_weight_pegfilgrastim_ref",
     "s_ERY_nor",
-    "theta_E",
-    "theta_G",
     "w_BE",
     "w_CE",
     "w_E",
@@ -277,7 +275,10 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     "w_MEB",
     "w_PEB",
     "w_RET",
-    "w_S"
+    "w_S",
+    "f_commit_myeloid",
+    "f_commit_erythroid",
+    "cycle_duration_stem_cell"
   )
   units <- list(
     time = "h",
@@ -616,9 +617,9 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     # =========================================================================
     # Stem cell & general granulopoiesis parameters (Supplement Table A.3)
     # =========================================================================
-    alpha_G <- fixed(0.8)   ; label("Fraction of stem cells committing to myeloid lineage (fraction)")         # Supp Table A.3, p. 18 (set; [1])
-    alpha_E <- fixed(0.15)  ; label("Fraction of stem cells committing to erythroid lineage (fraction)")       # Supp Table A.3, p. 18 (set; [1])
-    tau_S   <- fixed(8)     ; label("Stem cell cycle duration; from Wichmann and Loeffler 1985 (h)")           # Supp Table A.3, p. 18 ([1], p. 70)
+    f_commit_myeloid <- fixed(0.8)   ; label("Fraction of stem cells committing to myeloid lineage (fraction)")         # Supp Table A.3, p. 18 (set; [1])
+    f_commit_erythroid <- fixed(0.15)  ; label("Fraction of stem cells committing to erythroid lineage (fraction)")       # Supp Table A.3, p. 18 (set; [1])
+    cycle_duration_stem_cell   <- fixed(8)     ; label("Stem cell cycle duration; from Wichmann and Loeffler 1985 (h)")           # Supp Table A.3, p. 18 ([1], p. 70)
     p_delta <- fixed(0.1)   ; label("Stem cell self-renewal half-range; from Wichmann and Loeffler 1985 (fraction)") # Supp Table A.3, p. 18 ([1], p. 70)
 
     a_S_min <- fixed(0.01)  ; label("Stem cell proliferative fraction under minimal stimulation (fraction)")   # Supp Table A.3, p. 18 ([1], p. 70)
@@ -629,8 +630,8 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     w_E     <- fixed(0.3)   ; label("Erythroid weight for proliferative fraction regulation (unitless)")       # Supp Table A.3, p. 18 ([1], p. 70)
     w_G     <- fixed(0.1)   ; label("Granulopoietic weight for proliferative fraction regulation (unitless)")  # Supp Table A.3, p. 18 ([1], p. 70)
     w_S     <- fixed(1)     ; label("Stem cell weight for proliferative fraction regulation (unitless)")       # Supp Table A.3, p. 18 ([1], p. 70)
-    theta_E <- fixed(-2)    ; label("Erythroid weight for stem cell self-renewal regulation (unitless)")       # Supp Table A.3, p. 18 ([1], p. 70)
-    theta_G <- fixed(-8)    ; label("Granulopoietic weight for stem cell self-renewal regulation (unitless)")  # Supp Table A.3, p. 18 ([1], p. 70)
+    gain_feedback_self_renewal_erythroid <- fixed(-2)    ; label("Erythroid weight for stem cell self-renewal regulation (unitless)")       # Supp Table A.3, p. 18 ([1], p. 70)
+    gain_feedback_self_renewal_granuloid <- fixed(-8)    ; label("Granulopoietic weight for stem cell self-renewal regulation (unitless)")  # Supp Table A.3, p. 18 ([1], p. 70)
 
     a_CG_min <- 0.1205      ; label("CG proliferative fraction under minimal stimulation (fraction)")          # Supp Table A.3, p. 18 (fitted)
     a_CG_nor <- 0.1252      ; label("CG proliferative fraction under normal stimulation (fraction)")           # Supp Table A.3, p. 18 (fitted)
@@ -718,8 +719,8 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     k_12_P      <- 0.0746  ; label("Pegfilgrastim central-to-peripheral rate constant (1/h)")                  # Supp Table A.4, p. 19 (fitted)
     k_21_P      <- 0.5475  ; label("Pegfilgrastim peripheral-to-central rate constant (1/h)")                  # Supp Table A.4, p. 19 (fitted)
 
-    omega_P_nor <- 0.4994  ; label("Pegfilgrastim weighting factor at 1 ug reference (fraction)")              # Supp Table A.4, p. 19 (fitted)
-    omega_P_b   <- 0.0680  ; label("Sensitivity parameter of Pegfilgrastim weighting factor (unitless)")       # Supp Table A.4, p. 19 (fitted)
+    f_weight_pegfilgrastim_ref <- 0.4994  ; label("Pegfilgrastim weighting factor at 1 ug reference (fraction)")              # Supp Table A.4, p. 19 (fitted)
+    pow_peg_fil_ratio   <- 0.0680  ; label("Sensitivity parameter of Pegfilgrastim weighting factor (unitless)")       # Supp Table A.4, p. 19 (fitted)
 
     A_CG_P_min  <- 4.210   ; label("CG amplification under minimal Pegfilgrastim stimulation (unitless)")      # Supp Table A.4, p. 19 (fitted; prose swapped in Table A.4, confirmed in Scholz 2012 p. 8)
     A_CG_P_nor  <- 356.7   ; label("CG amplification under normal Pegfilgrastim stimulation (unitless)")       # Supp Table A.4, p. 20 (fitted)
@@ -879,7 +880,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     # =========================================================================
     S_nor     <- 1
     p_nor     <- 0.5
-    S_out_nor <- 2 * (1 - p_nor) * S_nor * a_S_nor / tau_S
+    S_out_nor <- 2 * (1 - p_nor) * S_nor * a_S_nor / cycle_duration_stem_cell
 
     # Steady-state influx amplification splitting (Eq. A.1)
     A_BE_in_nor  <- (A_BE_nor - 1) / (log(A_BE_nor) / log(2))
@@ -889,8 +890,8 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     A_PGB_in_nor <- (A_PGB_F_nor - 1) / (log(A_PGB_F_nor) / log(2))
 
     # Erythropoiesis steady state (Supplement A.6)
-    BE_nor        <- alpha_E * S_out_nor * A_BE_in_nor * T_BE_nor / a_BE_nor
-    BE_out_nor    <- alpha_E * S_out_nor * A_BE_nor
+    BE_nor        <- f_commit_erythroid * S_out_nor * A_BE_in_nor * T_BE_nor / a_BE_nor
+    BE_out_nor    <- f_commit_erythroid * S_out_nor * A_BE_nor
     CE_nor        <- BE_out_nor * A_CE_in_nor * T_CE_nor
     CE_out_nor    <- BE_out_nor * A_CE_nor
     PEB_nor       <- CE_out_nor * A_PEB_in_nor * T_PEB_nor
@@ -905,8 +906,8 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     ERY_nor       <- 10 * ERY_age_i_nor + ERY_rnd_nor
 
     # Granulopoiesis steady state (Supplement A.7)
-    CG_nor        <- alpha_G * S_out_nor * A_CG_in_nor * T_CG_F_nor / a_CG_nor
-    CG_out_nor    <- alpha_G * S_out_nor * A_CG_F_nor
+    CG_nor        <- f_commit_myeloid * S_out_nor * A_CG_in_nor * T_CG_F_nor / a_CG_nor
+    CG_out_nor    <- f_commit_myeloid * S_out_nor * A_CG_F_nor
     PGB_nor       <- CG_out_nor * A_PGB_in_nor * T_PGB_F_nor
     PGB_out_nor   <- CG_out_nor * A_PGB_F_nor
     G4_i_nor      <- PGB_out_nor * T_G4_F_nor / 5
@@ -1038,7 +1039,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     # =========================================================================
     theta_S <- ifelse(CS_rel <= 1, 2 / (CS_rel^0.6), 2)
     p_self  <- p_delta * tanh(
-      -theta_S * (CS_rel - 1) - theta_E * (CE_rel - 1) - theta_G * (CG_rel - 1)
+      -theta_S * (CS_rel - 1) - gain_feedback_self_renewal_erythroid * (CE_rel - 1) - gain_feedback_self_renewal_granuloid * (CG_rel - 1)
     ) + 0.5
 
     x_bm <- w_E * log(CE_rel) + w_G * log(CG_rel) +
@@ -1062,8 +1063,8 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     ) * x_bm + 0.5 * log((a_CG_nor - a_CG_max) / (a_CG_min - a_CG_nor))
     a_CG <- a_CG_min + (a_CG_max - a_CG_min) / (1 + exp(min(max(2 * y_CG, -50), 50)))
 
-    d/dt(S) <- (2 * p_self - 1) * S * a_S / tau_S - kkill_stem_cell * Psi_bm * S
-    S_out   <- 2 * (1 - p_self) * S * a_S / tau_S
+    d/dt(S) <- (2 * p_self - 1) * S * a_S / cycle_duration_stem_cell - kkill_stem_cell * Psi_bm * S
+    S_out   <- 2 * (1 - p_self) * S * a_S / cycle_duration_stem_cell
 
     # =========================================================================
     # 6. Active cytokine signals & Pegfilgrastim/Filgrastim competition
@@ -1085,7 +1086,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     )
     omega_P <- ifelse(
       peg_on > 0.5,
-      1 - exp(-log(1 / (1 - omega_P_nor)) * (peg_fil_ratio^omega_P_b)),
+      1 - exp(-log(1 / (1 - f_weight_pegfilgrastim_ref)) * (peg_fil_ratio^pow_peg_fil_ratio)),
       0
     )
 
@@ -1113,7 +1114,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
     )
     A_BE_in  <- ifelse(abs(A_BE - 1) < 1e-6, log(2) * (1 + 0.5 * (A_BE - 1)), (A_BE - 1) / (log(max(A_BE, 1e-12)) / log(2)))
     A_BE_out <- A_BE / A_BE_in
-    d/dt(BE) <- alpha_E * S_out * A_BE_in - BE * a_BE / T_BE - k_BE * Psi_bm * BE
+    d/dt(BE) <- f_commit_erythroid * S_out * A_BE_in - BE * a_BE / T_BE - k_BE * Psi_bm * BE
     BE_out   <- BE * A_BE_out * a_BE / T_BE
 
     A_CE <- A_CE_max - (A_CE_max - A_CE_min) * exp(
@@ -1237,7 +1238,7 @@ Schirm_2014_erythropoiesis_granulopoiesis_qsp <- function() {
 
     A_CG_in  <- ifelse(abs(A_CG - 1) < 1e-6, log(2) * (1 + 0.5 * (A_CG - 1)), (A_CG - 1) / (log(max(A_CG, 1e-12)) / log(2)))
     A_CG_out <- A_CG / A_CG_in
-    d/dt(CG) <- alpha_G * S_out * A_CG_in - CG * a_CG / T_CG - k_CG * Psi_bm * CG
+    d/dt(CG) <- f_commit_myeloid * S_out * A_CG_in - CG * a_CG / T_CG - k_CG * Psi_bm * CG
     CG_out   <- CG * A_CG_out * a_CG / T_CG
 
     A_PGB_F <- A_PGB_F_max - (A_PGB_F_max - A_PGB_F_min) * exp(

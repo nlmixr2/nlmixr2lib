@@ -138,10 +138,10 @@ variability and every simulation below is deterministic.
 | Plasma PK (Eqs 1-3) | `central`, `peripheral1`; `lvmax`, `lkm`, `lq`, `lvc`, `lvp` | Methods 'PK model'; Table 1 'PK model' |
 | Interstitial 5-FU, uptake, efflux, anabolism (Eqs 4-6) | `isf`, `intracellular`, `anabolites`; `q_isf`, `vmax_influx`, `km_influx`, `vmax_efflux`, `km_efflux`, `kel_isf`, `vmax_anab`, `km_anab` | Eqs 4-6; Table 1 |
 | FU-RNA, FU-DNA with delayed excision (Eqs 7-8) | `fluorouracil_rna`, `fluorouracil_dna`; `k_anabolites_fluorouracil_rna`, `k_fluorouracil_rna_anabolites`, `coef_excision_lag_fluorouracil_rna`, `pow_excision_lag_fluorouracil_rna`, `vmax_dna_in`, `km_dna_in`, `vmax_dna_out`, `km_dna_out`, `coef_excision_lag_fluorouracil_dna`, `pow_excision_lag_fluorouracil_dna`, `td_rna`, `td_dna` | Eqs 7-8; Table 1 |
-| TS-FdUMP complex, total TS, TS-dUMP, dUMP (Eqs 9-15) | `ts_fdump`, `dump`; `kon_ts_fdump`, `koff_ts_fdump`, `kdeg_ts_fdump`, `kd_dump`, `g0_dump`, `kcat`, `kdeg_dump`, `alpha_ts`, `kd_ts`, `rbase_thymidylate_synthase_total` | Eqs 9-15; Table 1 |
+| TS-FdUMP complex, total TS, TS-dUMP, dUMP (Eqs 9-15) | `ts_fdump`, `dump`; `kon_ts_fdump`, `koff_ts_fdump`, `kdeg_ts_fdump`, `kd_dump`, `g0_dump`, `kcat`, `kdeg_dump`, `ratio_ts_stimulated_baseline`, `kd_ts`, `rbase_thymidylate_synthase_total` | Eqs 9-15; Table 1 |
 | dNTP-pool imbalance and salvage (Eqs 17-19) | `nucp`, `salvage`; `kprod_max_nucp` ... `kprod_max_salvage`, `kb_dntp`, `ka_dntp`, `hill_dntp` | Eqs 17-19; Table 1 |
 | DSB induction and drug-free baseline (Eqs 20-22) | `dsb`, `dsb_baseline`; `vmax_dntp`, `km_dntp`, `vmax_hr`, `km_hr`, `ki_hr`, `kin_dsb`, `hill_dsb`, `td_dsb` | Eqs 20-22; Table 1; `km_dntp` from the deposited MCMC chain |
-| TGI (Eqs 23-28) | `cycling_cells`, `damaged_cells1`, `tumor_vol`; `td_tv`, `ic50`, `emax_damage`, `ec50_damage`, `lambda_g`, `popmax`, `lambda_d`, `hill_tv` | Eqs 23-28; Table 4 (per model) |
+| TGI (Eqs 23-28) | `cycling_cells`, `damaged_cells1`, `tumor_vol`; `td_tv`, `ic50`, `emax_damage`, `ec50_damage`, `kgrow_tumor`, `popmax`, `kdeath_tumor`, `hill_tv` | Eqs 23-28; Table 4 (per model) |
 | Initial dUMP 3.878 and DSB 42.755 pmol/mg / thousand breaks | `dump(0)`, `dsb(0)`, `dsb_baseline(0)` | first (0 h) literature data points, as coded in the deposit |
 | Initial tumour volume | `TUM_VOL` covariate | deposited code (`CollectDataIntoNestedStructure.m`) |
 | Residual SDs (sqrt of the reported variances) | `addSd`, `addSd_<endpoint>` | Table 1 and Table 4; PK and FU-RNA variances from the deposited MCMC chains |
@@ -467,8 +467,8 @@ tgi_sim <- lapply(seq_len(nrow(models)), \(i) {
 control_closed <- function(time, n, tv0) {
   th <- ui[[as.character(n)]]$theta
   p0 <- tv0 / 1000
-  r <- th[["lambda_g"]] - th[["lambda_d"]]
-  k <- th[["popmax"]] * (1 - th[["lambda_d"]] / th[["lambda_g"]])
+  r <- th[["kgrow_tumor"]] - th[["kdeath_tumor"]]
+  k <- th[["popmax"]] * (1 - th[["kdeath_tumor"]] / th[["kgrow_tumor"]])
   k / (1 + (k / p0 - 1) * exp(-r * time)) / p0
 }
 tgi_ctl <- models |>
@@ -530,7 +530,7 @@ stopifnot(
 ## Drug-free arm identity
 
 With no dose the anabolites and the DSB excess stay at zero, so Eq 23
-reduces to `dP/dt = lambda_g P (1 - P/Pmax) - lambda_d P` with a closed-form
+reduces to `dP/dt = kgrow_tumor P (1 - P/Pmax) - kdeath_tumor P` with a closed-form
 logistic solution. Solving the model for an untreated TGI model 7 animal
 checks the TGI code path against it.
 

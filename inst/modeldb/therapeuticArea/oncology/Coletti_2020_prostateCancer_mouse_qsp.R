@@ -92,8 +92,6 @@ Coletti_2020_prostateCancer_mouse_qsp <- function() {
     "mC",
     "mD",
     "mR",
-    "mu1",
-    "mu2",
     "muC",
     "muD",
     "muI",
@@ -304,8 +302,8 @@ Coletti_2020_prostateCancer_mouse_qsp <- function() {
     # --- Tumor proliferation, death, and mutation ----------------------------
     rp1 <- 3.63e-2; label("Proliferation rate of ADPC cells (1/day)")                                 # Table S1, p. 11: 'rp1' = 3.63e-2 day^-1 (optimized +/-30% around Peng 2016)
     rp2 <- 1.70e-1; label("Proliferation rate of AIPC cells (1/day)")                                 # Table S1, p. 11: 'rp2' = 1.70e-1 day^-1 (optimized +/-30% around Peng 2016)
-    mu1 <- 1.01e-2; label("Death rate of ADPC cells under androgen deprivation (1/day)")              # Table S1, p. 12: 'mu1' = 1.01e-2 day^-1 (optimized +/-30% around Peng 2016)
-    mu2 <- 1.48e-1; label("Death rate of AIPC cells (1/day)")                                         # Table S1, p. 12: 'mu2' = 1.48e-1 day^-1 (optimized +/-30% around Peng 2016)
+    kdeath_tumor_androgen_dependent <- 1.01e-2; label("Death rate of ADPC cells under androgen deprivation (1/day)")              # Table S1, p. 12: 'mu1' = 1.01e-2 day^-1 (optimized +/-30% around Peng 2016)
+    kdeath_tumor_androgen_independent <- 1.48e-1; label("Death rate of AIPC cells (1/day)")                                         # Table S1, p. 12: 'mu2' = 1.48e-1 day^-1 (optimized +/-30% around Peng 2016)
     rM  <- 8.11e-1; label("Mutation rate of ADPC into AIPC under androgen deprivation (1/day)")       # Table S1, p. 11: 'rM' = 8.11e-1 day^-1 (optimized +/-30% around Peng 2016)
 
     # --- Tumor killing by CTLs and NK cells ----------------------------------
@@ -400,12 +398,12 @@ Coletti_2020_prostateCancer_mouse_qsp <- function() {
     tumorTot <- X1 + X2
 
     # ---- Prostate gland / tumor microenvironment compartment (Eqs. 1-9) -----
-    d/dt(X1) <- rp1 * A * X1 - mu1 * (1 - A) * X1 - rM * (1 - A) * X1 -
+    d/dt(X1) <- rp1 * A * X1 - kdeath_tumor_androgen_dependent * (1 - A) * X1 - rM * (1 - A) * X1 -
       ctlKill * X1 - nkKill * X1                                              # Eq. 1 (ADPC)
-    d/dt(X2) <- rp2 * X2 - mu2 * X2 + rM * (1 - A) * X1 -
+    d/dt(X2) <- rp2 * X2 - kdeath_tumor_androgen_independent * X2 + rM * (1 - A) * X1 -
       ctlKill * X2 - nkKill * X2                                              # Eq. 2 (AIPC)
     d/dt(Dm) <- aVD * V + aXD * (
-      mu1 * (1 - A) * X1 + mu2 * X2 + ctlKill * tumorTot + nkKill * tumorTot
+      kdeath_tumor_androgen_dependent * (1 - A) * X1 + kdeath_tumor_androgen_independent * X2 + ctlKill * tumorTot + nkKill * tumorTot
     ) - mD * Dm                                                               # Eq. 3 (mature DC; R2 in nkKill per ColettiPCa.m)
     d/dt(C2) <- aDC * Dm + aIC * C2 * I2 / (sI + I2) + pC * mC * C1 -
       kRC * R2 * C2 - kMC * M * C2 - muC * C2                                 # Eq. 4 (prostate CTL)

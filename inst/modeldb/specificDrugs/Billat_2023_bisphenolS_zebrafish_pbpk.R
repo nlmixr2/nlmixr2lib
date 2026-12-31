@@ -146,15 +146,15 @@ Billat_2023_bisphenolS_zebrafish_pbpk <- function() {
     k_yolk_decay <- fixed(0.000313 * 60); label("Yolk consumption rate constant at reference temperature (1/h)") # MCSim code, 0.000313 * 60 = 0.01878 /h
 
     # Organ growth initiation times at reference temperature 25 degC -- Table S2 & MCSim code
-    tau_liver <- fixed(16); label("Liver growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_liver = 16 h
-    tau_gut <- fixed(10); label("Gut growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_gut = 10 h
-    tau_bone <- fixed(48); label("Bone (skeleton) growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_skeleton = 48 h
-    tau_eye <- fixed(11); label("Eye growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_eyes = 11 h
-    tau_brain <- fixed(9); label("Brain growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_brain = 9 h
-    tau_heart <- fixed(30); label("Heart growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_heart = 30 h
-    tau_skin <- fixed(24); label("Skin growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_skin = 24 h
-    tau_muscle <- fixed(60); label("Muscle growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_muscle = 60 h
-    tau_other <- fixed(0); label("Other tissues growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_others = 0 h
+    tdelay_growth_liver <- fixed(16); label("Liver growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_liver = 16 h
+    tdelay_growth_gut <- fixed(10); label("Gut growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_gut = 10 h
+    tdelay_growth_bone <- fixed(48); label("Bone (skeleton) growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_skeleton = 48 h
+    tdelay_growth_eye <- fixed(11); label("Eye growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_eyes = 11 h
+    tdelay_growth_brain <- fixed(9); label("Brain growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_brain = 9 h
+    tdelay_growth_heart <- fixed(30); label("Heart growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_heart = 30 h
+    tdelay_growth_skin <- fixed(24); label("Skin growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_skin = 24 h
+    tdelay_growth_muscle <- fixed(60); label("Muscle growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_muscle = 60 h
+    tdelay_growth_other <- fixed(0); label("Other tissues growth initiation time at 25 degC (h)") # Table S2 & MCSim code, tau_others = 0 h
 
     # Organ exponential growth rates at reference temperature 25 degC -- MCSim code (Simeon et al. 2020)
     k_growth_liver <- fixed(60 * 5.29509e-6); label("Liver growth rate constant at 25 degC (1/h)") # MCSim code, 60 * 5.29509e-6 /h
@@ -200,15 +200,15 @@ Billat_2023_bisphenolS_zebrafish_pbpk <- function() {
     a_fc <- exp((temp_arrhenius / temp_ref) - (temp_arrhenius / temp_k))
     k_d_yolk_t <- k_yolk_decay * a_fc
 
-    tau_liver_t <- tau_liver / a_fc
-    tau_gut_t <- tau_gut / a_fc
-    tau_bone_t <- tau_bone / a_fc
-    tau_eye_t <- tau_eye / a_fc
-    tau_brain_t <- tau_brain / a_fc
-    tau_heart_t <- tau_heart / a_fc
-    tau_skin_t <- tau_skin / a_fc
-    tau_muscle_t <- tau_muscle / a_fc
-    tau_other_t <- tau_other / a_fc
+    tau_liver_t <- tdelay_growth_liver / a_fc
+    tau_gut_t <- tdelay_growth_gut / a_fc
+    tau_bone_t <- tdelay_growth_bone / a_fc
+    tau_eye_t <- tdelay_growth_eye / a_fc
+    tau_brain_t <- tdelay_growth_brain / a_fc
+    tau_heart_t <- tdelay_growth_heart / a_fc
+    tau_skin_t <- tdelay_growth_skin / a_fc
+    tau_muscle_t <- tdelay_growth_muscle / a_fc
+    tau_other_t <- tdelay_growth_other / a_fc
 
     # 3. Time-varying organ and yolk volumes in uL = mm^3 (Eq. 3 & MCSim code)
     if (t < tau_liver_t + t_fec) {

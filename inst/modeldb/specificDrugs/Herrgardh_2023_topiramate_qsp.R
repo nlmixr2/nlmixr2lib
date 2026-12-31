@@ -508,8 +508,8 @@ Herrgardh_2023_topiramate_qsp <- function() {
     kdelay_insulin_action <- fixed(0.0079); label("Delay rate between insulin signal and insulin action (1/min)") # Table S3 Topiramate column (Herrgardh 2021) ki 0.0079
     p_2u <- fixed(0.0331); label("Rate of insulin action on adipose tissue (1/min)") # Table S3 Topiramate column (Herrgardh 2021) p2U 0.0331
     k_sec <- fixed(2.3); label("Pancreatic responsivity to the rate of glucose change (pmol*dL/kg/mg)") # Table S3 Topiramate column (Herrgardh 2021) K 2.3
-    alpha_sec <- fixed(0.05); label("Delay between glucose signal and insulin secretion (1/min)") # Table S3 Topiramate column (Herrgardh 2021) alpha 0.05
-    beta_sec <- fixed(0.11); label("Pancreatic responsivity to glucose (pmol*dL/kg/min/mg)") # Table S3 Topiramate column (Herrgardh 2021) beta 0.11
+    kout_provision <- fixed(0.05); label("Delay between glucose signal and insulin secretion (1/min)") # Table S3 Topiramate column (Herrgardh 2021) alpha 0.05
+    responsivity_static_glucose <- fixed(0.11); label("Pancreatic responsivity to glucose (pmol*dL/kg/min/mg)") # Table S3 Topiramate column (Herrgardh 2021) beta 0.11
     k_portal_liver <- fixed(0.5); label("Transfer rate between portal vein and liver (1/min)") # Table S3 Topiramate column (Herrgardh 2021) gamma 0.5
     k_renal_extraction <- fixed(0.0005); label("Renal glucose extraction rate (1/min)") # Table S3 Topiramate column (Herrgardh 2021) ke10 0.0005
     threshold_renal_extraction <- fixed(339); label("Renal glucose extraction threshold (mg/kg)") # Table S3 Topiramate column (Herrgardh 2021) ke2 339
@@ -695,7 +695,7 @@ Herrgardh_2023_topiramate_qsp <- function() {
     d/dt(i_1) <- -kdelay_insulin_action * (i_1 - insulin) * tconv
     d/dt(i_d) <- -kdelay_insulin_action * (i_d - i_1) * tconv
     d/dt(ipo) <- (-k_portal_liver * ipo + s_po) * f_ir_ins * tconv
-    d/dt(ysec) <- -alpha_sec * (ysec - beta_sec * (glucose_mgdl - g_b)) * tconv
+    d/dt(ysec) <- -kout_provision * (ysec - responsivity_static_glucose * (glucose_mgdl - g_b)) * tconv
     # Adipose insulin moves only while solid meal glucose is in the stomach
     # (multimodel.txt factor Q_sto1/(Q_sto1 + 0.01)).
     d/dt(ins_f) <- (-p_2u * ins_f + p_2u * (insulin - i_b)) * tconv * (qsto1 / (qsto1 + 0.01))

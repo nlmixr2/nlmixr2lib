@@ -134,8 +134,6 @@ Bjornsson_2011_naproxcinod <- function() {
     )
   )
 
-  paper_specific_parameters <- c("llambda_haz")
-
   ini({
     # ============================================================
     # Pharmacokinetic model (Bjornsson 2011 Table 2 final estimates).
@@ -295,11 +293,11 @@ Bjornsson_2011_naproxcinod <- function() {
     # for t >= 1.5 h; h(t) = 0 for t < 1.5 h (paper Methods 'Model for
     # request of rescue medication').
     # ============================================================
-    llambda_haz <- log(0.00999)
+    llam_haz <- log(0.00999)
     label("Weibull scale parameter lambda for the rescue-medication hazard (1/h)")
     # Table 3 lambda = 0.00999 (RSE 15.6%).
 
-    lalpha_haz <- log(0.729)
+    lalfa_haz <- log(0.729)
     label("Weibull shape parameter alpha for the rescue-medication hazard (unitless)")
     # Table 3 alpha = 0.729 (RSE 9.9%). alpha < 1 implies the hazard at
     # a given PI level decreases with time (paper Discussion).
@@ -410,11 +408,11 @@ Bjornsson_2011_naproxcinod <- function() {
     # ------------------------------------------------------------
     t_haz <- ifelse(t < 1.5, 0, t - 1.5)
 
-    lambda_haz <- exp(llambda_haz)
-    alpha_haz  <- exp(lalpha_haz)
+    lam_haz <- exp(llam_haz)
+    alfa_haz  <- exp(lalfa_haz)
     del        <- 1e-6
-    h0 <- lambda_haz * alpha_haz *
-            (lambda_haz * (t_haz + del))^(alpha_haz - 1)
+    h0 <- lam_haz * alfa_haz *
+            (lam_haz * (t_haz + del))^(alfa_haz - 1)
 
     slope_pi <- cov_pi_haz + cov_pibase_haz * (pibase_i - pibase_median)
 

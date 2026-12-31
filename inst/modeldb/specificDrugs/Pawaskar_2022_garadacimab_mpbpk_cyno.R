@@ -19,7 +19,7 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
   # `depot` / `central`.
   dosing <- c("plasma", "depot")
 
-  paper_specific_parameters <- c("alpha_kal", "aptt_int", "aptt_slope", "q_lymph_total", "vlymph")
+  paper_specific_parameters <- c("pow_kal_frac", "aptt_int", "aptt_slope", "vlymph")
 
   compartmentData <- list(
     plasma = list(
@@ -69,8 +69,8 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
     # ---- Step I: garadacimab PK (Table 1) ----
     lfdepot     <- log(0.529);   label("SC bioavailability (fraction)")                         # Table 1 Step I: F = 0.529 (RSE 17%); control stream BIO = 0.529
     lka         <- log(0.0227);  label("First-order SC absorption rate constant (1/h)")         # Table 1 Step I: ka = 0.0227 1/h (RSE 23%); control stream KABS = 0.0227
-    sigma_tight <- fixed(0.98);  label("Vascular reflection coefficient, tight tissues (unitless)") # Table 1 Step I: sigma1 = 0.98 (Fixed)
-    sigma_leaky <- 0.426;        label("Vascular reflection coefficient, leaky tissues (unitless)") # Table 1 Step I: sigma2 = 0.426 (RSE 14%)
+    reflection_vascular_tight <- fixed(0.98);  label("Vascular reflection coefficient, tight tissues (unitless)") # Table 1 Step I: sigma1 = 0.98 (Fixed)
+    reflection_vascular_leaky <- 0.426;        label("Vascular reflection coefficient, leaky tissues (unitless)") # Table 1 Step I: sigma2 = 0.426 (RSE 14%)
     lcl         <- log(0.215);   label("Linear plasma clearance of free garadacimab (mL/h/kg)") # Table 1 Step I: CLp = 0.215 mL/h/kg (RSE 14%)
 
     # ---- Step II: FXII(a) turnover, binding and kallikrein-activity assay (Table 1) ----
@@ -79,7 +79,7 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
     kint    <- 0.004;            label("Elimination rate constant of the garadacimab-FXII(a) complex (1/h)") # Table 1 Step II: kint = 0.004 1/h (RSE 17%)
     kon     <- fixed(140.4);     label("Second-order binding association rate constant (mL/nmol/h)") # Supplementary control stream $DES: KON = 140.4 (not tabulated in the article)
     koff    <- fixed(20.88);     label("Binding dissociation rate constant (1/h)")               # Supplementary control stream $DES: KOFF = 20.88 (not tabulated in the article)
-    alpha_kal <- 1.59;           label("Exponent of the FXIIa-mediated kallikrein activity assay on the free-FXII(a) fraction (unitless)") # Table 1 Step II: alpha = 1.59 (RSE 11%); control stream GAMMA
+    pow_kal_frac <- 1.59;           label("Exponent of the FXIIa-mediated kallikrein activity assay on the free-FXII(a) fraction (unitless)") # Table 1 Step II: alpha = 1.59 (RSE 11%); control stream GAMMA
 
     # ---- Step III: aPTT vs FXIIa-mediated kallikrein activity (Table 1, Eq 15) ----
     aptt_slope <- -0.259;        label("Power (log-log slope) of aPTT on fractional kallikrein activity (unitless)") # Table 1 Step III: AAT = -0.259 (RSE 8%)
@@ -91,7 +91,7 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
     v_plasma <- fixed(44.9);      label("Plasma volume (mL/kg)")                                   # Table 1: VP = 44.9 mL/kg
     vlymph  <- fixed(89.7);      label("Lymph volume, set equal to blood volume (mL/kg)")         # Table 1: VL = 89.7 mL/kg
     q_lymph_total    <- fixed(3.51);      label("Total lymph flow rate (mL/h/kg)")                         # Table 1: L = 3.51 mL/h/kg
-    sigma_l  <- fixed(0.2);       label("Lymphatic capillary reflection coefficient (unitless)")   # Methods Step I: sigmaL assumed 0.2; control stream SIGMAL = 0.2
+    reflection_lymph  <- fixed(0.2);       label("Lymphatic capillary reflection coefficient (unitless)")   # Methods Step I: sigmaL assumed 0.2; control stream SIGMAL = 0.2
   })
 
   model({
@@ -123,15 +123,15 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
     # plasma and is eliminated at kint (control stream DADT(1)-DADT(5)).
     d/dt(depot) <- -ka * depot
     d/dt(plasma) <- ka * depot -
-      Cc_unbound * (cl + l1 * (1 - sigma_tight) + l2 * (1 - sigma_leaky)) +
+      Cc_unbound * (cl + l1 * (1 - reflection_vascular_tight) + l2 * (1 - reflection_vascular_leaky)) +
       lymph * q_lymph_total / vlymph -
       kint * complex_conc * v_plasma
-    d/dt(tight) <- Cc_unbound * l1 * (1 - sigma_tight) -
-      tight / vtight * l1 * (1 - sigma_l)
-    d/dt(leaky) <- Cc_unbound * l2 * (1 - sigma_leaky) -
-      leaky / vleaky * l2 * (1 - sigma_l)
-    d/dt(lymph) <- tight / vtight * l1 * (1 - sigma_l) +
-      leaky / vleaky * l2 * (1 - sigma_l) -
+    d/dt(tight) <- Cc_unbound * l1 * (1 - reflection_vascular_tight) -
+      tight / vtight * l1 * (1 - reflection_lymph)
+    d/dt(leaky) <- Cc_unbound * l2 * (1 - reflection_vascular_leaky) -
+      leaky / vleaky * l2 * (1 - reflection_lymph)
+    d/dt(lymph) <- tight / vtight * l1 * (1 - reflection_lymph) +
+      leaky / vleaky * l2 * (1 - reflection_lymph) -
       lymph * q_lymph_total / vlymph
     d/dt(target_total) <- ksyn - kdeg * (target_total - complex_conc) -
       kint * complex_conc
@@ -141,7 +141,7 @@ Pawaskar_2022_garadacimab_mpbpk_cyno <- function() {
     # Outputs: total plasma garadacimab (nmol/mL), FXIIa-mediated kallikrein
     # activity (% of baseline, Eq 13) and aPTT (s, Eq 15).
     Cc <- Cc_total
-    kal_frac <- (target_unbound / rbase)^alpha_kal
+    kal_frac <- (target_unbound / rbase)^pow_kal_frac
     kallikrein_pct <- 100 * kal_frac
     aPTT <- aptt_int * kal_frac^aptt_slope
   })

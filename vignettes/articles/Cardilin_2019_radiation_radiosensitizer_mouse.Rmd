@@ -75,14 +75,14 @@ The same information is available programmatically via
 | `lkdeath` (kill rate kk) | 0.26 1/day | Table 1 |
 | `lrbase_cycling_cells` (V1(0) = V0) | 27.0 mm^3 | Table 1 |
 | `lslope_inhibition_rad` (gamma) | 4.0 kGy^-1 = 0.0040 1/Gy | Table 1 |
-| `lalpha` (LQ alpha) | 54.0 kGy^-1 = 0.054 1/Gy | Table 1 |
+| `lradiosensitivity_linear` (LQ alpha) | 54.0 kGy^-1 = 0.054 1/Gy | Table 1 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, "Computational methods" |
 | `lbRad` (enhancement of LQ kill; Eq. 3 symbol a) | 0.15 mL/ug | Table 1 row "b" (letters swapped; see Assumptions) |
 | `lb_rad_total` (enhancement of IR_Tot; Eq. 7 symbol b) | 0.42 mL/ug | Table 1 row "a"; Figs. 5 and 6 |
 | `lkel` (radiosensitizer elimination, fixed) | ln(2)/3 h^-1 = 5.55 1/day | Results, "Exposure to radiosensitizer" (half-life 3 h) |
 | `lvf` (radiosensitizer V/F, fixed) | 11.95 L/kg | Fig. 3 peaks 2.09 / 8.39 ug/mL (digitized); text: 2 and 8 ug/mL |
 | `radDose` (per fraction) | 2 Gy | Methods |
-| `etalrbase_cycling_cells`, `etalslope_inhibition_rad`, `etalalpha` | BSV 50%, 46%, 42% | Table 1 |
+| `etalrbase_cycling_cells`, `etalslope_inhibition_rad`, `etalradiosensitivity_linear` | BSV 50%, 46%, 42% | Table 1 |
 | `propSd`, `addSd` | 24%, 6.9 mm^3 | Table 1 (sigma a, sigma b) |
 | PK `dC/dt = -ke C`, `C(0) = D F / V` | n/a | Eq. 1 |
 | V1 growth and LQ transfer | n/a | Eqs. 2-3 |
@@ -123,8 +123,8 @@ solve_typ <- function(events, ...) {
 kgrow <- 0.40
 kdeath <- 0.26
 gam <- 0.0040
-alpha <- 0.054
-beta <- alpha / 10
+radiosensitivity_linear <- 0.054
+beta <- radiosensitivity_linear / 10
 bRad <- 0.15
 bRad_total <- 0.42
 vf <- 11.95
@@ -386,7 +386,7 @@ kill_one <- function(rs_dose) {
   s <- as.data.frame(rxode2::rxSolve(mod_typ, ev, addDosing = FALSE, atol = 1e-10, rtol = 1e-10))
   100 * (1 - s$cycling_cells[2] / s$cycling_cells[1])
 }
-f_closed <- function(C) 100 * (1 - exp(-(1 + bRad * C) * (alpha * 2 + beta * 4)))
+f_closed <- function(C) 100 * (1 - exp(-(1 + bRad * C) * (radiosensitivity_linear * 2 + beta * 4)))
 kill_tab <- tibble::tibble(
   scenario = c("2 Gy alone", "2 Gy + 25 mg/kg", "2 Gy + 100 mg/kg"),
   dose = c(0, 25, 100)
@@ -416,7 +416,7 @@ alpha of 0.082 1/Gy that does not match Table 1 (see Assumptions).
 # Visual predictive check (Figure 9)
 
 For each arm, 100 virtual mice were simulated with between-subject variability
-on `V0`, `gamma` and `alpha`. The plot shows the 10th, 50th and 90th
+on `V0`, `gamma` and `radiosensitivity_linear`. The plot shows the 10th, 50th and 90th
 percentiles of tumor volume (individual predictions, no residual error).
 
 ```{r vpc}
@@ -441,7 +441,7 @@ vpc_sum <- vpc |>
     p90 = quantile(tumor_vol, 0.9), .groups = "drop"
   )
 ggplot(vpc_sum, aes(time)) +
-  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.3) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", radiosensitivity_linear = 0.3) +
   geom_line(aes(y = p50), colour = "steelblue4", linewidth = 0.8) +
   facet_wrap(~label, scales = "free_y") +
   coord_cartesian(ylim = c(0, NA)) +
@@ -509,7 +509,7 @@ half to two-thirds are eradicated at 25 mg/kg, and nearly all at 100 mg/kg.
   the reported 25% kill per fraction at 100 mg/kg. The same Table 1 letter
   swap occurs in the authors' 2018 paper.
 - **Eqs. 9-13 typography.** Eq. 9 prints `exp(-alpha IR_Tot)` and Eq. 13
-  prints `alpha`. By Eq. 4 the long-term inhibition uses `gamma`, and only
+  prints `radiosensitivity_linear`. By Eq. 4 the long-term inhibition uses `gamma`, and only
   `gamma` reproduces the 107.7 Gy radiation-alone TSE (110 Gy in the abstract
   and Discussion). Eq. 11 also has a misplaced fraction bar.
 - **Results-section prose disagrees with Table 1.** The Results text quotes

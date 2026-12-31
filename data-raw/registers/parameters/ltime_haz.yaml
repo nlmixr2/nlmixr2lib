@@ -34,5 +34,29 @@ former_names:
   now: ltime_haz
   models: 2
   step: one-meaning
+- name: beta0_cens
+  now: ltime_haz_cens
+  models: 1
+  step: greek-letters
+- name: beta0_os
+  now: ltime_haz_os
+  models: 1
+  step: greek-letters
+- name: lalpha_compev1
+  now: ltime_haz_compev1
+  models: 1
+  step: greek-letters
+- name: lalpha_relapse
+  now: ltime_haz_relapse
+  models: 1
+  step: greek-letters
+- name: llambda
+  now: ltime_haz
+  models: 1
+  step: greek-letters
+- name: llambda_pfs
+  now: ltime_haz_pfs
+  models: 2
+  step: greek-letters
 gloss: canonical log-transformed Weibull characteristic time of a time-to-event hazard
 section: Paper-named mechanistic parameters

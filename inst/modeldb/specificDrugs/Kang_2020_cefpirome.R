@@ -57,8 +57,6 @@ Kang_2020_cefpirome <- function() {
     notes = "Prospective cohort study (STROBE-conformant). 152 plasma samples (no BLQ) drawn at predose and 0.5-1, 2-3, 4-6, 8-10, and 12 h after cefpirome administration during ECMO (ECMO-ON, 14 patients sampled) and after ECMO weaning (ECMO-OFF, 8 patients sampled). LC-MS/MS quantification (validated 1.0-64.0 mg/L; LLOQ 1.0 mg/L). NONMEM 7.4.1 (FOCE-I) with Pirana 2.9.7 and Xpose4 v4.6.1 in R 3.5.3. Model validation by sampling-importance-resampling (SIR; 5000/1000, 5 iterations) and prediction-corrected VPC (n = 5000)."
   )
 
-  paper_specific_parameters <- c("theta_screatcl", "theta_ecmocl", "theta_ecmovc")
-
   ini({
     # Structural parameters. The 'typical-subject' anchor in Kang 2020 is the
     # ECMO-OFF arm with SCr = 0; physiological reference is the ECMO-OFF arm
@@ -75,9 +73,9 @@ Kang_2020_cefpirome <- function() {
     #   V1  = exp(lvc + etalvc) * theta_ecmovc^ECMO_STATUS
     # The exponents are themselves estimated parameters (not fixed), so they are
     # encoded as bare `ini()` entries and read from Table 2.
-    theta_screatcl <- 0.487; label("Multiplicative factor for (CREAT / 1.6 mg/dL) exponent on CL (unitless)")     # Kang 2020 Table 2: theta_SCr/1.6 on CL = 0.487
-    theta_ecmocl   <- 1.41;  label("Multiplicative factor for ECMO_STATUS exponent on CL (unitless)")             # Kang 2020 Table 2: theta_ECMO on CL  = 1.41
-    theta_ecmovc   <- 4.22;  label("Multiplicative factor for ECMO_STATUS exponent on V1 (unitless)")             # Kang 2020 Table 2: theta_ECMO on V1  = 4.22
+    cov_creat_cl <- 0.487; label("Multiplicative factor for (CREAT / 1.6 mg/dL) exponent on CL (unitless)")     # Kang 2020 Table 2: theta_SCr/1.6 on CL = 0.487
+    cov_ecmo_status_cl   <- 1.41;  label("Multiplicative factor for ECMO_STATUS exponent on CL (unitless)")             # Kang 2020 Table 2: theta_ECMO on CL  = 1.41
+    cov_ecmo_status_vc   <- 4.22;  label("Multiplicative factor for ECMO_STATUS exponent on V1 (unitless)")             # Kang 2020 Table 2: theta_ECMO on V1  = 4.22
 
     # Inter-individual variability (Kang 2020 Table 2 final-model %CV);
     # omega^2 = log(CV^2 + 1) for log-normal etas (exponential variance model
@@ -94,8 +92,8 @@ Kang_2020_cefpirome <- function() {
   })
   model({
     # Individual PK parameters.
-    cl <- exp(lcl + etalcl) * theta_screatcl^(CREAT / 1.6) * theta_ecmocl^ECMO_STATUS
-    vc <- exp(lvc + etalvc) * theta_ecmovc^ECMO_STATUS
+    cl <- exp(lcl + etalcl) * cov_creat_cl^(CREAT / 1.6) * cov_ecmo_status_cl^ECMO_STATUS
+    vc <- exp(lvc + etalvc) * cov_ecmo_status_vc^ECMO_STATUS
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
 

@@ -123,7 +123,7 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     ltumor_exp_growth <- log(0.0063); label("Exponential tumor growth rate lambda0 (1/h)") # Table 1: lambda0 = 0.0063 (RSE 8.56)
     ltumor_lin_growth <- log(5.93); label("Linear tumor growth rate lambda1 (mm^3/h)") # Table 1: lambda1 = 5.93 (RSE 11.8)
     ldrug_slope <- log(0.000024); label("Linear tumor kill rate constant k (mL/ng/h)") # Table 1: k = 0.000024 (RSE 13.4)
-    psi <- fixed(20); label("Exponent of the exponential-to-linear growth switch psi (unitless)") # Eq. 1 and Fig. 1: exponent 20 and 1/20 are constants
+    pow_growth_switch <- fixed(20); label("Exponent of the exponential-to-linear growth switch psi (unitless)") # Eq. 1 and Fig. 1: exponent 20 and 1/20 are constants
 
     # ------------------------------------------------------------
     # Log-logistic TTE model -- Table 2 and Eq. 2-3
@@ -174,7 +174,7 @@ Niloy_2026b_MTMSATrp_mouse <- function() {
     tumorLinGrowth <- exp(ltumor_lin_growth + etaltumor_lin_growth)
     drugSlope <- exp(ldrug_slope + etaldrug_slope)
 
-    growth <- tumorExpGrowth * tumor_size / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_size)^psi)^(1 / psi)
+    growth <- tumorExpGrowth * tumor_size / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_size)^pow_growth_switch)^(1 / pow_growth_switch)
     d/dt(tumor_size) <- growth - drugSlope * Cc * tumor_size
     tumor_size(0) <- TUM_VOL
 

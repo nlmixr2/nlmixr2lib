@@ -118,7 +118,7 @@ Canini_2017_lonafarnib <- function() {
     label("Pretreatment HDV viral load V0 on the log10 scale (log10 IU/mL)") # Table 1: V0 = 7.88 log10 IU/mL (rse 2%), IIV 5.7%
     lkel_virus <- log(0.37)
     label("Free-virus clearance rate constant c; converted to 1/h in model() (1/day)") # Table 1: c = 0.37 /day (rse 10%), IIV 21%
-    ldelta <- fixed(log(0.01))
+    lkdeath_infected <- fixed(log(0.01))
     label("Loss rate constant of productively infected cells delta; converted to 1/h in model() (1/day)") # Table 1: delta = 0.01 /day (FIXED, footnote: as in Koh 2015)
 
     etalrbase_log10_viral_load ~ log(1 + 0.057^2) # Table 1: V0 IIV 5.7% -> log(1 + 0.057^2) = 0.003244
@@ -147,7 +147,7 @@ Canini_2017_lonafarnib <- function() {
     rbase_log10_viral_load <- exp(lrbase_log10_viral_load + etalrbase_log10_viral_load)
     v0 <- 10^rbase_log10_viral_load
     c_h <- exp(lkel_virus + etalkel_virus) / 24
-    delta_h <- exp(ldelta) / 24
+    delta_h <- exp(lkdeath_infected) / 24
 
     # One-compartment PK with lagged first-order absorption
     d/dt(depot) <- -ka * depot

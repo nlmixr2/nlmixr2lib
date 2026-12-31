@@ -1,5 +1,4 @@
 names:
-- phi_m1p1_tcr
 - r_pdl1_ifng
 - r_pdl2apc
 - r_pdl2c1
@@ -22,7 +21,6 @@ names:
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
-  phi_m1p1_tcr: conversion rate of maximally modified MHC-peptide-TCR complex to non-signalling.
   r_pdl1_ifng: fold increase in PD-L1 expression induced by IFN-gamma.
   r_pdl2apc: PD-L2 to PD-L1 ratio on APCs.
   r_pdl2c1: PD-L2 to PD-L1 molecule ratio on C1 cancer cells.

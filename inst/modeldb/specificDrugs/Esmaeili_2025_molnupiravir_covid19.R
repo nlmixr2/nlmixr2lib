@@ -199,13 +199,13 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     log10phi <- -4.99541
     label("log10 rate of susceptible-to-refractory conversion phi (log10 mL/cell/day)") # Table S4: log10phi = -4.9954
 
-    ldelta <- log(1.64431)
+    lkdeath_infected <- log(1.64431)
     label("Productively infected cell loss rate delta (1/day)") # Table S4: delta = 1.6443 /day (log-normal)
 
     lm_adapt <- log(19.0863)
     label("Added infected-cell clearance from acquired immunity m (1/day)") # Table S4: m = 19.086 /day (log-normal)
 
-    ltau_adapt <- log(8.33893)
+    ltdelay_adapt <- log(8.33893)
     label("Onset of acquired immunity relative to symptom onset tau (day)") # Table S4: tau = 8.3389 days (log-normal)
 
     logitt_symptom_onset <- -3.10604
@@ -263,7 +263,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     # Correlated block {log10pi, log10phi, delta}: variances from omegas
     # (0.33289, 1.16449, 0.51954) and off-diagonals from the Table S4
     # correlations corr_pi_phi 0.2492, corr_pi_delta 0.4448, corr_phi_delta -0.0287.
-    etalog10pi + etalog10phi + etaldelta ~ c(
+    etalog10pi + etalog10phi + etalkdeath_infected ~ c(
       0.110813,
       0.0965869, 1.35603,
       0.0769197, -0.0173451, 0.269925
@@ -271,7 +271,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
 
     # Correlated pair {tau, log10rho}: variances from omegas (0.41274, 0.78882)
     # and off-diagonal from corr_tau_rho -0.4309.
-    etaltau_adapt + etalog10rho ~ c(
+    etaltdelay_adapt + etalog10rho ~ c(
       0.170355,
       -0.140297, 0.622232
     )
@@ -291,9 +291,9 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     pit <- 10^(log10pi + etalog10pi)
     rho <- 10^(log10rho + etalog10rho)
     phi <- 10^(log10phi + etalog10phi)
-    delta <- exp(ldelta + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     m_adapt <- exp(lm_adapt + etalm_adapt)
-    tau_adapt <- exp(ltau_adapt + etaltau_adapt)
+    tdelay_adapt <- exp(ltdelay_adapt + etaltdelay_adapt)
     # tzero logit-normal, bounded to (0.75, 20) days (deposit sampling bounds)
     t_symptom_onset <- 0.75 + (20 - 0.75) * expit(logitt_symptom_onset + etalogitt_symptom_onset)
     paf <- 10^(log10paf + etalog10paf)
@@ -320,7 +320,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
 
     # Acquired immunity activates tau days after symptom onset (symptom onset
     # is tzero days after infection, which is model time t = 0)
-    m_ai <- m_adapt * (t > (t_symptom_onset + tau_adapt))
+    m_ai <- m_adapt * (t > (t_symptom_onset + tdelay_adapt))
 
     # Virion production is switched off once fewer than one productively
     # infected cell remains (deposit I >= 1 guard; load-bearing - prevents
@@ -336,7 +336,7 @@ Esmaeili_2025_molnupiravir_covid19 <- function() {
     d/dt(target) <- -beta * target * virus - phi * infected * target + rho * refractory
     d/dt(refractory) <- phi * infected * target - rho * refractory
     d/dt(eclipse) <- beta * target * virus - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected - m_ai * infected
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected - m_ai * infected
     d/dt(virus) <- prodon * (1 - eps) * pit * infected - kel_virus * virus
     d/dt(virus_mut) <- prodon * eps * pit * infected - kel_virus * virus_mut
 

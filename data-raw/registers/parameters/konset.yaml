@@ -38,5 +38,13 @@ former_names:
   now: lkonset_placebo_hba1c
   models: 1
   step: one-meaning
+- name: lbeta
+  now: lkonset_kill
+  models: 2
+  step: greek-letters
+- name: lbeta_resis
+  now: lkonset_resis
+  models: 1
+  step: greek-letters
 gloss: canonical log-transformed first-order pharmacodynamic effect onset rate constant
 section: Paper-named mechanistic parameters

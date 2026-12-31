@@ -64,7 +64,7 @@ taken each day with probability alpha (0 to 1).
 | `s_t`, `s_m` | Table 2 | 1e4, 150 cells/mL/day |
 | `k_infection_tcell`, `k_infection_macrophage` | Table 2 | 4.5714e-8, 4.3333e-11 mL/virion/day |
 | `p_t`, `p_m` | Table 2 | 38, 35 virions/cell/day |
-| `delta_t`, `delta_t_inf`, `delta_m`, `delta_m_inf`, `delta_v` | Table 2 | 0.01, 0.4, 0.001, 0.001, 2.4 /day |
+| `kdeath_tcell`, `kdeath_infected_tcell`, `kdeath_macrophage`, `kdeath_infected_macrophage`, `kel_virus` | Table 2 | 0.01, 0.4, 0.001, 0.001, 2.4 /day |
 | `kprol_t_cell`, `kprol_macrophage`, `c_t`, `ec50_proliferation_macrophage` | Table 2 | 0.01, 0.003 /day; 3e5, 2.2e5 virions/mL |
 | `fitcost` | Eq. 1 (wild type); Methods, fitness-cost paragraph | 0 (wild type); 0.3015 for every mutant |
 | `init_tcell`, `init_macro`, `init_virus` | Results, "Details of model simulations" | 1e6, 150 cells/mL; 1 virion/mL |

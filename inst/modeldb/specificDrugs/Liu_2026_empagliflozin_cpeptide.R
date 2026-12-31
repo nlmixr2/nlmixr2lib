@@ -22,7 +22,7 @@ Liu_2026_empagliflozin_cpeptide <- function() {
 
   paper_specific_compartments <- c("provision")
 
-  paper_specific_parameters <- c("lkdyn")
+  paper_specific_parameters <- c("lkdyn", "lresponsivity_static_glucose")
   units <- list(
     time = "min",
     dosing = "n/a (no exogenous C-peptide; the OGTT acts through the glucose forcing functions)",
@@ -158,13 +158,13 @@ Liu_2026_empagliflozin_cpeptide <- function() {
     # Table S2, 'Empagliflozin alone' estimate column. NONMEM code (Supplementary
     # Appendix B.6): KD, BETA and ALPH are THETA * EXP(ETA), so log-scale here.
     lkdyn <- log(3.22) ; label("Dynamic (first-phase) secretion index Kd_GSIS (pmol/L/(mg/dL))") # Table S2 row 'KD_0' = 3.22 (RSE 48.4%)
-    lbeta <- log(0.527) ; label("Static (second-phase) secretion index beta (pmol/L/min/(mg/dL))") # Table S2 row 'BETA' = 0.527 (RSE 14.2%)
-    lalpha <- log(0.043) ; label("Rate constant of the secretion provision delay Kt_cp (1/min)") # Table S2 row 'ALPHA' = 0.043 (RSE 14.9%)
+    lresponsivity_static_glucose <- log(0.527) ; label("Static (second-phase) secretion index beta (pmol/L/min/(mg/dL))") # Table S2 row 'BETA' = 0.527 (RSE 14.2%)
+    lkout_provision <- log(0.043) ; label("Rate constant of the secretion provision delay Kt_cp (1/min)") # Table S2 row 'ALPHA' = 0.043 (RSE 14.9%)
 
     # IIV (variances).
     etalkdyn ~ 0.939 # Table S2 row 'IIKD_0' = 0.939 (RSE 79.3%, shrinkage 18.4%)
-    etalbeta ~ 0.296 # Table S2 row 'IIVBETA' = 0.296 (RSE 37.5%, shrinkage 0.1%)
-    etalalpha ~ 0.109 # Table S2 row 'IIVALPHA' = 0.109 (RSE 87.3%, shrinkage 13.6%)
+    etalresponsivity_static_glucose ~ 0.296 # Table S2 row 'IIVBETA' = 0.296 (RSE 37.5%, shrinkage 0.1%)
+    etalkout_provision ~ 0.109 # Table S2 row 'IIVALPHA' = 0.109 (RSE 87.3%, shrinkage 13.6%)
 
     # Residual error: Y = IPRED + IPRED*ERR(1) + ERR(2). S2 = 0.1 is printed with no
     # RSE in every arm while S1 carries one, so the additive variance is fixed.
@@ -178,8 +178,8 @@ Liu_2026_empagliflozin_cpeptide <- function() {
     nocb(GLU, GLU_RATE)
 
     kdyn <- exp(lkdyn + etalkdyn)
-    beta <- exp(lbeta + etalbeta)
-    alpha <- exp(lalpha + etalalpha)
+    responsivity_static_glucose <- exp(lresponsivity_static_glucose + etalresponsivity_static_glucose)
+    kout_provision <- exp(lkout_provision + etalkout_provision)
 
     # Per-subject C-peptide kinetics (Cobelli notation: k12 peripheral -> central,
     # k21 central -> peripheral) and basal secretion SRb = k01 * CPb (Eq. 12).
@@ -191,7 +191,7 @@ Liu_2026_empagliflozin_cpeptide <- function() {
     # Static secretion target (code Q3EF): basal secretion plus beta times the glucose
     # excess over basal, floored at 0. Dynamic secretion (code LLDER): the positive
     # rate of glucose rise, only while glucose is above basal (code CONS).
-    provision_ss <- max(beta * (GLU - FPG) + srb, 0)
+    provision_ss <- max(responsivity_static_glucose * (GLU - FPG) + srb, 0)
     glu_rise <- max(GLU_RATE, 0) * (GLU > FPG)
 
     # Eq. 6-9 in the published code's absolute form (code $DES). The printed code
@@ -201,14 +201,14 @@ Liu_2026_empagliflozin_cpeptide <- function() {
     # one Eq. 6-7 print and the one that reproduces them.
     d/dt(central) <- -(k01 + k21) * central + k12 * peripheral1 + provision + kdyn * glu_rise
     d/dt(peripheral1) <- k21 * central - k12 * peripheral1
-    d/dt(provision) <- -alpha * (provision - provision_ss)
+    d/dt(provision) <- -kout_provision * (provision - provision_ss)
     central(0) <- CPEPTIDE_BL
     peripheral1(0) <- CPEPTIDE_BL * k21 / k12
     provision(0) <- srb
 
     # Beta-cell function indices (code $PK; Eq. 13-14), 1e-9 1/min.
     phi_d <- kdyn * 18.016
-    phi_s <- beta * 18.016
+    phi_s <- responsivity_static_glucose * 18.016
     phi_b <- srb / FPG * 18.016
 
     Cc <- central

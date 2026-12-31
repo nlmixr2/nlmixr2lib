@@ -48,7 +48,6 @@ Gall_2023_fluorouracil_human <- function() {
     "citr"
   )
   paper_specific_parameters <- c(
-    "slope_diarrhea",
     "gam",
     "kfluorouridine_monophosphate",
     "kfluorouridine_diphosphate",
@@ -56,7 +55,8 @@ Gall_2023_fluorouracil_human <- function() {
     "kefluorouridine_triphosphate",
     "citss",
     "clcitru",
-    "loss50"
+    "loss50",
+    "kdetach_apo"
   )
 
   units <- list(
@@ -164,11 +164,11 @@ Gall_2023_fluorouracil_human <- function() {
     # ==================================================================
     # Human epithelial cell dynamics -- Gall 2023 Table 1, 'Human' column.
     # ==================================================================
-    lambda_s <- fixed(log(2) / (21 / 12 * 29.7))
+    kgrow_stem <- fixed(log(2) / (21 / 12 * 29.7))
     label("Stem-cell proliferation rate lambda_s (1/h)") # Table 1: ln(2)/(21/12 x 29.7), scaled using mouse stem/proliferative cycle ratio
-    lambda_p <- fixed(log(2) / 29.7)
+    kgrow_proliferative <- fixed(log(2) / 29.7)
     label("Proliferative-cell proliferation rate lambda_P (1/h)") # Table 1: ln(2)/29.7, human value [30]
-    tau_apo <- fixed(1 / 12)
+    kdetach_apo <- fixed(1 / 12)
     label("Apoptotic-cell detachment rate tau_Apo (1/h)") # Table 1: 1/12, literature value [55]
     gam <- fixed(3.41394)
     label("Villus-to-crypt proliferation feedback strength gamma (unitless)") # Table 1: 3.41, assumed from mouse
@@ -218,8 +218,8 @@ Gall_2023_fluorouracil_human <- function() {
   })
   model({
     # --- Steady-state-derived epithelial transfer and shedding rates. ---
-    delta_sp <- lambda_s
-    delta_pd <- lambda_p * (1 + gam / 2) + delta_sp * sss / pss
+    delta_sp <- kgrow_stem
+    delta_pd <- kgrow_proliferative * (1 + gam / 2) + delta_sp * sss / pss
     delta_dv <- delta_pd * pss / dss
     tau_v <- delta_dv * dss / vss
     kcitru <- clcitru * citss / vss^2
@@ -238,16 +238,16 @@ Gall_2023_fluorouracil_human <- function() {
     # --- Human epithelial cell dynamics (Eqs S10-S18). ------------------
     feedback <- gam * vss / (vss + villus)
     migration <- ((stem + prolif) / (sss + pss))^mm
-    d/dt(stem) <- lambda_s * stem * (1 - arrest - kill) - delta_sp * stem * stem / sss
+    d/dt(stem) <- kgrow_stem * stem * (1 - arrest - kill) - delta_sp * stem * stem / sss
     d/dt(prolif) <- delta_sp * stem * stem / sss +
-      lambda_p * prolif * (1 + feedback - arrest - kill) - delta_pd * prolif
+      kgrow_proliferative * prolif * (1 + feedback - arrest - kill) - delta_pd * prolif
     d/dt(nonprolif) <- delta_pd * prolif - delta_dv * nonprolif * migration
     d/dt(villus) <- delta_dv * nonprolif * migration - tau_v * villus
-    d/dt(carr) <- arrest * (lambda_s * stem + lambda_p * prolif) - delta_dv * carr * migration
-    d/dt(capo) <- kill * (lambda_s * stem + lambda_p * prolif) -
-      delta_dv * capo * migration - tau_apo * capo
+    d/dt(carr) <- arrest * (kgrow_stem * stem + kgrow_proliferative * prolif) - delta_dv * carr * migration
+    d/dt(capo) <- kill * (kgrow_stem * stem + kgrow_proliferative * prolif) -
+      delta_dv * capo * migration - kdetach_apo * capo
     d/dt(varr) <- delta_dv * carr * migration - tau_v * varr
-    d/dt(vapo) <- delta_dv * capo * migration - tau_v * vapo - tau_apo * vapo
+    d/dt(vapo) <- delta_dv * capo * migration - tau_v * vapo - kdetach_apo * vapo
 
     # --- Plasma citrulline (Eq S21). ------------------------------------
     d/dt(citr) <- kcitru * villus^2 - clcitru * citr

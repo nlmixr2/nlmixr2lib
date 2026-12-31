@@ -23,8 +23,6 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lalpha50",
-    "lbeta50",
     "lemaxVegf",
     "lkdVegf",
     "lkoutPlgf",
@@ -144,11 +142,11 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     lmtt_ang <- fixed(log(1.327)); label("Transcriptional-feedback time delay tau2 (day)") # Table 1: tau2 = 1.327 day
 
     # ---- Feedback regulation of CAF turnover (Table 1) ---------------------
-    lalpha <- fixed(log(10.2)); label("Maximum feedback stimulation of VEGF alpha (unitless)") # Table 1: alpha = 10.2
-    lbeta <- fixed(log(21.87)); label("Maximum feedback stimulation of PlGF beta (unitless)") # Table 1: beta = 21.87
+    lemax_feedback_vegf <- fixed(log(10.2)); label("Maximum feedback stimulation of VEGF alpha (unitless)") # Table 1: alpha = 10.2
+    lemax_feedback_plgf <- fixed(log(21.87)); label("Maximum feedback stimulation of PlGF beta (unitless)") # Table 1: beta = 21.87
     limax_feedback <- fixed(log(0.6237)); label("Maximum feedback inhibition of sVEGFR2 gamma (unitless)") # Table 1: gamma = 0.62; ADAPT/Madonna code gamma = 0.6237
-    lalpha50 <- fixed(log(0.5297)); label("Feedback-stimulation constant for VEGF alpha50 (unitless)") # Table 1: alpha50 = 0.53; code 0.5297
-    lbeta50 <- fixed(log(0.5012)); label("Feedback-stimulation constant for PlGF beta50 (unitless)") # Table 1: beta50 = 0.501; code 0.5012
+    lec50_feedback_vegf <- fixed(log(0.5297)); label("Feedback-stimulation constant for VEGF alpha50 (unitless)") # Table 1: alpha50 = 0.53; code 0.5297
+    lec50_feedback_plgf <- fixed(log(0.5012)); label("Feedback-stimulation constant for PlGF beta50 (unitless)") # Table 1: beta50 = 0.501; code 0.5012
     lic50_feedback <- fixed(log(0.4247)); label("Feedback-inhibition constant for sVEGFR2 gamma50 (unitless)") # Table 1: gamma50 = 0.425; code 0.4247
     lhill_feedback <- fixed(log(6)); label("Hill coefficient for feedback regulation n2 (unitless)") # Table 1: n2 = 6 (fixed)
 
@@ -171,7 +169,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     lslope_feedback <- fixed(log(0.4238)); label("Antiangiogenic growth-suppression sensitivity W1 (unitless)") # Table 1: W1 = 0.424; code 0.4238
     ldamage_transit <- fixed(log(4.942)); label("First-order transduction rate for cell death k3 (1/day)") # Table 1: k3 = 4.942 1/day
     lhill_kill <- fixed(log(5)); label("Hill coefficient for cell killing n3 (unitless)") # Table 1: n3 = 5 (fixed)
-    psi <- fixed(20); label("Exponential-to-linear tumour-growth transition sharpness psi (unitless)") # Methods: psi = 20 (fixed; Simeoni 2004)
+    pow_growth_switch <- fixed(20); label("Exponential-to-linear tumour-growth transition sharpness psi (unitless)") # Methods: psi = 20 (fixed; Simeoni 2004)
 
     # ---- Tumour-contributed CAF at xenograft termination (fixed) -----------
     lvegfTmTlast <- fixed(log(40)); label("Human (tumour) VEGF in control xenograft plasma at termination (pg/mL)") # Methods: VEGF_(tm)_tlast = 40 pg/ml (human-specific ELISA, SKOV3 control)
@@ -190,11 +188,11 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     hill_inhibition <- exp(lhill_inhibition)
     mtt_signal <- exp(lmtt_signal)
     mtt_ang <- exp(lmtt_ang)
-    alpha <- exp(lalpha)
-    beta <- exp(lbeta)
+    emax_feedback_vegf <- exp(lemax_feedback_vegf)
+    emax_feedback_plgf <- exp(lemax_feedback_plgf)
     imax_feedback <- exp(limax_feedback)
-    alpha50 <- exp(lalpha50)
-    beta50 <- exp(lbeta50)
+    ec50_feedback_vegf <- exp(lec50_feedback_vegf)
+    ec50_feedback_plgf <- exp(lec50_feedback_plgf)
     ic50_feedback <- exp(lic50_feedback)
     hill_feedback <- exp(lhill_feedback)
     koutVegf <- exp(lkoutVegf)
@@ -263,7 +261,7 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     # Linearised Simeoni tumour growth (Eq. 14-18); gated by tumorOn.
     w <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3
     kill <- kkill * conc^hill_kill / (ec50_kill^hill_kill + conc^hill_kill)
-    growth <- tumor_exp_growth * cycling_cells / (1 + (tumor_exp_growth / tumor_lin_growth * w)^psi)^(1 / psi) * (1 - slope_feedback * fb)
+    growth <- tumor_exp_growth * cycling_cells / (1 + (tumor_exp_growth / tumor_lin_growth * w)^pow_growth_switch)^(1 / pow_growth_switch) * (1 - slope_feedback * fb)
     d/dt(cycling_cells) <- tumorOn * (growth - kill * cycling_cells)
     d/dt(damaged_cells1) <- tumorOn * (kill * cycling_cells - damage_transit * damaged_cells1)
     d/dt(damaged_cells2) <- tumorOn * damage_transit * (damaged_cells1 - damaged_cells2)
@@ -278,8 +276,8 @@ Sharan_2014_sunitinib_mouse_qsp <- function() {
     # Feedback-driven CAF modulation (Eq. 8-10). abs() guards the even Hill
     # power against transient negative feedback from solver error (fb >= 0 for
     # a dosed profile).
-    stimVegf <- 1 + alpha * abs(fb)^hill_feedback / (alpha50^hill_feedback + abs(fb)^hill_feedback)
-    stimPlgf <- 1 + beta * abs(fb)^hill_feedback / (beta50^hill_feedback + abs(fb)^hill_feedback)
+    stimVegf <- 1 + emax_feedback_vegf * abs(fb)^hill_feedback / (ec50_feedback_vegf^hill_feedback + abs(fb)^hill_feedback)
+    stimPlgf <- 1 + emax_feedback_plgf * abs(fb)^hill_feedback / (ec50_feedback_plgf^hill_feedback + abs(fb)^hill_feedback)
     inhSvegfr2 <- 1 - imax_feedback * abs(fb)^hill_feedback / (ic50_feedback^hill_feedback + abs(fb)^hill_feedback)
 
     d/dt(vegf) <- (ksynVegfH + ksynVegfTm) * stimVegf - koutVegf * vegf

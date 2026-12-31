@@ -7,7 +7,7 @@ Robbie_2012_palivizumab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
-  paper_specific_parameters <- c("thalf_maturation_cl")
+  paper_specific_parameters <- c("f_cl_birth")
 
   compartmentData <- list(
     depot = list(analyte = "palivizumab", units = "mg", specimen = "administration site", verified = FALSE),
@@ -124,7 +124,7 @@ Robbie_2012_palivizumab <- function() {
     # text reads "(1 - beta*exp(...))" but numerical reconciliation requires "(1 - (1-beta)*exp(...))"
     # i.e. the Anderson/Allegaert/Holford 2006 parameterization added as reference 1a by
     # the 2012 erratum (PMC3457364).
-    beta_cl <- 0.411; label("Fraction of mature CL at 40-week PAGE (term) (unitless)") # Robbie 2012 Table 2
+    f_cl_birth <- 0.411; label("Fraction of mature CL at 40-week PAGE (term) (unitless)") # Robbie 2012 Table 2
     thalf_maturation_cl  <- 62.3;  label("Maturation half-life for CL (month)")               # Robbie 2012 Table 2
 
     # Race effects on CL (multiplicative; white = reference). All 95% CIs include unity
@@ -163,7 +163,7 @@ Robbie_2012_palivizumab <- function() {
     # Clearance maturation centered at term birth (PAGE = 40 weeks = 9.195 months);
     # see ini() comment for the Anderson/Allegaert/Holford parameterization.
     page_centered <- PAGE - 40 / 4.35
-    maturation_cl <- 1 - (1 - beta_cl) * exp(-page_centered * log(2) / thalf_maturation_cl)
+    maturation_cl <- 1 - (1 - f_cl_birth) * exp(-page_centered * log(2) / thalf_maturation_cl)
 
     # Race effects on CL (multiplicative; the reference patient is white so all
     # four indicators are zero for reference). Hispanic additionally has a Vc effect.

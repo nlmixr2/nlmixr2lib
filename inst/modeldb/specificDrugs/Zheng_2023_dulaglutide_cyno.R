@@ -81,8 +81,6 @@ Zheng_2023_dulaglutide_cyno <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lrho_bw")
-
   ini({
     # PK (Table 1, dulaglutide column); estimated from PK data alone and then
     # held constant during the PD fit (Methods 'PK/PD model').
@@ -95,8 +93,8 @@ Zheng_2023_dulaglutide_cyno <- function() {
     lmtt <- log(0.43); label("Time constant tau of the first-order delay between concentration and effect (day)") # Table 1 'tau (day)' 0.43 (RSE 27%)
 
     # Energy balance (Equations 4-6)
-    lrho_bw <- log(149); label("Energy-balance time constant rho linking energy imbalance to body-weight change (day)") # Table 1 'rho (day)' 149 (RSE 17%)
-    leps_ee <- log(7.2); label("Percent change in energy expenditure per percent change in body weight epsilon (unitless)") # Table 1 'epsilon (unitless)' 7.2 (RSE 7%)
+    ltime_constant_bw <- log(149); label("Energy-balance time constant rho linking energy imbalance to body-weight change (day)") # Table 1 'rho (day)' 149 (RSE 17%)
+    lslope_ee_bw <- log(7.2); label("Percent change in energy expenditure per percent change in body weight epsilon (unitless)") # Table 1 'epsilon (unitless)' 7.2 (RSE 7%)
     lkcomp_ei <- fixed(log(2.8)); label("Compensatory percent change in energy intake per percent body-weight loss kcomp (unitless)") # Table 1 'k comp' 2.8, 'fixed based on CpdH'
 
     # Residual error. Table 1 prints the NONMEM $SIGMA variances (see the
@@ -111,8 +109,8 @@ Zheng_2023_dulaglutide_cyno <- function() {
     cl <- exp(lcl)
     vc <- exp(lvc)
     mtt <- exp(lmtt)
-    rho_bw <- exp(lrho_bw)
-    eps_ee <- exp(leps_ee)
+    time_constant_bw <- exp(ltime_constant_bw)
+    slope_ee_bw <- exp(lslope_ee_bw)
     kcomp_ei <- exp(lkcomp_ei)
 
     kel <- cl / vc
@@ -129,9 +127,9 @@ Zheng_2023_dulaglutide_cyno <- function() {
 
     # Equations 4-6: dW = percent change in body weight; dEE = eps * dW;
     # dEI = E - kcomp * dW; rho * d(dW)/dt = dEI - dEE
-    eecfb <- eps_ee * bw_pctcfb
+    eecfb <- slope_ee_bw * bw_pctcfb
     energyintakecfb <- effect - kcomp_ei * bw_pctcfb
-    d/dt(bw_pctcfb) <- (energyintakecfb - eecfb) / rho_bw
+    d/dt(bw_pctcfb) <- (energyintakecfb - eecfb) / time_constant_bw
 
     Cc ~ add(addSd)
     energyintakecfb ~ add(addSd_energyintakecfb)

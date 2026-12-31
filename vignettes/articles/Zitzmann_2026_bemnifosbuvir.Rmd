@@ -88,15 +88,15 @@ scale and $\kappa$ on the log scale relative to 150 mg/day.
 | Viral-load solution $V(t)$, $C_1$-$C_3$, $N$, $A_R$, $B$ | `vl`, `c1_vl`, `c2_vl`, `c3_vl`, `n_ss`, `a_r`, `b_rna` | Eq. 1 and the definitions below it |
 | ALT solution $A(t)$, $A_N = s/c_A$ | `alt`, `alt_n` | Eqs. 2-3 |
 | $V_0$ | `lrbase` = log(10^6.2) IU/mL | Table S6 |
-| $\delta$ | `ldelta` = log(0.44) /day | Table S6 |
+| $\delta$ | `lkdeath_infected` = log(0.44) /day | Table S6 |
 | $c$ | `lkel_virus` = log(12.31) /day | Table S6 |
 | $\tau_v$ | `ltlag_effect` = log(0.22) day | Table S6 |
-| $\alpha_R$ | `lalpha_r` = log(40), fixed | Table S6; Methods |
+| $\alpha_R$ | `lkprod_vrna` = log(40), fixed | Table S6; Methods |
 | $\rho$ | `lk_assembly_secretion` = log(8.18) /day, fixed | Table S6; Methods |
 | $\mu$ | `lkdeg_vrna` = log(1) /day, fixed | Table S6; Methods |
-| $\varepsilon_\alpha$ 150 / 300 / 600 mg/day | `logiteps_alpha` = logit(0.882); `cov_dose_bemnifosbuvir_mgd300_eps_alpha` = logit(0.988) - logit(0.882); `cov_dose_bemnifosbuvir_mgd600_eps_alpha` = logit(0.995) - logit(0.882) | Table S6; Table 2 and Table S4 (model 42) |
-| $\varepsilon_s$ (all doses) | `logiteps_s` = logit(0.949) | Table S6; Table 2; Table S4 |
-| $\kappa$ 150 / 300 / 600 mg/day | `lkappa` = log(1.050); `cov_dose_bemnifosbuvir_mgd300_kappa` = log(1.488) - log(1.050); `cov_dose_bemnifosbuvir_mgd600_kappa` = log(2.689) - log(1.050) | Table S6; Table 2; Table S4 |
+| $\varepsilon_\alpha$ 150 / 300 / 600 mg/day | `logitefficacy_rna_production` = logit(0.882); `cov_dose_bemnifosbuvir_mgd300_efficacy_rna_production` = logit(0.988) - logit(0.882); `cov_dose_bemnifosbuvir_mgd600_efficacy_rna_production` = logit(0.995) - logit(0.882) | Table S6; Table 2 and Table S4 (model 42) |
+| $\varepsilon_s$ (all doses) | `logitefficacy_assembly_secretion` = logit(0.949) | Table S6; Table 2; Table S4 |
+| $\kappa$ 150 / 300 / 600 mg/day | `lsf_kdeg_vrna` = log(1.050); `cov_dose_bemnifosbuvir_mgd300_sf_kdeg_vrna` = log(1.488) - log(1.050); `cov_dose_bemnifosbuvir_mgd600_sf_kdeg_vrna` = log(2.689) - log(1.050) | Table S6; Table 2; Table S4 |
 | $\gamma$ | `kdeg_rc_drug` = 0, fixed | Table S4 (model 42); Supporting Information text |
 | $s$ | `lkin_alt` = log(4.33) U/L/day | Table S6 |
 | $c_A$ | `lkout_alt` = log(0.37) /day | Table S6 |
@@ -186,9 +186,9 @@ dose_tab <- sim_typ |>
   filter(time %in% c(1, 7)) |>
   group_by(dose) |>
   summarise(
-    eps_alpha = first(eps_alpha),
-    eps_s = first(eps_s),
-    kappa = first(kappa),
+    efficacy_rna_production = first(efficacy_rna_production),
+    efficacy_assembly_secretion = first(efficacy_assembly_secretion),
+    sf_kdeg_vrna = first(sf_kdeg_vrna),
     `Decline at 24 h (log10)` = -dlog[time == 1],
     `Decline at day 7 (log10)` = -dlog[time == 7],
     .groups = "drop"
@@ -197,9 +197,9 @@ knitr::kable(dose_tab, digits = 3)
 
 stopifnot(
   # the per-dose effectiveness values reproduce Table S6
-  isTRUE(all.equal(dose_tab$eps_alpha, c(0.882, 0.988, 0.995))),
-  isTRUE(all.equal(dose_tab$kappa, c(1.050, 1.488, 2.689))),
-  isTRUE(all.equal(dose_tab$eps_s, rep(0.949, 3))),
+  isTRUE(all.equal(dose_tab$efficacy_rna_production, c(0.882, 0.988, 0.995))),
+  isTRUE(all.equal(dose_tab$sf_kdeg_vrna, c(1.050, 1.488, 2.689))),
+  isTRUE(all.equal(dose_tab$efficacy_assembly_secretion, rep(0.949, 3))),
   # the decline deepens monotonically with dose
   all(diff(dose_tab$`Decline at day 7 (log10)`) > 0)
 )

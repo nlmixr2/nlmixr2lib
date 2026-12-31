@@ -120,8 +120,7 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     "lam_int",
     "lam_pu_clr",
     "lam_tb_clr",
-    "mfrac_opt",
-    "rho_particle"
+    "mfrac_opt"
   )
 
   population <- list(
@@ -170,7 +169,7 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     # =====================================================================
     k_dissol <- fixed(1e-6)
     label("Material dissolution rate k per unit particle surface area (g/cm^2/day)")  # Eq. 1 k; Results dissolution classes: 1e-3..1e-4 highly soluble (ICRP Type F), 1e-5..1e-6 moderately soluble (Type M), 1e-7..1e-8 poorly soluble (Type S). Default is moderately soluble, the paper's Fig 5/7 example.
-    rho_particle <- fixed(3)
+    density_particle <- fixed(3)
     label("Particle density rho (g/cm^3)")  # Eq. 1 rho; the paper's worked examples (Table 2, Figs 3-9) use rho = 3 g/cm3
     mfrac_opt <- fixed(0.23)
     label("Fraction of initial particle mass remaining at which the first-order dissolution rate is optimised (unitless)")  # Results: 'goodness of fit was maximized by estimating the first-order dissolution rate at 23% of initial particle mass remaining ... invariant to particle size, density, and dissolution rate'
@@ -215,9 +214,9 @@ Brown_2023_inhaled_particle_dissolution <- function() {
     # e.g. k=1e-6, rho=3, d=1 um -> 0.0253 /day; d=0.5 um -> 0.051 /day. The
     # same material k applies in every region; only the deposited diameter
     # differs, so each region gets its own lambda.
-    tfrac_et <- (rho_particle / (2 * k_dissol)) * (d_et * 1e-4) * (1 - mfrac_opt^(1 / 3))
-    tfrac_tb <- (rho_particle / (2 * k_dissol)) * (d_tb * 1e-4) * (1 - mfrac_opt^(1 / 3))
-    tfrac_pu <- (rho_particle / (2 * k_dissol)) * (d_pu * 1e-4) * (1 - mfrac_opt^(1 / 3))
+    tfrac_et <- (density_particle / (2 * k_dissol)) * (d_et * 1e-4) * (1 - mfrac_opt^(1 / 3))
+    tfrac_tb <- (density_particle / (2 * k_dissol)) * (d_tb * 1e-4) * (1 - mfrac_opt^(1 / 3))
+    tfrac_pu <- (density_particle / (2 * k_dissol)) * (d_pu * 1e-4) * (1 - mfrac_opt^(1 / 3))
     lam_et <- -log(mfrac_opt) / tfrac_et
     lam_tb <- -log(mfrac_opt) / tfrac_tb
     lam_pu <- -log(mfrac_opt) / tfrac_pu

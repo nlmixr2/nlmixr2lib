@@ -39,7 +39,7 @@ Fan_2025_ibalizumab_mouse <- function() {
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
   dosing <- c("depot_ip", "depot_sc")
 
-  paper_specific_parameters <- c("lkgrow_infected", "lkcv", "llambda_virus")
+  paper_specific_parameters <- c("lkcv", "lratio_virus_infected")
 
   compartmentData <- list(
     depot_ip = list(analyte = "ibalizumab", units = "ug", specimen = "administration site", verified = TRUE),
@@ -112,9 +112,9 @@ Fan_2025_ibalizumab_mouse <- function() {
     label("Viral infection / infected-cell expansion rate constant kPV (1/h)")  # Table 2, Ibalizumab row "k PV (1/h)" = 0.027 (%RSE 12.68)
     lkcv <- log(0.0072)
     label("Death rate constant of infected cells kCV (1/h)")                    # Table 2, Ibalizumab row "k CV (1/h)" = 0.0072 (%RSE 38.42)
-    lbeta_virus <- log(2.09e-7)
+    lkel_virus <- log(2.09e-7)
     label("First-order rate constant for HIV-1 release from infected cells beta (1/h)")  # Table 2, Ibalizumab row "beta (1/h)" = 2.09e-7 (%RSE 58)
-    llambda_virus <- log(2.001)
+    lratio_virus_infected <- log(2.001)
     label("Scaling ratio lambda relating the infected-cell pool to viral load (unitless)")  # Table 2, Ibalizumab row "lambda" = 2.001 (%RSE 38.67)
     # Table 2's units cell reads cells/mL, kept verbatim here. Note that
     # this value in cells/mL is 0.8 cells/uL, far below any viable CD4+
@@ -174,8 +174,8 @@ Fan_2025_ibalizumab_mouse <- function() {
 
     kgrow_infected            <- exp(lkgrow_infected)
     kcv            <- exp(lkcv)
-    beta_virus     <- exp(lbeta_virus)
-    lambda_virus   <- exp(llambda_virus)
+    kel_virus     <- exp(lkel_virus)
+    ratio_virus_infected   <- exp(lratio_virus_infected)
     rbase_infected <- exp(lrbase_infected)
     imax           <- exp(limax)
     ic50           <- exp(lic50)
@@ -204,7 +204,7 @@ Fan_2025_ibalizumab_mouse <- function() {
 
     d/dt(infected) <- kgrow_infected * infected * (1 - inhVirus) - kcv * infected             # eq 6
     infected(0)    <- rbase_infected                                               # Table 2 BASE_T
-    d/dt(virus)    <- beta_virus * (lambda_virus * infected - virus)               # eq 7
+    d/dt(virus)    <- kel_virus * (ratio_virus_infected * infected - virus)               # eq 7
 
     # ---- Observations ---------------------------------------------------
     Cc    ~ prop(propSd)

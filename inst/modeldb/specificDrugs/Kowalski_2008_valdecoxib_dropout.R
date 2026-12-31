@@ -24,15 +24,6 @@ Kowalski_2008_valdecoxib_dropout <- function() {
     concentration = "not applicable (the output sur is the probability of not yet having dropped out)"
   )
 
-  paper_specific_parameters <- c(
-    "kappa_drop",
-    "llambda_drop_pr0",
-    "llambda_drop_pr1",
-    "llambda_drop_pr2",
-    "llambda_drop_pr3",
-    "llambda_drop_pr4"
-  )
-
   compartmentData <- list(
     cumhaz = list(
       analyte = "dropout (rescue medication) hazard",
@@ -77,18 +68,18 @@ Kowalski_2008_valdecoxib_dropout <- function() {
   )
 
   ini({
-    llambda_drop_pr0 <- log(1.31)
+    llam_haz_drop_pr0 <- log(1.31)
     label("Baseline dropout hazard while the last observed PR score is 0, lambda_0 (1/h)") # Table 2 Model IIB: lambda_0 = 1.31 (RSE 4.6%)
-    llambda_drop_pr1 <- log(0.246)
+    llam_haz_drop_pr1 <- log(0.246)
     label("Baseline dropout hazard while the last observed PR score is 1, lambda_1 (1/h)") # Table 2 Model IIB: lambda_1 = 0.246 (RSE 6.5%)
-    llambda_drop_pr2 <- log(0.0446)
+    llam_haz_drop_pr2 <- log(0.0446)
     label("Baseline dropout hazard while the last observed PR score is 2, lambda_2 (1/h)") # Table 2 Model IIB: lambda_2 = 0.0446 (RSE 13.2%)
-    llambda_drop_pr3 <- log(0.00668)
+    llam_haz_drop_pr3 <- log(0.00668)
     label("Baseline dropout hazard while the last observed PR score is 3, lambda_3 (1/h)") # Table 2 Model IIB: lambda_3 = 0.00668 (RSE 18.7%)
-    llambda_drop_pr4 <- log(0.000958)
+    llam_haz_drop_pr4 <- log(0.000958)
     label("Baseline dropout hazard while the last observed PR score is 4, lambda_4 (1/h)") # Table 2 Model IIB: lambda_4 = 0.000958 (RSE 45.4%)
 
-    kappa_drop <- 0.0470
+    slope_time_haz_drop <- 0.0470
     label("Linear change of the dropout hazard with time after 1 h, kappa (1/h)") # Table 2 Model IIB: kappa = 0.0470 (RSE 30.9%)
 
     # Placeholder residual on the survival output so that the model has an
@@ -99,18 +90,18 @@ Kowalski_2008_valdecoxib_dropout <- function() {
 
   model({
     # Equation (6): baseline hazard for the last observed PR score m.
-    lambda_drop <- exp(llambda_drop_pr0)
+    lambda_drop <- exp(llam_haz_drop_pr0)
     if (SCORE_PAIN_RELIEF == 1) {
-      lambda_drop <- exp(llambda_drop_pr1)
+      lambda_drop <- exp(llam_haz_drop_pr1)
     }
     if (SCORE_PAIN_RELIEF == 2) {
-      lambda_drop <- exp(llambda_drop_pr2)
+      lambda_drop <- exp(llam_haz_drop_pr2)
     }
     if (SCORE_PAIN_RELIEF == 3) {
-      lambda_drop <- exp(llambda_drop_pr3)
+      lambda_drop <- exp(llam_haz_drop_pr3)
     }
     if (SCORE_PAIN_RELIEF == 4) {
-      lambda_drop <- exp(llambda_drop_pr4)
+      lambda_drop <- exp(llam_haz_drop_pr4)
     }
 
     # (t - 1)+: the time trend starts at 1 h, when rescue medication was
@@ -119,7 +110,7 @@ Kowalski_2008_valdecoxib_dropout <- function() {
     if (t > 1) {
       t_after_1h <- t - 1
     }
-    hazard <- lambda_drop * (1 + kappa_drop * t_after_1h)
+    hazard <- lambda_drop * (1 + slope_time_haz_drop * t_after_1h)
 
     # Equation (5): P(drop out in (t_a, t_b]) = 1 - exp(-(cumhaz(t_b) - cumhaz(t_a))).
     cumhaz(0) <- 0

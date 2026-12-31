@@ -72,7 +72,7 @@ Tan_2025_adomeglivant_adopt <- function() {
     )
   )
 
-  paper_specific_parameters <- c("beta_ag")
+  paper_specific_parameters <- c("offset_glucose_hba1c")
 
   ini({
     # ---- PK (Table S2) ----
@@ -93,7 +93,7 @@ Tan_2025_adomeglivant_adopt <- function() {
     # ---- HbA1c turnover (Table S3) ----
     lkin_hba1c <- log(0.000706); label("HbA1c input rate constant KINH per unit (AG + beta) (%/h/(mmol/L))") # Table S3 KINH = 0.000706
     lkout_hba1c <- log(0.00118); label("First-order HbA1c loss rate constant KOUTH (1/h)") # Table S3 KOUTH = 0.00118
-    beta_ag <- fixed(3); label("Intercept beta of the AG-HbA1c steady-state relationship (mmol/L)") # Table S3 beta = 3 Fixed (footnote d: sensitivity analysis)
+    offset_glucose_hba1c <- fixed(3); label("Intercept beta of the AG-HbA1c steady-state relationship (mmol/L)") # Table S3 beta = 3 Fixed (footnote d: sensitivity analysis)
 
     # ---- IIV ----
     # Table S2 footnote b: CV% = 100 * sqrt(exp(OMEGA) - 1), so OMEGA = log(1 + CV^2).
@@ -142,8 +142,8 @@ Tan_2025_adomeglivant_adopt <- function() {
     # ---- HbA1c (indirect response driven by AG + beta) ----
     kin_hba1c <- exp(lkin_hba1c)
     kout_hba1c <- exp(lkout_hba1c)
-    Hba1c(0) <- kin_hba1c * (rbase_glucose + beta_ag) / kout_hba1c
-    d/dt(Hba1c) <- kin_hba1c * (glucose + beta_ag) - kout_hba1c * Hba1c
+    Hba1c(0) <- kin_hba1c * (rbase_glucose + offset_glucose_hba1c) / kout_hba1c
+    d/dt(Hba1c) <- kin_hba1c * (glucose + offset_glucose_hba1c) - kout_hba1c * Hba1c
 
     Cc ~ prop(propSd)
     glucose ~ prop(propSd_glucose)

@@ -293,7 +293,7 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     label("Rifampicin unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Rifampicin fB CLint,all 0.251
     rdif_rif <- fixed(0.129)
     label("Rifampicin Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Rifampicin Rdif 0.129
-    beta_rif <- fixed(0.2)
+    f_elimination_liver_rifampicin <- fixed(0.2)
     label("Rifampicin beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Rifampicin beta 0.2
     ps_dif_ratio_liver_rifampicin <- fixed(0.778)
     label("Rifampicin gamma = PSdif,inf / PSdif,eff (unitless)") # Table 1 Rifampicin gamma 0.778
@@ -349,7 +349,7 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     label("Pravastatin unbound fraction in hepatocytes (unitless)") # Table 1 Pravastatin fH 0.496
     rdif <- fixed(0.0266)
     label("Pravastatin Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Pravastatin Rdif 0.0266
-    beta_liver <- fixed(0.2)
+    f_elimination_liver <- fixed(0.2)
     label("Pravastatin beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Pravastatin beta 0.2/0.5/0.8 (sensitivity values); 0.2 used here
     ratio_passive_diffusion_influx_efflux <- fixed(0.242)
     label("Pravastatin gamma = PSdif,inf / PSdif,eff (unitless)") # Table 1 Pravastatin gamma 0.242
@@ -396,10 +396,10 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     # ------------------------------------------------------------------
     kin_rif <- exp(lkin_rif)
     cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
-    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / beta_rif * km_oatp_rif
-    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif
-    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / ps_dif_ratio_liver_rifampicin
-    cl_int_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / ps_dif_ratio_liver_rifampicin
+    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
+    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
+    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
+    cl_int_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
     ps_ent_rif <- ps_dif_ent_rif * WT
     q_gut_rif <- fu_enterocyte_rifampicin * ps_ent_rif * qvilli / (qvilli + fu_blood_rifampicin * ps_ent_rif)
     cl_met_ent_rif <- (q_gut_rif * (1 / fg_rif - 1) - (1 - fa_rif) * fu_enterocyte_rifampicin * ps_ent_rif) / fu_enterocyte_rifampicin
@@ -496,10 +496,10 @@ Asaumi_2019_pravastatin_rifampicin_pbpk <- function() {
     pc_adipose <- exp(lpc_adipose)
 
     cl_int_all <- fbclint_all * WT / fu_blood
-    ps_act_inf <- 1 / (1 + rdif) * cl_int_all / beta_liver
-    ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / beta_liver
-    ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / beta_liver / ratio_passive_diffusion_influx_efflux
-    cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - beta_liver) / ratio_passive_diffusion_influx_efflux
+    ps_act_inf <- 1 / (1 + rdif) * cl_int_all / f_elimination_liver
+    ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / f_elimination_liver
+    ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / f_elimination_liver / ratio_passive_diffusion_influx_efflux
+    cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - f_elimination_liver) / ratio_passive_diffusion_influx_efflux
     cl_int_bile <- cl_int_h * f_bile
     cl_int_met <- cl_int_h * (1 - f_bile)
     upt1 <- fu_blood * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver1 - 1)) / (1 + fu_blood_rifampicin * is_liver1_rif / ki_oatp_rif) + ps_dif_inf) * is_liver1

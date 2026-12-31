@@ -40,7 +40,7 @@ mod_qsp <- rxode2::rxode(readModelDb("Niu_2020_birinapant_paclitaxel_qsp"))
 
 | Model file | Role |
 |---|---|
-| `Niu_2020_birinapant_paclitaxel_growth` | Empirical cell growth kinetic PD model (Fig. 1a; Supplementary Tables S1 and S4): exponential growth with 3-compartment signal-transduction delays and synergy factor `psi` on `KC50`, fitted to 96-well plate SRB proliferation data over 0-120 h. |
+| `Niu_2020_birinapant_paclitaxel_growth` | Empirical cell growth kinetic PD model (Fig. 1a; Supplementary Tables S1 and S4): exponential growth with 3-compartment signal-transduction delays and synergy factor `sf_kc50_combination` on `KC50`, fitted to 96-well plate SRB proliferation data over 0-120 h. |
 | `Niu_2020_birinapant_paclitaxel_qsp` | Multi-scale proteomics-based cell cycle and apoptosis QSP model (Fig. 1b; Table 1; Supplementary Tables S3 and S6): 10-protein indirect-response network coupled to a 6-state cell-cycle and apoptosis system with Gompertz density inhibition, fitted to 6-well plate proteomics, Western blot, and flow-cytometry data over 0-72 h and extrapolated to 96-well plates. |
 
 # Experimental system and population
@@ -86,12 +86,12 @@ from Supplementary Table S4 (and the accompanying Results text) of Niu et al.
 | `lkmax_brp` | `log(0.0153)` | `1.53e-2` (18.1%) | `1/h` | Supplementary Table S4 (`Kmax`, Birinapant) |
 | `lkc50_brp` | `log(277)` | `277` (40.6%) | `nmol/L` | Supplementary Table S4 (`KC50`, Birinapant) |
 | `hill_brp` | `0.823` | `0.823` (13.9%) | `unitless` | Supplementary Table S4 (`gamma`, Birinapant) |
-| `ltau_brp` | `log(11.0)` | `11.0` (16.4%) | `h` | Supplementary Table S4 (`tau`, Birinapant) |
+| `lmtt_brp` | `log(11.0)` | `11.0` (16.4%) | `h` | Supplementary Table S4 (`tau`, Birinapant) |
 | `lkmax_ptx` | `log(0.0233)` | `2.33e-2` (3.30%) | `1/h` | Supplementary Table S4 (`Kmax`, Paclitaxel) |
 | `lkc50_ptx` | `log(18.3)` | `18.3` (3.52%) | `nmol/L` | Supplementary Table S4 (`KC50`, Paclitaxel) |
 | `hill_ptx` | `2.73` | `2.73` (5.48%) | `unitless` | Supplementary Table S4 (`gamma`, Paclitaxel) |
-| `ltau_ptx` | `log(4.62)` | `4.62` (9.72%) | `h` | Supplementary Table S4 (`tau`, Paclitaxel) |
-| `lpsi` | `log(0.690)` | `0.690` (3.71%) | `unitless` | Supplementary Table S4 (`Psi`); Results text (`0.69`, 95% CI `0.64-0.74`) |
+| `lmtt_ptx` | `log(4.62)` | `4.62` (9.72%) | `h` | Supplementary Table S4 (`tau`, Paclitaxel) |
+| `lsf_kc50_combination` | `log(0.690)` | `0.690` (3.71%) | `unitless` | Supplementary Table S4 (`Psi`); Results text (`0.69`, 95% CI `0.64-0.74`) |
 | `addSd` | `0.0788` | `0.0788` (16.2%) | `unitless` | Supplementary Table S4 (`delta`, variance model intercept) |
 | `propSd` | `0.106` | `0.106` (6.46%) | `fraction` | Supplementary Table S4 (`sigma`, variance model slope) |
 
@@ -348,7 +348,7 @@ ev_add <- make_growth_arm(5L, "B300/P20 (additive, psi = 1)", 300, 20)
 sim_add <- rxode2::rxSolve(
   mod_growth,
   events = ev_add,
-  params = c(lpsi = log(1)),
+  params = c(lsf_kc50_combination = log(1)),
   keep = "arm",
   rtol = 1e-8,
   atol = 1e-10

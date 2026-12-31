@@ -70,7 +70,7 @@ Park_2026_tigecycline_invitro_media <- function() {
     # ---- Drug effect (Table 3) --------------------------------------------
     lkkill <- log(0.18); label("Log maximum bacterial killing rate constant Kkill,max (1/h)") # Table 3: Kkill.max = 0.18 1/h (RSE 10.5%)
     lec50 <- log(0.11); label("Log tigecycline concentration for half-maximal killing, KC50 (ug/mL)") # Table 3: KC50 = 0.11 ug/mL (RSE 41.8%)
-    lbeta <- log(0.16); label("Log rate constant of the delayed onset of bacterial killing, beta (1/h)") # Table 3: beta = 0.16 1/h (RSE 32.3%); footnote e: alpha omitted
+    lkonset_kill <- log(0.16); label("Log rate constant of the delayed onset of bacterial killing, beta (1/h)") # Table 3: beta = 0.16 1/h (RSE 32.3%); footnote e: alpha omitted
 
     # ---- Between-well variability (Table 3) -------------------------------
     etalkgrow ~ 0.1849 # Table 3: omega [K0] = 0.43, Monolix SD of the log-normal random effect -> 0.43^2
@@ -88,7 +88,7 @@ Park_2026_tigecycline_invitro_media <- function() {
     bmax <- exp(lbmax)
     kmax <- exp(lkkill)
     ec50 <- exp(lec50)
-    beta <- exp(lbeta)
+    konset_kill <- exp(lkonset_kill)
 
     # ---- Tigecycline in the well: first-order chemical degradation (Eq 3) --
     d/dt(central) <- -kdeg * central
@@ -96,7 +96,7 @@ Park_2026_tigecycline_invitro_media <- function() {
 
     # ---- Bacteria: Eq 4 with alpha omitted (Table 3 footnote e), so KC50
     # is constant in time. `t` is time since drug addition.
-    ekill <- (1 - exp(-beta * t)) * kmax * Cc / (ec50 + Cc)
+    ekill <- (1 - exp(-konset_kill * t)) * kmax * Cc / (ec50 + Cc)
     d/dt(bact) <- (kgrow * (1 - bact / bmax) - ekill) * bact
     bact(0) <- n0
 

@@ -85,9 +85,9 @@ below collects the equations and parameter provenance in one place.
 | PK proportional residual SD (bam; ete) | 0.190; 0.183 (fixed) | Chigutsa 2021 Table S2 |
 | Target-cell pool `target0` | 400 (1e6 cells, fixed) | Supplement 1 NONMEM `$THETA(1)` |
 | Baseline viral load `virus0` (`BASEVL`) | 86.693 (1e6 copies/mL, fixed) | Supplement 1 NONMEM `$THETA(2)` |
-| Viral rates `beta`, `p` (`PV`), `kel_virus` (`CV`), `delta` (`DI`) | 3.63194e-7, 0.103235 /d, 1.50492 /d, 0.254381 /d (fixed) | Supplement 1 NONMEM `$THETA(3)-(6)` |
+| Viral rates `kinfect`, `p` (`PV`), `kel_virus` (`CV`), `kdeath_infected` (`DI`) | 3.63194e-7, 0.103235 /d, 1.50492 /d, 0.254381 /d (fixed) | Supplement 1 NONMEM `$THETA(3)-(6)` |
 | Antibody `emax`, `ec50`, `hill`, `ec50_ratio_ete` | 0.683367 /d, 0.459295 ug/mL, 4, 3 (fixed) | Supplement 1 NONMEM `$THETA(8)-(9)`, `$PK`, `$DES` |
-| Viral-load IIV (`virus0`, `beta`/`p`/`kel_virus` block, `delta`, `emax`, `ec50`) | 0.0225; block(3) 4.36082 / 0.666808, 0.102553 / 0.505048, 0.0929574, 0.514235; 0.0225 each (fixed) | Supplement 1 NONMEM `$OMEGA` |
+| Viral-load IIV (`virus0`, `kinfect`/`p`/`kel_virus` block, `kdeath_infected`, `emax`, `ec50`) | 0.0225; block(3) 4.36082 / 0.666808, 0.102553 / 0.505048, 0.0929574, 0.514235; 0.0225 each (fixed) | Supplement 1 NONMEM `$OMEGA` |
 | Viral-load additive residual SD (`addSd_log10_viral_load`) | 0.874108 (fixed) | Supplement 1 NONMEM `$THETA(7)`, `$ERROR`, `$SIGMA 1 FIX` |
 | Body aches and pain (`bodyache_severity`): `logite0`, `logitstep1`, `logitstep2`, `e_logtime`, `e_virus0`, `cov_vlcfb_ge1`, `cov_vlcfb_ge2` | -0.675, 2.04, 1.95, -0.732, 0.098, -0.580, -0.513 (`cov_vlcfb_ge2` on `Y >= 2` and `Y >= 3`) | Table 1 (BAP); Supplement 1 NONMEM `EBAP1`-`EBAP3` |
 | Chills (`chills_severity`): `logite0`, `logitstep1`, `logitstep2`, `e_time`, `e_virus0`, `cov_vlcfb_ge1` | 1.62, 2.57, 1.74, -0.182, 0.071, -0.244 | Table 1 (Chill); Supplement 1 NONMEM `ECHILL1`-`ECHILL3` |

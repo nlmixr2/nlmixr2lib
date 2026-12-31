@@ -91,7 +91,7 @@ Desmee_2015_PSA_mCRPC <- function() {
     # ---------------------------------------------------------------
     lkgrow      <- log(0.05)             ; label("Prostate-cell proliferation rate r (1/day)")  # Table I: r = 0.05 day^-1, log-normal
     lpsa0    <- log(80)               ; label("Baseline PSA value PSA0 (ng/mL)")             # Table I: PSA0 = 80 ng/mL, log-normal
-    logiteps <- log(0.3 / (1 - 0.3))  ; label("Logit of chemotherapy effectiveness epsilon; back-transform in (0,1) (unitless)")  # Table I: eps = 0.3, logit-normal
+    logitefficacy <- log(0.3 / (1 - 0.3))  ; label("Logit of chemotherapy effectiveness epsilon; back-transform in (0,1) (unitless)")  # Table I: eps = 0.3, logit-normal
     ltesc    <- log(140)              ; label("Treatment-escape time Tesc (day)")            # Table I: Tesc = 140 day, log-normal
 
     # ---------------------------------------------------------------
@@ -100,7 +100,7 @@ Desmee_2015_PSA_mCRPC <- function() {
     # biological values, see refs [21] and [22].
     # ---------------------------------------------------------------
     ld_fix     <- fixed(log(0.046)) ; label("Cell death rate d; Tu 1996; apoptotic-index 5% => half-life 15 days (1/day)")  # paper Methods, ref [21]
-    ldelta_fix <- fixed(log(0.23))  ; label("PSA elimination rate delta; Polascik 1999; PSA half-life ~3 days (1/day)")    # paper Methods, ref [22]
+    lkdeg_psa <- fixed(log(0.23))  ; label("PSA elimination rate delta; Polascik 1999; PSA half-life ~3 days (1/day)")    # paper Methods, ref [22]
 
     # ---------------------------------------------------------------
     # Weibull baseline-hazard parameters and PSA-survival link (Table II).
@@ -119,7 +119,7 @@ Desmee_2015_PSA_mCRPC <- function() {
     # ---------------------------------------------------------------
     etalkgrow      ~ 0.01    # Table I: omega = 0.1  on log(r)        => variance 0.01
     etalpsa0    ~ 0.36    # Table I: omega = 0.6  on log(PSA0)     => variance 0.36
-    etalogiteps ~ 2.25    # Table I: omega = 1.5  on logit(eps)    => variance 2.25
+    etalogitefficacy ~ 2.25    # Table I: omega = 1.5  on logit(eps)    => variance 2.25
     etaltesc    ~ 0.36    # Table I: omega = 0.6  on log(Tesc)     => variance 0.36
 
     # ---------------------------------------------------------------
@@ -134,18 +134,18 @@ Desmee_2015_PSA_mCRPC <- function() {
     # 1. Individual PSA-kinetic parameters
     r        <- exp(lkgrow + etalkgrow)
     psa0     <- exp(lpsa0 + etalpsa0)
-    le       <- logiteps + etalogiteps
-    eps      <- expit(le)                # logit-normal back-transform => (0,1)
+    le       <- logitefficacy + etalogitefficacy
+    efficacy      <- expit(le)                # logit-normal back-transform => (0,1)
     tesc     <- exp(ltesc + etaltesc)
 
     # 2. Fixed mechanistic rate constants
     d_cell   <- exp(ld_fix)                            # 1/day
-    delta    <- exp(ldelta_fix)                        # 1/day
+    delta    <- exp(lkdeg_psa)                        # 1/day
 
     # 3. Time-varying chemotherapy effectiveness (paper Eq. 2)
     #    e(t) = eps  if t <= tesc
     #    e(t) = 0    if t >  tesc
-    e_t      <- ifelse(t <= tesc, eps, 0)
+    e_t      <- ifelse(t <= tesc, efficacy, 0)
 
     # 4. Mechanistic ODE system (paper Eq. 1)
     #    dC/dt   = (r * (1 - e(t)) - d) * C

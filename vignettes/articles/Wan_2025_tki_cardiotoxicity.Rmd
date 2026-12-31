@@ -146,7 +146,7 @@ structure and constants:
 | `kinj`, `EC50inj`, `hill_inj`, `Cth`, `EC50MMP`, `EEC` | per TKI | Table 1 (`kinj` x 1e-2, 1/h) |
 | `emax_inj` | 1 | Section 4.2.1 |
 | Injury and death chain | -- | Eqs. 1-8 |
-| `tau_inj`, `kin_mmp`, `kin_atp`, `n_atp` | 4.9 h, 0.96 1/h, 0.032 1/h, 0.8 | Sang 2024 Table I (DOX-TRZ fit), adopted per Section 4.2.4 |
+| `mtt_inj_stage`, `kin_mmp`, `kin_atp`, `n_atp` | 4.9 h, 0.96 1/h, 0.032 1/h, 0.8 | Sang 2024 Table I (DOX-TRZ fit), adopted per Section 4.2.4 |
 | `kout_mmp = kin_mmp`, `kout_atp = kin_atp` | -- | Baselines MMP0 = ATP0 = 1 (Sang 2024) |
 | MMP and ATP turnover | -- | Eqs. 9-11 |
 | `eaac`, ATP50 = ATP50_ref / (1 - EAAC), AAC | -- | Eqs. 12-14 (Eq. 13 corrected, see below) |

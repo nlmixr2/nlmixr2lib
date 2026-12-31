@@ -120,7 +120,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
 
     # Tumour growth (Gompertz), from the vehicle-only fit and held constant
     # in the PK-TGI run (Table 3, upper block).
-    lbeta <- fixed(log(0.0059))
+    lkgrow <- fixed(log(0.0059))
     label("Gompertz tumour growth rate constant beta (1/h)") # Table 3, beta = 0.0059 1/h (RSE 17.2%, vehicle fit); PK-TGI Monolix output beta_pop = 0.0059 (no SE)
     ltsmax <- fixed(log(929))
     label("Maximum tumour volume TSmax (mm^3)") # PK-TGI Monolix output TSmax_pop = 929 (no SE); Table 3 928.39 mm^3 (RSE 8.48%, vehicle fit)
@@ -160,7 +160,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     k21 <- exp(lk21 + etalk21)
     kdec <- exp(lkdec + etalkdec)
     vc <- exp(lvc + etalvc)
-    beta <- exp(lbeta)
+    kgrow <- exp(lkgrow)
     tsmax <- exp(ltsmax)
     mtt_effect <- exp(lmtt_effect + etalmtt_effect)
 
@@ -196,7 +196,7 @@ Khera_2024_dyp688_mouse_tgi <- function() {
     # Gompertz growth with first-order kill. The authors bound log() away
     # from zero with max(1e-6, TS) and stop growth above 1e12 mm^3.
     tumor_size(0) <- TUM_VOL
-    ts_rate <- tumor_size * beta * log(tsmax / max(1e-6, tumor_size)) - effect * tumor_size
+    ts_rate <- tumor_size * kgrow * log(tsmax / max(1e-6, tumor_size)) - effect * tumor_size
     if (tumor_size > 1e12) ts_rate <- 0
     d/dt(tumor_size) <- ts_rate
 

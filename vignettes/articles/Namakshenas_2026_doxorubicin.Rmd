@@ -124,7 +124,7 @@ inside `model()` (`r37 <- 3600/tau37`, `fpst_h <- fpst*3600`,
 The cellular-uptake constants K1ci, K2ci (Table 2) are reported per 10<sup>5</sup>
 cells. The intracellular state `cdox_it` is carried in &micro;g/mL "consistent
 with the other compartments" (Methods), so the influx terms are converted with
-`conv = rho_cells / 1e8` (a per-cell amount of 1 ng/10<sup>5</sup> cells at
+`conv = density_cell_tumor / 1e8` (a per-cell amount of 1 ng/10<sup>5</sup> cells at
 5 &times; 10<sup>8</sup> cells/mL is 5 &micro;g/mL). The efflux term
 `k3ci * k5ci * cdox_it` carries **no** `conv` factor: `cdox_it` is already in
 &micro;g/mL and `slope_efflux` acts on the per-cell intracellular amount, so the
@@ -368,7 +368,7 @@ stopifnot(sel$pct_change_15_to_90[1] > sel$pct_change_15_to_90[2])
   therefore encoded as a parameter with baseline 1.0. In the El-Kareh and Secomb
   uptake law the efflux coefficient is dimensionless and acts on the per-cell
   intracellular amount; the influx constants K1ci/K2ci are converted to the
-  &micro;g/mL state basis via `conv = rho_cells/1e8`, and the conversion cancels
+  &micro;g/mL state basis via `conv = density_cell_tumor/1e8`, and the conversion cancels
   on the efflux term. The baseline-1 reading is validated by the Figure 6 gate
   above: it reproduces the paper's L-DAN C<sub>i,max</sub> at all nine
   (duration, efflux) conditions within ~15% at the centre.

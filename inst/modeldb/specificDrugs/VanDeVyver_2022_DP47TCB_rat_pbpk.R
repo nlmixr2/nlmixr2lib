@@ -32,20 +32,7 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
   )
   vignette <- "VanDeVyver_2022_mab_brain_uptake_rat_pbpk"
   dosing <- c("central", "brain_csf_lv")
-  paper_specific_parameters <- c(
-    "logitsigma_bbb",
-    "logitsigma_bcsfb",
-    "logitsigma_csf_isf",
-    "q_peripheral_tissue_lymph",
-    "qb_csf",
-    "qb_isf",
-    "k_clupt",
-    "sigma_tv",
-    "sigma_tl",
-    "sigma_bisf",
-    "sigma_csf",
-    "f_recycling_vascular"
-  )
+  paper_specific_parameters <- c("qb_csf", "qb_isf", "k_clupt", "f_recycling_vascular")
 
   units <- list(time = "h", dosing = "nmol", concentration = "nM")
 
@@ -108,9 +95,9 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
     # ISF PK (constant/additive error).
     # ============================================================
     lkdeg <- log(7.76); label("Endosomal degradation rate constant of unbound antibody kdeg (1/h)") # Table 3, DP47-TCB: kdeg = 7.76 1/h (CV 410%)
-    logitsigma_bbb <- log(0.9946 / (1 - 0.9946)); label("Logit-transformed net reflection coefficient across BBB sigma_uptake,BBB (unitless)") # Table 3, DP47-TCB: sigma_uptake,BBB = 0.9946 (CV 0.0304%; logit-transformed)
-    logitsigma_bcsfb <- log(0.9855 / (1 - 0.9855)); label("Logit-transformed net reflection coefficient across BCSFB sigma_uptake,BCSFB (unitless)") # Table 3, DP47-TCB: sigma_uptake,BCSFB = 0.9855 (CV 0.1013%; logit-transformed)
-    logitsigma_csf_isf <- fixed(log(0.9994 / (1 - 0.9994))); label("Logit-transformed reflection coefficient across CSF-ISF barrier, taken from EGFRvIII-TCB fit (unitless)") # Methods 2.5.3 / Results 3.4 / Table 3: fixed to EGFRvIII-TCB value 0.9994
+    logitreflection_vascular_bbb <- log(0.9946 / (1 - 0.9946)); label("Logit-transformed net reflection coefficient across BBB sigma_uptake,BBB (unitless)") # Table 3, DP47-TCB: sigma_uptake,BBB = 0.9946 (CV 0.0304%; logit-transformed)
+    logitreflection_vascular_bcsfb <- log(0.9855 / (1 - 0.9855)); label("Logit-transformed net reflection coefficient across BCSFB sigma_uptake,BCSFB (unitless)") # Table 3, DP47-TCB: sigma_uptake,BCSFB = 0.9855 (CV 0.1013%; logit-transformed)
+    logitreflection_csf_isf <- fixed(log(0.9994 / (1 - 0.9994))); label("Logit-transformed reflection coefficient across CSF-ISF barrier, taken from EGFRvIII-TCB fit (unitless)") # Methods 2.5.3 / Results 3.4 / Table 3: fixed to EGFRvIII-TCB value 0.9994
 
     # ============================================================
     # Fixed rat physiological parameters (Van De Vyver 2022 Table 1;
@@ -146,10 +133,10 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
     koff_fcrn <- fixed(144); label("FcRn dissociation rate constant (1/h)") # Table 1: Koff,FcRn = 144 1/h (Chang 2019 / Bloomingdale 2021)
 
     # Fixed physiological reflection coefficients
-    sigma_tv <- fixed(0.9212); label("Vascular reflection coefficient for peripheral tissue ISF (unitless)") # Table 1: sigma_TV = 0.9212 (Bloomingdale 2021)
-    sigma_tl <- fixed(0.2); label("Lymphatic reflection coefficient from peripheral tissue ISF (unitless)") # Table 1: sigma_TL = 0.2 (Chang 2019 / Bloomingdale 2021)
-    sigma_bisf <- fixed(0.2); label("Reflection coefficient on outflow from brain ISF (unitless)") # Table 1: sigma_BISF = 0.2 (Chang 2019 / Bloomingdale 2021)
-    sigma_csf <- fixed(0.2); label("Reflection coefficient on outflow from subarachnoid space (unitless)") # Table 1: sigma_CSF = 0.2 (Chang 2019 / Bloomingdale 2021)
+    reflection_vascular_peripheral_tissue <- fixed(0.9212); label("Vascular reflection coefficient for peripheral tissue ISF (unitless)") # Table 1: sigma_TV = 0.9212 (Bloomingdale 2021)
+    reflection_lymph_peripheral_tissue <- fixed(0.2); label("Lymphatic reflection coefficient from peripheral tissue ISF (unitless)") # Table 1: sigma_TL = 0.2 (Chang 2019 / Bloomingdale 2021)
+    reflection_lymph_brain_isf <- fixed(0.2); label("Reflection coefficient on outflow from brain ISF (unitless)") # Table 1: sigma_BISF = 0.2 (Chang 2019 / Bloomingdale 2021)
+    reflection_lymph_subarachnoid <- fixed(0.2); label("Reflection coefficient on outflow from subarachnoid space (unitless)") # Table 1: sigma_CSF = 0.2 (Chang 2019 / Bloomingdale 2021)
 
     # Residual error: Section 2.5.3 specifies proportional error for serum and
     # constant (additive) error for CSF and brain ISF, but does not report
@@ -162,9 +149,9 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
   model({
     # 1. Back-transform estimated parameters
     kdeg <- exp(lkdeg)
-    sigma_bbb <- expit(logitsigma_bbb)
-    sigma_bcsfb <- expit(logitsigma_bcsfb)
-    sigma_csf_isf <- expit(logitsigma_csf_isf)
+    reflection_vascular_bbb <- expit(logitreflection_vascular_bbb)
+    reflection_vascular_bcsfb <- expit(logitreflection_vascular_bcsfb)
+    reflection_csf_isf <- expit(logitreflection_csf_isf)
 
     # 2. Derived physiological rates and ventricular split fraction
     # CLupT = kCLupT * V_TissueEndo (Bloomingdale 2021 Eq. 6)
@@ -194,7 +181,7 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
     #    removed and sigma_CSF_ISF applied to CSF-ISF transfer).
     d/dt(central) <- (q_peripheral_tissue - q_peripheral_tissue_lymph) * c_tv + (q_brain - q_brain_lymph) * c_bv + (q_peripheral_tissue_lymph + q_brain_lymph) * c_l -
       q_peripheral_tissue * c_p - q_brain * c_p
-    d/dt(tissue_vasc) <- q_peripheral_tissue * c_p - (q_peripheral_tissue - q_peripheral_tissue_lymph) * c_tv - (1 - sigma_tv) * q_peripheral_tissue_lymph * c_tv -
+    d/dt(tissue_vasc) <- q_peripheral_tissue * c_p - (q_peripheral_tissue - q_peripheral_tissue_lymph) * c_tv - (1 - reflection_vascular_peripheral_tissue) * q_peripheral_tissue_lymph * c_tv -
       clup_t * c_tv + clup_t * f_recycling_vascular * c_tissue_endosome_bound
     d/dt(tissue_endosome_unbound) <- clup_t * (c_tv + c_ti) +
       v_tissue_e * (-kon_fcrn * c_tissue_endosome_unbound * c_fcrn + koff_fcrn * c_tissue_endosome_bound - kdeg * c_tissue_endosome_unbound)
@@ -202,23 +189,23 @@ VanDeVyver_2022_DP47TCB_rat_pbpk <- function() {
       clup_t * c_tissue_endosome_bound
     d/dt(tissue_fcrn) <- -v_tissue_e * (kon_fcrn * c_tissue_endosome_unbound * c_fcrn - koff_fcrn * c_tissue_endosome_bound) +
       clup_t * c_tissue_endosome_bound
-    d/dt(tissue_isf) <- (1 - sigma_tv) * q_peripheral_tissue_lymph * c_tv - (1 - sigma_tl) * q_peripheral_tissue_lymph * c_ti +
+    d/dt(tissue_isf) <- (1 - reflection_vascular_peripheral_tissue) * q_peripheral_tissue_lymph * c_tv - (1 - reflection_lymph_peripheral_tissue) * q_peripheral_tissue_lymph * c_ti +
       clup_t * (1 - f_recycling_vascular) * c_tissue_endosome_bound - clup_t * c_ti
-    d/dt(lymph) <- (1 - sigma_tl) * q_peripheral_tissue_lymph * c_ti + (1 - sigma_csf) * qb_csf * c_sas +
-      (1 - sigma_bisf) * qb_isf * c_bi - (q_peripheral_tissue_lymph + q_brain_lymph) * c_l
+    d/dt(lymph) <- (1 - reflection_lymph_peripheral_tissue) * q_peripheral_tissue_lymph * c_ti + (1 - reflection_lymph_subarachnoid) * qb_csf * c_sas +
+      (1 - reflection_lymph_brain_isf) * qb_isf * c_bi - (q_peripheral_tissue_lymph + q_brain_lymph) * c_l
 
     d/dt(brain_vascular) <- q_brain * c_p - (q_brain - q_brain_lymph) * c_bv -
-      (1 - sigma_bbb) * qb_isf * c_bv - (1 - sigma_bcsfb) * qb_csf * c_bv
-    d/dt(brain_isf) <- (1 - sigma_bbb) * qb_isf * c_bv - (1 - sigma_bisf) * qb_isf * c_bi -
-      (1 - sigma_csf_isf) * qb_isf * c_bi + (1 - sigma_csf_isf) * qb_isf * c_sas
-    d/dt(brain_csf_lv) <- f_lv * (1 - sigma_bcsfb) * qb_csf * c_bv +
-      f_lv * (1 - sigma_csf_isf) * qb_isf * c_bi - (f_lv * qb_csf + f_lv * qb_isf) * c_lv
-    d/dt(brain_csf_tfv) <- (1 - f_lv) * (1 - sigma_bcsfb) * qb_csf * c_bv +
-      (1 - f_lv) * (1 - sigma_csf_isf) * qb_isf * c_bi +
+      (1 - reflection_vascular_bbb) * qb_isf * c_bv - (1 - reflection_vascular_bcsfb) * qb_csf * c_bv
+    d/dt(brain_isf) <- (1 - reflection_vascular_bbb) * qb_isf * c_bv - (1 - reflection_lymph_brain_isf) * qb_isf * c_bi -
+      (1 - reflection_csf_isf) * qb_isf * c_bi + (1 - reflection_csf_isf) * qb_isf * c_sas
+    d/dt(brain_csf_lv) <- f_lv * (1 - reflection_vascular_bcsfb) * qb_csf * c_bv +
+      f_lv * (1 - reflection_csf_isf) * qb_isf * c_bi - (f_lv * qb_csf + f_lv * qb_isf) * c_lv
+    d/dt(brain_csf_tfv) <- (1 - f_lv) * (1 - reflection_vascular_bcsfb) * qb_csf * c_bv +
+      (1 - f_lv) * (1 - reflection_csf_isf) * qb_isf * c_bi +
       (f_lv * qb_csf + f_lv * qb_isf) * c_lv - q_brain_lymph * c_tfv
     d/dt(brain_csf_cm) <- q_brain_lymph * (c_tfv - c_cm)
-    d/dt(brain_csf_sas) <- q_brain_lymph * c_cm - (1 - sigma_csf) * qb_csf * c_sas -
-      (1 - sigma_csf_isf) * qb_isf * c_sas
+    d/dt(brain_csf_sas) <- q_brain_lymph * c_cm - (1 - reflection_lymph_subarachnoid) * qb_csf * c_sas -
+      (1 - reflection_csf_isf) * qb_isf * c_sas
 
     # 5. Initial condition for free FcRn in peripheral tissue endosomes
     tissue_fcrn(0) <- fcrn_ss * v_tissue_e

@@ -20,7 +20,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkgrow", "ltumor_lin_growth", "lspac", "lsde", "lpac_mw")
+  paper_specific_parameters <- c("lspac", "lsde", "lpac_mw")
 
   compartmentData <- list(
     central = list(analyte = "PAC", units = NA_character_, specimen = "plasma", verified = FALSE),
@@ -116,7 +116,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     label("Exponential tumor-growth rate constant lambda0 (1/h)")  # Ande 2018 Table 3
     ltumor_lin_growth <- log(7.3)
     label("Linear tumor-growth rate constant lambda1 (cells/h)")  # Ande 2018 Table 3
-    lpsi     <- fixed(log(20))
+    lpow_growth_switch     <- fixed(log(20))
     label("Simeoni exponential-to-linear transition exponent psi (unitless)")  # Ande 2018 Table 3
     lkd      <- log(0.0096)
     label("JIMT-1 cell-death rate constant kd; cells / h per unit caspase-3 change (cells/h)")  # Ande 2018 Table 3
@@ -175,7 +175,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     sde      <- exp(lsde)
     kgrow  <- exp(lkgrow)
     tumor_lin_growth  <- exp(ltumor_lin_growth)
-    psi      <- exp(lpsi)
+    pow_growth_switch      <- exp(lpow_growth_switch)
     kd       <- exp(lkd)
     tumor0       <- exp(ltumor0)
     pac_mw   <- exp(lpac_mw)
@@ -237,7 +237,7 @@ Ande_2018_paclitaxel_everolimus_dasatinib <- function() {
     #         - kd * (transit5 - 1) * R
     delta_casp <- transit5 - 1
     grow_num   <- kgrow * tumor
-    grow_den   <- (1 + (kgrow * tumor / tumor_lin_growth) ^ psi) ^ (1 / psi)
+    grow_den   <- (1 + (kgrow * tumor / tumor_lin_growth) ^ pow_growth_switch) ^ (1 / pow_growth_switch)
     d/dt(tumor) <- grow_num / grow_den - kd * delta_casp * tumor
 
     # ===================================================================

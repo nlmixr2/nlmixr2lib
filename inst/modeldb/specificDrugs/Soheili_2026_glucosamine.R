@@ -139,9 +139,9 @@ Soheili_2026_glucosamine <- function() {
     label("Exponent of the JSW-GAG power relationship; paper: gamma (unitless)") # Table 4 'gamma' = 1.0, fixed (linear)
     kon_placebo <- fixed(0.02)
     label("Onset rate constant of the placebo response on pain; paper: kpl (1/day)") # Table 4 'kpl' = 0.02 day-1, fixed
-    alpha_struct <- fixed(150)
+    slope_pain_struct <- fixed(150)
     label("WOMAC pain increase per unit of GAG lost from baseline; paper: alpha_struct; WOMAC points per unit fraction of GAG (unitless)") # Table 4 'alpha_struct' = 150 WOMAC points/fraction GAG, fixed
-    beta_drug <- fixed(5.0)
+    emax_pain <- fixed(5.0)
     label("Maximum direct analgesic effect on WOMAC pain; paper: beta_drug; WOMAC points on the 0-100 scale (unitless)") # Table 4 'beta_drug' = 5.0 WOMAC points, assumed
     ec50_pain <- fixed(3.0)
     label("Synovial concentration for half-maximal direct analgesic effect; paper: EC50,pain (ug/mL)") # Table 4 'EC50,pain' = 3.0 ug/mL, assumed
@@ -218,9 +218,9 @@ Soheili_2026_glucosamine <- function() {
 
     # Module C: WOMAC pain, 0-100 normalized scale (Methods equation;
     # Appendix S1.3); the code bounds it to [0, 100].
-    pain_struct <- alpha_struct * max(0, gag0_i - gag_b)
+    pain_struct <- slope_pain_struct * max(0, gag0_i - gag_b)
     pain_placebo <- pmax * (1 - exp(-kon_placebo * tday))
-    pain_drug <- beta_drug * csyn / (ec50_pain + csyn)
+    pain_drug <- emax_pain * csyn / (ec50_pain + csyn)
     womacpain <- min(max(pain0_i + pain_struct - pain_placebo - pain_drug, 0), 100)
 
     jsw ~ add(addSd_jsw)

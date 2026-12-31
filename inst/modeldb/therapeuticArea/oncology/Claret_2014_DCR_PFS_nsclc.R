@@ -179,7 +179,7 @@ Claret_2014_DCR_PFS_nsclc <- function() {
     )
   )
 
-  paper_specific_parameters <- c("mu_pfs_int")
+  paper_specific_parameters <- c("mean_log_time_pfs_int")
 
   ini({
     # ------------------------------------------------------------------
@@ -220,7 +220,7 @@ Claret_2014_DCR_PFS_nsclc <- function() {
     # and standard errors only.
     # ------------------------------------------------------------------
 
-    mu_pfs_int <- 0.466; label("Intercept of the log-normal AFT location parameter for PFS in a reference patient: progressive disease at week 8 and chemotherapy alone (month)")  # Table 3 Intercept = 0.466 (SE 0.0477, z 9.8, P < .00001)
+    mean_log_time_pfs_int <- 0.466; label("Intercept of the log-normal AFT location parameter for PFS in a reference patient: progressive disease at week 8 and chemotherapy alone (month)")  # Table 3 Intercept = 0.466 (SE 0.0477, z 9.8, P < .00001)
 
     cov_dcr_mu_pfs <- 1.378; label("Additive effect of week-8 disease control (RESP_DCR) on the PFS log-normal AFT location parameter; median PFS is exp(1.378) = 3.97-fold longer with disease control (unitless)")  # Table 3 DCR = 1.378 (SE 0.0525, z 26.2, P < .00001)
 
@@ -237,7 +237,7 @@ Claret_2014_DCR_PFS_nsclc <- function() {
     #    deliberately absent -- they were eliminated in backward selection;
     #    see covariatesDataExcluded.
     # ------------------------------------------------------------------
-    mu_pfs <- mu_pfs_int + cov_dcr_mu_pfs * RESP_DCR + cov_bev_mu_pfs * DRUG_BEV
+    mu_pfs <- mean_log_time_pfs_int + cov_dcr_mu_pfs * RESP_DCR + cov_bev_mu_pfs * DRUG_BEV
 
     # Median PFS in months, exp(mu_pfs), because the log-normal median is
     # exp of the AFT location parameter. This is the quantity the paper's

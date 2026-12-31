@@ -39,11 +39,7 @@ Kreig_2026_hiv_mouse_tom <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c(
-    "lmu_m",
-    "logitfphase1",
-    "lvirus0"
-  )
+  paper_specific_parameters <- c("logitfphase1")
 
   population <- list(
     species = "mouse (humanized T-cell-only mouse, TOM; NSG background)",
@@ -65,8 +61,8 @@ Kreig_2026_hiv_mouse_tom <- function() {
     # not report its variance, so no eta is carried and the model returns the
     # typical-value curve.
     logitfphase1 <- qlogis(0.998); label("Fraction A of the initial viral load decaying in the first (fast) phase; logit scale (unitless)") # Table 1 biphasic TOM 'A' = 0.998 (0.996, 1)
-    ldelta <- log(3.7); label("First-phase decay rate delta, loss rate of short-lived infected cells (1/week)") # Table 1 biphasic TOM 'delta (/week)' = 3.7 (2.4, 5.8); t1/2 = log(2)/delta = 1.3 days
-    lmu_m <- log(6.37e-05); label("Second-phase decay rate mu_M, loss rate of long-lived infected cells (1/week)") # Table 1 biphasic TOM 'mu_M (/week)' = 6.37e-05 (0, 8.78e+24); t1/2 = 10,881 weeks
+    lkdeath_infected <- log(3.7); label("First-phase decay rate delta, loss rate of short-lived infected cells (1/week)") # Table 1 biphasic TOM 'delta (/week)' = 3.7 (2.4, 5.8); t1/2 = log(2)/delta = 1.3 days
+    lkdeath_infected_long_lived <- log(6.37e-05); label("Second-phase decay rate mu_M, loss rate of long-lived infected cells (1/week)") # Table 1 biphasic TOM 'mu_M (/week)' = 6.37e-05 (0, 8.78e+24); t1/2 = 10,881 weeks
     lvirus0 <- log(10^5.5); label("Viral load at the start of therapy V0 (copies/mL)") # Table 1 biphasic TOM 'V0' = 5.5 (5.2, 5.8) log10 copies/mL
 
     addSd <- fixed(0); label("Additive residual SD on log10 viral load; not reported (log10 copies/mL)") # Methods 'Data fitting' constant error model on log10 VL; SD not reported
@@ -74,13 +70,13 @@ Kreig_2026_hiv_mouse_tom <- function() {
 
   model({
     fphase1 <- expit(logitfphase1)
-    delta <- exp(ldelta)
-    mu_m <- exp(lmu_m)
+    kdeath_infected <- exp(lkdeath_infected)
+    kdeath_infected_long_lived <- exp(lkdeath_infected_long_lived)
     virus0 <- exp(lvirus0)
 
     # Methods 'Model': V(t) = V0 * (A exp(-delta t) + (1 - A) exp(-mu_M t)),
     # the eps = 1, large-c limit of the T*/M*/V system (B = 1 - A).
-    viral_load <- virus0 * (fphase1 * exp(-delta * t) + (1 - fphase1) * exp(-mu_m * t))
+    viral_load <- virus0 * (fphase1 * exp(-kdeath_infected * t) + (1 - fphase1) * exp(-kdeath_infected_long_lived * t))
     log10_viral_load <- log10(viral_load)
     log10_viral_load ~ add(addSd)
   })

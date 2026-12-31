@@ -93,15 +93,15 @@ SDs below are their square roots.
 | creatinine | `emax`, `lthalf_onset_creatinine`, `lthalfon`, `lec50` | 0.0797, log(0.994 d), log(123 d), log(0.0607) | Supplemental Table 1, theta5-theta8 |
 | creatinine | `etalrbase`, `etaemax`, `propSd` | 0.108, 0.0035, sqrt(0.00574) | Supplemental Table 1 |
 | fpg | `lrbase_placebo`, `lrbase_dapa`, `cov_t_diag_diab_rbase` | log(160), log(159), 0.0274 | Supplemental Table 2, theta1, theta7, theta9 |
-| fpg | `alpha_pbo`, `lbeta_pbo`, `ltd_pbo` | 0.0386, log(0.927), log(42.5 d) | Supplemental Table 2, theta2-theta4 |
+| fpg | `emax_pbo`, `lpow_pbo`, `ltd_pbo` | 0.0386, log(0.927), log(42.5 d) | Supplemental Table 2, theta2-theta4 |
 | fpg | `emax_alpha`, `lec50_alpha`, `slope_k`, `emax_add`, `lec50_add` | 0.109, log(0.161), 7.79, 20.7, log(0.258) | Supplemental Table 2, theta5, theta6, theta8, theta10, theta11 |
-| fpg | `etalrbase_placebo`, `etaalpha_pbo`, `etalrbase_dapa`, `propSd` | 0.0459, 0.0335, 0.0328, sqrt(0.024) | Supplemental Table 2 |
+| fpg | `etalrbase_placebo`, `etaemax_pbo`, `etalrbase_dapa`, `propSd` | 0.0459, 0.0335, 0.0328, sqrt(0.024) | Supplemental Table 2 |
 | hct | `rbase`, `cov_sexf_rbase`, `cov_t_diag_diab_rbase`, `cov_creat_rbase` | 43.0, 0.926, -1.07, 0.057 | Supplemental Table 3, theta1, theta5-theta7 |
-| hct | `alpha_drug`, `power_drug`, `slope_drug` | 0.232, 0.475, 0.0193 | Supplemental Table 3, theta2-theta4 |
-| hct | `etarbase`, `etaalpha_drug`, `propSd`, `addSd` | 0.00587, 0.0277, sqrt(0.000232), sqrt(1.66)/100 | Supplemental Table 3 |
+| hct | `coef_drug`, `power_drug`, `slope_drug` | 0.232, 0.475, 0.0193 | Supplemental Table 3, theta2-theta4 |
+| hct | `etarbase`, `etacoef_drug`, `propSd`, `addSd` | 0.00587, 0.0277, sqrt(0.000232), sqrt(1.66)/100 | Supplemental Table 3 |
 | sbp | `lrbase`, `slope_drug`, `cov_age_rbase`, `cov_wt_rbase` | log(128.5), 4.4, 0.181, 0.121 | Supplemental Table 4, theta1-theta4 |
 | sbp | `etalrbase`, `propSd` | 0.00798, sqrt(0.00474) | Supplemental Table 4 |
-| uacr | `lrbase`, `alpha_pbo`, `lpower_pbo`, `slope_drug` | log(5.62), -0.0931, log(0.0801), -0.054 | Supplemental Table 5, theta1-theta4 |
+| uacr | `lrbase`, `coef_pbo`, `lpower_pbo`, `slope_drug` | log(5.62), -0.0931, log(0.0801), -0.054 | Supplemental Table 5, theta1-theta4 |
 | uacr | `cov_creat_rbase`, `cov_sexf_rbase` | -0.869, 0.935 | Supplemental Table 5, theta5-theta6 |
 | uacr | omega block (baseline, alpha, power), `expSd` | 0.0312; 0.00254, 0.00989; -0.00404, -0.0287, 0.0837; sqrt(0.309) | Supplemental Table 5 |
 | uricacid | `lrbase`, `slope_drug`, `cov_creat_rbase`, `cov_wt_rbase` | log(1.56), 0.95, 1.04, 0.50 | Supplemental Table 6, theta1-theta4 |

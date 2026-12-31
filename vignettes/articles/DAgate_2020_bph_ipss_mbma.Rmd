@@ -73,16 +73,16 @@ x 30 = 0.0606 (Table 2: 0.061), `THETA(3) = 218 days` / 30 = 7.27 (Table 2:
 | Treatment effect | `eff_trt` | Eq. 3 | Eq. 3; control stream `EFFtrt` by `ARM` |
 | Initial condition | `ipss(0) <- IPSS_BL` | observed baseline | control stream `A_0(1) = obsIPSS` |
 | DISP | `ldisp` | 0.347 points/month | Table 2 |
-| DELTA placebo | `ldelta_pbo` | 0.061 /month | Table 2 |
+| DELTA placebo | `lkimprove_pbo` | 0.061 /month | Table 2 |
 | Placebo T1/2 | `lthalf_pbo` | 7.263 months | Table 2 |
-| BPHDUR on placebo magnitude | `cov_t_sympt_bph_delta_pbo` | -0.025 /year, centred at 4 y | Table 2; linear form and centre from control stream `DELTpBPHDUR` |
+| BPHDUR on placebo magnitude | `cov_t_sympt_bph_kimprove_pbo` | -0.025 /year, centred at 4 y | Table 2; linear form and centre from control stream `DELTpBPHDUR` |
 | IPSSb on DISP | `cov_ipss_bl_disp` | 0.027 /point, centred at 16 | Table 2; linear form and centre from control stream `DISPIPSS0` |
 | Alcohol use on placebo T1/2 | `cov_alcohol_use_thalf_pbo` | -0.135 | Table 2; form from control stream `T12pALCU` |
-| DELTA tamsulosin | `ldelta_tamsulosin` | 0.015 /month | Table 3 |
-| DELTA dutasteride | `ldelta_dutasteride` | 0.016 /month | Table 3 |
-| DELTA watchful waiting | `ldelta_ww` | 0.018 /month | Table 3 |
-| DELTA combination | `ldelta_fdc` | 0.032 /month | Table 3 |
-| IIV DISP, placebo, T1/2 (variances) | `etaldisp`, `etaldelta_pbo`, `etalthalf_pbo` | 0.997, 2.822, 2.758 | Table 2 |
+| DELTA tamsulosin | `lkimprove_tamsulosin` | 0.015 /month | Table 3 |
+| DELTA dutasteride | `lkimprove_dutasteride` | 0.016 /month | Table 3 |
+| DELTA watchful waiting | `lkimprove_watchful_waiting` | 0.018 /month | Table 3 |
+| DELTA combination | `lkimprove_tamsulosin_dutasteride` | 0.032 /month | Table 3 |
+| IIV DISP, placebo, T1/2 (variances) | `etaldisp`, `etalkimprove_pbo`, `etalthalf_pbo` | 0.997, 2.822, 2.758 | Table 2 |
 | Correlations in the placebo block | off-diagonals | -0.544, 0.307, -0.965 | control stream `$OMEGA BLOCK(3)` |
 | IIV treatment effects (variances) | `etaldelta_*` | tamsulosin 1.923, dutasteride 1.734, WW 1.812, combination 1.449 | Table 3 |
 | Additive residual SD | `addSd_*` | placebo 3.224, tamsulosin 3.613, dutasteride 3.506, WW 2.778, combination 3.141 | Tables 2 and 3 |

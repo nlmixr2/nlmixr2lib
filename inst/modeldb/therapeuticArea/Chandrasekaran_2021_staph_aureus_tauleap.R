@@ -24,7 +24,8 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
     "kcoop",
     "klogis",
     "ncrit",
-    "tend"
+    "tend",
+    "tol_tauleap"
   )
 
   dosing <- "unadjusted"
@@ -120,7 +121,7 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
     hyp_soap <- fixed(0); label("Skin-condition switch: 0 = alcohol-treated (Singh 1971), 1 = r1* hypothesis, 2 = rmf hypothesis (unitless)") # Results 'Parameters in the absence of alcohol pre-treatment'
 
     # ---- Simulation controls ----
-    tau_eps <- fixed(0.03); label("Tau-selection error-control parameter epsilon (unitless)") # authors' code staph/utils/tau_twocomp.py: eps = 0.03
+    tol_tauleap <- fixed(0.03); label("Tau-selection error-control parameter epsilon (unitless)") # authors' code staph/utils/tau_twocomp.py: eps = 0.03
     ncrit <- fixed(10); label("Critical-reaction threshold nc (count)") # authors' code staph/utils/tau_twocomp.py: nc = 10
     dt_seg <- fixed(0.25); label("Output segment length: the chain is advanced and reported every dt_seg (day)")
     tend <- fixed(6); label("Last time at which output segments are scheduled (day)") # authors' code: t_max = 6.0; Singh 1971 lesions scored by day 6
@@ -221,8 +222,8 @@ Chandrasekaran_2021_staph_aureus_tauleap <- function() {
         if (mu0 == 0) { mu0 <- 1e-12; sg0 <- 1e-12 }
         if (mu1 == 0) { mu1 <- 1e-12; sg1 <- 1e-12 }
         if (abs(ni - 1) < 0.5) { g1 <- 2 } else { g1 <- 2 + 1 / (ni - 1) }
-        mv0 <- max(tau_eps * nh, 1)
-        mv1 <- max(tau_eps * ni / g1, 1)
+        mv0 <- max(tol_tauleap * nh, 1)
+        mv1 <- max(tol_tauleap * ni / g1, 1)
         taup <- tscale * min(min(mv0 / mu0, mv0 * mv0 / sg0), min(mv1 / mu1, mv1 * mv1 / sg1))
         k0 <- 0; k1 <- 0; k2 <- 0; k3 <- 0; k4 <- 0; k5 <- 0
         if (taup < 10 / asum) {

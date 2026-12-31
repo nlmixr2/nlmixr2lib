@@ -216,7 +216,7 @@ Colin_2025_remimazolam_umss <- function() {
     # Minto 2000 interaction coefficient on U50, fixed to 0 (additive
     # interaction): SDC1 '0 FIX ; INT; rel.' (THETA(23)); Discussion:
     # 'assuming beta2,U50 = beta3,U50 = beta4,U50 = 0'.
-    beta2_u50 <- fixed(0)
+    interaction_remimazolam_fentanyl <- fixed(0)
     label("Minto interaction coefficient on the normalised potency U50 (unitless)") # SDC1 UMSS stream THETA(23) = 0 FIX
 
     # ---------------------------------------------------------------------
@@ -350,9 +350,9 @@ Colin_2025_remimazolam_umss <- function() {
       theta_umss2 <- u_umss2_fentanyl / (u_umss2 + u_umss2_fentanyl)
       theta_umss3 <- u_umss3_fentanyl / (u_umss3 + u_umss3_fentanyl)
     }
-    u50_umss1 <- 1 - beta2_u50 * theta_umss1 + beta2_u50 * theta_umss1^2
-    u50_umss2 <- 1 - beta2_u50 * theta_umss2 + beta2_u50 * theta_umss2^2
-    u50_umss3 <- 1 - beta2_u50 * theta_umss3 + beta2_u50 * theta_umss3^2
+    u50_umss1 <- 1 - interaction_remimazolam_fentanyl * theta_umss1 + interaction_remimazolam_fentanyl * theta_umss1^2
+    u50_umss2 <- 1 - interaction_remimazolam_fentanyl * theta_umss2 + interaction_remimazolam_fentanyl * theta_umss2^2
+    u50_umss3 <- 1 - interaction_remimazolam_fentanyl * theta_umss3 + interaction_remimazolam_fentanyl * theta_umss3^2
 
     # Cumulative probabilities P(UMSS >= k), main-text equation 5 (SDC1
     # DRUG1..DRUG3 = PGE1..PGE3).

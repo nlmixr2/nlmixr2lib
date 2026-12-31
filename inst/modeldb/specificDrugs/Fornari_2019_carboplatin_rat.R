@@ -66,11 +66,13 @@ Fornari_2019_carboplatin_rat <- function() {
     "lkcirc_mono",
     "lkcirc_plt",
     "lkcirc_rbc",
-    "lambda_t2t1_ret",
-    "lambda_t2t1_plt",
-    "lambda_cmp",
-    "lambda_mep",
-    "lambda_mpp"
+    "ratio_t2_t1_ret",
+    "ratio_t2_t1_plt",
+    "ratio_kdiff_kprol_cmp",
+    "ratio_kdiff_kprol_mep",
+    "ratio_kdiff_kprol_mpp",
+    "sf_slope_mep_ret",
+    "sf_slope_mep_plt"
   )
 
   compartmentData <- list(
@@ -256,11 +258,11 @@ Fornari_2019_carboplatin_rat <- function() {
     lmtt_ret <- log(75); label("Reticulocyte mean transit time MTTRet (h)") # Table 1 'MTTRet' = 75 (CV 4.8%)
 
     # Steady-state reparameterisation ratios (Supplementary Text S7, Equation S7)
-    lambda_t2t1_ret <- fixed(2); label("Ratio T2Ret0/T1Ret0 of the reticulocyte transit compartments, lambda1 (unitless)") # Table 1 'lambda1' = 2, Fixed
-    lambda_t2t1_plt <- fixed(2); label("Ratio T2Plt0/T1Plt0 of the platelet transit compartments, lambda2 (unitless)") # Table 1 'lambda2' = 2, Fixed
-    lambda_cmp <- fixed(1.8); label("Ratio of CMP differentiation to proliferation rate, lambda3 (unitless)") # Table 1 'lambda3' = 1.8, Fixed
-    lambda_mep <- fixed(1.8); label("Ratio of MEP differentiation to proliferation rate, lambda4 (unitless)") # Table 1 'lambda4' = 1.8, Fixed
-    lambda_mpp <- fixed(1.8); label("Ratio of MPP differentiation to proliferation rate, lambda5 (unitless)") # Table 1 'lambda5' = 1.8, Fixed
+    ratio_t2_t1_ret <- fixed(2); label("Ratio T2Ret0/T1Ret0 of the reticulocyte transit compartments, lambda1 (unitless)") # Table 1 'lambda1' = 2, Fixed
+    ratio_t2_t1_plt <- fixed(2); label("Ratio T2Plt0/T1Plt0 of the platelet transit compartments, lambda2 (unitless)") # Table 1 'lambda2' = 2, Fixed
+    ratio_kdiff_kprol_cmp <- fixed(1.8); label("Ratio of CMP differentiation to proliferation rate, lambda3 (unitless)") # Table 1 'lambda3' = 1.8, Fixed
+    ratio_kdiff_kprol_mep <- fixed(1.8); label("Ratio of MEP differentiation to proliferation rate, lambda4 (unitless)") # Table 1 'lambda4' = 1.8, Fixed
+    ratio_kdiff_kprol_mpp <- fixed(1.8); label("Ratio of MPP differentiation to proliferation rate, lambda5 (unitless)") # Table 1 'lambda5' = 1.8, Fixed
 
     # Feedback powers (Equations 11-13)
     pow_feedback_stem <- fixed(0.07); label("Feedback power on the stem-cell inflow into MPP (unitless)") # Table 1 'gamma stem' = 0.07, Fixed
@@ -272,8 +274,8 @@ Fornari_2019_carboplatin_rat <- function() {
     slope_mpp <- 2.05; label("Carboplatin damage-driven kill slope on MPP (1/uM)") # Table 2 'SlopeMPP' = 2.05 (CV 11.8%)
     slope_cmp <- 1.47; label("Carboplatin damage-driven kill slope on CMP (1/uM)") # Table 2 'SlopeCMP' = 1.47 (CV 8.6%)
     slope_mep <- 2.19; label("Carboplatin damage-driven kill slope on MEP (1/uM)") # Table 2 'SlopeMEP' = 2.19 (CV 10.3%)
-    delta_ret <- 2.8; label("Multiplier of SlopeMEP for the proliferative reticulocyte transit cells (unitless)") # Table 2 'delta Ret' = 2.8 (CV 21%)
-    delta_plt <- 0.54; label("Multiplier of SlopeMEP for the proliferative platelet transit cells (unitless)") # Table 2 'delta Plt' = 0.54 (CV 30.4%)
+    sf_slope_mep_ret <- 2.8; label("Multiplier of SlopeMEP for the proliferative reticulocyte transit cells (unitless)") # Table 2 'delta Ret' = 2.8 (CV 21%)
+    sf_slope_mep_plt <- 0.54; label("Multiplier of SlopeMEP for the proliferative platelet transit cells (unitless)") # Table 2 'delta Plt' = 0.54 (CV 30.4%)
 
     # Log-additive residual error (Table S4)
     expSd_MPP <- 0.33; label("Log-additive residual SD, MPP (unitless)") # Table S4 'sigma MPP' = 0.33
@@ -321,18 +323,18 @@ Fornari_2019_carboplatin_rat <- function() {
     t_anc0 <- kcirc_anc * bl_anc / a_anc
     t_mono0 <- kcirc_mono * bl_mono / a_mono
     t_ret0 <- kcirc_ret * bl_ret / a_ret
-    t1_ret0 <- t_ret0 / lambda_t2t1_ret
+    t1_ret0 <- t_ret0 / ratio_t2_t1_ret
     t_plt0 <- kcirc_plt * bl_plt / a_plt
-    t1_plt0 <- t_plt0 / lambda_t2t1_plt
+    t1_plt0 <- t_plt0 / ratio_t2_t1_plt
     ktr_anc <- kcirc_anc * bl_anc / bl_cmp
     ktr_mono <- kcirc_mono * bl_mono / bl_cmp
-    kprol_cmp <- (ktr_anc + ktr_mono) / lambda_cmp
+    kprol_cmp <- (ktr_anc + ktr_mono) / ratio_kdiff_kprol_cmp
     ktr_ret <- a_ret * t1_ret0^2 / (bl_mep * t_ret0)
     ktr_plt <- a_plt * t1_plt0^2 / (bl_mep * t_plt0)
-    kprol_mep <- (ktr_ret + ktr_plt) / lambda_mep
+    kprol_mep <- (ktr_ret + ktr_plt) / ratio_kdiff_kprol_mep
     ktr_cmp <- (ktr_anc + ktr_mono - kprol_cmp) * bl_cmp / bl_mpp
     ktr_mep <- (ktr_ret + ktr_plt - kprol_mep) * bl_mep / bl_mpp
-    kprol_mpp <- (ktr_cmp + ktr_mep) / lambda_mpp
+    kprol_mpp <- (ktr_cmp + ktr_mep) / ratio_kdiff_kprol_mpp
     kprol_ret <- a_ret * (1 - t1_ret0 / t_ret0)
     kprol_plt <- a_plt * (1 - t1_plt0 / t_plt0)
     kstem <- (ktr_cmp + ktr_mep - kprol_mpp) * bl_mpp
@@ -377,17 +379,17 @@ Fornari_2019_carboplatin_rat <- function() {
     # sensitive transit compartments then one non-proliferative (Equation 7).
     # The T1Plt outflow uses aPlt (Equation 7 prints aRet; see vignette).
     d/dt(precursor1_ret) <- kprol_ret * fdbk_prol_ret * precursor1_ret -
-      delta_ret * slope_mep * kprol_ret * damage * precursor1_ret +
+      sf_slope_mep_ret * slope_mep * kprol_ret * damage * precursor1_ret +
       ktr_ret * mep - a_ret * precursor1_ret
     d/dt(precursor2_ret) <- kprol_ret * fdbk_prol_ret * precursor2_ret -
-      delta_ret * slope_mep * kprol_ret * damage * precursor2_ret +
+      sf_slope_mep_ret * slope_mep * kprol_ret * damage * precursor2_ret +
       a_ret * precursor1_ret - a_ret * precursor2_ret
     d/dt(precursor3_ret) <- a_ret * precursor2_ret - a_ret * precursor3_ret
     d/dt(precursor1_plt) <- kprol_plt * fdbk_prol_plt * precursor1_plt -
-      delta_plt * slope_mep * kprol_plt * damage * precursor1_plt +
+      sf_slope_mep_plt * slope_mep * kprol_plt * damage * precursor1_plt +
       ktr_plt * mep - a_plt * precursor1_plt
     d/dt(precursor2_plt) <- kprol_plt * fdbk_prol_plt * precursor2_plt -
-      delta_plt * slope_mep * kprol_plt * damage * precursor2_plt +
+      sf_slope_mep_plt * slope_mep * kprol_plt * damage * precursor2_plt +
       a_plt * precursor1_plt - a_plt * precursor2_plt
     d/dt(precursor3_plt) <- a_plt * precursor2_plt - a_plt * precursor3_plt
 

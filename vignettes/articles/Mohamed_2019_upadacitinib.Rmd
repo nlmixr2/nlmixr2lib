@@ -94,24 +94,24 @@ collects them.
 
 | Parameter | BALANCE I (`_tnfir`) | BALANCE II (`_mtxir`) | Source |
 |-----------|----------------------|------------------------|--------|
-| `llambda01` (K01) | log(0.0209) /day | log(0.0132) /day (male) | Tables S1 / S2 |
-| `llambda10` (K10) | log(0.0339) /day | log(0.0550) /day (anti-CCP negative, DAS28-CRP 5.66) | Tables S1 / S2 |
-| `llambda12` (K12) | log(0.0309) /day | log(0.0204) /day | Tables S1 / S2 |
-| `llambda21` (K21) | log(0.0589) /day | log(0.0407) /day | Tables S1 / S2 |
-| `llambda23` (K23) | log(0.0269) /day | log(0.0234) /day | Tables S1 / S2 |
-| `llambda32` (K32) | log(0.0263) /day | log(0.0240) /day | Tables S1 / S2 |
-| `llambda0d` (K0D) | log(0.00269) /day | log(0.00120) /day | Tables S1 / S2 |
-| `llambda1d` (K1D) | log(0.000246) /day | log(0.000891) /day | Tables S1 / S2 |
-| `llambda2d` (K2D) | log(0.000871) /day | log(0.000617) /day | Tables S1 / S2 |
-| `llambda3d` (K3D) | fixed(log(1e-10)) /day | log(0.000468) /day | Table S1 ('1E-10 (fixed)') / Table S2 |
+| `lk_noresp_acr20` (K01) | log(0.0209) /day | log(0.0132) /day (male) | Tables S1 / S2 |
+| `lk_acr20_noresp` (K10) | log(0.0339) /day | log(0.0550) /day (anti-CCP negative, DAS28-CRP 5.66) | Tables S1 / S2 |
+| `lk_acr20_acr50` (K12) | log(0.0309) /day | log(0.0204) /day | Tables S1 / S2 |
+| `lk_acr50_acr20` (K21) | log(0.0589) /day | log(0.0407) /day | Tables S1 / S2 |
+| `lk_acr50_acr70` (K23) | log(0.0269) /day | log(0.0234) /day | Tables S1 / S2 |
+| `lk_acr70_acr50` (K32) | log(0.0263) /day | log(0.0240) /day | Tables S1 / S2 |
+| `lk_noresp_dropout` (K0D) | log(0.00269) /day | log(0.00120) /day | Tables S1 / S2 |
+| `lk_acr20_dropout` (K1D) | log(0.000246) /day | log(0.000891) /day | Tables S1 / S2 |
+| `lk_acr50_dropout` (K2D) | log(0.000871) /day | log(0.000617) /day | Tables S1 / S2 |
+| `lk_acr70_dropout` (K3D) | fixed(log(1e-10)) /day | log(0.000468) /day | Table S1 ('1E-10 (fixed)') / Table S2 |
 | `lemax` | log(0.766) | log(1.19) | Tables S1 / S2 |
 | `lec50` | log(12.2) ng/mL | log(2.97) ng/mL | Tables S1 / S2; text, Results |
 | `lhill` | log(3.46) | (none; Hill = 1) | Table S1 'Hill factor' |
 | `cov_early_emax` (tvtshift) | 2.15 | (none) | Table S1 and footnote b: Emax x (1 + tvtshift) in the first two weeks |
 | `cov_crp_emax` | 0.276 | (none) | Table S1 'Exponent for the Effect of Baseline hs-CRP on Emax' |
-| `cov_das28_lambda10` | (none) | -2.26 | Table S2 'Exponent for the Effect of Baseline DAS28-CRP on K10' |
-| `cov_sexf_lambda01` | (none) | 1.7 | Table S2 'Ratio of K01 in females relative to males' |
-| `cov_anticcp_lambda10` | (none) | 0.394 | Table S2 'Ratio of K10 in anti-CCP positive relative to negative status subject' |
+| `cov_das28_k_acr20_noresp` | (none) | -2.26 | Table S2 'Exponent for the Effect of Baseline DAS28-CRP on K10' |
+| `cov_sexf_k_noresp_acr20` | (none) | 1.7 | Table S2 'Ratio of K01 in females relative to males' |
+| `cov_anticcp_k_acr20_noresp` | (none) | 0.394 | Table S2 'Ratio of K10 in anti-CCP positive relative to negative status subject' |
 | `lka`, `lcl`, `lvc`, `lvp`, `lq`, `ltlag` | 12.3 /h, 39.7 x 0.76 L/h, 146 L, 64.3 L, 3.23 L/h, 0.48 h | same | Klunder 2017 Table 3 (RA arm) |
 | `cov_sexf_cl`, `cov_crcl_cl`, `cov_sexf_vc`, `cov_wt_vc` | log(0.86), 0.32, log(0.75), 0.50 | same | Klunder 2017 Table 3 |
 | `etalka`, `etalcl`, `etalvc` | 2.25, 0.0676, 0.0729 | same | Klunder 2017 Table 3 (RA %ISV squared) |
@@ -613,7 +613,7 @@ confirming that the packaged concentration driver is the one the paper used.
   nlmixr2 accepts the model.
 * **Creatinine clearance.** Not reported in the paper; drawn around
   100 mL/min for the virtual cohorts. It affects only the PK driver.
-* **Naming.** The paper's K01 ... K3D are named `lambda01` ... `lambda3d`
+* **Naming.** The paper's K01 ... K3D are named `k_noresp_acr20` ... `k_acr70_dropout`
   because `k12` / `k21` are the PK micro-constants in the same model.
   Baseline anti-CCP status uses the `ANTICCP_POS` covariate column. The
   state-occupancy compartments follow the `s_<state>` shape of the other

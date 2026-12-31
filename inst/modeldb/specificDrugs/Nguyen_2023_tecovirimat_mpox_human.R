@@ -152,7 +152,7 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     # Human lesion viral dynamics -- Table 1, human block (N = 54).
     lreproduction_basic <- log(5.60); label("Within-host basic reproduction number R0 (unitless)") # Table 1 'R0' = 5.60 (RSE 21%)
     lpmut0 <- log(1.32e6); label("Product p x mu x T0 of production rate, infectious proportion and target cells (copies/day)") # Table 1 'pmuT0 (copies/mL/day)' = 1.32 x 10^6 (RSE 72%); per lesion, see vignette
-    ldelta <- log(0.64); label("Loss rate of productively infected cells delta (1/day)") # Table 1 'delta (cells/day)' = 0.64 (RSE 10%)
+    lkdeath_infected <- log(0.64); label("Loss rate of productively infected cells delta (1/day)") # Table 1 'delta (cells/day)' = 0.64 (RSE 10%)
     lktr_eclipse <- fixed(log(4)); label("Eclipse-to-productive transition rate k (1/day)") # Materials and methods 'Assumptions on parameter values': k fixed to 4 per day
     lkel_virus <- fixed(log(10)); label("Virion clearance rate c (1/day)") # Materials and methods 'Assumptions on parameter values': c fixed to 10 virions/day
     f_virus_infectious <- fixed(1e-3); label("Proportion of produced virions that are infectious mu (fraction)") # Materials and methods 'Model building and parameter estimation': mu fixed to 10^-3
@@ -172,7 +172,7 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     etalvp ~ 0.2916 # S2 Table human 'Vp/F' IIV = 54%; 0.54^2
     etalreproduction_basic ~ 0.0484 # Table 1 'omega R0' = 0.22; 0.22^2
     etalpmut0 ~ 0.3249 # Table 1 'omega p' = 0.57; 0.57^2
-    etaldelta ~ 0.09 # Table 1 'omega delta' = 0.30; 0.30^2
+    etalkdeath_infected ~ 0.09 # Table 1 'omega delta' = 0.30; 0.30^2
     etalke0 ~ 0.5476 # S1 Table 'omega ke0' = 0.74 (NHP), carried into the human projections (reproduces the S1 Data, Data B, efficacy interval); 0.74^2
 
     # Residual error. Tecovirimat plasma: S2 Table human, additive printed in
@@ -202,11 +202,11 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     # (Materials and methods, Equation 1 block).
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
     pmut0 <- exp(lpmut0 + etalpmut0)
-    delta <- exp(ldelta + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
     p <- pmut0 / (f_virus_infectious * t0)
-    beta <- R0 * kel_virus * delta / (p * t0 * f_virus_infectious)
+    beta <- R0 * kel_virus * kdeath_infected / (p * t0 * f_virus_infectious)
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central - k12 * central + k21 * peripheral1
@@ -224,7 +224,7 @@ Nguyen_2023_tecovirimat_mpox_human <- function() {
     # without the inoculum compartment used for the macaques).
     d/dt(target) <- -beta * virus * target
     d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
     d/dt(virus) <- f_virus_infectious * p * (1 - eps) * infected - kel_virus * virus
     d/dt(virus_ni) <- (1 - f_virus_infectious) * p * (1 - eps) * infected - kel_virus * virus_ni
     target(0) <- t0

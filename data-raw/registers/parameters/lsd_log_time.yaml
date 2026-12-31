@@ -14,6 +14,22 @@ former_names:
   now: lsd_log_time_pfs
   models: 2
   step: grandfathered-list
+- name: llambda_compev1
+  now: lsd_log_time_haz_compev1
+  models: 1
+  step: greek-letters
+- name: lsigma_os
+  now: lsd_log_time_os
+  models: 1
+  step: greek-letters
+- name: sigma_os
+  now: sd_log_time
+  models: 6
+  step: greek-letters
+- name: sigma_os_log
+  now: lsd_log_time_os
+  models: 4
+  step: greek-letters
 gloss: canonical scale parameter (SD of log time) of a log-normal time-to-event distribution,
   log-transformed and bare
 section: Paper-named mechanistic parameters

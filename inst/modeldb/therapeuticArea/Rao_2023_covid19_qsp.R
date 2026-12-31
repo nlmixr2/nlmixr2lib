@@ -104,8 +104,6 @@ Rao_2023_covid19_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "b_n",
-    "slope_logsense_infected",
-    "slope_logsense_virus",
     "mtr",
     "pb_m1",
     "a_il1b_dc",
@@ -384,11 +382,11 @@ Rao_2023_covid19_qsp <- function() {
 
     # ---- Viral & alveolar cell dynamics (Suppl. Eq. 1-6) ----------------
     a_v           <- 0.8         ; label("Viral shedding by infected cells (virions/mL/cell/h)")                  # PAR A_V
-    beta_inf         <- 4.725e-12   ; label("Viral endocytosis by AT2 cells (mL/virion/h)")                          # PAR k_int
+    kinfect         <- 4.725e-12   ; label("Viral endocytosis by AT2 cells (mL/virion/h)")                          # PAR k_int
     km_int_ifnb   <- 180         ; label("IC50 for antiviral effect of type I IFN on infection (pmol)")           # PAR km_int_IFNb
     b_v           <- 0.08325     ; label("Endogenous viral clearance rate (1/h)")                                 # PAR b_V
-    mu_at2        <- 2.674167e-4 ; label("Basal regeneration rate of AT2 cells (1/h)")                            # PAR mu_AT2
-    mu_at1        <- 0           ; label("Regeneration rate of AT1 cells; 0 = AT1 sourced only from AT2 (1/h)")   # PAR mu_AT1
+    kgrow_at2        <- 2.674167e-4 ; label("Basal regeneration rate of AT2 cells (1/h)")                            # PAR mu_AT2
+    kgrow_at1        <- 0           ; label("Regeneration rate of AT1 cells; 0 = AT1 sourced only from AT2 (1/h)")   # PAR mu_AT1
     k_ros_at2     <- 3.2e-7      ; label("Neutrophil-ROS induced damage rate of alveolar cells (1/h)")             # PAR k_ROS_AT2
     km_ros_at2    <- 5e10        ; label("EC50 (neutrophil count) for ROS-induced alveolar damage (cells)")        # PAR km_ROS_AT2
     k_at1_at2     <- 1.069667e-4 ; label("Basal differentiation rate of AT2 to AT1 cells (1/h)")                   # PAR k_AT1_AT2
@@ -658,7 +656,7 @@ Rao_2023_covid19_qsp <- function() {
     v_ab2b     <- 1.98      ; label("Peripheral volume of nAb 2 (L)")                                              # DXDT case 'LY' V_Ab2b
 
     # ---- Endogenous antibody response ------------------------------------
-    tau_Ab_Igx  <- 504  ; label("Time post infection at which the endogenous Ab response starts (h)")              # DXDT scripts p.tau_Ab_Igx = 24*21
+    tlag_Ab_Igx  <- 504  ; label("Time post infection at which the endogenous Ab response starts (h)")              # DXDT scripts p.tau_Ab_Igx = 24*21
     k_prod_igx  <- 2    ; label("Zero-order production rate of endogenous antibody (mg/h)")                        # DXDT k_prod_igx
     thalf_Igx   <- 51   ; label("Half-life parameter of the endogenous antibody (h)")                              # DXDT thalf_Igx
     v_ab_igx    <- 3.5  ; label("Distribution volume of the endogenous antibody (L)")                              # DXDT V_Ab_Igx
@@ -747,13 +745,13 @@ Rao_2023_covid19_qsp <- function() {
     AT1_def_raw <- hat1 - AT1
     AT1_def     <- AT1_def_raw * (AT1_def_raw > 0)
 
-    growth_AT2 <- mu_at2 *
+    growth_AT2 <- kgrow_at2 *
       (1 + k_mu_at2 * (dAT_def / (km_at1_at2 * ((hat1) + (hat2)) + dAT_def))) * AT2
     diff_AT2   <- k_at1_at2 * AT2 *
       (1 + k_diff_at1 * AT1_def / (km_at1_at2 * hat1 + AT1_def))
-    growth_AT1 <- mu_at1 * (hat1 - AT1)
+    growth_AT1 <- kgrow_at1 * (hat1 - AT1)
 
-    virus_endocytosis <- kint_on * beta_inf * AT2 * V *
+    virus_endocytosis <- kint_on * kinfect * AT2 * V *
       (km_int_ifnb / (km_int_ifnb + IFNb)) * nab_inhib * igx_inhib
 
     prod_virus_shedding <- a_v * I * av_inhib
@@ -981,7 +979,7 @@ Rao_2023_covid19_qsp <- function() {
     d/dt(Ab22) <- hvi * (q_abb / v_ab1b * Ab21 - q_abb / v_ab2b * Ab22)
 
     # Endogenous antibody: zero-order production switched on at tau_Ab_Igx.
-    d/dt(Ab_Igx) <- hvi * (t >= tau_Ab_Igx) *
+    d/dt(Ab_Igx) <- hvi * (t >= tlag_Ab_Igx) *
       (k_prod_igx - Ab_Igx * (log(2) / thalf_Igx) / v_ab_igx)
 
     # =====================================================================

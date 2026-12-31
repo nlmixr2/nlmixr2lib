@@ -275,5 +275,65 @@ former_names:
   now: ksyn_creatinine
   models: 3
   step: grandfathered-list
+- name: kappa0
+  now: ksyn_tnfa_basal
+  models: 1
+  step: greek-letters
+- name: kappa1
+  now: ksyn_tnfa_apc
+  models: 1
+  step: greek-letters
+- name: kappa3
+  now: ksyn_tnfa_activated_cd4
+  models: 1
+  step: greek-letters
+- name: kappa5
+  now: ksyn_tnfa_mature_nk
+  models: 1
+  step: greek-letters
+- name: lalpha
+  now: lksyn_il6_macrophage
+  models: 1
+  step: greek-letters
+- name: lambda_age
+  now: ksyn_age
+  models: 1
+  step: greek-letters
+- name: lambda_amc
+  now: ksyn_amc_tgfb
+  models: 1
+  step: greek-letters
+- name: lambda_col
+  now: ksyn_collagen_mc
+  models: 1
+  step: greek-letters
+- name: lambda_cola
+  now: ksyn_collagen_amc
+  models: 1
+  step: greek-letters
+- name: lambda_mac
+  now: ksyn_mac_mcp
+  models: 1
+  step: greek-letters
+- name: lambda_mcp
+  now: ksyn_mcp_age
+  models: 1
+  step: greek-letters
+- name: lambda_mmp
+  now: ksyn_mmp_mac
+  models: 1
+  step: greek-letters
+- name: lambda_tgf
+  now: ksyn_tgfb_mac
+  models: 1
+  step: greek-letters
+- name: lphi_l
+  now: lksyn_antibody_long_lived
+  models: 1
+  step: greek-letters
+- name: rho_il6
+  now: ksyn_il6_cell
+  models: 1
+  step: greek-letters
 gloss: canonical biomarker synthesis rate
 section: Paper-named mechanistic parameters

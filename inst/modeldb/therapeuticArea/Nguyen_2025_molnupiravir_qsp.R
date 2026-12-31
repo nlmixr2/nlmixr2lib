@@ -48,21 +48,18 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     "bmale_epsa",
     "la90",
     "lantibody_max",
-    "ldelta0",
-    "leps_mp",
     "lepsa",
     "lepsp",
     "lgompertz_asymptote",
     "lgompertz_production",
     "lk_mutation_growth",
-    "lkappa",
-    "lkel_molnupiravir",
+    "lk_eclipse_infected",
     "logit_eps_mv",
     "logit_mutation_0",
     "lorv",
     "lta",
     "lti",
-    "mu0",
+    "f_virus_infectious",
     "tend",
     "tstart",
     "lk_target_refractory",
@@ -195,13 +192,13 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # Viral-kinetic parameters (Table 1; log-normal IIV unless noted). beta,
     # delta0, tA, A90 and P0 were estimated without IIV ('...' in Table 1).
     # =========================================================================
-    lbeta <- log(1.2e-5)
+    lkinfect <- log(1.2e-5)
     label("Viral infectivity beta (mL/copy/day)") # Table 1: beta = 1.2e-5 copy^-1.mL.d^-1 (RSE 14%), no IIV
     lk_target_refractory <- log(3.2e-5)
     label("Conversion rate from target to refractory cells phi (1/cell/day)") # Table 1: phi = 3.2e-5 cell^-1.d^-1 (RSE 142%)
     lk_refractory_target <- log(2.2e-3)
     label("Reversion rate from refractory to target cells rho (1/day)") # Table 1: rho = 2.2e-3 d^-1 (RSE 40%)
-    ldelta0 <- log(0.64)
+    lkdeath_infected_initial <- log(0.64)
     label("Initial loss rate of productively infected cells delta0 (1/day)") # Table 1: delta0 = 0.64 d^-1 (RSE 5%), no IIV
     lk_production_virus <- log(4.8e4)
     label("Initial viral production rate per infected cell pi0 (copies/cell/day)") # Table 1: pi0 = 4.8e4 copies.cell^-1.d^-1 (RSE 30%)
@@ -212,11 +209,11 @@ Nguyen_2025_molnupiravir_qsp <- function() {
 
     # Viral-kinetic constants fixed for identifiability (Methods, 'Assumption on
     # Parameter Values'; T0, mu0, kappa, c per Neant 2021 [ref 14])
-    lkappa <- fixed(log(4))
+    lk_eclipse_infected <- fixed(log(4))
     label("Eclipse-to-productive transition rate kappa (1/day)") # Methods: kappa = 4 d^-1 (mean eclipse phase 6 h)
     lkel_virus <- fixed(log(10))
     label("Virion clearance rate c (1/day)") # Methods: c = 10 d^-1
-    mu0 <- fixed(1e-4)
+    f_virus_infectious <- fixed(1e-4)
     label("Proportion of produced virions that are infectious (fraction)") # Methods: mu0 = 10^-4
     ltarget0 <- fixed(log(4e6))
     label("Initial target-cell density T0 (cells/mL)") # Methods: T0 = 4e6 cells/mL for a 30 mL URT [ref 14]
@@ -250,7 +247,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     label("Natural growth rate of the transition mutation proportion kP (1/day)") # Table 1: kP = 0.02 d^-1 (RSE 8%)
     lke0 <- log(0.50)
     label("Transfer rate between molnupiravir plasma and effect compartments ke0 (1/day)") # Table 1: ke0 = 0.50 d^-1 (RSE 45%)
-    leps_mp <- log(3.09)
+    lslope_mutation_effect <- log(3.09)
     label("Effect size of molnupiravir on the transition mutation proportion epsMP (unitless)") # Table 1: epsMP = 3.09 (RSE 9%)
     lepsp <- log(1.09)
     label("Effect size of the transition mutation proportion on viral production epsP (unitless)") # Table 1: epsP = 1.09 (RSE 15%)
@@ -305,7 +302,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     etalepsa ~ 0.5184 # Table 1: SD 0.72 (RSE 6%); 0.72^2
     etalk_mutation_growth ~ 0.0001 # Table 1: SD 0.01 (RSE 12%); 0.01^2
     etalke0 ~ 0.7225 # Table 1: SD 0.85 (RSE 9%); 0.85^2
-    etaleps_mp ~ 0.1369 # Table 1: SD 0.37 (RSE 21%); 0.37^2
+    etalslope_mutation_effect ~ 0.1369 # Table 1: SD 0.37 (RSE 21%); 0.37^2
     etalepsp ~ 0.3721 # Table 1: SD 0.61 (RSE 19%); 0.61^2
     etaintercept_logit_culture_positive ~ 0.1764 # Supp Table 5: SD 0.42 (RSE 45%) on the culture intercept; 0.42^2
 
@@ -328,14 +325,14 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # =========================================================================
     AGEref <- 50
 
-    beta <- exp(lbeta)
+    kinfect <- exp(lkinfect)
     k_target_refractory <- exp(lk_target_refractory + bage_phi * (AGE - AGEref) + etalk_target_refractory)
     k_refractory_target <- exp(lk_refractory_target + etalk_refractory_target)
-    delta0 <- exp(ldelta0)
+    kdeath_infected_initial <- exp(lkdeath_infected_initial)
     k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     epsMV <- expit(logit_eps_mv + etalogit_eps_mv)
 
-    kappa <- exp(lkappa)
+    k_eclipse_infected <- exp(lk_eclipse_infected)
     kel_virus <- exp(lkel_virus)
     T0 <- exp(ltarget0)
 
@@ -350,7 +347,7 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     P0logit <- logit_mutation_0
     k_mutation_growth <- exp(lk_mutation_growth + etalk_mutation_growth)
     ke0 <- exp(lke0 + bage_ke0 * (AGE - AGEref) + etalke0)
-    epsMP <- exp(leps_mp + etaleps_mp)
+    epsMP <- exp(lslope_mutation_effect + etalslope_mutation_effect)
     epsP <- exp(lepsp + etalepsp)
     kel_molnupiravir <- exp(lkel_molnupiravir)
 
@@ -396,19 +393,19 @@ Nguyen_2025_molnupiravir_qsp <- function() {
     # =========================================================================
     Ab <- antibody_max * exp(-exp(gompertz_asymptote - gompertz_production * (t - tA)))
     EA <- epsA * Ab / (Ab + A50)
-    deltat <- delta0 * (1 + EA)
+    deltat <- kdeath_infected_initial * (1 + EA)
 
     # =========================================================================
     # Refractory target-cell model with eclipse phase and an infectious /
     # noninfectious virion split (Methods / Results). Time is days since
     # infection.
     # =========================================================================
-    d/dt(target) <- -beta * virus * target - k_target_refractory * infected * target + k_refractory_target * refractory
+    d/dt(target) <- -kinfect * virus * target - k_target_refractory * infected * target + k_refractory_target * refractory
     d/dt(refractory) <- k_target_refractory * infected * target - k_refractory_target * refractory
-    d/dt(eclipse) <- beta * virus * target - kappa * eclipse
-    d/dt(infected) <- kappa * eclipse - deltat * infected
-    d/dt(virus) <- mu0 * pit * infected - kel_virus * virus
-    d/dt(virus_ni) <- (1 - mu0) * pit * infected - kel_virus * virus_ni
+    d/dt(eclipse) <- kinfect * virus * target - k_eclipse_infected * eclipse
+    d/dt(infected) <- k_eclipse_infected * eclipse - deltat * infected
+    d/dt(virus) <- f_virus_infectious * pit * infected - kel_virus * virus
+    d/dt(virus_ni) <- (1 - f_virus_infectious) * pit * infected - kel_virus * virus_ni
     d/dt(effect) <- ke0 * Cpk - ke0 * effect
 
     # Initial conditions at infection (Neant 2021): T = T0, one productively

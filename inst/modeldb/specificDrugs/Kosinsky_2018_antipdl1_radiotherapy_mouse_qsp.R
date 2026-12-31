@@ -31,12 +31,10 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     "K_tcd",
     "SR",
     "TVmax",
-    "alpha_rt",
-    "delta_dsb",
+    "prod_dsb",
     "e_kill",
     "kLN",
     "lsl",
-    "mu_dam",
     "r_tum",
     "tv0",
     "k_proliferation_nteff"
@@ -170,11 +168,11 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     SR <- 30.5; label("Sensitivity of immune-suppressive cell accumulation to systemic antigen SR (unitless)") # Table 1, SR = 30.5 (RSE 12%, estimated)
 
     # ---- Radiotherapy linear-quadratic and DSB repair parameters (Table 1, Eq 8) ----
-    alpha_rt <- 0.146; label("Linear component of radiation cell kill alpha (1/Gy)") # Table 1, alpha = 0.146 Gy^-1 (RSE 9%, estimated)
+    radiosensitivity_linear <- 0.146; label("Linear component of radiation cell kill alpha (1/Gy)") # Table 1, alpha = 0.146 Gy^-1 (RSE 9%, estimated)
     abratio <- fixed(10); label("Linear-quadratic alpha/beta ratio for tumor cells (Gy)") # Supplement Section S2 Eq 7-8, alpha/beta = 10 (ref 21)
-    delta_dsb <- fixed(19); label("DNA double-strand breaks formed per cell per Gy delta (count/Gy)") # Table 1, delta = 19 Gy^-1 (taken from ref 45)
-    tau_dsb <- fixed(0.02); label("DNA double-strand break repair time constant tau (day)") # Table 1, tau = 0.02 day (taken from ref 46)
-    mu_dam <- fixed(0.1725); label("Elimination rate constant of radiation-damaged tumor cells mu (1/day)") # Table 1, mu = 0.1725 d^-1 (calculated from 4-day half-life, ref 47)
+    prod_dsb <- fixed(19); label("DNA double-strand breaks formed per cell per Gy delta (count/Gy)") # Table 1, delta = 19 Gy^-1 (taken from ref 45)
+    time_constant_dsb_repair <- fixed(0.02); label("DNA double-strand break repair time constant tau (day)") # Table 1, tau = 0.02 day (taken from ref 46)
+    kdeath_tumor_damaged <- fixed(0.1725); label("Elimination rate constant of radiation-damaged tumor cells mu (1/day)") # Table 1, mu = 0.1725 d^-1 (calculated from 4-day half-life, ref 47)
 
     # ---- Anti-PD-L1 / anti-PD-1 mAb PK and target binding (Table 1) ----
     lvc <- fixed(log(0.003)); label("Anti-PD-(L)1 mAb volume of distribution Vd (L)") # Table 1, Vd = 0.003 L (estimated from ref 48)
@@ -202,7 +200,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     kel <- exp(lkel)
 
     # Quadratic DSB-interaction kill coefficient (Supplement Eqs 7-8)
-    kappa <- 2 * (alpha_rt / abratio) / (delta_dsb^2 * tau_dsb)
+    kappa <- 2 * (radiosensitivity_linear / abratio) / (prod_dsb^2 * time_constant_dsb_repair)
 
     # Fast beam-delivery rate constant (5000 /day, time constant 0.29 min << tau = 28.8 min)
     # so dosing amt = D Gy into rtBeam (either as bolus or as zero-order infusion at
@@ -214,7 +212,7 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
     # Derived algebraic quantities (Supplement Eqs 6, 10-12, 17-20)
     tumor_vol <- tumor + tumor_damaged # Eq 6: TVtot = TV + TVd [uL = mm^3]
     tumor_vol_safe <- max(tumor_vol, 1e-12)
-    TCD <- mu_dam * tumor_damaged / tumor_vol_safe + e_kill * dTeff + kdeath # Eq 10 [1/day]
+    TCD <- kdeath_tumor_damaged * tumor_damaged / tumor_vol_safe + e_kill * dTeff + kdeath # Eq 10 [1/day]
     DCm <- TCD^2 / (TCD^2 + K_tcd^2) # Eq 11 [fraction, 0-1]
     Agsys <- DCm * tumor_vol # Eq 12 [uL]
     Cc <- central / vc # Plasma anti-PD-(L)1 mAb concentration [nM = nmol/L]
@@ -225,12 +223,12 @@ Kosinsky_2018_antipdl1_radiotherapy_mouse_qsp <- function() {
 
     # ODE system (Supplement Eqs 3, 5, 9, 13, 14, 16 + 1-cmt IP mAb PK + RT input)
     d/dt(rtBeam) <- -k_rt * rtBeam
-    d/dt(dsb) <- delta_dsb * R_rt - dsb / tau_dsb # Eq 3: dU/dt
+    d/dt(dsb) <- prod_dsb * R_rt - dsb / time_constant_dsb_repair # Eq 3: dU/dt
     d/dt(tumor) <- r_tum * tumor * (1 - tumor / TVmax) -
-      (alpha_rt * R_rt + kappa * dsb^2) * tumor -
+      (radiosensitivity_linear * R_rt + kappa * dsb^2) * tumor -
       (e_kill * dTeff + kdeath) * tumor # Eq 9: dTV/dt
-    d/dt(tumor_damaged) <- (alpha_rt * R_rt + kappa * dsb^2) * tumor -
-      mu_dam * tumor_damaged # Eq 5: dTVd/dt
+    d/dt(tumor_damaged) <- (radiosensitivity_linear * R_rt + kappa * dsb^2) * tumor -
+      kdeath_tumor_damaged * tumor_damaged # Eq 5: dTVd/dt
     d/dt(nTeff) <- kLN * Agsys / (Agsys + SL) +
       IAR * nTeff * (k_proliferation_nteff - k_nteff_dteff) -
       kel_nTeff * nTeff # Eq 13: dnTeff/dt

@@ -110,7 +110,7 @@ Canini_2015_danoprevir <- function() {
     lkel_virus    <- log(5.28)
     label("Virion clearance rate constant c; converted to 1/h in model() (1/day)")  # Canini 2015 Table 2: c = 5.28 /day (IIV 38.4% CV, se 5.8)
 
-    ldelta    <- log(0.18)
+    lkdeath_infected    <- log(0.18)
     label("Infected-cell loss rate constant d; converted to 1/h in model() (1/day)")  # Canini 2015 Table 2: d = 0.18 /day (IIV 55.9% CV, se 13)
 
     lrbase <- log(5.4e5)
@@ -149,7 +149,7 @@ Canini_2015_danoprevir <- function() {
     etalk12  ~ log(1 + 0.794^2)  # Canini 2015 Table 2: k12  IIV = 79.4%  CV -> log(1 + 0.794^2) = 0.489
     etalk21  ~ log(1 + 0.892^2)  # Canini 2015 Table 2: k21  IIV = 89.2%  CV -> log(1 + 0.892^2) = 0.585
     etalkel_virus    ~ log(1 + 0.384^2)  # Canini 2015 Table 2: c    IIV = 38.4%  CV -> log(1 + 0.384^2) = 0.138
-    etaldelta    ~ log(1 + 0.559^2)  # Canini 2015 Table 2: d    IIV = 55.9%  CV -> log(1 + 0.559^2) = 0.272
+    etalkdeath_infected    ~ log(1 + 0.559^2)  # Canini 2015 Table 2: d    IIV = 55.9%  CV -> log(1 + 0.559^2) = 0.272
     etalrbase ~ log(1 + 1.18^2)  # Canini 2015 Table 2: V0   IIV = 118%   CV -> log(1 + 1.18^2)  = 0.872
     etalec50 ~ log(1 + 1.52^2)   # Canini 2015 Table 2: EC50 IIV = 152%   CV -> log(1 + 1.52^2)  = 1.197
 
@@ -188,7 +188,7 @@ Canini_2015_danoprevir <- function() {
     # neutral with respect to the time axis.
     # =========================================================================
     c_indiv    <- exp(lkel_virus + etalkel_virus) / 24
-    d_indiv    <- exp(ldelta + etaldelta) / 24
+    d_indiv    <- exp(lkdeath_infected + etalkdeath_infected) / 24
     v0_indiv   <- exp(lrbase + etalrbase)
     ec50_indiv <- exp(lec50 + etalec50)
     hill_indiv <- exp(lhill)

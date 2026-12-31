@@ -39,5 +39,13 @@ former_names:
   now: lkint
   models: 2
   step: grandfathered-list
+- name: alpha_ag_e
+  now: kint_ag_e
+  models: 1
+  step: greek-letters
+- name: alpha_p
+  now: kint_paclitaxel
+  models: 1
+  step: greek-letters
 gloss: canonical internalisation rate
 section: Paper-named mechanistic parameters

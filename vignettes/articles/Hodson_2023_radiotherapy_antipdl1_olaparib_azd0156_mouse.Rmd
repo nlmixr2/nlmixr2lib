@@ -68,7 +68,7 @@ table collects them.
 |---|---|---|
 | `lrbase_core` (Q0) | log(3.83) mm | Table 2, Q0 = 3.83 (RSE 2%) |
 | `lp` (lambda) | log(0.239) 1/day | Table 2, lambda = 0.239 (RSE 3%) |
-| `lalpha_rt` (alpha) | log(3.06) | Table 2, alpha = 3.06 (RSE 2%) |
+| `lkprod_apc_rt` (alpha) | log(3.06) | Table 2, alpha = 3.06 (RSE 2%) |
 | `lkexh` (beta) | log(0.278) 1/day | Table 2, beta = 0.278 (RSE 23%) |
 | `cov_trt_olaparib_kexh` (gamma_PARPi) | 2.03 | Table 2 (RSE 46%) |
 | `cov_trt_azd0156_kexh` (gamma_ATMi) | 4.34 | Table 2 (RSE 40%) |

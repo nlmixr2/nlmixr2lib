@@ -97,13 +97,13 @@ Per-parameter source locations are also recorded inline in
 |---|---|---|---|
 | `lka`, `lkel`, `cov_trt_cefotaxime_kel`, `etalkel` | `fixed(...)` | `1/day`, `unitless`, var | Inherited from Stage 1 (Table S1; regressors in Text S2) |
 | `rbase_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `10.50, 9.86, 9.54, 9.16, 8.97, 8.97, 9.08` | `log10 CFU/g` | Main text Table 1 (`N0`) |
-| `lmu_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `log(3.55, 0.27, 0.18, 0.06, 5.31, 0.60, 18.4)` | `1e-9 g/(CFU*day)` | Main text Table 1 (`mu_kk`) |
+| `lkself_limitation_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `log(3.55, 0.27, 0.18, 0.06, 5.31, 0.60, 18.4)` | `1e-9 g/(CFU*day)` | Main text Table 1 (`mu_kk`) |
 | `lkkill_lac`, `_vei`, `_bif`, `_tan`, `_akk`, `_pep`, `_egg` | `log(26.2, 1.42, 1.07, 2.63, 1.88, 1.05, 1.32)` | `1/day` | Main text Table 1 (`gamma`) |
-| `mu_lac_egg` (`Lac -> Egg`) | `+0.8` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 42.1%, p < 0.0001) |
-| `mu_bif_egg` (`Bif -> Egg`) | `-4.3` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 31.5%, p < 0.0001) |
-| `mu_bif_tan` (`Bif -> Tan`) | `-0.4` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 25.6%, p < 0.0001) |
-| `mu_pep_egg` (`Pep -> Egg`) | `+16.3` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 40.2%, p < 0.0001) |
-| `mu_egg_akk` (`Egg -> Akk`) | `+9.8` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 31.5%, p < 0.0001) |
+| `kinteraction_lac_egg` (`Lac -> Egg`) | `+0.8` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 42.1%, p < 0.0001) |
+| `kinteraction_bif_egg` (`Bif -> Egg`) | `-4.3` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 31.5%, p < 0.0001) |
+| `kinteraction_bif_tan` (`Bif -> Tan`) | `-0.4` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 25.6%, p < 0.0001) |
+| `kinteraction_pep_egg` (`Pep -> Egg`) | `+16.3` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 40.2%, p < 0.0001) |
+| `kinteraction_egg_akk` (`Egg -> Akk`) | `+9.8` | `1e-9 g/(CFU*day)` | Main text Table 1 (RSE 31.5%, p < 0.0001) |
 | `etarbase_*` (SD^2) | `0.19^2, 0.26^2, 0.15^2, 0.43^2, 0.57^2, 0.27^2, 0.39^2` | `(log10 CFU/g)^2` | Main text Table 1 (`omega_N0`; additive Normal on log10 scale) |
 | `etalmu_*` (SD^2) | `0.71^2, 0.31^2, 0.22^2, 0.78^2, 0.46^2, 0.55^2, 0.56^2` | variance | Main text Table 1 (`omega_mukk`) |
 | `etalkkill_pep`, `etalkkill_vei` (SD^2) | `0.35^2`, `0.85^2` | variance | Main text Table 1 (`omega_gamma`); `0.85` assigned to `Vei.` per Table S4 and Table 2 |
@@ -583,8 +583,8 @@ cmp_tab2 |>
 
 # Ecological interaction ablation (Figure 2 network effect)
 
-Setting all five pairwise interaction parameters (`mu_lac_egg`, `mu_bif_egg`,
-`mu_bif_tan`, `mu_pep_egg`, `mu_egg_akk`) to zero isolates the ecological
+Setting all five pairwise interaction parameters (`kinteraction_lac_egg`, `kinteraction_bif_egg`,
+`kinteraction_bif_tan`, `kinteraction_pep_egg`, `kinteraction_egg_akk`) to zero isolates the ecological
 coupling identified in Figure 2 of Guk et al. (2022). Because *Bifidobacteriaceae*
 inhibits both *Tannerellaceae* and *Eggerthellaceae* while *Eggerthellaceae*
 stimulates *Akkermansiaceae*, removing those edges alters the post-antibiotic
@@ -595,11 +595,11 @@ rates.
 mod_eco_no_int <- mod_eco |>
   rxode2::zeroRe() |>
   rxode2::ini(
-    mu_lac_egg = 0,
-    mu_bif_egg = 0,
-    mu_bif_tan = 0,
-    mu_pep_egg = 0,
-    mu_egg_akk = 0
+    kinteraction_lac_egg = 0,
+    kinteraction_bif_egg = 0,
+    kinteraction_bif_tan = 0,
+    kinteraction_pep_egg = 0,
+    kinteraction_egg_akk = 0
   )
 
 ev_typ <- data.frame(

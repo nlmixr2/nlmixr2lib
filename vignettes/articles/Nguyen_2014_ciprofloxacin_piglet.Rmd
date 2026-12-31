@@ -70,8 +70,8 @@ equations in one place.
 | `llog10n0` (`log10 N0`) | `log(6.56)` (2%) | log10 CFU/g | Table 1; Eq 3; Text S2 (`lN0`) |
 | `la` (`a`) | `log(0.56)` (13%) | 1/day | Table 1; Eq 3; Text S2 (`a`) |
 | `lb` (`b`) | `log(0.002)` (38%) | 1/day | Table 1 (`0.02 x 10^-1`); Eq 3; Text S2 (`b`) |
-| `lalpha_s` (`alpha_S`) | `log(13.66)` (16%) | 1/day | Table 1; Eq 2; Text S2 (`alpha_s`) |
-| `lalpha_r` (`alpha_R`) | `log(1.90)` (21%) | 1/day | Table 1; Eq 2; Text S2 (`alpha_r`) |
+| `lkgrow_susceptible` (`alpha_S`) | `log(13.66)` (16%) | 1/day | Table 1; Eq 2; Text S2 (`kgrow_susceptible`) |
+| `lkgrow_resistant` (`alpha_R`) | `log(1.90)` (21%) | 1/day | Table 1; Eq 2; Text S2 (`kgrow_resistant`) |
 | `lg_s` (`g_S`) | `log(14067)` (82%) | CFU/g/day | Table 1; Eq 2; Text S2 (`g_s`) |
 | `lg_r` (`g_R`) | `log(10)` (22%) | CFU/g/day | Table 1; Eq 2; Text S2 (`g_r`) |
 | `lk_t` (`k_T`) | `log(0.11)` (33%) | 1/day | Table 1; Eq 2; Text S2 (`k_t`) |
@@ -83,7 +83,7 @@ equations in one place.
 | `etallog10n0` (`omega_log10N0`) | `0.08^2 = 0.0064` (21%) | variance (SD = 0.08) | Table 1 |
 | `etala` (`omega_a`) | `0.52^2 = 0.2704` (21%) | variance (SD = 0.52) | Table 1 |
 | `etalb` (`omega_b`) | `0.36^2 = 0.1296` (277%) | variance (SD = 0.36) | Table 1 |
-| `etalalpha_r` (`omega_alphaR`) | `0.93^2 = 0.8649` (14%) | variance (SD = 0.93) | Table 1 |
+| `etalkgrow_resistant` (`omega_alphaR`) | `0.93^2 = 0.8649` (14%) | variance (SD = 0.93) | Table 1 |
 | `etalk_t` (`omega_kT`) | `1.28^2 = 1.6384` (29%) | variance (SD = 1.28) | Table 1 |
 | `etalemax` (`omega_deltamax`) | `0.19^2 = 0.0361` (84%) | variance (SD = 0.19) | Table 1 |
 | `addSd` (`sigma_add^CIP`) | `0.04` (26%) | ug/g | Table 1; Methods |
@@ -762,7 +762,7 @@ stopifnot(
   (compared to `n = 1000` in the paper's Monte Carlo analysis) so the article
   renders rapidly; minor Monte Carlo sampling differences (~0.1-0.3 log10 CFU)
   in Table 3 reflect this smaller cohort size combined with the large BSV on
-  `k_t` (`omega = 1.28`) and `alpha_r` (`omega = 0.93`).
+  `k_t` (`omega = 1.28`) and `kgrow_resistant` (`omega = 0.93`).
 - **Errata check**: No correction notice or erratum tag is recorded in the PMC
   JATS XML record for `PMC4161292` as of 2026-12-24 (offline environment;
   external publisher check not performed).

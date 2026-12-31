@@ -143,8 +143,6 @@ Heo_2016_amlodipine_valsartan <- function() {
     )
   )
 
-  paper_specific_parameters <- c("alpha_sbp", "alpha_dbp")
-
   ini({
     # ==================================================================
     # AMLODIPINE (parent, unsuffixed) POPULATION PK
@@ -211,8 +209,8 @@ Heo_2016_amlodipine_valsartan <- function() {
 
     # Proportional drug-drug interaction terms (Heo 2016 Eq 8).
     # Not log-transformed because alpha can be negative (infra-additive).
-    alpha_sbp <- -0.171;  label("Proportional PD interaction term for SBP; < 0 = infra-additive (unitless)") # Heo 2016 Table 3 SBP ALPHA = -0.171 (RSE 11.6%; 95% CI -0.218 to -0.143)
-    alpha_dbp <- -0.0312; label("Proportional PD interaction term for DBP; < 0 = infra-additive (unitless)") # Heo 2016 Table 3 DBP ALPHA = -0.0312 (RSE 57.8%; 95% CI -0.07739 to -0.00283)
+    interaction_amlodipine_valsartan_sbp <- -0.171;  label("Proportional PD interaction term for SBP; < 0 = infra-additive (unitless)") # Heo 2016 Table 3 SBP ALPHA = -0.171 (RSE 11.6%; 95% CI -0.218 to -0.143)
+    interaction_amlodipine_valsartan_dbp <- -0.0312; label("Proportional PD interaction term for DBP; < 0 = infra-additive (unitless)") # Heo 2016 Table 3 DBP ALPHA = -0.0312 (RSE 57.8%; 95% CI -0.07739 to -0.00283)
 
     # ==================================================================
     # IIV -- log-normal on the log-transformed parameters. PPV entries
@@ -363,11 +361,11 @@ Heo_2016_amlodipine_valsartan <- function() {
     # ----------------------------------------------------------------
     pd_amlo_sbp <- imax * ce_amlo_sbp / (ec50_sbp     + ce_amlo_sbp)
     pd_val_sbp  <- imax * ce_val_p    / (ec50_val_sbp + ce_val_p)
-    eff_sbp     <- pd_amlo_sbp + pd_val_sbp + alpha_sbp * pd_amlo_sbp * pd_val_sbp
+    eff_sbp     <- pd_amlo_sbp + pd_val_sbp + interaction_amlodipine_valsartan_sbp * pd_amlo_sbp * pd_val_sbp
 
     pd_amlo_dbp <- imax * ce_amlo_dbp / (ec50_dbp     + ce_amlo_dbp)
     pd_val_dbp  <- imax * ce_val_p    / (ec50_val_dbp + ce_val_p)
-    eff_dbp     <- pd_amlo_dbp + pd_val_dbp + alpha_dbp * pd_amlo_dbp * pd_val_dbp
+    eff_dbp     <- pd_amlo_dbp + pd_val_dbp + interaction_amlodipine_valsartan_dbp * pd_amlo_dbp * pd_val_dbp
 
     SBP <- bsl_sbp * (1 - eff_sbp)
     DBP <- bsl_dbp * (1 - eff_dbp)

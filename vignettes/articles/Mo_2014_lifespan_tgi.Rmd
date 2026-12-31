@@ -104,7 +104,7 @@ non-cycle-specific) and S8 (`CSKill`, cycle-specific).
 | `kin_tumor` | paclitaxel / AZ968 / AZD1208 | 0.0404 g/day / 49.9 / 27.8 mm^3/day | Tables 2 / 4 / 6 |
 | `wth` | paclitaxel | 2.48 g | Table 2 |
 | `pwth` | AZ968 | 80.8 mm^3 | Table 4 |
-| `psi` | paclitaxel | 20 | Eq. 13-14, Figure 2B; S5 / S8 code |
+| `pow_division_efficiency_switch` | paclitaxel | 20 | Eq. 13-14, Figure 2B; S5 / S8 code |
 | `emax`, `ec50` | paclitaxel | 1 (held constant), 9.45 ng/mL | Table 2 |
 | `emax`, `ec50` | AZD1208 | 0.159 1/day, 182 ng/mL | Table 6 |
 | `drugSlope` (k2) | AZ968 lifespan / Simeoni | 2.30e-3 / 2.0e-3 mL/ng/day | Table 4 |

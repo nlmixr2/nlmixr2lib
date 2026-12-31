@@ -89,7 +89,6 @@ Radulescu_2019_lead_qsp <- function() {
     "ca_intake",
     "amax_rate",
     "bsens",
-    "theta_sig",
     "agate",
     "zresorp",
     "k_renal_sens",
@@ -117,13 +116,13 @@ Radulescu_2019_lead_qsp <- function() {
     # Transport 'crowdedness' sigmoidal N_{b,theta}(x) = expit(b*(x-theta)).
     bsens <- fixed(0.6)
     label("Transport sigmoidal sensitivity b (unitless)") # Methods; Appendix A robustness
-    theta_sig <- fixed(6)
+    ec50_crowding <- fixed(6)
     label("Transport sigmoidal centre theta (mg/kg)") # Methods; Appendix A robustness
 
     # Absorption calcium-gating sigmoidal, 1 - N_{a,tau}(S_Ca).
     agate <- fixed(0.6)
     label("Absorption gating sensitivity a (unitless)") # Absorption into blood; Appendix A
-    tau_gate <- fixed(4)
+    ic50_absorption_blood_ca <- fixed(4)
     label("Absorption gating centre tau on blood calcium (mg/kg)") # Absorption into blood; Appendix A
 
     # Bone resorption multiplier z (age / physiological-state marker).
@@ -162,16 +161,16 @@ Radulescu_2019_lead_qsp <- function() {
 
     # Sigmoidal crowdedness nonlinearity N_{b,theta}(x) = expit(b*(x-theta)),
     # evaluated on each joint pool.
-    nS <- expit(bsens * (sSum - theta_sig))
-    nT <- expit(bsens * (tSum - theta_sig))
-    nO <- expit(bsens * (oSum - theta_sig))
-    nK <- expit(bsens * (kSum - theta_sig))
-    nB <- expit(bsens * (bSumm - theta_sig))
-    nPC <- expit(bsens * (pcSum - theta_sig))
+    nS <- expit(bsens * (sSum - ec50_crowding))
+    nT <- expit(bsens * (tSum - ec50_crowding))
+    nO <- expit(bsens * (oSum - ec50_crowding))
+    nK <- expit(bsens * (kSum - ec50_crowding))
+    nB <- expit(bsens * (bSumm - ec50_crowding))
+    nPC <- expit(bsens * (pcSum - ec50_crowding))
 
     # Absorption calcium gate 1 - N_{a,tau}(S_Ca): high blood calcium slows
     # lead + calcium absorption from the gut.
-    absGate <- 1 - expit(agate * (blood_Ca - tau_gate))
+    absGate <- 1 - expit(agate * (blood_Ca - ic50_absorption_blood_ca))
 
     # Renal excretion feedback phi = exp(-k*K_Pb): accumulated kidney lead
     # blocks excretion of both elements.

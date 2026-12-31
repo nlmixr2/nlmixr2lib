@@ -190,7 +190,7 @@ Lindauer_2017_pembrolizumab <- function() {
     lrbase     <- log(41.5);      label("Initial tumor volume W0 at start of treatment (mL)")                                 # Lindauer 2017 Table S3 baseline = 41.5 mL (= 64 mm SLD per Chiu/Ouellet, sphere conversion)
     lsltg      <- fixed(log(2.575e-6)); label("Drug-effect slope SLtg on tumor; allometric scaling (1/day)")                  # Lindauer 2017 Table S3 medium/allometric SLtg = 2.575E-06
     lpow_drug_effect     <- fixed(log(2.28)); label("Exponent of the drug-effect power function (unitless)")                            # Lindauer 2017 Table S2 mouse PK/PD gamma = 2.28 (kept for human)
-    psi        <- fixed(20);      label("Simeoni shape parameter; standard PSI = 20 (unitless)")                            # Simeoni 2004 PSI = 20 (cited by Lindauer 2017)
+    pow_growth_switch        <- fixed(20);      label("Simeoni shape parameter; standard PSI = 20 (unitless)")                            # Simeoni 2004 PSI = 20 (cited by Lindauer 2017)
 
     # ----------------------------------------------------------------------
     # Inter-individual variability -- carried unchanged from the mouse
@@ -393,7 +393,7 @@ Lindauer_2017_pembrolizumab <- function() {
     # Tumor volume (mL/day; Lindauer 2017 supplement "Tumor volume",
     # Simeoni-style exp-to-linear growth with the drug effect DE).
     d/dt(tumor_vol) <-
-        l0 * tumor_vol / (1 + (l0 / l1 * tumor_vol)^psi)^(1 / psi) -
+        l0 * tumor_vol / (1 + (l0 / l1 * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch) -
       DE * tumor_vol
 
     # ---- Initial conditions ----

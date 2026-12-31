@@ -95,7 +95,7 @@ Consequently, every right-hand-side term in Equations 1-19 carries net units of
 
 Dimensional check across all 19 equations:
 
-* Rate constants (`rp1`, `rp2`, `mu1`, `mu2`, `rM`, `kCX`, `kNX`, `aVD`, `mD`,
+* Rate constants (`rp1`, `rp2`, `kdeath_tumor_androgen_dependent`, `kdeath_tumor_androgen_independent`, `rM`, `kCX`, `kNX`, `aVD`, `mD`,
   `aDfDr`, `muD`, `aDC`, `aIC`, `mC`, `kRC`, `kMC`, `muC`, `rhoN`, `muN`, `kXN`,
   `aIN`, `aDR`, `aDrR`, `aIR`, `aXR`, `mR`, `muR`, `kantiRR`, `rhoM`, `muM`,
   `aXM`, `kantiMM`, `aCI`, `muI`, `kantiII`, `lamA`, `lamV`, `lamAI`, `lamAR`,

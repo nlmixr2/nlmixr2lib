@@ -305,8 +305,8 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     t_p_i <- fixed(20); label("Periphery insulin transcapillary diffusion time (min)") # Supplement Table S IV: T_P^I = 20
     t_om <- fixed(25); label("Gut incretin release time constant (min)") # Supplement Table S IV: T_omega = 25
     t_ge <- fixed(73); label("Gastric emptying time constant (min)") # Supplement Table S IV: T_GE = 73
-    tau_i <- fixed(25); label("Hepatic insulin action time constant (min)") # Supplement Table S IV: tau_I = 25
-    tau_gam <- fixed(65); label("Hepatic glucagon counter-regulation time constant (min)") # Supplement Table S IV: tau_Gamma = 65
+    time_constant_hepatic_insulin_action <- fixed(25); label("Hepatic insulin action time constant (min)") # Supplement Table S IV: tau_I = 25
+    time_constant_hepatic_glucagon_counterregulation <- fixed(65); label("Hepatic glucagon counter-regulation time constant (min)") # Supplement Table S IV: tau_Gamma = 65
 
     # -------------------------------------------------------------------
     # Unaltered metabolic parameters (eta): Supplement Table S IV (p. 6)
@@ -564,9 +564,9 @@ LopezPalau_2020_glucose_t2dm_qsp <- function() {
     d/dt(omega_g) <- om_gut_gain * ogc_s - r_gwr
 
     # Delayed hepatic effects (3 ODEs)
-    d/dt(m_hgp_i) <- (m_hgp_i_inf - m_hgp_i) / tau_i
-    d/dt(m_hgu_i) <- (m_hgu_i_inf - m_hgu_i) / tau_i
-    d/dt(f2_hgp) <- ((m_hgp_gam0 - 1) / 2 - f2_hgp) / tau_gam
+    d/dt(m_hgp_i) <- (m_hgp_i_inf - m_hgp_i) / time_constant_hepatic_insulin_action
+    d/dt(m_hgu_i) <- (m_hgu_i_inf - m_hgu_i) / time_constant_hepatic_insulin_action
+    d/dt(f2_hgp) <- ((m_hgp_gam0 - 1) / 2 - f2_hgp) / time_constant_hepatic_glucagon_counterregulation
 
     # Pancreatic insulin secretion dynamics (3 ODEs)
     d/dt(p_pir) <- pir_alpha * (p_pir_inf - p_pir)

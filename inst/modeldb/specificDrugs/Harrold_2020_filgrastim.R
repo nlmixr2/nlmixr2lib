@@ -27,12 +27,10 @@ Harrold_2020_filgrastim <- function() {
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
   paper_specific_parameters <- c(
-    "lambda_anc",
+    "coef_haz_anc",
     "exponent_boxcox_anc",
     "lbsld",
     "lfsc",
-    "lkel_circ",
-    "lka",
     "stm1",
     "stm2",
     "lkpde",
@@ -133,7 +131,7 @@ Harrold_2020_filgrastim <- function() {
     # because the published values are negative.
     # ------------------------------------------------------------------
     lke0       <- fixed(log(0.0278)); label("Effect-compartment equilibration rate k_e0 for ANCe (1/h)")  # Harrold 2020 Table 2 (k_e0 = 0.0278)
-    lambda_anc <- fixed(-2.14)      ; label("Hazard slope on Box-Cox(ANCe) -- negative (unitless)")                  # Harrold 2020 Table 2 (lambda_ANC = -2.14)
+    coef_haz_anc <- fixed(-2.14)      ; label("Hazard slope on Box-Cox(ANCe) -- negative (unitless)")                  # Harrold 2020 Table 2 (lambda_ANC = -2.14)
     exponent_boxcox_anc  <- fixed(-0.347)     ; label("Box-Cox power parameter on ANCe (unitless)")                 # Harrold 2020 Table 2 (lambda_BC = -0.347)
 
     # ------------------------------------------------------------------
@@ -273,7 +271,7 @@ Harrold_2020_filgrastim <- function() {
     d/dt(circ)       <-  ktr * st2 * precursor4 - kel_circ * circ
     d/dt(depot_kpd)  <- -kpde * depot_kpd
     d/dt(effect)     <-  ke0 * (1000 * circ / sr - effect)
-    d/dt(cumhaz_os)  <-  exp(lambda_anc * ((effect ^ exponent_boxcox_anc - 1) / exponent_boxcox_anc)) / 24
+    d/dt(cumhaz_os)  <-  exp(coef_haz_anc * ((effect ^ exponent_boxcox_anc - 1) / exponent_boxcox_anc)) / 24
 
     # ------------------------------------------------------------------
     # Steady-state initial conditions (Harrold 2020 supplement Table S2

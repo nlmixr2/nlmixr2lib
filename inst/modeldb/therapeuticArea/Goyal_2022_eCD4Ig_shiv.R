@@ -50,7 +50,6 @@ Goyal_2022_eCD4Ig_shiv <- function() {
   paper_specific_parameters <- c(
     "ktb",
     "kbd",
-    "km_ada_elimination",
     "rd",
     "lambdad",
     "cd",
@@ -163,11 +162,11 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     label("eCD4Ig concentration for half-maximal ADA-production feedback d50 (ug/mL)") # Table S7: d50 = 0.08
 
     # --- SHIV viral dynamics (median, Table S9) ---
-    lambda_t <- fixed(2.99e3)
+    kprod_target <- fixed(2.99e3)
     label("Target-cell production rate lambdaT (cells/uL/day)") # Table S9 median: lambda_T = 2.99e3
     dT <- fixed(0.1)
     label("Target-cell death rate dT (1/day)") # Table S9: d_T = 0.1 (estimated)
-    beta_inf <- fixed(0.9e-5)
+    kinfect <- fixed(0.9e-5)
     label("Viral infectivity beta (uL/virions/day)") # Table S9 median: beta = 0.9e-5
     k_eclipse_productive <- fixed(1)
     label("Eclipse-to-productive maturation rate a (1/day)") # Table S9: a = 1 (fixed)
@@ -228,14 +227,14 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     ada(0) <- lambdad / cd
 
     # Infectivity by phase: primary (default), ART, or post-ATI.
-    betaphase <- beta_inf *
+    betaphase <- kinfect *
       (artflag * (1 - epsart) + atiflag * betastar + (1 - artflag - atiflag))
     # eCD4Ig neutralization (divides beta) and ADCC (multiplies dI).
     betaeff <- betaphase / (1 + Cc / ec50)
     delIEphase <- delIE * (atiflag * diestar + (1 - atiflag))
     dIeff <- dI * (1 + slope_kill_infected * Cc)
 
-    d/dt(target) <- lambda_t - dT * target - betaeff * virus * target
+    d/dt(target) <- kprod_target - dT * target - betaeff * virus * target
     d/dt(eclipse) <- betaeff * virus * target - k_eclipse_productive * eclipse - dT * eclipse
     d/dt(infected) <- aL + k_eclipse_productive * eclipse - dIeff * infected -
       delIEphase * infected * effector
@@ -243,7 +242,7 @@ Goyal_2022_eCD4Ig_shiv <- function() {
     d/dt(effector) <- lambdaE + Omega * infected * effector / (infected + icells50_effector) -
       dE * effector
 
-    target(0) <- lambda_t / dT # T(0) = lambda_T / d_T
+    target(0) <- kprod_target / dT # T(0) = lambda_T / d_T
     eclipse(0) <- 0
     infected(0) <- 0
     virus(0) <- V0

@@ -110,7 +110,7 @@ trace <- tibble::tribble(
   "E -- bivalent enhancement factor", "S1 Text Table B", "1 672 000 /cm",
   "r_cell", "S1 Text Table B", "6.0 um",
   "N_cells,RM", "S1 Text Table B", "188e8 per kg x BW",
-  "lambda_phy", "S1 Text Table B", "1.72e-4 /min (111In); 1.80e-4 /min (90Y)",
+  "kdecay_physical", "S1 Text Table B", "1.72e-4 /min (111In); 1.80e-4 /min (90Y)",
   "k_in, k_out", "S1 Text Table B", "0.0017 /min, 0.005 /min",
   "lambda_du, lambda_clex, lambda_cl", "S1 Text Table B", "3.9e-4, 3.9e-5, 0.047 /min",
   "lambda_Metaex1..4", "S1 Text Table B", "0.39, 0.17, 0.018, 0.013 /min",
@@ -148,7 +148,7 @@ Methods 2.1). The radiolabelled fraction is `a x f_l,PT = 0.94 x 0.023 = 0.0216`
 for the tracer and `b x f_l,T = 0.96 x 0.21 = 0.2016` for therapy.
 
 That labelled fraction is checkable against the activities the paper reports,
-because one nmol of a nuclide carries a fixed activity `lambda_phy x N_A`:
+because one nmol of a nuclide carries a fixed activity `kdecay_physical x N_A`:
 
 ```{r specific_activity}
 NA_avo <- 6.02214076e23
@@ -253,7 +253,7 @@ Two things carry over: the antibody still in the body, and the saturation it
 causes. The tracer's `111In` label is irrelevant to a `90Y` measurement, so the
 residual labelled states are folded into their unlabelled twins -- the same
 antibody, still occupying antigen, no longer seen by the camera -- and the
-therapy run starts from that state with `lambda_phy` switched to `90Y`.
+therapy run starts from that state with `kdecay_physical` switched to `90Y`.
 
 ```{r sim_therapy}
 tTherapy <- 192 * 60
@@ -270,9 +270,9 @@ therapyFrom <- function(mod) {
 }
 
 modT1 <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model1"),
-                                    lambda_phy = 1.80e-4, frac_labeled = fracT))
+                                    kdecay_physical = 1.80e-4, frac_labeled = fracT))
 modT2 <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model2"),
-                                    lambda_phy = 1.80e-4, frac_labeled = fracT))
+                                    kdecay_physical = 1.80e-4, frac_labeled = fracT))
 
 init1 <- therapyFrom(mod1)
 init2 <- therapyFrom(mod2)
@@ -312,7 +312,7 @@ central mechanism, and it is why the coefficients cannot simply be carried over.
 
 ## 1. Mass balance
 
-The only route out of the system is `lambda_cl` from the plasma degradation
+The only route out of the system is `kel_degradation_product` from the plasma degradation
 product, so total antibody-derived mass must be conserved exactly.
 
 ```{r mass_balance}
@@ -329,7 +329,7 @@ so a single mis-routed or mis-signed term breaks it.
 ## 2. The whole-body coefficient cannot exceed the physical mean life
 
 With no excretion at all, the whole-body time-integrated activity coefficient
-would equal the mean life of the nuclide, `1 / lambda_phy`.
+would equal the mean life of the nuclide, `1 / kdecay_physical`.
 
 ```{r bound_check}
 meanLife <- 1 / 1.72e-4 / 60
@@ -489,7 +489,7 @@ sweep <- lapply(c(5, 10, 21, 40, 66), function(agRm) {
                                   ag0_liver = 0.31 * k, ag0_spleen = 0.22 * k))
   mT <- rxode2::rxode2(rxode2::ini(readModelDb("Kletting_2015_antiCD66_pbpk_model1"),
                                    ag0_liver = 0.31 * k, ag0_spleen = 0.22 * k,
-                                   lambda_phy = 1.80e-4, frac_labeled = fracT))
+                                   kdecay_physical = 1.80e-4, frac_labeled = fracT))
   pre <- solveOne(m, abPt, tmaxTiac)
   st <- solveOne(m, abPt, tTherapy)
   ini <- unlist(st[nrow(st), m$state])
@@ -588,7 +588,7 @@ paper's reason for abandoning the assumption.
       Its own labelled twin on the next line and Eq 36 both print a plus, and a
       minus would make the compartment a sink; encoded positive.
     * **S1 Text Eq 39**, the unlabelled non-immunoreactive vascular equation,
-      picks up `k_out * Ab_ha,int` and `lambda_phy * Ab*_ha,P` from the half
+      picks up `k_out * Ab_ha,int` and `kdecay_physical * Ab*_ha,P` from the half
       immunoreactive Eq 34. Its labelled twin uses the `na` states; encoded as
       `na`.
 * **Eq 29 carries two fully-immunoreactive terms that a half immunoreactive
@@ -618,7 +618,7 @@ paper's reason for abandoning the assumption.
   consistent with a whole-body count, and it reproduces Table 2's `72.4 h` and
   stays below the `96.9 h` physical bound.
 * **`cleared_lab` and `cleared_unlab` are bookkeeping states, not published
-  ones.** They accumulate the `lambda_cl` outflow so that total antibody mass is
+  ones.** They accumulate the `kel_degradation_product` outflow so that total antibody mass is
   exactly conserved and the mass-balance gate above is possible. They enter no
   other equation.
 * **Model 2's organ-size weights are shipped as parameters fixed at 1.** Eq 9
@@ -635,7 +635,7 @@ paper's reason for abandoning the assumption.
   estimation error, not a fitted omega. They are recorded in
   `population$notes`.
 * **The radiolabelled fraction and the physical decay constant are model
-  parameters, not covariates.** `frac_labeled` and `lambda_phy` differ between the
+  parameters, not covariates.** `frac_labeled` and `kdecay_physical` differ between the
   `111In` tracer and the `90Y` therapy administration and are switched with
   `rxode2::ini()` between the two solves above. The shipped values are the
   tracer's, the data the parameters were fitted to.

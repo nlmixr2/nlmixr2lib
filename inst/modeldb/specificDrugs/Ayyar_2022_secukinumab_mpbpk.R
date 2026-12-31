@@ -13,7 +13,7 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
   # the TE-based MBMA (Results 'Target Engagement Model-Based Meta-Analysis')
   # is read from a cumulative accumulator of free skin IL-17A (% baseline).
   paper_specific_compartments <- c("target_skin_total", "auc_target_skin_unbound")
-  paper_specific_parameters <- c("lvleaky", "sigma_skin", "sigma_muscle")
+  paper_specific_parameters <- c("lvleaky")
 
   compartmentData <- list(
     depot = list(analyte = "secukinumab", units = "pmol", specimen = "administration site", verified = TRUE),
@@ -100,10 +100,10 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     lv_lymph <- fixed(log(2.6)); label("Lymph volume VL (L)") # Table 2: VL, lymph = 2.6 L (fixed)
 
     # ---- Vascular and lymphatic reflection coefficients (Table 2) ----
-    sigma_skin <- 0.630; label("Vascular reflection coefficient for skin sigma_s (unitless)") # Table 2: sigma_s, skin = 0.630 (RSE 7.0%)
-    sigma_muscle <- fixed(0.95); label("Vascular reflection coefficient for muscle sigma_1 (unitless)") # Table 2: sigma_1, muscle = 0.95 (fixed)
-    sigma_leaky <- 0.363; label("Vascular reflection coefficient for leaky tissues sigma_2 (unitless)") # Table 2: sigma_2, leaky = 0.363 (RSE 14.2%)
-    sigma_l <- fixed(0.2); label("Lymphatic capillary reflection coefficient sigma_L (unitless)") # Table 2: sigma_L, lymph = 0.2 (fixed)
+    reflection_vascular_skin <- 0.630; label("Vascular reflection coefficient for skin sigma_s (unitless)") # Table 2: sigma_s, skin = 0.630 (RSE 7.0%)
+    reflection_vascular_muscle <- fixed(0.95); label("Vascular reflection coefficient for muscle sigma_1 (unitless)") # Table 2: sigma_1, muscle = 0.95 (fixed)
+    reflection_vascular_leaky <- 0.363; label("Vascular reflection coefficient for leaky tissues sigma_2 (unitless)") # Table 2: sigma_2, leaky = 0.363 (RSE 14.2%)
+    reflection_lymph <- fixed(0.2); label("Lymphatic capillary reflection coefficient sigma_L (unitless)") # Table 2: sigma_L, lymph = 0.2 (fixed)
 
     # ---- IL-17A turnover and binding (Table 2) ----
     lkdeg <- fixed(log(45.5)); label("Elimination rate constant of free IL-17A in serum kdeg,p (1/day)") # Table 2: kdeg IL-17A Plasma = 45.5 1/day (fixed; Zheng 2020b)
@@ -201,19 +201,19 @@ Ayyar_2022_secukinumab_mpbpk <- function() {
     # ODEs in amount form (pmol): DataSheet2 $DES DADT(1)-DADT(6), each multiplied by its volume
     d/dt(depot) <- -ka * depot
     d/dt(plasma) <- ka * depot + q_lymph * clymph -
-      Cc_unbound * q_lymph_muscle * (1 - sigma_muscle) -
-      Cc_unbound * q_lymph_leaky * (1 - sigma_leaky) -
-      Cc_unbound * q_lymph_skin * (1 - sigma_skin) -
+      Cc_unbound * q_lymph_muscle * (1 - reflection_vascular_muscle) -
+      Cc_unbound * q_lymph_leaky * (1 - reflection_vascular_leaky) -
+      Cc_unbound * q_lymph_skin * (1 - reflection_vascular_skin) -
       cl * Cc_unbound -
       kint * ar * vc
-    d/dt(is_muscle) <- Cc_unbound * q_lymph_muscle * (1 - sigma_muscle) - cmuscle * q_lymph_muscle * (1 - sigma_l)
-    d/dt(leaky) <- Cc_unbound * q_lymph_leaky * (1 - sigma_leaky) - cleaky * q_lymph_leaky * (1 - sigma_l)
-    d/dt(is_skin) <- Cc_unbound * q_lymph_skin * (1 - sigma_skin) -
-      Cis_skin_unbound * q_lymph_skin * (1 - sigma_l) -
+    d/dt(is_muscle) <- Cc_unbound * q_lymph_muscle * (1 - reflection_vascular_muscle) - cmuscle * q_lymph_muscle * (1 - reflection_lymph)
+    d/dt(leaky) <- Cc_unbound * q_lymph_leaky * (1 - reflection_vascular_leaky) - cleaky * q_lymph_leaky * (1 - reflection_lymph)
+    d/dt(is_skin) <- Cc_unbound * q_lymph_skin * (1 - reflection_vascular_skin) -
+      Cis_skin_unbound * q_lymph_skin * (1 - reflection_lymph) -
       kint_skin * ar_skin * v_skin_interstitial
-    d/dt(lymph) <- Cis_skin_unbound * q_lymph_skin * (1 - sigma_l) +
-      cmuscle * q_lymph_muscle * (1 - sigma_l) +
-      cleaky * q_lymph_leaky * (1 - sigma_l) -
+    d/dt(lymph) <- Cis_skin_unbound * q_lymph_skin * (1 - reflection_lymph) +
+      cmuscle * q_lymph_muscle * (1 - reflection_lymph) +
+      cleaky * q_lymph_leaky * (1 - reflection_lymph) -
       q_lymph * clymph
     # Total IL-17A (pM): DataSheet2 DADT(7)-DADT(8), Supplementary Eq. 7-8
     d/dt(target_total) <- ksyn - kdeg * (target_total - ar) - kint * ar

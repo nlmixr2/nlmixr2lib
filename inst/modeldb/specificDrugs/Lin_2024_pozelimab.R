@@ -50,7 +50,7 @@ Lin_2024_pozelimab <- function() {
     notes = "Pooled phase 1 first-in-human (NCT03115996, n=42), phase 1 PK comparability (NCT04491838, n=40), phase 2 PNH (NCT03946748, n=24), and phase 2/3 CHAPLE (NCT04209634, n=10) trials. 2795 concentration samples (1640 total pozelimab, 1155 total C5). 100 (3.6%) post-dose BLQ samples excluded per Beal M1. Pozelimab MW assumed 150 kDa (typical IgG4); C5 MW 190 kDa (matches the paper's footnote conversion ksyn = 0.04922 uM/day = 9.352 mg/L/day and kD = 0.000189 uM = 0.03591 mg/L)."
   )
 
-  paper_specific_parameters <- c("lkint1", "lkint2", "theta_r0")
+  paper_specific_parameters <- c("lkint1", "lkint2", "shift_rbase_target_total")
 
   ini({
     # ---------------------------------------------------------------------------
@@ -77,7 +77,7 @@ Lin_2024_pozelimab <- function() {
     # R_tot(0) = ksyn/kdeg + theta_R0. Negative value reflects an early
     # (~1 hour post-dose) drop in observed total C5 not predicted by the
     # bare turnover steady state.
-    theta_r0 <- -0.04824; label("Correction factor for baseline C5; R_tot(0) = ksyn/kdeg + theta_R0 [paper footnote: -9.166 mg/L] (uM)")  # Lin 2024 Table 2
+    shift_rbase_target_total <- -0.04824; label("Correction factor for baseline C5; R_tot(0) = ksyn/kdeg + theta_R0 [paper footnote: -9.166 mg/L] (uM)")  # Lin 2024 Table 2
 
     # ---------------------------------------------------------------------------
     # Covariate effects (Lin 2024 Table 2)
@@ -165,7 +165,7 @@ Lin_2024_pozelimab <- function() {
     # Initial condition for total C5 (uM) per paper R0 = ksyn/kdeg + theta_R0.
     # No drug dosing prior to t = 0, so total_target(0) = R(0) = R0.
     # ---------------------------------------------------------------------------
-    target_total(0) <- ksyn/kdeg + theta_r0
+    target_total(0) <- ksyn/kdeg + shift_rbase_target_total
 
     # ---------------------------------------------------------------------------
     # Bioavailability and dose -> umol amount conversions (mg / MW_kDa = umol).

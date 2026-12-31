@@ -234,7 +234,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     label("CAR-target complexes per tumour cell giving half-maximal killing; KC50 (complexes/cell)") # Table 2 KC50CAR-T BCMA = 9.94 (5.93%); code IC50_pop = 9.94
     gam_kill <- fixed(1)
     label("Hill coefficient of the killing function (unitless)") # Table 2 gamma TGI CAR-T BCMA = 1 (fixed); code gamma_kill_pop = 1
-    ltau_kill <- log(21.6)
+    lmtt_kill_compartment <- log(21.6)
     label("Transit time of each killing-signal transit compartment; tau (h)") # Table 2 tau BCMA = 21.6 (5.24%); code tau_kill_pop = 21.6
     lkexp_max <- log(0.0906)
     label("Maximum first-order in vivo CAR T-cell expansion rate; TMaxAct (1/h)") # Table 2 TMaxAct BCMA = 0.0906 (2.98%); code Kexp_CART_max_pop = 0.0906
@@ -250,7 +250,7 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     kgrow <- exp(lkgrow)
     kkill_max <- exp(lkkill_max)
     kc50_kill <- exp(lkc50_kill)
-    tau_kill <- exp(ltau_kill)
+    mtt_kill_compartment <- exp(lmtt_kill_compartment)
     kexp_max <- exp(lkexp_max)
     ec50_exp <- exp(lec50_exp)
 
@@ -297,10 +297,10 @@ Singh_2020_idecabtageneVicleucel_mouse_pbpk <- function() {
     d/dt(complex) <- kon * ((is_tumor / vi_tumor) * ag_car - complex) *
       (tumor_cell_density * ag_tumor - complex) - koff * complex
     d/dt(tumor) <- kgrow * tumor - effect4 * tumor
-    d/dt(effect1) <- (kkill - effect1) / tau_kill
-    d/dt(effect2) <- (effect1 - effect2) / tau_kill
-    d/dt(effect3) <- (effect2 - effect3) / tau_kill
-    d/dt(effect4) <- (effect3 - effect4) / tau_kill
+    d/dt(effect1) <- (kkill - effect1) / mtt_kill_compartment
+    d/dt(effect2) <- (effect1 - effect2) / mtt_kill_compartment
+    d/dt(effect3) <- (effect2 - effect3) / mtt_kill_compartment
+    d/dt(effect4) <- (effect3 - effect4) / mtt_kill_compartment
 
     tumor(0) <- v_tumor_initial
     # An intravenous dose in cells becomes a blood concentration (cells/mL).

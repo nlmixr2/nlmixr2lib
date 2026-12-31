@@ -50,5 +50,17 @@ former_names:
   now: lec50
   models: 2
   step: grandfathered-list
+- name: lalpha50
+  now: lec50_feedback_vegf
+  models: 2
+  step: greek-letters
+- name: lbeta50
+  now: lec50_feedback_plgf
+  models: 1
+  step: greek-letters
+- name: lpsi_rbc
+  now: lec50_feedback_rbc
+  models: 1
+  step: greek-letters
 gloss: canonical log-transformed effect-compartment EC50
 section: Paper-named mechanistic parameters

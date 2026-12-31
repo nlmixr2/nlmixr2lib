@@ -29,5 +29,17 @@ former_names:
   now: lalfa_haz
   models: 1
   step: grandfathered-list
+- name: lalpha
+  now: lalfa_haz
+  models: 1
+  step: greek-letters
+- name: lalpha_haz
+  now: lalfa_haz
+  models: 1
+  step: greek-letters
+- name: lbeta_haz
+  now: lalfa_haz
+  models: 1
+  step: greek-letters
 gloss: canonical log-transformed Weibull shape of a baseline hazard
 section: Paper-named mechanistic parameters

@@ -74,9 +74,9 @@ Agyeman_2022_covid19_rtcl_neant <- function() {
   ini({
     lrbase <- log(1.3e8)
     label("Viral load at symptom onset V(0) (copies/mL)") # Table S3, rTCL column: V(0) = 1.3 x 10^8 copies/ml (RSE 2%)
-    lbeta <- log(1.27e-3)
+    lkinfect <- log(1.27e-3)
     label("Rate constant for virus infection beta ((copies/mL)^-1*day^-1)") # Table S3, rTCL column: beta = 1.27 x 10^-3 (RSE 14.2%)
-    ldelta <- log(0.80)
+    lkel_virus <- log(0.80)
     label("Overall viral elimination rate delta (1/day)") # Table S3, rTCL column: delta = 0.80 1/day (RSE 16.1%)
     lkgrow_virus <- fixed(log(1))
     label("Maximum rate constant for viral replication gamma (1/day)") # Table S3, rTCL column: gamma = 1 (fixed)
@@ -86,8 +86,8 @@ Agyeman_2022_covid19_rtcl_neant <- function() {
     # Section 2.3: log-normal IIV on every estimated parameter; variances not
     # reported in the paper or Supporting Information, so held at zero.
     etalrbase ~ fixed(0)
-    etalbeta ~ fixed(0)
-    etaldelta ~ fixed(0)
+    etalkinfect ~ fixed(0)
+    etalkel_virus ~ fixed(0)
 
     # Section 2.3: additive (normal) residual error on the log-transformed viral
     # load; magnitude not reported, so held at zero.
@@ -97,13 +97,13 @@ Agyeman_2022_covid19_rtcl_neant <- function() {
 
   model({
     rbase <- exp(lrbase + etalrbase)
-    beta <- exp(lbeta + etalbeta)
-    delta <- exp(ldelta + etaldelta)
+    kinfect <- exp(lkinfect + etalkinfect)
+    kel_virus <- exp(lkel_virus + etalkel_virus)
     kgrow_virus <- exp(lkgrow_virus)
 
     # Equation 2
-    d/dt(target) <- -beta * target * virus
-    d/dt(virus) <- kgrow_virus * target * virus - delta * virus
+    d/dt(target) <- -kinfect * target * virus
+    d/dt(virus) <- kgrow_virus * target * virus - kel_virus * virus
     target(0) <- f_target_cell_initial
     virus(0) <- rbase
 

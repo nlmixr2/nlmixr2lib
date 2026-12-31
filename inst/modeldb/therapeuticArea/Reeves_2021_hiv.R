@@ -39,15 +39,7 @@ Reeves_2021_hiv <- function() {
   )
   vignette <- "Reeves_2021_hiv"
 
-  paper_specific_parameters <- c(
-    "ltdet",
-    "lalphaS",
-    "ldeltaS",
-    "lkappa",
-    "lkilling_exponent",
-    "lV0",
-    "lk_production_virus"
-  )
+  paper_specific_parameters <- c("ltdet", "lalphaS", "ldeltaS", "lkilling_exponent", "lV0", "lk_production_virus")
 
   units <- list(
     time = "day",
@@ -120,11 +112,11 @@ Reeves_2021_hiv <- function() {
     label("Constant production rate of susceptible target cells alphaS (cells/uL/day)") # Table S2: alphaS_pop = 42.7 cells/uL/day (RSE 49.78%); no IIV in Model 2h
     ldeltaS <- log(0.001)
     label("Natural death rate of susceptible target cells deltaS (1/day)") # Table S2: deltaS_pop = 0.001 1/day (RSE 28.17%)
-    lbeta <- -4.31 * log(10)
+    lkinfect <- -4.31 * log(10)
     label("Mass-action viral infectivity beta (uL/virion/day)") # Table S2: log10(beta)_pop = -4.31 (RSE 2.95%); 10^-4.31 = 4.898e-5 uL/virion/day
     lk_production_virus <- 1.33 * log(10)
     label("Virion production rate pi per infected cell (virions/cell/day)") # Table S2: log10(pi)_pop = 1.33 (RSE 16.51%); 10^1.33 = 21.38 virions/cell/day (coded as rho)
-    lkappa <- log(0.42)
+    lkdeath_infected <- log(0.42)
     label("Density-dependent infected-cell killing rate kappa (1/day)") # Table S2: kappa_pop = 0.42 (cells/uL)^-h/day (RSE 39.14%)
     lkilling_exponent <- log(0.15)
     label("Density-dependent infected-cell killing exponent h (unitless)") # Table S2: h_pop = 0.15 (RSE 17.73%)
@@ -162,7 +154,7 @@ Reeves_2021_hiv <- function() {
     etaltdet ~ 0.2704 # Table S2: omega_tdet = 0.52 (RSE 11.46%); 0.52^2
     etalkilling_exponent ~ 0.0484 # Table S2: omega_h = 0.22 (RSE 41.45%); 0.22^2
 
-    etaldeltaS + etalbeta + etalk_production_virus + etalkappa ~ c(
+    etaldeltaS + etalkinfect + etalk_production_virus + etalkdeath_infected ~ c(
       2.016400,
       1.332876, 1.972836,
       0.831391, -0.336698, 1.325475,
@@ -179,9 +171,9 @@ Reeves_2021_hiv <- function() {
     tdet <- exp(ltdet + etaltdet)
     alphaS <- exp(lalphaS)
     deltaS <- exp(ldeltaS + etaldeltaS)
-    beta <- exp(lbeta + etalbeta)
+    kinfect <- exp(lkinfect + etalkinfect)
     k_production_virus <- exp(lk_production_virus + etalk_production_virus)
-    kappa <- exp(lkappa + etalkappa)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     h <- exp(lkilling_exponent + etalkilling_exponent)
     kel_virus <- exp(lkel_virus)
     V0 <- exp(lV0)
@@ -203,9 +195,9 @@ Reeves_2021_hiv <- function() {
     # Guard infected with max(infected, 0) to prevent NaN from non-integer
     # power (h + 1) if LSODA makes a tiny negative trial excursion.
     I_pos <- max(infected, 0)
-    d/dt(target) <- alphaS - deltaS * target - beta * target * virus
-    d/dt(infected) <- beta * target * virus - kappa * I_pos^(h + 1)
-    d/dt(virus) <- k_production_virus * infected - kel_virus * virus - beta * target * virus
+    d/dt(target) <- alphaS - deltaS * target - kinfect * target * virus
+    d/dt(infected) <- kinfect * target * virus - kdeath_infected * I_pos^(h + 1)
+    d/dt(virus) <- k_production_virus * infected - kel_virus * virus - kinfect * target * virus
 
     # 4. Derived time axis and observation outputs
     t_rel_first_pos <- t - tdet

@@ -73,7 +73,7 @@ source location. The table below collects them in one place for review.
 |-----------------------|-----------:|---------------------------------------|
 | `r` (proliferation)   | 0.05 /day  | Table I (population fixed effects)    |
 | `PSA0` (baseline)     | 80 ng/mL   | Table I                               |
-| `eps` (effectiveness) | 0.3        | Table I (logit-normal)                |
+| `efficacy` (effectiveness) | 0.3        | Table I (logit-normal)                |
 | `Tesc` (escape time)  | 140 day    | Table I                               |
 | `d` (cell death)      | 0.046 /day | Methods, fixed from Tu 1996 (ref 21)  |
 | `delta` (PSA elim.)   | 0.23 /day  | Methods, fixed from Polascik 1999 (ref 22) |
@@ -96,7 +96,7 @@ In the absence of treatment, prostate cancer cells `C` proliferate at rate `r`
 and are eliminated at rate `d`; secreted PSA accumulates at rate `p * C` and
 is eliminated at rate `delta`. At treatment initiation the system is assumed
 to sit at quasi-steady state, so `p * C(0) = delta * PSA0`. Chemotherapy
-blocks proliferation at per-subject effectiveness `eps` until escape time
+blocks proliferation at per-subject effectiveness `efficacy` until escape time
 `Tesc`, after which the tumor resumes its untreated growth (Equation 2). The
 overall-survival hazard is a Weibull baseline multiplied by `exp(beta * PSA(t))`
 (Equation 5): a Weibull-AFT-style baseline with a log-linear PSA covariate that

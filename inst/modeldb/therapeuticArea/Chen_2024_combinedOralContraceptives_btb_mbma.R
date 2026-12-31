@@ -324,7 +324,7 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
     # bootstrap median 0.037, 95% CI 0.026-0.050). Eq. 4:
     # log(A_i) = log(theta_A,pop) + eta_A,i -- no covariate retained.
 
-    lalpha_btb <- log(0.922)
+    lkdecay_fast_btb <- log(0.922)
     label("Initial-phase BTB decline rate alpha at the 0.48 umol reference progestin dose (1/month)")
     # Table 2, Fixed effect parameters, "alpha" = 0.922 (RSE 35.4%;
     # bootstrap median 1.050, 95% CI 0.032-1.813). Eq. 5 carries the
@@ -336,7 +336,7 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
     # bootstrap median 0.014, 95% CI 0.006-0.021). Eq. 6 carries the
     # EE-dose power term; see cov_dose_ee_ug_b.
 
-    lbeta_btb <- log(0.0524)
+    lkdecay_slow_btb <- log(0.0524)
     label("Second-phase BTB decline rate beta (1/month)")
     # Table 2, Fixed effect parameters, "beta" = 0.0524 (RSE 32.5%;
     # bootstrap median 0.056, 95% CI 0.028-0.077). Eq. 7:
@@ -456,7 +456,7 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
 
     # Eq. 5 - molar progestin dose as a power effect on alpha,
     # normalized to the 0.48 umol reference.
-    alpha_btb <- exp(lalpha_btb + eta_isv_alpha) *
+    kdecay_fast_btb <- exp(lkdecay_fast_btb + eta_isv_alpha) *
       (DOSE_PROGESTIN_UMOL / 0.48)^cov_dose_progestin_umol_alpha
 
     # Eq. 6 - EE dose as a power effect on B, normalized to the 30 ug
@@ -465,14 +465,14 @@ Chen_2024_combinedOralContraceptives_btb_mbma <- function() {
       (DOSE_EE_UG / 30)^cov_dose_ee_ug_b
 
     # Eq. 7 - no covariate on beta.
-    beta_btb <- exp(lbeta_btb + eta_isv_beta)
+    kdecay_slow_btb <- exp(lkdecay_slow_btb + eta_isv_beta)
 
     # ---------------- Eq. 3, the BTB time course --------------------
     # `time` is months since the FIRST OBSERVATION, which is the
     # completion of one full COC cycle. To read a published
     # "month M of COC treatment" value, evaluate at time = M - 1.
-    btb <- a_btb * exp(-alpha_btb * time) +
-      b_btb * exp(-beta_btb * time)
+    btb <- a_btb * exp(-kdecay_fast_btb * time) +
+      b_btb * exp(-kdecay_slow_btb * time)
 
     # ---------------- Observation (Eqs. 8-9) ------------------------
     # Cc is the aggregate treatment-arm BTB FRACTION (0-1), not a

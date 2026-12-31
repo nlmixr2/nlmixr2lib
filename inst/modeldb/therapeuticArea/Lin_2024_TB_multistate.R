@@ -47,14 +47,14 @@ Lin_2024_TB_multistate <- function() {
     "s_death"
   )
   paper_specific_parameters <- c(
-    "llambda23",
-    "llambda32",
+    "lk_converted_recurrentTb",
+    "lk_recurrentTb_converted",
     "lsa12",
     "lpt12",
     "lsw12",
-    "llambda14",
-    "llambda24",
-    "llambda25",
+    "lk_activeTb_dropout",
+    "lk_converted_dropout",
+    "lk_converted_death",
     "lscale15",
     "lshape15"
   )
@@ -351,15 +351,15 @@ Lin_2024_TB_multistate <- function() {
     label("Log surge width SW12 of the conversion surge (week)")  # Table S2 SW12 = 5.59 weeks (RSE 12%); $THETA 9 = 5.58883
 
     # --- Constant transition hazards -----------------------------------
-    llambda23 <- log(0.0033855427)
+    lk_converted_recurrentTb <- log(0.0033855427)
     label("Log baseline hazard of recurrence, converted -> recurrent TB (1/week)")  # Table S2 lambda23 = 0.00339 /week (RSE 14%); = 1/295.375 ($THETA 1 MTT23) = 0.0033855427
-    llambda32 <- log(0.016162495)
+    lk_recurrentTb_converted <- log(0.016162495)
     label("Log hazard of re-conversion, recurrent TB -> converted (1/week)")  # Table S2 lambda32 = 0.0162 /week (RSE 21%); = 1/61.8711 ($THETA 2 MTT32) = 0.016162495
-    llambda14 <- log(0.0038448829)
+    lk_activeTb_dropout <- log(0.0038448829)
     label("Log baseline hazard of dropout from active TB (1/week)")  # Table S2 lambda14 = 0.00384 /week (RSE 21%); = 1/260.086 ($THETA 3 MTT14) = 0.0038448829
-    llambda24 <- log(0.0014987806)
+    lk_converted_dropout <- log(0.0014987806)
     label("Log baseline hazard of dropout from converted or recurrent TB (1/week)")  # Table S2 lambda24/34 = 0.00150 /week (RSE 18%); = 1/667.209 ($THETA 4 MTT24) = 0.0014987806. lambda34 = lambda24 (control stream MTT34 = MTT24)
-    llambda25 <- log(0.00026292014)
+    lk_converted_death <- log(0.00026292014)
     label("Log hazard of death from the converted state (1/week)")  # Table S2 lambda25 = 0.000263 /week (RSE 38%); = 1/3803.44 ($THETA 6 MTT25) = 0.00026292014
 
     # --- Weibull death hazard from active or recurrent TB --------------
@@ -379,9 +379,9 @@ Lin_2024_TB_multistate <- function() {
     label("Coefficient of baseline MGIT time-to-positivity on PT12 and SW12 (+), per week of TTP (unitless)")  # Table S2 betabasTTP on PT12, SW12 = 0.443 (RSE 20%); $THETA 11 = 0.442668. Centered at 217.6667 h = 9.06944 days
     cov_xdr_sa12 <- -0.622792
     label("Log-hazard coefficient for XDR-TB on SA12; HR = exp(-0.623) = 0.536, a 46% reduction (unitless)")  # Table S2 betaXDR-TB on SA12 = -0.623 (RSE 29%); $THETA 13 = -0.622792. Paper Results: 46% decrease (95% CI 24%-62%)
-    cov_sexf_lambda23 <- -0.812999
+    cov_sexf_k_converted_recurrentTb <- -0.812999
     label("Log-hazard coefficient for female sex on recurrence; HR = exp(-0.813) = 0.443 vs male (unitless)")  # Table S2 betasex on lambda23 = -0.813 (RSE 41%); $THETA 17 = -0.812999
-    cov_mblend_lambda23 <- 0.0371081
+    cov_mblend_k_converted_recurrentTb <- 0.0371081
     label("Log-hazard coefficient of end-of-treatment mycobacterial load on recurrence, per natural-log unit (unitless)")  # Table S2 betaMMBLend on lambda23 = 0.0371 (RSE 41%); $THETA 18 = 0.0371081. Applied only after week 26; centered at ln(5.5726e-05)
     cov_study_lambda1424 <- 0.909188
     label("Log-hazard coefficient for the C208 study on dropout; HR = exp(0.909) = 2.48 vs C209 (unitless)")  # Table S2 betastudy on lambda14/24/34 = 0.910 (RSE 22%); $THETA 14 = 0.909188
@@ -448,15 +448,15 @@ Lin_2024_TB_multistate <- function() {
     deathCov   <- cov_baswt_lambda1525 * (WT - 55)
 
     lambda12 <- sa12 / (((t - pt12) / sw12)^2 + 1)
-    lambda23 <- exp(llambda23 + cov_sexf_lambda23 * SEXF +
-                      cov_mblend_lambda23 * (t > 26) * (log(MBL_END) - log(5.5726e-05)))
-    lambda32 <- exp(llambda32)
-    lambda14 <- exp(llambda14 + dropoutCov)
-    lambda24 <- exp(llambda24 + dropoutCov)
-    lambda34 <- lambda24
+    k_converted_recurrentTb <- exp(lk_converted_recurrentTb + cov_sexf_k_converted_recurrentTb * SEXF +
+                      cov_mblend_k_converted_recurrentTb * (t > 26) * (log(MBL_END) - log(5.5726e-05)))
+    k_recurrentTb_converted <- exp(lk_recurrentTb_converted)
+    k_activeTb_dropout <- exp(lk_activeTb_dropout + dropoutCov)
+    k_converted_dropout <- exp(lk_converted_dropout + dropoutCov)
+    lambda34 <- k_converted_dropout
     lambda15 <- exp(lscale15) * exp(lshape15) *
       (exp(lscale15) * (t + 1e-16))^(exp(lshape15) - 1) * exp(deathCov)
-    lambda25 <- exp(llambda25 + deathCov)
+    k_converted_death <- exp(lk_converted_death + deathCov)
     lambda35 <- lambda15
 
     # ------------------------------------------------------------------
@@ -464,22 +464,22 @@ Lin_2024_TB_multistate <- function() {
     #    control stream DADT(1)-DADT(5)). All patients start in active TB.
     #    s_dropout and s_death are absorbing; s_activeTb is never re-entered.
     # ------------------------------------------------------------------
-    d/dt(s_activeTb) <- -s_activeTb * (lambda12 + lambda14 + lambda15)        # eq. 1
+    d/dt(s_activeTb) <- -s_activeTb * (lambda12 + k_activeTb_dropout + lambda15)        # eq. 1
     s_activeTb(0)    <- 1
 
-    d/dt(s_converted) <- s_activeTb * lambda12 + s_recurrentTb * lambda32 -
-      s_converted * (lambda23 + lambda24 + lambda25)                         # eq. 2
+    d/dt(s_converted) <- s_activeTb * lambda12 + s_recurrentTb * k_recurrentTb_converted -
+      s_converted * (k_converted_recurrentTb + k_converted_dropout + k_converted_death)                         # eq. 2
     s_converted(0)    <- 0
 
-    d/dt(s_recurrentTb) <- s_converted * lambda23 -
-      s_recurrentTb * (lambda32 + lambda34 + lambda35)                       # eq. 3
+    d/dt(s_recurrentTb) <- s_converted * k_converted_recurrentTb -
+      s_recurrentTb * (k_recurrentTb_converted + lambda34 + lambda35)                       # eq. 3
     s_recurrentTb(0)    <- 0
 
-    d/dt(s_dropout) <- s_activeTb * lambda14 + s_converted * lambda24 +
+    d/dt(s_dropout) <- s_activeTb * k_activeTb_dropout + s_converted * k_converted_dropout +
       s_recurrentTb * lambda34                                               # eq. 4
     s_dropout(0)    <- 0
 
-    d/dt(s_death) <- s_activeTb * lambda15 + s_converted * lambda25 +
+    d/dt(s_death) <- s_activeTb * lambda15 + s_converted * k_converted_death +
       s_recurrentTb * lambda35                                               # eq. 5
     s_death(0)    <- 0
 
@@ -501,7 +501,7 @@ Lin_2024_TB_multistate <- function() {
     prob_dropout      <- s_dropout
     prob_death        <- s_death
 
-    haz_death <- s_activeTb * lambda15 + s_converted * lambda25 +
+    haz_death <- s_activeTb * lambda15 + s_converted * k_converted_death +
       s_recurrentTb * lambda35
     prob_state_sum <- s_activeTb + s_converted + s_recurrentTb + s_dropout + s_death
 

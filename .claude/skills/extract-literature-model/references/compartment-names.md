@@ -127,9 +127,11 @@ import it into 2-compartment / 3-compartment classical-PK extractions.
 
 The associated **vascular reflection coefficients** that gate
 plasma-to-tight and plasma-to-leaky transport must use the
-non-residual names `sigma_tight` and `sigma_leaky` (or `lsigma_tight` /
-`lsigma_leaky` when log-transformed) — never bare `sigma1` / `sigma2`,
-which clash with the NONMEM residual-error `$SIGMA` block.
+names `reflection_vascular_tight` and `reflection_vascular_leaky` (or
+`lreflection_vascular_tight` / `lreflection_vascular_leaky` when
+log-transformed) — never `sigma1` / `sigma2` or any other `sigma_<x>`: a
+parameter name does not lead with a Greek letter, and `sigma` also reads as
+the NONMEM residual-error `$SIGMA` block.
 
 The `target` / `complex` / `total_target` names follow the convention proposed by @iamstein in review of PR #60 and are standard in the TMDD literature.
 

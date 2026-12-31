@@ -35,7 +35,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
   vignette <- "Zhang_2023_covid19_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse", "immune")
-  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus")
+  paper_specific_parameters <- c("lk_production_virus")
 
   units <- list(
     time = "day",
@@ -111,7 +111,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
   ini({
     lreproduction_basic <- log(13.74)
     label("Basic reproductive number R0 (unitless)") # Table 3, c and k fixed column: R0 = 13.74 (RSE 0.78%)
-    ldelta <- log(1.04)
+    lkdeath_infected <- log(1.04)
     label("Loss rate of productively infected cells delta (1/day)") # Table 3, c and k fixed column: delta = 1.04 1/day
     lemax_clearance_immune <- log(0.24)
     label("Maximal immune enhancement of viral clearance phi (1/day)") # Table 3, c and k fixed column: phi = 0.24 (RSE 5.44%)
@@ -139,7 +139,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
     # 0.01 (variances, drawn as rnorm(sd = sqrt(om))), equal to the estimation
     # initial values; final IIV estimates are not reported in the paper.
     etalbeta ~ 0.01
-    etaldelta ~ 0.01
+    etalkdeath_infected ~ 0.01
     etalvirus0 ~ 0.01
     etalemax_clearance_immune ~ 0.01
     etalec50_clearance_immune ~ 0.01
@@ -150,8 +150,8 @@ Zhang_2023_covid19_tcle_immune <- function() {
 
   model({
     R0 <- exp(lreproduction_basic)
-    delta_typ <- exp(ldelta)
-    delta <- delta_typ * exp(etaldelta)
+    delta_typ <- exp(lkdeath_infected)
+    kdeath_infected <- delta_typ * exp(etalkdeath_infected)
     emax_clearance_immune <- exp(lemax_clearance_immune + etalemax_clearance_immune)
     ec50_clearance_immune <- exp(lec50_clearance_immune + etalec50_clearance_immune)
     V0 <- exp(lvirus0 + etalvirus0)
@@ -174,7 +174,7 @@ Zhang_2023_covid19_tcle_immune <- function() {
     # Supplement S1 M7 (TCLE + increasing viral clearance) and Eq. 3-7.
     d/dt(target) <- -beta_eff * virus * target
     d/dt(eclipse) <- beta_eff * virus * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
     d/dt(virus) <- k_production_virus * infected - kel_virus * virus -
       emax_clearance_immune * immune / (immune + ec50_clearance_immune) * virus -
       beta_eff * virus * target

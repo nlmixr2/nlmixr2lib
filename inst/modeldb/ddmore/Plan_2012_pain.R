@@ -43,12 +43,12 @@ Plan_2012_pain <- function() {
     "logitbas",
     "logitpef",
     "lpha",
-    "logitpi00",
-    "logitpi09",
-    "logitpi10",
-    "logitpi1",
-    "logitpi2",
-    "logitpi3",
+    "logitprob_stay_score0",
+    "logitprob_stay_score9",
+    "logitprob_stay_score10",
+    "logitprob_inflation_step1",
+    "logitprob_inflation_step2",
+    "logitprob_inflation_step3",
     "logitdis",
     "lte0"
   )
@@ -73,27 +73,27 @@ Plan_2012_pain <- function() {
     label("Log of placebo half-time (day)")
     # .mod $THETA(3) = 27.7045 (PLACEBO_HALF_TIME); .lst final TH 3 = 2.77E+01.
 
-    logitpi00 <- log(0.554617 / (1 - 0.554617))
+    logitprob_stay_score0 <- log(0.554617 / (1 - 0.554617))
     label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 0 (unitless)")
     # .mod $THETA(4) = 0.554617 (PROBABILITY_OF_INFLATION_0/0); .lst final TH 4.
 
-    logitpi09 <- log(0.119517 / (1 - 0.119517))
+    logitprob_stay_score9 <- log(0.119517 / (1 - 0.119517))
     label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 9 (unitless)")
     # .mod $THETA(5) = 0.119517 (PROBABILITY_OF_INFLATION_0/9); .lst final TH 5.
 
-    logitpi10 <- log(0.443759 / (1 - 0.443759))
+    logitprob_stay_score10 <- log(0.443759 / (1 - 0.443759))
     label("Logit of Markov stay-probability baseline (unitless logit), conditional on previous score = 10 (unitless)")
     # .mod $THETA(6) = 0.443759 (PROBABILITY_OF_INFLATION_0/10); .lst final TH 6.
 
-    logitpi1 <- log(0.359302 / (1 - 0.359302))
+    logitprob_inflation_step1 <- log(0.359302 / (1 - 0.359302))
     label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 1 (unitless)")
     # .mod $THETA(7) = 0.359302 (PROBABILITY_OF_INFLATION_1); .lst final TH 7.
 
-    logitpi2 <- log(0.00472972 / (1 - 0.00472972))
+    logitprob_inflation_step2 <- log(0.00472972 / (1 - 0.00472972))
     label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 2 (unitless)")
     # .mod $THETA(8) = 0.00472972 (PROBABILITY_OF_INFLATION_2); .lst final TH 8.
 
-    logitpi3 <- log(0.000403033 / (1 - 0.000403033))
+    logitprob_inflation_step3 <- log(0.000403033 / (1 - 0.000403033))
     label("Logit of Markov inflation probability (unitless logit) for |score - previous| = 3 (unitless)")
     # .mod $THETA(9) = 0.000403033 (PROBABILITY_OF_INFLATION_3); .lst final TH 9.
 
@@ -122,13 +122,13 @@ Plan_2012_pain <- function() {
     # SHARED across pi00, pi09, pi10 in $PRED (same eta term added to each
     # baseline logit); we attach the shared eta to logitpi00 here and replicate
     # it onto logitpi09 / logitpi10 inside model().
-    etalogitpi00 + etalogitpi1 + etalogitpi2 ~ c(2.69723,
+    etalogitprob_stay_score0 + etalogitprob_inflation_step1 + etalogitprob_inflation_step2 ~ c(2.69723,
                                                  2.45376, 3.56524,
                                                  -0.755447, 0.805685, 1.92485)
     # .mod $OMEGA BLOCK(3) on ETA(4..6); .lst OMEGA OM44/OM55/OM66 diags and
     # OM45 / OM46 / OM56 covariances.
 
-    etalogitpi3 ~ fix(0)
+    etalogitprob_inflation_step3 ~ fix(0)
     # .mod $OMEGA(7) = 0 FIX on ETA(7) (no IIV on logitpi3).
 
     etalogitdis ~ 24.3896
@@ -169,12 +169,12 @@ Plan_2012_pain <- function() {
     # express that joint distribution, so the formal observation here is a
     # plain Poisson on `lam`. See vignette "Assumptions and deviations" for
     # the deviation rationale.
-    pi00 <- expit(logitpi00 + etalogitpi00 + tef)
-    pi09 <- expit(logitpi09 + etalogitpi00 + tef)
-    pi10 <- expit(logitpi10 + etalogitpi00 + tef)
-    pi1  <- 0.5 * expit(logitpi1 + etalogitpi1)
-    pi2  <- 0.5 * expit(logitpi2 + etalogitpi2)
-    pi3  <- 0.5 * expit(logitpi3 + etalogitpi3)
+    prob_stay_score0 <- expit(logitprob_stay_score0 + etalogitprob_stay_score0 + tef)
+    prob_stay_score9 <- expit(logitprob_stay_score9 + etalogitprob_stay_score0 + tef)
+    prob_stay_score10 <- expit(logitprob_stay_score10 + etalogitprob_stay_score0 + tef)
+    prob_inflation_step1  <- 0.5 * expit(logitprob_inflation_step1 + etalogitprob_inflation_step1)
+    prob_inflation_step2  <- 0.5 * expit(logitprob_inflation_step2 + etalogitprob_inflation_step2)
+    prob_inflation_step3  <- 0.5 * expit(logitprob_inflation_step3 + etalogitprob_inflation_step3)
     dis  <- expit(logitdis + etalogitdis)
 
     # Observation: typical-value mean pain score (0-10), modelled as Poisson(lam)

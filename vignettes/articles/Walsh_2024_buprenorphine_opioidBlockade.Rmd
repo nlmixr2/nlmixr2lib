@@ -141,7 +141,7 @@ tibble::tribble(
 tibble::tribble(
   ~Parameter, ~Value, ~Source,
   "logitrbase", "logit(92.5, -1, 101)", "Table S3: Baseline 92.5 VAS units (RSE 0.296%)",
-  "lambda_base", "-12.9", "Table S3: Baseline Box-Cox shape parameter (RSE 4.91%)",
+  "boxcox_logitrbase", "-12.9", "Table S3: Baseline Box-Cox shape parameter (RSE 4.91%)",
   "lic50", "log(0.0129) ng/mL", "Table S3: IC50 0.0129 ng/mL (RSE 12.3%)",
   "imax", "1 (FIX)", "Table S3: Imax 1.00 (FIXED)",
   "hill", "1 (FIX)", "Supplementary Methods: 'The sigmoidicity parameter, gamma, was fixed to 1'",

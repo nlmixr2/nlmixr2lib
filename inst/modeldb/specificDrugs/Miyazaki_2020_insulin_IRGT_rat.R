@@ -122,7 +122,7 @@ Miyazaki_2020_insulin_IRGT_rat <- function() {
     label("Basal insulin-receptor occupancy phi00 (%)") # Theoretical, after Eq. 6: phi00 = 8.12%
 
     # GLUT4 translocation (Eqs. 8 and 9)
-    lalpha <- fixed(log(1))
+    lslope_glut4_stimulation <- fixed(log(1))
     label("Transit coefficient alpha from receptor occupancy to GLUT4 stimulation (unitless)") # Table S3: alpha = 1 FIX (Eq. 9 carries no alpha)
     ltab <- fixed(log(3))
     label("Time for intracellular GLUT4 to translocate to the cell surface TAB (min)") # Table S3: TAB = 3 FIX
@@ -162,7 +162,7 @@ Miyazaki_2020_insulin_IRGT_rat <- function() {
     rbase_glucose <- exp(lrbase_glucose)
     kd <- exp(lkd)
     rbase_occupancy <- exp(lrbase_occupancy)
-    alpha <- exp(lalpha)
+    slope_glut4_stimulation <- exp(lslope_glut4_stimulation)
     tab <- exp(ltab)
     tba <- exp(ltba)
     ec50 <- exp(lec50)
@@ -189,7 +189,7 @@ Miyazaki_2020_insulin_IRGT_rat <- function() {
 
     # Eqs. 9 and 8: occupancy drives GLUT4 into the intracellular pool, which
     # translocates to the surface (TAB) and is internalised again (TBA).
-    d/dt(glut4_inactive) <- alpha * phi - glut4_inactive / tab
+    d/dt(glut4_inactive) <- slope_glut4_stimulation * phi - glut4_inactive / tab
     d/dt(glut4_active) <- glut4_inactive / tab - glut4_active / tba
 
     # Eq. 5 with SIG = G4B. The signal is non-negative analytically; max()

@@ -90,8 +90,6 @@ Capuani_2022_ovalbumin_rat_pbpk <- function() {
     "Qs",
     "diffusivity_cell_reservoir",
     "Dfs",
-    "sigma_s",
-    "sigma_k",
     "Pcr",
     "Pfc",
     "Psk",
@@ -278,11 +276,11 @@ Capuani_2022_ovalbumin_rat_pbpk <- function() {
     label("Diffusion coefficient in cell reservoir (cm^2/s)") # Table 4, Dj ovalbumin = 11.28e-8 cm2/s
     Dfs <- fixed(12.67e-8)
     label("Diffusion coefficient in surrounding tissue (cm^2/s)") # Table 4, Dfs,j ovalbumin = 12.67e-8 cm2/s
-    sigma_l <- fixed(0.0029)
+    reflection_vascular_liver <- fixed(0.0029)
     label("Liver reflection coefficient (unitless)") # Table 4, sigma_l ovalbumin = 0.0029
-    sigma_s <- fixed(9.57e-6)
+    reflection_vascular_spleen <- fixed(9.57e-6)
     label("Spleen reflection coefficient (unitless)") # Table 4, sigma_s ovalbumin = 9.57e-6
-    sigma_k <- fixed(0.51)
+    reflection_vascular_kidney <- fixed(0.51)
     label("Kidney reflection coefficient (unitless)") # Table 4, sigma_k ovalbumin = 0.51
 
     # ---- Fitted permeability and degradation: ovalbumin (Table 5) -------
@@ -375,16 +373,16 @@ Capuani_2022_ovalbumin_rat_pbpk <- function() {
     # Lymph node (Eq. S18)
     d/dt(lymphNode) <- Lln * Cly - Lln * Cln
     # Liver extravascular / vascular (Eqs. S19-S20)
-    d/dt(liver_e) <- Ll * (1 - sigma_l) * Clv - Ll * Cle
-    d/dt(liver_v) <- q_liver * Cb - (q_liver - Ll) * Clv - Ll * (1 - sigma_l) * Clv -
+    d/dt(liver_e) <- Ll * (1 - reflection_vascular_liver) * Clv - Ll * Cle
+    d/dt(liver_v) <- q_liver * Cb - (q_liver - Ll) * Clv - Ll * (1 - reflection_vascular_liver) * Clv -
       kdeg * Clv
     # Kidney extravascular / vascular (Eqs. S21-S22)
-    d/dt(kidney_e) <- Lk * (1 - sigma_k) * Ckv - Lk * Cke
-    d/dt(kidney_v) <- Qk * Cb - (Qk - Lk) * Ckv - Lk * (1 - sigma_k) * Ckv -
+    d/dt(kidney_e) <- Lk * (1 - reflection_vascular_kidney) * Ckv - Lk * Cke
+    d/dt(kidney_v) <- Qk * Cb - (Qk - Lk) * Ckv - Lk * (1 - reflection_vascular_kidney) * Ckv -
       kdeg * Ckv
     # Spleen extravascular / vascular (Eqs. S23-S24)
-    d/dt(spleen_e) <- Ls * (1 - sigma_s) * Csv - Ls * Cse
-    d/dt(spleen_v) <- Qs * Cb - (Qs - Ls) * Csv - Ls * (1 - sigma_s) * Csv -
+    d/dt(spleen_e) <- Ls * (1 - reflection_vascular_spleen) * Csv - Ls * Cse
+    d/dt(spleen_v) <- Qs * Cb - (Qs - Ls) * Csv - Ls * (1 - reflection_vascular_spleen) * Csv -
       kdeg * Csv
 
 

@@ -81,7 +81,6 @@ ApselWinger_2026_busulfan_qsp <- function() {
     "prfact",
     "trfact",
     "lbr50",
-    "lrbase_gcsf",
     "lrpc_gcsf",
     "ltarget_small_total",
     "lt12_gcsf_zero",
@@ -302,7 +301,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     label("Delayed busulfan bone-marrow neutrophil apoptosis rate, dkr (1/h)") # Appendix 2 Tab 3 row 23 & Tab 5 row 3: dkr = 0.04166667 1/h (1/24; range 1.3889e-3 to 1.25)
     ldd50 <- fixed(log(1e7))
     label("Busulfan delayed-damage EC50, DD50 (ng/L)") # Appendix 2 Tab 5 row 4: DD50 = 1e7 ng/L (range 1e6-3e7; note Tab 3 row 19 lists 1e6)
-    ltau_damage <- fixed(log(168))
+    lmtt_damage <- fixed(log(168))
     label("Transit delay time for busulfan delayed damage, tau (h)") # Appendix 2 Tab 3 row 68 & Tab 5 row 5: tau = 168 h (range 12-504)
     lkdam <- fixed(log(1))
     label("Busulfan delayed-damage formation rate constant, kdam (1/h)") # Appendix 2 Tab 3 row 40: kdam = 1 1/h
@@ -413,7 +412,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     emax <- exp(lemax)
     dkr <- exp(ldkr)
     dd50 <- exp(ldd50)
-    tau_damage <- exp(ltau_damage)
+    mtt_damage <- exp(lmtt_damage)
     kdam <- exp(lkdam)
     mtt <- exp(lmtt)
     t12_circ <- exp(lt12_circ)
@@ -544,7 +543,7 @@ ApselWinger_2026_busulfan_qsp <- function() {
     d/dt(ce_cyclophosphamide) <- -(ln2 / th_cyclophosphamide) * ce_cyclophosphamide
 
     # Busulfan 5-stage delayed DNA-damage transit chain
-    k_dam_tr <- 5 / tau_damage
+    k_dam_tr <- 5 / mtt_damage
     d/dt(ddamage1) <- kdam * drug_ngl - k_dam_tr * ddamage1
     d/dt(ddamage2) <- k_dam_tr * (ddamage1 - ddamage2)
     d/dt(ddamage3) <- k_dam_tr * (ddamage2 - ddamage3)

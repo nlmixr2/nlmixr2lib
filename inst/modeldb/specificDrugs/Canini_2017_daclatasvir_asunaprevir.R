@@ -129,7 +129,7 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     lrbase <- log(6.03)
     label("Baseline HCV viral load on log10 scale V0 (log10 IU/mL)")           # Canini 2017 S2 Table: V0 = 6.03 log10 IU/mL (RSE 1%); main text reports 6.05 (see vignette Errata)
 
-    ldelta <- log(0.391)
+    lkdeath_infected <- log(0.391)
     label("Loss rate constant of HCV-infected hepatocytes delta (1/day)")      # Canini 2017 S2 Table: delta = 0.391 /day (RSE 5%), corresponding to t1/2 = 1.77 days
 
     lkel_virus <- log(9.73)
@@ -141,7 +141,7 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     ltlag_effect <- log(15.4 / 1440)
     label("Pharmacological delay tau before therapy onset; 15.4 min (day)")    # Canini 2017 S2 Table: tau = 15.4 min (RSE 26%) = 15.4 / 1440 day = 0.01069 day
 
-    logiteps <- logit(0.999)
+    logitefficacy <- logit(0.999)
     label("Antiviral effectiveness in blocking viral production eps (fraction)") # Canini 2017 S2 Table: eps = 0.999 (RSE ~0%); logit-transformed to constrain individual eps strictly in (0, 1)
 
     # =========================================================================
@@ -158,10 +158,10 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     #   (logit-scale SD 0.50).
     # =========================================================================
     etalrbase   ~ log(1 + 0.08^2)             # Canini 2017 S2 Table: V0 IIV = 8% (RSE 8%) on log10 IU/mL scale -> omega^2 = 0.00638
-    etaldelta   ~ fixed(log(1 + 0.20^2))      # Canini 2017 S2 Table: delta IIV = 20% (-), held constant per Results text -> omega^2 = 0.03922
+    etalkdeath_infected   ~ fixed(log(1 + 0.20^2))      # Canini 2017 S2 Table: delta IIV = 20% (-), held constant per Results text -> omega^2 = 0.03922
     etalkel_virus       ~ log(1 + 0.073^2)            # Canini 2017 S2 Table: c IIV = 7.3% (RSE 87%; text rounds to 7%) -> omega^2 = 0.00531
     etaltlag_effect     ~ log(1 + 1.23^2)             # Canini 2017 S2 Table: tau IIV = 123% (RSE 14%) -> omega^2 = 0.9214
-    etalogiteps ~ (0.0005 / (1 - 0.999))^2    # Canini 2017 S2 Table: eps IIV = 0.05% CV (RSE 22%; text '0.5%') -> logit-scale SD 0.50, omega^2 = 0.25
+    etalogitefficacy ~ (0.0005 / (1 - 0.999))^2    # Canini 2017 S2 Table: eps IIV = 0.05% CV (RSE 22%; text '0.5%') -> logit-scale SD 0.50, omega^2 = 0.25
 
     # =========================================================================
     # Residual error (Canini 2017 S2 Table footnote & S1 Information).
@@ -177,10 +177,10 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     # =========================================================================
     v0_log10 <- exp(lrbase + etalrbase)
     v0       <- 10^v0_log10
-    delta    <- exp(ldelta + etaldelta)
+    kdeath_infected    <- exp(lkdeath_infected + etalkdeath_infected)
     c_rate   <- exp(lkel_virus + cov_age_kel_virus * AGE + etalkel_virus)
     tlag_effect      <- exp(ltlag_effect + etaltlag_effect)
-    eps      <- expit(logiteps + etalogiteps)
+    efficacy      <- expit(logitefficacy + etalogitefficacy)
 
     # =========================================================================
     # 2. Pharmacological delay onset via model time event mtime().
@@ -189,7 +189,7 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     # the discontinuity.
     # =========================================================================
     mtime(t_on) <- tlag_effect
-    eps_eff     <- eps * (t >= t_on)
+    eps_eff     <- efficacy * (t >= t_on)
 
     # =========================================================================
     # 3. Biphasic HCV viral-kinetic ODE system (Canini 2017 Methods Eq 1).
@@ -199,7 +199,7 @@ Canini_2017_daclatasvir_asunaprevir <- function() {
     # normalized to 1 (matching Canini_2015_danoprevir and Canini_2018_setrobuvir),
     # giving beta * T0 = delta * c and steady-state initial condition I(0) = c * V0.
     # =========================================================================
-    d/dt(infected) <- delta * c_rate * virus - delta * infected
+    d/dt(infected) <- kdeath_infected * c_rate * virus - kdeath_infected * infected
     d/dt(virus)    <- (1 - eps_eff) * infected - c_rate * virus
 
     infected(0) <- c_rate * v0

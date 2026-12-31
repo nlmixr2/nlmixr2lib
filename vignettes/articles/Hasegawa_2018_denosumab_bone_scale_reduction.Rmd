@@ -111,7 +111,7 @@ emax3 <- ini_val(q, "emax_tgf_rob")
 rho1 <- ini_val(q, "frho_tgf_oc") * tgf0
 emax1 <- ini_val(q, "emax_tgf_oc")
 a2 <- ini_val(q, "a_cmx_oc")
-rho2 <- ini_val(q, "rho_cmx_oc")
+rho2 <- ini_val(q, "emin_cmx_oc")
 g2 <- ini_val(q, "gam_cmx_oc")
 derived <- data.frame(
   quantity = c("rho3", "a3", "delta3", "rho1", "a1", "delta1", "delta2", "k_OC->TGF"),

@@ -704,12 +704,7 @@ Yu_2024_endothelin1_qsp <- function() {
     "et1_etb_svr_scale1",
     "et1_cent0_total",
     "et1_peri0_total",
-    "eta_halflife",
-    "eta_inhib_slope",
-    "eta_inhibition",
-    "eta_ramp",
-    "eta_cent0_total",
-    "eta_peri0_total",
+    "switch_ramp_inhibition_et_a",
     "etb_halflife",
     "etb_inhib_slope",
     "etb_inhibition",
@@ -918,7 +913,9 @@ Yu_2024_endothelin1_qsp <- function() {
     "receptor_cent_total",
     "receptor_peri_total",
     "e_ece_biget",
-    "viscosity_tubular_fluid"
+    "viscosity_tubular_fluid",
+    "coef_glomeruli_loss_tubular_fibrosis",
+    "coef_glomeruli_loss_glomerulosclerosis"
   )
 
   ini({
@@ -1090,21 +1087,21 @@ Yu_2024_endothelin1_qsp <- function() {
     receptor_peri_total <- fixed(3321.38267750292); label("Rtot peri (not stated)") # calcNomParams.R line 417: derived, Qint_peri/(Kint * V_peri)
     etb_peri0_total <- fixed(2657.10614200234); label("ETB total peri0 (not stated)") # calcNomParams.R line 421: derived, Rtot_peri * ETB_internalization_fraction; 'pmol/L total receptor concenntration'
     etb_cent0_total <- fixed(370.47608); label("ETB total cent0 (not stated)") # calcNomParams.R line 422: derived, Rtot_cent * ETB_internalization_fraction_cent
-    eta_peri0_total <- fixed(664.276535500585); label("ETA total peri0 (not stated)") # calcNomParams.R line 424: derived, Rtot_peri * (1 - ETB_internalization_fraction); 'pmol/L total receptor concenntration'
-    eta_cent0_total <- fixed(92.61902); label("ETA total cent0 (not stated)") # calcNomParams.R line 425: derived, Rtot_cent * (1 - ETB_internalization_fraction_cent)
+    rbase_receptor_et_a_peripheral <- fixed(664.276535500585); label("ETA total peri0 (not stated)") # calcNomParams.R line 424: derived, Rtot_peri * (1 - ETB_internalization_fraction); 'pmol/L total receptor concenntration'
+    rbase_receptor_et_a_central <- fixed(92.61902); label("ETA total cent0 (not stated)") # calcNomParams.R line 425: derived, Rtot_cent * (1 - ETB_internalization_fraction_cent)
     et1_eta_cent0 <- fixed(0.735071587301587); label("ET1 ETA cent0 (not stated)") # calcNomParams.R line 428: derived, ETA_total_cent0 * ET1_cent0/(Kd_ET1 + ET1_cent0)
     et1_etb_cent0 <- fixed(2.94028634920635); label("ET1 ETB cent0 (pmol/L)") # calcNomParams.R line 429: derived, ETB_total_cent0 * ET1_cent0/(Kd_ET1 + ET1_cent0); 'pmol/L'
     et1_cent0_total <- fixed(6.87535793650794); label("ET1 total cent0 (not stated)") # calcNomParams.R line 431: derived, ET1_cent0 + ET1_ETA_cent0 + ET1_ETB_cent0; 'pmol/L(total = free + bound)'
     et1_eta_peri0 <- fixed(209.748198049559); label("ET1 ETA peri0 (not stated)") # calcNomParams.R line 434: derived, ETA_total_peri0 * ET1_peri0/(Kd_ET1 + ET1_peri0)
     et1_etb_peri0 <- fixed(838.992792198234); label("ET1 ETB peri0 (pmol/L)") # calcNomParams.R line 435: derived, ETB_total_peri0 * ET1_peri0/(Kd_ET1 + ET1_peri0); 'pmol/L'
     et1_peri0_total <- fixed(1233.32635557469); label("ET1 total peri0 (not stated)") # calcNomParams.R line 436: derived, ET1_peri0 + ET1_ETA_peri0 + ET1_ETB_peri0; '(total = free + bound)'
-    eta_inhibition <- fixed(0); label("ETA inhibition (not stated)") # calcNomParams.R line 441: 0
+    imax_inhibitor_et_a <- fixed(0); label("ETA inhibition (not stated)") # calcNomParams.R line 441: 0
     etb_inhibition <- fixed(0); label("ETB inhibition (not stated)") # calcNomParams.R line 442: 0
-    eta_inhib_slope <- fixed(30); label("ETA inhib slope (min)") # calcNomParams.R line 443: 30; 'min'
+    tdelay_ramp_inhibition_et_a <- fixed(30); label("ETA inhib slope (min)") # calcNomParams.R line 443: 30; 'min'
     etb_inhib_slope <- fixed(15); label("ETB inhib slope (min)") # calcNomParams.R line 444: 15; 'min'
-    eta_ramp <- fixed(0); label("ETA ramp (not stated)") # calcNomParams.R line 445: 0
+    switch_ramp_inhibition_et_a <- fixed(0); label("ETA ramp (not stated)") # calcNomParams.R line 445: 0
     etb_ramp <- fixed(0); label("ETB ramp (not stated)") # calcNomParams.R line 446: 0
-    eta_halflife <- fixed(60); label("ETA halflife (not stated)") # calcNomParams.R line 447: 60; '12 min'
+    thalf_inhibition_et_a <- fixed(60); label("ETA halflife (not stated)") # calcNomParams.R line 447: 60; '12 min'
     etb_halflife <- fixed(60); label("ETB halflife (not stated)") # calcNomParams.R line 448: 60; '60 min'
     c_ib_peri <- fixed(0.02); label("C Ib peri (not stated)") # calcNomParams.R line 449: 0.02; 'delay constant'
     kia <- fixed(0.73); label("Kia (not stated)") # calcNomParams.R line 466: 0.73; 'https://pubmed.ncbi.nlm.nih.gov/7768260/, https://bpspubs.onlinelibrary.wiley.com/doi/pdfdirect/10.1111/j.1476-5381.1996.tb15212.x'
@@ -1288,8 +1285,8 @@ Yu_2024_endothelin1_qsp <- function() {
     nom_water_in_cd <- fixed(6.38e-09); label("nom water in CD (not stated)") # calcNomParams.R line 821: 6.38e-09
     cd_pn_loss_rate <- fixed(0); label("CD PN loss rate (not stated)") # calcNomParams.R line 825: 0
     fix_ren_venous_pressure <- fixed(0); label("fix ren venous pressure (not stated)") # calcNomParams.R line 828: 0
-    beta_tf_nl <- fixed(0); label("beta tf nl (not stated)") # calcNomParams.R line 831: 0
-    beta_gs_gl <- fixed(1); label("beta gs gl (not stated)") # calcNomParams.R line 832: 1
+    coef_glomeruli_loss_tubular_fibrosis <- fixed(0); label("beta tf nl (not stated)") # calcNomParams.R line 831: 0
+    coef_glomeruli_loss_glomerulosclerosis <- fixed(1); label("beta gs gl (not stated)") # calcNomParams.R line 832: 1
     bb_effect_on_rsna <- fixed(1); label("BB effect on RSNA (not stated)") # calcNomParams.R line 836: 1
     loop_diuretic_effect <- fixed(1); label("loop diuretic effect (unitless)") # calcNomParams.R line 839: 1
     sglt2_inhibition <- fixed(1); label("SGLT2 inhibition (not stated)") # calcNomParams.R line 841: 1
@@ -1383,13 +1380,13 @@ Yu_2024_endothelin1_qsp <- function() {
       ET1_cent_labeled_total <- ET1_cent_labeled_amt_total/v_cent
 
     # ETA and ETB Inhibitor Effects
-    if (eta_ramp == 1) {
-      ETA_inhibitor_effect <- min(eta_inhibition, eta_inhibition*time/eta_inhib_slope)
+    if (switch_ramp_inhibition_et_a == 1) {
+      ETA_inhibitor_effect <- min(imax_inhibitor_et_a, imax_inhibitor_et_a*time/tdelay_ramp_inhibition_et_a)
     } else {
-      if (eta_ramp ==-1 ) { # turn off drug
-          ETA_inhibitor_effect <- eta_inhibition*exp(-time*log(2)/eta_halflife)
+      if (switch_ramp_inhibition_et_a ==-1 ) { # turn off drug
+          ETA_inhibitor_effect <- imax_inhibitor_et_a*exp(-time*log(2)/thalf_inhibition_et_a)
       }   else {
-          ETA_inhibitor_effect <- eta_inhibition
+          ETA_inhibitor_effect <- imax_inhibitor_et_a
       }
     }
 
@@ -1411,8 +1408,8 @@ Yu_2024_endothelin1_qsp <- function() {
     I_Kia_peri <- I_peri/kia
 
     # Assume constant receptor concentrations, pmol/L
-      ETA_cent_total <- eta_cent0_total
-      ETA_peri_total <- eta_peri0_total
+      ETA_cent_total <- rbase_receptor_et_a_central
+      ETA_peri_total <- rbase_receptor_et_a_peripheral
       ETB_cent_total <- etb_cent0_total
       ETB_peri_total <- etb_peri0_total
 
@@ -2439,7 +2436,7 @@ Yu_2024_endothelin1_qsp <- function() {
     glomerulosclerosis_rate <- (1-disease_effects_decreasing_Kf)*glomerulosclerosis_factors
 
     # Rate at which glomerulosclerosis results in full glomerulus loss
-    glomerulosclerosis_glomeruli_loss_rate <- (1-disease_effect_losing_glomeruli)*beta_gs_gl*glomerulosclerosis_factors
+    glomerulosclerosis_glomeruli_loss_rate <- (1-disease_effect_losing_glomeruli)*coef_glomeruli_loss_glomerulosclerosis*glomerulosclerosis_factors
 
     tubular_fibrosis_tubule_loss_rate   <- (1-disease_effect_on_nephrons)*(tubulointerstitial_fibrosis_factors)
 
@@ -2449,7 +2446,7 @@ Yu_2024_endothelin1_qsp <- function() {
 
     # beta_tf_nl - fraction of glomerili that are lost when tubule is lost. Glomerili may remain open but  atubular
     # In this case, blood flows through them but no filtration occurs.
-    tubular_fibrosis_to_glomeruli_loss_rate <- beta_tf_nl*tubular_fibrosis_tubule_loss_rate
+    tubular_fibrosis_to_glomeruli_loss_rate <- coef_glomeruli_loss_tubular_fibrosis*tubular_fibrosis_tubule_loss_rate
 
     tubule_loss_rate <- max(tubular_fibrosis_tubule_loss_rate, glomerulosclerosis_tubule_loss_rate) +
                       0.25*min(tubular_fibrosis_tubule_loss_rate, glomerulosclerosis_tubule_loss_rate)

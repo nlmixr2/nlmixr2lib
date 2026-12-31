@@ -176,18 +176,12 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     "f_prot",
     "fnc_liv",
     "fnint_liv",
-    "fu_liver_c",
-    "fu_gut",
     "k_dna",
     "kagut",
     "kliv_intuvi",
     "kliv_vasvi",
     "kmliv",
     "k_peritoneum_liver_vi",
-    "lambda1_dna",
-    "lambda2_dna",
-    "lambda_gsh",
-    "lambda_prot",
     "psdiff",
     "vmaxliv"
   )
@@ -357,13 +351,13 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     label("Fraction of hepatic metabolism to DHR:DNA (unitless)") # Table S1 fDHR:DNA; MLE [1.25e-6, 2.82e-6]
 
     # ---- Adduct depletion rate constants (Both species; estimated) ------
-    lambda_gsh <- fixed(4.94)
+    kdecay_dhr_gsh_depletion <- fixed(4.94)
     label("DHR:GSH depletion rate constant (1/h)") # Table S1 lambdaDHR:GSH; MLE [3.38, 7.87]
-    lambda_prot <- fixed(0.0847)
+    kdecay_dhr_prot_depletion <- fixed(0.0847)
     label("DHR:PROT depletion rate constant (1/h)") # Table S1 lambdaDHR:PROT; MLE [0.0481, 0.162]
-    lambda1_dna <- fixed(0.0926)
+    kdeg_dhr_dna_initial <- fixed(0.0926)
     label("DHR:DNA 1st-phase depletion rate constant (1/h)") # Table S1 lambda1,DHR:DNA; MLE [0.0413, 0.611]
-    lambda2_dna <- fixed(2.91e-3)
+    kdeg_dhr_dna_terminal <- fixed(2.91e-3)
     label("DHR:DNA 2nd-phase depletion rate constant (1/h)") # Table S1 lambda2,DHR:DNA; MLE [1.81e-3, 4.42e-3]
     k_dna <- fixed(0.106)
     label("DHR:DNA depletion-phase transition rate constant (1/h)") # Table S1 kDHR:DNA; MLE [0.0576, 0.260]
@@ -480,10 +474,10 @@ Lehmann_2023_retrorsine_rat_pbtk <- function() {
     # t = 0; see vignette Errata). For DHR:DNA the rate transitions from
     # the 1st-phase constant lambda1 (t=0) to the 2nd-phase lambda2
     # (t->inf) with transition rate k_dna.
-    d/dt(dhr_gsh) <- f_gsh * met_liv - exp(-lambda_gsh * time) * dhr_gsh
-    d/dt(dhr_prot) <- f_prot * met_liv - exp(-lambda_prot * time) * dhr_prot
+    d/dt(dhr_gsh) <- f_gsh * met_liv - exp(-kdecay_dhr_gsh_depletion * time) * dhr_gsh
+    d/dt(dhr_prot) <- f_prot * met_liv - exp(-kdecay_dhr_prot_depletion * time) * dhr_prot
     d/dt(dhr_dna) <- f_dna * met_liv -
-      (lambda2_dna + (lambda1_dna - lambda2_dna) * exp(-k_dna * time)) * dhr_dna
+      (kdeg_dhr_dna_terminal + (kdeg_dhr_dna_initial - kdeg_dhr_dna_terminal) * exp(-k_dna * time)) * dhr_dna
 
     # ---- Outputs --------------------------------------------------------
     # Retrorsine systemic plasma concentration (nmol/L), total hepatic

@@ -60,7 +60,7 @@ param_trace <- tibble::tribble(
   "lemax", "Emax", "1", "unitless", "Fixed", "Appendix 2 Tab 3 row 28",
   "ldkr", "dkr", "0.041667 (1/24)", "1/h", "1.389e-3 to 1.25", "Appendix 2 Tab 3 row 23; Tab 5 row 3",
   "ldd50", "DD50", "1e7", "ng/L", "1e6 to 3e7 (Tab 3: 1e6)", "Appendix 2 Tab 5 row 4; Tab 3 row 19",
-  "ltau_damage", "tau", "168", "h", "12 to 504", "Appendix 2 Tab 3 row 68; Tab 5 row 5",
+  "lmtt_damage", "tau", "168", "h", "12 to 504", "Appendix 2 Tab 3 row 68; Tab 5 row 5",
   "lkdam", "kdam", "1", "1/h", "Fixed", "Appendix 2 Tab 3 row 40",
   "lmtt", "MMT", "210", "h", "150 to 300", "Appendix 2 Tab 3 row 56; Tab 5 row 8",
   "lt12_circ", "t12circ", "7", "h", "3 to 12", "Appendix 2 Tab 3 row 67; Tab 5 row 9",
@@ -405,7 +405,7 @@ prior_draws <- tibble::tibble(
   lec50 = log(runif(n_virt, 1e5, 2e6)),
   ldkr = log(runif(n_virt, 1.388889e-3, 1.25)),
   ldd50 = log(runif(n_virt, 1e6, 3e7)),
-  ltau_damage = log(runif(n_virt, 12, 504)),
+  lmtt_damage = log(runif(n_virt, 12, 504)),
   ldikr = log(runif(n_virt, 5.952381e-4, 5.952381e-2)),
   lhikr = log(runif(n_virt, 1.785714e-3, 0.1785714)),
   lmtt = log(runif(n_virt, 150, 300)),
@@ -637,7 +637,7 @@ case_params <- tibble::tibble(
   id = 1:4,
   ldd50 = log(c(1e7, 1e6, 1e7, 1e7)),
   ldkr = log(c(1 / 24, 0.50, 1 / 24, 1 / 24)),
-  ltau_damage = log(c(168, 400, 168, 168)),
+  lmtt_damage = log(c(168, 400, 168, 168)),
   ldikr = log(c(1 / 168, 1 / 168, 1 / 168, 6e-4)),
   lhikr = log(c(3 / 168, 0.15, 3 / 168, 1.8e-3))
 )

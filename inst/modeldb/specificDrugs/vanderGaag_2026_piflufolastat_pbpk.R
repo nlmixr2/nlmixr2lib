@@ -229,7 +229,7 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-    "phi_kid",
+    "f_sieving_glomerulus",
     "fraex",
     "aspec",
     "fdens_tumor1",
@@ -243,7 +243,7 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     # ---- Drug-specific binding and renal handling (Table 1, piflufolastat) ----
     kon <- fixed(0.046); label("PSMA association rate constant (L/nmol/min)") # Table 1, k on = 0.046 L/nmol/min
     kd <- fixed(0.49); label("PSMA dissociation constant KD (nmol/L)") # Table 1, K d = 0.49 nmol/L
-    phi_kid <- fixed(0.75); label("Sieving coefficient of the tracer at the glomerulus (unitless)") # Table 1, Sieving of tracer = 0.75 (Table S1 prints Phi kid = 1; see Errata)
+    f_sieving_glomerulus <- fixed(0.75); label("Sieving coefficient of the tracer at the glomerulus (unitless)") # Table 1, Sieving of tracer = 0.75 (Table S1 prints Phi kid = 1; see Errata)
     fraex <- fixed(0.96); label("Excreted fraction of the filtered load (unitless)") # Table 1, Fraex = 0.96 (Table S1 prints Fra ex = 1; see Errata)
     aspec <- fixed(0.045); label("Specific activity (GBq/nmol)") # Table 1, A spec = 0.045 GBq/nmol
 
@@ -377,7 +377,7 @@ vanderGaag_2026_piflufolastat_pbpk <- function() {
     fq_portal <- fq_liver + fq_spleen + fq_gi # hepatic venous outflow
 
     # ---- Renal filtration (Table S1, Table 1) --------------------------------
-    f_fil <- CRCL / 1000 * phi_kid
+    f_fil <- CRCL / 1000 * f_sieving_glomerulus
     f_ex <- f_fil * fraex
     f_ret <- f_fil - f_ex
 

@@ -15,7 +15,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
   )
   dosing <- c("dar0_central", "dar1_central", "dar2_central")
 
-  paper_specific_parameters <- c("d_ab", "f_inactive_adc", "xfr", "ke_ag", "d_pl", "part_pl", "gq0")
+  paper_specific_parameters <- c("d_ab", "f_inactive_adc", "xfr", "ke_ag", "d_pl", "part_pl", "gq0", "f_void_pl")
 
   compartmentData <- list(
     dar2_central = list(
@@ -1027,7 +1027,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     label("Payload-Galpha-q association rate constant k_on,P (1/(M*s))") # Supplementary Table 1, k_on,P = 7.25 x 10^4 M^-1 s^-1 (k_off,P / K_D,P, K_D,P = 0.59 nM)
     koff_pl <- 4.3e-5
     label("Payload-Galpha-q dissociation rate constant k_off,P (1/s)") # Supplementary Table 1, k_off,P = 4.3 x 10^-5 (printed unit 'M^-1 s^-1')
-    eps_pl <- 0.44
+    f_void_pl <- 0.44
     label("Cell void fraction epsilon_P (fraction)") # Supplementary Table 1, epsilon_P = 0.44 (estimated)
     gq0 <- 400
     label("Baseline intracellular Galpha-q/11 concentration Int_Gq (nM)") # Supplementary Table 1, Int_Gq = 400 nM (assumed)
@@ -1083,7 +1083,7 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     rs <- ke_ag_h * rbase_target
     ksyn_gq <- kdeg_gq_h * gq0
     # Payload-Galpha-q binding enters as k_on,P / ((1 - epsilon_P) * R).
-    kon_gq <- kon_pl * 1e-9 * 3600 / ((1 - eps_pl) * part_pl)
+    kon_gq <- kon_pl * 1e-9 * 3600 / ((1 - f_void_pl) * part_pl)
 
     # ---- Method-of-lines grid --------------------------------------------
     # Shell i spans r = rcap + (i - 1) * dr to rcap + i * dr; r_face<i> is
@@ -1133,8 +1133,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab1) <- kint_h * adc_oneactive_slab1_bound + 2 * krel_h * adc_internal_twoactive_slab1 - krel_h * adc_internal_oneactive_slab1 - kdeg_lyso_h * adc_internal_oneactive_slab1
     d/dt(adc_internal_noactive_slab1) <- kint_h * adc_noactive_slab1_bound + krel_h * adc_internal_oneactive_slab1 - kdeg_lyso_h * adc_internal_noactive_slab1
     d/dt(payload_lyso_slab1) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab1 + kdeg_lyso_h * adc_internal_oneactive_slab1 + 2 * krel_h * adc_internal_twoactive_slab1 + krel_h * adc_internal_oneactive_slab1 - kin_pl_h * payload_lyso_slab1
-    d/dt(payload_ext_slab1) <- (r_capillary * p_pl_h * (0 - payload_ext_slab1 / (void_frac * (1 + part_pl))) - (r_face1 * d_pl_h * (payload_ext_slab1 - payload_ext_slab2) / dr)) / area_slab1 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab1 + kout_pl_h * payload_int_slab1
-    d/dt(payload_int_slab1) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab1 - kout_pl_h * payload_int_slab1 - kon_gq * gq_slab1_unbound * payload_int_slab1 + koff_pl_h * payload_slab1_bound + kin_pl_h * payload_lyso_slab1
+    d/dt(payload_ext_slab1) <- (r_capillary * p_pl_h * (0 - payload_ext_slab1 / (void_frac * (1 + part_pl))) - (r_face1 * d_pl_h * (payload_ext_slab1 - payload_ext_slab2) / dr)) / area_slab1 - kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab1 + kout_pl_h * payload_int_slab1
+    d/dt(payload_int_slab1) <- kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab1 - kout_pl_h * payload_int_slab1 - kon_gq * gq_slab1_unbound * payload_int_slab1 + koff_pl_h * payload_slab1_bound + kin_pl_h * payload_lyso_slab1
     d/dt(payload_slab1_bound) <- kon_gq * gq_slab1_unbound * payload_int_slab1 - koff_pl_h * payload_slab1_bound
     d/dt(gq_slab1_unbound) <- ksyn_gq - kdeg_gq_h * gq_slab1_unbound - kon_gq * gq_slab1_unbound * payload_int_slab1 + koff_pl_h * payload_slab1_bound
     target_slab1_unbound(0) <- rbase_target
@@ -1150,8 +1150,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab2) <- kint_h * adc_oneactive_slab2_bound + 2 * krel_h * adc_internal_twoactive_slab2 - krel_h * adc_internal_oneactive_slab2 - kdeg_lyso_h * adc_internal_oneactive_slab2
     d/dt(adc_internal_noactive_slab2) <- kint_h * adc_noactive_slab2_bound + krel_h * adc_internal_oneactive_slab2 - kdeg_lyso_h * adc_internal_noactive_slab2
     d/dt(payload_lyso_slab2) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab2 + kdeg_lyso_h * adc_internal_oneactive_slab2 + 2 * krel_h * adc_internal_twoactive_slab2 + krel_h * adc_internal_oneactive_slab2 - kin_pl_h * payload_lyso_slab2
-    d/dt(payload_ext_slab2) <- (r_face1 * d_pl_h * (payload_ext_slab1 - payload_ext_slab2) / dr - (r_face2 * d_pl_h * (payload_ext_slab2 - payload_ext_slab3) / dr)) / area_slab2 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab2 + kout_pl_h * payload_int_slab2
-    d/dt(payload_int_slab2) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab2 - kout_pl_h * payload_int_slab2 - kon_gq * gq_slab2_unbound * payload_int_slab2 + koff_pl_h * payload_slab2_bound + kin_pl_h * payload_lyso_slab2
+    d/dt(payload_ext_slab2) <- (r_face1 * d_pl_h * (payload_ext_slab1 - payload_ext_slab2) / dr - (r_face2 * d_pl_h * (payload_ext_slab2 - payload_ext_slab3) / dr)) / area_slab2 - kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab2 + kout_pl_h * payload_int_slab2
+    d/dt(payload_int_slab2) <- kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab2 - kout_pl_h * payload_int_slab2 - kon_gq * gq_slab2_unbound * payload_int_slab2 + koff_pl_h * payload_slab2_bound + kin_pl_h * payload_lyso_slab2
     d/dt(payload_slab2_bound) <- kon_gq * gq_slab2_unbound * payload_int_slab2 - koff_pl_h * payload_slab2_bound
     d/dt(gq_slab2_unbound) <- ksyn_gq - kdeg_gq_h * gq_slab2_unbound - kon_gq * gq_slab2_unbound * payload_int_slab2 + koff_pl_h * payload_slab2_bound
     target_slab2_unbound(0) <- rbase_target
@@ -1167,8 +1167,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab3) <- kint_h * adc_oneactive_slab3_bound + 2 * krel_h * adc_internal_twoactive_slab3 - krel_h * adc_internal_oneactive_slab3 - kdeg_lyso_h * adc_internal_oneactive_slab3
     d/dt(adc_internal_noactive_slab3) <- kint_h * adc_noactive_slab3_bound + krel_h * adc_internal_oneactive_slab3 - kdeg_lyso_h * adc_internal_noactive_slab3
     d/dt(payload_lyso_slab3) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab3 + kdeg_lyso_h * adc_internal_oneactive_slab3 + 2 * krel_h * adc_internal_twoactive_slab3 + krel_h * adc_internal_oneactive_slab3 - kin_pl_h * payload_lyso_slab3
-    d/dt(payload_ext_slab3) <- (r_face2 * d_pl_h * (payload_ext_slab2 - payload_ext_slab3) / dr - (r_face3 * d_pl_h * (payload_ext_slab3 - payload_ext_slab4) / dr)) / area_slab3 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab3 + kout_pl_h * payload_int_slab3
-    d/dt(payload_int_slab3) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab3 - kout_pl_h * payload_int_slab3 - kon_gq * gq_slab3_unbound * payload_int_slab3 + koff_pl_h * payload_slab3_bound + kin_pl_h * payload_lyso_slab3
+    d/dt(payload_ext_slab3) <- (r_face2 * d_pl_h * (payload_ext_slab2 - payload_ext_slab3) / dr - (r_face3 * d_pl_h * (payload_ext_slab3 - payload_ext_slab4) / dr)) / area_slab3 - kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab3 + kout_pl_h * payload_int_slab3
+    d/dt(payload_int_slab3) <- kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab3 - kout_pl_h * payload_int_slab3 - kon_gq * gq_slab3_unbound * payload_int_slab3 + koff_pl_h * payload_slab3_bound + kin_pl_h * payload_lyso_slab3
     d/dt(payload_slab3_bound) <- kon_gq * gq_slab3_unbound * payload_int_slab3 - koff_pl_h * payload_slab3_bound
     d/dt(gq_slab3_unbound) <- ksyn_gq - kdeg_gq_h * gq_slab3_unbound - kon_gq * gq_slab3_unbound * payload_int_slab3 + koff_pl_h * payload_slab3_bound
     target_slab3_unbound(0) <- rbase_target
@@ -1184,8 +1184,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab4) <- kint_h * adc_oneactive_slab4_bound + 2 * krel_h * adc_internal_twoactive_slab4 - krel_h * adc_internal_oneactive_slab4 - kdeg_lyso_h * adc_internal_oneactive_slab4
     d/dt(adc_internal_noactive_slab4) <- kint_h * adc_noactive_slab4_bound + krel_h * adc_internal_oneactive_slab4 - kdeg_lyso_h * adc_internal_noactive_slab4
     d/dt(payload_lyso_slab4) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab4 + kdeg_lyso_h * adc_internal_oneactive_slab4 + 2 * krel_h * adc_internal_twoactive_slab4 + krel_h * adc_internal_oneactive_slab4 - kin_pl_h * payload_lyso_slab4
-    d/dt(payload_ext_slab4) <- (r_face3 * d_pl_h * (payload_ext_slab3 - payload_ext_slab4) / dr - (r_face4 * d_pl_h * (payload_ext_slab4 - payload_ext_slab5) / dr)) / area_slab4 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab4 + kout_pl_h * payload_int_slab4
-    d/dt(payload_int_slab4) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab4 - kout_pl_h * payload_int_slab4 - kon_gq * gq_slab4_unbound * payload_int_slab4 + koff_pl_h * payload_slab4_bound + kin_pl_h * payload_lyso_slab4
+    d/dt(payload_ext_slab4) <- (r_face3 * d_pl_h * (payload_ext_slab3 - payload_ext_slab4) / dr - (r_face4 * d_pl_h * (payload_ext_slab4 - payload_ext_slab5) / dr)) / area_slab4 - kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab4 + kout_pl_h * payload_int_slab4
+    d/dt(payload_int_slab4) <- kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab4 - kout_pl_h * payload_int_slab4 - kon_gq * gq_slab4_unbound * payload_int_slab4 + koff_pl_h * payload_slab4_bound + kin_pl_h * payload_lyso_slab4
     d/dt(payload_slab4_bound) <- kon_gq * gq_slab4_unbound * payload_int_slab4 - koff_pl_h * payload_slab4_bound
     d/dt(gq_slab4_unbound) <- ksyn_gq - kdeg_gq_h * gq_slab4_unbound - kon_gq * gq_slab4_unbound * payload_int_slab4 + koff_pl_h * payload_slab4_bound
     target_slab4_unbound(0) <- rbase_target
@@ -1201,8 +1201,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab5) <- kint_h * adc_oneactive_slab5_bound + 2 * krel_h * adc_internal_twoactive_slab5 - krel_h * adc_internal_oneactive_slab5 - kdeg_lyso_h * adc_internal_oneactive_slab5
     d/dt(adc_internal_noactive_slab5) <- kint_h * adc_noactive_slab5_bound + krel_h * adc_internal_oneactive_slab5 - kdeg_lyso_h * adc_internal_noactive_slab5
     d/dt(payload_lyso_slab5) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab5 + kdeg_lyso_h * adc_internal_oneactive_slab5 + 2 * krel_h * adc_internal_twoactive_slab5 + krel_h * adc_internal_oneactive_slab5 - kin_pl_h * payload_lyso_slab5
-    d/dt(payload_ext_slab5) <- (r_face4 * d_pl_h * (payload_ext_slab4 - payload_ext_slab5) / dr - (r_face5 * d_pl_h * (payload_ext_slab5 - payload_ext_slab6) / dr)) / area_slab5 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab5 + kout_pl_h * payload_int_slab5
-    d/dt(payload_int_slab5) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab5 - kout_pl_h * payload_int_slab5 - kon_gq * gq_slab5_unbound * payload_int_slab5 + koff_pl_h * payload_slab5_bound + kin_pl_h * payload_lyso_slab5
+    d/dt(payload_ext_slab5) <- (r_face4 * d_pl_h * (payload_ext_slab4 - payload_ext_slab5) / dr - (r_face5 * d_pl_h * (payload_ext_slab5 - payload_ext_slab6) / dr)) / area_slab5 - kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab5 + kout_pl_h * payload_int_slab5
+    d/dt(payload_int_slab5) <- kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab5 - kout_pl_h * payload_int_slab5 - kon_gq * gq_slab5_unbound * payload_int_slab5 + koff_pl_h * payload_slab5_bound + kin_pl_h * payload_lyso_slab5
     d/dt(payload_slab5_bound) <- kon_gq * gq_slab5_unbound * payload_int_slab5 - koff_pl_h * payload_slab5_bound
     d/dt(gq_slab5_unbound) <- ksyn_gq - kdeg_gq_h * gq_slab5_unbound - kon_gq * gq_slab5_unbound * payload_int_slab5 + koff_pl_h * payload_slab5_bound
     target_slab5_unbound(0) <- rbase_target
@@ -1218,8 +1218,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab6) <- kint_h * adc_oneactive_slab6_bound + 2 * krel_h * adc_internal_twoactive_slab6 - krel_h * adc_internal_oneactive_slab6 - kdeg_lyso_h * adc_internal_oneactive_slab6
     d/dt(adc_internal_noactive_slab6) <- kint_h * adc_noactive_slab6_bound + krel_h * adc_internal_oneactive_slab6 - kdeg_lyso_h * adc_internal_noactive_slab6
     d/dt(payload_lyso_slab6) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab6 + kdeg_lyso_h * adc_internal_oneactive_slab6 + 2 * krel_h * adc_internal_twoactive_slab6 + krel_h * adc_internal_oneactive_slab6 - kin_pl_h * payload_lyso_slab6
-    d/dt(payload_ext_slab6) <- (r_face5 * d_pl_h * (payload_ext_slab5 - payload_ext_slab6) / dr - (r_face6 * d_pl_h * (payload_ext_slab6 - payload_ext_slab7) / dr)) / area_slab6 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab6 + kout_pl_h * payload_int_slab6
-    d/dt(payload_int_slab6) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab6 - kout_pl_h * payload_int_slab6 - kon_gq * gq_slab6_unbound * payload_int_slab6 + koff_pl_h * payload_slab6_bound + kin_pl_h * payload_lyso_slab6
+    d/dt(payload_ext_slab6) <- (r_face5 * d_pl_h * (payload_ext_slab5 - payload_ext_slab6) / dr - (r_face6 * d_pl_h * (payload_ext_slab6 - payload_ext_slab7) / dr)) / area_slab6 - kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab6 + kout_pl_h * payload_int_slab6
+    d/dt(payload_int_slab6) <- kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab6 - kout_pl_h * payload_int_slab6 - kon_gq * gq_slab6_unbound * payload_int_slab6 + koff_pl_h * payload_slab6_bound + kin_pl_h * payload_lyso_slab6
     d/dt(payload_slab6_bound) <- kon_gq * gq_slab6_unbound * payload_int_slab6 - koff_pl_h * payload_slab6_bound
     d/dt(gq_slab6_unbound) <- ksyn_gq - kdeg_gq_h * gq_slab6_unbound - kon_gq * gq_slab6_unbound * payload_int_slab6 + koff_pl_h * payload_slab6_bound
     target_slab6_unbound(0) <- rbase_target
@@ -1235,8 +1235,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab7) <- kint_h * adc_oneactive_slab7_bound + 2 * krel_h * adc_internal_twoactive_slab7 - krel_h * adc_internal_oneactive_slab7 - kdeg_lyso_h * adc_internal_oneactive_slab7
     d/dt(adc_internal_noactive_slab7) <- kint_h * adc_noactive_slab7_bound + krel_h * adc_internal_oneactive_slab7 - kdeg_lyso_h * adc_internal_noactive_slab7
     d/dt(payload_lyso_slab7) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab7 + kdeg_lyso_h * adc_internal_oneactive_slab7 + 2 * krel_h * adc_internal_twoactive_slab7 + krel_h * adc_internal_oneactive_slab7 - kin_pl_h * payload_lyso_slab7
-    d/dt(payload_ext_slab7) <- (r_face6 * d_pl_h * (payload_ext_slab6 - payload_ext_slab7) / dr - (r_face7 * d_pl_h * (payload_ext_slab7 - payload_ext_slab8) / dr)) / area_slab7 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab7 + kout_pl_h * payload_int_slab7
-    d/dt(payload_int_slab7) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab7 - kout_pl_h * payload_int_slab7 - kon_gq * gq_slab7_unbound * payload_int_slab7 + koff_pl_h * payload_slab7_bound + kin_pl_h * payload_lyso_slab7
+    d/dt(payload_ext_slab7) <- (r_face6 * d_pl_h * (payload_ext_slab6 - payload_ext_slab7) / dr - (r_face7 * d_pl_h * (payload_ext_slab7 - payload_ext_slab8) / dr)) / area_slab7 - kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab7 + kout_pl_h * payload_int_slab7
+    d/dt(payload_int_slab7) <- kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab7 - kout_pl_h * payload_int_slab7 - kon_gq * gq_slab7_unbound * payload_int_slab7 + koff_pl_h * payload_slab7_bound + kin_pl_h * payload_lyso_slab7
     d/dt(payload_slab7_bound) <- kon_gq * gq_slab7_unbound * payload_int_slab7 - koff_pl_h * payload_slab7_bound
     d/dt(gq_slab7_unbound) <- ksyn_gq - kdeg_gq_h * gq_slab7_unbound - kon_gq * gq_slab7_unbound * payload_int_slab7 + koff_pl_h * payload_slab7_bound
     target_slab7_unbound(0) <- rbase_target
@@ -1252,8 +1252,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab8) <- kint_h * adc_oneactive_slab8_bound + 2 * krel_h * adc_internal_twoactive_slab8 - krel_h * adc_internal_oneactive_slab8 - kdeg_lyso_h * adc_internal_oneactive_slab8
     d/dt(adc_internal_noactive_slab8) <- kint_h * adc_noactive_slab8_bound + krel_h * adc_internal_oneactive_slab8 - kdeg_lyso_h * adc_internal_noactive_slab8
     d/dt(payload_lyso_slab8) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab8 + kdeg_lyso_h * adc_internal_oneactive_slab8 + 2 * krel_h * adc_internal_twoactive_slab8 + krel_h * adc_internal_oneactive_slab8 - kin_pl_h * payload_lyso_slab8
-    d/dt(payload_ext_slab8) <- (r_face7 * d_pl_h * (payload_ext_slab7 - payload_ext_slab8) / dr - (r_face8 * d_pl_h * (payload_ext_slab8 - payload_ext_slab9) / dr)) / area_slab8 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab8 + kout_pl_h * payload_int_slab8
-    d/dt(payload_int_slab8) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab8 - kout_pl_h * payload_int_slab8 - kon_gq * gq_slab8_unbound * payload_int_slab8 + koff_pl_h * payload_slab8_bound + kin_pl_h * payload_lyso_slab8
+    d/dt(payload_ext_slab8) <- (r_face7 * d_pl_h * (payload_ext_slab7 - payload_ext_slab8) / dr - (r_face8 * d_pl_h * (payload_ext_slab8 - payload_ext_slab9) / dr)) / area_slab8 - kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab8 + kout_pl_h * payload_int_slab8
+    d/dt(payload_int_slab8) <- kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab8 - kout_pl_h * payload_int_slab8 - kon_gq * gq_slab8_unbound * payload_int_slab8 + koff_pl_h * payload_slab8_bound + kin_pl_h * payload_lyso_slab8
     d/dt(payload_slab8_bound) <- kon_gq * gq_slab8_unbound * payload_int_slab8 - koff_pl_h * payload_slab8_bound
     d/dt(gq_slab8_unbound) <- ksyn_gq - kdeg_gq_h * gq_slab8_unbound - kon_gq * gq_slab8_unbound * payload_int_slab8 + koff_pl_h * payload_slab8_bound
     target_slab8_unbound(0) <- rbase_target
@@ -1269,8 +1269,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab9) <- kint_h * adc_oneactive_slab9_bound + 2 * krel_h * adc_internal_twoactive_slab9 - krel_h * adc_internal_oneactive_slab9 - kdeg_lyso_h * adc_internal_oneactive_slab9
     d/dt(adc_internal_noactive_slab9) <- kint_h * adc_noactive_slab9_bound + krel_h * adc_internal_oneactive_slab9 - kdeg_lyso_h * adc_internal_noactive_slab9
     d/dt(payload_lyso_slab9) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab9 + kdeg_lyso_h * adc_internal_oneactive_slab9 + 2 * krel_h * adc_internal_twoactive_slab9 + krel_h * adc_internal_oneactive_slab9 - kin_pl_h * payload_lyso_slab9
-    d/dt(payload_ext_slab9) <- (r_face8 * d_pl_h * (payload_ext_slab8 - payload_ext_slab9) / dr - (r_face9 * d_pl_h * (payload_ext_slab9 - payload_ext_slab10) / dr)) / area_slab9 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab9 + kout_pl_h * payload_int_slab9
-    d/dt(payload_int_slab9) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab9 - kout_pl_h * payload_int_slab9 - kon_gq * gq_slab9_unbound * payload_int_slab9 + koff_pl_h * payload_slab9_bound + kin_pl_h * payload_lyso_slab9
+    d/dt(payload_ext_slab9) <- (r_face8 * d_pl_h * (payload_ext_slab8 - payload_ext_slab9) / dr - (r_face9 * d_pl_h * (payload_ext_slab9 - payload_ext_slab10) / dr)) / area_slab9 - kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab9 + kout_pl_h * payload_int_slab9
+    d/dt(payload_int_slab9) <- kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab9 - kout_pl_h * payload_int_slab9 - kon_gq * gq_slab9_unbound * payload_int_slab9 + koff_pl_h * payload_slab9_bound + kin_pl_h * payload_lyso_slab9
     d/dt(payload_slab9_bound) <- kon_gq * gq_slab9_unbound * payload_int_slab9 - koff_pl_h * payload_slab9_bound
     d/dt(gq_slab9_unbound) <- ksyn_gq - kdeg_gq_h * gq_slab9_unbound - kon_gq * gq_slab9_unbound * payload_int_slab9 + koff_pl_h * payload_slab9_bound
     target_slab9_unbound(0) <- rbase_target
@@ -1286,8 +1286,8 @@ Khera_2024_dyp688_mouse_krogh_qsp <- function() {
     d/dt(adc_internal_oneactive_slab10) <- kint_h * adc_oneactive_slab10_bound + 2 * krel_h * adc_internal_twoactive_slab10 - krel_h * adc_internal_oneactive_slab10 - kdeg_lyso_h * adc_internal_oneactive_slab10
     d/dt(adc_internal_noactive_slab10) <- kint_h * adc_noactive_slab10_bound + krel_h * adc_internal_oneactive_slab10 - kdeg_lyso_h * adc_internal_noactive_slab10
     d/dt(payload_lyso_slab10) <- 2 * kdeg_lyso_h * adc_internal_twoactive_slab10 + kdeg_lyso_h * adc_internal_oneactive_slab10 + 2 * krel_h * adc_internal_twoactive_slab10 + krel_h * adc_internal_oneactive_slab10 - kin_pl_h * payload_lyso_slab10
-    d/dt(payload_ext_slab10) <- (r_face9 * d_pl_h * (payload_ext_slab9 - payload_ext_slab10) / dr - (0)) / area_slab10 - kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab10 + kout_pl_h * payload_int_slab10
-    d/dt(payload_int_slab10) <- kin_pl_h * (1 - eps_pl) / eps_pl * payload_ext_slab10 - kout_pl_h * payload_int_slab10 - kon_gq * gq_slab10_unbound * payload_int_slab10 + koff_pl_h * payload_slab10_bound + kin_pl_h * payload_lyso_slab10
+    d/dt(payload_ext_slab10) <- (r_face9 * d_pl_h * (payload_ext_slab9 - payload_ext_slab10) / dr - (0)) / area_slab10 - kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab10 + kout_pl_h * payload_int_slab10
+    d/dt(payload_int_slab10) <- kin_pl_h * (1 - f_void_pl) / f_void_pl * payload_ext_slab10 - kout_pl_h * payload_int_slab10 - kon_gq * gq_slab10_unbound * payload_int_slab10 + koff_pl_h * payload_slab10_bound + kin_pl_h * payload_lyso_slab10
     d/dt(payload_slab10_bound) <- kon_gq * gq_slab10_unbound * payload_int_slab10 - koff_pl_h * payload_slab10_bound
     d/dt(gq_slab10_unbound) <- ksyn_gq - kdeg_gq_h * gq_slab10_unbound - kon_gq * gq_slab10_unbound * payload_int_slab10 + koff_pl_h * payload_slab10_bound
     target_slab10_unbound(0) <- rbase_target

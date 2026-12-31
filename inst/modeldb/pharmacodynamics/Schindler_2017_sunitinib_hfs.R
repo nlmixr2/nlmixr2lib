@@ -21,7 +21,7 @@ Schindler_2017_sunitinib_hfs <- function() {
   )
   vignette <- "Schindler_2017_mCTMM"
   paper_specific_compartments <- c("svegfr3", "pscore0", "pscore1", "pscore2", "pscore3")
-  paper_specific_parameters <- c("lmet", "theta_svegfr3")
+  paper_specific_parameters <- c("lmet")
 
   units <- list(
     time = "h",
@@ -114,7 +114,7 @@ Schindler_2017_sunitinib_hfs <- function() {
     dlogit_grade_ge2         <- -1.99;   label("Increment b_2 such that alpha_2 = alpha_1 + b_2; constrained negative (unitless)")                     # Table II HFS: b_2 = -1.99 (RSE 9.1%)
     dlogit_grade_ge3         <- -2.66;   label("Increment b_3 such that alpha_3 = alpha_2 + b_3; constrained negative (unitless)")                     # Table II HFS: b_3 = -2.66 (RSE 12%)
     lmet       <- log(399);  label("Log mean equilibration time between two consecutive states; Eq. 7 (h)")                    # Table II HFS: MET = 399 h (= 16.6 days; RSE 7.3%)
-    theta_svegfr3 <- -20.5;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits; Eq. 12 (unitless)") # Table II HFS: theta_sVEGFR3 = -20.5 (RSE 8.5%)
+    slope_svegfr3 <- -20.5;  label("Slope of the linear effect of sVEGFR-3 relative change on the cumulative logits; Eq. 12 (unitless)") # Table II HFS: theta_sVEGFR3 = -20.5 (RSE 8.5%)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table II footnote a: additive;
@@ -126,7 +126,7 @@ Schindler_2017_sunitinib_hfs <- function() {
     # (90% RSE); see vignette Errata.
     # ---------------------------------------------------------------------
     etalogit_grade_ge1        ~ 125.44  # SD 11.2  -> var 125.44; additive BSV on alpha_1  (Table II HFS omega_alpha1 = 11.2, RSE 90%)
-    etatheta_svegfr3 ~ 0.2256  # SD 0.475 -> var 0.2256; exponential BSV on theta_sVEGFR3 (Table II HFS omega_theta_sVEGFR3 = 0.475, RSE 28%)
+    etaslope_svegfr3 ~ 0.2256  # SD 0.475 -> var 0.2256; exponential BSV on theta_sVEGFR3 (Table II HFS omega_theta_sVEGFR3 = 0.475, RSE 28%)
 
     # ---------------------------------------------------------------------
     # Residual-error placeholder on the derived expected-grade output.
@@ -160,7 +160,7 @@ Schindler_2017_sunitinib_hfs <- function() {
     #    construction. Exponential BSV on theta_sVEGFR3 preserves the
     #    sign of the negative pop estimate.
     logit_grade_ge1_ind <- logit_grade_ge1 + etalogit_grade_ge1
-    theta_sv   <- theta_svegfr3 * exp(etatheta_svegfr3)
+    theta_sv   <- slope_svegfr3 * exp(etaslope_svegfr3)
 
     # 6. Steady-state cumulative probabilities (Eq. 12); subsequent
     #    pop params b_2 and b_3 are wrapped in parentheses to bypass

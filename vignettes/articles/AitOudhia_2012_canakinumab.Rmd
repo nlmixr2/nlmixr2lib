@@ -83,7 +83,7 @@ Ait-Oudhia 2012 Tables 1 and 2 unless noted otherwise.
 | `cov_wt_vc_vp` = 1 (fixed) | -- | Methods, Data analysis paragraph page 9 |
 | `lcrp0` -- baseline CRP | log(8.44) mg/L | Table 2, theta_CRP0 row |
 | `lkout` -- CRP transit rate | log(1.06) 1/day | Table 2, theta_kout row |
-| `lbeta` -- IL-1beta stimulation exponent | log(0.25) | Table 2, theta_beta row |
+| `lpow_il1b` -- IL-1beta stimulation exponent | log(0.25) | Table 2, theta_beta row |
 | `lpow_crp_transit` -- CRP amplification exponent | log(1.92) | Table 2, theta_gamma row |
 | `lemax` -- maximum drug-driven ACR effect | log(0.741) | Table 2, theta_Emax row |
 | `lec50` -- ACR EC50 on free IL-1beta | log(0.204) pg/mL | Table 2, theta_EC50-IL-1b-free row |

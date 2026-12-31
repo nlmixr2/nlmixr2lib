@@ -154,9 +154,9 @@ Neant_2023_covid19_news2 <- function() {
     # Viral-kinetic parameters (Table 2; log-normal IIV)
     lreproduction_basic <- log(6.71)
     label("Basic reproductive number R0 (unitless)") # Table 2: R0 = 6.71 (RSE 5.6%)
-    ldelta_agelt65 <- log(0.84)
+    lkdeath_infected_agelt65 <- log(0.84)
     label("Loss rate of productively infected cells, age < 65 years (1/day)") # Table 2: delta<65 = 0.84 1/day (RSE 4.3%)
-    ldelta_agege65 <- log(0.74)
+    lkdeath_infected_agege65 <- log(0.74)
     label("Loss rate of productively infected cells, age >= 65 years (1/day)") # Table 2: delta>=65 = 0.74 1/day (RSE 31.6%)
     lp <- log(1.56e5)
     label("Viral production rate per productively infected cell (virions/cell/day)") # Table 2: p = 1.56 x 10^5 virus/cell/day (RSE 22.4%)
@@ -188,7 +188,7 @@ Neant_2023_covid19_news2 <- function() {
     label("Logit of the pre-infection NEWS-2 baseline N0 on its 0-3 range (unitless)") # Table 2: N0 = 0.86 (RSE 26.1%), logit-normal bounded 0-3; log(0.86/(3-0.86)) = -0.9116
 
     # Remdesivir antiviral effect (Table 2; logit-normal)
-    logiteps <- log(0.22 / (1 - 0.22))
+    logitefficacy <- log(0.22 / (1 - 0.22))
     label("Logit of remdesivir fractional inhibition of viral production eps (unitless)") # Table 2: eps = 22% (RSE 67.1%); log(0.22/0.78) = -1.2657
 
     # Between-subject variability. Table 2 reports SDs of the random effects;
@@ -200,7 +200,7 @@ Neant_2023_covid19_news2 <- function() {
     etalhill ~ 0.0529 # Table 2: SD 0.23 (RSE 34.6%); 0.23^2
     etallvl50 ~ 0.5184 # Table 2: SD 0.72 (RSE 8.6%); 0.72^2
     etalogitn0 ~ 11.2225 # Table 2: SD 3.35 (RSE 25.1%) on the logit scale; 3.35^2
-    etalogiteps ~ 5.9049 # Table 2: SD 2.43 (RSE 29.8%) on the logit scale; 2.43^2
+    etalogitefficacy ~ 5.9049 # Table 2: SD 2.43 (RSE 29.8%) on the logit scale; 2.43^2
     etaltinc ~ fixed(0.015625) # Methods: incubation-period prior SD 0.125 (90% of patients 4-6 days); 0.125^2
 
     # Residual error (Table 2)
@@ -216,7 +216,7 @@ Neant_2023_covid19_news2 <- function() {
     # Individual parameters; age >= 65 years selects the second typical value
     # of delta and ke0 (Table 2), with one random effect shared by both strata.
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
-    delta <- exp(ldelta_agelt65 * (1 - AGE_GE65) + ldelta_agege65 * AGE_GE65 + etaldelta)
+    delta <- exp(lkdeath_infected_agelt65 * (1 - AGE_GE65) + lkdeath_infected_agege65 * AGE_GE65 + etaldelta)
     p <- exp(lp + etalp)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
@@ -226,15 +226,15 @@ Neant_2023_covid19_news2 <- function() {
     # Logit-normal parameters: N0 bounded to (0, 3), eps to (0, 1) (Table 2 footnote)
     logit_n0_i <- logitn0 + etalogitn0
     n0 <- 3 * expit(logit_n0_i)
-    logit_eps_i <- logiteps + etalogiteps
-    eps <- expit(logit_eps_i)
+    logit_eps_i <- logitefficacy + etalogitefficacy
+    efficacy <- expit(logit_eps_i)
     tinc <- exp(ltinc + etaltinc)
 
     # Infection rate constant from R0 = beta * p * T0 * mu / (c * delta) (Methods)
     beta <- R0 * kel_virus * delta / (p * t0 * f_virus_infectious)
 
     # Remdesivir reduces viral production by the fraction eps (Equation 4)
-    p_eff <- p * (1 - eps * TRT_REMDESIVIR)
+    p_eff <- p * (1 - efficacy * TRT_REMDESIVIR)
 
     # Equation 1 with Equation 4 production terms
     d/dt(target) <- -beta * virus * target

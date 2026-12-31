@@ -196,7 +196,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lk_decay_surgery", "lplt0", "lspmax", "lphi_splen")
+  paper_specific_parameters <- c("lk_decay_surgery", "lplt0", "lspmax", "lsf_splen_ks")
 
   ini({
     # ------------------------------------------------------------------
@@ -236,10 +236,10 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # exogenous time-varying covariate column (see covariateData).
     # ------------------------------------------------------------------
 
-    lalpha <- log(0.881)
+    lslope_drug_effect <- log(0.881)
     label("Coefficient alpha of the drug-effect power function E_drug = alpha * CP_OXA_MGL^beta on kprol (L/mg)")                                        # Perez-Ruixo 2015 Table I: alpha = 0.881 L/mg (RSE 17.2%)
 
-    lbeta <- log(2.63)
+    lpow_drug_effect <- log(2.63)
     label("Exponent beta of the drug-effect power function E_drug = alpha * CP_OXA_MGL^beta (unitless)")                                                  # Perez-Ruixo 2015 Table I: beta = 2.63 (RSE 17.4%)
 
     # ------------------------------------------------------------------
@@ -248,7 +248,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # PRIOR_SPLEN = 0 -> ks_i = ks; PRIOR_SPLEN = 1 -> ks_i = 0.475 * ks.
     # ------------------------------------------------------------------
 
-    lphi_splen <- log(0.475)
+    lsf_splen_ks <- log(0.475)
     label("Log-multiplicative splenectomy factor Phi on ks; ks_i = ks * exp(lphi_splen * PRIOR_SPLEN) so splenectomized patients (PRIOR_SPLEN = 1) have ks_i = 0.475 * ks (unitless)")                                                          # Perez-Ruixo 2015 Table I: Phi = 0.475 (RSE 26.2%)
 
     # ------------------------------------------------------------------
@@ -276,7 +276,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     etalktr   ~ log(1 + 0.471^2)  # ktr CV 47.1%
     etalks    ~ 0.4947     # ks CV 80.0%: omega2 = log(0.80^2 + 1)
     etalk_decay_surgery    ~ 0.5497     # kp CV 85.6%: omega2 = log(0.856^2 + 1)
-    etalalpha ~ log(1 + 0.569^2)  # alpha CV 56.9%
+    etalslope_drug_effect ~ log(1 + 0.569^2)  # alpha CV 56.9%
 
     # ------------------------------------------------------------------
     # RESIDUAL ERROR - Perez-Ruixo 2015 Methods 'Statistical Model'.
@@ -305,12 +305,12 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     plt0  <- exp(lplt0  + etalplt0)
     ktr   <- exp(lktr   + etalktr)
     ks_ref <- exp(lks   + etalks)                       # reference (spleen-intact) ks
-    ks    <- ks_ref * exp(lphi_splen * PRIOR_SPLEN)     # splenectomy-adjusted ks
+    ks    <- ks_ref * exp(lsf_splen_ks * PRIOR_SPLEN)     # splenectomy-adjusted ks
     pow_feedback <- exp(lpow_feedback)
     spmax <- exp(lspmax)
     k_decay_surgery    <- exp(lk_decay_surgery    + etalk_decay_surgery)
-    alpha <- exp(lalpha + etalalpha)
-    beta  <- exp(lbeta)
+    slope_drug_effect <- exp(lslope_drug_effect + etalslope_drug_effect)
+    pow_drug_effect  <- exp(lpow_drug_effect)
 
     # ---- 3. Effective proliferation rate kprol_eff(t) ----
     # kprol_eff = ktr * (surgery stimulation) * (1 - drug inhibition)
@@ -319,7 +319,7 @@ PerezRuixo_2015_oxaliplatin_platelet_dynamics <- function() {
     # t = 0 so the surgery term reduces to (1 + SPmax * exp(-kp * t))
     # for t >= 0; the drug term is (1 - alpha * CP_OXA_MGL^beta).
     surgery_effect <- 1 + spmax * exp(-k_decay_surgery * t)
-    e_drug         <- alpha * CP_OXA_MGL^beta
+    e_drug         <- slope_drug_effect * CP_OXA_MGL^pow_drug_effect
     kprol_eff      <- ktr * surgery_effect * (1 - e_drug)
 
     # ---- 4. Feedback on the megakaryocyte progenitor pool ----

@@ -162,5 +162,17 @@ former_names:
   now: lkel_virus
   models: 1
   step: lgamma
+- name: lbeta_virus
+  now: lkel_virus
+  models: 4
+  step: greek-letters
+- name: ldelta
+  now: lkel_virus
+  models: 4
+  step: greek-letters
+- name: lmu3
+  now: lkel_virus
+  models: 2
+  step: greek-letters
 gloss: canonical log-transformed elimination rate constant (K-PD)
 section: Log-transformed structural PK parameters

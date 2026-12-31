@@ -58,7 +58,6 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     "lkprolif_act",
     "lkrev_n",
     "lkrev_s",
-    "lphi_reg",
     "lratio_reg",
     "lstim_n",
     "lstim_s",
@@ -303,7 +302,7 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     label("Regulation delay rate constant dR (1/day)") # row 8317; Table 2 range (0.05, 1)
     lratio_reg <- log(5.04598)
     label("Ratio of regulation generation rates sN/sS (unitless)") # row 8317; Table 2 range (0.1, 100)
-    lphi_reg <- log(0.0609469)
+    lslope_inhibition_reg_prolif <- log(0.0609469)
     label("Regulation factor for proliferation phi (unitless)") # row 8317; Table 2 range (0.01, 100)
   })
 
@@ -334,7 +333,7 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     stim_n <- exp(lstim_n)
     kdelay_reg <- exp(lkdelay_reg)
     ratio_reg <- exp(lratio_reg)
-    phi_reg <- exp(lphi_reg)
+    slope_inhibition_reg_prolif <- exp(lslope_inhibition_reg_prolif)
 
     # Constants computed from the two pre-treatment steady states
     # (S1 Text Eq. S28-S43; N803_shared_2.m). Cohort 1 regulation is the
@@ -355,10 +354,10 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
     reg0_2 <- kreg_2 / kreg_1 # Eq. S34
     ks_reg <- kdelay_reg / kreg_1 # Eq. S35
     kn_reg <- ratio_reg * ks_reg # Eq. S36
-    prs_1 <- kprolif * s50 / (s50 + siv_1) / (1 + phi_reg) # Eq. S24
-    prs_2 <- kprolif * s50 / (s50 + siv_2) / (1 + phi_reg * reg0_2)
-    prn_1 <- kprolif * n50 / (n50 + nonsiv_1) / (1 + phi_reg) # Eq. S25
-    prn_2 <- kprolif * n50 / (n50 + nonsiv_2) / (1 + phi_reg * reg0_2)
+    prs_1 <- kprolif * s50 / (s50 + siv_1) / (1 + slope_inhibition_reg_prolif) # Eq. S24
+    prs_2 <- kprolif * s50 / (s50 + siv_2) / (1 + slope_inhibition_reg_prolif * reg0_2)
+    prn_1 <- kprolif * n50 / (n50 + nonsiv_1) / (1 + slope_inhibition_reg_prolif) # Eq. S25
+    prn_2 <- kprolif * n50 / (n50 + nonsiv_2) / (1 + slope_inhibition_reg_prolif * reg0_2)
     us <- 2 * (2 * kprolif_act / (kprolif_act + kdeath_act))^7 / (krev_s + kdeath_act) # Eq. S37
     un <- 2 / (krev_n + kdeath_act) # Eq. S38
     acts_1 <- (kdeath - prs_1) / (krev_s * us - 1) # Eq. S39
@@ -416,8 +415,8 @@ Cody_2023_nogapendekinAlfaInbakicept_monkey <- function() {
       cd8_siv_act4 + cd8_siv_act5 + cd8_siv_act6 + cd8_siv_act7 + cd8_siv_act8
     siv_act <- siv_total - cd8_siv_rest
     nonsiv_total <- cd8_nonsiv_rest + cd8_nonsiv_act
-    prolif_s <- kprolif * s50 / (s50 + siv_total) * (1 + rho * eff_n803) / (1 + phi_reg * reg2)
-    prolif_n <- kprolif * n50 / (n50 + nonsiv_total) * (1 + rho * eff_n803) / (1 + phi_reg * reg2)
+    prolif_s <- kprolif * s50 / (s50 + siv_total) * (1 + rho * eff_n803) / (1 + slope_inhibition_reg_prolif * reg2)
+    prolif_n <- kprolif * n50 / (n50 + nonsiv_total) * (1 + rho * eff_n803) / (1 + slope_inhibition_reg_prolif * reg2)
     sig_s <- virus / (virus + v50_s) * (1 + stim_s * eff_n803)
     sig_n <- virus / (virus + v50_n) + stim_n * eff_n803
     act_s <- kact_s * sig_s / (1 + zeta_s * reg2)

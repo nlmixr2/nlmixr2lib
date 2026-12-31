@@ -41,8 +41,6 @@ Shet_2016_hiv1c_viral_decay <- function() {
 
   covariateData <- list()
 
-  paper_specific_parameters <- c("n_burst")
-
   population <- list(
     species = "human",
     n_subjects = 112L,
@@ -76,17 +74,17 @@ Shet_2016_hiv1c_viral_decay <- function() {
     label("Baseline viral load from long-lived infected cells, B = N delta_M M0*/c (copies/mL)") # Table S6 'B' column, geometric mean over n = 112 (median 2,148); computed by the maintainers
 
     # Loss rates of infected cells (1/day)
-    ldelta <- fixed(log(1))
+    lkdeath_infected <- fixed(log(1))
     label("Loss rate of productively infected cells delta; sets the first-phase slope (1/day)") # Methods 'Model Fitting to Patient Data': delta assumed 1 per day (Refs 23-24), not estimated
-    ldelta_long_lived <- log(0.02716)
+    lkdeath_infected_long_lived <- log(0.02716)
     label("Loss rate of long-lived infected cells delta_M; sets the second-phase slope (1/day)") # Table S6 'deltaM (best fit)' column, geometric mean over n = 112; Results print 0.030 +/- 0.014 /day (arithmetic mean +/- SD)
 
     # Drug efficacy (Methods: eps = eps_M ~ 1 under >95% adherence; Results:
     # sensitivity analysis after Wein et al replaces delta, delta_M by
     # eps delta, eps_M delta_M with eps = eps_M = 0.7)
-    eps <- fixed(1)
+    efficacy <- fixed(1)
     label("Treatment efficacy in blocking infection of target CD4+ T cells eps (fraction)") # Methods 'Viral Load Decline During Therapy': eps = eps_M ~ 1 for >95% adherence
-    eps_long_lived <- fixed(1)
+    efficacy_long_lived <- fixed(1)
     label("Treatment efficacy in blocking infection of long-lived cells eps_M (fraction)") # Methods 'Viral Load Decline During Therapy': eps = eps_M ~ 1 for >95% adherence
 
     # HIV-1B constants used to convert A and B to baseline infected-cell counts
@@ -99,7 +97,7 @@ Shet_2016_hiv1c_viral_decay <- function() {
     # (log A, log B, log delta_M) across the 112 non-outlier individual fits of
     # Table S6, computed by the maintainers. Correlations: r(A, B) = 0.611,
     # r(A, delta_M) = 0.538, r(B, delta_M) = 0.862.
-    etalvirus0_productive + etalvirus0_long_lived + etaldelta_long_lived ~ c(
+    etalvirus0_productive + etalvirus0_long_lived + etalkdeath_infected_long_lived ~ c(
       1.6071,
       0.99964, 1.6662,
       0.34114, 0.55711, 0.25050
@@ -114,21 +112,21 @@ Shet_2016_hiv1c_viral_decay <- function() {
   model({
     virus0_productive <- exp(lvirus0_productive + etalvirus0_productive)
     virus0_long_lived <- exp(lvirus0_long_lived + etalvirus0_long_lived)
-    delta <- exp(ldelta)
-    delta_long_lived <- exp(ldelta_long_lived + etaldelta_long_lived)
+    kdeath_infected <- exp(lkdeath_infected)
+    kdeath_infected_long_lived <- exp(lkdeath_infected_long_lived + etalkdeath_infected_long_lived)
     kel_virus <- exp(lkel_virus)
 
     # Equation 7, with the Wein et al efficacy scaling of the two slopes
     # (eps = eps_M = 1 recovers the printed form).
-    viral_load <- virus0_productive * exp(-eps * delta * t) +
-      virus0_long_lived * exp(-eps_long_lived * delta_long_lived * t)
+    viral_load <- virus0_productive * exp(-efficacy * kdeath_infected * t) +
+      virus0_long_lived * exp(-efficacy_long_lived * kdeath_infected_long_lived * t)
 
     # Baseline infected-cell counts (Methods: A = N delta T0*/c,
     # B = N delta_M M0*/c); copies/mL -> cells/uL by the factor 1/1000.
-    infected0 <- virus0_productive * kel_virus / (n_burst * delta) / 1000
-    infected0_long_lived <- virus0_long_lived * kel_virus / (n_burst * delta_long_lived) / 1000
+    infected0 <- virus0_productive * kel_virus / (n_burst * kdeath_infected) / 1000
+    infected0_long_lived <- virus0_long_lived * kel_virus / (n_burst * kdeath_infected_long_lived) / 1000
     frac_productive0 <- infected0 / (infected0 + infected0_long_lived)
-    lifespan_long_lived <- 1 / delta_long_lived
+    lifespan_long_lived <- 1 / kdeath_infected_long_lived
 
     log10_viral_load <- log10(viral_load)
     log10_viral_load ~ add(addSd_log10_viral_load)

@@ -71,8 +71,8 @@ Supplementary Figure 2.
 | `lk21` | 3.05 1/h | Table 1 |
 | `lkel` | 0.12 1/h | Table 1 |
 | `lkdeg` (fixed) | 0.046 1/h | Table 1 (Park 2026a stability study) |
-| `lalpha_bf` (fixed) | 518.12 | Table 1 (Weibull scale, Eq 4) |
-| `lbeta_bf` (fixed) | 0.78 | Table 1 (Weibull shape, Eq 4) |
+| `ltime_weibull_bf` (fixed) | 518.12 | Table 1 (Weibull scale, Eq 4) |
+| `lshape_weibull_bf` (fixed) | 0.78 | Table 1 (Weibull shape, Eq 4) |
 | `lvbfmax` (Vbf,max) | 11.24 mL | Table 1 |
 | `lkbfform` (fixed) | 8.7e-10 %/CFU/h | Table 1 (calibrated from Li 2022) |
 | `linoc` (N0) | 10^5.68 CFU/mL | Table 1 |

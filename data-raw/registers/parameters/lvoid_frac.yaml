@@ -8,6 +8,23 @@ example_models:
 - Cheng_2021_paclitaxel_nanoMSC_mouse.R
 - Betts_2019_pf_06671008_qsp.R
 - Khera_2024_dyp688_mouse_krogh_qsp.R
+former_names:
+- name: eps_adc
+  now: void_frac_adc
+  models: 1
+  step: greek-letters
+- name: eps_dxd
+  now: void_frac_dxd
+  models: 1
+  step: greek-letters
+- name: eps_pay
+  now: void_frac_payload
+  models: 1
+  step: greek-letters
+- name: eps_tab
+  now: void_frac_tab
+  models: 1
+  step: greek-letters
 gloss: canonical accessible tumour void fraction for drug distribution, log-transformed
   and bare
 section: Paper-named mechanistic parameters

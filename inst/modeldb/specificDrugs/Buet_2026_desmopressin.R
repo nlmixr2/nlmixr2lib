@@ -32,7 +32,7 @@ Buet_2026_desmopressin <- function() {
   # the same way Bauer_2023_vwfFviii_humateP declares its `fviii` pool.
   paper_specific_compartments <- c("pool", "vwf", "fviii")
   paper_specific_parameters <- c(
-    "alpha_fviii",
+    "ratio_potency_fviii_vwf",
     "fconst_fviii",
     "fconst_vwf"
   )
@@ -267,7 +267,7 @@ Buet_2026_desmopressin <- function() {
     kout_unbound  <- fixed(0.35)   ; label("Free-FVIII elimination rate constant, Kout,free (1/h)")  # Table 2: Kout,free,FVIII = 0.35 1/h (fixed); t1/2 ~2 h, from VWD type 3 / 2N
     lkout_bound <- log(0.15)    ; label("VWF-bound-FVIII elimination rate constant, Kout,bound (1/h)") # Table 2: Kout,bound,FVIII = 0.15 1/h, RSE 9.9% (t1/2 ~4.6 h)
     kd_fviii_vwf         <- fixed(0.02)   ; label("VWF-FVIII dissociation constant, KD (IU/mL)")            # Table 2: KD = 0.02 IU/mL (fixed) = 0.2 nmol/L, from in vitro binding
-    alpha_fviii <- 1.28         ; label("FVIII release potency relative to VWF, alpha,FVIII (unitless)") # Table 2: a,FVIII = 1.28, RSE 1.49%
+    ratio_potency_fviii_vwf <- 1.28         ; label("FVIII release potency relative to VWF, alpha,FVIII (unitless)") # Table 2: a,FVIII = 1.28, RSE 1.49%
     fconst_fviii <- fixed(0.05) ; label("Constitutive fraction of FVIII release, Fconst,FVIII (fraction)") # Table 2: Fconst,FVIII = 0.05 (fixed)
 
     cov_sexf_rbase_fviii <- -0.48 ; label("Male (1 - SEXF) effect on log baseline FVIII:C (unitless)") # Table 2 covariate effects: bsexMonBaseline,FVIII = -0.48, RSE 22.4% (applied to the male indicator 1 - SEXF)
@@ -383,7 +383,7 @@ Buet_2026_desmopressin <- function() {
     fbound   <- vwf / (vwf + kd_fviii_vwf)
     kelFviii <- kout_unbound * (1 - fbound) + kout_bound * fbound
 
-    releaseFviii <- fconst_fviii + (1 - fconst_fviii) * pool * (1 + alpha_fviii * krel)
+    releaseFviii <- fconst_fviii + (1 - fconst_fviii) * pool * (1 + ratio_potency_fviii_vwf * krel)
     d/dt(fviii) <- ksynFviii * releaseFviii - kelFviii * fviii
     fviii(0) <- rbaseFviii
     Cfviii <- fviii

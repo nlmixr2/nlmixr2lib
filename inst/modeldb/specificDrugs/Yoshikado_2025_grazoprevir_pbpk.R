@@ -85,7 +85,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     "a_metabolized_gut",
     "auc_blood"
   )
-  paper_specific_parameters <- c("f_oatp1b1", "r_km", "k_stomach")
+  paper_specific_parameters <- c("f_oatp1b1", "r_km", "k_stomach", "sf_transit_intestine")
 
   # Time in hours. The deposited code works in molar units: the blood,
   # tissue, liver, lumen and enterocyte states hold concentrations in
@@ -181,7 +181,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # of 2.54 printed in Figure 3A, so the medians reproduce the
     # accepted fit. Km values are unbound concentrations in nM.
     # =================================================================
-    beta_hep <- 0.658
+    f_elimination_liver <- 0.658
     label("Fraction of hepatocyte disposition that is elimination rather than sinusoidal efflux (unitless)") # Table 2 beta, median 0.658
     lclint_hepatic_overall <- log(12900)
     label("Overall hepatic intrinsic clearance, unbound (L/h)") # Table 2 CLint,all, median 12,900
@@ -248,7 +248,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     label("Jejunal lumen transit rate constant (1/h)") # Table S1A kfeces_jejunum 1.47
     kfeces_ileum <- fixed(1.21)
     label("Ileal lumen transit rate constant to faeces (1/h)") # Table S1A kfeces_ileum 1.21
-    alpha_transit <- fixed(1)
+    sf_transit_intestine <- fixed(1)
     label("Scaling factor applied to every intestinal transit rate constant (unitless)") # deposited code Alpha=1 (not listed in Table S1)
 
     # Regional distribution of intestinal processes over duodenum,
@@ -393,11 +393,11 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     #    Rdif = PSdif,inf / PSact,inf follows from Kp,uu, gamma and beta;
     #    CLint,all = (PSact,inf + PSdif,inf) * beta.
     # -----------------------------------------------------------------
-    r_dif <- ps_dif_ratio_liver * (1 - beta_hep) / (kpuu_liver - ps_dif_ratio_liver * (1 - beta_hep))
-    ps_act_inf <- clint_hepatic_overall / beta_hep / (1 + r_dif)
-    ps_dif_inf <- r_dif / (1 + r_dif) * clint_hepatic_overall / beta_hep
+    r_dif <- ps_dif_ratio_liver * (1 - f_elimination_liver) / (kpuu_liver - ps_dif_ratio_liver * (1 - f_elimination_liver))
+    ps_act_inf <- clint_hepatic_overall / f_elimination_liver / (1 + r_dif)
+    ps_dif_inf <- r_dif / (1 + r_dif) * clint_hepatic_overall / f_elimination_liver
     ps_dif_eff <- ps_dif_inf / ps_dif_ratio_liver
-    cl_int_elim <- clint_hepatic_overall / (1 - beta_hep) * r_dif / (1 + r_dif) / ps_dif_ratio_liver
+    cl_int_elim <- clint_hepatic_overall / (1 - f_elimination_liver) * r_dif / (1 + r_dif) / ps_dif_ratio_liver
 
     # OATP1B1 activity is reduced in c.521 CC subjects (the deposited
     # code's MT_GZR states multiply only this term by RA_mt).
@@ -495,15 +495,15 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     # bile. The ileum empties directly to faeces.
     d/dt(duodenum_lumen) <- 1 / v_duodenum_lumen *
       (k_stomach * stomach + ktr_bile * ehc3 -
-        (alpha_transit * kfeces_duodenum * v_duodenum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_duodenum) * duodenum_lumen +
+        (sf_transit_intestine * kfeces_duodenum * v_duodenum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_duodenum) * duodenum_lumen +
         secr_duodenum) # GZR_12
     d/dt(jejunum_lumen) <- 1 / v_jejunum_lumen *
-      (alpha_transit * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen -
-        (alpha_transit * kfeces_jejunum * v_jejunum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_jejunum) * jejunum_lumen +
+      (sf_transit_intestine * kfeces_duodenum * v_duodenum_lumen * duodenum_lumen -
+        (sf_transit_intestine * kfeces_jejunum * v_jejunum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_jejunum) * jejunum_lumen +
         secr_jejunum) # GZR_13
     d/dt(ileum_lumen) <- 1 / v_ileum_lumen *
-      (alpha_transit * kfeces_jejunum * v_jejunum_lumen * jejunum_lumen -
-        (alpha_transit * kfeces_ileum * v_ileum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_ileum) * ileum_lumen +
+      (sf_transit_intestine * kfeces_jejunum * v_jejunum_lumen * jejunum_lumen -
+        (sf_transit_intestine * kfeces_ileum * v_ileum_lumen + lumen_ratio * ps_dif_ent_be * f_dif_ileum) * ileum_lumen +
         secr_ileum) # GZR_14
 
     # Perfusion-limited tissues.
@@ -549,7 +549,7 @@ Yoshikado_2025_grazoprevir_pbpk <- function() {
     d/dt(stomach) <- -k_stomach * stomach # GZR_28
 
     # Cumulative faecal excretion, gut CYP3A metabolism and blood AUC.
-    d/dt(a_feces) <- alpha_transit * kfeces_ileum * v_ileum_lumen * ileum_lumen # GZR_29
+    d/dt(a_feces) <- sf_transit_intestine * kfeces_ileum * v_ileum_lumen * ileum_lumen # GZR_29
     d/dt(a_metabolized_gut) <- met_duodenum + met_jejunum + met_ileum # GZR_30
     d/dt(auc_blood) <- central # GZR_AUC
 

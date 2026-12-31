@@ -33,5 +33,25 @@ former_names:
   now: kact_pla2_hete5
   models: 1
   step: numbered-series
+- name: delta_id
+  now: kact_idc
+  models: 1
+  step: greek-letters
+- name: delta_mb
+  now: kact_mb
+  models: 1
+  step: greek-letters
+- name: delta_mt
+  now: kact_mt
+  models: 1
+  step: greek-letters
+- name: delta_nb
+  now: kact_nb
+  models: 1
+  step: greek-letters
+- name: delta_nt
+  now: kact_nt
+  models: 1
+  step: greek-letters
 gloss: canonical activation-rate parameter
 section: Paper-named mechanistic parameters

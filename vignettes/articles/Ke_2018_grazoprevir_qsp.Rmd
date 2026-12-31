@@ -44,7 +44,7 @@ during therapy and the rapid sequential turnover of drug-resistant viral
 variants after treatment cessation, the authors formulated a deterministic
 multistrain within-host viral-dynamics ODE model incorporating:
 
-1. Logistic target-hepatocyte proliferation (`rho_t`, `tmax_hep`, `n_nontarget`)
+1. Logistic target-hepatocyte proliferation (`kgrow_target`, `tmax_hep`, `n_nontarget`)
    and death (`d_target`), following Rong et al. (2010).
 2. Grazoprevir-induced cure of infected hepatocytes back to uninfected target
    cells at per-capita rate `kcure * (-log10(1 - eps_i))` (Methods Equations 5-6).
@@ -142,12 +142,12 @@ avoids numerical cancellation when $\varepsilon_i \approx 0.9998$.
 ```{r source-trace-shared, echo = FALSE}
 shared_trace <- tibble::tribble(
   ~symbol,        ~file_param,     ~value,       ~units,                ~source_loc,
-  "rho_T",        "rho_t",         "2.0",        "1/day",               "SI Table S9 (Rong 2010, Ref. 8); fixed",
+  "rho_T",        "kgrow_target",         "2.0",        "1/day",               "SI Table S9 (Rong 2010, Ref. 8); fixed",
   "T_max",        "tmax_hep",      "1.3e7",      "cells/mL",            "SI Table S9 (Rong 2010, Ref. 8; prints cells ml^-1 day^-1); fixed",
   "N",            "n_nontarget",   "6.5e6",      "cells/mL",            "SI Table S9 (Rong 2010, Ref. 8); fixed",
   "d",            "d_target",      "0.01",       "1/day",               "SI Table S9 (Rong 2010, Ref. 8); fixed",
-  "beta",         "beta_inf",      "8.88e-8",    "mL/(virions*day)",    "SI Table S9 (Rong 2010, Ref. 8; prints mL day^-1); fixed",
-  "delta",        "delta_inf",     "0.14",       "1/day",               "SI Table S9 (Neumann 1998, Ref. 7); fixed in Cure/Full models",
+  "beta",         "kinfect",      "8.88e-8",    "mL/(virions*day)",    "SI Table S9 (Rong 2010, Ref. 8; prints mL day^-1); fixed",
+  "delta",        "kdeath_infected",     "0.14",       "1/day",               "SI Table S9 (Neumann 1998, Ref. 7); fixed in Cure/Full models",
   "w",            "w_drug",        "0.49",       "1/day",               "SI Table S9 (Brainard 2010, Ref. 10); fixed",
   "Treatment",    "t_stop_grazoprevir",       "7",          "day",                 "Methods Eqs. 4 and 8: max(t - 7, 0); fixed",
   "r_1",          "r_s1",          "1",          "unitless",            "Methods: baseline strain fitness r1 = 1; fixed",
@@ -272,9 +272,9 @@ ss_results <- lapply(seq_along(models), function(idx) {
   v0 <- sol$virus_s1[1]
   p_v <- exp(th[["lp_virus"]])
   c_v <- exp(th[["lkel_virus"]])
-  dT0 <- th[["rho_t"]] * t0 * (1 - (t0 + i0 + th[["n_nontarget"]]) / th[["tmax_hep"]]) -
-    th[["d_target"]] * t0 - th[["beta_inf"]] * t0 * v0
-  dI0 <- th[["beta_inf"]] * t0 * v0 - th[["delta_inf"]] * i0
+  dT0 <- th[["kgrow_target"]] * t0 * (1 - (t0 + i0 + th[["n_nontarget"]]) / th[["tmax_hep"]]) -
+    th[["d_target"]] * t0 - th[["kinfect"]] * t0 * v0
+  dI0 <- th[["kinfect"]] * t0 * v0 - th[["kdeath_infected"]] * i0
   dV0 <- p_v * i0 - c_v * v0
 
   # Verify maximum relative drift over 90 days
@@ -283,7 +283,7 @@ ss_results <- lapply(seq_along(models), function(idx) {
   max_drift_V <- max(abs(sol$virus_s1 / v0 - 1))
 
   # Compute R0 = beta * p * T_free / (c * delta) with T_free = 6.5e6 cells/mL
-  r0_val <- th[["beta_inf"]] * p_v * 6.5e6 / (c_v * th[["delta_inf"]])
+  r0_val <- th[["kinfect"]] * p_v * 6.5e6 / (c_v * th[["kdeath_infected"]])
 
   tibble::tibble(
     subject = paste("Subject", idx),

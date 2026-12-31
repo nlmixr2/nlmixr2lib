@@ -15,7 +15,7 @@ Lehr_2010_tesofensine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lkplacebo_onset", "ldp_rate")
+  paper_specific_parameters <- c("ldp_rate", "lcoef_pla")
 
   compartmentData <- list(
     depot = list(analyte = "tesofensine", units = "mg", specimen = "administration site", verified = FALSE),
@@ -72,7 +72,7 @@ Lehr_2010_tesofensine <- function() {
     # 18 placebo patients).
     lkplacebo_onset       <- fixed(log(0.00183))    ; label("Log placebo onset rate constant keq; from literature placebo model; Lehr 2010 ref 34 (1/h)") # Lehr 2010 Table I: keq = 0.00183 1/h FIX
     lkel_pla   <- fixed(log(0.000473))   ; label("Log placebo offset rate constant kel_pla; paper symbol is 'kel' but renamed here to lkel_pla to avoid collision with the K-PD canonical lkel; from literature placebo model (1/h)") # Lehr 2010 Table I: kel = 0.000473 1/h FIX
-    lbeta_pla  <- fixed(log(1.42))       ; label("Log absolute placebo scaling magnitude (paper beta = -1.42 ADAS-Cog points scaling; sign applied in model); from literature placebo model (unitless)") # Lehr 2010 Table I: beta = -1.42 FIX
+    lcoef_pla  <- fixed(log(1.42))       ; label("Log absolute placebo scaling magnitude (paper beta = -1.42 ADAS-Cog points scaling; sign applied in model); from literature placebo model (unitless)") # Lehr 2010 Table I: beta = -1.42 FIX
 
     # Disease progression - linear, FIXED at the literature value used
     # by Lehr 2010 (6 ADAS-Cog points/year per Lehr 2010 ref 26).
@@ -95,7 +95,7 @@ Lehr_2010_tesofensine <- function() {
     etalcl_m1 ~ 0.0444                                    # CL_M1 CV%=21.3 -> omega^2=log(1+0.213^2)=0.0444
     etalvc_m1 ~ log(1 + 0.425^2)  # V3 CV%=42.5
     etalemax  ~ log(1 + 0.977^2)  # Emax CV%=97.7; multiplicative IIV on |Emax|, sign preserved by the lognormal form
-    etalbeta_pla ~ fixed(log(1 + 1.28^2))  # beta CV%=128 FIX; carried from the literature placebo model (Lehr 2010 ref 34)
+    etalcoef_pla ~ fixed(log(1 + 1.28^2))  # beta CV%=128 FIX; carried from the literature placebo model (Lehr 2010 ref 34)
 
     # Residual error
     propSd          <- 0.149  ; label("Proportional residual error on tesofensine plasma concentration (fraction)") # Lehr 2010 Table I: prop err tesofensine = 14.9%, RSE 23.5%
@@ -118,7 +118,7 @@ Lehr_2010_tesofensine <- function() {
     ec50      <- exp(lec50)
     kplacebo_onset       <- exp(lkplacebo_onset)
     kel_pla   <- exp(lkel_pla)
-    beta_pla  <- -exp(lbeta_pla + etalbeta_pla)
+    coef_pla  <- -exp(lcoef_pla + etalcoef_pla)
     dp_rate   <- exp(ldp_rate)
 
     # Plasma concentrations (ng/mL). Dose is in mg, vc in L, so
@@ -154,7 +154,7 @@ Lehr_2010_tesofensine <- function() {
     # Numerically stable because keq (0.00183) > kel_pla (0.000473)
     # so the denominator never vanishes. At time = 0 the placebo
     # contribution is exactly 0.
-    placebo <- (beta_pla * kplacebo_onset) / (kplacebo_onset - kel_pla) *
+    placebo <- (coef_pla * kplacebo_onset) / (kplacebo_onset - kel_pla) *
                (exp(-kel_pla * time) - exp(-kplacebo_onset * time))
 
     # Linear disease progression added to the overall ADAS-Cog

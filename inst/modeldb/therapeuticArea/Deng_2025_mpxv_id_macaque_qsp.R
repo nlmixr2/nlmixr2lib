@@ -42,7 +42,7 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
   # tecovirimat (V_NI) follow the paper-specific compartment naming used by
   # Neant_2023_covid19_news2 and Dodds_2021_covid19_viralkinetic.
   paper_specific_compartments <- c("eclipse", "virus_ni")
-  paper_specific_parameters <- c("lc_max", "llambda1", "mu_imm", "phi_trans")
+  paper_specific_parameters <- c("lc_max", "ratio_t50_tdelay_adapt", "sf_infectiousness")
 
   units <- list(
     time = "day",
@@ -123,7 +123,7 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
     label("Baseline uninfected monocyte density T(0) (cells/mL)") # Materials and methods 'Parameter identification': T0 = 2e5 counts/ml; S1 Text X0(1) = 2*10^5
     lvirus0 <- fixed(log(50))
     label("Initial plasma MPXV viral load V(0) (copies/mL)") # Table 1: V(0) = 50 copies/ml (PCR detection limit; S1 Text X0(4) = 50)
-    llambda1 <- fixed(log(3e4))
+    lkprod_target <- fixed(log(3e4))
     label("Recruitment rate of uninfected monocytes lambda1 (cells/mL/day)") # Table 1: lambda1 = 3e4 ml^-1 day^-1 (= d1 * T0)
     lkdeath_target <- fixed(log(0.15))
     label("Death rate of uninfected monocytes d1 (1/day)") # Table 1: d1 = 0.15 day^-1
@@ -131,7 +131,7 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
     label("Eclipse-to-productive transition rate k (1/day)") # Table 1: k = 4 day^-1 (1/k = 6 h)
     lc0 <- fixed(log(10))
     label("Base free-virus clearance rate c0 (1/day)") # Table 1: c0 = 10 day^-1
-    mu_imm <- fixed(1.7)
+    ratio_t50_tdelay_adapt <- fixed(1.7)
     label("Dimensionless adaptive-immunity sigmoid shift factor mu (unitless)") # Table 1: mu = 1.7; S1 Text c_t: exp(-(t - 1.7 * tau_1))
 
     # =========================================================================
@@ -140,15 +140,15 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
     # Table 1 and Table 2 print simplified units for beta (ml*day^-1) and p
     # (day^-1); labels below give the dimensionally exact units.
     # =========================================================================
-    lbeta <- log(5.75e-7)
+    lkinfect <- log(5.75e-7)
     label("Cell-free monocyte infection rate constant beta, ID T464M (mL/copies/day)") # Table 2, 10^6 TCID50 ID T464M: beta = 5.75 [3.67-7.75] x 10^-7
-    ldelta <- log(0.32)
+    lkdeath_infected <- log(0.32)
     label("Death rate of productively infected monocytes delta, ID T464M (1/day)") # Table 2, 10^6 TCID50 ID T464M: delta = 0.32 [0.03-0.7] day^-1
     lp <- log(934)
     label("Viral production rate per productively infected monocyte p, ID T464M (copies/cell/day)") # Table 2, 10^6 TCID50 ID T464M: p = 934 [567-1315]
     lslope_inhibition_ifn <- log(0.04)
     label("Quasi-steady-state IFN infectivity-inhibition constant gamma, ID T464M (mL/cell)") # Table 2, 10^6 TCID50 ID T464M: gamma = 0.04 [0.01-0.08]
-    ltau_adapt <- log(9)
+    ltdelay_adapt <- log(9)
     label("Activation time of nonspecific adaptive immune response tau, ID T464M (day)") # Table 2, 10^6 TCID50 ID T464M: tau = 9 [6-11] days
     lc_max <- log(290)
     label("Maximum adaptive-immune viral clearance enhancement c*, ID T464M (1/day)") # Table 2, 10^6 TCID50 ID T464M: c* = 290 [91-486] day^-1
@@ -158,7 +158,7 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
     # Defaults produce the untreated full model (Eq. 6). Override to
     # eps_tecovirimat = 0.8 and t_intervention = 3, 7 or 11 to replicate Fig. 6.
     # =========================================================================
-    eps_tecovirimat <- fixed(0)
+    efficacy_tecovirimat <- fixed(0)
     label("Tecovirimat fractional efficacy blocking infectious virion production epsilon (fraction)") # Materials and methods Eq. 7; Fig. 6 uses 0.8; 0 = untreated
     t_intervention <- fixed(1e6)
     label("Time of tecovirimat treatment initiation t1 (day)") # Results 'Early antiviral treatment': days 3, 7 or 11; default 1e6 = untreated
@@ -166,7 +166,7 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
     # =========================================================================
     # Host infectiousness sub-model (Eq. 10, Fig. 3 and Fig. 4).
     # =========================================================================
-    phi_trans <- fixed(0.2)
+    sf_infectiousness <- fixed(0.2)
     label("Contact-mode transmission scaling parameter phi (unitless)") # Results 'Infectivity of each macaque', Eq. 10: phi = 0.2 (S11 Fig: 0.4, 0.6, 0.9)
     lec50_infectiousness <- fixed(log(5e4))
     label("Half-saturation viral load for host infectiousness B3 (copies/mL)") # Results Eq. 10 and Fig. 3 caption: B3 = 5 x 10^4 DNA copies/ml
@@ -176,30 +176,30 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
     # 1. Back-transform parameters
     T0 <- exp(ltarget0)
     V0 <- exp(lvirus0)
-    lambda1 <- exp(llambda1)
+    kprod_target <- exp(lkprod_target)
     kdeath_target <- exp(lkdeath_target)
     ktr_eclipse <- exp(lktr_eclipse)
     c0 <- exp(lc0)
-    beta <- exp(lbeta)
-    delta <- exp(ldelta)
+    kinfect <- exp(lkinfect)
+    kdeath_infected <- exp(lkdeath_infected)
     p <- exp(lp)
     slope_inhibition_ifn <- exp(lslope_inhibition_ifn)
-    tau_adapt <- exp(ltau_adapt)
+    tdelay_adapt <- exp(ltdelay_adapt)
     c_max <- exp(lc_max)
     ec50_infectiousness <- exp(lec50_infectiousness)
 
     # 2. Time-dependent nonspecific adaptive viral clearance c(t) (Eq. 5)
     #    and Heaviside-gated tecovirimat efficacy (Eq. 7).
-    c_t <- c0 + (t > tau_adapt) * c_max / (1 + exp(-(t - mu_imm * tau_adapt)))
-    eps_eff <- eps_tecovirimat * (t >= t_intervention)
+    c_t <- c0 + (t > tdelay_adapt) * c_max / (1 + exp(-(t - ratio_t50_tdelay_adapt * tdelay_adapt)))
+    eps_eff <- efficacy_tecovirimat * (t >= t_intervention)
 
     # 3. Effective infection flux with quasi-steady-state IFN inhibition
-    inf_flux <- (beta / (1 + slope_inhibition_ifn * infected)) * target * virus
+    inf_flux <- (kinfect / (1 + slope_inhibition_ifn * infected)) * target * virus
 
     # 4. ODE system (Eq. 6 when eps_tecovirimat = 0; Eq. 7 when active)
-    d/dt(target) <- lambda1 - kdeath_target * target - inf_flux
+    d/dt(target) <- kprod_target - kdeath_target * target - inf_flux
     d/dt(eclipse) <- inf_flux - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
     d/dt(virus) <- (1 - eps_eff) * p * infected - c_t * virus
     d/dt(virus_ni) <- eps_eff * p * infected - c_t * virus_ni
 
@@ -215,6 +215,6 @@ Deng_2025_mpxv_id_macaque_qsp <- function() {
     #    1e-12 floor prevents -Inf if virus decays to zero.
     virus_pos <- max(virus, 0)
     log10_viral_load <- log10(virus_pos + 1e-12)
-    infectious_prob <- 1 - exp(-phi_trans * virus_pos / (virus_pos + ec50_infectiousness))
+    infectious_prob <- 1 - exp(-sf_infectiousness * virus_pos / (virus_pos + ec50_infectiousness))
   })
 }

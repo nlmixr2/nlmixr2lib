@@ -191,15 +191,21 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
     )
   )
 
-  paper_specific_parameters <- c("alpha_pdff", "alpha_cap", "s_pdff", "s_cap_neg", "etrt_ervogastat")
+  paper_specific_parameters <- c(
+    "shape_aranda_ordaz_pdff",
+    "shape_aranda_ordaz_cap",
+    "s_pdff",
+    "s_cap_neg",
+    "etrt_ervogastat"
+  )
 
   ini({
     # Transformed-scale baselines and transform coefficients, fixed from the
     # unstructured longitudinal model (Methods; Table 2 'Fixed')
     rbase_hpdff <- fixed(-1.16); label("Typical baseline MRI-PDFF on the transformed scale, h(z(BSL_MRI)) (unitless)") # Code S3 THETA(1) TVMRITBSLN = -1.16 FIX; Table 2
     rbase_hcap <- fixed(5.05); label("Typical baseline CAP on the flipped transformed scale, h(z(BSL_CAP)) (unitless)") # Code S3 THETA(2) TVCAPTBSLN = 5.05 FIX; Table 2
-    alpha_pdff <- fixed(4.92); label("Aranda-Ordaz transform coefficient for MRI-PDFF (unitless)") # Code S3 THETA(10) TVMRIALPHA = 4.92 FIX; Table 2
-    alpha_cap <- fixed(32.1); label("Aranda-Ordaz transform coefficient for CAP (unitless)") # Code S3 THETA(11) TVCAPALPHA = 32.1 FIX; Table 2
+    shape_aranda_ordaz_pdff <- fixed(4.92); label("Aranda-Ordaz transform coefficient for MRI-PDFF (unitless)") # Code S3 THETA(10) TVMRIALPHA = 4.92 FIX; Table 2
+    shape_aranda_ordaz_cap <- fixed(32.1); label("Aranda-Ordaz transform coefficient for CAP (unitless)") # Code S3 THETA(11) TVCAPALPHA = 32.1 FIX; Table 2
 
     # Scaling (factor loading) of the latent variable onto each endpoint
     s_pdff <- 0.698341; label("Scaling of the latent variable onto transformed MRI-PDFF (unitless)") # Code S3 THETA(14) TVMRILOAD = 0.698341; Table 2 's MRI' = 0.698
@@ -290,8 +296,8 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
 
     # Back-transform to the original scales (Equation 1 inverted; MRI-PDFF
     # bounds 0-100%, CAP bounds 100-400 dB/m, CAP flipped as b - (y - a))
-    pdff <- 100 * (1 - exp(log(alpha_pdff * exp(hpdff) + 1) / (-alpha_pdff)))
-    cap_flipped <- 300 * (1 - exp(log(alpha_cap * exp(hcap) + 1) / (-alpha_cap))) + 100
+    pdff <- 100 * (1 - exp(log(shape_aranda_ordaz_pdff * exp(hpdff) + 1) / (-shape_aranda_ordaz_pdff)))
+    cap_flipped <- 300 * (1 - exp(log(shape_aranda_ordaz_cap * exp(hcap) + 1) / (-shape_aranda_ordaz_cap))) + 100
     cap <- 400 - (cap_flipped - 100)
 
     hpdff ~ add(addSd_hpdff)

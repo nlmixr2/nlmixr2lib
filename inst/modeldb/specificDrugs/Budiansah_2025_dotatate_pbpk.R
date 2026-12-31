@@ -229,7 +229,6 @@ Budiansah_2025_dotatate_pbpk <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kd_sst2",
     "lrdens_kidney",
     "lrdens_liver",
     "lrdens_spleen",
@@ -242,7 +241,8 @@ Budiansah_2025_dotatate_pbpk <- function() {
     "rratio_uterus",
     "rratio_adren",
     "rratio_muscle",
-    "rratio_rm"
+    "rratio_rm",
+    "ratio_sieving_ligand_edta"
   )
 
   compartmentData <- list(
@@ -968,8 +968,8 @@ Budiansah_2025_dotatate_pbpk <- function() {
     # =====================================================================
     koff       <- fixed(0.04)    ; label("sst2 dissociation rate (1/min)")                       # Table S1
     kd_sst2      <- fixed(0.4)     ; label("sst2 dissociation constant (nmol/L)")                  # Table S1, K_D; k_on = k_off / K_D
-    lambda_phy <- fixed(1.71e-4) ; label("Physical decay rate of the radionuclide (1/min)")      # Table S1, 111In; set to 1.80e-4 to simulate 90Y
-    phi_gfr    <- fixed(0.66)    ; label("Ratio of sieving coefficients, DOTATATE to 51Cr-EDTA (unitless)") # Table S1, phi
+    kdecay_physical <- fixed(1.71e-4) ; label("Physical decay rate of the radionuclide (1/min)")      # Table S1, 111In; set to 1.80e-4 to simulate 90Y
+    ratio_sieving_ligand_edta    <- fixed(0.66)    ; label("Ratio of sieving coefficients, DOTATATE to 51Cr-EDTA (unitless)") # Table S1, phi
     f_ex_frac  <- fixed(0.98)    ; label("Excreted fraction of the filtered load (fraction)")               # Table S1, f_ex; the remaining 2 % re-enters the serum
 
     # ---- Tumour-type-specific physiology (Table S1) ----------------------
@@ -1045,7 +1045,7 @@ Budiansah_2025_dotatate_pbpk <- function() {
     # Kletting 2016 Table 1 reports the 51Cr-EDTA GFR in absolute L/min; CRCL
     # is carried BSA-normalised, so undo the normalisation here.
     gfr_abs <- CRCL * BSA / 1.73 / 1000
-    f_fil   <- gfr_abs * phi_gfr               # Table S1, F_fil = GFR * phi
+    f_fil   <- gfr_abs * ratio_sieving_ligand_edta               # Table S1, F_fil = GFR * phi
     f_exc   <- f_fil * f_ex_frac               # Table S1, F_ex = F_fil * f_ex
     f_reab  <- f_fil - f_exc                   # the 2 % that returns to the serum via the tubular cells
 
@@ -1349,108 +1349,108 @@ Budiansah_2025_dotatate_pbpk <- function() {
     # Free peptide, vascular. Equation S4: transcapillary exchange plus
     # arterial delivery and venous drainage.
     d/dt(pv_tumor_lab) <- ps_tumor * (pint_tumor_lab / vi_tumor - pv_tumor_lab / vv_tumor) +
-      fq_tumor * (part_lab / vv_art - pv_tumor_lab / vv_tumor) - lambda_phy * pv_tumor_lab
+      fq_tumor * (part_lab / vv_art - pv_tumor_lab / vv_tumor) - kdecay_physical * pv_tumor_lab
     d/dt(pv_liver_lab) <- ps_liver * (pint_liver_lab / vi_liver - pv_liver_lab / vv_liver) +
       fq_liver * part_lab / vv_art + fq_spleen * pv_spleen_lab / vv_spleen +
       fq_gi * pv_gi_lab / vv_gi -
-      (fq_liver + fq_spleen + fq_gi) * pv_liver_lab / vv_liver - lambda_phy * pv_liver_lab
+      (fq_liver + fq_spleen + fq_gi) * pv_liver_lab / vv_liver - kdecay_physical * pv_liver_lab
     d/dt(pv_spleen_lab) <- ps_spleen * (pint_spleen_lab / vi_spleen - pv_spleen_lab / vv_spleen) +
-      fq_spleen * (part_lab / vv_art - pv_spleen_lab / vv_spleen) - lambda_phy * pv_spleen_lab
+      fq_spleen * (part_lab / vv_art - pv_spleen_lab / vv_spleen) - kdecay_physical * pv_spleen_lab
     d/dt(pv_gi_lab) <- ps_gi * (pint_gi_lab / vi_gi - pv_gi_lab / vv_gi) +
-      fq_gi * (part_lab / vv_art - pv_gi_lab / vv_gi) - lambda_phy * pv_gi_lab
+      fq_gi * (part_lab / vv_art - pv_gi_lab / vv_gi) - kdecay_physical * pv_gi_lab
     d/dt(pv_muscle_lab) <- ps_muscle * (pint_muscle_lab / vi_muscle - pv_muscle_lab / vv_muscle) +
-      fq_muscle * (part_lab / vv_art - pv_muscle_lab / vv_muscle) - lambda_phy * pv_muscle_lab
+      fq_muscle * (part_lab / vv_art - pv_muscle_lab / vv_muscle) - kdecay_physical * pv_muscle_lab
     d/dt(pv_redmarrow_lab) <- ps_redmarrow * (pint_redmarrow_lab / vi_redmarrow - pv_redmarrow_lab / vv_redmarrow) +
-      fq_redmarrow * (part_lab / vv_art - pv_redmarrow_lab / vv_redmarrow) - lambda_phy * pv_redmarrow_lab
+      fq_redmarrow * (part_lab / vv_art - pv_redmarrow_lab / vv_redmarrow) - kdecay_physical * pv_redmarrow_lab
     d/dt(pv_reprod_lab) <- ps_reprod * (pint_reprod_lab / vi_reprod - pv_reprod_lab / vv_reprod) +
-      fq_reprod * (part_lab / vv_art - pv_reprod_lab / vv_reprod) - lambda_phy * pv_reprod_lab
+      fq_reprod * (part_lab / vv_art - pv_reprod_lab / vv_reprod) - kdecay_physical * pv_reprod_lab
     d/dt(pv_adrenals_lab) <- ps_adrenals * (pint_adrenals_lab / vi_adrenals - pv_adrenals_lab / vv_adrenals) +
-      fq_adrenals * (part_lab / vv_art - pv_adrenals_lab / vv_adrenals) - lambda_phy * pv_adrenals_lab
+      fq_adrenals * (part_lab / vv_art - pv_adrenals_lab / vv_adrenals) - kdecay_physical * pv_adrenals_lab
     d/dt(pv_rest_lab) <- ps_rest * (pint_rest_lab / vi_rest - pv_rest_lab / vv_rest) +
-      fq_rest * (part_lab / vv_art - pv_rest_lab / vv_rest) - lambda_phy * pv_rest_lab
+      fq_rest * (part_lab / vv_art - pv_rest_lab / vv_rest) - kdecay_physical * pv_rest_lab
     d/dt(pv_lungs_lab) <- ps_lungs * (pint_lungs_lab / vi_lungs - pv_lungs_lab / vv_lungs) +
-      fq_total * (pven_lab / vv_ven - pv_lungs_lab / vv_lungs) - lambda_phy * pv_lungs_lab
+      fq_total * (pven_lab / vv_ven - pv_lungs_lab / vv_lungs) - kdecay_physical * pv_lungs_lab
     d/dt(pv_skin_lab) <- ps_skin * (pint_skin_lab / vi_skin - pv_skin_lab / vv_skin) +
-      fq_skin * (part_lab / vv_art - pv_skin_lab / vv_skin) - lambda_phy * pv_skin_lab
+      fq_skin * (part_lab / vv_art - pv_skin_lab / vv_skin) - kdecay_physical * pv_skin_lab
     d/dt(pv_adipose_lab) <- ps_adipose * (pint_adipose_lab / vi_adipose - pv_adipose_lab / vv_adipose) +
-      fq_adipose * (part_lab / vv_art - pv_adipose_lab / vv_adipose) - lambda_phy * pv_adipose_lab
+      fq_adipose * (part_lab / vv_art - pv_adipose_lab / vv_adipose) - kdecay_physical * pv_adipose_lab
     d/dt(pv_heart_lab) <- ps_heart * (pint_heart_lab / vi_heart - pv_heart_lab / vv_heart) +
-      fq_heart * (part_lab / vv_art - pv_heart_lab / vv_heart) - lambda_phy * pv_heart_lab
+      fq_heart * (part_lab / vv_art - pv_heart_lab / vv_heart) - kdecay_physical * pv_heart_lab
     d/dt(pv_bone_lab) <- ps_bone * (pint_bone_lab / vi_bone - pv_bone_lab / vv_bone) +
-      fq_bone * (part_lab / vv_art - pv_bone_lab / vv_bone) - lambda_phy * pv_bone_lab
+      fq_bone * (part_lab / vv_art - pv_bone_lab / vv_bone) - kdecay_physical * pv_bone_lab
     d/dt(pv_kidney_lab) <- - pv_kidney_lab / vv_kidney * (f_fil + fq_kidney) +
       fq_kidney * part_lab / vv_art +
-      f_reab * pintra_kidney_lab / vintra_kidney - lambda_phy * pv_kidney_lab
-    d/dt(pv_brain_lab) <- fq_brain * (part_lab / vv_art - pv_brain_lab / vv_brain) - lambda_phy * pv_brain_lab
+      f_reab * pintra_kidney_lab / vintra_kidney - kdecay_physical * pv_kidney_lab
+    d/dt(pv_brain_lab) <- fq_brain * (part_lab / vv_art - pv_brain_lab / vv_brain) - kdecay_physical * pv_brain_lab
 
     # Free peptide, interstitial. Equation S11 where sst2 is expressed,
     # equation S10 where it is not, equation S9 for the kidneys.
     d/dt(pint_tumor_lab) <- - kon * pint_tumor_lab * tumor_target_unbound / vi_tumor + koff * rp_tumor_lab +
-      ps_tumor * (pv_tumor_lab / vv_tumor - pint_tumor_lab / vi_tumor) - lambda_phy * pint_tumor_lab
+      ps_tumor * (pv_tumor_lab / vv_tumor - pint_tumor_lab / vi_tumor) - kdecay_physical * pint_tumor_lab
     d/dt(pint_liver_lab) <- - kon * pint_liver_lab * liver_target_unbound / vi_liver + koff * rp_liver_lab +
-      ps_liver * (pv_liver_lab / vv_liver - pint_liver_lab / vi_liver) - lambda_phy * pint_liver_lab
+      ps_liver * (pv_liver_lab / vv_liver - pint_liver_lab / vi_liver) - kdecay_physical * pint_liver_lab
     d/dt(pint_spleen_lab) <- - kon * pint_spleen_lab * spleen_target_unbound / vi_spleen + koff * rp_spleen_lab +
-      ps_spleen * (pv_spleen_lab / vv_spleen - pint_spleen_lab / vi_spleen) - lambda_phy * pint_spleen_lab
+      ps_spleen * (pv_spleen_lab / vv_spleen - pint_spleen_lab / vi_spleen) - kdecay_physical * pint_spleen_lab
     d/dt(pint_gi_lab) <- - kon * pint_gi_lab * gi_target_unbound / vi_gi + koff * rp_gi_lab +
-      ps_gi * (pv_gi_lab / vv_gi - pint_gi_lab / vi_gi) - lambda_phy * pint_gi_lab
+      ps_gi * (pv_gi_lab / vv_gi - pint_gi_lab / vi_gi) - kdecay_physical * pint_gi_lab
     d/dt(pint_muscle_lab) <- - kon * pint_muscle_lab * muscle_target_unbound / vi_muscle + koff * rp_muscle_lab +
-      ps_muscle * (pv_muscle_lab / vv_muscle - pint_muscle_lab / vi_muscle) - lambda_phy * pint_muscle_lab
+      ps_muscle * (pv_muscle_lab / vv_muscle - pint_muscle_lab / vi_muscle) - kdecay_physical * pint_muscle_lab
     d/dt(pint_redmarrow_lab) <- - kon * pint_redmarrow_lab * redmarrow_target_unbound / vi_redmarrow + koff * rp_redmarrow_lab +
-      ps_redmarrow * (pv_redmarrow_lab / vv_redmarrow - pint_redmarrow_lab / vi_redmarrow) - lambda_phy * pint_redmarrow_lab
+      ps_redmarrow * (pv_redmarrow_lab / vv_redmarrow - pint_redmarrow_lab / vi_redmarrow) - kdecay_physical * pint_redmarrow_lab
     d/dt(pint_reprod_lab) <- - kon * pint_reprod_lab * reprod_target_unbound / vi_reprod + koff * rp_reprod_lab +
-      ps_reprod * (pv_reprod_lab / vv_reprod - pint_reprod_lab / vi_reprod) - lambda_phy * pint_reprod_lab
+      ps_reprod * (pv_reprod_lab / vv_reprod - pint_reprod_lab / vi_reprod) - kdecay_physical * pint_reprod_lab
     d/dt(pint_adrenals_lab) <- - kon * pint_adrenals_lab * adrenals_target_unbound / vi_adrenals + koff * rp_adrenals_lab +
-      ps_adrenals * (pv_adrenals_lab / vv_adrenals - pint_adrenals_lab / vi_adrenals) - lambda_phy * pint_adrenals_lab
+      ps_adrenals * (pv_adrenals_lab / vv_adrenals - pint_adrenals_lab / vi_adrenals) - kdecay_physical * pint_adrenals_lab
     d/dt(pint_rest_lab) <- - kon * pint_rest_lab * rest_target_unbound / vi_rest + koff * rp_rest_lab +
-      ps_rest * (pv_rest_lab / vv_rest - pint_rest_lab / vi_rest) - lambda_phy * pint_rest_lab
+      ps_rest * (pv_rest_lab / vv_rest - pint_rest_lab / vi_rest) - kdecay_physical * pint_rest_lab
     d/dt(pint_kidney_lab) <- - kon * pint_kidney_lab * kidney_target_unbound / vi_kidney + koff * rp_kidney_lab +
-      f_fil * (pv_kidney_lab / vv_kidney - pint_kidney_lab / vi_kidney) - lambda_phy * pint_kidney_lab
-    d/dt(pint_lungs_lab) <- ps_lungs * (pv_lungs_lab / vv_lungs - pint_lungs_lab / vi_lungs) - lambda_phy * pint_lungs_lab
-    d/dt(pint_skin_lab) <- ps_skin * (pv_skin_lab / vv_skin - pint_skin_lab / vi_skin) - lambda_phy * pint_skin_lab
-    d/dt(pint_adipose_lab) <- ps_adipose * (pv_adipose_lab / vv_adipose - pint_adipose_lab / vi_adipose) - lambda_phy * pint_adipose_lab
-    d/dt(pint_heart_lab) <- ps_heart * (pv_heart_lab / vv_heart - pint_heart_lab / vi_heart) - lambda_phy * pint_heart_lab
-    d/dt(pint_bone_lab) <- ps_bone * (pv_bone_lab / vv_bone - pint_bone_lab / vi_bone) - lambda_phy * pint_bone_lab
+      f_fil * (pv_kidney_lab / vv_kidney - pint_kidney_lab / vi_kidney) - kdecay_physical * pint_kidney_lab
+    d/dt(pint_lungs_lab) <- ps_lungs * (pv_lungs_lab / vv_lungs - pint_lungs_lab / vi_lungs) - kdecay_physical * pint_lungs_lab
+    d/dt(pint_skin_lab) <- ps_skin * (pv_skin_lab / vv_skin - pint_skin_lab / vi_skin) - kdecay_physical * pint_skin_lab
+    d/dt(pint_adipose_lab) <- ps_adipose * (pv_adipose_lab / vv_adipose - pint_adipose_lab / vi_adipose) - kdecay_physical * pint_adipose_lab
+    d/dt(pint_heart_lab) <- ps_heart * (pv_heart_lab / vv_heart - pint_heart_lab / vi_heart) - kdecay_physical * pint_heart_lab
+    d/dt(pint_bone_lab) <- ps_bone * (pv_bone_lab / vv_bone - pint_bone_lab / vi_bone) - kdecay_physical * pint_bone_lab
 
     # Peptide bound to sst2 on the cell surface, equation S3.
     d/dt(rp_tumor_lab) <- kon * pint_tumor_lab * tumor_target_unbound / vi_tumor -
-      (koff + kint_tumor) * rp_tumor_lab - lambda_phy * rp_tumor_lab
+      (koff + kint_tumor) * rp_tumor_lab - kdecay_physical * rp_tumor_lab
     d/dt(rp_liver_lab) <- kon * pint_liver_lab * liver_target_unbound / vi_liver -
-      (koff + kint_nt) * rp_liver_lab - lambda_phy * rp_liver_lab
+      (koff + kint_nt) * rp_liver_lab - kdecay_physical * rp_liver_lab
     d/dt(rp_spleen_lab) <- kon * pint_spleen_lab * spleen_target_unbound / vi_spleen -
-      (koff + kint_nt) * rp_spleen_lab - lambda_phy * rp_spleen_lab
+      (koff + kint_nt) * rp_spleen_lab - kdecay_physical * rp_spleen_lab
     d/dt(rp_gi_lab) <- kon * pint_gi_lab * gi_target_unbound / vi_gi -
-      (koff + kint_nt) * rp_gi_lab - lambda_phy * rp_gi_lab
+      (koff + kint_nt) * rp_gi_lab - kdecay_physical * rp_gi_lab
     d/dt(rp_muscle_lab) <- kon * pint_muscle_lab * muscle_target_unbound / vi_muscle -
-      (koff + kint_nt) * rp_muscle_lab - lambda_phy * rp_muscle_lab
+      (koff + kint_nt) * rp_muscle_lab - kdecay_physical * rp_muscle_lab
     d/dt(rp_redmarrow_lab) <- kon * pint_redmarrow_lab * redmarrow_target_unbound / vi_redmarrow -
-      (koff + kint_nt) * rp_redmarrow_lab - lambda_phy * rp_redmarrow_lab
+      (koff + kint_nt) * rp_redmarrow_lab - kdecay_physical * rp_redmarrow_lab
     d/dt(rp_reprod_lab) <- kon * pint_reprod_lab * reprod_target_unbound / vi_reprod -
-      (koff + kint_nt) * rp_reprod_lab - lambda_phy * rp_reprod_lab
+      (koff + kint_nt) * rp_reprod_lab - kdecay_physical * rp_reprod_lab
     d/dt(rp_adrenals_lab) <- kon * pint_adrenals_lab * adrenals_target_unbound / vi_adrenals -
-      (koff + kint_nt) * rp_adrenals_lab - lambda_phy * rp_adrenals_lab
+      (koff + kint_nt) * rp_adrenals_lab - kdecay_physical * rp_adrenals_lab
     d/dt(rp_rest_lab) <- kon * pint_rest_lab * rest_target_unbound / vi_rest -
-      (koff + kint_nt) * rp_rest_lab - lambda_phy * rp_rest_lab
+      (koff + kint_nt) * rp_rest_lab - kdecay_physical * rp_rest_lab
     d/dt(rp_kidney_lab) <- kon * pint_kidney_lab * kidney_target_unbound / vi_kidney -
-      (koff + kint_nt) * rp_kidney_lab - lambda_phy * rp_kidney_lab
+      (koff + kint_nt) * rp_kidney_lab - kdecay_physical * rp_kidney_lab
 
     # Internalised peptide, equation S2. Degraded peptide and released free
     # radionuclide are assumed cleared from the body directly.
-    d/dt(pintern_tumor_lab) <- kint_tumor * rp_tumor_lab - kdeg_tumor * pintern_tumor_lab - lambda_phy * pintern_tumor_lab
-    d/dt(pintern_liver_lab) <- kint_nt * rp_liver_lab - kdeg_nt * pintern_liver_lab - lambda_phy * pintern_liver_lab
-    d/dt(pintern_spleen_lab) <- kint_nt * rp_spleen_lab - kdeg_nt * pintern_spleen_lab - lambda_phy * pintern_spleen_lab
-    d/dt(pintern_gi_lab) <- kint_nt * rp_gi_lab - kdeg_nt * pintern_gi_lab - lambda_phy * pintern_gi_lab
-    d/dt(pintern_muscle_lab) <- kint_nt * rp_muscle_lab - kdeg_nt * pintern_muscle_lab - lambda_phy * pintern_muscle_lab
-    d/dt(pintern_redmarrow_lab) <- kint_nt * rp_redmarrow_lab - kdeg_nt * pintern_redmarrow_lab - lambda_phy * pintern_redmarrow_lab
-    d/dt(pintern_reprod_lab) <- kint_nt * rp_reprod_lab - kdeg_nt * pintern_reprod_lab - lambda_phy * pintern_reprod_lab
-    d/dt(pintern_adrenals_lab) <- kint_nt * rp_adrenals_lab - kdeg_nt * pintern_adrenals_lab - lambda_phy * pintern_adrenals_lab
-    d/dt(pintern_rest_lab) <- kint_nt * rp_rest_lab - kdeg_nt * pintern_rest_lab - lambda_phy * pintern_rest_lab
-    d/dt(pintern_kidney_lab) <- kint_nt * rp_kidney_lab - kdeg_nt * pintern_kidney_lab - lambda_phy * pintern_kidney_lab
+    d/dt(pintern_tumor_lab) <- kint_tumor * rp_tumor_lab - kdeg_tumor * pintern_tumor_lab - kdecay_physical * pintern_tumor_lab
+    d/dt(pintern_liver_lab) <- kint_nt * rp_liver_lab - kdeg_nt * pintern_liver_lab - kdecay_physical * pintern_liver_lab
+    d/dt(pintern_spleen_lab) <- kint_nt * rp_spleen_lab - kdeg_nt * pintern_spleen_lab - kdecay_physical * pintern_spleen_lab
+    d/dt(pintern_gi_lab) <- kint_nt * rp_gi_lab - kdeg_nt * pintern_gi_lab - kdecay_physical * pintern_gi_lab
+    d/dt(pintern_muscle_lab) <- kint_nt * rp_muscle_lab - kdeg_nt * pintern_muscle_lab - kdecay_physical * pintern_muscle_lab
+    d/dt(pintern_redmarrow_lab) <- kint_nt * rp_redmarrow_lab - kdeg_nt * pintern_redmarrow_lab - kdecay_physical * pintern_redmarrow_lab
+    d/dt(pintern_reprod_lab) <- kint_nt * rp_reprod_lab - kdeg_nt * pintern_reprod_lab - kdecay_physical * pintern_reprod_lab
+    d/dt(pintern_adrenals_lab) <- kint_nt * rp_adrenals_lab - kdeg_nt * pintern_adrenals_lab - kdecay_physical * pintern_adrenals_lab
+    d/dt(pintern_rest_lab) <- kint_nt * rp_rest_lab - kdeg_nt * pintern_rest_lab - kdecay_physical * pintern_rest_lab
+    d/dt(pintern_kidney_lab) <- kint_nt * rp_kidney_lab - kdeg_nt * pintern_kidney_lab - kdecay_physical * pintern_kidney_lab
 
     # Unspecific uptake into the proximal tubular cells, equation S12.
-    d/dt(pintra_kidney_lab) <- f_reab * (pint_kidney_lab / vi_kidney - pintra_kidney_lab / vintra_kidney) - lambda_phy * pintra_kidney_lab
+    d/dt(pintra_kidney_lab) <- f_reab * (pint_kidney_lab / vi_kidney - pintra_kidney_lab / vintra_kidney) - kdecay_physical * pintra_kidney_lab
 
     # Arteries (S8), veins (S7) and the serum-protein-bound pool (S13).
-    d/dt(part_lab) <- fq_total * (pv_lungs_lab / vv_lungs - part_lab / vv_art) - lambda_phy * part_lab
+    d/dt(part_lab) <- fq_total * (pv_lungs_lab / vv_lungs - part_lab / vv_art) - kdecay_physical * part_lab
     d/dt(pven_lab) <- - kpr * pven_lab - fq_total * pven_lab / vv_ven +
       fq_tumor * pv_tumor_lab / vv_tumor + fq_muscle * pv_muscle_lab / vv_muscle +
       fq_redmarrow * pv_redmarrow_lab / vv_redmarrow + fq_reprod * pv_reprod_lab / vv_reprod +
@@ -1458,18 +1458,18 @@ Budiansah_2025_dotatate_pbpk <- function() {
       fq_kidney * pv_kidney_lab / vv_kidney + fq_skin * pv_skin_lab / vv_skin +
       fq_adipose * pv_adipose_lab / vv_adipose + fq_heart * pv_heart_lab / vv_heart +
       fq_bone * pv_bone_lab / vv_bone + (fq_liver + fq_spleen + fq_gi) * pv_liver_lab / vv_liver +
-      fq_brain * pv_brain_lab / vv_brain - lambda_phy * pven_lab
-    d/dt(pprp_lab) <- kpr * pven_lab - lambda_phy * pprp_lab
+      fq_brain * pv_brain_lab / vv_brain - kdecay_physical * pven_lab
+    d/dt(pprp_lab) <- kpr * pven_lab - kdecay_physical * pprp_lab
 
     # Bookkeeping states (not in the paper): cumulative urinary excretion and
     # cumulative loss by degradation, so that mass balance can be checked.
-    d/dt(urine_lab) <- f_exc * pint_kidney_lab / vi_kidney - lambda_phy * urine_lab
+    d/dt(urine_lab) <- f_exc * pint_kidney_lab / vi_kidney - kdecay_physical * urine_lab
     d/dt(cleared_lab) <-
       kdeg_tumor * pintern_tumor_lab + kdeg_nt * pintern_liver_lab +
       kdeg_nt * pintern_spleen_lab + kdeg_nt * pintern_gi_lab +
       kdeg_nt * pintern_muscle_lab + kdeg_nt * pintern_redmarrow_lab +
       kdeg_nt * pintern_reprod_lab + kdeg_nt * pintern_adrenals_lab +
-      kdeg_nt * pintern_rest_lab + kdeg_nt * pintern_kidney_lab - lambda_phy * cleared_lab
+      kdeg_nt * pintern_rest_lab + kdeg_nt * pintern_kidney_lab - kdecay_physical * cleared_lab
 
     # =====================================================================
     # 4. Observed regions. The paper fitted six time-activity data sets

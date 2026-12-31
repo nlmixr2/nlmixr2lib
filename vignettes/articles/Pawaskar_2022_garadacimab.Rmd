@@ -93,15 +93,15 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 |---|---|---|---|
 | `lfdepot` (SC F) | log(0.529) | log(0.529) fixed | Table 1 Step I / Table 2 |
 | `lka` (1/h) | log(0.0227) | log(0.0107) fixed | Table 1 Step I / Table 2 (allometric, exponent -0.25) |
-| `sigma_tight` | 0.98 fixed | 0.98 fixed | Table 1 (Fixed) / Table 2 |
-| `sigma_leaky` | 0.426 | 0.426 fixed | Table 1 Step I / Table 2 |
+| `reflection_vascular_tight` | 0.98 fixed | 0.98 fixed | Table 1 (Fixed) / Table 2 |
+| `reflection_vascular_leaky` | 0.426 | 0.426 fixed | Table 1 Step I / Table 2 |
 | `lcl` (mL/h/kg) | log(0.215) | log(0.137) fixed | Table 1 Step I / Table 2 (allometric, exponent 0.85) |
 | `rbase` (nmol/mL) | 0.3 fixed | 0.395 fixed | Table 1 Step II (ref 32) / Table 2 (ref 17) |
 | `kdeg` (1/h) | 0.0058 | 0.017 fixed | Table 1 Step II / Table 2 (refs 17, 18) |
 | `kint` (1/h) | 0.004 | 0.0031 fixed | Table 1 Step II / Table 2 |
 | `kon` (mL/nmol/h) | 140.4 fixed | 3600 fixed | control stream `KON` / Table 2 (Table S2 human FXII) |
 | `koff` (1/h) | 20.88 fixed | 205 fixed | control stream `KOFF` / Table 2 (Table S2 human FXII) |
-| `alpha_kal` | 1.59 | 1.59 fixed | Table 1 Step II (control stream `GAMMA`) / Table 2 |
+| `pow_kal_frac` | 1.59 | 1.59 fixed | Table 1 Step II (control stream `GAMMA`) / Table 2 |
 | `aptt_slope` | -0.259 | -0.259 fixed | Table 1 Step III (AAT) / Table 2 |
 | `aptt_int` (s) | 18.9 | 28 fixed | Table 1 Step III (AAI) / Table 2 (refs 19, 20) |
 | `visf` (mL/kg) | 210 | 223 | Table 1 / Table 2 physiological values |
@@ -109,7 +109,7 @@ Every `ini()` value carries an in-file comment naming its source. Summary:
 | `v_plasma` (mL/kg) | 44.9 | 37.1 | Table 1 / Table 2 |
 | `vlymph` (mL/kg) | 89.7 | 74.3 | Table 1 / Table 2 |
 | `q_lymph_total` (mL/h/kg) | 3.51 | 1.73 | Table 1 / Table 2 |
-| `sigma_l` | 0.2 | 0.2 | Methods Step I; control stream `SIGMAL` |
+| `reflection_lymph` | 0.2 | 0.2 | Methods Step I; control stream `SIGMAL` |
 | Tissue split 0.65/0.35 of ISF, 0.33/0.67 of lymph flow | -- | -- | Methods Step I; control stream `FrT`, `FrL`, `0.33*L`, `0.67*L` |
 | `d/dt(plasma)`, `d/dt(tight)`, `d/dt(leaky)`, `d/dt(lymph)` | -- | -- | Eqs 5-8; control stream `DADT(1)`-`DADT(4)` |
 | `d/dt(total_target)` | -- | -- | Eq 9; control stream `DADT(5)` |

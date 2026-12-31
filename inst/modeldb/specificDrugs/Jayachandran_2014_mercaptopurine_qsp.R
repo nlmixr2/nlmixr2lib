@@ -33,12 +33,10 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     "ECR50",
     "ELmax",
     "ERmax",
-    "rbase_mcv",
     "conv_wbc",
     "activity_tpmt",
     "gammal",
     "gammar",
-    "kdeg_erythrocytes",
     "kpl_max",
     "kpm",
     "kpr_max",
@@ -191,7 +189,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # Erythroid amounts and circulating erythrocytes in cells/kg; MCV in fL.
     # ---------------------------------------------------------------------
     kpr_max <- fixed(1.4)    ; label("Maximum erythroid-progenitor proliferation rate (1/day)")  # Table 3 kpr_max = 1.4
-    psi <- fixed(4.02e11)    ; label("Erythrocyte feedback parameter (cells/kg)")  # Table 3 psi = 4.02e11
+    ic50_feedback_erythrocytes <- fixed(4.02e11)    ; label("Erythrocyte feedback parameter (cells/kg)")  # Table 3 psi = 4.02e11
     gammar <- fixed(0.1)     ; label("Steepness parameter for erythrocyte feedback (unitless)")  # Table 3 gamma_r = 0.1
     ERmax <- fixed(0.0022)   ; label("Maximum 6-TGN effect on erythroid progenitors (1/day)")  # Table 3 ERmax = 0.0022
     ECR50 <- fixed(82.2)     ; label("6-TGN concentration for half-maximal erythroid effect (pmol/8e8 cells)")  # Table 3 ECR50 = 82.2 (pmol/8e8 RBCs)
@@ -220,7 +218,7 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     # leukocytes, Eqn. 8 for erythrocytes): proliferation is amplified when the
     # circulating count falls below the feedback set-point.
     kpl <- kpl_max * ic50_circ_wbc^gammal / (ic50_circ_wbc^gammal + circ_wbc^gammal)
-    kpr <- kpr_max * psi^gammar / (psi^gammar + erythrocytes^gammar)
+    kpr <- kpr_max * ic50_feedback_erythrocytes^gammar / (ic50_feedback_erythrocytes^gammar + erythrocytes^gammar)
 
     # Hill-type 6-TGN cytotoxicity on the proliferating pools (Eqn. 6 for
     # leukocytes, Eqn. 9 for erythrocytes); driven by intracellular 6-TGN.
@@ -266,11 +264,11 @@ Jayachandran_2014_mercaptopurine_qsp <- function() {
     mat_wbc2(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
     mat_wbc3(0) <- kdeath_leukocyte * (ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)) / (conv_wbc * ktl)
     circ_wbc(0) <- ic50_circ_wbc * ((kpl_max / ktl) - 1)^(1 / gammal)
-    prol_rbc(0) <- kdeg_erythrocytes * (psi * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    mat_rbc1(0) <- kdeg_erythrocytes * (psi * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    mat_rbc2(0) <- kdeg_erythrocytes * (psi * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    mat_rbc3(0) <- kdeg_erythrocytes * (psi * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
-    erythrocytes(0) <- psi * ((kpr_max / ktr) - 1)^(1 / gammar)
+    prol_rbc(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
+    mat_rbc1(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
+    mat_rbc2(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
+    mat_rbc3(0) <- kdeg_erythrocytes * (ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / gammar)) / ktr
+    erythrocytes(0) <- ic50_feedback_erythrocytes * ((kpr_max / ktr) - 1)^(1 / gammar)
     mcv(0) <- rbase_mcv
 
     # Reported model outputs (Jayachandran 2014). The deterministic average-

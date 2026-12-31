@@ -12,8 +12,6 @@ Otto_2023_copeptin <- function() {
   units <- list(time = "h", dosing = "none", concentration = "pmol/L")
 
   # The exponential osmolality slope is this paper's own driver coefficient.
-  paper_specific_parameters <- c("lbeta_osmolality")
-
   compartmentData <- list(
     central = list(
       analyte = "copeptin",
@@ -83,11 +81,11 @@ Otto_2023_copeptin <- function() {
   ini({
     lthalf <- fixed(log(0.1)); label("Copeptin turnover half-life (h)") # Table 1 CM3 't1/2 = 0.1 FIX'; Appendix S1 THETA(1) (0.1) FIX
     lkin <- log(783); label("Copeptin secretion rate at reference osmolality (pmol/h)") # Table 1 CM3 'kin = 783 [12]'; Appendix S1 THETA(2)
-    lbeta_osmolality <- log(0.0461); label("Exponential slope of osmolality on copeptin secretion ((mosm/kg)^-1)") # Table 1 CM3 'beta = 0.0461 [16]'; Appendix S1 THETA(3)
+    lslope_osmolality <- log(0.0461); label("Exponential slope of osmolality on copeptin secretion ((mosm/kg)^-1)") # Table 1 CM3 'beta = 0.0461 [16]'; Appendix S1 THETA(3)
     losmolality_ref <- log(285); label("Individual reference plasma osmolality (mosm/kg)") # Table 1 CM3 'Osmref = 285 [1]'; Appendix S1 THETA(4)
 
     etalkin ~ 0.304 # Appendix S1 $OMEGA 2 = 0.304 (Table 1 CM3 IIV 60% CV)
-    etalbeta_osmolality ~ 0.446 # Appendix S1 $OMEGA 3 = 0.446 (Table 1 CM3 IIV 75% CV)
+    etalslope_osmolality ~ 0.446 # Appendix S1 $OMEGA 3 = 0.446 (Table 1 CM3 IIV 75% CV)
     etalosmolality_ref ~ 0.00095 # Appendix S1 $OMEGA 4 = 0.00095 (Table 1 CM3 IIV 3% CV)
 
     propSd <- 0.38; label("Proportional residual error (fraction)") # Table 1 CM3 'Residual error 38% CV' (square root of the residual variance)
@@ -122,13 +120,13 @@ Otto_2023_copeptin <- function() {
 
     kout <- log(2) / exp(lthalf)
     kin <- exp(lkin + etalkin)
-    beta_osmolality <- exp(lbeta_osmolality + etalbeta_osmolality)
+    slope_osmolality <- exp(lslope_osmolality + etalslope_osmolality)
     osmolality_ref <- exp(losmolality_ref + etalosmolality_ref)
     # Extracellular fluid volume (L), Eq. 6.
     vc <- 0.0215 * WT^0.647 * HT^0.724
 
     # CM3: the osmolality slope is zero once the fluid deficit is corrected.
-    beta_active <- beta_osmolality * (fluid_deficit > 0)
+    beta_active <- slope_osmolality * (fluid_deficit > 0)
     kin_t <- kin * exp(beta_active * (OSMOLALITY - osmolality_ref))
 
     central(0) <- kin_t / kout

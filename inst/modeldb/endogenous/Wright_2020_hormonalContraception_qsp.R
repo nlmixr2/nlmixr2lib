@@ -54,45 +54,31 @@ Wright_2020_hormonalContraception_qsp <- function() {
   paper_specific_parameters <- c(
     "v0_lh",
     "v1_lh",
-    "km_lh",
     "ki_lh_p",
     "k_lh",
     "c_lh_papp",
     "c_lh_e",
     "a_lh",
-    "v_fsh",
-    "tlag_inha",
     "ki_fsh_inha",
     "k_fsh",
     "c_fsh_p",
     "c_fsh_e",
     "a_fsh",
-    "v_blood",
     "b_rcf",
     "ki_rcf_p",
-    "xi",
-    "kgrow_rcf_fsh",
+    "pow_inhibition_papp",
     "k_rcf_grf",
     "k_grf_domf",
     "k_domf_sc1",
     "k_lut1_lut2",
     "k_lut2_lut3",
     "k_lut3_lut4",
-    "kdeg_lut4",
     "pow_lh_rcf_grf",
     "pow_lh_domf",
     "e1",
     "e2",
     "e3",
     "prog_base",
-    "slope_lut3_progesterone",
-    "slope_lut4_progesterone",
-    "km_papp",
-    "hill_papp",
-    "rbase_inha",
-    "slope_domf_inha",
-    "slope_lut2_inha",
-    "slope_lut3_inha",
     "pdose",
     "edose"
   )
@@ -191,7 +177,7 @@ Wright_2020_hormonalContraception_qsp <- function() {
     # --- Ovarian model (Eqs 5-13).
     b_rcf <- fixed(0.34) ; label("FSH-driven recruited-follicle growth, basal term (ug*L/(IU*day))") # Table 1 b_rcf = 0.34 (estimated)
     ki_rcf_p <- fixed(1) ; label("Papp inhibition constant on recruited-follicle growth (mL/ng)") # Table 1 KiRcF,P = 1 mL/ng (new)
-    xi <- fixed(2.2) ; label("Hill exponent of Papp inhibition in Eq 5 (unitless)") # Table 1 xi = 2.2 (new, estimated)
+    pow_inhibition_papp <- fixed(2.2) ; label("Hill exponent of Papp inhibition in Eq 5 (unitless)") # Table 1 xi = 2.2 (new, estimated)
     kgrow_rcf_fsh <- fixed(0.25) ; label("FSH-driven recruited-follicle growth, autocatalytic term (L/(IU*day))") # Table 1 c1 = 0.25 (estimated)
     k_rcf_grf <- fixed(0.07) ; label("LH-driven RcF->GrF transition rate ((L/IU)^0.79/day)") # Table 1 c2 = 0.07
     k_grf_domf <- fixed(0.027) ; label("LH-driven GrF->DomF transition rate (L/(IU*day))") # Table 1 c3 = 0.027
@@ -276,7 +262,7 @@ Wright_2020_hormonalContraception_qsp <- function() {
     # the stages under LH control.
     # ===================================================================
     d/dt(rcf) <-
-      (b_rcf + kgrow_rcf_fsh * rcf) * fsh / (1 + papp / ki_rcf_p)^xi -
+      (b_rcf + kgrow_rcf_fsh * rcf) * fsh / (1 + papp / ki_rcf_p)^pow_inhibition_papp -
       k_rcf_grf * lh_pos^pow_lh_rcf_grf * rcf
     d/dt(grf) <- k_rcf_grf * lh_pos^pow_lh_rcf_grf * rcf - k_grf_domf * lh * grf
     d/dt(domf) <- k_grf_domf * lh * grf - k_domf_sc1 * lh_pos^pow_lh_domf * domf

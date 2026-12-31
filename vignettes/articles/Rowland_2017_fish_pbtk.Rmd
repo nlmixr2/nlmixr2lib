@@ -136,7 +136,7 @@ trace_1c <- tibble::tribble(
   ~Parameter, ~Symbol, ~Value, ~Unit, ~Source,
   "q_gill", "Fgill", "14.8789577", "uL/s", "Additional file 1, Sec. 3.3 Table p. 16",
   "m_body", "mt", "1071.7", "mg", "Additional file 1, Sec. 3.3 Table p. 16",
-  "rho_body", "rho", "1", "mg/uL", "Additional file 1, Sec. 3.1 p. 10",
+  "density_body", "rho", "1", "mg/uL", "Additional file 1, Sec. 3.1 p. 10",
   "l_body", "LCt", "0.050847", "fraction", "Additional file 1, Sec. 3.3 Table p. 16",
   "w_body", "WCt", "0.628169", "fraction", "Additional file 1, Sec. 3.3 Table p. 16",
   "log_kow", "log10(Kow)", "3.81", "unitless", "Additional file 1, Sec. 3.1 p. 12 (diazinon)",

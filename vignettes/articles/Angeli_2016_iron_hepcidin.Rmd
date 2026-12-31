@@ -61,7 +61,7 @@ the full provenance for review.
 | `ksyn_hep` typical (ksynH)   | 2.48 nmol/(L*d) | Table III, Model with covariates |
 | `kout_hep` typical (koutH)   | 0.82 / d        | Table III, Model with covariates |
 | `krel_hep` typical (krelH)   | 0.28 nmol/(L*d) | Table III, Model with covariates |
-| `alpha` typical              | 0.03 (unitless) | Table III, Model with covariates |
+| `slope_iron_hepcidin` typical              | 0.03 (unitless) | Table III, Model with covariates |
 | `drel` typical               | 5.74 d          | Table III, Model with covariates |
 | `tbeg` (rebound start)       | day 2 (fixed)   | Methods p. 494 (grid search across days 1-5) |
 | `dloss` (menses length)      | per-subject     | Methods p. 494 (fixed to observed values) |
@@ -79,7 +79,7 @@ the full provenance for review.
 | IIV `etalksyn_hep` (24% CV)  | 0.0560 var      | Table III variability column |
 | IIV `etalkout_hep` (57% CV)  | 0.2813 var      | Table III variability column |
 | IIV `etalkrel_hep` (103% CV) | 0.7231 var      | Table III variability column |
-| IIV `etalalpha`    (87% CV)  | 0.5636 var      | Table III variability column |
+| IIV `etalslope_iron_hepcidin`    (87% CV)  | 0.5636 var      | Table III variability column |
 | `propSd_Iron` (b_Iron)       | 0.29 (fraction) | Table III; final model proportional-only iron error (Table IV model 32, Methods p. 497) |
 | `addSd_Hep`   (a_Hep)        | 0.17 nmol/L     | Table III; kept for numerical stability (Methods p. 498) |
 | `propSd_Hep`  (b_Hep)        | 0.47 (fraction) | Table III |
@@ -90,7 +90,7 @@ Iron compartment carries concentration (umol/L). The synthesis-rate constant
 `ksyn_iron` is in (umol/L)/d and the elimination-rate constant `kout_iron`
 is in 1/d, so each ODE term `ksyn_iron` and `kout_iron * iron` has units
 (umol/L)/d, matching `d/dt(iron)`. Hepcidin compartment likewise carries
-nmol/L; `ksyn_hep` is in (nmol/L)/d, `kout_hep` is in 1/d, `alpha` is
+nmol/L; `ksyn_hep` is in (nmol/L)/d, `kout_hep` is in 1/d, `slope_iron_hepcidin` is
 unitless (its argument `iron - Ir0` is umol/L but it sits inside a
 dimensionless `(1 + alpha*(iron - Ir0))` multiplier per the paper's
 parameterization). All ODE terms have matching units.
@@ -394,11 +394,11 @@ sim_vpc |>
     parameter. The package favours the population-median centering for
     interpretability at the cost of a slight quantitative deviation at
     covariate extremes.
-* **`alpha` IIV bound**. The paper reports `alpha = 0.03` with 87% CV IIV.
-  Because `alpha` enters the hepcidin synthesis as `(1 + alpha * (iron -
+* **`slope_iron_hepcidin` IIV bound**. The paper reports `alpha = 0.03` with 87% CV IIV.
+  Because `slope_iron_hepcidin` enters the hepcidin synthesis as `(1 + alpha * (iron -
   Ir0))`, extreme negative individual `alpha` values combined with a large
   iron excursion can drive the multiplier below zero in stochastic
-  simulations. In the packaged model we encode `alpha = exp(lalpha + eta)`
+  simulations. In the packaged model we encode `alpha = exp(lslope_iron_hepcidin + eta)`
   to enforce positivity; this matches the paper's prose that alpha is a
   small positive coupling factor.
 * **Residual error**. Iron uses proportional error only; the additive part

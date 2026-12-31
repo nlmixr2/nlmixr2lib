@@ -18,13 +18,7 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     "damaged_col1",
     "dead"
   )
-  paper_specific_parameters <- c(
-    "alpha_col",
-    "alpha_tob",
-    "betadiff_col",
-    "betadiff_tob",
-    "bl_viable"
-  )
+  paper_specific_parameters <- c("betadiff_col", "betadiff_tob")
 
   compartmentData <- list(
     viable = list(
@@ -127,7 +121,7 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     bl_viable <- 0.89
     label("Initial relative biovolume of the viable biofilm state (fraction)") # Section 2.2 colistin initial condition; Figure 8B model plateaus at 0.89 (0.81 cannot reach it)
 
-    alpha_tob <- 0.0002
+    kkill_tob <- 0.0002
     label("Tobramycin rate constant for drug effect on biofilm, alpha, units (ug/mL)^-gamma/h with gamma = 3.533 ((mL/ug)^3.533/h)") # Table 1, row 'alpha', TOB column
     betadiff_tob <- 0.2088
     label("Tobramycin normalised drug diffusivity, beta = pi^2 * D / H^2 (1/h)") # Table 1, row 'beta', TOB column
@@ -136,7 +130,7 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     ktr_tob <- 0.5424
     label("Tobramycin transit rate through the damage cascade, k_tt (1/h)") # Table 1, row 'k_t', TOB column
 
-    alpha_col <- 0.0082
+    kkill_col <- 0.0082
     label("Colistin rate constant for drug effect on biofilm, alpha, units (ug/mL)^-gamma/h with gamma = 4.4313 ((mL/ug)^4.4313/h)") # Table 1, row 'alpha', CST column
     betadiff_col <- 0.3986
     label("Colistin normalised drug diffusivity, beta = pi^2 * D / H^2 (1/h)") # Table 1, row 'beta', CST column
@@ -262,8 +256,8 @@ Roychowdhury_2023_tobramycin_colistin <- function() {
     }
 
     # Entry rates into each damage cascade, ks(alpha, beta) * C0^gamma (Eqs. 2 and 8)
-    kill_tob <- alpha_tob * flux_tob * CONC_TOBRAMYCIN_MGL^hill_tob
-    kill_col <- alpha_col * flux_col * CONC_COLISTIN_MGL^hill_col
+    kill_tob <- kkill_tob * flux_tob * CONC_TOBRAMYCIN_MGL^hill_tob
+    kill_col <- kkill_col * flux_col * CONC_COLISTIN_MGL^hill_col
 
     viable(0) <- bl_viable
 

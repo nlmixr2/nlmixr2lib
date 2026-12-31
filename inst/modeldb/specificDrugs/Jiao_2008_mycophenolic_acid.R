@@ -16,7 +16,7 @@ Jiao_2008_mycophenolic_acid <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
-  paper_specific_parameters <- c("lehcp", "lk51", "ltet1", "ltet2", "ldur_gb")
+  paper_specific_parameters <- c("lehcp", "lk51", "ltet1", "ltet2", "ldur_gb", "sf_eta_q_cl_mpag")
 
   compartmentData <- list(
     depot = list(
@@ -217,7 +217,7 @@ Jiao_2008_mycophenolic_acid <- function() {
     # eta(CL_MPAG/F) = q * eta(Q/F). Encoded as a paper-named parameter;
     # not in the canonical PK-parameter register (analogous precedent:
     # Ide 2009 'ltg').
-    psi_q_cl_mpag <- 1.33;   label("Cross-parameter eta scalar: eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F); paper q (unitless)")  # Table 3 Final Model q = 1.33 (RSE 27.2%)
+    sf_eta_q_cl_mpag <- 1.33;   label("Cross-parameter eta scalar: eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F); paper q (unitless)")  # Table 3 Final Model q = 1.33 (RSE 27.2%)
 
     # ---- Inter-individual variability (exponential IIV) ----
     # Paper Methods Eq 1 (Pi = P' * exp(eta_i)) with paper-reported CV%.
@@ -251,7 +251,7 @@ Jiao_2008_mycophenolic_acid <- function() {
     vc_mpag  <- exp(lvc_mpag  + etalvc_mpag)
     # IIV on CL_MPAG/F is linked to etalq via the paper's 'q' scalar
     # (Table 3): eta(CL_MPAG/F) = psi_q_cl_mpag * eta(Q/F).
-    cl_mpag  <- exp(lcl_mpag  + psi_q_cl_mpag * etalq)
+    cl_mpag  <- exp(lcl_mpag  + sf_eta_q_cl_mpag * etalq)
     ehcp     <- exp(lehcp     + etalehcp)
     k51      <- exp(lk51)
     et1      <- exp(ltet1)

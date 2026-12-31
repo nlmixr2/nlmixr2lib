@@ -65,7 +65,6 @@ Tayi_2010_retrovirus_qsp <- function() {
     "g_force",
     "ldiam_v",
     "ldiff_v",
-    "lkdeg_intracellular_vector",
     "t_exp",
     "use_ctmax",
     "visc_m",
@@ -275,7 +274,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     label("Cell-surface irreversible vector binding rate constant, Kb (cm^3/(cell*h))") # Table I p. 206 & Results p. 201 (Fig. 2, Xavg = 1.19e6 cells/cm^3)
     lkdeg_intracellular_vector <- log(0.0012)
     label("Intracellular retroviral vector degradation rate constant, kdi (1/h)") # Table I p. 206 & Results p. 202 (Fig. 3, t1/2 ~= 600 h)
-    ltau_traff <- log(11.2)
+    ltlag_traff <- log(11.2)
     label("Cytoplasmic trafficking time for uncoating, reverse transcription and nuclear transport, tau (h)") # Table I p. 206 & Results p. 202 (Fig. 4)
 
     # ==================================================================
@@ -328,7 +327,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     kdeg_medium_vector <- exp(lkdeg_medium_vector)
     k_binding_vector <- exp(lk_binding_vector)
     kdeg_intracellular_vector <- exp(lkdeg_intracellular_vector)
-    tau_traff <- exp(ltau_traff)
+    tlag_traff <- exp(ltlag_traff)
     k_nuclear_import <- exp(lk_nuclear_import)
     kgrow <- exp(lkgrow)
     diam_v <- exp(ldiam_v)
@@ -368,7 +367,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     # medium at t = t_exp (Methods p. 200). Solving the half-cell Patankar
     # flux balance at z = 0 against Eq. 3 gives the wall concentration Vm(t, 0).
     mtime(t_exp_ev) <- t_exp
-    mtime(tau_ev) <- tau_traff
+    mtime(tau_ev) <- tlag_traff
     exposed <- ifelse(t <= t_exp, 1, 0)
     vm_wall <- exposed * (a_bot_in * medium_slab1) / (a_bot_out + k_binding_vector * c_t_bc)
     j_bot <- k_binding_vector * c_t_bc * vm_wall
@@ -434,7 +433,7 @@ Tayi_2010_retrovirus_qsp <- function() {
     # Nuclear import gated by cytoplasmic trafficking time tau (11.2 h).
     # See vignette Assumptions and deviations for comparison against the
     # literal DDE notation Vc^(t-tau) / Cc^(t-tau) in Eqs. 5, 6, 9, 13, 14.
-    k_nuclear_import_eff <- ifelse(t >= tau_traff, k_nuclear_import, 0)
+    k_nuclear_import_eff <- ifelse(t >= tlag_traff, k_nuclear_import, 0)
 
     # Target-cell population balances (Eqs. 4, 6, 14, pp. 197-199).
     d/dt(cells_uninfected) <- -k_binding_vector * cells_uninfected * vm_wall +

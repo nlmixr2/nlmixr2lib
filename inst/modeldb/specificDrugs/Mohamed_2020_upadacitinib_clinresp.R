@@ -24,7 +24,13 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
   # Markov state-occupancy probabilities (s_<state> namespace), not drug
   # compartments.
   paper_specific_compartments <- c("s_noresp", "s_resp", "s_dropout")
-  paper_specific_parameters <- c("llambda01", "llambda0d", "llambda10", "llambda1d", "lscale_lambda")
+  paper_specific_parameters <- c(
+    "lk_noresp_resp",
+    "lk_noresp_dropout",
+    "lk_resp_noresp",
+    "lk_resp_dropout",
+    "lscale_lambda"
+  )
 
   units <- list(
     time = "h",
@@ -143,13 +149,13 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     # ---- Markov transition rates (Table S5, clinical response, 1/h) ----------
     # Placebo K01 and K10 were fixed from the placebo-only fit (Supplement
     # Methods). Named lambda<from><to> because k12 is the PK micro-constant.
-    llambda01 <- fixed(log(0.000123))
+    lk_noresp_resp <- fixed(log(0.000123))
     label("Placebo rate no response -> response (1/h)") # Table S5 'K01 [1/hour]' clinical response = 0.000123 fix
-    llambda10 <- fixed(log(0.000158))
+    lk_resp_noresp <- fixed(log(0.000158))
     label("Placebo rate response -> no response (1/h)") # Table S5 'K10 [1/hour]' clinical response = 0.000158 fix
-    llambda0d <- log(0.0000912)
+    lk_noresp_dropout <- log(0.0000912)
     label("Rate no response -> dropout (1/h)") # Table S5 'K0D [1/hour]' clinical response = 0.0000912
-    llambda1d <- log(0.0000380)
+    lk_resp_dropout <- log(0.0000380)
     label("Rate response -> dropout (1/h)") # Table S5 'K1D [1/hour]' clinical response = 0.0000380
     lscale_lambda <- log(1.98)
     label("Multiplicative factor on both K01 and K10 at all times (unitless)") # Table S5 'Multiplicative factor for K01 and K10 for all times' = 1.98 (footnote f)
@@ -161,7 +167,7 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     label("Upadacitinib plasma concentration giving half of Emax (ng/mL)") # Table S5 'EC50 (ng/mL)' clinical response = 15.6
     lhill <- fixed(log(1))
     label("Hill coefficient of the concentration-effect relationship (unitless)") # Table S7 example control stream (clinical remission) 'HILL=THETA(9)' with THETA(9) = 1 FIX; same template assumed
-    cov_early_lambda01 <- 3.60
+    cov_early_k_noresp_resp <- 3.60
     label("Fractional increase of K01 during the first two weeks (unitless)") # Table S5 'Increase parameter for K01 in first 2 weeks' = 3.60; footnote c: K01 x (1 + theta1) for t <= 2 weeks
 
     # ---- PK interindividual variability (Table S3, CD values, fixed) -----------
@@ -230,16 +236,16 @@ Mohamed_2020_upadacitinib_clinresp <- function() {
     early <- 0
     if (t <= 336) early <- 1
     scale_lambda <- exp(lscale_lambda)
-    lambda01 <- exp(llambda01) * eff * (1 + cov_early_lambda01 * early) * scale_lambda
-    lambda10 <- exp(llambda10) * scale_lambda
-    lambda0d <- exp(llambda0d)
-    lambda1d <- exp(llambda1d)
+    k_noresp_resp <- exp(lk_noresp_resp) * eff * (1 + cov_early_k_noresp_resp * early) * scale_lambda
+    k_resp_noresp <- exp(lk_resp_noresp) * scale_lambda
+    k_noresp_dropout <- exp(lk_noresp_dropout)
+    k_resp_dropout <- exp(lk_resp_dropout)
 
     # ---- State-occupancy probabilities (Figure S3) -------------------------------
     # Everyone starts as a non-responder; dropout is absorbing.
-    d/dt(s_noresp) <- -(lambda01 + lambda0d) * s_noresp + lambda10 * s_resp
-    d/dt(s_resp) <- lambda01 * s_noresp - (lambda10 + lambda1d) * s_resp
-    d/dt(s_dropout) <- lambda0d * s_noresp + lambda1d * s_resp
+    d/dt(s_noresp) <- -(k_noresp_resp + k_noresp_dropout) * s_noresp + k_resp_noresp * s_resp
+    d/dt(s_resp) <- k_noresp_resp * s_noresp - (k_resp_noresp + k_resp_dropout) * s_resp
+    d/dt(s_dropout) <- k_noresp_dropout * s_noresp + k_resp_dropout * s_resp
     s_noresp(0) <- 1
 
     # Responders who have not dropped out: the nonresponder-imputation (NRI)

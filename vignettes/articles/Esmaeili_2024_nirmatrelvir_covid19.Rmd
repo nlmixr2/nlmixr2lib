@@ -82,7 +82,7 @@ readModelDb("Esmaeili_2024_nirmatrelvir_covid19_platcov")()$population$disease_s
 Values in the NBA-fit model are the full-precision estimates of the authors'
 deposited Monolix outputs (`populationParameters.txt`,
 `NIRpopulationParameters(2).txt`); each agrees with the rounded value printed in
-Tables S1 and S2. The paper estimates `beta`, `pi`, `k_refractory_target` and `k_target_refractory` on the
+Tables S1 and S2. The paper estimates `kinfect`, `pi`, `k_refractory_target` and `k_target_refractory` on the
 log10 scale with normal random effects; the packaged models carry them on the
 natural-log scale, which is the same distribution (`ln x = log(10) * log10 x`,
 random-effect SDs multiplied by `log(10)`).

@@ -220,6 +220,62 @@ former_names:
   now: lkkill_vei
   models: 1
   step: lgamma
+- name: alpha_col
+  now: kkill_col
+  models: 1
+  step: greek-letters
+- name: alpha_tob
+  now: kkill_tob
+  models: 1
+  step: greek-letters
+- name: delta_c
+  now: kkill_infected_cd8
+  models: 1
+  step: greek-letters
+- name: kappa_e
+  now: kkill_cd8_effector
+  models: 1
+  step: greek-letters
+- name: kappa_n
+  now: kkill_nk
+  models: 1
+  step: greek-letters
+- name: lalpha_immune
+  now: lkkill_immune
+  models: 2
+  step: greek-letters
+- name: lalpha_immune
+  now: lkkill_infected
+  models: 1
+  step: greek-letters
+- name: lalpha_kill
+  now: lkkill_trimer
+  models: 1
+  step: greek-letters
+- name: lbeta_c
+  now: lkkill_irinotecan
+  models: 1
+  step: greek-letters
+- name: leps_n
+  now: lkkill_neutrophil
+  models: 1
+  step: greek-letters
+- name: lphi_agege65
+  now: lkkill_immune_agege65
+  models: 1
+  step: greek-letters
+- name: lphi_agelt65
+  now: lkkill_immune_agelt65
+  models: 1
+  step: greek-letters
+- name: ltheta_cd8
+  now: lkkill_cd8
+  models: 1
+  step: greek-letters
+- name: rho_kill
+  now: kkill_max_meropenem
+  models: 2
+  step: greek-letters
 gloss: canonical log-transformed maximal drug-induced kill rate of a tumour or cell
   state
 section: Paper-named mechanistic parameters

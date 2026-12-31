@@ -100,14 +100,14 @@ Cha_2025_phage_invitro_qsp <- function() {
     "log10kinfw_mpa",
     "log10kinfw_ppa",
     "log10kinfw_ppb",
-    "phi_mmm",
-    "phi_mmw",
-    "phi_mwm",
-    "phi_mww",
-    "phi_wmm",
-    "phi_wmw",
-    "phi_wwm",
-    "phi_www"
+    "coef_genotype_mmm",
+    "coef_genotype_mmw",
+    "coef_genotype_mwm",
+    "coef_genotype_mww",
+    "coef_genotype_wmm",
+    "coef_genotype_wmw",
+    "coef_genotype_wwm",
+    "coef_genotype_www"
   )
 
   # Phages are given as dosing events into their titre compartments; the
@@ -261,21 +261,21 @@ Cha_2025_phage_invitro_qsp <- function() {
     # Genotype fraction fr_ijk = exp(phi_ijk) / sum_ijk exp(phi_ijk); the
     # all-sensitive reference phi_WWW is fixed to 0. Digits i,j,k = MP-A,
     # PP-A, PP-B resistance. Normal IIV.
-    phi_www <- fixed(0)
+    coef_genotype_www <- fixed(0)
     label("Logit coefficient, all-sensitive genotype, reference (unitless)") # Table 1 phi_WWW = 0 fixed
-    phi_wwm <- -4.89892747057375
+    coef_genotype_wwm <- -4.89892747057375
     label("Logit coefficient, PP-B-resistant genotype (unitless)") # Table 1 phi_WWM = -4.9
-    phi_wmw <- -7.81216273988249
+    coef_genotype_wmw <- -7.81216273988249
     label("Logit coefficient, PP-A-resistant genotype (unitless)") # Table 1 phi_WMW = -7.81
-    phi_wmm <- -7.98297677819687
+    coef_genotype_wmm <- -7.98297677819687
     label("Logit coefficient, PP-A+PP-B-resistant genotype (unitless)") # Table 1 phi_WMM = -7.98
-    phi_mww <- -6.83093459478167
+    coef_genotype_mww <- -6.83093459478167
     label("Logit coefficient, MP-A-resistant genotype (unitless)") # Table 1 phi_MWW = -6.83
-    phi_mwm <- -7.30874765879888
+    coef_genotype_mwm <- -7.30874765879888
     label("Logit coefficient, MP-A+PP-B-resistant genotype (unitless)") # Table 1 phi_MWM = -7.31
-    phi_mmw <- -17.1200513745545
+    coef_genotype_mmw <- -17.1200513745545
     label("Logit coefficient, MP-A+PP-A-resistant genotype (unitless)") # Table 1 phi_MMW = -17.1
-    phi_mmm <- -16.3142555665037
+    coef_genotype_mmm <- -16.3142555665037
     label("Logit coefficient, all-resistant genotype (unitless)") # Table 1 phi_MMM = -16.3
 
     # ---- Inter-plate variability (Table S1 omega; SD on the (log-)scale) -
@@ -298,13 +298,13 @@ Cha_2025_phage_invitro_qsp <- function() {
     etalburst_mpa ~ 0.491085606495588^2 # Table S1 omega burst MP-A = 0.491
     etalburst_ppa ~ 0.343768007486003^2 # Table S1 omega burst PP-A = 0.344
     etalburst_ppb ~ 0.903228389100154^2 # Table S1 omega burst PP-B = 0.903
-    etaphi_wwm ~ 2.36782484273057^2 # Table S1 omega phi_WWM = 2.37
-    etaphi_wmw ~ 1.9164508343591^2 # Table S1 omega phi_WMW = 1.92
-    etaphi_wmm ~ 2.56667692382815^2 # Table S1 omega phi_WMM = 2.57
-    etaphi_mww ~ 1.09664064560346^2 # Table S1 omega phi_MWW = 1.10
-    etaphi_mwm ~ 3.3098299801767^2 # Table S1 omega phi_MWM = 3.31
-    etaphi_mmw ~ 5.59233261124431^2 # Table S1 omega phi_MMW = 5.59
-    etaphi_mmm ~ 5.92650191436581^2 # Table S1 omega phi_MMM = 5.93
+    etacoef_genotype_wwm ~ 2.36782484273057^2 # Table S1 omega phi_WWM = 2.37
+    etacoef_genotype_wmw ~ 1.9164508343591^2 # Table S1 omega phi_WMW = 1.92
+    etacoef_genotype_wmm ~ 2.56667692382815^2 # Table S1 omega phi_WMM = 2.57
+    etacoef_genotype_mww ~ 1.09664064560346^2 # Table S1 omega phi_MWW = 1.10
+    etacoef_genotype_mwm ~ 3.3098299801767^2 # Table S1 omega phi_MWM = 3.31
+    etacoef_genotype_mmw ~ 5.59233261124431^2 # Table S1 omega phi_MMW = 5.59
+    etacoef_genotype_mmm ~ 5.92650191436581^2 # Table S1 omega phi_MMM = 5.93
 
     # ---- Residual error (additive on OD600; Table S1) --------------------
     addSd <- 0.0262911217564601
@@ -330,14 +330,14 @@ Cha_2025_phage_invitro_qsp <- function() {
     burst_PPB <- exp(lburst_ppb + etalburst_ppb)
 
     # Genotype fractions from the logit coefficients.
-    e000 <- exp(phi_www)
-    e001 <- exp(phi_wwm + etaphi_wwm)
-    e010 <- exp(phi_wmw + etaphi_wmw)
-    e011 <- exp(phi_wmm + etaphi_wmm)
-    e100 <- exp(phi_mww + etaphi_mww)
-    e101 <- exp(phi_mwm + etaphi_mwm)
-    e110 <- exp(phi_mmw + etaphi_mmw)
-    e111 <- exp(phi_mmm + etaphi_mmm)
+    e000 <- exp(coef_genotype_www)
+    e001 <- exp(coef_genotype_wwm + etacoef_genotype_wwm)
+    e010 <- exp(coef_genotype_wmw + etacoef_genotype_wmw)
+    e011 <- exp(coef_genotype_wmm + etacoef_genotype_wmm)
+    e100 <- exp(coef_genotype_mww + etacoef_genotype_mww)
+    e101 <- exp(coef_genotype_mwm + etacoef_genotype_mwm)
+    e110 <- exp(coef_genotype_mmw + etacoef_genotype_mmw)
+    e111 <- exp(coef_genotype_mmm + etacoef_genotype_mmm)
     totfr <- e000 + e001 + e010 + e011 + e100 + e101 + e110 + e111
     fr000 <- e000 / totfr
     fr001 <- e001 / totfr

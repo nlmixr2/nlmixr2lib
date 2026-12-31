@@ -45,8 +45,8 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
     "f_res0",
     "lcap",
     "ld0",
-    "lnu_comb",
-    "lnu_nilo",
+    "lk_sens_res_comb",
+    "lk_sens_res_nilo",
     "r_r1",
 
     "r_r2",
@@ -126,13 +126,13 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
 
     # Sensitive-to-resistant transformation rate nu (Table 2; zero in control
     # and radiation-only arms).
-    lnu_nilo <- log(0.0409); label("Sensitive-to-resistant transformation rate under nilotinib alone nu (1/day)") # Table 2 row 'nilo-only': nu = 0.0409
-    lnu_comb <- log(0.1768); label("Sensitive-to-resistant transformation rate under nilotinib plus radiation nu (1/day)") # Table 2 rows 'nilo+ 2Gy' and 'nilo+ 4Gy': nu = 0.1768
+    lk_sens_res_nilo <- log(0.0409); label("Sensitive-to-resistant transformation rate under nilotinib alone nu (1/day)") # Table 2 row 'nilo-only': nu = 0.0409
+    lk_sens_res_comb <- log(0.1768); label("Sensitive-to-resistant transformation rate under nilotinib plus radiation nu (1/day)") # Table 2 rows 'nilo+ 2Gy' and 'nilo+ 4Gy': nu = 0.1768
 
     # Linear-quadratic radiosensitivity parameters (Eq. 3, Supplement Eq. 3,
     # Fig. 5 caption).
-    lalpha <- log(0.6647); label("Linear-quadratic radiosensitivity linear coefficient alpha (1/Gy)") # Fig 5 caption: alpha = 0.6647 (Delta alpha = +/-0.10)
-    lbeta <- log(0.079); label("Linear-quadratic radiosensitivity quadratic coefficient beta (1/Gy^2)") # Fig 5 caption: beta = 0.079 (Delta beta = +/-0.012)
+    lradiosensitivity_linear <- log(0.6647); label("Linear-quadratic radiosensitivity linear coefficient alpha (1/Gy)") # Fig 5 caption: alpha = 0.6647 (Delta alpha = +/-0.10)
+    lradiosensitivity_quadratic <- log(0.079); label("Linear-quadratic radiosensitivity quadratic coefficient beta (1/Gy^2)") # Fig 5 caption: beta = 0.079 (Delta beta = +/-0.012)
 
     # Initial conditions (Results text and Supplement Section 0.2).
     f_res0 <- fixed(0.001); label("Initial resistant-cell fraction of total population (fraction)") # Results 'Fitting the model to experimental data': 0.1% of total population
@@ -144,10 +144,10 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
     kgrow <- exp(lkgrow)
     d0 <- exp(ld0)
     cap <- exp(lcap)
-    nu_nilo <- exp(lnu_nilo)
-    nu_comb <- exp(lnu_comb)
-    alpha <- exp(lalpha)
-    beta <- exp(lbeta)
+    k_sens_res_nilo <- exp(lk_sens_res_nilo)
+    k_sens_res_comb <- exp(lk_sens_res_comb)
+    radiosensitivity_linear <- exp(lradiosensitivity_linear)
+    radiosensitivity_quadratic <- exp(lradiosensitivity_quadratic)
 
     # 2. Fast radiation-pulse delivery device (Supplement Eq. 3 and Eqs. 6-7).
     # Each radiation dose (Gy) is dosed into rad_depot and transferred at fast
@@ -169,16 +169,16 @@ Kaveh_2017_nilotinib_invitro_qsp <- function() {
     nu <- 0
     if (nilo_conc > 0) {
       if (rad_dose_cum + rad_depot > 1e-6) {
-        nu <- nu_comb
+        nu <- k_sens_res_comb
       } else {
-        nu <- nu_nilo
+        nu <- k_sens_res_nilo
       }
     }
 
     # 4. ODE system (Supplement Eq. 3)
     viab_total <- sens_cells + res_cells
     logi <- 1 - viab_total / cap
-    lq_haz <- rad_rate * (alpha + 2 * beta * rad_dose_cum)
+    lq_haz <- rad_rate * (radiosensitivity_linear + 2 * radiosensitivity_quadratic * rad_dose_cum)
 
     d/dt(nilo_conc) <- 0
     d/dt(rad_depot) <- -rad_rate

@@ -131,7 +131,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     lr_acute <- fixed(-0.07); label("Mean log viral expansion rate, acute phase (1/day)")  # Supplement: acute ln(r) ~ N(-0.07, 0.44^2) (Ribeiro 2010)
     lrsd_acute <- fixed(0.44); label("SD of log viral expansion rate, acute phase (1/day)")  # Supplement: sigma = 0.44
     acute_phase <- fixed(0); label("Infection-phase switch: 0 = chronic, 1 = acute (set per simulated group) (unitless)")  # Methods 'Simulations': groups share an infection phase
-    tau_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
+    tdelay_ecl <- fixed(1); label("Eclipse period tau (day)")  # Supplement 'Eclipse Period': tau = 1 day
     dy <- fixed(1); label("Death rate of productively infected cells d_y (1/day)")  # Main text Methods: 1 per day (Markowitz 2003)
     a_total <- fixed(3000); label("Total latent-reservoir activation rate sum A_i (cells/day)")  # Main text Eq. (4) and Supplement: 3,000 cells per day
     cells_per_copy <- fixed(1500); label("Infected cells per plasma HIV-1 RNA copy/mL (cells/(copies/mL))")  # Authors' MATLAB code: viral load = sum(y) / 1500 (3 L plasma, 2 RNA copies per virion)
@@ -170,7 +170,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     lic50i_drv <- lic50_drv + etalic50_drv
     # viral expansion rate r (1/day): log-normal, phase-specific mean and SD; R0 = (1 + r / dy) * exp(r * tau)
     rgrowth <- exp((1 - acute_phase) * lr_chronic + acute_phase * lr_acute + etalr * ((1 - acute_phase) * lrsd_chronic + acute_phase * lrsd_acute))
-    r0 <- (1 + rgrowth / dy) * exp(rgrowth * tau_ecl)
+    r0 <- (1 + rgrowth / dy) * exp(rgrowth * tdelay_ecl)
     fit_wt <- 1
     f_wt <- 1
     # setpoint (cells) and CD4+ T-cell supply rate lambda (cells/day) from the pre-treatment setpoint viral load
@@ -198,7 +198,7 @@ Sanche_2017_darunavir_qsp_tauleap <- function() {
     # leap k happens at t = k / nld exactly, so leap times coincide exactly with whole-day
     # dosing records instead of drifting from them by rounding error
     nld <- floor(1 / dt_leap + 0.5)
-    ntau <- floor(tau_ecl * nld + 0.5)
+    ntau <- floor(tdelay_ecl * nld + 0.5)
 
     # ---- Drug effect at the current time ----
     c_drv_cur <- Cc

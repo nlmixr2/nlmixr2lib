@@ -37,13 +37,11 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
 
   paper_specific_parameters <- c(
     "d_target",
-    "delta_inf",
     "drug_on",
     "lkcure",
     "lksuper",
     "log10_i0_s2",
     "log10_i0_s3",
-
     "log10_i0_s4",
     "log10_phi_s1",
     "log10_phi_s3",
@@ -51,9 +49,7 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
     "lr_s2",
     "lr_s3",
     "lr_s4",
-
     "r_s1",
-    "rho_t",
     "t_stop_grazoprevir",
     "tmax_hep",
     "w_drug"
@@ -139,12 +135,12 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
 
   ini({
     # ---- Fixed host, viral-kinetic, and drug-washout constants (SI Table S9) ----
-    rho_t <- fixed(2.0); label("Target hepatocyte logistic proliferation rate constant, from Rong 2010 (1/day)") # Table S9: rho_T = 2.0 day^-1 (Ref. 8)
+    kgrow_target <- fixed(2.0); label("Target hepatocyte logistic proliferation rate constant, from Rong 2010 (1/day)") # Table S9: rho_T = 2.0 day^-1 (Ref. 8)
     tmax_hep <- fixed(1.3e7); label("Hepatocyte carrying capacity, from Rong 2010 (cells/mL)") # Table S9: Tmax = 1.3e+7 (Ref. 8)
     n_nontarget <- fixed(6.5e6); label("Concentration of non-target liver cells, from Rong 2010 (cells/mL)") # Table S9: N = 6.5e+6 cells ml^-1 (Ref. 8)
     d_target <- fixed(0.01); label("Death rate constant of uninfected target hepatocytes, from Rong 2010 (1/day)") # Table S9: d = 0.01 day^-1 (Ref. 8)
-    beta_inf <- fixed(8.88e-8); label("HCV infectivity rate constant, from Rong 2010 (mL/(virions*day))") # Table S9: beta = 8.88e-8 mL day^-1 (Ref. 8)
-    delta_inf <- fixed(0.14); label("Death rate constant of infected hepatocytes, from Neumann 1998 (1/day)") # Table S9: delta = 0.14 day^-1 (Ref. 7); Table S6 Full Model N/A (=0.14)
+    kinfect <- fixed(8.88e-8); label("HCV infectivity rate constant, from Rong 2010 (mL/(virions*day))") # Table S9: beta = 8.88e-8 mL day^-1 (Ref. 8)
+    kdeath_infected <- fixed(0.14); label("Death rate constant of infected hepatocytes, from Neumann 1998 (1/day)") # Table S9: delta = 0.14 day^-1 (Ref. 7); Table S6 Full Model N/A (=0.14)
     w_drug <- fixed(0.49); label("Grazoprevir exponential elimination rate constant post-treatment, from Brainard 2010 (1/day)") # Table S9: w = 0.49 day^-1 (Ref. 10)
     t_stop_grazoprevir <- fixed(7); label("Duration of once-daily grazoprevir monotherapy (day)") # Methods Eqs. 4 & 8: max(t - 7, 0)
     r_s1 <- fixed(1); label("Relative replication fitness of baseline wild-type strain 1 (unitless)") # Methods: r1 = 1
@@ -189,9 +185,9 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
     phi_s4 <- 10^log10_phi_s4
 
     # 2. Pre-treatment chronic steady-state initial conditions
-    t0_ss <- delta_inf * kel_virus / (beta_inf * p_virus)
-    i0_s1 <- (rho_t * t0_ss * (1 - (t0_ss + n_nontarget) / tmax_hep) - d_target * t0_ss) /
-      (delta_inf + rho_t * t0_ss / tmax_hep)
+    t0_ss <- kdeath_infected * kel_virus / (kinfect * p_virus)
+    i0_s1 <- (kgrow_target * t0_ss * (1 - (t0_ss + n_nontarget) / tmax_hep) - d_target * t0_ss) /
+      (kdeath_infected + kgrow_target * t0_ss / tmax_hep)
     i0_s2 <- i0_s1 * 10^log10_i0_s2
     i0_s3 <- i0_s1 * 10^log10_i0_s3
     i0_s4 <- i0_s1 * 10^log10_i0_s4
@@ -242,28 +238,28 @@ Ke_2018_grazoprevir_subject4_qsp <- function() {
     d24 <- er2 - er4
     d34 <- er3 - er4
 
-    m12 <- beta_inf * (max(d12, 0) * infected_s2 * virus_s1 - max(-d12, 0) * infected_s1 * virus_s2)
-    m13 <- beta_inf * (max(d13, 0) * infected_s3 * virus_s1 - max(-d13, 0) * infected_s1 * virus_s3)
-    m14 <- beta_inf * (max(d14, 0) * infected_s4 * virus_s1 - max(-d14, 0) * infected_s1 * virus_s4)
-    m23 <- beta_inf * (max(d23, 0) * infected_s3 * virus_s2 - max(-d23, 0) * infected_s2 * virus_s3)
-    m24 <- beta_inf * (max(d24, 0) * infected_s4 * virus_s2 - max(-d24, 0) * infected_s2 * virus_s4)
-    m34 <- beta_inf * (max(d34, 0) * infected_s4 * virus_s3 - max(-d34, 0) * infected_s3 * virus_s4)
+    m12 <- kinfect * (max(d12, 0) * infected_s2 * virus_s1 - max(-d12, 0) * infected_s1 * virus_s2)
+    m13 <- kinfect * (max(d13, 0) * infected_s3 * virus_s1 - max(-d13, 0) * infected_s1 * virus_s3)
+    m14 <- kinfect * (max(d14, 0) * infected_s4 * virus_s1 - max(-d14, 0) * infected_s1 * virus_s4)
+    m23 <- kinfect * (max(d23, 0) * infected_s3 * virus_s2 - max(-d23, 0) * infected_s2 * virus_s3)
+    m24 <- kinfect * (max(d24, 0) * infected_s4 * virus_s2 - max(-d24, 0) * infected_s2 * virus_s4)
+    m34 <- kinfect * (max(d34, 0) * infected_s4 * virus_s3 - max(-d34, 0) * infected_s3 * virus_s4)
 
     # 5. ODE system (Methods Eqs. 5-7)
     infected_total <- infected_s1 + infected_s2 + infected_s3 + infected_s4
     virus_total <- virus_s1 + virus_s2 + virus_s3 + virus_s4
 
-    d/dt(target) <- rho_t * target * (1 - (target + infected_total + n_nontarget) / tmax_hep) -
-      d_target * target - beta_inf * target * virus_total +
+    d/dt(target) <- kgrow_target * target * (1 - (target + infected_total + n_nontarget) / tmax_hep) -
+      d_target * target - kinfect * target * virus_total +
       cure_s1 * infected_s1 + cure_s2 * infected_s2 + cure_s3 * infected_s3 + cure_s4 * infected_s4
 
-    d/dt(infected_s1) <- beta_inf * target * virus_s1 - delta_inf * infected_s1 +
+    d/dt(infected_s1) <- kinfect * target * virus_s1 - kdeath_infected * infected_s1 +
       ksuper * (m12 + m13 + m14) - cure_s1 * infected_s1
-    d/dt(infected_s2) <- beta_inf * target * virus_s2 - delta_inf * infected_s2 +
+    d/dt(infected_s2) <- kinfect * target * virus_s2 - kdeath_infected * infected_s2 +
       ksuper * (-m12 + m23 + m24) - cure_s2 * infected_s2
-    d/dt(infected_s3) <- beta_inf * target * virus_s3 - delta_inf * infected_s3 +
+    d/dt(infected_s3) <- kinfect * target * virus_s3 - kdeath_infected * infected_s3 +
       ksuper * (-m13 - m23 + m34) - cure_s3 * infected_s3
-    d/dt(infected_s4) <- beta_inf * target * virus_s4 - delta_inf * infected_s4 +
+    d/dt(infected_s4) <- kinfect * target * virus_s4 - kdeath_infected * infected_s4 +
       ksuper * (-m14 - m24 - m34) - cure_s4 * infected_s4
 
     d/dt(virus_s1) <- er1 * p_virus * infected_s1 - kel_virus * virus_s1

@@ -172,10 +172,7 @@ Nguyen_2020_domagrozumab_qsp <- function() {
     "lf_other",
     "kcleave_ppmyo_muscle",
     "kcleave_ppmyo_plasma",
-    "sigma_is_myo",
     "kcleave_ppact",
-    "sigma_is_act",
-    "sigma_is_drug",
     "ro50_muscle",
     "ro50_fsh"
   )
@@ -197,8 +194,8 @@ Nguyen_2020_domagrozumab_qsp <- function() {
     kcleave_ppmyo_plasma <- fixed(0.01); label("Cleavage rate of myostatin-propeptide complex in plasma (1/h)") # Table 1 k_cleave_ppMyo_p = 0.01
     kdeg_ppmyo <- fixed(0.346574); label("Degradation rate of myostatin-propeptide complex, all spaces (1/h)") # Table 1 k_deg_ppMyo_m (or _p, _o) = 0.346; deposited code 0.346574
     kdeg_myo <- fixed(0.346574); label("Degradation rate of mature myostatin, all spaces (1/h)") # Table 1 k_deg_Myo_m (or _p, _o) = 0.346; deposited code 0.346574
-    sigma_v_myo <- fixed(0.7); label("Vascular reflection coefficient of myostatin species (unitless)") # Table 1 sigma_m_V_ppMyo (or _myo) = 0.7; footnote a: same in other tissues
-    sigma_is_myo <- fixed(0.2); label("Lymphatic reflection coefficient of myostatin species (unitless)") # Table 1 sigma_m_IS_ppMyo (or _myo) = 0.2; footnote a
+    reflection_vascular_myostatin <- fixed(0.7); label("Vascular reflection coefficient of myostatin species (unitless)") # Table 1 sigma_m_V_ppMyo (or _myo) = 0.7; footnote a: same in other tissues
+    reflection_lymph_myostatin <- fixed(0.2); label("Lymphatic reflection coefficient of myostatin species (unitless)") # Table 1 sigma_m_IS_ppMyo (or _myo) = 0.2; footnote a
     kon_myo_actriib <- fixed(1.328); label("Myostatin-ActRIIB association rate constant (1/(nM*h))") # Table 1 kon_Myo_ActRIIB = 1.328 (Sako 2010)
     koff_myo_actriib <- fixed(0.124); label("Myostatin-ActRIIB dissociation rate constant (1/h)") # Table 1 koff_Myo_ActRIIB = 0.124 (Sako 2010)
 
@@ -211,8 +208,8 @@ Nguyen_2020_domagrozumab_qsp <- function() {
     kcleave_ppact <- fixed(3113.17); label("Cleavage rate of activin A-propeptide complex, all producing spaces (1/h)") # Table 1 k_cleave_ppAct = k_cleave_ppAct_p = 3,113; deposited code 3113.17
     kdeg_ppact <- fixed(1.38629); label("Degradation rate of activin A-propeptide complex, all spaces (1/h)") # Table 1 k_deg_ppAct_Pt (or _p, _m, _o) = 1.386; deposited code 1.38629
     kdeg_act <- fixed(2.07944); label("Degradation rate of mature activin A, all spaces (1/h)") # Table 1 k_deg_Act_Pt (or _p, _m, _o) = 2.08; deposited code 2.07944
-    sigma_v_act <- fixed(0.7); label("Vascular reflection coefficient of activin species (unitless)") # Table 1 sigma_m_V_ppAct (or _Act) = 0.7; footnote b: same in pituitary and other tissues
-    sigma_is_act <- fixed(0.2); label("Lymphatic reflection coefficient of activin species (unitless)") # Table 1 sigma_m_IS_ppAct (or _Act) = 0.2; footnote b
+    reflection_vascular_activin <- fixed(0.7); label("Vascular reflection coefficient of activin species (unitless)") # Table 1 sigma_m_V_ppAct (or _Act) = 0.7; footnote b: same in pituitary and other tissues
+    reflection_lymph_activin <- fixed(0.2); label("Lymphatic reflection coefficient of activin species (unitless)") # Table 1 sigma_m_IS_ppAct (or _Act) = 0.2; footnote b
     kon_act_actriib <- fixed(14.90); label("Activin A-ActRIIB association rate constant (1/(nM*h))") # Table 1 kon_Act_ActRIIB = 14.90 (Sako 2010)
     koff_act_actriib <- fixed(0.533); label("Activin A-ActRIIB dissociation rate constant (1/h)") # Table 1 koff_Act_ActRIIB = 0.533 (Sako 2010)
 
@@ -229,8 +226,8 @@ Nguyen_2020_domagrozumab_qsp <- function() {
     koff_drug_myo <- fixed(0.00153); label("domagrozumab-myostatin dissociation rate constant (1/h)") # Table 2, domagrozumab column koff_drug-Myo = 0.00153
     kon_drug_act <- fixed(0.6); label("domagrozumab-activin A association rate constant (1/(nM*h))") # Table 2, domagrozumab column kon_drug-Act = 0.6 (footnote i)
     koff_drug_act <- fixed(6e5); label("domagrozumab-activin A dissociation rate constant (1/h)") # Table 2, domagrozumab column koff_drug-Act = 6 x 10^5 (footnote g: arbitrary high value, negligible activin binding)
-    sigma_v_drug <- fixed(0.98); label("Vascular reflection coefficient of drug and drug complexes (unitless)") # Table 2, domagrozumab column sigma_m_V_drug = 0.98
-    sigma_is_drug <- fixed(0.2); label("Lymphatic reflection coefficient of drug and drug complexes (unitless)") # Table 2, domagrozumab column sigma_m_IS_drug = 0.2 (footnote h: same in pituitary and other tissues)
+    reflection_vascular_drug <- fixed(0.98); label("Vascular reflection coefficient of drug and drug complexes (unitless)") # Table 2, domagrozumab column sigma_m_V_drug = 0.98
+    reflection_lymph_drug <- fixed(0.2); label("Lymphatic reflection coefficient of drug and drug complexes (unitless)") # Table 2, domagrozumab column sigma_m_IS_drug = 0.2 (footnote h: same in pituitary and other tissues)
 
     # ---- Muscle and FSH pharmacodynamics (Table 2, adnectin / ACE-031 columns)
     vmax_muscle <- fixed(0.005); label("Maximal rate of muscle-volume increase (%/h)") # Table 2 V_max_muscle = 0.005 (adnectin estimate; used to forward-predict domagrozumab muscle volume, Table 3)
@@ -260,52 +257,52 @@ Nguyen_2020_domagrozumab_qsp <- function() {
     # and the plasma balance then gives X_p. The receptor then partitions by
     # equilibrium binding with the total receptor conserved.
     # Myostatin-propeptide complex (made in muscle; cleaved in muscle and plasma)
-    dd_ppmyo_m <- (kcleave_ppmyo_muscle + kdeg_ppmyo) * v_muscle_interstitial + lf_muscle * (1 - sigma_is_myo)
-    dd_ppmyo_o <- kdeg_ppmyo * v_other + lf_other * (1 - sigma_is_myo)
-    ss_ppmyo_p <- (lf_muscle * (1 - sigma_is_myo) * ksyn_ppmyo / dd_ppmyo_m) /
+    dd_ppmyo_m <- (kcleave_ppmyo_muscle + kdeg_ppmyo) * v_muscle_interstitial + lf_muscle * (1 - reflection_lymph_myostatin)
+    dd_ppmyo_o <- kdeg_ppmyo * v_other + lf_other * (1 - reflection_lymph_myostatin)
+    ss_ppmyo_p <- (lf_muscle * (1 - reflection_lymph_myostatin) * ksyn_ppmyo / dd_ppmyo_m) /
       ((kcleave_ppmyo_plasma + kdeg_ppmyo) * v_plasma +
-        lf_muscle * (1 - sigma_v_myo) * (1 - lf_muscle * (1 - sigma_is_myo) / dd_ppmyo_m) +
-        lf_other * (1 - sigma_v_myo) * (1 - lf_other * (1 - sigma_is_myo) / dd_ppmyo_o))
-    ss_ppmyo_m <- (ksyn_ppmyo + lf_muscle * (1 - sigma_v_myo) * ss_ppmyo_p) / dd_ppmyo_m
-    ss_ppmyo_o <- lf_other * (1 - sigma_v_myo) * ss_ppmyo_p / dd_ppmyo_o
+        lf_muscle * (1 - reflection_vascular_myostatin) * (1 - lf_muscle * (1 - reflection_lymph_myostatin) / dd_ppmyo_m) +
+        lf_other * (1 - reflection_vascular_myostatin) * (1 - lf_other * (1 - reflection_lymph_myostatin) / dd_ppmyo_o))
+    ss_ppmyo_m <- (ksyn_ppmyo + lf_muscle * (1 - reflection_vascular_myostatin) * ss_ppmyo_p) / dd_ppmyo_m
+    ss_ppmyo_o <- lf_other * (1 - reflection_vascular_myostatin) * ss_ppmyo_p / dd_ppmyo_o
     # Mature myostatin
-    dd_myo_m <- kdeg_myo * v_muscle_interstitial + lf_muscle * (1 - sigma_is_myo)
-    dd_myo_o <- kdeg_myo * v_other + lf_other * (1 - sigma_is_myo)
+    dd_myo_m <- kdeg_myo * v_muscle_interstitial + lf_muscle * (1 - reflection_lymph_myostatin)
+    dd_myo_o <- kdeg_myo * v_other + lf_other * (1 - reflection_lymph_myostatin)
     ss_myo_p <- (kcleave_ppmyo_plasma * ss_ppmyo_p * v_plasma +
-      lf_muscle * (1 - sigma_is_myo) * kcleave_ppmyo_muscle * ss_ppmyo_m * v_muscle_interstitial / dd_myo_m) /
+      lf_muscle * (1 - reflection_lymph_myostatin) * kcleave_ppmyo_muscle * ss_ppmyo_m * v_muscle_interstitial / dd_myo_m) /
       (kdeg_myo * v_plasma +
-        lf_muscle * (1 - sigma_v_myo) * (1 - lf_muscle * (1 - sigma_is_myo) / dd_myo_m) +
-        lf_other * (1 - sigma_v_myo) * (1 - lf_other * (1 - sigma_is_myo) / dd_myo_o))
-    ss_myo_m <- (kcleave_ppmyo_muscle * ss_ppmyo_m * v_muscle_interstitial + lf_muscle * (1 - sigma_v_myo) * ss_myo_p) / dd_myo_m
-    ss_myo_o <- lf_other * (1 - sigma_v_myo) * ss_myo_p / dd_myo_o
+        lf_muscle * (1 - reflection_vascular_myostatin) * (1 - lf_muscle * (1 - reflection_lymph_myostatin) / dd_myo_m) +
+        lf_other * (1 - reflection_vascular_myostatin) * (1 - lf_other * (1 - reflection_lymph_myostatin) / dd_myo_o))
+    ss_myo_m <- (kcleave_ppmyo_muscle * ss_ppmyo_m * v_muscle_interstitial + lf_muscle * (1 - reflection_vascular_myostatin) * ss_myo_p) / dd_myo_m
+    ss_myo_o <- lf_other * (1 - reflection_vascular_myostatin) * ss_myo_p / dd_myo_o
     # Activin A-propeptide complex (made in plasma, muscle and pituitary)
-    dd_ppact_m <- (kcleave_ppact + kdeg_ppact) * v_muscle_interstitial + lf_muscle * (1 - sigma_is_act)
-    dd_ppact_t <- (kcleave_ppact + kdeg_ppact) * vpituitary + lf_pituitary * (1 - sigma_is_act)
-    dd_ppact_o <- kdeg_ppact * v_other + lf_other * (1 - sigma_is_act)
+    dd_ppact_m <- (kcleave_ppact + kdeg_ppact) * v_muscle_interstitial + lf_muscle * (1 - reflection_lymph_activin)
+    dd_ppact_t <- (kcleave_ppact + kdeg_ppact) * vpituitary + lf_pituitary * (1 - reflection_lymph_activin)
+    dd_ppact_o <- kdeg_ppact * v_other + lf_other * (1 - reflection_lymph_activin)
     ss_ppact_p <- (ksyn_ppact_plasma +
-      lf_muscle * (1 - sigma_is_act) * ksyn_ppact_muscle / dd_ppact_m +
-      lf_pituitary * (1 - sigma_is_act) * ksyn_ppact_pituitary / dd_ppact_t) /
+      lf_muscle * (1 - reflection_lymph_activin) * ksyn_ppact_muscle / dd_ppact_m +
+      lf_pituitary * (1 - reflection_lymph_activin) * ksyn_ppact_pituitary / dd_ppact_t) /
       ((kcleave_ppact + kdeg_ppact) * v_plasma +
-        lf_muscle * (1 - sigma_v_act) * (1 - lf_muscle * (1 - sigma_is_act) / dd_ppact_m) +
-        lf_pituitary * (1 - sigma_v_act) * (1 - lf_pituitary * (1 - sigma_is_act) / dd_ppact_t) +
-        lf_other * (1 - sigma_v_act) * (1 - lf_other * (1 - sigma_is_act) / dd_ppact_o))
-    ss_ppact_m <- (ksyn_ppact_muscle + lf_muscle * (1 - sigma_v_act) * ss_ppact_p) / dd_ppact_m
-    ss_ppact_t <- (ksyn_ppact_pituitary + lf_pituitary * (1 - sigma_v_act) * ss_ppact_p) / dd_ppact_t
-    ss_ppact_o <- lf_other * (1 - sigma_v_act) * ss_ppact_p / dd_ppact_o
+        lf_muscle * (1 - reflection_vascular_activin) * (1 - lf_muscle * (1 - reflection_lymph_activin) / dd_ppact_m) +
+        lf_pituitary * (1 - reflection_vascular_activin) * (1 - lf_pituitary * (1 - reflection_lymph_activin) / dd_ppact_t) +
+        lf_other * (1 - reflection_vascular_activin) * (1 - lf_other * (1 - reflection_lymph_activin) / dd_ppact_o))
+    ss_ppact_m <- (ksyn_ppact_muscle + lf_muscle * (1 - reflection_vascular_activin) * ss_ppact_p) / dd_ppact_m
+    ss_ppact_t <- (ksyn_ppact_pituitary + lf_pituitary * (1 - reflection_vascular_activin) * ss_ppact_p) / dd_ppact_t
+    ss_ppact_o <- lf_other * (1 - reflection_vascular_activin) * ss_ppact_p / dd_ppact_o
     # Mature activin A
-    dd_act_m <- kdeg_act * v_muscle_interstitial + lf_muscle * (1 - sigma_is_act)
-    dd_act_t <- kdeg_act * vpituitary + lf_pituitary * (1 - sigma_is_act)
-    dd_act_o <- kdeg_act * v_other + lf_other * (1 - sigma_is_act)
+    dd_act_m <- kdeg_act * v_muscle_interstitial + lf_muscle * (1 - reflection_lymph_activin)
+    dd_act_t <- kdeg_act * vpituitary + lf_pituitary * (1 - reflection_lymph_activin)
+    dd_act_o <- kdeg_act * v_other + lf_other * (1 - reflection_lymph_activin)
     ss_act_p <- (kcleave_ppact * ss_ppact_p * v_plasma +
-      lf_muscle * (1 - sigma_is_act) * kcleave_ppact * ss_ppact_m * v_muscle_interstitial / dd_act_m +
-      lf_pituitary * (1 - sigma_is_act) * kcleave_ppact * ss_ppact_t * vpituitary / dd_act_t) /
+      lf_muscle * (1 - reflection_lymph_activin) * kcleave_ppact * ss_ppact_m * v_muscle_interstitial / dd_act_m +
+      lf_pituitary * (1 - reflection_lymph_activin) * kcleave_ppact * ss_ppact_t * vpituitary / dd_act_t) /
       (kdeg_act * v_plasma +
-        lf_muscle * (1 - sigma_v_act) * (1 - lf_muscle * (1 - sigma_is_act) / dd_act_m) +
-        lf_pituitary * (1 - sigma_v_act) * (1 - lf_pituitary * (1 - sigma_is_act) / dd_act_t) +
-        lf_other * (1 - sigma_v_act) * (1 - lf_other * (1 - sigma_is_act) / dd_act_o))
-    ss_act_m <- (kcleave_ppact * ss_ppact_m * v_muscle_interstitial + lf_muscle * (1 - sigma_v_act) * ss_act_p) / dd_act_m
-    ss_act_t <- (kcleave_ppact * ss_ppact_t * vpituitary + lf_pituitary * (1 - sigma_v_act) * ss_act_p) / dd_act_t
-    ss_act_o <- lf_other * (1 - sigma_v_act) * ss_act_p / dd_act_o
+        lf_muscle * (1 - reflection_vascular_activin) * (1 - lf_muscle * (1 - reflection_lymph_activin) / dd_act_m) +
+        lf_pituitary * (1 - reflection_vascular_activin) * (1 - lf_pituitary * (1 - reflection_lymph_activin) / dd_act_t) +
+        lf_other * (1 - reflection_vascular_activin) * (1 - lf_other * (1 - reflection_lymph_activin) / dd_act_o))
+    ss_act_m <- (kcleave_ppact * ss_ppact_m * v_muscle_interstitial + lf_muscle * (1 - reflection_vascular_activin) * ss_act_p) / dd_act_m
+    ss_act_t <- (kcleave_ppact * ss_ppact_t * vpituitary + lf_pituitary * (1 - reflection_vascular_activin) * ss_act_p) / dd_act_t
+    ss_act_o <- lf_other * (1 - reflection_vascular_activin) * ss_act_p / dd_act_o
     # Receptors at binding equilibrium, total conserved at bl_actriib
     ss_r_m <- bl_actriib / (1 + ss_myo_m / kd_myo_actriib + ss_act_m / kd_act_actriib)
     ss_r_t <- bl_actriib / (1 + ss_act_t / kd_act_actriib)
@@ -336,24 +333,24 @@ Nguyen_2020_domagrozumab_qsp <- function() {
     drug_plasma <- central * 1e6 / mw_drug / v_plasma
 
     # ---- Transport fluxes, plasma -> tissue interstitium (nmol/h) ------------
-    f_drug_m <- lf_muscle * ((1 - sigma_v_drug) * drug_plasma - (1 - sigma_is_drug) * drug_muscle)
-    f_drug_t <- lf_pituitary * ((1 - sigma_v_drug) * drug_plasma - (1 - sigma_is_drug) * drug_pituitary)
-    f_drug_o <- lf_other * ((1 - sigma_v_drug) * drug_plasma - (1 - sigma_is_drug) * drug_other)
-    f_md_m <- lf_muscle * ((1 - sigma_v_drug) * md_plasma - (1 - sigma_is_drug) * md_muscle)
-    f_md_o <- lf_other * ((1 - sigma_v_drug) * md_plasma - (1 - sigma_is_drug) * md_other)
-    f_ad_m <- lf_muscle * ((1 - sigma_v_drug) * ad_plasma - (1 - sigma_is_drug) * ad_muscle)
-    f_ad_t <- lf_pituitary * ((1 - sigma_v_drug) * ad_plasma - (1 - sigma_is_drug) * ad_pituitary)
-    f_ad_o <- lf_other * ((1 - sigma_v_drug) * ad_plasma - (1 - sigma_is_drug) * ad_other)
-    f_ppmyo_m <- lf_muscle * ((1 - sigma_v_myo) * ppmyo_plasma - (1 - sigma_is_myo) * ppmyo_muscle)
-    f_ppmyo_o <- lf_other * ((1 - sigma_v_myo) * ppmyo_plasma - (1 - sigma_is_myo) * ppmyo_other)
-    f_myo_m <- lf_muscle * ((1 - sigma_v_myo) * myo_plasma - (1 - sigma_is_myo) * myo_muscle)
-    f_myo_o <- lf_other * ((1 - sigma_v_myo) * myo_plasma - (1 - sigma_is_myo) * myo_other)
-    f_ppact_m <- lf_muscle * ((1 - sigma_v_act) * ppact_plasma - (1 - sigma_is_act) * ppact_muscle)
-    f_ppact_t <- lf_pituitary * ((1 - sigma_v_act) * ppact_plasma - (1 - sigma_is_act) * ppact_pituitary)
-    f_ppact_o <- lf_other * ((1 - sigma_v_act) * ppact_plasma - (1 - sigma_is_act) * ppact_other)
-    f_act_m <- lf_muscle * ((1 - sigma_v_act) * act_plasma - (1 - sigma_is_act) * act_muscle)
-    f_act_t <- lf_pituitary * ((1 - sigma_v_act) * act_plasma - (1 - sigma_is_act) * act_pituitary)
-    f_act_o <- lf_other * ((1 - sigma_v_act) * act_plasma - (1 - sigma_is_act) * act_other)
+    f_drug_m <- lf_muscle * ((1 - reflection_vascular_drug) * drug_plasma - (1 - reflection_lymph_drug) * drug_muscle)
+    f_drug_t <- lf_pituitary * ((1 - reflection_vascular_drug) * drug_plasma - (1 - reflection_lymph_drug) * drug_pituitary)
+    f_drug_o <- lf_other * ((1 - reflection_vascular_drug) * drug_plasma - (1 - reflection_lymph_drug) * drug_other)
+    f_md_m <- lf_muscle * ((1 - reflection_vascular_drug) * md_plasma - (1 - reflection_lymph_drug) * md_muscle)
+    f_md_o <- lf_other * ((1 - reflection_vascular_drug) * md_plasma - (1 - reflection_lymph_drug) * md_other)
+    f_ad_m <- lf_muscle * ((1 - reflection_vascular_drug) * ad_plasma - (1 - reflection_lymph_drug) * ad_muscle)
+    f_ad_t <- lf_pituitary * ((1 - reflection_vascular_drug) * ad_plasma - (1 - reflection_lymph_drug) * ad_pituitary)
+    f_ad_o <- lf_other * ((1 - reflection_vascular_drug) * ad_plasma - (1 - reflection_lymph_drug) * ad_other)
+    f_ppmyo_m <- lf_muscle * ((1 - reflection_vascular_myostatin) * ppmyo_plasma - (1 - reflection_lymph_myostatin) * ppmyo_muscle)
+    f_ppmyo_o <- lf_other * ((1 - reflection_vascular_myostatin) * ppmyo_plasma - (1 - reflection_lymph_myostatin) * ppmyo_other)
+    f_myo_m <- lf_muscle * ((1 - reflection_vascular_myostatin) * myo_plasma - (1 - reflection_lymph_myostatin) * myo_muscle)
+    f_myo_o <- lf_other * ((1 - reflection_vascular_myostatin) * myo_plasma - (1 - reflection_lymph_myostatin) * myo_other)
+    f_ppact_m <- lf_muscle * ((1 - reflection_vascular_activin) * ppact_plasma - (1 - reflection_lymph_activin) * ppact_muscle)
+    f_ppact_t <- lf_pituitary * ((1 - reflection_vascular_activin) * ppact_plasma - (1 - reflection_lymph_activin) * ppact_pituitary)
+    f_ppact_o <- lf_other * ((1 - reflection_vascular_activin) * ppact_plasma - (1 - reflection_lymph_activin) * ppact_other)
+    f_act_m <- lf_muscle * ((1 - reflection_vascular_activin) * act_plasma - (1 - reflection_lymph_activin) * act_muscle)
+    f_act_t <- lf_pituitary * ((1 - reflection_vascular_activin) * act_plasma - (1 - reflection_lymph_activin) * act_pituitary)
+    f_act_o <- lf_other * ((1 - reflection_vascular_activin) * act_plasma - (1 - reflection_lymph_activin) * act_other)
 
     # ---- Net binding fluxes (nmol/h) ------------------------------------------
     b_md_p <- (kon_drug_myo * drug_plasma * myo_plasma - koff_drug_myo * md_plasma) * v_plasma

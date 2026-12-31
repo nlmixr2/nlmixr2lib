@@ -29,7 +29,6 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     "kMMAIIIint",
     "kMMAext",
     "kTRinact",
-    "ksyn_as3mt",
     "kgin",
     "kiAsIIIint",
     "k_iasiiiext_iasiiiint",
@@ -225,7 +224,7 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     k_iasiiiext_iasiiiint <- fixed(1.613);  label("Mass-transfer coefficient for arsenite influx via AQP9 (1/min)")   # Table 1 #20 kinf = 1.613
     kbase_aqp9_efflux <- fixed(4.2);      label("Basal (initial) AQP9 efflux rate constant for arsenite (1/min)")    # Table 1 #19 k0 = 4.2
     kss <- fixed(4.26);    label("Steady-state AQP9 efflux rate constant for arsenite (1/min)")       # Table 1 #17 kss = 4.26
-    tau_e <- fixed(10);    label("Time constant of AQP9 gate inactivation (min)")                     # Table 1 #18 tau_e = 10
+    time_constant_aqp9_inactivation <- fixed(10);    label("Time constant of AQP9 gate inactivation (min)")                     # Table 1 #18 tau_e = 10
 
     # ---- Glutathione conjugation and ATG/MADG/DMAG hydrolysis -------------
     kATGint <- fixed(0.25);      label("Arsenite + GSH conjugation to ATG, catalysed by GST (1/min)")              # Table 1 #1 kATGint = 0.25
@@ -306,7 +305,7 @@ Stamatelos_2011_arsenic_hepatocyte <- function() {
     tanhS <- tanh(S)
 
     # ---- AQP9 conductance-based gate (eq 1b) -----------------------------
-    AQP9 <- kbase_aqp9_efflux + (kss - kbase_aqp9_efflux) * (1 - exp(-t / tau_e))
+    AQP9 <- kbase_aqp9_efflux + (kss - kbase_aqp9_efflux) * (1 - exp(-t / time_constant_aqp9_inactivation))
 
     # ---- Total ATG available to the methyltransferase --------------------
     ATGtot <- ATGint + ATGext

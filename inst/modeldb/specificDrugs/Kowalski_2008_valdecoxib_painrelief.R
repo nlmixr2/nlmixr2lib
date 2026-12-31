@@ -71,10 +71,7 @@ Kowalski_2008_valdecoxib_painrelief <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "chi_time",
-    "ltlag_slope_placebo"
-  )
+  paper_specific_parameters <- c("pow_time_iiv")
 
   population <- list(
     species = "human",
@@ -129,7 +126,7 @@ Kowalski_2008_valdecoxib_painrelief <- function() {
     # Equation (1) scales the patient random effect by t^chi. Table 1
     # reports no chi, so it is held at 0 (time-constant variance omega^2);
     # see the vignette for the effect of a non-zero value.
-    chi_time <- fixed(0)
+    pow_time_iiv <- fixed(0)
     label("Exponent chi of time scaling the logit random effect, eta * t^chi; not reported, held at 0 (unitless)") # Equation (1); not in Table 1 Model IIA, so 0
     # Patient random effect on the logit scale, shared by every threshold
     # (equation (1) eta_i, variance omega^2).
@@ -164,7 +161,7 @@ Kowalski_2008_valdecoxib_painrelief <- function() {
     # scaled by t^chi (equation (1)); with chi = 0 the factor is 1 at every
     # time, including t = 0.
     logite0_i <- logite0 + etalogite0
-    lp <- logite0 + (logite0_i - logite0) * t^chi_time - placebo - drug
+    lp <- logite0 + (logite0_i - logite0) * t^pow_time_iiv - placebo - drug
     pcum0 <- expit(lp)
     pcum1 <- expit(lp + logitstep1)
     pcum2 <- expit(lp + logitstep1 + logitstep2)

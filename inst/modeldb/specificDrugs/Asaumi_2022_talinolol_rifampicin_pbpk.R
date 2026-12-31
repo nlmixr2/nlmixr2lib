@@ -493,7 +493,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     label("Rifampicin unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Rifampicin f_B CL_int,all 0.251
     rdif_rif <- fixed(0.129)
     label("Rifampicin Rdif,inf,liver = PSdif,inf / PSact,inf (unitless)") # Table 1 Rifampicin R_dif,inf,liver 0.129
-    beta_rif <- fixed(0.2)
+    f_elimination_liver_rifampicin <- fixed(0.2)
     label("Rifampicin hepatic beta (unitless)") # Table 1 Rifampicin beta_liver 0.2
     ps_dif_ratio_liver_rifampicin <- fixed(0.778)
     label("Rifampicin gamma_inf,liver = PSdif,inf / PSdif,eff (unitless)") # Table 1 Rifampicin gamma_inf,liver 0.778
@@ -555,7 +555,7 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     label("Talinolol serosa-to-blood partition coefficient (unitless)") # Table 1 Talinolol K_p,serosa 0.908
     rdif_liver <- fixed(1)
     label("Talinolol Rdif,inf,liver = PSdif,inf / PSact,inf (unitless)") # Table 1 Talinolol R_dif,inf,liver 1 (footnote e: assumption)
-    beta_liver <- fixed(0.5)
+    f_elimination_liver <- fixed(0.5)
     label("Talinolol hepatic beta (unitless)") # Table 1 Talinolol beta_liver 0.2/0.5/0.8; Table S2B fitted with 0.5
     ps_dif_ratio_liver <- fixed(4.15)
     label("Talinolol gamma_inf,liver = PSdif,inf / PSdif,eff (unitless)") # Table 1 Talinolol gamma_inf,liver 4.15
@@ -658,10 +658,10 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     #    enterocyte metabolism.
     # ------------------------------------------------------------------
     cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
-    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / beta_rif * km_oatp_rif
-    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif
-    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / ps_dif_ratio_liver_rifampicin
-    cl_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / ps_dif_ratio_liver_rifampicin
+    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
+    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
+    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
+    cl_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
     clr_rif <- exp(lcl_renal_rif) * WT
     pc_muscle_rif <- sfkp_rif * exp(lpc_muscle_rif)
     pc_skin_rif <- sfkp_rif * exp(lpc_skin_rif)
@@ -827,10 +827,10 @@ Asaumi_2022_talinolol_rifampicin_pbpk <- function() {
     fbclint_study <- fbclint_all * (1 - STUDY_TUBIC2006) + fbclint_all_tubic2006 * STUDY_TUBIC2006
 
     cl_int_all <- fbclint_study * WT / fu_blood
-    ps_act_inf <- 1 / (1 + rdif_liver) * cl_int_all / beta_liver
-    ps_dif_inf <- rdif_liver / (1 + rdif_liver) * cl_int_all / beta_liver
-    ps_dif_eff <- rdif_liver / (1 + rdif_liver) * cl_int_all / beta_liver / ps_dif_ratio_liver
-    cl_hep <- rdif_liver / (1 + rdif_liver) * cl_int_all / (1 - beta_liver) / ps_dif_ratio_liver
+    ps_act_inf <- 1 / (1 + rdif_liver) * cl_int_all / f_elimination_liver
+    ps_dif_inf <- rdif_liver / (1 + rdif_liver) * cl_int_all / f_elimination_liver
+    ps_dif_eff <- rdif_liver / (1 + rdif_liver) * cl_int_all / f_elimination_liver / ps_dif_ratio_liver
+    cl_hep <- rdif_liver / (1 + rdif_liver) * cl_int_all / (1 - f_elimination_liver) / ps_dif_ratio_liver
     cl_bile_pgp <- cl_hep * f_bile * fpgp_liver
     cl_bile_nonpgp <- cl_hep * f_bile * (1 - fpgp_liver)
     cl_met <- cl_hep * (1 - f_bile)

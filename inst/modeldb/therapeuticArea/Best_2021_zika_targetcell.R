@@ -40,7 +40,7 @@ Best_2021_zika_targetcell <- function() {
   vignette <- "Best_2021_zika_viral_dynamics"
 
   paper_specific_compartments <- c("eclipse")
-  paper_specific_parameters <- c("ltarget0", "log10v0", "b_inoc_v0")
+  paper_specific_parameters <- c("log10v0", "b_inoc_v0")
   paper_specific_etas <- c("etalog10v0")
 
   units <- list(
@@ -125,7 +125,7 @@ Best_2021_zika_targetcell <- function() {
     # each eta line below is omega^2.
     lreproduction_basic <- log(2.59)
     label("Basic reproductive ratio R0 (unitless)") # Table 1: R0 = 2.59 (16%)
-    ldelta <- log(8.83)
+    lkdeath_infected <- log(8.83)
     label("Productively-infected cell death rate delta (1/day)") # Table 1: delta = 8.83 /day (57%)
     lp <- log(1724)
     label("Virus production rate per productively-infected cell p (copies/cell/day)") # Table 1: p = 1724 /day (65%)
@@ -150,7 +150,7 @@ Best_2021_zika_targetcell <- function() {
     # Between-animal variability (omega^2 = reported SD^2; diagonal, the paper
     # fitted no parameter correlations).
     etalreproduction_basic ~ 0.000524 # Table 1: R0 variability 0.0229 -> 0.0229^2
-    etaldelta ~ 0.044521 # Table 1: delta variability 0.211 -> 0.211^2
+    etalkdeath_infected ~ 0.044521 # Table 1: delta variability 0.211 -> 0.211^2
     etalp ~ 0.355216 # Table 1: p variability 0.596 -> 0.596^2
     etalog10v0 ~ 0.108241 # Table 1: log10 V0 variability 0.329 -> 0.329^2
   })
@@ -158,7 +158,7 @@ Best_2021_zika_targetcell <- function() {
   model({
     # Back-transform typical values.
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
-    delta <- exp(ldelta + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     p <- exp(lp + etalp)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)
@@ -171,12 +171,12 @@ Best_2021_zika_targetcell <- function() {
 
     # Infection rate constant from the R0 reparametrisation
     # (Best 2021 Methods: R0 = beta * p * T0 / (delta * c)).
-    beta <- R0 * delta * kel_virus / (p * T0)
+    beta <- R0 * kdeath_infected * kel_virus / (p * T0)
 
     # Target-cell-limited model with eclipse phase (Best 2021 Eq 1).
     d/dt(target) <- -beta * virus * target
     d/dt(eclipse) <- beta * virus * target - ktr_eclipse * eclipse
-    d/dt(infected) <- ktr_eclipse * eclipse - delta * infected
+    d/dt(infected) <- ktr_eclipse * eclipse - kdeath_infected * infected
     d/dt(virus) <- p * infected - kel_virus * virus
 
     # Initial conditions (Best 2021 Eq 1): all target cells uninfected, no

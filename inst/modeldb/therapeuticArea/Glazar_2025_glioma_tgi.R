@@ -36,7 +36,7 @@ Glazar_2025_glioma_tgi <- function() {
   )
 
   paper_specific_parameters <- c(
-    "kappa",
+    "ratio_progression_nadir",
     "lres"
   )
 
@@ -83,7 +83,7 @@ Glazar_2025_glioma_tgi <- function() {
     # extrapolating the RANO 25% increase in the product of perpendicular
     # diameters to a spherical volume: (sqrt(5)/2)^3 = 5*sqrt(5)/8 = 1.398,
     # rounded to 1.4 in the text and the Stan code.
-    kappa <- fixed(1.4)
+    ratio_progression_nadir <- fixed(1.4)
     label("Progression threshold: tumor volume relative to nadir at progression (unitless)") # Methods, Progression-free survival: kappa = 1.4; Data S2 transformed data kappa = 1.4
 
     # IIV: Table 1 omega is the SD of the log-parameter (Equation 2); the
@@ -120,9 +120,9 @@ Glazar_2025_glioma_tgi <- function() {
     # function of Data S2. Data S2 additionally rounds TTP up to whole days
     # with ceil(); ttp here is the unrounded time.
     if (p < kkill) {
-      w_arg <- -exp(-(res / p) * log(kappa) - 1)
+      w_arg <- -exp(-(res / p) * log(ratio_progression_nadir) - 1)
     } else {
-      w_arg <- -kkill / p * exp((-res * log(kappa) - kkill) / p)
+      w_arg <- -kkill / p * exp((-res * log(ratio_progression_nadir) - kkill) / p)
     }
     w_r <- exp(-1) - 1e-12
     w_s <- w_arg + w_r + 1e-12
@@ -130,9 +130,9 @@ Glazar_2025_glioma_tgi <- function() {
     w_z <- w_z0 * sqrt(1 + w_z0 / (3 * w_r))
     lambert_w <- w_arg * log(1 + exp(1) * w_z) / (w_s + w_z)
     if (p < kkill) {
-      ttp <- (lambert_w + log(kkill / p) + 1) / res + log(kappa) / p
+      ttp <- (lambert_w + log(kkill / p) + 1) / res + log(ratio_progression_nadir) / p
     } else {
-      ttp <- lambert_w / res + log(kappa) / p + kkill / (res * p)
+      ttp <- lambert_w / res + log(ratio_progression_nadir) / p + kkill / (res * p)
     }
 
     tumor_size ~ lnorm(expSd)

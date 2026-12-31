@@ -71,7 +71,7 @@ Yang_2025b_iruplinalkib_mouse_ros1 <- function() {
     # positive model; equations Methods S1 Eq1-7).
     ltumor_exp_growth <- log(0.00851); label("First-order (exponential-phase) tumor growth rate lambda0 (1/h)")  # Table 1 ROS1: lambda0 = 0.00851 1/h (RSE 7.2%)
     ltumor_lin_growth <- log(4.45); label("Zero-order (linear-phase) tumor growth rate lambda1 (mm^3/h)")        # Table 1 ROS1: lambda1 = 4.45 mm3/h (RSE 2.1%)
-    psi <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)")                    # Table 1 ROS1: psi = 20 (FIX)
+    pow_growth_switch <- fixed(20); label("Exponential-to-linear growth switch sharpness psi (unitless)")                    # Table 1 ROS1: psi = 20 (FIX)
     lkkill <- log(0.0739); label("Maximal tumor cell killing rate Kmax (1/h)")                                 # Table 1 ROS1: Kmax = 0.0739 1/h (RSE 34%)
     lkc50 <- log(1221); label("Plasma concentration giving half of Kmax, KC50 (ng/mL)")                       # Table 1 ROS1: KC50 = 1221 ng/mL (RSE 44%)
     ldamage_transit <- log(0.168); label("Damaged-cell transit rate constant k1 (1/h)")                        # Table 1 ROS1: K1 = 0.168 1/h (RSE 52%)
@@ -114,7 +114,7 @@ Yang_2025b_iruplinalkib_mouse_ros1 <- function() {
     # Methods S1 Eq2-5. Growth of the proliferating compartment uses the
     # TOTAL volume in the switch term; Emax kill on the proliferating cells.
     growth <- tumorExpGrowth * cycling_cells /
-      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi)
+      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch)
     killRate <- kmax * Cc / (kc50 + Cc)
 
     d/dt(cycling_cells) <- growth - killRate * cycling_cells

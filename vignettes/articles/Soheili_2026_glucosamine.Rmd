@@ -79,7 +79,7 @@ str(ui$population)
 | `emax_syn`, `ec50_syn` | 0.15, 2.0 ug/mL, fixed | Table 4 |
 | `gag0`, `jsw0`, `pow_jsw` | 0.95, 4.2 mm, 1.0, fixed | Table 4 |
 | `kpl` | 0.02 /day, fixed | Table 4 |
-| `alpha_struct`, `beta_drug`, `ec50_pain` | 150, 5.0, 3.0 ug/mL, fixed | Table 4 |
+| `slope_pain_struct`, `emax_pain`, `ec50_pain` | 150, 5.0, 3.0 ug/mL, fixed | Table 4 |
 | Variability (`eta*`) | CV 40 / 40 / 30 / 15 / 25 / 50 / 35 / 35 percent | `M09_virtual_population.m` 'iiv_cv' |
 | `addSd_jsw`, `addSd_womacpain` | 0.08 mm, 5.0, fixed | Methods 'Model calibration', 'Observation Model' |
 

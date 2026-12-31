@@ -60,12 +60,12 @@ The table below collects them for review.
 | `s_tr` (transition slope, %/yr of baseline) | -1.66 | Plan 2012 Results, 'Structural parameter estimates'. |
 | `s_po` (postmenopausal slope, %/yr) | -0.85 | Plan 2012 Results, 'Structural parameter estimates'. |
 | `s_fi` (final slope, %/yr) | -0.34 | Plan 2012 Results, 'Structural parameter estimates'. |
-| `theta_h` (log baseline hazard at BMD = bmd_ref) | -5.5 (95% CI -5.49 to -5.54) | Plan 2012 Figure 5 right-panel caption. |
-| `theta_bmd` (BMD effect on hazard) | 1.5 (95% CI 1.49-1.52) | Plan 2012 Figure 5 right-panel caption. |
+| `llam_haz_fracture` (log baseline hazard at BMD = bmd_ref) | -5.5 (95% CI -5.49 to -5.54) | Plan 2012 Figure 5 right-panel caption. |
+| `coef_bmd_haz` (BMD effect on hazard) | 1.5 (95% CI 1.49-1.52) | Plan 2012 Figure 5 right-panel caption. |
 | `bmd_ref` (hazard-centring BMD, fixed) | 0.8 g/cm^2 | Plan 2012 Figure 4 caption ('BMD = 0.8 g/cm^2, alpha = 1'). |
 | `addSd` (additive residual SD on BMD) | 0.131 g/cm^2 (95% CI 0.127-0.136) | Plan 2012 Results, BMD panel ('sigma = 0.131'). |
 | BMD piecewise-linear equation | `BMD(t) = b + s_tr*t_{-1,2} + s_po*t_{2,5} + s_fi*t_{5,inf}` | Plan 2012 Methods, 'Models', BMD line; structural form cited from reference [5] (Greendale 2012, J Bone Miner Res). |
-| Hazard equation | `h(t) = exp(theta_h * (1 + theta_bmd * (BMD(t) - bmd_ref)))` | Plan 2012 Figure 5 right-panel caption. |
+| Hazard equation | `h(t) = exp(llam_haz_fracture * (1 + coef_bmd_haz * (BMD(t) - bmd_ref)))` | Plan 2012 Figure 5 right-panel caption. |
 | Survival equation | `S(t) = exp(-(integral h(u) du from t_{j-1} to t_j)^alpha)`, with `alpha = 1` in final model | Plan 2012 Methods, 'Models', Fracture-risk line; final-model alpha = 1 per Figure 4 caption. |
 
 # Virtual cohort
@@ -145,7 +145,7 @@ ggplot(sim_stoch, aes(time, sim, group = id)) +
 ## Figure 4: constant-hazard survival from FMP
 
 For comparison, Plan 2012 Figure 4 shows the survival curve under a constant
-(time-invariant) hazard fixed at `exp(theta_h) = exp(-5.5) ~ 4.1e-3`
+(time-invariant) hazard fixed at `exp(llam_haz_fracture) = exp(-5.5) ~ 4.1e-3`
 events/yr (the value of the time-varying hazard at BMD = `bmd_ref` = 0.8
 g/cm^2). Below we reconstruct this constant-hazard reference by holding the
 hazard constant at its t = 0 value.
@@ -234,8 +234,8 @@ publish <- tibble::tribble(
   "s_tr",      "-1.66 %/yr",    "-1.66",
   "s_po",      "-0.85 %/yr",    "-0.85",
   "s_fi",      "-0.34 %/yr",    "-0.34",
-  "theta_h",   "-5.5 (95% CI -5.49 to -5.54)", "-5.5",
-  "theta_bmd", "1.5 (95% CI 1.49-1.52)",      "1.5",
+  "llam_haz_fracture",   "-5.5 (95% CI -5.49 to -5.54)", "-5.5",
+  "coef_bmd_haz", "1.5 (95% CI 1.49-1.52)",      "1.5",
   "BMDbar",    "0.8 g/cm^2 (fixed)",           "0.8 (fixed)",
   "alpha",     "1 (fixed; exponential RTTE)",  "1 (encoded as cumhaz ODE without alpha exponent)",
   "sigma",     "0.131 g/cm^2 (95% CI 0.127-0.136)", "0.131"
@@ -289,11 +289,11 @@ knitr::kable(publish,
   typical-value (Figure 5 / Figure 7) and stochastic (Figure 3) use cases.
 - **Hazard-model covariates (`observed BMD`, `BMD(t)`, `FMPage`, `time`)
   not all encoded.** The packaged hazard uses `BMD(t)` (the time-varying
-  BMD predicted by the piecewise-linear model) via `theta_bmd`. The
+  BMD predicted by the piecewise-linear model) via `coef_bmd_haz`. The
   poster's 'Investigated covariates' list also enumerates `observed BMD`
   (a time-fixed baseline observation) and `FMPage`; neither has a
   reported coefficient in the poster, and the right-panel caption of
-  Figure 5 shows only `theta_h` and `theta_bmd`. The model therefore
+  Figure 5 shows only `llam_haz_fracture` and `coef_bmd_haz`. The model therefore
   encodes only the BMD(t)-driven covariate effect.
 
 # Source note

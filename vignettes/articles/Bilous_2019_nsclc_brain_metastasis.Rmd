@@ -97,7 +97,7 @@ collected here.
 | `lkkill` (kappa) patient 1 / 2 | 4.46e-3 / 0.0439 1/day | Table 2 |
 | `lthalf_res` (t_res) patient 1 / 2 | 149 / 35.4 day | Table 2 |
 | `lk_formation_metastases` patient 1 / 2 | 2.00e-12 / 1.02e-12 1/(cell day) | Table 2 |
-| `ltau_dorm` patient 1 / 2 | 133 / 171 day | Table 2 |
+| `ltdelay_dormancy` patient 1 / 2 | 133 / 171 day | Table 2 |
 | `addSd_metastases_visible` patient 1 / 2 | 0.3347 / 0.3627 | Table 1 dormancy SSE 4.93 / 1.71, `sqrt(SSE / (N - P))` with N = 47 / 16, P = 3 |
 | `lk_formation_metastases`, `etalk_formation_metastases` adenocarcinoma | median 1.56e-13, omega^2 8.982 | Figure 1A legend mu_pop = 1.39e-11, mu_sigma = 1.24e-9 (mean and SD) |
 | `lk_formation_metastases`, `etalk_formation_metastases` squamous | median 2.79e-15, omega^2 8.289 | Figure 1B legend mu_pop = 1.76e-13, mu_sigma = 1.11e-11 (mean and SD) |
@@ -160,7 +160,7 @@ bm_lesions <- function(sim, mod) {
   data.frame(
     bm = seq_len(n_max),
     birth = birth,
-    tau = exp(par_of(mod, "ltau_dorm")),
+    tau = exp(par_of(mod, "ltdelay_dormancy")),
     alpha = sim$alpha_gomp[1],
     beta = sim$beta_gomp[1],
     td = sim$td[1],

@@ -36,7 +36,7 @@ Cao_2021_covid19_ivdm <- function() {
     concentration = "virus copies/mL; target and infected cells cells/mL; output log10 copies/mL"
   )
 
-  paper_specific_parameters <- c("ltarget0", "lvirus0", "lk_production_virus", "delta_time_hill", "delta_time_max")
+  paper_specific_parameters <- c("lk_production_virus")
 
   compartmentData <- list(
     target = list(
@@ -106,33 +106,33 @@ Cao_2021_covid19_ivdm <- function() {
     label("Initial target-cell density T0, lambda (cells/mL)") # Table 1 'lambda_pop' = 5.76e+3; SI Methods T0 = lambda_pop
     lvirus0 <- fixed(log(10))
     label("Initial free-virus concentration V0 (copies/mL)") # SI Methods V0 = 10 copies/mL; model_22.txt VL_0 = 10
-    lbeta <- log(5.97e-5)
+    lkinfect <- log(5.97e-5)
     label("Viral infectivity beta (mL/virion/day)") # Table 1 'beta_pop' = 5.97e-5
-    ldelta <- log(0.994)
+    lkdeath_infected <- log(0.994)
     label("Infected-cell death rate delta in mild cases (1/day)") # Table 1 'delta_pop' = 0.994
     lk_production_virus <- log(3.84e3)
     label("Viral production rate p (virions/cell/day)") # Table 1 'p_pop' = 3.84e+3
     lkel_virus <- log(25.4)
     label("Viral clearance rate c (1/day)") # Table 1 'c_pop' = 25.4
-    ldelta_t50 <- log(32.6)
+    lkdeath_infected_t50 <- log(32.6)
     label("Time to half-maximal adaptive-immune killing T50 (day)") # Table 1 'T50_pop' = 32.6
-    delta_time_hill <- 8.18
+    kdeath_infected_time_hill <- 8.18
     label("Hill exponent of the time-dependent immune effect n (unitless)") # Table 1 'n_pop' = 8.18
-    delta_time_max <- 175
+    kdeath_infected_time_max <- 175
     label("Maximal immune-induced fold increase in delta, Imax (unitless)") # Table 1 'Imax_pop' = 175 (printed unit day-1; SI Results '175-fold')
 
-    cov_dis_covid19_mod_delta <- -0.294
+    cov_dis_covid19_mod_kdeath_infected <- -0.294
     label("Log-scale effect of moderate COVID-19 on delta (unitless)") # Table 1 'delta_moderate beta' = -0.294; SI Results delta_moderate = delta_pop*exp(beta_moderate)
-    cov_dis_covid19_sev_delta <- -0.942
+    cov_dis_covid19_sev_kdeath_infected <- -0.942
     label("Log-scale effect of severe COVID-19 on delta (unitless)") # Table 1 'delta_severe beta' = -0.942; SI Results delta_severe = delta_pop*exp(beta_severe)
 
     imax_rho <- fixed(0)
     label("Antiviral efficacy epsilon: fractional inhibition of viral production; 0 = untreated (fraction)") # Eq. 1 (1 - epsilon)*p; model_22.txt DEFF = 0.0
 
-    etaldelta ~ 0.171396 # Table 1 omega_delta = 0.414 (SD); variance 0.414^2
+    etalkdeath_infected ~ 0.171396 # Table 1 omega_delta = 0.414 (SD); variance 0.414^2
     etalk_production_virus ~ 2.9584 # Table 1 omega_p = 1.72 (SD); variance 1.72^2
     etalkel_virus ~ 1.5129 # Table 1 omega_c = 1.23 (SD); variance 1.23^2
-    etaldelta_t50 ~ 0.470596 # Table 1 omega_T50 = 0.686 (SD); variance 0.686^2
+    etalkdeath_infected_t50 ~ 0.470596 # Table 1 omega_T50 = 0.686 (SD); variance 0.686^2
 
     addSd <- 1.65
     label("Additive residual SD on log10 viral load (log10 copies/mL)") # Table 1 'a' = 1.65; SI Methods log10(VLobs) - log10(VLpred) ~ a*N(0,1)
@@ -141,20 +141,20 @@ Cao_2021_covid19_ivdm <- function() {
   model({
     T0 <- exp(ltarget0)
     V0 <- exp(lvirus0)
-    beta <- exp(lbeta)
+    kinfect <- exp(lkinfect)
     # SI Results: delta_moderate = delta_pop*exp(beta_moderate),
     # delta_severe = delta_pop*exp(beta_severe); mild is the reference.
-    delta <- exp(ldelta + cov_dis_covid19_mod_delta * DIS_COVID19_MOD +
-      cov_dis_covid19_sev_delta * DIS_COVID19_SEV + etaldelta)
+    kdeath_infected <- exp(lkdeath_infected + cov_dis_covid19_mod_kdeath_infected * DIS_COVID19_MOD +
+      cov_dis_covid19_sev_kdeath_infected * DIS_COVID19_SEV + etalkdeath_infected)
     k_production_virus <- exp(lk_production_virus + etalk_production_virus)
     kel_virus <- exp(lkel_virus + etalkel_virus)
-    delta_t50 <- exp(ldelta_t50 + etaldelta_t50)
+    kdeath_infected_t50 <- exp(lkdeath_infected_t50 + etalkdeath_infected_t50)
 
     # Eq. 1 / model_22.txt: time-dependent adaptive-immune multiplier on the
     # infected-cell death rate, t = days since symptom onset.
-    immune_effect <- 1 + delta_time_max * t^delta_time_hill /
-      (delta_t50^delta_time_hill + t^delta_time_hill)
-    delta_eff <- immune_effect * delta
+    immune_effect <- 1 + kdeath_infected_time_max * t^kdeath_infected_time_hill /
+      (kdeath_infected_t50^kdeath_infected_time_hill + t^kdeath_infected_time_hill)
+    delta_eff <- immune_effect * kdeath_infected
 
     # Eq. 1 / model_22.txt, with two numerical safeguards that leave every
     # non-negative solution unchanged above the 1e-10 copies/mL output floor:
@@ -168,8 +168,8 @@ Cao_2021_covid19_ivdm <- function() {
     #    states would otherwise fall below double precision (~1e-320), where
     #    every rxode2 solver aborts.
     virus_pos <- max(virus, 0)
-    d/dt(target) <- -beta * virus_pos * target
-    d/dt(infected) <- beta * virus_pos * target - delta_eff * (infected - 1e-200)
+    d/dt(target) <- -kinfect * virus_pos * target
+    d/dt(infected) <- kinfect * virus_pos * target - delta_eff * (infected - 1e-200)
     d/dt(virus) <- (1 - imax_rho) * k_production_virus * infected - kel_virus * (virus - 1e-200)
 
     # SI Methods / model_22.txt: T(0) = lambda_pop, I(0) = 1 cell/mL,

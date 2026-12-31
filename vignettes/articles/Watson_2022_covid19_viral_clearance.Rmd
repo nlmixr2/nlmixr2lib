@@ -77,23 +77,23 @@ The same information is available programmatically via the model's
 | Up-and-down trajectory | `A0 + log(x + y) - log(y exp(-x (t - tmax)) + x exp(y (t - tmax)))` | Equation 1; `model_up_down_tdist.stan` |
 | Up-down `e0` (A0) | 4.583 log10 copies/mL | posterior mean of `A0`, `stan_fit_prelim.RData` |
 | Up-down `lkgrow` (x) | log(1.615) /day | posterior mean of `coef[1]` |
-| Up-down `lalpha` (y) | log(0.6234) /day | posterior mean of `coef[2]` |
+| Up-down `lkdecay_viral` (y) | log(0.6234) /day | posterior mean of `coef[2]` |
 | Up-down `tpeak_viral_load` (tmax) | -0.5225 day | posterior mean of `t_max_pop` |
 | Up-down random-effect SDs | 0.8454, 0.6843, 0.4461, 0.4267 | posterior means of `sigmasq_u` (used as SDs in the Stan code) |
 | Up-down correlations | r12 0.4585, r13 0.2434, r14 0.1989, r23 -0.2013, r24 0.7392, r34 0.0821 | posterior mean of `L_Omega %*% t(L_Omega)` |
-| Up-down `addSd`, `nu` | 0.8820; 5 (fixed) | posterior mean of `sigma_vl`; `student_t(5, ...)` in the Stan code |
+| Up-down `addSd`, `dof_resid` | 0.8820; 5 (fixed) | posterior mean of `sigma_vl`; `student_t(5, ...)` in the Stan code |
 | Model 1 | `(A0 + theta1) - alpha exp(theta2) t` | Equation 2 and its hierarchical form; `model_exp_tdist.stan` |
 | Model 1 `e0` (A0) | 4.967 log10 copies/mL | posterior mean of `intercept`, `mod_1.RData`; Suppl. Fig. 1 |
-| Model 1 `lalpha` | log(0.6269) /day | posterior mean of `coef`; Suppl. Fig. 1 |
+| Model 1 `lkdecay_viral` | log(0.6269) /day | posterior mean of `coef`; Suppl. Fig. 1 |
 | Model 1 random-effect SDs, correlation | 0.8489, 0.3995; 0.3961 | posterior means of `sigmasq_u` and of the correlation; Suppl. Fig. 1 (`sigma_u1`, `sigma_u2`) |
-| Model 1 `addSd`, `nu` | 0.8785; 8.680 | posterior means of `sigma_vl`, `t_dof`; Suppl. Fig. 1 |
+| Model 1 `addSd`, `dof_resid` | 0.8785; 8.680 | posterior means of `sigma_vl`, `t_dof`; Suppl. Fig. 1 |
 | Model 2 | `log(exp(A0 + theta1 - alpha exp(theta2) t) + exp(B0 + theta3 - beta exp(theta4) t))` | Equation 3 and its hierarchical form; `model_biexp_tdist.stan` (`log_sum_exp`) |
 | Model 2 `e0_fast` (A0), `e0_slow` (B0) | 5.572, 1.421 log10 copies/mL | posterior means of `intercept[2]`, `intercept[1]`, `mod_2.RData`; Suppl. Fig. 1 |
-| Model 2 `lalpha`, `lbeta` | log(1.056), log(0.2051) /day | posterior means of `coef[2]`, `coef[1]`; Suppl. Fig. 1 |
+| Model 2 `lkdecay_viral_fast`, `lkdecay_viral_slow` | log(1.056), log(0.2051) /day | posterior means of `coef[2]`, `coef[1]`; Suppl. Fig. 1 |
 | Model 2 random-effect SDs | 0.8676, 0.4956, 1.1790, 0.5055 | posterior means of `sigmasq_u`; Suppl. Fig. 1 (`sigma_u1` to `sigma_u4`) |
 | Model 2 correlations | r12 0.2947, r13 0.3009, r14 -0.1654, r23 0.3449, r24 -0.1230, r34 0.2247 | posterior mean of `L_Omega %*% t(L_Omega)` |
-| Model 2 `addSd`, `nu` | 0.7202; 5.524 | posterior means of `sigma_vl`, `t_dof`; Suppl. Fig. 1 |
-| Residual error | Student-t with scale `addSd` and `nu` degrees of freedom on log10 viral load | "Error model for models 1-2"; `student_t(t_dof, pred, sigma_vl)` |
+| Model 2 `addSd`, `dof_resid` | 0.7202; 5.524 | posterior means of `sigma_vl`, `t_dof`; Suppl. Fig. 1 |
+| Residual error | Student-t with scale `addSd` and `dof_resid` degrees of freedom on log10 viral load | "Error model for models 1-2"; `student_t(t_dof, pred, sigma_vl)` |
 
 The covariance entries in `ini()` are `r_ij * sd_i * sd_j`.
 
@@ -239,7 +239,7 @@ fitted model, and are not repeated here.
 
 ```{r fig4a}
 mod_2_drug <- mod_2 |>
-  ini(lalpha = log(1.056 * 1.5), lbeta = log(0.2051 * 1.5))
+  ini(lkdecay_viral_fast = log(1.056 * 1.5), lkdecay_viral_slow = log(0.2051 * 1.5))
 
 t_enrol <- seq(0, 7, length.out = 20) # the authors' sampling grid for Figure 4a
 set.seed(75873426)
@@ -325,7 +325,7 @@ stopifnot(
 The up-and-down model describes the whole trajectory, with time measured
 from each episode's sample with the lowest Ct. Its typical value peaks at
 `e0` at `tpeak_viral_load`, and well after the peak it declines log-linearly
-at the rate `alpha`. Its fitted decline rate (0.62 /day) is close to the
+at the rate `kdecay_viral`. Its fitted decline rate (0.62 /day) is close to the
 clearance rate of Model 1 (0.63 /day), which was fitted to the post-peak
 samples only.
 
@@ -399,7 +399,7 @@ individual random effects of the fit and is not reproduced here.
 - **Convergence of Model 2.** Several Model 2 parameters have a split
   R-hat of 1.10 to 1.13 (`intercept[1]`, `coef[2]`, the SDs of the
   persistence-phase random effects), with small effective sample sizes, so
-  the posterior means of `e0_slow`, `lalpha` and the third and fourth
+  the posterior means of `e0_slow`, `lkdecay_viral_fast` and the third and fourth
   random-effect SDs are less precise than their digits suggest. The paper
   checked convergence by trace plots only.
 - **Natural log and exp on the log10 scale.** Equations 1 and 3 write `log`
@@ -411,7 +411,7 @@ individual random effects of the fit and is not reproduced here.
   variance but enters `diag_pre_multiply(sigmasq_u, L_Omega)`, so it is the
   SD. The packaged variances are its squares.
 - **Model 1 rate symbol.** The paper's text sometimes calls the Model 1 rate
-  `beta`; Equation 2 and the code use `alpha`, as the packaged model does.
+  `kdecay_viral_slow`; Equation 2 and the code use `kdecay_viral`, as the packaged model does.
 - **Priors.** The Methods give the prior of the persistence-phase rate as
   Normal(0.1, 1); the deposited code used Normal(1, 1) (`coef_2_prior = 1`).
   This affects only the fit, not the packaged values.

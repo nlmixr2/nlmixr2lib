@@ -90,7 +90,7 @@ Dai_2021_covid19_qsp <- function() {
     "AT1_postclear",
     "AT2_postclear"
   )
-  paper_specific_parameters <- c("b_n", "emax_activation_infected", "emax_activation_virus", "f_int", "k_v_innate")
+  paper_specific_parameters <- c("b_n", "f_int", "k_v_innate")
 
   units <- list(
     time = "h",
@@ -251,12 +251,12 @@ Dai_2021_covid19_qsp <- function() {
 
     # ---- Viral and alveolar cell dynamics ----
     a_v <- 0.8; label("Viral shedding rate per infected cell (virions/mL/cell/h)") # Table S6 Parameters row 1
-    beta_inf <- 4.725e-12; label("Viral infection (endocytosis) rate constant of AT2 cells (mL/virion/h)") # Table S6 Parameters row 2
+    kinfect <- 4.725e-12; label("Viral infection (endocytosis) rate constant of AT2 cells (mL/virion/h)") # Table S6 Parameters row 2
     km_int_ifnb <- 36; label("IC50 of type I IFN inhibition of AT2 infection (pmol)") # Table S6 Parameters row 3
     f_int <- 1; label("Fraction of endocytosed virus removed from the free pool (unitless)") # Table S6 Parameters row 6
     b_v <- 0.00555; label("Endogenous viral clearance rate (1/h)") # Table S6 Parameters row 4
     k_v_innate <- 1e-11; label("Phagocytic clearance of virus and infected cells by DC and M1 (1/cell/h)") # Table S6 Parameters row 5
-    mu_at2 <- 0.0002674166666667; label("Basal regeneration rate of AT2 cells (1/h)") # Table S6 Parameters row 7
+    kgrow_at2 <- 0.0002674166666667; label("Basal regeneration rate of AT2 cells (1/h)") # Table S6 Parameters row 7
     k_mu_at2 <- 30; label("Amplification of AT2 regeneration by alveolar-cell deficit (unitless)") # Table S6 Parameters row 31
     km_at1_at2 <- 0.9; label("Half-saturation (fraction of reference) of the deficit-driven regeneration and differentiation (unitless)") # Table S6 Parameters row 11
     k_at1_at2 <- 0.0001069666666667; label("Basal differentiation rate of AT2 to AT1 cells (1/h)") # Table S6 Parameters row 10
@@ -277,7 +277,7 @@ Dai_2021_covid19_qsp <- function() {
     k_kill <- 1.84166e-9; label("CTL killing rate constant of infected cells (1/cell/h)") # Table S6 Parameters row 13
     k_ifnb_kill <- 1.1; label("Maximal type I IFN potentiation of CTL killing (unitless)") # Table S6 Parameters row 12
     km_kill <- 5e5; label("EC50 of type I IFN potentiation of CTL killing (pmol)") # Table S6 Parameters row 14
-    mu_at1 <- 0; label("Regeneration rate of AT1 cells toward the reference (0 = AT1 sourced only from AT2) (1/h)") # Table S6 Parameters row 17
+    kgrow_at1 <- 0; label("Regeneration rate of AT1 cells toward the reference (0 = AT1 sourced only from AT2) (1/h)") # Table S6 Parameters row 17
     b_at1 <- 0.00016045; label("Death rate of healthy AT1 cells (1/h)") # Table S6 Parameters row 20
     b_dat1 <- 0.05; label("Death rate of damaged AT1 and damaged AT2 cells (1/h)") # Table S6 Parameters row 21
 
@@ -557,7 +557,7 @@ Dai_2021_covid19_qsp <- function() {
     tr_Treg <- ktr_Treg * (Treg / vol_alv_ml - Treg_c)
 
     # ---- Virus and alveolar cells (Supplementary Equations 1-6) ----
-    virus_endocytosis <- inf_on * beta_inf * AT2 * V * (1 - IFNb / (km_int_ifnb + IFNb))
+    virus_endocytosis <- inf_on * kinfect * AT2 * V * (1 - IFNb / (km_int_ifnb + IFNb))
     prod_virus_shedding <- inf_on * a_v * I
     damage_cyt_AT <- k_damage_cyt *
       (k_damage_tnfa * (TNFa / (km_damage_tnfa + TNFa)) +
@@ -574,13 +574,13 @@ Dai_2021_covid19_qsp <- function() {
     defAT <- defAT_raw * (defAT_raw > 0)
     defAT1_raw <- cleared * (-AT1_postclear * hat1) + (1 - cleared) * (refAT1 - AT1)
     defAT1 <- defAT1_raw * (defAT1_raw > 0)
-    growth_AT2 <- mu_at2 * (1 + k_mu_at2 * (defAT / (km_at1_at2 * (refAT1 + refAT2) + defAT))) * AT2
+    growth_AT2 <- kgrow_at2 * (1 + k_mu_at2 * (defAT / (km_at1_at2 * (refAT1 + refAT2) + defAT))) * AT2
     diff_AT2 <- k_at1_at2 * AT2 * (1 + k_diff_at1 * defAT1 / (km_at1_at2 * refAT1 + defAT1))
     kill_CTL_I <- k_kill * (1 + k_ifnb_kill * IFNb / (km_kill + IFNb)) * I * CTL
 
     rhs_AT2 <- growth_AT2 - virus_endocytosis - damage_ROS_AT2 * AT2 - b_at2 * AT2 -
       damage_cyt_AT * AT2 - diff_AT2
-    rhs_AT1 <- mu_at1 * defAT1_raw - damage_ROS_AT2 * AT1 - b_at1 * AT1 -
+    rhs_AT1 <- kgrow_at1 * defAT1_raw - damage_ROS_AT2 * AT1 - b_at1 * AT1 -
       damage_cyt_AT * AT1 + diff_AT2
 
     d/dt(V) <- prod_virus_shedding - f_int * virus_endocytosis - b_v * V -

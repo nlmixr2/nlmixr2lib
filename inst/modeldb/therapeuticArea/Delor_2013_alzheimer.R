@@ -103,7 +103,15 @@ Delor_2013_alzheimer <- function() {
 
   paper_specific_compartments <- c("a_fast", "cdr_mix")
 
-  paper_specific_parameters <- c("lrate_fast", "lrate_slow", "ldot", "blc", "lpl", "logit_p_slow")
+  paper_specific_parameters <- c(
+    "lrate_fast",
+    "lrate_slow",
+    "ldot",
+    "blc",
+    "lpl",
+    "logit_p_slow",
+    "lkaccel_progression"
+  )
 
   ini({
     # Final-model parameter estimates from Delor 2013 Table 2 (right column,
@@ -132,10 +140,10 @@ Delor_2013_alzheimer <- function() {
 
     # Multiplicative disease-progression acceleration term alpha (1/year),
     # active in the fast-progression branch only.
-    lalpha <- log(0.0499); label("Log of typical multiplicative disease-progression acceleration alpha; fast branch only (1/year)")
+    lkaccel_progression <- log(0.0499); label("Log of typical multiplicative disease-progression acceleration alpha; fast branch only (1/year)")
     # Delor 2013 Table 2 final 'Multiplicative term (alpha)' = 0.0499.
 
-    cov_mmse_alpha <- -2.01; label("Power exponent for baseline SCORE_MMSE on alpha; alpha scales as (SCORE_MMSE/26)^cov_mmse_alpha (unitless)")
+    cov_mmse_kaccel_progression <- -2.01; label("Power exponent for baseline SCORE_MMSE on alpha; alpha scales as (SCORE_MMSE/26)^cov_mmse_alpha (unitless)")
     # Delor 2013 Table 2 final 'COV SCORE_MMSE on alpha' = -2.01. Centring 26 per
     # Table 1 Part III 'Final' row. (The estimated effect was tested last by
     # the source authors via GAM-selected covariates; numerically unstable
@@ -195,7 +203,7 @@ Delor_2013_alzheimer <- function() {
     # when implementing IIV on parameter DOT'). For alpha and PL the CVs are
     # 64% and 86% respectively.
     etaldot   ~ 0.000225  # omega^2 = log(1 + 0.015^2) ~ 0.000225; Table 2 final IIV(DOT) = 1.5%.
-    etalalpha ~ log(1 + 0.64^2)  # Table 2 final IIV(alpha) = 64%.
+    etalkaccel_progression ~ log(1 + 0.64^2)  # Table 2 final IIV(alpha) = 64%.
     etalpl    ~ log(1 + 0.86^2)  # Table 2 final IIV(PL) = 86%.
 
     # Residual error. The source paper performs the fit in the logit domain
@@ -226,8 +234,8 @@ Delor_2013_alzheimer <- function() {
     dot_indiv <- exp(ldot + etaldot) *
                  (SCORE_CDR_SOB / 2)^cov_cdr_sob_dot *
                  (SCORE_ADAS_COG / 12.67)^cov_adas_cog_dot
-    alpha_indiv <- exp(lalpha + etalalpha) *
-                   (SCORE_MMSE / 26)^cov_mmse_alpha
+    alpha_indiv <- exp(lkaccel_progression + etalkaccel_progression) *
+                   (SCORE_MMSE / 26)^cov_mmse_kaccel_progression
     pl_indiv  <- exp(lpl + etalpl)
     kpl_indiv <- exp(lkplacebo)
     rate_fast <- exp(lrate_fast)

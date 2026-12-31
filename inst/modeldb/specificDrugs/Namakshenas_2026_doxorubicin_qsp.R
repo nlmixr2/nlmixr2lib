@@ -50,25 +50,18 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     "cdox_it"
   )
   paper_specific_parameters <- c(
-    "alpha37",
-    "alpha42",
+    "f_release_37c",
+    "f_release_42c",
     "c0lip",
     "fiw_tumor",
     "fpst",
-    "slope_uptake",
-    "bmax_uptake",
     "k_uptake_efflux",
-    "slope_efflux",
     "kelim_dox",
     "kelim_lip",
-    "km_uptake",
     "kltsp",
     "ksplt",
     "ppe_dox",
     "ppe_lip",
-    "rho_cells",
-    "tau37",
-    "tau42",
     "theat_end",
     "theat_start",
     "ttran",
@@ -186,7 +179,7 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     vp <- fixed(0.23)       ; label("Tumor plasma volume fraction (unitless)")     # Table 1 vp = 0.23 (Ten Hagen 2021)
     few_tumor <- fixed(0.28)       ; label("Tumor EES volume fraction (unitless)")        # Table 1 ve = 0.28 (Ten Hagen 2021)
     fiw_tumor <- fixed(0.49)       ; label("Tumor intracellular volume fraction (unitless)") # Table 1 vi = 0.49 (Ten Hagen 2021)
-    rho_cells <- fixed(5e8) ; label("Tumor cell density (cells/mL)")               # Table 1 rho_cells = 5e8 cells/mL (Del Monte 2009)
+    density_cell_tumor <- fixed(5e8) ; label("Tumor cell density (cells/mL)")               # Table 1 rho_cells = 5e8 cells/mL (Del Monte 2009)
 
     # --- Transport parameters (Table 1) ---
     fpst <- fixed(0.047)    ; label("Systemic-to-tumor plasma flow (mL/mL/s)")     # Table 1 FpST = 0.047 mL_blood/(mL_tissue.s) (Ten Hagen 2021); converted to /h in model()
@@ -204,10 +197,10 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
 
     # --- TSL release parameters (Table 1) ---
     kelim_lip <- fixed(0.8) ; label("Systemic elimination rate of liposomes (1/h)")  # Table 1 kelim,lip = 0.8 /h (Gasselhuber 2012)
-    alpha37 <- fixed(0.2)   ; label("Fractional DOX release at 37 C (unitless)")      # Table 1 alpha37 = 0.2 (Gasselhuber 2012)
-    alpha42 <- fixed(0.8)   ; label("Fractional DOX release at 42 C (unitless)")      # Table 1 alpha42 = 0.8 (Gasselhuber 2012)
-    tau37 <- fixed(120)     ; label("TSL leakage time constant at 37 C (s)")          # Table 1 tau37 = 120 s (Gasselhuber 2012); R37 = 1/tau37
-    tau42 <- fixed(2)       ; label("TSL release time constant at 42 C (s)")          # Table 1 tau42 = 2 s (Gasselhuber 2012); R42 = 1/tau42
+    f_release_37c <- fixed(0.2)   ; label("Fractional DOX release at 37 C (unitless)")      # Table 1 alpha37 = 0.2 (Gasselhuber 2012)
+    f_release_42c <- fixed(0.8)   ; label("Fractional DOX release at 42 C (unitless)")      # Table 1 alpha42 = 0.8 (Gasselhuber 2012)
+    time_constant_release_37c <- fixed(120)     ; label("TSL leakage time constant at 37 C (s)")          # Table 1 tau37 = 120 s (Gasselhuber 2012); R37 = 1/tau37
+    time_constant_release_42c <- fixed(2)       ; label("TSL release time constant at 42 C (s)")          # Table 1 tau42 = 2 s (Gasselhuber 2012); R42 = 1/tau42
 
     # --- Cellular uptake parameters (Table 2). Default = L-DAN (NSCLC), the
     #     cell line used for the Motamarry 2019 Lewis lung carcinoma
@@ -238,13 +231,13 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     # ===================================================================
     # Unit conversions to the HOURS time base.
     # ===================================================================
-    r37 <- 3600 / tau37         # 37 C characteristic release rate (1/h)
-    r42 <- 3600 / tau42         # 42 C characteristic release rate (1/h)
+    r37 <- 3600 / time_constant_release_37c         # 37 C characteristic release rate (1/h)
+    r42 <- 3600 / time_constant_release_42c         # 42 C characteristic release rate (1/h)
     fpst_h <- fpst * 3600       # systemic-to-tumor plasma flow (mL/(mL.h))
     ttran_h <- ttran / 3600     # tumor transit time (h)
     # (ng/1e5 cells) -> (ug/mL) using the tumor cell density: a per-cell
     # amount of 1 ng/1e5 cells at rho_cells cells/mL is rho_cells/1e8 ug/mL.
-    conv <- rho_cells / 1e8
+    conv <- density_cell_tumor / 1e8
     # systemic plasma -> (VpT/(VpS.vp)) scales a tumor-volume-referenced flux
     # to a systemic-plasma concentration change (Eqs 1a terms 2 and 4).
     vfac <- v_tumor_plasma / (v_systemic_plasma * vp)
@@ -253,7 +246,7 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     # Temperature regime. hyper = 1 during the hyperthermia window.
     # ===================================================================
     hyper <- (t >= theat_start) * (t < theat_end)
-    alpha_cur <- hyper * alpha42 + (1 - hyper) * alpha37
+    alpha_cur <- hyper * f_release_42c + (1 - hyper) * f_release_37c
     r_cur <- hyper * r42 + (1 - hyper) * r37
     # Time reference for the EES release: time since heating onset during
     # hyperthermia, time since dose otherwise. The paper writes RlsT,e with a
@@ -267,8 +260,8 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     # Release-rate functions (Eqs 1b, 1c, 2b).
     # ===================================================================
     # Systemic plasma TSL release, always at 37 C (Eq 2b, theta = 37).
-    rls_s <- alpha37 * r37 * exp(-r37 * t) /
-      (1 - alpha37 + alpha37 * exp(-r37 * t))
+    rls_s <- f_release_37c * r37 * exp(-r37 * t) /
+      (1 - f_release_37c + f_release_37c * exp(-r37 * t))
     # Tumor EES TSL release (Eq 2b, theta = current regime).
     rls_te <- alpha_cur * r_cur * exp(-r_cur * trel) /
       (1 - alpha_cur + alpha_cur * exp(-r_cur * trel))
@@ -276,9 +269,9 @@ Namakshenas_2026_doxorubicin_qsp <- function() {
     # is the 42 C burst alpha42*(1 - exp(-R42*ttran)); at 37 C it is the slow
     # transit-loss form, floored at 0 (the printed 37 C expression evaluates
     # to a negligibly small, marginally negative number near t = 0).
-    floss_hot <- alpha42 * (1 - exp(-r42 * ttran_h))
-    floss_cold <- 1 - (1 - alpha37 + alpha37 * exp(-r37 * (t - ttran_h))) /
-      (1 - alpha37 + alpha37 * exp(-r37 * t))
+    floss_hot <- f_release_42c * (1 - exp(-r42 * ttran_h))
+    floss_cold <- 1 - (1 - f_release_37c + f_release_37c * exp(-r37 * (t - ttran_h))) /
+      (1 - f_release_37c + f_release_37c * exp(-r37 * t))
     floss <- hyper * floss_hot + (1 - hyper) * max(floss_cold, 0)
     # Average liposomal DOX concentration in tumor plasma, plug-flow transit
     # with temperature-dependent release (Eq 1c).

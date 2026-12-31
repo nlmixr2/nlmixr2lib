@@ -369,7 +369,7 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     label("Rifampicin unbound-blood overall hepatic intrinsic clearance fB*CLint,all (L/h/kg)") # Table 1 Rifampicin fB CLint,all 0.251
     rdif_rif <- fixed(0.129)
     label("Rifampicin Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Rifampicin Rdif 0.129
-    beta_rif <- fixed(0.2)
+    f_elimination_liver_rifampicin <- fixed(0.2)
     label("Rifampicin beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Rifampicin beta 0.2
     ps_dif_ratio_liver_rifampicin <- fixed(0.778)
     label("Rifampicin gamma = PSdif,inf / PSdif,eff (unitless)") # Table 1 Rifampicin gamma 0.778
@@ -435,7 +435,7 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     label("Repaglinide unbound fraction in hepatocytes (unitless)") # Table 1 Repaglinide fH 0.0123
     rdif <- fixed(0.392)
     label("Repaglinide Rdif = PSdif,inf / PSact,inf (unitless)") # Table 1 Repaglinide Rdif 0.392
-    beta_liver <- fixed(0.2)
+    f_elimination_liver <- fixed(0.2)
     label("Repaglinide beta, rate-determining fraction of hepatic clearance (unitless)") # Table 1 Repaglinide beta 0.2/0.5/0.8 (sensitivity values); 0.2 used here
     ratio_passive_diffusion_influx_efflux <- fixed(0.578)
     label("Repaglinide gamma = PSdif,inf / PSdif,eff (unitless)") # Table 1 Repaglinide gamma 0.578
@@ -482,10 +482,10 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     # ------------------------------------------------------------------
     kin_rif <- exp(lkin_rif)
     cl_int_all_rif <- fbclint_all_rif * WT / fu_blood_rifampicin
-    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / beta_rif * km_oatp_rif
-    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif
-    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / beta_rif / ps_dif_ratio_liver_rifampicin
-    cl_int_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - beta_rif) / ps_dif_ratio_liver_rifampicin
+    vmax_oatp_rif <- 1 / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin * km_oatp_rif
+    ps_dif_inf_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin
+    ps_dif_eff_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / f_elimination_liver_rifampicin / ps_dif_ratio_liver_rifampicin
+    cl_int_met_rif <- rdif_rif / (1 + rdif_rif) * cl_int_all_rif / (1 - f_elimination_liver_rifampicin) / ps_dif_ratio_liver_rifampicin
     ps_ent_rif <- ps_dif_ent_rif * WT
     q_gut_rif <- fu_enterocyte_rifampicin * ps_ent_rif * qvilli / (qvilli + fu_blood_rifampicin * ps_ent_rif)
     cl_met_ent_rif <- (q_gut_rif * (1 / fg_rif - 1) - (1 - fa_rif) * fu_enterocyte_rifampicin * ps_ent_rif) / fu_enterocyte_rifampicin
@@ -603,10 +603,10 @@ Asaumi_2019_repaglinide_rifampicin_pbpk <- function() {
     pc_skin <- exp(lpc_skin)
     pc_adipose <- exp(lpc_adipose)
     cl_int_all <- fbclint_all * WT / fu_blood
-    ps_act_inf <- 1 / (1 + rdif) * cl_int_all / beta_liver
-    ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / beta_liver
-    ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / beta_liver / ratio_passive_diffusion_influx_efflux
-    cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - beta_liver) / ratio_passive_diffusion_influx_efflux
+    ps_act_inf <- 1 / (1 + rdif) * cl_int_all / f_elimination_liver
+    ps_dif_inf <- rdif / (1 + rdif) * cl_int_all / f_elimination_liver
+    ps_dif_eff <- rdif / (1 + rdif) * cl_int_all / f_elimination_liver / ratio_passive_diffusion_influx_efflux
+    cl_int_h <- rdif / (1 + rdif) * cl_int_all / (1 - f_elimination_liver) / ratio_passive_diffusion_influx_efflux
     upt1 <- fu_blood * (ps_act_inf * (1 + f_oatp1b * (oatp1b_liver1 - 1)) / (1 + fu_blood_rifampicin * is_liver1_rif / ki_oatp_rif) + ps_dif_inf) * is_liver1
     eff1 <- fu_hepatocyte * ps_dif_eff * int_liver1
     ind1 <- 1 + fm_cyp3a4 * (enzyme_3a4_liver1 - 1) + fm_cyp2c8 * (enzyme_2c8_liver1 - 1)

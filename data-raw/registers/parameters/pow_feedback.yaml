@@ -121,5 +121,13 @@ former_names:
   now: lpow_feedback_wbc
   models: 1
   step: friberg-feedback
+- name: lbeta
+  now: lpow_feedback_egress
+  models: 3
+  step: greek-letters
+- name: lgamma1
+  now: lpow_feedback
+  models: 1
+  step: greek-letters
 gloss: canonical feedback exponent of a Friberg-type model
 section: Paper-named mechanistic parameters

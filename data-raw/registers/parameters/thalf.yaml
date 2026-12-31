@@ -20,5 +20,25 @@ former_names:
   now: thalf_c1inh_bound
   models: 1
   step: binding-state
+- name: beta_pv_erlbl
+  now: thalf_portal_vein_erlbl
+  models: 2
+  step: greek-letters
+- name: beta_pv_erlpost
+  now: thalf_portal_vein_erlpost
+  models: 2
+  step: greek-letters
+- name: beta_pv_rifbl
+  now: thalf_portal_vein_rifbl
+  models: 2
+  step: greek-letters
+- name: beta_pv_rifpost
+  now: thalf_portal_vein_rifpost
+  models: 2
+  step: greek-letters
+- name: eta_halflife
+  now: thalf_inhibition_et_a
+  models: 1
+  step: greek-letters
 gloss: canonical bare elimination half-life
 section: Bare structural PK parameters

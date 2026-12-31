@@ -97,17 +97,15 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
     "fslope1_mino",
     "slope2_mino",
     "fslope2_mino",
-    "gamma1_mino",
     "slope3_mino",
     "slope1_pmb",
     "fslope1_pmb",
     "slope2_pmb",
     "fslope2_pmb",
-    "gamma1_pmb",
     "slope3_pmb",
     "fec50_int",
     "slope4_int",
-    "gamma4_int"
+    "pow_pmb_kon_mino"
   )
 
   ini({
@@ -129,7 +127,7 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
     fslope1_mino <- 1.55; label("ARU705 scaling factor on the MIN Slope1 (unitless)") # Table 3: Slope1 MIN ARU705 = 1.55 (6.2%)
     slope2_mino <- 0.000179; label("ARU613 slope of the linear function for the MIN adaptive-resistance on-rate, Slope2 (L/mg/h)") # Table 3: Slope2 MIN ARU613 = 0.000179
     fslope2_mino <- 2.23; label("ARU705 scaling factor on the MIN Slope2 (unitless)") # Table 3: Slope2 MIN ARU705 = 2.23 (15%)
-    gamma1_mino <- 0.546; label("Exponent of the power function for the MIN kill rate, gamma1 (unitless)") # Table 3: gamma1 MIN ARU613 = 0.546 (not re-estimated for ARU705)
+    pow_drug_effect_mino <- 0.546; label("Exponent of the power function for the MIN kill rate, gamma1 (unitless)") # Table 3: gamma1 MIN ARU613 = 0.546 (not re-estimated for ARU705)
     slope3_mino <- -10.2; label("Slope of the linear adaptive-resistance function for MIN, Slope3 (unitless)") # Table 3: Slope3 MIN ARU613 = -10.2 (not re-estimated for ARU705)
 
     # --- Polymyxin B single-drug parameters (Table 3, PMB) -------------------
@@ -137,7 +135,7 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
     fslope1_pmb <- 57.1; label("ARU705 scaling factor on the PMB Slope1 (unitless)") # Table 3: Slope1 PMB ARU705 = 57.1 (3.9%)
     slope2_pmb <- 0.00402; label("ARU613 slope of the linear function for the PMB adaptive-resistance on-rate, Slope2 (L/mg/h)") # Table 3: Slope2 PMB ARU613 = 0.00402
     fslope2_pmb <- 50.4; label("ARU705 scaling factor on the PMB Slope2 (unitless)") # Table 3: Slope2 PMB ARU705 = 50.4 (3.9%)
-    gamma1_pmb <- 1.20; label("Exponent of the power function for the PMB kill rate, gamma1 (unitless)") # Table 3: gamma1 PMB ARU613 = 1.20 (not re-estimated for ARU705)
+    pow_drug_effect_pmb <- 1.20; label("Exponent of the power function for the PMB kill rate, gamma1 (unitless)") # Table 3: gamma1 PMB ARU613 = 1.20 (not re-estimated for ARU705)
     slope3_pmb <- 1; label("Slope of the linear adaptive-resistance function for PMB, Slope3 (unitless)") # Table 3: Slope3 PMB ARU613 = 1 (not re-estimated for ARU705)
 
     # --- PMB-on-MIN interaction (Table 3, combination-specific) --------------
@@ -145,7 +143,7 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
     ec50_int <- 0.285; label("ARU613 PMB concentration giving half of Emax on the MIN kill rate, EC50 (mg/L)") # Table 3: EC50 ARU613 = 0.285 mg/L
     fec50_int <- 0.553; label("ARU705 scaling factor on the interaction EC50 (unitless)") # Table 3: EC50 ARU705 = 0.553 (13%)
     slope4_int <- 8.32; label("Slope of the PMB power function on the MIN adaptive-resistance on-rate, Slope4 (unitless)") # Table 3: Slope4 ARU613 = 8.32 (ARU705 '-', not re-estimated)
-    gamma4_int <- 0.479; label("Exponent of the PMB power function on the MIN adaptive-resistance on-rate, gamma4 (unitless)") # Table 3: gamma4 ARU613 = 0.479 (ARU705 '-', not re-estimated)
+    pow_pmb_kon_mino <- 0.479; label("Exponent of the PMB power function on the MIN adaptive-resistance on-rate, gamma4 (unitless)") # Table 3: gamma4 ARU613 = 0.479 (ARU705 '-', not re-estimated)
 
     # --- Residual error -------------------------------------------------------
     addSd <- fixed(0); label("Additive residual SD on the log10 bacterial count; not reported (log10 CFU/mL)") # Not reported in Olsson 2024 (typical-value predictions only)
@@ -161,8 +159,8 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
 
     # Eqs 4-5: power-function kill rates. PMB raises the MIN kill rate through an
     # Emax function of the PMB concentration (Eq 5 reduces to Eq 4 when cpmb = 0).
-    kdrug_pmb <- slope1_pmb * fslope1_pmb * cpmb^gamma1_pmb
-    kdrug_mino <- slope1_mino * fslope1_mino * cmino^gamma1_mino *
+    kdrug_pmb <- slope1_pmb * fslope1_pmb * cpmb^pow_drug_effect_pmb
+    kdrug_mino <- slope1_mino * fslope1_mino * cmino^pow_drug_effect_mino *
       (1 + emax_int * cpmb / (ec50_int * fec50_int + cpmb))
 
     # Eq 6: adaptive-resistance inhibition, beta = 1 for PMB and -1 for MIN.
@@ -172,7 +170,7 @@ Olsson_2024_polymyxinB_minocycline_ARU705 <- function() {
     # Eqs 9-10: on-rates of adaptive resistance. PMB raises the MIN on-rate
     # through a power function of the PMB concentration (Eq 10).
     kon_pmb <- slope2_pmb * fslope2_pmb * cpmb
-    kon_mino <- slope2_mino * fslope2_mino * cmino * (1 + slope4_int * cpmb^gamma4_int)
+    kon_mino <- slope2_mino * fslope2_mino * cmino * (1 + slope4_int * cpmb^pow_pmb_kon_mino)
 
     # Eqs 1-2: bacterial states. The growth term is gated off once the total
     # count falls below 0.01 CFU/mL (1 CFU in the 100 mL working volume): the

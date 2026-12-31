@@ -77,7 +77,7 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     )
   )
 
-  paper_specific_parameters <- c("llambda_death", "logitpsurv_base")
+  paper_specific_parameters <- c("logitpsurv_base")
 
   population <- list(
     species = "rabbit (New Zealand White) + cynomolgus macaque",
@@ -141,8 +141,8 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     ed50   <- 1.640; label("Obiltoxaximab dose giving half-maximal effect on P(cure) (mg/kg)")        # Table S2 ED50 = 1.640 (95% CI 0.515, 5.22)
     cov_bact_ptt_log10cfu_psurv <- 0.296; label("Rate for log10(PTT bacteremia) on P(cure); 1/(log10 CFU) (not stated)")               # Table S2 theta1 = 0.296 (95% CI 0.206, 0.386)
     cov_bact_ptt_log10cfu_psurv_exp <- 1.320; label("Exponent for the quantitative bacteremia effect (unitless)")              # Table S2 theta2 = 1.320 (95% CI 0.534, 2.11)
-    llambda_death <- -2.240; label("Intercept of log Weibull death rate lambda (1/day)")                # Table S2 lambda0 = -2.240 (95% CI -2.5, -1.98)
-    cov_bact_ptt_log10cfu_lambda_death <- 0.171;  label("Slope of log10(PTT bacteremia) on log Weibull death rate; 1/(log10 CFU) (not stated)") # Table S2 lambda1 = 0.171 (95% CI 0.166, 0.226)
+    llam_haz_death <- -2.240; label("Intercept of log Weibull death rate lambda (1/day)")                # Table S2 lambda0 = -2.240 (95% CI -2.5, -1.98)
+    cov_bact_ptt_log10cfu_lam_haz_death <- 0.171;  label("Slope of log10(PTT bacteremia) on log Weibull death rate; 1/(log10 CFU) (not stated)") # Table S2 lambda1 = 0.171 (95% CI 0.166, 0.226)
     alfa_haz   <- 2.830;  label("Weibull shape parameter (unitless)")                                    # Table S2 alpha = 2.830 (95% CI 2.52, 3.18)
   })
 
@@ -182,7 +182,7 @@ Nagy_2017_obiltoxaximab_survival <- function() {
     # ------------------------------------------------------------------
     # 2. Weibull death rate for the non-cured fraction.
     # ------------------------------------------------------------------
-    lambda <- exp(llambda_death + cov_bact_ptt_log10cfu_lambda_death * BACT_PTT_LOG10CFU)
+    lambda <- exp(llam_haz_death + cov_bact_ptt_log10cfu_lam_haz_death * BACT_PTT_LOG10CFU)
 
     # ------------------------------------------------------------------
     # 3. Cure-rate (mixture) survivor function. As t grows the Weibull

@@ -65,7 +65,7 @@ Lisowski_2026_PB28_viraldynamics <- function() {
   )
 
   paper_specific_parameters <- c(
-    "lomega0",
+    "larea_kwash",
 
     "ltaui",
 
@@ -73,9 +73,9 @@ Lisowski_2026_PB28_viraldynamics <- function() {
 
     "nlat",
 
-    "omega_d",
+    "sd_time_wash",
 
-    "omega_t"
+    "time_wash"
   )
 
   compartmentData <- list(
@@ -148,7 +148,7 @@ Lisowski_2026_PB28_viraldynamics <- function() {
     # and no residual error (the authors' sigma is a per-concentration SD
     # of the data, not a tabulated model parameter).
     # -------------------------------------------------------------------
-    lbeta <- log(2.85e-7)
+    lkinfect <- log(2.85e-7)
     label("Infection rate constant beta (mL/(PFUe*h))") # Table 2 beta = 2.85e-7 (joint); 95% CI [1.49, 7.96]e-7
     ltaul <- log(11.96)
     label("Mean duration of the latent (eclipse) phase tauL (h)") # Table 2 tauL = 11.96 (joint); 95% CI [1.94, 16.77]
@@ -158,11 +158,11 @@ Lisowski_2026_PB28_viraldynamics <- function() {
     label("Number of latent-phase compartments nL (unitless)") # Table 2 nL = 4 (joint; discrete, 95% CI [2, 48])
     lp_virus <- log(3.09e5)
     label("Virus production rate constant p (PFUe/(h*mL))") # Table 2 p = 3.09e5 (joint); 95% CI [0.38, 11.77]e5
-    lomega0 <- log(0.62)
+    larea_kwash <- log(0.62)
     label("Washing rate constant omega0 (unitless)") # Table 2 omega0 = 0.62 (joint); 95% CI [0.41, 0.86]
-    omega_t <- fixed(1)
+    time_wash <- fixed(1)
     label("Timing of the one-time medium wash omega_t (h)") # Methods: omega_t = 1 h (fixed, as in Bernhauerova 2021)
-    omega_d <- fixed(0.05)
+    sd_time_wash <- fixed(0.05)
     label("Standard deviation (width) of the wash omega_d (h)") # Methods: omega_d = 0.05 h (fixed; ~3 min wash)
 
     # -------------------------------------------------------------------
@@ -178,11 +178,11 @@ Lisowski_2026_PB28_viraldynamics <- function() {
   })
 
   model({
-    beta <- exp(lbeta)
+    kinfect <- exp(lkinfect)
     tauL <- exp(ltaul)
     tauI <- exp(ltaui)
     p_virus <- exp(lp_virus)
-    omega0 <- exp(lomega0)
+    area_kwash <- exp(larea_kwash)
     ic50 <- exp(lic50)
 
     # PB28 inhibition efficacy (Equation 6); CONC_PB28_UM is the static
@@ -192,16 +192,16 @@ Lisowski_2026_PB28_viraldynamics <- function() {
 
     # One-time medium wash ~1 h after infection (Equation 7): a narrow
     # Gaussian first-order loss on free virus.
-    wash <- omega0 / sqrt(2 * pi * omega_d^2) *
-      exp(-(time - omega_t)^2 / (2 * omega_d^2))
+    wash <- area_kwash / sqrt(2 * pi * sd_time_wash^2) *
+      exp(-(time - time_wash)^2 / (2 * sd_time_wash^2))
 
     # Latent-chain progression rate (nL stages of mean total duration tauL).
     ktr <- nlat / tauL
 
     # Equations 1-5. The 4-stage latent chain lat1-lat4 is written out
     # because nL = 4 for the joint fit.
-    d/dt(target) <- -beta * virus * target
-    d/dt(lat1) <- beta * virus * target - ktr * lat1
+    d/dt(target) <- -kinfect * virus * target
+    d/dt(lat1) <- kinfect * virus * target - ktr * lat1
     d/dt(lat2) <- ktr * (lat1 - lat2)
     d/dt(lat3) <- ktr * (lat2 - lat3)
     d/dt(lat4) <- ktr * (lat3 - lat4)

@@ -163,7 +163,7 @@ entry. Collected here for review.
 | `lkdelay` (kt) | 0.030 /h, fixed | Table 1, footnote a; Results "typical half-life of 23.1 h before maximal killing" |
 | `lklb` (klb) | 6 /h, fixed | Table 1, footnote b |
 | `lt50_release_liver` (T50) | 144 h, fixed | Table 1, footnote b; Fig. 2 "with T50 fixed to 6 days" |
-| `lsigma_lb` (sigma_lb) | 0.1 h, fixed | Table 1, footnote b |
+| `lscale_release_liver` (sigma_lb) | 0.1 h, fixed | Table 1, footnote b |
 | `lfinc` (Finc) | 0.0012, fixed | Table 1, footnote b |
 | `linoculum` | 3200 sporozoites | Methods "Data set" |
 | `lv_blood` | 5 L | Methods "Joint blood- and liver-stage modeling" |
@@ -171,7 +171,7 @@ entry. Collected here for review.
 | corr(kgr,b, kgr,l) | 1, fixed | Table 1 |
 | `expSd_parasitemia` | 1.68 log(/mL) | Table 1, "Residual error [parasitemia, log(/mL)]" (RSE 3.30%) |
 | Killing rate | `kki * (1 - exp(-kt * t)) * Ccab^g / (Ccab^g + EC50^g)` | Figure 2, right panel (both stages) |
-| Liver-to-blood transfer | `Tr_lb(t) = 1 / (1 + exp(-(t - T50) / sigma_lb))` | Figure 2, right panel |
+| Liver-to-blood transfer | `Tr_lb(t) = 1 / (1 + exp(-(t - T50) / scale_release_liver))` | Figure 2, right panel |
 | MIC / MPC90 | `MIC = EC50 * (kgr / (kki - kgr))^(1/g)`, `MPC90 = 9^(1/g) * EC50` | Methods "Derivation of key efficacy parameters" |
 
 ## Internal consistency of the fixed system parameters

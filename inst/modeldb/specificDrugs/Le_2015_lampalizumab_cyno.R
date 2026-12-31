@@ -54,7 +54,7 @@ Le_2015_lampalizumab_cyno <- function() {
     trial_ids = "Genentech internal: 08-1021, 08-0782, 08-0783."
   )
 
-  paper_specific_parameters <- c("lkoutc", "lkoutt", "kinc", "llambda_va", "llambda_vr", "lksv", "lkt12")
+  paper_specific_parameters <- c("lkoutc", "lkoutt", "kinc", "lksv", "lkt12")
 
   ini({
     # ------------------------------------------------------------------
@@ -67,9 +67,9 @@ Le_2015_lampalizumab_cyno <- function() {
     lkoutc      <- log(0.75);         label("Ocular elimination rate constant of lampalizumab-CFD complex k_outC (1/day)")        # Le 2015 Table 2 row 'k_outC' (0.75 /day, RSE 17%)
     lkoutt      <- fixed(log(0.30));  label("Ocular elimination rate constant of free CFD k_outT (1/day)")                  # Le 2015 Table 2 row 'k_outT' (0.30 /day FIXED to in-house vitreous CFD t1/2 data)
     kinc        <- fixed(0);          label("Ocular influx rate constant of complex k_inC (1/day)")                    # Le 2015 Table 2 row 'K_inC' (0 FIXED; complex influx assumed negligible)
-    llambda_va  <- log(4.4);          label("Vitreous-to-aqueous partition coefficient for lampalizumab lambda_VA (unitless)")     # Le 2015 Table 2 row 'lambda_VA' (4.4, RSE 12%)
+    lpc_vitreous_aqueous  <- log(4.4);          label("Vitreous-to-aqueous partition coefficient for lampalizumab lambda_VA (unitless)")     # Le 2015 Table 2 row 'lambda_VA' (4.4, RSE 12%)
     lpc_vitreous_aqueous_cfd <- log(0.47);         label("Vitreous-to-aqueous partition coefficient for CFD lambda_TVA (unitless)")             # Le 2015 Table 2 row 'lambda_TVA' (0.47, RSE 24%)
-    llambda_vr  <- log(7.3);          label("Vitreous-to-retina partition coefficient for lampalizumab lambda_VR (unitless)")      # Le 2015 Table 2 row 'lambda_VR' (7.3, RSE 15%)
+    lpc_vitreous_retina  <- log(7.3);          label("Vitreous-to-retina partition coefficient for lampalizumab lambda_VR (unitless)")      # Le 2015 Table 2 row 'lambda_VR' (7.3, RSE 15%)
     lf_vitreous         <- log(0.84);         label("Intravitreal dose fraction reaching the vitreous F1; the remaining 1-F1 leaks to serum by fast absorption (unitless)")  # Le 2015 Table 2 row 'F1' (0.84, RSE 1.2%)
 
     # ------------------------------------------------------------------
@@ -123,9 +123,9 @@ Le_2015_lampalizumab_cyno <- function() {
     kout       <- exp(lkout)
     koutC      <- exp(lkoutc)
     koutT      <- exp(lkoutt)
-    lambda_VA  <- exp(llambda_va)
+    lambda_VA  <- exp(lpc_vitreous_aqueous)
     lambda_TVA <- exp(lpc_vitreous_aqueous_cfd)
-    lambda_VR  <- exp(llambda_vr)
+    lambda_VR  <- exp(lpc_vitreous_retina)
     F1         <- exp(lf_vitreous)
 
     Vser  <- exp(lv_serum)

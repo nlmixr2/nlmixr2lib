@@ -87,9 +87,9 @@ param_trace <- tibble::tribble(
   "lkout_ros", "log(0.19)", "1/day", "34%", "Table 1, S1 p. 3",
   "f_ch_pl", "0.3", "unitless (mol/mol)", "17%", "Table S1",
   "f_pl_rhod", "72.3", "unitless (mol/mol)", "18%", "Table S1",
-  "lsigma_rhod", "log(29800)", "molecules/um^2", "37%", "Table S1",
+  "lsurface_density_rhodopsin", "log(29800)", "molecules/um^2", "37%", "Table S1",
   "la_disc", "log(2.53)", "um^2", "0%", "Table S1 (2*pi*(1.27/2)^2)",
-  "lsigma_ros", "log(94000)", "1/mm^2 (ROS/mm^2)", "20%", "Table S1",
+  "lsurface_density_ros", "log(94000)", "1/mm^2 (ROS/mm^2)", "20%", "Table S1",
   "f_recycling", "0.5 (range 0-1)", "fraction", "swept", "Table 1, Fig. 5B, S1 Eq. S1.13",
   "lp_in_ldl", "log(1.2e-7)", "cm/s", "7%", "Table 2, S2 p. 6",
   "p_out_in_ratio", "1 (range 0.1-1)", "unitless", "swept", "Table 2, S2 p. 6, Fig. 6",
@@ -100,8 +100,8 @@ param_trace <- tibble::tribble(
   "lkin_abca1", "log(6.73)", "pg/(mm^2*min)", "50%", "Table 2, S4 p. 7",
   "lf_apical_basal", "log(6.37)", "unitless", "50% on Kout", "S5 Eq. S5.1, Fig. S5.1 p. 8",
   "lp_apoa1_cc", "log(1.2e-4)", "cm/s", "41%", "Table 3, S6 Eqs. S6.1-S6.4 p. 10",
-  "lrho_ch", "log(1.0)", "g/cm^3", "n/a", "S8 Eq. S8.1 p. 12",
-  "lrho_ce", "log(0.991)", "g/cm^3", "n/a", "S8 Eq. S8.1 p. 12",
+  "ldensity_cholesterol", "log(1.0)", "g/cm^3", "n/a", "S8 Eq. S8.1 p. 12",
+  "ldensity_cholesteryl_ester", "log(0.991)", "g/cm^3", "n/a", "S8 Eq. S8.1 p. 12",
   "lmw_ce", "log(650)", "g/mol", "n/a", "S8 Eq. S8.1 p. 12",
   "lvmax_mac", "log(0.0579)", "pg/(cell*min)", "27%", "Table 3, S9 p. 13",
   "lkm_mac", "log(5)", "ug/mL", "35%", "Table 3, S9 p. 13",
@@ -128,13 +128,13 @@ All ODEs share a common model time unit of `day`. Unit conversion constants are
 derived explicitly from first principles:
 
 * **ROS flux conversion (`conv_ros_flux`):**
-  `n_discs_cmt (discs/ROS-cmt) * [molecules/(disc*day)] * sigma_ros (ROS/mm^2) * (386.65 g/mol / 6.02e23 molecules/mol) * 1e12 (pg/g) / 1440 (min/day) = pg/(mm^2*min)` (Eq. S1.16).
+  `n_discs_cmt (discs/ROS-cmt) * [molecules/(disc*day)] * surface_density_ros (ROS/mm^2) * (386.65 g/mol / 6.02e23 molecules/mol) * 1e12 (pg/g) / 1440 (min/day) = pg/(mm^2*min)` (Eq. S1.16).
 * **Permeability-to-flux factor (`6e6`):**
   `1 cm/s = 10 mm/cm * 60 s/min = 600 mm/min`, and `1 mg/dL = 10^-3 g / (100 cm^3) = 10^-8 g/mm^3 = 10^4 pg/mm^3`; therefore `(cm/s) * (mg/dL) * 6e6 = pg/(mm^2*min)`.
 * **BrM flux-to-concentration rate (`brm_rate_scale = 144 / h_brm`):**
   `[pg/(mm^2*min)] * [1440 min/day] / [h_brm um * 1e-3 mm/um] / [1e4 pg/mm^3 per mg/dL] = (144 / h_brm) (mg/dL)/day` (Eqs. S3.2, S6.5). For `h_brm = 3 um`, `brm_rate_scale = 48 (mg/dL/day) / (pg/mm^2/min)`.
 * **Ch-to-drusen thickness factor (`conv_ch_to_um_day`):**
-  `1e-12 (g/pg) * 0.5 * (1/rho_ch + (mw_ce/386.65)/rho_ce) (cm^3/g) * 1e6 (um per cm^3/mm^2) * 1440 (min/day) = 0.0019414 um/day per pg/(mm^2*min)` (Eq. S8.1; `365 * 0.0019414 = 0.7086 ~= 0.709 um/year` per `pg/(mm^2*min)`).
+  `1e-12 (g/pg) * 0.5 * (1/density_cholesterol + (mw_ce/386.65)/density_cholesteryl_ester) (cm^3/g) * 1e6 (um per cm^3/mm^2) * 1440 (min/day) = 0.0019414 um/day per pg/(mm^2*min)` (Eq. S8.1; `365 * 0.0019414 = 0.7086 ~= 0.709 um/year` per `pg/(mm^2*min)`).
 
 ```{r dim-table, echo = FALSE}
 dim_trace <- tibble::tribble(

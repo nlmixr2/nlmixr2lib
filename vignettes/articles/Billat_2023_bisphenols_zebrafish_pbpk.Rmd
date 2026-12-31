@@ -80,7 +80,7 @@ Every parameter in `ini()` carries an inline source-location comment in `inst/mo
 | `temp_arrhenius`, `temp_ref` | `6930` K, `298.15` K (25 degC) | ESM 1 Section 1, Table S2, Section 8 MCSim code |
 | `v_embryo_init`, `v_embryo_120`, `v_yolk_init` | `0.005`, `0.371`, `0.207` uL | ESM 1 Table S2 & Section 8 MCSim code (Simeon et al. 2020) |
 | `k_yolk_decay` | `0.000313 * 60 = 0.01878` 1/h | ESM 1 Section 8 MCSim code (`0.000313*60`) |
-| `tau_liver` .. `tau_other` (9 organs) | 16, 10, 48, 11, 9, 30, 24, 60, 0 h | ESM 1 Table S2 & Section 8 MCSim code |
+| `tdelay_growth_liver` .. `tdelay_growth_other` (9 organs) | 16, 10, 48, 11, 9, 30, 24, 60, 0 h | ESM 1 Table S2 & Section 8 MCSim code |
 | `k_growth_liver` .. `k_growth_other` (9 organs) | `60 * c(5.29509e-6, 2.2779e-5, 1.82294e-5, 1.20414e-5, 2.22253e-6, 3.01003e-6, 1.3672e-5, 5.07074e-5, 3.92738e-5)` 1/h | ESM 1 Section 8 MCSim code (Simeon et al. 2020) |
 | `v_water`, `d_well`, `n_embryo`, `t_hatch`, `t_fec` | `2000` uL, `20` mm, `1`, `48` h, `0` h | ESM 1 Section 5 (OECD FET 24-well plate) & Section 8 |
 

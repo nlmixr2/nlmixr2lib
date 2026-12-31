@@ -79,5 +79,33 @@ former_names:
   now: kel_liver
   models: 1
   step: grandfathered-list
+- name: alpha_ie
+  now: kel_effect
+  models: 1
+  step: greek-letters
+- name: beta_ab_elim
+  now: kel_ab
+  models: 1
+  step: greek-letters
+- name: beta_cmp
+  now: kel_cmp
+  models: 1
+  step: greek-letters
+- name: beta_ms
+  now: kel_ms
+  models: 1
+  step: greek-letters
+- name: delta_v
+  now: kel_virus
+  models: 5
+  step: greek-letters
+- name: lambda_cl
+  now: kel_degradation_product
+  models: 3
+  step: greek-letters
+- name: lambda_clex
+  now: kel_extravascular_delay
+  models: 3
+  step: greek-letters
 gloss: canonical bare elimination rate constant (K-PD)
 section: Bare structural PK parameters

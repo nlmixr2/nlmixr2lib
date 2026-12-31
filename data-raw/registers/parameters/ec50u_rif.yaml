@@ -1,5 +1,4 @@
 names:
-- beta_rif
 - ec50u_rif
 - fb_rif
 - fbclint_all_rif
@@ -10,7 +9,6 @@ names:
 type: model-family-param
 role: Parameters of one mechanism that these papers reuse.
 name_notes:
-  beta_rif: rate-determining hepatic elimination fraction.
   ec50u_rif: unbound half-maximal concentration for enzyme or transporter induction.
   fb_rif: unbound fraction in blood.
   fbclint_all_rif: product of blood unbound fraction and overall hepatic intrinsic

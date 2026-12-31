@@ -97,7 +97,7 @@ Salgado_2022_trastuzumab_breast_pbpk <- function() {
     # for calibrating each organ-specific tumor model ... (sigma_V, R01,
     # R02, Kd, dln, CLp)'. No standard errors are reported.
     lcl <- log(0.063); label("Systemic antibody clearance from plasma CLp (L/h)") # Table 2 row 'Breast [20]' CLp = 0.063 L/h
-    sigma_v <- 0.65; label("Tumor vascular reflection coefficient sigma_V (unitless)") # Table 1 row 'Breast [20]' sigma_V = 0.65
+    reflection_vascular <- 0.65; label("Tumor vascular reflection coefficient sigma_V (unitless)") # Table 1 row 'Breast [20]' sigma_V = 0.65
     r0_tumor <- 100; label("Baseline target concentration in the primary-tumor interstitium R01 (nM)") # Table 2 row 'Breast [20]' R01 = 100 nM
     r0_lnode <- 100; label("Baseline target concentration in the TDLN interstitium R02 (nM)") # Table 2 row 'Breast [20]' R02 = 100 nM
     dln <- 61; label("Shape factor for the tumor-to-TDLN lymphatic distance in the FcRn-salvage fraction (unitless)") # Table 2 row 'Breast [20]' dln = 61; derivation in Appendix B
@@ -112,7 +112,7 @@ Salgado_2022_trastuzumab_breast_pbpk <- function() {
     v_isf_tumor <- fixed(0.112); label("Primary-tumor interstitial fluid volume VISF,PT, 20% of organ volume (L)") # Table 1 row 'Breast [20]' VISF,PT = 0.112 L (footnote b)
 
     # Parameters shared by every organ system (Table 1 and Table 2 footnotes)
-    sigma_l <- fixed(0.2); label("Lymphatic reflection coefficient sigma_L (unitless)") # Table 1 footnote: sigma_L = 0.2 (ref 27)
+    reflection_lymph <- fixed(0.2); label("Lymphatic reflection coefficient sigma_L (unitless)") # Table 1 footnote: sigma_L = 0.2 (ref 27)
     q_tumor_lymph_node <- fixed(0.004); label("Afferent lymph flow from the tumor to the TDLN Laff (L/h)") # Table 1 footnote: Laff = 0.004 L/h (ref 28)
     q_lymph_node_plasma <- fixed(0.004); label("Efferent lymph flow from the TDLN to plasma Leff (L/h)") # Table 1 footnote: Leff = 0.004 L/h (ref 28)
     lv_lnode <- fixed(log(0.0000584)); label("TDLN interstitial fluid volume VISF,TDLN, 20% of an average lymph node (L)") # Table 1 footnote: VISF,TDLN = 0.0000584 L (ref 28)
@@ -178,18 +178,18 @@ Salgado_2022_trastuzumab_breast_pbpk <- function() {
 
     # Eq. A1: plasma (single tumor / TDLN channel; the sum over channels
     # applies only when metastases are added)
-    d/dt(central) <- -(1 - sigma_v) * q_lymph_organ * Cc - cl * Cc +
+    d/dt(central) <- -(1 - reflection_vascular) * q_lymph_organ * Cc - cl * Cc +
       q_lymph_node_plasma * cf_lnode * fcrnb_lnode
     # Eq. A2: total antibody in the primary-tumor interstitium
-    d/dt(is_tumor) <- (1 - sigma_v) * q_lymph_organ * Cc -
-      (1 - sigma_l) * q_tumor_lymph_node * cf_tumor * fcrnb_tumor -
+    d/dt(is_tumor) <- (1 - reflection_vascular) * q_lymph_organ * Cc -
+      (1 - reflection_lymph) * q_tumor_lymph_node * cf_tumor * fcrnb_tumor -
       kint * complex_tumor * v_isf_tumor
     # Eq. A3: total target in the primary tumor (IC = R01)
     d/dt(target_tumor_total) <- ksyn_tumor -
       kdeg * (target_tumor_total - complex_tumor) - kint * complex_tumor
     target_tumor_total(0) <- r0_tumor
     # Eq. A4: total antibody in the TDLN interstitium
-    d/dt(lnode) <- (1 - sigma_l) * q_tumor_lymph_node * cf_tumor * fcrnb_tumor -
+    d/dt(lnode) <- (1 - reflection_lymph) * q_tumor_lymph_node * cf_tumor * fcrnb_tumor -
       q_lymph_node_plasma * cf_lnode * fcrnb_lnode - kint * complex_lnode * v_lnode
     # Eq. A5: total target in the TDLN (IC = R02)
     d/dt(target_lnode_total) <- ksyn_lnode -

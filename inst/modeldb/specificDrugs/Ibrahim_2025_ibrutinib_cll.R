@@ -44,7 +44,6 @@ Ibrahim_2025_ibrutinib_cll <- function() {
   )
   paper_specific_parameters <- c(
     "lk_cll_blood_cll_subpop3",
-    "llambda_dec",
     "lslp2",
     "lslp3",
     "pbtk_base",
@@ -265,7 +264,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # The executable code and three prose statements are taken over the two
     # table row labels, so the estimate is assigned to R/R below and TN is
     # fixed to no resistance. See the vignette Errata.
-    llambda_dec <- log(0.0230 / 30)
+    lkdecay_drug_effect <- log(0.0230 / 30)
     label("Log exponential decay constant of the ibrutinib proliferation/apoptosis effect in relapsed/refractory patients (1/day)")  # Table 1 lambda_dec = 0.0230 month^-1 (95% CI 0.0109-0.0484), labelled 'TN' but belonging to R/R (see comment above); /30 days = 0.000767/day
 
     # --- Box-Cox shape for the baseline blood-CLL random effects --------
@@ -304,7 +303,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     etalk_cll_blood_cll_subpop3              ~ 3.72440    # Table 1 kh CV% = 636 -> ln(1 + 6.36^2) = 3.72440
     etalauc50_pbtk     ~ 2.99621    # Table 1 IAUC50,pBtk CV% = 436 -> ln(1 + 4.36^2) = 2.99621
     etalkd_tiss         ~ 1.64131    # Table 1 kd,tiss CV% = 204 -> ln(1 + 2.04^2) = 1.64131
-    etallambda_dec      ~ 1.20639    # Table 1 lambda_dec CV% = 153 -> ln(1 + 1.53^2) = 1.20639
+    etalkdecay_drug_effect      ~ 1.20639    # Table 1 lambda_dec CV% = 153 -> ln(1 + 1.53^2) = 1.20639
 
     # Inter-radiologist variability on the normal lymph-node size. Table 1
     # footnote d: "94% estimated inter-radiologist variability in SPDnrm".
@@ -384,7 +383,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     kout_pbtk_tn   <- exp(lkout_pbtk + etalkout_pbtk)
     kout_pbtk_rr   <- exp((lkout_pbtk + cov_rr_kout_pbtk) + etalkout_pbtk)
     iauc50_pbtk    <- exp(lauc50_pbtk + etalauc50_pbtk)
-    lambda_dec     <- exp(llambda_dec + etallambda_dec)
+    kdecay_drug_effect     <- exp(lkdecay_drug_effect + etalkdecay_drug_effect)
 
     # kd,bld reuses the CLLtiss,baseline random effect, scaled, which is how
     # the authors encoded the 100% correlation of Table 1 footnote b.
@@ -425,7 +424,7 @@ Ibrahim_2025_ibrutinib_cll <- function() {
     # (Data S1 run8634_eff `resist = exp(-lmbd*iarm*t)` with iarm = 1 in
     # R/R; see the llambda_dec ini() comment for the Table 1 label
     # transposition).
-    resist <- exp(-lambda_dec * (1 - LINE_1L) * t)
+    resist <- exp(-kdecay_drug_effect * (1 - LINE_1L) * t)
 
     # Detachment rate constant was assumed equal to the proliferation rate
     # constant (Table 1 footnote c: "kdtch was assumed to be equal to kp";

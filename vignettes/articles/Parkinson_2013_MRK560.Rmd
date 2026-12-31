@@ -107,7 +107,7 @@ function of the final parameters, so the check is tight.
 ```{r ic50}
 th <- ui$theta
 ap_fun <- function(age_m) {
-  rb <- exp(th[["lrbase_sol"]]); a <- exp(th[["lalpha_sol"]])
+  rb <- exp(th[["lrbase_sol"]]); a <- exp(th[["lemax_sol"]])
   eci <- exp(th[["leci_sol"]]); p <- exp(th[["lpslope_sol"]])
   rb + (a - rb) / (1 + (eci / age_m)^p)
 }

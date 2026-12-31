@@ -68,7 +68,7 @@ The same information is available programmatically via
 | `lvp` | 0.935 L | Table 2 |
 | `lurprod` (Baseline) | 221 mL/day | Table 3 |
 | `lslope` | 10^-4.11 mL/ug^alpha | Table 3; Methods 'PK/PD modeling of diuresis' |
-| `lalpha` | 2.05 | Table 3 |
+| `lpow_drug_effect` | 2.05 | Table 3 |
 | `lkin` (kforNa) | 3.67 mEq/h^2 | Table 4 |
 | `lkout` (kabsNa) | 4.99 1/h | Table 4 |
 | `lemax` | 4.67 | Table 4 |
@@ -78,7 +78,7 @@ The same information is available programmatically via
 | `lkres_off` | 0.0894 1/h | Table 4 |
 | `lres_thres` | 0.0547 | Table 4; Results 'PK/PD Modeling of Torasemide-Induced Natriuresis' |
 | IIV (`etalka`, `etalcl`, `etalfe`) | 126.1%, 64.3%, 8.6% CV | Table 2 |
-| IIV (`etalurprod`, `etalslope`, `etalalpha`) | 13.4%, 45.8%, 3.9% CV | Table 3 |
+| IIV (`etalurprod`, `etalslope`, `etalpow_drug_effect`) | 13.4%, 45.8%, 3.9% CV | Table 3 |
 | IIV (`etalkin`, `etalemax`) | 19.4%, 62.4% CV | Table 4 |
 | `propSd` (plasma) | 18.4% | Table 2 |
 | `propSd_Aurine`, `addSd_Aurine` | 22.5%, 3.68 ug | Table 2 |
@@ -187,7 +187,7 @@ pk_plot <- sim |>
                    .groups = "drop") |>
   dplyr::filter(med > 1)
 ggplot(pk_plot, aes(time / 24, med, colour = treatment, fill = treatment)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), pow_drug_effect = 0.15, colour = NA) +
   geom_line() +
   scale_y_log10() +
   labs(x = "Time (day)", y = "Plasma torasemide (ug/L)", colour = NULL, fill = NULL) +
@@ -308,7 +308,7 @@ daily_sim |>
   dplyr::summarise(med = median(urine_vol), lo = quantile(urine_vol, 0.05),
                    hi = quantile(urine_vol, 0.95), .groups = "drop") |>
   ggplot(aes(day, med, colour = treatment, fill = treatment)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.1, colour = NA) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), pow_drug_effect = 0.1, colour = NA) +
   geom_line() + geom_point() +
   labs(x = "Day", y = "Urine volume per 24 h (mL)", colour = NULL, fill = NULL) +
   theme_bw()
@@ -363,7 +363,7 @@ daily_sim |>
   dplyr::summarise(med = median(qna), lo = quantile(qna, 0.05),
                    hi = quantile(qna, 0.95), .groups = "drop") |>
   ggplot(aes(day, med, colour = treatment, fill = treatment)) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.1, colour = NA) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), pow_drug_effect = 0.1, colour = NA) +
   geom_line() + geom_point() +
   labs(x = "Day", y = "Sodium excreted per 24 h (mEq)", colour = NULL, fill = NULL) +
   theme_bw()

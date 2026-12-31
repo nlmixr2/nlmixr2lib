@@ -99,7 +99,7 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
   paper_specific_compartments <- c("nrs_withdrawal")
 
   paper_specific_parameters <- c(
-    "delta_gp",
+    "dispersion_gp",
     "logitpin00",
     "logitpin0x",
     "logitpin12",
@@ -114,7 +114,7 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     lrbase <- log(0.564); label("Typical baseline expected NRSwithdrawal score lambda (unitless)") # Table II 'Typical baseline' 0.564 (0.384-0.828)
 
     # Generalized Poisson dispersion (stream: DELTA = MU_1, linear scale).
-    delta_gp <- 0.428; label("Generalized Poisson coefficient of dispersion delta (unitless)") # Table II delta 0.428 (0.350-0.506)
+    dispersion_gp <- 0.428; label("Generalized Poisson coefficient of dispersion delta (unitless)") # Table II delta 0.428 (0.350-0.506)
 
     # Markov probability inflations, estimated on the logit scale
     # (stream: PIN = EXP(LGPIN)/(1 + EXP(LGPIN))).
@@ -265,18 +265,18 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     # Generalized Poisson probabilities of scores 0-10 (Supplemental
     # Material 3), P(k) = theta (theta + k delta)^(k - 1) exp(-theta - k delta) / k!
     # with theta = lambda (1 - delta), so that the untruncated mean is lambda.
-    theta_gp <- lambda_nrs * (1 - delta_gp)
+    theta_gp <- lambda_nrs * (1 - dispersion_gp)
     p0_nrs <- exp(-theta_gp)
-    p1_nrs <- theta_gp * exp(-theta_gp - delta_gp)
-    p2_nrs <- theta_gp * (theta_gp + 2 * delta_gp) * exp(-theta_gp - 2 * delta_gp) / 2
-    p3_nrs <- theta_gp * (theta_gp + 3 * delta_gp)^2 * exp(-theta_gp - 3 * delta_gp) / 6
-    p4_nrs <- theta_gp * (theta_gp + 4 * delta_gp)^3 * exp(-theta_gp - 4 * delta_gp) / 24
-    p5_nrs <- theta_gp * (theta_gp + 5 * delta_gp)^4 * exp(-theta_gp - 5 * delta_gp) / 120
-    p6_nrs <- theta_gp * (theta_gp + 6 * delta_gp)^5 * exp(-theta_gp - 6 * delta_gp) / 720
-    p7_nrs <- theta_gp * (theta_gp + 7 * delta_gp)^6 * exp(-theta_gp - 7 * delta_gp) / 5040
-    p8_nrs <- theta_gp * (theta_gp + 8 * delta_gp)^7 * exp(-theta_gp - 8 * delta_gp) / 40320
-    p9_nrs <- theta_gp * (theta_gp + 9 * delta_gp)^8 * exp(-theta_gp - 9 * delta_gp) / 362880
-    p10_nrs <- theta_gp * (theta_gp + 10 * delta_gp)^9 * exp(-theta_gp - 10 * delta_gp) / 3628800
+    p1_nrs <- theta_gp * exp(-theta_gp - dispersion_gp)
+    p2_nrs <- theta_gp * (theta_gp + 2 * dispersion_gp) * exp(-theta_gp - 2 * dispersion_gp) / 2
+    p3_nrs <- theta_gp * (theta_gp + 3 * dispersion_gp)^2 * exp(-theta_gp - 3 * dispersion_gp) / 6
+    p4_nrs <- theta_gp * (theta_gp + 4 * dispersion_gp)^3 * exp(-theta_gp - 4 * dispersion_gp) / 24
+    p5_nrs <- theta_gp * (theta_gp + 5 * dispersion_gp)^4 * exp(-theta_gp - 5 * dispersion_gp) / 120
+    p6_nrs <- theta_gp * (theta_gp + 6 * dispersion_gp)^5 * exp(-theta_gp - 6 * dispersion_gp) / 720
+    p7_nrs <- theta_gp * (theta_gp + 7 * dispersion_gp)^6 * exp(-theta_gp - 7 * dispersion_gp) / 5040
+    p8_nrs <- theta_gp * (theta_gp + 8 * dispersion_gp)^7 * exp(-theta_gp - 8 * dispersion_gp) / 40320
+    p9_nrs <- theta_gp * (theta_gp + 9 * dispersion_gp)^8 * exp(-theta_gp - 9 * dispersion_gp) / 362880
+    p10_nrs <- theta_gp * (theta_gp + 10 * dispersion_gp)^9 * exp(-theta_gp - 10 * dispersion_gp) / 3628800
     ptot_nrs <- p0_nrs + p1_nrs + p2_nrs + p3_nrs + p4_nrs + p5_nrs + p6_nrs + p7_nrs +
       p8_nrs + p9_nrs + p10_nrs
 
@@ -302,8 +302,8 @@ Goulooze_2021_iatrogenicWithdrawal <- function() {
     pinfl <- pin0 + pin1d + pin2d
 
     # Likelihood of the observed score DV
-    prdv_nrs <- theta_gp * (theta_gp + DV * delta_gp)^(DV - 1) *
-      exp(-theta_gp - DV * delta_gp - lgamma(DV + 1))
+    prdv_nrs <- theta_gp * (theta_gp + DV * dispersion_gp)^(DV - 1) *
+      exp(-theta_gp - DV * dispersion_gp - lgamma(DV + 1))
     dif_nrs <- DV - PDV
     lik_nrs <- (1 - pinfl) * prdv_nrs / ptot_nrs
     if (dif_nrs == 0) lik_nrs <- lik_nrs + pin0

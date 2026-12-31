@@ -90,7 +90,7 @@ table below collects them.
 | `lp` (kg) | 0.50 /day | Table 2 |
 | `lkdeath` (kk) | 0.34 /day | Table 2 |
 | `lrbase` (V0) | 26.0 mm^3 | Table 2 |
-| `lalpha` (alpha) | 0.11 /Gy | Table 2 |
+| `lradiosensitivity_linear` (alpha) | 0.11 /Gy | Table 2 |
 | `abratio` (alpha/beta, fixed) | 10 Gy | Methods, Computational methods |
 | beta (derived = alpha/abratio) | 0.011 /Gy^2 | Table 2 (0.011) |
 | `lb_rad_compounda1` / `_compounda2` / `_compounda3` (a1-a3) | 0.27 / 0.038 / 0.028 mL/ug | Table 2 |
@@ -302,8 +302,8 @@ radiation parameters:
 th <- setNames(mod_ui$iniDf$est, mod_ui$iniDf$name)
 kg <- exp(th[["lp"]])
 kk <- exp(th[["lkdeath"]])
-alpha <- exp(th[["lalpha"]])
-beta <- alpha / th[["abratio"]]
+radiosensitivity_linear <- exp(th[["lradiosensitivity_linear"]])
+beta <- radiosensitivity_linear / th[["abratio"]]
 a_j <- c(A1 = exp(th[["lb_rad_compounda1"]]), A2 = exp(th[["lb_rad_compounda2"]]),
          A3 = exp(th[["lb_rad_compounda3"]]))
 
@@ -311,7 +311,7 @@ a_j <- c(A1 = exp(th[["lb_rad_compounda1"]]), A2 = exp(th[["lb_rad_compounda2"]]
 # shrinks V1 by the fraction rho per interval T at radiosensitizer
 # concentration C.
 tse_dose <- function(C, a, rho = 0, T = 1) {
-  A <- alpha * (1 + a * C)
+  A <- radiosensitivity_linear * (1 + a * C)
   B <- beta * (1 + a * C)
   (-A + sqrt(A^2 + 4 * B * ((kg - kk) * T - log(1 - rho)))) / (2 * B)
 }
@@ -354,7 +354,7 @@ solve_v1 <- function(rad) {
 }
 sf_model <- solve_v1(TRUE) / solve_v1(FALSE)
 c_irr <- 100 / 110
-sf_eq3 <- exp(-(1 + a_j[["A1"]] * c_irr) * (alpha * 2 + beta * 2^2))
+sf_eq3 <- exp(-(1 + a_j[["A1"]] * c_irr) * (radiosensitivity_linear * 2 + beta * 2^2))
 c(model = sf_model, eq3 = sf_eq3)
 stopifnot(abs(sf_model / sf_eq3 - 1) < 1e-3)
 ```
@@ -515,7 +515,7 @@ vpc_q <- sim_vpc |>
   summarise(p10 = quantile(tumor_vol, 0.1), p50 = median(tumor_vol),
             p90 = quantile(tumor_vol, 0.9), .groups = "drop")
 ggplot(vpc_q, aes(time)) +
-  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", alpha = 0.25) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "steelblue", radiosensitivity_linear = 0.25) +
   geom_line(aes(y = p50), colour = "steelblue4") +
   facet_wrap(~arm) +
   coord_cartesian(ylim = c(0, 1500)) +

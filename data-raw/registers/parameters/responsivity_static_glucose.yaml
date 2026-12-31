@@ -12,5 +12,13 @@ former_names:
   now: responsivity_static_glucose
   models: 2
   step: grandfathered-list
+- name: beta_sec
+  now: responsivity_static_glucose
+  models: 2
+  step: greek-letters
+- name: lbeta
+  now: lresponsivity_static_glucose
+  models: 3
+  step: greek-letters
 gloss: static beta-cell responsivity to glucose
 section: Parameters shared within one model lineage

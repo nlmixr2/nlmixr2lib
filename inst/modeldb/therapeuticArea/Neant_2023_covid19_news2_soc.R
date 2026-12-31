@@ -126,9 +126,9 @@ Neant_2023_covid19_news2_soc <- function() {
     # Viral-kinetic parameters (Table S3; log-normal IIV)
     lreproduction_basic <- log(6.17)
     label("Basic reproductive number R0 (unitless)") # Table S3: R0 = 6.17 (RSE 7.74%)
-    ldelta_agelt65 <- log(0.89)
+    lkdeath_infected_agelt65 <- log(0.89)
     label("Loss rate of productively infected cells, age < 65 years (1/day)") # Table S3: delta<65 = 0.89 1/day (RSE 6.02%)
-    ldelta_agege65 <- log(0.80)
+    lkdeath_infected_agege65 <- log(0.80)
     label("Loss rate of productively infected cells, age >= 65 years (1/day)") # Table S3: delta>=65 = 0.80 1/day (RSE 55.60%)
     lp <- log(1.42e5)
     label("Viral production rate per productively infected cell (virions/cell/day)") # Table S3: p = 1.42 x 10^5 virus/cell/day (RSE 35.00%)
@@ -183,7 +183,7 @@ Neant_2023_covid19_news2_soc <- function() {
     # Individual parameters; age >= 65 years selects the second typical value
     # of delta and ke0 (Table S3), with one random effect shared by both strata.
     R0 <- exp(lreproduction_basic + etalreproduction_basic)
-    delta <- exp(ldelta_agelt65 * (1 - AGE_GE65) + ldelta_agege65 * AGE_GE65 + etaldelta)
+    delta <- exp(lkdeath_infected_agelt65 * (1 - AGE_GE65) + lkdeath_infected_agege65 * AGE_GE65 + etaldelta)
     p <- exp(lp + etalp)
     ktr_eclipse <- exp(lktr_eclipse)
     kel_virus <- exp(lkel_virus)

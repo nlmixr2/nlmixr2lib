@@ -31,13 +31,11 @@ Ma_2022_fluorouracil_colon26_daily_mouse_qsp <- function() {
     "k_anabolites_fluorouracil_rna",
     "coef_excision_lag_fluorouracil_rna",
     "coef_excision_lag_fluorouracil_dna",
-    "kprod_max_nucp",
     "k50_ts_perturbation_nucp",
     "coef_saturation_nucp_amelioration",
     "coef_saturation_salvage_effect",
     "coef_attenuation_salvage_effect",
     "k50_ts_perturbation_salvage",
-    "kprod_max_salvage",
     "pow_excision_lag_fluorouracil_rna",
     "pow_excision_lag_fluorouracil_dna",
     "td_rna",
@@ -47,8 +45,7 @@ Ma_2022_fluorouracil_colon26_daily_mouse_qsp <- function() {
     "ki_hr",
     "td_dsb",
     "td_tv",
-    "lambda_g",
-    "lambda_d"
+    "ratio_ts_stimulated_baseline"
   )
 
   units <- list(
@@ -225,7 +222,7 @@ Ma_2022_fluorouracil_colon26_daily_mouse_qsp <- function() {
     label("TS catalytic rate constant kcat (1/min)")  # Table 1, kcat
     kdeg_dump <- 0.032
     label("First-order dUMP degradation rate constant k08 (1/min)")  # Table 1, k08
-    alpha_ts <- fixed(2.021)
+    ratio_ts_stimulated_baseline <- fixed(2.021)
     label("Ratio of drug-stimulated to normal TS synthesis alpha_TS (unitless)")  # Table 1, alpha_TS
     kd_ts <- fixed(1.034)
     label("Rate constant of the rise in total TS after a dose k_d (1/min)")  # Table 1, k_d
@@ -296,11 +293,11 @@ Ma_2022_fluorouracil_colon26_daily_mouse_qsp <- function() {
     label("Maximal DSB-driven fractional increase in damaged-cell production Emax,damage (unitless)")  # Table 4, Model 2
     ec50_damage <- 161.43
     label("Relative DSB excess giving half-maximal damage EC50,damage (unitless)")  # Table 4, Model 2
-    lambda_g <- 0.00042827
+    kgrow_tumor <- 0.00042827
     label("Tumour growth rate lambda_g (1/min)")  # Table 4, Model 2
     popmax <- 1.4204
     label("Tumour carrying capacity Pmax (cm^3)")  # Table 4, Model 2
-    lambda_d <- 2.7973e-05
+    kdeath_tumor <- 2.7973e-05
     label("Natural tumour-cell death rate lambda_d (1/min)")  # Table 4, Model 2
     hill_tv <- fixed(0.2)
     label("Shape exponent of the anabolite and DSB effects gamma_Tv (unitless)")  # Table 4, gamma_Tv, footnote a
@@ -360,7 +357,7 @@ Ma_2022_fluorouracil_colon26_daily_mouse_qsp <- function() {
     # since the start of the simulation.
     tsd <- tad()
     if (is.na(tsd)) tsd <- t
-    ts_total <- rbase_thymidylate_synthase_total * (alpha_ts + (1 - alpha_ts) * exp(-kd_ts * tsd))
+    ts_total <- rbase_thymidylate_synthase_total * (ratio_ts_stimulated_baseline + (1 - ratio_ts_stimulated_baseline) * exp(-kd_ts * tsd))
     # Free FdUMP-binding sites (Eq 11) and the rapid-equilibrium TS-dUMP
     # complex in terms of total dUMP (Eq 13).
     ts_unbound <- ts_total - ts_fdump
@@ -426,13 +423,13 @@ Ma_2022_fluorouracil_colon26_daily_mouse_qsp <- function() {
     e_dsb <- emax_damage * dsb_deviation^hill_tv / (ec50_damage^hill_tv + dsb_deviation^hill_tv)
     e_dsb_lag <- emax_damage * dsb_deviation_lag^hill_tv / (ec50_damage^hill_tv + dsb_deviation_lag^hill_tv)
     cycling_cells(0) <- TUM_VOL / 1000
-    d/dt(cycling_cells) <- e_a * lambda_g * cycling_cells * (1 - cycling_cells / popmax) -
-      (1 + e_dsb) * lambda_d * cycling_cells
+    d/dt(cycling_cells) <- e_a * kgrow_tumor * cycling_cells * (1 - cycling_cells / popmax) -
+      (1 + e_dsb) * kdeath_tumor * cycling_cells
     # Life-span model: cells damaged at t - Td,Tv leave the tumour at t.
     # Before Td,Tv the delayed DSB excess is 0, so the delayed term vanishes
     # as Eq 26 requires (P(t) = D(t) = 0 for t < 0).
-    d/dt(damaged_cells1) <- e_dsb * lambda_d * cycling_cells -
-      e_dsb_lag * lambda_d * delay(cycling_cells, td_tv)
+    d/dt(damaged_cells1) <- e_dsb * kdeath_tumor * cycling_cells -
+      e_dsb_lag * kdeath_tumor * delay(cycling_cells, td_tv)
     tumor_vol <- cycling_cells + damaged_cells1
     # Ma 2022 fits the drug-free (control) and the treated tumour volumes
     # with separate noise variances; both arms follow these same equations

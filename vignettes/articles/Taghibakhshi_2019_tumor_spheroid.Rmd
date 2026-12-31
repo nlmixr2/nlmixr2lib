@@ -73,7 +73,7 @@ the necrotic core ill-posed for an ODE solver: the core consumes no oxygen, so
 its oxygen settles flat at exactly the critical value, and the solver chatters
 across the step. The packaged model therefore uses a narrow smooth switch,
 $0.5 + 0.5\tanh((C/C_{crit} - 1)/\varepsilon)$ with $\varepsilon = 0.01$
-(parameter `eps_crit`). As $\varepsilon \to 0$ this recovers the step. The
+(parameter `width_switch_ccrit`). As $\varepsilon \to 0$ this recovers the step. The
 results below are unchanged when $\varepsilon$ is reduced threefold.
 
 ```{r load-model}
@@ -113,7 +113,7 @@ exponential cell doubling time of those data (Table 1 footnote). The
 | `cmed_glucose` | 0.8 mM | Section 2.4, Figure 3a (0.6-1 mM in Figure 4a) |
 | `cmed_oxygen` | 0.28 mM | Section 2.4, Figure 3a (0.22-0.34 mM in Figure 4a) |
 | `rad0` | 0.024286 mm | Section 3.1.1 (24.286 um; 8.1-48.6 um in Figure 4b) |
-| `eps_crit` | 0.01 | Chosen by the maintainers (numerical regularisation; not in the paper) |
+| `width_switch_ccrit` | 0.01 | Chosen by the maintainers (numerical regularisation; not in the paper) |
 
 Table 1 also lists the density and viscosity of water and the diffusion
 coefficients of glucose and oxygen in water. Those values enter only the
@@ -363,13 +363,13 @@ max_rel_err
 stopifnot(max_rel_err < 1e-5)
 ```
 
-**Switch width.** Reducing `eps_crit` threefold changes the zone volumes by
+**Switch width.** Reducing `width_switch_ccrit` threefold changes the zone volumes by
 far less than any difference discussed below.
 
 ```{r check-eps}
 s_eps <- rxode2::rxSolve(
   modc,
-  params = c(eps_crit = 0.003),
+  params = c(width_switch_ccrit = 0.003),
   events = rxode2::et(c(0, 300, 550)),
   atol = 1e-9, rtol = 1e-6, maxsteps = 1e6
 )
@@ -481,7 +481,7 @@ stopifnot(
   the radius every 20 h from steady-state nutrient fields. The nutrient
   fields reach steady state in minutes, far faster than growth, so both
   approaches solve the same problem.
-* **Smooth zone switch.** A narrow tanh switch (`eps_crit = 0.01`) replaces
+* **Smooth zone switch.** A narrow tanh switch (`width_switch_ccrit = 0.01`) replaces
   the step at the critical concentrations, because the step leaves the
   necrotic core ill-posed for an ODE solver. The volumes do not depend on its
   width (see "Numerical checks").

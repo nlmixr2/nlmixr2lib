@@ -92,7 +92,7 @@ noted.
 | `lkhba1cout` | 0.167 /week -> /168 | Table 2 theta_26 |
 | `lkhba1cin` | 0.078 %/week/mmol/L -> /168 | Table 2 theta_27 |
 | `hba1c_limit` | 3.34 % | Table 2 theta_22 |
-| `eta_share` | 2.7 | Table 2 theta_29 (`eta_kHbA1c,out = theta_29 * eta_kHbA1c,in`) |
+| `sf_eta_khba1cout` | 2.7 | Table 2 theta_29 (`eta_kHbA1c,out = theta_29 * eta_kHbA1c,in`) |
 | `lhba1c_base`, `lhba1c_base_c`, `lhba1c_base_d`, `lhba1c_base_e` | 7.18, 7.85, 7.85, 7.89 % | Table 2 theta_23, theta_28, theta_24, theta_25 |
 | `etalhba1c_base`, `etalkhba1cin`, covariance | CV 9.53 %, CV 8.23 %, rho = -0.310 | Results, HbA1c paragraph |
 | `expSd_uge`, `expSd_glucose`, `expSd_hba1c` | sqrt(0.380), sqrt(0.01461), sqrt(0.001287) | Table 2 "Residual variance" block |

@@ -70,7 +70,7 @@ Byun_2022_coxian_tgi_mouse <- function() {
     lrbase_tumor <- fixed(log(0.0121)); label("Tumor weight at implantation w0 (g)") # Parameter values: w0 = 0.0121
     ltumor_exp_growth <- fixed(log(0.25)); label("Exponential tumor growth rate lambda0 (1/day)") # Parameter values: lambda0 = 0.25
     ltumor_lin_growth <- fixed(log(0.4603)); label("Linear tumor growth rate lambda1 (g/day)") # Parameter values: lambda1 = 0.4603
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth phi (unitless)") # Parameter values: phi = 20
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth phi (unitless)") # Parameter values: phi = 20
     # Text prints eta = 0.7816 and k1 = 0.2859; the Figure 3a/3b legend prints
     # (eta, k1) = (0.2859, 0.7816). Only the legend assignment reproduces
     # Figure 3 (the text assignment eradicates the tumor), so it is used here.
@@ -104,7 +104,7 @@ Byun_2022_coxian_tgi_mouse <- function() {
     # Coxian TCM (Eq. 5) with Simeoni growth kin(u, w) and kout = eta * C * u;
     # eta is per ug/mL, so ng/mL / 1000.
     tumor_vol <- cycling_cells + damaged_cells1 + damaged_cells2 + damaged_cells3 + damaged_cells4
-    growth <- tumorExpGrowth * cycling_cells / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi)
+    growth <- tumorExpGrowth * cycling_cells / (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch)
     kill <- drugSlope * Cc / 1000 * cycling_cells
 
     cycling_cells(0) <- rbase_tumor

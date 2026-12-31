@@ -65,7 +65,8 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     "lagp",
     "n_treg_ctla4",
     "vol_v_c",
-    "vol_v_p"
+    "vol_v_p",
+    "k_m1p1_tcr_nonsignal"
   )
 
   compartmentData <- list(
@@ -875,7 +876,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     k_m1p1_tcr_on <- fixed(8.64e-06); label("Rate of TCR binding to MHC-peptide complex (dm^2/(count*day))")  # Table S2 (k_M1p1_TCR_on = 1 1/(second*molecule/micrometer^2))
     k_m1p1_tcr_off <- fixed(86400); label("Rate of TCR unbinding from MHC-peptide complex (1/day)")  # Table S2 (k_M1p1_TCR_off = 1 1/second)
     k_m1p1_tcr_p <- fixed(86400); label("Rate of MHC-peptide-TCR complex modification (1/day)")  # Table S2 (k_M1p1_TCR_p = 1 1/second)
-    phi_m1p1_tcr <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling (1/day)")  # Table S2 (phi_M1p1_TCR = 0.09 1/second)
+    k_m1p1_tcr_nonsignal <- fixed(7776); label("Rate of MHC-peptide-TCR complex with maximal modification that leads to non-signaling (1/day)")  # Table S2 (phi_M1p1_TCR = 0.09 1/second)
     n_m1p1_tcr <- fixed(10); label("Number of modifcation steps for MHC-peptide-TCR complex (unitless)")  # Table S2 (N_M1p1_TCR = 10 dimensionless)
     tcr_p1_total <- fixed(1.0381308067e+12); label("Total number of TCR molecules per naive T cell calculated based on the number of molecules for TCR and T cell ... (count/dm^2)")  # Table S2 (TCR_p1_tot = 103.81308067036068 molecule/micrometer^2)
     kon_pd1_pdl1 <- fixed(8.3691151892e-07); label("kon of PD1-PDL1 binding kon for PD1-PDL1 (dm^2/(count*day))")  # Table S2 (kon_PD1_PDL1 = 0.058333333333333334 1/(micromolarity*nanometer*second))
@@ -925,9 +926,9 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     koff_ctla4_cd86 <- fixed(449280); label("koff of CTLA4-CD86 binding calculated based on the measured kd and kon (1/day)")  # Table S2 (koff_CTLA4_CD86 = 5.2 1/second)
     koff_cd80_pdl1 <- fixed(518745.6); label("koff of CD80-PDL1 binding calculated based on the measured kd and kon (1/day)")  # Table S2 (koff_CD80_PDL1 = 6.004 1/second)
     koff_ctla4_ipi <- fixed(602.25984); label("koff of CTLA4-ipilimumab binding calculated based on the measured kd and kon (1/day)")  # Table S2 (koff_CTLA4_ipi = 0.0069706 1/second)
-    chi_pd1_nivo <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Table S2 (Chi_PD1_nivo = 3.333333309532274 1/nanometer)
-    chi_pdl1_durv <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Table S2 (Chi_PDL1_durv = 33.33333309532274 1/nanometer)
-    chi_ctla4_ipi <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Table S2 (Chi_CTLA4_ipi = 3.333333309532274 1/nanometer)
+    crossarm_efficiency_pd1_nivo <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Table S2 (Chi_PD1_nivo = 3.333333309532274 1/nanometer)
+    crossarm_efficiency_pdl1_durv <- fixed(3333333309.53); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Table S2 (Chi_PDL1_durv = 33.33333309532274 1/nanometer)
+    crossarm_efficiency_ctla4_ipi <- fixed(333333330.953); label("Antibody cross-arm binding efficiency that also includes the conversion of kon from 3D to 2D (1/dm)")  # Table S2 (Chi_CTLA4_ipi = 3.333333309532274 1/nanometer)
     pd1_50 <- fixed(60000000000); label("PD1/PDL1 concentration for half-maximal T cell inactivation (count/dm^2)")  # Table S2 (PD1_50 = 6 molecule/micrometer^2)
     n_pd1 <- fixed(2); label("Hill coefficient for PD1/PDL1 half-maximal T cell inactivation (unitless)")  # Table S2 (n_PD1 = 2 dimensionless)
     cd28_cd8x_50 <- fixed(2e+12); label("CD28-CD80/CD28-CD86 concentration for half-maximal T cell co-estimulation (count/dm^2)")  # Table S2 (CD28_CD8X_50 = 200 [100 - 1000] molecule/micrometer^2)
@@ -1001,7 +1002,7 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     a_k_C1_therapy <- k_c1_therapy
     a_k_M1p1_TCR_off <- k_m1p1_tcr_off
     a_k_M1p1_TCR_p <- k_m1p1_tcr_p
-    a_phi_M1p1_TCR <- phi_m1p1_tcr
+    a_phi_M1p1_TCR <- k_m1p1_tcr_nonsignal
 
     # ---- compartment capacities ----
     m_V_C <- vol_v_c
@@ -1253,9 +1254,9 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     v85 <- ((kon_pd1_pdl1*x_syn_T_C1_PD1*x_syn_T_C1_PDL1)-(koff_pd1_pdl1*x_syn_T_C1_PD1_PDL1))*m_syn_T_C1   # R85 binding and unbinding of PD1 PDL1 in synapse
     v86 <- ((kon_pd1_pdl2*x_syn_T_C1_PD1*x_syn_T_C1_PDL2)-(koff_pd1_pdl2*x_syn_T_C1_PD1_PDL2))*m_syn_T_C1   # R86 binding and unbinding of PD1 PDL2 in synapse
     v87 <- ((2*kon_pd1_nivo*((x_syn_T_C1_PD1*x_V_T_nivo)/f_volume_available_t_nivo))-(koff_pd1_nivo*x_syn_T_C1_PD1_nivo))*m_syn_T_C1   # R87 binding and unbinding of PD1 to Nivo on T surface in synapse
-    v88 <- ((chi_pd1_nivo*kon_pd1_nivo*x_syn_T_C1_PD1*x_syn_T_C1_PD1_nivo)-(2*koff_pd1_nivo*x_syn_T_C1_PD1_nivo_PD1))*m_syn_T_C1   # R88 binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
+    v88 <- ((crossarm_efficiency_pd1_nivo*kon_pd1_nivo*x_syn_T_C1_PD1*x_syn_T_C1_PD1_nivo)-(2*koff_pd1_nivo*x_syn_T_C1_PD1_nivo_PD1))*m_syn_T_C1   # R88 binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
     v89 <- ((2*kon_pdl1_durv*((x_syn_T_C1_PDL1*x_V_T_durv)/f_volume_available_t_durv))-(koff_pdl1_durv*x_syn_T_C1_PDL1_durv))*m_syn_T_C1   # R89 binding and unbinding of PDL1 to Durv on C1 surface in synapse
-    v90 <- ((chi_pdl1_durv*kon_pdl1_durv*x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_durv)-(2*koff_pdl1_durv*x_syn_T_C1_PDL1_durv_PDL1))*m_syn_T_C1   # R90 binding and unbinding of PDL1 to PDL1-Durv on C1 surface in synapse
+    v90 <- ((crossarm_efficiency_pdl1_durv*kon_pdl1_durv*x_syn_T_C1_PDL1*x_syn_T_C1_PDL1_durv)-(2*koff_pdl1_durv*x_syn_T_C1_PDL1_durv_PDL1))*m_syn_T_C1   # R90 binding and unbinding of PDL1 to PDL1-Durv on C1 surface in synapse
     v91 <- ((2*kon_cd28_cd80*x_syn_T_C1_CD28*x_syn_T_C1_CD80)-(koff_cd28_cd80*x_syn_T_C1_CD28_CD80))*m_syn_T_C1   # R91 binding and unbinding of CD28 and CD80 in synapse
     v92 <- ((kon_cd28_cd80*x_syn_T_C1_CD28*x_syn_T_C1_CD28_CD80)-(2*koff_cd28_cd80*x_syn_T_C1_CD28_CD80_CD28))*m_syn_T_C1   # R92 binding and unbinding of CD28-CD80 and CD28 in synapse
     v93 <- ((kon_cd28_cd86*x_syn_T_C1_CD28*x_syn_T_C1_CD86)-(koff_cd28_cd86*x_syn_T_C1_CD28_CD86))*m_syn_T_C1   # R93 binding and unbinding of CD28 and CD86 in synapse
@@ -1267,17 +1268,17 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     v99 <- ((2*kon_ctla4_cd86*x_syn_T_C1_CTLA4*x_syn_T_C1_CD86)-(koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4))*m_syn_T_C1   # R99 binding and unbinding of CTLA4 and CD86 in synapse
     v100 <- ((kon_ctla4_cd86*x_syn_T_C1_CD86_CTLA4*x_syn_T_C1_CD86)-(2*koff_ctla4_cd86*x_syn_T_C1_CD86_CTLA4_CD86))*m_syn_T_C1   # R100 binding and unbinding of CD86-CTLA4 and CD86 in synapse
     v101 <- ((4*kon_ctla4_ipi*((x_syn_T_C1_CTLA4*x_V_T_ipi)/f_volume_available_t_ipi))-(koff_ctla4_ipi*x_syn_T_C1_CTLA4_ipi))*m_syn_T_C1   # R101 binding and unbinding of CTLA4 to Ipi on T surface in synapse
-    v102 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_ipi)-(2*koff_ctla4_ipi*x_syn_T_C1_CTLA4_ipi_CTLA4))*m_syn_T_C1   # R102 binding and unbinding of CTLA4 to Ipi on T surface in synapse
+    v102 <- ((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi*x_syn_T_C1_CTLA4*x_syn_T_C1_CTLA4_ipi)-(2*koff_ctla4_ipi*x_syn_T_C1_CTLA4_ipi_CTLA4))*m_syn_T_C1   # R102 binding and unbinding of CTLA4 to Ipi on T surface in synapse
     v103 <- ((2*kon_cd80_pdl1*x_syn_T_C1_CD80*x_syn_T_C1_TPDL1)-(koff_cd80_pdl1*x_syn_T_C1_TPDL1_CD80))*m_syn_T_C1   # R103 binding and unbinding of CD80 and PDL1 in synapse
     v104 <- ((kon_cd80_pdl1*x_syn_T_C1_TPDL1_CD80*x_syn_T_C1_TPDL1)-(2*koff_cd80_pdl1*x_syn_T_C1_TPDL1_CD80_TPDL1))*m_syn_T_C1   # R104 binding and unbinding of PDL1-CD80 and PDL1 in synapse
     v105 <- ((2*kon_pdl1_durv*((x_syn_T_C1_TPDL1*x_V_T_durv)/f_volume_available_t_durv))-(koff_pdl1_durv*x_syn_T_C1_TPDL1_durv))*m_syn_T_C1   # R105 binding and unbinding of PDL1 to Durv on C1 surface in synapse
-    v106 <- ((chi_pdl1_durv*kon_pdl1_durv*x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_durv)-(2*koff_pdl1_durv*x_syn_T_C1_TPDL1_durv_TPDL1))*m_syn_T_C1   # R106 binding and unbinding of PDL1 to PDL1-Durv on C1 surface in synapse
+    v106 <- ((crossarm_efficiency_pdl1_durv*kon_pdl1_durv*x_syn_T_C1_TPDL1*x_syn_T_C1_TPDL1_durv)-(2*koff_pdl1_durv*x_syn_T_C1_TPDL1_durv_TPDL1))*m_syn_T_C1   # R106 binding and unbinding of PDL1 to PDL1-Durv on C1 surface in synapse
     v107 <- ((kon_pd1_pdl1*x_syn_T_APC_PD1*x_syn_T_APC_PDL1)-(koff_pd1_pdl1*x_syn_T_APC_PD1_PDL1))*m_syn_T_APC   # R107 binding and unbinding of PD1 PDL1 in synapse
     v108 <- ((kon_pd1_pdl2*x_syn_T_APC_PD1*x_syn_T_APC_PDL2)-(koff_pd1_pdl2*x_syn_T_APC_PD1_PDL2))*m_syn_T_APC   # R108 binding and unbinding of PD1 PDL2 in synapse
     v109 <- ((2*kon_pd1_nivo*((x_syn_T_APC_PD1*x_V_LN_nivo)/f_volume_available_ln_nivo))-(koff_pd1_nivo*x_syn_T_APC_PD1_nivo))*m_syn_T_APC   # R109 binding and unbinding of PD1 to Nivo on T surface in synapse
-    v110 <- ((chi_pd1_nivo*kon_pd1_nivo*x_syn_T_APC_PD1*x_syn_T_APC_PD1_nivo)-(2*koff_pd1_nivo*x_syn_T_APC_PD1_nivo_PD1))*m_syn_T_APC   # R110 binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
+    v110 <- ((crossarm_efficiency_pd1_nivo*kon_pd1_nivo*x_syn_T_APC_PD1*x_syn_T_APC_PD1_nivo)-(2*koff_pd1_nivo*x_syn_T_APC_PD1_nivo_PD1))*m_syn_T_APC   # R110 binding and unbinding of PD1 to PD1-Nivo on T surface in synapse
     v111 <- ((2*kon_pdl1_durv*((x_syn_T_APC_PDL1*x_V_LN_durv)/f_volume_available_ln_durv))-(koff_pdl1_durv*x_syn_T_APC_PDL1_durv))*m_syn_T_APC   # R111 binding and unbinding of PDL1 to Durv on APC surface in synapse
-    v112 <- ((chi_pdl1_durv*kon_pdl1_durv*x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_durv)-(2*koff_pdl1_durv*x_syn_T_APC_PDL1_durv_PDL1))*m_syn_T_APC   # R112 binding and unbinding of PDL1 to PDL1-Durv on APC surface in synapse
+    v112 <- ((crossarm_efficiency_pdl1_durv*kon_pdl1_durv*x_syn_T_APC_PDL1*x_syn_T_APC_PDL1_durv)-(2*koff_pdl1_durv*x_syn_T_APC_PDL1_durv_PDL1))*m_syn_T_APC   # R112 binding and unbinding of PDL1 to PDL1-Durv on APC surface in synapse
     v113 <- ((2*kon_cd28_cd80*x_syn_T_APC_CD28*x_syn_T_APC_CD80)-(koff_cd28_cd80*x_syn_T_APC_CD28_CD80))*m_syn_T_APC   # R113 binding and unbinding of CD28 and CD80 in synapse
     v114 <- ((kon_cd28_cd80*x_syn_T_APC_CD28*x_syn_T_APC_CD28_CD80)-(2*koff_cd28_cd80*x_syn_T_APC_CD28_CD80_CD28))*m_syn_T_APC   # R114 binding and unbinding of CD28-CD80 and CD28 in synapse
     v115 <- ((kon_cd28_cd86*x_syn_T_APC_CD28*x_syn_T_APC_CD86)-(koff_cd28_cd86*x_syn_T_APC_CD28_CD86))*m_syn_T_APC   # R115 binding and unbinding of CD28 and CD86 in synapse
@@ -1289,15 +1290,15 @@ Wang_2020_entinostat_nivolumab_ipilimumab_qsp <- function() {
     v121 <- ((2*kon_ctla4_cd86*x_syn_T_APC_CTLA4*x_syn_T_APC_CD86)-(koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4))*m_syn_T_APC   # R121 binding and unbinding of CTLA4 and CD86 in synapse
     v122 <- ((kon_ctla4_cd86*x_syn_T_APC_CD86_CTLA4*x_syn_T_APC_CD86)-(2*koff_ctla4_cd86*x_syn_T_APC_CD86_CTLA4_CD86))*m_syn_T_APC   # R122 binding and unbinding of CD86-CTLA4 and CD86 in synapse
     v123 <- ((4*kon_ctla4_ipi*((x_syn_T_APC_CTLA4*x_V_LN_ipi)/f_volume_available_ln_ipi))-(koff_ctla4_ipi*x_syn_T_APC_CTLA4_ipi))*m_syn_T_APC   # R123 binding and unbinding of CTLA4 to Ipi on T surface in synapse
-    v124 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_ipi)-(2*koff_ctla4_ipi*x_syn_T_APC_CTLA4_ipi_CTLA4))*m_syn_T_APC   # R124 binding and unbinding of CTLA4 to Ipi on T surface in synapse
+    v124 <- ((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi*x_syn_T_APC_CTLA4*x_syn_T_APC_CTLA4_ipi)-(2*koff_ctla4_ipi*x_syn_T_APC_CTLA4_ipi_CTLA4))*m_syn_T_APC   # R124 binding and unbinding of CTLA4 to Ipi on T surface in synapse
     v125 <- ((2*kon_cd80_pdl1*x_syn_T_APC_CD80*x_syn_T_APC_TPDL1)-(koff_cd80_pdl1*x_syn_T_APC_TPDL1_CD80))*m_syn_T_APC   # R125 binding and unbinding of CD80 and PDL1 in synapse
     v126 <- ((kon_cd80_pdl1*x_syn_T_APC_TPDL1_CD80*x_syn_T_APC_TPDL1)-(2*koff_cd80_pdl1*x_syn_T_APC_TPDL1_CD80_TPDL1))*m_syn_T_APC   # R126 binding and unbinding of PDL1-CD80 and PDL1 in synapse
     v127 <- ((2*kon_pdl1_durv*((x_syn_T_APC_TPDL1*x_V_LN_durv)/f_volume_available_ln_durv))-(koff_pdl1_durv*x_syn_T_APC_TPDL1_durv))*m_syn_T_APC   # R127 binding and unbinding of PDL1 to Durv on APC surface in synapse
-    v128 <- ((chi_pdl1_durv*kon_pdl1_durv*x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_durv)-(2*koff_pdl1_durv*x_syn_T_APC_TPDL1_durv_TPDL1))*m_syn_T_APC   # R128 binding and unbinding of PDL1 to PDL1-Durv on APC surface in synapse
+    v128 <- ((crossarm_efficiency_pdl1_durv*kon_pdl1_durv*x_syn_T_APC_TPDL1*x_syn_T_APC_TPDL1_durv)-(2*koff_pdl1_durv*x_syn_T_APC_TPDL1_durv_TPDL1))*m_syn_T_APC   # R128 binding and unbinding of PDL1 to PDL1-Durv on APC surface in synapse
     v129 <- (kon_ctla4_ipi*((x_V_T_Treg_CTLA4*x_V_T_ipi)/f_volume_available_c_ipi))-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi)   # R129 binding and unbinding of CTLA4 to Ipi on Treg surface in Tumor
-    v130 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi)/a_t_cell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4)   # R130 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
+    v130 <- ((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi*x_V_T_Treg_CTLA4*x_V_T_Treg_CTLA4_ipi)/a_t_cell)-(koff_ctla4_ipi*x_V_T_Treg_CTLA4_ipi_CTLA4)   # R130 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Tumor
     v131 <- (kon_ctla4_ipi*((x_V_P_Treg_CTLA4*x_V_P_ipi)/f_volume_available_p_ipi))-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi)   # R131 binding and unbinding of CTLA4 to Ipi on Treg surface in Peripheral compartment
-    v132 <- ((chi_ctla4_ipi*kon_ctla4_ipi*x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi)/a_t_cell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4)   # R132 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
+    v132 <- ((crossarm_efficiency_ctla4_ipi*kon_ctla4_ipi*x_V_P_Treg_CTLA4*x_V_P_Treg_CTLA4_ipi)/a_t_cell)-(koff_ctla4_ipi*x_V_P_Treg_CTLA4_ipi_CTLA4)   # R132 binding and unbinding of CTLA4 to CTLA4-Ipi on Treg surface in Peripheral compartment
     v133 <- k_ctla4_adcc*x_V_T_T0*H_Treg_T   # R133 CTLA4 ADCC in the tumor compartment
     v134 <- k_ctla4_adcc*x_V_P_T0*H_Treg_P   # R134 CTLA4 ADCC in the peripheral compartment
     v135 <- k_rec_mdsc*((mdsc_max*vol_V_T)-x_V_T_MDSC)*(x_V_T_CCL2/(ec50_ccl2_rec+x_V_T_CCL2))   # R135 MDSC recruitment into the tumor compartment

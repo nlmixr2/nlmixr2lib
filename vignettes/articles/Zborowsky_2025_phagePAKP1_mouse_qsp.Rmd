@@ -120,18 +120,18 @@ removes one phage per infected or superinfected bacterium (`1 PFU/CFU`), so
 | `ldm` | `log(0.6)` (1/h) | Fixed | Table S1 ($d_M$, Kooguchi 1998) |
 | `lknm` | `log(1e5)` (CFU) | Fixed | Table S1 ($K_{Nm}$, Kooguchi 1998) |
 | `lfcb` | `log(89)` (unitless) | Estimated | Table S1 ($f_{cB}$, RSE 23%) |
-| `lalpha_s`, `w_r` | `log(0.75)` (1/h), `1` | Fixed | Table S1 ($\alpha_S = \alpha_R = 0.75$); `.mlxtran` `w_R_pop = 1` |
+| `lkgrow_susceptible`, `w_r` | `log(0.75)` (1/h), `1` | Fixed | Table S1 ($\alpha_S = \alpha_R = 0.75$); `.mlxtran` `w_R_pop = 1` |
 | `lbmax` | `log(1e10)` (CFU) | Fixed | Table S1 ($B_{max}$) |
-| `leps_n` | `log(2.9e-7)` (mL/(h*cell)) | Estimated | Table S1 ($\varepsilon_N$, RSE 21%) |
+| `lkkill_neutrophil` | `log(2.9e-7)` (mL/(h*cell)) | Estimated | Table S1 ($\varepsilon_N$, RSE 21%) |
 | `lkdn` | `log(5.4e6)` (CFU) | Fixed | Table S1 ($K_{D,N}$, Roach 2017) |
 | `lfcp` | `log(1.54)` (unitless) | Fixed (seq. est.) | `.mlxtran` `LF_P_pop = 1.54` (Table S1 rounded `1.5`, RSE 21%) |
 | `lk_adsorption_phage` | `log(1.2e-7)` (1/(h*PFU)) | Estimated | Table S1 ($\phi$, RSE 4%) |
-| `iota_m`, `lm50`, `hill_am` | `0.3`, `log(2.4e6)`, `5` | Fixed | Table S1 ($\iota_M$, $M_{50}$, $\gamma_M$) |
+| `imax_adsorption_macrophage`, `lm50`, `hill_am` | `0.3`, `log(2.4e6)`, `5` | Fixed | Table S1 ($\iota_M$, $M_{50}$, $\gamma_M$) |
 | `lic50_adsorption_phage` | `log(7.5e6)` (PFU) | Fixed | `.mlxtran` `P_C_pop = 7500000` (Table S1 misprints `7.5e5`) |
 | `lecl`, `lburst` | `log(6)` (1/h), `log(100)` (PFU/CFU) | Fixed | Table S1 ($e$, $\beta$) |
-| `lomega_p` | `log(0.023)` (1/h) | Fixed (seq. est.) | Table S1 ($\omega_P$, RSE 15%) |
-| `lpsi` | `log(1.15e-8)` (mL/(h*cell)) | Fixed (seq. est.) | `.mlxtran` `psi_pop = 1.15e-8` (Table S1 rounded `1.1e-8`, RSE 2%) |
-| `lpsi_n` | `log(3.0e-6)` (mL/(h*cell)) | Fixed | Table S1 ($\psi_n$); `.mlxtran` `psi_n_pop = 3e-6` |
+| `lkdecay_phage` | `log(0.023)` (1/h) | Fixed (seq. est.) | Table S1 ($\omega_P$, RSE 15%) |
+| `lkdecay_phage_macrophage_admin` | `log(1.15e-8)` (mL/(h*cell)) | Fixed (seq. est.) | `.mlxtran` `psi_pop = 1.15e-8` (Table S1 rounded `1.1e-8`, RSE 2%) |
+| `lkdecay_phage_macrophage_lytic` | `log(3.0e-6)` (mL/(h*cell)) | Fixed | Table S1 ($\psi_n$); `.mlxtran` `psi_n_pop = 3e-6` |
 | IIV variances (`eta*`) | $\omega^2$ from Table S1 SDs | 4 est. / 5 fixed | Table S1 (`omega` = SD on log scale); `.mlxtran` |
 | Residual SDs (`addSd_*`, `propSd_*`) | `0.52`, `0.44`, `0.50`, `0.44`, `0.20`, `0.45` | Estimated | Table S1 ($\sigma_{interB}$, $\sigma_{interP}$, $\sigma_{slope*}$) |
 
@@ -390,8 +390,8 @@ stopifnot(
 ## Figures 5E and 5F: Adsorption inhibition sensitivity (typical-value dynamics)
 
 Figures 5E and 5F vary maximal AM-mediated phage adsorption inhibition
-(`iota_m` = 0%, 15%, 30%, 60%) with the measured AM-mediated decay rate. In
-immunocompetent mice (Fig. 5E), `iota_m = 30%` reproduces the ~18 h bacterial
+(`imax_adsorption_macrophage` = 0%, 15%, 30%, 60%) with the measured AM-mediated decay rate. In
+immunocompetent mice (Fig. 5E), `imax_adsorption_macrophage = 30%` reproduces the ~18 h bacterial
 plateau followed by clearance (~4.8 log10 CFU/mL at 22 h p.i.), whereas 0% and
 15% clear too rapidly and 60% loses bacterial control. In AM-depleted mice
 (Fig. 5F), all four inhibition values yield rapid bacterial clearance well below
@@ -429,7 +429,7 @@ sim_5ef <- dplyr::bind_rows(lapply(seq_len(nrow(grid_5ef)), function(i) {
   clo_mg <- if (g == "AM-depleted (clodronate)") 0.4 else 0
   ev <- make_inf_ev(clo_mg, phage_pfu = 5e7)
   s <- rxode2::rxSolve(
-    mod_typ, ev, params = c(iota_m = iv),
+    mod_typ, ev, params = c(imax_adsorption_macrophage = iv),
     method = "liblsoda", returnType = "data.frame"
   ) |>
     dplyr::filter(time >= 96) |>
@@ -720,7 +720,7 @@ stopifnot(
   `BPNM_clo_tr_sat_rmax_newvir_noAMkill_adsinhnonlin.txt`) separate
   administered phage ($P$, cleared by AM at $\psi$) from lysis-produced phage
   ($P_n$, cleared by AM at $\psi_n$). An older single-phage `.txt` file without
-  `psi_n` is also present in the GitFront repository; the packaged model
+  `kdecay_phage_macrophage_lytic` is also present in the GitFront repository; the packaged model
   implements the two-phage structure of Eqs. S14-S15 and the `.mlxtran`
   project, which is required to match Figures 5E-F and 6.
 * **Unrounded fixed constants from the Monolix project.** Four fixed constants
@@ -750,7 +750,7 @@ stopifnot(
 * **Random-effect scale.** Monolix parameterizes log-normal IIV by the standard
   deviation $\omega$; `ini()` encodes the corresponding variances $\omega^2$.
   Parameters sequentially estimated from uninfected mice and held fixed in the
-  final Monolix project (`la50_c`, `lfcp`, `lomega_p`, `lpsi`, and five fixed
+  final Monolix project (`la50_c`, `lfcp`, `lkdecay_phage`, `lkdecay_phage_macrophage_admin`, and five fixed
   IIV variances) are wrapped in `fixed()`.
 * **Literature correction check.** Crossref and EuropePMC were checked for
   errata, corrigenda, and author corrections to DOI

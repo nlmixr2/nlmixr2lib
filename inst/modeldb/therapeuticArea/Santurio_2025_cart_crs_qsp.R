@@ -68,7 +68,6 @@ Santurio_2025_cart_crs_qsp <- function() {
     "lk_ci_ce",
     "lg0",
     "lil60",
-    "lkappa",
     "lmi0",
     "lmue",
     "lmui",
@@ -127,7 +126,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     # -------------------------------------------------------------------
     lk_ci_ce <- log(0.0011)
     label("Activation (engraftment) rate of injected CAR-T cells; eta (1/day)") # S3 Table, patient M44 eta = 0.0011
-    lkappa <- log(3.9881)
+    lkgrow_expander <- log(3.9881)
     label("Expansion rate of CAR-T expander cells; kappa (1/day)") # S3 Table, patient M44 kappa = 3.9881
     lk_memory_formation <- log(0.0101)
     label("Rate of long-term (persister) memory formation; epsilon (1/day)") # S3 Table, patient M44 epsilon = 0.0101
@@ -165,7 +164,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     label("Endogenous IL-6 production rate; sigmaI (ng/(L*day))") # S3 Table, patient M44 sigmaI = 29.901 (= deltaI * min IL-6; S2 Table note G)
     ldeltai <- log(5.9801)
     label("IL-6 natural decay rate; deltaI (1/day)") # S3 Table, patient M44 deltaI = 5.9801
-    lalpha <- log(1.621e-6)
+    lksyn_il6_macrophage <- log(1.621e-6)
     label("IL-6 release rate by activated macrophages; alpha (ng/(L*day*cell))") # S3 Table, patient M44 alpha = 1.621e-6
     lbetab <- log(9.777e-12)
     label("Macrophage activation rate, antigen-binding mechanism; betaB (1/(day*cell))") # S3 Table, patient M44 betaB = 9.777e-12
@@ -194,7 +193,7 @@ Santurio_2025_cart_crs_qsp <- function() {
 
   model({
     k_ci_ce <- exp(lk_ci_ce)
-    kappa <- exp(lkappa)
+    kgrow_expander <- exp(lkgrow_expander)
     k_memory_formation <- exp(lk_memory_formation)
     muI <- exp(lmui)
     muE <- exp(lmue)
@@ -210,7 +209,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     deltaM <- exp(ldeltam)
     sigmaI <- exp(lsigmai)
     deltaI <- exp(ldeltai)
-    alpha <- exp(lalpha)
+    ksyn_il6_macrophage <- exp(lksyn_il6_macrophage)
     betaB <- exp(lbetab)
     betaK <- exp(lbetak)
     betaC <- exp(lbetac)
@@ -232,7 +231,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     # Zero-limit guard (Methods, "Model setup"): proliferation is set to zero
     # for any population below one cell, preventing artificial regrowth from
     # sub-cell numerical residuals. (CI and CP have no self-proliferation term.)
-    prolif_CE <- kappa * Ftp * CE * (CE >= 1)
+    prolif_CE <- kgrow_expander * Ftp * CE * (CE >= 1)
     grow_TP <- kgrow * TP * (1 - (TP + TN) / tsmax) * (TP >= 1)
     grow_TN <- kgrow * TN * (1 - (TP + TN) / tsmax) * (TN >= 1)
 
@@ -254,7 +253,7 @@ Santurio_2025_cart_crs_qsp <- function() {
     # Macrophages and IL-6 (Eqs 8-10)
     d/dt(Mi) <- sigmaM - hact * Mi - deltaM * Mi
     d/dt(Ma) <- hact * Mi - deltaM * Ma
-    d/dt(IL6) <- sigmaI + alpha * Ma - deltaI * IL6
+    d/dt(IL6) <- sigmaI + ksyn_il6_macrophage * Ma - deltaI * IL6
 
     # Observations
     carT_total <- CI + CE + CP

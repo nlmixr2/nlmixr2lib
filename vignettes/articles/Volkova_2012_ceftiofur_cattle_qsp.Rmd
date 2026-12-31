@@ -89,7 +89,7 @@ entry is wrapped in `fixed()`.
 | `f_init_nmax` | `0.9` | `fixed(0.9)` | `fraction` | Methods, Parameterization & Model Solving (`N` set at 90% of `Nmax`) |
 | `pamr_init` | `pAMR` | `fixed(0.007)` | `fraction` | Table 1, AMR (adult dairy `0.007`; post-partum & 6-mo beef `0.018`; 6-mo dairy `0.050`) |
 | `k_plasmid` | `beta` | `fixed(0.004)` | `1/h` | Table 1, AMR (`0.004 h^-1`; `4e-3` in Fig. 3 caption and Results) |
-| `alpha_fit` | `alpha` (`a`) | `fixed(0.05)` | `fraction` | Table 1, AMR (`0.05` fraction of `r`) |
+| `fitcost` | `alpha` (`a`) | `fixed(0.05)` | `fraction` | Table 1, AMR (`0.05` fraction of `r`) |
 | `f_res_inflow` | `upsilon` | `fixed(0.0042)` | `fraction` | Table 1, AMR (adult dairy `0.0042`; post-partum & 6-mo beef `0.0110`; 6-mo dairy `0.0310`) |
 | `f_bile` | `p` | `fixed(0.37)` | `fraction` | Table 1, Biliary ceftiofur metabolites (`0.37`) |
 | `ltlag` | `T_delta` | `fixed(log(6))` | `h` | Table 1, Biliary ceftiofur metabolites (`6 h`) |
@@ -142,7 +142,7 @@ dimensionally consistent:
 | Plasmid transfer term | `k_plasmid * bact_resistant * bact_susceptible / ntot` | `(1/h) * (CFU/g)^2 / (CFU/g)` | `(CFU/g)/h` | Eqs. 1-2, 9-10 |
 | In-flow / out-flow terms | `(1 - f_res_inflow) * k_flow * ntot - k_flow * bact_susceptible` | `1 * (1/h) * (CFU/g)` | `(CFU/g)/h` | Eqs. 1-2, 9-10 |
 | `d/dt(bact_susceptible)` | sum of terms above | `(CFU/g)/h` | `(CFU/g)/h` | Eq. 1 (untreated), Eq. 9 (treated) |
-| `d/dt(bact_resistant)` | sum of terms above with `(1 - alpha_fit)` and `er` | `(CFU/g)/h` | `(CFU/g)/h` | Eq. 2 (untreated), Eq. 10 (treated) |
+| `d/dt(bact_resistant)` | sum of terms above with `(1 - fitcost)` and `er` | `(CFU/g)/h` | `(CFU/g)/h` | Eq. 2 (untreated), Eq. 10 (treated) |
 
 # Mechanistic validation: untreated dynamics (Equations 1-2)
 
@@ -669,7 +669,7 @@ lhs_pars <- tibble::tibble(
 
 theta_mat <- data.frame(
   lkgrow = log(lhs_pars$r),
-  alpha_fit = lhs_pars$alpha,
+  fitcost = lhs_pars$alpha,
   k_plasmid = lhs_pars$beta,
   k_flow = lhs_pars$gamma,
   f_res_inflow = lhs_pars$upsilon,

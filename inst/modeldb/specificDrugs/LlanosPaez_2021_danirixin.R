@@ -532,7 +532,6 @@ LlanosPaez_2021_danirixin <- function() {
   )
 
   paper_specific_parameters <- c(
-    "psi0",
     "ltr_danirixin",
     "ltr_pbo",
     "rmax_danirixin",
@@ -609,7 +608,7 @@ LlanosPaez_2021_danirixin <- function() {
   ini({
     # Latent disease-status variable psi (Table S2, step-function rows; the
     # mean of psi at baseline is the identifiability anchor of the IRT scale).
-    psi0 <- fixed(0)
+    rbase_latent_disease <- fixed(0)
     label("Typical baseline latent disease status psi_0 (unitless)") # Methods 'Longitudinal Model': baseline mean held at 0; Table S1 'Psi at time = 0' = 0
 
     # Time of response TR (log-normal) and maximum response RMAX (additive)
@@ -797,7 +796,7 @@ LlanosPaez_2021_danirixin <- function() {
     label("EXACT item 14 (scared or worried): increment from the difficulty of a score of 2 or more to that of 3 or more (unitless)") # Table S1 DIF3_i14 = 2.41 (SE 0.25)
 
     # Inter-individual variability (Table S2 omega^2 columns, variances).
-    etapsi0 ~ 1.54 # Table S2 omega^2 of the baseline latent variable = 1.54 (RSE 0.11), both arms
+    etarbase_latent_disease ~ 1.54 # Table S2 omega^2 of the baseline latent variable = 1.54 (RSE 0.11), both arms
     etaltr_danirixin ~ 1.71 # Table S2 drug-arm omega^2 of TR = 1.71 (RSE 0.23), exponential
     etaltr_pbo ~ 4.02 # Table S2 placebo-arm omega^2 of TR = 4.02 (RSE 0.16), exponential
     etarmax_danirixin ~ 1.35 # Table S2 drug-arm omega^2 of RMAX = 1.35 (RSE 0.15), additive
@@ -808,7 +807,7 @@ LlanosPaez_2021_danirixin <- function() {
 
   model({
     # Latent disease status: step function (Eq. 7) with arm-specific TR and RMAX.
-    psi_base <- psi0 + etapsi0
+    psi_base <- rbase_latent_disease + etarbase_latent_disease
     tr_danirixin <- exp(ltr_danirixin + etaltr_danirixin)
     tr_pbo <- exp(ltr_pbo + etaltr_pbo)
     rmax_i_danirixin <- rmax_danirixin + etarmax_danirixin

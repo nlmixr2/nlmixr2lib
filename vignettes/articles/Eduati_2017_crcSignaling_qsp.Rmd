@@ -324,15 +324,15 @@ stopifnot(
 
 Two counts differ from the text: one cell line (SW837) has 8 of 25 node
 parameters at zero (32%, against the stated upper end of 28%), and two node
-parameters, `tau_M3K1` and `tau_RASK`, are zero in every line (the text says one).
+parameters, `kturnover_M3K1` and `kturnover_RASK`, are zero in every line (the text says one).
 See **Assumptions and deviations**.
 
-Figure 6 orders the cell lines by `tau_GSK3` and singles out HT29 and SNUC2B as
-lines with non-functional GSK3 (low `tau_GSK3`):
+Figure 6 orders the cell lines by `kturnover_GSK3` and singles out HT29 and SNUC2B as
+lines with non-functional GSK3 (low `kturnover_GSK3`):
 
 ```{r fig6-gsk3}
 gsk3 <- params |>
-  dplyr::filter(name == "tau_GSK3") |>
+  dplyr::filter(name == "kturnover_GSK3") |>
   dplyr::arrange(est)
 knitr::kable(gsk3[, c("cell_line", "est")], digits = 4, caption = "tau_GSK3 by cell line (1/min), ascending.")
 stopifnot(identical(sort(gsk3$cell_line[1:2]), c("HT29", "SNUC2B")))
@@ -415,7 +415,7 @@ stopifnot(all(beyond$min_state >= -1e-8), all(beyond$max_state <= 1 + 1e-8))
 ## 4. PLX4720: paradoxical activation in wild-type lines, inhibition in BRAF V600E lines
 
 In a wild-type line, PLX4720 alone (condition with `STIM_PLX4720_NORM = 1` and no
-ligand) should raise BRAF above basal whenever `tau_BRAF > 0`; in HT29 and SNUC5
+ligand) should raise BRAF above basal whenever `kturnover_BRAF > 0`; in HT29 and SNUC5
 it pins BRAF at 0.5.
 
 ```{r gate-plx}
@@ -431,12 +431,12 @@ braf_plx <- dplyr::bind_rows(sims) |>
   dplyr::filter(time == 30) |>
   dplyr::inner_join(plx_alone, by = c("cell_line", "id")) |>
   dplyr::left_join(
-    dplyr::filter(params, name == "tau_BRAF") |> dplyr::select(cell_line, tau_BRAF = est),
+    dplyr::filter(params, name == "kturnover_BRAF") |> dplyr::select(cell_line, kturnover_BRAF = est),
     by = "cell_line"
   ) |>
   dplyr::mutate(braf_status = ifelse(cell_line %in% c("HT29", "SNUC5"), "V600E", "wild-type"))
-knitr::kable(braf_plx[, c("cell_line", "braf_status", "tau_BRAF", "BRAF")], digits = 4)
-wt <- braf_plx$braf_status == "wild-type" & braf_plx$tau_BRAF > 0
+knitr::kable(braf_plx[, c("cell_line", "braf_status", "kturnover_BRAF", "BRAF")], digits = 4)
+wt <- braf_plx$braf_status == "wild-type" & braf_plx$kturnover_BRAF > 0
 stopifnot(
   all(braf_plx$BRAF[wt] > 0.5),
   all(braf_plx$BRAF[braf_plx$braf_status == "V600E"] == 0.5)
@@ -491,12 +491,12 @@ ggplot2::ggplot(tc, ggplot2::aes(time, activity, colour = condition)) +
   path from EGFR to RASK. CNORode2017 stores both on a single adjacency entry, so
   the RASK gate is `EGFR OR NOT EGFR OR IGF1 OR HGF`, a tautology whose
   truth-table sum is identically 1. The packaged files reproduce this exactly.
-  It has no effect on the fitted models because `tau_RASK` is 0 in every cell
+  It has no effect on the fitted models because `kturnover_RASK` is 0 in every cell
   line, so RASK stays at basal; the three RASK edge strengths are also 0
   everywhere, consistent with their being unidentifiable.
 * **Parameter-count discrepancies with the text.** The deposit has 8 of 25 node
   parameters at zero for SW837 (text: at most 28%, i.e. 7) and two node
-  parameters zero in all lines (`tau_M3K1`, `tau_RASK`; text: one). The edge
+  parameters zero in all lines (`kturnover_M3K1`, `kturnover_RASK`; text: one). The edge
   counts (51-73% zero, 17 zero everywhere, 34 non-zero in at least three lines)
   match. The deposit is used as published.
 * **Bootstrap mean versus median parameters.** Figure 4B plots the mean MSE over

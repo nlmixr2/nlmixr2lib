@@ -5,8 +5,13 @@ vanderWalt_2025_avelumab <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "ug/mL")
 
   paper_specific_parameters <- c(
-    "llambda01",
-    "llambda10"
+    "lk_s_adaneg_s_adapos",
+    "lk_s_adapos_s_adaneg",
+    "cov_ada_pos_base_k_s_adaneg_s_adapos",
+    "cov_tumtp_gastric_k_s_adaneg_s_adapos",
+    "cov_tumtp_bladder_k_s_adaneg_s_adapos",
+    "cov_tumtp_mcc_k_s_adaneg_s_adapos",
+    "cov_tumtp_other_k_s_adaneg_s_adapos"
   )
 
   compartmentData <- list(
@@ -111,13 +116,13 @@ vanderWalt_2025_avelumab <- function() {
     cl_time_hill <- fixed(2.59); label("Shape of the time effect on clearance, gamma (unitless)") # Table 5: gamma = 2.59, fixed
 
     # Two-state continuous-time Markov model of ADA status (Table 5)
-    llambda01 <- log(0.00406); label("ADA-negative to ADA-positive transition rate constant, NSCLC, ADA-negative at baseline (1/h)") # Table 5 'ADA on CL + C1 on ADA': lambda01 = 0.00406 /h
-    llambda10 <- fixed(log(0.146)); label("ADA-positive to ADA-negative transition rate constant (1/h)") # Table 5: lambda10 = 0.146 /h, fixed
-    cov_ada_pos_base_lambda01 <- fixed(4.38); label("Fractional change in lambda01 when ADA-positive at baseline (unitless)") # Table 5: 'Baseline ADA+: change in K34' = 4.38, fixed
-    cov_tumtp_gastric_lambda01 <- fixed(1.17); label("Fractional change in lambda01 for GC/GEJC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, GC/GEJC = 1.17, fixed
-    cov_tumtp_bladder_lambda01 <- fixed(-0.404); label("Fractional change in lambda01 for UC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, UC = -0.404, fixed
-    cov_tumtp_mcc_lambda01 <- fixed(-0.373); label("Fractional change in lambda01 for MCC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, MCC = -0.373, fixed
-    cov_tumtp_other_lambda01 <- fixed(-0.99); label("Fractional change in lambda01 for other solid tumors vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, other solid tumors = -0.99, fixed
+    lk_s_adaneg_s_adapos <- log(0.00406); label("ADA-negative to ADA-positive transition rate constant, NSCLC, ADA-negative at baseline (1/h)") # Table 5 'ADA on CL + C1 on ADA': lambda01 = 0.00406 /h
+    lk_s_adapos_s_adaneg <- fixed(log(0.146)); label("ADA-positive to ADA-negative transition rate constant (1/h)") # Table 5: lambda10 = 0.146 /h, fixed
+    cov_ada_pos_base_k_s_adaneg_s_adapos <- fixed(4.38); label("Fractional change in lambda01 when ADA-positive at baseline (unitless)") # Table 5: 'Baseline ADA+: change in K34' = 4.38, fixed
+    cov_tumtp_gastric_k_s_adaneg_s_adapos <- fixed(1.17); label("Fractional change in lambda01 for GC/GEJC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, GC/GEJC = 1.17, fixed
+    cov_tumtp_bladder_k_s_adaneg_s_adapos <- fixed(-0.404); label("Fractional change in lambda01 for UC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, UC = -0.404, fixed
+    cov_tumtp_mcc_k_s_adaneg_s_adapos <- fixed(-0.373); label("Fractional change in lambda01 for MCC vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, MCC = -0.373, fixed
+    cov_tumtp_other_k_s_adaneg_s_adapos <- fixed(-0.99); label("Fractional change in lambda01 for other solid tumors vs NSCLC (unitless)") # Table 5: change in lambda01 relative to NSCLC, other solid tumors = -0.99, fixed
 
     # Link 1: probability of ADA+ on clearance (linear, P1eff = 1 + sl * p1)
     cov_p_adapos_cl <- 0.15; label("Slope of the fractional clearance increase on the probability of ADA positivity (unitless)") # Table 5 'ADA on CL + C1 on ADA': slope of ADA effect on CL = 0.15
@@ -131,7 +136,7 @@ vanderWalt_2025_avelumab <- function() {
     # log-normal CV, sqrt(exp(omega^2) - 1); omega^2 = log(1 + CV^2).
     etalcl ~ log(1 + 0.399^2) # Table 5: IIV on CL = 39.9%
     etalvc ~ log(1 + 0.246^2) # Table 5: IIV on V1 = 24.6%
-    etallambda01 ~ log(1 + 3.29^2) # Table 5: IIV on lambda01 = 329%
+    etalk_s_adaneg_s_adapos ~ log(1 + 3.29^2) # Table 5: IIV on lambda01 = 329%
     etacl_time_max ~ fixed(0.218^2) # Table 5: 'IIV on TMAX' = 21.8% (held at the base-model value); additive on Imax, SD 0.218
 
     propSd <- fixed(0.211); label("Proportional residual error (fraction)") # Table 5: proportional residual error PK = 21.1%, fixed
@@ -167,19 +172,19 @@ vanderWalt_2025_avelumab <- function() {
     hill_lambda01 <- exp(lhill_lambda01)
     conc_lambda01 <- 1 + emax_lambda01 * cpos^hill_lambda01 / (ec50_lambda01^hill_lambda01 + cpos^hill_lambda01)
 
-    lambda01 <- exp(llambda01 + etallambda01) *
-      (1 + cov_ada_pos_base_lambda01 * ADA_POS_BASE) *
-      (1 + cov_tumtp_gastric_lambda01 * TUMTP_GASTRIC) *
-      (1 + cov_tumtp_bladder_lambda01 * TUMTP_BLADDER) *
-      (1 + cov_tumtp_mcc_lambda01 * TUMTP_MCC) *
-      (1 + cov_tumtp_other_lambda01 * TUMTP_OTHER) *
+    k_s_adaneg_s_adapos <- exp(lk_s_adaneg_s_adapos + etalk_s_adaneg_s_adapos) *
+      (1 + cov_ada_pos_base_k_s_adaneg_s_adapos * ADA_POS_BASE) *
+      (1 + cov_tumtp_gastric_k_s_adaneg_s_adapos * TUMTP_GASTRIC) *
+      (1 + cov_tumtp_bladder_k_s_adaneg_s_adapos * TUMTP_BLADDER) *
+      (1 + cov_tumtp_mcc_k_s_adaneg_s_adapos * TUMTP_MCC) *
+      (1 + cov_tumtp_other_k_s_adaneg_s_adapos * TUMTP_OTHER) *
       conc_lambda01
-    lambda10 <- exp(llambda10)
+    k_s_adapos_s_adaneg <- exp(lk_s_adapos_s_adaneg)
 
     d/dt(central) <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
-    d/dt(s_adaneg) <- -lambda01 * s_adaneg + lambda10 * s_adapos
-    d/dt(s_adapos) <- lambda01 * s_adaneg - lambda10 * s_adapos
+    d/dt(s_adaneg) <- -k_s_adaneg_s_adapos * s_adaneg + k_s_adapos_s_adaneg * s_adapos
+    d/dt(s_adapos) <- k_s_adaneg_s_adapos * s_adaneg - k_s_adapos_s_adaneg * s_adapos
     s_adaneg(0) <- 1 - ADA_POS_BASE
     s_adapos(0) <- ADA_POS_BASE
 

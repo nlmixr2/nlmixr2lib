@@ -124,8 +124,8 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     lemax      <- log(0.240);   label("Maximum ceftazidime kill-rate constant (1/h)")                 # Table 6 Emax: 0.240 [16.0]
     lec50_a    <- log(52.3);    label("First coefficient A of the biexponential ceftazidime EC50 function (mg/L)")   # Table 6 A: 52.3 [17.2]
     lec50_b    <- log(12.6);    label("Second coefficient B of the biexponential ceftazidime EC50 function (mg/L)")  # Table 6 B: 12.6 [26.0]
-    lalpha     <- log(2.38);    label("Exponential constant on A relating avibactam concentration to ceftazidime potency (L/mg)")  # Table 6 alpha: 2.38 [119]
-    lbeta      <- log(9.67e-2); label("Exponential constant on B relating avibactam concentration to ceftazidime potency (L/mg)")  # Table 6 beta: printed "9.67 E2"; negative exponent -- see erratum note above
+    lslope_ec50_a_avibactam     <- log(2.38);    label("Exponential constant on A relating avibactam concentration to ceftazidime potency (L/mg)")  # Table 6 alpha: 2.38 [119]
+    lslope_ec50_b_avibactam      <- log(9.67e-2); label("Exponential constant on B relating avibactam concentration to ceftazidime potency (L/mg)")  # Table 6 beta: printed "9.67 E2"; negative exponent -- see erratum note above
     hill      <- 2.60;    label("Hill coefficient of the sigmoidal ceftazidime kill function (unitless)")       # Table 6 gamma: 2.60 [34.23]
 
     # Delay functions, Eq 8. delta1 is reported without a CV.
@@ -166,8 +166,8 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     etalemax      ~ 0.02527781  # Table 6 Emax     CV 16.0%;  log(0.160^2 + 1)
     etalec50_a    ~ 0.02915484  # Table 6 A        CV 17.2%;  log(0.172^2 + 1)
     etalec50_b    ~ 0.06541314  # Table 6 B        CV 26.0%;  log(0.260^2 + 1)
-    etalalpha     ~ 0.88215467  # Table 6 alpha    CV 119%;   log(1.19^2 + 1)
-    etalbeta      ~ 0.00490198  # Table 6 beta     CV  7.01%; log(0.0701^2 + 1)
+    etalslope_ec50_a_avibactam     ~ 0.88215467  # Table 6 alpha    CV 119%;   log(1.19^2 + 1)
+    etalslope_ec50_b_avibactam      ~ 0.00490198  # Table 6 beta     CV  7.01%; log(0.0701^2 + 1)
     etahill      ~ 0.11079807  # Table 6 gamma    CV 34.23%; log(0.3423^2 + 1)
     etalk_kill_delay    ~ 0.03002972  # Table 6 delta2   CV 17.46%; log(0.1746^2 + 1)
     etaldegmax    ~ 0.23851362  # Table 6 Degmax   CV 51.9%;  log(0.519^2 + 1)
@@ -210,8 +210,8 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
     emax      <- exp(lemax + etalemax)
     ec50_a    <- exp(lec50_a + etalec50_a)
     ec50_b    <- exp(lec50_b + etalec50_b)
-    alpha     <- exp(lalpha + etalalpha)
-    beta      <- exp(lbeta + etalbeta)
+    slope_ec50_a_avibactam     <- exp(lslope_ec50_a_avibactam + etalslope_ec50_a_avibactam)
+    slope_ec50_b_avibactam      <- exp(lslope_ec50_b_avibactam + etalslope_ec50_b_avibactam)
     hill_i      <- hill * exp(etahill)
     k_growth_delay    <- exp(lk_growth_delay)
     k_kill_delay    <- exp(lk_kill_delay + etalk_kill_delay)
@@ -227,7 +227,7 @@ Zazo_2024_ceftazidime_avibactam_icu <- function() {
 
     # ---- 4. Ceftazidime kill of the active population (Eq 6) ----
     # Avibactam lowers the ceftazidime EC50 biexponentially.
-    ec50_caz <- ec50_a * exp(-alpha * Cc_avi) + ec50_b * exp(-beta * Cc_avi)
+    ec50_caz <- ec50_a * exp(-slope_ec50_a_avibactam * Cc_avi) + ec50_b * exp(-slope_ec50_b_avibactam * Cc_avi)
     # max(Cc_caz, 0): past washout, integration noise can take Cc_caz
     # slightly negative, where the non-integer Hill power is NaN.
     Cc_caz_pos <- max(Cc_caz, 0)

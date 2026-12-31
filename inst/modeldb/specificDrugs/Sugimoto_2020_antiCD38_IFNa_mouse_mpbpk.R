@@ -25,11 +25,7 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
     sep = " "
   )
   vignette <- "Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk"
-  paper_specific_parameters <- c(
-    "llymphflow",
-    "lv_tumor",
-    "lvlymph"
-  )
+  paper_specific_parameters <- c("llymphflow", "lvlymph")
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
   dosing <- "plasma"
 
@@ -104,7 +100,7 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
     lvc <- log(1.74); label("Plasma volume Vp (mL)") # Table 3: Vp = 1.74 mL (%CV 6.5%, Fitted data)
     lkin_tumor <- log(0.00269); label("Plasma-to-tumor transfer rate constant kpt (1/h)") # Table 3: kpt = 0.00269 1/h (%CV 0.85%, Fitted data)
     lkout_tumor <- log(0.0602); label("Tumor-to-plasma transfer rate constant ktp (1/h)") # Table 3: ktp = 0.0602 1/h (%CV 2.6%, Fitted data)
-    sigma_leaky <- 0.475; label("Vascular reflection coefficient for leaky tissues S2 (unitless)") # Table 3: S2 = 0.475 (%CV 9.9%, Fitted data)
+    reflection_vascular_leaky <- 0.475; label("Vascular reflection coefficient for leaky tissues S2 (unitless)") # Table 3: S2 = 0.475 (%CV 9.9%, Fitted data)
 
     # Literature and experimental physiological constants (Table 3)
     llymphflow <- fixed(log(0.12)); label("Total lymph flow rate L, from Cao 2013 (mL/h)") # Table 3: L = 0.12 mL/h (ref [12])
@@ -112,8 +108,8 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
     lvlymph <- fixed(log(1.7)); label("Lymphatic volume Vlymph, from Cao 2013 (mL)") # Table 3: Vlymph = 1.7 mL (ref [12])
     lv_tumor <- fixed(log(0.5)); label("Tumor volume Vtumor, experimental mean (mL)") # Table 3: Vtumor = 0.5 mL (Experimental data)
     f_isf_available <- fixed(0.156); label("Tissue-to-plasma concentration ratio Kp, experimental (unitless)") # Table 3: Kp = 0.156 (Experimental data)
-    sigma_tight <- fixed(0.950); label("Vascular reflection coefficient for tight tissues S1, from Cao 2013 (unitless)") # Table 3: S1 = 0.950 (ref [12])
-    sigma_l <- fixed(0.2); label("Lymphatic capillary reflection coefficient SL, from Garg and Balthasar 2007 (unitless)") # Table 3: SL = 0.2 (ref [25])
+    reflection_vascular_tight <- fixed(0.950); label("Vascular reflection coefficient for tight tissues S1, from Cao 2013 (unitless)") # Table 3: S1 = 0.950 (ref [12])
+    reflection_lymph <- fixed(0.2); label("Lymphatic capillary reflection coefficient SL, from Garg and Balthasar 2007 (unitless)") # Table 3: SL = 0.2 (ref [25])
   })
 
   model({
@@ -142,15 +138,15 @@ Sugimoto_2020_antiCD38_IFNa_mouse_mpbpk <- function() {
 
     # 4. ODE system in amounts (ug; Section 3.7, Equations FD1/FD2-FD6)
     d/dt(plasma) <- -cl * cp -
-      l1 * (1 - sigma_tight) * cp -
-      l2 * (1 - sigma_leaky) * cp +
+      l1 * (1 - reflection_vascular_tight) * cp -
+      l2 * (1 - reflection_vascular_leaky) * cp +
       clymph * lymphflow -
       kin_tumor * plasma +
       kout_tumor * tumor
-    d/dt(tight) <- l1 * (1 - sigma_tight) * cp - ctight * l1 * (1 - sigma_l)
-    d/dt(leaky) <- l2 * (1 - sigma_leaky) * cp - cleaky * l2 * (1 - sigma_l)
-    d/dt(lymph) <- ctight * l1 * (1 - sigma_l) +
-      cleaky * l2 * (1 - sigma_l) -
+    d/dt(tight) <- l1 * (1 - reflection_vascular_tight) * cp - ctight * l1 * (1 - reflection_lymph)
+    d/dt(leaky) <- l2 * (1 - reflection_vascular_leaky) * cp - cleaky * l2 * (1 - reflection_lymph)
+    d/dt(lymph) <- ctight * l1 * (1 - reflection_lymph) +
+      cleaky * l2 * (1 - reflection_lymph) -
       clymph * lymphflow
     d/dt(tumor) <- kin_tumor * plasma - kout_tumor * tumor
 

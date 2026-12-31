@@ -49,7 +49,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     "S_a_nor",
     "S_a_int",
     "S_a_max",
-    "alpha_E",
+    "f_commit_erythroid",
     "BE_a_min",
     "BE_a_nor",
     "BE_a_int",
@@ -624,7 +624,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     S_a_nor <- fixed(0.15); label("Table S5 'anor S' (fraction)")
     S_a_int <- fixed(0.45); label("Table S5 'aint S' (fraction)")
     S_a_max <- fixed(1.0); label("Table S5 'amax S' (fraction)")
-    alpha_E <- fixed(0.15); label("Table S5 'alphaE'; BE influx weighting (unitless)")
+    f_commit_erythroid <- fixed(0.15); label("Table S5 'alphaE'; BE influx weighting (unitless)")
     BE_a_min <- fixed(0.3); label("Table S5 'amin BE' (fraction)")
     BE_a_nor <- fixed(0.33); label("Table S5 'anor BE' (fraction)")
     BE_a_int <- fixed(0.66); label("Table S5 'aint BE' (fraction)")
@@ -753,8 +753,8 @@ Schirm_2020_erythropoiesis_iron <- function() {
     # --- cell-lineage steady-state amplification chain (paper Eq. S5) ---
     Csout_nor <- S_a_nor / cycle_duration_stem_cell
     BE_A_nor_in <- (BE_A_nor - 1) / (log(BE_A_nor) / log(2))
-    CBE_nor <- alpha_E * Csout_nor * BE_A_nor_in * BE_T_nor / BE_a_nor
-    CBEout_nor <- alpha_E * Csout_nor * BE_A_nor
+    CBE_nor <- f_commit_erythroid * Csout_nor * BE_A_nor_in * BE_T_nor / BE_a_nor
+    CBEout_nor <- f_commit_erythroid * Csout_nor * BE_A_nor
     CE_A_nor_in <- (CE_A_nor - 1) / (log(CE_A_nor) / log(2))
     CCE_nor <- CBEout_nor * CE_A_nor_in * CE_T_nor
     CCEout_nor <- CBEout_nor * CE_A_nor
@@ -922,7 +922,7 @@ Schirm_2020_erythropoiesis_iron <- function() {
     Csout <- 2 * (1 - p) * Cs * S_a / cycle_duration_stem_cell
     d/dt(Cs) <- (2 * p - 1) * Cs * S_a / cycle_duration_stem_cell - Ksis * Cs
 
-    d/dt(CBE) <- alpha_E * Csout * BE_A_in - CBE * BE_a / BE_T - CBE * Ksi_BE
+    d/dt(CBE) <- f_commit_erythroid * Csout * BE_A_in - CBE * BE_a / BE_T - CBE * Ksi_BE
     CBEout <- BE_A_out * CBE * BE_a / BE_T
     d/dt(CCE) <- CBEout * CE_A_in - CCE / CE_T - CCE * Ksi_CE # CE_a = 1
     CCEout <- CE_A_out * CCE / CE_T

@@ -34,8 +34,6 @@ Daryani_2016_fluorouracil_mouse <- function() {
     concentration = "umol/L (plasma and tECF); tumor bioluminescence is a fold change relative to day 7 after implantation (unitless)"
   )
 
-  paper_specific_parameters <- c("lv_tumor_ecf")
-
   compartmentData <- list(
     central = list(analyte = "5-fluorouracil", units = "mg/kg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "5-fluorouracil", units = "mg/kg", specimen = "tissue", verified = TRUE),
@@ -141,7 +139,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
     lkgrow <- log(0.158); label("Exponential tumor growth rate, experiment one (1/h)") # Table 1 theta_Kexp,m,1 = 0.158 (0.079-0.337)
     cov_study_exp23_kgrow <- 0.102; label("Additive change in exponential growth rate for experiments two and three (1/h)") # Table 1 theta_Kexp,m,2/3 = 0.102 (0.031-0.287); Equation 8
     lkgrow_lin <- log(214000); label("Linear tumor growth rate (1/h)") # Table 1 Klin,m = 214,000 (66,700-1,480,000)
-    psi <- 0.0936; label("Exponent switching tumor growth from exponential to linear (unitless)") # Table 1 Psi_m = 0.0936 (0.085-0.104)
+    pow_growth_switch <- 0.0936; label("Exponent switching tumor growth from exponential to linear (unitless)") # Table 1 Psi_m = 0.0936 (0.085-0.104)
     lkkill <- log(0.658); label("Maximum 5-FU kill rate of proliferating tumor cells (1/h)") # Table 1 Kmax,m = 0.658 (0.316-1.134)
     lec50 <- log(2.12); label("Tumor ECF 5-FU concentration giving half-maximal kill rate (umol/L)") # Table 1 IC50,m = 2.12 (0.28-5.84)
     hill <- 1.22; label("Hill coefficient of the kill-rate Emax model (unitless)") # Table 1 Hm = 1.22 (0.64-1.89)
@@ -205,7 +203,7 @@ Daryani_2016_fluorouracil_mouse <- function() {
     kkill <- kmax * Cecf_pd^hill / (ec50^hill + Cecf_pd^hill)
 
     # Exponential-to-linear growth (Equation 1).
-    growth_rate <- kgrow * cycling_cells / (1 + (kgrow / kgrow_lin * cycling_cells)^psi)^(1 / psi)
+    growth_rate <- kgrow * cycling_cells / (1 + (kgrow / kgrow_lin * cycling_cells)^pow_growth_switch)^(1 / pow_growth_switch)
 
     # Michaelis-Menten eliminations converted from umol/h/kg to mg/h/kg.
     d/dt(central) <- -vmax * mw / 1000 * Cc / (km + Cc) - k12 * central + k21 * peripheral1

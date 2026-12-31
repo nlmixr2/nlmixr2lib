@@ -41,13 +41,12 @@ Phan_2025_nirmatrelvir_qsp <- function() {
 
   paper_specific_compartments <- c("refractory", "eclipse")
   paper_specific_parameters <- c(
-    "delta0",
-    "delta_max_fold",
+    "sf_kdeath_infected_max",
     "eclipse_cells_0",
     "lkrho",
     "nlbeta",
     "nlphi",
-    "rho_pop",
+    "k_refractory_target_pop",
     "k_immune_on",
     "t0",
     "t_adaptive_immunity"
@@ -149,11 +148,11 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Negative log10 infection-rate constant -log10(beta), logit-normal on [7.5, 9] (unitless)") # Pop_est(1) = 8.06; beta = 10^-nlbeta
     lp <- 2.65
     label("log10 viral production rate per infected cell log10(p), log-normal (unitless)") # Pop_est(2) = 2.65; p = 10^lp copies/cell/day
-    rho_pop <- 0.17
+    k_refractory_target_pop <- 0.17
     label("Maximum return rate of refractory cells to susceptible rho, logit-normal on [0, 1] (1/day)") # Pop_est(3) = 0.17
     nlphi <- 6.49
     label("Negative log10 rate of entry into refractory state -log10(phi), logit-normal on [5, 12] (unitless)") # Pop_est(4) = 6.49; phi = 10^-nlphi
-    delta0 <- 1.85
+    kdeath_infected_base <- 1.85
     label("Baseline infected-cell death rate delta0, log-normal (1/day)") # Pop_est(5) = 1.85
     t_adaptive_immunity <- 13.1
     label("Onset time of the adaptive immune response t*, logit-normal on [7, 28] (day)") # Pop_est(6) = 13.1 days post infection
@@ -166,7 +165,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     label("Free-virus clearance rate c (1/day)") # model(): c = 10
     k_immune_on <- fixed(0.5)
     label("Expansion rate of the adaptive immune response sigma (1/day)") # Methods: sigma fixed at 0.5/day
-    delta_max_fold <- fixed(10)
+    sf_kdeath_infected_max <- fixed(10)
     label("Fold increase of infected-cell death at full adaptive response deltam/delta0 (unitless)") # model(): delta_max = 10*delta0
     hill <- fixed(1)
     label("Hill coefficient of the refractory-return saturation n (unitless)") # model(): n = 1
@@ -189,7 +188,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     etalp ~ 0.001225 # SD_RE(2) = 0.035; 0.035^2
     etarho ~ 0.9801 # SD_RE(3) = 0.99; 0.99^2
     etanlphi ~ 0.005929 # SD_RE(4) = 0.077; 0.077^2
-    etadelta0 ~ 0.0784 # SD_RE(5) = 0.28; 0.28^2
+    etakdeath_infected_base ~ 0.0784 # SD_RE(5) = 0.28; 0.28^2
     etat_adaptive_immunity ~ 0.3721 # SD_RE(6) = 0.61; 0.61^2
     etalkrho ~ 0.9025 # SD_RE(8) = 0.95; 0.95^2
 
@@ -212,7 +211,7 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     p <- 10^(lp * exp(etalp))
 
     # rho: logit-normal on [0, 1].
-    rho <- expit(log(rho_pop / (1 - rho_pop)) + etarho)
+    rho <- expit(log(k_refractory_target_pop / (1 - k_refractory_target_pop)) + etarho)
 
     # phi: -log10(phi) is logit-normal on [5, 12].
     nlphi_lo <- 5
@@ -222,8 +221,8 @@ Phan_2025_nirmatrelvir_qsp <- function() {
     phi <- 10^(-nlphi_i)
 
     # delta0: log-normal.
-    delta0i <- delta0 * exp(etadelta0)
-    deltam <- delta_max_fold * delta0i
+    delta0i <- kdeath_infected_base * exp(etakdeath_infected_base)
+    deltam <- sf_kdeath_infected_max * delta0i
 
     # t*: logit-normal on [7, 28].
     tstar_lo <- 7

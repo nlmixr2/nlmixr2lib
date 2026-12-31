@@ -69,7 +69,7 @@ collects the key values (all from Buet 2026 Table 2 unless noted).
 | `kout_unbound` (Kout,free) | 0.35 1/h (fixed) | Table 2, Fixed effects |
 | `lkout_bound` (Kout,bound) | 0.15 1/h | Table 2, Fixed effects |
 | `kd_fviii_vwf` (KD) | 0.02 IU/mL (fixed) | Table 2, Fixed effects |
-| `alpha_fviii` | 1.28 | Table 2, Fixed effects |
+| `ratio_potency_fviii_vwf` | 1.28 | Table 2, Fixed effects |
 | `fconst_fviii` | 0.05 (fixed) | Table 2, Fixed effects |
 | `cov_wt_cl`, `cov_wt_vc` | 0.32, 0.73 | Table 2, Covariate effects |
 | `cov_wt_rbase_vwf` | 0.29 | Table 2, Covariate effects |

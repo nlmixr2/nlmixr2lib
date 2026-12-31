@@ -88,6 +88,8 @@ Mody_2022_cisplatin_cimetidine_huh7 <- function() {
     notes = "No between-well or between-experiment random effects were estimated; Table 2 reports point estimates with %RSE only. Experiments were run in at least triplicate against matched vehicle controls. Single-agent arms were fitted first (psi = 1), then the single-agent parameters were fixed and psi estimated from the combination data."
   )
 
+  paper_specific_parameters <- c("lsf_kc50_combination")
+
   ini({
     # ================================================================
     # CELLULAR-LEVEL PD PARAMETERS -- Mody 2022 Table 2, Huh7 column
@@ -113,7 +115,7 @@ Mody_2022_cisplatin_cimetidine_huh7 <- function() {
 
     # psi scales the CIS half-maximal killing concentration only (Eq 5a).
     # psi = 1 recovers the single-agent CIS model of Eqs 4a-4e.
-    lpsi <- log(0.96)
+    lsf_kc50_combination <- log(0.96)
     label("CIS-CIM interaction parameter psi; >1 antagonistic, <1 synergistic, =1 additive (unitless)") # Table 2: 0.96 (0.017% RSE)
 
     # ================================================================
@@ -135,13 +137,13 @@ Mody_2022_cisplatin_cimetidine_huh7 <- function() {
     kkill_cimetidine <- exp(lkkill_cimetidine)
     kc50_cimetidine <- exp(lkc50_cimetidine)
     ktr_cimetidine <- exp(lktr_cimetidine)
-    psi <- exp(lpsi)
+    sf_kc50_combination <- exp(lsf_kc50_combination)
 
     # ---- Capacity-limited stimulation of cell death ---------------
     # Eq 5a: psi scales the CIS half-maximal killing concentration ONLY.
     # Eq 5e: the CIM arm carries no interaction term. Drug concentrations
     # are the constant covariates (no medium degradation).
-    kstim_cisplatin <- kkill_cisplatin * CONC_CISPLATIN_UM / (kc50_cisplatin * psi + CONC_CISPLATIN_UM)
+    kstim_cisplatin <- kkill_cisplatin * CONC_CISPLATIN_UM / (kc50_cisplatin * sf_kc50_combination + CONC_CISPLATIN_UM)
     kstim_cimetidine <- kkill_cimetidine * CONC_CIMETIDINE_UM / (kc50_cimetidine + CONC_CIMETIDINE_UM)
 
     # ---- Three-compartment signal-transduction transit chains -----

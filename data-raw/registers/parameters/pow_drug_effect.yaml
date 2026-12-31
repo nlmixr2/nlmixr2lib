@@ -43,5 +43,21 @@ former_names:
   now: pow_drug_effect_p21
   models: 1
   step: gamma-x
+- name: gamma1_mino
+  now: pow_drug_effect_mino
+  models: 2
+  step: greek-letters
+- name: gamma1_pmb
+  now: pow_drug_effect_pmb
+  models: 2
+  step: greek-letters
+- name: lalpha
+  now: lpow_drug_effect
+  models: 1
+  step: greek-letters
+- name: lbeta
+  now: lpow_drug_effect
+  models: 1
+  step: greek-letters
 gloss: canonical exponent of a power-function drug effect
 section: Paper-named mechanistic parameters

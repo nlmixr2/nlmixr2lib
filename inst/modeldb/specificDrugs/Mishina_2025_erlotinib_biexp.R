@@ -10,7 +10,7 @@ Mishina_2025_erlotinib_biexp <- function() {
   )
   vignette <- "Mishina_2025_erlotinib_tumor_size"
   units <- list(time = "month", dosing = "mg", concentration = "cm (tumor size)")
-  paper_specific_residual_sds <- c("lambda_tumor_size")
+  paper_specific_residual_sds <- c("yeojohnson_resid_tumor_size")
 
   covariateData <- list(
     LDH = list(
@@ -39,7 +39,7 @@ Mishina_2025_erlotinib_biexp <- function() {
     )
   )
 
-  paper_specific_parameters <- c("lambda_tumor_size")
+  paper_specific_parameters <- c("yeojohnson_resid_tumor_size")
 
   population <- list(
     species = "human",
@@ -84,7 +84,7 @@ Mishina_2025_erlotinib_biexp <- function() {
     # i.e. a Yeo-Johnson transform with lambda = 0 for SLD >= 0.
     addSd <- 0.106
     label("Additive residual SD on the log(SLD + 1) scale (unitless)") # S4 BiExp table: a = 0.106 (RSE 2.32%)
-    lambda_tumor_size <- fixed(0)
+    yeojohnson_resid_tumor_size <- fixed(0)
     label("Yeo-Johnson transform parameter for tumor size; 0 gives log(SLD + 1) (unitless)") # Model_Code/biexp_LN_DV_fit.txt: LN_DV = log(SLD + 1); Results: log transformation of SLD
   })
 
@@ -96,6 +96,6 @@ Mishina_2025_erlotinib_biexp <- function() {
     # Paper Table 1 BiExp and Model_Code/biexp_LN_DV_fit.txt:
     # SLD = Base * (exp(k_g * t) + exp(-k_d * t) - 1), t in months from the start of erlotinib.
     tumor_size <- rbase * (exp(kge * t) + exp(-kse * t) - 1)
-    tumor_size ~ add(addSd) + yeoJohnson(lambda_tumor_size)
+    tumor_size ~ add(addSd) + yeoJohnson(yeojohnson_resid_tumor_size)
   })
 }

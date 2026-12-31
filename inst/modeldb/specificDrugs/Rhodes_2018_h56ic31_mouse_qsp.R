@@ -27,10 +27,13 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
     "la_rec",
     "lb_rec",
     "lc_rec",
-    "lmu_tem",
     "lr_cm",
     "t_revacc",
-    "tem1_0"
+    "tem1_0",
+    "lk_cm1_tem2",
+    "lk_tem_cm_low",
+    "lk_tem_cm_mid",
+    "lk_tem_cm_high"
   )
   units <- list(
     time = "day",
@@ -109,24 +112,24 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
 
   ini({
     # Fixed literature / mechanistic parameters (Table 1 & Supplement p. 33 Monolix code)
-    lmu_tem <- fixed(log(0.3)); label("TEM cell terminal death rate, literature value from Sprent 1973 (1/day)") # Table 1 (0.3 /day, NE, ref 52)
+    lkdeath_tem <- fixed(log(0.3)); label("TEM cell terminal death rate, literature value from Sprent 1973 (1/day)") # Table 1 (0.3 /day, NE, ref 52)
     lr_cm <- fixed(log(1.8)); label("CM cell replication rate during revaccination burst, from Monolix code (1/day)") # Supplement p. 33 Monolix code (Rmem = 1.8 /day; Table 1 prints 0.4 from 10 h doubling time)
-    lbeta_cm <- fixed(log(10)); label("CM1 to TEM2 burst transition rate after replication (1/day)") # Table 1 (10 /day, NE) & Supplement p. 33 (BCM = 10)
+    lk_cm1_tem2 <- fixed(log(10)); label("CM1 to TEM2 burst transition rate after replication (1/day)") # Table 1 (10 /day, NE) & Supplement p. 33 (BCM = 10)
     t_revacc <- fixed(16); label("Revaccination onset time in published Monolix code (day)") # Supplement p. 33 Monolix code (t >= 16; revaccination administered day 15)
     tem1_0 <- fixed(1); label("Initial baseline TEM1 count, median mouse ELISPOT (cells)") # Supplement p. 33 Monolix code (E_0 = 1 SFU/10^6 splenocytes)
 
     # Estimated population typical parameters (Table 1, Analysis 1i, Monolix SAEM)
-    lbeta_tem_low <- log(0.23); label("TEM to CM transition rate, low dose 0.1-1 ug H56 (1/day)") # Table 1 Analysis 1i Low (0.23 /day, RSE 30%)
-    lbeta_tem_mid <- log(0.15); label("TEM to CM transition rate, middle dose 5 ug H56 reference (1/day)") # Table 1 Analysis 1i Middle (0.15 /day, RSE 29%)
-    lbeta_tem_high <- log(0.05); label("TEM to CM transition rate, high dose 15 ug H56 (1/day)") # Table 1 Analysis 1i High (0.05 /day, RSE 26%)
-    ltau_cm <- log(1.15); label("CM1 replication duration after revaccination (day)") # Table 1 Analysis 1i (1.15 days, RSE 15%)
+    lk_tem_cm_low <- log(0.23); label("TEM to CM transition rate, low dose 0.1-1 ug H56 (1/day)") # Table 1 Analysis 1i Low (0.23 /day, RSE 30%)
+    lk_tem_cm_mid <- log(0.15); label("TEM to CM transition rate, middle dose 5 ug H56 reference (1/day)") # Table 1 Analysis 1i Middle (0.15 /day, RSE 29%)
+    lk_tem_cm_high <- log(0.05); label("TEM to CM transition rate, high dose 15 ug H56 (1/day)") # Table 1 Analysis 1i High (0.05 /day, RSE 26%)
+    ltdelay_cm <- log(1.15); label("CM1 replication duration after revaccination (day)") # Table 1 Analysis 1i (1.15 days, RSE 15%)
     la_rec <- log(100); label("TEM recruitment Gaussian amplitude, SFU per million splenocytes per day (cells/day)") # Table 1 Analysis 1i (a = 100, RSE 13%)
     lb_rec <- log(6.2); label("TEM recruitment Gaussian peak time after vaccination (day)") # Table 1 Analysis 1i (b = 6.2 days, RSE 10%)
     lc_rec <- log(1); label("TEM recruitment Gaussian width parameter (day)") # Table 1 Analysis 1i (c = 1 day, RSE 7%)
 
     # Inter-individual variability: lognormal SD held at 0.5 (variance = 0.5^2 = 0.25) on all 5 estimated parameters
     etalbeta_tem ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
-    etaltau_cm   ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
+    etaltdelay_cm   ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
     etala_rec    ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
     etalb_rec    ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
     etalc_rec    ~ fixed(0.25) # Table 1 footnote & Supplement p. 34: parameter SD = 0.5 (omega^2 = 0.25)
@@ -138,20 +141,20 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
 
   model({
     # 1. Fixed biological rates
-    mu_tem  <- exp(lmu_tem)
+    kdeath_tem  <- exp(lkdeath_tem)
     r_cm    <- exp(lr_cm)
-    beta_cm <- exp(lbeta_cm)
+    k_cm1_tem2 <- exp(lk_cm1_tem2)
 
     # 2. Individual parameters (dose-group stratified beta_tem)
-    beta_tem_pop <- exp(lbeta_tem_mid)
+    beta_tem_pop <- exp(lk_tem_cm_mid)
     if (DOSE_H56_UG < 2.5) {
-      beta_tem_pop <- exp(lbeta_tem_low)
+      beta_tem_pop <- exp(lk_tem_cm_low)
     }
     if (DOSE_H56_UG > 10) {
-      beta_tem_pop <- exp(lbeta_tem_high)
+      beta_tem_pop <- exp(lk_tem_cm_high)
     }
     beta_tem <- beta_tem_pop * exp(etalbeta_tem)
-    tau_cm   <- exp(ltau_cm + etaltau_cm)
+    tdelay_cm   <- exp(ltdelay_cm + etaltdelay_cm)
     a_rec    <- exp(la_rec + etala_rec)
     b_rec    <- exp(lb_rec + etalb_rec)
     c_rec    <- exp(lc_rec + etalc_rec)
@@ -161,18 +164,18 @@ Rhodes_2018_h56ic31_mouse_qsp <- function() {
     delta_revacc <- a_rec * exp(-((time - (t_revacc + b_rec))^2) / (2 * c_rec^2))
 
     r_cm_t <- 0
-    if (time >= t_revacc && time < (t_revacc + tau_cm)) {
+    if (time >= t_revacc && time < (t_revacc + tdelay_cm)) {
       r_cm_t <- r_cm
     }
     beta_cm_t <- 0
-    if (time >= (t_revacc + tau_cm)) {
-      beta_cm_t <- beta_cm
+    if (time >= (t_revacc + tdelay_cm)) {
+      beta_cm_t <- k_cm1_tem2
     }
 
     # 4. ODE system (Supplement Eqs 1-4 and Monolix code pp. 33-34)
-    d/dt(tem1) <- delta_prim - beta_tem * tem1 - mu_tem * tem1
+    d/dt(tem1) <- delta_prim - beta_tem * tem1 - kdeath_tem * tem1
     d/dt(cm1)  <- beta_tem * tem1 + r_cm_t * cm1 - beta_cm_t * cm1
-    d/dt(tem2) <- delta_revacc - beta_tem * tem2 - mu_tem * tem2 + beta_cm_t * cm1
+    d/dt(tem2) <- delta_revacc - beta_tem * tem2 - kdeath_tem * tem2 + beta_cm_t * cm1
     d/dt(cm2)  <- beta_tem * tem2
 
     # 5. Initial conditions (cm1, tem2, cm2 default to 0)

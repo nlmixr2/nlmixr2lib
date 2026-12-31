@@ -43,14 +43,14 @@ The model is the Wilson 2015 "interaction" model: structurally Wilson 2015 Equat
 | kC = kS * exp(int S(t) dt)       | n/a               | Wilson 2015 Equation 4                                                                |
 | `lkgrow` (lambda)             | `log(1.34)`       | Wilson 2015 Table 1: lambda = 1.34 day^-1 (RSE 10%)                                   |
 | `lb_cap` (b)                     | `log(0.0027)`     | Wilson 2015 Table 1: b = 0.0027 mm^-1 day^-1 (RSE 0.04%)                              |
-| `lbeta_s` (beta_S)               | `log(0.0317)`     | Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)                         |
-| `lbeta_c` (beta_C)               | `log(0.3847)`     | Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)                            |
+| `lslope_sunitinib` (beta_S)               | `log(0.0317)`     | Wilson 2015 Table 1: beta_S = 0.0317 conc.unit^-1 (RSE 0.31%)                         |
+| `lkkill_irinotecan` (beta_C)               | `log(0.3847)`     | Wilson 2015 Table 1: beta_C = 0.3847 conc.unit^-1 (RSE 5%)                            |
 | `lks` (k_S)                      | `log(0.155)`      | Wilson 2015 Table 1: k_S = 0.155 (RSE 6%)                                             |
 | `rbase_tumor`                             | `fixed(0.29)`     | Wilson 2015 Table 1: D(t=0) = 0.29 mm (fixed)                                         |
 | `rbase_carrying_capacity`                             | `fixed(7.43)`     | Wilson 2015 Table 1: K(t=0) = 7.43 mm (fixed)                                         |
 | `lkel_sunitinib` (p_S)           | `fixed(log(2.12))`     | Wilson 2015 Table 1: p_S = 2.12 day^-1 (fixed)                                   |
 | `lkel_irinotecan` (p_C)          | `fixed(log(0.0850))`   | Wilson 2015 Table 1: p_C = 0.0850 day^-1 (fixed)                                 |
-| `alpha_logistic` (alpha)         | `fixed(0.1)`      | Wilson 2015 page 723 prose: alpha = 0.1 (fixed; "nearly Gompertzian")                 |
+| `pow_logistic` (alpha)         | `fixed(0.1)`      | Wilson 2015 page 723 prose: alpha = 0.1 (fixed; "nearly Gompertzian")                 |
 | `propSd_tumor_size`               | `0.10`            | Placeholder (Wilson 2015 reports no residual error for the median-data NLS fit)       |
 | `addSd_tumor_size`                | `0.50`            | Placeholder (Wilson 2015 reports no residual error for the median-data NLS fit)       |
 
@@ -250,11 +250,11 @@ cat("Control arm: monotonic tumor growth, no drug states active.\n")
 | Term                                                            | Units                                    | Reduces to             |
 |-----------------------------------------------------------------|------------------------------------------|------------------------|
 | `k_growth * cycling_cells`                                       | `(1/day) * mm`                           | `mm / day`             |
-| `(1 - (cycling_cells / carrying_capacity)^alpha_logistic)`        | unitless                                 | unitless               |
-| `beta_c * kel_irinotecan * depot_kpd_irinotecan * cycling_cells` | `(1/cu) * (1/day) * cu * mm`             | `mm / day`             |
+| `(1 - (cycling_cells / carrying_capacity)^pow_logistic)`        | unitless                                 | unitless               |
+| `kkill_irinotecan * kel_irinotecan * depot_kpd_irinotecan * cycling_cells` | `(1/cu) * (1/day) * cu * mm`             | `mm / day`             |
 | `k_c_eff * damaged_cells_k`                                      | `(1/day) * mm`                           | `mm / day`             |
 | `b_cap * cycling_cells^2`                                        | `(1/(mm*day)) * mm^2`                    | `mm / day`             |
-| `beta_s * kel_sunitinib * depot_kpd_sunitinib * carrying_capacity` | `(1/cu) * (1/day) * cu * mm`           | `mm / day`             |
+| `slope_sunitinib * kel_sunitinib * depot_kpd_sunitinib * carrying_capacity` | `(1/cu) * (1/day) * cu * mm`           | `mm / day`             |
 | `-kel_sunitinib * depot_kpd_sunitinib`                           | `(1/day) * cu`                           | `cu / day`             |
 | `-kel_irinotecan * depot_kpd_irinotecan`                         | `(1/day) * cu`                           | `cu / day`             |
 

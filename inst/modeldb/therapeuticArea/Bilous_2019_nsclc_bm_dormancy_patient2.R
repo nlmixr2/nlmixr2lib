@@ -125,7 +125,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
     label("Cellular metastatic potential mu; 1/(cell^gamma*day) (not stated)") # Table 2 mu patient 2 = 1.02e-12 cell-1 day-1 (RSE 71.9%)
     pow_tumor_dissemination <- fixed(1)
     label("Exponent of the primary tumor size in the dissemination rate gamma (unitless)") # Table 2 gamma patient 2 = 1 (best of the grid 0, 0.4, 0.5, 2/3, 1; Methods)
-    ltau_dorm <- log(171)
+    ltdelay_dormancy <- log(171)
     label("Dormancy duration of a newborn brain metastasis tau (day)") # Table 2 tau patient 2 = 171 day (RSE 33.3%)
 
     # Additive residual error on the number of metastases larger than a
@@ -158,7 +158,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
     thalf_res <- exp(lthalf_res)
     res <- log(2) / thalf_res
     k_formation_metastases <- exp(lk_formation_metastases)
-    tau_dorm <- exp(ltau_dorm)
+    tdelay_dormancy <- exp(ltdelay_dormancy)
 
     # Primary tumor: Gompertz before diagnosis, equation 1 (TGI) after.
     if (t < td) {
@@ -180,7 +180,7 @@ Bilous_2019_nsclc_bm_dormancy_patient2 <- function() {
     # closed-form primary-tumor size at t - lag_vis (Gompertz, then the
     # integrated equation 1), which equals the tumor state solved above.
     t_vis <- -log(1 - beta_gomp / alpha_gomp * log(s_vis)) / beta_gomp
-    lag_vis <- t_vis + tau_dorm
+    lag_vis <- t_vis + tdelay_dormancy
     t_lag <- t - lag_vis
     if (t_lag <= 0) {
       dissem_lag <- 0

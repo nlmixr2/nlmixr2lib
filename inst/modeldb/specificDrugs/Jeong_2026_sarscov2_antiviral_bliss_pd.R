@@ -65,6 +65,8 @@ Jeong_2026_sarscov2_antiviral_bliss_pd <- function() {
     )
   )
 
+  paper_specific_parameters <- c("pow_interaction_bliss")
+
   ini({
     # ==================================================================
     # Maximal efficacy -- Jeong & Byun (2026) Methods: Emax was set to 110
@@ -98,7 +100,7 @@ Jeong_2026_sarscov2_antiviral_bliss_pd <- function() {
     # Default is the triple C+B+E value; the pairwise values are C+E 4.36,
     # B+E 4.72, C+B 5.72. Set per combination in the vignette.
     # ==================================================================
-    alpha_syn <- 8.31
+    pow_interaction_bliss <- 8.31
     label("Combination interaction exponent (unitless)") # Table 1 (Bliss PD): C+B+E = 8.31
   })
 
@@ -124,6 +126,6 @@ Jeong_2026_sarscov2_antiviral_bliss_pd <- function() {
     # to the Bliss-independent expectation Emax * (1 - prod(fu_D)); alpha > 1
     # bends the surface above Bliss independence (synergy).
     f_unaffected_product <- f_unaffected_camostat * f_unaffected_brequinar * f_unaffected_eidd1931
-    efficacy <- emax * (1 - f_unaffected_product^alpha_syn)
+    efficacy <- emax * (1 - f_unaffected_product^pow_interaction_bliss)
   })
 }

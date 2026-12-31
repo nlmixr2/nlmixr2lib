@@ -38,7 +38,7 @@ Cao_2017_oseltamivir_tiv_qsp <- function() {
 
   dosing <- "depot"
 
-  paper_specific_parameters <- c("beta_v", "delta_v", "g_t", "omega_oc")
+  paper_specific_parameters <- c("kuptake_virus", "g_t", "sf_cc_oc")
   units <- list(
     time = "day",
     dosing = "mg",
@@ -114,7 +114,7 @@ Cao_2017_oseltamivir_tiv_qsp <- function() {
     label("Oseltamivir absorption rate constant, ka (1/day)") # Section 2.3: ka = 11.04 /day; Supplement Section 2 line 15
     lkel <- fixed(log(2.64))
     label("Oseltamivir carboxylate elimination rate constant, ke (1/day)") # Section 2.3: ke = 2.64 /day; Supplement Section 2 line 16
-    omega_oc <- fixed(4.63)
+    sf_cc_oc <- fixed(4.63)
     label("Dose-to-plasma OC concentration conversion factor, omega (1/kL)") # Section 2.3: omega = 4.63 1/kL (1 mg/kL = 1 ng/mL); Supplement Section 2 line 19
 
     # ==================================================================
@@ -140,13 +140,13 @@ Cao_2017_oseltamivir_tiv_qsp <- function() {
     label("Basal regrowth rate of healthy target cells, gT (1/day)") # Table 1: gT = 0.8 /day; Supplement Section 2 line 10
     p_v <- fixed(210)
     label("Viral production rate per infected cell, pV; EID50/mL per cell per day ((U/mL)/cell/day)") # Table 1: pV = 210 [uV]/cell/day; Supplement Section 2 line 5
-    delta_v <- fixed(5)
+    kel_virus <- fixed(5)
     label("Nonspecific free-virus clearance rate, deltaV (1/day)") # Table 1: deltaV = 5 /day; Supplement Section 2 line 11
-    delta <- fixed(2)
+    kdeath_infected <- fixed(2)
     label("Nonspecific death rate of infected cells, deltaI (1/day)") # Table 1: deltaI = 2 /day; Supplement Section 2 line 12
-    beta_v <- fixed(5e-7)
+    kuptake_virus <- fixed(5e-7)
     label("Rate of viral consumption by binding to target cells, beta (1/cell/day)") # Table 1: beta = 5e-7 /cell/day; Supplement Section 2 line 6
-    beta_t <- fixed(3e-8)
+    kinfect <- fixed(3e-8)
     label("Rate of target-cell infection by free virus, beta'; per EID50/mL per day (1/(U/mL)/day)") # Table 1: beta' = 3e-8 /[uV]/day; Supplement Section 2 line 7
   })
 
@@ -164,7 +164,7 @@ Cao_2017_oseltamivir_tiv_qsp <- function() {
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
-    Cc <- omega_oc * central
+    Cc <- sf_cc_oc * central
 
     # Antiviral inhibition of viral production -- Equation (16).
     # max(Cc, 0) guards against tiny negative solver noise at zero dose.
@@ -175,9 +175,9 @@ Cao_2017_oseltamivir_tiv_qsp <- function() {
     # TIV viral-dynamic ODEs -- Equations (1)-(3) and Supplement Section 2
     # (TIVmodel lines 6-8).
     # ------------------------------------------------------------------
-    d/dt(virus) <- (1 - eps_drug) * p_v * infected - delta_v * virus - beta_v * virus * target
-    d/dt(target) <- g_t * target * (1 - (target + infected) / target0) - beta_t * virus * target
-    d/dt(infected) <- beta_t * virus * target - delta * infected
+    d/dt(virus) <- (1 - eps_drug) * p_v * infected - kel_virus * virus - kuptake_virus * virus * target
+    d/dt(target) <- g_t * target * (1 - (target + infected) / target0) - kinfect * virus * target
+    d/dt(infected) <- kinfect * virus * target - kdeath_infected * infected
 
     # Initial conditions -- Section 2.2: (V, T, I) = (1e4, T0, 0).
     virus(0) <- virus0

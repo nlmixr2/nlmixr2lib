@@ -249,7 +249,7 @@ Zhou_2021_remimazolam_moaas <- function() {
     label("Fentanyl effect-site equilibration rate constant keof (1/min)") # Table 1 'keo for fentanyl' = 0.569 (14.6%); THETA(18)
     lec50_fentanyl <- log(2.30)
     label("Fentanyl effect-site EC50 (ng/mL)") # Table 1 'EC50 for fentanyl' = 2.30 ng/mL (10.3%); THETA(19)
-    beta2_u50 <- -2.20
+    interaction_remimazolam_fentanyl <- -2.20
     label("Minto interaction coefficient on the normalised potency U50 (unitless)") # Table 1 'Beta U parameter' = -2.20 (10.4%); THETA(20)
 
     # ---------------------------------------------------------------------
@@ -402,7 +402,7 @@ Zhou_2021_remimazolam_moaas <- function() {
     u_fentanyl <- effect_fentanyl / ec50_fentanyl
     q_remimazolam <- 0
     if (u_remimazolam > 0) q_remimazolam <- u_remimazolam / (u_remimazolam + u_fentanyl)
-    u50 <- 1 - beta2_u50 * q_remimazolam + beta2_u50 * q_remimazolam^2
+    u50 <- 1 - interaction_remimazolam_fentanyl * q_remimazolam + interaction_remimazolam_fentanyl * q_remimazolam^2
     u_combined <- (u_remimazolam + u_fentanyl) / u50
 
     # Emax drug terms with Hill = 1 (Figure S1 PD1, PD2).

@@ -39,7 +39,7 @@ The paper contributes two models to nlmixr2lib:
 | Model | Fit | Used here for |
 |-------|-----|---------------|
 | `Zhang_2023_covid19_tcle_immune` | M7 on all 162 patients, `c` and `k` fixed (Table 3) | Figure 3 (timing and efficacy of an entry-blocking antiviral) |
-| `Zhang_2023_covid19_tcle_immune_age` | M7 with age on `delta`, fitted to unvaccinated patients (Supplement S2 simulation code) | Figure 4 (tixagevimab-cilgavimab phase III trial) |
+| `Zhang_2023_covid19_tcle_immune_age` | M7 with age on `kdeath_infected`, fitted to unvaccinated patients (Supplement S2 simulation code) | Figure 4 (tixagevimab-cilgavimab phase III trial) |
 
 ```{r models}
 mod_all <- readModelDb("Zhang_2023_covid19_tcle_immune")
@@ -47,7 +47,7 @@ mod_age <- readModelDb("Zhang_2023_covid19_tcle_immune_age")
 ```
 
 Both models are expressed in days since contact. The antiviral effect is the
-paper's blockade of de novo infection (Eq. 3-7): `beta` is multiplied by
+paper's blockade of de novo infection (Eq. 3-7): `kinfect` is multiplied by
 `1 - eta * H(t)` with `H(t) = 1` from the treatment start `t*` onward. In the
 model files `eta` is `imax_beta` and `t*` is `t_intervention`; both default to
 no treatment and can be set per subject by adding columns of the same name to
@@ -87,19 +87,19 @@ str(mod_age()$population[c("n_subjects", "notes")])
 | `dF/dt = I2 - dF F` | yes | yes | Supplement S1 (M7); Eq. 7 |
 | `T(0) = T0, I1(0) = 0, I2(0) = 1/30, V(0) = V0, F(0) = 0` | yes | yes | Methods 'Assumptions on parameters'; Supplement S2 |
 | Antiviral `beta * (1 - eta H(t))` | yes | yes | Methods 'Simulations for antiviral therapies', Eq. 3-6 |
-| `R0` | 13.74 (`beta` derived) | derived output | Table 3; Results 'Parameter estimation' (definition) |
-| `beta` | from `R0` | exp(-14.654) = 4.33e-7 | Supplement S2 simulation code `tbeta` |
-| `delta` (1/day) | 1.04 | exp(-0.0242) = 0.976 at 35 y | Table 3; Supplement S2 `tdelta` |
+| `R0` | 13.74 (`kinfect` derived) | derived output | Table 3; Results 'Parameter estimation' (definition) |
+| `kinfect` | from `R0` | exp(-14.654) = 4.33e-7 | Supplement S2 simulation code `tbeta` |
+| `kdeath_infected` (1/day) | 1.04 | exp(-0.0242) = 0.976 at 35 y | Table 3; Supplement S2 `tdelta` |
 | `emax_clearance_immune` (1/day) | 0.24 | exp(-1.549) = 0.212 | Table 3; Supplement S2 `tphi` |
 | `ec50_clearance_immune` | 542.46 | exp(6.281) = 534 | Table 3; Supplement S2 `ttheta` |
 | `V0` (copies/mL) | 23.33 | exp(3.193) = 24.4 | Table 3; Supplement S2 `tv0` |
-| Age on `delta` | none | `(AGE/35)^-0.11` | Supplement S2 simulation code |
+| Age on `kdeath_infected` | none | `(AGE/35)^-0.11` | Supplement S2 simulation code |
 | `k_production_virus` (copies/cell/day) | 6000 fixed | 6000 fixed | Table 3 |
 | `c` (1/day) | 20 fixed | 20 fixed | Table 3 |
 | `k` (1/day) | 3 fixed | 3 fixed | Table 3 |
 | `dF` (1/day) | 0.4 fixed | 0.4 fixed | Table 3; Methods |
 | `T0` (cells/mL) | 1.33e5 fixed | 1.33e5 fixed | Table 3; Methods |
-| IIV variance on `beta`, `delta`, `V0`, `emax_clearance_immune`, `ec50_clearance_immune` | 0.01 each | 0.01 each | Supplement S2 simulation code (`ombeta` ... `omtheta`) |
+| IIV variance on `kinfect`, `kdeath_infected`, `V0`, `emax_clearance_immune`, `ec50_clearance_immune` | 0.01 each | 0.01 each | Supplement S2 simulation code (`ombeta` ... `omtheta`) |
 | Residual SD | 3 (ln) = 1.303 (log10) | 3 (ln) = 1.303 (log10) | Eq. 2; Supplement S2 simulation code (`sd = 3`) |
 
 # Deterministic checks
@@ -108,8 +108,8 @@ str(mod_age()$population[c("n_subjects", "notes")])
 
 The all-patient model is parameterised by the published basic reproductive
 number. With `F(0) = 0` the paper's definition reduces to
-`R0 = rho beta T0 / (delta (c + beta T0))`, which the model inverts for `beta`.
-Recomputing `R0` from the solved `beta` must return the Table 3 value.
+`R0 = rho beta T0 / (delta (c + beta T0))`, which the model inverts for `kinfect`.
+Recomputing `R0` from the solved `kinfect` must return the Table 3 value.
 
 ```{r r0-check}
 ev0 <- data.frame(id = 1L, time = seq(0, 28, by = 0.05), evid = 0L, AGE = 35)
@@ -119,13 +119,13 @@ typ_all <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Zhang_2023_covid19_tcle_i
 typ_age <- rxode2::rxSolve(rxode2::zeroRe(readModelDb("Zhang_2023_covid19_tcle_immune_age")),
   events = ev0, returnType = "data.frame"
 )
-r0_back <- with(typ_all[1, ], k_production_virus * beta * T0 / (delta * (kel_virus + beta * T0)))
-c(beta_all = typ_all$beta[1], R0_all = r0_back, beta_age = typ_age$beta[1], R0_age_35y = typ_age$R0[1])
+r0_back <- with(typ_all[1, ], k_production_virus * kinfect * T0 / (kdeath_infected * (kel_virus + kinfect * T0)))
+c(beta_all = typ_all$kinfect[1], R0_all = r0_back, beta_age = typ_age$kinfect[1], R0_age_35y = typ_age$R0[1])
 stopifnot(abs(r0_back / 13.74 - 1) < 1e-8)
 ```
 
 The age model's `R0` at 35 years (about 17.6) is higher than the all-patient
-13.74, consistent with the higher `beta` of the unvaccinated fit. The Results
+13.74, consistent with the higher `kinfect` of the unvaccinated fit. The Results
 text quotes `R0 = 13.36` in one sentence and 13.74 in Table 3 and the
 Discussion; the model uses the tabulated 13.74.
 
@@ -436,19 +436,19 @@ quantification before day 15.
 
 * **IIV and residual error.** Neither is reported in the paper. Both models use
   the values in the authors' simulation script (Supplement S2): variance 0.01
-  on `beta`, `delta`, `V0`, `emax_clearance_immune` and `ec50_clearance_immune`, and residual SD 3 on the
+  on `kinfect`, `kdeath_infected`, `V0`, `emax_clearance_immune` and `ec50_clearance_immune`, and residual SD 3 on the
   natural-log viral load (`exp(rnorm(mean = log(pred), sd = 3))`), stored as
   3 / log(10) = 1.303 on the log10 scale of the `log10_viral_load` output. The
   IIV values equal the initial values in the estimation code, so they may not
   be the final estimates. The day-0 spread of Figure 4a is consistent with the
   residual SD.
-* **beta in the all-patient model.** Table 3 reports `R0` rather than `beta`.
-  `beta` is solved from the paper's `R0` definition with `F(0) = 0`; IIV is
-  applied to `beta`, as in the authors' code, not to `R0`. The eta keeps the
-  name `etalbeta` (matching the age model) even though this file has no
-  `lbeta` fixed effect, which the naming-convention check reports as a
+* **beta in the all-patient model.** Table 3 reports `R0` rather than `kinfect`.
+  `kinfect` is solved from the paper's `R0` definition with `F(0) = 0`; IIV is
+  applied to `kinfect`, as in the authors' code, not to `R0`. The eta keeps the
+  name `etalkinfect` (matching the age model) even though this file has no
+  `lkinfect` fixed effect, which the naming-convention check reports as a
   warning.
-* **Age model values.** The parameters of the age-on-`delta` model are not
+* **Age model values.** The parameters of the age-on-`kdeath_infected` model are not
   tabulated in the paper. They are the "from NM" values coded in the
   Supplement S2 simulation script (`tbeta`, `tdelta`, `tv0`, `tphi`, `ttheta`,
   age exponent -0.11 on `log(age / 35)`). The fit's population (the 114

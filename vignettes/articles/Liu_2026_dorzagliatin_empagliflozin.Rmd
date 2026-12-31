@@ -140,11 +140,11 @@ by treatment period:
 | `etalka` | 0.333 | 1.4 | 0.548 | Table S1 'IIVkel' |
 | `propSd` (glucose) | sqrt(0.00618) | sqrt(0.0122) | sqrt(0.00434) | Table S1 'S1' (variance); 'S2' = 0 |
 | `lkdyn` Kd (pmol/L per mg/dL) | 3.22 | 11 | 7.87 | Table S2 'KD_0' |
-| `lbeta` beta (pmol/L/min per mg/dL) | 0.527 | 1.14 | 0.715 | Table S2 'BETA' |
-| `lalpha` alpha (1/min) | 0.043 | 0.0238 | 0.0291 | Table S2 'ALPHA' |
+| `lresponsivity_static_glucose` beta (pmol/L/min per mg/dL) | 0.527 | 1.14 | 0.715 | Table S2 'BETA' |
+| `lkout_provision` alpha (1/min) | 0.043 | 0.0238 | 0.0291 | Table S2 'ALPHA' |
 | `etalkdyn` | 0.939 | 1.02 | 1.15 | Table S2 'IIKD_0' |
-| `etalbeta` | 0.296 | 0.557 | 0.522 | Table S2 'IIVBETA' |
-| `etalalpha` | 0.109 | 0.136 | 0.189 | Table S2 'IIVALPHA' |
+| `etalresponsivity_static_glucose` | 0.296 | 0.557 | 0.522 | Table S2 'IIVBETA' |
+| `etalkout_provision` | 0.109 | 0.136 | 0.189 | Table S2 'IIVALPHA' |
 | `propSd` (C-peptide) | sqrt(0.0105) | sqrt(0.0114) | sqrt(0.0157) | Table S2 'S1' (variance) |
 | `addSd` (C-peptide, pmol/L) | sqrt(0.1) fixed | sqrt(0.1) fixed | sqrt(0.1) fixed | Table S2 'S2' (variance) |
 | glucose and X ODEs, Ra(t) | | | | Eq. 2-4; Appendix B.2 `$PK`/`$DES` |
@@ -368,7 +368,7 @@ vpc_sum <- vpc |>
 vpc_sum |>
   mutate(endpoint = ifelse(endpoint == "glucose", "Glucose (mg/dL)", "C-peptide (pmol/L)")) |>
   ggplot(aes(time)) +
-  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), kout_provision = 0.2) +
   geom_line(aes(y = q50)) +
   geom_line(aes(y = o50), colour = "firebrick", linetype = 2) +
   geom_line(aes(y = o05), colour = "firebrick", linetype = 3) +
@@ -414,7 +414,7 @@ indices <- arms |>
       quote(exp(lp3) / exp(lp2) * 1.45 * 10000), c("etalp3", "etalp2")
     ),
     phi_d = lnmean(uis[[paste0("Liu_2026_", arm_key, "_cpeptide")]], quote(18.016 * exp(lkdyn)), "etalkdyn"),
-    phi_s = lnmean(uis[[paste0("Liu_2026_", arm_key, "_cpeptide")]], quote(18.016 * exp(lbeta)), "etalbeta")
+    phi_s = lnmean(uis[[paste0("Liu_2026_", arm_key, "_cpeptide")]], quote(18.016 * exp(lresponsivity_static_glucose)), "etalresponsivity_static_glucose")
   ) |>
   ungroup()
 

@@ -378,8 +378,8 @@ stopifnot(incidence_at_168$incidence[incidence_at_168$arm == "WT = 80 kg"] >
   paper's sequential PK-then-PD fitting strategy and the limited number of
   events per patient (one observed PN onset, or right-censoring) preclude
   estimating IIV on PD. The model file therefore records the TTE PD
-  parameters as typical-value-only (no `eta*` terms on `lalpha_haz`,
-  `lbeta_haz`, `lk1e_haz`, or any of the `cov_*_haz` covariate effects). The
+  parameters as typical-value-only (no `eta*` terms on `lslope_lam_haz`,
+  `lalfa_haz`, `lk1e_haz`, or any of the `cov_*_haz` covariate effects). The
   PK side retains the Lu 2019 acMMAE IIVs.
 * **CONMED_RITUX double-duty.** The Lu 2017 paper's `rituximab` covariate
   and the Lu 2019 PK-side `COMBO_RG` (anti-CD20 = rituximab OR

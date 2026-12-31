@@ -27,18 +27,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
   )
   vignette <- "Nazari_2018_tocilizumab_mouse_qsp"
 
-  paper_specific_parameters <- c(
-    "a_out",
-    "la_in",
-    "lkr_il6",
-    "lkr_tcz",
-    "llambda_il6",
-    "lrt_d",
-    "lrt_e",
-    "lrt_s",
-    "rho_il6",
-    "s_init"
-  )
+  paper_specific_parameters <- c("a_out", "la_in", "lkr_il6", "lkr_tcz", "lrt_d", "lrt_e", "lrt_s", "s_init")
   units <- list(
     time = "day",
     dosing = "fmol",
@@ -173,11 +162,11 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     # --- Tumor cell kinetics (Tables 2 and 3) ---
     a_out        <- fixed(2);                 label("Progenitor-to-differentiated division amplification factor Aout (unitless)") # Table 2: Aout = 2 [26]
     la_in        <- log(2);                   label("Stem-to-progenitor amplification factor Ain (unitless)") # Table 3: Ain = 2 (Best fit to data)
-    lalpha_s     <- fixed(log(0.6));          label("Cancer stem cell division rate alphaS (1/day)") # Table 2: alphaS = 0.6 day^-1 [19, 40]
-    lalpha_e     <- fixed(log(log(2) / 1.04)); label("Progenitor cell differentiation rate alphaE (1/day)") # Table 2: alphaE = log(2)/1.04 day^-1 [19, 40]
-    ldelta_s     <- fixed(log(1.5 * 0.6 * 0.014)); label("Maximum cancer stem cell death rate deltaS (1/day)") # Table 3: deltaS = 1.5*alphaS*PSmin* = 0.0126 day^-1 (Assumed, based on mathematical analysis)
-    ldelta_e     <- fixed(log(0.0612));       label("Maximum progenitor cell death rate deltaE (1/day)") # Table 3: deltaE = 0.0612 day^-1 (Assumed to be the same as deltaD)
-    ldelta_d     <- fixed(log(0.0612));       label("Maximum differentiated cell death rate deltaD (1/day)") # Table 3: deltaD = 0.0612 day^-1 (Selected from range in [17, 27, 41, 42])
+    lkgrow_csc     <- fixed(log(0.6));          label("Cancer stem cell division rate alphaS (1/day)") # Table 2: alphaS = 0.6 day^-1 [19, 40]
+    lkgrow_progenitor     <- fixed(log(log(2) / 1.04)); label("Progenitor cell differentiation rate alphaE (1/day)") # Table 2: alphaE = log(2)/1.04 day^-1 [19, 40]
+    lkdeath_max_csc     <- fixed(log(1.5 * 0.6 * 0.014)); label("Maximum cancer stem cell death rate deltaS (1/day)") # Table 3: deltaS = 1.5*alphaS*PSmin* = 0.0126 day^-1 (Assumed, based on mathematical analysis)
+    lkdeath_max_progenitor     <- fixed(log(0.0612));       label("Maximum progenitor cell death rate deltaE (1/day)") # Table 3: deltaE = 0.0612 day^-1 (Assumed to be the same as deltaD)
+    lkdeath_max_differentiated     <- fixed(log(0.0612));       label("Maximum differentiated cell death rate deltaD (1/day)") # Table 3: deltaD = 0.0612 day^-1 (Selected from range in [17, 27, 41, 42])
 
     # --- CSC self-renewal probability parameters (Tables 2 and 3; Eqs 5-6) ---
     ps_min_star  <- fixed(0.014);       label("Minimum CSC self-renewal probability without IL-6 PSmin* (fraction)") # Table 2: PSmin* = 0.014 [17]
@@ -190,9 +179,9 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     # --- IL-6 secretion, decay, receptor density, and binding (Tables 2 and 3) ---
     lkf_il6      <- fixed(log(2.35));      label("IL-6 to IL-6R association rate constant kf (1/fmol/day)") # Table 2: kf = 2.35 fmol^-1 day^-1 [43]
     lkr_il6      <- fixed(log(2.24));      label("IL-6 to IL-6R dissociation rate constant kr (1/day)") # Table 2: kr = 2.24 day^-1 [15, 43]
-    llambda_il6  <- fixed(log(0.4152));    label("Natural decay rate constant of IL-6 lambda_L (1/day)") # Table 2: lambda = 0.4152 day^-1 [44]
+    lkdeg_il6  <- fixed(log(0.4152));    label("Natural decay rate constant of IL-6 lambda_L (1/day)") # Table 2: lambda = 0.4152 day^-1 [44]
     # Kept on the natural scale so the IL-6-free simulation (rho = 0; Figs 5A, 6) can be run directly
-    rho_il6      <- fixed(7e-7);           label("Tumor cell IL-6 secretion rate rho (fmol/cell/day)") # Table 2: rho = 7e-7 fmol/cell/day [45-47]
+    ksyn_il6_cell      <- fixed(7e-7);           label("Tumor cell IL-6 secretion rate rho (fmol/cell/day)") # Table 2: rho = 7e-7 fmol/cell/day [45-47]
     lkp_il6      <- log(24.95);            label("IL-6--IL-6R complex internalization and receptor recycling rate kp (1/day)") # Table 3: kp = 24.95 day^-1 (Best fit to data)
     lrt_s        <- fixed(log(1.66e-6));   label("Total IL-6 receptors per cancer stem cell RTS (fmol/cell)") # Table 2: RTS = 1.66e-6 fmol/cell [48-51]
     lrt_e        <- fixed(log(1.66e-6 / 8)); label("Total IL-6 receptors per progenitor cell RTE (fmol/cell)") # Table 2: RTE = (1/8)*RTS = 2.075e-7 fmol/cell [8]
@@ -214,11 +203,11 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     kr_tcz     <- exp(lkr_tcz)
 
     a_in       <- exp(la_in)
-    alpha_s    <- exp(lalpha_s)
-    alpha_e    <- exp(lalpha_e)
-    delta_s    <- exp(ldelta_s)
-    delta_e    <- exp(ldelta_e)
-    delta_d    <- exp(ldelta_d)
+    kgrow_csc    <- exp(lkgrow_csc)
+    kgrow_progenitor    <- exp(lkgrow_progenitor)
+    kdeath_max_csc    <- exp(lkdeath_max_csc)
+    kdeath_max_progenitor    <- exp(lkdeath_max_progenitor)
+    kdeath_max_differentiated    <- exp(lkdeath_max_differentiated)
 
     p_ns       <- exp(lp_ns)
     emax_il6_ps_min       <- exp(lemax_il6_ps_min)
@@ -226,7 +215,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
 
     kf_il6     <- exp(lkf_il6)
     kr_il6     <- exp(lkr_il6)
-    lambda_il6 <- exp(llambda_il6)
+    kdeg_il6 <- exp(lkdeg_il6)
     kp_il6     <- exp(lkp_il6)
     rt_s       <- exp(lrt_s)
     rt_e       <- exp(lrt_e)
@@ -251,13 +240,13 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     p_s    <- (ps_max - ps_min) * (p_ns^hill_niche / (p_ns^hill_niche + csc_pos^hill_niche)) + ps_min
 
     # 5. Proliferation and death rates (Eqs 1, 3, 4, 14-19)
-    kdeath_s <- delta_s / (1 + slope_inhibition_il6 * phi_s)
-    kdeath_e <- delta_e / (1 + slope_inhibition_il6 * phi_e)
-    kdeath_d <- delta_d / (1 + slope_inhibition_il6 * phi_d)
+    kdeath_s <- kdeath_max_csc / (1 + slope_inhibition_il6 * phi_s)
+    kdeath_e <- kdeath_max_progenitor / (1 + slope_inhibition_il6 * phi_e)
+    kdeath_d <- kdeath_max_differentiated / (1 + slope_inhibition_il6 * phi_d)
 
-    prol_s  <- alpha_s * p_s * csc
-    prol_e  <- a_in * alpha_s * (1 - p_s) * csc - alpha_e * progenitor
-    prol_d  <- a_out * alpha_e * progenitor
+    prol_s  <- kgrow_csc * p_s * csc
+    prol_e  <- a_in * kgrow_csc * (1 - p_s) * csc - kgrow_progenitor * progenitor
+    prol_d  <- a_out * kgrow_progenitor * progenitor
 
     death_s <- kdeath_s * csc
     death_e <- kdeath_e * progenitor
@@ -285,7 +274,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
     # 10. Free tumor-secreted IL-6 (Eq 7; S1 Appendix)
     d/dt(il6) <- -kf_il6 * il6 * (rs_unbound + re_unbound + rd_unbound) +
       kr_il6 * (il6_csc + il6_progenitor + il6_differentiated) -
-      lambda_il6 * il6 + rho_il6 * (csc + progenitor + differentiated)
+      kdeg_il6 * il6 + ksyn_il6_cell * (csc + progenitor + differentiated)
 
     # 11. IL-6--IL-6R complexes (Eqs 11-13; S1 Appendix)
     #     Using RS + CS + CSI = RTS * S, the cell-death receptor-loss term

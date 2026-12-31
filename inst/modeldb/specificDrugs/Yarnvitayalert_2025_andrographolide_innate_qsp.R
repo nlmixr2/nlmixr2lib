@@ -39,15 +39,7 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
   vignette <- "Yarnvitayalert_2025_andrographolide_qsp"
 
   paper_specific_compartments <- c("eclipse", "immune")
-  paper_specific_parameters <- c(
-    "eps_bar",
-    "lg_imm",
-    "lomega_imm",
-    "lsigma",
-    "ltarget0",
-    "lvirus0",
-    "lk_production_virus"
-  )
+  paper_specific_parameters <- c("lg_imm", "lk_target_refractory", "lk_production_virus")
 
   units <- list(
     time = "day",
@@ -129,7 +121,7 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
     # beta * T * V produces cells/mL/day from T (cells/mL) and V (copies/mL),
     # so beta has operational units mL/copies/day.
     # =========================================================================
-    lbeta <- log(4.48e-2)
+    lkinfect <- log(4.48e-2)
     label("Target-cell infection rate constant beta (mL/copies/day)") # Table 3, Average row: beta = 4.48 x 10^-2 (Patients 1-4: 4.20e-4, 8.71e-3, 8.00e-2, 9.00e-2)
 
     lkel_virus <- log(262.75)
@@ -140,19 +132,19 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
     # (Table 2: 'assumed' with Refs [5, 6, 10]; Section 5: 'we have fixed the
     # parameters T0, sigma, k, delta_I2, p, omega and g').
     # =========================================================================
-    lsigma <- fixed(log(1.97e-6))
+    lk_target_refractory <- fixed(log(1.97e-6))
     label("Rate of innate-immune inhibition of target-cell infection sigma (mL/cells/day)") # Table 2 ('assumed [10]') and Table 3: sigma = 1.97 x 10^-6
 
     lktr_eclipse <- fixed(log(3))
     label("Eclipse-to-productive transition rate constant k (1/day)") # Table 2 ('assumed [6]') and Table 3: k = 3 1/day
 
-    ldelta <- fixed(log(0.6))
+    lkdeath_infected <- fixed(log(0.6))
     label("Death rate constant of productively infected cells delta_I2 (1/day)") # Table 2 ('assumed [6]') and Table 3: delta_I2 = 0.6 1/day
 
     lk_production_virus <- fixed(log(27))
     label("Virion production rate per productively infected cell p (copies/cell/day)") # Table 2 ('assumed [5]', printed unit 'day^-1') and Table 3: p = 27
 
-    lomega_imm <- fixed(log(0.4))
+    lkdeath_immune <- fixed(log(0.4))
     label("Natural decay rate constant of innate immune cells omega (1/day)") # Table 2 ('assumed [10]') and Table 3: omega = 0.4 1/day
 
     lg_imm <- fixed(log(1))
@@ -165,7 +157,7 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
     # columns to simulate Table 5 doses (30 mg/day: 0.6630; 45 mg/day: 0.6990;
     # 60 mg/day: 0.7211; 180 mg/day: 0.6713; 360 mg/day: 0.6534; untreated: 0).
     # =========================================================================
-    eps_bar <- fixed(0.6713)
+    efficacy_andrographolide <- fixed(0.6713)
     label("Five-day mean antiviral efficacy of andrographolide at 180 mg/day (fraction)") # Table 3 & Table 5 (180 mg/day row, from Ref [11]): eps_bar = 0.6713
 
     # =========================================================================
@@ -183,23 +175,23 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
 
   model({
     # 1. Back-transform parameters (deterministic model, no random effects)
-    beta      <- exp(lbeta)
+    kinfect      <- exp(lkinfect)
     kel_virus         <- exp(lkel_virus)
-    sigma     <- exp(lsigma)
+    k_target_refractory     <- exp(lk_target_refractory)
     ktr_eclipse         <- exp(lktr_eclipse)
-    delta_I2  <- exp(ldelta)
+    delta_I2  <- exp(lkdeath_infected)
     p         <- exp(lk_production_virus)
-    omega_imm <- exp(lomega_imm)
+    kdeath_immune <- exp(lkdeath_immune)
     g_imm     <- exp(lg_imm)
     T0        <- exp(ltarget0)
     V0        <- exp(lvirus0)
 
     # 2. Model 1 ODE system (Eq. 4, nonspecific innate immune response)
-    d/dt(target)   <- -beta * target * virus - sigma * target * immune
-    d/dt(eclipse)  <-  beta * target * virus - ktr_eclipse * eclipse
+    d/dt(target)   <- -kinfect * target * virus - k_target_refractory * target * immune
+    d/dt(eclipse)  <-  kinfect * target * virus - ktr_eclipse * eclipse
     d/dt(infected) <-  ktr_eclipse * eclipse - delta_I2 * infected
-    d/dt(virus)    <-  (1 - eps_bar) * p * infected - kel_virus * virus
-    d/dt(immune)   <-  g_imm * eclipse - omega_imm * immune
+    d/dt(virus)    <-  (1 - efficacy_andrographolide) * p * infected - kel_virus * virus
+    d/dt(immune)   <-  g_imm * eclipse - kdeath_immune * immune
 
     # 3. Initial conditions (Table 2; V(0) from Figures 4B/4E/5E)
     target(0)   <- T0
@@ -209,7 +201,7 @@ Yarnvitayalert_2025_andrographolide_innate_qsp <- function() {
     immune(0)   <- 0
 
     # 4. Derived outputs (within-host R0 from Eq. 14; viral-load observables)
-    R0               <- (1 - eps_bar) * p * beta * T0 / (kel_virus * delta_I2)
+    R0               <- (1 - efficacy_andrographolide) * p * kinfect * T0 / (kel_virus * delta_I2)
     viral_load       <- virus
     log10_viral_load <- log10(max(virus, 0) + 1e-12)
   })

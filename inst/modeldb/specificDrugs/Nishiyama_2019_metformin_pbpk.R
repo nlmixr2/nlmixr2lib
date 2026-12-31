@@ -146,7 +146,6 @@ Nishiyama_2019_metformin_pbpk <- function() {
     "volt_h",
     "pd",
     "r_oct2",
-    "beta_kidney",
     "lr_mate_dif",
     "sa_r_pt",
     "sa_r_dt",
@@ -264,7 +263,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     label("Overall hepatic intrinsic clearance (L/h)") # Table S1: CLint,all 10.7 L/h, held constant; back-calculated from the 250 mg intravenous data of Tucker 1981
     rdif <- fixed(0.186)
     label("Hepatic passive-to-active uptake clearance ratio (unitless)") # Table S1: Rdif 0.186
-    beta_liver <- fixed(0.5)
+    f_elimination_liver <- fixed(0.5)
     label("Hepatic elimination fraction beta (unitless)") # Table S1: beta,liver 0.5, held constant; fitting was insensitive to 0.2 / 0.5 / 0.8
     r_oct1 <- fixed(1.32)
     label("OCT1 influx-to-efflux clearance ratio (unitless)") # Table S1: ROCT1,inf/eff 1.32
@@ -284,7 +283,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     label("OCT2 Michaelis constant for metformin (umol/L)") # Table S1 in vitro Km: OCT2 geometric mean 1,178 umol/L (range 810-1,465)
     km_mate_um <- fixed(740)
     label("MATE Michaelis constant for metformin (umol/L)") # Table S1 in vitro Km: MATEs geometric mean 740 umol/L (range 283-1,980)
-    beta_kidney <- fixed(0.1)
+    f_elimination_kidney <- fixed(0.1)
     label("Renal secretion rate-determining fraction beta (unitless)") # Methods: beta,kidney not identifiable, held at 0.1, 0.3, 0.5 or 0.8; 0.1 shipped
     lr_mate_dif <- log(153)
     label("Ratio of MATE intrinsic clearance to luminal passive efflux clearance (unitless)") # Table 1, 1,500 mg, beta,kidney 0.1: RMATE/dif 153 +/- 18.1
@@ -398,7 +397,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
 
     # --- Liver: hybrid CLint,all / Rdif / beta / gamma to elementary PS ---
     # Suppl. Text eqs. (1)-(5) and Suppl. S2 'Other equations'.
-    ps_h_act <- clint_all / (beta_liver * (1 + rdif))
+    ps_h_act <- clint_all / (f_elimination_liver * (1 + rdif))
     ps_h_difinf <- ps_h_act * rdif
     ps_h_difeff <- ps_h_difinf / gamma_h
     # Erratum (doi:10.1002/psp4.12539) eq. 1 -- the form the authors' software
@@ -406,7 +405,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     # multiplies by (rdif / gamma_h + enh / r_oct1) instead of rdif / gamma_h,
     # i.e. it adds OCT1-mediated efflux; it needs refitted ka, ktrans and
     # r_mate_dif that the erratum does not print. See vignette "Published erratum".
-    cl_met <- clint_all / (1 - beta_liver) * rdif / ((1 + rdif) * gamma_h)
+    cl_met <- clint_all / (1 - f_elimination_liver) * rdif / ((1 + rdif) * gamma_h)
     km_oct1 <- km_oct1_um * mw
     vmax_oct1 <- ps_h_act * km_oct1
 
@@ -428,7 +427,7 @@ Nishiyama_2019_metformin_pbpk <- function() {
     ps_mate <- ps_urine_pt_difeff * r_mate_dif
     km_mate <- km_mate_um * mw
     vmax_mate <- ps_mate * km_mate
-    ps_oct2 <- ((r_mate_dif + 1) * ps_urine_pt_difeff * (1 - beta_kidney) / beta_kidney -
+    ps_oct2 <- ((r_mate_dif + 1) * ps_urine_pt_difeff * (1 - f_elimination_kidney) / f_elimination_kidney -
       ps_r_pt_difeff) * r_oct2 / envpt
     km_oct2 <- km_oct2_um * mw
     vmax_oct2 <- ps_oct2 * km_oct2

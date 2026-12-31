@@ -55,29 +55,19 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
   dosing <- "lv"
 
   paper_specific_parameters <- c(
-    "kdeath_tn",
-    "kdeg_lv",
-    "kdeath_tumor",
-    "kdeath_te3",
-    "kdeg_tnfa",
-    "kgrow_te1",
-    "kgrow_tumor",
     "k_te2_te3",
     "k_te3_te2",
     "k_tn_te1",
     "k_cneg_cpos",
-    "kkill_cpos",
-    "alpha_sat",
-    "ksyn_tnfa_constitutive",
-    "ksyn_ifng",
-    "ksyn_tnfa_autocrine",
+    "halfsat_squared_te1",
     "k_crowding_cneg",
     "volb",
     "st",
     "vi",
     "k_te1_te2",
     "k_te2_te1",
-    "sf_tcr_expression"
+    "sf_tcr_expression",
+    "floor_denominator"
   )
 
   units <- list(
@@ -218,7 +208,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     kkill_cpos <- fixed(2.49e-13) ; label("MHC I positive tumor death rate from tumor effector lysis (mm^3/day)") # Table 1 c_4 = 2.49e-13
 
     # --- Saturation constants ---
-    alpha_sat <- fixed(6.520e10); label("Lymph-node effector T cell saturation constant ((cells/mm^3)^2)") # Table 1 alpha = 6.520e10
+    halfsat_squared_te1 <- fixed(6.520e10); label("Lymph-node effector T cell saturation constant ((cells/mm^3)^2)") # Table 1 alpha = 6.520e10
     ec50_ifng  <- fixed(3.69e-9) ; label("Interferon-gamma saturation constant (mol/mm^3)")           # Table 1 k_1 = 3.69e-9
     ec50_tnfa  <- fixed(6.924e6) ; label("TNF-alpha saturation constant (mol/mm^3)")                  # Table 1 k_2 = 6.924e6
     km_adenovirus_antigen <- fixed(2.905e3); label("Adenovirus antigen saturation constant, RLU per mm^3 (1/mm^3)")          # Table 1 gamma = 2.905e3
@@ -247,7 +237,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     # calibrated single-vaccination simulation the tumor never approaches
     # zero, so epsilon is numerically inert; it is fixed here at a value far
     # below the operative cell / volume magnitudes. See vignette Errata.
-    eps   <- fixed(1e-6)  ; label("Small-volume regularizer epsilon, guards the cells and mm^3 denominators (not stated)") # Results: epsilon "a small positive constant", epsilon ~= 0; value assumed (see Errata)
+    floor_denominator   <- fixed(1e-6)  ; label("Small-volume regularizer epsilon, guards the cells and mm^3 denominators (not stated)") # Results: epsilon "a small positive constant", epsilon ~= 0; value assumed (see Errata)
   })
 
   model({
@@ -257,7 +247,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     #   Vol_t  = eps + st*C + vi*te3     tumor compartment volume (mm^3)
     # ===================================================================
     c_total <- cpos + cneg
-    volt <- eps + st * c_total + vi * te3
+    volt <- floor_denominator + st * c_total + vi * te3
 
     # Saturable adenovirus-antigen activation term, shared by eqs (1)-(2).
     lvsat <- lv / (lv + km_adenovirus_antigen)
@@ -276,7 +266,7 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
     #     immune-checkpoint saturation term alpha_sat/(alpha_sat + te1^2),
     #     influx from blood and efflux to blood.
     d/dt(te1) <- k_tn_te1 * (tn * volb / v_lymph_node) * lvsat +
-      kgrow_te1 * te1 * lvsat * (alpha_sat / (alpha_sat + te1^2)) +
+      kgrow_te1 * te1 * lvsat * (halfsat_squared_te1 / (halfsat_squared_te1 + te1^2)) +
       k_te2_te1 * (te2 * volb / v_lymph_node) - k_te1_te2 * te1
 
     # (3) Adenovirus-induced antigen. Exponential decay between impulses
@@ -285,11 +275,11 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
 
     # (4) Effector CD8+ T cells in blood.
     d/dt(te2) <- -kdeath_te2 * te2 + k_te1_te2 * (te1 * v_lymph_node / volb) - k_te2_te1 * te2 +
-      k_te3_te2 * (cneg / (eps + c_total)) * (te3 * volt / volb) - k_te2_te3 * te2
+      k_te3_te2 * (cneg / (floor_denominator + c_total)) * (te3 * volt / volb) - k_te2_te3 * te2
 
     # (5) MHC class I positive tumor cells.
     d/dt(cpos) <- k_cneg_cpos * (ifng / (ec50_ifng + ifng)) * cneg - kgrow_tumor * cpos -
-      kdeath_tumor * cpos - kkill_cpos * te3 * (cpos / (eps + c_total))
+      kdeath_tumor * cpos - kkill_cpos * te3 * (cpos / (floor_denominator + c_total))
 
     # (6) MHC class I negative tumor cells (logistic growth in the absence of
     #     vaccination; converts to MHC I positive with IFN-gamma assistance).
@@ -297,8 +287,8 @@ Wang_2015_adenovirusVaccine_mouse_qsp <- function() {
       kgrow_tumor * cneg - k_crowding_cneg * cneg^2 + 2 * kgrow_tumor * cpos
 
     # (7) Effector CD8+ T cells in the tumor microenvironment.
-    d/dt(te3) <- k_te2_te3 * (te2 * volb / volt) - k_te3_te2 * te3 * (cneg / (eps + c_total)) +
-      kgrow_te3 * (cpos / (eps + c_total)) * te3 - kdeath_te3 * te3
+    d/dt(te3) <- k_te2_te3 * (te2 * volb / volt) - k_te3_te2 * te3 * (cneg / (floor_denominator + c_total)) +
+      kgrow_te3 * (cpos / (floor_denominator + c_total)) * te3 - kdeath_te3 * te3
 
     # (8) Interferon-gamma in the tumor.
     d/dt(ifng) <- -kdeg_ifng * ifng + ksyn_ifng * te3

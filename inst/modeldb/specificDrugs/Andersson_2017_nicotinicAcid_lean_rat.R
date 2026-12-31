@@ -52,7 +52,8 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     "lkn_nefa",
     "ln50_nefa",
     "lgam_nefa",
-    "sloss_nefa"
+    "sloss_nefa",
+    "lcoef_diffusion_pump"
   )
 
   compartmentData <- list(
@@ -164,7 +165,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     # Vmax1 were estimated; the remaining PK parameters were taken from
     # Tapani et al. (ref 23), so they are fixed() here.
     lka <- log(4.27); label("First-order absorption rate from the s.c. depot ka (1/h)") # Table 2: ka = 4.27 (RSE 13%)
-    ldelta_pump <- log(77.4); label("Lumped catheter diffusion parameter delta of the pump erf input (min^0.5/h)") # Table 2: delta = 77.4 (RSE 15%)
+    lcoef_diffusion_pump <- log(77.4); label("Lumped catheter diffusion parameter delta of the pump erf input (min^0.5/h)") # Table 2: delta = 77.4 (RSE 15%)
     tidle_pump <- fixed(10080); label("Pump inactivation time t0 before infusion start; 7 days, entered in minutes (min)") # Eq. 5 text: t0 = 7 days; minutes per Fig. 7a, see vignette
     lvmax <- log(2.64); label("Maximal elimination rate, pathway 1 Vmax1 (umol/kg/h)") # Table 2: Vmax1 = 2.64 (RSE 12%)
     lkm <- fixed(log(0.235)); label("Michaelis constant, pathway 1 Km1 (umol/L)") # Table 2: Km1 = 0.235 (literature)
@@ -218,7 +219,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
   model({
     # Individual parameters (log-normal BSV)
     ka <- exp(lka + etalka)
-    delta_pump <- exp(ldelta_pump)
+    coef_diffusion_pump <- exp(lcoef_diffusion_pump)
     vmax <- exp(lvmax + etalvmax)
     km <- exp(lkm)
     vmax2 <- exp(lvmax2)
@@ -259,7 +260,7 @@ Andersson_2017_nicotinicAcid_lean_rat <- function() {
     # the 7-day pump inactivation time entered in minutes (see vignette).
     kpump <- 1000
     tpump <- tafd(pump)
-    fpump <- erf(tpump * delta_pump / sqrt(tidle_pump))
+    fpump <- erf(tpump * coef_diffusion_pump / sqrt(tidle_pump))
     if (is.na(tpump)) fpump <- 0
 
     # NiAc disposition (Eqs. 1-2); i.v. doses go straight into `central`.

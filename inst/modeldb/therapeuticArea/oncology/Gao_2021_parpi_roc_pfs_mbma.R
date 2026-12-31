@@ -43,7 +43,7 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
   vignette <- "Gao_2021_parpi_roc_pfs_mbma"
 
   paper_specific_parameters <- c(
-    "lmu_pfs"
+    "lmean_log_time_pfs"
   )
 
   units <- list(
@@ -186,10 +186,10 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     lsd_log_time_pfs <- log(0.999)
     label("Scale parameter sigma of the log-normal PFS hazard distribution (unitless)") # Gao 2021 Table 2, row 'sigma' = 0.999 (SE 4.1%, bootstrap median 0.997, 95% CI 0.921-1.083)
 
-    lmu_pfs <- log(2.96)
+    lmean_log_time_pfs <- log(2.96)
     label("Location parameter mu of the log-normal PFS distribution for PARPi combination therapy; log-months, median PFS = exp(mu) = 19.30 months (unitless)") # Gao 2021 Table 2, row 'mu' = 2.96 (SE 3.4%, bootstrap median 2.96, 95% CI 2.68-3.19) and Eq. 11
 
-    cov_mono_mu_pfs <- -0.215
+    cov_mono_mean_log_time_pfs <- -0.215
     label("Proportional shift in mu for PARPi monotherapy relative to combination therapy (unitless)") # Gao 2021 Table 2, row 'Combo on mu' = -0.215 (SE 22.3%, bootstrap median -0.213, printed 95% CI -0.302~0.108) and Eq. 11
 
     # =========================================================================
@@ -238,17 +238,17 @@ Gao_2021_parpi_roc_pfs_mbma <- function() {
     #    CONMED_ANTINEO_NONE = 0 for combination therapy (reference),
     #    CONMED_ANTINEO_NONE = 1 for monotherapy.
     sd_log_time_pfs <- exp(lsd_log_time_pfs + eta_study_lsigma_pfs)
-    mu_pfs <- exp(lmu_pfs + eta_study_lmu_pfs) * (1 + cov_mono_mu_pfs * CONMED_ANTINEO_NONE)
+    mean_log_time_pfs <- exp(lmean_log_time_pfs + eta_study_lmu_pfs) * (1 + cov_mono_mean_log_time_pfs * CONMED_ANTINEO_NONE)
 
     # 2. Study-arm median PFS in months (log-normal median = exp(mu)).
-    median_pfs <- exp(mu_pfs)
+    median_pfs <- exp(mean_log_time_pfs)
 
     # 3. Log-normal survival function S(t) = exp(-int_0^t h(u) du) = 1 - Phi(Z)
     #    (analytic integral of Eqs. 4-5), plus instantaneous hazard h(t) and
     #    cumulative hazard H(t). The 1e-6 offset keeps log(t) finite at t = 0
     #    where S(0) = 1.
     t_pos <- t + 1e-6
-    z_pfs <- (log(t_pos) - mu_pfs) / sd_log_time_pfs
+    z_pfs <- (log(t_pos) - mean_log_time_pfs) / sd_log_time_pfs
     prob_pfs <- 1 - pnorm(z_pfs)
 
     pdf_pfs <- exp(-0.5 * z_pfs * z_pfs) / (t_pos * sd_log_time_pfs * sqrt(2 * pi))

@@ -34,11 +34,11 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
   paper_specific_parameters <- c(
     "Cw",
     "flipid",
-    "kappa",
+    "pow_body_weight_rate",
     "logKow",
     "qtc",
-    "rho_ch2",
-    "rho_h2o",
+    "resistance_lipid_permeation",
+    "resistance_water_diffusion",
     "k_exchange_water",
     "k_biomass_production"
   )
@@ -118,15 +118,15 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
     # Hendriks et al. 2001 constants (Stadnicka 2012 SI Table S5), for an
     # animal (trophic level i = 2) taking up chemical from water (j = 0).
     # ---------------------------------------------------------------
-    rho_ch2 <- fixed(68)
+    resistance_lipid_permeation <- fixed(68)
     label("Lipid-layer permeation resistance, rho_CH2, for animals; kappa=0.25 (day*kg^-0.25)") # Table S5 (rho_CH2,i = 68 for animals)
-    rho_h2o <- fixed(0.0028)
+    resistance_water_diffusion <- fixed(0.0028)
     label("Water-layer diffusion resistance, rho_H2O, uptake from water; kappa=0.25 (day*kg^-0.25)") # Table S5 (rho_H2O,j = 2.8e-3)
     k_exchange_water <- fixed(200)
     label("Water absorption-excretion coefficient, gamma0, water breathing; kappa=0.25 (kg^-0.25/day)") # Table S5 (gamma0 = 200 water breathing)
     k_biomass_production <- fixed(0.0006)
     label("Biomass (re)production coefficient, gamma1; kappa=0.25 (kg^-0.25/day)") # Table S5 (gamma1 = 0.0006)
-    kappa <- fixed(0.25)
+    pow_body_weight_rate <- fixed(0.25)
     label("Allometric rate exponent, kappa (unitless)") # Table S5 (kappa = 0.25)
     qtc <- fixed(1)
     label("Temperature correction factor, qT:c (cold-blooded) (unitless)") # Table S5 (qT:c = 1 for cold-blooded animals)
@@ -141,13 +141,13 @@ Stadnicka_2012_organicChemicals_onecompartmentB <- function() {
     f_lipid <- flipid # eq. S12 (f_lipid = lipid / w_w)
 
     # Substance absorption rate constant kin (eq. S13, L/kg/d)
-    kin <- ww^(-kappa) / (rho_h2o + rho_ch2 / kow + 1 / k_exchange_water)
+    kin <- ww^(-pow_body_weight_rate) / (resistance_water_diffusion + resistance_lipid_permeation / kow + 1 / k_exchange_water)
 
     # Substance excretion rate constant kout (eq. S14, kg/kg/d)
     kout <- 1 / (f_lipid * (kow - 1) + 1) * kin
 
     # Growth-dilution rate constant kG (eq. S15, 1/d)
-    kg <- qtc * k_biomass_production * ww^(-kappa)
+    kg <- qtc * k_biomass_production * ww^(-pow_body_weight_rate)
 
     # Whole-body internal concentration (eq. S16, ug/g). kin*Cw is ug/kg/d;
     # the /1000 converts to ug/g/d. The fish starts clean at exposure onset.

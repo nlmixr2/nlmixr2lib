@@ -102,7 +102,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     "celltype",
     "cmdnmax",
     "csqnmax",
-    "delta_nak",
+    "f_electrical_distance_nak",
     "djup_camk",
     "dkm_plb",
     "ep_nak",
@@ -191,7 +191,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     "nsr_bar",
     "pca",
     "pcab",
-    "pi_ord",
+    "const_pi",
     "pkna",
     "pnab",
     "pnak",
@@ -424,7 +424,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     # --- Cell geometry (model.m L16-24; Text S1 p. 6) -----------------------
     cell_len <- fixed(0.01); label("Cylindrical myocyte length (cm)") # model.m L16 (L = 0.01 cm); Text S1 p. 6
     cell_rad <- fixed(0.0011); label("Cylindrical myocyte radius (cm)") # model.m L17 (rad = 0.0011 cm); Text S1 p. 6
-    pi_ord <- fixed(3.14); label("Pi approximation used in ORd geometry equations (unitless)") # model.m L18-19; main.cpp L150-151 (literal 3.14)
+    const_pi <- fixed(3.14); label("Pi approximation used in ORd geometry equations (unitless)") # model.m L18-19; main.cpp L150-151 (literal 3.14)
     rcg <- fixed(2.0); label("Capacitive-to-geometric membrane area ratio (unitless)") # model.m L20 (Acap = 2*Ageo); Text S1 p. 6 (RCG = 2)
     f_vmyo <- fixed(0.68); label("Myoplasmic volume fraction of cell volume (fraction)") # model.m L21; Text S1 p. 6
     f_vnsr <- fixed(0.0552); label("Network SR volume fraction of cell volume (fraction)") # model.m L22; Text S1 p. 6
@@ -482,7 +482,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     k4m_nak <- fixed(40.0); label("INaK reverse rate constant k4- (Hz)") # model.m L381; Text S1 p. 14
     knai0 <- fixed(9.073); label("INaK zero-voltage intracellular Na+ dissociation constant (mM)") # model.m L382; Text S1 p. 14
     knao0 <- fixed(27.78); label("INaK zero-voltage extracellular Na+ dissociation constant (mM)") # model.m L383; Text S1 p. 14
-    delta_nak <- fixed(-0.1550); label("INaK voltage-dependence asymmetry parameter (unitless)") # model.m L384; Text S1 p. 14
+    f_electrical_distance_nak <- fixed(-0.1550); label("INaK voltage-dependence asymmetry parameter (unitless)") # model.m L384; Text S1 p. 14
     kki_nak <- fixed(0.5); label("INaK intracellular K+ dissociation constant (mM)") # model.m L387; Text S1 p. 14
     kko_nak <- fixed(0.3582); label("INaK extracellular K+ dissociation constant (mM)") # model.m L388; Text S1 p. 14
     mgadp <- fixed(0.05); label("Intracellular MgADP concentration for INaK (mM)") # model.m L389; Text S1 p. 14
@@ -495,9 +495,9 @@ OHara_2011_ventricularAP_qsp <- function() {
     kxkur_nak <- fixed(292.0); label("INaK K+-phosphate dissociation constant (mM)") # model.m L396; Text S1 p. 14
 
     # --- Intracellular diffusion, RyR release, SERCA uptake, NSR->JSR -------
-    tau_diff_na <- fixed(2.0); label("Subspace-to-myoplasm Na+ diffusion time constant (ms)") # model.m L464; Text S1 p. 16
-    tau_diff_k <- fixed(2.0); label("Subspace-to-myoplasm K+ diffusion time constant (ms)") # model.m L465; Text S1 p. 16
-    tau_diff_ca <- fixed(0.2); label("Subspace-to-myoplasm Ca2+ diffusion time constant (ms)") # model.m L466; Text S1 p. 16
+    time_constant_diff_na <- fixed(2.0); label("Subspace-to-myoplasm Na+ diffusion time constant (ms)") # model.m L464; Text S1 p. 16
+    time_constant_diff_k <- fixed(2.0); label("Subspace-to-myoplasm K+ diffusion time constant (ms)") # model.m L465; Text S1 p. 16
+    time_constant_diff_ca <- fixed(0.2); label("Subspace-to-myoplasm Ca2+ diffusion time constant (ms)") # model.m L466; Text S1 p. 16
     bt_rel <- fixed(4.75); label("RyR Ca2+ release basal time constant parameter (ms)") # model.m L469 (bt = 4.75); Text S1 p. 17
     a_rel_factor <- fixed(0.5); label("RyR release amplitude factor relative to bt_rel (mM/(ms*mV))") # model.m L470 (a_rel = 0.5*bt; scale by 0.1 for 90% RyR block); Text S1 p. 17
     jup_max <- fixed(0.004375); label("SERCA maximal Ca2+ uptake rate, non-phosphorylated endo (mM/ms)") # model.m L499; Text S1 p. 17
@@ -506,7 +506,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     djup_camk <- fixed(1.75); label("CaMK-mediated fractional increase in SERCA Vmax (unitless)") # model.m L500 (2.75 = 1 + 1.75); Text S1 p. 17
     jleak_max <- fixed(0.0039375); label("NSR Ca2+ leak rate numerator constant (mM/ms)") # model.m L506; Text S1 p. 18
     nsr_bar <- fixed(15.0); label("NSR Ca2+ leak reference concentration (mM)") # model.m L506; Text S1 p. 18
-    tau_tr <- fixed(100.0); label("NSR-to-JSR Ca2+ translocation time constant (ms)") # model.m L510; Text S1 p. 18
+    time_constant_nsr_jsr <- fixed(100.0); label("NSR-to-JSR Ca2+ translocation time constant (ms)") # model.m L510; Text S1 p. 18
 
     # --- Ca2+ buffer parameters (model.m L515-527; Text S1 p. 18) ------------
     cmdnmax <- fixed(0.05); label("Myoplasmic calmodulin total Ca2+ buffer concentration, endo (mM)") # model.m L515; Text S1 p. 18
@@ -566,8 +566,8 @@ OHara_2011_ventricularAP_qsp <- function() {
 
   model({
     # --- Cell geometry (model.m L16-24; Text S1 p. 6) -----------------------
-    vcell <- 1000.0 * pi_ord * cell_rad * cell_rad * cell_len
-    Ageo <- 2.0 * pi_ord * cell_rad * cell_rad + 2.0 * pi_ord * cell_rad * cell_len
+    vcell <- 1000.0 * const_pi * cell_rad * cell_rad * cell_len
+    Ageo <- 2.0 * const_pi * cell_rad * cell_rad + 2.0 * const_pi * cell_rad * cell_len
     Acap <- rcg * Ageo
     vmyo <- f_vmyo * vcell
     vnsr <- f_vnsr * vcell
@@ -882,8 +882,8 @@ OHara_2011_ventricularAP_qsp <- function() {
     INaCa_ss <- 0.2 * gncx_eff * allo_ss * (JncxNa_ss + 2.0 * JncxCa_ss)
 
     # --- Na+/K+ ATPase current: INaK (model.m L373-423; Text S1 p. 14-15, 19)
-    Knai <- knai0 * exp(delta_nak * vfrt / 3.0)
-    Knao <- knao0 * exp((1.0 - delta_nak) * vfrt / 3.0)
+    Knai <- knai0 * exp(f_electrical_distance_nak * vfrt / 3.0)
+    Knao <- knao0 * exp((1.0 - f_electrical_distance_nak) * vfrt / 3.0)
     P_nak <- ep_nak / (1.0 + h_nak / khp_nak + nai / knap_nak + ki / kxkur_nak)
     denom_i_nak <- (1.0 + nai / Knai)^3.0 + (1.0 + ki / kki_nak)^2.0 - 1.0
     denom_o_nak <- (1.0 + nao / Knao)^3.0 + (1.0 + conc_potassium_extracellular / kko_nak)^2.0 - 1.0
@@ -953,9 +953,9 @@ OHara_2011_ventricularAP_qsp <- function() {
     d/dt(Vm) <- -Itot
 
     # --- Intracellular diffusion fluxes (model.m L464-466; Text S1 p. 16) ---
-    JdiffNa <- (nass - nai) / tau_diff_na
-    JdiffK <- (kss - ki) / tau_diff_k
-    Jdiff <- (cass - cai) / tau_diff_ca
+    JdiffNa <- (nass - nai) / time_constant_diff_na
+    JdiffK <- (kss - ki) / time_constant_diff_k
+    Jdiff <- (cass - cai) / time_constant_diff_ca
 
     # --- SR Ca2+ release via RyR: Jrel (model.m L468-496; Text S1 p. 17, 19) -
     a_rel <- a_rel_factor * bt_rel
@@ -1004,7 +1004,7 @@ OHara_2011_ventricularAP_qsp <- function() {
     Jup <- (1.0 - f_camk) * Jupnp + f_camk * Jupp - Jleak
 
     # --- NSR-to-JSR translocation: Jtr (model.m L510; Text S1 p. 18) --------
-    Jtr <- (cansr - cajsr) / tau_tr
+    Jtr <- (cansr - cajsr) / time_constant_nsr_jsr
 
     # --- Intracellular ion concentration ODEs with rapid Ca2+ buffering -----
     if (celltype == 1) {

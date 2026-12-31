@@ -114,7 +114,7 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
     # --- Linear-quadratic radiation parameters: Table 2 ---
     # alpha/beta was fixed to 10 (Methods, Computational methods), so beta is
     # derived as alpha/abratio; Table 2 beta = 0.011 /Gy^2 = 0.11 / 10.
-    lalpha <- log(0.11); label("LQ linear radiation parameter alpha (1/Gy)") # Table 2: alpha = 0.11 /Gy (RSE 6%)
+    lradiosensitivity_linear <- log(0.11); label("LQ linear radiation parameter alpha (1/Gy)") # Table 2: alpha = 0.11 /Gy (RSE 6%)
     abratio <- fixed(10); label("LQ alpha/beta ratio (Gy)") # Methods, Computational methods: ratio between alpha and beta set to 10
 
     # --- Radiosensitizer potency a_j (Eq. 3): Table 2 ---
@@ -168,8 +168,8 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
     p <- exp(lp + etalp)
     kdeath <- exp(lkdeath)
     rbase <- exp(lrbase + etalrbase)
-    alpha <- exp(lalpha)
-    beta <- alpha / abratio
+    radiosensitivity_linear <- exp(lradiosensitivity_linear)
+    beta <- radiosensitivity_linear / abratio
     bRad_compounda1 <- exp(lb_rad_compounda1)
     bRad_compounda2 <- exp(lb_rad_compounda2)
     bRad_compounda3 <- exp(lb_rad_compounda3)
@@ -198,7 +198,7 @@ Cardilin_2022_radiation_radiosensitizer_mouse <- function() {
     # parameter.
     krad <- 5000
     sens <- 1 + bRad_compounda1 * Cc_compounda1 + bRad_compounda2 * Cc_compounda2 + bRad_compounda3 * Cc_compounda3
-    lethal <- sens * (alpha * rad_dose + beta * rad_dose * rad_dose)
+    lethal <- sens * (radiosensitivity_linear * rad_dose + beta * rad_dose * rad_dose)
     killHaz <- lethal * krad * rad_depot
 
     d/dt(rad_depot) <- -krad * rad_depot

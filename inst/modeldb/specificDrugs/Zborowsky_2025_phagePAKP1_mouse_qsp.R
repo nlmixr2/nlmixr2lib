@@ -61,11 +61,9 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
   )
   paper_specific_parameters <- c(
     "ikm",
-    "iota_m",
     "lburst",
     "ldm",
     "lecl",
-    "leps_n",
     "lfcb",
     "lfcm",
     "lfcn",
@@ -80,7 +78,6 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     "lmb0",
     "lnb0",
     "lnl0",
-    "lomega_p",
     "w_r",
     "lkmax_recruitment_neutrophil",
     "lk_adsorption_phage"
@@ -250,24 +247,24 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
 
     # ---- Bacterial growth and neutrophil killing (Eqs. S10-S13; Table S1) ----
     lfcb <- log(89); label("Scaling correction factor for lung bacterial load (unitless)")  # Table S1 fcB = 89 mL (RSE 23%, omega 1.27; This study; multiplies Vl = 1 mL in code); mlxtran LF_B_pop MLE
-    lalpha_s <- fixed(log(0.75)); label("Maximal growth rate of phage-susceptible bacteria, from Roach 2017 (1/h)")  # Table S1 alphaS = 0.75 /h (Roach et al. 2017); mlxtran alpha_S_pop = 0.75 FIXED
+    lkgrow_susceptible <- fixed(log(0.75)); label("Maximal growth rate of phage-susceptible bacteria, from Roach 2017 (1/h)")  # Table S1 alphaS = 0.75 /h (Roach et al. 2017); mlxtran alpha_S_pop = 0.75 FIXED
     w_r <- fixed(1); label("Relative growth fitness of phage-resistant vs susceptible bacteria (unitless)")  # mlxtran w_R_pop = 1 FIXED (Table S1 alphaR = 0.75 /h = w_R * alpha_S)
     lbmax <- fixed(log(1e10)); label("Bacterial carrying capacity in lung (CFU)")  # Table S1 Bmax = 1e10 CFUeq (This study*); mlxtran B_max_pop = 1e10 FIXED
-    leps_n <- log(2.9e-7); label("Neutrophil-mediated bacterial killing rate constant (mL/(h*cell))")  # Table S1 epsN = 2.9e-7 mL/(h*cell) (RSE 21%, omega 0.75; This study); mlxtran eps_N_pop MLE
+    lkkill_neutrophil <- log(2.9e-7); label("Neutrophil-mediated bacterial killing rate constant (mL/(h*cell))")  # Table S1 epsN = 2.9e-7 mL/(h*cell) (RSE 21%, omega 0.75; This study); mlxtran eps_N_pop MLE
     lkdn <- fixed(log(5.4e6)); label("Bacterial load for half-maximal neutrophil killing evasion, from Roach 2017 (CFU)")  # Table S1 KD,N = 5.4e6 CFUeq (Roach et al. 2017); mlxtran K_Dn_pop = 5400000 FIXED
 
     # ---- Bacteriophage PAK_P1 adsorption, lysis, and AM-mediated clearance (Eqs. S10, S12-S15; Table S1) ----
     lfcp <- fixed(log(1.54)); label("Scaling correction factor for lung phage load; sequentially estimated (unitless)")  # mlxtran LF_P_pop = 1.54 FIXED (rounded to 1.5 mL, RSE 21% in Table S1 fcP; multiplies Vl = 1 mL)
     lk_adsorption_phage <- log(1.2e-7); label("Maximal adsorption rate constant of phage PAK_P1 (1/(h*PFU))")  # Table S1 phi = 1.2e-7 /(h*PFU) (RSE 4%, omega 0.07; This study); mlxtran phi_pop MLE
-    iota_m <- fixed(0.3); label("Maximal AM-mediated inhibition of phage adsorption (fraction)")  # Table S1 iotaM = 0.3 (This study*); mlxtran iota_M_pop = 0.3 FIXED
+    imax_adsorption_macrophage <- fixed(0.3); label("Maximal AM-mediated inhibition of phage adsorption (fraction)")  # Table S1 iotaM = 0.3 (This study*); mlxtran iota_M_pop = 0.3 FIXED
     lm50 <- fixed(log(2.4e6)); label("AM concentration for half-maximal phage adsorption inhibition (cells/mL)")  # Table S1 M50 = 2.4e6 cells/mL (This study*); mlxtran M_50_pop = 2400000 FIXED
     hill_am <- fixed(5); label("Hill coefficient for AM-mediated phage adsorption inhibition (unitless)")  # Table S1 gammaM = 5 (This study*); mlxtran gam_M_pop = 5 FIXED
     lic50_adsorption_phage <- fixed(log(7.5e6)); label("Phage adsorption saturation threshold; from Monolix project (PFU)")  # mlxtran P_C_pop = 7500000 FIXED (Table S1 misprints 7.5e5; 7.5e6 required to reproduce Figs. 5E-F and 6)
     lecl <- fixed(log(6)); label("Infected-bacteria maturation and lysis rate constant (1/h)")  # Table S1 e = 6 /h (one-step growth study; 20-min lytic cycle = 2/6 h); mlxtran ecl_pop = 6 FIXED
     lburst <- fixed(log(100)); label("Phage PAK_P1 burst size per lysed bacterium, from Roach 2017 (PFU/CFU)")  # Table S1 beta = 100 PFU/CFUeq (Roach et al. 2017); mlxtran burst_pop = 100 FIXED
-    lomega_p <- fixed(log(0.023)); label("Natural lung phage decay rate constant; sequentially estimated (1/h)")  # Table S1 omegaP = 0.023 /h (RSE 15%; This study uninfected AM-depleted); mlxtran decay_pop = 0.023 FIXED
-    lpsi <- fixed(log(1.15e-8)); label("AM-mediated decay rate constant of administered phage; sequentially estimated (mL/(h*cell))")  # mlxtran psi_pop = 1.15e-8 FIXED (rounded to 1.1e-8, RSE 2% in Table S1 psi)
-    lpsi_n <- fixed(log(3.0e-6)); label("AM-mediated decay rate constant of lysis-produced phage (mL/(h*cell))")  # Table S1 psi_n = 3.0e-6 mL/(h*cell) (This study*); mlxtran psi_n_pop = 0.000003 FIXED
+    lkdecay_phage <- fixed(log(0.023)); label("Natural lung phage decay rate constant; sequentially estimated (1/h)")  # Table S1 omegaP = 0.023 /h (RSE 15%; This study uninfected AM-depleted); mlxtran decay_pop = 0.023 FIXED
+    lkdecay_phage_macrophage_admin <- fixed(log(1.15e-8)); label("AM-mediated decay rate constant of administered phage; sequentially estimated (mL/(h*cell))")  # mlxtran psi_pop = 1.15e-8 FIXED (rounded to 1.1e-8, RSE 2% in Table S1 psi)
+    lkdecay_phage_macrophage_lytic <- fixed(log(3.0e-6)); label("AM-mediated decay rate constant of lysis-produced phage (mL/(h*cell))")  # Table S1 psi_n = 3.0e-6 mL/(h*cell) (This study*); mlxtran psi_n_pop = 0.000003 FIXED
 
     # ---- Inter-individual variability (Table S1 omega = SD on log scale; ini() uses variance = omega^2) ----
     etalnb0 ~ 0.1681              # Table S1 NB0 omega = 0.41 SD -> var = 0.41^2 = 0.1681; mlxtran omega_NB0 MLE
@@ -277,7 +274,7 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     etalma0 ~ fixed(1.2321)       # Table S1 MA0 omega = 1.11 SD -> var = 1.11^2 = 1.2321; mlxtran omega_AML0 = 1.11
     etala50_c ~ fixed(0.1849)     # Table S1 A50,C omega = 0.43 SD -> var = 0.43^2 = 0.1849; mlxtran omega_CL50 = 0.43
     etalfcb ~ 1.6129              # Table S1 fcB omega = 1.27 SD -> var = 1.27^2 = 1.6129; mlxtran omega_LF_B MLE
-    etaleps_n ~ 0.5625            # Table S1 epsN omega = 0.75 SD -> var = 0.75^2 = 0.5625; mlxtran omega_eps_N MLE
+    etalkkill_neutrophil ~ 0.5625            # Table S1 epsN omega = 0.75 SD -> var = 0.75^2 = 0.5625; mlxtran omega_eps_N MLE
     etalk_adsorption_phage ~ 0.0049              # Table S1 phi omega = 0.07 SD -> var = 0.07^2 = 0.0049; mlxtran omega_phi MLE
 
     # ---- Residual error parameters (Table S1; mlxtran LONGITUDINAL block) ----
@@ -324,10 +321,10 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     knm <- exp(lknm)
 
     fcb <- exp(lfcb + etalfcb)
-    alpha_s <- exp(lalpha_s)
-    alpha_r <- w_r * alpha_s
+    kgrow_susceptible <- exp(lkgrow_susceptible)
+    alpha_r <- w_r * kgrow_susceptible
     bmax <- exp(lbmax)
-    eps_n <- exp(leps_n + etaleps_n)
+    kkill_neutrophil <- exp(lkkill_neutrophil + etalkkill_neutrophil)
     kdn <- exp(lkdn)
 
     fcp <- exp(lfcp)
@@ -336,20 +333,20 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
     ic50_adsorption_phage <- exp(lic50_adsorption_phage)
     ecl <- exp(lecl)
     burst <- exp(lburst)
-    omega_p <- exp(lomega_p)
-    psi <- exp(lpsi)
-    psi_n <- exp(lpsi_n)
+    kdecay_phage <- exp(lkdecay_phage)
+    kdecay_phage_macrophage_admin <- exp(lkdecay_phage_macrophage_admin)
+    kdecay_phage_macrophage_lytic <- exp(lkdecay_phage_macrophage_lytic)
 
     # 2. Algebraic totals and rate terms (Eqs. S2-S15)
     bact_total <- bact_susceptible + bact_infected1 + bact_infected2 + bact_resistant
     phage_total <- phage_admin + phage_lytic
 
     # Nonlinear Hill-type AM inhibition and phage saturation on adsorption
-    ads_inh <- 1 - iota_m * macrophage_lung^hill_am / (macrophage_lung^hill_am + m50^hill_am)
+    ads_inh <- 1 - imax_adsorption_macrophage * macrophage_lung^hill_am / (macrophage_lung^hill_am + m50^hill_am)
     ads_rate <- k_adsorption_phage * ads_inh / (1 + phage_total / ic50_adsorption_phage)
 
     # Saturable neutrophil bacterial killing (immune evasion at high bacterial load)
-    neut_kill <- eps_n * neut_lung / (1 + bact_total / kdn)
+    neut_kill <- kkill_neutrophil * neut_lung / (1 + bact_total / kdn)
 
     # Neutrophil recruitment from blood to lung modulated by AM
     neut_rec <- kmax_recruitment_neutrophil * neut_blood * (bact_total / (bact_total + knnb)) *
@@ -392,7 +389,7 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
       mono_diff * mono_tr5
 
     # Eq. S10: Phage-susceptible bacteria in lung (CFU)
-    d/dt(bact_susceptible) <- alpha_s * bact_susceptible * (1 - bact_total / bmax) -
+    d/dt(bact_susceptible) <- kgrow_susceptible * bact_susceptible * (1 - bact_total / bmax) -
       neut_kill * bact_susceptible - ads_rate * bact_susceptible * phage_total
 
     # Eq. S11: Phage-resistant bacteria in lung (CFU)
@@ -408,14 +405,14 @@ Zborowsky_2025_phagePAKP1_mouse_qsp <- function() {
       neut_kill * bact_infected2 - ecl * bact_infected2
 
     # Eq. S14: Administered bacteriophage PAK_P1 in lung (PFU)
-    d/dt(phage_admin) <- -omega_p * phage_admin -
+    d/dt(phage_admin) <- -kdecay_phage * phage_admin -
       ads_rate * (bact_susceptible + bact_infected1 + bact_infected2) * phage_admin -
-      psi * phage_admin * macrophage_lung
+      kdecay_phage_macrophage_admin * phage_admin * macrophage_lung
 
     # Eq. S15: Lysis-produced bacteriophage PAK_P1 in lung (PFU)
-    d/dt(phage_lytic) <- burst * ecl * bact_infected2 - omega_p * phage_lytic -
+    d/dt(phage_lytic) <- burst * ecl * bact_infected2 - kdecay_phage * phage_lytic -
       ads_rate * (bact_susceptible + bact_infected1 + bact_infected2) * phage_lytic -
-      psi_n * phage_lytic * macrophage_lung
+      kdecay_phage_macrophage_lytic * phage_lytic * macrophage_lung
 
     # 4. Initial conditions (uninfected physiological homeostasis at t = 0)
     clodronate(0) <- 0

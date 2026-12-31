@@ -19,5 +19,13 @@ former_names:
   now: lgain_feedback_bp
   models: 1
   step: lgamma
+- name: theta_E
+  now: gain_feedback_self_renewal_erythroid
+  models: 1
+  step: greek-letters
+- name: theta_G
+  now: gain_feedback_self_renewal_granuloid
+  models: 1
+  step: greek-letters
 gloss: canonical gain of a linear feedback
 section: Paper-named mechanistic parameters

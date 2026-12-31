@@ -13,10 +13,9 @@ Sturrock_2018_bevacizumab_folfox_ts2 <- function() {
   )
   vignette <- "Sturrock_2018_bevacizumab_folfox"
   paper_specific_parameters <- c(
-    "alpha_stim",
-    "beta_vasc",
+    "clearance_vasc_stimulator",
+    "offset_vasc_abnormal",
     "cap50_folfox",
-    "k0_ratio",
     "kinh_cap",
     "kloss_cap",
     "kstim_cap",
@@ -89,9 +88,9 @@ Sturrock_2018_bevacizumab_folfox_ts2 <- function() {
     p <- 0.085; label("Gompertzian tumour growth constant lambda1 (1/day)") # Sturrock 2018 Fig 5 caption lambda1 = 0.085 day-1
     kloss_cap <- 2.51e-3; label("Carrying-capacity loss rate lambda2 (endothelial-cell half-life term) (1/day)") # Sturrock 2018 Fig 5 caption lambda2 = 2.51e-3 day-1
     kstim_cap <- 0.60; label("Vasculature recruitment rate by tumour c (mg/(kg*day))") # Sturrock 2018 Fig 5 caption c = 0.60 mg/(day*mm^3p*kg); p = 0 so the mm^3p factor is 1
-    alpha_stim <- 5.59e-3; label("Stimulator clearance rate alpha (mg/kg)") # Sturrock 2018 Fig 5 caption alpha = 5.59e-3 mg/(mm^3p*kg); p = 0 so the mm^3p factor is 1
+    clearance_vasc_stimulator <- 5.59e-3; label("Stimulator clearance rate alpha (mg/kg)") # Sturrock 2018 Fig 5 caption alpha = 5.59e-3 mg/(mm^3p*kg); p = 0 so the mm^3p factor is 1
     kinh_cap <- 0.80; label("Endogenous inhibition of tumour vasculature d (1/(day*mm^2))") # Sturrock 2018 Fig 5 caption d = 0.80 day-1 mm-2
-    beta_vasc <- fixed(1); label("Extent of the abnormal phenotype of tumour vasculature beta (unitless)") # Sturrock 2018 Table 1 beta = 1 mm^3p (fixed, ref 19); p = 0 makes it dimensionless
+    offset_vasc_abnormal <- fixed(1); label("Extent of the abnormal phenotype of tumour vasculature beta (unitless)") # Sturrock 2018 Table 1 beta = 1 mm^3p (fixed, ref 19); p = 0 makes it dimensionless
     pow_vasc <- fixed(0); label("Exponent of the abnormal phenotype of tumour vasculature p (unitless)") # Sturrock 2018 Table 1 p = 0 (fixed, ref 19)
     tumor_prevasc <- fixed(0.52); label("Prevascular (avascular) tumour volume V* (mm^3)") # not printed in Sturrock 2018; inherited from Argyri 2016 Methods ('tumour diameter equal to 1 mm ... corresponds to a tumour volume equal to 0.52 mm^3')
     k0_ratio <- fixed(5); label("Initial carrying capacity as a multiple of the initial tumour volume (unitless)") # Sturrock 2018 Fig 5 caption: K(0) = first non-zero tumour volume multiplied by 5
@@ -136,8 +135,8 @@ Sturrock_2018_bevacizumab_folfox_ts2 <- function() {
     # (beta + (V - V*)^p), as in Argyri 2016 Eqs. 5-6; Sturrock 2018 Eqs. 2, 4
     # and 6 print beta * (V - V*)^p, which does not reproduce the paper's own
     # Figure 4B / 5B vehicle and bevacizumab curves (see vignette).
-    stim_cap <- kstim_cap * (beta_vasc + tumor_vasc^pow_vasc) * tumor_vasc /
-      (alpha_stim * (beta_vasc + tumor_vasc^pow_vasc) + Cc_bevacizumab)
+    stim_cap <- kstim_cap * (offset_vasc_abnormal + tumor_vasc^pow_vasc) * tumor_vasc /
+      (clearance_vasc_stimulator * (offset_vasc_abnormal + tumor_vasc^pow_vasc) + Cc_bevacizumab)
 
     # Threshold FOLFOX function f = (V - V*) (K - V*)^p1 / (alpha2^p1 + (K - V*)^p1)
     # (Sturrock 2018 Eq. 8), written in the overflow-safe ratio form.

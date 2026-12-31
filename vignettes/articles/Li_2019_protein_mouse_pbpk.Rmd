@@ -66,7 +66,7 @@ Per-parameter provenance is also recorded as an inline comment beside every
 |---|---|---|
 | `lr_large` (`rL`) | 22.85 nm | Li & Shah 2019 Table 2 (Rippe & Haraldsson 1987) |
 | `lr_small` (`rS`) | 4.44 nm | Li & Shah 2019 Table 2 (Rippe & Haraldsson 1987) |
-| `alpha_large` (`alphaL`) | 0.042 (`alphaS = 1 - alphaL = 0.958`) | Li & Shah 2019 Table 2 (Sepp et al. 2015) |
+| `f_hydraulic_conductance_large_pore` (`alphaL`) | 0.042 (`alphaS = 1 - alphaL = 0.958`) | Li & Shah 2019 Table 2 (Sepp et al. 2015) |
 | `lclup` (`Clup`) | 0.55 L/h/L (= mL/h/mL) | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
 | `lgfr` (`GFR`) | 0.278 mL/min (16.68 mL/h) | Li & Shah 2019 Table 2; Methods p. 308 |
 | `lkdeg` (`kdeg`) | 32.2 1/h | Li & Shah 2019 Table 2; Methods p. 308 (Shah & Betts 2012) |
@@ -112,7 +112,7 @@ ev_tab4 <- dplyr::bind_rows(lapply(seq_len(nrow(tab4_pub)), function(i) {
   )
 }))
 xj_val <- mod_obj$theta[["xj"]]
-alpha_large_val <- mod_obj$theta[["alpha_large"]]
+alpha_large_val <- mod_obj$theta[["f_hydraulic_conductance_large_pore"]]
 
 sim_tab4 <- rxode2::rxSolve(mod_fun, events = ev_tab4, keep = "MW") |>
   as.data.frame() |>

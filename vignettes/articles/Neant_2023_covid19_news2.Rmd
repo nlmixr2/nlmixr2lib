@@ -30,7 +30,7 @@ DisCoVeRy trial (standard of care with or without remdesivir). Viral load
 follows a target-cell limited model with an eclipse phase and separate
 infectious / noninfectious virion pools; the normalised viral load drives an
 effect compartment, and NEWS-2 is a Hill function of the log10 effect-compartment
-viral load. Remdesivir reduces viral production by a fraction `eps`.
+viral load. Remdesivir reduces viral production by a fraction `efficacy`.
 
 The paper reports four fits of this structure, each a separate model here:
 
@@ -77,7 +77,7 @@ of the four fits are collected below; random-effect SDs are on the log scale
 | `n` Hill (SD) | 1 (0.23) | 1.44 (0.34) | 0.94 (1.15) | 0.98 (0.28) |
 | `LVL50` (log10 copies/10^4 cells) (SD) | 4.81 (0.72) | 6.07 (0.52) | 3.33 (0.77) | 4.43 (0.72) |
 | `N0` (logit SD) | 0.86 (3.35) | 1.5 (1.63) | 1.15 (3.78) | 0.8 (3.33) |
-| `eps` (logit SD) | 22% (2.43) | 78% (1.81) | 15% (0.8) | n/a |
+| `efficacy` (logit SD) | 22% (2.43) | 78% (1.81) | 15% (0.8) | n/a |
 | Additive error, log10 viral load | 1.23 | 1.19 | 1.02 | 1.34 |
 | Additive / proportional error, NEWS-2 | 1.53 / 0.04 | 1.47 / 0.05 | 1.59 / 0.03 | 1.56 / 0.04 |
 
@@ -229,7 +229,7 @@ ev_fig2 <- dplyr::bind_rows(lapply(seq_along(efficacy), function(k) {
 params_fig2 <- dplyr::bind_rows(lapply(seq_along(efficacy), function(k) {
   data.frame(id = (k - 1L) * n_pat + seq_len(n_pat), eta,
              check.names = FALSE) |>
-    dplyr::mutate(logiteps = qlogis(max(efficacy[k], 0.5)), etalogiteps = 0)
+    dplyr::mutate(logitefficacy = qlogis(max(efficacy[k], 0.5)), etalogitefficacy = 0)
 }))
 
 sim_fig2 <- rxode2::rxSolve(

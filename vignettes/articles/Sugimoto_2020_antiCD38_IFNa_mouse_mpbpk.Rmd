@@ -64,18 +64,18 @@ audit trail from Sugimoto et al. (2020).
 | `lvc` (`Vp`) | `log(1.74)` mL (%CV 6.5%) | Table 3, row `Vp` (Fitted data) |
 | `lkin_tumor` (`kpt`) | `log(0.00269)` 1/h (%CV 0.85%) | Table 3, row `kpt` (Fitted data) |
 | `lkout_tumor` (`ktp`) | `log(0.0602)` 1/h (%CV 2.6%) | Table 3, row `ktp` (Fitted data) |
-| `sigma_leaky` (`S2`) | `0.475` (%CV 9.9%) | Table 3, row `S2` (Fitted data) |
+| `reflection_vascular_leaky` (`S2`) | `0.475` (%CV 9.9%) | Table 3, row `S2` (Fitted data) |
 | `llymphflow` (`L`) | `fixed(log(0.12))` mL/h | Table 3, row `L` (ref [12], Cao 2013) |
 | `lvisf` (`ISF`) | `fixed(log(4.35))` mL | Table 3, row `ISF` (ref [12], Cao 2013) |
 | `lvlymph` (`Vlymph`) | `fixed(log(1.7))` mL | Table 3, row `Vlymph` (ref [12], Cao 2013) |
 | `lvtumor` (`Vtumor`) | `fixed(log(0.5))` mL | Table 3, row `Vtumor` (Experimental data) |
 | `f_isf_available` (`Kp`) | `fixed(0.156)` | Table 3, row `Kp` (Experimental data) |
-| `sigma_tight` (`S1`) | `fixed(0.950)` | Table 3, row `S1` (ref [12], Cao 2013) |
-| `sigma_l` (`SL`) | `fixed(0.2)` | Table 3, row `SL` (ref [25], Garg and Balthasar 2007) |
-| `d/dt(plasma)` | `-cl*cp - l1*(1-sigma_tight)*cp - l2*(1-sigma_leaky)*cp + clymph*lymphflow - kin_tumor*plasma + kout_tumor*tumor` | Section 3.7, Equation FD1/FD2 |
-| `d/dt(tight)` | `l1*(1-sigma_tight)*cp - ctight*l1*(1-sigma_l)` | Section 3.7, Equation FD3 |
-| `d/dt(leaky)` | `l2*(1-sigma_leaky)*cp - cleaky*l2*(1-sigma_l)` | Section 3.7, Equation FD4 |
-| `d/dt(lymph)` | `ctight*l1*(1-sigma_l) + cleaky*l2*(1-sigma_l) - clymph*lymphflow` | Section 3.7, Equation FD5 |
+| `reflection_vascular_tight` (`S1`) | `fixed(0.950)` | Table 3, row `S1` (ref [12], Cao 2013) |
+| `reflection_lymph` (`SL`) | `fixed(0.2)` | Table 3, row `SL` (ref [25], Garg and Balthasar 2007) |
+| `d/dt(plasma)` | `-cl*cp - l1*(1-reflection_vascular_tight)*cp - l2*(1-reflection_vascular_leaky)*cp + clymph*lymphflow - kin_tumor*plasma + kout_tumor*tumor` | Section 3.7, Equation FD1/FD2 |
+| `d/dt(tight)` | `l1*(1-reflection_vascular_tight)*cp - ctight*l1*(1-reflection_lymph)` | Section 3.7, Equation FD3 |
+| `d/dt(leaky)` | `l2*(1-reflection_vascular_leaky)*cp - cleaky*l2*(1-reflection_lymph)` | Section 3.7, Equation FD4 |
+| `d/dt(lymph)` | `ctight*l1*(1-reflection_lymph) + cleaky*l2*(1-reflection_lymph) - clymph*lymphflow` | Section 3.7, Equation FD5 |
 | `d/dt(tumor)` | `kin_tumor*plasma - kout_tumor*tumor` | Section 3.7, Equation FD6 |
 | `cp`, `ctight`, `cleaky`, `clymph`, `ct` | State amount divided by compartment volume | Section 3.7, Equation FD7 |
 | `vtight`, `vleaky` | `0.65 * visf * kp`, `0.35 * visf * kp` | Section 3.7, Equation FD8 |
@@ -500,8 +500,8 @@ reflects an internal source discrepancy between Table 2 and Figures 3B/4B.
   any parameter.
 - **Canonical naming:** Source parameter symbols are mapped to nlmixr2lib
   conventions: `CLp -> lcl`, `Vp -> lvc`, `kpt -> lkin_tumor`,
-  `ktp -> lkout_tumor`, `S1 -> sigma_tight`, `S2 -> sigma_leaky`,
-  `SL -> sigma_l`, `L -> llymphflow`, `ISF -> lvisf`, `Vlymph -> lvlymph`,
+  `ktp -> lkout_tumor`, `S1 -> reflection_vascular_tight`, `S2 -> reflection_vascular_leaky`,
+  `SL -> reflection_lymph`, `L -> llymphflow`, `ISF -> lvisf`, `Vlymph -> lvlymph`,
   `Vtumor -> lvtumor`, and `Kp -> kp`. Compartments follow the Cao 2013 mPBPK
   exception (`plasma`, `tight`, `leaky`, `lymph`) plus the canonical `tumor`
   compartment, with outputs `Cc` (plasma) and `Ctumor` (tumor).

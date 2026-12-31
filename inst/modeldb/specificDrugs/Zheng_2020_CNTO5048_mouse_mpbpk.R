@@ -95,7 +95,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     )
   )
 
-  paper_specific_parameters <- c("sigma_colon_healthy", "sigma_colon_ibd", "ratio_isf", "ratio_serum", "lr0_colon")
+  paper_specific_parameters <- c("ratio_isf", "ratio_serum", "lr0_colon")
 
   ini({
     # ---- Physiological constants (Table 2, footnote a: from Cao 2013, Chen 2018, Shah 2012) ----
@@ -103,20 +103,20 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     lvisf <- fixed(log(4.35)); label("Total interstitial fluid volume ISF (mL)") # Table 2: ISF = 4.35 mL (fixed)
     lv_lymph <- fixed(log(1.60)); label("Lymph volume Vlymph (mL)") # Table 2: Vlymph = 1.60 mL (fixed)
     lq_lymph <- fixed(log(0.12)); label("Total lymph flow rate L (mL/h)") # Table 2: L = 0.12 mL/hr (fixed)
-    sigma_l <- fixed(0.20); label("Lymphatic capillary reflection coefficient sigma_L (unitless)") # Table 2: sigma_L = 0.20 (fixed)
+    reflection_lymph <- fixed(0.20); label("Lymphatic capillary reflection coefficient sigma_L (unitless)") # Table 2: sigma_L = 0.20 (fixed)
     f_isf_available <- fixed(0.8); label("Available fraction of ISF for IgG distribution Kp (unitless)") # Methods Step I text: Kp = .8
 
     # ---- Serum mAb elimination and distribution (Table 2) ----
     lvmax_healthy <- log(3.39); label("Serum mAb elimination capacity Vmax, non-IBD mice (pmol/h)") # Table 2: Vmax,nonIBD = 3.39 pmol/hr (RSE 13.5%)
     lvmax_ibd <- log(4.53); label("Serum mAb elimination capacity Vmax, IBD mice (pmol/h)") # Table 2: Vmax,IBD = 4.53 pmol/hr (RSE 43.7%)
     lkm <- log(221); label("Apparent affinity for mAb elimination Km (nM)") # Table 2: Km = 221 nM (RSE 18.9%)
-    sigma_tight <- 0.955; label("Vascular reflection coefficient for tight tissues (unitless)") # Table 2: sigma_tight = 0.955 (RSE 1.37%)
-    sigma_leaky <- 0.201; label("Vascular reflection coefficient for leaky tissues (unitless)") # Table 2: sigma_leaky = 0.201 (RSE 21.5%)
+    reflection_vascular_tight <- 0.955; label("Vascular reflection coefficient for tight tissues (unitless)") # Table 2: sigma_tight = 0.955 (RSE 1.37%)
+    reflection_vascular_leaky <- 0.201; label("Vascular reflection coefficient for leaky tissues (unitless)") # Table 2: sigma_leaky = 0.201 (RSE 21.5%)
     lka <- log(0.104); label("First-order intraperitoneal absorption rate constant ka (1/h)") # Table 2: ka = 0.104 hr-1 (RSE 71.8%)
 
     # ---- Colon distribution (Table 2; eq. 6-7 for the fixed physiological values) ----
-    sigma_colon_healthy <- 0.978; label("Reflection coefficient for colon, non-IBD mice (unitless)") # Table 2: sigma_colon,nonIBD = 0.978 (RSE 1.57%)
-    sigma_colon_ibd <- 0.391; label("Reflection coefficient for colon, IBD mice (unitless)") # Table 2: sigma_colon,IBD = 0.391 (RSE 16.9%)
+    reflection_vascular_colon_healthy <- 0.978; label("Reflection coefficient for colon, non-IBD mice (unitless)") # Table 2: sigma_colon,nonIBD = 0.978 (RSE 1.57%)
+    reflection_vascular_colon_ibd <- 0.391; label("Reflection coefficient for colon, IBD mice (unitless)") # Table 2: sigma_colon,IBD = 0.391 (RSE 16.9%)
     lcl_colon_healthy <- log(0.000106); label("Clearance of mAb from colon ISF, non-IBD mice (mL/h)") # Table 2: CL_colon,nonIBD = 0.000106 mL/hr (RSE 59.6%)
     lcl_colon_ibd <- log(0.00217); label("Clearance of mAb from colon ISF, IBD mice (mL/h)") # Table 2: CL_colon,IBD = 0.00217 mL/hr (RSE 20.1%)
     lv_colon_interstitial_healthy <- fixed(log(0.026)); label("Colon ISF volume, non-IBD mice (mL)") # Table 2 / eq. 6: V_colon,nonIBD = 0.026 mL (fixed)
@@ -148,7 +148,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
   model({
     # Disease-status switches (Table 2 non-IBD / IBD parameter pairs)
     vmax <- DIS_TCT_COLITIS * exp(lvmax_ibd) + (1 - DIS_TCT_COLITIS) * exp(lvmax_healthy)
-    sigma_colon <- DIS_TCT_COLITIS * sigma_colon_ibd + (1 - DIS_TCT_COLITIS) * sigma_colon_healthy
+    sigma_colon <- DIS_TCT_COLITIS * reflection_vascular_colon_ibd + (1 - DIS_TCT_COLITIS) * reflection_vascular_colon_healthy
     cl_colon <- DIS_TCT_COLITIS * exp(lcl_colon_ibd) + (1 - DIS_TCT_COLITIS) * exp(lcl_colon_healthy)
     vcolon <- DIS_TCT_COLITIS * exp(lv_colon_interstitial_ibd) + (1 - DIS_TCT_COLITIS) * exp(lv_colon_interstitial_healthy)
     lymphflow_colon <- DIS_TCT_COLITIS * exp(lq_lymph_colon_ibd) + (1 - DIS_TCT_COLITIS) * exp(lq_lymph_colon_healthy)
@@ -213,16 +213,16 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
     d/dt(depot) <- -ka * depot
     # Eq. 11: serum (Michaelis-Menten elimination of free drug with total drug in the denominator, as printed)
     d/dt(plasma) <- clymph * q_lymph -
-      cs_unbound * lymphflow_tight * (1 - sigma_tight) -
-      cs_unbound * lymphflow_leaky * (1 - sigma_leaky) -
+      cs_unbound * lymphflow_tight * (1 - reflection_vascular_tight) -
+      cs_unbound * lymphflow_leaky * (1 - reflection_vascular_leaky) -
       cs_unbound * vmax / (km + cs) -
       kint * ar * vc
     # Eq. 12-13: tight and leaky tissue ISF
-    d/dt(tight) <- cs_unbound * lymphflow_tight * (1 - sigma_tight) - ctight * lymphflow_tight * (1 - sigma_l)
-    d/dt(leaky) <- cs_unbound * lymphflow_leaky * (1 - sigma_leaky) - cleaky * lymphflow_leaky * (1 - sigma_l)
+    d/dt(tight) <- cs_unbound * lymphflow_tight * (1 - reflection_vascular_tight) - ctight * lymphflow_tight * (1 - reflection_lymph)
+    d/dt(leaky) <- cs_unbound * lymphflow_leaky * (1 - reflection_vascular_leaky) - cleaky * lymphflow_leaky * (1 - reflection_lymph)
     # Eq. 14: lymph
-    d/dt(lymph) <- ctight * lymphflow_tight * (1 - sigma_l) +
-      cleaky * lymphflow_leaky * (1 - sigma_l) -
+    d/dt(lymph) <- ctight * lymphflow_tight * (1 - reflection_lymph) +
+      cleaky * lymphflow_leaky * (1 - reflection_lymph) -
       clymph * q_lymph +
       ka * depot
     # Eq. 24-25: two sequential colon ISF segments
@@ -231,7 +231,7 @@ Zheng_2020_CNTO5048_mouse_mpbpk <- function() {
       ccolon1_unbound * cl_colon -
       kint_colon * ar_colon1 * vcolon_seg
     d/dt(colon2) <- ccolon1_unbound * lymphflow_colon * (1 - sigma_colon) -
-      ccolon2_unbound * lymphflow_colon * (1 - sigma_l) -
+      ccolon2_unbound * lymphflow_colon * (1 - reflection_lymph) -
       ccolon2_unbound * cl_colon -
       kint_colon * ar_colon2 * vcolon_seg
     # Eq. 16, 26-27: total TNF (nM)

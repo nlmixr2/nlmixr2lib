@@ -30,8 +30,7 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     "lmaxexp_e",
     "lmaxexp_k",
     "ltol_eff",
-    "llambda_reg",
-    "lphi_reg"
+    "lf_recovery_tol"
   )
 
   units <- list(time = "day", dosing = "pmol/kg", concentration = "pM")
@@ -178,11 +177,11 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     lmaxexp_e <- log(1.6455118); label("CD8+ T-cell maximum expansion rate rhoE*dE (1/day)") # S1 Data FigS1 col 62 row 1970: log10(rhoE*dE) = 0.21630101 -> 1.6455118 /day; Table 3 bounds (0.02, 2)
     lmaxexp_k <- log(1.9115494); label("NK-cell maximum expansion rate rhoK*dK (1/day)") # S1 Data FigS1 col 63 row 1970: log10(rhoK*dK) = 0.28138552 -> 1.9115494 /day; Table 3 bounds (0.02, 2)
     ltol_eff <- log(8.920737); label("Drug tolerance effect factor eta (unitless)") # S1 Data FigS1 col 64 row 1970: log10(eta) = 0.95040073 -> 8.920737; Table 3 bounds (0.01, 100)
-    llambda_reg <- log(8.948578); label("Immune killing regulation factor lambda (unitless)") # S1 Data FigS1 col 65 row 1970: log10(lambda) = 0.95175403 -> 8.948578; Table 3 bounds (0.01, 100)
-    lphi_reg <- log(0.036989418); label("Immune proliferation regulation factor phi (unitless)") # S1 Data FigS1 col 66 row 1970: log10(phi) = -1.43192251 -> 0.036989418; Table 3 bounds (0.01, 100)
-    ldelta_tol <- log(0.64368804); label("Drug tolerance transit rate constant deltaTOL (1/day)") # S1 Data FigS1 col 53 row 1970: log10(dTOL) = -0.19132456 -> 0.64368804 /day; Table 3 bounds (0.05, 5)
-    ldelta_reg <- log(3.9574907); label("Immune regulation transit rate constant deltaREG (1/day)") # S1 Data FigS1 col 54 row 1970: log10(dREG) = 0.59741990 -> 3.9574907 /day; Table 3 bounds (0.05, 5)
-    ltau_tol <- log(0.005236787); label("Long-term tolerance recovery fraction tau (unitless)") # S1 Data FigS1 col 67 row 1970: log10(tau) = -2.28093509 -> 0.005236787; Table 3 bounds (0.001, 1)
+    lslope_inhibition_reg_kill <- log(8.948578); label("Immune killing regulation factor lambda (unitless)") # S1 Data FigS1 col 65 row 1970: log10(lambda) = 0.95175403 -> 8.948578; Table 3 bounds (0.01, 100)
+    lslope_inhibition_reg_prolif <- log(0.036989418); label("Immune proliferation regulation factor phi (unitless)") # S1 Data FigS1 col 66 row 1970: log10(phi) = -1.43192251 -> 0.036989418; Table 3 bounds (0.01, 100)
+    lktr_tol <- log(0.64368804); label("Drug tolerance transit rate constant deltaTOL (1/day)") # S1 Data FigS1 col 53 row 1970: log10(dTOL) = -0.19132456 -> 0.64368804 /day; Table 3 bounds (0.05, 5)
+    lktr_reg <- log(3.9574907); label("Immune regulation transit rate constant deltaREG (1/day)") # S1 Data FigS1 col 54 row 1970: log10(dREG) = 0.59741990 -> 3.9574907 /day; Table 3 bounds (0.05, 5)
+    lf_recovery_tol <- log(0.005236787); label("Long-term tolerance recovery fraction tau (unitless)") # S1 Data FigS1 col 67 row 1970: log10(tau) = -2.28093509 -> 0.005236787; Table 3 bounds (0.001, 1)
   })
 
   model({
@@ -205,11 +204,11 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     rho_e <- exp(lmaxexp_e) / kdeath_cd8
     rho_k <- exp(lmaxexp_k) / dk
     tol_eff <- exp(ltol_eff)
-    lambda_reg <- exp(llambda_reg)
-    phi_reg <- exp(lphi_reg)
-    delta_tol <- exp(ldelta_tol)
-    delta_reg <- exp(ldelta_reg)
-    tau_tol <- exp(ltau_tol)
+    slope_inhibition_reg_kill <- exp(lslope_inhibition_reg_kill)
+    slope_inhibition_reg_prolif <- exp(lslope_inhibition_reg_prolif)
+    ktr_tol <- exp(lktr_tol)
+    ktr_reg <- exp(lktr_reg)
+    f_recovery_tol <- exp(lf_recovery_tol)
 
     # 2. Pre-treatment steady-state derived parameters (Eqs. 15, 17-18)
     q_v <- ge * rbase_cd8 + gk * rbase_nk
@@ -229,18 +228,18 @@ Cody_2021_n803_nhp_tolerance_qsp <- function() {
     # 5. Drug effect, tolerance (N = 6), and immune regulation (M = 2) (Eqs. 7-14)
     theta_drug <- Cc / (ec50 + Cc)
     omega_tol <- 1 / (1 + tol_eff * (moderator5 + moderator6))
-    reg_kill <- 1 / (1 + lambda_reg * reg2)
-    reg_prol <- 1 / (1 + phi_reg * reg2)
+    reg_kill <- 1 / (1 + slope_inhibition_reg_kill * reg2)
+    reg_prol <- 1 / (1 + slope_inhibition_reg_prolif * reg2)
 
-    d/dt(moderator1) <- delta_tol * (theta_drug - moderator1)
-    d/dt(moderator2) <- delta_tol * (moderator1 - moderator2)
-    d/dt(moderator3) <- delta_tol * (moderator2 - moderator3)
-    d/dt(moderator4) <- delta_tol * (moderator3 - moderator4)
-    d/dt(moderator5) <- delta_tol * (moderator4 - (1 + tau_tol) * moderator5)
-    d/dt(moderator6) <- delta_tol * (tau_tol * moderator5 - tau_tol * moderator6)
+    d/dt(moderator1) <- ktr_tol * (theta_drug - moderator1)
+    d/dt(moderator2) <- ktr_tol * (moderator1 - moderator2)
+    d/dt(moderator3) <- ktr_tol * (moderator2 - moderator3)
+    d/dt(moderator4) <- ktr_tol * (moderator3 - moderator4)
+    d/dt(moderator5) <- ktr_tol * (moderator4 - (1 + f_recovery_tol) * moderator5)
+    d/dt(moderator6) <- ktr_tol * (f_recovery_tol * moderator5 - f_recovery_tol * moderator6)
 
-    d/dt(reg1) <- delta_reg * (theta_drug - reg1)
-    d/dt(reg2) <- delta_reg * (reg1 - reg2)
+    d/dt(reg1) <- ktr_reg * (theta_drug - reg1)
+    d/dt(reg2) <- ktr_reg * (reg1 - reg2)
 
     ge_eff <- ge * (1 + gam_e * theta_drug * omega_tol) * reg_kill
     gk_eff <- gk * (1 + gam_k * theta_drug * omega_tol) * reg_kill

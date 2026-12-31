@@ -105,12 +105,12 @@ control stream.
 |-------|-----------|-------|--------|
 | copeptin | `lthalf` (t1/2) | 0.1 h (fixed) | Table 1 CM3; literature (peptide) |
 | copeptin | `lkin` | 783 pmol/h | Table 1 CM3 |
-| copeptin | `lbeta_osmolality` (beta) | 0.0461 (mOsm/kg)^-1 | Table 1 CM3 |
+| copeptin | `lslope_osmolality` (beta) | 0.0461 (mOsm/kg)^-1 | Table 1 CM3 |
 | copeptin | `losmolality_ref` (Osmref) | 285 mOsm/kg | Table 1 CM3 |
 | copeptin | `vc` (ECF) | 0.0215*WT^0.647*HT^0.724 | Eq. 6 |
 | copeptin | `propSd` | 0.38 | Table 1 CM3 residual error |
 | aldosterone | `lthalf_signal` | 15.7 h | Table 2 AM2 |
-| aldosterone | `lbeta_fluid_deficit` (beta) | 0.441 %^-1 | Table 2 AM2 |
+| aldosterone | `lslope_fluid_deficit` (beta) | 0.441 %^-1 | Table 2 AM2 |
 | aldosterone | `lthalf` (aldosterone t1/2) | 1.4 h (fixed) | Table 2 AM2; fludrocortisone |
 | aldosterone | `lkin` | 5049.1 pmol/h (fixed) | Table 2 AM2 footnote |
 | aldosterone | `lvc` | 1.11 L/kg (fixed) | Table 2 AM2; fludrocortisone |

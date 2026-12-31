@@ -66,15 +66,7 @@ Reeves_2023_vrc01 <- function() {
     )
   )
 
-  paper_specific_parameters <- c(
-    "b_pi_ic80",
-    "lkappa",
-    "lnpow",
-    "log10_beta",
-    "log10_ic80_ref",
-    "log10_pi",
-    "log10_rho"
-  )
+  paper_specific_parameters <- c("b_pi_ic80", "lnpow", "log10_beta", "log10_ic80_ref", "log10_pi", "log10_rho")
 
   compartmentData <- list(
     central = list(analyte = "vrc01", units = "mg", specimen = "serum", verified = TRUE),
@@ -123,11 +115,11 @@ Reeves_2023_vrc01 <- function() {
     # ---- Viral dynamics, Methods Eq. 5 with the authors' Monolix model
     # PKPD_Holte.txt. Values carried from the authors' RV217 model ('Previous
     # RV217' column of Supplementary Table 5) were held fixed in every AMP fit.
-    lalpha_s <- fixed(log(38.26)); label("Production rate of susceptible target cells alpha_S (cells/uL/day)") # Suppl. Table 5: alpha_S = 38.26 (Previous RV217); no IIV
-    ldelta_s <- fixed(log(6.77e-4)); label("Death rate of susceptible target cells delta_S (1/day)") # Suppl. Table 5: delta_S x 10^4 = 6.77 (Previous RV217)
+    lkprod_target <- fixed(log(38.26)); label("Production rate of susceptible target cells alpha_S (cells/uL/day)") # Suppl. Table 5: alpha_S = 38.26 (Previous RV217); no IIV
+    lkdeath_target <- fixed(log(6.77e-4)); label("Death rate of susceptible target cells delta_S (1/day)") # Suppl. Table 5: delta_S x 10^4 = 6.77 (Previous RV217)
     log10_beta <- fixed(-4.33); label("log10 viral infectivity beta (log10 uL/virion/day)") # Suppl. Table 5: log10 beta = -4.33 (Previous RV217)
     log10_pi <- fixed(1.32); label("log10 viral production rate pi at the reference IC80 (log10 virions/cell/day)") # Suppl. Table 5: log10 pi = 1.32 (Previous RV217)
-    lkappa <- fixed(log(0.43)); label("Density-dependent infected-cell removal rate kappa; units (cells/uL)^-n per day, shown at the typical n ((cells/uL)^-0.14/day)") # Suppl. Table 5: kappa = 0.43 (Previous RV217)
+    lkdeath_infected <- fixed(log(0.43)); label("Density-dependent infected-cell removal rate kappa; units (cells/uL)^-n per day, shown at the typical n ((cells/uL)^-0.14/day)") # Suppl. Table 5: kappa = 0.43 (Previous RV217)
     lnpow <- fixed(log(0.14)); label("Holte-Cardozo power-law exponent n of infected-cell density (unitless)") # Suppl. Table 5: n = 0.14 (Previous RV217)
     lkel_virus <- fixed(log(23)); label("Viral clearance rate gamma (1/day)") # Suppl. Table 5: gamma = 23 (Previous RV217); hard-coded g = 23 in PKPD_Holte.txt
 
@@ -153,7 +145,7 @@ Reeves_2023_vrc01 <- function() {
     # (Indirect effects); correlations from the 'Present RV217' column:
     # r(dS,lb) 0.91, r(dS,k) -0.77, r(dS,lp) -0.22, r(lb,k) -0.71,
     # r(lb,lp) -0.41, r(k,lp) 0.18. Covariance = r * SD_i * SD_j.
-    etaldelta_s + etalog10_beta + etalkappa + etalog10_pi ~ c(
+    etalkdeath_target + etalog10_beta + etalkdeath_infected + etalog10_pi ~ c(
       1.8769,
       0.760487, 0.3721,
       -0.411411, -0.168909, 0.1521,
@@ -177,11 +169,11 @@ Reeves_2023_vrc01 <- function() {
     k21 <- q / vp
 
     # Viral-dynamics parameters
-    alpha_s <- exp(lalpha_s)
-    delta_s <- exp(ldelta_s + etaldelta_s)
+    kprod_target <- exp(lkprod_target)
+    kdeath_target <- exp(lkdeath_target + etalkdeath_target)
     beta_v <- 10^(log10_beta + etalog10_beta)
     pi_v <- 10^(log10_pi + b_pi_ic80 * (log10(IC80_HIV_ENVELOPE) - log10_ic80_ref) + etalog10_pi)
-    kappa <- exp(lkappa + etalkappa)
+    kdeath_infected <- exp(lkdeath_infected + etalkdeath_infected)
     npow <- exp(lnpow + etalnpow)
     kel_virus <- exp(lkel_virus)
     rho <- 10^log10_rho
@@ -211,9 +203,9 @@ Reeves_2023_vrc01 <- function() {
     infected_pos <- max(infected, 0)
     virus_pos <- max(virus, 0)
     infection <- beta_eff * target * virus_pos
-    target(0) <- alpha_s / delta_s
-    d/dt(target) <- alpha_s - delta_s * target - infection
-    d/dt(infected) <- infection - kappa * infected_pos^npow * infected
+    target(0) <- kprod_target / kdeath_target
+    d/dt(target) <- kprod_target - kdeath_target * target - infection
+    d/dt(infected) <- infection - kdeath_infected * infected_pos^npow * infected
     d/dt(virus) <- pi_v * infected - kel_virus * virus - infection
 
     # Acquisition is two simultaneous doses of amount 1e-5 (0.01 copies/mL):

@@ -533,5 +533,9 @@ former_names:
   now: kon_timp_mmp
   models: 1
   step: gamma-x
+- name: beta_a
+  now: kon_trastuzumab
+  models: 1
+  step: greek-letters
 gloss: canonical binding association rate constant, log-transformed and bare
 section: Paper-named mechanistic parameters

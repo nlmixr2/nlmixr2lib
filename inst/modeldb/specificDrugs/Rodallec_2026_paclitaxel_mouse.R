@@ -122,7 +122,7 @@ Rodallec_2026_paclitaxel_mouse <- function() {
     # Pharmacodynamic parameters -- Table S2 (full-dataset retrained model) and Materials and Methods
     lrbase <- fixed(log(10)); label("Initial tumor volume at inoculation TV0 (mm^3)") # Materials and Methods & Table S3: TV0 = 10 mm^3 (10^7 cells at t = 0)
     llog_capacity_ratio <- log(7.17); label("Reduced-Gompertz population growth parameter gamma (unitless)") # Table S2: gamma = 7.17 (RSE 5.25%)
-    lbeta <- log(0.0013); label("Reduced-Gompertz exponential growth-deceleration rate beta (1/h)") # Table S2: beta = 0.0013 h^-1 (RSE 10.3%)
+    lkdecay_growth <- log(0.0013); label("Reduced-Gompertz exponential growth-deceleration rate beta (1/h)") # Table S2: beta = 0.0013 h^-1 (RSE 10.3%)
     lktr <- log(0.05); label("Damaged-cell transit rate constant ktran (1/h)") # Table S2: ktran = 0.05 h^-1 (RSE 0.402%)
     lemax1 <- log(15.48); label("Maximum drug-kill rate for first administration Emax1 (1/h)") # Table S2: Emax1 = 15.48 h^-1 (RSE 40.1%)
     lemax2 <- log(13.8); label("Maximum drug-kill rate for subsequent administrations Emax2 (1/h)") # Table S2: Emax2 = 13.8 h^-1 (RSE 3.51%)
@@ -132,7 +132,7 @@ Rodallec_2026_paclitaxel_mouse <- function() {
     etalvc ~ 0.0676 # Table S2 'Omega_v1' = 0.26 (RSE 19.4%); variance = 0.26^2 = 0.0676
     etalk12 ~ 0.0441 # Table S2 'Omega_k12' = 0.21 (RSE 37%); variance = 0.21^2 = 0.0441
     etalka ~ 0.3249 # Table S2 'Omega_kb' = 0.57 (RSE 19.9%); variance = 0.57^2 = 0.3249
-    etalbeta ~ 0.0196 # Table S2 'Omega_beta' = 0.14 (RSE 24.5%); variance = 0.14^2 = 0.0196
+    etalkdecay_growth ~ 0.0196 # Table S2 'Omega_beta' = 0.14 (RSE 24.5%); variance = 0.14^2 = 0.0196
     etalemax1 ~ 1.5129 # Table S2 'Omega_Emax1' = 1.23 (RSE 25.4%); variance = 1.23^2 = 1.5129
 
     # Residual error -- Materials and Methods (PK set to 10%; PD Combined 2 magnitudes not reported)
@@ -153,7 +153,7 @@ Rodallec_2026_paclitaxel_mouse <- function() {
     # 2. Individual pharmacodynamic parameters
     rbase <- exp(lrbase)
     log_capacity_ratio <- exp(llog_capacity_ratio)
-    beta <- exp(lbeta + etalbeta)
+    kdecay_growth <- exp(lkdecay_growth + etalkdecay_growth)
     ktr <- exp(lktr)
     emax1 <- exp(lemax1 + etalemax1)
     emax2 <- exp(lemax2)
@@ -177,7 +177,7 @@ Rodallec_2026_paclitaxel_mouse <- function() {
 
     # 5. Reduced-Gompertz tumor growth and Simeoni 3-stage damaged-cell transit (Equation S1)
     tv_pos <- max(cycling_cells, 1e-12)
-    growth <- beta * (log_capacity_ratio - log(tv_pos / rbase)) * cycling_cells
+    growth <- kdecay_growth * (log_capacity_ratio - log(tv_pos / rbase)) * cycling_cells
     if (cycling_cells <= 0) {
       growth <- 0
     }

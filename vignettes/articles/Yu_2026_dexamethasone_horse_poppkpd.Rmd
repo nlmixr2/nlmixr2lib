@@ -162,7 +162,7 @@ of each reference [8-12] of the paper.
 | `lrbase_cortisol_ekstrand2015`, `lrbase_cortisol` | 93, 47 ng/mL | Table 3 (Rm1, Rm2) |
 | `tacro_cortisol` | 8 + 0.992 = 8.992 h | Table 3 ("Tp, h after 8 AM"); NONMEM `$DES` |
 | `lkout_cortisol` | 0.246 1/h | Table 3 |
-| `lrmax_stress`, `ltau_stress` | 24.7 ng/mL, 0.34 h (fixed) | Table 3 |
+| `lrmax_stress`, `ldur_stress` | 24.7 ng/mL, 0.34 h (fixed) | Table 3 |
 | `etalrbase_cortisol` | 0.12 | Table 3 |
 | `addSd_cortisol` | 20 ng/mL | Table 3 |
 | Molecular weights | 392.46, 516.41, 492.54 | NONMEM `$PK` |

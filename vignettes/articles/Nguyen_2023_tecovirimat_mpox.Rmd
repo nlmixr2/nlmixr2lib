@@ -88,9 +88,9 @@ below collects them.
 | both | `etalke0` | 0.74^2 | S1 Table; carried into the human projection (see below) |
 | cyno | `lR0` | log(3.94) | S1 Table |
 | cyno | `lpt0` | log(2.5e8) copies/mL/day | S1 Table 'pT0' |
-| cyno | `ldelta` | log(0.3) 1/day | S1 Table |
+| cyno | `lkdeath_infected` | log(0.3) 1/day | S1 Table |
 | cyno | `f_virus_infectious` | 0.09 | S1 Table |
-| cyno | `etalpt0`, `etaldelta` | 1.62^2, 0.41^2 | S1 Table |
+| cyno | `etalpt0`, `etalkdeath_infected` | 1.62^2, 0.41^2 | S1 Table |
 | cyno | `addSd_log10_viral_load` | 0.52 log10 copies/mL | S1 Table |
 | cyno | `lkel_virus`, `lcinoc` | log(10), log(20) 1/day (fixed) | 'Assumptions on parameter values' |
 | cyno | `T0` | 1e5 cells/mL (fixed) | 'Assumptions on parameter values' |
@@ -98,8 +98,8 @@ below collects them.
 | cyno | `vinoc0` | 10^6.27152 copies/mL (fixed) | S1 Data, Data A and E (start of every predicted curve) |
 | human | `lR0` | log(5.60) | Table 1 |
 | human | `lpmut0` | log(1.32e6) copies/day | Table 1 'pmuT0' (per lesion; see below) |
-| human | `ldelta` | log(0.64) 1/day | Table 1 |
-| human | `etalreproduction_basic`, `etalpmut0`, `etaldelta` | 0.22^2, 0.57^2, 0.30^2 | Table 1 |
+| human | `lkdeath_infected` | log(0.64) 1/day | Table 1 |
+| human | `etalreproduction_basic`, `etalpmut0`, `etalkdeath_infected` | 0.22^2, 0.57^2, 0.30^2 | Table 1 |
 | human | `addSd_log10_viral_load` | 1.30 log10 copies/mL | Table 1 |
 | human | `lktr_eclipse`, `lkel_virus`, `f_virus_infectious` | log(4), log(10) 1/day, 1e-3 (fixed) | 'Assumptions on parameter values'; 'Model building and parameter estimation' |
 | human | `T0` | 2e5 cells (fixed) | S7 Fig caption (Methods text: 2.3e5) |
@@ -149,7 +149,7 @@ predictions.
 
 ```{r exact-human}
 ind_human <- mod_human |>
-  ini(lreproduction_basic = log(5.378632), lpmut0 = log(2840108 * 0.5), ldelta = log(0.6798383)) |>
+  ini(lreproduction_basic = log(5.378632), lpmut0 = log(2840108 * 0.5), lkdeath_infected = log(0.6798383)) |>
   zeroRe()
 ev_h <- et(c(0.5, 1, 5, 8.9, 15, 20, 30), cmt = "central") |> as.data.frame()
 ev_h$WT <- 78.4
@@ -167,7 +167,7 @@ stopifnot(max(abs(chk_h$deposited - chk_h$packaged)) < 1e-3)
 
 ```{r exact-cyno}
 ind_cyno <- mod_cyno |>
-  ini(lreproduction_basic = log(3.9456401), lpt0 = log(1506745400), ldelta = log(0.4480375)) |>
+  ini(lreproduction_basic = log(3.9456401), lpt0 = log(1506745400), lkdeath_infected = log(0.4480375)) |>
   zeroRe()
 t_c <- c(0.48, 1.01926, 3, 6, 9, 12)
 ev_c <- et(t_c, cmt = "central") |> as.data.frame()

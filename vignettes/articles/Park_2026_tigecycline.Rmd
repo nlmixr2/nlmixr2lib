@@ -74,9 +74,9 @@ collects them.
 | `lbmax` (Nmax) | 1.40e9 CFU/mL | 2.68e9 CFU/mL | Tables 2 and 3 |
 | `lkkill` (Kkill,max) | 0.20 1/h | 0.18 1/h | Tables 2 and 3 |
 | `lec50` (KC50) | 0.65 ug/mL | 0.11 ug/mL | Tables 2 and 3 |
-| `lalpha` (alpha) | 0.017 1/h | omitted | Table 2; Table 3 footnote e |
-| `lbeta` (beta) | 0.069 1/h | 0.16 1/h | Tables 2 and 3 |
-| `etalinoc`, `etalbmax`, `etalalpha`, `etalbeta` | 45.0, 14.2, 20.3, 57.7 CV% | -- | Table 2 random effects |
+| `lkdecay_ec50` (alpha) | 0.017 1/h | omitted | Table 2; Table 3 footnote e |
+| `lkonset_kill` (beta) | 0.069 1/h | 0.16 1/h | Tables 2 and 3 |
+| `etalinoc`, `etalbmax`, `etalkdecay_ec50`, `etalkonset_kill` | 45.0, 14.2, 20.3, 57.7 CV% | -- | Table 2 random effects |
 | `etalkgrow` | -- | omega 0.43 | Table 3 random effects |
 | `propSd` (TGC concentration) | 0.19 | -- | Table 2 |
 | `propSd_cfu` (CFU) | 0.47 | 0.47 | Tables 2 and 3 |
@@ -277,7 +277,7 @@ ggplot() +
   geom_ribbon(data = mutate(tk_band, regimen = factor(regimen, c("single", "multiple")),
                             dose = factor(c0)),
               aes(time, ymin = pmax(lo, 1), ymax = pmax(hi, 1), fill = dose),
-              alpha = 0.15) +
+              kdecay_ec50 = 0.15) +
   geom_line(data = tk_plot_df, aes(time, pmax(bact, 1), colour = dose)) +
   geom_hline(yintercept = 1e2, linetype = "dotted", colour = "red") +
   scale_y_log10() +
@@ -456,7 +456,7 @@ media_band <- media_vpc |>
             .groups = "drop")
 lab_medium <- c(`0` = "7H9", `1` = "MHB II")
 ggplot() +
-  geom_ribbon(data = media_band, aes(time, ymin = lo, ymax = hi), alpha = 0.2) +
+  geom_ribbon(data = media_band, aes(time, ymin = lo, ymax = hi), kdecay_ec50 = 0.2) +
   geom_line(data = media_typ, aes(time, bact)) +
   geom_point(data = fig6, aes(72, 10^log10_72h), colour = "red") +
   scale_y_log10() +

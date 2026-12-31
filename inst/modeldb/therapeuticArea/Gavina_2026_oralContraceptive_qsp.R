@@ -67,12 +67,7 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     "acro_fsh",
     "acro_lh",
     "acro_p4",
-    "alpha1_dng",
-    "alpha1_ee",
     "b_rcf",
-    "beta1_dng",
-    "beta1_ee",
-    "kgrow_rcf",
     "k_rcf_grf",
     "k_grf_domf",
     "k_domf_sc1",
@@ -82,17 +77,10 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     "c_lh_progesterone",
     "d_sc1",
     "d_sc2",
-    "slope_grf_e2",
-    "slope_domf_e2",
-    "slope_lut4_e2",
     "exp_domf_ov",
     "exp_rcf_grf",
     "f_dng",
     "f_ee",
-    "rbase_inhibin",
-    "slope_domf_inhibin",
-    "slope_lut2_inhibin",
-    "slope_lut3_inhibin",
     "init_domf",
     "init_fsh",
     "init_grf",
@@ -107,13 +95,10 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     "init_sc1",
     "init_sc2",
     "k_lut3_lut4",
-    "kdeg_lut4",
     "k_fsh",
     "k_lh",
     "ki_fsh_inh",
     "ki_lh_p",
-    "slope_lut3_p4",
-    "slope_lut4_p4",
     "rba_dng",
     "rba_ee",
     "v0_lh",
@@ -251,7 +236,7 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     # Gavina 2026 nor 2023; the authors' code omits the term, i.e. p0 = 0.
 
     # --- Inhibin feedback delay --------------------------------------------
-    tau_inh <- fixed(1.5); label("Inhibin feedback time delay (day)") # 2026 Table A tau 1.5
+    tdelay_inhibin <- fixed(1.5); label("Inhibin feedback time delay (day)") # 2026 Table A tau 1.5
 
     # --- Circadian amplitudes and acrophases (2026 Table A, estimated) ------
     # Paper Table A labels; the code CSV stores them in a permuted order but
@@ -269,8 +254,8 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     f_ee <- fixed(0.65); label("EE oral bioavailability (fraction)") # 2026 Table A F*EE 0.65
     ka_ee <- fixed(21.07051969967); label("EE absorption rate constant (1/day)") # code CSV k_a_E2 (2026 Table A 21.0705)
     k21_ee <- fixed(4.61122242436); label("EE peripheral-to-central transfer rate (1/day)") # code CSV k_21_E2 (2026 Table A 4.6112)
-    alpha1_ee <- fixed(21.07082859459); label("EE distribution macro rate constant (1/day)") # code CSV alpha1_E2 (2026 Table A 21.0708)
-    beta1_ee <- fixed(1.31895505995); label("EE elimination macro rate constant (1/day)") # code CSV beta1_E2 (2026 Table A 1.3190)
+    alpha_ee <- fixed(21.07082859459); label("EE distribution macro rate constant (1/day)") # code CSV alpha1_E2 (2026 Table A 21.0708)
+    beta_ee <- fixed(1.31895505995); label("EE elimination macro rate constant (1/day)") # code CSV beta1_E2 (2026 Table A 1.3190)
     vc_ee <- fixed(74568.3752429444); label("EE central volume of distribution (mL)") # code CSV V_c_E2 (2026 Table A 74568.38)
     rba_ee <- fixed(1.7); label("Modified relative binding affinity of EE for the E2 pathway (unitless)") # 2026 Methods r1 1.7
 
@@ -278,8 +263,8 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     f_dng <- fixed(0.90); label("DNG oral bioavailability (fraction)") # 2026 Table A F*DNG 0.90
     ka_dng <- fixed(37.31412943223); label("DNG absorption rate constant (1/day)") # code CSV k_a_P4 (2026 Table A 37.3141)
     k21_dng <- fixed(9.3056974076); label("DNG peripheral-to-central transfer rate (1/day)") # code CSV k_21_P4 (2026 Table A 9.3057)
-    alpha1_dng <- fixed(14.84183803122); label("DNG distribution macro rate constant (1/day)") # code CSV alpha1_P4 (2026 Table A 14.8418)
-    beta1_dng <- fixed(1.7489827014); label("DNG elimination macro rate constant (1/day)") # code CSV beta1_P4 (2026 Table A 1.7490)
+    alpha_dng <- fixed(14.84183803122); label("DNG distribution macro rate constant (1/day)") # code CSV alpha1_P4 (2026 Table A 14.8418)
+    beta_dng <- fixed(1.7489827014); label("DNG elimination macro rate constant (1/day)") # code CSV beta1_P4 (2026 Table A 1.7490)
     vc_dng <- fixed(22072.72982252732); label("DNG central volume of distribution (mL)") # code CSV V_c_P4 (2026 Table A 22072.73)
     rba_dng <- fixed(0.01); label("Modified relative binding affinity of DNG for the P4 pathway (unitless)") # 2026 Methods r2 0.01
 
@@ -302,10 +287,10 @@ Gavina_2026_oralContraceptive_qsp <- function() {
   model({
     # --- EE and DNG disposition micro-constants from the reported macro-
     #     constants: ke = alpha1*beta1 / k21, k12 = alpha1 + beta1 - k21 - ke.
-    ke_ee <- alpha1_ee * beta1_ee / k21_ee
-    k12_ee <- alpha1_ee + beta1_ee - k21_ee - ke_ee
-    ke_dng <- alpha1_dng * beta1_dng / k21_dng
-    k12_dng <- alpha1_dng + beta1_dng - k21_dng - ke_dng
+    ke_ee <- alpha_ee * beta_ee / k21_ee
+    k12_ee <- alpha_ee + beta_ee - k21_ee - ke_ee
+    ke_dng <- alpha_dng * beta_dng / k21_dng
+    k12_dng <- alpha_dng + beta_dng - k21_dng - ke_dng
 
     # --- Circadian multipliers (1 + amp*cos(2 pi (t - acrophase))) ----------
     circ_lh <- 1 + amp_lh * cos(2 * pi * (t - acro_lh))
@@ -330,8 +315,8 @@ Gavina_2026_oralContraceptive_qsp <- function() {
     # Delayed inhibin (Eq 3 feedback). Inhibin is a linear combination of
     # states, so Inh(t - tau) equals h0 plus the same coefficients on the
     # delayed states (exact, no approximation).
-    inh_delayed <- rbase_inhibin + slope_domf_inhibin * delay(DomF, tau_inh) +
-      slope_lut2_inhibin * delay(Lut2, tau_inh) + slope_lut3_inhibin * delay(Lut3, tau_inh)
+    inh_delayed <- rbase_inhibin + slope_domf_inhibin * delay(DomF, tdelay_inhibin) +
+      slope_lut2_inhibin * delay(Lut2, tdelay_inhibin) + slope_lut3_inhibin * delay(Lut3, tdelay_inhibin)
 
     lh_pow_a <- LH^exp_rcf_grf
     lh_pow_g <- LH^exp_domf_ov

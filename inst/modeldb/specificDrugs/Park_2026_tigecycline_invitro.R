@@ -57,15 +57,15 @@ Park_2026_tigecycline_invitro <- function() {
     # ---- Drug effect (Table 2) --------------------------------------------
     lkkill <- log(0.20); label("Log maximum bacterial killing rate constant Kkill,max (1/h)") # Table 2: Kkill.max = 0.20 1/h (RSE 1.61%)
     lec50 <- log(0.65); label("Log tigecycline concentration for half-maximal killing at time zero, KC50 (ug/mL)") # Table 2: KC50 = 0.65 ug/mL (RSE 1.51%)
-    lalpha <- log(0.017); label("Log rate constant of the time-dependent fall in KC50 (increasing susceptibility), alpha (1/h)") # Table 2: alpha = 0.017 1/h (RSE 6.57%)
-    lbeta <- log(0.069); label("Log rate constant of the delayed onset of bacterial killing, beta (1/h)") # Table 2: beta = 0.069 1/h (RSE 13.8%)
+    lkdecay_ec50 <- log(0.017); label("Log rate constant of the time-dependent fall in KC50 (increasing susceptibility), alpha (1/h)") # Table 2: alpha = 0.017 1/h (RSE 6.57%)
+    lkonset_kill <- log(0.069); label("Log rate constant of the delayed onset of bacterial killing, beta (1/h)") # Table 2: beta = 0.069 1/h (RSE 13.8%)
 
     # ---- Between-well variability (Table 2, CV%) --------------------------
     # Monolix log-normal random effects reported as CV%; omega^2 = log(1 + CV^2).
     etalinoc ~ 0.1844 # Table 2: [N0] 45.0 CV% -> log(1 + 0.450^2)
     etalbmax ~ 0.01996 # Table 2: [Nmax] 14.2 CV% -> log(1 + 0.142^2)
-    etalalpha ~ 0.04038 # Table 2: [alpha] 20.3 CV% -> log(1 + 0.203^2)
-    etalbeta ~ 0.2874 # Table 2: [beta] 57.7 CV% -> log(1 + 0.577^2)
+    etalkdecay_ec50 ~ 0.04038 # Table 2: [alpha] 20.3 CV% -> log(1 + 0.203^2)
+    etalkonset_kill ~ 0.2874 # Table 2: [beta] 57.7 CV% -> log(1 + 0.577^2)
 
     # ---- Residual error (Table 2) -----------------------------------------
     propSd <- 0.19; label("Proportional residual error on the tigecycline concentration (fraction)") # Table 2: residual error (proportional) C = 0.19 (RSE 2.77%)
@@ -81,8 +81,8 @@ Park_2026_tigecycline_invitro <- function() {
     bmax <- exp(lbmax + etalbmax)
     kmax <- exp(lkkill)
     ec50 <- exp(lec50)
-    alpha <- exp(lalpha + etalalpha)
-    beta <- exp(lbeta + etalbeta)
+    kdecay_ec50 <- exp(lkdecay_ec50 + etalkdecay_ec50)
+    konset_kill <- exp(lkonset_kill + etalkonset_kill)
 
     # ---- Tigecycline in the well: first-order chemical degradation (Eq 3) --
     d/dt(central) <- -kdeg * central
@@ -90,7 +90,7 @@ Park_2026_tigecycline_invitro <- function() {
 
     # ---- Bacteria: logistic growth minus delayed, time-sensitised Emax
     # killing (Eq 4). `t` is time since the start of the experiment.
-    ekill <- (1 - exp(-beta * t)) * kmax * Cc / (ec50 * exp(-alpha * t) + Cc)
+    ekill <- (1 - exp(-konset_kill * t)) * kmax * Cc / (ec50 * exp(-kdecay_ec50 * t) + Cc)
     d/dt(bact) <- (kgrow * (1 - bact / bmax) - ekill) * bact
     bact(0) <- n0
 

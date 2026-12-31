@@ -84,11 +84,11 @@ the unprinted Day 0 initial tumor volume (`tv0 = 15 uL`).
 | `kout_pdl1` | `1.0` | fixed | `1/day` | Table 1 (`kout_pdl1`, ref 44) |
 | `K_tcd` | `0.2` | fixed | `1/day` | Table 1 (`Ktcd`, assumed, ref 17) |
 | `SR` | `30.5` | estimated (12%) | `unitless` | Table 1 (`SR`) |
-| `alpha_rt` | `0.146` | estimated (9%) | `1/Gy` | Table 1 (`alpha`) |
+| `radiosensitivity_linear` | `0.146` | estimated (9%) | `1/Gy` | Table 1 (`alpha`) |
 | `ab_ratio` | `10` | fixed | `Gy` | Supplement Section S2, Eqs 7-8 (`alpha/beta = 10`, ref 21) |
-| `delta_dsb` | `19` | fixed | `count/Gy` | Table 1 (`delta`, ref 45) |
-| `tau_dsb` | `0.02` | fixed | `day` | Table 1 (`tau`, ref 46) |
-| `mu_dam` | `0.1725` | fixed | `1/day` | Table 1 (`mu`, from 4-day half-life, ref 47) |
+| `prod_dsb` | `19` | fixed | `count/Gy` | Table 1 (`delta`, ref 45) |
+| `time_constant_dsb_repair` | `0.02` | fixed | `day` | Table 1 (`tau`, ref 46) |
+| `kdeath_tumor_damaged` | `0.1725` | fixed | `1/day` | Table 1 (`mu`, from 4-day half-life, ref 47) |
 | `lvc` | `log(0.003)` | fixed | `L` | Table 1 (`Vd = 0.003 L`, ref 48) |
 | `lka` | `log(8.0)` | fixed | `1/day` | Table 1 (`ka = 8.0 d^-1`, ref 48) |
 | `lkel` | `log(0.15)` | fixed | `1/day` | Table 1 (`kelmAB = 0.15 d^-1`, ref 48) |
@@ -103,12 +103,12 @@ Every ODE right-hand side matches `[state units] / day` (with `1 uL = 1 mm^3`):
 | State / rule | Units | Governing relation | Source |
 |--------------|-------|--------------------|--------|
 | `rtBeam` | `Gy` | `d/dt(rtBeam) = -k_rt * rtBeam`, `R_rt = k_rt * rtBeam` (`Gy/day`) | Input state implementing `R(t)` of Eqs 3-5 |
-| `dsb` (`U`) | `count/cell` | `d/dt(dsb) = delta_dsb * R_rt - dsb / tau_dsb` (`count/cell/day`) | Supplement Eq 3 |
-| `kappa` | `1/(count^2*day)` | `2 * (alpha_rt / ab_ratio) / (delta_dsb^2 * tau_dsb)` | Supplement Eqs 7-8 |
-| `tumor` (`TV`) | `uL` | `d/dt(tumor) = r_tum * tumor * (1 - tumor/TVmax) - (alpha_rt*R_rt + kappa*dsb^2)*tumor - (e_kill*dTeff + d0)*tumor` (`uL/day`) | Supplement Eq 9 |
-| `tumor_damaged` (`TVd`) | `uL` | `d/dt(tumor_damaged) = (alpha_rt*R_rt + kappa*dsb^2)*tumor - mu_dam*tumor_damaged` (`uL/day`) | Supplement Eq 5 |
+| `dsb` (`U`) | `count/cell` | `d/dt(dsb) = prod_dsb * R_rt - dsb / time_constant_dsb_repair` (`count/cell/day`) | Supplement Eq 3 |
+| `kappa` | `1/(count^2*day)` | `2 * (radiosensitivity_linear / ab_ratio) / (prod_dsb^2 * time_constant_dsb_repair)` | Supplement Eqs 7-8 |
+| `tumor` (`TV`) | `uL` | `d/dt(tumor) = r_tum * tumor * (1 - tumor/TVmax) - (radiosensitivity_linear*R_rt + kappa*dsb^2)*tumor - (e_kill*dTeff + d0)*tumor` (`uL/day`) | Supplement Eq 9 |
+| `tumor_damaged` (`TVd`) | `uL` | `d/dt(tumor_damaged) = (radiosensitivity_linear*R_rt + kappa*dsb^2)*tumor - kdeath_tumor_damaged*tumor_damaged` (`uL/day`) | Supplement Eq 5 |
 | `tumor_vol` (`TVtot`) | `uL` | `tumor + tumor_damaged` | Supplement Eq 6 |
-| `TCD` | `1/day` | `mu_dam * tumor_damaged / tumor_vol + e_kill * dTeff + d0` | Supplement Eq 10 |
+| `TCD` | `1/day` | `kdeath_tumor_damaged * tumor_damaged / tumor_vol + e_kill * dTeff + d0` | Supplement Eq 10 |
 | `DCm` | `fraction` | `TCD^2 / (TCD^2 + K_tcd^2)` | Supplement Eq 11 |
 | `Agsys` | `uL` (RU) | `DCm * tumor_vol` | Supplement Eq 12 |
 | `nTeff` | `cells` | `d/dt(nTeff) = kLN * Agsys/(Agsys + SL) + IAR*nTeff*(kpro - kdif) - kel_nTeff*nTeff` (`cells/day`) | Supplement Eq 13 |

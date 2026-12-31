@@ -120,46 +120,6 @@ Gross_2023_cellcycle_au565 <- function() {
     "k_progression_sg2_part4_lapatinib",
     "k_progression_sg2_part4_paclitaxel",
     "k_progression_sg2_part4_palbociclib",
-    "gamma11_doxorubicin",
-    "gamma11_gemcitabine",
-    "gamma11_lapatinib",
-    "gamma11_paclitaxel",
-    "gamma11_palbociclib",
-    "gamma12_doxorubicin",
-    "gamma12_gemcitabine",
-    "gamma12_lapatinib",
-    "gamma12_paclitaxel",
-    "gamma12_palbociclib",
-    "gamma13_doxorubicin",
-    "gamma13_gemcitabine",
-    "gamma13_lapatinib",
-    "gamma13_paclitaxel",
-    "gamma13_palbociclib",
-    "gamma14_doxorubicin",
-    "gamma14_gemcitabine",
-    "gamma14_lapatinib",
-    "gamma14_paclitaxel",
-    "gamma14_palbociclib",
-    "gamma21_doxorubicin",
-    "gamma21_gemcitabine",
-    "gamma21_lapatinib",
-    "gamma21_paclitaxel",
-    "gamma21_palbociclib",
-    "gamma22_doxorubicin",
-    "gamma22_gemcitabine",
-    "gamma22_lapatinib",
-    "gamma22_paclitaxel",
-    "gamma22_palbociclib",
-    "gamma23_doxorubicin",
-    "gamma23_gemcitabine",
-    "gamma23_lapatinib",
-    "gamma23_paclitaxel",
-    "gamma23_palbociclib",
-    "gamma24_doxorubicin",
-    "gamma24_gemcitabine",
-    "gamma24_lapatinib",
-    "gamma24_paclitaxel",
-    "gamma24_palbociclib",
     "k_progression_g1_part1",
     "k_progression_sg2_part1",
     "k_progression_sg2_part2"
@@ -393,21 +353,21 @@ Gross_2023_cellcycle_au565 <- function() {
     label("S-G2 part 3 progression rate at saturating lapatinib (1/h)") # parameters()[9] = 0.263093
     k_progression_sg2_part4_lapatinib <- 1.86469
     label("S-G2 part 4 progression rate at saturating lapatinib (1/h)") # parameters()[10] = 1.86469
-    gamma11_lapatinib <- 0.0638457
+    kdeath_g1_part1_lapatinib <- 0.0638457
     label("G1 part 1 death rate at saturating lapatinib (1/h)") # parameters()[11] = 0.0638457
-    gamma12_lapatinib <- 5.26201e-07
+    kdeath_g1_part2_lapatinib <- 5.26201e-07
     label("G1 part 2 death rate at saturating lapatinib (1/h)") # parameters()[12] = 5.26201e-07
-    gamma13_lapatinib <- 0.0357197
+    kdeath_g1_part3_lapatinib <- 0.0357197
     label("G1 part 3 death rate at saturating lapatinib (1/h)") # parameters()[13] = 0.0357197
-    gamma14_lapatinib <- 3.38634e-07
+    kdeath_g1_part4_lapatinib <- 3.38634e-07
     label("G1 part 4 death rate at saturating lapatinib (1/h)") # parameters()[14] = 3.38634e-07
-    gamma21_lapatinib <- 1.71977e-05
+    kdeath_sg2_part1_lapatinib <- 1.71977e-05
     label("S-G2 part 1 death rate at saturating lapatinib (1/h)") # parameters()[15] = 1.71977e-05
-    gamma22_lapatinib <- 4.20002e-07
+    kdeath_sg2_part2_lapatinib <- 4.20002e-07
     label("S-G2 part 2 death rate at saturating lapatinib (1/h)") # parameters()[16] = 4.20002e-07
-    gamma23_lapatinib <- 0.00385455
+    kdeath_sg2_part3_lapatinib <- 0.00385455
     label("S-G2 part 3 death rate at saturating lapatinib (1/h)") # parameters()[17] = 0.00385455
-    gamma24_lapatinib <- 2.82233e-05
+    kdeath_sg2_part4_lapatinib <- 2.82233e-05
     label("S-G2 part 4 death rate at saturating lapatinib (1/h)") # parameters()[18] = 2.82233e-05
 
     # Doxorubicin: parameters()[19:36]
@@ -431,21 +391,21 @@ Gross_2023_cellcycle_au565 <- function() {
     label("S-G2 part 3 progression rate at saturating doxorubicin (1/h)") # parameters()[27] = 0.114934
     k_progression_sg2_part4_doxorubicin <- 1.87553
     label("S-G2 part 4 progression rate at saturating doxorubicin (1/h)") # parameters()[28] = 1.87553
-    gamma11_doxorubicin <- 3.65302e-05
+    kdeath_g1_part1_doxorubicin <- 3.65302e-05
     label("G1 part 1 death rate at saturating doxorubicin (1/h)") # parameters()[29] = 3.65302e-05
-    gamma12_doxorubicin <- 1.13364e-07
+    kdeath_g1_part2_doxorubicin <- 1.13364e-07
     label("G1 part 2 death rate at saturating doxorubicin (1/h)") # parameters()[30] = 1.13364e-07
-    gamma13_doxorubicin <- 0.0543858
+    kdeath_g1_part3_doxorubicin <- 0.0543858
     label("G1 part 3 death rate at saturating doxorubicin (1/h)") # parameters()[31] = 0.0543858
-    gamma14_doxorubicin <- 7.83016e-07
+    kdeath_g1_part4_doxorubicin <- 7.83016e-07
     label("G1 part 4 death rate at saturating doxorubicin (1/h)") # parameters()[32] = 7.83016e-07
-    gamma21_doxorubicin <- 0.222225
+    kdeath_sg2_part1_doxorubicin <- 0.222225
     label("S-G2 part 1 death rate at saturating doxorubicin (1/h)") # parameters()[33] = 0.222225
-    gamma22_doxorubicin <- 0.0277672
+    kdeath_sg2_part2_doxorubicin <- 0.0277672
     label("S-G2 part 2 death rate at saturating doxorubicin (1/h)") # parameters()[34] = 0.0277672
-    gamma23_doxorubicin <- 6.12458e-07
+    kdeath_sg2_part3_doxorubicin <- 6.12458e-07
     label("S-G2 part 3 death rate at saturating doxorubicin (1/h)") # parameters()[35] = 6.12458e-07
-    gamma24_doxorubicin <- 0.144828
+    kdeath_sg2_part4_doxorubicin <- 0.144828
     label("S-G2 part 4 death rate at saturating doxorubicin (1/h)") # parameters()[36] = 0.144828
 
     # Gemcitabine: parameters()[37:54]
@@ -469,21 +429,21 @@ Gross_2023_cellcycle_au565 <- function() {
     label("S-G2 part 3 progression rate at saturating gemcitabine (1/h)") # parameters()[45] = 0.261569
     k_progression_sg2_part4_gemcitabine <- 1.88773
     label("S-G2 part 4 progression rate at saturating gemcitabine (1/h)") # parameters()[46] = 1.88773
-    gamma11_gemcitabine <- 3.2247e-06
+    kdeath_g1_part1_gemcitabine <- 3.2247e-06
     label("G1 part 1 death rate at saturating gemcitabine (1/h)") # parameters()[47] = 3.2247e-06
-    gamma12_gemcitabine <- 1.82269e-07
+    kdeath_g1_part2_gemcitabine <- 1.82269e-07
     label("G1 part 2 death rate at saturating gemcitabine (1/h)") # parameters()[48] = 1.82269e-07
-    gamma13_gemcitabine <- 1.2028e-06
+    kdeath_g1_part3_gemcitabine <- 1.2028e-06
     label("G1 part 3 death rate at saturating gemcitabine (1/h)") # parameters()[49] = 1.2028e-06
-    gamma14_gemcitabine <- 1.09096e-07
+    kdeath_g1_part4_gemcitabine <- 1.09096e-07
     label("G1 part 4 death rate at saturating gemcitabine (1/h)") # parameters()[50] = 1.09096e-07
-    gamma21_gemcitabine <- 8.27941e-08
+    kdeath_sg2_part1_gemcitabine <- 8.27941e-08
     label("S-G2 part 1 death rate at saturating gemcitabine (1/h)") # parameters()[51] = 8.27941e-08
-    gamma22_gemcitabine <- 0.0768722
+    kdeath_sg2_part2_gemcitabine <- 0.0768722
     label("S-G2 part 2 death rate at saturating gemcitabine (1/h)") # parameters()[52] = 0.0768722
-    gamma23_gemcitabine <- 2.0273e-07
+    kdeath_sg2_part3_gemcitabine <- 2.0273e-07
     label("S-G2 part 3 death rate at saturating gemcitabine (1/h)") # parameters()[53] = 2.0273e-07
-    gamma24_gemcitabine <- 2.94502e-06
+    kdeath_sg2_part4_gemcitabine <- 2.94502e-06
     label("S-G2 part 4 death rate at saturating gemcitabine (1/h)") # parameters()[54] = 2.94502e-06
 
     # Paclitaxel: parameters()[55:72]
@@ -507,21 +467,21 @@ Gross_2023_cellcycle_au565 <- function() {
     label("S-G2 part 3 progression rate at saturating paclitaxel (1/h)") # parameters()[63] = 0.318245
     k_progression_sg2_part4_paclitaxel <- 0.0387224
     label("S-G2 part 4 progression rate at saturating paclitaxel (1/h)") # parameters()[64] = 0.0387224
-    gamma11_paclitaxel <- 1.01961e-05
+    kdeath_g1_part1_paclitaxel <- 1.01961e-05
     label("G1 part 1 death rate at saturating paclitaxel (1/h)") # parameters()[65] = 1.01961e-05
-    gamma12_paclitaxel <- 1.36537e-07
+    kdeath_g1_part2_paclitaxel <- 1.36537e-07
     label("G1 part 2 death rate at saturating paclitaxel (1/h)") # parameters()[66] = 1.36537e-07
-    gamma13_paclitaxel <- 2.60407e-06
+    kdeath_g1_part3_paclitaxel <- 2.60407e-06
     label("G1 part 3 death rate at saturating paclitaxel (1/h)") # parameters()[67] = 2.60407e-06
-    gamma14_paclitaxel <- 1.63094e-07
+    kdeath_g1_part4_paclitaxel <- 1.63094e-07
     label("G1 part 4 death rate at saturating paclitaxel (1/h)") # parameters()[68] = 1.63094e-07
-    gamma21_paclitaxel <- 0.136062
+    kdeath_sg2_part1_paclitaxel <- 0.136062
     label("S-G2 part 1 death rate at saturating paclitaxel (1/h)") # parameters()[69] = 0.136062
-    gamma22_paclitaxel <- 6.90303e-06
+    kdeath_sg2_part2_paclitaxel <- 6.90303e-06
     label("S-G2 part 2 death rate at saturating paclitaxel (1/h)") # parameters()[70] = 6.90303e-06
-    gamma23_paclitaxel <- 1.4639e-07
+    kdeath_sg2_part3_paclitaxel <- 1.4639e-07
     label("S-G2 part 3 death rate at saturating paclitaxel (1/h)") # parameters()[71] = 1.4639e-07
-    gamma24_paclitaxel <- 0.0362207
+    kdeath_sg2_part4_paclitaxel <- 0.0362207
     label("S-G2 part 4 death rate at saturating paclitaxel (1/h)") # parameters()[72] = 0.0362207
 
     # Palbociclib: parameters()[73:90]
@@ -545,21 +505,21 @@ Gross_2023_cellcycle_au565 <- function() {
     label("S-G2 part 3 progression rate at saturating palbociclib (1/h)") # parameters()[81] = 0.299407
     k_progression_sg2_part4_palbociclib <- 1.86994
     label("S-G2 part 4 progression rate at saturating palbociclib (1/h)") # parameters()[82] = 1.86994
-    gamma11_palbociclib <- 2.81656e-05
+    kdeath_g1_part1_palbociclib <- 2.81656e-05
     label("G1 part 1 death rate at saturating palbociclib (1/h)") # parameters()[83] = 2.81656e-05
-    gamma12_palbociclib <- 5.32358e-07
+    kdeath_g1_part2_palbociclib <- 5.32358e-07
     label("G1 part 2 death rate at saturating palbociclib (1/h)") # parameters()[84] = 5.32358e-07
-    gamma13_palbociclib <- 1.687e-06
+    kdeath_g1_part3_palbociclib <- 1.687e-06
     label("G1 part 3 death rate at saturating palbociclib (1/h)") # parameters()[85] = 1.687e-06
-    gamma14_palbociclib <- 1.45854e-06
+    kdeath_g1_part4_palbociclib <- 1.45854e-06
     label("G1 part 4 death rate at saturating palbociclib (1/h)") # parameters()[86] = 1.45854e-06
-    gamma21_palbociclib <- 2.97086e-05
+    kdeath_sg2_part1_palbociclib <- 2.97086e-05
     label("S-G2 part 1 death rate at saturating palbociclib (1/h)") # parameters()[87] = 2.97086e-05
-    gamma22_palbociclib <- 0.0353744
+    kdeath_sg2_part2_palbociclib <- 0.0353744
     label("S-G2 part 2 death rate at saturating palbociclib (1/h)") # parameters()[88] = 0.0353744
-    gamma23_palbociclib <- 0.0254184
+    kdeath_sg2_part3_palbociclib <- 0.0254184
     label("S-G2 part 3 death rate at saturating palbociclib (1/h)") # parameters()[89] = 0.0254184
-    gamma24_palbociclib <- 2.32567e-05
+    kdeath_sg2_part4_palbociclib <- 2.32567e-05
     label("S-G2 part 4 death rate at saturating palbociclib (1/h)") # parameters()[90] = 2.32567e-05
   })
   model({
@@ -624,46 +584,46 @@ Gross_2023_cellcycle_au565 <- function() {
       (1 + (k_progression_sg2_part4_gemcitabine / k_progression_sg2_part4 - 1) * hf_gemcitabine) *
       (1 + (k_progression_sg2_part4_paclitaxel / k_progression_sg2_part4 - 1) * hf_paclitaxel) *
       (1 + (k_progression_sg2_part4_palbociclib / k_progression_sg2_part4 - 1) * hf_palbociclib)
-    d11 <- gamma11_lapatinib * hf_lapatinib +
-      gamma11_doxorubicin * hf_doxorubicin +
-      gamma11_gemcitabine * hf_gemcitabine +
-      gamma11_paclitaxel * hf_paclitaxel +
-      gamma11_palbociclib * hf_palbociclib
-    d12 <- gamma12_lapatinib * hf_lapatinib +
-      gamma12_doxorubicin * hf_doxorubicin +
-      gamma12_gemcitabine * hf_gemcitabine +
-      gamma12_paclitaxel * hf_paclitaxel +
-      gamma12_palbociclib * hf_palbociclib
-    d13 <- gamma13_lapatinib * hf_lapatinib +
-      gamma13_doxorubicin * hf_doxorubicin +
-      gamma13_gemcitabine * hf_gemcitabine +
-      gamma13_paclitaxel * hf_paclitaxel +
-      gamma13_palbociclib * hf_palbociclib
-    d14 <- gamma14_lapatinib * hf_lapatinib +
-      gamma14_doxorubicin * hf_doxorubicin +
-      gamma14_gemcitabine * hf_gemcitabine +
-      gamma14_paclitaxel * hf_paclitaxel +
-      gamma14_palbociclib * hf_palbociclib
-    d21 <- gamma21_lapatinib * hf_lapatinib +
-      gamma21_doxorubicin * hf_doxorubicin +
-      gamma21_gemcitabine * hf_gemcitabine +
-      gamma21_paclitaxel * hf_paclitaxel +
-      gamma21_palbociclib * hf_palbociclib
-    d22 <- gamma22_lapatinib * hf_lapatinib +
-      gamma22_doxorubicin * hf_doxorubicin +
-      gamma22_gemcitabine * hf_gemcitabine +
-      gamma22_paclitaxel * hf_paclitaxel +
-      gamma22_palbociclib * hf_palbociclib
-    d23 <- gamma23_lapatinib * hf_lapatinib +
-      gamma23_doxorubicin * hf_doxorubicin +
-      gamma23_gemcitabine * hf_gemcitabine +
-      gamma23_paclitaxel * hf_paclitaxel +
-      gamma23_palbociclib * hf_palbociclib
-    d24 <- gamma24_lapatinib * hf_lapatinib +
-      gamma24_doxorubicin * hf_doxorubicin +
-      gamma24_gemcitabine * hf_gemcitabine +
-      gamma24_paclitaxel * hf_paclitaxel +
-      gamma24_palbociclib * hf_palbociclib
+    d11 <- kdeath_g1_part1_lapatinib * hf_lapatinib +
+      kdeath_g1_part1_doxorubicin * hf_doxorubicin +
+      kdeath_g1_part1_gemcitabine * hf_gemcitabine +
+      kdeath_g1_part1_paclitaxel * hf_paclitaxel +
+      kdeath_g1_part1_palbociclib * hf_palbociclib
+    d12 <- kdeath_g1_part2_lapatinib * hf_lapatinib +
+      kdeath_g1_part2_doxorubicin * hf_doxorubicin +
+      kdeath_g1_part2_gemcitabine * hf_gemcitabine +
+      kdeath_g1_part2_paclitaxel * hf_paclitaxel +
+      kdeath_g1_part2_palbociclib * hf_palbociclib
+    d13 <- kdeath_g1_part3_lapatinib * hf_lapatinib +
+      kdeath_g1_part3_doxorubicin * hf_doxorubicin +
+      kdeath_g1_part3_gemcitabine * hf_gemcitabine +
+      kdeath_g1_part3_paclitaxel * hf_paclitaxel +
+      kdeath_g1_part3_palbociclib * hf_palbociclib
+    d14 <- kdeath_g1_part4_lapatinib * hf_lapatinib +
+      kdeath_g1_part4_doxorubicin * hf_doxorubicin +
+      kdeath_g1_part4_gemcitabine * hf_gemcitabine +
+      kdeath_g1_part4_paclitaxel * hf_paclitaxel +
+      kdeath_g1_part4_palbociclib * hf_palbociclib
+    d21 <- kdeath_sg2_part1_lapatinib * hf_lapatinib +
+      kdeath_sg2_part1_doxorubicin * hf_doxorubicin +
+      kdeath_sg2_part1_gemcitabine * hf_gemcitabine +
+      kdeath_sg2_part1_paclitaxel * hf_paclitaxel +
+      kdeath_sg2_part1_palbociclib * hf_palbociclib
+    d22 <- kdeath_sg2_part2_lapatinib * hf_lapatinib +
+      kdeath_sg2_part2_doxorubicin * hf_doxorubicin +
+      kdeath_sg2_part2_gemcitabine * hf_gemcitabine +
+      kdeath_sg2_part2_paclitaxel * hf_paclitaxel +
+      kdeath_sg2_part2_palbociclib * hf_palbociclib
+    d23 <- kdeath_sg2_part3_lapatinib * hf_lapatinib +
+      kdeath_sg2_part3_doxorubicin * hf_doxorubicin +
+      kdeath_sg2_part3_gemcitabine * hf_gemcitabine +
+      kdeath_sg2_part3_paclitaxel * hf_paclitaxel +
+      kdeath_sg2_part3_palbociclib * hf_palbociclib
+    d24 <- kdeath_sg2_part4_lapatinib * hf_lapatinib +
+      kdeath_sg2_part4_doxorubicin * hf_doxorubicin +
+      kdeath_sg2_part4_gemcitabine * hf_gemcitabine +
+      kdeath_sg2_part4_paclitaxel * hf_paclitaxel +
+      kdeath_sg2_part4_palbociclib * hf_palbociclib
 
     # Initial state: 1 cell in the stable (asynchronously growing) cell-cycle
     # distribution of the untreated system, i.e. the eigenvector of its

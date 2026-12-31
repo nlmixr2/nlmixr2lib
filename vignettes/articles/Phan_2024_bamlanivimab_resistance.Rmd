@@ -153,7 +153,7 @@ tab1 <- data.frame(
   id = ids,
   nlog10beta = c(8.84, 8.90, 8.76, 8.86, 9.01, 8.91, 8.85),
   beta_ratio = rep(0.99, 7),
-  delta = c(2.22, 2.57, 2.18, 2.90, 1.81, 2.04, 2.38),
+  kdeath_infected = c(2.22, 2.57, 2.18, 2.90, 1.81, 2.04, 2.38),
   p_virus = c(1174.51, 1176.53, 1176.53, 1172.40, 1174.33, 1173.98, 1176.50),
   tss = c(0.84, 4.40, 3.29, 4.27, 4.82, 4.17, 3.91),
   r = c(0.61, 0.89, 0.64, 0.91, 0.89, 0.86, 0.84),
@@ -167,7 +167,7 @@ tab2 <- data.frame(
   id = ids,
   nlog10beta = c(8.61, 8.20, 8.40, 8.79, 8.39, 8.67, 8.63),
   beta_ratio = c(0.98, 0.98, 0.99, 0.99, 0.99, 0.86, 0.98),
-  delta = c(2.38, 2.19, 3.59, 2.75, 2.32, 1.55, 2.26),
+  kdeath_infected = c(2.38, 2.19, 3.59, 2.75, 2.32, 1.55, 2.26),
   p_virus = c(1097.54, 1102.81, 1102.53, 1102.11, 1108.76, 1100.88, 1102.17),
   k_target_refractory = c(8.1e-07, 9.5e-07, 8.1e-07, 4.8e-07, 7.5e-07, 7.8e-07, 6.9e-07),
   k_refractory_target = c(0.021, 0.069, 0.021, 0.1, 0.15, 0.053, 0.04),
@@ -188,11 +188,11 @@ of the structural model that does not depend on the back-solve.
 # Model parameters for one participant (one row of Table 1 or 2).
 indiv_params <- function(row, pk) {
   p <- c(
-    lbeta = log(10^-row$nlog10beta),
-    logitbeta_ratio = qlogis(row$beta_ratio),
-    ldelta = log(row$delta),
+    lkinfect = log(10^-row$nlog10beta),
+    logitratio_kinfect_resistant_sensitive = qlogis(row$beta_ratio),
+    lkdeath_infected = log(row$kdeath_infected),
     lp_virus = log(row$p_virus),
-    lsigma_adapt = log(row$sigma),
+    lkadapt_immune = log(row$sigma),
     lt_adapt = log(row$tstar),
     lkel = log(pk$alpha)
   )

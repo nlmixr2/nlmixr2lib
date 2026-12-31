@@ -42,9 +42,7 @@ Schindler_2017_likert_pain <- function() {
     "logitstep_ge8",
     "logitstep_ge9",
     "lmet0",
-    "slopemet",
-    "theta_time",
-    "theta_ace"
+    "slopemet"
   )
 
   units <- list(
@@ -183,8 +181,8 @@ Schindler_2017_likert_pain <- function() {
 
     # Predictor slopes (Eq. 13). theta_time is per week; theta_ace is
     # unitless additive shift on the cumulative logit.
-    theta_time <- -0.141; label("Slope of time (weeks) on the cumulative logits; Eq. 13 (1/week)")           # Table III theta_time = -0.141 week^-1 (RSE 13%)
-    theta_ace  <-  1.84;  label("Additive effect of concomitant acetaminophen use on the logits (unitless)") # Table III theta_ace = 1.84 (RSE 4.7%)
+    slope_time <- -0.141; label("Slope of time (weeks) on the cumulative logits; Eq. 13 (1/week)")           # Table III theta_time = -0.141 week^-1 (RSE 13%)
+    cov_conmed_para_logit  <-  1.84;  label("Additive effect of concomitant acetaminophen use on the logits (unitless)") # Table III theta_ace = 1.84 (RSE 4.7%)
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table III footnote a: additive;
@@ -195,7 +193,7 @@ Schindler_2017_likert_pain <- function() {
     # ---------------------------------------------------------------------
     etalogit_grade_ge1     ~ 10.1761   # SD 3.19  -> var 10.176; additive BSV on alpha_1        (Table III omega_alpha_1 = 3.19, RSE 4.6%)
     etalmet0      ~  0.7762   # SD 0.881 -> var 0.7762; exponential BSV on MET_0       (Table III omega_MET0 = 0.881, RSE 6.8%)
-    etatheta_time ~  0.0581   # SD 0.241 -> var 0.0581; additive BSV on theta_time     (Table III omega_theta_time = 0.241, RSE 4.9%)
+    etaslope_time ~  0.0581   # SD 0.241 -> var 0.0581; additive BSV on theta_time     (Table III omega_theta_time = 0.241, RSE 4.9%)
     etaslopemet   ~  4.6225   # SD 2.15  -> var 4.6225; exponential BSV on SlopeMET    (Table III omega_SlopeMET = 2.15, RSE 7.7%)
 
     # ---------------------------------------------------------------------
@@ -217,14 +215,14 @@ Schindler_2017_likert_pain <- function() {
     #    b_10) are wrapped in parentheses in step 4 to bypass rxode2's
     #    mu-reference syntax parser.
     logit_grade_ge1_ind      <- logit_grade_ge1     + etalogit_grade_ge1
-    theta_time_ind  <- theta_time + etatheta_time
+    theta_time_ind  <- slope_time + etaslope_time
     met0_ind        <- exp(lmet0  + etalmet0)
     slopemet_ind    <- slopemet   * exp(etaslopemet)
 
     # 4. Steady-state cumulative probabilities (Eq. 13); cumulative
     #    alphas from Eq. 11 constructed inline with subsequent pop
     #    params in parentheses (see step 2 comment).
-    linpred  <- theta_time_ind * t_weeks + theta_ace * CONMED_PARA
+    linpred  <- theta_time_ind * t_weeks + cov_conmed_para_logit * CONMED_PARA
     pge1_ss  <- expit(logit_grade_ge1_ind                                                                        + linpred)
     pge2_ss  <- expit(logit_grade_ge1_ind + (logitstep_ge2)                                                                 + linpred)
     pge3_ss  <- expit(logit_grade_ge1_ind + (logitstep_ge2) + (logitstep_ge3)                                                          + linpred)

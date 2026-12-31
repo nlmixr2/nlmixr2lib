@@ -4,13 +4,6 @@ names:
 - ccl2_50
 - cd28_cd8x_50
 - cell
-- chi_ctla4_actla4
-- chi_ctla4_ipi
-- chi_pd1_apd1
-- chi_pd1_nivo
-- chi_pdl1_apdl1
-- chi_pdl1_atezo
-- chi_pdl1_durv
 - damps
 - day
 - div_t0
@@ -25,19 +18,6 @@ name_notes:
   ccl2_50: half-maximal CCL2 level for MDSC recruitment.
   cd28_cd8x_50: CD28-CD80/CD86 density for half-maximal T-cell co-stimulation.
   cell: unit scaling parameter for cell-count calculations.
-  chi_ctla4_actla4: anti-CTLA-4 cross-arm binding efficiency including 3D-to-2D association
-    conversion.
-  chi_ctla4_ipi: antibody cross-arm binding efficiency with 3D-to-2D association conversion
-    for CTLA-4.
-  chi_pd1_apd1: anti-PD-1 cross-arm binding efficiency including 3D-to-2D association
-    conversion.
-  chi_pd1_nivo: antibody cross-arm binding efficiency with 3D-to-2D association conversion
-    for PD-1.
-  chi_pdl1_apdl1: anti-PD-L1 cross-arm binding efficiency including 3D-to-2D association
-    conversion.
-  chi_pdl1_atezo: antibody cross-arm binding efficiency with 3D-to-2D kon conversion.
-  chi_pdl1_durv: antibody cross-arm binding efficiency with 3D-to-2D association conversion
-    for PD-L1.
   damps: cytokines released per dying cancer cell.
   day: unit scaling parameter for time calculations.
   div_t0: T0 cell repertoire diversity.

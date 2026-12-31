@@ -12,15 +12,16 @@ Terranova_2018_paclitaxel <- function() {
   vignette <- "Terranova_2018_paclitaxel"
   paper_specific_compartments <- c("bodyZ", "bodyEn", "tumor1", "tumor2", "tumor3", "tumor4")
   paper_specific_parameters <- c(
-    "lxi_body_composition",
-    "lmu_tumor",
+    "lcoef_body_composition",
+    "lcoef_tumor_cachexia",
     "lgu",
     "lw_initial",
     "len_initial",
     "lni",
     "lgr",
     "lv1inf",
-    "lrho_b"
+    "lsf_proliferation_basal",
+    "lmax_rate_loss_body_weight"
   )
 
   units <- list(
@@ -83,9 +84,9 @@ Terranova_2018_paclitaxel <- function() {
 
     # ----- Estimated DEB-TGI parameters (.ctl $THETA non-FIX entries) -----
     lkdeath          <- log(0.0223)  ; label("Body-weight reduction rate constant from tumor (1/day)")                            # .ctl $THETA(1)  = 0.0223  ; mu_POP
-    lmu_tumor        <- log(13.3)    ; label("Cachexia coupling parameter coupling tumor mass to host energy budget (unitless)") # .ctl $THETA(2)  = 13.3    ; mu_u_POP
+    lcoef_tumor_cachexia        <- log(13.3)    ; label("Cachexia coupling parameter coupling tumor mass to host energy budget (unitless)") # .ctl $THETA(2)  = 13.3    ; mu_u_POP
     lgu          <- log(11.7)    ; label("Tumor energy-budget threshold for cachexia onset (unitless)")                       # .ctl $THETA(3)  = 11.7    ; gu_POP
-    ldelta_vmax  <- log(0.185)   ; label("Maximum body-weight loss rate cap (g/day)")                                 # .ctl $THETA(4)  = 0.185   ; delta_Vmax_POP
+    lmax_rate_loss_body_weight  <- log(0.185)   ; label("Maximum body-weight loss rate cap (g/day)")                                 # .ctl $THETA(4)  = 0.185   ; delta_Vmax_POP
     lw_initial   <- log(21.2)    ; label("Initial mouse body weight (g)")                                                         # .ctl $THETA(5)  = 21.2    ; W_initial_POP
     lv_tumor1_initial <- log(0.0023)  ; label("Initial proliferating tumor mass (g)")                                                  # .ctl $THETA(6)  = 0.0023  ; Vu1_initial_POP
     lic50        <- log(0.461)   ; label("Paclitaxel concentration giving 50% inhibition of tumor growth; IC50; same units as central / V1 (not stated)")  # .ctl $THETA(7)  = 0.461  ; IC50_POP
@@ -111,11 +112,11 @@ Terranova_2018_paclitaxel <- function() {
     lk21        <- fixed(log(2.011))   ; label("Paclitaxel peripheral-to-central rate constant; from upstream popPK (1/day)")              # .ctl $THETA(14) = 2.011   FIX ; K21_POP
     lvc         <- fixed(log(813.1))   ; label("Paclitaxel central-compartment volume Vc -- from upstream popPK; source-unit volume; consistent with k10/k12/k21 and AMT (not stated)")  # .ctl $THETA(15) = 813.1   FIX ; V1_POP
     len_initial <- fixed(log(1.3))     ; label("Initial enzyme density EN; DEB host-energy state (unitless)")                                   # .ctl $THETA(16) = 1.3     FIX ; En_initial_POP
-    lxi_body_composition         <- fixed(log(0.184))   ; label("DEB host-body composition coupling xi between EN and structural body component Z (unitless)")  # .ctl $THETA(17) = 0.184   FIX ; xi_POP
+    lcoef_body_composition         <- fixed(log(0.184))   ; label("DEB host-body composition coupling xi between EN and structural body component Z (unitless)")  # .ctl $THETA(17) = 0.184   FIX ; xi_POP
     lni         <- fixed(log(1.2242))  ; label("Tumor proliferation rate scaling ni; DEB (unitless)")                                           # .ctl $THETA(18) = 1.2242  FIX ; ni_POP
     lgr         <- fixed(log(12.2))    ; label("Tumor energy-budget rate constant gr; DEB (unitless)")                                          # .ctl $THETA(19) = 12.2    FIX ; gr_POP
     lv1inf      <- fixed(log(22.6))    ; label("Asymptotic tumor-volume scale V1inf; DEB (g)")                                                  # .ctl $THETA(20) = 22.6    FIX ; V1inf_POP
-    lrho_b      <- fixed(log(1.0))     ; label("Basal proliferation factor rho_b; set to 1 = unrestricted untreated growth (unitless)")                   # .ctl $THETA(21) = 1.0     FIX ; rho_b_POP
+    lsf_proliferation_basal      <- fixed(log(1.0))     ; label("Basal proliferation factor rho_b; set to 1 = unrestricted untreated growth (unitless)")                   # .ctl $THETA(21) = 1.0     FIX ; rho_b_POP
   })
 
   model({
@@ -132,9 +133,9 @@ Terranova_2018_paclitaxel <- function() {
     # 2. Typical-value parameters (no IIV; .ctl has $OMEGA 0 FIX).
     # ------------------------------------------------------------------
     kdeath          <- exp(lkdeath)
-    mu_tumor        <- exp(lmu_tumor)
+    coef_tumor_cachexia        <- exp(lcoef_tumor_cachexia)
     gu          <- exp(lgu)
-    delta_vmax  <- exp(ldelta_vmax)
+    max_rate_loss_body_weight  <- exp(lmax_rate_loss_body_weight)
     w_initial   <- exp(lw_initial)
     v_tumor1_initial <- exp(lv_tumor1_initial)
     ic50        <- exp(lic50)
@@ -146,11 +147,11 @@ Terranova_2018_paclitaxel <- function() {
     k21         <- exp(lk21)
     vc          <- exp(lvc)
     en_initial  <- exp(len_initial)
-    xi_body_composition          <- exp(lxi_body_composition)
+    coef_body_composition          <- exp(lcoef_body_composition)
     ni          <- exp(lni)
     gr          <- exp(lgr)
     v1inf       <- exp(lv1inf)
-    rho_b       <- exp(lrho_b)
+    sf_proliferation_basal       <- exp(lsf_proliferation_basal)
 
     # ------------------------------------------------------------------
     # 3. Derived constants used inside the DEB-TGI dynamics.
@@ -160,7 +161,7 @@ Terranova_2018_paclitaxel <- function() {
     #    $PK L99).
     # ------------------------------------------------------------------
     M         <- ni / (v1inf^(1/3) * gr)
-    z_initial <- w_initial / (1 + en_initial * xi_body_composition)
+    z_initial <- w_initial / (1 + en_initial * coef_body_composition)
 
     # ------------------------------------------------------------------
     # 4. Drug-dependent quantities used inside the DES branches.
@@ -170,8 +171,8 @@ Terranova_2018_paclitaxel <- function() {
     #    coupling fraction (.ctl L125).
     # ------------------------------------------------------------------
     Cc <- central / vc
-    rho     <- rho_b * (1 - Cc / (ic50 + Cc))
-    ku      <- (mu_tumor * tumor1) / (bodyZ + mu_tumor * tumor1)
+    rho     <- sf_proliferation_basal * (1 - Cc / (ic50 + Cc))
+    ku      <- (coef_tumor_cachexia * tumor1) / (bodyZ + coef_tumor_cachexia * tumor1)
 
     # ------------------------------------------------------------------
     # 5. SWITCH thresholds selecting between three structural-body
@@ -202,7 +203,7 @@ Terranova_2018_paclitaxel <- function() {
                  drug_slope * tumor1 * Cc
       dev_Z   <- ((1 - ku) * ni * bodyEn * bodyZ^(2/3) - gr * M * bodyZ) /
                  (gr + (1 - ku) * bodyEn + 1.0e-5)
-    } else if (switch2 >= -delta_vmax) {
+    } else if (switch2 >= -max_rate_loss_body_weight) {
       dev_tumor1 <- (gr * M * ku * bodyZ) / (gu * (1 - ku) + 1.0e-5) -
                  kdeath * tumor1 -
                  drug_slope * Cc * tumor1
@@ -211,11 +212,11 @@ Terranova_2018_paclitaxel <- function() {
     } else {
       dev_tumor1 <- (ku / (gu + 1.0e-5)) *
                  (bodyEn * ni * bodyZ^(2/3) +
-                  delta_vmax * bodyEn +
-                  delta_vmax * omeg * gr) -
+                  max_rate_loss_body_weight * bodyEn +
+                  max_rate_loss_body_weight * omeg * gr) -
                  kdeath * tumor1 -
                  drug_slope * Cc * tumor1
-      dev_Z   <- -delta_vmax
+      dev_Z   <- -max_rate_loss_body_weight
     }
 
     # ------------------------------------------------------------------
@@ -256,7 +257,7 @@ Terranova_2018_paclitaxel <- function() {
     #    bodyWeight  = density_V  * (1 + xi * EN) * Z              -> DVID = 1
     #    tumorWeight = density_Vu * (VU1 + VU2 + VU3 + VU4)        -> DVID = 2
     # ------------------------------------------------------------------
-    bodyWeight  <- density_V  * (1 + xi_body_composition * bodyEn) * bodyZ
+    bodyWeight  <- density_V  * (1 + coef_body_composition * bodyEn) * bodyZ
     tumorWeight <- density_tumor * (tumor1 + tumor2 + tumor3 + tumor4)
 
     bodyWeight  ~ add(addSd_bodyWeight)

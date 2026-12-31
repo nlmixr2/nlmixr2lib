@@ -28,5 +28,10 @@ notes: 'Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. Dist
   net *growth-rate* intercept of a kill-curve fit. Paired with `psimin`, `zmic` and
   `hill`. The maximal drug effect of the Regoes function is `Emax = psimax - psimin`
   (Yu 2016 equation 3), so `psimax` is NOT the increment `emax`.'
+former_names:
+- name: psi_max
+  now: psimax
+  models: 2
+  step: greek-letters
 gloss: canonical drug-free net bacterial growth rate of the Regoes Hill function
 section: Paper-named mechanistic parameters

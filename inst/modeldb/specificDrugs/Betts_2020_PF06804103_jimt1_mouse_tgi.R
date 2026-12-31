@@ -97,7 +97,7 @@ Betts_2020_PF06804103_jimt1_mouse_tgi <- function() {
     lkkill <- log(0.703); label("Maximum kill rate kk,max (1/day)") # Table 2, JIMT-1 CLX: kk,max = 0.703 1/day (CV 9%)
     lkc50 <- log(10.6); label("ADC plasma concentration at half-maximal kill rate kc50 (ug/mL)") # Table 2, JIMT-1 CLX: kc50 = 10.6 ug/mL (CV 9%)
     lhill <- log(2.4); label("Hill coefficient n of the kill-rate function (unitless)") # Table 2, JIMT-1 CLX: n = 2.4 (CV 12%)
-    psi <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 2, JIMT-1 CLX: psi = 20 (-); Methods: fixed to 20 in all cases
+    pow_growth_switch <- fixed(20); label("Switch sharpness between exponential and linear growth psi (unitless)") # Table 2, JIMT-1 CLX: psi = 20 (-); Methods: fixed to 20 in all cases
 
     # Monolix omega is the SD of the log-normal random effect; the variance is
     # its square. Both were fixed from the unperturbed-growth fit (Methods).
@@ -125,7 +125,7 @@ Betts_2020_PF06804103_jimt1_mouse_tgi <- function() {
     # Equations 2-5. As printed, the logistic limit and the exponential-to-
     # linear switch both use the total volume TV.
     growth <- tumorExpGrowth * (1 - tumor_vol / tsmax) * cycling_cells /
-      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^psi)^(1 / psi)
+      (1 + (tumorExpGrowth / tumorLinGrowth * tumor_vol)^pow_growth_switch)^(1 / pow_growth_switch)
     d/dt(cycling_cells) <- growth - kkill * cycling_cells
     d/dt(damaged_cells1) <- kkill * cycling_cells - damaged_cells1 / mtt_damaged_cells
     d/dt(damaged_cells2) <- (damaged_cells1 - damaged_cells2) / mtt_damaged_cells

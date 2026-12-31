@@ -134,11 +134,8 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     "tumDis"
   )
   paper_specific_parameters <- c(
-    "delta_v",
-    "kkill_dteff",
     "kab",
     "sl",
-    "ec50_immunosuppressive_cell",
     "k_proliferation_nteff",
     "k_pdl",
     "k_tcd",
@@ -185,8 +182,8 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     # ---- oncolytic-virus kinetics ----
     v_alpha <- fixed(8.6); label("Viral production size (unitless)")  # Table S2 (V_alpha = 8.6, Fitted)
     v_beta <- fixed(0.271); label("Viral infection rate constant (1/day/cell)")  # Table S2 (V_beta = 0.271 1/day/cell, Fitted)
-    delta <- fixed(57.4); label("Infected-cell lysis rate constant (1/day)")  # Table S2 (delta_i = 57.4 1/day, Fitted)
-    delta_v <- fixed(2.39); label("Virus elimination rate constant (1/day)")  # Table S2 (delta_v = 2.39 1/day, Fitted)
+    kdeath_infected <- fixed(57.4); label("Infected-cell lysis rate constant (1/day)")  # Table S2 (delta_i = 57.4 1/day, Fitted)
+    kel_virus <- fixed(2.39); label("Virus elimination rate constant (1/day)")  # Table S2 (delta_v = 2.39 1/day, Fitted)
     ic50 <- fixed(30); label("Half-maximal anti-PD-1 serum concentration enhancing virus clearance (nM)")  # Table S2 (IC50 = 30 nM, Fitted)
     imax <- fixed(0.139); label("Maximum fold enhancement of virus clearance by anti-PD-1 (unitless)")  # Table S2 (Imax = 0.139, Fitted)
   })
@@ -210,7 +207,7 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     # anti-PD-1 serum concentration (amount / distribution volume) [nM]
     mAbConc <- mAbC / vd
     # tumour-cell-death rate, dendritic-cell maturation, systemic antigen level
-    TCD <- delta * tumI / tumTotD + kkill_dteff * dTeff + kdeath   # Table S2 rule (TCD)
+    TCD <- kdeath_infected * tumI / tumTotD + kkill_dteff * dTeff + kdeath   # Table S2 rule (TCD)
     DCm <- TCD^2 / (TCD^2 + k_tcd^2)   # Table S2 rule (DCm)
     Agsys <- DCm * tumTot   # Table S2 rule (Agsys)
     # free PD-L1 after anti-PD-1 blockade and immune-suppressive-cell fraction
@@ -222,8 +219,8 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     # ---- ODEs (Supplement eqs 1-10) ----
     # virus: produced by lysing infected cells, cleared with anti-PD-1-enhanced
     # elimination (eq 1)
-    d/dt(virus) <- v_alpha * delta * tumI * 1e6 -
-      delta_v * (1 + imax * mAbConc / (ic50 + mAbConc)) * virus
+    d/dt(virus) <- v_alpha * kdeath_infected * tumI * 1e6 -
+      kel_virus * (1 + imax * mAbConc / (ic50 + mAbConc)) * virus
     # noninfected injected-tumour volume: growth, immune + spontaneous kill,
     # loss to infection (eq 2; the kill term uses dTeff as in the Kosinsky source)
     d/dt(tumNi) <- alive * (kgrow * tumNi - (kkill_dteff * dTeff + kdeath) * tumNi -
@@ -231,7 +228,7 @@ Yamada_2025_oncolyticVirus_mouse_qsp <- function() {
     # infected injected-tumour volume: gained from infection, lost to lysis and
     # immune/spontaneous kill (eq 3)
     d/dt(tumI) <- alive * (v_beta * virus * tumNi / tumTotD / 1e6 -
-      delta * tumI - (kkill_dteff * dTeff + kdeath) * tumI)
+      kdeath_infected * tumI - (kkill_dteff * dTeff + kdeath) * tumI)
     # nondifferentiated effector T cells: antigen-driven influx, IAR-gated net
     # proliferation minus differentiation (IL-7 and IL-12 modulated), elimination
     # (eq 4)

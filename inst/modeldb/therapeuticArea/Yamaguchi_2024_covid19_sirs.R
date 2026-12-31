@@ -609,7 +609,7 @@ Yamaguchi_2024_covid19_sirs <- function() {
     )
   )
 
-  paper_specific_parameters <- c("omega", "sir", "trt", "birth_rate", "k_recovery_infection", "k_aging")
+  paper_specific_parameters <- c("k_rec_snp", "sir", "trt", "birth_rate", "k_recovery_infection", "k_aging")
   units <- list(
     time = "year",
     dosing = "no dosing events (population-level transmission model)",
@@ -644,7 +644,7 @@ Yamaguchi_2024_covid19_sirs <- function() {
     label("Baseline reproduction number R0 (unitless)") # Table S3: R0 = 5.5 [22]
     k_recovery_infection <- fixed(64.7163)
     label("Recovery rate gamma = 1 / (5.64 d) (1/year)") # Table S3: average duration of infection 1/gamma = 5.64 d -> 365/5.64 /year
-    omega <- fixed(2.027778)
+    k_rec_snp <- fixed(2.027778)
     label("Immunity-loss rate omega, 6-month-immunity scenario (1/year)") # Table S3: immune duration 1/omega = 180 d (6 mo) -> 365/180 /year; override to 365/360 = 1.013889 for the 1-year scenario [24,25]
     birth_rate <- fixed(0.0125)
     label("Birth rate into the youngest band mu = 1/80 (1/year)") # Table S3: natural birth rate mu = 1/80 /year (i = 1), 80-year life expectancy
@@ -737,83 +737,83 @@ Yamaguchi_2024_covid19_sirs <- function() {
     # other four equations and the Li 2021 code carry; it is restored here.
     d/dt(spr01) <- birth_rate * 1 + 0 - phi01*spr01 - k_aging*spr01
     d/dt(ipr01) <- 0 + phi01*spr01 - k_recovery_infection*ipr01 - k_aging*ipr01
-    d/dt(rec01) <- 0 + k_recovery_infection*(ipr01 + inp01) - omega*rec01 - k_aging*rec01
-    d/dt(snp01) <- omega*rec01 + 0 - phi01*snp01 - k_aging*snp01
+    d/dt(rec01) <- 0 + k_recovery_infection*(ipr01 + inp01) - k_rec_snp*rec01 - k_aging*rec01
+    d/dt(snp01) <- k_rec_snp*rec01 + 0 - phi01*snp01 - k_aging*snp01
     d/dt(inp01) <- 0 + phi01*snp01 - k_recovery_infection*inp01 - k_aging*inp01
     d/dt(spr02) <- 0 + k_aging*spr01 - phi02*spr02 - k_aging*spr02
     d/dt(ipr02) <- k_aging*ipr01 + phi02*spr02 - k_recovery_infection*ipr02 - k_aging*ipr02
-    d/dt(rec02) <- k_aging*rec01 + k_recovery_infection*(ipr02 + inp02) - omega*rec02 - k_aging*rec02
-    d/dt(snp02) <- omega*rec02 + k_aging*snp01 - phi02*snp02 - k_aging*snp02
+    d/dt(rec02) <- k_aging*rec01 + k_recovery_infection*(ipr02 + inp02) - k_rec_snp*rec02 - k_aging*rec02
+    d/dt(snp02) <- k_rec_snp*rec02 + k_aging*snp01 - phi02*snp02 - k_aging*snp02
     d/dt(inp02) <- k_aging*inp01 + phi02*snp02 - k_recovery_infection*inp02 - k_aging*inp02
     d/dt(spr03) <- 0 + k_aging*spr02 - phi03*spr03 - k_aging*spr03
     d/dt(ipr03) <- k_aging*ipr02 + phi03*spr03 - k_recovery_infection*ipr03 - k_aging*ipr03
-    d/dt(rec03) <- k_aging*rec02 + k_recovery_infection*(ipr03 + inp03) - omega*rec03 - k_aging*rec03
-    d/dt(snp03) <- omega*rec03 + k_aging*snp02 - phi03*snp03 - k_aging*snp03
+    d/dt(rec03) <- k_aging*rec02 + k_recovery_infection*(ipr03 + inp03) - k_rec_snp*rec03 - k_aging*rec03
+    d/dt(snp03) <- k_rec_snp*rec03 + k_aging*snp02 - phi03*snp03 - k_aging*snp03
     d/dt(inp03) <- k_aging*inp02 + phi03*snp03 - k_recovery_infection*inp03 - k_aging*inp03
     d/dt(spr04) <- 0 + k_aging*spr03 - phi04*spr04 - k_aging*spr04
     d/dt(ipr04) <- k_aging*ipr03 + phi04*spr04 - k_recovery_infection*ipr04 - k_aging*ipr04
-    d/dt(rec04) <- k_aging*rec03 + k_recovery_infection*(ipr04 + inp04) - omega*rec04 - k_aging*rec04
-    d/dt(snp04) <- omega*rec04 + k_aging*snp03 - phi04*snp04 - k_aging*snp04
+    d/dt(rec04) <- k_aging*rec03 + k_recovery_infection*(ipr04 + inp04) - k_rec_snp*rec04 - k_aging*rec04
+    d/dt(snp04) <- k_rec_snp*rec04 + k_aging*snp03 - phi04*snp04 - k_aging*snp04
     d/dt(inp04) <- k_aging*inp03 + phi04*snp04 - k_recovery_infection*inp04 - k_aging*inp04
     d/dt(spr05) <- 0 + k_aging*spr04 - phi05*spr05 - k_aging*spr05
     d/dt(ipr05) <- k_aging*ipr04 + phi05*spr05 - k_recovery_infection*ipr05 - k_aging*ipr05
-    d/dt(rec05) <- k_aging*rec04 + k_recovery_infection*(ipr05 + inp05) - omega*rec05 - k_aging*rec05
-    d/dt(snp05) <- omega*rec05 + k_aging*snp04 - phi05*snp05 - k_aging*snp05
+    d/dt(rec05) <- k_aging*rec04 + k_recovery_infection*(ipr05 + inp05) - k_rec_snp*rec05 - k_aging*rec05
+    d/dt(snp05) <- k_rec_snp*rec05 + k_aging*snp04 - phi05*snp05 - k_aging*snp05
     d/dt(inp05) <- k_aging*inp04 + phi05*snp05 - k_recovery_infection*inp05 - k_aging*inp05
     d/dt(spr06) <- 0 + k_aging*spr05 - phi06*spr06 - k_aging*spr06
     d/dt(ipr06) <- k_aging*ipr05 + phi06*spr06 - k_recovery_infection*ipr06 - k_aging*ipr06
-    d/dt(rec06) <- k_aging*rec05 + k_recovery_infection*(ipr06 + inp06) - omega*rec06 - k_aging*rec06
-    d/dt(snp06) <- omega*rec06 + k_aging*snp05 - phi06*snp06 - k_aging*snp06
+    d/dt(rec06) <- k_aging*rec05 + k_recovery_infection*(ipr06 + inp06) - k_rec_snp*rec06 - k_aging*rec06
+    d/dt(snp06) <- k_rec_snp*rec06 + k_aging*snp05 - phi06*snp06 - k_aging*snp06
     d/dt(inp06) <- k_aging*inp05 + phi06*snp06 - k_recovery_infection*inp06 - k_aging*inp06
     d/dt(spr07) <- 0 + k_aging*spr06 - phi07*spr07 - k_aging*spr07
     d/dt(ipr07) <- k_aging*ipr06 + phi07*spr07 - k_recovery_infection*ipr07 - k_aging*ipr07
-    d/dt(rec07) <- k_aging*rec06 + k_recovery_infection*(ipr07 + inp07) - omega*rec07 - k_aging*rec07
-    d/dt(snp07) <- omega*rec07 + k_aging*snp06 - phi07*snp07 - k_aging*snp07
+    d/dt(rec07) <- k_aging*rec06 + k_recovery_infection*(ipr07 + inp07) - k_rec_snp*rec07 - k_aging*rec07
+    d/dt(snp07) <- k_rec_snp*rec07 + k_aging*snp06 - phi07*snp07 - k_aging*snp07
     d/dt(inp07) <- k_aging*inp06 + phi07*snp07 - k_recovery_infection*inp07 - k_aging*inp07
     d/dt(spr08) <- 0 + k_aging*spr07 - phi08*spr08 - k_aging*spr08
     d/dt(ipr08) <- k_aging*ipr07 + phi08*spr08 - k_recovery_infection*ipr08 - k_aging*ipr08
-    d/dt(rec08) <- k_aging*rec07 + k_recovery_infection*(ipr08 + inp08) - omega*rec08 - k_aging*rec08
-    d/dt(snp08) <- omega*rec08 + k_aging*snp07 - phi08*snp08 - k_aging*snp08
+    d/dt(rec08) <- k_aging*rec07 + k_recovery_infection*(ipr08 + inp08) - k_rec_snp*rec08 - k_aging*rec08
+    d/dt(snp08) <- k_rec_snp*rec08 + k_aging*snp07 - phi08*snp08 - k_aging*snp08
     d/dt(inp08) <- k_aging*inp07 + phi08*snp08 - k_recovery_infection*inp08 - k_aging*inp08
     d/dt(spr09) <- 0 + k_aging*spr08 - phi09*spr09 - k_aging*spr09
     d/dt(ipr09) <- k_aging*ipr08 + phi09*spr09 - k_recovery_infection*ipr09 - k_aging*ipr09
-    d/dt(rec09) <- k_aging*rec08 + k_recovery_infection*(ipr09 + inp09) - omega*rec09 - k_aging*rec09
-    d/dt(snp09) <- omega*rec09 + k_aging*snp08 - phi09*snp09 - k_aging*snp09
+    d/dt(rec09) <- k_aging*rec08 + k_recovery_infection*(ipr09 + inp09) - k_rec_snp*rec09 - k_aging*rec09
+    d/dt(snp09) <- k_rec_snp*rec09 + k_aging*snp08 - phi09*snp09 - k_aging*snp09
     d/dt(inp09) <- k_aging*inp08 + phi09*snp09 - k_recovery_infection*inp09 - k_aging*inp09
     d/dt(spr10) <- 0 + k_aging*spr09 - phi10*spr10 - k_aging*spr10
     d/dt(ipr10) <- k_aging*ipr09 + phi10*spr10 - k_recovery_infection*ipr10 - k_aging*ipr10
-    d/dt(rec10) <- k_aging*rec09 + k_recovery_infection*(ipr10 + inp10) - omega*rec10 - k_aging*rec10
-    d/dt(snp10) <- omega*rec10 + k_aging*snp09 - phi10*snp10 - k_aging*snp10
+    d/dt(rec10) <- k_aging*rec09 + k_recovery_infection*(ipr10 + inp10) - k_rec_snp*rec10 - k_aging*rec10
+    d/dt(snp10) <- k_rec_snp*rec10 + k_aging*snp09 - phi10*snp10 - k_aging*snp10
     d/dt(inp10) <- k_aging*inp09 + phi10*snp10 - k_recovery_infection*inp10 - k_aging*inp10
     d/dt(spr11) <- 0 + k_aging*spr10 - phi11*spr11 - k_aging*spr11
     d/dt(ipr11) <- k_aging*ipr10 + phi11*spr11 - k_recovery_infection*ipr11 - k_aging*ipr11
-    d/dt(rec11) <- k_aging*rec10 + k_recovery_infection*(ipr11 + inp11) - omega*rec11 - k_aging*rec11
-    d/dt(snp11) <- omega*rec11 + k_aging*snp10 - phi11*snp11 - k_aging*snp11
+    d/dt(rec11) <- k_aging*rec10 + k_recovery_infection*(ipr11 + inp11) - k_rec_snp*rec11 - k_aging*rec11
+    d/dt(snp11) <- k_rec_snp*rec11 + k_aging*snp10 - phi11*snp11 - k_aging*snp11
     d/dt(inp11) <- k_aging*inp10 + phi11*snp11 - k_recovery_infection*inp11 - k_aging*inp11
     d/dt(spr12) <- 0 + k_aging*spr11 - phi12*spr12 - k_aging*spr12
     d/dt(ipr12) <- k_aging*ipr11 + phi12*spr12 - k_recovery_infection*ipr12 - k_aging*ipr12
-    d/dt(rec12) <- k_aging*rec11 + k_recovery_infection*(ipr12 + inp12) - omega*rec12 - k_aging*rec12
-    d/dt(snp12) <- omega*rec12 + k_aging*snp11 - phi12*snp12 - k_aging*snp12
+    d/dt(rec12) <- k_aging*rec11 + k_recovery_infection*(ipr12 + inp12) - k_rec_snp*rec12 - k_aging*rec12
+    d/dt(snp12) <- k_rec_snp*rec12 + k_aging*snp11 - phi12*snp12 - k_aging*snp12
     d/dt(inp12) <- k_aging*inp11 + phi12*snp12 - k_recovery_infection*inp12 - k_aging*inp12
     d/dt(spr13) <- 0 + k_aging*spr12 - phi13*spr13 - k_aging*spr13
     d/dt(ipr13) <- k_aging*ipr12 + phi13*spr13 - k_recovery_infection*ipr13 - k_aging*ipr13
-    d/dt(rec13) <- k_aging*rec12 + k_recovery_infection*(ipr13 + inp13) - omega*rec13 - k_aging*rec13
-    d/dt(snp13) <- omega*rec13 + k_aging*snp12 - phi13*snp13 - k_aging*snp13
+    d/dt(rec13) <- k_aging*rec12 + k_recovery_infection*(ipr13 + inp13) - k_rec_snp*rec13 - k_aging*rec13
+    d/dt(snp13) <- k_rec_snp*rec13 + k_aging*snp12 - phi13*snp13 - k_aging*snp13
     d/dt(inp13) <- k_aging*inp12 + phi13*snp13 - k_recovery_infection*inp13 - k_aging*inp13
     d/dt(spr14) <- 0 + k_aging*spr13 - phi14*spr14 - k_aging*spr14
     d/dt(ipr14) <- k_aging*ipr13 + phi14*spr14 - k_recovery_infection*ipr14 - k_aging*ipr14
-    d/dt(rec14) <- k_aging*rec13 + k_recovery_infection*(ipr14 + inp14) - omega*rec14 - k_aging*rec14
-    d/dt(snp14) <- omega*rec14 + k_aging*snp13 - phi14*snp14 - k_aging*snp14
+    d/dt(rec14) <- k_aging*rec13 + k_recovery_infection*(ipr14 + inp14) - k_rec_snp*rec14 - k_aging*rec14
+    d/dt(snp14) <- k_rec_snp*rec14 + k_aging*snp13 - phi14*snp14 - k_aging*snp14
     d/dt(inp14) <- k_aging*inp13 + phi14*snp14 - k_recovery_infection*inp14 - k_aging*inp14
     d/dt(spr15) <- 0 + k_aging*spr14 - phi15*spr15 - k_aging*spr15
     d/dt(ipr15) <- k_aging*ipr14 + phi15*spr15 - k_recovery_infection*ipr15 - k_aging*ipr15
-    d/dt(rec15) <- k_aging*rec14 + k_recovery_infection*(ipr15 + inp15) - omega*rec15 - k_aging*rec15
-    d/dt(snp15) <- omega*rec15 + k_aging*snp14 - phi15*snp15 - k_aging*snp15
+    d/dt(rec15) <- k_aging*rec14 + k_recovery_infection*(ipr15 + inp15) - k_rec_snp*rec15 - k_aging*rec15
+    d/dt(snp15) <- k_rec_snp*rec15 + k_aging*snp14 - phi15*snp15 - k_aging*snp15
     d/dt(inp15) <- k_aging*inp14 + phi15*snp15 - k_recovery_infection*inp15 - k_aging*inp15
     d/dt(spr16) <- 0 + k_aging*spr15 - phi16*spr16 - k_aging*spr16
     d/dt(ipr16) <- k_aging*ipr15 + phi16*spr16 - k_recovery_infection*ipr16 - k_aging*ipr16
-    d/dt(rec16) <- k_aging*rec15 + k_recovery_infection*(ipr16 + inp16) - omega*rec16 - k_aging*rec16
-    d/dt(snp16) <- omega*rec16 + k_aging*snp15 - phi16*snp16 - k_aging*snp16
+    d/dt(rec16) <- k_aging*rec15 + k_recovery_infection*(ipr16 + inp16) - k_rec_snp*rec16 - k_aging*rec16
+    d/dt(snp16) <- k_rec_snp*rec16 + k_aging*snp15 - phi16*snp16 - k_aging*snp16
     d/dt(inp16) <- k_aging*inp15 + phi16*snp16 - k_recovery_infection*inp16 - k_aging*inp16
 
     # Initial conditions: 98.9% susceptible-primary, 1% infected-primary,
