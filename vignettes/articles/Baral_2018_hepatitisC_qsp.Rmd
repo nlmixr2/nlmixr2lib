@@ -1,0 +1,628 @@
+---
+title: "HCV cure after DAA treatment through reversal of CTL exhaustion (Baral 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HCV cure after DAA treatment through reversal of CTL exhaustion (Baral 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.5,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+mod1 <- rxode2::rxode(readModelDb("Baral_2018_hepatitisC_patient1_qsp"))
+mod2 <- rxode2::rxode(readModelDb("Baral_2018_hepatitisC_patient2_qsp"))
+```
+
+* Citation: `r mod1$reference`
+* Article: [Immunol Cell Biol 2018;96(9):969-980](https://doi.org/10.1111/imcb.12161)
+* Open-access full text: [PMC6220890](https://pmc.ncbi.nlm.nih.gov/articles/PMC6220890/)
+
+Some chronic hepatitis C patients treated with direct-acting antivirals (DAAs)
+reach sustained virological response (SVR) even though virus is still
+detectable at the end of treatment (EOT+/SVR). Baral et al. (2018) asked whether
+the *immunologic hypothesis* explains this: the DAA-induced fall in viremia
+reverses the exhaustion of HCV-specific cytotoxic T lymphocytes (CTLs), which
+then clear the infection after treatment stops. They added a CTL equation with
+antigen-driven activation and Hill-type exhaustion (after Conway and Perelson
+2015) to the basic model of HCV kinetics:
+
+$$
+\begin{aligned}
+\frac{dT}{dt} &= s - d_T T - \beta V T \\
+\frac{dI}{dt} &= \beta V T - \omega I - m E I \\
+\frac{dV}{dt} &= p\,(1 - \varepsilon(t))\, I - c V \\
+\frac{dE}{dt} &= \lambda + b_E \frac{I}{k_B + I} E - d_E \frac{I^n}{k_D^n + I^n} E - \mu E
+\end{aligned}
+$$
+
+with $\varepsilon(t) = \varepsilon$ for $0 \le t \le \tau_d$ and $0$ afterwards.
+The model was applied to two published patients who reached EOT+/SVR after
+ultra-short DAA courses. They were fitted separately and get one file each:
+
+| Model file | Patient | Regimen | Source of parameters |
+|---|---|---|---|
+| `Baral_2018_hepatitisC_patient1_qsp` | Meissner 2014 case | sofosbuvir + ribavirin, 27 days | Table 1; Figure 3a legend |
+| `Baral_2018_hepatitisC_patient2_qsp` | Hasin 2016 case | paritaprevir/ritonavir + ombitasvir + dasabuvir + ribavirin, 24 days | Table 1 footnote; Figure 3b legend |
+
+State names: `target` = $T$, `infected` = $I$, `virus` = $V$ (copies/mL), `ctl`
+= $E$ (the scaled CTL population). The outputs are `viral_load` (copies/mL) and
+`log10_viral_load`. The models are deterministic: there is no between-subject
+variability and no residual error.
+
+# Population
+
+Each model describes a single patient. Patient 1 (Meissner 2014) received
+sofosbuvir and ribavirin for 27 days. The last on-treatment viral load was at day
+21, and the next sample, at day 475, was undetectable. Patient 2 (Hasin 2016)
+received paritaprevir/ritonavir, ombitasvir and dasabuvir with ribavirin for 24
+days. The last on-treatment sample was at day 14, and viremia was undetectable
+from day 64 for more than 7 months after EOT. Baral 2018 digitised the viral
+loads and reports no demographics.
+
+# Source trace
+
+| Quantity | Value (patient 1 / patient 2) | Source |
+|---|---|---|
+| Equations 1-4 (ODE system) | as above | Results, "Mathematical model" |
+| $\varepsilon(t)$ switch at $\tau_d$ | constant, then 0 | Results, text after Equation 4 |
+| `s_target` ($s$) | 1e5 cells/mL/day | Table 1; Methods |
+| `d_target` ($d_T$) | 0.01 /day | Table 1; Methods |
+| `beta_inf` ($\beta$) | 1e-8 mL/(copies day) | Table 1; Methods |
+| `omega_inf` ($\omega$) | 0.01 /day ($= d_T$) | Table 1; Methods |
+| `lambda_ctl` ($\lambda$) | 1 cells/mL/day | Table 1; Methods |
+| `b_ctl` ($b_E$) | 1 /day | Table 1; Methods |
+| `mu_ctl` ($\mu$) | 2 /day | Table 1; Methods |
+| `kb_ctl` ($k_B$) | 1e3 cells/mL | Table 1; Methods |
+| `n_exh` ($n$) | 3 | Methods ("we let n = 3") |
+| `ldelta` ($\delta$) | 0.059 / 0.204 /day | Table 1; Figure 3a, 3b legends |
+| `eps` ($\varepsilon$) | 0.9991 / 0.9991 (fixed to patient 1) | Table 1; Figure 3b legend |
+| `lc_virus` ($c$) | 6.3 / 6.3 (fixed to patient 1) /day | Table 1; Figure 3b legend |
+| `lp_virus` ($p$) | 4.4 / 35.7 copies/cell/day | Table 1 and footnote; Figure 3 legends |
+| `ld_exh` ($d_E$) | 4 / 6 /day | Table 1 and footnote; Figure 3 legends |
+| `lkd_exh` ($k_D$) | 2.67e4 / 1.95e3 cells/mL | Figure 3a legend (Table 1: 2.7e4); Table 1 footnote |
+| `t_treat` ($\tau_d$) | 27 / 24 days | Methods, "Patient data" |
+| Initial state = untreated chronic steady state | $T_0$, $I_0$, $V_0$, $E_0$ | Methods, "Comparisons of model predictions with patient data" |
+| $m$ derived from $\delta = \omega + m E_0$ | 0.244 / 1.36 printed | Table 1 and footnote |
+| Cure boundary | 1 virion in 15 L | Methods, "Bistability and the estimation of ..." |
+
+The paper obtains $V_0$ from the data and derives $p$ and $m$ from it. The
+pre-treatment viral loads are not printed, so the model files carry the printed
+$p$ and solve the same steady-state relations for $V_0$:
+$V_0 = p s / (c \delta) - d_T / \beta$. The derived $m$ must then match the
+printed $m$, which is a check on the transcription:
+
+```{r derived-m}
+cure_boundary <- 1 / 15000 # copies/mL: 1 virion in 15 L (Methods)
+ev_short <- rxode2::et(c(0, 1))
+init1 <- as.data.frame(rxode2::rxSolve(mod1, ev_short))[1, ]
+init2 <- as.data.frame(rxode2::rxSolve(mod2, ev_short))[1, ]
+derived <- tibble::tibble(
+  Patient = c("1", "2"),
+  `V0 (copies/mL)` = signif(c(init1$virus, init2$virus), 3),
+  `I0 (cells/mL)` = signif(c(init1$infected, init2$infected), 3),
+  `E0 (cells/mL)` = signif(c(init1$ctl, init2$ctl), 3),
+  `m derived (mL/(cells day))` = signif(c(init1$m_ctl, init2$m_ctl), 3),
+  `m printed` = c(0.244, 1.36)
+)
+knitr::kable(derived)
+stopifnot(
+  abs(init1$m_ctl / 0.244 - 1) < 0.01,
+  abs(init2$m_ctl / 1.36 - 1) < 0.01
+)
+```
+
+# Simulation helpers
+
+```{r helpers}
+# Solve a model to `t_end` days with optional ini() overrides; the grid
+# includes the end of treatment so the efficacy switch is resolved exactly.
+simulate_vl <- function(mod, overrides = NULL, t_end = 3000, by = 0.5) {
+  if (!is.null(overrides)) {
+    mod <- rxode2::ini(mod, overrides)
+  }
+  times <- sort(unique(c(seq(0, t_end, by = by), mod$theta[["t_treat"]])))
+  sim <- as.data.frame(rxode2::rxSolve(
+    mod,
+    rxode2::et(times),
+    rtol = 1e-10,
+    atol = 1e-12,
+    maxsteps = 1e6
+  ))
+  stopifnot(!anyNA(sim$viral_load))
+  sim
+}
+
+# SVR as defined in the paper: viral load falls below the cure boundary
+# within 3000 days of the start of treatment.
+reaches_svr <- function(sim) any(sim$viral_load < cure_boundary)
+
+# CTL level at quasi-steady state for a given infected-cell level (Equation 4).
+ctl_at <- function(th, infected, kd) {
+  th[["lambda_ctl"]] /
+    (th[["mu_ctl"]] +
+      exp(th[["ld_exh"]]) * infected^th[["n_exh"]] /
+        (kd^th[["n_exh"]] + infected^th[["n_exh"]]) -
+      th[["b_ctl"]] * infected / (th[["kb_ctl"]] + infected))
+}
+
+# Untreated steady states for killing constant m (and optionally kD), holding
+# p and the other parameters fixed. With V = p I / c and T = s / (dT + beta V),
+# Equation 2 reduces to one equation in I; every sign change on a log grid is
+# refined with uniroot(). The I = 0 clearance state is not returned.
+steady_states <- function(th, m, kd = exp(th[["lkd_exh"]])) {
+  p <- exp(th[["lp_virus"]])
+  cc <- exp(th[["lc_virus"]])
+  f <- function(infected) {
+    th[["beta_inf"]] * p * th[["s_target"]] /
+      (cc * th[["d_target"]] + th[["beta_inf"]] * p * infected) -
+      th[["omega_inf"]] - m * ctl_at(th, infected, kd)
+  }
+  grid <- 10^seq(-4, 7, length.out = 4000)
+  fv <- f(grid)
+  idx <- which(diff(sign(fv)) != 0)
+  roots <- vapply(
+    idx,
+    function(i) uniroot(f, grid[c(i, i + 1)], tol = 1e-12)$root,
+    numeric(1)
+  )
+  tibble::tibble(
+    m = m,
+    infected = roots,
+    virus = p * roots / cc,
+    ctl = ctl_at(th, roots, kd)
+  )
+}
+
+# ldelta that places the model's initial state on the chronic (highest-viremia)
+# steady state for a given m and kD, so a run with altered m or kD starts from
+# the matching pre-treatment state, as in Figures 4-6.
+chronic_ldelta <- function(th, m, kd = exp(th[["lkd_exh"]])) {
+  ss <- steady_states(th, m, kd)
+  # No positive root means clearance is the only steady state (no chronic infection).
+  stopifnot(nrow(ss) > 0)
+  i_chronic <- max(ss$infected)
+  log(th[["omega_inf"]] + m * ctl_at(th, i_chronic, kd))
+}
+```
+
+# Mechanistic checks
+
+## Untreated steady state holds
+
+With treatment switched off (`t_treat = -1`) the computed initial state must
+be an equilibrium.
+
+```{r steady-hold}
+hold <- dplyr::bind_rows(
+  simulate_vl(mod1, c(t_treat = -1), t_end = 365, by = 5) |>
+    dplyr::mutate(patient = "Patient 1"),
+  simulate_vl(mod2, c(t_treat = -1), t_end = 365, by = 5) |>
+    dplyr::mutate(patient = "Patient 2")
+) |>
+  dplyr::group_by(patient) |>
+  dplyr::summarise(
+    drift_target = max(abs(target / target[1] - 1)),
+    drift_infected = max(abs(infected / infected[1] - 1)),
+    drift_virus = max(abs(virus / virus[1] - 1)),
+    drift_ctl = max(abs(ctl / ctl[1] - 1))
+  )
+knitr::kable(hold, digits = 10)
+# The same parameters feed both the closed-form steady state and the solver, so
+# the remaining drift is integration error only.
+stopifnot(all(as.matrix(hold[, -1]) < 1e-6))
+```
+
+# Replicate published figures
+
+## Figure 3: viral load in the two patients
+
+```{r fig3}
+sim1 <- simulate_vl(mod1, t_end = 700)
+sim2 <- simulate_vl(mod2, t_end = 300)
+fig3 <- dplyr::bind_rows(
+  dplyr::mutate(sim1, patient = "Patient 1 (27 days)"),
+  dplyr::mutate(sim2, patient = "Patient 2 (24 days)")
+)
+treat <- tibble::tibble(
+  patient = c("Patient 1 (27 days)", "Patient 2 (24 days)"),
+  t_end = c(27, 24)
+)
+ggplot(fig3, aes(time, log10_viral_load)) +
+  geom_rect(
+    data = treat,
+    aes(xmin = 0, xmax = t_end, ymin = -Inf, ymax = Inf),
+    inherit.aes = FALSE,
+    fill = "grey85"
+  ) +
+  geom_line() +
+  geom_hline(yintercept = log10(cure_boundary), linetype = "dotdash") +
+  facet_wrap(~patient, scales = "free_x") +
+  coord_cartesian(ylim = c(-6, 7)) +
+  labs(
+    x = "Time from start of treatment (days)",
+    y = "log10 viral load (copies/mL)",
+    caption = "Replicates Figure 3a and 3b of Baral 2018 (treatment shaded; dot-dash = cure boundary)."
+  ) +
+  theme_bw()
+```
+
+The paper reports that the predictions reproduce the observed EOT+/SVR.
+Patient 1 had detectable viremia on treatment and was undetectable at day 475;
+patient 2 was undetectable at day 64:
+
+```{r fig3-check}
+on_trt1 <- sim1$viral_load[sim1$time == 21]
+on_trt2 <- sim2$viral_load[sim2$time == 14]
+fig3_tab <- tibble::tibble(
+  Patient = c("1", "2"),
+  `log10 VL, last on-treatment sample` = round(log10(c(on_trt1, on_trt2)), 2),
+  `log10 VL at first undetectable sample` = round(log10(c(
+    sim1$viral_load[sim1$time == 475],
+    sim2$viral_load[sim2$time == 64]
+  )), 2),
+  `Day VL falls below cure boundary` = c(
+    sim1$time[which(sim1$viral_load < cure_boundary)[1]],
+    sim2$time[which(sim2$viral_load < cure_boundary)[1]]
+  )
+)
+knitr::kable(fig3_tab)
+stopifnot(
+  # detectable on treatment (well above 15 copies/mL)
+  on_trt1 > 15,
+  on_trt2 > 15,
+  # below a typical 15 IU/mL detection limit at the first undetectable sample
+  sim1$viral_load[sim1$time == 475] < 15,
+  sim2$viral_load[sim2$time == 64] < 15,
+  reaches_svr(sim1),
+  reaches_svr(sim2)
+)
+```
+
+Patient 1 falls below the cure boundary at about day 600, after the day-475
+sample. This matches the Figure 3a legend, which says the minimal exhaustion
+parameters predict long-lasting viremia after EOT. The day-475 prediction of
+about 0.1 copies/mL is far below the detection limit.
+
+The exhaustion parameters $d_E$ and $k_D$ are the *minimal* values for which
+the administered course, and no shorter course, gives SVR. A course one day
+shorter must therefore fail. For patient 2 this is also Figure 4c, where 24 days
+cures and 23 days does not:
+
+```{r minimal-duration}
+minimal <- tibble::tibble(
+  Patient = c("1", "1", "2", "2"),
+  `Treatment (days)` = c(27, 26, 24, 23),
+  SVR = c(
+    reaches_svr(sim1),
+    reaches_svr(simulate_vl(mod1, c(t_treat = 26), by = 1)),
+    reaches_svr(sim2),
+    reaches_svr(simulate_vl(mod2, c(t_treat = 23), by = 1))
+  )
+)
+knitr::kable(minimal)
+stopifnot(identical(minimal$SVR, c(TRUE, FALSE, TRUE, FALSE)))
+```
+
+The paper also reports a CTL killing rate $mE$ of 0.04-0.16 /day for patient 1
+and 0.2-0.8 /day for patient 2:
+
+```{r me-range}
+me_range <- tibble::tibble(
+  Patient = c("1", "2"),
+  `min mE (1/day)` = signif(c(min(sim1$m_ctl * sim1$ctl), min(sim2$m_ctl * sim2$ctl)), 2),
+  `max mE (1/day)` = signif(c(max(sim1$m_ctl * sim1$ctl), max(sim2$m_ctl * sim2$ctl)), 2),
+  `Paper` = c("0.04-0.16", "0.2-0.8")
+)
+knitr::kable(me_range)
+```
+
+The lower bounds match ($mE = \delta - \omega$ before treatment). Patient 2's
+upper bound matches. Patient 1's simulated maximum, about 0.21 /day, is reached
+during the final clearance phase (around day 400-600). The paper's 0.16 /day
+probably covers a shorter window that it does not state.
+
+## Figure 2: with and without the immunologic hypothesis
+
+Without the immunologic hypothesis the CTL population is held at its
+pre-treatment level $E_0$. Setting $b_E = 0$, moving $k_D$ out of reach and
+choosing $\lambda = \mu E_0$ does exactly that: $E$ stays at $E_0$, and $m$ and
+the initial state are unchanged. The Figure 2 caption ties the figure to the
+Figure 3b parameters (patient 2).
+
+```{r fig2}
+th2 <- mod2$theta
+no_immune <- c(
+  b_ctl = 0,
+  lkd_exh = log(1e20),
+  lambda_ctl = th2[["mu_ctl"]] * init2$ctl
+)
+fig2 <- dplyr::bind_rows(
+  dplyr::mutate(sim2, scenario = "With immunologic hypothesis"),
+  simulate_vl(mod2, no_immune, t_end = 300) |>
+    dplyr::mutate(scenario = "Without (E fixed at E0)")
+) |>
+  dplyr::select(time, scenario, viral_load, infected, ctl) |>
+  tidyr::pivot_longer(c(viral_load, infected, ctl)) |>
+  dplyr::mutate(
+    name = factor(
+      name,
+      c("viral_load", "infected", "ctl"),
+      c("Viral load (copies/mL)", "Infected cells (cells/mL)", "Effector cells (cells/mL)")
+    )
+  )
+ggplot(fig2, aes(time, value, linetype = scenario)) +
+  annotate("rect", xmin = 0, xmax = 24, ymin = -Inf, ymax = Inf, fill = "grey85") +
+  geom_line() +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 300)) +
+  facet_wrap(~name, scales = "free_y", ncol = 3) +
+  labs(
+    x = "Time from start of treatment (days)",
+    y = NULL,
+    linetype = NULL,
+    caption = "Replicates Figure 2a-c of Baral 2018 (patient 2 parameters)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+no_immune_sim <- simulate_vl(mod2, no_immune, t_end = 3000, by = 5)
+stopifnot(
+  # E really is held constant
+  max(abs(no_immune_sim$ctl / init2$ctl - 1)) < 1e-6,
+  # the basic model rebounds to the pre-treatment viral load (treatment failure)
+  !reaches_svr(no_immune_sim),
+  abs(tail(no_immune_sim$viral_load, 1) / init2$virus - 1) < 0.01
+)
+```
+
+## Figure 4: dependence of EOT+/SVR on m, kD and treatment duration
+
+All runs use the patient 2 parameters. When $m$ or $k_D$ changes, the
+pre-treatment state is moved to the matching chronic steady state (via
+`ldelta`; $p$ stays fixed).
+
+```{r fig4}
+fig4_cases <- list(
+  list(panel = "a: m = 1.5", ov = c(ldelta = chronic_ldelta(th2, 1.5)), svr = TRUE),
+  list(panel = "a: m = 1", ov = c(ldelta = chronic_ldelta(th2, 1)), svr = FALSE),
+  list(
+    panel = "b: kD = 2e3",
+    ov = c(ldelta = chronic_ldelta(th2, 1.36, 2e3), lkd_exh = log(2e3)),
+    svr = TRUE
+  ),
+  list(
+    panel = "b: kD = 1e3",
+    ov = c(ldelta = chronic_ldelta(th2, 1.36, 1e3), lkd_exh = log(1e3)),
+    svr = FALSE
+  ),
+  list(panel = "c: tau = 24 d", ov = c(t_treat = 24), svr = TRUE),
+  list(panel = "c: tau = 23 d", ov = c(t_treat = 23), svr = FALSE)
+)
+fig4_sims <- lapply(fig4_cases, function(cs) {
+  simulate_vl(mod2, cs$ov, by = 1) |>
+    dplyr::mutate(
+      panel = substr(cs$panel, 1, 1),
+      case = cs$panel,
+      expected_svr = cs$svr
+    )
+})
+fig4_tab <- tibble::tibble(
+  Case = vapply(fig4_cases, `[[`, character(1), "panel"),
+  `Paper outcome` = ifelse(vapply(fig4_cases, `[[`, logical(1), "svr"), "SVR", "failure"),
+  `Simulated outcome` = ifelse(vapply(fig4_sims, reaches_svr, logical(1)), "SVR", "failure")
+)
+knitr::kable(fig4_tab)
+stopifnot(identical(fig4_tab$`Paper outcome`, fig4_tab$`Simulated outcome`))
+
+dplyr::bind_rows(fig4_sims) |>
+  dplyr::filter(time <= 200) |>
+  ggplot(aes(time, log10_viral_load, linetype = expected_svr)) +
+  geom_line() +
+  facet_wrap(~panel, labeller = label_both) +
+  scale_linetype_manual(
+    values = c(`TRUE` = "solid", `FALSE` = "dashed"),
+    labels = c(`TRUE` = "SVR", `FALSE` = "failure")
+  ) +
+  coord_cartesian(ylim = c(-6, 7)) +
+  labs(
+    x = "Time from start of treatment (days)",
+    y = "log10 viral load (copies/mL)",
+    linetype = NULL,
+    caption = "Replicates Figure 4a-c of Baral 2018."
+  ) +
+  theme_bw()
+```
+
+## Figure 5a-b: bistability
+
+The steady states as functions of $m$ follow from the untreated equations. The
+thresholds the paper reports (monostable chronic infection below
+$m \approx 0.07$, bistable up to $m \approx 0.27$, unstable state of
+$2.15 \times 10^4$ copies/mL at $m = 0.2$) are reproduced with the Table 1
+(patient 1) parameters.
+
+```{r fig5ab}
+th1 <- mod1$theta
+m_grid <- 10^seq(log10(0.02), log10(1), length.out = 120)
+bif <- dplyr::bind_rows(lapply(m_grid, function(m) steady_states(th1, m)))
+bif <- bif |>
+  dplyr::group_by(m) |>
+  dplyr::mutate(
+    n_states = dplyr::n(),
+    # Chronic (largest) state is stable; with three positive roots the middle is
+    # unstable and the lowest is the stable low-viremia state; with two, the
+    # lower one is the unstable boundary (Supplementary figure 4).
+    stability = dplyr::case_when(
+      virus == max(virus) ~ "stable",
+      n_states == 3 & virus == min(virus) ~ "stable",
+      TRUE ~ "unstable"
+    )
+  ) |>
+  dplyr::ungroup()
+ggplot(bif, aes(m, virus, colour = stability)) +
+  geom_point(size = 0.8) +
+  geom_hline(yintercept = cure_boundary, linetype = "dotdash") +
+  scale_x_log10() +
+  scale_y_log10() +
+  scale_colour_manual(values = c(stable = "black", unstable = "grey60")) +
+  labs(
+    x = "m (mL/(cells day))",
+    y = "Steady-state viral load (copies/mL)",
+    colour = NULL,
+    caption = "Replicates Figure 5a of Baral 2018 (clearance state V = 0 not drawn)."
+  ) +
+  theme_bw()
+
+n_roots <- vapply(
+  c(0.06, 0.1, 0.2, 0.3),
+  function(m) nrow(steady_states(th1, m)),
+  integer(1)
+)
+unstable_02 <- min(steady_states(th1, 0.2)$virus)
+unstable_02
+stopifnot(
+  # positive (infected) steady states: chronic only below ~0.07; chronic,
+  # unstable and low-viremia states for ~0.07-0.12; chronic and unstable up to
+  # ~0.27; none above it (clearance is the only state)
+  identical(n_roots, c(1L, 3L, 2L, 0L)),
+  # unstable boundary printed as 2.15e4 copies/mL at m = 0.2 (Results)
+  abs(unstable_02 / 2.15e4 - 1) < 0.05
+)
+```
+
+## Figure 5c-d: monostable versus bistable treatment
+
+At $m = 0.055$ (monostable) the virus must be driven below the cure boundary
+during treatment. The paper shows failure at $\tau_d = 500$ days and cure at
+552 days. At $m = 0.2$ (bistable), 48 days fails and 58 days gives EOT+/SVR.
+
+```{r fig5cd}
+fig5_cases <- tibble::tibble(
+  m = c(0.055, 0.055, 0.2, 0.2),
+  tau = c(500, 552, 48, 58),
+  paper = c("failure", "cure", "failure", "SVR")
+)
+fig5_sims <- lapply(seq_len(nrow(fig5_cases)), function(i) {
+  simulate_vl(
+    mod1,
+    c(ldelta = chronic_ldelta(th1, fig5_cases$m[i]), t_treat = fig5_cases$tau[i]),
+    t_end = 1000,
+    by = 1
+  ) |>
+    dplyr::mutate(case = paste0("m = ", fig5_cases$m[i], ", tau = ", fig5_cases$tau[i], " d"))
+})
+fig5_cases$simulated <- ifelse(vapply(fig5_sims, reaches_svr, logical(1)), "below cure boundary", "rebound")
+knitr::kable(fig5_cases)
+stopifnot(identical(
+  fig5_cases$simulated,
+  c("rebound", "below cure boundary", "rebound", "below cure boundary")
+))
+
+dplyr::bind_rows(fig5_sims) |>
+  ggplot(aes(time, log10_viral_load)) +
+  geom_line() +
+  geom_hline(yintercept = log10(cure_boundary), linetype = "dotdash") +
+  facet_wrap(~case, scales = "free_x") +
+  coord_cartesian(ylim = c(-8, 7)) +
+  labs(
+    x = "Time from start of treatment (days)",
+    y = "log10 viral load (copies/mL)",
+    caption = "Replicates Figure 5c-d of Baral 2018 (dot-dash = cure boundary)."
+  ) +
+  theme_bw()
+```
+
+In the monostable case the deterministic trajectory still rebounds once
+treatment stops, even after it has passed below the cure boundary, because $V$
+never reaches exactly zero. As in the paper, crossing the boundary (one virion
+in the 15 L extracellular volume) is read as extinction.
+
+## Figure 6: minimum treatment duration
+
+Figure 6 contours the minimum treatment duration over $m$ and $k_D$. A
+bisection on $\tau_d$ at three values of $m$ (patient 1 parameters, $k_D$ at
+the patient value) reproduces the trend: lower $m$ needs a longer course.
+
+```{r fig6}
+min_duration <- function(mod, overrides, lo = 1, hi = 400, tol = 0.5) {
+  while (hi - lo > tol) {
+    mid <- (lo + hi) / 2
+    if (reaches_svr(simulate_vl(mod, c(overrides, t_treat = mid), by = 2))) {
+      hi <- mid
+    } else {
+      lo <- mid
+    }
+  }
+  hi
+}
+fig6 <- tibble::tibble(m = c(0.15, 0.2, 0.245))
+fig6$`Minimum duration (days)` <- vapply(
+  fig6$m,
+  function(m) min_duration(mod1, c(ldelta = chronic_ldelta(th1, m))),
+  numeric(1)
+)
+knitr::kable(fig6, digits = 1)
+stopifnot(
+  all(diff(fig6$`Minimum duration (days)`) < 0),
+  # at the patient 1 value of m the minimum is the administered 27 days
+  abs(fig6$`Minimum duration (days)`[3] - 27) <= 1,
+  # Figure 5d: at m = 0.2, 48 days fails and 58 days cures
+  fig6$`Minimum duration (days)`[2] > 48,
+  fig6$`Minimum duration (days)`[2] <= 58
+)
+```
+
+# Assumptions and deviations
+
+* **Two files, one per patient.** The patients were fitted separately, each
+  with its own $\delta$, $p$, $d_E$, $k_D$ and treatment duration, so each gets
+  its own file. The two files share the structural model and the fixed Table 1
+  constants.
+* **$p$ is carried and $V_0$ is derived.** Baral 2018 estimates $V_0$ from the
+  data and derives $p$ and $m$. The pre-treatment viral loads are not printed,
+  so the model files carry the printed $p$ and solve the same steady-state
+  relations for $V_0$. The derived $m$ (0.245 and 1.359) agrees with the printed
+  0.244 and 1.36. Because $p$ is printed to two or three significant figures,
+  the derived $V_0$ of patient 1 ($1.8 \times 10^5$ copies/mL) is only
+  approximate. The dynamics depend on the printed parameters, not on $V_0$.
+* **$k_D$ for patient 1 is $2.67 \times 10^4$ cells/mL**, from the Figure 3a
+  legend. Table 1 rounds it to $2.7 \times 10^4$. Because $k_D$ was chosen as the
+  smallest value giving SVR, the unrounded legend value is used.
+* **$\delta$ for patient 2 is 0.204 /day** (Figure 3b legend). The Table 1
+  footnote rounds it to 0.2.
+* **The efficacy switch is a parameter.** Treatment enters as $\varepsilon$ for
+  $0 \le t \le$ `t_treat` and 0 afterwards, with no dosing records. Override
+  `t_treat` with `ini()` to change the course length (as in Figures 4c, 5c, 5d
+  and 6). Use `t_treat = -1` for an untreated run.
+* **Viral load units.** Table 1 gives $p$ and $\beta$ per virion. The figures
+  plot copies/mL, so the files use copies/mL with one copy per virion.
+* **Detection limit.** Baral 2018 marks the assay limit in Figure 3 but does not
+  give its value. The checks above use 15 copies/mL, the order of the HCV RNA
+  assays used for these patients.
+* **Supplementary variants not packaged.** Supplementary text 1 replaces
+  Equations 1-2 with logistic target and infected-cell proliferation, and
+  supplementary text 2 replaces Equation 4 with cumulative antigenic
+  stimulation. Both were robustness checks that "did not alter our results"
+  (Results). They are not packaged. The sensitivity analysis (supplementary
+  figure 3) and the stability analysis (supplementary text 3) are analyses of
+  the main model, not separate models.
+* **No variability.** The paper fits single patients by least squares (MATLAB
+  NLINFIT) and reports no between-subject variability or residual error model,
+  so none is encoded.
+* **Literature check.** No erratum or correction for Baral 2018 was found in
+  Europe PMC as of 2026-12-31.
