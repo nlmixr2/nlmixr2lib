@@ -71,7 +71,7 @@ from the Methods and Results text.
 | N = 10 transit compartments | `transit1`-`transit10` in `model()`, `ktr = 11 / mtt` | Table 2 'No. of transit compartments' 10, fixed; Results: estimate not stable, so fixed |
 | `lfdepot` | fixed(log(1)) | Table 2 'Bioavailability for dispersible tablet' 100%, fixed (reference) |
 | `e_form_levofloxacin_nondispersible_fdepot` | -0.215 | Table 2 'Effect of crushed non-dispersible tablet on bioavailability' -21.5% |
-| `ltm50_cl` | log(12.7) months | Table 2 maturation 'Postmenstrual age at which 50% of maturation is reached' |
+| `ltmat50` | log(12.7) months | Table 2 maturation 'Postmenstrual age at which 50% of maturation is reached' |
 | `lhill_cl` | log(3.95) | Table 2 maturation 'Shape factor of the curve' |
 | `e_wt_cl_q`, `e_wt_vc_vp` | fixed 0.75, fixed 1 | Methods: allometric scaling of all clearances and volumes (exponents not printed; see Assumptions) |
 | `etalcl` | 0.093^2 | Table 2 BSV CL 9.30% |

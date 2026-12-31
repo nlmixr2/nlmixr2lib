@@ -1,0 +1,31 @@
+names:
+- sd_ratio_cl_m5
+- sd_ratio_kgrow
+type: paper-named-param
+role: Multiplier applied to a shared eta so that a second parameter carries a *different*
+  IIV magnitude while remaining perfectly correlated with the first. Used when a source
+  paper cannot estimate a second variance reliably (zero gradients, a near-singular
+  OMEGA block, or a correlation that estimates to 1) and therefore reduces the model
+  to one random effect plus a scale factor. The family shape is `sd_ratio_<param>`,
+  where `<param>` is the canonical name of the parameter whose IIV is being *rescaled*;
+  the eta that appears in the expression belongs to the other, reference parameter.
+  Carried on the LINEAR scale, and encoded as `<param> <- exp(l<param> + sd_ratio_<param>
+  * eta<reference>)`. Because the ratio is of standard deviations, the implied variance
+  is `sd_ratio^2` times the reference variance -- the identity papers usually print
+  as a footnote.
+example_models:
+- Courlet_2023_cabamiquine.R
+- Keunecke_2020_regorafenib_phase3.R
+notes: 'Heading added 2026-09-02 alongside the Keunecke 2020 regorafenib extraction,
+  registering a shape that `Courlet_2023_cabamiquine.R` had already shipped unregistered
+  -- per the register''s "extend, never duplicate" rule, rather than founding a second
+  name for the same construct. Distinct from a correlated omega block (`etaA + etaB
+  ~ c(...)`), which estimates the covariance: `sd_ratio_<param>` is the *reduced*
+  form used when that block is not identifiable, and it forces the correlation to
+  exactly 1, so the second parameter''s eta is deterministic given the first. Prefer
+  the full omega block whenever the paper reports one; reach for this name only when
+  the paper itself reports the reduction. Do not use `f_` (reserved for fractions
+  and bioavailability) or a `k`-prefix (reserved for rate constants with 1/time units)
+  -- the quantity is a unitless ratio.'
+gloss: canonical ratio of two random-effect standard deviations sharing one eta
+section: Paper-named mechanistic parameters

@@ -1,0 +1,27 @@
+names:
+- TUM_KRAS_MUT
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator of tumour-cell KRAS (Kirsten rat sarcoma viral oncogene
+  homolog) mutational status as assessed in the source paper. 1 = KRAS-mutant tumour;
+  0 = KRAS wild-type tumour. Time-fixed per subject (a somatic tumour-genotype call
+  made at diagnosis). KRAS mutations impair the GTPase activity of RAS, locking it
+  in a constitutively active form and conferring resistance to upstream EGFR tyrosine-kinase
+  inhibition.
+reference_category: 0 (KRAS wild-type, the majority class in EGFR-mutant NSCLC; KRAS
+  co-mutation prevalence is roughly 2.5%).
+source_aliases:
+- alias: isKRASmutated
+  note: '`isKRASmutated` -- L''Hostis 2023 deposited `EgfrPathway.ant` / `TumorGrowth.ant`
+    clonal-driver flag.'
+  from: bullet
+example_models: LHostis_2023_gefitinib_qsp.R
+notes: Member of the `TUM_<GENE>_MUT` somatic-tumour-genotype family (`TUM_EGFR_MUT`,
+  `TUM_BRAF_MUT`, `TUM_NRAS_MUT`, `TUM_ALK_MUT`), NOT of the `SNP_<GENE>_RS<rsid>`
+  germline family. In the ISELA mechanistic model KRAS is a clonal driver present
+  in all clones; its effect is mechanistic (near-constitutive RAS) rather than an
+  empirical covariate coefficient.
+gloss: canonical for tumour KRAS mutation indicator
+section: Oncology

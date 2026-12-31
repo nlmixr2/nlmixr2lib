@@ -1,0 +1,21 @@
+names:
+- DIS_SIRS
+type: binary
+scope: specific
+units: (binary)
+description: Systemic inflammatory response syndrome (SIRS) indicator
+reference_category: 0 (no SIRS)
+source_aliases:
+- alias: SIRS
+  note: '`SIRS` -- source spelling in `Pettersen_2009_pantoprazole.R`; no value transformation.'
+  from: bullet
+example_models: Pettersen_2009_pantoprazole.R
+notes: 'Pettersen 2009 follows the consensus paediatric SIRS criteria of the ACCP
+  / SCCM (Bone 1992; reference 39 in the paper): >= 2 of (1) temperature > 38 C or
+  < 36 C, (2) heart rate above the age-specific threshold, (3) respiratory rate or
+  PaCO2 above age-specific threshold, (4) WBC > 12000 or < 4000 cells/mm3 or >= 10%
+  bands. 7 of 20 patients met SIRS criteria at study entry. Treated as time-fixed
+  at the start of the PK observation window; future use of this covariate over a time-varying
+  ICU course should set DIS_SIRS on each day SIRS criteria are met.'
+gloss: canonical for systemic inflammatory response syndrome indicator
+section: Pregnancy / hormonal status

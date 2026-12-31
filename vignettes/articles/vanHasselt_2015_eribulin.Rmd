@@ -42,13 +42,13 @@ Equations from van Hasselt 2015 Methods Eq. 1 (K-PD depot decay), Eq. 2 (PSA tur
 | `lkel` | `fixed(log(6000))` | Table 2: hKP = 6000 /day, fixed (Results: "We selected a large value of 6,000 to allow for a nearly instantaneous dosing event.") |
 | `lkd0` | `log(0.241)` | Table 2: hKD0 = 0.241 (RSE 32.6%) |
 | `lkres` | `log(0.0113)` | Table 2: hk = 0.0113 /day (RSE 44.3%) |
-| `lkg` | `log(0.00879)` | Table 2: hKG = 0.00879 /day (RSE 12.6%) |
+| `lkgrow` | `log(0.00879)` | Table 2: hKG = 0.00879 /day (RSE 12.6%) |
 | `lpsa0` | `log(23.2)` | Table 2: hPSA0 = 23.2 ng/mL (RSE 16.5%) |
 | `e_prior_taxane_psa0` | `3.23` | Table 2: hPSA0-PTAX = 3.23 (RSE 27.6%) |
 | `e_prior_taxane_days_kd0` | `-4.00` | Table 2: hKD0-NTRT = -4.00 (RSE 52.5%) |
 | `var(etalkd0)` | `0.96338` = log(1 + 1.273^2) | Table 2: xKD0 = 127.3 CV% (RSE 14%, shrinkage 26%) |
 | `var(etalkres)` | `0.57644` = log(1 + 0.883^2) | Table 2: xk = 88.3 CV% (RSE 37.5%, shrinkage 40%) |
-| `var(etalkg)` | `0.25338` = log(1 + 0.537^2) | Table 2: xKG = 53.7 CV% (RSE 13.5%, shrinkage 18%) |
+| `var(etalkgrow)` | `0.25338` = log(1 + 0.537^2) | Table 2: xKG = 53.7 CV% (RSE 13.5%, shrinkage 18%) |
 | `var(etalpsa0)` | `0.99341` = log(1 + 1.304^2) | Table 2: xPSA0 = 130.4 CV% (RSE 8.8%, shrinkage 1.0%) |
 | Correlation `xk *xKD0`  | `0.802`  | Table 2 footnote a |
 | Correlation `xKG*xKD0`  | `-0.293` | Table 2 footnote b |
@@ -349,7 +349,7 @@ ggplot(resist_df, aes(time, resistance)) +
 | Term                                  | Units                              | Reduces to    |
 |---------------------------------------|------------------------------------|---------------|
 | `kel * depot_kpd`                     | `(1/day) * (ng*h/mL)`              | `(ng*h/mL)/day` |
-| `kg * PSA`                            | `(1/day) * (ng/mL)`                | `(ng/mL)/day` |
+| `kgrow * PSA`                            | `(1/day) * (ng/mL)`                | `(ng/mL)/day` |
 | `kd0 * exp(-k_res*t) * depot_kpd * PSA` | `(L/(ng*h*day)) * 1 * (ng*h/mL) * (ng/mL)` | `(ng/mL)/day` |
 
 The depot_kpd ODE reduces to `(ng*h/mL)/day`, consistent with `depot_kpd` having units `ng*h/mL` (the AUC area of one dose). The PSA ODE reduces to `(ng/mL)/day`, consistent with `PSA` having units `ng/mL`. The paper's published unit string for KD0 ("ng*h/L /day /day") is dimensionally equivalent to `L/(ng*h*day)` once the product `KD0 * D` is constrained to `1/day` (the inhibition-rate dimension that the PSA growth term `KG` has) -- 1 ug/L equals 1 ng/mL, so `(ng*h/mL)^-1 = (ug*h/L)^-1 = L/(ug*h)`. The numerical value `0.241` is unchanged.

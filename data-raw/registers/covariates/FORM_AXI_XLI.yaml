@@ -1,0 +1,44 @@
+names:
+- FORM_AXI_XLI
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject received axitinib as crystal polymorph Form XLI (the marketed
+  commercial polymorph used in the approved tablet); 0 = subject received axitinib
+  as crystal polymorph Form IV (the earlier Phase I polymorph and the typical-value
+  bioavailability reference). Per-dose-occasion categorical indicator: a single subject
+  may carry both indicator values across the within-subject crossover formulation
+  arms in studies 7 and 9.'
+reference_category: 0 (Form IV; the typical-value F reference in Garrett 2014 Table
+  3, F = 0.465 in the fed state).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- used in `Garrett_2014_axitinib.R` (Garrett 2014 Methods ''Statistical
+    analysis'' and Results ''Full model and final model'' describe the formulation
+    as a categorical {Form IV, Form XLI} with Form XLI = 1 as the test polymorph and
+    Form IV = 0 as the typical-value reference).'
+  from: bullet
+- alias: Form
+  note: '`Form` -- used in `Rini_2013_axitinib.R` (Rini 2013 Table 1 records the polymorph
+    per treatment arm and Table 2 carries the row "Form XLI on F"; same orientation
+    as the canonical).'
+  from: bullet
+example_models:
+- Garrett_2014_axitinib.R
+- Rini_2013_axitinib.R
+notes: Specific scope because the Form XLI vs Form IV crystal polymorph contrast is
+  tied to the axitinib drug-product-development comparison in Garrett 2014. Crystal
+  polymorph difference (same dosage form, same drug substance, different crystal lattice
+  with different solubility / dissolution behaviour) rather than a dosage-form difference
+  (tablet vs capsule vs solution) -- distinct from `FORM_TABLET`, `FORM_CAPSULE`,
+  `FORM_SOLUTION`, and the rest of the dosage-form `FORM_*` family. Mirrors the existing
+  `FORM_SAR_DP2` (sarilumab drug-product 2), `FORM_ISA_P2F2` (isatuximab P2F2 drug
+  material), `FORM_LINAG_TAB1` (linagliptin tablet 1), `FORM_VISMO_PHASEI` (vismodegib
+  Phase I capsule), `FORM_ITR_SUBA` (SUBA-itraconazole vs Sporanox capsule), `FORM_TAC_IR`
+  (tacrolimus IR vs prolonged release), `FORM_DOX_DORYX_MPC` (Doryx MPC tablet), and
+  `FORM_THEO_APNECUT` (theophylline Apnecut) entries under the `FORM_*` family of
+  drug-specific drug-product-version / polymorph indicators. Set to 0 to simulate
+  the Form IV early-phase reference; set to 1 to simulate the Form XLI marketed product
+  (the routine clinical-use default).
+gloss: canonical for axitinib Form XLI vs Form IV crystal polymorph indicator
+section: Formulation / assay / study

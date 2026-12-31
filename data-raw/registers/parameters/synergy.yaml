@@ -1,0 +1,11 @@
+names:
+- synergy
+type: paper-named-param
+role: Bilinear combination-interaction rate coefficient on the product of two drug
+  concentrations.
+example_models:
+- Oggianu_2023_trazodone_gabapentin_mouse.R
+- Terranova_2013_drugC1_cisplatin_mouse.R
+gloss: canonical bilinear combination-interaction rate coefficient on the product
+  of two drug concentrations
+section: Paper-named mechanistic parameters

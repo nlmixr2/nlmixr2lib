@@ -1,0 +1,41 @@
+names:
+- FORM_TRI_TAB200
+type: binary
+scope: specific
+units: (binary)
+description: Tribendimidine (TRI) formulation indicator. 1 = the dose was given as
+  200-mg enteric-coated tablets; 0 = given as 50-mg enteric-coated tablets (the reference
+  formulation). Both arms are enteric-coated tablets from the same manufacturer (Shandong
+  Xinghua Pharmaceutical Corporation), so the contrast is between two strengths of
+  the same dosage form rather than between two dosage forms.
+reference_category: 0 (50-mg enteric-coated tablets).
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- the trial index in the Vanobberghen 2016 final NONMEM control
+    stream (supplemental File S1), which writes each effect as `IF(STUDY.EQ.2) X =
+    1` (reference) and `IF(STUDY.EQ.1) X = (1 + THETA)`, so `FORM_TRI_TAB200 = as.integer(STUDY
+    == 1)`. Study 1 used 200-mg tablets and study 2 used 50-mg tablets, so over this
+    pooled data set the study index and the tablet strength are the same column; the
+    canonical is named for the formulation because that is the mechanism the authors
+    attribute the effect to.'
+  from: header
+example_models:
+- Meister_2019_tribendimidine.R
+- Vanobberghen_2016_tribendimidine.R
+notes: 'Specific scope because the contrast is between two named tablet strengths
+  of one drug. Drug-specific member of the `FORM_<drug>_<formulation>` branch of the
+  `FORM_*` family, alongside `FORM_ASV_LIQUID`, `FORM_COL_LIT` and `FORM_UPA_ER`;
+  it does **not** interoperate with the generic dosage-form members `FORM_TABLET`
+  / `FORM_CAPSULE` / `FORM_SOLUTION`, and the `FORM_TABLET` entry''s own Notes anticipate
+  exactly this case ("register a sibling canonical when contrasting two tablet products").
+  The mechanism the authors propose for the delayed absorption is that the 200-mg
+  tablets were observed in vitro to float, prolonging gastric residence; they offer
+  no mechanism for the volume effects and state the reason "is not clear", so treat
+  the two volume coefficients as empirical. Note the level this indicator does **not**
+  resolve: the 25-mg dose in study 2 was given as split 50-mg tablets, destroying
+  the enteric coating and producing visibly faster and less variable absorption, but
+  Vanobberghen 2016''s model for that interaction did not converge, so split tablets
+  are pooled into the `FORM_TRI_TAB200 = 0` reference. A later extraction that needs
+  to distinguish them should register a sibling rather than overload this indicator.'
+gloss: canonical for the tribendimidine 200-mg-tablet strength indicator
+section: Formulation / assay / study

@@ -1,0 +1,421 @@
+---
+title: "Isotretinoin (Veal 2007)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Isotretinoin (Veal 2007)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+PKNCA::PKNCA.options(progress = FALSE)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Veal_2007_isotretinoin"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Veal_2007_isotretinoin"))$description`
+* Article: <https://doi.org/10.1038/sj.bjc.6603554> (open access, PMC2360017)
+
+Veal et al. fitted four absorption models to day-1 plasma 13-cis-retinoic acid
+(13-cisRA, isotretinoin) concentrations in NONMEM (FOCE with interaction) and
+compared them in Table 2: zero-order absorption with lag (OFV 50.1),
+first-order absorption with lag (24.3), a transit-compartment model (18.5) and
+the final "modified zero-order absorption with lag time" (13.8). Only the final
+model is packaged here; the other three rows of Table 2 are model-selection
+alternatives.
+
+In the final model the dose `X0` enters an absorption compartment as a
+zero-order input of duration `D` that starts at the lag time `LAG`, and is
+then absorbed first-order (`ka`) into a single central compartment:
+
+$$
+\frac{dX_1}{dt} =
+\begin{cases}
+0 & t < LAG \\
+X_0/D - k_a X_1 & LAG \le t < LAG + D \\
+-k_a X_1 & t \ge LAG + D
+\end{cases},
+\qquad
+\frac{dX_2}{dt} = k_a X_1 - \frac{CL}{V} X_2 .
+$$
+
+In nlmixr2 this is a dose into `depot` with a modelled duration (`rate = -2`,
+`dur(depot) <- d1`) and a lag (`alag(depot) <- tlag`).
+
+# Population
+
+Twenty-nine children with high-risk neuroblastoma were entered and 28 were
+evaluable (16 male, 12 female; median age 3.2 years, range 1.1-18.7). By
+Table 1, 26 had stage 4 disease (age > 1 year) and 2 had stage 3 disease with
+MYCN amplification; 21 of 28 weighed 10-20 kg. 13-cisRA was given orally at
+80 mg/m^2 twice daily for 14 days followed by 14 days off, starting 80-120 days
+after myeloablative and radiation therapy. Seventeen children (aged 1.1-10.7
+years) could not swallow the capsules, which were snipped open and the
+contents mixed with ice-cream or yoghurt. Patients were not fasted. Samples
+were drawn before and 1, 2, 4 and 6 h after the first dose on days 1 and 14 of
+courses 2, 4 and 6; the population model used the day-1 profile of the first
+available course for each child.
+
+The same information is available programmatically via
+`readModelDb("Veal_2007_isotretinoin")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | log(0.068 x 60) = log(4.08 1/h) | Table 2, modified zero-order row: Ka 0.068 1/min |
+| `lcl` (CL/F) | log(15.87 L/h) | Table 2: CL/F 15.87 L/h; Results text 15.9 L/h |
+| `lvc` (V/F) | log(84.77 L) | Table 2: V/F 84.77 L; Results text 85 L |
+| `ltlag` (LAG) | log(40.04 / 60) = log(0.667 h) | Table 2: LAG 40.04 min; Results text 40 min |
+| `ld1` (D) | log(11.8 / 60) = log(0.197 h) | Table 2: D 11.8 min |
+| `etalka` | 1.54^2 = 2.3716 | Table 2: Ka CV 154% |
+| `etalcl` | 0.686^2 = 0.4706 | Table 2: CL/F CV 68.6%; Results text 69% |
+| `etalvc` | 0.921^2 = 0.8482 | Table 2: V/F CV 92.1% |
+| `etaltlag` | 0.272^2 = 0.0740 | Table 2: LAG CV 27.2% |
+| `etald1` | 2.000^2 = 4.0 | Table 2: D CV 200.0% |
+| `propSd`, `addSd` | fixed(0) | Methods: "composite within-subject error model"; magnitudes not reported |
+| `d/dt(depot)`, `dur(depot)`, `alag(depot)` | n/a | Results, 'Pharmacokinetics', differential equation for X1(t) |
+| `d/dt(central)` | n/a | Results, 'Pharmacokinetics', differential equation for X2(t) |
+| `Cc <- central / vc` | n/a | Results: X2 is the amount in the observation compartment; V is the apparent volume |
+
+# Virtual cohort
+
+The observed data are not public. The virtual children below reproduce the
+Table 1 weight bins (1/28 below 10 kg, 21/28 at 10-20 kg, 3/28 at 20-30 kg,
+3/28 above 30 kg), with weight drawn uniformly inside each bin (8-10 kg and
+30-60 kg for the open-ended bins). The paper doses by body surface area but
+reports no heights, so BSA is computed from weight alone with the Costeff
+formula `BSA = (4 WT + 7) / (WT + 90)`.
+
+```{r cohort}
+mw_isotretinoin <- 300.44 # g/mol, C20H28O2
+to_um <- 1000 / mw_isotretinoin # mg/L -> umol/L
+
+bsa_costeff <- function(wt) (4 * wt + 7) / (wt + 90)
+
+set.seed(2007)
+n_sub <- 200
+bins <- data.frame(
+  lo = c(8, 10, 20, 30),
+  hi = c(10, 20, 30, 60),
+  p = c(1, 21, 3, 3) / 28
+)
+bin_id <- sample(seq_len(nrow(bins)), n_sub, replace = TRUE, prob = bins$p)
+cohort <- tibble(
+  id = seq_len(n_sub),
+  WT = runif(n_sub, bins$lo[bin_id], bins$hi[bin_id])
+) |>
+  mutate(
+    BSA = bsa_costeff(WT),
+    dose_mg = 80 * BSA
+  )
+
+summary(cohort[, c("WT", "BSA", "dose_mg")])
+```
+
+Two event tables are built: a single dose observed to 48 h (for NCA of the
+first dose, matching the day-1 analysis of Table 3) and the full 14-day
+twice-daily course observed on days 1 and 14 (Figure 2 / Table 4). Every dose
+carries `rate = -2` so its duration comes from `dur(depot)`.
+
+```{r events}
+obs_times_sd <- sort(unique(c(seq(0, 12, by = 0.25), seq(13, 48, by = 1))))
+
+ev_single <- bind_rows(
+  cohort |> transmute(id, time = 0, amt = dose_mg, rate = -2, evid = 1L, cmt = "depot", WT),
+  cohort |>
+    select(id, WT) |>
+    tidyr::crossing(time = obs_times_sd) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+day14_start <- 13 * 24
+obs_times_md <- sort(unique(c(
+  seq(0, 12, by = 0.25),
+  day14_start + seq(0, 12, by = 0.25)
+)))
+ev_course <- bind_rows(
+  cohort |>
+    select(id, WT, dose_mg) |>
+    tidyr::crossing(time = seq(0, by = 12, length.out = 28)) |>
+    transmute(id, time, amt = dose_mg, rate = -2, evid = 1L, cmt = "depot", WT),
+  cohort |>
+    select(id, WT) |>
+    tidyr::crossing(time = obs_times_md) |>
+    mutate(amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(ev_single[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Veal_2007_isotretinoin")
+
+rxode2::rxSetSeed(2007)
+sim_single <- rxode2::rxSolve(mod, events = ev_single, keep = "WT") |>
+  as.data.frame() |>
+  mutate(Cc_um = Cc * to_um)
+
+sim_course <- rxode2::rxSolve(mod, events = ev_course, keep = "WT") |>
+  as.data.frame() |>
+  mutate(
+    Cc_um = Cc * to_um,
+    day = ifelse(time < 24, "Day 1", "Day 14"),
+    tad_min = 60 * ifelse(time < 24, time, time - day14_start)
+  )
+```
+
+# Replicate published figures
+
+Figures 1 and 2 of the paper show individual observed day-1 and day-14
+profiles over the first 6 h (0-375 min), split by whether the capsules were
+opened or swallowed; observed concentrations range up to about 5 umol/L for
+opened capsules and 10 umol/L for swallowed capsules. The model has no
+covariate for method of administration (the paper examined it only against
+empirical Bayes estimates), so the simulation below pools both groups.
+
+```{r figure-2}
+sim_course |>
+  filter(tad_min <= 400) |>
+  group_by(day, tad_min) |>
+  summarise(
+    Q05 = quantile(Cc_um, 0.05),
+    Q50 = quantile(Cc_um, 0.50),
+    Q95 = quantile(Cc_um, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad_min, Q50, colour = day, fill = day)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time after dose (min)", y = "13-cisRA (umol/L)",
+    colour = NULL, fill = NULL,
+    title = "Simulated day 1 and day 14 profiles (median, 5th-95th percentile)",
+    caption = "Compare with Figure 2 of Veal 2007 (observed course 2 profiles)."
+  )
+```
+
+Accumulation over twice-daily dosing is small: the typical half-life is
+`log(2) * 84.77 / 15.87` = `r signif(log(2) * 84.77 / 15.87, 3)` h against a
+12 h interval, consistent with the paper's finding that day-1 and day-14
+13-cisRA levels of the same course were similar (Figure 2A; Table 4 course 2
+means 2.78 and 2.83 umol/L).
+
+```{r figure-3}
+ind_auc <- sim_single |>
+  distinct(id, cl) |>
+  left_join(cohort, by = "id") |>
+  mutate(auc_um_h = dose_mg / cl * to_um)
+
+ggplot(ind_auc, aes(x = "Simulated", y = auc_um_h)) +
+  geom_jitter(width = 0.15, alpha = 0.5) +
+  geom_point(
+    data = data.frame(x = "Simulated", y = median(ind_auc$auc_um_h)),
+    aes(x, y), shape = 4, size = 4, colour = "blue"
+  ) +
+  geom_hline(yintercept = 10.5, linetype = "dashed") +
+  scale_y_log10() +
+  labs(
+    x = NULL, y = "AUC (umol h/L)",
+    title = "First-dose AUC (F Dose / CL) of the virtual cohort",
+    caption = paste(
+      "Cross = simulated median; dashed line = Table 3 course-2 median 10.5 umol h/L.",
+      "Compare with Figure 3 of Veal 2007."
+    )
+  )
+```
+
+# PKNCA validation
+
+NCA of the single first dose (0-48 h), in umol/L, for the whole cohort. The
+ODE solver leaves an undershoot of the order of its absolute tolerance once a
+profile has decayed; it is asserted to be noise, floored at zero, and the
+numerically-zero tail after the peak is dropped so the half-life fit does not
+follow integrator noise.
+
+```{r pknca}
+stopifnot(
+  !anyNA(sim_single$Cc_um),
+  all(sim_single$Cc_um >= -1e-6 * max(sim_single$Cc_um))
+)
+sim_nca <- sim_single |>
+  filter(!is.na(Cc_um)) |>
+  mutate(Cc_um = pmax(Cc_um, 0), treatment = "80 mg/m^2") |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc_um)] | Cc_um >= 1e-6 * max(Cc_um)) |>
+  ungroup() |>
+  select(id, time, Cc_um, treatment)
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc_um = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_df <- ev_single |>
+  filter(evid == 1) |>
+  mutate(treatment = "80 mg/m^2", amt_umol = amt * to_um) |>
+  select(id, time, amt_umol, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc_um ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt_umol ~ time | treatment + id)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_ind <- as.data.frame(nca_res$result) |>
+  select(id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+```
+
+## Comparison against published values
+
+Table 3 reports the course-2 (first available course) empirical Bayes AUC
+(single dose, extrapolated to infinity) as median 10.5 and mean 13.2
+umol h/L. Being computed from each child's model parameters, it is
+`F Dose / CL` exactly, so the simulated AUC compared with it is the same
+quantity, `Dose / CL` of each virtual child. The published D variance
+(omega^2 = 4) gives a few virtual children an absorption input lasting tens of
+hours, so their profiles have not reached the terminal phase by 48 h and
+PKNCA cannot extrapolate their AUC; the PKNCA AUC is checked against
+`Dose / CL` for the children where it is estimable. Table 4 reports the observed day-1 peak 13-cisRA concentration
+(the largest of the 1, 2, 4 and 6 h samples) as mean 2.78 (s.d. 2.31) umol/L.
+The simulated peak below is taken the same way, from the 1, 2, 4 and 6 h
+values of each virtual child.
+
+```{r nca_compare}
+sampled_cmax <- sim_single |>
+  filter(time %in% c(1, 2, 4, 6)) |>
+  group_by(id) |>
+  summarise(cmax = max(Cc_um), .groups = "drop")
+
+sim_summary <- data.frame(
+  treatment = "80 mg/m^2",
+  aucinf.obs = median(ind_auc$auc_um_h),
+  cmax = mean(sampled_cmax$cmax)
+)
+published <- data.frame(treatment = "80 mg/m^2", aucinf.obs = 10.5, cmax = 2.78)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_summary,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "umol*h/L", cmax = "umol/L"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "AUC0-inf: median of Dose / CL over subjects (Table 3, course 2).",
+    "Cmax: mean of the largest 1/2/4/6 h sample (Table 4, course 2, day 1).",
+    "* differs from the reference by more than 20%."
+  )
+)
+```
+
+```{r nca_checks}
+# Typical-value solve for a 15 kg child (the centre of the Table 1 weight
+# distribution): the AUC of a single dose must equal Dose / CL exactly, which
+# pins CL/F, the dose and the unit conversion independently of the
+# absorption parameters.
+mod_typ <- rxode2::zeroRe(mod)
+dose_typ <- 80 * bsa_costeff(15)
+ev_typ <- ev_single |>
+  filter(id == 1) |>
+  mutate(amt = ifelse(evid == 1, dose_typ, 0), WT = 15)
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, atol = 1e-10, rtol = 1e-10) |>
+  as.data.frame()
+auc_typ_trap <- sum(diff(sim_typ$time) * (head(sim_typ$Cc, -1) + tail(sim_typ$Cc, -1)) / 2)
+auc_typ_tail <- tail(sim_typ$Cc, 1) / (15.87 / 84.77)
+auc_typ <- (auc_typ_trap + auc_typ_tail) * to_um
+auc_typ_closed <- dose_typ / 15.87 * to_um
+auc_pair <- nca_ind |>
+  select(id, aucinf.obs) |>
+  filter(!is.na(aucinf.obs)) |>
+  left_join(select(ind_auc, id, auc_um_h), by = "id") |>
+  mutate(pct_diff = 100 * (aucinf.obs / auc_um_h - 1))
+summary(auc_pair$pct_diff)
+
+c(
+  dose_mg = dose_typ, auc_numeric_um_h = auc_typ,
+  auc_closed_form_um_h = auc_typ_closed, table3_median = 10.5
+)
+
+stopifnot(
+  # Numerical: linear trapezoid (15 min steps to 12 h, hourly after) plus
+  # the analytic tail, against the closed form (same parameters, no IIV).
+  abs(auc_typ / auc_typ_closed - 1) < 0.01,
+  # Structural: a 15 kg child's typical AUC sits near the course-2 median.
+  abs(auc_typ_closed / 10.5 - 1) < 0.15,
+  # Cohort centre: AUC = F Dose / CL is driven by CL/F and the dose, so the
+  # median is insensitive to which subjects land in the tails.
+  abs(median(ind_auc$auc_um_h) / 10.5 - 1) < 0.25,
+  # PKNCA against the closed form, child by child, where AUCinf is
+  # estimable (same parameters on both sides; extrapolation error only).
+  mean(!is.na(nca_ind$aucinf.obs)) > 0.9,
+  median(abs(auc_pair$pct_diff)) < 2,
+  quantile(abs(auc_pair$pct_diff), 0.9) < 10
+)
+```
+
+The median simulated first-dose AUC reproduces Table 3, and the simulated
+mean of `Dose / CL` (`r signif(mean(ind_auc$auc_um_h), 3)` umol h/L) is close
+to the Table 3 mean of 13.2.
+
+The simulated mean sampled day-1 peak
+(`r signif(mean(sampled_cmax$cmax), 3)` umol/L) is lower than the Table 4
+mean of 2.78 umol/L. The observed peaks carry the unreported residual error
+(which can only raise the largest of four samples), they come from 27
+children, and the packaged model lacks the published but unprinted
+correlations between the random effects, all of which bear on the peak and
+not on `Dose / CL`. The difference is recorded here as a known deviation and
+is not used as a gate.
+
+# Assumptions and deviations
+
+- **Units.** Table 2 reports CL/F in L/h and V/F in L but Ka in 1/min and LAG
+  and D in min. The model runs in hours: Ka is multiplied by 60 and LAG and D
+  are divided by 60 inside `ini()`, where the conversion is written out next
+  to the published value.
+- **IIV scale.** Table 2 gives inter-individual variability only as a CV%. The
+  maintainers read it as `100 x omega` (`omega^2 = (CV/100)^2`) rather than
+  the log-normal `sqrt(exp(omega^2) - 1)`. Two observations support this:
+  the D and zero-order-model V/F entries are exactly 200.0% and 100.0%, which
+  are round numbers (omega^2 = 4 and 1) only on this reading; and the
+  empirical Bayes V/F values of Table 3 (course 2, n = 26: mean 121.1, median
+  75.0, s.d. 128.7, range 21.6-490.2 L) imply a log-scale spread of about
+  0.8-1.0, above the log-normal reading's omega of 0.78 even before shrinkage.
+- **IIV correlations.** The final model used a full block covariance matrix
+  for the random effects, but only the diagonal was published. The packaged
+  model uses independent etas.
+- **Residual error.** The paper used a composite (additive plus
+  proportional) within-subject error model but did not report its
+  magnitudes. Both `addSd` and `propSd` are `fixed(0)`, so simulations are
+  of the underlying concentrations.
+- **Covariates.** No covariate entered the population model ("owing to
+  difficulties in obtaining stable parameter estimates"); the paper related
+  weight, age, method of administration, creatinine and other covariates to
+  the empirical Bayes estimates outside the model (1.95-fold larger AUC and
+  2.44-fold higher day-1 peak when capsules were swallowed rather than
+  opened). These are documented in `covariatesDataExcluded` and are not
+  simulated.
+- **Virtual cohort.** Heights were not reported, so BSA is computed from
+  weight with the Costeff formula, and weights are drawn uniformly within the
+  Table 1 bins. Doses are 80 mg/m^2 without rounding to capsule strengths.
+- **Metabolite.** The paper measured 4-oxo-13-cisRA, which accumulated over
+  each course, but fitted no model to it.
+- **Errata.** No correction notice for this article was found on PubMed or
+  the journal site as of 2026-12-24.

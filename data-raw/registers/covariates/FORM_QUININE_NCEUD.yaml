@@ -1,0 +1,24 @@
+names:
+- FORM_QUININE_NCEUD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the animal received quinine loaded in lipid-core nanocapsules prepared
+  with the cationic polymethacrylate Eudragit RS100 (NCEUD; positive surface charge),
+  0 = otherwise (free quinine solution, or the polysorbate-80 nanocapsule `FORM_QUININE_NCP80`).
+  Per-subject treatment-arm indicator.
+reference_category: 0. Mutually exclusive with `FORM_QUININE_NCP80`; both 0 means
+  free quinine.
+source_aliases:
+- alias: NCEUD
+  note: '`NCEUD` -- formulation label in Maciel 2024 Tables 1-3 (`V2_NCEUD`, `Emax_NCEUD`)
+    and in Michels 2019 Table 4 (`beta_V1_CATNCEUD`, `beta_Q_CATNCEUD`).'
+  from: bullet
+example_models:
+- Maciel_2024_quinine_rat.R
+- Maciel_2024_quinine_mouse.R
+- Michels_2019_quinine_rat.R
+notes: See `FORM_QUININE_NCP80` for how the shared "either nanocapsule" effect is
+  formed.
+gloss: canonical for the Eudragit RS100 (cationic) quinine nanocapsule indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

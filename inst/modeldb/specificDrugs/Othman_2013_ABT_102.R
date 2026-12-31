@@ -38,6 +38,8 @@ Othman_2013_ABT_102 <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("ps")
+
   compartmentData <- list(
     depot = list(analyte = "ABT 102", units = "mg", specimen = "administration site", verified = FALSE),
     transit1 = list(analyte = "ABT 102", units = "mg", specimen = "administration site", verified = FALSE),

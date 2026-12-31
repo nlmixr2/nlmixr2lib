@@ -1,0 +1,37 @@
+names:
+- RESIDENCE_RURAL
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subject resides in a rural area; 0 = urban. A subject-level
+  baseline attribute describing the *character of the settlement* a subject lives
+  in, not its location. Deliberately disease- and country-neutral: a rural/urban split
+  recurs across indications and geographies, and burning the founding study''s disease
+  or country into the name would wrongly imply the concept is specific to it. What
+  each model must document in its own `covariateData[[RESIDENCE_RURAL]]$notes` is
+  how the source study drew the line, since the rural/urban boundary is defined by
+  national census convention and is not comparable across countries without comment.'
+reference_category: 0 (urban). Chosen to match the printed reference row of the founding
+  source, so that the published hazard ratio for rural residence transcribes directly
+  with no polarity flip. Note that urban is the *minority* stratum in the founding
+  study (16 of 222 episodes, 7.2%), so the reference group there is the smaller one
+  and the estimate is correspondingly imprecise.
+source_aliases:
+- alias: Residence
+  note: '`Residence` -- Tchaparian 2016 Table 3 row label, with `Rural` / `Urban`
+    as the two printed levels and `Urban` carrying the 1.00 reference.'
+  from: bullet
+example_models: Tchaparian_2016_lumefantrine_recurrence.R
+notes: 'Orthogonal to the `REGION_<PLACE>` family (`REGION_TANZANIA`, `REGION_MOZAMBIQUE`,
+  `REGION_JAPAN`, ...), whose members name a geographic PLACE -- a study site, enrollment
+  country or continent. Settlement type is a cross-cutting attribute *within* any
+  such place: a single-country study has one `REGION_` value and can still vary on
+  this column, which is exactly the case in the founding study. Do not fold a rural/urban
+  split into a `REGION_` indicator or vice versa. Also distinct from `SITE`-style
+  study-centre identifiers, which index an administrative unit rather than describe
+  it. General scope on first use because the concept carries no study-specific scale
+  or units; only the national convention behind the split is study-specific, and that
+  belongs in the per-model notes. Ratified 2026-09-21 alongside the Tchaparian 2016
+  lumefantrine extraction.'
+gloss: canonical for rural-versus-urban settlement type of the subject's residence
+section: Demographics

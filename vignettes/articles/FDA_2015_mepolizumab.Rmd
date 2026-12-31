@@ -1,0 +1,701 @@
+---
+title: "Mepolizumab (FDA 2015, BLA 125526)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Mepolizumab (FDA 2015, BLA 125526)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models, include = FALSE}
+ui_588_iv  <- rxode2::rxode(readModelDb("FDA_2015_mepolizumab_mea115588_iv"))
+ui_588_sc  <- rxode2::rxode(readModelDb("FDA_2015_mepolizumab_mea115588_sc"))
+ui_2997_iv <- rxode2::rxode(readModelDb("FDA_2015_mepolizumab_mea112997_iv"))
+ui_575_sc  <- rxode2::rxode(readModelDb("FDA_2015_mepolizumab_mea115575_sc"))
+```
+
+* Citation: `r ui_588_iv$reference`
+* Regulatory review: [FDA Clinical Pharmacology and Pharmacometrics Review, BLA 125526 ORIG-1 (Reference ID 3787583, decision date 2015-11-04)](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/125526%20mepolizumab%20clinpharm%20prea.pdf)
+* Model provenance: All four packaged population PK models were **fitted by the sponsor (GlaxoSmithKline LLC)** in NONMEM (FOCE with interaction) and reviewed by the FDA Office of Clinical Pharmacology, Division of Pharmacometrics (Jingyu Yu, Ph.D., and Yaning Wang, Ph.D.).
+
+This FDA review reports separate sponsor population PK models across four clinical trials of mepolizumab (Nucala, anti-IL-5 humanized IgG1 kappa monoclonal antibody) in patients with severe eosinophilic asthma:
+
+| Model in `nlmixr2lib` | Study (trial name) | Route / regimen | N (samples) | Covariates | IIV / residual error |
+|---|---|---|---|---|---|
+| `FDA_2015_mepolizumab_mea115588_iv` | MEA115588 (MENSA) | 75 mg IV q4w | 188 (605) | WT (fixed), ALB, CRCL on CL; WT on V1, V2 | IIV on CL; proportional residual |
+| `FDA_2015_mepolizumab_mea115588_sc` | MEA115588 (MENSA) | 100 mg SC q4w | 189 (621) | WT (fixed), ALB (fixed), CRCL on CL/F; WT on V2/F | IIV on CL/F; proportional residual |
+| `FDA_2015_mepolizumab_mea112997_iv` | MEA112997 (DREAM) | 75, 250, 750 mg IV q4w | 443 (1193) | Estimated WT exponents on CL and V1 | IIV on CL, V1, V2; residual not printed |
+| `FDA_2015_mepolizumab_mea115575_sc` | MEA115575 (SIRIUS) | 100 mg SC q4w | 69 (202) | WT (fixed) on CL/F and V2/F | IIV on CL/F (CV in prose); residual not printed |
+
+**Related models in `nlmixr2lib`.** A fifth trial summarized in Appendix Section 4.1.7 of this review -- Phase 2a Study MEA114092 (NCT01366521; Tables 4.11 and 4.15, n = 70) -- was published by Pouliquen et al. (2015, *Int J Clin Pharmacol Ther* 53(12):1015-1027; doi:10.5414/CP202446) and is already covered by `Pouliquen_2015_mepolizumab_iv` and `Pouliquen_2015_mepolizumab_sc` (plus `Pouliquen_2015_mepolizumab_dose_response`). Those estimates are identical to Tables 4.11 and 4.15 of this review, so Study MEA114092 is not re-extracted here. Note that the SC distribution micro-constants `K23 = 0.280 /day` and `K32 = 0.283 /day` fixed in `FDA_2015_mepolizumab_mea115588_sc` and `FDA_2015_mepolizumab_mea115575_sc` were carried forward from Study MEA114092 IV. A minimal PBPK model for mepolizumab fitted to digitized IV profiles from Smith et al. (2011) is also available as `Cao_2013_mepolizumab`.
+
+# Population
+
+The three trials packaged here enrolled adults and adolescents (>=12 years) with severe eosinophilic asthma receiving high-dose inhaled corticosteroids plus additional controller therapy:
+
+* **Study MEA115588 (MENSA, IV arm; Pharmacometrics Review Section 2.1.1, p. 95 / PDF p. 91):** 188 of 191 randomized subjects contributed 605 plasma mepolizumab concentrations (median 3 samples per subject; 14 observations excluded) following 75 mg IV 30-minute infusions every 4 weeks for 32 weeks (8 doses). Approximately 55% (103/188) were female; median (range) age was 52 (13-82) years; baseline body weight was 77 (42-128) kg; baseline serum albumin was 45 (34-54) g/L; and baseline Cockcroft-Gault creatinine clearance (CRCL) was 108 (36-233) mL/min (82% normal, 18% mild impairment 50-80 mL/min, <1% moderate <=50 mL/min, 0% severe).
+* **Study MEA115588 (MENSA, SC arm; Pharmacometrics Review Section 2.1.2, p. 97 / PDF p. 93):** 189 of 194 randomized subjects contributed 621 plasma mepolizumab concentrations (median 3 samples per subject; 26 observations excluded) following 100 mg SC upper-arm injections every 4 weeks for 32 weeks (8 doses). Approximately 60% (113/189) were female; median (range) age was 54 (12-81) years; baseline body weight was 73 (45-140) kg; baseline serum albumin was 45 (37-53) g/L; and baseline Cockcroft-Gault CRCL was 102 (46-242) mL/min (81% normal, 19% mild, <1% moderate, 0% severe).
+* **Study MEA112997 (DREAM; Appendix Section 4.1.8, pp. 69-71 / PDF pp. 65-67):** 443 active-arm subjects (148 at 75 mg, 147 at 250 mg, 148 at 750 mg IV every 4 weeks for 48 weeks; including 1 adolescent aged 15 years in the 250 mg group) contributed 1193 plasma concentrations (1-3 samples per subject; 345/443 had 3 samples; 27 observations excluded for data entry error). Body weight spanned 44-162 kg across quartiles `(44, 65]`, `(65, 78]`, `(78, 91]`, and `(91, 162]` kg (Figure 4.18).
+* **Study MEA115575 (SIRIUS; Appendix Section 4.1.10, pp. 82-84 / PDF pp. 78-80):** 69 active-arm subjects with oral corticosteroid-dependent severe eosinophilic asthma (maintenance 5-35 mg/day prednisone equivalent; including 2 adolescents aged 16 years weighing 74 and 80 kg) contributed 202 plasma concentrations (3 outliers excluded) following 100 mg SC upper-arm injections every 4 weeks for 6 doses (20 weeks; Week 24 follow-up). Body weight tertiles were `<=70 kg` (n = 25), `>70 to <=85 kg` (n = 22), and `>85 kg` (n = 22) (Figure 4.25).
+
+The same metadata are accessible programmatically via `rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+Every `ini()` value and `model()` equation carries an inline provenance comment in its model file. The table below collects the complete audit trail across all four models. Page numbers are given as `document p. X / PDF p. Y` (the PDF has 4 fewer pages than the printed footer numbering in the Pharmacometrics Review).
+
+| Model | Parameter / equation | Value | Source location |
+|---|---|---|---|
+| `mea115588_iv` | `lcl` (CL, 70 kg / ALB 45 / CRCL 108) | `log(0.220)` L/day | Table 1 (p. 96 / PDF p. 92), Table 4.22 (p. 77 / PDF p. 73): `0.220` (95% CI 0.210-0.232; Theta -4.69 L/h) |
+| `mea115588_iv` | `lvc` (V1, 70 kg) | `log(4.85)` L | Table 1 (p. 96 / PDF p. 92): `4.85` (95% CI 4.06-5.70; Theta 1.58) |
+| `mea115588_iv` | `lq` (Q) | `log(0.123)` L/day | Table 1 (p. 96 / PDF p. 92): `0.123` (95% CI 0.0719-0.254; Theta -5.27 L/h) |
+| `mea115588_iv` | `lvp` (V2, 70 kg) | `log(1.65)` L | Table 1 (p. 96 / PDF p. 92): `1.65` (95% CI 1.29-2.33; Theta 0.502) |
+| `mea115588_iv` | `e_wt_cl`, `e_wt_vc`, `e_wt_vp` | `fixed(0.75)`, `fixed(1)`, `fixed(1)` | Table 1 (p. 96 / PDF p. 92): `0.75 FIX`, `1.0 FIX`, `1.0 FIX` |
+| `mea115588_iv` | `e_alb_cl` (CL~ALB exponent) | `-0.733` | Table 1 (p. 96 / PDF p. 92): Theta `-0.733` (SE 0.213, 29.1% RSE; `exp(theta)` 0.480) |
+| `mea115588_iv` | `e_crcl_cl` (CL~CRCL exponent) | `0.161` | Table 1 (p. 96 / PDF p. 92): Theta `0.161` (SE 0.0533, 33.1% RSE; `exp(theta)` 1.17) |
+| `mea115588_iv` | `etalcl` (`omega^2_CL`) | `0.0431` | Table 1 (p. 96 / PDF p. 92): `0.0431` (SE 0.00552, 12.8% RSE, CV 20.8%) |
+| `mea115588_iv` | `propSd` (`sigma^2_prop` / `theta8`) | `0.223` | Table 1 (p. 96 / PDF p. 92): `0.223` (SE 0.00795, CV 22.3%); `Y = F + F*theta8*eps1` |
+| `mea115588_iv` | `CL`, `V1`, `Q`, `V2` equations | 2-cmt IV (ADVAN3 TRANS4) | Table 1 footnote (p. 96 / PDF p. 92), model `MEA588IV032.res` |
+| `mea115588_sc` | `lka` (Ka) | `log(0.289)` /day | Table 2 (p. 98 / PDF p. 94), Table 4.23 (p. 78 / PDF p. 74): `0.289` (95% CI 0.212-0.394) |
+| `mea115588_sc` | `lcl` (CL/F, 70 kg / ALB 45 / CRCL 102) | `log(0.280)` L/day | Table 2 (p. 98 / PDF p. 94): `0.280` (95% CI 0.267-0.295; Theta -4.45 L/h) |
+| `mea115588_sc` | `lvc` (V2/F, 70 kg) | `log(4.44)` L | Table 2 (p. 98 / PDF p. 94): `4.44` (95% CI 4.14-4.76; Theta 1.49) |
+| `mea115588_sc` | `lk12` (K23), `lk21` (K32) | `fixed(log(0.280))`, `fixed(log(0.283))` /day | Table 2 (p. 98 / PDF p. 94): `0.280 FIX`, `0.283 FIX` (from MEA114092 IV) |
+| `mea115588_sc` | `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Table 2 (p. 98 / PDF p. 94): `0.75 FIX`, `1.0 FIX` |
+| `mea115588_sc` | `e_alb_cl` (CL/F~ALB exponent) | `fixed(-0.733)` | Table 2 (p. 98 / PDF p. 94): Theta `-0.733 FIX` (`exp(theta)` `0.480 FIX`, from IV model) |
+| `mea115588_sc` | `e_crcl_cl` (CL/F~CRCL exponent) | `0.164` | Table 2 (p. 98 / PDF p. 94): Theta `0.164` (SE 0.0733, 44.7% RSE; `exp(theta)` 1.18) |
+| `mea115588_sc` | `etalcl` (`omega^2_{CL/F}`) | `0.0825` | Table 2 (p. 98 / PDF p. 94): `0.0825` (SE 0.00102, 12.4% RSE, CV 28.7%) |
+| `mea115588_sc` | `propSd` (`sigma^2_prop` / `theta6`) | `0.241` | Table 2 (p. 98 / PDF p. 94): `0.241` (SE 0.00843, CV 24.1%); `Y = F + F*theta6*eps1` |
+| `mea115588_sc` | `CL/F`, `V2/F`, `Ka`, `K23`, `K32` eqns | 2-cmt SC (ADVAN4 TRANS1) | Table 2 footnote (p. 98 / PDF p. 94), model `MEA588SC061.res` |
+| `mea112997_iv` | `lcl`, `lvc`, `lq`, `lvp` (70 kg) | `log(0.232)`, `log(3.21)`, `log(0.541)`, `log(2.21)` | Table 4.17 (p. 70 / PDF p. 66; CSR 112997 Table 14.02) |
+| `mea112997_iv` | `e_wt_cl`, `e_wt_vc` | `0.685`, `0.626` | Table 4.17 (p. 70 / PDF p. 66): estimated WT power exponents on CL and V1 |
+| `mea112997_iv` | `etalcl`, `etalvc`, `etalvp` | `0.0671`, `0.0815`, `0.0858` | Table 4.17 (p. 70 / PDF p. 66): IIV variances (CL CV ~26% in prose) |
+| `mea115575_sc` | `lka`, `lcl`, `lvc` (70 kg) | `log(0.115)`, `log(0.326)`, `log(5.75)` | Table 4.26 (p. 83 / PDF p. 79; CSR 115575 Table 10.04) |
+| `mea115575_sc` | `lk12` (K23), `lk21` (K32) | `fixed(log(0.280))`, `fixed(log(0.283))` /day | Table 4.26 (p. 83 / PDF p. 79): `0.280 FIX`, `0.283 FIX` |
+| `mea115575_sc` | `e_wt_cl`, `e_wt_vc` | `fixed(0.75)`, `fixed(1)` | Table 4.26 (p. 83 / PDF p. 79): `0.75 FIX`, `1.0 FIX` |
+| `mea115575_sc` | `etalcl` (`omega^2_{CL/F}`) | `0.1082` | Appendix 4.1.10 prose (p. 83 / PDF p. 79): `CV=32.9%`; `0.329^2 = 0.1082` |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Virtual cohorts (150 subjects per arm) are generated to match the published baseline covariate medians and ranges of each study. All subject IDs are kept disjoint across arms via `id_offset`, and every observation record targets the `"central"` ODE state.
+
+```{r cohort}
+set.seed(20151104)
+
+# Truncated normal / log-normal sampler bounded to reported study ranges
+rtrunc_lnorm <- function(n, med, sdlog, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    draw <- stats::rlnorm(n * 2L, meanlog = log(med), sdlog = sdlog)
+    out <- c(out, draw[draw >= lo & draw <= hi])
+  }
+  out[seq_len(n)]
+}
+
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    draw <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    out <- c(out, draw[draw >= lo & draw <= hi])
+  }
+  out[seq_len(n)]
+}
+
+# Build event table for a cohort with dosing + dense observation grid
+make_cohort <- function(subj, amt, cmt_dose, dur = 0, ii = 28, n_doses = 8L,
+                        obs_times, treatment) {
+  dose_times <- seq(0, by = ii, length.out = n_doses)
+  doses <- tidyr::crossing(subj, time = dose_times) |>
+    dplyr::mutate(
+      amt = amt,
+      evid = 1L,
+      cmt = cmt_dose,
+      dur = dur,
+      treatment = treatment
+    )
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      dur = 0,
+      treatment = treatment
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 150L
+
+# 1. MEA115588 IV (75 mg IV 30-min infusion q4w x 8 doses; last dose Day 196;
+#    follow-up to Day 300 = 104 days = 2496 h after last dose)
+subj_588_iv <- tibble::tibble(
+  id   = seq_len(n_per_arm),
+  WT   = rtrunc_lnorm(n_per_arm, med = 77, sdlog = 0.22, lo = 42, hi = 128),
+  ALB  = rtrunc_norm(n_per_arm, mean = 45, sd = 3.2, lo = 34, hi = 54),
+  CRCL = rtrunc_lnorm(n_per_arm, med = 108, sdlog = 0.30, lo = 36, hi = 233)
+) |>
+  dplyr::mutate(
+    wt_cat = factor(
+      dplyr::case_when(
+        WT <= 60 ~ "<=60",
+        WT <= 75 ~ ">60 to <=75",
+        WT <= 90 ~ ">75 to <=90",
+        TRUE     ~ ">90"
+      ),
+      levels = c("<=60", ">60 to <=75", ">75 to <=90", ">90")
+    )
+  )
+
+obs_588_iv <- sort(unique(c(
+  0, 0.5 / 24, 0.25, 0.5, 1, 2, 4, 7, 14, 21, 28,
+  112,
+  196, 196 + 0.5 / 24, 196 + 0.5, 196 + 1, 196 + 2, 196 + 4, 196 + 7,
+  196 + 14, 196 + 21, 196 + 28, 196 + 42, 196 + 56, 196 + 70, 196 + 84,
+  196 + 104
+)))
+ev_588_iv <- make_cohort(
+  subj = subj_588_iv, amt = 75, cmt_dose = "central", dur = 0.5 / 24,
+  ii = 28, n_doses = 8L, obs_times = obs_588_iv,
+  treatment = "MEA115588 75 mg IV q4w"
+)
+
+# 2. MEA115588 SC (100 mg SC q4w x 8 doses; last dose Day 196;
+#    follow-up to Day 288 = 92 days = 2208 h after last dose)
+subj_588_sc <- tibble::tibble(
+  id   = 1000L + seq_len(n_per_arm),
+  WT   = rtrunc_lnorm(n_per_arm, med = 73, sdlog = 0.24, lo = 45, hi = 140),
+  ALB  = rtrunc_norm(n_per_arm, mean = 45, sd = 3.0, lo = 37, hi = 53),
+  CRCL = rtrunc_lnorm(n_per_arm, med = 102, sdlog = 0.30, lo = 46, hi = 242)
+) |>
+  dplyr::mutate(
+    wt_cat = factor(
+      dplyr::case_when(
+        WT <= 60 ~ "<=60",
+        WT <= 75 ~ ">60 to <=75",
+        WT <= 90 ~ ">75 to <=90",
+        TRUE     ~ ">90"
+      ),
+      levels = c("<=60", ">60 to <=75", ">75 to <=90", ">90")
+    )
+  )
+
+obs_588_sc <- sort(unique(c(
+  0, 1, 2, 4, 6, 7, 10, 14, 21, 28,
+  112,
+  196, 196 + 1, 196 + 2, 196 + 4, 196 + 6, 196 + 7, 196 + 10, 196 + 14,
+  196 + 21, 196 + 28, 196 + 42, 196 + 56, 196 + 70, 196 + 84, 196 + 92
+)))
+ev_588_sc <- make_cohort(
+  subj = subj_588_sc, amt = 100, cmt_dose = "depot", dur = 0,
+  ii = 28, n_doses = 8L, obs_times = obs_588_sc,
+  treatment = "MEA115588 100 mg SC q4w"
+)
+
+# 3. MEA112997 IV (75, 250, 750 mg IV 30-min infusion q4w x 13 doses = 48 weeks;
+#    steady-state interval Days 336-364)
+obs_2997 <- sort(unique(c(
+  0, 0.5 / 24, 1, 7, 14, 28,
+  336, 336 + 0.5 / 24, 336 + 0.25, 336 + 0.5, 336 + 1, 336 + 2,
+  336 + 4, 336 + 7, 336 + 10, 336 + 14, 336 + 21, 364
+)))
+doses_2997 <- c(75, 250, 750)
+ev_2997_list <- lapply(seq_along(doses_2997), function(k) {
+  d <- doses_2997[k]
+  subj_k <- tibble::tibble(
+    id = 2000L + (k - 1L) * 300L + seq_len(n_per_arm),
+    WT = rtrunc_lnorm(n_per_arm, med = 78, sdlog = 0.23, lo = 44, hi = 162)
+  ) |>
+    dplyr::mutate(
+      wt_quartile = factor(
+        dplyr::case_when(
+          WT <= 65 ~ "(44,65]",
+          WT <= 78 ~ "(65,78]",
+          WT <= 91 ~ "(78,91]",
+          TRUE     ~ "(91,162]"
+        ),
+        levels = c("(44,65]", "(65,78]", "(78,91]", "(91,162]")
+      )
+    )
+  make_cohort(
+    subj = subj_k, amt = d, cmt_dose = "central", dur = 0.5 / 24,
+    ii = 28, n_doses = 13L, obs_times = obs_2997,
+    treatment = paste0(d, " mg IV")
+  )
+})
+ev_2997_iv <- dplyr::bind_rows(ev_2997_list)
+stopifnot(!anyDuplicated(ev_2997_iv[, c("id", "time", "evid")]))
+
+# 4. MEA115575 SC (100 mg SC q4w x 6 doses = 20 weeks; Week 24 = Day 168)
+subj_575_sc <- tibble::tibble(
+  id = 5000L + seq_len(n_per_arm),
+  WT = rtrunc_lnorm(n_per_arm, med = 77, sdlog = 0.23, lo = 45, hi = 135)
+) |>
+  dplyr::mutate(
+    wt_cat = factor(
+      dplyr::case_when(
+        WT <= 70 ~ "<=70",
+        WT <= 85 ~ ">70 to <=85",
+        TRUE     ~ ">85"
+      ),
+      levels = c("<=70", ">70 to <=85", ">85")
+    )
+  )
+obs_575_sc <- sort(unique(c(
+  0, 1, 2, 4, 7, 10, 14, 21, 28,
+  112, 140,
+  140 + 1, 140 + 2, 140 + 4, 140 + 7, 140 + 10, 140 + 14, 140 + 21, 168
+)))
+ev_575_sc <- make_cohort(
+  subj = subj_575_sc, amt = 100, cmt_dose = "depot", dur = 0,
+  ii = 28, n_doses = 6L, obs_times = obs_575_sc,
+  treatment = "MEA115575 100 mg SC q4w"
+)
+```
+
+# Simulation
+
+```{r simulate}
+sim_588_iv <- rxode2::rxSolve(
+  ui_588_iv, events = ev_588_iv,
+  keep = c("treatment", "WT", "ALB", "CRCL", "wt_cat"),
+  returnType = "data.frame"
+)
+sim_588_sc <- rxode2::rxSolve(
+  ui_588_sc, events = ev_588_sc,
+  keep = c("treatment", "WT", "ALB", "CRCL", "wt_cat"),
+  returnType = "data.frame"
+)
+sim_2997_iv <- rxode2::rxSolve(
+  ui_2997_iv, events = ev_2997_iv,
+  keep = c("treatment", "WT", "wt_quartile"),
+  returnType = "data.frame"
+)
+sim_575_sc <- rxode2::rxSolve(
+  ui_575_sc, events = ev_575_sc,
+  keep = c("treatment", "WT", "wt_cat"),
+  returnType = "data.frame"
+)
+
+# Relative non-negativity check across all four ODE simulations
+for (s in list(sim_588_iv, sim_588_sc, sim_2997_iv, sim_575_sc)) {
+  stopifnot(
+    !anyNA(s$Cc),
+    all(s$Cc >= -1e-6 * max(s$Cc, na.rm = TRUE))
+  )
+}
+```
+
+# Replicate published figures
+
+## Study MEA115588 IV VPC (Figure 2)
+
+Pharmacometrics Review Figure 2 (p. 97 / PDF p. 93) plots plasma mepolizumab concentrations (ng/mL) on both linear and natural-log scales versus time after the last dose (0 to 2500 h) with median and 80%, 90%, and 95% prediction intervals (including residual variability `sim`).
+
+```{r figure-2-vpc-iv, fig.width = 7, fig.height = 3.8}
+# Replicates Pharmacometrics Review Figure 2: VPC for final IV PK model (MEA115588)
+vpc_iv <- sim_588_iv |>
+  dplyr::filter(time >= 196) |>
+  dplyr::mutate(
+    tald_hr = (time - 196) * 24,
+    conc_ng = pmax(sim, 0.05) * 1000
+  ) |>
+  dplyr::group_by(tald_hr) |>
+  dplyr::summarise(
+    p025 = stats::quantile(conc_ng, 0.025),
+    p050 = stats::quantile(conc_ng, 0.050),
+    p100 = stats::quantile(conc_ng, 0.100),
+    p500 = stats::quantile(conc_ng, 0.500),
+    p900 = stats::quantile(conc_ng, 0.900),
+    p950 = stats::quantile(conc_ng, 0.950),
+    p975 = stats::quantile(conc_ng, 0.975),
+    .groups = "drop"
+  )
+
+vpc_iv_long <- dplyr::bind_rows(
+  vpc_iv |> dplyr::mutate(scale = "Linear scale (ng/mL)",
+                          y50 = p500, ylo95 = p025, yhi95 = p975,
+                          ylo80 = p100, yhi80 = p900),
+  vpc_iv |> dplyr::mutate(scale = "Log scale (ln ng/mL)",
+                          y50 = log(p500), ylo95 = log(p025), yhi95 = log(p975),
+                          ylo80 = log(p100), yhi80 = log(p900))
+)
+
+ggplot2::ggplot(vpc_iv_long, ggplot2::aes(x = tald_hr)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = ylo95, ymax = yhi95), fill = "steelblue", alpha = 0.2) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = ylo80, ymax = yhi80), fill = "forestgreen", alpha = 0.25) +
+  ggplot2::geom_line(ggplot2::aes(y = y50), color = "firebrick", linewidth = 0.9) +
+  ggplot2::facet_wrap(~scale, scales = "free_y") +
+  ggplot2::labs(
+    x = "Time after last dose (h)",
+    y = "Plasma mepolizumab concentration",
+    title = "Figure 2 -- Simulated VPC for MEA115588 final IV PK model (75 mg IV q4w)",
+    caption = "Replicates Pharmacometrics Review Figure 2 (p. 97). Red: median; green: 80% PI; blue: 95% PI."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Study MEA115588 SC VPC (Figure 3)
+
+Pharmacometrics Review Figure 3 (p. 99 / PDF p. 95) shows the corresponding VPC for the 100 mg SC q4w final model (`MEA588SC061.res`) over 0 to 2200 hours after the last dose.
+
+```{r figure-3-vpc-sc, fig.width = 7, fig.height = 3.8}
+# Replicates Pharmacometrics Review Figure 3: VPC for final SC PK model (MEA115588)
+vpc_sc <- sim_588_sc |>
+  dplyr::filter(time >= 196) |>
+  dplyr::mutate(
+    tald_hr = (time - 196) * 24,
+    conc_ng = pmax(sim, 0.05) * 1000
+  ) |>
+  dplyr::group_by(tald_hr) |>
+  dplyr::summarise(
+    p025 = stats::quantile(conc_ng, 0.025),
+    p100 = stats::quantile(conc_ng, 0.100),
+    p500 = stats::quantile(conc_ng, 0.500),
+    p900 = stats::quantile(conc_ng, 0.900),
+    p975 = stats::quantile(conc_ng, 0.975),
+    .groups = "drop"
+  )
+
+vpc_sc_long <- dplyr::bind_rows(
+  vpc_sc |> dplyr::mutate(scale = "Linear scale (ng/mL)",
+                          y50 = p500, ylo95 = p025, yhi95 = p975,
+                          ylo80 = p100, yhi80 = p900),
+  vpc_sc |> dplyr::mutate(scale = "Log scale (ln ng/mL)",
+                          y50 = log(p500), ylo95 = log(p025), yhi95 = log(p975),
+                          ylo80 = log(p100), yhi80 = log(p900))
+)
+
+ggplot2::ggplot(vpc_sc_long, ggplot2::aes(x = tald_hr)) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = ylo95, ymax = yhi95), fill = "steelblue", alpha = 0.2) +
+  ggplot2::geom_ribbon(ggplot2::aes(ymin = ylo80, ymax = yhi80), fill = "forestgreen", alpha = 0.25) +
+  ggplot2::geom_line(ggplot2::aes(y = y50), color = "firebrick", linewidth = 0.9) +
+  ggplot2::facet_wrap(~scale, scales = "free_y") +
+  ggplot2::labs(
+    x = "Time after last dose (h)",
+    y = "Plasma mepolizumab concentration",
+    title = "Figure 3 -- Simulated VPC for MEA115588 final SC PK model (100 mg SC q4w)",
+    caption = "Replicates Pharmacometrics Review Figure 3 (p. 99). Red: median; green: 80% PI; blue: 95% PI."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Clearance by body-weight category in Studies MEA115588 and MEA115575 (Figures 4.22, 4.23, and 4.25)
+
+In Study MEA115588, the review reports that mean clearance in the `>90 kg` weight category was 74% higher (IV; Figure 4.22) and 78% higher (SC; Figure 4.23) than in the `<=60 kg` category. In Study MEA115575 (Figure 4.25), mean apparent clearance in the `>85 kg` category was 44% higher than in the `<=70 kg` category.
+
+```{r figure-4-22-4-23-4-25-cl-by-wt, fig.width = 7.5, fig.height = 3.8}
+# Replicates Figures 4.22 (MEA115588 IV), 4.23 (MEA115588 SC), and 4.25 (MEA115575 SC)
+cl_588_iv <- sim_588_iv |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::transmute(study = "MEA115588 IV (Fig 4.22)", wt_cat = as.character(wt_cat), cl = cl)
+cl_588_sc <- sim_588_sc |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::transmute(study = "MEA115588 SC (Fig 4.23)", wt_cat = as.character(wt_cat), cl = cl)
+cl_575_sc <- sim_575_sc |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::transmute(study = "MEA115575 SC (Fig 4.25)", wt_cat = as.character(wt_cat), cl = cl)
+
+cl_all <- dplyr::bind_rows(cl_588_iv, cl_588_sc, cl_575_sc) |>
+  dplyr::mutate(
+    wt_cat = factor(
+      wt_cat,
+      levels = c("<=60", ">60 to <=75", ">75 to <=90", ">90",
+                 "<=70", ">70 to <=85", ">85")
+    )
+  )
+
+ggplot2::ggplot(cl_all, ggplot2::aes(x = wt_cat, y = cl)) +
+  ggplot2::geom_boxplot(fill = "grey85", outlier.size = 0.8) +
+  ggplot2::facet_wrap(~study, scales = "free_x") +
+  ggplot2::labs(
+    x = "Body weight category (kg)",
+    y = "Clearance CL or CL/F (L/day)",
+    title = "Figures 4.22, 4.23, and 4.25 -- Individual clearance by body weight category",
+    caption = "Replicates Appendix Figures 4.22 (p. 77), 4.23 (p. 78), and 4.25 (p. 83)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 30, hjust = 1))
+```
+
+## Steady-state AUC0-tau by body-weight quartile in Study MEA112997 (Figure 4.18)
+
+Appendix Figure 4.18 (p. 71 / PDF p. 67) displays steady-state `AUC0-tau` (`mg*day/L`) across body-weight quartiles `(44, 65]`, `(65, 78]`, `(78, 91]`, and `(91, 162]` kg for 75, 250, and 750 mg IV q4w.
+
+```{r figure-4-18-dream-auc, fig.width = 7, fig.height = 3.8}
+# Replicates Appendix Figure 4.18: MEA112997 steady-state AUC0-tau by weight quartile and dose
+auc_2997_subj <- sim_2997_iv |>
+  dplyr::distinct(id, .keep_all = TRUE) |>
+  dplyr::mutate(
+    dose_mg = as.numeric(sub(" mg IV", "", treatment)),
+    auc_ss  = dose_mg / cl,
+    treatment = factor(treatment, levels = c("75 mg IV", "250 mg IV", "750 mg IV"))
+  )
+
+ggplot2::ggplot(auc_2997_subj, ggplot2::aes(x = wt_quartile, y = auc_ss)) +
+  ggplot2::geom_boxplot(fill = "lightsteelblue2", outlier.size = 0.8) +
+  ggplot2::facet_wrap(~treatment) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Body weight quartile (kg)",
+    y = "Steady-state AUC0-tau (mg*day/L)",
+    title = "Figure 4.18 -- MEA112997 steady-state AUC0-tau by weight quartile and dose",
+    caption = "Replicates Appendix Figure 4.18 (p. 71). Upper quartile AUC is ~20% lower than the 65-78 kg quartile."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 30, hjust = 1))
+```
+
+# PKNCA validation
+
+All non-compartmental exposures are calculated with `PKNCA` using `Cc ~ time | treatment + id`, `concu = "ug/mL"`, `timeu = "day"`, and `doseu = "mg"`. Note that `1 ug*day/mL = 1 mg*day/L` and `1 ug/mL = 1000 ng/mL`.
+
+## Study MEA112997 steady-state exposure vs Table 4.18
+
+We evaluate steady-state `AUC0-tau` (`auclast` over Days 336-364) and trough concentration (`cmin`, converted to `ug/mL` for direct unit consistency with `Cc`) for Study MEA112997 across the 75, 250, and 750 mg IV cohorts and compare them side-by-side against Table 4.18 (p. 71 / PDF p. 67) using `nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca-mea112997}
+sim_2997_nca <- sim_2997_iv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time=0 record exists per (id, treatment)
+sim_2997_nca <- dplyr::bind_rows(
+  sim_2997_nca,
+  sim_2997_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_2997 <- ev_2997_iv |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_2997_obj <- PKNCA::PKNCAconc(
+  sim_2997_nca, Cc ~ time | treatment + id,
+  concu = "ug/mL", timeu = "day"
+)
+dose_2997_obj <- PKNCA::PKNCAdose(
+  dose_2997, amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_2997 <- data.frame(
+  start   = 336,
+  end     = 364,
+  cmin    = TRUE,
+  cmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_2997 <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_2997_obj, dose_2997_obj, intervals = intervals_2997
+))
+
+# Table 4.18 (p. 71 / PDF p. 67): geometric mean Cmin (converted from ng/mL to ug/mL)
+# and steady-state AUC0-tau (mg*d/L = ug*d/mL)
+published_4_18 <- tibble::tribble(
+  ~treatment,   ~cmin,  ~auclast,
+  "75 mg IV",   7.191,  381,
+  "250 mg IV",  21.247, 1127,
+  "750 mg IV",  58.680, 3183
+)
+
+cmp_4_18 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_2997,
+  reference     = published_4_18,
+  by            = "treatment",
+  params        = c("cmin", "auclast"),
+  units         = c(cmin = "ug/mL", auclast = "mg*day/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_4_18,
+  caption = "Study MEA112997 simulated vs published steady-state NCA (Table 4.18). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+In Study MEA112997, simulated geometric mean steady-state `AUC0-tau` and `Cmin` agree closely with Table 4.18 at 250 mg and 750 mg (within ~10-15%). At 75 mg IV, the sponsor's empirical post-hoc geometric mean in Table 4.18 (`381 mg*d/L`, or `5.08 mg*d/L` per mg) was ~20% higher per unit dose than at 750 mg (`3183 mg*d/L`, or `4.24 mg*d/L` per mg), whereas the linear two-compartment population PK model scales strictly dose-proportionally (`Dose / CL`). Combined with the cohort median body weight of ~78 kg (above the 70 kg reference), this explains the slightly negative difference at 75 mg while 250 mg and 750 mg match tightly.
+
+## Studies MEA115588 and MEA115575 PKNCA and accumulation ratios
+
+We run PKNCA across the first dosing interval (Days 0-28) and the final dosing interval (Days 196-224 for MEA115588 IV and SC; Days 140-168 for MEA115575 SC) and verify the reported accumulation ratios and typical clearances.
+
+```{r pknca-588-575}
+run_md_pknca <- function(sim_df, ev_df, start_ss, end_ss) {
+  sim_n <- sim_df |>
+    dplyr::filter(!is.na(Cc)) |>
+    dplyr::mutate(Cc = pmax(Cc, 0)) |>
+    dplyr::select(id, time, Cc, treatment)
+  sim_n <- dplyr::bind_rows(
+    sim_n,
+    sim_n |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+  ) |>
+    dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+    dplyr::arrange(id, treatment, time)
+
+  dose_n <- ev_df |>
+    dplyr::filter(evid == 1L) |>
+    dplyr::select(id, time, amt, treatment)
+
+  conc_o <- PKNCA::PKNCAconc(sim_n, Cc ~ time | treatment + id,
+                             concu = "ug/mL", timeu = "day")
+  dose_o <- PKNCA::PKNCAdose(dose_n, amt ~ time | treatment + id,
+                             doseu = "mg")
+  ivls <- data.frame(
+    start   = c(0, start_ss),
+    end     = c(28, end_ss),
+    cmax    = TRUE,
+    tmax    = TRUE,
+    auclast = TRUE,
+    clast.obs = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_o, dose_o, intervals = ivls))
+}
+
+nca_588_iv <- run_md_pknca(sim_588_iv, ev_588_iv, start_ss = 196, end_ss = 224)
+nca_588_sc <- run_md_pknca(sim_588_sc, ev_588_sc, start_ss = 196, end_ss = 224)
+nca_575_sc <- run_md_pknca(sim_575_sc, ev_575_sc, start_ss = 140, end_ss = 168)
+
+# Summarise first-dose vs steady-state PKNCA geometric means
+summarise_nca_geomean <- function(res_obj) {
+  as.data.frame(res_obj$result) |>
+    dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "clast.obs"),
+                  !is.na(PPORRES), PPORRES > 0) |>
+    dplyr::mutate(interval = ifelse(start == 0, "Dose 1 (Days 0-28)", "Steady state")) |>
+    dplyr::group_by(treatment, interval, PPTESTCD) |>
+    dplyr::summarise(
+      gmean = exp(mean(log(PPORRES))),
+      .groups = "drop"
+    ) |>
+    tidyr::pivot_wider(names_from = PPTESTCD, values_from = gmean)
+}
+
+nca_md_tbl <- dplyr::bind_rows(
+  summarise_nca_geomean(nca_588_iv),
+  summarise_nca_geomean(nca_588_sc),
+  summarise_nca_geomean(nca_575_sc)
+) |>
+  dplyr::select(treatment, interval, cmax, tmax, auclast, clast.obs) |>
+  dplyr::rename(
+    "Treatment"         = treatment,
+    "Interval"          = interval,
+    "Cmax (ug/mL)"      = cmax,
+    "Tmax (day)"        = tmax,
+    "AUC0-tau (mg*d/L)" = auclast,
+    "Ctrough (ug/mL)"   = clast.obs
+  )
+
+knitr::kable(
+  nca_md_tbl,
+  digits  = 2,
+  caption = "Geometric mean first-dose and steady-state PKNCA parameters for Studies MEA115588 and MEA115575."
+)
+```
+
+## Deterministic verification of review claims
+
+The review states several exact typical-subject covariate effects (Reviewer's Comment 2(c), p. 100 / PDF p. 96; Appendix 4.1.8, p. 70 / PDF p. 66) and model-predicted trough accumulation ratios (Appendix 4.1.9, p. 78; Appendix 4.1.10, p. 84). We verify each claim deterministically (`rxode2::zeroRe()`).
+
+```{r deterministic-checks}
+# 1. Exact analytical covariate effects (Reviewer's Comment 2(c) and Study MEA112997)
+alb_low_pct   <- ((37 / 45)^(-0.733) - 1) * 100   # review: +15%
+alb_high_pct  <- ((53 / 45)^(-0.733) - 1) * 100   # review: -11%
+crcl_low_pct  <- ((46 / 102)^(0.164) - 1) * 100   # review: -12%
+crcl_high_pct <- ((242 / 102)^(0.164) - 1) * 100  # review: +15%
+wt30_auc_pct  <- (1.3^(-0.685) - 1) * 100         # review: -16%
+
+stopifnot(
+  abs(alb_low_pct - 15) < 1.0,
+  abs(alb_high_pct - (-11)) < 1.0,
+  abs(crcl_low_pct - (-12)) < 1.0,
+  abs(crcl_high_pct - 15) < 1.0,
+  abs(wt30_auc_pct - (-16)) < 1.0
+)
+
+# 2. Deterministic trough accumulation ratios at study-median typical covariates
+typ_iv <- rxode2::rxSolve(
+  ui_588_iv |> rxode2::zeroRe(),
+  events = rxode2::et(amt = 75, dur = 0.5 / 24, cmt = "central", ii = 28, addl = 7) |>
+    rxode2::et(c(0, 28, 112, 224)) |>
+    dplyr::mutate(WT = 77, ALB = 45, CRCL = 108),
+  rtol = 1e-8, atol = 1e-10
+)
+ar_588_iv_w16 <- typ_iv$Cc[typ_iv$time == 112][1] / typ_iv$Cc[typ_iv$time == 28][1]
+ar_588_iv_w32 <- typ_iv$Cc[typ_iv$time == 224][1] / typ_iv$Cc[typ_iv$time == 28][1]
+
+typ_sc <- rxode2::rxSolve(
+  ui_588_sc |> rxode2::zeroRe(),
+  events = rxode2::et(amt = 100, cmt = "depot", ii = 28, addl = 7) |>
+    rxode2::et(c(0, 28, 112, 224)) |>
+    dplyr::mutate(WT = 73, ALB = 45, CRCL = 102),
+  rtol = 1e-8, atol = 1e-10
+)
+ar_588_sc_w16 <- typ_sc$Cc[typ_sc$time == 112][1] / typ_sc$Cc[typ_sc$time == 28][1]
+ar_588_sc_w32 <- typ_sc$Cc[typ_sc$time == 224][1] / typ_sc$Cc[typ_sc$time == 28][1]
+
+typ_575 <- rxode2::rxSolve(
+  ui_575_sc,
+  events = rxode2::et(amt = 100, cmt = "depot", ii = 28, addl = 5) |>
+    rxode2::et(c(0, 28, 140, 168)) |>
+    dplyr::mutate(WT = 70),
+  omega = NA,
+  rtol = 1e-8, atol = 1e-10
+)
+ar_575_w20 <- typ_575$Cc[typ_575$time == 140][1] / typ_575$Cc[typ_575$time == 28][1]
+ar_575_w24 <- typ_575$Cc[typ_575$time == 168][1] / typ_575$Cc[typ_575$time == 28][1]
+
+# All typical accumulation ratios agree within 10% of the review's reported values
+stopifnot(
+  abs(ar_588_iv_w16 / 1.71 - 1) < 0.05,
+  abs(ar_588_iv_w32 / 1.66 - 1) < 0.10,
+  abs(ar_588_sc_w16 / 1.72 - 1) < 0.05,
+  abs(ar_588_sc_w32 / 1.65 - 1) < 0.10,
+  abs(ar_575_w20 / 1.98 - 1) < 0.06,
+  abs(ar_575_w24 / 1.94 - 1) < 0.05
+)
+
+checks_tbl <- tibble::tribble(
+  ~Metric,                                      ~Review, ~Simulated,
+  "MEA115588 IV Ctrough AR (Week 16 / Week 4)",  1.71,    round(ar_588_iv_w16, 2),
+  "MEA115588 IV Ctrough AR (Week 32 / Week 4)",  1.66,    round(ar_588_iv_w32, 2),
+  "MEA115588 SC Ctrough AR (Week 16 / Week 4)",  1.72,    round(ar_588_sc_w16, 2),
+  "MEA115588 SC Ctrough AR (Week 32 / Week 4)",  1.65,    round(ar_588_sc_w32, 2),
+  "MEA115575 SC Ctrough AR (Week 20 / Week 4)",  1.98,    round(ar_575_w20, 2),
+  "MEA115575 SC Ctrough AR (Week 24 / Week 4)",  1.94,    round(ar_575_w24, 2),
+  "CL change at ALB 37 vs 45 g/L (%)",          15.0,     round(alb_low_pct, 1),
+  "CL change at ALB 53 vs 45 g/L (%)",         -11.0,     round(alb_high_pct, 1),
+  "CL/F change at CRCL 46 vs 102 mL/min (%)",  -12.0,     round(crcl_low_pct, 1),
+  "CL/F change at CRCL 242 vs 102 mL/min (%)",  15.0,     round(crcl_high_pct, 1),
+  "MEA112997 AUC change for +30% WT (%)",      -16.0,     round(wt30_auc_pct, 1)
+)
+
+knitr::kable(
+  checks_tbl,
+  caption = "Deterministic verification of accumulation ratios and covariate effect magnitudes reported in FDA BLA 125526."
+)
+```
+
+# Assumptions and deviations
+
+* **Sponsor-fitted vs FDA-reviewed provenance.** All four packaged models (`FDA_2015_mepolizumab_mea115588_iv`, `FDA_2015_mepolizumab_mea115588_sc`, `FDA_2015_mepolizumab_mea112997_iv`, and `FDA_2015_mepolizumab_mea115575_sc`) were developed and fitted by the sponsor (GlaxoSmithKline LLC) and reviewed by FDA pharmacometrics reviewers. No FDA-refitted model in the review had a printed parameter table (the FDA reviewer's pooled SC `Model 008` reported only box plots and post-hoc geometric mean CL/F in Section 2.7.2).
+* **Study MEA115588 Tables 1 and 2 equation typography.** In the sponsor's Table 1 and Table 2 footnotes, `CL = EXP(theta1 + theta5*LOG(WT/70) + theta10*LOG(ALB/45) ) + theta11*LOG(CRCL/108) + eta1)` carries a stray closing parenthesis before the `CRCL` term (and Table 1 writes `theta4_2` in `V2`). Reviewer's Comment 2(c) confirms that `CRCL` acts as a multiplicative power covariate `(CRCL / ref)^theta` inside `EXP(...)` (`(46/102)^0.164 = -12%`, `(242/102)^0.164 = +15%`), which is the form implemented here.
+* **Study MEA115588 random-effect terms.** The Table 1 and Table 2 footnotes display generic `$PK` template lines containing `eta2` through `eta4` (IV) and `eta2` through `eta5` (SC), but the `Inter-individual variability` sections of both final models report only `omega^2_CL = 0.0431` (IV) and `omega^2_{CL/F} = 0.0825` (SC). Only the estimated `etalcl` random effect is encoded in each model.
+* **Proportional residual error parameterization.** Both Study MEA115588 tables state `Y = F + F * theta * (eps1)` with `theta = 0.223` (CV 22.3%, IV) and `theta = 0.241` (CV 24.1%, SC) under the row label `sigma^2_prop`, matching the NONMEM convention `Var(eps1) = 1 FIX` where `theta` is the proportional residual SD (`propSd`).
+* **Omitted residual error in Studies MEA112997 and MEA115575.** Appendix Tables 4.17 (Study MEA112997) and 4.26 (Study MEA115575) do not print residual error estimates, and Table 4.26 omits any IIV rows beyond the prose statement `CV=32.9%` on CL/F. Unprinted terms are omitted rather than fabricated from another study. For Study MEA115575, `etalcl ~ 0.1082` is computed as `0.329^2` to match GlaxoSmithKline's `CV% = sqrt(omega^2) * 100` reporting convention observed in Study MEA115588 Tables 1 (`sqrt(0.0431)*100 = 20.8%`) and 2 (`sqrt(0.0825)*100 = 28.7%`); the exact log-normal formula `log(1 + 0.329^2) = 0.1028` differs by ~5% on variance (~2.5% on SD).
+* **Other models in the review not packaged here.** Study MEA114092 (Tables 4.11 and 4.15) duplicates `Pouliquen_2015_mepolizumab_iv` and `Pouliquen_2015_mepolizumab_sc` identically and is not re-extracted. The 6-study pooled IV popPK analysis (report `2014N210473`, n = 327), the FDA reviewer's pooled SC `Model 008`, and the negative-binomial / logistic / Weibull / Cox exacerbation exposure-response models (Section 2.3, Table 3, where `EC50` was unestimable with ~800% SE) do not print runnable parameter tables in the review.
+* **Virtual cohort assumptions.** Because baseline covariate covariance matrices were not printed, `WT`, `ALB`, and `CRCL` were sampled independently from truncated log-normal/normal distributions matching each arm's published median and range. All baseline covariates were held time-fixed over the 24- to 48-week simulation windows.

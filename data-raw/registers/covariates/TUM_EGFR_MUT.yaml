@@ -1,0 +1,36 @@
+names:
+- TUM_EGFR_MUT
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of tumour-cell EGFR (epidermal growth factor receptor)
+  mutational status as assessed in the source paper. 1 = EGFR-mutant tumour (a sensitising
+  kinase-domain mutation such as exon 19 deletion or L858R, detected by sequencing
+  or an approved companion diagnostic); 0 = EGFR wild-type tumour. Time-fixed per
+  subject -- a somatic tumour-genotype call made at diagnosis, not a germline genotype.
+  In non-small-cell lung cancer, EGFR-mutant tumours are a distinct clinical entity
+  treated first-line with tyrosine-kinase inhibitors, and they respond markedly less
+  well to PD-1 / PD-L1 checkpoint blockade than EGFR wild-type tumours.
+reference_category: 0 (EGFR wild type). Wild type is the most frequent category in
+  every reported NSCLC cohort, so it is also the natural modelling reference.
+source_aliases:
+- alias: EGFRMUT
+  note: '`EGFRMUT` / `EFGR` -- Nagase 2020 Supporting Information R script (`datap$EFGR
+    = ifelse(datap$EGFRMUT == ''Positive'', 1, 0)`).'
+  from: bullet
+example_models:
+- Chatterjee_2016_pembrolizumab.R
+- Li_2025_patritumabDeruxtecan_plt_decrease.R
+- Nagase_2020_gefitinib_nsclc_tgi.R
+notes: 'Member of the `TUM_<MARKER>` somatic-tumour-genotype family (`TUM_TP53_MUT`,
+  `TUM_1P19Q_CODEL`, `TUM_IGHV_MUT`), NOT of the `SNP_<GENE>_RS<rsid>` germline-pharmacogenomics
+  family: this column encodes a tumour-cell mutation that changes tumour biology and
+  treatment sensitivity, not a host genotype affecting drug disposition. Distinct
+  from the covariate `CRCL`''s `eGFR` alias -- "EGFR" the receptor gene and "eGFR"
+  the estimated glomerular filtration rate are unrelated concepts that collide on
+  the all-caps spelling, so always spell the receptor column with the `TUM_` prefix.
+  Specific scope because the marker is meaningful only for tumour types in which EGFR
+  mutation is an established driver (predominantly NSCLC). Document the detection
+  assay per-model in `covariateData[[TUM_EGFR_MUT]]$notes`.'
+gloss: canonical for tumour EGFR mutation indicator
+section: Oncology

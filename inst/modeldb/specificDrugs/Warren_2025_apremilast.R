@@ -108,6 +108,9 @@ Warren_2025_apremilast <- function() {
 
     # Sigmoidal Imax inhibition of LPS-stimulated whole-blood IL-13 production,
     # expressed as the fraction of the maximum achievable inhibition (0-1).
-    il13Inhibition <- imax * Cc^hill / (ec50^hill + Cc^hill)
+    # max(Cc, 0): past washout, integration noise can take the concentration
+    # slightly negative, where the non-integer Hill power is NaN.
+    cc_pos <- max(Cc, 0)
+    il13Inhibition <- imax * cc_pos^hill / (ec50^hill + cc_pos^hill)
   })
 }

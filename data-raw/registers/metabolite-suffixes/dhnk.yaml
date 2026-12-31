@@ -1,0 +1,15 @@
+names:
+- dhnk
+role: Racemic (R,S)-dehydronorketamine (DHNK), the dehydrogenation product of norketamine.
+  Used as the analyte token for the fraction-metabolised parameter `fm_dhnk` and for
+  a model that assays DHNK without chiral separation; the enantiomer-resolved chains
+  take `sdhnk` / `rdhnk`.
+source_aliases:
+- alias: DHNK
+  note: '`DHNK` -- Kamp 2020 text and Table 1.'
+  from: header
+example_models: Kamp_2020_ketamine.R
+notes: Sibling of `nk` and `hnk`. Distinct from `sdhnk` / `rdhnk`, the single-enantiomer
+  DHNK species.
+gloss: canonical racemic dehydronorketamine suffix
+section: Per-paper additions (2026-05-28 naming audit)

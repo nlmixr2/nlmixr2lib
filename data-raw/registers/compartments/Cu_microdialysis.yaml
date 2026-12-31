@@ -1,0 +1,21 @@
+names:
+- Cu_microdialysis
+role: 'Algebraic output, not an ODE state: the unbound drug concentration in blood
+  plasma as measured by an intravascular microdialysis catheter after recovery correction,
+  `Cu_microdialysis <- fu_microdialysis * Cc`. Same units as `Cc`.'
+source_aliases:
+- alias: MD
+  note: '`MD` / `microdialysate` concentrations, `C_u,MD`.'
+  from: header
+- alias: microdialysate
+  note: '`MD` / `microdialysate` concentrations, `C_u,MD`.'
+  from: header
+example_models:
+- Wulkersdorfer_2024_piperacillin.R
+- Wulkersdorfer_2024_tazobactam.R
+notes: 'Ratified 2026-12-10. Intravascular only: microdialysate from a tissue (muscle,
+  subcutis, brain) is a tissue concentration (`Cu_brain`, `isf`), not this output.
+  Residual errors take the output suffix (`propSd_Cu_microdialysis`, `addSd_Cu_microdialysis`).
+  Pairs with `fu_microdialysis` (parameter-names.md).'
+gloss: canonical unbound plasma concentration measured by intravascular microdialysis
+section: Standard drug-disposition compartments

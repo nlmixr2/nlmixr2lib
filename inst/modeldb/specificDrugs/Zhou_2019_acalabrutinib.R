@@ -265,7 +265,7 @@ Zhou_2019_acalabrutinib <- function() {
     # renal clearance is carried as its own component so the split is
     # not lost, exactly as the paper reports it; the two components sum
     # back to 42.25 L/h.
-    lcl_nonren <- fixed(log(40.92))
+    lcl_nonrenal <- fixed(log(40.92))
     label("Non-renal (hepatic metabolic) systemic plasma clearance cl_nonren (L/h)")
     # Derived as total systemic clearance minus renal clearance:
     # 169 L/h x 0.25 - 1.33 L/h = 42.25 - 1.33 = 40.92 L/h.
@@ -311,7 +311,7 @@ Zhou_2019_acalabrutinib <- function() {
     vc <- exp(lvc)
     k12 <- exp(lk12)
     k21 <- exp(lk21)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal)
     fdepot <- exp(lfdepot)
 
@@ -319,7 +319,7 @@ Zhou_2019_acalabrutinib <- function() {
     # 2. Clearance assembly. Total systemic plasma clearance is the sum
     # of the two printed components, 40.92 + 1.33 = 42.25 L/h.
     # ------------------------------------------------------------------
-    cl <- cl_nonren + cl_renal
+    cl <- cl_nonrenal + cl_renal
     kel <- cl / vc
 
     # ------------------------------------------------------------------

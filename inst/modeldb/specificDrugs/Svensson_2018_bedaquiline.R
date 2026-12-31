@@ -70,7 +70,7 @@ Svensson_2018_bedaquiline <- function() {
     # simplification, the typical mean absorption time MAT relates to KTR by
     # MAT = (NN + 1) / KTR, where NN is the number of transit compartments.
     lmat   <- log(2.63)       ; label("Mean absorption time MAT (h)")  # Svensson 2018 Table 2 MAT = 2.63 h (RSE 5.0%)
-    nn_fix <- fixed(4)        ; label("Number of transit compartments; Savic-style integer (unitless)") # Svensson 2018 Table 2 NN = 4.00 (RSE 10.9%); held at the integer value 4 to allow an explicit four-transit ODE chain
+    ntr <- fixed(4)        ; label("Number of transit compartments; Savic-style integer (unitless)") # Svensson 2018 Table 2 NN = 4.00 (RSE 10.9%); held at the integer value 4 to allow an explicit four-transit ODE chain
 
     # Structural disposition: 3-compartment bedaquiline (parent) +
     # 2-compartment M2 metabolite. Apparent volumes and clearances (i.e.,
@@ -140,7 +140,7 @@ Svensson_2018_bedaquiline <- function() {
 
     # 2. Individual PK parameters.
     mat   <- exp(lmat + etalmat) * mat_form
-    nn    <- nn_fix
+    nn    <- ntr
     ktr   <- (nn + 1) / mat   # transit-chain rate (1/h); under KA = KTR with NN+1 first-order steps from depot to central, MAT = (NN+1)/KTR
 
     cl    <- exp(lcl   + etalcl)

@@ -1,0 +1,12 @@
+names:
+- vp_bone
+role: Vascular concentration in bone tissue.
+source_aliases:
+- alias: vp_bo
+  note: '`vp_bo` -- deprecated.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical PBPK bone vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

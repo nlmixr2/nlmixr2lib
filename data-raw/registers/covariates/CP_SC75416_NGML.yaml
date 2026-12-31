@@ -1,0 +1,26 @@
+names:
+- CP_SC75416_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of SC-75416 (a benzopyran selective
+  COX-2 inhibitor) supplied per record as a time-varying covariate, driving a concentration-effect
+  pain relief model. Observed concentrations in the founding fit; for predictions,
+  a measured or upstream-model profile.
+source_aliases:
+- alias: c_1ij
+  note: '`c_1ij` -- Kowalski 2008 equation (4), compound l = 1.'
+  from: bullet
+example_models:
+- Kowalski_2008_SC75416_painrelief.R
+- Kowalski_2008_valdecoxib_painrelief.R
+notes: 'Reference: enters an Emax term `emax * C / (ec50 + C)` on the cumulative logits
+  of the pain relief score, with `ec50 = 5500 ng/mL` (Kowalski 2008 Table 1, Model
+  IA). Reference values: median about 5,800-6,900 ng/mL from 0.5 to 6 h after a 60
+  mg oral solution in healthy volunteers (Kowalski 2008 Figure 2). Set to 0 for subjects
+  not given SC-75416. Member of the `CP_<DRUG>_<UNITS>` family, as `CP_MGL`''s Notes
+  prescribe for a new drug. The drug token is the development code without its hyphen,
+  matching the model file names.'
+gloss: canonical for instantaneous SC-75416 plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

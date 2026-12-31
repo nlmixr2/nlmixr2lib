@@ -101,7 +101,7 @@ Saporta_2024_afabicin_invitro <- function() {
     linoc <- fixed(log(1e6)); label("Log starting bacterial inoculum; design input (CFU/mL)")      # Methods: target inocula 1.6e5 to 2.0e7 CFU/mL; Figure 2 median starting inoculum about 6 log10 CFU/mL
 
     # ---- Bacterial growth (Table 1, in vitro column) --------------------
-    lkgrowth <- fixed(log(1.13)); label("Log bacterial growth rate constant kgrowth (1/h)")        # Table 1: kgrowth = 1.13 1/h (RSE 2.0%), footnote a: fixed from the growth-control fit
+    lkgrow <- fixed(log(1.13)); label("Log bacterial growth rate constant kgrowth (1/h)")        # Table 1: kgrowth = 1.13 1/h (RSE 2.0%), footnote a: fixed from the growth-control fit
     lkdeath <- fixed(log(0.179)); label("Log bacterial natural death rate constant kdeath (1/h)")  # Table 1: kdeath = 0.179 1/h (Fixed); Results: literature value (Nielsen 2007, ref 40)
     lbmax <- fixed(log(10^9.85)); label("Log maximum system capacity Bmax (CFU/mL)")               # Table 1: Bmax vitro = 9.85 log10 CFU/mL (RSE 1.0%), footnote a: fixed from the growth-control fit
 
@@ -125,7 +125,7 @@ Saporta_2024_afabicin_invitro <- function() {
 
   model({
     # ---- 1. Individual parameters ---------------------------------------
-    kgrowth <- exp(lkgrowth)
+    kgrowth <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     emax <- exp(lemax)

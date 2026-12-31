@@ -1,0 +1,24 @@
+names:
+- FORM_MF_INDGLYMF
+type: binary
+scope: specific
+units: (binary)
+description: Mometasone furoate (MF) product indicator. 1 = the MF dose was given
+  as the indacaterol/glycopyrronium/mometasone furoate (IND/GLY/MF) fixed-dose combination
+  via the Breezhaler device (150/50/80 or 150/50/160 ug); 0 = MF given as the indacaterol/mometasone
+  furoate (IND/MF) Breezhaler combination or as MF alone via Breezhaler.
+reference_category: 0 (IND/MF Breezhaler FDC, or MF monotherapy via Breezhaler).
+example_models: Bartels_2021_mometasoneFuroate.R
+notes: The fixed factor exists because the IND/GLY/MF product delivers a higher fine-particle
+  mass of MF, so its 80 and 160 ug strengths were developed to match the 160 and 320
+  ug strengths of IND/MF (Bartels 2021 Table 2). The paper calls 0.5 "a fixed multiplicative
+  factor on the bioavailability", but read as a multiplier it would give IND/GLY/MF
+  one quarter of the IND/MF exposure at matched ICS strength, contradicting the paper's
+  own report of equal simulated AUC0-24h; it is applied as a divisor of the nominal
+  dose. Distinct from [[FORM_MF_MEDIUM]], the dose-strength indicator that applies
+  to both FDC products. The MF Twisthaler monotherapy comparators (dose-normalisation
+  factor 2.5) are a separate formulation whose effects Bartels 2021 does not report;
+  do not encode them through this indicator.
+gloss: canonical for mometasone furoate delivered as the indacaterol/glycopyrronium/mometasone
+  furoate Breezhaler fixed-dose combination
+section: Formulation / assay / study

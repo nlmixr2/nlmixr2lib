@@ -94,7 +94,7 @@ clua_th6 <- 4.11                 # dL/h (theta_6)
 bua_pat <- vua * sua_pre
 clua_pat <- clua_th6 * (bua_th4 / bua_pat)
 patient_params <- c(WT = 99, CRCL = 70,   # representative-male CRYSTAL-like
-                    bua = bua_pat, clua = clua_pat)
+                    bua = bua_pat, cl_renal_ua = clua_pat)
 
 # 60 days of QD dosing; sampling every 3 h for resolution
 ev_typ <- rxode2::et(amt = 80,  cmt = "depot_febx", time = seq(0, 24*60, by = 24)) |>
@@ -162,7 +162,7 @@ sim_h_under <- as.data.frame(rxode2::rxSolve(mod, ev_holiday,
 bx_pat_over <- 8.94 * (bua_pat / bua_th4)
 patient_params_over <- c(WT = 99, CRCL = 70,
                           bua = bua_pat, bx = bx_pat_over,
-                          clua = clua_th6)   # NOT scaled for overproducer
+                          cl_renal_ua = clua_th6)   # NOT scaled for overproducer
 sim_h_over <- as.data.frame(rxode2::rxSolve(mod, ev_holiday,
                                              params = patient_params_over))
 
@@ -263,10 +263,10 @@ run_cohort <- function(reg_name, doses) {
     as.data.frame(et_i)
   })
   ev <- bind_rows(ev_list)
-  # Per-id covariate overrides (WT, CRCL, bua, clua)
+  # Per-id covariate overrides (WT, CRCL, bua, cl_renal_ua)
   cov_df <- data.frame(id = seq_len(n_cohort),
                        WT = wt_v, CRCL = crcl_v,
-                       bua = bua_v, clua = clua_v)
+                       bua = bua_v, cl_renal_ua = clua_v)
   sim <- rxode2::rxSolve(mod, ev, params = cov_df)
   as.data.frame(sim) |> mutate(regimen = reg_name)
 }

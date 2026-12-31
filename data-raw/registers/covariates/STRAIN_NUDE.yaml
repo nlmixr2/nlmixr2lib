@@ -1,0 +1,31 @@
+names:
+- STRAIN_NUDE
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-species mouse-strain indicator: 1 = subject is an Hsd:Athymic
+  Nude-Foxn1nu mouse, 0 = subject is a severe-combined-immunodeficient (SCID, C.B-17/IcrHan(R)Hsd-Prkdcscid)
+  mouse. Used when a preclinical popPK analysis pools the two immunocompromised strains
+  routinely used for xenograft work and estimates strain-specific absorption, bioavailability
+  or study-scaling parameters.'
+reference_category: 0 (SCID mouse in DeJongh 2025; other reference strains permitted
+  for future extractions provided the per-paper reference is documented in `covariateData[[STRAIN_NUDE]]$notes`).
+source_aliases:
+- alias: STR
+  note: '`STR` -- used in `DeJongh_2025_azd7648_mouse.R` (AZD7648 NONMEM dataset;
+    `STR = 0` SCID, `STR = 1` nude).'
+  from: bullet
+- alias: STRN
+  note: '`STRN` -- used in `DeJongh_2025_olaparib_mouse.R` (olaparib NONMEM dataset;
+    `STRN = 1` SCID, `STRN = 2` nude, so the indicator is `STRN - 1`).'
+  from: bullet
+example_models:
+- DeJongh_2025_azd7648_mouse.R
+- DeJongh_2025_olaparib_mouse.R
+notes: Member of the `STRAIN_<GROUP>` family established by `STRAIN_C57BI6`, which
+  explicitly invites parallel canonicals for additional strains. Note the two DeJongh
+  2025 source datasets encode the same biological covariate on different numeric scales
+  (0/1 vs 1/2); the canonical column is always the 0/1 indicator, and the per-model
+  `source_name` records which raw column it came from.
+gloss: canonical for athymic-nude mouse-strain indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

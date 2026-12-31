@@ -1,0 +1,8 @@
+names:
+- alpha_h
+role: Central hypoxic ventilatory-depression factor (dimensionless), Mann 2022 alphaH;
+  first-order relaxes toward a brain-O2-dependent target and multiplies the peripheral
+  drive in the total-ventilation synthesis.
+example_models: Mann_2022_respiratory_physiology.R
+gloss: canonical central hypoxic ventilatory-depression factor
+section: Mann 2022 respiratory / cerebrovascular physiology states

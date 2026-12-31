@@ -12,7 +12,8 @@ Morse_2022_ibuprofen <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Enters the Janmahasatian fat-free-mass prediction (Eq. 2) and the normal fat mass (Eqs. 3-4) used for both clearances and volumes. Standard 70 kg.",
-      source_name = "TBM / TBW"
+      source_name = "TBM / TBW",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     HT = list(
       description = "Body height",
@@ -20,7 +21,8 @@ Morse_2022_ibuprofen <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Converted to metres inside model() for the Janmahasatian fat-free-mass equation (Morse 2022 Eq. 2 uses HT in m).",
-      source_name = "HT"
+      source_name = "HT",
+      no_reference = "Input to the fat-free mass computed inside model(); the reference belongs to the FFM size effect."
     ),
     SEXF = list(
       description = "Biological sex, 1 = female, 0 = male",
@@ -88,7 +90,7 @@ Morse_2022_ibuprofen <- function() {
     lq <- log(10.5); label("Intercompartmental clearance Q2 for the standard individual; for a 70 kg reference (L/h)") # Table 3 Q2 = 10.5
     lvp <- log(4.37); label("Peripheral volume V2 for the standard individual; for a 70 kg reference (L)") # Table 3 V2 = 4.37
     lfdepot <- log(0.941); label("Oral bioavailability FIBU (fraction)") # Table 3 FIBU = 0.941
-    ltabs <- log(26.7); label("Absorption half-life for the fasted tablet (min)") # Table 3 T1/2ABS = 26.7 min
+    lthalf_abs <- log(26.7); label("Absorption half-life for the fasted tablet (min)") # Table 3 T1/2ABS = 26.7 min
     ltlag <- log(6.66); label("Absorption lag time for the fasted tablet (min)") # Table 3 TLAG = 6.66 min
 
     # Body-composition (normal fat mass) factors, Eqs. 3-5
@@ -124,7 +126,7 @@ Morse_2022_ibuprofen <- function() {
       0.0679354, -0.0553808, 0.186094, 0.2809
     )
     etalfdepot ~ 0.002601 # Table 3 FIBU PPV 5.1% -> 0.051^2
-    etaltabs ~ 0.619369 # Table 3 T1/2ABS PPV 78.7% -> 0.787^2
+    etalthalf_abs ~ 0.619369 # Table 3 T1/2ABS PPV 78.7% -> 0.787^2
     etaltlag ~ 0.654481 # Table 3 TLAG PPV 80.9% -> 0.809^2
     etaRUV ~ 0.356409 # Table 3 RUV PPV 59.7% -> 0.597^2 (Eq. 8 eta on the residual SD)
 
@@ -161,7 +163,7 @@ Morse_2022_ibuprofen <- function() {
     f_tlag_fast <- form_tab + e_form_apapibu_susp_tlag * FORM_APAPIBU_SUSP + e_form_powder_tlag * FORM_POWDER
     f_tabs_fed <- e_fed_tabs_tablet * form_tab + e_fed_tabs_susp * FORM_APAPIBU_SUSP + e_fed_tabs_powder * FORM_POWDER
     f_tlag_fed <- e_fed_tlag_tablet * form_tab + e_fed_tlag_susp * FORM_APAPIBU_SUSP + e_fed_tlag_powder * FORM_POWDER
-    tabs <- exp(ltabs + etaltabs) * (f_tabs_fast * (1 - FED) + f_tabs_fed * FED)
+    tabs <- exp(lthalf_abs + etalthalf_abs) * (f_tabs_fast * (1 - FED) + f_tabs_fed * FED)
     tlag <- exp(ltlag + etaltlag) * (f_tlag_fast * (1 - FED) + f_tlag_fed * FED)
     ka <- log(2) / (tabs / 60)
 

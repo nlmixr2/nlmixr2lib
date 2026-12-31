@@ -1,0 +1,31 @@
+names:
+- daily_dose
+role: 'Observation output of an empirical steady-state dose-concentration model: the
+  total daily dose (dose per day, e.g. mg/day; document the unit per model in `units`)
+  predicted to sustain a measured steady-state concentration, with the residual error
+  on the dose scale. The founding form is the Michaelis-Menten dose-rate relation
+  `daily_dose <- vmax * CTROUGH / (km + CTROUGH)`, in which `vmax` is the maximum
+  steady-state dose rate and `km` the steady-state concentration at half of it. Inverting
+  the typical-value model at a target concentration gives the starting dose, which
+  is how source papers use it.'
+source_aliases:
+- alias: DD
+  note: '`DD` -- Cai 2022 (''daily tacrolimus dose'', Eq. 7), used in `Cai_2022_tacrolimus_mm.R`.'
+  from: bullet
+- alias: R
+  note: '`R` -- the classical phenytoin dosing-rate notation (`R = Vmax * Css / (Km
+    + Css)`, Yukawa 1990 Eq. 1).'
+  from: bullet
+example_models: Cai_2022_tacrolimus_mm.R
+notes: 'Not an ODE state, so no `compartmentData` entry is required. Use it only when
+  the source paper fits the DOSE as the dependent variable (goodness-of-fit and VPC
+  axes in dose per day, residual error in dose units). Do not invert such a model
+  to predict a concentration `Cc` from a dose covariate: the dose-scale residual error
+  does not carry over, and the inverted prediction is undefined at or above `vmax`.
+  Equally, do not convert it to a compartmental Michaelis-Menten elimination model,
+  which needs a volume and an absorption rate the source does not estimate (`Yukawa_1990_phenytoin.R`
+  took that route with literature-assumed constants). A daily dose supplied as an
+  INPUT covariate is a different concept and uses the drug-specific `DOSE_<drug>_MGD`
+  covariate columns in `covariate-columns.md`.'
+gloss: canonical model-predicted steady-state total daily dose output
+section: Steady-state dose-prediction outputs

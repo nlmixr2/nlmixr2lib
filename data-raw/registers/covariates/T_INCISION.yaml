@@ -1,0 +1,23 @@
+names:
+- T_INCISION
+type: continuous
+scope: general
+units: min
+description: Time of surgical incision relative to model time zero (the modelled treatment).
+  Used to derive a time-varying 0/1 indicator **inside** `model()` as `t >= T_INCISION`,
+  which avoids carrying a time-varying covariate column. Member of the auto-approved
+  `T_<event>` family.
+source_aliases:
+- alias: I
+  note: '`I` -- Dings 2026 Eqs A12-A14 use the derived indicator directly (0 before
+    incision, 1 after).'
+  from: bullet
+example_models: Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: 'Reference: Reference values observed: 5 min after treatment (Dings 2026 typical
+  parturient). General scope. Supplying the event *time* as a time-fixed covariate
+  and deriving the indicator in `model()` is strongly preferred over supplying the
+  indicator as a time-varying column: rxode2 silently drops covariate columns assigned
+  onto an `rxEt` object, so a time-varying indicator is a recurring source of vignettes
+  that render cleanly while modelling nothing.'
+gloss: canonical for time from the modelled treatment to surgical incision
+section: Surgical history / disease state

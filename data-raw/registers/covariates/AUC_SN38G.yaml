@@ -1,0 +1,20 @@
+names:
+- AUC_SN38G
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Per-course area under the total SN-38 glucuronide (SN-38G, the inactive
+  UGT1A1 conjugate of the irinotecan metabolite SN-38) plasma concentration-time curve
+  after an intravenous irinotecan dose, estimated from a population PK model''s individual
+  parameters and supplied as a static exposure column to an exposure-response model
+  that carries no PK compartments. The integration window is model-specific and stated
+  in `covariateData[[AUC_SN38G]]$notes`. Units: Document per-model via `covariateData[[AUC_SN38G]]$units`.'
+example_models: Xie_2002_irinotecan_diarrhea_sn38g.R
+notes: 'Reference: enters uncentred, linearly on the logit scale, in the founding
+  model. Member of the `AUC_<DRUG>` family with the registered metabolite suffix `sn38g`,
+  as `AUC_MPAG` and `AUC_HTBZ` name metabolites. The window is recorded per model,
+  not in the name. Distinct from `AUC_IRINOTECAN` (parent) and from any SN-38 exposure
+  column.'
+gloss: canonical for course-specific SN-38 glucuronide plasma AUC used as an exposure-response
+  predictor
+section: Drug exposure metrics

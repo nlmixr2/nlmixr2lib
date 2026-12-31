@@ -1,0 +1,439 @@
+---
+title: "IL-6-mediated CYP3A and CYP2C19 suppression after hip surgery (Lenoir 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{IL-6-mediated CYP3A and CYP2C19 suppression after hip surgery (Lenoir 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  dpi = 96
+)
+```
+
+```{r libraries, message = FALSE, warning = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+
+mod <- rxode2::rxode2(readModelDb("Lenoir_2022_interleukin6_cyp_pbpk"))
+```
+
+## Scope of this model
+
+Lenoir et al. (2022) built Simcyp V19 PBPK models to predict how the
+inflammation that follows elective hip surgery, together with routine
+postoperative esomeprazole, changes CYP3A and CYP2C19 activity as measured with
+the Geneva phenotyping cocktail (midazolam for CYP3A, omeprazole for CYP2C19).
+The paper has five layers:
+
+1. an IL-6 "compound" (Table S2): one-compartment-equivalent disposition plus
+   in vitro suppression constants for hepatic CYP3A4, CYP3A5 and CYP2C19;
+2. midazolam and 1-OH-midazolam (Table S1);
+3. omeprazole and 5-OH-omeprazole (Table 1);
+4. esomeprazole as a reversible and mechanism-based CYP2C19 inhibitor (Table 2);
+5. dried-blood-spot to plasma conversion equations (Methods, Eqs. 1-4).
+
+**What the model contains.** Layer 1 only: IL-6 disposition driving the
+enzyme-turnover equation for the three hepatic isoenzymes. This is the
+drug-disease interaction layer, and it is the same structure as
+`Machavaram_2013_interleukin6_cyp3a_pbpk` and
+`Willemin_2024_interleukin6_cyp_pbpk` in this library, with this paper's own
+surgical IL-6 input and its own suppression constants (notably a CYP3A5
+potency, Indmax 0.0343 and IndC50 51.0 pg/mL, that differs from the CYP3A4
+value the other models reuse for CYP3A5).
+
+**What the model does not contain.** Layers 2-4 are Simcyp compound files whose
+clearances are printed only as recombinant `CLint` per pmol of isoform (for
+example omeprazole CYP2C19 62.593 and esomeprazole CYP2C19 24.3
+uL/min/pmol) or as `Vmax` per pmol or mg of isoform (midazolam). Converting any
+of them into a systemic clearance needs the CYP abundances, the microsomal
+protein per gram of liver, the liver weight and the hepatic blood flow of the
+Simcyp population library; none of them is printed in the paper or its
+supplements, and the four deposited model files are compound files that do not
+carry them either. Without a reproducible probe-drug layer there is also no
+victim for the paper's printed concentration ratios to act on, so the Figure 4
+probe-concentration comparisons are not reproduced. The DBS-to-plasma equations
+(layer 5) are bioanalytical conversions, not part of a model.
+
+## Population
+
+The observed data are from 30 adults undergoing elective hip surgery at Geneva
+University Hospitals who took the Geneva cocktail before surgery, on
+postoperative days 1 and 3 and at discharge (day 5-6), with systemic IL-6
+measured before surgery, on each of the first three postoperative days and at
+discharge (Methods, "PK data" and "Systemic IL-6 concentrations"; patient
+demographics are in the earlier cohort report, Lenoir 2021). Three quarters of
+the patients took esomeprazole 40 mg in the evening after surgery. The
+simulations used 10 trials of 10 subjects for 8 days in the Simcyp default
+healthy Caucasian population, with IL-6 added as "inhibitor 1" and esomeprazole
+as "inhibitor 2". The paper does not report the virtual population's body
+weight; this vignette uses a 70 kg typical subject.
+
+## Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| IL-6 clearance `lcl` | 1.00 L/h | Table S2, `Cl iv` |
+| IL-6 volume `lvc` | 0.43 L/kg | Table S2, `Vss` (minimal PBPK, reduced to one compartment) |
+| IL-6 molecular weight | 21,000 g/mol | Table S2 (used to convert IndC50 from uM to pg/mL) |
+| `emax_3a4`, `ec50_3a4` | 0.2406 - 1; 3.4841e-6 uM = 73.17 pg/mL | Table S2, `Ind max` / `IndC50` CYP3A4 |
+| `emax_3a5`, `ec50_3a5` | 0.0343 - 1; 2.42857e-6 uM = 51.0 pg/mL | Table S2, CYP3A5 |
+| `emax_2c19`, `ec50_2c19` | 0.214 - 1; 3.39524e-6 uM = 71.3 pg/mL | Table S2, CYP2C19 |
+| `kdeg_3a4` | 0.0193 /h | Machavaram 2013 (paper ref 30, cited for the enzyme equation) |
+| `kdeg_3a5` | 0.0174 /h | Back-solved from Figure S2a (this vignette) |
+| `kdeg_2c19` | 0.0200 /h | Back-solved from Figure S2b (this vignette) |
+| `propSd` | 0 | Not reported (simulation study) |
+| IL-6 disposition ODE | `d/dt(central) = -CL/V * central` | Table S2 (minimal PBPK with Vss only) |
+| Enzyme turnover ODE | `dE/dt = kdeg * (1 + emax * C/(ec50 + C) - E)` | Methods "Modeling of enzyme dynamics", citing Machavaram 2013 |
+| IL-6 input | 30 x 1-h infusions of 9e-5 mg from 9 a.m. day 1 | Methods "Modeling of IL-6 profiles" and simulation design |
+| Gut suppression = hepatic | assumption, no gut state | Methods "Modeling of IL-6 profiles" |
+
+## The surgical IL-6 input
+
+The paper represents the postoperative IL-6 surge as 30 consecutive one-hour
+infusions of 9e-5 (a constant 9e-5 per hour for 30 hours), starting at 9 a.m. on
+day 1. Simcyp doses are in mg, so the input is 9e-5 mg/h, approaching
+`Css = R/CL` = 90 pg/mL.
+
+```{r il6-events}
+il6_events <- function(start = 0, wt = 70, t_end = 168, by = 0.5) {
+  dose <- data.frame(
+    id = 1L, time = start + 0:29, amt = 9e-5, rate = 9e-5,
+    evid = 1L, cmt = "central"
+  )
+  obs <- data.frame(
+    id = 1L, time = sort(unique(c(seq(0, t_end, by = by), start + 30))),
+    amt = 0, rate = 0, evid = 0L, cmt = "central"
+  )
+  dplyr::bind_rows(dose, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid)) |>
+    dplyr::mutate(WT = wt)
+}
+
+sim_fig1 <- rxode2::rxSolve(mod, il6_events(start = 0), returnType = "data.frame")
+```
+
+### Replicate Figure 1
+
+The predicted line of Figure 1, digitised by the maintainers, is compared with
+the packaged model. The Figure 1 time axis starts with the IL-6 input (the
+predicted peak sits at the end of the 30-hour input), so the input starts at
+t = 0 here.
+
+```{r fig1}
+fig1_pred <- data.frame(
+  time = c(6, 12, 18, 24, 27, 30, 36, 48, 60, 72, 96, 120, 144, 166),
+  il6 = c(16.86, 30.37, 41.12, 49.89, 53.93, 57.26, 46.91, 32.04, 22.29, 15.85, 8.31, 4.48, 2.52, 1.62)
+)
+fig1_obs <- data.frame(
+  time = c(0, 24, 48, 72, 120, 144),
+  il6 = c(1.3, 50.9, 29.5, 14.0, 4.2, 2.9)
+)
+
+ggplot(sim_fig1, aes(time, Cc)) +
+  geom_line(colour = "firebrick") +
+  geom_point(data = fig1_pred, aes(time, il6), shape = 1, colour = "firebrick") +
+  geom_point(data = fig1_obs, aes(time, il6), colour = "steelblue", size = 2) +
+  scale_x_continuous(breaks = seq(0, 168, 24)) +
+  labs(
+    x = "Time (h)", y = "IL-6 (pg/mL)",
+    caption = paste(
+      "Replicates Figure 1 of Lenoir 2022. Line: packaged model (70 kg).",
+      "Open circles: digitised predicted line; filled: observed means."
+    )
+  )
+
+chk_fig1 <- fig1_pred |>
+  dplyr::mutate(
+    model = approx(sim_fig1$time, sim_fig1$Cc, time)$y,
+    pct_diff = 100 * (model / il6 - 1)
+  )
+knitr::kable(chk_fig1, digits = 2, caption = "Packaged model vs the digitised Figure 1 predicted line.")
+
+peak <- sim_fig1[which.max(sim_fig1$Cc), ]
+stopifnot(
+  abs(peak$time - 30) < 0.01,
+  abs(peak$Cc / 57.26 - 1) < 0.03,
+  all(abs(chk_fig1$pct_diff[chk_fig1$time >= 12 & chk_fig1$time <= 48]) < 5)
+)
+```
+
+The rising phase and the peak (`r round(peak$Cc, 1)` pg/mL against 57.3 pg/mL)
+agree within a few percent. The packaged model declines faster than the
+published line after about 60 h (by 11 percent at 72 h and 36 percent at
+120 h): the Figure 1 line is the mean of a Simcyp virtual population, and a
+mean over subjects with different volumes decays more slowly than the
+typical-value curve. The paper reports no variability for the IL-6 parameters,
+so the packaged model carries none.
+
+### Non-compartmental analysis against Table 3
+
+```{r nca}
+conc <- sim_fig1 |>
+  dplyr::filter(!is.na(Cc)) |>
+  # A single-subject solve returns no `id` column.
+  dplyr::transmute(id = 1L, time, Cc, treatment = "IL-6 surgical input")
+dose <- data.frame(id = 1L, time = 0, amt = 30 * 9e-5, treatment = "IL-6 surgical input")
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose, amt ~ time | treatment + id),
+  intervals = data.frame(
+    start = 0, end = 168,
+    cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE
+  )
+))
+
+# Table 3, "Simulation" column, converted from mg/L to pg/mL (x 1e6).
+ref_tab3 <- data.frame(
+  treatment = "IL-6 surgical input",
+  cmax = 0.0001 * 1e6,
+  auclast = 0.0018 * 1e6,
+  half.life = 32.6
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = ref_tab3,
+  by = "treatment",
+  params = c("cmax", "auclast", "half.life"),
+  units = c(cmax = "pg/mL", auclast = "h*pg/mL", half.life = "h")
+)
+knitr::kable(cmp, caption = "IL-6 NCA: packaged model (Simulated) against the Table 3 simulated values (Reference).")
+
+auc_fig1 <- with(
+  rbind(data.frame(time = 0, il6 = 0), fig1_pred),
+  sum(diff(time) * (head(il6, -1) + tail(il6, -1)) / 2)
+)
+auc_mod <- subset(as.data.frame(nca_res$result), PPTESTCD == "auclast")$PPORRES
+stopifnot(abs(auc_mod / auc_fig1 - 1) < 0.10)
+```
+
+All three rows differ from Table 3 by more than 20 percent, and the reasons are
+in the paper's reporting rather than the model:
+
+* **Cmax** is printed to four decimal places in mg/L (0.0001 mg/L); the
+  model's
+  `r round(subset(as.data.frame(nca_res$result), PPTESTCD == "cmax")$PPORRES, 1)`
+  pg/mL (5.7e-5 mg/L) prints as 0.0001 at that precision, and the paper's own
+  Figure 1 peak is 57 pg/mL.
+* **AUC.** The trapezoidal AUC of the paper's own Figure 1 predicted line over
+  0-166 h is `r round(auc_fig1)` pg.h/mL, against `r round(auc_mod)` pg.h/mL for
+  the packaged model (within 10 percent, asserted above). The Table 3 value of
+  0.0018 mg.h/L (1800 pg.h/mL) is a geometric mean over the virtual population
+  that cannot be reconciled with the paper's Figure 1 curve; with the
+  clearance fixed at 1.00 L/h, `AUCinf = Dose/CL` = 2700 pg.h/mL for every
+  subject.
+* **Half-life.** Table 3 reports the mean of individual half-lives over a
+  population with unreported variability in volume; the typical 70 kg value is
+  `0.693 * 0.43 * 70 / 1.00` = 20.9 h.
+
+## CYP activity time courses (Figure S2)
+
+Figure S2 plots the Simcyp "multiplier of active enzyme" over 300 h. Its time
+axis starts at 7 a.m. on day 1, so the IL-6 input starts at t = 2 h.
+
+```{r s2-sim}
+sim_s2 <- rxode2::rxSolve(
+  mod, il6_events(start = 2, t_end = 305, by = 1),
+  returnType = "data.frame"
+)
+```
+
+### CYP3A4 and CYP3A5
+
+The orange curves of Figure S2a ("with midazolam and both inhibitors") reflect
+IL-6 only, because the esomeprazole CYP3A interaction retained by the paper is
+reversible (Table 2) and does not change the amount of active enzyme; the
+"midazolam only" curves stay at 100 percent. Points digitised by the
+maintainers:
+
+```{r s2a-data}
+s2a <- data.frame(
+  time = rep(c(40, 50, 60, 70, 80, 100, 125, 150, 175, 200, 250, 300), 2),
+  enzyme = rep(c("CYP3A4", "CYP3A5"), each = 12),
+  pct = c(
+    83.1, 80.7, 80.0, 80.2, 81.0, 83.5, 86.9, 90.0, 92.5, 94.5, 96.9, 98.2,
+    78.6, 76.2, 75.7, 76.2, 77.4, 80.6, 85.0, 88.6, 91.5, 93.6, 96.3, 97.8
+  )
+)
+```
+
+`kdeg_3a5` is not printed in any source, so it is back-solved here from the
+CYP3A5 points with every other parameter held at its packaged value:
+
+```{r kdeg-3a5}
+ev_s2 <- il6_events(start = 2, t_end = 305, by = 1)
+s2a_3a5 <- subset(s2a, enzyme == "CYP3A5")
+sse_3a5 <- function(k) {
+  s <- rxode2::rxSolve(mod, ev_s2, params = c(kdeg_3a5 = k), returnType = "data.frame")
+  sum((100 * approx(s$time, s$enzyme_3a5, s2a_3a5$time)$y - s2a_3a5$pct)^2)
+}
+fit_3a5 <- optimize(sse_3a5, c(0.005, 0.05))
+fit_3a5$minimum
+stopifnot(abs(fit_3a5$minimum - 0.0174) < 5e-4)
+```
+
+```{r s2a-plot}
+sim_s2a <- dplyr::bind_rows(
+  data.frame(time = sim_s2$time, enzyme = "CYP3A4", pct = 100 * sim_s2$enzyme_3a4),
+  data.frame(time = sim_s2$time, enzyme = "CYP3A5", pct = 100 * sim_s2$enzyme_3a5)
+)
+ggplot(sim_s2a, aes(time, pct)) +
+  geom_line(colour = "darkorange") +
+  geom_point(data = s2a, colour = "black", shape = 1) +
+  facet_wrap(~enzyme) +
+  coord_cartesian(ylim = c(60, 100)) +
+  labs(
+    x = "Time (h)", y = "Active enzyme (% of baseline)",
+    caption = "Replicates Figure S2a of Lenoir 2022. Line: packaged model; circles: digitised curve."
+  )
+
+chk_s2a <- s2a |>
+  dplyr::mutate(
+    model = dplyr::if_else(
+      enzyme == "CYP3A4",
+      100 * approx(sim_s2$time, sim_s2$enzyme_3a4, time)$y,
+      100 * approx(sim_s2$time, sim_s2$enzyme_3a5, time)$y
+    ),
+    diff_points = model - pct
+  )
+chk_s2a |>
+  dplyr::group_by(enzyme) |>
+  dplyr::summarise(
+    nadir_model = min(model), nadir_figure = min(pct),
+    max_abs_diff = max(abs(diff_points))
+  ) |>
+  knitr::kable(digits = 1, caption = "Packaged model vs digitised Figure S2a (percentage points of baseline activity).")
+
+stopifnot(
+  max(abs(chk_s2a$diff_points[chk_s2a$enzyme == "CYP3A5"])) < 3,
+  max(abs(chk_s2a$diff_points[chk_s2a$enzyme == "CYP3A4"])) < 5
+)
+```
+
+CYP3A5 is reproduced within about 2 percentage points. CYP3A4 runs
+1.4-3.9 percentage points above the published curve, most around the nadir
+(about 84 against 80 percent): with the printed potency (Indmax 0.2406, IndC50 73.2
+pg/mL) and the 70 kg typical IL-6 profile, the suppression is slightly shallower
+than the population-mean curve Simcyp plotted. The least-squares kdeg (about
+0.024 /h) leaves almost the same gap and distorts the recovery, so `kdeg_3a4` keeps the value printed by Machavaram
+2013, the source this paper cites for the equation.
+
+### CYP2C19
+
+Both curves in Figure S2b include omeprazole, which inactivates CYP2C19 itself
+(mechanism-based inhibition, Table 1), and the orange curve adds esomeprazole's
+reversible and mechanism-based inhibition; neither drug is part of this model,
+so the figure cannot be replicated directly. It does pin `kdeg_2c19`: once
+omeprazole (half-life about 1 h) has cleared, the omeprazole-only curve
+recovers towards 100 percent at the enzyme resynthesis rate, so each
+inter-dose segment is a first-order approach `100 - D * exp(-kdeg * t)`.
+Points digitised by the maintainers from the blue curve:
+
+```{r kdeg-2c19}
+s2b <- data.frame(
+  segment = rep(c("35-70 h", "85-119 h", "160-220 h"), c(8, 8, 7)),
+  time = c(seq(35, 70, 5), seq(85, 115, 5), 119, seq(160, 220, 10)),
+  pct = c(
+    77.36, 79.55, 81.33, 83.51, 85.05, 86.42, 87.88, 89.09,
+    78.58, 80.52, 82.46, 84.00, 85.70, 86.91, 88.04, 89.17,
+    76.31, 80.84, 84.24, 86.99, 89.42, 91.20, 92.65
+  )
+)
+fits_2c19 <- s2b |>
+  dplyr::group_by(segment) |>
+  dplyr::group_modify(function(d, key) {
+    t0 <- min(d$time)
+    m <- stats::nls(pct ~ 100 - D * exp(-k * (time - t0)), data = d, start = list(D = 20, k = 0.02))
+    data.frame(kdeg = unname(coef(m)["k"]))
+  })
+knitr::kable(fits_2c19, digits = 4, caption = "CYP2C19 degradation rate constant from each recovery segment of Figure S2b.")
+stopifnot(abs(mean(fits_2c19$kdeg) - 0.0200) < 1e-3)
+```
+
+The three segments agree to within a few percent, and their mean is the
+packaged `kdeg_2c19` of 0.0200 /h (a 35 h turnover half-life). The packaged
+model's IL-6-only CYP2C19 time course, which the paper does not plot on its
+own, is:
+
+```{r s2b-plot}
+ggplot(sim_s2, aes(time, 100 * enzyme_2c19)) +
+  geom_line(colour = "darkorange") +
+  coord_cartesian(ylim = c(60, 100)) +
+  labs(
+    x = "Time (h)", y = "Active CYP2C19 (% of baseline)",
+    caption = "Packaged model: IL-6 effect alone (no omeprazole or esomeprazole)."
+  )
+```
+
+## Steady-state check
+
+At a clamped IL-6 concentration `C`, each enzyme settles at
+`1 + emax * C / (ec50 + C)`. A long infusion of 1e-4 mg/h holds IL-6 at
+`R/CL` = 100 pg/mL, and the solved enzyme pools must reproduce that closed form.
+
+```{r steady-state}
+ev_ss <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 1e-4 * 2000, rate = 1e-4, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = c(0, 1500), amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  dplyr::mutate(WT = 70)
+ss <- rxode2::rxSolve(mod, ev_ss, returnType = "data.frame") |> dplyr::filter(time == 1500)
+closed <- c(
+  enzyme_3a4 = 1 - 0.7594 * 100 / (73.1661 + 100),
+  enzyme_3a5 = 1 - 0.9657 * 100 / (51.0 + 100),
+  enzyme_2c19 = 1 - 0.786 * 100 / (71.3 + 100)
+)
+knitr::kable(
+  data.frame(
+    enzyme = names(closed),
+    model = unlist(ss[1, names(closed)]),
+    closed_form = closed
+  ),
+  digits = 4, row.names = FALSE,
+  caption = "Enzyme activity at a 100 pg/mL IL-6 clamp after 1500 h."
+)
+stopifnot(
+  nrow(ss) == 1,
+  abs(ss$Cc - 100) < 0.01,
+  all(abs(unlist(ss[1, names(closed)]) - closed) < 1e-4)
+)
+```
+
+## Assumptions and deviations
+
+* **IL-6 dose unit.** The paper states the IL-6 input as "30 doses of
+  9 x 10^-5 ug/h". Read in ug, the IL-6 peak would be 0.06 pg/mL. Read in mg
+  (Simcyp's dose unit), the 70 kg typical model reproduces the Figure 1
+  predicted peak (57 pg/mL) within 1 percent and the Table 3 Cmax (0.0001 mg/L).
+  The packaged model and this vignette use mg.
+* **Body weight.** Not reported for the virtual population; 70 kg is used, at
+  which the Figure 1 peak is reproduced.
+* **Minimal PBPK reduced to one compartment.** Table S2 prints only `Vss` and
+  `CLiv` for IL-6; the volume is `Vss` times body weight.
+* **No variability.** The paper reports no between-subject variability for the
+  IL-6 compound, so the model is deterministic. The published curves are
+  population means, which explains the slower terminal IL-6 decline and the
+  slightly deeper CYP3A4 nadir in the figures.
+* **Degradation rate constants.** None is printed by the paper. `kdeg_3a4` =
+  0.0193 /h is taken from Machavaram 2013, the source the paper cites for the
+  equation. `kdeg_3a5` and `kdeg_2c19` were back-solved by the maintainers from
+  points digitised from Figure S2, as shown above.
+* **Time origins.** Figure 1 is read with the IL-6 input starting at t = 0;
+  Figure S2 with the input at t = 2 h (9 a.m., simulation starting at 7 a.m.).
+* **Gut CYP.** The paper assumed intestinal suppression equals hepatic
+  suppression and applied it within Simcyp; no gut state is declared.
+* **Not reproduced.** The midazolam, 1-OH-midazolam, omeprazole,
+  5-OH-omeprazole and esomeprazole layers, the DBS-to-plasma conversions and
+  the Figure 2-4 probe-drug comparisons (see "Scope of this model").
+* **Table 3 IL-6 AUC and half-life** do not match the paper's own Figure 1
+  curve; the comparison table flags them and the text above explains why.

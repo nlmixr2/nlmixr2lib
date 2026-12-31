@@ -1,0 +1,37 @@
+names:
+- FORM_ASV_SOFTGEL
+type: binary
+scope: specific
+units: (binary)
+description: Asunaprevir (ASV) formulation indicator. 1 = the dose was given as the
+  phase-3 soft-gel capsule (100 mg twice daily), the food-effect-mitigating formulation
+  selected for commercial use; 0 = given as the phase-2 film-coated tablet (200 or
+  600 mg twice daily), the reference formulation.
+reference_category: 0 (phase-2 film-coated tablet; `FORMref` is stated as the phase-2
+  tablet formulation in Osawa 2018).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- Osawa 2018 source-column convention, defined in the Table 2 footnote
+    as "FORM, formulation (phase 2 film-coated tablet vs phase 3 soft-gel capsule)".'
+  from: bullet
+example_models: Osawa_2018_asunaprevir.R
+notes: '**The paper tabulates this as an effect on `F`, not on CL/F and V/F separately,
+  and the two readings are the same parameter.** Bioavailability is not identifiable
+  from oral-only data, so an F effect manifests identically in the apparent quantities
+  CL/F and V/F; Osawa 2018 Table 2 therefore prints one coefficient labelled "F ~
+  FORM" while its displayed equations apply that coefficient to each of CL/F and V/F.
+  Encode it once and multiply both -- the elimination rate constant CL/V is then formulation-independent
+  and only the concentration level moves, which is the intended meaning. The Osawa
+  2018 Figure 3 caption states the reading explicitly ("Relative bioavailability was
+  computed from CL/F (phase 3 formulation, soft-gel capsule)/CL/F (phase 2 formulation,
+  film-coated tablet), or V/F (phase 3 formulation)/V/F (phase 2 formulation)"). Distinct
+  from `FORM_ASV_LIQUID`, the other registered asunaprevir formulation indicator:
+  that one contrasts liquid forms (suspension, solution) against solid forms (capsule,
+  tablet) in the Wang 2018 meta-analysis, whereas both arms here are solid oral forms
+  and the contrast is soft-gel capsule versus film-coated tablet. A dataset pooling
+  both analyses would need both columns, and they are not complements of one another.
+  Also distinct from the generic `FORM_CAPSULE` / `FORM_TABLET` indicators, which
+  do not name a drug. Specific scope, as for every drug-specific member of the `FORM_<drug>_<formulation>`
+  family.'
+gloss: canonical for the asunaprevir soft-gel capsule formulation indicator
+section: Formulation / assay / study

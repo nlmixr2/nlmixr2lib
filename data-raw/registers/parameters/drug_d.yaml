@@ -1,0 +1,18 @@
+names:
+- drug_d
+- drug_r
+type: paper-named-param
+role: 'Constant, time-averaged effects of a drug combination on a damage-repair aging
+  model: `drug_d` is the fractional suppression of damage accrual (enters as `1 -
+  drug_d`), `drug_r` the repair-induction input (enters as `krapa * drug_r`). They
+  stand in for PK and are set per scenario rather than estimated.'
+source_aliases:
+- alias: drug_D
+  note: '`drug_D`, `drug_R` -- Goryanin 2026 Methods; `drug_D_ageing` / `drug_D_baseline`,
+    `drug_R_ageing` / `drug_R_baseline` -- SBML.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: 'Wrap in `fixed()`: they are scenario inputs, not estimates. Override per scenario
+  through `ini()`.'
+gloss: canonical time-averaged combination-therapy scenario scalars
+section: Paper-named mechanistic parameters

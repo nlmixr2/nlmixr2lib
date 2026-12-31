@@ -1,0 +1,37 @@
+names:
+- TUM_IGHV_MUT
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary indicator of the somatic hypermutation status of the immunoglobulin
+  heavy-chain variable region (IGHV) gene rearrangement in a mature B-cell clone,
+  most commonly assayed in chronic lymphocytic leukaemia (CLL). 1 = IGHV-mutated (the
+  clone carries >= 2% divergence from the closest germline IGHV sequence); 0 = IGHV-unmutated
+  (< 2% divergence). Time-fixed per subject -- IGHV status is fixed at the point of
+  clonal transformation and does not change with therapy. Note the prognostic polarity:
+  unlike most mutation indicators, the MUTATED state is the FAVOURABLE one in CLL
+  (IGHV-mutated disease has an indolent course, IGHV-unmutated disease is aggressive),
+  so a positive coefficient on this column usually corresponds to a *lower* disease
+  burden.'
+reference_category: 0 (IGHV-unmutated).
+source_aliases:
+- alias: IMPIGVHMS
+  note: '`IMPIGVHMS` (Ibrahim 2023 nlmixr control stream, Supporting Information S4
+    run100: `igvh <- IMPIGVHMS`) -- the `IMP` prefix records that missing categorical
+    covariates (n <= 6) were mode-imputed per Ibrahim 2023 Appendix S1 section 2.
+    Note the source column transposes the `VH` / `HV` letters relative to the standard
+    `IGHV` abbreviation.'
+  from: bullet
+example_models: Ibrahim_2023_ibrutinib_leukocyte_spd.R
+notes: 'Specific scope; a somatic B-cell-clone genotype call rather than a host germline
+  variant, so it belongs to the `TUM_<MARKER>` family (`TUM_TP53_MUT`, `TUM_1P19Q_CODEL`)
+  and NOT to the `SNP_<GENE>_RS<rsid>` germline-pharmacogenomics family. Encoded as
+  an effect on a disease-burden parameter rather than on a PK parameter, which is
+  the typical use: IGHV status is a disease-biology marker, not a metabolism marker.
+  When a source paper reports the covariate with the opposite polarity (an "IGHV-unmutated
+  = 1" column, which some CLL papers use because unmutated is the high-risk group),
+  convert on ingestion with `TUM_IGHV_MUT = 1 - <source column>` and record the transformation
+  in `covariateData[[TUM_IGHV_MUT]]$notes`.'
+gloss: canonical for immunoglobulin heavy-chain variable region (IGHV) mutational
+  status
+section: Oncology

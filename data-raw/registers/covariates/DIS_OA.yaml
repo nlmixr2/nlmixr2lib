@@ -1,0 +1,40 @@
+names:
+- DIS_OA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient enrolled in the osteoarthritis (typically knee) chronic-pain
+  cohort, 0 = non-osteoarthritis subject (e.g. chronic low back pain, painful diabetic
+  peripheral neuropathy, post-bunionectomy acute pain, or healthy volunteer). Time-fixed
+  per subject.
+reference_category: 0 (non-osteoarthritis subject; the complement reference is paper-defined
+  -- in `James_2025_fepixnebart.R` the reference indication is chronic low back pain,
+  with the sibling canonical `DIS_DPN` carrying the diabetic-peripheral-neuropathic-pain
+  level of the same three-level term).
+source_aliases:
+- alias: OA
+  note: '`OA` -- James 2025 Table 3 footnote d (`VCSTUDY = 0, -0.102, 0.00735 for
+    patients with CLBP, DPNP, and OA patients, respectively`; the three-level categorical
+    disease/study term decomposed to the binary indicators `DIS_DPN` and `DIS_OA`).'
+  from: bullet
+- alias: Disease
+  note: '`Disease`, `Study` -- James 2025 Table 2 covariate-run labels, where the
+    same variable is called both (each phase 2 study enrolled exactly one indication,
+    so study and indication are the same column).'
+  from: bullet
+example_models: James_2025_fepixnebart.R
+notes: 'Sibling of `DIS_DPN` and `DIS_BUNIONECTOMY` in the analgesic / chronic-pain
+  enrollment-category family. The distinction from those two is which cohort the paper
+  made its reference: in the Kleideiter cebranopadol models osteoarthritis is pooled
+  INTO the reference (the "LBP/OA nociceptive-pain" group) and therefore needs no
+  indicator, whereas James 2025 separates all three indications, so OA needs its own
+  column. Do not treat this canonical as interchangeable with the reference-group
+  membership of the Kleideiter models -- the same trial population can be split differently
+  by different analyses, which is exactly why the scope is specific and the complement
+  reference must be documented per model. Distinct from `FLARE`, which is an osteoarthritis-pain
+  TRIAL-DESIGN descriptor (whether the protocol required a washout-induced pain flare
+  at randomization) rather than the enrollment-indication label. Distinct also from
+  any osteoarthritis SEVERITY grade (Kellgren-Lawrence and similar); this column carries
+  cohort membership only.'
+gloss: canonical for osteoarthritis-pain cohort indicator
+section: Disease state (cross-population indicators)

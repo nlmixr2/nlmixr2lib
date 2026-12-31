@@ -1,0 +1,23 @@
+names:
+- aitc_dermal_blood_flow_auc
+role: Dermal blood flow response to a topical allyl isothiocyanate (AITC) skin challenge
+  on the forearm, measured by laser speckle contrast imaging and summarised as the
+  baseline-normalised area under the flow curve over the 10 min after AITC application
+  (source units). Algebraic PD output driven by the plasma concentration of a TRPA1
+  inhibitor; one value per challenge image.
+source_aliases:
+- alias: DV
+  note: '`DV` / `IPRED` of the PK-PD control stream; ''AITC-induced DBF'', ''baseline-normalized
+    DBF in terms of AUC0-10'' -- Chan 2021 Methods and Data S1 Table S12.'
+  from: header
+- alias: IPRED
+  note: '`DV` / `IPRED` of the PK-PD control stream; ''AITC-induced DBF'', ''baseline-normalized
+    DBF in terms of AUC0-10'' -- Chan 2021 Methods and Data S1 Table S12.'
+  from: header
+example_models: Chan_2021_gdc0334.R
+notes: The prefix names the challenge agent, because the dermal blood flow response
+  to capsaicin (a TRPV1 challenge, `cidbf` in `Vu_2017_erenumab.R`) is a different
+  endpoint on the same instrument. The pre-challenge flow measured on the same image
+  is the covariate `DERMAL_BLOOD_FLOW_BL` in `covariate-columns.md`, not this output.
+gloss: canonical AITC-induced dermal blood flow response output
+section: Paper-specific PD-endpoint output states

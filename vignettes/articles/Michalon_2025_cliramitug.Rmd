@@ -69,7 +69,7 @@ str(hum$population)
 | Rat `propSd` | 0 (fixed) | Not reported |
 | Rat ODEs | 2-compartment, IV | Data S1 'Rat PK' Mlxtran |
 | Human `lcl`, `lvc`, `lvp`, `lq` | 0.146 L/day, 3.37 L, 4.42 L, 0.676 L/day | Table S1; Table 1 human column |
-| `bc_heart` | 0.102 | Table S1 (Shah 2013) |
+| `kp_heart` | 0.102 | Table S1 (Shah 2013) |
 | `v_heart` | 0.0488 L | Table S1 (Shah 2012) |
 | `q_heart` | 0.372 L/day | Table S1 (Shah 2012) |
 | `kd` | 2.5 nM | Table S1 (SPR); Results |
@@ -81,7 +81,7 @@ str(hum$population)
 | `attr0` | 1.36 g | Table S1; Methods (1% of 136 g) |
 | `mw_ab`, `mw_ttr` | 150000, 13750 g/mol | Data S1 'Human PK/PD simulations' |
 | `g_per_mm = attr0 / (lvwt0 - lvwt_healthy)` | 0.168 g/mm | Methods LVWT equation; Table S1 'k' |
-| Micro-constants `k1h = bc_heart * q_heart / vc`, `kh1 = q_heart / v_heart` | n/a | Data S1 |
+| Micro-constants `k1h = kp_heart * q_heart / vc`, `kh1 = q_heart / v_heart` | n/a | Data S1 |
 | Quasi-equilibrium free antibody in heart | n/a | Data S1 `C_FreeNIh` |
 | `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(heart_isf)`, `d/dt(total_target)` | n/a | Data S1 `ddt_FreeNIc`, `ddt_FreeNIp`, `ddt_TotNIh`, `ddt_TotTTRh` |
 | `lvwt = total_target / g_per_mm + lvwt_healthy` | n/a | Data S1 `TTRthickness`; Methods equation |

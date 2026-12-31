@@ -55,7 +55,7 @@ The same information is available programmatically via the model's
 | `lcl` (CL/F = 50.5 L/h) | 50.5 | Table 2 (RSE 20.6%) |
 | `lvc` (Vd/F = 3210 L) | 3210 | Table 2 (RSE 7.8%) |
 | `ltlag` (lag = 0.487 h) | 0.487 | Table 2 (RSE 6.8%) |
-| `ldeltaF` (Relative F = 1.11; deltaF = 0.11) | 0.11 | Table 2 (RSE 70%; profile-likelihood 95% CI 1.042-1.182) |
+| `ldeltaf` (Relative F = 1.11; deltaF = 0.11) | 0.11 | Table 2 (RSE 70%; profile-likelihood 95% CI 1.042-1.182) |
 | `lkdeg` (CYP3A4 recovery t1/2 = 23 h, FIXED) | log(log(2)/23) | Methods (Greenblatt 2003, ref [27]) |
 | `etalka` (CV 63.9% -> omega^2 0.342) | 0.342 | Table 2 (IIV RSE 42.9%) |
 | `etalcl` (CV 67.9% -> omega^2 0.379) | 0.379 | Table 2 (IIV RSE 42.7%) |

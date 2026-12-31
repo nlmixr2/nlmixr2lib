@@ -193,7 +193,7 @@ Kang_2025_radotinib <- function() {
     label("Mean transit time MTT of the Savic transit-absorption chain (h)")
     # Table 2 row 'MTT (h)' = 1.88 (RSE 10.4%); bootstrap 1.86 (1.43-2.27)
 
-    lnn <- log(6.58)
+    lntr <- log(6.58)
     label("Number of transit compartments N of the Savic chain (non-integer allowed) (count)")
     # Table 2 row 'N' = 6.58 (RSE 17.0%); bootstrap 6.34 (4.46-10.6)
 
@@ -217,7 +217,7 @@ Kang_2025_radotinib <- function() {
     label("Fractional amplitude of the 24 h cosinor circadian rhythm on CL/F; fraction of the mesor (fraction)")
     # Table 2 row 'CL/F Circadian effect' = 0.683 (RSE 14.8%); bootstrap 0.686 (0.502-0.871)
 
-    acrophase_cl <- fixed(7)
+    tacro_cl <- fixed(7)
     label("Acrophase of the CL/F circadian rhythm, in hours after the first dose (h)")
     # Kang 2025 equation 1: cos{2*pi*(TIME - 7)/24}; not tabulated in Table 2, no RSE reported
 
@@ -249,7 +249,7 @@ Kang_2025_radotinib <- function() {
     # Table 2 row 'omega CL/F' = 0.389 (RSE 20.1%), a SD -> variance 0.389^2 = 0.151321; bootstrap 0.379 (0.301-0.459)
     etalmtt ~ fixed(0.1)
     # Results section 2.3: MTT IIV variance FIXED at 0.1; Table 2 row 'omega MTT' = 0.316 = sqrt(0.1), RSE 'NA'
-    etalnn ~ fixed(0.2)
+    etalntr ~ fixed(0.2)
     # Results section 2.3: N IIV variance FIXED at 0.2; Table 2 row 'omega N' = 0.447 = sqrt(0.2), RSE 'NA'
 
     # =====================================================================
@@ -293,7 +293,7 @@ Kang_2025_radotinib <- function() {
     #    canonical stems are reserved for SECULAR (monotone) time-dependent
     #    clearance, and parameter-names.md states that periodic (diurnal /
     #    circadian) variation keeps its own names.
-    amp_cl_t <- amp_cl * cos(2 * pi * (time - acrophase_cl) / 24)
+    amp_cl_t <- amp_cl * cos(2 * pi * (time - tacro_cl) / 24)
 
     # 4. Individual structural PK parameters.
     #    CL/F: equation 1. The disease coefficient multiplies (1 - DIS_CML)
@@ -310,10 +310,10 @@ Kang_2025_radotinib <- function() {
     ka  <- exp(lka)
     #    MTT and N: equations 6 and 7, each with exponential IIV.
     mtt <- exp(lmtt + etalmtt)
-    nn  <- exp(lnn + etalnn)
+    ntr  <- exp(lntr + etalntr)
     #    Savic 2007 transit-chain rate: MTT = (N + 1)/ktr, the "+1"
     #    accounting for the depot compartment that the chain feeds.
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
 
     # 5. Micro-constants.
     kel <- cl / vc
@@ -333,8 +333,8 @@ Kang_2025_radotinib <- function() {
     tdos  <- tad(depot)
     tdose <- max(tdos, 1e-8)
     input <- exp(
-      log(podo(depot)) + log(ktr) + nn * log(ktr * tdose) -
-        ktr * tdose - lgammafn(nn + 1)
+      log(podo(depot)) + log(ktr) + ntr * log(ktr * tdose) -
+        ktr * tdose - lgammafn(ntr + 1)
     )
     d/dt(depot)       <- input - ka * depot
     d/dt(central)     <- ka * depot - kel * central - k12 * central + k21 * peripheral1

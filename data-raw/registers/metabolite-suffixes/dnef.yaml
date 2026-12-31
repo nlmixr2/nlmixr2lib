@@ -1,0 +1,10 @@
+names:
+- dnef
+role: Desmethyl-nefopam (nor-nefopam), N-demethyl metabolite of nefopam formed by
+  CYP3A4-mediated N-demethylation. Followed in plasma alongside the parent in joint
+  parent + metabolite popPK models of postoperative nefopam analgesia. Used as the
+  metabolite suffix on `central_dnef` compartments, `lcl_dnef` / `lvc_dnef` / `lcl_form_dnef`
+  parameters, and `addSd_dnef` / `propSd_dnef` residual SDs.
+example_models: Djerada_2014_nefopam.R
+gloss: canonical desmethyl-nefopam suffix
+section: Metabolite / sibling-drug / payload suffixes

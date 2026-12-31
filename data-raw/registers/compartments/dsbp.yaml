@@ -1,0 +1,25 @@
+names:
+- dsbp
+role: Change from baseline in seated trough systolic blood pressure (mmHg), used as
+  the observation variable of a direct (algebraic, non-ODE) steady-state exposure-response
+  model; the systolic sibling of `ddbp`. Negative values are blood-pressure lowering;
+  add the subject's baseline `SBP` to recover an absolute pressure.
+source_aliases:
+- alias: dSeSBP
+  note: '`dSeSBP`, `dSBP`, `change from baseline in SeSBP`.'
+  from: header
+- alias: dSBP
+  note: '`dSeSBP`, `dSBP`, `change from baseline in SeSBP`.'
+  from: header
+example_models:
+- Song_2013_olmesartan_amlodipine_hydrochlorothiazide_sbp.R
+- Liu_2022_nifedipine.R
+notes: 'Not an ODE state, so no `compartmentData` entry is required. Used for any
+  directly modelled drug-induced change in SBP in mmHg, whether a steady-state trough
+  delta or a concentration-driven time course; the sign convention (negative = lowering)
+  is the same. As with the `dbp` / `sbp` turnover pair, systolic and diastolic responses
+  are fitted as separate models with different retained covariate sets, so keep them
+  as two outputs in two files rather than collapsing them into one multi-output model.
+  Diastolic sibling: `ddbp`.'
+gloss: canonical change-from-baseline systolic blood pressure PD output
+section: PBPK permeability-limited tissue subcompartment suffixes (Gaohua 2023)

@@ -1,0 +1,508 @@
+---
+title: "Avapritinib (FDA 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Avapritinib (FDA 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, include = FALSE}
+ui_meta <- rxode2::rxode(readModelDb("FDA_2023_avapritinib"))
+```
+
+* Citation: `r ui_meta$reference`
+* Description: `r ui_meta$description`
+* Regulatory review: [FDA Integrated Review, NDA 212608/S-013 (May 22, 2023)](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/212608Orig1s013.pdf)
+* Model provenance: The population pharmacokinetic (PopPK) model was developed and fitted by the **sponsor (Applicant, Blueprint Medicines Corporation)** in NONMEM version 7.4.4 (FOCEI) and reviewed and accepted by the FDA Clinical Pharmacology / Pharmacometrics reviewer in Section 40.5 of the Integrated Review (pp. 112-127, Reference ID 5177709). It updates the sponsor's prior PopPK model from the 2021 NDA 212608 advanced systemic mastocytosis (AdvSM) submission by adding indolent systemic mastocytosis (ISM) data from Study BLU-285-2203 (PIONEER).
+
+# Population
+
+The updated PopPK dataset pooled 9,705 evaluable avapritinib plasma concentrations from 656 adult subjects across 7 clinical studies (Table 52, p. 113):
+
+* Healthy volunteers (n = 122, 18.6%): Studies BLU-285-0101 (n = 30, tablet vs. capsule relative bioavailability, 200 mg single dose), BLU-285-0102 (n = 30, food effect, 200 mg single dose; fasted observations only per Figure 19 footnote), and BLU-285-0105 (n = 62, 4 x 100 mg vs. 1 x 400 mg tablet bioequivalence).
+* Gastrointestinal stromal tumors (GIST) and other relapsed/refractory solid tumors (n = 221, 33.7%): Study BLU-285-1101 (NAVIGATOR, 30-600 mg QD).
+* Advanced systemic mastocytosis (AdvSM: ASM, SM-AHN, and MCL; n = 144, 22.0%): Studies BLU-285-2101 (EXPLORER, n = 86, 30-400 mg QD) and BLU-285-2202 (PATHFINDER, n = 58, 200 mg QD).
+* Indolent systemic mastocytosis (ISM; n = 169 in the PK development dataset, 25.8%): Study BLU-285-2203 (PIONEER, 25-100 mg QD in Part 1 and 25 mg QD in Parts 2-3).
+
+Baseline demographic and covariate distributions across the 656 subjects are summarized in Tables 53 and 54 (p. 114): median age 54 years (range 18-90 years), median body weight 76.8 kg (range 39.5-156 kg), median lean body weight (LBW) 54 kg (mean 53.3 kg, SD 11.9 kg, range 28-85.5 kg), 43.4% female (285/656), and 78.5% White, 4.1% Black, 4.0% Asian, 9.0% Other, and 4.4% Unknown race. Oral tablets were administered to 74.2% (487/656) and capsules to 25.8% (169/656) of subjects. Concomitant proton-pump inhibitors (PPI, >5 consecutive days) were used by 29.3% (192/656) of subjects.
+
+The same metadata are stored programmatically in `readModelDb("FDA_2023_avapritinib")()$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded in inline comments inside `inst/modeldb/specificDrugs/FDA_2023_avapritinib.R`. The table below collects every parameter and structural equation against its exact location in the FDA NDA 212608/S-013 Integrated Review (document pages 112-127, PDF pages 154-169).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F) | `log(16.9)` L/h (RSE 2.2%, 95% CI 16.1-17.6) | Table 55, doc p. 119 (PDF p. 161) |
+| `cl_time_max` | `-0.394` fraction (RSE 9.7%, 95% CI 0.319-0.469) | Table 55, doc p. 119 ('Maximum Time-dependent Decrease of CL/F for AdvSM Patients (Fold)') |
+| `lcl_t50` | `log(190)` h (RSE 26.9%, 95% CI 90-291) | Table 55, doc p. 119 ('Time at Half Maximum Decrease of CL/F for AdvSM Patients (h)') |
+| `e_tumtp_sm_advanced_cl` | `1.3` (RSE 5.5%, 95% CI 1.16-1.44) | Table 55, doc p. 119 ('Covariate Effect of AdvSM on CL/F (Fold)') |
+| `lvc` (Vc/F) | `log(971)` L (RSE 2.7%, 95% CI 920-1020) | Table 55, doc p. 119 (PDF p. 161) |
+| `e_lbm_vc` | `0.354` (RSE 39.9%, 95% CI 0.077-0.631) | Table 55, doc p. 119 ('Covariate Effect of LBW on Vc/F'); centered at 54 kg (Table 54) |
+| `lvp` (Vp/F) | `log(228)` L (RSE 8.9%, 95% CI 188-268) | Table 55, doc p. 119 (PDF p. 161) |
+| `lq` (Q/F) | `log(15.8)` L/h (RSE 17.4%, 95% CI 10.4-21.2) | Table 55, doc p. 119 (PDF p. 161) |
+| `lktr` (KTR_T, tablets) | `log(3.41)` 1/h (RSE 1.3%, 95% CI 3.33-3.5) | Table 55, doc p. 119 (PDF p. 161) |
+| `e_form_capsule_ktr` (KTR_C / KTR_T) | `3.78 / 3.41` (KTR_C RSE 2.0%, 95% CI 3.63-3.93) | Table 55, doc p. 119 ('Rate of Transit Absorption for Capsules (KTR_C, 1/h)') |
+| `e_tumtp_sm_advanced_ktr` | `1.19` (RSE 3.2%, 95% CI 1.11-1.26) | Table 55, doc p. 119 ('Covariate Effect of AdvSM on KTR (Fold)') |
+| `e_conmed_ppi_ktr` | `0.869` (RSE 3.4%, 95% CI 0.81-0.928) | Table 55, doc p. 119 ('Covariate Effect of PPI Use on KTR (Fold)') |
+| `lfdepot` (reference F1) | `fixed(log(1))` | Structural anchor for ISM and healthy volunteers; Table 55, doc p. 119 |
+| `e_tumtp_sm_advanced_fdepot` | `0.667` (RSE 4.1%, 95% CI 0.614-0.721) | Table 55, doc p. 119 ('Relative Bioavailability for AdvSM Patients (Fold)') |
+| `e_tumtp_gist_fdepot` | `0.856` (RSE 3.1%, 95% CI 0.804-0.908) | Table 55, doc p. 119 ('Relative Bioavailability for GIST Patients (Fold)') |
+| `e_conmed_ppi_fdepot` | `0.833` (RSE 3.4%, 95% CI 0.777-0.889) | Table 55, doc p. 119 ('Covariate Effect of PPI Comedication on F (Fold)') |
+| `etalcl`, `etalvc`, `cov(CL, Vc)` | `0.1799`, `0.2239`, `0.1273` (44.4% CV, 50.1% CV, r = 0.634) | Table 55, doc p. 119 (`log(CV^2 + 1)`) |
+| `etalktr` | `0.05876` (24.6% CV, RSE 14.4%) | Table 55, doc p. 119 (`log(0.246^2 + 1)`) |
+| `etaiov_fdepot_1..3` | `0.06204` (25.3% CV, RSE 4.6%; shared across occasions) | Table 55, doc p. 119 ('Between-occasion Variability for Bioavailability (%)') |
+| `etaiov_ktr_1..3` | `0.1028` (32.9% CV, RSE 7.7%; shared across occasions) | Table 55, doc p. 119 ('Between-occasion Variability for Rate of Transit Absorption (%)') |
+| `propSd` (Study BLU-285-2203) | `0.27` (27% CV, RSE 12.6%, 95% CI 19.1-33.3) | Table 55, doc p. 119 (reference study, ISM) |
+| `propSd_Cc_blu285_0101_0102` | `0.172` (17.2% CV, RSE 6.5%) | Table 55, doc p. 119 |
+| `propSd_Cc_blu285_0105` | `0.183` (18.3% CV, RSE 4.6%) | Table 55, doc p. 119 |
+| `propSd_Cc_blu285_2101_2202` | `0.233` (23.3% CV, RSE 23%) | Table 55, doc p. 119 |
+| `propSd_Cc_blu285_1101` | `0.266` (26.6% CV, RSE 4.0%) | Table 55, doc p. 119 |
+| Transit absorption ODEs | 4 transit + input (tablet), 5 transit + input (capsule) | Figure 20, doc p. 116 (PDF p. 158) |
+| Two-compartment disposition ODEs | `central` <-> `peripheral1`, elimination `cl/vc` | Figure 20, doc p. 116; Section 40.5 text, doc p. 115 |
+| `td_cl` (AdvSM time-dependent CL/F) | `1 + TUMTP_SM_ADVANCED * cl_time_max * t / (cl_t50 + t)` | Table 55, doc p. 119 (hyperbolic form; see Assumptions and deviations) |
+
+# Virtual cohort
+
+Original individual PK data are not publicly available. Below we construct three virtual adult cohorts (n = 150 per cohort, tablet formulation, 15 days of once-daily dosing) matching the three approved clinical dosing regimens in Prescribing Information Table 10 and Study BLU-285-2203 Part 2 (Table 56):
+
+1. **ISM 25 mg QD** (Study BLU-285-2203 reference stratum; LBM centered at the ISM median 47.6 kg from Figure 23, SD 11.9 kg truncated to Table 54's 28-85.5 kg range; concomitant PPI prevalence 29.3% from Table 53).
+2. **AdvSM 200 mg QD** (Studies BLU-285-2101/BLU-285-2202; `TUMTP_SM_ADVANCED = 1`, `STUDY_BLU285_2101_2202 = 1`; LBM centered at Table 54 overall median 54 kg; PPI prevalence 29.3%).
+3. **GIST 300 mg QD** (Study BLU-285-1101; `TUMTP_GIST = 1`, `STUDY_BLU285_1101 = 1`; LBM centered at 54 kg; PPI prevalence 29.3%).
+
+Occasions are assigned as `OCC = 1` on Cycle 1 Day 1 (0 to <24 h), `OCC = 3` during the Day 2-14 run-in (24 to <336 h), and `OCC = 2` on Cycle 1 Day 15 (336 to 360 h), constructed for last-observation-carried-forward (`covsInterpolation = "locf"`).
+
+```{r cohort}
+set.seed(20230522)
+
+obs_times_d1 <- c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 24)
+obs_times_d15 <- 336 + c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 24)
+obs_times <- sort(unique(c(obs_times_d1, obs_times_d15)))
+dose_times <- seq(0, 336, by = 24)
+
+make_cohort <- function(n, treatment, dose_mg, lbm_center,
+                        tumtp_sm_advanced = 0L, tumtp_gist = 0L,
+                        study_2101_2202 = 0L, study_1101 = 0L,
+                        ppi_prob = 0.293, id_offset = 0L) {
+  lbm_vals <- pmin(pmax(rnorm(n, mean = lbm_center, sd = 11.9), 28), 85.5)
+  ppi_vals <- rbinom(n, size = 1L, prob = ppi_prob)
+
+  subj <- tibble::tibble(
+    id                     = id_offset + seq_len(n),
+    treatment              = treatment,
+    LBM                    = lbm_vals,
+    TUMTP_SM_ADVANCED      = tumtp_sm_advanced,
+    TUMTP_GIST             = tumtp_gist,
+    CONMED_PPI             = ppi_vals,
+    FORM_CAPSULE           = 0L,
+    STUDY_BLU285_0101_0102 = 0L,
+    STUDY_BLU285_0105      = 0L,
+    STUDY_BLU285_2101_2202 = study_2101_2202,
+    STUDY_BLU285_1101      = study_1101
+  )
+
+  doses <- tidyr::crossing(subj, time = dose_times) |>
+    dplyr::mutate(
+      amt  = dose_mg,
+      evid = 1L,
+      cmt  = "depot",
+      OCC  = dplyr::case_when(
+        time < 24   ~ 1L,
+        time >= 336 ~ 2L,
+        TRUE        ~ 3L
+      )
+    )
+
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      evid = 0L,
+      cmt  = "central",
+      OCC  = NA_integer_
+    )
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    dplyr::group_by(id) |>
+    tidyr::fill(OCC, .direction = "down") |>
+    dplyr::ungroup()
+}
+
+n_per_arm <- 150L
+events <- dplyr::bind_rows(
+  make_cohort(
+    n_per_arm, treatment = "ISM 25 mg QD", dose_mg = 25, lbm_center = 47.6,
+    id_offset = 0L
+  ),
+  make_cohort(
+    n_per_arm, treatment = "AdvSM 200 mg QD", dose_mg = 200, lbm_center = 54.0,
+    tumtp_sm_advanced = 1L, study_2101_2202 = 1L,
+    id_offset = n_per_arm
+  ),
+  make_cohort(
+    n_per_arm, treatment = "GIST 300 mg QD", dose_mg = 300, lbm_center = 54.0,
+    tumtp_gist = 1L, study_1101 = 1L,
+    id_offset = 2L * n_per_arm
+  )
+)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve the stochastic cohort (including IIV and BOV) for the VPC and NCA validation, and also run a deterministic (`rxode2::zeroRe()`) covariate-sensitivity sweep matching the Figure 23 conditions (ISM reference subject with LBM = 47.6 kg, 25 mg QD tablet, sampled hourly on Day 15).
+
+```{r simulate}
+mod <- readModelDb("FDA_2023_avapritinib")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "LBM", "CONMED_PPI", "TUMTP_SM_ADVANCED", "TUMTP_GIST"),
+  covsInterpolation = "locf",
+  maxsteps = 1e6
+) |>
+  as.data.frame()
+
+stopifnot(all(is.finite(sim$Cc)))
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+```{r simulate-typical}
+mod_typical <- mod |> rxode2::zeroRe()
+
+cov_scenarios <- tibble::tribble(
+  ~scenario,             ~LBM,  ~FORM_CAPSULE, ~TUMTP_GIST, ~TUMTP_SM_ADVANCED, ~CONMED_PPI,
+  "ISM Reference",       47.6,  0L,            0L,          0L,                 0L,
+  "Capsule",             47.6,  1L,            0L,          0L,                 0L,
+  "GIST Patient",        47.6,  0L,            1L,          0L,                 0L,
+  "AdvSM Patient",       47.6,  0L,            0L,          1L,                 0L,
+  "Healthy Volunteer",   47.6,  0L,            0L,          0L,                 0L,
+  "Low LBW (30 kg)",     30.0,  0L,            0L,          0L,                 0L,
+  "High LBW (80 kg)",    80.0,  0L,            0L,          0L,                 0L,
+  "Concomitant PPI use", 47.6,  0L,            0L,          0L,                 1L
+) |>
+  dplyr::mutate(
+    id                     = dplyr::row_number(),
+    OCC                    = 0L,
+    STUDY_BLU285_0101_0102 = 0L,
+    STUDY_BLU285_0105      = 0L,
+    STUDY_BLU285_2101_2202 = 0L,
+    STUDY_BLU285_1101      = 0L
+  )
+
+ev_cov <- dplyr::bind_rows(
+  tidyr::crossing(cov_scenarios, time = dose_times) |>
+    dplyr::mutate(amt = 25, evid = 1L, cmt = "depot"),
+  tidyr::crossing(cov_scenarios, time = seq(336, 360, by = 0.5)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_cov <- rxode2::rxSolve(
+  mod_typical,
+  events = ev_cov,
+  keep = "scenario",
+  rtol = 1e-9,
+  atol = 1e-11
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+```{r figure-22, fig.width = 7, fig.height = 6}
+# Replicates Figure 22 of FDA NDA 212608/S-013 (doc p. 118):
+# VPC of avapritinib plasma concentration in ISM subjects on C1D1 and C1D15.
+ism_vpc <- sim |>
+  dplyr::filter(treatment == "ISM 25 mg QD") |>
+  dplyr::mutate(
+    cycle = dplyr::case_when(
+      time <= 24  ~ "C1D1 (First Dose)",
+      time >= 336 ~ "C1D15 (Steady State)",
+      TRUE        ~ NA_character_
+    ),
+    tad = dplyr::if_else(time >= 336, time - 336, time)
+  ) |>
+  dplyr::filter(!is.na(cycle), tad > 0) |>
+  dplyr::group_by(cycle, tad) |>
+  dplyr::summarise(
+    Q10 = stats::quantile(Cc, 0.10, na.rm = TRUE),
+    Q50 = stats::quantile(Cc, 0.50, na.rm = TRUE),
+    Q90 = stats::quantile(Cc, 0.90, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(ism_vpc, aes(x = tad, y = Q50)) +
+  geom_ribbon(aes(ymin = Q10, ymax = Q90), fill = "steelblue", alpha = 0.25) +
+  geom_line(color = "steelblue4", linewidth = 0.9) +
+  facet_wrap(~cycle, ncol = 1, scales = "free_y") +
+  scale_x_log10(breaks = c(0.5, 1, 2, 4, 8, 12, 24)) +
+  scale_y_log10() +
+  labs(
+    x = "Time Since Last Dose (h)",
+    y = "Avapritinib Plasma Concentration (ng/mL)",
+    title = "Simulated VPC in ISM Patients Receiving 25 mg QD (C1D1 and C1D15)",
+    subtitle = "Solid line: median; shaded band: 10th-90th prediction interval (n = 150)",
+    caption = "Replicates Figure 22 of FDA NDA 212608/S-013 Integrated Review (doc p. 118)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-23, fig.width = 7, fig.height = 5}
+# Replicates Figure 23 of FDA NDA 212608/S-013 (doc p. 120):
+# Model-predicted covariate effects on Day 15 AUC0-24,ss and Cmax,ss (25 mg QD).
+cov_metrics <- sim_cov |>
+  dplyr::filter(time >= 336) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, scenario) |>
+  dplyr::summarise(
+    auc_ss  = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2),
+    cmax_ss = max(Cc),
+    .groups = "drop"
+  )
+
+ref_row <- cov_metrics |> dplyr::filter(scenario == "ISM Reference")
+stopifnot(nrow(ref_row) == 1L)
+
+cov_ratios <- cov_metrics |>
+  dplyr::mutate(
+    AUC0_24_ss = auc_ss / ref_row$auc_ss,
+    Cmax_ss    = cmax_ss / ref_row$cmax_ss
+  ) |>
+  dplyr::select(scenario, AUC0_24_ss, Cmax_ss) |>
+  tidyr::pivot_longer(
+    cols      = c(AUC0_24_ss, Cmax_ss),
+    names_to  = "metric",
+    values_to = "ratio"
+  ) |>
+  dplyr::mutate(
+    scenario = factor(scenario, levels = rev(cov_scenarios$scenario)),
+    metric   = dplyr::recode(
+      metric,
+      AUC0_24_ss = "Fold Change in AUC0-24,ss",
+      Cmax_ss    = "Fold Change in Cmax,ss"
+    )
+  )
+
+ggplot(cov_ratios, aes(x = ratio, y = scenario)) +
+  geom_vline(xintercept = 1, color = "black", linewidth = 0.5) +
+  geom_vline(xintercept = c(0.80, 1.25), color = "firebrick", linetype = "dashed") +
+  geom_point(color = "steelblue4", size = 2.6) +
+  geom_text(aes(label = sprintf("%.2f", ratio)), nudge_y = 0.32, size = 3) +
+  facet_wrap(~metric, ncol = 1) +
+  scale_x_continuous(limits = c(0.45, 1.35)) +
+  labs(
+    x = "Fold Change Relative to Reference ISM Subject (47.6 kg LBM, Tablet, No PPI)",
+    y = NULL,
+    title = "Model-Predicted Covariate Effects on Day 15 Exposure (25 mg QD)",
+    caption = "Replicates Figure 23 of FDA NDA 212608/S-013 Integrated Review (doc p. 120)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state (Cycle 1 Day 15, 336-360 h) and first-dose (Cycle 1 Day 1, 0-24 h) exposure metrics are computed with `PKNCA` across all three approved disease cohorts.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists for every (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_ss <- data.frame(
+  start   = 336,
+  end     = 360,
+  cmax    = TRUE,
+  tmax    = TRUE,
+  cmin    = TRUE,
+  auclast = TRUE
+)
+
+nca_data_ss <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_ss)
+nca_res_ss  <- PKNCA::pk.nca(nca_data_ss)
+
+# First-dose vs steady-state AUC for accumulation ratio
+intervals_acc <- data.frame(
+  start   = c(0, 336),
+  end     = c(24, 360),
+  auclast = TRUE
+)
+nca_res_acc <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_acc)
+)
+
+acc_summary <- as.data.frame(nca_res_acc$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(day = dplyr::if_else(start == 0, "d1", "d15")) |>
+  dplyr::select(treatment, id, day, PPORRES) |>
+  tidyr::pivot_wider(names_from = day, values_from = PPORRES) |>
+  dplyr::mutate(acc_ratio = d15 / d1) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    sim_acc_mean = mean(acc_ratio, na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+## Comparison against published NCA
+
+We compare simulated Day 15 (steady-state) medians from `PKNCA` against the two reference benchmarks reported in the FDA NDA 212608/S-013 Integrated Review:
+
+1. **Table 56 (doc p. 121)**: Sponsor PopPK-predicted exposure metrics for Study BLU-285-2203 Part 2 C1D15 (ISM 25 mg QD, N = 139) -- median `AUC0-24,ss` = 1,450 ng\*h/mL (geometric mean 1,320), median `Cmax,ss` = 70.4 ng/mL (geometric mean 65.3), median `Ctrough,ss` = 49.9 ng/mL (geometric mean 45.4).
+2. **Prescribing Information Table 10 (Section 12.3)**: Observed steady-state geometric means across all three indications -- ISM 25 mg QD (`Cmax` = 70.2 ng/mL, `AUC0-24h` = 1,330 ng\*h/mL, accumulation ratio 4.06), AdvSM 200 mg QD (`Cmax` = 377 ng/mL, `AUC0-24h` = 6,600 ng\*h/mL, accumulation ratio 6.41), and GIST 300 mg QD (`Cmax` = 813 ng/mL, `AUC0-24h` = 15,400 ng\*h/mL, accumulation ratio 3.82).
+
+```{r nca_compare_table56}
+ref_table56 <- tibble::tribble(
+  ~treatment,     ~cmax, ~cmin, ~auclast,
+  "ISM 25 mg QD", 70.4,  49.9,  1450
+)
+
+cmp_table56 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res_ss,
+  reference     = ref_table56,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", cmin = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_table56,
+  caption = "Simulated Day 15 medians vs. Table 56 (Study BLU-285-2203 Part 2 C1D15 medians, N = 139). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r nca_compare_uspi}
+ref_uspi <- tibble::tribble(
+  ~treatment,        ~cmax, ~auclast,
+  "ISM 25 mg QD",    70.2,  1330,
+  "AdvSM 200 mg QD", 377,   6600,
+  "GIST 300 mg QD",  813,   15400
+)
+
+cmp_uspi <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res_ss,
+  reference     = ref_uspi,
+  by            = "treatment",
+  units         = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_uspi,
+  caption = "Simulated Day 15 medians vs. Prescribing Information Table 10 geometric means across all three approved indications. * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r acc_table}
+acc_ref <- tibble::tribble(
+  ~treatment,        ~ref_acc_mean,
+  "ISM 25 mg QD",    4.06,
+  "AdvSM 200 mg QD", 6.41,
+  "GIST 300 mg QD",  3.82
+)
+
+acc_summary |>
+  dplyr::left_join(acc_ref, by = "treatment") |>
+  dplyr::mutate(
+    sim_acc_mean = round(sim_acc_mean, 2),
+    pct_diff     = round((sim_acc_mean - ref_acc_mean) / ref_acc_mean * 100, 1)
+  ) |>
+  dplyr::rename(
+    "Treatment"               = treatment,
+    "Simulated mean ratio"    = sim_acc_mean,
+    "USPI Table 10 mean"      = ref_acc_mean,
+    "% diff"                  = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Simulated Day 15 / Day 1 AUC0-24 accumulation ratio vs. Prescribing Information Table 10."
+  )
+```
+
+```{r nca_checks, include = FALSE}
+# Deterministic structural checks (thread-count independent):
+# 1) Capsule vs tablet has negligible impact on Day 15 steady-state AUC/Cmax (Figure 23: 1.00).
+cap_auc <- cov_ratios$ratio[cov_ratios$scenario == "Capsule" & cov_ratios$metric == "Fold Change in AUC0-24,ss"]
+stopifnot(length(cap_auc) == 1L, abs(cap_auc - 1.0) < 0.02)
+
+# 2) GIST and PPI fold changes match Table 55 F1 multipliers (0.856 and 0.833) within 2%.
+gist_auc <- cov_ratios$ratio[cov_ratios$scenario == "GIST Patient" & cov_ratios$metric == "Fold Change in AUC0-24,ss"]
+ppi_auc  <- cov_ratios$ratio[cov_ratios$scenario == "Concomitant PPI use" & cov_ratios$metric == "Fold Change in AUC0-24,ss"]
+stopifnot(length(gist_auc) == 1L, abs(gist_auc - 0.856) < 0.02)
+stopifnot(length(ppi_auc) == 1L, abs(ppi_auc - 0.833) < 0.02)
+
+# 3) Low/High LBW (30 kg / 80 kg) reproduce Figure 23 Cmax,ss ratios (1.03 and 0.97) within 2%.
+low_cmax <- cov_ratios$ratio[cov_ratios$scenario == "Low LBW (30 kg)" & cov_ratios$metric == "Fold Change in Cmax,ss"]
+hi_cmax  <- cov_ratios$ratio[cov_ratios$scenario == "High LBW (80 kg)" & cov_ratios$metric == "Fold Change in Cmax,ss"]
+stopifnot(length(low_cmax) == 1L, abs(low_cmax - 1.03) < 0.02)
+stopifnot(length(hi_cmax) == 1L, abs(hi_cmax - 0.97) < 0.02)
+
+# 4) Cohort ISM 25 mg QD simulated Day 15 AUC0-24 and Cmax sit within 25% of Table 56 medians
+#    across solver thread counts (typical simulated values are ~1380-1430 ng*h/mL and ~68-71 ng/mL
+#    vs Table 56 medians 1450 ng*h/mL and 70.4 ng/mL).
+ism_res <- as.data.frame(nca_res_ss$result) |>
+  dplyr::filter(treatment == "ISM 25 mg QD")
+ism_auc_med  <- stats::median(ism_res$PPORRES[ism_res$PPTESTCD == "auclast"], na.rm = TRUE)
+ism_cmax_med <- stats::median(ism_res$PPORRES[ism_res$PPTESTCD == "cmax"], na.rm = TRUE)
+stopifnot(abs(ism_auc_med / 1450 - 1) < 0.25)
+stopifnot(abs(ism_cmax_med / 70.4 - 1) < 0.25)
+```
+
+All simulated Day 15 steady-state exposure metrics for ISM 25 mg QD and GIST 300 mg QD agree closely with both Table 56 and Prescribing Information Table 10 (well within 20%). For AdvSM 200 mg QD, simulated steady-state `Cmax` matches Table 10 closely (~370-390 vs. 377 ng/mL) while simulated `AUC0-24,ss` sits modestly above the small observed AdvSM NCA subset (n = 16, geometric mean 6,600 ng\*h/mL; see the time-dependent clearance sensitivity analysis in Assumptions and deviations below).
+
+# Assumptions and deviations
+
+- **Time-dependent CL/F functional form in AdvSM (omitted Applicant Section 12.2.3):** Table 55 (doc p. 119) cites Section 12.2.3 of the sponsor's internal PopPK report for the exact covariate equations, which is not reproduced in the FDA Integrated Review. The maintainers adopted the hyperbolic fractional-decrease form `CL_AdvSM(t) = CL_ref * 1.3 * (1 + cl_time_max * t / (cl_t50 + t))` with `cl_time_max = -0.394` and `cl_t50 = 190 h`, matching the parameterization of the sponsor's prior 2021 NDA 212608 AdvSM PopPK model (`Imax = 0.381`, `IT50 = 211 h`). Deterministic Day 15 sensitivity simulations for AdvSM 200 mg QD (LBM = 54 kg, no PPI) against Prescribing Information Table 10 (geometric mean `Cmax` = 377 ng/mL, `AUC0-24h` = 6,600 ng\*h/mL) give:
+  - *Hyperbolic fractional decrease (implemented)* `1 - 0.394 * t / (190 + t)`: `Cmax` = 389 ng/mL (+3.2%), `AUC0-24h` = 7,857 ng\*h/mL (+19.0%).
+  - *Exponential time-varying form (alternative B)* `exp(-0.394 * t / (190 + t))`: `Cmax` = 379 ng/mL (+0.5%), `AUC0-24h` = 7,616 ng\*h/mL (+15.4%).
+  - *Multiplicative-fold asymptote (alternative C)* `1 - (1 - 0.394) * t / (190 + t)`: `Cmax` = 445 ng/mL (+18.0%), `AUC0-24h` = 9,252 ng\*h/mL (+40.2%).
+- **Lean body weight (`LBM`) centering reference and body-weight prose:** Because the sponsor's Section 12.2.3 is omitted, `Vc/F` is centered at the full 656-subject PopPK dataset median LBW of **54 kg** (Table 54, doc p. 114), matching the dataset-median convention used in the 2021 NDA review. Figure 23 (doc p. 120) instead defines an ISM reference subject at median LBW **47.6 kg**, which shifts `Vc/F` by 4.4% (`(47.6 / 54)^0.354 = 0.956`) and steady-state `AUC0-24,ss` / `Cmax,ss` by <1%. The body-composition formula used to derive LBW is not stated in the review. In addition, the FDA review prose above Table 55 (doc p. 119) states "For a typical subject with body weight of 70 kg", whereas Table 55 contains no total body weight (`WT`) parameter and the post-table text explicitly states that `WT` was evaluated and found to have no statistically significant impact; no `WT` allometric scaling is therefore included.
+- **Between-occasion variability (BOV) occasion coding:** Table 55 prints BOV on bioavailability (25.3% CV) and transit absorption rate (32.9% CV) without stating the number of occasions in the NONMEM model. Following the 2021 NDA review convention, three equal-variance occasions are encoded via `OCC` (`1 = C1D1`, `2 = C1D15`, `3 = other`; `OCC = 0` disables BOV). Event tables in this article are built for `covsInterpolation = "locf"` (each dose record carries the occasion it opens), which is passed explicitly to `rxode2::rxSolve()`.
+- **Formulation-dependent transit absorption:** Figure 20 (doc p. 116) depicts 4 transit compartments plus an input compartment (`Transit 1..4 -> Input -> Central`, 5 first-order stages at rate `KTR_T = 3.41 1/h`) for tablets and 5 transit compartments plus an input compartment (`Transit 1..5 -> Input -> Central`, 6 stages at rate `KTR_C = 3.78 1/h`) for capsules. The packaged model places the oral dose in `depot` (stage 1) followed by `transit1..transit4` (tablets) or `transit1..transit5` (capsules) before `central`, preserving the exact stage count and mass balance while encoding `KTR_C` as `e_form_capsule_ktr = 3.78 / 3.41` relative to the tablet reference `lktr = log(3.41)`.
+- **Figure 23 categorical fold-change differences:** In Figure 23 (doc p. 120), the sponsor's Day 15 forest plot reports `AdvSM Patient = 0.53 (0.53-0.53)`, `GIST Patient = 0.84 (0.84-0.84)`, `Concomitant PPI use = 0.82 (0.82-0.82)`, and `Healthy Volunteer = 0.99 (0.99-0.99)` (with zero-width 95% PIs on all categorical rows). Under Table 55's printed parameters with time-dependent AdvSM clearance active through Day 15, the deterministic ratios are `AdvSM = 0.67` (`0.52` without time-dependent CL/F), `GIST = 0.856`, `PPI = 0.833`, and `Healthy Volunteer = 1.00`, while Low/High LBW `Cmax,ss` ratios (`1.03` and `0.97`) match Figure 23 identically.
+- **Exploratory Delta TSS exposure-response base model excluded:** Section 40.5 (Figure 26 Panel A, doc p. 124) prints an inset regression table for an exploratory base linear model of change in ISM-SAF Total Symptom Score (Delta TSS) at C7D1 (`N = 234`: Intercept `-16.7`, Placebo vs. Active `+8.44`, `Cave` slope `0.002 [p = 0.922]`, baseline TSS slope `-0.31`). Because neither the baseline-TSS centering constant for the 234-subject ER dataset nor the residual error SD is reported in the review -- and the sponsor explicitly noted that covariate modeling and simulations were not performed after confirming a flat exposure-response slope -- this base regression is held rather than packaged with placeholder values.
+- **Errata check:** No FDA addendum, erratum, or updated clinical pharmacology review superseding NDA 212608/S-013 (May 22, 2023) is included in the approval package as of December 25, 2026.

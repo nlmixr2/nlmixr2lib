@@ -1,0 +1,37 @@
+names:
+- MCS_TEMP_STATUS
+type: binary
+scope: general
+units: (binary)
+description: '1 = the subject is supported by any TEMPORARY extracorporeal mechanical
+  circulatory support device -- veno-arterial ECMO, veno-venous ECMO, or an extracorporeal
+  ventricular assist device without an oxygenator (e.g. a Levitronix CentriMag BiVAD
+  or LVAD); 0 = no such support. Treatment-status flag for a paper that POOLS ECMO
+  with extracorporeal VAD into one covariate. The broader sibling of `ECMO_STATUS`:
+  use `ECMO_STATUS` whenever every supported subject in the cohort is on ECMO, and
+  this column only when the paper deliberately pools ECMO and non-ECMO extracorporeal
+  pumps.'
+reference_category: 0 (no temporary mechanical circulatory support).
+source_aliases:
+- alias: tMCS
+  note: '`tMCS` -- Tsai 2024 Table 2 (`Q = theta8 or theta8 x exp(theta9) if tMCS`)
+    and Supplementary Table S2 footnote (''temporary mechanical circulatory support,
+    including ECMO or extracorporeal VAD''); same orientation, no value transformation.'
+  from: bullet
+example_models: Tsai_2024_vancomycin.R
+notes: The "temporary" qualifier is part of the name because the mechanism Tsai 2024
+  proposes -- the extracorporeal circuit extends the central compartment but has no
+  exchange with the peripheral one, so it dilutes intercompartmental flow -- is a
+  property of the EXTRACORPOREAL circuit. A durable, fully implanted LVAD adds no
+  extracorporeal circuit and does not share that mechanism; a future paper on durable
+  devices should register a separate sibling (e.g. `MCS_DURABLE_STATUS`) rather than
+  reuse this column. Time resolution is paper-specific and must be documented in each
+  model's `covariateData[[MCS_TEMP_STATUS]]$notes`, as for `ECMO_STATUS`. Distinct
+  from `RRT_CRRT_STATUS` / `RRT_CRRT_ACTIVE` (renal replacement circuit, which may
+  be spliced into the ECMO circuit but is a separate therapy) and from `ECMO_PUMP_SPEED`
+  / `Q_ECMO` (circuit quantities rather than presence). An intra-aortic balloon pump
+  is not an extracorporeal circuit and is not covered. Ratified by the maintainers'
+  ruling 2026-09-11 (PMC11582109).
+gloss: canonical for temporary (extracorporeal) mechanical-circulatory-support treatment-status
+  indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

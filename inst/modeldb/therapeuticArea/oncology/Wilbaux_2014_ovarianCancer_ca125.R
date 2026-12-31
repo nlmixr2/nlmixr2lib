@@ -3,6 +3,8 @@ Wilbaux_2014_ovarianCancer_ca125 <- function() {
   reference <- "Wilbaux M, Henin E, Oza A, Colomban O, Pujade-Lauraine E, Freyer G, Tod M, You B. Prediction of tumour response induced by chemotherapy using modelling of CA-125 kinetics in recurrent ovarian cancer patients. Br J Cancer. 2014;110(6):1517-1524. doi:10.1038/bjc.2014.75"
   vignette <- "Wilbaux_2014_ovarianCancer_ca125"
   paper_specific_compartments <- c("ca125")
+  paper_specific_parameters <- c("lkprol")
+
   paper_specific_etas <- c(
     "etalkprol",
     "etala50",

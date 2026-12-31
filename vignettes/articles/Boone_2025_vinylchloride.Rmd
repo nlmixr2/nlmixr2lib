@@ -99,16 +99,16 @@ printed alongside it in the listing. The table below collects them.
 
 | Model parameter | Berkeley Madonna symbol | Value | Attribution in the listing |
 |---|---|---|---|
-| `qp_per_kg` | `QPC` | 24 | Covington et al., 2007 |
+| `q_alveolar_ventilation_per_kg` | `QPC` | 24 | Covington et al., 2007 |
 | `qc_per_kg` | `QCC` | 16.5 | Clewell et al., 2000 |
 | `e_wt_flow` | exponent in `QC=QCC*BW**.75` | 0.75 | listing |
-| `fv_fat` | `VFC` | 0.214 | Clewell et al., 2000 |
-| `fv_liver` | `VLC` | 0.026 | Clewell et al., 2000 |
-| `fv_blood` | `VBloodC` | 0.079 | listing |
-| `fv_rapidly_perfused` | `VRC` | 0.09 | listing |
-| `fv_slowly_perfused` | `VSC` | 0.82 | listing |
-| `fv_skin` | `VSkC` | 0.051 | listing |
-| `fv_kidney` | `VKC` | 0.044 | listing |
+| `fvol_fat` | `VFC` | 0.214 | Clewell et al., 2000 |
+| `fvol_liver` | `VLC` | 0.026 | Clewell et al., 2000 |
+| `fvol_blood` | `VBloodC` | 0.079 | listing |
+| `fvol_rapidly_perfused` | `VRC` | 0.09 | listing |
+| `fvol_slowly_perfused` | `VSC` | 0.82 | listing |
+| `fvol_skin` | `VSkC` | 0.051 | listing |
+| `fvol_kidney` | `VKC` | 0.044 | listing |
 | `fq_fat` | `QFC` | 0.052 | Clewell et al., 2000 |
 | `fq_liver` | `QLC` | 0.24 | Fisher, Mahle and Abbas, 1998 |
 | `fq_rapidly_perfused` | `QRC` | 0.7 | Clewell, 2005 |

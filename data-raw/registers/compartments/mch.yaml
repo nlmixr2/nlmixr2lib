@@ -1,0 +1,16 @@
+names:
+- mch
+role: Mean hemoglobin content per erythrocyte (pg/cell), carried as a state so that
+  hemoglobin loaded into newly produced cells can be modulated independently of cell
+  production.
+example_models: Rognas_2025_bitopertin.R
+notes: Numbered variants `mch1`, `mch2`,... are accepted via `compartmentRegex`; the
+  numbering **pairs elementwise with `erythrocytes<n>`**, so `mch<n>` is the per-cell
+  hemoglobin content of the erythrocytes in age bin `n`. Total blood hemoglobin is
+  then the sum of the products across pairs (`sum(erythrocytes<n> * mch<n>)`) and
+  the observed MCH is that total divided by the total erythrocyte count. This is a
+  per-cell **content** state and is distinct from `hb` / `thb`, which are hemoglobin
+  **concentration** PD outputs; in a paired-chain model the total is an algebraic
+  observable assigned to `thb`, not a state, so the two coexist without conflict.
+gloss: canonical corpuscular-hemoglobin content state
+section: Erythropoiesis cascade states

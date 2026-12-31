@@ -517,7 +517,7 @@ claims <- tibble::tribble(
   ~Claim, ~Source, ~Published, ~Simulated, ~Tolerance, ~Pass, ~Deviation,
   # ---- values the paper prints as numbers ----
   "GCC-4401C total clearance (L/h)", "Results / Table 2a", 12.0,
-  exp(ui_gcc$theta[["lcl_nonren"]]) + exp(ui_gcc$theta[["lcl_renal"]]), 0.1, NA, FALSE,
+  exp(ui_gcc$theta[["lcl_nonrenal"]]) + exp(ui_gcc$theta[["lcl_renal"]]), 0.1, NA, FALSE,
   "Rivaroxaban clearance (L/h)", "Results / Table 2b", 10.1,
   exp(ui_riv$theta[["lcl"]]), 0.05, NA, FALSE,
   "GCC-4401C steady-state volume Vc + Vp (L)", "Results (base model)", 81.5,

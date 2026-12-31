@@ -110,10 +110,10 @@ range (paper Discussion); see the sanity-check chunk below.
 | `led50_smv` (simvastatin ED50) | 36.7 mg/day | Table 3, ED50,simvastatin |
 | `ratio_red_flv` (fluvastatin b.i.d./XR ratio; FIXED) | 0.645 | Table 3, ED50,fluvastatin (b.i.d.|XR)/ED50,fluvastatin |
 | `ratio_red_lov` (lovastatin b.i.d./XR ratio; FIXED) | 0.59 | Table 3, ED50,lovastatin (b.i.d.|XR)/ED50,lovastatin |
-| `ln_statin` (statin sigmoidicity n) | 0.417 | Table 3, N |
+| `lhill_statin` (statin sigmoidicity n) | 0.417 | Table 3, N |
 | `emax_ezt` (ezetimibe Emax, signed) | -0.184 | Table 3, Emax (ezetimibe) |
 | `led50_ezt` (ezetimibe ED50) | 0.228 mg/day | Table 3, ED50,ezetimibe |
-| `ln_ezt` (ezetimibe sigmoidicity; FIXED to 1) | 1 | Vargo 2014 Methods, ezetimibe paragraph: "with the sigmoidicity factor (n) fixed to 1" |
+| `lhill_ezt` (ezetimibe sigmoidicity; FIXED to 1) | 1 | Vargo 2014 Methods, ezetimibe paragraph: "with the sigmoidicity factor (n) fixed to 1" |
 | `gamma_se` (statin x ezetimibe interaction) | 0.523 | Table 3, gamma (interaction coefficient) |
 | `rho` (within-arm correlation by time; not encoded) | 0.667 | Table 3, rho (informational; the model emits a single steady-state observation per arm so rho does not apply here) |
 | Between-trial variances on Emax and ED50 | 0 (FIXED to zero in final model) | Vargo 2014 Results: "No significant between-trial heterogeneity ... fixed to zero" |

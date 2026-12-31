@@ -8,6 +8,11 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1182 <- function() {
   # canonical and accept a registered drug suffix (as `aron_col` does), but
   # `caz` is not a registered suffix token.
   paper_specific_compartments <- c("aron_caz", "aroff_caz")
+  paper_specific_parameters <- c(
+    "ec50int_col_caz",
+    "hillint_col_caz",
+    "int_col_caz"
+  )
 
   compartmentData <- list(
     cfu = list(
@@ -47,16 +52,14 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1182 <- function() {
       description = "Static (time-invariant) ceftazidime concentration in the time-kill tube, always in the presence of a fixed 4 mg/L avibactam. Drives the sigmoidal Emax kill by ceftazidime/avibactam and switches on adaptive resistance to it.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the NARA1182 time-kill grid spanned 1-16 mg/L (Fig. S2; MIC 4 mg/L, Table 1)",
-      notes = "Held constant for the 30-h experiment. The paper writes 'CZA' for the ceftazidime concentration and states that it always corresponds to ceftazidime with 4 mg/L avibactam (Discussion); avibactam is assumed to inhibit the beta-lactamases fully without a bactericidal effect of its own, so it carries no covariate. Adaptive resistance develops only while the concentration is above zero (Code S2, the NARA1295 control stream; the paper uses the same structure for all four isolates: IF(A(1).GT.0) ADAPT_CZA=KON_CZA).",
+      notes = "Held constant for the 30-h experiment. The paper writes 'CZA' for the ceftazidime concentration and states that it always corresponds to ceftazidime with 4 mg/L avibactam (Discussion); avibactam is assumed to inhibit the beta-lactamases fully without a bactericidal effect of its own, so it carries no covariate. Adaptive resistance develops only while the concentration is above zero (Code S2, the NARA1295 control stream; the paper uses the same structure for all four isolates: IF(A(1).GT.0) ADAPT_CZA=KON_CZA). Reference: n/a -- 0 mg/L is the drug-free growth control; the NARA1182 time-kill grid spanned 1-16 mg/L (Fig. S2; MIC 4 mg/L, Table 1).",
       source_name = "CAZ_CONC"
     ),
     CONC_COLISTIN_MGL = list(
       description = "Static (time-invariant) colistin concentration in the time-kill tube. Drives the sigmoidal Emax kill by colistin, switches on adaptive resistance to it, and as the GPDI perpetrator lowers the ceftazidime EC50.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- 0 mg/L is the drug-free growth control; the NARA1182 time-kill grid spanned 0.03-4 mg/L (Fig. S2; MIC 0.125 mg/L, Table 1)",
-      notes = "Colistin sulfate (Sigma Aldrich), concentrations expressed as colistin. Held constant for the 30-h experiment. Adaptive resistance develops only while the concentration is above zero (Code S2: IF(A(2).GT.0) ADAPT_CST=KON_CST).",
+      notes = "Colistin sulfate (Sigma Aldrich), concentrations expressed as colistin. Held constant for the 30-h experiment. Adaptive resistance develops only while the concentration is above zero (Code S2: IF(A(2).GT.0) ADAPT_CST=KON_CST). Reference: n/a -- 0 mg/L is the drug-free growth control; the NARA1182 time-kill grid spanned 0.03-4 mg/L (Fig. S2; MIC 0.125 mg/L, Table 1).",
       source_name = "CST_CONC"
     )
   )
@@ -80,9 +83,9 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1182 <- function() {
 
   ini({
     # --- Bacterial growth (Table 2) ---
-    log10inoc <- 5.53; label("Inoculum, estimated (log10 CFU/mL)")                                   # Table 2 N1182: INOC 5.53 (RSE 2%)
-    kg        <- 1.78; label("Apparent bacterial growth rate constant (1/h)")                       # Table 2 N1182: K_G 1.78 (RSE 13%)
-    log10bmax <- 8.43; label("Maximal bacterial population supported by the system (log10 CFU/mL)") # Table 2 N1182: Bmax 8.43 (RSE 1%)
+    log10_cfu0 <- 5.53; label("Inoculum, estimated (log10 CFU/mL)")                                   # Table 2 N1182: INOC 5.53 (RSE 2%)
+    kgrow        <- 1.78; label("Apparent bacterial growth rate constant (1/h)")                       # Table 2 N1182: K_G 1.78 (RSE 13%)
+    log10_cfumax <- 8.43; label("Maximal bacterial population supported by the system (log10 CFU/mL)") # Table 2 N1182: Bmax 8.43 (RSE 1%)
 
     # --- Ceftazidime/avibactam effect and adaptive resistance (Table 2; Eqs 1-4) ---
     emax_caz  <- 7.51;  label("Maximum kill rate constant of ceftazidime/avibactam (1/h)")                     # Table 2 N1182: Emax_CZA 7.51 (RSE 12%)
@@ -92,7 +95,7 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1182 <- function() {
     armax_caz <- 0.786; label("Maximal reduction of the ceftazidime/avibactam Emax when all bacteria are adapted (fraction)") # Table 2 N1182: ARmax_CZA 78.6 percent (RSE 4%), as a fraction
 
     # --- Reversal of adaptive resistance (Table 2), shared by both drugs ---
-    koff <- fixed(0); label("Rate constant for reversal of adaptive resistance (1/h)") # Table 2: K_OFF 0 for every isolate; Code S2 THETA(8) (0) FIX
+    k_resistance_off <- fixed(0); label("Rate constant for reversal of adaptive resistance (1/h)") # Table 2: K_OFF 0 for every isolate; Code S2 THETA(8) (0) FIX
 
     # --- Colistin effect and adaptive resistance (Table 2; Eqs 1-4) ---
     emax_col  <- 14.31; label("Maximum kill rate constant of colistin (1/h)")                       # Table 2 N1182: Emax_CST 14.31 (RSE 50%)
@@ -115,7 +118,7 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1182 <- function() {
   })
 
   model({
-    bmax <- 10^log10bmax
+    bmax <- 10^log10_cfumax
 
     # GPDI (Eq 6; Code S2): the victim parameter is the ceftazidime EC50,
     # theta_INT = theta_mono * (1 + INT * C_perp^gINT / (EC50_INT^gINT + C_perp^gINT)).
@@ -141,16 +144,16 @@ Aubry_2023_ceftazidime_avibactam_colistin_NARA1182 <- function() {
     kill_comb <- kill_caz + kill_col - kill_caz * kill_col / emax_norm
 
     # Logistic growth on the linear CFU scale (Eq 5; Code S2 DADT(3)).
-    d/dt(cfu) <- (kg * (1 - cfu / bmax) - kill_comb) * cfu
+    d/dt(cfu) <- (kgrow * (1 - cfu / bmax) - kill_comb) * cfu
 
     # Two-state adaptive resistance per drug (Eqs 2-3; Code S2 DADT(4)-DADT(7)).
-    d/dt(aron_caz)  <- kon_caz_i * aroff_caz - koff * aron_caz
-    d/dt(aroff_caz) <- koff * aron_caz - kon_caz_i * aroff_caz
-    d/dt(aron_col)  <- kon_col_i * aroff_col - koff * aron_col
-    d/dt(aroff_col) <- koff * aron_col - kon_col_i * aroff_col
+    d/dt(aron_caz)  <- kon_caz_i * aroff_caz - k_resistance_off * aron_caz
+    d/dt(aroff_caz) <- k_resistance_off * aron_caz - kon_caz_i * aroff_caz
+    d/dt(aron_col)  <- kon_col_i * aroff_col - k_resistance_off * aron_col
+    d/dt(aroff_col) <- k_resistance_off * aron_col - kon_col_i * aroff_col
 
     # Initial conditions (Code S2 A_0): inoculum, all bacteria non-adapted.
-    cfu(0) <- 10^log10inoc
+    cfu(0) <- 10^log10_cfu0
     aron_caz(0) <- 0
     aroff_caz(0) <- 1
     aron_col(0) <- 0

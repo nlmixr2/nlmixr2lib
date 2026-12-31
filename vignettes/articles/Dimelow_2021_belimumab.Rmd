@@ -1,0 +1,450 @@
+---
+title: "Belimumab in childhood-onset SLE (Dimelow 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Belimumab in childhood-onset SLE (Dimelow 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Dimelow, Ji and Struemper (2021) developed a population PK model for
+intravenous belimumab in children aged 5-17 years with childhood-onset
+systemic lupus erythematosus (cSLE), using the belimumab arm of the phase 2
+PLUTO trial. The structure is the adult SLE model (a linear two-compartment
+model with constant-rate infusion), re-estimated on the paediatric data with
+baseline fat-free mass (FFM) allometry on all four disposition parameters,
+baseline eGFR, IgG and proteinuria on clearance, and baseline white blood
+cell count on the central volume.
+
+* Model: `Dimelow_2021_belimumab`
+* Citation: `r rxode2::rxode(readModelDb("Dimelow_2021_belimumab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Dimelow_2021_belimumab"))$description`
+* Article: <https://doi.org/10.1002/cpdd.889>
+
+# Population
+
+The model was fitted to 560 serum concentrations from 53 children who received
+belimumab 10 mg/kg IV on days 0, 14 and 28 and then every 28 days to week 48
+(Dimelow 2021 Methods and Table 1). Ten were aged 5-11 years (cohort 2) and 43
+were aged 12-17 years (cohorts 1 and 3). Overall the median age was 14 years
+(6-18), the median weight 52.3 kg (17.0-85.5), the median FFM 34.4 kg
+(12.6-57.2) and 92% were female. Median baseline IgG was 14.5 g/L, eGFR
+105 mL/min/1.73 m^2 and white blood cell count 5.9 x 10^9/L; 4 of 53 patients
+(all aged 12-17) had a urine protein-to-creatinine ratio of at least
+0.5 mg/mg.
+
+```{r population}
+str(rxode2::rxode(readModelDb("Dimelow_2021_belimumab"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment model, constant-rate IV infusion, first-order distribution and elimination | n/a | Methods, 'PopPK Model Development'; Results, 'Final Model' |
+| `lcl` (CL at reference covariates) | log(0.158 L/day) | Table 2: CL = 158 mL/day |
+| `lvc` (V1 at reference covariates) | log(1.927 L) | Table 2: V1 = 1927 mL |
+| `lq` (Q at FFM 34.4 kg) | log(0.701 L/day) | Table 2: Q = 701 mL/day |
+| `lvp` (V2 at FFM 34.4 kg) | log(1.622 L) | Table 2: V2 = 1622 mL |
+| `e_ffm_cl` (FFM exponent on CL and Q) | 0.691 | Table 2; Results text 'exponents for the CL and Q (0.691)' |
+| `e_ffm_vc` (FFM exponent on V1 and V2) | 0.944 | Table 2; Results text 'for V1 and V2 (0.944)' |
+| `e_crcl_cl` (eGFR exponent on CL, reference 105.21) | 0.561 | Table 2: x (BEGFR/105.21)^theta |
+| `e_igg_cl` (IgG exponent on CL, reference 14.5 g/L) | 0.396 | Table 2: x (BIGG/14.5)^theta |
+| `e_upcr_cl` (proteinuria exponent on CL, reference 0.132) | 0.184 | Table 2: x (BPROT/0.132)^theta |
+| `e_wbc_vc` (WBC exponent on V1, reference 5.9) | 0.245 | Table 2: x (BWBC/5.9)^theta |
+| `etalcl`, `etalvc` block | 0.0477, 0.0366, 0.0620 | Table 2: omega^2 CL, omega^2 CL/V1, omega^2 V1 |
+| `etalvp` | 0.434 | Table 2: omega^2 V2 |
+| `propSd` | sqrt(0.0884) = 0.2973 | Table 2: sigma^2 proportional |
+| `addSd` | 0.118 ug/mL, fixed | Table 2: sigma^2 additive 0.0139 (fixed); Results: SD 0.118 ug/mL, from the adult model |
+
+The typical half-lives implied by the structural values reproduce the paper:
+
+```{r typical-halflives}
+k10 <- 0.158 / 1.927
+k12 <- 0.701 / 1.927
+k21 <- 0.701 / 1.622
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+typical <- c(
+  `T1/2 alpha (day)` = log(2) / alpha,
+  `T1/2 beta (day)` = log(2) / beta,
+  `Vss (L)` = 1.927 + 1.622
+)
+round(typical, 2)
+# Results, 'Final Model': T1/2 alpha 0.8 day, T1/2 beta 16.3 day, Vss 3549 mL
+stopifnot(
+  abs(typical[["T1/2 alpha (day)"]] - 0.8) < 0.05,
+  abs(typical[["T1/2 beta (day)"]] - 16.3) < 0.1,
+  abs(typical[["Vss (L)"]] - 3.549) < 1e-9
+)
+```
+
+# Virtual cohort
+
+Individual data are not public. The virtual cohort below is built per age
+group from the Table 1 means and standard deviations, with each variable
+truncated to the published range. FFM is computed from weight, BMI and sex
+with the Janmahasatian formula the authors used (their reference 19).
+
+```{r cohort}
+set.seed(20210622)
+rxode2::rxSetSeed(20210622)
+
+# Draw from a log-normal with the given arithmetic mean and SD, truncated to
+# [lo, hi] by redrawing.
+rlnorm_trunc <- function(n, mean, sd, lo, hi) {
+  sdlog <- sqrt(log(1 + (sd / mean)^2))
+  meanlog <- log(mean) - sdlog^2 / 2
+  out <- rlnorm(n, meanlog, sdlog)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- rlnorm(sum(bad), meanlog, sdlog)
+    bad <- out < lo | out > hi
+  }
+  out
+}
+
+rnorm_trunc <- function(n, mean, sd, lo, hi) {
+  out <- rnorm(n, mean, sd)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- out < lo | out > hi
+  }
+  out
+}
+
+# Janmahasatian et al. 2005 fat-free mass (kg)
+ffm_janmahasatian <- function(wt, bmi, sexf) {
+  ifelse(
+    sexf == 1,
+    9270 * wt / (8780 + 244 * bmi),
+    9270 * wt / (6680 + 216 * bmi)
+  )
+}
+
+make_cohort <- function(n, group, wt, bmi, female_pct, egfr, igg, wbc,
+                        upcr_max, id_offset) {
+  WT <- rlnorm_trunc(n, wt[1], wt[2], wt[3], wt[4])
+  BMI <- rlnorm_trunc(n, bmi[1], bmi[2], bmi[3], bmi[4])
+  SEXF <- as.integer(runif(n) < female_pct / 100)
+  # Proteinuria: log-normal with median 0.132 g/g (the model reference) and
+  # a log-SD that puts ~8% of patients at or above 0.5 g/g, as in Table 1.
+  upcr <- rlnorm(n, log(0.132), 0.95)
+  bad <- upcr > upcr_max
+  while (any(bad)) {
+    upcr[bad] <- rlnorm(sum(bad), log(0.132), 0.95)
+    bad <- upcr > upcr_max
+  }
+  data.frame(
+    id = id_offset + seq_len(n),
+    group = group,
+    WT = WT,
+    BMI = BMI,
+    SEXF = SEXF,
+    FFM = ffm_janmahasatian(WT, BMI, SEXF),
+    CRCL = rnorm_trunc(n, egfr[1], egfr[2], egfr[3], egfr[4]),
+    IGG = rlnorm_trunc(n, igg[1], igg[2], igg[3], igg[4]),
+    WBC = rlnorm_trunc(n, wbc[1], wbc[2], wbc[3], wbc[4]),
+    UPCR_BL = upcr
+  )
+}
+
+n_per_group <- 150
+cohort <- bind_rows(
+  # Table 1, 'Baseline Age 5-11 Years' column: mean, SD, min, max
+  make_cohort(
+    n_per_group, "5-11 years",
+    wt = c(32.0, 10.5, 17.0, 55.2), bmi = c(18.4, 2.7, 15.4, 23.9),
+    female_pct = 100, egfr = c(118, 18, 94, 141),
+    igg = c(16.7, 5.2, 10.7, 24.8), wbc = c(6.7, 2.5, 2.4, 10.6),
+    upcr_max = 0.5, id_offset = 0L
+  ),
+  # Table 1, 'Baseline Age 12-17 Years' column
+  make_cohort(
+    n_per_group, "12-17 years",
+    wt = c(56.8, 14.5, 31.5, 85.5), bmi = c(22.8, 4.4, 16.2, 34.0),
+    female_pct = 91, egfr = c(108, 21, 74, 155),
+    igg = c(15.4, 6.3, 4.1, 31.2), wbc = c(6.2, 2.6, 2.5, 13.0),
+    upcr_max = Inf, id_offset = 1000L
+  )
+) |>
+  mutate(group = factor(group, levels = c("5-11 years", "12-17 years")))
+
+cohort_check <- cohort |>
+  group_by(group) |>
+  summarise(
+    `Median weight (kg)` = median(WT),
+    `Median FFM (kg)` = median(FFM),
+    `Mean FFM (kg)` = mean(FFM),
+    `UPCR >= 0.5 (%)` = 100 * mean(UPCR_BL >= 0.5),
+    .groups = "drop"
+  )
+knitr::kable(cohort_check, digits = 1,
+             caption = "Virtual cohort; Table 1 reports median FFM 20.6 kg (5-11) and 35.6 kg (12-17), mean 22.1 and 37.2 kg.")
+```
+
+# Simulation
+
+Each virtual patient receives 10 mg/kg as a 1-hour infusion on days 0, 14 and
+28 and every 28 days thereafter. The last dose is on day 336, so the interval
+from day 336 to 364 is at steady state (about 21 terminal half-lives after the
+first dose) and stands in for the steady-state 28-day interval of Table 3.
+
+```{r simulate}
+dose_days <- c(0, 14, seq(28, 336, by = 28))
+obs_days <- sort(unique(c(
+  seq(0, 56, by = 0.5),
+  seq(56, 336, by = 7),
+  336 + c(0, 1 / 24, 0.1, 0.25, 0.5, 1, 1.5, 2, 3, 5, 7, 10, 14, 18, 21, 25, 28)
+)))
+
+ev_dose <- cohort |>
+  tidyr::crossing(time = dose_days) |>
+  mutate(evid = 1L, cmt = "central", amt = 10 * WT, rate = amt / (1 / 24))
+ev_obs <- cohort |>
+  tidyr::crossing(time = obs_days) |>
+  mutate(evid = 0L, cmt = "central", amt = 0, rate = 0)
+events <- bind_rows(ev_dose, ev_obs) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+
+mod <- readModelDb("Dimelow_2021_belimumab")
+sim <- rxode2::rxSolve(
+  mod, events = events,
+  keep = c("group", "FFM")
+) |>
+  as.data.frame()
+stopifnot(!anyNA(sim$Cc))
+```
+
+# Replicate published figures
+
+## Figure 2: concentrations after the first doses
+
+Dimelow 2021 Figure 2 is a visual predictive check against nominal time. The
+plot below shows the simulated median and 90% prediction interval of the
+serum concentration (residual error excluded) over the first 56 days, which
+covers the dense sampling after the first two doses.
+
+```{r fig2, fig.width = 7, fig.height = 4}
+sim |>
+  filter(time <= 56) |>
+  group_by(group, time) |>
+  summarise(
+    lo = quantile(Cc, 0.05), med = median(Cc), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue") +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  labs(
+    x = "Time (day)", y = "Belimumab serum concentration (ug/mL)",
+    caption = "Simulated median and 5th-95th percentiles; compare with Figure 2 of Dimelow 2021."
+  ) +
+  theme_bw()
+```
+
+## Figure 3: steady-state exposure
+
+```{r fig3a, fig.width = 6, fig.height = 4}
+ss <- sim |> filter(time >= 336, time <= 364)
+cavg_ind <- ss |>
+  group_by(id, group, FFM) |>
+  summarise(
+    Cavg = sum(diff(time) * (head(Cc, -1) + tail(Cc, -1)) / 2) / 28,
+    .groups = "drop"
+  )
+ggplot(cavg_ind, aes(FFM, Cavg, colour = group)) +
+  geom_point(alpha = 0.6) +
+  labs(
+    x = "Baseline fat-free mass (kg)", y = "Steady-state Cavg (ug/mL)",
+    colour = "Age group",
+    caption = "Replicates Figure 3a of Dimelow 2021 (Cavg versus baseline FFM)."
+  ) +
+  theme_bw()
+```
+
+```{r fig3b, fig.width = 7, fig.height = 4}
+ss |>
+  mutate(tad = time - 336) |>
+  group_by(group, tad) |>
+  summarise(
+    lo = quantile(Cc, 0.025), med = median(Cc), hi = quantile(Cc, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "darkorange", alpha = 0.25) +
+  geom_line(colour = "darkorange") +
+  facet_wrap(~group) +
+  scale_y_log10() +
+  labs(
+    x = "Time after dose (day)", y = "Belimumab serum concentration (ug/mL)",
+    caption = "Simulated steady-state median and 95% prediction interval; replicates Figure 3b of Dimelow 2021."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Steady-state Cmax, Cmin, Cavg and AUC over the 28-day interval from the last
+dose are computed with PKNCA, grouped by age group.
+
+```{r pknca}
+conc_df <- ss |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+dose_df <- events |>
+  filter(evid == 1, time == 336) |>
+  select(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | group + id,
+                             concu = "ug/mL", timeu = "day")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id, doseu = "mg")
+intervals <- data.frame(
+  start = 336, end = 364,
+  cmax = TRUE, cmin = TRUE, cav = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_long <- as.data.frame(nca_res$result)
+```
+
+Table 3 of Dimelow 2021 reports geometric means of the individual
+steady-state exposures, so the simulated values are summarised as geometric
+means before comparison.
+
+```{r nca-compare}
+geo <- function(x) exp(mean(log(x)))
+sim_geo <- nca_long |>
+  filter(PPTESTCD %in% c("cmax", "cmin", "cav", "auclast")) |>
+  group_by(group, PPTESTCD) |>
+  summarise(PPORRES = geo(PPORRES), .groups = "drop")
+
+# Dimelow 2021 Table 3, geometric means
+reference <- data.frame(
+  group = c("5-11 years", "12-17 years"),
+  cmax = c(306, 330),
+  cmin = c(42, 54),
+  cav = c(92, 116),
+  auclast = c(2569, 3247)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_geo, reference,
+  by = "group",
+  units = c(cmax = "ug/mL", cmin = "ug/mL", cav = "ug/mL", auclast = "day*ug/mL")
+)
+knitr::kable(cmp, digits = 1,
+             caption = "Steady-state exposure, geometric means: simulated versus Dimelow 2021 Table 3.")
+```
+
+The individual PK parameters reported in Table 3 come from the model
+parameters themselves:
+
+```{r pk-params}
+ind <- sim |>
+  filter(time == 0) |>
+  distinct(id, .keep_all = TRUE) |>
+  mutate(
+    k10 = cl / vc, k12 = q / vc, k21 = q / vp,
+    s = k10 + k12 + k21,
+    alpha = (s + sqrt(s^2 - 4 * k10 * k21)) / 2,
+    beta = (s - sqrt(s^2 - 4 * k10 * k21)) / 2,
+    CL = 1000 * cl,
+    Vss = 1000 * (vc + vp),
+    Vz = CL / beta,
+    t_alpha = log(2) / alpha,
+    t_beta = log(2) / beta
+  )
+
+pk_tab <- ind |>
+  group_by(group) |>
+  summarise(across(c(CL, Vss, Vz, t_alpha, t_beta), geo), .groups = "drop") |>
+  pivot_longer(-group, names_to = "parameter", values_to = "simulated") |>
+  left_join(
+    tibble::tribble(
+      ~group, ~parameter, ~published,
+      "5-11 years", "CL", 119, "12-17 years", "CL", 169,
+      "5-11 years", "Vss", 2542, "12-17 years", "Vss", 3798,
+      "5-11 years", "Vz", 2754, "12-17 years", "Vz", 4015,
+      "5-11 years", "t_alpha", 0.73, "12-17 years", "t_alpha", 0.81,
+      "5-11 years", "t_beta", 16.1, "12-17 years", "t_beta", 16.4
+    ),
+    by = c("group", "parameter")
+  ) |>
+  mutate(pct_diff = 100 * (simulated - published) / published)
+
+pk_tab |>
+  mutate(parameter = recode(
+    parameter,
+    CL = "CL (mL/day)", Vss = "Vss (mL)", Vz = "Vz (mL)",
+    t_alpha = "T1/2 alpha (day)", t_beta = "T1/2 beta (day)"
+  )) |>
+  rename(
+    "Age group" = group, "PK parameter" = parameter,
+    "Simulated geometric mean" = simulated,
+    "Table 3 geometric mean" = published, "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Individual PK parameters by age group: simulated versus Dimelow 2021 Table 3.")
+```
+
+```{r assertions}
+cav_sim <- sim_geo |> filter(PPTESTCD == "cav")
+cav_pct <- 100 * (cav_sim$PPORRES[match(reference$group, cav_sim$group)] -
+  reference$cav) / reference$cav
+# Geometric-mean exposure and clearance by age group. The cohort is
+# reconstructed from Table 1 summary statistics, so the tolerance covers the
+# cohort reconstruction; a mis-transcribed clearance, volume or covariate
+# reference moves these by far more.
+stopifnot(
+  all(abs(cav_pct) < 20),
+  all(abs(pk_tab$pct_diff[pk_tab$parameter %in% c("CL", "Vss", "t_beta")]) < 20)
+)
+```
+
+# Assumptions and deviations
+
+* **Infusion duration.** The paper describes constant-rate infusion but does
+  not give its duration; the vignette uses 1 hour, the labelled infusion
+  time for IV belimumab. Steady-state Cmax depends slightly on this
+  choice.
+* **Virtual covariates.** Weight, BMI, IgG and white blood cell count are
+  sampled as log-normal and eGFR as normal, from the per-age-group means and
+  SDs of Table 1, truncated to the published ranges. Correlations between
+  covariates (for example weight and eGFR) are not reproduced. FFM is
+  derived with the Janmahasatian formula from the sampled weight, BMI and
+  sex.
+* **Proteinuria.** Table 1 gives proteinuria only as categories (< 0.5 and
+  >= 0.5 mg/mg). The cohort samples a log-normal with median 0.132 g/g (the
+  model's reference value; the other Table 2 reference values are the
+  Table 1 medians, so 0.132 is taken to be the study median) and log-SD 0.95, which puts about 8% of patients at or above
+  0.5 g/g; in the 5-11 year group the draw is truncated below 0.5 g/g because
+  no child in that group reached it.
+* **eGFR reference.** Table 2 centres eGFR on 105.21 mL/min/1.73 m^2 while
+  Table 1 rounds the median to 105; the model uses the Table 2 value. The
+  paper does not name the eGFR equation.
+* **Shared allometric exponents.** In Table 2 the 'Implementation' cell for
+  the FFM effect is printed against the V2 row and the Q and V2 effect rows
+  show a dash. The Results text states that CL and Q share the exponent
+  0.691 and V1 and V2 share 0.944, and the model follows the text.
+* **Residual error.** Table 2 gives variances; the model uses standard
+  deviations (proportional sqrt(0.0884) = 0.2973; additive 0.118 ug/mL, held
+  at the adult-model value as in the paper).
+* **No errata** were found for this article (Europe PMC, checked
+  2026-12-03). The supplementary figure (goodness-of-fit plots) holds no
+  model values.

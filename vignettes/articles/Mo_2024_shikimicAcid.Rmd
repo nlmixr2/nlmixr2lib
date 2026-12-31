@@ -259,7 +259,7 @@ sim_oral <- rxode2::rxSolve(
 
 stopifnot(nrow(sim_iv) > 0, nrow(sim_oral) > 0)
 stopifnot(all(c("Cc", "dC3", "dC4", "dIgG", "dIgA", "dIgM") %in% names(sim_iv)))
-stopifnot(!anyNA(sim_iv$Cc), !anyNA(sim_oral$Cc))
+stopifnot(all(is.finite(sim_iv$Cc)), all(is.finite(sim_oral$Cc)))
 ```
 
 # Replicate published figures
@@ -431,8 +431,8 @@ nca_input <- dplyr::bind_rows(
   sim_iv   |> dplyr::select(time, Cc) |> dplyr::mutate(id = 1L, treatment = "IV 2 mg/kg"),
   sim_oral |> dplyr::select(time, Cc) |> dplyr::mutate(id = 2L, treatment = "Intragastric 50 mg/kg")
 ) |>
-  dplyr::filter(!is.na(Cc)) |>
   dplyr::arrange(treatment, id, time)
+stopifnot(all(is.finite(nca_input$Cc)))
 
 stopifnot(all(tapply(nca_input$time, nca_input$id, min) == 0))
 

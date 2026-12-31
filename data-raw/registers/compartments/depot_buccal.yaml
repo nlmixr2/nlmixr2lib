@@ -1,0 +1,28 @@
+names:
+- depot_buccal
+role: Drug present in the buccal cavity and available for oromucosal (buccal / sublingual)
+  absorption, draining first-order into `central`. Used by parallel-route models of
+  oromucosal products (sprays, chewing gum, lozenges, inhalers whose deposit is mostly
+  in the mouth) in which part of the dose is absorbed across the oral mucosa and the
+  rest is swallowed into `depot_oral`. For a spray or inhaler the dose lands here
+  directly; for a gum or lozenge the dose lands in the product reservoir (`depot`)
+  and is released into this state.
+source_aliases:
+- alias: ABS1
+  note: '`ABS1` / `MOUTH` -- Olsson Gisleskog 2021 ESM NONMEM `$MODEL` compartment
+    names (mouth spray and inhaler dose into `ABS1`/`MOUTH`; gum and lozenge release
+    from `GUM` into `MOUTH`).'
+  from: bullet
+example_models:
+- OlssonGisleskog_2021_nicotine_mouthspray.R
+- OlssonGisleskog_2021_nicotine_gum.R
+- OlssonGisleskog_2021_nicotine_lozenge.R
+- OlssonGisleskog_2021_nicotine_inhaler.R
+notes: 'A member of the `depot_<route>` family (`depot_oral`, `depot_td`, `depot_nasal`,
+  ...), registered for the same reason as `depot_td`: the two absorption routes of
+  an oromucosal product are not interchangeable, carry their own rate constants and
+  bioavailabilities, and are dosed by separate records. Distinct from the PBPK tissue
+  `a_buccal` (perfused buccal submucosa) and from the `buccal_slab<n>` diffusion mesh:
+  this state is unabsorbed drug in the oral cavity, with no volume and no concentration.'
+gloss: canonical oromucosal (buccal-cavity) absorption depot
+section: Depot dosing-route compartments

@@ -1,0 +1,37 @@
+names:
+- AUC_NEMONOXACIN
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Nemonoxacin area under the concentration-time curve over 0-24 h, measured
+  in the medium of an in vitro dynamic (dilution) infection model rather than in plasma,
+  used as the numerator of the AUC0-24/MIC PK/PD index. Qi 2026 sampled the central
+  flask of a one-compartment urinary-tract-infection model by LC-MS/MS and derived
+  the value non-compartmentally in Phoenix WinNonlin; because that source publishes
+  no structural PK model of the apparatus, the PD models consume AUC_NEMONOXACIN directly
+  as a covariate and divide it by the isolate MIC (`MIC` for the standard CAMHB MIC,
+  `MIC_SYNTHETIC_URINE` for the MIC measured in synthetic human urine). Units: equivalently
+  `h*ug/mL`. Document per-model via `covariateData[[AUC_NEMONOXACIN]]$units` if a
+  different exposure unit is reported.'
+example_models:
+- Qi_2026_nemonoxacin_camhb_aucmic_dlogcfu.R
+- Qi_2026_nemonoxacin_camhb_aucmic_aubkc.R
+- Qi_2026_nemonoxacin_shu_aucmic_dlogcfu.R
+- Qi_2026_nemonoxacin_shu_aucmic_aubkc.R
+- Qi_2026_nemonoxacin_shu_aucmicshu_aubkc.R
+- Li_2021_nemonoxacin_mouse_aucmic.R
+- Li_2021_nemonoxacin_mouse_aucmic_pooled.R
+notes: 'Reference: set to 0 for drug-free growth controls so the sigmoid term `Emax
+  * X^H / (X^H + EC50^H)` vanishes and the prediction reduces to `E0`. Specific scope
+  -- nemonoxacin-specific and tied to the 0-24 h interval. Split (absolute AUC plus
+  a separate MIC column) rather than the ratio form `AUCMIC_<DRUG>`, because Qi 2026
+  reports every isolate''s MIC (Table S3) and those MICs do reconstruct the paper''s
+  index axes: the low-exposure AUC of about 1482 mg*h/L over the lowest CAMHB MIC
+  in that arm (8 mg/L) gives 185, against a Figure 6(a) AUC/MIC maximum of about 200,
+  and the high-exposure AUC of about 3823 mg*h/L over NTU-001''s CAMHB MIC of 1 mg/L
+  gives about 3800, against a Figure 6(b) maximum of about 4100. Name ratified by
+  the maintainers alongside the Qi 2026 extraction. Closest analogues: `AUC_AMPH`
+  and `AUC_CEFQ`.'
+gloss: canonical for 0-24 h nemonoxacin AUC as the numerator of an AUC0-24/MIC PK/PD
+  index
+section: Drug exposure metrics

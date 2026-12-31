@@ -1,0 +1,419 @@
+---
+title: "Zidovudine clearance maturation in infants (FDA 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zidovudine clearance maturation in infants (FDA 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(PKNCA)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation (sponsor's fit):
+  `r rxode2::rxode(readModelDb("FDA_2009_zidovudine_sponsor"))$reference`
+* Citation (FDA reviewer's fit):
+  `r rxode2::rxode(readModelDb("FDA_2009_zidovudine_reviewer"))$reference`
+
+The source is the FDA Office of Clinical Pharmacology review of supplement
+SE5-035 to NDA 19-910 (Retrovir syrup), signed on 15 October 2009. Drugs@FDA
+files it under the application's original approval date of 28 September
+1989, but the analyses it describes were done in 2009. GlaxoSmithKline
+sought to lower the minimum age for weight-based zidovudine dosing (24
+mg/kg/day for 4 to <9 kg) from 6 weeks to 4 weeks. No new trial was run;
+the case rested on how zidovudine apparent clearance (CL/F) matures with
+age.
+
+The review prints two fits of the same model, and both are packaged here:
+
+* **`FDA_2009_zidovudine_sponsor`** -- **fitted by the sponsor**
+  (GlaxoSmithKline, Module 2.5 Clinical Overview), reported in review
+  Section 4.2, Table 4. The data were 82 body-weight-normalised CL/F values
+  from four published infant studies, aged 1 day to 3 months.
+* **`FDA_2009_zidovudine_reviewer`** -- **fitted by the FDA reviewer** (K.
+  Krudys, pharmacometrics), reported in review Section 4.3, Table 7. The
+  reviewer added 119 post hoc CL/F estimates from PACTG152 subjects younger
+  than one year, refitted the same function by nonlinear least squares in
+  R, and then simulated with an assumed 30% between-subject variability (BSV)
+  in clearance to obtain review Table 3.
+
+Both use a hyperbolic Emax function of age:
+
+$$\mathrm{CL/F}\ (\mathrm{mL/min/kg}) = E_0 + E_{max} \cdot \frac{\mathrm{age}}{EC_{50} + \mathrm{age}}$$
+
+with age in weeks in the review. Neither model has compartments or dosing.
+As in the packaged `Kata_2025_ganciclovir_maturation`, the rxode2 `time`
+axis **is** postnatal age, in days, so `EC50` is stored in days
+(`pna50 = EC50 x 7`), and the output `CL_wt` is the weight-normalised CL/F
+at each observation time. A daily AUC for a weight-based dose follows from
+`AUC = dose rate / CL/F`, which holds for any linear PK model whatever the
+volume, so it is computed below in the vignette rather than in the model.
+
+No publication reporting these fits was found. The data come from Boucher
+1993 (PACTG049), Moodley 1998 (NUCB2018), Moodley 2001 (ZDVB1003),
+Thaithumyanon 1999 (COL10015) and PACTG152. Other zidovudine models in the
+library (`Fauchet_2013_zidovudine`, a one-compartment parent-glucuronide
+popPK model in children, and `Tang_2026_zidovudine`, an intracellular
+phosphorylation model) are unrelated fits to other data.
+
+# Population
+
+* **Sponsor's fit** (review Section 1.3, Table 1, Figure 1): 82 data points
+  from full-term infants aged 1 day to 3 months, born to HIV-1-infected
+  mothers and given zidovudine as prophylaxis. PACTG049 (n = 32 enrolled)
+  contributed 38 dose-normalised oral AUCs from 25 patients, read by the
+  sponsor off Figure 2 of Boucher 1993; NUCB2018 (n = 10) and ZDVB1003
+  (n = 16, median weight 3.2 kg) contributed individual CL/F at 7 days of
+  age; COL10015 (n = 14) contributed only geometric means at day 7 and
+  week 6. Oral doses were 2 mg/kg q6h to 4 mg/kg q12h; three studies
+  co-administered lamivudine.
+* **Reviewer's fit** (Section 4.3.1.3): the same 82 points plus 119
+  subjects younger than one year from PACTG152, an efficacy study in
+  symptomatic HIV-infected children dosed at 180 mg/m^2 q6h (120 mg/m^2
+  q6h with didanosine), whose CL/F values are post hoc estimates from a
+  population PK analysis of sparse sampling.
+
+Sex, race and weight distributions are not reported.
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| Model form `E0 + Emax * age / (EC50 + age)` | -- | Section 4.2 (definitions of E0, EC50, Emax); form identified in Validation 1 |
+| Age unit | weeks | Figure 1 axis 'Patient Age (Weeks)'; Figure 2 axis 'Age (weeks)' |
+| Sponsor `E0` (`lcl_pna0`) | 5.520398 mL/min/kg | Table 4 (p. 7); Table 7 (5.52) |
+| Sponsor `Emax` (`lcl_matspan`) | 45.733738 mL/min/kg | Table 4 (p. 7); Table 7 (45.7) |
+| Sponsor `EC50` (`lpna50`) | 3.786437 weeks = 26.51 days | Table 4 (p. 7); Table 7 (3.79) |
+| Sponsor SEs | 2.020120 / 5.334996 / 1.561586 | Table 4 (used only in Validation 2) |
+| Reviewer `E0` | 5.00 mL/min/kg | Table 7 (p. 9) |
+| Reviewer `Emax` | 48.3 mL/min/kg | Table 7 (p. 9) |
+| Reviewer `EC50` | 3.94 weeks = 27.58 days | Table 7 (p. 9) |
+| Reviewer BSV on CL/F (`etalcl`) | 30%, assumed; variance log(1 + 0.3^2) = 0.08618 | Section 4.3.1.3 (p. 11) |
+| Residual error (`propSd`) | not reported; fixed at 0 | -- |
+| Validation targets | CL/F and daily AUC at 4, 5, 6 weeks | Table 3 (p. 6), Table 5 (p. 7), Section 4.2 Reviewer's Comments |
+
+```{r load-models}
+mod_sp <- readModelDb("FDA_2009_zidovudine_sponsor")
+mod_rv <- readModelDb("FDA_2009_zidovudine_reviewer")
+
+# Typical-value curves over the first 22 weeks of life (time = postnatal age, days).
+age_wk_check <- c(4, 5, 6)
+pna_grid <- sort(unique(c(seq(0, 22 * 7, by = 1), age_wk_check * 7)))
+
+sim_sp <- rxode2::rxSolve(mod_sp, rxode2::et(pna_grid)) |>
+  as.data.frame()
+sim_rv <- rxode2::rxSolve(rxode2::zeroRe(mod_rv), rxode2::et(pna_grid)) |>
+  as.data.frame()
+
+at_wk <- function(sim, wk) {
+  v <- sim$CL_wt[match(wk * 7, sim$time)]
+  if (anyNA(v)) stop("age not on the simulation grid")
+  v
+}
+```
+
+# Validation 1: which Emax form the printed parameters belong to
+
+Section 4.2 calls `Emax` the "maximum body weight adjusted CL/F", which
+could mean the plateau (`E0 + (Emax - E0) * age / (EC50 + age)`) or the
+span above `E0` (`E0 + Emax * age / (EC50 + age)`). The review settles it
+in three places, and all three point to the span form packaged here:
+
+* the reviewer's comment that "using the model parameters, CL/F at 6 weeks
+  is predicted to be 33.5 ml/min/kg";
+* the sponsor's own Table 5 medians (29.19, 31.70, 33.75 mL/min/kg at 4, 5,
+  6 weeks);
+* the reviewer's Table 3 typical values (29.4, 32.0, 34.2 mL/min/kg).
+
+The sponsor's plotted curve in Figure 1 (about 30 mL/min/kg at 6 weeks and
+about 40 at 22 weeks) matches the plateau form instead. The reviewer
+noticed this ("it appears the best fit line in Figure 1 is not an accurate
+representation of the modeling results"); the packaged models follow the
+tabulated predictions.
+
+```{r form-check}
+sp <- c(e0 = 5.520398, emax = 45.733738, ec50 = 3.786437)
+span_form <- function(p, a) p[["e0"]] + p[["emax"]] * a / (p[["ec50"]] + a)
+plateau_form <- function(p, a) p[["e0"]] + (p[["emax"]] - p[["e0"]]) * a / (p[["ec50"]] + a)
+
+form_tab <- tibble::tibble(
+  age_wk = age_wk_check,
+  table5_median = c(29.19, 31.70, 33.75),
+  span = span_form(sp, age_wk_check),
+  plateau = plateau_form(sp, age_wk_check),
+  packaged = at_wk(sim_sp, age_wk_check)
+)
+form_tab |>
+  dplyr::rename(
+    "Age (weeks)" = age_wk,
+    "Table 5 median" = table5_median,
+    "Span form" = span,
+    "Plateau form" = plateau,
+    "Packaged model" = packaged
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # The packaged model is the span form, exactly.
+  max(abs(form_tab$packaged - form_tab$span)) < 1e-8,
+  # Reviewer's comment: 33.5 mL/min/kg at 6 weeks (printed to 0.1).
+  abs(at_wk(sim_sp, 6) - 33.5) < 0.1,
+  # Span form sits within 1% of the Table 5 medians; the plateau form misses
+  # by more than 10%, so a transposition of the two would fail here.
+  max(abs(form_tab$span / form_tab$table5_median - 1)) < 0.01,
+  min(abs(form_tab$plateau / form_tab$table5_median - 1)) > 0.10
+)
+```
+
+# Validation 2: sponsor's Table 5 from parameter uncertainty
+
+The sponsor simulated "confidence intervals around the model fit" from the
+estimates and their standard errors (Section 4.2). The draw scheme
+(independence, truncation) is not stated; independent normal draws, with
+negative EC50 draws discarded, reproduce the Table 5 medians and quartiles.
+This is a draw of parameter **uncertainty**, not of patients, so it is not
+part of the packaged model (which carries no variability).
+
+```{r table5}
+rxode2::rxSetSeed(20091015)
+n_draw <- 4000
+draws <- tibble::tibble(
+  e0 = rnorm(n_draw, 5.520398, 2.020120),
+  emax = rnorm(n_draw, 45.733738, 5.334996),
+  ec50 = rnorm(n_draw, 3.786437, 1.561586)
+) |>
+  dplyr::filter(ec50 > 0)
+
+t5 <- lapply(age_wk_check, function(a) {
+  x <- draws$e0 + draws$emax * a / (draws$ec50 + a)
+  tibble::tibble(
+    age_wk = a,
+    sim_median = median(x),
+    sim_q25 = unname(quantile(x, 0.25)),
+    sim_q75 = unname(quantile(x, 0.75)),
+    sim_sd = sd(x)
+  )
+}) |>
+  dplyr::bind_rows() |>
+  dplyr::mutate(
+    pub_median = c(29.19, 31.70, 33.75),
+    pub_q25 = c(26.0, 28.5, 30.4),
+    pub_q75 = c(33.9, 36.3, 38.3),
+    pub_sd = c(7.69, 6.77, 6.42)
+  )
+
+t5 |>
+  dplyr::select(age_wk, pub_median, sim_median, pub_q25, sim_q25, pub_q75, sim_q75, pub_sd, sim_sd) |>
+  dplyr::rename(
+    "Age (weeks)" = age_wk,
+    "Median (Table 5)" = pub_median,
+    "Median (sim)" = sim_median,
+    "25th (Table 5)" = pub_q25,
+    "25th (sim)" = sim_q25,
+    "75th (Table 5)" = pub_q75,
+    "75th (sim)" = sim_q75,
+    "SD (Table 5)" = pub_sd,
+    "SD (sim)" = sim_sd
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  # Centre and quartiles of a 4000-draw distribution: Monte Carlo error is
+  # under 0.5%, so a 5% band only fails on a mis-transcribed estimate or SE.
+  max(abs(t5$sim_median / t5$pub_median - 1)) < 0.05,
+  max(abs(t5$sim_q25 / t5$pub_q25 - 1)) < 0.05,
+  max(abs(t5$sim_q75 / t5$pub_q75 - 1)) < 0.05
+)
+```
+
+The Table 5 standard deviations (6.4-7.7) are up to about 20% larger than
+those of independent draws (about 6.2-6.4), most at 4 weeks, and the
+simulated 25th percentiles sit about 2% low. The sponsor's draws probably
+carried a correlation between the estimates, or a heavier tail, that the
+review does not print; the medians, which are what the review relies on,
+agree to within 0.5%.
+
+# Validation 3: reviewer's Table 3 (CL/F and daily AUC at 24 mg/kg/day)
+
+The reviewer simulated 1000 subjects at each age from the typical CL/F with
+30% BSV and converted CL/F to a daily AUC for the proposed 24 mg/kg/day
+dose: `AUC (h*ug/mL) = 24 mg/kg/day / (CL/F mL/min/kg x 0.06)`. Typical
+values and the 5th/95th percentiles of a log-normal with variance 0.08618
+are computed in closed form below; a 200-subject stochastic solve of the
+packaged model checks that the variability is wired through `etalcl`.
+
+```{r table3}
+auc_daily <- function(cl_ml_min_kg) 24 / (cl_ml_min_kg * 60 / 1000)
+om <- 0.08618
+z <- qnorm(0.95)
+
+t3 <- tibble::tibble(
+  age_wk = age_wk_check,
+  cl_typ = at_wk(sim_rv, age_wk_check),
+  cl_p05 = cl_typ * exp(-z * sqrt(om)),
+  cl_p95 = cl_typ * exp(z * sqrt(om)),
+  auc_typ = auc_daily(cl_typ),
+  auc_p05 = auc_daily(cl_p95),
+  auc_p95 = auc_daily(cl_p05),
+  pub_cl = c(29.4, 32.0, 34.2),
+  pub_cl_p05 = c(17.7, 19.2, 21.2),
+  pub_cl_p95 = c(48.9, 52.0, 56.1),
+  pub_auc = c(13.6, 12.5, 11.7),
+  pub_auc_p05 = c(8.2, 7.7, 7.1),
+  pub_auc_p95 = c(22.6, 20.8, 18.8)
+)
+
+t3 |>
+  dplyr::transmute(
+    age_wk,
+    cl_pub = sprintf("%.1f [%.1f - %.1f]", pub_cl, pub_cl_p05, pub_cl_p95),
+    cl_mod = sprintf("%.1f [%.1f - %.1f]", cl_typ, cl_p05, cl_p95),
+    auc_pub = sprintf("%.1f [%.1f - %.1f]", pub_auc, pub_auc_p05, pub_auc_p95),
+    auc_mod = sprintf("%.1f [%.1f - %.1f]", auc_typ, auc_p05, auc_p95)
+  ) |>
+  dplyr::rename(
+    "Age (weeks)" = age_wk,
+    "CL/F, Table 3" = cl_pub,
+    "CL/F, packaged model" = cl_mod,
+    "Daily AUC, Table 3" = auc_pub,
+    "Daily AUC, packaged model" = auc_mod
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # Typical values are deterministic: Table 3 prints them to 0.1.
+  max(abs(t3$cl_typ - t3$pub_cl)) < 0.1,
+  max(abs(t3$auc_typ - t3$pub_auc)) < 0.1,
+  # The published percentiles come from a 1000-subject draw; a 5th/95th
+  # percentile from n = 1000 has a Monte Carlo error of about 3%, so the
+  # closed-form percentiles are compared with a 6% band.
+  max(abs(t3$cl_p05 / t3$pub_cl_p05 - 1)) < 0.06,
+  max(abs(t3$cl_p95 / t3$pub_cl_p95 - 1)) < 0.06,
+  max(abs(t3$auc_p05 / t3$pub_auc_p05 - 1)) < 0.06,
+  max(abs(t3$auc_p95 / t3$pub_auc_p95 - 1)) < 0.06
+)
+```
+
+```{r table3-stochastic}
+rxode2::rxSetSeed(20091015)
+sim_iiv <- rxode2::rxSolve(mod_rv, rxode2::et(age_wk_check * 7), nSub = 200) |>
+  as.data.frame() |>
+  dplyr::mutate(age_wk = time / 7)
+
+iiv_sum <- sim_iiv |>
+  dplyr::group_by(age_wk) |>
+  dplyr::summarise(
+    median_cl = median(CL_wt),
+    sd_log_cl = sd(log(CL_wt)),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(typ = at_wk(sim_rv, age_wk))
+knitr::kable(iiv_sum, digits = 3)
+
+stopifnot(
+  # Median of 200 log-normal draws: standard error ~2.6%.
+  max(abs(iiv_sum$median_cl / iiv_sum$typ - 1)) < 0.10,
+  # SD of log CL/F from 200 draws: standard error ~5% of 0.294.
+  max(abs(iiv_sum$sd_log_cl / sqrt(om) - 1)) < 0.20
+)
+```
+
+# Validation 4: the review's headline ratios
+
+The review states that daily AUC at 4 and 5 weeks is "16% and 7% higher"
+than at 6 weeks (reviewer's model), that the sponsor's median CL/F at 4 and
+5 weeks is "13% and 6% lower" than at 6 weeks, and that 720 mg/m^2/day for
+a 4-kg infant with a BSA of 0.233 m^2 is "approximately 42 mg/kg/day".
+
+```{r ratios}
+auc_ratio <- auc_daily(at_wk(sim_rv, c(4, 5))) / auc_daily(at_wk(sim_rv, 6)) - 1
+cl_ratio_sp <- 1 - at_wk(sim_sp, c(4, 5)) / at_wk(sim_sp, 6)
+mgkg <- 720 * 0.233 / 4
+
+knitr::kable(tibble::tibble(
+  Quantity = c(
+    "AUC increase at 4 vs 6 weeks (reviewer)",
+    "AUC increase at 5 vs 6 weeks (reviewer)",
+    "CL/F decrease at 4 vs 6 weeks (sponsor)",
+    "CL/F decrease at 5 vs 6 weeks (sponsor)",
+    "720 mg/m^2/day in a 4-kg, 0.233 m^2 infant (mg/kg/day)"
+  ),
+  Review = c("16%", "7%", "13%", "6%", "42"),
+  Packaged = c(sprintf("%.1f%%", 100 * c(auc_ratio, cl_ratio_sp)), sprintf("%.1f", mgkg))
+))
+
+stopifnot(
+  abs(100 * auc_ratio - c(16, 7)) < 1,
+  abs(100 * cl_ratio_sp - c(13, 6)) < 1,
+  abs(mgkg - 42) < 0.5
+)
+```
+
+# Validation 5: the fitted curves
+
+```{r curves, fig.cap = "Typical weight-normalised zidovudine CL/F against postnatal age for the sponsor's (Table 4) and the FDA reviewer's (Table 7) fits; compare the solid lines of Figures 1 and 2 of the review. The shaded band is the 4- to 6-week age range of interest. The sponsor's plotted line in the review's Figure 1 lies lower (about 30 mL/min/kg at 6 weeks) because it does not match the tabulated parameters; see Validation 1."}
+curves <- dplyr::bind_rows(
+  dplyr::mutate(sim_sp, fit = "Sponsor (Table 4)"),
+  dplyr::mutate(sim_rv, fit = "FDA reviewer (Table 7)")
+) |>
+  dplyr::mutate(age_wk = time / 7)
+
+ggplot2::ggplot(curves, ggplot2::aes(age_wk, CL_wt, linetype = fit)) +
+  ggplot2::annotate("rect", xmin = 4, xmax = 6, ymin = -Inf, ymax = Inf, alpha = 0.15) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::labs(
+    x = "Postnatal age (weeks)",
+    y = "CL/F (mL/min/kg)",
+    linetype = NULL
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+No PKNCA analysis is included: neither model predicts concentrations. The
+only exposure metric in the review, daily AUC, is dose / CL/F and is
+checked in closed form in Validation 3.
+
+# Assumptions and deviations
+
+* **Year in the model name.** Drugs@FDA lists this review under the
+  application's 1989 approval date. The review itself was signed in October
+  2009 and the analyses date from that year, so the models are named
+  `FDA_2009_*`.
+* **Model form.** The review describes but does not print the equation.
+  The additive form `E0 + Emax * age / (EC50 + age)` was chosen because it
+  reproduces every tabulated prediction (Validation 1); the sponsor's Figure
+  1 line follows a different form and was not used.
+* **Age axis.** EC50 is printed in weeks and stored in days (`x 7`) so the
+  rxode2 time axis is postnatal age in days, following
+  `Kata_2025_ganciclovir_maturation`. Age in the source data is postnatal
+  age for full-term infants.
+* **No residual error was reported** for either fit (both are least-squares
+  regressions of individual CL/F on age). `propSd` is fixed at 0, so the
+  models simulate typical (sponsor) or individual (reviewer) CL/F without
+  measurement noise.
+* **Reviewer BSV.** The 30% BSV was assumed by the reviewer from an earlier
+  population PK analysis (Jadhav, NDA 19-910 SE2-033), not estimated in
+  this fit; it is stored as `fixed()` on the log-normal scale,
+  log(1 + 0.3^2) = 0.08618. The reviewer's Table 3 percentiles are equally
+  consistent with a variance of 0.3^2 = 0.09 (Validation 3 bands cover
+  both). The sponsor reported no BSV, and its model has none.
+* **Parameter uncertainty** (Table 4 SEs) is used only in Validation 2; the
+  correlation between estimates was not reported and draws were taken as
+  independent, which under-reproduces the Table 5 SDs by up to about 20%
+  but matches the medians and quartiles.
+* **Observation name.** The output `CL_wt` (weight-normalised CL/F) is not
+  a registered observation canonical, so `checkModelConventions()` returns
+  one warning, as it does for the BSA-normalised `CL_bsa` of
+  `Kata_2025_ganciclovir_maturation`.
+* **Weight range.** The models predict CL/F per kg as a function of age only;
+  the reviewer notes they cannot separate weight from age effects and should
+  not be used to extrapolate to infants under 4 kg (Section 4.3.1.4).

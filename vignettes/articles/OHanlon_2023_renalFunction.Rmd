@@ -1,0 +1,553 @@
+---
+title: "Fat-free mass, creatinine production and normal GFR from neonates to adults (O'Hanlon 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fat-free mass, creatinine production and normal GFR from neonates to adults (O'Hanlon 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: O'Hanlon CJ, Holford N, Sumpter A, Al-Sallami HS. Consistent
+  methods for fat-free mass, creatinine clearance, and glomerular filtration
+  rate to describe renal function from neonates to adults. CPT
+  Pharmacometrics Syst Pharmacol. 2023;12(3):401-412.
+  <https://doi.org/10.1002/psp4.12924> (PMID 36691877).
+* Correction: CPT Pharmacometrics Syst Pharmacol. 2024;13(1):181.
+  <https://doi.org/10.1002/psp4.13081> (corrects Equations 7 and 8 and
+  Figure 1).
+* Models in this package:
+  * `OHanlon_2023_fatFreeMass`: `r rxode2::rxode(readModelDb("OHanlon_2023_fatFreeMass"))$description`
+  * `OHanlon_2023_creatinineProduction`: `r rxode2::rxode(readModelDb("OHanlon_2023_creatinineProduction"))$description`
+  * `OHanlon_2023_normalGfr`: `r rxode2::rxode(readModelDb("OHanlon_2023_normalGfr"))$description`
+
+O'Hanlon 2023 builds a continuous measure of renal function (RF) from
+premature neonates to adults from three separately fitted NONMEM models:
+
+1. a model for the **fraction of adult-predicted fat-free mass** (FRFFM),
+   which extends the Janmahasatian 2005 adult FFM formula to neonates,
+   infants and children;
+2. a model for the **creatinine production rate** (CPR), driven by FFM,
+   postmenstrual age (PMA) and sex, with the Matthews 2004 adult factors; and
+3. an update of the Rhodin 2009 model for **normal GFR** (nGFR) in subjects
+   without kidney disease, with FFM as the size descriptor and an added
+   postnatal (birth) maturation.
+
+Renal function is then `RF = eGFR / nGFR`, with `eGFR = eCLcr = CPR / Scr`
+(Eqs. 22-23). Each fitted model is packaged as its own file. RF is not a
+fitted model; it is calculated below from the outputs of the CPR and nGFR
+models. All three are algebraic functions of covariates. They have no dosing
+and no compartments, and the rxode2 time variable is not used. Every model is
+evaluated at observation records that carry the subject's covariates.
+
+The authors published R functions for every submodel in Appendix S2
+(`FFMADULT()`, `FRFFM()`, `FFM()`, `FSCR()`, `SCRME()`, `CPR()`, `CLCR()`,
+`NGFR()`, `RF()`). The packaged models follow that code wherever it is more
+specific than the printed equations, and the known-answer check below
+compares the packaged models against a transcription of it.
+
+# Population
+
+* **FRFFM model:** 4462 subjects from 15 studies (Table S1), with 2747
+  individual FFM observations and 100 study-mean values. The 95th percentile
+  PMA interval is 40.6 to 1134 weeks. The data come from healthy
+  body-composition reference studies (DXA, air displacement plethysmography,
+  TOBEC, isotope dilution, bioimpedance and anthropometry).
+* **CPR model:** 108 subjects of the Rhodin 2009 dataset with paired GFR (not
+  indexed to body surface area) and serum creatinine (Scr), with a PMA
+  percentile interval of 27.8 to 872 weeks. Jaffe Scr was converted to the
+  enzymatic equivalent with FScr = 0.748.
+* **nGFR model:** 1153 gold-standard GFR measurements in 923 subjects without
+  known kidney disease (Rhodin 2009), with a PMA percentile interval of 28.3
+  to 1071 weeks.
+
+The paper does not tabulate sex, weight or height; Figures S1 and S2 show the
+covariate distributions. All three models were fitted in NONMEM 7.5.1 with
+FOCE-I, and uncertainty comes from 100 bootstrap replicates.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| FRFFM = FFMIN + FFNEO + FFKID | equation | Eq. 6 |
+| FFMIN = FFMAT x FMAT_MAX | equation | Eq. 7 as corrected (doi:10.1002/psp4.13081); Appendix S2 `FRFFM()` |
+| FFNEO = (FMAT_PRE - FFMIN) exp(-log 2 / TFF_PRE x (PMAY - 24/52)) | equation | Eq. 8 as corrected; Appendix S2 `FRFFM()` |
+| FFKID = (FMAT_MAX - FFMIN) / (1 + (PMAY/A50)^-HILL) | equation | Eq. 9 |
+| FRFFM cap 1.16 (male), 1.19 (female) | 1.16, 1.19 | Methods 'Model for FFM' |
+| FRFFM = 1 from 20 years PNA | rule | Appendix S2 `FRFFM()` |
+| FMAT_PRE female, male | 0.837, 5.20 | Table 1 |
+| TFF_PRE female, male (PMA years) | 0.12, 0.060 | Table 1 |
+| FFMAT female, male | 0 FIXED, 0 FIXED | Table 1 |
+| FMAT_MAX female, male | 2.03, 1.74 | Table 1 |
+| A50 female, male (PMA years) | 1.53, 3.54 | Table 1 |
+| HILL_Y female, male | 0.0339, 0.127 | Table 1 |
+| HILL_O female, male | 0.0306, 0.164 | Table 1 |
+| PPV_TFF_PRE female, male | 0.016, 0.130 | Table 1 |
+| PPV_A50 female, male | 3.67, 1.015 | Table 1 |
+| CV_FRFFM | 0.046 | Table 1 |
+| Adult FFM = WHSMAX HT^2 WT / (WHS50 HT^2 + WT) | 42.92 / 30.93 (male), 37.99 / 35.98 (female) | Appendix S2 `FFMADULT()` (Janmahasatian 2005) |
+| FFM = FRFFM x adult FFM, at most 0.95 WT | equation | Appendix S2 `FFM()` |
+| NFM = FFM + Ffat (WT - FFM); NFMstd = 56.1 + Ffat (70 - 56.1) | equation | Eqs. 2-3 |
+| Fsize = (NFM / NFMstd)^WBE | equation | Eq. 4 |
+| FScr = (88.4 - 22.25) / 88.4 = 0.748 | 22.25 umol/L | Eq. 12; Appendix S2 `FSCR()` |
+| CPR = CPRstd x Fsize x FMAT,CPR | equation | Eq. 13 |
+| CPRstd (Jaffe) = 0.516 mmol/h, enzymatic 0.386 mmol/h | 0.516 | Methods 'Model for CPR'; Appendix S2 `STDCPR` |
+| Ffat and allometric exponent for CPR | 0, 1 | Results 'FfatCPR = 0'; Methods; Appendix S2 `CPR_FFAT`, `PWRCPR` |
+| FMAT,CPR = CPRint (PMA <= 37 weeks) | equation | Eq. 14 |
+| FMAT,CPR = 1 + CPRslope (1080 - PMA) / 100 | equation | Eq. 15; Appendix S2 `CPR()` |
+| FMAT,CPR adult = (112 - AGE) / (112 - 40) x 0.82 if female | equation | Eq. 16; Appendix S2 `CPR()` |
+| FMAT,CPR adult, Jaffe Scr <= 0.06 mmol/L = (119 - AGE) / (119 - 40) x 0.7 | equation | Eq. 17; Appendix S2 `CPR()` |
+| CPRint female, male | 0.720, 0.764 | Table 2 |
+| CPRslope female, male | -0.0274, -0.0315 | Table 2 |
+| CV_CPR, PPV_RUV_CPR | 0.228, 0.503 | Table 2 |
+| eCLcr = eGFR = CPR / Scr | equation | Eq. 23; Appendix S2 `CLCR()` |
+| nGFR = GFRstd x Fsize x Fmat,PMA x Fmat,PNA | equation | Eq. 19 |
+| Fmat,PMA = 1 / (1 + (PMA / PMAT50)^-HILL) | equation | Eq. 20 |
+| Fmat,PNA = 1 - PNAMAX + PNAMAX (1 - exp(-log 2 PNAD / PNAT50)) | equation | Eq. 21 |
+| GFR_STD (mL/min) | 116 | Table 3 |
+| FFAT (GFR) | 0 FIXED | Table 3 |
+| Allometric exponent (GFR) | 3/4 | Methods Eq. 4; Appendix S2 `NGFR()` |
+| PMAT50 (weeks), PMAHILL | 33.6, 3.49 | Table 3 |
+| PNAMAX, PNAT50 (days) | 0.588, 6.94 | Table 3 |
+| PPV_GFR, CV_GFR | 0.197, 0.249 | Table 3 |
+| PPV is exponential; variance = PPV^2 | rule | Appendix S1 'Data Analysis'; Tables 1-3 footnotes |
+| RF = eGFR / nGFR | equation | Eq. 22 |
+
+# Known-answer check against the authors' code
+
+The functions below are transcribed from the authors' Appendix S2 R code. Two
+parts of that code are left out: the missing-height imputation in
+`FFMADULT()` and the missing-FFM imputation in `FFM()`. Both are only reached
+when a covariate is missing. These functions are the reference that the
+packaged rxode2 models must reproduce, as typical values, to numerical
+precision.
+
+```{r reference-code}
+ref_ffmadult <- function(WTKG, M1F2, HTCM) {
+  if (M1F2 == 2) {
+    WHSMAX <- 37.99
+    WHS50 <- 35.98
+  } else {
+    WHSMAX <- 42.92
+    WHS50 <- 30.93
+  }
+  HTM <- HTCM / 100
+  WHSMAX * HTM^2 * WTKG / (WHS50 * HTM^2 + WTKG)
+}
+
+ref_frffm <- function(PMAW, PNAD, M1F2) {
+  PNAY <- PNAD / 365.25
+  PMAY <- PMAW * 7 / 365.25
+  if (PNAY >= 20) {
+    return(1)
+  }
+  if (M1F2 == 2) {
+    FFZPRE <- 0.837
+    TFFPRE <- 0.12
+    FMATHI <- 2.03
+    FMATLO <- FMATHI * 0
+    GAMY <- 0.0339
+    GAMO <- 0.0306
+    A50 <- 1.53
+  } else {
+    FFZPRE <- 5.2
+    TFFPRE <- 0.06
+    FMATHI <- 1.74
+    FMATLO <- FMATHI * 0
+    GAMY <- 0.127
+    GAMO <- 0.164
+    A50 <- 3.54
+  }
+  GAM <- if (PMAY < A50) GAMY else GAMO
+  FFNEO <- (FFZPRE - FMATLO) * exp(-log(2) / TFFPRE * (PMAY - 24 / 52))
+  FFKID <- (FMATHI - FMATLO) / (1 + (PMAY / A50)^(-GAM))
+  FRFFM <- FMATLO + FFNEO + FFKID
+  cap <- if (M1F2 == 2) 1.19 else 1.16
+  min(FRFFM, cap)
+}
+
+ref_ffm <- function(FFMADULT, FRFFM, WTKG) {
+  min(FFMADULT * FRFFM, 0.95 * WTKG)
+}
+
+ref_fscr <- function() (88.4 - 22.25) / 88.4
+
+ref_cpr <- function(PMAW, PNAD, WTKG, M1F2, SCRUJ, FFMKG) {
+  PNAY <- PNAD / 365.25
+  FSCR <- ref_fscr()
+  SCRME <- SCRUJ / 1000 * FSCR
+  STDCPRZ <- 0.516 * FSCR
+  ADULTPMAW <- 20 * 52 + 40
+  if (PMAW < ADULTPMAW) {
+    CPRSL <- if (M1F2 == 1) -0.0315 else -0.0274
+    CPRINT <- if (M1F2 == 1) 0.764 else 0.72
+    FPMACPR <- if (PMAW <= 37) CPRINT else 1 + CPRSL / 100 * (ADULTPMAW - PMAW)
+    FMTCPR <- 1
+  } else {
+    if (SCRME > 0.06 * FSCR) {
+      FSEX <- if (M1F2 == 2) 0.82 else 1
+      FMTCPR <- (112 - PNAY) * FSEX / (112 - 40)
+    } else {
+      FMTCPR <- (119 - PNAY) * 0.7 / (119 - 40)
+    }
+    FPMACPR <- 1
+  }
+  STDCPRZ * FMTCPR * FPMACPR * (FFMKG / 56.1)^1
+}
+
+ref_ngfr_mlmin <- function(PMAW, PNAD, FFMKG) {
+  GFR_STD <- 116 * 60 / 1000
+  FSZGFR <- (FFMKG / 56.1)^(3 / 4)
+  FMTGFR <- 1 / (1 + (PMAW / 33.6)^(-3.49))
+  FPNA <- 1 - 0.588 + 0.588 * (1 - exp(-log(2) / 6.94 * PNAD))
+  GFR_STD * FMTGFR * FPNA * FSZGFR * 1000 / 60
+}
+```
+
+The covariate grid spans 24 weeks PMA to 80 years. It includes subjects born
+at 26 weeks and at term, both sexes, and Jaffe Scr on both sides of the
+60 umol/L adult threshold. Weight and height come from an illustrative growth
+table chosen by the maintainers (roughly median values). The check depends
+only on the covariates being plausible, not on any particular growth curve.
+
+```{r grid}
+growth <- tibble::tribble(
+  ~age_y, ~wt, ~ht,
+  -0.27, 0.9, 35,
+  0, 3.3, 50,
+  0.5, 7.9, 67.6,
+  1, 9.6, 75.7,
+  2, 12.2, 87.1,
+  5, 18.3, 110,
+  10, 31.2, 138,
+  15, 56, 170,
+  20, 70, 176,
+  80, 70, 176
+)
+pma_grid <- c(24, 26, 30, 34, 37, 37.5, 40, 41, 44, 52, 70, 100, 150, 250, 400,
+              600, 800, 1000, 1079, 1080, 1100, 2000, 3000, 4200)
+grid <- tidyr::expand_grid(
+  PAGE = pma_grid,
+  GA = c(26, 40),
+  SEXF = c(0, 1),
+  CREAT = c(40, 80)
+) |>
+  filter(PAGE >= GA) |>
+  mutate(
+    pna_days = (PAGE - GA) * 7,
+    PNA = pna_days / 30.4375,
+    age_y = (PAGE - 40) / 52,
+    WT = approx(growth$age_y, growth$wt, xout = age_y, rule = 2)$y,
+    HT = approx(growth$age_y, growth$ht, xout = age_y, rule = 2)$y,
+    id = row_number(),
+    time = 0
+  )
+grid$frffm_ref <- with(grid, mapply(ref_frffm, PAGE, pna_days, SEXF + 1))
+grid$ffm_ref <- with(grid, mapply(ref_ffm, mapply(ref_ffmadult, WT, SEXF + 1, HT), frffm_ref, WT))
+grid$FFM <- grid$ffm_ref
+grid$cpr_ref <- with(grid, mapply(ref_cpr, PAGE, pna_days, WT, SEXF + 1, CREAT, FFM))
+grid$crcl_ref <- grid$cpr_ref / (grid$CREAT / 1000 * ref_fscr()) * 1000 / 60
+grid$ngfr_ref <- with(grid, mapply(ref_ngfr_mlmin, PAGE, pna_days, FFM))
+nrow(grid)
+```
+
+```{r known-answer}
+mod_ffm <- readModelDb("OHanlon_2023_fatFreeMass")
+mod_cpr <- readModelDb("OHanlon_2023_creatinineProduction")
+mod_gfr <- readModelDb("OHanlon_2023_normalGfr")
+
+typ_ffm <- rxode2::rxSolve(rxode2::zeroRe(mod_ffm), events = grid, keep = c("ffm_ref", "frffm_ref"))
+typ_cpr <- rxode2::rxSolve(rxode2::zeroRe(mod_cpr), events = grid, keep = c("cpr_ref", "crcl_ref"))
+typ_gfr <- rxode2::rxSolve(rxode2::zeroRe(mod_gfr), events = grid, keep = c("ngfr_ref"))
+
+rel <- function(a, b) abs(a / b - 1)
+ka <- tibble::tibble(
+  Output = c("FRFFM", "FFM (kg)", "CPR (mmol/h)", "eCLcr (mL/min)", "nGFR (mL/min)"),
+  `Max relative difference` = c(
+    max(rel(typ_ffm$frffm, typ_ffm$frffm_ref)),
+    max(rel(typ_ffm$ffm, typ_ffm$ffm_ref)),
+    max(rel(typ_cpr$cpr, typ_cpr$cpr_ref)),
+    max(rel(typ_cpr$crcl, typ_cpr$crcl_ref)),
+    max(rel(typ_gfr$ngfr, typ_gfr$ngfr_ref))
+  )
+)
+knitr::kable(ka, digits = 12)
+# Both sides use the same parameter values and no random draws, so any
+# difference is a transcription error in the packaged model, not noise.
+stopifnot(all(ka$`Max relative difference` < 1e-8))
+```
+
+# Checks against values printed in the paper
+
+The paper states its standard subject as a 40-year-old male with 70 kg total
+body mass, 176 cm height and 56.1 kg FFM. For that subject:
+
+* the adult FFM formula gives 56.1 kg (Methods 'Body size');
+* nGFR equals GFR_STD = 116 mL/min (Results, Table 3), since PMA and birth
+  maturation are complete;
+* CPR equals the enzymatic standard of 0.386 mmol/h (0.516 mmol/h x FScr;
+  Methods 'Model for CPR'), provided Jaffe Scr is above 60 umol/L.
+
+The corrected Figure 1 gives FRFFM asymptotes of 1 for males and 1.06 for
+females at the end of childhood.
+
+```{r printed-anchors}
+std <- data.frame(
+  id = 1:3, time = 0, SEXF = c(0, 0, 1), WT = 70, HT = 176,
+  PAGE = c(40 * 52 + 40, 19.9 * 52 + 40, 19.9 * 52 + 40),
+  PNA = c(40, 19.9, 19.9) * 12, CREAT = 80
+)
+s_ffm <- rxode2::rxSolve(rxode2::zeroRe(mod_ffm), events = std)
+std$FFM <- s_ffm$ffm
+s_cpr <- rxode2::rxSolve(rxode2::zeroRe(mod_cpr), events = std[1, ])
+s_gfr <- rxode2::rxSolve(rxode2::zeroRe(mod_gfr), events = std[1, ])
+
+anchors <- tibble::tibble(
+  Quantity = c(
+    "FFM, standard male (kg)", "nGFR, standard male (mL/min)",
+    "CPR, standard male (mmol/h)", "FRFFM, male at 19.9 years PNA",
+    "FRFFM, female at 19.9 years PNA"
+  ),
+  Paper = c(56.1, 116, 0.386, 1, 1.06),
+  Model = c(s_ffm$ffm[1], s_gfr$ngfr, s_cpr$cpr, s_ffm$frffm[2], s_ffm$frffm[3])
+) |>
+  mutate(`Difference (%)` = 100 * (Model / Paper - 1))
+knitr::kable(anchors, digits = 3)
+stopifnot(all(abs(anchors$`Difference (%)`) < 1))
+```
+
+The printed values are rounded to three significant figures, so the
+differences above are rounding (for example the female asymptote computes to
+1.055 against the printed 1.06).
+
+# Replicate Figure 1: typical FRFFM by sex
+
+This replicates the corrected Figure 1 (correction, doi:10.1002/psp4.13081):
+the typical fraction of adult-predicted FFM against PMA, from 24 weeks PMA to
+20 years.
+
+```{r figure-1}
+fig1 <- tidyr::expand_grid(PMAY = seq(24 / 52, 20.7, length.out = 400), SEXF = c(0, 1)) |>
+  mutate(
+    id = row_number(), time = 0, PAGE = PMAY * 365.25 / 7,
+    PNA = pmax(PAGE - 40, 0) * 7 / 30.4375, WT = 70, HT = 176
+  )
+s_fig1 <- rxode2::rxSolve(rxode2::zeroRe(mod_ffm), events = fig1, keep = c("PMAY", "SEXF"))
+ggplot(as.data.frame(s_fig1), aes(PMAY, frffm, colour = factor(SEXF, 0:1, c("Male", "Female")))) +
+  geom_line(linewidth = 1) +
+  labs(x = "Postmenstrual age (years)", y = "FRFFM", colour = "Sex",
+       caption = "Replicates Figure 1 of O'Hanlon 2023 (as corrected).") +
+  theme_bw()
+```
+
+The model reproduces the features the paper describes. FRFFM sits at its
+upper limit (1.16 males, 1.19 females) in very young infants. In males it
+falls to about 0.8 by 1 to 2 years PMA, then rises toward 1 by puberty. In
+girls FRFFM stays above 1 throughout childhood, approaching 1.06.
+
+# Variability: Figures 2 to 4
+
+These simulations draw the published PPV and residual error for 200 virtual
+subjects per sex. They show the 5th, 50th and 95th percentiles of the
+simulated observations against PMA, as in the right-hand panels of the
+paper's visual predictive checks (Figure 2 for FRFFM, Figure 3 for CPR,
+Figure 4 for GFR). The observed data are not available, so only the
+prediction percentiles are shown.
+
+```{r vpc-cohort}
+rxode2::rxSetSeed(20230207)
+n_per_sex <- 200
+age_y <- c(seq(-0.25, 2, by = 0.25), 3, 4, 6, 8, 10, 12, 14, 16, 18)
+cohort <- tidyr::expand_grid(subj = seq_len(n_per_sex), SEXF = c(0, 1)) |>
+  mutate(id = row_number()) |>
+  tidyr::expand_grid(age_y = age_y) |>
+  mutate(
+    GA = 40,
+    PAGE = 40 + age_y * 52,
+    PNA = pmax(age_y, 0) * 12,
+    WT = approx(growth$age_y, growth$wt, xout = age_y, rule = 2)$y,
+    HT = approx(growth$age_y, growth$ht, xout = age_y, rule = 2)$y,
+    time = age_y - min(age_y),
+    CREAT = 60
+  ) |>
+  arrange(id, time)
+# Each subject is observed at every age: the PPV draw is fixed within a
+# subject and the residual error is drawn per record.
+cohort$FFM <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_ffm), events = cohort))$ffm
+stopifnot(max(table(unique(cohort[, c("id", "SEXF")])$SEXF)) <= 200)
+
+sim_ffm <- rxode2::rxSolve(mod_ffm, events = cohort, keep = c("SEXF", "age_y", "PAGE"))
+sim_cpr <- rxode2::rxSolve(mod_cpr, events = cohort, keep = c("SEXF", "age_y", "PAGE"))
+sim_gfr <- rxode2::rxSolve(mod_gfr, events = cohort, keep = c("SEXF", "age_y", "PAGE"))
+
+pctl <- function(sim, var) {
+  as.data.frame(sim) |>
+    mutate(Sex = factor(SEXF, 0:1, c("Male", "Female")), PMAY = PAGE * 7 / 365.25) |>
+    group_by(Sex, PMAY) |>
+    summarise(
+      p05 = quantile(.data[[var]], 0.05), p50 = median(.data[[var]]),
+      p95 = quantile(.data[[var]], 0.95), .groups = "drop"
+    )
+}
+pplot <- function(d, ylab, cap) {
+  ggplot(d, aes(PMAY)) +
+    geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+    geom_line(aes(y = p50)) +
+    facet_wrap(~Sex) +
+    labs(x = "Postmenstrual age (years)", y = ylab, caption = cap) +
+    theme_bw()
+}
+```
+
+```{r figure-2}
+pplot(pctl(sim_ffm, "sim"), "FRFFM",
+      "Prediction 5th, 50th and 95th percentiles; cf. Figure 2 of O'Hanlon 2023.")
+```
+
+```{r figure-3}
+pplot(pctl(sim_cpr, "sim"), "CPR (mmol/h)",
+      "Prediction 5th, 50th and 95th percentiles; cf. Figure 3 of O'Hanlon 2023.")
+```
+
+```{r figure-4}
+pplot(pctl(sim_gfr, "sim"), "GFR (mL/min)",
+      "Prediction 5th, 50th and 95th percentiles; cf. Figure 4 of O'Hanlon 2023.")
+```
+
+The simulated GFR distribution is centred on the typical value. Its median
+spread checks the PPV and residual scale: with PPV 0.197 and proportional CV
+0.249, the 5th-95th percentile ratio should be near
+`exp(2 * 1.645 * sqrt(0.197^2 + 0.249^2))`, about 2.8, at every age. The
+check below uses the median across ages of that ratio, so no single age bin
+decides it.
+
+```{r gfr-spread}
+gfr_p <- pctl(sim_gfr, "sim")
+ratio <- median(gfr_p$p95 / gfr_p$p05)
+expected <- exp(2 * qnorm(0.95) * sqrt(0.197^2 + 0.249^2))
+c(simulated = ratio, expected = expected)
+stopifnot(abs(ratio / expected - 1) < 0.25)
+```
+
+# Renal function: chaining the three models
+
+RF combines the models. The FFM model gives FFM. The CPR model gives CPR and
+eCLcr = CPR / Scr, and the nGFR model gives the expected normal GFR for the
+same size and age. Then RF = eCLcr / nGFR (Eqs. 22-23). The example below
+shows a preterm neonate, a term infant, a child, and adult men and women. Each
+subject has a Jaffe Scr chosen by the maintainers.
+
+```{r rf-example}
+rf_cases <- tibble::tribble(
+  ~Subject, ~GA, ~age_y, ~SEXF, ~WT, ~HT, ~CREAT,
+  "Preterm neonate, 2 weeks", 28, 2 / 52, 0, 1.2, 38, 60,
+  "Term infant, 3 months", 40, 0.25, 1, 6.0, 61, 25,
+  "Child, 6 years", 40, 6, 0, 21, 116, 40,
+  "Adult man, 40 years", 40, 40, 0, 70, 176, 80,
+  "Adult woman, 70 years", 40, 70, 1, 62, 162, 110
+) |>
+  mutate(
+    id = row_number(), time = 0,
+    PAGE = GA + age_y * 52, PNA = age_y * 12
+  )
+rf_cases$FFM <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_ffm), events = rf_cases))$ffm
+rf_cpr <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_cpr), events = rf_cases))
+rf_gfr <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mod_gfr), events = rf_cases))
+rf_tab <- rf_cases |>
+  mutate(
+    `CPR (mmol/h)` = rf_cpr$cpr,
+    `eCLcr (mL/min)` = rf_cpr$crcl,
+    `nGFR (mL/min)` = rf_gfr$ngfr,
+    RF = `eCLcr (mL/min)` / `nGFR (mL/min)`
+  ) |>
+  select(Subject, `FFM (kg)` = FFM, `Jaffe Scr (umol/L)` = CREAT, `CPR (mmol/h)`,
+         `eCLcr (mL/min)`, `nGFR (mL/min)`, RF)
+knitr::kable(rf_tab, digits = 3)
+stopifnot(all(is.finite(rf_tab$RF)), all(rf_tab$RF > 0))
+```
+
+The paper notes that Scr in the first days of life reflects maternal
+creatinine. The authors therefore assume RF = 1 shortly after birth, rather
+than computing it from Scr (Appendix S1 'Serum creatinine and CPR model').
+The Methods also describe a one-compartment creatinine kinetic calculation
+(Eq. 18; Vcr = 0.5 L/kg). It turns a series of non-steady-state Scr values
+into creatinine clearance. That is a data-processing algorithm applied
+measurement by measurement, not a fitted model, and it is not packaged.
+
+# PKNCA
+
+Not applicable. These are covariate models of endogenous physiology with no
+dose and no concentration-time profile, so there is nothing to integrate.
+They are validated instead against the authors' published code, the values
+printed in the paper and the published figures.
+
+# Assumptions and deviations
+
+* **Correction applied.** The original Equation 7 read
+  FFMIN = FMAT_PRE x FMAT_MAX. The published correction
+  (doi:10.1002/psp4.13081) changes it to FFMIN = FFMAT x FMAT_MAX, which is
+  what the authors' code computes. FFMAT is fixed to 0 (Table 1), so
+  FFMIN = 0 for both sexes. The corrected Figure 1, with asymptotes of 1
+  (males) and 1.06 (females), is replicated above.
+* **FRFFM = 1 from 20 years of postnatal age.** This rule is in the authors'
+  `FRFFM()` code, not the printed equations. For girls it is a step from about
+  1.055 to 1 at 20 years.
+* **Adult switch of the CPR maturation.** The text places the adult (Matthews
+  2004) segment above 20 years PNA. The authors' `CPR()` code switches at
+  PMA >= 1080 weeks (20 x 52 + 40), and the packaged model follows the code.
+  For a term-born adult the two are the same.
+* **CPR breakpoint at 37 weeks.** The sex-specific CPRint and the linear
+  segment are estimated separately, so FMAT,CPR is not continuous at 37 weeks
+  PMA (for males, 0.764 below versus 0.672 just above). This is the published
+  model, not a transcription artefact.
+* **Units of CPRint and CPRslope.** Table 2 labels them mmol/h and
+  mmol/h/week PMA. In Eqs. 14-15 and the code both are dimensionless factors
+  on CPRstd, with the slope applied per 100 weeks of PMA. The labels in the
+  model file use the dimensionless reading.
+* **Sex-specific PPV.** The text says PPV on TFF_PRE and A50 was "the same for
+  males and females", but Table 1 prints separate values by sex. The model
+  uses the Table 1 values, with a separate random effect per sex. Each subject
+  uses only the one for their sex, so the two readings give the same
+  distribution for any one subject. The female PPV on A50 (3.67, bootstrap
+  RSE 152%) is very large, as the Results note for this poorly informed
+  parameter. Because the Hill exponents are small, it has only a modest
+  effect on simulated FRFFM.
+* **PPV scale.** Appendix S1 gives exponential PPV, and the Table 1-3
+  footnotes define PPV as the square root of omega. The variances are
+  therefore PPV^2, not log(1 + PPV^2).
+* **Residual error for study-mean FFM data (Eq. 10).** The FRFFM fit scaled
+  the residual variance for study means by the number of subjects. The
+  packaged model describes individual observations (N = 1), giving a plain
+  proportional error with CV 0.046.
+* **CPR residual error.** The proportional residual SD carries a log-normal
+  random effect (Table 2 'PPV_RUV_CPR'), encoded as
+  `propSd_cpr * exp(etaRUV)`.
+* **Covariate handling.** Height must be supplied; the authors' Boyd-formula
+  imputation of missing height and their default FFM fractions for missing
+  FFM are not encoded. Postnatal age uses the canonical unit of months and is
+  converted to days or years inside each model. Postmenstrual age is in
+  weeks. Serum creatinine (`CREAT`) is Jaffe-method umol/L. For an enzymatic
+  value, divide by 0.748 first.
+* **Ffat terms.** Ffat is 0 for both CPR and GFR, so size is FFM alone and
+  `WT` has no effect in those two models. The term is kept, fixed to 0, so
+  the normal-fat-mass equation stays visible.
+* **Output names.** The three outputs (`frffm`, `cpr`, `ngfr`) have no
+  registered canonical name. Measured GFR, not indexed to body surface area,
+  differs from the registered `egfr` (mL/min/1.73 m^2) and `crcl` states. The
+  convention check warns that each single-output name is not canonical. A
+  second model of the same quantity would justify registering the name.
+* **Growth table.** The weights and heights used in the checks and examples
+  are illustrative values chosen by the maintainers, not data from the paper.
+  The paper's Figure S7 (RF in the GAVamycin database) is not replicated,
+  because that database is not available.

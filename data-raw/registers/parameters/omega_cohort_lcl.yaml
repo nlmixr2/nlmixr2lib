@@ -1,0 +1,15 @@
+names:
+- omega_cohort_lcl
+type: paper-named-param
+role: 'Standard deviation of log clearance across the cohorts of a Gauss-Hermite cohort
+  population, estimated as a fixed effect: the cohort clearances are `exp(lcl + sqrt(2)
+  * xi_i * omega_cohort_lcl)` at the quadrature nodes `xi_i`, and the cohort distribution
+  has the mean and variance of a log-normal with variance `omega_cohort_lcl^2`. It
+  stands in for between-subject variability, which the source fixes at zero.'
+example_models: Krzyzanski_2026_dexamethasone_3cohort.R
+notes: 'Ratified by the maintainers 2026-11-20 with the Krzyzanski 2026 extraction.
+  Shape `omega_cohort_<param>`: a cohort SD on another log-scale parameter takes that
+  parameter''s name (`omega_cohort_lvc`). Distinct from an OMEGA variance (`etalcl
+  ~ var`), which is a random-effect variance, not an `ini()` fixed effect.'
+gloss: canonical between-cohort SD of log clearance in a Gauss-Hermite cohort population
+section: Paper-named mechanistic parameters

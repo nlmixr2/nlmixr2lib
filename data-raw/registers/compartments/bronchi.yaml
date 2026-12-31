@@ -1,0 +1,31 @@
+names:
+- bronchi
+role: Bronchial tissue -- the conducting airways below the trachea, sampled to a stated
+  airway generation -- as a distinct target tissue in regional-lung distribution models.
+  Holds the total tissue drug amount; the tissue concentration is `bronchi / v_bronchi`.
+  Sibling of `trachea` and `alveolar`.
+source_aliases:
+- alias: B
+  note: '`B`, ''bronchi'' -- Himstedt 2020 Figure 2, Table 1 (`QB`, `Kp,B`) and Supplementary
+    Material 2 (`Bronchi`, `CB`); tissue dissected to the third airway generation.'
+  from: header
+- alias: QB
+  note: '`B`, ''bronchi'' -- Himstedt 2020 Figure 2, Table 1 (`QB`, `Kp,B`) and Supplementary
+    Material 2 (`Bronchi`, `CB`); tissue dissected to the third airway generation.'
+  from: header
+- alias: Bronchi
+  note: '`B`, ''bronchi'' -- Himstedt 2020 Figure 2, Table 1 (`QB`, `Kp,B`) and Supplementary
+    Material 2 (`Bronchi`, `CB`); tissue dissected to the third airway generation.'
+  from: header
+- alias: CB
+  note: '`B`, ''bronchi'' -- Himstedt 2020 Figure 2, Table 1 (`QB`, `Kp,B`) and Supplementary
+    Material 2 (`Bronchi`, `CB`); tissue dissected to the third airway generation.'
+  from: header
+example_models: Himstedt_2020_lung_retention_rat.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7284631). Distinct from the whole-organ
+  `lung`, from `a_conducting_airway` (the lumped trachea-plus-bronchi submucosa of
+  inhalation PBPK models) and from bronchoalveolar-lavage quantities (`logitfbal`,
+  `lv_bal`). A model that resolves bronchi from trachea uses this name; one that lumps
+  them keeps `a_conducting_airway`.
+gloss: canonical bare bronchi (conducting-airway) tissue compartment
+section: Paper-specific PD-endpoint output states

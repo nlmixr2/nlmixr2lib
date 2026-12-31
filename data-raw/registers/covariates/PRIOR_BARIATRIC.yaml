@@ -1,0 +1,29 @@
+names:
+- PRIOR_BARIATRIC
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls after bariatric surgery (Roux-en-Y gastric bypass,
+  sleeve gastrectomy, or another weight-loss operation), 0 = before bariatric surgery.
+  Time-varying within subject when the same patient is studied before and after the
+  operation; time-fixed in cross-sectional cohorts.
+reference_category: 0 (before bariatric surgery, typically a morbidly obese patient).
+source_aliases:
+- alias: OBES
+  note: '`OBES` -- Brill 2016 midazolam semi-PBPK NONMEM code (Supplementary Information
+    S3), coded 1 = morbidly obese, 2 = after bariatric surgery; `PRIOR_BARIATRIC =
+    OBES - 1`.'
+  from: bullet
+example_models:
+- Brill_2016_midazolam.R
+- Brill_2015_midazolam.R
+notes: 'Follows the `PRIOR_GAST` / `PRIOR_SPLEN` pattern for prior surgical history.
+  Distinct from `PRIOR_GAST`: a Roux-en-Y gastric bypass partitions the stomach without
+  resecting it, and the effects a bariatric-surgery covariate carries are usually
+  systemic (weight loss, recovery of hepatic CYP3A activity) as well as gastrointestinal.
+  Distinct from `DIS_OBESE` / `DIS_OBESE_MORBID` (cohort obesity status) and from
+  `INTRAOP` (active-surgery period). Record body weight at each occasion in `WT` alongside
+  it. The procedure type (bypass vs sleeve) is not separated unless the source paper
+  does so.'
+gloss: canonical for bariatric (weight-loss) surgery performed before the record
+section: Surgical history / disease state

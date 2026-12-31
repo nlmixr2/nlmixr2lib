@@ -198,7 +198,7 @@ PiresdeMello_2018_zika_FAV_HFIM <- function() {
     # Table 1 row 4 (HFIM): MST_virus = 1/k_loss,virus = 10.6 h
     # (RSE 27.9 percent); k_loss = 1/10.6 ~ 0.0943 1/h.
 
-    log10U0       <- fixed(6.82)
+    log10_u0       <- fixed(6.82)
     label("log10 initial number of uninfected host cells (cells/mL)")
     # Table 1 row 5 (HFIM): Log_U = 6.82 (fixed); U(0) = 10^6.82
     # ~ 6.61e6 cells/mL.
@@ -297,7 +297,7 @@ PiresdeMello_2018_zika_FAV_HFIM <- function() {
     #    vi1..vi5(0)     = 0
     #    vextra(0)       = Virus_Load = 6,670 PFU/mL
     # ================================================================
-    uninfected(0) <- 10^log10U0
+    uninfected(0) <- 10^log10_u0
     vextra(0)     <- virusload
 
     # ================================================================

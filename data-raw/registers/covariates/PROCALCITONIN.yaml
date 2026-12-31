@@ -1,0 +1,61 @@
+names:
+- PROCALCITONIN
+type: continuous
+scope: general
+units: ug/L
+description: 'Serum (or plasma) procalcitonin concentration, the 116-amino-acid calcitonin
+  precursor released from parenchymal tissue under bacterial-inflammatory stimulation.
+  The most widely used clinical discriminator of bacterial sepsis from non-infectious
+  inflammation, and a graded severity marker in critical illness. In population-PK
+  analyses of hepatically-metabolized drugs it acts as an inflammation covariate:
+  the acute-phase response downregulates cytochrome-P450 expression, so a rising procalcitonin
+  predicts falling metabolic clearance. Both baseline and time-varying usages are
+  covered; document per-model in `covariateData[[PROCALCITONIN]]$notes` which applies.
+  Units: equivalent to ng/mL; the two labels are numerically equivalent. Document
+  per-model via `covariateData[[PROCALCITONIN]]$units`.'
+source_aliases:
+- alias: PCT
+  note: '`PCT` -- the near-universal clinical and publication abbreviation for procalcitonin;
+    used in `Liu_2025_voriconazole.R` (Table 1 / Table 2 and the published final-model
+    equation) and screened but not retained in `Peng_2025_meropenem.R`. **The canonical
+    deliberately spells the analyte out rather than adopting this abbreviation**,
+    because a bare `PCT` column collides with the established `_PCT` percent suffix
+    carried by `BODYFAT_PCT`, `RACE_ASIAN_PCT`, `TUMTP_SQUAM_PCT`, `PS_ECOG_0_PCT`,
+    `BMBLAST_PCT`, `CUM_FLUID_BAL_PCT` and `ADHERENCE_PLACEBO_PCT`, and with the unrelated
+    `PCT` = proximal convoluted tubule used in the renal QSP model `Lu_2014_sglt_qsp.R`.
+    Map the source column `PCT` to this canonical and record `source_name = "PCT"`.'
+  from: bullet
+- alias: PROCT
+  note: '`PROCT`, `ProCT`, `PCT_BASE`, `BLPCT` -- procalcitonin variants seen in publication
+    tables and NONMEM `$INPUT` columns (the canonical drops the `BL` prefix per the
+    `IL6` / `IL8` / `CRP` convention, with baseline-vs-time-varying status documented
+    in per-model notes).'
+  from: bullet
+example_models:
+- Liu_2025_voriconazole.R
+- Peng_2025_meropenem.R
+notes: 'Reference: used with power scaling `(PROCALCITONIN / ref)^exponent` or exponential
+  effects `exp(coef * (PROCALCITONIN - ref))`. Reference values observed: 0.19 ug/L
+  (Liu 2025, cohort median in an elderly Chinese voriconazole TDM cohort). Registered
+  on the same terms as the established general-scope inflammation-marker canonicals
+  `CRP`, `IL6`, `IL8` and `AAG`, and is **not** an alias of any of them. The name
+  is spelled out in full rather than abbreviated to `PCT` for the collision reasons
+  given under Source aliases; the matching covariate-effect parameter is therefore
+  `e_procalcitonin_<param>` (e.g. `e_procalcitonin_cl`), not `e_pct_<param>`. Procalcitonin
+  is induced far more selectively by bacterial infection than C-reactive protein is
+  (CRP rises in viral infection, autoimmune flare and tissue injury alike), rises
+  and falls faster than CRP, and is measured on a separate immunoassay -- papers routinely
+  fit the two as competing covariates and retain only one, so conflating them would
+  silently merge distinguishable effects. Liu 2025 is a case in point: it reports
+  procalcitonin as a retained clearance covariate while CRP was excluded from the
+  analysis entirely for a >50% missing rate. **Unit vigilance is warranted:** the
+  clinically meaningful range spans roughly three orders of magnitude (<0.05 ug/L
+  healthy, ~0.5 ug/L bacterial-infection threshold, >10 ug/L septic shock), and ug/L
+  and ng/mL are numerically identical while ng/L is 1000-fold different -- an unnoticed
+  ng/L table silently rescales every prediction through the power term. Right-skewed
+  in unselected inpatient cohorts (Liu 2025: median 0.19, IQR 0.13-0.28 ug/L), so
+  median normalization rather than mean centring is the usual encoding. Distinct from
+  `WBC` and `NEUT`, which count the responding cell populations rather than measuring
+  the inflammatory mediator.'
+gloss: canonical for serum procalcitonin concentration
+section: Inflammation markers

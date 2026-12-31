@@ -1,0 +1,16 @@
+names:
+- ksqlung
+role: The King's Sarcoidosis Questionnaire-Lung (KSQ-Lung) module score, 0-100 points,
+  HIGHER = BETTER pulmonary health status (cough, dyspnoea, chest pain). Algebraic
+  output in the founding model (no ODE state).
+source_aliases:
+- alias: KSQL
+  note: '`KSQ-Lung score`, `KSQL` -- Walker 2023.'
+  from: header
+example_models: Walker_2023_efzofitimod_ksqlung.R
+notes: Lowercase run-together, following `pasi` / `ipss` / `madrs`. A change-from-baseline
+  endpoint should register `ksqlungcfb` under the `<state>cfb` convention (see `bcvacfb`)
+  rather than overload this name. The baseline reading is the covariate `KSQ_LUNG_BL`,
+  and the 4-point responder probability is `prob_ksqlung_mcid`.
+gloss: canonical absolute King's Sarcoidosis Questionnaire-Lung score output
+section: Paper-specific PD-endpoint output states

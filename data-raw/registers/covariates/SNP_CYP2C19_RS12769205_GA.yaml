@@ -1,0 +1,40 @@
+names:
+- SNP_CYP2C19_RS12769205_GA
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *CYP2C19* rs12769205 single-nucleotide
+  polymorphism, the intronic tag SNP for the **CYP2C19\*2** loss-of-function allele
+  (c.-98-273A>G; in strong linkage disequilibrium with the canonical \*2 defining
+  variant rs4244285, c.681G>A). 1 = subject's reported genotype is GA (heterozygous);
+  0 = otherwise. Paired with `SNP_CYP2C19_RS12769205_GG`; both indicators are 0 for
+  the AA reference group, which the founding source identifies explicitly as the wild
+  type. Time-fixed per subject (germline genotype). Named by the **reported genotype
+  letters**, following the `SNP_ABCB1_RS1045642_GA` / `_GG` and `SNP_POR_RS1057868_GA`
+  / `_GG` pattern.
+reference_category: 0 in combination with `SNP_CYP2C19_RS12769205_GG` = 0, i.e. the
+  AA genotype group (n = 56 of 133 in the Li 2025 model-development group).
+source_aliases:
+- alias: rs12769205
+  note: '`rs12769205` -- the Li 2025 Table 1 genotype row, reported as `AA/GA/GG`
+    counts.'
+  from: bullet
+example_models: Li_2025_lacosamide_cyp2c19.R
+notes: 'Genotype-level (three-category) encoding. Unlike the *ABCB1* rs1045642 and
+  *POR* rs1057868 pairs, whose wild-type / variant orientation the register records
+  as unresolved, the orientation here **is** resolved by the founding source: Li 2025
+  states "theta_rs12769205 = 1 for CYP2C19\*2 AA" and the Discussion calls the AA
+  group the "wild-type", with the GG group showing "a 26.4% reduction in CL/F (i.e.,
+  0.736 x wild-type)" consistent with the loss of function annotated for CYP2C19\*2
+  in PharmGKB. So A is the wild-type allele and G the \*2-tagging reduced-function
+  allele, and the effects are monotonic in G-allele count (AA 1 > GA 0.879 > GG 0.736).
+  **Not composable with the phenotype-level canonicals** `CYP2C19_S2_CARRIER`, `CYP2C19_IM`,
+  `CYP2C19_PM`, `CYP2C19_NON_EM` or the activity proxy `CYP2C19`: those pool diplotypes
+  across several loci (\*2, \*3, \*17) into metabolizer classes, whereas this pair
+  resolves a single locus by reported genotype and takes the wild-type homozygote
+  as reference. A model needing metabolizer phenotype must derive it from the full
+  diplotype, not from this indicator alone. Li 2025 genotyped nine SNPs across *ABCB1*,
+  *ABCC2*, *CYP2C9* and *CYP2C19* and found rs12769205 to be the only one significantly
+  affecting CL/F.'
+gloss: canonical for CYP2C19*2 rs12769205 heterozygous GA genotype indicator
+section: Pharmacogenomic SNPs

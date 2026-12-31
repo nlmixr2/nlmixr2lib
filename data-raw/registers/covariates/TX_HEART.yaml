@@ -1,0 +1,26 @@
+names:
+- TX_HEART
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator for heart / cardiac-graft transplant recipients in a
+  pooled solid-organ-transplant cohort. 1 = heart transplant; 0 = non-heart solid-organ
+  transplant (kidney, lung, or liver). Time-fixed per subject (assigned at transplantation
+  date).
+reference_category: 0 (non-heart solid-organ graft -- typically kidney as the most
+  common non-heart comparator in pooled solid-organ-transplant analyses).
+source_aliases:
+- alias: graft_type
+  note: '`graft_type` -- pooled categorical column with levels K / H / Lu / Li; decompose
+    into binary `TX_HEART = as.integer(graft_type == "H")` and document the decomposition
+    in `covariateData[[TX_HEART]]$notes`. Used in `Perrottet_2009_ganciclovir.R`.'
+  from: bullet
+example_models:
+- Perrottet_2009_ganciclovir.R
+- Fromage_2025_mycophenolic_acid.R
+notes: Specific scope because the reference complement is paper-defined; sibling to
+  `TX_LIVER`, `TX_LUNG`, and the implicit kidney-reference cohort. Distinct from `TX_ANY`,
+  whose reference category is a non-transplant patient rather than a different solid-organ
+  graft.
+gloss: canonical for heart (cardiac) transplant indicator
+section: Surgical history / disease state

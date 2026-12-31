@@ -1,0 +1,6 @@
+names:
+- kcat
+type: paper-named-param
+role: Catalytic rate constant for an enzyme-mediated conversion (1 / time).
+gloss: canonical catalytic rate constant
+section: Paper-named mechanistic parameters

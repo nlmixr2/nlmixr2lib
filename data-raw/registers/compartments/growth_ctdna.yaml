@@ -1,0 +1,17 @@
+names:
+- growth_ctdna
+role: 'Circulating-tumor-DNA counterpart of the `growth` Stein sub-state: `d/dt(growth_ctdna)
+  = kge_ctdna * growth_ctdna` with `growth_ctdna(0) = rbase_ctdna`, so `growth_ctdna(t)
+  = rbase_ctdna * exp(kge_ctdna * t)`. Paired with `shrink_ctdna`; the observed ctDNA
+  level is `ctdna = growth_ctdna + shrink_ctdna - rbase_ctdna`. The `_ctdna` endpoint
+  suffix disambiguates the ctDNA Stein pair from the tumor-size pair (`growth` / `shrink`)
+  when a single model fits both endpoints jointly.'
+example_models:
+- Ribba_2022_ctdna.R
+- Ribba_2022_ctdna_sld_joint.R
+notes: '`rbase_ctdna` is the model-side baseline, which in Ribba 2022 is `log10(CTDNA)`
+  because the source paper fits the Stein form to base-10 log-transformed MMPM; a
+  model fitting ctDNA on the natural scale would set `rbase_ctdna <- CTDNA` instead.
+  See `growth` for the underlying Stein (2011) bi-exponential decomposition.'
+gloss: canonical Stein-model ctDNA-growth sub-state
+section: Tumor growth inhibition (TGI) states

@@ -1,0 +1,17 @@
+names:
+- ftoe_cerebral
+role: Cerebral fractional tissue oxygen extraction, `(SaO2 - rScO2) / SaO2` (unitless
+  fraction). It is computed from arterial oxygen saturation and cerebral regional
+  oxygen saturation (near-infrared spectroscopy) and used as a surrogate for cerebral
+  oxygen delivery; a fall suggests better cerebral blood flow.
+source_aliases:
+- alias: cFTOE
+  note: '`cFTOE` -- the neonatal NIRS abbreviation; used directly in Hallik 2020 Table
+    5.'
+  from: bullet
+example_models: Hallik_2020_dobutamine_ftoe_cerebral.R
+notes: Holds a fraction, not a drug concentration. The name spells out the tissue
+  as a suffix on the `ftoe` stem (the maintainers' spelled-out naming rule), leaving
+  room for renal or splanchnic siblings such as `ftoe_renal`.
+gloss: canonical cerebral fractional tissue oxygen extraction PD output
+section: Paper-specific PD-endpoint output states

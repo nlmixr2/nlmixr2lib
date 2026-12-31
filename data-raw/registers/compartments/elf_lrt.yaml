@@ -1,0 +1,31 @@
+names:
+- elf_lrt
+role: 'The epithelial lining fluid of the lower respiratory tract, resolved as a distinct
+  regional pool of the lung airspace because an inhaled (nebulized) aerosol deposits
+  there rather than being distributed uniformly through the lung. Holds a drug amount,
+  not a concentration; regional ELF pools normally share one ELF volume with the bare
+  `elf` compartment, so a regional concentration is only meaningful as part of the
+  whole-lung ELF concentration `(elf_lrt + elf_trachea + elf) / v_elf`. Distinct from
+  a `depot`: drug in this pool is physically in the epithelial lining fluid and is
+  measured as ELF by urea-corrected bronchoalveolar lavage, so it belongs in the observed
+  ELF concentration; a `depot` amount never does.'
+source_aliases:
+- alias: LUNG1
+  note: '`LUNG1`, `INHCMT` -- Kurup 2024 Fig. 1 ("the depot compartment in the lower
+    respiratory tract for inhaled administration") and supplement eq. (1) / `$MODEL
+    COMP(INHCMT)`.'
+  from: header
+- alias: INHCMT
+  note: '`LUNG1`, `INHCMT` -- Kurup 2024 Fig. 1 ("the depot compartment in the lower
+    respiratory tract for inhaled administration") and supplement eq. (1) / `$MODEL
+    COMP(INHCMT)`.'
+  from: header
+example_models: Kurup_2024_DZIF10c.R
+notes: The region token names ANATOMY, not the route that delivered the dose, so a
+  future model that reaches the lower respiratory tract by some other route reuses
+  this name rather than registering a synonym. This is the same principle as `enzyme_3a4_liver`
+  / `enzyme_3a4_gut` and the `brain_<region>` namespace. Pair with `elf_trachea` and
+  the bare `elf`; the volume, the loss clearance and the systemic-exchange clearance
+  are `lv_elf`, `lcl_elf` and `lq_elf` in `inst/references/parameter-names.md`.
+gloss: canonical lower-respiratory-tract epithelial-lining-fluid pool
+section: Epithelial lining fluid

@@ -1,0 +1,25 @@
+names:
+- SCORE_CDAI
+type: continuous
+scope: general
+units: (score)
+description: 'Crohn''s Disease Activity Index composite score. Higher values indicate
+  more active disease; <150 remission, 150-219 mild, 220-450 moderate, >450 severe.
+  Defined only for patients with a CD diagnosis; set to the reference value (or gate
+  via the indicator) for UC patients. Units: 0-600.'
+source_aliases:
+- alias: CDAI
+  note: '`CDAI` -- prior canonical name (pre-2026-06-19 SCORE_ family standardization).'
+  from: bullet
+example_models:
+- Rosario_2015_vedolizumab.R
+- Yu_2022_crohns_cdai150_mbma.R
+- Yu_2022_crohns_cdai100_mbma.R
+- Yu_2022_crohns_cdai70_mbma.R
+- Yu_2022_crohns_dcdai_mbma.R
+notes: 'Reference: used with power scaling `(SCORE_CDAI / ref)^exponent`. Reference
+  300 used in Rosario 2015 (typical moderate-CD score). Mutually exclusive with `SCORE_PMAYO`
+  in pooled UC+CD populations: each patient has exactly one disease-activity score
+  (SCORE_CDAI for CD, partial Mayo for UC). Gate via the `IBD_CD` indicator when pooling.'
+gloss: canonical for Crohn's Disease Activity Index
+section: Inflammatory-bowel-disease disease-activity covariates

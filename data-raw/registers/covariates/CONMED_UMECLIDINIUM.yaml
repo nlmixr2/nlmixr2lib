@@ -1,0 +1,19 @@
+names:
+- CONMED_UMECLIDINIUM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = inhaled umeclidinium is co-administered with the modelled drug (as
+  the single-inhaler FF/UMEC/VI triple therapy, or as a separate UMEC inhaler alongside
+  FF/VI); 0 = the modelled drug is given without umeclidinium (e.g. FF/VI dual therapy).
+  Per-subject time-fixed binary carrying the randomized-arm assignment in a COPD inhaled-combination
+  trial.
+reference_category: per-model; in `Mehta_2020_fluticasoneFuroate.R` the model reference
+  is 1 (umeclidinium co-administered) and the effect is applied to `1 - CONMED_UMECLIDINIUM`.
+example_models: Mehta_2020_fluticasoneFuroate.R
+notes: Follows the `CONMED_<INN>` convention. The indicator records arm assignment;
+  it does not assert a mechanism (Mehta 2020 offers none, and the FF/VI arm came from
+  a single study, IMPACT). Distinct from `CONMED_UMECLIDINIUM_DOSE` (per-arm total
+  daily dose in a COPD dose-response meta-analysis).
+gloss: canonical for inhaled-umeclidinium co-administration (treatment-arm) indicator
+section: Concomitant / prior medication

@@ -444,7 +444,7 @@ Yang_2016_methylphenidate_pbpk <- function() {
     # ---- Blood flows (fraction of cardiac output unless stated) ----
     qcc <- fixed(15.87); label("Cardiac output (L/h/kg^0.75)") # S1 File QCC = 15.87; S1 Table QCC 15.87
     fq_fat <- fixed(0.053); label("Fat blood flow, male; fraction of QC (fraction)") # S1 File QFatC = 0.053
-    fq_fat_f <- fixed(0.091); label("Fat blood flow, female; fraction of QC (fraction)") # S1 File QFatC comment 'female: 0.091'; S1 Table
+    fq_adipose_f <- fixed(0.091); label("Fat blood flow, female; fraction of QC (fraction)") # S1 File QFatC comment 'female: 0.091'; S1 Table
     fq_brain <- fixed(0.11); label("Brain blood flow; fraction of QC (fraction)") # S1 File QbrainC = 0.11
     fq_gonad <- fixed(0.00054); label("Gonad blood flow, male; fraction of QC (fraction)") # S1 File QgonadC = 0.00054
     fq_gonad_f <- fixed(0.00022); label("Gonad blood flow, female; fraction of QC (fraction)") # S1 File QgonadC comment 'female: 0.00022'
@@ -454,41 +454,41 @@ Yang_2016_methylphenidate_pbpk <- function() {
     fq_liver_f <- fixed(0.27); label("Total liver blood flow (portal + arterial), female; fraction of QC (fraction)") # S1 File QLiverC comment '0.27 for female'
     fq_seg <- fixed(0.02375); label("Blood flow to each of the 8 intestinal segments, male; fraction of QC (fraction)") # S1 File QDUOC..QASCENDINGC = 0.02375 ((0.255 - 0.065)/8); Table 1 0.024
     fq_seg_f <- fixed(0.025625); label("Blood flow to each of the 8 intestinal segments, female; fraction of QC (fraction)") # S1 File comment '0.025625 for females'; Table 1 0.026
-    fq_slow_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # S1 File 'QS = 0.24*QC - QFat - Qheart'
-    fq_rich_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
+    fq_slowly_perfused_tot <- fixed(0.24); label("Slowly perfused + fat + heart blood flow; fraction of QC (fraction)") # S1 File 'QS = 0.24*QC - QFat - Qheart'
+    fq_rapidly_perfused_tot <- fixed(0.76); label("Richly perfused + liver + gonad + brain blood flow; fraction of QC (fraction)") # S1 File 'QR = 0.76*QC - QLiver - Qgonad - Qbrain'
 
     # ---- Tissue volumes (fraction of body weight, L/kg) ----
-    fv_plasma <- fixed(0.0435); label("Plasma volume; fraction of BW (fraction)") # S1 File VplasmaC = 0.0435
-    fv_fat <- fixed(0.213); label("Fat volume, male; fraction of BW (fraction)") # S1 File VFatC = 0.213
-    fv_fat_f <- fixed(0.327); label("Fat volume, female; fraction of BW (fraction)") # S1 File VFatC comment 'female: 0.327'
-    fv_brain <- fixed(0.02); label("Brain volume; fraction of BW (fraction)") # S1 File VbrainC = 0.02
-    fv_gonad <- fixed(0.0007); label("Gonad volume, male; fraction of BW (fraction)") # S1 File VgonadC = 0.0007
-    fv_gonad_f <- fixed(0.0027); label("Gonad volume, female; fraction of BW (fraction)") # S1 File VgonadC comment 'female: 0.0027'
-    fv_heart <- fixed(0.0045); label("Heart volume, male; fraction of BW (fraction)") # S1 File VHeartC = 0.0045
-    fv_heart_f <- fixed(0.0042); label("Heart volume, female; fraction of BW (fraction)") # S1 File VHeartC comment 'female: 0.0042'
-    fv_liver <- fixed(0.026); label("Liver volume; fraction of BW (fraction)") # S1 File VLiverC = 0.026
-    fv_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # S1 File 'VS = 0.60*BW - VFat - Vheart'
-    fv_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain + gut-wall volume; fraction of BW (fraction)") # S1 File 'VR = 0.33*BW - VLiver - Vplasma - ...'
-    fv_body <- fixed(0.6); label("Ritalinic acid distribution volume; fraction of BW (fraction)") # S1 File VbodyC = 0.6
-    fv_ent_duodenum <- fixed(0.000767); label("Duodenal wall volume, male; fraction of BW (fraction)") # S1 File VMEMDUOC = 0.000767; Table 1 0.00077
-    fv_ent_duodenum_f <- fixed(0.000877); label("Duodenal wall volume, female; fraction of BW (fraction)") # S1 File comment 'Female: 0.000877'; Table 1 0.00088
-    fv_ent_jejunum <- fixed(0.00192); label("Wall volume of each jejunum segment; fraction of BW; both sexes (fraction)") # S1 File VMEMJEJ1C = VMEMJEJ2C = 0.00192 ('Female 0.00192')
-    fv_ent_ileum <- fixed(0.00142); label("Wall volume of each ileum segment, male; fraction of BW (fraction)") # S1 File VMEMILL1C..3C = 0.00142; Table 1 0.0014
-    fv_ent_ileum_f <- fixed(0.00149); label("Wall volume of each ileum segment, female; fraction of BW (fraction)") # S1 File comment 'Female 0.00149'; Table 1 0.0015
-    fv_ent_cecum <- fixed(0.0004); label("Cecum wall volume; fraction of BW; both sexes (fraction)") # S1 File VMEMCECUMMEMC = 0.0004; Table 1 0.0004/0.0004
-    fv_ent_colon <- fixed(0.000848); label("Ascending-colon wall volume, male; fraction of BW (fraction)") # S1 File VMEMASCENDINGMEMC = 0.000848; Table 1 0.00085
-    fv_ent_colon_f <- fixed(0.00093); label("Ascending-colon wall volume, female; fraction of BW (fraction)") # S1 File comment '0.00093'; Table 1 0.00093
+    fvol_plasma <- fixed(0.0435); label("Plasma volume; fraction of BW (fraction)") # S1 File VplasmaC = 0.0435
+    fvol_fat <- fixed(0.213); label("Fat volume, male; fraction of BW (fraction)") # S1 File VFatC = 0.213
+    fvol_adipose_f <- fixed(0.327); label("Fat volume, female; fraction of BW (fraction)") # S1 File VFatC comment 'female: 0.327'
+    fvol_brain <- fixed(0.02); label("Brain volume; fraction of BW (fraction)") # S1 File VbrainC = 0.02
+    fvol_gonad <- fixed(0.0007); label("Gonad volume, male; fraction of BW (fraction)") # S1 File VgonadC = 0.0007
+    fvol_gonad_f <- fixed(0.0027); label("Gonad volume, female; fraction of BW (fraction)") # S1 File VgonadC comment 'female: 0.0027'
+    fvol_heart <- fixed(0.0045); label("Heart volume, male; fraction of BW (fraction)") # S1 File VHeartC = 0.0045
+    fvol_heart_f <- fixed(0.0042); label("Heart volume, female; fraction of BW (fraction)") # S1 File VHeartC comment 'female: 0.0042'
+    fvol_liver <- fixed(0.026); label("Liver volume; fraction of BW (fraction)") # S1 File VLiverC = 0.026
+    fvol_slow_tot <- fixed(0.60); label("Slowly perfused + fat + heart volume; fraction of BW (fraction)") # S1 File 'VS = 0.60*BW - VFat - Vheart'
+    fvol_rich_tot <- fixed(0.33); label("Richly perfused + liver + plasma + gonad + brain + gut-wall volume; fraction of BW (fraction)") # S1 File 'VR = 0.33*BW - VLiver - Vplasma - ...'
+    fvol_body <- fixed(0.6); label("Ritalinic acid distribution volume; fraction of BW (fraction)") # S1 File VbodyC = 0.6
+    fvol_duodenum_wall <- fixed(0.000767); label("Duodenal wall volume, male; fraction of BW (fraction)") # S1 File VMEMDUOC = 0.000767; Table 1 0.00077
+    fvol_duodenum_wall_f <- fixed(0.000877); label("Duodenal wall volume, female; fraction of BW (fraction)") # S1 File comment 'Female: 0.000877'; Table 1 0.00088
+    fvol_jejunum_wall <- fixed(0.00192); label("Wall volume of each jejunum segment; fraction of BW; both sexes (fraction)") # S1 File VMEMJEJ1C = VMEMJEJ2C = 0.00192 ('Female 0.00192')
+    fvol_ileum_wall <- fixed(0.00142); label("Wall volume of each ileum segment, male; fraction of BW (fraction)") # S1 File VMEMILL1C..3C = 0.00142; Table 1 0.0014
+    fvol_ileum_wall_f <- fixed(0.00149); label("Wall volume of each ileum segment, female; fraction of BW (fraction)") # S1 File comment 'Female 0.00149'; Table 1 0.0015
+    fvol_cecum_wall <- fixed(0.0004); label("Cecum wall volume; fraction of BW; both sexes (fraction)") # S1 File VMEMCECUMMEMC = 0.0004; Table 1 0.0004/0.0004
+    fvol_colon_wall <- fixed(0.000848); label("Ascending-colon wall volume, male; fraction of BW (fraction)") # S1 File VMEMASCENDINGMEMC = 0.000848; Table 1 0.00085
+    fvol_colon_wall_f <- fixed(0.00093); label("Ascending-colon wall volume, female; fraction of BW (fraction)") # S1 File comment '0.00093'; Table 1 0.00093
 
     # ---- Partition coefficients (tissue:blood) ----
-    p_fat <- fixed(1.79); label("Fat:blood partition coefficient (unitless)") # S1 File PFat = 1.79
-    p_brain <- fixed(6.07); label("Brain:blood partition coefficient (unitless)") # S1 File Pbrain = 6.07
-    p_rich <- fixed(5.66); label("Richly perfused:blood partition coefficient (unitless)") # S1 File PRich = 5.66
-    p_slow <- fixed(2.47); label("Slowly perfused:blood partition coefficient (unitless)") # S1 File PSlow = 2.47
-    p_gonad <- fixed(3.12); label("Gonad:blood partition coefficient (unitless)") # S1 File PGonad = 3.12
-    p_heart <- fixed(2.19); label("Heart:blood partition coefficient (unitless)") # S1 File Pheart = 2.19
-    p_liver <- fixed(5.66); label("Liver:blood partition coefficient (unitless)") # S1 File PLiver = 5.66
-    p_gut <- fixed(5.66); label("Small-intestine enterocyte:blood partition coefficient (unitless)") # S1 File KPGUT = 5.66; Table 2 'set to the value of the liver'
-    p_colon <- fixed(5.66); label("Cecum / ascending-colon wall:blood partition coefficient (unitless)") # S1 File KPcolon = 5.66
+    pc_adipose <- fixed(1.79); label("Fat:blood partition coefficient (unitless)") # S1 File PFat = 1.79
+    pc_brain <- fixed(6.07); label("Brain:blood partition coefficient (unitless)") # S1 File Pbrain = 6.07
+    pc_rapidly_perfused <- fixed(5.66); label("Richly perfused:blood partition coefficient (unitless)") # S1 File PRich = 5.66
+    pc_slowly_perfused <- fixed(2.47); label("Slowly perfused:blood partition coefficient (unitless)") # S1 File PSlow = 2.47
+    pc_gonads <- fixed(3.12); label("Gonad:blood partition coefficient (unitless)") # S1 File PGonad = 3.12
+    pc_heart <- fixed(2.19); label("Heart:blood partition coefficient (unitless)") # S1 File Pheart = 2.19
+    pc_liver <- fixed(5.66); label("Liver:blood partition coefficient (unitless)") # S1 File PLiver = 5.66
+    pc_small_intestine <- fixed(5.66); label("Small-intestine enterocyte:blood partition coefficient (unitless)") # S1 File KPGUT = 5.66; Table 2 'set to the value of the liver'
+    pc_colon <- fixed(5.66); label("Cecum / ascending-colon wall:blood partition coefficient (unitless)") # S1 File KPcolon = 5.66
 
     # ---- Gastrointestinal physiology (Table 1; S1 File) ----
     mtt_stomach <- fixed(0.25); label("Stomach transit time, fasted (h)") # Table 1 0.25 (fasting); S1 File TSTOMACH = 0.25
@@ -514,15 +514,15 @@ Yang_2016_methylphenidate_pbpk <- function() {
     ph_ileum3 <- fixed(7.4); label("Ileum 3 pH (unitless)") # Table 1; S1 File PHILL3 = 7.4
     ph_cecum <- fixed(6.4); label("Cecum pH (unitless)") # Table 1; S1 File PHcecum = 6.4
     ph_colon <- fixed(6.8); label("Ascending-colon pH (unitless)") # Table 1; S1 File PHascending = 6.8
-    vlumen_stomach <- fixed(50); label("Stomach luminal volume (mL)") # Table 1; S1 File VSTOMACH = 50
-    vlumen_duodenum <- fixed(48); label("Duodenum luminal volume (mL)") # Table 1; S1 File VDUO = 48
-    vlumen_jejunum1 <- fixed(175); label("Jejunum 1 luminal volume (mL)") # Table 1; S1 File VJEJ1 = 175
-    vlumen_jejunum2 <- fixed(140); label("Jejunum 2 luminal volume (mL)") # Table 1; S1 File VJEJ2 = 140
-    vlumen_ileum1 <- fixed(109); label("Ileum 1 luminal volume (mL)") # Table 1; S1 File VILL1 = 109
-    vlumen_ileum2 <- fixed(79); label("Ileum 2 luminal volume (mL)") # Table 1; S1 File VILL2 = 79
-    vlumen_ileum3 <- fixed(56); label("Ileum 3 luminal volume (mL)") # Table 1; S1 File VILL3 = 56
-    vlumen_cecum <- fixed(53); label("Cecum luminal volume (mL)") # Table 1; S1 File Vcecum = 53
-    vlumen_colon <- fixed(57); label("Ascending-colon luminal volume (mL)") # Table 1; S1 File Vascending = 57
+    v_stomach_lumen <- fixed(50); label("Stomach luminal volume (mL)") # Table 1; S1 File VSTOMACH = 50
+    v_duodenum_lumen <- fixed(48); label("Duodenum luminal volume (mL)") # Table 1; S1 File VDUO = 48
+    v_jejunum_lumen_1 <- fixed(175); label("Jejunum 1 luminal volume (mL)") # Table 1; S1 File VJEJ1 = 175
+    v_jejunum_lumen_2 <- fixed(140); label("Jejunum 2 luminal volume (mL)") # Table 1; S1 File VJEJ2 = 140
+    v_ileum_lumen_1 <- fixed(109); label("Ileum 1 luminal volume (mL)") # Table 1; S1 File VILL1 = 109
+    v_ileum_lumen_2 <- fixed(79); label("Ileum 2 luminal volume (mL)") # Table 1; S1 File VILL2 = 79
+    v_ileum_lumen_3 <- fixed(56); label("Ileum 3 luminal volume (mL)") # Table 1; S1 File VILL3 = 56
+    v_cecum_lumen <- fixed(53); label("Cecum luminal volume (mL)") # Table 1; S1 File Vcecum = 53
+    v_colon_lumen <- fixed(57); label("Ascending-colon luminal volume (mL)") # Table 1; S1 File Vascending = 57
     esa_duodenum <- fixed(19995); label("Duodenum absorptive surface area (cm^2)") # Table 1; S1 File ESA_DUO = 19995
     esa_jejunum1 <- fixed(77482); label("Jejunum 1 absorptive surface area (cm^2)") # Table 1; S1 File ESA_JEJ1 = 77482
     esa_jejunum2 <- fixed(69217); label("Jejunum 2 absorptive surface area (cm^2)") # Table 1; S1 File ESA_JEJ2 = 69217
@@ -588,32 +588,32 @@ Yang_2016_methylphenidate_pbpk <- function() {
     # ---- Body-weight and sex scaling (S1 File DERIVATIVE block) ----
     bw075 <- WT^0.75
     qc <- qcc * bw075
-    qfat <- (fq_fat * (1 - SEXF) + fq_fat_f * SEXF) * qc
+    qfat <- (fq_fat * (1 - SEXF) + fq_adipose_f * SEXF) * qc
     qbrain <- fq_brain * qc
     qgonad <- (fq_gonad * (1 - SEXF) + fq_gonad_f * SEXF) * qc
     qheart <- (fq_heart * (1 - SEXF) + fq_heart_f * SEXF) * qc
     qliver <- (fq_liver * (1 - SEXF) + fq_liver_f * SEXF) * qc
     q_seg <- (fq_seg * (1 - SEXF) + fq_seg_f * SEXF) * qc
-    qslow <- fq_slow_tot * qc - qfat - qheart
-    qrich <- fq_rich_tot * qc - qliver - qgonad - qbrain
+    qslow <- fq_slowly_perfused_tot * qc - qfat - qheart
+    qrich <- fq_rapidly_perfused_tot * qc - qliver - qgonad - qbrain
 
-    vplasma <- fv_plasma * WT
-    vfat <- (fv_fat * (1 - SEXF) + fv_fat_f * SEXF) * WT
-    vbrain <- fv_brain * WT
-    vgonad <- (fv_gonad * (1 - SEXF) + fv_gonad_f * SEXF) * WT
-    vheart <- (fv_heart * (1 - SEXF) + fv_heart_f * SEXF) * WT
-    vliver <- fv_liver * WT
-    vbody <- fv_body * WT
-    vent_duodenum <- (fv_ent_duodenum * (1 - SEXF) + fv_ent_duodenum_f * SEXF) * WT
-    vent_jejunum1 <- fv_ent_jejunum * WT
-    vent_jejunum2 <- fv_ent_jejunum * WT
-    vent_ileum1 <- (fv_ent_ileum * (1 - SEXF) + fv_ent_ileum_f * SEXF) * WT
+    vplasma <- fvol_plasma * WT
+    vfat <- (fvol_fat * (1 - SEXF) + fvol_adipose_f * SEXF) * WT
+    vbrain <- fvol_brain * WT
+    vgonad <- (fvol_gonad * (1 - SEXF) + fvol_gonad_f * SEXF) * WT
+    vheart <- (fvol_heart * (1 - SEXF) + fvol_heart_f * SEXF) * WT
+    vliver <- fvol_liver * WT
+    vbody <- fvol_body * WT
+    vent_duodenum <- (fvol_duodenum_wall * (1 - SEXF) + fvol_duodenum_wall_f * SEXF) * WT
+    vent_jejunum1 <- fvol_jejunum_wall * WT
+    vent_jejunum2 <- fvol_jejunum_wall * WT
+    vent_ileum1 <- (fvol_ileum_wall * (1 - SEXF) + fvol_ileum_wall_f * SEXF) * WT
     vent_ileum2 <- vent_ileum1
     vent_ileum3 <- vent_ileum1
-    vent_cecum <- fv_ent_cecum * WT
-    vent_colon <- (fv_ent_colon * (1 - SEXF) + fv_ent_colon_f * SEXF) * WT
-    vslow <- fv_slow_tot * WT - vfat - vheart
-    vrich <- fv_rich_tot * WT - vliver - vplasma - vgonad - vbrain - vent_duodenum -
+    vent_cecum <- fvol_cecum_wall * WT
+    vent_colon <- (fvol_colon_wall * (1 - SEXF) + fvol_colon_wall_f * SEXF) * WT
+    vslow <- fvol_slow_tot * WT - vfat - vheart
+    vrich <- fvol_rich_tot * WT - vliver - vplasma - vgonad - vbrain - vent_duodenum -
       vent_jejunum1 - vent_jejunum2 - vent_ileum1 - vent_ileum2 - vent_ileum3 -
       vent_cecum - vent_colon
 
@@ -703,111 +703,111 @@ Yang_2016_methylphenidate_pbpk <- function() {
 
     # D-MPH arterial plasma and venous-blood tissue concentrations (ug/L)
     ca_d <- central_d / vplasma
-    cv_liver_d <- liver_d / (vliver * p_liver)
-    cv_fat_d <- adipose_d / (vfat * p_fat)
-    cv_gonad_d <- gonads_d / (vgonad * p_gonad)
-    cv_brain_d <- brain_d / (vbrain * p_brain)
-    cv_rich_d <- a_rapidly_perfused_d / (vrich * p_rich)
-    cv_slow_d <- a_slowly_perfused_d / (vslow * p_slow)
-    cv_heart_d <- heart_d / (vheart * p_heart)
+    cv_liver_d <- liver_d / (vliver * pc_liver)
+    cv_fat_d <- adipose_d / (vfat * pc_adipose)
+    cv_gonad_d <- gonads_d / (vgonad * pc_gonads)
+    cv_brain_d <- brain_d / (vbrain * pc_brain)
+    cv_rich_d <- a_rapidly_perfused_d / (vrich * pc_rapidly_perfused)
+    cv_slow_d <- a_slowly_perfused_d / (vslow * pc_slowly_perfused)
+    cv_heart_d <- heart_d / (vheart * pc_heart)
     cv_d <- (cv_liver_d * qliver + cv_fat_d * qfat + cv_rich_d * qrich +
       cv_slow_d * qslow + cv_gonad_d * qgonad + cv_brain_d * qbrain + cv_heart_d * qheart) / qc
     # L-MPH arterial plasma and venous-blood tissue concentrations (ug/L)
     ca_l <- central_l / vplasma
-    cv_liver_l <- liver_l / (vliver * p_liver)
-    cv_fat_l <- adipose_l / (vfat * p_fat)
-    cv_gonad_l <- gonads_l / (vgonad * p_gonad)
-    cv_brain_l <- brain_l / (vbrain * p_brain)
-    cv_rich_l <- a_rapidly_perfused_l / (vrich * p_rich)
-    cv_slow_l <- a_slowly_perfused_l / (vslow * p_slow)
-    cv_heart_l <- heart_l / (vheart * p_heart)
+    cv_liver_l <- liver_l / (vliver * pc_liver)
+    cv_fat_l <- adipose_l / (vfat * pc_adipose)
+    cv_gonad_l <- gonads_l / (vgonad * pc_gonads)
+    cv_brain_l <- brain_l / (vbrain * pc_brain)
+    cv_rich_l <- a_rapidly_perfused_l / (vrich * pc_rapidly_perfused)
+    cv_slow_l <- a_slowly_perfused_l / (vslow * pc_slowly_perfused)
+    cv_heart_l <- heart_l / (vheart * pc_heart)
     cv_l <- (cv_liver_l * qliver + cv_fat_l * qfat + cv_rich_l * qrich +
       cv_slow_l * qslow + cv_gonad_l * qgonad + cv_brain_l * qbrain + cv_heart_l * qheart) / qc
 
     # ---- D-MPH: stomach (no ER release in the stomach; code RELEASE_stomach = 0) ----
-    diss_stomach_d <- kd_ir * stomach_ir_d * (solif_stomach - stomach_lumen_d / vlumen_stomach)
+    diss_stomach_d <- kd_ir * stomach_ir_d * (solif_stomach - stomach_lumen_d / v_stomach_lumen)
     d/dt(stomach_er_d) <- -stomach_er_d / mtt_stomach_i
     d/dt(stomach_ir_d) <- -diss_stomach_d - stomach_ir_d / mtt_stomach_i
     d/dt(stomach_lumen_d) <- diss_stomach_d - stomach_lumen_d / mtt_stomach_i
 
     # ---- D-MPH: duodenum ----
-    diss_duodenum_d <- kd_ir * duodenum_ir_d * (solif_duodenum - duodenum_lumen_d / vlumen_duodenum)
+    diss_duodenum_d <- kd_ir * duodenum_ir_d * (solif_duodenum - duodenum_lumen_d / v_duodenum_lumen)
     rel_duodenum_d <- duodenum_er_d * wb_er
-    abs_duodenum_d <- ni_duodenum * diff_duodenum * (duodenum_lumen_d / vlumen_duodenum - duodenum_ent_d / vent_duodenum / 1000)
+    abs_duodenum_d <- ni_duodenum * diff_duodenum * (duodenum_lumen_d / v_duodenum_lumen - duodenum_ent_d / vent_duodenum / 1000)
     d/dt(duodenum_er_d) <- stomach_er_d / mtt_stomach_i - duodenum_er_d / mtt_duodenum - rel_duodenum_d
     d/dt(duodenum_ir_d) <- stomach_ir_d / mtt_stomach_i - duodenum_ir_d / mtt_duodenum - diss_duodenum_d
     d/dt(duodenum_lumen_d) <- stomach_lumen_d / mtt_stomach_i - duodenum_lumen_d / mtt_duodenum + diss_duodenum_d + rel_duodenum_d - abs_duodenum_d
-    out_duodenum_d <- q_seg * duodenum_ent_d / (vent_duodenum * p_gut)
+    out_duodenum_d <- q_seg * duodenum_ent_d / (vent_duodenum * pc_small_intestine)
     d/dt(duodenum_ent_d) <- q_seg * ca_d - out_duodenum_d - k5_d * duodenum_ent_d + abs_duodenum_d
 
     # ---- D-MPH: jejunum1 ----
-    diss_jejunum1_d <- kd_ir * jejunum1_ir_d * (solif_jejunum1 - jejunum1_lumen_d / vlumen_jejunum1)
+    diss_jejunum1_d <- kd_ir * jejunum1_ir_d * (solif_jejunum1 - jejunum1_lumen_d / v_jejunum_lumen_1)
     rel_jejunum1_d <- jejunum1_er_d * wb_er
-    abs_jejunum1_d <- ni_jejunum1 * diff_jejunum1 * (jejunum1_lumen_d / vlumen_jejunum1 - jejunum1_ent_d / vent_jejunum1 / 1000)
+    abs_jejunum1_d <- ni_jejunum1 * diff_jejunum1 * (jejunum1_lumen_d / v_jejunum_lumen_1 - jejunum1_ent_d / vent_jejunum1 / 1000)
     d/dt(jejunum1_er_d) <- duodenum_er_d / mtt_duodenum - jejunum1_er_d / mtt_jejunum1 - rel_jejunum1_d
     d/dt(jejunum1_ir_d) <- duodenum_ir_d / mtt_duodenum - jejunum1_ir_d / mtt_jejunum1 - diss_jejunum1_d
     d/dt(jejunum1_lumen_d) <- duodenum_lumen_d / mtt_duodenum - jejunum1_lumen_d / mtt_jejunum1 + diss_jejunum1_d + rel_jejunum1_d - abs_jejunum1_d
-    out_jejunum1_d <- q_seg * jejunum1_ent_d / (vent_jejunum1 * p_gut)
+    out_jejunum1_d <- q_seg * jejunum1_ent_d / (vent_jejunum1 * pc_small_intestine)
     d/dt(jejunum1_ent_d) <- q_seg * ca_d - out_jejunum1_d - k5_d * jejunum1_ent_d + abs_jejunum1_d
 
     # ---- D-MPH: jejunum2 ----
-    diss_jejunum2_d <- kd_ir * jejunum2_ir_d * (solif_jejunum2 - jejunum2_lumen_d / vlumen_jejunum2)
+    diss_jejunum2_d <- kd_ir * jejunum2_ir_d * (solif_jejunum2 - jejunum2_lumen_d / v_jejunum_lumen_2)
     rel_jejunum2_d <- jejunum2_er_d * wb_er
-    abs_jejunum2_d <- ni_jejunum2 * diff_jejunum2 * (jejunum2_lumen_d / vlumen_jejunum2 - jejunum2_ent_d / vent_jejunum2 / 1000)
+    abs_jejunum2_d <- ni_jejunum2 * diff_jejunum2 * (jejunum2_lumen_d / v_jejunum_lumen_2 - jejunum2_ent_d / vent_jejunum2 / 1000)
     d/dt(jejunum2_er_d) <- jejunum1_er_d / mtt_jejunum1 - jejunum2_er_d / mtt_jejunum2 - rel_jejunum2_d
     d/dt(jejunum2_ir_d) <- jejunum1_ir_d / mtt_jejunum1 - jejunum2_ir_d / mtt_jejunum2 - diss_jejunum2_d
     d/dt(jejunum2_lumen_d) <- jejunum1_lumen_d / mtt_jejunum1 - jejunum2_lumen_d / mtt_jejunum2 + diss_jejunum2_d + rel_jejunum2_d - abs_jejunum2_d
-    out_jejunum2_d <- q_seg * jejunum2_ent_d / (vent_jejunum2 * p_gut)
+    out_jejunum2_d <- q_seg * jejunum2_ent_d / (vent_jejunum2 * pc_small_intestine)
     d/dt(jejunum2_ent_d) <- q_seg * ca_d - out_jejunum2_d - k5_d * jejunum2_ent_d + abs_jejunum2_d
 
     # ---- D-MPH: ileum1 ----
-    diss_ileum1_d <- kd_ir * ileum1_ir_d * (solif_ileum1 - ileum1_lumen_d / vlumen_ileum1)
+    diss_ileum1_d <- kd_ir * ileum1_ir_d * (solif_ileum1 - ileum1_lumen_d / v_ileum_lumen_1)
     rel_ileum1_d <- ileum1_er_d * wb_er
-    abs_ileum1_d <- ni_ileum1 * diff_ileum1 * (ileum1_lumen_d / vlumen_ileum1 - ileum1_ent_d / vent_ileum1 / 1000)
+    abs_ileum1_d <- ni_ileum1 * diff_ileum1 * (ileum1_lumen_d / v_ileum_lumen_1 - ileum1_ent_d / vent_ileum1 / 1000)
     d/dt(ileum1_er_d) <- jejunum2_er_d / mtt_jejunum2 - ileum1_er_d / mtt_ileum1 - rel_ileum1_d
     d/dt(ileum1_ir_d) <- jejunum2_ir_d / mtt_jejunum2 - ileum1_ir_d / mtt_ileum1 - diss_ileum1_d
     d/dt(ileum1_lumen_d) <- jejunum2_lumen_d / mtt_jejunum2 - ileum1_lumen_d / mtt_ileum1 + diss_ileum1_d + rel_ileum1_d - abs_ileum1_d
-    out_ileum1_d <- q_seg * ileum1_ent_d / (vent_ileum1 * p_gut)
+    out_ileum1_d <- q_seg * ileum1_ent_d / (vent_ileum1 * pc_small_intestine)
     d/dt(ileum1_ent_d) <- q_seg * ca_d - out_ileum1_d - k5_d * ileum1_ent_d + abs_ileum1_d
 
     # ---- D-MPH: ileum2 ----
-    diss_ileum2_d <- kd_ir * ileum2_ir_d * (solif_ileum2 - ileum2_lumen_d / vlumen_ileum2)
+    diss_ileum2_d <- kd_ir * ileum2_ir_d * (solif_ileum2 - ileum2_lumen_d / v_ileum_lumen_2)
     rel_ileum2_d <- ileum2_er_d * wb_er
-    abs_ileum2_d <- ni_ileum2 * diff_ileum2 * (ileum2_lumen_d / vlumen_ileum2 - ileum2_ent_d / vent_ileum2 / 1000)
+    abs_ileum2_d <- ni_ileum2 * diff_ileum2 * (ileum2_lumen_d / v_ileum_lumen_2 - ileum2_ent_d / vent_ileum2 / 1000)
     d/dt(ileum2_er_d) <- ileum1_er_d / mtt_ileum1 - ileum2_er_d / mtt_ileum2 - rel_ileum2_d
     d/dt(ileum2_ir_d) <- ileum1_ir_d / mtt_ileum1 - ileum2_ir_d / mtt_ileum2 - diss_ileum2_d
     d/dt(ileum2_lumen_d) <- ileum1_lumen_d / mtt_ileum1 - ileum2_lumen_d / mtt_ileum2 + diss_ileum2_d + rel_ileum2_d - abs_ileum2_d
-    out_ileum2_d <- q_seg * ileum2_ent_d / (vent_ileum2 * p_gut)
+    out_ileum2_d <- q_seg * ileum2_ent_d / (vent_ileum2 * pc_small_intestine)
     d/dt(ileum2_ent_d) <- q_seg * ca_d - out_ileum2_d - k5_d * ileum2_ent_d + abs_ileum2_d
 
     # ---- D-MPH: ileum3 ----
-    diss_ileum3_d <- kd_ir * ileum3_ir_d * (solif_ileum3 - ileum3_lumen_d / vlumen_ileum3)
+    diss_ileum3_d <- kd_ir * ileum3_ir_d * (solif_ileum3 - ileum3_lumen_d / v_ileum_lumen_3)
     rel_ileum3_d <- ileum3_er_d * wb_er
-    abs_ileum3_d <- ni_ileum3 * diff_ileum3 * (ileum3_lumen_d / vlumen_ileum3 - ileum3_ent_d / vent_ileum3 / 1000)
+    abs_ileum3_d <- ni_ileum3 * diff_ileum3 * (ileum3_lumen_d / v_ileum_lumen_3 - ileum3_ent_d / vent_ileum3 / 1000)
     d/dt(ileum3_er_d) <- ileum2_er_d / mtt_ileum2 - ileum3_er_d / mtt_ileum3 - rel_ileum3_d
     d/dt(ileum3_ir_d) <- ileum2_ir_d / mtt_ileum2 - ileum3_ir_d / mtt_ileum3 - diss_ileum3_d
     d/dt(ileum3_lumen_d) <- ileum2_lumen_d / mtt_ileum2 - ileum3_lumen_d / mtt_ileum3 + diss_ileum3_d + rel_ileum3_d - abs_ileum3_d
-    out_ileum3_d <- q_seg * ileum3_ent_d / (vent_ileum3 * p_gut)
+    out_ileum3_d <- q_seg * ileum3_ent_d / (vent_ileum3 * pc_small_intestine)
     d/dt(ileum3_ent_d) <- q_seg * ca_d - out_ileum3_d - k5_d * ileum3_ent_d + abs_ileum3_d
 
     # ---- D-MPH: cecum ----
-    diss_cecum_d <- kd_ir * cecum_ir_d * (solif_cecum - cecum_lumen_d / vlumen_cecum)
+    diss_cecum_d <- kd_ir * cecum_ir_d * (solif_cecum - cecum_lumen_d / v_cecum_lumen)
     rel_cecum_d <- cecum_er_d * wb_er
-    abs_cecum_d <- ni_cecum * diff_cecum * (cecum_lumen_d / vlumen_cecum - cecum_ent_d / vent_cecum / 1000)
+    abs_cecum_d <- ni_cecum * diff_cecum * (cecum_lumen_d / v_cecum_lumen - cecum_ent_d / vent_cecum / 1000)
     d/dt(cecum_er_d) <- ileum3_er_d / mtt_ileum3 - cecum_er_d / mtt_cecum - rel_cecum_d
     d/dt(cecum_ir_d) <- ileum3_ir_d / mtt_ileum3 - cecum_ir_d / mtt_cecum - diss_cecum_d
     d/dt(cecum_lumen_d) <- ileum3_lumen_d / mtt_ileum3 - cecum_lumen_d / mtt_cecum + diss_cecum_d + rel_cecum_d - abs_cecum_d
-    out_cecum_d <- q_seg * cecum_ent_d / (vent_cecum * p_colon)
+    out_cecum_d <- q_seg * cecum_ent_d / (vent_cecum * pc_colon)
     d/dt(cecum_ent_d) <- q_seg * ca_d - out_cecum_d - k5_d * cecum_ent_d + abs_cecum_d
 
     # ---- D-MPH: colon ----
-    diss_colon_d <- kd_ir * colon_ir_d * (solif_colon - colon_lumen_d / vlumen_colon)
+    diss_colon_d <- kd_ir * colon_ir_d * (solif_colon - colon_lumen_d / v_colon_lumen)
     rel_colon_d <- colon_er_d * wb_er
-    abs_colon_d <- ni_colon * diff_colon * (colon_lumen_d / vlumen_colon - colon_ent_d / vent_colon / 1000)
+    abs_colon_d <- ni_colon * diff_colon * (colon_lumen_d / v_colon_lumen - colon_ent_d / vent_colon / 1000)
     d/dt(colon_er_d) <- cecum_er_d / mtt_cecum - colon_er_d / mtt_colon - rel_colon_d
     d/dt(colon_ir_d) <- cecum_ir_d / mtt_cecum - colon_ir_d / mtt_colon - diss_colon_d
     d/dt(colon_lumen_d) <- cecum_lumen_d / mtt_cecum - colon_lumen_d / mtt_colon + diss_colon_d + rel_colon_d - abs_colon_d
-    out_colon_d <- q_seg * colon_ent_d / (vent_colon * p_colon)
+    out_colon_d <- q_seg * colon_ent_d / (vent_colon * pc_colon)
     d/dt(colon_ent_d) <- q_seg * ca_d - out_colon_d - k5_d * colon_ent_d + abs_colon_d
 
     # ---- D-MPH: systemic PBPK (flow-limited; concentrations ug/L) ----
@@ -827,89 +827,89 @@ Yang_2016_methylphenidate_pbpk <- function() {
     d/dt(central_ra_d) <- (rhyd_d + f_hydrol_gut * gutloss_d) * mw_ra / mw - ku_ra_d * central_ra_d / vbody
 
     # ---- L-MPH: stomach (no ER release in the stomach; code RELEASE_stomach = 0) ----
-    diss_stomach_l <- kd_ir * stomach_ir_l * (solif_stomach - stomach_lumen_l / vlumen_stomach)
+    diss_stomach_l <- kd_ir * stomach_ir_l * (solif_stomach - stomach_lumen_l / v_stomach_lumen)
     d/dt(stomach_er_l) <- -stomach_er_l / mtt_stomach_i
     d/dt(stomach_ir_l) <- -diss_stomach_l - stomach_ir_l / mtt_stomach_i
     d/dt(stomach_lumen_l) <- diss_stomach_l - stomach_lumen_l / mtt_stomach_i
 
     # ---- L-MPH: duodenum ----
-    diss_duodenum_l <- kd_ir * duodenum_ir_l * (solif_duodenum - duodenum_lumen_l / vlumen_duodenum)
+    diss_duodenum_l <- kd_ir * duodenum_ir_l * (solif_duodenum - duodenum_lumen_l / v_duodenum_lumen)
     rel_duodenum_l <- duodenum_er_l * wb_er
-    abs_duodenum_l <- ni_duodenum * diff_duodenum * (duodenum_lumen_l / vlumen_duodenum - duodenum_ent_l / vent_duodenum / 1000)
+    abs_duodenum_l <- ni_duodenum * diff_duodenum * (duodenum_lumen_l / v_duodenum_lumen - duodenum_ent_l / vent_duodenum / 1000)
     d/dt(duodenum_er_l) <- stomach_er_l / mtt_stomach_i - duodenum_er_l / mtt_duodenum - rel_duodenum_l
     d/dt(duodenum_ir_l) <- stomach_ir_l / mtt_stomach_i - duodenum_ir_l / mtt_duodenum - diss_duodenum_l
     d/dt(duodenum_lumen_l) <- stomach_lumen_l / mtt_stomach_i - duodenum_lumen_l / mtt_duodenum + diss_duodenum_l + rel_duodenum_l - abs_duodenum_l
-    out_duodenum_l <- q_seg * duodenum_ent_l / (vent_duodenum * p_gut)
+    out_duodenum_l <- q_seg * duodenum_ent_l / (vent_duodenum * pc_small_intestine)
     d/dt(duodenum_ent_l) <- q_seg * ca_l - out_duodenum_l - k5_l * duodenum_ent_l + abs_duodenum_l
 
     # ---- L-MPH: jejunum1 ----
-    diss_jejunum1_l <- kd_ir * jejunum1_ir_l * (solif_jejunum1 - jejunum1_lumen_l / vlumen_jejunum1)
+    diss_jejunum1_l <- kd_ir * jejunum1_ir_l * (solif_jejunum1 - jejunum1_lumen_l / v_jejunum_lumen_1)
     rel_jejunum1_l <- jejunum1_er_l * wb_er
-    abs_jejunum1_l <- ni_jejunum1 * diff_jejunum1 * (jejunum1_lumen_l / vlumen_jejunum1 - jejunum1_ent_l / vent_jejunum1 / 1000)
+    abs_jejunum1_l <- ni_jejunum1 * diff_jejunum1 * (jejunum1_lumen_l / v_jejunum_lumen_1 - jejunum1_ent_l / vent_jejunum1 / 1000)
     d/dt(jejunum1_er_l) <- duodenum_er_l / mtt_duodenum - jejunum1_er_l / mtt_jejunum1 - rel_jejunum1_l
     d/dt(jejunum1_ir_l) <- duodenum_ir_l / mtt_duodenum - jejunum1_ir_l / mtt_jejunum1 - diss_jejunum1_l
     d/dt(jejunum1_lumen_l) <- duodenum_lumen_l / mtt_duodenum - jejunum1_lumen_l / mtt_jejunum1 + diss_jejunum1_l + rel_jejunum1_l - abs_jejunum1_l
-    out_jejunum1_l <- q_seg * jejunum1_ent_l / (vent_jejunum1 * p_gut)
+    out_jejunum1_l <- q_seg * jejunum1_ent_l / (vent_jejunum1 * pc_small_intestine)
     d/dt(jejunum1_ent_l) <- q_seg * ca_l - out_jejunum1_l - k5_l * jejunum1_ent_l + abs_jejunum1_l
 
     # ---- L-MPH: jejunum2 ----
-    diss_jejunum2_l <- kd_ir * jejunum2_ir_l * (solif_jejunum2 - jejunum2_lumen_l / vlumen_jejunum2)
+    diss_jejunum2_l <- kd_ir * jejunum2_ir_l * (solif_jejunum2 - jejunum2_lumen_l / v_jejunum_lumen_2)
     rel_jejunum2_l <- jejunum2_er_l * wb_er
-    abs_jejunum2_l <- ni_jejunum2 * diff_jejunum2 * (jejunum2_lumen_l / vlumen_jejunum2 - jejunum2_ent_l / vent_jejunum2 / 1000)
+    abs_jejunum2_l <- ni_jejunum2 * diff_jejunum2 * (jejunum2_lumen_l / v_jejunum_lumen_2 - jejunum2_ent_l / vent_jejunum2 / 1000)
     d/dt(jejunum2_er_l) <- jejunum1_er_l / mtt_jejunum1 - jejunum2_er_l / mtt_jejunum2 - rel_jejunum2_l
     d/dt(jejunum2_ir_l) <- jejunum1_ir_l / mtt_jejunum1 - jejunum2_ir_l / mtt_jejunum2 - diss_jejunum2_l
     d/dt(jejunum2_lumen_l) <- jejunum1_lumen_l / mtt_jejunum1 - jejunum2_lumen_l / mtt_jejunum2 + diss_jejunum2_l + rel_jejunum2_l - abs_jejunum2_l
-    out_jejunum2_l <- q_seg * jejunum2_ent_l / (vent_jejunum2 * p_gut)
+    out_jejunum2_l <- q_seg * jejunum2_ent_l / (vent_jejunum2 * pc_small_intestine)
     d/dt(jejunum2_ent_l) <- q_seg * ca_l - out_jejunum2_l - k5_l * jejunum2_ent_l + abs_jejunum2_l
 
     # ---- L-MPH: ileum1 ----
-    diss_ileum1_l <- kd_ir * ileum1_ir_l * (solif_ileum1 - ileum1_lumen_l / vlumen_ileum1)
+    diss_ileum1_l <- kd_ir * ileum1_ir_l * (solif_ileum1 - ileum1_lumen_l / v_ileum_lumen_1)
     rel_ileum1_l <- ileum1_er_l * wb_er
-    abs_ileum1_l <- ni_ileum1 * diff_ileum1 * (ileum1_lumen_l / vlumen_ileum1 - ileum1_ent_l / vent_ileum1 / 1000)
+    abs_ileum1_l <- ni_ileum1 * diff_ileum1 * (ileum1_lumen_l / v_ileum_lumen_1 - ileum1_ent_l / vent_ileum1 / 1000)
     d/dt(ileum1_er_l) <- jejunum2_er_l / mtt_jejunum2 - ileum1_er_l / mtt_ileum1 - rel_ileum1_l
     d/dt(ileum1_ir_l) <- jejunum2_ir_l / mtt_jejunum2 - ileum1_ir_l / mtt_ileum1 - diss_ileum1_l
     d/dt(ileum1_lumen_l) <- jejunum2_lumen_l / mtt_jejunum2 - ileum1_lumen_l / mtt_ileum1 + diss_ileum1_l + rel_ileum1_l - abs_ileum1_l
-    out_ileum1_l <- q_seg * ileum1_ent_l / (vent_ileum1 * p_gut)
+    out_ileum1_l <- q_seg * ileum1_ent_l / (vent_ileum1 * pc_small_intestine)
     d/dt(ileum1_ent_l) <- q_seg * ca_l - out_ileum1_l - k5_l * ileum1_ent_l + abs_ileum1_l
 
     # ---- L-MPH: ileum2 ----
-    diss_ileum2_l <- kd_ir * ileum2_ir_l * (solif_ileum2 - ileum2_lumen_l / vlumen_ileum2)
+    diss_ileum2_l <- kd_ir * ileum2_ir_l * (solif_ileum2 - ileum2_lumen_l / v_ileum_lumen_2)
     rel_ileum2_l <- ileum2_er_l * wb_er
-    abs_ileum2_l <- ni_ileum2 * diff_ileum2 * (ileum2_lumen_l / vlumen_ileum2 - ileum2_ent_l / vent_ileum2 / 1000)
+    abs_ileum2_l <- ni_ileum2 * diff_ileum2 * (ileum2_lumen_l / v_ileum_lumen_2 - ileum2_ent_l / vent_ileum2 / 1000)
     d/dt(ileum2_er_l) <- ileum1_er_l / mtt_ileum1 - ileum2_er_l / mtt_ileum2 - rel_ileum2_l
     d/dt(ileum2_ir_l) <- ileum1_ir_l / mtt_ileum1 - ileum2_ir_l / mtt_ileum2 - diss_ileum2_l
     d/dt(ileum2_lumen_l) <- ileum1_lumen_l / mtt_ileum1 - ileum2_lumen_l / mtt_ileum2 + diss_ileum2_l + rel_ileum2_l - abs_ileum2_l
-    out_ileum2_l <- q_seg * ileum2_ent_l / (vent_ileum2 * p_gut)
+    out_ileum2_l <- q_seg * ileum2_ent_l / (vent_ileum2 * pc_small_intestine)
     d/dt(ileum2_ent_l) <- q_seg * ca_l - out_ileum2_l - k5_l * ileum2_ent_l + abs_ileum2_l
 
     # ---- L-MPH: ileum3 ----
-    diss_ileum3_l <- kd_ir * ileum3_ir_l * (solif_ileum3 - ileum3_lumen_l / vlumen_ileum3)
+    diss_ileum3_l <- kd_ir * ileum3_ir_l * (solif_ileum3 - ileum3_lumen_l / v_ileum_lumen_3)
     rel_ileum3_l <- ileum3_er_l * wb_er
-    abs_ileum3_l <- ni_ileum3 * diff_ileum3 * (ileum3_lumen_l / vlumen_ileum3 - ileum3_ent_l / vent_ileum3 / 1000)
+    abs_ileum3_l <- ni_ileum3 * diff_ileum3 * (ileum3_lumen_l / v_ileum_lumen_3 - ileum3_ent_l / vent_ileum3 / 1000)
     d/dt(ileum3_er_l) <- ileum2_er_l / mtt_ileum2 - ileum3_er_l / mtt_ileum3 - rel_ileum3_l
     d/dt(ileum3_ir_l) <- ileum2_ir_l / mtt_ileum2 - ileum3_ir_l / mtt_ileum3 - diss_ileum3_l
     d/dt(ileum3_lumen_l) <- ileum2_lumen_l / mtt_ileum2 - ileum3_lumen_l / mtt_ileum3 + diss_ileum3_l + rel_ileum3_l - abs_ileum3_l
-    out_ileum3_l <- q_seg * ileum3_ent_l / (vent_ileum3 * p_gut)
+    out_ileum3_l <- q_seg * ileum3_ent_l / (vent_ileum3 * pc_small_intestine)
     d/dt(ileum3_ent_l) <- q_seg * ca_l - out_ileum3_l - k5_l * ileum3_ent_l + abs_ileum3_l
 
     # ---- L-MPH: cecum ----
-    diss_cecum_l <- kd_ir * cecum_ir_l * (solif_cecum - cecum_lumen_l / vlumen_cecum)
+    diss_cecum_l <- kd_ir * cecum_ir_l * (solif_cecum - cecum_lumen_l / v_cecum_lumen)
     rel_cecum_l <- cecum_er_l * wb_er
-    abs_cecum_l <- ni_cecum * diff_cecum * (cecum_lumen_l / vlumen_cecum - cecum_ent_l / vent_cecum / 1000)
+    abs_cecum_l <- ni_cecum * diff_cecum * (cecum_lumen_l / v_cecum_lumen - cecum_ent_l / vent_cecum / 1000)
     d/dt(cecum_er_l) <- ileum3_er_l / mtt_ileum3 - cecum_er_l / mtt_cecum - rel_cecum_l
     d/dt(cecum_ir_l) <- ileum3_ir_l / mtt_ileum3 - cecum_ir_l / mtt_cecum - diss_cecum_l
     d/dt(cecum_lumen_l) <- ileum3_lumen_l / mtt_ileum3 - cecum_lumen_l / mtt_cecum + diss_cecum_l + rel_cecum_l - abs_cecum_l
-    out_cecum_l <- q_seg * cecum_ent_l / (vent_cecum * p_colon)
+    out_cecum_l <- q_seg * cecum_ent_l / (vent_cecum * pc_colon)
     d/dt(cecum_ent_l) <- q_seg * ca_l - out_cecum_l - k5_l * cecum_ent_l + abs_cecum_l
 
     # ---- L-MPH: colon ----
-    diss_colon_l <- kd_ir * colon_ir_l * (solif_colon - colon_lumen_l / vlumen_colon)
+    diss_colon_l <- kd_ir * colon_ir_l * (solif_colon - colon_lumen_l / v_colon_lumen)
     rel_colon_l <- colon_er_l * wb_er
-    abs_colon_l <- ni_colon * diff_colon * (colon_lumen_l / vlumen_colon - colon_ent_l / vent_colon / 1000)
+    abs_colon_l <- ni_colon * diff_colon * (colon_lumen_l / v_colon_lumen - colon_ent_l / vent_colon / 1000)
     d/dt(colon_er_l) <- cecum_er_l / mtt_cecum - colon_er_l / mtt_colon - rel_colon_l
     d/dt(colon_ir_l) <- cecum_ir_l / mtt_cecum - colon_ir_l / mtt_colon - diss_colon_l
     d/dt(colon_lumen_l) <- cecum_lumen_l / mtt_cecum - colon_lumen_l / mtt_colon + diss_colon_l + rel_colon_l - abs_colon_l
-    out_colon_l <- q_seg * colon_ent_l / (vent_colon * p_colon)
+    out_colon_l <- q_seg * colon_ent_l / (vent_colon * pc_colon)
     d/dt(colon_ent_l) <- q_seg * ca_l - out_colon_l - k5_l * colon_ent_l + abs_colon_l
 
     # ---- L-MPH: systemic PBPK (flow-limited; concentrations ug/L) ----

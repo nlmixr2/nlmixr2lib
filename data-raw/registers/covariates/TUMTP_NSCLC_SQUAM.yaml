@@ -1,0 +1,31 @@
+names:
+- TUMTP_NSCLC_SQUAM
+type: binary
+scope: general
+units: (binary)
+description: 1 = squamous non-small cell lung cancer (Sq. NSCLC); 0 = any other tumor
+  type, including non-squamous NSCLC. Within-NSCLC histology sub-indicator encoding
+  the squamous / non-squamous dichotomy that oncology popPK analyses in lung cancer
+  routinely stratify on, and that the NSCLC first-line treatment guidelines themselves
+  split on.
+reference_category: 0 (any non-squamous-NSCLC subject). When a model defines a full
+  mutually exclusive `TUMTP_<type>` indicator set, the reference histology is the
+  complement of all of them; in `Wang_2026_serplulimab.R` that complement is non-squamous
+  NSCLC.
+source_aliases:
+- alias: TUMTP
+  note: '`TUMTP` (Wang 2026 serplulimab categorical column with levels HCC / CRC /
+    Sq. NSCLC / Non-sq. NSCLC / SCLC / ESCC / Other) -- decompose into `TUMTP_NSCLC_SQUAM
+    = as.integer(TUMTP == "Sq. NSCLC")`.'
+  from: bullet
+example_models: Wang_2026_serplulimab.R
+notes: 'Follows the `TUMTP_<type>` decomposition pattern (auto-approved family). Pairs
+  with `TUMTP_NSCLC` (NSCLC overall vs other tumor types) and is distinct from `TUMTP_NSCLC_NONADENO`
+  (which pools squamous with large-cell and other non-adenocarcinoma NSCLC). A paired
+  explicit `TUMTP_NSCLC_NONSQUAM` is deliberately NOT registered here: in the founding
+  model non-squamous NSCLC is the reference histology and is therefore the complement
+  of the other six indicators, so an explicit column for it would be redundant and
+  could double-count. Register it when a paper needs both indicators simultaneously
+  against a non-lung reference.'
+gloss: canonical for squamous-histology NSCLC sub-indicator
+section: Oncology

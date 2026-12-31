@@ -1,0 +1,44 @@
+names:
+- SNP_ABCB1_RS1045642_T_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level count of *ABCB1* c.3435C>T (rs1045642) T
+  alleles: 0 = CC homozygous wild type, 1 = CT heterozygous, 2 = TT homozygous variant.
+  Time-invariant (germline genotype). *ABCB1* encodes P-glycoprotein / MDR1, the efflux
+  transporter of which lenalidomide is a weak substrate; the c.3435C>T synonymous
+  variant (exon 26, Ile1145Ile) alters P-gp expression. The count form carries the
+  full three-genotype information in one column, so `model()` can derive a per-allele
+  slope, a carrier indicator, or a genotype-specific coefficient depending on the
+  source paper''s parameterisation. Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: COVR_ABA
+  note: '`COVR_ABA` -- Liang 2024 Results final-model equation (`V/F_i (L) = 29.1
+    x Exp(0.554 + theta_ABA x COVR_ABA_i + theta_CHFY x COVR_CHFY_i)`, where "theta_ABA
+    was the coefficient corresponding to each genotype of ABCB1 3435 C > T, COVR_ABA_i
+    was the individual covariate value for the i-th individual"). Same orientation
+    as the canonical, no value transformation.'
+  from: bullet
+example_models: Liang_2024_lenalidomide.R
+notes: 'Reference: (continuous). A count of 0 (CC homozygous wild type) is the natural
+  reference and is the reference stratum in `Liang_2024_lenalidomide.R`. Distinct
+  from the binary siblings `SNP_ABCB1_RS1045642` (1 = any T-allele carrier, reference
+  CC) and `SNP_ABCB1_RS1045642_HOM` (1 = TT only, reference CC + CT), and from the
+  phased three-SNP haplotype `ABCB1_HAP_TTT`. Both binary siblings are recoverable
+  from this column (`> 0` and `== 2` respectively), so a future extraction may use
+  whichever matches its source paper''s parameterisation; the count is the more general
+  encoding and should be preferred when the source resolves all three genotypes. **Unlike
+  the `SNP_ABCB1_RS1045642_GA` / `_GG` pair, this column is safely composable with
+  the C/T-oriented siblings above**, because Liang 2024 reports genotypes in the c.3435C>T
+  cDNA orientation directly (CC / CT / TT) rather than in the dbSNP A/G strand orientation,
+  so no wild-type / variant ambiguity arises. Follows the `SNP_CYP2B6_RS3745274_T_COUNT`
+  and `SNP_CYP4F2_RS2108622_T_COUNT` precedents, and is an auto-approved member of
+  the `SNP_<GENE>_RS<rsid>` family. Founding cohort (Liang 2024 Table 3, n = 51 Han
+  Chinese patients): CC 19 (37.2%), CT 21 (41.2%), TT 11 (21.6%); T-allele frequency
+  41.1%, Hardy-Weinberg P = 0.27. Note that the founding paper''s effect is strongly
+  **non-additive in allele dose** -- the heterozygote coefficient is near zero and
+  the homozygote coefficient is 22-fold larger -- which is why the founding model
+  carries two coefficients rather than a single per-allele slope; do not assume a
+  linear per-allele effect when reusing this column.'
+gloss: canonical for ABCB1 3435C>T (rs1045642) T-allele count
+section: Pharmacogenomic SNPs

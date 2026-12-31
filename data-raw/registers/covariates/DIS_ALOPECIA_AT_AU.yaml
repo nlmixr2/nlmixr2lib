@@ -1,0 +1,32 @@
+names:
+- DIS_ALOPECIA_AT_AU
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that a participant's alopecia areata has progressed
+  to alopecia totalis (AT; complete scalp hair loss) or alopecia universalis (AU;
+  complete scalp and body hair loss), the severe end of the alopecia areata spectrum,
+  as opposed to patchy alopecia areata not meeting AT or AU criteria. 1 = AT or AU;
+  0 = non-AT/AU alopecia areata. Time-fixed per subject (classification at study entry).
+  Used when an analysis contrasts two alopecia areata **presentations** inside an
+  alopecia areata cohort, rather than contrasting alopecia areata subjects against
+  a non-alopecia reference.
+reference_category: 0 (non-AT/AU alopecia areata, i.e. patchy disease).
+example_models: Huh_2024_ritlecitinib.R
+notes: 'This is a **within-alopecia-areata** severity contrast and is therefore ORTHOGONAL
+  to `DIS_ALOPECIA_AREATA`, which encodes alopecia areata versus a non-alopecia reference
+  cohort (healthy volunteers and other inflammatory-disease cohorts in `Wojciechowski_2023_ritlecitinib_base.R`
+  / `_updated.R`). Both can appear in one dataset, and every subject in a `DIS_ALOPECIA_AT_AU`
+  cohort -- AT/AU and non-AT/AU alike -- carries `DIS_ALOPECIA_AREATA = 1`; reusing
+  `DIS_ALOPECIA_AREATA` for the severity split would overload it with incompatible
+  semantics. Same construction as `DIS_CMV_RETINITIS` (a symptomatic-presentation
+  split nested inside `DIS_CMV`). AT and AU are deliberately pooled into one level
+  because the source pools them; register a sibling canonical only if a future paper
+  estimates AT and AU effects separately. Note that AT/AU participants have a baseline
+  Severity of Alopecia Tool score of 100 by definition of the classification, so this
+  indicator is collinear with a baseline-SALT-of-100 indicator in any alopecia areata
+  dataset -- an analysis that carries both must say which one it means. Scope: specific,
+  because the reference complement is a disease-specific presentation.'
+gloss: canonical for alopecia totalis / universalis indicator within an alopecia areata
+  cohort
+section: Surgical history / disease state

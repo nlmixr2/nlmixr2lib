@@ -1,0 +1,19 @@
+names:
+- UGT2B15_STAR2_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary germline genotype indicator for the UGT2B15*2/*2 homozygous-variant
+  group. 1 = subject carries two UGT2B15*2 alleles (diplotype *2/*2); 0 = otherwise
+  (the union of *1/*1 wild-type homozygotes and *1/*2 heterozygotes; the paired indicator
+  `UGT2B15_STAR2_HET` flags the *1/*2 group). Time-fixed per subject. This is the
+  lowest-clearance / highest-exposure UGT2B15 stratum.
+reference_category: 0 (UGT2B15*1/*1 wild-type homozygote), which is realised when
+  `UGT2B15_STAR2_HET`, `UGT2B15_STAR2_HOM` and `UGT2B15_MISSING` are all 0.
+example_models:
+- Stringer_2014_sipoglitazar.R
+- Stringer_2013_sipoglitazar.R
+notes: Companion to `UGT2B15_STAR2_HET`; see that entry's Notes for the paired-indicator
+  rationale and the distinction from the `UGT2B17_EM` / `UGT2B17_PM` phenotype canonicals.
+gloss: canonical for UGT2B15*2 homozygote indicator
+section: Pharmacogenomic SNPs

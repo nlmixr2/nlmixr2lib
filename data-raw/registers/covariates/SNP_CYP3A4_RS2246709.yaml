@@ -1,0 +1,38 @@
+names:
+- SNP_CYP3A4_RS2246709
+type: continuous
+scope: specific
+units: (count)
+description: 'Continuous individual-level *CYP3A4* rs2246709 active-allele count:
+  0, 1, or 2 copies. rs2246709 is an intronic *CYP3A4* variant that Aruldhas 2021
+  identified as significantly associated with reduced R- and S-methadone fractional
+  clearance to EDDP after backward elimination. Time-invariant (germline genotype).
+  The paper uses the standard centered-additive form `CLF = CLF_ref * (1 + Theta_rs2246709
+  * (n_active - 1))`. Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: rs2246709
+  note: '`rs2246709` / `number of active alleles rs2246709` -- Aruldhas 2021 (paper
+    Results ''Covariate modeling on R methadone'' and Table 2).'
+  from: bullet
+example_models:
+- Aruldhas_2021_R_methadone.R
+- Aruldhas_2021_S_methadone.R
+notes: 'Reference: (continuous). Aruldhas 2021 centers the covariate at n_active =
+  1 (heterozygous), so `CLF_ref` is the typical fractional metabolite-formation clearance
+  in a subject with heterozygous rs2246709 and CYP2B6 activity score 1. Note that
+  the very-large S-methadone coefficient (1.68) with wide RSE (57.8%) implies that
+  the paper''s model can produce a physically-invalid (negative) CLF for S-methadone
+  at n_active = 0 (wild-type homozygous) subjects: `1 + 1.68 * (0 - 1) = -0.68`. This
+  is a limitation of the paper''s parameter estimates at the extreme of the covariate
+  range, not of the extraction; the vignette Assumptions and deviations section documents
+  that users simulating a wild-type-homozygous rs2246709 subject should either use
+  the alternative rs11882424-based S-methadone model reported in the paper''s Table
+  2 discussion or accept the paper''s noted limitation. Distinct from the standard
+  `SNP_<GENE>_RS<rsid>_<allele>_COUNT` naming convention because Aruldhas 2021 does
+  not specify the wild-type vs variant allele letters at rs2246709 in the paper text;
+  the column carries the paper''s "number of active alleles" (which the paper treats
+  as a symmetric additive count without labelling which allele is which). Scoped specific
+  because rs2246709 has only been reported as a covariate in the Aruldhas 2021 methadone
+  analysis.'
+gloss: canonical for CYP3A4 rs2246709 active-allele count
+section: Concomitant / prior medication

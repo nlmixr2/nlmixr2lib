@@ -1,0 +1,470 @@
+---
+title: "Onradivir (Qin 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Onradivir (Qin 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Qin_2026_onradivir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Qin_2026_onradivir"))$description`
+* Article (open access): <https://doi.org/10.1007/s40121-026-01432-2>
+* Supplement: Supplementary file 1 of the article (dosing scheme, PK sampling
+  design, popPK methods, Table S3, Figures S1-S3).
+
+Onradivir (ZSP1273) is an oral inhibitor of the cap-binding domain of the
+influenza polymerase basic protein 2 (PB2). Qin 2026 is a randomized,
+open-label, dose-ranging phase 2 study in children and adolescents aged 2-17
+years with acute uncomplicated influenza A, who received onradivir granules
+once daily for 5 days at a high or a low dose, each scaled by age and body
+weight. Sparse PK samples drawn around the first and fifth doses were analysed
+with a population PK model in NONMEM 7.4 (FOCE-I).
+
+The packaged model is the final model of Qin 2026 Table 2: two-compartment
+disposition with first-order absorption, exponential IIV on CL/F and V2/F,
+combined additive and proportional residual error, and allometric body-weight
+scaling with fixed exponents (0.75 on CL/F and Q/F, 1 on V2/F and V3/F)
+centred on 33.03 kg. Exposure-response was examined by exposure quartile and
+linear regression and showed no relationship (Results; Table S14); no
+exposure-response model was fitted, so there is no PD model to package.
+
+Doses are in mg and concentrations in ug/mL (= mg/L), the units of the paper's
+tables.
+
+# Population
+
+All 72 randomized participants (36 per dose group) received at least one dose
+and formed the PK analysis set (Results). Age was 2-17 years (median 8.0),
+body weight 13.5-94.0 kg (median 27.0, mean 33.18 kg; the PK-set mean used as
+the allometric reference is 33.03 kg), 41.7% were female and 93.1% were Han
+Chinese (Table 1). By age stratum, 21 children were 2 to <6 years, 37 were 6 to
+<12 years and 14 were 12-17 years. Nearly all (95.8%) had influenza A(H1N1).
+
+```{r population}
+str(readModelDb("Qin_2026_onradivir")()$population)
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment in
+`inst/modeldb/specificDrugs/Qin_2026_onradivir.R`; the table collects them in
+one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL/F) | 20.9 L/h | Table 2 (RSE 7.30%) |
+| `lvc` (V2/F) | 76.3 L | Table 2 (RSE 24.5%) |
+| `lq` (Q/F) | 16.3 L/h | Table 2 (RSE 22.9%) |
+| `lvp` (V3/F) | 145 L | Table 2 (RSE 15.3%) |
+| `lka` (Ka) | 1.06 1/h | Table 2 (RSE 20.8%) |
+| `e_wt_cl_q` | 0.75, fixed | Table 2, 'WT for CL and Q 0.75 FIX' |
+| `e_wt_vc_vp` | 1, fixed | Table 2, 'WT for V2 and V3 1 FIX' |
+| `etalcl` | CV 47.2% -> omega^2 = log(1 + 0.472^2) = 0.2005 | Table 2; scale checked below |
+| `etalvc` | CV 127% -> omega^2 = log(1 + 1.27^2) = 0.9603 | Table 2; scale checked below |
+| `propSd` | 0.612 | Table 2, proportional 61.2% |
+| `addSd` | 17.4 ng/mL = 0.0174 ug/mL | Table 2, additive 17.4 (unit printed 'ug/ml'; see Assumptions) |
+| Covariate equations, reference weight 33.03 kg | n/a | Table 2 footnote |
+| Two-compartment, first-order absorption | n/a | Results, Pharmacokinetics |
+| Exponential IIV; combined residual error; FOCE-I | n/a | Supplementary Material section 5.5 |
+| Dose by age and weight stratum | n/a | Supplementary Material section 3 (dosing regimen) |
+
+# Structural checks (typical values)
+
+At steady state the AUC over one dosing interval of a linear model equals
+`dose / (CL/F)`. After five daily doses the typical child is within 0.5% of
+steady state (terminal half-life about 12 h), so the day-5 AUC0-24 is compared
+with `dose / (CL/F)` at a 1% tolerance. The allometric ratio of CL/F between
+two weights is an exact identity.
+
+```{r typical}
+mod <- readModelDb("Qin_2026_onradivir")
+mod_typical <- rxode2::zeroRe(mod)
+
+typ_design <- tibble::tribble(
+  ~id, ~WT, ~dose,
+  1L, 16.5, 200,
+  2L, 33.03, 300,
+  3L, 66, 600
+)
+typ_events <- dplyr::bind_rows(
+  typ_design |>
+    dplyr::transmute(id, time = 0, amt = dose, evid = 1L, cmt = "depot", ii = 24, addl = 4L),
+  typ_design |>
+    dplyr::select(id) |>
+    tidyr::expand_grid(time = seq(0, 120, by = 0.02)) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", ii = 0, addl = 0L)
+) |>
+  dplyr::left_join(typ_design |> dplyr::select(id, WT), by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+typ_sim <- rxode2::rxSolve(mod_typical, typ_events, returnType = "data.frame")
+
+typ_check <- typ_sim |>
+  dplyr::filter(time >= 96) |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(
+    cl = dplyr::first(cl),
+    auc_tau = sum(diff(time) * (utils::head(Cc, -1) + utils::tail(Cc, -1)) / 2),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(typ_design, by = "id") |>
+  dplyr::mutate(auc_exact = dose / cl, pct_diff = 100 * (auc_tau - auc_exact) / auc_exact)
+
+stopifnot(
+  max(abs(typ_check$pct_diff)) < 1,
+  abs(typ_check$cl[typ_check$id == 2L] - 20.9) < 1e-8,
+  abs(typ_check$cl[typ_check$id == 3L] / typ_check$cl[typ_check$id == 1L] - (66 / 16.5)^0.75) < 1e-8
+)
+knitr::kable(typ_check, digits = 3, caption = "Typical-value day-5 AUC0-24 vs dose / (CL/F).")
+```
+
+# Virtual cohort
+
+The trial dosed by four age and weight strata (Supplementary Material
+section 3), at a high and a low dose in each, giving eight dose arms. The
+virtual cohort has 100 children per arm. Body weight per stratum is not
+reported, so it is drawn from a log-normal distribution (CV 20%) around a
+stratum median chosen by the maintainers (16.5, 28, 44 and 66 kg), rejecting
+and redrawing values outside the stratum's band. Weighted by the trial's
+stratum sizes, the virtual mean weight is printed below for comparison with
+the Table 1 mean of 33.18 kg.
+
+```{r cohort}
+rxode2::rxSetSeed(20261208)
+set.seed(20261208)
+n_per_arm <- 100
+
+strata <- tibble::tribble(
+  ~stratum,               ~wt_med, ~wt_lo, ~wt_hi, ~dose_high, ~dose_low, ~n_trial,
+  "2 to <6 y",               16.5,   13.5,     30,        200,       100,       21,
+  "6 to <12 y",              28.0,   15.0,     60,        300,       150,       37,
+  "12-17 y, <50 kg",         44.0,   30.0,     50,        400,       200,        4,
+  "12-17 y, >=50 kg",        66.0,   50.0,     94,        600,       300,       10
+)
+
+draw_wt <- function(n, med, lo, hi, cv = 0.2) {
+  sdlog <- sqrt(log(1 + cv^2))
+  out <- stats::rlnorm(n, log(med), sdlog)
+  bad <- out < lo | out >= hi
+  while (any(bad)) {
+    out[bad] <- stats::rlnorm(sum(bad), log(med), sdlog)
+    bad <- out < lo | out >= hi
+  }
+  out
+}
+
+arms <- strata |>
+  tidyr::pivot_longer(c(dose_high, dose_low), names_to = "group", values_to = "dose") |>
+  dplyr::mutate(
+    group = ifelse(group == "dose_high", "High dose", "Low dose"),
+    arm = paste0(group, " ", dose, " mg (", stratum, ")")
+  )
+
+cohort <- arms |>
+  dplyr::rowwise() |>
+  dplyr::reframe(
+    arm = arm, group = group, stratum = stratum, dose = dose,
+    WT = draw_wt(n_per_arm, wt_med, wt_lo, wt_hi)
+  ) |>
+  dplyr::mutate(id = dplyr::row_number())
+
+# Trial-weighted mean weight of the virtual strata vs Table 1 (33.18 kg)
+wt_by_stratum <- cohort |>
+  dplyr::group_by(stratum) |>
+  dplyr::summarise(mean_wt = mean(WT), .groups = "drop") |>
+  dplyr::left_join(strata |> dplyr::select(stratum, n_trial), by = "stratum")
+weighted_mean_wt <- sum(wt_by_stratum$mean_wt * wt_by_stratum$n_trial) / sum(wt_by_stratum$n_trial)
+weighted_mean_wt
+
+sim_times <- sort(unique(c(seq(0, 24, by = 0.25), seq(96, 120, by = 0.25))))
+
+events <- dplyr::bind_rows(
+  cohort |>
+    dplyr::transmute(id, time = 0, amt = dose, evid = 1L, cmt = "depot", ii = 24, addl = 4L),
+  cohort |>
+    dplyr::select(id) |>
+    tidyr::expand_grid(time = sim_times) |>
+    dplyr::mutate(amt = NA_real_, evid = 0L, cmt = "central", ii = 0, addl = 0L)
+) |>
+  dplyr::left_join(cohort |> dplyr::select(id, arm, group, WT), by = "id") |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim <- rxode2::rxSolve(mod, events, keep = c("arm", "group"), returnType = "data.frame") |>
+  dplyr::mutate(arm = as.character(arm), group = as.character(group))
+```
+
+## Replicates Figure 2
+
+Figure 2 of Qin 2026 plots the arithmetic mean (+/- SD) of the observed
+concentrations by dose group at nominal times after the first dose (panel A)
+and the fifth dose (panel B). The points below were digitised by the
+maintainers from that figure; the lines are the simulated mean of the
+individual predictions (residual error excluded) in the virtual cohort, pooled
+over the strata of each dose group with the trial's stratum sizes as weights.
+
+```{r fig2, fig.height = 6, fig.cap = "Replicates Figure 2 of Qin 2026: mean onradivir concentration after the first dose (day 1) and the fifth dose (day 5). Points: published observed means, digitised; lines: simulated means."}
+fig2_pub <- tibble::tribble(
+  ~day,    ~group,      ~tad, ~conc,
+  "Day 1", "High dose",  0.5, 2.36,
+  "Day 1", "High dose",  2,   2.91,
+  "Day 1", "High dose", 12,   0.78,
+  "Day 1", "High dose", 24,   0.71,
+  "Day 1", "Low dose",   0.5, 0.81,
+  "Day 1", "Low dose",   2,   0.78,
+  "Day 1", "Low dose",  12,   0.41,
+  "Day 1", "Low dose",  24,   0.11,
+  "Day 5", "High dose",  0,   0.73,
+  "Day 5", "High dose",  2,   4.55,
+  "Day 5", "High dose", 12,   0.62,
+  "Day 5", "High dose", 24,   0.56,
+  "Day 5", "Low dose",   0,   0.24,
+  "Day 5", "Low dose",   2,   1.50,
+  "Day 5", "Low dose",  12,   0.62,
+  "Day 5", "Low dose",  24,   0.12
+)
+
+stratum_n <- strata |> dplyr::select(stratum, n_trial)
+fig2_sim <- sim |>
+  dplyr::mutate(
+    day = ifelse(time <= 24, "Day 1", "Day 5"),
+    tad = ifelse(time <= 24, time, time - 96)
+  ) |>
+  dplyr::left_join(cohort |> dplyr::select(id, stratum), by = "id") |>
+  dplyr::group_by(day, group, stratum, tad) |>
+  dplyr::summarise(mean_stratum = mean(ipredSim), .groups = "drop") |>
+  dplyr::left_join(stratum_n, by = "stratum") |>
+  dplyr::group_by(day, group, tad) |>
+  dplyr::summarise(conc = sum(mean_stratum * n_trial) / sum(n_trial), .groups = "drop")
+
+ggplot(fig2_sim, aes(tad, conc, colour = group)) +
+  geom_line() +
+  geom_point(data = fig2_pub, size = 2.5) +
+  facet_wrap(~day, ncol = 1) +
+  labs(x = "Time after dose (h)", y = "Onradivir (ug/mL)", colour = NULL)
+```
+
+The simulated means track the published means in timing and in the roughly
+three-fold high- vs low-dose separation at the peak. The published points are
+means of a few sparse samples per nominal time with SDs as large as the means
+(Figure 2 error bars), so they are shown for shape only and are not gated.
+
+## PKNCA at steady state (day 5)
+
+The day-5 profile is shifted to time after the fifth dose and analysed over
+0-24 h.
+
+```{r pknca}
+ss <- sim |>
+  dplyr::filter(time >= 96, !is.na(Cc)) |>
+  dplyr::transmute(id, arm, time = time - 96, Cc = ipredSim)
+
+conc_obj <- PKNCA::PKNCAconc(ss, Cc ~ time | arm + id)
+dose_obj <- PKNCA::PKNCAdose(
+  cohort |> dplyr::transmute(id, arm, time = 0, amt = dose),
+  amt ~ time | arm + id
+)
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, cmin = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+sim_long <- as.data.frame(nca_res$result) |>
+  dplyr::select(arm, id, PPTESTCD, PPORRES)
+```
+
+## Comparison against Table S3
+
+Table S3 reports the median of the individual (post hoc) steady-state Cmax,
+Cmin and AUC0-24 per dose arm.
+
+```{r compare}
+published <- tibble::tribble(
+  ~arm,                                ~cmax, ~cmin, ~auclast,
+  "High dose 200 mg (2 to <6 y)",       3.84,  0.22,    19.06,
+  "High dose 300 mg (6 to <12 y)",      3.03,  0.29,    20.2,
+  "High dose 400 mg (12-17 y, <50 kg)", 4.02,  0.20,    17.36,
+  "High dose 600 mg (12-17 y, >=50 kg)", 6.01, 0.29,    24.23,
+  "Low dose 100 mg (2 to <6 y)",        1.00,  0.13,     8.93,
+  "Low dose 150 mg (6 to <12 y)",       1.00,  0.12,     8.46,
+  "Low dose 200 mg (12-17 y, <50 kg)",  1.04,  0.22,    11.19,
+  "Low dose 300 mg (12-17 y, >=50 kg)", 0.91,  0.07,     6.42
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long,
+  reference = published,
+  by = "arm",
+  params = c("cmax", "cmin", "auclast"),
+  units = c(cmax = "ug/mL", cmin = "ug/mL", auclast = "ug*h/mL"),
+  tolerance_pct = 20
+)
+cmp[["NCA parameter"]] <- sub("^AUClast", "AUC0-24", cmp[["NCA parameter"]])
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Simulated medians vs the medians of Qin 2026 Table S3 (steady state, day 5).",
+    attr(cmp, "footnote")
+  )
+)
+```
+
+```{r gate-published}
+pct <- sim_long |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cmin", "auclast")) |>
+  dplyr::group_by(arm, PPTESTCD) |>
+  dplyr::summarise(sim = stats::median(PPORRES), .groups = "drop") |>
+  dplyr::inner_join(
+    published |> tidyr::pivot_longer(-arm, names_to = "PPTESTCD", values_to = "ref"),
+    by = c("arm", "PPTESTCD")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim - ref) / ref)
+stopifnot(nrow(pct) == 24L)
+auc_pct <- pct$pct_diff[pct$PPTESTCD == "auclast"]
+stopifnot(
+  # A mis-transcribed CL/F, dose or unit moves every arm's AUC by tens of
+  # percent in one direction; the median arm stays within 25%.
+  abs(stats::median(auc_pct)) < 25,
+  abs(stats::median(pct$pct_diff)) < 30
+)
+pct |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(median_pct_diff = stats::median(pct_diff), .groups = "drop") |>
+  knitr::kable(digits = 1, caption = "Median percent difference (simulated vs Table S3) across the eight arms.")
+```
+
+The simulated AUC0-24 runs below the Table S3 medians in most arms (the
+median difference across arms is printed above; about -17% in the rendering
+checked by the maintainers), and Cmin likewise. Cmax is close at the centre
+but splits by dose group: the simulation is low in the high-dose arms and high
+in the low-dose arms. That split is a property of the published numbers, not
+of the transcription. Within each stratum the published high-dose Cmax is 3.8
+to 6.6 times the low-dose Cmax, and the observed means of Figure 2 show a
+three-fold peak ratio, while a linear model with the same parameters in both
+groups can only give the two-fold dose ratio; the paper's model carries the
+difference through its large V2/F variability (CV 127%) and the post hoc
+estimates. The published arms are also very small (2 to 18 children) and noisy
+(AUC0-24 24.23 ug*h/mL for 600 mg but 6.42 ug*h/mL for 300 mg in the same
+>=50 kg stratum, a 3.8-fold ratio for a 2-fold dose ratio), so the comparison is
+read on the centre across arms. No parameter was adjusted.
+
+## IIV scale: Figure S2 visual predictive check
+
+Table 2 prints IIV as "CV%" without stating the conversion. With a CV of 127%
+on V2/F the two common readings differ widely: omega^2 = log(1 + CV^2) = 0.960
+or omega^2 = CV^2 = 1.613. Variability in V2/F drives the upper tail of the
+early concentrations, which the Figure S2 VPC shows directly: after the first
+dose, the shaded 95% confidence band of the simulated 97.5th percentile reaches
+about 8,300 ng/mL in the first bin (about 0.7 h; digitised by the maintainers
+from Figure S2, where 20,000 ng/mL spans 701 pixels).
+
+The check below re-creates that VPC statistic for the trial design: 72
+children per replicate trial in the trial's dose arms (Table 1 strata; Table
+S3), with first-dose samples at 0.2-0.5 h and 4-12 h (sampling cohort A) or
+0.5-2 h and 20-24 h (cohort B), as in Supplementary Material section 4.6, and
+500 replicate trials. All random draws (weights, sampling times, etas and
+residuals) come from base R with a fixed seed and are shared by both readings,
+so the result does not depend on the rxode2 version.
+
+```{r omega-scale}
+set.seed(42)
+n_rep <- 500
+design <- tibble::tribble(
+  ~dose, ~n, ~wt_med, ~wt_lo, ~wt_hi,
+  200, 10, 16.5, 13.5, 30,
+  100, 11, 16.5, 13.5, 30,
+  300, 19, 28, 15, 60,
+  150, 18, 28, 15, 60,
+  400, 2, 44, 30, 50,
+  200, 2, 44, 30, 50,
+  600, 5, 66, 50, 94,
+  300, 5, 66, 50, 94
+)
+vpc_subj <- design[rep(seq_len(nrow(design)), design$n), ]
+vpc_subj <- vpc_subj[rep(seq_len(nrow(vpc_subj)), n_rep), ]
+n_vpc <- nrow(vpc_subj)
+vpc_subj$rep <- rep(seq_len(n_rep), each = 72)
+vpc_subj$id <- seq_len(n_vpc)
+vpc_subj$WT <- mapply(function(m, lo, hi) draw_wt(1, m, lo, hi), vpc_subj$wt_med, vpc_subj$wt_lo, vpc_subj$wt_hi)
+cohort_b <- rep(c(FALSE, TRUE), length.out = n_vpc)
+t_early <- ifelse(cohort_b, stats::runif(n_vpc, 0.5, 2), stats::runif(n_vpc, 0.2, 0.5))
+z_cl <- stats::rnorm(n_vpc)
+z_vc <- stats::rnorm(n_vpc)
+eps_prop <- stats::rnorm(n_vpc)
+eps_add <- stats::rnorm(n_vpc)
+
+vpc_events <- dplyr::bind_rows(
+  data.frame(id = vpc_subj$id, time = 0, amt = vpc_subj$dose, evid = 1L, cmt = "depot", WT = vpc_subj$WT),
+  data.frame(id = vpc_subj$id, time = t_early, amt = NA_real_, evid = 0L, cmt = "central", WT = vpc_subj$WT)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+band_top <- function(omega2_cl, omega2_vc) {
+  pars <- data.frame(etalcl = sqrt(omega2_cl) * z_cl, etalvc = sqrt(omega2_vc) * z_vc)
+  s <- withCallingHandlers(
+    rxode2::rxSolve(mod_typical, vpc_events, params = pars, returnType = "data.frame"),
+    warning = function(w) if (grepl("omega", conditionMessage(w))) invokeRestart("muffleWarning")
+  )
+  ipred <- s$Cc
+  dv <- 1000 * ipred * (1 + 0.612 * eps_prop) + 17.4 * eps_add
+  early <- t_early < 1
+  p975 <- tapply(dv[early], vpc_subj$rep[early], stats::quantile, probs = 0.975)
+  unname(stats::quantile(p975, 0.975))
+}
+readings <- data.frame(
+  reading = c("omega^2 = log(1 + CV^2)", "omega^2 = CV^2"),
+  band_top_ng_mL = c(
+    band_top(log(1 + 0.472^2), log(1 + 1.27^2)),
+    band_top(0.472^2, 1.27^2)
+  )
+)
+readings$pct_vs_figure_S2 <- 100 * (readings$band_top_ng_mL - 8300) / 8300
+knitr::kable(readings, digits = 1, caption = "Upper edge of the 95% band of the first-dose early-bin (< 1 h) 97.5th percentile vs Figure S2 (about 8,300 ng/mL).")
+stopifnot(abs(readings$pct_vs_figure_S2[1]) < abs(readings$pct_vs_figure_S2[2]))
+```
+
+The log-normal reading reproduces the Figure S2 band edge more closely, so the
+packaged model uses omega^2 = log(1 + CV^2). The VPC bins and the per-stratum
+weights are not published, so this check favours one reading rather than
+proving it.
+
+The same VPC settles the unit of the additive residual error: Table 2 prints
+"Additive (ug/ml) 17.4", but at 17.4 ug/mL the simulated 2.5th-97.5th
+percentile band would extend to roughly +/-34,000 ng/mL at every time, while
+Figure S2's band stays within about -500 to 9,000 ng/mL, and Figures S1-S2 put
+the analysis on the ng/mL scale. The additive SD is therefore 17.4 ng/mL
+(0.0174 ug/mL).
+
+# Assumptions and deviations
+
+* **Additive residual-error unit.** Table 2 labels the additive error
+  "ug/ml"; it is taken as 17.4 ng/mL (0.0174 ug/mL), the scale of the analysis
+  in Figures S1-S2 (see the VPC section above).
+* **IIV scale.** Table 2 prints IIV as CV%; omega^2 = log(1 + CV^2) was used,
+  supported by the Figure S2 VPC check above.
+* **Residual-error form.** The supplement says additive, proportional and
+  combined models were tested and Table 2 lists both components, so the
+  standard NONMEM combined form `Y = F * (1 + EPS1) + EPS2` is used
+  (`add() + prop()` in nlmixr2).
+* **Covariates not retained.** Age, BMI, sex, hepatic and renal function and
+  fed/fasted status were candidates but only body weight (with fixed
+  exponents) is in the final model; age, BMI, sex and food are listed in
+  `covariatesDataExcluded`.
+* **Virtual cohort.** Per-stratum body weights are not published; stratum
+  medians of 16.5, 28, 44 and 66 kg with a 20% CV, truncated to each stratum's
+  band by redrawing, give a trial-weighted mean near the Table 1 mean. The
+  dose arms follow the supplement's dosing scheme.
+* **Figure 2 digitisation.** The published means were read from the figure
+  pixels by the maintainers and are shown for shape only.
+* **Exposure-response.** The paper's exposure-response analyses are
+  descriptive (quartiles, linear regression) and found no relationship; there
+  is no fitted PD model to package.

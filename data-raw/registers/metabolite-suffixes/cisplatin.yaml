@@ -1,0 +1,19 @@
+names:
+- cisplatin
+role: Cisplatin drug-name suffix for multi-drug combination models in which no single
+  agent is the parent, covering its PK cascade (`central_cisplatin`, `peripheral1_cisplatin`),
+  its cumulative-exposure accumulator `auc_central_cisplatin` and the associated parameters
+  (`lcl_cisplatin`, `lvc_cisplatin`, `Cc_cisplatin`, drug-effect weight `lw_cisplatin`,
+  resistance rate `lres_cisplatin`).
+source_aliases:
+- alias: cis
+  note: '`cis` (deposited Mlxtran code: `cc_cis`, `cl_cis`, `v1_cis`, `q_cis`, `v2_cis`,
+    `w_cis_rel`, `L_cis_rel`).'
+  from: bullet
+example_models: Schneider_2025_bevacizumab_nsclc_tgi.R
+notes: Full INN name (lowercase), matching the precedent set by `sunitinib` / `irinotecan`
+  / `capecitabine` / `docetaxel` / `olaparib` for whole co-administered agents in
+  oncology combination models. A standalone model of this drug keeps the bare canonical
+  names.
+gloss: canonical cisplatin sibling-drug suffix
+section: K-PD virtual drug compartments

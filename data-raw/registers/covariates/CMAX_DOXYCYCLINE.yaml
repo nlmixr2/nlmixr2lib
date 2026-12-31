@@ -1,0 +1,30 @@
+names:
+- CMAX_DOXYCYCLINE
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Doxycycline peak concentration after the current dose, read from the
+  central-chamber medium of an in-vitro dynamic (dilution) apparatus and held over
+  that 24 h dosing interval, used as the numerator of the Cmax/MIC index that drives
+  an antibacterial PK/PD-index model. Zhang 2019 read the per-interval Cmax directly
+  from the measured concentration-time curve of a two-chamber (absorption + central)
+  peristaltic-pump model of porcine oral doxycycline PK. Units: equivalently `mg/L`.
+  Document per-model via `covariateData[[CMAX_DOXYCYCLINE]]$units` if a different
+  concentration unit is reported.'
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` / `C max` -- printed name in Zhang 2019 Materials and Methods (Intergration
+    and modeling of PK/PD, defining the Cmax/MIC index) and Table 2. Zhang 2019 Results
+    (Pharmacokinetics in the in vitro dynamic model) reports the range 0.16-3.41 ug/mL
+    across eight regimens and three dosing intervals.'
+  from: bullet
+example_models: Zhang_2019_doxycycline_cmaxmic.R
+notes: 'Reference: set to 0 for untreated control records so the sigmoid term vanishes
+  and the predicted 24 h change in mycoplasma count reduces to the zero-exposure value
+  `e0`. Specific scope -- doxycycline-specific. Member of the `CMAX_<DRUG>` family
+  alongside `CMAX_APTM`, and the Cmax twin of `AUC_DOXYCYCLINE`. Unlike `CMAX_APTM`
+  (a single-dose in vivo peak) this is a per-interval value, so supply one value per
+  24 h interval.'
+gloss: canonical for per-24-h-interval peak concentration of doxycycline in an in-vitro
+  dynamic model
+section: Drug exposure metrics

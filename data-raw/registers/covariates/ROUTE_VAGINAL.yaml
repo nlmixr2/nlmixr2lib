@@ -1,0 +1,36 @@
+names:
+- ROUTE_VAGINAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject received vaginal misoprostol administration, 0 = buccal administration.
+  Per-subject (study-fixed) covariate flagging the dosing route when a population
+  analysis pools vaginal and buccal cohorts of a mucosally absorbed drug, with the
+  buccal cohort as the structural reference (F = 1) and vaginal-specific effects encoded
+  as a relative bioavailability multiplier and separate absorption rate constants
+  per route x dose combination.
+reference_category: 0 (buccal administration; the structural reference in Vorontsova
+  2022, whose relative bioavailability parameter `F_v/b = 2.3` is the ratio of vaginal
+  to buccal bioavailability with the buccal value fixed at 1 per the paper's model-construction
+  statement 'we included a relative bioavailability term (F_v/b) for the vaginal route
+  relative to buccal (F_b, assumed to be one)').
+source_aliases:
+- alias: ROUTE
+  note: '`ROUTE` -- used in `Vorontsova_2022_misoprostol.R` (IMPROVE-trial per-subject
+    randomization indicator flagging vaginal vs buccal misoprostol for full-term labor
+    induction).'
+  from: bullet
+example_models: Vorontsova_2022_misoprostol.R
+notes: 'This is the per-subject covariate-equation indicator, distinct from the dosing-event
+  `cmt` column that names the target compartment (Vorontsova 2022 doses both routes
+  into the same `depot` absorption compartment; only the ka value and bioavailability
+  switch by route). Complementary to `ROUTE_IV` (IV-vs-SC), `ROUTE_IP` (IP-vs-non-IP),
+  `ROUTE_NGT` (NGT-vs-oral), and `ROUTE_SC` (SC-vs-IM) -- `ROUTE_VAGINAL` fills the
+  vaginal-vs-buccal contrast for mucosally absorbed drugs (misoprostol, obstetric
+  prostaglandins, hormonal contraceptives) that neither of those cover. Scope: specific
+  because the vaginal-vs-buccal contrast and which parameters switch by route are
+  paper-specific (Vorontsova 2022 carries route-specific ka values crossed with dose
+  level and a single relative bioavailability multiplier; a future paper could carry
+  different route effects on CL, V, or Tlag).'
+gloss: canonical for vaginal-vs-buccal administration route indicator
+section: Formulation / assay / study

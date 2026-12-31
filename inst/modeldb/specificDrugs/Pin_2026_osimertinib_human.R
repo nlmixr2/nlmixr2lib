@@ -37,6 +37,16 @@ Pin_2026_osimertinib_human <- function() {
     "varr",
     "vdead"
   )
+  paper_specific_parameters <- c(
+    "c50arrest",
+    "c50kill",
+    "g0",
+    "g2",
+    "gam",
+    "hillarrest",
+    "hillkill",
+    "karrest"
+  )
 
   units <- list(
     time = "h",

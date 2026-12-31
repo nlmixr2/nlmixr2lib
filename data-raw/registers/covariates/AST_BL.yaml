@@ -1,0 +1,32 @@
+names:
+- AST_BL
+type: continuous
+scope: general
+units: U/L
+description: 'Serum aspartate aminotransferase activity at treatment baseline, time-fixed
+  per subject. Register this column alongside the time-varying `AST` whenever a source
+  paper enters BOTH the pre-treatment anchor and the on-treatment value as separate
+  covariates -- typically because the on-treatment value enters only as the ratio
+  `AST / AST_BL`, which decomposes a hepatic-function covariate into a time-fixed
+  severity component and a time-varying recovery component. Operationally `AST_BL`
+  equals `AST` at the subject''s first record and stays constant thereafter. Carries
+  `_BL`''s established at-first-dose meaning used throughout this register (`QTC_BL`,
+  `HGB_BL`, `FERRITIN_BL`, `INS_BL`). Units: SI; IU/L is used interchangeably. Document
+  per-model via `covariateData[[AST_BL]]$units`.'
+example_models: Zhu_2018_asunaprevir.R
+notes: 'Reference: used with power scaling `(AST_BL / ref)^exponent`. Reference values
+  observed: 60 U/L (Zhu 2018; the reference subject''s value, close to the 62 U/L
+  cohort mean and above the 51 U/L median). Hepatic-function marker. General scope
+  because the baseline-versus-time-varying AST decomposition is a generic popPK construct
+  rather than a paper-specific one, and because `_BL` is already an established register-wide
+  suffix with exactly this meaning. Use plain `AST` when a paper enters only one AST
+  column, whether that column holds a baseline or a time-varying value -- `AST_BL`
+  exists specifically for the two-column case, where using `AST` for both would be
+  ambiguous about which one a covariate effect refers to. Semantically the same construction
+  as `WT_BASE` (per-subject baseline paired with a time-varying `WT`), but named with
+  the register''s `_BL` lab-value suffix rather than `_BASE`, matching `QTC_BL` /
+  `HGB_BL` / `FERRITIN_BL`. A dataset with no on-treatment AST measurements should
+  set `AST = AST_BL` on every record, which reduces the ratio term to 1.'
+gloss: canonical for per-subject baseline (pre-treatment) aspartate aminotransferase
+  (time-fixed, paired with time-varying AST)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

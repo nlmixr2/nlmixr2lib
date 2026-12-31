@@ -1,0 +1,17 @@
+names:
+- CP_MVC_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Time-varying maraviroc plasma concentration driving the linear concentration-QT
+  term theta3 * Cp.
+example_models: Davis_2008_maraviroc.R
+notes: 'Reference: continuous; the reference is read from the model equations Davis
+  2008 Methods ''Concentration-QT modelling'' (page 70): the one-stage analysis uses
+  all postdose data for maraviroc 100, 300 and 900 mg, plus placebo and run-in-day
+  predose data (Cp = 0 on placebo / predose). For simulation supply Cp at each observation
+  time-point either from a separate maraviroc popPK source or from interpolated mean
+  profiles of Davis 2008 Figure 2. Placebo simulations use Cp = 0 throughout.'
+gloss: canonical for time-varying maraviroc plasma concentration driving the linear
+  concentration-QT term theta3 *
+section: Drug exposure metrics

@@ -1,0 +1,28 @@
+names:
+- AUC_CEFTAROLINE
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Ceftaroline area under the concentration-time curve over one 24 h period
+  (AUC0-24), supplied as a static exposure column to an exposure-response model that
+  has no PK ODE of its own. In the founding model it is the AUC0-24 of the hollow-fiber
+  central compartment, which was run to mimic ceftaroline intrapulmonary concentration-time
+  profiles against Mycobacterium abscessus; the model divides it by its own `mic`
+  parameter to form the AUC0-24/MIC index. Units: Document per-model via `covariateData[[AUC_CEFTAROLINE]]$units`.'
+example_models: Ferro_2025_ceftaroline_hfs.R
+notes: 'Reference: set to 0 for non-treated control records, where the sigmoid Emax
+  term vanishes and the burden equals the drug-free control value. Founding-model
+  exposures: AUC0-24/MIC 0-15 against a ceftaroline-avibactam MIC of 16 mg/L. Member
+  of the `AUC_<DRUG>` family, which `AUC_EMPA`''s Notes declare extensible; INN spelled
+  out, as for `AUC_ETHAMBUTOL` and `AUC_AMIKACIN`. The absolute-AUC form (rather than
+  an `AUCMIC_<DRUG>` ratio column) follows the `AUCMIC_TYLO` rule because the source
+  reports the challenge-strain MIC (16 mg/L, Supplementary Data Table S1; the Methods
+  confirm it through the 3x MIC = 48 mg/L resistance plates). Avibactam (about 1 mg/L
+  equivalent) was co-infused in the founding study, so this is a ceftaroline-avibactam
+  exposure; a model that supplies a ceftaroline-alone AUC (MIC 32 mg/L) should say
+  so in its covariate notes. Not a plasma AUC: Ferro 2025 matched the hollow-fiber
+  exposures to ceftaroline intrapulmonary (epithelial-lining-fluid) rather than plasma
+  concentration-time profiles.'
+gloss: canonical for ceftaroline AUC over a 24 h period, as the numerator of the AUC0-24/MIC
+  index
+section: Drug exposure metrics

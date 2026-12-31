@@ -1,0 +1,30 @@
+names:
+- CONC_VAROGLUTAMSTAT_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Varoglutamstat (PQ912) concentration in the well of the ex vivo glutaminyl
+  cyclase (QC) activity assay run on a subject''s serum or cerebrospinal fluid (CSF),
+  supplied per record as the driver of a direct concentration-response model of QC
+  activity. It is the concentration the enzyme sees in the assay, not the concentration
+  in the body: the assay mixes 1 part sample with 2 parts buffer and substrate, so
+  a serum value is the measured total plasma concentration / 3 * 0.46 (the fraction
+  unbound in the diluted assay matrix) and a CSF value is the measured CSF concentration
+  / 3, with no protein-binding correction (Lues 2015 Supplementary Methods 2.2.2).'
+example_models:
+- Lues_2015_varoglutamstat_serum_qc.R
+- Lues_2015_varoglutamstat_csf_qc.R
+notes: 'Reference: enters as `100 * EC50 / (EC50 + CONC_VAROGLUTAMSTAT_NGML)`; 0 for
+  drug-free (predose or placebo) samples. The founding EC50 values are 14.19 ng/mL
+  (serum) and 10.88 ng/mL (CSF) on this assay scale (Lues 2015 Figure 4). Member of
+  the applied-drug-concentration `CONC_<DRUG>_<UNITS>` family (siblings `CONC_DORIPENEM_MGL`,
+  `CONC_COLISTIN_MGL`, [[CONC_VORI_NGML]]), here for the original in vitro meaning
+  of the family: a concentration in an assay matrix. One column serves both matrices
+  because both fits were made on the assay-well scale; each model''s `covariateData`
+  note gives the matrix-specific conversion from the measured concentration. Supplying
+  a plasma or CSF concentration without the conversion overstates the driver about
+  6.5-fold (serum) or 3-fold (CSF). Distinct from a time-varying plasma concentration
+  in the body, which would take a `CP_<DRUG>_<UNITS>` name, and from [[AUC_VAROGLUTAMSTAT]].'
+gloss: canonical for varoglutamstat concentration in an ex vivo glutaminyl cyclase
+  activity assay
+section: Drug exposure metrics

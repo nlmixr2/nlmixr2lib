@@ -1,0 +1,29 @@
+names:
+- lhill_late
+- hill_late
+type: paper-named-param
+role: 'Hill coefficient that applies AFTER the inflection point of a single asymmetric
+  sigmoid whose shape differs on the two sides of its half-maximal point: `f = (x/x50)^hill
+  / (1 + (x/x50)^hill)` for `x <= x50` and `f = 1 / (1 + (x50/x)^hill_late)` for `x
+  > x50`. Both branches equal 0.5 at `x = x50`, so the curve is continuous. Unitless;
+  `ini()` carries it on the scale the paper estimated it on (see [[hill]]). Ramesh
+  2025''s Monolix project estimates `gamma1_pop` and `gamma2_pop` on the natural scale,
+  so `Ramesh_2025_adtkd_umod_egfr.R` carries bare `hill` / `hill_late` with `etahill_late`;
+  `Ramesh_2025_adtkd_muc1_egfr.R` still carries the log forms pending the library-wide
+  Hill-scale sweep.'
+source_aliases:
+- alias: gamma2
+  note: '`gamma2`, `TV_gamma2` -- Ramesh 2025 Table 2A and Supplementary S2 ''Asymmetrical_Model_Code''
+    (`gamma1` before DPT50, `gamma2` after it).'
+  from: bullet
+example_models:
+- Ramesh_2025_adtkd_umod_egfr.R
+- Ramesh_2025_adtkd_muc1_egfr.R
+notes: 'Follows the `lcl_late` convention: only the post-breakpoint arm carries the
+  `_late` suffix and the pre-inflection coefficient keeps the bare `hill` / `lhill`,
+  so a covariate on the early arm takes the ordinary shape (`e_<cov>_hill`) and one
+  on the late arm `e_<cov>_hill_late`. Distinct from `hill_dr` / `hill_psa`, which
+  belong to two DIFFERENT sigmoids in one model; `hill_late` is the second half of
+  the SAME sigmoid.'
+gloss: canonical post-inflection Hill coefficient of an asymmetric sigmoid
+section: Paper-named mechanistic parameters

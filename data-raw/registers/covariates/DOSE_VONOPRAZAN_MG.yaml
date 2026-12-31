@@ -1,0 +1,39 @@
+names:
+- DOSE_VONOPRAZAN_MG
+type: continuous
+scope: specific
+units: mg
+description: Administered oral dose level of the potassium-competitive acid blocker
+  vonoprazan, in mg, carried on every record of the dosing interval (not only on dose
+  records). Required as a data column because the model uses it as a continuous power-model
+  regressor on relative oral bioavailability and rxode2 model code cannot read the
+  `amt` of the dose record it is scaling. Time-fixed per subject in the founding studies,
+  but a per-dose-record covariate in principle -- a titration or crossover design
+  would carry different values within one subject.
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- the `$INPUT` column name in the Mulford 2026 Supporting Information
+    Model Code.'
+  from: bullet
+example_models:
+- Mulford_2026_vonoprazan.R
+- Mulford_2026_vonoprazan_maturation.R
+- Scarpignato_2022_vonoprazan.R
+notes: 'Reference: 20 mg -- the centring dose at which the effect equals 1, stated
+  in Mulford 2026 Methods 2.2.2 ("we implemented continuous covariate effects as power
+  models centered at 20 mg for dose, 70 kg for weight, and 18 years for age") and
+  confirmed by the deposited control stream line `TVFREL = TVFREL * (DOSE/20)**THETA(10)`.
+  20 mg is the highest approved adult vonoprazan dose and one of the two pediatric
+  dose levels studied. Dose levels observed across the ten pooled studies span 1 mg
+  to 120 mg (Table S1), so the power term is supported over that range only. Follows
+  the `DOSE_<DRUG>_<UNITS>` auto-approve family (siblings: `DOSE_ANV_MG`, `DOSE_CIPARGAMIN_MG`,
+  `DOSE_CABAMIQUINE_MG`, `DOSE_TBPPI_MG`, `DOSE_TAK071_MG`). Unlike `DOSE_ANV_MG`,
+  which selects one of three piecewise bioavailability levels, this column is a genuine
+  continuous regressor -- the source estimates a single exponent, so interpolation
+  between studied dose levels is supported. The exponent is POSITIVE, so higher doses
+  carry higher relative bioavailability; a consumer who treats the dose non-linearity
+  as saturable elimination will get the direction wrong. In the founding models this
+  column is orthogonal to `DAY2`, which carries the within-subject day-1-versus-later
+  contrast on absorption rate, clearance and central volume.'
+gloss: canonical for administered vonoprazan dose level
+section: Drug exposure metrics

@@ -1,0 +1,25 @@
+names:
+- DENV_PRIMARY
+type: binary
+scope: specific
+units: (binary)
+description: 1 = primary (first-ever) dengue virus infection, 0 = secondary infection
+  (a previous infection with a different serotype). Time-fixed per subject. Usually
+  classified from the ratio of dengue-specific IgM to IgG by ELISA in the acute phase.
+reference_category: 0 (secondary infection), the large majority in endemic-area adult
+  cohorts.
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` (1 = primary, 2 = secondary; `DENV_PRIMARY = (TYPE == 1)`) -- used
+    in `Ding_2024_ivermectin.R` (NONMEM `$INPUT` ''Infection type (primary or secondary
+    infection)'').'
+  from: bullet
+example_models: Ding_2024_ivermectin.R
+notes: 'Dengue-prefixed because primary versus secondary infection has a dengue-specific
+  immunological meaning: pre-existing heterotypic antibody from the first infection
+  can enhance or neutralise the second (antibody-dependent enhancement), and changes
+  the antibody and NS1 kinetics. Encode the raw source coding with care: many datasets
+  use 1 = primary, 2 = secondary, so `DENV_PRIMARY = 2 - TYPE` (or `TYPE == 1`), not
+  `TYPE - 1`.'
+gloss: canonical for primary dengue infection indicator
+section: Infectious disease

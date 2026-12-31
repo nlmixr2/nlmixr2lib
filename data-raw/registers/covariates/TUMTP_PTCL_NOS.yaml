@@ -1,0 +1,21 @@
+names:
+- TUMTP_PTCL_NOS
+type: binary
+scope: specific
+units: (binary)
+description: '1 = peripheral T-cell lymphoma, not otherwise specified (PTCL-NOS),
+  0 = other tumor types. Time-fixed per subject. PTCL-NOS is the diagnosis of exclusion
+  within the mature T-cell lymphomas: nodal PTCL that does not meet criteria for AITL,
+  ALCL or any other defined entity.'
+reference_category: 0. In `Inoue_2025_valemetostat_orr_bicr.R` the reference level
+  of the four-level subtype covariate is angioimmunoblastic T-cell lymphoma (AITL),
+  denoted by all three indicators being 0; AITL has no canonical of its own because
+  no shipped model carries it as a column.
+example_models: Inoue_2025_valemetostat_orr_bicr.R
+notes: Follows the `TUMTP_<type>` pattern. Part of the three-indicator decomposition
+  of the Inoue 2025 efficacy PTCL-subtype covariate alongside `TUMTP_ALCL` and `TUMTP_PTCL_OTHER`,
+  with AITL as the unmodelled reference level. Distinct from `TUMTP_PTCL`, which pools
+  all of these subtypes into one stratum contrasted against ATLL in the companion
+  safety models.
+gloss: canonical for peripheral T-cell lymphoma not-otherwise-specified indicator
+section: Oncology

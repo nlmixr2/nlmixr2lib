@@ -1,0 +1,29 @@
+names:
+- CONMED_MOXIFLOXACIN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is receiving moxifloxacin (a fluoroquinolone antibacterial)
+  as a regimen partner during the PK observation period, 0 = no concomitant moxifloxacin.
+  Time-fixed when the source analyses randomised regimen arms with a stable combination
+  for the whole treatment period; time-varying when the partner is started or stopped
+  mid-observation.
+reference_category: 0 (no concomitant moxifloxacin).
+source_aliases:
+- alias: MOX
+  note: '`MOX` -- Salinger 2019 supplemental Table S3 `$INPUT` column; same orientation
+    as the canonical.'
+  from: bullet
+example_models: Salinger_2019_pretomanid.R
+notes: Well-formed member of the auto-approved `CONMED_<INN>` family. Full INN spelling
+  is used rather than the source's 3-letter `MOX`, matching the `CONMED_LOPINAVIR`
+  / `CONMED_ATAZANAVIR` precedent for keeping the `CONMED_` namespace unambiguous.
+  In multidrug tuberculosis regimens this indicator is normally one factor of a *product*
+  of partner indicators rather than a standalone effect, because the regimens are
+  given as fixed combinations (PaMZ, BPaMZ) and the individual partner contributions
+  are not separately identifiable; encode the interaction as the literal product of
+  indicators the source's control stream forms, and name the coefficient with every
+  participating drug token (`e_moxifloxacin_pyrazinamide_cl`). Distinct from a fluoroquinolone-*class*
+  indicator, which is not registered.
+gloss: canonical for concomitant moxifloxacin coadministration indicator
+section: Concomitant / prior medication

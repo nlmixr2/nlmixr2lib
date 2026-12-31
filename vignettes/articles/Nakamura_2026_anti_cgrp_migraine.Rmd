@@ -1,0 +1,433 @@
+---
+title: "Anti-CGRP monoclonal antibodies in migraine prevention MBMA (Nakamura 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anti-CGRP monoclonal antibodies in migraine prevention MBMA (Nakamura 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nakamura_2026_migraine_mbma"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Nakamura_2026_migraine_mbma"))$description`
+* Article: <https://doi.org/10.1002/psp4.70379>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13794021/>
+
+Nakamura 2026 is a longitudinal model-based meta-analysis (MBMA) comparing the
+four anti-calcitonin gene-related peptide (CGRP) monoclonal antibodies approved
+for migraine prevention -- erenumab, fremanezumab, galcanezumab and
+eptinezumab -- through the change from baseline in monthly migraine days (MMD)
+over the first 6 months of 28 randomized placebo-controlled trials. No
+head-to-head trial of these antibodies exists, so the comparison is indirect.
+
+# What this model produces, and what it does not
+
+Nakamura 2026 Eq. 1 and the authors' control stream (Data S1) give the
+arm-level prediction
+
+```
+dMMD_ijk = EPB_ik + (Emax_j + delta_j * D_high) * (BASE / 9.3)^theta_base   (k > 0)
+Y_ijk    = dMMD_ijk + SE_ijk * (eps1 + eps2)
+```
+
+where `EPB_ik` is the placebo response of trial `i` at month `k`. The authors
+estimated `EPB` **nonparametrically** -- one free parameter for every trial and
+every assessment month, 110 parameters in all (Data S1 `THETA(6)` to
+`THETA(115)`) -- precisely so that no placebo time-course had to be imposed. Those
+110 estimates are not tabulated anywhere in the paper or its supplements.
+
+The packaged model therefore returns `migraine_dayscfb`, the
+**placebo-corrected** change from baseline: the drug term alone. It is zero on
+a placebo arm and at time 0, and constant from the first monthly assessment
+onwards, as in the paper. To reproduce an arm's absolute change from baseline,
+add that trial's own placebo response.
+
+# Population
+
+The analysis pooled 28 randomized controlled trials (73 arms, 17,782
+participants; Table 1 and Table S1) published to March 2026, identified by a
+PRISMA-guided search of PubMed, the Cochrane Library and ClinicalTrials.gov.
+Placebo contributed 28 arms and 7,408 participants; erenumab 10 trials (3,030
+patients), fremanezumab 5 (2,328), galcanezumab 7 (2,226) and eptinezumab 6
+(2,790). The populations were adults with episodic or chronic migraine, about
+85% female, median age about 42 years, with arm-mean baseline MMD from 6.6 to
+21 days/month. Paediatric trials, other headache types and sub-therapeutic
+dose-finding arms were excluded. Monthly migraine days were digitised from the
+trial publications; each observation is one arm's mean change at one monthly
+assessment, with its reported or derived standard error.
+
+The analysis dataset (Supplementary Dataset S1, CC BY-NC 4.0) is reproduced
+verbatim in `data/Nakamura_2026_datasetS1.csv` and is used below to check the
+model against the data it was fitted to.
+
+```{r data}
+ds <- read.csv(file.path("data", "Nakamura_2026_datasetS1.csv"))
+# Data S1: IGNORE=(FLG0.EQ.1) drops the time-0 rows.
+obs <- ds |>
+  filter(FLG0 == 0) |>
+  mutate(
+    TRT_ERENUMAB = as.integer(DRUG == 2),
+    TRT_FREMANEZUMAB = as.integer(DRUG == 3),
+    TRT_GALCANEZUMAB = as.integer(DRUG == 4),
+    TRT_EPTINEZUMAB = as.integer(DRUG == 5),
+    DOSE_HIGH = as.integer(GROUP == 2),
+    MIGRAINE_DAYS_BL = BASE,
+    SE_ARM = SE,
+    drug = factor(DRUG, 1:5, c("Placebo", "Erenumab", "Fremanezumab", "Galcanezumab", "Eptinezumab")),
+    st = paste(STUDY, MONTH)
+  )
+arms <- distinct(ds, ID, ARM, DRUG, GROUP, N, BASE)
+
+stopifnot(
+  nrow(obs) == 295L,
+  nrow(arms) == 73L, # "28 studies comprising 73 arms"
+  sum(arms$N) == 17782L, # "a total of 17,782 participants"
+  length(unique(obs$STUDY)) == 28L,
+  length(unique(obs$st)) == 110L # one placebo nuisance parameter per trial-month
+)
+
+arms |>
+  mutate(drug = factor(DRUG, 1:5, levels(obs$drug))) |>
+  group_by(drug) |>
+  summarise(
+    arms = n(), standard = sum(GROUP <= 1), high = sum(GROUP == 2),
+    patients = sum(N), median_baseline_MMD = median(BASE)
+  ) |>
+  rename(
+    Drug = drug, Arms = arms, `Standard-dose arms` = standard,
+    `High-dose arms` = high, Patients = patients,
+    `Median baseline MMD` = median_baseline_MMD
+  ) |>
+  knitr::kable(caption = "Dataset S1 by drug; arm counts, patient totals and median baseline MMD agree with Nakamura 2026 Table 1.")
+```
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| Structure `F = EPB + E_drug * BASED` | -- | Eq. 1, Eq. 7; Data S1 `$PRED` |
+| `emax_erenumab` | -1.63 day/month | Table 2 'E drug, Erenumab' |
+| `emax_fremanezumab` | -1.97 day/month | Table 2 'E drug, Fremanezumab' |
+| `emax_galcanezumab` | -2.05 day/month | Table 2 'E drug, Galcanezumab' |
+| `emax_eptinezumab` | -1.60 day/month | Table 2 'E drug, Eptinezumab' |
+| `e_dose_high_emax_erenumab` | -0.303 day/month | Table 2 'delta ERE' |
+| `e_dose_high_emax_eptinezumab` | -0.391 day/month | Table 2 'delta EPT' |
+| `e_dose_high_emax_fremanezumab`, `_galcanezumab` | 0 (fixed) | Data S1 `THETA(117)`, `THETA(118)` '0 FIXED'; Table S2 Models 12-13 |
+| `e_migraine_days_bl_emax` | 0.512 | Table 2 'theta base' |
+| Baseline reference 9.3 day/month | -- | Data S1 `BASED = (BASE/9.3)**THETA(5)` |
+| Step at first dose | -- | Data S1 `IF(TIME.GT.0) DEFF=E_DRUG` |
+| `addSd` | 0.788 (SD) | Table 2 'sigma'; Data S1 `EPS(1)` |
+| `addSd_timepoint` | 0.581 (SD) | Table 2 'sigma corr'; Data S1 `EPS(2)`-`EPS(8)` |
+| Residual scaled by `SE_ARM` | -- | Eq. 2; Data S1 `W = SE` |
+| Placebo `EPB` (110 parameters) | not tabulated | Data S1 `THETA(6)`-`THETA(115)` |
+
+# Setting up the model
+
+```{r model}
+mod <- readModelDb("Nakamura_2026_migraine_mbma")()
+mod_typ <- rxode2::zeroRe(mod)
+
+regimens <- tibble::tribble(
+  ~regimen,                       ~ind,                ~DOSE_HIGH, ~expected,
+  "Erenumab 70 mg qm",            "TRT_ERENUMAB",       0L, -1.63,
+  "Erenumab 140 mg qm",           "TRT_ERENUMAB",       1L, -1.63 - 0.303,
+  "Fremanezumab 225 mg qm",       "TRT_FREMANEZUMAB",   0L, -1.97,
+  "Fremanezumab 675 mg q3m",      "TRT_FREMANEZUMAB",   1L, -1.97,
+  "Galcanezumab 120 mg qm",       "TRT_GALCANEZUMAB",   0L, -2.05,
+  "Galcanezumab 240 mg qm",       "TRT_GALCANEZUMAB",   1L, -2.05,
+  "Eptinezumab 100 mg q3m",       "TRT_EPTINEZUMAB",    0L, -1.60,
+  "Eptinezumab 300 mg q3m",       "TRT_EPTINEZUMAB",    1L, -1.60 - 0.391,
+  "Placebo",                      NA_character_,        0L,  0
+)
+indicators <- c("TRT_ERENUMAB", "TRT_FREMANEZUMAB", "TRT_GALCANEZUMAB", "TRT_EPTINEZUMAB")
+
+# One row per regimen per month (0-6) at a chosen arm baseline MMD.
+build_grid <- function(baseline) {
+  out <- lapply(seq_len(nrow(regimens)), function(i) {
+    ev <- data.frame(id = i, time = 0:6, regimen = regimens$regimen[i])
+    for (nm in indicators) ev[[nm]] <- 0L
+    if (!is.na(regimens$ind[i])) ev[[regimens$ind[i]]] <- 1L
+    ev$DOSE_HIGH <- regimens$DOSE_HIGH[i]
+    ev$MIGRAINE_DAYS_BL <- baseline
+    ev$SE_ARM <- 0.25
+    ev
+  })
+  do.call(rbind, out)
+}
+```
+
+# Gate 1 -- each regimen reproduces Table 2 at the reference baseline
+
+At an arm baseline of 9.3 MMD the power term is exactly 1, so every regimen
+must return its tabulated effect (plus its high-dose increment) at every month
+after the first dose, and zero at time 0.
+
+```{r gate1}
+grid <- build_grid(9.3)
+typ <- rxode2::rxSolve(mod_typ, select(grid, -regimen), returnType = "data.frame")
+g1 <- typ |>
+  mutate(regimen = regimens$regimen[id]) |>
+  left_join(regimens, by = "regimen")
+
+stopifnot(
+  all(g1$migraine_dayscfb[g1$time == 0] == 0),
+  max(abs(g1$migraine_dayscfb[g1$time > 0] - g1$expected[g1$time > 0])) < 1e-10
+)
+
+g1 |>
+  filter(time == 1) |>
+  select(regimen, migraine_dayscfb, expected) |>
+  rename(Regimen = regimen, `Model (day/month)` = migraine_dayscfb,
+         `Table 2 (day/month)` = expected) |>
+  knitr::kable(digits = 3, caption = "Placebo-corrected change in MMD at baseline 9.3 MMD.")
+```
+
+# Gate 2 -- the published estimates are reproduced from Dataset S1
+
+The strongest check available is to refit the model to the authors' own
+dataset. The model is linear in the 110 placebo parameters, so for any value of
+the drug parameters each trial-month's placebo response has a closed-form
+inverse-variance-weighted estimate; profiling it out leaves a seven-parameter
+weighted least-squares problem, whose minimum is also the maximum-likelihood
+estimate that NONMEM's FOCE-I returns for this residual-only `$PRED` model. The
+packaged model supplies the drug term, so this gate tests the packaged equations
+as well as the transcription.
+
+```{r refit-functions}
+drug_term <- function(p, d) {
+  e <- c(0, p[1:4])[d$DRUG]
+  hi <- d$DOSE_HIGH * (d$TRT_ERENUMAB * p[6] + d$TRT_EPTINEZUMAB * p[7])
+  (e + hi) * (d$MIGRAINE_DAYS_BL / 9.3)^p[5]
+}
+
+weighted_resid <- function(effect, d) {
+  w <- 1 / d$SE^2
+  r <- d$MMD_Delta_Mean - effect
+  pbo <- tapply(r * w, d$st, sum) / tapply(w, d$st, sum)
+  (r - pbo[d$st]) / d$SE
+}
+
+wrss <- function(p, d) sum(weighted_resid(drug_term(p, d), d)^2)
+```
+
+```{r refit}
+table2 <- c(
+  emax_erenumab = -1.63, emax_fremanezumab = -1.97, emax_galcanezumab = -2.05,
+  emax_eptinezumab = -1.60, e_migraine_days_bl_emax = 0.512,
+  e_dose_high_emax_erenumab = -0.303, e_dose_high_emax_eptinezumab = -0.391
+)
+fit <- optim(c(-1, -1, -1, -1, 0.3, 0, 0), wrss, d = obs, method = "BFGS",
+             control = list(maxit = 5000, reltol = 1e-14))
+refit <- setNames(fit$par, names(table2))
+
+data.frame(Parameter = names(table2), `Table 2` = table2,
+           Refit = round(refit, 3), check.names = FALSE, row.names = NULL) |>
+  knitr::kable(caption = "Final estimates refitted from Dataset S1 against Nakamura 2026 Table 2.")
+
+# Every estimate agrees to within 1% of the printed value (most to the
+# printed precision), from a start far from the answer.
+stopifnot(max(abs(refit / table2 - 1)) < 0.01)
+```
+
+## The residual SDs: Table 2 reports standard deviations
+
+Table 2 lists `sigma` = 0.788 and `sigma corr` = 0.581 without saying whether
+they are variances (as NONMEM's `$SIGMA` stores them) or SDs. The data settle
+it. With the drug term taken from the **packaged model**, the
+maximum-likelihood residual variance at unit standard error is the weighted
+residual sum of squares per observation, and Nakamura 2026 Table S2 prints the
+objective function of the final (full) model, -351.969.
+
+```{r sigma-scale}
+# One solver id per observation; only the model's own columns are passed.
+pred_in <- obs |>
+  transmute(id = seq_len(n()), time = MONTH, TRT_ERENUMAB, TRT_FREMANEZUMAB,
+            TRT_GALCANEZUMAB, TRT_EPTINEZUMAB, DOSE_HIGH, MIGRAINE_DAYS_BL, SE_ARM)
+pred_obs <- rxode2::rxSolve(mod_typ, pred_in, returnType = "data.frame") |>
+  arrange(id)
+stopifnot(nrow(pred_obs) == nrow(obs))
+res <- weighted_resid(pred_obs$migraine_dayscfb, obs)
+s2_data <- mean(res^2)
+s2_sd <- 0.788^2 + 0.581^2 # Table 2 values read as SDs
+s2_var <- 0.788 + 0.581 # Table 2 values read as variances
+ofv <- function(s2) sum(log(obs$SE^2 * s2)) + sum(res^2) / s2
+
+data.frame(
+  Reading = c("Data (ML)", "Table 2 as SDs", "Table 2 as variances"),
+  `Residual variance at SE = 1` = c(s2_data, s2_sd, s2_var),
+  `NONMEM OFV` = c(ofv(s2_data), ofv(s2_sd), ofv(s2_var)),
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 3, caption = "Table S2 reports OFV -351.969 for the final model.")
+
+stopifnot(
+  abs(s2_data / s2_sd - 1) < 0.01,
+  abs(s2_data / s2_var - 1) > 0.25,
+  abs(ofv(s2_sd) - (-351.969)) < 0.1
+)
+```
+
+The SD reading matches the data to 0.1% and the printed objective function to
+0.02 units; the variance reading misses the OFV by about 17 units. The packaged
+`addSd` and `addSd_timepoint` are therefore standard deviations.
+
+# Replicate Figure S3B -- observed placebo-corrected change by drug
+
+Figure S3B plots each active arm's observed change minus the same trial's
+placebo change at the same month. The typical-value model prediction for the
+same arm is overlaid; the drug effect is flat over time, and its level differs
+between arms only through the arm's baseline MMD and regimen.
+
+```{r figS3b, fig.height = 6}
+pbo_obs <- obs |>
+  filter(DRUG == 1) |>
+  select(STUDY, MONTH, pbo = MMD_Delta_Mean)
+pc <- obs |>
+  mutate(pred = pred_obs$migraine_dayscfb) |>
+  filter(DRUG > 1) |>
+  inner_join(pbo_obs, by = c("STUDY", "MONTH")) |>
+  mutate(pc_obs = MMD_Delta_Mean - pbo, regimen = ifelse(DOSE_HIGH == 1, "High dose", "Standard dose"))
+
+ggplot(pc, aes(MONTH, pc_obs, colour = regimen)) +
+  geom_point(aes(size = 1 / SE^2), alpha = 0.5) +
+  geom_line(aes(y = pred, group = paste(ID, ARM)), linewidth = 0.4) +
+  facet_wrap(~drug) +
+  scale_size_area(max_size = 3, guide = "none") +
+  labs(x = "Month", y = "Placebo-corrected change in MMD (day/month)",
+       colour = NULL,
+       caption = "Points: Dataset S1, active minus same-trial placebo. Lines: packaged model per arm.") +
+  theme_bw()
+```
+
+```{r figS3b-gate}
+by_drug <- pc |>
+  group_by(drug) |>
+  summarise(
+    observed = weighted.mean(pc_obs, 1 / SE^2),
+    model = weighted.mean(pred, 1 / SE^2),
+    .groups = "drop"
+  )
+knitr::kable(by_drug, digits = 2,
+             caption = "Precision-weighted mean placebo-corrected change by drug (day/month).")
+
+# Deterministic (data plus typical-value model, no simulation). The raw
+# active-minus-placebo difference carries the placebo arm's own sampling
+# error, so agreement is at the level of the drug means, not exact; a
+# mis-transcribed drug effect of the size of the high-dose increments
+# (0.3-0.4 day/month) would break this bound.
+stopifnot(max(abs(by_drug$observed - by_drug$model)) < 0.15)
+```
+
+# Baseline MMD and the size of the drug effect
+
+Because the drug effect scales as `(MIGRAINE_DAYS_BL / 9.3)^0.512`, an
+eptinezumab population at its trials' median baseline of 16.1 MMD (Table 1) has
+an effect about 1.3-fold larger than at the reference baseline. This is why the
+paper's standard-dose eptinezumab estimate (-1.60 at 9.3 MMD) is smaller than
+the precision-weighted mean placebo-corrected difference observed on the
+eptinezumab arms in the table above.
+
+```{r baseline}
+med_base <- c(Erenumab = 8.45, Fremanezumab = 11.4, Galcanezumab = 9.07, Eptinezumab = 16.1)
+at_median <- do.call(rbind, lapply(names(med_base), function(dn) {
+  grid_dn <- build_grid(med_base[[dn]]) |> filter(time == 1)
+  rxode2::rxSolve(mod_typ, select(grid_dn, -regimen), returnType = "data.frame") |>
+    mutate(regimen = regimens$regimen[id]) |>
+    filter(startsWith(regimen, dn)) |>
+    mutate(baseline = med_base[[dn]])
+}))
+at_median |>
+  select(regimen, baseline, migraine_dayscfb) |>
+  rename(Regimen = regimen, `Median baseline MMD (Table 1)` = baseline,
+         `Placebo-corrected change (day/month)` = migraine_dayscfb) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  abs(at_median$migraine_dayscfb[at_median$regimen == "Eptinezumab 100 mg q3m"] -
+        -1.60 * (16.1 / 9.3)^0.512) < 1e-10
+)
+```
+
+# Arm-level stochastic simulation
+
+A stochastic `rxSolve()` draws the arm-level residual, scaled by the supplied
+`SE_ARM`. Here 200 replicate arms of standard-dose galcanezumab at a baseline of
+9.3 MMD and an SE of 0.25 day/month (a typical Dataset S1 value) scatter around
+the typical effect with SD `0.25 * sqrt(0.788^2 + 0.581^2)` = 0.245.
+
+```{r stochastic}
+rxode2::rxSetSeed(20261224)
+rep_arms <- data.frame(id = 1:200, time = 3, TRT_ERENUMAB = 0L, TRT_FREMANEZUMAB = 0L,
+                       TRT_GALCANEZUMAB = 1L, TRT_EPTINEZUMAB = 0L, DOSE_HIGH = 0L,
+                       MIGRAINE_DAYS_BL = 9.3, SE_ARM = 0.25)
+sim <- rxode2::rxSolve(mod, rep_arms, returnType = "data.frame")
+c(mean = mean(sim$sim), sd = sd(sim$sim))
+
+stopifnot(
+  abs(median(sim$sim) - -2.05) < 0.1,
+  abs(sd(sim$sim) / (0.25 * sqrt(0.788^2 + 0.581^2)) - 1) < 0.25
+)
+```
+
+# Why there is no PKNCA section
+
+PKNCA validation does not apply. The model has no drug concentration, no dose
+events and no ODE states: it is an algebraic arm-level regression of an
+efficacy endpoint on treatment, regimen and baseline. The Dataset S1 refit, the
+objective-function check and the closed-form gates above are the validation.
+
+# Assumptions and deviations
+
+## Errata and source notes
+
+* **Residual scale.** Table 2 does not say whether `sigma` and `sigma corr`
+  are SDs or variances. Gate 2 shows they are SDs: the refitted residual
+  variance (0.958) matches 0.788^2 + 0.581^2 = 0.959, and the objective
+  function at the Table 2 values is -351.95 against the printed -351.969
+  (-335.19 if they were variances).
+* **The two residual components are not separately identifiable.** Data S1
+  adds `EPS(1)` and a second epsilon indexed by assessment time
+  (`ERRC = EPS(FLG_ERRC)`, seven epsilons sharing one variance through
+  `$SIGMA BLOCK(1) SAME`). Epsilons are drawn independently per record, so the
+  two components simply add in variance; only their sum is informed by the
+  data, which is consistent with Table 2 giving both the same RSE (16.9%). The
+  model keeps both parameters as printed and combines them as
+  `SE_ARM * sqrt(addSd^2 + addSd_timepoint^2)`. The printed control stream
+  refers to `FLG_ERRC`, which is not defined in it; the dataset column `FLG`
+  (the assessment index) is taken to be that variable. The combination is the
+  same whichever index is used.
+* **Baseline reference value.** Eq. 7 normalises baseline MMD by "the median
+  value". The control stream hard-codes 9.3, which differs from the Table 1
+  placebo median (9.45). The model uses 9.3, the value the estimates were
+  fitted with; Gate 2 reproduces Table 2 with it.
+* **Placebo response.** The 110 per-trial, per-month placebo parameters are not
+  tabulated, so the model returns the placebo-corrected change only (see the
+  top of this article). The refit in Gate 2 re-estimates them as a by-product,
+  but those values are used only to check the drug parameters and are not
+  packaged.
+* **No random effects.** Data S1 declares five `$OMEGA` terms, all `0 FIXED`,
+  and the Results state that the final model needed no random effects. The
+  model has no etas.
+* **High-dose terms for fremanezumab and galcanezumab** are carried as
+  parameters fixed to 0 (Data S1 `THETA(117)`, `THETA(118)`), so
+  `DOSE_HIGH = 1` is inert on those arms.
+* **Time.** Assessments were monthly (every 4 weeks) to month 6; the effect is
+  a step at the first dose. Predictions beyond 6 months extrapolate the
+  constant effect and are outside the analysed window.
+* **Bootstrap.** The Table 2 bootstrap median for `sigma` (0.655) is below the
+  final estimate (0.788); the packaged value is the final estimate.
+* **Covariates screened and not retained** (age, BMI, route) are documented in
+  `covariatesDataExcluded`; their Table S2 results are quoted there.
+* Several Table S2 forward-step objective-function decreases larger than the
+  retained ones (age and BMI power and exponential forms) were rejected as
+  biologically implausible by the authors; the model follows the authors'
+  final selection.

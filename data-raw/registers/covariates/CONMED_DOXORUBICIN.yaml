@@ -1,0 +1,25 @@
+names:
+- CONMED_DOXORUBICIN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject is receiving (or has received during the relevant observation
+  window) doxorubicin as the anthracycline component of an adjuvant or neoadjuvant
+  chemotherapy regimen; 0 = subject is receiving a different anthracycline (or no
+  anthracycline at all). Used in cardiac-biomarker PD models to differentiate doxorubicin-driven
+  myocardial damage from epirubicin-driven damage (doxorubicin has approximately twice
+  the per-mg cardiotoxic effect of epirubicin at clinically equivalent oncologic exposures).
+reference_category: 0 (subject is not on doxorubicin). When `CONMED_DOXORUBICIN` and
+  `CONMED_EPIRUBICIN` are used together as a pair of complementary indicators (as
+  in de Vries Schultink 2018), both being 0 means no anthracycline.
+example_models: deVriesSchultink_2018_anthracycline_troponinT.R
+notes: Specific scope until a second cardiotoxicity or anthracycline-effect model
+  legitimately reuses this indicator. Distinct from `CONMED_PLDH` (PEGylated liposomal
+  doxorubicin) and from `CONMED_AVD` (the doxorubicin component of the AVD backbone
+  in Hodgkin lymphoma); use those canonicals for product-formulation or regimen-backbone
+  semantics. When the source dataset's anthracycline column is categorical (`ANTH_TYPE`),
+  derive the canonical indicators as `CONMED_DOXORUBICIN = (ANTH_TYPE == 'doxorubicin')`,
+  `CONMED_EPIRUBICIN = (ANTH_TYPE == 'epirubicin')`.
+gloss: canonical for concomitant doxorubicin (anthracycline) chemotherapy backbone
+  indicator
+section: Concomitant / prior medication

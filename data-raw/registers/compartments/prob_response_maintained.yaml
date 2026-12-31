@@ -1,0 +1,20 @@
+names:
+- prob_response_maintained
+role: Probability (0..1) that a patient who is a responder at entry to, or during,
+  a de-escalated maintenance dosing period keeps the same response category (partial
+  to partial, complete to complete) or improves it (partial to complete) up to the
+  end of that period, rather than progressing, in a static landmark exposure-response
+  logistic model. The period is stated per model (for epcoritamab, the Q2W cycles
+  4-9 or the Q4W cycles 10+).
+example_models:
+- Sinnollareddy_2026_epcoritamab_maintained_q2w.R
+- Sinnollareddy_2026_epcoritamab_maintained_q2w_nhl1.R
+- Sinnollareddy_2026_epcoritamab_maintained_q4w.R
+- Sinnollareddy_2026_epcoritamab_maintained_q4w_nhl1.R
+notes: A probability output in `[0, 1]`; regex-validated, so this entry is documentation
+  rather than a gate. Conditional on being a responder in the period, so it is not
+  an unconditional response rate and must not be compared with `prob_orr_central`
+  or `prob_cr_central`; it answers whether less frequent dosing preserves an existing
+  response.
+gloss: canonical maintained-or-improved-response probability output
+section: MBMA placebo / drug arm output compartments

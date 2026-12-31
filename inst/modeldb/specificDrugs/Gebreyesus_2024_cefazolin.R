@@ -158,7 +158,7 @@ Gebreyesus_2024_cefazolin <- function() {
 
     # CPB circuit: flow fixed to an adult cardiac output, volume taken from
     # the per-subject priming volume, both scaled by one estimated factor.
-    qbfr <- fixed(336); label("CPB circuit flow for a 70 kg adult, set to adult cardiac output (L/h)") # Table 3 'Fixed to adult cardiac output of 336 L/h'; S3 THETA(7) (336) FIX
+    q_blood_circuit <- fixed(336); label("CPB circuit flow for a 70 kg adult, set to adult cardiac output (L/h)") # Table 3 'Fixed to adult cardiac output of 336 L/h'; S3 THETA(7) (336) FIX
     fcircuit <- 0.679; label("Scaling factor on the CPB circuit volume and flow (unitless)") # Table 3 'Scaling factor for the CPB compartment' 0.679 (RSE 15%); S3 THETA(8)
 
     # Allometric exponents fixed a priori (Supplementary Material S1).
@@ -184,7 +184,7 @@ Gebreyesus_2024_cefazolin <- function() {
     vp <- exp(lvp + etalvp) * (WT / 10)^e_wt_vc_vp
 
     # S3: Q2 = THETA(7) * (WTKG/70)**0.75 * THETA(8); V3 = VCPB0 * THETA(8)
-    qcircuit <- qbfr * (WT / 70)^e_wt_cl_q * fcircuit
+    qcircuit <- q_blood_circuit * (WT / 70)^e_wt_cl_q * fcircuit
     vcircuit <- CIRCUIT_PRIME_VOL * fcircuit
 
     kel <- cl / vc

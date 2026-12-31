@@ -1,0 +1,23 @@
+names:
+- TUMOR_TO_BLOOD_RATIO
+type: continuous
+scope: general
+units: (unitless)
+description: Per-subject ratio of the total drug concentration in whole tumour tissue
+  to the concurrent total drug concentration in blood, measured once per animal (in
+  the founding example at steady state, 3 h after dosing, approximately the blood
+  Cmax). Tumour concentrations in ug/g are converted to ug/mL with an assumed tissue
+  density of 1 g/mL, so the ratio is unitless. 0 for untreated (vehicle) animals.
+example_models: Djabarouti_2026_pazopanib_ib114_mouse.R
+notes: 'Reference: 0 (vehicle controls) -- enters log-linearly on the Gompertz growth-decay
+  rate in the founding example, `log(beta) = log(beta_pop) + 1.06 * TUMOR_TO_BLOOD_RATIO
+  + eta` (Djabarouti 2026 Table S5). A measured exposure descriptor, not a model-predicted
+  partition coefficient: use it when the source enters the observed ratio as a covariate.
+  Distinct from `KPUU_BRAIN` (an UNBOUND brain-to-unbound-plasma partition coefficient)
+  and from the PBPK `lkp_<tissue>` / `kpu<n>` parameters, which are structural constants
+  of a distribution model. Record in the model''s `covariateData` notes whether the
+  denominator is blood or plasma and when both samples were taken, because a ratio
+  at Cmax and a ratio at steady-state average are not interchangeable.'
+gloss: canonical for the measured tumour-to-blood total drug concentration ratio supplied
+  as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

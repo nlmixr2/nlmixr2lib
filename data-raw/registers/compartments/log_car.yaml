@@ -1,0 +1,13 @@
+names:
+- log_car
+role: Log-transformed CAR-T cell count per microlitre of blood, the observed output
+  of a CAR-T cellular-kinetics model. The linear state is the total CAR-T cell pool;
+  this is the log of its per-uL concentration, with an epsilon floor so the transform
+  stays finite before expansion and after contraction.
+example_models: Minucci_2024_CART_qsp.R
+notes: 'Named for the `log_cfu` family shape (`log_<entity>`) rather than for the
+  transform base, since CAR-T papers report both ln and log10 and the base is documented
+  per model. A single-example canonical: if a second CAR-T model registers a different
+  convention, reconcile then rather than assuming this one generalises.'
+gloss: canonical log CAR-T cell-count PD output
+section: Standard clinical PD-output biomarkers

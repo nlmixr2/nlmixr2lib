@@ -17,7 +17,7 @@ Mohamed_2016_colistin_meropenem <- function() {
   ddmore_id <- "DDMODEL00000173"
   replicate_of <- NULL
 
-  depends <- c("TYPE", "ID2", "DILmer", "DILcol")
+  depends <- c("TIMEKILL_REGIMEN", "TIMEKILL_EXPERIMENT", "DILUTION_RATE_MEROPENEM", "DILUTION_RATE_COLISTIN")
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
@@ -64,7 +64,7 @@ Mohamed_2016_colistin_meropenem <- function() {
       notes = "Hard switch on >25 strain-specific structural parameters. Source: Executable_ColistinMeropenem_Interaction.mod $INPUT.",
       source_name = "BACT"
     ),
-    TYPE = list(
+    TIMEKILL_REGIMEN = list(
       description = "Experiment-condition indicator: 1 = meropenem alone, 2 = colistin alone, 3 = combination, 4/5 = control (no drug)",
       units = "(categorical)",
       type = "categorical",
@@ -88,7 +88,7 @@ Mohamed_2016_colistin_meropenem <- function() {
       notes = "Sets the meropenem compartment initial value (A_0(3) in NONMEM). Source: .mod $INPUT line 32 and $PK A_0(3) initialization.",
       source_name = "CONMED_MER_CC"
     ),
-    DILcol = list(
+    DILUTION_RATE_COLISTIN = list(
       description = "Per-row bath dilution rate applied to the colistin compartment",
       units = "1/h",
       type = "continuous",
@@ -96,7 +96,7 @@ Mohamed_2016_colistin_meropenem <- function() {
       notes = "Read directly from the dataset on each integration interval; appears additively with KE2 in d/dt(col). Non-zero only for dynamic (ID2 > 18) experiments.",
       source_name = "DILcol"
     ),
-    DILmer = list(
+    DILUTION_RATE_MEROPENEM = list(
       description = "Per-row bath dilution rate applied to the meropenem compartment",
       units = "1/h",
       type = "continuous",
@@ -112,7 +112,7 @@ Mohamed_2016_colistin_meropenem <- function() {
     # column. They are intentionally omitted from covariateData per the
     # checkModelConventions() rule that covariateData entries must be
     # referenced in model().
-    ID2 = list(
+    TIMEKILL_EXPERIMENT = list(
       description = "Within-subject experiment index used to flag dynamic-system experiments (ID2 > 18)",
       units = "(categorical)",
       type = "categorical",
@@ -145,9 +145,9 @@ Mohamed_2016_colistin_meropenem <- function() {
     # nlmixr2lib usage.
 
     # Bacterial growth rates (1/h)
-    kga      <- c(0, 1.08, 10);     label("ATCC growth rate KGA (1/h)")          # TH1, .mod L485
+    kgrow_atcc      <- c(0, 1.08, 10);     label("ATCC growth rate KGA (1/h)")          # TH1, .mod L485
     kgp      <- c(0, 0.814, 10);    label("ARU552 growth rate KGP (1/h)")        # TH2, .mod L486
-    kk       <- fixed(0.179);       label("Natural bacterial death rate (1/h)")  # TH3 FIX, .mod L487
+    kdeath       <- fixed(0.179);       label("Natural bacterial death rate (1/h)")  # TH3 FIX, .mod L487
 
     # Colistin drug-effect parameters
     emax_col_atcc  <- fixed(282);   label("Emax colistin ATCC (1/h)")            # TH4 FIX, .mod L488
@@ -227,29 +227,29 @@ Mohamed_2016_colistin_meropenem <- function() {
 
     # Indicator flags from TYPE
     MERO  <- 0
-    if (TYPE == 1) MERO <- 1
-    if (TYPE == 3) MERO <- 1
+    if (TIMEKILL_REGIMEN == 1) MERO <- 1
+    if (TIMEKILL_REGIMEN == 3) MERO <- 1
     COL   <- 0
-    if (TYPE == 2) COL <- 1
-    if (TYPE == 3) COL <- 1
+    if (TIMEKILL_REGIMEN == 2) COL <- 1
+    if (TIMEKILL_REGIMEN == 3) COL <- 1
     CONTR <- 0
-    if (TYPE == 4) CONTR <- 1
-    if (TYPE == 5) CONTR <- 1
+    if (TIMEKILL_REGIMEN == 4) CONTR <- 1
+    if (TIMEKILL_REGIMEN == 5) CONTR <- 1
 
     # Strain-conditional growth rates and Bmax-driven feedback rate
     KGDxS <- 1
-    if (ID2 > 18) KGDxS <- 1 + kg_dyn_increase   # .mod L127
+    if (TIMEKILL_EXPERIMENT > 18) KGDxS <- 1 + kg_dyn_increase   # .mod L127
     BMAX <- 10^bmax_log10                          # .mod L97
 
     KGA  <- 0
-    if (BACT == 2) KGA <- KGDxS * kga              # .mod L62, L169 (ETA dropped)
+    if (BACT == 2) KGA <- KGDxS * kgrow_atcc              # .mod L62, L169 (ETA dropped)
     KGP  <- 0
     if (BACT == 1) KGP <- KGDxS * kgp              # .mod L65, L170
 
     # Mutant-subpopulation growth rates (KGAM / KGPM)
     KGAFM <- kg_decrease_atcc
     KGPFM <- kg_decrease_aru
-    KGAM <- KGDxS * kga * (1 - KGAFM)              # .mod L141
+    KGAM <- KGDxS * kgrow_atcc * (1 - KGAFM)              # .mod L141
     KGPM <- KGDxS * kgp * (1 - KGPFM)              # .mod L142
 
     # Mutant fraction (MUTA = MUTP per .mod L148)
@@ -522,7 +522,7 @@ Mohamed_2016_colistin_meropenem <- function() {
     DRUGB <- 0
     DRUGAM <- 0
     DRUGBM <- 0
-    if (TYPE == 3) {
+    if (TIMEKILL_REGIMEN == 3) {
       if (BACT == 2) {
         denom_a <- COLA1 + MEROA1 + 1e-30
         DRUGA <- COLA1 * (1 + MEROA1 / denom_a)^inter_atcc +
@@ -543,9 +543,9 @@ Mohamed_2016_colistin_meropenem <- function() {
 
     # Conversion rate from S -> R driven by total bacterial mass (.mod L362-373)
     FEEDA <- 0
-    if (BACT == 2) FEEDA <- (KGA - kk) / BMAX
+    if (BACT == 2) FEEDA <- (KGA - kdeath) / BMAX
     FEEDP <- 0
-    if (BACT == 1) FEEDP <- (KGP - kk) / BMAX
+    if (BACT == 1) FEEDP <- (KGP - kdeath) / BMAX
     SRA <- 0
     if (BACT == 2) SRA <- FEEDA * AT
     SRP <- 0
@@ -568,32 +568,32 @@ Mohamed_2016_colistin_meropenem <- function() {
     # Susceptible bacteria S (.mod L383-391)
     dSdt <- 0
     if (COL == 1) {
-      if (BACT == 2) dSdt <- KGA * S - (kk + COLA1) * S - SRA * S
-      if (BACT == 1) dSdt <- KGP * S - (kk + COLP1) * S - SRP * S
+      if (BACT == 2) dSdt <- KGA * S - (kdeath + COLA1) * S - SRA * S
+      if (BACT == 1) dSdt <- KGP * S - (kdeath + COLP1) * S - SRP * S
     }
     if (MERO == 1) {
-      if (BACT == 2) dSdt <- KGA * S - (kk + MEROA1) * S - SRA * S
-      if (BACT == 1) dSdt <- KGP * S - (kk + MEROP1) * S - SRP * S
+      if (BACT == 2) dSdt <- KGA * S - (kdeath + MEROA1) * S - SRA * S
+      if (BACT == 1) dSdt <- KGP * S - (kdeath + MEROP1) * S - SRP * S
     }
-    if (TYPE == 3) {
-      if (BACT == 2) dSdt <- KGA * S - (kk + DRUGA) * S - SRA * S
-      if (BACT == 1) dSdt <- KGP * S - (kk + DRUGB) * S - SRP * S
+    if (TIMEKILL_REGIMEN == 3) {
+      if (BACT == 2) dSdt <- KGA * S - (kdeath + DRUGA) * S - SRA * S
+      if (BACT == 1) dSdt <- KGP * S - (kdeath + DRUGB) * S - SRP * S
     }
     if (CONTR == 1) {
-      if (BACT == 2) dSdt <- KGA * S - kk * S - SRA * S
-      if (BACT == 1) dSdt <- KGP * S - kk * S - SRP * S
+      if (BACT == 2) dSdt <- KGA * S - kdeath * S - SRA * S
+      if (BACT == 1) dSdt <- KGP * S - kdeath * S - SRP * S
     }
     d/dt(S) <- dSdt
 
     # Resting bacteria R (.mod L393-395)
     dRdt <- 0
-    if (BACT == 2) dRdt <- -kk * R + SRA * S
-    if (BACT == 1) dRdt <- -kk * R + SRP * S
+    if (BACT == 2) dRdt <- -kdeath * R + SRA * S
+    if (BACT == 1) dRdt <- -kdeath * R + SRP * S
     d/dt(R) <- dRdt
 
     # Meropenem concentration (.mod L397-398)
     dmerodt <- 0
-    if (MERO == 1) dmerodt <- -(KE1 + DILmer) * mero
+    if (MERO == 1) dmerodt <- -(KE1 + DILUTION_RATE_MEROPENEM) * mero
     d/dt(mero) <- dmerodt
 
     # Meropenem adaptive-resistance compartments — both unused per .mod L401-408
@@ -602,7 +602,7 @@ Mohamed_2016_colistin_meropenem <- function() {
 
     # Colistin concentration (.mod L410-411)
     dcoldt <- 0
-    if (COL == 1) dcoldt <- -(KE2 + DILcol) * col
+    if (COL == 1) dcoldt <- -(KE2 + DILUTION_RATE_COLISTIN) * col
     d/dt(col) <- dcoldt
 
     # Colistin adaptive-resistance ON / OFF (.mod L413-421)
@@ -622,27 +622,27 @@ Mohamed_2016_colistin_meropenem <- function() {
     # Mutant susceptible S_mut (.mod L424-432)
     dSmutdt <- 0
     if (COL == 1) {
-      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kk + COLA1) * S_mut - SRA * S_mut
-      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kk + COLP1) * S_mut - SRP * S_mut
+      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kdeath + COLA1) * S_mut - SRA * S_mut
+      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kdeath + COLP1) * S_mut - SRP * S_mut
     }
     if (MERO == 1) {
-      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kk + MEROA1M) * S_mut - SRA * S_mut
-      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kk + MEROP1M) * S_mut - SRP * S_mut
+      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kdeath + MEROA1M) * S_mut - SRA * S_mut
+      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kdeath + MEROP1M) * S_mut - SRP * S_mut
     }
-    if (TYPE == 3) {
-      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kk + DRUGAM) * S_mut - SRA * S_mut
-      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kk + DRUGBM) * S_mut - SRP * S_mut
+    if (TIMEKILL_REGIMEN == 3) {
+      if (BACT == 2) dSmutdt <- KGAM * S_mut - (kdeath + DRUGAM) * S_mut - SRA * S_mut
+      if (BACT == 1) dSmutdt <- KGPM * S_mut - (kdeath + DRUGBM) * S_mut - SRP * S_mut
     }
     if (CONTR == 1) {
-      if (BACT == 2) dSmutdt <- KGAM * S_mut - kk * S_mut - SRA * S_mut
-      if (BACT == 1) dSmutdt <- KGPM * S_mut - kk * S_mut - SRP * S_mut
+      if (BACT == 2) dSmutdt <- KGAM * S_mut - kdeath * S_mut - SRA * S_mut
+      if (BACT == 1) dSmutdt <- KGPM * S_mut - kdeath * S_mut - SRP * S_mut
     }
     d/dt(S_mut) <- dSmutdt
 
     # Mutant resting R_mut (.mod L434-437)
     dRmutdt <- 0
-    if (BACT == 2) dRmutdt <- -kk * R_mut + SRA * S_mut
-    if (BACT == 1) dRmutdt <- -kk * R_mut + SRP * S_mut
+    if (BACT == 2) dRmutdt <- -kdeath * R_mut + SRA * S_mut
+    if (BACT == 1) dRmutdt <- -kdeath * R_mut + SRP * S_mut
     d/dt(R_mut) <- dRmutdt
 
     # =====================================================================

@@ -1,0 +1,40 @@
+names:
+- APHERESIS_PLASMA_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: Within-subject time-varying indicator for whether a **therapeutic plasma
+  exchange** (TPE / PE / PLEX / plasmapheresis) session is currently running. 1 while
+  plasma is being exchanged; 0 before and after the session, and throughout for subjects
+  who do not undergo plasma exchange. Therapeutic plasma exchange removes whole patient
+  plasma (including circulating monoclonal antibodies and other large plasma proteins
+  that are not cleared by hemodialysis) and replaces it with fresh frozen plasma or
+  albumin, dramatically increasing systemic clearance during the session.
+reference_category: 0 (no plasma exchange session running). Models that switch or
+  add a `cl_plasma_exchange` arm gate it by `APHERESIS_PLASMA_ACTIVE = 1` so that
+  between-session clearance reduces to intrinsic body clearance.
+source_aliases:
+- alias: PE
+  note: '`PE` -- FDA BLA 125166/S-172 Clinical Pharmacology Review and Alexion aHUS
+    Population PK Report (2011) notation for plasma exchange intervention.'
+  from: bullet
+- alias: PLEX
+  note: '`PLEX`, `TPE`, `PPH` -- variant abbreviations used in the therapeutic plasma
+    exchange / plasmapheresis PK literature.'
+  from: bullet
+example_models:
+- FDA_2011_eculizumab.R
+- FDA_2011_eculizumab_prospective.R
+notes: 'Mirrors the `APHERESIS_<MODALITY>_ACTIVE` pattern established by `APHERESIS_LIPO_ACTIVE`:
+  therapeutic plasma exchange is delivered in discrete sessions (typically 1-3 hours),
+  so the time-varying per-session `ACTIVE` gate is the load-bearing form and session
+  duration is represented by how long the indicator stays at 1 in the event table.
+  Distinct from `APHERESIS_LIPO_ACTIVE` (which removes apoB-containing lipoproteins
+  selectively, usually modelled on the LDL-C PD pool) and from `RRT_*_ACTIVE` / `HEMOADSORB_ACTIVE`
+  (renal replacement and sorbent hemoadsorption modalities). As with `RRT_HEMODIAL_ACTIVE`,
+  assign the gated total clearance directly to `cl` in `model()` rather than to a
+  separate `cl_total` variable so `tests/testthat/test-modeldb-active-gate.R` verifies
+  the gate stays live under rxode2. Ratified by the maintainers 2026-12-25.'
+gloss: canonical for therapeutic plasma exchange / plasmapheresis-active indicator
+  (time-varying per-session gate)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

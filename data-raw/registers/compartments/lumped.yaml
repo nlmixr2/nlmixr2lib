@@ -1,0 +1,33 @@
+names:
+- lumped
+role: Aggregate state produced by *proper lumping* of a linear ODE system (Dokoumetzidis
+  and Aarons; lumped rate matrix `K_hat = M K M+`, where `M` is a 0/1 lumping matrix
+  with one row per lumped state and `M+` its Moore-Penrose pseudo-inverse). Each lumped
+  state pools several states of the original system (typically the perfused tissues
+  of a whole-body PBPK model) into one, and its value is `M y`, the **sum** of the
+  pooled original states. Numbered members `lumped1`, `lumped2`, ... are accepted
+  via `compartmentRegex`; the bare `lumped` is for a model with a single lumped state.
+  States of the original system that the lumping leaves unpooled keep their own canonical
+  names (`venous`, `arterial`, ...), so only genuine aggregates take this name.
+source_aliases:
+- alias: L1
+  note: '`L1`, `L2`, `L3` -- lumped states in `Pan_2019_fentanyl_lumped_a.R` / `Pan_2019_fentanyl_lumped_b.R`
+    (Pan and Duffull 2019, Figure 4 and Supplementary Material 1 Sections 2-3).'
+  from: bullet
+example_models:
+- Pan_2019_fentanyl_lumped_a.R
+- Pan_2019_fentanyl_lumped_b.R
+- Gulati_2014_brownSnakeVenom.R
+notes: 'The mechanistic role is fixed but the membership is model-specific, as for
+  `sstr`: record the original states pooled into each `lumped<n>` in the model file''s
+  `description`, since that membership is not recoverable from the name. Number the
+  members to follow the source figure''s own labels where it has them. Distinct from
+  `other` / `res_tis`, which are rest-of-body remainder tissues of an unlumped PBPK
+  model rather than the output of a lumping transform. For a NONLINEAR system the
+  lumping formula gives the lumped initial condition but no lumped parameters, so
+  the authors may write the lumped state''s ODE by hand: in `Gulati_2014_brownSnakeVenom.R`
+  the state is assumed dominated by prothrombin, and its fitted ODE uses the prothrombin
+  production and loss rates and the prothrombin initial concentration (1394.4 nmol/L,
+  Eq 5) rather than the `M y` sum of the pooled states (7900 nmol/L, Table 1).'
+gloss: canonical aggregate state of a proper-lumped linear system
+section: Paper-specific PD-endpoint output states

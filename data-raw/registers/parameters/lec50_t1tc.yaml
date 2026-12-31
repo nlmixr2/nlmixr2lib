@@ -1,0 +1,15 @@
+names:
+- lec50_t1tc
+- hill_t1tc
+type: paper-named-param
+role: Log half-maximal inhibitory effect-site concentration (`lec50_t1tc`, back-transformed
+  concentration units) and bare Hill exponent (`hill_t1tc`, unitless) governing suppression
+  of the train-of-four first-twitch ratio `t1tc` by a neuromuscular blocking agent
+  (`t1tc = 1 / (1 + (effect / ec50_t1tc)^hill_t1tc)`). Individual Hill exponents carry
+  log-normal IIV (`hill_t1tc_i <- hill_t1tc * exp(etahill_t1tc)`).
+example_models: Chae_2024_rocuronium.R
+notes: Ratified by the maintainers 2026-12-19. Output-suffixed forms of registered
+  `lec50` and `hill` for multi-output PKPD models in which T1/Tc and muscle MEP amplitudes
+  are co-modelled.
+gloss: canonical T1/Tc inhibitory sigmoid Emax potency and Hill exponent
+section: Paper-named mechanistic parameters

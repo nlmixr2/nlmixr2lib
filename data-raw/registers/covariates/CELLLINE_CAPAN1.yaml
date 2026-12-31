@@ -1,0 +1,33 @@
+names:
+- CELLLINE_CAPAN1
+type: binary
+scope: general
+units: (binary)
+description: 'Binary tumor cell-line indicator: 1 = the subject carries a tumor grown
+  from the Capan-1 human pancreatic adenocarcinoma cell line, 0 = a tumor from another
+  cell line in the same analysis. Used when a preclinical model fit jointly across
+  several xenografts switches cell-line-specific system parameters (receptor density,
+  internalization rate, growth rate) by the implanted cell line.'
+reference_category: 0 (another cell line; NCI-N87 in Vasalou 2024).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` (Vasalou 2024 NONMEM data column; `TYPE = 2` is Capan-1) -- decompose
+    into `CELLLINE_CAPAN1 = as.integer(TYPE == 2)`.'
+  from: bullet
+example_models: Vasalou_2024_trastuzumabDeruxtecan_mouse_qsp.R
+notes: Founding member of the `CELLLINE_<NAME>` family. A cell line is a different
+  covariate from the tumor histology captured by `TUMTP_<GROUP>` (two breast lines
+  such as JIMT-1 and MDA-MB-468 share a histology but differ in receptor density)
+  and from the host strain captured by `STRAIN_<GROUP>`. New lines take `CELLLINE_<NAME>`,
+  with the line's published name uppercased and its punctuation and spaces dropped
+  (`CELLLINE_MDAMB468` for MDA-MB-468, `CELLLINE_NCIN87` for NCI-N87). The indicators
+  of one model are mutually exclusive; all zero is the model's reference line, which
+  each consuming model names in its `covariateData` notes. Cell-line values are per-tumor
+  (or, in vitro, per well) and time-fixed. A single-line in-vitro model needs no indicator,
+  because the cell line is the whole system and is chosen by parameter values; use
+  an indicator in vitro only when one jointly fitted model carries several lines or
+  clones as a categorical covariate (as `STRAIN_<GROUP>` does for bacterial isolates).
+  Clones derived from one parent line take the parent's name with the clone label
+  appended (`CELLLINE_LIM1215R20`).
+gloss: canonical for Capan-1 tumor cell-line indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

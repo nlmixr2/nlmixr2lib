@@ -1,0 +1,23 @@
+names:
+- cl_circ_famp
+type: paper-named-param
+role: 'Dimensionless fractional amplitude of a single-harmonic 24-hour rhythm that
+  multiplies a clearance: `cl(t) = cl * (1 + cl_circ_famp * cos(2 * pi / 24 * (tod
+  - tacro)))`, with `tod` the wall-clock hour of day and the acrophase `ltacro` /
+  `tacro` the hour of maximal clearance. Clearance swings between `cl * (1 - cl_circ_famp)`
+  and `cl * (1 + cl_circ_famp)`.'
+source_aliases:
+- alias: AMP
+  note: '`AMP` -- Turk 2023 Equation 1, `f(t) = AMP * sin(2 * pi / 24 * (t + TDEL))
+    + 1`, and ESM Table 7 (0.21). The sine-with-shift form is the same function with
+    `tacro = 6 - TDEL` (mod 24).'
+  from: bullet
+example_models: Turk_2023_metformin.R
+notes: The single-harmonic, symmetric member, on clearance, of the `<param>_circ_famp`
+  family of [[cl_circ_famp_day]], [[kin_circ_famp1]] and [[rbase_circ_famp]]. Use
+  the `_day` / `_night` pair instead when the source fits separate daytime and nighttime
+  half-sine amplitudes with a fixed day / night split. Linear because the amplitude
+  is a signed fraction estimated on the natural scale. The `tod` symbol in `model()`
+  must not start with `cl`, which the time-varying-clearance check reads as a clearance.
+gloss: canonical fractional amplitude of a 24-hour cosine rhythm on clearance
+section: Paper-named mechanistic parameters

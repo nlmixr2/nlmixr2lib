@@ -1,0 +1,22 @@
+kind: pattern
+pattern:
+- fblood_<organ>
+type: paper-named-param
+role: Fraction of the whole-body blood (and therefore of the blood-pool AMOUNT) that
+  lies inside the named organ or its imaging region, so a measured organ activity
+  or amount is `A_<organ> = <organ tissue states> + fblood_<organ> * central` when
+  `central` is the whole blood pool. Reference values are regional blood volumes as
+  a share of total blood volume (ICRP 89 Table 7.7.2).
+source_aliases:
+- alias: f_s
+  note: '`f_s` and `Blood Fraction [%]` -- Neira 2021 Eq. 2 and Table 3 (printed in
+    percent; carried as a fraction).'
+  from: header
+example_models: Neira_2021_i131iopofosine.R
+notes: Not `fvasc_<organ>`. `fvasc_<organ>` is blood volume per ORGAN volume and multiplies
+  a blood CONCENTRATION; `fblood_<organ>` is blood volume per TOTAL BLOOD volume and
+  multiplies a blood AMOUNT. The two are related by `fblood_<organ> = fvasc_<organ>
+  * V_<organ> / V_blood`. Also distinct from `frb_<organ>` (residual blood after exsanguination)
+  and `fq_<organ>` (share of cardiac output).
+gloss: canonical organ share of the whole-body blood
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

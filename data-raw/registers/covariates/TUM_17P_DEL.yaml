@@ -1,0 +1,26 @@
+names:
+- TUM_17P_DEL
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator of the deletion(17p) chromosomal abnormality in a tumour
+  / leukaemic clone. 1 = del(17p) present, 0 = absent. The deleted region carries
+  the *TP53* locus, so del(17p) is functionally a TP53-loss marker and defines the
+  highest-risk cytogenetic subgroup in chronic lymphocytic leukaemia (10-year overall
+  survival 29%; Ibrahim 2023 Discussion). Time-fixed per subject; a baseline cytogenetic
+  call, typically by fluorescence in-situ hybridisation (FISH).
+reference_category: 0 (no del(17p)).
+example_models: Ibrahim_2023_ibrutinib_competing_risk.R
+notes: 'Specific scope; a somatic chromosomal deletion, so it belongs to the `TUM_<MARKER>`
+  family alongside `TUM_1P19Q_CODEL` (the other registered chromosomal-alteration
+  indicator) and NOT to the germline `SNP_<GENE>_RS<rsid>` family. Distinct from `TUM_TP53_MUT`:
+  `TUM_TP53_MUT` records a point mutation / IHC-overexpression call at the TP53 locus,
+  whereas `TUM_17P_DEL` records loss of the whole chromosome arm carrying it. The
+  two are frequently but not always concordant (del(17p) and TP53 mutation can occur
+  independently, and papers that assay both usually report them as separate columns),
+  so do not alias one onto the other -- register a paper''s del(17p) column here and
+  its TP53 sequencing / IHC column under `TUM_TP53_MUT`. Ibrahim 2023 also screened
+  deletion(11q) and deletion(13q) as candidate covariates but retained neither in
+  any final model, so no canonicals are registered for them.'
+gloss: canonical for deletion(17p) chromosomal abnormality indicator
+section: Oncology

@@ -1,0 +1,27 @@
+names:
+- prob_chr
+role: Probability (0..1) that a patient with a myeloproliferative neoplasm achieves
+  a COMPLETE HEMATOLOGIC RESPONSE, a composite endpoint requiring several blood counts
+  to fall below their thresholds simultaneously, in a static landmark exposure-response
+  logistic model.
+source_aliases:
+- alias: CHR
+  note: '`CHR`, `complete hematologic response`, `complete haematologic response`.'
+  from: header
+example_models:
+- Qin_2025_ropeginterferon_chr_week24.R
+- Qin_2025_ropeginterferon_chr_week52.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **The
+  component thresholds are NOT part of the name and must be recorded per model**,
+  because response criteria differ by disease and by protocol; in the founding paper
+  complete hematologic response means hematocrit < 45% without phlebotomy in the previous
+  3 months AND white blood cell count < 10 x 10^9/L AND platelet count <= 400 x 10^9/L.
+  Because the endpoint is a composite of three thresholds, it saturates earlier than
+  any single count does, which is why the founding paper''s week-52 model needed a
+  saturable form; a user comparing landmarks should expect the exposure slope to flatten
+  with time. Distinct from the continuous hematologic PD states a semi-mechanistic
+  turnover model carries: this is a threshold-crossing probability with no time dimension,
+  and the same paper''s `Qin_2025_ropeginterferon_hct` / `_plt` / `_wbc` models describe
+  the underlying counts themselves.'
+gloss: canonical complete-hematologic-response probability output
+section: Paper-specific PD-endpoint output states

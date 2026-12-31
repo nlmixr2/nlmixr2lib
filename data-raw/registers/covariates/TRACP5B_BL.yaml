@@ -1,0 +1,32 @@
+names:
+- TRACP5B_BL
+type: continuous
+scope: specific
+units: mU/dL
+description: 'Pre-treatment serum tartrate-resistant acid phosphatase 5b (TRACP-5b)
+  concentration, an osteoclast-derived bone-resorption biomarker. Time-fixed per subject.
+  Used as the per-subject anchor for the steady-state marker pool in indirect-response
+  bone-turnover models (`Kin = TRACP5B_BL * Kout`, `marker(0) <- TRACP5B_BL`) and
+  as a continuous covariate on disease-progression and BMD-coupling parameters (power-model
+  standardisation to the cohort median). Units: clinical reporting convention used
+  in Japanese osteoporosis cohorts and the Osteolinks TRACP-5b kit; document per-model
+  via `covariateData[[TRACP5B_BL]]$units`. Some clinical contexts report TRACP-5b
+  in U/L; 1 U/L = 100 mU/dL only if the assays are calibrated equivalently -- per-model
+  unit documentation is load-bearing.'
+example_models:
+- Mori_2018_zoledronicAcid.R
+- Kasai_2021_zoledronicAcid_fracture_tracp5b.R
+- Kasai_2021_zoledronicAcid_fracture_bmd.R
+notes: 'Reference: used with power scaling `(TRACP5B_BL / ref)^exponent`. Reference
+  value observed: 400 mU/dL (Mori 2018 cohort -- mean baseline 401.1 mU/dL across
+  N = 306 Japanese primary-osteoporosis patients; the paper says continuous covariates
+  were standardised to their cohort median but the numeric median is not published,
+  so the rounded cohort mean serves as the documented reference). Specific scope because
+  the cohort-median reference (400 mU/dL) is tied to the Mori 2018 Japanese primary-osteoporosis
+  cohort and the Osteolinks assay; future bone-resorption-marker extractions using
+  a different assay (different antibodies, different normalisation) should ratify
+  the same canonical and document the per-model assay / reference in `covariateData[[TRACP5B_BL]]$notes`.
+  Distinct from any time-varying serum TRACP-5b state output (which would be a model
+  output rather than a covariate column).'
+gloss: canonical for baseline serum tartrate-resistant acid phosphatase 5b concentration
+section: Bone biomarkers

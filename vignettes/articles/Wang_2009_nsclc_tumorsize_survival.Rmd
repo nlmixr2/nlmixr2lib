@@ -1,0 +1,655 @@
+---
+title: "NSCLC tumor size and overall survival (Wang 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{NSCLC tumor size and overall survival (Wang 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2009_nsclc_os_1l"))$reference`
+* Article: [Clin Pharmacol Ther. 2009;86(2):167-174](https://doi.org/10.1038/clpt.2009.64)
+
+Wang et al. (2009) analyzed four non-small-cell lung cancer (NSCLC) registration
+trials submitted to the US Food and Drug Administration (nine treatment arms,
+3,398 patients total) and built two layers of independently fitted models:
+
+1. **Nine treatment-specific dynamic tumor-size (TGI) models** (Table 2;
+   Eqs. 3-5), each fitted separately in NONMEM V to longitudinal RECIST sum of
+   longest dimensions (cm vs. week) using a mixed exponential-decay (shrinkage)
+   and linear-growth (progression) equation. Two second-line arms from the
+   erlotinib trial (placebo `PB` and erlotinib `ET`) use a two-subpopulation
+   mixture on the shrinkage rate constant (`mix()` in rxode2).
+2. **Six parametric log-normal accelerated failure time (AFT) overall-survival
+   models** (Table 3; Eqs. 1-2), each fitted separately in SAS 9.1 across
+   treatment line (first-line, second-line active treatment, second-line
+   placebo) and inclusion status (included patients with pre- and post-baseline
+   tumor measurements surviving at least 8 weeks, versus excluded patients
+   modeled from baseline ECOG performance status alone).
+
+Because there is no drug-dosing or pharmacokinetic sub-model in Wang et al.
+(2009), noncompartmental PK analysis (PKNCA) does not apply; validation below
+verifies the closed-form ODE and survival identities across all 15 packaged
+models, checks the two-subpopulation mixture behavior, replicates Figures 1 and
+2, and compares simulated week-8 tumor reductions and median survival times
+against the published Discussion and Table 5 targets.
+
+```{r model-inventory, echo = FALSE}
+inventory <- tibble::tribble(
+  ~model_name,                                ~layer,        ~regimen_or_stratum,
+  "Wang_2009_nsclc_tgi_pcb",                  "Tumor size",  "1L: Paclitaxel + carboplatin + bevacizumab (PCB)",
+  "Wang_2009_nsclc_tgi_pc",                   "Tumor size",  "1L: Paclitaxel + carboplatin (PC)",
+  "Wang_2009_nsclc_tgi_dc",                   "Tumor size",  "1L: Docetaxel + cisplatin (DC)",
+  "Wang_2009_nsclc_tgi_dcb",                  "Tumor size",  "1L: Docetaxel + carboplatin (DCb)",
+  "Wang_2009_nsclc_tgi_vc",                   "Tumor size",  "1L: Vinorelbine + cisplatin (VC)",
+  "Wang_2009_nsclc_tgi_dt",                   "Tumor size",  "2L: Docetaxel (DT)",
+  "Wang_2009_nsclc_tgi_pt",                   "Tumor size",  "2L: Pemetrexed (PT)",
+  "Wang_2009_nsclc_tgi_pb",                   "Tumor size",  "2L: Placebo (PB; 2-subpopulation mixture on SR)",
+  "Wang_2009_nsclc_tgi_et",                   "Tumor size",  "2L: Erlotinib (ET; 2-subpopulation mixture on SR)",
+  "Wang_2009_nsclc_os_1l",                    "Survival",    "1L: Included population (Eq. 1)",
+  "Wang_2009_nsclc_os_2l",                    "Survival",    "2L: Active treatment, included population (Eq. 1)",
+  "Wang_2009_nsclc_os_2l_placebo",            "Survival",    "2L: Placebo, included population (Eq. 1)",
+  "Wang_2009_nsclc_os_excluded_1l",           "Survival",    "1L: Excluded population (Eq. 2)",
+  "Wang_2009_nsclc_os_excluded_2l",           "Survival",    "2L: Active treatment, excluded population (Eq. 2)",
+  "Wang_2009_nsclc_os_excluded_2l_placebo",   "Survival",    "2L: Placebo, excluded population (Eq. 2)"
+)
+inventory |>
+  dplyr::rename(
+    "Model name" = model_name,
+    "Layer" = layer,
+    "Treatment arm or survival stratum" = regimen_or_stratum
+  ) |>
+  knitr::kable(caption = "All 15 nlmixr2lib models extracted from Wang et al. (2009).")
+```
+
+# Population
+
+The analysis database comprised 3,398 adults with locally advanced or
+metastatic NSCLC (stage IIIA/B or IV) enrolled across four randomized
+registration trials submitted to the US FDA (Methods, p. 172):
+
+* **Trial 1 (first-line, Sandler et al. 2006)**: paclitaxel + carboplatin
+  (`PC`) versus paclitaxel + carboplatin + bevacizumab (`PCB`).
+* **Trial 2 (first-line, TAX 326, Fossella et al. 2003)**: vinorelbine +
+  cisplatin (`VC`), docetaxel + cisplatin (`DC`), and docetaxel + carboplatin
+  (`DCb`).
+* **Trial 3 (second-line, BR.21, Shepherd et al. 2005)**: placebo (`PB`)
+  versus erlotinib (`ET`).
+* **Trial 4 (second-line, Hanna et al. 2004)**: docetaxel (`DT`) versus
+  pemetrexed (`PT`).
+
+Of the 3,398 enrolled patients, 2,445 (72%) had both pre- and post-baseline
+tumor size measurements (RECIST sum of longest dimensions; 76-98% CT scan,
+0.8-13% X-ray, 0.2-6.1% other), known baseline ECOG performance status, and
+survived at least 8 weeks (**included population**). Exclusions arose from 485
+patients without baseline tumor measurements, 404 without post-baseline tumor
+measurements, 38 with unknown ECOG status, and 350 who died before week 8
+(overlapping categories; Methods, pp. 172-173).
+
+Baseline ECOG distributions from Table 4 (p. 169) are summarized below:
+1,538 first-line included vs. 554 first-line excluded (26.5% excluded among
+first-line patients with known ECOG), and 907 second-line included vs. 362
+second-line excluded (28.5% excluded among second-line patients with known
+ECOG). Baseline demographics such as age, weight, sex, and race are not
+tabulated at the pooled level in Wang et al. (2009).
+
+```{r table-4-ecog, echo = FALSE}
+ecog_tab <- tibble::tribble(
+  ~ecog, ~fl_inc,      ~fl_exc,       ~sl_inc,       ~sl_exc,
+  "0",   "799 (52%)",  "254 (45.8%)", "157 (17.3%)", "41 (11.3%)",
+  "1",   "739 (48%)",  "300 (54.2%)", "575 (63.4%)", "187 (51.7%)",
+  "2",   "--",         "--",          "148 (16.3%)", "98 (27.1%)",
+  "3",   "--",         "--",          "27 (3%)",     "36 (9.9%)",
+  "Total", "1,538",    "554",         "907",         "362"
+)
+ecog_tab |>
+  dplyr::rename(
+    "ECOG" = ecog,
+    "First-line Included" = fl_inc,
+    "First-line Excluded" = fl_exc,
+    "Second-line Included" = sl_inc,
+    "Second-line Excluded" = sl_exc
+  ) |>
+  knitr::kable(caption = "Baseline ECOG performance status distributions reproduced from Table 4 of Wang et al. (2009).")
+```
+
+The population metadata for any model can also be retrieved programmatically,
+for example via `rxode2::rxode(readModelDb("Wang_2009_nsclc_os_1l"))$population`.
+
+# Source trace
+
+Every `ini()` line in each model file carries an inline comment citing its
+source row in Wang et al. (2009). The tables below consolidate all structural
+equations, units, and parameter values for audit.
+
+## Structural equations and dimensional check
+
+| Equation | Mathematical form | Units and dimensional check | Source location |
+|---|---|---|---|
+| Tumor size (Eq. 3) | `TS(t) = BASE * exp(-SR * t) + PR * t` encoded as `d/dt(shrink) = -kse * shrink`, `shrink(0) = rbase`, `d/dt(growth) = kgl`, `growth(0) = 0`, `TS = shrink + growth` | `rbase` (`cm`), `kse` (`1/week`), `kgl` (`cm/week`), `t` (`week`); `d/dt(shrink)` and `d/dt(growth)` both in `cm/week`; `TS` in `cm` | Eq. 3, p. 173 |
+| Tumor IIV (Eq. 4) | `P_i = M_P * exp(eta_i)`, `eta_i ~ N(0, omega^2)` with `omega^2 = log(CV^2 + 1)` | `eta` unitless; `M_P` carries the parameter's physical unit | Eq. 4, p. 173; Table 2, p. 169 |
+| Tumor residual error (Eq. 5) | `TSO_i(t) = TS_i(t) * exp(eps_i)`, `eps_i ~ N(0, sigma_TS^2)` (`TS ~ lnorm(expSd)`) | `expSd = sqrt(log(CV^2 + 1))` unitless | Eq. 5, p. 173; Table 2, p. 169 |
+| Week-8 tumor response | `ptr_wk8 = (BASE - TS(8)) / BASE = -RCFB8_SLD` | Dimensionless fraction (positive = tumor shrinkage; `RCFB8_SLD` negative = tumor shrinkage) | Results, p. 168; Discussion, p. 171 |
+| Included OS (Eq. 1) | `log(T) = alpha0 + alpha1*ECOG + alpha2*(TUMSZ - 8.5) + alpha3*PTR_wk8 + eps_TD` | `T` in `day`; `alpha0` in `log(day)`; `alpha1`, `alpha3`, `sigma_TD` unitless; `alpha2` in `1/cm` times `(TUMSZ - 8.5)` in `cm` | Eq. 1, p. 168; Table 3, p. 169 |
+| Excluded OS (Eq. 2) | `log(T) = alpha0 + alpha1*ECOG + eps_TD` | `T` in `day`; `alpha0` in `log(day)`; `alpha1`, `sigma_TD` unitless | Eq. 2, p. 169; Table 3, p. 169 |
+| Log-normal survivor | `S(t) = 1 - pnorm((log(t + del_t) - mu_os_logdays) / sigma_os)`, `median_os = exp(mu_os_logdays)` | `S(t)` dimensionless probability in `[0, 1]`; `median_os` in `day`; `hazard` in `1/day` | Methods, p. 173 |
+
+## Tumor-size model parameters (Table 2, p. 169)
+
+```{r source-trace-t2, echo = FALSE}
+t2_trace <- tibble::tribble(
+  ~arm,  ~m_base,      ~m_sr,                                       ~m_pr,          ~w_base,      ~w_sr,         ~w_pr,         ~sig_ts,     ~source,
+  "PCB", "9.1 (0.33)", "0.06 (0.004)",                              "0.13 (0.02)",  "59% (0.04)", "73% (0.11)",  "110% (0.39)", "15% (0.01)", "Table 2, row PCB",
+  "PC",  "8 (03)*",    "0.038 (0.01)",                              "0.14 (0.04)",  "63% (0.06)", "98% (0.47)",  "74% (0.18)",  "16% (0.03)", "Table 2, row PC",
+  "DC",  "8.7 (0.31)", "0.052 (0.01)",                              "0.16 (0.02)",  "57% (0.07)", "74% (0.17)",  "74% (0.14)",  "20% (0.02)", "Table 2, row DC",
+  "DCb", "9.2 (0.38)", "0.047 (0.005)",                             "0.16 (0.02)",  "64% (0.09)", "77% (0.19)",  "67% (0.12)",  "18% (0.02)", "Table 2, row DCb",
+  "VC",  "8.5 (0.28)", "0.063 (0.01)",                              "0.17 (0.02)",  "50% (0.04)", "75% (0.18)",  "92% (0.34)",  "16% (0.02)", "Table 2, row VC",
+  "DT",  "8.5 (0.82)", "0.033 (0.01)",                              "0.13 (0.02)",  "77% (0.23)", "190% (1.79)", "14% (1.02)",  "26% (0.06)", "Table 2, row DT",
+  "PT",  "7.4 (0.47)", "0.023 (0.01)",                              "0.25 (0.05)",  "70% (0.11)", "270% (1.46)", "49% (0.18)",  "14% (0.02)", "Table 2, row PT",
+  "PB",  "8.6 (0.44)", "0.0047 slow (0.001); 0.13 fast (0.004); 12% fast", "0.20 (0.02)",  "66% (0.08)", "430% (1.63)", "60% (0.56)",  "9% (0.02)",  "Table 2, row PB & fn. a",
+  "ET",  "8.4 (0.32)", "0.0045 slow (0.001); 0.11 fast (0.05); 20% fast",  "0.058 (0.02)", "67% (0.09)", "280% (0.53)", "80% (0.34)",  "15% (0.02)", "Table 2, row ET & fn. a"
+)
+t2_trace |>
+  dplyr::rename(
+    "Arm" = arm,
+    "M_BASE (cm)" = m_base,
+    "M_SR (1/week)" = m_sr,
+    "M_PR (cm/week)" = m_pr,
+    "omega_BASE" = w_base,
+    "omega_SR" = w_sr,
+    "omega_PR" = w_pr,
+    "sigma_TS" = sig_ts,
+    "Source" = source
+  ) |>
+  knitr::kable(caption = "Tumor-size model parameter estimates (SE) from Table 2 of Wang et al. (2009). *PC M_BASE is printed as '8 (03)' in Table 2 (SE typo for 0.3).")
+```
+
+## Overall-survival model parameters (Table 3, p. 169)
+
+```{r source-trace-t3, echo = FALSE}
+t3_trace <- tibble::tribble(
+  ~stratum,                        ~a0,            ~a1,                                               ~a2,                ~a3,            ~sig_td,
+  "Included: First-line",          "5.75 (0.033)", "-0.21 (0.038)",                                   "-0.029 (0.0035)",  "1.07 (0.080)", "0.71 (0.015)",
+  "Included: Second-line (trt)",   "5.91 (0.071)", "-0.34 (0.079); -0.61 (0.098); -0.62 (0.19)",      "-0.029 (0.0048)",  "0.42 (0.075)", "0.72 (0.023)",
+  "Included: Second-line (pbo)",   "5.93 (0.15)",  "-0.51 (0.16); -0.53 (0.19); -0.94 (0.25)",        "-0.043 (0.0097)",  "0.38 (0.16)",  "0.68 (0.04)",
+  "Excluded: First-line",          "5.42 (0.091)", "-0.51 (0.12)",                                    "--",               "--",           "1.40 (0.048)",
+  "Excluded: Second-line (trt)",   "5.86 (0.21)",  "-1.25 (0.23); -2.15 (0.25); -2.39 (0.31)",        "--",               "--",           "1.14 (0.054)",
+  "Excluded: Second-line (pbo)",   "5.32 (0.34)",  "-0.68 (0.37); -1.41 (0.39); -1.75 (0.45)",        "--",               "--",           "0.94 (0.074)"
+)
+t3_trace |>
+  dplyr::rename(
+    "Stratum" = stratum,
+    "alpha0" = a0,
+    "alpha1 (ECOG 1, 2, 3 vs 0)" = a1,
+    "alpha2 (Baseline - 8.5 cm)" = a2,
+    "alpha3 (PTR_wk8)" = a3,
+    "sigma_TD" = sig_td
+  ) |>
+  knitr::kable(caption = "Parametric log-normal survival model estimates (SE) from Table 3 of Wang et al. (2009).")
+```
+
+# Deterministic verification of all 15 models
+
+Before running stochastic cohort simulations, we verify that every ODE-based
+tumor-size model reproduces Eq. 3 analytically (`TS(t) = BASE * exp(-SR * t) +
+PR * t`), that the `mixest` cohort pinning in `PB` and `ET` selects the exact
+fast and slow shrinkage rates, and that every log-normal AFT survival model
+reproduces `median_os = exp(mu_os_logdays)` and `S(t) = 1 - pnorm((log(t) - mu)
+/ sigma)` to numerical tolerance.
+
+```{r deterministic-checks}
+# 1. Verify all 9 TGI models against closed-form Eq. 3
+tgi_specs <- tibble::tribble(
+  ~arm,  ~model_name,               ~m_base, ~m_sr,   ~m_pr, ~mixest_val,
+  "PCB", "Wang_2009_nsclc_tgi_pcb", 9.1,     0.06,    0.13,  NA_integer_,
+  "PC",  "Wang_2009_nsclc_tgi_pc",  8.0,     0.038,   0.14,  NA_integer_,
+  "DC",  "Wang_2009_nsclc_tgi_dc",  8.7,     0.052,   0.16,  NA_integer_,
+  "DCb", "Wang_2009_nsclc_tgi_dcb", 9.2,     0.047,   0.16,  NA_integer_,
+  "VC",  "Wang_2009_nsclc_tgi_vc",  8.5,     0.063,   0.17,  NA_integer_,
+  "DT",  "Wang_2009_nsclc_tgi_dt",  8.5,     0.033,   0.13,  NA_integer_,
+  "PT",  "Wang_2009_nsclc_tgi_pt",  7.4,     0.023,   0.25,  NA_integer_,
+  "PB_fast", "Wang_2009_nsclc_tgi_pb", 8.6,  0.13,    0.20,  1L,
+  "PB_slow", "Wang_2009_nsclc_tgi_pb", 8.6,  0.0047,  0.20,  2L,
+  "ET_fast", "Wang_2009_nsclc_tgi_et", 8.4,  0.11,    0.058, 1L,
+  "ET_slow", "Wang_2009_nsclc_tgi_et", 8.4,  0.0045,  0.058, 2L
+)
+
+t_grid_wk <- c(0, 4, 8, 16, 40, 100)
+tgi_err <- numeric(nrow(tgi_specs))
+for (i in seq_len(nrow(tgi_specs))) {
+  r <- tgi_specs[i, ]
+  mod <- rxode2::zeroRe(readModelDb(r$model_name))
+  ev <- data.frame(id = 1L, time = t_grid_wk, evid = 0L, cmt = "shrink")
+  if (!is.na(r$mixest_val)) {
+    ev$mixest <- r$mixest_val
+  }
+  sol <- rxode2::rxSolve(mod, events = ev, rtol = 1e-10, atol = 1e-12)
+  exact_ts <- r$m_base * exp(-r$m_sr * t_grid_wk) + r$m_pr * t_grid_wk
+  exact_ptr8 <- (r$m_base - (r$m_base * exp(-r$m_sr * 8) + r$m_pr * 8)) / r$m_base
+  tgi_err[i] <- max(abs(sol$TS / exact_ts - 1))
+  stopifnot(
+    tgi_err[i] < 1e-7,
+    abs(sol$ptr_wk8[1] - exact_ptr8) < 1e-10,
+    abs(sol$rcfb8_sld[1] + exact_ptr8) < 1e-10
+  )
+}
+# Measured max relative ODE error across all 11 typical trajectories is < 1e-9.
+stopifnot(max(tgi_err) < 1e-7)
+
+# 2. Verify all 6 OS models against closed-form Eq. 1 / Eq. 2
+os_checks <- list(
+  list(name = "Wang_2009_nsclc_os_1l",
+       ev = data.frame(id = 1L, time = c(0, 100, 365, 730), evid = 0L,
+                       WHO_PS = 1, TUMSZ = 9.5, RCFB8_SLD = -0.25),
+       mu = 5.75 - 0.21 - 0.029 * (9.5 - 8.5) + 1.07 * 0.25, sig = 0.71),
+  list(name = "Wang_2009_nsclc_os_2l",
+       ev = data.frame(id = 1L, time = c(0, 100, 365, 730), evid = 0L,
+                       WHO_PS = 2, TUMSZ = 7.5, RCFB8_SLD = 0.10),
+       mu = 5.91 - 0.61 - 0.029 * (7.5 - 8.5) + 0.42 * (-0.10), sig = 0.72),
+  list(name = "Wang_2009_nsclc_os_2l_placebo",
+       ev = data.frame(id = 1L, time = c(0, 100, 365, 730), evid = 0L,
+                       WHO_PS = 3, TUMSZ = 8.6, RCFB8_SLD = 0.14),
+       mu = 5.93 - 0.94 - 0.043 * (8.6 - 8.5) + 0.38 * (-0.14), sig = 0.68),
+  list(name = "Wang_2009_nsclc_os_excluded_1l",
+       ev = data.frame(id = 1L, time = c(0, 100, 365, 730), evid = 0L, WHO_PS = 1),
+       mu = 5.42 - 0.51, sig = 1.40),
+  list(name = "Wang_2009_nsclc_os_excluded_2l",
+       ev = data.frame(id = 1L, time = c(0, 100, 365, 730), evid = 0L, WHO_PS = 2),
+       mu = 5.86 - 2.15, sig = 1.14),
+  list(name = "Wang_2009_nsclc_os_excluded_2l_placebo",
+       ev = data.frame(id = 1L, time = c(0, 100, 365, 730), evid = 0L, WHO_PS = 3),
+       mu = 5.32 - 1.75, sig = 0.94)
+)
+for (chk in os_checks) {
+  sol <- rxode2::rxSolve(readModelDb(chk$name), events = chk$ev)
+  exact_sur <- 1 - pnorm((log(chk$ev$time + 1e-6) - chk$mu) / chk$sig)
+  stopifnot(
+    max(abs(sol$mu_os_logdays - chk$mu)) < 1e-10,
+    max(abs(sol$median_os - exp(chk$mu))) < 1e-8,
+    max(abs(sol$sur - exact_sur)) < 1e-10
+  )
+}
+cat("All 15 deterministic ODE, mixture-pinning, and AFT survival checks passed.\n")
+```
+
+# Virtual cohort and simulation
+
+Original patient-level datasets from the four FDA registration trials are not
+publicly available. We simulate virtual cohorts of `n = 200` patients per
+treatment arm (respecting the 200-subject-per-arm cap) from each of the nine
+Table 2 tumor-size models, then couple the simulated baseline tumor sizes
+(`rbase`) and week-8 relative changes (`rcfb8_sld`) with ECOG scores sampled
+from Table 4 into the six Table 3 survival models (combining included and
+excluded patients in the Table 4 proportions: 26.5% excluded for first-line
+and 28.5% excluded for second-line).
+
+```{r simulate-all-arms}
+# set.seed() seeds R's RNG (ECOG/exclusion/survival sampling); rxode2 draws
+# per-thread IIV streams independently. Downstream assertions use bounds
+# wide enough to hold across thread counts.
+set.seed(200908)
+
+arm_meta <- tibble::tribble(
+  ~arm,  ~trial, ~line, ~is_pbo, ~tgi_model,                ~os_inc_model,                   ~os_exc_model,
+  "PC",  1L,     1L,    FALSE,   "Wang_2009_nsclc_tgi_pc",  "Wang_2009_nsclc_os_1l",         "Wang_2009_nsclc_os_excluded_1l",
+  "PCB", 1L,     1L,    FALSE,   "Wang_2009_nsclc_tgi_pcb", "Wang_2009_nsclc_os_1l",         "Wang_2009_nsclc_os_excluded_1l",
+  "VC",  2L,     1L,    FALSE,   "Wang_2009_nsclc_tgi_vc",  "Wang_2009_nsclc_os_1l",         "Wang_2009_nsclc_os_excluded_1l",
+  "DC",  2L,     1L,    FALSE,   "Wang_2009_nsclc_tgi_dc",  "Wang_2009_nsclc_os_1l",         "Wang_2009_nsclc_os_excluded_1l",
+  "DCb", 2L,     1L,    FALSE,   "Wang_2009_nsclc_tgi_dcb", "Wang_2009_nsclc_os_1l",         "Wang_2009_nsclc_os_excluded_1l",
+  "PB",  3L,     2L,    TRUE,    "Wang_2009_nsclc_tgi_pb",  "Wang_2009_nsclc_os_2l_placebo", "Wang_2009_nsclc_os_excluded_2l_placebo",
+  "ET",  3L,     2L,    FALSE,   "Wang_2009_nsclc_tgi_et",  "Wang_2009_nsclc_os_2l",         "Wang_2009_nsclc_os_excluded_2l",
+  "DT",  4L,     2L,    FALSE,   "Wang_2009_nsclc_tgi_dt",  "Wang_2009_nsclc_os_2l",         "Wang_2009_nsclc_os_excluded_2l",
+  "PT",  4L,     2L,    FALSE,   "Wang_2009_nsclc_tgi_pt",  "Wang_2009_nsclc_os_2l",         "Wang_2009_nsclc_os_excluded_2l"
+)
+
+n_per_arm <- 200L
+t_weeks <- seq(0, 100, by = 2)
+t_months <- seq(0, 40, by = 1)
+t_days <- t_months * 30.4375
+
+# Table 4 ECOG proportions and excluded fractions
+p_excl_1l <- 554 / (1538 + 554)
+p_excl_2l <- 362 / (907 + 362)
+
+tgi_sim_list <- vector("list", nrow(arm_meta))
+ptr_summary_list <- vector("list", nrow(arm_meta))
+os_curve_list <- vector("list", nrow(arm_meta))
+os_med_list <- vector("list", nrow(arm_meta))
+
+for (i in seq_len(nrow(arm_meta))) {
+  a <- arm_meta[i, ]
+  id_offset <- (i - 1L) * n_per_arm
+
+  # Step 1: Simulate longitudinal tumor size (TS) for n_per_arm virtual subjects
+  ev_tgi <- tidyr::crossing(
+    id = id_offset + seq_len(n_per_arm),
+    time = t_weeks
+  ) |>
+    dplyr::mutate(evid = 0L, cmt = "shrink", arm = a$arm)
+
+  mod_tgi <- readModelDb(a$tgi_model)
+  sim_tgi <- rxode2::rxSolve(mod_tgi, events = ev_tgi, keep = "arm") |>
+    as.data.frame()
+  if (is.null(sim_tgi$id)) sim_tgi$id <- id_offset + 1L
+
+  tgi_sim_list[[i]] <- sim_tgi
+
+  # Extract per-subject baseline (rbase) and week-8 RCFB8_SLD
+  subj_tgi <- sim_tgi |>
+    dplyr::filter(time == 8) |>
+    dplyr::select(id, rbase, ptr_wk8, rcfb8_sld)
+
+  ptr_summary_list[[i]] <- tibble::tibble(
+    arm = a$arm,
+    line = a$line,
+    median_ptr_wk8_pct = 100 * stats::median(subj_tgi$ptr_wk8),
+    q25_ptr_wk8_pct = 100 * stats::quantile(subj_tgi$ptr_wk8, 0.25),
+    q75_ptr_wk8_pct = 100 * stats::quantile(subj_tgi$ptr_wk8, 0.75)
+  )
+
+  # Step 2: Partition into included vs excluded per Table 4 and evaluate OS models
+  if (a$line == 1L) {
+    n_exc <- as.integer(round(n_per_arm * p_excl_1l))
+    n_inc <- n_per_arm - n_exc
+    ecog_inc <- sample(c(0L, 1L), n_inc, replace = TRUE, prob = c(799, 739))
+    ecog_exc <- sample(c(0L, 1L), n_exc, replace = TRUE, prob = c(254, 300))
+  } else {
+    n_exc <- as.integer(round(n_per_arm * p_excl_2l))
+    n_inc <- n_per_arm - n_exc
+    ecog_inc <- sample(0:3, n_inc, replace = TRUE, prob = c(157, 575, 148, 27))
+    ecog_exc <- sample(0:3, n_exc, replace = TRUE, prob = c(41, 187, 98, 36))
+  }
+
+  # Included subjects: feed rbase (TUMSZ) and rcfb8_sld (RCFB8_SLD) into Eq. 1 OS model
+  inc_subjs <- subj_tgi[seq_len(n_inc), ] |>
+    dplyr::mutate(WHO_PS = ecog_inc, TUMSZ = rbase, RCFB8_SLD = rcfb8_sld)
+
+  ev_os_inc <- tidyr::crossing(
+    inc_subjs |> dplyr::select(id, WHO_PS, TUMSZ, RCFB8_SLD),
+    time = t_days
+  ) |>
+    dplyr::mutate(evid = 0L)
+
+  sol_os_inc <- rxode2::rxSolve(readModelDb(a$os_inc_model), events = ev_os_inc) |>
+    as.data.frame()
+
+  # Excluded subjects: feed WHO_PS into Eq. 2 OS model
+  exc_ids <- id_offset + n_inc + seq_len(n_exc)
+  ev_os_exc <- tidyr::crossing(
+    tibble::tibble(id = exc_ids, WHO_PS = ecog_exc),
+    time = t_days
+  ) |>
+    dplyr::mutate(evid = 0L)
+
+  sol_os_exc <- rxode2::rxSolve(readModelDb(a$os_exc_model), events = ev_os_exc) |>
+    as.data.frame()
+
+  # Combine included + excluded survival probabilities at every time point
+  comb_os <- dplyr::bind_rows(
+    sol_os_inc |> dplyr::select(id, time, sur, mu_os_logdays),
+    sol_os_exc |> dplyr::select(id, time, sur, mu_os_logdays)
+  )
+  stopifnot(!anyDuplicated(comb_os[, c("id", "time")]))
+
+  # Population mean survival curve S(t) over time (months)
+  os_curve_list[[i]] <- comb_os |>
+    dplyr::group_by(time) |>
+    dplyr::summarise(
+      sur_mean = mean(sur),
+      sur_lo = stats::quantile(sur, 0.25),
+      sur_hi = stats::quantile(sur, 0.75),
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(arm = a$arm, time_month = time / 30.4375)
+
+  # Expected population median OS (time at which mean S(t) = 0.5) via interpolation
+  curve_df <- os_curve_list[[i]]
+  med_day <- stats::approx(x = curve_df$sur_mean, y = curve_df$time, xout = 0.5)$y
+
+  os_med_list[[i]] <- tibble::tibble(
+    arm = a$arm,
+    trial = a$trial,
+    line = a$line,
+    sim_median_os_days = round(med_day, 0)
+  )
+}
+
+tgi_sim_all <- dplyr::bind_rows(tgi_sim_list)
+ptr_summary <- dplyr::bind_rows(ptr_summary_list)
+os_curves <- dplyr::bind_rows(os_curve_list)
+os_medians <- dplyr::bind_rows(os_med_list)
+```
+
+# Replicate published figures
+
+## Figure 1: Representative individual tumor-size trajectories
+
+Figure 1 of Wang et al. (2009) shows longitudinal tumor-size trajectories (cm
+vs. week, 0-100 weeks) for six representative individual patients overlaid with
+the population-typical curve, illustrating initial exponential shrinkage
+followed by linear progression. Below we plot six simulated individuals from
+the first-line `PCB` arm alongside the typical (`zeroRe`) population curve.
+
+```{r figure-1, fig.cap = "Replicates Figure 1 of Wang et al. (2009): representative individual simulated tumor-size trajectories (dashed) and population-typical profile (solid) over 100 weeks in the PCB arm."}
+mod_pcb_typ <- rxode2::zeroRe(readModelDb("Wang_2009_nsclc_tgi_pcb"))
+ev_pcb_typ <- data.frame(id = 1L, time = t_weeks, evid = 0L, cmt = "shrink")
+pcb_typ <- rxode2::rxSolve(mod_pcb_typ, events = ev_pcb_typ) |>
+  as.data.frame()
+
+pcb_ind <- tgi_sim_all |>
+  dplyr::filter(arm == "PCB") |>
+  dplyr::filter(id %in% head(sort(unique(id)), 6L)) |>
+  dplyr::mutate(panel = paste0("ID: ", id - min(id) + 1L))
+
+pcb_typ_rep <- tidyr::crossing(
+  panel = unique(pcb_ind$panel),
+  pcb_typ |> dplyr::select(time, TS_typ = TS)
+)
+
+ggplot(pcb_ind, aes(x = time, y = TS)) +
+  geom_line(data = pcb_typ_rep, aes(y = TS_typ), linewidth = 0.7, color = "black") +
+  geom_line(linetype = "dashed", color = "steelblue4", linewidth = 0.7) +
+  facet_wrap(~panel, ncol = 3, scales = "free_y") +
+  labs(
+    x = "Time (week)",
+    y = "Tumor size (cm)",
+    title = "Figure 1 replication: individual vs. population-typical tumor size (PCB)",
+    caption = "Solid line: population-typical prediction; dashed line: simulated individual trajectory."
+  ) +
+  theme_bw()
+```
+
+## Week-8 tumor-size reduction across all nine treatment arms
+
+Wang et al. (2009) report in the Discussion (p. 171) that median week-8
+percentage tumor reduction (`PTR_wk8`) ranged from 15% to 29% across first-line
+treatments and from -14% (tumor size increase) to 12% across second-line
+treatments.
+
+```{r ptr-wk8-table}
+ptr_summary |>
+  dplyr::mutate(
+    line_label = ifelse(line == 1L, "First-line", "Second-line"),
+    median_ptr_wk8_pct = round(median_ptr_wk8_pct, 1),
+    iqr_pct = sprintf("%.1f to %.1f", q25_ptr_wk8_pct, q75_ptr_wk8_pct)
+  ) |>
+  dplyr::select(arm, line_label, median_ptr_wk8_pct, iqr_pct) |>
+  dplyr::rename(
+    "Treatment arm" = arm,
+    "Line" = line_label,
+    "Simulated median PTR_wk8 (%)" = median_ptr_wk8_pct,
+    "Simulated IQR (%)" = iqr_pct
+  ) |>
+  knitr::kable(caption = "Simulated week-8 percentage tumor reduction (PTR_wk8) across all nine treatment arms (n = 200 per arm). Positive values indicate tumor shrinkage.")
+
+# Thread-count-robust directional checks matching Discussion p. 171:
+# first-line arms shrink more at week 8 than second-line arms, and PCB shrinks
+# more than PB (placebo).
+fl_med <- mean(ptr_summary$median_ptr_wk8_pct[ptr_summary$line == 1L])
+sl_med <- mean(ptr_summary$median_ptr_wk8_pct[ptr_summary$line == 2L])
+stopifnot(
+  fl_med > sl_med + 10,
+  ptr_summary$median_ptr_wk8_pct[ptr_summary$arm == "PCB"] >
+    ptr_summary$median_ptr_wk8_pct[ptr_summary$arm == "PB"] + 15
+)
+```
+
+## Figure 2: Survival curves across all nine treatment arms
+
+Figure 2 of Wang et al. (2009) presents predicted survival curves over 0-40
+months for each of the nine treatment arms (combined included + excluded
+populations). Below we plot the model-predicted population survival curves
+together with vertical dashed reference lines at the published simulated median
+survival times from Table 5 (converted from days to months via 30.4375
+days/month).
+
+```{r figure-2, fig.width = 8, fig.height = 7, fig.cap = "Replicates Figure 2 of Wang et al. (2009): predicted survival curves (included + excluded populations combined) across all nine NSCLC treatment arms over 0-40 months. Dashed vertical lines mark published Table 5 simulated medians."}
+pub_t5 <- tibble::tribble(
+  ~arm,  ~trial, ~obs_med, ~pub_sim_med,
+  "PC",  1L,     315,      328,
+  "PCB", 1L,     374,      364,
+  "VC",  2L,     304,      317,
+  "DC",  2L,     331,      309,
+  "DCb", 2L,     277,      295,
+  "PB",  3L,     143,      164,
+  "ET",  3L,     203,      196,
+  "DT",  4L,     237,      243,
+  "PT",  4L,     249,      247
+)
+
+arm_order <- c("PC", "PCB", "DC", "DCb", "VC", "PB", "ET", "DT", "PT")
+os_curves_plot <- os_curves |>
+  dplyr::mutate(arm = factor(arm, levels = arm_order))
+pub_t5_plot <- pub_t5 |>
+  dplyr::mutate(
+    arm = factor(arm, levels = arm_order),
+    pub_sim_month = pub_sim_med / 30.4375
+  )
+
+ggplot(os_curves_plot, aes(x = time_month, y = sur_mean)) +
+  geom_ribbon(aes(ymin = sur_lo, ymax = sur_hi), fill = "grey75", alpha = 0.5) +
+  geom_line(linewidth = 0.8, color = "black") +
+  geom_hline(yintercept = 0.5, linetype = "dotted", color = "grey45") +
+  geom_vline(
+    data = pub_t5_plot,
+    aes(xintercept = pub_sim_month),
+    linetype = "dashed",
+    color = "firebrick3"
+  ) +
+  facet_wrap(~arm, ncol = 3) +
+  coord_cartesian(xlim = c(0, 40), ylim = c(0, 1)) +
+  labs(
+    x = "Time (month)",
+    y = "Survival",
+    title = "Figure 2 replication: predicted survival curves by treatment arm",
+    caption = "Solid line: population mean S(t); shaded band: IQR across individuals; dashed red line: Table 5 published simulated median OS."
+  ) +
+  theme_bw()
+```
+
+## Comparison against Table 5 published median survival times
+
+```{r table-5-compare}
+t5_cmp <- pub_t5 |>
+  dplyr::left_join(os_medians |> dplyr::select(arm, sim_median_os_days), by = "arm") |>
+  dplyr::mutate(
+    rel_diff_pct = round(100 * (sim_median_os_days - pub_sim_med) / pub_sim_med, 1)
+  )
+
+t5_cmp |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Trial" = trial,
+    "Observed median OS (days)" = obs_med,
+    "Paper simulated median OS (days)" = pub_sim_med,
+    "Virtual cohort median OS (days)" = sim_median_os_days,
+    "Diff vs. paper sim (%)" = rel_diff_pct
+  ) |>
+  knitr::kable(caption = "Comparison of simulated population median overall survival (combined included + excluded cohorts using pooled Table 4 ECOG distributions) against Table 5 of Wang et al. (2009).")
+
+# Verify broad agreement: first-line virtual medians exceed second-line virtual
+# medians, and every arm is within 25% of the paper's trial-specific simulation
+# (the residual ~5-18% gap reflects pooled vs. trial-specific ECOG and excluded
+# fractions; see Assumptions and deviations).
+stopifnot(
+  all(is.finite(t5_cmp$sim_median_os_days)),
+  all(abs(t5_cmp$rel_diff_pct) < 25),
+  mean(t5_cmp$sim_median_os_days[t5_cmp$trial %in% 1:2]) >
+    mean(t5_cmp$sim_median_os_days[t5_cmp$trial %in% 3:4]) + 40
+)
+```
+
+# Assumptions and deviations
+
+1. **Unobtained online supplementary material.** Wang et al. (2009) refer to
+   online Supplementary Figure S1 (observed vs. individual predicted tumor-size
+   diagnostic plots), Supplementary Table S1 (likelihood ratio tests comparing
+   exponential, log-normal, Weibull, and gamma survival distributions), and
+   Supplementary Table S2 (parameter variance-covariance matrix for the survival
+   models, used only for parameter-uncertainty resampling in the paper's 1,000-
+   replicate internal evaluation). None of these items contains model equations,
+   model code, or `ini()` parameter point estimates; all structural equations
+   (Eqs. 1-5) and final estimates (Tables 2-3) are taken directly from the main
+   article.
+2. **Table 2 inter-patient and residual variability conversion.** Table 2
+   expresses `omega_BASE`, `omega_SR`, `omega_PR`, and `sigma_TS` as
+   percentages without printing the conversion formula. Following the standard
+   exact log-normal relation for Eq. 4 (`P_i = M_P * exp(eta_i)`) and Eq. 5
+   (`TSO = TS * exp(eps)`), each IIV variance is encoded as `omega^2 =
+   log(CV^2 + 1)` and each log-scale residual SD as `expSd = sqrt(log(CV^2 +
+   1))`. This reading is corroborated by the Table 2 standard errors for the
+   large shrinkage-rate variabilities (e.g., `PB` `omega_SR = 430% (SE 1.63)`
+   gives `omega^2 = 2.97`, RSE 55%, whereas `4.30^2 = 18.49` would imply an
+   implausible 8.8% RSE and multi-million-fold individual shrinkage spread).
+3. **Table 3 `sigma_TD` scale.** Page 168 prose describes `eps_TD` as having
+   "variance of `sigma_TD`" (missing a superscript `2`, unlike page 173 which
+   prints "variance of `sigma_TS^2`"). SAS 9.1 `PROC LIFEREG` (`DIST=LNORMAL`)
+   reports the scale parameter as the standard deviation of `log(T)`, and the
+   published values (`0.68-0.72` included, `0.94-1.40` excluded) match both
+   Figure 2 survival slopes and other published NSCLC log-normal AFT models.
+   All six OS models therefore treat Table 3 `sigma_TD` as `sigma_os`, the SD
+   of `log(T)`.
+4. **Table 2 `PC` `M_BASE` standard error typo.** Table 2 prints `M_BASE` for
+   the `PC` arm as `8 (03)`; the point estimate `8` cm is unaffected, and `03`
+   is noted as a typographical omission of the decimal point in the SE (`0.3`).
+5. **Canonical sign convention for week-8 tumor change (`RCFB8_SLD`).** The
+   canonical register covariate `RCFB8_SLD` is defined as `(TS(8) - BASE) /
+   BASE` (negative = shrinkage), whereas Wang et al. (2009) define `PTR_wk8 =
+   (BASE - TS(8)) / BASE` (positive = shrinkage). Each included OS model
+   computes `ptr_wk8 <- -RCFB8_SLD` inside `model()` so the published Table 3
+   slope `alpha3` (`1.07`, `0.42`, `0.38`) is preserved verbatim without a sign
+   flip.
+6. **Two-subpopulation mixture proportions in `PB` and `ET`.** Table 2 footnote
+   a and Results (p. 168) report that the fast-shrinkage subpopulation
+   constituted 12% of `PB` and 20% of `ET` patients without tabulating standard
+   errors. Both proportions are encoded as estimated (`p_cohort1 <- 0.12` and
+   `p_cohort1 <- 0.20`) inside rxode2's native `mix()` construct (`mixest = 1`
+   fast, `mixest = 2` slow).
+7. **Pooled vs. trial-specific covariates in Table 5 comparison.** Wang et al.
+   (2009) generated Table 5 and Figure 2 by resampling each trial's actual
+   observed baseline covariates, excluded proportion, and empirical-Bayes
+   `PTR_wk8` values (Methods, p. 173). Because per-trial ECOG distributions and
+   per-trial excluded fractions are not published separately (Table 4 pools by
+   line of therapy), the virtual-cohort simulation above applies the pooled
+   line-of-therapy ECOG and excluded proportions (`26.5%` first-line, `28.5%`
+   second-line) to every arm, which accounts for the modest (~5-18%) shift
+   between virtual-cohort and published Table 5 medians (for example, Trial 3
+   enrolled more ECOG 2-3 patients than Trial 4).
+8. **No drug-exposure input.** As noted by Wang et al. (2009) (Discussion,
+   p. 171), the tumor-size models do not include drug dose or exposure and
+   reflect each trial's single clinical regimen.
+9. **Errata check.** No published corrigendum or erratum for
+   `doi:10.1038/clpt.2009.64` is known or reflected in the on-disk source PDF
+   (verified against the 2009 published version).

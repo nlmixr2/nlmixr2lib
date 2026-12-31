@@ -1,0 +1,32 @@
+names:
+- AUC_ADU
+type: continuous
+scope: specific
+units: mg*day/L
+description: 'Time-varying aducanumab serum AUC over the 4-week Q4W dosing interval
+  at steady state, used as the driver of the linear stimulation term on the amyloid
+  plaque elimination rate Kout in the van Maanen 2025 amyloid plaque turnover model
+  (paper Eq 6: `Stim_ADU = slope_adu * (AUC_ADU / MW_ADU)`). The van Maanen 2025 analysis
+  derives aducanumab AUC from the upstream Sevigny 2016 phase 1b popPK study (Table
+  S1) with linear dose scaling where the target dose differs from the source PK study
+  dose. Units: milligrams * day per litre. Must be in mg*day/L (not mg*h/mL, not ug*h/mL)
+  so that `AUC_ADU / MW_ADU_g_per_mol` evaluates in mmol*day/L = mM*day and the paper''s
+  slope units (mM^-1 * day^-1) multiply to a dimensionless stimulation term. Conversion
+  from mg*h/L: divide by 24. Document per-model via `covariateData[[AUC_ADU]]$units`.'
+source_aliases:
+- alias: AUC_mAb
+  note: '`AUC_mAb` (for aducanumab) -- printed name in van Maanen 2025 Eq 6 and Figure
+    1.'
+  from: bullet
+example_models: vanMaanen_2025_amyloid.R
+notes: 'Reference: enters via linear form `slope_adu * AUC_ADU / MW_ADU`. Set to 0
+  in periods where aducanumab is not administered so the stimulation term vanishes
+  and Kout returns to its typical (undrugged) value. Reference regimen (Table S3):
+  EMERGE/ENGAGE high-dose titration -> target 10 mg/kg IV Q4W, giving a typical steady-state
+  4-week AUC of approximately 1944 mg*day/L for a 70 kg subject at CL approximately
+  0.36 L/day. Specific scope. Sibling anti-A-beta mAb AUC canonicals `AUC_DON` (donanemab),
+  `AUC_GAN` (gantenerumab), `AUC_LEC` (lecanemab) follow the same convention and are
+  consumed by the same van Maanen 2025 model.'
+gloss: canonical for aducanumab serum AUC over the 4-week dosing interval at steady
+  state
+section: Drug exposure metrics

@@ -1,0 +1,28 @@
+names:
+- ledk50
+type: paper-named-param
+role: 'Log-transformed dose RATE (amount / time) leaving the K-PD virtual compartment
+  `depot_kpd` that produces half the maximal effect, i.e. the K-PD sibling of `lec50`:
+  with `dr = kel * depot_kpd`, the effect is `emax * dr / (edk50 + dr)`. Carries amount-per-time
+  units (mg/h, mg/week, ng/month), NOT concentration units. Inside `model()` the bare
+  name is `edk50`.'
+source_aliases:
+- alias: EDK50
+  note: '`EDK50` -- the standard K-PD notation (Jacqmin et al. 2007); Carreno 2025
+    Table 2, Shoji 2017 Table 2.'
+  from: bullet
+- alias: lekd50
+  note: '`lekd50` -- letter-transposed spelling of the same quantity carried by `Mori_2018_zoledronicAcid.R`
+    and `Wang_2023_zoledronicAcid_mbma.R`.'
+  from: bullet
+example_models:
+- Carreno_2025_linerixibat.R
+- Shoji_2017_fosdagrocorat_oc.R
+- Shoji_2017_fosdagrocorat_p1np.R
+notes: Use with `lkel` and the `depot_kpd` compartment, which define `dr`. Distinct
+  from `led50`, a half-maximal administered DOSE (amount), and from `lec50`, a half-maximal
+  concentration; a K-PD model has no measured concentration, so reusing `lec50` would
+  misstate the units. A downstream user must read the rate units off `label()`, since
+  the time base depends on the model.
+gloss: canonical log-transformed K-PD dose rate giving half-maximal effect
+section: Paper-named mechanistic parameters

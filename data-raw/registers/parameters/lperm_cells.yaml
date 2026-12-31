@@ -1,0 +1,13 @@
+names:
+- lperm_cells
+- sa_cells
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lperm_cells: log-transformed permeability of lung cells.
+  sa_cells: surface area of lung cells.
+example_models:
+- Karakitsios_2024_ethambutol_human_fromMouse_pbpk.R
+- Karakitsios_2025_bedaquiline_dog_pbpk.R
+gloss: canonical parameters shared by the Karakitsios 2024 and Karakitsios 2025 models
+section: Parameters shared within one model lineage

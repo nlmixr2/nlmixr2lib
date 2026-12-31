@@ -1,0 +1,22 @@
+names:
+- lq_vitreous
+type: log-transformed-pk
+role: 'Bidirectional distribution clearance (volume / time) between the vitreous humor
+  of an eye and the central compartment: `d/dt(vitreous) = q_vitreous / vc * central
+  - q_vitreous / v_vitreous * vitreous`, with the mirror term in `central`. A member
+  of the `lq_<destination>` family (`lq_milk`, `lq_elf`), where the destination token
+  is the compartment name. In a two-eye model the same `q_vitreous` serves both `vitreous`
+  and `vitreous_fellow`. The bare form `q_vitreous` is used inside `model`.'
+source_aliases:
+- alias: QE
+  note: '`QE` -- Bihorel 2026 Table 1 (''QE: Ocular clearance for AFL-2'') and Figure
+    1 ODEs.'
+  from: bullet
+example_models: Bihorel_2026_aflibercept.R
+notes: Not an alias of `lq` / `lq2`, which mean exchange with `peripheral1` / `peripheral2`;
+  Bihorel 2026 carries all three clearances in one model. After an intravitreal dose
+  the systemic profile is limited by this clearance, so it sets the apparent terminal
+  half-life in plasma.
+gloss: canonical log-transformed ocular clearance between the vitreous and the central
+  compartment
+section: Paper-named mechanistic parameters

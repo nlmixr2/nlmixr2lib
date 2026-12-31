@@ -1,0 +1,10 @@
+names:
+- vcell
+type: paper-named-param
+role: Volume of a single cell.
+example_models:
+- Carter_2020_pitavastatin_eltrombopag_invitro.R
+- Lazarou_2020_pembrolizumab_qsp.R
+- Vasalou_2024_trastuzumabDeruxtecan_invitro_qsp.R
+gloss: canonical volume of a single cell
+section: Paper-named mechanistic parameters

@@ -1,0 +1,53 @@
+names:
+- a_il17
+- a_il17_ctl
+- a_il17_th17
+- a_il1b
+- a_il1b_at2
+- a_il1b_i
+- a_il1b_m1
+- a_il2
+- a_il2_dc
+- a_il2_th1
+- a_il6
+- a_il6_at1
+- a_il6_at2
+- a_il6_i
+- a_il6_m1
+- a_il6_neu
+- a_il6_th17
+- a_m1
+- a_n
+- a_spd
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  a_il17: overall IL-17 production scaling factor in a viral lung-immunity model.
+  a_il17_ctl: IL-17 production per activated CTL in a viral lung-immunity model.
+  a_il17_th17: IL-17 production per activated Th17 cell in a viral lung-immunity model.
+  a_il1b: overall IL-1beta production scaling factor in a viral lung-immunity model.
+  a_il1b_at2: IL-1beta production per damaged alveolar cell in a viral lung-immunity
+    model.
+  a_il1b_i: IL-1beta production per infected AT2 cell in a viral lung-immunity model.
+  a_il1b_m1: IL-1beta production per activated M1 macrophage in a viral lung-immunity
+    model.
+  a_il2: overall IL-2 production scaling factor in a viral lung-immunity model.
+  a_il2_dc: IL-2 production per mature dendritic cell in a viral lung-immunity model.
+  a_il2_th1: IL-2 production per activated Th1 cell in a viral lung-immunity model.
+  a_il6: overall IL-6 production scaling factor in a viral lung-immunity model.
+  a_il6_at1: IL-6 production per damaged AT1 cell in a viral lung-immunity model.
+  a_il6_at2: IL-6 production per damaged AT2 cell in a viral lung-immunity model.
+  a_il6_i: IL-6 production per infected AT2 cell in a viral lung-immunity model.
+  a_il6_m1: IL-6 production per activated M1 macrophage in a viral lung-immunity model.
+  a_il6_neu: IL-6 production per activated neutrophil in a viral lung-immunity model.
+  a_il6_th17: IL-6 production per activated Th17 cell in a viral lung-immunity model.
+  a_m1: M1 macrophage activation rate in a viral lung-immunity model.
+  a_n: neutrophil activation rate in a viral lung-immunity model.
+  a_spd: SP-D release rate per damaged or killed alveolar cell in a lung-immunity
+    model.
+example_models:
+- Dai_2021_covid19_qsp.R
+- Rao_2023_covid19_qsp.R
+gloss: canonical parameters shared by the Dai 2021 and Rao 2023 models, part 2 of
+  8
+section: Parameters shared within one model lineage

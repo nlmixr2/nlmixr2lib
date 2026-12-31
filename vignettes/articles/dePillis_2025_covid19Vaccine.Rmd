@@ -215,14 +215,14 @@ sim <- rxode2::rxSolve(nlme, ev_coh, returnType = "data.frame") |>
 
 ```{r fig3-compare}
 indiv <- sim |>
-  distinct(id, SARS_SEROPOS, r1, r2, r3, r4, nab0) |>
+  distinct(id, SARS_SEROPOS, kin_neutralizing_antibody, r2, r3, r4, nab0) |>
   mutate(group = ifelse(SARS_SEROPOS == 1, "Convalesced", "Naive")) |>
-  pivot_longer(c(nab0, r1, r2, r3, r4), names_to = "parameter", values_to = "value") |>
+  pivot_longer(c(nab0, kin_neutralizing_antibody, r2, r3, r4), names_to = "parameter", values_to = "value") |>
   mutate(logit_value = qlogis(value))
 
 fig3_ref <- data.frame(
   group = rep(c("Naive", "Convalesced"), each = 5),
-  parameter = rep(c("nab0", "r1", "r2", "r3", "r4"), 2),
+  parameter = rep(c("nab0", "kin_neutralizing_antibody", "r2", "r3", "r4"), 2),
   fig3_median = c(-10.5, -2.9, -2.3, -7.0, -4.6, 7.0, -6.3, -8.7, -8.2, -6.65)
 )
 

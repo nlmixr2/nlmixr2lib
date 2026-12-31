@@ -155,13 +155,13 @@ An_2012_mitoxantrone_human_pbpk <- function() {
     # Clint = Q_H * CL / (fu * Q_H - fu * CL); the paper Methods
     # section states the resulting values are Clint_H = 250 L/h and
     # Clint_R = 27 L/h for the human simulation.
-    lcl_int_h <- fixed(log(250));        label("Hepatic intrinsic clearance Clint_H (L/h)")         # An 2012 Methods text ("Clint,H and Clint,R used in human simulation were 250 L/h and 27 L/h")
-    lcl_int_r <- fixed(log(27));         label("Renal intrinsic clearance Clint_R (L/h)")           # An 2012 Methods text (same sentence)
+    lclint_hepatic <- fixed(log(250));        label("Hepatic intrinsic clearance Clint_H (L/h)")         # An 2012 Methods text ("Clint,H and Clint,R used in human simulation were 250 L/h and 27 L/h")
+    lclint_renal <- fixed(log(27));         label("Renal intrinsic clearance Clint_R (L/h)")           # An 2012 Methods text (same sentence)
 
     # Permeability-surface area product -- allometrically scaled from the
     # mouse PS = 1.44 mL/min via paper Eq 13 PS = A * M^B with B = 0.75
     # (fixed) and yielded PS_human = 31.1 L/h.
-    lps_rem <- fixed(log(31.1));         label("Permeability-surface area product, remainder PS (L/h)") # An 2012 Methods text ("PSt used in the human simulation was 31.1 L/h")
+    lps_remainder <- fixed(log(31.1));         label("Permeability-surface area product, remainder PS (L/h)") # An 2012 Methods text ("PSt used in the human simulation was 31.1 L/h")
 
     # Residual error -- the An and Morris 2012 human simulation is a
     # forward typical-value projection only; no residual error
@@ -235,9 +235,9 @@ An_2012_mitoxantrone_human_pbpk <- function() {
     k_dna   <- exp(lk_dna)
     k_macro <- exp(lk_macro)
 
-    cl_int_h <- exp(lcl_int_h)
-    cl_int_r <- exp(lcl_int_r)
-    ps_rem   <- exp(lps_rem)
+    clint_hepatic <- exp(lclint_hepatic)
+    clint_renal <- exp(lclint_renal)
+    ps_remainder   <- exp(lps_remainder)
 
     # ===== Concentrations (mg/L) and plasma uM conversion =====
     c_plasma <- central / vp
@@ -275,11 +275,11 @@ An_2012_mitoxantrone_human_pbpk <- function() {
     d/dt(brain)  <- q_brain  * (c_plasma - c_brain  / kp_brain)
 
     d/dt(liver)  <- q_liver  * (c_plasma - c_liver  / kp_liver) -
-                    cl_int_h * fu * (c_liver  / kp_liver)
+                    clint_hepatic * fu * (c_liver  / kp_liver)
     d/dt(kidney) <- q_kidney * (c_plasma - c_kidney / kp_kidney) -
-                    cl_int_r * fu * (c_kidney / kp_kidney)
+                    clint_renal * fu * (c_kidney / kp_kidney)
 
-    flux_perm <- ps_rem * fu * (c_isf_rem - c_int_rem / kp_rem)
+    flux_perm <- ps_remainder * fu * (c_isf_rem - c_int_rem / kp_rem)
     d/dt(is_remainder)  <- q_rem * (c_plasma - c_isf_rem) - flux_perm
     d/dt(int_remainder) <- flux_perm
 

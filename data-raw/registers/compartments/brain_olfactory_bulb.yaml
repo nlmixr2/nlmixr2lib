@@ -1,0 +1,16 @@
+names:
+- brain_olfactory_bulb
+role: Olfactory bulb. Distinguished from every other brain region by receiving a direct
+  nose-to-brain input from the nasal olfactory epithelium (`depot_brain`) in addition
+  to its perfusion from brain blood, which makes it the first CNS region to rise after
+  inhalation exposure to a nose-to-brain-transported agent. Holds the FREE amount;
+  the bound pool is `bound_brain_olfactory_bulb`.
+source_aliases:
+- alias: OFB
+  note: '`OFB` / `ABROB` / `KINOBC` / `BMAXOBC` -- Campbell 2023 supplement code notation.'
+  from: bullet
+example_models:
+- Campbell_2023_manganese_monkey_pbpk.R
+- Campbell_2023_manganese_human_pbpk.R
+gloss: canonical olfactory bulb compartment
+section: Brain-region namespace

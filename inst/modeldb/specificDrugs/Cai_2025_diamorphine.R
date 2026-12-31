@@ -277,7 +277,7 @@ Cai_2025_diamorphine <- function() {
     # supplement reference 2); reported as constants with no uncertainty.
     # The model has exactly one clearance, so these need no analyte suffix.
     # ----------------------------------------------------------------
-    ltm50_cl <- fixed(log(58.1))
+    ltmat50 <- fixed(log(58.1))
     label("Postmenstrual age at which morphine clearance reaches 50% of the mature value, literature value (week)")  # Supplementary Material S2 Eq. 5: TM50 = 58.1
 
     e_age_cl_hill <- fixed(3.58)
@@ -339,7 +339,7 @@ Cai_2025_diamorphine <- function() {
     # the supplement's Mlxtran code 1 / (1 + (TM50/PMA)^Hill); the latter
     # form is used here. In an adult the multiplier is numerically 1.
     pma           <- 40 + AGE * 52
-    tm50_cl       <- exp(ltm50_cl)
+    tm50_cl       <- exp(ltmat50)
     maturation_cl <- 1 / (1 + (tm50_cl / pma)^e_age_cl_hill)
 
     # ----------------------------------------------------------------

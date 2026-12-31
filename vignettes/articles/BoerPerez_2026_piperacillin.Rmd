@@ -58,7 +58,7 @@ collects them in one place for review.
 | `e_wt_cl` (allometric exponent on CL) | `0.75` (fixed) | Methods eq. 3, k = 0.75 for CL |
 | `e_wt_vc` (allometric exponent on V) | `1.0` (fixed) | Methods eq. 3, k = 1 for V |
 | `e_creat_cl` (theta_SCr; power exponent on (CREAT/0.4) for CL) | `-0.635` | Boer-Perez 2026 Table 2: theta_SCr = -0.635 (RSE 36%) |
-| `pma50_cl` (TM50 for PMA Hill on CL, weeks) | `47.7` (fixed from Rhodin 2009) | Boer-Perez 2026 Methods + Discussion; Rhodin et al. 2009 Pediatr Nephrol 24:67-76 |
+| `tmat50_cl` (TM50 for PMA Hill on CL, weeks) | `47.7` (fixed from Rhodin 2009) | Boer-Perez 2026 Methods + Discussion; Rhodin et al. 2009 Pediatr Nephrol 24:67-76 |
 | `h_pma_cl` (Hill coefficient on PMA, unitless) | `3.4` (fixed from Rhodin 2009) | Boer-Perez 2026 Methods + Discussion; Rhodin et al. 2009 |
 | `bw_ref` (reference body weight, kg) | `1.76` | Boer-Perez 2026 Table 1 cohort median; Table 2 covariate equation denominator |
 | `creat_ref` (reference SCr, mg/dL) | `0.4` | Boer-Perez 2026 Table 1 cohort median; Table 2 covariate equation denominator |

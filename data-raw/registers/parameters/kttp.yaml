@@ -1,0 +1,11 @@
+names:
+- kttp
+type: paper-named-param
+role: Bare counterpart of `lkttp`; the per-subject rate constant used inside `model`.
+source_aliases:
+- alias: kTTP
+  note: '`kTTP`, `SLOPE` -- see `lkttp`.'
+  from: bullet
+example_models: Wijk_2026_rifampicin.R
+gloss: canonical bare first-order rate of exponential time-to-positivity rise
+section: Paper-named mechanistic parameters

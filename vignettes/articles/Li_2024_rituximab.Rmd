@@ -1,0 +1,593 @@
+---
+title: "Rituximab (Li 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rituximab (Li 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Li_2024_rituximab"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Li_2024_rituximab"))$description`
+* Article: [Front Pharmacol 15:1526936 (2024)](https://doi.org/10.3389/fphar.2024.1526936) (open access, PMC11746908)
+
+Rituximab serum concentrations were not measured in this retrospective pediatric
+idiopathic nephrotic syndrome (INS) cohort. Li et al. (2024) therefore developed
+a kinetic-pharmacodynamic (K-PD) indirect-response turnover model in Phoenix
+NLME (version 8.4) linking a virtual decaying rituximab dose compartment (`A1`)
+to stimulation of CD19+ B-cell elimination (`E`), with baseline serum total
+immunoglobulin A (IgA) as a power covariate on `ED50` (Section 2.5.2, Eqs 1-3;
+Supplementary Figure S1):
+
+```
+dA1/dt = -Ke * A1
+dE/dt  = Kin - Kout * (1 + Emax * A1^gamma / (A1^gamma + ED50^gamma)) * E
+E(0)   = Kin / Kout
+ED50_i = ED50_pop * (IgA_i / 1.15)^beta * exp(eta_ED50)
+```
+
+In the packaged model, `A1` is the canonical K-PD compartment `depot_kpd` (mg),
+`E` is `bcell` (peripheral-blood CD19+ B-cell count, cells/uL), and baseline
+serum IgA is carried in the canonical covariate column `IMMUNOGLOBULIN_A` (g/L).
+
+# Population
+
+The K-PD model was developed from 526 peripheral-blood CD19+ B-cell
+observations in 59 children with INS treated with their first course of
+rituximab at the Department of Nephrology, Children's Hospital of Fudan
+University (Shanghai, China) between January 2014 and December 2022, nested
+within a larger 143-child relapse cohort (Li 2024 Sections 2.1-2.2 and 3.3.1;
+Supplementary Table S3). Of the 59 children in the K-PD cohort, 15 (25.4%) were
+female and 44 were male. Median age at rituximab treatment was 5.5 years (IQR
+3.3-7.8 years) and median body surface area (BSA) was 0.82 m^2 (IQR 0.68-1.10
+m^2). Baseline serum IgA was 1.15 +/- 0.52 g/L (range 0.11-2.26 g/L), and
+median baseline CD19+ B-cell count was 727.18 cells/uL (IQR 423.60-964.76
+cells/uL).
+
+The standard clinical regimen consisted of two weekly IV infusions of rituximab
+at 375 mg/m^2 (maximum 500 mg per infusion) after attaining remission, with
+premedication (methylprednisolone, acetaminophen, and antiallergy agents) 30 min
+prior to infusion. Corticosteroids and concomitant immunosuppressants were
+tapered and discontinued within 3-6 months, and mycophenolate mofetil
+(20-30 mg/kg/day, adjusted to AUC0-12h of 30-60 mg*h/L) was used to maintain
+remission after B-cell repletion. CD19+ B-cell counts fell below 10 cells/uL in
+all patients and recovered in 5.1 +/- 1.2 months (repletion defined as >10
+cells/uL or >1% of total lymphocytes).
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("Li_2024_rituximab"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded as inline comments in
+`inst/modeldb/specificDrugs/Li_2024_rituximab.R`. The table below collects all
+equations, parameter estimates, dimensional units, and source locations in one
+place.
+
+| Element | Packaged value | Units | Source location |
+|---|---|---|---|
+| `d/dt(depot_kpd) = -kel * depot_kpd` | ODE | mg/day | Section 2.5.2 Eq 1; Supplementary Figure S1 |
+| `d/dt(bcell) = kin - kout * (1 + emax * depot_kpd^hill / (depot_kpd^hill + ed50^hill)) * bcell` | ODE | cells/uL/day | Section 2.5.2 Eq 2; Supplementary Figure S1 |
+| `bcell(0) = kin / kout` | 591.43 (typical) | cells/uL | Section 2.5.2 text ("baseline E = Kin/Kout") |
+| Covariate model on `ed50` | `(IMMUNOGLOBULIN_A / 1.15)^1.39` | unitless | Section 2.5.2 Eq 3; Section 3.3.1; Table 2 |
+| `lkel` (`Ke`) | `log(0.049)` | 1/day | Table 2: Ke = 0.049 /day (RSE 9.9%) |
+| `lkin` (`Kin`) | `log(4.14)` | cells/uL/day | Table 2: Kin = 4.14 /day (RSE 10.8%) |
+| `lkout` (`Kout`) | `log(0.007)` | 1/day | Table 2: Kout = 0.007 /day (RSE 11.4%) |
+| `lemax` (`Emax`) | `log(389.7)` | unitless | Table 2: Emax = 389.7 (RSE 15.5%) |
+| `led50` (`ED50`) | `log(1.31)` | mg | Table 2: ED50 = 1.31 mg (RSE 58.2%) |
+| `hill` (`gamma`) | `6.65` | unitless | Table 2: gamma = 6.65 (RSE 21.8%) |
+| `e_immunoglobulin_a_ed50` | `1.39` | unitless | Table 2: IgA on ED50 = 1.39 (RSE 17.2%) |
+| `etalkel` | `0.017797` | variance | Table 2: omega_Ke = 13.4% (RSE 15.2%, shrinkage 44.2%); `log(0.134^2 + 1)` |
+| `etalkin` | `0.133555` | variance | Table 2: omega_in = 37.8% (RSE 11.6%, shrinkage 21.3%); `log(0.378^2 + 1)` |
+| `etalkout` | `0.060155` | variance | Table 2: omega_out = 24.9% (RSE 17.6%, shrinkage 46.4%); `log(0.249^2 + 1)` |
+| `etalemax` | `0.288245` | variance | Table 2: omega_Emax = 57.8% (RSE 14.4%, shrinkage 17.5%); `log(0.578^2 + 1)` |
+| `etaled50` | `0.825792` | variance | Table 2: omega_ED50 = 113.3% (RSE 62.5%, shrinkage 27.6%); `log(1.133^2 + 1)` |
+| `addSd` | `2.56` | cells/uL | Table 2: sigma_add = 2.56 (RSE 4.2%; Table 2 prints "mg" as a unit typo) |
+| `propSd` | `0.40` | fraction | Table 2: sigma_prop = 0.40 (RSE 7.6%; Table 2 prints "%" for a fraction) |
+
+Dimensional consistency: `depot_kpd` and `ed50` are both in mg so
+`depot_kpd^hill / (depot_kpd^hill + ed50^hill)` is dimensionless; `kel` is in
+1/day so `d/dt(depot_kpd)` has units mg/day; `bcell` is in cells/uL, `kin` is in
+cells/uL/day, and `kout` is in 1/day so both terms in `d/dt(bcell)` have units
+cells/uL/day and `bcell(0) = kin / kout` has units cells/uL.
+
+# Virtual cohort and simulation setup
+
+Original patient data are not publicly available. Following Li 2024 Discussion
+(Section 4), BSA-scaled doses (`375 mg/m^2` and `750 mg/m^2`) are converted to
+milligrams using the cohort median BSA of 0.82 m^2 (`307.5 mg` and `615 mg`,
+respectively), and reference baseline IgA is set to `1.15 g/L`.
+
+```{r cohort}
+mod <- readModelDb("Li_2024_rituximab")
+mod_typ <- rxode2::zeroRe(mod)
+
+bsa_med <- 0.82
+iga_ref <- 1.15
+
+regimen_spec <- list(
+  "375 mg/m2 x 4" = list(times = c(0, 7, 14, 21), amt = 375 * bsa_med),
+  "750 mg/m2 x 2" = list(times = c(0, 14), amt = 750 * bsa_med),
+  "375 mg/m2 x 2" = list(times = c(0, 7), amt = 375 * bsa_med),
+  "750 mg/m2 x 1" = list(times = 0, amt = 750 * bsa_med),
+  "375 mg/m2 x 1" = list(times = 0, amt = 375 * bsa_med),
+  "100 mg x 1" = list(times = 0, amt = 100),
+  "Six monthly 100 mg" = list(times = c(0, 30, 60, 90, 120, 150), amt = 100),
+  "Three 200 mg every 2 monthly" = list(times = c(0, 60, 120), amt = 200),
+  "Three 150 mg every 2 monthly" = list(times = c(0, 60, 120), amt = 150),
+  "Three 100 mg every 2 monthly" = list(times = c(0, 60, 120), amt = 100)
+)
+
+make_regimen_events <- function(reg_name, n_subj, obs_times, iga = iga_ref, id_offset = 0L) {
+  spec <- regimen_spec[[reg_name]]
+  ids <- id_offset + seq_len(n_subj)
+  doses <- tidyr::crossing(id = ids, time = spec$times) |>
+    dplyr::mutate(
+      amt = spec$amt,
+      evid = 1L,
+      cmt = "depot_kpd",
+      IMMUNOGLOBULIN_A = iga,
+      regimen = reg_name
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_times) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "bcell",
+      IMMUNOGLOBULIN_A = iga,
+      regimen = reg_name
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+```
+
+# Deterministic structural checks
+
+Before replicating the published figures, verify four analytical properties of
+the packaged ODE system:
+
+1. **Steady-state hold:** without dosing, `bcell` stays at
+   `Kin / Kout = 4.14 / 0.007 = 591.43 cells/uL` across 365 days.
+2. **Saturated depletion nadir:** while `depot_kpd >> ED50`, `bcell` settles at
+   `rbase / (1 + Emax) = 591.43 / 390.7 = 1.514 cells/uL`.
+3. **Dose-doubling shift:** doubling a single dose (`750 mg/m^2 x 1` vs
+   `375 mg/m^2 x 1`) extends B-cell depletion by `log(2) / Ke = 14.15 days`
+   (matching the 133 vs 119 day difference of 14 days in Li 2024 Table 3).
+4. **Turnover half-lives:** `log(2) / Ke = 14.15 days` (rituximab virtual dose)
+   and `log(2) / Kout = 99.02 days` (CD19+ B-cell turnover), matching Section
+   3.3.1 (14.1 days and 99 days).
+
+```{r deterministic-checks}
+ev_nodose <- data.frame(
+  id = 1L,
+  time = seq(0, 365, by = 5),
+  amt = 0,
+  evid = 0L,
+  cmt = "bcell",
+  IMMUNOGLOBULIN_A = iga_ref
+)
+sim_ss <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_nodose,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+rbase_expected <- 4.14 / 0.007
+stopifnot(max(abs(sim_ss$bcell / rbase_expected - 1)) < 1e-8)
+
+# Typical-value profiles for all 10 regimens (used for Figure 5A and checks)
+ev_typ_all <- dplyr::bind_rows(lapply(seq_along(regimen_spec), function(i) {
+  make_regimen_events(
+    names(regimen_spec)[i],
+    n_subj = 1L,
+    obs_times = seq(0, 365, by = 0.5),
+    id_offset = as.integer(i - 1L)
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_typ_all[, c("id", "time", "evid")])))
+
+sim_typ_all <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ_all,
+  keep = c("regimen", "IMMUNOGLOBULIN_A"),
+  rtol = 1e-8,
+  atol = 1e-10,
+  returnType = "data.frame"
+)
+stopifnot(all(sim_typ_all$bcell >= -1e-6 * max(sim_typ_all$bcell, na.rm = TRUE)))
+
+nadir_expected <- rbase_expected / (1 + 389.7)
+nadir_375x4 <- min(sim_typ_all$bcell[sim_typ_all$regimen == "375 mg/m2 x 4"])
+stopifnot(abs(nadir_375x4 / nadir_expected - 1) < 0.01)
+
+first_repletion <- function(time, bcell, threshold = 10) {
+  i_min <- which.min(bcell)
+  idx <- which(seq_along(time) > i_min & bcell >= threshold)
+  if (length(idx) == 0L) NA_real_ else time[idx[1]]
+}
+
+t_rep_typ <- sim_typ_all |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(t_repletion = first_repletion(time, bcell, 10), .groups = "drop")
+
+shift_days <- t_rep_typ$t_repletion[t_rep_typ$regimen == "750 mg/m2 x 1"] -
+  t_rep_typ$t_repletion[t_rep_typ$regimen == "375 mg/m2 x 1"]
+stopifnot(abs(shift_days - log(2) / 0.049) < 1.0)
+
+tibble::tibble(
+  check = c(
+    "Unperturbed baseline E(0) (cells/uL)",
+    "Saturated nadir (cells/uL)",
+    "Dose-doubling shift, 750 vs 375 mg/m2 x 1 (days)",
+    "Rituximab virtual-dose t1/2 (days)",
+    "CD19+ B-cell turnover t1/2 (days)"
+  ),
+  expected = c(rbase_expected, nadir_expected, log(2) / 0.049, log(2) / 0.049, log(2) / 0.007),
+  simulated = c(mean(sim_ss$bcell), nadir_375x4, shift_days, log(2) / 0.049, log(2) / 0.007)
+) |>
+  dplyr::mutate(dplyr::across(c(expected, simulated), \(x) round(x, 2))) |>
+  dplyr::rename(Check = check, Expected = expected, Simulated = simulated) |>
+  knitr::kable(caption = "Deterministic structural verification of the packaged K-PD model.")
+```
+
+# Replicate published figures
+
+## Figure 4F: Effect of baseline serum IgA on B-cell repletion
+
+Li 2024 Figure 4F simulates two weekly `375 mg/m^2` rituximab infusions across
+the minimum (`0.11 g/L`), median (`1.15 g/L`), and maximum (`2.26 g/L`) baseline
+serum IgA levels observed in the K-PD cohort (note that Section 3.3.2 and Figure
+4F print `g/dL` as a unit typo for `g/L`).
+
+```{r figure-4f}
+iga_levels <- tibble::tribble(
+  ~iga_label,           ~iga_val,
+  "Minimum (0.11 g/L)", 0.11,
+  "Median (1.15 g/L)",  1.15,
+  "Maximum (2.26 g/L)", 2.26
+)
+
+ev_4f <- dplyr::bind_rows(lapply(seq_len(nrow(iga_levels)), function(i) {
+  make_regimen_events(
+    "375 mg/m2 x 2",
+    n_subj = 1L,
+    obs_times = seq(0, 365, by = 0.5),
+    iga = iga_levels$iga_val[i],
+    id_offset = as.integer(i - 1L)
+  ) |>
+    dplyr::mutate(iga_label = iga_levels$iga_label[i])
+}))
+stopifnot(!anyDuplicated(unique(ev_4f[, c("id", "time", "evid")])))
+
+sim_4f <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_4f,
+  keep = c("iga_label", "IMMUNOGLOBULIN_A"),
+  returnType = "data.frame"
+)
+sim_4f$iga_label <- factor(sim_4f$iga_label, levels = iga_levels$iga_label)
+
+rep_4f <- sim_4f |>
+  dplyr::group_by(iga_label) |>
+  dplyr::summarise(
+    t_repletion = first_repletion(time, bcell, 10),
+    bcell_day360 = bcell[which.min(abs(time - 360))],
+    .groups = "drop"
+  )
+stopifnot(
+  rep_4f$t_repletion[rep_4f$iga_label == "Minimum (0.11 g/L)"] >
+    rep_4f$t_repletion[rep_4f$iga_label == "Median (1.15 g/L)"],
+  rep_4f$t_repletion[rep_4f$iga_label == "Median (1.15 g/L)"] >
+    rep_4f$t_repletion[rep_4f$iga_label == "Maximum (2.26 g/L)"]
+)
+
+ggplot(sim_4f, aes(time, bcell, colour = iga_label)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey40") +
+  scale_colour_manual(values = c("red", "black", "blue")) +
+  coord_cartesian(xlim = c(0, 365), ylim = c(0, 600)) +
+  labs(
+    x = "Time (days)",
+    y = "CD19+ B-cell counts (cells/uL)",
+    colour = "Baseline serum IgA",
+    title = "Effect of baseline serum IgA on post-rituximab B-cell repletion",
+    caption = "Replicates Figure 4F of Li 2024 (two weekly 375 mg/m^2 infusions at BSA = 0.82 m^2; dashed line y = 10 cells/uL)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4f-table}
+rep_4f |>
+  dplyr::mutate(
+    t_repletion = round(t_repletion, 1),
+    bcell_day360 = round(bcell_day360, 1)
+  ) |>
+  dplyr::rename(
+    "Baseline IgA level" = iga_label,
+    "Time to repletion >= 10 cells/uL (days)" = t_repletion,
+    "CD19+ count at day 360 (cells/uL)" = bcell_day360
+  ) |>
+  knitr::kable(caption = "Simulated IgA covariate impact on B-cell repletion (Li 2024 Figure 4F).")
+```
+
+## Figure 5A: Typical-value CD19+ B-cell profiles across 10 regimens
+
+```{r figure-5a}
+sim_typ_all$regimen <- factor(sim_typ_all$regimen, levels = names(regimen_spec))
+
+ggplot(sim_typ_all, aes(time, bcell, colour = regimen)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey40") +
+  coord_cartesian(xlim = c(0, 365), ylim = c(0, 650)) +
+  labs(
+    x = "Time (days)",
+    y = "CD19+ B-cell counts (cells/uL)",
+    colour = "Dosing regimen",
+    title = "Simulated CD19+ B-cell suppression across 10 rituximab regimens",
+    caption = "Replicates Figure 5A of Li 2024 (typical patient: BSA = 0.82 m^2, IgA = 1.15 g/L; dashed line y = 10 cells/uL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "right")
+```
+
+## Figure 5B and Table 3: Stochastic dosing simulations
+
+Each of the 10 regimens in Li 2024 Table 3 is simulated with between-subject
+variability (`n = 200` virtual patients per arm, disjoint IDs) at the reference
+baseline IgA (`1.15 g/L`) and cohort median BSA (`0.82 m^2`).
+
+```{r simulate-table3}
+# `set.seed()` seeds R's RNG, while rxode2 partitions simulation streams per
+# solver thread. Downstream assertions below use generous tolerances that hold
+# across solver thread counts.
+set.seed(2024)
+n_per_arm <- 200L
+obs_grid_t3 <- seq(0, 365, by = 1)
+
+ev_t3 <- dplyr::bind_rows(lapply(seq_along(regimen_spec), function(i) {
+  make_regimen_events(
+    names(regimen_spec)[i],
+    n_subj = n_per_arm,
+    obs_times = obs_grid_t3,
+    iga = iga_ref,
+    id_offset = as.integer((i - 1L) * n_per_arm)
+  )
+}))
+stopifnot(!anyDuplicated(unique(ev_t3[, c("id", "time", "evid")])))
+
+sim_t3 <- rxode2::rxSolve(
+  mod,
+  events = ev_t3,
+  keep = c("regimen", "IMMUNOGLOBULIN_A"),
+  returnType = "data.frame"
+)
+```
+
+```{r figure-5b}
+# Replicates Figure 5B of Li 2024: Three 100 mg every 2 months (P5-P95 and P10-P90 bands)
+fig5b_sum <- sim_t3 |>
+  dplyr::filter(regimen == "Three 100 mg every 2 monthly") |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    P05 = stats::quantile(bcell, 0.05, na.rm = TRUE),
+    P10 = stats::quantile(bcell, 0.10, na.rm = TRUE),
+    P50 = stats::quantile(bcell, 0.50, na.rm = TRUE),
+    P90 = stats::quantile(bcell, 0.90, na.rm = TRUE),
+    P95 = stats::quantile(bcell, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(fig5b_sum, aes(time, P50)) +
+  geom_ribbon(aes(ymin = P05, ymax = P95, fill = "P5-P95"), alpha = 0.45) +
+  geom_ribbon(aes(ymin = P10, ymax = P90, fill = "P10-P90"), alpha = 0.70) +
+  geom_line(colour = "steelblue4", linewidth = 0.8) +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey30") +
+  scale_fill_manual(values = c("P5-P95" = "#9ecae1", "P10-P90" = "#4292c6")) +
+  coord_cartesian(xlim = c(0, 365), ylim = c(0, 150)) +
+  labs(
+    x = "Time (days)",
+    y = "CD19+ B-cell counts (cells/uL)",
+    fill = "Percentile band",
+    title = "Three 100 mg rituximab doses every 2 months",
+    caption = "Replicates Figure 5B of Li 2024 (n = 200 virtual children; dashed line y = 10 cells/uL)."
+  ) +
+  theme_bw()
+```
+
+The simulated P10-P90 and P5-P95 ribbons reproduce the transient pre-dose spikes
+at days 60 and 120 seen in Li 2024 Figure 5B, where the 90th percentile stays
+below 10 cells/uL while the 95th percentile briefly crosses 10 cells/uL prior to
+the second and third infusions.
+
+```{r table-3-compare}
+pub_t3 <- tibble::tribble(
+  ~regimen,                       ~pub_med, ~pub_p05, ~pub_p95,
+  "375 mg/m2 x 4",                160,      113,      219,
+  "750 mg/m2 x 2",                155,      109,      210,
+  "375 mg/m2 x 2",                139,       95,      196,
+  "750 mg/m2 x 1",                133,       89,      189,
+  "375 mg/m2 x 1",                119,       75,      171,
+  "100 mg x 1",                    96,       55,      146,
+  "Six monthly 100 mg",           251,      211,      302,
+  "Three 200 mg every 2 monthly", 230,      190,      281,
+  "Three 150 mg every 2 monthly", 225,      183,      275,
+  "Three 100 mg every 2 monthly", 217,      178,      267
+)
+
+# For multi-dose regimens, repletion is evaluated after the final dose
+last_dose_day <- vapply(regimen_spec, function(x) max(x$times), numeric(1))
+
+repletion_by_id <- sim_t3 |>
+  dplyr::mutate(t_after = last_dose_day[as.character(regimen)]) |>
+  dplyr::group_by(regimen, id) |>
+  dplyr::summarise(
+    t_rep = {
+      sub_idx <- which(time >= t_after[1])
+      t_sub <- time[sub_idx]
+      b_sub <- bcell[sub_idx]
+      first_repletion(t_sub, b_sub, 10)
+    },
+    .groups = "drop"
+  )
+
+sim_t3_sum <- repletion_by_id |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(
+    sim_med = stats::median(t_rep, na.rm = TRUE),
+    sim_p05 = stats::quantile(t_rep, 0.05, na.rm = TRUE),
+    sim_p95 = stats::quantile(t_rep, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+cmp_t3 <- pub_t3 |>
+  dplyr::left_join(t_rep_typ, by = "regimen") |>
+  dplyr::left_join(sim_t3_sum, by = "regimen") |>
+  dplyr::mutate(
+    pub_str = sprintf("%d (%d-%d)", pub_med, pub_p05, pub_p95),
+    sim_str = sprintf("%.0f (%.0f-%.0f)", sim_med, sim_p05, sim_p95),
+    pct_diff_typ = round(100 * (t_repletion - pub_med) / pub_med, 1),
+    pct_diff_sim = round(100 * (sim_med - pub_med) / pub_med, 1)
+  )
+
+stopifnot(nrow(cmp_t3) == 10L, !anyNA(cmp_t3$sim_med))
+
+# Deterministic typical-value repletion times agree with Li 2024 Table 3 medians
+# within 2% across all 10 regimens.
+stopifnot(max(abs(cmp_t3$pct_diff_typ)) < 3)
+
+# Stochastic cohort medians (n = 200/arm): observed max |% diff| across 1/2/4/16
+# solver threads was 1.6-4.5%; a 12% ceiling accommodates Monte Carlo variance
+# while still failing on a mis-transcribed Ke, ED50, or dose scaling.
+stopifnot(max(abs(cmp_t3$pct_diff_sim)) < 12)
+
+cmp_t3 |>
+  dplyr::select(regimen, pub_str, t_repletion, sim_str, pct_diff_sim) |>
+  dplyr::mutate(t_repletion = round(t_repletion, 1)) |>
+  dplyr::rename(
+    "Dosing regimen" = regimen,
+    "Li 2024 Table 3 median (90% PI) (days)" = pub_str,
+    "Typical value (days)" = t_repletion,
+    "Simulated median (90% PI) (days)" = sim_str,
+    "Median % diff" = pct_diff_sim
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs published time to CD19+ B-cell repletion (10 cells/uL) across all 10 regimens in Li 2024 Table 3."
+  )
+```
+
+# Virtual-dose PKNCA validation
+
+Because rituximab concentrations were not measured, PKNCA is run on the
+typical-value virtual dose compartment (`depot_kpd`) after a single `375 mg/m^2`
+(`307.5 mg` at median BSA `0.82 m^2`) infusion to confirm the published
+rituximab virtual-dose elimination half-life of `14.1 days` (Li 2024 Section
+3.3.1 and Discussion).
+
+```{r pknca}
+ev_nca <- make_regimen_events(
+  "375 mg/m2 x 1",
+  n_subj = 1L,
+  obs_times = c(0, 0.25, 0.5, 1, 2, seq(7, 140, by = 7)),
+  iga = iga_ref
+)
+sim_nca <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_nca,
+  keep = c("regimen"),
+  returnType = "data.frame"
+) |>
+  dplyr::filter(!is.na(depot_kpd)) |>
+  dplyr::mutate(id = 1L, treatment = "375 mg/m2 single infusion")
+
+dose_df <- data.frame(
+  id = 1L,
+  time = 0,
+  amt = 375 * bsa_med,
+  treatment = "375 mg/m2 single infusion"
+)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, depot_kpd ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = Inf, half.life = TRUE)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+published_nca <- data.frame(
+  treatment = "375 mg/m2 single infusion",
+  half.life = 14.1
+)
+
+cmp_nca <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published_nca,
+  by = "treatment",
+  units = c(half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_nca,
+  caption = "Simulated virtual-dose half-life vs Li 2024 reported rituximab half-life (14.1 days)."
+)
+
+hl_sim <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "half.life") |>
+  dplyr::pull(PPORRES)
+stopifnot(length(hl_sim) == 1L, abs(hl_sim / 14.1 - 1) < 0.02)
+```
+
+# Assumptions and deviations
+
+* **Scope of extraction.** In addition to the K-PD model, Li 2024 builds a
+  semiparametric Cox proportional-hazards relapse nomogram in 143 children
+  (Table 1, Figure 3) without reporting a parametric baseline hazard function.
+  Only the mechanistic K-PD model (59 children, Table 2) is packaged here.
+* **Canonical covariate name.** The maintainers ratified `IMMUNOGLOBULIN_A`
+  (units `g/L`, source alias `IgA`) for baseline serum total immunoglobulin A
+  rather than bare `IGA`, because `IGA` is reserved in the covariate register
+  for dermatology Investigator's Global Assessment (`IGA_MOD`, `IGA_MOD_PCT`).
+* **Printed unit and abstract discrepancies in the source paper.**
+  * Table 2 prints `sigma_add (mg) = 2.56` and `sigma_prop (%) = 0.40`; in the
+    CD19+ B-cell turnover model, the additive SD has units of `cells/uL` and
+    `0.40` is a proportional fraction (40%). Likewise, `Kin` is printed as
+    `4.14 (/day)` in Table 2 and has dimensional units `cells/uL/day`.
+  * Section 3.3.2 and Figure 4F print baseline IgA levels as `0.11, 1.15 and
+    2.26 g/dL`, which is a unit typo for `g/L` (Section 3.3.1 and Supplementary
+    Table S3 report `1.15 +/- 0.52 g/L`).
+  * The Abstract reports rituximab and CD19+ B-cell half-lives of `11.6 days
+    (17%)` and `173.3 days (22%)`, whereas Results Section 3.3.1, Table 2
+    (`Ke = 0.049 /day`, `Kout = 0.007 /day`), and Discussion Section 4
+    consistently report `14.1 days (9.9%)` and `99 days (11.4%)`. The packaged
+    model uses the final Table 2 estimates, which reproduce Figures 4F and 5A-B
+    and Table 3.
+* **IIV and residual-error encoding.** Table 2 reports exponential IIV as CV%
+  (`omega_i (%)`), converted to log-normal variances via
+  `omega^2 = log(CV^2 + 1)`. Mixed additive-proportional residual error is
+  encoded as `add(addSd) + prop(propSd) + combined2()` (root-sum-of-squares).
+* **BSA and IgA in dosing simulations.** Per Discussion Section 4, mg/m^2
+  regimens are converted using the cohort median BSA of `0.82 m^2` without
+  applying the clinical 500 mg per-infusion cap to the exploratory `750 mg/m^2`
+  regimens (`615 mg` per infusion reproduces the 133-day and 155-day Table 3
+  repletion medians). Table 3 and Figure 5B are simulated at the reference IgA
+  of `1.15 g/L`.
+* **Covariates screened but not retained.** Additional baseline demographic and
+  laboratory variables summarized in Supplementary Table S3 (`SEXF`, `AGE`,
+  `BSA`, `HGB`, `ALB`, `ALT`, `CYSC`, `IGG`, `IGM`) are recorded in
+  `covariatesDataExcluded`.
+* **Errata.** No erratum or correction notice is present in the PMC JATS XML
+  record (PMC11746908, version 1) as of 2026-12-21.

@@ -1,0 +1,18 @@
+names:
+- T_EXPOSURE_COLISTIN
+type: continuous
+scope: specific
+units: h
+description: Length of time, in hours, for which colistin is supplied to an in-vitro
+  system, starting at model time 0; after it the supply stops. Constant per experiment.
+  For continuous exposure supply a value beyond the end of the simulation.
+example_models:
+- Roychowdhury_2023_colistin.R
+- Roychowdhury_2023_tobramycin_colistin.R
+notes: 'Reference: continuous; used structurally rather than as a centred covariate.
+  Auto-approved member of the `T_<event>` family; the colistin twin of `T_EXPOSURE_TOBRAMYCIN`,
+  paired with `CONC_COLISTIN_MGL`. The founding models return NaN when `betadiff *
+  T_EXPOSURE_COLISTIN < 0.2` (exposures shorter than about 0.5 h).'
+gloss: canonical for duration of an in-vitro colistin exposure starting at model time
+  zero
+section: Disease / treatment history

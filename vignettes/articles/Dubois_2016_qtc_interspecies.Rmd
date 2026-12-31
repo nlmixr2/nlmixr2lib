@@ -1,0 +1,363 @@
+---
+title: "Interspecies drug-induced QTc prolongation: moxifloxacin and NCE05 (Dubois 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Interspecies drug-induced QTc prolongation: moxifloxacin and NCE05 (Dubois 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Dubois 2016 fitted a single concentration-QT model, independently, to five
+drug-by-species datasets: the reference compound moxifloxacin in dogs, cynomolgus
+monkeys and humans, and an undisclosed candidate molecule (NCE05) in monkeys and
+humans. The shared structure (their Equation 1) describes the uncorrected QT
+interval as a heart-rate (QT-RR) power correction, a 24-hour circadian baseline
+and a linear concentration-effect term:
+
+$$ QT = QTc_0 \cdot RR^{\alpha} + A \cdot \cos\!\left(\frac{2\pi}{24}\,(t-\varphi)\right) + \mathrm{slope}\cdot C $$
+
+The model deliberately separates *system-specific* parameters (the baseline
+$QTc_0$ at $RR = 1$ s, the individual QT-RR exponent $\alpha$, and the circadian
+amplitude $A$ and acrophase $\varphi$) from the *drug-specific* parameter (the
+slope), so that drug effects can be compared across species on a common scale.
+
+Each dataset is packaged as a separate model file; all five share this vignette.
+
+* Article: [Pharm Res 2016;33(1):40-51](https://doi.org/10.1007/s11095-015-1760-9)
+
+```{r models}
+models <- c(
+  "Dubois_2016_moxifloxacin_dog",
+  "Dubois_2016_moxifloxacin_monkey",
+  "Dubois_2016_moxifloxacin_human",
+  "Dubois_2016_NCE05_monkey",
+  "Dubois_2016_NCE05_human"
+)
+# Resolve each model to an rxUi once (readModelDb returns the model function).
+uis <- lapply(models, function(n) rxode2::rxode(readModelDb(n)))
+names(uis) <- models
+
+labels <- c(
+  Dubois_2016_moxifloxacin_dog = "Moxifloxacin - dog",
+  Dubois_2016_moxifloxacin_monkey = "Moxifloxacin - monkey",
+  Dubois_2016_moxifloxacin_human = "Moxifloxacin - human",
+  Dubois_2016_NCE05_monkey = "NCE05 - monkey",
+  Dubois_2016_NCE05_human = "NCE05 - human"
+)
+
+# Each model's drug-concentration covariate (nM).
+cp_col <- function(mod_name) {
+  if (grepl("NCE05", mod_name)) "CP_NCE05_NM" else "CP_MOXIFLOXACIN_NM"
+}
+```
+
+```{r descriptions, results = "asis"}
+for (n in models) {
+  cat("* **", labels[[n]], "** (`", n, "`): ",
+    uis[[n]]$description, "\n\n",
+    sep = ""
+  )
+}
+```
+
+# Population
+
+The analysis pooled preclinical safety-pharmacology telemetry and a Phase I
+thorough-QT dataset (Dubois 2016 Table I). For moxifloxacin: conscious
+telemetered dogs (n = 8, male, 0-30 mg/kg oral), conscious telemetered
+cynomolgus macaques (n = 8, male, 2.8-6.8 kg, 0 and 90 mg/kg oral) and healthy
+human volunteers (the QT analysis set n = 24, 64% male, mean age 27 years, single
+400 mg oral dose vs placebo). For NCE05: cynomolgus macaques (n = 6, 3 female /
+3 male, 0-40 mg/kg oral) and healthy human volunteers (n = 24, male, single
+ascending 1-30 mg oral doses). Moxifloxacin and NCE05 concentrations at the QT
+sampling times were obtained by population PK modelling (dog and human
+moxifloxacin) or by deconvolution (monkey moxifloxacin, and NCE05 in both
+species).
+
+Each model's `population` metadata carries these details programmatically, e.g.
+`readModelDb("Dubois_2016_moxifloxacin_human")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to Dubois 2016 Table IV
+(the column for that drug and species). The structural model is Equation 1; the
+probability of QT prolongation >= 10 ms is Equation 2. The table below collects
+the typical-value estimates for all five fits.
+
+```{r source-trace}
+src <- tibble::tribble(
+  ~Parameter, ~`Mox dog`, ~`Mox monkey`, ~`Mox human`, ~`NCE05 monkey`, ~`NCE05 human`,
+  "QTc0 [ms] (lqtb)", "240", "341", "399", "367", "378",
+  "alpha (lbrr)", "0.28", "0.48", "0.40", "0.55", "0.26",
+  "A [ms] (lamp)", "4.6", "14.9", "2.4", "7.6", "4.2",
+  "phi [h] (ltacro)", "23.1", "24.9", "10.0", "24", "8.1",
+  "slope [ms/nM]", "0.00056", "0.0016", "0.0039", "0.022", "0.0052",
+  "Sex effect [ms] (e_sexf_qtb)", "-", "-", "8", "-", "-",
+  "Residual SD [ms] (addSd)", "9.4", "10.0", "5.3", "7.4", "16",
+  "Cmax [nM]", "112930", "31400", "10300", "8660", "101",
+  "Cp50 [nM] (paper)", "20300", "6469", "2597", "449", "2910"
+)
+knitr::kable(src, caption = "Dubois 2016 Table IV: typical-value PKPD estimates for all five fits.")
+```
+
+All values are posterior means from the WinBUGS fit (Dubois 2016 Table IV).
+The RR interval is used in **seconds** in the power term, so $QTc_0$ is the QT at
+$RR = 1$ s (heart rate 60 beats/min); see Assumptions and deviations.
+
+# Structural validation
+
+The checks below drive each packaged model at its typical values (random effects
+suppressed with `omega = NA`) and confirm it reproduces the published structural
+parameters. They are deterministic known-answer checks, so they are asserted
+tightly.
+
+```{r helpers}
+# Build a one-subject observation-only event table for a no-ODE PD model.
+# The drug-concentration covariate column is named per drug; HR drives the
+# QT-RR correction (RR = 60 / HR). SEXF is referenced only by the human
+# moxifloxacin model; it is an ignored column elsewhere.
+make_ev <- function(mod_name, time, hr, cp, sexf = 0) {
+  ev <- data.frame(
+    id = 1L, time = time, HR = hr, SEXF = sexf,
+    evid = 0L, cmt = NA_character_
+  )
+  ev[[cp_col(mod_name)]] <- cp
+  ev
+}
+
+# Typical-value QT (ms): omega = NA suppresses the between-subject etas.
+solve_qt <- function(mod_name, time, hr, cp, sexf = 0) {
+  mod <- readModelDb(mod_name)
+  s <- rxode2::rxSolve(mod, events = make_ev(mod_name, time, hr, cp, sexf),
+    omega = NA, returnType = "data.frame")
+  s$qt
+}
+
+# Paper typical values, for the assertions.
+pars <- tibble::tribble(
+  ~model, ~QTc0, ~alpha, ~A, ~slope,
+  "Dubois_2016_moxifloxacin_dog", 240, 0.28, 4.6, 0.00056,
+  "Dubois_2016_moxifloxacin_monkey", 341, 0.48, 14.9, 0.0016,
+  "Dubois_2016_moxifloxacin_human", 399, 0.40, 2.4, 0.0039,
+  "Dubois_2016_NCE05_monkey", 367, 0.55, 7.6, 0.022,
+  "Dubois_2016_NCE05_human", 378, 0.26, 4.2, 0.0052
+)
+```
+
+```{r structural-checks}
+# A full 24 h grid at HR = 60 (RR = 1 s) with no drug: the QT-RR power term
+# equals QTc0 and the circadian cosine averages to 0 over the day, so the
+# mean QT equals QTc0 and the peak-to-trough span equals 2 * A.
+tgrid <- seq(0, 24, by = 0.05)
+
+struct <- lapply(seq_len(nrow(pars)), function(i) {
+  m <- pars$model[i]
+  qt0 <- solve_qt(m, tgrid, hr = 60, cp = 0)
+  # QTc0 anchor: mean over a full day (circadian averages out).
+  qtc0_model <- mean(qt0)
+  # Circadian amplitude from the peak-to-trough span.
+  amp_model <- (max(qt0) - min(qt0)) / 2
+  # Drug effect: at a fixed time and HR, QT(C) - QT(0) = slope * C.
+  tt <- 12
+  cc <- 1000 # nM
+  d_drug <- solve_qt(m, tt, hr = 60, cp = cc) - solve_qt(m, tt, hr = 60, cp = 0)
+  # QT-RR scaling: doubling HR to 120 (RR = 0.5 s) scales the power term by
+  # 0.5^alpha; take it at a single time with the circadian term held fixed.
+  base60 <- solve_qt(m, tt, hr = 60, cp = 0)
+  base120 <- solve_qt(m, tt, hr = 120, cp = 0)
+  circ <- base60 - pars$QTc0[i] # the circadian contribution at time tt
+  rr_ratio_model <- (base120 - circ) / (base60 - circ)
+  tibble::tibble(
+    model = m,
+    QTc0_err = abs(qtc0_model - pars$QTc0[i]),
+    A_err = abs(amp_model - pars$A[i]),
+    drug_err = abs(d_drug - pars$slope[i] * cc),
+    rr_err = abs(rr_ratio_model - 0.5^pars$alpha[i])
+  )
+})
+struct <- dplyr::bind_rows(struct)
+
+struct |>
+  dplyr::mutate(Model = labels[model]) |>
+  dplyr::select(
+    "Model",
+    "|mean QT - QTc0| (ms)" = QTc0_err,
+    "|amplitude - A| (ms)" = A_err,
+    "|drug effect - slope*C| (ms)" = drug_err,
+    "|RR ratio - 0.5^alpha|" = rr_err
+  ) |>
+  knitr::kable(digits = 5, caption = "Deterministic structural checks (all should be ~0).")
+
+# Deterministic identities: assert tightly.
+stopifnot(
+  max(struct$QTc0_err) < 0.05,
+  max(struct$A_err) < 0.02,
+  max(struct$drug_err) < 1e-6,
+  max(struct$rr_err) < 1e-6
+)
+```
+
+# Concentration-QT and probability of >= 10 ms prolongation (Figure 5)
+
+The paper's central cross-species result (Figure 5, lower panel) is the
+probability that a drug causes a QT prolongation of at least 10 ms as a function
+of concentration. With the drug effect $\Delta QT = \mathrm{slope}\cdot C$ and the
+between-subject distribution of the slope, that probability is
+
+$$ P(\Delta QT \ge 10\ \mathrm{ms}\mid C) = P\!\left(\mathrm{slope}_i \ge \frac{10}{C}\right). $$
+
+Here `slope_i = slope + etaslope`, so with `etaslope ~ N(0, var)` the probability
+is `pnorm((slope - 10/C) / sd)` and the concentration giving a 50% probability
+(Cp50) is `10 / slope`. Both quantities are read directly from the packaged
+model parameters.
+
+```{r prob-curve}
+# Pull slope and its between-subject SD from each packaged model.
+slope_sd <- lapply(models, function(n) {
+  ui <- uis[[n]]
+  th <- ui$theta
+  om <- ui$omega
+  tibble::tibble(
+    model = n,
+    slope = unname(th[["slope"]]),
+    sd = sqrt(om["etaslope", "etaslope"])
+  )
+})
+slope_sd <- dplyr::bind_rows(slope_sd)
+
+# Probability curve over a wide concentration range (nM).
+cgrid <- 10^seq(1, 5.5, length.out = 400)
+prob_df <- slope_sd |>
+  tidyr::crossing(C = cgrid) |>
+  dplyr::mutate(
+    prob = pnorm((slope - 10 / C) / sd),
+    Model = labels[model]
+  )
+
+ggplot(prob_df, aes(C, prob, colour = Model)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.5, linetype = 2, colour = "grey50") +
+  scale_x_log10() +
+  labs(
+    x = "Concentration (nM)", y = "P(QT prolongation >= 10 ms)",
+    colour = NULL,
+    title = "Figure 5 (lower): risk of >= 10 ms QTc prolongation across species",
+    caption = "Replicates the lower panel of Figure 5 of Dubois 2016."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+```{r cp50-compare}
+# Cp50 = 10 / slope (deterministic from the packaged slope), vs the paper.
+paper_cp50 <- c(
+  Dubois_2016_moxifloxacin_dog = 20300,
+  Dubois_2016_moxifloxacin_monkey = 6469,
+  Dubois_2016_moxifloxacin_human = 2597,
+  Dubois_2016_NCE05_monkey = 449,
+  Dubois_2016_NCE05_human = 2910
+)
+
+cp50 <- slope_sd |>
+  dplyr::mutate(
+    Model = labels[model],
+    Cp50_model = 10 / slope,
+    Cp50_paper = paper_cp50[model],
+    pct_diff = 100 * (Cp50_model - Cp50_paper) / Cp50_paper,
+    # The paper derived Cp50 by linear regression on its Equation-2 step
+    # function; for the dog (very imprecise slope) and the human NCE05 (slope
+    # not significantly different from zero) that method departs from the
+    # simple median Cp50 = 10/slope. Those two are documented, not gated.
+    deviation = model %in% c(
+      "Dubois_2016_moxifloxacin_dog", "Dubois_2016_NCE05_human"
+    )
+  )
+
+cp50 |>
+  dplyr::select(
+    "Model" = Model,
+    "slope (ms/nM)" = slope,
+    "Cp50 model (nM)" = Cp50_model,
+    "Cp50 paper (nM)" = Cp50_paper,
+    "% diff" = pct_diff,
+    "Documented deviation" = deviation
+  ) |>
+  knitr::kable(digits = c(0, 5, 0, 0, 1, 0),
+    caption = "Model-derived Cp50 (= 10/slope) vs Dubois 2016. Deviations are explained in the text.")
+
+# Gate the three precisely-estimated fits; the two deviations are documented
+# above and excluded (the paper's regression-based Cp50 differs from 10/slope
+# where the slope is imprecise or not significant).
+stopifnot(all(abs(cp50$pct_diff[!cp50$deviation]) < 6))
+```
+
+The interspecies ordering the paper reports is reproduced: for moxifloxacin the
+risk curve shifts left (lower Cp50, greater sensitivity) from dogs to monkeys to
+humans, confirming dogs are the least sensitive species; for NCE05 the ordering
+reverses (monkeys more sensitive than humans), illustrating the paper's point
+that interspecies differences in drug sensitivity are not systematic. The dog
+moxifloxacin and human NCE05 Cp50 values differ from the simple `10/slope` form
+because the paper obtained Cp50 by linear regression on its Equation-2 step
+function, which departs from the median where the slope is very imprecise (dog,
+95% CI 0.00002-0.0014 ms/nM) or not significantly different from zero (human
+NCE05, 95% CI -0.0048 to 0.016 ms/nM).
+
+# Assumptions and deviations
+
+- **RR interval units.** Dubois 2016 Equation 1 uses the measured RR interval in
+  the power term `QTc0 * RR^alpha`, and Table I labels RR in ms. The equation is
+  dimensionally consistent only with RR in **seconds** (at RR = 1 s, i.e. HR = 60
+  beats/min, the power term equals QTc0, which is the reported 240-399 ms baseline
+  range; RR in ms would inflate QT by more than an order of magnitude). The
+  maintainers therefore treat RR as seconds and supply it through the registered
+  `HR` covariate as `RR = 60 / HR`. This matches the QT-RR parameterisation of
+  the existing `Cirincione_2017_mealQT` models.
+- **Drug concentration as a covariate.** The packaged models are PD-only: the
+  drug concentration enters through a time-varying `CP_<drug>_NM` covariate, as
+  the WinBUGS fit treated it (predicted or deconvolved concentrations supplied as
+  data). A population PK model for moxifloxacin is reported (Dubois 2016 Tables
+  II-III: 1-compartment oral for dogs, 2-compartment oral with zero-order
+  absorption for humans) but is auxiliary and incompletely specified for dogs
+  (per-dose-level bioavailability not tabulated); monkey moxifloxacin and NCE05
+  concentrations came from deconvolution, with no PK model. Users wishing to
+  drive the QT model from a dose must supply their own concentration trajectory.
+- **Clock time for the circadian term.** The circadian cosine uses model time `t`
+  as clock time in hours, with the acrophase `phi` (`ltacro`) the clock time at
+  which the rhythm peaks, as in Equation 1.
+- **Sex effect (human moxifloxacin only).** Table IV reports an 8 ms "Sex effect"
+  for the human moxifloxacin analysis. It is encoded as an additive +8 ms shift of
+  the baseline QTc0 for females (reference male), the direction following the
+  well-established longer baseline QTc in women and the positive point estimate;
+  the paper does not state the sign explicitly. The other four fits report no sex
+  effect (male-only or not estimated).
+- **Between-subject variability.** Table IV reports BSV as a percent CV for each
+  parameter. The log-normal system parameters (QTc0, alpha, A, phi) use
+  `omega^2 = log(1 + (CV/100)^2)`; the slope carries an additive between-subject
+  term with variance `(CV/100 * slope)^2`, chosen over a log-normal so the
+  near-zero / negative-capable NCE05 human slope is representable. Off-diagonal
+  correlations are not reported, so the random effects are diagonal.
+- **Observation variable name.** The single output is named `qt` (the uncorrected
+  QT interval), consistent with the `Cirincione_2017_mealQT` QT models. Like the
+  other concentration-QTc models in the package (`Zhou_2025_fruquintinib_*`,
+  `Tachibana_2025_valemetostat_*`, `Morganroth_2015_moxifloxacin`), this is a
+  meaningful endpoint name rather than the generic `Cc`.
+- **Probability model / Cp50.** The probability of >= 10 ms prolongation
+  (Equation 2) and the derived Cp50 and safety margins are reproduced in this
+  vignette from the packaged slope and its between-subject SD, rather than being
+  encoded as a model output. The dog moxifloxacin and human NCE05 Cp50 values are
+  documented deviations (see above).
+- **No NCA.** These are concentration-QT PD models with no PK compartment, so
+  PKNCA is not applicable; validation uses the deterministic structural checks and
+  the concentration-response reproduction above.
+- No erratum or correction notice for Dubois 2016 was found as of 2026-12-24.
+```

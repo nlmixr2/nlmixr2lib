@@ -1,0 +1,59 @@
+names:
+- ESAD
+type: continuous
+scope: specific
+units: units/week
+description: 'Subject''s recorded prior erythropoiesis-stimulating-agent (ESA) dose
+  at study baseline, in epoetin-equivalent activity units per week. Used by ESA-switch
+  population PK/PD models for hemoglobin response to a new ESA when prior endogenous-erythropoietin
+  levels were not measured -- the prior-ESA dose acts as a surrogate for the residual
+  hematopoietic stimulation present at randomization. Time-fixed per subject (records
+  the patient''s stable maintenance dose immediately before the new-ESA start). Units:
+  epoetin-equivalent activity units per week. Document per-model via `covariateData[[ESAD]]$units`
+  when the source paper uses a different per-time unit (units/month, units/day) or
+  converts darbepoetin / methoxy-polyethylene-glycol epoetin beta doses to epoetin
+  equivalents.'
+source_aliases:
+- alias: ESAD
+  note: '`ESAD` -- used in `Naik_2013_peginesatide.R` (Naik 2013 paper notation; prior
+    epoetin alfa / darbepoetin alfa weekly dose in units/week for CKD hemodialysis
+    subjects enrolling on peginesatide).'
+  from: bullet
+- alias: DEPO
+  note: '`DEPO` -- used in `Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta.R` (Chanu
+    2010 notation; "previous weekly EPO dose at the start of C.E.R.A. maintenance
+    treatment", IU/week, for CKD dialysis subjects switching from epoetin to methoxy
+    polyethylene glycol-epoetin beta).'
+  from: bullet
+- alias: PEPOD2
+  note: '`PEPOD2` (= `PRIEPDB * WTBL`) -- used in `Mahar_2025_daprodustat.R` (Mahar
+    2025 control stream; prior ESA dose standardized to IU/week from the per-kilogram
+    data item PRIEPDB, IU/kg/week).'
+  from: bullet
+example_models:
+- Naik_2013_peginesatide.R
+- Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta.R
+- Mahar_2025_daprodustat.R
+notes: 'Reference: used with a paper-specific effect on a PD parameter: a log-scale
+  slope on baseline hemoglobin (HgbBL) in `Naik_2013_peginesatide.R`, a normalized
+  power term on SC50 in `Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta.R`. Reference
+  values observed: 7996 units/week in `Naik_2013_peginesatide.R` (Naik 2013 eq 16;
+  paper-reported population median) and 7000 units/week in `Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta.R`
+  (size-weighted mean of the two maintenance-study medians in Chanu 2010 Table I;
+  the paper does not print the pooled median it centred on). The covariate effect
+  is gated by an ESADF indicator (1 if ESAD > 0, else 0) so that subjects with missing
+  or unrecorded prior ESA dose (encoded as ESAD = 0) carry no covariate adjustment,
+  matching Naik 2013''s "no effect of ESAD was incorporated for subjects whose ESAD
+  dose information was not available." Specific scope because the values are intrinsically
+  tied to ESA-switch popPK/PD studies and the units/week reporting convention is paper-specific
+  (different ESAs have different specific activities; epoetin-equivalent conversion
+  factors must be documented per-model). The ESADF indicator (built inline in the
+  model() block as `(ESAD > 0)`) handles the "no prior ESA dose available" data-quality
+  case used by Naik 2013; `Chanu_2010_methoxyPolyethyleneGlycolEpoetinBeta.R` reuses
+  the same indicator for a stronger purpose, as the ESA-naive / ESA-treated switch
+  that also selects the hemoglobin initial condition and turns the prior-ESA-withdrawal
+  term on or off, so in that model ESAD = 0 means genuinely ESA-naive rather than
+  merely unrecorded. Future papers that need to distinguish prior-ESA-naive from prior-ESA-treated-with-unrecorded-dose
+  within one dataset may still register a parallel canonical (e.g., `ESA_NAIVE`).'
+gloss: canonical for prior erythropoiesis-stimulating-agent (ESA) dose at baseline
+section: Drug exposure metrics

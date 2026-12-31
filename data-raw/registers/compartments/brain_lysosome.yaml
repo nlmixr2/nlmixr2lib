@@ -1,0 +1,25 @@
+names:
+- brain_lysosome
+role: Aggregate acidic lysosomal space of the brain cells (pH 5.5) in whole-CNS PBPK
+  models that account for lysosomal trapping of basic drugs. Exchanges only with `brain_icf`
+  across the lysosomal membrane at `Q_LYSO` = `P0` x `sa_lyso`, with the neutral fraction
+  on each side (`PHF_ICF`, `PHF_LYS`) gating the transfer; the large pH gradient is
+  what drives accumulation of bases. Mouse volume is 1.25 percent of the brain ICF
+  volume (3.6 uL).
+source_aliases:
+- alias: lysosome
+  note: '`lysosome`, `LYSO`, `brain_LYS`.'
+  from: header
+- alias: LYSO
+  note: '`lysosome`, `LYSO`, `brain_LYS`.'
+  from: header
+- alias: brain_LYS
+  note: '`lysosome`, `LYSO`, `brain_LYS`.'
+  from: header
+example_models: Saleh_2023_quinidine_mouse_pbpk.R
+notes: Prefixed under the `brain_<region>` namespace even though lysosomes are subcellular
+  rather than anatomical regions, so that the whole intra-brain unit (`brain_ecf`
+  / `brain_cell_membrane` / `brain_icf` / `brain_lysosome`) shares one prefix. A non-brain
+  lysosomal compartment in a whole-body PBPK model would need its own registered name.
+gloss: canonical brain lysosomal compartment
+section: Brain-region namespace

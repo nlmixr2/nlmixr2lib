@@ -1,0 +1,25 @@
+names:
+- lvmax_pbmc
+- vmax_pbmc
+type: paper-named-param
+role: 'Maximum rate (concentration / time, e.g. umol/L/h) of SATURABLE Michaelis-Menten
+  influx or formation of drug or active anabolite from plasma into the intracellular
+  peripheral-blood-mononuclear-cell pool: `d/dt(pbmc_<analyte>) = vmax_pbmc * Cc /
+  (km_pbmc + Cc) - keff_pbmc * pbmc_<analyte>`. The saturable counterpart of the linear
+  [[lkinf_pbmc]], and the PBMC parallel of [[lvmax_rbc]].'
+source_aliases:
+- alias: Vmax
+  note: '`Vmax` -- Yu 2026 emtricitabine (Supporting Information Table S1, ''maximum
+    reaction velocity'', umol/L/h).'
+  from: bullet
+example_models: Yu_2026_emtricitabine.R
+notes: 'A well-formed member of the `vmax_<process>` / `km_<process>` disambiguation
+  family (`vmax_rbc` / `km_rbc`, `vmax_saliva` / `km_saliva`, `vmax_lung` / `km_lung`),
+  with the destination token taken from the canonical `pbmc` compartment stem. Distinct
+  from the bare `vmax`, which is registered for saturable ELIMINATION in amount /
+  time: `vmax_pbmc` feeds a concentration state and carries concentration / time units.
+  In the founding example the formation flux is not subtracted from the plasma amount
+  (the intracellular anabolite mass is negligible next to plasma), so the PBMC state
+  is a biophase.'
+gloss: canonical saturable-formation maximum rate into the PBMC analyte pool
+section: Paper-named mechanistic parameters

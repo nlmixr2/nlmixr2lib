@@ -7,6 +7,8 @@ Robbie_2012_palivizumab <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("t50_cl")
+
   compartmentData <- list(
     depot = list(analyte = "palivizumab", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "palivizumab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -74,7 +76,8 @@ Robbie_2012_palivizumab <- function() {
       description = "Antidrug-antibody reciprocal-dilution titer at the matched PK sample time. American linear-titer convention: 0 = ADA negative.",
       units = "(reciprocal dilution)",
       type = "continuous",
-      reference_category = "0 (ADA negative).",
+      negative_value = 0,
+      reference_category = NULL,
       notes = "Robbie 2012 modelled ADA titer as a step-function multiplicative effect on CL with four non-reference categories (10, 20, 40, >=80); only the >=80 category CI excluded unity. In the implementation we derive the category indicators inside model() from the continuous ADA_TITER column using comparison expressions, so users supply a single ADA_TITER column rather than four separate indicator columns. Renamed from source column ADA titer to canonical ADA_TITER per covariate-columns.md. Units: 0 = negative.",
       source_name = "ADA titer"
     )

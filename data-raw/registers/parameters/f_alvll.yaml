@@ -1,0 +1,49 @@
+names:
+- f_alvll
+- f_alvlt
+- f_alvrl
+- f_alvrm
+- f_alvrt
+- f_seg_airway
+- f_seg_lobe
+- fvll
+- fvlt
+- fvrl
+- fvrm
+- fvrt
+- peff_lung
+- ph_fluid
+- ph_mass
+- ratio_pdbasal
+- sa_airway
+- sa_deep
+- vq_ratio
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  f_alvll: alveolar air volume fraction of the left lower lung lobe.
+  f_alvlt: alveolar air volume fraction of the left top lung lobe.
+  f_alvrl: alveolar air volume fraction of the right lower lung lobe.
+  f_alvrm: alveolar air volume fraction of the right middle lung lobe.
+  f_alvrt: alveolar air volume fraction of the right top lung lobe.
+  f_seg_airway: fraction of pulmonary blood, tissue mass, and ELF in each airway segment.
+  f_seg_lobe: fraction of pulmonary blood, tissue mass, and ELF in each lung lobe.
+  fvll: ventilation fraction of the left lower lung lobe.
+  fvlt: ventilation fraction of the left top lung lobe.
+  fvrl: ventilation fraction of the right lower lung lobe.
+  fvrm: ventilation fraction of the right middle lung lobe.
+  fvrt: ventilation fraction of the right top lung lobe.
+  peff_lung: effective lung permeability.
+  ph_fluid: pH of the lung epithelial-lining-fluid compartment in a multi-compartment
+    lung model.
+  ph_mass: pH of the lung tissue-mass compartment in a multi-compartment lung model.
+  ratio_pdbasal: basal-to-apical permeability-surface ratio in a permeability-limited
+    lung model.
+  sa_airway: combined upper and lower airway surface area.
+  sa_deep: deep-lung permeation surface area.
+  vq_ratio: pulmonary ventilation-to-perfusion ratio.
+example_models:
+- Gaohua_2015_lung_pbpk_ethambutol.R
+- Humphries_2021_kanamycin.R
+gloss: canonical parameters shared by the Gaohua 2015 and Humphries 2021 models
+section: Parameters shared within one model lineage

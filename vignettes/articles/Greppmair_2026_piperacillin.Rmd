@@ -1,0 +1,418 @@
+---
+title: "Piperacillin (Greppmair 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Piperacillin (Greppmair 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Greppmair_2026_piperacillin"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1128/aac.00986-26>
+* Supplement: `aac.00986-26-s0001.docx` (Tables S1-S2, Figures S1-S8, the
+  NONMEM control stream of the final model in section 2.3 and the covariate
+  search in section 2.4), distributed with the open-access PubMed Central
+  record [PMC13731236](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13731236/).
+
+# Population
+
+The analysis pooled four previously published studies from 11 German
+intensive care units and kept only women without kidney replacement therapy:
+165 critically ill women contributing 923 total piperacillin serum
+concentrations (Greppmair 2026 Table 1). Patients were split at random into a
+training set of 132 women, to which the model was fitted, and an external
+evaluation set of 33 women (Tables S1 and S2).
+
+In the full cohort the median age was 71 years (range 21-94), weight 70 kg
+(43-193), ideal body weight 56 kg (30-69) and Cockcroft-Gault creatinine
+clearance 51 mL/min (10-224); 84 % had sepsis. Procalcitonin (median
+1.6 ng/mL, range 0.1-247.3) was only recorded at two centers and serum
+albumin (median 2.5 g/dL, range 1.1-4.0) at three, so both are missing for a
+large share of the cohort (63 % and 55 %).
+
+Three studies gave piperacillin-tazobactam as a continuous infusion,
+optionally preceded by a loading dose; one gave 30 min intermittent
+infusions. Samples were drawn at steady state. The individual doses are not
+reported.
+
+The same information is available programmatically via
+`readModelDb("Greppmair_2026_piperacillin")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Greppmair_2026_piperacillin.R`.
+Values are taken at the precision of the NONMEM `$THETA` / `$OMEGA` blocks
+in supplement section 2.3; each one rounds to Table 2.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (CL) | 6.25386 L/h | Supplement 2.3 `THETA(3)`; Table 2 'Clearance' 6.25 (3.6 % RSE) |
+| `lvc` (V1) | 9.74448 L | Supplement 2.3 `THETA(4)`; Table 2 9.74 (17.8 %) |
+| `lvp` (V2) | 9.62601 L | Supplement 2.3 `THETA(5)`; Table 2 9.63 (5.6 %) |
+| `lq` (Q) | 15.5533 L/h | Supplement 2.3 `THETA(6)`; Table 2 15.6 (20.4 %) |
+| `e_ibw_cl` | 0.75 (fixed) | Supplement 2.3 `THETA(8)` 0.75 FIX; supplement 1.2 |
+| `e_ibw_vc` | 1 (fixed) | Supplement 2.3 `THETA(7)` 1 FIX; supplement 1.2 |
+| `e_crcl_cl` | 0.637238 | Supplement 2.3 `THETA(9)`; Table 2 'COV_CL_CG' 0.64 |
+| `e_procalcitonin_cl` | -0.178393 | Supplement 2.3 `THETA(10)`; Table 2 'COV_CL_PCT' -0.18 |
+| `e_alb_cl` | 0.617027 | Supplement 2.3 `THETA(11)`; Table 2 'COV_CL_ALB' 0.62 |
+| `etalcl` | 0.131646 (SD 0.36) | Supplement 2.3 `$OMEGA` ETA(1); Results 'final model: CL 37.6' % CV |
+| `etalvc` | 0.156794 (SD 0.40) | Supplement 2.3 `$OMEGA` ETA(2); Results 'V1: 41.2' % CV |
+| `etaiov_cl_1..10` | 0.0107501 (SD 0.10) | Supplement 2.3 `$OMEGA BLOCK(1)` and nine `SAME` blocks; Table 2 IOV CL SD 0.10 |
+| `propSd` | 0.24633 | Supplement 2.3 `THETA(1)`; Table 2 'Proportional' 0.25 |
+| `addSd` | 0.0001 mg/L (fixed) | Supplement 2.3 `THETA(2)` 0.0001 FIX |
+| Reference values 56.45 kg, 60.35 mL/min, 2.05 ng/mL, 2.5 g/dL | n/a | Results equation (equation image); supplement 2.3 `$PK` |
+| `cl <- exp(lcl + etalcl + iov_cl) * (IBW/56.45)^0.75 * (CRCL/60.35)^e_crcl_cl * (PROCALCITONIN/2.05)^e_procalcitonin_cl * (alb_gdL/2.5)^e_alb_cl` | n/a | Results equation; supplement 2.3 `TVCL`, `CL = TVCL * EXP(ETA(1) + IOVCL)` |
+| `vc <- exp(lvc + etalvc) * (IBW/56.45)^1`; `vp`, `q` without IIV | n/a | Results equation; supplement 2.3 `TVV1`, `V1`, `V2`, `Q` |
+| Two-compartment linear model, doses into central | n/a | Results; supplement 2.3 `$SUBROUTINE ADVAN3 TRANS4` |
+| `Cc ~ add(addSd) + prop(propSd) + combined2()` | n/a | Supplement 2.3 `$ERROR`: `W = SQRT((THETA(1)*IPRED)**2 + THETA(2)**2)`, `$SIGMA 1 FIX` |
+
+# Structural checks
+
+```{r load-model}
+mod <- readModelDb("Greppmair_2026_piperacillin")
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+## The covariate equation
+
+The typical clearance is deterministic, so it is checked against the
+published equation over a grid of covariates spanning Table 1. Two
+references are used: the full-precision NONMEM estimates, which the model
+must reproduce to solver precision, and the equation as printed in the
+paper with its values rounded to two or three digits, which it must match to
+within the rounding (under 2 % over the whole grid).
+
+```{r cov-grid}
+cov_grid <- tidyr::expand_grid(
+  IBW = c(30, 56.45, 69),
+  CRCL = c(10, 60.35, 224),
+  PROCALCITONIN = c(0.1, 2.05, 247.3),
+  ALB = c(11, 25, 40) # g/L, i.e. 1.1, 2.5 and 4.0 g/dL
+) |>
+  mutate(id = row_number(), OCC = 1L)
+
+ev_grid <- cov_grid |>
+  mutate(time = 0, amt = 0, evid = 0, cmt = "central") |>
+  select(id, time, amt, evid, cmt, IBW, CRCL, PROCALCITONIN, ALB, OCC)
+
+sim_grid <- rxode2::rxSolve(mod_typ, ev_grid, returnType = "data.frame") |>
+  select(id, cl, vc) |>
+  left_join(cov_grid, by = "id")
+
+full_cl <- with(
+  sim_grid,
+  6.25386 * (IBW / 56.45)^0.75 * (CRCL / 60.35)^0.637238 *
+    (PROCALCITONIN / 2.05)^-0.178393 * (ALB / 10 / 2.5)^0.617027
+)
+printed_cl <- with(
+  sim_grid,
+  6.25 * (IBW / 56.45)^0.75 * (CRCL / 60.35)^0.64 *
+    (PROCALCITONIN / 2.05)^-0.18 * (ALB / 10 / 2.5)^0.62
+)
+printed_vc <- with(sim_grid, 9.74 * IBW / 56.45)
+
+grid_check <- tibble::tibble(
+  check = c(
+    "CL vs full-precision NONMEM estimates",
+    "CL vs printed (rounded) equation",
+    "V1 vs printed (rounded) equation"
+  ),
+  max_abs_rel_diff_pct = 100 * c(
+    max(abs(sim_grid$cl / full_cl - 1)),
+    max(abs(sim_grid$cl / printed_cl - 1)),
+    max(abs(sim_grid$vc / printed_vc - 1))
+  )
+)
+knitr::kable(grid_check, digits = 4)
+
+stopifnot(
+  nrow(sim_grid) == 81L,
+  !anyNA(sim_grid$cl),
+  grid_check$max_abs_rel_diff_pct[1] < 1e-6,
+  grid_check$max_abs_rel_diff_pct[2] < 2,
+  grid_check$max_abs_rel_diff_pct[3] < 0.1
+)
+```
+
+At the reference covariates every factor is 1 and the typical clearance is
+the Table 2 value of 6.25 L/h. The NONMEM code sets the procalcitonin and
+albumin factors to exactly 1 for a missing value; supplying the reference
+values (2.05 ng/mL, 25 g/L) reproduces that branch, which the reference row
+of the grid confirms:
+
+```{r reference-row}
+ref_row <- sim_grid |>
+  filter(IBW == 56.45, CRCL == 60.35, PROCALCITONIN == 2.05, ALB == 25)
+ref_row
+stopifnot(nrow(ref_row) == 1L, abs(ref_row$cl - 6.25386) < 1e-6)
+```
+
+## Continuous infusion reaches Dose rate / CL
+
+Three of the four source studies used continuous infusion. For a typical
+woman at the reference covariates, an illustrative 4 g loading dose over
+30 min followed by 16 g/day by continuous infusion must reach the analytic
+steady state `Css = rate / CL`. The regimen is a common one for
+critically ill adults; the paper does not report the doses given.
+
+```{r ci-typical}
+rate_ci <- 16000 / 24 # mg/h
+ev_ci <- rxode2::et(amt = 4000, dur = 0.5, cmt = "central") |>
+  rxode2::et(time = 0.5, amt = 16000 * 3, rate = rate_ci, cmt = "central") |>
+  rxode2::et(seq(0, 72, by = 0.25), cmt = "central") |>
+  as.data.frame() |>
+  mutate(IBW = 56.45, CRCL = 60.35, PROCALCITONIN = 2.05, ALB = 25, OCC = 1L)
+
+sim_ci <- rxode2::rxSolve(mod_typ, ev_ci, returnType = "data.frame")
+css_analytic <- rate_ci / 6.25386
+css_sim <- sim_ci$Cc[sim_ci$time == 48]
+c(simulated = css_sim, analytic = css_analytic)
+stopifnot(abs(css_sim / css_analytic - 1) < 1e-3)
+```
+
+```{r ci-typical-plot}
+ggplot(sim_ci, aes(time, Cc)) +
+  geom_line() +
+  geom_hline(yintercept = css_analytic, linetype = "dashed") +
+  labs(
+    x = "Time (h)", y = "Total piperacillin (mg/L)",
+    title = "Typical woman, 4 g load + 16 g/day continuous infusion",
+    caption = "Dashed line: analytic steady state rate / CL."
+  )
+```
+
+## Steady-state concentration across the covariate range
+
+Because `Css = rate / CL`, the covariate model maps directly onto exposure.
+The panel below shows the typical steady-state concentration under 16 g/day
+as each covariate moves across its Table 1 range with the others at their
+reference values.
+
+```{r cov-sens}
+sens <- bind_rows(
+  tibble::tibble(covariate = "CrCL (mL/min)", value = seq(10, 224, length.out = 50)) |>
+    mutate(IBW = 56.45, CRCL = value, PROCALCITONIN = 2.05, ALB = 25),
+  tibble::tibble(covariate = "Procalcitonin (ng/mL)", value = exp(seq(log(0.1), log(247.3), length.out = 50))) |>
+    mutate(IBW = 56.45, CRCL = 60.35, PROCALCITONIN = value, ALB = 25),
+  tibble::tibble(covariate = "Albumin (g/dL)", value = seq(1.1, 4.0, length.out = 50)) |>
+    mutate(IBW = 56.45, CRCL = 60.35, PROCALCITONIN = 2.05, ALB = value * 10),
+  tibble::tibble(covariate = "Ideal body weight (kg)", value = seq(30, 69, length.out = 50)) |>
+    mutate(IBW = value, CRCL = 60.35, PROCALCITONIN = 2.05, ALB = 25)
+) |>
+  mutate(id = row_number())
+
+ev_sens <- sens |>
+  mutate(time = 0, amt = 0, evid = 0, cmt = "central", OCC = 1L) |>
+  select(id, time, amt, evid, cmt, IBW, CRCL, PROCALCITONIN, ALB, OCC)
+sim_sens <- rxode2::rxSolve(mod_typ, ev_sens, returnType = "data.frame") |>
+  select(id, cl) |>
+  left_join(sens, by = "id") |>
+  mutate(css = rate_ci / cl)
+
+ggplot(sim_sens, aes(value, css)) +
+  geom_line() +
+  facet_wrap(~covariate, scales = "free_x") +
+  labs(x = NULL, y = "Typical Css at 16 g/day (mg/L)")
+```
+
+# PKNCA validation
+
+The intermittent-infusion study gave 30 min infusions. A typical woman at the
+reference covariates is dosed 4 g every 8 h to steady state, and NCA over the
+final interval must recover the steady-state identity `AUCtau = Dose / CL`.
+
+```{r nca-sim}
+tau <- 8
+n_dose <- 12
+ev_ii <- rxode2::et(amt = 4000, dur = 0.5, ii = tau, addl = n_dose - 1, cmt = "central") |>
+  rxode2::et(seq((n_dose - 1) * tau, n_dose * tau, by = 0.05), cmt = "central") |>
+  as.data.frame() |>
+  mutate(IBW = 56.45, CRCL = 60.35, PROCALCITONIN = 2.05, ALB = 25, OCC = 1L)
+ev_ii$id <- 1L
+
+sim_ii <- rxode2::rxSolve(mod_typ, ev_ii, returnType = "data.frame") |>
+  mutate(id = 1L, treatment = "4 g q8h, 30 min infusion")
+
+# The observation grid covers only the final interval, so re-basing time puts
+# its pre-dose record at time 0.
+conc_df <- sim_ii |>
+  filter(!is.na(Cc)) |>
+  mutate(time = time - (n_dose - 1) * tau) |>
+  select(id, time, Cc, treatment) |>
+  distinct(id, time, .keep_all = TRUE)
+stopifnot(min(conc_df$time) == 0)
+
+dose_df <- tibble::tibble(id = 1L, time = 0, amt = 4000, treatment = "4 g q8h, 30 min infusion")
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(start = 0, end = tau, auclast = TRUE, cmax = TRUE, tmax = TRUE, cmin = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  select(treatment, PPTESTCD, PPORRES)
+knitr::kable(nca_tab, digits = 3)
+
+auc_tau <- nca_tab$PPORRES[nca_tab$PPTESTCD == "auclast"]
+c(nca = auc_tau, dose_over_cl = 4000 / 6.25386)
+stopifnot(
+  length(auc_tau) == 1L,
+  abs(auc_tau / (4000 / 6.25386) - 1) < 0.01
+)
+```
+
+The paper reports no NCA, so the closed-form identity above is the
+comparison; it pins clearance, the dose unit and the mg / L / mg/L chain.
+
+# Virtual cohort
+
+A cohort of 200 women receiving 16 g/day by continuous infusion after a 4 g
+loading dose, observed once daily over three treatment days (occasion = day,
+as in the paper). Covariates are drawn in base R, log-normally around the
+training-set medians of Table S1 and truncated to its ranges by redrawing.
+Procalcitonin and albumin are drawn for everyone; in the source data they
+were missing for a large fraction of patients, which the model represents as
+the reference value.
+
+```{r cohort}
+set.seed(20261224)
+draw_trunc <- function(n, median, sdlog, lo, hi) {
+  x <- rlnorm(n, log(median), sdlog)
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- rlnorm(sum(bad), log(median), sdlog)
+    bad <- x < lo | x > hi
+  }
+  x
+}
+n_sub <- 200
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  IBW = draw_trunc(n_sub, 56, 0.08, 30, 67),
+  CRCL = draw_trunc(n_sub, 53, 0.6, 10, 224),
+  PROCALCITONIN = draw_trunc(n_sub, 2.1, 1.5, 0.1, 84),
+  ALB = 10 * draw_trunc(n_sub, 2.5, 0.2, 1.2, 4.0)
+)
+
+ev_one <- rxode2::et(amt = 4000, dur = 0.5, cmt = "central") |>
+  rxode2::et(time = 0.5, amt = 16000 * 3, rate = rate_ci, cmt = "central") |>
+  rxode2::et(c(0, seq(6, 72, by = 6)), cmt = "central") |>
+  as.data.frame() |>
+  select(-any_of("id"))
+
+ev_cohort <- tidyr::crossing(id = cohort$id, ev_one) |>
+  left_join(cohort, by = "id") |>
+  # Occasion = treatment day; a record at an exact day boundary belongs to
+  # the day that starts there.
+  mutate(OCC = pmin(floor(time / 24) + 1L, 10L)) |>
+  arrange(id, time, desc(evid))
+
+rxode2::rxSetSeed(20261224)
+sim_cohort <- rxode2::rxSolve(mod, ev_cohort, returnType = "data.frame") |>
+  filter(time > 0)
+stopifnot(!anyNA(sim_cohort$Cc))
+```
+
+```{r cohort-plot}
+sim_cohort |>
+  group_by(time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Total piperacillin (mg/L)",
+    title = "Simulated 5th / 50th / 95th percentiles, 16 g/day continuous infusion",
+    caption = "Individual predictions without residual error; 200 virtual women."
+  )
+```
+
+The measured concentrations of Table 1 had a median of 71.4 mg/L (range
+13.5-451.8). The simulated median under the illustrative 16 g/day regimen is
+higher (table below). This is not a validation target: the doses given to
+the source patients are not reported, at least one source study adjusted
+doses by therapeutic drug monitoring, and the concentration scales linearly
+with the infusion rate, so a lower daily dose moves the whole distribution
+down in proportion.
+
+```{r cohort-summary}
+sim_cohort |>
+  filter(time %in% c(24, 48, 72)) |>
+  group_by(time) |>
+  summarise(
+    median = median(Cc),
+    p05 = quantile(Cc, 0.05),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  rename("Time (h)" = time, "Median (mg/L)" = median, "5th pct" = p05, "95th pct" = p95) |>
+  knitr::kable(digits = 1)
+```
+
+Published Figure 1 shows prediction errors for the observed data in a
+precision-dosing scenario; it needs the individual observations and is not
+reproduced here.
+
+# Assumptions and deviations
+
+* **Parameter precision.** Values are taken from the NONMEM control stream of
+  supplement section 2.3, which carries the final estimates to five or six
+  digits; each rounds to the Table 2 value.
+* **Swapped IIV rows in Table 2.** Table 2 prints the IIV SD 0.36 (CV
+  37.6 %) against "Central volume of distribution" and 0.40 (CV 41.2 %)
+  against "Clearance". The `$OMEGA` comments of the control stream
+  (`0.131646 ; ETA(1): IIV on CL`, `0.156794 ; ETA(2): IIV on V1`), the
+  Results text ("final model: CL 37.6, V1: 41.2"), the bootstrap column
+  (CL 0.36, 95 % CI 0.30-0.42) and the reported shrinkage (low for CL, high
+  for V1, matching the RSEs 7.2 % and 32.9 %) all place 0.36 on CL and 0.40
+  on V1, so the model follows the control stream.
+* **Residual error.** The paper calls the error model proportional; the
+  control stream codes a combined error in quadrature with the additive part
+  fixed to 0.0001 mg/L. The model keeps that fixed additive term
+  (`combined2()`), which is numerically indistinguishable from purely
+  proportional error over the observed concentration range.
+* **Missing procalcitonin and albumin.** The control stream sets each factor
+  to 1 when the covariate is missing (coded -99); the paper describes this
+  as median imputation. Supply `PROCALCITONIN = 2.05` and `ALB = 25` (g/L)
+  for a patient without a measurement.
+* **Albumin units.** The canonical `ALB` column is in g/L; the model divides
+  by 10 internally because the exponent was estimated against g/dL with a
+  reference of 2.5 g/dL.
+* **Creatinine clearance.** `CRCL` is the raw (not BSA-normalized)
+  Cockcroft-Gault estimate in mL/min. The paper does not state which body
+  weight entered the Cockcroft-Gault formula.
+* **Ideal body weight** follows the Devine formula cited in supplement 1.2
+  (for women 45.5 kg + 2.3 kg per inch over 5 ft).
+* **Occasions.** One between-occasion eta per treatment day for days 1-10,
+  sharing a single variance (`$OMEGA BLOCK(1) SAME`); records beyond
+  occasion 10 carry no between-occasion variability, as in the control
+  stream.
+* **Training-set size.** Table 2's title gives 123 patients while the
+  Discussion and Table S1 give 132; the population metadata uses 132.
+* **Doses in the simulations** (4 g load and 16 g/day continuous infusion;
+  4 g q8h by 30 min infusion) are illustrative. The paper does not report
+  the doses given to the source patients.
+* **Errata.** No erratum or correction was found for this article as of
+  2026-12-24.

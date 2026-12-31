@@ -14,6 +14,8 @@ Mo_2025_everolimus <- function() {
   # biological matrix. Everolimus is assayed in whole blood (the everolimus
   # therapeutic-range convention of 5-15 ng/mL that Mo 2025 targets in the
   # dose simulation is a whole-blood trough range).
+  paper_specific_parameters <- c("ltk0")
+
   compartmentData <- list(
     # `depot` is the intestinal compartment G of Mo 2025 Fig. 1.
     depot = list(analyte = "everolimus", units = "mg", specimen = "administration site", verified = TRUE),

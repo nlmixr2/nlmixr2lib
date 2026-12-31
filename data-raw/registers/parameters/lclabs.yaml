@@ -1,0 +1,22 @@
+names:
+- lclabs
+type: log-transformed-pk
+role: Log-scale absorption clearance (volume / time) that moves drug out of a luminal
+  gastrointestinal segment into the systemic circulation, in a model that states absorption
+  as a clearance against an explicit luminal fluid volume rather than as a rate constant.
+  The per-segment first-order rate is `clabs / v_lumen` (1 / time).
+source_aliases:
+- alias: Ka
+  note: '`Ka` -- Prado-Velasco 2020 Table 3, "Ka (ml/h) absorption constant", acting
+    on the small-intestine fluid volume Vsi = 0.13 x 475 mL of a CAT3 chain (`kta
+    = Ka / Vsi`).'
+  from: bullet
+example_models: PradoVelasco_2020_tacrolimus.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7200804). Distinct from `lka`, which
+  is already a rate constant (1 / time), and from the `lka_<segment>` family (`lka_duodenum`,
+  `lka_small_intestine`), which are also rate constants; here the parameter carries
+  volume / time units and only becomes a rate after division by the segment volume.
+  Deliberately not spelled `lcl_abs` or `lcl_absorption`, because `lcl_<arm>` names
+  an arm of the systemic clearance.
+gloss: canonical log-transformed absorption clearance from a luminal segment
+section: Log-transformed structural PK parameters

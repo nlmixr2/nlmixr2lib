@@ -1,0 +1,22 @@
+names:
+- q_time_max
+type: paper-named-param
+role: 'Maximum relative change in an intercompartmental / transit clearance [[lq]]
+  approached as `t >> q_t50`, in the form `q_i(t) = q * (1 + q_time_max * t^q_time_hill
+  / (q_t50^q_time_hill + t^q_time_hill))`. Unitless and carried bare (the source estimated
+  it directly). Read the model body: like [[ec50_time_max]] and unlike the clearance
+  family, the founding model applies it as a linear fraction, not on the log scale.'
+source_aliases:
+- alias: Emax
+  note: '`Emax` -- Dam 2024 Supplementary 2, Eq. 1 and Table S1 (''Maximum relative
+    time-dependent increase in Qtr'').'
+  from: bullet
+example_models: Dam_2024_pegasparaginase.R
+notes: 'Member of the sigmoidal-in-time `<param>_time_max` / `<param>_t50` / `<param>_time_hill`
+  family ([[cl_time_max]], [[ec50_time_max]]), on the transit clearance of a de-PEGylation
+  chain instead of the elimination clearance. Ratified with [[q_t50]] and [[q_time_hill]]
+  by the maintainers 2026-12-10 (sidecar oasweep_PMC10997509 q2, option A) over reusing
+  the `cl_time_*` names: the term multiplies Qtr, not the elimination clearance.'
+gloss: canonical maximum relative increase of a sigmoidal-in-time intercompartmental
+  or transit clearance change
+section: Paper-named mechanistic parameters

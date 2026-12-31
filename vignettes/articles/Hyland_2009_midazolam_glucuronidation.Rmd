@@ -114,7 +114,7 @@ what identifies a defect in the printed equation (next section).
 | `mdzg` | pmol/mg protein | accumulated product |
 | `vmax` | pmol/min/mg protein | catalytic rate at full saturation |
 | `ks`, `ki` | umol/L | dissociation constants |
-| `alpha`, `beta`, `nhill` | unitless | shape factors |
+| `alpha`, `beta`, `hill` | unitless | shape factors |
 | `v` = `Cc` | pmol/min/mg protein | formation rate |
 | `d/dt(mdzg)` = `v` | (pmol/mg protein) / min | product accumulation |
 

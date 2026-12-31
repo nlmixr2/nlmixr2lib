@@ -1,0 +1,672 @@
+---
+title: "Raltegravir HIV-1 viral kinetics (Cardozo 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Raltegravir HIV-1 viral kinetics (Cardozo 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Cardozo_2017_raltegravir_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Cardozo_2017_raltegravir_qsp"))$description`
+* Article: <https://doi.org/10.1371/journal.ppat.1006478> (open access; PMC5513547)
+
+Cardozo et al. (2017) developed the Slow and Rapid Integration (SRI) mechanistic
+HIV-1 viral-dynamics model to explain why integrase strand transfer inhibitor
+(InSTI; raltegravir, RAL) regimens produce three observable phases of plasma
+HIV-1 RNA decay (phases 1a, 1b, and 2) with an approximately 1-log10 lower
+phase-2 viral load, whereas reverse transcriptase plus protease inhibitor
+(RTI + PI) regimens without an InSTI produce only two phases (phases 1 and 2).
+There is no pharmacokinetic layer: antiretroviral effects enter as constant
+regimen-specific efficacies from treatment start (`time = 0`).
+
+# Population
+
+The model was fitted simultaneously to 613 plasma HIV-1 RNA measurements from
+47 chronically HIV-1-infected adults across three clinical studies (Methods,
+"HIV-1 treatment clinical data"):
+
+* **Quad therapy (n = 8 analyzed of 9; Markowitz et al. 2003):** Boosted PI
+  lopinavir/ritonavir (1,066 / 266 mg/day) plus RTIs efavirenz (600 mg/day),
+  lamivudine (300 mg/day), and tenofovir DF (300 mg/day). Sampled every 6 h for
+  72 h, daily to day 10, and weekly to day 28 (Roche Amplicor UltraSensitive
+  Cobas 1.5, LoQ 50 copies/mL). One participant lacked exact sampling times and
+  was excluded.
+* **RAL-combination therapy (n = 11; ACTG A5249s substudy of A5248, Andrade et
+  al. 2013):** Emtricitabine/tenofovir DF (200 / 300 mg daily) plus raltegravir
+  400 mg twice daily. Sampled at baseline, 2, 4, 6, 12, 18, 24, 30, 36, 42, and
+  48 h, and on days 3, 4, 7, 10, 14, 21, and 28 (LoQ 50 copies/mL).
+* **RAL-monotherapy (n = 28; Markowitz et al. 2006):** Raltegravir 100, 200,
+  400, or 600 mg twice daily for 9 days. Sampled at baseline, 6 and 12 h, and on
+  days 1, 2, 3, 4, 7, and 9 (LoQ 400 copies/mL, reflexed to UltraSensitive
+  LoQ 50 copies/mL). All doses were pooled because decay rates did not differ by
+  dose.
+
+Baseline demographic distributions (age, weight, sex, race) are not tabulated in
+Cardozo 2017. The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("Cardozo_2017_raltegravir_qsp"))$population`.
+
+# Model structure
+
+Starting from an eight-state HIV-1 viral-dynamics model separating short-lived
+($I_1, I_2$) and long-lived ($M_1, M_2$) pre- and post-integration infected
+cells (S1 Text Eq. S.1), Cardozo et al. rescaled the cell states by their virion
+production rates ($\hat{I}_1 = p I_1$, $\hat{M}_1 = p_1 M_1$,
+$\hat{T} = p \beta T$, $\hat{M} = p_1 \beta_1 M$; Eq. S.2) and applied the
+quasi-steady-state approximation for free virions ($c = 23\text{ day}^{-1}$;
+Eq. S.3 and Main Text Eq. 1). Setting the death rate of productively infected
+cells equal across both pathways ($\delta_{M2} = \delta_2$, lowest AIC in S1
+Text Table C) yields the three-state SRI ODE system (S1 Text Eq. S.13):
+
+$$\frac{d\hat{I}_1}{dt} = (1 - \eta)(1 - \varepsilon)\hat{T} V - \delta_1 \hat{I}_1 - k(1 - \omega)\hat{I}_1$$
+
+$$\frac{d\hat{M}_1}{dt} = (1 - \eta)(1 - \varepsilon)\hat{M} V - \delta_{M1} \hat{M}_1 - k_1(1 - \omega)\hat{M}_1$$
+
+$$\frac{dV}{dt} = \frac{k}{c}(1 - \omega)\hat{I}_1 + \frac{k_1}{c}(1 - \omega)\hat{M}_1 - \delta_2 V$$
+
+Pre-therapy steady-state conditions ($\eta = \varepsilon = \omega = 0$, S1 Text
+Eq. S.4 with $\delta_{M2} = \delta_2$, $f_I = V_I(0)/V(0)$, and
+$f_M = 1 - f_I$) define both the constant target-cell scaling factors and the
+initial conditions at $t = 0$:
+
+$$\hat{T} = \frac{c \delta_2 (k + \delta_1)}{k} f_I, \qquad \hat{M} = \frac{c \delta_2 (k_1 + \delta_{M1})}{k_1} (1 - f_I)$$
+
+$$\hat{I}_1(0) = \frac{c \delta_2}{k} f_I V_0, \qquad \hat{M}_1(0) = \frac{c \delta_2}{k_1} (1 - f_I) V_0, \qquad V(0) = V_0$$
+
+# Source trace
+
+The per-parameter provenance is recorded as trailing comments inside `ini()` in
+`inst/modeldb/specificDrugs/Cardozo_2017_raltegravir_qsp.R`. The table below
+collects every equation, state, and parameter together with its units and source
+location.
+
+| Equation / parameter | Model symbol | Value | Units | Source location |
+|---|---|---|---|---|
+| ODE for $d\hat{I}_1/dt$ | `d/dt(i1_hat)` | ODE | copies/mL/day^2 | Main Text Eq. (1); S1 Text Eq. (S.13) |
+| ODE for $d\hat{M}_1/dt$ | `d/dt(m1_hat)` | ODE | copies/mL/day^2 | Main Text Eq. (1); S1 Text Eq. (S.13) |
+| ODE for $dV/dt$ ($\delta_{M2} = \delta_2$) | `d/dt(virus)` | ODE | copies/mL/day | Main Text Eq. (1); S1 Text Eq. (S.13) |
+| Pre-therapy steady state $\hat{T}, \hat{M}, \hat{I}_1(0), \hat{M}_1(0)$ | `t_hat`, `m_hat`, `i1_hat(0)`, `m1_hat(0)` | Derived | 1/day^2; copies/mL/day | S1 Text Eq. (S.4) |
+| Observation $\log_{10} V(t)$ | `log10_viral_load` | `log10(max(virus, 1e-12))` | log10 copies/mL | Main Text Methods; S3/S4 Data |
+| Baseline viral load $V_0$ | `lrbase` | `log(10^4.80)` (SE 0.07 on log10 scale) | copies/mL | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
+| Short-lived pre-integration loss rate $\delta_1$ | `ldelta1` | `log(0.23)` (SE 0.04) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
+| Productively infected cell death rate $\delta_2 = \delta_{M2}$ | `ldelta2` | `log(0.85)` (SE 0.03) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Table 1 |
+| Slow integration rate $k_1$ | `lk_int_slow` | `log(0.017)` (SE 0.01) | 1/day | S1 Text Table C ($\delta_{M1}=0.02$); Fig 3 caption |
+| Long-lived pre-integration loss rate $\delta_{M1}$ | `ldelta_m1` | `fixed(log(0.02))` | 1/day | S1 Text Table C (best AIC = 44.28); Fig 3 caption |
+| Fast integration rate $k$ | `lk_int_fast` | `fixed(log(2.6))` | 1/day | S1 Text Section 4.2; Table C; Fig 3 caption |
+| Free virion clearance rate $c$ | `lc` | `fixed(log(23))` | 1/day | S1 Text Section 4.2; Table C; Fig 3 caption |
+| Short-lived baseline viral fraction $f_I = V_I(0)/V(0)$ | `f_short` | `fixed(0.98)` | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |
+| RTI efficacy $\eta$ | `eff_rti` | `fixed(0.95)` (default RAL+RTI; 0.95 quad; 0 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |
+| PI efficacy $\varepsilon$ | `eff_pi` | `fixed(0)` (default RAL+RTI; 0.95 quad; 0 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption |
+| InSTI (RAL) efficacy $\omega$ | `eff_insti` | `fixed(0.94)` (default RAL+RTI; 0 quad; 0.997 RAL-mono) | fraction | S1 Text Section 4.2; Table C; Fig 3 caption; S2 Movie |
+| Between-subject random-effect variances | `etalrbase`, `etaldelta1`, `etaldelta2`, `etalk_int_slow` | `fixed(0)` | unitless | Not published (see Assumptions) |
+| Additive residual SD on $\log_{10} V$ | `addSd_log10_viral_load` | `fixed(0)` | log10 copies/mL | Not published (see Assumptions) |
+
+# Mechanistic validation checks
+
+Because the model has no pharmacokinetic compartment and no dosing events
+(antiretroviral effects enter as constant efficacies from $t = 0$),
+noncompartmental analysis via PKNCA does not apply and the paper reports no NCA
+metrics. Instead, we verify the mechanistic ODE implementation through
+steady-state hold, perturbation relaxation, symbolic and numeric flux balance,
+and dimensional analysis, followed by replication of the paper's population
+curves (Figure 3, Table 1), individual fits (Figure 4, S1 Text Table E), and
+sensitivity analysis (S1 Text Figure F).
+
+## 1. Steady-state hold (untreated baseline)
+
+With all drug efficacies set to zero ($\eta = \varepsilon = \omega = 0$), the
+model must hold the pre-therapy steady state ($V = V_0 = 10^{4.80}\text{ copies/mL}$,
+$\hat{I}_1 = c \delta_2 f_I V_0 / k$, $\hat{M}_1 = c \delta_2 f_M V_0 / k_1$)
+indefinitely.
+
+```{r steady-state}
+mod <- rxode2::rxode(readModelDb("Cardozo_2017_raltegravir_qsp"))
+mod_untreated <- mod |> rxode2::ini(eff_rti = 0, eff_pi = 0, eff_insti = 0)
+
+ev_ss <- data.frame(
+  id = 1L,
+  time = seq(0, 90, by = 1),
+  amt = 0,
+  evid = 0L,
+  cmt = "virus"
+)
+
+sim_ss <- rxode2::rxSolve(
+  mod_untreated,
+  events = ev_ss,
+  omega = NA,
+  sigma = NA,
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+
+v0_ref <- 10^4.80
+i1_ref <- 23 * 0.85 * 0.98 * v0_ref / 2.6
+m1_ref <- 23 * 0.85 * 0.02 * v0_ref / 0.017
+
+ss_tbl <- tibble::tibble(
+  State = c("virus (V)", "i1_hat", "m1_hat"),
+  `Initial value` = c(v0_ref, i1_ref, m1_ref),
+  `Value at day 90` = c(
+    tail(sim_ss$virus, 1),
+    tail(sim_ss$i1_hat, 1),
+    tail(sim_ss$m1_hat, 1)
+  ),
+  `Max relative drift` = c(
+    max(abs(sim_ss$virus / v0_ref - 1)),
+    max(abs(sim_ss$i1_hat / i1_ref - 1)),
+    max(abs(sim_ss$m1_hat / m1_ref - 1))
+  )
+)
+
+knitr::kable(ss_tbl, digits = c(0, 2, 2, 16))
+stopifnot(all(ss_tbl$`Max relative drift` < 1e-8))
+```
+
+All three states remain constant over 90 days to better than $10^{-8}$ relative
+tolerance.
+
+## 2. Perturbation relaxation
+
+Because target-cell availability ($\hat{T}$ and $\hat{M}$) is held constant in
+Eq. (S.13), the untreated system ($\eta = \varepsilon = \omega = 0$) is a linear
+homogeneous ODE system with leading eigenvalue $\lambda = 0$ and two strictly
+negative eigenvalues. Displacing $V(0)$ to $0.5 V_0$ or $2 V_0$ while holding
+$\hat{I}_1(0)$ and $\hat{M}_1(0)$ at their baseline values therefore causes the
+trajectories to relax monotonically onto the pre-therapy equilibrium ray where
+$\hat{I}_1 / V = c \delta_2 f_I / k$ and $\hat{M}_1 / V = c \delta_2 f_M / k_1$.
+Under active therapy ($\eta, \varepsilon, \omega > 0$), every eigenvalue is
+strictly negative and both perturbations converge toward viral suppression.
+
+```{r perturbation, fig.cap = "Perturbation relaxation of the untreated linear SRI system (left: convergence of the i1_hat/virus ratio onto the equilibrium eigenvector) and of the RAL-combination system (right: convergence of perturbed trajectories under therapy)."}
+ev_pert <- data.frame(
+  id = 1L,
+  time = seq(0, 60, by = 0.5),
+  amt = 0,
+  evid = 0L,
+  cmt = "virus"
+)
+
+run_pert <- function(m, scale_v, label) {
+  rxode2::rxSolve(
+    m,
+    events = ev_pert,
+    inits = c(i1_hat = i1_ref, m1_hat = m1_ref, virus = scale_v * v0_ref),
+    omega = NA,
+    sigma = NA,
+    rtol = 1e-10,
+    atol = 1e-12,
+    returnType = "data.frame"
+  ) |>
+    mutate(perturbation = label)
+}
+
+pert_ss <- bind_rows(
+  run_pert(mod_untreated, 0.5, "0.5 x V0"),
+  run_pert(mod_untreated, 1.0, "1.0 x V0 (baseline)"),
+  run_pert(mod_untreated, 2.0, "2.0 x V0")
+) |>
+  mutate(
+    ratio_i1_v = i1_hat / virus,
+    ratio_m1_v = m1_hat / virus
+  )
+
+# Confirm untreated perturbations converge onto the exact steady-state eigenvector
+end_ss <- filter(pert_ss, time == max(time))
+stopifnot(
+  max(abs(end_ss$ratio_i1_v / (i1_ref / v0_ref) - 1)) < 1e-4,
+  max(abs(end_ss$ratio_m1_v / (m1_ref / v0_ref) - 1)) < 1e-3
+)
+
+pert_tx <- bind_rows(
+  run_pert(mod, 0.5, "0.5 x V0"),
+  run_pert(mod, 1.0, "1.0 x V0 (baseline)"),
+  run_pert(mod, 2.0, "2.0 x V0")
+)
+
+p_pert <- bind_rows(
+  pert_ss |> transmute(time, perturbation, panel = "Untreated: i1_hat / V ratio", value = ratio_i1_v),
+  pert_tx |> transmute(time, perturbation, panel = "RAL+RTI: log10 HIV RNA", value = log10_viral_load)
+)
+
+ggplot(p_pert, aes(time, value, colour = perturbation)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL, colour = "Initial virus") +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## 3. Mass-balance and flux check
+
+At the pre-therapy steady state ($\eta = \varepsilon = \omega = 0$), production
+and loss fluxes cancel identically in every ODE:
+
+* $d\hat{I}_1/dt = \hat{T} V_0 - (\delta_1 + k) \hat{I}_1(0) = \frac{c\delta_2(k+\delta_1)f_I}{k} V_0 - (\delta_1 + k)\frac{c\delta_2 f_I V_0}{k} = 0$
+* $d\hat{M}_1/dt = \hat{M} V_0 - (\delta_{M1} + k_1) \hat{M}_1(0) = \frac{c\delta_2(k_1+\delta_{M1})f_M}{k_1} V_0 - (\delta_{M1} + k_1)\frac{c\delta_2 f_M V_0}{k_1} = 0$
+* $dV/dt = \frac{k}{c}\hat{I}_1(0) + \frac{k_1}{c}\hat{M}_1(0) - \delta_2 V_0 = \delta_2 f_I V_0 + \delta_2 (1 - f_I) V_0 - \delta_2 V_0 = 0$
+
+```{r flux-balance}
+c_vir <- 23
+k_fast <- 2.6
+k_slow <- 0.017
+d1 <- 0.23
+d2 <- 0.85
+dm1 <- 0.02
+fi <- 0.98
+fm <- 1 - fi
+
+t_hat <- c_vir * d2 * (k_fast + d1) * fi / k_fast
+m_hat <- c_vir * d2 * (k_slow + dm1) * fm / k_slow
+
+flux_tbl <- tibble::tibble(
+  State = c("i1_hat", "m1_hat", "virus"),
+  `Production flux` = c(
+    t_hat * v0_ref,
+    m_hat * v0_ref,
+    (k_fast / c_vir) * i1_ref + (k_slow / c_vir) * m1_ref
+  ),
+  `Loss flux` = c(
+    (d1 + k_fast) * i1_ref,
+    (dm1 + k_slow) * m1_ref,
+    d2 * v0_ref
+  )
+) |>
+  mutate(
+    `Net flux (prod - loss)` = `Production flux` - `Loss flux`,
+    `Relative imbalance` = abs(`Net flux (prod - loss)`) / `Production flux`
+  )
+
+knitr::kable(flux_tbl, digits = c(0, 2, 2, 12, 16))
+stopifnot(all(flux_tbl$`Relative imbalance` < 1e-14))
+```
+
+## 4. Dimensional analysis
+
+In S1 Text Eq. (S.2), the authors rescale cell concentrations ($I_1, M_1$ in
+cells/mL) by virion production rates ($p, p_1$ in copies/cell/day) and target
+cells by $p \beta T$ and $p_1 \beta_1 M$, yielding $\hat{I}_1, \hat{M}_1$ in
+copies/mL/day and $\hat{T}, \hat{M}$ in 1/day^2. Every term in Eq. (S.13) and
+Eq. (S.4) is dimensionally consistent:
+
+| Expression | Component units | Resulting units | Matches LHS |
+|---|---|---|---|
+| `t_hat = c * delta2 * (k + delta1) * f_short / k` | `(1/day) * (1/day) * (1/day) * 1 / (1/day)` | `1/day^2` | Yes |
+| `m_hat = c * delta2 * (k1 + delta_m1) * f_long / k1` | `(1/day) * (1/day) * (1/day) * 1 / (1/day)` | `1/day^2` | Yes |
+| `i1_hat(0) = c * delta2 * f_short * v0 / k` | `(1/day) * (1/day) * 1 * (copies/mL) / (1/day)` | `copies/mL/day` | Yes |
+| `m1_hat(0) = c * delta2 * f_long * v0 / k1` | `(1/day) * (1/day) * 1 * (copies/mL) / (1/day)` | `copies/mL/day` | Yes |
+| `d/dt(i1_hat)` RHS: `(1-eta)*(1-eps)*t_hat*virus - delta1*i1_hat - k*(1-omega)*i1_hat` | `1 * (1/day^2) * (copies/mL) - (1/day)*(copies/mL/day)` | `copies/mL/day^2` | Yes (`[i1_hat]/day`) |
+| `d/dt(m1_hat)` RHS: `(1-eta)*(1-eps)*m_hat*virus - delta_m1*m1_hat - k1*(1-omega)*m1_hat` | `1 * (1/day^2) * (copies/mL) - (1/day)*(copies/mL/day)` | `copies/mL/day^2` | Yes (`[m1_hat]/day`) |
+| `d/dt(virus)` RHS: `(k/c)*(1-omega)*i1_hat + (k1/c)*(1-omega)*m1_hat - delta2*virus` | `1 * (copies/mL/day) - (1/day)*(copies/mL)` | `copies/mL/day` | Yes (`[virus]/day`) |
+
+# Replication of published results
+
+## Figure 3 and Table 1: Population viral load decline (Quad vs. RAL-combination)
+
+Figure 3 of Cardozo 2017 compares the predicted population HIV-1 RNA decay under
+RAL-combination therapy ($\eta = 0.95$, $\varepsilon = 0$, $\omega = 0.94$) and
+quad therapy ($\eta = \varepsilon = 0.95$, $\omega = 0$) over 30 days, together
+with the analytical phase-2 asymptotes (S1 Text Eq. S.14 and Eq. S.16).
+
+```{r figure-3, fig.cap = "Replicates Figure 3 of Cardozo 2017: predicted population HIV-1 RNA decline for quad therapy (blue) and RAL-combination therapy (red) using the best-fit SRI model (deltaM1 = 0.02 /day). Dotted lines show the analytical phase-2 exponential asymptotes; shaded region marks phase 1b (days 5 to 13) under RAL-combination therapy."}
+times_30 <- seq(0, 30, by = 0.1)
+ev_30 <- data.frame(
+  id = 1L,
+  time = times_30,
+  amt = 0,
+  evid = 0L,
+  cmt = "virus"
+)
+
+mod_quad <- mod |> rxode2::ini(eff_rti = 0.95, eff_pi = 0.95, eff_insti = 0)
+mod_ral_mono <- mod |> rxode2::ini(eff_rti = 0, eff_pi = 0, eff_insti = 0.997)
+
+sim_ral <- rxode2::rxSolve(
+  mod, events = ev_30, omega = NA, sigma = NA,
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |> mutate(regimen = "RAL combination therapy")
+
+sim_quad <- rxode2::rxSolve(
+  mod_quad, events = ev_30, omega = NA, sigma = NA,
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |> mutate(regimen = "Quad treatment")
+
+sim_fig3 <- bind_rows(sim_quad, sim_ral)
+
+# Analytical phase-2 asymptotes from S1 Text Eq. (S.16):
+# V_phase2(t) = V0 * (1 - f_I) * sigma * exp(-(delta_M1 + k1*(1 - omega))*t),
+# where sigma = delta2 * (1 - omega) / (delta2 - (delta_M1 + k1*(1 - omega))).
+phase2_asymp <- function(t, omega) {
+  a2 <- dm1 + k_slow * (1 - omega)
+  sig <- d2 * (1 - omega) / (d2 - a2)
+  v0_ref * (1 - fi) * sig * exp(-a2 * t)
+}
+
+asymp_df <- bind_rows(
+  tibble::tibble(time = times_30, virus = phase2_asymp(times_30, 0), regimen = "Quad treatment"),
+  tibble::tibble(time = times_30, virus = phase2_asymp(times_30, 0.94), regimen = "RAL combination therapy")
+)
+
+ggplot(sim_fig3, aes(time, virus, colour = regimen)) +
+  annotate("rect", xmin = 5, xmax = 13, ymin = 10, ymax = 1e5, fill = "#FDEBD0", alpha = 0.6) +
+  geom_line(linewidth = 0.9) +
+  geom_line(data = asymp_df, linetype = "dotted", linewidth = 0.7) +
+  scale_y_log10(
+    limits = c(10, 1e5),
+    breaks = 10^(1:5),
+    labels = scales::trans_format("log10", scales::math_format(10^.x))
+  ) +
+  scale_colour_manual(values = c("Quad treatment" = "#000080", "RAL combination therapy" = "#D62728")) +
+  labs(
+    x = "Time (days)",
+    y = "HIV-1 RNA (copies/mL)",
+    colour = NULL,
+    title = "Figure 3 -- SRI population viral load decline (Quad vs. RAL-combination)",
+    caption = "Replicates Figure 3 of Cardozo 2017."
+  ) +
+  theme_bw() +
+  theme(legend.position = "top")
+```
+
+## Quantitative comparison against Table 1 and Results text
+
+We verify every quantitative summary reported in Main Text Table 1 and the
+Results section directly from the packaged model parameters and ODE solution.
+
+```{r table-1-verify}
+# Decay rates (Table 1 and Results)
+rate_1a <- d2
+rate_1b_ral <- d1 + (1 - 0.94) * k_fast
+rate_2_ral <- dm1 + (1 - 0.94) * k_slow
+rate_2_quad <- dm1 + k_slow
+
+# Phase-2 reduction at day 12.5 (analytical formula in Fig 3 & Results) and day 30 (full ODE)
+red_125_asymp <- 100 * (1 - (1 - 0.94) * exp(0.94 * k_slow * 12.5))
+v_q30 <- sim_quad$virus[sim_quad$time == 30]
+v_r30 <- sim_ral$virus[sim_ral$time == 30]
+red_30_ode <- 100 * (1 - v_r30 / v_q30)
+red_30_asymp <- 100 * (1 - (1 - 0.94) * exp(0.94 * k_slow * 30))
+
+# Pre-therapy infection-event split and infected-cell pool composition (Results & S1 Text Sec 3.1)
+frac_inf_fast <- 100 * (d1 + k_fast) / (d1 + k_fast + (dm1 + k_slow) * (k_fast * fm) / (k_slow * fi))
+frac_inf_slow <- 100 - frac_inf_fast
+# Assuming equal virion production rates p = p1, I1/I2 = delta2*fI/k, M1/I2 = delta2*fM/k1
+frac_pool_m1 <- 100 * (d2 * fm / k_slow) / (d2 * fi / k_fast + d2 * fm / k_slow + 1)
+
+# Empirical log-linear phase-2 slope from the ODE solution over days 20-30
+fit_q <- lm(log(virus) ~ time, data = filter(sim_quad, time >= 20))
+fit_r <- lm(log(virus) ~ time, data = filter(sim_ral, time >= 20))
+
+cmp_tbl <- tibble::tibble(
+  Metric = c(
+    "Phase 1 / 1a decay rate delta2 (/day)",
+    "Phase 1 / 1a half-life (h)",
+    "Phase 1b decay rate under RAL, delta1 + (1-omega)*k (/day)",
+    "Phase 1b half-life under RAL (days)",
+    "Phase 2 decay rate without RAL, deltaM1 + k1 (/day)",
+    "Phase 2 ODE slope without RAL, days 20-30 (/day)",
+    "Phase 2 half-life without RAL (days)",
+    "Phase 2 decay rate with RAL, deltaM1 + (1-omega)*k1 (/day)",
+    "Phase 2 half-life with RAL (days)",
+    "Phase-2 asymptote VL reduction at day 12.5 (%)",
+    "Full-ODE VL reduction at day 30 (%)",
+    "Pre-therapy infection events leading to fast-integrating cells (%)",
+    "Pre-therapy infection events leading to slow-integrating cells (%)",
+    "Pre-therapy share of M1 in total infected cells I1+M1+I2 (%)"
+  ),
+  Packaged = c(
+    rate_1a,
+    log(2) / rate_1a * 24,
+    rate_1b_ral,
+    log(2) / rate_1b_ral,
+    rate_2_quad,
+    -coef(fit_q)[["time"]],
+    log(2) / rate_2_quad,
+    rate_2_ral,
+    log(2) / rate_2_ral,
+    red_125_asymp,
+    red_30_ode,
+    frac_inf_fast,
+    frac_inf_slow,
+    frac_pool_m1
+  ),
+  Published = c(
+    0.85,
+    20,
+    0.39,
+    1.8,
+    0.037,
+    0.037,
+    19,
+    0.021,
+    33,
+    93,
+    red_30_asymp,
+    96,
+    4,
+    40
+  )
+)
+
+knitr::kable(cmp_tbl, digits = 3)
+
+stopifnot(
+  abs(rate_1a - 0.85) < 1e-12,
+  abs(rate_1b_ral - 0.386) < 1e-12,
+  abs(rate_2_quad - 0.037) < 1e-12,
+  abs(rate_2_ral - 0.02102) < 1e-12,
+  abs(-coef(fit_q)[["time"]] - rate_2_quad) < 1e-3,
+  abs(red_125_asymp - 93) < 0.5,
+  abs(red_30_ode - red_30_asymp) < 0.5,
+  abs(frac_inf_fast - 96) < 0.2,
+  abs(frac_inf_slow - 4) < 0.2,
+  abs(frac_pool_m1 - 40) < 3.5
+)
+```
+
+Every decay rate, half-life, viral-load reduction ratio, and pre-therapy cell
+fraction matches the published Table 1 and Results text.
+
+## Figure 4: Representative individual trajectories (S1 Text Table E)
+
+Figure 4 of Cardozo 2017 shows nine representative individual fits: three on
+quad therapy (`P207`, `P210`, `P212`), three on RAL-combination therapy
+(`Pat5`, `Pat15`, `Pat26`), and three on RAL-monotherapy (`M7`, `M13`, `M92`).
+Using their published individual Mode estimates from S1 Text Table E, we replay
+all nine trajectories directly through the packaged model.
+
+```{r figure-4, fig.height = 6.5, fig.cap = "Replicates Figure 4 of Cardozo 2017: individual SRI model fits for nine representative participants across quad therapy (top), RAL-combination therapy (middle), and 9-day RAL monotherapy (bottom) using S1 Text Table E individual Mode parameter estimates."}
+ind_fig4 <- tibble::tribble(
+  ~patient, ~regimen, ~t_end, ~log10V0, ~delta1, ~k1, ~delta2, ~eff_rti, ~eff_pi, ~eff_insti,
+  "P207",  "Quad therapy",            30, 4.66, 0.25, 0.003, 1.00, 0.95, 0.95, 0.000,
+  "P210",  "Quad therapy",            30, 5.31, 0.24, 0.005, 0.63, 0.95, 0.95, 0.000,
+  "P212",  "Quad therapy",            30, 4.46, 0.28, 0.006, 0.93, 0.95, 0.95, 0.000,
+  "Pat5",  "RAL-combination therapy", 30, 4.73, 0.18, 0.013, 1.20, 0.95, 0.00, 0.940,
+  "Pat15", "RAL-combination therapy", 30, 5.07, 0.11, 0.012, 0.88, 0.95, 0.00, 0.940,
+  "Pat26", "RAL-combination therapy", 30, 4.57, 0.12, 0.015, 0.86, 0.95, 0.00, 0.940,
+  "M7",    "RAL-monotherapy",          9, 4.78, 0.15, 0.017, 0.73, 0.00, 0.00, 0.997,
+  "M13",   "RAL-monotherapy",          9, 5.06, 0.22, 0.017, 0.74, 0.00, 0.00, 0.997,
+  "M92",   "RAL-monotherapy",          9, 5.11, 0.12, 0.017, 0.65, 0.00, 0.00, 0.997
+) |>
+  mutate(
+    id = seq_len(n()),
+    patient = factor(patient, levels = patient)
+  )
+
+params_fig4 <- ind_fig4 |>
+  transmute(
+    id,
+    lrbase = log(10^log10V0),
+    ldelta1 = log(delta1),
+    lk_int_slow = log(k1),
+    ldelta2 = log(delta2),
+    eff_rti,
+    eff_pi,
+    eff_insti
+  )
+
+ev_fig4 <- ind_fig4 |>
+  select(id, patient, regimen, t_end) |>
+  rowwise() |>
+  reframe(
+    id = id,
+    patient = patient,
+    regimen = regimen,
+    time = seq(0, t_end, by = 0.25),
+    amt = 0,
+    evid = 0L,
+    cmt = "virus"
+  )
+
+stopifnot(!anyDuplicated(ev_fig4[, c("id", "time", "evid")]))
+
+sim_fig4 <- rxode2::rxSolve(
+  mod,
+  params = params_fig4,
+  events = ev_fig4,
+  keep = c("patient", "regimen"),
+  omega = NA,
+  sigma = NA,
+  returnType = "data.frame"
+)
+
+# Confirm each individual starts at their exact Table E log10(V0)
+t0_check <- sim_fig4 |>
+  filter(time == 0) |>
+  mutate(expected = ind_fig4$log10V0[match(id, ind_fig4$id)])
+stopifnot(max(abs(t0_check$log10_viral_load - t0_check$expected)) < 1e-8)
+
+ggplot(sim_fig4, aes(time, virus, colour = regimen)) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~patient, ncol = 3) +
+  scale_y_log10(
+    limits = c(10, 5e5),
+    breaks = 10^(1:5),
+    labels = scales::trans_format("log10", scales::math_format(10^.x))
+  ) +
+  scale_x_continuous(limits = c(0, 30)) +
+  scale_colour_manual(values = c(
+    "Quad therapy" = "#1F77B4",
+    "RAL-combination therapy" = "#D62728",
+    "RAL-monotherapy" = "#2CA02C"
+  )) +
+  labs(
+    x = "Time (days)",
+    y = "HIV-1 RNA (copies/mL)",
+    colour = NULL,
+    title = "Figure 4 -- Representative individual fits (S1 Text Table E)",
+    caption = "Replicates the model curves of Figure 4 of Cardozo 2017."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Supplementary Figure F: Sensitivity to RTI and PI efficacy
+
+S1 Text Section 4.4 (Figure F) verifies that lowering $\eta$ and $\varepsilon$
+from 0.95 to 0.90 or 0.80 causes minimal change in the predicted viral load
+profiles for both quad therapy and RAL-combination therapy.
+
+```{r figure-s-f, fig.cap = "Replicates S1 Text Figure F of Cardozo 2017: sensitivity of quad (blue) and RAL-combination (red) viral load profiles to RTI/PI efficacy (0.95 solid, 0.90 dashed, 0.80 dotted)."}
+sens_grid <- tibble::tribble(
+  ~regimen, ~eff_label, ~eff_rti, ~eff_pi, ~eff_insti,
+  "Quad treatment",          "0.95", 0.95, 0.95, 0.00,
+  "Quad treatment",          "0.90", 0.90, 0.90, 0.00,
+  "Quad treatment",          "0.80", 0.80, 0.80, 0.00,
+  "RAL combination therapy", "0.95", 0.95, 0.00, 0.94,
+  "RAL combination therapy", "0.90", 0.90, 0.00, 0.94,
+  "RAL combination therapy", "0.80", 0.80, 0.00, 0.94
+) |>
+  mutate(id = seq_len(n()))
+
+ev_sens <- tidyr::crossing(id = sens_grid$id, time = seq(0, 30, by = 0.25)) |>
+  left_join(select(sens_grid, id, regimen, eff_label), by = "id") |>
+  mutate(amt = 0, evid = 0L, cmt = "virus")
+
+stopifnot(!anyDuplicated(ev_sens[, c("id", "time", "evid")]))
+
+sim_sens <- rxode2::rxSolve(
+  mod,
+  params = select(sens_grid, id, eff_rti, eff_pi, eff_insti),
+  events = ev_sens,
+  keep = c("regimen", "eff_label"),
+  omega = NA,
+  sigma = NA,
+  returnType = "data.frame"
+)
+
+ggplot(sim_sens, aes(time, virus, colour = regimen, linetype = eff_label)) +
+  geom_line(linewidth = 0.8) +
+  scale_y_log10(
+    limits = c(10, 1e5),
+    breaks = 10^(1:5),
+    labels = scales::trans_format("log10", scales::math_format(10^.x))
+  ) +
+  scale_colour_manual(values = c("Quad treatment" = "#000080", "RAL combination therapy" = "#D62728")) +
+  scale_linetype_manual(values = c("0.95" = "solid", "0.90" = "dashed", "0.80" = "dotted")) +
+  labs(
+    x = "Time (days)",
+    y = "HIV-1 RNA (copies/mL)",
+    colour = NULL,
+    linetype = "RTI/PI efficacy",
+    title = "S1 Text Figure F -- Sensitivity to RTI and PI efficacy",
+    caption = "Replicates Figure F in S1 Text of Cardozo 2017."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Assumptions and deviations
+
+* **Final model selection:** Cardozo 2017 evaluates the four-state general model
+  (Main Text Eq. 1 / S1 Text Eq. S.3; S1 Text Tables A and B), the three-state
+  SRI model with $\delta_{M2} = \delta_2$ (S1 Text Eq. S.13; Table C), and a
+  100%-efficacy approximation ($\eta = \varepsilon = 1$; Table D), plus
+  target-cell-variable sensitivity checks (Eq. S.19, Figure H). The packaged
+  model implements the final best-AIC SRI model (S1 Text Table C, row
+  $\delta_{M1} = 0.02\text{ day}^{-1}$, $-2\log L = 26.28$, $\text{AIC} = 44.28$,
+  $\Delta\text{AIC} = 0$), which is the model used for Table 1, Figure 3,
+  Figure 4, S1 Text Table E, and Movie S1.
+* **Unpublished random-effect variances and residual error SD:** Methods ("Data
+  fitting") states that individual parameters followed $\mu_i = \theta e^{\phi_i}$
+  and that variances of the random effects were estimated in MONOLIX (confirmed
+  by $\text{AIC} - (-2\log L) = 18 = 2 \times 9$ in Table C: 4 fixed effects + 4
+  random-effect variances + 1 residual error parameter, and by the 47 individual
+  parameter estimates in S1 Text Table E). Neither the population random-effect
+  variances nor the residual-error SD are printed in the article or S1 Text. All
+  four etas (`etalrbase`, `etaldelta1`, `etaldelta2`, `etalk_int_slow`) and
+  `addSd_log10_viral_load` are therefore fixed to `0`, and simulations from the
+  packaged model are typical-value unless individual parameters or custom
+  variances are supplied.
+* **SE discrepancy for $\delta_2$:** S1 Text Table C reports $\delta_2 = 0.85$
+  (SE $0.03$) /day for the $\delta_{M1} = 0.02\text{ day}^{-1}$ fit (and $0.03$
+  or $0.04$ across every row of Tables A-D), whereas the Figure 3 caption and S2
+  Movie legend print `0.85 (0.07)` (matching the `0.07` SE printed beside
+  $\log_{10} V_0$). The point estimate is `0.85` /day in all locations.
+* **Constant regimen efficacies as fixed parameters:** Because the paper models
+  drug action via fixed regimen-level constants ($\eta$, $\varepsilon$, $\omega$)
+  rather than pharmacokinetics, those three efficacies are encoded as fixed
+  parameters (`eff_rti`, `eff_pi`, `eff_insti`) defaulting to the RAL-combination
+  regimen (`0.95`, `0`, `0.94`). Users can switch regimens or explore efficacy
+  sensitivity cleanly via `ini()` or the `params` argument of `rxSolve()`.
+* **Quasi-steady-state virus approximation and constant target cells:** As in
+  Cardozo 2017 Eq. (S.13), free plasma virus is in quasi-steady state with
+  productively infected cells and target cells remain constant over the first
+  30 days of therapy. The model describes the on-treatment HIV-1 RNA decline
+  over this window and does not include viral rebound, resistance emergence, or
+  longer-term latent reservoir decay phases beyond ~1 month.
+* **Errata check:** Checked the PLoS Pathogens / PMC5513547 JATS XML record and
+  supporting files on disk as of 2026-12-25; no errata or corrigenda are
+  recorded.

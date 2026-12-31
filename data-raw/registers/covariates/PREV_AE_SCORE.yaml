@@ -1,0 +1,42 @@
+names:
+- PREV_AE_SCORE
+type: count
+scope: general
+units: (score)
+description: 'Ordinal adverse-event score recorded at the immediately preceding observation
+  time, used as a Markov-state covariate that conditions the current-time logit /
+  probability calculation on the previous outcome. Integer 0..N where N is the maximum
+  AE grade in the source-paper grading scheme; convention is that the value is 0 at
+  the first observation (no prior AE). Units: ordinal score; document per-model the
+  scale in `covariateData[[PREV_AE_SCORE]]$notes`.'
+source_aliases:
+- alias: PREVSCOR
+  note: '`PREVSCOR` -- used in `Girard_2012_pimasertib.R` (CTCAE 0..3 ocular-AE score).'
+  from: bullet
+- alias: PDV
+  note: '`PDV` -- used in `Yoshida_2024_fazpilodemab.R` (GIAE grade 0 / 1 / 2-3 combined,
+    carried via the NONMEM `IF (EVID.EQ.0.AND.TYPE.EQ.1) PDV=DV` idiom in the DTMM
+    control stream).'
+  from: bullet
+example_models:
+- Girard_2012_pimasertib.R
+- Yoshida_2024_fazpilodemab.R
+- Lu_2020_vismodegib_spasm_dtmm.R
+notes: 'Reference: typically used as a categorical conditioner (`IF (PREV_AE_SCORE
+  == 0)...`) or via piecewise-FPS indicator decomposition; the natural reference is
+  `PREV_AE_SCORE = 0` (no prior AE). Scope promoted from `specific` to `general` on
+  2026-06-30 alongside the Yoshida 2024 fazpilodemab extraction (the second model
+  to use this canonical). The ordinal scale itself is paper-specific (different AE-grading
+  schemes, different number of categories, different grouping rules -- Girard 2012
+  collapses CTCAE grades 1+2 into a single "1-2" category and treats grades >=3 as
+  a third stratum; Yoshida 2024 pools CTCAE grades 2 and 3 into a single PREV_AE_SCORE
+  = 2 category) and must be documented per-model in `covariateData[[PREV_AE_SCORE]]$notes`;
+  the COVARIATE CONCEPT (previous-time-step ordinal AE grade as a Markov-state conditioner)
+  is general. When assembling the simulation event table, set `PREV_AE_SCORE = 0`
+  at the first observation of every subject and update each subsequent observation
+  to the previous observation''s sampled score -- matching the NONMEM `IF (TIME.EQ.0)
+  PREVSCOR=0` / `PREVSCOR = DV` carry-forward idiom. Distinct from `PAIN` (continuous
+  baseline pain score) and from `SCORE_MGADL` / `SCORE_EASI` (continuous severity
+  scores not modelled as Markov states).'
+gloss: canonical for previous-time-step ordinal adverse-event score
+section: Disease severity scores

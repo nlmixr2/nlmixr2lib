@@ -1,0 +1,702 @@
+---
+title: "Cefquinome PK/PD against Streptococcus equi subsp. equi in foals (Lee 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefquinome PK/PD against Streptococcus equi subsp. equi in foals (Lee 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.2)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lee 2020 is a veterinary pharmacokinetic/pharmacodynamic integration study of
+**cefquinome**, a fourth-generation cephalosporin licensed for animal use,
+against *Streptococcus equi* subsp. *equi* (the causative agent of equine
+strangles) in Thoroughbred foals. Six healthy foals received a single 1 mg/kg
+dose intravenously and intramuscularly in a two-phase crossover; serum drawn
+after the intramuscular dose was then inoculated *ex vivo* with *S. equi*
+subsp. *equi* to generate 24 h time-kill curves and fit an inhibitory sigmoid
+Emax relationship against the PK/PD index `AUC24h/MIC`.
+
+The authors fitted three independent models in Phoenix WinNonlin 8.1 -- a
+two-compartment intravenous PK model, a one-compartment intramuscular PK model,
+and an *ex vivo* inhibitory sigmoid Emax PD model -- so this package provides
+one model file for each component.
+
+* Article: [Vet Res 2020;51:131](https://doi.org/10.1186/s13567-020-00853-2)
+* Open-access full text: [PMC7566116](https://pmc.ncbi.nlm.nih.gov/articles/PMC7566116/)
+
+```{r models}
+mods <- c(
+  "Lee_2020_cefquinome_foal_iv",
+  "Lee_2020_cefquinome_foal_im",
+  "Lee_2020_cefquinome_pkpd_index"
+)
+uis <- lapply(mods, function(m) rxode2::rxode(readModelDb(m)))
+names(uis) <- mods
+cat(uis[[1]]$reference, "\n")
+```
+
+| Model file | Paper component | Source |
+|---|---|---|
+| `Lee_2020_cefquinome_foal_iv` | Two-compartment intravenous PK model | Methods ('Pharmacokinetics analysis'), Table 3, Figure 2 |
+| `Lee_2020_cefquinome_foal_im` | One-compartment intramuscular PK model | Methods ('Pharmacokinetics analysis'), Table 4, Figures 2 and 5 |
+| `Lee_2020_cefquinome_pkpd_index` | *Ex vivo* inhibitory sigmoid Emax PK/PD integration | Methods ('PD analysis and PK/PD integration'), Tables 5-6, Figures 3-4 |
+
+```{r descriptions, results = "asis"}
+for (m in mods) cat("**", m, "** -- ", uis[[m]]$description, "\n\n", sep = "")
+```
+
+# Population
+
+Six healthy Thoroughbred foals aged 6 months to 1 year, weighing 186 +/- 23.5 kg
+(mean +/- SD), from the Korea National College of Agriculture and Fisheries
+(Methods, 'Animals and experimental design'). Sex distribution was not reported.
+All foals were acclimatised for three weeks in shaded, ventilated individual
+stalls with *ad libitum* hay and water, confirmed healthy by physical
+examination, heart rate and rectal temperature, and had received no antibiotic
+treatment for one month prior to enrolment.
+
+The study used a two-phase crossover design: in period 1, three foals received
+1 mg/kg cefquinome sulphate (Cefa4 inj, 2 mL per 50 kg) intravenously via the
+jugular vein and three received 1 mg/kg intramuscularly in the cervical region
+(between scapula, cervical spine and nuchal ligament). Following a 2-week
+washout, routes were reversed (distinct jugular veins were used for IV dosing
+and blood sampling). Blood samples (6 mL) were collected at 0, 0.25, 0.5, 0.75,
+1, 2, 4, 8, 12 and 24 h post-dose; serum cefquinome concentrations were assayed
+by HPLC-UV at 268 nm (LOD 0.05 ug/mL, LOQ 0.16 ug/mL, linear 0.08-2.5 ug/mL,
+recovery >90%, intraday precision CV 1.0-3.9%, Table 2). Mean *in vitro* horse
+serum protein binding across 0.15625-20 ug/mL was 3.91 +/- 0.95% (Additional
+file 1).
+
+For pharmacodynamics, *Streptococcus equi* subsp. *equi* ATCC 39506 (CLSI broth
+microdilution MIC 0.016 ug/mL) and quality-control strain *Escherichia coli*
+ATCC 25922 (MIC 0.032 ug/mL) were used. *Ex vivo* serum samples drawn at 0,
+0.5, 1, 2, 4, 8, 12 and 24 h after IM administration were inoculated with
+~2 x 10^6 CFU/mL of *S. equi* and sampled at 1, 2, 4, 8, 12 and 24 h of
+incubation (detection limit 20 CFU/mL).
+
+The same information is available programmatically via `population`:
+
+```{r population}
+str(uis[["Lee_2020_cefquinome_foal_iv"]]$population, max.level = 1)
+```
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its exact source location
+across `inst/modeldb/specificDrugs/Lee_2020_cefquinome_foal_iv.R`,
+`Lee_2020_cefquinome_foal_im.R`, and `Lee_2020_cefquinome_pkpd_index.R`. The
+table below collects them in one place for review.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `foal_iv` | `lvc` (Vc) | 0.017501 L/kg | **Derived**: `Dose / (A + B)` from Table 3 mean `A = 55.89`, `B = 1.25` ug/mL |
+| `foal_iv` | `lcl` (CL) | 0.061126 L/h/kg | **Derived**: exact micro-constant transform of Table 3 mean `A, alpha, B, beta` (Table 3 reports `CLB = 0.06 +/- 0.01 L/h/kg`) |
+| `foal_iv` | `lq` (Q) | 0.023191 L/h/kg | **Derived**: `k12 * Vc` from Table 3 mean `A, alpha, B, beta` (Table 3 `K12 = 1.44 +/- 0.16 1/h`) |
+| `foal_iv` | `lvp` (Vp) | 0.065853 L/kg | **Derived**: `Q / k21` from Table 3 mean `A, alpha, B, beta` (`Vc + Vp = 0.08335` vs Table 3 `Vdss = 0.09 +/- 0.01 L/kg`) |
+| `foal_iv` | `addSd` | 0 (fixed) | Not reported; held at zero for typical-value simulation |
+| `foal_iv` | Two-compartment ODE (`central`, `peripheral1`) | n/a | Methods 'Pharmacokinetics analysis' (`C_IV(t) = A*exp(-alpha*t) + B*exp(-beta*t)`) |
+| `foal_im` | `lka` (ka) | 1.73 1/h | Table 4, `K01 = 1.73 +/- 0.64 1/h` |
+| `foal_im` | `lcl` (CL/F) | 0.168634 L/h/kg | **Derived**: `Dose / AUC_IM` from Table 4 mean `AUC = 5.93 +/- 0.55 ug*h/mL` at 1 mg/kg |
+| `foal_im` | `lvc` (V/F) | 1.053963 L/kg | **Derived**: `(CL/F) / K10` from Table 4 mean `AUC = 5.93` and `K10 = 0.16 +/- 0.03 1/h` |
+| `foal_im` | `addSd` | 0 (fixed) | Not reported; held at zero for typical-value simulation |
+| `foal_im` | One-compartment IM ODE (`depot`, `central`) | n/a | Methods 'Pharmacokinetics analysis' (`C_IM(t) = A*(exp(-K10*t) - exp(-K01*t))`) |
+| `pkpd_index` | `e0` | 4.39 log10 CFU/mL | Table 6, printed as `Emax` (Methods defines it as drug-free 24 h change) |
+| `pkpd_index` | `emax` | -6.3 log10 CFU/mL | Table 6, printed as `E0` (Methods defines it as maximal 24 h reduction at LOD) |
+| `pkpd_index` | `lec50` (EC50) | 119.31 h | Table 6, `EC50 = 119.31` (table misprints unit as `log cfu/mL`) |
+| `pkpd_index` | `hill` (N) | 5.02 | Table 6, `Slope (N) = 5.02` |
+| `pkpd_index` | `mic` | 0.016 ug/mL (fixed) | Results 'Pharmacodynamics', *S. equi* ATCC 39506 broth MIC |
+| `pkpd_index` | `log10_cfu0` | 6.30103 (fixed) | Methods 'Ex vivo bacterial killing curves' (~2 x 10^6 CFU/mL); Figure 3 starts at 6.3 |
+| `pkpd_index` | `addSd` | 0 (fixed) | Not reported; held at zero for typical-value simulation |
+| `pkpd_index` | Inhibitory sigmoid Emax + `d/dt(bacteria)` | n/a | Methods 'PD analysis and PK/PD integration' (Aliabadi and Lees form; see Errata) |
+
+# Part 1 - Pharmacokinetics of cefquinome in foals
+
+Lee 2020 fitted the IV and IM profiles separately in Phoenix WinNonlin 8.1 and
+selected different structural models by AIC: a two-compartment open model for IV
+bolus (`Lee_2020_cefquinome_foal_iv`) and a one-compartment open model with
+first-order absorption for IM injection (`Lee_2020_cefquinome_foal_im`). Because
+the paper reports only mean +/- SD of per-foal parameter estimates without a
+population random-effects model, the simulations below are deterministic
+typical-value profiles (one virtual foal per route).
+
+```{r pk-simulate}
+iv_mod <- readModelDb("Lee_2020_cefquinome_foal_iv")
+im_mod <- readModelDb("Lee_2020_cefquinome_foal_im")
+
+grid <- sort(unique(c(
+  seq(0, 2, by = 0.02),
+  seq(2, 24, by = 0.1),
+  c(0.25, 0.5, 0.75, 1, 2, 4, 8, 12, 24)
+)))
+
+iv_events <- dplyr::bind_rows(
+  data.frame(id = 1L, time = 0, amt = 1, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = grid, amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+im_events <- dplyr::bind_rows(
+  data.frame(id = 2L, time = 0, amt = 1, evid = 1L, cmt = "depot"),
+  data.frame(id = 2L, time = grid, amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+iv_sim <- rxode2::rxSolve(
+  iv_mod, events = iv_events, rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(iv_sim$id)) iv_sim$id <- 1L
+iv_sim$arm <- "IV (1 mg/kg)"
+
+im_sim <- rxode2::rxSolve(
+  im_mod, events = im_events, rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(im_sim$id)) im_sim$id <- 2L
+im_sim$arm <- "IM (1 mg/kg)"
+
+pk_sim <- dplyr::bind_rows(iv_sim, im_sim)
+
+stopifnot(
+  length(unique(pk_sim$id)) == 2L,
+  all(is.finite(pk_sim$Cc)),
+  all(pk_sim$Cc >= -1e-6 * max(pk_sim$Cc))
+)
+pk_sim$Cc <- pmax(pk_sim$Cc, 0)
+```
+
+## Verification of the IV biexponential and secondary parameters
+
+Converting the Table 3 mean biexponential parameters (`A = 55.89 ug/mL`,
+`alpha = 4.92 1/h`, `B = 1.25 ug/mL`, `beta = 0.25 1/h`) into `(vc, cl, q, vp)`
+must reproduce the exact analytical curve `A*exp(-alpha*t) + B*exp(-beta*t)`
+while agreeing closely with the separately averaged Table 3 secondary
+parameters.
+
+```{r iv-biexp-check}
+iv_check <- iv_sim |>
+  dplyr::mutate(
+    Cc_biexp = 55.89 * exp(-4.92 * time) + 1.25 * exp(-0.25 * time),
+    rel_err  = abs(Cc - Cc_biexp) / Cc_biexp
+  )
+
+cat(sprintf("Max relative error vs Table 3 biexponential over 0-24 h: %.2e\n",
+            max(iv_check$rel_err)))
+# Tight tolerances (rtol=1e-10, atol=1e-12) give ~1e-5 relative error from
+# 6-digit rounding of vc/cl/q/vp in ini().
+stopifnot(max(iv_check$rel_err) < 5e-4)
+
+iv_th <- uis[["Lee_2020_cefquinome_foal_iv"]]$theta
+vc_iv <- exp(iv_th[["lvc"]])
+cl_iv <- exp(iv_th[["lcl"]])
+q_iv  <- exp(iv_th[["lq"]])
+vp_iv <- exp(iv_th[["lvp"]])
+
+iv_sec <- tibble::tibble(
+  Parameter = c("CLB (L/h/kg)", "Vdss (L/kg)", "K12 (1/h)", "K21 (1/h)",
+                "AUC (ug*h/mL)", "MRT (h)", "beta_HL (h)"),
+  `Model implied` = c(
+    cl_iv, vc_iv + vp_iv, q_iv / vc_iv, q_iv / vp_iv,
+    1 / cl_iv, (vc_iv + vp_iv) / cl_iv, log(2) / 0.25
+  ),
+  `Table 3 mean` = c(0.06, 0.09, 1.44, 0.37, 15.15, 1.43, 2.77),
+  `Table 3 SD`   = c(0.01, 0.01, 0.16, 0.06, 1.47, 0.21, 0.40)
+) |>
+  dplyr::mutate(
+    `% diff` = 100 * (`Model implied` - `Table 3 mean`) / `Table 3 mean`
+  )
+
+knitr::kable(
+  iv_sec, digits = 3,
+  caption = "Implied IV two-compartment secondary parameters versus Lee 2020 Table 3."
+)
+stopifnot(all(abs(iv_sec$`% diff`) < 10))
+```
+
+Every implied secondary parameter sits within 8% (and within one SD) of the
+separately averaged Table 3 means; the small differences reflect the expected
+mean-of-ratios versus ratio-of-means effect across six individually fitted
+foals.
+
+## Replicating Figure 2
+
+```{r figure-2}
+# Replicates Figure 2 of Lee 2020: semi-logarithmic serum concentration versus
+# time after a single 1 mg/kg IV or IM dose through 12 h, with MIC lines for
+# S. equi subsp. equi (0.016 ug/mL), E. coli (0.032 ug/mL), and R. equi (2 ug/mL).
+mic_lines <- tibble::tibble(
+  organism = c("R. equi (2 ug/mL)", "E. coli (0.032 ug/mL)", "S. equi (0.016 ug/mL)"),
+  mic      = c(2, 0.032, 0.016)
+)
+
+pk_sim |>
+  dplyr::filter(time <= 12, Cc >= 0.01) |>
+  ggplot(aes(time, Cc, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(
+    data = mic_lines,
+    aes(yintercept = mic, linetype = organism),
+    colour = "grey30", linewidth = 0.5
+  ) +
+  scale_y_log10(limits = c(0.01, 100)) +
+  coord_cartesian(xlim = c(0, 12)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum concentration (ug/mL)",
+    colour = "Route",
+    linetype = "MIC threshold",
+    title = "Figure 2 - serum cefquinome after single 1 mg/kg IV and IM doses",
+    caption = "Replicates Figure 2 of Lee 2020 (HPLC curves)."
+  )
+```
+
+## PKNCA validation against Tables 3 and 4
+
+We compute non-compartmental parameters over `0` to `Inf` from both simulated
+curves using PKNCA and compare them side by side against Lee 2020 Tables 3 (IV)
+and 4 (IM).
+
+```{r pknca}
+sim_nca <- pk_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+
+# Verify time-zero rows are present with route-appropriate values: post-dose
+# C0 = Dose / vc = 57.14 ug/mL for IV bolus, and 0 for extravascular IM.
+t0 <- sim_nca |> dplyr::filter(time == 0)
+stopifnot(
+  nrow(t0) == 2L,
+  abs(t0$Cc[t0$arm == "IV (1 mg/kg)"] - 1 / vc_iv) < 1e-4,
+  t0$Cc[t0$arm == "IM (1 mg/kg)"] == 0
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | arm + id,
+  concu = "ug/mL", timeu = "h"
+)
+
+dose_df <- dplyr::bind_rows(
+  iv_events |> dplyr::filter(evid == 1L) |> dplyr::mutate(arm = "IV (1 mg/kg)"),
+  im_events |> dplyr::filter(evid == 1L) |> dplyr::mutate(arm = "IM (1 mg/kg)")
+) |>
+  dplyr::select(id, time, amt, arm)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | arm + id,
+  doseu = "mg/kg"
+)
+
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+```{r nca-compare}
+# Lee 2020 Tables 3 (IV) and 4 (IM), mean values across n = 6 foals.
+# Cmax and Tmax are not reported for the IV bolus arm.
+published <- tibble::tribble(
+  ~arm,           ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "IV (1 mg/kg)", NA,    NA,    15.15,       2.77,
+  "IM (1 mg/kg)", 0.73,  1.52,   5.93,       4.39
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published,
+  by            = "arm",
+  units         = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "ug*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated versus Lee 2020 Tables 3 and 4 NCA parameters. * differs by >20%."
+)
+
+# Confirm every compared metric lands well inside the 20% tolerance.
+stopifnot(!any(grepl("\\*$", cmp$`% diff`)))
+```
+
+All six compared PK metrics across both routes agree closely with Tables 3 and 4
+(all within 8.1%, and all IM parameters within 2.0%).
+
+## Replicating Figure 5 (repeated IM dosing)
+
+Lee 2020 Figure 5 simulates three consecutive intramuscular doses of 1 mg/kg
+administered every 12 h (0, 12 and 24 h through 36 h).
+
+```{r figure-5}
+grid_multi <- seq(0, 36, by = 0.05)
+
+im_multi_ev <- dplyr::bind_rows(
+  data.frame(id = 1L, time = c(0, 12, 24), amt = 1, evid = 1L, cmt = "depot"),
+  data.frame(id = 1L, time = grid_multi, amt = NA_real_, evid = 0L, cmt = "central")
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+im_multi <- rxode2::rxSolve(
+  im_mod, events = im_multi_ev, rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(is.finite(im_multi$Cc)), all(im_multi$Cc >= -1e-6))
+im_multi$Cc <- pmax(im_multi$Cc, 0)
+
+# Replicates Figure 5 of Lee 2020: repeated IM administration of 1 mg/kg q12h
+# for three consecutive intervals with S. equi MIC (0.016 ug/mL).
+im_multi |>
+  dplyr::filter(Cc >= 0.01) |>
+  ggplot(aes(time, Cc)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.016, linetype = "dashed", colour = "grey30") +
+  scale_y_log10(limits = c(0.01, 1.2)) +
+  scale_x_continuous(breaks = seq(0, 36, by = 6)) +
+  labs(
+    x = "Time (h)",
+    y = "Serum concentration (ug/mL)",
+    title = "Figure 5 - simulated repeated IM cefquinome (1 mg/kg q12h x 3)",
+    caption = "Replicates Figure 5 of Lee 2020. Dashed line: S. equi MIC (0.016 ug/mL)."
+  )
+```
+
+Consistent with Figure 5, serum concentrations peak near 0.74-0.88 ug/mL and
+remain above 0.15 ug/mL at each 12 h trough -- roughly an order of magnitude
+above the 0.016 ug/mL MIC of *S. equi* subsp. *equi* throughout all three
+dosing intervals.
+
+# Part 2 - Ex vivo PK/PD integration
+
+Lee 2020 fits the Aliabadi and Lees inhibitory sigmoid Emax relationship between
+the 24 h change in log10 CFU/mL (`E`) and the *ex vivo* `AUC24h/MIC` ratio
+(`Ce`, in hours). As in sibling veterinary cefquinome studies, the paper's text
+defines its `Emax` as the drug-free 24 h growth (`+4.39` log10 CFU/mL) and its
+`E0` as the maximal 24 h reduction (`-6.3` log10 CFU/mL), explicitly reporting
+`Emax - E0 = 10.69` in Table 6. The packaged model
+`Lee_2020_cefquinome_pkpd_index` maps these onto canonical `e0 = 4.39` and
+`emax = -6.3` without altering any value:
+
+`E = e0 - (e0 - emax) * Ce^hill / (ec50^hill + Ce^hill)`.
+
+## Back-solving the published AUC24h/MIC targets
+
+Lee 2020 Table 6 independently tabulates the `AUC24h/MIC` targets required for
+bacteriostatic (`E = 0`), bactericidal (`E = -3`), and bacterial elimination
+(`E = -4`) activity. Back-solving from the packaged sigmoid parameters provides
+an independent check on the equation and parameter transcription.
+
+```{r pd-targets}
+pd_ui <- uis[["Lee_2020_cefquinome_pkpd_index"]]
+th    <- pd_ui$theta
+
+e0   <- th[["e0"]]
+emax <- th[["emax"]]
+ec50 <- exp(th[["lec50"]])
+hill <- th[["hill"]]
+mic  <- th[["mic"]]
+
+effect_of <- function(ce) e0 - (e0 - emax) * ce^hill / (ec50^hill + ce^hill)
+index_for <- function(target_e) {
+  uniroot(function(ce) effect_of(ce) - target_e, c(1e-6, 1e5))$root
+}
+
+targets <- tibble::tibble(
+  Endpoint = c("Bacteriostatic", "Bactericidal", "Bacterial elimination"),
+  `E (log10 CFU/mL)` = c(0, -3, -4),
+  `AUC24h/MIC, back-solved (h)` = vapply(c(0, -3, -4), index_for, numeric(1)),
+  `AUC24h/MIC, Table 6 (h)`     = c(113.11, 143.14, 159.16)
+) |>
+  dplyr::mutate(
+    `% diff` = 100 * (`AUC24h/MIC, back-solved (h)` - `AUC24h/MIC, Table 6 (h)`) /
+      `AUC24h/MIC, Table 6 (h)`
+  )
+
+knitr::kable(
+  targets, digits = 2,
+  caption = "Back-solved versus published AUC24h/MIC targets (Lee 2020 Table 6)."
+)
+
+stopifnot(all(abs(targets$`% diff`) < 3.5))
+```
+
+All three back-solved targets match Table 6 within 1.8-3.0% (the residual 2-3%
+offset is documented in Errata below).
+
+## Verifying the packaged ODE across a 24 h incubation
+
+The ODE `d/dt(bacteria) = ln(10) * (eff_log10 / 24) * bacteria` spreads the 24 h
+log10 change uniformly across the incubation window so that
+`log10(bacteria(24)) - log10(bacteria(0))` equals `eff_log10` exactly.
+
+```{r pd-ode-check}
+pd_mod <- readModelDb("Lee_2020_cefquinome_pkpd_index")
+
+levels_ce <- c(0, 75, 113.11, 143.14, 159.16, 500, 1000)
+pd_events <- do.call(rbind, lapply(seq_along(levels_ce), function(i) {
+  data.frame(
+    id       = i,
+    time     = c(0, 24),
+    amt      = NA_real_,
+    evid     = 0L,
+    cmt      = "bacteria",
+    AUC_CEFQ = levels_ce[i] * mic,
+    ce_level = levels_ce[i]
+  )
+}))
+
+pd_sim <- rxode2::rxSolve(
+  pd_mod, events = pd_events, keep = c("AUC_CEFQ", "ce_level"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+ode_chk <- pd_sim |>
+  dplyr::group_by(ce_level) |>
+  dplyr::summarise(
+    `Delta log10 (state)`            = log10(bacteria[time == 24]) - log10(bacteria[time == 0]),
+    `Delta log10 (log_cfu, floored)` = log_cfu[time == 24] - log_cfu[time == 0],
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    `Sigmoid E` = effect_of(ce_level),
+    `abs diff`  = abs(`Delta log10 (state)` - `Sigmoid E`)
+  )
+
+knitr::kable(
+  ode_chk, digits = 5,
+  caption = paste(
+    "Packaged ODE reproduces the sigmoid E over 24 h on the bacteria state.",
+    "The +1 CFU/mL observation floor only shifts log_cfu when bacteria nears 1 CFU/mL."
+  )
+)
+
+stopifnot(max(ode_chk$`abs diff`) < 1e-5)
+```
+
+## Replicating Figure 4
+
+```{r figure-4}
+# Observed ex vivo mean values from Lee 2020 Table 5 (n = 6 foals).
+tab5 <- tibble::tibble(
+  draw_h = c(0, 0.5, 1, 2, 4, 8, 12, 24),
+  ce     = c(0, 765, 1277.5, 1675, 777.5, 500, 177.5, 75),
+  E_obs  = c(4.39, -5.0, -6.3, -6.0, -6.3, -6.0, -4.69, 3.48)
+)
+
+# Replicates Figure 4 of Lee 2020: inhibitory sigmoid Emax curve for ex vivo
+# AUC24h/MIC versus 24 h bacterial count change, overlaid with Table 5 points.
+curve_df <- tibble::tibble(ce = seq(0, 1000, length.out = 500)) |>
+  dplyr::mutate(E = effect_of(ce))
+
+ggplot(curve_df, aes(ce, E)) +
+  geom_line(colour = "steelblue4", linewidth = 0.85) +
+  geom_point(
+    data = tab5 |> dplyr::filter(ce <= 1000),
+    aes(ce, E_obs), colour = "firebrick", size = 2.4, shape = 1, stroke = 1
+  ) +
+  geom_hline(yintercept = c(0, -3, -4), linetype = "dashed", colour = "grey55") +
+  scale_y_continuous(limits = c(-8, 6)) +
+  labs(
+    x = "Ex vivo AUC24h / MIC (h)",
+    y = "E (log10 CFU/mL difference)",
+    title = "Figure 4 - inhibitory sigmoid Emax relationship for S. equi",
+    caption = paste(
+      "Replicates Figure 4 of Lee 2020. Solid line: packaged sigmoid model;",
+      "open circles: Table 5 mean observations (points at 1277.5 and 1675 h sit off-scale at -6.3 and -6.0)."
+    )
+  )
+```
+
+## Replicating Figure 3 (ex vivo time-kill curves)
+
+For a serum sample collected at time `t_draw` after IM dosing and incubated for
+24 h at constant concentration `C(t_draw)`, the *ex vivo* 24 h exposure is
+`AUC_CEFQ = C(t_draw) * 24`. Feeding the Part 1 IM model into the Part 2 PD
+model generates the *ex vivo* time-kill family of Figure 3.
+
+```{r figure-3}
+draw_times <- c(0, 0.5, 1, 2, 4, 8, 12, 24)
+c_im_of    <- stats::approxfun(im_sim$time, im_sim$Cc)
+
+exvivo_events <- do.call(rbind, lapply(seq_along(draw_times), function(i) {
+  data.frame(
+    id       = i,
+    time     = seq(0, 24, by = 0.5),
+    amt      = NA_real_,
+    evid     = 0L,
+    cmt      = "bacteria",
+    AUC_CEFQ = c_im_of(draw_times[i]) * 24,
+    draw     = draw_times[i]
+  )
+}))
+
+exvivo <- rxode2::rxSolve(
+  pd_mod, events = exvivo_events, keep = c("AUC_CEFQ", "draw"),
+  rtol = 1e-10, atol = 1e-12
+) |>
+  as.data.frame()
+
+# Replicates Figure 3 of Lee 2020: ex vivo time-kill curves of S. equi in foal
+# serum drawn at 0-24 h after a single 1 mg/kg IM dose.
+exvivo |>
+  dplyr::mutate(draw = factor(draw)) |>
+  ggplot(aes(time, log_cfu, colour = draw)) +
+  geom_line(linewidth = 0.75) +
+  geom_hline(yintercept = log10(20), linetype = "dotted") +
+  labs(
+    x = "Incubation time (h)",
+    y = "log10 CFU/mL",
+    colour = "Serum draw (h)",
+    title = "Figure 3 - ex vivo antibacterial activity against S. equi",
+    caption = paste(
+      "Replicates Figure 3 of Lee 2020 (24 h endpoints match Table 5; intermediate",
+      "trajectories are linear on log10 scale by ODE construction). Dotted line: 20 CFU/mL LOD."
+    )
+  )
+```
+
+Consistent with Figure 3 and Table 5, serum drawn between 0.5 h and 12 h drives
+complete bacterial eradication over 24 h, whereas the predose (0 h) and 24 h
+samples permit net regrowth (at 24 h, the IM model predicts
+`C = 0.022 ug/mL`, giving `AUC24h/MIC = 33.7 h`, well below `EC50 = 119.31 h`).
+
+# Part 3 - Optimal dosage and %T > MIC verification
+
+Lee 2020 calculates the 24-hourly IM dose for each antibacterial endpoint as
+
+`Dose = (AUC24h/MIC) * MIC * CL / (F * fu)`
+
+and evaluates the resulting `%T > MIC` over a 24 h interval as
+
+`%T > MIC = ln(Dose / (Vd * MIC)) * (T1/2 / ln(2)) * (100 / tau)`.
+
+```{r dose-and-tmic}
+aucmic_pub <- c(113.11, 143.14, 159.16)
+dose_pub   <- c(0.38, 0.48, 0.53)
+tmic_pub   <- c(147.17, 153.34, 155.95)
+
+cl_tab3 <- 0.06
+vd_tab3 <- 0.09
+f_tab4  <- 0.3745
+t12_im  <- 4.39
+fu_s1   <- 1 - 0.0391
+
+dose_formula <- aucmic_pub * mic * cl_tab3 / (f_tab4 * fu_s1)
+tmic_formula <- log(dose_pub / (vd_tab3 * mic)) * (t12_im / log(2)) * (100 / 24)
+
+regimen_tbl <- tibble::tibble(
+  Endpoint             = c("Bacteriostatic", "Bactericidal", "Bacterial elimination"),
+  `AUC24h/MIC (h)`     = aucmic_pub,
+  `Dose, formula (mg/kg)` = dose_formula,
+  `Dose, Lee 2020 (mg/kg)` = dose_pub,
+  `Dose ratio`         = dose_pub / dose_formula,
+  `%T>MIC, formula (%)` = tmic_formula,
+  `%T>MIC, Lee 2020 (%)` = tmic_pub
+)
+
+knitr::kable(
+  regimen_tbl, digits = 3,
+  caption = "Verification of Lee 2020 optimal IM dose and %T>MIC formulas."
+)
+
+# %T>MIC reproduces to within 0.1 percentage points using the paper's doses,
+# Table 3 Vdss (0.09 L/kg), and Table 4 IM T1/2 (4.39 h).
+stopifnot(max(abs(tmic_formula - tmic_pub)) < 0.1)
+```
+
+The `%T > MIC` values reproduce Lee 2020 to within 0.05 percentage points when
+evaluated with `Vd = 0.09 L/kg` (Table 3 `Vdss`), `T1/2 = 4.39 h` (Table 4 IM
+`K10_HL`), `MIC = 0.016 ug/mL`, and the paper's published doses (`0.38`, `0.48`,
+`0.53 mg/kg`). By contrast, the printed dose formula evaluated with the
+tabulated `CL = 0.06 L/h/kg`, `MIC = 0.016 ug/mL`, `F = 0.3745` and
+`fu = 0.9609` returns `0.302`, `0.382` and `0.425 mg/kg` -- uniformly a factor
+of 1.25 below the published doses (see Errata).
+
+# Assumptions and deviations
+
+- **Three separate model files mirror the authors' analysis.** Lee 2020 fitted
+  the intravenous data with a two-compartment open model (Table 3), the
+  intramuscular data separately with a one-compartment open model having a
+  longer elimination half-life (`4.39 h` vs `2.77 h`, Table 4), and the *ex
+  vivo* killing data with an inhibitory sigmoid Emax model (Table 6). Because
+  the IV and IM fits do not share a common compartment count or elimination rate
+  constant, they are packaged as independent models (`Lee_2020_cefquinome_foal_iv`
+  and `Lee_2020_cefquinome_foal_im`) alongside `Lee_2020_cefquinome_pkpd_index`.
+- **IV disposition transformed from the mean biexponential.** Table 3 reports
+  `A, alpha, B, beta` alongside separately averaged secondary parameters (`CLB`,
+  `Vdss`, `K12`, `K21`, `AUC`, `MRT`). Converting the mean biexponential
+  algebraically into `(vc, cl, q, vp)` reproduces `A, alpha, B, beta` exactly
+  and stays within 8% (and within 1 SD) of every reported secondary mean.
+- **IM clearance and volume are apparent (`CL/F` and `V/F`).** Table 4 does not
+  print `V/F` or `CL/F` directly; both are derived from Table 4 `AUC = 5.93`
+  ug*h/mL and `K10 = 0.16 1/h` at the 1 mg/kg dose, and independently reproduce
+  Table 4 `Tmax` (1.516 vs 1.52 h) and `Cmax` (0.744 vs 0.73 ug/mL). Bioavailability
+  (`F = 37.45%`) is absorbed into `CL/F` and `V/F`, so only the `depot`
+  compartment should be dosed in `Lee_2020_cefquinome_foal_im`.
+- **Inverted `Emax`/`E0` labels remapped to canonical names.** Lee 2020 defines
+  `Emax` as drug-free growth (`+4.39`) and `E0` as maximal drug kill (`-6.3`).
+  The packaged model stores `+4.39` in canonical `e0` and `-6.3` in canonical
+  `emax` without altering any value.
+- **Constant kill-rate ODE representation.** Lee 2020 fitted only the 24 h
+  change in log10 CFU/mL against `AUC24h/MIC`. `Lee_2020_cefquinome_pkpd_index`
+  spreads that change uniformly over 24 h (`d/dt(bacteria) = ln(10)*(E/24)*bacteria`),
+  matching the fitted model exactly at 0 and 24 h; intermediate time points in
+  Figure 3 are therefore log-linear rather than biphasic.
+- **No population variability encoded.** Lee 2020 fitted each foal separately in
+  Phoenix WinNonlin 8.1 and reported only mean +/- SD of per-foal parameters,
+  with no random-effects or residual-error variance components. Accordingly, all
+  three models carry no `eta` parameters and hold `addSd` at 0 for deterministic
+  typical-value simulation.
+
+# Errata
+
+- **Typographical error in printed Eq. 2 (inhibitory sigmoid Emax).** Methods
+  prints `E = E0 - Emax * Ce^N / (EC50^N + Ce^N)` while defining `Emax = +4.39`
+  (drug-free growth) and `E0 = -6.3` (maximal kill) and explicitly tabulating
+  `Emax - E0 = 10.69` in Table 6. The equation actually fitted is the cited
+  Aliabadi and Lees form `E = Emax - (Emax - E0) * Ce^N / (EC50^N + Ce^N)`,
+  which is what `Lee_2020_cefquinome_pkpd_index` implements.
+- **Unit misprint for `EC50` in Table 6.** Table 6 labels the `EC50` row
+  `EC50 (log cfu/mL)` = `119.31`, whereas the predictor `Ce` is `AUC24h/MIC` in
+  hours (`h`); the packaged model records `EC50` in `h`.
+- **Small offset between Table 6 targets, sigmoid parameters, and Figure 4.**
+  Back-solving Table 6's four sigmoid parameters (`4.39, -6.3, 119.31, 5.02`)
+  gives `AUC24h/MIC` targets of `111.03`, `140.10`, and `154.40 h` versus the
+  printed `113.11`, `143.14`, and `159.16 h` (1.8-3.0% difference), and the
+  curve drawn in Figure 4 spans approximately `+4.0` to `-5.8` log10 CFU/mL
+  (crossing `E = 0` near `125 h`). The packaged model preserves Table 6's
+  printed parameter values verbatim.
+- **Optimal dosage formula discrepancy (factor of 1.25).** Evaluating Lee 2020's
+  printed dose equation with the tabulated `CL = 0.06 L/h/kg`,
+  `MIC = 0.016 ug/mL`, `F = 0.3745` and `fu = 0.9609` produces `0.30`, `0.38`,
+  and `0.42 mg/kg` rather than the published `0.38`, `0.48`, and `0.53 mg/kg`
+  (a uniform 1.25x ratio across all three endpoints, consistent with an unstated
+  adjustment such as `CL = 0.075 L/h/kg` or `MIC = 0.02 ug/mL`).
+- **Figure 5 caption MIC misprint and dosing-interval mismatch.** The Figure 5
+  caption states "The indicated MIC of cefquinome against *S. equi* subsp.
+  *equi* is 2 ug/mL" -- 2 ug/mL is the MIC of *Rhodococcus equi* from Figure 2,
+  whereas the horizontal dashed line in Figure 5 is correctly plotted at
+  `0.016 ug/mL`. In addition, Figure 5 shows 1 mg/kg IM every 12 h for 36 h,
+  whereas the Methods paragraph 'Simulation of PK profile' refers to single
+  daily doses for three consecutive days.
+- **Erratum status.** No correction notice or erratum was present in the PMC
+  open-access record (`PMC7566116`, last updated 2026-03-30); online publisher
+  lookup was not available in the offline build environment.

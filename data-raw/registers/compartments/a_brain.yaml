@@ -1,0 +1,10 @@
+names:
+- a_brain
+role: Brain organ compartment in mass-balance PBPK extractions, treated as a single
+  flow-limited lump. Distinct from the `brain_<region>` namespace, which resolves
+  anatomically separate CNS sub-regions for brain-distribution models.
+example_models:
+- Decrane_2023_oxyfluorfen_rat.R
+- Decrane_2023_oxyfluorfen_human.R
+gloss: canonical PBPK brain-amount compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

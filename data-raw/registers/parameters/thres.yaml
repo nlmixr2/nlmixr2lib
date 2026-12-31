@@ -1,0 +1,29 @@
+names:
+- thres
+type: paper-named-param
+role: Threshold value of receptor occupancy (typically expressed as a percent) above
+  which a threshold-gated elimination pathway (e.g., `kphag`) is switched on. Below
+  the threshold, the gated pathway contributes zero to the target elimination rate;
+  above the threshold, it contributes its full rate constant. Used in TMDD models
+  where receptor engagement must exceed a minimum coating fraction before macrophage
+  / RES-mediated phagocytic clearance is triggered.
+source_aliases:
+- alias: THRES
+  note: '`THRES` -- Moc Willeford 2024 NONMEM / typeset name.'
+  from: bullet
+example_models: MocWilleford_2024_rlyb212.R
+notes: 'Usually held fixed at a value inferred from the paper''s model-development
+  results (Moc Willeford 2024: estimation ranged 3-22 percent when co-estimated with
+  other parameters, so THRES was fixed at 10 percent). Distinct from a generic sigmoidal
+  `hill` or `ec50` because the pathway is a hard switch rather than a smooth curve.
+  When expressed as a percent, `thres` is compared to a percent receptor occupancy
+  `ro = 100 * complex / (target + complex)`; when expressed as a fraction, `thres`
+  is compared to the corresponding unitless ratio. `thres` is deliberately scoped
+  to a receptor-occupancy threshold and is NOT the canonical for a threshold expressed
+  as a drug *concentration* -- see the sibling `cthres` for that. Widening `thres`
+  to "the threshold of whatever quantity gates a hard switch, in that quantity''s
+  own units" was considered and rejected when `cthres` was ratified, because it would
+  make one canonical span two different physical dimensions (percent versus ng/mL)
+  and force a reader to open the model to learn which one a given `thres` carries.'
+gloss: canonical receptor-occupancy threshold
+section: Paper-named mechanistic parameters

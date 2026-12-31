@@ -1,0 +1,14 @@
+names:
+- prob_diarrhea_grade4
+role: Probability (0..1) that a patient experiences diarrhea of NCI-CTC / CTCAE grade
+  4, in a static landmark exposure-safety model. The grade-4 sibling of `prob_diarrhea_grade2`
+  and `prob_diarrhea_grade3`; on the 0-4 scale grade 4 is the highest grade, so "grade
+  4 or worse" is grade 4.
+example_models:
+- Xie_2002_irinotecan_diarrhea_irinotecan.R
+- Xie_2002_irinotecan_diarrhea_sn38g.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape (regex-validated).
+  Usually derived from the same ordinal model as the `diarrhea` grade output; it is
+  a probability, not a grade.
+gloss: canonical life-threatening-diarrhea probability output
+section: Paper-specific PD-endpoint output states

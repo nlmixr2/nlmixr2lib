@@ -1,0 +1,458 @@
+---
+title: "Desoxycortone (DOCP) in dogs with hypoadrenocorticism (Langlois 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Desoxycortone (DOCP) in dogs with hypoadrenocorticism (Langlois 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui_low <- rxode2::rxode(readModelDb("Langlois_2026_desoxycortone_lowdose_dog"))
+ui_lab <- rxode2::rxode(readModelDb("Langlois_2026_desoxycortone_labeldose_dog"))
+cat("* Citation: ", ui_low$reference, "\n", sep = "")
+cat("* Description (low-dose arm): ", ui_low$description, "\n", sep = "")
+cat("* Description (label-dose arm): ", ui_lab$description, "\n", sep = "")
+```
+
+* Article: <https://doi.org/10.1093/jvimsj/aalaf003>
+* Correction (funding statement only): <https://doi.org/10.1093/jvimsj/aalag061>
+
+Langlois 2026 randomised dogs with newly diagnosed primary
+hypoadrenocorticism to a single subcutaneous injection of desoxycorticosterone
+pivalate (DOCP; Zycortal) at either 1.1 mg/kg (low dose) or 2.2 mg/kg (the
+label dose), and followed serum 11-deoxycorticosterone (DOC, the active
+steroid released from the ester; INN desoxycortone), serum electrolytes and
+plasma renin activity weekly until electrolyte abnormalities recurred. Each
+dog's serum DOC profile was fitted **individually** with a one-compartment
+model in Phoenix WinNonlin 8.3 (Methods, 'Data and statistical analyses'),
+and the paper reports, per dose arm, the mean, SD, geometric mean (GM) and
+CV% of the individual estimates (Table 2). There is no population
+(nonlinear mixed-effects) fit, so the source contains no typical-value
+estimate, between-dog variance or residual-error model.
+
+The library therefore carries one **typical-value** one-compartment model per
+arm, each fixed at that arm's geometric-mean absorption half-life, CL/F and
+V/F:
+
+* `Langlois_2026_desoxycortone_lowdose_dog` -- 11 dogs, 1.1 mg/kg DOCP SC.
+* `Langlois_2026_desoxycortone_labeldose_dog` -- 8 dogs, 2.2 mg/kg DOCP SC.
+
+The two files share one structure and differ only in their parameter values.
+The pharmacodynamic endpoints of the paper (duration of action and of
+overtreatment, judged from plasma renin activity and electrolytes against
+reference intervals) are per-dog observed durations analysed with t-tests and
+rank tests; they are not a model and are summarised at the end for context.
+
+# Population
+
+Twenty-four of 29 dogs diagnosed during enrolment met the inclusion criteria;
+three were withdrawn before day 28 and excluded, leaving 21 (11 low-dose,
+10 label-dose) from two hospitals in Michigan, USA (Results 'Animals',
+Figure 1). There were 11 castrated males, 9 spayed females and 1 intact male;
+mixed breeds, Standard Poodle crosses and Labrador Retrievers were the most
+common. Mean age was 4.9 (low) and 4.1 (label) years, all dogs were 2 to
+< 10 years old, mean weight 25.2 and 21.7 kg (Table 1), and only 3 dogs
+weighed < 10 kg. All dogs had a serum Na:K ratio < 27 at baseline and all
+received IV crystalloids and dexamethasone in hospital, then oral prednisone.
+Two label-dose dogs with atypical absorption were excluded from the PK
+analysis (Results 'Individual outliers'), so Table 2 summarises 11 and 8 dogs.
+
+```{r population}
+str(readModelDb("Langlois_2026_desoxycortone_lowdose_dog")()$population[c("n_subjects", "age_mean", "weight_mean", "sex_female_pct")])
+str(readModelDb("Langlois_2026_desoxycortone_labeldose_dog")()$population[c("n_subjects", "age_mean", "weight_mean", "sex_female_pct")])
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in `inst/modeldb/specificDrugs/Langlois_2026_desoxycortone_lowdose_dog.R`
+and `Langlois_2026_desoxycortone_labeldose_dog.R`.
+
+| Equation / parameter | Low-dose value | Label-dose value | Source location |
+|---|---|---|---|
+| `lka` (ka, 1/day) | log(log(2)/5.8) | log(log(2)/7.8) | Table 2, t1/2abs GM (days) per group |
+| `lcl` (CL/F, L/day/kg) | log(58.295) | log(72.109) | Table 2, Cl/F GM (printed '5 8295' and '7 2109' mL/day/kg) |
+| `lvc` (V/F, L/kg) | log(1260) | log(1310) | Table 2, V/F GM (1.26 and 1.31 x 10^6 mL/kg) |
+| `addSd` | 0 | 0 | not reported (individual WinNonlin fits) |
+| One-compartment model, first-order absorption and elimination | n/a | n/a | Methods 'Data and statistical analyses'; Table 2 lists t1/2abs, t1/2, CL/F, V/F |
+| `Cc = 1000 * central / vc` | n/a | n/a | unit conversion, mg/L to the ng/mL of the DOC assay (Methods 'Laboratory assessments') |
+| Single SC dose of 1.1 or 2.2 mg/kg DOCP on day 0 | n/a | n/a | Methods 'Experimental protocol' |
+
+# Simulation
+
+The models carry no random effects, so each simulation is one typical dog per
+arm. Because the parameters and the dose are per kg, the concentrations do not
+depend on body weight.
+
+```{r events}
+t_end <- 240
+obs_times <- seq(0, t_end, by = 0.25)
+
+make_events <- function(dose, id, treatment) {
+  rxode2::et(amt = dose, cmt = "depot") |>
+    rxode2::et(obs_times, cmt = "central") |>
+    as.data.frame() |>
+    dplyr::mutate(id = id, treatment = treatment)
+}
+ev_low <- make_events(1.1, 1L, "Low dose (1.1 mg/kg)")
+ev_lab <- make_events(2.2, 2L, "Label dose (2.2 mg/kg)")
+```
+
+```{r simulate}
+mod_low <- readModelDb("Langlois_2026_desoxycortone_lowdose_dog")
+mod_lab <- readModelDb("Langlois_2026_desoxycortone_labeldose_dog")
+
+# A single-subject solve returns no `id` column; restore it from the arm.
+sim <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_low, events = ev_low, keep = "treatment")),
+  as.data.frame(rxode2::rxSolve(mod_lab, events = ev_lab, keep = "treatment"))
+) |>
+  dplyr::mutate(id = ifelse(treatment == ev_low$treatment[1], 1L, 2L), parameter_set = "Geometric mean (packaged)")
+stopifnot(!anyNA(sim$Cc))
+```
+
+Table 2 also reports the arithmetic **mean** of each individual parameter. The
+same doses are simulated with the mean parameter set substituted through
+`params`, to show how much the choice of summary statistic matters.
+
+```{r simulate-mean}
+mean_low <- c(lka = log(log(2) / 9.6), lcl = log(60.881), lvc = log(1400))
+mean_lab <- c(lka = log(log(2) / 10.1), lcl = log(74.915), lvc = log(1490))
+
+sim_mean <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_low, events = ev_low, params = mean_low, keep = "treatment")),
+  as.data.frame(rxode2::rxSolve(mod_lab, events = ev_lab, params = mean_lab, keep = "treatment"))
+) |>
+  dplyr::mutate(parameter_set = "Arithmetic mean (Table 2)")
+
+# The substitution must take effect: the mean-set absorption half-life is
+# 1.3-1.7-fold the GM, which moves the day-7 concentration by over 20%.
+day7 <- function(d, arm) d$Cc[d$treatment == arm & d$time == 7]
+stopifnot(
+  abs(day7(sim_mean, ev_low$treatment[1]) / day7(sim, ev_low$treatment[1]) - 1) > 0.2
+)
+sim_all <- dplyr::bind_rows(sim, sim_mean)
+```
+
+# Structural checks
+
+With no random effects, the numeric (ODE) solution must match the closed-form
+one-compartment oral-absorption equation, and the typical-value secondary
+parameters must match the identities the paper's GM values obey:
+AUC0-inf = Dose/CL and t1/2 = log(2) V/CL.
+
+```{r checks}
+closed_form <- function(ui, dose, t) {
+  ka <- exp(ui$theta[["lka"]])
+  cl <- exp(ui$theta[["lcl"]])
+  vc <- exp(ui$theta[["lvc"]])
+  k <- cl / vc
+  1000 * dose * ka / (vc * (ka - k)) * (exp(-k * t) - exp(-ka * t))
+}
+cf <- dplyr::bind_rows(
+  sim |>
+    dplyr::filter(id == 1L) |>
+    dplyr::mutate(analytic = closed_form(ui_low, 1.1, time)),
+  sim |>
+    dplyr::filter(id == 2L) |>
+    dplyr::mutate(analytic = closed_form(ui_lab, 2.2, time))
+)
+max_abs_err <- max(abs(cf$Cc - cf$analytic))
+max_abs_err
+# Both sides use the same parameters, so the difference is solver error only.
+stopifnot(max_abs_err < 1e-5)
+```
+
+# Replicate published figures
+
+Figure 2 of Langlois 2026 plots the mean (+/- SD) observed serum DOC by study
+visit for the 11 low-dose and 8 label-dose dogs. The visit means below were
+read off Figure 2 by the maintainers (approximately +/- 0.03 ng/mL); the day-42
+values are the ones printed in the Figure 2 legend (0.23 and 0.34 ng/mL).
+Observed values below the 0.1 ng/mL limit of quantification were recorded as
+0.05 ng/mL in the paper, which explains the 0.05 ng/mL baseline.
+
+```{r figure-2-data}
+fig2 <- tibble::tribble(
+  ~time, ~low, ~label,
+  0, 0.05, 0.05,
+  7, 0.29, 0.57,
+  10, 0.46, 0.98,
+  14, 0.46, 0.90,
+  21, 0.40, 0.71,
+  28, 0.36, 0.55,
+  35, 0.22, 0.44,
+  42, 0.23, 0.34,
+  49, 0.16, 0.20,
+  56, 0.16, 0.19,
+  63, 0.09, 0.13
+) |>
+  tidyr::pivot_longer(c(low, label), names_to = "arm", values_to = "Cc") |>
+  dplyr::mutate(treatment = ifelse(arm == "low", ev_low$treatment[1], ev_lab$treatment[1]))
+```
+
+```{r figure-2, fig.height = 5}
+ggplot(dplyr::filter(sim_all, time <= 70), aes(time, Cc)) +
+  geom_line(aes(linetype = parameter_set)) +
+  geom_point(data = fig2, colour = "firebrick") +
+  facet_wrap(~treatment, ncol = 1) +
+  labs(
+    x = "Time after DOCP injection (days)", y = "Serum DOC (ng/mL)",
+    linetype = "Parameter set",
+    caption = "Replicates Figure 2 of Langlois 2026; points are the published visit means."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-2-check}
+day42 <- sim |>
+  dplyr::filter(time == 42) |>
+  dplyr::select(treatment, simulated = Cc) |>
+  dplyr::left_join(
+    fig2 |> dplyr::filter(time == 42) |> dplyr::select(treatment, published_mean = Cc),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (simulated / published_mean - 1))
+knitr::kable(day42, digits = 3, caption = "Typical dog at day 42 vs. the mean printed in the Figure 2 legend.")
+# Deterministic model: a mis-transcribed CL/F, V/F or unit factor moves the
+# day-42 level by a factor, far outside 25% (measured -15% and -2%).
+stopifnot(nrow(day42) == 2, all(abs(day42$pct_diff) < 25))
+```
+
+The low-dose typical dog follows the published means closely up to day 28
+and runs about 15% below them from day 35, where several observed values are
+the 0.05 ng/mL stand-ins for samples below the limit of quantification. The
+label-dose typical dog matches the terminal phase but sits 15-25% below the
+observed means around the peak (days 10-14). This is expected: Table 2 notes
+that the one-compartment fits 'tended to underestimate the observed Cmax', and
+the paper therefore reports the observed Cmax (Cmax-obs: 0.69 and 1.22 ng/mL)
+beside the model-derived Cmax (0.44 and 0.82 ng/mL).
+
+The paper also reports that serum DOC stayed at or above the 0.1 ng/mL limit of
+quantification for a median of 53 days (range 42-70) in 6 low-dose dogs and
+57 days (range 49-77) in 6 label-dose dogs (Results 'DOCP pharmacokinetics').
+The typical dogs give:
+
+```{r loq-duration}
+sim |>
+  dplyr::filter(time > 14, Cc >= 0.1) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(`Last day with DOC >= 0.1 ng/mL` = max(time), .groups = "drop") |>
+  knitr::kable()
+```
+
+Both values fall inside the published ranges.
+
+# PKNCA validation
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time) |>
+  # In the label-dose arm ka - k is only 0.034 /day, so the absorption term
+  # still bends the log-linear tail at day 100 (3% of the signal). The
+  # terminal slope is therefore estimated from days 150-240 only, where the
+  # absorption term is below 0.6%.
+  dplyr::mutate(exclude_hl = time < 150)
+
+dose_df <- dplyr::bind_rows(ev_low, ev_lab) |>
+  dplyr::filter(!is.na(amt), amt > 0) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id, exclude_half.life = "exclude_hl")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published values
+
+Table 2 reports, per arm, the GM of the individual model-derived Cmax, Tmax,
+AUC0-inf and terminal half-life. The GM is the matching statistic for a
+typical dog built from GM parameters. AUC0-inf and t1/2 are exact transforms
+of the packaged CL/F and V/F and must agree to rounding; Cmax and Tmax depend
+on all three parameters together, and the GM of a nonlinear function of the
+parameters need not equal that function of the GMs.
+
+```{r nca-compare}
+sim_long <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES)
+
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "Low dose (1.1 mg/kg)", 0.42, 11.9, 18.9, 15.0,
+  "Label dose (2.2 mg/kg)", 0.74, 14.0, 30.5, 12.6
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "day", aucinf.obs = "day*ng/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Simulated typical dog vs. Langlois 2026 Table 2 geometric means. * differs from the reference by more than 20%.")
+```
+
+```{r nca-assert}
+nca_wide <- sim_long |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "half.life", "cmax", "tmax")) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(published, by = "treatment", suffix = c("_sim", "_pub"))
+stopifnot(
+  nrow(nca_wide) == 2,
+  # Exact identities of the GM set; the remaining difference is the 3-digit
+  # rounding of Table 2 and the 0.25-day trapezoid (measured < 0.5%).
+  all(abs(nca_wide$aucinf.obs_sim / nca_wide$aucinf.obs_pub - 1) < 0.01),
+  all(abs(nca_wide$half.life_sim / nca_wide$half.life_pub - 1) < 0.01),
+  # Nonlinear functions of the parameters: within 20% (measured 1-14%).
+  all(abs(nca_wide$cmax_sim / nca_wide$cmax_pub - 1) < 0.20),
+  all(abs(nca_wide$tmax_sim / nca_wide$tmax_pub - 1) < 0.20)
+)
+```
+
+AUC0-inf and the terminal half-life reproduce the Table 2 geometric means to
+rounding. The typical-dog Cmax is about 14% (low dose) and 4% (label dose)
+above the GM of the individual model-derived Cmax, and Tmax about 9% and 2%
+above the GM Tmax, within the spread expected when individual estimates with
+CV 40-80% are summarised. The arithmetic means of Table 2 (Cmax 0.44 and
+0.82 ng/mL; Tmax 15.3 and 16.2 days) bracket the typical values from the other
+side.
+
+# Repeated dosing
+
+The paper studied one injection, but its Discussion proposes 1.1 mg/kg every
+about 6 weeks instead of the label regimen of 2.2 mg/kg about monthly. The
+typical-value models can project both regimens, assuming the single-dose
+parameters hold on repeated dosing (the paper notes that accumulation is
+expected given the 13-15 day half-life but did not study it).
+
+```{r repeat-dose}
+t_rep <- 336
+ev_rep_low <- rxode2::et(amt = 1.1, cmt = "depot", ii = 42, addl = t_rep / 42 - 1) |>
+  rxode2::et(seq(0, t_rep, by = 0.5), cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = "1.1 mg/kg every 42 days")
+ev_rep_lab <- rxode2::et(amt = 2.2, cmt = "depot", ii = 28, addl = t_rep / 28 - 1) |>
+  rxode2::et(seq(0, t_rep, by = 0.5), cmt = "central") |>
+  as.data.frame() |>
+  dplyr::mutate(treatment = "2.2 mg/kg every 28 days")
+
+sim_rep <- dplyr::bind_rows(
+  as.data.frame(rxode2::rxSolve(mod_low, events = ev_rep_low, keep = "treatment")),
+  as.data.frame(rxode2::rxSolve(mod_lab, events = ev_rep_lab, keep = "treatment"))
+)
+
+ggplot(sim_rep, aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  geom_hline(yintercept = 0.1, linetype = "dashed") +
+  labs(
+    x = "Time (days)", y = "Serum DOC (ng/mL)", colour = NULL,
+    caption = "Typical dogs; dashed line: assay limit of quantification (0.1 ng/mL)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+# At (near) steady state, the AUC over the last dosing interval equals Dose/CL.
+auc_last <- function(d, tau, cl, dose) {
+  x <- d[d$time >= t_rep - tau & d$time <= t_rep, ]
+  auc <- sum(diff(x$time) * (head(x$Cc, -1) + tail(x$Cc, -1)) / 2)
+  c(simulated = auc, analytic = 1000 * dose / cl)
+}
+ss <- rbind(
+  "1.1 mg/kg every 42 days" = auc_last(sim_rep[sim_rep$treatment == "1.1 mg/kg every 42 days", ], 42, exp(ui_low$theta[["lcl"]]), 1.1),
+  "2.2 mg/kg every 28 days" = auc_last(sim_rep[sim_rep$treatment == "2.2 mg/kg every 28 days", ], 28, exp(ui_lab$theta[["lcl"]]), 2.2)
+)
+knitr::kable(ss, digits = 2, caption = "AUC over the last dosing interval (day*ng/mL) vs. Dose/CL.")
+# 336 days is 22-27 elimination half-lives, so steady state is reached; the
+# remaining gap is the 0.5-day trapezoid (measured < 0.5%).
+stopifnot(all(abs(ss[, "simulated"] / ss[, "analytic"] - 1) < 0.01))
+```
+
+# Pharmacodynamic findings (not modelled)
+
+For context only: the duration of DOCP action judged by plasma renin activity
+returning above its reference interval (> 3.73 ng/mL/h) was 45 +/- 12 days
+(low dose) and 55 +/- 16 days (label dose), and by recurrence of electrolyte
+abnormalities 58 +/- 11 and 61 +/- 13 days. Serum DOC was below 0.1 ng/mL in
+12 of the 15 dogs when electrolyte abnormalities recurred (Results 'DOCP
+pharmacodynamics' and 'Additional observations'). These are per-dog observed
+durations, and DOC was related to Na:K and renin activity only by Spearman
+correlation (Supplementary Figure S1), so there is no exposure-response model
+to package.
+
+# Assumptions and deviations
+
+* **A typical-value model built from summary statistics.** Langlois 2026
+  fitted every dog separately and published the distribution of the
+  individual estimates, not a population model. The CV% values in Table 2
+  mix true between-dog variability with each dog's estimation error, so they
+  were not reinterpreted as between-subject variances; the models carry no
+  `eta` terms and the residual SD is fixed at zero.
+* **Geometric mean rather than arithmetic mean.** Table 2 reports both. The
+  maintainers took the GM as the typical value because it is unchanged by the
+  log and reciprocal transforms that link each parameter to its half-life or
+  rate constant, corresponds to the typical value of a log-normal population
+  model, and makes the GM set internally consistent: the GM CL/F and V/F
+  reproduce the GM AUC0-inf (Dose/CL) and GM t1/2 (log(2) V/CL) exactly. The
+  arithmetic means do not (for example 1.1/60.881 = 18.1 vs mean AUC 19.6
+  day*ng/mL). The mean set is simulated above for comparison.
+* **Absorption rate from the absorption half-life.** Table 2 reports the
+  absorption half-life rather than ka; ka = log(2)/t1/2abs, and the GM of ka
+  is exactly log(2) divided by the GM of t1/2abs. No absorption lag time is
+  mentioned and none is included.
+* **Table 2 typesetting.** The Cl/F GM cells are printed '5 8295' and
+  '7 2109' mL/day/kg; the digit-group space is misplaced and the values are
+  58 295 and 72 109 mL/day/kg (consistent with the means of 60 881 and
+  74 915, and with Dose/CL reproducing the GM AUC0-inf). The V/F row header
+  '(mL/kg) x 10^6' means the printed values are in units of 10^6 mL/kg
+  (1.26 x 10^6 mL/kg = 1260 L/kg), which is what reproduces the GM t1/2.
+* **Dose and analyte.** The dose is DOCP (the pivalate ester) in mg/kg, and
+  the measured analyte is DOC; DOCP itself was never detected in serum. The
+  apparent CL/F and V/F therefore absorb the DOCP-to-DOC mass conversion and
+  the fraction released and absorbed, as in the paper.
+* **Per-kg parameterisation.** CL/F and V/F are per kg and the dose is per
+  kg, so concentrations do not depend on body weight. Age, sex and body
+  weight were screened only by Spearman correlation with the individual
+  parameters (Supplementary Table S1); no effect sizes are reported, so no
+  covariate enters either model and the screen is recorded in each model's
+  `covariatesDataExcluded`.
+* **Excluded dogs.** The two label-dose dogs with atypical absorption (one
+  with an observed Cmax of 0.15 ng/mL, one with a DOC peak on days 56-70;
+  Figure 6) are not represented, as in Table 2.
+* **Figure 2 digitisation.** The visit means plotted against the typical
+  curves were read off Figure 2 by the maintainers, except the day-42 values,
+  which are printed in the legend; the third plotted visit is taken as day 10
+  from the protocol schedule (days 1, 7, 10, 14, 21, 28, then weekly), and the
+  day-1 visit is not plotted in the figure.
+* A correction to the article (doi:10.1093/jvimsj/aalag061, March 2026)
+  changes only the funding statement; no value used here is affected
+  (checked 2026-12-22).

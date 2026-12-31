@@ -1,0 +1,11 @@
+names:
+- updrs_part2
+role: Observed Movement Disorder Society Unified Parkinson's Disease Rating Scale
+  Part II (motor aspects of experiences of daily living) score, in points (0-52; higher
+  is worse). Formed in the founding model as the natural-history logistic state `updrs_part2_natural`
+  plus a direct additive symptomatic dopaminergic therapy term.
+example_models: Ribba_2024_parkinson_updrs2.R
+notes: 'Ratified by the maintainers 2026-12-19. Companion subscale outputs: `updrs_part1`
+  and `updrs_part3`.'
+gloss: canonical MDS-UPDRS Part II score output
+section: Paper-specific PD-endpoint output states

@@ -91,12 +91,12 @@ per scenario.
 
 | Quantity | Parameters | Source |
 |---|---|---|
-| Fractional organ volumes (gut, kidney, liver, lung) | `fvgu`, `fvki`, `fvli`, `fvlu` | Methods 2.3 (1.71%, 0.44%, 2.10%, 0.76%); Table S7 |
-| Fractional blood-pool volumes | `fvar`, `fvve` | Table S7 (0.0257, 0.0514 L/kg) |
-| Portal and hepatic-venous fractional volumes | `fvpo`, `fvhv` | Archived SBML `FVpo`, `FVhv` (not tabulated) |
-| Fractional blood flows | `fqgu`, `fqh`, `fqki`, `fqlu` | Methods 2.3 (18.00%, 21.50%, 19.00%, 100%); Table S7 |
+| Fractional organ volumes (gut, kidney, liver, lung) | `fvol_gut`, `fvol_kidney`, `fvol_liver`, `fvol_lung` | Methods 2.3 (1.71%, 0.44%, 2.10%, 0.76%); Table S7 |
+| Fractional blood-pool volumes | `fvol_arterial`, `fvol_venous` | Table S7 (0.0257, 0.0514 L/kg) |
+| Portal and hepatic-venous fractional volumes | `fvpo`, `fvol_hepatic_vein` | Archived SBML `FVpo`, `FVhv` (not tabulated) |
+| Fractional blood flows | `fq_gut`, `fq_hepatic_vein`, `fq_kidney`, `fq_lung` | Methods 2.3 (18.00%, 21.50%, 19.00%, 100%); Table S7 |
 | Cardiac output, hematocrit | `covbw`, `hct` | Table S7 `COBW` (1.55 mL/s/kg; SBML 1.548), `HCT` (0.51) |
-| Blood fraction, cardiac function, enterocyte and RAAS volumes | `fblood`, `fcardio`, `v_entero`, `vplasma` | Archived SBML `Fblood`, `f_cardiac_function`, `GU__Ventero`, `Vplasma` |
+| Blood fraction, cardiac function, enterocyte and RAAS volumes | `fblood`, `fcardio`, `v_entero`, `v_plasma` | Archived SBML `Fblood`, `f_cardiac_function`, `GU__Ventero`, `Vplasma` |
 | Molecular weights | `mr_los`, `mr_e3174` | Archived SBML `Mr_los`, `Mr_e3174` |
 | Partition coefficient, tissue distribution | `kp_los`, `ftissue_los` | Table S2 (3.262; 0.145 L/min); Methods 2.3 |
 | Dissolution, absorption, absorbed fraction | `ka_dis_los`, `losabs_k`, `f_los_abs` | Table S7 (2 /h); Table S2 (0.036 /min); Table S7 (0.6) |
@@ -676,7 +676,7 @@ aldosterone secretion is `ALDSEC_k * (1 - fe_e3174)` and angiotensin II has no
 downstream effect. The model is carried over as archived, so angiotensin I and
 II are outputs only. Renin, too, responds only to E3174 (there is no
 angiotensin-II feedback), and the renin turnover rate constant
-(`rensec_k / (ren_ref * vplasma)`, about 2e7 /min) makes renin follow E3174
+(`rensec_k / (ren_ref * v_plasma)`, about 2e7 /min) makes renin follow E3174
 instantaneously.
 
 **4. Omitted states.** The SBML carries seven further states that never change

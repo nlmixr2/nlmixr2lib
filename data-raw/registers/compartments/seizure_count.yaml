@@ -1,0 +1,25 @@
+names:
+- seizure_count
+role: Daily seizure count PD output for epilepsy count-outcome exposure-response models.
+  The state holds the mean seizure rate `lambda` at each observation row (an algebraic
+  product of a baseline rate, a non-drug time effect and a drug effect -- no ODE);
+  the observation model is `seizure_count ~ pois(lambda)`. Use for per-day counts;
+  a model tabulating counts over a longer interval should multiply the daily rate
+  by the interval length (see the `NDAYS` covariate) rather than register a separate
+  canonical.
+source_aliases:
+- alias: 'Y'
+  note: '`Y` (Nielsen 2015 Equation 1, the observed number of seizures for the ith
+    patient on the jth day).'
+  from: header
+example_models: Nielsen_2015_vigabatrin.R
+notes: Member of the per-interval event-count PD-output family; siblings are `hae_attacks`,
+  `ms_headache_days`, `migraine_days`, `cel_count`, and `score`. The underlying source
+  likelihood in this family is frequently negative-binomial rather than Poisson (overdispersed
+  counts); rxode2 exposes `llikNbinomMu()` but no negative-binomial *endpoint*, so
+  these models declare `~ pois(...)` and expose the overdispersion as a model variable
+  `ovdp` for downstream negative-binomial sampling via `rnbinom(mu, size = 1/ovdp)`.
+  Distinct from `cumhaz` and the repeated-time-to-event Weibull hazards in `Lindauer_2017_lacosamide_seizure.R`,
+  which model the *timing* of seizure events rather than a per-day count.
+gloss: canonical daily seizure-count PD output
+section: Paper-specific PD-endpoint output states

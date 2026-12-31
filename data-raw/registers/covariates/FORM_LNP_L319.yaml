@@ -1,0 +1,18 @@
+names:
+- FORM_LNP_L319
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the RNA-LNP was formulated with L319 as its ionizable lipid; 0 =
+  the per-paper reference ionizable lipid (C12-200 in `Wang_2024_ionizableLipid_hela_qsp.R`).
+reference_category: 0 (C12-200). Paired with `FORM_LNP_MC3`; both 0 selects C12-200,
+  and the two are mutually exclusive.
+source_aliases:
+- alias: L319
+  note: '`L319` -- the column heading of the Wang 2024 Figure 9D parameter-comparison
+    table.'
+  from: bullet
+example_models: Wang_2024_ionizableLipid_hela_qsp.R
+notes: Sibling of `FORM_LNP_MC3` under the `FORM_<drug>_<formulation>` family.
+gloss: canonical for L319 ionizable-lipid RNA-lipid-nanoparticle formulation indicator
+section: Envenomation / venom source

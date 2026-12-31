@@ -1,0 +1,21 @@
+names:
+- FORM_QTP_QLNC
+type: binary
+scope: specific
+units: (binary)
+description: 'Quetiapine formulation indicator: 1 = lipid core nanocapsules (QLNC),
+  0 = quetiapine solution (FQ).'
+reference_category: 0 (FQ, quetiapine solution)
+source_aliases:
+- alias: NANO
+  note: '`NANO` -- source spelling in `Dias_2024_quetiapine_rat.R`; no value transformation.'
+  from: bullet
+example_models: Dias_2024_quetiapine_rat.R
+notes: 'Gates the nanoparticle state: the NM-TRAN control stream sets A_0(6) = DNANO
+  and DADT(6) = -KELNANO * A(6) only when NANO == 1, and uses the blunting term 1/(1
+  + NP) in the drug effect only when NANO == 1. Because NP0 is multiplied by this
+  indicator, nano(0) is zero for FQ, the nano ODE is identically zero, and the blunting
+  term collapses to 1 -- so the single unified expression used in model() reproduces
+  both NM-TRAN branches exactly.'
+gloss: canonical for quetiapine formulation indicator
+section: Formulation / assay / study

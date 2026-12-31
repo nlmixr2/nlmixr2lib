@@ -1,0 +1,499 @@
+---
+title: "Acute exacerbations of idiopathic pulmonary fibrosis under nintedanib (Tang 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acute exacerbations of idiopathic pulmonary fibrosis under nintedanib (Tang 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Tang_2020_nintedanib_exacerbation"))$reference`
+* Article: <https://doi.org/10.1002/psp4.12485> (open access, PMC7020291)
+
+Tang 2020 developed a parametric time-to-event model for the first acute
+exacerbation of idiopathic pulmonary fibrosis (IPF) in the pooled INPULSIS-1
+and INPULSIS-2 trials. The paper contributes four models, all packaged here:
+
+| Model | What it is | Source |
+|-------|-----------|--------|
+| `Tang_2020_nintedanib_exacerbation` | Final covariate model: constant hazard with age, baseline FVC % predicted, supplemental oxygen and the predicted 52-week FVC decline | Equation 8, Table 3 lower block, control stream |
+| `Tang_2020_nintedanib_exacerbation_baseline` | Final model restricted to baseline covariates: age, baseline FVC % predicted, supplemental oxygen | Equation 7, Table 3 upper block |
+| `Tang_2020_nintedanib_fvc` | Linear disease-progression model for absolute FVC (L), the source of the 52-week decline covariate | Table S1, part 2 |
+| `Tang_2020_nintedanib_fvcpp` | Linear disease-progression model for FVC % predicted | Table S1, part 1 |
+
+The four base hazard models of Table 2 (exponential, Weibull, Gompertz,
+log-logistic, no covariates) are model-selection steps and are not packaged.
+
+The hazard models are proportional-hazards models with a constant baseline
+hazard $\lambda$ (per year) and every continuous covariate centred at its cohort
+median:
+
+$$h_i = \lambda \exp\{\theta_{AGE}(AGE_i - 67) + \theta_{B0FVCPP}(B0FVCPP_i - 77.36) + \theta_{OXYGEN} OXYGEN_i + \theta_{PFW52}(PFW52_i - 0.15)\}$$
+
+with the last term present only in the final model. $PFW52$ is the decline in
+FVC from baseline to week 52 in litres (positive = loss), computed from the
+individual predictions of the FVC disease-progression model. In the packaged
+models the covariates are `AGE`, `FVC_PCTPRED`, `OXYSUP_LOW` and
+`FVC_DECLINE_WEEK52`.
+
+# Population
+
+All 1,061 patients of the INPULSIS treated set (423 placebo, 638 nintedanib
+150 mg twice daily, randomised 3:2 for 52 weeks; dose reduction to 100 mg twice
+daily allowed). Tang 2020 Table 1: age 66.8 years (SD 8.03), 79.3 % men, 30.4 %
+Asian, height 168 cm (SD 9.24), FVC 2.72 L (SD 0.78), FVC 79.6 % predicted
+(SD 17.8), DLCO 47.2 % predicted (SD 13.5), supplemental oxygen 8.67 %.
+63 first acute exacerbations were reported up to day 372, when the remaining
+patients were censored.
+
+The disease-progression models were developed earlier from the phase II
+TOMORROW trial and INPULSIS; Tang 2020 does not report their subject count.
+
+```{r population}
+str(readModelDb("Tang_2020_nintedanib_exacerbation")()$population)
+```
+
+# Source trace
+
+| Model | Parameter | Value | Source |
+|-------|-----------|-------|--------|
+| exacerbation | `lhaz_base` | log(0.0300) /year | Table 3 lower block, lambda |
+| exacerbation | `e_age_haz` | 0.0474 /year | Table 3 lower block, theta AGE |
+| exacerbation | `e_fvcpp_haz` | -0.0366 /% | Table 3 lower block, theta B0FVCPP |
+| exacerbation | `e_oxysup_haz` | 1.06 | Table 3 lower block, theta OXYGEN |
+| exacerbation | `e_fvcdecline_haz` | 3.69 /L | Table 3 lower block, theta PFW52 = 0.369 /dL, x 10 |
+| exacerbation | centring 67 y, 77.36 %, 0.15 L | | Equation 8; control stream `BASEAGE`, `BASEB0FVCPP`, `BASEPFW52` |
+| exacerbation_baseline | `lhaz_base` | log(0.0458) /year | Table 3 upper block, lambda |
+| exacerbation_baseline | `e_age_haz` | 0.0431 /year | Table 3 upper block, theta AGE |
+| exacerbation_baseline | `e_fvcpp_haz` | -0.0435 /% | Table 3 upper block, theta B0FVCPP |
+| exacerbation_baseline | `e_oxysup_haz` | 0.763 | Table 3 upper block, theta OXYGEN |
+| both | `d/dt(cumhaz) <- hazard`, `sur <- exp(-cumhaz)` | | Control stream `$DES DADT(1)=BASE`, `SUR=EXP(-CHZ)` |
+| fvc | `lrbase` | log(2.77) L | Table S1 part 2, baseline FVC alpha |
+| fvc | `slope_placebo`, `slope_dose50mg`, `slope_dose100mg`, `slope_dose150mg` | -0.223, -0.191, -0.114, -0.109 L/year | Table S1 part 2, beta 0 / 50 / 100 / 150 |
+| fvc | `e_ht_rbase`, `e_age_rbase`, `e_sexf_rbase` | 0.0135 /cm, -0.00474 /year, -0.188 | Table S1 part 2, covariate effects on alpha |
+| fvc | `etalrbase`, `etaslope_placebo` | 0.04396, 0.059049 | Table S1 part 2, IIV alpha 21.2 % CV, IIV beta SD 0.243 L/year |
+| fvc | `propSd`, `addSd` | 0.0335, 0.0817 L | Table S1 part 2, residual error |
+| fvcpp | `lrbase` | log(78.1) % | Table S1 part 1, baseline alpha |
+| fvcpp | `slope_placebo`, `slope_dose50mg`, `slope_dose100mg`, `slope_dose150mg` | -6.68, -5.43, -3.54, -3.19 %/year | Table S1 part 1, beta 0 / 50 / 100 / 150 |
+| fvcpp | `etalrbase`, `etaslope_placebo` | 0.04643, 50.9796 | Table S1 part 1, IIV alpha 21.8 % CV, IIV beta SD 7.14 %/year |
+| fvcpp | `propSd`, `addSd` | 0.0309, 2.68 % | Table S1 part 1, residual error |
+| fvc, fvcpp | `d/dt(<state>) <- slope_arm + eta`, initial value alpha | | Table S1 (linear disease progression; form and centring of the FVC covariates not printed, see Assumptions) |
+
+# Checks against the paper's own numbers
+
+## Worked example: 3 % first-year risk at the reference patient
+
+The Results state that a 67-year-old patient without supplemental oxygen, with a
+baseline FVC of 77.36 % predicted and a 150 mL FVC decline over 52 weeks, "has a
+3 % risk of experiencing an acute exacerbation within the first year". At the
+reference covariates the hazard is $\lambda = 0.0300$ per year.
+
+```{r worked-example}
+mod_final <- readModelDb("Tang_2020_nintedanib_exacerbation")
+mod_base  <- readModelDb("Tang_2020_nintedanib_exacerbation_baseline")
+
+t_cens <- 372 / 365 # control stream censoring time TIME = 1.0192 years
+
+ref_ev <- data.frame(
+  id = 1L, time = c(0, 1, t_cens), evid = 0L, cmt = "cumhaz",
+  AGE = 67, FVC_PCTPRED = 77.36, OXYSUP_LOW = 0, FVC_DECLINE_WEEK52 = 0.15
+)
+ref_sim <- as.data.frame(rxode2::rxSolve(mod_final, ref_ev, returnType = "data.frame"))
+risk_1y <- 1 - ref_sim$sur[ref_sim$time == 1]
+risk_1y
+# Closed form for a constant hazard: 1 - exp(-0.0300 * 1).
+stopifnot(abs(risk_1y - (1 - exp(-0.0300))) < 1e-6)
+stopifnot(round(100 * risk_1y) == 3)
+```
+
+## Hazard ratios
+
+The Results translate the final-model coefficients into per-unit risk changes,
+and Table 3 lists hazard ratios. The model's coefficients reproduce both:
+
+```{r hazard-ratios}
+hr_at <- function(mod, cov) {
+  ev <- data.frame(
+    id = 1:2, time = 1, evid = 0L, cmt = "cumhaz",
+    AGE = c(67, cov$AGE), FVC_PCTPRED = c(77.36, cov$FVC_PCTPRED),
+    OXYSUP_LOW = c(0, cov$OXYSUP_LOW),
+    FVC_DECLINE_WEEK52 = c(0.15, cov$FVC_DECLINE_WEEK52)
+  )
+  s <- as.data.frame(rxode2::rxSolve(mod, ev, returnType = "data.frame"))
+  s$hazard[s$id == 2] / s$hazard[s$id == 1]
+}
+ref <- list(AGE = 67, FVC_PCTPRED = 77.36, OXYSUP_LOW = 0, FVC_DECLINE_WEEK52 = 0.15)
+contrasts <- list(
+  "+100 mL FVC decline"      = modifyList(ref, list(FVC_DECLINE_WEEK52 = 0.25)),
+  "+1 % baseline FVC % pred" = modifyList(ref, list(FVC_PCTPRED = 78.36)),
+  "+1 year of age"           = modifyList(ref, list(AGE = 68)),
+  "supplemental oxygen"      = modifyList(ref, list(OXYSUP_LOW = 1))
+)
+hr_tab <- tibble(
+  contrast = names(contrasts),
+  model = "final (Eq. 8)",
+  hr_model = vapply(contrasts, function(x) hr_at(mod_final, x), numeric(1)),
+  hr_table3 = c(1.46, 0.963, 1.05, 2.82),
+  results_text = c("+46 %", "-3.7 %", "+5 %", "+182 %")
+)
+hr_tab_base <- tibble(
+  contrast = names(contrasts)[2:4],
+  model = "baseline (Eq. 7)",
+  hr_model = vapply(contrasts[2:4], function(x) hr_at(mod_base, x), numeric(1)),
+  hr_table3 = c(0.958, 1.04, 2.13),
+  results_text = NA_character_
+)
+hr_all <- bind_rows(hr_tab, hr_tab_base) |>
+  mutate(pct_diff = 100 * (hr_model / hr_table3 - 1))
+hr_all |>
+  mutate(hr_model = signif(hr_model, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    Contrast = contrast, Model = model, "HR (model)" = hr_model,
+    "HR (Table 3)" = hr_table3, "Results text" = results_text,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable()
+# The Table 3 HR column is exp() of the BOOTSTRAP median, not of the point
+# estimate (e.g. exp(1.04) = 2.83 for oxygen against exp(1.06) = 2.89), so a
+# few percent of disagreement is expected; a mis-transcribed coefficient or a
+# litre/decilitre slip would be off by far more.
+stopifnot(all(abs(hr_all$pct_diff) < 3))
+```
+
+The hazard ratios in Table 3 are the exponentials of the bootstrap medians:
+exp(0.378) = 1.46, exp(1.04) = 2.83, exp(-0.0429) = 0.958 and, for the baseline
+model's oxygen effect, exp(0.755) = 2.13. The last confirms that the bootstrap
+median printed as "0.0755" in Table 3 is a misprint of 0.755. The "182 %" in the
+Results is the bootstrap hazard ratio 2.82, not the point estimate (exp(1.06) =
+2.89), and "3.7 %" per percent of baseline FVC % predicted is the coefficient
+itself (1 - exp(-0.0366) = 3.6 %).
+
+# Virtual cohort
+
+The observed data are not public. The cohort below approximates Table 1, with
+the 3:2 randomisation scaled to 200 nintedanib and 133 placebo patients.
+Covariates are drawn independently; within-patient correlations (for example
+height with sex, or FVC % predicted with oxygen use) are not reported and are
+ignored.
+
+```{r cohort}
+set.seed(20200125)
+rxode2::rxSetSeed(20200125)
+
+n_ntd <- 200L
+n_pbo <- 133L
+cohort <- tibble(
+  id = seq_len(n_ntd + n_pbo),
+  treatment = rep(c("Nintedanib 150 mg bid", "Placebo"), c(n_ntd, n_pbo)),
+  DOSE_NINTEDANIB_MG = rep(c(150, 0), c(n_ntd, n_pbo)),
+  AGE = pmin(pmax(rnorm(n_ntd + n_pbo, 66.8, 8.03), 40), 90),
+  SEXF = rbinom(n_ntd + n_pbo, 1, 1 - 0.7926),
+  HT = rnorm(n_ntd + n_pbo, 168, 9.24),
+  # INPULSIS required FVC >= 50 % predicted.
+  FVC_PCTPRED = pmax(rnorm(n_ntd + n_pbo, 79.6, 17.8), 50),
+  OXYSUP_LOW = rbinom(n_ntd + n_pbo, 1, 0.0867)
+)
+```
+
+# FVC disease progression and the 52-week decline covariate
+
+Tang 2020 obtained each patient's `PFW52` from the individual predictions of the
+FVC disease-progression model, without residual error. The same quantity here is
+FVC(0) - FVC(52 weeks) from a stochastic solve of `Tang_2020_nintedanib_fvc`,
+reading the model state `FVC` (the prediction without residual error).
+
+```{r fvc-sim}
+mod_fvc <- readModelDb("Tang_2020_nintedanib_fvc")
+t52 <- 364 / 365
+fvc_times <- sort(unique(c(seq(0, 1, by = 1 / 13), t52)))
+
+fvc_ev <- cohort |>
+  tidyr::crossing(time = fvc_times) |>
+  mutate(evid = 0L, cmt = "FVC") |>
+  arrange(id, time)
+
+fvc_sim <- as.data.frame(rxode2::rxSolve(
+  mod_fvc, fvc_ev,
+  keep = c("treatment"), returnType = "data.frame"
+))
+stopifnot(!anyNA(fvc_sim$FVC))
+
+decline <- fvc_sim |>
+  group_by(id, treatment) |>
+  summarise(
+    fvc0 = FVC[time == 0],
+    FVC_DECLINE_WEEK52 = FVC[time == 0] - FVC[abs(time - t52) < 1e-9],
+    .groups = "drop"
+  )
+stopifnot(nrow(decline) == nrow(cohort))
+```
+
+Three features of the paper pin the disease-progression model:
+
+* the cohort's mean baseline FVC was 2.72 L (Table 1), which checks the baseline,
+  its covariate effects and the 170 cm / 67 year centring chosen for them;
+* the hazard model centres `PFW52` at 0.15 L, "the median of 1.5 dL" (Table 3
+  footnote), which checks the slopes and their between-subject variability for
+  a 3:2 nintedanib-to-placebo cohort;
+* the typical declines per arm are the Table S1 slopes.
+
+```{r fvc-checks}
+fvc_check <- tibble(
+  quantity = c("Mean baseline FVC (L)", "Median 52-week FVC decline (L)"),
+  simulated = c(mean(decline$fvc0), median(decline$FVC_DECLINE_WEEK52)),
+  paper = c(2.72, 0.15),
+  source = c("Table 1", "Table 3 footnote / Eq. 8 centring")
+)
+fvc_check |>
+  mutate(simulated = signif(simulated, 3)) |>
+  dplyr::rename(Quantity = quantity, Simulated = simulated, Paper = paper, Source = source) |>
+  knitr::kable()
+
+decline |>
+  group_by(treatment) |>
+  summarise(
+    n = n(),
+    median_decline_L = median(FVC_DECLINE_WEEK52),
+    typical_decline_L = if (treatment[1] == "Placebo") 0.223 * t52 else 0.109 * t52,
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    Arm = treatment, N = n, "Median simulated decline (L)" = median_decline_L,
+    "Typical decline, Table S1 slope (L)" = typical_decline_L
+  ) |>
+  knitr::kable(digits = 3)
+
+# The baseline mean is a centre over 333 patients (standard error about 0.04 L);
+# a wrong centring or a litre/decilitre slip in a covariate effect moves it by
+# far more than 10 %. The median decline has a standard error of about 0.02 L.
+stopifnot(
+  abs(mean(decline$fvc0) / 2.72 - 1) < 0.10,
+  abs(median(decline$FVC_DECLINE_WEEK52) - 0.15) < 0.06
+)
+```
+
+```{r fvc-figure, fig.width = 7, fig.height = 4, fig.cap = "Simulated FVC over the first year by arm (median and 90 % range of the individual predictions). Typical annual declines are 0.223 L (placebo) and 0.109 L (nintedanib 150 mg bid), Table S1."}
+fvc_sim |>
+  group_by(treatment, time) |>
+  summarise(
+    med = median(FVC), lo = quantile(FVC, 0.05), hi = quantile(FVC, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time * 52, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(x = "Week", y = "FVC (L)", colour = NULL, fill = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+The FVC % predicted sibling model has no covariates; its typical baseline of
+78.1 % sits close to the INPULSIS mean of 79.6 % (Table 1):
+
+```{r fvcpp-sim}
+mod_fvcpp <- readModelDb("Tang_2020_nintedanib_fvcpp")
+fvcpp_typ <- rxode2::zeroRe(mod_fvcpp)
+fvcpp_ev <- tidyr::crossing(
+  tibble(id = 1:4, DOSE_NINTEDANIB_MG = c(0, 50, 100, 150)),
+  time = c(0, 1)
+) |>
+  mutate(evid = 0L, cmt = "fvcpp")
+fvcpp_out <- as.data.frame(rxode2::rxSolve(fvcpp_typ, fvcpp_ev, returnType = "data.frame"))
+fvcpp_rate <- fvcpp_out |>
+  group_by(id) |>
+  summarise(annual_change = fvcpp[time == 1] - fvcpp[time == 0], .groups = "drop") |>
+  mutate(dose = c(0, 50, 100, 150), table_s1 = c(-6.68, -5.43, -3.54, -3.19))
+knitr::kable(fvcpp_rate |> dplyr::rename(
+  "Dose (mg bid)" = dose, "Typical annual change (% pred)" = annual_change,
+  "Table S1 slope (%/year)" = table_s1
+) |> dplyr::select(-id), digits = 3)
+# Same parameters on both sides: a solve of a constant derivative against its
+# own closed form, so only integrator error separates them.
+stopifnot(all(abs(fvcpp_rate$annual_change - fvcpp_rate$table_s1) < 1e-6))
+stopifnot(abs(fvcpp_out$fvcpp[fvcpp_out$time == 0][1] - 78.1) < 1e-6)
+```
+
+# Exacerbation risk in the virtual cohort
+
+The two hazard models are solved for every virtual patient over the 372-day
+follow-up. Because neither model has random effects, the predicted first-year
+risk of a patient is deterministic given the covariates; the population-level
+incidence is the mean of the individual risks.
+
+```{r tte-sim}
+tte_times <- sort(unique(c(seq(0, 1, by = 1 / 26), t_cens)))
+tte_ev <- cohort |>
+  dplyr::left_join(dplyr::select(decline, id, FVC_DECLINE_WEEK52), by = "id") |>
+  tidyr::crossing(time = tte_times) |>
+  mutate(evid = 0L, cmt = "cumhaz") |>
+  arrange(id, time)
+
+sim_final <- as.data.frame(rxode2::rxSolve(
+  mod_final, tte_ev,
+  keep = c("treatment", "OXYSUP_LOW", "FVC_PCTPRED", "FVC_DECLINE_WEEK52"),
+  returnType = "data.frame"
+)) |> mutate(model = "Final (Eq. 8)")
+sim_base <- as.data.frame(rxode2::rxSolve(
+  mod_base, tte_ev,
+  keep = c("treatment", "OXYSUP_LOW", "FVC_PCTPRED", "FVC_DECLINE_WEEK52"),
+  returnType = "data.frame"
+)) |> mutate(model = "Baseline covariates (Eq. 7)")
+sim_tte <- bind_rows(sim_final, sim_base)
+stopifnot(!anyNA(sim_tte$sur))
+
+risk <- sim_tte |>
+  filter(abs(time - t_cens) < 1e-9) |>
+  group_by(model) |>
+  summarise(
+    n = n(),
+    mean_risk_pct = 100 * mean(1 - sur),
+    median_risk_pct = 100 * median(1 - sur),
+    .groups = "drop"
+  )
+risk |>
+  dplyr::rename(
+    Model = model, N = n, "Mean 372-day risk (%)" = mean_risk_pct,
+    "Median individual risk (%)" = median_risk_pct
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+The observed incidence was 63 first exacerbations in 1,061 patients
+(`r round(100 * 63 / 1061, 2)` %; the base exponential model's
+$\lambda = 0.0612$ per year gives 1 - exp(-0.0612 x 372/365) =
+`r round(100 * (1 - exp(-0.0612 * 372 / 365)), 2)` %). Both covariate models
+average out to the same order of incidence over a cohort resembling Table 1;
+the binomial 95 % interval of the observed incidence is roughly 4.6-7.5 %.
+
+```{r tte-check}
+# A centre over 333 patients. The bound is wide because the covariate
+# distributions are approximations, but a hazard read in the wrong time unit
+# (per day instead of per year) or a sign error on a coefficient moves the
+# mean risk by an order of magnitude.
+stopifnot(all(risk$mean_risk_pct > 3 & risk$mean_risk_pct < 10))
+```
+
+```{r tte-figure, fig.width = 7, fig.height = 4.5, fig.cap = "Predicted probability of remaining free of a first acute exacerbation, averaged over the virtual patients in each stratum: (left) supplemental oxygen at baseline, as in Figure 3c; (right) quartiles of the predicted 52-week FVC decline, as in Figure 4 (which stratifies the observed %pFVC decline)."}
+strata <- bind_rows(
+  sim_tte |>
+    mutate(panel = "Supplemental oxygen", stratum = ifelse(OXYSUP_LOW == 1, "Oxygen", "No oxygen")),
+  sim_tte |>
+    mutate(panel = "52-week FVC decline quartile") |>
+    group_by(model) |>
+    mutate(stratum = paste0("Q", dplyr::ntile(FVC_DECLINE_WEEK52, 4))) |>
+    ungroup()
+)
+strata |>
+  group_by(model, panel, stratum, time) |>
+  summarise(sur = mean(sur), .groups = "drop") |>
+  ggplot(aes(time * 365, sur, colour = stratum, linetype = model)) +
+  geom_line() +
+  facet_wrap(~panel) +
+  labs(x = "Day", y = "Exacerbation-free probability", colour = NULL, linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical")
+```
+
+```{r tte-strata-check}
+q_risk <- sim_final |>
+  filter(abs(time - t_cens) < 1e-9) |>
+  mutate(q = dplyr::ntile(FVC_DECLINE_WEEK52, 4)) |>
+  group_by(q) |>
+  summarise(risk = mean(1 - sur), .groups = "drop")
+q_risk
+# The decline effect is large (HR 1.45 per 100 mL against an interquartile
+# range of about 300 mL), so the top quartile's risk is several times the
+# bottom quartile's in any cohort the model can produce.
+stopifnot(q_risk$risk[4] > 2 * q_risk$risk[1])
+```
+
+## Simulated Kaplan-Meier curves by arm
+
+Event times can be drawn from the individual constant hazards and censored at day
+372, giving one simulated trial of the same size as the virtual cohort.
+
+```{r km, fig.width = 6, fig.height = 4, fig.cap = "Kaplan-Meier curves of one simulated trial (final model), by randomised arm. Tang 2020 reports a non-significant nintedanib hazard ratio of 0.64 in the univariate analysis; in the final model the arm acts only through the predicted FVC decline."}
+haz_i <- sim_final |>
+  filter(time == 0) |>
+  dplyr::select(id, treatment, hazard)
+haz_i$t_event <- -log(runif(nrow(haz_i))) / haz_i$hazard
+haz_i <- haz_i |>
+  mutate(event = as.integer(t_event <= t_cens), t_obs = pmin(t_event, t_cens))
+km <- survival::survfit(survival::Surv(t_obs * 365, event) ~ treatment, data = haz_i)
+km_df <- data.frame(
+  time = km$time, surv = km$surv,
+  treatment = rep(sub("treatment=", "", names(km$strata)), km$strata)
+)
+ggplot(km_df, aes(time, surv, colour = treatment)) +
+  geom_step() +
+  coord_cartesian(ylim = c(0.8, 1)) +
+  labs(x = "Day", y = "Exacerbation-free probability", colour = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Why there is no NCA
+
+None of the four models carries a drug concentration: the hazard models take
+covariates only, and nintedanib enters the disease-progression models as a dose
+level that selects a slope. A PKNCA analysis is therefore not applicable; the
+checks above compare the models against the closed-form constant-hazard
+solution, the worked example and hazard ratios printed in the paper, and the
+cohort summaries of Table 1 and Table 3.
+
+# Assumptions and deviations
+
+* **Units of the decline effect.** Table 3 prints theta PFW52 per decilitre
+  (0.369 dL^-1), while Equation 8 and the control stream use litres centred at
+  0.15 L; the packaged coefficient is 3.69 per L. The control stream's initial
+  estimate (3.73878 per L) confirms the scale.
+* **Sign of the decline covariate.** `FVC_DECLINE_WEEK52` is positive for a loss
+  of FVC, as in the paper. It is FVC(baseline) - FVC(week 52), not the signed
+  change from baseline.
+* **Supplemental oxygen.** The paper's `OXYGEN` indicator does not state the
+  flow; outpatient IPF oxygen is low-flow, so it is mapped to `OXYSUP_LOW`. The
+  control stream treats a missing value as no oxygen.
+* **No random effects, no residual error.** The final control stream has one
+  ETA fixed to 0 ("the ETA is a placeholder here") and fits the survival
+  likelihood directly. The packaged hazard models expose `hazard`, `cumhaz` and
+  `sur` for simulation and carry no observation model.
+* **Table 3 misprint.** The bootstrap median of theta OXYGEN in the baseline
+  model is printed as 0.0755 (CI 0.156, 1.32); it lies below its own lower
+  bound, and its hazard ratio 2.13 = exp(0.755), so it is a misprint of 0.755.
+  The point estimate 0.763 is unaffected and is the value used.
+* **FVC disease-progression model: covariate form and centring.** Table S1 gives
+  the height, age and female-sex effects on baseline FVC but no equation and no
+  centring values. The maintainers chose an exponential form,
+  alpha_i = 2.77 x exp(0.0135 (HT - 170) - 0.00474 (AGE - 67) - 0.188 SEXF) x
+  exp(eta), with a 170 cm, 67-year-old man as the reference. Read as fractional
+  effects, the coefficients (1.35 % per cm, -0.47 % per year, -17 % for women)
+  match the scaling of spirometric reference equations, whereas an additive form
+  in litres would be 3-5 times too small. The simulated cohort mean baseline FVC
+  above (`r round(mean(decline$fvc0), 2)` L against 2.72 L) is consistent with
+  this choice, but cannot distinguish it from nearby centring values.
+* **Between-subject variability on baseline.** Table S1 reports it as a CV; the
+  variance is log(1 + CV^2). On the slope it is an SD on the natural scale,
+  entering additively, shared by every dose level (a single "IIV on beta").
+* **Dose levels.** The disease-progression slopes are selected by
+  `DOSE_NINTEDANIB_MG` (0, 50, 100 or 150 mg twice daily). Other values give a
+  slope of zero plus the subject's random effect. The INPULSIS virtual cohort
+  above stays at the randomised dose; the trials allowed a reduction to 100 mg,
+  which the ODE form of the models can carry as a time-varying covariate.
+* **Virtual cohort.** Covariates are independent draws from the Table 1 means
+  and SDs (normal, with age bounded to 40-90 years and FVC % predicted to at
+  least 50 %, the INPULSIS entry criterion), so the cohort summaries are
+  approximate. The cohort is 333 patients rather than 1,061.
+* **Disease-progression data set.** The number of patients behind Table S1 is
+  not reported; the model was simplified from an abstract (Schmid 2016) that
+  prints no equations.

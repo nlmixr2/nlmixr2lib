@@ -1,0 +1,38 @@
+names:
+- SEIZURE_LOCUS_PARTIAL
+type: binary
+scope: general
+units: (binary)
+description: 1 = the patient's epilepsy has a partial (focal) seizure locus, 0 = generalized
+  seizure locus. The axis is the anatomical ORIGIN of the seizure under the International
+  League Against Epilepsy (ILAE) classification -- focal / partial onset versus generalized
+  onset -- and it is a subject-level clinical diagnosis, time-fixed per subject in
+  practice. Use it for clinical epilepsy popPK / PD models that retain the partial-versus-generalized
+  contrast as a covariate.
+reference_category: 0 (generalized seizure locus).
+example_models: Nakashima_2015_valproic_acid.R
+notes: 'Named for the CLASSIFICATION AXIS (`_LOCUS_`) rather than as a bare `SEIZURE_PARTIAL`,
+  because epilepsy papers routinely tabulate two orthogonal categorical axes and the
+  founding source screens both: seizure **locus** (partial versus generalized, this
+  canonical) and seizure **type** or aetiology (symptomatic versus cryptogenic, which
+  was screened and rejected -- Nakashima 2015 Table 2, difference of objective function
+  3.05 and 0.67, both not significant). Collapsing them into one name would make a
+  future extraction ambiguous, so a symptomatic-versus-cryptogenic indicator must
+  be registered under its own name if a model ever needs one. Name ratified by the
+  maintainers (PMC9833507, 2026-09-02) in preference to the shorter `SEIZURE_PARTIAL`
+  for exactly that reason. Distinct from [[SEIZURE_ACUTE]], which is a *preclinical*
+  experimental flag for whether an animal is undergoing chemoconvulsant-induced acute
+  seizure activity during a brain-distribution study -- an experimental condition,
+  not a clinical diagnosis -- and distinct from baseline seizure-*count* covariates
+  such as the `NSP3M_*` family, which are continuous or count measures of seizure
+  burden rather than of seizure origin. Registered with general scope on first sighting
+  because the ILAE focal-versus-generalized dichotomy is a standard, universally applicable
+  clinical classification rather than a paper-defined construct; the per-model `covariateData[[SEIZURE_LOCUS_PARTIAL]]$notes`
+  should still record the source''s own wording and the cohort split, since papers
+  differ in how they assign patients with both focal and generalized seizure types.
+  Cohort caution from the founding source: the cohort is heavily partial-dominant
+  (67 of 77, 87.0%), leaving only 10 generalized patients in the reference group,
+  and the +2.41 estimate has a bootstrap confidence interval of -0.53 to 7.82 that
+  spans zero (Nakashima 2015 Table 1 and Table 3).'
+gloss: canonical for partial (focal) versus generalized seizure-locus indicator
+section: Occasion / period (IOV)

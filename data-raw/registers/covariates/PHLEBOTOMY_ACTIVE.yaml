@@ -1,0 +1,42 @@
+names:
+- PHLEBOTOMY_ACTIVE
+type: binary
+scope: general
+units: (binary)
+description: Within-subject time-varying indicator for whether a therapeutic **phlebotomy**
+  (venesection) is currently in progress. 1 while blood is being withdrawn; 0 otherwise,
+  including throughout for subjects never phlebotomised. Phlebotomy is the standard
+  cytoreductive procedure in polycythemia vera, used to hold hematocrit below 45%.
+  The arm it gates is an additional first-order loss from a circulating red-cell /
+  hematocrit pool, so the covariate belongs on the PD side of a hematologic model
+  rather than on drug clearance.
+reference_category: 0 (no phlebotomy in progress). Models that compose an extra hematocrit
+  elimination term should gate it by `PHLEBOTOMY_ACTIVE = 1` so that between procedures
+  the pool turns over at its intrinsic rate.
+source_aliases:
+- alias: FLEBO_FLAG
+  note: '`FLEBO_FLAG` -- used in `Tosca_2024_givinostat.R` (Tosca 2024 Material S3
+    NM-TRAN `$INPUT` column; the `$DES` term is `- VOLUMELOSS*FLEBO_FLAG*A(15)`).'
+  from: bullet
+- alias: Phlebotomy
+  note: '`Phlebotomy` -- the Tosca 2024 dichotomous variable recording whether a phlebotomy
+    FOLLOWED an observation; that is the outcome of the phlebotomy-probability model,
+    not this gate.'
+  from: bullet
+example_models: Tosca_2024_givinostat.R
+notes: 'Named `ACTIVE` rather than `STATUS` on the same split as `APHERESIS_LIPO_ACTIVE`
+  and the RRT family: a phlebotomy is a discrete procedure, so the per-time-point
+  gate is the useful form, and a subject-level "phlebotomy-dependent" flag or a phlebotomy
+  count would be a separate canonical. **Procedure length is not part of this column**
+  -- it is expressed by how long the indicator stays at 1 in the event table, and
+  the total reduction depends on it, so a model reusing this covariate must state
+  the assumed length (30 minutes in Tosca 2024). Because the window is short, a solve
+  in which every state is at rest when it opens (no drug on board) needs a step cap
+  such as `rxSolve(..., hmax = 1)`; LSODA otherwise steps over the window and returns
+  no drop. Distinct from `APHERESIS_LIPO_ACTIVE`, which removes lipoproteins from
+  plasma and returns the cells; a phlebotomy removes whole blood. Distinct from the
+  phlebotomy-probability output `prob_phlebotomy` in `compartment-names.md`, which
+  is the chance that a clinician orders a phlebotomy at a given hematocrit rather
+  than the procedure itself.'
+gloss: canonical for phlebotomy-active indicator (time-varying per-procedure gate)
+section: Renal-replacement-therapy (RRT) family -- section-header policy

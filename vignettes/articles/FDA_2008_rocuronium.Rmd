@@ -1,0 +1,404 @@
+---
+title: "Rocuronium (FDA 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rocuronium (FDA 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, include = FALSE}
+mod <- readModelDb("FDA_2008_rocuronium")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Regulatory review: [FDA NDA 020214/S-030 (Zemuron) Pediatric Clinical Pharmacology Review](https://www.accessdata.fda.gov/drugsatfda_docs/pediatric/020214s030_Rocuronium_Clinpharm_BPCA.pdf)
+
+This population pharmacokinetic (PopPK) model was fitted by the **sponsor
+(Organon USA Inc.)** and reviewed by the U.S. Food and Drug Administration
+Office of Clinical Pharmacology (Division of Clinical Pharmacology II;
+reviewer Srikanth C. Nallani, pharmacometrics team leader Joga Gobburu,
+signed June 23-24, 2008) in the pediatric efficacy supplement that responded
+to the Pediatric Written Request for Zemuron. The sponsor's analysis is
+reproduced in Section 5 of the review (review pages 35-44); the FDA did not
+fit a model of its own. The review also mentions a sponsor PK-QTc analysis
+that the FDA did not review and that has no printed estimates, so it is not
+packaged.
+
+## Relation to other rocuronium models in nlmixr2lib
+
+* `Kleijn_2011_sugammadex_rocuronium` is a joint sugammadex-rocuronium
+  model in mostly adult surgical patients, with an allometric exponent of
+  0.75 on rocuronium clearance and a creatinine-clearance effect on the
+  central volume; none of its estimates matches this model.
+* `Grzeskowiak_2023_sugammadex_rocuronium` is a later sugammadex-rocuronium
+  interaction model.
+
+This is the only model in the library fitted to a cohort spanning term
+neonates to adolescents.
+
+# Population
+
+The PopPK dataset held 146 pediatric surgical patients from two Phase 3
+trials (review page 37): 14 term neonates (birth to < 28 days), 9 infants
+(28 days to <= 3 months), 29 toddlers (3 months to <= 2 years), 41 children
+(2 to <= 11 years) and 53 adolescents (11 to <= 17 years). Trial 021-048
+gave an intubating IV bolus of 0.6 or 1.0 mg/kg followed by maintenance
+boluses of 0.15 mg/kg or a maintenance infusion (initially 10 ug/kg/min);
+trial 021-049 gave a single IV bolus of 0.45, 0.6 or 1.0 mg/kg (review page
+2). Sampling was sparse, at most four samples per subject over about two
+hours. Anaesthesia was induced with sevoflurane and nitrous oxide. The
+age-group median ages and weights are printed on review page 44 and are
+used to build the virtual cohort below.
+
+The same information is available programmatically via
+`rxode2::rxode(readModelDb("FDA_2008_rocuronium"))$population`.
+
+# Source trace
+
+Every numerical value comes from the final-model table "Summary of
+rocuronium PK parameters based on final model" on review page 44 (the text
+on page 39 calls it Table 4) and the central-volume equation printed on
+review page 39. The structure (two compartments, zero-order input,
+first-order elimination, exponential IIV on CL and Vc, proportional residual
+error, allometric exponents fixed to 1) is stated in the text on review
+pages 37-39 and in the model-building table on page 38 (final model = run
+103).
+
+| Quantity | Value | Source |
+|---|---|---|
+| `lcl` | log(20.5 L/h) at 70 kg | p.44 table, CL (RSE 4.3%) |
+| `lvc_wtslope` | log(6.23 L) at 70 kg | p.44 table, Vc (RSE 7.8%); p.39 equation |
+| `lvc` | log(0.779 L) | p.44 table, B (RSE 16.9%); p.39 equation |
+| `e_age_vc` | -0.463 1/year | p.44 table, A (RSE 36.5%); p.39 equation |
+| `lq` | log(10.7 L/h) at 70 kg | p.44 table, Q (RSE 31.0%) |
+| `lvp` | log(5.95 L) at 70 kg | p.44 table, V2 (RSE 8.1%) |
+| `e_wt_cl` | 1 (fixed), on CL and Q | p.38 text; run 103 'CL,Q~1' |
+| `e_wt_vc_vp` | 1 (fixed), on Vc weight term and V2 | p.38-39 text; run 103 'Vc,V2~1'; p.39 equation |
+| `etalcl` | variance 0.184 | p.44 table, omega1^2 (IIV 42.9%) |
+| `etalvc` | variance 0.0982 | p.44 table, omega2^2 (IIV 31.3%) |
+| `propSd` | sqrt(0.108) = 0.3286 | p.44 table, sigma1^2 proportional (CV 32.8%) |
+| Vc equation | Vc = 6.23 (bw/70)^1 + 0.779 exp(-0.463 age) | p.39 |
+| CL, Q, V2 scaling | (bw/70)^1 | p.37-38 text |
+| ODEs | two-compartment, elimination from central | p.37-38 text |
+
+# Reproducing the review's typical-subject parameters
+
+The review prints the typical CL, Vc, Q and V2 for a subject at each age
+group's median age and weight (review pages 5 and 44). Evaluating the
+packaged model at those covariates, without random effects, must reproduce
+that table to its printed rounding. This is a deterministic check of the
+transcription, the weight scaling and the age term of Vc.
+
+```{r typical-params}
+groups <- data.frame(
+  group = c("Neonates", "Infants", "Toddlers", "Children", "Adolescents"),
+  AGE = c(0.015, 0.22, 0.85, 5.6, 14.9),
+  WT = c(3.1, 5.8, 9.0, 19.4, 54.4),
+  CL_review = c(0.91, 1.70, 2.64, 5.68, 15.93),
+  Vc_review = c(1.05, 1.22, 1.33, 1.78, 4.84),
+  Q_review = c(0.47, 0.89, 1.38, 2.97, 8.32),
+  V2_review = c(0.26, 0.49, 0.77, 1.65, 4.62)
+)
+groups$group <- factor(groups$group, levels = groups$group)
+
+ev_typ <- data.frame(
+  id = seq_len(nrow(groups)),
+  time = 0,
+  amt = 0,
+  evid = 0,
+  cmt = "central",
+  AGE = groups$AGE,
+  WT = groups$WT
+)
+mod_typ <- rxode2::zeroRe(mod)
+typ <- as.data.frame(rxode2::rxSolve(mod_typ, ev_typ, returnType = "data.frame"))
+
+typ_tab <- groups |>
+  mutate(
+    CL_model = typ$cl,
+    Vc_model = typ$vc,
+    Q_model = typ$q,
+    V2_model = typ$vp
+  )
+
+typ_tab |>
+  transmute(
+    group,
+    AGE,
+    WT,
+    CL_review,
+    CL_model = round(CL_model, 3),
+    Vc_review,
+    Vc_model = round(Vc_model, 3),
+    Q_review,
+    Q_model = round(Q_model, 3),
+    V2_review,
+    V2_model = round(V2_model, 3)
+  ) |>
+  dplyr::rename(
+    "Age group" = group,
+    "Age (y)" = AGE,
+    "WT (kg)" = WT,
+    "CL review (L/h)" = CL_review,
+    "CL model (L/h)" = CL_model,
+    "Vc review (L)" = Vc_review,
+    "Vc model (L)" = Vc_model,
+    "Q review (L/h)" = Q_review,
+    "Q model (L/h)" = Q_model,
+    "V2 review (L)" = V2_review,
+    "V2 model (L)" = V2_model
+  ) |>
+  knitr::kable(caption = "Typical parameters by age group: review page 44 versus the packaged model.")
+```
+
+```{r typical-params-check}
+# Printed to two decimals: the model must agree within half a unit in the
+# last printed digit (plus a small allowance for the review rounding the
+# 70 kg estimates themselves to three significant figures).
+stopifnot(
+  all(abs(typ_tab$CL_model - typ_tab$CL_review) <= 0.006),
+  all(abs(typ_tab$Vc_model - typ_tab$Vc_review) <= 0.006),
+  all(abs(typ_tab$Q_model - typ_tab$Q_review) <= 0.006),
+  all(abs(typ_tab$V2_model - typ_tab$V2_review) <= 0.006)
+)
+```
+
+All twenty typical values agree with the review to its printed precision.
+The age term matters only in the youngest groups: in neonates the
+weight-independent component (0.774 L) is about three quarters of Vc, while
+in adolescents it has decayed to less than 0.001 L.
+
+# Virtual cohort
+
+Five age groups of 100 subjects each receive a single 0.6 mg/kg IV bolus,
+the dose common to both trials. Age is drawn uniformly within each group's
+age band and body weight log-normally around the group's median weight with
+a 20% coefficient of variation; the review prints only the medians, so the
+spread is an assumption.
+
+```{r cohort}
+set.seed(2008)
+rxode2::rxSetSeed(2008)
+n_per_group <- 100
+bands <- data.frame(
+  group = levels(groups$group),
+  age_lo = c(0, 28 / 365.25, 0.25, 2, 11),
+  age_hi = c(27 / 365.25, 0.25, 2, 11, 17),
+  wt_med = groups$WT
+)
+cohort <- do.call(rbind, lapply(seq_len(nrow(bands)), function(i) {
+  data.frame(
+    group = bands$group[i],
+    AGE = runif(n_per_group, bands$age_lo[i], bands$age_hi[i]),
+    WT = bands$wt_med[i] * exp(rnorm(n_per_group, 0, 0.2))
+  )
+}))
+cohort$id <- seq_len(nrow(cohort))
+cohort$group <- factor(cohort$group, levels = levels(groups$group))
+
+obs_times <- c(0, seq(0.02, 0.2, by = 0.02), seq(0.25, 3, by = 0.125))
+dose_rows <- cohort |>
+  transmute(id, time = 0, amt = 0.6 * WT, evid = 1, cmt = "central", AGE, WT, group)
+obs_rows <- cohort |>
+  select(id, AGE, WT, group) |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(amt = 0, evid = 0, cmt = "central")
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid))
+
+sim <- as.data.frame(rxode2::rxSolve(mod, events, keep = "group", returnType = "data.frame"))
+```
+
+# Simulated concentration-time profiles
+
+The review's observed-versus-time figure for trial 021-049 is redacted, so
+there is no published profile to overlay. The figure below shows the
+simulated median and 5th-95th percentiles per age group; the observed
+concentrations at about 2 minutes after the bolus in the review ranged from
+1340 to 32000 ng/mL (review page 37).
+
+```{r vpc-plot, fig.width = 7, fig.height = 4.5}
+vpc <- sim |>
+  filter(time > 0) |>
+  group_by(group, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05),
+    p50 = quantile(sim, 0.5),
+    p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group, nrow = 1) +
+  scale_y_log10() +
+  labs(
+    x = "Time after 0.6 mg/kg bolus (h)",
+    y = "Rocuronium plasma concentration (ng/mL)",
+    caption = "Median and 5th-95th percentiles of 100 simulated subjects per age group, with residual error."
+  )
+```
+
+```{r two-minute-check}
+c2 <- sim |> filter(abs(time - 0.04) < 1e-8)
+# The review's 2-minute samples spanned 1340-32000 ng/mL across all doses
+# (0.45-1.0 mg/kg); the simulated median at 0.6 mg/kg must sit inside that
+# range in every age group.
+c2_med <- c2 |>
+  group_by(group) |>
+  summarise(median_ngmL = median(sim), .groups = "drop")
+c2_med |>
+  dplyr::rename("Age group" = group, "Median Cc at 2.4 min (ng/mL)" = median_ngmL) |>
+  knitr::kable(digits = 0, caption = "Simulated median concentration 2.4 min after a 0.6 mg/kg bolus.")
+stopifnot(all(c2_med$median_ngmL > 1340), all(c2_med$median_ngmL < 32000))
+```
+
+# Zero-order input
+
+The final model has a zero-order input into the central compartment, used
+for the 021-048 maintenance infusion. A typical adolescent (14.9 years,
+54.4 kg) receiving a 0.6 mg/kg bolus followed by a 10 ug/kg/min infusion
+for 1 hour is shown below.
+
+```{r infusion, fig.width = 6, fig.height = 4}
+wt_ad <- 54.4
+ev_inf <- data.frame(
+  id = 1,
+  time = c(0, 0.25),
+  amt = c(0.6 * wt_ad, 0.010 * wt_ad * 60),
+  rate = c(0, 0.010 * wt_ad * 60),
+  evid = 1,
+  cmt = "central",
+  AGE = 14.9,
+  WT = wt_ad
+)
+ev_inf_obs <- data.frame(
+  id = 1, time = seq(0, 3, by = 0.02), amt = 0, rate = 0, evid = 0,
+  cmt = "central", AGE = 14.9, WT = wt_ad
+)
+inf <- as.data.frame(rxode2::rxSolve(
+  mod_typ,
+  bind_rows(ev_inf, ev_inf_obs) |> arrange(time, desc(evid)),
+  returnType = "data.frame"
+))
+ggplot(inf, aes(time, Cc)) +
+  geom_line() +
+  labs(
+    x = "Time (h)", y = "Rocuronium (ng/mL)",
+    caption = "Typical adolescent: 0.6 mg/kg bolus, then 10 ug/kg/min from 0.25 to 1.25 h."
+  )
+# Superposition: the bolus-plus-infusion profile must equal the sum of the
+# bolus-only and infusion-only profiles, which pins the zero-order input to
+# the central compartment and the model's linearity.
+solve_one <- function(ev) {
+  out <- as.data.frame(rxode2::rxSolve(
+    mod_typ,
+    bind_rows(ev, ev_inf_obs) |> arrange(time, desc(evid)),
+    returnType = "data.frame"
+  ))
+  out$Cc
+}
+cc_bolus <- solve_one(ev_inf[1, ])
+cc_infusion <- solve_one(ev_inf[2, ])
+stopifnot(max(abs(inf$Cc - (cc_bolus + cc_infusion))) < 1e-4 * max(inf$Cc))
+```
+
+# PKNCA validation
+
+The review prints no NCA results. For a linear model, the area under the
+curve after a bolus must equal dose / CL, so typical-subject NCA per age
+group is compared with that closed form.
+
+```{r pknca}
+typ_ev <- groups |>
+  mutate(id = row_number())
+nca_times <- c(0, seq(0.02, 0.2, by = 0.02), seq(0.25, 24, by = 0.25))
+nca_events <- bind_rows(
+  typ_ev |> transmute(id, time = 0, amt = 0.6 * WT, evid = 1, cmt = "central", AGE, WT, group),
+  typ_ev |>
+    select(id, AGE, WT, group) |>
+    tidyr::crossing(time = nca_times) |>
+    mutate(amt = 0, evid = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+nca_sim <- as.data.frame(rxode2::rxSolve(mod_typ, nca_events, keep = "group", returnType = "data.frame"))
+
+conc_df <- nca_sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+dose_df <- nca_events |>
+  filter(evid == 1) |>
+  transmute(id, time, amt, group)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | group + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | group + id)
+intervals <- data.frame(start = 0, end = Inf, cmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_tab <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "aucinf.obs", "half.life")) |>
+  select(group, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(groups |> select(group, WT, CL_review), by = "group") |>
+  mutate(auc_closed = 1000 * 0.6 * WT / (20.5 * WT / 70))
+nca_tab |>
+  transmute(group, cmax, aucinf.obs, auc_closed, half.life) |>
+  dplyr::rename(
+    "Age group" = group,
+    "Cmax (ng/mL)" = cmax,
+    "AUC0-inf NCA (ng*h/mL)" = aucinf.obs,
+    "Dose/CL (ng*h/mL)" = auc_closed,
+    "Terminal t1/2 (h)" = half.life
+  ) |>
+  knitr::kable(digits = 1, caption = "Typical-subject NCA after a 0.6 mg/kg bolus.")
+stopifnot(all(abs(nca_tab$aucinf.obs / nca_tab$auc_closed - 1) < 0.02))
+```
+
+Because CL scales linearly with weight and the dose is weight-based, the
+AUC after 0.6 mg/kg is the same (2049 ng*h/mL) in every age group. Cmax is
+lower in neonates and infants, whose extra weight-independent central volume
+dilutes the bolus, and the same extra volume lengthens the terminal half-life
+in the youngest groups (about 1.1 h in neonates against 0.7 h in children and
+adolescents).
+
+# Assumptions and deviations
+
+* **Who fitted the model.** The sponsor (Organon USA Inc.) fitted the model
+  in NONMEM VI (FOCE with interaction); the FDA reviewer reproduced the
+  sponsor's results and did not refit.
+* **Names of the central-volume components.** The review writes
+  `Vc = 6.23 (bw/70)^1 + 0.779 exp(-0.463 age)` and tabulates the three
+  constants as Vc, B and A. Following the additive-volume precedent in
+  `Kim_2025_infliximab_ternant`, the weight-proportional term is
+  `lvc_wtslope`, the weight-independent term is `lvc`, and the uncentred
+  exponential age coefficient on that term is `e_age_vc`.
+* **Random effect on Vc.** The review places log-normal IIV on "central
+  volume of distribution" without printing the code. The packaged model
+  applies `etalvc` to the total Vc (both components), the usual NONMEM
+  coding `V = TVV * EXP(ETA(2))`.
+* **Body weight exponent on Q.** The text states that CL and Q share one
+  allometric coefficient (fixed to 1) and that Vc and V2 share another (also
+  fixed to 1); both are encoded as fixed parameters.
+* **IIV on Q and V2.** None in the final model (run 103 carries IIV on CL
+  and Vc only).
+* **Concentration units.** Dose in mg and volumes in L give mg/L; the model
+  multiplies by 1000 to report ng/mL, the units of the review's figures.
+* **Virtual-cohort weights.** Only the age-group medians are printed; the
+  20% log-normal spread of body weight around each median is an assumption
+  of this article, not of the review.
+* **Redactions.** The review's goodness-of-fit plots and the observed
+  concentration figure are redacted "(b) (4)" and one further page is
+  withheld; no parameter value needed by the model is in those parts.

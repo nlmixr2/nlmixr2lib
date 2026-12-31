@@ -1,0 +1,25 @@
+names:
+- STAIR_CLIMB_VEL_BL
+type: continuous
+scope: specific
+units: 1/s
+description: The subject's own climb-4-stairs timed-function-test result at the baseline
+  visit, converted from the time taken to a velocity in tasks per second (1 / seconds),
+  supplied as a time-fixed covariate column to a model whose output is the same velocity
+  (`stair_climb_vel`). A member of the `<MEASURE>_BL` family.
+source_aliases:
+- alias: BSCFS
+  note: '`BSCFS`, `BSCFSYOUNG`, `BSCFSOLD` -- Park 2026 Supplement S2 Monolix column
+    naming.'
+  from: bullet
+example_models:
+- Park_2026_DMD_CFS_FFSOL.R
+- Park_2026_DMD_CFS_FFVL.R
+notes: 'Reference: entered as a power term `(STAIR_CLIMB_VEL_BL / ref)^beta`. Reference
+  values: Park 2026 does not print them; 0.27 (boys younger than 7 years at baseline)
+  and 0.26 (older boys) were recovered from its Figure 4C. Units are tasks per second,
+  written `1/s`. A velocity, not the raw time. Missing values from boys who can no
+  longer climb are censored.'
+gloss: canonical for the subject's own baseline climb-4-stairs velocity supplied as
+  a covariate to a model whose output is that velocity
+section: Disease severity scores

@@ -160,7 +160,7 @@ Stockmann_2015_vancomycin <- function() {
     # written literally as (WT / 2.9) in model() rather than as a fixed(1)
     # parameter, so the model body matches the printed equation term for term.
 
-    pma_tm50 <- fixed(34.8); label("Postmenstrual age at 50% of mature clearance (week)")
+    tmat50 <- fixed(34.8); label("Postmenstrual age at 50% of mature clearance (week)")
     # Equation 1, denominator of the (PMA_weeks / 34.8) ratio inside the maturation term
     pma_hill <- fixed(4.53); label("Hill coefficient of the postmenstrual-age maturation function (unitless)")
     # Equation 1, magnitude of the NEGATIVE exponent -4.53 on (PMA_weeks / 34.8)
@@ -207,7 +207,7 @@ Stockmann_2015_vancomycin <- function() {
     #    form is kept so the body can be checked against the source term by
     #    term. The exponent's minus sign was confirmed against the typeset
     #    equation in the PDF, not only the extracted text.
-    maturation_cl <- 1 / (1 + (PAGE / pma_tm50)^(-pma_hill))
+    maturation_cl <- 1 / (1 + (PAGE / tmat50)^(-pma_hill))
 
     #    Renal function, from the (1 / Cr_mg/dL)^0.267 factor of Equation 1.
     #    Not normalised to a reference creatinine in the source; the factor is

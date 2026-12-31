@@ -1,0 +1,20 @@
+names:
+- TRTPH_LOADING
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within the loading-dose phase of a loading-then-maintenance
+  regimen; 0 = the maintenance phase. For the founding model (NCT03086226, fosravuconazole
+  for eumycetoma) the loading phase is the three once-daily doses on study days 1,
+  2 and 3; the day-8 dose and the weekly doses after it are maintenance. Member of
+  the `TRTPH_<phase>` family described above.
+reference_category: 0 (maintenance phase).
+example_models: Chu_2025_ravuconazole.R
+notes: 'When the phase acts on bioavailability, only the value on the dose record
+  matters, because rxode2 evaluates `f()` at the dose. Distinct from a per-dose amount
+  column (`DOSE_<drug>_<units>`): the indicator marks the phase of the regimen, not
+  the size of the dose, and in the founding model the loading and maintenance doses
+  are the same amount. Distinct from `REGIMEN_MAINT_100MG`, which identifies a trial
+  arm, not a phase within a subject''s regimen.'
+gloss: canonical for loading-dose treatment-phase indicator
+section: Disease / treatment history

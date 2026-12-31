@@ -1,0 +1,14 @@
+names:
+- oxy
+role: Oxypurinol (1H-purine-2,6,8(3H)-trione), the principal long-lived active metabolite
+  of allopurinol produced by xanthine oxidase and aldehyde oxidase catalysed 2-hydroxylation.
+  Oxypurinol is itself a xanthine-oxidase inhibitor and is the main contributor to
+  sustained urate-lowering effect during chronic allopurinol therapy (allopurinol
+  has a short plasma half-life of ~1-2 h while oxypurinol persists for ~24 h with
+  a renally-cleared elimination). Used as a metabolite suffix in parent-plus-metabolite
+  joint or sequential popPK models for allopurinol.
+example_models:
+- Wright_2013_allopurinol.R
+- HillMcManus_2021_febuxostat_allopurinol.R
+gloss: canonical oxypurinol suffix
+section: Metabolite / sibling-drug / payload suffixes

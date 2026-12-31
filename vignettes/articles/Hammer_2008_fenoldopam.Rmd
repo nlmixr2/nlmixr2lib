@@ -1,0 +1,324 @@
+---
+title: "Fenoldopam (Hammer 2008)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Fenoldopam (Hammer 2008)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hammer_2008_fenoldopam"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hammer_2008_fenoldopam"))$description`
+* Article: [BMC Anesthesiol. 2008;8:6](https://doi.org/10.1186/1471-2253-8-6)
+
+Fenoldopam mesylate is a selective dopamine-1 receptor agonist given by
+continuous intravenous infusion to lower blood pressure. Hammer and colleagues
+conducted a randomized, placebo-controlled, dose-ranging trial in children
+undergoing surgery with deliberately induced hypotension, and described the
+drug's disposition and its effects on mean arterial pressure (MAP) and heart
+rate (HR) with a population PK/PD model (NONMEM version V). The analysis
+supported FDA pediatric labeling of fenoldopam.
+
+# Population
+
+Seventy-seven children (3 weeks to 12.75 years of age; mean age 51.9 months)
+were enrolled and 76 completed the trial; one child was excluded after a pump
+malfunction. Patients were randomized in equal proportions to a 30-minute
+blinded infusion of placebo or fenoldopam 0.05, 0.2, 0.8 or 3.2 mcg/kg/min,
+followed by an open-label titration phase. The majority were male (56%) and
+Caucasian (65%); cohort mean weights ranged from 14.1 to 19.1 kg across dose
+groups (Hammer 2008 Table 1). Plasma fenoldopam was measured by validated
+HPLC-MS/MS using a sparse-sampling design (all patients sampled 20 minutes into
+the blinded infusion, with additional 5/10/15-minute samples for patients
+>= 2 years of age, and samples bracketing open-label discontinuation).
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Hammer_2008_fenoldopam")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Hammer_2008_fenoldopam.R`. The table below
+collects them in one place for review. All parameter values are the
+compartmental population central estimates reported in the Results section
+("Pharmacokinetic/Pharmacodynamic Analyses") of Hammer 2008.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (weight-normalized clearance) | 3.06 L/h/kg | Results: compartmental CL 3.06 +/- 0.62 L/h/kg |
+| `lkel` (elimination rate constant) | 13.2 1/h | Results: compartmental ke 13.2 +/- 1.23 1/h (half-life 3.15 min) |
+| `emax` (maximum MAP change) | -27 mmHg | Results: Emax -27 +/- 5.4 mmHg (MAP Emax model) |
+| `lec50` (MAP half-effect concentration) | 9.1 ng/mL | Results: EC50 9.1 +/- 4.23 ng/mL |
+| `slope` (linear HR effect) | 0.24 beats/min per ng/mL | Results: HR slope 0.24 +/- 0.05 beats/min per ng/mL |
+| `MAP_BL` (baseline MAP covariate) | per subject | Results: baseline MAP a significant covariate on the Emax model |
+| `HR_BL` (baseline HR covariate) | per subject | Results: baseline HR a significant covariate on the linear HR model |
+| `d/dt(central) = -kel * central` | n/a | one-compartment IV disposition |
+| `Cc = central / vc`, `vc = cl / kel` | n/a | V derived as CL/ke (not reported separately) |
+| `map = MAP_BL + emax * Cc/(ec50 + Cc)` | n/a | direct Emax effect on MAP |
+| `hr = HR_BL + slope * Cc` | n/a | direct linear effect on HR |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use virtual
+pediatric cohorts whose body weights and baseline hemodynamics approximate the
+published trial. Because the model carries no between-subject random effects
+(the paper reports only population central values), the drug effect on *change*
+from baseline is a typical-value prediction; between-subject spread in the
+*absolute* MAP and HR comes from the baseline covariate distributions.
+
+```{r cohort}
+set.seed(20081006)
+
+dose_groups <- c(0.05, 0.2, 0.8, 3.2) # mcg/kg/min, blinded fenoldopam arms
+n_per_arm <- 80L # <= 200 per arm
+
+# Build one blinded-infusion arm: a 30-minute (0.5 h) continuous IV infusion at
+# `rate_mcgkgmin` mcg/kg/min, with a dense observation grid to resolve the fast
+# (t1/2 ~ 3 min) disposition.
+make_arm <- function(rate_mcgkgmin, n, id_offset) {
+  cov <- tibble(
+    id = id_offset + seq_len(n),
+    WT = runif(n, 5, 40), # kg, spanning the pediatric weight range
+    MAP_BL = rnorm(n, 70, 8), # mmHg, typical pediatric MAP under anesthesia
+    HR_BL = rnorm(n, 110, 12), # beats/min
+    rate_mcgkgmin = rate_mcgkgmin,
+    arm = sprintf("%.2f mcg/kg/min", rate_mcgkgmin)
+  )
+  rate_ug_h <- cov$rate_mcgkgmin * cov$WT * 60 # ug/h
+  dur_h <- 0.5
+  dose <- cov |>
+    mutate(
+      time = 0, amt = rate_ug_h * dur_h, rate = rate_ug_h,
+      evid = 1L, cmt = "central", dvid = NA_integer_
+    )
+  obs_times <- sort(unique(c(seq(0, 0.5, by = 1 / 120), seq(0.5, 1, by = 1 / 120))))
+  obs <- cov |>
+    tidyr::expand_grid(time = obs_times) |>
+    mutate(amt = NA_real_, rate = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L)
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid)) |>
+    select(id, time, amt, rate, evid, cmt, dvid, WT, MAP_BL, HR_BL, arm)
+}
+
+events <- bind_rows(
+  lapply(seq_along(dose_groups), function(i) {
+    make_arm(dose_groups[i], n_per_arm, id_offset = (i - 1L) * n_per_arm)
+  })
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Hammer_2008_fenoldopam")
+sim <- rxode2::rxSolve(mod, events = events, keep = c("arm", "WT", "MAP_BL", "HR_BL"),
+                       addDosing = FALSE, returnType = "data.frame")
+head(sim)
+```
+
+The model is deterministic given covariates (no IIV, residual error held at
+zero), so the steady-state concentration for a weight-normalized infusion rate
+is identical across subjects in an arm. Confirm the paper's anchor relationship
+that approximately 0.5 mcg/kg/min yields a 10 ng/mL steady-state concentration:
+
+```{r css-anchor}
+css <- sim |>
+  dplyr::filter(time >= 0.45, time <= 0.5) |>
+  dplyr::group_by(arm) |>
+  dplyr::summarise(Css = mean(Cc), .groups = "drop")
+css
+# 0.5 mcg/kg/min -> ~10 ng/mL implies 0.8 -> ~16, 3.2 -> ~63.
+stopifnot(abs(css$Css[css$arm == "0.80 mcg/kg/min"] - 16) < 1.5)
+```
+
+# Replicate published figures
+
+## Figure 1 - change in MAP during the blinded infusion
+
+Figure 1 of Hammer 2008 plots the mean change in MAP versus time by dose during
+the 30-minute blinded infusion. The typical-value dose-response trend from the
+packaged Emax model is shown below (change from baseline MAP, so the baseline
+covariate cancels). See *Assumptions and deviations* for the relationship
+between this population Emax prediction and the raw dose-group means of
+Figure 1.
+
+```{r figure-1}
+sim |>
+  dplyr::filter(time <= 0.5) |>
+  dplyr::mutate(dMAP = map - MAP_BL) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(dMAP = mean(dMAP), .groups = "drop") |>
+  ggplot(aes(time * 60, dMAP, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (minutes)", y = "Change in MAP (mmHg)",
+       colour = "Fenoldopam",
+       title = "Figure 1 - typical change in MAP during the blinded infusion",
+       caption = "Compare with Figure 1 of Hammer 2008.")
+```
+
+## Figure 2 - change in HR during the blinded infusion
+
+Figure 2 plots the mean change in HR versus time by dose. The linear
+concentration-HR relationship reproduces the magnitude of the HR rise at the
+highest dose well (see below).
+
+```{r figure-2}
+sim |>
+  dplyr::filter(time <= 0.5) |>
+  dplyr::mutate(dHR = hr - HR_BL) |>
+  dplyr::group_by(arm, time) |>
+  dplyr::summarise(dHR = mean(dHR), .groups = "drop") |>
+  ggplot(aes(time * 60, dHR, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (minutes)", y = "Change in HR (beats/min)",
+       colour = "Fenoldopam",
+       title = "Figure 2 - typical change in HR during the blinded infusion",
+       caption = "Compare with Figure 2 of Hammer 2008.")
+```
+
+# PD closed-form checks
+
+The paper states two closed-form relationships that the packaged model must
+reproduce exactly. First, at a plasma concentration equal to the EC50
+(9.1 ng/mL) the MAP change is half of Emax, i.e. approximately -13.5 mmHg (the
+paper reports "approximately -13.5 mmHg reduction from baseline in MAP" near a
+10 ng/mL steady-state concentration). Second, the HR rise at the highest
+blinded dose (3.2 mcg/kg/min, steady-state ~63 ng/mL) is close to the ~17
+beats/min seen in Figure 2.
+
+```{r closed-form-pd}
+emax <- -27; ec50 <- 9.1; slope <- 0.24
+dMAP_at_ec50 <- emax * ec50 / (ec50 + ec50)
+dHR_at_top <- slope * 63
+c(dMAP_at_ec50 = dMAP_at_ec50, dHR_at_top = dHR_at_top)
+stopifnot(
+  abs(dMAP_at_ec50 - (-13.5)) < 0.01,
+  dHR_at_top > 12, dHR_at_top < 20
+)
+```
+
+# PKNCA validation
+
+The paper's primary reported PK quantities are the weight-normalized clearance
+(3.06 L/h/kg compartmental; 3.02 L/h/kg non-compartmental) and the
+corresponding half-life (3.15 minutes). We confirm both from the simulated
+profiles using PKNCA. Clearance is dose / AUCinf and, because the dose was
+given per kilogram, the weight-normalized clearance is recovered directly.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, arm)
+
+# Guarantee a time = 0 row per subject (pre-infusion Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, arm) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, arm, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, arm, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | arm + id)
+
+# Weight-normalized dose: total ug divided by body weight (mg/kg equivalent is
+# not needed; CL in L/h/kg = (dose/WT) / AUCinf with dose in ng and Cc in ng/mL
+# -> AUC in ng*h/mL, so CL is in mL/h/kg; we convert to L/h/kg below).
+dose_df <- events |>
+  dplyr::filter(evid == 1) |>
+  dplyr::transmute(id, time, amt = amt / WT, arm) # ug per kg
+
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | arm + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- suppressWarnings(PKNCA::pk.nca(nca_data))
+
+nca_summary <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("half.life", "cl.obs")) |>
+  dplyr::group_by(PPTESTCD) |>
+  dplyr::summarise(median = median(PPORRES, na.rm = TRUE), .groups = "drop")
+nca_summary
+```
+
+The weight-normalized dose is in ug/kg and the concentration is in ng/mL, so
+`cl.obs` = dose / AUCinf has units (ug/kg) / (ng*h/mL) = L/h/kg directly (1 ug =
+1000 ng and 1 L = 1000 mL cancel), and `half.life` is in hours.
+
+```{r nca_compare}
+hl_h <- nca_summary$median[nca_summary$PPTESTCD == "half.life"]
+cl_lhkg <- nca_summary$median[nca_summary$PPTESTCD == "cl.obs"]
+
+published <- tibble::tribble(
+  ~Quantity,               ~Simulated,       ~Published,
+  "Clearance (L/h/kg)",    round(cl_lhkg, 3), 3.06,
+  "Half-life (minutes)",   round(hl_h * 60, 2), 3.15
+)
+knitr::kable(published, caption = "Simulated vs. published fenoldopam PK (Hammer 2008).")
+
+stopifnot(
+  abs(cl_lhkg - 3.06) / 3.06 < 0.05, # clearance within 5% of 3.06 L/h/kg
+  abs(hl_h * 60 - 3.15) < 0.3 # half-life within ~0.3 min of 3.15 min
+)
+```
+
+# Assumptions and deviations
+
+- **No between-subject or residual variability.** Hammer 2008 reports only
+  population central values (with approximate standard errors) for the PK and
+  PK/PD parameters; it does not report inter-individual variability or
+  residual-error magnitudes. All random effects are therefore held at zero and
+  the model is a deterministic typical-value model. Between-subject spread in
+  the virtual cohort comes entirely from the covariate distributions (body
+  weight, baseline MAP, baseline HR).
+- **Central volume derived as CL/ke.** The paper reports the clearance and the
+  elimination rate constant but not the central volume; the volume is derived
+  as `vc = cl / kel`, which is exact for a one-compartment model.
+- **Weight enters as a linear (per-kg) size scalar.** Clearance is reported
+  weight-normalized (3.06 L/h/kg), so absolute clearance is `3.06 * WT`
+  (allometric exponent exactly 1 by construction, not estimated). Age was
+  screened and was not a significant covariate for any PK, PD or side-effect
+  endpoint, so it is recorded only under `covariatesDataExcluded`.
+- **Heart-rate intercept.** The paper reports a population intercept of
+  39 beats/min and a slope of 0.24 beats/min per ng/mL for the linear
+  concentration-HR relationship, and states that baseline HR was a significant
+  covariate. The coefficient relating the intercept to baseline HR is not
+  reported, so the two cannot be combined as published. The maintainers
+  therefore anchor the HR model on each subject's own baseline HR
+  (`hr = HR_BL + slope * Cc`), the standard form for a linear direct effect and
+  the exact counterpart of the MAP Emax model's baseline anchor. This
+  reproduces the change-from-baseline HR magnitudes of Figure 2 (the change is
+  `slope * Cc`, independent of the baseline anchor) while using the paper's
+  stated significant covariate. The reported slope is taken as published; the
+  Discussion's alternative pediatric slope of 0.261 beats/min per ng/mL is of
+  the same magnitude.
+- **Emax population fit vs. raw blinded-period means.** The packaged MAP Emax
+  model (Emax -27 mmHg, EC50 9.1 ng/mL) reproduces the closed-form relationship
+  the paper states explicitly (a ~-13.5 mmHg MAP change near a 10 ng/mL
+  steady-state concentration, i.e. at the EC50). Applied at the higher
+  steady-state concentrations of the 0.8 and 3.2 mcg/kg/min blinded arms it
+  predicts larger MAP reductions than the raw 30-minute blinded-period
+  dose-group means shown in Figure 1 (which plateau near -10 to -12 mmHg). This
+  is expected: the Emax parameters were fit to the full data set (blinded plus
+  open-label titration, spanning a wider concentration range) rather than to the
+  truncated, small-sample (15 per group) blinded-period means, and the raw group
+  means carry substantial variability. The directly reported closed-form
+  relationship, not the raw group means, is used as the validation target.
+- **No correction notice.** No erratum or corrigendum to Hammer 2008 was found
+  as of the maintainers' literature check in December 2026.

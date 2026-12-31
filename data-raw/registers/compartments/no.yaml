@@ -1,0 +1,7 @@
+names:
+- 'no'
+role: Nitric-oxide state (uM) produced from iNOS via an iNOS^delta amplification term,
+  with elimination held at zero per source.
+example_models: Xiang_2018_baicalein.R
+gloss: canonical nitric-oxide indirect-response state
+section: Inflammatory-mediator PD states

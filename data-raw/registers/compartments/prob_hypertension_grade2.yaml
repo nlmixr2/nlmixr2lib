@@ -1,0 +1,12 @@
+names:
+- prob_hypertension_grade2
+role: Probability (0..1) that a patient experiences a grade >= 2 hypertension adverse
+  event under CTCAE v4.03, all causality, in a static landmark exposure-safety logistic
+  model.
+example_models: Gupta_2022_brigatinib_hypertension_grade2.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`.
+  A probability of crossing a categorical toxicity threshold, not a blood-pressure
+  value; distinct from a modelled systolic or diastolic pressure state.
+gloss: canonical grade >= 2 hypertension probability output
+section: Paper-specific PD-endpoint output states

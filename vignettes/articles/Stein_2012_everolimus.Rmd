@@ -1,0 +1,469 @@
+---
+title: "Everolimus tumour-size dose-response in renal cell carcinoma (Stein 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Everolimus tumour-size dose-response in renal cell carcinoma (Stein 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 6.5,
+  fig.height = 4
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Stein A, Wang W, Carter AA, Chiparus O, Hollaender N, Kim H, Motzer RJ,
+Sarr C. Dynamic tumor modeling of the dose-response relationship for
+everolimus in metastatic renal cell carcinoma using data from the phase 3
+RECORD-1 trial. *BMC Cancer* 2012;12:311.
+[doi:10.1186/1471-2407-12-311](https://doi.org/10.1186/1471-2407-12-311).
+
+The paper models the sum of the longest diameters of target lesions (SLD,
+`y`, cm) of each RECORD-1 patient with
+
+$$\frac{dy_i}{dt} = r_i - E_{dose,i}\, y_i, \qquad y_i(0) = y_{0,i},$$
+
+a zero-order placebo growth rate `r` and a first-order everolimus shrinkage
+rate `E_dose` that depends only on the current daily dose. Two nested
+models were fitted: model 1 with one drug effect for any non-zero dose
+(`E5 = E10`) and model 2 with separate effects at 5 mg and 10 mg daily
+(`E5 != E10`). Model 2 fitted significantly better (likelihood-ratio test,
+P < 0.0001) and is the final model; it is the one packaged here. The paper
+reports no parameter estimates for model 1, so model 1 is not packaged.
+
+```{r load-model}
+mod <- readModelDb("Stein_2012_everolimus")
+mod_ui <- rxode2::rxode2(mod)
+mod_ui
+```
+
+The current daily dose enters as the time-varying `DOSE` column (mg/day:
+10, 5 or 0); there are no dosing events and no PK model. The observed
+baseline SLD is supplied as `TUM_SLD` in mm (the canonical unit) and the
+model divides it by 10, because the paper works in cm.
+
+# Population
+
+The analysis used 407 of the 416 evaluable RECORD-1 patients (272 in the
+everolimus arm, 135 in the placebo arm) who had at least one baseline
+local-investigator tumour assessment, with 1569 SLD measurements in total
+(Stein 2012 Table 1). Patients had metastatic clear-cell renal cell
+carcinoma that had progressed on, or was intolerant of, sunitinib and/or
+sorafenib, and were randomised 2:1 to everolimus 10 mg daily or placebo
+with best supportive care. Dose reduction to 5 mg daily and interruptions
+were allowed for toxicity: 98 patients received at least one 5-mg dose, and
+111 placebo patients crossed over to open-label everolimus on progression.
+Tumours were assessed by CT or MRI at screening and every 8 weeks. The
+median baseline SLD was 14.4 cm. Age, sex, weight and race of the analysed
+cohort are not reported in the paper.
+
+```{r population}
+str(mod_ui$meta$population)
+```
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| ODE `dy/dt = r - E_dose * y` | -- | Equation 1; Methods, "Pharmacodynamic data collection and analysis" |
+| `E_dose` = E10 / E5 / 0 at 10 / 5 / 0 mg | -- | Equations 1 and 2 (model 2) |
+| `y(0)` = observed baseline SLD | -- | Methods ("The initial tumor size (y0) was set to the observed baseline tumor assessment") |
+| Power covariate `(y0 / 14.4 cm)^theta` on r, E10, E5 | 14.4 cm | Equation 1 and the sentence after it |
+| Additive normal random effects on r, E10, E5 | -- | Equation 1 `N(0, eta)`; Methods ("assumed to be normally distributed") |
+| `slope_placebo` (r) | 0.0460 cm/day | Table 2, 46.0 x 10^-3 cm/day |
+| `kkill_10mg` (E10) | 0.0039 1/day | Table 2, 3.9 x 10^-3 /day |
+| `kkill_5mg` (E5) | 0.0023 1/day | Table 2, 2.3 x 10^-3 /day |
+| `e_tumsld_slope_placebo` (theta1) | 0.4 | Table 2 |
+| `e_tumsld_kkill` (theta2, shared by E10 and E5) | -0.7 | Table 2; Equation 1 |
+| `etaslope_placebo` | SD 0.0035 cm/day (variance 1.225e-5) | Table 2, eta r = 3.5 x 10^-3; footnote "eta denotes the standard deviation" |
+| `etakkill_10mg` | SD 0.0003 1/day (variance 9e-8) | Table 2, eta E10 = 0.3 x 10^-3 |
+| `etakkill_5mg` | SD 0.0002 1/day (variance 4e-8) | Table 2, eta E5 = 0.2 x 10^-3 |
+| `addSd` | 1.1 cm | Table 2, sigma_epsilon; Methods ("An additive error epsilon was then added to y(t)") |
+
+# Helpers
+
+Every simulation below uses observation records on the `tumor_size` state.
+An `amt` column is placed before `DOSE` so that rxode2 does not read the
+`DOSE` covariate as a dose amount.
+
+```{r helpers}
+make_obs <- function(id, times, dose, tum_sld_mm) {
+  data.frame(
+    id = id,
+    time = times,
+    evid = 0L,
+    cmt = "tumor_size",
+    amt = 0,
+    DOSE = dose,
+    TUM_SLD = tum_sld_mm
+  )
+}
+
+# Closed-form solution of dy/dt = r - E * y over one constant-dose interval.
+sld_closed <- function(y_start, r, e, dt) {
+  if (e == 0) {
+    y_start + r * dt
+  } else {
+    r / e + (y_start - r / e) * exp(-e * dt)
+  }
+}
+
+theta <- mod_ui$theta
+```
+
+# Typical patient: ODE against the closed form
+
+For a patient at the median baseline SLD (14.4 cm) the covariate terms are
+1 and the typical-value solution has a closed form. The packaged ODE must
+reproduce it; both sides use the same parameters, so the difference is pure
+numerical error and a tight bound is appropriate.
+
+```{r typical-closed-form}
+times <- seq(0, 365, by = 7)
+arms <- data.frame(arm = c("Placebo", "5 mg", "10 mg"), DOSE = c(0, 5, 10))
+
+ev_typ <- bind_rows(lapply(seq_len(nrow(arms)), function(k) {
+  make_obs(k, times, arms$DOSE[k], 144) |> mutate(arm = arms$arm[k])
+}))
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_ui),
+  events = ev_typ,
+  keep = "arm",
+  returnType = "data.frame"
+)
+
+e_of <- function(dose) {
+  c(theta[["kkill_10mg"]], theta[["kkill_5mg"]], 0)[match(dose, c(10, 5, 0))]
+}
+chk_typ <- sim_typ |>
+  mutate(
+    DOSE = arms$DOSE[match(arm, arms$arm)],
+    closed = mapply(
+      function(t, d) sld_closed(14.4, theta[["slope_placebo"]], e_of(d), t),
+      time, DOSE
+    ),
+    rel_err = abs(tumor_size - closed) / closed
+  )
+stopifnot(max(chk_typ$rel_err) < 1e-4)
+max(chk_typ$rel_err)
+```
+
+# Replicating Figure 3 and the reported changes at 3 months and 1 year
+
+Figure 3 of Stein 2012 shows the simulated change in SLD over one year of
+continuous dosing, and the text reports the mean +/- SD change at 3 months
+and 1 year. The paper's simulation sampled the fixed effects from their
+uncertainty and the random effects from the inter-subject distribution of
+100,000 virtual patients, but does not say how the baseline SLD of those
+patients was drawn.
+
+First, the typical patient at the median baseline SLD:
+
+```{r typical-change}
+pct_typ <- sim_typ |>
+  filter(time %in% c(91, 364)) |>
+  mutate(
+    pct = 100 * (tumor_size - 14.4) / 14.4,
+    when = ifelse(time == 91, "3 months", "1 year")
+  ) |>
+  select(arm, when, pct)
+
+published <- data.frame(
+  arm = rep(c("Placebo", "5 mg", "10 mg"), 2),
+  when = rep(c("3 months", "1 year"), each = 3),
+  pub_mean = c(35.6, 7.7, -7.6, 142.1, 22.4, -15.7),
+  pub_sd = c(24.8, 7.0, 5.5, 98.3, 17.2, 11.5)
+)
+```
+
+Second, a cohort whose baseline SLD varies. The maintainers read the 5th
+and 95th percentiles of the baseline SLD from Figure 5 (about 3.5 cm and
+36 cm) and represent baseline SLD as log-normal around the 14.4 cm median
+with log-scale SD `log(36 / 3.5) / (2 * 1.645) = 0.71`. To keep the table
+free of random-number noise, 199 baseline values are taken at fixed
+quantiles of that distribution and solved without random effects.
+
+```{r cohort-change}
+sdlog_y0 <- log(36 / 3.5) / (2 * qnorm(0.95))
+y0_grid_cm <- qlnorm(ppoints(199), meanlog = log(14.4), sdlog = sdlog_y0)
+
+ev_grid <- bind_rows(lapply(seq_len(nrow(arms)), function(k) {
+  bind_rows(lapply(seq_along(y0_grid_cm), function(j) {
+    make_obs(
+      (k - 1) * 1000 + j,
+      c(0, 91, 364),
+      arms$DOSE[k],
+      10 * y0_grid_cm[j]
+    )
+  })) |>
+    mutate(arm = arms$arm[k])
+}))
+
+sim_grid <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_ui),
+  events = ev_grid,
+  keep = c("arm", "TUM_SLD"),
+  returnType = "data.frame"
+)
+
+pct_grid <- sim_grid |>
+  filter(time > 0) |>
+  mutate(
+    pct = 100 * (tumor_size - TUM_SLD / 10) / (TUM_SLD / 10),
+    when = ifelse(time == 91, "3 months", "1 year")
+  ) |>
+  group_by(arm, when) |>
+  summarise(cohort_mean = mean(pct), cohort_sd = sd(pct), .groups = "drop")
+
+cmp <- published |>
+  left_join(pct_typ, by = c("arm", "when")) |>
+  left_join(pct_grid, by = c("arm", "when")) |>
+  mutate(
+    arm = factor(arm, levels = c("Placebo", "5 mg", "10 mg")),
+    when = factor(when, levels = c("3 months", "1 year"))
+  ) |>
+  arrange(when, arm)
+
+cmp |>
+  mutate(across(where(is.numeric), \(x) round(x, 1))) |>
+  dplyr::rename(
+    "Arm" = arm,
+    "Time" = when,
+    "Published mean (%)" = pub_mean,
+    "Published SD (%)" = pub_sd,
+    "Typical patient, 14.4 cm (%)" = pct,
+    "Baseline-SLD cohort mean (%)" = cohort_mean,
+    "Baseline-SLD cohort SD (%)" = cohort_sd
+  ) |>
+  knitr::kable()
+```
+
+At 1 year the typical patient changes by +22.1% at 5 mg and -13.7% at
+10 mg against the published means of +22.4% and -15.7%. The 5-mg and 10-mg
+arms are close to the published values whichever baseline is used, and the
+ordering placebo > 5 mg > 10 mg holds. The placebo arm is not reproduced by
+the typical patient (+116% against +142%): with zero-order growth the
+percentage change is 100 r t / y0, so the mean over patients is pulled up by
+patients with small baseline SLD, and the published mean depends on a
+baseline distribution the paper does not give. The log-normal cohort moves
+the placebo mean towards the published value (+127%) but does not reach it.
+The published standard deviations are larger than those of the
+baseline-only cohort in every arm, most visibly at 5 mg, where the baseline
+SLD terms nearly cancel. The paper's simulation also drew the fixed effects
+from their standard errors (for example E5 = 2.3 +/- 0.5 x 10^-3 /day) and
+included inter-subject variability, whereas this table uses the point
+estimates alone, so its standard deviations are not expected to match.
+
+```{r figure3-check}
+typ_1y <- cmp |> filter(when == "1 year")
+stopifnot(
+  # Structural: a mis-transcribed r, E10, E5 or unit moves these by far more.
+  abs(typ_1y$pct[typ_1y$arm == "5 mg"] - 22.4) < 3,
+  abs(typ_1y$pct[typ_1y$arm == "10 mg"] - (-15.7)) < 3,
+  # Placebo growth is zero-order: the typical patient's change is r * t / y0.
+  abs(typ_1y$pct[typ_1y$arm == "Placebo"] -
+    100 * theta[["slope_placebo"]] * 364 / 14.4) < 0.1
+)
+```
+
+```{r figure3-plot}
+sim_typ |>
+  mutate(
+    pct = 100 * (tumor_size - 14.4) / 14.4,
+    arm = factor(arm, levels = c("Placebo", "5 mg", "10 mg"))
+  ) |>
+  ggplot(aes(time / 365.25, pct, colour = arm)) +
+  geom_hline(yintercept = 0, colour = "grey50") +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (years)",
+    y = "Change from baseline SLD (%)",
+    colour = NULL,
+    title = "Typical patient at the median baseline SLD of 14.4 cm",
+    caption = "Replicates Figure 3 of Stein 2012 (typical-patient trajectories)."
+  ) +
+  theme_bw()
+```
+
+# Dose changes over time (Figure 1)
+
+Figure 1 of Stein 2012 shows individual patients whose dose changed during
+the trial. Here a typical patient at the median baseline starts on placebo,
+crosses over to 10 mg on day 112, is reduced to 5 mg on day 196 and
+interrupted from day 280 to day 294. Each record carries the dose in force
+from that record onward (rxode2's default `locf` interpolation). The
+trajectory is checked against the piecewise closed form.
+
+```{r dose-history}
+dose_at <- function(t) {
+  ifelse(t < 112, 0, ifelse(t < 196, 10, ifelse(t >= 280 & t < 294, 0, 5)))
+}
+t_hist <- 0:365
+ev_hist <- make_obs(1L, t_hist, dose_at(t_hist), 144)
+
+sim_hist <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_ui),
+  events = ev_hist,
+  covsInterpolation = "locf",
+  returnType = "data.frame"
+)
+
+y_pw <- numeric(length(t_hist))
+y_pw[1] <- 14.4
+for (k in 2:length(t_hist)) {
+  y_pw[k] <- sld_closed(
+    y_pw[k - 1],
+    theta[["slope_placebo"]],
+    e_of(dose_at(t_hist[k - 1])),
+    1
+  )
+}
+stopifnot(max(abs(sim_hist$tumor_size - y_pw) / y_pw) < 1e-4)
+
+ggplot() +
+  geom_col(
+    data = data.frame(time = t_hist, DOSE = dose_at(t_hist)),
+    aes(time, DOSE * 2),
+    fill = "grey80",
+    width = 1
+  ) +
+  geom_line(data = sim_hist, aes(time, tumor_size), linewidth = 1) +
+  scale_y_continuous(
+    "SLD (cm)",
+    sec.axis = sec_axis(~ . / 2, name = "Everolimus daily dose (mg)")
+  ) +
+  labs(
+    x = "Time (days)",
+    caption = "Illustrates the dosing-history mechanism of Figure 1 of Stein 2012."
+  ) +
+  theme_bw()
+```
+
+# Visual predictive check (Figure 5)
+
+Figure 5 of Stein 2012 is a VPC for (A) patients on placebo before
+cross-over and (B) patients on continuous 10 mg. The virtual cohort below
+draws baseline SLD from the log-normal distribution described above and
+includes inter-subject variability and residual error, 200 patients per
+arm.
+
+```{r vpc}
+set.seed(20120723)
+rxode2::rxSetSeed(20120723)
+n_per_arm <- 200
+t_vpc <- c(0, seq(28, 392, by = 28))
+
+ev_vpc <- bind_rows(lapply(seq_len(2), function(k) {
+  y0_mm <- 10 * rlnorm(n_per_arm, log(14.4), sdlog_y0)
+  bind_rows(lapply(seq_len(n_per_arm), function(j) {
+    make_obs((k - 1) * n_per_arm + j, t_vpc, c(0, 10)[k], y0_mm[j])
+  })) |>
+    mutate(arm = c("Placebo", "10 mg continuous")[k])
+}))
+
+sim_vpc <- rxode2::rxSolve(
+  mod_ui,
+  events = ev_vpc,
+  keep = "arm",
+  returnType = "data.frame"
+)
+
+vpc_sum <- sim_vpc |>
+  group_by(arm, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05),
+    p50 = median(sim),
+    p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(arm = factor(arm, levels = c("Placebo", "10 mg continuous")))
+
+ggplot(vpc_sum, aes(time)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(aes(y = p50), colour = "steelblue4", linewidth = 1) +
+  facet_wrap(~arm) +
+  labs(
+    x = "Time (days)",
+    y = "SLD (cm)",
+    caption = "Replicates Figure 5 of Stein 2012: simulated median and 5th-95th percentiles."
+  ) +
+  theme_bw()
+```
+
+In Figure 5 the simulated median rises on placebo from about 13 cm to about
+25 cm by days 150-300 and stays near 15 cm on continuous 10 mg. The
+simulated cohort reproduces those centres:
+
+```{r vpc-check}
+med_late <- vpc_sum |>
+  filter(time >= 150, time <= 300) |>
+  group_by(arm) |>
+  summarise(median_sld = mean(p50), .groups = "drop")
+med_late
+stopifnot(
+  # Placebo: median well above baseline by days 150-300 (Figure 5A, ~25 cm).
+  med_late$median_sld[med_late$arm == "Placebo"] > 19,
+  med_late$median_sld[med_late$arm == "Placebo"] < 30,
+  # 10 mg: median near baseline (Figure 5B, ~15 cm).
+  abs(med_late$median_sld[med_late$arm == "10 mg continuous"] - 14) < 3
+)
+```
+
+Figure 5 shows the observed 95th percentile under-predicted at later times;
+the paper attributes this to informative censoring (patients with fast
+growth progress and change therapy), which an uncensored simulation does not
+represent.
+
+# NCA
+
+The model has no drug concentrations: the everolimus dose acts directly on
+the tumour through `DOSE`, and the output is tumour size. Non-compartmental
+analysis does not apply, so the validation rests on the closed-form checks
+and on the published simulation summaries above.
+
+# Assumptions and deviations
+
+- **Final model only.** Model 2 (`E5 != E10`) is packaged; model 1
+  (`E5 = E10`) is a nested comparator whose estimates are not reported.
+- **Units of the random effects.** Table 2 gives the inter-subject SDs in
+  the same column as the typical values; they are read in the same
+  10^-3 units (0.0035 cm/day, 0.0003 1/day, 0.0002 1/day). This reading is
+  confirmed by the published 10-mg simulation: an SD of 0.035 cm/day on
+  `r` would give an SD far above the reported 11.5% change at 1 year.
+- **Additive (normal) random effects.** As in Equation 1, the random effects
+  add to the covariate-adjusted typical values rather than multiplying them,
+  so the typical values are stored on the natural scale, not log-transformed.
+  With the reported SDs negative individual values are very unlikely.
+- **Doses other than 0, 5 and 10 mg.** The model gives no drug effect to any
+  other `DOSE` value; only these three levels were studied.
+- **Baseline SLD distribution.** The paper does not report how baseline SLD
+  was sampled for its 100,000-patient simulation; the log-normal cohort in
+  this article is the maintainers' reading of the Figure 5 baseline
+  percentiles, so the placebo-arm mean and all standard deviations are not
+  expected to match exactly (see the Figure 3 section).
+- **Parameter uncertainty.** The paper's simulation also sampled the fixed
+  effects from their standard errors; the simulations here use the point
+  estimates.
+- **Baseline-SLD column.** `TUM_SLD` is supplied in mm, the canonical unit;
+  the model converts to cm. The observed baseline is used directly as the
+  initial condition, as in the paper; it is not an estimated parameter.
+- **Screened covariates.** Hemoglobin, Karnofsky score, corrected calcium,
+  number of other organs involved, prior sunitinib or interferon,
+  neutrophils and alkaline phosphatase were screened and not retained; the
+  paper reports no estimates for them, and they are recorded in the
+  population notes of the model.
+- **Errata.** No erratum or correction to Stein 2012 was found (BMC Cancer
+  article page and PubMed, checked 2026-12-24).

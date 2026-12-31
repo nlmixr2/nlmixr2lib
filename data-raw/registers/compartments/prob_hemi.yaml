@@ -1,0 +1,18 @@
+names:
+- prob_hemi
+role: Probability (0..1) that a patient with ulcerative colitis achieves HISTO-ENDOSCOPIC
+  MUCOSAL IMPROVEMENT -- an endoscopic criterion AND a histologic criterion met together
+  -- in a static landmark exposure-response logistic model.
+source_aliases:
+- alias: HEMI
+  note: '`histo-endoscopic mucosal improvement`, `HEMI`, `histologic endoscopic mucosal
+    improvement`.'
+  from: header
+example_models: PonceBobadilla_2023_upadacitinib_maintenance_hemi.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
+  both criteria per model**: in the founding paper a Mayo endoscopic subscore of 0
+  or 1 AND a Geboes score <= 3.1. Stricter than `prob_endoimp` (the endoscopic half
+  alone), so in one trial its rate is bounded above by the endoscopic-improvement
+  rate.'
+gloss: canonical histo-endoscopic mucosal improvement probability output
+section: Paper-specific PD-endpoint output states

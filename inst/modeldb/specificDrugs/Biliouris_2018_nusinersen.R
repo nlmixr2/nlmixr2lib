@@ -42,6 +42,13 @@ Biliouris_2018_nusinersen <- function() {
     "spinal_cord_thoracic",
     "pons"
   )
+  paper_specific_parameters <- c(
+    "lk_brain_deep",
+    "lk_csf_plasma",
+    "lk_deep_brain",
+    "lk_periph_plasma",
+    "lk_plasma_periph"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -137,10 +144,10 @@ Biliouris_2018_nusinersen <- function() {
     # ---- Physiological volumes (mL) ----
     lv_csf    <- fixed(log(150));   label("CSF adult reference volume V1; overridden by AGE for < 2 y (mL)")  # $THETA(1) 150 FIX ; (1. V1) mL
     lv_plasma <- fixed(log(937));   label("Plasma volume V2 at reference weight 2.8 kg (mL)")                # $THETA(2) 937 FIX ; (2. V2) mL
-    lv_cerv   <- fixed(log(1.91));  label("Cervical spinal-cord volume V3 at reference weight 2.8 kg (mL)")  # $THETA(3) 1.91 FIX ; (3. V3) mL
+    lv_spinal_cord_cervical   <- fixed(log(1.91));  label("Cervical spinal-cord volume V3 at reference weight 2.8 kg (mL)")  # $THETA(3) 1.91 FIX ; (3. V3) mL
     lv_brain  <- fixed(log(53.8));  label("Brain volume V4 at reference weight 2.8 kg (mL)")                 # $THETA(4) 53.8 FIX ; (4. V4) mL
-    lv_lumb   <- fixed(log(1.08));  label("Lumbar spinal-cord volume V6 at reference weight 2.8 kg (mL)")    # $THETA(20) 1.08 FIX ; (20. V6) mL
-    lv_thor   <- fixed(log(1.52));  label("Thoracic spinal-cord volume V8 at reference weight 2.8 kg (mL)")  # $THETA(25) 1.52 FIX ; (25. V8) mL
+    lv_spinal_cord_lumbar   <- fixed(log(1.08));  label("Lumbar spinal-cord volume V6 at reference weight 2.8 kg (mL)")    # $THETA(20) 1.08 FIX ; (20. V6) mL
+    lv_spinal_cord_thoracic   <- fixed(log(1.52));  label("Thoracic spinal-cord volume V8 at reference weight 2.8 kg (mL)")  # $THETA(25) 1.52 FIX ; (25. V8) mL
     lv_pons   <- fixed(log(2.11));  label("Pons volume V9 at reference weight 2.8 kg (mL)")                  # $THETA(28) 2.11 FIX ; (28. V9) mL
 
     # ---- Rate constants (1/h) ----
@@ -231,10 +238,10 @@ Biliouris_2018_nusinersen <- function() {
 
     # ---- Other volumes: linearly WT-scaled from 2.8 kg reference ----
     v_plasma <- exp(lv_plasma + etalv_plasma) * wt_ratio
-    v_cerv   <- exp(lv_cerv)                  * wt_ratio
+    v_spinal_cord_cervical   <- exp(lv_spinal_cord_cervical)                  * wt_ratio
     v_brain  <- exp(lv_brain)                 * wt_ratio
-    v_lumb   <- exp(lv_lumb)                  * wt_ratio
-    v_thor   <- exp(lv_thor)                  * wt_ratio
+    v_spinal_cord_lumbar   <- exp(lv_spinal_cord_lumbar)                  * wt_ratio
+    v_spinal_cord_thoracic   <- exp(lv_spinal_cord_thoracic)                  * wt_ratio
     v_pons   <- exp(lv_pons)                  * wt_ratio
 
     # ---- Rate constants: scaled by (WT/2.8)^(-0.08) ----
@@ -287,10 +294,10 @@ Biliouris_2018_nusinersen <- function() {
     # ---- Observations: amount / volume for each sampled tissue ----
     Ccsf   <- csf                    / v_csf
     Cc     <- central                / v_plasma
-    Ccerv  <- spinal_cord_cervical   / v_cerv
+    Ccerv  <- spinal_cord_cervical   / v_spinal_cord_cervical
     Cbrain <- brain                  / v_brain
-    Clumb  <- spinal_cord_lumbar     / v_lumb
-    Cthor  <- spinal_cord_thoracic   / v_thor
+    Clumb  <- spinal_cord_lumbar     / v_spinal_cord_lumbar
+    Cthor  <- spinal_cord_thoracic   / v_spinal_cord_thoracic
     Cpons  <- pons                   / v_pons
 
     # ---- Residual error (proportional per output) ----

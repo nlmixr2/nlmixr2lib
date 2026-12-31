@@ -1,0 +1,26 @@
+names:
+- DOSE_RIMEGEPANT_MG
+type: continuous
+units: mg
+description: Continuous per-dose-record covariate carrying the administered rimegepant
+  dose amount in mg. Drives the nonlinear relative bioavailability of oral rimegepant,
+  which increases greater-than-dose-proportionally over the studied 10 to 150 mg range
+  -- attributed to dose-dependent autoinhibition of CYP3A-mediated first-pass metabolism,
+  rimegepant being a weak in-vitro CYP3A4 inhibitor.
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- used in `Comisar_2025_rimegepant.R` (Comisar 2025 Table 2 row label
+    ''Dose effect on F 1'').'
+  from: bullet
+example_models: Comisar_2025_rimegepant.R
+notes: 'Reference: used with power scaling `(DOSE_RIMEGEPANT_MG / 10)^exponent`; the
+  10 mg reference is the lowest studied dose level. Auto-approved member of the `DOSE_<drug>_<units>`
+  family. Use this rather than the bare [[DOSE]] canonical: rxode2''s event-table
+  translator `etTrans` consumes a covariate column literally named `DOSE` (in any
+  casing) and never exposes it to `model`, so a model reading the bare name fails
+  at solve time with `The following parameter(s) are required for solving: DOSE`.
+  The drug-suffixed name sidesteps that entirely. Distinct from [[DOSE_LOW]] and the
+  `DOSE_<N>MG` indicator family, which are binary dose-level flags rather than the
+  numeric dose amount.'
+gloss: canonical for administered rimegepant per-administration dose amount
+section: Formulation / assay / study

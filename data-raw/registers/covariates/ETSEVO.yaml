@@ -1,0 +1,36 @@
+names:
+- ETSEVO
+type: continuous
+scope: specific
+units: vol %
+description: 'End-tidal sevoflurane concentration (vol %) recorded continuously by
+  an anesthesia gas monitor during sevoflurane general anesthesia. Distinct from a
+  systemic plasma concentration -- ETSEVO is the alveolar / breathing-circuit concentration
+  in vol %, used directly as the PD driver in sigmoid-Emax models of consciousness
+  / recovery endpoints. Per-record covariate (per observation epoch); decreases during
+  emergence from approximately the maintenance MAC value (e.g. 1 MAC, 1.5-1.7 vol
+  % in school-aged children with 50% N2O) to 0. Units: volume percent in the breathing
+  circuit; equivalent to fractional inspired/expired sevoflurane x 100.'
+source_aliases:
+- alias: DOSE
+  note: '`DOSE` -- used in `Shin_2014_sevoflurane.R` (Shin 2014 Appendix 1 $INPUT
+    column name; the NONMEM column is labelled DOSE but holds the per-record end-tidal
+    concentration, not an administered dose -- the model uses it directly in `PROB
+    = 1 - DOSE**GAM/(CE50**GAM + DOSE**GAM)`).'
+  from: bullet
+example_models: Shin_2014_sevoflurane.R
+notes: 'Reference: enters directly as the concentration argument C in a sigmoid Emax
+  probability expression `P(ROC) = C50^gamma / (C50^gamma + C^gamma)` (Shin 2014 Methods).
+  Reference values observed: typical C50 for return of consciousness 0.37 vol % (mentally
+  intact) and 0.19 vol % (mentally disabled) in Shin 2014 Table 2; literature MAC-awake
+  for sevoflurane is 0.6-0.78 vol % in healthy adults / children. Specific scope because
+  the canonical name is bound to sevoflurane as the volatile anesthetic. Future emergence-from-anesthesia
+  PD extractions for a different volatile (isoflurane, desflurane) should register
+  a parallel canonical (e.g. `ETISO`, `ETDES`) rather than overload this name; the
+  `ET<agent>` pattern parallels the `CP_<drug>_<units>` precedent for IV PD drivers.
+  Distinct from `CP_*` (systemic plasma concentration), `CAV` (steady-state average
+  plasma exposure), and `STIM_*` (applied non-systemic stimulus concentration): ETSEVO
+  is the alveolar / circuit concentration that equilibrates with brain tissue during
+  inhalation anesthesia, sampled at the exhalation peak.'
+gloss: canonical for end-tidal sevoflurane concentration in the breathing circuit
+section: Drug exposure metrics

@@ -1,0 +1,23 @@
+names:
+- llam_adaneg
+- llam_adapos
+- lam_adaneg
+- lam_adapos
+type: paper-named-param
+role: Poisson rate of the emitted log2 anti-drug-antibody (ADA) titer step count in
+  the ADA-negative latent states (`lam_adaneg`) and in the ADA-positive latent state
+  (`lam_adapos`) of a discrete-time ADA hidden Markov model; `lam_<state> = exp(llam_<state>
+  + ... + etallam_<state>)`. Unitless (a rate per assessment on the log2 titer scale).
+source_aliases:
+- alias: LAM1
+  note: '`LAM1`, `TVLAM1` = THETA(1) -> `llam_adaneg`; `LAM2`, `TVLAM2` = THETA(2)
+    -> `llam_adapos` -- Leisegang 2024 Table 2 (''ADA titers in ...'') and supplement
+    File S1.'
+  from: bullet
+example_models: Leisegang_2024_satralizumab.R
+notes: 'Ratified by the maintainers 2026-12-24 (PMC11646947). The `_adaneg` / `_adapos`
+  suffixes reuse the state words of the continuous-time `s_adaneg` / `s_adapos` states.
+  A Poisson rate, not a titer: the observed titer is the separate output `ada_titer`.'
+gloss: canonical log-transformed Poisson rates of the log2 ADA titer in the latent
+  states of an anti-drug-antibody hidden Markov model
+section: Paper-named mechanistic parameters

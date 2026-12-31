@@ -1,0 +1,20 @@
+names:
+- PRIOR_CART
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject received CAR T cell therapy (any autologous or allogeneic
+  CAR T product) before the start of the current treatment, 0 = CAR-T-naive. Time-fixed
+  per subject.
+reference_category: 0 (no prior CAR T cell therapy).
+example_models: Li_2026_epcoritamab.R
+notes: 'Member of the `PRIOR_<drug or class>` prior-therapy family (`PRIOR_IPI`, `PRIOR_TNF`,
+  `PRIOR_BIO`, `PRIOR_SYSTEMIC`, ...). Common in models of T-cell-engaging bispecific
+  antibodies and later-line lymphoma / myeloma therapies, where prior CAR T cell therapy
+  marks a heavily pretreated population with altered T-cell fitness. Note the direction
+  in the founding model: prior CAR T cell therapy LOWERED the CRS risk on epcoritamab,
+  which the source describes as consistent with clinical observation, so do not assume
+  a sign. Distinct from `PRIOR_ANTICANCER` (any modality) and `PRIOR_SYSTEMIC` (any
+  systemic therapy); a patient with `PRIOR_CART = 1` is also 1 on both of those.'
+gloss: canonical for prior chimeric antigen receptor (CAR) T cell therapy indicator
+section: Concomitant / prior medication

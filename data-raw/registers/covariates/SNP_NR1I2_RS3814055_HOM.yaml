@@ -1,0 +1,21 @@
+names:
+- SNP_NR1I2_RS3814055_HOM
+type: binary
+scope: general
+units: (binary)
+description: 'Binary genotype indicator for the *NR1I2* (pregnane X receptor, PXR)
+  promoter polymorphism -25385C>T (rs3814055). 1 = homozygous variant (TT); 0 = otherwise
+  (CC or CT). Recessive-model encoding: heterozygotes are pooled with wild-type homozygotes.
+  Time-fixed per subject (germline genotype).'
+reference_category: 0 (CC or CT). If a future paper resolves a distinct heterozygote
+  effect, register a paired `SNP_NR1I2_RS3814055_HET` following the `SNP_ABCG2_RS2231142_HET`
+  / `_HOM` precedent.
+example_models: Agergaard_2025_tacrolimus.R
+notes: 'Sibling of `SNP_NR1I2_RS2461817_HOM`, a different *NR1I2* locus; do not pool
+  them. In Agergaard 2025 the recessive encoding was a model-selection result, not
+  a convenience: pooling CT with TT fitted worse by dOFV 9.73 (Results 3.3). The genotype
+  deviated from Hardy-Weinberg equilibrium in that cohort (P = 0.04; Table 1 footnote
+  c). Benkali 2009 reported a 1.5-fold higher tacrolimus clearance in -25385 TT patients,
+  which Agergaard 2025 did not replicate.'
+gloss: canonical for NR1I2 (PXR) -25385C>T (rs3814055) homozygous-variant indicator
+section: Pharmacogenomic SNPs

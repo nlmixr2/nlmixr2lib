@@ -32,7 +32,7 @@ Frymoyer_2017_infliximab <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on CL, Vc, and Vp; the source equations are written on per-kilogram CL/V values with reference 65 kg. After conversion to total CL (L/day) and total V (L), the implicit allometric exponents on WT are 1 + 0.313 = 1.313 on CL, 1 + 0.233 = 1.233 on Vc, and 1 + 0.588 = 1.588 on Vp; Q is a constant per-kg value, giving a total-Q exponent of 1.0. The published exponents (0.313, 0.233, 0.588) are preserved in the parameter labels as 'e_wt_<param>'; the +1 conversion is applied in model() and called out in the in-file comments.",
+      notes = "Power effect on CL, Vc, and Vp; the source equations are written on per-kilogram CL/V values with reference 65 kg, with per-kg exponents of -0.313 (CL), -0.233 (Vc) and -0.588 (Vp) (Frymoyer 2017 p. 640). Multiplying by WT to obtain total CL (L/day) and total V (L) adds 1 to each, so e_wt_cl = 1 + (-0.313) = 0.687, e_wt_vc = 1 + (-0.233) = 0.767 and e_wt_vp = 1 + (-0.588) = 0.412 are the exponents on the total parameters; Q is a constant per-kg value, giving a total-Q exponent of 1.0.",
       source_name = "WT"
     ),
     ALB = list(
@@ -93,12 +93,12 @@ Frymoyer_2017_infliximab <- function() {
   ini({
     # Structural parameters -- typical total CL (L/day) and total volumes (L)
     # for the reference subject (WT = 65 kg, ALB = 4.1 g/dL, ADA-negative, no
-    # concomitant immunomodulator). The source equations are stated on a
-    # per-kilogram basis:
-    #   CL (mL/kg/day) = 5.42 * (WT/65)^0.313 * (ALB/4.1)^(-0.855)
+    # concomitant immunomodulator). The source equations (Frymoyer 2017 p. 640,
+    # Methods "Model Evaluation") are stated on a per-kilogram basis:
+    #   CL (mL/kg/day) = 5.42 * (WT/65)^(-0.313) * (ALB/4.1)^(-0.855)
     #                       * 0.863^IMM * 1.292^ATI
-    #   Vc (mL/kg)     = 52.4 * (WT/65)^0.233
-    #   Vp (mL/kg)     = 19.6 * (WT/65)^0.588
+    #   Vc (mL/kg)     = 52.4 * (WT/65)^(-0.233)
+    #   Vp (mL/kg)     = 19.6 * (WT/65)^(-0.588)
     #   Q  (mL/kg/day) = 2.26  (constant per-kg)
     # The typical-value parameters here are the per-kg values multiplied by the
     # reference weight 65 kg, then converted to L (or L/day):
@@ -111,12 +111,19 @@ Frymoyer_2017_infliximab <- function() {
     lvp <- log(1.274);  label("Peripheral volume of distribution for the reference subject (L)")  # Frymoyer 2017 Methods (Vp equation): 19.6 mL/kg * 65 kg / 1000
     lq  <- log(0.1469); label("Inter-compartmental clearance for the reference subject (L/day)")   # Frymoyer 2017 Methods: 2.26 mL/kg/day * 65 kg / 1000
 
-    # Covariate effect parameters. Power exponents reported by Frymoyer 2017 are
-    # on the per-kg form of CL / Vc / Vp; the +1 conversion to total parameters
-    # is applied in model().
-    e_wt_cl  <-  0.313; label("Power exponent of body weight on per-kg CL, WT/65 scaling applied as 1 + e_wt_cl (unitless)")          # Frymoyer 2017 Methods (CL equation)
-    e_wt_vc  <-  0.233; label("Power exponent of body weight on per-kg Vc, WT/65 scaling applied as 1 + e_wt_vc (unitless)")          # Frymoyer 2017 Methods (Vc equation)
-    e_wt_vp  <-  0.588; label("Power exponent of body weight on per-kg Vp, WT/65 scaling applied as 1 + e_wt_vp (unitless)")          # Frymoyer 2017 Methods (Vp equation)
+    # Covariate effect parameters. Frymoyer 2017 prints the body-weight
+    # exponents on the per-kg CL / Vc / Vp; multiplying by WT to obtain the
+    # total parameter adds 1, so each e_wt_* below is written as
+    # 1 + (printed per-kg exponent) and is the exponent on the total parameter.
+    #
+    # Errata: the three per-kg exponents are NEGATIVE in the rendered equations
+    # (p. 640: (WT/65 kg)^-0.313, ^-0.233, ^-0.588). The PDF's text layer does
+    # not carry the equations, so a text extraction reads the exponents without
+    # their signs. Kim 2025's NONMEM code for the same Fasanmade model
+    # (Kim_2025_infliximab_fasanmade_combined) also has them negative.
+    e_wt_cl  <- 1 + (-0.313); label("Power exponent of body weight on CL, WT/65 scaling (unitless)")  # Frymoyer 2017 p. 640 CL equation: per-kg exponent -0.313; 1 + converts it to the exponent on total CL
+    e_wt_vc  <- 1 + (-0.233); label("Power exponent of body weight on Vc, WT/65 scaling (unitless)")  # Frymoyer 2017 p. 640 Vc equation: per-kg exponent -0.233; 1 + converts it to the exponent on total Vc
+    e_wt_vp  <- 1 + (-0.588); label("Power exponent of body weight on Vp, WT/65 scaling (unitless)")  # Frymoyer 2017 p. 640 Vp equation: per-kg exponent -0.588; 1 + converts it to the exponent on total Vp
     e_alb_cl <- -0.855; label("Power exponent of serum albumin on CL, ALB/4.1 scaling (unitless)")                     # Frymoyer 2017 Methods (CL equation)
     e_imm_cl <-  0.863; label("Concomitant-immunomodulator power-of-coefficient on CL, e_imm_cl^IMM; -13.7% (unitless)")  # Frymoyer 2017 Methods (CL equation)
     e_ada_cl <-  1.292; label("ATI power-of-coefficient on CL, e_ada_cl^ADA_POS; +29.2% when ADA-positive (unitless)")    # Frymoyer 2017 Methods (CL equation)
@@ -145,26 +152,26 @@ Frymoyer_2017_infliximab <- function() {
     # Individual PK parameters. Reference subject: WT = 65 kg, alb_gdL = 4.1 g/dL,
     # ADA-negative, no concomitant immunomodulator. Covariate forms per
     # Frymoyer 2017 Methods (Model Evaluation):
-    #   CL (mL/kg/day) = 5.42 * (WT/65)^0.313 * (alb_gdL/4.1)^(-0.855)
+    #   CL (mL/kg/day) = 5.42 * (WT/65)^(-0.313) * (alb_gdL/4.1)^(-0.855)
     #                       * 0.863^IMM * 1.292^ATI
-    #   Vc (mL/kg)     = 52.4 * (WT/65)^0.233
-    #   Vp (mL/kg)     = 19.6 * (WT/65)^0.588
+    #   Vc (mL/kg)     = 52.4 * (WT/65)^(-0.233)
+    #   Vp (mL/kg)     = 19.6 * (WT/65)^(-0.588)
     #   Q  (mL/kg/day) = 2.26  (constant)
-    # Converting per-kg parameters to totals by multiplying by WT (i.e. carrying
-    # the implicit allometric exponent of +1 on each parameter), the model
-    # becomes:
-    #   CL (L/day) = CL_typ * (WT/65)^(1 + e_wt_cl) * (alb_gdL/4.1)^e_alb_cl
+    # Multiplying the per-kg parameters by WT adds 1 to each weight exponent;
+    # e_wt_cl / e_wt_vc / e_wt_vp in ini() already include it, so they are the
+    # exponents on the total parameters:
+    #   CL (L/day) = CL_typ * (WT/65)^e_wt_cl * (alb_gdL/4.1)^e_alb_cl
     #                  * e_imm_cl^IMM * e_ada_cl^ADA_POS
-    #   Vc (L)     = Vc_typ * (WT/65)^(1 + e_wt_vc)
-    #   Vp (L)     = Vp_typ * (WT/65)^(1 + e_wt_vp)
+    #   Vc (L)     = Vc_typ * (WT/65)^e_wt_vc
+    #   Vp (L)     = Vp_typ * (WT/65)^e_wt_vp
     #   Q  (L/day) = Q_typ  * (WT/65)
     cl <- exp(lcl + etalcl) *
-      (WT / 65)^(1 + e_wt_cl) *
+      (WT / 65)^e_wt_cl *
       (alb_gdL / 4.1)^e_alb_cl *
       e_imm_cl^CONMED_IMMUNOMOD *
       e_ada_cl^ADA_POS
-    vc <- exp(lvc + etalvc) * (WT / 65)^(1 + e_wt_vc)
-    vp <- exp(lvp + etalvp) * (WT / 65)^(1 + e_wt_vp)
+    vc <- exp(lvc + etalvc) * (WT / 65)^e_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / 65)^e_wt_vp
     q  <- exp(lq)           * (WT / 65)
 
     kel <- cl / vc

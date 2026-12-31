@@ -1,0 +1,10 @@
+names:
+- sn38
+role: SN-38 (topoisomerase-I-inhibitor) ADC payload species suffix. Also the active-metabolite
+  suffix for irinotecan (CPT-11), of which SN-38 is the carboxylesterase hydrolysis
+  product; the same token serves both roles because it names the same chemical species.
+example_models:
+- Toshimoto_2017_irinotecan_pbpk.R
+- Minichmayr_2021_irinotecan.R
+gloss: canonical SN-38 payload suffix
+section: Metabolite / sibling-drug / payload suffixes

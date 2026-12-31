@@ -1,0 +1,26 @@
+names:
+- pna50
+type: bare-pk
+role: Postnatal age at which an Anderson-Holford maturation has covered half of its
+  span, i.e. at which the maturing parameter equals `cl_pna0 + cl_matspan / 2`. Units
+  are days. Log form `lpna50`.
+source_aliases:
+- alias: theta4
+  note: '`theta4` -- Kata 2025 Eq. 5 and Table 2 ("theta4 describes the maturation
+    half-time"; Results: "the age at 50% maturity of GCV CL, was 95.8 (days)").'
+  from: bullet
+- alias: TVPNA50
+  note: '`TVPNA50`, `PNA50` -- Wu 2024 Eq. 4 and Table II.'
+  from: bullet
+example_models:
+- Kata_2025_ganciclovir_maturation.R
+- Wu_2024_gfr_maturation.R
+notes: 'Ratified by the maintainers 2026-09-11 with the Kata 2025 ganciclovir extraction,
+  formalising the previously-informal usage already shipped in `Wu_2024_gfr_maturation.R`.
+  Distinct from [[cl_t50]]: that half-time belongs to a clearance drifting with time
+  on study or on treatment, whereas `pna50` is anchored to the subject''s postnatal
+  age, which is a property of the subject. A model may legitimately carry both. The
+  `pna` anchor in the name is what keeps this out of the bare-`t50` namespace the
+  `cl_time_` family forbids.'
+gloss: canonical postnatal age at half of a maturation span
+section: Bare structural PK parameters

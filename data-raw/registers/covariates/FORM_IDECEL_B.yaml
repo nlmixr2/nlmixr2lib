@@ -1,0 +1,23 @@
+names:
+- FORM_IDECEL_B
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the infused idecabtagene vicleucel (ide-cel) product was manufactured
+  as Formulation B; 0 = Formulation A. Time-fixed per subject (single infusion).
+reference_category: 0 (Formulation A).
+example_models:
+- Wu_2025_idecabtageneVicleucel_auc.R
+- Wu_2025_idecabtageneVicleucel_pfs.R
+- Wu_2025_idecabtageneVicleucel_orr.R
+- Wu_2025_idecabtageneVicleucel_crs_anti_il6.R
+- Wu_2025_idecabtageneVicleucel_crs_corticosteroid.R
+- Wu_2025_idecabtageneVicleucel_dose_orr.R
+- Wu_2025_idecabtageneVicleucel_dose_pfs.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_anti_il6.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_corticosteroid.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Wu 2025 states
+  only that the two formulations differ in the transduction media; 26% of the KarMMa-3
+  analysis set received Formulation B.
+gloss: canonical for the idecabtagene vicleucel Formulation B product indicator
+section: Formulation / assay / study

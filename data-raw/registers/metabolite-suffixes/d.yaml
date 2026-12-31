@@ -1,0 +1,7 @@
+names:
+- d
+role: D-isomer (dextrorotatory / R-isomer) of a racemic drug, tracked alongside the
+  L-isomer in a stereoselective popPK model.
+example_models: Jansson_2008_eflornithine_rat.R
+gloss: canonical D-enantiomer suffix
+section: Stereoisomer / enantiomer suffixes (Jansson 2008 eflornithine)

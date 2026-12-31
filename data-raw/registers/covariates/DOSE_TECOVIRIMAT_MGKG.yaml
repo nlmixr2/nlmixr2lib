@@ -1,0 +1,44 @@
+names:
+- DOSE_TECOVIRIMAT_MGKG
+type: continuous
+scope: specific
+units: mg/kg
+description: Administered tecovirimat (development code ST-246) dose level, in mg/kg
+  of body weight, carried as a covariate because three parameters of the cynomolgus-monkey
+  population PK model -- the absorption rate constant, the apparent oral clearance
+  and the apparent central volume -- are power functions of the dose LEVEL rather
+  than of the administered amount. Constant within a dosing regimen; a study that
+  escalates the dose between occasions must carry it as a per-record (time-varying)
+  column.
+source_aliases:
+- alias: dose
+  note: '`dose` -- used in `Leeds_2013_tecovirimat_cyno.R`; Leeds 2013 Table 1 footnote
+    a defines the symbol as "Dose, dose level in mg/kg". Also `dose` in `Nguyen_2023_tecovirimat_mpox_cyno.R`
+    (Nguyen 2023 S2 Table footnote, "dose: dose level in mg/kg").'
+  from: bullet
+example_models:
+- Leeds_2013_tecovirimat_cyno.R
+- Nguyen_2023_tecovirimat_mpox_cyno.R
+notes: 'Reference: enters as the power terms `(DOSE_TECOVIRIMAT_MGKG / 10)^theta`
+  with exponents 0.160 on Ka, 0.093 on CL/F and 0.623 on Vc/F in the founding example,
+  so the reference dose level is 10 mg/kg. Follows the `DOSE_<DRUG>_<UNITS>` auto-approve
+  family (siblings: `DOSE_APRAMYCIN_MGKG`, `DOSE_OBILTOXAXIMAB_MGKG`, `DOSE_RTV_MGKG`,
+  `DOSE_RIV_MGKG`, `DOSE_BZN_MGKG`, `DOSE_DNDI6148_MGKG`). Distinct from the rxode2/nlmixr2
+  event column `amt`, which carries the administered amount in mg (= dose level x
+  body weight); both are needed in the founding example, because the amount drives
+  the mass balance while the level drives Ka, CL/F and Vc/F. Structurally the closest
+  sibling is `DOSE_APRAMYCIN_MGKG`, which likewise modulates a preclinical absorption
+  rate constant by a power of the dose level, but note the sign contrast: apramycin
+  absorption *slows* as the dose level rises (exponent -0.160) whereas tecovirimat
+  absorption *speeds up* (exponent +0.160). The dose-level dependency was specific
+  to the monkey in Leeds 2013 -- the companion human model `Leeds_2013_tecovirimat_human.R`
+  retains no dose covariate (Results "Human POP PK model development": "The only differences
+  between the final NHP and human POP PK models were an effect of gender on Vc/F in
+  humans and a modest effect of dose in NHPs"), so a future tecovirimat model in another
+  species may carry this column without using it, in which case it belongs in `covariatesDataExcluded`
+  rather than `covariateData`. The canonical uses the INN `TECOVIRIMAT` rather than
+  the development code `ST246` that the source paper uses throughout; record `ST-246`
+  in `covariateData[[DOSE_TECOVIRIMAT_MGKG]]$source_name` when a source paper writes
+  the code.'
+gloss: canonical for administered tecovirimat dose level in mg/kg
+section: Drug exposure metrics

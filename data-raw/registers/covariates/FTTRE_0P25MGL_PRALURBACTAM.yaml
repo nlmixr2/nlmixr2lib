@@ -1,0 +1,24 @@
+names:
+- FTTRE_0P25MGL_PRALURBACTAM
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the dosing interval during which the free (unbound) pralurbactam
+  (FL058) concentration exceeds the fixed threshold concentration CT = 0.25 mg/L (%fT
+  > 0.25 mg/L), supplied as a static exposure-index covariate to an in vitro PK/PD-index
+  model that has no structural PK component. Member of the `FTTRE_<threshold>MGL_<DRUG>`
+  family (threshold-concentration extension of `FTTRE_<DRUG>`, with decimal points
+  written `P` and the drug spelled out by its full generic INN). Like `FTMIC_<DRUG>`,
+  it is a duration statistic already expressed relative to the threshold and is carried
+  whole on the percent scale (0-100). Units: percent (0-100). Document per-model via
+  `covariateData[[FTTRE_0P25MGL_PRALURBACTAM]]$units`.'
+example_models: Huang_2024_pralurbactam_meropenem_fttre0p25.R
+notes: 'Reference: set to 0 for drug-free growth controls so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to `e0`. Specific scope --
+  pralurbactam-specific and tied to the 0.25 mg/L threshold concentration. Founding
+  member of the threshold-qualified `FTTRE_<threshold>MGL_<DRUG>` family alongside
+  `FTTRE_1MGL_PRALURBACTAM` and `FTTRE_4MGL_PRALURBACTAM` (siblings of `FTTRE_CIPARGAMIN`).
+  Supply in percent (0-100), not as a 0-1 fraction.'
+gloss: canonical for the pralurbactam percentage-of-interval-above-0.25-mg/L PK/PD
+  index
+section: Drug exposure metrics

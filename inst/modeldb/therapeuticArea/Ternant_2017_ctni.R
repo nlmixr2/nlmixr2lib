@@ -70,6 +70,15 @@ Ternant_2017_ctni <- function() {
     )
   )
 
+  paper_specific_parameters <- c(
+    "lbtot",
+    "lktr1",
+    "lktr2",
+    "lntr1",
+    "lntr2",
+    "logitfslow"
+  )
+
   compartmentData <- list(
     central = list(
       analyte = "cardiac troponin I",

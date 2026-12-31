@@ -1,0 +1,383 @@
+---
+title: "Nicardipine cyclodextrin delivery (Shityakov 2013)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nicardipine cyclodextrin delivery (Shityakov 2013)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Shityakov_2013_nicardipine_longrange"))$reference`
+* Article: [ScientificWorldJournal 2013;2013:131358](https://doi.org/10.1155/2013/131358)
+
+Shityakov and Forster (2013) built two linear ordinary-differential-equation
+models to illustrate how complexation with cyclodextrins prolongs the release of
+the calcium-channel blocker nicardipine (NC). Both are deterministic simulation
+models, **not fitted to data**: the rate constants are set by hand from
+half-lives, and the only experimental anchor is the rabbit plasma pharmacokinetics
+of Marques Fernandes et al. (2003, *J Control Release* 88:127-134), from which the
+plasma half-lives and the target peak concentrations are taken.
+
+Three formulations are compared throughout: nicardipine alone (NC), nicardipine
+in hydrophilic hydroxypropyl-beta-cyclodextrin (NC/HPbetaCD), and nicardipine in
+hydrophobic triacetyl-beta-cyclodextrin (NC/TAbetaCD).
+
+The paper contributes two models to the library:
+
+* **`Shityakov_2013_nicardipine_longrange`** -- the "long-range" model
+  (Shityakov 2013 Eqs 1-2, Figures 1-2): a GI compartment that receives repeated
+  dissolution-scaled dosing pulses and transfers first-order into a plasma
+  compartment that eliminates first-order.
+* **`Shityakov_2013_nicardipine_shortrange`** -- the "short-range" metabolism
+  model (Shityakov 2013 Eqs 5-7, Figure 3): a first-order irreversible series
+  GI -> plasma -> metabolite starting from a single unit GI concentration.
+
+Each model file ships the NC parameterisation as its defaults; the two
+cyclodextrin complexes are reproduced by overriding the rate constants (and, for
+the short-range model, the initial GI concentration) at solve time, exactly as
+the paper re-ran the same Maple code with different constants.
+
+# Population
+
+The experimental pharmacokinetic anchors (plasma half-lives, maximum plasma
+concentrations) are from the rabbit bioavailability study of Marques Fernandes et
+al. (2003), in which nicardipine and its two cyclodextrin complexes were given
+orally to `r readModelDb("Shityakov_2013_nicardipine_longrange")()$population$n_subjects`
+rabbits and plasma concentrations measured by HPLC-UV. No individual-level data
+were fitted in Shityakov 2013; the models are deterministic illustrations.
+
+The population metadata is available programmatically via
+`readModelDb("Shityakov_2013_nicardipine_longrange")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `d/dt(depot) = -ka*depot` (long-range GI, x) | n/a | Shityakov 2013 Eq (1) |
+| `d/dt(central) = ka*depot - kel*central` (long-range plasma, y) | n/a | Shityakov 2013 Eq (2) |
+| long-range `ka` (NC) | `2*ln(2)` /h | Results: GI t1/2 = 30 min; Algorithm 1 variable1 |
+| long-range `kel` (NC) | `ln(2)/1.6` /h | Results: plasma t1/2 = 1.6 h (Fernandes 2003); Algorithm 1 variable2 |
+| long-range `ka`,`kel` (HPbetaCD) | `ln(2)/4`, `ln(2)/5.49` /h | Results paragraph 3 (GI 4 h; plasma 5.49 h) |
+| long-range `ka`,`kel` (TAbetaCD) | `ln(2)/2.2`, `ln(2)/7.38` /h | Results paragraph 3 (GI 2.2 h; plasma 7.38 h) |
+| dosing pulse (signum, height 2, width 0.5 h) | Fold 12 / 12 / 32; period 6 / 24 / 24 h | Algorithm 1; Figure 5 Maple code; Results |
+| `d/dt(depot) = -ka*depot` (short-range A) | n/a | Shityakov 2013 Eq (5) |
+| `d/dt(central) = ka*depot - kel*central` (short-range B) | n/a | Shityakov 2013 Eq (6) |
+| `C_C = C_A(0) - C_A - C_B` (metabolite) | n/a | Shityakov 2013 Eq (7) |
+| short-range refined `ka*`,`kel*` (NC) | 3.18, 0.99 /min | Shityakov 2013 Table 2 |
+| short-range refined `ka*`,`kel*` (HPbetaCD) | 0.59, 0.43 /min | Shityakov 2013 Table 2 |
+| short-range refined `ka*`,`kel*` (TAbetaCD) | 1.0, 0.29 /min | Shityakov 2013 Table 2 |
+| short-range `C_A(0)` | 1.0 (NC, HPbetaCD); 1/4.38 (TAbetaCD) | Results (Eq 7 note; TAbetaCD C_A/4.38) |
+
+# Long-range model (Figures 1-2)
+
+```{r longrange-setup}
+mod_lr <- readModelDb("Shityakov_2013_nicardipine_longrange")
+
+# Per-formulation long-range parameters (Shityakov 2013 Results paragraph 3).
+lr_spec <- tibble::tribble(
+  ~formulation,   ~ka,            ~kel,            ~fold, ~period,
+  "NC",           2 * log(2),     log(2) / 1.6,    12,    6,
+  "NC/HPbetaCD",  log(2) / 4,     log(2) / 5.49,   12,    24,
+  "NC/TAbetaCD",  log(2) / 2.2,   log(2) / 7.38,   32,    24
+)
+
+# The dissolution-scaled forcing of Eq (1) is a square pulse of height 2
+# (signum(t - n*period) - signum(t - n*period - 0.5) = 2 on the pulse), width
+# 0.5 h, divided by Fold, repeated every `period` h. Encode each pulse as a
+# 0.5 h zero-order infusion into depot: amt = (2/Fold)*0.5, rate = 2/Fold.
+# The forcing D(t) is stated in ug/mL (Eq 1) but the Results report the peaks in
+# ng/mL; because the model is linear the input magnitude just sets the output
+# magnitude, so the pulse is scaled by 1000 (ug/mL -> ng/mL) to reproduce the
+# reported ng/mL peaks directly.
+UG_TO_NG <- 1000
+make_lr_events <- function(fold, period, tend = 48) {
+  amt <- (2 / fold) * 0.5 * UG_TO_NG
+  rate <- (2 / fold) * UG_TO_NG
+  n_dose <- floor(tend / period)
+  rxode2::et(
+    amt = amt, rate = rate, ii = period, addl = n_dose, cmt = "depot"
+  ) |>
+    rxode2::et(seq(0, tend, by = 0.05))
+}
+```
+
+```{r longrange-solve}
+lr_sim <- lr_spec |>
+  dplyr::rowwise() |>
+  dplyr::group_split() |>
+  lapply(function(r) {
+    ev <- make_lr_events(r$fold, r$period)
+    # Override the (fixed) population parameters lka / lkel on the log scale;
+    # ka / kel are derived inside model() and cannot be set directly.
+    s <- rxode2::rxSolve(
+      mod_lr, params = c(lka = log(r$ka), lkel = log(r$kel)), events = ev,
+      atol = 1e-10, rtol = 1e-8
+    ) |> as.data.frame()
+    s$formulation <- r$formulation
+    s
+  }) |>
+  dplyr::bind_rows()
+```
+
+## Figure 1 -- GI and plasma concentration-time profiles
+
+```{r figure-1}
+# Replicates Figure 1 of Shityakov 2013: long-range GI {x(t)} and plasma {y(t)}
+# profiles for each formulation after oral administration.
+lr_sim |>
+  dplyr::select(time, formulation, GI = depot, Plasma = central) |>
+  tidyr::pivot_longer(c(GI, Plasma), names_to = "compartment", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = compartment)) +
+  geom_line() +
+  facet_wrap(~formulation, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Concentration (nominal, ng/mL)",
+    colour = NULL,
+    title = "Figure 1 -- long-range GI and plasma profiles",
+    caption = "Replicates Figure 1 of Shityakov 2013."
+  )
+```
+
+## Figure 2 -- limit cycle (phase plane)
+
+```{r figure-2}
+# Replicates Figure 2 of Shityakov 2013: the {x(t), y(t)} phase-plane limit
+# cycle for each formulation.
+lr_sim |>
+  ggplot(aes(depot, central, colour = formulation)) +
+  geom_path() +
+  facet_wrap(~formulation, scales = "free") +
+  labs(
+    x = "GI concentration x(t)", y = "Plasma concentration y(t)",
+    colour = NULL,
+    title = "Figure 2 -- {x(t), y(t)} limit cycle",
+    caption = "Replicates Figure 2 of Shityakov 2013."
+  ) +
+  theme(legend.position = "none")
+```
+
+## Long-range peak comparison (known-answer gate)
+
+The paper reports the peak GI and plasma concentrations predicted by its Maple
+code. Because the model here solves the same equations deterministically, the
+peaks should reproduce the reported values closely.
+
+```{r longrange-peaks}
+lr_peaks <- lr_sim |>
+  dplyr::group_by(formulation) |>
+  dplyr::summarise(
+    GI_peak = max(depot),
+    Plasma_peak = max(central),
+    .groups = "drop"
+  )
+
+lr_published <- tibble::tribble(
+  ~formulation,   ~GI_pub, ~Plasma_pub,
+  "NC",           60.1,    54.6,
+  "NC/HPbetaCD",  81.5,    41.5,
+  "NC/TAbetaCD",  28.9,    21.6
+)
+
+lr_cmp <- lr_peaks |>
+  dplyr::left_join(lr_published, by = "formulation") |>
+  dplyr::mutate(
+    GI_pct = 100 * (GI_peak - GI_pub) / GI_pub,
+    Plasma_pct = 100 * (Plasma_peak - Plasma_pub) / Plasma_pub
+  )
+
+lr_cmp |>
+  dplyr::rename(
+    "Formulation" = formulation,
+    "GI peak (model)" = GI_peak, "GI peak (paper)" = GI_pub, "GI % diff" = GI_pct,
+    "Plasma peak (model)" = Plasma_peak, "Plasma peak (paper)" = Plasma_pub,
+    "Plasma % diff" = Plasma_pct
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Long-range peak GI / plasma concentrations: model vs Shityakov 2013 Results."
+  )
+
+# Deterministic solve of the paper's own equations: peaks must land within a few
+# percent of the reported values (differences are the authors reading maxima off
+# a plot vs an exact solve). No RNG is involved, so a tight bound is appropriate.
+stopifnot(
+  all(abs(lr_cmp$GI_pct) < 3),
+  all(abs(lr_cmp$Plasma_pct) < 3)
+)
+```
+
+# Short-range metabolism model (Figure 3)
+
+```{r shortrange-setup}
+mod_sr <- readModelDb("Shityakov_2013_nicardipine_shortrange")
+
+# Per-formulation refined rate constants (Shityakov 2013 Table 2) and the
+# initial GI concentration C_A(0) (Results: 1.0 for NC and HPbetaCD, 1/4.38 for
+# TAbetaCD). Set C_A(0) by a bolus into depot at t = 0.
+sr_spec <- tibble::tribble(
+  ~formulation,   ~ka,   ~kel,  ~ca0,
+  "NC",           3.18,  0.99,  1.0,
+  "NC/HPbetaCD",  0.59,  0.43,  1.0,
+  "NC/TAbetaCD",  1.0,   0.29,  1 / 4.38
+)
+
+make_sr_events <- function(ca0, tend = 40) {
+  rxode2::et(amt = ca0, cmt = "depot", time = 0) |>
+    rxode2::et(seq(0, tend, by = 0.001))
+}
+```
+
+```{r shortrange-solve}
+sr_sim <- sr_spec |>
+  dplyr::rowwise() |>
+  dplyr::group_split() |>
+  lapply(function(r) {
+    ev <- make_sr_events(r$ca0)
+    # Override lka / lkel on the log scale (ka / kel are derived in model()).
+    s <- rxode2::rxSolve(
+      mod_sr, params = c(lka = log(r$ka), lkel = log(r$kel)), events = ev,
+      atol = 1e-12, rtol = 1e-10
+    ) |> as.data.frame()
+    s$formulation <- r$formulation
+    s
+  }) |>
+  dplyr::bind_rows()
+```
+
+## Figure 3 -- GI, plasma, and metabolite profiles
+
+```{r figure-3}
+# Replicates Figure 3 of Shityakov 2013: short-range GI (a), plasma (b), and
+# metabolite (c) concentration levels using the refined rate constants.
+sr_sim |>
+  dplyr::select(time, formulation, GI = depot, Plasma = central, Metabolite = central_metab) |>
+  tidyr::pivot_longer(c(GI, Plasma, Metabolite), names_to = "species", values_to = "conc") |>
+  dplyr::mutate(species = factor(species, levels = c("GI", "Plasma", "Metabolite"))) |>
+  ggplot(aes(time, conc, colour = formulation)) +
+  geom_line() +
+  facet_wrap(~species, scales = "free_y") +
+  coord_cartesian(xlim = c(0, 30)) +
+  labs(
+    x = "Time (min)", y = "Concentration (nominal, ng/mL)",
+    colour = NULL,
+    title = "Figure 3 -- short-range GI, plasma, metabolite",
+    caption = "Replicates Figure 3 of Shityakov 2013."
+  )
+```
+
+## Short-range plasma-peak comparison
+
+```{r shortrange-peaks}
+sr_peaks <- sr_sim |>
+  dplyr::group_by(formulation) |>
+  dplyr::summarise(
+    Plasma_peak = max(central),
+    Tmax = time[which.max(central)],
+    .groups = "drop"
+  )
+
+sr_published <- tibble::tribble(
+  ~formulation,   ~Plasma_pub, ~Tmax_pub,
+  "NC",           0.59,        0.52,
+  "NC/HPbetaCD",  0.43,        1.98,
+  "NC/TAbetaCD",  0.18,        2.34
+)
+
+sr_cmp <- sr_peaks |>
+  dplyr::left_join(sr_published, by = "formulation") |>
+  dplyr::mutate(Plasma_pct = 100 * (Plasma_peak - Plasma_pub) / Plasma_pub)
+
+sr_cmp |>
+  dplyr::rename(
+    "Formulation" = formulation,
+    "Plasma peak (model)" = Plasma_peak, "Tmax min (model)" = Tmax,
+    "Plasma peak (paper)" = Plasma_pub, "Tmax min (paper)" = Tmax_pub,
+    "Plasma % diff" = Plasma_pct
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Short-range plasma peak: model vs Shityakov 2013 Results (refined constants)."
+  )
+
+# NC and HPbetaCD reproduce the reported plasma peak essentially exactly. The
+# TAbetaCD arm is a documented internal inconsistency in the paper (see
+# Assumptions and deviations): its Table 2 refined constants give a peak near
+# 0.14 at ~1.74 min, not the 0.18 at 2.34 min quoted in the text. The gate is
+# therefore applied only to the two reproducible arms.
+sr_gate <- sr_cmp |> dplyr::filter(formulation != "NC/TAbetaCD")
+stopifnot(all(abs(sr_gate$Plasma_pct) < 5))
+```
+
+## Metabolite plateau
+
+The metabolite (species C) rises to its plateau later for the cyclodextrin
+complexes than for nicardipine alone, which the paper interprets as the complexes
+slowing hepatic biotransformation and thereby reducing peak-driven side effects.
+
+```{r metabolite-plateau}
+sr_sim |>
+  dplyr::group_by(formulation) |>
+  dplyr::summarise(
+    ca0 = max(depot),
+    plateau_min = time[which(central_metab >= 0.99 * max(depot))[1]],
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Formulation" = formulation,
+    "C_A(0)" = ca0,
+    "Time to 99% metabolite (min)" = plateau_min
+  ) |>
+  knitr::kable(digits = 2, caption = "Time for the metabolite to reach 99% of its plateau.")
+```
+
+# Assumptions and deviations
+
+- **These are illustrative deterministic models, not fitted to data.** Shityakov
+  2013 sets every rate constant by hand (from half-lives) and solves the ODEs in
+  Maple; there is no estimation, no between-subject variability, and no residual
+  error. The packaged models therefore carry only fixed structural parameters.
+- **Concentrations are nominal.** Equation (1) states the dosage `D(t)` in
+  ug/mL, while the Results report the predicted peaks in ng/mL. The models are
+  unit-agnostic (the states are concentrations and no volume term enters), so the
+  simulation reproduces the reported peak magnitudes directly without a unit
+  conversion. The `units` metadata uses ng/mL to match the reported peaks.
+- **Half-life divisors are entered as rate constants.** Equations (1)-(2) are
+  written with `t1/2` in the denominator, but Algorithm 1 enters `variable1` and
+  `variable2` (e.g. `2*ln(2)`, `ln(2)/1.6`) directly as the first-order rate
+  constants `a` and `b`. The as-run Maple code is first-order with these as rate
+  constants, so that is what the model encodes.
+- **The dissolution-scaled forcing pulse has height 2.** The Figure 5 Maple code
+  builds the dose with `signum(t - n*period) - signum(t - n*period - 0.5)`, which
+  equals 2 (not 1) on the pulse because `signum` ranges over {-1, +1}. The pulse
+  height before dividing by Fold is therefore 2, confirmed by the fact that this
+  reproduces the reported long-range peaks.
+- **Short-range metabolite as an accumulating state.** The paper writes the
+  metabolite as `C_C = C_A(0) - C_A - C_B` (Eq 7, for `C_A(0) = 1`). The model
+  carries it as an accumulating compartment `central_metab` with
+  `d/dt = kel*central`, which equals `C_A(0) - C_A - C_B` exactly by mass balance
+  and generalises Eq (7) to the `C_A(0) = 1/4.38` initial condition used for the
+  TAbetaCD complex.
+- **The TAbetaCD short-range peak is an internal inconsistency in the paper.**
+  With the Table 2 refined constants (`ka* = 1.0`, `kel* = 0.29`) and
+  `C_A(0) = 1/4.38`, the model gives a plasma peak near 0.14 (nominal) at about
+  1.74 min, whereas the text quotes 0.18 at 2.34 min. The quoted Tmax of 2.34 min
+  is not attainable with those rate constants (the two-step maximum is at
+  `ln(ka/kel)/(ka - kel) = 1.74 min` regardless of scaling), so the quoted value
+  appears to be a transcription inconsistency. The `2.5 * C_B` adjustment the
+  text mentions for TAbetaCD does not reconcile it either (it overshoots the
+  0.18 peak). The known-answer gate is therefore applied only to the NC and
+  HPbetaCD arms, which reproduce the reported peaks essentially exactly.
+- **No correction notice.** As of 2026-12-24 EuropePMC records no erratum or
+  correction for this article (PMC3866780).
+```

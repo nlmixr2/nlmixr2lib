@@ -1,0 +1,23 @@
+names:
+- emax_exp_famp
+type: paper-named-param
+role: 'Dimensionless *signed* fractional amplitude of an exponential change in a maximal
+  drug effect with time after the first dose: `emax(t) = emax * (1 + emax_exp_famp
+  * (1 - exp(-emax_exp_kdes * t)))`, so `emax(0) = emax`, `emax(inf) = emax * (1 +
+  emax_exp_famp)`. A negative value is tachyphylaxis; `-1` means the effect is eventually
+  lost entirely. The decay rate is `emax_exp_kdes` (log scale `lemax_exp_kdes`).'
+source_aliases:
+- alias: DELTATCPX
+  note: '`DELTATCPX` -- Wojciechowski 2022 (Br J Clin Pharmacol) Equation 7, `TCPX
+    = DELTATCPX * (1 - exp(-ln2 / kTCPX * t))` with `Emax(t) = Emax * (1 - TCPX)`;
+    printed as a positive extent of diminished response, so `emax_exp_famp = -DELTATCPX`.
+    Estimated at 0.991 and fixed to 1 in the final model (Results 3.2).'
+  from: bullet
+example_models: Wojciechowski_2022_abrocitinib_platelets.R
+notes: The Emax counterpart of [[kel_exp_famp]] and [[cl_exp_famp]]; same sign convention
+  (negative = decline) and linear (never log-transformed) because it is signed. In
+  the founding paper the term is set to 0 for placebo and while drug is withdrawn;
+  the model file applies it on time after the first dose, which only matters while
+  residual drug is present.
+gloss: canonical fractional amplitude of a time-varying maximal drug effect
+section: Paper-named mechanistic parameters

@@ -1,0 +1,14 @@
+names:
+- prob_corneal_grade_le2
+role: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; this
+  entry is documentation, not a gate. Conditional on a corneal dose-modifying adverse
+  event (mostly keratopathy) having occurred, the probability that its CTCAE grade
+  is 2 or lower rather than 3. One minus it is the probability of a grade-3 event,
+  which under the source's dose-modification rules leads to dose delay and reduction
+  (first episode) or discontinuation (second).
+example_models: Cerou_2026_tusamitamab_dmae.R
+notes: 'A per-event grade probability, not a probability of having an event: combine
+  it with the corneal event hazard (`cumhaz_corneal`) to obtain the expected number
+  of grade-3 events. Sibling: `prob_noncorneal_grade_le2`.'
+gloss: probability that a corneal dose-modifying adverse event is grade 2 or lower
+section: Paper-specific PD-endpoint output states

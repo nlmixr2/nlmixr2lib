@@ -1,0 +1,27 @@
+names:
+- DIS_DIAB_TYPE2
+type: binary
+scope: general
+units: (binary)
+description: '1 = patient has type 2 diabetes mellitus, 0 = patient has type 1 diabetes
+  mellitus or no diabetes. Time-fixed at study entry per subject. Always used together
+  with `DIS_DIAB`, which carries diabetes of either type: type 1 = `DIS_DIAB = 1,
+  DIS_DIAB_TYPE2 = 0`; type 2 = `DIS_DIAB = 1, DIS_DIAB_TYPE2 = 1`; no diabetes =
+  `DIS_DIAB = 0, DIS_DIAB_TYPE2 = 0`.'
+reference_category: 0 (type 1 diabetes or no diabetes; read jointly with `DIS_DIAB`).
+source_aliases:
+- alias: DMTYPE
+  note: '`DMTYPE` -- Chun 2025 NONMEM column (Tables S6-S8), a three-level code 0
+    = no diabetes, 1 = type 1, 2 = type 2; derive `DIS_DIAB = as.integer(DMTYPE >
+    0)` and `DIS_DIAB_TYPE2 = as.integer(DMTYPE == 2)`.'
+  from: bullet
+example_models:
+- Chun_2025_tramadol_rr.R
+- Chun_2025_tramadol_ss.R
+notes: Registered under the name the `DIS_DIAB` Notes reserved for a paper that needs
+  a type 2 versus type 1 split. Defined so that the type 2 indicator alone equals
+  1 only for type 2 patients, but models multiply by `DIS_DIAB` so a stray `DIS_DIAB_TYPE2
+  = 1` with `DIS_DIAB = 0` has no effect. A paper that pools the two types keeps using
+  `DIS_DIAB` alone.
+gloss: canonical for type 2 (vs type 1) diabetes-mellitus indicator
+section: Comorbidities

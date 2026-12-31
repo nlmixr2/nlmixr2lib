@@ -1,0 +1,689 @@
+---
+title: "Asthma exacerbation risk and ACQ-5 control on fluticasone, fluticasone/salmeterol and budesonide/formoterol (Singh 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Asthma exacerbation risk and ACQ-5 control on fluticasone, fluticasone/salmeterol and budesonide/formoterol (Singh 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+```{r models}
+tte <- rxode2::rxode(readModelDb("Singh_2023_asthma_exacerbation"))
+acq <- rxode2::rxode(readModelDb("Singh_2023_asthma_acq5"))
+```
+
+* Citation: `r acq$reference`
+* Article: <https://doi.org/10.1007/s12325-023-02590-2>
+
+Singh 2023 uses two models to simulate how patient characteristics and the
+choice of maintenance inhaler affect asthma exacerbations over a year in adults
+with moderate-to-severe asthma. The inhalers are fluticasone propionate (FP)
+monotherapy, fluticasone propionate/salmeterol (FP/SAL) and regular fixed-dose
+budesonide/formoterol (BUD/FOR).
+
+1. **`Singh_2023_asthma_exacerbation`**, a parametric hazard model for the time
+   to the first moderate or severe exacerbation. Singh 2023 Table 1 reprints it,
+   with permission, from Oosterholt et al. 2023 (Br J Clin Pharmacol,
+   doi:10.1111/bcp.15801), which developed it from nine phase III/IV trials
+   (16,282 patients, 1816 first events). Every value in the model file comes
+   from Singh 2023 Table 1 and its footnote equation. The Oosterholt paper was
+   not consulted.
+
+   $$h(t) = \theta_{BASE} \prod_k (1 + \theta_k x_k)\;
+   e^{\theta_{amp}\sin\left(2\pi\,(t_{cal} + \theta_{phase})\right)},\qquad
+   S(t) = e^{-\int_0^t h}$$
+
+   The $x_k$ are former and current smoking, female sex, baseline ACQ-5 - 2,
+   BMI - 27.6, FEV1 percent predicted - 73, and the BUD/FOR and FP/SAL
+   indicators. The reference treatment is FP.
+
+2. **`Singh_2023_asthma_acq5`**, a turnover model for the 5-item Asthma Control
+   Questionnaire (ACQ-5) score, developed in the supplementary Appendix of
+   Singh 2023 from studies SAM40027 and SAM40056 (1825 patients). The supplement
+   also prints the NONMEM control stream and output.
+
+   $$\frac{dACQ5}{dt} = k_{in} - k_{out}\,ACQ5,\qquad ACQ5(0) = ACQ5_{BL}$$
+
+   $k_{in}$ carries fractional effects of age, BMI, smoking and treatment, and
+   $k_{out}$ carries the treatment effects. The reference treatment is FP/SAL.
+   Between-subject variability on $k_{in}$ and $k_{out}$ is correlated and
+   log-normal.
+
+In the paper, the ACQ-5 model decides which patients are non-responders at 3
+months (ACQ-5 >= 0.75 on FP), and those patients switch to FP/SAL or BUD/FOR.
+The exacerbation model then gives their risk. Both models run in years.
+
+# Population
+
+```{r population}
+str(tte$population)
+str(acq$population)
+```
+
+The exacerbation model was fitted to 16,282 adults: 7490 on FP, 8049 on FP/SAL
+and 743 on BUD/FOR, over up to 1 year (Data Source, Table S1). Two thirds were
+women. Baseline ACQ-5 was recorded for only 1825 patients and percent-predicted
+FEV1 for about 6000. The ACQ-5 model was fitted to those 1825 patients
+(Table S13): aged 18-82 years (median 41), BMI median 26.2 kg/m^2, 59.8% women,
+66% never smokers, 25.7% former and 8.3% current smokers. Baseline ACQ-5 had a
+mean of 1.9 and a median of 1.8 (5th-95th percentiles 0.6-3.6).
+
+# Source trace
+
+| Quantity | Model name | Value | Source |
+|---|---|---|---|
+| **Exacerbation model** | | | |
+| Hazard form (product of `1 + theta * x` factors, seasonal sine) | `hazard` | footnote equation | Table 1 footnote |
+| Survival from cumulative hazard | `cumhaz`, `sur` | $S = e^{-H}$ | standard; Fig. 2 '1-year probability' |
+| Base hazard (FP, reference covariates) | `llam_haz` | log(0.188) per year | Table 1 |
+| ACQ-5 effect (centred at 2) | `e_acq5_bl_haz` | 0.207 | Table 1 |
+| Female sex | `e_sexf_haz` | 0.327 | Table 1 |
+| BMI (centred at 27.6) | `e_bmi_haz` | 0.0279 | Table 1 |
+| FEV1 % predicted (centred at 73) | `e_fev1_pctpred_haz` | -0.00834 | Table 1 |
+| Current smoker | `e_smoke_current_haz` | 0.51 | Table 1 |
+| Former smoker | `e_smoke_former_haz` | 0.268 | Table 1 |
+| Seasonal amplitude | `haz_seasonal_amp` | 0.304 | Table 1 |
+| Seasonal phase shift | `haz_seasonal_phase` | 0.27 year | Table 1 |
+| BUD/FOR vs FP | `e_trt_budesonide_formoterol_haz` | 0.321 | Table 1 |
+| FP/SAL vs FP | `e_trt_fluticasone_salmeterol_haz` | -0.308 | Table 1 |
+| Residual | `addSd` | 0.001, fixed placeholder | not from the source |
+| **ACQ-5 model** | | | |
+| Turnover equation and initial condition | `d/dt(asthma_control_questionnaire_5)` | $k_{in} - k_{out} ACQ5$, $ACQ5(0) = ACQ5_{BL}$ | Table S3 Eq. 1-2; control stream `PACQ5` |
+| Covariate model | `kin`, `kout` | products of `1 + theta * x` | Table S3 Eq. 3-4; Appendix Eq. 11-12; control stream |
+| kin (FP/SAL) | `lkin` | log(6.26) per year | Table S3; THETA(1) |
+| kout (FP/SAL) | `lkout` | log(12.4) per year | Table S3; THETA(2) |
+| Age (centred at 41) | `e_age_kin` | 0.00759 | Table S3; THETA(4) |
+| BMI (centred at 26.26) | `e_bmi_kin` | 0.0121 | Table S3; THETA(5) |
+| Former smoker (SMOKN 3) | `e_smoke_former_kin` | 0.271 | Table S3; THETA(6) |
+| Current smoker (SMOKN 2) | `e_smoke_current_kin` | 0.791 | Table S3; THETA(7) |
+| FP vs FP/SAL on kin (TRTNUM 19) | `e_trt_fluticasone_kin` | -0.200 | Table S3 (row label, see below); THETA(8) |
+| BUD/FOR vs FP/SAL on kin (TRTNUM 5) | `e_trt_budesonide_formoterol_kin` | 0.777 | Table S3; THETA(9) |
+| FP vs FP/SAL on kout | `e_trt_fluticasone_kout` | -0.355 | Table S3 (row label, see below); THETA(10) |
+| BUD/FOR vs FP/SAL on kout | `e_trt_budesonide_formoterol_kout` | 0.433 | Table S3; THETA(11) |
+| IIV kin, covariance, IIV kout | `etalkin`, `etalkout` | 2.45, 1.76, 1.68 | NONMEM output OMEGA COV matrix; Table S3 |
+| Additive residual SD | `addSd` | 0.479 | Table S3; THETA(3), `Y = IPRED + THETA(3) * EPS(1)` |
+
+# Exacerbation model
+
+## The solved survival matches the closed form
+
+For fixed covariates the hazard is a constant times the seasonal factor, so
+$H(t) = h_{cov} \int_0^t e^{a \sin(2\pi(T_0 + u + \phi))}\,du$. The check below
+solves twelve patients with different start dates and covariates and compares
+the solution with that integral, using the parameters read from the model
+object. Both sides use the same parameters, so the difference is integration
+error and a tight bound is correct.
+
+```{r tte-closed-form}
+th <- tte$theta
+# Covariate part of the hazard (1/year), built from the model's own parameters.
+h_cov <- function(d) {
+  exp(th[["llam_haz"]]) *
+    (1 + th[["e_smoke_former_haz"]] * d$SMOKE_FORMER) *
+    (1 + th[["e_smoke_current_haz"]] * d$SMOKE_CURRENT) *
+    (1 + th[["e_bmi_haz"]] * (d$BMI - 27.6)) *
+    (1 + th[["e_fev1_pctpred_haz"]] * (d$FEV1_PCTPRED - 73)) *
+    (1 + th[["e_acq5_bl_haz"]] * (d$ACQ5_BL - 2)) *
+    (1 + th[["e_sexf_haz"]] * d$SEXF) *
+    (1 + th[["e_trt_budesonide_formoterol_haz"]] * d$TRT_BUDESONIDE_FORMOTEROL) *
+    (1 + th[["e_trt_fluticasone_salmeterol_haz"]] * d$TRT_FLUTICASONE_SALMETEROL)
+}
+# Integral of the seasonal factor from model time 0 to t for a start TCAL_START.
+season_int <- function(t0, t, amp = th[["haz_seasonal_amp"]]) {
+  mapply(function(a, b) {
+    if (b == 0) return(0)
+    stats::integrate(function(u) exp(amp * sin(2 * pi * (a + u + th[["haz_seasonal_phase"]]))),
+                     0, b, rel.tol = 1e-10)$value
+  }, t0, t)
+}
+
+pts <- tibble::tibble(
+  id = 1:12,
+  TCAL_START = rep(c(0, 0.217, 0.47, 0.723), 3),
+  SMOKE_FORMER = rep(c(0, 1, 0), each = 4),
+  SMOKE_CURRENT = rep(c(0, 0, 1), each = 4),
+  SEXF = rep(c(0, 1), 6),
+  BMI = rep(c(22, 27.6, 34), 4),
+  FEV1_PCTPRED = rep(c(55, 73, 95), each = 4),
+  ACQ5_BL = rep(c(0.5, 2, 3.5, 1), 3),
+  TRT_BUDESONIDE_FORMOTEROL = rep(c(0, 1, 0), 4),
+  TRT_FLUTICASONE_SALMETEROL = rep(c(0, 0, 1), 4)
+)
+ev_cf <- pts |>
+  tidyr::crossing(time = seq(0, 1, by = 1 / 12)) |>
+  mutate(evid = 0, amt = 0, cmt = "cumhaz")
+sim_cf <- rxode2::rxSolve(tte, events = ev_cf, returnType = "data.frame",
+                          atol = 1e-12, rtol = 1e-10)
+cf <- sim_cf |>
+  select(id, time, cumhaz) |>
+  left_join(pts, by = "id") |>
+  mutate(closed = h_cov(pick(everything())) * season_int(TCAL_START, time))
+max_rel_err <- max(abs(cf$cumhaz - cf$closed) / pmax(cf$closed, 1e-12))
+max_rel_err
+stopifnot(max_rel_err < 1e-6)
+```
+
+## Seasonal factor
+
+The printed equation is $e^{\theta_{amp} \sin(\text{calendar time} + \theta_{phase})}$
+with the phase in years. A one-year period needs $2\pi$ inside the sine. With
+calendar time counted in years from 1 January, the hazard then peaks at
+$0.25 - 0.27 = -0.02$ year (about 24 December) and is lowest in late June, the
+winter peak that the Abstract reports. A cosine instead of a sine, or a
+different time origin, would move the peak into the spring. The Figure S2 check
+below confirms this reading against the paper's own numbers.
+
+```{r season-plot}
+season <- tibble::tibble(tcal = seq(0, 1, by = 1 / 365)) |>
+  mutate(factor = exp(th[["haz_seasonal_amp"]] *
+                        sin(2 * pi * (tcal + th[["haz_seasonal_phase"]]))))
+season$tcal[which.max(season$factor)]
+ggplot(season, aes(tcal * 12, factor)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 1, linetype = "dashed") +
+  scale_x_continuous(breaks = 0:12) +
+  labs(x = "Calendar time (months from 1 January)", y = "Seasonal hazard multiplier",
+       title = "Seasonal factor of the exacerbation hazard") +
+  theme_bw()
+```
+
+## Figure 2: probability of an exacerbation within 1 year
+
+Figure 2 (upper panel) is a heat map of the probability of at least one
+exacerbation within the first year on FP, for a BMI of 20 kg/m^2. Each panel is
+one combination of smoking status and sex. The columns are baseline ACQ-5 values
+of 0-6 and the rows are FEV1 values of 100, 80, 60 and 40% of predicted. The
+maintainers read the 168 cell labels off the published figure. Seven were hidden
+behind the dashed outline of the observed covariate range, leaving 161 legible
+cells.
+
+The cells match the model when the seasonal term is left out
+(`haz_seasonal_amp = 0`). Including it raises each 1-year hazard by
+$I_0(0.304) = 1.023$, its average over a full year, and then only 97 of the
+161 cells match. Figure 2 was therefore drawn without the seasonal term. The
+caption says that the full assessment of risk, including season, "requires the
+use of the time-to-event model".
+
+```{r fig2}
+# Rows: FEV1 % predicted 100, 80, 60, 40 (top to bottom); columns ACQ-5 0-6.
+# NA = label hidden behind the dashed outline in the published figure.
+fig2 <- list(
+  never_male = c(0.07, NA, NA, NA, 0.15, 0.17, 0.19,
+                 0.08, 0.10, 0.13, 0.15, 0.18, 0.20, 0.23,
+                 0.09, 0.12, 0.15, 0.18, 0.21, 0.23, 0.26,
+                 0.10, 0.14, 0.17, 0.20, 0.23, 0.26, 0.29),
+  never_female = c(0.09, 0.11, 0.14, 0.17, 0.19, 0.22, 0.24,
+                   0.10, 0.14, 0.17, 0.20, 0.23, 0.26, 0.29,
+                   0.12, 0.16, 0.20, 0.23, 0.27, 0.30, 0.33,
+                   0.14, 0.18, 0.22, 0.26, 0.30, 0.33, 0.37),
+  former_male = c(0.09, 0.11, NA, 0.16, 0.19, 0.21, 0.23,
+                  0.10, 0.13, 0.16, 0.19, 0.22, 0.25, 0.28,
+                  0.11, 0.15, 0.19, 0.22, 0.26, 0.29, 0.32,
+                  0.13, 0.17, 0.21, 0.25, 0.29, 0.32, 0.35),
+  former_female = c(0.11, 0.14, 0.18, 0.21, 0.24, 0.27, 0.30,
+                    0.13, 0.17, 0.21, 0.25, 0.28, 0.32, 0.35,
+                    0.15, 0.20, 0.24, 0.28, 0.32, 0.36, 0.40,
+                    0.17, 0.22, 0.27, 0.32, 0.36, 0.40, 0.44),
+  current_male = c(0.10, 0.13, 0.16, 0.19, 0.22, 0.25, 0.27,
+                   0.12, 0.15, 0.19, 0.22, 0.26, 0.29, 0.32,
+                   0.14, 0.18, 0.22, 0.26, 0.30, 0.33, 0.36,
+                   0.15, 0.20, 0.25, 0.29, 0.33, 0.37, 0.41),
+  current_female = c(0.13, 0.17, 0.21, 0.24, 0.28, 0.31, 0.34,
+                     0.15, 0.20, 0.24, 0.29, 0.33, 0.36, 0.40,
+                     0.18, 0.23, 0.28, 0.33, 0.37, 0.41, 0.45,
+                     0.20, 0.26, 0.32, 0.37, NA, NA, NA)
+)
+panels <- tibble::tribble(
+  ~panel,           ~SMOKE_FORMER, ~SMOKE_CURRENT, ~SEXF,
+  "never_male",     0,             0,              0,
+  "never_female",   0,             0,              1,
+  "former_male",    1,             0,              0,
+  "former_female",  1,             0,              1,
+  "current_male",   0,             1,              0,
+  "current_female", 0,             1,              1
+)
+grid2 <- panels |>
+  tidyr::crossing(FEV1_PCTPRED = c(100, 80, 60, 40), ACQ5_BL = 0:6) |>
+  arrange(match(panel, panels$panel), desc(FEV1_PCTPRED), ACQ5_BL) |>
+  mutate(id = row_number(), BMI = 20, TCAL_START = 0,
+         TRT_BUDESONIDE_FORMOTEROL = 0, TRT_FLUTICASONE_SALMETEROL = 0,
+         published = unlist(fig2[unique(panel)]))
+
+tte_noseason <- tte |> rxode2::ini(haz_seasonal_amp = 0)
+ev2 <- grid2 |>
+  select(-published, -panel) |>
+  tidyr::crossing(time = c(0, 1)) |>
+  mutate(evid = 0, amt = 0, cmt = "cumhaz")
+sim2 <- rxode2::rxSolve(tte_noseason, events = ev2, returnType = "data.frame") |>
+  filter(time == 1) |>
+  select(id, sur)
+cmp2 <- grid2 |>
+  left_join(sim2, by = "id") |>
+  mutate(model = round(1 - sur, 2), diff = model - published)
+
+n_legible <- sum(!is.na(cmp2$published))
+n_exact <- sum(abs(cmp2$diff) < 1e-9, na.rm = TRUE)
+c(legible = n_legible, exact = n_exact, max_abs_diff = max(abs(cmp2$diff), na.rm = TRUE))
+cmp2 |> filter(abs(diff) > 1e-9) |>
+  select(panel, FEV1_PCTPRED, ACQ5_BL, published, model)
+
+# With the seasonal term at its full-year average the agreement collapses.
+n_exact_season <- with(cmp2, sum(abs(round(1 - sur^besselI(th[["haz_seasonal_amp"]], 0), 2) -
+                                   published) < 1e-9, na.rm = TRUE))
+n_exact_season
+stopifnot(
+  n_legible == 161,
+  n_exact >= 155,
+  max(abs(cmp2$diff), na.rm = TRUE) <= 0.0100001,
+  n_exact_season < 120
+)
+```
+
+```{r fig2-plot, fig.height = 5}
+cmp2 |>
+  mutate(panel = factor(panel, levels = panels$panel)) |>
+  ggplot(aes(ACQ5_BL, FEV1_PCTPRED, fill = model)) +
+  geom_tile() +
+  geom_text(aes(label = sprintf("%.2f", model)), size = 2.5) +
+  scale_fill_gradient2(low = "green3", mid = "gold", high = "red3", midpoint = 0.25) +
+  facet_wrap(~panel, nrow = 2) +
+  labs(x = "ACQ-5 at baseline", y = "FEV1 (% predicted)",
+       fill = "P(exacerbation\nwithin 1 year)",
+       title = "Replicates the upper panel of Figure 2 of Singh 2023 (FP, BMI 20)") +
+  theme_bw()
+```
+
+## Figures S1 and S2: smoking, season and treatment
+
+The supplement prints cumulative incidences for two simulated scenarios. In
+Figure S1 the cohort is stratified by smoking status and followed for 1 year
+(cohort in Table S9). In Figure S2 it is stratified by the season of the start
+of treatment and followed for 6 months (cohort in Table S10). Both tables give
+the median (5th-95th percentile) of each covariate. The virtual cohorts below
+match those summaries:
+
+* ACQ-5: normal, mean 2, SD 0.85, truncated to 0-6.
+* BMI: log-normal.
+* FEV1 percent predicted: normal, SD 15.5, truncated to 20-140.
+* Female proportion: 62.7% (S1) and 50% (S2).
+* Smoking (S2 only): 73.1/22.9/4% never/former/current.
+* Season start: spring at the March equinox (`TCAL_START = 0.217`) and autumn
+  at the September equinox (0.723).
+
+The cohort means use the closed form validated above on 20,000 covariate draws
+from base R's generator, which keeps the cohort large without simulating it in
+rxode2. The model has no random effects, so the numbers do not depend on the
+rxode2 build.
+
+```{r figS1-S2}
+set.seed(20230817)
+n_cohort <- 20000
+rtnorm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean, sd)
+  # Out-of-range draws are redrawn, not clamped.
+  while (any(bad <- x < lo | x > hi)) x[bad] <- rnorm(sum(bad), mean, sd)
+  x
+}
+make_cohort <- function(n, bmi_med, bmi_lo, bmi_hi, fev_med, female) {
+  tibble::tibble(
+    ACQ5_BL = rtnorm(n, 2, 0.85, 0, 6),
+    BMI = exp(rnorm(n, log(bmi_med), log(bmi_hi / bmi_lo) / (2 * qnorm(0.95)))),
+    FEV1_PCTPRED = rtnorm(n, fev_med, 15.5, 20, 140),
+    SEXF = rbinom(n, 1, female)
+  )
+}
+arm_cols <- function(d, arm) {
+  mutate(d, TRT_BUDESONIDE_FORMOTEROL = as.numeric(arm == "BUD/FOR"),
+         TRT_FLUTICASONE_SALMETEROL = as.numeric(arm == "FP/SAL"))
+}
+arms <- c("FP", "BUD/FOR", "FP/SAL")
+
+# Figure S1 (Table S9 cohort), 1 year; a full year integrates the seasonal
+# factor over one whole period, so the start date does not matter.
+c1 <- make_cohort(n_cohort, 27.2, 20.2, 39.6, 73.4, 0.627)
+s1 <- tidyr::expand_grid(smoking = c("Current smoker", "Former smoker"), arm = arms) |>
+  rowwise() |>
+  mutate(model = {
+    d <- arm_cols(c1, arm) |>
+      mutate(SMOKE_CURRENT = as.numeric(smoking == "Current smoker"),
+             SMOKE_FORMER = as.numeric(smoking == "Former smoker"))
+    100 * mean(1 - exp(-h_cov(d) * season_int(0, 1)))
+  }) |>
+  ungroup() |>
+  mutate(published = c(29.7, 36.8, 21.7, 25.5, 32.0, 18.6))
+
+# Figure S2 (Table S10 cohort), 6 months from the spring or autumn equinox.
+c2 <- make_cohort(n_cohort, 27.1, 20.3, 39.0, 73.2, 0.5)
+smk <- sample(c("never", "former", "current"), n_cohort, replace = TRUE,
+              prob = c(0.731, 0.229, 0.04))
+c2 <- mutate(c2, SMOKE_FORMER = as.numeric(smk == "former"),
+             SMOKE_CURRENT = as.numeric(smk == "current"))
+s2 <- tidyr::expand_grid(season = c("Autumn", "Spring"), arm = arms) |>
+  rowwise() |>
+  mutate(model = {
+    t0 <- if (season == "Autumn") 0.723 else 0.217
+    100 * mean(1 - exp(-h_cov(arm_cols(c2, arm)) * season_int(t0, 0.5)))
+  }) |>
+  ungroup() |>
+  mutate(published = c(13.5, 17.5, 9.6, 9.4, 12.2, 6.7))
+
+bind_rows(
+  s1 |> rename(stratum = smoking) |> mutate(figure = "S1 (1 year)"),
+  s2 |> rename(stratum = season) |> mutate(figure = "S2 (6 months)")
+) |>
+  mutate(model = round(model, 1), diff = round(model - published, 1)) |>
+  select(Figure = figure, Stratum = stratum, Treatment = arm,
+         "Published (%)" = published, "Model (%)" = model, "Difference" = diff) |>
+  knitr::kable()
+
+stopifnot(
+  all(abs(s1$model - s1$published) < 1),
+  all(abs(s2$model - s2$published) < 1)
+)
+```
+
+All twelve cells agree within 1 percentage point. The autumn-to-spring ratio is
+about 1.43 in every arm, and it fixes the sign, period and phase of the seasonal
+term. Under a cosine the two seasons would be nearly equal, and without the
+$2\pi$ the wave would barely change over 6 months. The FP/SAL and BUD/FOR rows
+check the two treatment factors independently of the cohort, because every arm
+uses the same covariate draws.
+
+# ACQ-5 model
+
+## Covariate coding: the treatment reference is FP/SAL
+
+Table S3 and Table S14 label the first and third treatment rows (-0.200 on
+$k_{in}$, -0.355 on $k_{out}$) "FP/SAL effect relative to FP". The NONMEM
+control file printed in the supplement codes them the other way round:
+
+```
+IF(TRTNUM.EQ.27) KINTRTNUM = 1 ; Most common
+IF(TRTNUM.EQ.19) KINTRTNUM = ( 1 + THETA(8))
+IF(TRTNUM.EQ.5)  KINTRTNUM = ( 1 + THETA(9))
+```
+
+The kout block has the same structure with THETA(10) and THETA(11). The
+"most common" arm (TRTNUM 27) is the reference. Four pieces of evidence identify
+it as FP/SAL and THETA(8)/THETA(10) as the FP effects:
+
+1. Appendix Equations 11-12 write the factors as
+   $(1 + \theta_{BUD/FOR})(1 + \theta_{FP})$.
+2. FP/SAL was given in both modelled studies (SAM40027 and SAM40056), so it is
+   the most common arm.
+3. In the NONMEM R matrix the THETA(8) diagonal (2090) is far larger than the
+   THETA(9) diagonal (79.8). That is what a large FP arm and a small BUD/FOR arm
+   would give.
+4. The simulated responder fraction below matches Figure 1B only under this
+   coding.
+
+The model follows the control stream. Both readings use the same values; only
+the reference arm changes.
+
+## The solved trajectory matches the closed form
+
+The control stream fits the closed-form solution
+$ACQ5(t) = ACQ5_{BL} e^{-k_{out}t} + \frac{k_{in}}{k_{out}}(1 - e^{-k_{out}t})$.
+The check below simulates 200 patients per arm with between-subject variability.
+It compares each patient's ODE state with the closed form evaluated at that
+patient's own $k_{in}$ and $k_{out}$, as returned by the solve, so a tight bound
+is correct.
+
+```{r acq-cohort}
+set.seed(20230817)
+n_arm <- 200
+rgamma_trunc <- function(n, shape, mean, hi) {
+  x <- rgamma(n, shape = shape, scale = mean / shape)
+  while (any(bad <- x > hi)) x[bad] <- rgamma(sum(bad), shape = shape, scale = mean / shape)
+  x
+}
+# Baseline covariates of the ACQ-5 model population (Table S13).
+acq_cohort <- function(n) {
+  smk <- sample(c("never", "former", "current"), n, replace = TRUE,
+                prob = c(0.660, 0.257, 0.083))
+  tibble::tibble(
+    ACQ5_BL = rgamma_trunc(n, shape = 4.36, mean = 1.9, hi = 6),
+    AGE = rtnorm(n, 42.4, 14, 18, 82),
+    BMI = exp(rnorm(n, log(26.2), log(37.5 / 19.9) / (2 * qnorm(0.95)))),
+    SMOKE_FORMER = as.numeric(smk == "former"),
+    SMOKE_CURRENT = as.numeric(smk == "current")
+  )
+}
+acq_arms <- tibble::tribble(
+  ~arm,      ~TRT_FLUTICASONE, ~TRT_BUDESONIDE_FORMOTEROL,
+  "FP",      1,                0,
+  "FP/SAL",  0,                0,
+  "BUD/FOR", 0,                1
+)
+subj <- acq_arms |>
+  slice(rep(1:3, each = n_arm)) |>
+  bind_cols(acq_cohort(3 * n_arm)) |>
+  mutate(id = row_number())
+summary(subj$ACQ5_BL)
+
+ev_acq <- subj |>
+  tidyr::crossing(time = c(seq(0, 0.25, by = 1 / 52), seq(0.3, 1, by = 0.05))) |>
+  mutate(evid = 0, amt = 0, cmt = "asthma_control_questionnaire_5")
+rxode2::rxSetSeed(20230817)
+sim_acq <- rxode2::rxSolve(acq, events = ev_acq, keep = "arm",
+                           returnType = "data.frame", atol = 1e-10, rtol = 1e-10)
+chk_acq <- sim_acq |>
+  select(id, time, kin, kout, asthma_control_questionnaire_5) |>
+  left_join(select(subj, id, ACQ5_BL), by = "id") |>
+  mutate(closed = ACQ5_BL * exp(-kout * time) + kin / kout * (1 - exp(-kout * time)))
+max_abs_err_acq <- max(abs(chk_acq$asthma_control_questionnaire_5 - chk_acq$closed))
+max_abs_err_acq
+stopifnot(max_abs_err_acq < 1e-6)
+```
+
+```{r acq-plot}
+sim_acq |>
+  group_by(arm, time) |>
+  summarise(median = median(asthma_control_questionnaire_5),
+            lo = quantile(asthma_control_questionnaire_5, 0.1),
+            hi = quantile(asthma_control_questionnaire_5, 0.9), .groups = "drop") |>
+  ggplot(aes(time, median, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.75, linetype = "dotted") +
+  labs(x = "Time (years)", y = "ACQ-5 (model state, no residual error)",
+       colour = NULL, fill = NULL,
+       title = "Simulated ACQ-5 trajectories, median and 10th-90th percentiles",
+       subtitle = "Compare the observed trajectories by treatment in Figure S11") +
+  theme_bw()
+```
+
+## Typical steady states
+
+A typical patient (age 41, BMI 26.26 kg/m^2, never smoker) settles at
+$k_{in}/k_{out}$, with a half-time of $\ln 2 / k_{out}$.
+
+```{r acq-steady}
+tha <- acq$theta
+ss <- acq_arms |>
+  mutate(
+    kin = exp(tha[["lkin"]]) * (1 + tha[["e_trt_fluticasone_kin"]] * TRT_FLUTICASONE) *
+      (1 + tha[["e_trt_budesonide_formoterol_kin"]] * TRT_BUDESONIDE_FORMOTEROL),
+    kout = exp(tha[["lkout"]]) * (1 + tha[["e_trt_fluticasone_kout"]] * TRT_FLUTICASONE) *
+      (1 + tha[["e_trt_budesonide_formoterol_kout"]] * TRT_BUDESONIDE_FORMOTEROL),
+    steady_state = kin / kout,
+    half_time_days = log(2) / kout * 365.25
+  )
+ss |> select(arm, kin, kout, steady_state, half_time_days) |>
+  knitr::kable(digits = 3)
+stopifnot(ss$steady_state[ss$arm == "FP/SAL"] < min(ss$steady_state[ss$arm != "FP/SAL"]))
+```
+
+The typical steady state is lowest on FP/SAL (0.505). FP and BUD/FOR reach the
+same level (0.626), but BUD/FOR gets there faster. This is consistent with
+Figure 7, where in each baseline-control stratum the FP non-responders switched
+to FP/SAL end the year with lower median ACQ-5 than those switched to BUD/FOR.
+
+## Figure 1B: responders to FP at 3 months
+
+In the paper's real-world scenario (Figure 1B, Figure 7), 16,000 patients start
+on FP. About 4846 of them (30.3%) reach symptom control (ACQ-5 < 0.75) at 3
+months and stay on FP. The rest switch to FP/SAL or BUD/FOR. The responder
+fraction below uses the closed form on 20,000 draws of the Table S13 cohort, the
+same covariate distributions as above, with between-subject variability drawn
+from the model's own omega matrix. It is computed under both readings of the
+treatment rows.
+
+```{r fig1b}
+set.seed(20230818)
+big <- acq_cohort(20000)
+om <- acq$omega
+eta <- MASS::mvrnorm(nrow(big), mu = c(0, 0), Sigma = om)
+responders <- function(f_kin, f_kout, t = 0.25) {
+  kin <- exp(tha[["lkin"]] + eta[, "etalkin"]) *
+    (1 + tha[["e_age_kin"]] * (big$AGE - 41)) *
+    (1 + tha[["e_bmi_kin"]] * (big$BMI - 26.26)) *
+    (1 + tha[["e_smoke_former_kin"]] * big$SMOKE_FORMER) *
+    (1 + tha[["e_smoke_current_kin"]] * big$SMOKE_CURRENT) * f_kin
+  kout <- exp(tha[["lkout"]] + eta[, "etalkout"]) * f_kout
+  acq_t <- big$ACQ5_BL * exp(-kout * t) + kin / kout * (1 - exp(-kout * t))
+  mean(acq_t < 0.75)
+}
+fr <- c(
+  control_stream = responders(1 + tha[["e_trt_fluticasone_kin"]],
+                              1 + tha[["e_trt_fluticasone_kout"]]),
+  table_label = responders(1, 1),
+  published = 4846 / 16000
+)
+round(100 * fr, 1)
+stopifnot(
+  abs(fr[["control_stream"]] - fr[["published"]]) < 0.05,
+  abs(fr[["table_label"]] - fr[["published"]]) > 0.10
+)
+```
+
+Under the control-stream coding, about 32% of FP patients respond at 3 months,
+against 30.3% in Figure 1B. Under the table-label reading FP would be the
+reference arm, and about 46% would respond. The baseline ACQ-5 distribution is
+reconstructed from summary statistics, so the agreement is approximate, but the
+two readings differ by far more than that uncertainty.
+
+# Combined use: stepping up non-responders
+
+The sketch below shows how the two models combine, for typical patients. A
+woman who has never smoked (age 41, BMI 27.6, FEV1 73%) starts FP on 1 January
+with a baseline ACQ-5 of 2.5. At 3 months she switches to FP/SAL or BUD/FOR, or
+stays on FP. The switch is a time-varying treatment indicator, and the same
+indicator drives both models.
+
+```{r combined, fig.height = 6}
+switch_ev <- function(arm_after) {
+  tibble::tibble(time = seq(0, 1, by = 1 / 52)) |>
+    mutate(
+      id = match(arm_after, c("FP", "FP/SAL", "BUD/FOR")),
+      after = time >= 0.25,
+      TRT_FLUTICASONE = as.numeric(!after | arm_after == "FP"),
+      TRT_FLUTICASONE_SALMETEROL = as.numeric(after & arm_after == "FP/SAL"),
+      TRT_BUDESONIDE_FORMOTEROL = as.numeric(after & arm_after == "BUD/FOR"),
+      arm = arm_after, ACQ5_BL = 2.5, AGE = 41, BMI = 27.6, FEV1_PCTPRED = 73,
+      SEXF = 1, SMOKE_FORMER = 0, SMOKE_CURRENT = 0, TCAL_START = 0,
+      evid = 0, amt = 0
+    ) |>
+    select(-after)
+}
+ev_sw <- bind_rows(lapply(c("FP", "FP/SAL", "BUD/FOR"), switch_ev))
+sw_acq <- rxode2::rxSolve(rxode2::zeroRe(acq),
+                          events = mutate(ev_sw, cmt = "asthma_control_questionnaire_5"),
+                          keep = "arm", returnType = "data.frame")
+sw_tte <- rxode2::rxSolve(tte, events = mutate(ev_sw, cmt = "cumhaz"),
+                          keep = "arm", returnType = "data.frame")
+bind_rows(
+  sw_acq |> transmute(arm, time, value = asthma_control_questionnaire_5, panel = "ACQ-5"),
+  sw_tte |> transmute(arm, time, value = 100 * (1 - sur),
+                      panel = "Cumulative probability of an exacerbation (%)")
+) |>
+  ggplot(aes(time, value, colour = arm)) +
+  geom_line(linewidth = 0.8) +
+  geom_vline(xintercept = 0.25, linetype = "dotted") +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (years)", y = NULL, colour = "From 3 months",
+       title = "Typical patient starting FP, switching at 3 months") +
+  theme_bw()
+```
+
+The exacerbation model uses the arm in force at each time, and its reference arm
+is FP. In the paper's scenario only patients with ACQ-5 >= 0.75 at 3 months
+switch. Figure 7 reports the resulting cumulative incidences by baseline
+control level. Reproducing those needs the pooled patient-level covariates, which
+are not published.
+
+# PKNCA validation
+
+Not applicable. Neither model has drug concentrations or dosing events.
+Treatment enters only as arm indicators, and the outputs are a hazard, a
+survival probability and a questionnaire score. The closed-form checks and the
+Figure 2, S1, S2 and 1B comparisons above replace the NCA comparison.
+
+# Assumptions and deviations
+
+* **Source of the exacerbation model.** Singh 2023 reprints the final model of
+  Oosterholt et al. 2023 (Br J Clin Pharmacol, doi:10.1111/bcp.15801) in its
+  Table 1, which gives estimates, standard errors and bootstrap intervals. All
+  values in `Singh_2023_asthma_exacerbation` come from that table. The primary
+  paper is not open access and was not consulted. It may contain details not
+  reprinted here, such as the handling of missing ACQ-5 and FEV1 values or the
+  exact definition of calendar time.
+* **Seasonal term.** The printed equation reads
+  $e^{\theta_{amp} \sin(\text{calendar time} + \theta_{phase})}$ with the phase
+  in years. The model uses $\sin(2\pi(t_{cal} + \theta_{phase}))$, with
+  $t_{cal}$ = `TCAL_START` + model time, in years from 1 January. This is the
+  only reading that gives a one-year period and the reported winter peak, and
+  it reproduces all six Figure S2 cells within 1 percentage point. The
+  equinoxes used as season starts in that check are an assumption; the paper
+  does not give the dates.
+* **Figure 2 omits the seasonal term.** The published heat map matches the
+  model with the seasonal amplitude set to zero (159 of 161 legible cells
+  exactly, the other two within 0.01), not with the seasonal term averaged over
+  the year. The vignette replicates it that way. The packaged model keeps the
+  seasonal term, as Table 1 specifies.
+* **Time unit.** Both models run in years. The phase shift is printed in years,
+  Figure S15 shows time in years, and the base hazard gives Figure 2's 1-year
+  probabilities on a per-year scale.
+* **ACQ-5 treatment rows.** The model follows the NONMEM control stream: FP/SAL
+  is the reference, and the Table S3 rows labelled "FP/SAL effect relative to
+  FP" are the FP effects relative to FP/SAL. The BUD/FOR rows are relative to
+  FP/SAL too, not to FP as the table says. The evidence is set out above.
+* **ACQ-5 variability.** Table S3 and Table S14 call 1.76 the "correlation"
+  between the kin and kout random effects. The NONMEM output lists it in the
+  OMEGA covariance matrix, with a correlation of 0.868, and the model uses it as
+  the covariance. The variances (2.45 and 1.68) are large. They are the
+  published values.
+* **ACQ-5 residual error.** The Appendix text says an exponential residual error
+  model was used, but the control stream has
+  `Y = IPRED + SQRT(THETA(3)**2) * EPS(1)` with `$SIGMA 1 FIX`, an additive
+  error with SD THETA(3) = 0.479. The model follows the control stream.
+* **ACQ-5 range.** Like the source, the model treats the score as continuous
+  and does not bound it to 0-6. With the published variability a small fraction
+  of simulated patients have a steady state above 6 or residual-error draws
+  below 0.
+* **Smoking references differ from the register's default.** Both models use
+  never smoked as the reference, encoded with `SMOKE_FORMER` and
+  `SMOKE_CURRENT`. The control stream codes SMOKN 1 (never, "most common"),
+  2 (current, THETA(7) = 0.791) and 3 (former, THETA(6) = 0.271). The values
+  match the order of the Table S3 rows.
+* **Placeholder residual on `sur`.** A time-to-event model has no residual
+  error. `addSd = 0.001` on the survival probability lets nlmixr2 accept the
+  model for simulation. It is not from the source.
+* **Virtual cohorts.** The distributional shapes are assumptions. Tables S9,
+  S10 and S13 give only medians and 5th-95th percentiles. Covariates are drawn
+  independently, although Figure S9 shows some correlation between them in the
+  real population.
+* **Figure read-offs.** The maintainers read the Figure 2 cell labels off the
+  published image. Seven labels hidden behind the dashed outline were left out.

@@ -1,0 +1,20 @@
+names:
+- m8
+role: 'Generic M8 metabolite suffix used by parent + metabolite popPK extractions
+  in which the source paper names the metabolite simply "M8". Each model file''s `description`
+  / `reference` text identifies the specific compound; the `m8` suffix is the shared
+  notational token, disambiguated by drug context in the same way as `m1`, `m2`, `m3`
+  and `m4`. Drug contexts registered so far: in `Hirt_2006_nelfinavir.R`, M8 is hydroxy-tert-butylamide,
+  the active metabolite of nelfinavir formed by CYP2C19-mediated hydroxylation and
+  eliminated by CYP3A4, equipotent to the parent against HIV-1 protease; in `Niu_2017_veliparib.R`,
+  M8 is the primary active metabolite of the PARP inhibitor veliparib (ABT-888), formed
+  principally by CYP2D6 and reported to be roughly 5-fold less potent than the parent.'
+example_models:
+- Hirt_2006_nelfinavir.R
+- Niu_2017_veliparib.R
+notes: Generalised from the nelfinavir-specific entry to the drug-context-disambiguated
+  form alongside the Niu 2017 veliparib extraction, following the precedent set by
+  `m3` (bedaquiline / sudapyridine). A nelfinavir `m8` and a veliparib `m8` never
+  co-occur in one model file, so the shared token carries no ambiguity within a model.
+gloss: canonical paper-named M8 metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

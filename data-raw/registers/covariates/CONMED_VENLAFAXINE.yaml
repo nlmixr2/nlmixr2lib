@@ -1,0 +1,19 @@
+names:
+- CONMED_VENLAFAXINE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered venlafaxine (serotonin-norepinephrine reuptake
+  inhibitor, cleared predominantly by CYP2D6 to O-desmethylvenlafaxine with a CYP3A4
+  minor route) at the pharmacokinetic observation, 0 = no concomitant venlafaxine.
+  Time-varying when comedication start / stop events are captured; time-fixed at the
+  analysis baseline in sources that record comedication only as a per-record flag.
+reference_category: 0 (no concomitant venlafaxine).
+example_models: Zhang_2024_sertraline.R
+notes: Named-drug member of the `CONMED_<INN>` family. Relevant to psychotropic popPK
+  models both as a coadministered antidepressant and as a CYP2D6 substrate that can
+  compete with other CYP2D6-cleared comedications. Register sibling named canonicals
+  for other antidepressants screened by name rather than reusing this one; reserve
+  a future class-level `CONMED_ANTIDEPRESSANT` for sources that pool the class.
+gloss: canonical for concomitant venlafaxine coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

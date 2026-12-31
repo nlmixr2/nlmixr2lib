@@ -1,0 +1,27 @@
+names:
+- STUDY_C209
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in TMC207-C209 (NCT00910871; an open-label, single-arm
+  Phase IIb trial of 24-week bedaquiline plus an individualized background regimen
+  in newly diagnosed and treatment-experienced MDR-TB and XDR-TB patients); 0 = subject
+  enrolled in TMC207-C208 (NCT00449644; a randomized, double-blind, placebo-controlled
+  Phase IIb trial of bedaquiline in newly diagnosed MDR-TB patients), or a population
+  outside the two trials. Used in pooled analyses of the two bedaquiline Phase IIb
+  trials that take C208 as the reference.
+reference_category: 0 (TMC207-C208).
+source_aliases:
+- alias: STUDYNM
+  note: derived per subject from the trial identifier (`209` -> 1, `208` -> 0); the
+    Vongjarudech 2025 NONMEM data item is `STUDYNM`.
+  from: header
+example_models: Vongjarudech_2025_bedaquiline_hr.R
+notes: Specific scope, as for `STUDY_C208`. Within pooled C208 + C209 data the two
+  indicators are complements (`STUDY_C209 = 1 - STUDY_C208`); they are kept as separate
+  columns because the two source models take opposite reference trials, and a model
+  whose reference is C208 should not treat every non-C208 subject, including a new
+  population, as C209. Use `STUDY_C208` for a model whose reference is C209 (`Lin_2024_TB_multistate.R`)
+  and this column for one whose reference is C208.
+gloss: canonical for TMC207-C209 bedaquiline trial cohort indicator
+section: Formulation / assay / study

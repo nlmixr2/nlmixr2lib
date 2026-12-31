@@ -1,0 +1,711 @@
+---
+title: "Cholecalciferol (Shadid 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cholecalciferol (Shadid 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Shadid_2025_cholecalciferol"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Description: ", ui$description, "\n", sep = "")
+```
+
+* Article: [Biomed Pharmacother. 2025;183:117859](https://doi.org/10.1016/j.biopha.2025.117859) (open access, PMC11866507, PMID 39874780)
+* Trial registrations: VDAART ([NCT00920631](https://clinicaltrials.gov/study/NCT00920631)) and COPSAC2010 (NCT008566947)
+* Structural backbone: `modellib("Wan_2022_colecalciferol")` ([doi:10.1111/bcp.15064](https://doi.org/10.1111/bcp.15064))
+
+# Population
+
+The population PK model was fitted to pooled maternal serum total
+25-hydroxyvitamin D (`25(OH)D`) data from two randomized controlled trials of
+prenatal oral vitamin D3 (cholecalciferol) supplementation (Shadid 2025,
+Table 1):
+
+* **VDAART (USA, n = 764 included of 806 ITT):** Pregnant women enrolled at
+  10-18 weeks of gestation (mean 14.15, SD 2.72 weeks), enriched for a parental
+  history of asthma, eczema, or allergic rhinitis. Randomized to 4000 IU/day
+  vitamin D3 plus a 400 IU/day prenatal vitamin (total 4400 IU/day, n = 379) or
+  placebo plus the 400 IU/day prenatal vitamin (total 400 IU/day, n = 385).
+  Maternal serum 25(OH)D was measured by DiaSorin Liaison chemiluminescence
+  immunoassay at enrollment (mean 23.01, SD 10.21 ng/mL) and at 32-38 weeks of
+  gestation (mean 33.02, SD 14.64 ng/mL), separated by a mean (SD) of 19.69
+  (2.97) weeks. Mean maternal age was 27.41 (SD 5.50) years, enrollment BMI
+  28.81 (SD 7.53) kg/m^2, and maternal race 43.1% Black/African American,
+  40.7% White, and 16.2% Other.
+* **COPSAC2010 (Denmark, n = 569 included of 581 ITT):** Unselected
+  population-based cohort of pregnant women enrolled at 22-26 weeks of
+  gestation (mean 24.31, SD 0.82 weeks). Randomized to 2400 IU/day vitamin D3
+  plus a 400 IU/day prenatal vitamin (total 2800 IU/day, n = 289) or placebo
+  plus 400 IU/day (total 400 IU/day, n = 280). Maternal serum 25(OH)D was
+  measured by LC-MS/MS at enrollment (mean 30.58, SD 10.16 ng/mL) and 1 week
+  postpartum (mean 36.02, SD 15.03 ng/mL; treated as delivery steady state after
+  a mean 109 days of dosing), separated by a mean (SD) of 15.60 (1.77) weeks.
+  Mean maternal age was 32.27 (SD 4.35) years, enrollment BMI 24.63 (SD 4.49)
+  kg/m^2, and maternal race 95.4% White and 4.6% Other.
+
+Pooled across both trials, 1,333 mothers contributed complete baseline and
+post-intervention 25(OH)D measurements to the popPK model (100% female; 64.1%
+White, 24.7% Black/African American, 11.3% Other; median time-varying
+gestational age 27.64 weeks, median body weight 76.82 kg, median baseline
+25(OH)D 63.4 nmol/L [25.4 ng/mL]). After excluding 14 subjects (1.1%) with
+outlier AUC Z-scores outside [-3, 3], 1,319 mother-child pairs entered the
+downstream epidemiological regressions linking prenatal 25(OH)D AUC Z-scores to
+offspring asthma/recurrent wheeze at ages 3 and 6 years (Table 3) and
+spirometry trajectories at ages 6-8 years (Table 4).
+
+The same information is available programmatically via
+`readModelDb("Shadid_2025_cholecalciferol")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Shadid_2025_cholecalciferol.R`. The table
+below collects every parameter and equation in one place.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (ka) | `fixed(log(0.323))` (1/h) | Table 2 (`ka = 0.323 (fixed)`), adopted from Wan et al. 2022 / Ocampo-Pelland et al. 2016 |
+| `lvc` (Vpop) | `fixed(log(292))` (L) | Table 2 (`Vpop = 292 (fixed)`), adopted from Wan et al. 2022 |
+| `lcl` (CLpop) | `log(0.23)` (L/h) | Table 2 (`CLpop = 0.23 L/h`, RSE 1%) |
+| `lemax` (Emax) | `log(18)` (unitless) | Table 2 (`Emax = 18`, RSE 2%) |
+| `led50` (E50) | `log(75)` (nmol) | Table 2 (`E50 = 75`, RSE 3%; printed `(IU)` in error, verified as nmol via Discussion `Fapp = 15.1, 3.6, 1.9`) |
+| `hill` (n) | `-1.58` (unitless) | Table 2 (`n = -1.58`, RSE 2%) |
+| `e_ega_cl` (theta_GA) | `0.016` (1/week) | Table 2 (`theta_GA = 0.016`, RSE 9%) |
+| `e_wt_cl` (theta_WT) | `0.176` (unitless) | Table 2 (`theta_WT = 0.176`, RSE 9%) |
+| `e_d25oh_bl_cl` (theta_BASE) | `-0.408` (unitless) | Table 2 (`theta_BASE = -0.408`, RSE 2%) |
+| `etalcl` (IIV on CL) | `0.1936` (`0.44^2`) | Table 2 (`IIV on CL (%) = 44`, RSE 2%, shrinkage 1%); Monolix log-scale SD confirmed by Table S4 (`0.41 [-7%]`) |
+| `propSd` | `fixed(0.025)` (fraction) | Methods and Table 2 (`Proportional error (%) = 2.5 (fixed)`) |
+| `Fapp = Emax * Dose^n / (E50^n + Dose^n)` | n/a | Table 2 Hill equation, rewritten as `emax / (1 + (podo(depot) / ed50)^(-hill))` |
+| `CLind = CLpop * exp((GA - 27.64)*theta_GA) * (WT/76.82)^theta_WT * (BASE/63.4)^theta_BASE` | n/a | Table 2 covariate equation and Supplementary Table S3 |
+| `d/dt(depot)`, `d/dt(central)`, `central(0) <- D25OH_BL * vc` | n/a | Results (1-cmt model of Wan et al. 2022) and Discussion (baseline 25(OH)D included in AUC) |
+
+# Verification of apparent bioavailability and closed-form check
+
+Two deterministic checks establish unit consistency and exact numerical
+integration before simulating the trial cohort:
+
+1. **Apparent bioavailability (`Fapp`):** The Discussion states that `Fapp` for
+   the 400, 2800, and 4400 IU/day dosing arms was 15.1, 3.6, and 1.9,
+   respectively. Converting daily oral vitamin D3 doses to nanomoles
+   (`1 IU = 0.025 ug`; cholecalciferol molar mass `384.64 g/mol`, so
+   `1 IU = 0.0650 nmol`) yields 26.00, 181.99, and 285.98 nmol/day, which
+   reproduces all three reported `Fapp` values to one decimal place (`15.16`,
+   `3.56`, and `1.94`).
+2. **Closed-form one-compartment check:** Holding covariates constant at their
+   Table 2 reference values (`EGA = 27.64 weeks`, `WT = 76.82 kg`,
+   `D25OH_BL = 63.4 nmol/L`) makes the typical-value model linear, so the ODE
+   solution must match the analytic superposition of decaying baseline plus
+   daily oral one-compartment doses.
+
+```{r deterministic-checks}
+mod <- readModelDb("Shadid_2025_cholecalciferol")
+mod_typical <- rxode2::zeroRe(mod)
+
+nmol_per_iu <- 0.025 * 1000 / 384.64   # 0.06499584 nmol cholecalciferol / IU
+nmol_per_ngml <- 2.496                 # 25(OH)D3 conversion (Fig. 3 caption)
+
+# 1. Verify Discussion Fapp values (15.1, 3.6, 1.9)
+fapp_tab <- tibble::tibble(
+  dose_iu = c(400, 2800, 4400),
+  dose_nmol = dose_iu * nmol_per_iu,
+  fapp_pub = c(15.1, 3.6, 1.9),
+  fapp_model = 18 / (1 + (dose_nmol / 75)^1.58)
+) |>
+  mutate(pct_diff = 100 * (fapp_model / fapp_pub - 1))
+
+fapp_tab |>
+  dplyr::rename(
+    "Daily dose (IU)" = dose_iu,
+    "Daily dose (nmol)" = dose_nmol,
+    "Published Fapp" = fapp_pub,
+    "Model Fapp" = fapp_model,
+    "% diff" = pct_diff
+  ) |>
+  knitr::kable(digits = 2, caption = "Model apparent bioavailability vs. Discussion values.")
+
+# Exact deterministic check against 1-decimal published values (within 2.5% due to rounding)
+stopifnot(max(abs(fapp_tab$pct_diff)) < 3)
+
+# 2. Closed-form check at reference covariates for 400 IU/day over 140 days
+dose_400 <- 400 * nmol_per_iu
+ev_cf <- bind_rows(
+  tibble(id = 1L, time = seq(0, 139 * 24, by = 24), amt = dose_400, evid = 1L, cmt = "depot"),
+  tibble(id = 1L, time = seq(0, 140 * 24, by = 168), amt = 0, evid = 0L, cmt = "central")
+) |>
+  mutate(EGA = 27.64, WT = 76.82, D25OH_BL = 63.4) |>
+  arrange(id, time, desc(evid))
+
+sim_cf <- rxode2::rxSolve(
+  mod_typical, ev_cf,
+  rtol = 1e-10, atol = 1e-12, maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+ka_ref <- 0.323
+cl_ref <- 0.23
+vc_ref <- 292
+kel_ref <- cl_ref / vc_ref
+fapp_400 <- 18 / (1 + (dose_400 / 75)^1.58)
+dose_times <- ev_cf$time[ev_cf$evid == 1L]
+
+closed_form <- vapply(sim_cf$time, function(t) {
+  td <- t - dose_times[dose_times <= t]
+  63.4 * exp(-kel_ref * t) +
+    sum(fapp_400 * dose_400 * ka_ref / (vc_ref * (ka_ref - kel_ref)) *
+          (exp(-kel_ref * td) - exp(-ka_ref * td)))
+}, numeric(1))
+
+rel_err <- max(abs(sim_cf$Cc / closed_form - 1))
+c(max_rel_err = rel_err, half_life_days = log(2) / kel_ref / 24)
+# Measured ~1e-8 under LSODA at rtol=1e-10; 1e-5 gives 3 orders of headroom.
+stopifnot(rel_err < 1e-5)
+```
+
+# Virtual cohort
+
+Original participant-level data are not publicly available. We construct a
+four-arm virtual cohort matching the VDAART and COPSAC2010 trial designs and
+Table 1 demographics, with 150 pregnant women per arm (600 subjects total;
+within the 200-per-arm cap). Each mother receives daily oral vitamin D3 in
+nanomoles from `t = 0` (enrollment) through her study arm's mean follow-up
+duration (19.69 weeks = 138 days in VDAART; 15.60 weeks = 109 days in
+COPSAC2010), with weekly observation records on `cmt = "central"` and linearly
+interpolated time-varying `EGA` and `WT` (`covsInterpolation = "linear"`).
+
+Because Table 1 reports enrollment BMI rather than study-specific body-weight
+distributions, baseline maternal weight is approximated from enrollment BMI
+assuming an average adult female height of 1.65 m (`WT_0 = BMI * 1.65^2`), with
+a gestational weight gain of 0.40 kg/week from enrollment to follow-up, scaled
+so the pooled mid-study median sits near the Table 2 reference of 76.82 kg.
+
+```{r cohort}
+# set.seed() fixes R's covariate RNG; rxode2 draws IIV on its own per-thread
+# streams, so downstream assertions on cohort summaries use generous bounds
+# verified across multiple solver thread counts.
+set.seed(20250201)
+
+arm_specs <- tibble::tribble(
+  ~study,   ~treatment,        ~dose_group, ~dose_iu, ~base_mean_ng, ~base_sd_ng, ~ga_mean, ~ga_sd, ~weeks_dur, ~bmi_mean, ~bmi_sd, ~n_arm,
+  "VDAART", "VDAART 400 IU",   "400 IU",    400,      23.01,         10.21,       14.15,    2.72,   19.69,      28.81,     7.53,    150L,
+  "VDAART", "VDAART 4400 IU",  "4400 IU",   4400,     23.01,         10.21,       14.15,    2.72,   19.69,      28.81,     7.53,    150L,
+  "COPSAC", "COPSAC 400 IU",   "400 IU",    400,      30.58,         10.16,       24.31,    0.82,   15.60,      24.63,     4.49,    150L,
+  "COPSAC", "COPSAC 2800 IU",  "2800 IU",   2800,     30.58,         10.16,       24.31,    0.82,   15.60,      24.63,     4.49,    150L
+)
+
+make_cohort <- function(spec_row, id_offset = 0L) {
+  n <- spec_row$n_arm
+  ids <- id_offset + seq_len(n)
+  n_days <- as.integer(round(spec_row$weeks_dur * 7))
+  t_end <- n_days * 24
+
+  base_ng <- pmin(pmax(rnorm(n, spec_row$base_mean_ng, spec_row$base_sd_ng), 5), 75)
+  base_nmol <- base_ng * nmol_per_ngml
+  ga0 <- pmin(pmax(rnorm(n, spec_row$ga_mean, spec_row$ga_sd), 9), 27)
+  bmi0 <- pmin(pmax(rnorm(n, spec_row$bmi_mean, spec_row$bmi_sd), 17), 55)
+  wt0 <- bmi0 * (1.65^2)
+
+  subj <- tibble(
+    id = ids,
+    study = spec_row$study,
+    treatment = spec_row$treatment,
+    dose_group = spec_row$dose_group,
+    dose_iu = spec_row$dose_iu,
+    D25OH_BL = base_nmol,
+    base_ng = base_ng,
+    ga0 = ga0,
+    wt0 = wt0,
+    t_end = t_end,
+    baseline_group = cut(
+      base_ng,
+      breaks = c(-Inf, 12, 20, 30, 40, Inf),
+      labels = c("<12", "12-20", "20-30", "30-40", ">=40"),
+      right = FALSE
+    )
+  )
+
+  # Weekly observation grid from t = 0 through exact t_end (on ODE state "central")
+  obs_times <- sort(unique(c(seq(0, t_end, by = 168), t_end)))
+  obs <- tidyr::crossing(subj, time = obs_times) |>
+    mutate(amt = 0, ii = 0, addl = 0L, evid = 0L, cmt = "central")
+
+  # Daily oral vitamin D3 dosing at t = 0 with ii = 24, addl = n_days - 1
+  doses <- subj |>
+    mutate(
+      time = 0,
+      amt = dose_iu * nmol_per_iu,
+      ii = 24,
+      addl = n_days - 1L,
+      evid = 1L,
+      cmt = "depot"
+    )
+
+  bind_rows(doses, obs) |>
+    mutate(
+      EGA = ga0 + time / 168,
+      WT = wt0 + 0.40 * (time / 168)
+    ) |>
+    arrange(id, time, desc(evid))
+}
+
+offsets <- c(0L, cumsum(arm_specs$n_arm)[-nrow(arm_specs)])
+events <- bind_rows(lapply(seq_len(nrow(arm_specs)), function(i) {
+  make_cohort(arm_specs[i, ], id_offset = offsets[i])
+}))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("study", "treatment", "dose_group", "D25OH_BL", "baseline_group", "t_end"),
+  covsInterpolation = "linear",
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc))
+)
+
+# Check sensitivity of continuous time-varying EGA/WT to covsInterpolation
+# ("linear" vs "locf") on a deterministic typical-value subset.
+ev_interp <- events |> filter(id %in% c(1L, 151L, 301L, 451L))
+sim_lin <- rxode2::rxSolve(mod_typical, ev_interp, covsInterpolation = "linear",
+                           maxsteps = 1e6, returnType = "data.frame")
+sim_locf <- rxode2::rxSolve(mod_typical, ev_interp, covsInterpolation = "locf",
+                            maxsteps = 1e6, returnType = "data.frame")
+interp_rel_diff <- max(abs(sim_lin$Cc / sim_locf$Cc - 1))
+c(linear_vs_locf_max_rel_diff = interp_rel_diff)
+stopifnot(interp_rel_diff < 0.02)
+```
+
+# PKNCA validation
+
+PKNCA computes per-subject exposure metrics over each arm's treatment window
+(`0` to `t_end`, matching the partial AUC window of Shadid 2025). The input
+filter keeps all non-missing concentrations (`!is.na(Cc)`), preserving the true
+`time = 0` baseline observation (`Cc(0) = D25OH_BL`). We also compute each
+subject's two-point linear trapezoidal AUC (`(t_end - 0) * (C_0 + C_end) / 2`)
+to replicate the paper's NCA sensitivity analysis (Supplementary Figure S7).
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment, study, dose_group, baseline_group, D25OH_BL, t_end)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "nmol/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "nmol"
+)
+
+# Arm-specific partial AUC intervals matching Table 1 mean follow-up durations
+intervals <- arm_specs |>
+  transmute(
+    treatment = treatment,
+    start = 0,
+    end = as.integer(round(weeks_dur * 7)) * 24,
+    cmax = TRUE,
+    clast.obs = TRUE,
+    auclast = TRUE
+  )
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+
+# Per-subject compartmental AUC (PKNCA auclast over the weekly grid) and 2-point NCA
+subj_meta <- sim_nca |>
+  group_by(id, study, treatment, dose_group, baseline_group, D25OH_BL, t_end) |>
+  summarise(
+    c_start = Cc[which.min(time)],
+    c_end = Cc[which.max(time)],
+    .groups = "drop"
+  ) |>
+  mutate(
+    mean_prenatal_ngml = 0.5 * (c_start + c_end) / nmol_per_ngml,
+    auc_2pt_nca = t_end * 0.5 * (c_start + c_end)
+  )
+
+subj_auc <- nca_df |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, auc_comp = PPORRES) |>
+  inner_join(subj_meta, by = "id") |>
+  mutate(
+    auc_z = as.numeric(scale(auc_comp))
+  )
+
+# Per-arm PKNCA summary table
+arm_summary <- nca_df |>
+  filter(PPTESTCD %in% c("cmax", "clast.obs", "auclast")) |>
+  group_by(treatment, PPTESTCD) |>
+  summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = med)
+
+arm_summary |>
+  select(treatment, cmax, clast.obs, auclast) |>
+  dplyr::rename(
+    "Treatment arm" = treatment,
+    "Median Cmax (nmol/L)" = cmax,
+    "Median post-intervention 25(OH)D (nmol/L)" = clast.obs,
+    "Median AUC0-last (nmol*h/L)" = auclast
+  ) |>
+  knitr::kable(digits = 1, caption = "Simulated PKNCA summary by trial arm.")
+```
+
+## Comparison against published NCA and cohort targets
+
+Shadid 2025 reports the pooled final-model median partial AUC
+(`240,218 nmol*h/L`, Supplementary Table S4) and mean post-intervention serum
+25(OH)D per cohort (`33.02 ng/mL = 82.4 nmol/L` in VDAART and
+`36.02 ng/mL = 89.9 nmol/L` in COPSAC, Table 1). We compare the simulated PKNCA
+metrics against these published targets in a single combined table via
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+# Build cohort-level and pooled PKNCA objects for side-by-side comparison
+sim_cohort_nca <- sim_nca |>
+  mutate(group = study)
+dose_cohort_nca <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, group = study)
+
+intervals_cohort <- tibble::tribble(
+  ~group,   ~start, ~end,
+  "VDAART", 0,      as.integer(round(19.69 * 7)) * 24,
+  "COPSAC", 0,      as.integer(round(15.60 * 7)) * 24
+) |>
+  mutate(clast.obs = TRUE, auclast = TRUE)
+
+nca_cohort <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_cohort_nca, Cc ~ time | group + id, concu = "nmol/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_cohort_nca, amt ~ time | group + id, doseu = "nmol"),
+  intervals = intervals_cohort
+))
+
+# Pooled PKNCA object (all 4 arms combined under group = "Pooled")
+sim_pooled_nca <- sim_nca |> mutate(group = "Pooled")
+dose_pooled_nca <- dose_df |> mutate(group = "Pooled")
+intervals_pooled <- data.frame(
+  group = "Pooled",
+  start = 0,
+  end = Inf,
+  auclast = TRUE
+)
+nca_pooled <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_pooled_nca, Cc ~ time | group + id, concu = "nmol/L", timeu = "h"),
+  PKNCA::PKNCAdose(dose_pooled_nca, amt ~ time | group + id, doseu = "nmol"),
+  intervals = intervals_pooled
+))
+
+ref_cohort <- tibble::tribble(
+  ~group,   ~clast.obs,
+  "VDAART", 33.02 * nmol_per_ngml,
+  "COPSAC", 36.02 * nmol_per_ngml
+)
+ref_pooled <- tibble::tribble(
+  ~group,   ~auclast,
+  "Pooled", 240218
+)
+
+cmp_cohort <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_cohort,
+  reference = ref_cohort,
+  by = "group",
+  units = c(clast.obs = "nmol/L"),
+  tolerance_pct = 20
+)
+cmp_pooled <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_pooled,
+  reference = ref_pooled,
+  by = "group",
+  units = c(auclast = "nmol*h/L"),
+  tolerance_pct = 20
+)
+
+cmp_all <- bind_rows(cmp_cohort, cmp_pooled)
+knitr::kable(
+  cmp_all,
+  caption = "Simulated vs. published post-intervention 25(OH)D (Table 1) and pooled partial AUC (Table S4). * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Check cohort-level post-intervention medians and pooled median AUC against published values.
+# Bounds allow +/- 20% to accommodate Monte-Carlo variability across solver thread counts
+# and the BMI-derived maternal weight approximation.
+vdaart_end_med <- median(subj_auc$c_end[subj_auc$study == "VDAART"]) / nmol_per_ngml
+copsac_end_med <- median(subj_auc$c_end[subj_auc$study == "COPSAC"]) / nmol_per_ngml
+pooled_auc_med <- median(subj_auc$auc_comp)
+stopifnot(
+  abs(vdaart_end_med / 33.02 - 1) < 0.20,
+  abs(copsac_end_med / 36.02 - 1) < 0.20,
+  abs(pooled_auc_med / 240218 - 1) < 0.20
+)
+```
+
+# Replicate published figures
+
+## Figure 3A: AUC Z-scores by vitamin D dose group and baseline 25(OH)D
+
+```{r figure-3a}
+# Replicates Figure 3A of Shadid 2025: boxplots of prenatal 25(OH)D AUC
+# Z-scores per dose group, stratified by maternal baseline 25(OH)D category.
+subj_auc |>
+  mutate(dose_group = factor(dose_group, levels = c("400 IU", "2800 IU", "4400 IU"))) |>
+  ggplot(aes(dose_group, auc_z, fill = baseline_group)) +
+  geom_boxplot(outlier.size = 0.7) +
+  labs(
+    x = "Vitamin D Dose Group (IU/day)",
+    y = "Prenatal 25(OH)D AUC Z-score",
+    fill = "Baseline 25(OH)D\n(ng/mL)",
+    title = "Figure 3A -- Prenatal 25(OH)D AUC Z-scores by dose and baseline",
+    caption = "Replicates Figure 3A of Shadid 2025."
+  )
+```
+
+## Figure 3B: AUC Z-scores versus mean prenatal 25(OH)D
+
+```{r figure-3b}
+# Replicates Figure 3B of Shadid 2025: scatterplot of 25(OH)D AUC Z-scores vs
+# mean prenatal 25(OH)D (ng/mL), with reference line at Z = 0 (~30 ng/mL).
+z0_mean <- coef(lm(mean_prenatal_ngml ~ auc_z, data = subj_auc))[[1]]
+
+ggplot(subj_auc, aes(auc_z, mean_prenatal_ngml)) +
+  geom_point(alpha = 0.45, size = 1.2) +
+  geom_smooth(method = "lm", se = TRUE, colour = "blue") +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "red") +
+  geom_hline(yintercept = z0_mean, linetype = "dashed", colour = "red") +
+  labs(
+    x = "Prenatal 25(OH)D AUC Z-score",
+    y = "Mean prenatal 25(OH)D (ng/mL)",
+    title = "Figure 3B -- AUC Z-score vs. mean prenatal 25(OH)D",
+    caption = paste0(
+      "Replicates Figure 3B of Shadid 2025 (simulated Z = 0 corresponds to ",
+      round(z0_mean, 1), " ng/mL; paper reports ~30 ng/mL)."
+    )
+  )
+
+# Paper reports Z = 0 corresponds to ~30 ng/mL and strong positive correlation
+cor_z_mean <- cor(subj_auc$auc_z, subj_auc$mean_prenatal_ngml)
+c(z0_mean_ngml = z0_mean, pearson_r = cor_z_mean)
+stopifnot(z0_mean > 24, z0_mean < 36, cor_z_mean > 0.7)
+```
+
+## Supplementary Figure S7: Compartmental versus two-point NCA AUC
+
+In Shadid 2025, linear two-point trapezoidal NCA systematically yields lower
+prenatal 25(OH)D AUC than the compartmental model (Supplementary Figure S7),
+because the concave exponential rise from baseline toward steady state lies
+above the straight line connecting enrollment and post-intervention samples.
+
+```{r figure-s7}
+# Replicates Supplementary Figure S7 of Shadid 2025
+auc_long <- subj_auc |>
+  select(id, auc_2pt_nca, auc_comp) |>
+  tidyr::pivot_longer(
+    cols = c(auc_2pt_nca, auc_comp),
+    names_to = "method",
+    values_to = "auc"
+  ) |>
+  mutate(method = ifelse(method == "auc_2pt_nca", "AUC NCA (2-point)", "AUC compartmental"))
+
+ggplot(auc_long, aes(method, auc, fill = method)) +
+  geom_boxplot(show.legend = FALSE, outlier.size = 0.7) +
+  labs(
+    x = "Method",
+    y = "Prenatal 25(OH)D AUC (nmol*h/L)",
+    title = "Supplementary Figure S7 -- Two-point NCA vs. compartmental AUC",
+    caption = "Replicates Supplementary Figure S7 of Shadid 2025."
+  )
+
+# Compartmental median AUC exceeds two-point linear trapezoidal NCA median AUC
+stopifnot(median(subj_auc$auc_comp) > median(subj_auc$auc_2pt_nca))
+```
+
+## Simulated maternal 25(OH)D trajectories by arm (VPC)
+
+```{r figure-vpc}
+# Simulated median and 5th-95th percentile serum 25(OH)D trajectories across
+# gestation for each trial arm (comparable to Supplementary Figure S3).
+sim |>
+  mutate(week = time / 168) |>
+  group_by(treatment, week) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05, na.rm = TRUE),
+    Q50 = quantile(Cc, 0.50, na.rm = TRUE),
+    Q95 = quantile(Cc, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(week, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  facet_wrap(~treatment, scales = "free_x") +
+  labs(
+    x = "Time since enrollment (weeks)",
+    y = "Serum 25(OH)D (nmol/L)",
+    title = "Simulated maternal serum 25(OH)D trajectories (5th-95th percentiles)",
+    caption = "Simulated 5th, 50th, and 95th percentiles by VDAART / COPSAC arm (cf. Supplementary Figure S3)."
+  )
+```
+
+## Sensitivity to fixed volume of distribution (Supplementary Table S4)
+
+Shadid 2025 varied the fixed volume `Vpop = 292 L` by +/- 25% (`365 L` and
+`219 L`) and found that median AUC changed by only `-1.2%` and `+2.0%`. We
+check the corresponding deterministic sensitivity on a typical reference mother
+for each of the four trial arms.
+
+```{r sensitivity-v}
+ev_sens <- arm_specs |>
+  mutate(id = row_number(), n_days = as.integer(round(weeks_dur * 7)), t_end = n_days * 24)
+
+run_sens_v <- function(v_val) {
+  ev_list <- lapply(seq_len(nrow(ev_sens)), function(i) {
+    r <- ev_sens[i, ]
+    obs_t <- sort(unique(c(seq(0, r$t_end, by = 168), r$t_end)))
+    bind_rows(
+      tibble(id = r$id, time = 0, amt = r$dose_iu * nmol_per_iu, ii = 24,
+             addl = r$n_days - 1L, evid = 1L, cmt = "depot"),
+      tibble(id = r$id, time = obs_t, amt = 0, ii = 0, addl = 0L, evid = 0L, cmt = "central")
+    ) |>
+      mutate(
+        treatment = r$treatment,
+        EGA = r$ga_mean + time / 168,
+        WT = 76.82,
+        D25OH_BL = r$base_mean_ng * nmol_per_ngml
+      ) |>
+      arrange(id, time, desc(evid))
+  })
+  ev_all <- bind_rows(ev_list)
+  s <- rxode2::rxSolve(
+    mod_typical, ev_all,
+    params = c(lvc = log(v_val)),
+    keep = "treatment",
+    covsInterpolation = "linear",
+    maxsteps = 1e6,
+    returnType = "data.frame"
+  )
+  # Use PKNCA for the sensitivity AUC comparison
+  conc_s <- PKNCA::PKNCAconc(s |> filter(!is.na(Cc)), Cc ~ time | treatment + id,
+                             concu = "nmol/L", timeu = "h")
+  dose_s <- PKNCA::PKNCAdose(ev_all |> filter(evid == 1L) |> select(id, time, amt, treatment),
+                             amt ~ time | treatment + id, doseu = "nmol")
+  int_s <- ev_sens |> transmute(treatment = treatment, start = 0, end = t_end, auclast = TRUE)
+  res_s <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_s, dose_s, intervals = int_s))
+  median(as.data.frame(res_s$result)$PPORRES)
+}
+
+sens_tab <- tibble::tibble(
+  scenario = c("Base (V = 292 L)", "V +25% (365 L)", "V -25% (219 L)"),
+  v_liters = c(292, 365, 219),
+  auc_med = vapply(c(292, 365, 219), run_sens_v, numeric(1)),
+  pub_pct_shift = c(0.0, -1.2, 2.0)
+) |>
+  mutate(sim_pct_shift = 100 * (auc_med / auc_med[1] - 1))
+
+sens_tab |>
+  dplyr::rename(
+    "Scenario" = scenario,
+    "V (L)" = v_liters,
+    "Typical median AUC (nmol*h/L)" = auc_med,
+    "Simulated shift (%)" = sim_pct_shift,
+    "Table S4 refit shift (%)" = pub_pct_shift
+  ) |>
+  knitr::kable(digits = 2, caption = "Sensitivity of partial AUC to +/- 25% change in V (cf. Supplementary Table S4).")
+
+# Holding other parameters fixed, +/- 25% in V shifts typical AUC in the same direction
+# as Table S4 (lower at V = 365 L, higher at V = 219 L) by only a few percent.
+stopifnot(
+  sens_tab$sim_pct_shift[2] < 0,
+  sens_tab$sim_pct_shift[3] > 0,
+  max(abs(sens_tab$sim_pct_shift)) < 6
+)
+```
+
+# Assumptions and deviations
+
+- **Table 2 unit typo on `E50`:** Table 2 prints `E50 (IU) = 75 (3)`, which
+  does not match the Discussion's stated apparent bioavailabilities (`Fapp =
+  15.1, 3.6, 1.9` for 400, 2800, and 4400 IU/day) and would produce
+  physiologically impossible concentrations if doses were entered in IU.
+  Converting vitamin D3 doses to nanomoles (`1 IU = 0.025 ug = 0.0650 nmol`,
+  giving 26.0, 182.0, and 286.0 nmol/day) with `E50 = 75 nmol` reproduces all
+  three reported `Fapp` values (`15.16, 3.56, 1.94`) and yields serum 25(OH)D
+  concentrations (nmol/L) and partial AUCs (nmol*h/L) directly consistent with
+  Table 1, Figure 2, and Supplementary Table S4. The packaged model therefore
+  uses `dosing = "nmol"` and `led50 <- log(75)` in nmol.
+- **Table 2 MathML subscript typo:** The clearance equation in Table 2 prints
+  `theta_EASE` on `(BASE / 63.4)`; the parameter row immediately below and the
+  Table 2 footnote correctly identify it as `theta_BASE = -0.408`.
+- **Monolix IIV scale:** Table 2 prints `IIV on CL (%) = 44 (2) [1]`. In
+  Supplementary Table S4, the `V = -25%` column prints raw `0.41 [-7%]`
+  alongside `44` and `48 [9.1%]`, confirming that 0.44 is Monolix's log-scale
+  standard deviation (`omega_CL`) reported as a percentage rather than an exact
+  log-normal `%CV`. The packaged model encodes the corresponding variance
+  `etalcl ~ 0.1936` (`0.44^2`).
+- **Initial condition and endogenous vitamin D:** Following the Wan et al.
+  (2022) one-compartment structure (`modellib("Wan_2022_colecalciferol")`), the
+  central compartment is initialised at `central(0) <- D25OH_BL * vc` with no
+  separate endogenous synthesis term. Non-supplement vitamin D inputs (sunlight
+  and diet) are absorbed into the dose-dependent apparent bioavailability
+  `Fapp > 1`. Note that because `n = -1.58 < -1`, the product `Fapp * Dose`
+  peaks around 2800 IU/day and is slightly lower at 4400 IU/day; this reflects
+  the empirical fit to VDAART (4400 IU only) and COPSAC (2800 IU only) and
+  should not be extrapolated far beyond the studied dose range.
+- **Algebraic rewrite of the Hill denominator:** With negative Hill exponent
+  `hill = -1.58`, writing `Dose^hill / (ed50^hill + Dose^hill)` evaluates to
+  `Inf / Inf = NaN` if `podo(depot)` is zero. Rewriting it as the algebraically
+  identical `emax / (1 + (podo(depot) / ed50)^(-hill))` and guarding with
+  `if (podo(depot) > 0)` ensures finite evaluation at all pre-dose and dosing
+  records.
+- **Covariate interpolation:** Time-varying `EGA` and `WT` are interpolated
+  linearly (`covsInterpolation = "linear"`) across weekly grid points, matching
+  the Methods description of linear interpolation for time-varying weight; a
+  sensitivity check against `covsInterpolation = "locf"` agrees within 2%.
+- **Virtual cohort maternal weight:** Table 1 tabulates enrollment BMI rather
+  than maternal body weight by study, while Table 2 gives the pooled median
+  weight of 76.82 kg. The virtual cohort approximates enrollment weight from
+  BMI assuming 1.65 m height plus 0.40 kg/week gestational weight gain.
+- **Downstream clinical outcome regressions:** The paper's adjusted logistic
+  regressions for offspring asthma/wheeze (Table 3) and linear mixed-effects
+  models for childhood spirometry (Table 4) use standardized cohort AUC
+  Z-scores adjusted for 12+ sociodemographic covariates whose full regression
+  coefficients (intercepts and adjustment slopes) are not published; only the
+  prenatal vitamin D popPK model is packaged here.
+- **Covariates screened but not retained:** Maternal age (`AGE`) and maternal
+  race (`RACE_BLACK`, `RACE_OTHER`) were screened in COSSAC (Supplementary
+  Table S3) and excluded from the final model; they are documented in
+  `covariatesDataExcluded`.
+- **Errata:** No correction notices are attached to the PMC JATS XML record
+  (PMC11866507, accessed December 2026); an online publisher errata search was
+  not available in the offline build environment.

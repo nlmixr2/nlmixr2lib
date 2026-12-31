@@ -711,7 +711,7 @@ vp_params <- data.frame(
   lkg1          = log(runif_fold(n_vp, 1500, 10)),
   lalpha_kill   = log(runif_fold(n_vp, 0.02, 10)),
   ltau_mm       = log(stats::runif(n_vp, 24, 30)),
-  ln_kill       = log(stats::runif(n_vp, 0.5, 1.5)),
+  lhill_kill       = log(stats::runif(n_vp, 0.5, 1.5)),
   ## Five sampled baseline states, Supplementary Table 2, drawn LOG-uniformly
   ## over the published ranges (see Assumptions and deviations).
   lsbcma0_central = runif_log(n_vp, 185, 153520),

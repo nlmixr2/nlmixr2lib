@@ -85,11 +85,11 @@ are from Zou 2022 Table 2 "Estimate" column.
 | `lq` (Q/F)                                  | log(12.4) -> 12.4 L/h          | Table 2, %RSE 34.2                                       |
 | `lvp` (Vp/F)                                | log(1470) -> 1470 L            | Table 2, %RSE 26.7                                       |
 | `lkenz` (kENZ)                              | log(0.00304) -> 0.00304 1/h    | Table 2, %RSE 6.56; log(2)/kENZ ~ 228 h CYP3A4 half-life |
-| `ls` (S)                                    | log(0.0111) -> 0.0111 1/(ng/mL)| Table 2, %RSE 18.1                                       |
+| `lslope_enzyme_induction` (S)                                    | log(0.0111) -> 0.0111 1/(ng/mL)| Table 2, %RSE 18.1                                       |
 | `lcl_ast5902` (Clm/(F*Fm))                  | log(119) -> 119 L/h            | Table 2, %RSE 3.56                                       |
 | `lvc_ast5902` (Vcm/(F*Fm))                  | log(291) -> 291 L              | Table 2, %RSE 9.27                                       |
-| `lk67`                                      | log(0.952) -> 0.952 1/h        | Table 2, %RSE 17.5                                       |
-| `lk76`                                      | log(0.0542) -> 0.0542 1/h      | Table 2, %RSE 9.20                                       |
+| `lk12_ast5902`                                      | log(0.952) -> 0.952 1/h        | Table 2, %RSE 17.5                                       |
+| `lk21_ast5902`                                      | log(0.0542) -> 0.0542 1/h      | Table 2, %RSE 9.20                                       |
 | `e_alp_cl_base`                             | fixed(-0.505)                  | Table 2 theta_CLbase/F,ALP; equation below Table 2       |
 | `e_alp_cl_ast5902`                          | fixed(-0.278)                  | Table 2 theta_CLm/(F*Fm),ALP; equation below Table 2     |
 | `e_wt_cl_ast5902`                           | fixed(0.622)                   | Table 2 theta_CLm/(F*Fm),body weight; equation below Table 2 |

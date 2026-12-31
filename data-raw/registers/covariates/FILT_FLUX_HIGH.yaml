@@ -1,0 +1,21 @@
+names:
+- FILT_FLUX_HIGH
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the in-use dialyser / haemofilter membrane is a
+  HIGH-FLUX membrane -- large pore size, high water permeability, and substantially
+  better clearance of middle molecules. 1 = high-flux membrane; 0 = low-flux membrane
+  or membrane type not recorded. The high-permeability partner of `FILT_FLUX_LOW`;
+  see that entry for the full rationale.
+reference_category: 0 (low-flux membrane or not recorded).
+example_models: Xu_2017_daptomycin.R
+notes: 'This factor is load-bearing when reproducing a source''s published exposures:
+  in Xu 2017 the whole CVVHDF cohort carried a high-flux membrane, so the exposures
+  printed in that paper''s Table 3 are generated at `0.528 x 1.36 = 0.72 L/h` and
+  cannot be recovered from the bare CVVHDF clearance estimate alone. Note also that
+  the high- and low-flux multipliers are NOT symmetric about 1 in the founding source
+  (1.36 vs 0.96): the reference is the unrecorded-membrane stratum, not the low-flux
+  stratum, so the pair does not partition a two-level covariate.'
+gloss: canonical for high-flux dialyser-membrane indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

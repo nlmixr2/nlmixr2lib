@@ -1,0 +1,17 @@
+kind: pattern
+pattern:
+- <organ>_vas_gen<n>
+- <organ>_ec_gen<n>
+role: Vascular pool (`_vas_gen<n>`) and endothelial-cell bound pool (`_ec_gen<n>`)
+  of generation `n` of an organ's vascular tree. Generation 1 receives the organ's
+  inflow, each generation flows into the next, and the last generation drains to the
+  organ's outflow; the bound pool of each generation exchanges only with the vascular
+  pool of the same generation and with the organ tissue pool (`<organ>`).
+example_models: Glass_2022_icam1Nanoparticle_branched_mouse.R
+notes: Validated by `vascularGenerationRegex` rather than by an enumerated list, since
+  the tree depth is a per-model choice. Number generations from the organ's inflow.
+  Use this family only when the index is a branching generation; serial compartments
+  with distinct anatomical roles get role-based names, and a method-of-lines discretisation
+  of one tissue uses `<tissue>_slab<n>`.
+gloss: canonical vessel-branching generation pools
+section: Vessel-branching generations

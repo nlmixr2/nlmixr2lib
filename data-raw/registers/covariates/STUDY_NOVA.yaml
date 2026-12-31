@@ -1,0 +1,30 @@
+names:
+- STUDY_NOVA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from NOVA (NCT01847274), the phase 3 randomised maintenance
+  trial of niraparib in platinum-sensitive recurrent ovarian cancer; 0 = record from
+  one of the other five studies pooled into the same analysis. Per-record (study-fixed)
+  binary indicator, one of the five non-reference members of the six-study niraparib
+  pool.
+reference_category: 0 with `STUDY_QUADRA`, `STUDY_PRIMA`, `STUDY_TABLET` and `STUDY_HEPATIC`
+  also 0, which selects PN001 (NCT00749502), the phase 1 dose-escalation study and
+  the reference stratum of the set.
+source_aliases:
+- alias: study
+  note: '`study` -- Gaffney 2026 Table 1 trial identifier; Table 3 labels the residual-error
+    rows "Res variability CV PN001 / NOVA / QUADRA / PRIMA / TABLET / HEPATIC".'
+  from: bullet
+example_models: Gaffney_2026_niraparib.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` canonical family, named
+  for the published trial rather than a phase number because all six niraparib studies
+  are individually named and two of them share a phase. The between-study difference
+  is confined to residual error (assay and sampling-design differences: NOVA and the
+  other phase 2/3 studies are sparsely sampled, whereas TABLET and HEPATIC used intensive
+  serial sampling), not to any structural or covariate parameter -- the same role
+  `STUDY_ODYSSEY` plays in `Chandasana_2024b_dolutegravir.R`. Subject-level (time-fixed);
+  set once from the trial identifier on each subject record. Exactly one of the five
+  indicators is 1 per record, or all five are 0 for a PN001 record.'
+gloss: canonical for the NOVA niraparib trial cohort indicator
+section: Formulation / assay / study

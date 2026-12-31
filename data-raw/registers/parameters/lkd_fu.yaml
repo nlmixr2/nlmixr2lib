@@ -1,0 +1,26 @@
+names:
+- lkd_fu
+- kd_fu
+type: paper-named-param
+role: 'Equilibrium dissociation constant expressed per unit **total** rather than
+  free plasma concentration, i.e. `Kd / fu_plasma`, for a receptor-occupancy model
+  driven by the free fraction: `RO = 100 * C * fu / (Kd + C * fu) = 100 * C / (kd_fu
+  + C)`. Units are those of the total plasma concentration and the `label` must state
+  them. Use this name when a source reports such an occupancy relationship but its
+  free-fraction and dissociation-constant terms are **not separately identifiable**
+  -- only their ratio is -- so that the name itself records why `kd` and `fu` were
+  not stored separately.'
+source_aliases:
+- alias: Kb
+  note: '`Kb`, `fu_plasma` -- used in `SchaedeliStark_2024_balovaptan.R` (Methods,
+    p. 230); that paper prints the occupancy equation but reports neither constant
+    anywhere.'
+  from: bullet
+example_models: SchaedeliStark_2024_balovaptan.R
+notes: A suffixed member of the `kd` family, following the same `<stem>_<suffix>`
+  pattern as `lkd_direct` / `lkd_delay`; here the `_fu` suffix marks the normalisation
+  rather than a driver. Prefer plain `kd` whenever the source reports the dissociation
+  constant and the free fraction separately, and store `fu` in its own right; reach
+  for `kd_fu` only when the ratio is all the source identifies.
+gloss: canonical dissociation constant per unit total plasma concentration
+section: Nested (multi-level) random effects

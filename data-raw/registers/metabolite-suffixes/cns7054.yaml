@@ -1,0 +1,35 @@
+names:
+- cns7054
+role: CNS 7054, the pharmacologically inactive carboxylic-acid metabolite of remimazolam
+  formed by carboxylesterase-1 (CES-1) hydrolysis of the parent's methyl-propanoate
+  ester. It is the sole quantified metabolite of remimazolam, is cleared predominantly
+  renally (70-90% of its elimination), and clears roughly 19-fold more slowly than
+  the parent, so it accumulates well above parent concentrations during infusion.
+  Drives `central_cns7054` / `peripheral1_cns7054`, the `lcl_cns7054` / `lvc_cns7054`
+  / `lq_cns7054` / `lvp_cns7054` parameters, and the `propSd_cns7054` / `addSd_cns7054`
+  residuals; parent-side parameters keep the canonical unsuffixed names.
+source_aliases:
+- alias: CNS7054
+  note: '`CNS7054` and `CNS 7054` (both spellings appear in the source papers); control
+    streams and assays also use the bare compound code `CNS7054`.'
+  from: header
+- alias: CNS7054
+  note: '`CNS7054` and `CNS 7054` (both spellings appear in the source papers); control
+    streams and assays also use the bare compound code `CNS7054`.'
+  from: header
+example_models:
+- Chen_2024_remimazolam.R
+- Eleveld_2025_remimazolam.R
+- Eleveld_2025_remimazolam_moaas.R
+- Eleveld_2025_remimazolam_bis.R
+- Eleveld_2025_remimazolam_ecmo_icu.R
+notes: Chen 2024 states no stoichiometric conversion factor for the parent-to-metabolite
+  transfer, so the amount transfer is 1:1 on a mass basis and the fitted CNS 7054
+  volumes and clearance are apparent values in remimazolam-mass equivalents. Eleveld
+  2025 likewise assumes 100% molar conversion. The suffix starts with letters but
+  contains digits; the convention check matches on `endsWith(name, "_<metab>")`, so
+  the mixed alphanumeric form is fine. The parent (439 g/mol) and metabolite (425.1
+  g/mol) molecular weights differ by only 3.2 percent, which is within the reported
+  RSEs of the metabolite disposition parameters (3-5 percent).
+gloss: canonical CNS 7054 remimazolam metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

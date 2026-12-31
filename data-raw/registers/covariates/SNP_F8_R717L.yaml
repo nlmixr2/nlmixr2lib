@@ -1,0 +1,23 @@
+names:
+- SNP_F8_R717L
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that the patient's *F8* (factor VIII gene) variant is
+  the missense variant p.Arg717Leu (HGVS numbering, which counts the 19-residue signal
+  peptide; legacy mature-protein numbering R698L). 1 = this variant; 0 = any other
+  or unknown *F8* variant. *F8* is X-linked, so in a male cohort the indicator is
+  hemizygous carriage. Time-fixed per subject (germline genotype).
+reference_category: '0 (any other or unknown *F8* variant: the ''reference population''
+  of Cloesmeijer 2026, a statistical construct rather than wild-type FVIII).'
+source_aliases:
+- alias: Arg717Leu
+  note: '`Arg717Leu` -- Cloesmeijer 2026 (Table 3, Supplementary Table S1; Arg717Leu).
+    Same orientation as the canonical, no value transformation.'
+  from: bullet
+example_models: Cloesmeijer_2026_desmopressin.R
+notes: Member of the protein-change sub-shape of the `SNP_<GENE>_` family (no rsID
+  published). Distinct from p.Arg717Trp at the same position, which stayed in the
+  reference population. Only 3 carriers; the source calls the estimate preliminary.
+gloss: canonical for F8 p.Arg717Leu missense-variant indicator
+section: Pharmacogenomic SNPs

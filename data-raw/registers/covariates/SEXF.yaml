@@ -1,0 +1,48 @@
+names:
+- SEXF
+type: binary
+scope: general
+units: (binary)
+description: Biological sex indicator, 1 = female, 0 = male.
+reference_category: 0 (male).
+source_aliases:
+- alias: SEXM
+  note: '`SEXM` (values inverted: `SEXF = 1 - SEXM`; effect coefficient sign and reference
+    category both invert) -- used in `CarlssonPetri_2021_liraglutide.R`.'
+  from: bullet
+- alias: SEX
+  note: '`SEX` with `"M"`/`"F"` strings -- derive `SEXF = as.integer(SEX == "F")`.'
+  from: bullet
+- alias: SEX
+  note: '`SEX` with `1`=male / `2`=female numeric coding -- derive `SEXF = as.integer(SEX
+    == 2)`. Used in `Netterberg_2017_docetaxel.R` and `NA_NA_miridesap.R` (DDMODEL00000262
+    source bundle; Sahota 2015 NONMEM convention).'
+  from: bullet
+- alias: FEM
+  note: '`FEM` (1 = female, 0 = male; same orientation as canonical, no transformation)
+    -- used in `Guiastrennec_2016_gastric_emptying.R`.'
+  from: bullet
+- alias: gender
+  note: '`gender` with `0`=female / `1`=male numeric coding -- a male indicator under
+    a sex-neutral column name, so `SEXF = 1 - gender`. Used in `vanHest_2005_mycophenolic_acid.R`
+    (van Hest 2005 equation 4: "in females gender = 0 and in males gender = 1"). Read
+    the source''s own definition of the column, never the column name: the Maizaud
+    2025 `mrgsolve` re-implementation of that same model names its column `Gender`
+    and codes it the other way round (0 = male, 1 = female), which inverts the effect.'
+  from: bullet
+example_models:
+- Zhu_2017_lebrikizumab.R
+- CarlssonPetri_2021_liraglutide.R
+- Bajaj_2017_nivolumab.R
+- Fau_2020_isatuximab.R
+- Netterberg_2017_docetaxel.R
+- NA_NA_miridesap.R
+- Xu_2020_daratumumab.R
+- Guiastrennec_2016_gastric_emptying.R
+- Wada_2023_sparsentan.R
+- Wang_2019_oral1cmt_covariate.R
+- vanHest_2005_mycophenolic_acid.R
+notes: When translating a model that used `SEXM`, document the sign/reference-category
+  inversion in the model's `covariateData` notes.
+gloss: canonical for sex
+section: Demographics

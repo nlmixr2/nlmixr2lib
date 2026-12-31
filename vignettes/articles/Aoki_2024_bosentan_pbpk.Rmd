@@ -85,7 +85,7 @@ for review. "s004.r" is Supporting Information file `PSP4-13-54-s004.r`;
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| `lcl_met` | 9.23 L/h | Table S2, `CL_met`, proposed-method column |
+| `lclint_hepatic_metabolic` | 9.23 L/h | Table S2, `CL_met`, proposed-method column |
 | `lkd` | 0.0108 umol/L | Table S2, `Kd` |
 | `lkm` | 0.665 umol/L | Table S2, `Km_uptake` |
 | `lps_dif` | 3.5 L/h | Table S2, `PSdif_inf` |
@@ -95,9 +95,9 @@ for review. "s004.r" is Supporting Information file `PSP4-13-54-s004.r`;
 | `lkoff` | 0.404 1/h | Table S2, `k_off` |
 | `lcl_renal` | 0.144 L/h (fixed) | s004.r `model_text` parameter block, `CLr` |
 | `lq_liver`, `lq_muscle`, `lq_skin`, `lq_adipose` | 96.9, 50.1, 20.1, 17.4 L/h (fixed) | s004.r parameter block, `Qh`, `Qm`, `Qs`, `Qa` |
-| `lv_liver`, `lv_liver_ex` | 1.36, 0.521 L (fixed) | s004.r parameter block, `Vh`, `Vhe` |
+| `lv_liver`, `lv_liver_extracellular` | 1.36, 0.521 L (fixed) | s004.r parameter block, `Vh`, `Vhe` |
 | `lv_muscle`, `lv_skin`, `lv_adipose` | 33.4, 8.69, 11.1 L (fixed) | s004.r parameter block, `Vm`, `Vs`, `Va` |
-| `lk_muscle`, `lk_skin`, `lk_adipose` | 0.119, 0.483, 0.121 (fixed) | s004.r parameter block, `Kpm`, `Kps`, `Kpa` |
+| `lkp_muscle`, `lkp_skin`, `lkp_adipose` | 0.119, 0.483, 0.121 (fixed) | s004.r parameter block, `Kpm`, `Kps`, `Kpa` |
 | `fu_b`, `fu_liver` | 0.033, 0.0696 (fixed) | s004.r parameter block, `fb`, `fh` |
 | `gamma_dif` | 0.243 (fixed) | s004.r ODEs: the literal `0.243` in `PSdif_inf/0.243` |
 | `propSd` | 0.10 placeholder | not reported anywhere; see Assumptions |

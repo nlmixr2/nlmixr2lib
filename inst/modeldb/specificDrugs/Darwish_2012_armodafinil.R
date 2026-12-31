@@ -17,6 +17,8 @@ Darwish_2012_armodafinil <- function() {
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix.
+  paper_specific_parameters <- c("b1")
+
   compartmentData <- list(
     depot = list(analyte = "armodafinil", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "armodafinil", units = "mg", specimen = "plasma", verified = TRUE)

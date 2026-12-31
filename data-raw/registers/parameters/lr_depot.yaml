@@ -1,0 +1,31 @@
+names:
+- lr_depot
+- lr_central
+- lr_transit1
+type: log-transformed-pk
+role: 'Log of a zero-order input RATE (amount / time), named `lr_<cmt>` for the compartment
+  the input feeds: applied as `rate(<cmt>) <- r_<cmt>` with `rate = -1` on the dose
+  records, or as an explicit zero-order flux into `<cmt>` in the ODEs. The rate counterpart
+  of the zero-order DURATION `ld1` (a model estimates one or the other). Bare names
+  inside `model()` are `r_depot`, `r_central`, `r_transit1`; the family extends to
+  any compartment name.'
+example_models:
+- Sager_2023_sotrovimab.R
+- Lin_2021_asparaginaseErwiniaRecombinant.R
+- Lin_2023_asparaginaseErwiniaRecombinant.R
+- Brekkan_2018_pegfilgrastim.R
+- Wang_2022_aripiprazole.R
+- Wojciechowski_2022_abrocitinib.R
+- Wojciechowski_2022_abrocitinib_platelets.R
+- Fu_2022_nifedipine.R
+- Hughes_2025_ervogastat.R
+- Ibrahim_2019_oral2cmt_zeroorder_mm.R
+- Juul_2019_somapacitan.R
+notes: 'Registered 2026-12-02. Operator ruling: avoid compartment numbering in parameter
+  names; name a zero-order rate for the compartment it feeds. The registered durations
+  `ld1` / `ld2` keep their numbered spelling for now (a follow-up was proposed). Distinct
+  from `lk0` in the PFOS / F-53B PBPK models, which is a first-order stomach absorption
+  rate constant.'
+gloss: canonical log-transformed zero-order input rate, named for the compartment
+  it feeds
+section: Log-transformed structural PK parameters

@@ -559,7 +559,7 @@ cat(sprintf("  net rate (should be ~0 at peak)    = %.2g PFU/mL/h\n",
   (a) the host-cell and virus compartments
   (`uninfected`, `infected1..infected5`, `vi1..vi5`, `vextra`) are
   mechanism-specific and declared via
-  `paper_specific_compartments`; (b) `log10kinfect`, `log10U0`,
+  `paper_specific_compartments`; (b) `log10kinfect`, `log10_u0`,
   `log10I0`, `log10hostmax`, `lvirusload`, `ltdelay`, `lmstvirus`,
   `ltrepl` are paper-specific log10/log-scale parameters following
   the precedent set by the Vero-cell companion file and Rees 2018;

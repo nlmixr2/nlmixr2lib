@@ -49,8 +49,7 @@ Lacroix_2025_polymyxinB_AB121D0 <- function() {
       description = "Static TOTAL polymyxin B concentration applied to the time-kill tube. Drives the unbound-fraction model (Eq 1) and hence the unbound concentration Cu = CONC_POLYMYXINB_MGL * fu that produces the killing effect.",
       units = "mg/L",
       type = "continuous",
-      reference_category = "n/a -- AB121-D0 was studied at total PMB concentrations of 0.5 to 128 mg/L (Materials and Methods, TK experiments); 0 mg/L is the drug-free growth control.",
-      notes = "PMB was assumed stable over the 30-h experiment (Materials and Methods, Pharmacodynamic modeling), so the concentration is time-invariant and carried as a covariate rather than an ODE state. In CAMHB without mucin the unbound and total concentrations coincide (fu = 1).",
+      notes = "PMB was assumed stable over the 30-h experiment (Materials and Methods, Pharmacodynamic modeling), so the concentration is time-invariant and carried as a covariate rather than an ODE state. In CAMHB without mucin the unbound and total concentrations coincide (fu = 1). Reference: n/a -- AB121-D0 was studied at total PMB concentrations of 0.5 to 128 mg/L (Materials and Methods, TK experiments); 0 mg/L is the drug-free growth control.",
       source_name = "C_T"
     ),
     MUCIN_PRESENT = list(

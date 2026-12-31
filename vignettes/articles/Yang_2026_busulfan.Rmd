@@ -1,0 +1,433 @@
+---
+title: "Busulfan (Yang 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Busulfan (Yang 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yang_2026_busulfan"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Yang_2026_busulfan"))$description`
+* Article: <https://doi.org/10.1007/s40262-026-01702-9> (open access, PMC13744449)
+* Authors' model code: the mrgsolve model `run201.cpp` behind the Shiny dosing
+  application named in Supplementary Material 3,
+  <https://github.com/tian666-cpu/Busulfan-Shiny-popPK>
+  (`DependenceCode/Yang_Model_2025/run201.cpp`).
+
+The paper compares a newly developed population PK model with two machine
+learning models (Random Forest and XGBoost) for predicting busulfan
+concentrations. Only the population PK model is a pharmacometric model, and
+it is the one packaged here. The machine learning models have no closed-form
+representation and are not part of nlmixr2lib.
+
+# Population
+
+The model was developed on a retrospective, extensively sampled therapeutic
+drug monitoring (TDM) data set of 67 children (637 concentrations) who
+received busulfan-based conditioning before haematopoietic stem cell
+transplantation at Copenhagen University Hospital, Rigshospitalet, between
+2014 and 2024 (Yang 2026 Table 1). Thirty-five were male and 32 female; the
+mean (SD) age was 8 (5.3) years (range 0.6 to 17.4) and the mean (SD) body
+weight 31 (20.8) kg (range 6.8 to 99.6), with a median weight of 22.8 kg, the
+value the covariate model is centred on. Forty-five of the 67 children were
+transplanted for haematological malignancies (Supplementary Table S2.1).
+
+Busulfan was infused over 3 h once daily for four consecutive days, with TDM
+guiding the doses towards a total 4-day AUC of 75 to 90 mg*h/L. The mean (SD)
+dose was 129 (70) mg (range 14 to 290). Samples were taken 0, 0.5, 1, 2, 4
+and 6 h after the end of the infusion, plus a pre-infusion sample on later
+infusion days. All 67 children were sampled around their first infusion, 31
+around their second and 4 around their third (Table 1). The model was fitted
+in NONMEM 7.5.0 with FOCE-I.
+
+An external TDM data set of 171 Dutch children (University Medical Centre
+Utrecht, 1871 concentrations) was used only to evaluate the model, not to
+fit it.
+
+The same information is available programmatically via
+`readModelDb("Yang_2026_busulfan")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| One-compartment model, IV infusion, first-order elimination | structure | Results, "Population Pharmacokinetic Model"; `run201.cpp` `$ODE` |
+| `CL = theta_CL * (WT/22.8)^theta_WT-CL * beta` | structure | Table 2, clearance model; `run201.cpp` `$MAIN` |
+| `beta` = 1 (1st infusion), `1 + theta_infu2-CL` (2nd), `1 + theta_infu3-CL` (3rd and later) | structure | Table 2, clearance model; `run201.cpp` (`INFUNO == 2`, `INFUNO >= 3`) |
+| `V = theta_V * (WT/22.8)^theta_WT-V` | structure | Table 2, volume model (see "Reading the Table 2 volume equation"); `run201.cpp` `$MAIN` |
+| Exponential IIV on CL and V | structure | Methods, "Development"; Table 2 |
+| Combined proportional + additive residual error | structure | Results; Table 2; `run201.cpp` `$TABLE` |
+| `lcl` (`theta_CL`) | 5.5 L/h | Table 2 (RSE 4.7%) |
+| `lvc` (`theta_V`) | 17.5 L | Table 2 (RSE 4.4%) |
+| `e_wt_cl` (`theta_WT-CL`) | 0.83 | Table 2 (RSE 8.2%) |
+| `e_wt_vc` (`theta_WT-V`) | 0.898 | Table 2 (RSE 7%) |
+| `e_cycle2_cl` (`theta_infu2-CL`) | -0.104 | Table 2 (RSE 16.2%) |
+| `e_cycle3_cl` (`theta_infu3-CL`) | -0.13 | Table 2 (RSE 25.8%) |
+| `etalcl` variance | 0.119 | Table 2 (CV 35.5%) |
+| `etalcl`-`etalvc` covariance | 0.0923 | Table 2 (`omega2_CL-V`) |
+| `etalvc` variance | 0.0961 | Table 2 (CV 31.8%) |
+| `propSd` | 0.0502 | Table 2, `sigma2_prop` = 0.00252, square root |
+| `addSd` | 0.0581 mg/L | Table 2, `sigma2_add` = 0.00337, square root; footnote "The unit of sigma_add is mg/L" |
+| Typical CL and V of a 70 kg patient (13.95 L/h, 47.92 L) | falsifier | Discussion; Supplementary Table S2.4 |
+| Two example patients (weights and daily doses) | validation input | Supplementary Table S2.3 |
+| Prediction intervals for the two example patients | falsifier | Figure 2 |
+
+# Typical values for a 70 kg patient
+
+The Discussion and Supplementary Table S2.4 give the typical clearance and
+volume of a 70 kg patient on the first infusion as 13.95 L/h and 47.92 L. Both
+follow from Table 2 only with the power form `theta * (WT/22.8)^exponent`, and
+only with the exponents as printed in Table 2 (0.83 and 0.898), so they pin
+both the covariate form and the exponent values.
+
+```{r typical-70kg}
+mod <- readModelDb("Yang_2026_busulfan")
+mod_typ <- rxode2::zeroRe(mod)
+
+ev70 <- data.frame(
+  id = 1L, time = c(0, 1), amt = c(100, 0), rate = c(100 / 3, 0),
+  evid = c(1L, 0L), cmt = "central", WT = 70, CYCLE = 1L
+)
+typ70 <- rxode2::rxSolve(mod_typ, ev70, returnType = "data.frame")
+cl70 <- typ70$cl[1]
+vc70 <- typ70$vc[1]
+
+tibble::tibble(
+  Quantity = c("CL (L/h)", "V (L)"),
+  `nlmixr2lib model` = round(c(cl70, vc70), 2),
+  `Yang 2026 Table S2.4` = c(13.95, 47.92)
+) |>
+  knitr::kable(caption = "Typical values for a 70 kg patient on the first infusion.")
+
+# Deterministic: typical values, no random effects.
+stopifnot(
+  abs(cl70 - 13.95) < 0.01,
+  abs(vc70 - 47.92) < 0.01
+)
+```
+
+# Replicating Figure 2: two example patients
+
+Figure 2 shows the population PK model's prediction of two real patients
+over three infusion days. Supplementary Table S2.3 gives their weights and
+daily doses: patient A weighed 49 kg and received 156, 258 and 348 mg;
+patient B weighed 9.8 kg and received 49, 49 and 79 mg. Each infusion lasted
+3 h, 24 h apart.
+
+```{r fig2-events}
+pts <- tibble::tribble(
+  ~patient,    ~WT, ~dose1, ~dose2, ~dose3,
+  "Patient A", 49,  156,    258,    348,
+  "Patient B", 9.8, 49,     49,     79
+)
+
+# Per-record CYCLE: every record in a day carries that day's infusion number.
+make_patient_events <- function(pt, id) {
+  doses <- c(pt$dose1, pt$dose2, pt$dose3)
+  dose_rows <- tibble::tibble(
+    id = id, time = 24 * (0:2), amt = doses, rate = doses / 3,
+    evid = 1L, CYCLE = 1:3
+  )
+  obs_rows <- tibble::tibble(
+    id = id, time = sort(unique(c(seq(0, 71.75, by = 0.25)))),
+    amt = 0, rate = 0, evid = 0L
+  ) |>
+    mutate(CYCLE = as.integer(floor(time / 24)) + 1L)
+  bind_rows(dose_rows, obs_rows) |>
+    mutate(cmt = "central", WT = pt$WT, patient = pt$patient) |>
+    arrange(time, desc(evid))
+}
+
+ev_typ <- bind_rows(lapply(seq_len(nrow(pts)), function(i) make_patient_events(pts[i, ], i)))
+```
+
+The typical-value (no random effects) peak at the end of each infusion is
+compared with the median curve of Figure 2, read off the figure by the
+maintainers to the nearest 0.05 mg/L.
+
+```{r fig2-typical}
+sim_typ <- rxode2::rxSolve(mod_typ, ev_typ, keep = "patient", returnType = "data.frame") |>
+  mutate(day = floor(time / 24) + 1, tad = time - 24 * (day - 1))
+
+peaks <- sim_typ |>
+  filter(abs(tad - 3) < 1e-8) |>
+  select(patient, day, Cc) |>
+  left_join(
+    tibble::tribble(
+      ~patient,    ~day, ~fig2_median,
+      "Patient A", 1,    3.00,
+      "Patient A", 2,    4.85,
+      "Patient A", 3,    6.95,
+      "Patient B", 1,    3.90,
+      "Patient B", 2,    3.90,
+      "Patient B", 3,    6.30
+    ),
+    by = c("patient", "day")
+  ) |>
+  mutate(pct_diff = 100 * (Cc - fig2_median) / fig2_median)
+
+peaks |>
+  mutate(Cc = signif(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    Patient = patient, Day = day,
+    `Typical peak, nlmixr2lib (mg/L)` = Cc,
+    `Figure 2 median peak (mg/L)` = fig2_median,
+    `Difference (%)` = pct_diff
+  ) |>
+  knitr::kable(caption = "End-of-infusion concentration, typical value vs the Figure 2 median.")
+
+# Deterministic typical values against a digitised figure: the tolerance covers
+# reading the figure and the gap between a typical value and the median of a
+# stochastic simulation. A wrong dose, weight exponent or infusion-day factor
+# moves a peak by 10% or more.
+stopifnot(all(abs(peaks$pct_diff) < 8))
+```
+
+All six peaks agree to within about 5%. The figure's day-2 and day-3 peaks
+also show the infusion-day effect: patient B received the same 49 mg on days
+1 and 2, and the day-2 peak is higher because clearance is 10.4% lower on the
+second infusion.
+
+The stochastic simulation below adds the between-subject variability and
+residual error, with 200 replicates per patient (Figure 2 used 1000), and
+plots the median and the 5th to 95th percentiles against the time after the
+start of each infusion.
+
+```{r fig2-vpc, fig.height = 7}
+rxode2::rxSetSeed(20261222)
+n_rep <- 200L
+ev_rep <- bind_rows(lapply(seq_len(nrow(pts)), function(i) {
+  bind_rows(lapply(seq_len(n_rep), function(r) {
+    make_patient_events(pts[i, ], (i - 1L) * n_rep + r)
+  }))
+}))
+
+sim_rep <- rxode2::rxSolve(mod, ev_rep, keep = "patient", returnType = "data.frame") |>
+  mutate(day = floor(time / 24) + 1, tad = time - 24 * (day - 1))
+
+sim_rep |>
+  group_by(patient, day, tad) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p25 = quantile(sim, 0.25),
+    p50 = quantile(sim, 0.50), p75 = quantile(sim, 0.75),
+    p95 = quantile(sim, 0.95), .groups = "drop"
+  ) |>
+  mutate(day = paste("Day", day)) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "darkgreen", alpha = 0.15) +
+  geom_ribbon(aes(ymin = p25, ymax = p75), fill = "darkgreen", alpha = 0.3) +
+  geom_line(colour = "darkgreen") +
+  facet_grid(day ~ patient, scales = "free_y") +
+  labs(
+    x = "Time after start of infusion (h)", y = "Busulfan concentration (mg/L)",
+    caption = "Replicates the population PK panels of Figure 2 of Yang 2026."
+  )
+```
+
+# Virtual cohort
+
+The patient-level data are not public. The virtual cohort draws body weight
+from a log-normal distribution with the cohort median of 22.8 kg and a log-SD
+of 0.784, which gives the reported mean of 31 kg before truncation to the
+observed range of 6.8 to 99.6 kg. Weight is the only subject-level covariate
+in the model; the infusion number is set by the dosing schedule.
+
+Each child receives the 4-day once-daily course of 3-h infusions. The paper
+gives no fixed dose, because doses were individualised by TDM, so this
+vignette doses each child to a day-1 AUC of 20.6 mg*h/L (a quarter of the
+midpoint of the 75 to 90 mg*h/L 4-day target) using the typical first-infusion
+clearance for the child's weight, and keeps the dose unchanged on days 2 to 4.
+At the mean weight of 31 kg that is about 146 mg per day, close to the mean
+dose of 129 mg in Table 1.
+
+```{r cohort}
+set.seed(20261222)
+n_sub <- 200L
+wt <- exp(rnorm(4L * n_sub, log(22.8), 0.784))
+wt <- wt[wt >= 6.8 & wt <= 99.6][seq_len(n_sub)]
+
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  WT = wt,
+  dose = 20.6 * 5.5 * (WT / 22.8)^0.83
+)
+
+tibble::tibble(
+  Characteristic = c("Weight, median (kg)", "Weight, mean (kg)", "Weight, range (kg)", "Daily dose, mean (mg)"),
+  `Virtual cohort` = c(
+    sprintf("%.1f", median(cohort$WT)), sprintf("%.1f", mean(cohort$WT)),
+    sprintf("%.1f to %.1f", min(cohort$WT), max(cohort$WT)),
+    sprintf("%.0f", mean(cohort$dose))
+  ),
+  `Yang 2026 Table 1` = c("22.8", "31", "6.8 to 99.6", "129")
+) |>
+  knitr::kable(caption = "Virtual cohort vs the Danish model development data set.")
+```
+
+```{r cohort-events}
+make_course <- function(cohort) {
+  doses <- cohort |>
+    tidyr::crossing(day = 1:4) |>
+    transmute(id, WT, time = 24 * (day - 1), amt = dose, rate = dose / 3,
+              evid = 1L, CYCLE = day)
+  obs_tad <- c(0, 1, 2, 3, 3.5, 4, 5, 7, 9, 12, 16, 20, 23.75)
+  obs <- cohort |>
+    tidyr::crossing(day = 1:4, tad = obs_tad) |>
+    transmute(id, WT, time = 24 * (day - 1) + tad, amt = 0, rate = 0,
+              evid = 0L, CYCLE = day)
+  bind_rows(doses, obs) |>
+    mutate(cmt = "central") |>
+    arrange(id, time, desc(evid))
+}
+ev_course <- make_course(cohort)
+
+rxode2::rxSetSeed(20261223)
+sim_course <- rxode2::rxSolve(mod, ev_course, returnType = "data.frame") |>
+  mutate(day = floor(time / 24) + 1, tad = time - 24 * (day - 1))
+sim_course_typ <- rxode2::rxSolve(mod_typ, ev_course, returnType = "data.frame") |>
+  mutate(day = floor(time / 24) + 1, tad = time - 24 * (day - 1))
+```
+
+```{r cohort-plot}
+sim_course |>
+  filter(day == 1) |>
+  group_by(tad) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  geom_vline(xintercept = 3 + c(0, 0.5, 1, 2, 4, 6), linetype = "dotted") +
+  labs(
+    x = "Time after start of the first infusion (h)",
+    y = "Busulfan concentration (mg/L)",
+    caption = "Median and 90% interval; dotted lines mark the Danish sampling times."
+  )
+```
+
+# PKNCA: exposure on each infusion day
+
+Each infusion interval is analysed as its own group, with time re-zeroed to
+the start of that day's infusion. With an elimination half-life of about 2 to
+3 h, less than 1% of a dose remains 24 h later, so each day's AUC0-24 is
+essentially dose / CL for that day.
+
+```{r pknca}
+run_nca <- function(sim, cohort) {
+  conc <- sim |>
+    filter(!is.na(Cc)) |>
+    transmute(id, day = paste("Day", day), tad, Cc)
+  dose <- cohort |>
+    tidyr::crossing(day = 1:4) |>
+    transmute(id, day = paste("Day", day), tad = 0, amt = dose)
+  o_conc <- PKNCA::PKNCAconc(conc, Cc ~ tad | day + id)
+  o_dose <- PKNCA::PKNCAdose(dose, amt ~ tad | day + id, route = "intravascular", duration = 3)
+  intervals <- data.frame(start = 0, end = 23.75, cmax = TRUE, tmax = TRUE, auclast = TRUE, half.life = TRUE)
+  res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+  as.data.frame(res$result)
+}
+
+nca_stoch <- run_nca(sim_course, cohort)
+nca_stoch |>
+  filter(PPTESTCD %in% c("auclast", "cmax", "half.life")) |>
+  group_by(day, PPTESTCD) |>
+  summarise(median = signif(median(PPORRES, na.rm = TRUE), 3), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median) |>
+  dplyr::rename(
+    `Infusion day` = day,
+    `AUC0-24 median (mg*h/L)` = auclast,
+    `Cmax median (mg/L)` = cmax,
+    `t1/2 median (h)` = half.life
+  ) |>
+  knitr::kable(caption = "Simulated NCA by infusion day (200 children, between-subject variability included).")
+```
+
+The paper reports no NCA values for this cohort. The check that does have a
+published counterpart is the infusion-day effect: at an unchanged dose, the
+typical day-2 AUC is `1 / (1 - 0.104)` = 1.116 times the day-1 AUC and the
+day-3 and day-4 AUC `1 / (1 - 0.13)` = 1.149 times, reflecting the 10.4% and
+13% lower clearance the Results report. The typical-value simulation
+reproduces that through PKNCA.
+
+```{r pknca-ratio}
+nca_typ <- run_nca(sim_course_typ, cohort) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, day, PPORRES) |>
+  tidyr::pivot_wider(names_from = day, values_from = PPORRES) |>
+  mutate(
+    ratio2 = `Day 2` / `Day 1`,
+    ratio3 = `Day 3` / `Day 1`,
+    ratio4 = `Day 4` / `Day 1`,
+    auc1_target = 100 * (`Day 1` - 20.6) / 20.6
+  )
+
+tibble::tibble(
+  Quantity = c("Day 1 AUC0-24 vs 20.6 mg*h/L target (%)",
+               "AUC ratio, day 2 / day 1", "AUC ratio, day 3 / day 1", "AUC ratio, day 4 / day 1"),
+  `Typical value, median over cohort` = signif(c(
+    median(nca_typ$auc1_target), median(nca_typ$ratio2),
+    median(nca_typ$ratio3), median(nca_typ$ratio4)
+  ), 4),
+  Expected = c("0 (within trapezoid error)", "1.116", "1.149", "1.149")
+) |>
+  knitr::kable(caption = "Typical-value AUC by infusion day.")
+
+# Typical values: the same drawn parameters on both sides, so only numerical
+# and trapezoid error separates them.
+stopifnot(
+  all(abs(nca_typ$ratio2 - 1 / 0.896) < 0.01),
+  all(abs(nca_typ$ratio3 - 1 / 0.87) < 0.01),
+  all(abs(nca_typ$ratio4 - 1 / 0.87) < 0.01),
+  all(abs(nca_typ$auc1_target) < 3)
+)
+```
+
+# Assumptions and deviations
+
+* **Reading the Table 2 volume equation.** The typeset volume equation in
+  Table 2 places the exponent outside a bracket around
+  `theta_V * (WT/22.8)`, which would raise `theta_V` to the power too. The
+  plain-text form of the same equation, the clearance equation beside it, the
+  authors' mrgsolve code (`V = TVV * exp(ETA) * pow(BW/22.8, VIWT)`) and the
+  70 kg volume of 47.92 L in Supplementary Table S2.4 all give
+  `theta_V * (WT/22.8)^theta_WT-V`, which is what the model uses.
+* **Weight exponents.** The authors' mrgsolve code carries 0.831 and 0.899 for
+  the two weight exponents. The model uses the Table 2 values 0.83 and 0.898,
+  which are the ones that reproduce the 70 kg typical values of
+  Supplementary Table S2.4 (13.95 L/h and 47.92 L).
+* **Residual error units.** The mrgsolve code sets the additive variance to
+  3370, the Table 2 value of 0.00337 (mg/L)^2 expressed in (ug/L)^2 because
+  the application works in ug/L. The model keeps the paper's mg/L.
+* **Infusion number.** The clearance factor is keyed to the infusion number,
+  `CYCLE` (the authors' column `INFUNO`). With one infusion per day this is
+  the conditioning day. The fourth infusion takes the third-infusion factor,
+  as the code's `INFUNO >= 3` and the Table 2 wording "If >= 3rd time
+  infusion" both state; only 4 children contributed third-infusion data and
+  none fourth-infusion data.
+* **IIV block.** Table 2 reports the CL-V covariance (0.0923) without an RSE;
+  the authors' code places the three values in one `$OMEGA BLOCK`, so the
+  model uses a full 2 x 2 block (correlation 0.86).
+* **BLQ handling.** The Methods describe replacing concentrations below the
+  quantification limit with half the LLOQ and call this the M5 method; the
+  name does not change the packaged model.
+* **Virtual cohort and doses.** Body weight is drawn from a log-normal
+  distribution fitted to the reported median and mean. Doses are chosen by the
+  maintainers to reach a day-1 AUC of 20.6 mg*h/L at the typical clearance;
+  the paper's doses were individualised by TDM and are not tabulated.
+* **Errata.** No correction notice is linked to the article in PubMed Central
+  (checked 2026-12-24).

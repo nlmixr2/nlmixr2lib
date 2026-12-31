@@ -1,0 +1,431 @@
+---
+title: "Adalimumab (Berends 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Adalimumab (Berends 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Berends SE, Strik AS, Van Selm JC, Lowenberg M, Ponsioen CY,
+  D'Haens GR, Mathot RA. Explaining Interpatient Variability in Adalimumab
+  Pharmacokinetics in Patients With Crohn's Disease. *Ther Drug Monit*
+  2018;40(2):202-211.
+* Article: <https://doi.org/10.1097/FTD.0000000000000494>
+* PubMed: <https://pubmed.ncbi.nlm.nih.gov/29529008/>
+
+The paper has two parts. It first externally evaluates four published
+adalimumab population PK models (the pediatric Crohn's disease model of
+Sharma 2015, the adult Crohn's disease model of Ternant 2015, the rheumatoid
+arthritis model of Ternant 2015 and the plaque-psoriasis model of Mostafa
+2017, the last with two clearance values, giving five evaluated variants;
+Table 1 and Table 3) against a Dutch
+Crohn's disease cohort. Those models are the cited authors' and are not
+packaged here. Because their predictive performance was poor, it then
+develops a new model on the same cohort, which is the model packaged here.
+
+The new model is one-compartment with first-order subcutaneous absorption
+(ka fixed at 0.2 1/day because the data were mainly troughs) and linear
+elimination, parameterised in apparent clearance (CL/F) and apparent volume
+(V/F), with inter-individual variability on CL/F only and a combined
+additive and proportional residual error. Stepwise covariate modelling kept
+anti-adalimumab antibodies (AAA) and the dosing regimen on CL/F (Results,
+'Population PK Analysis'):
+
+$$
+CL/F = 0.324 \cdot (1 + 3.14 \cdot AAA) \cdot (1 + 0.40 \cdot DOSING)
+$$
+
+where `AAA` = 1 when clinically relevant antibodies are present and
+`DOSING` = 1 for weekly and 0 for every-other-week administration. In the
+packaged model these are the canonical columns `ADA_POS` and `REGI_QW`.
+
+# Population
+
+The model was developed from a retrospective chart review of 96 adults with
+Crohn's disease on adalimumab induction and maintenance treatment at the
+Academic Medical Center, Amsterdam, between 2006 and 2015 (Table 2). Median
+age was 38 years (IQR 32-44) and median body weight 65 kg (IQR 58-76); 36%
+were male. Median albumin was 43 g/L (IQR 40-45) and median CRP 3.4 mg/L
+(IQR 1.3-7.4). 67% had prior anti-TNF exposure, 22% were on a thiopurine
+and 8% on methotrexate. The 181 adalimumab serum concentrations (median 9
+mg/L, IQR 5-13) were mostly troughs at day 7 or 14 after the dose; 91% of
+samples were from maintenance treatment, and 75% came from every-other-week
+and 25% from weekly dosing. Seventeen patients (18%) developed clinically
+relevant AAA.
+
+The same metadata is available programmatically via
+`readModelDb("Berends_2018_adalimumab")$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | log(0.2 1/day), fixed | Table 5 'Ka (/d)' = 0.2 (fix); Discussion |
+| `lcl` | log(0.324 L/day) | Results CL/F equation (0.324); Table 5 'CL/F (L/d)' = 0.32 |
+| `lvc` | log(4.07 L) | Table 5 'V/F (L)' |
+| `e_ada_cl` | 3.14 | Table 5 'AAA-CL/F'; Results CL/F equation |
+| `e_regi_qw_cl` | 0.40 | Table 5 'Dosing-CL/F'; Results CL/F equation |
+| `etalcl` | log(1 + 0.491^2) | Table 5 'IIV-CL/F (%)' = 49.1% |
+| `propSd` | 0.30 | Table 5 'Proportional error' |
+| `addSd` | 1.02 mg/L | Table 5 'Additive error (mg/L)' |
+| CL/F covariate model | `0.324 * (1 + 3.14*AAA) * (1 + 0.40*DOSING)` | Results, 'Population PK Analysis' |
+| Structure | one compartment, first-order absorption and elimination | Results; Discussion |
+| No IIV on V/F | -- | Results ('could not be estimated on V/F') |
+| Residual error | combined additive + proportional | Table 5 |
+
+# Typical-value check against the closed form
+
+With every random effect zeroed, the steady-state trough of a
+one-compartment first-order-absorption model has a closed form. Both sides
+use the same parameters, so the only difference is integration error and
+the bound is tight.
+
+```{r closed-form}
+mod <- readModelDb("Berends_2018_adalimumab")
+mod_typ <- rxode2::zeroRe(mod)
+
+ka <- 0.2
+vc <- 4.07
+cl <- 0.324 # AAA-negative, every-other-week
+kel <- cl / vc
+tau <- 14
+dose <- 40
+
+ss_trough <- dose * ka / (vc * (ka - kel)) *
+  (exp(-kel * tau) / (1 - exp(-kel * tau)) -
+    exp(-ka * tau) / (1 - exp(-ka * tau)))
+
+# 60 doses span about 95 elimination half-lives, so the last trough is at
+# steady state to well below the tolerance used here.
+n_dose <- 60L
+ev_typ <- rxode2::et(amt = dose, ii = tau, addl = n_dose - 1L, cmt = "depot") |>
+  rxode2::et(time = n_dose * tau, cmt = "central") |>
+  as.data.frame() |>
+  mutate(ADA_POS = 0L, REGI_QW = 0L)
+
+sim_typ <- rxode2::rxSolve(mod_typ, events = ev_typ, rtol = 1e-10, atol = 1e-12)
+cc_end <- sim_typ$Cc[sim_typ$time == n_dose * tau]
+c(closed_form = ss_trough, simulated = cc_end)
+stopifnot(abs(cc_end / ss_trough - 1) < 1e-6)
+```
+
+The typical steady-state trough on 40 mg every other week is
+`r signif(ss_trough, 3)` mg/L for an AAA-negative patient, and the
+elimination half-life is `r signif(log(2) / kel, 3)` days.
+
+# Covariate effects on CL/F
+
+Figure 3 of the paper shows the individual (post hoc) CL/F by dosing
+regimen and by AAA status. The typical values implied by the final-model
+equation are:
+
+```{r cov-table}
+tibble(
+  Patient = c(
+    "AAA absent, every other week (reference)",
+    "AAA absent, weekly",
+    "AAA present, every other week",
+    "AAA present, weekly"
+  ),
+  ada = c(0, 0, 1, 1),
+  qw = c(0, 1, 0, 1)
+) |>
+  mutate(
+    cl = 0.324 * (1 + 3.14 * ada) * (1 + 0.40 * qw),
+    ratio = cl / 0.324,
+    thalf = log(2) * 4.07 / cl
+  ) |>
+  select(Patient, cl, ratio, thalf) |>
+  dplyr::rename(
+    "Typical CL/F (L/day)" = cl,
+    "Ratio to reference" = ratio,
+    "Half-life (days)" = thalf
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# Virtual cohort
+
+The cohort mirrors the sample composition of Table 2: 150 virtual patients
+on every-other-week and 50 on weekly maintenance (75% and 25%), each
+receiving the standard induction (160 mg at week 0, 80 mg at week 2) and
+then 40 mg from week 4 at their maintenance interval. AAA status is
+positive with probability 0.18 (17 of 96 patients) and held constant within
+a patient. The paper does not tabulate individual doses; the standard
+Crohn's disease regimen is assumed.
+
+```{r cohort}
+rxode2::rxSetSeed(20180494)
+set.seed(20180494)
+
+n_eow <- 150L
+n_qw <- 50L
+cohort <- tibble(
+  id = seq_len(n_eow + n_qw),
+  treatment = rep(c("40 mg every other week", "40 mg weekly"), c(n_eow, n_qw)),
+  REGI_QW = rep(c(0L, 1L), c(n_eow, n_qw)),
+  ADA_POS = as.integer(runif(n_eow + n_qw) < 17 / 96)
+)
+
+cohort |>
+  group_by(treatment) |>
+  summarise(n = n(), aaa_pos = sum(ADA_POS), .groups = "drop") |>
+  knitr::kable()
+```
+
+```{r events}
+week <- 7
+end_time <- 52 * week
+dose_tbl <- bind_rows(
+  tibble(
+    treatment = "40 mg every other week",
+    time = c(0, 2 * week, seq(4 * week, end_time - 2 * week, by = 2 * week))
+  ),
+  tibble(
+    treatment = "40 mg weekly",
+    time = c(0, 2 * week, seq(4 * week, end_time - week, by = week))
+  )
+) |>
+  mutate(amt = case_when(time == 0 ~ 160, time == 2 * week ~ 80, TRUE ~ 40))
+
+obs_times <- seq(0, end_time, by = 1)
+
+dose_rows <- cohort |>
+  inner_join(dose_tbl, by = "treatment", relationship = "many-to-many") |>
+  mutate(evid = 1L, cmt = "depot")
+obs_rows <- cohort |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0L, amt = 0, cmt = "central")
+
+events <- bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  as.data.frame()
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "ADA_POS", "REGI_QW")
+) |>
+  as.data.frame()
+```
+
+```{r profile, fig.height = 4.5}
+sim |>
+  group_by(treatment, time) |>
+  summarise(
+    q05 = quantile(Cc, 0.05),
+    q50 = median(Cc),
+    q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time / week, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2) +
+  geom_line() +
+  facet_wrap(~treatment) +
+  labs(
+    x = "Time (weeks)", y = "Adalimumab Cc (mg/L)",
+    title = "Simulated adalimumab concentrations (median and 5th-95th percentile)",
+    caption = "Model prediction without residual error."
+  )
+```
+
+# Steady-state troughs against the observed cohort
+
+The paper reports no NCA; its data are 181 mostly-trough concentrations
+summarised as a median of 9 mg/L (IQR 5-13; Table 2) and shown against time
+after dose in Figures 1 and 4. The simulated maintenance troughs from week
+24 onward (the sample just before each dose, at day 14 after the dose on
+every-other-week and day 7 on weekly dosing) are pooled across both arms,
+with residual error added (`sim` column) so that they are comparable with
+observations.
+
+```{r troughs}
+trough_tbl <- dose_tbl |>
+  filter(time >= 24 * week) |>
+  select(treatment, time)
+
+troughs <- sim |>
+  inner_join(trough_tbl, by = c("treatment", "time"))
+
+trough_quant <- function(x) {
+  tibble(
+    q25 = unname(quantile(x, 0.25)),
+    median = median(x),
+    q75 = unname(quantile(x, 0.75))
+  )
+}
+
+trough_summary <- bind_rows(
+  troughs |>
+    group_by(treatment) |>
+    reframe(trough_quant(sim)),
+  troughs |>
+    reframe(trough_quant(sim)) |>
+    mutate(treatment = "Pooled (75% / 25%)"),
+  tibble(treatment = "Observed, Table 2", q25 = 5, median = 9, q75 = 13)
+)
+
+trough_summary |>
+  dplyr::rename(
+    "Group" = treatment,
+    "25th percentile (mg/L)" = q25,
+    "Median (mg/L)" = median,
+    "75th percentile (mg/L)" = q75
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+```{r trough-plot, fig.height = 4}
+troughs |>
+  ggplot(aes(treatment, sim)) +
+  geom_boxplot(outlier.size = 0.5) +
+  geom_hline(yintercept = c(5, 9, 13), linetype = c("dashed", "solid", "dashed")) +
+  labs(
+    x = NULL, y = "Simulated trough with residual error (mg/L)",
+    title = "Simulated maintenance troughs",
+    caption = "Horizontal lines: observed median (solid) and IQR (dashed) of all samples, Berends 2018 Table 2."
+  )
+```
+
+The observed summary pools all 181 samples, including the 9% from
+induction and a few non-trough samples, and the virtual cohort holds AAA
+status positive for the whole year in 18% of patients, so it is context
+rather than a strict target. The pooled simulated median is about 20%
+below the observed median. That shortfall is the model's own: Table 4 of
+the paper reports that the final model's population predictions
+under-predict the observed troughs, with a mean prediction error of -0.88
+mg/L (95% CI -3.2 to 1.43) at day 7 and -2.88 mg/L (95% CI -4.21 to
+-1.56) at day 14.
+
+```{r trough-check}
+pooled <- trough_summary |> filter(treatment == "Pooled (75% / 25%)")
+# Structural: a mis-transcribed CL/F, V/F or dose unit moves the median by
+# tens of percent. The band sits below the observed 9 mg/L because the
+# paper's Table 4 reports that the model under-predicts the troughs.
+stopifnot(pooled$median > 5.5, pooled$median < 9.5)
+```
+
+# PKNCA steady-state exposure
+
+```{r pknca}
+tau_tbl <- tibble(
+  treatment = c("40 mg every other week", "40 mg weekly"),
+  start = c(end_time - 2 * week, end_time - week),
+  end = end_time
+)
+
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- tau_tbl |>
+  mutate(cmax = TRUE, tmax = TRUE, cmin = TRUE, auclast = TRUE, cav = TRUE) |>
+  as.data.frame()
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res)
+```
+
+At steady state the dosing-interval AUC equals the dose divided by CL/F, so
+each patient's PKNCA Cav should equal 40 / (CL/F x tau) with that patient's
+own CL/F. Patients with a low CL/F draw have a long half-life and are not
+fully at steady state by week 52, and the trapezoid rule adds a little
+error, so the check is on the median and the 90th percentile rather than on
+every patient.
+
+```{r pknca-check}
+cl_ind <- sim |>
+  filter(time == end_time) |>
+  select(id, cl)
+
+cav_chk <- as.data.frame(nca_res) |>
+  filter(PPTESTCD == "cav") |>
+  select(id, treatment, cav = PPORRES) |>
+  left_join(tau_tbl, by = "treatment") |>
+  left_join(cl_ind, by = "id") |>
+  mutate(
+    cav_expected = 40 / (cl * (end - start)),
+    pct_diff = 100 * (cav / cav_expected - 1)
+  )
+
+cav_chk |>
+  group_by(treatment) |>
+  summarise(
+    median_pct_diff = median(pct_diff),
+    p90_abs_pct_diff = quantile(abs(pct_diff), 0.9),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2)
+
+stopifnot(
+  nrow(cav_chk) == n_eow + n_qw,
+  abs(median(cav_chk$pct_diff)) < 5,
+  quantile(abs(cav_chk$pct_diff), 0.9) < 15
+)
+```
+
+# Assumptions and deviations
+
+* **Typical CL/F.** Table 5 prints CL/F as 0.32 L/day, while the
+  final-model equation in the Results prints 0.324. The equation's
+  more precise value is used; the two agree to the table's rounding.
+* **Inter-individual variability scale.** Table 5 reports the IIV on CL/F
+  as 49.1% without stating how the percentage was derived. It is read as
+  the coefficient of variation of a log-normal random effect,
+  omega^2 = log(1 + 0.491^2) = 0.215. Read as omega = 0.491 instead, the
+  variance would be 0.241, about 12% higher.
+* **Residual error.** Table 5 gives a proportional error of 0.30 and an
+  additive error of 1.02 mg/L. Both are read as standard deviations (the
+  additive one carries concentration units), combined as the variance sum
+  of the two components.
+* **No IIV on V/F.** The authors could not estimate IIV on V/F because of
+  very sparse sampling soon after the dose; V/F is the same for every
+  patient.
+* **Dosing-regimen covariate.** `REGI_QW` = 1 for weekly and 0 for
+  every-other-week administration, as defined for `DOSING` in the paper.
+  Dosing regimen and clinical disease activity were both significant in
+  forward inclusion and the authors regard the regimen as a possible
+  surrogate for disease activity (Discussion), so the model should not be
+  used to predict the clearance change when one patient is switched to
+  weekly dosing.
+* **AAA definition.** `ADA_POS` = 1 when the patient had clinically
+  relevant anti-adalimumab antibodies: a titer above 12 AU/mL on at least
+  one occasion together with an adalimumab concentration below 5.0 mg/L,
+  measured with a drug-sensitive assay. The paper does not say whether AAA
+  status was applied as time-varying in the fit; the virtual cohort holds
+  it constant within a patient.
+* **Doses.** Individual doses are not tabulated. The virtual cohort uses
+  the standard 160/80 mg induction and 40 mg maintenance at the patient's
+  interval.
+* **Censoring.** The six concentrations below the LLOQ (0.01 mg/L) and one
+  sample 50 days after dose were discarded before fitting; this is a data
+  handling step and not part of the simulation model.
+* **Evaluated literature models.** The four literature models of Table 1
+  were re-implemented by the authors for external evaluation only; their
+  parameter equations are in Supplemental Digital Content 1. They are not
+  packaged from this paper; their primary publications are the right
+  sources for them.
+* No erratum was found for this article (Europe PMC, checked 2026-12-09).

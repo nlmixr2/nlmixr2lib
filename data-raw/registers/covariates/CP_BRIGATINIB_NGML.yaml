@@ -1,0 +1,28 @@
+names:
+- CP_BRIGATINIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous brigatinib plasma concentration supplied per record as
+  a time-varying covariate (observed and time-matched to the PD measurement, or predicted
+  by an upstream PK model such as `Gupta_2021_brigatinib.R`), driving a direct-effect
+  concentration-ECG model.
+source_aliases:
+- alias: CONC
+  note: '`CONC` -- Gupta 2020 Methods, equation 3 (observed concentration time-matched
+    to triplicate ECGs).'
+  from: bullet
+example_models:
+- Gupta_2020_brigatinib_QTcF.R
+- Gupta_2020_brigatinib_PR.R
+- Gupta_2020_brigatinib_HR.R
+notes: 'Reference: enters linearly, normalised inside `model()` as `CP_BRIGATINIB_NGML
+  / 10000` (Gupta 2020 Methods, equation 3, `CONCNORM = CONC / 10,000`). Reference
+  values: geometric-mean steady-state Cmax 1452 ng/mL at 180 mg once daily, and 2904
+  ng/mL, twice that (Gupta 2020 Figure 4 legend). Set to 0 for drug-free records.
+  Member of the `CP_<DRUG>_<UNITS>` pattern (siblings [[CP_IPTACOPAN_NGML]], [[CP_PERAMPANEL_NGML]]).
+  Distinct from the brigatinib AUC metrics (`AUC_BRIG_SCAN`, `AUC_BRIG_EVT`, `AUC_BRIG_D8_14`,
+  `AUC_BRIG_DAY`), which are daily exposures in `ug*h/mL/day`, not concentrations.'
+gloss: canonical for instantaneous brigatinib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

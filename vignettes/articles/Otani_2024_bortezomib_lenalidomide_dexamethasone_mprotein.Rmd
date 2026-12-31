@@ -1,0 +1,517 @@
+---
+title: "Bortezomib + lenalidomide + dexamethasone serum M-protein TGI (Otani 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Bortezomib + lenalidomide + dexamethasone serum M-protein TGI (Otani 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein"))$description`
+* Article: [CPT Pharmacometrics Syst Pharmacol 2024;13(12):2124-2136](https://doi.org/10.1002/psp4.13225)
+* PubMed Central: [PMC11646946](https://pmc.ncbi.nlm.nih.gov/articles/PMC11646946/) (includes Supporting Information Figures S1-S5 and Data S1 Monolix project, model code, and summary output)
+
+# Population
+
+Otani et al. (2024) modeled longitudinal serum M-protein concentrations from newly diagnosed, previously untreated multiple myeloma patients in the MMRF CoMMpass observational study (NCT01454297, IA16 release; 76 clinical sites across the United States, Canada, Spain, and Italy). Of 1,143 enrolled patients, 470 who received first-line VRd (bortezomib, lenalidomide, and dexamethasone) prior to autologous hematopoietic cell transplantation and had at least three serum M-protein measurements including a baseline value `>= 0.5 g/dL` were split 2:1 (balanced on relapse frequency) into a **training set (n = 300; 1,465 M-protein observations, 1,173 dosing records)** for model development and a **testing set (n = 170)** for prospective 180-day biochemical relapse ROC evaluation (Figure 1, Table 1).
+
+In the training set (Table 1), median age was 65.0 years (SD 10.48, range 27-90), 34.0% were female, median body weight was 82.1 kg (range 40.0-148.0), and race distribution was 76.3% White, 15.0% Black, 1.7% Asian, and 7.0% Others. Baseline R-ISS disease stage was I in 106 (35.3%), II in 115 (38.3%), and III in 79 (26.3%) patients. First IMWG response after two cycles was CR in 2 (0.6%), VGPR in 97 (32.3%), PR in 189 (63.0%), and SD in 12 (4.0%) patients. Baseline serum M-protein median was 3.2 g/dL (SD 2.00, range 0.5-10.4), and baseline t(4;14) translocation was present in 43/300 (14.3%) patients. Across all 470 patients, 7.2% of the 2,344 M-protein observations were below the 0.01 g/dL limit of quantification and were handled via Monolix 2020R1 SAEM censoring.
+
+The same metadata are available programmatically via `readModelDb("Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein")()$population`.
+
+# Source trace
+
+Every `ini()` parameter carries an in-file trailing comment pointing to its source location in `inst/modeldb/specificDrugs/Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein.R`. The model uses the exact final estimates from the authors' training-set Monolix output in Supplement Data S1 (`602-gsgr-y0-YVALConly-trainingset-etaonK-covmodel-final/summary.txt`, OFV = 2745.03, BICc = 2864.81, matching Table 3 to two decimal places), which resolves two row-swap errors in printed Table 2 (detailed under Assumptions and deviations).
+
+| Equation / parameter | Encoded value | Monolix `summary.txt` (RSE%) | Printed Table 2 | Source location |
+|---|---|---|---|---|
+| `lrbase` (`M0`, R-ISS I) | `log(2.34)` | `y0_pop = 2.34` g/dL (5.34%) | `2.34` g/dL | Data S1 `summary.txt`; Table 2 |
+| `e_riss_ii_rbase` (`beta_1`) | `0.472` | `beta_y0_STAGE_2 = 0.472` (15.4%) | `0.47` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `e_riss_iii_rbase` (`beta_2`) | `0.371` | `beta_y0_STAGE_3 = 0.371` (22.2%) | `0.37` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `lkge_sens` (`g_s`) | `log(0.007137)` | `kgs_pop = 0.007137` 1/day (22.0%, no IIV) | `8.2e-4` (swapped with `g_r`) | Data S1 `summary.txt`; Table 2 (swapped) |
+| `lkge` (`g_r`) | `log(8.21e-4)` | `kgr_pop = 8.21e-4` 1/day (11.3%) | `7.1e-3` (swapped; bootstrap mean `7.93e-4`) | Data S1 `summary.txt`; Table 2 (swapped) |
+| `e_tum_t4_14_kge` (`theta_t(4;14)`) | `0.42` | `p4_pop = 0.42` (64.2%, no IIV) | `0.42` | Data S1 `summary.txt`; Table 2; Fig. 2 |
+| `logitfres` (`p`, CR ref) | `log(1.22e-3 / (1 - 1.22e-3))` | `fr_pop = 1.22e-3` (78.8%, logitNormal) | `1.2e-3` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `e_resp_vgpr_fres` (`beta_3`) | `3.13` | `beta_fr_FSTRESP_VGPR = 3.13` (37.3%) | `3.13` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `e_resp_pr_fres` (`beta_4`) | `4.11` | `beta_fr_FSTRESP_PR = 4.11` (34.0%) | `4.11` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `e_resp_sd_fres` (`beta_5`) | `5.049` | `beta_fr_FSTRESP_SD = 5.049` (30.3%) | `5.05` | Data S1 `summary.txt`, `.mlxtran`; Table 2 |
+| `lkkill_bortezomib` (`k_bor`) | `log(3.69)` | `k3_pop = 3.69` day/mg (40.9%) | `3.69` | Data S1 `summary.txt`, `TNUM=3`; Table 2 |
+| `lkkill_dexamethasone` (`k_dex`) | `log(1.82)` | `k6_pop = 1.82` day/mg (22.5%) | `0.03` (swapped with `k_len`) | Data S1 `summary.txt`, `TNUM=6`; Table 2 (swapped) |
+| `lkkill_lenalidomide` (`k_len`) | `log(0.0312)` | `k8_pop = 0.0312` day/mg (97.8%) | `1.82` (swapped with `k_dex`) | Data S1 `summary.txt`, `TNUM=8`; Table 2 (swapped) |
+| `lktr` (`1/tau`) | `log(1 / 6.52)` | `tau_pop = 6.52` day (9.89%, no IIV) | `6.52` days | Data S1 `summary.txt`; Table 2; Eqs. 6a-6c |
+| `lkel` (`kel`) | `fixed(log(log(2)))` | Fixed `log(2)` 1/day | Not tabulated | Data S1 `601-y0-gsgr-covariate+regressor.txt` |
+| `etalrbase` (`omega_y0^2`) | `0.281961` | `omega_y0 = 0.531` (4.84%) | `53.0%` | Data S1 `summary.txt`; Table 2 |
+| `etalkge` (`omega_kgr^2`) | `1.69` | `omega_kgr = 1.30` (5.90%) | `130%` | Data S1 `summary.txt`; Table 2 |
+| `etalogitfres` (`omega_fr^2`) | `3.9204` | `omega_fr = 1.98` (25.4%) | `198%` | Data S1 `summary.txt`; Table 2 |
+| `cov(etalkge, etalogitfres)` | `-1.271556` | `corr_kgr_fr = -0.494` (35.6%) | `-0.49` | Data S1 `summary.txt`; Table 2 |
+| `etalkkill_bortezomib` (`omega_k3^2`) | `3.6481` | `omega_k3 = 1.91` (23.2%) | `191%` | Data S1 `summary.txt`; Table 2 |
+| `etalkkill_dexamethasone` (`omega_k6^2`) | `2.2201` | `omega_k6 = 1.49` (9.75%) | `104%` (swapped) | Data S1 `summary.txt`; Table 2 (swapped) |
+| `etalkkill_lenalidomide` (`omega_k8^2`) | `1.0816` | `omega_k8 = 1.04` (17.8%) | `149%` (swapped) | Data S1 `summary.txt`; Table 2 (swapped) |
+| `addSd` (`sigma_add`) | `0.276` | `a = 0.276` g/dL (2.71%) | `0.28` g/dL | Data S1 `summary.txt`; Table 2 |
+| `d/dt(depot_kpd_*)` | `-kel * depot_kpd_*` | `ddt_d3`, `ddt_d6`, `ddt_d8` | Implicit in Eq. 1 | Data S1 `601-y0-gsgr-covariate+regressor.txt` |
+| `d/dt(cycling_cells)` | `kge_sens * cycling_cells * (1 - kkill)` | `ddt_MPs` | Eq. 5a, Fig. 2 | Methods Eq. 5a; Fig. 2 |
+| `d/dt(resistant_cells)` | `kge * (1 + 0.42 * TUM_T4_14) * resistant_cells` | `ddt_MPr` | Eq. 5b, Fig. 2 | Methods Eq. 5b; Fig. 2; Table 2 footnote |
+| `d/dt(damaged_cells1..3)` | Simeoni 3-stage transit at `ktr = 1/tau` | `ddt_MP1..MP3` | Eqs. 6a-6c | Methods Eqs. 6a-6c; Fig. 2 |
+| `mprotein` | `cycling_cells + resistant_cells + damaged_cells1 + damaged_cells2 + damaged_cells3` | `TotalMP` | Eq. 7 | Methods Eq. 7; Fig. 2 |
+
+## Dimensional analysis
+
+Because serum M-protein concentrations were modeled without measured drug PK, dosing enters via three K-PD infusion compartments (`depot_kpd_bortezomib`, `depot_kpd_dexamethasone`, `depot_kpd_lenalidomide`). Every ODE term is dimensionally consistent:
+
+| Term / equation | State units | Rate / RHS units | Check |
+|---|---|---|---|
+| `d/dt(depot_kpd_<drug>) = -kel * depot_kpd_<drug> + rate` | `mg` | `(1/day) * mg + mg/day = mg/day` | Exact |
+| `kkill = sum_i kkill_i * depot_kpd_i` | unitless | Paper Table 2 labels `k_i` as `day/mg` for daily-averaged `mg/day` exposure (Eq. 1); in the Monolix infusion ODE, `depot_kpd_i` holds steady-state amount `rate / kel` so `k_i * depot_kpd_i` is dimensionless | Consistent with `1 - kkill` |
+| `d/dt(cycling_cells) = kge_sens * cycling_cells * (1 - kkill)` | `g/dL` | `(1/day) * (g/dL) * (unitless) = g/(dL*day)` | Exact |
+| `d/dt(resistant_cells) = kge * (1 + e_tum_t4_14_kge * TUM_T4_14) * resistant_cells` | `g/dL` | `(1/day) * (unitless) * (g/dL) = g/(dL*day)` | Exact |
+| `d/dt(damaged_cells1) = kge_sens * cycling_cells * kkill - ktr * damaged_cells1` | `g/dL` | `(1/day) * (g/dL) - (1/day) * (g/dL) = g/(dL*day)` | Exact |
+| `d/dt(damaged_cells2..3) = ktr * (damaged_cells_{j-1} - damaged_cells_j)` | `g/dL` | `(1/day) * (g/dL) = g/(dL*day)` | Exact |
+| `mprotein = cycling_cells + resistant_cells + sum(damaged_cells1..3)` | `g/dL` | Sum of five `g/dL` states; `addSd = 0.276 g/dL` | Exact |
+
+# Structural and mechanistic verification
+
+No drug plasma concentrations were measured in CoMMpass IA16, so PKNCA pharmacokinetic validation does not apply. Instead, we verify the packaged model against exact analytical identities (drug-free exponential growth, K-PD infusion steady state, time-varying `TUM_T4_14` growth-rate jump, and covariate shifts) and against the published M-protein trajectories and VPC behavior (Figures S1 and S3).
+
+```{r deterministic-checks}
+mod <- rxode2::rxode(readModelDb("Otani_2024_bortezomib_lenalidomide_dexamethasone_mprotein"))
+mod_typ <- rxode2::zeroRe(mod)
+
+# 1. Analytical drug-free identity (kkill = 0):
+#    cycling_cells(t) = rbase * (1 - fres) * exp(kge_sens * t)
+#    resistant_cells(t) = rbase * fres * exp(kge * (1 + 0.42 * TUM_T4_14) * t)
+#    damaged_cells1..3(t) = 0
+ev_nodrug <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = c(0, 30, 90, 180, 360), evid = 0L, amt = 0, rate = 0,
+    cmt = "cycling_cells",
+    RISS_II = 0, RISS_III = 0, RESP_VGPR = 0, RESP_PR = 0, RESP_SD = 0,
+    TUM_T4_14 = 0
+  ),
+  tibble::tibble(
+    id = 2L, time = c(0, 30, 90, 180, 360), evid = 0L, amt = 0, rate = 0,
+    cmt = "cycling_cells",
+    RISS_II = 1, RISS_III = 0, RESP_VGPR = 0, RESP_PR = 1, RESP_SD = 0,
+    TUM_T4_14 = 1
+  )
+)
+stopifnot(!anyDuplicated(unique(ev_nodrug[, c("id", "time", "evid")])))
+
+sim_nodrug <- rxode2::rxSolve(
+  mod_typ, events = ev_nodrug,
+  rtol = 1e-10, atol = 1e-12,
+  keep = c("RISS_II", "RESP_PR", "TUM_T4_14")
+) |> as.data.frame()
+
+y0_1 <- 2.34
+fr_1 <- 1.22e-3
+y0_2 <- 2.34 * exp(0.472)
+fr_2 <- plogis(qlogis(1.22e-3) + 4.11)
+gs <- 0.007137
+gr <- 8.21e-4
+
+sim_nodrug <- sim_nodrug |>
+  dplyr::mutate(
+    exact_mp = dplyr::if_else(
+      id == 1L,
+      y0_1 * ((1 - fr_1) * exp(gs * time) + fr_1 * exp(gr * time)),
+      y0_2 * ((1 - fr_2) * exp(gs * time) + fr_2 * exp(gr * 1.42 * time))
+    ),
+    rel_err = abs(mprotein / exact_mp - 1)
+  )
+
+# Measured ~4e-10 at rtol=1e-10, atol=1e-12; bound 1e-7 leaves >100x headroom
+stopifnot(max(sim_nodrug$rel_err) < 1e-7)
+stopifnot(max(abs(sim_nodrug$damaged_cells1)) < 1e-12)
+
+# 2. K-PD infusion steady-state check:
+#    With kel = log(2)/day and constant infusion RATE over 30 days,
+#    depot_kpd(t) = (RATE / log(2)) * (1 - 2^(-t)).
+rate_bor <- 5 * log(2) * (2.7 * 4 / 21)
+rate_dex <- 5 * log(2) * (40 / 7)
+rate_len <- 5 * log(2) * (25 * 21 / 28)
+
+ev_kpd <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L, time = 0, evid = 1L,
+    amt = c(rate_bor, rate_dex, rate_len) * 30,
+    rate = c(rate_bor, rate_dex, rate_len),
+    cmt = c("depot_kpd_bortezomib", "depot_kpd_dexamethasone", "depot_kpd_lenalidomide")
+  ),
+  tibble::tibble(
+    id = 1L, time = c(0, 1, 2, 5, 10, 20, 30), evid = 0L,
+    amt = 0, rate = 0, cmt = "cycling_cells"
+  )
+) |>
+  dplyr::mutate(
+    RISS_II = 0, RISS_III = 0, RESP_VGPR = 0, RESP_PR = 1, RESP_SD = 0,
+    TUM_T4_14 = 0
+  ) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+sim_kpd <- rxode2::rxSolve(mod_typ, events = ev_kpd, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+
+kpd_err <- max(
+  abs(sim_kpd$depot_kpd_bortezomib - (rate_bor / log(2)) * (1 - 2^(-sim_kpd$time))),
+  abs(sim_kpd$depot_kpd_dexamethasone - (rate_dex / log(2)) * (1 - 2^(-sim_kpd$time))),
+  abs(sim_kpd$depot_kpd_lenalidomide - (rate_len / log(2)) * (1 - 2^(-sim_kpd$time)))
+)
+stopifnot(kpd_err < 1e-6)
+
+# 3. Time-varying TUM_T4_14 switch at day 180 under explicit LOCF interpolation
+ev_tv <- tibble::tibble(
+  id = 1L, time = c(0, 90, 180, 270, 360), evid = 0L, amt = 0, rate = 0,
+  cmt = "cycling_cells",
+  RISS_II = 0, RISS_III = 0, RESP_VGPR = 0, RESP_PR = 1, RESP_SD = 0,
+  TUM_T4_14 = c(0, 0, 1, 1, 1)
+)
+sim_tv <- rxode2::rxSolve(
+  mod_typ, events = ev_tv,
+  covsInterpolation = "locf",
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+slope_pre  <- log(sim_tv$resistant_cells[sim_tv$time == 180] /
+                  sim_tv$resistant_cells[sim_tv$time == 0]) / 180
+slope_post <- log(sim_tv$resistant_cells[sim_tv$time == 360] /
+                  sim_tv$resistant_cells[sim_tv$time == 180]) / 180
+stopifnot(abs(slope_pre / gr - 1) < 1e-7)
+stopifnot(abs(slope_post / (1.42 * gr) - 1) < 1e-7)
+
+identity_tbl <- tibble::tibble(
+  check = c(
+    "Drug-free analytical M-protein (max rel error)",
+    "K-PD infusion analytic trajectory (max abs error, mg)",
+    "Pre-switch resistant growth rate (1/day)",
+    "Post-switch t(4;14)+ resistant growth rate (1/day)"
+  ),
+  expected = c(0, 0, gr, 1.42 * gr),
+  observed = c(max(sim_nodrug$rel_err), kpd_err, slope_pre, slope_post)
+)
+
+identity_tbl |>
+  dplyr::rename(
+    "Verification check" = check,
+    "Analytical target"  = expected,
+    "Simulated value"    = observed
+  ) |>
+  knitr::kable(digits = 6, caption = "Deterministic verification against analytical solutions.")
+```
+
+# Typical-value covariate effects and IMWG relapse trajectories
+
+The three retained covariates act on distinct biological features of the M-protein trajectory: baseline R-ISS stage shifts initial burden (`rbase`), IMWG first response after two cycles strongly separates the initial resistant clone fraction (`fres`: 0.122% for CR, 2.72% for VGPR, 6.93% for PR, 16.0% for SD), and t(4;14) accelerates resistant-clone regrowth by +42%.
+
+To match the authors' CoMMpass IA16 Monolix dataset (`IA16_113021_training300pts.csv`, Supplement Data S1), standard VRd dosing enters the three K-PD compartments as continuous zero-order infusions over the treatment duration with `rate = 5 * log(2) * daily_avg_dose_mg` (for typical VRd: bortezomib 2.7 mg on days 1, 4, 8, 11 of a 21-day cycle -> `rate = 1.782 mg/day`; dexamethasone 40 mg weekly -> `rate = 19.804 mg/day`; lenalidomide 25 mg days 1-21 of a 28-day cycle -> `rate = 64.983 mg/day`; see Assumptions and deviations for the dataset's `5 * log(2)` scaling factor).
+
+```{r covariate-trajectories}
+make_typ_vrd <- function(id_val, label, riss2, riss3, vgpr, pr, sd_resp, t414,
+                         dur_bor = 120, dur_dex = 180, dur_len = 360, tmax = 720) {
+  doses <- tibble::tibble(
+    id = id_val,
+    time = c(0, 0, 0),
+    evid = 1L,
+    amt = c(
+      1.782378 * dur_bor,
+      19.804205 * dur_dex,
+      64.982548 * dur_len
+    ),
+    rate = c(1.782378, 19.804205, 64.982548),
+    cmt = c("depot_kpd_bortezomib", "depot_kpd_dexamethasone", "depot_kpd_lenalidomide")
+  )
+  obs <- tibble::tibble(
+    id = id_val,
+    time = seq(0, tmax, by = 10),
+    evid = 0L,
+    amt = 0,
+    rate = 0,
+    cmt = "cycling_cells"
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::mutate(
+      profile = label,
+      RISS_II = riss2,
+      RISS_III = riss3,
+      RESP_VGPR = vgpr,
+      RESP_PR = pr,
+      RESP_SD = sd_resp,
+      TUM_T4_14 = t414
+    ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_profiles <- dplyr::bind_rows(
+  make_typ_vrd(1L, "CR, t(4;14)- (R-ISS II)",   1, 0, 0, 0, 0, 0),
+  make_typ_vrd(2L, "VGPR, t(4;14)- (R-ISS II)", 1, 0, 1, 0, 0, 0),
+  make_typ_vrd(3L, "PR, t(4;14)- (R-ISS II)",   1, 0, 0, 1, 0, 0),
+  make_typ_vrd(4L, "SD, t(4;14)- (R-ISS II)",   1, 0, 0, 0, 1, 0),
+  make_typ_vrd(5L, "SD, t(4;14)+ (R-ISS II)",   1, 0, 0, 0, 1, 1)
+)
+stopifnot(!anyDuplicated(unique(ev_profiles[, c("id", "time", "evid")])))
+
+sim_prof <- rxode2::rxSolve(
+  mod_typ, events = ev_profiles,
+  keep = c("profile"),
+  rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+# Verify expected baseline M0 = 2.34 * exp(0.472) = 3.751 g/dL and ordering of nadirs
+prof_summary <- sim_prof |>
+  dplyr::group_by(profile) |>
+  dplyr::summarise(
+    baseline_g_dL = mprotein[time == 0][1],
+    nadir_g_dL    = min(mprotein),
+    day_nadir     = time[which.min(mprotein)],
+    day_720_g_dL  = mprotein[time == 720][1],
+    .groups = "drop"
+  )
+
+stopifnot(all(abs(prof_summary$baseline_g_dL - 2.34 * exp(0.472)) < 1e-4))
+stopifnot(
+  prof_summary$nadir_g_dL[prof_summary$profile == "SD, t(4;14)- (R-ISS II)"] >
+    prof_summary$nadir_g_dL[prof_summary$profile == "PR, t(4;14)- (R-ISS II)"],
+  prof_summary$nadir_g_dL[prof_summary$profile == "PR, t(4;14)- (R-ISS II)"] >
+    prof_summary$nadir_g_dL[prof_summary$profile == "VGPR, t(4;14)- (R-ISS II)"],
+  prof_summary$day_720_g_dL[prof_summary$profile == "SD, t(4;14)+ (R-ISS II)"] >
+    prof_summary$day_720_g_dL[prof_summary$profile == "SD, t(4;14)- (R-ISS II)"]
+)
+
+prof_summary |>
+  dplyr::rename(
+    "Patient profile"       = profile,
+    "Baseline (g/dL)"       = baseline_g_dL,
+    "Nadir (g/dL)"          = nadir_g_dL,
+    "Nadir day"             = day_nadir,
+    "Day 720 M-protein (g/dL)" = day_720_g_dL
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value M-protein kinetics across first-response and t(4;14) profiles.")
+```
+
+```{r figure-s3-concept}
+# Illustrates the two-population mechanism behind Figure S3 of Otani 2024:
+# deeper initial response (CR/VGPR) yields a minimal resistant pool and
+# prolonged suppression, whereas SD + t(4;14)+ drives early biochemical relapse.
+ggplot(sim_prof, aes(x = time / 30.4375, y = mprotein, colour = profile)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.01, linetype = "dashed", colour = "grey50") +
+  labs(
+    x = "Treatment duration (months)",
+    y = "Serum M-protein (g/dL)",
+    colour = "Profile",
+    title = "Typical-value serum M-protein trajectories by IMWG first response and t(4;14)",
+    caption = "Illustrates the non-relapsing vs relapsing trajectories shown in Figure S3 of Otani et al. (2024)."
+  ) +
+  theme_bw()
+```
+
+# Virtual cohort and Figure S1 visual predictive check
+
+Original patient-level observations are simulated here using a virtual cohort of `n = 200` newly diagnosed multiple myeloma patients whose baseline R-ISS stage, IMWG first response, and t(4;14) frequencies match the Table 1 training cohort (`n = 300`). Each virtual patient receives VRd K-PD infusions with treatment durations sampled around the CoMMpass training medians (bortezomib 120 days, dexamethasone 135 days, lenalidomide 180 days).
+
+```{r virtual-cohort-vpc}
+set.seed(202412)
+n_virt <- 200L
+
+stage <- sample(c(1L, 2L, 3L), n_virt, replace = TRUE, prob = c(0.353, 0.383, 0.264))
+fstresp <- sample(c("CR", "VGPR", "PR", "SD"), n_virt, replace = TRUE,
+                  prob = c(0.006, 0.323, 0.630, 0.041))
+t414 <- rbinom(n_virt, 1L, prob = 0.143)
+
+# Treatment durations (days) reflecting CoMMpass IA16 observational medians
+dur_bor <- round(pmax(28, rlnorm(n_virt, meanlog = log(120), sdlog = 0.35)))
+dur_dex <- round(pmax(28, rlnorm(n_virt, meanlog = log(135), sdlog = 0.40)))
+dur_len <- round(pmax(28, rlnorm(n_virt, meanlog = log(180), sdlog = 0.45)))
+
+subj <- tibble::tibble(
+  id = seq_len(n_virt),
+  RISS_II = as.numeric(stage == 2L),
+  RISS_III = as.numeric(stage == 3L),
+  RESP_VGPR = as.numeric(fstresp == "VGPR"),
+  RESP_PR = as.numeric(fstresp == "PR"),
+  RESP_SD = as.numeric(fstresp == "SD"),
+  TUM_T4_14 = as.numeric(t414),
+  dur_bor = dur_bor,
+  dur_dex = dur_dex,
+  dur_len = dur_len
+)
+
+doses_vpc <- dplyr::bind_rows(
+  subj |> dplyr::transmute(
+    id, time = 0, evid = 1L, amt = 1.782378 * dur_bor, rate = 1.782378,
+    cmt = "depot_kpd_bortezomib",
+    RISS_II, RISS_III, RESP_VGPR, RESP_PR, RESP_SD, TUM_T4_14
+  ),
+  subj |> dplyr::transmute(
+    id, time = 0, evid = 1L, amt = 19.804205 * dur_dex, rate = 19.804205,
+    cmt = "depot_kpd_dexamethasone",
+    RISS_II, RISS_III, RESP_VGPR, RESP_PR, RESP_SD, TUM_T4_14
+  ),
+  subj |> dplyr::transmute(
+    id, time = 0, evid = 1L, amt = 64.982548 * dur_len, rate = 64.982548,
+    cmt = "depot_kpd_lenalidomide",
+    RISS_II, RISS_III, RESP_VGPR, RESP_PR, RESP_SD, TUM_T4_14
+  )
+)
+
+obs_times <- c(0, 30, 60, 90, 120, 180, 270, 360, 450, 540, 630, 720, 900, 1080)
+obs_vpc <- subj |>
+  dplyr::select(id, RISS_II, RISS_III, RESP_VGPR, RESP_PR, RESP_SD, TUM_T4_14) |>
+  tidyr::crossing(time = obs_times) |>
+  dplyr::mutate(evid = 0L, amt = 0, rate = 0, cmt = "cycling_cells")
+
+ev_vpc <- dplyr::bind_rows(doses_vpc, obs_vpc) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+# Note: maxsteps = 1e6 accommodates stiff sensitive-cell decay on extreme kkill draws
+sim_vpc <- rxode2::rxSolve(
+  mod, events = ev_vpc,
+  maxsteps = 1e6,
+  keep = c("RISS_II", "RISS_III", "RESP_PR", "TUM_T4_14")
+) |> as.data.frame()
+
+stopifnot(!anyNA(sim_vpc$mprotein))
+
+# Apply the 0.01 g/dL LOQ floor for log-scale display (mirroring Figure S1B)
+vpc_sum <- sim_vpc |>
+  dplyr::mutate(mp_loq = pmax(sim, 0.01)) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    q10 = quantile(mp_loq, 0.10),
+    q50 = quantile(mp_loq, 0.50),
+    q90 = quantile(mp_loq, 0.90),
+    ipred_q50 = quantile(mprotein, 0.50),
+    .groups = "drop"
+  )
+
+# Cohort-level sanity checks against Table 1 / Figure S1 (robust across thread counts):
+# Baseline median ~3.1-3.5 g/dL (Table 1 training median = 3.2 g/dL);
+# nadir median drops well below 1.0 g/dL (Figure S1 observed nadir ~0.4 g/dL);
+# 10th percentile falls to the 0.01 g/dL LOQ during VRd treatment (Results p. 2128).
+base_med <- vpc_sum$ipred_q50[vpc_sum$time == 0]
+nadir_med <- min(vpc_sum$ipred_q50[vpc_sum$time >= 90 & vpc_sum$time <= 360])
+stopifnot(base_med > 2.4 && base_med < 4.2)
+stopifnot(nadir_med < 0.8)
+stopifnot(min(vpc_sum$q10[vpc_sum$time >= 90 & vpc_sum$time <= 360]) <= 0.05)
+
+vpc_sum |>
+  dplyr::filter(time %in% c(0, 90, 180, 360, 720, 1080)) |>
+  dplyr::rename(
+    "Time (days)"        = time,
+    "10th pct (g/dL)"    = q10,
+    "50th pct (g/dL)"    = q50,
+    "90th pct (g/dL)"    = q90,
+    "IPRED median (g/dL)" = ipred_q50
+  ) |>
+  knitr::kable(digits = 3, caption = "Simulated virtual-cohort (n = 200) M-protein percentiles over 3 years.")
+```
+
+```{r figure-s1}
+# Replicates Figure S1A (linear) and Figure S1B (log10) of Otani 2024
+vpc_long <- dplyr::bind_rows(
+  vpc_sum |> dplyr::mutate(scale = "A. Linear scale"),
+  vpc_sum |> dplyr::mutate(scale = "B. Log10 scale")
+)
+
+p_lin <- ggplot(vpc_sum, aes(x = time)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "#4682B4", alpha = 0.20) +
+  geom_line(aes(y = q90), colour = "#4682B4", linetype = "dashed") +
+  geom_line(aes(y = q50), colour = "#B22222", linewidth = 0.9) +
+  geom_line(aes(y = q10), colour = "#4682B4", linetype = "dashed") +
+  coord_cartesian(ylim = c(0, 7)) +
+  labs(
+    x = "Time (days)",
+    y = "Serum M-protein (g/dL)",
+    title = "Figure S1A replication -- Virtual-cohort VPC (linear scale)",
+    caption = "Replicates Figure S1A of Otani et al. (2024): 10th, 50th, and 90th percentiles (n = 200)."
+  ) +
+  theme_bw()
+
+p_log <- ggplot(vpc_sum, aes(x = time)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "#4682B4", alpha = 0.20) +
+  geom_line(aes(y = q90), colour = "#4682B4", linetype = "dashed") +
+  geom_line(aes(y = q50), colour = "#B22222", linewidth = 0.9) +
+  geom_line(aes(y = q10), colour = "#4682B4", linetype = "dashed") +
+  geom_hline(yintercept = 0.01, linetype = "dotted", colour = "grey40") +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)",
+    y = "Serum M-protein (g/dL, log10 scale)",
+    title = "Figure S1B replication -- Virtual-cohort VPC (log10 scale)",
+    caption = "Replicates Figure S1B of Otani et al. (2024); dotted line = 0.01 g/dL LOQ."
+  ) +
+  theme_bw()
+
+print(p_lin)
+print(p_log)
+```
+
+# Diagnostic comparison: Monolix `summary.txt` vs printed Table 2 row swap
+
+Printed Table 2 lists `g_s = 8.2e-4 /day` and `g_r = 7.1e-3 /day` (swapped relative to the authors' Monolix training-set `summary.txt`, which gives `kgs_pop = 0.007137 /day` and `kgr_pop = 8.21e-4 /day`). Table 2's own nonparametric bootstrap column confirms the swap: the bootstrap mean for `g_r` is `7.93e-4 /day` (95% CI `5.35e-4` to `1.25e-3`), which contains `8.21e-4` and excludes `7.1e-3` by more than five-fold. The comparison below shows a typical R-ISS II, PR, t(4;14)-negative patient under both parameterizations:
+
+```{r table2-swap-check}
+ev_cmp <- make_typ_vrd(1L, "PR, R-ISS II, t(4;14)-", 1, 0, 0, 1, 0, 0, tmax = 1080)
+
+sim_correct <- rxode2::rxSolve(mod_typ, events = ev_cmp, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |>
+  dplyr::mutate(parameter_set = "Monolix summary.txt (gs=7.14e-3, gr=8.21e-4)")
+
+mod_swapped <- mod_typ |>
+  rxode2::ini(lkge_sens = log(8.2e-4), lkge = log(7.1e-3))
+
+sim_swapped <- rxode2::rxSolve(mod_swapped, events = ev_cmp, rtol = 1e-8, atol = 1e-10) |>
+  as.data.frame() |>
+  dplyr::mutate(parameter_set = "Printed Table 2 literal (gs=8.2e-4, gr=7.1e-3)")
+
+# Verify that the literal Table 2 swap explodes past 100 g/dL by day 1080 while
+# the Monolix summary.txt estimate stays in the clinical range (~0.6 g/dL)
+stopifnot(sim_correct$mprotein[sim_correct$time == 1080] < 2.0)
+stopifnot(sim_swapped$mprotein[sim_swapped$time == 1080] > 100.0)
+
+swap_tbl <- tibble::tibble(
+  time = c(0, 180, 360, 720, 1080),
+  mp_correct = sim_correct$mprotein[match(c(0, 180, 360, 720, 1080), sim_correct$time)],
+  mp_swapped = sim_swapped$mprotein[match(c(0, 180, 360, 720, 1080), sim_swapped$time)]
+)
+
+swap_tbl |>
+  dplyr::rename(
+    "Time (days)"                                = time,
+    "Monolix summary.txt M-protein (g/dL)"       = mp_correct,
+    "Printed Table 2 swapped M-protein (g/dL)"   = mp_swapped
+  ) |>
+  knitr::kable(digits = 3, caption = "Effect of the Table 2 gs/gr row swap on a typical R-ISS II, PR patient.")
+```
+
+# Assumptions and deviations
+
+- **Correction of two row-swap errors in printed Table 2 (authors' published Monolix code and output used):** Supplement Data S1 provides the exact Monolix model (`601-y0-gsgr-covariate+regressor.txt`), project file (`602-gsgr-y0-YVALConly-trainingset-etaonK-covmodel-final.mlxtran`), training-set output (`summary.txt`, OFV = 2745.03, BICc = 2864.81 matching Table 3 to two decimal places), and drug-ID mapping (`BorDexLen_IA16_TNUM_CLARIFICATION.txt`). Two parameter pairs are transposed in printed Table 2 relative to the fitted output:
+  1. **Sensitive vs resistant growth rates (`g_s` vs `g_r`):** `summary.txt` gives `kgs_pop = 0.007137 /day` (RSE 22.0%, no IIV) and `kgr_pop = 8.21e-4 /day` (RSE 11.3%, `omega_kgr = 1.30`, `corr(kgr, fr) = -0.494`). Printed Table 2 swaps the two point estimates (`g_s = 8.2e-4`, `g_r = 7.1e-3`) while leaving the RSEs, IIV, shrinkage, and bootstrap CI (`g_r` bootstrap mean `7.93e-4`, 95% CI `5.35e-4` to `1.25e-3`) on their original rows. As demonstrated above, the literal Table 2 `g_r = 7.1e-3 /day` causes predicted M-protein to explode above 100 g/dL by year 3, contradicting Figure S1.
+  2. **Lenalidomide vs dexamethasone kill parameters (`k_len` vs `k_dex`):** `601-y0-gsgr-covariate+regressor.txt`, `BorDexLen_IA16_TNUM_CLARIFICATION.txt`, `app.R`, and `IA16_113021_training300pts.csv` uniformly assign `cmt = 3 / d3 / k3` to bortezomib, `cmt = 6 / d6 / k6` to dexamethasone (`k6_pop = 1.82`, `omega_k6 = 1.49`), and `cmt = 8 / d8 / k8` to lenalidomide (`k8_pop = 0.0312`, `omega_k8 = 1.04`). Printed Table 2 lists the drugs in VRd order (`k_bor`, `k_len`, `k_dex`) and transcribes `k3`, `k6`, `k8` in numerical order, swapping dexamethasone and lenalidomide (both fixed effects and IIVs).
+  The packaged model follows `summary.txt` and the Monolix code for both pairs, retaining full `summary.txt` precision (`beta_y0_STAGE_2 = 0.472`, `beta_y0_STAGE_3 = 0.371`, `fr_pop = 1.22e-3`, `beta_fr_FSTRESP_SD = 5.049`, `addSd = 0.276`, `omega_y0 = 0.531`, `corr_kgr_fr = -0.494`).
+- **K-PD infusion compartments and CoMMpass dataset dosing rate scaling:** The printed text (Eq. 1) describes `Bor`, `Len`, and `Dex` as daily averaged amounts (`mg/day`), whereas the fitted Monolix code (`601-y0-gsgr-covariate+regressor.txt`) implements three first-order K-PD infusion compartments (`d3`, `d6`, `d8`) with fixed shared elimination rate `kel = log(2) /day` fed by `TAMT` and `RATE` from `IA16_113021_training300pts.csv`. Across the CoMMpass dataset, infusion rates are constructed as `RATE = 5 * log(2) * daily_avg_dose_mg` (yielding steady-state compartment amounts `d_ss = 5 * daily_avg_dose_mg`). The packaged model reproduces the exact Monolix ODEs (`kel = log(2)` /day), and simulations reproducing the fitted study should supply `rate = 5 * log(2) * daily_avg_dose_mg` (and `amt = rate * duration`).
+- **Additional minor typographic discrepancies noted in the paper:**
+  - Table 2 prints `(g/dL)` next to `beta_1 ~ R-ISS stage II` and `beta_2 ~ R-ISS stage III`; the `.mlxtran` file confirms `y0` is `logNormal`, so `0.472` and `0.371` are dimensionless log-scale coefficients (`exp(0.472) = 1.60` and `exp(0.371) = 1.45`), which matches the empirical baseline M-protein medians by R-ISS stage in `IA16_113021_training300pts.csv` (2.30, 3.90, and 3.30 g/dL for stages I, II, and III).
+  - Methods (p. 2127) prints the LOQ once as `0.01 mg/L`; Methods (p. 2125) and Figure S1 confirm `0.01 g/dL`.
+  - Results (p. 2127) prints overall median baseline M-protein as `3.3 mg/dL`; Table 1 confirms `3.2 g/dL` (training) and `3.5 g/dL` (testing).
+  - Abstract and Results report testing-set ROC AUC as `0.828` (`82.8%`), whereas Figure 3 panel and caption report `0.829` (`82.9%`).
+- **Baseline time origin and covariate interpolation:** CoMMpass `DAYOBS` starts at day 1 (`t_0 = 1` in the Monolix script); the packaged model sets initial conditions at `t = 0` per Eqs. 4 and 7 (shift `time = DAYOBS - 1` when replaying CoMMpass records). When `TUM_T4_14` varies over time, build event tables for last-observation-carried-forward (`covsInterpolation = "locf"`).
+- **Virtual cohort simplification:** Figure S1 in Otani et al. (2024) applies dropout-corrected binning to the observational CoMMpass patients (who leave first-line follow-up upon relapse/switch to second-line therapy). The virtual cohort above uses fixed VRd infusion durations without informative dropout, so late-time (>720 day) 90th-percentile curves reflect uncensored resistant-clone regrowth.
+- **Errata check:** No published erratum or corrigendum for Otani et al. (2024, doi:10.1002/psp4.13225) was found in PubMed or CPT:PSP as of 2026-12-20.

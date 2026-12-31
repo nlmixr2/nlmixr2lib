@@ -1,0 +1,19 @@
+names:
+- logitfplacebo
+type: paper-named-param
+role: Logit of the fraction `A` in (0, 1) of the baseline response that remains once
+  an asymptotic exponential placebo effect has reached its plateau, `fplacebo <- expit(logitfplacebo)`,
+  in a term such as `log((1 - fplacebo) * exp(-kplacebo * t) + fplacebo)`. Kept on
+  the logit scale the source estimates it on, so the fraction stays in (0, 1) under
+  any random effect.
+source_aliases:
+- alias: phi
+  note: '`phi` -- Gupta 1999 Eq. 5, `A = exp(phi + eta4) / (1 + exp(phi + eta4))`.'
+  from: bullet
+example_models: Gupta_1999_oxybutynin_uui.R
+notes: Ratified 2026-12-23 alongside the Gupta 1999 oxybutynin extraction. Follows
+  the logit-fraction family `logitfdepot`, `logitfm`, `logitfrel`, with the `placebo`
+  token as in `kplacebo`. Its IIV, when estimated, is `etalogitfplacebo`, additive
+  on the logit scale.
+gloss: canonical logit of the asymptotic placebo retention fraction
+section: Paper-named mechanistic parameters

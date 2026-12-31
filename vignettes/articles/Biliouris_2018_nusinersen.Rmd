@@ -68,10 +68,10 @@ entry.
 |--------------------|-------|-----------------|
 | `V1 = 150 mL` (CSF adult) | `lv_csf = fixed(log(150))` | `$THETA(1) 150 FIX ; (1. V1) mL` |
 | `V2 = 937 mL` (plasma) | `lv_plasma = fixed(log(937))` | `$THETA(2) 937 FIX ; (2. V2) mL` |
-| `V3 = 1.91 mL` (cervical SC) | `lv_cerv = fixed(log(1.91))` | `$THETA(3) 1.91 FIX ; (3. V3) mL` |
+| `V3 = 1.91 mL` (cervical SC) | `lv_spinal_cord_cervical = fixed(log(1.91))` | `$THETA(3) 1.91 FIX ; (3. V3) mL` |
 | `V4 = 53.8 mL` (brain) | `lv_brain = fixed(log(53.8))` | `$THETA(4) 53.8 FIX ; (4. V4) mL` |
-| `V6 = 1.08 mL` (lumbar SC) | `lv_lumb = fixed(log(1.08))` | `$THETA(20) 1.08 FIX ; (20. V6) mL` |
-| `V8 = 1.52 mL` (thoracic SC) | `lv_thor = fixed(log(1.52))` | `$THETA(25) 1.52 FIX ; (25. V8) mL` |
+| `V6 = 1.08 mL` (lumbar SC) | `lv_spinal_cord_lumbar = fixed(log(1.08))` | `$THETA(20) 1.08 FIX ; (20. V6) mL` |
+| `V8 = 1.52 mL` (thoracic SC) | `lv_spinal_cord_thoracic = fixed(log(1.52))` | `$THETA(25) 1.52 FIX ; (25. V8) mL` |
 | `V9 = 2.11 mL` (pons) | `lv_pons = fixed(log(2.11))` | `$THETA(28) 2.11 FIX ; (28. V9) mL` |
 | `K12 = 0.0891 1/h` (CSF -> plasma) | `lk_csf_plasma` | `$THETA(9) 0.0891 FIX ; (9. K12)` |
 | `K20 = 0.206 1/h` (plasma elim) | `lkel` | `$THETA(10) 0.206 FIX ; (10. K20)` |

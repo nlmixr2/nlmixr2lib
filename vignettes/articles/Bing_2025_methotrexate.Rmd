@@ -1,0 +1,660 @@
+---
+title: "Methotrexate and 7-hydroxymethotrexate (Bing 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methotrexate and 7-hydroxymethotrexate (Bing 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tibble)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE}
+.mod_meta <- rxode2::rxode(readModelDb("Bing_2025_methotrexate"))
+```
+
+* Citation: `r .mod_meta$meta$reference`
+* Description: `r .mod_meta$meta$description`
+* Article: [Cancer Med 2025;14(2):e70516](https://doi.org/10.1002/cam4.70516)
+
+# Population
+
+The model was developed prospectively in 60 pediatric patients with non-Hodgkin
+lymphoma (NHL) receiving high-dose intravenous methotrexate (HD-MTX) at Beijing
+Children's Hospital between September 2022 and July 2023 (Bing 2025, Table 1).
+The cohort comprised 48 males (80.0%) and 12 females (20.0%), with a median age
+of 9.25 years (Table 1 prints 9.3 years; mean 9.6 +/- 3.5, range 3.3-16.9
+years), a median body weight of 24.65 kg (Table 1 prints 24.7 kg; mean 34.2 +/-
+18.0, range 12.2-99.0 kg in Table 1 and 13.2-99 kg in Results), and a median
+body surface area (BSA) of 1.2 m^2 (mean 1.1 +/- 0.36, range 0.5-1.7 m^2).
+Baseline aspartate aminotransferase (AST) had a median of 27.0 U/L (mean 35.1
++/- 30.2, range 6.6-207.6 U/L), serum creatinine had a median of 35.5 umol/L
+(range 12.5-126.8 umol/L), and glomerular filtration rate had a median of 145.5
+mL/min/1.73 m^2 (range 48.8-312.9 mL/min/1.73 m^2).
+
+Pathological subtypes were B-cell lymphoma (n = 47, 78.3%) and T-cell lymphoma
+(n = 13, 21.7%). Dosing depended on pathology and tolerance: typically 3 g/m^2
+given as a fast infusion over 3-4 h for B-cell lymphoma, and 5 g/m^2 given as a
+24-h infusion (1/10 of the dose over the initial 0.5 h followed by 9/10 over
+23.5 h) for lymphoblastic / T-cell lymphoma, accompanied by hydration, urine
+alkalinization, and leucovorin rescue starting at 42 h. Blood samples were
+collected starting at 45 h post-dose and every 24 h thereafter until MTX fell
+below 0.1 umol/L, contributing 280 plasma concentrations (140 MTX and 140
+7-OHMTX) quantified by HPLC-MS/MS (LLOQ 1 ng/mL). Among 45 patients monitored
+for renal function, 10 developed acute kidney injury (AKI) by KDIGO criteria.
+
+The same information is available programmatically via the model's `population`
+metadata (`rxode2::rxode(readModelDb("Bing_2025_methotrexate"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Bing_2025_methotrexate.R`. The table below
+collects every parameter and structural equation in one place for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvc` (MTX central volume, `tvVcMTX`) | 258.2 L (RSE 71.4%) | Table 2, final model column |
+| `lvp` (MTX peripheral volume at AST 27 U/L, `tvVpMTX`) | 321.6 L (RSE 20.1%) | Table 2, final model column; Results VpMTX equation |
+| `lcl` (MTX central clearance, `tvCLMTX`) | 56.7 L/h (RSE 12.8%) | Table 2, final model column |
+| `lq` (MTX intercompartmental clearance, `tvQMTX`) | 19.2 L/h (RSE 24.2%) | Table 2, final model column |
+| `fm` (MTX fraction metabolized to 7-OHMTX, `Fm`) | 0.1 (fixed) | Methods (Base Structural Model); Results (PopPK Modeling); Figure 1 |
+| `lvc_7ohmtx` (7-OHMTX central volume, `tvVc7-OHMTX`) | 173.4 L (RSE 21.2%) | Table 2, final model column |
+| `lcl_7ohmtx` (7-OHMTX clearance, `tvCL7-OHMTX`) | 10.6 L/h (RSE 12.6%) | Table 2, final model column |
+| `e_ast_vp` (AST power exponent on `VpMTX`, `theta_AST`) | -0.4 (RSE -47.5%) | Table 2, final model column; Results VpMTX equation |
+| `etalvc` (IIV on `VcMTX`) | 1.5438 (191.9% CV, RSE 106.6%) | Table 2, final model (`log(1.919^2 + 1)`) |
+| `etalvp` (IIV on `VpMTX`) | 0.01701 (13.1% CV, RSE 81.2%) | Table 2, final model (`log(0.131^2 + 1)`) |
+| `etalcl` (IIV on `CLMTX`) | 0.04437 (21.3% CV, RSE 27.2%) | Table 2, final model (`log(0.213^2 + 1)`) |
+| `etalvc_7ohmtx` (IIV on `Vc7-OHMTX`) | 0.2736 (56.1% CV, RSE 42.9%) | Table 2, final model (`log(0.561^2 + 1)`) |
+| `etalcl_7ohmtx` (IIV on `CL7-OHMTX`) | 0.07969 (28.8% CV, RSE 19.5%) | Table 2, final model (`log(0.288^2 + 1)`) |
+| `propSd` (MTX proportional residual error, `sigma MTX`) | 0.27 (RSE 10.8%) | Table 2, final model; Equation 3 |
+| `propSd_7ohmtx` (7-OHMTX proportional residual error, `sigma 7-OHMTX`) | 0.25 (RSE 17.1%) | Table 2, final model; Equation 3 |
+| `vp <- exp(lvp + etalvp) * (AST / 27)^e_ast_vp` | n/a | Equation 1, Equation 5, and Results VpMTX equation |
+| `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(central_7ohmtx)` | n/a | Figure 1 three-compartment chain schematic |
+| `Cc <- central / vc`, `Cc_7ohmtx <- central_7ohmtx / vc_7ohmtx` | n/a | Methods (umol dosing and umol/L concentrations; Equation 7) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. We construct a two-arm
+virtual pediatric NHL cohort matching the Table 1 baseline distributions
+(150 participants per regimen, disjoint subject IDs):
+
+1. **B-cell NHL regimen (`3 g/m^2 over 3.5 h`)**: 3 g/m^2 MTX infused over
+   3.5 h (midpoint of the reported 3-4 h rapid infusion).
+2. **T-cell NHL regimen (`5 g/m^2 over 24 h`)**: 5 g/m^2 MTX delivered as
+   1/10 of the dose over the first 0.5 h followed by 9/10 over the remaining
+   23.5 h.
+
+Doses are converted from grams to micromoles using the MTX molecular weight
+(454.44 g/mol, so 1 g = 2200.51 umol). Because the model has two observation
+endpoints (`Cc` and `Cc_7ohmtx`), each observation row carries `cmt = "central"`
+and `dvid = 1L` while dose rows carry `dvid = NA_integer_`; `rxSolve()` returns
+both `Cc` and `Cc_7ohmtx` at every observation time.
+
+```{r cohort}
+set.seed(2025)
+rxode2::rxSetSeed(2025)
+
+n_per_arm <- 150L
+mw_mtx <- 454.44
+
+obs_times <- sort(unique(c(
+  0, 0.25, 0.5, 1, 2, 3.5, 4, 6, 8, 12, 18, 24,
+  30, 36, 45, 48, 72, 96, 120, 144, 168, 192, 216
+)))
+
+make_bcell_cohort <- function(n, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  bsa <- pmin(pmax(rnorm(n, mean = 1.1, sd = 0.36), 0.5), 1.7)
+  ast <- pmin(pmax(rlnorm(n, meanlog = log(27.0), sdlog = 0.70), 6.6), 207.6)
+  dose_umol <- 3 * bsa * 1e6 / mw_mtx
+
+  dose_rows <- tibble(
+    id = ids, time = 0, evid = 1L,
+    amt = dose_umol, rate = dose_umol / 3.5,
+    cmt = "central", dvid = NA_integer_
+  )
+  obs_rows <- tibble(
+    id = rep(ids, each = length(obs_times)),
+    time = rep(obs_times, times = n),
+    evid = 0L, amt = NA_real_, rate = NA_real_,
+    cmt = "central", dvid = 1L
+  )
+  per_id <- tibble(
+    id = ids, BSA = bsa, AST = ast, dose_umol = dose_umol,
+    treatment = "3 g/m^2 over 3.5 h (B-cell NHL)"
+  )
+
+  bind_rows(dose_rows, obs_rows) |>
+    left_join(per_id, by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+make_tcell_cohort <- function(n, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  bsa <- pmin(pmax(rnorm(n, mean = 1.1, sd = 0.36), 0.5), 1.7)
+  ast <- pmin(pmax(rlnorm(n, meanlog = log(27.0), sdlog = 0.70), 6.6), 207.6)
+  dose_umol <- 5 * bsa * 1e6 / mw_mtx
+
+  load_rows <- tibble(
+    id = ids, time = 0, evid = 1L,
+    amt = 0.1 * dose_umol, rate = (0.1 * dose_umol) / 0.5,
+    cmt = "central", dvid = NA_integer_
+  )
+  maint_rows <- tibble(
+    id = ids, time = 0.5, evid = 1L,
+    amt = 0.9 * dose_umol, rate = (0.9 * dose_umol) / 23.5,
+    cmt = "central", dvid = NA_integer_
+  )
+  obs_rows <- tibble(
+    id = rep(ids, each = length(obs_times)),
+    time = rep(obs_times, times = n),
+    evid = 0L, amt = NA_real_, rate = NA_real_,
+    cmt = "central", dvid = 1L
+  )
+  per_id <- tibble(
+    id = ids, BSA = bsa, AST = ast, dose_umol = dose_umol,
+    treatment = "5 g/m^2 over 24 h (T-cell NHL)"
+  )
+
+  bind_rows(load_rows, maint_rows, obs_rows) |>
+    left_join(per_id, by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_bcell_cohort(n_per_arm, id_offset = 0L),
+  make_tcell_cohort(n_per_arm, id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We solve both the stochastic population model (including inter-individual
+variability) and the deterministic typical-value model (`rxode2::zeroRe()`).
+
+```{r simulate}
+mod <- readModelDb("Bing_2025_methotrexate")
+
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "AST", "BSA", "dose_umol")
+) |>
+  as.data.frame() |>
+  as_tibble()
+
+# Guard against numerical undershoot or non-finite values
+stopifnot(
+  all(is.finite(sim$Cc)),
+  all(is.finite(sim$Cc_7ohmtx)),
+  all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE)),
+  all(sim$Cc_7ohmtx >= -1e-6 * max(sim$Cc_7ohmtx, na.rm = TRUE))
+)
+```
+
+We also simulate typical-value profiles across the Table 1 AST range
+(6.6, 27, 100, and 207.6 U/L) at the cohort median BSA (1.2 m^2) under the
+3 g/m^2 rapid infusion regimen to inspect the AST covariate effect on `VpMTX`
+and verify closed-form mass balance.
+
+```{r simulate-typical}
+mod_typical <- rxode2::zeroRe(mod)
+ast_levels <- c(6.6, 27.0, 100.0, 207.6)
+typ_bsa <- 1.2
+typ_dose_b <- 3 * typ_bsa * 1e6 / mw_mtx
+typ_dose_t <- 5 * typ_bsa * 1e6 / mw_mtx
+
+typ_times <- sort(unique(c(
+  seq(0, 6, by = 0.25), seq(7, 48, by = 1), seq(52, 240, by = 4)
+)))
+
+make_typ_arm <- function(id_val, dose_val, ast_val, regimen_type, label) {
+  if (regimen_type == "fast") {
+    doses <- tibble(
+      id = id_val, time = 0, evid = 1L,
+      amt = dose_val, rate = dose_val / 3.5,
+      cmt = "central", dvid = NA_integer_
+    )
+  } else {
+    doses <- bind_rows(
+      tibble(
+        id = id_val, time = 0, evid = 1L,
+        amt = 0.1 * dose_val, rate = (0.1 * dose_val) / 0.5,
+        cmt = "central", dvid = NA_integer_
+      ),
+      tibble(
+        id = id_val, time = 0.5, evid = 1L,
+        amt = 0.9 * dose_val, rate = (0.9 * dose_val) / 23.5,
+        cmt = "central", dvid = NA_integer_
+      )
+    )
+  }
+  obs <- tibble(
+    id = id_val, time = typ_times, evid = 0L,
+    amt = NA_real_, rate = NA_real_,
+    cmt = "central", dvid = 1L
+  )
+  bind_rows(doses, obs) |>
+    mutate(AST = ast_val, treatment = label, dose_umol = dose_val) |>
+    arrange(id, time, desc(evid))
+}
+
+typ_events <- bind_rows(
+  lapply(seq_along(ast_levels), function(i) {
+    make_typ_arm(
+      id_val = i,
+      dose_val = typ_dose_b,
+      ast_val = ast_levels[i],
+      regimen_type = "fast",
+      label = paste0("AST = ", ast_levels[i], " U/L")
+    )
+  })
+)
+
+sim_typical_ast <- rxode2::rxSolve(
+  mod_typical,
+  events = typ_events,
+  rtol = 1e-10, atol = 1e-12,
+  keep = c("treatment", "AST", "dose_umol")
+) |>
+  as.data.frame() |>
+  as_tibble()
+```
+
+# Replicate published figures
+
+## Figure 3: Visual predictive check (45-216 h)
+
+Figure 3 of Bing 2025 displays prediction-corrected VPCs for MTX (panel A) and
+7-OHMTX (panel B) across the therapeutic drug monitoring window (45-216 h post
+dose). To mirror the study's exact pathological mix (78.3% B-cell lymphoma,
+21.7% T-cell lymphoma; Table 1), we form a pooled virtual cohort of 192
+subjects (all 150 B-cell subjects plus the first 42 T-cell subjects: 78.1% /
+21.9%) and add the final proportional residual error (`propSd = 0.27` for MTX,
+`propSd_7ohmtx = 0.25` for 7-OHMTX). Simulated medians at 45 h (~0.4 umol/L for
+MTX, ~0.55 umol/L for 7-OHMTX) and 97.5th percentiles (~2.2-2.5 umol/L for both
+analytes) closely reproduce Figure 3A and 3B.
+
+```{r figure-3}
+# Replicates Figure 3 of Bing 2025: VPC of MTX and 7-OHMTX (45-216 h).
+pooled_ids <- c(seq_len(n_per_arm), n_per_arm + seq_len(42L))
+
+vpc_dat <- sim |>
+  filter(id %in% pooled_ids, time >= 45, time <= 216) |>
+  mutate(
+    Y_mtx = Cc * (1 + rnorm(n(), 0, 0.27)),
+    Y_7ohmtx = Cc_7ohmtx * (1 + rnorm(n(), 0, 0.25))
+  ) |>
+  pivot_longer(
+    c(Y_mtx, Y_7ohmtx),
+    names_to = "analyte",
+    values_to = "conc"
+  ) |>
+  mutate(
+    analyte = recode(
+      analyte,
+      Y_mtx = "(A) MTX",
+      Y_7ohmtx = "(B) 7-OHMTX"
+    )
+  ) |>
+  group_by(analyte, time) |>
+  summarise(
+    q025 = quantile(conc, 0.025, na.rm = TRUE),
+    q500 = quantile(conc, 0.500, na.rm = TRUE),
+    q975 = quantile(conc, 0.975, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_dat, aes(x = time, y = q500)) +
+  geom_ribbon(aes(ymin = q025, ymax = q975), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "black", linewidth = 0.8) +
+  geom_line(aes(y = q025), colour = "black", linetype = "dashed") +
+  geom_line(aes(y = q975), colour = "black", linetype = "dashed") +
+  facet_wrap(~analyte, nrow = 1) +
+  coord_cartesian(ylim = c(-0.5, 4.0)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Plasma concentration (umol/L)",
+    title = "Simulated VPC (2.5th, 50th, 97.5th percentiles) in pediatric NHL",
+    caption = "Replicates Figure 3 of Bing 2025 (78.1% B-cell 3 g/m^2 fast infusion, 21.9% T-cell 5 g/m^2 24-h infusion)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4: Exposure distributions relative to nephrotoxicity thresholds
+
+Bing 2025 (Results and Figure 4) evaluated protocol-defined `Cmax` (concentration
+at end of the rapid infusion for B-cell NHL, and at 0.5 h after the start of
+the 24-h loading infusion for T-cell NHL) and `AUC0-48h` (defined in Equation 7
+as `Dose (umol) / CL (L/h)`) as predictors of HD-MTX nephrotoxicity, proposing
+ROC risk thresholds of `Cmax = 9.26 umol/L` for MTX and `0.66 umol/L` for
+7-OHMTX. The plot below shows the simulated cohort distributions across both
+regimens relative to these published cutoffs.
+
+```{r figure-4}
+# Replicates Figure 4 exposure metrics of Bing 2025 by regimen.
+cmax_protocol <- sim |>
+  filter(
+    (treatment == "3 g/m^2 over 3.5 h (B-cell NHL)" & time == 3.5) |
+      (treatment == "5 g/m^2 over 24 h (T-cell NHL)" & time == 0.5)
+  ) |>
+  select(id, treatment, MTX = Cc, `7-OHMTX` = Cc_7ohmtx) |>
+  pivot_longer(c(MTX, `7-OHMTX`), names_to = "analyte", values_to = "cmax")
+
+thresholds <- tibble(
+  analyte = c("MTX", "7-OHMTX"),
+  cutoff = c(9.26, 0.66)
+)
+
+ggplot(cmax_protocol, aes(x = treatment, y = cmax, fill = treatment)) +
+  geom_violin(alpha = 0.35, trim = TRUE) +
+  geom_boxplot(width = 0.15, outlier.alpha = 0.4) +
+  geom_hline(
+    data = thresholds,
+    aes(yintercept = cutoff),
+    linetype = "dashed", colour = "firebrick", linewidth = 0.7
+  ) +
+  facet_wrap(~analyte, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = NULL,
+    y = "Protocol-defined Cmax (umol/L, log scale)",
+    title = "Simulated protocol-defined Cmax vs. Bing 2025 ROC nephrotoxicity thresholds",
+    caption = "Relates to Figure 4 and Figure 5 of Bing 2025. Dashed lines: ROC cutoffs (MTX 9.26 umol/L, 7-OHMTX 0.66 umol/L)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none", axis.text.x = element_text(angle = 12, hjust = 1))
+```
+
+## Covariate sensitivity: effect of AST on MTX peripheral volume
+
+In the final model, higher AST decreases MTX peripheral volume of distribution
+(`VpMTX = 321.6 * (AST / 27)^(-0.4)`), reducing late-phase tissue retention
+and accelerating terminal washout while leaving total `AUC0-inf = Dose / CL`
+unchanged.
+
+```{r figure-ast}
+sim_typical_ast |>
+  filter(time >= 0.25, time <= 168) |>
+  pivot_longer(c(Cc, Cc_7ohmtx), names_to = "analyte", values_to = "conc") |>
+  mutate(
+    analyte = recode(analyte, Cc = "MTX", Cc_7ohmtx = "7-OHMTX"),
+    treatment = factor(treatment, levels = paste0("AST = ", ast_levels, " U/L"))
+  ) |>
+  ggplot(aes(x = time, y = conc, colour = treatment)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~analyte, nrow = 1) +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1e-3, 30)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Typical plasma concentration (umol/L)",
+    colour = "Baseline AST",
+    title = "Typical-value sensitivity to AST (3 g/m^2 over 3.5 h, BSA 1.2 m^2)",
+    caption = "AST enters VpMTX with power exponent -0.4 centered at 27 U/L (Bing 2025, Results)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA separately for MTX (`Cc`) and 7-OHMTX (`Cc_7ohmtx`), grouped by
+treatment regimen (`| treatment + id`). Per-subject doses for `PKNCAdose()` use
+the total administered dose at `time = 0` (`dose_umol`). A defensive time-zero
+record (`Cc = 0`, `Cc_7ohmtx = 0`) and a non-negativity floor (`pmax(..., 0)`)
+keep PKNCA's AUC and terminal-slope extrapolation clean.
+
+```{r pknca}
+sim_nca <- sim |>
+  filter(!is.na(Cc), !is.na(Cc_7ohmtx)) |>
+  mutate(
+    Cc = pmax(Cc, 0),
+    Cc_7ohmtx = pmax(Cc_7ohmtx, 0)
+  ) |>
+  select(id, time, Cc, Cc_7ohmtx, treatment)
+
+# Defensive time = 0 guarantee for every (id, treatment)
+zero_rows <- sim_nca |>
+  distinct(id, treatment) |>
+  mutate(time = 0, Cc = 0, Cc_7ohmtx = 0)
+
+sim_nca <- bind_rows(sim_nca, zero_rows) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+dose_df <- events |>
+  filter(evid == 1L) |>
+  group_by(id, treatment) |>
+  summarise(time = min(time), amt = sum(amt), .groups = "drop")
+
+conc_mtx <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "h"
+)
+conc_met <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc_7ohmtx ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "umol"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_mtx <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_mtx, dose_obj, intervals = intervals))
+nca_met <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_met, dose_obj, intervals = intervals))
+```
+
+```{r pknca-summary}
+summarise_nca <- function(nca_res, analyte_label) {
+  as.data.frame(nca_res$result) |>
+    group_by(treatment, PPTESTCD) |>
+    summarise(med = median(PPORRES, na.rm = TRUE), .groups = "drop") |>
+    pivot_wider(names_from = PPTESTCD, values_from = med) |>
+    mutate(Analyte = analyte_label) |>
+    select(Analyte, treatment, cmax, tmax, auclast, aucinf.obs, half.life)
+}
+
+nca_summary_tab <- bind_rows(
+  summarise_nca(nca_mtx, "MTX"),
+  summarise_nca(nca_met, "7-OHMTX")
+) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (umol/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (umol*h/L)" = auclast,
+    "AUC0-inf (umol*h/L)" = aucinf.obs,
+    "t1/2 (h)" = half.life
+  )
+
+knitr::kable(
+  nca_summary_tab,
+  digits = 2,
+  caption = "Simulated cohort-median NCA parameters by regimen (PKNCA, n = 150 per arm)."
+)
+```
+
+## Comparison against published NCA and Equation 7 analytical identities
+
+Bing 2025 does not report a per-regimen NCA table; instead, Equation 7 defines
+exposure via `Dose (umol) / CL (L/h)` (yielding `AUC0-inf` for linear kinetics),
+and Results / Figure 4 report Bayesian-feedback medians stratified by AKI
+outcome across mixed regimens:
+
+* **Non-nephrotoxicity group (n = 35)**: MTX `Cmax` median 1.99 (IQR 1.19-3.15)
+  umol/L, `AUC0-48h` median 97.01 (IQR 16.81-121.41) umol*h/L; 7-OHMTX `Cmax`
+  median 0.06 (IQR 0.03-0.81) umol/L, `AUC0-48h` median 49.16 (IQR 34.40-63.02)
+  umol*h/L.
+* **Nephrotoxicity group (n = 10)**: MTX `Cmax` median 4.76 (IQR 2.81-16.54)
+  umol/L, `AUC0-48h` median 21.50 (IQR 13.00-120.81) umol*h/L; 7-OHMTX `Cmax`
+  median 0.33 (IQR 0.20-1.31) umol/L, `AUC0-48h` median 10.21 (IQR 6.17-56.83)
+  umol*h/L.
+
+To provide an exact structural validation gate free of cross-thread sampling
+noise, we compare typical-subject PKNCA `AUC0-inf` (median BSA 1.2 m^2, median
+AST 27 U/L) against the exact Equation 7 mass-balance targets (`Dose / CL_MTX`
+and `Fm * Dose / CL_7OHMTX`) for both regimens using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+typ_both <- bind_rows(
+  make_typ_arm(1L, typ_dose_b, 27.0, "fast", "3 g/m^2 over 3.5 h (B-cell NHL)"),
+  make_typ_arm(2L, typ_dose_t, 27.0, "24h", "5 g/m^2 over 24 h (T-cell NHL)")
+)
+
+typ_sim_both <- rxode2::rxSolve(
+  mod_typical,
+  events = typ_both,
+  rtol = 1e-10, atol = 1e-12,
+  keep = c("treatment", "dose_umol")
+) |>
+  as.data.frame() |>
+  as_tibble() |>
+  mutate(Cc = pmax(Cc, 0), Cc_7ohmtx = pmax(Cc_7ohmtx, 0))
+
+typ_dose_df <- tibble(
+  id = c(1L, 2L),
+  time = c(0, 0),
+  amt = c(typ_dose_b, typ_dose_t),
+  treatment = c(
+    "3 g/m^2 over 3.5 h (B-cell NHL)",
+    "5 g/m^2 over 24 h (T-cell NHL)"
+  )
+)
+
+typ_nca_mtx <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_sim_both, Cc ~ time | treatment + id,
+                   concu = "umol/L", timeu = "h"),
+  PKNCA::PKNCAdose(typ_dose_df, amt ~ time | treatment + id, doseu = "umol"),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+))
+
+typ_nca_met <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(typ_sim_both, Cc_7ohmtx ~ time | treatment + id,
+                   concu = "umol/L", timeu = "h"),
+  PKNCA::PKNCAdose(typ_dose_df, amt ~ time | treatment + id, doseu = "umol"),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+))
+
+ref_mtx <- tibble::tribble(
+  ~treatment,                         ~aucinf.obs,
+  "3 g/m^2 over 3.5 h (B-cell NHL)",  typ_dose_b / 56.7,
+  "5 g/m^2 over 24 h (T-cell NHL)",   typ_dose_t / 56.7
+)
+
+ref_met <- tibble::tribble(
+  ~treatment,                         ~aucinf.obs,
+  "3 g/m^2 over 3.5 h (B-cell NHL)",  0.1 * typ_dose_b / 10.6,
+  "5 g/m^2 over 24 h (T-cell NHL)",   0.1 * typ_dose_t / 10.6
+)
+
+cmp_mtx <- nlmixr2lib::ncaComparisonTable(
+  simulated = typ_nca_mtx,
+  reference = ref_mtx,
+  by = "treatment",
+  units = c(aucinf.obs = "umol*h/L"),
+  tolerance_pct = 5
+) |>
+  mutate(Analyte = "MTX", .before = 1)
+
+cmp_met <- nlmixr2lib::ncaComparisonTable(
+  simulated = typ_nca_met,
+  reference = ref_met,
+  by = "treatment",
+  units = c(aucinf.obs = "umol*h/L"),
+  tolerance_pct = 5
+) |>
+  mutate(Analyte = "7-OHMTX", .before = 1)
+
+cmp_all <- bind_rows(cmp_mtx, cmp_met)
+
+knitr::kable(
+  cmp_all,
+  caption = "Typical-subject PKNCA AUC0-inf vs. exact Equation 7 mass-balance targets (BSA 1.2 m^2, AST 27 U/L). * differs from reference by >5%."
+)
+
+# Deterministic structural verification gate (< 1% deviation on numerical PKNCA)
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp_all$`% diff`))
+stopifnot(length(pct_vals) == 4L, all(abs(pct_vals) < 1.0))
+
+# Deterministic covariate direction check: higher AST lowers VpMTX
+vp_low_ast <- 321.6 * (6.6 / 27)^(-0.4)
+vp_high_ast <- 321.6 * (207.6 / 27)^(-0.4)
+stopifnot(vp_high_ast < vp_low_ast)
+```
+
+# Assumptions and deviations
+
+* **Molar dosing and 1:1 parent-to-metabolite stoichiometry.** Clinical doses
+  are prescribed in g/m^2, while Equation 7 (`AUC0-48h = Dose (umol) / CL (L/h)`)
+  and all concentration figures use micromolar units (`umol/L`). The model
+  declares `units = list(time = "h", dosing = "umol", concentration = "umol/L")`
+  so that `central / vc` directly returns `umol/L` and `fm * kel * central`
+  transfers MTX to 7-OHMTX at exact 1:1 molar stoichiometry without a
+  molecular-weight ratio factor. In the virtual cohort, doses in g/m^2 are
+  converted to `umol` via MTX molecular weight 454.44 g/mol.
+* **Bodyweight allometry tested but not retained.** The Methods state that
+  bodyweight allometric scaling (fixed exponents 0.75 on clearances and 1.0 on
+  volumes) was tested during base-model development. However, Table 2, the
+  Results final covariate equation for `VpMTX`, and the Discussion confirm that
+  only AST on `VpMTX` was retained in the final model; bodyweight is therefore
+  recorded in `covariatesDataExcluded` and omitted from `model()`.
+* **Table 2 IIV `%CV` vs. Results prose.** Table 2 reports all five
+  inter-individual variability estimates as `%CV` (`191.9%`, `13.1%`, `21.3%`,
+  `56.1%`, `28.8%`), which are converted to log-normal variances via
+  `omega^2 = log(CV^2 + 1)`. Two minor prose discrepancies appear in the
+  Results text: (1) the text states that adding AST reduced BSV on `VpMTX` from
+  19.4% to 13.1% (whereas Table 2 lists 17.0% for the base model), and (2) the
+  sentence following the final `VpMTX` equation describes `eta_VpMTX` as having
+  a "variance of 0.13", which corresponds to the approximate SD (`0.131`) rather
+  than `omega^2 = 0.131` (VPC simulation confirms `omega^2 = log(CV^2 + 1)`
+  reproduces the 97.5th percentile envelope in Figure 3).
+* **Sparse late sampling and parameter magnitudes.** Plasma sampling began at
+  45 h after the start of MTX administration (every 24 h thereafter), with no
+  early or end-of-infusion samples. Consequently, `VcMTX` (258.2 L, RSE 71.4%)
+  and its IIV (191.9% CV, RSE 106.6%) are estimated with wide uncertainty, and
+  the unscaled population `CLMTX` (56.7 L/h) is larger than in densely sampled
+  pediatric MTX studies; all values are transcribed faithfully from Table 2.
+* **Paper definitions of `AUC0-48h` and `Cmax`.** Equation 7 defines the
+  paper's `AUC0-48h` metric algebraically as `Dose (umol) / CL (L/h)`, which
+  equals `AUC0-inf` under linear elimination; in addition, the paper defines
+  `Cmax` for the 24-h infusion as the concentration at 0.5 h (end of the 1/10
+  loading infusion) rather than at 24 h (end of the 9/10 maintenance infusion),
+  and stratifies its reported summary values by AKI outcome rather than by
+  regimen. Both the protocol-defined `Cmax` and standard PKNCA `cmax` /
+  `auclast` / `aucinf.obs` are shown above.
+* **Virtual cohort approximations.** Because individual patient data are not
+  publicly available, baseline BSA and AST were sampled independently from
+  truncated normal and log-normal distributions matching Table 1 summaries, and
+  the B-cell lymphoma 3-4 h rapid infusion was simulated at its 3.5 h midpoint.
+* **Supplements and errata.** No supplementary material was published with the
+  article (`pmc-prop-has-supplement = no`), and no erratum or corrigendum was
+  identified in the PMC record (PMC11739129, version 1).

@@ -1,0 +1,18 @@
+names:
+- ab_binding
+role: Serum or plasma binding (not neutralizing) antibody response, the observed output
+  of a vaccine or infection immunogenicity model, on the assay's own scale; the units
+  are stated in the model's `units` metadata. Typically the algebraic image of an
+  ODE antibody state (`ab_binding <- antibody`). The isotype (IgG, IgA, ...) and the
+  antigen (variant, protein) are recorded in `compartmentData`, not in the name, so
+  models of several isotypes or variants from one paper share the output.
+example_models:
+- Ponce_2025_covid19Vaccine_wtIgG.R
+- Ponce_2025_covid19Vaccine_wtIgA.R
+- Ponce_2025_covid19Vaccine_ba1IgG.R
+- Ponce_2025_covid19Vaccine_ba1IgA.R
+notes: Distinct from `nab_activity`, which is reserved for a neutralization read-out;
+  a binding assay says nothing about neutralization, so the two must not be merged.
+  Distinct from `Cc`, which by standing ruling is the central-compartment drug concentration.
+gloss: canonical binding-antibody response PD output
+section: Paper-specific PD-endpoint output states

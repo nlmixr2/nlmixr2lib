@@ -1,0 +1,15 @@
+names:
+- CYP2D6_TG
+type: binary
+scope: specific
+units: (binary)
+description: CYP2D6-humanized transgenic animal indicator; 1 = Tg-CYP2D6 mouse expressing
+  functional human CYP2D6, 0 = wild-type mouse lacking it
+reference_category: 0 (wild-type FVB/N mouse; murine elimination pathways only)
+example_models: Jiang_2016_harmaline_meodmt_mouse.R
+notes: 'Switches on the CYP2D6-mediated harmaline clearance arm (CLCYP2D6-H, absent
+  in wild-type) and scales the 5-MeO-DMT O-demethylation Vmax by (1 + fcyp2d6_odm_meodmt).
+  Both genotypes share one set of PD parameters: Discussion p.500 states the two strains
+  share a genetic background, so the PD difference between them is entirely PK-driven.'
+gloss: canonical for CYP2D6-humanized transgenic animal indicator
+section: Concomitant / prior medication

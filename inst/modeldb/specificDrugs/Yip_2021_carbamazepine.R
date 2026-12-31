@@ -62,8 +62,7 @@ Yip_2021_carbamazepine <- function() {
       description = "Subject's own total daily carbamazepine dose in mg/day, used to model a dose-dependent increase in apparent total clearance (greater autoinduction at higher doses).",
       units = "mg/day",
       type = "continuous",
-      reference_category = "normalised to 400 mg/day, the most common daily dose (Yip 2021 Methods 2.8, Eq 13); the term vanishes at 400 mg/day",
-      notes = "Here carbamazepine is the index drug, so DOSE_CBZ_MGD is the modelled drug's OWN daily dose rather than a concomitant-drug dose. Enters CLTOT ADDITIVELY on the natural-log scale as ln((DOSE_CBZ_MGD/400)^e_dose_cl) with e_dose_cl = 1.36 (Yip 2021 Eqs 13 and 17), not as a multiplicative power term. Maintenance-group daily doses were 819 +/- 367 mg (range 200-1600 mg); PICME I was a single 400 mg dose. Must be strictly positive.",
+      notes = "Here carbamazepine is the index drug, so DOSE_CBZ_MGD is the modelled drug's OWN daily dose rather than a concomitant-drug dose. Enters CLTOT ADDITIVELY on the natural-log scale as ln((DOSE_CBZ_MGD/400)^e_dose_cl) with e_dose_cl = 1.36 (Yip 2021 Eqs 13 and 17), not as a multiplicative power term. Maintenance-group daily doses were 819 +/- 367 mg (range 200-1600 mg); PICME I was a single 400 mg dose. Must be strictly positive. Reference: normalised to 400 mg/day, the most common daily dose (Yip 2021 Methods 2.8, Eq 13); the term vanishes at 400 mg/day.",
       source_name = "DOSE"
     ),
     SNP_EPHX1_RS2234922_HOM = list(

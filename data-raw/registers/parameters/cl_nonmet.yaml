@@ -1,0 +1,8 @@
+names:
+- cl_nonmet
+type: bare-pk
+role: Bare counterpart of `lcl_nonmet`. Non-formation (non-metabolite-producing) elimination
+  component of an additive metabolic + non-metabolic clearance decomposition.
+example_models: Lehr_2010_tesofensine.R
+gloss: canonical bare non-metabolic-formation clearance arm
+section: Bare structural PK parameters

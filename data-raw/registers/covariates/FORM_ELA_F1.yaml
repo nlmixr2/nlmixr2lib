@@ -1,0 +1,26 @@
+names:
+- FORM_ELA_F1
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose was given as elafibranor clinical formulation 1, 0 = any
+  other formulation. Per-dose-record indicator (formulation can change within a subject
+  across study periods).
+reference_category: 0. All six `FORM_ELA_*` indicators equal to 0 selects formulation
+  5, the phase II/III formulation and the model reference; there is deliberately no
+  `FORM_ELA_F5` column (see Notes).
+source_aliases:
+- alias: FORMN
+  note: '`FORMN` / `FORM1`..`FORM6` -- Ooi 2026 Supplementary Datafiles S1 and S2
+    `$INPUT`. The binarised `FORM<k>` columns of the control streams are NOT in the
+    paper''s formulation numbering: stream `FORM1`..`FORM6` map to Table S1 / Table
+    S3 formulations 5, 6, 1, 2, 3, 4 respectively. The canonical columns use the PAPER''s
+    numbering, which is what Table S1 and Table S3 print.'
+  from: bullet
+example_models:
+- Ooi_2026_elafibranor.R
+- Ooi_2026_elafibranor_gft1007.R
+notes: Member of the `FORM_<drug>_<formulation>` family. Used in the phase I studies
+  GFT505-106-1, GFT505-106-2, GFT505-108-4 and GFT505-108-3 (Table S1).
+gloss: canonical for the elafibranor clinical formulation 1 indicator
+section: Formulation / assay / study

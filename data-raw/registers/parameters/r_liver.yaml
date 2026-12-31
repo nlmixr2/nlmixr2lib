@@ -1,0 +1,13 @@
+names:
+- r_liver
+- r_spleen
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  r_liver: cell retention factor in the liver.
+  r_spleen: cell retention factor in the spleen.
+example_models:
+- Khot_2019_tcell_mouse.R
+- Tsai_2022_cart_liver_tumor_mouse.R
+gloss: canonical parameters shared by the Khot 2019 and Tsai 2022 models
+section: Parameters shared within one model lineage

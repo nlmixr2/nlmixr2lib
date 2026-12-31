@@ -1,0 +1,29 @@
+names:
+- SNP_ABCB1_RS2032582_HOM
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the 2677T/T stratum of the *ABCB1* rs2032582
+  single-nucleotide polymorphism (c.2677G>T/A; exon 21; amino-acid Ala893Ser (T allele)
+  or Ala893Thr (A allele); encodes P-glycoprotein / MDR1). 1 = subject is homozygous
+  2677T/T; 0 = every other genotype. Time-fixed per subject (germline genotype).
+reference_category: 0 (any genotype other than 2677T/T -- GG, GT, GA, TA and AA are
+  all pooled).
+example_models: Wang_2019_lamotrigine.R
+notes: 'Auto-approved member of the `SNP_<GENE>_RS<rsid>` family. **Tri-allelic locus:**
+  rs2032582 carries a G, a T and an A allele, so "2677TT" is one of six possible genotypes
+  rather than the usual homozygous-variant half of a biallelic pair; the 2677A allele
+  therefore falls into the 0 reference group. Record the per-paper genotype-to-indicator
+  mapping in `covariateData[[...]]$notes`, since a source that pools TA with TT would
+  need a different canonical. Distinct from `ABCB1_HAP_TTT`, which is the *phased*
+  rs1128503 / rs2032582 / rs1045642 haplotype: Wang 2019 did not phase, it simply
+  crossed two unphased genotype indicators after observing that 91.67% of its 2677TT
+  carriers were also 3435TT, so the product-of-indicators encoding -- not the haplotype
+  canonical -- is the faithful one. **Compose, do not create a merged canonical:**
+  when a source combines two SNPs into one covariate variable, register (or reuse)
+  the single-rsid indicators and form the joint stratum inside `model()`, following
+  the composite-score precedent in `Wei_2025_methotrexate_genotype.R`. Paired with
+  `SNP_ABCB1_RS2032582_HET` when a source resolves both heterozygous and homozygous
+  strata.'
+gloss: canonical for ABCB1 / MDR1 2677G>T/A (rs2032582) homozygous 2677TT indicator
+section: Pharmacogenomic SNPs

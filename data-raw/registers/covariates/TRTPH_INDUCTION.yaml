@@ -1,0 +1,30 @@
+names:
+- TRTPH_INDUCTION
+type: binary
+scope: general
+units: (binary)
+description: 1 = the record falls within the induction phase of the treatment protocol;
+  0 = any other phase or population. For the founding model (QuANTUM-First, AC220-A-U302)
+  induction is quizartinib or placebo plus intravenous cytarabine and an anthracycline
+  (daunorubicin or idarubicin). Member of the `TRTPH_<phase>` family described above.
+reference_category: '0. This member exists precisely because the family preamble''s
+  default -- fold the protocol''s own induction phase into the all-zero reference
+  -- does NOT hold universally: Vaddady 2024 sets the reference to relapsed/refractory
+  AML patients on quizartinib monotherapy, so induction is a non-reference level needing
+  its own indicator. Register `TRTPH_INDUCTION` only when induction is genuinely non-reference
+  in the source model; when induction IS the reference, encode it as all indicators
+  0 and register no column, per the preamble.'
+source_aliases:
+- alias: Induction
+  note: '`PHASE == 1` -- Vaddady 2024 final NONMEM control stream (Supporting Information);
+    `Induction` -- Vaddady 2024 Table 3 treatment-phase row label.'
+  from: header
+example_models: Vaddady_2024_quizartinib.R
+notes: 'Bare (unqualified) phase name, per the family preamble''s qualify-only-on-collision
+  default; ratified by the maintainers. In parent-plus-metabolite models the phase
+  effects on parent bioavailability and on the conversion fraction act in opposite
+  directions by construction: the parent bioavailability effect is carried over to
+  the metabolite, and the conversion-fraction phase effect exists to counterbalance
+  that spurious carry-over (Vaddady 2024 Discussion).'
+gloss: canonical for induction treatment-phase indicator
+section: Disease / treatment history

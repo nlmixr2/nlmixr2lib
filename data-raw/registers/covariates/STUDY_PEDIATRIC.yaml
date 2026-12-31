@@ -1,0 +1,42 @@
+names:
+- STUDY_PEDIATRIC
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject is from the pediatric port-wine-stain trial of the Chen
+  2025 hemoporfin analysis (NCT03125057, patients aged 7-14 years, sparse sampling,
+  photodynamic therapy administered); 0 = the subject is from the 2012 adult healthy-volunteer
+  phase I trial (aged 20-45 years, intensive sampling, no photodynamic therapy). Used
+  as the inter-trial ("study effect") indicator on relative bioavailability, so that
+  the allometric body-size relationship can be estimated across a pooled pediatric
+  + adult data set without the trial difference confounding the exponent.
+reference_category: '0 (the adult healthy-volunteer phase I trial). Enters as the
+  **additive-on-one** form `F1 = 1 + theta_study * STUDY_PEDIATRIC` (Chen 2025 Equation
+  2), not as a multiplicative or exponential form -- so the fitted `theta_study` is
+  directly the fractional change in bioavailability, and setting the indicator to
+  0 recovers `F1 = 1` exactly. Value observed: `theta_study` = -0.175 (Chen 2025 Table
+  2), i.e. pediatric-trial exposure 17.5% below the allometric prediction.'
+source_aliases:
+- alias: STUDY
+  note: '`STUDY` -- the `$INPUT`-derived variable in the Chen 2025 Data S2 final control
+    stream, set from the subject identifier (`IF (ID.LT.1000) STUDY=1`, `IF (ID.GT.1000)
+    STUDY=0`).'
+  from: bullet
+example_models: Chen_2025_hemoporfin.R
+notes: Specific scope until a second model ratifies the name. Member of the `STUDY_<id>`
+  family; `STUDY_PKU015` is the closest structural analogue, being likewise a pediatric-versus-adult
+  trial indicator in a pooled pediatric + adult population PK analysis, though `STUDY_PKU015`
+  switches a residual-error magnitude where this one switches bioavailability. Named
+  for the cohort rather than for the NCT number because the paper itself calls the
+  parameter the "study effect" and identifies the cohorts as pediatric versus adult
+  throughout; a second pooled pediatric + adult analysis needing an inter-trial offset
+  of a different kind should register a paper-specific sibling rather than overload
+  this name. Note that Chen 2025 deliberately does **not** apply this offset in its
+  dose-selection simulations -- the authors state that the cause of the study effect
+  (study operations, bioanalytical method, or subject physiology) is unknown, so the
+  recommended pediatric regimens are derived with the indicator effectively set to
+  0. A downstream user reproducing the paper's dosing tables must do the same; a user
+  reproducing the observed pediatric concentrations must set it to 1.
+gloss: canonical for the pediatric-trial cohort indicator in the Chen 2025 hemoporfin
+  pooled pediatric + adult analysis
+section: Formulation / assay / study

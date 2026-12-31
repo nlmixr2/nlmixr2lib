@@ -1,0 +1,9 @@
+names:
+- rdif
+type: paper-named-param
+role: Hepatic passive-to-active uptake clearance ratio.
+example_models:
+- Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
+- Nishiyama_2019_cimetidine_pbpk.R
+gloss: canonical hepatic passive-to-active uptake clearance ratio
+section: Paper-named mechanistic parameters

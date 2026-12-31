@@ -1,0 +1,450 @@
+---
+title: "Metformin in Thoroughbred horses (Jacobs 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Metformin in Thoroughbred horses (Jacobs 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Jacobs_2026_metformin_horse"))$reference`
+* Article: <https://doi.org/10.1002/dta.70000>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12796554/>
+
+Metformin is a prohibited substance in racehorses and has been reported in
+post-race blood and urine samples. Jacobs 2026 gave twelve exercised
+Thoroughbred horses a single intravenous (5 mg/kg) and a single oral (15 g)
+dose of metformin in a randomized two-way crossover, fitted a population
+pharmacokinetic model to the serum data of both routes simultaneously in
+Phoenix NLME, and used the model in Monte Carlo simulations to estimate the
+time for which serum concentrations stay above the proposed HISA minimum
+reporting level (MRL) of 0.5 ng/mL.
+
+The final model is three-compartment with first-order oral absorption,
+bioavailability, exponential between-subject variability on all eight
+parameters and a multiplicative (proportional) residual error. Volumes and
+clearances are reported per kilogram of body weight (Table 3), so the packaged
+model multiplies each of them by `WT`. Because the intravenous dose is also
+given per kilogram, body weight cancels out of the intravenous concentrations;
+it matters only for the fixed 15 g oral dose.
+
+```{r model}
+mod <- readModelDb("Jacobs_2026_metformin_horse")
+ui <- rxode2::rxode(mod)
+
+# Typical values read back from the packaged model, so the checks below cannot
+# drift away from the ini() block. Clearances in L/h/kg, volumes in L/kg.
+tv <- setNames(ui$iniDf$est, ui$iniDf$name)
+TV <- list(
+  ka = exp(tv[["lka"]]), vc = exp(tv[["lvc"]]), vp = exp(tv[["lvp"]]),
+  vp2 = exp(tv[["lvp2"]]), cl = exp(tv[["lcl"]]), q = exp(tv[["lq"]]),
+  q2 = exp(tv[["lq2"]]), fdepot = exp(tv[["lfdepot"]])
+)
+str(TV)
+```
+
+# Population
+
+Twelve healthy, university-owned, exercised Thoroughbred horses (five mares,
+seven geldings) aged 2-7 years and weighing 471-660 kg were studied at the
+University of California, Davis (Jacobs 2026, Methods, Animals). In each of
+two phases six horses received 15 g of metformin orally (crushed tablets
+suspended in water, 22.7-31.8 mg/kg; food withheld 12 h before and 2 h after)
+and six received 5 mg/kg intravenously (metformin powder suspended in 0.9%
+saline); the routes were swapped in the second phase. Serum was sampled from
+5 minutes to 28 days after dosing and assayed by LC-MS/MS with a limit of
+quantitation of 0.25 ng/mL.
+
+```{r population}
+pop <- readModelDb("Jacobs_2026_metformin_horse")()$population
+pop[c("species", "n_subjects", "age_range", "weight_range", "sex_female_pct")]
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (tvKa) | 0.362 1/h | Table 3; Results paragraph 2 |
+| `lvc` (tvV) | 0.313 L/kg | Table 3 |
+| `lvp` (tvV2) | 5.11 L/kg | Table 3 |
+| `lvp2` (tvV3) | 1.57 L/kg | Table 3 |
+| `lcl` (tvCl) | 9.22 mL/min/kg = 0.5532 L/h/kg | Table 3 |
+| `lq` (tvCl2) | 0.537 mL/min/kg = 0.03222 L/h/kg | Table 3 |
+| `lq2` (tvCl3) | 3.16 mL/min/kg = 0.1896 L/h/kg | Table 3 |
+| `lfdepot` (tvFbio) | 11.6% | Table 3; Results paragraph 2 |
+| `etalka` ... `etalfdepot` | 0.799 / 0.013 / 0.249 / 0.088 / 0.023 / 0.048 / 0.001 / 0.023 | Table 3, "Random effects: between subject variability", Estimate column (variances) |
+| `propSd` | 0.410 | Table 3, stdev0 |
+| Three compartments, clearance parameterization, multiplicative error | n/a | Methods (population model) and Results paragraph 2 |
+| Per-kilogram scaling of volumes and clearances | n/a | Table 3 units (L/kg, mL/min/kg) |
+| IV bolus into `central`, oral dose into `depot` | n/a | Methods, Instrumentation and Drug Administration |
+
+# Structural checks against the derived parameters in Table 3
+
+Table 3 also lists three derived parameters that are deterministic functions of
+the typical values. Reproducing them checks the transcription and the
+mL/min/kg to L/h/kg conversion.
+
+```{r derived}
+vss <- TV$vc + TV$vp + TV$vp2
+derived <- tibble::tibble(
+  parameter = c("K10 HL (h)", "Effective HL (h)", "Vdss (L/kg)"),
+  # Effective half-life is log(2) times the mean residence time Vss / CL.
+  model = c(log(2) * TV$vc / TV$cl, log(2) * vss / TV$cl, vss),
+  published = c(0.393, 8.77, 7.00)
+) |>
+  mutate(pct_diff = 100 * (model - published) / published)
+
+derived |>
+  mutate(across(c(model, published, pct_diff), \(x) round(x, 3))) |>
+  rename(
+    "Derived parameter" = parameter, "Model" = model,
+    "Jacobs 2026 Table 3" = published, "% difference" = pct_diff
+  ) |>
+  knitr::kable()
+
+# Deterministic arithmetic on three-significant-figure inputs.
+stopifnot(max(abs(derived$pct_diff)) < 0.5)
+```
+
+The three disposition half-lives of the typical horse follow from the
+eigenvalues of the rate matrix:
+
+```{r eigen}
+k10 <- TV$cl / TV$vc
+k12 <- TV$q / TV$vc
+k21 <- TV$q / TV$vp
+k13 <- TV$q2 / TV$vc
+k31 <- TV$q2 / TV$vp2
+rate_matrix <- matrix(
+  c(
+    -(k10 + k12 + k13), k21, k31,
+    k12, -k21, 0,
+    k13, 0, -k31
+  ),
+  nrow = 3, byrow = TRUE
+)
+half_lives <- sort(log(2) / -Re(eigen(rate_matrix)$values))
+round(half_lives, 2)
+```
+
+The terminal half-life of the typical horse (about 116 h) is longer than the
+non-compartmental terminal half-life in Table 2 (85.5 h IV, 85.8 h oral). The
+NCA value is fitted to the samples above the limit of quantitation, which end
+around 250-300 h, before the slowest phase is fully expressed; the
+non-compartmental comparison below applies the same censoring.
+
+# Virtual cohort
+
+Individual data are not public. The cohort below gives each of 200 virtual
+horses per route a body weight drawn uniformly from the study range
+(471-660 kg); the paper reports no weight distribution beyond the range. The
+sampling grid follows the study protocol (Methods, Sample Collection): 5 min to
+168 h, daily to day 14, then three times a week to day 28.
+
+```{r cohort}
+rxode2::rxSetSeed(20261219)
+set.seed(20261219)
+N_ARM <- 200L
+
+obs_times <- c(
+  0, 5, 10, 15, 30, 45, 60, 90, 120, 180, 240, 300, 360, 480, 720, 1080,
+  1440, 1800, 2160
+) / 60
+obs_times <- sort(unique(c(
+  obs_times, 48, 72, 96, 120, 144, 168, seq(192, 336, by = 24),
+  384, 432, 480, 528, 576, 624, 672
+)))
+
+make_arm <- function(route, id_offset) {
+  ids <- id_offset + seq_len(N_ARM)
+  wt <- runif(N_ARM, 471, 660)
+  amt <- if (route == "IV") 5 * wt else rep(15000, N_ARM)
+  doses <- data.frame(
+    id = ids, time = 0, amt = amt, evid = 1L,
+    cmt = if (route == "IV") "central" else "depot",
+    WT = wt, treatment = route
+  )
+  obs <- data.frame(
+    id = rep(ids, each = length(obs_times)),
+    time = rep(obs_times, times = N_ARM),
+    amt = NA_real_, evid = 0L, cmt = "central",
+    WT = rep(wt, each = length(obs_times)), treatment = route
+  )
+  rbind(doses, obs)
+}
+
+events <- rbind(make_arm("IV", 0L), make_arm("Oral", 1000L)) |>
+  arrange(id, time, desc(evid))
+
+sim <- rxode2::rxSolve(mod, events, keep = c("treatment", "WT"), returnType = "data.frame")
+```
+
+# Replicate Figure 1
+
+```{r figure-1}
+# Replicates Figure 1 of Jacobs 2026: serum metformin after a single 5 mg/kg IV
+# dose (A) or a single 15 g oral dose (B). Lines are the simulated median and
+# the 5th-95th percentile band of observed-type concentrations (with residual
+# error); the dashed line is the 0.25 ng/mL limit of quantitation.
+sim |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    p05 = quantile(sim, 0.05), p50 = quantile(sim, 0.50),
+    p95 = quantile(sim, 0.95), .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25, fill = "steelblue") +
+  geom_line(colour = "steelblue4") +
+  geom_hline(yintercept = 0.25, linetype = "dashed") +
+  scale_y_log10() +
+  facet_wrap(~treatment, ncol = 1) +
+  labs(
+    x = "Time (h)", y = "Serum metformin (ng/mL)",
+    title = "Simulated serum metformin, 200 horses per route",
+    caption = "Replicates Figure 1 of Jacobs 2026."
+  )
+```
+
+# Non-compartmental analysis
+
+The simulated observations (with residual error) are censored below the
+0.25 ng/mL limit of quantitation, as in the study, and analysed with PKNCA.
+The reference values are the Table 2 medians, which match the median
+aggregation of `ncaComparisonTable()`.
+
+```{r nca}
+conc <- sim |>
+  filter(!is.na(sim)) |>
+  mutate(Cc = ifelse(sim < 0.25 & time > 0, NA_real_, sim)) |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+
+dose_df <- events |>
+  filter(evid == 1L) |>
+  select(id, time, amt, treatment, WT)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | treatment + id,
+  route = ifelse(dose_df$treatment == "IV", "intravascular", "extravascular")
+)
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  c0 = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+reference <- data.frame(
+  treatment = c("IV", "Oral"),
+  c0 = c(28243.7, NA),
+  cmax = c(NA, 832.6),
+  tmax = c(NA, 0.88),
+  aucinf.obs = c(9987.0, 4586.4),
+  half.life = c(86.7, 87.8)
+)
+sim_nca <- nca_res |>
+  filter(
+    PPTESTCD %in% c("c0", "cmax", "tmax", "aucinf.obs", "half.life"),
+    !(treatment == "IV" & PPTESTCD %in% c("cmax", "tmax")),
+    !(treatment == "Oral" & PPTESTCD == "c0")
+  )
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_nca, reference,
+  by = "treatment",
+  units = c(
+    c0 = "ng/mL", cmax = "ng/mL", tmax = "h",
+    aucinf.obs = "h*ng/mL", half.life = "h"
+  )
+)
+knitr::kable(cmp, caption = "Simulated (median) vs Jacobs 2026 Table 2 (median) NCA.")
+attr(cmp, "footnote")
+```
+
+```{r nca-assert}
+med_auc <- nca_res |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  group_by(treatment) |>
+  summarise(auc = median(PPORRES, na.rm = TRUE), .groups = "drop")
+auc_iv <- med_auc$auc[med_auc$treatment == "IV"]
+auc_po <- med_auc$auc[med_auc$treatment == "Oral"]
+# Structural checks on the centre of the distribution: a mis-transcribed
+# clearance (unit conversion) or bioavailability moves these by far more.
+stopifnot(
+  abs(auc_iv / 9987.0 - 1) < 0.25,
+  abs(auc_po / 4586.4 - 1) < 0.40
+)
+```
+
+```{r typical-cmax}
+typ_events <- data.frame(
+  id = 1L, time = c(0, seq(0, 6, by = 0.01)), amt = c(15000, rep(NA, 601)),
+  evid = c(1L, rep(0L, 601)), cmt = c("depot", rep("central", 601)), WT = 565
+)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), typ_events, returnType = "data.frame")
+typ_cmax <- max(typ$Cc)
+c(cmax = typ_cmax, tmax = typ$time[which.max(typ$Cc)])
+```
+
+The differences follow from the paper's own estimates and are not tuning
+targets.
+
+* The intravenous AUC is close to the Table 2 median: the model clearance of
+  9.22 mL/min/kg (553 mL/h/kg) compares with the non-compartmental
+  500 mL/h/kg.
+* The oral AUC is higher than the non-compartmental value because the
+  population model estimates a bioavailability of 11.6% where
+  non-compartmental analysis gave 7.86% (Table 2). The paper reports both
+  values without reconciling them (Discussion).
+* The non-compartmental half-life is fitted to the quantifiable samples only,
+  as in the study, so it falls short of the model's terminal half-life.
+* The simulated oral Cmax is well above the Table 2 median. Part of this is the
+  41% proportional residual error: the maximum of a horse's noisy samples sits
+  above its underlying peak. The rest is the model itself; the typical horse
+  (565 kg, no random effects) peaks at `r round(typ_cmax)` ng/mL against an
+  observed median of 832.6 ng/mL. Figure 1B shows oral concentrations already
+  near their plateau at 5 minutes, which a single first-order absorption rate
+  reproduces only approximately.
+* The simulated IV C0 is the dose divided by the central volume
+  (5 mg/kg / 0.313 L/kg = 16,000 ng/mL). The Table 2 C(0) of 28,244 ng/mL is
+  a log-linear back-extrapolation of the first samples on a very steep
+  distribution phase, which the population model's central volume does not
+  reproduce. Neither value is used for anything else.
+
+# Replicate Figures 3 and 4: Monte Carlo detection times
+
+The paper simulated 1000 virtual horses given "a standard dose matching the
+experimental protocol" and reported the times at which the 50th and 99th
+percentiles of serum concentration fall below 0.5, 1, 2 and 4 ng/mL. Figure 3
+starts near 1000 ng/mL, the oral peak, so the 15 g oral dose is used here. The
+paper does not say whether residual error was included, so both versions are
+shown. The cohort is 200 horses, the per-arm cap for these articles; the
+50th percentile is stable at that size, while the 99th percentile is the
+second-highest of 200 values and is shown for orientation only.
+
+```{r monte-carlo}
+mc_times <- seq(0, 720, by = 1)
+mc_wt <- runif(N_ARM, 471, 660)
+mc_events <- rbind(
+  data.frame(
+    id = seq_len(N_ARM), time = 0, amt = 15000, evid = 1L, cmt = "depot", WT = mc_wt
+  ),
+  data.frame(
+    id = rep(seq_len(N_ARM), each = length(mc_times)),
+    time = rep(mc_times, N_ARM), amt = NA_real_, evid = 0L, cmt = "central",
+    WT = rep(mc_wt, each = length(mc_times))
+  )
+) |>
+  arrange(id, time, desc(evid))
+mc <- rxode2::rxSolve(mod, mc_events, returnType = "data.frame")
+
+mc_q <- mc |>
+  group_by(time) |>
+  summarise(
+    p50_ipred = quantile(ipredSim, 0.50), p99_ipred = quantile(ipredSim, 0.99),
+    p50_obs = quantile(sim, 0.50), p99_obs = quantile(sim, 0.99),
+    .groups = "drop"
+  )
+
+last_above <- function(t, x, limit) max(t[x >= limit])
+limits <- c(0.5, 1, 2, 4)
+det <- tibble::tibble(
+  limit = limits,
+  paper_p50 = c(245, 133, 72, 48),
+  sim_p50 = sapply(limits, \(L) last_above(mc_q$time, mc_q$p50_ipred, L)),
+  paper_p99 = c(475, 306, 168, 120),
+  sim_p99 = sapply(limits, \(L) last_above(mc_q$time, mc_q$p99_ipred, L)),
+  sim_p99_with_ruv = sapply(limits, \(L) last_above(mc_q$time, mc_q$p99_obs, L))
+)
+det |>
+  rename(
+    "Limit (ng/mL)" = limit,
+    "P50, paper (h)" = paper_p50, "P50, model (h)" = sim_p50,
+    "P99, paper (h)" = paper_p99, "P99, model (h)" = sim_p99,
+    "P99, model with residual error (h)" = sim_p99_with_ruv
+  ) |>
+  knitr::kable(caption = paste(
+    "Detection times after a single 15 g oral dose. Paper values from",
+    "Figures 3 and 4 and the Discussion of Jacobs 2026."
+  ))
+
+# Centre of the distribution only: the median detection time is robust to
+# which subjects land in the tails. The 99th percentile is not asserted.
+stopifnot(all(abs(det$sim_p50 / det$paper_p50 - 1) < 0.3))
+```
+
+```{r figure-3}
+# Replicates Figure 3 of Jacobs 2026: 50th and 99th percentiles of predicted
+# serum metformin after a single 15 g oral dose, with the 0.5 ng/mL MRL.
+mc_q |>
+  filter(time > 0, time <= 480) |>
+  select(time, P50 = p50_ipred, P99 = p99_ipred) |>
+  tidyr::pivot_longer(-time, names_to = "quantile", values_to = "conc") |>
+  ggplot(aes(time, conc, colour = quantile)) +
+  geom_line() +
+  geom_hline(yintercept = 0.5, linetype = "dashed", colour = "red") +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(1e-4, 1e3)) +
+  scale_x_continuous(breaks = seq(0, 480, by = 48)) +
+  labs(
+    x = "Time (h)", y = "Predicted concentration (ng/mL)", colour = NULL,
+    caption = "Replicates Figure 3 of Jacobs 2026 (Figure 4 adds 1, 2 and 4 ng/mL limits)."
+  )
+```
+
+The simulated median detection times differ from the paper's by between
+`r round(100 * min(det$sim_p50 / det$paper_p50 - 1))`% and
+`r round(100 * max(det$sim_p50 / det$paper_p50 - 1))`%, and are shortest
+relative to the paper at the lowest limits. At the low concentrations that set the 0.5 and 1 ng/mL detection times the
+curves are nearly flat, so a 10% difference in concentration moves the
+crossing time by tens of hours. The paper does not state the body weight
+used to scale the per-kilogram parameters in its simulation; a lighter
+assumed weight raises the oral concentrations and lengthens the detection
+times.
+
+# Assumptions and deviations
+
+* **Intravenous dose as a bolus.** The paper does not state an infusion
+  duration and reports a back-extrapolated C(0) from non-compartmental
+  analysis (Table 2), so the 5 mg/kg dose is given as a bolus into `central`.
+* **Body weight.** Volumes and clearances are per kilogram in Table 3 and are
+  multiplied by `WT` with exponent 1. The paper reports only the weight range
+  (471-660 kg), so the virtual cohorts draw weight uniformly from it.
+* **Bioavailability random effect.** The paper does not state the
+  transformation used for Fbio. The reported CV (15.1%) matches the
+  log-normal formula `sqrt(exp(omega^2) - 1)` applied to the variance 0.023,
+  as do the other seven parameters, so an exponential random effect is used.
+  With a typical value of 11.6% and a variance of 0.023, simulated
+  bioavailability never approaches 100%.
+* **Variances, not CVs.** The variances printed in the Table 3 Estimate column
+  are used. Seven of the eight round-trip to the printed CV(%); the central
+  volume does not (variance 0.013 gives 11.4%, the table prints 11.1%, which
+  would correspond to 0.0122). The difference is negligible for simulation.
+* **No covariances.** Only the diagonal of the between-subject variance matrix
+  is reported.
+* **Absorption rate.** The Discussion quotes "Ka = 0.399 1/h"; Table 3 and the
+  Results text both give 0.362 1/h, which is used.
+* **Compartment labels.** The Table 3 footnote calls V2 the peripheral and V3
+  the deep peripheral compartment, although V2 (5.11 L/kg, Cl2 0.537
+  mL/min/kg) is the more slowly equilibrating of the two. The packaged model
+  follows the clearance pairing: V2 is `peripheral1` (via `q`) and V3 is
+  `peripheral2` (via `q2`).
+* **Urine.** Urine concentrations were measured and tabulated (Tables 4 and 5)
+  but not modelled.
+* **Monte Carlo dose and residual error.** The paper's simulation dose is
+  inferred to be the 15 g oral dose from the starting concentration in
+  Figure 3; whether residual error was included is not stated.

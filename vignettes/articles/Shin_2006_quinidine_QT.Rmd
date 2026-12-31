@@ -71,9 +71,9 @@ the table collects them for review.
 | `e_sexf_E0` | `34` ms | Shin 2006 Table 3 footnote: E0 += 34 ms for females |
 | `e_white_Emax` | `0.26` | Shin 2006 Table 3 footnote: fETHN = 1 Korean / 1.26 Caucasian |
 | `e_white_sexf_Emax` | `106` ms | Shin 2006 Table 3 footnote: Cfemale = 106 only for Caucasian female |
-| `etalE0` -- IIV variance | `0.004` | Shin 2006 Table 3 'Adjusted model' omega^2 E0, SE 0.002 |
-| `etalEmax` -- IIV variance | `0.0002` | Shin 2006 Table 3 'Adjusted model' omega^2 Emax, SE 0.004 |
-| `etalEC50` -- IIV variance | `0.48` | Shin 2006 Table 3 'Adjusted model' omega^2 EC50, SE 0.20 |
+| `etale0` -- IIV variance | `0.004` | Shin 2006 Table 3 'Adjusted model' omega^2 E0, SE 0.002 |
+| `etalemax` -- IIV variance | `0.0002` | Shin 2006 Table 3 'Adjusted model' omega^2 Emax, SE 0.004 |
+| `etalec50` -- IIV variance | `0.48` | Shin 2006 Table 3 'Adjusted model' omega^2 EC50, SE 0.20 |
 | `propSd` -- residual SD | `sqrt(0.004)` | Shin 2006 Table 3 'Adjusted model' sigma^2 = 0.004, constant-CV model |
 | `d/dt(central)` -- 1-cmt PK | -- | Approximation; Shin 2006 does not fit a popPK model. PK driver is NCA-derived (Table 2). |
 | `QTc = E0 + Emax * Cc / (EC50 + Cc)` | -- | Shin 2006 'Population pharmacodynamic analysis' Emax equation |

@@ -1,0 +1,18 @@
+names:
+- BCVA_LOGMAR_BETTER_EYE
+type: continuous
+scope: general
+units: logMAR
+description: 'Best-corrected visual acuity of the better-seeing eye at baseline, as
+  the logarithm of the minimum angle of resolution (logMAR): 0 = 20/20, 0.3 = 20/40,
+  0.4 = 20/50, 1.0 = 20/200; higher values = WORSE vision; negative values = better
+  than 20/20. Time-fixed per subject.'
+example_models: Papathanasiou_2026_belantamab_bcva_2050_both_eyes.R
+notes: 'Reference: continuous; the founding model enters it uncentred, so its intercept
+  is the logit at 0 logMAR (20/20). Opposite orientation and a different scale from
+  `SCORE_BCVA` (ETDRS letters, higher = better): do not convert one into the other
+  inside a model; register the scale the source used. Sibling of `BCVA_LOGMAR_WORSE_EYE`;
+  the two are per-eye summaries of the same examination.'
+gloss: canonical for baseline best-corrected visual acuity of the better-seeing eye
+  in logMAR
+section: Disease severity scores

@@ -1,0 +1,28 @@
+names:
+- DIS_DUOD_ULCER
+type: binary
+scope: specific
+units: (binary)
+description: 1 = duodenal-ulcer patient (peptic ulcer disease of the duodenum, endoscopically
+  confirmed), 0 = non-duodenal-ulcer reference (e.g., healthy volunteer, or other
+  non-peptic-ulcer indication pooled in the source analysis). Time-fixed per subject.
+reference_category: 0 (non-duodenal-ulcer subject; the complement group is paper-defined
+  -- for Yu 2024 the reference is the pooled healthy-subject cohort across 4 phase
+  I trials).
+example_models: Yu_2024_ilaprazole.R
+notes: 'Distinct from `ENDO_ULCER` (IBD mucosal-ulcer activity indicator scored *within*
+  an IBD cohort at baseline ileocolonoscopy) because `DIS_DUOD_ULCER` is a peptic-duodenal-ulcer-patient
+  vs non-patient cohort indicator, following the `DIS_UC` / `DIS_PSORIASIS` / `DIS_HAE`
+  pattern of specific-disease-vs-non-disease pooled-cohort covariates. Distinct from
+  `DIS_UC` and any future IBD indicators because peptic ulcer disease is a non-IBD
+  upper-GI condition. Also distinct from `DIS_HEALTHY`: that canonical carries a healthy-vs-pooled-patient
+  contrast with 0 = patient, whereas a paper enrolling a single named disease cohort
+  alongside healthy participants is encoded with the disease-specific indicator so
+  the source coefficients and typical values transfer without a sign flip or re-baselining.
+  The shorter forms `DIS_DU` (collides with other DU acronyms), `DIS_PUD`, and `DIS_PEPTIC_ULCER`
+  (both broader than the duodenal-only cohort Yu 2024 enrolled) were considered and
+  rejected. Scope: specific because the complement reference category is paper-defined;
+  promote to general if a second paper pools duodenal-ulcer patients with a non-peptic-ulcer
+  reference.'
+gloss: canonical for duodenal-ulcer disease-state indicator
+section: Disease state (cross-population indicators)

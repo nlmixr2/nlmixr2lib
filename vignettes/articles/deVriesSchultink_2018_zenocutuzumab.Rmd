@@ -1,0 +1,653 @@
+---
+title: "Zenocutuzumab (MCLA-128) preclinical PK and tumor growth inhibition (de Vries Schultink 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Zenocutuzumab (MCLA-128) preclinical PK and tumor growth inhibition (de Vries Schultink 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+ui_pk   <- rxode2::rxode(readModelDb("deVriesSchultink_2018_zenocutuzumab_cyno"))
+ui_pkpd <- rxode2::rxode(readModelDb("deVriesSchultink_2018_zenocutuzumab_mouse_tgi"))
+```
+
+# Model and source
+
+This article validates the two translational models reported by de Vries Schultink et al. (2018) for zenocutuzumab (MCLA-128), an ADCC-enhanced humanized bispecific IgG1 monoclonal antibody targeting HER2 and HER3:
+
+1. **Cynomolgus monkey allometric PK model** (`deVriesSchultink_2018_zenocutuzumab_cyno`): two-compartment IV disposition with parallel linear and Michaelis-Menten nonlinear clearance from the central compartment, fitted to cynomolgus monkey serum concentrations and parameterized directly at a 70 kg human reference weight with fixed allometric exponents (`0.75` on `CL`, `Q`, and `Vmax`; `1` on `V1` and `V2`; unscaled `Km`). Setting `WT` evaluates cynomolgus monkey PK, human first-in-human (FIH) projections (`WT = 70 kg`), or mouse PK (`WT = 0.02 kg`).
+2. **Mouse JIMT-1 xenograft PK-PD tumor growth inhibition model** (`deVriesSchultink_2018_zenocutuzumab_mouse_tgi`): couples the 0.02 kg allometrically scaled mouse PK (held fixed from Table 1) to a tumor-volume compartment with exponentially accelerating zero-order growth inhibited via an indirect-response effect compartment (`effect`) and direct Emax stimulation of first-order tumor cell death.
+
+* Citation: `r ui_pk$reference`
+* PK model description: `r ui_pk$description`
+* PK-PD model description: `r ui_pkpd$description`
+* Article: [Invest New Drugs 2018;36(6):1006-1015 (doi:10.1007/s10637-018-0593-x)](https://doi.org/10.1007/s10637-018-0593-x)
+* Open-access full text: [PMC6244972](https://pmc.ncbi.nlm.nih.gov/articles/PMC6244972/)
+
+# Population
+
+Two preclinical study cohorts informed the translational framework (Methods, "Data (1)" and "Data (2)"):
+
+* **Cynomolgus monkey PK cohort** (`n = 28`, 50% female, conducted at Charles River Laboratories Edinburgh): pooled from a single-dose toxicity study (`n = 6`; 1 male and 1 female each at 10, 30, and 100 mg/kg IV, with 14 serum samples per animal over 0-1007 h) and week 1 of a 5-week repeated-dose toxicity study (`n = 22`; 10 mg/kg `n = 6`, 30 mg/kg `n = 6`, 100 mg/kg `n = 10`, balanced by sex, with 10 samples per animal over 0-168 h). Serum MCLA-128 was quantified by validated ECLIA (LLOQ = 78 ng/mL = 0.078 mg/L). The repeated-dose NOAEL was 100 mg/kg, corresponding to a single-dose mean `AUC0-inf` of 193 g*h/L.
+* **Mouse JIMT-1 xenograft cohort** (`n = 30`, 100% female CB.17 SCID mice aged 8-12 weeks, conducted at Charles River Discovery Services North Carolina): subcutaneously implanted with 5 x 10^6 JIMT-1 human breast carcinoma cells. Treatment started 8 days post-implantation at tumor volumes of 108-172 mm^3, with weekly intraperitoneal injections for 4 weeks (4 doses total) of vehicle (PBS, `n = 10`), 2.5 mg/kg (`n = 10`), or 25 mg/kg (`n = 10`). Tumor volume was measured twice weekly by caliper (`0.5 * width^2 * length`) until day 68 or 800 mm^3. No PK samples were collected in mice.
+
+The same structured metadata are available programmatically via `rxode2::rxode(readModelDb("deVriesSchultink_2018_zenocutuzumab_cyno"))$population` and `rxode2::rxode(readModelDb("deVriesSchultink_2018_zenocutuzumab_mouse_tgi"))$population`.
+
+# Source trace
+
+Every parameter in `ini()` carries a trailing source-location comment in `inst/modeldb/specificDrugs/deVriesSchultink_2018_zenocutuzumab_cyno.R` and `inst/modeldb/specificDrugs/deVriesSchultink_2018_zenocutuzumab_mouse_tgi.R`. The tables below collect the provenance for both models.
+
+## Allometric PK model (`deVriesSchultink_2018_zenocutuzumab_cyno`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (`CL`, 70 kg ref) | `log(0.0125)` L/h (RSE 9.4%) | Table 1, Estimates |
+| `lvc` (`V1`, 70 kg ref) | `log(3.17)` L (RSE 2.9%) | Table 1, Estimates |
+| `lq` (`Q`, 70 kg ref) | `log(0.0313)` L/h (RSE 6.5%) | Table 1, Estimates |
+| `lvp` (`V2`, 70 kg ref) | `log(3.51)` L (RSE 14.7%) | Table 1, Estimates |
+| `lvmax` (`Vmax`, 70 kg ref) | `log(0.500)` mg/h (RSE 10.3%) | Table 1, Estimates |
+| `lkm` (`Km`, unscaled) | `fixed(log(0.219))` mg/L (monkey RSE 74%) | Table 1, Estimates; Results ("Safe starting dose") |
+| `e_wt_cl`, `e_wt_q`, `e_wt_vmax` | `fixed(0.75)` | Results ("PK model"), allometric equation |
+| `e_wt_vc`, `e_wt_vp` | `fixed(1)` | Results ("PK model"), allometric equation |
+| `etalcl` | `log(1 + 0.132^2)` (13.2% CV, shrinkage 12.6%) | Table 1, Between-subject variability |
+| `etalvc` | `log(1 + 0.146^2)` (14.6% CV, shrinkage 3.8%) | Table 1, Between-subject variability |
+| `propSd` | `0.108` (RSE 1%, shrinkage 10.6%) | Table 1, Residual variability |
+| `addSd` | `fixed(0.039)` mg/L (= LLOQ/2 = 78 ng/mL / 2) | Table 1; Methods ("Statistical model development") |
+| `d/dt(central)`, `d/dt(peripheral1)` | 2-cmt IV with linear + Michaelis-Menten clearance | Results ("PK model"), Equations 1 and 2 |
+
+## Mouse JIMT-1 xenograft PK-PD model (`deVriesSchultink_2018_zenocutuzumab_mouse_tgi`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (0.02 kg mouse) | `fixed(log(2.75e-5))` L/h | Table 1, Scaled parameters mice |
+| `lvc` (0.02 kg mouse) | `fixed(log(9.06e-4))` L | Table 1, Scaled parameters mice |
+| `lq` (0.02 kg mouse) | `fixed(log(6.88e-5))` L/h | Table 1, Scaled parameters mice |
+| `lvp` (0.02 kg mouse) | `fixed(log(1.00e-3))` L | Table 1, Scaled parameters mice |
+| `lvmax` (0.02 kg mouse) | `fixed(log(1.10e-3))` mg/h | Table 1, Scaled parameters mice |
+| `lkm` (unscaled) | `fixed(log(0.219))` mg/L | Table 1, Scaled parameters mice |
+| `lrbase` (`Base`) | `log(177)` mm^3 (RSE 6.7%) | Table 2 |
+| `lp` (`KG`) | `log(0.338)` mm^3/h (RSE 22.2%; unit transposed in Table 2) | Table 2; Results ("PK-PD model") |
+| `lkmax` (`KD`) | `log(0.004)` 1/h (RSE 15.9%; unit transposed in Table 2) | Table 2; Results ("PK-PD model") |
+| `lkout` (`Kio`) | `log(0.143)` 1/h (RSE 18.3%) | Table 2; Figure 2 |
+| `imax` (`Emax` on `Kio`) | `fixed(1)` | Figure 2 caption |
+| `lec50` (`EC50` on `Kio`) | `log(2.60)` mg/L (RSE 47.7%) | Table 2; Figure 2 |
+| `lkc50` (`EC50_KD` on `KD`) | `log(0.0102 / 1000)` mg/L (= 0.0102 ug/L, RSE 25.1%) | Table 2; Figure 2 |
+| `lkprog` (`lambda`) | `log(0.172 / 168)` 1/h (= 0.172 week^-1, RSE 23%) | Table 2; Results ("PK-PD model") |
+| `etalrbase` | `log(1 + 0.206^2)` (20.6% CV, shrinkage 16.8%) | Table 2, Between-subject variability |
+| `etalp` | `log(1 + 0.551^2)` (55.1% CV, shrinkage 1.10%) | Table 2, Between-subject variability |
+| `etalkmax` | `log(1 + 0.355^2)` (35.5% CV, shrinkage 24.8%) | Table 2, Between-subject variability |
+| `propSd` (tumor volume) | `0.256` (25.6% CV, RSE 7.4%, shrinkage 5.9%) | Table 2, Residual variability |
+| `d/dt(effect)` | `kin * (1 - imax * Cc / (ec50 + Cc)) - kout * effect`, `effect(0) = 1` | Figure 2; Results ("PK-PD model") |
+| `d/dt(tumor)` | `p * exp(kprog * time) * effect - kmax * (Cc / (kc50 + Cc)) * tumor`, `tumor(0) = rbase` | Figure 2; Results ("PK-PD model"); verified vs Figures 4-5 |
+
+# Virtual cohort
+
+Original individual animal data are not publicly available. Below we construct three virtual event tables matching the published designs, keeping cohort sizes at or below 100 animals per arm:
+
+1. **Cynomolgus monkey VPC cohort** (`n = 100` per dose group: 10, 30, and 100 mg/kg IV single dose, assuming typical body weight 3.5 kg with 10% CV since individual monkey weights were not reported).
+2. **Human FIH single-dose cohort** (`WT = 70 kg`, deterministic typical subject for each of the 13 flat doses from 10 to 1200 mg in Table 3, evaluated over one 21-day cycle = 504 h).
+3. **Mouse JIMT-1 xenograft cohorts** (`WT = 0.02 kg`):
+   * Figure 4 design: `n = 50` virtual mice per arm (plus deterministic typical curves) receiving vehicle, 2.5 mg/kg (0.05 mg), or 25 mg/kg (0.50 mg) weekly for 4 doses (days 0, 7, 14, 21) through day 62 (day 48 for vehicle).
+   * Figure 5 design: deterministic typical mice receiving 9.5 mg/kg (0.19 mg), 20 mg/kg (0.40 mg), or 24 mg/kg (0.48 mg) weekly for 3 doses (days 0, 7, 14) through day 35.
+
+```{r cohort}
+set.seed(20180505)
+
+# 1. Cynomolgus monkey VPC event table (Figure 1)
+make_monkey_cohort <- function(n, dose_mgkg, t_max, id_offset = 0L) {
+  wt <- pmax(2.0, stats::rlnorm(n, meanlog = log(3.5), sdlog = 0.10))
+  ids <- id_offset + seq_len(n)
+  label <- paste0(dose_mgkg, " mg/kg")
+  obs_times <- sort(unique(c(0, 0.25, 1, 2, 4, 8, 24, 48, 96, 168, seq(0, t_max, by = 24), t_max)))
+
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = dose_mgkg * wt,
+    cmt = "central",
+    WT = wt,
+    treatment = label
+  )
+
+  obs <- tidyr::crossing(
+    tibble::tibble(id = ids, WT = wt, treatment = label),
+    time = obs_times
+  ) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central")
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_monkey <- dplyr::bind_rows(
+  make_monkey_cohort(100L,  10,  336, id_offset =   0L),
+  make_monkey_cohort(100L,  30,  504, id_offset = 100L),
+  make_monkey_cohort(100L, 100, 1007, id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(ev_monkey[, c("id", "time", "evid")])))
+
+# 2. Human FIH flat-dose event table (Table 3: 10 to 1200 mg q3w, 0-504 h)
+human_doses <- c(10, 20, 40, 80, 160, 240, 360, 480, 600, 750, 900, 1000, 1200)
+human_times <- sort(unique(c(0, 0.25, 0.5, 1, 2, 4, 8, 12, seq(0, 504, by = 6))))
+
+ev_human <- dplyr::bind_rows(lapply(seq_along(human_doses), function(i) {
+  d <- human_doses[i]
+  lbl <- paste0(d, " mg")
+  doses <- tibble::tibble(
+    id = i, time = 0, evid = 1L, amt = d, cmt = "central",
+    WT = 70, treatment = lbl, dose_mg = d
+  )
+  obs <- tibble::tibble(
+    id = i, time = human_times, evid = 0L, amt = NA_real_, cmt = "central",
+    WT = 70, treatment = lbl, dose_mg = d
+  )
+  dplyr::bind_rows(doses, obs)
+})) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(ev_human[, c("id", "time", "evid")])))
+
+# 3. Mouse JIMT-1 xenograft event tables (Figures 4 and 5; WT = 0.02 kg)
+make_mouse_arm <- function(n, dose_mgkg, n_doses, t_max_days, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  obs_times <- seq(0, t_max_days * 24, by = 12)
+  obs <- tidyr::crossing(
+    tibble::tibble(id = ids, treatment = label),
+    time = obs_times
+  ) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "tumor")
+
+  if (dose_mgkg > 0) {
+    dose_times <- seq(0, by = 168, length.out = n_doses)
+    doses <- tidyr::crossing(
+      tibble::tibble(id = ids, treatment = label),
+      time = dose_times
+    ) |>
+      dplyr::mutate(evid = 1L, amt = dose_mgkg * 0.02, cmt = "central")
+    out <- dplyr::bind_rows(doses, obs)
+  } else {
+    out <- obs
+  }
+  dplyr::arrange(out, id, time, dplyr::desc(evid))
+}
+
+ev_mouse_fig4_pop <- dplyr::bind_rows(
+  make_mouse_arm(50L,  0.0, 0L, 48, "Vehicle",    id_offset =   0L),
+  make_mouse_arm(50L,  2.5, 4L, 58, "2.5 mg/kg",  id_offset =  50L),
+  make_mouse_arm(50L, 25.0, 4L, 62, "25 mg/kg",   id_offset = 100L)
+)
+stopifnot(!anyDuplicated(unique(ev_mouse_fig4_pop[, c("id", "time", "evid")])))
+
+ev_mouse_fig4_typ <- dplyr::bind_rows(
+  make_mouse_arm(1L,  0.0, 0L, 48, "Vehicle",   id_offset = 0L),
+  make_mouse_arm(1L,  2.5, 4L, 58, "2.5 mg/kg", id_offset = 1L),
+  make_mouse_arm(1L, 25.0, 4L, 62, "25 mg/kg",  id_offset = 2L)
+)
+stopifnot(!anyDuplicated(unique(ev_mouse_fig4_typ[, c("id", "time", "evid")])))
+
+ev_mouse_fig5_typ <- dplyr::bind_rows(
+  make_mouse_arm(1L,  9.5, 3L, 35, "9.5 mg/kg", id_offset = 0L),
+  make_mouse_arm(1L, 20.0, 3L, 35, "20 mg/kg",  id_offset = 1L),
+  make_mouse_arm(1L, 24.0, 3L, 35, "24 mg/kg",  id_offset = 2L)
+)
+stopifnot(!anyDuplicated(unique(ev_mouse_fig5_typ[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+mod_pk       <- readModelDb("deVriesSchultink_2018_zenocutuzumab_cyno")
+mod_pk_typ   <- mod_pk |> rxode2::zeroRe()
+mod_pkpd     <- readModelDb("deVriesSchultink_2018_zenocutuzumab_mouse_tgi")
+mod_pkpd_typ <- mod_pkpd |> rxode2::zeroRe()
+
+# 1. Cynomolgus monkey VPC simulation
+sim_monkey <- rxode2::rxSolve(
+  mod_pk,
+  events = ev_monkey,
+  keep = c("treatment", "WT"),
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+# 2. Human FIH typical simulation (Table 3)
+sim_human <- rxode2::rxSolve(
+  mod_pk_typ,
+  events = ev_human,
+  keep = c("treatment", "dose_mg"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# 3. Mouse JIMT-1 xenograft simulations (Figures 4 and 5)
+sim_mouse_fig4_pop <- rxode2::rxSolve(
+  mod_pkpd,
+  events = ev_mouse_fig4_pop,
+  keep = "treatment",
+  rtol = 1e-8,
+  atol = 1e-10
+) |>
+  as.data.frame()
+
+sim_mouse_fig4_typ <- rxode2::rxSolve(
+  mod_pkpd_typ,
+  events = ev_mouse_fig4_typ,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+sim_mouse_fig5_typ <- rxode2::rxSolve(
+  mod_pkpd_typ,
+  events = ev_mouse_fig5_typ,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+# Sanity checks for non-negativity within solver tolerance
+stopifnot(
+  all(sim_monkey$Cc >= -1e-6 * max(sim_monkey$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_human$Cc >= -1e-6 * max(sim_human$Cc, na.rm = TRUE), na.rm = TRUE),
+  all(sim_mouse_fig4_typ$tumor > 0),
+  all(sim_mouse_fig5_typ$tumor > 0)
+)
+```
+
+# Replicate published figures
+
+## Cynomolgus monkey PK VPCs (Figure 1)
+
+```{r figure-1}
+# Replicates Figure 1 of de Vries Schultink (2018): VPC of cynomolgus monkey PK by dose group.
+monkey_levels <- c("10 mg/kg", "30 mg/kg", "100 mg/kg")
+
+monkey_vpc <- sim_monkey |>
+  dplyr::mutate(
+    Cc_pos = pmax(Cc, 1e-3),
+    treatment = factor(treatment, levels = monkey_levels)
+  ) |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(Cc_pos, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(Cc_pos, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(Cc_pos, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(monkey_vpc, aes(x = time, y = Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "steelblue", alpha = 0.25) +
+  geom_line(linewidth = 0.9, color = "black") +
+  facet_wrap(~ treatment, scales = "free_x") +
+  scale_y_log10() +
+  coord_cartesian(ylim = c(0.01, 5000)) +
+  labs(
+    x = "Time (hours)",
+    y = "MCLA-128 serum concentration (mg/L)",
+    title = "Figure 1 -- Cynomolgus monkey PK VPC by dose group",
+    caption = "Replicates Figure 1 of de Vries Schultink et al. (2018); median and 90% prediction interval (n = 100/group)."
+  ) +
+  theme_bw()
+```
+
+## Mouse JIMT-1 tumor volume over time (Figure 4)
+
+```{r figure-4}
+# Replicates Figure 4 of de Vries Schultink (2018): JIMT-1 xenograft tumor growth (q1wk x 4 doses).
+fig4_levels <- c("Vehicle", "2.5 mg/kg", "25 mg/kg")
+
+fig4_band <- sim_mouse_fig4_pop |>
+  dplyr::mutate(
+    day = time / 24,
+    treatment = factor(treatment, levels = fig4_levels)
+  ) |>
+  dplyr::group_by(treatment, day) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(tumor, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(tumor, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(tumor, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+fig4_typ_plot <- sim_mouse_fig4_typ |>
+  dplyr::mutate(
+    day = time / 24,
+    treatment = factor(treatment, levels = fig4_levels)
+  )
+
+ggplot() +
+  geom_ribbon(
+    data = fig4_band,
+    aes(x = day, ymin = Q05, ymax = Q95),
+    fill = "steelblue",
+    alpha = 0.20
+  ) +
+  geom_line(
+    data = fig4_typ_plot,
+    aes(x = day, y = tumor),
+    color = "red",
+    linewidth = 1.0
+  ) +
+  facet_wrap(~ treatment, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 1050)) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor volume (mm^3)",
+    title = "Figure 4 -- JIMT-1 xenograft tumor volume by dose group (q1wk x 4)",
+    caption = "Replicates Figure 4 of de Vries Schultink et al. (2018); red curve = typical prediction, shaded band = 90% PI (n = 50/group)."
+  ) +
+  theme_bw()
+```
+
+```{r verify-fig4, include = FALSE}
+# Deterministic verification of Figure 4 typical curves:
+# Vehicle at day 48 (~920 mm^3 in Figure 4); 2.5 mg/kg nadir ~116 mm^3 and day 58 ~850 mm^3;
+# 25 mg/kg nadir ~40-50 mm^3 and day 62 ~870 mm^3.
+veh_d48 <- fig4_typ_plot |> dplyr::filter(treatment == "Vehicle", day == 48) |> dplyr::pull(tumor)
+d25_nadir <- fig4_typ_plot |> dplyr::filter(treatment == "25 mg/kg") |> dplyr::summarise(m = min(tumor)) |> dplyr::pull(m)
+d2p5_nadir <- fig4_typ_plot |> dplyr::filter(treatment == "2.5 mg/kg") |> dplyr::summarise(m = min(tumor)) |> dplyr::pull(m)
+stopifnot(
+  length(veh_d48) == 1L, abs(veh_d48 - 920.6) / 920.6 < 0.02,
+  d25_nadir < d2p5_nadir, d2p5_nadir < 177,
+  d25_nadir > 30 && d25_nadir < 60
+)
+```
+
+## Translational mouse tumor growth simulation for clinical regimens (Figure 5)
+
+```{r figure-5}
+# Replicates Figure 5 of de Vries Schultink (2018): 9.5, 20, 24 mg/kg q1wk x 3 doses.
+fig5_levels <- c("9.5 mg/kg", "20 mg/kg", "24 mg/kg")
+
+fig5_plot <- sim_mouse_fig5_typ |>
+  dplyr::mutate(
+    day = time / 24,
+    treatment = factor(treatment, levels = fig5_levels)
+  )
+
+ggplot(fig5_plot, aes(x = day, y = tumor, color = treatment)) +
+  geom_line(linewidth = 1.0) +
+  scale_color_manual(values = c("9.5 mg/kg" = "#F8766D", "20 mg/kg" = "#00BA38", "24 mg/kg" = "#619CFF")) +
+  coord_cartesian(ylim = c(40, 310)) +
+  labs(
+    x = "Time (days)",
+    y = "Tumor volume (mm^3)",
+    color = "Dose",
+    title = "Figure 5 -- Simulated mouse tumor growth at human-equivalent AUCs (q1wk x 3)",
+    caption = "Replicates Figure 5 of de Vries Schultink et al. (2018); doses match human 360, 750, and 900 mg q3w exposures."
+  ) +
+  theme_bw()
+```
+
+```{r verify-fig5, include = FALSE}
+# Deterministic verification of Figure 5: profound tumor stasis at day 21 (< baseline 177 mm^3)
+# and monotonic dose-response across 9.5, 20, and 24 mg/kg at days 21 and 35.
+f5_d21 <- fig5_plot |> dplyr::filter(day == 21) |> dplyr::arrange(treatment)
+f5_d35 <- fig5_plot |> dplyr::filter(day == 35) |> dplyr::arrange(treatment)
+stopifnot(
+  nrow(f5_d21) == 3L,
+  all(f5_d21$tumor < 177),
+  f5_d21$tumor[3] < f5_d21$tumor[2],
+  f5_d21$tumor[2] < f5_d21$tumor[1],
+  f5_d35$tumor[3] < f5_d35$tumor[2],
+  f5_d35$tumor[2] < f5_d35$tumor[1]
+)
+```
+
+# PKNCA validation
+
+## Human first-in-human AUC0-inf and receptor occupancy (Table 3)
+
+Table 3 of de Vries Schultink et al. (2018) reports model-predicted `AUC0-inf` (in g*h/L, i.e., `1000 mg*h/L`), safety margin relative to the cynomolgus monkey NOAEL (`193 g*h/L`), and receptor occupancy (`%RO = 100 * C / (Km + C)`) at `Cmax`, `Cave` (`AUC0-504 / 504 h`), and `Ctrough` (`504 h`) for 13 flat IV doses from 10 to 1200 mg administered once every 3 weeks (`504 h`).
+
+```{r pknca-human}
+# Keep all non-missing simulated concentrations including time = 0 (IV bolus C0),
+# floor tiny negative integrator undershoot, and drop numerically zero post-peak tails
+# so PKNCA log-linear terminal-slope fitting does not follow solver noise.
+sim_human_nca <- sim_human |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time-zero guarantee (existing time = 0 rows win via .keep_all = TRUE)
+sim_human_nca <- dplyr::bind_rows(
+  sim_human_nca,
+  sim_human_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_human <- PKNCA::PKNCAconc(
+  sim_human_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_human <- ev_human |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_human_obj <- PKNCA::PKNCAdose(
+  dose_human,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_human <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_human_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_human, dose_human_obj, intervals = intervals_human)
+)
+```
+
+## Comparison against published NCA (Table 3)
+
+```{r nca-compare-human}
+# Published Table 3 AUC0-inf values converted from g*h/L to mg*h/L (x 1000) to
+# match the model's mg/L concentration and h time units.
+published_table3 <- tibble::tribble(
+  ~treatment, ~aucinf.obs, ~pub_sm, ~pub_ro_max, ~pub_ro_ave, ~pub_ro_tr,
+  "10 mg",       31.0,      6226,     93.5,        22.6,        0.021,
+  "20 mg",      100.0,      1930,     96.6,        48.8,        0.074,
+  "40 mg",      330.0,       585,     98.3,        75.1,        0.253,
+  "80 mg",     1000.0,       193,     99.1,        90.2,        0.874,
+  "160 mg",    2970.0,        65,     99.6,        96.4,        3.29,
+  "240 mg",    5570.0,        35,     99.7,        98.1,        8.12,
+  "360 mg",   10400.0,        19,     99.8,        99.0,       23.8,
+  "480 mg",   16000.0,        12,     99.9,        99.3,       75.7,
+  "600 mg",   22400.0,         9,     99.9,        99.5,       96.5,
+  "750 mg",   31400.0,         6,     99.9,        99.6,       98.4,
+  "900 mg",   41100.0,         5,     99.9,        99.7,       99.0,
+  "1000 mg",  47900.0,         4,     99.9,        99.7,       99.2,
+  "1200 mg",  62000.0,         3,     99.9,        99.8,       99.3
+)
+
+cmp_human <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_human_res,
+  reference     = published_table3 |> dplyr::select(treatment, aucinf.obs),
+  by            = "treatment",
+  units         = c(aucinf.obs = "mg*h/L"),
+  tolerance_pct = 20
+)
+
+# Order rows by ascending dose
+dose_order <- paste0(human_doses, " mg")
+cmp_human <- cmp_human |>
+  dplyr::mutate(treatment = factor(treatment, levels = dose_order)) |>
+  dplyr::arrange(treatment) |>
+  dplyr::mutate(treatment = as.character(treatment))
+
+knitr::kable(
+  cmp_human,
+  caption = "Simulated vs. published human AUC0-inf (Table 3 of de Vries Schultink 2018; 1000 mg*h/L = 1 g*h/L). * differs from reference by >20%.",
+  align   = c("l", "l", "r", "r", "r")
+)
+```
+
+```{r ro-safety-table}
+km_val <- 0.219
+ro_fn <- function(c_val) 100 * c_val / (km_val + c_val)
+
+nca_human_wide <- as.data.frame(nca_human_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+ctrough_df <- sim_human |>
+  dplyr::filter(time == 504) |>
+  dplyr::select(treatment, ctrough = Cc)
+
+ro_tbl <- published_table3 |>
+  dplyr::left_join(nca_human_wide, by = "treatment") |>
+  dplyr::left_join(ctrough_df, by = "treatment") |>
+  dplyr::mutate(
+    sim_sm     = round(193000 / aucinf.obs.y, 1),
+    sim_ro_max = round(ro_fn(cmax), 1),
+    sim_ro_ave = round(ro_fn(auclast / 504), 1),
+    sim_ro_tr  = round(ro_fn(pmax(ctrough, 0)), 3),
+    auc_pct_diff = 100 * (aucinf.obs.y - aucinf.obs.x) / aucinf.obs.x
+  )
+
+stopifnot(
+  nrow(ro_tbl) == 13L,
+  all(abs(ro_tbl$auc_pct_diff) < 5),
+  all(abs(ro_tbl$sim_ro_max - ro_tbl$pub_ro_max) < 0.5),
+  all(abs(ro_tbl$sim_ro_tr - ro_tbl$pub_ro_tr) < 0.5)
+)
+
+ro_tbl |>
+  dplyr::select(
+    treatment, pub_sm, sim_sm,
+    pub_ro_max, sim_ro_max,
+    pub_ro_ave, sim_ro_ave,
+    pub_ro_tr, sim_ro_tr
+  ) |>
+  dplyr::rename(
+    "Flat dose"      = treatment,
+    "Ref SM"         = pub_sm,
+    "Sim SM"         = sim_sm,
+    "Ref Cmax %RO"   = pub_ro_max,
+    "Sim Cmax %RO"   = sim_ro_max,
+    "Ref Cave %RO"   = pub_ro_ave,
+    "Sim Cave %RO"   = sim_ro_ave,
+    "Ref Ctrough %RO" = pub_ro_tr,
+    "Sim Ctrough %RO" = sim_ro_tr
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published safety margins (SM = 193 g*h/L / AUC0-inf) and receptor occupancies (%RO) across human flat doses q3w (Table 3 of de Vries Schultink 2018)."
+  )
+```
+
+All 13 human flat doses reproduce Table 3 `AUC0-inf` within 5% (typically within 1%), and reproduce `Cmax %RO`, `Cave %RO`, `Ctrough %RO`, and safety margins closely, confirming the >10-fold safety margin through 480 mg q3w and >99% `Cmax` and `Cave` receptor occupancy starting at 360 mg q3w.
+
+## Cynomolgus monkey PK NCA summary
+
+```{r pknca-monkey}
+sim_monkey_nca <- sim_monkey |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup() |>
+  dplyr::select(id, time, Cc, treatment)
+
+sim_monkey_nca <- dplyr::bind_rows(
+  sim_monkey_nca,
+  sim_monkey_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_monkey <- PKNCA::PKNCAconc(
+  sim_monkey_nca,
+  Cc ~ time | treatment + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+
+dose_monkey <- ev_monkey |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+dose_monkey_obj <- PKNCA::PKNCAdose(
+  dose_monkey,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals_monkey <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE
+)
+
+nca_monkey_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_monkey, dose_monkey_obj, intervals = intervals_monkey)
+)
+
+# Compare the 100 mg/kg NOAEL group against the reported single-dose mean AUC0-inf (193 g*h/L = 193,000 mg*h/L)
+monkey_summary <- as.data.frame(nca_monkey_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "aucinf.obs")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = stats::median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = monkey_levels),
+    auc_g_h_L = round(aucinf.obs / 1000, 1),
+    cmax = round(cmax, 1)
+  ) |>
+  dplyr::arrange(treatment)
+
+monkey_summary |>
+  dplyr::select(treatment, cmax, auc_g_h_L) |>
+  dplyr::rename(
+    "Dose group"          = treatment,
+    "Median Cmax (mg/L)"  = cmax,
+    "Median AUC0-inf (g*h/L)" = auc_g_h_L
+  ) |>
+  knitr::kable(
+    caption = "Simulated cynomolgus monkey PK NCA by dose group (n = 100/group, assumed WT ~ 3.5 kg). Published single-dose mean AUC0-inf at 100 mg/kg NOAEL (n = 2 monkeys) was 193 g*h/L."
+  )
+```
+
+# Assumptions and deviations
+
+* **Transposed units in Table 2 (`KG` and `KD`):** Table 2 of de Vries Schultink et al. (2018) prints the unit of `KG` (zero-order tumor growth rate, `0.338`) as `hr-1` and the unit of `KD` (first-order tumor dying rate, `0.004`) as `mm3/h`. Dimensional analysis of the tumor-volume ODE (`d/dt(tumor)` in `mm^3/h`) and quantitative reproduction of both Figure 4 (vehicle, 2.5 mg/kg, 25 mg/kg) and Figure 5 (9.5, 20, 24 mg/kg) confirm that `KG = 0.338 mm^3/h` and `KD = 0.004 1/h`. The model encodes the dimensionally consistent units.
+* **Tumor-growth PD ODE reconstruction:** The paper states the PK differential equations explicitly (Equations 1 and 2) and presents the PD structure via Figure 2 and Results prose ("zero-order growth rate `KG`", "indirect response model where `Kio` is affected using an inhibitive Emax equation", "direct Emax model on `KD`", and "increasing tumor growth rate over time modelled by inclusion of the `lambda` term"). The packaged ODEs (`d/dt(effect) = kout * (1 - imax * Cc / (ec50 + Cc)) - kout * effect` with `effect(0) = 1`; `d/dt(tumor) = p * exp(kprog * time) * effect - kmax * (Cc / (kc50 + Cc)) * tumor` with `tumor(0) = rbase`) reproduce the vehicle growth trajectory (`920.6 mm^3` at day 48 vs. ~920 mm^3 in Figure 4), both treated curves in Figure 4, and all three regimens in Figure 5 (within ~1-2% across day 0-35).
+* **Mouse route of administration:** Xenograft mice were dosed intraperitoneally, but no PK samples were collected in mice and Figure 2 / Table 1 specify the allometrically scaled two-compartment IV model with no absorption depot (`ka`). Accordingly, doses enter `central` directly, reproducing Figures 4 and 5.
+* **Cynomolgus monkey body weight:** Individual monkey weights were not reported in the paper. The virtual monkey cohort uses a log-normal distribution centered at 3.5 kg (10% CV). Because IV `Cmax` scales linearly with dose per kg and `V1` scales with `WT^1`, `Cmax` is invariant to monkey weight while `AUC0-inf` scales approximately as `WT^0.25`; at 3.5 kg the simulated median 100 mg/kg `AUC0-inf` (~229 g*h/L) is slightly higher (~19%) than the 2-animal observed single-dose mean (`193 g*h/L`), consistent with slightly lower individual monkey body weight (~2.0-2.5 kg) or inter-animal CL variability.
+* **Table 3 `Cave %RO` at low doses:** At 10-40 mg flat doses, simulated `Cave` defined as `AUC0-504 / 504 h` yields `Cave %RO` of 21.8-74.8%, compared with 22.6-75.1% in Table 3 (within 0.8 percentage points), while `Cmax %RO`, `Ctrough %RO`, and `AUC0-inf` agree to three significant figures across all 13 doses.
+* **Supplements and errata check:** No supplementary material or correction notice is attached to the PMC JATS record (`PMC6244972`, verified 2026-12-25).

@@ -1,0 +1,22 @@
+names:
+- DOSE_MEPOLIZUMAB_MG
+type: continuous
+scope: specific
+units: mg
+description: Mepolizumab (anti-IL-5 monoclonal antibody) dose per administration of
+  the subject's arm, in mg, expressed as a subcutaneous dose; an intravenous dose
+  enters as its SC-equivalent (IV dose divided by the assumed SC bioavailability).
+source_aliases:
+- alias: D
+  note: '`D` -- used in `Pouliquen_2015_mepolizumab_dose_response.R` (Pouliquen 2015
+    Figure 5 caption: ''D = Dose (mg) (SC or SC dose equivalent)''; 75 mg IV counted
+    as 100 mg SC).'
+  from: bullet
+example_models: Pouliquen_2015_mepolizumab_dose_response.R
+notes: 'Reference: 0 would be no drug; the founding model has no placebo arm. Follows
+  the `DOSE_<DRUG>_<UNITS>` auto-approve family. The founding model is a repeated-dose
+  landmark model: the column is the amount of each of the identical q4w administrations,
+  not a cumulative dose.'
+gloss: canonical for the mepolizumab dose per administration in mg, as an SC or SC-equivalent
+  dose
+section: Drug exposure metrics

@@ -1,0 +1,35 @@
+names:
+- lfuA
+- lkfu
+- lfuB
+type: log-transformed-pk
+role: Three-parameter description of a plasma free (unbound) fraction that decays
+  exponentially after each dose towards a non-zero floor, the shape produced by irreversible,
+  time-dependent plasma protein binding. `lfuA` is the log amplitude of the time-decaying
+  component (unitless), `lkfu` the log first-order rate constant of the binding decay
+  (1 / time), and `lfuB` the log time-independent, asymptotic free fraction (unitless).
+  The bare counterparts inside `model` are `fuA`, `kfu` and `fuB`, combined as `fu
+  <- fuA * exp(-kfu * tad(<cmt>)) + fuB`, so the free fraction starts each dosing
+  interval at `fuA + fuB` and decays towards `fuB`. The decay clock is time **after
+  the last dose**, so it must be driven by `tad(<cmt>)` rather than by `t`.
+source_aliases:
+- alias: fp0_A
+  note: '`fp0_A`, `alpha`, `fp0_B` -- used in `Yamada_2025_oxaliplatin.R` (Yamada
+    2025 Article Equation b, `fp = fp0_A * exp(-alpha * TALD) + fp0_B`, where `fp`
+    is the free fraction of platinum in plasma and `TALD` is time after the start
+    of infusion of the last dose).'
+  from: bullet
+example_models: Yamada_2025_oxaliplatin.R
+notes: 'Distinct from `lbfu` (not itself a canonical in this register), which is the
+  **linear** time-varying unbound-fraction slope of the form `fu = fu_ref + bfu *
+  (t - t_ref)` anchored to a study-level reference time and usually fixed from literature.
+  Choose between the two by the source paper''s own printed equation, not by convenience:
+  `lbfu` for a linear drift with a literature-fixed slope, this family for an estimated
+  exponential decay re-started by each dose. Unlike `lbfu`, these three are normally
+  estimated, because a paper that fits free and total concentrations simultaneously
+  identifies them directly from the free:total ratio. Characteristic of platinum drugs,
+  whose binding to plasma protein is irreversible and time dependent rather than a
+  rapid reversible equilibrium; do not reuse this family for concentration-dependent
+  (saturable) binding, which needs a capacity/affinity parameterisation instead.'
+gloss: canonical log-transformed mono-exponentially decaying free fraction
+section: Log-transformed structural PK parameters

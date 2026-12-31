@@ -87,6 +87,8 @@ Sinha_2026_oxcarbazepine <- function() {
     )
   )
 
+  paper_specific_parameters <- c("lkbt")
+
   compartmentData <- list(
     depot = list(analyte = "oxcarbazepine", units = "mg", specimen = "administration site", verified = TRUE),
     central = list(analyte = "oxcarbazepine", units = "mg", specimen = "plasma", verified = TRUE),

@@ -1,0 +1,351 @@
+---
+title: "Acupoint sinomenine PK/PD in a rabbit RA model (Wang 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Acupoint sinomenine PK/PD in a rabbit RA model (Wang 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Wang_2019_sinomenine_rabbit"))$reference`
+* Article: <https://doi.org/10.1155/2019/5135692>
+* Model: `Wang_2019_sinomenine_rabbit` -- `r rxode2::rxode(readModelDb("Wang_2019_sinomenine_rabbit"))$description`
+
+Sinomenine is the principal alkaloid of *Sinomenium acutum*, a traditional
+Chinese medicine used for rheumatoid arthritis (RA). Wang 2019 built an
+ovalbumin-induced rabbit model of RA and compared four routes of a single
+400 mg/kg dose -- acupoint application at ST 36 (Zusanli), acupoint application
+at GB 34 (Yanglingquan), direct application over the knee joint, and oral
+gavage -- by sampling sinomenine in the knee-joint articular cavity with
+microdialysis and UPLC-MS/MS. For each route the authors fitted a
+one-compartment first-order-absorption PK model (Table 1) and linked it, through
+an effect compartment, to a hyperbolic E~max~ model for the inhibition rate of
+two nitric-oxide-cycle amino acids, arginine and citrulline (Table 2,
+Equations 2-3).
+
+The packaged model is the **ST 36 / arginine** fit by default. All four routes
+and both amino-acid endpoints are reproduced below by overriding the `ini()`
+parameters, so one structural model drives every panel of Figures 2-4.
+
+## Dosing amplitude
+
+Microdialysate concentrations are recovery-uncalibrated, so the dose `D` and the
+distribution volume `Vc` enter the effect-site solution (Equation 2) only as the
+lumped ratio `D/Vc`. The model therefore estimates no volume and is dosed with
+that amplitude directly (in ng/mL). The amplitude that reproduces each route's
+reported C~max~ and AUC is
+
+$$ \frac{D}{V_c} = \mathrm{AUC}\times k_{10}, $$
+
+which follows from the one-compartment identity `AUC = (D/Vc)/k10`. The Table 1
+`D0/V` row (257.7 / 323.9 / 128.9 / 274.9 ng/mL) is **not** used: it
+underpredicts the paper's own C~max~, AUC and the concentrations plotted in
+Figures 2-4 by roughly five-fold (see Errata).
+
+# Population
+
+Twenty male New Zealand rabbits (6 months, 2.5-3 kg) with ovalbumin-induced RA,
+split into blank control (n = 4), oral (n = 4) and dermal (n = 12) arms, the
+dermal arm subdivided into ST 36, GB 34 and knee-joint groups (n = 4 each). PK
+and PD parameters were fitted with WinNonlin 5.2.1 from the group-mean
+microdialysate profiles, so the model is a typical-value model with no
+between-animal variability and no residual error.
+
+The same information is available programmatically via
+`readModelDb("Wang_2019_sinomenine_rabbit")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value (ST 36 / arginine default) | Source location |
+|----------------------|-----------------|-----------------|
+| One-compartment first-order absorption with lag | -- | Methods 2.5; Equation 2 |
+| `lka` (k01) | 0.25 1/h | Table 1, ST 36 (k01_HL 2.78 h) |
+| `lkel` (k10) | 0.10 1/h | Table 1, ST 36 (k10_HL 6.82 h) |
+| `ltlag` (Tag) | 0.13 h | Table 1, ST 36 |
+| Dose amplitude `D/Vc = AUC x k10` | 12683.81 x 0.10 = 1268 ng/mL | Table 1 AUC + k10, ST 36 |
+| Effect compartment `dCe/dt = ke0 (Cp - Ce)` | -- | Equation 2 |
+| `lke0` | 0.60 1/h | Table 2, arginine ST 36 |
+| `EIR = Emax Ce / (Ce + ECe50)` | -- | Equation 3 |
+| `lemax` | 84.7 % | Table 2, arginine ST 36 |
+| `lec50` (ECe50) | 246.77 ng/mL | Table 2, arginine ST 36 |
+| Residual error | 0 | Not reported (mean-data fit) |
+
+The full parameter grid for the other three routes and the citrulline endpoint
+is tabulated with the simulations below.
+
+# Simulation
+
+```{r sim-helpers}
+mod <- readModelDb("Wang_2019_sinomenine_rabbit")
+
+# Table 1 (PK) and Table 2 (PD, arginine + citrulline) by route. The dose
+# amplitude A = AUC * k10 reproduces the reported Cmax and AUC (see Errata).
+pk <- tibble::tribble(
+  ~route,  ~ka,  ~kel, ~tlag, ~AUC,     ~cmaxRep, ~tmaxRep, ~k01HL, ~k10HL,
+  "ST 36", 0.25, 0.10, 0.13,  12683.81,  694.76,  6.21,     2.78,   6.82,
+  "GB 34", 0.17, 0.18, 0.15,   9046.00,  578.61,  5.89,     4.10,   3.87,
+  "Knee",  1.04, 0.06, 0.28,  11165.71,  534.59,  3.23,     0.66,  12.01,
+  "Oral",  0.41, 0.42, 0.38,   7229.01, 1106.87,  2.78,     1.69,   1.64
+) |>
+  mutate(route = factor(route, levels = c("ST 36", "GB 34", "Knee", "Oral")),
+         A = AUC * kel)
+
+pd <- tibble::tribble(
+  ~route,  ~analyte,     ~emax, ~ec50,  ~ke0,
+  "ST 36", "Arginine",   84.70, 246.77, 0.60,
+  "GB 34", "Arginine",   79.91, 181.56, 0.69,
+  "Knee",  "Arginine",   65.90, 169.89, 0.67,
+  "Oral",  "Arginine",   83.42, 357.43, 0.74,
+  "ST 36", "Citrulline", 80.29, 195.89, 0.60,
+  "GB 34", "Citrulline", 57.22, 307.40, 0.66,
+  "Knee",  "Citrulline", 78.69, 113.50, 0.70,
+  "Oral",  "Citrulline", 78.36, 207.53, 0.72
+) |>
+  mutate(route = factor(route, levels = c("ST 36", "GB 34", "Knee", "Oral")))
+
+# rxode2 warns about a missing omega on every typical-value solve.
+quiet_no_omega <- function(w) {
+  if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+}
+
+# One route x endpoint solve. Observation rows sit on `central` with dvid = 1;
+# rxode2 returns both Cc and EIR columns.
+solve_one <- function(ka, kel, tlag, A, emax, ec50, ke0, times) {
+  m <- mod |>
+    rxode2::ini(lka = log(ka), lkel = log(kel), ltlag = log(tlag),
+                lke0 = log(ke0), lemax = log(emax), lec50 = log(ec50))
+  ev <- bind_rows(
+    tibble::tibble(time = 0, amt = A, evid = 1L, cmt = "depot", dvid = NA_integer_),
+    tibble::tibble(time = times, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+  ) |>
+    arrange(time, desc(evid))
+  withCallingHandlers(
+    rxode2::rxSolve(m, ev, returnType = "data.frame"),
+    warning = quiet_no_omega
+  )
+}
+
+times <- sort(unique(c(seq(0, 14, by = 0.05), pk$tmaxRep)))
+```
+
+## Concentration-time profiles (Figure 2 and Supplementary Table 3)
+
+```{r figure-2, fig.width = 6, fig.height = 4}
+# PK is endpoint-independent; use the arginine parameters to carry a solve.
+sim_pk <- pk |>
+  group_by(route) |>
+  group_modify(~ solve_one(.x$ka, .x$kel, .x$tlag, .x$A,
+                           emax = 84.7, ec50 = 246.77, ke0 = 0.6,
+                           times = times) |>
+                 select(time, Cc)) |>
+  ungroup()
+
+# Supplementary Table 3: observed group-mean microdialysate concentrations.
+obs <- tibble::tribble(
+  ~time, ~`ST 36`, ~`GB 34`, ~Knee,  ~Oral,
+  0.5,   110.07,   98.50,    147.32,  208.85,
+  1,     239.26,   215.85,   292.84,  472.10,
+  2,     433.55,   336.77,   490.89,  988.20,
+  3,     560.93,   440.84,   583.52, 1132.75,
+  4,     622.37,   536.32,   624.94, 1198.26,
+  5,     695.40,   586.12,   560.79,  890.02,
+  6,     709.73,   622.07,   394.04,  621.20,
+  7,     677.09,   582.81,   355.57,  369.08,
+  8,     659.99,   561.02,   417.10,  279.05,
+  9,     645.95,   488.70,   372.40,  253.81,
+  10,    624.08,   494.60,   428.10,  242.55,
+  11,    570.22,   431.27,   383.57,  206.32,
+  12,    545.99,   396.25,   415.53,  193.73,
+  13,    488.94,   378.99,   329.09,  160.81,
+  14,    469.23,   344.32,   305.43,  150.99
+) |>
+  pivot_longer(-time, names_to = "route", values_to = "Cobs") |>
+  mutate(route = factor(route, levels = c("ST 36", "GB 34", "Knee", "Oral")))
+
+ggplot(sim_pk, aes(time, Cc, colour = route)) +
+  geom_line() +
+  geom_point(data = obs, aes(time, Cobs, colour = route), size = 1.4) +
+  labs(x = "Time (h)", y = "Sinomenine microdialysate concentration (ng/mL)",
+       colour = NULL,
+       caption = paste("Lines: packaged model. Points: observed group means",
+                       "(Supplementary Table 3). Replicates Figure 2 of Wang 2019."))
+
+# Compare simulated vs observed at the sampled times. The paper's one-compartment
+# fit is approximate (notably around the oral peak, which the data place at 3-4 h
+# while the fit puts Tmax at 2.78 h), so assert on the centre and a robust
+# envelope rather than the extremes (per the repo's vignette-assertion guidance).
+chk2 <- obs |>
+  left_join(sim_pk, by = c("route", "time")) |>
+  mutate(pct_diff = 100 * (Cc / Cobs - 1))
+stopifnot(
+  abs(median(chk2$pct_diff)) < 15,
+  quantile(abs(chk2$pct_diff), 0.9) < 45
+)
+```
+
+## Non-compartmental validation against Table 1
+
+```{r pk-nca}
+# Solve on a fine grid for NCA. Add a defensive time-zero record per route.
+nca_times <- sort(unique(c(seq(0, 14, by = 0.1), pk$tmaxRep)))
+sim_nca <- pk |>
+  group_by(route) |>
+  group_modify(~ solve_one(.x$ka, .x$kel, .x$tlag, .x$A,
+                           emax = 84.7, ec50 = 246.77, ke0 = 0.6,
+                           times = nca_times) |>
+                 select(time, Cc) |>
+                 mutate(A = .x$A)) |>
+  ungroup() |>
+  filter(!is.na(Cc))
+
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(route) |> mutate(time = 0, Cc = 0, A = NA_real_)
+) |>
+  mutate(route = as.character(route)) |>
+  distinct(route, time, .keep_all = TRUE) |>
+  select(route, time, Cc) |>
+  arrange(route, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | route,
+                             concu = "ng/mL", timeu = "h")
+# cmax / tmax / aucinf.obs / half.life are all concentration-derived, so no dose
+# object is needed.
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE,
+                        aucinf.obs = TRUE, half.life = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+
+reference <- pk |>
+  transmute(route = as.character(route),
+            cmax = cmaxRep, tmax = tmaxRep, aucinf.obs = AUC)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "route",
+  params = c("cmax", "tmax", "aucinf.obs"),
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = paste(
+  "Simulated vs reported NCA metrics per route (Table 1).",
+  "AUC is definitional (it sets the dose amplitude); C~max~ and T~max~ are",
+  "independent cross-checks. * marks rows differing by >20%."))
+```
+
+C~max~ (an independent Table 1 value) is reproduced to within ~5% for every
+route even though only the AUC was used to set the amplitude, and T~max~ (which
+depends on `ka`, `kel` and the lag alone) matches the reported values -- both
+confirm the rate constants and the amplitude are internally consistent.
+
+## Concentration-effect hysteresis (Figures 3-4)
+
+```{r figure-3-4, fig.width = 6, fig.height = 5}
+sim_pd <- pd |>
+  left_join(pk |> select(route, ka, kel, tlag, A), by = "route") |>
+  group_by(route, analyte) |>
+  group_modify(~ solve_one(.x$ka, .x$kel, .x$tlag, .x$A,
+                           .x$emax, .x$ec50, .x$ke0, times = times) |>
+                 select(time, Cc, effect, EIR)) |>
+  ungroup()
+
+# Counter-clockwise hysteresis of effect vs plasma (Cp) concentration (arginine).
+arg <- sim_pd |> filter(analyte == "Arginine")
+ggplot(arg, aes(Cc, EIR, colour = route)) +
+  geom_path() +
+  facet_wrap(~route, scales = "free_x") +
+  labs(x = "Microdialysate concentration Cp (ng/mL)", y = "Inhibition rate EIR (%)",
+       colour = NULL,
+       caption = paste("Counter-clockwise hysteresis from the effect-compartment",
+                       "delay. Replicates the arginine panels of Figures 3-4",
+                       "(Wang 2019)."))
+
+# Peak effect per route against values read from Figures 3-4 (arginine panels).
+fig_peak <- tibble::tribble(
+  ~route,  ~eirPeakFig,
+  "ST 36", 65,
+  "GB 34", 54,
+  "Knee",  58,
+  "Oral",  65
+)
+chk_eir <- arg |>
+  group_by(route) |>
+  summarise(eirPeak = max(EIR), .groups = "drop") |>
+  mutate(route = as.character(route)) |>
+  left_join(fig_peak, by = "route") |>
+  mutate(diff = eirPeak - eirPeakFig)
+knitr::kable(chk_eir, digits = 1,
+             caption = "Peak arginine inhibition rate: model vs Figures 3-4 (%).")
+# The model operates below E~max~ (ECe50 exceeds the achieved Ce), so the peak
+# effect, not E~max~, is what Figures 3-4 show. Loose band: the figure reads are
+# approximate.
+stopifnot(all(abs(chk_eir$diff) < 12))
+```
+
+## E~max~ relationship (Table 2)
+
+```{r emax-curves, fig.width = 6, fig.height = 4}
+ce_grid <- tibble::tibble(Ce = seq(0, 900, by = 5))
+emax_curves <- pd |>
+  group_by(route, analyte) |>
+  group_modify(~ ce_grid |> mutate(EIR = .x$emax * Ce / (Ce + .x$ec50))) |>
+  ungroup()
+
+ggplot(emax_curves, aes(Ce, EIR, colour = route)) +
+  geom_line() +
+  facet_wrap(~analyte) +
+  labs(x = "Effect-site concentration Ce (ng/mL)", y = "Inhibition rate (%)",
+       colour = NULL,
+       caption = "Hyperbolic E~max~ curves (Equation 3) for both endpoints, Table 2.")
+
+knitr::kable(
+  pd |> arrange(analyte, route) |>
+    dplyr::rename("Route" = route, "Endpoint" = analyte,
+                  "Emax (%)" = emax, "ECe50 (ng/mL)" = ec50, "ke0 (1/h)" = ke0),
+  caption = "Table 2 PK/PD parameters reproduced for both amino-acid endpoints."
+)
+```
+
+# Assumptions and deviations
+
+- **Preclinical species.** Rabbit (New Zealand), ovalbumin RA model. The
+  `description` and `population$species` carry the species so users can filter.
+- **Dose amplitude derived from AUC, not from the Table 1 `D0/V` row.** The
+  tabulated `D0/V` (ST 36 257.7 ng/mL, GB 34 323.9, knee 128.9, oral 274.9)
+  underpredicts the reported C~max~ and AUC and the Figure 2-4 concentrations by
+  roughly five-fold (eleven-fold for oral), i.e. it is internally inconsistent
+  with the paper's own numbers -- most plausibly a microdialysis-recovery or
+  unit discrepancy in the source table. The amplitude actually used,
+  `D/Vc = AUC x k10`, reproduces each route's C~max~ to within a few percent and
+  the effect magnitudes of Figures 3-4, and is the self-consistent value.
+- **No identifiable volume.** Recovery-uncalibrated microdialysate makes only
+  `D/Vc` identifiable, so the model uses the single-rate-constant elimination
+  form (`lkel`, no `vc`) and both the central and effect states carry
+  concentrations directly.
+- **Typical-value model.** The WinNonlin fits are of group-mean profiles, so no
+  interindividual variability and no residual error are reported; both residual
+  terms are fixed at zero.
+- **Approximate one-compartment fit.** For the oral route the observed profile
+  peaks at 3-4 h whereas the fitted T~max~ is 2.78 h, so the model tracks the
+  oral data only approximately around the peak; the concentration-time check is
+  therefore made on the centre and a robust envelope rather than on the extremes.
+- **Figure 2 axis label.** Figure 2 labels its y-axis "Concentration (mg/L)",
+  but the plotted values match the ng/mL concentrations of Table 1 and
+  Supplementary Table 3 (e.g. ST 36 ~700 at 6 h); the axis unit is read as
+  ng/mL.
+- **Default endpoint.** The packaged default is the arginine endpoint; the
+  citrulline parameters are reproduced above from Table 2.
+```

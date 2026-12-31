@@ -1,0 +1,30 @@
+names:
+- STUDY_CHRONOS3
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject enrolled in CHRONOS-3, the randomized double-blind phase
+  III trial of copanlisib plus rituximab in relapsed indolent non-Hodgkin lymphoma
+  (Bayer study 17067, NCT02367040); 0 = subject enrolled in any of the eight phase
+  I / phase II copanlisib studies pooled alongside it (12871, 15205, 16270, 16349
+  parts A and B / CHRONOS-1, 16790, 16866, 17792, 18041). Carries two distinct roles
+  in the founding model: a structural clearance shift, and selection of the phase
+  III residual-error magnitude.'
+reference_category: 0 (any of the eight pooled phase I / phase II copanlisib studies).
+example_models:
+- Morcos_2023_copanlisib.R
+- Morcos_2023b_copanlisib.R
+notes: 'Specific scope because the contrast is one named trial within one development
+  program. Sibling of the `STUDY_<DRUG>_PHASE<N>` residual-error-stratum family (`STUDY_AZTAVI_PHASE2`
+  / `STUDY_AZTAVI_PHASE3`, `STUDY_SULDUR_PHASE2` / `STUDY_SULDUR_PHASE3`, `STUDY_SIPO_PHASE2`),
+  but named for the trial rather than the phase because the same indicator also carries
+  a structural clearance effect and because CHRONOS-3 is the only phase III study
+  in the pool. Confounding caveat that must travel with any reuse: rituximab was co-administered
+  only in study 17067, so Morcos 2023 Table S2 records that a rituximab-comedication
+  covariate is *entirely* confounded with this study indicator, and the Discussion
+  declines to attribute the 18.4% clearance reduction to rituximab ("this could not
+  be robustly assigned to co-administration with rituximab due to differences in study
+  design and patient population compared with the other studies"). Do not re-label
+  this column as a rituximab-comedication effect.'
+gloss: canonical for the CHRONOS-3 (Bayer study 17067) copanlisib trial cohort indicator
+section: Formulation / assay / study

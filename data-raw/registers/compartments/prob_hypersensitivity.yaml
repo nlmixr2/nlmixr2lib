@@ -1,0 +1,13 @@
+names:
+- prob_hypersensitivity
+role: Probability (0..1) that a patient experiences grade >= 1 hypersensitivity, a
+  sponsor-defined grouped adverse event of special interest, in a static landmark
+  exposure-safety logistic model.
+example_models:
+- Shahraz_2026_savolitinib_safety_auc.R
+- Shahraz_2026_savolitinib_safety_cmax.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Distinct
+  from `prob_irr` (infusion-related reactions of an intravenous drug); the founding
+  drug is oral.
+gloss: canonical any-grade hypersensitivity adverse-event probability output
+section: Paper-specific PD-endpoint output states

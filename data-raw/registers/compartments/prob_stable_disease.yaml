@@ -1,0 +1,41 @@
+names:
+- prob_stable_disease
+- prob_tumor_response
+- prob_progressive_disease
+- prob_unknown_status
+role: 'Marginal probabilities of occupying, at time `t`, the transient tumour-response
+  states of an oncology multistate model built on RECIST 1.1 overall response: stable
+  disease (`prob_stable_disease`, SD), response (`prob_tumor_response`, PR or CR),
+  progression (`prob_progressive_disease`, PD) and unknown tumour status after treatment
+  and tumour evaluation stopped without documented progression (`prob_unknown_status`).'
+source_aliases:
+- alias: P_1
+  note: '`P_1`, `P_2`, `P_3`, `P_4` -- Liu 2023 Appendix S2 control stream ($ERROR
+    block; states STABLE, DECREASE, PROGRESSION, UNKNOWN).'
+  from: header
+- alias: P_2
+  note: '`P_1`, `P_2`, `P_3`, `P_4` -- Liu 2023 Appendix S2 control stream ($ERROR
+    block; states STABLE, DECREASE, PROGRESSION, UNKNOWN).'
+  from: header
+- alias: P_3
+  note: '`P_1`, `P_2`, `P_3`, `P_4` -- Liu 2023 Appendix S2 control stream ($ERROR
+    block; states STABLE, DECREASE, PROGRESSION, UNKNOWN).'
+  from: header
+- alias: P_4
+  note: '`P_1`, `P_2`, `P_3`, `P_4` -- Liu 2023 Appendix S2 control stream ($ERROR
+    block; states STABLE, DECREASE, PROGRESSION, UNKNOWN).'
+  from: header
+example_models:
+- Liu_2023_bintrafuspAlfa_multistate.R
+- Liu_2023_bintrafuspAlfa_multistate_dose.R
+- Krishnan_2021_docetaxel_multistate.R
+notes: 'Probability outputs in `[0, 1]`. `prob_tumor_response` is a state occupancy
+  (responding now), not the overall response rate: a patient who responded and later
+  progressed has left the state, so the cumulative best-overall-response rate is the
+  integral of the inflow `k12 * prob_stable_disease`, not `prob_tumor_response` at
+  any time. Deliberately not named `prob_response`, which is the seizure-responder
+  output of `Gidal_2018_eslicarbazepine_response.R`, nor `prob_orr_*`, which are landmark
+  adjudicated objective-response endpoints.'
+gloss: canonical tumour-response-state occupancy probability outputs of an oncology
+  multistate model
+section: Survival / dropout cumulative-hazard compartments

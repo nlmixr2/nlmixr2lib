@@ -1,0 +1,87 @@
+names:
+- CONMED_RIF_CC
+- CONMED_INH_CC
+- CONMED_EMB_CC
+- CONMED_STR_CC
+- CONMED_CAB_CC
+- CONMED_COL_CC
+- CONMED_MER_CC
+- CONMED_GEN_CC
+- CONMED_CIP_CC
+type: continuous
+scope: specific
+units: mg/L
+description: 'Time-varying plasma (or in-vitro experiment) concentration of the named
+  drug (suffix = INN lowercase abbreviation: `rif` rifampicin, `inh` isoniazid, `emb`
+  ethambutol, `str` streptomycin, `cab` capreomycin / a second antibiotic, `col` colistin,
+  `mer` meropenem, `gen` gentamicin, `cip` ciprofloxacin). Used as the driving exposure
+  for the corresponding drug-effect term in combination PK/PD or in vitro time-kill
+  models. 0 = the named drug is not part of the regimen for this subject / arm. Units:
+  (or ug/mL, equivalent) for in vitro time-kill experiments; ug/mL for clinical plasma-PK-driven
+  PD subsystems. Per-paper unit is documented in `covariateData[[CONMED_<drug>_CC]]$units`.'
+source_aliases:
+- alias: Ccol
+  note: '`Ccol` / `Cmer` / `Cgen` / `Ccip` (Mohamed 2016, Sadouki 2025) and bare `EMB`
+    / `INH` / `RIF` / `STR` / `CAB` (Clewe 2018, Khan 2015) -- legacy forms used before
+    the 2026-05-28 naming-audit rename. All map to the canonical `CONMED_<drug>_CC`
+    form.'
+  from: header
+- alias: Cmer
+  note: '`Ccol` / `Cmer` / `Cgen` / `Ccip` (Mohamed 2016, Sadouki 2025) and bare `EMB`
+    / `INH` / `RIF` / `STR` / `CAB` (Clewe 2018, Khan 2015) -- legacy forms used before
+    the 2026-05-28 naming-audit rename. All map to the canonical `CONMED_<drug>_CC`
+    form.'
+  from: header
+- alias: Cgen
+  note: '`Ccol` / `Cmer` / `Cgen` / `Ccip` (Mohamed 2016, Sadouki 2025) and bare `EMB`
+    / `INH` / `RIF` / `STR` / `CAB` (Clewe 2018, Khan 2015) -- legacy forms used before
+    the 2026-05-28 naming-audit rename. All map to the canonical `CONMED_<drug>_CC`
+    form.'
+  from: header
+- alias: Ccip
+  note: '`Ccol` / `Cmer` / `Cgen` / `Ccip` (Mohamed 2016, Sadouki 2025) and bare `EMB`
+    / `INH` / `RIF` / `STR` / `CAB` (Clewe 2018, Khan 2015) -- legacy forms used before
+    the 2026-05-28 naming-audit rename. All map to the canonical `CONMED_<drug>_CC`
+    form.'
+  from: header
+- alias: EMB
+  note: '`Ccol` / `Cmer` / `Cgen` / `Ccip` (Mohamed 2016, Sadouki 2025) and bare `EMB`
+    / `INH` / `RIF` / `STR` / `CAB` (Clewe 2018, Khan 2015) -- legacy forms used before
+    the 2026-05-28 naming-audit rename. All map to the canonical `CONMED_<drug>_CC`
+    form.'
+  from: header
+- alias: INH
+  note: '`Ccol` / `Cmer` / `Cgen` / `Ccip` (Mohamed 2016, Sadouki 2025) and bare `EMB`
+    / `INH` / `RIF` / `STR` / `CAB` (Clewe 2018, Khan 2015) -- legacy forms used before
+    the 2026-05-28 naming-audit rename. All map to the canonical `CONMED_<drug>_CC`
+    form.'
+  from: header
+- alias: RIF
+  note: '`Ccol` / `Cmer` / `Cgen` / `Ccip` (Mohamed 2016, Sadouki 2025) and bare `EMB`
+    / `INH` / `RIF` / `STR` / `CAB` (Clewe 2018, Khan 2015) -- legacy forms used before
+    the 2026-05-28 naming-audit rename. All map to the canonical `CONMED_<drug>_CC`
+    form.'
+  from: header
+- alias: STR
+  note: '`Ccol` / `Cmer` / `Cgen` / `Ccip` (Mohamed 2016, Sadouki 2025) and bare `EMB`
+    / `INH` / `RIF` / `STR` / `CAB` (Clewe 2018, Khan 2015) -- legacy forms used before
+    the 2026-05-28 naming-audit rename. All map to the canonical `CONMED_<drug>_CC`
+    form.'
+  from: header
+- alias: CAB
+  note: '`Ccol` / `Cmer` / `Cgen` / `Ccip` (Mohamed 2016, Sadouki 2025) and bare `EMB`
+    / `INH` / `RIF` / `STR` / `CAB` (Clewe 2018, Khan 2015) -- legacy forms used before
+    the 2026-05-28 naming-audit rename. All map to the canonical `CONMED_<drug>_CC`
+    form.'
+  from: header
+example_models:
+- Clewe_2018_rifampicin.R
+- Khan_2015_ciprofloxacin.R
+- Mohamed_2016_colistin_meropenem.R
+- Sadouki_2025_meropenem_gentamicin_ciprofloxacin.R
+notes: 'Reference: 0 (drug not in regimen). Companion to the dose covariate `CONMED_<drug>_DOSE`
+  (registered above). The `_CC` suffix distinguishes the dynamic concentration covariate
+  from the dose-level covariate; both share the `<drug>` INN abbreviation.'
+gloss: canonical for time-varying plasma / in-vitro concentration of a co-administered
+  named drug
+section: Formulation / assay / study

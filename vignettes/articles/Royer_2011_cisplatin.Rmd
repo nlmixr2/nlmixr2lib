@@ -237,7 +237,7 @@ auc_by_id <- sim |>
   dplyr::summarise(
     auc_ip     = sum(diff(time) * (head(Cip, -1) + tail(Cip, -1)) / 2),
     auc_serum  = sum(diff(time) * (head(Cc,  -1) + tail(Cc,  -1)) / 2),
-    ipcl_ind   = dplyr::first(ipcl),
+    ipcl_ind   = dplyr::first(cl_peritoneum),
     cl_ind     = dplyr::first(cl),
     .groups = "drop"
   ) |>
@@ -279,9 +279,9 @@ epinephrine (Figure 3C, both means +/- SD).
 # simulation, matching how the paper computed the reported means and
 # standard deviations across the population.
 per_subject_params <- sim |>
-  dplyr::distinct(id, treatment, ipv, ipcl, CONMED_EPI)
+  dplyr::distinct(id, treatment, ipv, cl_peritoneum, CONMED_EPI)
 first_bath_duration <- per_subject_params |>
-  dplyr::mutate(duration_h = (ipv / ipcl) * log(DOSE_MG / (10 * ipv))) |>
+  dplyr::mutate(duration_h = (ipv / cl_peritoneum) * log(DOSE_MG / (10 * ipv))) |>
   dplyr::group_by(treatment) |>
   dplyr::summarise(
     duration_min_mean = mean(duration_h) * 60,

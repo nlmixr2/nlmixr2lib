@@ -1,0 +1,19 @@
+names:
+- prob_peripheral_neuropathy_grade3
+role: Probability (0..1) that a patient experiences a severe (CTCAE grade >= 3) peripheral
+  neuropathy adverse event, ascertained from investigator-reported adverse-event terms
+  rather than from a nerve-conduction or laboratory measurement, in a static landmark
+  exposure-safety logistic model. Peripheral neuropathy is the dose-limiting class
+  toxicity of microtubule-inhibitor antibody-drug conjugates, so this is the characteristic
+  exposure-safety endpoint of the auristatin (monomethyl auristatin E, MMAE) family.
+example_models: Babel_2026_telisotuzumab_neuropathy.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape founded
+  by `prob_roc`. The GRADE THRESHOLD is part of the endpoint definition: a source
+  that also fits a grade >= 2 model is fitting a different, wider endpoint with a
+  materially shallower exposure slope, and must expose it under its own name (`prob_peripheral_neuropathy_grade2`)
+  rather than reusing this one -- Babel 2026 reports a significant grade >= 2 relationship
+  but plots only the grade >= 3 panel, so only the grade >= 3 model is recoverable
+  from that source. Subset of `prob_teae_grade3` when the composite is also modelled;
+  the two must not be treated as competing risks.'
+gloss: canonical severe-peripheral-neuropathy probability output
+section: Paper-specific PD-endpoint output states

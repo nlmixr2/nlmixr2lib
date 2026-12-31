@@ -61,7 +61,7 @@ metadata.
 | `lvc` | log(93.6) L at FFM 70 kg | Table 4, V; S1 THETA(3) |
 | `lka` | log(2.4) 1/h | Table 4, ka; S1 THETA(4) |
 | `lmtt` | log(0.812) h | Table 4, MTT 0.81; S1 THETA(8) |
-| `lnn` | log(7.568) | Table 4, NN 7.6; S1 THETA(9) |
+| `lntr` | log(7.568) | Table 4, NN 7.6; S1 THETA(9) |
 | `emax` | 1.219 | Table 4, Emax 1.2; S1 THETA(5) |
 | `ec50` | 0.05256 mg/L | Table 4, EC50 0.053; S1 THETA(6) |
 | `kenz` | 0.005328 1/h | Table 4, kENZ 0.0053; S1 THETA(7) |
@@ -70,12 +70,12 @@ metadata.
 | `etalkm + etalvmax` | c(0.64996, 0.26529, 0.30515) | Table 4, IIV km 80.6%, IIV Vmax 55.2%, correlation 59.6% (variance = SD^2) |
 | `etalvc` | 0.0074218 | Table 4, IIV V 8.6% |
 | `etalmtt` | 0.34516 | Table 4, IIV MTT 58.8% |
-| `etalnn` | 0.81866 | Table 4, IIV NN 90.5% |
+| `etalntr` | 0.81866 | Table 4, IIV NN 90.5% |
 | `etalka` | 0.082254 | Table 4, IIV ka 28.7% |
 | `expSd` | 0.569 | Table 4, additive error on log scale 56.9% |
 | Allometry | Vmax x (FFM/70)^0.75, V x (FFM/70) | S1 `$PK` ALLMCL, ALLMV |
 | Bioavailability | 1 + Fmax (DOSE-450)/(ED50 + DOSE-450) | Eq. 3; S1 TVBIO |
-| Absorption | Erlang transit input `transit(nn, mtt, bio)`, F1 = 0 | S1 `$PK` / `$DES` DADT(1) |
+| Absorption | Erlang transit input `transit(ntr, mtt, bio)`, F1 = 0 | S1 `$PK` / `$DES` DADT(1) |
 | Elimination | Vmax/(km + Cp) x A(2)/V x enzyme | Eq. 4; S1 `$DES` DADT(2) |
 | Auto-induction | kENZ (1 + Emax Cp/(EC50 + Cp)) - kENZ enzyme | S1 `$DES` DADT(3) |
 | Initial states | central 0.0001 mg, enzyme 1 | S1 `$PK` A_0(2), A_0(3) |
@@ -115,18 +115,18 @@ summ <- function(ui) {
     "V (L/70 kg)" = exp(t[["lvc"]]),
     "ka (1/h)" = exp(t[["lka"]]),
     "MTT (h)" = exp(t[["lmtt"]]),
-    "NN" = exp(t[["lnn"]]),
+    "NN" = exp(t[["lntr"]]),
     "Emax" = t[["emax"]],
     "EC50 (mg/L)" = t[["ec50"]],
     "kENZ (1/h)" = t[["kenz"]],
-    "Fmax" = t[["femax"]],
-    "ED50 (mg)" = t[["fed50"]],
+    "Fmax" = t[["fdepot_dosemax"]],
+    "ED50 (mg)" = t[["fdepot_dose50"]],
     "IIV Vmax (%)" = 100 * sqrt(o["etalvmax", "etalvmax"]),
     "IIV km (%)" = 100 * sqrt(o["etalkm", "etalkm"]),
     "IIV V (%)" = 100 * sqrt(o["etalvc", "etalvc"]),
     "IIV ka (%)" = 100 * sqrt(o["etalka", "etalka"]),
     "IIV MTT (%)" = 100 * sqrt(o["etalmtt", "etalmtt"]),
-    "IIV NN (%)" = 100 * sqrt(o["etalnn", "etalnn"]),
+    "IIV NN (%)" = 100 * sqrt(o["etalntr", "etalntr"]),
     "Correlation Vmax-km (%)" = 100 * o["etalkm", "etalvmax"] /
       sqrt(o["etalkm", "etalkm"] * o["etalvmax", "etalvmax"])
   )
@@ -460,7 +460,7 @@ sv_iov_only <- quiet_parse(sv |>
     etalkm + etalvmax ~ c(1e-12, 0, 1e-12),
     etalvc ~ 1e-12,
     etalmtt ~ 1e-12,
-    etalnn ~ 1e-12,
+    etalntr ~ 1e-12,
     etalka ~ 1e-12
   ))
 

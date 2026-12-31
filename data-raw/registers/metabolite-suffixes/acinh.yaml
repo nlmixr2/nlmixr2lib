@@ -1,0 +1,20 @@
+names:
+- acinh
+role: Acetylisoniazid (AcINH, N-acetylisoniazid), the NAT2-catalysed acetylation product
+  of isoniazid and its principal circulating metabolite. NAT2 acetylator status changes
+  the fraction of isoniazid clearance that forms AcINH, so joint isoniazid + AcINH
+  popPK models follow it as a second plasma analyte. AcINH is hydrolysed further to
+  isonicotinic acid (`ina`-suffixed states where a model carries it) and acetylhydrazine.
+source_aliases:
+- alias: AcINH
+  note: '`AcINH`, `acetyl-INH`.'
+  from: header
+example_models:
+- Seng_2015_isoniazid.R
+- Chen_2022_isoniazid.R
+- Chen_2022_isoniazid_nat2class.R
+notes: Distinct from the `inh` suffix, which names isoniazid itself as one drug of
+  a multi-drug tuberculosis model; in a single-drug isoniazid model the parent keeps
+  the bare canonical names (`central`, `Cc`).
+gloss: canonical acetylisoniazid suffix
+section: Metabolite / sibling-drug / payload suffixes

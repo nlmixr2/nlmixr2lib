@@ -99,14 +99,14 @@ paper and an executable line.
 | `lkbl2lv` mRNA blood-to-liver migration | 6.804e-1 / 1 | Table 1; `*_parameters_estimated.mat[2]` |
 | `lks12` first-to-second mRNA state | 4.807e-1 / 1.03e-1 | Table 1; `.mat[6]` / `.mat[7]` |
 | `lks23` second-to-third mRNA state | -- / 2.44e-2 | Table 1; `.mat[8]` |
-| `lkrna` mRNA clearance | 1.08e-2 / 2.94e-2 | Table 1; `.mat[3]` |
+| `lkdeg_mrna` mRNA clearance | 1.08e-2 / 2.94e-2 | Table 1; `.mat[3]` |
 | `lktr_mrna1` translation, state 1 | 9.682e-1 / 6.816e-1 | Table 1; `.mat[4]` |
 | `lktr_mrna2` translation, state 2 | 3.182e-1 / 1.01e-2 | Table 1; `.mat[5]` |
 | `lktr_mrna3` translation, state 3 | -- / 1.574 | Table 1; `.mat[6]` |
 | `lclup` pinocytosis rate | 1e-1 / 1e-3 | Table 1; `.mat[1]` |
 | `lfrac_mrna_other` non-liver mRNA fraction | 0.011 | Results, "Model training and validation"; `pars.ratio_in_other` |
 | `lkdeg` endosomal degradation | 32.2 /h | `SCM_simulation.m` `K_deg`, cited to Li and Shah 2019 |
-| `lclnlf` lymph-node flow scaling | 9.1 | `SCM_simulation.m` `C_LNLF`, cited to Shah and Betts 2012 |
+| `lf_lymph_node_flow` lymph-node flow scaling | 9.1 | `SCM_simulation.m` `C_LNLF`, cited to Shah and Betts 2012 |
 | Organ volumes, plasma flows, tumour fractions | see `model()` | `SCM_parameters_collection_mouse.m` |
 | 55 kDa two-pore constants (`a_e`, `theta`, `Pe_S`, `Pe_L`, `alpha_L`, `alpha_S`, `X_J`, `Xp`, pore areas) | see `model()` | `Parameters_collection_BiTEs_55kDa.m` (Li and Shah 2019 Table 4, 55 kDa row) |
 | mRNA ODEs | Equations 1-3 (SCM) / 5-8 (LCM) | paper p.4, p.7 |
@@ -251,7 +251,7 @@ only_one_file <- c(setdiff(model_lines(scm), model_lines(lcm)),
 
 stopifnot(
   # the parameters that differ are CL_up and the mRNA-module rates only
-  setequal(differ_theta, c("lclup", "lkbl2lv", "lks12", "lkrna",
+  setequal(differ_theta, c("lclup", "lkbl2lv", "lks12", "lkdeg_mrna",
                            "lktr_mrna1", "lktr_mrna2")),
   abs(exp(scm$theta[["lclup"]] - lcm$theta[["lclup"]]) - 100) < 0.01,
   # the model statements that differ all define mRNA-module quantities
@@ -391,14 +391,14 @@ packaged model rather than against a figure.
 0.011 based on Huang et al. (2023), indicating that approximately 99% of
 administered mRNA accumulates in the liver after 6 h". In the model the fraction
 of the dose that ever reaches the liver is
-`kbl2lv / (kbl2lv + krna) * (1 - frac_mrna_other)`, because mRNA in blood is lost
+`kbl2lv / (kbl2lv + kdeg_mrna) * (1 - frac_mrna_other)`, because mRNA in blood is lost
 in parallel to liver uptake and degradation.
 
 ```{r liver-targeting}
 p_scm <- scm$theta
 frac_to_liver <- function(th) {
-  kbl2lv <- exp(th[["lkbl2lv"]]); krna <- exp(th[["lkrna"]])
-  kbl2lv / (kbl2lv + krna) * (1 - exp(th[["lfrac_mrna_other"]]))
+  kbl2lv <- exp(th[["lkbl2lv"]]); kdeg_mrna <- exp(th[["lkdeg_mrna"]])
+  kbl2lv / (kbl2lv + kdeg_mrna) * (1 - exp(th[["lfrac_mrna_other"]]))
 }
 round(c(SCM = frac_to_liver(scm$theta), LCM = frac_to_liver(lcm$theta)), 4)
 ```
@@ -427,8 +427,8 @@ half_time <- function(d, dose_ug = DOSE_UG(1.5)) {
 tm_scm <- total_mrna(scm, c("mrna_plasma", "mrna_liver1", "mrna_liver2"))
 tm_lcm <- total_mrna(lcm, c("mrna_plasma", "mrna_liver1", "mrna_liver2", "mrna_liver3"))
 round(c(SCM_t_half_h = half_time(tm_scm), LCM_t_half_h = half_time(tm_lcm),
-        SCM_terminal_h = log(2) / exp(scm$theta[["lkrna"]]),
-        LCM_terminal_h = log(2) / exp(lcm$theta[["lkrna"]])), 1)
+        SCM_terminal_h = log(2) / exp(scm$theta[["lkdeg_mrna"]]),
+        LCM_terminal_h = log(2) / exp(lcm$theta[["lkdeg_mrna"]])), 1)
 ```
 
 This claim does **not** reproduce. The packaged SCM takes about 63 h to clear half
@@ -445,8 +445,8 @@ be relied on. It is recorded in the deviations below.
 ```{r assert-halflife}
 stopifnot(
   # the whole-body half-time is the terminal one, to within a few percent
-  abs(half_time(tm_scm) - log(2) / exp(scm$theta[["lkrna"]])) /
-    (log(2) / exp(scm$theta[["lkrna"]])) < 0.05,
+  abs(half_time(tm_scm) - log(2) / exp(scm$theta[["lkdeg_mrna"]])) /
+    (log(2) / exp(scm$theta[["lkdeg_mrna"]])) < 0.05,
   # and it is nowhere near 45 h
   half_time(tm_scm) > 55
 )
@@ -520,7 +520,7 @@ sweep is reproduced here explicitly, at 200 replicates to keep the vignette fast
 ```{r vpop}
 set.seed(20250917)
 n_rep <- 200
-swept <- c("lkbl2lv", "lks12", "lkrna", "lktr_mrna1", "lktr_mrna2", "lclup")
+swept <- c("lkbl2lv", "lks12", "lkdeg_mrna", "lktr_mrna1", "lktr_mrna2", "lclup")
 
 vpop <- vapply(swept, function(nm) {
   mu <- exp(scm$theta[[nm]])

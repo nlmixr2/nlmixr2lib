@@ -1,0 +1,30 @@
+names:
+- lqpc
+type: log-transformed-pk
+role: One-way back-redistribution clearance returning drug from the terminal peripheral
+  compartment of a series ("concatenated") peripheral chain directly to `central`
+  (volume / time).
+source_aliases:
+- alias: Qpc
+  note: '`Qpc` (`Q_pc`, peripheral-to-central) -- used in `Tuffal_2023_avalglucosidase_alfa.R`.'
+  from: header
+- alias: Q_pc
+  note: '`Qpc` (`Q_pc`, peripheral-to-central) -- used in `Tuffal_2023_avalglucosidase_alfa.R`.'
+  from: header
+example_models: Tuffal_2023_avalglucosidase_alfa.R
+notes: 'Use when a paper closes the peripheral chain into a cycle -- `central` <->
+  `peripheral1` -> `peripheral2` -> `central` -- rather than letting each peripheral
+  compartment exchange bidirectionally with `central`. The flow is unidirectional
+  by construction: it appears as `+ qpc * Cp2` in `d/dt(central)` and `- qpc * Cp2`
+  in the terminal peripheral compartment, with **no matching reverse term**. The directionality
+  is load-bearing, not incidental: Tuffal 2023 explicitly tested a bidirectional variant
+  (Supplemental Digital Content 1 Table 2, rows "Q3 one way" vs "Q3 two ways") and
+  rejected it with the comment "Markedly increased OFV". A slow `qpc` returning a
+  marginal drug fraction is what generates a late secondary concentration rebound
+  / second kinetic sequence. Distinct from `lq` / `lq2` (bidirectional `central` <->
+  peripheral exchange), from `lq3` (`central` <-> `peripheral3` in 4-compartment models,
+  which pairs with `peripheral3` / `lvp3` -- neither of which exists in a 3-compartment
+  series chain), and from `qp` (inter-compartmental clearance of a **target species**
+  in TMDD models, not of the drug). Bare counterpart is `qpc`.'
+gloss: canonical log-transformed back-redistribution clearance
+section: Log-transformed structural PK parameters

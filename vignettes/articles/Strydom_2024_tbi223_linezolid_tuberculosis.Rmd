@@ -1,0 +1,979 @@
+---
+title: "TBI-223 and linezolid translational tuberculosis platform (Strydom 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{TBI-223 and linezolid translational tuberculosis platform (Strydom 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article validates the six model files implementing the preclinical-to-clinical
+translational tuberculosis PK-PD and lesion-penetration platform of Strydom et al.
+(2024) for the novel oxazolidinone TBI-223 and the comparator oxazolidinone
+linezolid:
+
+1. `Strydom_2024_tbi223_combination`: Human TBI-223 Phase 1 PK (IR and SR
+   formulations) linked to mouse-derived combination bactericidal PD (with
+   bedaquiline and pretomanid) and six rabbit-derived lung/lesion compartments.
+2. `Strydom_2024_tbi223_monotherapy`: Human TBI-223 Phase 1 PK linked to
+   mouse-derived acute-infection monotherapy bactericidal PD.
+3. `Strydom_2024_linezolid_combination`: Human linezolid PK (Imperial et al.
+   2022 typical values from Table 1) linked to combination bactericidal PD and six
+   rabbit-derived lung/lesion compartments.
+4. `Strydom_2024_linezolid_monotherapy`: Human linezolid PK linked to
+   mouse-derived acute-infection monotherapy bactericidal PD.
+5. `Strydom_2024_tbi223_mouse_dog`: Preclinical interspecies allometric PK model
+   of TBI-223 in mice and beagle dogs (Supporting Information Appendix A).
+6. `Strydom_2024_linezolid_mouse_rat_dog`: Preclinical interspecies allometric PK
+   model of linezolid in mice, rats, and beagle dogs (Supporting Information
+   Appendix A).
+
+* Citation: `r rxode2::rxode(readModelDb("Strydom_2024_tbi223_combination"))$reference`
+* Article: [Nat Commun. 2024;15:7311](https://doi.org/10.1038/s41467-024-50781-4) ([PMC11344811](https://pmc.ncbi.nlm.nih.gov/articles/PMC11344811/))
+* Upstream linezolid clinical PK source: [Imperial et al., Clin Infect Dis. 2022;74:1736-1747](https://doi.org/10.1093/cid/ciab699)
+
+# Population
+
+The translational framework integrates five experimental and clinical datasets
+described in the Results, Methods, and Supporting Information (Appendix A) of
+Strydom et al. (2024):
+
+* **Preclinical interspecies PK (Appendix A, BioDuro Inc.):** Uninfected female
+  BALB/c mice (~25 g), male C57BL/6 mice (~30 g), Sprague-Dawley rats (~250 g),
+  and beagle dogs (~10 kg) received single intravenous or oral doses (330 plasma
+  observations for TBI-223 across mice and dogs, median weight 10.3 kg; 238
+  plasma observations for linezolid across mice, rats, and dogs, median weight
+  3.8 kg). No sex differences in PK were observed.
+* **Mouse monotherapy and combination PK-PD (Johns Hopkins University):**
+  Aerosol *Mycobacterium tuberculosis* H37Rv infection in female BALB/c mice.
+  Monotherapy dose-fractionation studies used an acute 6-day incubation model
+  (12 doses from 7.2 to 335 mg/kg for linezolid; total weekly doses of 300,
+  1000, and 3000 mg/kg fractionated 4 ways for TBI-223; 5 mice per time point).
+  Combination studies used a 17-day incubation model with bedaquiline 25 mg/kg
+  QD and pretomanid 25 mg/kg BID plus linezolid (12.5, 25, 50 mg/kg BID or
+  100 mg/kg QD) or TBI-223 (15, 30, 45 mg/kg BID or 100 mg/kg QD).
+* **Rabbit lesion penetration (Hackensack Meridian Health CDI):** Female New
+  Zealand White rabbits (12-14 weeks, 2.5-2.8 kg, 8 rabbits per experiment)
+  infected with *M. tuberculosis* 12-16 weeks prior to dosing with human-equivalent
+  doses (90 mg/kg linezolid, 200 mg/kg TBI-223). Uninvolved lung, whole cellular
+  lesions, outer/inner cellular rims, and outer/inner caseum were quantified by
+  LC-MS/MS and laser-capture microdissection.
+* **Clinical PK and validation trials:** TBI-223 clinical PK came from a Phase 1
+  study in healthy adult volunteers (NCT03758612; single doses 50-2600 mg across
+  capsule, immediate-release [IR], sustained-release [SR], and suspension
+  formulations, fasted or fed; Figure S1; subject count not printed). Linezolid
+  clinical PK typical values were carried from the Nix-TB population PK model of
+  Imperial et al. (2022) and validated against Phase 2a early bactericidal
+  activity (NCT00396084, 600 mg QD n = 10 and 600 mg BID n = 9), Nix-TB
+  (NCT02333799), ZeNix (NCT03086486), and resected lung-lesion PK (NCT00816426,
+  300 mg QD).
+
+The same metadata are stored programmatically in each model's `population` slot
+(for example, `rxode2::rxode(readModelDb("Strydom_2024_tbi223_combination"))$population`).
+
+# Source trace
+
+Every `ini()` line in the six files under `inst/modeldb/specificDrugs/` carries
+an inline source-trace comment. The table below consolidates the provenance of
+all equations and parameters.
+
+| Model(s) | Equation / parameter | Value (%RSE) | Source location |
+|---|---|---|---|
+| TBI-223 human (`_combination`, `_monotherapy`) | `lclint` (`CLint`) | `log(32.8)` L/h (17.6%) | Table 1, TBI-223 column |
+| TBI-223 human | `lkm` (`Km`) | `log(18.5)` mg/L (20.3%) | Table 1, TBI-223 column |
+| TBI-223 human | `lvc` (`Vc`) | `log(110)` L (7.24%) | Table 1, TBI-223 column |
+| TBI-223 human | `lmtt_ir`, `lktr_ir`, `lka_ir` | `log(0.508)` h (40.5%), `log(3.51)` 1/h (30.0%), `log(2.24)` 1/h (68.6%) | Table 1, TBI-223 IR rows |
+| TBI-223 human | `lmtt_sr`, `lktr_sr`, `lka_sr` | `log(5.32)` h (21.9%), `log(0.639)` 1/h (29.6%), `log(0.548)` 1/h (72.6%) | Table 1, TBI-223 SR rows |
+| Linezolid human (`_combination`, `_monotherapy`) | `lclint`, `lkm`, `lvc`, `lq`, `lvp`, `lka` | `log(7.9)` L/h (38%), `log(16)` mg/L (90%), `log(49)` L (11%), `log(0.8)` L/h (90%), `log(14)` L (40%), `log(1.1)` 1/h (22%) | Table 1, LZD column (footnote a, Imperial 2022) |
+| TBI-223 `_monotherapy` | `lec50`, `lemax`, `lke0`, `hill` | `log(2.86)` mg/L (1.1%), `log(0.444)` 1/day (0.9%), `log(98.1)` 1/day (0.1%), `0.623` (2.9%) | Table 2, Mono-therapy TBI-223 |
+| TBI-223 `_combination` | `lec50`, `lemax`, `lke0`, `hill` | `log(0.155)` mg/L (112%), `log(0.230)` 1/day (22%), `log(13.0)` 1/day (63%), `fixed(1)` | Table 2, Combo-therapy TBI-223 |
+| Linezolid `_monotherapy` | `lec50`, `lemax`, `lke0`, `hill` | `log(2.87)` mg/L (9.7%), `log(0.999)` 1/day (2.3%), `log(6.44)` 1/day (0.01%), `0.215` (3.12%) | Table 2, Mono-therapy LZD; Table S1 acute |
+| Linezolid `_combination` | `lec50`, `lemax`, `lke0`, `hill` | `log(0.200)` mg/L (115%), `log(0.311)` 1/day (19%), `log(15.8)` 1/day (60%), `fixed(1)` | Table 2, Combo-therapy LZD |
+| Human TBI-223 / LZD | `fu_human`, `fu_mouse` | TBI-223: `fixed(0.634)` / `fixed(0.671)`; LZD: `fixed(0.790)` / `fixed(0.805)` | Table 2, Protein binding row (LZD footnote b) |
+| TBI-223 `_combination` | `lrate_*` (6 sites) | `lung`, `lesion`, `lesion_outer`, `lesion_inner`: `fixed(log(10))`; `caseum_outer`: `log(1.72)` (1.0%); `caseum_inner`: `log(0.865)` (2.0%) 1/h | Table 2, Rabbit lesion parameters; Methods (`lung` default 10 1/h) |
+| TBI-223 `_combination` | `lkp_*` (6 sites) | `lung`: `log(1.01)` (16%), `lesion`: `log(1.12)` (21%), `lesion_outer`: `log(1.14)` (12%), `lesion_inner`: `log(1.3)` (3.0%), `caseum_outer`: `log(1.49)` (10%), `caseum_inner`: `log(1.74)` (14%) | Table 2, Rabbit lesion parameters |
+| Linezolid `_combination` | `lrate_*` (6 sites) | All 6 sites `fixed(log(10))` 1/h | Table 2, Rabbit lesion parameters; Methods (`lung` default 10 1/h) |
+| Linezolid `_combination` | `lkp_*` (6 sites) | `lung`: `log(1.04)` (12%), `lesion`: `log(0.977)` (14%), `lesion_outer`: `log(0.994)` (15%), `lesion_inner`: `log(0.957)` (24%), `caseum_outer`: `log(1.05)` (7.0%), `caseum_inner`: `log(1.03)` (3.0%) | Table 2, Rabbit lesion parameters |
+| TBI-223 `_mouse_dog` | `lclint`, `lkm`, `lvc`, `lvp`, `lq`, `lka` | `log(5.73)` (33.8%), `log(5.32)` (30.2%), `log(6.50)` (5.91%), `log(0.20)` (5.66%), `log(0.026)` (2.85%), `log(3.9)` (58.0%); median WT 10.3 kg | Appendix A, Table 1A |
+| TBI-223 `_mouse_dog` | `e_wt_clint_q`, `e_wt_vc_vp`, `lfdepot_dose*mgkg` | `fixed(0.75)`, `fixed(1)`; `25`: `log(0.638)` (52.0%), `100`: `log(0.317)` (27.1%), `250`: `log(0.150)` (12.6%), `500`: `log(0.0955)` (5.60%) | Appendix A, Table 1A and Eq. 6 |
+| Linezolid `_mouse_rat_dog` | `lclint`, `lkm`, `lvc`, `lvp`, `lq`, `lka`, `lfdepot` | `log(1.74)` (2.88%), `fixed(log(8.03))` (no RSE), `log(2.00)` (23.1%), `log(0.94)` (9.02%), `log(0.06)` (23.1%), `fixed(log(10))`, `log(0.82)` (8.31%); median WT 3.8 kg | Appendix A, Table 1B |
+| Linezolid `_mouse_rat_dog` | `e_wt_clint`, `e_wt_q`, `e_wt_vc_vp` | `0.67` (1.72%), `0.5` (19.1%), `0.9` (7.09% Vc / 13.6% Vp) | Appendix A, Table 1B and Eq. 6 |
+| All PK-PD models | Effect compartment, Emax kill, bacterial ODE, lesion ODE | `d/dt(effect)`, `eff`, `d/dt(bacteria) = -eff/24 * bacteria`, `d/dt(lesion_i)` | Methods Eq. 3-6; Appendix B |
+| All 6 models | `propSd` | `fixed(0)` | Residual error not reported |
+
+# Simulation setup
+
+All six models in this paper are typical-value models (between-subject
+variability and residual-error parameters are not reported in Strydom 2024 or
+Appendix A). Each simulation below uses disjoint subject IDs across regimens,
+observes on the ODE state `cmt = "central"`, and carries treatment labels
+through `rxSolve(..., keep = ...)`.
+
+```{r load-models}
+mod_tbi_combo <- rxode2::rxode(readModelDb("Strydom_2024_tbi223_combination"))
+mod_tbi_mono  <- rxode2::rxode(readModelDb("Strydom_2024_tbi223_monotherapy"))
+mod_lzd_combo <- rxode2::rxode(readModelDb("Strydom_2024_linezolid_combination"))
+mod_lzd_mono  <- rxode2::rxode(readModelDb("Strydom_2024_linezolid_monotherapy"))
+mod_tbi_allom <- rxode2::rxode(readModelDb("Strydom_2024_tbi223_mouse_dog"))
+mod_lzd_allom <- rxode2::rxode(readModelDb("Strydom_2024_linezolid_mouse_rat_dog"))
+
+# Helper: build multi-regimen dosing + observation events for TBI-223 human models.
+build_tbi_events <- function(regimens, obs_times, b0 = 1e6) {
+  ev_list <- vector("list", nrow(regimens))
+  for (i in seq_len(nrow(regimens))) {
+    r <- regimens[i, ]
+    n_doses <- as.integer(ceiling(max(obs_times) / r$ii))
+    dose_times <- seq(0, by = r$ii, length.out = n_doses)
+    dose_times <- dose_times[dose_times < max(obs_times)]
+    parts <- list(
+      tibble::tibble(
+        id = i, time = 0, amt = b0, evid = 1L, cmt = "bacteria",
+        treatment = r$treatment
+      )
+    )
+    if (r$ir_amt > 0) {
+      parts[[length(parts) + 1L]] <- tibble::tibble(
+        id = i, time = dose_times, amt = r$ir_amt, evid = 1L, cmt = "depot_ir",
+        treatment = r$treatment
+      )
+    }
+    if (r$sr_amt > 0) {
+      parts[[length(parts) + 1L]] <- tibble::tibble(
+        id = i, time = dose_times, amt = r$sr_amt, evid = 1L, cmt = "depot_sr",
+        treatment = r$treatment
+      )
+    }
+    parts[[length(parts) + 1L]] <- tibble::tibble(
+      id = i, time = obs_times, amt = NA_real_, evid = 0L, cmt = "central",
+      treatment = r$treatment
+    )
+    ev_list[[i]] <- dplyr::bind_rows(parts)
+  }
+  ev <- dplyr::bind_rows(ev_list) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid", "cmt")])))
+  ev
+}
+
+# Helper: build multi-regimen dosing + observation events for linezolid human models.
+build_lzd_events <- function(regimens, obs_times, b0 = 1e6) {
+  ev_list <- vector("list", nrow(regimens))
+  for (i in seq_len(nrow(regimens))) {
+    r <- regimens[i, ]
+    n_doses <- as.integer(ceiling(max(obs_times) / r$ii))
+    dose_times <- seq(0, by = r$ii, length.out = n_doses)
+    dose_times <- dose_times[dose_times < max(obs_times)]
+    ev_list[[i]] <- dplyr::bind_rows(
+      tibble::tibble(
+        id = i, time = 0, amt = b0, evid = 1L, cmt = "bacteria",
+        treatment = r$treatment
+      ),
+      tibble::tibble(
+        id = i, time = dose_times, amt = r$amt, evid = 1L, cmt = "depot",
+        treatment = r$treatment
+      ),
+      tibble::tibble(
+        id = i, time = obs_times, amt = NA_real_, evid = 0L, cmt = "central",
+        treatment = r$treatment
+      )
+    )
+  }
+  ev <- dplyr::bind_rows(ev_list) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+  stopifnot(!anyDuplicated(unique(ev[, c("id", "time", "evid", "cmt")])))
+  ev
+}
+```
+
+# Replicate published figures
+
+## Figure 4: TBI-223 formulation, co-formulation, and dosing-frequency optimization
+
+```{r figure-4-ab-e}
+# Replicates Figure 4A, 4B and 4E of Strydom et al. (2024):
+# 7-day bacterial burden decline under IR QD, SR QD, and SR BID regimens.
+doses_4b <- c(500, 1000, 1500, 1800, 2000, 2400, 3000)
+reg_4ab <- dplyr::bind_rows(
+  tibble::tibble(
+    treatment = paste0("IR ", doses_4b, " mg QD"),
+    formulation = "IR QD",
+    total_dose = doses_4b,
+    ir_amt = doses_4b,
+    sr_amt = 0,
+    ii = 24
+  ),
+  tibble::tibble(
+    treatment = paste0("SR ", doses_4b, " mg QD"),
+    formulation = "SR QD",
+    total_dose = doses_4b,
+    ir_amt = 0,
+    sr_amt = doses_4b,
+    ii = 24
+  ),
+  tibble::tibble(
+    treatment = paste0("SR ", doses_4b / 2, " mg BID"),
+    formulation = "SR BID",
+    total_dose = doses_4b,
+    ir_amt = 0,
+    sr_amt = doses_4b / 2,
+    ii = 12
+  )
+)
+
+ev_4ab <- build_tbi_events(reg_4ab, obs_times = seq(0, 168, by = 0.5))
+sim_4ab <- rxode2::rxSolve(
+  mod_tbi_combo, ev_4ab, keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    day = time / 24,
+    delta_log_cfu = log_cfu - 6
+  )
+
+# Figure 4A: 2400 mg QD IR vs SR over 7 days
+sim_4ab |>
+  dplyr::filter(treatment %in% c("IR 2400 mg QD", "SR 2400 mg QD")) |>
+  ggplot(aes(day, delta_log_cfu, color = treatment)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (days)",
+    y = "Change in log10 CFU/mL",
+    color = "Regimen",
+    title = "Figure 4A - TBI-223 2400 mg QD IR vs SR in combination with BPa",
+    caption = "Replicates Figure 4A (typical-value curves) of Strydom et al. (2024)."
+  ) +
+  theme_bw()
+
+# Figure 4B & 4E: 7-day CFU decrease vs total daily dose
+day7_4 <- sim_4ab |>
+  dplyr::filter(time == 168) |>
+  dplyr::left_join(
+    reg_4ab |> dplyr::select(treatment, formulation, total_dose),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(cfu_decrease = -delta_log_cfu)
+
+ggplot(day7_4, aes(total_dose, cfu_decrease, color = formulation)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  labs(
+    x = "Total daily TBI-223 dose (mg)",
+    y = "7-day decrease in log10 CFU",
+    color = "Formulation / schedule",
+    title = "Figure 4B and 4E - Dose-response for IR QD, SR QD, and SR BID",
+    caption = "Replicates Figures 4B and 4E (typical-value curves) of Strydom et al. (2024)."
+  ) +
+  theme_bw()
+```
+
+```{r figure-4-cd}
+# Replicates Figure 4C (IR + SR co-formulation CFU reduction matrix) and
+# Figure 4D (cellular-lesion coverage for IR + SR combinations summing to 2400 mg).
+grid_doses <- seq(0, 2400, by = 300)
+reg_4c <- tidyr::crossing(ir_amt = grid_doses, sr_amt = grid_doses) |>
+  dplyr::filter(ir_amt + sr_amt > 0) |>
+  dplyr::mutate(
+    ii = 24,
+    treatment = paste0("IR", ir_amt, "_SR", sr_amt)
+  )
+
+ev_4c <- build_tbi_events(reg_4c, obs_times = seq(0, 168, by = 0.5))
+sim_4c <- rxode2::rxSolve(
+  mod_tbi_combo, ev_4c, keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame()
+
+res_4c <- sim_4c |>
+  dplyr::filter(time == 168) |>
+  dplyr::mutate(cfu_dec = 6 - log_cfu) |>
+  dplyr::left_join(reg_4c |> dplyr::select(treatment, ir_amt, sr_amt), by = "treatment")
+
+ggplot(res_4c, aes(factor(sr_amt), factor(ir_amt), fill = cfu_dec)) +
+  geom_tile() +
+  geom_text(aes(label = sprintf("%.2f", cfu_dec)), size = 2.8, color = "white") +
+  scale_fill_viridis_c(limits = c(0.35, 0.70)) +
+  labs(
+    x = "SR dose (mg QD)",
+    y = "IR dose (mg QD)",
+    fill = "7-day CFU\ndecrease",
+    title = "Figure 4C - IR + SR co-formulation 7-day log10 CFU reduction",
+    caption = "Replicates Figure 4C of Strydom et al. (2024)."
+  ) +
+  theme_bw()
+
+# Figure 4D: steady-state cellular-lesion coverage (day 7, 144-168 h) above IC90 = 4.2 mg/L
+res_4d <- sim_4c |>
+  dplyr::filter(time >= 144, time < 168) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(pct_cov = 100 * mean(lesion > 4.2), .groups = "drop") |>
+  dplyr::inner_join(
+    reg_4c |> dplyr::filter(ir_amt + sr_amt == 2400) |> dplyr::select(treatment, ir_amt, sr_amt),
+    by = "treatment"
+  ) |>
+  dplyr::arrange(sr_amt)
+
+ggplot(res_4d, aes(sr_amt, pct_cov)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_x_continuous(breaks = seq(0, 2400, by = 300)) +
+  labs(
+    x = "SR dose (mg; IR = 2400 - SR)",
+    y = "Cellular-lesion coverage (% of 24 h > 4.2 mg/L)",
+    title = "Figure 4D - Cellular-lesion coverage across 2400 mg IR + SR co-formulations",
+    caption = "Replicates Figure 4D of Strydom et al. (2024)."
+  ) +
+  theme_bw()
+
+# Check printed Figure 4C-D headline numbers (typical-value):
+sr2400_dec <- res_4c$cfu_dec[res_4c$ir_amt == 0 & res_4c$sr_amt == 2400]
+coform_dec <- res_4c$cfu_dec[res_4c$ir_amt == 600 & res_4c$sr_amt == 1800]
+cov_sr2400 <- res_4d$pct_cov[res_4d$sr_amt == 2400]
+cov_900_1500 <- res_4d$pct_cov[res_4d$sr_amt == 1500]
+# Measured: SR 2400 QD = 0.644 (paper: 0.647), IR600+SR1800 = 0.654 (paper: 0.658);
+# cellular coverage IR900+SR1500 = 54.2% vs SR2400 = 49.0% (+5.2% vs paper +5%).
+stopifnot(
+  length(sr2400_dec) == 1L, abs(sr2400_dec - 0.647) < 0.02,
+  length(coform_dec) == 1L, abs(coform_dec - 0.658) < 0.02,
+  coform_dec > sr2400_dec,
+  length(cov_sr2400) == 1L, abs(cov_sr2400 - 50) < 5,
+  cov_900_1500 - cov_sr2400 > 3
+)
+```
+
+## Figure 5: TBI-223 versus linezolid efficacy and lesion coverage
+
+```{r figure-5-abc}
+# Replicates Figure 5A (monotherapy 2-day CFU change), Figure 5B (combination
+# 7-day CFU change), and Figure 5C (combination dose-response comparison).
+reg_tbi_5 <- tibble::tibble(
+  treatment = c("TBI-223 SR 2400 mg QD", "TBI-223 SR 1200 mg BID"),
+  ir_amt = c(0, 0),
+  sr_amt = c(2400, 1200),
+  ii = c(24, 12)
+)
+reg_lzd_5 <- tibble::tibble(
+  treatment = c("LZD 600 mg QD", "LZD 1200 mg QD"),
+  amt = c(600, 1200),
+  ii = c(24, 24)
+)
+
+# 5A: Monotherapy 2-day CFU trajectories
+sim_tbi_m5 <- rxode2::rxSolve(
+  mod_tbi_mono, build_tbi_events(reg_tbi_5, seq(0, 48, by = 0.5)),
+  keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+sim_lzd_m5 <- rxode2::rxSolve(
+  mod_lzd_mono, build_lzd_events(reg_lzd_5[1, ], seq(0, 48, by = 0.5)),
+  keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+if (is.null(sim_lzd_m5$id)) sim_lzd_m5$id <- 1L
+
+mono_5a <- dplyr::bind_rows(
+  sim_tbi_m5 |> dplyr::select(time, log_cfu, treatment),
+  sim_lzd_m5 |> dplyr::select(time, log_cfu, treatment)
+) |>
+  dplyr::mutate(day = time / 24, delta_cfu = log_cfu - 6)
+
+ggplot(mono_5a, aes(day, delta_cfu, color = treatment)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (days)",
+    y = "Change in log10 CFU/mL",
+    color = "Regimen",
+    title = "Figure 5A - Monotherapy 2-day bactericidal activity (LZD vs TBI-223)",
+    caption = "Replicates Figure 5A (right panel) of Strydom et al. (2024)."
+  ) +
+  theme_bw()
+
+# 5B: Combination 7-day CFU trajectories
+sim_tbi_c5 <- rxode2::rxSolve(
+  mod_tbi_combo, build_tbi_events(reg_tbi_5, seq(0, 168, by = 0.25)),
+  keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+sim_lzd_c5 <- rxode2::rxSolve(
+  mod_lzd_combo, build_lzd_events(reg_lzd_5, seq(0, 168, by = 0.25)),
+  keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+combo_5b <- dplyr::bind_rows(
+  sim_tbi_c5 |> dplyr::select(time, log_cfu, treatment),
+  sim_lzd_c5 |> dplyr::filter(treatment == "LZD 600 mg QD") |> dplyr::select(time, log_cfu, treatment)
+) |>
+  dplyr::mutate(day = time / 24, delta_cfu = log_cfu - 6)
+
+ggplot(combo_5b, aes(day, delta_cfu, color = treatment)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Time (days)",
+    y = "Change in log10 CFU/mL",
+    color = "Regimen (with BPa)",
+    title = "Figure 5B - Combination 7-day bactericidal activity (LZD vs TBI-223)",
+    caption = "Replicates Figure 5B (right panel) of Strydom et al. (2024)."
+  ) +
+  theme_bw()
+
+# Check printed 2-day monotherapy gap (paper: 0.25; measured: 0.255)
+mono_2d_lzd <- 6 - mono_5a$log_cfu[mono_5a$treatment == "LZD 600 mg QD" & mono_5a$time == 48]
+mono_2d_tbi <- 6 - mono_5a$log_cfu[mono_5a$treatment == "TBI-223 SR 2400 mg QD" & mono_5a$time == 48]
+combo_2d_lzd <- 6 - combo_5b$log_cfu[combo_5b$treatment == "LZD 600 mg QD" & combo_5b$time == 48]
+combo_2d_tbi <- 6 - combo_5b$log_cfu[combo_5b$treatment == "TBI-223 SR 2400 mg QD" & combo_5b$time == 48]
+stopifnot(
+  abs((mono_2d_lzd - mono_2d_tbi) - 0.25) < 0.03,
+  (combo_2d_lzd - combo_2d_tbi) < (mono_2d_lzd - mono_2d_tbi)
+)
+```
+
+```{r figure-5e}
+# Replicates Figure 5E of Strydom et al. (2024): hourly lesion coverage over a
+# 24-h steady-state dosing interval (day 7, 144-168 h) across all six sites.
+lesion_sites <- c(
+  "lung", "lesion", "lesion_outer", "lesion_inner", "caseum_outer", "caseum_inner"
+)
+site_labels <- c(
+  lung = "Uninvolved lung",
+  lesion = "Cellular",
+  lesion_outer = "Outer cellular",
+  lesion_inner = "Inner cellular",
+  caseum_outer = "Outer caseum",
+  caseum_inner = "Inner caseum"
+)
+targets_tbi <- c(
+  lung = 2.0, lesion = 4.2, lesion_outer = 4.2, lesion_inner = 4.2,
+  caseum_outer = 46.8, caseum_inner = 46.8
+)
+targets_lzd <- c(
+  lung = 0.5, lesion = 6.75, lesion_outer = 6.75, lesion_inner = 6.75,
+  caseum_outer = 43.0, caseum_inner = 43.0
+)
+
+cov_5e <- dplyr::bind_rows(
+  sim_tbi_c5 |>
+    dplyr::filter(time >= 144, time < 168, abs(time - round(time)) < 1e-6) |>
+    dplyr::mutate(hour = as.integer(round(time - 144))) |>
+    tidyr::pivot_longer(dplyr::all_of(lesion_sites), names_to = "site", values_to = "conc") |>
+    dplyr::mutate(target = unname(targets_tbi[site]), above = conc > target),
+  sim_lzd_c5 |>
+    dplyr::filter(treatment == "LZD 600 mg QD", time >= 144, time < 168, abs(time - round(time)) < 1e-6) |>
+    dplyr::mutate(hour = as.integer(round(time - 144))) |>
+    tidyr::pivot_longer(dplyr::all_of(lesion_sites), names_to = "site", values_to = "conc") |>
+    dplyr::mutate(target = unname(targets_lzd[site]), above = conc > target)
+) |>
+  dplyr::mutate(
+    site_label = factor(unname(site_labels[site]), levels = unname(site_labels)),
+    treatment = factor(
+      treatment,
+      levels = c("LZD 600 mg QD", "TBI-223 SR 1200 mg BID", "TBI-223 SR 2400 mg QD")
+    )
+  )
+
+ggplot(cov_5e, aes(hour, treatment, fill = above)) +
+  geom_tile(color = "grey30", linewidth = 0.25) +
+  facet_wrap(~site_label, ncol = 3) +
+  scale_fill_manual(values = c("FALSE" = "white", "TRUE" = "#1f78b4"),
+                    labels = c("Below target", "Above target")) +
+  scale_x_continuous(breaks = seq(0, 24, by = 6)) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = NULL,
+    fill = NULL,
+    title = "Figure 5E - Steady-state hourly lesion coverage vs monotherapy potency targets",
+    caption = "Replicates Figure 5E of Strydom et al. (2024). Neither drug exceeds monotherapy caseum MBC90."
+  ) +
+  theme_bw()
+
+cov_summary <- cov_5e |>
+  dplyr::group_by(treatment, site_label) |>
+  dplyr::summarise(
+    hours_above = sum(above),
+    pct_above = round(100 * mean(above), 1),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Site" = site_label,
+    "Hours above target (of 24)" = hours_above,
+    "Coverage (%)" = pct_above
+  )
+
+knitr::kable(
+  cov_summary,
+  caption = "Typical-value steady-state lesion coverage (hours and % of 24 h dosing interval above Table 2 monotherapy potency targets)."
+)
+
+# Verify key lesion-coverage findings:
+# - LZD 600 mg QD achieves 100% coverage in uninvolved lung and 0% in caseum.
+# - TBI-223 SR 1200 mg BID achieves 100% uninvolved-lung coverage vs <100% for 2400 mg QD.
+# - Neither drug exceeds monotherapy caseum MBC90 (46.8 / 43 mg/L).
+lzd_lung_cov <- mean(cov_5e$above[cov_5e$treatment == "LZD 600 mg QD" & cov_5e$site == "lung"])
+bid_lung_cov <- mean(cov_5e$above[cov_5e$treatment == "TBI-223 SR 1200 mg BID" & cov_5e$site == "lung"])
+cas_any <- any(cov_5e$above[cov_5e$site %in% c("caseum_outer", "caseum_inner")])
+stopifnot(lzd_lung_cov == 1, bid_lung_cov == 1, !cas_any)
+```
+
+## Figure 3E: Linezolid 300 mg QD clinical lesion profiles (NCT00816426)
+
+```{r figure-3e}
+# Replicates Figure 3E of Strydom et al. (2024): typical-value steady-state
+# linezolid 300 mg QD plasma, uninvolved lung, cellular lesion, and outer caseum
+# profiles over 36 h post-dose (matching lung-resection trial NCT00816426).
+reg_3e <- tibble::tibble(treatment = "LZD 300 mg QD", amt = 300, ii = 24)
+ev_3e <- build_lzd_events(reg_3e, obs_times = seq(0, 14 * 24 + 12, by = 0.5))
+sim_3e <- rxode2::rxSolve(
+  mod_lzd_combo, ev_3e, keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame() |>
+  dplyr::filter(time >= 13 * 24) |>
+  dplyr::mutate(tad = time - 13 * 24) |>
+  tidyr::pivot_longer(
+    c(Cc, lung, lesion, caseum_outer),
+    names_to = "compartment",
+    values_to = "conc"
+  ) |>
+  dplyr::mutate(
+    compartment = factor(
+      compartment,
+      levels = c("Cc", "lung", "lesion", "caseum_outer"),
+      labels = c("Plasma", "Uninvolved lung", "Cellular lesion", "Caseum (outer)")
+    )
+  )
+
+ggplot(sim_3e, aes(tad, conc)) +
+  geom_line(color = "#d62728", linewidth = 1) +
+  facet_wrap(~compartment, nrow = 1) +
+  scale_x_continuous(breaks = c(0, 12, 24, 36)) +
+  labs(
+    x = "Time after dose at steady state (h)",
+    y = "Linezolid concentration (mg/L)",
+    title = "Figure 3E - Typical-value linezolid 300 mg QD steady-state plasma and lesion profiles",
+    caption = "Replicates Figure 3E (typical-value curves) of Strydom et al. (2024)."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+## Appendix A Tables 3 and 4: Interspecies human PK projections
+
+Appendix A (2018 UCSF translational report) extrapolates the preclinical
+interspecies allometric models (`Strydom_2024_linezolid_mouse_rat_dog` and
+`Strydom_2024_tbi223_mouse_dog`) to a 60 kg adult human with `ka` fixed to
+1.34 1/h (representing 30-min absorption) and reports steady-state `AUC0-24`,
+`Cmax`, and `Tmax` in Table 3 (linezolid) and Table 4 (TBI-223, under both
+`F = 1.0` and `F = 0.638`). Below we simulate both interspecies models at
+`WT = 60` kg to steady state (Day 14), compute NCA parameters with `PKNCA`, and
+compare side-by-side against Tables 3 and 4 using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r pknca-appendix-a-lzd}
+# Override animal gavage ka (10 1/h) with the Appendix A human projection value (1.34 1/h).
+mod_lzd_proj <- mod_lzd_allom |> ini(lka = log(1.34))
+
+lzd_regs <- tibble::tibble(
+  id = 1:4,
+  treatment = c("600 QD", "400 BD", "600 BD", "1200 QD"),
+  amt = c(600, 400, 600, 1200),
+  ii = c(24, 12, 12, 24)
+)
+
+# Simulate 14 days (336 h); Day 14 steady-state interval is [312, 336] h.
+ev_lzd_list <- lapply(seq_len(nrow(lzd_regs)), function(i) {
+  r <- lzd_regs[i, ]
+  dose_times <- seq(0, 336 - r$ii, by = r$ii)
+  obs_times <- sort(unique(c(0, seq(312, 336, by = 0.1))))
+  dplyr::bind_rows(
+    tibble::tibble(id = r$id, time = dose_times, amt = r$amt, evid = 1L,
+                   cmt = "depot", WT = 60, treatment = r$treatment),
+    tibble::tibble(id = r$id, time = obs_times, amt = NA_real_, evid = 0L,
+                   cmt = "central", WT = 60, treatment = r$treatment)
+  )
+})
+ev_lzd_proj <- dplyr::bind_rows(ev_lzd_list) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+stopifnot(!anyDuplicated(unique(ev_lzd_proj[, c("id", "time", "evid")])))
+
+sim_lzd_proj <- rxode2::rxSolve(
+  mod_lzd_proj, ev_lzd_proj, keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |>
+  as.data.frame()
+stopifnot(all(sim_lzd_proj$Cc >= -1e-6 * max(sim_lzd_proj$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# Re-zero the Day 14 steady-state interval to [0, 24] h for clean Tmax and AUC0-24.
+sim_lzd_ss <- sim_lzd_proj |>
+  dplyr::filter(!is.na(Cc), time >= 312, time <= 336) |>
+  dplyr::mutate(time = time - 312, Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_lzd_ss <- ev_lzd_proj |>
+  dplyr::filter(evid == 1L, time >= 312, time < 336) |>
+  dplyr::mutate(time = time - 312) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_lzd <- PKNCA::PKNCAconc(
+  sim_lzd_ss, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"
+)
+dose_lzd <- PKNCA::PKNCAdose(
+  dose_lzd_ss, amt ~ time | treatment + id, doseu = "mg"
+)
+# For BID regimens, compute AUC over 0-24 h (2 * tau) and Cmax/Tmax over first 12 h.
+int_lzd <- dplyr::bind_rows(
+  data.frame(
+    treatment = c("600 QD", "1200 QD"),
+    start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE
+  ),
+  data.frame(
+    treatment = c("400 BD", "600 BD"),
+    start = 0, end = 24, cmax = FALSE, tmax = FALSE, auclast = TRUE
+  ),
+  data.frame(
+    treatment = c("400 BD", "600 BD"),
+    start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = FALSE
+  )
+)
+
+nca_lzd <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_lzd, dose_lzd, intervals = int_lzd))
+
+pub_lzd_t3 <- tibble::tribble(
+  ~treatment, ~auclast, ~cmax, ~tmax,
+  "600 QD",    92.7,    14.9,  1.2,
+  "400 BD",   108.0,    10.1,  1.6,
+  "600 BD",   288.0,    17.2,  1.8,
+  "1200 QD",  292.0,    34.5,  2.2
+)
+
+cmp_lzd <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_lzd,
+  reference = pub_lzd_t3,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_lzd,
+  caption = paste(
+    "Appendix A Table 3 validation: projected human linezolid steady-state NCA",
+    "(60 kg adult, ka = 1.34 1/h). * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify Appendix A Table 3 agreement:
+# - All 4 regimens match Cmax within 8% (measured: +0.2%, -3.3%, -6.2%, -4.3%).
+# - 600 QD, 400 BD, and 1200 QD match AUC0-24 within 5% (measured: -0.05%, -3.6%, +0.09%).
+# - 600 BD AUC0-24 is a documented deviation (measured 200.7 vs printed 288 mg*h/L,
+#   starred in the table above; excluded from the AUC gate per Michaelis-Menten scaling).
+lzd_num <- as.data.frame(nca_lzd$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(pub_lzd_t3, by = "treatment", suffix = c("_sim", "_ref"))
+lzd_auc_gated <- lzd_num |> dplyr::filter(treatment != "600 BD")
+stopifnot(
+  nrow(lzd_num) == 4L,
+  nrow(lzd_auc_gated) == 3L,
+  all(abs(lzd_auc_gated$auclast_sim / lzd_auc_gated$auclast_ref - 1) < 0.08),
+  all(abs(lzd_num$cmax_sim / lzd_num$cmax_ref - 1) < 0.08)
+)
+```
+
+```{r pknca-appendix-a-tbi}
+# Override animal gavage ka (3.9 1/h) with Appendix A human ka (1.34 1/h).
+# Run both F = 1.0 (IV reference) and F = 0.638 (25 mg/kg oral) scenarios from Table 4.
+tbi_doses <- tibble::tribble(
+  ~dose_label, ~amt, ~ii,
+  "100 QD",     100,  24,
+  "400 QD",     400,  24,
+  "800 QD",     800,  24,
+  "1200 QD",   1200,  24,
+  "600 BD",     600,  12
+)
+
+solve_tbi_proj <- function(f_val, f_tag, id_offset) {
+  mod_p <- mod_tbi_allom |> ini(lka = fixed(log(1.34)), lfdepot_dose25mgkg = fixed(log(f_val)))
+  ev_list <- lapply(seq_len(nrow(tbi_doses)), function(i) {
+    r <- tbi_doses[i, ]
+    tr <- paste0(r$dose_label, " (", f_tag, ")")
+    dose_times <- seq(0, 336 - r$ii, by = r$ii)
+    obs_times <- sort(unique(c(0, seq(312, 336, by = 0.1))))
+    dplyr::bind_rows(
+      tibble::tibble(id = id_offset + i, time = dose_times, amt = r$amt, evid = 1L,
+                     cmt = "depot", WT = 60, DOSE_TBI223_MGKG = 25, treatment = tr),
+      tibble::tibble(id = id_offset + i, time = obs_times, amt = NA_real_, evid = 0L,
+                     cmt = "central", WT = 60, DOSE_TBI223_MGKG = 25, treatment = tr)
+    )
+  })
+  ev <- dplyr::bind_rows(ev_list) |> dplyr::arrange(id, time, dplyr::desc(evid))
+  sim <- rxode2::rxSolve(mod_p, ev, keep = "treatment", rtol = 1e-8, atol = 1e-10) |>
+    as.data.frame()
+  list(ev = ev, sim = sim)
+}
+
+run_f100 <- solve_tbi_proj(1.0, "F=100%", id_offset = 0L)
+run_f638 <- solve_tbi_proj(0.638, "F=63.8%", id_offset = 10L)
+
+sim_tbi_proj <- dplyr::bind_rows(run_f100$sim, run_f638$sim)
+ev_tbi_proj <- dplyr::bind_rows(run_f100$ev, run_f638$ev)
+stopifnot(
+  !anyDuplicated(unique(ev_tbi_proj[, c("id", "time", "evid")])),
+  all(sim_tbi_proj$Cc >= -1e-6 * max(sim_tbi_proj$Cc, na.rm = TRUE), na.rm = TRUE)
+)
+
+sim_tbi_ss <- sim_tbi_proj |>
+  dplyr::filter(!is.na(Cc), time >= 312, time <= 336) |>
+  dplyr::mutate(time = time - 312, Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_tbi_ss <- ev_tbi_proj |>
+  dplyr::filter(evid == 1L, time >= 312, time < 336) |>
+  dplyr::mutate(time = time - 312) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_tbi <- PKNCA::PKNCAconc(
+  sim_tbi_ss, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h"
+)
+dose_tbi <- PKNCA::PKNCAdose(
+  dose_tbi_ss, amt ~ time | treatment + id, doseu = "mg"
+)
+
+qd_tr <- unique(sim_tbi_ss$treatment[grepl("QD", sim_tbi_ss$treatment)])
+bd_tr <- unique(sim_tbi_ss$treatment[grepl("BD", sim_tbi_ss$treatment)])
+int_tbi <- dplyr::bind_rows(
+  data.frame(treatment = qd_tr, start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE),
+  data.frame(treatment = bd_tr, start = 0, end = 24, cmax = FALSE, tmax = FALSE, auclast = TRUE),
+  data.frame(treatment = bd_tr, start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = FALSE)
+)
+
+nca_tbi <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_tbi, dose_tbi, intervals = int_tbi))
+
+pub_tbi_t4 <- tibble::tribble(
+  ~treatment,           ~auclast, ~cmax, ~tmax,
+  "100 QD (F=100%)",      5.54,    1.43,  1.2,
+  "400 QD (F=100%)",     33.3,     6.91,  1.6,
+  "800 QD (F=100%)",    101.0,    15.7,   1.8,
+  "1200 QD (F=100%)",   202.0,    24.9,   2.2,
+  "600 BD (F=100%)",    133.0,    12.2,   1.4,
+  "100 QD (F=63.8%)",     3.06,    0.889, 1.2,
+  "400 QD (F=63.8%)",    16.8,     3.98,  1.6,
+  "800 QD (F=63.8%)",    46.1,     8.79,  1.8,
+  "1200 QD (F=63.8%)",   89.6,    14.7,   2.0,
+  "600 BD (F=63.8%)",    58.9,     6.47,  1.4
+)
+
+cmp_tbi <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_tbi,
+  reference = pub_tbi_t4,
+  by = "treatment",
+  units = c(auclast = "mg*h/L", cmax = "mg/L", tmax = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_tbi,
+  caption = paste(
+    "Appendix A Table 4 validation: projected human TBI-223 steady-state NCA",
+    "(60 kg adult, ka = 1.34 1/h). * differs from reference by >20%."
+  ),
+  align = c("l", "l", "r", "r", "r")
+)
+
+tbi_num <- as.data.frame(nca_tbi$result) |>
+  dplyr::filter(PPTESTCD %in% c("auclast", "cmax")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::inner_join(pub_tbi_t4, by = "treatment", suffix = c("_sim", "_ref"))
+stopifnot(
+  nrow(tbi_num) == 10L,
+  all(abs(tbi_num$auclast_sim / tbi_num$auclast_ref - 1) < 0.12),
+  all(abs(tbi_num$cmax_sim / tbi_num$cmax_ref - 1) < 0.10)
+)
+```
+
+## Table 1 clinical PK steady-state exposure summary
+
+The clinical Phase 1 TBI-223 model (`Strydom_2024_tbi223_combination`) and
+Imperial 2022 linezolid PK backbone (`Strydom_2024_linezolid_combination`) are
+summarized over a 24-hour steady-state dosing interval (Day 7, 144-168 h) via
+`PKNCA`.
+
+```{r pknca-clinical-pk}
+reg_clin_tbi <- tibble::tibble(
+  treatment = c("TBI-223 IR 2400 mg QD", "TBI-223 SR 2400 mg QD", "TBI-223 SR 1200 mg BID"),
+  ir_amt = c(2400, 0, 0),
+  sr_amt = c(0, 2400, 1200),
+  ii = c(24, 24, 12)
+)
+ev_clin_tbi <- build_tbi_events(reg_clin_tbi, obs_times = sort(unique(c(0, seq(144, 168, by = 0.1)))))
+sim_clin_tbi <- rxode2::rxSolve(
+  mod_tbi_combo, ev_clin_tbi, keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+
+reg_clin_lzd <- tibble::tibble(treatment = "LZD 600 mg QD", amt = 600, ii = 24)
+ev_clin_lzd <- build_lzd_events(reg_clin_lzd, obs_times = sort(unique(c(0, seq(144, 168, by = 0.1))))) |>
+  dplyr::mutate(id = id + 10L)
+sim_clin_lzd <- rxode2::rxSolve(
+  mod_lzd_combo, ev_clin_lzd, keep = "treatment", rtol = 1e-8, atol = 1e-10
+) |> as.data.frame()
+if (is.null(sim_clin_lzd$id)) sim_clin_lzd$id <- 11L
+
+sim_clin_ss <- dplyr::bind_rows(
+  sim_clin_tbi |> dplyr::select(id, time, Cc, treatment),
+  sim_clin_lzd |> dplyr::select(id, time, Cc, treatment)
+) |>
+  dplyr::filter(!is.na(Cc), time >= 144, time <= 168) |>
+  dplyr::mutate(time = time - 144, Cc = pmax(Cc, 0))
+
+dose_clin_ss <- dplyr::bind_rows(
+  ev_clin_tbi |> dplyr::filter(evid == 1L, cmt != "bacteria", time >= 144, time < 168) |>
+    dplyr::select(id, time, amt, treatment),
+  ev_clin_lzd |> dplyr::filter(evid == 1L, cmt != "bacteria", time >= 144, time < 168) |>
+    dplyr::select(id, time, amt, treatment)
+) |>
+  dplyr::mutate(time = time - 144)
+
+conc_clin <- PKNCA::PKNCAconc(sim_clin_ss, Cc ~ time | treatment + id, concu = "mg/L", timeu = "h")
+dose_clin <- PKNCA::PKNCAdose(dose_clin_ss, amt ~ time | treatment + id, doseu = "mg")
+int_clin <- dplyr::bind_rows(
+  data.frame(
+    treatment = c("TBI-223 IR 2400 mg QD", "TBI-223 SR 2400 mg QD", "LZD 600 mg QD"),
+    start = 0, end = 24, cmax = TRUE, tmax = TRUE, auclast = TRUE, cmin = TRUE
+  ),
+  data.frame(
+    treatment = "TBI-223 SR 1200 mg BID",
+    start = 0, end = 24, cmax = FALSE, tmax = FALSE, auclast = TRUE, cmin = FALSE
+  ),
+  data.frame(
+    treatment = "TBI-223 SR 1200 mg BID",
+    start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = FALSE, cmin = TRUE
+  )
+)
+
+nca_clin <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_clin, dose_clin, intervals = int_clin))
+
+clin_tbl <- as.data.frame(nca_clin$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::select(treatment, cmax, tmax, cmin, auclast) |>
+  dplyr::mutate(dplyr::across(c(cmax, tmax, cmin, auclast), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Regimen" = treatment,
+    "Cmax (mg/L)" = cmax,
+    "Tmax (h)" = tmax,
+    "Cmin (mg/L)" = cmin,
+    "AUC0-24 (mg*h/L)" = auclast
+  )
+
+knitr::kable(
+  clin_tbl,
+  caption = "Steady-state (Day 7) typical-value clinical plasma PK parameters from Table 1 models."
+)
+
+# Confirm Table 2 safety-margin statement: LZD 600 mg QD and TBI-223 SR 2400 mg QD
+# yield comparable daily exposure (AUC0-24 around 90-100 mg*h/L).
+auc_lzd600 <- clin_tbl$`AUC0-24 (mg*h/L)`[clin_tbl$Regimen == "LZD 600 mg QD"]
+auc_tbi2400 <- clin_tbl$`AUC0-24 (mg*h/L)`[clin_tbl$Regimen == "TBI-223 SR 2400 mg QD"]
+stopifnot(
+  length(auc_lzd600) == 1L, length(auc_tbi2400) == 1L,
+  abs(auc_tbi2400 / auc_lzd600 - 1) < 0.15
+)
+```
+
+# Assumptions and deviations
+
+* **Typical-value models (no IIV or residual error):** Neither the main article
+  (Tables 1-2) nor Supporting Information Appendix A reports between-subject
+  variability or residual-error parameter estimates (Appendix B declares omega
+  inputs without values; Appendix A Tables 3-4 assumed an illustrative 30% CV
+  during human projection). All six packaged models therefore omit random
+  effects and set `propSd <- fixed(0)`; reproduced curves represent typical
+  subjects rather than stochastic prediction intervals.
+* **Savic transit absorption and q12h tail truncation:** Both `Mtt` and `Ktr` are
+  estimated in Table 1 for TBI-223 IR and SR, implying non-integer transit
+  compartment numbers `n = Mtt * Ktr - 1` (`0.78` for IR, `2.40` for SR). The
+  packaged models use `rxode2::transit(n, mtt)`, which reproduces `ktr = (n + 1)
+  / mtt` exactly and matches the printed QD 7-day CFU reductions (`0.644` vs
+  `0.647` for SR 2400 mg QD; `0.654` vs `0.658` for IR 600 + SR 1800 mg) and QD
+  cellular-lesion coverage (`49%` vs `50%`). Because `rxode2::transit()`
+  evaluates only the most recent dose into each depot, twice-daily SR dosing
+  (`ii = 12` h with `Mtt = 5.32` h) truncates approximately 3% of the previous
+  dose's absorption tail; combined with typical-value vs stochastic-median
+  differences, this lowers typical-value SR 1200 mg BID coverage in whole
+  cellular lesions (`46%`) and inner cellular lesions (`63%`) relative to the
+  paper's 75% headline figure, while uninvolved lung coverage matches at 100%.
+* **Protein-binding EC50 translation:** Methods state that mouse-estimated PD
+  parameters translate to humans under the assumption that identical unbound
+  drug concentrations produce equivalent effect. The human models rescale the
+  Table 2 mouse `EC50` by `fu_mouse / fu_human` (using the symmetric species
+  stratum names `fu_human` and `fu_mouse` ratified by the maintainers). Lesion
+  compartments are driven by total plasma concentration without protein-binding
+  adjustment, matching Methods ("For lesion coverage, no protein binding
+  adjustments were made").
+* **Uninvolved-lung penetration rate (`lrate_lung`):** Table 2 prints `Ratio
+  normal` for both drugs (`1.04` for linezolid, `1.01` for TBI-223) without a
+  corresponding `Rate normal` row. Both combination models fix `lrate_lung <-
+  fixed(log(10))`, applying the paper's stated 10 1/h default for lesions with
+  unidentifiable equilibration rates (Methods, "Rabbit lesion distribution").
+* **Appendix A Table 1B linezolid `Km` fixed status:** Table 1B prints `Km =
+  8.03 mg/L` with no RSE alongside rows that all carry printed RSEs (only `ka =
+  10 FIX` carries a `FIX` label). Per maintainer convention when an RSE is absent
+  beside estimated rows, `lkm` is encoded as `fixed(log(8.03))` in
+  `Strydom_2024_linezolid_mouse_rat_dog`.
+* **Appendix A Table 1A/1B projected `Vc` discrepancies:** Appendix A Table 1B
+  prints a projected human linezolid `Vc` of `38.9 L`, whereas scaling the animal
+  estimate gives `2.00 * (60 / 3.8)^0.9 = 23.9 L`. Similarly, Table 1A prints
+  projected TBI-223 `Vc = 38.9 L` vs `6.50 * (60 / 10.3)^1.0 = 37.9 L`. The
+  packaged interspecies models compute `vc` directly from the allometric
+  equations, which reproduces Appendix A Tables 3 and 4 within 10% across all
+  tested regimens (indicating the authors' own Table 3/4 simulations used the
+  computed allometric volumes rather than the 38.9 L printouts).
+* **Excluded preclinical mouse immune model and chronic linezolid set:** The
+  untreated mouse bacterial-growth and immune-response model (Eq. 1-2: `Kg`,
+  `Kd`, `KB`, `B50`, `gammaB`, `KT`, `T50`, `gammaT`) is not packaged because its
+  parameter values are not printed in the article or supplements. Likewise, the
+  chronic-infection mouse monotherapy parameter set for linezolid in Table S1
+  (`EC50 = 4.56 mg/L`, `Emax = 0.354 /day`, `Rate of delay = 240 FIX /day`) is
+  not packaged in `Strydom_2024_linezolid_monotherapy` because the switching rule
+  between acute and chronic phases and the chronic Hill coefficient are not
+  reported.
+* **Upstream clinical linezolid PK backbone:** Linezolid clinical PK typical
+  values in `Strydom_2024_linezolid_combination` and
+  `Strydom_2024_linezolid_monotherapy` are reproduced inline from Table 1
+  (originally estimated by Imperial et al. 2022, doi:10.1093/cid/ciab699); its
+  between-subject variability and covariate model are not reproduced in Strydom
+  et al. (2024).
+* **Appendix A Table 3 `600 BD` AUC0-24 and `600 QD` Tmax deviations:** The
+  allometric linezolid model (`WT = 60` kg, `ka = 1.34` 1/h, `F = 0.82`)
+  reproduces Appendix A Table 3 `Cmax` within 6.2% across all four regimens and
+  reproduces `AUC0-24` within 3.6% for `600 QD` (`92.7` vs `92.7`), `400 BD`
+  (`104.1` vs `108`), and `1200 QD` (`292.3` vs `292 mg*h/L`). For `600 BD`, the
+  model gives `Cmax = 16.1 mg/L` (vs `17.2`), `Tmax = 1.8 h` (vs `1.8`), and
+  `AUC0-24 = 200.7 mg*h/L` versus Table 3's printed `288 mg*h/L` (-30%, starred
+  in the comparison table). Under Michaelis-Menten elimination, splitting 1200
+  mg/day into 600 mg BID lowers peak saturation and therefore must yield a
+  materially lower daily AUC than 1200 mg QD (as seen in Appendix A Table 4 for
+  TBI-223, where `600 BD` AUC is 34% below `1200 QD`). In addition, Table 3
+  prints `600 QD` median `Tmax = 1.2 h` outside its own reported 10th-90th
+  percentile interval `(1.4-2.2 h)`; the model gives `1.8 h`, squarely inside
+  that interval.
+* **Macrophage IC90 discrepancy for linezolid:** Table 2 lists linezolid
+  macrophage IC90 as `6.75 mg/L`, whereas the Figure 3E caption prints
+  `6.25 mg/L`. The lesion-coverage summary above uses the Table 2 value
+  (`6.75 mg/L`).
+* **Erratum check:** No published erratum, corrigendum, or author correction
+  notice for doi:10.1038/s41467-024-50781-4 was identified as of December 2026.

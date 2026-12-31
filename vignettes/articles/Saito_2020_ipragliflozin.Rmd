@@ -1,0 +1,875 @@
+---
+title: "Ipragliflozin long-term FPG and HbA1c (Saito 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ipragliflozin long-term FPG and HbA1c (Saito 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Saito M, Kaibara A, Kadokura T, Toyoshima J, Yoshida S, Kazuta K,
+  Ueyama E. Model-based Prediction of the Long-term Glucose-Lowering Effects of
+  Ipragliflozin, a Selective Sodium-Glucose Cotransporter 2 (SGLT2) Inhibitor,
+  in Patients with Type 2 Diabetes Mellitus. *Diabetes Ther*.
+  2020;11(4):951-964.
+  doi:[10.1007/s13300-020-00785-2](https://doi.org/10.1007/s13300-020-00785-2)
+* Article: <https://pmc.ncbi.nlm.nih.gov/articles/PMC7136367/>
+
+This paper extends the earlier ipragliflozin population PK and 24 h urinary
+glucose excretion (UGE) analysis of Saito et al. (2019; packaged as
+`Saito_2019_ipragliflozin` and `Saito_2019_ipragliflozin_uge`) to predict the
+52-week time courses of fasting plasma glucose (FPG) and hemoglobin A1c
+(HbA1c) in Japanese adults with type 2 diabetes mellitus (T2DM). The authors
+developed two separate NONMEM `$PRED` models, both of which are packaged:
+
+* `Saito_2020_ipragliflozin_fpg` -- empirical disease-progression plus delayed
+  Emax model for absolute FPG (`fpg`, mg/dL) over 0-52 weeks. Steady-state
+  ipragliflozin exposure (`AUC_IPRA`, ng*h/mL), baseline FPG (`FPG`, mg/dL),
+  and absolute GFR (`CRCL`, mL/min) drive the embedded fixed Saito 2019 UGE
+  submodel (`uged`, g/24 h), which passes through an exponential equilibration
+  delay normalized to 52 weeks (`lke0`) before entering an Emax drug-effect
+  term whose Emax scales as `(FPG / 162)^2.52`. Disease progression is an
+  exponential rise `pmax * (1 - exp(-kpbo * t))` with correlated IIV on
+  `lec50` and `pmax` plus IIV on `lkpbo`.
+* `Saito_2020_ipragliflozin_hba1c` -- empirical disease-progression plus
+  delayed Emax model for absolute HbA1c (`Hba1c`, % NGSP) over 0-52 weeks.
+  Uses the same embedded fixed Saito 2019 UGE submodel, scaled linearly over
+  the 52-week assessment period (`ce = uged * t / 52`), driving an Emax term
+  whose Emax scales as `(HBA1C / 7.9)^3.36`. Disease progression combines an
+  early exponential term `pmax * (1 - exp(-kpbo * t))` with a linear long-term
+  slope `slope_placebo * t` (0.0123 %/week).
+
+Both models take individual steady-state `AUC_IPRA` as a covariate. For
+simulation, Saito 2020 links them to the companion popPK model
+`Saito_2019_ipragliflozin` via `AUC_IPRA = 1000 * dose (mg) / CL/F (L/h)`;
+this vignette reproduces that chain.
+
+```{r load-models}
+mod_pk <- rxode2::rxode2(readModelDb("Saito_2019_ipragliflozin"))
+mod_uge <- rxode2::rxode2(readModelDb("Saito_2019_ipragliflozin_uge"))
+mod_fpg <- rxode2::rxode2(readModelDb("Saito_2020_ipragliflozin_fpg"))
+mod_hba1c <- rxode2::rxode2(readModelDb("Saito_2020_ipragliflozin_hba1c"))
+```
+
+# Population
+
+Model development used longitudinal FPG and HbA1c observations from three
+Japanese phase II/III clinical trials of once-daily oral ipragliflozin in
+adults with T2DM (Table 1 and Results 'Exploratory Assessment'): study D
+(NCT00621868; 12 weeks, placebo or 12.5, 25, 50, 100 mg), study E
+(NCT01057628; 16 weeks, placebo or 50 mg), and study F (NCT01054092; 52 weeks,
+50 mg with dose escalation). After excluding patients who underwent dose
+escalation and 131 outlier records (approximately 5% of total records), 589
+patients contributed 3021 FPG and 2674 HbA1c observations to model estimation.
+Study G (NCT01316094; 52 weeks in 164 T2DM patients with mild-to-moderate
+renal impairment, where one concomitant oral hypoglycemic agent was permitted
+and baseline glycemia was lower) was held out for external validation.
+
+Long-term simulations in the paper were performed across all 887 Japanese
+T2DM patients enrolled in studies B-G (Table 2, Total column: 695 active, 192
+placebo; 31.7% female; mean age 58.7 years, range 26-86; mean body weight
+68.19 kg, range 41.5-128.0; mean BSA 1.732 m^2, range 1.28-2.47; mean absolute
+GFR 84.46 mL/min, range 24.1-181.5; mean baseline FPG 168.3 mg/dL, range
+73-342; mean baseline HbA1c 8.08%, range 5.8-14.0). By BSA-normalised eGFR
+category, 35.9% (n = 318) had normal renal function (eGFR >= 90 mL/min/1.73
+m^2), 52.5% (n = 466) had mild impairment (60 to < 90), and 11.6% (n = 103)
+had moderate impairment (30 to < 60); no patient had severe renal impairment.
+
+The same metadata are stored programmatically on each model object:
+
+```{r population}
+str(mod_fpg$population, give.attr = FALSE)
+str(mod_hba1c$population, give.attr = FALSE)
+```
+
+# Source trace
+
+Every structural equation and `ini()` parameter is annotated inline in
+`inst/modeldb/specificDrugs/Saito_2020_ipragliflozin_fpg.R` and
+`inst/modeldb/specificDrugs/Saito_2020_ipragliflozin_hba1c.R`. The table below
+consolidates the full provenance across both models.
+
+| Model | Element | Value | Source |
+|---|---|---|---|
+| Shared UGE layer | `FAC = FPG * CRCL` threshold | `18000` (mg/dL x mL/min) | ESM pp. 2-3 NONMEM `$PRED`; Saito 2019 |
+| Shared UGE layer | `lumax` (`FAC <= 18000`) | `72.3 g/24 h` (fixed; `72300 mg/24 h / 1000`) | ESM pp. 2-3 NONMEM `$PRED` |
+| Shared UGE layer | `lumax_hifac` (`FAC > 18000`) | `107 g/24 h` (fixed; `107000 mg/24 h / 1000`) | ESM pp. 2-3 NONMEM `$PRED` |
+| Shared UGE layer | `luec50` | `1590 ng*h/mL` (fixed) | ESM pp. 2-3 NONMEM `$PRED` |
+| Shared UGE layer | `e_fpg_umax` | `1.37` (fixed; ref `100 mg/dL`) | ESM pp. 2-3 NONMEM `$PRED` |
+| Shared UGE layer | `e_crcl_umax` | `0.623` (fixed; ref `90 mL/min`) | ESM pp. 2-3 NONMEM `$PRED` |
+| FPG | Combined equation `fpg = FPG + st - de` | n/a | Main text Eq. 1; ESM p. 2 `$PRED` |
+| FPG | Delay `ce = uged * (1 - exp(-ke0 * t)) / (1 - exp(-ke0 * 52))` | `T = 52 weeks` | Main text Eqs. 3 & 6; ESM p. 2 `$PRED` |
+| FPG | Disease progression `st = dp * (1 - exp(-kpbo * t))` | n/a | Main text Eq. 4; ESM p. 2 `$PRED` |
+| FPG | `lec50` (`EC50`) | `39.4 g/24 h` (RSE 21.4%) | ESM Table S1; main text Eq. 5 |
+| FPG | `lemax` (`Emax` at `FPG = 162 mg/dL`) | `45.3 mg/dL` (RSE 8.30%) | ESM Table S1; main text Eq. 5 |
+| FPG | `e_fpg_emax` (`FPGB effect on Emax`) | `2.52` (RSE 5.30%, ref `162 mg/dL`) | ESM Table S1; main text Eq. 5 |
+| FPG | `lke0` (`keq`) | `0.283 /week` (RSE 14.5%) | ESM Table S1; main text Eq. 6 |
+| FPG | `pmax` (`DP`) | `5.48 mg/dL` (RSE 28.5%) | ESM Table S1; main text Eq. 4 |
+| FPG | `lkpbo` (`K`) | `0.553 /week` (RSE 32.7%) | ESM Table S1; main text Eq. 4 |
+| FPG | `etalec50` variance | `2.16` (RSE 33.2%, CV 277%) | ESM Table S1; ESM p. 2 `$OMEGA BLOCK(2)` |
+| FPG | `cov(etalec50, etapmax)` | `-14.8` (RSE 39.4%, R = -0.602) | ESM Table S1; ESM p. 2 `$OMEGA BLOCK(2)` |
+| FPG | `etapmax` variance (additive on `DP`) | `280` (RSE 16.5%, SD 16.7 mg/dL) | ESM Table S1; ESM p. 2 `$OMEGA BLOCK(2)` |
+| FPG | `etalkpbo` variance | `0.816` (RSE 35.5%, CV 112%) | ESM Table S1; ESM p. 2 `$OMEGA` |
+| FPG | `propSd` | `0.0795` (7.95% CV; RSE 2.2%) | ESM p. 2 `$PRED` + Table S1 `SIGMA(1,1) = 0.0795` (see Assumptions and deviations) |
+| HbA1c | Combined equation `Hba1c = HBA1C + st - de` | n/a | Main text Eq. 1; ESM p. 3 `$PRED` |
+| HbA1c | Delay `ce = uged * t / 52` | `T = 52 weeks` | Main text Eq. 9; ESM p. 3 `$PRED` |
+| HbA1c | Disease progression `st = dp * (1 - exp(-kpbo * t)) + slope_placebo * t` | n/a | Main text Eq. 7; ESM p. 3 `$PRED` |
+| HbA1c | `lec50` (`EC50`) | `24.1 g/24 h` (RSE 11.9%) | ESM Table S2; main text Eq. 8 |
+| HbA1c | `lemax` (`Emax` at `HBA1C = 7.9%`) | `1.56 %` (RSE 9.40%) | ESM Table S2; main text Eq. 8 |
+| HbA1c | `e_hba1c_emax` (`HBA1CB effect on Emax`) | `3.36` (RSE 13.8%, ref `7.9%`) | ESM Table S2; main text Eq. 8 |
+| HbA1c | `pmax` (`DP`) | `0.0229 %` (RSE 795%) | ESM Table S2; main text Eq. 7 |
+| HbA1c | `lkpbo` (`K`) | `0.0708 /week` (RSE 22.2%) | ESM Table S2; main text Eq. 7 |
+| HbA1c | `slope_placebo` (`SL`) | `0.0123 %/week` (RSE 15.1%) | ESM Table S2; Discussion p. 960 (`0.0123% per week`) |
+| HbA1c | `etalec50` variance | `0.593` (RSE 24.8%, CV 90.0%) | ESM Table S2; ESM p. 3 `$OMEGA` |
+| HbA1c | `etapmax` variance (additive on `DP`) | `0.404` (RSE 17.4%, SD 0.636%) | ESM Table S2; ESM p. 3 `$OMEGA` |
+| HbA1c | `etalkpbo` variance | `1.10` (RSE 20.9%, CV 142%) | ESM Table S2; ESM p. 3 `$OMEGA` |
+| HbA1c | `propSd` | `0.0235` (2.35% CV; RSE 3.34%) | ESM p. 3 `$PRED` + Table S2 `SIGMA(1,1) = 0.0235` (see Assumptions and deviations) |
+
+# Deterministic checks of structural equations
+
+Before running stochastic cohort simulations, we verify the closed-form
+structural identities with random effects zeroed (`rxode2::zeroRe()`):
+
+1. At `t = 0`, both models return the exact baseline (`fpg = FPG`,
+   `Hba1c = HBA1C`).
+2. At `AUC_IPRA = 0` (placebo), `uged = 0` and `de = 0`, leaving pure disease
+   progression.
+3. At `t = 52` weeks, `ce == uged` in both models, and `uged` agrees with
+   `Saito_2019_ipragliflozin_uge`'s `ugecfb` across both branches of the
+   `FAC = 18000` threshold.
+4. For FPG, five equilibration half-lives `5 * log(2) / 0.283` equals 12.25
+   weeks (matching the paper's "approximately 12 weeks").
+
+```{r deterministic-check}
+times_chk <- c(0, 4, 12, 24, 52)
+# Two reference profiles straddling the FAC = 18000 threshold:
+# id 1: placebo (AUC = 0, FPG = 162, CRCL = 90, FAC = 14580 <= 18000)
+# id 2: active low-FAC (AUC = 5083, FPG = 162, CRCL = 90, FAC = 14580 <= 18000)
+# id 3: active high-FAC (AUC = 5083, FPG = 220, CRCL = 100, FAC = 22000 > 18000)
+ref_subj <- tibble::tibble(
+  id = 1:3,
+  AUC_IPRA = c(0, 5083, 5083),
+  FPG = c(162, 162, 220),
+  CRCL = c(90, 90, 100),
+  HBA1C = c(7.9, 7.9, 9.0)
+)
+ev_chk <- tidyr::crossing(ref_subj, time = times_chk) |>
+  mutate(evid = 0L, amt = 0) |>
+  arrange(id, time)
+
+sim_fpg_det <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_fpg),
+  events = ev_chk,
+  keep = c("AUC_IPRA", "FPG", "CRCL"),
+  returnType = "data.frame"
+)
+sim_hb_det <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_hba1c),
+  events = ev_chk,
+  keep = c("AUC_IPRA", "FPG", "CRCL", "HBA1C"),
+  returnType = "data.frame"
+)
+sim_uge_ref <- rxode2::rxSolve(
+  mod_uge,
+  events = mutate(ref_subj, time = 0, evid = 0L, amt = 0),
+  returnType = "data.frame"
+)
+
+# Exact closed-form checks
+t0_f <- filter(sim_fpg_det, time == 0)
+t0_h <- filter(sim_hb_det, time == 0)
+t52_f <- filter(sim_fpg_det, time == 52)
+t52_h <- filter(sim_hb_det, time == 52)
+pbo_f <- filter(sim_fpg_det, id == 1)
+pbo_h <- filter(sim_hb_det, id == 1)
+
+# Expected closed-form values at t = 52 for id 2 (FPG = 162, CRCL = 90, HBA1C = 7.9, AUC = 5083)
+uged_2 <- 72.3 * (162 / 100)^1.37 * (90 / 90)^0.623 * 5083 / (1590 + 5083)
+fpg_52_2 <- 162 + 5.48 * (1 - exp(-0.553 * 52)) - 45.3 * uged_2 / (uged_2 + 39.4)
+hb_52_2 <- 7.9 + 0.0229 * (1 - exp(-0.0708 * 52)) + 0.0123 * 52 -
+  1.56 * uged_2 / (uged_2 + 24.1)
+
+# High-FAC uged for id 3 (FAC = 22000 > 18000 -> Umax = 107)
+uged_3 <- 107 * 5083 / (1590 + 5083)
+
+stopifnot(
+  max(abs(t0_f$fpg - t0_f$FPG)) < 1e-10,
+  max(abs(t0_h$Hba1c - t0_h$HBA1C)) < 1e-10,
+  max(abs(pbo_f$uged)) == 0,
+  max(abs(pbo_f$de)) == 0,
+  max(abs(pbo_h$uged)) == 0,
+  max(abs(pbo_h$de)) == 0,
+  max(abs(t52_f$ce - t52_f$uged)) < 1e-10,
+  max(abs(t52_h$ce - t52_h$uged)) < 1e-10,
+  max(abs(t52_f$uged - sim_uge_ref$ugecfb)) < 1e-10,
+  max(abs(t52_h$uged - sim_uge_ref$ugecfb)) < 1e-10,
+  abs(t52_f$fpg[t52_f$id == 2] - fpg_52_2) < 1e-8,
+  abs(t52_h$Hba1c[t52_h$id == 2] - hb_52_2) < 1e-8,
+  abs(t52_f$uged[t52_f$id == 3] - uged_3) < 1e-10,
+  abs(5 * log(2) / 0.283 - 12.25) < 0.05
+)
+
+tibble::tibble(
+  Profile = c("Placebo (FPG 162, HbA1c 7.9)", "50 mg low-FAC (FAC 14580)", "50 mg high-FAC (FAC 22000)"),
+  `delta UGE24h (g)` = round(t52_f$uged, 2),
+  `FPG at 52 wk (mg/dL)` = round(t52_f$fpg, 2),
+  `delta FPG at 52 wk (mg/dL)` = round(t52_f$fpg - t52_f$FPG, 2),
+  `HbA1c at 52 wk (%)` = round(t52_h$Hba1c, 2),
+  `delta HbA1c at 52 wk (%)` = round(t52_h$Hba1c - t52_h$HBA1C, 2)
+) |>
+  knitr::kable(caption = "Deterministic typical-value predictions at Week 52 across reference profiles.")
+```
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. Table 2 of Saito 2020
+reports the marginal means, SDs, and ranges of baseline covariates for the 887
+T2DM patients (Total column), and Table 3 additionally reports the median and
+95% prediction interval of baseline FPG and HbA1c within each renal-function
+stratum (Normal, Mild, Moderate).
+
+For the dose-response replication (Figure 1, `n_per_arm = 200`), we draw
+covariates matching Table 2 Total: truncated normals for BSA, total protein
+(converted to canonical SI units, g/L), and absolute GFR (`CRCL`), a
+log-normal distribution for total bilirubin (converted to canonical SI units,
+umol/L), and positively correlated right-skewed log-normal baseline `FPG` and
+`HBA1C` (correlation rho = 0.7, reflecting the physiological coupling between fasting
+glucose and glycated hemoglobin, truncated to the Table 2 Total ranges).
+
+```{r cohort-helpers}
+draw_trunc_norm <- function(n, mean, sd, lo, hi) {
+  out <- rnorm(n, mean, sd)
+  bad <- out < lo | out > hi
+  while (any(bad)) {
+    out[bad] <- rnorm(sum(bad), mean, sd)
+    bad <- out < lo | out > hi
+  }
+  out
+}
+
+draw_corr_fpg_hba1c <- function(n, fpg_med, fpg_sdlog, fpg_lo, fpg_hi,
+                                hb_med, hb_sdlog, hb_lo, hb_hi, rho = 0.7) {
+  out_f <- numeric(0)
+  out_h <- numeric(0)
+  while (length(out_f) < n) {
+    m <- max(2L * (n - length(out_f)), 100L)
+    z1 <- rnorm(m)
+    z2 <- rho * z1 + sqrt(1 - rho^2) * rnorm(m)
+    f <- fpg_med * exp(fpg_sdlog * z1)
+    h <- hb_med * exp(hb_sdlog * z2)
+    ok <- f >= fpg_lo & f <= fpg_hi & h >= hb_lo & h <= hb_hi
+    out_f <- c(out_f, f[ok])
+    out_h <- c(out_h, h[ok])
+  }
+  list(FPG = out_f[seq_len(n)], HBA1C = out_h[seq_len(n)])
+}
+
+draw_pooled_cohort <- function(n) {
+  # Table 2 Total (n = 887):
+  # FPG mean 168.3, SD 37.9, range 73-342 (log-normal matched to mean & SD)
+  # HbA1c mean 8.08, SD 0.87, range 5.8-14.0 (log-normal matched to mean & SD)
+  sdlog_fpg <- sqrt(log(1 + (37.9 / 168.3)^2))
+  med_fpg <- 168.3 * exp(-sdlog_fpg^2 / 2)
+  sdlog_hb <- sqrt(log(1 + (0.87 / 8.08)^2))
+  med_hb <- 8.08 * exp(-sdlog_hb^2 / 2)
+  glyc <- draw_corr_fpg_hba1c(
+    n, med_fpg, sdlog_fpg, 73, 342,
+    med_hb, sdlog_hb, 5.8, 14.0, rho = 0.7
+  )
+
+  sdlog_tbil <- sqrt(log(1 + (0.31 / 0.81)^2))
+  tbil_mgdl <- exp(rnorm(n, log(0.81) - sdlog_tbil^2 / 2, sdlog_tbil))
+  tbil_mgdl <- pmin(pmax(tbil_mgdl, 0.2), 3.6)
+
+  tibble::tibble(
+    FPG = glyc$FPG,
+    HBA1C = glyc$HBA1C,
+    CRCL = draw_trunc_norm(n, 84.46, 23.91, 24.1, 181.5),
+    TPRO = 10 * draw_trunc_norm(n, 7.27, 0.40, 5.8, 9.1),
+    TBILI = 17.1 * tbil_mgdl,
+    BSA = draw_trunc_norm(n, 1.732, 0.178, 1.28, 2.47)
+  )
+}
+```
+
+```{r pooled-cohort}
+set.seed(2020)
+rxode2::rxSetSeed(2020)
+n_per_arm <- 200L
+cohort <- draw_pooled_cohort(n_per_arm) |>
+  mutate(cohort_id = row_number())
+
+cohort |>
+  summarise(
+    FPG_mean = mean(FPG), FPG_sd = sd(FPG),
+    HBA1C_mean = mean(HBA1C), HBA1C_sd = sd(HBA1C),
+    CRCL_mean = mean(CRCL), CRCL_sd = sd(CRCL),
+    BSA_mean = mean(BSA), BSA_sd = sd(BSA)
+  ) |>
+  pivot_longer(everything(), names_to = "Metric", values_to = "Value") |>
+  knitr::kable(digits = 2, caption = "Virtual pooled T2DM cohort summary (n = 200; Table 2 Total target means: FPG 168.3, HbA1c 8.08, CRCL 84.46, BSA 1.73).")
+```
+
+# Dose-response at 52 weeks (replicates Figure 1)
+
+Following Saito 2020 Methods 'Simulation', individual steady-state
+ipragliflozin clearance `cl` is simulated with `Saito_2019_ipragliflozin` and
+mapped to `AUC_IPRA = 1000 * dose / cl` for once-daily doses of 0 (placebo),
+12.5, 25, 50, and 100 mg. Each dose arm is assigned disjoint subject IDs and
+solved through `Saito_2020_ipragliflozin_fpg` and
+`Saito_2020_ipragliflozin_hba1c` at Week 52.
+
+```{r sim-fig1}
+doses <- c(0, 12.5, 25, 50, 100)
+
+# Draw individual steady-state CL/F once from Saito_2019_ipragliflozin
+ev_pk_cl <- cohort |>
+  transmute(
+    id = cohort_id, time = 0, amt = 50, evid = 1L, ss = 1L, ii = 24,
+    cmt = "depot", CRCL, TPRO, TBILI, BSA
+  ) |>
+  bind_rows(
+    cohort |>
+      transmute(
+        id = cohort_id, time = 0, amt = 0, evid = 0L, ss = 0L, ii = 0,
+        cmt = "central", CRCL, TPRO, TBILI, BSA
+      )
+  ) |>
+  arrange(id, time, desc(evid))
+
+cl_pooled <- rxode2::rxSolve(
+  mod_pk,
+  events = ev_pk_cl,
+  maxsteps = 1e6,
+  returnType = "data.frame"
+) |>
+  distinct(id, cl)
+
+# Build multi-dose event table with strictly disjoint IDs across arms
+ev_fig1 <- bind_rows(lapply(seq_along(doses), function(k) {
+  d <- doses[k]
+  offset <- (k - 1L) * n_per_arm
+  cohort |>
+    left_join(cl_pooled, by = c("cohort_id" = "id")) |>
+    transmute(
+      id = offset + cohort_id,
+      time = 52,
+      evid = 0L,
+      amt = 0,
+      dose = d,
+      AUC_IPRA = if (d == 0) 0 else 1000 * d / cl,
+      FPG = FPG,
+      CRCL = CRCL,
+      HBA1C = HBA1C
+    )
+}))
+stopifnot(!anyDuplicated(unique(ev_fig1[, c("id", "time", "evid")])))
+
+sim_fig1_fpg <- rxode2::rxSolve(
+  mod_fpg,
+  events = ev_fig1,
+  keep = c("dose", "AUC_IPRA", "FPG"),
+  returnType = "data.frame"
+) |>
+  mutate(dfpg = fpg - FPG, dfpg_sim = sim - FPG)
+
+sim_fig1_hb <- rxode2::rxSolve(
+  mod_hba1c,
+  events = ev_fig1,
+  keep = c("dose", "AUC_IPRA", "HBA1C"),
+  returnType = "data.frame"
+) |>
+  mutate(dhba1c = Hba1c - HBA1C, dhba1c_sim = sim - HBA1C)
+
+stopifnot(!anyNA(sim_fig1_fpg$fpg), !anyNA(sim_fig1_hb$Hba1c))
+```
+
+```{r fig1, fig.cap = "Replicates Figure 1 of Saito 2020: simulated steady-state exposure-response across placebo, 12.5, 25, 50, and 100 mg once daily (n = 200 per arm). Red line: median; pink band: 95% prediction interval (2.5th-97.5th percentile)."}
+fig1_df <- bind_rows(
+  sim_fig1_fpg |>
+    group_by(dose) |>
+    summarise(
+      x = dose[1], med = median(AUC_IPRA),
+      lo = quantile(AUC_IPRA, 0.025), hi = quantile(AUC_IPRA, 0.975),
+      .groups = "drop"
+    ) |>
+    mutate(panel = "1. AUC (ng*h/mL) vs Dose (mg)"),
+  sim_fig1_fpg |>
+    group_by(dose) |>
+    summarise(
+      x = median(AUC_IPRA), med = median(uged),
+      lo = quantile(uged, 0.025), hi = quantile(uged, 0.975),
+      .groups = "drop"
+    ) |>
+    mutate(panel = "2. delta UGE (g) vs AUC (ng*h/mL)"),
+  sim_fig1_fpg |>
+    group_by(dose) |>
+    summarise(
+      x = median(uged), med = median(dfpg),
+      lo = quantile(dfpg, 0.025), hi = quantile(dfpg, 0.975),
+      .groups = "drop"
+    ) |>
+    mutate(panel = "3. delta FPG at 52 wk (mg/dL) vs delta UGE (g)"),
+  sim_fig1_hb |>
+    group_by(dose) |>
+    summarise(
+      x = median(uged), med = median(dhba1c),
+      lo = quantile(dhba1c, 0.025), hi = quantile(dhba1c, 0.975),
+      .groups = "drop"
+    ) |>
+    mutate(panel = "4. delta HbA1c at 52 wk (%) vs delta UGE (g)")
+)
+
+ggplot(fig1_df, aes(x, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "pink", alpha = 0.7) +
+  geom_line(colour = "red", linewidth = 0.8) +
+  geom_point(colour = "red", shape = 1, size = 2) +
+  facet_wrap(~panel, scales = "free", ncol = 2) +
+  labs(x = NULL, y = NULL)
+```
+
+Saito 2020 Results ('Simulation') reports the 52-week simulated median and
+95% prediction interval for placebo, 50 mg, and 100 mg once daily:
+`delta FPG` of +5.7 (-24.2 to 36.0), -24.0 (-101.3 to 9.1), and -24.9
+(-103.0 to 8.8) mg/dL, and `delta HbA1c` of +0.64% (-0.45 to 1.70%), -0.65%
+(-2.38 to 0.67%), and -0.67% (-2.44 to 0.63%).
+
+```{r fig1-compare}
+fpg_sum <- sim_fig1_fpg |>
+  filter(dose %in% c(0, 50, 100)) |>
+  group_by(dose) |>
+  summarise(
+    dfpg_med = median(dfpg),
+    dfpg_lo = quantile(dfpg, 0.025),
+    dfpg_hi = quantile(dfpg, 0.975),
+    .groups = "drop"
+  )
+hb_sum <- sim_fig1_hb |>
+  filter(dose %in% c(0, 50, 100)) |>
+  group_by(dose) |>
+  summarise(
+    dhb_med = median(dhba1c),
+    dhb_lo = quantile(dhba1c, 0.025),
+    dhb_hi = quantile(dhba1c, 0.975),
+    .groups = "drop"
+  )
+
+fig1_pub <- tibble::tibble(
+  dose = c(0, 50, 100),
+  Regimen = c("Placebo", "Ipragliflozin 50 mg", "Ipragliflozin 100 mg"),
+  pub_dfpg = c(5.7, -24.0, -24.9),
+  pub_dfpg_pi = c("-24.2 to 36.0", "-101.3 to 9.1", "-103.0 to 8.8"),
+  pub_dhb = c(0.64, -0.65, -0.67),
+  pub_dhb_pi = c("-0.45 to 1.70", "-2.38 to 0.67", "-2.44 to 0.63")
+)
+
+fig1_cmp <- fig1_pub |>
+  left_join(fpg_sum, by = "dose") |>
+  left_join(hb_sum, by = "dose")
+
+fig1_cmp |>
+  transmute(
+    Regimen = Regimen,
+    `delta FPG pub (mg/dL)` = sprintf("%.1f (%s)", pub_dfpg, pub_dfpg_pi),
+    `delta FPG sim (mg/dL)` = sprintf("%.1f (%.1f to %.1f)", dfpg_med, dfpg_lo, dfpg_hi),
+    `delta HbA1c pub (%)` = sprintf("%.2f (%s)", pub_dhb, pub_dhb_pi),
+    `delta HbA1c sim (%)` = sprintf("%.2f (%.2f to %.2f)", dhb_med, dhb_lo, dhb_hi)
+  ) |>
+  knitr::kable(caption = "Week 52 simulated medians (95% PI): Saito 2020 Results vs the virtual cohort (individual model predictions).")
+
+# Thread-robust validation bounds (Monte Carlo SE on n = 200 median is ~2-3 mg/dL
+# for FPG and ~0.07% for HbA1c; mis-transcribed Emax/EC50/SL shifts by >15 mg/dL or >0.4%).
+stopifnot(
+  nrow(fig1_cmp) == 3L,
+  all(abs(fig1_cmp$dfpg_med - fig1_cmp$pub_dfpg) < 10),
+  all(abs(fig1_cmp$dhb_med - fig1_cmp$pub_dhb) < 0.25),
+  fig1_cmp$dfpg_med[2] < 0,
+  fig1_cmp$dfpg_med[1] > 0,
+  fig1_cmp$dhb_med[2] < 0,
+  fig1_cmp$dhb_med[1] > 0
+)
+```
+
+# Renal function stratification: PKNCA exposure check, Table 3, and Figure 2
+
+Table 3 and Figure 2 of Saito 2020 stratify the 50 mg once-daily simulation
+across the three renal-function classes defined by BSA-normalised eGFR: Normal
+(eGFR >= 90 mL/min/1.73 m^2), Mild impairment (60 to < 90), and Moderate
+impairment (30 to < 60). Because Table 3 explicitly reports each class's
+baseline FPG and HbA1c median and 95% prediction interval (Normal: 172.0 mg/dL
+and 8.20%; Mild: 159.0 mg/dL and 7.80%; Moderate: 142.0 mg/dL and 7.40%), we
+draw 200 virtual patients per class whose BSA-normalised eGFR (`CRCL * 1.73 /
+BSA`) falls in the target class and whose baseline FPG and HbA1c follow the
+Table 3 class distributions.
+
+We first simulate steady-state 0-24 h plasma ipragliflozin concentrations with
+`Saito_2019_ipragliflozin` and compute steady-state `AUC0-24` using `PKNCA`
+grouped by renal class, comparing directly against the `AUC24h` column of
+Saito 2020 Table 3.
+
+```{r renal-cohort-and-pknca}
+renal_spec <- tibble::tibble(
+  renal = c(
+    "Normal (eGFR >= 90)",
+    "Mild (eGFR 60 to < 90)",
+    "Moderate (eGFR 30 to < 60)"
+  ),
+  egfr_lo = c(90, 60, 30),
+  egfr_hi = c(Inf, 90, 60),
+  fpg_med = c(172.0, 159.0, 142.0),
+  fpg_lo = c(115.0, 112.0, 93.0),
+  fpg_hi = c(265.0, 255.0, 207.0),
+  hb_med = c(8.20, 7.80, 7.40),
+  hb_lo = c(7.00, 6.90, 6.31),
+  hb_hi = c(10.50, 9.90, 8.90)
+)
+
+draw_renal_class <- function(spec_row, n, id_offset) {
+  # Draw CRCL, TPRO, TBILI, BSA from Table 2 Total conditioned on eGFR class
+  keep_df <- NULL
+  while (is.null(keep_df) || nrow(keep_df) < n) {
+    cand <- draw_pooled_cohort(4L * n) |>
+      mutate(egfr = CRCL * 1.73 / BSA) |>
+      filter(egfr >= spec_row$egfr_lo, egfr < spec_row$egfr_hi)
+    keep_df <- bind_rows(keep_df, cand)
+  }
+  keep_df <- keep_df[seq_len(n), ]
+
+  # Draw correlated baseline FPG and HbA1c matching Table 3 class medians & 95% PIs
+  sdlog_f <- log(spec_row$fpg_hi / spec_row$fpg_lo) / (2 * 1.96)
+  sdlog_h <- log(spec_row$hb_hi / spec_row$hb_lo) / (2 * 1.96)
+  glyc <- draw_corr_fpg_hba1c(
+    n,
+    spec_row$fpg_med, sdlog_f, 73, 342,
+    spec_row$hb_med, sdlog_h, 5.8, 14.0,
+    rho = 0.7
+  )
+  keep_df |>
+    mutate(
+      id = id_offset + seq_len(n),
+      renal = spec_row$renal,
+      FPG = glyc$FPG,
+      HBA1C = glyc$HBA1C
+    )
+}
+
+renal_cohort <- bind_rows(lapply(seq_len(nrow(renal_spec)), function(i) {
+  draw_renal_class(renal_spec[i, ], n_per_arm, id_offset = (i - 1L) * n_per_arm)
+})) |>
+  mutate(renal = factor(renal, levels = renal_spec$renal))
+
+# Steady-state PK over 0-24 h at 50 mg q.d.
+pk_grid <- sort(unique(c(seq(0, 1, by = 0.1), seq(1.5, 4, by = 0.5), 5:24)))
+ev_renal_pk <- bind_rows(
+  renal_cohort |>
+    transmute(
+      id, time = 0, amt = 50, evid = 1L, ss = 1L, ii = 24, cmt = "depot",
+      CRCL, TPRO, TBILI, BSA, renal
+    ),
+  tidyr::crossing(
+    renal_cohort |> select(id, CRCL, TPRO, TBILI, BSA, renal),
+    time = pk_grid
+  ) |>
+    mutate(amt = 0, evid = 0L, ss = 0L, ii = 0, cmt = "central")
+) |>
+  arrange(id, time, desc(evid))
+stopifnot(!anyDuplicated(unique(ev_renal_pk[, c("id", "time", "evid")])))
+
+sim_renal_pk <- rxode2::rxSolve(
+  mod_pk,
+  events = ev_renal_pk,
+  keep = "renal",
+  maxsteps = 1e6,
+  returnType = "data.frame"
+)
+stopifnot(
+  !anyNA(sim_renal_pk$Cc),
+  all(sim_renal_pk$Cc >= -1e-6 * max(sim_renal_pk$Cc))
+)
+
+conc_renal <- sim_renal_pk |>
+  filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, time, Cc, renal)
+dose_renal <- renal_cohort |>
+  transmute(id, renal, time = 0, amt = 50)
+
+conc_obj <- PKNCA::PKNCAconc(conc_renal, Cc ~ time | renal + id)
+dose_obj <- PKNCA::PKNCAdose(dose_renal, amt ~ time | renal + id)
+intervals <- data.frame(start = 0, end = 24, auclast = TRUE, cmax = TRUE)
+nca_renal <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_renal_df <- as.data.frame(nca_renal)
+
+pub_auc_tab3 <- tibble::tibble(
+  renal = renal_spec$renal,
+  auclast = c(5083, 5474, 5969)
+)
+
+cmp_auc <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_renal_df |> filter(PPTESTCD == "auclast"),
+  reference = pub_auc_tab3,
+  by = "renal",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_auc, caption = "PKNCA steady-state AUC0-24 (ng*h/mL) at 50 mg once daily by renal function category: Saito 2020 Table 3 vs virtual cohort.")
+
+auc_chk <- nca_renal_df |>
+  filter(PPTESTCD == "auclast") |>
+  group_by(renal) |>
+  summarise(sim_med = median(PPORRES), .groups = "drop") |>
+  left_join(pub_auc_tab3, by = "renal") |>
+  mutate(pct_diff = 100 * (sim_med / auclast - 1))
+stopifnot(
+  nrow(auc_chk) == 3L,
+  all(abs(auc_chk$pct_diff) < 12)
+)
+```
+
+Next, we pass each virtual patient's steady-state `AUC_IPRA = 1000 * 50 / cl`
+into `Saito_2020_ipragliflozin_fpg` and `Saito_2020_ipragliflozin_hba1c` over
+Weeks 0 to 52 to replicate **Figure 2** and **Table 3**.
+
+```{r sim-fig2}
+indiv_cl_renal <- sim_renal_pk |>
+  distinct(id, cl)
+
+visit_weeks <- c(0, 2, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52)
+ev_renal_pd <- renal_cohort |>
+  left_join(indiv_cl_renal, by = "id") |>
+  mutate(AUC_IPRA = 1000 * 50 / cl) |>
+  tidyr::crossing(time = visit_weeks) |>
+  mutate(evid = 0L, amt = 0) |>
+  arrange(id, time)
+stopifnot(!anyDuplicated(unique(ev_renal_pd[, c("id", "time", "evid")])))
+
+sim_renal_fpg <- rxode2::rxSolve(
+  mod_fpg,
+  events = ev_renal_pd,
+  keep = c("renal", "AUC_IPRA", "FPG", "CRCL"),
+  returnType = "data.frame"
+) |>
+  mutate(
+    renal = factor(renal, levels = renal_spec$renal),
+    dfpg = fpg - FPG
+  )
+
+sim_renal_hb <- rxode2::rxSolve(
+  mod_hba1c,
+  events = ev_renal_pd,
+  keep = c("renal", "AUC_IPRA", "FPG", "CRCL", "HBA1C"),
+  returnType = "data.frame"
+) |>
+  mutate(
+    renal = factor(renal, levels = renal_spec$renal),
+    dhba1c = Hba1c - HBA1C
+  )
+
+stopifnot(!anyNA(sim_renal_fpg$fpg), !anyNA(sim_renal_hb$Hba1c))
+```
+
+```{r fig2, fig.height = 6.5, fig.cap = "Replicates Figure 2 of Saito 2020: simulated 52-week time courses of FPG (top) and HbA1c (bottom) after ipragliflozin 50 mg once daily by renal function category (n = 200 per category). Red line: median prediction; pink band: 95% prediction interval including proportional residual error (7.95% CV for FPG, 2.35% CV for HbA1c)."}
+fig2_fpg <- sim_renal_fpg |>
+  group_by(renal, time) |>
+  summarise(
+    med = median(fpg),
+    lo = quantile(sim, 0.025),
+    hi = quantile(sim, 0.975),
+    .groups = "drop"
+  ) |>
+  mutate(endpoint = "FPG (mg/dL)")
+
+fig2_hb <- sim_renal_hb |>
+  group_by(renal, time) |>
+  summarise(
+    med = median(Hba1c),
+    lo = quantile(sim, 0.025),
+    hi = quantile(sim, 0.975),
+    .groups = "drop"
+  ) |>
+  mutate(endpoint = "HbA1c (%)")
+
+bind_rows(fig2_fpg, fig2_hb) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "pink", alpha = 0.7) +
+  geom_line(colour = "red", linewidth = 0.9) +
+  scale_x_continuous(breaks = c(0, 4, 8, 16, 24, 32, 40, 48, 52)) +
+  facet_grid(endpoint ~ renal, scales = "free_y") +
+  labs(x = "Visit (weeks)", y = NULL)
+```
+
+```{r tab3-compare}
+wk52_fpg <- filter(sim_renal_fpg, time == 52)
+wk52_hb <- filter(sim_renal_hb, time == 52)
+
+tab3_sim <- wk52_fpg |>
+  group_by(renal) |>
+  summarise(
+    auc_sim = median(AUC_IPRA),
+    uge_sim = median(uged),
+    dfpg_sim = median(dfpg),
+    .groups = "drop"
+  ) |>
+  left_join(
+    wk52_hb |>
+      group_by(renal) |>
+      summarise(dhb_sim = median(dhba1c), .groups = "drop"),
+    by = "renal"
+  ) |>
+  mutate(
+    dfpg_ratio = dfpg_sim / dfpg_sim[1],
+    dhb_ratio = dhb_sim / dhb_sim[1]
+  )
+
+tab3_pub <- tibble::tibble(
+  renal = factor(renal_spec$renal, levels = renal_spec$renal),
+  auc_pub = c(5083, 5474, 5969),
+  uge_pub = c(86, 89, 65),
+  dfpg_pub = c(-30.2, -23.8, -13.9),
+  dfpg_ratio_pub = c(1.00, 0.79, 0.46),
+  dhb_pub = c(-0.83, -0.62, -0.31),
+  dhb_ratio_pub = c(1.00, 0.75, 0.37)
+)
+
+tab3_cmp <- left_join(tab3_pub, tab3_sim, by = "renal")
+
+tab3_cmp |>
+  transmute(
+    `Renal function` = renal,
+    `delta UGE pub / sim (g)` = sprintf("%.0f / %.1f", uge_pub, uge_sim),
+    `delta FPG pub / sim (mg/dL)` = sprintf("%.1f / %.1f", dfpg_pub, dfpg_sim),
+    `FPG ratio pub / sim` = sprintf("%.2f / %.2f", dfpg_ratio_pub, dfpg_ratio),
+    `delta HbA1c pub / sim (%)` = sprintf("%.2f / %.2f", dhb_pub, dhb_sim),
+    `HbA1c ratio pub / sim` = sprintf("%.2f / %.2f", dhb_ratio_pub, dhb_ratio)
+  ) |>
+  knitr::kable(caption = "Week 52 medians and ratios relative to normal renal function at ipragliflozin 50 mg once daily: Saito 2020 Table 3 vs virtual cohort.")
+
+# Verify monotonic attenuation of efficacy across Normal -> Mild -> Moderate
+# renal impairment and quantitative agreement with Table 3.
+stopifnot(
+  nrow(tab3_cmp) == 3L,
+  tab3_cmp$dfpg_sim[1] < tab3_cmp$dfpg_sim[2],
+  tab3_cmp$dfpg_sim[2] < tab3_cmp$dfpg_sim[3],
+  tab3_cmp$dhb_sim[1] < tab3_cmp$dhb_sim[2],
+  tab3_cmp$dhb_sim[2] < tab3_cmp$dhb_sim[3],
+  # Realised across 5 seeds (n = 200/class): max |dFPG diff| 1.1-6.0 mg/dL,
+  # max |dHbA1c diff| 0.10-0.18%, moderate/normal HbA1c ratio 0.18-0.38.
+  # Bounds sit ~2x above Monte Carlo spread while still catching any mis-transcribed Emax/EC50/SL.
+  all(abs(tab3_cmp$dfpg_sim - tab3_cmp$dfpg_pub) < 12),
+  all(abs(tab3_cmp$dhb_sim - tab3_cmp$dhb_pub) < 0.35),
+  tab3_cmp$dhb_ratio[3] < 0.60
+)
+```
+
+Consistent with Saito 2020 Table 3, simulated Week 52 `delta FPG` and
+`delta HbA1c` are attenuated markedly in moderate renal impairment despite
+the 17% higher systemic exposure (`AUC24h`), because lower GFR and lower
+baseline FPG reduce filtered glucose (`FAC = FPG * GFR`) and therefore
+`delta UGE24h`.
+
+# Filtered glucose and 52-week HbA1c reduction (replicates Figure 3)
+
+Figure 3 of Saito 2020 plots individual 52-week `delta HbA1c` at 50 mg once
+daily against baseline filtered glucose (`CRCL * FPG`, `(mL/min)*(mg/dL)`),
+showing a roughly linear decline in HbA1c with increasing baseline filtered
+glucose across renal-function stages.
+
+```{r fig3, fig.cap = "Replicates Figure 3 of Saito 2020: simulated Week 52 change from baseline in HbA1c versus baseline filtered glucose (GFR x FPG) at ipragliflozin 50 mg once daily across the three renal-function categories. Circles: individual simulated patients; red curve: LOESS trend; filled squares: renal-category means."}
+fig3_pts <- wk52_hb |>
+  mutate(fac = CRCL * FPG)
+
+fig3_means <- fig3_pts |>
+  group_by(renal) |>
+  summarise(
+    fac = mean(fac),
+    dhba1c = mean(dhba1c),
+    .groups = "drop"
+  )
+
+ggplot(fig3_pts, aes(fac, dhba1c)) +
+  geom_hline(yintercept = 0, linetype = "dotted") +
+  geom_point(colour = "grey65", shape = 1, alpha = 0.6) +
+  geom_smooth(method = "loess", se = FALSE, colour = "red", linewidth = 0.9) +
+  geom_point(data = fig3_means, aes(fill = renal), shape = 22, size = 4, colour = "black") +
+  coord_cartesian(xlim = c(0, 27000), ylim = c(-3, 1.3)) +
+  labs(
+    x = "GFR * FPG at baseline ((mL/min) * (mg/dL))",
+    y = "Change from baseline in HbA1c (%) at 52 weeks",
+    fill = "Renal category"
+  )
+```
+
+# Assumptions and deviations
+
+* **Residual error specification (code vs printed CV%).** Both published
+  NONMEM `$PRED` blocks (ESM pages 2 and 3) code the proportional residual
+  error as `PROP = SQRT(SIGMA(1,1))`, `W = PROP * IPRED`, `Y = IPRED + W *
+  EPS(1)` with an estimated (not `1 FIX`) `$SIGMA` (`0.0795` for FPG in Table
+  S1; `0.0235` for HbA1c in Table S2). Because `EPS(1) ~ N(0, SIGMA(1,1))`,
+  this parameterization produces `Var(Y | IPRED) = (SIGMA(1,1) * IPRED)^2`, so
+  the actual fitted proportional residual SD is `SIGMA(1,1)` itself: `0.0795`
+  (7.95% CV) for FPG and `0.0235` (2.35% CV) for HbA1c. Tables S1 and S2 and
+  the main text instead print `sqrt(SIGMA(1,1))` (`28.2%` and `15.3%`). Four
+  independent diagnostics in the publication confirm that the NONMEM code
+  values (`0.0795` and `0.0235`) were what was actually fitted and simulated:
+  (i) in ESM Figures S1 and S2, `|IWRES| vs IPRED` sits near 0.20 (FPG) and
+  0.11 (HbA1c), matching `sqrt(2/pi) * sqrt(SIGMA(1,1))` = 0.225 and 0.122
+  (since `IWRES = EPS(1)` has SD `sqrt(SIGMA(1,1))` rather than 1);
+  (ii) the `OBS vs IPRED` scatter spans roughly +/- 16% around 150 mg/dL (FPG)
+  and +/- 5% around 8% (HbA1c); (iii) ESM Figures S3-S4 VPC bands and
+  (iv) main Figure 2 95% prediction intervals match `propSd = 0.0795` /
+  `0.0235` and would be roughly three times too wide under `0.282` / `0.153`.
+  Following the authors' published NONMEM code, the packaged models encode
+  `propSd = 0.0795` (FPG) and `propSd = 0.0235` (HbA1c).
+* **Two separate model files with embedded UGE layer.** The authors fitted the
+  FPG and HbA1c models in separate NONMEM runs (ESM pages 2-3), so they are
+  packaged as `Saito_2020_ipragliflozin_fpg` and
+  `Saito_2020_ipragliflozin_hba1c`. Both embed the fixed Saito 2019 UGE
+  equations inline as `fixed()` parameters in `ini()`, matching the supplement
+  `$PRED` code, and consume steady-state `AUC_IPRA` from
+  `Saito_2019_ipragliflozin`.
+* **Omitted zero-variance Emax eta in HbA1c.** The HbA1c NONMEM control stream
+  (ESM page 3) declares `0 FIX ;omega-Emax` in `$OMEGA`, and Table S2 omits
+  any Emax IIV row. Because a zero-variance random effect has no effect and is
+  non-positive-definite, it is omitted from `ini()`.
+* **Unit typo for `SL` in ESM Table S2.** Table S2 labels the linear HbA1c
+  disease-progression slope as `SL (1/week) = 0.0123`, whereas the equation
+  `S_t [%] = ... + 0.0123 * t` and the Discussion ("0.0123% per week (0.64%
+  per year)") confirm units of `%/week`. The packaged model labels `slope_placebo`
+  as `(%/week)`.
+* **Calibration window (0-52 weeks).** Both models are empirical fits over
+  12-52 weeks. In particular, the HbA1c effect-compartment delay `ce = uged *
+  t / 52` is unclamped (reproducing ESM page 3 verbatim) and should not be
+  extrapolated beyond `t = 52` weeks, as noted in the paper's Discussion.
+* **Absolute GFR convention.** As in `Saito_2019_ipragliflozin` and
+  `Saito_2019_ipragliflozin_uge`, `CRCL` must be supplied as absolute
+  BSA-de-normalised Japanese-modified MDRD GFR in `mL/min` (`eGFR * BSA /
+  1.73`), per Table 2 footnote b.
+* **Virtual cohort correlations.** Table 2 reports only marginal covariate
+  summaries and Table 3 reports renal-class baseline medians and 95% PIs. In
+  this vignette, baseline FPG and HbA1c were generated with a positive
+  correlation (correlation rho = 0.7) to reflect their clinical coupling; slight
+  differences (~0.05-0.10% in HbA1c medians within renal subgroups) reflect
+  using a synthetic virtual cohort rather than the 887 original trial
+  subjects.
+* **Erratum check.** The PMC full-text XML (`PMC7136367`) and publisher
+  electronic supplementary material PDF contain no erratum or correction
+  notice as of the extraction date; online publisher feeds were not queried in
+  the offline build environment.

@@ -1,0 +1,326 @@
+---
+title: "DPP1 inhibition and neutrophil serine protease activity (Gardiner 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{DPP1 inhibition and neutrophil serine protease activity (Gardiner 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+* Citation: `r readModelDb("Gardiner_2016_AZ1_rat")()$meta$reference`
+* Article: <https://doi.org/10.1111/bph.13515> (open access, British Journal of Pharmacology)
+
+Gardiner et al. (2016) studied how the rate of neutrophil maturation determines
+the effect of dipeptidyl peptidase 1 (DPP1) inhibition on neutrophil serine
+protease (NSP) activity. DPP1 activates the pro-forms of the NSPs (neutrophil
+elastase NE, proteinase 3 PR3, cathepsin G CatG) only during the promyelocyte
+stage of neutrophil maturation in the bone marrow. Inhibiting DPP1 therefore
+reduces NSP activity only in newly formed neutrophils, so the time course of the
+effect is governed by neutrophil turnover.
+
+The pharmacodynamics are an indirect-response (turnover) model. With the
+pharmacological response `R` denoting NSP activity (as a percentage of
+baseline):
+
+$$\frac{dR}{dt} = k_{in}\,I(C) - k_{out}\,R, \qquad I(C) = 1 - \frac{C}{IC_{50}+C} = \frac{IC_{50}}{IC_{50}+C}.$$
+
+`I(C)` is the fraction of **uninhibited** DPP1, which drives the first-order
+production of NSP activity. In the absence of drug `I(C) = 1`, and the baseline
+holds at `R0 = kin/kout`, assumed to be 100%. The loss rate constant `kout` was
+the only parameter estimated; its reciprocal is the neutrophil turnover time.
+The plasma concentration `C` of the DPP1 inhibitor is simulated with a
+one-compartment oral model using the non-compartmental PK parameters, and the
+`IC50` is the in vitro DPP1 potency corrected for plasma protein binding.
+
+The package carries three models, all sharing this structure (Gardiner 2016
+Table 2):
+
+```{r list-models}
+readModelDb("Gardiner_2016_AZ1_rat")
+readModelDb("Gardiner_2016_AZ2_rat")
+readModelDb("Gardiner_2016_AZ2_human")
+```
+
+* `Gardiner_2016_AZ1_rat` -- tool compound AZ1, fit to the **onset** study (NSP
+  activity in blood, kout 0.0072 1/h, turnover 5.8 days).
+* `Gardiner_2016_AZ2_rat` -- tool compound AZ2, fit to the **recovery** study
+  (NSP activity in bone marrow, kout 0.0102 1/h, turnover 4 days).
+* `Gardiner_2016_AZ2_human` -- human projection for AZ2 (predicted PK; kout
+  0.0069 1/h from a human neutrophil turnover of 6.6 days).
+
+# Source trace
+
+```{r source-trace, echo = FALSE}
+st <- tibble::tribble(
+  ~Parameter, ~`AZ1 rat`, ~`AZ2 rat`, ~`AZ2 human`, ~Source,
+  "CL (L/h/kg; human L/h)", "0.4", "0.1", "3.4", "Table 2",
+  "Vss (L/kg)", "5.6", "1.9", "1.3", "Table 2",
+  "F (fraction)", "0.80", "0.92", "0.96", "Table 2",
+  "DPP1 IC50 (umol/L, PPB-corrected)", "0.14", "0.067", "0.044", "Table 2",
+  "kout (1/h)", "0.0072", "0.0102", "0.0069", "Table 2",
+  "R0 (%)", "100", "100", "100", "Methods (Eq 1)",
+  "ka (1/h)", "0.9 (Fig 3a)", "1.0 (assumed)", "1.19 (assumed)", "not reported"
+)
+knitr::kable(st)
+```
+
+Units table for the ODE system (`nsp` is a percentage of baseline, a PD
+construct; the rat PK is per kg of body weight, the human PK is absolute):
+
+```{r units-table, echo = FALSE}
+ut <- tibble::tribble(
+  ~Term, ~Units,
+  "depot, central (rat)", "umol/kg",
+  "depot, central (human)", "umol",
+  "Cc = central / vc", "umol/L",
+  "ka, kout, kin, kel", "1/h",
+  "nsp (NSP activity)", "% of baseline",
+  "d/dt(nsp) = kin*I(C) - kout*nsp", "% / h"
+)
+knitr::kable(ut)
+```
+
+The AstraZeneca tool compounds are identified only by their IUPAC names in the
+paper. The molecular weights used to convert the mg/kg doses to umol are
+computed from the molecular formulae: AZ1 is C22H22N4O (358.45 g/mol) and AZ2 is
+C22H22N4O2 (374.44 g/mol).
+
+```{r mw}
+MW_AZ1 <- 358.445 # C22H22N4O
+MW_AZ2 <- 374.444 # C22H22N4O2
+```
+
+# AZ1 single-dose PK (Figure 3a)
+
+A single oral 3.6 mg/kg AZ1 dose, reproducing the simulated concentration-time
+profile in Figure 3a (Tmax ~3 h).
+
+```{r az1-pk}
+az1 <- readModelDb("Gardiner_2016_AZ1_rat")()
+ev_pk <- et(amt = 3.6 / MW_AZ1 * 1000, cmt = "depot", time = 0) |>
+  et(seq(0, 8, by = 0.1))
+pk <- rxSolve(az1, ev_pk, returnType = "data.frame")
+tmax <- pk$time[which.max(pk$Cc)]
+ggplot(pk, aes(time, Cc)) +
+  geom_line(color = "navy") +
+  labs(x = "Time (h)", y = "AZ1 concentration (umol/L)") +
+  theme_bw()
+cat(sprintf("Simulated Cmax = %.2f umol/L at Tmax = %.1f h\n", max(pk$Cc), tmax))
+```
+
+Tmax matches Figure 3a (~3 h). The simulated Cmax runs above the noisy observed
+points (~0.67 umol/L, with a 0.4-1.1 umol/L range); see Assumptions and
+deviations.
+
+# AZ1 onset of NSP inhibition (Figure 3c)
+
+AZ1 dosed orally twice daily (3.6 mg/kg in the morning, 10.7 mg/kg 8 h later)
+for 8 days; the simulated NSP activity decline is compared with the digitised
+observed NE and PR3 activities from the onset study.
+
+```{r az1-onset}
+day <- 24
+ev_onset <- et(amt = 3.6 / MW_AZ1 * 1000, cmt = "depot", time = seq(0, 7 * day, by = day)) |>
+  et(amt = 10.7 / MW_AZ1 * 1000, cmt = "depot", time = seq(8, 8 + 7 * day, by = day)) |>
+  et(seq(0, 8 * day, by = 0.5))
+onset <- rxSolve(az1, ev_onset, returnType = "data.frame")
+onset$day <- onset$time / 24
+
+obs_onset <- tibble::tribble(
+  ~day, ~analyte, ~activity,
+  1, "NE", 76, 1, "PR3", 76,
+  2, "NE", 75, 2, "PR3", 72,
+  4, "NE", 54, 4, "PR3", 55,
+  5, "NE", 27, 5, "PR3", 38,
+  8, "NE", 27, 8, "PR3", 36
+)
+
+ggplot() +
+  geom_line(data = onset, aes(day, nsp), color = "black") +
+  geom_point(data = obs_onset, aes(day, activity, color = analyte), size = 2) +
+  labs(x = "Time (days)", y = "NSP activity (% of baseline)", color = "Observed") +
+  ylim(0, 110) +
+  theme_bw()
+
+nsp_at <- function(df, d) df$nsp[which.min(abs(df$day - d))]
+cat(sprintf("Onset NSP: day 1 = %.0f%%, day 5 = %.0f%%, day 8 = %.0f%%\n",
+  nsp_at(onset, 1), nsp_at(onset, 5), nsp_at(onset, 8)))
+```
+
+# AZ2 recovery of NSP activity (Figure 4b)
+
+AZ2 dosed orally 10 mg/kg twice daily for 8 days, then stopped; NSP activity in
+bone marrow recovers over the following ~18 days (observed on day 8 = end of
+treatment, day 17 and day 26).
+
+```{r az2-recovery}
+az2r <- readModelDb("Gardiner_2016_AZ2_rat")()
+ev_rec <- et(amt = 10 / MW_AZ2 * 1000, cmt = "depot", time = seq(0, 7 * day, by = day)) |>
+  et(amt = 10 / MW_AZ2 * 1000, cmt = "depot", time = seq(8, 8 + 7 * day, by = day)) |>
+  et(seq(0, 26 * day, by = 1))
+rec <- rxSolve(az2r, ev_rec, returnType = "data.frame")
+rec$day <- rec$time / 24
+
+obs_rec <- tibble::tribble(
+  ~day, ~analyte, ~activity,
+  8, "NE", 11, 8, "PR3", 36, 8, "CatG", 11,
+  17, "NE", 80, 17, "PR3", 95, 17, "CatG", 80,
+  26, "NE", 98, 26, "PR3", 90, 26, "CatG", 88
+)
+
+ggplot() +
+  geom_line(data = rec, aes(day, nsp), color = "black") +
+  geom_point(data = obs_rec, aes(day, activity, color = analyte), size = 2) +
+  labs(x = "Time (days)", y = "NSP activity (% of baseline)", color = "Observed") +
+  ylim(0, 120) +
+  theme_bw()
+
+cat(sprintf("Recovery NSP: nadir (day 8) = %.0f%%, day 26 = %.0f%%\n",
+  nsp_at(rec, 8), nsp_at(rec, 26)))
+```
+
+# Human projection for AZ2 (Figure 5)
+
+Predicted human PK (CL 3.4 L/h, Vss 1.3 L/kg for a 70 kg reference subject,
+F 0.96), once-daily oral dosing at the dose predicted to give a steady-state
+average concentration of 3 x IC50 (about 75% DPP1 inhibition). kout is
+calculated from a human neutrophil turnover of 6.6 days.
+
+```{r human-dose}
+az2h <- readModelDb("Gardiner_2016_AZ2_human")()
+ic50_h <- 0.044
+cl_h <- 3.4
+f_h <- 0.96
+# Daily dose (umol) giving Cavg = 3 x IC50: Cavg = F * Dose / (CL * tau)
+dose_h <- 3 * ic50_h * cl_h * 24 / f_h
+cat(sprintf("Human daily dose = %.2f umol (%.2f mg)\n", dose_h, dose_h * MW_AZ2 / 1000))
+```
+
+## Continuous daily dosing (Figure 5a)
+
+```{r human-continuous}
+ev_cont <- et(amt = dose_h, cmt = "depot", time = seq(0, 32 * day, by = day)) |>
+  et(seq(0, 33 * day, by = 1))
+cont <- rxSolve(az2h, ev_cont, returnType = "data.frame")
+cont$day <- cont$time / 24
+ggplot(cont, aes(day, nsp)) +
+  geom_line(color = "black") +
+  labs(x = "Time (days)", y = "NSP activity (% of baseline)") +
+  ylim(0, 110) +
+  theme_bw()
+cat(sprintf("Human: NSP at day 7 = %.0f%%, day 20 = %.0f%%, plateau = %.0f%%\n",
+  nsp_at(cont, 7), nsp_at(cont, 20), tail(cont$nsp, 1)))
+cat(sprintf("Steady-state average Cc = %.3f umol/L (target 3 x IC50 = %.3f)\n",
+  mean(tail(cont$Cc, 24 * 10)), 3 * ic50_h))
+```
+
+## Missed dose on day 24 (Figure 5b)
+
+```{r human-missed}
+dose_days <- seq(0, 32)
+dose_days <- dose_days[dose_days != 24] # skip the day-24 dose
+ev_miss <- et(amt = dose_h, cmt = "depot", time = dose_days * day) |>
+  et(seq(0, 33 * day, by = 1))
+miss <- rxSolve(az2h, ev_miss, returnType = "data.frame")
+miss$day <- miss$time / 24
+rise <- max(miss$nsp[miss$day > 24 & miss$day < 27]) - nsp_at(cont, 25)
+ggplot(miss, aes(day, nsp)) +
+  geom_line(color = "black") +
+  labs(x = "Time (days)", y = "NSP activity (% of baseline)") +
+  ylim(0, 110) +
+  theme_bw()
+cat(sprintf("Transient NSP rise after the missed dose ~ %.1f percentage points\n", rise))
+```
+
+## Washout after discontinuation (Figure 5c)
+
+```{r human-washout}
+ev_wash <- et(amt = dose_h, cmt = "depot", time = seq(0, 16 * day, by = day)) |>
+  et(seq(0, 36 * day, by = 1))
+wash <- rxSolve(az2h, ev_wash, returnType = "data.frame")
+wash$day <- wash$time / 24
+ggplot(wash, aes(day, nsp)) +
+  geom_line(color = "black") +
+  labs(x = "Time (days)", y = "NSP activity (% of baseline)") +
+  ylim(0, 110) +
+  theme_bw()
+cat(sprintf("After stopping at day 17: NSP at day 36 = %.0f%%\n", nsp_at(wash, 36)))
+```
+
+# Steady-state hold check
+
+With no drug, each model must hold NSP activity at its 100% baseline
+indefinitely (production balances loss).
+
+```{r ss-hold}
+ss <- rxSolve(az1, et(seq(0, 60 * 24, by = 24)), returnType = "data.frame")
+cat(sprintf("NSP range with no drug over 60 days: %.4f - %.4f\n", min(ss$nsp), max(ss$nsp)))
+stopifnot(all(abs(ss$nsp - 100) < 1e-6))
+```
+
+# Quantitative checks
+
+```{r checks}
+stopifnot(
+  # Steady-state baseline holds with no drug.
+  abs(nsp_at(onset, 0) - 100) < 1e-6,
+  # AZ1 onset: maximal NSP reduction (~70-75%) reached by day 8 (Fig 3c).
+  nsp_at(onset, 8) > 20, nsp_at(onset, 8) < 40,
+  # AZ2 recovery: deep nadir at end of treatment, recovery toward baseline.
+  nsp_at(rec, 8) < 25, nsp_at(rec, 26) > 85,
+  # Human: 3 x IC50 average exposure gives ~75-80% DPP1 inhibition -> plateau ~20-26%.
+  tail(cont$nsp, 1) > 18, tail(cont$nsp, 1) < 30,
+  # Human average exposure matches the design target of 3 x IC50 (within 5%).
+  abs(mean(tail(cont$Cc, 24 * 10)) / (3 * ic50_h) - 1) < 0.05,
+  # Missing one daily dose has only a small, transient effect (Fig 5b).
+  rise < 6,
+  # Recovery after discontinuation returns essentially to baseline (Fig 5c).
+  nsp_at(wash, 36) > 95
+)
+```
+
+# Assumptions and deviations
+
+* **PK unit interpretation (rat).** Table 2 reports CL in "L/h" but Vss in
+  "L/kg". For the rat compounds the two are read consistently per kg
+  (CL in L/h/kg), giving an elimination rate `kel = CL/Vss` of 0.071 1/h (AZ1)
+  and 0.053 1/h (AZ2). This is the reading that reproduces the sustained
+  exposure in Figures 3b/4a and the NSP time courses; an absolute CL of 0.4 L/h
+  for a 250 g rat would be an implausible 1.6 L/h/kg and would let the overnight
+  trough collapse. The human CL (3.4 L/h) is read as absolute (70 kg reference,
+  `kel` 0.037 1/h, half-life ~18.5 h), which reproduces the Figure 5 profiles.
+* **Absorption rate constant.** `ka` is not reported. For AZ1 it is set to
+  reproduce the single-dose profile in Figure 3a (Tmax ~3 h); for AZ2 (rat and
+  human) no single-dose profile is shown, so `ka` is set to a comparably fast
+  value. The slow (days-to-weeks) neutrophil-turnover PD is essentially
+  insensitive to `ka`.
+* **Molecular weights.** The compounds are given only as IUPAC names; the
+  molecular weights used to convert mg/kg doses to umol are computed from the
+  molecular formulae (AZ1 C22H22N4O, 358.45 g/mol; AZ2 C22H22N4O2, 374.44 g/mol).
+* **Absolute concentration magnitude.** The simulated AZ1/AZ2 plasma
+  concentrations run modestly above the published figures (single-dose Cmax
+  ~1.7x the noisy observed points; multiple-dose peaks correspondingly higher),
+  a consequence of the Table 2 CL/Vss values under a one-compartment model. The
+  DPP1 inhibition is therefore slightly over-saturated relative to Figure 3b,
+  but the NSP response -- the paper's deliverable, driven by near-saturating
+  inhibition and the turnover rate -- is reproduced across the onset, recovery
+  and human simulations.
+* **No IIV / residual error.** The indirect-response model was fit to the median
+  NSP time course with `kout` the only estimated parameter; no between-subject
+  variability or residual-error model is reported, so the packaged models are
+  deterministic (like `igg_kim_2006`).
+* **Human dose.** The paper does not print the human dose in mg; it is defined as
+  the dose giving a steady-state average concentration of 3 x IC50, which is
+  computed here (~11.2 umol/day, ~4.2 mg/day) from the predicted human CL and F.
+* **Observed NSP points** overlaid on Figures 3c and 4b are digitised by the
+  maintainers from the published figures and carry reading error.

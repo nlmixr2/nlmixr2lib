@@ -1,0 +1,21 @@
+names:
+- ketoconazole
+role: Ketoconazole (strong CYP3A4 inhibitor) perpetrator drug suffix, used when a
+  model carries ketoconazole's own PK as coupled ODE states so that its unbound concentration
+  can drive a competitive CYP3A4 inhibition term on a co-modelled victim drug or endogenous
+  biomarker. Listed here with the transporter perpetrators because the coupling pattern
+  is the same; spelled out per the new-canonical policy.
+source_aliases:
+- alias: KET1
+  note: '`KET1` / `KET2` / `KET3` -- NONMEM `$MODEL` compartment names (absorption
+    / central / peripheral) in Leil 2014 Supplementary Data.'
+  from: bullet
+- alias: Keto
+  note: '`Keto` -- Leil 2014 Figure 1 and `$DES` comments.'
+  from: bullet
+example_models: Leil_2014_4betaHydroxycholesterol.R
+notes: Use the suffix only when the ketoconazole PK is carried as ODE states inside
+  the model file; a paper that supplies ketoconazole exposure as data, or only its
+  co-administration, uses a covariate column instead. Ketoconazole MW = 531.4 g/mol.
+gloss: canonical ketoconazole perpetrator drug suffix
+section: Transporter-DDI perpetrator drug suffixes

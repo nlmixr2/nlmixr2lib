@@ -1,0 +1,374 @@
+---
+title: "VOCs from feminine hygiene products (Lin 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{VOCs from feminine hygiene products (Lin 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Lin et al. (2025) built a single whole-body physiologically based toxicokinetic
+(PBTK) model and applied it to eight volatile organic compounds (VOCs) measured
+in feminine hygiene products (FHPs), to estimate internal exposure from dermal
+absorption during a 28-day menstrual cycle. Each VOC is a self-contained
+parameterisation of the same five-tissue flow-limited structure, so the paper
+contributes eight model files that share one validation vignette:
+
+```{r models}
+voc_models <- c(
+  "methylene chloride" = "Lin_2025_methylenechloride_pbtk",
+  "methyl ethyl ketone" = "Lin_2025_methylethylketone_pbtk",
+  "benzene" = "Lin_2025_benzene_pbtk",
+  "toluene" = "Lin_2025_toluene_pbtk",
+  "styrene" = "Lin_2025_styrene_pbtk",
+  "p-cymene" = "Lin_2025_pcymene_pbtk",
+  "hexane" = "Lin_2025_hexane_pbtk",
+  "n-nonane" = "Lin_2025_nonane_pbtk"
+)
+```
+
+* Citation: `r readModelDb("Lin_2025_pcymene_pbtk")()$reference`
+* Article: <https://doi.org/10.1289/EHP15418>
+* Model code: Supplemental Material, "Model code in R software" (the authors'
+  `deSolve` implementation, which this packaging follows for structure).
+
+The structure (Figure 2, Equations 5-11, confirmed against the authors' R code)
+is a single well-mixed blood pool exchanging with four flow-limited tissues --
+adipose, liver (saturable Michaelis-Menten metabolism), kidney (perfusion plus a
+renal-excretion term) and a lumped rest-of-body. The lung is handled as an
+algebraic blood:air exchange, so inhalation enters as an air concentration
+rather than as a dose record. Five first-order product-reservoir depots release
+chemical across the skin at a rate `Kp/l` (`Kp` the permeability coefficient,
+`l` = 0.2 cm skin thickness); the tampon (vaginal-mucosal) depot drains ten-fold
+faster. Cumulative metabolised, exhaled, excreted, inhaled and dermally absorbed
+amounts are carried as integrator states so the mass balance can be audited.
+
+The published equations are written on tissue *concentrations*; this packaging
+multiplies each through by its tissue volume so every state is a tissue
+*amount* on the canonical `a_<tissue>` namespace (`a_blood`, `a_fat`,
+`a_remainder`, `a_liver`, `a_kidney`). The transformation is exact: `a_fat =
+C_adipose * V_adipose`, and so on.
+
+# Population
+
+The model is a deterministic forward simulation for a reference US female (mean
+body weight 74.9 kg for ages 20-29 y; Fryar et al. 2021), parameterised entirely
+from literature physicochemical and physiological constants (ICRP 2002; Brown et
+al. 1997; Meulenberg & Vijverberg 2000; Jongeneelen & Ten Berge 2011; Table 1,
+Table S2). It carries no between-subject variability; population spread is
+explored with an external probability-bounds (two-extreme-scenario) analysis
+that re-scales body weight to the 95th (118.4 kg) and 5th (48.5 kg) percentiles
+and the product dose to 1/4x and 2x (Table S5). The model was validated against
+99 first-morning-void urine samples from 25 nonsmoking US females (22-25 y IQR;
+11 White, 6 Black, 8 Asian) collected at four time points across a cycle.
+
+```{r population}
+readModelDb("Lin_2025_pcymene_pbtk")()$population[c("species", "weight_range", "disease_state")]
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry in the eight `inst/modeldb/specificDrugs/Lin_2025_<voc>_pbtk.R` files. The
+physiological block is shared; the chemical-specific block is Table 1.
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| Blood ODE `d/dt(a_blood)` | Equation 5 + R code `dC_blood` |
+| Adipose / rest-of-body / liver / kidney ODEs | Equations 6-9 + R code |
+| Exhalation `Mexhalation = QP*CB/Pblood:air` | Equation 10 |
+| Urine `Curine = QK*CB*Krenal/Vurine` | Equation 11 |
+| Dermal release `Kp/l * Mproduct` (10x for tampon) | Equations 1-2 + R code `PBTK_model` |
+| Cardiac output `16.4 L/h/kg^0.75 * BW^0.75` | Methods; Table S2 (QC) |
+| Tissue volume / blood-flow fractions | Methods (ICRP 2002); Table S2 |
+| `Kp`, tissue:blood and blood:air partition coefficients | Table 1 |
+| `vmax`, `Km`, `Krenal` | Table 1 |
+| Per-use product amounts (`M_product,t=0`) | Table S3 |
+| Cumulative dermal absorption targets | Table S6 |
+
+# Exposure scenario
+
+The best-guess 28-day menstrual cycle (the paper's conservative worst case) uses
+four vulvar products -- pad, wash, wipe, moisturizer; tampons are modelled only
+in a single-product scenario because pads and tampons serve the same purpose.
+Each product use is a *replacement* dose (`evid = 5`): a fresh product resets its
+depot to the full per-use amount, discarding any residue, exactly as the authors'
+R loop re-initialises `M_product` at each interval. Pads and wipes are replaced
+every 4 h (six times a day); the wash is washed off after 6 min (0.1 h); the
+moisturizer stays on for the rest of the day. Pads are used only on the seven
+menstrual days.
+
+```{r scenario-data}
+# Per-use product amounts (ng), Table S3: pad, tampon, wash, wipe, moisturizer.
+m0 <- tibble::tribble(
+  ~voc,                  ~pad,   ~tampon, ~wash,     ~wipe,  ~moist,
+  "methylene chloride",  15.17,  1.40,    0.00,      0.00,   0.00,
+  "methyl ethyl ketone", 18.88,  11.65,   3129.58,   470.86, 55.15,
+  "benzene",             12.01,  1.55,    141.82,    0.10,   39.83,
+  "toluene",             115.49, 17.51,   636.43,    1.08,   85.04,
+  "styrene",             15.82,  4.42,    3773.48,   0.16,   20.51,
+  "p-cymene",            114.18, 33.35,   48852.50,  14.05,  29.06,
+  "hexane",              242.52, 5.54,    1593.70,   0.36,   96.43,
+  "n-nonane",            4.75,   3.70,    549.07,    1.81,   73.15
+)
+
+# Published cumulative dermal absorption over the 28-day cycle (ng), Table S6.
+s6 <- tibble::tribble(
+  ~voc,                  ~pad,     ~wash,      ~wipe,    ~moist,   ~total,
+  "methylene chloride",  54.17,    0.00,       0.00,     0.00,     54.17,
+  "methyl ethyl ketone", 17.36,    48.70,      1732.38,  192.10,   1990.54,
+  "benzene",             170.32,   40.87,      5.81,     1021.18,  1238.19,
+  "toluene",             2883.38,  399.22,     108.12,   2370.43,  5761.15,
+  "styrene",             441.58,   2858.33,    18.18,    573.58,   3891.67,
+  "p-cymene",            4751.41,  152033.46,  2338.96,  813.75,   159937.58,
+  "hexane",              10172.45, 6856.69,    61.17,    2699.92,  19790.23,
+  "n-nonane",            199.52,   12315.43,   303.45,   2048.11,  14866.51
+)
+
+# Build the 28-day best-guess event table (replacement doses, time in hours).
+# Each product application resets its depot to the per-use amount.
+build_events <- function(amt_pad, amt_wash, amt_wipe, amt_moist,
+                         n_days = 28L, menstrual_days = 7L,
+                         dose_scale = 1) {
+  rep_dose <- function(time, cmt, amt) {
+    data.frame(time = time, amt = amt * dose_scale, evid = 5L, cmt = cmt)
+  }
+  rows <- list()
+  add <- function(x) rows[[length(rows) + 1L]] <<- x
+  four_h <- c(0.1, 4, 8, 12, 16, 20) # six 4-h product windows per day (first starts after the wash)
+  for (d in seq_len(n_days) - 1L) {
+    d0 <- d * 24
+    add(rep_dose(d0, "depot_td_wash", amt_wash)) # wash at day start
+    add(rep_dose(d0 + 0.1, "depot_td_wash", 0)) # washed off after 6 min
+    add(rep_dose(d0 + 0.1, "depot_td_moisturizer", amt_moist)) # moisturizer stays on
+    for (w in four_h) add(rep_dose(d0 + w, "depot_td_wipe", amt_wipe))
+    if (d < menstrual_days) {
+      for (w in four_h) add(rep_dose(d0 + w, "depot_td_pad", amt_pad))
+    }
+  }
+  # Pads are discarded when the menstrual period ends: the authors' R loop
+  # re-initialises the pad depot to 0 at the start of the post-menstrual phase,
+  # so any residue from the final menstrual-day pad does not keep absorbing.
+  # This only matters for the slow-permeability VOCs (methylene chloride).
+  add(rep_dose(menstrual_days * 24, "depot_td_pad", 0))
+  ev <- do.call(rbind, rows)
+  ev$id <- 1L
+  ev
+}
+
+obs_grid <- data.frame(
+  id = 1L, time = seq(0, 28 * 24, by = 0.25), amt = 0, evid = 0L, cmt = "a_fat"
+)
+```
+
+# Known-answer check: cumulative dermal absorption (Table S6)
+
+The dermal-absorption sub-model is independent of the systemic distribution:
+each product use delivers `M0 * (1 - exp(-ka * T))` across its contact window
+`T`, summed over all uses. This closed form (pad 42 uses x 4 h; wash 28 x 0.1 h;
+wipe 168 x 4 h; moisturizer 28 x 23.9 h) reproduces Table S6 for every VOC and
+product, confirming each `Kp` and per-use amount.
+
+```{r known-answer}
+kp <- c("methylene chloride" = 0.0045, "methyl ethyl ketone" = 0.0011,
+        "benzene" = 0.0207, "toluene" = 0.0453, "styrene" = 0.0548,
+        "p-cymene" = 0.2356, "hexane" = 0.3336, "n-nonane" = 3.2295)
+n_use <- c(pad = 42, wash = 28, wipe = 168, moist = 28)
+t_contact <- c(pad = 4, wash = 0.1, wipe = 4, moist = 23.9)
+
+closed_form <- m0 |>
+  rowwise() |>
+  mutate(
+    ka = kp[[voc]] / 0.2,
+    pad_cf = n_use[["pad"]] * pad * (1 - exp(-ka * t_contact[["pad"]])),
+    wash_cf = n_use[["wash"]] * wash * (1 - exp(-ka * t_contact[["wash"]])),
+    wipe_cf = n_use[["wipe"]] * wipe * (1 - exp(-ka * t_contact[["wipe"]])),
+    moist_cf = n_use[["moist"]] * moist * (1 - exp(-ka * t_contact[["moist"]])),
+    total_cf = pad_cf + wash_cf + wipe_cf + moist_cf
+  ) |>
+  ungroup()
+
+compare_total <- closed_form |>
+  transmute(
+    voc,
+    predicted_ng = round(total_cf, 1),
+    published_ng = s6$total,
+    pct_diff = round(100 * (total_cf - s6$total) / s6$total, 2)
+  )
+
+compare_total |>
+  dplyr::rename(
+    "VOC" = voc, "Predicted total (ng)" = predicted_ng,
+    "Published total Table S6 (ng)" = published_ng, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(
+    caption = "Cumulative 28-day dermal absorption: closed form vs Table S6.",
+    align = c("l", "r", "r", "r")
+  )
+
+# The small residuals (< ~1.3%) come from the first-day wash occupying the
+# first 6 min, so the first pad window is 234 min rather than 240, and from the
+# 2-decimal rounding of Tables S3 / S6. Gate on the whole-cycle total.
+stopifnot(all(abs(compare_total$pct_diff) < 3))
+```
+
+# Full packaged-model check: total absorption and mass balance
+
+Each of the eight packaged models is solved over the full best-guess 28-day
+cycle. Two checks per VOC: (1) the model's cumulative dermal uptake
+(`a_dermal_absorbed`) reproduces the Table S6 total, exercising the depot ODEs
+and the replacement-dose wiring end to end; (2) the mass balance closes --
+dermally absorbed amount equals the sum of the five tissue amounts plus the
+cumulative metabolised, exhaled and urinary-excreted amounts.
+
+```{r full-model}
+rxode2::setRxThreads(2L)
+
+run_voc <- function(voc) {
+  mod <- readModelDb(voc_models[[voc]])
+  row <- m0[m0$voc == voc, ]
+  ev <- build_events(row$pad, row$wash, row$wipe, row$moist)
+  dat <- rbind(ev, obs_grid)
+  dat <- dat[order(dat$time, -dat$evid), ]
+  s <- rxode2::rxSolve(mod, events = dat, params = c(WT = 74.9),
+                       atol = 1e-8, rtol = 1e-8, maxsteps = 5e5,
+                       returnType = "data.frame")
+  last <- tail(s, 1)
+  stored <- last$a_blood + last$a_fat + last$a_remainder + last$a_liver +
+    last$a_kidney + last$a_urine + last$a_exhaled + last$a_metabolized
+  tibble(
+    voc = voc,
+    model_dermal = last$a_dermal_absorbed,
+    adipose_peak = max(s$Cadipose, na.rm = TRUE),
+    massbal_rel = abs(stored - last$a_dermal_absorbed) /
+      last$a_dermal_absorbed
+  )
+}
+
+full <- dplyr::bind_rows(lapply(names(voc_models), run_voc))
+
+full_tab <- full |>
+  dplyr::left_join(dplyr::select(compare_total, voc, published_ng), by = "voc") |>
+  transmute(
+    voc,
+    model_total_ng = round(model_dermal, 1),
+    published_ng,
+    pct_diff = round(100 * (model_dermal - published_ng) / published_ng, 2),
+    mass_balance_rel_err = signif(massbal_rel, 3)
+  )
+
+full_tab |>
+  dplyr::rename(
+    "VOC" = voc, "Model total (ng)" = model_total_ng,
+    "Published total (ng)" = published_ng, "Difference (%)" = pct_diff,
+    "Mass-balance rel. error" = mass_balance_rel_err
+  ) |>
+  knitr::kable(
+    caption = "Packaged-model 28-day dermal absorption vs Table S6, and mass-balance closure.",
+    align = c("l", "r", "r", "r", "r")
+  )
+
+# Every packaged model reproduces the published total and closes mass balance.
+stopifnot(
+  all(abs(full_tab$pct_diff) < 3),
+  all(full_tab$mass_balance_rel_err < 1e-6)
+)
+```
+
+# Tissue distribution dynamics (Figure 5)
+
+For the lipophilic VOCs (log Kow > 3.5) the model predicts accumulation in
+adipose tissue 1-4 orders of magnitude above the other tissues. p-cymene is the
+headline case: the paper reports a peak adipose concentration of ~2.23 ng/mL
+reached shortly after the end of the menstrual period, before a slow decline.
+
+```{r figure5, fig.cap = "Replicates Figure 5 of Lin 2025: p-cymene tissue concentrations over a 28-day cycle (best-guess dermal exposure)."}
+mod_pc <- readModelDb("Lin_2025_pcymene_pbtk")
+row_pc <- m0[m0$voc == "p-cymene", ]
+ev_pc <- build_events(row_pc$pad, row_pc$wash, row_pc$wipe, row_pc$moist)
+dat_pc <- rbind(ev_pc, obs_grid)
+dat_pc <- dat_pc[order(dat_pc$time, -dat_pc$evid), ]
+sim_pc <- rxode2::rxSolve(mod_pc, events = dat_pc, params = c(WT = 74.9),
+                          atol = 1e-8, rtol = 1e-8, maxsteps = 5e5,
+                          returnType = "data.frame")
+
+sim_pc |>
+  as.data.frame() |>
+  dplyr::transmute(
+    day = time / 24, Adipose = Cadipose, Blood = Cc,
+    Liver = Cliver, Kidney = Ckidney
+  ) |>
+  tidyr::pivot_longer(-day, names_to = "tissue", values_to = "conc") |>
+  dplyr::filter(conc > 0) |>
+  ggplot(aes(day, conc, colour = tissue)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)", y = "Concentration (ng/mL)", colour = "Tissue",
+    title = "p-cymene tissue dynamics, 28-day menstrual cycle",
+    caption = "Replicates Figure 5 of Lin 2025 (dermal exposure, best-guess scenario)."
+  )
+
+adipose_peak_pc <- max(sim_pc$Cadipose, na.rm = TRUE)
+cat(sprintf("Predicted p-cymene adipose peak: %.2f ng/mL (paper: ~2.23 ng/mL)\n",
+            adipose_peak_pc))
+
+# Adipose accumulates far above the other tissues (structural signature of a
+# lipophilic VOC) and the peak is within ~15% of the digitised 2.23 ng/mL.
+stopifnot(
+  adipose_peak_pc > max(sim_pc$Cc, na.rm = TRUE), # adipose exceeds blood
+  adipose_peak_pc > 1.0, adipose_peak_pc < 3.0
+)
+```
+
+# Assumptions and deviations
+
+- **Concentration-to-amount recasting.** The authors' equations are written on
+  tissue concentrations; the packaged models carry tissue *amounts* on the
+  canonical `a_<tissue>` namespace (each concentration equation multiplied
+  through by its tissue volume). This is algebraically identical and keeps the
+  states on the same namespace as the other PBPK models in the library. Tissue
+  concentrations are returned as outputs (`Cc`, `Cadipose`, `Cliver`,
+  `Ckidney`, `Cremainder`, `Curine`).
+- **Replacement dosing.** The authors' R loop re-initialises each
+  `M_product` state to the full per-use amount at every application interval,
+  discarding residue. This vignette reproduces that with `evid = 5` replacement
+  doses. For the high-permeability VOCs the depot is nearly empty before the
+  next application, so replacement and addition nearly coincide; for the
+  low-permeability VOCs (methylene chloride, methyl ethyl ketone) the
+  replacement semantics matter and are used.
+- **Time unit.** The model runs in hours. The authors' published code labels its
+  per-use solve windows in "minutes" while the rate constants (`Kp/l`, cardiac
+  output, ventilation) are per hour; the published Table S6 totals are
+  self-consistent only with hour-based contact windows (4 h pad, 0.1 h wash,
+  23.9 h moisturizer), which this packaging uses and which reproduce Table S6 to
+  within ~1.3%.
+- **Adipose peak.** The predicted p-cymene adipose peak (~1.9 ng/mL) is within
+  ~15% of the paper's digitised ~2.23 ng/mL. The exact value depends on the
+  sub-daily product timing (which minute each product is applied), which the
+  paper specifies only schematically (Figure S1); the whole-cycle cumulative
+  absorption and the mass balance, which do not depend on that timing, match
+  exactly. The validation therefore gates on those and treats the adipose peak
+  as an order-of-magnitude / structural check.
+- **Inhalation.** The model includes an inhalation route (`c_air`, the indoor-air
+  concentration), used by the authors only when validating urinary
+  concentrations. The dermal-distribution checks above set `c_air = 0`; the air
+  concentrations per VOC are Table S3's air column divided by the alveolar
+  ventilation.
+- **No between-subject variability or residual error.** The model is a
+  deterministic literature-parameterised PBTK model; population uncertainty is
+  handled outside the model with a probability-bounds analysis (Table S5),
+  reproduced here by re-scaling body weight and the product dose.
+- **Correction notices.** No erratum or correction notice for this article was
+  found as of 2026-12-24.

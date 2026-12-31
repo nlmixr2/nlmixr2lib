@@ -39,6 +39,8 @@ Fan_2025_ibalizumab_mouse <- function() {
   units <- list(time = "h", dosing = "ug", concentration = "ug/mL")
   dosing <- c("depot_ip", "depot_sc")
 
+  paper_specific_parameters <- c("lkpv")
+
   compartmentData <- list(
     depot_ip = list(analyte = "ibalizumab", units = "ug", specimen = "administration site", verified = TRUE),
     depot_sc = list(analyte = "ibalizumab", units = "ug", specimen = "administration site", verified = TRUE),

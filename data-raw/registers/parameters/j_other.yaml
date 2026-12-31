@@ -1,0 +1,15 @@
+names:
+- j_other
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  j_other: vascular-to-extravascular cell transmigration rate constant into other
+    tissues.
+example_models:
+- Hadjigeorgiou_2026_abscopal_mouse_qsp.R
+- Khot_2019_tcell_mouse.R
+- Singh_2020_idecabtageneVicleucel_mouse_pbpk.R
+- Tsai_2022_cart_liver_tumor_mouse.R
+gloss: canonical vascular-to-extravascular cell transmigration rate constant into
+  other tissues, Hadjigeorgiou 2026, Khot 2019, Singh 2020, Tsai 2022 models
+section: Parameters shared within one model lineage

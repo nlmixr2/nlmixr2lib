@@ -1,0 +1,318 @@
+---
+title: "Vonoprazan in horses (Morales 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Vonoprazan in horses (Morales 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Morales_2026_vonoprazan_horse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Morales_2026_vonoprazan_horse"))$description`
+* Article: <https://doi.org/10.1111/evj.70128>
+* Open-access full text: <https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13447891/>
+
+Morales 2026 is the first report of the potassium-competitive acid blocker
+vonoprazan in horses. After a pilot study (four horses, 1 mg/kg fed versus
+fasted, non-compartmental analysis only), six healthy fed Thoroughbreds each
+received single oral doses of 0.5 and 1 mg/kg in a four-way crossover with
+omeprazole and a water placebo. The plasma concentrations from both vonoprazan
+doses were fitted simultaneously in Phoenix NLME 8.3; the final model is a
+two-compartment model with first-order absorption, parameterized in apparent
+clearances and volumes, with a multiplicative residual error (Table 3).
+
+Every structural volume and clearance in Table 3 is reported per kilogram of
+body weight (L/kg, mL/min/kg). The packaged model multiplies each by `WT` with
+an exponent of 1 and takes doses in mg; because the doses are themselves
+prescribed in mg/kg, body weight cancels out of the predicted concentration.
+
+The paper's pharmacodynamic endpoint, the percentage of time intragastric pH
+stayed above 4 (Table 4, Figure 3), was compared between treatments by mixed
+effects analysis of variance. No exposure-response model was fitted, so there
+is no pharmacodynamic layer to package.
+
+```{r model}
+mod <- readModelDb("Morales_2026_vonoprazan_horse")
+ui <- rxode2::rxode(mod)
+```
+
+# Population
+
+The population model was fitted to the principal study: six university-owned
+Thoroughbred horses (2 mares, 4 geldings), healthy on complete blood count,
+biochemistry and physical examination, fed grass and alfalfa hay. Each horse
+received a single oral dose of 0.5 mg/kg and of 1 mg/kg vonoprazan (powder
+suspended in water, given into the mouth by dosing syringe), separated by at
+least 2 weeks. The ten horses of the pilot and principal studies together were
+7-10 years old and weighed 449-660 kg; the paper does not report these ranges
+for the principal-study horses alone. Plasma was sampled from 5 min to 72 h
+after each dose and assayed by LC-MS/MS (limit of quantitation 0.1 ng/mL).
+
+The same information is available programmatically via
+`readModelDb("Morales_2026_vonoprazan_horse")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | log(0.335) 1/h | Table 3, tvKa |
+| `lcl` | log(111.3 mL/min/kg x 0.06) = log(6.678 L/h/kg) | Table 3, tvCl/F |
+| `lvc` | log(1.59 L/kg) | Table 3, tvV/F |
+| `lq` | log(27.8 mL/min/kg x 0.06) = log(1.668 L/h/kg) | Table 3, tvCl2/F |
+| `lvp` | log(17.0 L/kg) | Table 3, tvV2/F |
+| `etalka` | 0.019 | Table 3, between-subject variability, Ka |
+| `etalvc` | 1.11 | Table 3, between-subject variability, V |
+| `etalvp` | 0.014 | Table 3, between-subject variability, V2 |
+| `etalcl` | 0.063 | Table 3, between-subject variability, Cl |
+| `etalq` | 0.00006 | Table 3, between-subject variability, Cl2 |
+| `propSd` | 0.453 | Table 3, stdev0; Results, "A multiplicative error model was used" |
+| Two-compartment structure, first-order absorption | n/a | Results, "The final pharmacokinetic model was a 2-compartment model (population), parameterised with respect to clearance" |
+| Per-kilogram scaling by `WT` | n/a | Table 3 units (L/kg, mL/min/kg) |
+| Exponential BSV | n/a | Table 3 BSV 'Estimate' and '%CV' columns satisfy CV = sqrt(exp(omega^2) - 1) |
+
+# Typical-value check against the derived half-lives
+
+Table 3 also reports three derived half-lives. Recomputing them from the
+packaged typical values checks the transcription and the mL/min to L/h
+conversion of the clearances. Both sides use the same parameter values, so the
+check is exact up to the rounding of the printed estimates.
+
+```{r derived}
+p <- ui$theta
+cl <- exp(p[["lcl"]]); vc <- exp(p[["lvc"]])
+q <- exp(p[["lq"]]); vp <- exp(p[["lvp"]])
+k10 <- cl / vc; k12 <- q / vc; k21 <- q / vp
+s <- k10 + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+derived <- tibble::tibble(
+  Parameter = c("K10 HL (h)", "Alpha HL (h)", "Beta HL (h)"),
+  Model = log(2) / c(k10, alpha, beta),
+  `Table 3` = c(0.165, 0.132, 8.84)
+) |>
+  mutate(`Difference (%)` = 100 * (Model - `Table 3`) / `Table 3`)
+knitr::kable(derived, digits = 3, caption = "Derived half-lives: packaged model vs. Morales 2026 Table 3.")
+stopifnot(all(abs(derived$`Difference (%)`) < 1))
+```
+
+# Virtual cohort
+
+Two dose groups of 200 virtual horses each, body weight drawn uniformly over
+the 449-660 kg range of the study horses. The observation grid contains the
+paper's sampling times plus a dense early grid for the absorption peak.
+
+```{r cohort}
+set.seed(2026)
+rxode2::rxSetSeed(2026)
+n_per_arm <- 200L
+obs_times <- sort(unique(c(
+  c(5, 10, 15, 30, 45) / 60, 1, 2, 3, 4, 5, 6, 8, 12, 18, 24, 30, 36, 48, 72,
+  seq(0, 3, by = 0.05)
+)))
+
+make_cohort <- function(n, dose_mgkg, id_offset = 0L) {
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    WT = runif(n, 449, 660),
+    treatment = paste(dose_mgkg, "mg/kg")
+  )
+  dose <- subj |>
+    mutate(time = 0, evid = 1L, amt = dose_mgkg * WT, cmt = "depot")
+  obs <- subj |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central")
+  bind_rows(dose, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events <- bind_rows(
+  make_cohort(n_per_arm, 0.5, id_offset = 0L),
+  make_cohort(n_per_arm, 1, id_offset = n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(mod, events = events, keep = c("treatment", "WT")) |>
+  as.data.frame()
+
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events |> filter(id %in% c(1L, n_per_arm + 1L)),
+  keep = c("treatment")
+) |>
+  as.data.frame()
+```
+
+# Replicate published figures
+
+Figure 2 of Morales 2026 shows the observed mean (+/- SD) concentration-time
+profiles of the six horses after each dose. The figure below shows the
+simulated median and 5th-95th percentile band (individual predictions, no
+residual error), with the typical-value profile dashed. Concentrations below
+the 0.1 ng/mL limit of quantitation are drawn but were not observable in the
+study.
+
+```{r figure-2, fig.height = 6}
+sim |>
+  filter(time > 0) |>
+  group_by(treatment, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_line(
+    data = sim_typ |> filter(time > 0),
+    aes(time, Cc), linetype = "dashed", colour = "grey30"
+  ) +
+  geom_hline(yintercept = 0.1, linetype = "dotted") +
+  facet_wrap(~treatment, ncol = 1) +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 48), ylim = c(0.01, 200)) +
+  labs(
+    x = "Time (h)", y = "Vonoprazan (ng/mL)",
+    title = "Simulated plasma vonoprazan after a single oral dose",
+    caption = "Replicates Figure 2 of Morales 2026 (dotted line: LLOQ 0.1 ng/mL)."
+  )
+```
+
+Read against Figure 2, the simulated profiles match the observed means from
+about 4 h onward (for 1 mg/kg the observed mean is roughly 7-8 ng/mL at 6 h,
+2.5 ng/mL at 12 h and 0.4 ng/mL at 24 h; the typical-value prediction is 7.2,
+2.4 and 0.49 ng/mL). The early peak is under-predicted: the typical-value
+Cmax is about 33 ng/mL at 1 mg/kg against an observed geometric mean of
+55.8 ng/mL. This is a feature of the published fit, which absorbs the peak
+variability into a very large between-subject variance on V/F (142% CV), not a
+transcription issue: the derived half-lives above reproduce Table 3.
+
+# PKNCA validation
+
+Non-compartmental analysis of the simulated individual predictions. To mirror
+the assay, values below the 0.1 ng/mL limit of quantitation after the peak are
+dropped before the terminal slope is estimated.
+
+```{r pknca}
+lloq <- 0.1
+sim_nca <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment) |>
+  group_by(id) |>
+  filter(time <= time[which.max(Cc)] | Cc >= lloq) |>
+  ungroup()
+
+sim_nca <- bind_rows(
+  sim_nca,
+  sim_nca |> distinct(id, treatment) |> mutate(time = 0, Cc = 0)
+) |>
+  distinct(id, treatment, time, .keep_all = TRUE) |>
+  arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_df <- events |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published NCA
+
+Table 2 of Morales 2026 reports the geometric mean Cmax, AUC0-inf and
+terminal half-life and the median Tmax for each dose.
+`ncaComparisonTable()` summarises the simulation by its median.
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment, ~cmax, ~tmax, ~aucinf.obs, ~half.life,
+  "0.5 mg/kg", 23.7, 0.87, 80.0, 6.12,
+  "1 mg/kg", 55.8, 0.62, 153.7, 6.29
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(cmax = "ng/mL", tmax = "h", aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated (median) vs. published (Table 2) NCA. * differs from reference by >20%."
+)
+```
+
+```{r nca-assert}
+auc_sim <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  group_by(treatment) |>
+  summarise(auc = median(PPORRES), .groups = "drop") |>
+  left_join(published, by = "treatment")
+# AUC is set by CL/F alone (dose / CL); a mis-transcribed clearance or a wrong
+# mL/min -> L/h conversion moves it by far more than 15%.
+stopifnot(all(abs(auc_sim$auc / auc_sim$aucinf.obs - 1) < 0.15))
+```
+
+AUC0-inf, which depends only on CL/F, agrees with Table 2 at both doses. The
+simulated median Cmax is below the observed geometric mean at both doses, as
+discussed under Figure 2. Because the model is linear, its Tmax is the same
+at both doses (about 0.6 h); the observed medians (0.87 and 0.62 h) come from
+six horses each and do not differ significantly. The simulated terminal half-life follows the model's
+beta phase (8.84 h in Table 3) and is longer than the 6.1-6.3 h that the
+paper's non-compartmental analysis estimated from the observed data; the
+paper reports both values without reconciling them.
+
+# Assumptions and deviations
+
+- **Absorption rate constant.** Table 3 gives tvKa = 0.335 1/h; the
+  Discussion quotes "tvKa = 0.355 1/h". The Table 3 value is used. The two
+  differ by 6% and change the typical Cmax by about 5% (33.4 vs 35.2 ng/mL at
+  1 mg/kg); neither changes AUC.
+- **BSV of Cl2/F.** Table 3 prints the variance as 0.00006 with a CV of
+  2.36%, which do not agree (0.00006 corresponds to 0.8%; 2.36% to a variance
+  of 0.00056). The printed variance estimate is used; the variability is
+  negligible either way. The other four variances and CVs agree to within the
+  rounding of the printed values, confirming that the 'Estimate' column is the
+  exponential-model variance.
+- **Clearance units.** Table 3 reports clearances in mL/min/kg; the model
+  carries them in L/h/kg (x 0.06) so that all rates share ka's time unit.
+- **Per-kilogram scaling.** The paper fits parameters per kilogram. The
+  packaged model multiplies by body weight (exponent 1), so any WT gives the
+  paper's concentrations for a mg/kg dose. This is the paper's normalization,
+  not an estimated body-weight effect; no covariates were tested.
+- **Off-diagonal BSV.** Only variances are reported; correlations are taken
+  as zero.
+- **Figure 2 panel labels.** The caption assigns 0.5 mg/kg to panel A and
+  1 mg/kg to panel B, but panel A peaks near 45 ng/mL and panel B near
+  20 ng/mL, matching the 1 and 0.5 mg/kg Cmax values of Table 2 respectively.
+  The comparison above reads panel A as 1 mg/kg.
+- **Fed versus fasted.** The pilot study (Table 1, Figure 1) found comparable
+  exposure in fed and fasted horses by non-compartmental analysis only; it was
+  not part of the population model, and the packaged model describes the fed
+  state of the principal study.
+- **Virtual cohort.** Body weight is drawn uniformly over 449-660 kg (the
+  range for all ten horses). Because doses are in mg/kg, weight does not affect
+  the predicted concentrations.
+- No erratum or correction notice was found for this article (PubMed checked
+  2026-12-23).

@@ -1,0 +1,9 @@
+names:
+- crcl50_cl_renal
+type: paper-named-param
+role: Creatinine clearance giving half-maximal renal clearance.
+example_models:
+- Ganesan_2023_tebipenem.R
+- VanWart_2025_telavancin.R
+gloss: canonical creatinine clearance giving half-maximal renal clearance
+section: Paper-named mechanistic parameters

@@ -75,14 +75,14 @@ them.
 | `lcl` (plasma CL per 70 kg, fully mature) | log(9.29) L/h | Table 3, CL = 9.29 L/h/70 kg |
 | `lvc` (plasma V per 70 kg) | log(54.4) L | Table 3, V = 54.4 L/70 kg |
 | `lcl_csf` (CSF clearance) | log(0.002) L/h | Table 3, CLCSF = 0.002 L/h |
-| `lvcsf` (CSF volume) | log(0.109) L | Table 3, VCSF = 0.109 L |
+| `lv_csf` (CSF volume) | log(0.109) L | Table 3, VCSF = 0.109 L |
 | `e_wt_cl` | 0.632 (fixed) | Methods 'NLME modelling': weight standardised to 70 kg, allometric exponent 0.632 |
 | `e_wt_vc` | 1 (fixed) | Table 3 reports V per 70 kg (linear scaling) |
 | `tmat50` | 55.4 weeks (fixed) | Not printed; Germovsek 2017 Table 1 model 9b (the 0.632-exponent pairing), cited by the paper for its a priori size-and-age scaling |
 | `hill` | 3.33 (fixed) | As `tmat50` |
 | `etalcl` | 0.0676 | Table 3, IIV CL 26% CV; footnote CV = 100 x omega |
 | `etalcl_csf` | 0.0841 | Table 3, IIV CLCSF 29% CV |
-| `etalvcsf` | 0.36 | Table 3, IIV VCSF 60% CV |
+| `etalv_csf` | 0.36 | Table 3, IIV VCSF 60% CV |
 | IIV on V | none | Table 3, 0 FIX |
 | `propSd` | 0.3131 | Table 3, sigma prop plasma 31.31% CV |
 | `propSd_Ccsf` | 0.458 | Table 3, sigma prop CSF 45.8% CV |
@@ -173,8 +173,8 @@ sim <- sim |>
 ## Closed-form checks (typical values)
 
 With the random effects set to zero, the CSF compartment after an
-intraventricular bolus is a mono-exponential with `C0 = dose / vcsf` and
-`k = cl_csf / vcsf`, and the plasma profile after ten 1-hour infusions is the
+intraventricular bolus is a mono-exponential with `C0 = dose / v_csf` and
+`k = cl_csf / v_csf`, and the plasma profile after ten 1-hour infusions is the
 superposition of ten one-compartment infusion curves. Both are recomputed
 analytically from the `ini()` values and compared with the solver.
 
@@ -193,7 +193,7 @@ cl_typ <- exp(th[["lcl"]]) * (1.6 / 70)^th[["e_wt_cl"]] *
   34.4^th[["hill"]] / (th[["tmat50"]]^th[["hill"]] + 34.4^th[["hill"]])
 v_typ <- exp(th[["lvc"]]) * (1.6 / 70)^th[["e_wt_vc"]]
 k_typ <- cl_typ / v_typ
-vcsf_typ <- exp(th[["lvcsf"]])
+vcsf_typ <- exp(th[["lv_csf"]])
 kcsf_typ <- exp(th[["lcl_csf"]]) / vcsf_typ
 
 csf_analytic <- 10 / vcsf_typ * exp(-kcsf_typ * sim_typ$time)

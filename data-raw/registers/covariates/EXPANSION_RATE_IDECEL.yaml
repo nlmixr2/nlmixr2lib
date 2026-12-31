@@ -1,0 +1,23 @@
+names:
+- EXPANSION_RATE_IDECEL
+type: continuous
+scope: specific
+units: copies/ug/day
+description: 'Per-subject early expansion rate of the BCMA-directed CAR T-cell product
+  idecabtagene vicleucel (ide-cel): the peak peripheral-blood transgene level divided
+  by the time to that peak (Cmax/Tmax), from noncompartmental analysis of CAR transgene
+  copies per microgram of genomic DNA. Time-fixed per subject; supplied as data to
+  static exposure-safety models as an EARLY exposure measure (CRS starts within days
+  of infusion, before most of the AUC0-28 accrues).'
+example_models:
+- Wu_2025_idecabtageneVicleucel_crs_anti_il6.R
+- Wu_2025_idecabtageneVicleucel_crs_corticosteroid.R
+notes: 'Reference: the founding models take the natural log, uncentred, linearly on
+  the logit. KarMMa-3 quartiles (Wu 2025 Figures S8-S9): 0-0.4, 0.4-1.3, 1.4-3.2,
+  3.4-11.6 x 10^4 copies/ug/day. Sibling of `AUC_IDECEL` / `AUC_IDECEL_DDPCR` (same
+  product, same NCA, a different metric): per the `AUC_IDECEL` Notes another metric
+  takes its own canonical. Wu 2025 measured transgene levels by droplet digital PCR
+  in KarMMa-3 and states the values are not directly comparable with the KarMMa assay.
+  Another CAR-T product''s Cmax/Tmax takes a sibling `EXPANSION_RATE_<DRUG>`.'
+gloss: canonical for idecabtagene vicleucel early expansion rate Cmax/Tmax
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

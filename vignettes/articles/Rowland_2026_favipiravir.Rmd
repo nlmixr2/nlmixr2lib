@@ -1,0 +1,662 @@
+---
+title: "Favipiravir (Rowland 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Favipiravir (Rowland 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(tibble)
+library(knitr)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Rowland_2026_favipiravir"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Rowland_2026_favipiravir"))$description`
+* Article: [Clin Pharmacol Ther 2026; 119(6):1650-1661](https://doi.org/10.1002/cpt.70261)
+* Full text (PMC): [PMC13156351](https://pmc.ncbi.nlm.nih.gov/articles/PMC13156351/)
+
+# Population
+
+The population pharmacokinetic (popPK) model was developed from AGILE Candidate
+Specific Trial 6 (CST-6; NCT04746183; EudraCT 2020-001860-27), a single-center,
+open-label, randomized, controlled, Bayesian adaptive Phase Ib dose-escalation
+trial conducted at the NIHR Liverpool Clinical Research Facility (Liverpool
+University Hospitals Foundation Trust, UK). Twenty-four hospitalized adults
+with PCR-confirmed SARS-CoV-2 infection within 14 days of symptom onset were
+randomized 2:1 across four sequential cohorts of six participants to
+intravenous (IV) favipiravir (n = 4 per cohort; N = 16 total) or standard of
+care (n = 8).
+
+The 16 evaluable participants receiving IV favipiravir (Table 1 of Rowland et
+al. 2026) received 1-hour IV infusions of 600, 1200, 1800, or 2400 mg twice
+daily (b.i.d.) for 7 days (or until hospital discharge; 13 completed the full
+7-day course and 3 were discharged early). Their median age was 76.5 years
+(IQR 70.5-86.0, range 52.0-93.0), 7/16 (43.8%) were female, median body weight
+was 78.6 kg (IQR 60.5-93.9, range 52.1-125.0 kg; mean 79.8 kg per Data S3),
+median BMI was 27.8 kg/m^2 (IQR 24.5-30.2, range 19.1-43.4), 15/16 (93.8%) were
+White British/Irish and 1/16 (6.3%) White other. Participants were elderly and
+comorbid (median 11 listed comorbidities, range 5-19; baseline WHO Clinical
+Progression Scale median 5.0, range 4.0-5.0). Plasma samples were collected on
+days 1, 3, and 5 and quantified by LC-MS/MS (LLQ 1 ug/mL; post-dose BLQ samples
+imputed at 500 ng/mL, day 1 pre-dose at 0; one day 3 sample in the 600 mg
+cohort excluded for sampling error).
+
+The same metadata are accessible programmatically via
+`rxode2::rxode(readModelDb("Rowland_2026_favipiravir"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` entry in
+`inst/modeldb/specificDrugs/Rowland_2026_favipiravir.R`. The table below
+summarizes every parameter and structural equation against the published paper
+and Supporting Information Data S2.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL at 70 kg) | `log(3.21)` (3.21 L/h; 95% CI 2.08-4.95) | Data S2, row `Cl70kg (L/h)` |
+| `lvc` (Vc at 70 kg) | `log(29.3)` (29.3 L; 95% CI 25.3-33.9) | Data S2, row `Vd, 70kg (L)` |
+| `e_wt_cl` | `fixed(0.75)` | Methods (Pharmacokinetic modeling), eq. 1: `Cl = Cl70kg * (BW / 70)^0.75` |
+| `e_wt_vc` | `fixed(1)` | Methods (Pharmacokinetic modeling), eq. 2: `Vd = Vd70kg * (BW / 70)^1` |
+| `etalcl` (omega^2 on log CL) | `0.765` (shrinkage -1.1%) | Data S2, row `Cl70kg (L/h)`, column `Inter-individual variance (omega^2, log parameters)` |
+| `etalvc` (omega^2 on log Vc) | `0.036` (shrinkage 46.1%) | Data S2, row `Vd, 70kg (L)`, column `Inter-individual variance (omega^2, log parameters)` |
+| `propSd` | `sqrt(0.202)` (= 0.4494) | Data S2, row `Proportional error (sigma^2)` = 0.202; Methods (Pharmacokinetic modeling) |
+| `cl` | `exp(lcl + etalcl) * (WT / 70)^e_wt_cl` | Methods (Pharmacokinetic modeling), eq. 1; fitted in nlmixr2 v3.0.2 |
+| `vc` | `exp(lvc + etalvc) * (WT / 70)^e_wt_vc` | Methods (Pharmacokinetic modeling), eq. 2 |
+| `kel` | `cl / vc` | Methods (Pharmacokinetic modeling): 1-compartment IV infusion with first-order clearance |
+| `d/dt(central)` | `-kel * central` | Methods (Pharmacokinetic modeling) |
+| `Cc` | `central / vc` (mg/L = ug/mL) | Methods (Pharmacokinetic modeling); Data S3; Figure 4a |
+| `Cc ~ prop(propSd)` | Proportional residual error | Methods (Pharmacokinetic modeling); Data S2 |
+
+# Deterministic verification against Data S3
+
+Supporting Information Data S3 reports popPK model-predicted `Cmax`,
+`AUC0-last` (over the 12-hour dosing interval), and `AUC0-24` on days 1, 3, and
+5 across all four dosing tiers (600, 1200, 1800, and 2400 mg b.i.d. as 1-hour
+IV infusions). Although the Data S3 heading states "for a 79.8 kg bodyweight
+individual", every tabulated value reproduces the typical-value prediction
+evaluated at the 70 kg reference parameters (`CL = 3.21 L/h`, `Vc = 29.3 L`) to
+four decimal places (see *Assumptions and deviations*). Below we simulate the
+typical-value profile (`zeroRe()`) at `WT = 70 kg` and verify all 12 day-by-dose
+cells via PKNCA.
+
+```{r typical-s3}
+mod <- readModelDb("Rowland_2026_favipiravir")
+mod_typ <- mod |> rxode2::zeroRe()
+
+dose_levels <- c(600, 1200, 1800, 2400)
+dose_labels <- paste0(dose_levels, " mg b.i.d.")
+
+# Fine observation grid covering Days 1 (0-24 h), 3 (48-72 h), and 5 (96-120 h)
+# with exact dose start, end-of-infusion (t_dose + 1 h), and interval boundaries.
+obs_times_s3 <- sort(unique(c(
+  seq(0, 24, by = 0.25),
+  seq(48, 72, by = 0.25),
+  seq(96, 120, by = 0.25)
+)))
+
+make_typ_events <- function(dose_mg, label, id_val) {
+  doses <- tibble(
+    id        = id_val,
+    time      = seq(0, 156, by = 12),
+    amt       = dose_mg,
+    dur       = 1,
+    evid      = 1L,
+    cmt       = "central",
+    WT        = 70,
+    treatment = label
+  )
+  obs <- tibble(
+    id        = id_val,
+    time      = obs_times_s3,
+    amt       = NA_real_,
+    dur       = NA_real_,
+    evid      = 0L,
+    cmt       = "central",
+    WT        = 70,
+    treatment = label
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+ev_typ <- dplyr::bind_rows(
+  Map(make_typ_events, dose_levels, dose_labels, seq_along(dose_levels))
+)
+stopifnot(!anyDuplicated(unique(ev_typ[, c("id", "time", "evid")])))
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep   = c("treatment", "WT"),
+  rtol   = 1e-10,
+  atol   = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc, na.rm = TRUE), na.rm = TRUE))
+
+# PKNCA on typical-value profiles (12 h intervals for Cmax and AUC0-last, plus 24 h for AUC0-24)
+sim_typ_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Ensure a time = 0 row exists per (id, treatment)
+sim_typ_nca <- dplyr::bind_rows(
+  sim_typ_nca,
+  sim_typ_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_typ_df <- ev_typ |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_typ_obj <- PKNCA::PKNCAconc(
+  sim_typ_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_typ_obj <- PKNCA::PKNCAdose(
+  dose_typ_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# 12 h intervals for Day 1, Day 3, Day 5 (matching Data S3 Cmax and AUC0-last)
+iv_12h <- data.frame(
+  start   = c(0, 48, 96),
+  end     = c(12, 60, 108),
+  cmax    = TRUE,
+  auclast = TRUE
+)
+nca_typ_12h <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = iv_12h)
+)
+
+# 24 h intervals for Day 1, Day 3, Day 5 (matching Data S3 AUC0-24)
+iv_24h <- data.frame(
+  start   = c(0, 48, 96),
+  end     = c(24, 72, 120),
+  auclast = TRUE
+)
+nca_typ_24h <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_typ_obj, dose_typ_obj, intervals = iv_24h)
+)
+
+day_map <- c("0" = "Day 1", "48" = "Day 3", "96" = "Day 5")
+
+sim_s3_12h <- as.data.frame(nca_typ_12h$result) |>
+  dplyr::mutate(day = unname(day_map[as.character(start)]))
+
+# Published Data S3 reference values (Rowland 2026 Supporting Information S3)
+ref_s3_12h <- tibble::tribble(
+  ~day,    ~treatment,       ~cmax,    ~auclast,
+  "Day 1", "600 mg b.i.d.",  19.3959,  133.8645,
+  "Day 1", "1200 mg b.i.d.", 38.7919,  267.7290,
+  "Day 1", "1800 mg b.i.d.", 58.1878,  401.5935,
+  "Day 1", "2400 mg b.i.d.", 77.5838,  535.4579,
+  "Day 3", "600 mg b.i.d.",  26.4805,  186.6399,
+  "Day 3", "1200 mg b.i.d.", 52.9610,  373.2798,
+  "Day 3", "1800 mg b.i.d.", 79.4414,  559.9197,
+  "Day 3", "2400 mg b.i.d.", 105.9219, 746.5596,
+  "Day 5", "600 mg b.i.d.",  26.5173,  186.9145,
+  "Day 5", "1200 mg b.i.d.", 53.0347,  373.8289,
+  "Day 5", "1800 mg b.i.d.", 79.5520,  560.7434,
+  "Day 5", "2400 mg b.i.d.", 106.0693, 747.6578
+)
+
+cmp_s3_12h <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_s3_12h,
+  reference     = ref_s3_12h,
+  by            = c("day", "treatment"),
+  units         = c(cmax = "ug/mL", auclast = "h*ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_s3_12h,
+  caption = "Typical-value PKNCA (WT = 70 kg) vs. Data S3 model-predicted Cmax and 12-h AUC0-last.",
+  align   = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+```{r typical-s3-auc24}
+sim_s3_24h <- as.data.frame(nca_typ_24h$result) |>
+  dplyr::mutate(day = unname(day_map[as.character(start)]))
+
+ref_s3_24h <- tibble::tribble(
+  ~day,    ~treatment,       ~auclast,
+  "Day 1", "600 mg b.i.d.",  306.5328,
+  "Day 1", "1200 mg b.i.d.", 613.0656,
+  "Day 1", "1800 mg b.i.d.", 919.5985,
+  "Day 1", "2400 mg b.i.d.", 1226.1313,
+  "Day 3", "600 mg b.i.d.",  373.4817,
+  "Day 3", "1200 mg b.i.d.", 746.9634,
+  "Day 3", "1800 mg b.i.d.", 1120.4451,
+  "Day 3", "2400 mg b.i.d.", 1493.9267,
+  "Day 5", "600 mg b.i.d.",  373.8300,
+  "Day 5", "1200 mg b.i.d.", 747.6599,
+  "Day 5", "1800 mg b.i.d.", 1121.4899,
+  "Day 5", "2400 mg b.i.d.", 1495.3198
+)
+
+cmp_s3_24h <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_s3_24h,
+  reference     = ref_s3_24h,
+  by            = c("day", "treatment"),
+  units         = c(auclast = "h*ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_s3_24h,
+  caption = "Typical-value PKNCA (WT = 70 kg) vs. Data S3 model-predicted 24-h AUC0-24 (reported as AUClast over each 24-h window).",
+  align   = c("l", "l", "l", "r", "r", "r")
+)
+
+# Deterministic check: every typical-value PKNCA metric matches Data S3 within 0.5%
+# (small residual difference is linear-up/log-down trapezoidal discretization over 0.25 h grid).
+s3_12_num <- sim_s3_12h |>
+  dplyr::select(day, treatment, PPTESTCD, sim_val = PPORRES) |>
+  dplyr::inner_join(
+    tidyr::pivot_longer(ref_s3_12h, cols = c(cmax, auclast),
+                        names_to = "PPTESTCD", values_to = "ref_val"),
+    by = c("day", "treatment", "PPTESTCD")
+  ) |>
+  dplyr::mutate(rel_err = abs(sim_val - ref_val) / ref_val)
+
+s3_24_num <- sim_s3_24h |>
+  dplyr::select(day, treatment, sim_val = PPORRES) |>
+  dplyr::inner_join(
+    dplyr::rename(ref_s3_24h, ref_val = auclast),
+    by = c("day", "treatment")
+  ) |>
+  dplyr::mutate(rel_err = abs(sim_val - ref_val) / ref_val)
+
+stopifnot(nrow(s3_12_num) == 24L, max(s3_12_num$rel_err) < 0.005)
+stopifnot(nrow(s3_24_num) == 12L, max(s3_24_num$rel_err) < 0.005)
+```
+
+Every typical-value `Cmax`, 12-hour `AUC0-last`, and 24-hour `AUC0-24` matches
+Data S3 within 0.5% across all 12 day-by-dose combinations.
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Following the
+simulation procedure in Methods (*Pharmacokinetic modeling*), we generate 200
+virtual participants per dosing arm (800 total, with disjoint subject IDs) by
+sampling body weights from a truncated normal distribution matching the trial
+mean (`79.8 kg` per Data S3) and bounds (`52.1-125.0 kg`, Table 1), with SD
+approximated from the Table 1 interquartile range (`(93.9 - 60.5) / 1.349 =
+24.8 kg`). Each virtual participant receives 14 twice-daily 1-hour IV infusions
+(days 1 to 7; doses at 0, 12, ..., 156 h) followed by washout through day 8
+(192 h).
+
+```{r cohort}
+set.seed(20260318)
+
+rtruncnorm <- function(n, mean, sd, lower, upper) {
+  out <- numeric(n)
+  filled <- 0L
+  while (filled < n) {
+    cand <- stats::rnorm(n * 2L, mean = mean, sd = sd)
+    cand <- cand[cand >= lower & cand <= upper]
+    take <- min(length(cand), n - filled)
+    if (take > 0L) {
+      out[(filled + 1L):(filled + take)] <- cand[seq_len(take)]
+      filled <- filled + take
+    }
+  }
+  out
+}
+
+# Observation grid: dense around Day 1 (0-12 h) and Day 3 (48-60 h) for PKNCA
+# and every dose peak (t_dose + 1 h) and trough (t_dose) through Day 8 (192 h).
+dose_times <- seq(0, 156, by = 12)
+obs_times_vpc <- sort(unique(c(
+  dose_times,
+  dose_times + 1,
+  dose_times + 3,
+  dose_times + 6,
+  seq(0, 12, by = 0.5),
+  7.2,
+  seq(48, 60, by = 0.5),
+  55.2,
+  seq(96, 108, by = 1),
+  103.2,
+  seq(156, 192, by = 2)
+)))
+
+make_cohort <- function(n, dose_mg, label, id_offset = 0L) {
+  subj <- tibble(
+    id        = id_offset + seq_len(n),
+    WT        = rtruncnorm(n, mean = 79.8, sd = 24.8, lower = 52.1, upper = 125.0),
+    treatment = label
+  )
+  doses <- subj |>
+    tidyr::crossing(time = dose_times) |>
+    dplyr::mutate(
+      amt  = dose_mg,
+      dur  = 1,
+      evid = 1L,
+      cmt  = "central"
+    )
+  obs <- subj |>
+    tidyr::crossing(time = obs_times_vpc) |>
+    dplyr::mutate(
+      amt  = NA_real_,
+      dur  = NA_real_,
+      evid = 0L,
+      cmt  = "central"
+    )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+n_per_arm <- 200L
+events <- dplyr::bind_rows(
+  make_cohort(n_per_arm,  600, "600 mg b.i.d.",  id_offset = 0L),
+  make_cohort(n_per_arm, 1200, "1200 mg b.i.d.", id_offset = n_per_arm),
+  make_cohort(n_per_arm, 1800, "1800 mg b.i.d.", id_offset = 2L * n_per_arm),
+  make_cohort(n_per_arm, 2400, "2400 mg b.i.d.", id_offset = 3L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep   = c("treatment", "WT")
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    treatment = factor(treatment, levels = dose_labels)
+  )
+
+stopifnot(all(sim$Cc >= -1e-6 * max(sim$Cc, na.rm = TRUE), na.rm = TRUE))
+```
+
+# Replicate published figures
+
+Figure 4(b) of Rowland et al. (2026) presents simulated favipiravir plasma
+concentrations in micromolar units (molecular weight 157.104 g/mol, so
+`1 ug/mL = 6.365 uM`, matching the paper's target `24.9 ug/mL = 159 uM`) across
+the four twice-daily IV regimens over 8 days, together with the in vitro EC90
+target concentration of `159 uM` against SARS-CoV-2 in Vero-E6 cells.
+
+```{r figure-4b, fig.width = 7, fig.height = 5}
+# Replicates Figure 4(b) of Rowland et al. (2026): simulated favipiravir plasma
+# concentrations (uM) over 8 days for 600, 1200, 1800, and 2400 mg IV b.i.d.
+mw_favipiravir <- 157.104 # g/mol (C5H4FN3O2)
+ec90_uM <- 159            # in vitro EC90 in Vero-E6 cells (24.9 ug/mL)
+
+vpc_df <- sim |>
+  dplyr::filter(!is.na(Cc), time > 0) |>
+  dplyr::mutate(
+    time_day = time / 24,
+    conc_uM  = pmax(Cc, 0) * 1000 / mw_favipiravir
+  ) |>
+  dplyr::group_by(treatment, time_day) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(conc_uM, 0.05, na.rm = TRUE),
+    Q50 = stats::quantile(conc_uM, 0.50, na.rm = TRUE),
+    Q95 = stats::quantile(conc_uM, 0.95, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+ggplot(vpc_df, aes(x = time_day, y = Q50)) +
+  geom_ribbon(aes(ymin = pmax(Q05, 0.1), ymax = Q95), fill = "#4E9AD6", alpha = 0.30) +
+  geom_line(color = "#1F6EB5", linewidth = 0.6) +
+  geom_hline(yintercept = ec90_uM, color = "#D62728", linewidth = 0.6) +
+  facet_wrap(~treatment, ncol = 2) +
+  scale_y_log10(limits = c(0.1, 5000)) +
+  scale_x_continuous(breaks = 0:8) +
+  labs(
+    x       = "Time (days)",
+    y       = "Favipiravir plasma concentration (uM)",
+    title   = "Figure 4(b) -- Simulated IV favipiravir plasma profiles by dose tier",
+    caption = "Replicates Figure 4(b) of Rowland et al. (2026). Blue line: median; shaded band: 90% PI (n = 200/arm); red line: EC90 target (159 uM)."
+  ) +
+  theme_bw()
+```
+
+Consistent with Rowland et al. (2026), simulated steady-state trough
+concentrations (`t = 144 h`, Day 7 pre-dose) exceed the `159 uM` EC90 target at
+`2400 mg b.i.d.`, while lower regimens fall below target at trough:
+
+```{r trough-summary}
+trough_tbl <- sim |>
+  dplyr::filter(time == 144) |>
+  dplyr::mutate(conc_uM = pmax(Cc, 0) * 1000 / mw_favipiravir) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    median_uM  = stats::median(conc_uM, na.rm = TRUE),
+    mean_uM    = mean(conc_uM, na.rm = TRUE),
+    pct_above  = 100 * mean(conc_uM >= ec90_uM, na.rm = TRUE),
+    .groups    = "drop"
+  )
+
+# Structural sanity check across any thread count: at 2400 mg b.i.d. Day 7
+# trough mean/median sits well above 100 uM (typical ~180 uM median, ~310 uM mean).
+tr_2400 <- trough_tbl |> dplyr::filter(treatment == "2400 mg b.i.d.")
+stopifnot(nrow(tr_2400) == 1L, tr_2400$mean_uM > 159, tr_2400$median_uM > 100)
+
+trough_tbl |>
+  dplyr::mutate(
+    median_uM = round(median_uM, 1),
+    mean_uM   = round(mean_uM, 1),
+    pct_above = round(pct_above, 1)
+  ) |>
+  dplyr::rename(
+    "Regimen"               = treatment,
+    "Median Ctrough (uM)"   = median_uM,
+    "Mean Ctrough (uM)"     = mean_uM,
+    "Subjects >= 159 uM (%)" = pct_above
+  ) |>
+  knitr::kable(
+    caption = "Simulated Day 7 pre-dose trough concentrations (t = 144 h) relative to the 159 uM EC90 target.",
+    align   = c("l", "r", "r", "r")
+  )
+```
+
+# PKNCA validation
+
+## Comparison against published clinical NCA (Table 3)
+
+Table 3 of Rowland et al. (2026) reports observed clinical non-compartmental
+medians (n = 3-4 participants per dose tier) on Day 1 and Day 3 using a
+sampling window ending at median `Tlast` of approximately 6.2 h post-infusion
+(`7.2 h` from infusion start). We run PKNCA on the virtual cohort (`n = 200`
+per arm) over matching Day 1 (`0-7.2 h`) and Day 3 (`48-55.2 h`) intervals, and
+also evaluate terminal half-life from the Day 7 washout (`156-192 h`) to compare
+against the Data S2 bootstrap half-life (`9.32 h`, 95% CI `1.08-36.12 h`).
+
+```{r pknca}
+# Concentrations for PKNCA -- filter only !is.na(Cc) so time = 0 is retained.
+sim_nca <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(
+    Cc        = pmax(Cc, 0),
+    treatment = as.character(treatment)
+  ) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Defensive time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- events |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+# Day 1 (0 to 7.2 h) and Day 3 (48 to 55.2 h) matching Table 3 Tlast (~6.2 h post-infusion)
+intervals_t3 <- data.frame(
+  start   = c(0, 48),
+  end     = c(7.2, 55.2),
+  cmax    = TRUE,
+  auclast = TRUE
+)
+
+nca_res_t3 <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_t3)
+)
+
+# Half-life on Day 7 washout (156 to 192 h)
+intervals_hl <- data.frame(
+  start     = 156,
+  end       = 192,
+  half.life = TRUE
+)
+nca_res_hl <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals_hl)
+)
+```
+
+```{r nca-compare}
+day_map_t3 <- c("0" = "Day 1", "48" = "Day 3")
+
+sim_t3 <- as.data.frame(nca_res_t3$result) |>
+  dplyr::mutate(day = unname(day_map_t3[as.character(start)]))
+
+# Published observed clinical NCA medians from Table 3 (Rowland et al. 2026)
+published_t3 <- tibble::tribble(
+  ~day,    ~treatment,       ~cmax,  ~auclast,
+  "Day 1", "600 mg b.i.d.",  14.59,  28.74,
+  "Day 1", "1200 mg b.i.d.", 43.04,  119.90,
+  "Day 1", "1800 mg b.i.d.", 49.55,  120.40,
+  "Day 1", "2400 mg b.i.d.", 87.17,  315.00,
+  "Day 3", "600 mg b.i.d.",  16.80,  38.54,
+  "Day 3", "1200 mg b.i.d.", 62.95,  307.50,
+  "Day 3", "1800 mg b.i.d.", 87.51,  383.00,
+  "Day 3", "2400 mg b.i.d.", 201.00, 1004.20
+)
+
+cmp_t3 <- nlmixr2lib::ncaComparisonTable(
+  simulated     = sim_t3,
+  reference     = published_t3,
+  by            = c("day", "treatment"),
+  units         = c(cmax = "ug/mL", auclast = "h*ug/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_t3,
+  caption = "Simulated virtual-cohort PKNCA (n = 200/arm) vs. observed Table 3 clinical NCA medians (n = 3-4/arm). * differs from reference by >20%.",
+  align   = c("l", "l", "l", "r", "r", "r")
+)
+```
+
+Several rows in the comparison against observed Table 3 medians are flagged
+with `*` (>20% difference), most notably at `600 mg b.i.d.` (where the linear
+popPK model overpredicts observed `AUClast` and Day 3 `Cmax`) and `2400 mg
+b.i.d.` on Day 3 (where the linear model underpredicts observed `Cmax` and
+`AUClast`). This divergence is a documented structural limitation of the
+published linear 1-compartment model rather than a transcription error: Rowland
+et al. (2026) explicitly note in *Results (Pharmacokinetics)* that observed
+plasma concentrations showed dose-dependent nonlinear PK (consistent with
+concentration-dependent aldehyde oxidase inhibition by favipiravir), but
+fitting a dose-dependent clearance was not possible with only n = 3-4
+participants per cohort. By contrast, against the model's own predictions in
+Data S3 (above), agreement is exact (<0.5%).
+
+```{r half-life-check}
+hl_vals <- as.data.frame(nca_res_hl$result) |>
+  dplyr::filter(PPTESTCD == "half.life", !is.na(PPORRES)) |>
+  dplyr::pull(PPORRES)
+
+hl_summary <- tibble(
+  Metric = c("Mean (h)", "Median (h)", "2.5th-97.5th percentile (h)"),
+  Simulated = c(
+    sprintf("%.2f", mean(hl_vals)),
+    sprintf("%.2f", stats::median(hl_vals)),
+    sprintf("%.2f - %.2f", stats::quantile(hl_vals, 0.025), stats::quantile(hl_vals, 0.975))
+  ),
+  Published_S2 = c(
+    "9.32 (bootstrap mean)",
+    "not reported (typical 70 kg = 6.33)",
+    "1.08 - 36.12 (95% CI)"
+  )
+)
+
+hl_summary |>
+  dplyr::rename("Published (Data S2)" = Published_S2) |>
+  knitr::kable(
+    caption = "Simulated terminal half-life (PKNCA on Day 7 washout) vs. Data S2 bootstrap estimate.",
+    align   = c("l", "r", "l")
+  )
+```
+
+# Assumptions and deviations
+
+- **Data S3 reference body weight.** The heading of Supporting Information Data
+  S3 states "for a 79.8 kg bodyweight individual", whereas every tabulated value
+  (Day 1, Day 3, and Day 5 `Cmax`, `AUC0-last`, and `AUC0-24`) reproduces the
+  model evaluated at the `70 kg` reference parameters (`CL = 3.21 L/h`, `Vc =
+  29.3 L`) to four decimal places (e.g., Day 5 steady-state `AUC0-24` at 600 mg
+  b.i.d. is `1200 / 3.21 = 373.83 h*ug/mL`, matching Data S3's `373.83`
+  exactly). The deterministic verification above evaluates the model at `WT =
+  70 kg` to match Data S3 numerically, while the structural model preserves the
+  published allometric scaling `(WT / 70)^0.75` and `(WT / 70)^1` from Methods.
+- **Virtual cohort body-weight SD.** Methods state that simulated body weights
+  were drawn from a truncated Gaussian distribution with the trial mean, SD,
+  minimum, and maximum. Table 1 reports median (78.6 kg), IQR (60.5-93.9 kg),
+  and range (52.1-125.0 kg) for the N = 16 favipiravir cohort, and Data S3
+  implies mean 79.8 kg, but no SD is printed; the virtual cohort approximates
+  SD as `IQR / 1.349 = 24.8 kg`.
+- **Proportional residual error scale.** Data S2 reports `Proportional error
+  (sigma^2) = 0.202`, which is encoded in `ini()` as `propSd <- sqrt(0.202)`
+  (`0.4494`), matching the `nlmixr2` `prop()` SD parameterization and
+  reproducing the 5th-to-95th percentile spread of the published Figure 4(a)
+  PC-VPC.
+- **Observed nonlinearity vs. linear popPK model.** As noted in *Results
+  (Pharmacokinetics)* of Rowland et al. (2026), observed clinical exposures
+  (Table 3) rose disproportionately with dose, especially at 2400 mg b.i.d. on
+  Day 3, whereas the published popPK model uses a linear first-order clearance
+  because sample size (n = 3-4 per tier) precluded estimating dose-dependent
+  clearance. Accordingly, simulated exposures match Data S3 exactly (<0.5%)
+  while differing by >20% from observed Table 3 medians at the extreme dose
+  tiers.
+- **Unit conversion for Figure 4(b).** Plasma concentrations from the model are
+  in `ug/mL` (= `mg/L`) and are converted to `uM` using favipiravir's molecular
+  weight of `157.104 g/mol` (`24.98 ug/mL = 159 uM`, matching the paper's
+  `24.9 ug/mL; 159 uM` EC90 target).
+- **Erratum check.** No erratum or corrigendum was attached to the published
+  article record (`doi:10.1002/cpt.70261`, `PMC13156351`, epub March 2026 /
+  issue June 2026) as of verification.

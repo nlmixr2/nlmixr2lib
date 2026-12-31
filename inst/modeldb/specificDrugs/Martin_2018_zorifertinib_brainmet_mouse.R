@@ -73,9 +73,9 @@ Martin_2018_zorifertinib_brainmet_mouse <- function() {
   )
 
   ini({
-    lkg_sens <- log(0.108)
+    lkgrow_sens <- log(0.108)
     label("Proliferation rate constant of sensitive cells lambda_S (1/day)") # Table 2 Hypothesis 1: lambda_S = 0.108 (RSE 8.2%); printed unit '10^6 (p/s)/day' is a misprint, Results compare it with lambda = 0.0855 1/day
-    lkg_res <- log(0.0556)
+    lkgrow_res <- log(0.0556)
     label("Proliferation rate constant of resistant cells lambda_R (1/day)") # Table 2 Hypothesis 1: lambda_R = 0.0556 (RSE 49.1%)
     lkkill <- log(0.0139)
     label("Cell-kill rate constant of sensitive cells per unit daily dose kD (1/day/(mg/kg))") # Table 2 Hypothesis 1: kD = 0.0139 (RSE 11.7%); multiplies D in Eq 2, Fig 5 confirms 0.21 1/day at 15 mg/kg
@@ -85,7 +85,7 @@ Martin_2018_zorifertinib_brainmet_mouse <- function() {
     label("Logit of the fraction of cells sensitive at baseline S (unitless)") # Table 2 Hypothesis 1: Percentage sensitive at baseline = 98.7% (RSE 9.3%); p = exp(S)/(1+exp(S))
 
     # IIV: Methods define CV% as the square root of the variance, so omega^2 = (CV/100)^2
-    etalkg_sens ~ 0.232324 # Table 2 Hypothesis 1: lambda_S IIV CV 48.2% -> 0.482^2
+    etalkgrow_sens ~ 0.232324 # Table 2 Hypothesis 1: lambda_S IIV CV 48.2% -> 0.482^2
     etalkkill ~ 0.0121 # Table 2 Hypothesis 1: kD IIV CV 11.0% -> 0.110^2
     etalrbase ~ 6.0025 # Table 2 Hypothesis 1: Baseline IIV CV 245% -> 2.45^2
     etalogitfsens ~ 0.234256 # Table 2 Hypothesis 1: Percentage sensitive IIV CV 48.4% -> 0.484^2, log-normal on S
@@ -95,8 +95,8 @@ Martin_2018_zorifertinib_brainmet_mouse <- function() {
     label("Log-scale residual SD of bioluminescence (unitless)") # Table 2 Hypothesis 1: Residual error = 19.0%
   })
   model({
-    kg_sens <- exp(lkg_sens + etalkg_sens)
-    kg_res <- exp(lkg_res)
+    kgrow_sens <- exp(lkgrow_sens + etalkgrow_sens)
+    kgrow_res <- exp(lkgrow_res)
     kkill <- exp(lkkill + etalkkill)
     rbase <- exp(lrbase + etalrbase)
     # IIV on S is log-normal, as the Methods state for every random effect
@@ -109,8 +109,8 @@ Martin_2018_zorifertinib_brainmet_mouse <- function() {
     tumor_resistant(0) <- (1 - fsens) * rbase
 
     # Equations 2-3 with kR = 0 (Hypothesis 1: no conversion during the study)
-    d/dt(tumor_sensitive) <- kg_sens * tumor_sensitive - kkill * dose_d * tumor_sensitive
-    d/dt(tumor_resistant) <- kg_res * tumor_resistant
+    d/dt(tumor_sensitive) <- kgrow_sens * tumor_sensitive - kkill * dose_d * tumor_sensitive
+    d/dt(tumor_resistant) <- kgrow_res * tumor_resistant
 
     # Equation 4
     tumor_size <- tumor_sensitive + tumor_resistant

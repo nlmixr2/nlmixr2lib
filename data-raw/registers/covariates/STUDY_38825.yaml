@@ -1,0 +1,22 @@
+names:
+- STUDY_38825
+type: binary
+scope: specific
+units: (binary)
+description: Trial 38825 (NCT00696878) indicator. 1 = subject is from trial 38825
+  of the Zandvliet 2016 integrated population PK analysis (phase III open-label uncontrolled
+  repeated-cycle trial; up to 3 cycles of 150 ug SC corifollitropin alfa); 0 = otherwise.
+reference_category: 0 (any non-38825 trial)
+source_aliases:
+- alias: STUD38825
+  note: '`STUD38825` -- source spelling in `Zandvliet_2016_corifollitropin_alfa.R`;
+    no value transformation.'
+  from: bullet
+example_models: Zandvliet_2016_corifollitropin_alfa.R
+notes: Subject-level / time-fixed. Multiplicative factor 1.12 on the total FSH immunoreactivity
+  prediction in trial 38825 (Zandvliet 2016 Table 3 theta_15). The trial effect was
+  introduced to account for unexplained between-trial differences in the FSH immunoreactivity
+  assay; it leaves corifollitropin alfa concentrations unaffected. Default 0 for general
+  simulation use; set to 1 only when replicating Zandvliet 2016 trial 38825.
+gloss: canonical for trial 38825 (NCT00696878) indicator
+section: Formulation / assay / study

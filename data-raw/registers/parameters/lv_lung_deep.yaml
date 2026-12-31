@@ -1,0 +1,17 @@
+names:
+- lv_lung_deep
+type: log-transformed-pk
+role: Apparent volume of the `lung_deep` compartment (volume), the catenary deep pool
+  of `lung`. Member of the `lv_<compartment>` family founded by `lv_elf`. The bare
+  form `v_lung_deep` is used inside `model()`.
+source_aliases:
+- alias: VLP
+  note: '`VLP` -- Sou 2019 Table 5 and Figure 2 ("volume of the deep lung compartment").'
+  from: header
+example_models:
+- Sou_2019_SEN001_rat.R
+- Sou_2019_SEN032_rat.R
+notes: A well-formed compartment-derived name under the 2026-09-01 maintainers' ruling
+  (PMC13041408). Pairs with `lq_lung_lung_deep`.
+gloss: canonical log-transformed deep-lung volume
+section: Paper-named mechanistic parameters

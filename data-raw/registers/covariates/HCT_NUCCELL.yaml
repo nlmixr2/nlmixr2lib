@@ -1,0 +1,30 @@
+names:
+- HCT_NUCCELL
+type: continuous
+scope: specific
+units: cells
+description: 'The number of nucleated cells contained in the graft infused for the
+  current haematopoietic cell transplant, i.e. the cell dose. A larger cell dose generally
+  predicts faster engraftment and haematopoietic recovery. Units: on the source''s
+  own reporting scale. Sun 2025 estimates the coefficient **per increment of 1000
+  cells** against a reference of **400 cells**, so a model using this column forms
+  `(HCT_NUCCELL - 400) / 1000` at the call site. Record the per-model unit convention
+  in `covariateData[[HCT_NUCCELL]]$units` -- graft cell doses are variously reported
+  as `x10^6/kg`, `x10^8/kg` or absolute counts, and Sun 2025 does not state which
+  scale its column uses.'
+example_models: Sun_2025_maribavir_thrombocytopenia.R
+notes: 'Reference: enters as a centred linear regressor on the logit. Reference value
+  observed: 400 (Sun 2025 Figure S3 panel m, row `400 cells  Reference`). The absolute
+  scale of this column is UNSTATED in the source. Sun 2025 prints `400 cells` as the
+  reference and `per increment of 1000 cells` as the coefficient basis, with no multiplier
+  and no per-kg normalisation, which is not a physically plausible graft cell dose
+  read literally (a real allogeneic graft contains on the order of `10^8`-`10^10`
+  nucleated cells). The register carries the source''s own numbers verbatim rather
+  than guessing a multiplier, and the centring at 400 with a per-1000 increment makes
+  the model file self-consistent and reproducible against the published odds ratio
+  whatever the underlying unit turns out to be. A downstream user supplying a real
+  cell dose must first rescale it onto the source''s scale; the founding model''s
+  `covariateData` notes say so explicitly. Scope: specific, and it should stay specific
+  until a paper reports this covariate with an unambiguous unit.'
+gloss: canonical for the transplanted nucleated cell number for the current HCT
+section: Disease / treatment history

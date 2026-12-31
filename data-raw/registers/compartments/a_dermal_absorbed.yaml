@@ -1,0 +1,16 @@
+names:
+- a_dermal_absorbed
+role: Cumulative net amount of chemical transferred across the skin surface from an
+  external medium (typically contaminated water), integrating the dermal flux (`d/dt(a_dermal_absorbed)
+  <- r_dermal`). Process accumulator for the dermal route.
+source_aliases:
+- alias: ASkin
+  note: '`ASkin` -- Boone 2025 (Berkeley Madonna listing, `ASkin'' = RASkin;amount
+    of chemical transferred-mg`).'
+  from: bullet
+example_models: Boone_2025_vinylchloride_pbpk.R
+notes: Distinct from `a_skin`, which is the flow-limited skin *organ* amount. The
+  flux is signed (it reverses when skin concentration exceeds the external medium),
+  so this accumulator is a net transfer, not a gross uptake.
+gloss: canonical PBPK cumulative-dermal-uptake integrator
+section: PBPK organ-amount compartments (a_<organ> namespace)

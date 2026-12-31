@@ -1,0 +1,348 @@
+---
+title: "Irinotecan circadian molecular PK-PD (Ballesta 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Irinotecan circadian molecular PK-PD (Ballesta 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ballesta_2011_irinotecan_invitro_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ballesta_2011_irinotecan_invitro_qsp"))$description`
+* Article: <https://doi.org/10.1371/journal.pcbi.1002143>
+* Supplement (Text S1): <https://doi.org/10.1371/journal.pcbi.1002143.s001>
+
+This is a deterministic molecular quantitative-systems-pharmacology (QSP) model of
+irinotecan (CPT11) in a Caco-2 colon-cancer cell monolayer. It couples the
+cellular pharmacokinetics of CPT11, its active metabolite SN38, and the inactive
+glucuronide SN38G to the pharmacodynamic formation of cytotoxic DNA / TOP1 / SN38
+complexes, with a circadian rhythm on four enzyme/transporter activities. The
+model was fitted by bootstrap least squares to pooled Caco-2 experiments; it
+carries no between-subject or residual variability.
+
+# Population / biological context
+
+The biological system is one million quiescent Caco-2 cells (human colorectal
+adenocarcinoma, four days post-confluence) attached to a Petri dish under
+2.5 mL of culture medium; the total intracellular volume is 8 uL (8e-6 L). CPT11,
+SN38 and SN38G cross the cell membrane passively and are effluxed by ABC
+transporters; CPT11 is bioactivated to SN38 by carboxylesterases (CES) and SN38
+is glucuronidated to SN38G by UGT1As. The verapamil arm (100 uM, 24 h
+pre-incubation) lowers CPT11 efflux. "Synchronized" cells (serum shock = CT0)
+carry circadian rhythms in the enzyme/transporter activities and stand for
+healthy tissue; "non-synchronized" cells, with the circadian amplitudes set to
+zero, stand for tumour tissue.
+
+The metadata are available programmatically:
+
+```{r population}
+readModelDb("Ballesta_2011_irinotecan_invitro_qsp")()$population
+```
+
+# Source trace
+
+Every parameter's origin is an in-file comment next to its `ini()` entry in
+`inst/modeldb/specificDrugs/Ballesta_2011_irinotecan_invitro_qsp.R`. The values
+come from Table 2 (PK-PD parameters), Table 1 (circadian mRNA phases) and
+Text S1 (search intervals, volumes and the DNA-capacity derivation) of the
+article; all were read from the published tables and figures (the JATS XML
+renders them only as images).
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| `kupCPT`, `kupSN` | 3.64, 27.01 /h | Table 2 |
+| `VeffCPT`, `KeffCPT` | 594.35 /h, 57.72 uM | Table 2 |
+| `VeffCPTvera` | 409.3 /h | Table 2 (verapamil arm) |
+| `Vces`, `Kces` | 1.9 /h, 147.34 uM | Table 2 |
+| `VeffSN`, `KeffSN` | 161.18 /h, 1.28 uM | Table 2 |
+| `Vugt`, `Kugt` | 65.59 /h, 2.69 uM | Table 2 |
+| `kf1`, `kr1` | 0.75 /(uM*h), 118.33 /h | Table 2 |
+| `kf2`, `kr2` | 2432.42 /(uM*h), 2.56 /h | Table 2 |
+| `kIrr` | 0.0035 /h | Table 2 |
+| `kentry` | 10.42 base pairs | Table 2 (-> DNAtot via Text S1) |
+| `kftop` | 0.018 uM/h | Table 2 |
+| `ampCES`, `ampUGT`, `ampABCcpt`, `ampABCsn` | 0.9, 0.45, 0.37, 0.22 | Table 2 |
+| `Tper` | 26.833 h | Results / Table 1 (26 h 50 min) |
+| `phiCES`, `phiUGT`, `phiABCcpt`, `phiABCsn` | 16.667, 14.533, 15.967, 13.6 h | Table 1 (CES2, UGT1A1, ABCB1, ABCG2 phases) |
+| `Mprot`, `kdprot`, `kdtop` | 1, 1, 1 | Eq. 12 text (set); `kdtop` assumed = `kdprot` |
+| `Vout`, `Vin` | 2.5e-3 L, 8e-6 L | Model description |
+| ODEs `d/dt(cpt11_out...icompl)` | n/a | Equations 1-11 |
+| Circadian activities (CES, UGT, ABC_CPT, ABC_SN) | n/a | Equation 12 (closed-form steady solution) |
+
+## Dimensional note
+
+The extracellular rate equations (Eqs. 1, 3, 6) carry a leading `Vin/Vout`
+factor: an intracellular-referenced molar flux (uM/h on a cell-volume basis)
+changes the much larger extracellular pool by the volume ratio, so mass is
+conserved across the membrane. The circadian activities are dimensionless with
+mean 1; the amplitudes therefore enter as a rate (1/h) even though Table 2
+prints them as uM/h under the authors' activity-in-uM convention.
+
+# Load the model
+
+```{r load}
+mod <- readModelDb("Ballesta_2011_irinotecan_invitro_qsp")
+
+# "non-synchronized" (tumour) cells: zero the four circadian amplitudes.
+# Setting a parameter is exactly how the authors switch to tumour cells
+# ("circadian amplitudes A ... set to zero for tumor cells").
+nonsync <- c(ampCES = 0, ampUGT = 0, ampABCcpt = 0, ampABCsn = 0)
+
+# helper: event table for an exposure of `conc` uM CPT11 over [0, tmax]
+expose <- function(conc, tmax, by = 0.5, verapamil = 0, start = 0) {
+  rxode2::et(amt = conc, cmt = "cpt11_out", time = start) |>
+    rxode2::et(seq(start, start + tmax, by = by)) |>
+    as.data.frame() |>
+    dplyr::mutate(CONMED_VERAPAMIL = verapamil)
+}
+```
+
+# Drug-free baseline (steady-state hold)
+
+With no drug, the free-TOP1 / DNA-TOP1 system must hold at the drug-free steady
+state the model's initial conditions encode: TOP1 at `kftop/kdtop` = 0.018 uM and
+about one third of total TOP1 bound to DNA (Text S1). It must not drift.
+
+```{r baseline}
+base_ev <- expose(conc = 0, tmax = 100, by = 5)
+base <- rxode2::rxSolve(mod, base_ev, params = nonsync, returnType = "data.frame")
+
+pct0 <- base$pct_top1_bound[base$time == 0]
+pct_end <- base$pct_top1_bound[base$time == 100]
+c(baseline_pct_bound = round(pct0, 2), end_pct_bound = round(pct_end, 2))
+
+# Baseline is ~29% bound and holds to machine precision; no drug complexes form.
+stopifnot(
+  abs(pct0 - 28.8) < 1,
+  abs(pct_end - pct0) < 1e-6,
+  max(base$icompl) < 1e-9,
+  max(base$sn38_in) < 1e-9
+)
+```
+
+# Figure 2 - cellular PK, with and without verapamil
+
+Non-synchronized cells exposed to 115 uM CPT11 for 48 h. CPT11 accumulates
+intracellularly; only a small fraction is bioactivated to SN38; verapamil raises
+the intracellular CPT11 accumulation sharply while leaving intracellular SN38
+little changed (Figure 2 and Discussion of Ballesta 2011).
+
+```{r figure-2}
+sim2 <- dplyr::bind_rows(
+  rxode2::rxSolve(mod, expose(115, 48), params = nonsync, returnType = "data.frame") |>
+    dplyr::mutate(arm = "CPT11 alone"),
+  rxode2::rxSolve(mod, expose(115, 48, verapamil = 1), params = nonsync, returnType = "data.frame") |>
+    dplyr::mutate(arm = "CPT11 + verapamil")
+)
+
+sim2 |>
+  dplyr::select(time, arm, cpt11_in, cpt11_out, sn38_in, sn38_out) |>
+  tidyr::pivot_longer(c(cpt11_in, cpt11_out, sn38_in, sn38_out),
+    names_to = "species", values_to = "conc"
+  ) |>
+  ggplot(aes(time, conc, colour = arm)) +
+  geom_line() +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    x = "Time (h)", y = "Concentration (uM)", colour = NULL,
+    title = "Figure 2 - CPT11 and SN38 cellular PK",
+    caption = "Replicates Figure 2 of Ballesta 2011 (non-synchronized cells)."
+  )
+```
+
+```{r figure-2-checks}
+ci_novera <- sim2$cpt11_in[sim2$arm == "CPT11 alone" & sim2$time == 48]
+ci_vera <- sim2$cpt11_in[sim2$arm == "CPT11 + verapamil" & sim2$time == 48]
+si_novera <- max(sim2$sn38_in[sim2$arm == "CPT11 alone"])
+
+c(
+  cpt11_in_ratio_48h = round(ci_vera / ci_novera, 2), # paper ~10-fold
+  sn38_in_max_uM = round(si_novera, 3) # Text S1 ~0.01 uM
+)
+
+stopifnot(
+  # Intracellular CPT11 accumulates well above the extracellular level.
+  ci_novera > 115,
+  # Verapamil raises intracellular CPT11 roughly 10-fold by 48 h (paper: 10x).
+  ci_vera / ci_novera > 7,
+  # Intracellular SN38 stays in the ~0.01-0.05 uM range (Text S1 ~0.01 uM).
+  si_novera > 0.005, si_novera < 0.1
+)
+```
+
+# Figure 7A - circadian enzyme/transporter activities
+
+In synchronized (healthy) cells the four activities oscillate with period
+26.83 h about a mean of 1. The closed-form steady solution of Equation 12 gives
+the envelopes CES 0.12-1.88, UGT 0.56-1.44, ABC_CPT 0.64-1.36 and
+ABC_SN 0.79-1.21, matching Figure 7A of Ballesta 2011.
+
+```{r figure-7a}
+om <- 2 * pi / 26.833
+att <- 1 / sqrt(1 + om^2)
+plag <- atan(om)
+tt <- seq(0, 54, by = 0.25)
+act <- tibble::tibble(
+  CT = tt,
+  CES = 1 + 0.9 * att * cos(om * (tt - 16.667) - plag),
+  UGT = 1 + 0.45 * att * cos(om * (tt - 14.533) - plag),
+  ABC_CPT = 1 + 0.37 * att * cos(om * (tt - 15.967) - plag),
+  ABC_SN = 1 + 0.22 * att * cos(om * (tt - 13.6) - plag)
+)
+
+act |>
+  tidyr::pivot_longer(-CT, names_to = "activity", values_to = "amount") |>
+  ggplot(aes(CT, amount, colour = activity)) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Circadian time CT (h)", y = "Protein activity (normalized)", colour = NULL,
+    title = "Figure 7A - circadian protein activities (healthy cells)",
+    caption = "Replicates Figure 7A of Ballesta 2011."
+  )
+
+# Envelopes match the published figure.
+stopifnot(
+  abs(min(act$CES) - 0.124) < 0.01, abs(max(act$CES) - 1.876) < 0.01,
+  abs(min(act$UGT) - 0.562) < 0.01, abs(max(act$UGT) - 1.438) < 0.01,
+  abs(min(act$ABC_CPT) - 0.640) < 0.01, abs(max(act$ABC_CPT) - 1.360) < 0.01,
+  abs(min(act$ABC_SN) - 0.786) < 0.01, abs(max(act$ABC_SN) - 1.214) < 0.01
+)
+```
+
+# Figure 4 - circadian rhythm of CPT11-induced TOP1 complexes
+
+Synchronized cells given a 30-min 115 uM CPT11 exposure starting at each
+circadian time; the DNA-bound TOP1 fraction (sum of DNATOP1, Compl and Icompl
+over total TOP1) is read at the end of the exposure. The model reproduces the
+circadian rhythm with a peak near CT20 and a trough near CT4/CT30, and the
+paper's key finding that CT14 gives more DNA damage than CT28 (experimentally
+47% vs 35.5%, p = 0.05).
+
+```{r figure-4}
+pct_bound_at <- function(ct) {
+  s <- rxode2::rxSolve(mod, expose(115, 0.5, by = 0.05, start = ct), returnType = "data.frame")
+  s$pct_top1_bound[nrow(s)]
+}
+cts <- seq(0, 54, by = 2)
+fig4 <- tibble::tibble(CT = cts, pct = vapply(cts, pct_bound_at, numeric(1)))
+
+ggplot(fig4, aes(CT, pct)) +
+  geom_line(linewidth = 1, colour = "steelblue") +
+  geom_point(
+    data = tibble::tibble(CT = c(14, 28), pct = c(47, 35.5)),
+    aes(CT, pct), colour = "firebrick", size = 2
+  ) +
+  labs(
+    x = "Circadian time CT (h)", y = "TOP1 bound to DNA (% of total)",
+    title = "Figure 4 - circadian TOP1 complexes under CPT11",
+    caption = "Blue: model. Red: experimental means (Figure 4 of Ballesta 2011)."
+  )
+
+ct14 <- pct_bound_at(14)
+ct28 <- pct_bound_at(28)
+c(CT14_pct = round(ct14, 1), CT28_pct = round(ct28, 1))
+
+# peak within the first period (the second period repeats it ~27 h later)
+first <- fig4[fig4$CT <= 27, ]
+peak_ct1 <- first$CT[which.max(first$pct)]
+
+stopifnot(
+  # CT14 induces more DNA-bound TOP1 than CT28 (paper's central PD finding).
+  ct14 > ct28,
+  # The difference is substantial (paper: 47 - 35.5 = 11.5 points).
+  (ct14 - ct28) > 5,
+  # The rhythm oscillates by more than 15 percentage points over a period.
+  (max(fig4$pct) - min(fig4$pct)) > 15,
+  # First-period peak falls on the CT16-24 window, not the CT28-34 trough.
+  peak_ct1 >= 16, peak_ct1 <= 24
+)
+```
+
+# Mass-balance / flux check
+
+At the drug-free baseline every state derivative is zero: free TOP1 production
+(`kftop`) balances degradation, and DNA/TOP1 association balances dissociation.
+
+```{r mass-balance}
+kftop <- 0.018
+kdtop <- 1
+kf1 <- 0.75
+kr1 <- 118.33
+kentry <- 10.42
+DNAtot <- 3.2e9 / (6.022e23 * kentry * 8e-12) * 1e6 # uM
+top1_ss <- kftop / kdtop
+dnatop1_ss <- kf1 * top1_ss * DNAtot / (kr1 + kf1 * top1_ss)
+DNAfree_ss <- DNAtot - dnatop1_ss
+
+d_top1 <- kftop - kdtop * top1_ss - kf1 * top1_ss * DNAfree_ss + kr1 * dnatop1_ss
+d_dnatop1 <- kf1 * top1_ss * DNAfree_ss - kr1 * dnatop1_ss
+
+c(
+  DNAtot_uM = round(DNAtot, 2),
+  top1_total_uM = round(top1_ss + dnatop1_ss, 4),
+  frac_bound = round(dnatop1_ss / (top1_ss + dnatop1_ss), 3),
+  d_top1 = signif(d_top1, 3),
+  d_dnatop1 = signif(d_dnatop1, 3)
+)
+
+stopifnot(
+  abs(d_top1) < 1e-9,
+  abs(d_dnatop1) < 1e-9,
+  # Text S1: total TOP1 ~0.025 uM, about one third DNA-bound.
+  abs((top1_ss + dnatop1_ss) - 0.025) < 0.005,
+  abs(dnatop1_ss / (top1_ss + dnatop1_ss) - 1 / 3) < 0.05
+)
+```
+
+# Assumptions and deviations
+
+- **Circadian activities as the closed-form steady oscillation.** The maintainers
+  encoded the four enzyme/transporter rhythms as the steady-state solution of the
+  paper's translation-degradation equation (Equation 12), driven off model time
+  `t` with the serum shock at CT0. This is identical to the authors' use of the
+  "second-period-onward" steady oscillation and reproduces the Figure 7A
+  envelopes exactly. Switching to non-synchronized (tumour) cells is a parameter
+  change - the four amplitudes set to zero - exactly as the paper describes.
+- **TOP1 degradation rate (`kdtop`).** Equation 8 carries a TOP1 degradation
+  term but Table 2 does not tabulate its rate. The maintainers set it equal to
+  the common protein degradation rate `kdprot = 1` (the value the text fixes for
+  all enzyme/transporter proteins), which makes the free-TOP1 steady state
+  `kftop/kdtop` = 0.018 uM and the total TOP1 ~0.025 uM with about one third
+  DNA-bound - matching the Text S1 estimate used to set the search intervals.
+- **Circadian phases of the lumped ABC activities.** `ABC_CPT` and `ABC_SN` each
+  lump several transporters, so neither has a single mRNA phase. The maintainers
+  used the phase of the dominant transporter for each: ABCB1 (15 h 58 min) for
+  CPT11 efflux and ABCG2 (13 h 36 min) for SN38 efflux. These match the protein
+  peaks in Figure 7A and the mechanistic dominance the paper states (SN38 is a
+  good ABCG2 substrate). CES and UGT use their own single-gene phases (CES2,
+  UGT1A1) from Table 1.
+- **SN38G transport.** The glucuronide's uptake and efflux parameters were set
+  equal to SN38's, as the paper states explicitly (Equations 6-7).
+- **Figure 4 absolute level.** The model reproduces the circadian rhythm of
+  DNA-bound TOP1 and the CT14 > CT28 ordering, but sits roughly 10 percentage
+  points above the experimental means. The exact CPT11 concentration and
+  protocol of the 30-min TOP1-complex assay are given only as an image in the
+  source; the maintainers used the 115 uM PK-experiment exposure. The rhythm's
+  phase (peak near CT20) and the direction and magnitude of the CT14 - CT28
+  difference match the paper.
+- **No variability.** The model is deterministic: it was fitted by bootstrap
+  least squares to the cell-population average, so there is no between-subject or
+  residual random effect. The bootstrap standard deviations in Table 2 are
+  parameter uncertainty, not population variability, and are not encoded.
+- **Exposure dosing.** The CPT11 exposure is supplied as a dose into the
+  `cpt11_out` (medium) state, which holds a concentration; the extracellular pool
+  then evolves per Equation 1. The washout step of the paper's optimisation
+  scenarios (replacing the medium after a fixed duration) is not built in but can
+  be added as a second event that returns `cpt11_out` to zero.
+```

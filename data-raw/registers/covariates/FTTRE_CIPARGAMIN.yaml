@@ -1,0 +1,30 @@
+names:
+- FTTRE_CIPARGAMIN
+type: continuous
+scope: specific
+units: percent
+description: 'Percentage of the 48 h after the first cipargamin (KAE609) dose during
+  which the TOTAL plasma concentration exceeds the efficacy threshold TRE, supplied
+  to an antimalarial sigmoid PK-PD-index model. Founding member of the `FTTRE_<DRUG>`
+  family: the threshold is a stated multiple of an in vitro inhibitory concentration
+  against the parasite (Lakshminarayana 2015: TRE = 2 x the ex vivo *Plasmodium berghei*
+  IC99 = 2 x 61.6 nM = 123 nM = 48 ng/mL) rather than an antimicrobial MIC, which
+  is what separates it from the `FTMIC_<DRUG>` family. Like `FTMIC_<DRUG>` it is a
+  duration statistic already expressed relative to the threshold, so it is always
+  carried whole and has no absolute-plus-threshold alternative form. Units: (0-100),
+  not a fraction -- the fitted EC50 (32.06) is on the same scale, so a fraction-scaled
+  column would silently mis-scale the sigmoid. Document per-model via `covariateData[[FTTRE_CIPARGAMIN]]$units`.'
+example_models: Lakshminarayana_2015_cipargamin_ttre.R
+notes: 'Reference: set to 0 for vehicle-control records. Note that the founding model
+  enters the index UNTRANSFORMED (a logistic in x), so `FTTRE_CIPARGAMIN = 0` does
+  not reach the fitted upper asymptote: the typical-value prediction there is about
+  31% against Pmax = 53.09% (vehicle controls observed 35.51%). Specific scope --
+  cipargamin-specific, with the window fixed at 0-48 h after the first dose (start
+  of treatment to the 72 h post-infection parasitemia readout). The values in the
+  source were computed against TRE from typical-value simulations of the companion
+  PK model `modellib(''Lakshminarayana_2015_cipargamin_mouse'')`; compute the column
+  the same way, integrating the indicator `Cc > tre` over 0-48 h. The paired absolute-exposure
+  indices of the same paper are `CMAX` and `AUC_CIPARGAMIN`, each divided by the model
+  parameter `tre`.'
+gloss: canonical for the cipargamin percentage-of-48-h-above-threshold PK-PD index
+section: Drug exposure metrics

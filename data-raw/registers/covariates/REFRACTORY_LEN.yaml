@@ -1,0 +1,24 @@
+names:
+- REFRACTORY_LEN
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject's disease is refractory to lenalidomide (no response, or
+  progression on or within 60 days of lenalidomide, per the IMWG definition used in
+  the source), 0 = not lenalidomide-refractory. Baseline, time-fixed.
+reference_category: 0 (not refractory). Where a source reports its effect on the not-refractory
+  group (as Thai 2023 does, 'REF_Len = N'), the model applies it as `(1 - REFRACTORY_LEN)`
+  and the typical value is the refractory one.
+source_aliases:
+- alias: REF_LEN
+  note: '`REF_LEN`, `REF_Len` -- Thai 2023 Table 3 / Table S1 ("refractory to lenalidomide");
+    same orientation (Y = refractory).'
+  from: bullet
+example_models: Thai_2023_isatuximab.R
+notes: 'Refractoriness, not exposure: distinct from `PRIOR_IMMUNOMODULATORY_DRUG`
+  (any prior IMiD exposure, which includes patients who responded) and specific to
+  lenalidomide rather than to the IMiD class. Siblings for other agents follow the
+  same `REFRACTORY_<drug>` form (e.g. a future `REFRACTORY_PI` for proteasome-inhibitor
+  refractoriness, Thai 2023 Table S1 `REF_PI`, screened but not retained).'
+gloss: canonical for lenalidomide-refractory status indicator
+section: Concomitant / prior medication

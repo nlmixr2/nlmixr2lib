@@ -1,0 +1,24 @@
+names:
+- DOSE_ELA_MG
+type: continuous
+scope: specific
+units: mg
+description: Milligram dose of elafibranor on the dose record, carried as a covariate
+  because relative bioavailability rises with dose through a sigmoidal Emax function
+  of the dose itself. Time-varying across study periods in dose-escalation trials.
+source_aliases:
+- alias: DOSEN
+  note: '`DOSEN` -- the NONMEM `$INPUT` column in Ooi 2026 Supplementary Datafile
+    S1, used in `$PK` as `DOSE_FREL`.'
+  from: bullet
+example_models: Ooi_2026_elafibranor.R
+notes: 'Reference: enters as `1 + Emax * DOSE_ELA_MG^gamma / (ED50^gamma + DOSE_ELA_MG^gamma)`.
+  Reference values observed: Emax = 0.800, ED50 = 11.0 mg, gamma = 2.31 (Ooi 2026
+  Table S3), so the factor is 1.11 at 5 mg, 1.78 at 50 mg and 1.79 at 80 mg -- it
+  saturates near 1.8 above roughly 50 mg, which reproduces the less-than-proportional
+  exposure the authors report below 50 mg. Member of the `DOSE_<drug>_<units>` family.
+  MUST carry the MILLIGRAM dose even when event-table amounts are in umol, because
+  ED50 is reported on the milligram scale. Only the parent model carries this covariate;
+  the GFT1007 model has no dose effect on bioavailability.'
+gloss: canonical for the administered elafibranor dose in milligrams
+section: Drug exposure metrics

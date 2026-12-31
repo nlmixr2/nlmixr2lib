@@ -1,0 +1,20 @@
+names:
+- CONMED_TIPIFARNIB
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject received the farnesyltransferase inhibitor tipifarnib
+  (R115777) together with the modelled drug during the modelled treatment period,
+  0 = no concomitant tipifarnib.
+reference_category: 0 (no concomitant tipifarnib).
+source_aliases:
+- alias: R115777
+  note: '`R115777` -- Xie 2002 Table I and Methods (the development code).'
+  from: bullet
+example_models:
+- Xie_2002_irinotecan.R
+- Xie_2002_irinotecan_diarrhea_irinotecan.R
+- Xie_2002_irinotecan_diarrhea_sn38g.R
+notes: Member of the auto-approved `CONMED_<INN>` family. Carries no dose information.
+gloss: canonical for concomitant tipifarnib coadministration indicator
+section: Concomitant / prior medication

@@ -267,7 +267,7 @@ Dong_2016_hydroxyurea <- function() {
     # =========================================================================
     lka  <- log(8.19);   label("First-order absorption rate constant Ka (1/h)")                                   # Dong 2016 Table 2: Ka = 8.19 /h (RSE 21%)
     lmtt <- log(0.158);  label("Mean absorption transit time MTT (h)")                                            # Dong 2016 Table 2: MTT = 0.158 h (RSE 15%)
-    lnn  <- log(12.4);   label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")        # Dong 2016 Table 2: N = 12.4 (RSE 15%)
+    lntr  <- log(12.4);   label("Number of absorption transit compartments NN, estimated on a continuous scale (unitless)")        # Dong 2016 Table 2: N = 12.4 (RSE 15%)
 
     lfdepot <- fixed(log(1));  label("Oral bioavailability F; anchored at 1; apparent CL/F and V/F parameterisation (fraction)")  # Dong 2016 reports apparent CL/F (=Vmax/Km in steady-state limit) and V/F; absolute F not estimable from oral-only data
 
@@ -331,7 +331,7 @@ Dong_2016_hydroxyurea <- function() {
 
     # Number of transit compartments: no IIV (fixed by paper to a single
     # typical-value estimate of 12.4).
-    nn   <- exp(lnn)
+    ntr   <- exp(lntr)
 
     # Bioavailability: anchored at 1.0 (apparent CL/F and V/F parameterisation).
     fdepot <- exp(lfdepot)
@@ -347,7 +347,7 @@ Dong_2016_hydroxyurea <- function() {
     # rate Ka. Elimination from central follows saturable Michaelis-Menten
     # kinetics: rate = Vmax * Cc / (Km + Cc); multiplied by Vc gives an
     # amount/time elimination rate from the central amount compartment.
-    d/dt(depot)   <- transit(nn, mtt, fdepot) - ka * depot
+    d/dt(depot)   <- transit(ntr, mtt, fdepot) - ka * depot
     d/dt(central) <- ka * depot - vmax * Cc / (km + Cc)
 
     f(depot) <- 0  # suppress dose-event bolus into depot; transit() reads podo(depot) and delivers the input

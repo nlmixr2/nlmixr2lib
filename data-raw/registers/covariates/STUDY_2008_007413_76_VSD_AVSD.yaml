@@ -1,0 +1,26 @@
+names:
+- STUDY_2008_007413_76_VSD_AVSD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the randomized intravenous vs CPB-prime methylprednisolone
+  trial in infants undergoing VSD or AVSD repair (Keski-Nisula 2015, Ann Thorac Surg
+  99:180); 0 = record from another cohort of the pooled analysis. Subject-level (study-fixed)
+  binary indicator.
+reference_category: 0 (the other cohorts of the pooled analysis; in `Rantanen_2026_methylprednisolone.R`,
+  all three `STUDY_2008_007413_76_*` at 0 is the neonatal cardiac-surgery cohort of
+  Keski-Nisula 2013, operation group `OPER = 0`).
+example_models: Rantanen_2026_methylprednisolone.R
+notes: Member of the auto-approved `STUDY_<id>` family. All four Helsinki trials pooled
+  by Rantanen 2026 were registered under the single EudraCT number 2008-007413-76
+  (sponsor protocol code 'steroiditutkimus'), so the id is that number with the cohort
+  label as the suffix; the three `STUDY_2008_007413_76_*` indicators are mutually
+  exclusive. Each cohort is defined by its operation, but because each is also one
+  trial, the fitted effects are cohort descriptors rather than procedure effects (Rantanen
+  2026 Discussion); do not reuse these indicators as procedure-type covariates. The
+  route contrast within the cohort (intravenous vs CPB prime) was screened and not
+  retained.
+gloss: canonical for the ventricular / atrioventricular septal defect cohort of the
+  Helsinki paediatric cardiac-surgery methylprednisolone trials (EudraCT 2008-007413-76)
+  indicator
+section: Formulation / assay / study

@@ -1,0 +1,21 @@
+names:
+- AUC_RIFAPENTINE
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Per-subject (time-fixed) steady-state rifapentine plasma AUC over the
+  0-24 h dosing interval, used as an exposure covariate in exposure-response models.
+  In Gewitz 2021 it is the individual AUC0-24 predicted by the Savic 2017 rifapentine
+  popPK model for TB Trials Consortium Studies 29 and 29X. Units: equivalently `mg*h/L`.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` / `PK_meas` -- Gewitz 2021 Table 3 and Supplementary Table 1.'
+  from: bullet
+example_models: Gewitz_2021_rifapentine_ttp.R
+notes: 'Reference: in Gewitz 2021 it enters linearly with no centring, `t50 * (1 -
+  beta * AUC_RIFAPENTINE / 1000)`. Observed 5th and 95th percentiles 169.81 and 689.63
+  ug*h/mL (Gewitz 2021 Table 3). Member of the `AUC_<DRUG>` family (`AUC_RIF`, `AUC_RTV`,
+  `AUC_LCM`, ...). Parent rifapentine only; the active 25-O-desacetyl metabolite is
+  not included. Compute it from `modellib(''Savic_2017_rifapentine'')`.'
+gloss: canonical for steady-state rifapentine plasma AUC over a 24 h dosing interval
+section: Drug exposure metrics

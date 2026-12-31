@@ -226,7 +226,7 @@ test_that("a duplicate model name stops the walk with every error gathered so fa
   )
 })
 
-test_that("a build parses each register once, and not at all when every model is cached", {
+test_that("a build reads the registers from package data and builds the alias map once", {
   skip_on_cran()
   dir <- withr::local_tempdir("modeldb-fixture")
   files <- .buildFixtureFiles()[c("PK_1cmt.R", "PK_2cmt.R", "sub/Fixture_2026_clean.R")]
@@ -243,20 +243,23 @@ test_that("a build parses each register once, and not at all when every model is
 
   cold <- suppressMessages(nlmixr2lib:::.addDirToModelDbCached(dir, list(), reloadRegisters = TRUE))
   expect_identical(cold$modeldb$name, c("PK_1cmt", "PK_2cmt", "Fixture_2026_clean"))
+  # Zero, not one: the registers are compiled to package data when the
+  # documentation is rebuilt, so a build reads them instead of parsing the
+  # markdown. That parse was most of the cost of a cold build.
+  expect_identical(.modeldbSpy$parses, 0L)
   # Three models are checked, and every check asks for the alias map.
-  expect_identical(.modeldbSpy$parses, 1L)
   expect_identical(.modeldbSpy$aliasBuilds, 1L)
 
   warm <- suppressMessages(nlmixr2lib:::.addDirToModelDbCached(dir, cold$entries, reloadRegisters = TRUE))
   expect_identical(warm$modeldb, cold$modeldb)
-  expect_identical(.modeldbSpy$parses, 1L)
+  expect_identical(.modeldbSpy$parses, 0L)
 
   # A worker is seeded with the build's parse instead of parsing its own, and
   # rebuilds the alias map from it.
   nlmixr2lib:::.modeldbSeedRegisters(nlmixr2lib:::.modeldbRegisterSnapshot())
   expect_null(nlmixr2lib:::.covariateRegisterCache$aliasMap)
   nlmixr2lib:::.nlmixr2libCovariateAliasMap()
-  expect_identical(.modeldbSpy$parses, 1L)
+  expect_identical(.modeldbSpy$parses, 0L)
   expect_identical(.modeldbSpy$aliasBuilds, 2L)
 })
 

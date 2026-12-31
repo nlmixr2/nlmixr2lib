@@ -1,0 +1,35 @@
+names:
+- SNP_CES1_RS71647871
+type: binary
+scope: general
+units: (binary)
+description: Binary germline indicator for the *CES1* nonsynonymous variant rs71647871
+  (c.428G>A, p.Gly143Glu), which abolishes much of the catalytic activity of carboxylesterase
+  1. 1 = carrier of at least one A (variant) allele; 0 = GG wild-type homozygote.
+  Time-fixed per subject.
+reference_category: 0 (rs71647871 GG wild-type homozygote).
+source_aliases:
+- alias: X4A
+  note: '`X4A` -- used in `Lyauk_2016_methylphenidate.R`. **Value-inverted**: the
+    source NONMEM column codes `1` = wild-type and `0` = the GA variant (`IF(X4A.EQ.1)
+    CLX4A = 1` / `IF(X4A.EQ.0) CLX4A = ( 1 + THETA(13))`), plus the sentinel `999`
+    for missing. Convert on ingestion with `SNP_CES1_RS71647871 = as.integer(X4A ==
+    0)`. The paper''s own printed typical-value equation already uses the carrier-equals-1
+    orientation that this canonical adopts.'
+  from: bullet
+example_models: Lyauk_2016_methylphenidate.R
+notes: 'Member of the auto-approving `SNP_<GENE>_<RSID>` germline-pharmacogenomics
+  family, following the family default that 1 = mutant allele present. General scope:
+  rs71647871 is the one CES1 variant with replicated cross-drug effects, reported
+  for oseltamivir, clopidogrel, quinapril and enalapril as well as methylphenidate
+  (Lyauk 2016 Discussion and references 25-27), so the same column will recur in any
+  CES1-substrate analysis. Only heterozygotes were observed in the founding cohort
+  (6 of 116 genotyped subjects); a future paper resolving AA homozygotes separately
+  should register a `_HOM` sibling on the `SNP_ABCG2_RS2231142_HET` / `_HOM` pattern
+  rather than overloading this carrier indicator. Pair with `SNP_CES1_RS71647871_MISSING`
+  when the source handles ungenotyped subjects with an EXTRA / EST missing-data parameter.
+  Distinct from `SNP_CES1_RS115629050`, an independent CES1A1 variant that the founding
+  paper confirmed is in linkage equilibrium with this one (Supplementary Figure S1),
+  so both may be carried simultaneously.'
+gloss: canonical for CES1 rs71647871 (p.Gly143Glu) variant-allele carrier indicator
+section: COPD FEV1 meta-analysis columns

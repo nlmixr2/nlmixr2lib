@@ -1,0 +1,394 @@
+---
+title: "Famotidine (Kent 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Famotidine (Kent 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kent_2014_famotidine"))$reference`
+* Description (famotidine alone): `r rxode2::rxode(readModelDb("Kent_2014_famotidine"))$description`
+* Description (ibuprofen/famotidine combination): `r rxode2::rxode(readModelDb("Kent_2014_famotidine_ibuprofen"))$description`
+* Article: <https://doi.org/10.3109/21556660.2014.895371>
+
+Kent 2014 asked whether the same 80 mg daily dose of famotidine controls
+intragastric pH better when split into three doses (26.6 mg TID, as in the
+ibuprofen 800 mg / famotidine 26.6 mg fixed-dose combination) than into two
+(40 mg BID). Alongside a small cross-over pH study, the authors built a
+PK/PD model in WinNonlin:
+
+* a one-compartment model with lagged first-order absorption, fitted
+  separately to the mean plasma concentration-time profile of each
+  formulation (Table 2). These are two independent fits and are packaged as
+  two models, `Kent_2014_famotidine` (40 mg famotidine alone, Pepcid) and
+  `Kent_2014_famotidine_ibuprofen` (famotidine from the combination tablet);
+* a direct-response sigmoid Emax model linking plasma famotidine to
+  intragastric pH (Table 3), fitted to published intravenous data and shared
+  by both models.
+
+The authors then simulated steady state for 40 mg BID and 26.6 mg TID
+(Figures 4 and 6). This vignette repeats those simulations.
+
+# Population
+
+The PK layer has no individual-level data behind it. For famotidine alone,
+the source is the mean profile of the Pepcid 40 mg reference arm of a
+bioequivalence study (Teva Pharmaceuticals, ANDA 75311; n = 30). For the
+combination it is the mean profile after a single ibuprofen 800 mg /
+famotidine 26.6 mg tablet in Horizon Study HZ-CA-017 (data on file; n = 35).
+Both counts come from the Figure 3 caption. The paper gives no demographics
+for either study.
+
+The PD layer was fitted to plasma famotidine concentration versus
+intragastric pH after a 0.1 mg/kg intravenous infusion over 5 min, taken from
+Echizen 1988 (Clin Pharmacol Ther 44:690-698). Kent 2014 Figure 5 is titled
+"Patient", so the data appear to be the patient panel of that paper (upper
+gastrointestinal bleeding).
+
+The cross-over pH study reported in the same article (13 healthy volunteers,
+9 male / 4 female, mean age 27.2 years, range 21-41) was analysed
+descriptively and was not used to fit the model.
+
+The same information is available programmatically via
+`readModelDb("Kent_2014_famotidine")()$population`.
+
+# Source trace
+
+| Equation / parameter | Famotidine alone | Combination | Source location |
+|---|---|---|---|
+| `ka` (1/h) | 0.795 | 1.81 | Table 2 |
+| `tlag` (h) | 0.344 | 0.504 | Table 2 |
+| `vc` = V/F (L) | 240 | 234 | Table 2 |
+| `kel` = ke (1/h) | 0.267 | 0.195 | Table 2 |
+| `e0` (baseline pH) | 2.13 | 2.13 | Table 3 |
+| `rmax_gastric_ph` = Emax (maximal pH) | 7.11 | 7.11 | Table 3 |
+| `ec50` (ng/mL) | 30.60 | 30.60 | Table 3 |
+| `hill` = gamma | 9.88 | 9.88 | Table 3 |
+| One compartment, first-order absorption with lag, first-order elimination | | | Methods, 2nd analysis; Results "Steady-state PK/PD model" |
+| `gastric_ph = e0 + (rmax - e0) * C^hill / (C^hill + ec50^hill)` | | | Methods equation (image) and the definitions below it |
+| `addSd`, `addSd_gastric_ph` = `fixed(0)` | | | Not reported (least-squares fits to mean data) |
+
+# Typical-value models, no virtual cohort
+
+Both layers were fitted by least squares to a single mean or literature
+profile, so the paper estimated no inter-individual variability. There is
+nothing to sample, so this vignette simulates the typical subject only. A
+stochastic VPC would add nothing.
+
+```{r models}
+mod_alone <- readModelDb("Kent_2014_famotidine")
+mod_combo <- readModelDb("Kent_2014_famotidine_ibuprofen")
+
+arms <- tibble::tribble(
+  ~arm,                                  ~model,                            ~dose, ~tau,
+  "Famotidine 40 mg BID",                "Kent_2014_famotidine",            40,    12,
+  "Ibuprofen/famotidine 26.6 mg TID",    "Kent_2014_famotidine_ibuprofen",  26.6,  8
+)
+
+# Observation rows sit on the ODE state `central`. The model has two outputs
+# (Cc and gastric_ph), so each observation carries dvid = 1 and every solve
+# uses useLinCmt = FALSE to keep the two-output mapping intact.
+make_events <- function(dose, tau, n_doses, obs_times) {
+  dplyr::bind_rows(
+    tibble(id = 1L, time = seq(0, by = tau, length.out = n_doses),
+           amt = dose, evid = 1L, cmt = "depot", dvid = NA_integer_),
+    tibble(id = 1L, time = obs_times, amt = NA_real_, evid = 0L,
+           cmt = "central", dvid = 1L)
+  ) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+solve_arm <- function(model_name, events) {
+  rxode2::rxSolve(readModelDb(model_name), events = events,
+                  useLinCmt = FALSE, returnType = "data.frame")
+}
+```
+
+# Single-dose profiles (Figure 3)
+
+Figure 3 shows each mean profile with its fitted line. The packaged models
+should reproduce those fitted lines.
+
+```{r single-dose}
+sd_times <- seq(0, 24, by = 0.05)
+single <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  ev <- make_events(arms$dose[i], arms$tau[i], 1, sd_times)
+  solve_arm(arms$model[i], ev) |>
+    dplyr::mutate(arm = sub(" (BID|TID)$", " single dose", arms$arm[i]))
+}))
+
+ggplot(single, aes(time, Cc)) +
+  geom_line() +
+  facet_wrap(~arm, ncol = 1) +
+  labs(x = "Time (h)", y = "Famotidine concentration (ng/mL)",
+       caption = "Replicates the fitted lines of Figure 3 of Kent 2014.")
+```
+
+# Steady-state concentration profiles (Figure 4)
+
+```{r steady-state}
+# Ten days of dosing reaches steady state (the longer half-life,
+# log(2)/0.195 = 3.6 h, is reached many times over). The window 216-240 h is
+# the steady-state day.
+ss_times <- sort(unique(c(seq(0, 48, by = 0.05), seq(216, 240, by = 0.005))))
+ss <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  ev <- make_events(arms$dose[i], arms$tau[i], 240 / arms$tau[i], ss_times)
+  solve_arm(arms$model[i], ev) |>
+    dplyr::mutate(id = 1L, arm = arms$arm[i])
+}))
+stopifnot(!anyNA(ss$Cc), !anyNA(ss$gastric_ph))
+
+ss_day <- ss |>
+  dplyr::filter(time >= 216) |>
+  dplyr::mutate(tad = time - 216)
+
+ggplot(ss_day, aes(tad, Cc, linetype = arm)) +
+  geom_line() +
+  labs(x = "Time over a steady-state day (h)",
+       y = "Famotidine concentration (ng/mL)", linetype = NULL,
+       caption = "Replicates Figure 4 of Kent 2014 (steady-state day).") +
+  theme(legend.position = "bottom")
+```
+
+The simulated steady-state peaks (about 102 ng/mL for 40 mg BID and
+113 ng/mL for 26.6 mg TID) and troughs (about 11 and 34 ng/mL) match the
+later cycles of Figure 4.
+
+# Steady-state intragastric pH (Figure 6)
+
+```{r ph-profile}
+ggplot(ss_day, aes(tad, gastric_ph, linetype = arm)) +
+  geom_line() +
+  geom_hline(yintercept = c(3, 3.5, 4), colour = "grey60", linewidth = 0.3) +
+  scale_y_continuous(limits = c(0, 8)) +
+  labs(x = "Time over a steady-state day (h)", y = "Intragastric pH",
+       linetype = NULL,
+       caption = "Replicates Figure 6 of Kent 2014 (steady-state day).") +
+  theme(legend.position = "bottom")
+```
+
+The Results give the time per steady-state day spent above each pH
+threshold: for BID, 16.8, 16.4 and 16.0 h above pH 3, 3.5 and 4; for TID,
+above pH 3 for all 24 h.
+
+```{r time-above}
+time_above <- ss_day |>
+  dplyr::group_by(arm) |>
+  dplyr::arrange(tad, .by_group = TRUE) |>
+  dplyr::summarise(
+    dplyr::across(
+      c(gastric_ph),
+      list(
+        above3 = ~ sum(diff(tad) * (head(.x, -1) > 3)),
+        above3.5 = ~ sum(diff(tad) * (head(.x, -1) > 3.5)),
+        above4 = ~ sum(diff(tad) * (head(.x, -1) > 4))
+      ),
+      .names = "{.fn}"
+    ),
+    min_ph = min(gastric_ph),
+    .groups = "drop"
+  )
+
+published_above <- tibble::tribble(
+  ~arm,                                ~pub3, ~pub3.5, ~pub4,
+  "Famotidine 40 mg BID",              16.8,  16.4,    16.0,
+  "Ibuprofen/famotidine 26.6 mg TID",  24,    NA,      NA
+)
+
+cmp_above <- dplyr::left_join(time_above, published_above, by = "arm")
+
+cmp_above |>
+  dplyr::transmute(
+    arm,
+    "pH > 3, simulated (h)" = round(above3, 2), "pH > 3, published (h)" = pub3,
+    "pH > 3.5, simulated (h)" = round(above3.5, 2), "pH > 3.5, published (h)" = pub3.5,
+    "pH > 4, simulated (h)" = round(above4, 2), "pH > 4, published (h)" = pub4,
+    "Minimum pH" = round(min_ph, 2)
+  ) |>
+  dplyr::rename(Regimen = arm) |>
+  knitr::kable(caption = "Hours per steady-state day above each pH threshold.")
+
+# The typical-value solve is deterministic, and the published hours are
+# printed to 0.1 h, so 0.25 h covers the rounding with room to spare. A wrong
+# EC50, gamma or Emax form moves these by hours.
+bid <- dplyr::filter(cmp_above, arm == "Famotidine 40 mg BID")
+tid <- dplyr::filter(cmp_above, arm == "Ibuprofen/famotidine 26.6 mg TID")
+stopifnot(
+  abs(bid$above3 - bid$pub3) < 0.25,
+  abs(bid$above3.5 - bid$pub3.5) < 0.25,
+  abs(bid$above4 - bid$pub4) < 0.25,
+  tid$above3 > 23.99
+)
+```
+
+# Concentration-pH relationship (Figure 5) and the pH thresholds
+
+The Results also give the plasma concentrations that hold pH above 3, 3.5
+and 4: 26.2, 27.7 and 29.1 ng/mL. Inverting the Methods equation gives
+these numbers only when Emax is read as the maximal pH, in the form
+`e0 + (Emax - e0) * ...`. The table also shows the thresholds that the
+other reading (Emax as an increment above baseline) would give; they miss
+the published values by 1.1-1.5 ng/mL.
+
+```{r thresholds}
+pd <- c(e0 = 2.13, rmax = 7.11, ec50 = 30.60, hill = 9.88)
+# Concentration at which e0 + span * C^hill / (C^hill + ec50^hill) == ph.
+inv_conc <- function(ph, span) {
+  x <- (ph - pd[["e0"]]) / span
+  pd[["ec50"]] * (x / (1 - x))^(1 / pd[["hill"]])
+}
+targets <- c(3, 3.5, 4)
+thr <- tibble(
+  pH = targets,
+  level = inv_conc(targets, pd[["rmax"]] - pd[["e0"]]),
+  increment = inv_conc(targets, pd[["rmax"]]),
+  published = c(26.2, 27.7, 29.1)
+)
+knitr::kable(
+  thr |> dplyr::rename("Target pH" = pH,
+                       "Threshold, Emax as maximal pH (ng/mL)" = level,
+                       "Threshold, Emax as increment (ng/mL)" = increment,
+                       "Threshold, published (ng/mL)" = published),
+  digits = 2
+)
+# Deterministic closed form, published to 0.1 ng/mL: the level reading must
+# agree within rounding and the increment reading must not.
+stopifnot(
+  all(abs(thr$level - thr$published) < 0.06),
+  all(abs(thr$increment - thr$published) > 1)
+)
+
+# The same relationship evaluated through the packaged model, by holding a
+# constant amount in `central` (no dose, initial condition only).
+conc_grid <- exp(seq(log(10), log(60), length.out = 60))
+pd_curve <- dplyr::bind_rows(lapply(conc_grid, function(cc) {
+  ev <- tibble(id = 1L, time = 0, amt = NA_real_, evid = 0L,
+               cmt = "central", dvid = 1L)
+  rxode2::rxSolve(mod_alone, events = ev, useLinCmt = FALSE,
+                  inits = c(depot = 0, central = cc * 240 / 1000),
+                  returnType = "data.frame")
+}))
+stopifnot(isTRUE(all.equal(pd_curve$Cc, conc_grid, tolerance = 1e-6)))
+
+ggplot(pd_curve, aes(Cc, gastric_ph)) +
+  geom_line() +
+  scale_x_log10() +
+  scale_y_continuous(limits = c(1, 8)) +
+  labs(x = "Plasma famotidine concentration (ng/mL)", y = "Intragastric pH",
+       caption = "Compare Figure 5 of Kent 2014 (see Assumptions and deviations).")
+```
+
+# PKNCA validation
+
+The Results report the steady-state AUC over 24 h as 1249 ng.h/mL for
+40 mg BID and 1737 ng.h/mL for 26.6 mg TID.
+
+```{r pknca}
+conc_nca <- ss_day |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(arm, id, time, Cc)
+stopifnot(all(tapply(conc_nca$time, conc_nca$arm, min) == 216))
+
+dose_nca <- dplyr::bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  tibble(arm = arms$arm[i], id = 1L,
+         time = seq(0, by = arms$tau[i], length.out = 240 / arms$tau[i]),
+         amt = arms$dose[i])
+}))
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_nca, Cc ~ time | arm + id),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | arm + id),
+  intervals = data.frame(start = 216, end = 240, auclast = TRUE,
+                         cmax = TRUE, cmin = TRUE),
+  options = list(auc.method = "linear")
+))
+
+reference <- data.frame(
+  arm = arms$arm,
+  auclast = c(1249, 1737)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "arm",
+  params = "auclast",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = paste(
+    "Steady-state AUC over one 24 h day (216-240 h) against the values in",
+    "the Kent 2014 Results. * differs by more than 20%."
+  )
+)
+```
+
+Both AUCs also follow in closed form from Table 2. At steady state,
+AUC(0-24) = (doses per day) x Dose / (V/F x ke): 80 / (240 x 0.267) =
+1248 ng.h/mL and 79.8 / (234 x 0.195) = 1749 ng.h/mL. The model reproduces
+these to numerical precision. The 0.7% gap to the published 1737 ng.h/mL for
+the combination is the rounding of the three-significant-figure Table 2
+values, not a model difference.
+
+```{r closed-form}
+nca_auc <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::arrange(match(arm, arms$arm))
+closed_form <- c(80 / (240 * 0.267), 3 * 26.6 / (234 * 0.195)) * 1000
+stopifnot(
+  all(abs(nca_auc$PPORRES / closed_form - 1) < 0.002),
+  all(abs(nca_auc$PPORRES / reference$auclast - 1) < 0.01)
+)
+```
+
+# Assumptions and deviations
+
+* **Typical-value models.** Both layers were least-squares fits to mean or
+  single-profile data. No inter-individual variability or residual error was
+  reported, so the residual SDs are `fixed(0)` and the models describe the
+  typical subject only.
+* **Two PK fits, one PD fit.** The two formulations were fitted
+  independently (Table 2), so they are packaged as two models. Both carry the
+  single PD fit of Table 3.
+* **Emax is a pH level.** The Methods equation is
+  `E = E0 + (Emax - E0) * C^gamma / (C^gamma + EC50^gamma)`, and the text
+  defines Emax as "the maximal intragastric pH". It is therefore encoded as
+  the plateau level `rmax_gastric_ph`, not as an increment (`lemax`). The
+  pH thresholds in the Results confirm this reading (see above).
+* **Figure 5 does not match Table 3 exactly.** The fitted curve drawn in
+  Figure 5 falls slightly below 2 at 10 ng/mL and rises above 7.11 at the top
+  of the concentration range. A curve with E0 = 2.13 and Emax = 7.11 can do
+  neither. The steady-state pH profiles in Figure 6 do run between 2.13 and
+  7.11, as do the threshold concentrations in the Results, so Table 3 is
+  used as printed. The Figure 5 caption ("Predicted intragastric pH-time
+  profiles ... following a 5-min intravenous infusion of 0.5 mg/min") also
+  does not describe the concentration-pH plot it sits under.
+* **Dosing clock.** The cross-over study dosed TID at about 08:00, 16:00 and
+  24:00 and BID at about 08:00 and 20:00. The simulations dose every 8 h and
+  every 12 h from time zero, as in Figures 4 and 6. Time of day does not
+  enter the model.
+* **Cross-over troughs not reproduced.** Table 1 reports mean Day-5
+  pre-dose famotidine troughs of 15.7 ng/mL in both regimens. That study used
+  famotidine oral suspension (40 mg/5 mL) for both regimens, not the
+  combination tablet, and the model was not fitted to it. The simulated
+  steady-state troughs (about 11 ng/mL for 40 mg BID and 34 ng/mL for the
+  26.6 mg combination TID) are shown for information only.
+* **PD source population.** The PD data come from Echizen 1988, apparently
+  from a patient with upper gastrointestinal bleeding, while the PK data
+  come from healthy-volunteer bioequivalence studies. The paper combines the
+  two layers as they are, and so does this package.

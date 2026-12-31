@@ -1,0 +1,23 @@
+names:
+- STUDY_BIM23B065_MAD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject in the multiple-ascending-dose part of the BIM23B065 phase
+  1 trial (13 days of subcutaneous dosing including a 6-day up-titration; pharmacodynamics
+  sampled on days 7 and 12); 0 = subject in the single-ascending-dose part (one dose).
+  Subject-level (time-fixed).
+reference_category: 0 (single-ascending-dose part).
+source_aliases:
+- alias: PART
+  note: '`PART` (1 = SAD, 2 = MAD) -- van Esdonk 2020 GH control stream (Online Resource
+    6); `STUDY_BIM23B065_MAD = PART - 1`.'
+  from: bullet
+example_models:
+- vanEsdonk_2020_bim23b065_gh.R
+- vanEsdonk_2020_bim23b065_prl.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family, following the
+  `STUDY_<DRUG>_PHASE1` form. The parameter stratified by it takes the level token
+  `bim23b065_mad` (`lcl_bim23b133_bim23b065_mad`).
+gloss: canonical for the BIM23B065 phase 1 multiple-ascending-dose part indicator
+section: Formulation / assay / study

@@ -1,0 +1,33 @@
+names:
+- CONMED_ANTINEO_OTHER
+type: binary
+scope: general
+units: (binary)
+description: 1 = the modelled drug's observation was collected while the patient was
+  concurrently receiving a cytotoxic antineoplastic agent that the source paper pools
+  into an unresolved "other" stratum rather than naming individually, 0 = not in that
+  stratum. A composite umbrella indicator for oncology popPK analyses that resolve
+  one or two co-administered agents by name and collapse the remainder; the exact
+  class membership is paper-specific and must be recorded in `covariateData[[CONMED_ANTINEO_OTHER]]$notes`.
+reference_category: 0 (not in the pooled other-cytotoxic stratum). As with the other
+  members of the set, the substantive meaning of the zero level is set by the source
+  paper's stratification and is documented per model.
+source_aliases:
+- alias: CM
+  note: '`CM` (category C) -- used in `Zuo_2024_apatinib.R`, where the pooled stratum
+    is platinum agents, capecitabine, and the tegafur/gimeracil/oteracil potassium
+    combination (S-1).'
+  from: bullet
+example_models: Zuo_2024_apatinib.R
+notes: 'Structurally parallel to [[CONMED_ABX]], the register''s other "the source
+  paper does not separate the individual agents" composite: use it only when the paper
+  itself pools the agents, and use per-INN indicators (`CONMED_PACLITAXEL`, `CONMED_DOXORUBICIN`,
+  `CONMED_EPIRUBICIN`, `CONMED_DECITABINE`,...) whenever the paper estimates a named-agent
+  effect. Distinct from `CONMED_CHEMO`, which is specifically the anti-PD-(L)1 mAb
+  + platinum-doublet study-design indicator with its own fixed class definition. Because
+  the pooled membership varies between papers, a positive or negative effect on clearance
+  should be read as an empirical marker of the co-treated subset rather than as a
+  transferable drug-drug-interaction estimate. Forms a mutually exclusive indicator
+  set with [[CONMED_PACLITAXEL]] and [[CONMED_ANTINEO_NONE]] in Zuo 2024.'
+gloss: canonical for concomitant non-taxane cytotoxic antineoplastic composite indicator
+section: Concomitant / prior medication

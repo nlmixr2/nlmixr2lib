@@ -1,0 +1,21 @@
+names:
+- ANN_ARBOR_LT3
+type: binary
+scope: general
+units: (binary)
+description: 1 = Ann Arbor stage I or II at study entry (lymphoma confined to one
+  side of the diaphragm), 0 = stage III or IV. Time-fixed per subject.
+reference_category: 0 (stage III or IV).
+source_aliases:
+- alias: stage
+  note: '`stage` (three-level tumour stage I/II, III, IV) -- Liu 2022. Decompose with
+    `ANN_ARBOR_LT3 = as.integer(stage <= 2)` and `ANN_ARBOR_LT4 = as.integer(stage
+    <= 3)`; then stage III = `ANN_ARBOR_LT4 - ANN_ARBOR_LT3` and stage IV = `1 - ANN_ARBOR_LT4`.'
+  from: bullet
+example_models: Liu_2022_rituximab.R
+notes: The I-II vs III-IV dichotomy anticipated in the `ANN_ARBOR_LT4` Notes, coded
+  in the same direction (less advanced stages flagged). A source whose stage covariate
+  has three levels uses both indicators rather than an ordinal column, so that each
+  level keeps its own coefficient.
+gloss: canonical for Ann Arbor stage I-II indicator
+section: Oncology

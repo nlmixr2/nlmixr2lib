@@ -1,0 +1,30 @@
+names:
+- CYP2B6_IM
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is a CYP2B6 intermediate metabolizer defined by the combined
+  516G>T (rs3745274) | 983T>C (rs28399499) SNP-vector phenotype assignment used in
+  the African paediatric antiretroviral literature: 516GT | 983TT (heterozygous loss-of-function
+  at 516) or 516GG | 983TC (heterozygous loss-of-function at 983); 0 = any other phenotype
+  (extensive, slow, or ultra-slow metabolizer; see paired canonicals `CYP2B6_SM` and
+  `CYP2B6_USM`). Time-fixed per subject (germline genotype-derived phenotype). EM
+  (516GG | 983TT) is the reference category when all three of `CYP2B6_IM`, `CYP2B6_SM`,
+  and `CYP2B6_USM` are 0.'
+reference_category: '0 (any non-IM phenotype: EM, SM, or USM).'
+example_models:
+- Bienczak_2016_nevirapine.R
+- Schalkwijk_2018_efavirenz.R
+notes: Sibling indicators `CYP2B6_SM` and `CYP2B6_USM` together encode the four-level
+  EM / IM / SM / USM phenotype with three binary columns (EM = all three zero); follows
+  the dummy-coding pattern used elsewhere in the register for multi-level categoricals
+  (e.g. `RACE_*`, `HEPIMP_MILD` / `HEPIMP_SEV` / `HEPIMP_MODSEV`). The IM grouping
+  pools the two distinct genotypes (516GT | 983TT and 516GG | 983TC) into a single
+  indicator because Bienczak 2016 Results 'Population pharmacokinetics' paragraph
+  3 reports that 'Using six rather than four 516G>T | 983T>C SNP-vector metabolizer
+  groups reduced OFV by only 5 points (df = 2, P = 0.08) and was therefore not used.'
+  Distinct from the continuous `CYP3A4` activity-score canonical (which captures probe-substrate-derived
+  activity rather than SNP-vector phenotype) and from `CYP3A5_EXPR` (binary expresser
+  indicator built on a single rs776746 genotype).
+gloss: canonical for CYP2B6 intermediate-metabolizer phenotype indicator
+section: Concomitant / prior medication

@@ -75,8 +75,8 @@ Yadav_2017_imipenem_tobramycin_PA088 <- function() {
 
   ini({
     # --- Bacterial growth and subpopulations (Table 3, FADDI-PA088, footnote a = tobramycin fit) ---
-    log10cfu0   <- 7.54;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3: Log CFU0 = 7.54 (SE 3.8%)
-    log10cfumax <- 9.56;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.56 (SE 1.8%)
+    log10_cfu0   <- 7.54;  label("Initial inoculum (log10 CFU/mL)")                                     # Table 3: Log CFU0 = 7.54 (SE 3.8%)
+    log10_cfumax <- 9.56;  label("Maximum population size; PLAT half-saturation (log10 CFU/mL)")        # Table 3: CFUmax = 9.56 (SE 1.8%)
     lk21        <- fixed(log(50.0)); label("Log replication rate constant k21 (1/h)")           # Table 3: k21 = 50 (fixed; rapid replication, ref 64)
 
     # Mean generation time per subpopulation (minutes); growth rate k12 = 60/MGT (1/h).
@@ -91,7 +91,7 @@ Yadav_2017_imipenem_tobramycin_PA088 <- function() {
     log10mf_ags <- -7.00; label("Log10 tobramycin mutation frequency; seeds IR subpopulation (unitless)")        # Table 3 footnote a: Log MUT,AGS = -7.00 (SE 5.9%)
 
     # --- Killing by imipenem (Table 3) ---
-    kmax_ipm    <- 3.34;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 3.34 (SE 5.5%)
+    kkill_ipm    <- 3.34;  label("Maximum imipenem killing rate constant (1/h)")                        # Table 3: Kmax,IPM = 3.34 (SE 5.5%)
     kc50_ss_ipm <- 0.992; label("Imipenem KC50, SS subpop (mg/L)")                                     # Table 3: KC50,SS,IPM = 0.992 (SE 33%)
     kc50_ri_ipm <- 264;   label("Imipenem KC50, RI subpop (mg/L)")                                     # Table 3: KC50,RI,IPM = 264 (SE 9.7%)
     kc50_ir_ipm <- 23.5;  label("Imipenem KC50, IR subpop (mg/L)")                                     # Table 3: KC50,IR,IPM = 23.5 (SE 11%)
@@ -100,9 +100,9 @@ Yadav_2017_imipenem_tobramycin_PA088 <- function() {
     # --- Killing by aminoglycoside (here tobramycin; Table 3 footnote a) ---
     # Kmax,AGS and Hill,AGS are shared across tobramycin and amikacin within a strain
     # (single value reported in Table 3); KC50,AGS values are AGS-specific.
-    kmax_ss_ags <- 11.8;  label("Maximum AGS killing rate, SS subpop (1/h)")                           # Table 3: Kmax,SS,AGS = 11.8 (SE 7.9%)
-    kmax_ri_ags <- 3.28;  label("Maximum AGS killing rate, RI subpop (1/h)")                           # Table 3: Kmax,RI,AGS = 3.28 (SE 26.3%)
-    kmax_ir_ags <- 11.8;  label("Maximum AGS killing rate, IR subpop (1/h)")                           # Table 3: Kmax,IR,AGS = 11.8 (SE 7.9%)
+    kkill_ss_ags <- 11.8;  label("Maximum AGS killing rate, SS subpop (1/h)")                           # Table 3: Kmax,SS,AGS = 11.8 (SE 7.9%)
+    kkill_ri_ags <- 3.28;  label("Maximum AGS killing rate, RI subpop (1/h)")                           # Table 3: Kmax,RI,AGS = 3.28 (SE 26.3%)
+    kkill_ir_ags <- 11.8;  label("Maximum AGS killing rate, IR subpop (1/h)")                           # Table 3: Kmax,IR,AGS = 11.8 (SE 7.9%)
     kc50_ss_ags <- 18.6;  label("Tobramycin KC50, SS subpop (mg/L)")                                   # Table 3 footnote a: KC50,SS,AGS = 18.6 (SE 39.6%)
     kc50_ri_ags <- 849;   label("Tobramycin KC50, RI subpop (mg/L)")                                   # Table 3 footnote a: KC50,RI,AGS = 849 (SE 5.7%)
     kc50_ir_ags <- 615;   label("Tobramycin KC50, IR subpop (mg/L)")                                   # Table 3 footnote a: KC50,IR,AGS = 615 (SE 4.1%)
@@ -129,8 +129,8 @@ Yadav_2017_imipenem_tobramycin_PA088 <- function() {
     k21 <- exp(lk21)
 
     # 1. Carrying capacity and total inoculum (log10 -> linear, CFU/mL)
-    cfumax <- 10^log10cfumax
-    cfu0   <- 10^log10cfu0
+    cfumax <- 10^log10_cfumax
+    cfu0   <- 10^log10_cfu0
     ic50sig <- 10^log10ic50sig
 
     # 2. First-order growth rate constants from mean generation time (k12 = 60/MGT(min))
@@ -159,17 +159,17 @@ Yadav_2017_imipenem_tobramycin_PA088 <- function() {
 
     # 7. Per-subpopulation killing terms (Eq 3 right-hand-side bracket):
     #    Hill-type imipenem killing with synergy on KC50,IPM plus Hill-type AGS killing.
-    kill_ss <- kmax_ipm * cipm^hill_ipm /
+    kill_ss <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ss_ipm)^hill_ipm) +
-               kmax_ss_ags * cags^hill_ags /
+               kkill_ss_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ss_ags^hill_ags)
-    kill_ri <- kmax_ipm * cipm^hill_ipm /
+    kill_ri <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ri_ipm)^hill_ipm) +
-               kmax_ri_ags * cags^hill_ags /
+               kkill_ri_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ri_ags^hill_ags)
-    kill_ir <- kmax_ipm * cipm^hill_ipm /
+    kill_ir <- kkill_ipm * cipm^hill_ipm /
                  (cipm^hill_ipm + (om_effect * kc50_ir_ipm)^hill_ipm) +
-               kmax_ir_ags * cags^hill_ags /
+               kkill_ir_ags * cags^hill_ags /
                  (cags^hill_ags + kc50_ir_ags^hill_ags)
 
     # 8. Bacterial life cycle (Eq 3-4 per subpopulation): state 2 cells replicate

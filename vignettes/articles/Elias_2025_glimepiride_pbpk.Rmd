@@ -92,8 +92,8 @@ model source.
 
 | Quantity | Parameters | Source |
 |---|---|---|
-| Fractional organ and blood-pool volumes | `fvar`, `fvgu`, `fvhv`, `fvki`, `fvli`, `fvlu`, `fvpo`, `fvve` | Archived SBML `FV*` (not printed in the paper) |
-| Fractional blood flows | `fqgu`, `fqh`, `fqki`, `fqlu` | Archived SBML `FQ*` |
+| Fractional organ and blood-pool volumes | `fvol_arterial`, `fvol_gut`, `fvol_hepatic_vein`, `fvol_kidney`, `fvol_liver`, `fvol_lung`, `fvpo`, `fvol_venous` | Archived SBML `FV*` (not printed in the paper) |
+| Fractional blood flows | `fq_gut`, `fq_hepatic_vein`, `fq_kidney`, `fq_lung` | Archived SBML `FQ*` |
 | Cardiac output, hematocrit, blood fraction | `covbw`, `fcardio`, `hct`, `fblood` | Archived SBML `COBW`, `f_cardiac_function`, `HCT`, `Fblood` |
 | Molecular weights | `mr_gli`, `mr_m1`, `mr_m2` | Archived SBML `Mr_gli`, `Mr_m1`, `Mr_m2` |
 | Partition coefficient, tissue distribution | `kp_gli`, `ftissue_gli` | Table S1 (10.02060; 0.00071 L/min) |

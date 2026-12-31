@@ -319,9 +319,9 @@ vanDyk_2026_atazanavir <- function() {
 
     propSd <- 0.118
     label("Proportional residual error (fraction)") # Table 2 proportional error 11.8% (10.9-13.3)
-    addSdChapas4 <- fixed(0.021)
+    addSd_chapas4 <- fixed(0.021)
     label("Additive residual error, CHAPAS-4 assay (mg/L)") # Table 2 footnote e: 20% of CHAPAS-4 LLOQ 0.105 mg/L
-    addSdVirtual <- fixed(0.006)
+    addSd_virtual <- fixed(0.006)
     label("Additive residual error, VirTUAL assay (mg/L)") # Table 2 footnote e: 20% of VirTUAL LLOQ 0.0300 mg/L
   })
 
@@ -380,7 +380,7 @@ vanDyk_2026_atazanavir <- function() {
 
     Cc <- central / vc
 
-    addSdLLOQ <- addSdChapas4 * (1 - STUDY_VIRTUAL) + addSdVirtual * STUDY_VIRTUAL
+    addSdLLOQ <- addSd_chapas4 * (1 - STUDY_VIRTUAL) + addSd_virtual * STUDY_VIRTUAL
     Cc ~ add(addSdLLOQ) + prop(propSd)
   })
 }

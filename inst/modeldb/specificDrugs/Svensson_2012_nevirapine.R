@@ -246,7 +246,7 @@ Svensson_2012_nevirapine <- function() {
     # =========================================================================
     lmtt_fasted <- log(0.596);  label("Typical absorption mean transit time MTT in the fasted state; FED = 0 (h)")  # Svensson 2012 Table 2 'MTT (h) fasted = 0.596 (RSE 8.70%)'
     e_fed_mtt   <- log(2.46 / 0.596);  label("Log-additive multiplicative shift on MTT for the fed state; FED = 1 (unitless)")  # Svensson 2012 Table 2 'MTT (h) fed = 2.46 (RSE 7.50%)' / 'MTT (h) fasted = 0.596'; e_fed_mtt = log(2.46/0.596) = 1.418 reproduces the 4.13-fold slowing of MTT with food
-    nn_fix      <- fixed(2);  label("Number of Savic-style transit compartments NTRANS, integer-valued (unitless)")  # Svensson 2012 Results 'Population pharmacokinetics' paragraph 1: 'In the final model, the number of transit compartments was fixed to two without significant loss of goodness of fit.'
+    ntr      <- fixed(2);  label("Number of Savic-style transit compartments NTRANS, integer-valued (unitless)")  # Svensson 2012 Results 'Population pharmacokinetics' paragraph 1: 'In the final model, the number of transit compartments was fixed to two without significant loss of goodness of fit.'
 
     # =========================================================================
     # Bioavailability (Svensson 2012 Table 2 'F (%) when TB treatment').
@@ -329,7 +329,7 @@ Svensson_2012_nevirapine <- function() {
     # exp(log(2.46 / 0.596)) = 2.46 h matches Table 2). BSV-equivalent
     # eta from the folded-in BOV term.
     mtt <- exp(lmtt_fasted + e_fed_mtt * FED + etalmtt)
-    nn  <- nn_fix
+    nn  <- ntr
     ktr <- (nn + 1) / mtt  # Savic 2007 standard formulation: (NTRANS + 1) first-order rate constants at rate ktr, all shared; ktr = (NTRANS + 1) / MTT where MTT is the depot-to-central mean transit time
 
     # Bioavailability: reference F = 1.0 modulated by the TB-treatment

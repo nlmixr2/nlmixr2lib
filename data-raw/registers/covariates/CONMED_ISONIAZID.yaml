@@ -1,0 +1,21 @@
+names:
+- CONMED_ISONIAZID
+type: binary
+scope: general
+units: (binary)
+description: 1 = isoniazid coadministered with the victim drug, 0 = no concomitant
+  isoniazid. Isoniazid inhibits CYP2A6 (and, more weakly, CYP2C19 and CYP3A), which
+  is the usual mechanism proposed for its interactions; isoniazid preventive therapy
+  is commonly co-prescribed with antiretroviral therapy.
+reference_category: 0 (no concomitant isoniazid).
+source_aliases:
+- alias: INH
+  note: '`INH` / `INH co-administration` -- Gausi 2021 Table 3 and Results.'
+  from: bullet
+example_models: Gausi_2021_efavirenz.R
+notes: Auto-approved member of the `CONMED_<INN>` family; the INN is spelled out as
+  in `CONC_ISONIAZID_MGL`. Distinct from `CONMED_INH_CC` (a time-varying isoniazid
+  concentration driving a PD term) and `CONMED_INH_DOSE` (an isoniazid dose level).
+  Record the isoniazid dose per model, since the inhibition may be dose-dependent.
+gloss: canonical for concomitant isoniazid coadministration indicator
+section: Concomitant / prior medication

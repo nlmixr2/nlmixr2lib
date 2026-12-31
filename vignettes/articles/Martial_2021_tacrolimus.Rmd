@@ -71,7 +71,7 @@ every Table 3 CV% as `100 * sqrt(variance)`.
 | `etalfdepot` | 0.131 | Table 3 36%; S2 `$OMEGA` |
 | `etaiov_fdepot_1..3` | 0.0388 (2, 3 SAME) | Table 3 'IOV F (block)' 19.7%; S2 `$OMEGA BLOCK(1)` + `SAME` |
 | `propSd` | 0.10536 | Table 3 'Whole blood' 10.5%; S2 `$SIGMA` 0.0111 |
-| `propSdDbs` | 0.24900 | Table 3 'DBS' 24.9%; S2 `$SIGMA` 0.062 |
+| `propSd_dbs` | 0.24900 | Table 3 'DBS' 24.9%; S2 `$SIGMA` 0.062 |
 | `ktr = (ntr + 1) / mtt` | n/a | S2 `$PK` `KTR` |
 | `lnfac` (Stirling log(ntr!)) | n/a | S2 `$PK` `LNFAC` |
 | `d/dt(depot)` Savic input | n/a | S2 `$DES` `DADT(1)` |

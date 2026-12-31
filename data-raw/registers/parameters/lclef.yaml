@@ -1,0 +1,8 @@
+names:
+- lclef
+type: log-transformed-pk
+role: Efflux clearance from a tissue extracellular-fluid compartment back to plasma
+  central (volume / time). Paired with `lclin`.
+example_models: Campagne_2019_cyclophosphamide_mouse.R
+gloss: canonical log-transformed tissue-to-plasma efflux clearance
+section: Log-transformed structural PK parameters

@@ -1,0 +1,22 @@
+names:
+- QMAX_BL
+type: continuous
+scope: general
+units: mL/s
+description: Subject's maximum urinary flow rate (Qmax) from uroflowmetry at the baseline
+  visit, carried into a model as a time-fixed per-subject covariate. Lower values
+  indicate more severe bladder outlet obstruction. Used in BPH disease-progression
+  and outcome models.
+source_aliases:
+- alias: Qmax
+  note: '`Qmax`, `Q max` -- D''Agate 2021 main text and Table 2 (''Baseline maximum
+    urinary flow'').'
+  from: bullet
+example_models: DAgate_2021_bph_aurs_mbma.R
+notes: 'Reference: enters as a centred term. Reference value observed: 10.2 mL/s (D''Agate
+  2021 pooled-population median). Member of the `<X>_BL` per-subject-baseline family.
+  A peak flow RATE from a voiding study, not a volume. Distinct from `URINE_FLOW`
+  (instantaneous urine production rate, mL/min, in renal-excretion models), and from
+  the urine-volume collection canonicals `URINE_VOL_24H` / `URINE_VOL_INTERVAL`.'
+gloss: canonical for baseline maximum urinary flow rate
+section: Drug exposure metrics

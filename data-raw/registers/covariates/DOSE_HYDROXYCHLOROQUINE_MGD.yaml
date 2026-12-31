@@ -1,0 +1,26 @@
+names:
+- DOSE_HYDROXYCHLOROQUINE_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: Patient's own total daily oral hydroxychloroquine dose, in mg/day of
+  hydroxychloroquine SULFATE as labelled (Plaquenil 200 mg tablets), summed across
+  the day's administrations and not normalised by body weight. Per-record covariate,
+  updated whenever the prescriber changes the dose.
+source_aliases:
+- alias: Rate
+  note: '`Rate` (multiplied by 24) -- used in `Zahr_2021_hydroxychloroquine.R` (Zahr
+    2021 Eq. 3, `CHCQ x (CL/F) = Rate`, "Rate = dose/Interdose Interval").'
+  from: bullet
+example_models: Zahr_2021_hydroxychloroquine.R
+notes: 'Reference: in the founding model it is the input rate of a steady-state relation,
+  `C = (DOSE_HYDROXYCHLOROQUINE_MGD / 24) / CL/F`, not a covariate effect on a parameter.
+  Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family, spelled out per the naming
+  ruling for new covariates. The salt is part of the definition: hydroxychloroquine
+  sulfate 200 mg contains about 155 mg of hydroxychloroquine base, so a model fitted
+  to base-equivalent doses must say so in its own notes rather than reuse this column
+  unchanged. Because the founding model has no time dimension, the column replaces
+  dosing events: a consumer puts the dose level on observation rows instead of supplying
+  `amt`.'
+gloss: canonical for total daily hydroxychloroquine sulfate dose
+section: Drug exposure metrics

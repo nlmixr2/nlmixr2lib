@@ -1,0 +1,13 @@
+names:
+- lb_rad
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  lb_rad: log-transformed radiosensitizer enhancement factor for radiation-induced
+    kill.
+example_models:
+- Cardilin_2018_radiation_radiosensitizer_mouse.R
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+gloss: canonical log-transformed radiosensitizer enhancement factor for radiation-induced
+  kill, Cardilin 2018 and Cardilin 2019 models
+section: Parameters shared within one model lineage

@@ -1,0 +1,24 @@
+names:
+- prob_escape
+role: 'Probability that a patient belongs to the "escape" latent class of a four-class
+  longitudinal tumour-size mixture model -- the progressor class, in which the drug-driven
+  kill rate is zero, the tumour grows unopposed and the baseline tumour burden is
+  larger than in the responder classes. Time-invariant per subject: it is the output
+  of a multinomial logistic regression on baseline covariates and a scalar exposure
+  metric, not a state-occupancy probability that evolves along the solve. The reference
+  (intercept) category of that regression, so its logit is fixed at 0 and the three
+  responder logits are estimated relative to it.'
+source_aliases:
+- alias: P1
+  note: '`P1` -- Chatterjee 2017 main-article Table 2 and supplementary Table 2B row
+    label.'
+  from: header
+example_models: Chatterjee_2017_pembrolizumab_mixture.R
+notes: 'Exposed as a derived model variable rather than as the observation endpoint,
+  following `Lin_2024_TB_multistate.R`, because the endpoint the source paper actually
+  observes is tumour size. Do not confuse this class probability with a clinical progression
+  probability: a patient in the escape class is one whose tumour-size trajectory the
+  model describes with no kill term, which is a modelling construct, not a RECIST
+  progressive-disease call. The four probabilities sum to 1 by construction.'
+gloss: canonical escape-subpopulation membership probability output
+section: Survival / dropout cumulative-hazard compartments

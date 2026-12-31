@@ -1,0 +1,10 @@
+names:
+- gas_constant
+type: paper-named-param
+role: Universal gas constant.
+example_models:
+- Katz_2024_argon_adultfemale_pbpk.R
+- Meid_2024_spironolactone_qsp.R
+- Michelet_2025_BI754111_mpbpk.R
+gloss: canonical universal gas constant
+section: Paper-named mechanistic parameters

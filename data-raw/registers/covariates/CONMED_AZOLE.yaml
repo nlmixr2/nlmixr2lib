@@ -1,0 +1,32 @@
+names:
+- CONMED_AZOLE
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient coadministered an azole antifungal (itraconazole, voriconazole,
+  fluconazole, ketoconazole, posaconazole, isavuconazole, or another systemic azole)
+  during the observation interval, 0 = no concomitant azole antifungal. Time-varying
+  per subject because azole exposure starts and stops during the observation period.
+reference_category: 0 (no concomitant azole antifungal).
+source_aliases:
+- alias: AZOLE
+  note: '`AZOLE` -- used in `Kirubakaran_2022_tacrolimus.R`.'
+  from: bullet
+- alias: CZ
+  note: '`CZ` -- used in `Liu_2022_tacrolimus.R` and `Liu_2022_tacrolimus_cyp3a5.R`
+    (Liu 2022 merges voriconazole, itraconazole and posaconazole into one variable
+    because few patients received any single agent; exponential effect `exp(-0.40
+    * CONMED_AZOLE)` on tacrolimus CL in pediatric HSCT recipients, `-0.39` in the
+    CYP3A5 subpopulation model).'
+  from: bullet
+example_models:
+- Kirubakaran_2022_tacrolimus.R
+- Li_2019_cyclosporine.R
+notes: Azoles are mechanism-based CYP3A4 and P-glycoprotein inhibitors with different
+  inhibitor potencies (itraconazole > voriconazole > fluconazole). The per-model `covariateData[[CONMED_AZOLE]]$notes`
+  must document (1) which azoles are pooled into the indicator, (2) any post-cessation
+  lag (Kirubakaran 2022 carries `CONMED_AZOLE = 1` for one week after azole discontinuation
+  to allow tacrolimus apparent clearance to stabilize given itraconazole's long half-life),
+  and (3) whether the indicator is a baseline-only proxy or a true time-varying flag.
+gloss: canonical for concomitant azole antifungal therapy (CYP3A4/P-gp inhibitor)
+section: Concomitant / prior medication

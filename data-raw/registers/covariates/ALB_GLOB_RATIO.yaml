@@ -1,0 +1,18 @@
+names:
+- ALB_GLOB_RATIO
+type: continuous
+scope: general
+units: (ratio)
+description: 'Serum albumin-to-globulin ratio (A/G ratio): serum albumin divided by
+  serum globulin, both in g/L, where globulin is total protein minus albumin. A low
+  ratio reflects hypoalbuminaemia, hyperglobulinaemia or both, and is used as a composite
+  marker of systemic inflammation, nutritional status and disease burden. The bare
+  name is the current value; document baseline-vs-time-varying status per model via
+  `covariateData[[ALB_GLOB_RATIO]]$notes`.'
+example_models: Zhou_2026_rituximab.R
+notes: 'Reference: used with power scaling `(ALB_GLOB_RATIO / ref)^exponent`. Reference
+  value observed: 1.55 (Zhou 2026 modelling-cohort mean). Distinct from `ALB` (albumin
+  alone) and `TPRO` (albumin plus globulin); Zhou 2026 screened all three and retained
+  only the ratio.'
+gloss: canonical for serum albumin-to-globulin ratio
+section: Renal-replacement-therapy (RRT) family -- section-header policy

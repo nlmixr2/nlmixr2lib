@@ -22,6 +22,10 @@ library(ggplot2)
 * Citation: `r rxode2::rxode(readModelDb("Ji_2025_eravacycline"))$reference`
 * Description: `r rxode2::rxode(readModelDb("Ji_2025_eravacycline"))$description`
 * Article: <https://doi.org/10.1128/aac.01065-24>
+* Conference abstract: Ji X, Mak W, Xiang X, Li Y, Zhu X. Population
+  pharmacokinetics and pharmacodynamics of eravacycline against pulmonary
+  infections. PAGE 31 (2023) Abstr 10320.
+  <https://www.page-meeting.org/?abstract=10320>
 
 Ji and colleagues re-analysed the Phase I bronchopulmonary-disposition study of
 intravenous eravacycline (TP-434-006) to build a population PK model of total
@@ -72,7 +76,7 @@ after the last dose; each subject contributed one BAL at one of the same times.
 | `lvp` | log(39 L) | Table 1 (Vp1) |
 | `lq2` | log(23.5 L/h) | Table 1 (Q2) |
 | `lvp2` | log(122 L) | Table 1 (Vp2) |
-| `lfelf` | log(8.26) | Table 1 ('Ratio'); supplement eq. 12 |
+| `lkpu_elf` | log(8.26) | Table 1 ('Ratio'); supplement eq. 12 |
 | `fucoef`, `fupow` | 0.141, 0.873 (fixed) | Supplement eq. 1 and 9 |
 | `e_wt_cl`, `e_wt_q`, `e_wt_q2` | 0.75 (fixed) | Table 1 footnote a |
 | `e_wt_vc`, `e_wt_vp`, `e_wt_vp2` | 1 (fixed) | Table 1 footnote a |

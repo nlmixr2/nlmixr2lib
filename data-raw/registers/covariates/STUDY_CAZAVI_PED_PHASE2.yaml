@@ -1,0 +1,23 @@
+names:
+- STUDY_CAZAVI_PED_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record belongs to one of the two pediatric phase 2 studies of
+  the Franzese 2022 pooled ceftazidime-avibactam analysis (cIAI, NCT02475733, and
+  cUTI, NCT02497781; multiple-dose, children aged 3 months to < 18 years); 0 = any
+  other study, including the single-dose pediatric phase 1 study NCT01893346 and every
+  adult study.
+reference_category: 0 (any other study).
+example_models:
+- Franzese_2022_ceftazidime.R
+- Franzese_2022_avibactam.R
+notes: 'Specific scope; member of the `STUDY_<DRUG>_PHASE<N>` family alongside `STUDY_CAZAVI_PHASE2`
+  / `STUDY_CAZAVI_PHASE3`. Kept separate from `STUDY_CAZAVI_PHASE2` so a single covariate
+  data set can drive both Franzese 2022 analytes, which place these records in different
+  residual strata. Purely a residual-error switch: it carries no structural effect
+  (the pediatric study-level thetas `CLPED`, `V1PED`, `CLPP-STUDY15` and `V1POP-STUDY15`
+  are all held at 0 in the final avibactam control stream).'
+gloss: canonical for the Franzese 2022 ceftazidime-avibactam pediatric phase 2 study
+  indicator
+section: Formulation / assay / study

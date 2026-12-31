@@ -1,0 +1,30 @@
+names:
+- ke12
+- ke21
+type: paper-named-param
+role: 'First-order rate constants (1 / time) of a **two-compartment biophase (effect-site)
+  distribution model**, in which the observed effect is driven by the concentration
+  in a *central* effect compartment (`effect1`) that exchanges not only with the central
+  PK compartment -- at [[ke0]], in both directions -- but also with a *peripheral*
+  effect compartment (`effect2`). `ke12` carries drug from `effect1` to `effect2`
+  and `ke21` carries it back:'
+source_aliases:
+- alias: ke12
+  note: '`ke12`, `ke21`, `Ke12`, `Ke21` -- equivalent paper notation; this is the
+    spelling the two-compartment-biophase literature itself uses.'
+  from: bullet
+example_models: BlussevanOudAlblas_2019_propofol_bis.R
+notes: Deliberately NOT named `k12` / `k21`. Those canonicals are bound to central-to-`peripheral1`
+  exchange of the *pharmacokinetic* disposition model, and a two-compartment biophase
+  model normally carries a two-compartment PK model as well -- so reusing them would
+  put four distinct rate constants into two names. The `e` marker is the same one
+  that distinguishes [[ke0]] from [[kel]], and the digit pair is read against the
+  biophase chain (`effect1` = 1, `effect2` = 2), not against the PK compartment numbering.
+  A one-compartment biophase needs neither name and uses the bare `effect` compartment
+  with `ke0` only; reach for this pair only when the source paper actually estimates
+  a peripheral effect compartment. Note that `ke0` retains its usual double duty in
+  this structure -- it is both the rate constant *into* `effect1` from plasma and
+  the rate constant for drug loss *out of* `effect1` -- so the biophase is still massless
+  and still equilibrates to `Cc` at steady state.
+gloss: canonical two-compartment biophase inter-compartmental rate constants
+section: Paper-named mechanistic parameters

@@ -121,6 +121,8 @@ Baaz_2023_panitumumab_folfox <- function() {
     )
   )
 
+  paper_specific_parameters <- c("llambda")
+
   compartmentData <- list(
     tumor_size = list(
       analyte = "tumor size (sum of the largest diameters of the target lesions, RECIST 1.1)",

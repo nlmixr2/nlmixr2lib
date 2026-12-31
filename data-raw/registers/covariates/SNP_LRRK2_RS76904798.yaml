@@ -1,0 +1,20 @@
+names:
+- SNP_LRRK2_RS76904798
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *LRRK2*-region single-nucleotide polymorphism
+  rs76904798, a Parkinson's disease risk locus. 1 = at least one mutant allele (heterozygous
+  or homozygous carrier); 0 = no mutant allele. Time-fixed per subject (germline genotype).
+reference_category: 0 (no mutant allele).
+source_aliases:
+- alias: rs76904798
+  note: '`rs76904798` -- Jin 2024 (Methods ''SNP selection''; Table S1 row ''rs76904798''
+    352 major / 124 heterozygous / 5 minor homozygous; Data S1 `$INPUT` column `rs76904798`).
+    Same orientation as the canonical, no value transformation.'
+  from: bullet
+example_models: Jin_2024_parkinson_progression.R
+notes: Member of the `SNP_<GENE>_RS<rsid>` family. Distinct from `SNP_LRRK2_RS34637584`
+  (p.G2019S).
+gloss: canonical for LRRK2-region rs76904798 mutant-allele carrier indicator
+section: Pharmacogenomic SNPs

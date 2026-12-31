@@ -1,0 +1,23 @@
+names:
+- prob_clinresp
+role: Probability (0..1) that a patient with inflammatory bowel disease achieves CLINICAL
+  RESPONSE, a symptom-based improvement relative to the patient's own baseline score,
+  in a static landmark exposure-response logistic model.
+example_models:
+- PonceBobadilla_2023_upadacitinib_induction_clinresp.R
+- Mohamed_2020_upadacitinib_clinresp.R
+- Mukherjee_2018_tofacitinib_clinresp_dose.R
+- Mukherjee_2018_tofacitinib_clinresp_cav.R
+- Mukherjee_2018_tofacitinib_clinresp_ctrough.R
+- Yu_2024_ulcerativeColitis_clinresp_mbma.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
+  the response criterion per model**: in the founding paper it is a decrease in the
+  Adapted Mayo score of >= 2 points and >= 30% from baseline plus a rectal-bleeding
+  subscore decrease of >= 1 or an absolute rectal-bleeding subscore <= 1. Response
+  is the RELATIVE, within-patient counterpart of the absolute-threshold `prob_clinrem`,
+  in the same way `prob_endoimp` relates to `prob_endorem`; event rates differ sharply
+  between the two. Distinct from the Crohn''s disease index-drop outputs `prob_cdai70`
+  / `prob_cdai100`, whose criterion is a fixed CDAI point reduction, and from the
+  generic `prob_response`.'
+gloss: canonical clinical-response probability output
+section: Paper-specific PD-endpoint output states

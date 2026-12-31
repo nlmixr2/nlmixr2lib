@@ -1,0 +1,46 @@
+names:
+- BACT
+type: categorical
+scope: specific
+units: (categorical)
+description: Integer-coded indicator of the bacterial strain used in an in vitro time-kill
+  experiment. Each level represents a structurally distinct strain (e.g., wild-type
+  ATCC reference vs a clinical isolate with a specific resistance pattern); models
+  switch between strain-specific structural parameters at the indicator value. Paper-specific
+  level coding is documented per-file in `covariateData[[BACT]]$notes`.
+reference_category: paper-specific (typically the wild-type ATCC reference strain;
+  e.g., BACT = 2 in Mohamed 2016).
+example_models:
+- Mohamed_2016_colistin_meropenem.R
+- Zhao_2024_ciprofloxacin_colistin_invitro.R
+- Zhao_2024_ciprofloxacin_colistin_plasma.R
+- Zhao_2024_ciprofloxacin_colistin_kidney.R
+- HernandezLozano_2025_apramycin_invitro.R
+- HernandezLozano_2025_apramycin_mouse.R
+- HernandezLozano_2025_apramycin_human.R
+- Ho_2025_betalactam_pbp78_CRAB.R
+- Chauzy_2019_aztreonam_avibactam.R
+- Zhou_2019_linezolid_invitro.R
+- Mahadevan_2026_polymyxinB_mbm.R
+- Alexandre_2025_delafloxacin.R
+- Alexandre_2025_ciprofloxacin.R
+- Cha_2025_phage_clinical_qsp.R
+- Azzariti_2023_pradofloxacin_marbofloxacin_Spseudintermedius.R
+- Azzariti_2023_pradofloxacin_marbofloxacin_Saureus.R
+- Azzariti_2023_pradofloxacin_marbofloxacin_Ecoli.R
+notes: 'Specific scope because the per-level strain identity is defined by the source
+  experiment. New in vitro time-kill extractions should reuse this canonical and document
+  the per-level strain mapping in covariate notes. Levels are integer codes with no
+  shared meaning across papers, and there need be no reference level: Zhao 2024 gives
+  every level its own parameter set rather than contrasting against a baseline, whereas
+  Mohamed 2016 treats the wild-type ATCC strain as the reference. A level codes the
+  strain and nothing else: when the source parameter table is indexed by strain *and*
+  a separately-varied experimental condition, register (or reuse) a canonical for
+  that condition and switch on the pair, rather than multiplying the two factors into
+  composite `BACT` levels. `HernandezLozano_2025_apramycin_invitro.R` is the founding
+  example -- Table 1 of that paper indexes the in vitro drug-effect parameters by
+  strain and by growth-medium pH, so the file carries `BACT` (591 / 700336) alongside
+  `PH_MEDIUM` (6 / 7.4); composite levels would have made a single canonical carry
+  two independent factors, so a model varying strain at fixed pH could not be expressed.'
+gloss: canonical for bacterial-strain indicator in in vitro time-kill models
+section: Formulation / assay / study

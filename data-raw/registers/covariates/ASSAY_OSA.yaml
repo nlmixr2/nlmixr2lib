@@ -1,0 +1,56 @@
+names:
+- ASSAY_OSA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = factor VIII activity measured by the one-stage activated partial
+  thromboplastin time (APTT) clotting assay (OSA); 0 = measured by the chromogenic
+  substrate assay (CSA). Per-observation (per-row) binary indicator. Used to switch
+  (a) a multiplier capturing the systematic activity bias between the two assay platforms
+  -- applied either to bioavailability (Abrantes 2017) or directly to the predicted
+  FVIII activity (Valke 2024) -- and (b) the residual-error magnitudes, which differ
+  between the two platforms.
+reference_category: 0 (CSA). The column's coding is fixed (1 = OSA, 0 = CSA), but
+  which level a given model treats as its *structural* reference scale is a per-model
+  property and must be recorded in that model's `covariateData` notes. `Abrantes_2017_moroctocog.R`
+  estimates its typical parameters on the CSA scale (F = 1 anchor at CSA, the assay
+  used to calibrate the European-Union potency labels for Refacto AF) and applies
+  its effects to the OSA rows; `Valke_2024_factorviii.R` and its PD siblings estimate
+  CL / V1 on the OSA scale and therefore apply their effects to the CSA (`ASSAY_OSA
+  = 0`) rows.
+source_aliases:
+- alias: METH1
+  note: '`METH1` -- used in `Abrantes_2017_moroctocog.R` (Abrantes 2017 Table 2 footnote
+    g: OSA-central indicator on the bioavailability multiplier and on the proportional
+    residual-error magnitude).'
+  from: bullet
+- alias: ASSAY
+  note: '`ASSAY` (1 = OSA, 2 = CSA, so `ASSAY_OSA = 2 - ASSAY`) -- used in `Bukkems_2023_lonoctocogAlfa.R`
+    (Bukkems 2023 Appendix S2 control stream; Table 2 ''OSA instead of CSA'' 0.53).'
+  from: bullet
+example_models:
+- Abrantes_2017_moroctocog.R
+- Valke_2024_factorviii.R
+- Valke_2024_factorviii_thrombinPeak.R
+- Valke_2024_factorviii_thrombinPotential.R
+- Valke_2024_factorviii_plasminPeak.R
+- Bukkems_2022_factorviii.R
+- Bukkems_2022_factorviii_thrombinPeak.R
+- Bukkems_2022_factorviii_thrombinPotential.R
+- Bukkems_2022_factorviii_plasminPeak.R
+- Bukkems_2023_lonoctocogAlfa.R
+notes: 'Specific scope because OSA-vs-CSA is a FVIII-domain bioanalytical contrast
+  (the OSA is a functional clotting assay that uses patient APTT-based clot formation;
+  the CSA is an amidolytic chromogenic substrate assay). The direction and magnitude
+  of the OSA-CSA discrepancy are product-dependent: B-domain-deleted recombinant FVIII
+  products read *lower* by OSA than CSA (Abrantes 2017 Discussion; Lippi 2008; Hubbard
+  2013), whereas for the plasma-derived VWF/FVIII concentrate of Valke 2024 the CSA
+  read 6.1% lower than the OSA (correction factor 0.939). Do not carry a magnitude
+  across models; source it per product. Per-observation (per-row) when a dataset mixes
+  assays -- Valke 2024 assayed every sample by both methods, so the same nominal sampling
+  time appears twice with different `ASSAY_OSA` values. Paired with `ASSAY_OSA_LOCAL`
+  to capture an additional inter-laboratory shift for OSA performed at non-central
+  laboratories.'
+gloss: canonical for one-stage clotting (OSA) vs chromogenic substrate assay (CSA)
+  bioanalytical method indicator for factor VIII activity
+section: Formulation / assay / study

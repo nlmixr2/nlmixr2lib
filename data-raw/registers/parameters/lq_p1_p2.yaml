@@ -1,0 +1,24 @@
+names:
+- lq_p1_p2
+type: log-transformed-pk
+role: One-way (unidirectional) inter-compartmental clearance carrying drug from `peripheral1`
+  into `peripheral2` (volume / time), with no return flow along the same path.
+source_aliases:
+- alias: Q3
+  note: '`Q3` -- used in `Tiraboschi_2023_avalglucosidaseAlfa.R` for the one-way V2
+    -> V3 clearance.'
+  from: bullet
+example_models: Tiraboschi_2023_avalglucosidaseAlfa.R
+notes: Deliberately NOT `lq2`. `lq` / `lq2` / `lq3` are mamillary canonicals -- bidirectional
+  exchange between `central` and the first / second / third peripheral compartment.
+  `lq_p1_p2` names a flow that neither starts nor ends at `central` and that runs
+  in one direction only, so reusing `lq2` would overload a bidirectional canonical
+  with a directional concept. Directional naming follows the register's existing practice
+  of giving one-way flows their own names when direction is load-bearing (`kbm` biliary,
+  `lcl_csf` one-way CSF-to-plasma). Pairs with `lq_p2_c` to close a catenary / cyclic
+  topology `central <-> peripheral1 -> peripheral2 -> central`. The source-to-destination
+  token pattern `_<from>_<to>` (`p1`, `p2`, `c` for `peripheral1`, `peripheral2`,
+  `central`) is available to future catenary models.
+gloss: canonical log-transformed one-way peripheral1-to-peripheral2 inter-compartmental
+  clearance
+section: Log-transformed structural PK parameters

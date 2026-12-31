@@ -1,0 +1,28 @@
+names:
+- AUC_FENEBRUTINIB
+type: continuous
+scope: specific
+units: h*ng/mL
+description: Individual steady-state daily (0-24 h) area under the plasma concentration-time
+  curve of fenebrutinib (GDC-0853), a noncovalent Bruton's tyrosine kinase inhibitor,
+  used as the time-fixed exposure driver of fenebrutinib exposure-response models.
+  0 for placebo-treated subjects.
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- Chan 2020 Model S2 / Model S3 NONMEM `$PRED` column name. No value
+    transformation.'
+  from: bullet
+example_models:
+- Chan_2020_fenebrutinib_acr.R
+- Chan_2020_fenebrutinib_das28.R
+notes: 'Reference: enters saturable Emax forms `AUC_FENEBRUTINIB / (AUC50 + AUC_FENEBRUTINIB)`.
+  Half-maximal values: 2650 h*ng/mL for the ACR20/50/70 logit drug effect, 293 h*ng/mL
+  for the DAS28 (CRP) drug effect (Chan 2020 Tables S4 and S5). Specific scope; fenebrutinib-specific.
+  Follows the `AUC_<DRUG>` sibling family (`AUC_IBRU`, `AUC_EMPA`, `AUC_LCM`, ...).
+  Chan 2020 derived it as the empirical Bayes estimate of the companion popPK model
+  `Chan_2020_fenebrutinib.R` at the NOMINAL dose (dose intensity >= 99.3% per arm);
+  users can regenerate it from that model as the 0-24 h AUC at steady state. Phase
+  2 medians (Chan 2020 Figure S3): about 1200, 3400 and 7000 h*ng/mL for 50 mg QD,
+  150 mg QD and 200 mg BID.'
+gloss: canonical for steady-state daily AUC(0-24) of fenebrutinib
+section: Drug exposure metrics

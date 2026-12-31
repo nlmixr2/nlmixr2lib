@@ -1,0 +1,22 @@
+names:
+- PCSK9
+type: continuous
+scope: general
+units: ng/mL
+description: 'Baseline unbound serum proprotein convertase subtilisin/kexin type 9
+  (PCSK9) concentration. Units: document per-model in `covariateData[[PCSK9]]$units`
+  if a different unit -- typically nM -- is used in a given model; conversion uses
+  a PCSK9 molecular weight of ~72 kDa, so 1 nM ~= 72 ng/mL.'
+example_models:
+- Kuchimanchi_2018_evolocumab.R
+- Nicolas_2019_alirocumab.R
+- Yan_2023_tafolecimab.R
+notes: 'Reference: used with power scaling `(PCSK9 / ref)^exponent`. Reference values
+  observed: 425 ng/mL (= 5.9 nM) in `Kuchimanchi_2018_evolocumab.R` (population median).
+  PCSK9 is the pharmacological target of anti-PCSK9 monoclonal antibodies (evolocumab,
+  alirocumab, etc.); baseline PCSK9 drives the magnitude of target-mediated elimination
+  and is a recurring covariate in anti-PCSK9 popPK models. Baseline (time-fixed) covariate;
+  patients with missing baseline PCSK9 are typically excluded from analyses that include
+  PCSK9 as a covariate.'
+gloss: canonical for baseline unbound serum PCSK9 concentration
+section: Hypercholesterolemia biomarkers

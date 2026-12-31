@@ -1,0 +1,36 @@
+names:
+- IC50_VIABILITY
+type: continuous
+scope: specific
+units: umol/L
+description: 'Drug concentration producing 50% inhibition of tumour (or other) cell
+  viability in an in vitro viability assay, for the specific drug, cell line and assay
+  conditions of the record. Supplied as a per-record (per-curve) data column so that
+  one in vitro PK/PD model can span many cell lines and source studies, each with
+  its own known potency. A functional growth-inhibition potency of the drug in a cell
+  population, not the inhibitory potency at a molecular target. Units: document per
+  model via `covariateData[[IC50_VIABILITY]]$units`; nM is also common in the source
+  literature and must be converted to the units of the modelled concentration state.'
+source_aliases:
+- alias: IC50
+  note: '`IC50` -- Wanika 2024 Table 1 (''IC50 (umol/L)'') and supplementary Tables
+    S1-S4 (column ''IC50 (uM)''), digitised per curve from each source study''s 72-h
+    assay and supplied as a Monolix regressor; same orientation, no value transformation.'
+  from: bullet
+example_models:
+- Wanika_2024_alectinib.R
+- Wanika_2024_crizotinib.R
+- Wanika_2024_erlotinib.R
+- Wanika_2024_gefitinib.R
+notes: 'Reference: enters as the half-maximal concentration of an Imax inhibition
+  term. Distinct from the `IC50_<TARGET>` family (`IC50_SERT`, `IC50_CTLA4`, `IC50_NEURAMINIDASE`),
+  which names a drug''s inhibitory potency against a molecular target; `VIABILITY`
+  names the assay readout, not a target, so it is not a member of that family. Pairs
+  with `IMAX_VIABILITY`, which must come from the same assay. Must be strictly positive
+  on every record. Where the model applies the IC50 to an intracellular rather than
+  a medium concentration (as Wanika 2024 does), the supplied value is still the nominal
+  medium-concentration IC50 reported by the source study; record that in the model
+  notes.'
+gloss: canonical for the in vitro cell-viability IC50 of a drug in a given cell line
+  supplied as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

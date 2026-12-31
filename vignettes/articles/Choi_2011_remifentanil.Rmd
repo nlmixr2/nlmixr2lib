@@ -226,8 +226,8 @@ The PK driver is the upstream Kang 2007 popPK; the PD observation (TLMC) is dime
 # to published 3 ug/kg/min remifentanil exposure values.
 sim_3 <- dplyr::filter(sim, cohort == "older 3 ug/kg/min")
 
+stopifnot(all(is.finite(sim_3$Cc)))
 sim_nca <- sim_3 %>%
-  dplyr::filter(!is.na(Cc)) %>%
   dplyr::select(id, time, Cc, cohort)
 
 # Guarantee a time = 0 row per (id, cohort); pre-dose Cc = 0 for IV bolus / infusion

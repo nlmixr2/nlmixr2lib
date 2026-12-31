@@ -1,0 +1,32 @@
+names:
+- lkeff_milk
+- keff_milk
+type: paper-named-param
+role: First-order rate constant (1 / time) for loss of drug out of the canonical `milk`
+  compartment to a sink, lumping removal of milk from the breast by feeding or expression
+  together with milk turnover into a single rate. Enters as the `- keff_milk * milk`
+  term of the milk ODE, exactly as its `lkeff_rbc` / `lkeff_pbmc` siblings enter theirs.
+  Use it only for a UNIDIRECTIONAL milk model in which nothing returns from milk to
+  plasma; when the milk compartment exchanges back with `central`, the transfer is
+  a `k_<from>_<to>` pair (`k_central_milk` / `k_milk_central`) or a `q_milk` / `kp_milk`
+  clearance parameterisation instead.
+source_aliases:
+- alias: kmilk_e
+  note: '`kmilk_e` -- used in `Baklouti_2026_amoxicillin.R` (paper symbol `k_milk,e`,
+    "the elimination rate constant of amoxicillin from milk").'
+  from: bullet
+example_models: Baklouti_2026_amoxicillin.R
+notes: 'Registered by the maintainers 2026-09-02 (PMC13206287). Extends the `keff_<pool>`
+  efflux family from intracellular analyte pools (`rbc_<analyte>`, `pbmc_<analyte>`)
+  to a secretory matrix compartment; the family''s Role sentence already described
+  the quantity verbatim. Distinct from `kmilkinf` (`Wattanakul_2024_primaquine_motherinfant.R`),
+  which is the dyad milk-to-infant-depot transfer normally fixed high, and from `k_milk_central`,
+  which returns drug to plasma. Lumped in the same sense as its siblings, and in this
+  founding case deliberately so: Baklouti 2026''s Discussion notes that "in our model,
+  the drug is continuously eliminated from the milk compartment, whereas in reality,
+  this elimination occurs only at the time of feedings", which makes the resulting
+  relative-infant-dose estimate conservative. The ratio `k_central_milk / keff_milk`
+  is the model''s steady-state milk:plasma AUC ratio whenever `vmilk == vc`, which
+  is the natural closed-form falsifier for an extraction using this name.'
+gloss: canonical first-order elimination rate constant out of the breast-milk compartment
+section: Paper-named mechanistic parameters

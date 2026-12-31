@@ -1,0 +1,34 @@
+names:
+- PRIOR_ANTHRACYCLINE_DOSE
+type: continuous
+scope: specific
+units: mg/m^2
+description: 'Cumulative dose of anthracycline chemotherapy received by the subject
+  prior to the first dose analysed in the current popPK / popPK-PD model, expressed
+  in doxorubicin-equivalent body-surface-area-normalised mg/m^2. Time-fixed per subject
+  for the analysis window (the running cumulative anthracycline dose at the first
+  observed dose). Units: doxorubicin-equivalent.'
+source_aliases:
+- alias: PCAMT
+  note: '`PCAMT` -- Kunarajah 2017 NM-TRAN convention ("Prior Cumulative Anthracyclines
+    aMounT"; doxorubicin-equivalent mg/m^2).'
+  from: bullet
+example_models: Kunarajah_2017_doxorubicin.R
+notes: 'Reference: typically used as a linear shift (`(1 + theta * (PRIOR_ANTHRACYCLINE_DOSE
+  - ref))`) on a baseline parameter (e.g., baseline cardiac troponin I before the
+  next anthracycline cycle). Reference values observed: 90 mg/m^2 (Kunarajah 2017,
+  cohort median). Distinct from `PRIOR_ANTICANCER` (a binary modality indicator, 1
+  = any prior anticancer therapy) -- `PRIOR_ANTHRACYCLINE_DOSE` carries the actual
+  cumulative dose, restricted to the anthracycline drug class (doxorubicin, daunorubicin,
+  epirubicin, idarubicin), and is the column needed when the source paper''s effect
+  is dose-response in the prior-exposure regime rather than presence / absence. When
+  a paper records anthracycline exposure as anthracycline-class-by-class doses and
+  the model effect aggregates them, sum to a single doxorubicin-equivalent value before
+  populating this column (use the published bone-marrow / cardiotoxicity isoeffective
+  conversion factors). When a paper distinguishes the type of anthracycline (e.g.,
+  doxorubicin vs daunorubicin separately), register parallel canonicals (`PRIOR_DOXORUBICIN_DOSE`,
+  `PRIOR_DAUNORUBICIN_DOSE`) rather than overloading this name. Scope: specific because
+  the column meaning is intrinsically tied to anthracycline-class chemotherapy exposure;
+  promote to general if a second paper ratifies the same definition.'
+gloss: canonical for prior cumulative anthracycline dose
+section: Concomitant / prior medication

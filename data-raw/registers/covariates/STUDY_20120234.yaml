@@ -1,0 +1,18 @@
+names:
+- STUDY_20120234
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record comes from study 20120234 (NCT02016729), the phase 1b
+  study of navtemadlin 60-360 mg once daily (7 days on / 7 days off) in patients with
+  relapsed/refractory acute myeloid leukemia (monotherapy arm); 0 = the record comes
+  from study 20120106 (NCT01723020), the first-in-human phase 1 study in advanced
+  TP53 wild-type solid tumors or multiple myeloma. Constant within a patient.
+reference_category: 0 (study 20120106).
+example_models: Taylor_2021_navtemadlin_QTcF.R
+notes: Member of the `STUDY_<id>` family. Study 20120234 enrolled only AML patients,
+  so the indicator is confounded with `DIS_AML` in this pool; the paper attributes
+  the effect to the study ('residual error SD with a study effect') and found no tumor-type
+  effect on the intercept or slope, so the study form is used.
+gloss: canonical for the navtemadlin (KRT-232) phase 1b AML study 20120234 indicator
+section: Formulation / assay / study

@@ -88,7 +88,7 @@ Navid_2016_theophylline_pbpk <- function() {
       source_name = "sex",
       units = "(binary)",
       type = "binary",
-      reference = "0 (male)"
+      reference_category = "0 (male)"
     ),
     HEPFUNC_REL = list(
       description = paste(
@@ -101,7 +101,7 @@ Navid_2016_theophylline_pbpk <- function() {
       source_name = "Delta_met",
       units = "(unitless)",
       type = "continuous",
-      reference = "1 (reference group)"
+      notes = "Reference: 1 (reference group)."
     ),
     RENALFUNC_REL = list(
       description = paste(
@@ -114,7 +114,7 @@ Navid_2016_theophylline_pbpk <- function() {
       source_name = "Delta_ren",
       units = "(unitless)",
       type = "continuous",
-      reference = "1 (reference group)"
+      notes = "Reference: 1 (reference group)."
     ),
     BODYFAT_PCT = list(
       description = paste(
@@ -128,9 +128,8 @@ Navid_2016_theophylline_pbpk <- function() {
       ),
       source_name = "Phi",
       units = "%",
-      notes = "Units: percent.",
-      type = "continuous",
-      reference = "24.932 (men) / 37.5 (women)"
+      notes = "Units: percent. Reference: 24.932 (men) / 37.5 (women).",
+      type = "continuous"
     )
   )
 
@@ -487,13 +486,13 @@ Navid_2016_theophylline_pbpk <- function() {
     # composite equals the tabulated coefficient; the 'Rest of body'
     # entries of exactly 1.00 for CIP and PX are what an unadjusted
     # coefficient with BP = 1 gives. See the vignette Errata.
-    bp_thp <- fixed(1)
+    bpr_thp <- fixed(1)
     label("Blood-to-plasma ratio, theophylline (unitless)")  # not reported; see Errata
-    bp_caf <- fixed(1)
+    bpr_caf <- fixed(1)
     label("Blood-to-plasma ratio, caffeine (unitless)")  # not reported; see Errata
-    bp_px <- fixed(1)
+    bpr_px <- fixed(1)
     label("Blood-to-plasma ratio, paraxanthine (unitless)")  # not reported; see Errata
-    bp_cip <- fixed(1)
+    bpr_cip <- fixed(1)
     label("Blood-to-plasma ratio, ciprofloxacin (unitless)")  # not reported; see Errata
 
     # ==================================================================
@@ -709,57 +708,57 @@ Navid_2016_theophylline_pbpk <- function() {
 
     # ---- emergent (venous-equilibrium) concentrations, Eq 1 ----------
     # Eq 1 divides the tissue concentration by P(alpha:plasma)/BP.
-    cv_adipose_thp <- adipose_thp * bp_thp / kp_adipose_thp
-    cv_bone_thp <- bone_thp * bp_thp / kp_bone_thp
-    cv_brain_thp <- brain_thp * bp_thp / kp_brain_thp
-    cv_gut_thp <- gut_thp * bp_thp / kp_gut_thp
-    cv_heart_thp <- heart_thp * bp_thp / kp_heart_thp
-    cv_kidney_thp <- kidney_thp * bp_thp / kp_kidney_thp
-    cv_liver_thp <- liver_thp * bp_thp / kp_liver_thp
-    cv_lung_thp <- lung_thp * bp_thp / kp_lung_thp
-    cv_muscle_thp <- muscle_thp * bp_thp / kp_muscle_thp
-    cv_other_thp <- other_thp * bp_thp / kp_other_thp
-    cv_skin_thp <- skin_thp * bp_thp / kp_skin_thp
-    cv_spleen_thp <- spleen_thp * bp_thp / kp_spleen_thp
+    cv_adipose_thp <- adipose_thp * bpr_thp / kp_adipose_thp
+    cv_bone_thp <- bone_thp * bpr_thp / kp_bone_thp
+    cv_brain_thp <- brain_thp * bpr_thp / kp_brain_thp
+    cv_gut_thp <- gut_thp * bpr_thp / kp_gut_thp
+    cv_heart_thp <- heart_thp * bpr_thp / kp_heart_thp
+    cv_kidney_thp <- kidney_thp * bpr_thp / kp_kidney_thp
+    cv_liver_thp <- liver_thp * bpr_thp / kp_liver_thp
+    cv_lung_thp <- lung_thp * bpr_thp / kp_lung_thp
+    cv_muscle_thp <- muscle_thp * bpr_thp / kp_muscle_thp
+    cv_other_thp <- other_thp * bpr_thp / kp_other_thp
+    cv_skin_thp <- skin_thp * bpr_thp / kp_skin_thp
+    cv_spleen_thp <- spleen_thp * bpr_thp / kp_spleen_thp
 
-    cv_adipose_caf <- adipose_caf * bp_caf / kp_adipose_caf
-    cv_bone_caf <- bone_caf * bp_caf / kp_bone_caf
-    cv_brain_caf <- brain_caf * bp_caf / kp_brain_caf
-    cv_gut_caf <- gut_caf * bp_caf / kp_gut_caf
-    cv_heart_caf <- heart_caf * bp_caf / kp_heart_caf
-    cv_kidney_caf <- kidney_caf * bp_caf / kp_kidney_caf
-    cv_liver_caf <- liver_caf * bp_caf / kp_liver_caf
-    cv_lung_caf <- lung_caf * bp_caf / kp_lung_caf
-    cv_muscle_caf <- muscle_caf * bp_caf / kp_muscle_caf
-    cv_other_caf <- other_caf * bp_caf / kp_other_caf
-    cv_skin_caf <- skin_caf * bp_caf / kp_skin_caf
-    cv_spleen_caf <- spleen_caf * bp_caf / kp_spleen_caf
+    cv_adipose_caf <- adipose_caf * bpr_caf / kp_adipose_caf
+    cv_bone_caf <- bone_caf * bpr_caf / kp_bone_caf
+    cv_brain_caf <- brain_caf * bpr_caf / kp_brain_caf
+    cv_gut_caf <- gut_caf * bpr_caf / kp_gut_caf
+    cv_heart_caf <- heart_caf * bpr_caf / kp_heart_caf
+    cv_kidney_caf <- kidney_caf * bpr_caf / kp_kidney_caf
+    cv_liver_caf <- liver_caf * bpr_caf / kp_liver_caf
+    cv_lung_caf <- lung_caf * bpr_caf / kp_lung_caf
+    cv_muscle_caf <- muscle_caf * bpr_caf / kp_muscle_caf
+    cv_other_caf <- other_caf * bpr_caf / kp_other_caf
+    cv_skin_caf <- skin_caf * bpr_caf / kp_skin_caf
+    cv_spleen_caf <- spleen_caf * bpr_caf / kp_spleen_caf
 
-    cv_adipose_px <- adipose_px * bp_px / kp_adipose_px
-    cv_bone_px <- bone_px * bp_px / kp_bone_px
-    cv_brain_px <- brain_px * bp_px / kp_brain_px
-    cv_gut_px <- gut_px * bp_px / kp_gut_px
-    cv_heart_px <- heart_px * bp_px / kp_heart_px
-    cv_kidney_px <- kidney_px * bp_px / kp_kidney_px
-    cv_liver_px <- liver_px * bp_px / kp_liver_px
-    cv_lung_px <- lung_px * bp_px / kp_lung_px
-    cv_muscle_px <- muscle_px * bp_px / kp_muscle_px
-    cv_other_px <- other_px * bp_px / kp_other_px
-    cv_skin_px <- skin_px * bp_px / kp_skin_px
-    cv_spleen_px <- spleen_px * bp_px / kp_spleen_px
+    cv_adipose_px <- adipose_px * bpr_px / kp_adipose_px
+    cv_bone_px <- bone_px * bpr_px / kp_bone_px
+    cv_brain_px <- brain_px * bpr_px / kp_brain_px
+    cv_gut_px <- gut_px * bpr_px / kp_gut_px
+    cv_heart_px <- heart_px * bpr_px / kp_heart_px
+    cv_kidney_px <- kidney_px * bpr_px / kp_kidney_px
+    cv_liver_px <- liver_px * bpr_px / kp_liver_px
+    cv_lung_px <- lung_px * bpr_px / kp_lung_px
+    cv_muscle_px <- muscle_px * bpr_px / kp_muscle_px
+    cv_other_px <- other_px * bpr_px / kp_other_px
+    cv_skin_px <- skin_px * bpr_px / kp_skin_px
+    cv_spleen_px <- spleen_px * bpr_px / kp_spleen_px
 
-    cv_adipose_cip <- adipose_cip * bp_cip / kp_adipose_cip
-    cv_bone_cip <- bone_cip * bp_cip / kp_bone_cip
-    cv_brain_cip <- brain_cip * bp_cip / kp_brain_cip
-    cv_gut_cip <- gut_cip * bp_cip / kp_gut_cip
-    cv_heart_cip <- heart_cip * bp_cip / kp_heart_cip
-    cv_kidney_cip <- kidney_cip * bp_cip / kp_kidney_cip
-    cv_liver_cip <- liver_cip * bp_cip / kp_liver_cip
-    cv_lung_cip <- lung_cip * bp_cip / kp_lung_cip
-    cv_muscle_cip <- muscle_cip * bp_cip / kp_muscle_cip
-    cv_other_cip <- other_cip * bp_cip / kp_other_cip
-    cv_skin_cip <- skin_cip * bp_cip / kp_skin_cip
-    cv_spleen_cip <- spleen_cip * bp_cip / kp_spleen_cip
+    cv_adipose_cip <- adipose_cip * bpr_cip / kp_adipose_cip
+    cv_bone_cip <- bone_cip * bpr_cip / kp_bone_cip
+    cv_brain_cip <- brain_cip * bpr_cip / kp_brain_cip
+    cv_gut_cip <- gut_cip * bpr_cip / kp_gut_cip
+    cv_heart_cip <- heart_cip * bpr_cip / kp_heart_cip
+    cv_kidney_cip <- kidney_cip * bpr_cip / kp_kidney_cip
+    cv_liver_cip <- liver_cip * bpr_cip / kp_liver_cip
+    cv_lung_cip <- lung_cip * bpr_cip / kp_lung_cip
+    cv_muscle_cip <- muscle_cip * bpr_cip / kp_muscle_cip
+    cv_other_cip <- other_cip * bpr_cip / kp_other_cip
+    cv_skin_cip <- skin_cip * bpr_cip / kp_skin_cip
+    cv_spleen_cip <- spleen_cip * bpr_cip / kp_spleen_cip
 
     # ---- hepatic concentrations driving metabolism, Eq 4 -------------
     u_thp <- cv_liver_thp

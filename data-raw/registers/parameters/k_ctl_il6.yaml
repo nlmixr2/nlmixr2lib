@@ -1,0 +1,50 @@
+names:
+- k_ctl_il6
+- k_ctl_tgfb
+- k_damage_cyt
+- k_damage_ifng
+- k_damage_il1b
+- k_damage_il6
+- k_damage_tnfa
+- k_dat
+- k_dc_ifng
+- k_dc_tnfa
+- k_diff_at1
+- k_ifnb_kill
+- k_ifng_th1
+- k_kill
+- k_livercrp
+- k_m1_gmcsf
+- k_m1_ifng
+- k_m1_tnfa
+- k_mu_at2
+- k_n_gmcsf
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  k_ctl_il6: IC50 of IL-6 inhibition of IFN-g-driven CTL activation.
+  k_ctl_tgfb: IC50 of TGF-b inhibition of CTL activation.
+  k_damage_cyt: overall scaling of cytokine-mediated alveolar damage.
+  k_damage_ifng: relative weight of IFN-g-induced alveolar damage.
+  k_damage_il1b: relative weight of IL-1b-induced alveolar damage.
+  k_damage_il6: relative weight of IL-6-induced alveolar damage.
+  k_damage_tnfa: relative weight of TNF-a-induced alveolar damage.
+  k_dat: damaged alveolar cell sensing weight on innate-cell activation.
+  k_dc_ifng: IFN-g induction of dendritic-cell activation or maturation.
+  k_dc_tnfa: TNF-a induction of dendritic-cell activation or maturation.
+  k_diff_at1: amplification of AT2-to-AT1 differentiation by AT1 deficit.
+  k_ifnb_kill: type I IFN potentiation of CTL-mediated infected-cell killing.
+  k_ifng_th1: EC50 of IFN-g induction of Th1 activation.
+  k_kill: CTL-mediated killing rate constant of infected cells.
+  k_livercrp: scaling of hepatic CRP production by plasma IL-6.
+  k_m1_gmcsf: maximal GM-CSF induction of macrophage and dendritic-cell activation.
+  k_m1_ifng: maximal IFN-g induction of M1 macrophage activation.
+  k_m1_tnfa: maximal TNF-a induction of M1 macrophage activation.
+  k_mu_at2: amplification of AT2 regeneration by alveolar-cell deficit.
+  k_n_gmcsf: maximal GM-CSF induction of neutrophil activation.
+example_models:
+- Dai_2021_covid19_qsp.R
+- Rao_2023_covid19_qsp.R
+gloss: canonical parameters shared by the Dai 2021 and Rao 2023 models, part 6 of
+  8
+section: Parameters shared within one model lineage

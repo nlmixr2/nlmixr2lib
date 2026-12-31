@@ -1,0 +1,46 @@
+names:
+- FORM_FVIII_BDD
+type: binary
+scope: general
+units: (binary)
+description: '1 = the administered factor VIII (FVIII) concentrate is a B-domain-deleted
+  recombinant product (e.g., Refacto, Refacto AF, Xyntha -- moroctocog alfa); 0 =
+  the administered product is a full-length recombinant FVIII (e.g., Kogenate FS,
+  Helixate FS, Advate, Recombinate) or a plasma-derived FVIII (e.g., Aafact, Hemofil
+  M). Per-observation (per-row) binary indicator. B-domain-deleted recombinant FVIII
+  proteins retain the FVIII coagulation activity but omit the heavily glycosylated
+  central B-domain; the one-stage clotting assay (OSA) commonly used clinically under-detects
+  B-domain-deleted FVIII activity in plasma by a well-documented ~30-50 % relative
+  to full-length FVIII (mechanism: sub-optimal thrombin-mediated activation kinetics
+  in the OSA reagent milieu), so PK models that pool observations across BDD and full-length
+  products commonly include this indicator as a multiplicative correction on the predicted
+  plasma concentration to reconcile the assay artefact. Note: Xyntha vs Refacto/Refacto
+  AF is a separate potency-calibration contrast within the BDD product family (see
+  `FORM_XYNTHA`); the two canonicals are independent and can coexist in a single dataset.'
+reference_category: 0 (full-length recombinant or plasma-derived FVIII product).
+source_aliases:
+- alias: bdp
+  note: '`bdp` (paper-prose 0/1 indicator, 1 = B-domain-deleted product) -- used in
+    `Hazendonk_2016_factor_viii.R` (Hazendonk 2016 Methods: `C_pred,bdp = C_pred *
+    (1 - theta_bdp)` with `theta_bdp = 0.34` = 34 % assay-driven under-prediction
+    of the B-domain-deleted product Refacto AF).'
+  from: bullet
+example_models:
+- Hazendonk_2016_factor_viii.R
+- vanMoort_2021_factorviii.R
+notes: 'General scope because the OSA vs CSA assay artefact for B-domain-deleted FVIII
+  is a class-level phenomenon that recurs across BDD-product FVIII popPK models. Distinct
+  from `FORM_XYNTHA` (which contrasts Xyntha vs Refacto / Refacto AF within the BDD
+  moroctocog product family, capturing the +38 % OSA-vs-CSA potency calibration difference;
+  a subject may have `FORM_FVIII_BDD = 1` and `FORM_XYNTHA = 0` or 1 depending on
+  which Pfizer moroctocog product they received). Distinct also from `ASSAY_OSA` (which
+  is the bioanalytical-method indicator: OSA vs CSA); when both `FORM_FVIII_BDD` and
+  `ASSAY_OSA` are available, the correct interaction structure is `FORM_FVIII_BDD
+  * ASSAY_OSA` (only OSA-assayed BDD-product samples show the under-detection), but
+  many perioperative datasets are OSA-only and collapse the correction onto `FORM_FVIII_BDD`
+  alone (Hazendonk 2016). Per-observation (per-row) when subjects can switch between
+  products across surgical procedures; subject-level otherwise. Mirrors the `FORM_<drug>_<variant>`
+  family pattern.'
+gloss: canonical for B-domain-deleted (vs full-length) recombinant factor VIII product
+  indicator
+section: Formulation / assay / study

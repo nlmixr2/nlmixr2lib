@@ -1,0 +1,21 @@
+names:
+- CONMED_CYCLOPHOSPHAMIDE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject was receiving cyclophosphamide alongside the modelled
+  drug, 0 = not. Cyclophosphamide is an alkylating immunosuppressant used with B-cell-depleting
+  antibodies in paediatric and adult autoimmune disease (lupus, ANCA-associated vasculitis).
+reference_category: 0 (no concomitant cyclophosphamide).
+source_aliases:
+- alias: CTX
+  note: '`CTX` -- Pan 2019 NONMEM `$INPUT` / `$PK` (`IF (CTX .EQ. 1) CCOV = THETA(7)`);
+    same binary, no transformation.'
+  from: bullet
+example_models: Pan_2019_rituximab.R
+notes: Auto-approved `CONMED_<INN>` family member. Specific scope until a second model
+  uses it. Distinct from the class composite `CONMED_ALKYLATOR` and from the `TRT_CYCLOPHOSPHAMIDE_*`
+  regimen-backbone indicators, in which the cytotoxic regimen is itself the modelled
+  treatment rather than a comedication.
+gloss: canonical for concomitant cyclophosphamide coadministration indicator
+section: Concomitant / prior medication

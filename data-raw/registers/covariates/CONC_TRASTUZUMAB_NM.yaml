@@ -1,0 +1,33 @@
+names:
+- CONC_TRASTUZUMAB_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied trastuzumab concentration in the medium of an in-vitro cardiomyocyte
+  culture (AC16 cells in the founding model), supplied as an exogenous covariate.
+  In the caspase / cell-viability model it is held constant over the whole experiment;
+  in the BNP-release model it is read once, as the t = 0 initial condition of a decaying
+  hypothetical TmAb-stimulus compartment. Applied experimental concentration in the
+  in-vitro matrix; distinct from the `CP_<drug>` plasma / tissue PD-driver family,
+  including `CP_TRASTUZUMAB_NM`.
+source_aliases:
+- alias: CTmab
+  note: '`CTmab` / `CTmabI` -- the regressor names in the deposited Yu 2025 Monolix
+    code (Supplement, "In vitro protein dynamics", "In vitro cardiomyocyte-death"
+    and "In vitro BNP" models).'
+  from: bullet
+example_models:
+- Yu_2025_doxorubicin_trastuzumab_ac16.R
+- Yu_2025_doxorubicin_trastuzumab_bnp_ac16.R
+notes: 'Reference: enters the caspase-9 upstream stimulus `1 + sc2 * CONC_TRASTUZUMAB_NM^c2`
+  and the BNP-stimulus initial condition `bnp_tmab(0) = CONC_TRASTUZUMAB_NM`; 0 for
+  control and doxorubicin-only wells. Founding values: 12,500 and 25,000 nM (caspase
+  experiment), 13,330 / 23,000 / 28,380 nM (viability experiment), 23,000 nM (BNP
+  experiment). Specific scope because the value is bound to trastuzumab and to the
+  in-vitro culture design. Member of the in-vitro applied-drug-concentration `CONC_<drug>_<units>`
+  family (nM siblings `CONC_FOY251_NM`, `CONC_CIBISATAMAB_NM`). The paper reports
+  the levels in uM (25 uM, 12.5 uM, 13.3 / 23 / 28.4 uM); multiply by 1000 for this
+  column.'
+gloss: canonical for static in-vitro trastuzumab concentration applied to a cardiomyocyte
+  culture
+section: Drug exposure metrics

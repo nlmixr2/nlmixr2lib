@@ -117,7 +117,7 @@ entry. The tables below collect them for review.
 | `lq` | `log(0.489)` | Table 1: Q = 0.489 L/day (RSE 10.4%) |
 | `logitfdepot` | `logit(0.743)` | Table 1: F = 0.743 (RSE 7.48%); footnote g puts F covariates on the logit scale |
 | `logitmaxred` | `logit(0.220)` | Table 1: Maxred = 0.220 (RSE 3.52%); 95% CI 0.205-0.235 |
-| `lonset` | `log(3.45)` | Table 1: Onset = 3.45 weeks (RSE 9.03%); 95% CI 2.84-4.04 |
+| `lcl_exp_thalf` | `log(3.45)` | Table 1: Onset = 3.45 weeks (RSE 9.03%); 95% CI 2.84-4.04 |
 | `e_wt_cl_q` | `0.819` | Table 1 row "Body weight on CL and Q" + footnote a |
 | `e_wt_vc_vp` | `0.752` | Table 1 row "Body weight on Vc and Vp" + footnote b |
 | `e_alb_cl` | `-0.0260` | Table 1: Albumin on CL (RSE 7.46%) |

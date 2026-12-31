@@ -75,7 +75,7 @@ Maskawa_2025_vancomycin_mouse <- function() {
     # six treated mice (L1-L3, H1-H3), each fitted individually.
     ltlag <- log(5.4); label("Total gastrointestinal transit time of the antibiotic t_tot (h)") # Table 2, t_tot mean 5.4 h (CV 54%)
     ld1 <- log(12); label("Duration of zero-order stomach-to-cecum emptying t_in (h)") # Table 2, t_in mean 12 h (CV 67%)
-    lkfec <- log(0.41); label("First-order elimination rate constant from the cecum to feces k_e (1/h)") # Table 2, k_e mean 0.41 1/h (CV 48%)
+    lkfeces <- log(0.41); label("First-order elimination rate constant from the cecum to feces k_e (1/h)") # Table 2, k_e mean 0.41 1/h (CV 48%)
     lv_cecum <- log(0.31); label("Mass of cecal contents A (g)") # Table 2, A mean 0.31 g (CV 65%)
 
     # Between-mouse variability: omega^2 = log(1 + CV^2) from the Table 2
@@ -83,7 +83,7 @@ Maskawa_2025_vancomycin_mouse <- function() {
     # denominator, as numpy does).
     etaltlag ~ 0.2559 # Table 2, t_tot CV 54%: log(1 + 0.54^2)
     etald1 ~ 0.3708 # Table 2, t_in CV 67%: log(1 + 0.67^2)
-    etalkfec ~ 0.2073 # Table 2, k_e CV 48%: log(1 + 0.48^2)
+    etalkfeces ~ 0.2073 # Table 2, k_e CV 48%: log(1 + 0.48^2)
     etalv_cecum ~ 0.3524 # Table 2, A CV 65%: log(1 + 0.65^2)
 
     # Unweighted least-squares fit (Methods Eq. 8, lambda = 0.9), so the
@@ -93,12 +93,12 @@ Maskawa_2025_vancomycin_mouse <- function() {
   model({
     tlag <- exp(ltlag + etaltlag)
     d1 <- exp(ld1 + etald1)
-    kfec <- exp(lkfec + etalkfec)
+    kfeces <- exp(lkfeces + etalkfeces)
     v_cecum <- exp(lv_cecum + etalv_cecum)
 
     # Methods Eq. 3: dM_b/dt = q / t_in - k_e M_b while the stomach empties,
     # then -k_e M_b; the q / t_in input is the zero-order dose infusion.
-    d/dt(cecum) <- -kfec * cecum
+    d/dt(cecum) <- -kfeces * cecum
     alag(cecum) <- tlag
     dur(cecum) <- d1
 

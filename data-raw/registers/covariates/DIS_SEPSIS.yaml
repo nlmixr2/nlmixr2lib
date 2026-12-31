@@ -1,0 +1,30 @@
+names:
+- DIS_SEPSIS
+type: binary
+scope: general
+units: (binary)
+description: 1 = active sepsis / septic syndrome at the start of (or during) the modeled
+  PK interval, 0 = no sepsis. Time-fixed per subject for the typical popPK use-case
+  (Han 2013), although time-varying use is permitted; document per-model in `covariateData[[DIS_SEPSIS]]$notes`
+  whether the indicator is fixed at PK-sampling onset or updated dynamically over
+  the observation period. Used as a binary co-condition indicator on PK parameters
+  (clearance, volume) when a study population pools septic and non-septic subjects,
+  typically in ICU / burn-ICU / critically ill cohorts.
+reference_category: 0 (no sepsis).
+source_aliases:
+- alias: SEPS
+  note: '`SEPS` -- used in `Han_2013_fluconazole.R` (Han 2013 Methods / Table 1 covariate
+    with values 0 = no sepsis, 1 = sepsis; same orientation as the canonical).'
+  from: bullet
+example_models:
+- Han_2013_fluconazole.R
+- Jeon_2014_piperacillin.R
+- Busse_2021_levofloxacin_integral.R
+- Busse_2021_levofloxacin_midpoint.R
+notes: Distinct from chronic disease-state indicators (e.g., `DIS_UC`, `DIS_HAE`)
+  -- sepsis is an acute / transient co-condition rather than a chronic indication
+  label. Distinct from `CRP` / `IL6` / `SAPS_II`, which are biomarker / severity-score
+  columns that may co-vary with clinical sepsis but are conceptually distinct from
+  a binary clinical-sepsis diagnostic flag.
+gloss: canonical for active-sepsis co-condition indicator
+section: Disease state (cross-population indicators)

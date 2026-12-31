@@ -1,0 +1,29 @@
+names:
+- COMBO_RG
+type: binary
+scope: specific
+units: (binary)
+description: 1 = polatuzumab vedotin co-administered with rituximab OR obinutuzumab,
+  0 = single-agent polatuzumab vedotin (or any other regimen lacking an anti-CD20
+  partner). Time-fixed per subject in the source paper's analysis cohort.
+reference_category: 0 (single-agent polatuzumab vedotin or no anti-CD20 partner).
+source_aliases:
+- alias: COMBO
+  note: '`COMBO` (categorical: 0 = single agent, 1 = + rituximab, 2 = + obinutuzumab)
+    -- used in `Lu_2019_polatuzumab.R`. Decompose: `COMBO_RG = as.integer(COMBO ==
+    1 | COMBO == 2)`. The Lu 2019 NONMEM separately defines `RTX = as.integer(COMBO
+    == 1)` and `GA101 = as.integer(COMBO == 2)` and applies effects as `theta^(RTX
+    + GA101)`; because RTX and GA101 are mutually exclusive, RTX + GA101 takes values
+    {0, 1} and the effect collapses to `theta^COMBO_RG`.'
+  from: bullet
+example_models: Lu_2019_polatuzumab.R
+notes: 'Rituximab and obinutuzumab both bind CD20 on B cells (rituximab is a Type
+  I anti-CD20 mAb, obinutuzumab a glycoengineered Type II), so co-administration is
+  hypothesized to alter polatuzumab vedotin disposition through depletion of CD79b+
+  target B cells. The Lu 2019 final model fits a single combined effect rather than
+  separate rituximab- and obinutuzumab-specific effects. Scope: specific because the
+  relevant combination partners (CD20-directed mAbs) are tied to NHL pathway; if a
+  future paper distinguishes rituximab from obinutuzumab combinations, register `COMBO_R`
+  and `COMBO_G` separately rather than overloading this canonical.'
+gloss: canonical for anti-CD20 (rituximab or obinutuzumab) combination-therapy indicator
+section: Oncology

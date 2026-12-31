@@ -1,0 +1,23 @@
+names:
+- DOSE_ATOGEPANT_MG
+type: continuous
+scope: specific
+units: mg
+description: Per-dose-record administered atogepant dose amount in mg, carried as
+  a covariate column in its own right so that it can drive dose-dependent absorption
+  and bioavailability terms. Continuous; studied over 10 to 300 mg.
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- the Schlachter 2026 Table 2 covariate rows "Exponential dose effect
+    on Frel" and "Exponential dose effect on ka".'
+  from: bullet
+example_models: Schlachter_2026_atogepant.R
+notes: 'Reference: enters as the ratio power terms `(DOSE_ATOGEPANT_MG / 60)^e_dose_atogepant_mg_<param>`.
+  Reference dose 60 mg, the marketed once-daily dose. Auto-approved member of the
+  `DOSE_<drug>_<units>` family. As with every member of that family, the column **must
+  not be named `DOSE`**: a covariate column literally named `DOSE` (any casing) is
+  consumed by rxode2''s `etTrans()` and never reaches `model()`, so the dose amount
+  must be supplied both as the event-table `amt` and as this separately-named covariate
+  column.'
+gloss: canonical for the administered atogepant dose level
+section: Molecule-level physicochemical / developability attributes

@@ -1,0 +1,34 @@
+names:
+- AUC_AXITINIB
+type: continuous
+scope: specific
+units: ug*h/L
+description: 'Daily area under the plasma concentration-time curve of axitinib, AUCdaily
+  = Dose_daily / (CL/F), where Dose_daily is the total daily axitinib dose actually
+  taken (dose titrations and reductions included) and CL/F is the subject''s apparent
+  oral clearance from an axitinib popPK model. Used as the exposure driver of axitinib
+  biomarker, blood-pressure, tumour-size and dropout models. Time-varying as a step
+  function of the daily dose; set to 0 on days off therapy (axitinib''s typical half-life
+  is about 3 h, so no carry-over is assumed). Units: document per-model via `covariateData[[AUC_AXITINIB]]$units`.'
+source_aliases:
+- alias: AUC
+  note: '`AUC` -- the column name in the Schindler 2017 Supplement 2 example datasets
+    and NONMEM control streams.'
+  from: bullet
+example_models:
+- Schindler_2017_axitinib_biomarkers_sld.R
+- Schindler_2017_axitinib_dbp.R
+- Schindler_2017_axitinib_os.R
+notes: 'Reference: enters saturable Imax / Emax forms `AUC_AXITINIB / (AUC50 + AUC_AXITINIB)`,
+  a slope-parameterised Emax `Emax * S0 * AUC / (Emax + S0 * AUC)`, and a linear term
+  on the logit of a dropout probability. Half-maximal values observed: 354 (VEGF),
+  1380 (sVEGFR-1), 717 (sVEGFR-2 and sVEGFR-3) and 155 (diastolic blood pressure)
+  ug*h/L in Schindler 2017; observed range 31.95-1861 ug*h/L. Specific scope; axitinib-specific
+  sibling of `AUC_PAZO`, `AUC_LEN` and the other `AUC_<DRUG>` exposure columns. Schindler
+  2017 computed CL/F from individual empirical Bayes estimates of the Rini 2013 axitinib
+  popPK model (`Rini_2013_axitinib.R`), which reports absolute CL and bioavailability
+  separately, so a user deriving AUCdaily from that model must divide its CL by F.
+  Note the mass unit: Dose_daily in mg divided by CL/F in L/h gives mg*h/L, which
+  must be multiplied by 1000 to obtain ug*h/L.'
+gloss: canonical for daily AUC of axitinib
+section: Drug exposure metrics

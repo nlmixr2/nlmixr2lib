@@ -1,0 +1,27 @@
+names:
+- k_presystemic_central_bupg
+- k_presystemic_central_sa
+type: paper-named-param
+role: First-order rate constant carrying pre-systemically formed metabolite out of
+  the `presystemic` compartment directly into the metabolite's `central_<metab>` compartment
+  -- i.e. the drug that is hydrolysed / metabolised in the gut wall before ever reaching
+  the systemic circulation. The `_sa` form is the salicylic-acid member; the general
+  shape is `k_presystemic_central_<metab>` for any registered metabolite suffix. Log-transformed
+  primary form `lk_presystemic_central_sa`.
+source_aliases:
+- alias: k24
+  note: '`k24` -- Koh 2025 Table 1 / Appendix 1 micro-constant notation (pre-systemic
+    compartment 2 to SA central compartment 4).'
+  from: bullet
+- alias: K14
+  note: '`K14` -- Santiago 2020 Table 4 / Figure 3 notation (buccal compartment 1
+    to BUP-g compartment 4).'
+  from: bullet
+example_models:
+- Koh_2025_aspirin.R
+- Santiago_2020_buprenorphine.R
+notes: Distinct from `kmet`, which is SYSTEMIC parent-to-metabolite conversion out
+  of `central`; a model carrying both is precisely how the pre-systemic and systemic
+  contributions are separated.
+gloss: canonical pre-systemic metabolite-formation rate constants
+section: Paper-named mechanistic parameters

@@ -1,0 +1,7 @@
+names:
+- cl_residual
+type: bare-pk
+role: Bare counterpart of `lcl_residual`.
+example_models: Reed_2025_meropenem_vaborbactam.R
+gloss: canonical bare residual body clearance during extracorporeal therapy
+section: Bare structural PK parameters

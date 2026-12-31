@@ -28,6 +28,7 @@ Mian_2020_acetaminophen_placentaperfusion <- function() {
     "fetal_cotyledon",
     "fetal_reservoir"
   )
+  paper_specific_parameters <- c("lkfm")
 
   # The reservoirs hold the perfusion medium, which is not a biological matrix
   # in the specimen vocabulary, hence "not applicable"; the two cotyledon

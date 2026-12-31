@@ -1,0 +1,19 @@
+names:
+- ADHERENCE_VAS
+type: continuous
+scope: general
+units: '%'
+description: Self-reported adherence to the prescribed regimen over a recent recall
+  period, scored by the patient on a 0-100% visual analogue scale (VAS). Continuous;
+  time-varying when collected at each visit.
+example_models:
+- Ngara_2020_atazanavir.R
+- Ngara_2020_ritonavir.R
+notes: 'Reference: (continuous; record the centring value used by each model in its
+  `covariateData` notes). `VAS` is kept as the standard abbreviation of the instrument.
+  Distinct from `SELFADMIN` (whether a single dose was observed) and from objective
+  adherence measures such as pill counts or electronic monitoring, which deserve their
+  own canonicals if a paper uses them. Ratified by the maintainers with the Ngara
+  2020 extraction.'
+gloss: canonical for self-reported adherence on a 0-100% visual analogue scale
+section: Receptor-binding ligand selection and pharmacological-chain inputs

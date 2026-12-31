@@ -1,0 +1,801 @@
+---
+title: "Albutrepenonacog alfa (rIX-FP) PK and bleeding RTTE (Koopman 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Albutrepenonacog alfa (rIX-FP) PK and bleeding RTTE (Koopman 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20250519)
+set.seed(20250519)
+```
+
+# Model and source
+
+Koopman 2025 quantifies the relationship between intravenous prophylactic dose,
+plasma factor IX (FIX) activity (one-stage clotting assay, OSA) and bleeding
+probability for recombinant factor IX-albumin fusion protein (rIX-FP,
+albutrepenonacog alfa, Idelvion) in patients with severe hemophilia B
+(endogenous FIX activity <= 2 IU/dL). The analysis was sequential: a
+two-compartment population PK model was developed first, and empirical Bayes PK
+estimates then drove central-compartment FIX activity in three parametric
+repeated time-to-event (RTTE) bleeding models (all bleeds, damage-causing
+bleeds and nuisance bleeds). Following the authors' structure, the paper is
+packaged as four model files sharing this validation article:
+
+* `Koopman_2025_albutrepenonacogAlfa` -- the two-compartment PopPK model
+  (Table 2 and Equation 1), with estimated body-weight allometry centred at
+  70 kg on CL, V1 and V2, a parameter-free modified sigmoid endogenous baseline
+  prior spanning 0 to 2 IU/dL, correlated IIV on CL-V1 and V1-V2, and combined
+  proportional plus additive residual error.
+* `Koopman_2025_albutrepenonacogAlfa_bleed` -- the all-bleeds RTTE model
+  (Table 3 'All bleeds' and Equation 2) with the PopPK model embedded.
+* `Koopman_2025_albutrepenonacogAlfa_bleed_damageCausing` -- the
+  damage-causing bleeds RTTE model (Table 3 'Damage-causing bleeds') with the
+  PopPK model embedded.
+* `Koopman_2025_albutrepenonacogAlfa_bleed_nuisance` -- the nuisance bleeds
+  RTTE model (Table 3 'Nuisance bleeds') with the PopPK model embedded.
+
+* Citation: `r rxode2::rxode(readModelDb("Koopman_2025_albutrepenonacogAlfa"))$reference`
+* Article: [Clin Pharmacol Ther. 2025;118(4):831-840](https://doi.org/10.1002/cpt.3724)
+  (PMCID: PMC12439015; PMID: 40386832)
+
+```{r load-models}
+mod_pk  <- rxode2::rxode(readModelDb("Koopman_2025_albutrepenonacogAlfa"))
+mod_all <- rxode2::rxode(readModelDb("Koopman_2025_albutrepenonacogAlfa_bleed"))
+mod_dmg <- rxode2::rxode(readModelDb("Koopman_2025_albutrepenonacogAlfa_bleed_damageCausing"))
+mod_nui <- rxode2::rxode(readModelDb("Koopman_2025_albutrepenonacogAlfa_bleed_nuisance"))
+```
+
+## Model equations
+
+PopPK (Table 2 footnote and Equation 1), with CL and Q in dL/h, V1 and V2 in
+dL, dose in IU and FIX activity in IU/dL:
+
+$$CL_i = 0.509 \left(\frac{WT}{70}\right)^{0.588} e^{\eta_{CL,i}}, \qquad
+V_{1,i} = 60.0 \left(\frac{WT}{70}\right)^{0.780} e^{\eta_{V1,i}}, \qquad
+Q_i = 0.354, \qquad
+V_{2,i} = 33.3 \left(\frac{WT}{70}\right)^{0.780} e^{\eta_{V2,i}}$$
+
+$$BASE_i = 2 \cdot \frac{1}{1 + \exp(-1.55\,\eta_{BASE,i})}, \qquad
+\eta_{BASE,i} \sim \mathcal{N}(0, 1), \qquad
+C_{c,i}(t) = \frac{A_{\text{central},i}(t)}{V_{1,i}} + BASE_i$$
+
+RTTE bleeding hazard (Equation 2 and Supplementary Methods Equations 5-6), with
+exponential baseline hazard $\lambda$ (year$^{-1}$), inhibitory $I_{\max}$
+effect of central-compartment FIX activity ($IC_{50}$, IU/dL) and log-normal
+IIV on the hazard:
+
+$$h_i(t) = \lambda \left(1 - \frac{C_{c,i}(t)}{C_{c,i}(t) + IC_{50}}\right) e^{\eta_{h,i}}, \qquad
+S_i(t) = \exp\left(-\int_0^t h_i(u)\,du\right)$$
+
+# Population
+
+Data were pooled from five open-label clinical trials of intravenous rIX-FP
+prophylaxis in patients with severe hemophilia B (endogenous FIX activity
+<= 2 IU/dL; Table 1 and Supplementary Table S1): CSL654_2001 (phase I, >= 12
+years, n = 25), CSL654_2004 (phase I/II, >= 12 years, n = 17), CSL654_3001
+(phase II/III, >= 12 years, n = 63), CSL654_3002 (phase III, < 12 years,
+n = 27) and CSL654_3003 (phase III extension, n = 18). Across the five trials
+there were 114 unique participants (150 study participants counting 28 persons
+who rolled over across trials as separate occasions, and 157 PK individuals
+counting 7 subjects who received a second PK dose in CSL654_2001).
+
+At study inclusion (Table 1), median age was 26 years (range 1-61), median body
+weight 64.0 kg (range 11-130), median height 172.0 cm (range 78-190) and median
+BMI 21.6 kg/m^2 (range 16-35). Treatment centres were located in Europe (63%),
+the Middle East (16%), Asia (9%), North America (6%), Oceania (4%) and Africa
+(2%). The PK dataset comprised 2,493 OSA FIX activity measurements (median 15
+per patient, range 2-60; 3 BLQ samples [0.1%] excluded) with median weekly
+prophylaxis of 38.0 IU/kg (range 6.5-71.4). Over a median follow-up of 416 days
+(range 6-1,233), 514 bleeds were recorded (306 [60%] damage-causing and 208
+[40%] nuisance; 46% joint, 52% trauma-related, 39% spontaneous); 31 of 114
+patients (27%) experienced no bleeds.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Koopman_2025_albutrepenonacogAlfa")()$population`).
+
+# Source trace
+
+Every parameter and equation carries an in-file provenance comment in
+`inst/modeldb/specificDrugs/Koopman_2025_albutrepenonacogAlfa*.R`. The table
+below collects all sources in one place.
+
+| Model component / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment IV PopPK ODEs | `central`, `peripheral1` | Results (Population PK model); Table 2 footnote |
+| `lcl` (CL at 70 kg) | `log(0.509)` dL/h (RSE 2%) | Table 2 |
+| `lvc` (V1 at 70 kg) | `log(60.0)` dL (RSE 3%) | Table 2 |
+| `lq` (Q, unscaled) | `log(0.354)` dL/h (RSE 19%) | Table 2 |
+| `lvp` (V2 at 70 kg) | `log(33.3)` dL (RSE 12%) | Table 2 |
+| `e_wt_cl` (WT exponent on CL) | `0.588` (RSE 5%) | Table 2 and footnote |
+| `e_wt_vc_vp` (WT exponent on V1, V2) | `0.780` (RSE 4%) | Table 2 and footnote |
+| `etalcl` variance (IIV CL) | `0.034011` (18.6% CV, Shr 12%) | Table 2 + note a: `log(0.186^2 + 1)` |
+| `etalvc` variance (IIV V1) | `0.037696` (19.6% CV, Shr 14%) | Table 2 + note a: `log(0.196^2 + 1)` |
+| `etalvp` variance (IIV V2) | `0.993406` (130.4% CV, Shr 20%) | Table 2 + note a: `log(1.304^2 + 1)` |
+| `cov(etalcl, etalvc)` | `0.021842` (r = 61%, RSE 28%) | Table 2 + note b |
+| `cov(etalvc, etalvp)` | `0.098692` (r = 51%, RSE 26%) | Table 2 + note b |
+| `cov(etalcl, etalvp)` | `fixed(0)` | Table 2 (not estimated) |
+| `etarbase` (Eq. 1 baseline prior) | `fixed(1)` (`BASE_i = 2 / (1 + exp(-1.55 * eta))`) | Methods Eq. 1; Figure S1 |
+| `propSd` / `addSd` | `0.206` (20.6%, RSE 13%) / `2.00` IU/dL (RSE 34%) | Table 2 and footnote |
+| RTTE hazard equation | Exponential x Imax (`1 - Cc / (Cc + IC50)`) | Results Eq. 2; Suppl. Methods Eqs. 1, 5, 6 |
+| All bleeds: `llam_haz`, `lic50`, `etallam_haz` | `log(7.34)` /y, `log(12.0)` IU/dL, `1.461493` (182% CV) | Table 3 'All bleeds' |
+| Damage-causing: `llam_haz`, `lic50`, `etallam_haz` | `log(3.33)` /y, `log(12.2)` IU/dL, `2.147392` (275% CV) | Table 3 'Damage-causing bleeds' |
+| Nuisance: `llam_haz`, `lic50`, `etallam_haz` | `log(2.36)` /y, `log(12.3)` IU/dL, `1.401798` (175% CV) | Table 3 'Nuisance bleeds' |
+| `addSd` on `sur` (RTTE models) | `fixed(0.001)` | Placeholder for simulation; not paper-derived |
+
+# PopPK validation
+
+## Endogenous baseline prior (Figure S1)
+
+Equation 1 transforms $\eta_{BASE,i} \sim \mathcal{N}(0, 1)$ through
+$2 / (1 + \exp(-1.55\,\eta_{BASE,i}))$ to approximate a uniform prior on
+$(0, 2)$ IU/dL with typical value 1.0 IU/dL at $\eta_{BASE,i} = 0$.
+
+```{r figure-s1, fig.height = 3.5}
+ev_base <- tibble::tibble(
+  id = seq_len(200),
+  time = 0,
+  evid = 0L,
+  amt = NA_real_,
+  cmt = "central",
+  WT = 70
+)
+sim_base <- rxode2::rxSolve(mod_pk, events = ev_base, returnType = "data.frame") |>
+  suppressMessages()
+typ_base <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pk),
+  events = ev_base[1, ],
+  returnType = "data.frame"
+) |>
+  suppressWarnings() |>
+  suppressMessages()
+
+stopifnot(
+  abs(typ_base$rbase[1] - 1.0) < 1e-12,
+  all(sim_base$rbase > 0 & sim_base$rbase < 2),
+  # Theoretical mean of symmetric sigmoid on (0, 2) is 1.0; SD of Uniform(0,2)
+  # is 0.577, so SE for n = 200 is ~0.041 (0.75-1.25 is > 6 SE headroom).
+  mean(sim_base$rbase) > 0.75 && mean(sim_base$rbase) < 1.25
+)
+
+ggplot(sim_base, aes(x = rbase)) +
+  geom_histogram(bins = 20, fill = "salmon", colour = "grey20", aes(y = after_stat(density))) +
+  geom_hline(yintercept = 0.5, linetype = "dashed") +
+  coord_cartesian(xlim = c(0, 2)) +
+  labs(
+    x = "Endogenous baseline FIX activity estimate (IU/dL)",
+    y = "Density",
+    title = "Figure S1 (left) -- Modified sigmoid prior for endogenous baseline FIX"
+  ) +
+  theme_bw()
+```
+
+*Replicates Figure S1 (left panel) of Koopman 2025: 200 virtual subjects drawn
+from `Koopman_2025_albutrepenonacogAlfa` at t = 0 with no dose.*
+
+## Virtual cohort, VPC by weight band (Figure S2), and PKNCA
+
+Original patient-level observations are not publicly available. To mirror the
+weight stratification of Supplementary Figure S2 (`< 60 kg`, `60-80 kg`, and
+`> 80 kg`, n = 44, 43 and 27 in the source) and the Table 1 weight distribution
+(median 64.0 kg, range 11-130 kg), three virtual arms of 100 subjects each
+(300 total, <= 200 per arm) receive a single intravenous 50 IU/kg bolus of
+rIX-FP and are sampled densely out to 336 h (14 days).
+
+```{r cohort-pk}
+draw_trunc_norm <- function(n, mean, sd, lo, hi) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, mean, sd)
+    out <- c(out, x[x >= lo & x <= hi])
+  }
+  out[seq_len(n)]
+}
+
+obs_times <- c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 168, 240, 336)
+
+make_pk_cohort <- function(n, wt_vec, label, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble::tibble(
+    id = ids,
+    time = 0,
+    evid = 1L,
+    amt = 50 * wt_vec,
+    cmt = "central",
+    WT = wt_vec,
+    wt_band = label
+  )
+  obs <- tidyr::crossing(
+    tibble::tibble(id = ids, WT = wt_vec, wt_band = label),
+    time = obs_times
+  ) |>
+    mutate(evid = 0L, amt = NA_real_, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+n_arm <- 100L
+ev_pk <- bind_rows(
+  make_pk_cohort(n_arm, draw_trunc_norm(n_arm, 38, 14, 11, 59.9), "< 60 kg",  id_offset =   0L),
+  make_pk_cohort(n_arm, draw_trunc_norm(n_arm, 70,  6, 60, 80.0), "60-80 kg", id_offset = 100L),
+  make_pk_cohort(n_arm, draw_trunc_norm(n_arm, 95, 12, 80.1, 130), "> 80 kg", id_offset = 200L)
+)
+stopifnot(!anyDuplicated(unique(ev_pk[, c("id", "time", "evid")])))
+
+sim_pk <- rxode2::rxSolve(
+  mod_pk, events = ev_pk, keep = c("wt_band", "WT"), returnType = "data.frame"
+) |>
+  suppressMessages() |>
+  mutate(wt_band = factor(wt_band, levels = c("< 60 kg", "60-80 kg", "> 80 kg")))
+
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+```
+
+```{r figure-s2, fig.height = 4}
+sim_pk |>
+  group_by(wt_band, time) |>
+  summarise(
+    p05 = quantile(Cc, 0.05),
+    p50 = median(Cc),
+    p95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "steelblue", alpha = 0.25) +
+  geom_line(colour = "firebrick", linewidth = 0.8) +
+  facet_wrap(~wt_band) +
+  scale_x_continuous(breaks = c(0, 168, 336)) +
+  labs(
+    x = "Time after dose (h)",
+    y = "FIX activity (IU/dL)",
+    title = "Figure S2 analogue -- Simulated FIX activity after 50 IU/kg IV by weight band"
+  ) +
+  theme_bw()
+```
+
+*Analogous to Supplementary Figure S2 of Koopman 2025 (median and 5th-95th
+percentiles after a single 50 IU/kg IV dose across the three body-weight
+strata).*
+
+The source paper does not tabulate non-compartmental analysis (NCA) metrics.
+PKNCA is used below to compute $C_{\max}$, $\text{AUC}_{0-336\text{ h}}$ and
+$C_{336\text{ h}}$ per weight band and compare each cohort's median $C_{\max}$
+against the analytic typical-subject $C_{\max} = 50 \cdot WT / V_1(WT) + 1.0$.
+
+```{r pknca}
+conc_df <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  mutate(Cc = pmax(Cc, 0)) |>
+  select(id, wt_band, time, Cc)
+
+dose_df <- ev_pk |>
+  dplyr::filter(evid == 1L) |>
+  mutate(wt_band = factor(wt_band, levels = c("< 60 kg", "60-80 kg", "> 80 kg"))) |>
+  select(id, wt_band, time, amt)
+
+o_conc <- PKNCA::PKNCAconc(conc_df, Cc ~ time | wt_band + id, concu = "IU/dL", timeu = "h")
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | wt_band + id, doseu = "IU")
+intervals <- data.frame(
+  start = 0,
+  end = 336,
+  cmax = TRUE,
+  auclast = TRUE,
+  clast.obs = TRUE
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+
+nca_sum <- as.data.frame(nca$result) |>
+  group_by(wt_band, PPTESTCD) |>
+  summarise(median = median(PPORRES), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median)
+
+wt_meds <- ev_pk |>
+  dplyr::filter(evid == 1L) |>
+  mutate(wt_band = factor(wt_band, levels = c("< 60 kg", "60-80 kg", "> 80 kg"))) |>
+  group_by(wt_band) |>
+  summarise(wt_med = median(WT), .groups = "drop")
+
+ini_pk <- setNames(mod_pk$iniDf$est, mod_pk$iniDf$name)
+nca_sum <- nca_sum |>
+  left_join(wt_meds, by = "wt_band") |>
+  mutate(
+    cmax_typ = 50 * wt_med / (exp(ini_pk[["lvc"]]) * (wt_med / 70)^ini_pk[["e_wt_vc_vp"]]) + 1.0
+  )
+
+nca_sum |>
+  transmute(
+    wt_band,
+    wt_med = round(wt_med, 1),
+    cmax = signif(cmax, 3),
+    cmax_typ = signif(cmax_typ, 3),
+    auclast = signif(auclast, 3),
+    clast.obs = signif(clast.obs, 3)
+  ) |>
+  dplyr::rename(
+    "Weight band" = wt_band,
+    "Median WT (kg)" = wt_med,
+    "Cmax, PKNCA median (IU/dL)" = cmax,
+    "Cmax, typical person (IU/dL)" = cmax_typ,
+    "AUC0-336, PKNCA median (IU*h/dL)" = auclast,
+    "C336h, PKNCA median (IU/dL)" = clast.obs
+  ) |>
+  knitr::kable(caption = "PKNCA medians after a single 50 IU/kg IV dose of rIX-FP.")
+
+stopifnot(
+  # 100 subjects per band; V1 IIV is 19.6% CV, so cohort median sits well
+  # within 15% of the typical-person Cmax across thread counts.
+  all(abs(nca_sum$cmax / nca_sum$cmax_typ - 1) < 0.15)
+)
+```
+
+## Typical 70 kg kinetics and weekly Figure 4 dosing troughs
+
+For the reference 70 kg patient (`CL = 0.509 dL/h`, `V1 = 60.0 dL`,
+`Q = 0.354 dL/h`, `V2 = 33.3 dL`, typical endogenous baseline `BASE = 1.0 IU/dL`),
+the two-compartment macro-rate constants give an initial distribution half-life
+of 33.6 h and a terminal half-life of 158.7 h (~6.6 days). In the Results
+(Simulations) section, weekly doses of 70, 560, 1,120, 2,590 and 5,530 IU
+(1, 8, 16, 37 and 79 IU/kg for a 70 kg patient) are paired with target trough
+levels of 1, 3, 5, 10 and 20 IU/dL. The deterministic solve below compares the
+packaged model's first-dose 168 h trough and steady-state 168 h trough at those
+five doses.
+
+```{r troughs}
+trough_tab <- data.frame(
+  dose = c(70, 560, 1120, 2590, 5530),
+  trough_target = c(1, 3, 5, 10, 20)
+)
+
+t_ss <- 168 * 30
+ev_tr <- bind_rows(lapply(seq_len(nrow(trough_tab)), function(i) {
+  doses <- tibble::tibble(
+    id = i, time = seq(0, 168 * 29, by = 168),
+    evid = 1L, amt = trough_tab$dose[i], cmt = "central", WT = 70
+  )
+  obs <- tibble::tibble(
+    id = i, time = c(168 - 1e-4, t_ss - 1e-4),
+    evid = 0L, amt = NA_real_, cmt = "central", WT = 70
+  )
+  bind_rows(doses, obs) |> arrange(time, desc(evid))
+}))
+
+typ_tr <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_pk), events = ev_tr,
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |>
+  suppressWarnings() |>
+  suppressMessages()
+
+trough_tab$trough_d1 <- typ_tr |>
+  dplyr::filter(abs(time - (168 - 1e-4)) < 1e-3) |>
+  arrange(id) |>
+  pull(Cc)
+trough_tab$trough_ss <- typ_tr |>
+  dplyr::filter(abs(time - (t_ss - 1e-4)) < 1e-3) |>
+  arrange(id) |>
+  pull(Cc)
+
+# Verify exact two-compartment closed-form match at 70 kg
+cl0 <- exp(ini_pk[["lcl"]]); v10 <- exp(ini_pk[["lvc"]])
+q0  <- exp(ini_pk[["lq"]]);  v20 <- exp(ini_pk[["lvp"]])
+kel0 <- cl0 / v10; k120 <- q0 / v10; k210 <- q0 / v20
+s0 <- kel0 + k120 + k210; p0 <- kel0 * k210
+a0 <- (s0 + sqrt(s0^2 - 4 * p0)) / 2
+b0 <- (s0 - sqrt(s0^2 - 4 * p0)) / 2
+A0 <- (a0 - k210) / (a0 - b0) / v10
+B0 <- (k210 - b0) / (a0 - b0) / v10
+cf_d1 <- trough_tab$dose * (A0 * exp(-a0 * 168) + B0 * exp(-b0 * 168)) + 1.0
+cf_ss <- trough_tab$dose * (A0 * exp(-a0 * 168) / (1 - exp(-a0 * 168)) +
+                            B0 * exp(-b0 * 168) / (1 - exp(-b0 * 168))) + 1.0
+
+stopifnot(
+  # Deterministic ODE vs closed-form 2-cmt analytic solution (measured ~1e-5
+  # due to 1e-4 h pre-dose offset; gate at 1e-3).
+  max(abs(trough_tab$trough_d1 / cf_d1 - 1)) < 1e-3,
+  max(abs(trough_tab$trough_ss / cf_ss - 1)) < 1e-3
+)
+
+trough_tab |>
+  mutate(
+    dose_kg = dose / 70,
+    trough_d1 = round(trough_d1, 2),
+    trough_ss = round(trough_ss, 2)
+  ) |>
+  select(dose, dose_kg, trough_target, trough_d1, trough_ss) |>
+  dplyr::rename(
+    "Weekly dose (IU)" = dose,
+    "Dose (IU/kg)" = dose_kg,
+    "Paper target trough (IU/dL)" = trough_target,
+    "First-dose 168 h trough (IU/dL)" = trough_d1,
+    "Steady-state 168 h trough (IU/dL)" = trough_ss
+  ) |>
+  knitr::kable(caption = "Typical-value (70 kg, BASE = 1.0 IU/dL) weekly rIX-FP troughs.")
+```
+
+Notice that the paper's five weekly doses (70, 560, 1,120, 2,590 and 5,530 IU)
+yield **first-dose** 168 h troughs of 1.24, 2.90, 4.81, 9.80 and 19.79 IU/dL
+(closely matching 1, 3, 5, 10 and 20 IU/dL), whereas steady-state troughs are
+roughly 1.7-fold higher owing to the 158.7 h terminal half-life. As shown in
+the Figure 4 replication below, simulating weekly prophylaxis with these exact
+five doses reproduces all ten published zero-bleed percentages to within 1.1
+percentage points.
+
+# Bleeding RTTE validation
+
+## Bleeding hazard vs constant FIX activity (Figure 1)
+
+Figure 1 of Koopman 2025 plots the all-bleeds hazard against a virtual constant
+FIX activity level. To evaluate `Koopman_2025_albutrepenonacogAlfa_bleed` at
+constant FIX activity $C \ge 1$ IU/dL, clearance and intercompartmental
+clearance are set negligibly small and an initial bolus of $(C - 1) \cdot V_1$
+is added to the 1.0 IU/dL typical baseline; at $C = 0$ IU/dL, the closed-form
+hazard equals $\lambda = 7.34\text{ year}^{-1}$.
+
+```{r figure-1, fig.height = 3.8}
+const_c <- c(1, 3, 12, 20, 50)
+v1_typ <- exp(ini_pk[["lvc"]])
+
+ev_f1 <- bind_rows(lapply(seq_along(const_c), function(i) {
+  d_amt <- (const_c[i] - 1.0) * v1_typ
+  d_row <- if (d_amt > 0) {
+    tibble::tibble(id = i, time = 0, evid = 1L, amt = d_amt, cmt = "central", WT = 70)
+  } else {
+    NULL
+  }
+  o_row <- tibble::tibble(
+    id = i, time = c(0, 24 * 365), evid = 0L, amt = NA_real_, cmt = "central", WT = 70
+  )
+  bind_rows(d_row, o_row) |> arrange(time, desc(evid))
+}))
+
+sim_f1 <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_all), events = ev_f1,
+  params = c(lcl = log(1e-12), lq = log(1e-12)),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
+) |>
+  suppressWarnings() |>
+  suppressMessages()
+
+f1_check <- sim_f1 |>
+  dplyr::filter(time == 24 * 365) |>
+  arrange(id) |>
+  transmute(
+    fix = const_c,
+    cc_sim = Cc,
+    haz_sim = hazard_year,
+    cumhaz_1y = cumhaz,
+    haz_eq2 = 7.34 * (1 - fix / (fix + 12.0))
+  )
+
+stopifnot(
+  max(abs(f1_check$cc_sim - f1_check$fix)) < 1e-6,
+  max(abs(f1_check$haz_sim - f1_check$haz_eq2)) < 1e-6,
+  max(abs(f1_check$cumhaz_1y - f1_check$haz_eq2)) < 1e-5
+)
+
+f1_pub <- data.frame(
+  fix = c(0, 1, 3, 12),
+  haz_model = 7.34 * (1 - c(0, 1, 3, 12) / (c(0, 1, 3, 12) + 12.0)),
+  haz_paper = c("7.34 (Table 3)", "6.5 (95% CI 3.9-9.1)", "5.7 (95% CI 3.6-7.7)", "50% of baseline (IC50 = 12)")
+)
+
+f1_pub |>
+  mutate(haz_model = round(haz_model, 2)) |>
+  dplyr::rename(
+    "Constant FIX (IU/dL)" = fix,
+    "Model hazard (year^-1)" = haz_model,
+    "Published text / Figure 1" = haz_paper
+  ) |>
+  knitr::kable(caption = "All-bleeds hazard at constant FIX activity (Equation 2 and Figure 1).")
+
+curve_f1 <- data.frame(fix = seq(0, 50, by = 0.5)) |>
+  mutate(hazard = 7.34 * (1 - fix / (fix + 12.0)))
+
+ggplot(curve_f1, aes(fix, hazard)) +
+  geom_line(colour = "firebrick", linewidth = 0.9) +
+  geom_point(data = f1_check, aes(fix, haz_sim), size = 2.5) +
+  coord_cartesian(ylim = c(0, 8)) +
+  labs(
+    x = "Constant FIX activity level (IU/dL)",
+    y = "Bleeding hazard (year^-1)",
+    title = "Figure 1 -- All-bleeds hazard vs constant FIX activity"
+  ) +
+  theme_bw()
+```
+
+*Replicates Figure 1 of Koopman 2025 (point-estimate curve from Table 3
+parameters; dots are ODE solves of `Koopman_2025_albutrepenonacogAlfa_bleed`).
+At 1 and 3 IU/dL, Equation 2 with Table 3's point estimates yields 6.78 and
+5.87 year^-1, ~3-4% above Figure 1's parameter-uncertainty median annotations
+of 6.5 and 5.7 year^-1 (see Assumptions and deviations).*
+
+## Illustrative individual time profiles (Figure 2)
+
+Figure 2 of Koopman 2025 illustrates the inverse relationship between plasma
+FIX activity, bleeding hazard and event-free survival probability over 70 days
+for two representative participants (Patient A: 66 kg; Patient B: 72 kg) who
+received an initial 50 IU/kg PK dose followed by weekly prophylaxis. Individual
+empirical Bayes PK and hazard random effects are not published; the typical-value
+profiles below demonstrate the model dynamics for 66 kg and 72 kg patients on
+weekly prophylaxis after an initial 50 IU/kg dose.
+
+```{r figure-2, fig.height = 5.5}
+make_f2_ev <- function(id, wt, dose_pk, dose_wk, wk_start_day) {
+  d_pk <- tibble::tibble(id = id, time = 0, evid = 1L, amt = dose_pk, cmt = "central", WT = wt)
+  d_wk <- tibble::tibble(
+    id = id,
+    time = seq(wk_start_day * 24, 70 * 24, by = 168),
+    evid = 1L, amt = dose_wk, cmt = "central", WT = wt
+  )
+  obs <- tibble::tibble(
+    id = id, time = seq(0, 70 * 24, by = 6),
+    evid = 0L, amt = NA_real_, cmt = "central", WT = wt
+  )
+  bind_rows(d_pk, d_wk, obs) |> arrange(time, desc(evid))
+}
+
+ev_f2 <- bind_rows(
+  make_f2_ev(1L, 66, 50 * 66, 15 * 66, 10),
+  make_f2_ev(2L, 72, 50 * 72, 17 * 72, 14)
+)
+sim_f2 <- rxode2::rxSolve(rxode2::zeroRe(mod_all), events = ev_f2, returnType = "data.frame") |>
+  suppressWarnings() |>
+  suppressMessages() |>
+  mutate(
+    patient = ifelse(id == 1L, "Typical 66 kg (15 IU/kg weekly)", "Typical 72 kg (17 IU/kg weekly)"),
+    day = time / 24,
+    surv_pct = 100 * sur
+  )
+
+sim_f2 |>
+  transmute(
+    patient, day,
+    `FIX activity (IU/dL)` = Cc,
+    `Bleeding hazard (year^-1)` = hazard_year,
+    `Event-free survival (%)` = surv_pct
+  ) |>
+  tidyr::pivot_longer(-c(patient, day), names_to = "panel", values_to = "value") |>
+  mutate(panel = factor(
+    panel,
+    levels = c("FIX activity (IU/dL)", "Bleeding hazard (year^-1)", "Event-free survival (%)")
+  )) |>
+  ggplot(aes(day, value)) +
+  geom_line(colour = "steelblue") +
+  facet_grid(panel ~ patient, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 70, by = 7)) +
+  labs(
+    x = "Time (days)", y = NULL,
+    title = "Figure 2 analogue -- Typical FIX activity, bleeding hazard and survival probability"
+  ) +
+  theme_bw()
+```
+
+*Typical-value analogue of Figure 2 of Koopman 2025 (individual EBEs and bleed
+event reset times are not published).*
+
+## Simulated ABR for damage-causing and nuisance bleeds (Figure 4)
+
+Figure 4 simulates 1,000 virtual 70 kg patients with typical PK parameters
+receiving weekly prophylactic doses of 70, 560, 1,120, 2,590 and 5,530 IU,
+evaluating damage-causing and nuisance bleeds separately with only IIV in the
+bleeding hazard included. Because successive bleeds are independent (no Markov
+term), the annual bleed count for an individual with hazard random effect
+$\eta_i$ is Poisson with mean $H_0 e^{\eta_i}$, where $H_0$ is the typical
+1-year steady-state cumulative hazard obtained directly by solving
+`Koopman_2025_albutrepenonacogAlfa_bleed_damageCausing` and
+`Koopman_2025_albutrepenonacogAlfa_bleed_nuisance` with `zeroRe()`. Integrating
+the Poisson-lognormal mixture over $\eta_i \sim \mathcal{N}(0, \omega^2)$ on a
+fine grid yields exact, thread-invariant zero-bleed percentages and ABR
+quantiles.
+
+```{r figure-4}
+# Pre-load 20 weeks to steady state, then integrate cumhaz over 1 year (8760 h).
+t_pre <- 168 * 20
+t_end <- t_pre + 8760
+ev_f4 <- bind_rows(lapply(seq_len(nrow(trough_tab)), function(i) {
+  doses <- tibble::tibble(
+    id = i,
+    time = seq(0, t_end, by = 168),
+    evid = 1L, amt = trough_tab$dose[i], cmt = "central", WT = 70
+  )
+  obs <- tibble::tibble(
+    id = i, time = c(t_pre, t_end),
+    evid = 0L, amt = NA_real_, cmt = "central", WT = 70
+  )
+  bind_rows(doses, obs) |> arrange(time, desc(evid))
+}))
+
+get_H0_1y <- function(mod_rtte) {
+  s <- rxode2::rxSolve(
+    rxode2::zeroRe(mod_rtte), events = ev_f4,
+    rtol = 1e-8, atol = 1e-10, returnType = "data.frame"
+  ) |>
+    suppressWarnings() |>
+    suppressMessages()
+  s |>
+    group_by(id) |>
+    summarise(H0 = cumhaz[time == t_end] - cumhaz[time == t_pre], .groups = "drop") |>
+    arrange(id) |>
+    pull(H0)
+}
+
+H0_dmg <- get_H0_1y(mod_dmg)
+H0_nui <- get_H0_1y(mod_nui)
+
+z <- seq(-8, 8, by = 0.005)
+wz <- dnorm(z) * 0.005
+abr_mixture <- function(H0, omega2) {
+  mult <- exp(sqrt(omega2) * z)
+  k <- 0:200
+  pk <- vapply(k, function(kk) sum(dpois(kk, H0 * mult) * wz), numeric(1))
+  cdf <- cumsum(pk)
+  c(
+    p0 = 100 * pk[1],
+    median = k[which(cdf >= 0.5)[1]],
+    p10 = k[which(cdf >= 0.1)[1]],
+    p90 = k[which(cdf >= 0.9)[1]]
+  )
+}
+
+om_dmg <- mod_dmg$omega["etallam_haz", "etallam_haz"]
+om_nui <- mod_nui$omega["etallam_haz", "etallam_haz"]
+m_dmg <- t(vapply(H0_dmg, abr_mixture, numeric(4), omega2 = om_dmg))
+m_nui <- t(vapply(H0_nui, abr_mixture, numeric(4), omega2 = om_nui))
+
+fig4_tab <- bind_rows(
+  tibble::tibble(
+    category = "Damage-causing",
+    target_trough = trough_tab$trough_target,
+    dose = trough_tab$dose,
+    H0 = H0_dmg,
+    p0_sim = m_dmg[, "p0"],
+    p0_pub = c(19.7, 25.2, 30.6, 38.6, 51.3),
+    med_sim = m_dmg[, "median"],
+    med_pub = c(3, 2, 1, 1, 0),
+    pi80_sim = paste0(m_dmg[, "p10"], "-", m_dmg[, "p90"]),
+    pi80_pub = c("0-18", "0-14", "0-10", "0-7", "0-4")
+  ),
+  tibble::tibble(
+    category = "Nuisance",
+    target_trough = trough_tab$trough_target,
+    dose = trough_tab$dose,
+    H0 = H0_nui,
+    p0_sim = m_nui[, "p0"],
+    p0_pub = c(23.2, 30.1, 36.7, 46.5, 60.2),
+    med_sim = m_nui[, "median"],
+    med_pub = c(2, 1, 1, 1, 0),
+    pi80_sim = paste0(m_nui[, "p10"], "-", m_nui[, "p90"]),
+    pi80_pub = c("0-10", "0-7", "0-6", "0-3", "0-2")
+  )
+)
+
+fig4_tab |>
+  mutate(H0 = round(H0, 2), p0_sim = round(p0_sim, 1)) |>
+  dplyr::rename(
+    "Bleed category" = category,
+    "Target trough (IU/dL)" = target_trough,
+    "Weekly dose (IU)" = dose,
+    "Typical 1-y cum. hazard" = H0,
+    "Zero bleeds, model (%)" = p0_sim,
+    "Zero bleeds, Figure 4 (%)" = p0_pub,
+    "Median ABR, model" = med_sim,
+    "Median ABR, Figure 4" = med_pub,
+    "80% PI, model" = pi80_sim,
+    "80% PI, Figure 4" = pi80_pub
+  ) |>
+  knitr::kable(caption = "Simulated vs published annual bleeding rates and zero-bleed proportions (Figure 4).")
+
+stopifnot(
+  # Deterministic Poisson-lognormal quadrature (no random draws): all 10
+  # zero-bleed percentages agree with Figure 4's 1,000-subject Monte Carlo
+  # annotations within 1.2 percentage points (gate set to 2.5 pp to reflect
+  # ~1.5 pp binomial SE of the source's n = 1,000 simulation).
+  all(abs(fig4_tab$p0_sim - fig4_tab$p0_pub) < 2.5),
+  all(abs(fig4_tab$med_sim - fig4_tab$med_pub) <= 1)
+)
+```
+
+```{r figure-4-plot, fig.height = 4}
+abr_dist <- bind_rows(lapply(seq_len(nrow(trough_tab)), function(i) {
+  k <- 0:15
+  bind_rows(
+    tibble::tibble(
+      category = "Damage-causing",
+      trough = factor(trough_tab$trough_target[i]),
+      abr = k,
+      prob = vapply(k, function(kk) sum(dpois(kk, H0_dmg[i] * exp(sqrt(om_dmg) * z)) * wz), numeric(1))
+    ),
+    tibble::tibble(
+      category = "Nuisance",
+      trough = factor(trough_tab$trough_target[i]),
+      abr = k,
+      prob = vapply(k, function(kk) sum(dpois(kk, H0_nui[i] * exp(sqrt(om_nui) * z)) * wz), numeric(1))
+    )
+  )
+}))
+
+ggplot(abr_dist, aes(abr, prob, fill = category)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~trough, nrow = 1, labeller = label_both) +
+  scale_fill_manual(values = c("Damage-causing" = "firebrick", "Nuisance" = "steelblue")) +
+  labs(
+    x = "Annual bleeding rate (bleeds/year)",
+    y = "Probability",
+    fill = "Bleed category",
+    title = "Figure 4 -- Simulated ABR distributions across weekly prophylaxis regimens"
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+*Replicates the annual bleeding rate distributions underlying Figure 4 of
+Koopman 2025 for damage-causing and nuisance bleeds (shown as exact
+Poisson-lognormal probabilities).*
+
+# Assumptions and deviations
+
+* **Endogenous baseline FIX activity (`BASE_i`) and pre-study residual decay.**
+  Equation 1 models each patient's endogenous baseline FIX activity without
+  trainable parameters as $2 / (1 + \exp(-1.55\,\eta_i))$ with
+  $\eta_i \sim \mathcal{N}(0, 1)$, implemented via `etarbase ~ fixed(1)`
+  (declared in `paper_specific_etas`). At `zeroRe()`, `rbase = 1.0 IU/dL`. The
+  paper also applied a pre-study residual FIX decay correction to pre-first-dose
+  samples exceeding 2 IU/dL from earlier FIX concentrates; that data-cleaning
+  step is specific to the clinical-trial observations and is not part of the
+  packaged prospective dosing models.
+* **Three-parameter IIV block in PopPK (Table 2).** Table 2 reports correlations
+  between CL and V1 (61%) and between V1 and V2 (51%) but does not estimate a
+  correlation between CL and V2. The packaged models encode a 3x3 OMEGA block on
+  `(etalcl, etalvc, etalvp)` with the `(CL, V2)` covariance fixed to zero; the
+  resulting covariance matrix is strictly positive definite (smallest eigenvalue
+  0.0088).
+* **Log-normal CV% conversion in Table 3.** Table 2 footnote a specifies
+  $\text{CV\%} = \sqrt{e^{\omega^2} - 1} \times 100\%$, so
+  $\omega^2 = \ln(\text{CV}^2 + 1)$. Applying the same formula to Table 3's
+  bleeding-hazard IIVs (182%, 275%, 175% CV -> variances 1.461, 2.147, 1.402)
+  reproduces every zero-bleed percentage and 80% prediction interval of Figure 4
+  to within 1.1 percentage points and 1 bleed, confirming the conversion.
+* **Weekly doses and stated trough targets in Figure 4.** The text states that
+  weekly doses of 70, 560, 1,120, 2,590 and 5,530 IU in a typical 70 kg patient
+  achieve steady-state troughs of 1, 3, 5, 10 and 20 IU/dL. Under the Table 2
+  PK parameters (terminal half-life 158.7 h) with `BASE = 1.0 IU/dL`, those five
+  doses achieve **first-dose** 168 h troughs of 1.24, 2.90, 4.81, 9.80 and
+  19.79 IU/dL and **steady-state** 168 h troughs of 1.44, 4.50, 8.00, 17.19 and
+  35.56 IU/dL. Simulating weekly prophylaxis with the paper's exact five doses
+  reproduces all ten Figure 4 zero-bleed percentages within 1.1 percentage
+  points (at 1,120 IU/week for damage-causing bleeds, the exact CDF at 1 bleed
+  is 49.0%, so the exact median sits on the 1-vs-2 boundary against the source's
+  1,000-subject draw of 1).
+* **Figure 1 constant-FIX annotations.** Table 3 reports $\lambda = 7.34\text{ year}^{-1}$
+  and $IC_{50} = 12.0\text{ IU/dL}$, which give Equation 2 point estimates of
+  6.78 and 5.87 bleeds/year at constant FIX levels of 1 and 3 IU/dL, ~3-4% above
+  Figure 1's uncertainty-resampled median annotations (6.5 and 5.7 bleeds/year).
+  The packaged all-bleeds model uses the published Table 3 estimates directly.
+* **RTTE likelihood, survivor output and sequential structure.** The paper
+  fitted the RTTE survival likelihood directly in NONMEM 7.4.1 with right
+  censoring and individual empirical Bayes PK estimates. The three packaged RTTE
+  models embed the PopPK model (with its IIV; use `rxode2::zeroRe()` or
+  `params =` to hold PK at typical or individual values), integrate the
+  instantaneous hazard into `cumhaz`, expose `sur = exp(-cumhaz)`, and attach a
+  placeholder additive error `addSd = fixed(0.001)` on `sur` (not paper-derived)
+  so nlmixr2 accepts the model for simulation.
+* **Screened covariates.** Non-significant covariates screened during PopPK
+  development (`AGE`, `HT`, `LBM`, `FFM`, `BMI`, plus country, treatment-centre
+  location and study) and RTTE development (`AGE`, `ABR_PRESTUDY`, plus `WT` and
+  treatment-centre location) are recorded in `covariatesDataExcluded` and
+  `population$notes`.
+* **Correction check.** No published erratum or correction notice was present in
+  the PMC archive for PMC12439015 as of 2026-12-09.

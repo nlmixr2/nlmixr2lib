@@ -1,0 +1,23 @@
+names:
+- INFLUENZA_B
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the infecting influenza virus is type B, 0 = influenza type A. Time-fixed
+  per subject, set by the challenge strain in an experimental-inoculation study or
+  by laboratory typing in a natural-infection study.
+reference_category: 0 (influenza A). In the founding model the reference strain is
+  A/Texas/91 (H1N1).
+source_aliases:
+- alias: genotype
+  note: '`genotype` (two-level A/B; `INFLUENZA_B = (genotype == "B")`) -- used in
+    `Fujita_2026_influenza.R` (S8 Table column ''Covariate for genotype B'').'
+  from: bullet
+example_models: Fujita_2026_influenza.R
+notes: Influenza-specific. In a challenge study pooling one type-A and one type-B
+  trial the indicator is collinear with study, so it also absorbs protocol differences
+  (inoculum titre, treatment start); record those in `covariateData[[INFLUENZA_B]]$notes`.
+  An influenza A subtype indicator (H1N1 vs H3N2) is a separate concept; register
+  it as its own entry when a paper first estimates one.
+gloss: canonical for infecting influenza virus type B indicator
+section: Infectious disease

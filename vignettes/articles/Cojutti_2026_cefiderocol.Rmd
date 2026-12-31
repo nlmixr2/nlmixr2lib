@@ -1,0 +1,412 @@
+---
+title: "Cefiderocol continuous infusion in critically ill adults (Cojutti 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cefiderocol continuous infusion in critically ill adults (Cojutti 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- rxode2::rxode2(readModelDb("Cojutti_2026_cefiderocol"))
+```
+
+* Citation: `r mod$reference`
+* Article: <https://doi.org/10.1093/jac/dkag379>
+* Description: `r mod$description`
+
+Cojutti 2026 fitted 125 steady-state total plasma cefiderocol concentrations
+from 65 critically ill adults who received a 2 g loading dose over 3 h
+followed by a continuous infusion (CI) adjusted by therapeutic drug
+monitoring. Because every sample was taken at steady state, the volume of
+distribution could not be estimated and was fixed at 13.5 L from earlier
+data. Clearance carries the CKD-EPI 2021 eGFR as its only covariate, in the
+uncentred exponential form printed below Table 2 of the paper:
+
+$$CL_i = CL_{FDC} \cdot \exp(\beta_{CL_{FDC}} \cdot eGFR_i + \eta_{CL,i})$$
+
+so `exp(lcl)` = 1.24 L/h is the clearance extrapolated to an eGFR of zero.
+The model was fitted in Monolix 2024R1 (SAEM).
+
+# Population
+
+Sixty-five critically ill adults treated at a single Italian centre
+(Bologna) between February 2022 and February 2026 (Table 1). Median (IQR):
+age 62 (54-69) years, body weight 74 (65-85) kg, BMI 25.6 (22.9-27.8)
+kg/m^2, serum creatinine 1.04 (0.60-2.54) mg/dL, CKD-EPI eGFR 74 (26-109)
+mL/min/1.73 m^2; 48 men and 17 women. Indications were hospital-acquired
+pneumonia (40%), bloodstream infection (38.5%), bone and joint infection
+(7.7%), skin and soft tissue infection (4.6%), ventilator-associated
+pneumonia (3.1%) and other (6.1%). The median maintenance dose was 6000
+mg/day (IQR 3000-6000), and patients had a median of 2 (range 1-8) TDM
+samples. Free concentrations were computed in the paper with a fixed plasma
+protein binding of 58% (unbound fraction 0.42).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Structure | One compartment, zero-order input, linear elimination | Methods 'Population PK modelling'; Figure S1 |
+| `lcl` | log(1.24) L/h, clearance at eGFR = 0 | Table 2 CLFDC = 1.24 (RSE 14.7%); Table 2 footnote |
+| `lvc` | fixed(log(13.5)) L | Table 2 VFDC = 13.5, no RSE; Methods 'fixed at 13.5 L' |
+| `e_crcl_cl` | 0.013 per mL/min/1.73 m^2 | Table 2 beta_CLFDC = 0.013 (RSE 12.4%) |
+| CL equation | `cl = exp(lcl + etalcl + e_crcl_cl * CRCL)` | Equation below Table 2 |
+| `etalcl` | 0.47^2 = 0.2209 | Table 2 omega CLFDC = 0.47 (CV 49.35%) |
+| `propSd` | 0.32 | Table 2 b = 0.32 (RSE 10.6%), 'proportional residual error model' |
+| CRCL (eGFR) | CKD-EPI 2021, mL/min/1.73 m^2 | Methods; Table 2 footnote |
+| Unbound fraction (vignette only) | 0.42 | Methods, '58% plasma protein binding' |
+| Dosing in simulations | 2 g over 3 h, then CI by eGFR stratum | Methods 'Study design' and 'Monte Carlo simulation and PTA' |
+
+# Typical-value concentration-time profiles
+
+The paper's simulation regimens: a 2 g loading dose over 3 h immediately
+followed by a continuous infusion of 8 g/day (eGFR >= 120), 6 g/day (60-119),
+4.5 g/day (30-59), 3 g/day (15-29) or 1.5 g/day (< 15 mL/min/1.73 m^2).
+
+```{r strata}
+strata <- data.frame(
+  stratum = 1:6,
+  dose_day = c(1500, 3000, 4500, 6000, 6000, 8000),
+  lo = c(0, 15, 30, 60, 90, 120),
+  hi = c(15, 30, 60, 90, 120, 150),
+  # eGFR classes as labelled in the Figure 1 legend
+  egfr_class = c("0-14", "15-29", "30-59", "60-89", "90-119", "120-150")
+) |>
+  mutate(label = sprintf("%g mg/day CI, eGFR %s", dose_day, egfr_class))
+
+# Loading dose (2 g over 3 h) and a CI from 3 h to tend, as event rows
+make_events <- function(ids, dose_day, crcl, obs_times, tend) {
+  dosing <- bind_rows(
+    data.frame(id = ids, time = 0, amt = 2000, rate = 2000 / 3),
+    data.frame(id = ids, time = 3, amt = dose_day / 24 * (tend - 3), rate = dose_day / 24)
+  ) |>
+    mutate(evid = 1L)
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    mutate(amt = 0, rate = 0, evid = 0L)
+  bind_rows(dosing, obs) |>
+    mutate(cmt = "central") |>
+    left_join(data.frame(id = ids, CRCL = crcl, dose_day = dose_day), by = "id") |>
+    arrange(id, time, desc(evid))
+}
+
+mid <- (strata$lo + strata$hi) / 2
+typ_ev <- make_events(
+  ids = strata$stratum, dose_day = strata$dose_day, crcl = mid,
+  obs_times = seq(0, 96, by = 0.5), tend = 96
+)
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), typ_ev, returnType = "data.frame",
+                       addDosing = FALSE, keep = "dose_day") |>
+  left_join(strata |> select(id = stratum, label), by = "id")
+
+ggplot(typ, aes(time, Cc, colour = label)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Total cefiderocol (mg/L)", colour = NULL,
+       title = "Typical patient at the midpoint of each eGFR stratum") +
+  theme_bw() +
+  theme(legend.position = "bottom") +
+  guides(colour = guide_legend(ncol = 2))
+```
+
+## Solved profile against the closed form
+
+For a one-compartment model the whole profile has a closed form: during the
+3 h loading infusion at rate `R_LD`,
+`C(t) = R_LD / CL * (1 - exp(-kel * t))`, and afterwards, under the
+maintenance infusion at rate `R`,
+`C(t) = C(3) * exp(-kel * (t - 3)) + R / CL * (1 - exp(-kel * (t - 3)))`,
+which tends to the steady state `R / CL`. Both sides use the same parameters,
+so the solved profile must equal the closed form to numerical precision.
+
+```{r ss-check}
+closed_form <- function(time, cl, vc, dose_day) {
+  k <- cl / vc
+  c3 <- 2000 / 3 / cl * (1 - exp(-k * 3))
+  ifelse(time <= 3,
+         2000 / 3 / cl * (1 - exp(-k * time)),
+         c3 * exp(-k * (time - 3)) + dose_day / 24 / cl * (1 - exp(-k * (time - 3))))
+}
+typ <- typ |>
+  mutate(cc_closed = closed_form(time, cl, vc, dose_day))
+stopifnot(all(abs(typ$Cc - typ$cc_closed) <= 1e-5 * pmax(typ$cc_closed, 1)))
+
+ss <- typ |>
+  filter(time == 96) |>
+  mutate(css_closed = dose_day / 24 / cl)
+ss |>
+  transmute(Regimen = label, `CL (L/h)` = signif(cl, 4),
+            `C at 96 h solved (mg/L)` = signif(Cc, 4),
+            `R/CL (mg/L)` = signif(css_closed, 4)) |>
+  knitr::kable()
+# By 96 h the loading-dose transient is below 0.1% even at the lowest eGFR
+stopifnot(all(abs(ss$Cc / ss$css_closed - 1) < 1e-3))
+```
+
+At the cohort median eGFR of 74 mL/min/1.73 m^2 the typical clearance is
+`r signif(exp(log(1.24) + 0.013 * 74), 3)` L/h. The paper reports a median
+individual clearance of 3.91 (range 0.74-13.94) L/h; see Assumptions and
+deviations for why the two need not agree.
+
+# PKNCA over the steady-state interval
+
+The average concentration over 48-72 h from PKNCA, compared with the
+average of the closed-form profile over the same window (which still carries
+about 1% of loading-dose transient at the lowest eGFR) and with the
+steady state `R / CL`.
+
+```{r pknca}
+nca_conc <- typ |>
+  filter(!is.na(Cc), time <= 72) |>
+  mutate(stratum = id) |>
+  select(stratum, id, time, Cc)
+nca_dose <- typ_ev |>
+  filter(evid == 1) |>
+  mutate(stratum = id, duration = amt / rate) |>
+  select(stratum, id, time, amt, duration)
+
+o_nca <- PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | stratum + id),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | stratum + id, duration = "duration"),
+  intervals = data.frame(start = 48, end = 72, cav = TRUE, cmax = TRUE, cmin = TRUE),
+  # A continuous-infusion plateau is flat to floating-point noise, where the
+  # log-down trapezoid (c1 - c2) / log(c1 / c2) loses all precision; the
+  # linear trapezoid is exact on a flat profile.
+  options = list(auc.method = "linear")
+) |>
+  PKNCA::pk.nca()
+
+nca_res <- as.data.frame(o_nca$result) |>
+  select(stratum, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(ss |> select(stratum = id, label, cl, vc, dose_day, css_closed), by = "stratum") |>
+  rowwise() |>
+  mutate(cav_closed = integrate(closed_form, 48, 72, cl = cl, vc = vc,
+                                dose_day = dose_day)$value / 24) |>
+  ungroup()
+
+nca_res |>
+  transmute(Regimen = label, cav = signif(cav, 4), cav_closed = signif(cav_closed, 4),
+            cmin = signif(cmin, 4), cmax = signif(cmax, 4),
+            css_closed = signif(css_closed, 4)) |>
+  dplyr::rename("Cav 48-72 h, PKNCA (mg/L)" = cav,
+                "Cav 48-72 h, closed form (mg/L)" = cav_closed,
+                "Cmin (mg/L)" = cmin, "Cmax (mg/L)" = cmax,
+                "R/CL (mg/L)" = css_closed) |>
+  knitr::kable()
+stopifnot(
+  # PKNCA trapezoids on a 0.5 h grid against the exact integral
+  all(abs(nca_res$cav / nca_res$cav_closed - 1) < 1e-3),
+  # and within 2% of steady state by 48-72 h at every renal function
+  all(abs(nca_res$cav / nca_res$css_closed - 1) < 0.02)
+)
+```
+
+The paper reports no NCA parameters, so there is no published NCA table to
+compare against; the check above confirms the PKNCA path against the
+analytical solution and that every renal-function stratum is within 2% of
+steady state over 48-72 h.
+
+# Replicating Figure 1: probability of target attainment
+
+Figure 1 of the paper shows the probability of attaining a free steady-state
+concentration of at least four times the MIC (`fCss / MIC >= 4`), at 72 h,
+for each eGFR stratum and its manufacturer-recommended dose given by CI. The
+paper simulated 10 000 patients per stratum in Simulx.
+
+Here the expectation over the population is computed by deterministic
+quadrature rather than random draws, so the result does not depend on the
+random-number stream: within each stratum, eGFR takes 15 equally spaced
+values and `etalcl` takes 41 equally spaced quantiles of its normal
+distribution; each node is solved with the model, and `etalcl` is applied by
+shifting `lcl` for that node. Each node is an integration point, not a
+simulated patient.
+
+The probability is computed on the predicted *observation*, i.e. including
+the proportional residual error, because the paper's curves need it: the
+fall of each Figure 1 curve between two MICs a factor of two apart gives a
+log-scale standard deviation of about 0.57 for `fCss`, which matches
+`sqrt(0.47^2 + 0.32^2)` = 0.57 and not the between-subject 0.47 alone. With
+the Monolix proportional error `Cobs = C * (1 + b * eps)`, the probability
+that a node attains the target `T` is `1 - pnorm((T / C - 1) / b)`.
+
+```{r pta-sim}
+fu <- 0.42
+omega_cl <- sqrt(mod$omega["etalcl", "etalcl"])
+b_prop <- mod$theta[["propSd"]]
+n_eta <- 41
+eta_nodes <- qnorm((seq_len(n_eta) - 0.5) / n_eta, sd = omega_cl)
+
+nodes <- do.call(rbind, lapply(strata$stratum, function(s) {
+  edges <- seq(strata$lo[s], strata$hi[s], length.out = 16)
+  expand.grid(stratum = s, CRCL = (edges[-1] + edges[-16]) / 2, eta = eta_nodes)
+}))
+nodes$id <- seq_len(nrow(nodes))
+nodes$dose_day <- strata$dose_day[nodes$stratum]
+
+node_ev <- bind_rows(lapply(split(nodes, nodes$stratum), function(d) {
+  make_events(ids = d$id, dose_day = d$dose_day, crcl = d$CRCL,
+              obs_times = 72, tend = 72)
+}))
+node_par <- data.frame(id = nodes$id, lcl = mod$theta[["lcl"]] + nodes$eta)
+
+node_sim <- suppressWarnings(
+  rxode2::rxSolve(rxode2::zeroRe(mod), node_ev, params = node_par,
+                  returnType = "data.frame", addDosing = FALSE)
+) |>
+  select(id, Cc) |>
+  left_join(nodes, by = "id")
+
+# lcl shifts must reach the solve: the node with the smallest eta in the
+# first stratum must have a higher concentration than the typical node
+stopifnot(diff(range(node_sim$Cc[node_sim$stratum == 1])) > 100)
+
+mics <- c(1, 2, 4, 8, 16)
+pta <- expand.grid(stratum = strata$stratum, mic = mics) |>
+  rowwise() |>
+  mutate(pta_model = 100 * mean(1 - pnorm(
+    (4 * mic / fu / node_sim$Cc[node_sim$stratum == stratum] - 1) / b_prop
+  ))) |>
+  ungroup()
+```
+
+The published curves were digitised by the maintainers from Figure 1 by pixel
+colour at each MIC tick; the 6 g/day, eGFR 90-119 point at 8 mg/L is hidden
+under another series' marker and was read by eye.
+
+```{r pta-compare}
+pta_paper <- data.frame(
+  stratum = rep(1:6, each = 5),
+  mic = rep(mics, 6),
+  pta_paper = c(
+    96.5, 87.0, 54.5, 13.9, 0.1, # 1500 mg/day, eGFR 0-14
+    99.8, 95.6, 80.5, 41.0, 7.0, # 3000 mg/day, eGFR 15-29
+    100, 97.6, 86.1, 49.7, 11.9, # 4500 mg/day, eGFR 30-59
+    99.7, 96.5, 83.2, 44.4, 9.2, # 6000 mg/day, eGFR 60-89
+    97.6, 92.8, 65.1, 22.0, 2.1, # 6000 mg/day, eGFR 90-119
+    98.7, 90.7, 60.4, 17.1, 1.6 # 8000 mg/day, eGFR 120-150
+  )
+)
+pta_cmp <- pta |>
+  left_join(pta_paper, by = c("stratum", "mic")) |>
+  left_join(strata |> select(stratum, label), by = "stratum") |>
+  mutate(diff = pta_model - pta_paper)
+
+pta_cmp |>
+  select(label, mic, pta_model, pta_paper) |>
+  pivot_longer(c(pta_model, pta_paper), names_to = "source", values_to = "pta") |>
+  mutate(source = recode(source, pta_model = "This model", pta_paper = "Figure 1 (digitised)")) |>
+  ggplot(aes(mic, pta, colour = label, linetype = source, shape = source)) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 90, linetype = "dotted") +
+  scale_x_continuous(trans = "log2", breaks = mics) +
+  labs(x = "MIC (mg/L)", y = "PTA (%) for fCss/MIC >= 4", colour = NULL,
+       linetype = NULL, shape = NULL,
+       title = "Replicates Figure 1 of Cojutti 2026") +
+  theme_bw() +
+  theme(legend.position = "bottom", legend.box = "vertical") +
+  guides(colour = guide_legend(ncol = 2))
+
+pta_cmp |>
+  transmute(Regimen = label, MIC = mic, Model = round(pta_model, 1),
+            Paper = pta_paper, Difference = round(diff, 1)) |>
+  dplyr::rename("MIC (mg/L)" = MIC, "PTA model (%)" = Model,
+                "PTA Figure 1 (%)" = Paper, "Model - paper (pp)" = Difference) |>
+  knitr::kable()
+
+stopifnot(
+  # Structural: a mis-transcribed clearance, eGFR coefficient or variance
+  # moves whole curves by tens of percentage points.
+  median(abs(pta_cmp$diff)) < 3,
+  max(abs(pta_cmp$diff)) < 8
+)
+# The 1.5 g/day, eGFR 0-14, MIC 2 mg/L point crosses the 90% line: the
+# model is just above it and the published curve below it.
+pta_15_2 <- pta_cmp$pta_model[pta_cmp$stratum == 1 & pta_cmp$mic == 2]
+stopifnot(pta_15_2 > 90, pta_15_2 < 93)
+```
+
+The replication agrees with Figure 1 to within
+`r round(max(abs(pta_cmp$diff)), 1)` percentage points everywhere (median
+absolute difference `r round(median(abs(pta_cmp$diff)), 1)` pp). The model
+sits slightly *above* the published curves, most at the 4-8 mg/L MICs of the
+lower eGFR strata, i.e. the paper's simulated concentrations were somewhat
+lower than this model's in those strata. One consequence: for 1.5 g/day at eGFR < 15 and an MIC
+of 2 mg/L the model gives
+`r round(pta_cmp$pta_model[pta_cmp$stratum == 1 & pta_cmp$mic == 2], 1)`%,
+just above the 90% threshold, while the paper's 87% (and its text) puts this
+regimen just below it.
+
+# Illustrative virtual cohort
+
+A cohort of 200 patients with eGFR spread over the Table 1 interquartile
+range, each given the eGFR-based starting regimen, with between-subject and
+residual variability. The paper's patients had TDM-adjusted doses, so this is
+an illustration of variability rather than a reproduction of the observed
+Css distribution (median 50.3, IQR 26.0-75.0 mg/L in Table 1).
+
+```{r cohort}
+set.seed(20261224)
+rxode2::rxSetSeed(20261224)
+n_sub <- 200
+crcl <- runif(n_sub, 26, 109)
+dose_day <- strata$dose_day[findInterval(crcl, strata$lo)]
+coh_ev <- make_events(ids = seq_len(n_sub), dose_day = dose_day, crcl = crcl,
+                      obs_times = c(0, seq(6, 96, by = 6)), tend = 96)
+coh <- rxode2::rxSolve(mod, coh_ev, returnType = "data.frame", addDosing = FALSE)
+
+coh |>
+  group_by(time) |>
+  summarise(p05 = quantile(sim, 0.05), p50 = median(sim), p95 = quantile(sim, 0.95)) |>
+  ggplot(aes(time, p50)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), alpha = 0.25) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Total cefiderocol (mg/L)",
+       title = "Median and 90% interval, eGFR 26-109 mL/min/1.73 m^2") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Volume of distribution fixed.** The paper fixed V at 13.5 L from a
+  review of cefiderocol pharmacokinetics (its reference 23) because every
+  sample was at steady state; the model file encodes it with `fixed()`.
+  Simulated concentrations before steady state (the loading dose and the
+  first day) depend on this assumed volume and were never informed by data.
+* **Uncentred eGFR effect.** `exp(lcl)` is clearance at eGFR = 0, as the
+  paper defines it, not the clearance of a typical patient.
+* **Median clearance.** The typical clearance at the cohort median eGFR (74)
+  is about 3.24 L/h, while the paper reports a median individual clearance
+  of 3.91 L/h. The paper's value is a summary of individual estimates whose
+  eGFR distribution is not printed, so no exact reconciliation is possible;
+  it is not used as a gate.
+* **Table 1 statistics.** Table 1 reports median (IQR); the Results text
+  repeats the age, weight and eGFR values as 'median (min-max)'. The
+  Table 1 footnote is taken as correct, and the model metadata records these
+  as IQRs.
+* **Residual error in the PTA.** The Figure 1 replication includes the
+  proportional residual error, as argued above from the slope of the
+  published curves. The paper's Methods do not say whether Simulx sampled
+  the residual error.
+* **eGFR within a stratum.** The paper does not say how eGFR was distributed
+  within each stratum of its Monte Carlo simulation; a uniform distribution
+  over the stratum is assumed, and the top stratum is taken as 120-150 per
+  the figure legend.
+* **Unbound fraction.** The free concentration is total x 0.42 (58% protein
+  binding, the paper's reference 9). It is applied in the vignette, not in
+  the model.
+* **Cumulative fraction of response (Table 3).** Not replicated: it requires
+  the MIC distributions of the external surveillance collections (the
+  paper's references 24 and 25), which the paper does not print.
+* **Errata.** None found (EuropePMC search, 2026-12-24).

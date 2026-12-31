@@ -198,7 +198,7 @@ Kemal_2026_nemtabrutinib <- function() {
     lka   <- log(2.83);  label("First-order absorption rate Ka (1/h)")             # Table 2 point estimate (95% CI 2.43-3.22; RSE 7.16%)
     lq    <- log(0.681); label("Apparent inter-compartmental clearance Q/F (L/h)") # Table 2 point estimate (95% CI 0.126-1.24; RSE 41.6%)
     lvp   <- log(66.9);  label("Apparent peripheral volume Vp/F (L)")              # Table 2 point estimate (95% CI 44.2-89.6; RSE 17.3%)
-    lalag <- log(0.494); label("Absorption lag time (h)")                          # Table 2 point estimate (95% CI 0.418-0.569; RSE 7.79%)
+    ltlag <- log(0.494); label("Absorption lag time (h)")                          # Table 2 point estimate (95% CI 0.418-0.569; RSE 7.79%)
 
     # =================================================================
     # Body weight power exponents on CL and Vc. Fitted first with a
@@ -322,7 +322,7 @@ Kemal_2026_nemtabrutinib <- function() {
     ka     <- exp(lka)
     q      <- exp(lq)
     vp     <- exp(lvp)
-    alag_d <- exp(lalag)
+    alag_d <- exp(ltlag)
     fdepot <- cov_f
 
     kel <- cl / vc

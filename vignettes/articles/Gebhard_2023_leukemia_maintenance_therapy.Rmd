@@ -86,7 +86,7 @@ entry. The table below collects them in one place.
 | `lvp` (MTX) | 4.347 L/m^2 | Suppl. Table S1 |
 | `lcl` (MTX) | 14.2944 x 11.606 = 165.90 L/day/m^2 | Suppl. Table S1 (`ke^MTX` x `V_C^MTX`) |
 | `lq` (MTX) | 0.9888 x 11.606 = 11.476 L/day/m^2 | Suppl. Table S1 (`k_cp` x `V_C^MTX`) |
-| `lfdepot` / `limax_fdepot` / `ld50_fdepot` (MTX) | 1 / 0.77 / 15.01 mg/m^2 | Suppl. Table S1 (`F^MTX = 1 - 0.77 MTX / (15.01 + MTX)`) |
+| `lfdepot` / `limax_fdepot` / `lfdepot_dose50` (MTX) | 1 / 0.77 / 15.01 mg/m^2 | Suppl. Table S1 (`F^MTX = 1 - 0.77 MTX / (15.01 + MTX)`) |
 | `lkinf_rbc` (MTX) | 0.031 1/day | Table 2 |
 | `lkeff_rbc` (MTX) | 0.018 1/day | Table 2 |
 | `etalkinf_rbc` / `etalkeff_rbc` (MTX) | CV 34% / 31% | Table 2 |
@@ -172,7 +172,7 @@ structural <- tibble::tibble(
     exp(mp[["lcl"]]) / exp(mp[["lvc"]]),
     log(2) / exp(mp[["lkout"]]),
     1 - exp(mtx[["limax_fdepot"]]) * MTX_DOSE_MGM2 /
-      (exp(mtx[["ld50_fdepot"]]) + MTX_DOSE_MGM2)
+      (exp(mtx[["lfdepot_dose50"]]) + MTX_DOSE_MGM2)
   ),
   Paper = c(14.2944, 0.9888, 2.64, 4.347, 15.4, 0.29, 0.6151),
   Source = c(
@@ -271,7 +271,7 @@ mtx_sd <- rxode2::rxSolve(
   as.data.frame()
 
 f_mtx  <- 1 - exp(mtx[["limax_fdepot"]]) * MTX_DOSE_MGM2 /
-  (exp(mtx[["ld50_fdepot"]]) + MTX_DOSE_MGM2)
+  (exp(mtx[["lfdepot_dose50"]]) + MTX_DOSE_MGM2)
 sum_ab <- cl_mtx / vc_mtx + q_mtx / vc_mtx + q_mtx / vp_mtx
 prd_ab <- (cl_mtx / vc_mtx) * (q_mtx / vp_mtx)
 lambda_z_mtx <- (sum_ab - sqrt(sum_ab^2 - 4 * prd_ab)) / 2

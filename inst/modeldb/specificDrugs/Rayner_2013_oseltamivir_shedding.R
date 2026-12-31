@@ -58,7 +58,6 @@ Rayner_2013_oseltamivir_shedding <- function() {
       ),
       units = "ng*h/mL",
       type = "continuous",
-      reference_category = "0 ng*h/mL (placebo)",
       notes = paste(
         "Rayner 2013 Methods, 'Determination of plasma drug exposures': individual",
         "post hoc PK parameter estimates from the companion Kamal 2013 population PK",
@@ -75,7 +74,8 @@ Rayner_2013_oseltamivir_shedding <- function() {
         "the two symptom endpoints, which is the paper's headline finding of a common",
         "roughly 14,000 ng*h/mL threshold. For orientation, the average AUC0-24 at",
         "the approved 75 mg BID regimen is about 6,000 ng*h/mL (Discussion).",
-        "Generate this column with modellib('Kamal_2013_oseltamivir')."
+        "Generate this column with modellib('Kamal_2013_oseltamivir').",
+        "Reference: 0 ng*h/mL (placebo)."
       ),
       source_name = "AUC0-24"
     ),
@@ -87,7 +87,6 @@ Rayner_2013_oseltamivir_shedding <- function() {
       ),
       units = "nM",
       type = "continuous",
-      reference_category = "0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)",
       notes = paste(
         "Takes exactly two values in this dataset: 0.18 +/- 0.11 nM for influenza",
         "A/Texas/36/91 (H1N1) inoculated in study 1, and 16.76 +/- 4.10 nM for",
@@ -104,7 +103,8 @@ Rayner_2013_oseltamivir_shedding <- function() {
         "largest of the three endpoints' IC50 effects, and the univariable",
         "relationship for this endpoint was nominally significant (P = 0.026,",
         "Table 2), so the multivariable analysis is what establishes that strain",
-        "identity does not drive the exposure-response relationship."
+        "identity does not drive the exposure-response relationship.",
+        "Reference: 0.18 nM (influenza A/Texas/36/91 (H1N1), study 1 / PV15616)."
       ),
       source_name = "IC50"
     )

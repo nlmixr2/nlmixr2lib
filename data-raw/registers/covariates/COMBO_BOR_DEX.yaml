@@ -1,0 +1,17 @@
+names:
+- COMBO_BOR_DEX
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the agent under study is co-administered with the bortezomib + dexamethasone
+  (Vd) backbone, 0 = monotherapy or any non-Vd regimen. Bortezomib is a proteasome
+  inhibitor; Vd is a standard relapsed/refractory multiple-myeloma backbone.
+reference_category: 0 (monotherapy or any non-Vd regimen). Mutually exclusive with
+  `COMBO_LEN_DEX` and `COMBO_POM_DEX`.
+example_models: Carreno_2026_belantamab_kva.R
+notes: The per-backbone sibling of `COMBO_LEN_DEX` and `COMBO_POM_DEX`. Reserved in
+  the `COMBO_LEN_DEX` Notes as `COMBO_VD`; spelled `<drug>_DEX` for the reason `COMBO_POM_DEX`
+  gives (the `COMBO_PD` / `COMBO_LD` shorthand was retired for clarity), so the name
+  is not a fresh coinage. Distinct from `COMBO_BELAMAF`, which pools all three backbones.
+gloss: canonical for bortezomib plus dexamethasone combination-therapy indicator
+section: Oncology

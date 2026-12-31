@@ -1,0 +1,10 @@
+names:
+- lplac
+type: paper-named-param
+role: Log-transformed constant multiplicative on-treatment placebo factor on a rate.
+example_models:
+- Penland_2024_sodiumZirconiumCyclosilicate.R
+- Schoemaker_2018_levetiracetam.R
+gloss: canonical log-transformed constant multiplicative on-treatment placebo factor
+  on a rate
+section: Paper-named mechanistic parameters

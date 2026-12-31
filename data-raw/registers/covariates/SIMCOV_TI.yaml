@@ -1,0 +1,30 @@
+names:
+- SIMCOV_TI
+type: continuous
+scope: general
+units: (unitless)
+description: 'A semantically-empty per-subject covariate used in a simulation or methodology
+  study to demonstrate estimation of a **time-invariant** covariate effect. Carries
+  no clinical interpretation; in the founding example it is a standard-normal draw
+  (mean 0, SD 1) entering the log hazard directly. Units: z-score; standard normal,
+  mean 0, SD 1 in the founding example -- record the actual generating distribution
+  per model via `covariateData[["SIMCOV_TI"]]$units`.'
+source_aliases:
+- alias: COV1
+  note: '`COV1` -- Lin 2026 Methods 2.1 and the `$INPUT` column of Data S1/S2; per-subject
+    constant column in the deposited Data S3 example dataset.'
+  from: bullet
+example_models: Lin_2026_sc1cmt_coxTte.R
+notes: 'Reference: continuous, and centred at 0 by construction when the generating
+  distribution is standard normal, so the covariate contributes nothing at its own
+  mean. General scope, ratified 2026-09-02 (PMC13106229) so that future methodology
+  extractions reuse the family rather than minting a per-paper name for a column that
+  is interchangeable by construction. The maintainers considered and rejected source-tied
+  `specific`-scope names on the `AUC_BAST_FW` pattern: `AUC_BAST_FW` is tied to a
+  paper because it still denotes a real physical quantity whose value only makes sense
+  for that hypothetical drug, whereas a meaning-free standard-normal draw carries
+  no paper-specific semantics at all and so cannot collide. Paired with `SIMCOV_TV`;
+  a study demonstrating more than one covariate of the same role should number them
+  (`SIMCOV_TI2`, ...) rather than overload either name.'
+gloss: canonical for a meaning-free simulation covariate with a time-invariant effect
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

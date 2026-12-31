@@ -1,0 +1,12 @@
+names:
+- let50
+- et50
+type: paper-named-param
+role: Time to half-maximal time-dependent effect. `let50` is the log-transformed form
+  used in `ini()`, `et50` the value on the natural scale.
+example_models:
+- Boucher_2018_naproxen_mbma.R
+- Briggs_2023_dupilumab_easi.R
+- Chen_2025_methotrexate_acr20_mbma.R
+gloss: canonical time to half-maximal time-dependent effect, log-transformed and bare
+section: Paper-named mechanistic parameters

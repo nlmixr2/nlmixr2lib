@@ -1,0 +1,27 @@
+names:
+- depot_td_thermalpaper
+role: Skin-surface reservoir holding chemical deposited on the skin from handling
+  thermal (receipt) paper, in an aggregate dermal-exposure model with more than one
+  simultaneous dermal source. Receives a zero-order input over the uptake period (scaled
+  by the source-specific absorbed fraction) and drains by first-order penetration
+  into the perfused skin organ (`a_skin`), with a source-specific penetration half-life.
+  Member of the `depot_td_<source>` sub-family of `depot_td`.
+source_aliases:
+- alias: SSD
+  note: '`SSD` -- Karrer 2018 (deposited deSolve code, "Skin surface depot Thermal
+    paper").'
+  from: bullet
+example_models:
+- Karrer_2018_bisphenolA_pbpk.R
+- Karrer_2018_bisphenolS_pbpk.R
+- Karrer_2018_bisphenolF_pbpk.R
+- Karrer_2018_bisphenolAF_pbpk.R
+notes: Registered alongside `depot_td_personalcare` because the two dermal sources
+  carry different absorbed fractions (thermal paper 20%, personal care products 60%)
+  and different penetration half-lives (6 h vs 10 min), so they cannot be collapsed
+  into one state. The source-named form is preferred over a numbered `depot_td` /
+  `depot_td2`, matching the route-named preference recorded for `depot_td`. Distinct
+  from `depot_td`, which holds unabsorbed drug still in a patch matrix; these states
+  hold drug resident on the skin surface awaiting percutaneous penetration.
+gloss: canonical transdermal skin-surface depot, thermal-paper source
+section: Depot dosing-route compartments

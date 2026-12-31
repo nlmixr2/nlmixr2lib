@@ -1,0 +1,14 @@
+names:
+- score
+role: Generic pain-score PD output.
+example_models:
+- Plan_2012_pain.R
+- Plan_2012_bmd_fracture.R
+- Thiel_2018_diclofenac_painrelief.R
+- Thiel_2018_celecoxib_painrelief.R
+- Zhao_2025b_paracetamol_painrelief.R
+- Sheiner_1994_bromfenac.R
+- Kowalski_2008_SC75416_painrelief.R
+- Kowalski_2008_valdecoxib_painrelief.R
+gloss: canonical generic pain score
+section: Paper-specific PD-endpoint output states

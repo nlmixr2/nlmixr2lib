@@ -1,0 +1,7 @@
+names:
+- dol
+role: Daunorubicinol (DOL), C-13 alcohol metabolite of daunorubicin formed primarily
+  by carbonyl reductase 1 (CBR1) in adult AML patients.
+example_models: Varatharajan_2016_daunorubicin.R
+gloss: canonical daunorubicinol suffix
+section: Metabolite / sibling-drug / payload suffixes

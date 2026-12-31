@@ -41,6 +41,7 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     "tumor_ptx_np",
     "tumor_ptx"
   )
+  paper_specific_parameters <- c("lkct")
 
   compartmentData <- list(
     central_msc = list(
@@ -116,8 +117,8 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     lrbase_msc <- log(0.227); label("Baseline tumor bioluminescence, nano-MSC arm TVBLMSC (10^6 photon/s)") # Table 2: 0.227 (14%)
 
     # Tumor kill (Table 2; NONMEM THETA 1-3 and fixed IC50s)
-    lkmax <- log(0.00343); label("Maximal kill rate by free PTX KmaxPTX (1/h)") # Table 2: 0.00343 (26%)
-    lkmax_np <- log(0.000427); label("Maximal kill rate by NP-encapsulated PTX KmaxNP (1/h)") # Table 2: 0.000427 (372%)
+    lkkill <- log(0.00343); label("Maximal kill rate by free PTX KmaxPTX (1/h)") # Table 2: 0.00343 (26%)
+    lkkill_np <- log(0.000427); label("Maximal kill rate by NP-encapsulated PTX KmaxNP (1/h)") # Table 2: 0.000427 (372%)
     lkkill_msc <- log(4.35e-6); label("Linear kill rate constant of MSC-carried PTX KMSC (1/h/(ng/mL))") # Table 2: 4.35e-6 (30%)
     lic50 <- fixed(log(1.5)); label("Free PTX tumor concentration for half-maximal kill IC50PTX (ng/mL)") # Table 2: 1.5, literature [16]
     lic50_np <- fixed(log(5.7)); label("NP-encapsulated PTX tumor concentration for half-maximal kill IC50NP (ng/mL)") # Table 2: 5.7, literature [16]
@@ -128,7 +129,7 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
 
     # MSC-carried PTX, fixed at the nano-MSC PK estimates (control stream $PK)
     lkct <- fixed(log(1.45)); label("Central-to-tumor transfer rate of MSC-carried PTX Kct (1/h)") # Table 1: 1.45
-    lkcp <- fixed(log(10.2)); label("Central-to-peripheral transfer rate of MSC-carried PTX Kcp (1/h)") # Table 1: 10.2
+    lk12 <- fixed(log(10.2)); label("Central-to-peripheral transfer rate of MSC-carried PTX Kcp (1/h)") # Table 1: 10.2
     lkexo <- fixed(log(0.081)); label("First-order exocytosis rate of PTX-PLGA NPs from MSCs Kexo (1/h)") # Table 1: 0.081
     lvc_msc <- fixed(log(7.1e-8)); label("Central volume of MSC-carried PTX VMSCcentral (mL)") # control stream VPLMSC = 0.000000071 (Table 1 prints 7.15e-8)
 
@@ -140,7 +141,7 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     lfu_np <- fixed(log(0.003)); label("Plasma-to-blood scaling factor of NP-encapsulated PTX fuNP (unitless)") # control stream FUPLNP = 0.003 (Table 1 prints 0.00302)
     lperm_np <- fixed(log(0.00035)); label("Permeability of PTX-PLGA NPs PNP (cm/h)") # Table 1: 0.00035, literature [43]
     ldif_np <- fixed(log(3.6e-6)); label("Diffusion coefficient of PTX-PLGA NPs DNP (cm^2/h)") # Table 1: 3.6e-6, literature [44]
-    leps_np <- fixed(log(0.055)); label("Tumor fraction accessible by PTX-PLGA NPs ENP (unitless)") # Table 1: 0.055, literature [33]
+    lvoid_frac_np <- fixed(log(0.055)); label("Tumor fraction accessible by PTX-PLGA NPs ENP (unitless)") # Table 1: 0.055, literature [33]
     lkrel <- fixed(log(0.0085)); label("First-order free-PTX release rate from NPs and MSCs Krel (1/h)") # Table 1: 0.0085
 
     # Free PTX, fixed at the PTX-solution PK estimates (control stream $PK)
@@ -151,11 +152,11 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     lfu <- fixed(log(0.0237)); label("Plasma-to-blood scaling factor of free PTX fuPTX (unitless)") # Table 1: 0.0237
     lperm <- fixed(log(0.0875)); label("Permeability of free PTX PPTX (cm/h)") # Table 1: 0.0875, literature [31,33]
     ldif <- fixed(log(0.01)); label("Diffusion coefficient of free PTX DPTX (cm^2/h)") # Table 1: 0.01, literature [31,33]
-    leps <- fixed(log(0.44)); label("Tumor fraction accessible by free PTX EPTX (unitless)") # Table 1: 0.44, literature [31,33]
+    lvoid_frac <- fixed(log(0.44)); label("Tumor fraction accessible by free PTX EPTX (unitless)") # Table 1: 0.44, literature [31,33]
 
     # Krogh-cylinder geometry, fixed (Table 1; control stream $PK)
-    lrkrogh <- fixed(log(0.0008)); label("Inter-capillary (Krogh) distance Rkrogh, as coded (cm)") # Table 1: 0.0008; control stream RKROGH = 0.0008
-    lrcap <- fixed(log(0.0075)); label("Tumor capillary radius Rcap, as coded (cm)") # Table 1: 0.0075; control stream RCAP = 0.0075
+    lr_krogh <- fixed(log(0.0008)); label("Inter-capillary (Krogh) distance Rkrogh, as coded (cm)") # Table 1: 0.0008; control stream RKROGH = 0.0008
+    lr_capillary <- fixed(log(0.0075)); label("Tumor capillary radius Rcap, as coded (cm)") # Table 1: 0.0075; control stream RCAP = 0.0075
 
     # IIV on baseline (Table 2 BSV CV% read as 100 * omega, the convention of Table 1)
     etalrbase ~ 0.929 # Table 2: 'etaTVBL' 96.4% (9%) -> 0.964^2
@@ -178,15 +179,15 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
 
     kge <- exp(lkge_arm)
     rbase <- exp(lrbase_arm + etalrbase)
-    kmax <- exp(lkmax)
-    kmax_np <- exp(lkmax_np)
+    kmax <- exp(lkkill)
+    kkill_np <- exp(lkkill_np)
     kkill_msc <- exp(lkkill_msc)
     ic50 <- exp(lic50)
     ic50_np <- exp(lic50_np)
     vt_coef <- exp(lvt_coef)
 
     kct <- exp(lkct)
-    kcp <- exp(lkcp)
+    k12 <- exp(lk12)
     kexo <- exp(lkexo)
     vc_msc <- exp(lvc_msc)
     fu_np <- exp(lfu_np)
@@ -197,7 +198,7 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     vp_np <- exp(lvp_np)
     perm_np <- exp(lperm_np)
     dif_np <- exp(ldif_np)
-    eps_np <- exp(leps_np)
+    void_frac_np <- exp(lvoid_frac_np)
     krel <- exp(lkrel)
     cl <- exp(lcl)
     q <- exp(lq)
@@ -205,9 +206,9 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     vp <- exp(lvp)
     perm <- exp(lperm)
     dif <- exp(ldif)
-    eps <- exp(leps)
-    rkrogh <- exp(lrkrogh)
-    rcap <- exp(lrcap)
+    void_frac <- exp(lvoid_frac)
+    r_krogh <- exp(lr_krogh)
+    r_capillary <- exp(lr_capillary)
 
     # Tumor volume (mL) and radius (cm) follow the predicted bioluminescence.
     # The control stream floors a non-positive TV at 0.001, so VT jumps from
@@ -218,8 +219,8 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     rtumor <- vtumor^(1 / 3) / 1.6
 
     # Vascular (2 P Rcap / Rkrogh^2) plus surface (6 D / Rtumor^2) exchange, 1/h
-    kx_np <- 2 * perm_np * rcap / (rkrogh * rkrogh) + 6 * dif_np / (rtumor * rtumor)
-    kx <- 2 * perm * rcap / (rkrogh * rkrogh) + 6 * dif / (rtumor * rtumor)
+    kx_np <- 2 * perm_np * r_capillary / (r_krogh * r_krogh) + 6 * dif_np / (rtumor * rtumor)
+    kx <- 2 * perm * r_capillary / (r_krogh * r_krogh) + 6 * dif / (rtumor * rtumor)
 
     cc_np <- central_np / vc_np
     ct_np <- tumor_ptx_np / vtumor
@@ -229,13 +230,13 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
     cp <- peripheral1 / vp
     ct_msc <- tumor_ptx_msc / vtumor
 
-    flux_tumor_np <- kx_np * vtumor * (cc_np * eps_np - ct_np)
-    flux_tumor <- kx * vtumor * (cc_blood * eps - ct)
+    flux_tumor_np <- kx_np * vtumor * (cc_np * void_frac_np - ct_np)
+    flux_tumor <- kx * vtumor * (cc_blood * void_frac - ct)
 
     # MSC-carried PTX (Eqs 10-12)
-    d/dt(central_msc) <- -(kct + kcp + kexo + krel) * central_msc
+    d/dt(central_msc) <- -(kct + k12 + kexo + krel) * central_msc
     d/dt(tumor_ptx_msc) <- kct * central_msc - (kexo + krel) * tumor_ptx_msc
-    d/dt(peripheral1_msc) <- kcp * central_msc - (kexo + krel) * peripheral1_msc
+    d/dt(peripheral1_msc) <- k12 * central_msc - (kexo + krel) * peripheral1_msc
     # NP-encapsulated PTX (Eqs 13-15)
     d/dt(central_np) <- q_np * (cp_np - cc_np) - cl_np * cc_np - flux_tumor_np - krel * central_np +
       kexo * central_msc
@@ -249,7 +250,7 @@ Cheng_2021_paclitaxel_nanoMSC_tgi_mouse <- function() {
 
     # Tumor growth and kill (Eqs 19-22)
     kill_free <- kmax * ct / (ic50 + ct)
-    kill_np <- kmax_np * ct_np / (ic50_np + ct_np)
+    kill_np <- kkill_np * ct_np / (ic50_np + ct_np)
     kill_msc <- kkill_msc * ct_msc
     d/dt(tumor) <- kge * tumor - (kill_free + kill_np + kill_msc) * tumor
     tumor(0) <- rbase

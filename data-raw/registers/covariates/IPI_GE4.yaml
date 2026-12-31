@@ -1,0 +1,23 @@
+names:
+- IPI_GE4
+type: binary
+scope: general
+units: (binary)
+description: 1 if the baseline International Prognostic Index (IPI) for aggressive
+  non-Hodgkin lymphoma is 4 or 5 (the high-risk group), 0 if it is 0 to 3. The IPI
+  scores one point each for age > 60 years, elevated serum lactate dehydrogenase,
+  ECOG performance status >= 2, Ann Arbor stage III-IV and more than one extranodal
+  site. Time-fixed per subject.
+reference_category: '0 (IPI 0 to 3). Document per model whether the source''s comparison
+  group excluded the low-risk scores; Samineni 2022 describes the comparator inconsistently
+  (Methods: IPI 2-3; Table 4 footnote: IPI 0-2) while enrolling patients with IPI
+  0-1.'
+example_models: Samineni_2022_venetoclax_febrile_neutropenia.R
+notes: Member of the `<X>_GE<n>` threshold family (`ECOG_GE1`, `ECOG_GE2`, `AGE_GE70`).
+  The IPI already includes ECOG >= 2 and age > 60, so a model carrying `IPI_GE4` together
+  with `ECOG_GE2` or `AGE` has partly redundant terms; keep exactly the terms of the
+  source's final model. General scope because the IPI is the standard prognostic score
+  for diffuse large B-cell lymphoma.
+gloss: canonical for International Prognostic Index high-risk group indicator, IPI
+  >= 4
+section: Oncology

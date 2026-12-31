@@ -1,0 +1,35 @@
+names:
+- APOE4_HET
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject carries exactly one APOE-epsilon4 allele (heterozygous);
+  0 = otherwise (non-carrier or homozygote). Time-fixed per subject (germline genotype).
+  Paired with `APOE4_HOM` to encode the three-level APOE-epsilon4 genotype as two
+  binary indicators with the non-carrier genotype as the reference, following the
+  `SLCO1B1_HAP15_HET` / `SLCO1B1_HAP15_HOM` and `CYP3A5_STAR1_HET` / `CYP3A5_STAR1_HOM`
+  pattern that `APOE4_COUNT` names as the correct route when a paper distinguishes
+  the two carrier genotypes non-additively.
+reference_category: 0 = APOE-epsilon4 non-carrier. `APOE4_HET` and `APOE4_HOM` are
+  mutually exclusive; a non-carrier has both set to 0.
+source_aliases:
+- alias: APOEGEN
+  note: '`APOEGEN` (Monolix / CDISC categorical genotype column with levels `Non-Carrier`
+    / `Heterozygous` / `Homozygous`): derive `APOE4_HET = as.integer(APOEGEN == "Heterozygous")`.'
+  from: bullet
+- alias: APOE4
+  note: '`APOE4` (raw CDISC coding 0 / 1 / 2 / 3 for non-carrier / heterozygous /
+    homozygous / unknown): derive `APOE4_HET = as.integer(APOE4 == 1)`.'
+  from: bullet
+example_models: Cao_2026_lecanemab.R
+notes: 'Use `APOE4_HET` + `APOE4_HOM` (not `APOE4_COUNT`) whenever the source paper
+  estimates separate, non-additive heterozygote and homozygote coefficients -- the
+  additive allele-count form cannot represent a model in which the homozygote effect
+  is not twice the heterozygote effect. Use `APOE4_CARRIER` when the paper collapses
+  both carrier genotypes into a single binary contrast. A paper may use more than
+  one of the three codings on different parameters (Cao 2026 uses the `_HET` / `_HOM`
+  pair on an amyloid aggregation rate and `APOE4_CARRIER` on the cognitive-scale scaling
+  factors), so the three canonicals coexist rather than supersede one another. Founding
+  example: `Cao_2026_lecanemab.R`.'
+gloss: canonical for APOE-epsilon4 heterozygote indicator
+section: Concomitant / prior medication

@@ -24,6 +24,8 @@ Rascher_2025_empagliflozin_hba1c <- function() {
     concentration = "HbA1c in % (NGSP)"
   )
 
+  paper_specific_parameters <- c("ldp_slope")
+
   compartmentData <- list(
     Hba1c = list(analyte = "HbA1c", units = "%", specimen = "blood cell", verified = TRUE)
   )

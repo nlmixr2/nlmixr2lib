@@ -73,7 +73,7 @@ no covariate columns.
 | `lvc` | log(15.3 L) | Table 4 (thetaVc) |
 | `lvp` | log(10.6 L) | Table 4 (thetaVp) |
 | `lq` | log(2.64 L/h) | Table 4 (thetaQ2) |
-| `lfelf` | log(0.553) | Table 4 (thetakELF) |
+| `lkpu_elf` | log(0.553) | Table 4 (thetakELF) |
 | `fu` | 0.8 (fixed) | Methods after Eq. 3 ('~80%'); Results ('80% unbound') |
 | ELF unbound fraction | 1 (implicit) | Methods ('free fraction in the ELF was assumed to be 100%') |
 | `addSd` | 0.01 mg/L (fixed) | Table 4 (sigma addi) |

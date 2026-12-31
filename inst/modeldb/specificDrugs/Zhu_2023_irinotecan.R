@@ -123,7 +123,7 @@ Zhu_2023_irinotecan <- function() {
     # Volumes converted from mL to L and the permeability-surface-area
     # product from cm3/h to L/h (1 cm3 = 1 mL = 0.001 L).
     # ------------------------------------------------------------------
-    v_tumor_is   <- fixed(0.002);  label("Tumour interstitial-space volume V_TIS (L)")              # Zhu 2023 Table 3, V_TIS human = 2 mL (assumed)
+    v_tumor_interstitial   <- fixed(0.002);  label("Tumour interstitial-space volume V_TIS (L)")              # Zhu 2023 Table 3, V_TIS human = 2 mL (assumed)
     v_tumor_cell <- fixed(0.008);  label("Tumour cell volume V_TC (L)")                             # Zhu 2023 Table 3, V_TC human = 8 mL (assumed)
     v_tumor      <- fixed(0.010);  label("Total tumour volume V_T (L)")                             # Zhu 2023 Table 3, V_T human = 10 mL (reference [26])
     q_tumor      <- fixed(0.06);   label("Plasma flow between central and tumour compartments Q_T (L/h)")  # Zhu 2023 Table 3, Q_T human = 0.06 L/h (references [26,27])
@@ -176,7 +176,7 @@ Zhu_2023_irinotecan <- function() {
     # so each amount derivative is exactly the published right-hand side.
     Cc          <- central / vc
     Cp          <- peripheral1 / vp
-    Ctumor_is   <- tumor_is / v_tumor_is
+    Ctumor_is   <- tumor_is / v_tumor_interstitial
     Ctumor_cell <- tumor_cell / v_tumor_cell
     Cc_sn38     <- central_sn38 / vc_sn38
     Cp_sn38     <- peripheral1_sn38 / vp_sn38

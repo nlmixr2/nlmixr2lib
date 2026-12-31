@@ -1,0 +1,12 @@
+names:
+- brain_hippocampus
+role: Hippocampus extracellular drug compartment.
+source_aliases:
+- alias: hippocampus
+  note: '`hippocampus` -- deprecated bare form.'
+  from: bullet
+example_models:
+- Grimm_2023_gantenerumab.R
+- Grimm_2023_trontinemab.R
+gloss: canonical hippocampus compartment
+section: Brain-region namespace

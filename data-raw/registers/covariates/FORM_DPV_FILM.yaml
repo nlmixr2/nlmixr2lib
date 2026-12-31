@@ -1,0 +1,34 @@
+names:
+- FORM_DPV_FILM
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the dose record is a quick-dissolve dapivirine (DPV) vaginal film,
+  0 = the dose record is a Ring-004 dapivirine silicone intravaginal ring. Both are
+  vaginally administered microbicide dosage forms for HIV pre-exposure prophylaxis,
+  but they release drug on completely different timescales -- the ring over weeks
+  from a 25 mg silicone-matrix reservoir, the film over minutes from a 1.25 mg dissolving
+  solid -- so the indicator selects a release law rather than scaling a single effect.
+reference_category: 0 (Ring-004 intravaginal ring; the formulation the source model
+  was built on before the film was added).
+source_aliases:
+- alias: FORM_LNG_IUS20
+  note: not a data column in the source publication. Kay 2018 implemented the ring
+    and the film as two separate MATLAB SimBiology models rather than one model with
+    a formulation covariate; the indicator exists so both live in a single nlmixr2
+    file, as `FORM_LNG_IUS20` does for the Reinecke 2018 intrauterine systems.
+  from: header
+example_models: Kay_2018_dapivirine_pbpk.R
+notes: 'Follows the auto-approved `FORM_<drug>_<formulation>` canonical family, alongside
+  `FORM_CLO_GENERIC` and the `FORM_LNG_IUS*` device set. Load-bearing on model STRUCTURE,
+  like `FORM_LNG_IUS20`: the ring''s release rate constant decays exponentially from
+  the insertion of that particular ring and the film''s does not. It also gates bioavailability
+  asymmetrically, which is easy to misread -- Kay 2018 applies the same 30% bioavailability
+  assumption to both formulations but enters it differently, back-solved into the
+  ring''s release rate constant (so the ring''s F term is 1 and the dose is the full
+  25 mg load) and as a dose reduction for the film (1.25 mg x 0.30). A single-formulation
+  vaginal model needs no indicator and should not declare one. A future vaginal microbicide
+  extraction covering a gel arm should register a sibling `FORM_<drug>_GEL` rather
+  than overload this entry.'
+gloss: canonical for the quick-dissolve dapivirine vaginal film indicator
+section: Formulation / assay / study

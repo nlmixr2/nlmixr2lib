@@ -1,0 +1,32 @@
+names:
+- PDL1_TUM_MISSING
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator for a subject whose baseline tumor PD-L1 tumor proportion
+  score could not be assigned. 1 = no PD-L1 TPS available (no evaluable contemporaneous
+  biopsy, or an assay result that could not be scored); 0 = a TPS value is available
+  in `PDL1_TUM`. Companion to the continuous `PDL1_TUM` canonical, for source papers
+  that retain "unknown PD-L1" as a distinct modelled category with its own estimated
+  coefficient rather than imputing those subjects into a measured expression stratum.
+reference_category: 0 (PD-L1 TPS available). When `PDL1_TUM_MISSING == 1`, any indicator
+  derived from `PDL1_TUM` (e.g. a `TPS >= 50%` or `TPS < 1%` stratum flag) must be
+  gated off inside `model` so the unknown subject receives only its own coefficient;
+  the value carried in `PDL1_TUM` for such a subject is then a placeholder with no
+  effect.
+example_models: Chatterjee_2016_pembrolizumab.R
+notes: 'Follows the missing-data-indicator pattern established by `ADA_MISSING` (Suri
+  2018 brentuximab), `CYP2C9_MISSING` (Lane 2011 warfarin) and `HEPIMP_MOD_OR_MISSING`.
+  Use only when the source paper explicitly fits a separate coefficient for the PD-L1-unknown
+  subgroup; a paper that imputes unknown PD-L1 to a measured level (as Struemper 2025
+  does for the INTR@PID cohort, imputing TPS = 70) should set `PDL1_TUM` to the imputed
+  value and NOT use this column. The estimated coefficient for a missing-PD-L1 stratum
+  is generally poorly identified and biologically uninterpretable, because the stratum
+  mixes PD-L1-positive and PD-L1-negative tumors -- Chatterjee 2016''s supplementary
+  text says exactly this and reports an RSE of 145% for it. Do not extrapolate a missingness
+  coefficient to a measured subgroup. Scope: general (oncology) so that any anti-PD-1
+  / anti-PD-L1 exposure-response paper carrying an unknown-PD-L1 stratum can reuse
+  the column.'
+gloss: canonical for tumor-PD-L1-result-missing indicator
+section: Oncology

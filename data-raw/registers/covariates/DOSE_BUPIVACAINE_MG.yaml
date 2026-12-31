@@ -1,0 +1,16 @@
+names:
+- DOSE_BUPIVACAINE_MG
+type: continuous
+scope: general
+units: mg
+description: Total dose of bupivacaine administered for the neuraxial block, in mg.
+  Determines the extent and duration of the sympathetic block and hence the depth
+  of the resulting hypotension. Member of the auto-approved `DOSE_<drug>_<units>`
+  family.
+example_models: Dings_2026_neonatal_acidosis.R
+notes: 'Reference: linear regression term. Reference values observed: cohort means
+  10.5 mg (cafedrine/theodrenaline) and 10.2 mg (ephedrine) in Dings 2026 Table 2.
+  General scope -- bupivacaine is used for neuraxial and peripheral blocks across
+  many surgical populations.'
+gloss: canonical for administered intrathecal bupivacaine dose
+section: Formulation / assay / study

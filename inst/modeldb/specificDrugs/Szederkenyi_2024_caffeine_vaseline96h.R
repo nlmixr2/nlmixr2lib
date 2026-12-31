@@ -33,6 +33,8 @@ Szederkenyi_2024_caffeine_vaseline96h <- function() {
   # Each layer state holds drug mass per cm^2 of diffusion surface; the paper
   # calls the states concentrations but fits x3 to the cumulative permeated
   # mass per cm^2 (Figure axes, Section 3.2).
+  paper_specific_parameters <- c("lkdiff")
+
   compartmentData <- list(
     skin_slab1 = list(analyte = "caffeine", units = "ug/cm^2", specimen = "tissue", verified = TRUE),
     skin_slab2 = list(analyte = "caffeine", units = "ug/cm^2", specimen = "tissue", verified = TRUE),

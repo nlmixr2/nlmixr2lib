@@ -1,0 +1,439 @@
+---
+title: "Cebranopadol vs oxycodone respiratory and antinociceptive PK/PD (Jansen 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Cebranopadol vs oxycodone respiratory and antinociceptive PK/PD (Jansen 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jansen 2026 compared the respiratory and antinociceptive effects of
+**cebranopadol** (a dual nociceptin/orphanin-FQ (NOP) and mu-opioid (MOP)
+receptor agonist) against **oxycodone** (a selective MOP agonist) in healthy
+volunteers. Alongside the primary linear-mixed-model analysis, the authors
+built an exploratory population PK/PD model (NONMEM 7.5.1, SAEM) for each drug.
+Each drug contributes one model file:
+
+* `Jansen_2026_cebranopadol` -- `r rxode2::rxode(readModelDb("Jansen_2026_cebranopadol"))$description`
+* `Jansen_2026_oxycodone` -- `r rxode2::rxode(readModelDb("Jansen_2026_oxycodone"))$description`
+
+Citation: `r rxode2::rxode(readModelDb("Jansen_2026_cebranopadol"))$reference`
+
+* Article: <https://doi.org/10.1097/ALN.0000000000005894>
+
+Both drugs share the same structure: a one-compartment disposition model fed by
+**three serial first-order absorption compartments** (a single rate constant
+`ka`, an absorption lag `tlag`) -- a peripheral compartment was tried but
+dropped (Fig. 4, Supplemental 4.1) -- and three **sigmoidal Emax** PD models
+(maximum fractional effect `EMAX` fixed to 1) driven through **effect
+compartments** (hysteresis half-life `t1/2ke0`). The three endpoints are:
+
+* **V.E55** -- isohypercapnic minute ventilation extrapolated to an end-tidal
+  PCO2 of 55 mmHg, a sensitive index of opioid-induced respiratory depression:
+  `V.E55 = V.E55(0) * (1 - Effect)` (Supplemental Eqn 2).
+* **Pain tolerance** -- the electrical-stimulation tolerance current (rises with
+  analgesia): `Current = Current(0) / (1 - Effect)` (Supplemental Eqn 3).
+* **Miosis** -- pupil diameter: `Pupil = Pupil(0) * (1 - Effect)`
+  (Supplemental Eqn 4).
+
+with `Effect = EMAX * (Ce/C50)^gamma / (1 + (Ce/C50)^gamma)` (Supplemental
+Eqn 1). For oxycodone miosis the effect-site half-life was not estimable, so the
+plasma concentration drives the pupil endpoint directly.
+
+# Population
+
+The model was fit to 30 healthy volunteers (18 men, 12 women; mean age 27.7 yr,
+mean weight 71 kg, BMI 18-32 kg/m^2) in a randomized, double-blind,
+placebo-controlled, four-period, six-treatment **partial-crossover** trial
+(Jansen 2026, Results and Subjects). Cebranopadol was given as single oral doses
+of 600, 800 or 1,000 ug and oxycodone as 30 or 60 mg; each subject received four
+of the six treatments. Because the limited sample size was used primarily to
+generate individual PK predictions for the PK/PD step, **no structured covariate
+analysis was performed**, so neither model carries covariates. The
+population metadata is available programmatically, e.g.
+`readModelDb("Jansen_2026_cebranopadol")()$population`.
+
+```{r population}
+readModelDb("Jansen_2026_cebranopadol")()$population[c("n_subjects", "sex_female_pct", "dose_range")]
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry. The table collects the structural values; PK values come from
+Supplemental Table 2, PD values from main-text Table 3, and the model equations
+from Supplemental Digital Content paragraph 3.2.
+
+| Parameter / equation | Cebranopadol | Oxycodone | Source |
+|---|---|---|---|
+| `ka` (1/h) | 1.15 | 10 | Supp Table 2 |
+| `CL/F` (L/h) | 186 | 86 | Supp Table 2 |
+| `V/F` (L) | 3080 | 688 | Supp Table 2 |
+| `tlag` (h) | 0.27 | 0.38 | Supp Table 2 |
+| V.E55 baseline (L/min) | 26.2 | 26.6 | Table 3 |
+| V.E55 `C50` (ng/mL) | 0.197 | 36 | Table 3 |
+| V.E55 `t1/2ke0` (min) | 63 | 7.6 | Table 3 |
+| pain baseline (mA) | 19.4 | 19.3 | Table 3 |
+| pain `C50` (ng/mL) | 1.27 | 619 | Table 3 |
+| pain `t1/2ke0` (min) | 128 | 3.8 | Table 3 |
+| miosis baseline (mm) | 4.41 | 4.41 | Table 3 |
+| miosis `C50` (ng/mL) | 1.06 | 97 | Table 3 |
+| miosis `gamma` | 0.519 | 0.691 | Table 3 |
+| Effect / endpoint equations | Eqns 1-4 | Eqns 1-4 | Supp 3.2 |
+
+The ~180-fold (respiration) and ~480-fold (analgesia) greater potency of
+cebranopadol over oxycodone is visible directly in the `C50` rows.
+
+# Virtual cohort and simulation
+
+Original observed data are not publicly available; the figures below use the
+packaged models at their typical-value parameters (deterministic, via
+`rxode2::zeroRe()`) to reproduce the published mean profiles, plus a small
+stochastic cohort for a visual-predictive-style envelope.
+
+Each model carries **inter-occasion variability** (`etaiov_* | OCC`); rxode2
+requires at least two occasion levels in the event table before it will draw the
+occasion effect, so each subject's event table carries one extra `evid = 2`
+record at a second occasion (`OCC = 2`) that produces no observation. See
+Assumptions and deviations.
+
+```{r events}
+# Build an event table for one drug/dose. Observation rows are tagged
+# cmt = "ve55" only so the multi-endpoint solver accepts them; rxode2 returns
+# every model-defined column (Cc, ve55, pain, pupil) at each time regardless.
+make_events <- function(dose, times, n = 1L, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  dose_rows <- data.frame(id = ids, time = 0, amt = dose, evid = 1L,
+                          cmt = "depot", OCC = 1L)
+  obs_rows <- expand.grid(id = ids, time = times)
+  obs_rows$amt <- 0
+  obs_rows$evid <- 0L
+  obs_rows$cmt <- "ve55"
+  obs_rows$OCC <- 1L
+  # one no-observation record at a second occasion so IOV | OCC can be drawn
+  occ2 <- data.frame(id = ids, time = max(times) + 1, amt = 0, evid = 2L,
+                     cmt = "ve55", OCC = 2L)
+  dplyr::bind_rows(dose_rows, obs_rows, occ2) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+tgrid <- seq(0, 24, by = 0.1)
+ceb_doses <- c(`600 ug` = 600, `800 ug` = 800, `1,000 ug` = 1000)
+oxy_doses <- c(`30 mg` = 30, `60 mg` = 60)
+
+mod_ceb <- readModelDb("Jansen_2026_cebranopadol") |> rxode2::zeroRe()
+mod_oxy <- readModelDb("Jansen_2026_oxycodone") |> rxode2::zeroRe()
+
+sim_typical <- function(mod, doses) {
+  dplyr::bind_rows(lapply(seq_along(doses), function(i) {
+    ev <- make_events(doses[i], tgrid)
+    s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+    s <- s[s$time <= 24, ]
+    s$dose <- names(doses)[i]
+    s
+  }))
+}
+
+ceb_typ <- sim_typical(mod_ceb, ceb_doses)
+ceb_typ$dose <- factor(ceb_typ$dose, levels = names(ceb_doses))
+oxy_typ <- sim_typical(mod_oxy, oxy_doses)
+oxy_typ$dose <- factor(oxy_typ$dose, levels = names(oxy_doses))
+```
+
+# Replicate Figure 3 - plasma concentrations
+
+```{r figure-3-ceb}
+# Replicates Figure 3A of Jansen 2026: typical-value cebranopadol plasma
+# concentration-time profiles (reported peaks ~178-227 pg/mL at ~6 h).
+ggplot(ceb_typ, aes(time, Cc * 1000, colour = dose)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (h)", y = "Cebranopadol (pg/mL)", colour = "Dose",
+       title = "Figure 3A - cebranopadol plasma concentration (typical value)",
+       caption = "Replicates Figure 3A of Jansen 2026.")
+```
+
+```{r figure-3-oxy}
+# Replicates Figure 3B of Jansen 2026: typical-value oxycodone plasma
+# concentration-time profiles (reported peaks 42.3 / 68.9 ng/mL at ~1.5 h).
+ggplot(oxy_typ, aes(time, Cc, colour = dose)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (h)", y = "Oxycodone (ng/mL)", colour = "Dose",
+       title = "Figure 3B - oxycodone plasma concentration (typical value)",
+       caption = "Replicates Figure 3B of Jansen 2026.")
+```
+
+# PKNCA validation against the reported peak concentrations
+
+The paper reports mean peak plasma concentrations and times to peak (PK
+Analyses section). We compute NCA on the typical-value profiles and compare.
+
+```{r pknca}
+# Typical-value profiles: one profile per treatment, so group by treatment only.
+pk_conc <- dplyr::bind_rows(
+  ceb_typ |> dplyr::transmute(time, Cc = Cc * 1000, treatment = paste("ceb", dose)),
+  oxy_typ |> dplyr::transmute(time, Cc, treatment = paste("oxy", dose))
+) |>
+  dplyr::filter(!is.na(Cc))
+
+# Guarantee a time = 0 row per group (extravascular pre-dose Cc = 0).
+pk_conc <- dplyr::bind_rows(
+  pk_conc,
+  pk_conc |> dplyr::distinct(treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(pk_conc, Cc ~ time | treatment)
+
+dose_df <- dplyr::bind_rows(
+  data.frame(treatment = paste("ceb", names(ceb_doses)), amt = unname(ceb_doses), time = 0),
+  data.frame(treatment = paste("oxy", names(oxy_doses)), amt = unname(oxy_doses), time = 0)
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment)
+
+intervals <- data.frame(start = 0, end = 24, cmax = TRUE, tmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+nca_wide
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,          ~cmax,  ~tmax,
+  "ceb 600 ug",        178.2,  6,
+  "ceb 800 ug",        210.7,  6,
+  "ceb 1,000 ug",      227.2,  6,
+  "oxy 30 mg",         42.3,   1.5,
+  "oxy 60 mg",         68.9,   1.5
+)
+
+compare <- nca_wide |>
+  dplyr::left_join(published, by = "treatment", suffix = c("_sim", "_pub")) |>
+  dplyr::mutate(
+    cmax_pct_diff = 100 * (cmax_sim - cmax_pub) / cmax_pub,
+    tmax_diff_h = tmax_sim - tmax_pub
+  )
+
+compare |>
+  dplyr::transmute(
+    Treatment = treatment,
+    `Cmax sim` = round(cmax_sim, 1),
+    `Cmax published` = cmax_pub,
+    `Cmax % diff` = round(cmax_pct_diff, 1),
+    `Tmax sim (h)` = round(tmax_sim, 2),
+    `Tmax published (h)` = tmax_pub
+  ) |>
+  knitr::kable(caption = "Typical-value NCA vs published mean peak concentrations (cebranopadol in pg/mL, oxycodone in ng/mL).")
+```
+
+Oxycodone typical-value Cmax reproduces the reported mean peaks closely
+(30 mg) to within the spread expected between a typical-value prediction and an
+arithmetic mean. The cebranopadol typical-value peaks run a little above the
+reported means; the authors noted that observed cebranopadol exposure -- in
+particular at 1,000 ug -- was lower and more variable than expected, which they
+attributed to the re-encapsulated oral formulation (Discussion). The time to
+peak is reproduced structurally (cebranopadol slow, oxycodone ~1.5 h).
+
+```{r nca-checks}
+# Deterministic typical-value solves are reproducible across machines, so a
+# tight structural check is appropriate here (not a stochastic cohort).
+oxy30 <- compare$cmax_sim[compare$treatment == "oxy 30 mg"]
+stopifnot(abs(oxy30 - 42.3) / 42.3 < 0.15)             # oxycodone 30 mg mean peak 42.3 ng/mL
+stopifnot(all(compare$tmax_sim[grepl("oxy", compare$treatment)] < 3)) # oxycodone peaks early
+stopifnot(all(compare$tmax_sim[grepl("ceb", compare$treatment)] > 3)) # cebranopadol peaks late
+```
+
+# PD endpoints - typical-value time course
+
+```{r pd-timecourse}
+pd_long <- dplyr::bind_rows(
+  ceb_typ |> dplyr::mutate(drug = "cebranopadol"),
+  oxy_typ |> dplyr::mutate(drug = "oxycodone")
+) |>
+  dplyr::select(time, drug, dose, ve55, pain, pupil) |>
+  tidyr::pivot_longer(c(ve55, pain, pupil), names_to = "endpoint", values_to = "value")
+pd_long$endpoint <- factor(pd_long$endpoint,
+  levels = c("ve55", "pain", "pupil"),
+  labels = c("V.E55 (L/min)", "Pain tolerance (mA)", "Pupil (mm)"))
+
+ggplot(pd_long, aes(time, value, colour = dose)) +
+  geom_line(linewidth = 0.8) +
+  facet_grid(endpoint ~ drug, scales = "free_y") +
+  labs(x = "Time (h)", y = NULL, colour = "Dose",
+       title = "Typical-value PD time course (Supplemental Figure 5)",
+       caption = "Respiratory depression (V.E55 falls), analgesia (pain tolerance rises), miosis (pupil falls).")
+```
+
+The slow onset and offset of cebranopadol (effect-site half-lives of 1-2 h)
+versus the rapid oxycodone response (minutes) is evident: cebranopadol's V.E55
+nadir and analgesic peak lag well behind its plasma peak, whereas oxycodone's
+effects track its early plasma peak.
+
+```{r pd-direction-checks}
+# Direction of each typical-value effect at the highest dose, vs baseline.
+chk <- pd_long |>
+  dplyr::group_by(drug, endpoint) |>
+  dplyr::summarise(base = value[time == 0][1], ext = value[which.max(abs(value - value[time == 0][1]))],
+                   .groups = "drop")
+# V.E55 and pupil fall below baseline; pain tolerance rises above baseline.
+ve_rows <- chk$endpoint == "V.E55 (L/min)"
+pupil_rows <- chk$endpoint == "Pupil (mm)"
+pain_rows <- chk$endpoint == "Pain tolerance (mA)"
+stopifnot(all(chk$ext[ve_rows] < chk$base[ve_rows]))
+stopifnot(all(chk$ext[pupil_rows] < chk$base[pupil_rows]))
+stopifnot(all(chk$ext[pain_rows] > chk$base[pain_rows]))
+```
+
+# Potency comparison (concentration-effect)
+
+At equal effect-site concentration cebranopadol is far more potent. The
+steady-state respiratory Effect vs effect-site concentration curves make the
+~180-fold `C50` separation explicit (both `gamma = 1`).
+
+```{r potency}
+ce <- 10^seq(-3, 3, length.out = 200) # ng/mL
+eff_curve <- function(c50, g) ce^g / (c50^g + ce^g)
+pot <- dplyr::bind_rows(
+  data.frame(ce = ce, eff = eff_curve(0.197, 1), drug = "cebranopadol"),
+  data.frame(ce = ce, eff = eff_curve(36, 1), drug = "oxycodone")
+)
+ggplot(pot, aes(ce, 100 * eff, colour = drug)) +
+  geom_line(linewidth = 1) +
+  scale_x_log10() +
+  labs(x = "Effect-site concentration (ng/mL, log scale)",
+       y = "Respiratory effect (% of maximum)", colour = NULL,
+       title = "Respiratory potency: cebranopadol C50 0.197 vs oxycodone 36 ng/mL")
+
+# Structural check: ratio of respiratory C50s ~ the reported 180-fold potency.
+stopifnot(abs(36 / 0.197 / 180 - 1) < 0.05)
+```
+
+# A stochastic cohort with inter-occasion variability
+
+Each model carries inter-occasion variability (`etaiov_* | OCC`). rxode2 draws
+the occasion effect per subject and occasion only when subjects actually have
+more than one occasion, so the stochastic cohort below gives every subject **two
+dosing occasions** of the same drug (`OCC = 1`, then `OCC = 2`), mirroring the
+repeat-dosing structure of the crossover trial. We then assert that each IOV eta
+was genuinely redrawn per occasion (`nlmixr2lib:::assertDrawsPerLevel`) before
+plotting the first-occasion PK envelope.
+
+```{r iov-cohort}
+# Two occasions per subject: dose + sparse observations at occasion 1 (0-24 h)
+# and occasion 2 (48-72 h). Returns the simulation with the IOV eta columns.
+make_two_occasions <- function(dose, n = 100L, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  rows <- function(t0, occ) {
+    dplyr::bind_rows(
+      data.frame(id = ids, time = t0, amt = dose, evid = 1L, cmt = "depot", OCC = occ),
+      expand.grid(id = ids, time = t0 + seq(0.5, 24, by = 0.5)) |>
+        dplyr::mutate(amt = 0, evid = 0L, cmt = "ve55", OCC = occ)
+    )
+  }
+  dplyr::bind_rows(rows(0, 1L), rows(48, 2L)) |> dplyr::arrange(id, time)
+}
+
+set.seed(74)
+rxode2::rxSetSeed(74)
+sim_ceb <- rxode2::rxSolve(readModelDb("Jansen_2026_cebranopadol"),
+                           make_two_occasions(1000, n = 100L),
+                           returnType = "data.frame")
+sim_oxy <- rxode2::rxSolve(readModelDb("Jansen_2026_oxycodone"),
+                           make_two_occasions(60, n = 100L),
+                           returnType = "data.frame")
+
+# Assert each IOV eta was redrawn per (subject, occasion) -- rxode2 silently
+# shares one draw per level when no subject has two occasions (nesting_assertion).
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_ceb,
+  eta = c("etaiov_lvc", "etaiov_lka", "etaiov_ltlag", "etaiov_lrbase_ve55",
+          "etaiov_lrbase_pain", "etaiov_lec50_pain", "etaiov_hill_pain",
+          "etaiov_lrbase_pupil"),
+  by = "OCC"
+)
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_oxy,
+  eta = c("etaiov_lvc", "etaiov_lka", "etaiov_lrbase_ve55", "etaiov_hill_ve55",
+          "etaiov_lrbase_pain", "etaiov_lec50_pain", "etaiov_lrbase_pupil",
+          "etaiov_lec50_pupil", "etaiov_hill_pupil"),
+  by = "OCC"
+)
+```
+
+```{r pk-vpc}
+# First-occasion cebranopadol 1,000 ug PK envelope (compare Supplemental Fig 3A).
+sim_ceb |>
+  dplyr::filter(OCC == 1) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(lo = quantile(Cc * 1000, 0.05, na.rm = TRUE),
+                   mid = quantile(Cc * 1000, 0.5, na.rm = TRUE),
+                   hi = quantile(Cc * 1000, 0.95, na.rm = TRUE), .groups = "drop") |>
+  ggplot(aes(time, mid)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (h)", y = "Cebranopadol (pg/mL)",
+       title = "Cebranopadol 1,000 ug - simulated 5th/50th/95th percentiles (n = 100)",
+       caption = "Compare with the VPC in Supplemental Figure 3A.")
+```
+
+# Assumptions and deviations
+
+- **No covariates.** The paper performed no structured covariate analysis
+  (limited sample size), so neither model carries covariate effects.
+- **EMAX fixed to 1.** For every endpoint the maximum fractional effect was
+  fixed to 1 during model development (Supplemental 4.2.1); it is encoded as
+  `lemax <- fixed(log(1))`. For V.E55 this permits the ventilation to fall to
+  zero (apnea) at high effect-site concentrations; for the pain-tolerance
+  current (Eqn 3, division by `1 - Effect`) a finite effect-site concentration
+  keeps `Effect < 1`, so the response stays finite.
+- **gamma fixed with estimated variability.** For V.E55 and pain tolerance the
+  typical Hill exponent `gamma` was fixed to 1 while a between-subject (or
+  between-occasion) variance on `gamma` was estimated; this is encoded as a
+  `fixed(1)` typical value carrying an `exp(eta)` multiplier. For miosis `gamma`
+  was estimated (0.519 cebranopadol, 0.691 oxycodone).
+- **Oxycodone miosis uses plasma directly.** The oxycodone miosis effect-site
+  half-life was not significantly greater than zero, so the plasma concentration
+  (not an effect-site concentration) drives the pupil endpoint (Supplemental
+  4.2.1); the oxycodone model therefore has no third effect compartment.
+- **C50 unit transcription.** Cebranopadol `C50` values are reported in pg/mL in
+  Table 3 and converted to ng/mL for the model (e.g. 197 pg/mL = 0.197 ng/mL);
+  oxycodone `C50` values are reported in ng/mL. The cebranopadol V.E55 `C50`
+  inter-subject variance is printed as "182" in Table 3; the accompanying 227%
+  CV identifies this as the log-scale variance 1.82 (`sqrt(exp(1.82) - 1) =
+  2.27`), which is the value encoded.
+- **24-h residual-variance inflation not encoded.** The paper allowed the
+  24-h measurements to carry an additional additive variance
+  `sigma^2 + sigmae^2` (Table 3 `sigmae^2`); only the base additive SD
+  `sqrt(sigma^2)` is encoded, because a single-timepoint variance inflation has
+  no clean nlmixr2 error-model form. This affects only the residual spread of
+  the final observation, not the structural predictions.
+- **Inter-occasion variability requires two occasions.** Both models carry
+  `etaiov_* | OCC` terms; rxode2 only draws the occasion effect when the event
+  table contains at least two `OCC` levels, so the simulation helper adds one
+  no-observation `evid = 2` record at `OCC = 2` per subject. For a
+  single-occasion use set `OCC = 1` throughout and the IOV contributes nothing.
+- **Typical value vs observed mean.** Published peak concentrations are
+  arithmetic means over subjects; the figures here use typical-value
+  (zero-random-effect) profiles, so small differences from the reported means
+  are expected. The authors noted observed cebranopadol exposure was lower and
+  more variable than anticipated, attributed to the re-encapsulated oral
+  formulation (Discussion).
+- **Apparent PK parameters.** `V/F` and `CL/F` are apparent (oral-only data,
+  bioavailability not identifiable); doses enter the first absorption
+  compartment.
+- No correction or erratum for this article was found as of 2026-12-23.

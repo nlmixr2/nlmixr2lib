@@ -1,0 +1,416 @@
+---
+title: "Ticagrelor sustained-release tablets in beagle dogs: formulation-driven PK/PD and IVIVC (Song 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ticagrelor sustained-release tablets in beagle dogs: formulation-driven PK/PD and IVIVC (Song 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("Song_2026_ticagrelor"))
+cat("* Citation: ", ui$reference, "\n", sep = "")
+cat("* Article: <https://doi.org/10.1080/10717544.2026.2752652>\n")
+```
+
+Song et al. prepared nineteen ticagrelor sustained-release (SR) matrix tablets
+from a three-component mixture design (Avicel, HPMC 2208-15,000 cps, HPMC
+2208-100,000 cps) and selected three with fast, medium and slow release (V1,
+V3, V5) for a single-dose study in male beagle dogs. Ticagrelor is a reversible
+P2Y12 antagonist whose antiplatelet effect tracks its plasma concentration
+directly, so the authors fitted a joint population PK/PD model in S-ADAPT:
+dose-normalised Michaelis-Menten tablet dissolution feeds a gut compartment,
+absorption into a two-compartment disposition uses a time-dependent rate
+constant that rises sigmoidally as the tablet transits the gut, and a direct
+Hill inhibition links plasma concentration to relative platelet aggregation.
+The maximum in vivo dissolution rate `Vmax,in vivo` is the single
+formulation-specific parameter; it is linked to the in vitro dissolution rate
+by an exponential in vitro-in vivo correlation (IVIVC, Equation 11) and, through
+the design-of-experiments (DoE) polynomial, back to formulation composition.
+
+This vignette packages the fitted PK/PD model (Table 5) and reproduces the
+paper's predictive framework -- the Equation 11 IVIVC that links the three
+formulations' in vitro and in vivo dissolution rates, the typical plasma and
+antiplatelet profiles (Figure 3), the visual predictive checks (Figure 9), and
+the predicted-versus-observed PK/PD parameters (Table 6).
+
+# Population
+
+Twenty male beagle dogs (11-12 months, 8.3-12.8 kg; Orient Bio, Korea) were
+fasted overnight and randomised to intravenous ticagrelor 3 mg (n = 4) or a
+single oral SR tablet 10 mg of V1 (fast), V3 (medium) or V5 (slow), n = 4 per
+formulation. Plasma was sampled to 24 h and assayed by LC-MS/MS (LLOQ
+0.5 ng/mL). Platelet aggregation was measured by whole-blood impedance
+aggregometry (ADP 10 uM) on three of the four dogs per oral group and expressed
+as a percentage relative to baseline. Body weight is not used by the model
+(doses are flat mg amounts).
+
+```{r population, echo = FALSE}
+str(ui$population)
+```
+
+# Source trace
+
+| Element | Value used | Source |
+|---|---|---|
+| In vivo dissolution ODE | `dXtablet/dt = -Dose*Fabs*Vmax * Xtablet / (Dose*Fabs*AM50 + Xtablet)` | Eq 3 |
+| Gut absorption ODE | `dXgut/dt = (dissolution) - ka*Xgut` | Eq 4 |
+| Time-dependent ka | `ka = ka' * (1 + Absmax * t^g / (Tget^g + t^g))` | Eq 5 |
+| Disposition | two-compartment, central + peripheral | Eqs 6-7 |
+| Direct-inhibition PD | `Aggregation(%) = 100 * (1 - Imax * Cc^n / (IC50^n + Cc^n))` | Eq 8 |
+| IVIVC | `Vmax,in vivo = 0.1178 * exp(3.6524 * Vmax,in vitro)` | Eq 11 |
+| Vc, Vp | 13.2 L (BSV 0.207), 27.8 L (BSV 0.732) | Table 5 |
+| CL, CLd | 12.6 L/h (BSV 0.17), 28.0 L/h (BSV 0.507) | Table 5 |
+| AM50 | 0.0351 (BSV 0.236) | Table 5 |
+| Vmax,in vivo V1/V3/V5 | 0.483 (0.123), 0.230 (0.0337), 0.178 (0.0399) 1/h | Table 5 |
+| Tlag | 0.0594 h (BSV 0.415) | Table 5 |
+| ka' | 0.365 1/h (BSV 0.82) | Table 5 |
+| Absmax, Tget, gamma | 5.48 (0.122), 2.47 h (0.329), 18.1 (0.461) | Table 5 |
+| Fabs | 0.268 (BSV 0.232) | Table 5 |
+| Imax, IC50, n | 0.998 (0.0001), 9.68 ng/mL (0.00711), 1.91 (0.0263) | Table 5 |
+| BSV scale | omega^2 = BSV^2 (S-ADAPT exponential model, BSV = log-scale SD) | Methods 2.6 |
+| Residual error | not reported; zero placeholder | -- |
+
+# IVIVC: linking in vitro to in vivo dissolution (Equation 11, Figure 8)
+
+The in vitro dissolution of each formulation is summarised by `1/Vmax,in vitro`
+(Table 1 / Table 2). Equation 11 converts the in vitro rate to the fitted in
+vivo rate. Confirming that it reproduces the three Table 5 `Vmax,in vivo` values
+is the IVIVC validation (Figure 8A, R^2 = 0.994).
+
+```{r ivivc}
+ivivc <- tibble::tibble(
+  treatment = c("V1 (fast)", "V3 (medium)", "V5 (slow)"),
+  inv_vmax_invitro = c(2.63, 4.99, 9.86),      # 1/Vmax,in vitro (h), Table 2 observed
+  vmax_invivo_fit  = c(0.483, 0.230, 0.178)    # Table 5 fitted in vivo rate (1/h)
+) |>
+  dplyr::mutate(
+    vmax_invitro = 1 / inv_vmax_invitro,
+    vmax_invivo_pred = 0.1178 * exp(3.6524 * vmax_invitro)   # Equation 11
+  )
+
+ivivc |>
+  dplyr::select("Tablet" = treatment, "1/Vmax,in vitro (h)" = inv_vmax_invitro,
+                "Vmax,in vitro (1/h)" = vmax_invitro,
+                "Vmax,in vivo fitted (1/h)" = vmax_invivo_fit,
+                "Vmax,in vivo Eq 11 (1/h)" = vmax_invivo_pred) |>
+  knitr::kable(digits = 3, caption = paste(
+    "Equation 11 IVIVC reproduces the Table 5 fitted in vivo dissolution rates",
+    "(Figure 8A)."))
+
+# Equation 11 reproduces the fitted rates to within ~10% and preserves the
+# fast > medium > slow ordering.
+pe <- with(ivivc, 100 * abs(vmax_invivo_pred - vmax_invivo_fit) / vmax_invivo_fit)
+stopifnot(all(pe < 12),
+          all(diff(ivivc$vmax_invivo_fit) < 0),
+          all(diff(ivivc$vmax_invivo_pred) < 0))
+```
+
+# Shared simulation helpers
+
+```{r helpers}
+# Oral SR formulations (10 mg) plus the IV reference arm (3 mg). The two
+# FORM_TICAGRELOR_* indicators select the per-formulation in vivo Vmax; V3 is
+# the reference (both 0). DOSE_TICAGRELOR_MG sets the bioavailable dissolution
+# pool and is 0 on the IV arm, which bypasses the tablet.
+arms <- tibble::tibble(
+  treatment = factor(c("V1 (fast)", "V3 (medium)", "V5 (slow)", "IV"),
+                     levels = c("V1 (fast)", "V3 (medium)", "V5 (slow)", "IV")),
+  dose = c(10, 10, 10, 3),
+  dose_cmt = c("depot", "depot", "depot", "central"),
+  DOSE_TICAGRELOR_MG = c(10, 10, 10, 0),
+  FORM_TICAGRELOR_V1 = c(1, 0, 0, 0),
+  FORM_TICAGRELOR_V5 = c(0, 0, 1, 0)
+)
+
+# `cmt` on an observation row must name a declared ODE state (`central`), never
+# the algebraic observables `Cc` / `aggregation`. `dvid = 1L` on every
+# observation row makes rxode2 return BOTH endpoint columns at each row.
+make_events <- function(times, n_per_arm = 1) {
+  subj <- arms |>
+    tidyr::uncount(n_per_arm) |>
+    dplyr::mutate(id = dplyr::row_number())
+  dose_rows <- subj |>
+    dplyr::mutate(time = 0, evid = 1L, amt = dose, cmt = dose_cmt,
+                  dvid = NA_integer_)
+  obs_rows <- subj |>
+    tidyr::crossing(time = times) |>
+    dplyr::mutate(evid = 0L, amt = NA_real_, cmt = "central", dvid = 1L)
+  dplyr::bind_rows(dose_rows, obs_rows) |>
+    dplyr::arrange(id, time, dplyr::desc(evid)) |>
+    as.data.frame()
+}
+
+# Typical-value solve. The muffled warnings are the expected notices for a
+# zeroRe() model solved for several subjects (no omega, no sigma); any other
+# warning still surfaces.
+expected_typ_warning <- "multi-subject simulation without|No sigma parameters|non-mu"
+muffle_expected <- function(w) {
+  if (grepl(expected_typ_warning, conditionMessage(w))) invokeRestart("muffleWarning")
+}
+solve_typ <- function(ui, ev) {
+  withCallingHandlers(
+    rxode2::rxSolve(rxode2::zeroRe(ui), events = ev,
+                    keep = c("treatment", "dose"),
+                    addlKeepsCov = FALSE, covsInterpolation = "locf",
+                    returnType = "data.frame"),
+    warning = muffle_expected
+  )
+}
+
+times_fine <- sort(unique(c(seq(0, 24, by = 0.1))))
+ev_typ <- make_events(times_fine)
+sim_typ <- solve_typ(ui, ev_typ)
+```
+
+# Typical plasma and antiplatelet profiles (Figure 3)
+
+```{r figure-3}
+# Replicates Figure 3 of Song 2026: plasma concentration (A) and platelet
+# aggregation (B) following the V1/V3/V5 oral tablets and the IV reference.
+ggplot(sim_typ |> dplyr::filter(time <= 24),
+       aes(time, Cc, colour = treatment)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Ticagrelor (ng/mL)", colour = NULL,
+       title = "Typical plasma concentration-time profiles",
+       caption = "Replicates Figure 3A of Song 2026.")
+
+ggplot(sim_typ |> dplyr::filter(treatment != "IV", time <= 24),
+       aes(time, aggregation, colour = treatment)) +
+  geom_line() +
+  labs(x = "Time (h)", y = "Platelet aggregation (%)", colour = NULL,
+       title = "Typical platelet aggregation-time profiles",
+       caption = "Replicates Figure 3B of Song 2026.")
+
+# Results: Cmax decreases and Tmax increases as release slows
+# (V1 fast > V3 medium > V5 slow); AUC is comparable across formulations.
+cmax_by <- sim_typ |>
+  dplyr::filter(treatment != "IV") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(cmax = max(Cc), .groups = "drop")
+stopifnot(cmax_by$cmax[cmax_by$treatment == "V1 (fast)"] >
+            cmax_by$cmax[cmax_by$treatment == "V3 (medium)"],
+          cmax_by$cmax[cmax_by$treatment == "V3 (medium)"] >
+            cmax_by$cmax[cmax_by$treatment == "V5 (slow)"])
+
+# Baseline aggregation is 100% and the maximum inhibition (minimum aggregation)
+# approaches 100*(1 - Imax) ~ 0.2% at high concentration; across these
+# formulations the typical nadir is a single-digit percentage (Emax > 90%).
+agg_summary <- sim_typ |>
+  dplyr::filter(treatment != "IV") |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(baseline = dplyr::first(aggregation[time == 0]),
+                   emax = 100 - min(aggregation),
+                   tmax_e = time[which.min(aggregation)], .groups = "drop")
+agg_summary |>
+  dplyr::rename("Tablet" = treatment, "Baseline (%)" = baseline,
+                "Emax (%)" = emax, "Tmax,E (h)" = tmax_e) |>
+  knitr::kable(digits = 2, caption = "Typical antiplatelet summary (compare Table 4).")
+stopifnot(all(abs(agg_summary$baseline - 100) < 1e-6),
+          all(agg_summary$emax > 85))
+```
+
+# Predicted vs observed PK/PD parameters (Table 6)
+
+Table 6 lists the paper's Monte Carlo predictions alongside the observed means.
+The packaged model is compared here as a deterministic typical-value solve; the
+NCA on plasma concentration uses PKNCA.
+
+```{r pknca}
+conc_typ <- sim_typ |>
+  dplyr::filter(treatment != "IV", !is.na(Cc)) |>
+  dplyr::mutate(id = as.integer(treatment)) |>
+  dplyr::select(id, time, Cc, treatment)
+# Ensure a time-zero record for every subject (AUC from 0).
+conc_typ <- dplyr::bind_rows(
+  conc_typ,
+  conc_typ |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, id, time)
+
+dose_typ <- arms |>
+  dplyr::filter(treatment != "IV") |>
+  dplyr::mutate(id = as.integer(treatment), time = 0, amt = dose) |>
+  dplyr::select(id, time, amt, treatment)
+
+intervals <- data.frame(
+  treatment = unique(conc_typ$treatment),
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+
+nca_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc_typ, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(dose_typ, amt ~ time | treatment + id),
+  intervals = intervals
+))
+
+# Table 6 predicted PK (the paper's own model predictions).
+published_pk <- tibble::tribble(
+  ~treatment,      ~cmax,  ~auclast,
+  "V1 (fast)",     49.12,  213.17,
+  "V3 (medium)",   37.63,  216.77,
+  "V5 (slow)",     28.75,  211.58
+)
+
+cmp_pk <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_typ,
+  reference = published_pk,
+  by = "treatment",
+  params = c("cmax", "auclast"),
+  units = c(cmax = "ng/mL", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp_pk, caption = paste(
+  "Typical-value PK simulation vs the Song 2026 Table 6 predictions.",
+  "AUC is AUC(0-24 h). * marks a difference greater than 20%."
+))
+
+sim_pk <- as.data.frame(nca_typ) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast")) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(treatment = as.character(treatment)) |>
+  dplyr::inner_join(published_pk, by = "treatment", suffix = c("_sim", "_pub"))
+pct_pk <- with(sim_pk, c(100 * (cmax_sim / cmax_pub - 1), 100 * (auclast_sim / auclast_pub - 1)))
+round(pct_pk, 1)
+# Deterministic typical-value solve against the paper's Monte Carlo means:
+# both sides are fixed numbers, so a fixed bound is reproducible. The AUC is
+# nearly formulation-independent, matching the paper's finding.
+stopifnot(all(abs(pct_pk) < 20), abs(median(pct_pk)) < 12)
+
+# PD: Emax and AUEC from the typical aggregation profiles. The antiplatelet
+# EFFECT is 100 - aggregation (Table 4 note); AUEC is the area under the
+# effect-time curve.
+pd_sim <- sim_typ |>
+  dplyr::filter(treatment != "IV") |>
+  dplyr::mutate(effect = 100 - aggregation) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    emax = max(effect),
+    auec = sum(diff(time) * (head(effect, -1) + tail(effect, -1)) / 2),
+    .groups = "drop") |>
+  dplyr::mutate(treatment = as.character(treatment))
+
+published_pd <- tibble::tribble(
+  ~treatment,     ~emax,  ~auec,
+  "V1 (fast)",    93.00,  705.45,
+  "V3 (medium)",  90.04,  746.16,
+  "V5 (slow)",    85.37,  779.57
+)
+pd_cmp <- dplyr::inner_join(pd_sim, published_pd, by = "treatment",
+                            suffix = c("_sim", "_pub"))
+pd_cmp |>
+  dplyr::transmute(Tablet = treatment,
+                   "Emax sim (%)" = round(emax_sim, 1), "Emax Table 6 (%)" = emax_pub,
+                   "AUEC sim (%*h)" = round(auec_sim, 0), "AUEC Table 6 (%*h)" = auec_pub) |>
+  knitr::kable(caption = "Typical-value PD vs the Song 2026 Table 6 predictions (AUEC over 0-24 h).")
+pct_pd <- with(pd_cmp, c(100 * (emax_sim / emax_pub - 1), 100 * (auec_sim / auec_pub - 1)))
+stopifnot(all(abs(pct_pd) < 20))
+```
+
+# Visual predictive check (Figure 9)
+
+```{r vpc}
+set.seed(2026)
+rxode2::rxSetSeed(2026)
+ev_vpc <- make_events(c(0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 12, 24),
+                      n_per_arm = 100)
+sim_vpc <- rxode2::rxSolve(ui, events = ev_vpc, keep = "treatment",
+                           addlKeepsCov = FALSE, covsInterpolation = "locf",
+                           returnType = "data.frame")
+stopifnot(!anyNA(sim_vpc$Cc), !anyNA(sim_vpc$aggregation))
+
+vpc <- sim_vpc |>
+  dplyr::filter(treatment != "IV") |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    c05 = quantile(Cc, 0.05), c50 = median(Cc), c95 = quantile(Cc, 0.95),
+    a05 = quantile(aggregation, 0.05), a50 = median(aggregation),
+    a95 = quantile(aggregation, 0.95), .groups = "drop")
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = c05, ymax = c95), alpha = 0.25) +
+  geom_line(aes(y = c50)) +
+  facet_wrap(~treatment, scales = "free_y") +
+  labs(x = "Time (h)", y = "Ticagrelor (ng/mL)",
+       caption = paste("100 virtual dogs per tablet; median and 5-95th",
+                       "percentiles. Replicates Figure 9 (upper panels)."))
+
+ggplot(vpc, aes(time)) +
+  geom_ribbon(aes(ymin = a05, ymax = a95), alpha = 0.25) +
+  geom_line(aes(y = a50)) +
+  facet_wrap(~treatment) +
+  labs(x = "Time (h)", y = "Platelet aggregation (%)",
+       caption = paste("100 virtual dogs per tablet; median and 5-95th",
+                       "percentiles. Replicates Figure 9 (lower panels)."))
+
+# Centre-of-cohort checks (robust to the tails): median peak concentration
+# falls with slower release, and median aggregation dips well below baseline.
+med_cmax <- vpc |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(peak = max(c50), nadir = min(a50), .groups = "drop")
+stopifnot(
+  med_cmax$peak[med_cmax$treatment == "V1 (fast)"] >
+    med_cmax$peak[med_cmax$treatment == "V5 (slow)"],
+  all(med_cmax$nadir < 40)
+)
+```
+
+# Assumptions and deviations
+
+* **Bioavailability in the dissolution pool.** Equations 3-4 scale the
+  Michaelis-Menten dissolution by `Dose*Fabs`, so only the bioavailable
+  fraction of the dose enters the dissolution-absorption chain. The model
+  applies `f(depot) = Fabs` (depositing `Fabs*Dose` in the tablet compartment)
+  and normalises the rate by the same pool, `d0 = Fabs*DOSE_TICAGRELOR_MG`.
+  A dose-normalised solve reproduces the reported bioavailability
+  (typical oral AUC / IV AUC ~ 0.27, matching `Fabs = 0.268`).
+* **Formulation-specific dissolution rate.** The three fitted `Vmax,in vivo`
+  values (Table 5) are selected by the `FORM_TICAGRELOR_V1` /
+  `FORM_TICAGRELOR_V5` indicators (V3 medium is the reference). Each carries its
+  own Table 5 between-subject variability. The Equation 11 IVIVC and the
+  Equation 10 DoE composition map are deterministic regressions reproduced in
+  this vignette (IVIVC section) rather than embedded in the ODEs; to simulate a
+  new tablet, set `Vmax,in vivo` from its in vitro dissolution via Equation 11
+  and override `ini(lvmax = log(<value>))`.
+* **Time-dependent absorption.** The absorption rate constant rises
+  sigmoidally with the time since the tablet was given (Equation 5, `Time`
+  taken as time post-dose via `tad(depot)`). With the high Hill coefficient
+  (gamma = 18.1) the transition is abrupt near `Tget = 2.47 h`, consistent with
+  the reported gastric-emptying window. This makes the typical-value `Tmax` of
+  the slower formulations earlier than the observed cohort mean, which spreads
+  across the absorption switch.
+* **Between-subject variability scale.** Table 5 reports a BSV column whose
+  scale is not stated. As in the sibling Kim 2019 sildenafil dog models (the
+  same group and S-ADAPT exponential error model), the BSV is read as the SD of
+  the log-scale random effect, so `omega^2 = BSV^2`. The parameters are not
+  marked fixed and are not fixed here.
+* **Imax near the boundary.** `Imax = 0.998` carries a tiny exponential random
+  effect (BSV 0.0001), so an individual Imax can marginally exceed 1; the effect
+  on aggregation is negligible and the model is kept as published.
+* **Residual error.** No residual-error model or estimate is reported. The
+  model carries a proportional residual SD on plasma concentration and an
+  additive residual SD on aggregation, both fixed to zero as placeholders; the
+  visual predictive check reflects between-subject variability only.
+* **Design-of-experiments and external validation tablets.** The DoE mixture
+  polynomial (Equation 10) relating composition to `1/Vmax,in vitro`, the six
+  validation tablets V1-V6 (Table 2) and the external application tablet V6 are
+  part of the paper's framework but not of the fitted dynamical model; they are
+  not represented here beyond the IVIVC link used above.
+* **Body weight** is recorded (8.3-12.8 kg) but not used by the model; doses are
+  flat mg tablet amounts.
+```

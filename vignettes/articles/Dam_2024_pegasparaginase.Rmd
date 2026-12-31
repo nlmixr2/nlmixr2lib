@@ -1,0 +1,446 @@
+---
+title: "Peg-asparaginase (Dam 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Peg-asparaginase (Dam 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20240129)
+```
+
+# Model and source
+
+Dam 2024 monitored asparaginase enzyme activity (AEA) in real time in children
+and young adults with acute lymphoblastic leukemia (ALL) on the Nordic/Baltic
+ALLTogether pilot protocol, and fitted a population PK model to every AEA
+sample. The model extends the de-PEGylation transit structure of Wurthwein 2017
+with a two-class mixture: in one class the transit clearance is constant, in the
+other it rises steeply on treatment. Without being told the clinical outcome,
+the mixture put 93% of the patients who later inactivated peg-asparaginase
+(allergy or silent inactivation) into the rising-clearance class.
+
+* Citation: `r rxode2::rxode(readModelDb("Dam_2024_pegasparaginase"))$reference`
+* Article: <https://doi.org/10.1038/s41375-024-02153-6> (open access, PMC10997509)
+* Supplementary 2 holds the model: Figure S1 (structure), Eq. 1 (the
+  mixture-specific Hill function), Table S1 (all final estimates) and the
+  visual predictive checks of Figure S2.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Dam_2024_pegasparaginase"))
+mod0 <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+253 patients aged 1-45 years (median 5.88; 219 children 1-17 years and 34
+young adults 18-45 years; 38.7% female) with de novo Philadelphia-negative B- or
+T-cell ALL, treated in Denmark, Iceland, Lithuania, Norway and Sweden between
+November 2018 and February 2022 (Table 1). Peg-asparaginase was dosed at
+1500 IU/m^2 below 16 years and 1000 IU/m^2 from 16 years, every two weeks from
+treatment day 4, for 4 (standard risk), 5 (intermediate-risk low), 8
+(intermediate-risk high) or up to 10 (high risk) doses. 90.5% of patients
+received it intravenously over one hour; intramuscular dosing was used in 3 of
+219 children and 22 of 34 adults. AEA was sampled on days 1, 4, 7, 11 and 14
+after the first dose and 14 days after each later dose, giving 1631 samples.
+46 patients (18.2%) inactivated the drug: 23 with severe allergy, 13 with mild
+allergy and 10 with silent inactivation. Body weight and BSA are not reported.
+
+# Source trace
+
+| Element | Source location | Value / form |
+|---|---|---|
+| Ten-compartment chain, IV dose into compartment 1, IM dose via a muscle depot | Supplementary 2 Figure S1 | `depot -> central -> transit1 ... transit9` |
+| CLinitial out of every compartment, CLinitial + CLlast out of the last | Supplementary 2 Figure S1, Eq. 1 | `kel = cl / vc`; `klast = cl_last / vc` |
+| Transit at Qtr x HF between consecutive compartments | Supplementary 2 Figure S1, Eq. 1 | `ktr = q * hf / vc` |
+| HF = 1 (mix 1); HF = 1 + Emax T^HILL / (T50^HILL + T^HILL) (mix 2) | Supplementary 2 Eq. 1 | `hf` gated by `MIX_INCREASING_CLEARANCE` |
+| AEA = total amount in compartments 1-10 / V | Supplementary 2 Figure S1 legend | `Cc` |
+| V | Table S1 | 4.94 L/70 kg |
+| CLinitial | Table S1 | 0.202 L/day/70 kg |
+| CLlast | Table S1 | 198 L/day/70 kg |
+| Qtr | Table S1 | 1.34 L/day/70 kg |
+| ka, F (IM) | Table S1 | 0.233 1/day, 0.518 |
+| P(mix 1, constant Qtr) | Table S1 | 0.755 |
+| Emax, T50, HILL | Table S1 | 58.1, 49.6 days, 13.1 |
+| Allometric exponents | Supplementary 2, Covariate component | 0.75 (clearances), 1 (V), fixed, 70 kg |
+| IIV on V, CLinitial, T50, HILL | Table S1 (CV = sqrt(exp(omega^2) - 1)) | 41.9%, 33.6%, 72.5%, 119.9% |
+| Additive error on log AEA, per mixture class | Supplementary 2, Stochastic component; Table S1 | 0.279 (mix 1), 2.06 (mix 2) |
+
+# Structural checks
+
+## Exact AUC of the constant-clearance class
+
+With HF = 1 the chain is linear and each compartment's integral follows from the
+one before it: `int A1 = D / (kel + ktr)`, `int Ai = ktr / (kel + ktr) * int
+A(i-1)` for compartments 2-9 and `int A10 = ktr / (kel + klast) * int A9`. The
+AUC of AEA is their sum divided by V. This is the same parameter set on both
+sides, so the difference is numerical error only and the bound is tight.
+
+```{r closed-form-auc}
+p <- c(WT = 70, MIX_INCREASING_CLEARANCE = 0)
+th <- rxode2::rxode(readModelDb("Dam_2024_pegasparaginase"))$theta
+vc <- exp(th[["lvc"]])
+kel <- exp(th[["lcl"]]) / vc
+ktr <- exp(th[["lq"]]) / vc
+klast <- exp(th[["lcl_last"]]) / vc
+dose <- 1000
+
+int_a <- numeric(10)
+int_a[1] <- dose / (kel + ktr)
+for (i in 2:9) int_a[i] <- ktr / (kel + ktr) * int_a[i - 1]
+int_a[10] <- ktr / (kel + klast) * int_a[9]
+auc_exact <- sum(int_a) / vc
+
+ev_iv <- rxode2::et(amt = dose, cmt = "central") |>
+  rxode2::et(seq(0, 400, by = 0.05), cmt = "central")
+s_iv <- rxode2::rxSolve(mod0, ev_iv, params = p, returnType = "data.frame",
+                        atol = 1e-10, rtol = 1e-10)
+auc_num <- sum(diff(s_iv$time) * (head(s_iv$Cc, -1) + tail(s_iv$Cc, -1)) / 2)
+
+data.frame(
+  quantity = c("AUC0-inf, closed form (IU*day/L)", "AUC0-400, ODE trapezoid (IU*day/L)"),
+  value = signif(c(auc_exact, auc_num), 6)
+) |> knitr::kable()
+
+stopifnot(abs(auc_num / auc_exact - 1) < 1e-3)
+```
+
+The same AUC must hold for an intramuscular dose once it is scaled by F = 0.518:
+
+```{r closed-form-auc-im}
+ev_im <- rxode2::et(amt = dose, cmt = "depot") |>
+  rxode2::et(seq(0, 600, by = 0.05), cmt = "central")
+s_im <- rxode2::rxSolve(mod0, ev_im, params = p, returnType = "data.frame",
+                        atol = 1e-10, rtol = 1e-10)
+auc_im <- sum(diff(s_im$time) * (head(s_im$Cc, -1) + tail(s_im$Cc, -1)) / 2)
+f_im <- exp(th[["lfdepot"]])
+c(AUC_IM = auc_im, F_times_AUC_IV = f_im * auc_exact)
+stopifnot(abs(auc_im / (f_im * auc_exact) - 1) < 1e-3)
+```
+
+## Body-size arithmetic quoted by the paper
+
+The main-text Results and Supplementary 2 each convert V and CLinitial to 25 kg
+and 50 kg. The table recomputes both sets from the stated exponents (1 on V,
+0.75 on clearance).
+
+```{r per-weight}
+per_wt <- function(v70, cl70, wt) c(V = v70 * wt / 70, CL = cl70 * (wt / 70)^0.75)
+tbl <- rbind(
+  data.frame(source = "Main text (V 4.81, CL 0.20)", wt = c(25, 50),
+             V_printed = c(1.71, 3.44), CL_printed = c(0.09, 0.16),
+             t(sapply(c(25, 50), per_wt, v70 = 4.81, cl70 = 0.20))),
+  data.frame(source = "Supplementary 2 (V 4.94, CL 0.20)", wt = c(25, 50),
+             V_printed = c(2.28, 3.84), CL_printed = c(0.07, 0.14),
+             t(sapply(c(25, 50), per_wt, v70 = 4.94, cl70 = 0.20)))
+)
+tbl |>
+  dplyr::rename("Weight (kg)" = wt, "V printed (L)" = V_printed,
+                "CL printed (L/day)" = CL_printed, "V, exponent 1 (L)" = V,
+                "CL, exponent 0.75 (L/day)" = CL) |>
+  knitr::kable(digits = 3)
+
+# The main-text conversions follow the stated exponents; the supplement's
+# follow the swapped pair (0.75 on V, 1 on CL): 4.94 * (25/70)^0.75 = 2.28 and
+# 0.20 * 25/70 = 0.071.
+# Tolerance 0.01: the values are printed to two decimals and at least one
+# (1.718 printed as 1.71) is truncated rather than rounded.
+stopifnot(
+  all(abs(tbl$V[1:2] - tbl$V_printed[1:2]) < 0.01),
+  all(abs(tbl$CL[1:2] - tbl$CL_printed[1:2]) < 0.01),
+  abs(4.94 * (25 / 70)^0.75 - 2.28) < 0.01,
+  abs(0.20 * 25 / 70 - 0.07) < 0.01,
+  # The stated exponents do NOT reproduce the supplement's 25 kg volume.
+  abs(4.94 * 25 / 70 - 2.28) > 0.4
+)
+```
+
+So the supplement's illustrative conversions swapped the two exponents, while
+the main text applied them as stated in the methods. This model uses the stated
+exponents. The two sources also print different 70 kg volumes (4.81 L in the
+main text, 4.94 L in Table S1); see Errata.
+
+## Time course of the transit multiplier
+
+```{r hf-curve, fig.cap = "HF for the typical increasing-clearance patient (Supplementary 2 Eq. 1): Qtr is close to its baseline for the first month and rises to about 59-fold around day 50."}
+hf_tab <- data.frame(t = seq(0, 100, by = 0.5)) |>
+  mutate(HF = 1 + 58.1 * t^13.1 / (49.6^13.1 + t^13.1))
+ggplot(hf_tab, aes(t, HF)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time since first peg-asparaginase dose (days)", y = "HF (log scale)")
+stopifnot(abs(hf_tab$HF[hf_tab$t == 49.5] - 30) < 1.5)
+```
+
+# Virtual cohort
+
+Weights are not reported, so the cohort draws age and derives weight from it.
+Three arms follow the columns of Table 2: intravenous below 16 years at
+1500 IU/m^2, intravenous from 16 years at 1000 IU/m^2, and intramuscular from 16
+years at 1000 IU/m^2. Each patient is assigned to the increasing-clearance class
+with probability 1 - 0.755 = 0.245 (Table S1).
+
+```{r cohort}
+n_per_arm <- 150
+# Approximate median body weight by age (kg); an assumption of this article.
+wt_age <- data.frame(
+  age = c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 30, 45),
+  wt = c(9.8, 12.3, 14.3, 16.3, 18.4, 20.7, 23.1, 25.7, 28.7, 32.0, 35.8, 40.3,
+         45.2, 50.2, 54.5, 58.0, 60.5, 62.5, 65, 72, 75)
+)
+draw_age_child <- function(n) {
+  a <- exp(rnorm(n * 3, log(5), 0.6))
+  head(a[a >= 1 & a < 16], n)
+}
+make_arm <- function(arm, n, ages, route, dose_per_m2, id0) {
+  wt <- approx(wt_age$age, wt_age$wt, xout = ages)$y * exp(rnorm(n, 0, 0.15))
+  data.frame(
+    id = id0 + seq_len(n), arm = arm, route = route, AGE = ages, WT = wt,
+    BSA = (4 * wt + 7) / (wt + 90),
+    MIX_INCREASING_CLEARANCE = rbinom(n, 1, 1 - 0.755)
+  ) |>
+    mutate(dose = dose_per_m2 * BSA)
+}
+pop <- dplyr::bind_rows(
+  make_arm("IV, <16 years", n_per_arm, draw_age_child(n_per_arm), "IV", 1500, 0),
+  make_arm("IV, >=16 years", n_per_arm, runif(n_per_arm, 16, 45), "IV", 1000, 1000),
+  make_arm("IM, >=16 years", n_per_arm, runif(n_per_arm, 16, 45), "IM", 1000, 2000)
+)
+pop |>
+  group_by(arm) |>
+  summarise(n = n(), median_age = median(AGE), median_wt = median(WT),
+            median_dose_IU = median(dose), pct_increasing = 100 * mean(MIX_INCREASING_CLEARANCE)) |>
+  knitr::kable(digits = 1)
+```
+
+Four doses every 14 days (the standard-risk schedule, covering the four doses
+of Table 2). Intravenous doses are one-hour infusions into `central`;
+intramuscular doses go into `depot`.
+
+```{r events}
+dose_times <- c(0, 14, 28, 42)
+obs_times <- sort(unique(c(seq(0, 56, by = 0.5), 1, 4, 7, 11, 14, 28, 42, 56)))
+
+dose_rows <- tidyr::crossing(pop, time = dose_times) |>
+  mutate(
+    evid = 1L, amt = dose,
+    cmt = ifelse(route == "IV", "central", "depot"),
+    dur = ifelse(route == "IV", 1 / 24, 0)
+  )
+obs_rows <- tidyr::crossing(pop, time = obs_times) |>
+  mutate(evid = 0L, amt = 0, cmt = "central", dur = 0)
+events <- dplyr::bind_rows(dose_rows, obs_rows) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, dur, WT, MIX_INCREASING_CLEARANCE, arm, route)
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("arm", "route", "MIX_INCREASING_CLEARANCE"),
+  returnType = "data.frame"
+) |>
+  mutate(class = ifelse(MIX_INCREASING_CLEARANCE == 1, "increasing (mix 2)", "constant (mix 1)"))
+```
+
+## Mean AEA over the first four doses (Figure 2 analogue)
+
+```{r fig2, fig.cap = "Mean simulated AEA by arm and mixture class over the first four doses, the analogue of Figure 2 of Dam 2024 (which groups by observed inactivation rather than by mixture class)."}
+sim |>
+  group_by(arm, class, time) |>
+  summarise(mean_Cc = mean(Cc), .groups = "drop") |>
+  ggplot(aes(time, mean_Cc, colour = class)) +
+  geom_line() +
+  facet_wrap(~arm) +
+  labs(x = "Time since first dose (days)", y = "Mean AEA (IU/L)", colour = "Mixture class")
+```
+
+## Trough activity against Table 2
+
+Table 2 reports the mean AEA 12-16 days after each of the first four doses,
+grouped by observed inactivation. The mixture class is the model's counterpart
+of that grouping, but the two are not the same: 14% of patients without
+inactivation were assigned to the increasing class and 7% of patients with
+inactivation to the constant class.
+
+```{r troughs}
+troughs <- sim |>
+  filter(time %in% c(14, 28, 42, 56)) |>
+  mutate(dose_no = match(time, c(14, 28, 42, 56))) |>
+  group_by(arm, class, dose_no) |>
+  summarise(sim_mean = mean(Cc), .groups = "drop")
+
+table2 <- dplyr::bind_rows(
+  data.frame(arm = "IV, <16 years", class = "constant (mix 1)", dose_no = 1:4,
+             paper_group = "No inactivation, IV <16 y", paper_mean = c(322, 413, 440, 523)),
+  data.frame(arm = "IV, >=16 years", class = "constant (mix 1)", dose_no = 1:4,
+             paper_group = "No inactivation, IV >=16 y", paper_mean = c(168, 189, 270, 197)),
+  data.frame(arm = "IM, >=16 years", class = "constant (mix 1)", dose_no = 1:4,
+             paper_group = "No inactivation, IM", paper_mean = c(142, 199, 210, 164)),
+  data.frame(arm = "IV, <16 years", class = "increasing (mix 2)", dose_no = 1:4,
+             paper_group = "Inactivation, IV <16 y", paper_mean = c(301, 203, 94, 0))
+)
+trough_cmp <- dplyr::inner_join(table2, troughs, by = c("arm", "class", "dose_no"))
+trough_cmp |>
+  dplyr::rename("Table 2 group" = paper_group, "Dose" = dose_no,
+                "Table 2 mean (IU/L)" = paper_mean, "Simulated mean (IU/L)" = sim_mean,
+                "Simulated arm" = arm, "Mixture class" = class) |>
+  knitr::kable(digits = 0)
+```
+
+```{r trough-asserts}
+chk <- trough_cmp |>
+  filter(class == "constant (mix 1)", dose_no <= 2) |>
+  mutate(ratio = sim_mean / paper_mean)
+# The increasing-class MEAN is carried by the minority of patients whose T50
+# (IIV 72.5% CV) falls beyond the fourth trough, so its typical course is read
+# off the median.
+inc_med <- sim |>
+  filter(arm == "IV, <16 years", class == "increasing (mix 2)",
+         time %in% c(14, 28, 42, 56)) |>
+  group_by(time) |>
+  summarise(median_Cc = median(Cc), pct_below_lloq = 100 * mean(Cc < 5))
+knitr::kable(inc_med, digits = 1,
+             caption = "Increasing class, IV <16 years: median trough and percent below the 5 IU/L LLOQ.")
+stopifnot(
+  # Structural: a mis-transcribed volume, clearance, F or dose unit moves the
+  # constant-class troughs of the first two doses by far more than this.
+  all(chk$ratio > 0.6 & chk$ratio < 1.6),
+  # The increasing class keeps activity after dose 1 and the typical patient
+  # in it is below the LLOQ by the fourth trough, as the inactivation column is.
+  inc_med$median_Cc[inc_med$time == 14] > 100,
+  inc_med$median_Cc[inc_med$time == 56] < 5,
+  # No NaN anywhere: the Hill term must stay finite for extreme HILL draws.
+  !anyNA(sim$Cc)
+)
+```
+
+## Residual-error scale (Figure S2)
+
+Table S1 labels both residual errors sigma, on log-transformed AEA. The visual
+predictive check of the increasing-clearance class (Figure S2, panel B) shows
+the confidence band of the simulated 5th percentile of log AEA over days 1-11
+lying between about 1.8 and 3.4 log units (read from the figure by the
+maintainers). The table simulates children in that class on days 4, 7 and 11
+under both readings of 2.06: as an SD the 5th percentile falls inside that
+band, as a variance (SD 1.44) it lies above it.
+
+```{r residual-scale}
+# A dedicated cohort of 200 IV children, all in the increasing class.
+pop_inc <- make_arm("IV, <16 years", 200, draw_age_child(200), "IV", 1500, 5000) |>
+  mutate(MIX_INCREASING_CLEARANCE = 1L)
+ev_inc <- dplyr::bind_rows(
+  pop_inc |> mutate(time = 0, evid = 1L, amt = dose, cmt = "central", dur = 1 / 24),
+  tidyr::crossing(pop_inc, time = c(4, 7, 11)) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dur = 0)
+) |>
+  arrange(id, time, desc(evid)) |>
+  select(id, time, evid, amt, cmt, dur, WT, MIX_INCREASING_CLEARANCE)
+q_by_reading <- function(m) {
+  rxode2::rxSolve(m, ev_inc, returnType = "data.frame") |>
+    filter(time %in% c(4, 7, 11)) |>
+    summarise(median = median(log(sim)), p05 = quantile(log(sim), 0.05))
+}
+q_sd <- q_by_reading(mod)
+q_var <- q_by_reading(mod |> rxode2::ini(expSd_Cc_mix2 = sqrt(2.06)))
+data.frame(
+  reading = c("SD = 2.06 (as packaged)", "variance = 2.06 (SD 1.44)"),
+  median_logAEA = c(q_sd$median, q_var$median),
+  p05_logAEA = c(q_sd$p05, q_var$p05)
+) |> knitr::kable(digits = 2)
+
+# Upper edge of the Figure S2B band for the simulated 5th percentile, days 1-11.
+stopifnot(q_sd$p05 < 3.4, q_var$p05 > 3.4)
+```
+
+# PKNCA validation
+
+First dosing interval (0-14 days) per arm, constant-clearance class only so the
+comparison with the no-inactivation columns of Table 2 is like for like.
+
+```{r pknca}
+nca_conc <- sim |>
+  filter(time <= 14, class == "constant (mix 1)", !is.na(Cc)) |>
+  select(id, time, Cc, arm)
+nca_dose <- events |>
+  filter(evid == 1, time == 0, MIX_INCREASING_CLEARANCE == 0) |>
+  select(id, time, amt, arm)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | arm + id, concu = "IU/L", timeu = "day")
+dose_obj <- PKNCA::PKNCAdose(nca_dose, amt ~ time | arm + id, doseu = "IU")
+intervals <- data.frame(start = 0, end = 14, cmax = TRUE, tmax = TRUE,
+                        auclast = TRUE, ctrough = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+summary(nca_res) |> knitr::kable(caption = "PKNCA summary, first dosing interval, constant-clearance class.")
+```
+
+Table 2 gives the only published exposure metric, the mean trough 12-16 days
+after dose 1. It is compared with the simulated mean `ctrough` at day 14 (the
+helper's default median is replaced by a mean to match the paper's statistic).
+
+```{r nca-compare}
+sim_ctrough <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "ctrough") |>
+  group_by(arm) |>
+  summarise(ctrough = mean(PPORRES), .groups = "drop")
+ref_ctrough <- data.frame(
+  arm = c("IV, <16 years", "IV, >=16 years", "IM, >=16 years"),
+  ctrough = c(322, 168, 142)
+)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  sim_ctrough, ref_ctrough, by = "arm",
+  units = c(ctrough = "IU/L")
+)
+knitr::kable(cmp, caption = "Mean trough 14 days after the first dose: simulated vs Table 2 (no-inactivation groups).")
+```
+
+# Errata
+
+* **V printed twice.** Table S1 gives V = 4.94 L/70 kg; the main-text Results
+  give 4.81 L/70 kg. Table S1 is the only complete list of final estimates and
+  is used. The 2.7% difference changes every simulated concentration by about
+  as much, well inside the precision of the estimate (RSE 5.4%).
+* **Body-size conversions in Supplementary 2.** The supplement converts V and
+  CLinitial to 25 and 50 kg with the exponents swapped (0.75 on V, 1 on CL); the
+  main text uses the stated exponents (see Structural checks).
+* **Eq. 1 of Supplementary 2.** The printed ODE gives the inflow to
+  compartments 2 to n-1 as `ka * A(k-1)`. Only the first transit compartment
+  receives the absorption flux; the others receive `Qtr * HF / V * A(k-1)`, as
+  Figure S1 shows and as mass balance requires. The model follows Figure S1,
+  with the muscle depot separate from the ten plasma compartments.
+
+# Assumptions and deviations
+
+* **Time origin.** Eq. 1 uses "time in days since start of treatment". The
+  Figure S2 time axis starts at the first peg-asparaginase dose (troughs at 14,
+  28, 42 and 56 days), so time zero is taken as the first peg-asparaginase dose.
+  Simulations must start the clock there.
+* **Allometric scaling of the three clearances.** The paper states 0.75 for
+  "the clearance parameters"; it is applied to CLinitial, CLlast and Qtr. ka is
+  not scaled.
+* **Residual error.** Table S1 labels the residual errors sigma; they are taken
+  as standard deviations on the log scale (`lnorm`), as the Figure S2 spread
+  supports (Residual-error scale above). The M3 handling of samples below 5 IU/L
+  and above 1000 IU/L is part of the estimation and is not reproduced in
+  simulation.
+* **Mixture class as a covariate.** The class is supplied per patient as
+  `MIX_INCREASING_CLEARANCE`; draw it as Bernoulli(0.245) for a population
+  simulation.
+* **Virtual cohort.** Ages, the weight-for-age medians, the 15% weight
+  variation and the Costeff BSA formula are assumptions of this article: the
+  paper reports neither weight nor BSA.
+* **Dosing.** Intravenous doses are one-hour infusions as in the protocol.
+  Intramuscular doses are given as a bolus into the depot.
+* **Not reproduced.** The linear mixed model of trough activity and the logistic
+  regression of day-7 activity (Figure 4) are statistical analyses, not part of
+  the PK model.

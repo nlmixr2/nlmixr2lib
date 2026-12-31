@@ -121,7 +121,7 @@ Tsirizani_2024_darunavir_aagbinding <- function() {
     lfdepot <- fixed(log(1)); label("Oral bioavailability, reference (fraction)")                      # Supplementary Table 1 'Bioavailability - F 1 FIXED'
 
     lmtt <- log(0.849); label("Mean absorption transit time MTT (h)")                                   # Supplementary Table 1 'Mean absorption Transit Time - MTT (h) 0.849 (0.642-0.925)'
-    lnn <- log(5.31); label("Number of absorption transit compartments NN (count)")                    # Supplementary Table 1 'Number of absorption transit compartments - NN (n) 5.31 (-)'
+    lntr <- log(5.31); label("Number of absorption transit compartments NN (count)")                    # Supplementary Table 1 'Number of absorption transit compartments - NN (n) 5.31 (-)'
     lka <- log(0.519); label("First-order absorption rate constant ka (1/h)")                          # Supplementary Table 1 'First-order absorption rate constant - Ka (1/h) 0.519 (0.444-0.767)'
 
     # Saturable AAG binding in the central compartment.
@@ -162,9 +162,9 @@ Tsirizani_2024_darunavir_aagbinding <- function() {
 
     fdepot <- exp(lfdepot + iov_fdepot)
     mtt <- exp(lmtt + iov_mtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     ka <- exp(lka + iov_ka)
-    ktr <- (nn + 1) / mtt
+    ktr <- (ntr + 1) / mtt
 
     kd <- exp(lkd)
     bmax <- exp(lbmax) * (AAG / 0.7)^e_aag_bmax
@@ -179,8 +179,8 @@ Tsirizani_2024_darunavir_aagbinding <- function() {
     # compartment, which holds free drug (Supplementary Figure 2 caption:
     # 'only the free drug is available for distribution and elimination').
     d/dt(depot) <- exp(
-      log(fdepot * podo(depot)) + log(ktr) + nn * log(ktr * tad(depot)) -
-        ktr * tad(depot) - lgamma(nn + 1)
+      log(fdepot * podo(depot)) + log(ktr) + ntr * log(ktr * tad(depot)) -
+        ktr * tad(depot) - lgamma(ntr + 1)
     ) -
       ka * depot
     d/dt(central) <- ka * depot - clint * Cu - q * Cu + q * peripheral1 / vp

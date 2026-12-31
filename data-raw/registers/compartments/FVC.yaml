@@ -1,0 +1,20 @@
+names:
+- FVC
+role: Absolute forced vital capacity, a spirometric lung volume -- the absolute-volume
+  sibling of `fvcpp`, and the endpoint of the fibrosing interstitial-lung-disease
+  trials when it is analysed in litres or millilitres rather than as percent of predicted.
+source_aliases:
+- alias: FVC
+  note: '`FVC`, `absolute FVC`.'
+  from: header
+example_models:
+- Tang_2020_nintedanib_fvc.R
+- Hartmann_2026_nintedanib_adult_fvc.R
+notes: Registered with the uppercase spelling, following `FEV1`. Holds a volume in
+  whichever unit the source reports; the per-model `units` field fixes the scale.
+  Not interconvertible with `fvcpp` or `fvcz` without the reference equation. Residual
+  error on this output uses the `<param>_FVC` suffix form (`addSd_FVC`, `propSd_FVC`).
+  Distinct from the covariate `FVC_DECLINE_WEEK52`, which is a one-number summary
+  of this trajectory.
+gloss: canonical absolute forced vital capacity
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,8 @@
+names:
+- febx
+role: Febuxostat (xanthine oxidase inhibitor) sibling-drug suffix.
+example_models:
+- HillMcManus_2017_febuxostat_lesinurad.R
+- HillMcManus_2021_febuxostat_allopurinol.R
+gloss: canonical febuxostat sibling-drug suffix
+section: Sibling-drug suffixes (urate-lowering therapy)

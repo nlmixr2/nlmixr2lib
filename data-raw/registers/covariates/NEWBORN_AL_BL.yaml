@@ -1,0 +1,29 @@
+names:
+- NEWBORN_AL_BL
+type: binary
+scope: specific
+scope_qualifier: the baseline burden and its correlated inter-individual distribution
+  are specific to the Hartung aluminium PBTK model.
+units: (binary)
+description: 1 = initialise the blood and tissue compartments at the literature healthy-newborn
+  aluminium burden; 0 = start the compartments empty. Time-fixed per subject (an initial-condition
+  switch, read only at time 0). Binary one-hot of the Monolix `BLMETHOD` categorical
+  restricted to the two modes the paper actually simulates.
+reference_category: 0 (no baseline; empty compartments).
+source_aliases:
+- alias: BLMETHOD
+  note: '`BLMETHOD` (categorical 0/1/2/3) -- Hartung 2025 MLXTRAN `new_al_pk_018_dynamic.txt`.
+    `NEWBORN_AL_BL = 1` corresponds to `BLMETHOD = 2` (correlated log-normal newborn
+    baseline, inter-individual SD 0.6); `NEWBORN_AL_BL = 0` to `BLMETHOD = 0` (no
+    baseline). `zeroRe()` recovers the deterministic typical baseline `BLMETHOD =
+    1`.'
+  from: bullet
+example_models: Hartung_2025_aluminium_pbpk.R
+notes: When set to 1 the model presumes `AGE = 0` (the baseline amounts are the newborn-physiology
+  burdens). The paper's rejected uncorrelated-organ variant (`BLMETHOD = 3`, five
+  extra organ-specific baseline etas) is not represented, losing no published fidelity;
+  documented in the model's vignette. A single shared correlated factor (one eta)
+  scales all organ baselines together, matching the paper's assumption that a high
+  initial burden in one organ implies a high burden in the others.
+gloss: canonical for the healthy-newborn baseline aluminium tissue-burden switch
+section: Occasion / period (IOV)

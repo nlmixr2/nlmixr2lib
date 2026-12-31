@@ -1,0 +1,40 @@
+names:
+- STUDY_TACTCV
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from TACT-CV (NCT03355664, "Triple ACTs in Cambodia and Vietnam"),
+  the multicentre open-label randomised trial of artemether-lumefantrine plus amodiaquine
+  versus artemether-lumefantrine alone conducted at three sites in western and eastern
+  Cambodia and in Vietnam; 0 = record from TRACII (NCT02453308, "Tracking Resistance
+  to Artemisinin Collaboration II"), the seven-site trial in Bangladesh, India, Myanmar,
+  the Democratic Republic of Congo and Lao PDR that is the other trial pooled into
+  the same analysis. Per-record (study-fixed) binary indicator.
+reference_category: 0 (TRACII, NCT02453308).
+source_aliases:
+- alias: TACT
+  note: '`TACT` -- the short form used in the Ding 2026 Table 4 covariate row `Study
+    effect (TACT) on VC/F LF (%)` and in its footnote, `Study effect (TACT) was implemented
+    on VC/F LF as a proportional equation [1 + theta x TACT]`; used in `Ding_2026_lumefantrine.R`
+    (same orientation as the canonical, no value transformation).'
+  from: bullet
+example_models: Ding_2026_lumefantrine.R
+notes: The indicator distinguishes the two **trials**, not the two treatment **arms**
+  -- coadministration of amodiaquine was tested separately as a drug-drug-interaction
+  covariate on every parameter and found not to affect lumefantrine PK, so `STUDY_TACTCV`
+  and a hypothetical triple-ACT-arm indicator are different columns and must not be
+  conflated (the abbreviation `TACT` in the source table is the trial acronym, and
+  Ding 2026 Results describes the term in words as "a study effect on the central
+  volume of distribution"). Ding 2026 attributes the contrast to the different fatty
+  food given with each dose to promote lumefantrine absorption -- a fatty snack in
+  TRACII against 80 mL of milk in TACT-CV -- and judges it not clinically meaningful,
+  since it moves the terminal half-life from 191 h to 182 h and the Day 7 concentration
+  from 454 to 444 ng/mL with no change in total exposure. The same two-trial pooling
+  underlies the sibling `Ding_2026_artemether.R` and `Ding_2026_amodiaquine.R`, neither
+  of which retains a study term; for amodiaquine a trial difference in inter-compartmental
+  clearance *was* detected but discarded as biologically implausible, and that model
+  records the column in `covariatesDataExcluded` instead. Sibling of the other `STUDY_<id>`
+  members; scoped specific because the reference category is this analysis's own two-trial
+  set.
+gloss: canonical for the TACT-CV antimalarial trial cohort indicator
+section: Formulation / assay / study

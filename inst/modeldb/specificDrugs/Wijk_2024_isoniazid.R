@@ -182,7 +182,7 @@ Wijk_2024_isoniazid <- function() {
     label("Mean transit time of the single absorption transit compartment (h)") # Table 2 MTT = 0.681 h (0.517-0.889); control stream THETA(7) = 0.681154
     lfdepot <- fixed(log(1))
     label("Oral bioavailability before first-pass hepatic extraction (unitless)") # Table 2 F = 1, held constant; control stream THETA(4) = 1 FIX
-    lqh <- fixed(log(90))
+    lq_liver <- fixed(log(90))
     label("Hepatic blood flow at the reference fat-free mass of 56.1 kg (L/h)") # Table 2 QH row with footnote d (90 L/h at 56.1 kg FFM); control stream THETA(14) = 90 FIX
 
     e_ffm_cl <- fixed(0.75)
@@ -228,16 +228,16 @@ Wijk_2024_isoniazid <- function() {
     vc <- exp(lvc) * (FFM / 43.4)^e_ffm_vc
     vp <- exp(lvp) * (FFM / 43.4)^e_ffm_vc
     q <- exp(lq) * (FFM / 43.4)^e_ffm_cl
-    qh <- exp(lqh) * (FFM / 56.1)^e_ffm_cl
+    q_liver <- exp(lq_liver) * (FFM / 56.1)^e_ffm_cl
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     fdepot <- exp(lfdepot + iov_fdepot)
 
     # Well-stirred liver without a liver compartment (control stream $PK):
     # EH = CLINT/(CLINT+QH); FH = 1 - EH; K20 = QH*EH/V2.
-    eh <- clint / (clint + qh)
+    eh <- clint / (clint + q_liver)
     fh <- 1 - eh
-    kel <- qh * eh / vc
+    kel <- q_liver * eh / vc
     k12 <- q / vc
     k21 <- q / vp
 

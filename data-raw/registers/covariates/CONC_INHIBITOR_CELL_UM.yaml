@@ -1,0 +1,27 @@
+names:
+- CONC_INHIBITOR_CELL_UM
+type: continuous
+scope: general
+units: umol/L
+description: 'Concentration of the co-incubated inhibitor inside the cells of an in-vitro
+  preparation, supplied as a per-record exogenous covariate. Drives competitive inhibition
+  of processes whose inhibitor-binding site faces the cell interior -- in a hepatocyte
+  assay, the canalicular and basolateral efflux transporters -- through a term of
+  the form `cl_eff = cl / (1 + CONC_INHIBITOR_CELL_UM / ic50)`. Polymorphic in inhibitor
+  identity, with the matching potency selected inside `model()` by a companion `CONMED_<INN>`
+  indicator. Set to 0 for the no-inhibitor condition. Units: equivalent to uM.'
+example_models: Guo_2016_taurocholate_schh.R
+notes: 'Reference: enters as the numerator of a competitive-inhibition ratio; 0 is
+  the uninhibited reference. General scope, for the same reason as its medium counterpart.
+  Unlike `CONC_INHIBITOR_MEDIUM_UNBOUND_UM`, the canonical name does NOT commit to
+  total or unbound, and does not commit to whole-cell or cytosol, because the choice
+  among those is itself the modelling question this covariate exists to support. Every
+  model using it must therefore state in `covariateData[[CONC_INHIBITOR_CELL_UM]]$notes`
+  which quantity its values are; the predicted effect differs by roughly the intracellular
+  unbound fraction, which was 0.09-0.13 for telmisartan and 0.22-0.41 for bosentan
+  in the founding example, so the distinction is load-bearing. Where a paper reports
+  only the total cellular concentration and no unbound fraction, record that the values
+  are total rather than converting them.'
+gloss: canonical for the intracellular concentration of a transporter or enzyme inhibitor
+  in an in-vitro cell preparation
+section: Drug exposure metrics

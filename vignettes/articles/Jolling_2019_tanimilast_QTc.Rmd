@@ -1,0 +1,495 @@
+---
+title: "Tanimilast concentration-QTc (Jolling 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tanimilast concentration-QTc (Jolling 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+rxode2::rxSetSeed(20190509)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Jolling_2019_tanimilast_dQTcF")()$reference`
+* Article: <https://doi.org/10.1002/psp4.12405>
+
+Tanimilast (CHF6001) is an inhaled phosphodiesterase-4 inhibitor developed for
+chronic obstructive pulmonary disease. Jolling et al. (2019) pooled the
+electrocardiograms of the single- (SAD) and multiple-ascending-dose (MAD) parts
+of two phase I studies in healthy volunteers and analysed the
+concentration-QTcF relationship with two models, both packaged here:
+
+1. **`Jolling_2019_tanimilast_dQTcF`** -- the prespecified linear mixed-effects
+   (LME) model of the change from the period baseline in QTcF (Methods
+   equation; Code S1; estimates in Table S2):
+
+   $$
+   \Delta \mathrm{QTcF} = (\mathrm{INT} + \eta_0) + \mathrm{TRT}
+     + (\mathrm{SL} + \eta_1)\,C + \mathrm{TIME}
+     + \mathrm{BL.effect}\,(\mathrm{QTcF}_0 - 400) + \epsilon
+   $$
+
+   with one fixed effect per nominal time after dose and a residual SD that
+   differs between the two studies.
+
+2. **`Jolling_2019_tanimilast_QTcF`** -- the oscillatory ("cosine") model of
+   the observed QTcF (Results equations; Code S2; estimates in Table 2):
+
+   $$
+   \mathrm{QTcF} = \mathrm{BASE}\,(1 + \Theta_{SEX})(1 + \Theta_{STUPART})
+     \left[1 + \sum_{k=1}^{3} \mathrm{AMP}_k
+     \cos\!\left(\frac{2\pi (t - \mathrm{PIK}_k)}{24/2^{k-1}}\right)\right]
+     + \mathrm{SL}\,C + \epsilon
+   $$
+
+   with harmonics of 24, 12 and 6 h on the time since the most recent dose,
+   `t` = `T_LASTDOSE`.
+
+Both models are PD-only: the tanimilast plasma concentration is the
+time-varying covariate `CP_TANIMILAST_NGML`. The paper reports concentrations
+and slopes per pg/mL; the models are written per ng/mL, so a slope printed as
+`x 10^-3 ms/pg/mL` keeps its digits in ms per ng/mL.
+
+# Population
+
+122 healthy volunteers: 74 in the first-in-human (FIH) study
+CCD-1006-PR-0048 (all male) and 48 in the Extension study CCD-06001AA1-08 (12
+female). By study part (Table S1): Extension MAD 36, Extension SAD 12, FIH
+MAD 54, FIH SAD 20. Median age 33.5 years (range 19-55), median weight 82.0 kg
+(52.4-118.0), median body mass index 25.65 kg/m^2. SAD participants received
+placebo and two or three single doses (0.02-4.8 mg) in crossover periods
+(Aerolizer in FIH, NEXThaler in Extension); MAD cohorts received 0.1-1.6 mg
+once daily for 7 days (FIH) or 1.2, 2 or 2.4 mg twice daily for 14 days
+(Extension), or placebo, in parallel. 22 participants received placebo only.
+Triplicate 12-lead ECGs were extracted from Holter recordings just before each
+PK sample; 1808 QTcF values entered the models. Baseline QTcF was higher in the
+Extension SAD part (mean 422.6 ms) than in the other parts (398.6-408.7 ms).
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| LME structure | intercept, TRT, nominal time, baseline-QTcF, slope; additive random effects on intercept and slope | Methods 'C-QT modeling'; Code S1 |
+| `e0` (INT) | -1.09 ms | Table S2; Results |
+| `slope` (SL) | -0.576 ms per ng/mL (-0.576 x 10^-3 ms/pg/mL) | Table S2; Results |
+| `e_qtc_bl_e0` (BL.effect), centring 400 ms | -0.231 ms/ms | Table S2; Code S1 `THETA(4)*(QTcF0-400)` |
+| `e_on_treatment_e0` (TRT) | 1.11 ms, added on active records | Table S2; Code S1 `IF(PLAC.EQ.0)` |
+| `e_ntime0p5_e0` ... `e_ntime48_e0` | -1.5, -0.214, -4.08, -1.33, -5.26, -2.87, -4.03, -0.403, -5.45 ms at 0.5, 1, 1.5, 2, 4, 8, 12, 24, 48 h | Table S2; Code S1 `BASETIME` |
+| `etae0`, `etaslope` | variances 19.5 ms^2 and 2.62 (ms per ng/mL)^2; covariance not reported | Table S2; Code S1 `$OMEGA BLOCK(2)` |
+| `addSd`, `e_study_chf6001_fih_addSd` | 5.67 ms; -0.638 ms in FIH | Table S2; Code S1 `W = THETA(3)+BASESTU2` |
+| Cosine structure | 3 harmonics (24, 12, 6 h) on BASE; multiplicative sex and study-part factors; linear slope | Results equations; Code S2 |
+| `lrbase` (BASE) | log(409) ms | Table 2 |
+| `rbase_circ_famp1..3` (AMP, AMP2, AMP3) | 0.00401, 0.0137, 0.00641 | Table 2 |
+| `tacro1..3` (PIK, PIK2, PIK3) | 0 (fixed), 10.6, 21.3 h | Table 2 |
+| `slope` (cosine SL) | 0.191 ms per ng/mL | Table 2 |
+| `e_male_rbase` | -0.0333 | Table 2 '% difference in BASE for males' |
+| `e_study_chf6001_ext_sad_rbase` | 0.0383 | Table 2 '% difference in BASE for SAD in Extension' |
+| `etalrbase`, `etarbase_circ_famp1`, `etarbase_circ_famp2` | 3.28%, 78.1%, 20.3% CV -> log(1 + CV^2) | Table 2 and footnote c |
+| `addSd` (cosine) | 5.65 ms | Table 2 |
+| Validation targets | Table S1 baseline QTcF by study part; Figure 3 (upper 90% CI reaches 10 ms at about 17,500 pg/mL); Figure S2 | Table S1; Results; Figures 3 and S2 |
+
+# The linear mixed-effects model
+
+```{r lme-setup}
+mod_lme <- readModelDb("Jolling_2019_tanimilast_dQTcF")
+mod_lme_typ <- rxode2::zeroRe(mod_lme)
+ini_lme <- rxode2::rxode2(mod_lme)$theta
+
+lme_events <- function(conc, on_trt, ntime, qtc_bl = 400, fih = 0) {
+  n <- max(length(conc), length(on_trt), length(ntime), length(qtc_bl), length(fih))
+  data.frame(
+    id = 1L, time = seq_len(n), evid = 0L, amt = 0,
+    CP_TANIMILAST_NGML = rep_len(conc, n),
+    ON_TREATMENT = rep_len(on_trt, n),
+    NTIME = rep_len(ntime, n),
+    QTC_BL = rep_len(qtc_bl, n),
+    STUDY_CHF6001_FIH = rep_len(fih, n)
+  )
+}
+
+solve_typ <- function(model, ev) {
+  as.data.frame(rxode2::rxSolve(model, events = ev, omega = NA))
+}
+
+ntime_levels <- c(0, 0.5, 1, 1.5, 2, 4, 8, 12, 24, 48)
+ntime_coef <- c(
+  0, ini_lme[["e_ntime0p5_e0"]], ini_lme[["e_ntime1_e0"]],
+  ini_lme[["e_ntime1p5_e0"]], ini_lme[["e_ntime2_e0"]],
+  ini_lme[["e_ntime4_e0"]], ini_lme[["e_ntime8_e0"]],
+  ini_lme[["e_ntime12_e0"]], ini_lme[["e_ntime24_e0"]],
+  ini_lme[["e_ntime48_e0"]]
+)
+```
+
+## Structural checks
+
+At zero concentration, on placebo and at the 400 ms centring baseline, the
+typical prediction is exactly `INT + TIME` at each nominal time. A baseline
+10 ms above the centring value lowers every prediction by 2.31 ms, and on an
+active record the TRT term and the slope add. These are identities of the
+encoding and are asserted at machine precision; they also confirm that the
+nominal-time binning picks the intended level, including the close 1, 1.5 and
+2 h slots.
+
+```{r lme-structural}
+pbo <- solve_typ(mod_lme_typ, lme_events(0, 0, ntime_levels))$QTcF
+stopifnot(isTRUE(all.equal(pbo, -1.09 + ntime_coef, tolerance = 1e-12)))
+
+bl410 <- solve_typ(mod_lme_typ, lme_events(0, 0, ntime_levels, qtc_bl = 410))$QTcF
+stopifnot(isTRUE(all.equal(bl410 - pbo, rep(-2.31, length(pbo)), tolerance = 1e-10)))
+
+act <- solve_typ(mod_lme_typ, lme_events(6.189, 1, ntime_levels))$QTcF
+stopifnot(isTRUE(all.equal(act - pbo, rep(1.11 - 0.576 * 6.189, length(pbo)), tolerance = 1e-10)))
+
+data.frame(
+  `Nominal time (h)` = ntime_levels,
+  `Placebo DeltaQTcF (ms)` = pbo,
+  `Active, 6.189 ng/mL (ms)` = act,
+  check.names = FALSE
+) |>
+  knitr::kable(digits = 2, caption = "Typical DeltaQTcF at the 400 ms centring baseline.")
+```
+
+## Placebo-corrected effect (Figure S2)
+
+The placebo-corrected effect of the LME model is `TRT + SL * C`, the same at
+every nominal time. With the Table S2 estimates it is `1.11 - 0.576 C` ms. At
+the 6.189 ng/mL typical day-14 Cmax of 2.4 mg twice daily (Methods
+'Postprocessing') the slope alone contributes -3.56 ms, and the Table S2 90%
+CI of the slope (-1.12 to -0.0316 ms per ng/mL) keeps the slope contribution
+between -6.93 and -0.20 ms.
+
+The line of Figure S2 was digitised from the supplement (300 dpi, calibrated on
+the 0-10,000 and -20 to 10 axis ticks; the axis is labelled ng/mL but spans the
+pg/mL range). It runs as `-1.28 - 0.934 C` ms (C in ng/mL), which does not match
+Table S2. Its slope equals the Code S1 *initial* estimate of SL (-0.935) and
+its intercept the negative of the Code S1 initial TRT (1.35): the figure was
+drawn from an earlier parameter set than the one reported, with the TRT term
+entered on placebo rather than on active records. The packaged model follows
+the Table S2 estimates and the Code S1 structure, so it is not expected to
+reproduce Figure S2 (see Assumptions and deviations).
+
+```{r figS2, fig.cap = "Typical placebo-corrected DeltaQTcF of the LME model (solid) against the line digitised from Figure S2 of Jolling 2019 (dashed). The dotted line is the 10 ms threshold of regulatory concern."}
+conc_grid <- seq(0, 9.75, by = 0.25)
+lme_dd <- solve_typ(mod_lme_typ, lme_events(conc_grid, 1, 1))$QTcF -
+  solve_typ(mod_lme_typ, lme_events(0, 0, 1))$QTcF
+stopifnot(isTRUE(all.equal(lme_dd, 1.11 - 0.576 * conc_grid, tolerance = 1e-10)))
+
+bind_rows(
+  data.frame(conc = conc_grid, dd = lme_dd, source = "Packaged model (Table S2)"),
+  data.frame(conc = conc_grid, dd = -1.28 - 0.934 * conc_grid, source = "Figure S2 (digitised)")
+) |>
+  ggplot(aes(conc, dd, linetype = source)) +
+  geom_line() +
+  geom_hline(yintercept = 10, linetype = "dotted") +
+  labs(x = "Tanimilast concentration (ng/mL)", y = "DeltaDeltaQTcF (ms)", linetype = NULL) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Stochastic cohort
+
+A cohort of 200 placebo participants per study, each with a pre-dose baseline
+drawn from the Table S1 summary (mean 404 ms, SD 17 ms), illustrates the spread
+the random intercept and the study-specific residual SD produce at each nominal
+time. The checks are on the centre and on the spread, which are stable across
+rxode2 builds: the median of each nominal-time group sits on the typical value
+at the cohort's mean baseline, and the between-participant SD at a single time
+point recovers `sqrt(19.5 + addSd^2)` within 15%.
+
+```{r lme-stochastic}
+n_per_study <- 200L
+lme_cohort <- data.frame(
+  id = seq_len(2L * n_per_study),
+  STUDY_CHF6001_FIH = rep(c(0L, 1L), each = n_per_study),
+  QTC_BL = 404
+)
+lme_ev <- merge(lme_cohort, data.frame(NTIME = ntime_levels), by = NULL) |>
+  dplyr::arrange(id, NTIME) |>
+  dplyr::mutate(
+    time = NTIME, evid = 0L, amt = 0,
+    CP_TANIMILAST_NGML = 0, ON_TREATMENT = 0L
+  )
+lme_sim <- as.data.frame(rxode2::rxSolve(mod_lme, events = lme_ev, keep = c("STUDY_CHF6001_FIH")))
+
+lme_sum <- lme_sim |>
+  dplyr::mutate(study = ifelse(STUDY_CHF6001_FIH == 1, "FIH", "Extension")) |>
+  dplyr::group_by(study, time) |>
+  dplyr::summarise(
+    median = stats::median(sim),
+    sd = stats::sd(sim),
+    p10 = stats::quantile(sim, 0.1),
+    p90 = stats::quantile(sim, 0.9),
+    .groups = "drop"
+  )
+typ_404 <- -1.09 + ntime_coef - 0.231 * 4
+lme_sum$typical <- typ_404[match(lme_sum$time, ntime_levels)]
+lme_sum$sd_expected <- ifelse(lme_sum$study == "FIH", sqrt(19.5 + 5.032^2), sqrt(19.5 + 5.67^2))
+
+stopifnot(
+  # Centre: SD of a 200-subject median is about 0.5 ms.
+  abs(median(lme_sum$median - lme_sum$typical)) < 1,
+  # Spread: random intercept plus residual.
+  abs(median(lme_sum$sd / lme_sum$sd_expected - 1)) < 0.15
+)
+
+ggplot(lme_sum, aes(time, median)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.25) +
+  geom_line() +
+  geom_point(aes(y = typical), shape = 4) +
+  facet_wrap(~study) +
+  labs(
+    x = "Nominal time after dose (h)", y = "Placebo DeltaQTcF (ms)",
+    caption = "Line: simulated median; band: 10th-90th percentile; crosses: typical value."
+  ) +
+  theme_bw()
+```
+
+# The cosine model
+
+```{r cos-setup}
+mod_cos <- readModelDb("Jolling_2019_tanimilast_QTcF")
+mod_cos_typ <- rxode2::zeroRe(mod_cos)
+
+cos_events <- function(time, conc = 0, sexf = 0, ext_sad = 0) {
+  n <- max(length(time), length(conc))
+  data.frame(
+    id = 1L, time = rep_len(time, n), evid = 0L, amt = 0,
+    T_LASTDOSE = rep_len(time, n),
+    CP_TANIMILAST_NGML = rep_len(conc, n),
+    SEXF = sexf, STUDY_CHF6001_EXT_SAD = ext_sad
+  )
+}
+
+circ_typ <- function(t) {
+  0.00401 * cos(2 * pi * (t - 0) / 24) +
+    0.0137 * cos(2 * pi * (t - 10.6) / 12) +
+    0.00641 * cos(2 * pi * (t - 21.3) / 6)
+}
+```
+
+## Structural check
+
+The typical solve equals the closed form of the Results equations at every
+time, for both sexes and both study-part levels.
+
+```{r cos-structural}
+tt <- seq(0, 48, by = 0.5)
+for (sx in 0:1) {
+  for (sp in 0:1) {
+    pred <- solve_typ(mod_cos_typ, cos_events(tt, conc = 5, sexf = sx, ext_sad = sp))$QTcF
+    closed <- 409 * (1 - 0.0333 * (1 - sx)) * (1 + 0.0383 * sp) * (1 + circ_typ(tt)) + 0.191 * 5
+    stopifnot(isTRUE(all.equal(pred, closed, tolerance = 1e-10)))
+  }
+}
+```
+
+## Pre-dose baseline by study part (Table S1)
+
+Table S1 gives the mean baseline (pre-dose) QTcF of each study part. The model
+predicts it from the typical baseline at `T_LASTDOSE = 0`, the sex mix of the part and the
+Extension-SAD factor. The FIH parts (all male) are reproduced within 0.1%; the
+Extension SAD part, for which the factor was introduced, within 1%; the
+Extension MAD part is 1.8% low, an imbalance the model does not carry a term
+for.
+
+```{r tableS1}
+parts <- data.frame(
+  part = c("Extension MAD", "Extension SAD", "FIH MAD", "FIH SAD"),
+  female_frac = c(7 / 36, 5 / 12, 0, 0),
+  ext_sad = c(0, 1, 0, 0),
+  reported = c(408.71, 422.61, 398.89, 398.58)
+)
+base0 <- function(sexf, ext_sad) {
+  solve_typ(mod_cos_typ, cos_events(0, sexf = sexf, ext_sad = ext_sad))$QTcF
+}
+parts$predicted <- mapply(
+  function(f, sp) f * base0(1, sp) + (1 - f) * base0(0, sp),
+  parts$female_frac, parts$ext_sad
+)
+parts$pct_diff <- 100 * (parts$predicted - parts$reported) / parts$reported
+
+stopifnot(
+  all(abs(parts$pct_diff) < 2.5),
+  abs(median(parts$pct_diff)) < 1
+)
+
+parts |>
+  dplyr::select(part, reported, predicted, pct_diff) |>
+  dplyr::rename(
+    "Study part" = part,
+    "Table S1 mean baseline QTcF (ms)" = reported,
+    "Typical pre-dose QTcF, sex-weighted (ms)" = predicted,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+## Diurnal baseline (Figure 2)
+
+The typical placebo QTcF over 24 h after a dose, for a male and a female
+participant outside the Extension SAD part. At the scheduled ECG times
+(points) the baseline falls from 0.8% above the mesor at 0 h to 0.6% below it
+at 4 h and is back near the mesor from 8 h on, the shape of the
+prediction-corrected medians of Figure 2 (a dip around 2-4 h, flat
+afterwards). Between the scheduled times the 6-h harmonic adds troughs near
+6 h and 17.6 h that the ECG schedule does not sample.
+
+```{r fig2, fig.cap = "Typical placebo QTcF of the cosine model; points mark the scheduled ECG times. Compare the median lines of Figure 2 of Jolling 2019."}
+t24 <- seq(0, 24, by = 0.25)
+diurnal <- bind_rows(
+  data.frame(time = t24, QTcF = solve_typ(mod_cos_typ, cos_events(t24, sexf = 0))$QTcF, sex = "male"),
+  data.frame(time = t24, QTcF = solve_typ(mod_cos_typ, cos_events(t24, sexf = 1))$QTcF, sex = "female")
+)
+sched <- c(0, 0.5, 1, 2, 4, 8, 12, 24)
+stopifnot(
+  isTRUE(all.equal(100 * circ_typ(c(0, 4)), c(0.809, -0.626), tolerance = 1e-3))
+)
+ggplot(diurnal, aes(time, QTcF, colour = sex)) +
+  geom_line() +
+  geom_point(data = dplyr::filter(diurnal, time %in% sched)) +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(x = "Time since the most recent dose (h)", y = "Typical placebo QTcF (ms)", colour = NULL) +
+  theme_bw()
+```
+
+## Concentration-DeltaDeltaQTcF and the 10 ms limit (Figure 3)
+
+In the cosine model active and placebo participants share the baseline, so the
+placebo-corrected effect is `SL * C` exactly. The paper simulated it with
+parameter uncertainty and found that the upper limit of the 90% CI reaches
+10 ms at about 17,500 pg/mL (Results; ~18,000 pg/mL in the Discussion; the red
+line of Figure 3 sits near 17,600 pg/mL). With the Table 2 standard error of
+the slope (0.228 x 10^-3 ms/pg/mL) the upper 90% limit is
+`(0.191 + 1.645 x 0.228) C` ms, which reaches 10 ms at 17.6 ng/mL, and the mean
+effect there is 3.4 ms, matching the dashed line of Figure 3.
+
+```{r fig3, fig.cap = "Placebo-corrected DeltaQTcF of the cosine model with the 90% CI from the Table 2 standard error of the slope. Replicates Figure 3 of Jolling 2019; the dashed vertical line marks where the upper limit reaches 10 ms."}
+conc3 <- seq(0, 19.25, by = 0.25)
+cos_dd <- solve_typ(mod_cos_typ, cos_events(seq_along(conc3), conc = conc3))$QTcF -
+  solve_typ(mod_cos_typ, cos_events(seq_along(conc3), conc = 0))$QTcF
+stopifnot(isTRUE(all.equal(cos_dd, 0.191 * conc3, tolerance = 1e-8)))
+
+se_slope <- 0.228
+z90 <- stats::qnorm(0.95)
+c_cross <- 10 / (0.191 + z90 * se_slope)
+stopifnot(c_cross > 17, c_cross < 18.2)
+
+fig3 <- data.frame(
+  conc = conc3, dd = cos_dd,
+  lo = (0.191 - z90 * se_slope) * conc3,
+  hi = (0.191 + z90 * se_slope) * conc3
+)
+ggplot(fig3, aes(conc, dd)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.3) +
+  geom_line(linetype = "dashed") +
+  geom_hline(yintercept = 10, colour = "red", linetype = "dashed") +
+  geom_vline(xintercept = c_cross, colour = "red", linetype = "dashed") +
+  labs(x = "Tanimilast concentration (ng/mL)", y = "DeltaDeltaQTcF (ms)") +
+  theme_bw()
+
+data.frame(
+  quantity = c("Concentration where the upper 90% limit reaches 10 ms (ng/mL)", "Mean DeltaDeltaQTcF there (ms)"),
+  model = c(c_cross, 0.191 * c_cross),
+  paper = c("about 17.5 (Results); ~18 (Discussion)", "about 3.3 (Figure 3, read)")
+) |>
+  dplyr::rename("Quantity" = quantity, "Packaged model" = model, "Jolling 2019" = paper) |>
+  knitr::kable(digits = 2)
+```
+
+## Stochastic cohort
+
+The spread of baseline QTcF across 200 simulated male placebo participants at
+t = 0 comes from the 3.28% IIV on BASE, the IIV on the amplitudes and the
+5.65 ms residual SD; its expected coefficient of variation is about 3.6%,
+close to the 3.6-4.0% of the all-male FIH parts in Table S1.
+
+```{r cos-stochastic}
+n_cos <- 200L
+cos_ev <- merge(
+  data.frame(id = seq_len(n_cos), SEXF = 0, STUDY_CHF6001_EXT_SAD = 0),
+  data.frame(time = c(0, 4, 8, 12, 24)), by = NULL
+) |>
+  dplyr::arrange(id, time) |>
+  dplyr::mutate(evid = 0L, amt = 0, T_LASTDOSE = time, CP_TANIMILAST_NGML = 0)
+cos_sim <- as.data.frame(rxode2::rxSolve(mod_cos, events = cos_ev))
+cv0 <- with(subset(cos_sim, time == 0), 100 * stats::sd(sim) / mean(sim))
+med0 <- with(subset(cos_sim, time == 0), stats::median(sim))
+
+stopifnot(
+  # Centre: the median sits near the typical male pre-dose value (398.6 ms);
+  # the log-normal IIV on AMP lifts it by about 0.5 ms at t = 0.
+  abs(med0 - base0(0, 0)) < 5,
+  # Spread: sqrt(3.28^2 + (5.65 / 398.6 * 100)^2) = 3.6% CV.
+  cv0 > 2.5, cv0 < 5
+)
+c(median_t0 = med0, cv_pct_t0 = cv0)
+```
+
+# PKNCA
+
+Both models take concentration as an input and contain no dosing or PK, so
+there is no concentration-time profile to analyse and PKNCA does not apply.
+The exposures used above (the 6.189 ng/mL typical day-14 Cmax of 2.4 mg twice
+daily and the 12.77 ng/mL highest observed concentration) are quoted from the
+paper. The tanimilast population PK model used for the paper's simulation
+study is not published in it, and no tanimilast PK model is in nlmixr2lib.
+
+# Assumptions and deviations
+
+* **Sign of the LME treatment term.** The Methods equation and the Table S2
+  row label ('TRT effect (if placebo)') put the 1.11 ms term on placebo
+  records, but Code S1, the model the authors fitted, adds it on active
+  records (`IF(PLAC.EQ.0) BASETRT=THETA(5)`, with `PLAC = 1` on the placebo
+  periods of Data S1). Following the published code, the packaged model adds
+  1.11 ms when `ON_TREATMENT = 1`, so the typical placebo-corrected effect is
+  `1.11 - 0.576 C` ms. Under the reading of the Methods text it would be
+  `-1.11 - 0.576 C` ms. Figure S2 cannot decide between them because it was
+  drawn from an earlier parameter set (the Code S1 initial estimates; see
+  above). Either reading leaves the regulatory conclusion unchanged: the slope
+  is negative and the effect stays far below 10 ms over the observed range.
+* **LME random-effect covariance.** Code S1 estimates the intercept and slope
+  random effects as an unstructured `$OMEGA BLOCK(2)`, and Results states that
+  an unstructured covariance was used, but Table S2 reports only the two
+  variances. The covariance is set to zero.
+* **Cosine study-part factor.** Code S2 writes the Extension-SAD factor as
+  `(1 - THETA(11))`, while the Results equation writes `(1 + Theta_STUPART)`
+  and Table 2 reports +3.83%. The Results text ('a 3.8% higher baseline QT
+  interval in that study part') and Table S1 (mean 422.6 ms against
+  398.6-408.7 ms elsewhere) fix the direction, so the model uses
+  `1 + 0.0383`, which equals the code's factor with `THETA(11) = -0.0383`.
+* **Cosine time axis.** Code S2 evaluates the cosines on its `$INPUT` column
+  `TIME`. `$INPUT` names columns by position, and the ninth column of the
+  Data S1 excerpt is `TSLD`, the time since the last dose (the excerpt's own
+  `TIME` column is the eighth, named `OTIME` in the code). The clock is
+  therefore the time since the most recent dose, as the Results state
+  ('relative to time after dose (TAD)') and as the axis of Figure 2 shows. It
+  is supplied as the covariate `T_LASTDOSE` because the model has no dosing
+  records; with twice-daily dosing it resets at the evening dose. Data S1
+  carries the actual elapsed time, negative on pre-dose records. Code S2 uses
+  3.1416 for pi; the model uses `pi`.
+* **Sex coding.** Code S2 applies THETA(10) when `SEX = 1`, and Table 2 reports
+  it as the difference for males, so the source `SEX = 1` is male and
+  `SEXF = 1 - SEX`. The reference baseline of 409 ms is that of a female.
+* **LME nominal time.** Code S1 uses the scheduled hour within the dosing day
+  (`STAD`). `NTIME` is binned to the nearest of the 0.5, 1, 1.5, 2, 4, 8, 12,
+  24 and 48 h levels inside the model; pre-dose and any other value carry no
+  time effect. The 1.5 h level exists only in the FIH study and the 48 h level
+  only in the Extension SAD part.
+* **LME baseline centring.** The Methods describe centring on the overall mean
+  baseline; Code S1 centres on 400 ms, which is used. `QTC_BL` is the
+  period-specific pre-dose baseline, as in Data S1.
+* **Not packaged.** The paper's simulation study (Tables 1, Figures 4, S4 and
+  S5) re-estimates both models on data simulated with the cosine model and a
+  population PK model that the paper does not report; it evaluates designs,
+  not the drug, and is not reproduced. The simulated cohorts above use 200
+  participants per arm rather than the paper's 1,000.

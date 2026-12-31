@@ -94,7 +94,7 @@ Sahota_2015_miridesap <- function() {
 
     # ---- SAP turnover ---------------------------------------------------
     lkout <- log(0.046) ; label("Log SAP elimination rate constant; KOUT = 0.046 1/h (1/h)")    # Sahota 2015 Table 2 (KOUT)
-    lsap0 <- log(31.10) ; label("Log baseline plasma SAP concentration in males; SAP_BASE = 31.10 mg/L (mg/L)")  # Sahota 2015 Table 2 (SAP_BASE)
+    lc0_sap <- log(31.10) ; label("Log baseline plasma SAP concentration in males; SAP_BASE = 31.10 mg/L (mg/L)")  # Sahota 2015 Table 2 (SAP_BASE)
 
     # ---- SAP distribution -----------------------------------------------
     # V3 = V1 by structural constraint (Sahota 2015 Methods: 'complex formation
@@ -105,7 +105,7 @@ Sahota_2015_miridesap <- function() {
 
     # ---- SAP covariate effects (Sahota 2015 Eq. 2) -----------------------
     e_amliver_q4     <- 4.01  ; label("DIS_AMYLOID_LIVER multiplicative effect on SAP Q4 (Q4 = Q4_ref * (1 + e_amliver_q4 * DIS_AMYLOID_LIVER)); ~5-fold increase when liver amyloid present (unitless)")  # Sahota 2015 Table 2 (Amyloid liver x Q4); Eq. 2
-    e_sexf_sap0      <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + e_sexf_sap0 * SEXF)); ~30% lower in females (unitless)")    # Sahota 2015 Table 2 (Gender x SAP baseline); Eq. 2
+    e_sexf_c0_sap      <- -0.30 ; label("SEXF (female) multiplicative effect on SAP baseline (SAP_BASE = SAP_BASE_ref * (1 + e_sexf_sap0 * SEXF)); ~30% lower in females (unitless)")    # Sahota 2015 Table 2 (Gender x SAP baseline); Eq. 2
     e_amload2_vp_sap <- 6.39  ; label("DIS_AMYLOID_LOAD step at DIS_AMYLOID_LOAD >= 2: V4 multiplier increment; V4 = V4_ref * (1 + e_amload2_vp_sap * I(DIS_AMYLOID_LOAD>=2) + e_amload3_vp_sap * I(DIS_AMYLOID_LOAD>=3)) (unitless)")  # Sahota 2015 Table 2 (Amyloid load x V4, moderate); Eq. 2
     e_amload3_vp_sap <- 26.39 ; label("DIS_AMYLOID_LOAD additional step at DIS_AMYLOID_LOAD = 3: V4 multiplier increment; large amyloid load adds on top of the DIS_AMYLOID_LOAD>=2 step (unitless)")  # Sahota 2015 Table 2 (Amyloid load x V4, large); Eq. 2
 
@@ -123,7 +123,7 @@ Sahota_2015_miridesap <- function() {
     etalvp     ~ fixed(0.0225)   # BSV 15% FIX (Sahota 2015 Table 2, peripheral volume V2)
     etalka     ~ fixed(0.0225)   # BSV 15% FIX (Sahota 2015 Table 2, KSC)
     etalkout   ~ 0.1560          # BSV 41.09% (Sahota 2015 Table 2, KOUT)
-    etalsap0   ~ 0.0406          # BSV 20.36% (Sahota 2015 Table 2, SAP_BASE)
+    etalc0_sap   ~ 0.0406          # BSV 20.36% (Sahota 2015 Table 2, SAP_BASE)
     etalq_sap  ~ 0.2413          # BSV 52.24% (Sahota 2015 Table 2, intercompartmental clearance Q4)
     etalvp_sap ~ 0.3117          # BSV 60.48% (Sahota 2015 Table 2, peripheral volume V4)
     etalkon    ~ fixed(0.0225)   # BSV 15% FIX (Sahota 2015 Table 2, KON)
@@ -168,7 +168,7 @@ Sahota_2015_miridesap <- function() {
     v4_amload_factor <- 1 + e_amload2_vp_sap * amload_ge_2 + e_amload3_vp_sap * amload_ge_3
 
     # SEXF effect on SAP baseline (Eq. 2)
-    sap0_sexf_factor <- 1 + e_sexf_sap0 * SEXF
+    sap0_sexf_factor <- 1 + e_sexf_c0_sap * SEXF
 
     # ------------------------------------------------------------------
     # Individual parameters
@@ -179,7 +179,7 @@ Sahota_2015_miridesap <- function() {
     vp     <- exp(lvp     + etalvp)
     ka     <- exp(lka     + etalka)
     kout   <- exp(lkout   + etalkout)
-    sap0   <- exp(lsap0   + etalsap0)   * sap0_sexf_factor   # mg/L
+    c0_sap   <- exp(lc0_sap   + etalc0_sap)   * sap0_sexf_factor   # mg/L
     kon    <- exp(lkon    + etalkon)                          # L/(mol*h)
     kint   <- exp(lkint   + etalkint)                         # 1/h
     q_sap  <- exp(lq_sap  + etalq_sap)  * q4_amliver_factor
@@ -214,7 +214,7 @@ Sahota_2015_miridesap <- function() {
     # Results: 'At baseline, free SAP was assumed to be in equilibrium
     # between production and elimination in the central compartment.'
     # ------------------------------------------------------------------
-    sap_production <- kout * sap0 / MW_SAP
+    sap_production <- kout * c0_sap / MW_SAP
 
     # ------------------------------------------------------------------
     # Initial conditions: total SAP starts at the per-subject baseline
@@ -222,8 +222,8 @@ Sahota_2015_miridesap <- function() {
     # baseline so the two-compartment system begins at equilibrium; the
     # complex compartment defaults to zero before dosing.
     # ------------------------------------------------------------------
-    total_target(0)      <- sap0 / MW_SAP
-    target_peripheral(0) <- sap0 / MW_SAP
+    total_target(0)      <- c0_sap / MW_SAP
+    target_peripheral(0) <- c0_sap / MW_SAP
 
     # ------------------------------------------------------------------
     # ODE system. Compartments and units:

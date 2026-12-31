@@ -1,0 +1,392 @@
+---
+title: "Methotrexate (Isono 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Methotrexate (Isono 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Isono_2021_methotrexate"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Isono_2021_methotrexate"))$description`
+* Article: <https://doi.org/10.1002/prp2.883>
+
+Isono and colleagues developed a two-compartment population PK model for
+high-dose methotrexate (HD-MTX, 3500 mg/m^2 as a 4-h infusion) in Japanese
+adults with primary central nervous system lymphoma (PCNSL). Clearance depends
+on Cockcroft-Gault creatinine clearance (`CRCL`, raw mL/min) and on the ratio
+of the daily urine volume to the daily intravenous hydration volume (`UV/HV`,
+packaged as `URINE_HYDRATION_RATIO`), which the authors found to fit better
+than either volume alone (Table 2, models 7-9):
+
+`CL = 4.90 * (CRCL / 94.5)^0.456 * URINE_HYDRATION_RATIO^0.458`
+
+The ratio enters uncentred, so `URINE_HYDRATION_RATIO = 1` (urine output equal
+to the infused hydration volume) is the reference.
+
+# Population
+
+Sixteen patients (12 male, 4 female) treated at Shiga University of Medical
+Science Hospital between July 2015 and June 2020 contributed 193 serum
+concentrations over 49 courses (Table 1): age 49-85 years (median 66), body
+weight 48.4-77.4 kg (median 61.5), BSA 1.42-1.89 m^2 (median 1.68), serum
+creatinine 0.20-0.81 mg/dL (median 0.65), Cockcroft-Gault creatinine clearance
+51.6-257.0 mL/min (median 91.3). Every course was 3500 mg/m^2 over 4 h (actual
+doses 4970-6612 mg) with saline and bicarbonate hydration of 3000 mL/day
+(1500-21500 mL/day) and oral acetazolamide; daily urine volume was
+1226-8166 mL (median 4760). Concentrations below the 0.04 uM LOQ (18 of 193)
+were set to 0.02 uM and kept in the fit.
+
+```{r population}
+pop <- rxode2::rxode(readModelDb("Isono_2021_methotrexate"))$population
+str(pop, max.level = 1)
+```
+
+# Source trace
+
+Every `ini()` entry in
+`inst/modeldb/specificDrugs/Isono_2021_methotrexate.R` carries an in-file
+comment naming its origin; they are collected here.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (theta1) | 4.90 L/h | Table 3 Final model; Results final-model equation |
+| `lvc` (theta2, V1) | 9.01 L | Table 3 Final model |
+| `lvp` (theta3, V2) | 5.73 L | Table 3 Final model |
+| `lq` (theta4) | 0.669 L/h | Table 3 Final model |
+| `e_crcl_cl` (theta5) | 0.456 | Table 3; final-model equation |
+| `e_urine_hydration_ratio_cl` (theta6) | 0.458 | Table 3; final-model equation |
+| `etalcl` | log(1 + 0.235^2) = 0.053755 | Table 3 IIV 23.5% |
+| `etalvp` | log(1 + 0.161^2) = 0.025590 | Table 3 IIV 16.1% |
+| `etalcl`-`etalvp` covariance | 0.27 * sqrt(0.053755 * 0.025590) = 0.010014 | Results, "Covariance ... was 27.0%" (read as the correlation; see Assumptions) |
+| `propSd` | 0.25259 | Table 3 sigma, Proportional (%) 25.259 |
+| `addSd` | 0.050 uM | Table 3 sigma, Additive (uM) 0.050 |
+| CL equation, reference Ccr 94.5 mL/min | n/a | Results; Table 2 model 3 and Full (=Final) model |
+| Two-compartment IV model | n/a | Methods, "Population pharmacokinetic analysis" (ADVAN3 TRANS4) |
+| 4-h infusion of 3500 mg/m^2 | n/a | Methods, "Study design" |
+| uM concentration units | MW 454.44 g/mol | Methods (all concentrations in uM); molecular weight of methotrexate |
+
+The model's amounts are in umol, so a dose in mg is converted with
+`umol = mg / 454.44 * 1000`.
+
+```{r helpers}
+mw_mtx <- 454.44
+mod <- rxode2::rxode(readModelDb("Isono_2021_methotrexate"))
+mod_typ <- rxode2::zeroRe(mod)
+
+# One HD-MTX course: 3500 mg/m^2 as a 4-h zero-order infusion into the central
+# compartment, observations on the central state. Covariates are constant over
+# the course and carried on every row.
+make_course <- function(id, bsa, crcl, ratio, obs_times, dose_mgm2 = 3500) {
+  dose_umol <- dose_mgm2 * bsa / mw_mtx * 1000
+  dose <- data.frame(
+    id = id, time = 0, evid = 1L, amt = dose_umol, rate = dose_umol / 4,
+    cmt = "central"
+  )
+  obs <- data.frame(
+    id = id, time = obs_times, evid = 0L, amt = 0, rate = 0,
+    cmt = "central"
+  )
+  out <- rbind(dose, obs)
+  out <- out[order(out$time, -out$evid), ]
+  out$CRCL <- crcl
+  out$URINE_HYDRATION_RATIO <- ratio
+  out$dose_umol <- dose_umol
+  out
+}
+```
+
+# Structural verification
+
+## Typical parameters at the reference patient
+
+At Ccr 94.5 mL/min and UV/HV 1 both covariate terms equal 1, so the typical
+parameters must equal the Table 3 thetas.
+
+```{r reference-patient}
+ref <- rxode2::rxSolve(
+  mod_typ,
+  make_course(1L, 1.68, 94.5, 1, c(1, 24)),
+  returnType = "data.frame"
+)[1, c("cl", "vc", "q", "vp")]
+knitr::kable(ref, digits = 4, caption = "Typical parameters at Ccr 94.5 mL/min and UV/HV 1.")
+stopifnot(
+  abs(ref$cl / 4.90 - 1) < 1e-8, abs(ref$vc / 9.01 - 1) < 1e-8,
+  abs(ref$q / 0.669 - 1) < 1e-8, abs(ref$vp / 5.73 - 1) < 1e-8
+)
+```
+
+## Figure 2: clearance against creatinine clearance and UV/HV
+
+Figure 2 plots typical CL against Ccr (10-300 mL/min) for UV/HV 0.5, 1, 2
+and 3. The Results quote two summaries of it: at UV/HV 3 the mean CL across the
+Ccr range is 9.63 +/- 2.97 L/h, and CL at UV/HV 3 is 2.27-, 1.65- and 1.20-fold
+the CL at UV/HV 0.5, 1 and 2.
+
+```{r figure-2}
+fig2 <- expand.grid(CRCL = seq(10, 300, by = 10), ratio = c(0.5, 1, 2, 3))
+fig2_ev <- do.call(rbind, lapply(seq_len(nrow(fig2)), function(i) {
+  make_course(i, 1.68, fig2$CRCL[i], fig2$ratio[i], 1)
+}))
+fig2_sim <- rxode2::rxSolve(mod_typ, fig2_ev, returnType = "data.frame") |>
+  dplyr::distinct(id, cl) |>
+  dplyr::mutate(CRCL = fig2$CRCL[id], ratio = fig2$ratio[id])
+
+ggplot(fig2_sim, aes(CRCL, cl, colour = factor(ratio))) +
+  geom_line(linewidth = 1) +
+  labs(
+    x = "Creatinine clearance (mL/min)", y = "Typical CL (L/h)",
+    colour = "UV/HV",
+    caption = "Replicates Figure 2 of Isono 2021."
+  ) +
+  theme_bw()
+
+at3 <- fig2_sim$cl[fig2_sim$ratio == 3]
+fold <- vapply(c(0.5, 1, 2), function(r) {
+  unique(round(at3 / fig2_sim$cl[fig2_sim$ratio == r], 6))
+}, numeric(1))
+knitr::kable(
+  data.frame(
+    Quantity = c("Mean CL at UV/HV 3 (L/h)", "SD (L/h)", "Fold vs UV/HV 0.5", "Fold vs UV/HV 1", "Fold vs UV/HV 2"),
+    Paper = c(9.63, 2.97, 2.27, 1.65, 1.20),
+    Model = c(mean(at3), sd(at3), fold)
+  ),
+  digits = 3
+)
+stopifnot(
+  # The fold changes are pure exponent arithmetic, 6^0.458, 3^0.458 and
+  # 1.5^0.458, and must match the printed two-decimal values.
+  all(abs(fold - c(2.27, 1.65, 1.20)) < 0.006),
+  # The paper's Ccr grid is not stated; a 10 mL/min grid reproduces the mean
+  # to 0.1% and the SD to 2%.
+  abs(mean(at3) / 9.63 - 1) < 0.01,
+  abs(sd(at3) / 2.97 - 1) < 0.05
+)
+```
+
+## Exposure against the closed form
+
+For a linear model the area under the curve after any input is `Dose / CL`.
+PKNCA on a dense typical-value profile for the reference patient (BSA
+1.68 m^2, Ccr 94.5 mL/min, UV/HV 1) must recover it.
+
+```{r closed-form}
+cf_times <- sort(unique(c(0, seq(0.25, 8, by = 0.25), seq(9, 240, by = 1))))
+cf_ev <- make_course(1L, 1.68, 94.5, 1, cf_times)
+cf_sim <- rxode2::rxSolve(mod_typ, cf_ev, returnType = "data.frame")
+cf_conc <- cf_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = 1L, treatment = "reference") |>
+  dplyr::select(id, time, Cc, treatment)
+cf_dose <- data.frame(id = 1L, time = 0, amt = cf_ev$dose_umol[1], treatment = "reference")
+cf_nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(cf_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(cf_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE)
+))
+auc_nca <- as.data.frame(cf_nca$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::pull(PPORRES)
+auc_cf <- cf_ev$dose_umol[1] / 4.90
+knitr::kable(data.frame(
+  `NCA parameter` = "AUC0-inf (umol*h/L)",
+  PKNCA = auc_nca, `Dose / CL` = auc_cf, check.names = FALSE
+), digits = 1)
+stopifnot(abs(auc_nca / auc_cf - 1) < 0.01)
+```
+
+# Figure 3: concentrations at 24, 48 and 72 h
+
+The Monte Carlo simulation of Figure 3 crossed Ccr 50, 75 and 100 mL/min with
+three UV/HV groups (A: < 1, B: 1-2, C: > 2), drawing 200 replicates of the 16
+patients' records. The UV/HV values inside each group are the patients' own and
+are not printed, so the figure cannot be replicated exactly. Two checks are
+possible instead.
+
+## The printed 24-h medians imply UV/HV values inside their groups
+
+The Results print three 24-h medians: 12.3 uM (group A, Ccr 50), 5.5 uM
+(group A, Ccr 100) and 4.3 uM (group C, Ccr 50). For each, the typical-value
+model is solved for the UV/HV at which it reproduces the median. A model with
+the wrong structure or covariate exponents would put an implied ratio outside
+its group, and would give different implied ratios for the two group A medians,
+which differ only in Ccr.
+
+```{r implied-ratio}
+conc24 <- function(crcl, ratio) {
+  s <- rxode2::rxSolve(
+    mod_typ, make_course(1L, 1.68, crcl, ratio, 24),
+    returnType = "data.frame"
+  )
+  s$Cc[s$time == 24]
+}
+printed <- data.frame(
+  group = c("A (< 1)", "A (< 1)", "C (> 2)"),
+  CRCL = c(50, 100, 50),
+  median_24h = c(12.3, 5.5, 4.3)
+)
+printed$implied_ratio <- vapply(seq_len(nrow(printed)), function(i) {
+  stats::uniroot(
+    function(r) log(conc24(printed$CRCL[i], r) / printed$median_24h[i]),
+    c(0.1, 10)
+  )$root
+}, numeric(1))
+printed |>
+  dplyr::rename(
+    "UV/HV group" = group, "Ccr (mL/min)" = CRCL,
+    "Printed 24-h median (uM)" = median_24h,
+    "Implied UV/HV" = implied_ratio
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(
+  all(printed$implied_ratio[1:2] < 1),
+  printed$implied_ratio[3] > 2,
+  # The two group A medians differ only in Ccr; their implied ratios agree
+  # to within 10%, which tests the Ccr exponent.
+  abs(printed$implied_ratio[1] / printed$implied_ratio[2] - 1) < 0.10
+)
+```
+
+The two group A medians imply UV/HV of 0.82 and 0.87, and the group C median
+2.17, each inside its group. The paper does not state the BSA behind
+these medians; BSA 1.68 m^2 (the Table 1 median) is used here.
+
+## Stochastic replication
+
+The figure is approximated with a constant UV/HV per group, 0.75 (A), 1.5 (B)
+and 2.5 (C), and 200 virtual patients per arm with the cohort-median BSA of
+1.68 m^2. Between-subject variability and residual error are included, as in
+the paper's simulation.
+
+```{r figure-3}
+arms <- expand.grid(CRCL = c(50, 75, 100), ratio = c(0.75, 1.5, 2.5))
+arms$group <- c("A", "B", "C")[match(arms$ratio, c(0.75, 1.5, 2.5))]
+n_per_arm <- 200
+mc_ev <- do.call(rbind, lapply(seq_len(nrow(arms)), function(a) {
+  do.call(rbind, lapply(seq_len(n_per_arm), function(j) {
+    ev <- make_course((a - 1) * n_per_arm + j, 1.68, arms$CRCL[a], arms$ratio[a], c(24, 48, 72))
+    ev$arm <- a
+    ev
+  }))
+}))
+rxode2::rxSetSeed(20211018)
+mc_sim <- rxode2::rxSolve(mod, mc_ev, keep = "arm", returnType = "data.frame") |>
+  dplyr::filter(time %in% c(24, 48, 72)) |>
+  dplyr::mutate(
+    CRCL = arms$CRCL[arm], group = arms$group[arm],
+    panel = paste(time, "h")
+  )
+
+standards <- data.frame(panel = c("24 h", "48 h", "72 h"), std = c(10, 1, 0.1))
+ggplot(dplyr::filter(mc_sim, sim > 0), aes(group, sim, fill = group)) +
+  geom_boxplot(outlier.size = 0.5) +
+  geom_hline(data = standards, aes(yintercept = std), colour = "red", linetype = "dashed") +
+  facet_grid(panel ~ CRCL, scales = "free_y", labeller = labeller(CRCL = function(x) paste("Ccr", x, "mL/min"))) +
+  scale_y_log10() +
+  labs(
+    x = "UV/HV group (A < 1, B 1-2, C > 2)", y = "Serum MTX (uM)",
+    caption = "Replicates Figure 3 of Isono 2021 (constant UV/HV per group)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+
+mc_sim |>
+  dplyr::group_by(panel, CRCL, group) |>
+  dplyr::summarise(median = stats::median(sim), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = group, values_from = median) |>
+  dplyr::rename("Time" = panel, "Ccr (mL/min)" = CRCL) |>
+  knitr::kable(digits = 3, caption = "Simulated median concentration (uM) by UV/HV group.")
+```
+
+As in the paper, the median concentration falls with Ccr and with UV/HV, and
+in group C every median is below the 10, 1 and 0.1 uM standards. At 72 h the
+concentrations in groups B and C are of the order of the additive residual
+error (SD 0.05 uM), so their simulated medians are noisy and not strictly
+ordered by Ccr. At 24 and
+48 h the simulated medians sit close to the paper's boxes (for example group B
+at Ccr 75: about 4 uM at 24 h and 0.35 uM at 48 h, against 3.8 and 0.35 uM
+read from Figure 3). At 72 h the simulated group A medians are about 1.5-fold
+the paper's (0.17 against about 0.11 uM at Ccr 50). The paper simulated the patients'
+own daily UV/HV records, which change from day to day, whereas this simulation
+holds UV/HV constant over the course; a higher ratio on the third day in the
+paper's records would lower its 72-h values.
+
+## NCA by UV/HV group
+
+```{r nca-groups}
+nca_times <- c(0, 1, 2, 3, 4, 5, 6, 8, 12, 24, 36, 48, 72, 96, 120)
+nca_arms <- data.frame(ratio = c(0.75, 1.5, 2.5), treatment = c("A (UV/HV 0.75)", "B (UV/HV 1.5)", "C (UV/HV 2.5)"))
+nca_ev <- do.call(rbind, lapply(seq_len(nrow(nca_arms)), function(a) {
+  do.call(rbind, lapply(seq_len(100), function(j) {
+    ev <- make_course((a - 1) * 100 + j, 1.68, 94.5, nca_arms$ratio[a], nca_times)
+    ev$treatment <- nca_arms$treatment[a]
+    ev
+  }))
+}))
+rxode2::rxSetSeed(883)
+nca_sim <- rxode2::rxSolve(mod, nca_ev, keep = "treatment", returnType = "data.frame")
+nca_conc <- nca_sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+nca_dose <- nca_ev |>
+  dplyr::filter(evid == 1) |>
+  dplyr::select(id, time, amt, treatment)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_conc, Cc ~ time | treatment + id),
+  PKNCA::PKNCAdose(nca_dose, amt ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE)
+))
+summary(nca_res)
+```
+
+The AUC scales with `1 / CL`, so the expected fall is 1.37-fold from group A
+to group B (`2^0.458`) and a further 1.26-fold to group C
+(`(2.5 / 1.5)^0.458`); the simulated geometric means give 1.37 and 1.30. Cmax
+at the end of the 4-h infusion also falls with UV/HV, because the 4-h infusion
+is long against the central elimination half-life (`log(2) * V1 / CL`, 1.3 h
+at the reference patient).
+
+# Assumptions and deviations
+
+* **Correlation between the CL and V2 random effects.** The Results state
+  "Covariance between inter-individual variability for CL and that for V2 was
+  27.0%, and the correlation coefficient between individual CL and V2 was
+  .621". Table 3 prints no off-diagonal element. A covariance of 0.27 is
+  impossible with the Table 3 variances (the largest feasible covariance is
+  sqrt(0.053755 * 0.025590) = 0.037), so 27.0% is taken as the correlation of
+  the two random effects, giving a covariance of 0.010014. The 0.621 figure is
+  the correlation of the individual (post hoc) estimates and is not a model
+  parameter.
+* **IIV scale.** Table 3 reports IIV as a percentage; it is taken as a CV and
+  converted with `omega^2 = log(1 + CV^2)`.
+* **Residual error.** Table 3 gives a proportional (25.259%) and an additive
+  (0.050 uM) component; they are packaged as a combined error with independent
+  components (`add(addSd) + prop(propSd)`). The Results describe the
+  proportional part as "exponential"; on the linear scale this is the
+  proportional form.
+* **Creatinine clearance** is the raw Cockcroft-Gault value in mL/min, not
+  normalised to 1.73 m^2, centred at 94.5 mL/min as printed in the CL equation
+  and in Table 2 (Table 1 gives a per-patient median of 91.3 mL/min). No upper
+  truncation is described.
+* **UV/HV** is uncentred (reference 1). The paper does not say how a ratio was
+  assigned to concentration records within a course; both UV and HV are daily
+  values, so a per-day ratio is the natural input.
+* **Figure 3 inputs.** The UV/HV distribution within each Monte Carlo group is
+  not printed. The stochastic replication uses constant group values of 0.75,
+  1.5 and 2.5 chosen as round values inside each group before comparing with
+  the figure, and BSA 1.68 m^2 (the Table 1 median). Times are from the start
+  of the infusion, as for the paper's standard values.
+* **Units.** Doses are converted from mg to umol with the methotrexate
+  molecular weight 454.44 g/mol so that `Cc` is in uM, the unit of the paper's
+  concentrations and of its additive residual error.

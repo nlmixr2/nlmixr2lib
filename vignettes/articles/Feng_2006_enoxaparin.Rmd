@@ -85,7 +85,7 @@ final-model column unless noted otherwise.
 | Parameter / equation                                    | Value                | Source location |
 |---------------------------------------------------------|----------------------|-----------------|
 | `lka <- log(0.476)` (Ka, 1/h)                           | 0.476 1/h            | Table 2 row "Ka"; final model |
-| `lcl_nr <- fixed(log(0.229))` (theta_NR, L/h)           | 0.229 L/h FIXED      | Table 2 row "theta_NR"; FIXED from Green 2003 reference [20] |
+| `lcl_nonrenal <- fixed(log(0.229))` (theta_NR, L/h)           | 0.229 L/h FIXED      | Table 2 row "theta_NR"; FIXED from Green 2003 reference [20] |
 | `e_crcl_cl <- 0.744` (theta_CrCL, L/h)                  | 0.744 L/h            | Table 2 row "theta_CrCL (1/4.8 CrCL)"; final model |
 | `lvc <- log(6.78)` (V2 at 70 kg, L)                     | 6.78 L per 70 kg     | Table 2 row "V2 (L per 70 kg weight)"; final model |
 | `lvp <- log(6.19)` (V3, L)                              | 6.19 L               | Table 2 row "V3"; final model |
@@ -95,7 +95,7 @@ final-model column unless noted otherwise.
 | `etalvc ~ 0.08290`                                      | log(0.294^2 + 1)     | Table 2 row "omega_v2%" = 29.4% |
 | `propSd <- 0.121`                                       | 12.1% (fraction)     | Table 2 row "sigma1%" (general medical unit proportional residual) |
 | `addSd  <- 132`                                         | 132 IU/L             | Table 2 row "sigma2 (IU/L)" (general medical unit additive residual) |
-| `cl <- (exp(lcl_nr) + e_crcl_cl * (CRCL/80)) * exp(etalcl)` | n/a              | Results equation `CL = theta_NR + theta_CrCL*(CrCL/4.8)*exp(eta_CL)`; 4.8 L/h = 80 mL/min cutoff (refs 42-43) |
+| `cl <- (exp(lcl_nonrenal) + e_crcl_cl * (CRCL/80)) * exp(etalcl)` | n/a              | Results equation `CL = theta_NR + theta_CrCL*(CrCL/4.8)*exp(eta_CL)`; 4.8 L/h = 80 mL/min cutoff (refs 42-43) |
 | `vc <- exp(lvc + etalvc) * (WT/70)`                     | n/a                  | Results equation `V2 = theta_2*(weight/70)*exp(eta_V2)` |
 | `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)`     | n/a                  | Two-compartment linear model (Methods: ADVAN4 TRANS4 in NONMEM V); SC absorption + CII into central |
 | `f(depot) <- exp(lfdepot)`                              | n/a                  | SC bioavailability applies to depot only; IV F = 1 |

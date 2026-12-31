@@ -1,0 +1,39 @@
+names:
+- FORM_OLZ_F0
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the dose was given as the olanzapine product Li 2018 labels "formulation
+  #0", 0 = any other olanzapine product. Per-dose-record indicator: the founding study''s
+  healthy-volunteer cohort received formulations #0 and #1 in a two-period crossover
+  with a 3-week washout, so one subject contributes records under both. The three
+  products are oral tablets from three different manufacturers, anonymised by the
+  paper as "formulation #0", "#1" and "#2".'
+reference_category: '0. `FORM_OLZ_F0 = FORM_OLZ_F1 = 0` selects formulation #2, the
+  model reference; there is deliberately no `FORM_OLZ_F2` column, matching the paper,
+  whose Equations (7) and (9) carry no formulation multiplier.'
+source_aliases:
+- alias: DRUG0
+  note: '`DRUG0` -- Li 2018 Table 2 rows "DRUG0 ON Ka", "DRUG0 ON Vc/F" and "DRUG0
+    ON CL/F". The paper''s Table 1 "Drug type" row codes the three products as 0,
+    1 and 2; `DRUG0` is the binarisation of that code.'
+  from: bullet
+example_models: Li_2018_olanzapine.R
+notes: 'Member of the `FORM_<drug>_<formulation>` family, and the closest structural
+  sibling of the `FORM_ELA_F1`..`FORM_ELA_F6` set -- both register anonymised numbered
+  clinical products with one indicator per non-reference formulation. The `OLZ` drug
+  token is the standard olanzapine abbreviation; the library''s other olanzapine covariate,
+  `DOSE_TV44749_MG`, is keyed to a development code rather than to the INN, so no
+  abbreviation conflict arises. **Interpretation caution, load-bearing:** in the founding
+  study formulation #2 was given exclusively to the 234 therapeutic-drug-monitoring
+  patients and formulations #0/#1 exclusively to the 22 healthy male volunteers, so
+  the fitted formulation effects on Vc/F and CL/F are completely confounded with cohort,
+  study design and sampling density. Li 2018 says so explicitly ("the influences of
+  formulation and population on PK parameters were mixed and could not be distinguished
+  due to data limitations", Discussion) and repeats the caveat in the Conclusion.
+  Treat the column as a product-and-population stratum indicator; it is not evidence
+  of a bioavailability difference between the tablets. The effect on ka is the one
+  the authors consider comparatively well supported, because formulations #0 and #1
+  were both studied with rich absorption-phase sampling in the same subjects.'
+gloss: 'canonical for the olanzapine ''formulation #0'' product indicator'
+section: In-vitro signaling-network perturbation inputs

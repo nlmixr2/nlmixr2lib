@@ -1,0 +1,16 @@
+names:
+- prob_amylase_increase_grade2
+role: Probability (0..1) that a patient experiences a grade >= 2 adverse event of
+  increased serum AMYLASE under CTCAE v4.03, all causality, in a static landmark exposure-safety
+  logistic model.
+example_models:
+- Gupta_2022_brigatinib_amylase_grade2.R
+- Gupta_2022_brigatinib_amylase_grade2_d8_14.R
+- Gupta_2020_brigatinib_amylase_grade2.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`.
+  Fit twice in Gupta 2022 against two exposure metrics (time-averaged to the event,
+  and days 8-14 of cycle 1); only the early-exposure fit is significant. Cumulative
+  with `prob_amylase_increase_grade3`.
+gloss: canonical grade >= 2 amylase-increase probability output
+section: Paper-specific PD-endpoint output states

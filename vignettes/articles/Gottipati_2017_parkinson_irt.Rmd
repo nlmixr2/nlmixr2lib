@@ -1,0 +1,389 @@
+---
+title: "Parkinson's disease MDS-UPDRS item response theory (Gottipati 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Parkinson's disease MDS-UPDRS item response theory (Gottipati 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Gottipati G, Karlsson MO, Plan EL. Modeling a Composite Score in
+  Parkinson's Disease Using Item Response Theory. *The AAPS Journal*
+  2017;19(3):837-845.
+* Article: <https://doi.org/10.1208/s12248-017-0058-8> (open access, CC BY 4.0)
+* Item parameters: Electronic Supplementary Material, Appendix I
+  (`12248_2017_58_MOESM1_ESM.pdf`)
+
+Gottipati 2017 modelled every item of the Movement Disorder Society-sponsored
+revision of the Unified Parkinson's Disease Rating Scale (MDS-UPDRS) in the de
+novo cohort of the Parkinson's Progression Markers Initiative (PPMI) with item
+response theory (IRT). Each subject has an unobserved "disability" `D`. The
+probability of a score of at least `k` on item `j` is a two-parameter logistic
+(2PL, graded-response) function of it:
+
+$$
+P(Y_{ij} \ge k) = \frac{e^{a_j (D_i - b_{jk})}}{1 + e^{a_j (D_i - b_{jk})}},
+\qquad
+P(Y_{ij} = k) = P(Y_{ij} \ge k) - P(Y_{ij} \ge k + 1),
+$$
+
+with discrimination `a_j` and difficulty `b_jk` (the disability at which a score
+of at least `k` has probability 0.5). Disability starts at an individual
+`N(0, 1)` value and rises linearly with time since the baseline visit:
+
+$$
+D_i(t) = (\theta_{baseline} + \eta_{i,baseline}) + (\theta_{slope} + \eta_{i,slope})\, t .
+$$
+
+The packaged model is the paper's **single latent variable model, simultaneous
+approach**, whose item parameters are tabulated in Appendix I. The paper's final
+model, with three latent variables and a mixture on the sided items, could not
+be packaged; the reasons are set out under
+[Assumptions and deviations](#assumptions-and-deviations).
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Gottipati_2017_parkinson_irt"))
+```
+
+## How to simulate it
+
+There is one observation row per item per visit. The covariate `ITEM_MDSUPDRS`
+(1-68, the paper's numbering) says which item a row scores, and the ordinal
+endpoint `updrs_item` returns the simulated category in `sim`, where category
+`k` is score `k - 1`. The algebraic output `escore` is the item's expected score
+`sum_k P(Y >= k)`. A part or total score is the sum over the item rows of one
+visit.
+
+```{r event-builder}
+item_rows <- function(ids, times) {
+  expand.grid(id = ids, time = times, ITEM_MDSUPDRS = 1:68) |>
+    arrange(id, time, ITEM_MDSUPDRS) |>
+    mutate(evid = 0L)
+}
+part_of <- function(item) {
+  cut(item,
+    breaks = c(0, 13, 26, 59, 62, 68),
+    labels = c("Part I", "Part II", "Part III", "Items 60-62", "Part IV")
+  )
+}
+```
+
+# Population
+
+The model was fit to 163,070 item-level MDS-UPDRS observations from 430 subjects
+of the PPMI De Novo PD cohort, followed for up to 48 months with visits every 3
+months to month 12 and every 6 months thereafter (Gottipati 2017 Methods and
+Results). The subjects had been diagnosed for 2 years or less and were not on PD
+medication at baseline; medication was allowed after entry. Table I describes
+the 423 subjects at the baseline visit: mean age 62 years (SD 9.7, range 33-85),
+35% female, 92% White, mean disease duration 6.7 months, and mean MDS-UPDRS total
+score 32.4 (SD 13.1), with Part I 5.6 (4.1), Part II 5.9 (4.2) and Part III 20.9
+(8.9).
+
+The model has no covariates other than the item index, so the virtual cohort
+below needs only subject identifiers and visit times.
+
+# Source trace
+
+| Model element | Value | Source |
+|---|---|---|
+| 2PL cumulative probability `P(Y >= k) = expit(a_j (D - b_jk))` | -- | Methods, 'Item Response Probabilistic Model' (equations for ordinal and binary items) |
+| Category probabilities as differences of cumulative probabilities | -- | Methods, same section |
+| Linear disability progression `D_i(t) = D_i,0 + Slope_i t` | -- | Methods, 'IRT Latent Variable Model' |
+| `disab0` (typical baseline disability) | 0, fixed | Methods: baseline 'centered around a typical value of 0' |
+| `etadisab0` (variance of baseline disability) | 1, fixed | Methods: 'variance fixed to 1', `N(0, omega^2 = 1)` |
+| `slope_disab` (typical progression rate) | 0.02 / month | Results, 'Single Latent Variable Model': '50 months ... (0.02 units/month) by 1 standard deviation' |
+| `etaslope_disab` (variance of slope) | 0, fixed | Not reported; see Assumptions and deviations |
+| `discr_updrs<j>` (68 values) | Appendix I | ESM Appendix I, column `aj`, item `j` |
+| `diffge<k>_updrs<j>` (267 values) | Appendix I | ESM Appendix I, column `bj,k`, category `>k` (or `=K` for the top category) |
+| Item scale ranges (0-4; item 62 0-5; items 60-61 binary) | -- | Introduction; Appendix III text |
+
+Every item parameter line in the model file carries its Appendix I item number,
+category and printed value. The 335 values were read from the supplement's text
+by a parser rather than retyped, and the parsed table was checked for 68 items,
+for 4 thresholds per ordinal item (5 for item 62, 1 for the binary items 60 and
+61), and for non-decreasing thresholds within every item.
+
+# Instrument checks
+
+Two checks that need no published target confirm that the item machinery does
+what the equations say. At `D = b_jk` the cumulative probability of a score of
+at least `k` must be exactly 0.5, and the category probabilities must sum to 1
+with the expected score rising monotonically with disability.
+
+```{r instrument-check}
+ini_df <- mod$iniDf
+thr <- ini_df[grepl("^diffge[0-9]+_updrs[0-9]+$", ini_df$name), c("name", "est")]
+thr$k <- as.integer(sub("^diffge([0-9]+)_.*$", "\\1", thr$name))
+thr$item <- as.integer(sub("^.*_updrs([0-9]+)$", "\\1", thr$name))
+c(n_discrimination = sum(grepl("^discr_updrs", ini_df$name)), n_difficulty = nrow(thr))
+
+# One "subject" per threshold, placed at baseline disability equal to that threshold.
+chk_ev <- thr |>
+  mutate(id = seq_len(n()), time = 0, ITEM_MDSUPDRS = item, evid = 0L)
+chk_par <- data.frame(id = chk_ev$id, etadisab0 = chk_ev$est)
+chk <- rxode2::rxSolve(rxode2::zeroRe(mod),
+  events = chk_ev[, c("id", "time", "ITEM_MDSUPDRS", "evid")],
+  params = chk_par, returnType = "data.frame", keep = "ITEM_MDSUPDRS"
+)
+chk <- left_join(chk, chk_ev[, c("id", "k")], by = "id")
+chk$pge_k <- with(chk, ifelse(k == 1, 1 - p0,
+  ifelse(k == 2, 1 - p0 - p1,
+    ifelse(k == 3, 1 - p0 - p1 - p2,
+      ifelse(k == 4, 1 - p0 - p1 - p2 - p3, 1 - p0 - p1 - p2 - p3 - p4)
+    )
+  )
+))
+psum_max <- max(abs(with(chk, p0 + p1 + p2 + p3 + p4 + pge5 - 1)))
+c(max_abs_pge_minus_half = max(abs(chk$pge_k - 0.5)), max_abs_probsum_minus_1 = psum_max)
+stopifnot(
+  max(abs(chk$pge_k - 0.5)) < 1e-8,
+  psum_max < 1e-10
+)
+```
+
+# Typical-value replication
+
+## Item characteristic curves
+
+Figure 1 of the paper shows the category probabilities against disability for
+items 24 (getting in and out of bed), 35 (finger tapping, left hand) and 62
+(Hoehn and Yahr stage), the most informative item of each latent variable of the
+final model. The curves below use the single-latent-variable parameters of
+Appendix I that the package carries, so they reproduce the shape and ordering of
+Figure 1 and the cumulative curves of Appendix II rather than the exact final-
+model curves.
+
+```{r icc-figure, fig.cap = "Category probabilities for items 24, 35 and 62 against disability (compare Gottipati 2017 Figure 1; single-latent-variable parameters)."}
+grid_d <- seq(-5, 5, by = 0.05)
+icc_ev <- expand.grid(node = seq_along(grid_d), ITEM_MDSUPDRS = c(24, 35, 62)) |>
+  mutate(id = seq_len(n()), time = 0, evid = 0L)
+icc <- rxode2::rxSolve(rxode2::zeroRe(mod),
+  events = icc_ev[, c("id", "time", "ITEM_MDSUPDRS", "evid")],
+  params = data.frame(id = icc_ev$id, etadisab0 = grid_d[icc_ev$node]),
+  returnType = "data.frame", keep = "ITEM_MDSUPDRS"
+)
+icc$disability <- grid_d[icc_ev$node[icc$id]]
+icc |>
+  mutate(p5 = pge5) |>
+  select(disability, ITEM_MDSUPDRS, p0, p1, p2, p3, p4, p5) |>
+  pivot_longer(p0:p5, names_to = "score", values_to = "prob") |>
+  mutate(score = sub("p", "", score)) |>
+  filter(!(score == "5" & ITEM_MDSUPDRS != 62)) |>
+  ggplot(aes(disability, prob, colour = score)) +
+  geom_line() +
+  facet_wrap(~ paste("Item", ITEM_MDSUPDRS)) +
+  labs(x = "Disability", y = "Probability of score", colour = "Score") +
+  theme_bw()
+```
+
+## Expected scores over the baseline distribution
+
+Integrating the expected item scores over the `N(0, 1)` baseline distribution of
+disability gives the model's population-mean part and total scores at any visit.
+This is a deterministic calculation (a fine grid on `D`, weighted by the normal
+density), so it does not depend on random draws. The baseline values are compared
+with Table I. Table I reports Parts I, II and III and a total that is their sum
+(5.6 + 5.9 + 20.9 = 32.4), so the total here is items 1-59.
+
+```{r expected-scores}
+nodes <- seq(-6, 6, by = 0.05)
+w <- dnorm(nodes)
+w <- w / sum(w)
+q_ev <- item_rows(ids = seq_along(nodes), times = c(0, 12, 24, 36, 48))
+q <- rxode2::rxSolve(rxode2::zeroRe(mod),
+  events = q_ev, params = data.frame(id = seq_along(nodes), etadisab0 = nodes),
+  returnType = "data.frame", keep = "ITEM_MDSUPDRS"
+)
+q$w <- w[q$id]
+q$part <- part_of(q$ITEM_MDSUPDRS)
+expected <- q |>
+  filter(ITEM_MDSUPDRS <= 59) |>
+  group_by(time, part) |>
+  summarise(score = sum(w * escore), .groups = "drop") |>
+  droplevels()
+expected_total <- expected |>
+  group_by(time) |>
+  summarise(score = sum(score), .groups = "drop")
+
+published <- data.frame(
+  quantity = c("Part I", "Part II", "Part III", "Total (Parts I-III)"),
+  published = c(5.6, 5.9, 20.9, 32.4)
+)
+base_cmp <- data.frame(
+  quantity = c(as.character(expected$part[expected$time == 0]), "Total (Parts I-III)"),
+  model = c(expected$score[expected$time == 0], expected_total$score[expected_total$time == 0])
+) |>
+  left_join(published, by = "quantity") |>
+  mutate(pct_diff = 100 * (model - published) / published)
+base_cmp |>
+  dplyr::rename(
+    "Score" = quantity, "Model mean" = model,
+    "Table I mean" = published, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+```{r expected-scores-check}
+# A mis-read discrimination or a threshold off by a factor moves these by tens
+# of percent; the largest difference at authoring time was about 11% (Part II).
+stopifnot(
+  abs(base_cmp$pct_diff[base_cmp$quantity == "Total (Parts I-III)"]) < 15,
+  all(abs(base_cmp$pct_diff) < 25)
+)
+```
+
+The model's baseline means are within about 7% of Table I for the total and
+Parts I and III and about 11% for Part II. Table I describes the 423 subjects at
+their baseline visit, whereas the latent scale was fixed by the model's `N(0, 1)`
+assumption for all 430 subjects; differences of this size are expected.
+
+## Progression of the latent disability
+
+The paper's interpretation of the slope is that a typical subject takes 50
+months to progress by one standard deviation of the baseline distribution.
+
+```{r slope-check}
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod),
+  events = data.frame(id = 1, time = c(0, 50), ITEM_MDSUPDRS = 1, evid = 0L),
+  returnType = "data.frame"
+)
+delta_50 <- diff(typ$disab)
+delta_50
+stopifnot(abs(delta_50 - 1) < 1e-10)
+```
+
+```{r expected-trajectory, fig.cap = "Model population-mean expected MDS-UPDRS part scores and total (items 1-59) over 48 months."}
+bind_rows(expected, mutate(expected_total, part = "Total (items 1-59)")) |>
+  ggplot(aes(time, score, colour = part)) +
+  geom_line() +
+  geom_point() +
+  scale_x_continuous(breaks = seq(0, 48, 12)) +
+  labs(x = "Time since baseline (months)", y = "Expected score", colour = NULL) +
+  theme_bw()
+```
+
+# Stochastic simulation
+
+A virtual cohort of 200 subjects was simulated at the protocol's yearly visits.
+Each subject draws a baseline disability from `N(0, 1)` and every item score is
+drawn from its category probabilities.
+
+```{r stochastic-sim}
+rxode2::rxSetSeed(20170228)
+sim_ev <- item_rows(ids = 1:200, times = c(0, 12, 24, 36, 48))
+sim <- rxode2::rxSolve(mod, events = sim_ev, returnType = "data.frame", keep = "ITEM_MDSUPDRS")
+sim$score <- sim$sim - 1
+sim$part <- part_of(sim$ITEM_MDSUPDRS)
+visit_tot <- sim |>
+  filter(ITEM_MDSUPDRS <= 59) |>
+  group_by(id, time) |>
+  summarise(total = sum(score), .groups = "drop")
+base_sd <- sd(visit_tot$total[visit_tot$time == 0])
+c(simulated_baseline_mean = mean(visit_tot$total[visit_tot$time == 0]), simulated_baseline_sd = base_sd)
+# Table I SD of the total is 13.1; the cohort SD is a robust centre statistic.
+stopifnot(abs(base_sd - 13.1) / 13.1 < 0.3)
+```
+
+```{r stochastic-figure, fig.cap = "Simulated MDS-UPDRS total (items 1-59): median and 2.5th-97.5th percentiles (compare the total-score VPC in Appendix III and Figure 5)."}
+visit_tot |>
+  group_by(time) |>
+  summarise(
+    median = median(total), lo = quantile(total, 0.025), hi = quantile(total, 0.975),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, median)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  scale_x_continuous(breaks = seq(0, 48, 12)) +
+  labs(x = "Time since baseline (months)", y = "Total score (items 1-59)") +
+  theme_bw()
+```
+
+```{r category-figure, fig.width = 8, fig.height = 5, fig.cap = "Simulated baseline distribution of item responses (compare Gottipati 2017 Figure 3, which pools all visits)."}
+sim |>
+  filter(time == 0) |>
+  count(ITEM_MDSUPDRS, score) |>
+  group_by(ITEM_MDSUPDRS) |>
+  mutate(prop = n / sum(n)) |>
+  ungroup() |>
+  ggplot(aes(factor(ITEM_MDSUPDRS), prop, fill = factor(score))) +
+  geom_col() +
+  scale_x_discrete(breaks = c(1, 13, 26, 43, 59, 62, 68)) +
+  labs(x = "Item", y = "Proportion", fill = "Score") +
+  theme_bw()
+```
+
+# NCA
+
+This is a disease-progression model of a questionnaire with no drug input, so
+there is no concentration-time profile and non-compartmental analysis does not
+apply. The model is validated by the instrument checks, the comparison with the
+Table I baseline scores and the progression-rate check above.
+
+# Assumptions and deviations
+
+* **The final three-latent-variable mixture model is not packaged.** The paper's
+  final model assigns the items to three latent variables (patient-reported,
+  sided and non-sided), with a `$MIXTURE` on which side was more affected at
+  baseline (58% right), a shift for the initially better side (2.11, SD 0.60),
+  separate slopes, and correlated baseline and slope random effects. It could not
+  be reconstructed from the published material, for these reasons:
+  * **Appendix IV discriminations are a copy of Appendix I.** In Appendix IV
+    (final model) 64 of the 68 printed `a_j` values are identical to the
+    single-latent-variable values in Appendix I, and the other four (items 17,
+    22, 37 and 62: 1.06, 1.14, 1.4, 1.6 against 1.1, 1.1, 1.5, 1.57) differ only
+    in rounding, while the difficulties differ in 66 of 68 items. The final-model
+    curves plotted in Appendix V do not match the printed `a_j`: for example,
+    item 50 (postural tremor, right hand) is printed with `a = 0.053`, which
+    would give an almost flat curve, but Appendix V shows its probability rising
+    from about 0.05 to about 0.85 across the plotted disability range.
+  * **Item 38 in Appendix IV** prints `b1 = 1.3` above `b2 = 0.53`, which breaks
+    the non-decreasing threshold constraint the Methods state; the sign of `b1`
+    is probably missing.
+  * **The random-effect block is unreported.** None of the slope variances, nor
+    the baseline-slope and slope-slope correlations of the Cholesky-parameterised
+    block, are given; the text states only that they were negative. The PR and
+    NSR slopes are given only as "around 0.02 units/month".
+  * The mixture over the more-affected side is a NONMEM `$MIXTURE` with an
+    estimated proportion, which would need the individual side assignment as a
+    covariate to simulate here.
+
+  The final model can be added if the authors' final parameter table becomes
+  available.
+* **Slope variability is fixed to zero.** The single-latent-variable model
+  estimated a between-subject variance on the slope, correlated -0.25 with
+  baseline disability (Results), but the variance is not reported in the paper
+  or its supplements. `etaslope_disab` is therefore `fixed(0)`, the correlation
+  cannot be carried, and every simulated subject progresses at the typical
+  0.02 units/month. Simulated between-subject spread in later visits is
+  consequently narrower than in Appendix III.
+* **Typical slope.** The value 0.02 per month is the paper's own rounded value
+  ("50 months ... by 1 standard deviation"); no more precise estimate is
+  printed.
+* **Thresholds near 50 above the previous one** (for example item 19:
+  1.0, 5.5, 55, 105) are the source's constraint for categories that were never
+  observed (Methods); they are carried as printed and make those categories
+  practically impossible.
+* **Part labels in Appendix I.** Item 31 is printed as "II. Rigidity - left upper
+  extremity" but is a Part III item; "interefer" (item 61) and "Hoehn and yahr"
+  (item 62) are typographical. Parts are assigned here by item number.
+* **Total score.** The Appendix III VPC sums all 68 items, while Table I reports
+  the sum of Parts I-III; the comparison above uses items 1-59 to match Table I.
+* **Medication.** PD medication was allowed after entry and its effect was not
+  modelled, so the slope combines disease progression with placebo and
+  treatment effects (Discussion).

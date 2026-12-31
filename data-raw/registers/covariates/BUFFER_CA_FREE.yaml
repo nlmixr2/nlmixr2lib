@@ -1,0 +1,34 @@
+names:
+- BUFFER_CA_FREE
+type: binary
+scope: general
+units: (binary)
+description: 'Binary flag recording which incubation buffer a sandwich-cultured hepatocyte
+  (SCHH) observation came from: `1` = Ca2+/Mg2+-free buffer containing EGTA, which
+  disrupts the tight junctions so that the contents of the bile canalicular networks
+  wash out into the medium and the measured cell lysate is Cells alone; `0` = standard
+  Ca2+-containing buffer, which maintains the tight junctions so that the canaliculi
+  retain drug and the measured cell lysate is Cells + Bile. This is the B-CLEAR paired-incubation
+  design that makes biliary clearance identifiable in sandwich-cultured hepatocytes,
+  and it is a property of the buffer the well was incubated in, not of the bioanalytical
+  method -- it is therefore distinct from the `ASSAY_<METHOD>` family. It is also
+  distinct from `CELLS_INTACT`, which records whether cells were lysed at all; here
+  the cells are intact under both levels and only the junctions between them differ.'
+reference_category: '`0` = standard Ca2+-containing buffer (tight junctions intact).
+  Structural, not a coefficient multiplier: the flag routes the biliary efflux flux,
+  so it has no associated `e_<cov>_<param>` coefficient. In the founding example it
+  selects between `d/dt(buffer) <- clbl * ctCells + kflux * bile -...` with a separate
+  accumulating `bile` state (level 0) and `d/dt(buffer) <- (clbl + clbile) * ctCells
+  -...` with `bile` held at zero (level 1).'
+example_models: Guo_2016_taurocholate_schh.R
+notes: General scope because the paired standard-versus-calcium-free incubation is
+  the defining design of the sandwich-cultured hepatocyte biliary-clearance assay
+  and is not specific to bile acids or to any one transporter; a new SCHH extraction
+  using the same design should reuse this name. Buffer identity (Hanks' balanced salt
+  solution in the founding example) is not encoded in the name because the calcium-free
+  manipulation, not the base salt solution, is what the flag captures. Where a paper
+  reports a biliary excretion index rather than fitting the paired incubations mechanistically,
+  no covariate is needed and this column should not be introduced.
+gloss: canonical for the calcium-free-buffer (open-tight-junction) flag in a sandwich-cultured
+  hepatocyte transport assay
+section: Drug exposure metrics

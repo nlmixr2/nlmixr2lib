@@ -1,0 +1,31 @@
+names:
+- LESION
+type: categorical
+scope: general
+units: (count)
+description: Integer identifier (`1`, `2`, ...) of the RECIST target lesion a tumour-size
+  record belongs to, when a model describes each lesion of a patient separately rather
+  than the patient's sum of longest diameters. Constant within a lesion; records of
+  different lesions interleave in time because all target lesions are measured at
+  the same imaging visit.
+reference_category: n/a -- used as a random-effect nesting level in `ini()` (`etalrbase_lesion
+  ~ var | LESION`), which gives each lesion of a patient its own within-patient deviation
+  on top of the between-patient eta that the patient's lesions share. Not referenced
+  in `model()`. rxode2 requires the event table to contain at least two distinct values,
+  also when the random effects are zeroed.
+source_aliases:
+- alias: j
+  note: '`j` -- the lesion subscript of Mistry 2018 (`L_ijk`, patient i, lesion j,
+    time k).'
+  from: bullet
+example_models:
+- Mistry_2018_vemurafenib_tumor.R
+- Mistry_2018_dabrafenib_tumor.R
+- Mistry_2018_trametinib_tumor.R
+- Krishnan_2021_docetaxel.R
+notes: Same nesting role as `MD_CATHETER` (simultaneous within-subject units), and
+  distinct from `OCC`, whose levels are successive occasions. Distinct from `NTARGET`,
+  the count of target lesions a patient has. The lesion numbering is positional; it
+  does not identify an anatomical site.
+gloss: canonical for the tumour target-lesion identifier within a subject
+section: Occasion / period (IOV)

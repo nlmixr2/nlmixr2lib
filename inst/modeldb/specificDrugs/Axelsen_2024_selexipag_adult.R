@@ -9,6 +9,11 @@ Axelsen_2024_selexipag_adult <- function() {
   # Time: hours". Table 1 labels CL "(1/h)" and the metabolite residual
   # error "(ug/mL)"; both are typographical slips -- see the vignette
   # Errata section.
+  paper_specific_parameters <- c(
+    "lk34_act",
+    "lk43_act"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "selexipag", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(analyte = "selexipag", units = "ug", specimen = "plasma", verified = TRUE),

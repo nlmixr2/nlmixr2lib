@@ -1,0 +1,21 @@
+names:
+- CONC_DPH111122_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied (time-invariant) concentration of the gamma-secretase inhibitor
+  DPH-111122 in the medium of an in-vitro cell culture, supplied as an exogenous covariate
+  that inhibits gamma-secretase cleavage of the APP C-terminal fragments C83 and C99.
+  Applied experimental concentration in the in-vitro matrix; distinct from a state-derived
+  plasma concentration (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+example_models:
+- Ortega_2013_dph111122_hekappwt_invitro.R
+- Ortega_2013_dph111122_hekappswe_invitro.R
+notes: 'Reference: enters the mixed-inhibition gamma-secretase rate laws of Ortega
+  2013 Table 2 as `X`; set to 0 for the drug-free control incubation. Specific scope
+  because the value is bound to DPH-111122 and to the in-vitro culture design. The
+  drug token drops the hyphen of the compound code. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family (nM sibling `CONC_DAPT_NM`).'
+gloss: canonical for static in-vitro DPH-111122 concentration driving a gamma-secretase
+  inhibition model
+section: Drug exposure metrics

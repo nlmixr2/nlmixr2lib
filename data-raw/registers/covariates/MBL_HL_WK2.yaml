@@ -1,0 +1,42 @@
+names:
+- MBL_HL_WK2
+type: continuous
+scope: specific
+units: week
+description: 'Per-subject half-life of the decline of the model-derived mycobacterial
+  load (MBL) over the first 2 weeks of anti-tuberculosis treatment, expressed in weeks.
+  A *model-derived* covariate: it is not measured directly but is a secondary metric
+  read out of an upstream longitudinal mycobacterial-load PK-PD model, which integrates
+  baseline bacterial burden, drug-resistance profile, prior anti-TB treatment and
+  individual drug exposure over time into a single early-bactericidal-activity summary.
+  A shorter half-life means faster bacterial clearance. Time-fixed per subject in
+  the models that use it: the source computes the metric prospectively from data up
+  to week 2 only (to avoid immortal-time bias) and carries the week-2 value forward
+  thereafter, so a single scalar per subject reproduces the model exactly.'
+source_aliases:
+- alias: HL2
+  note: '`HL2` (Lin 2024 paper symbol and data column; the subscript denotes "up to
+    week 2") -- used in `Lin_2024_TB_multistate.R`.'
+  from: bullet
+example_models: Lin_2024_TB_multistate.R
+notes: 'Reference: used as an exponential deviation `exp(beta * (MBL_HL_WK2 - ref))`.
+  Reference value observed: 0.69443 weeks (Lin 2024 cohort median, hardcoded in the
+  source NONMEM control stream and confirmed by Lin 2024 Figure 3, whose reference
+  individual has "0.69 weeks of half-life of bacterial clearance at Week 2"). Lin
+  2024 Figure 6 reports the 5th and 95th percentiles as 0.33 weeks (high clearance)
+  and 1.1 weeks (low clearance). Must be strictly positive. The intended source is
+  the half-life of the mycobacterial-load state of `modellib(''Svensson_2017_bedaquiline'')`,
+  whose `hl_i` is already in weeks -- no conversion is needed; supplying it from any
+  other longitudinal bacterial-load model is acceptable provided the half-life is
+  expressed in weeks and evaluated at week 2. Paired with `MBL_END`, the end-of-treatment
+  load from the same upstream model; the two share the `MBL_` prefix precisely because
+  they are different readouts of one underlying mycobacterial-load trajectory, and
+  the family extends naturally (`MBL_BASE`, `MBL_HL_WK8`,...). Distinct from `TTP_MGIT_BASE`,
+  which is a directly measured *baseline* culture-growth time rather than a model-derived
+  *rate* of on-treatment decline; the two are complementary and Lin 2024 retains both.
+  Specific scope because the cohort-median reference value is tied to the pooled TMC207-C208
+  + TMC207-C209 cohort; models reusing this canonical should document their own reference
+  in `covariateData[[MBL_HL_WK2]]$notes`.'
+gloss: canonical for model-derived half-life of mycobacterial-load decline through
+  week 2
+section: Infectious disease
