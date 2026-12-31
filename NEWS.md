@@ -2,6 +2,8 @@
 
 # development version
 
+- Add van den Brink 2018 quinpirole ([doi:10.1111/bph.14452](https://doi.org/10.1111/bph.14452)) — neuroendocrine (ACTH, GH, prolactin, TSH) multi-biomarker PK/PD in male Wistar rats.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
