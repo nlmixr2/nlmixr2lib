@@ -1,0 +1,22 @@
+names:
+- SNP_UGT1A7_RS17868323_HET
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the heterozygous stratum of the *UGT1A7*
+  387T>G single-nucleotide polymorphism (rs17868323; N129K/R131K region; UGT1A7*2/*3
+  haplotype-defining coding variant that alters UDP-glucuronosyltransferase 1A7 glucuronidation
+  activity). 1 = subject carries exactly one 387G variant allele (387T/G); 0 = otherwise
+  (the union of 387T/T wild-type homozygotes and 387G/G homozygous-variant carriers).
+  Time-fixed per subject (germline genotype).
+reference_category: 0 (387T/T wild-type homozygote; the homozygous-variant indicator
+  was not retained by the founding model, so homozygous-variant subjects share the
+  wild-type value).
+example_models:
+- Yamamoto_2018_axitinib.R
+notes: 'Auto-approved member of the `SNP_<GENE>_RS<rsid>` family. Yamamoto 2018 (axitinib
+  pharmacogenetics) retained only the heterozygote indicator of the three-level genotype
+  in its least-squares AUC regression; register a paired `SNP_UGT1A7_RS17868323_HOM`
+  if a future source resolves a distinct homozygous-variant effect.'
+gloss: canonical for UGT1A7 387T>G (rs17868323) heterozygote indicator
+section: Pharmacogenomic SNPs
