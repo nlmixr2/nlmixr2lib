@@ -1,0 +1,25 @@
+names:
+- receptor_response
+role: 'Percent of the maximal (full-agonist) response elicited at a receptor by an
+  agonist, used as the output of a static (no-PK, no-time) sigmoid Emax concentration-response
+  model of receptor activation. Algebraic: driven by an applied ligand concentration
+  (a `CONC_<DRUG>_<UNITS>` covariate) through `receptor_response = e0 + emax * L^hill
+  / (ec50^hill + L^hill)`, with no ODE state. The scale is percent of the reference
+  full-agonist maximum (a partial agonist plateaus below 100), with a non-zero drug-free
+  minimum `e0`.'
+source_aliases:
+- alias: Response%
+  note: '`Response%`, `Response (%max)` -- Leedale 2018 main-text Equation 1, supplement
+    Equation S1 and Figure 5A (the "HRH1 Agonist Response" dose-response, percent of
+    maximal response).'
+  from: header
+example_models: Leedale_2018_lisuride.R
+notes: Spelled-out algebraic PD-output name, following the ruling that gave `viral_inhibition`
+  and `recovery_pct`. In percent because the source assay and figure are in percent
+  of the maximal agonist response. Distinct from `prob_<endpoint>` (a landmark
+  exposure-response event probability on the 0-1 scale) and from `response_norm` (a
+  baseline-normalised indirect-response ODE state equal to 1 at the drug-free steady
+  state); this is an algebraic receptor-activation level relative to a full-agonist
+  maximum, not baseline-referenced and not an ODE state.
+gloss: canonical percent-of-maximal receptor-activation sigmoid Emax PD output
+section: Paper-specific PD-endpoint output states

@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Leedale 2018 lisuride ([doi:10.1016/j.isci.2018.05.012](https://doi.org/10.1016/j.isci.2018.05.012)) — in vitro histamine H1-receptor activation (CHO-K1 cells; murine tissue receptor abundances).
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

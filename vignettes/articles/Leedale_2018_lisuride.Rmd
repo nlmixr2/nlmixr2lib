@@ -1,0 +1,297 @@
+---
+title: "Off-target histamine H1-receptor activation by lisuride in vitro (Leedale 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Off-target histamine H1-receptor activation by lisuride in vitro (Leedale 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Leedale 2018 is a proof-of-concept study of a combined in vitro / in silico
+workflow for flagging off-target receptor toxicity. Its worked example is
+lisuride, a dopamine / serotonin agonist that is also an off-target partial
+agonist of the histamine H1 receptor. The paper has three modelling layers; only
+one of them is reproducible from the published numbers and is packaged here.
+
+The packaged layer is the **static sigmoid Emax concentration-response** for
+H1-receptor activation by lisuride, with a tissue-specific EC50 scaling. The
+response is percent of the maximal (histamine) agonist response:
+
+$$\text{response} = e_0 + e_{max}\,\frac{L^{n}}{EC_{50}^{\,n} + L^{n}}
+  \qquad \text{(Equation 1 / S1)}$$
+
+for lisuride concentration $L$ (covariate `CONC_LISURIDE_M`, mol/L). The CHO-K1
+fit (GraphPad Prism; Table 2 and supplement Table S4) gives $e_0$ (Min) =
+7.98 %, the asymptote Max = 36.55 % so the increment $e_{max}$ = Max $-$ Min =
+28.57 %, $EC_{50}$ = $1.076\times10^{-8}$ mol/L (logEC50 = $-7.968$), Hill
+$n$ = 0.8411, and the lisuride equilibrium dissociation constant $K_d$ =
+$8\times10^{-9}$ mol/L.
+
+The tissue-specific EC50 comes from the supplement derivation (section 2.1).
+Conserving the absolute number of bound receptors needed for a half-maximal
+response, a tissue with relative H1-receptor abundance $r$ (the CHO reference is
+$r = 1$) has
+
+$$EC_{50,i} = \frac{K_d\,EC_{50}}{(K_d + EC_{50})\,r - EC_{50}},$$
+
+so a more abundant receptor lowers the EC50 (raises potency). The nine murine
+tissue abundances are Table 3; the model carries $r$ as the parameter
+`receptor_rel`, held at the CHO reference 1 and set per tissue below.
+
+The two layers that are **not** packaged, because they cannot be reproduced from
+the published sources:
+
+* The histamine H1 **signalling-pathway model** (an 87-reaction stochastic Petri
+  net reduced to a ~45-state ODE system, supplement Tables S1-S3). The paper
+  states its time is qualitative and its fitted parameters (the conserved moiety
+  totals) are non-identifiable and reports them nowhere numerically, so its
+  Figure 2 / 3 outputs cannot be reproduced.
+* The lisuride **PBPK model** (Figure 6). It is built on the framework of Peters
+  (2008), which is not in the sources, and its lisuride physicochemical inputs
+  were taken from external databases rather than tabulated in the paper. Figure 6
+  (tissue response over time) therefore cannot be reproduced; its
+  concentration-domain content -- the tissue-specific response curves -- is
+  reproduced below as a function of concentration instead of time.
+
+- Citation: Leedale JA, Sharkey KJ, Colley HE, Norton AM, Peeney D, Mason CL,
+  Sathish JG, Murdoch C, Sharma P, Webb SD. A Combined In Vitro/In Silico
+  Approach to Identifying Off-Target Receptor Toxicity. iScience.
+  2018;4:84-96.
+- Article: <https://doi.org/10.1016/j.isci.2018.05.012>
+
+# Population
+
+These are cell-culture and tissue measurements, not people. The dose-response
+was measured by beta-arrestin recruitment in PathHunter CHO-K1 cells
+over-expressing the human histamine H1 receptor (DiscoverX), reported as percent
+of the maximal histamine response and fitted in GraphPad Prism (Figure 5A).
+Relative H1-receptor abundance per tissue was quantified by immunoblot
+densitometry of wild-type C57 mouse organ lysates (Figure 5B, C) and normalised
+to the CHO reference (Table 3). No between-cell variability or residual error was
+reported.
+
+The Table 3 abundances are relative to CHO. Figure 5C reports fold-change versus
+HeLa with HeLa and CHO expression levels of about 61 and 91; multiplying the
+Figure 5C fold-changes by 61/91 recovers the Table 3 values (large intestine
+$40\times61/91 = 26.8 \approx 25.90$; liver $17\times61/91 = 11.4 \approx
+11.63$), consistent with the EC50 having been measured in CHO cells.
+
+```{r tissues}
+tissues <- tibble::tribble(
+  ~tissue,            ~receptor_rel,
+  "CHO (reference)",   1.00,
+  "Heart",             5.60,
+  "Lungs",             3.56,
+  "Kidney",            6.64,
+  "Liver",            11.63,
+  "Skeletal muscle",   3.88,
+  "Brain",             5.78,
+  "Spleen",            5.83,
+  "Small intestine",   5.56,
+  "Large intestine",  25.90
+)
+knitr::kable(tissues, caption = "Relative H1-receptor abundance (Leedale 2018 Table 3; CHO reference = 1).")
+```
+
+# Source trace
+
+| Element | Source |
+|---|---|
+| Sigmoid Emax response `response = e0 + emax * L^hill / (ec50^hill + L^hill)` (output percent of maximal response) | Main text Equation 1; supplement Equation S1; Figure 5A |
+| `e0` (Min) = 7.98 % | Table 2 / Table S4, Min |
+| `emax` = Max $-$ Min = 36.55 $-$ 7.98 = 28.57 % | Table 2 / Table S4, Max and Min |
+| `lec50` = log(1.076e-8 mol/L) | Table S4 EC50; Table 2 logEC50 = $-7.968$; Figure 5A table |
+| `hill` = 0.8411 | Table 2 / Table S4 / Figure 5A, Hill slope |
+| `lkd` = log(8e-9 mol/L) | Table 2, Kd (from Bakker et al. 2004) |
+| Tissue EC50 `ec50_i = kd * ec50 / ((kd + ec50) * receptor_rel - ec50)` | Supplement section 2.1 |
+| `receptor_rel` per tissue (CHO reference = 1) | Table 3 |
+| `addSd` fixed at 0 | Table 2 reports parameter standard errors only; no residual error |
+
+# Derived tissue-specific EC50 values
+
+The closed form above is a deterministic function of the Table 2 / S4 fit and
+the Table 3 abundances, with no fitting. The nine tissue EC50 values follow.
+
+```{r ec50-tissue}
+ec50_cho <- 1.076e-8
+kd <- 8e-9
+ec50_tissue <- function(r) kd * ec50_cho / ((kd + ec50_cho) * r - ec50_cho)
+ec50_tab <- tissues |>
+  mutate(
+    EC50 = ec50_tissue(receptor_rel),
+    `EC50 (nmol/L)` = signif(EC50 * 1e9, 3),
+    `fold vs CHO` = signif(EC50 / ec50_cho, 3)
+  )
+ec50_tab |>
+  select(tissue, receptor_rel, `EC50 (nmol/L)`, `fold vs CHO`) |>
+  rename("Tissue" = tissue, "Relative abundance" = receptor_rel) |>
+  knitr::kable(caption = "Tissue-specific lisuride EC50 derived from Table 3 (supplement S2.1).")
+
+# Structural checks on the derivation.
+stopifnot(
+  # CHO reference recovers the measured EC50 exactly.
+  abs(ec50_tissue(1) - ec50_cho) < 1e-20,
+  # A more abundant receptor always lowers the EC50 (raises potency).
+  all(diff(ec50_tab$EC50[order(ec50_tab$receptor_rel)]) < 0),
+  # Every derived EC50 is positive (denominator stays positive for all r here).
+  all(ec50_tab$EC50 > 0)
+)
+```
+
+# Solving the packaged model
+
+The model has no PK and no time course; it maps a lisuride concentration (and a
+tissue, via `receptor_rel`) to a percent response. Each concentration is given
+its own time on one subject, and the tissue abundance is supplied per record, so
+one solve covers every tissue and concentration.
+
+```{r solve}
+mod <- rxode2::rxode2(nlmixr2lib::readModelDb("Leedale_2018_lisuride"))
+
+conc_grid <- c(0, 10^seq(-11, -4, length.out = 120)) # mol/L
+grid <- tidyr::expand_grid(tissues, CONC_LISURIDE_M = conc_grid) |>
+  mutate(id = as.integer(factor(tissue, levels = tissues$tissue)), evid = 0L) |>
+  group_by(id) |>
+  mutate(time = row_number() - 1) |>
+  ungroup()
+
+ev <- grid |> select(id, time, evid, CONC_LISURIDE_M, receptor_rel)
+sim <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+sim <- bind_cols(grid["tissue"], sim)
+
+# No subject failed to solve and the response stays on its physical scale.
+stopifnot(
+  !anyNA(sim$receptor_response),
+  all(sim$receptor_response >= -1e-6 * max(abs(sim$receptor_response)))
+)
+```
+
+# The lisuride CHO dose-response (Figure 5A)
+
+With `receptor_rel` at the CHO reference the model is the fitted lisuride curve
+of Figure 5A: it rises from the drug-free minimum 7.98 % to the partial-agonist
+plateau 36.55 %, passing through the midpoint 22.27 % at the EC50.
+
+```{r figure5a, fig.height = 4}
+cho <- dplyr::filter(sim, tissue == "CHO (reference)", CONC_LISURIDE_M > 0)
+ggplot(cho, aes(CONC_LISURIDE_M, receptor_response)) +
+  geom_line(colour = "purple", linewidth = 0.9) +
+  geom_hline(yintercept = c(7.98, 36.55), linetype = "dotted") +
+  geom_vline(xintercept = 1.076e-8, linetype = "dashed", colour = "grey50") +
+  scale_x_log10() +
+  labs(
+    x = "Lisuride concentration (mol/L)",
+    y = "Response (% of maximal agonist response)",
+    caption = "Replicates the lisuride curve of Leedale 2018 Figure 5A."
+  )
+
+# The model equals its own closed form, so these are exact (numerical) checks.
+emax_inc <- 36.55 - 7.98
+midpoint <- 7.98 + 0.5 * emax_inc
+at <- function(conc, r = 1) {
+  ec50 <- ec50_tissue(r)
+  7.98 + emax_inc * conc^0.8411 / (ec50^0.8411 + conc^0.8411)
+}
+cho_min <- dplyr::filter(sim, tissue == "CHO (reference)") |>
+  dplyr::slice_min(CONC_LISURIDE_M, n = 1)
+cho_max <- dplyr::filter(sim, tissue == "CHO (reference)") |>
+  dplyr::slice_max(CONC_LISURIDE_M, n = 1)
+stopifnot(
+  abs(cho_min$receptor_response - 7.98) < 1e-6,                       # L = 0 -> e0
+  # The model equals its own closed form exactly; with Hill 0.84 the grid's top
+  # concentration has nearly, not fully, reached the 36.55 % asymptote.
+  abs(cho_max$receptor_response - at(cho_max$CONC_LISURIDE_M)) < 1e-6,
+  cho_max$receptor_response > 36.5 && cho_max$receptor_response < 36.55,
+  abs(at(1.076e-8) - midpoint) < 1e-6                                 # L = EC50 -> midpoint
+)
+```
+
+# Tissue-specific concentration-response (Figure 6, concentration domain)
+
+Figure 6 of the paper plots the tissue response over time, driven by the
+non-reproducible PBPK concentrations. The concentration-domain content -- how
+the response curve shifts left as the receptor becomes more abundant -- is
+reproduced here directly from the derived tissue EC50 values. The curves share
+the same shape and plateau; only the potency (EC50) moves, so every tissue
+reaches the same midpoint response at its own EC50.
+
+```{r figure6, fig.height = 5}
+curves <- dplyr::filter(sim, CONC_LISURIDE_M > 0) |>
+  mutate(tissue = factor(tissue, levels = tissues$tissue))
+ggplot(curves, aes(CONC_LISURIDE_M, receptor_response, colour = tissue)) +
+  geom_line(linewidth = 0.8) +
+  scale_x_log10() +
+  labs(
+    x = "Lisuride concentration (mol/L)",
+    y = "Response (% of maximal agonist response)",
+    colour = "Tissue",
+    caption = "Tissue-specific lisuride H1 dose-response (cf. Leedale 2018 Figure 6, concentration domain)."
+  )
+```
+
+```{r figure6-checks}
+# The midpoint response is identical across tissues (only EC50 shifts), and the
+# most receptor-rich tissue (large intestine) is the most potent.
+resp_at_own_ec50 <- mapply(function(e, r) {
+  7.98 + emax_inc * e^0.8411 / (ec50_tissue(r)^0.8411 + e^0.8411)
+}, ec50_tab$EC50, ec50_tab$receptor_rel)
+stopifnot(
+  all(abs(resp_at_own_ec50 - midpoint) < 1e-6),
+  which.min(ec50_tab$EC50) == which.max(ec50_tab$receptor_rel)
+)
+```
+
+# Why there is no NCA
+
+The packaged model has no pharmacokinetics and no time course: it maps a static
+lisuride concentration to a receptor-activation percentage. A PKNCA analysis
+would have nothing to act on; the structural checks above (the closed-form EC50
+derivation and the dose-response plateaus and midpoints) take its place. `PKNCA`
+is loaded only for consistency with the other articles. To drive this response
+with dosing, supply `CONC_LISURIDE_M` from a lisuride PK model -- the role the
+paper's own (non-reproducible) PBPK plays.
+
+# Assumptions and deviations
+
+* **Only the Hill dose-response is packaged.** The paper's signalling-pathway
+  QSP model is explicitly non-identifiable with its fitted parameters reported
+  nowhere, and the illustrative lisuride PBPK uses the off-disk Peters (2008)
+  framework with physicochemical inputs drawn from external databases. Neither is
+  reproducible from the published sources, so neither is packaged.
+* **`emax` is the increment.** The register's `emax` is the maximal increment
+  above `e0`, so `emax` = Max $-$ Min = 28.57 %; at saturating concentration the
+  response approaches `e0 + emax` = 36.55 % (the paper's Max).
+* **Reference cell line.** The EC50 was measured in CHO cells; Table 3 abundances
+  are relative to CHO (confirmed above against Figure 5C and the HeLa/CHO
+  expression levels). The model's reference `receptor_rel` = 1 is therefore CHO.
+  The immunoblot densitometry was normalised to HeLa and then to CHO; the
+  derivation assumes the same absolute number of bound receptors gives a
+  half-maximal response in every tissue (supplement S2.1, stated by the authors
+  as a simplification in the absence of other information).
+* **Figure 6 is reproduced in the concentration domain.** The published Figure 6
+  is a time course driven by the PBPK; without the PBPK the tissue curves are
+  shown against concentration instead of time. The tissue EC50 values, which are
+  what the PBPK response depends on, are reproduced exactly.
+* **Tissue label.** Table 3 labels the `receptor_rel` = 3.88 value "skeletal
+  muscle"; Figure 6 labels the corresponding tissue "bone (BO)". The value is
+  used as published; the label discrepancy does not change it.
+* **Histamine.** Figure 5A also fits the full agonist histamine (Hill slope
+  0.9060, EC50 $1.531\times10^{-7}$ mol/L, plateau 100 %), but only the lisuride
+  curve carries the full Min / Max / Kd set of Table 2, so only lisuride is
+  packaged.
+* **No residual error.** Table 2 reports parameter standard errors only. `addSd`
+  is fixed at 0 and there are no random effects; the model is for deterministic
+  typical-value simulation.
+```
