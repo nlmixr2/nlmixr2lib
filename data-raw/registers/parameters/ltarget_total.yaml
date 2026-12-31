@@ -13,5 +13,10 @@ example_models:
 - Aoki_2024_intratarget_microdosing_pbpk.R
 - Ayyar_2024_givosiran.R
 - Gao_2012_exenatide_glucose_insulin_rat.R
+former_names:
+- name: lrtot
+  now: ltarget_total
+  models: 20
+  step: binding-state
 gloss: canonical log-transformed total target concentration
 section: Paper-named mechanistic parameters

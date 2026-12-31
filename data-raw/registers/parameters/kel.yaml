@@ -30,5 +30,54 @@ example_models:
 - Wilson_2015_sunitinib_irinotecan_mouse.R
 - Xia_2024_warfarin.R
 - Baklouti_2026_amoxicillin.R
+former_names:
+- name: cb
+  now: kel
+  models: 2
+  step: one-meaning
+- name: k1
+  now: kel_brain_csf_sas_spinal
+  models: 1
+  step: one-meaning
+- name: k2
+  now: kel_spinal_cord
+  models: 1
+  step: one-meaning
+- name: k3
+  now: kel_brain_csf
+  models: 1
+  step: one-meaning
+- name: k37
+  now: kel_xb
+  models: 1
+  step: one-meaning
+- name: k4
+  now: kel_brain
+  models: 1
+  step: one-meaning
+- name: phi
+  now: kel_waste
+  models: 6
+  step: one-meaning
+- name: du
+  now: kel_adalimumab
+  models: 1
+  step: binding-state
+- name: k03
+  now: kel_isf
+  models: 9
+  step: numbered-series
+- name: k5
+  now: kel_central
+  models: 1
+  step: numbered-series
+- name: kb
+  now: kel
+  models: 1
+  step: grandfathered-list
+- name: kf
+  now: kel_liver
+  models: 1
+  step: grandfathered-list
 gloss: canonical bare elimination rate constant (K-PD)
 section: Bare structural PK parameters

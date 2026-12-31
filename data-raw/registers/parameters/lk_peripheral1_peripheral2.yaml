@@ -29,6 +29,15 @@ notes: 'Deliberately NOT `lk23` / `lk32`: in registered models a bare `k23` is m
   / `lk21`. Ratified 2026-12-19 (PMC11387178). Follows the registered `k_<from>_<to>`
   directional-transfer family using full canonical compartment names (`peripheral1`,
   `peripheral2`).'
+former_names:
+- name: lk23
+  now: lk_peripheral1_peripheral2
+  models: 1
+  step: one-meaning
+- name: lk32
+  now: lk_peripheral2_peripheral1
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed peripheral1 <-> peripheral2 rate constants of a catenary
   model
 section: Log-transformed structural PK parameters

@@ -20,5 +20,14 @@ example_models:
 - Zecchin_2016_survival.R
 - Hansson_2013_sunitinib_os.R
 - Baaz_2023_panitumumab_folfox_dropout.R
+former_names:
+- name: alpha
+  now: alfa_haz
+  models: 1
+  step: grandfathered-list
+- name: lk
+  now: lalfa_haz
+  models: 1
+  step: grandfathered-list
 gloss: canonical log-transformed Weibull shape of a baseline hazard
 section: Paper-named mechanistic parameters

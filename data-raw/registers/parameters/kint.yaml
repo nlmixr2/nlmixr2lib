@@ -6,5 +6,38 @@ role: First-order internalisation rate constant for receptor-mediated endocytosi
 example_models:
 - Aguiar_2021_ustekinumab.R
 - Jamois_2025_tocilizumab_ra.R
+former_names:
+- name: lkdeg2
+  now: lkint
+  models: 1
+  step: one-meaning
+- name: lki
+  now: lkint
+  models: 1
+  step: one-meaning
+- name: kint_free
+  now: kint_unbound
+  models: 3
+  step: binding-state
+- name: k_int
+  now: kint
+  models: 2
+  step: grandfathered-list
+- name: k_int_l
+  now: kint_l
+  models: 1
+  step: grandfathered-list
+- name: ke1
+  now: kint_egf
+  models: 1
+  step: grandfathered-list
+- name: kp
+  now: kint_fgfr3_dimer
+  models: 1
+  step: grandfathered-list
+- name: lkep
+  now: lkint
+  models: 2
+  step: grandfathered-list
 gloss: canonical internalisation rate
 section: Paper-named mechanistic parameters

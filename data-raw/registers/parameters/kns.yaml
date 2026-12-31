@@ -32,5 +32,10 @@ notes: 'Unitless by construction, so it takes no `l` prefix requirement and is w
   for the molecular-weight-ratio signature `MW_drug / MW_protein * 1e6`: `Said_2025_imatinib.R`''s
   `L = 11700` looks like a new binding parameter but is a unit conversion (493.6 /
   42000 * 1e6), correctly hardcoded in `model()` with the arithmetic in a comment.'
+former_names:
+- name: pl
+  now: kns_liver
+  models: 4
+  step: one-meaning
 gloss: canonical linear non-saturable protein-binding constant
 section: Paper-named mechanistic parameters

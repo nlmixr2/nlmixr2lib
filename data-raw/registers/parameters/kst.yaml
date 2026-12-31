@@ -24,5 +24,18 @@ example_models:
 notes: Some PBPK models compute these in place as `model()` literals rather than exponentiating
   an `ini()` entry; register them in `ini()` whenever the source paper reports them
   as optimised quantities.
+former_names:
+- name: kloss
+  now: kfeces
+  models: 1
+  step: one-meaning
+- name: k_feces
+  now: kfeces
+  models: 1
+  step: grandfathered-list
+- name: kb
+  now: kbile
+  models: 2
+  step: grandfathered-list
 gloss: canonical bare gastrointestinal transit and enterohepatic rate constants
 section: Bare structural PK parameters

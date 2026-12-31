@@ -20,6 +20,27 @@ notes: 'Registered 2026-12-02 (operator ruling, sidecar maint-mab-canonical-rena
   About 59 other models spell some second absorption rate `lka2`; their meanings were
   not audited here (follow-up proposed), and `addSecondAbsorption()`''s default name
   is unchanged.'
+former_names:
+- name: lka2
+  now: lka_depot2
+  models: 34
+  step: one-meaning
+- name: lka2_sdz
+  now: lka_depot2_sdz
+  models: 1
+  step: one-meaning
+- name: lka2_150
+  now: lka_depot2_dose150
+  models: 1
+  step: grandfathered-list
+- name: lka2_f1
+  now: lka_depot2_f1
+  models: 1
+  step: grandfathered-list
+- name: lka2_f2
+  now: lka_depot2_f2
+  models: 1
+  step: grandfathered-list
 gloss: canonical log-transformed absorption rate constant out of a second, parallel
   depot
 section: Bare structural PK parameters

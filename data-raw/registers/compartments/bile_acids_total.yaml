@@ -23,5 +23,10 @@ notes: Spelled out rather than abbreviated to `tba`, by the maintainers' prefere
   it. Distinct from `c4`, the bile-acid synthesis intermediate, and from `bile_transit`
   / `a_bile`, which carry drug amounts in bile rather than the endogenous bile-acid
   pool.
+former_names:
+- name: total_bile_acids
+  now: bile_acids_total
+  models: 6
+  step: binding-state
 gloss: canonical serum total bile acids PD output
 section: Lab values and endogenous biomarker compartments

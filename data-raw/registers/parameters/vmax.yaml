@@ -6,5 +6,70 @@ example_models:
 - Jiang_2016_clopidogrel.R
 - Parsley_2019_voriconazole_penguin_mm.R
 notes: Replaces the deprecated `vm` name.
+former_names:
+- name: k2ci
+  now: vmax_uptake
+  models: 1
+  step: one-meaning
+- name: kf1
+  now: vmax_insr_pinsr
+  models: 1
+  step: one-meaning
+- name: vmax1
+  now: vmax
+  models: 1
+  step: one-meaning
+- name: vmax1
+  now: vmax_alpha_secretase_app
+  models: 6
+  step: one-meaning
+- name: k3v
+  now: vmax_carboxydabrafenib_desmethyldabrafenib
+  models: 1
+  step: numbered-series
+- name: k4v
+  now: vmax_cyp2c19_desmethyldabrafenib
+  models: 1
+  step: numbered-series
+- name: vmax3
+  now: vmax_gamma_secretase_c83
+  models: 6
+  step: numbered-series
+- name: vmax4
+  now: vmax_gamma_secretase_c99
+  models: 6
+  step: numbered-series
+- name: vmax5
+  now: vmax_alpha_secretase_c99
+  models: 6
+  step: numbered-series
+- name: vmax_10
+  now: vmax_dephosphorylation_shc
+  models: 1
+  step: numbered-series
+- name: vmax_12
+  now: vmax_deactivation_ras
+  models: 1
+  step: numbered-series
+- name: vmax_24
+  now: vmax_dephosphorylation_erk
+  models: 1
+  step: numbered-series
+- name: vmax_35
+  now: vmax_phosphorylation_pten
+  models: 1
+  step: numbered-series
+- name: vmax_35_reverse
+  now: vmax_dephosphorylation_pten
+  models: 1
+  step: numbered-series
+- name: vmax_4
+  now: vmax_dephosphorylation_erbb2_erbb3
+  models: 1
+  step: numbered-series
+- name: vmax_40
+  now: vmax_phosphorylation_akt
+  models: 1
+  step: numbered-series
 gloss: canonical bare Michaelis-Menten Vmax
 section: Bare structural PK parameters

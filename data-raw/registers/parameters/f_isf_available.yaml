@@ -13,5 +13,10 @@ example_models:
 - Tsiros_2026_bevacizumab_mpbpk.R
 - Yuan_2019_concizumab.R
 - Zheng_2020_CNTO5048_mouse_mpbpk.R
+former_names:
+- name: kp
+  now: f_isf_available
+  models: 8
+  step: grandfathered-list
 gloss: interstitial fraction available to antibody
 section: Parameters shared within one model lineage

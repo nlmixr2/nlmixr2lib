@@ -13,5 +13,10 @@ source_aliases:
   note: '`FoldUptake`, `CLew/iw`, `Cluptake`'
   from: header
 example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+former_names:
+- name: lslu
+  now: lfold_uptake_subcutaneous_lymph
+  models: 1
+  step: one-meaning
 gloss: canonical active uptake transporter fold multiplier
 section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

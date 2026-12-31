@@ -24,5 +24,46 @@ notes: Documented 2026-09-01 alongside `lrbase`, for the same reason -- an estab
   the attained plateau level rather than the increment** -- that is `lrmax_<output>`;
   the two differ by the baseline and silently substituting one for the other misstates
   every prediction whose baseline is not zero.
+former_names:
+- name: lgmax
+  now: lemax_fpg
+  models: 1
+  step: one-meaning
+- name: lgmax
+  now: lemax_glucose_production
+  models: 1
+  step: one-meaning
+- name: lgmax
+  now: lemax_reabsorption_glucose
+  models: 2
+  step: one-meaning
+- name: lmu_s
+  now: lemax_il6_ps_min
+  models: 1
+  step: one-meaning
+- name: lphi
+  now: lemax_clearance_immune
+  models: 2
+  step: one-meaning
+- name: lt50
+  now: lemax_dp_t50
+  models: 4
+  step: one-meaning
+- name: lt50
+  now: lemax_t50
+  models: 2
+  step: one-meaning
+- name: lemax_free
+  now: lemax_unencapsulated
+  models: 1
+  step: binding-state
+- name: lumax
+  now: lemax_uge
+  models: 3
+  step: grandfathered-list
+- name: lgamma
+  now: limax_feedback
+  models: 1
+  step: lgamma
 gloss: canonical log-transformed maximal drug-effect increment
 section: Paper-named mechanistic parameters

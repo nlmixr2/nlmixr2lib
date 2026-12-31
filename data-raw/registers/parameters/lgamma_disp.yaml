@@ -10,6 +10,11 @@ example_models:
 - Reed_2024_fentanyl_horse.R
 - Yu_2026_dexamethasone_horse_mpbpk.R
 notes: The `_disp` suffix keeps it apart from `lgamma`, the growth-law shape exponent.
+former_names:
+- name: lgamma_sf
+  now: lgamma_disp_sf
+  models: 1
+  step: lgamma
 gloss: canonical log-transformed terminal hybrid rate constant of a tri-exponential
   disposition
 section: Paper-named mechanistic parameters

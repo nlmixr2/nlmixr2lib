@@ -14,5 +14,18 @@ example_models:
 - Netterberg_2020_atezolizumab_os_c2yasot.R
 - Netterberg_2020_atezolizumab_os_c2ye.R
 - Netterberg_2020_atezolizumab_os_c5mald.R
+former_names:
+- name: kshr_drug_smoke_never
+  now: kshrink_drug_smoke_never
+  models: 5
+  step: grandfathered-list
+- name: lkshr_drug
+  now: lkshrink_drug
+  models: 5
+  step: grandfathered-list
+- name: lkshr_il18
+  now: lkshrink_il18
+  models: 5
+  step: grandfathered-list
 gloss: tumour shrinkage rate constant
 section: Parameters shared within one model lineage

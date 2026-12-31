@@ -37,5 +37,10 @@ notes: Ratified 2026-09-29 with the Paioni 2021 extraction (PMC8541459); `Zhang_
   decline rate after the peak, in the single exponential model, as the fast component
   of the bi-exponential one (with `lbeta`, `e0_fast`, `e0_slow`) and as the post-peak
   rate of the up-and-down trajectory model.
+former_names:
+- name: alpha_tot
+  now: alpha_total
+  models: 1
+  step: binding-state
 gloss: canonical log-transformed distribution-phase hybrid disposition rate constant
 section: Log-transformed structural PK parameters

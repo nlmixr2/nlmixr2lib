@@ -8,6 +8,11 @@ example_models:
 - AnlikerOrt_2023_ACT10146470.R
 - GonzalezSales_2015_testosterone.R
 - Jung_2026_pcab_mbma.R
+former_names:
+- name: a0
+  now: amp_circadian_tsh
+  models: 1
+  step: grandfathered-list
 gloss: canonical amplitude of a circadian cosine oscillation, log-transformed and
   bare
 section: Paper-named mechanistic parameters

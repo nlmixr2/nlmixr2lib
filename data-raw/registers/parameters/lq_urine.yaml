@@ -18,5 +18,14 @@ notes: 'Ratified by the maintainers 2026-09-02 (PMC2895455, in preference to wid
   The two are the same physical dimension and could be numerically equal in a given
   paper, but they occupy different structural roles, and the register''s standing
   warning against giving one name two meanings applies.'
+former_names:
+- name: qu_dt_cd
+  now: q_urine_dt_cd
+  models: 2
+  step: binding-state
+- name: qu_pt_dt
+  now: q_urine_pt_dt
+  models: 2
+  step: binding-state
 gloss: canonical urine flow through the renal tubule
 section: Paper-named mechanistic parameters

@@ -9,6 +9,11 @@ example_models:
 - Cai_2024_als_os_placebo_mbma.R
 - Liu_2026_ipf_mortality_placebo_mbma.R
 - Sheng_2024_sugemalimab_os.R
+former_names:
+- name: lsigma_pfs
+  now: lsd_log_time_pfs
+  models: 2
+  step: grandfathered-list
 gloss: canonical scale parameter (SD of log time) of a log-normal time-to-event distribution,
   log-transformed and bare
 section: Paper-named mechanistic parameters

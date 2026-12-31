@@ -1,0 +1,8 @@
+step	date	title	rule
+one-meaning	2026-12-29	One parameter name, one meaning	A name that several papers used for unrelated quantities (`lklag`, `lki`, `llambda`) is split: each use takes the registered name of its quantity, or a new descriptive one.
+binding-state	2026-12-29	Binding state in full and last	`unbound`, `bound` and `total` are written in full and placed last (`Cc_unbound`, `fu_plasma`, `target_total`); `Cu` for copper becomes `copper`; urine is spelled out.
+numbered-series	2026-12-30	Numbered series completed	A series renamed in part by the earlier steps (`kon_1`, `kon_2`, ...) is renamed as a whole, so its members still read alike.
+grandfathered-list	2026-12-30	The grandfathered parameter list is retired	The 189 names left on `inst/references/unregistered-parameter-names.txt` that more than one paper used are settled: registered where the meaning is shared, renamed where it is not.
+friberg-feedback	2026-12-30	The Friberg feedback exponent is pow_feedback	`gamma` in `(circ0 / circ)^gamma` becomes `pow_feedback`, or `pow_feedback_<lineage>` where a model has one per cell lineage.
+lgamma	2026-12-31	lgamma has one meaning	`lgamma` stays for the shape exponent of a generalized logistic growth term; every other `lgamma` / `lgamma_<x>` takes the name of what it is.
+gamma-x	2026-12-31	No parameter is gamma_<x> for want of a name	Every natural-scale `gamma_<x>` takes the name of what it is; the `lgamma` register entry becomes an exact name.

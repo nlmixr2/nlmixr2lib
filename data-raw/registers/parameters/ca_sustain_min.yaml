@@ -46,6 +46,11 @@ name_notes:
 example_models:
 - Chakravartula_2024_fentanyl_pediatric.R
 - Mann_2022_respiratory_physiology.R
+former_names:
+- name: p1_chronic
+  now: pow_opioid_chemoreflex_chronic
+  models: 2
+  step: numbered-series
 gloss: canonical parameters shared by the Chakravartula 2024 and Mann 2022 models,
   part 2 of 3
 section: Parameters shared within one model lineage

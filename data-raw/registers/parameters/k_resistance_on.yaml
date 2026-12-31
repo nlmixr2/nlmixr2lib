@@ -6,5 +6,14 @@ example_models:
 - Clewe_2018_rifampicin.R
 - Deroche_2023_ceftolozanetazobactam_AmpC.R
 - Mohamed_2012_colistin.R
+former_names:
+- name: llam
+  now: lk_resistance_on
+  models: 1
+  step: one-meaning
+- name: llambda
+  now: lk_resistance_on
+  models: 11
+  step: one-meaning
 gloss: canonical rate constant of the onset of adaptive resistance
 section: Paper-named mechanistic parameters

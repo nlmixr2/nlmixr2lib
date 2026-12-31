@@ -8,5 +8,10 @@ example_models:
 - Bloomingdale_2021_mab_brain_mpbpk_human.R
 - Dua_2015_tmdd_fcrn_recycling.R
 - Kwak_2024_mdtcsFc_mouse.R
+former_names:
+- name: lkon1
+  now: lkon_fcrn
+  models: 5
+  step: one-meaning
 gloss: canonical drug-FcRn association rate constant, log-transformed and bare
 section: Paper-named mechanistic parameters

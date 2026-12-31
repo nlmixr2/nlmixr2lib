@@ -5,5 +5,10 @@ role: Rate-determining hepatic elimination fraction.
 example_models:
 - Asaumi_2022_talinolol_rifampicin_pbpk.R
 - Nishiyama_2019_metformin_pbpk.R
+former_names:
+- name: beta
+  now: beta_liver
+  models: 4
+  step: grandfathered-list
 gloss: canonical rate-determining hepatic elimination fraction
 section: Paper-named mechanistic parameters

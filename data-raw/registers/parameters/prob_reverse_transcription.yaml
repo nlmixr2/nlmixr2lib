@@ -7,5 +7,10 @@ name_notes:
 example_models:
 - Duwal_2018_dolutegravir.R
 - Duwal_2019_efavirenz.R
+former_names:
+- name: rho_rev
+  now: prob_reverse_transcription
+  models: 2
+  step: grandfathered-list
 gloss: probability of completing reverse transcription
 section: Parameters shared within one model lineage

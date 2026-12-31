@@ -37,5 +37,46 @@ notes: Carried on the linear scale because the source estimates them untransform
   to the acrophase modulo the period; keep the printed value so it matches the source
   table. The time origin is the model's time axis (for Carreno 2025, time after the
   first dose), not clock time, unless the model says otherwise.
+former_names:
+- name: tacro12_dbp
+  now: tacro2_dbp
+  models: 1
+  step: numbered-series
+- name: tacro12_sbp
+  now: tacro2_sbp
+  models: 1
+  step: numbered-series
+- name: tacro24_dbp
+  now: tacro1_dbp
+  models: 1
+  step: numbered-series
+- name: tacro24_sbp
+  now: tacro1_sbp
+  models: 1
+  step: numbered-series
+- name: tacro8_dbp
+  now: tacro3_dbp
+  models: 1
+  step: numbered-series
+- name: tacro8_sbp
+  now: tacro3_sbp
+  models: 1
+  step: numbered-series
+- name: acrophase_12h
+  now: tacro2
+  models: 2
+  step: grandfathered-list
+- name: acrophase_24h
+  now: tacro1
+  models: 5
+  step: grandfathered-list
+- name: acrophase_6h
+  now: tacro4
+  models: 2
+  step: grandfathered-list
+- name: acrophase_8h
+  now: tacro3
+  models: 1
+  step: grandfathered-list
 gloss: canonical bare acrophases of a multi-harmonic cosine rhythm
 section: Paper-named mechanistic parameters

@@ -18,5 +18,30 @@ example_models:
 notes: Papers write it `gamma`. Not `lhill`, which is the exponent of a sigmoid with
   an `ec50`. An exponent on a biomarker or precursor that drives a turnover rate is
   a different quantity and is named for that driver.
+former_names:
+- name: lgamma
+  now: lpow_drug_effect
+  models: 5
+  step: lgamma
+- name: lgamma_PT
+  now: lpow_drug_effect_PT
+  models: 2
+  step: lgamma
+- name: lgamma_antiFXa
+  now: lpow_drug_effect_antiFXa
+  models: 2
+  step: lgamma
+- name: lgamma_oas
+  now: lpow_drug_effect_oas
+  models: 1
+  step: lgamma
+- name: gamma_mcv
+  now: pow_drug_effect_mcv
+  models: 1
+  step: gamma-x
+- name: gamma_p21_bortezomib
+  now: pow_drug_effect_p21
+  models: 1
+  step: gamma-x
 gloss: canonical exponent of a power-function drug effect
 section: Paper-named mechanistic parameters

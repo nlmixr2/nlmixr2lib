@@ -18,5 +18,22 @@ example_models:
 - Goggin_2004_emfilermin.R
 - Heathman_2024_efavirenz.R
 - FDA_2007_terbinafine.R
+former_names:
+- name: ld
+  now: ld1
+  models: 1
+  step: one-meaning
+- name: lt0
+  now: ld1
+  models: 1
+  step: one-meaning
+- name: ltau
+  now: ld1
+  models: 1
+  step: one-meaning
+- name: ltrel
+  now: ld1
+  models: 1
+  step: grandfathered-list
 gloss: canonical log-transformed zero-order absorption duration
 section: Log-transformed structural PK parameters

@@ -17,5 +17,22 @@ notes: Registered 2026-12-24. The logistic carrying capacity of a self-limiting 
   state -- not a receptor / protein binding capacity (`lbmax`) and not a maximal drug
   effect (`emax` / `rmax`). Pairs with `kgrow` (the growth-rate constant) and `kkill`
   (the kill-rate constant).
+former_names:
+- name: l
+  now: popmax
+  models: 2
+  step: one-meaning
+- name: tcmax
+  now: popmax
+  models: 1
+  step: one-meaning
+- name: k0
+  now: popmax_tumor
+  models: 1
+  step: grandfathered-list
+- name: tvmax_tumor
+  now: popmax_tumor
+  models: 2
+  step: grandfathered-list
 gloss: canonical logistic carrying-capacity level of a growth state
 section: Paper-named mechanistic parameters

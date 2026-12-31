@@ -8,5 +8,10 @@ source_aliases:
 example_models:
 - Aguiar_2021_ustekinumab.R
 - Hibma_2026_elranatamab.R
+former_names:
+- name: total_target
+  now: target_total
+  models: 90
+  step: binding-state
 gloss: canonical total target compartment
 section: Standard drug-disposition compartments

@@ -45,5 +45,30 @@ notes: Bare counterparts of `k12` / `k21` / `k13` / `k31` / `k14` / `k41`; see t
   -- `k_23` and `K24` both become `lk12` in the example models above. Prefer a role-based
   `k_<from>_<to>` name (or `kin_<tissue>` / `kout_<tissue>`) whenever the compartment
   at the far end is anatomically named rather than a generic `peripheral<n>`.
+former_names:
+- name: lk23
+  now: lk12
+  models: 3
+  step: one-meaning
+- name: lk32
+  now: lk21
+  models: 3
+  step: one-meaning
+- name: lk56
+  now: lk12_mpa
+  models: 2
+  step: one-meaning
+- name: lk65
+  now: lk21_mpa
+  models: 2
+  step: one-meaning
+- name: lkn
+  now: lk21
+  models: 1
+  step: grandfathered-list
+- name: lksp
+  now: lk12
+  models: 1
+  step: grandfathered-list
 gloss: canonical log-transformed inter-compartmental rate constants
 section: Log-transformed structural PK parameters

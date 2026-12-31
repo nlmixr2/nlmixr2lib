@@ -56,5 +56,26 @@ notes: 'Preferred over `llambda0_<event>`, because `llambda0` already has a non-
   and a piecewise-constant hazard over consecutive time windows (`lhaz_base_p1`, `lhaz_base_p2`,
   `lhaz_base_p3`, `Sheng_2026_sugemalimab_pfs_bicr.R`, `Sheng_2026_sugemalimab_pfs_inv.R`).
   Not `llambda0_`, which `Fan_2026` uses for a zero-order thymic output.'
+former_names:
+- name: lambda0
+  now: haz_base
+  models: 1
+  step: one-meaning
+- name: lbase
+  now: lhaz_base
+  models: 4
+  step: one-meaning
+- name: llambda
+  now: lhaz_base
+  models: 3
+  step: one-meaning
+- name: llambda0
+  now: lhaz_base
+  models: 2
+  step: one-meaning
+- name: b0
+  now: lhaz_base
+  models: 2
+  step: numbered-series
 gloss: canonical log-transformed baseline hazard of a time-to-event model
 section: Paper-named mechanistic parameters

@@ -7,5 +7,10 @@ name_notes:
 example_models:
 - Larizza_2018_insulinMinimalModel.R
 - Ohashi_2018_insulinCpeptideClearance.R
+former_names:
+- name: gthresh
+  now: glucose_threshold
+  models: 2
+  step: grandfathered-list
 gloss: glucose threshold of insulin secretion
 section: Parameters shared within one model lineage

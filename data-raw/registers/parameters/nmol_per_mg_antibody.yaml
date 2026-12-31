@@ -7,5 +7,10 @@ name_notes:
 example_models:
 - Voronova_2021_imaradenant_mouse_qsp.R
 - vandenMaagdenberg_2025_a2ar_tme_qsp.R
+former_names:
+- name: convf_mab
+  now: nmol_per_mg_antibody
+  models: 2
+  step: grandfathered-list
 gloss: antibody dose unit conversion
 section: Parameters shared within one model lineage

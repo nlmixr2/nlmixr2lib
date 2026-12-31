@@ -9,5 +9,10 @@ example_models:
 - Yang_2014_methylphenidate_human_child_pbpk.R
 - Yang_2014_methylphenidate_monkey_adult_pbpk.R
 - Yang_2016_methylphenidate_pbpk.R
+former_names:
+- name: f_hydrol_gut
+  now: f_hydrolysis_gut
+  models: 4
+  step: grandfathered-list
 gloss: fraction of gut loss by hydrolysis
 section: Parameters shared within one model lineage

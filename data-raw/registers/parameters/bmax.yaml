@@ -14,5 +14,10 @@ example_models:
 - Nielsen_2011_cefuroxime.R
 - Svensson_2016_rifampicin.R
 - OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+former_names:
+- name: k2ci
+  now: bmax_uptake
+  models: 1
+  step: one-meaning
 gloss: canonical bare maximum binding capacity
 section: Bare structural PK parameters

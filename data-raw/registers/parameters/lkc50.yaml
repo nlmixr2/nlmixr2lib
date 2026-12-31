@@ -12,5 +12,34 @@ example_models:
 - Tam_2011_aucDependentKill.R
 - Betts_2019_pf_06671008_qsp.R
 - Betts_2020_PF06804103_bt474_mouse_tgi.R
+former_names:
+- name: beta2
+  now: kc50_stationary
+  models: 4
+  step: grandfathered-list
+- name: kc50_ir_tob
+  now: kc50_ir_tobramycin
+  models: 3
+  step: grandfathered-list
+- name: kc50_ri_tob
+  now: kc50_ri_tobramycin
+  models: 3
+  step: grandfathered-list
+- name: kc50_ss_tob
+  now: kc50_ss_tobramycin
+  models: 3
+  step: grandfathered-list
+- name: lkc50_ir_tob
+  now: lkc50_ir_tobramycin
+  models: 1
+  step: grandfathered-list
+- name: lkc50_ri_tob
+  now: lkc50_ri_tobramycin
+  models: 1
+  step: grandfathered-list
+- name: lkc50_ss_tob
+  now: lkc50_ss_tobramycin
+  models: 1
+  step: grandfathered-list
 gloss: canonical log-transformed concentration of half-maximal kill rate
 section: Paper-named mechanistic parameters

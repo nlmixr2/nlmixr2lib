@@ -7,5 +7,18 @@ example_models:
 - Kovalenko_2020_dupilumab.R
 notes: Pairs with `mtt`, `fr`, `ktr` in the mean-absorption-time / fraction-of-MAT
   family.
+former_names:
+- name: lmtt1
+  now: lmat_fast
+  models: 1
+  step: one-meaning
+- name: lmtt2
+  now: lmat_slow
+  models: 1
+  step: one-meaning
+- name: lmat01
+  now: lmat_nocrs_crs
+  models: 1
+  step: numbered-series
 gloss: canonical mean absorption time
 section: Paper-named mechanistic parameters

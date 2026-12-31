@@ -13,5 +13,42 @@ example_models:
 - Zhang_2022_ormutivimab.R
 notes: Pairs with `lhill` (Hill exponent). The bare name `ec50` is for use in `model`
   derivations.
+former_names:
+- name: lc50
+  now: lec50
+  models: 1
+  step: one-meaning
+- name: lc50
+  now: lec50_cl
+  models: 3
+  step: one-meaning
+- name: lphi
+  now: lec50_kill_effector
+  models: 3
+  step: one-meaning
+- name: ltheta
+  now: lec50_clearance_immune
+  models: 2
+  step: one-meaning
+- name: ltheta
+  now: lec50_kill_effector
+  models: 1
+  step: one-meaning
+- name: ltheta
+  now: lec50_refractory_immune
+  models: 1
+  step: one-meaning
+- name: lk2_50
+  now: lec50_kill
+  models: 1
+  step: numbered-series
+- name: lb3
+  now: lec50_infectiousness
+  models: 3
+  step: grandfathered-list
+- name: lce50
+  now: lec50
+  models: 2
+  step: grandfathered-list
 gloss: canonical log-transformed effect-compartment EC50
 section: Paper-named mechanistic parameters

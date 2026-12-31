@@ -31,5 +31,10 @@ notes: 'Distinct from `lbeta_cl` (exponential-nonlinear-clearance slope) and fro
   The slower exponent of a phenomenological bi-exponential decline of a log-scale
   response takes this name too (Watson 2022, persistence phase of the log10 viral
   load, with intercept `e0_slow`).'
+former_names:
+- name: beta_tot
+  now: beta_total
+  models: 1
+  step: binding-state
 gloss: canonical log-transformed second hybrid disposition rate constant
 section: Log-transformed structural PK parameters

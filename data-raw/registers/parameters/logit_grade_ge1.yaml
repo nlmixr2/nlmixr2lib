@@ -13,5 +13,18 @@ example_models:
 - Schindler_2017_sunitinib_fatigue.R
 - Schindler_2017_sunitinib_hfs.R
 - Schmulenson_2020_capecitabine_hfs.R
+former_names:
+- name: alpha1
+  now: logit_grade_ge1
+  models: 4
+  step: grandfathered-list
+- name: b2
+  now: dlogit_grade_ge2
+  models: 3
+  step: grandfathered-list
+- name: b3
+  now: dlogit_grade_ge3
+  models: 3
+  step: grandfathered-list
 gloss: 'baseline cumulative logits of a proportional-odds graded score, as a first logit and increments'
 section: Parameters shared within one model lineage

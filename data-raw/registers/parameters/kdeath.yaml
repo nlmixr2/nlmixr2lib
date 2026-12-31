@@ -39,5 +39,70 @@ notes: '**Deliberately not named `kd`, and deliberately not merged into `kk`.** 
   loss term encoded here, and from `kdeg` (first-order degradation of a turnover pool,
   a synthesis/degradation-balance concept rather than a growth-law loss term). Paired
   with `p`.'
+former_names:
+- name: delta2
+  now: kdeath_ctl_tumor
+  models: 1
+  step: one-meaning
+- name: delta_p
+  now: kdeath_plasma_b
+  models: 2
+  step: one-meaning
+- name: kd1
+  now: kdeath_tn
+  models: 1
+  step: one-meaning
+- name: kd4
+  now: kdeath_tumor
+  models: 1
+  step: one-meaning
+- name: kd5
+  now: kdeath_te3
+  models: 1
+  step: one-meaning
+- name: ld
+  now: lkdeath_target
+  models: 3
+  step: one-meaning
+- name: lde
+  now: lkdeath_cd8
+  models: 3
+  step: one-meaning
+- name: lkk
+  now: lkdeath
+  models: 3
+  step: one-meaning
+- name: lmu
+  now: lkdeath
+  models: 1
+  step: one-meaning
+- name: lmu_s
+  now: lkdeath_plasmablast
+  models: 2
+  step: one-meaning
+- name: ltau
+  now: lkdeath_tumor_damaged
+  models: 1
+  step: one-meaning
+- name: deltaY
+  now: kdeath_ctl
+  models: 1
+  step: numbered-series
+- name: kd3
+  now: kdeath_te2
+  models: 1
+  step: numbered-series
+- name: d0
+  now: kdeath
+  models: 2
+  step: grandfathered-list
+- name: kb
+  now: kdeath_osteoblast
+  models: 2
+  step: grandfathered-list
+- name: kdl
+  now: kdeath_leukocyte
+  models: 1
+  step: grandfathered-list
 gloss: canonical constitutive cell-death / loss rate
 section: Paper-named mechanistic parameters

@@ -6,5 +6,14 @@ role: First-order rate constant for transit-absorption chains; equals `n_transit
 example_models:
 - Abdelgawad_2022_isoniazid.R
 - Horita_2018_pyrazinamide.R
+former_names:
+- name: k1
+  now: ktr_tc
+  models: 1
+  step: one-meaning
+- name: k_bile
+  now: ktr_bile
+  models: 2
+  step: grandfathered-list
 gloss: canonical transit-chain rate constant
 section: Paper-named mechanistic parameters

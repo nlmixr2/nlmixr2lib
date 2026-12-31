@@ -8,5 +8,30 @@ example_models:
 - Xiang_2018_baicalein.R
 - Beaulieu_2024_tixagevimab_cilgavimab.R
 - Chigutsa_2021_bamlanivimab_etesevimab.R
+former_names:
+- name: delta_p
+  now: delta_pressure_osmotic
+  models: 1
+  step: one-meaning
+- name: delta_s
+  now: delta_logkow_diffusion
+  models: 4
+  step: one-meaning
+- name: ld
+  now: ldelta
+  models: 2
+  step: one-meaning
+- name: ldelta2
+  now: ldelta
+  models: 1
+  step: one-meaning
+- name: ldelta1
+  now: ldelta_i1
+  models: 1
+  step: numbered-series
+- name: delta_i
+  now: delta
+  models: 4
+  step: grandfathered-list
 gloss: canonical log-transformed loss rate of infected cells
 section: Paper-named mechanistic parameters

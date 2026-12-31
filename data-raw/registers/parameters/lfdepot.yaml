@@ -6,5 +6,10 @@ role: Log-scale parameter for the fraction of dose absorbed via the depot (e.g.,
 example_models:
 - AbdRahman_2020_chloroquine_plasma.R
 - Hawwa_2008_mercaptopurine.R
+former_names:
+- name: lf1
+  now: lfdepot
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed depot fraction
 section: Log-transformed structural PK parameters

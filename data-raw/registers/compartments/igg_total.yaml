@@ -8,5 +8,10 @@ source_aliases:
   note: '`total_IgG` -- prior canonical name (pre-2026-06-19 case standardization).'
   from: bullet
 example_models: Valenzuela_2025_nipocalimab.R
+former_names:
+- name: total_igg
+  now: igg_total
+  models: 5
+  step: binding-state
 gloss: canonical total serum IgG compartment
 section: Lab values and endogenous biomarker compartments

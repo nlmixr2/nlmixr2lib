@@ -9,5 +9,10 @@ source_aliases:
 example_models:
 - AnlikerOrt_2023_ACT10146470.R
 - Guan_2020_oxitriptan.R
+former_names:
+- name: tmax
+  now: tacro
+  models: 1
+  step: one-meaning
 gloss: canonical bare acrophase
 section: Bare structural PK parameters

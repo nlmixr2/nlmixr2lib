@@ -11,5 +11,26 @@ example_models:
 - Hansson_2013a_sunitinib.R
 - Terranova_2018_paclitaxel.R
 - Zierhut_2008_osteoprotegerin.R
+former_names:
+- name: lc50
+  now: lic50
+  models: 1
+  step: one-meaning
+- name: lkh
+  now: lic50_synthesis_vegfr2_akt
+  models: 1
+  step: one-meaning
+- name: lkpv
+  now: lic50_virus_phagocytosis
+  models: 1
+  step: one-meaning
+- name: lpc
+  now: lic50_adsorption_phage
+  models: 1
+  step: one-meaning
+- name: lgamma50
+  now: lic50_feedback
+  models: 1
+  step: lgamma
 gloss: canonical log-transformed half-maximal inhibitory concentration
 section: Paper-named mechanistic parameters

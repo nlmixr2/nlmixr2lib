@@ -2,5 +2,26 @@ names:
 - q
 type: bare-pk
 role: Inter-compartmental clearance between central and `peripheral1` (volume / time).
+former_names:
+- name: l1
+  now: q_lymph_tight
+  models: 1
+  step: one-meaning
+- name: l2
+  now: q_lymph_leaky
+  models: 1
+  step: one-meaning
+- name: ltot
+  now: q_lymph_total
+  models: 4
+  step: binding-state
+- name: q_tot
+  now: q_total
+  models: 2
+  step: binding-state
+- name: qtotal
+  now: q_total_ml
+  models: 3
+  step: binding-state
 gloss: canonical bare first inter-compartmental clearance
 section: Bare structural PK parameters

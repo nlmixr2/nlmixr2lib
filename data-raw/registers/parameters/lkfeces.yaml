@@ -23,5 +23,10 @@ notes: '`lkfeces` was chosen over the alternative `lkgut` because it names the *
   this entry; use `lkfeces` in new models. Do **not** mint a gut-specific absorption
   name for the competing route out of the same compartment -- that remains the ordinary
   canonical `lka`.'
+former_names:
+- name: lkfec
+  now: lkfeces
+  models: 5
+  step: one-meaning
 gloss: canonical log-transformed faecal excretion rate constant
 section: Log-transformed structural PK parameters

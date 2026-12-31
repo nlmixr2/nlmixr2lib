@@ -4,5 +4,66 @@ type: log-transformed-pk
 role: First-order absorption rate constant from the depot into the central compartment
   (1 / time).
 notes: Always paired with a `depot` compartment.
+former_names:
+- name: lk24
+  now: lka_depot_brain
+  models: 1
+  step: one-meaning
+- name: lka1
+  now: lka
+  models: 11
+  step: one-meaning
+- name: lka1
+  now: lka_depot1
+  models: 1
+  step: one-meaning
+- name: lka1
+  now: lka_lagged
+  models: 1
+  step: one-meaning
+- name: lka2
+  now: lka_nolagged
+  models: 1
+  step: one-meaning
+- name: lka2
+  now: lka_transit5
+  models: 1
+  step: one-meaning
+- name: lka2
+  now: lka_transit6
+  models: 1
+  step: one-meaning
+- name: lka3
+  now: lka_depot3
+  models: 1
+  step: one-meaning
+- name: lksc
+  now: lka
+  models: 3
+  step: one-meaning
+- name: lk12
+  now: lka
+  models: 1
+  step: numbered-series
+- name: lka1_150
+  now: lka_depot_dose150
+  models: 1
+  step: grandfathered-list
+- name: lka2_morphine
+  now: lka_rectal_morphine
+  models: 1
+  step: grandfathered-list
+- name: lka30
+  now: lka_dose30
+  models: 1
+  step: grandfathered-list
+- name: lka3_f1
+  now: lka_depot3_f1
+  models: 1
+  step: grandfathered-list
+- name: lka3_f2
+  now: lka_depot3_f2
+  models: 1
+  step: grandfathered-list
 gloss: canonical log-transformed absorption rate constant
 section: Log-transformed structural PK parameters

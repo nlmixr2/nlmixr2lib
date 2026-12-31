@@ -16,5 +16,18 @@ example_models:
 - Nazari_2018_tocilizumab_mouse_qsp.R
 notes: Papers write it `gamma` or `ki` with reciprocal-concentration units. A half-maximal
   concentration itself is `ic50_<x>`.
+former_names:
+- name: ki1
+  now: slope_inhibition_pmtorc1_insr
+  models: 1
+  step: one-meaning
+- name: ki13
+  now: slope_inhibition_tsc2_mtorc1
+  models: 1
+  step: one-meaning
+- name: ki2
+  now: slope_inhibition_ps6k1_irs
+  models: 1
+  step: one-meaning
 gloss: canonical inhibition per unit of the inhibitor
 section: Paper-named mechanistic parameters

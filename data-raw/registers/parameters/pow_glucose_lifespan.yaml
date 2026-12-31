@@ -7,6 +7,11 @@ name_notes:
 example_models:
 - Bosch_2025_glp1ra_hba1c.R
 - Tan_2025_adomeglivant_igrh.R
+former_names:
+- name: gamma_ls
+  now: pow_glucose_lifespan
+  models: 2
+  step: gamma-x
 gloss: canonical power exponent of glucose effect on red-blood-cell lifespan, Bosch
   2025 and Tan 2025 models
 section: Parameters shared within one model lineage

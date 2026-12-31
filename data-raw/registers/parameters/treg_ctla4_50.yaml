@@ -45,6 +45,11 @@ example_models:
 - Ippolito_2024_pacmilimab_qsp.R
 - Ippolito_2024b_pacmilimab_qsp.R
 - Ma_2020_atezolizumab_cibisatamab_qsp.R
+former_names:
+- name: treg_ctla4_tot
+  now: treg_ctla4_total
+  models: 5
+  step: binding-state
 gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
   models, part 13 of 13
 section: Parameters shared within one model lineage

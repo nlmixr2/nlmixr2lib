@@ -45,5 +45,42 @@ notes: 'Codified 2026-05-28 per the naming audit. The compartment-suffixed forms
   (`Rognas_2025_bitopertin.R`, `Ahlstrom_2010_nicotinicAcid_rat.R`), and from `smod`,
   which scales a driver''s effect on such a pool rather than naming one of its own
   legs.'
+former_names:
+- name: kc
+  now: kin_tcell
+  models: 1
+  step: one-meaning
+- name: lkin0
+  now: lkin_crp_injury
+  models: 1
+  step: one-meaning
+- name: lkin0
+  now: lkin_tumor
+  models: 3
+  step: one-meaning
+- name: lkp
+  now: lkin_precursor1
+  models: 1
+  step: one-meaning
+- name: lq0
+  now: lkin
+  models: 1
+  step: one-meaning
+- name: mu
+  now: kin_ctl
+  models: 1
+  step: one-meaning
+- name: kin_vfree
+  now: kin_virus_extracellular
+  models: 1
+  step: binding-state
+- name: k0_dsb
+  now: kin_dsb
+  models: 9
+  step: numbered-series
+- name: k0
+  now: kin_ctc
+  models: 1
+  step: grandfathered-list
 gloss: canonical indirect-response production rate
 section: Paper-named mechanistic parameters

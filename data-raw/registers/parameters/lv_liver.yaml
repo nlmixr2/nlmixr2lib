@@ -28,6 +28,11 @@ example_models:
 notes: In a PET-derived model these are apparent volumes fitted to tissue concentrations,
   not anatomical volumes; Comin 2025 reports relative standard errors of order 1e5%
   for VS and VP.
+former_names:
+- name: vh
+  now: v_liver
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed apparent organ volumes of compartmental organ-distribution
   models
 section: Paper-named mechanistic parameters

@@ -7,5 +7,10 @@ example_models:
 - Bulitta_2009_ceftazidime.R
 - Garonzik_2016_daptomycin.R
 - Hao_2013_azithromycin_mouse.R
+former_names:
+- name: sc50
+  now: sc50_adaptation
+  models: 4
+  step: grandfathered-list
 gloss: canonical log-transformed concentration producing half-maximal stimulation
 section: Paper-named mechanistic parameters

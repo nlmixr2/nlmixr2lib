@@ -4,5 +4,34 @@ type: log-transformed-pk
 role: Apparent total drug clearance from the central compartment (volume / time).
 notes: When clearance is decomposed (steady-state / time-varying / renal / non-renal),
   use the multi-component forms `lcl_ss`, `lcl_time`, `lcl_renal`, `lcl_nonrenal`.
+former_names:
+- name: lclm
+  now: lcl_9oh
+  models: 1
+  step: one-meaning
+- name: lclm
+  now: lcl_formation_elimination_asn1
+  models: 1
+  step: one-meaning
+- name: lclm
+  now: lcl_formation_nasdox
+  models: 1
+  step: one-meaning
+- name: lk50
+  now: lcl_rel2vlk
+  models: 2
+  step: one-meaning
+- name: lcl_free
+  now: lcl_unencapsulated
+  models: 1
+  step: binding-state
+- name: lqin
+  now: lcl_brain_influx
+  models: 4
+  step: grandfathered-list
+- name: lqout
+  now: lcl_brain_efflux
+  models: 4
+  step: grandfathered-list
 gloss: canonical log-transformed total clearance
 section: Log-transformed structural PK parameters

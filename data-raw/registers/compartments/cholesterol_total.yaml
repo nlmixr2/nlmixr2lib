@@ -17,5 +17,10 @@ example_models: Leil_2014_4betaHydroxycholesterol.R
 notes: Distinct from `ldl` / `hdl` (lipoprotein fractions) and from the `TCHOL` covariate
   column, which is a baseline total-cholesterol value supplied as data rather than
   a modelled state.
+former_names:
+- name: total_cholesterol
+  now: cholesterol_total
+  models: 1
+  step: binding-state
 gloss: canonical plasma total-cholesterol PD output
 section: Lab values and endogenous biomarker compartments

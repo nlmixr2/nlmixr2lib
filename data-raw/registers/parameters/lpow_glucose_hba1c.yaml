@@ -12,5 +12,22 @@ example_models:
 - Sokolov_2023_dapagliflozin.R
 - Stringer_2014_sipoglitazar.R
 - Tan_2025_adomeglivant_fhh.R
+former_names:
+- name: lgamma
+  now: lpow_glucose_hba1c
+  models: 2
+  step: lgamma
+- name: lgamma_glueff
+  now: lpow_glucose_hba1c
+  models: 1
+  step: lgamma
+- name: gamma_hba1c
+  now: pow_glucose_hba1c
+  models: 1
+  step: gamma-x
+- name: gamma_mdgeff
+  now: pow_glucose_hba1c
+  models: 1
+  step: gamma-x
 gloss: glucose exponent of HbA1c formation
 section: Parameters shared within one model lineage

@@ -7,5 +7,70 @@ example_models:
 - Nielsen_2007_semimechanistic_antibiotic_pd.R
 - Ahmad_2015_tetracycline_ecoli_susceptible.R
 - Zazo_2024_ceftazidime_avibactam_icu.R
+former_names:
+- name: lk
+  now: lkgrow_r_fluid
+  models: 1
+  step: one-meaning
+- name: lkg
+  now: lkgrow
+  models: 6
+  step: one-meaning
+- name: lkl
+  now: lkgrow_resistant
+  models: 1
+  step: one-meaning
+- name: lkp
+  now: lkgrow
+  models: 5
+  step: one-meaning
+- name: lkprol
+  now: lkgrow
+  models: 2
+  step: one-meaning
+- name: lkpv
+  now: lkgrow_infected
+  models: 4
+  step: one-meaning
+- name: llambda0
+  now: lkgrow
+  models: 1
+  step: one-meaning
+- name: llambda0
+  now: lkgrow_exponential
+  models: 1
+  step: one-meaning
+- name: lmu
+  now: lkgrow
+  models: 1
+  step: one-meaning
+- name: lr0
+  now: lkgrow
+  models: 1
+  step: one-meaning
+- name: lrho
+  now: lkgrow
+  models: 1
+  step: one-meaning
+- name: llambda1
+  now: lkgrow_linear
+  models: 1
+  step: numbered-series
+- name: lk_cap
+  now: lkgrow_carrying_capacity
+  models: 3
+  step: grandfathered-list
+- name: lk_growth
+  now: lkgrow
+  models: 1
+  step: grandfathered-list
+- name: lkg
+  now: lkgrow
+  models: 1
+  step: grandfathered-list
+- name: lgamma
+  now: lkgrow_virus
+  models: 3
+  step: lgamma
 gloss: canonical log-transformed growth-rate parameter
 section: Paper-named mechanistic parameters

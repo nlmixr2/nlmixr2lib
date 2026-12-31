@@ -10,5 +10,74 @@ example_models:
 - Herrgardh_2023_insulinResistance_qsp.R
 - Liu_2023_inflammation_cyp3a4_gfr.R
 - Alhadab_2020_venetoclax_digoxin.R
+former_names:
+- name: b50
+  now: ic50_binding_colistin_bound
+  models: 1
+  step: one-meaning
+- name: it50
+  now: ic50_sn_lung
+  models: 2
+  step: one-meaning
+- name: it50_nasal
+  now: ic50_sn_nasal
+  models: 1
+  step: one-meaning
+- name: km1
+  now: ic50_hill_lapatinib_egf_egfr_her2
+  models: 1
+  step: one-meaning
+- name: km5
+  now: ic50_hill_lapatinib_her2_her3
+  models: 1
+  step: one-meaning
+- name: km7
+  now: ic50_hill_lapatinib_nrg1_her3_her2
+  models: 1
+  step: one-meaning
+- name: rho
+  now: ic50_circ_wbc
+  models: 1
+  step: one-meaning
+- name: km12
+  now: ic50_hill_inhibition_pten_akt
+  models: 1
+  step: numbered-series
+- name: km15
+  now: ic50_hill_pyrotinib_egf_egfr_her2
+  models: 1
+  step: numbered-series
+- name: km16
+  now: ic50_hill_pyrotinib_her2_her2
+  models: 1
+  step: numbered-series
+- name: km17
+  now: ic50_hill_pyrotinib_her2_her3
+  models: 1
+  step: numbered-series
+- name: km18
+  now: ic50_hill_pyrotinib_nrg1_her3_her2
+  models: 1
+  step: numbered-series
+- name: km19
+  now: ic50_hill_pyrotinib_nrg1_her4_her2
+  models: 1
+  step: numbered-series
+- name: km3
+  now: ic50_hill_lapatinib_her2_her2
+  models: 1
+  step: numbered-series
+- name: kme3
+  now: ic50_hill_her3_feedback
+  models: 1
+  step: numbered-series
+- name: s6
+  now: ic50_il10_ma_il10
+  models: 1
+  step: numbered-series
+- name: ko2
+  now: ic50_oxygen
+  models: 2
+  step: grandfathered-list
 gloss: canonical bare half-maximal inhibitory concentration
 section: Paper-named mechanistic parameters

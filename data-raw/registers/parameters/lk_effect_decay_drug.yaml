@@ -10,5 +10,10 @@ example_models:
 - Netterberg_2020_atezolizumab_os_c2yasot.R
 - Netterberg_2020_atezolizumab_os_c2ye.R
 - Netterberg_2020_atezolizumab_os_c5mald.R
+former_names:
+- name: llambda_drug
+  now: lk_effect_decay_drug
+  models: 5
+  step: grandfathered-list
 gloss: decay rate of the drug effect on tumour shrinkage
 section: Parameters shared within one model lineage

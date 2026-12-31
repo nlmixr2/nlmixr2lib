@@ -12,5 +12,30 @@ example_models:
 - Kreuer_2014_propofol_lungcmt.R
 - Nixon_2022_ketoprofen_pge2_piglet.R
 - Goryanin_2026_semaglutide_aging_qsp.R
+former_names:
+- name: kout_free
+  now: kout_unbound
+  models: 1
+  step: binding-state
+- name: k3_dntp
+  now: kout_nucp
+  models: 9
+  step: numbered-series
+- name: k5_dntp
+  now: kout_salvage_nucp
+  models: 9
+  step: numbered-series
+- name: k9_dntp
+  now: kout_salvage
+  models: 9
+  step: numbered-series
+- name: alpha
+  now: kout_provision
+  models: 2
+  step: grandfathered-list
+- name: kpdl
+  now: kout_pdl1
+  models: 2
+  step: grandfathered-list
 gloss: canonical indirect-response elimination rate
 section: Paper-named mechanistic parameters

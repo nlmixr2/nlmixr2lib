@@ -13,5 +13,14 @@ example_models:
 - RodriguezGonzalez_2020_ciprofloxacin_phage_partial_qsp.R
 - RodriguezGonzalez_2020_ciprofloxacin_phage_ps_qsp.R
 - RodriguezGonzalez_2020_ciprofloxacin_phage_qsp.R
+former_names:
+- name: alpha
+  now: n_burst
+  models: 3
+  step: grandfathered-list
+- name: beta
+  now: n_burst
+  models: 4
+  step: grandfathered-list
 gloss: viral burst size
 section: Parameters shared within one model lineage

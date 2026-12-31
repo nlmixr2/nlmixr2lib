@@ -18,5 +18,22 @@ notes: In `Li_2016_MAB2_deamidation.R` the conversion is chemical rather than me
   metabolite formation out of the `presystemic` compartment rather than systemic conversion
   out of `central`. Also has a log-transformed primary form `lkmet` (`Krause_2017_selexipag.R`,
   `Koh_2025_aspirin.R`).
+former_names:
+- name: k24base
+  now: kmet_rest_of_body_t4_base
+  models: 1
+  step: numbered-series
+- name: k26base
+  now: kmet_liver_t4_base
+  models: 1
+  step: numbered-series
+- name: k33base
+  now: kmet_rest_of_body_t3_base
+  models: 1
+  step: numbered-series
+- name: k35base
+  now: kmet_liver_t3_base
+  models: 1
+  step: numbered-series
 gloss: canonical metabolite-formation rate constant
 section: Paper-named mechanistic parameters

@@ -13,5 +13,42 @@ notes: Maintainers' ruling 2026-12-23. A positive intercept of an 'intercept + c
   half-life of a time-varying clearance), `thalf_age_<param>` (age-maturation half-life)
   and `lthalfrec` (recovery of an effect pool). `Kroemer_2024_ceftazidime_avibactam_fosfomycin_hfim.R`
   writes the bare form `thalf` directly in `ini()`.
+former_names:
+- name: lt50
+  now: lthalf_onset
+  models: 1
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_kout
+  models: 1
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_onset_creatinine
+  models: 1
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_onset_placebo
+  models: 1
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_placebo
+  models: 8
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_recovery_lvef
+  models: 1
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_turnover_cdai
+  models: 2
+  step: one-meaning
+- name: lthalfrec
+  now: lthalf_turnover_hba1c
+  models: 1
+  step: one-meaning
+- name: lthalf_total_cholesterol
+  now: lthalf_cholesterol_total
+  models: 1
+  step: binding-state
 gloss: canonical log-transformed elimination half-life
 section: Log-transformed structural PK parameters

@@ -16,5 +16,34 @@ example_models:
 notes: Papers write it `gamma`. The value that means no interaction depends on how
   the model writes the product term (0 for an added product, 1 for a Bliss product),
   so the `label()` states it.
+former_names:
+- name: gamma_ad
+  now: interaction_acetaminophen_diclofenac
+  models: 1
+  step: gamma-x
+- name: gamma_bliss
+  now: interaction_bliss
+  models: 1
+  step: gamma-x
+- name: gamma_ezt
+  now: interaction_statin_ezetimibe
+  models: 1
+  step: gamma-x
+- name: gamma_gem
+  now: interaction_statin_gemcabene
+  models: 1
+  step: gamma-x
+- name: gamma_mtx
+  now: interaction_biologic_methotrexate
+  models: 1
+  step: gamma-x
+- name: gamma_se
+  now: interaction_statin_ezetimibe
+  models: 1
+  step: gamma-x
+- name: gamma_statin_ba
+  now: interaction_statin_bempedoic_acid
+  models: 4
+  step: gamma-x
 gloss: canonical interaction coefficient of a two-drug combination model
 section: Paper-named mechanistic parameters

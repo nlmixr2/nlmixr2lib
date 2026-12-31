@@ -10,5 +10,10 @@ example_models:
 - Cirincione_2018_apixaban_asian_subgroups.R
 - Jarugula_2025_apixaban.R
 - Merali_2023_apixaban.R
+former_names:
+- name: lgamma
+  now: lpow_fdepot_dose
+  models: 5
+  step: lgamma
 gloss: dose exponent of a dose-dependent bioavailability
 section: Parameters shared within one model lineage

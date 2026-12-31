@@ -7,5 +7,10 @@ name_notes:
 example_models:
 - Voronova_2021_imaradenant_mouse_qsp.R
 - vandenMaagdenberg_2025_a2ar_tme_qsp.R
+former_names:
+- name: scf_ado
+  now: sf_adenosine
+  models: 2
+  step: grandfathered-list
 gloss: adenosine scaling factor
 section: Parameters shared within one model lineage

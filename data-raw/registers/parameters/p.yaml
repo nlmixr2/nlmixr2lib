@@ -35,5 +35,14 @@ notes: '`p` is the TGI-family *generic*: use it whenever a paper''s growth const
   in the parameter''s `label()` rather than assuming 1 / time. Founding examples added
   2026-08-05 with the Yates 2023 extraction; the entry itself predates them. Paired
   with `kdeath` in the von Bertalanffy law.'
+former_names:
+- name: p_fub
+  now: p_fu_blood
+  models: 1
+  step: binding-state
+- name: ptotal
+  now: p_total
+  models: 1
+  step: binding-state
 gloss: canonical proliferation / growth-rate parameter
 section: Paper-named mechanistic parameters

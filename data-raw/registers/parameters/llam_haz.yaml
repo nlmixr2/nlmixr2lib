@@ -53,5 +53,10 @@ notes: The scale of the hazard itself, distinct from `lhaz_base`, which is the b
   form `hazard <- lam_haz * alfa_haz * t^(alfa_haz - 1)`, where the scale has units
   time^-alfa rather than 1 / time; the ten models that used `llam_haz` for those were
   renamed 2026-12-11 (maintainers' ruling 2026-12-10).
+former_names:
+- name: llambda
+  now: llam_haz
+  models: 3
+  step: one-meaning
 gloss: canonical log-transformed Weibull scale rate of a time-to-event hazard
 section: Paper-named mechanistic parameters

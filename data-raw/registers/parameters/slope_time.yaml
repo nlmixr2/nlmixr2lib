@@ -31,5 +31,10 @@ notes: Distinct from the plain `slope` / `lslope`, which is the steepness of a l
   clearance component). Use it when time itself is the regressor and the slope describes
   the outcome's drift, not a drug effect (`slope_placebo` and `slope_drug` multiply
   a placebo driver or a drug concentration).
+former_names:
+- name: b10
+  now: slope_time_logit_nab
+  models: 1
+  step: one-meaning
 gloss: canonical linear-in-time slope of an endpoint trajectory
 section: Paper-named mechanistic parameters

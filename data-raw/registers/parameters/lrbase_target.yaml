@@ -78,5 +78,26 @@ notes: 'Registered 2026-12-01. Distinct from `lrbase`, which keeps the baseline 
   / `_vdm_c1.R` use `lrbase_target` for the uninfected target-CELL baseline of a viral-dynamics
   model, because the compartment register reuses `target` for that state; that is
   a different sense, recorded here until it gets its own name.'
+former_names:
+- name: lr0
+  now: lrbase_target
+  models: 7
+  step: one-meaning
+- name: lr0_skin
+  now: lrbase_target_skin
+  models: 2
+  step: one-meaning
+- name: lrmax
+  now: lrbase_target_peripheral1
+  models: 2
+  step: one-meaning
+- name: lt0
+  now: lrbase_target
+  models: 3
+  step: one-meaning
+- name: lrbase_total_target
+  now: lrbase_target_total
+  models: 5
+  step: binding-state
 gloss: canonical log-transformed baseline concentration of a TMDD target or ligand
 section: Paper-named mechanistic parameters

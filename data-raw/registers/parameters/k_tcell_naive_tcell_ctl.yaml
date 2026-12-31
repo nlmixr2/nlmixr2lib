@@ -7,5 +7,10 @@ name_notes:
 example_models:
 - Voronova_2021_imaradenant_mouse_qsp.R
 - vandenMaagdenberg_2025_a2ar_tme_qsp.R
+former_names:
+- name: kdif_tn
+  now: k_tcell_naive_tcell_ctl
+  models: 2
+  step: grandfathered-list
 gloss: naive to cytotoxic T-cell differentiation rate constant
 section: Parameters shared within one model lineage

@@ -6,5 +6,10 @@ example_models:
 - Darlow_2025_posaconazole_olorofim_nih4215_mouse.R
 - Darlow_2025_posaconazole_olorofim_11628_mouse.R
 notes: See `popmax` for the role and the distinction from `lbmax`.
+former_names:
+- name: lkb
+  now: lpopmax
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed logistic carrying capacity
 section: Paper-named mechanistic parameters

@@ -18,5 +18,54 @@ example_models:
 notes: The papers write it `gamma`, `gamma_inf` or `gamma_eff`. In the kidney-cell
   models `ps_dif_ratio_inf_<cell>` is the ratio on the blood side and `ps_dif_ratio_eff_<cell>`
   the ratio on the tubule side.
+former_names:
+- name: gamma_dif
+  now: ps_dif_ratio_liver
+  models: 1
+  step: gamma-x
+- name: gamma_eff_cc
+  now: ps_dif_ratio_eff_cc
+  models: 2
+  step: gamma-x
+- name: gamma_eff_dc
+  now: ps_dif_ratio_eff_dc
+  models: 2
+  step: gamma-x
+- name: gamma_eff_pc
+  now: ps_dif_ratio_eff_pc
+  models: 2
+  step: gamma-x
+- name: gamma_ent
+  now: ps_dif_ratio_enterocyte
+  models: 5
+  step: gamma-x
+- name: gamma_ent_rif
+  now: ps_dif_ratio_enterocyte_rifampicin
+  models: 2
+  step: gamma-x
+- name: gamma_hep
+  now: ps_dif_ratio_liver
+  models: 1
+  step: gamma-x
+- name: gamma_inf_cc
+  now: ps_dif_ratio_inf_cc
+  models: 2
+  step: gamma-x
+- name: gamma_inf_dc
+  now: ps_dif_ratio_inf_dc
+  models: 2
+  step: gamma-x
+- name: gamma_inf_pc
+  now: ps_dif_ratio_inf_pc
+  models: 2
+  step: gamma-x
+- name: gamma_liver
+  now: ps_dif_ratio_liver
+  models: 1
+  step: gamma-x
+- name: gamma_rif
+  now: ps_dif_ratio_liver_rifampicin
+  models: 7
+  step: gamma-x
 gloss: canonical passive-diffusion influx-to-efflux clearance ratio
 section: Paper-named mechanistic parameters

@@ -16,5 +16,22 @@ notes: Mechanistically distinct from `kel` / `kdeg` (single-drug or single-pool 
   from `kmet` (parent-to-metabolite conversion), and from `kint` (target-mediated
   internalisation) in that `kact` transfers mass from an inactive pool to an active
   pool of the same species (no drug binding, no metabolism, no target sequestration).
+former_names:
+- name: ki19
+  now: kact_pla2_hpete12
+  models: 1
+  step: numbered-series
+- name: ki20
+  now: kact_pla2_hpete15
+  models: 1
+  step: numbered-series
+- name: ki21
+  now: kact_pla2_ltb4
+  models: 1
+  step: numbered-series
+- name: ki22
+  now: kact_pla2_hete5
+  models: 1
+  step: numbered-series
 gloss: canonical activation-rate parameter
 section: Paper-named mechanistic parameters

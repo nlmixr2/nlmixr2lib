@@ -2,5 +2,38 @@ names:
 - cl
 type: bare-pk
 role: Apparent total clearance from central (volume / time).
+former_names:
+- name: k25
+  now: cl_liver_influx_t4
+  models: 1
+  step: one-meaning
+- name: k27
+  now: cl_liver_influx_t3
+  models: 1
+  step: one-meaning
+- name: k21
+  now: cl_rest_of_body_influx_t4
+  models: 1
+  step: numbered-series
+- name: k23
+  now: cl_rest_of_body_influx_t3
+  models: 1
+  step: numbered-series
+- name: k28base
+  now: cl_rest_of_body_efflux_t4_base
+  models: 1
+  step: numbered-series
+- name: k29base
+  now: cl_rest_of_body_efflux_t3_base
+  models: 1
+  step: numbered-series
+- name: k30base
+  now: cl_liver_efflux_t4_base
+  models: 1
+  step: numbered-series
+- name: k31base
+  now: cl_liver_efflux_t3_base
+  models: 1
+  step: numbered-series
 gloss: canonical bare total clearance
 section: Bare structural PK parameters

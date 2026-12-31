@@ -55,6 +55,19 @@ example_models:
 - Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
 - Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
 - Yamada_2025_oncolyticVirus_human_qsp.R
+former_names:
+- name: sa_cell
+  now: sa_tcell
+  models: 1
+  step: one-meaning
+- name: tcr_p0_tot
+  now: tcr_p0_total
+  models: 12
+  step: binding-state
+- name: tcr_p1_tot
+  now: tcr_p1_total
+  models: 12
+  step: binding-state
 gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
   models, part 12 of 13
 section: Parameters shared within one model lineage

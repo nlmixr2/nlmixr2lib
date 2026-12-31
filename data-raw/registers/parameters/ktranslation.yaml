@@ -15,5 +15,14 @@ example_models:
 - Hesse_2021_circadianClock_liver_qsp.R
 - Hesse_2021_circadianClock_sw480_qsp.R
 - Hesse_2021_circadianClock_sw620_qsp.R
+former_names:
+- name: ktl_ror
+  now: ktranslation_ror
+  models: 4
+  step: grandfathered-list
+- name: ktrans
+  now: ktranslation
+  models: 4
+  step: grandfathered-list
 gloss: mRNA translation rate constant
 section: Parameters shared within one model lineage

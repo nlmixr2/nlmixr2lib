@@ -8,5 +8,10 @@ example_models:
 - Brekkan_2018_omalizumab.R
 - Hayashi_2007_omalizumab.R
 - Lowe_2009_omalizumab.R
+former_names:
+- name: alpha
+  now: pow_kd_omalizumab_ige_ratio
+  models: 3
+  step: grandfathered-list
 gloss: 'exponent of the omalizumab:IgE ratio on Kd'
 section: Parameters shared within one model lineage

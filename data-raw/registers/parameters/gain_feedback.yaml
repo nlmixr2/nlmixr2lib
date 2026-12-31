@@ -10,5 +10,14 @@ example_models:
 - Tetschke_2018_erythropoiesis.R
 notes: Papers write it `gamma` or `alpha`. Not `pow_feedback`, which is the exponent
   of a ratio feedback.
+former_names:
+- name: lgamma
+  now: lgain_feedback
+  models: 1
+  step: lgamma
+- name: lgamma_bp
+  now: lgain_feedback_bp
+  models: 1
+  step: lgamma
 gloss: canonical gain of a linear feedback
 section: Paper-named mechanistic parameters

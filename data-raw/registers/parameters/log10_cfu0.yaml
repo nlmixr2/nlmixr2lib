@@ -11,5 +11,10 @@ example_models:
 - Bulitta_2010_colistin_PAO1.R
 - Wen_2016_enrofloxacin_MIC0p01.R
 - Yu_2016_LL1729.R
+former_names:
+- name: cfu0
+  now: log10_cfu0
+  models: 1
+  step: one-meaning
 gloss: canonical log10 bacterial or fungal density at the start
 section: Paper-named mechanistic parameters

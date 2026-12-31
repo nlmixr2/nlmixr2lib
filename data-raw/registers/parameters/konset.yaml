@@ -25,5 +25,18 @@ notes: Ratified by the maintainers 2026-12-24 with the Martini 2012 extraction. 
   belong to a two-state placebo dummy-dose system, and from `ke0`, which links an
   effect compartment to a plasma concentration; `konset` / `koffset` have no kinetic
   driver behind them.
+former_names:
+- name: lkdrug
+  now: lkonset
+  models: 1
+  step: one-meaning
+- name: lkeq
+  now: lkonset
+  models: 1
+  step: one-meaning
+- name: lkhp
+  now: lkonset_placebo_hba1c
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed first-order pharmacodynamic effect onset rate constant
 section: Paper-named mechanistic parameters

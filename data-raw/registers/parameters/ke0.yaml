@@ -42,5 +42,18 @@ notes: 'Distinct from `lke_kpd` (which is K-PD elimination rate and was deprecat
   When encountering this form, keep `ke0`, record the printed units in the `label`,
   and document the divergence in the model file and the vignette Errata rather than
   inventing a new canonical.'
+former_names:
+- name: lkeq
+  now: lke0_brain_csf
+  models: 1
+  step: one-meaning
+- name: lki
+  now: lke0
+  models: 1
+  step: one-meaning
+- name: lkeo
+  now: lke0
+  models: 3
+  step: grandfathered-list
 gloss: canonical effect-compartment equilibration rate constant
 section: Paper-named mechanistic parameters

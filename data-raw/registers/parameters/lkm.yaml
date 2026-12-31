@@ -14,5 +14,38 @@ example_models:
 - Jager_2011_gemtuzumab.R
 - Kloft_2004_sibrotuzumab.R
 - Svensson_2018_rifampicin.R
+former_names:
+- name: lb50
+  now: lkm_ada_elimination
+  models: 1
+  step: one-meaning
+- name: lc50
+  now: lkm_efflux_brain
+  models: 3
+  step: one-meaning
+- name: lc50
+  now: lkm_elimination
+  models: 1
+  step: one-meaning
+- name: lc50
+  now: lkm_influx_bbb
+  models: 8
+  step: one-meaning
+- name: lkm1
+  now: lkm_sglt1
+  models: 1
+  step: one-meaning
+- name: lkmg
+  now: lkm
+  models: 1
+  step: one-meaning
+- name: lkms
+  now: lkm_secretion
+  models: 1
+  step: one-meaning
+- name: lkm_ub
+  now: lkm_unconjugated
+  models: 1
+  step: binding-state
 gloss: canonical log-transformed Michaelis-Menten constant
 section: Log-transformed structural PK parameters

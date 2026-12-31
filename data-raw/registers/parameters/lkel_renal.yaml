@@ -19,5 +19,10 @@ notes: 'Ratified by the maintainers 2026-09-26. Combines the base `kel` with the
   clearance arms are products of two of the paper''s random effects and their variances
   are not published. The paper symbol `Ke0` must never be carried as `lke0`, which
   is the effect-compartment equilibration rate constant.'
+former_names:
+- name: lkr
+  now: lkel_renal
+  models: 6
+  step: one-meaning
 gloss: canonical log-transformed renal elimination rate constant arm
 section: Log-transformed structural PK parameters

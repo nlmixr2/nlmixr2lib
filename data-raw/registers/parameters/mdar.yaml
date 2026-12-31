@@ -23,5 +23,10 @@ notes: 'Floored DAR: `Gibiansky_2022_tisotumab.R` writes `dar <- 1 + dar0 * exp(
   maint-mab-canonical-renames q4 option B); it is not `mdar`, which would be 4. Its
   `mwratio` (MMAE/ADC molecular-weight ratio x 1000, an output unit factor) is likewise
   paper-named.'
+former_names:
+- name: dar0
+  now: mdar
+  models: 4
+  step: grandfathered-list
 gloss: canonical drug-product mean drug-to-antibody ratio
 section: Paper-named mechanistic parameters

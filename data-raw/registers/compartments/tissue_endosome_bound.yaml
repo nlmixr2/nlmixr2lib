@@ -8,5 +8,10 @@ source_aliases:
 example_models:
 - Muliaditan_2025_mab_mpbpk_human.R
 - Muliaditan_2025_mab_mpbpk_nhp.R
+former_names:
+- name: tissue_endo_bound
+  now: tissue_endosome_bound
+  models: 9
+  step: binding-state
 gloss: canonical mPBPK peripheral-tissue endosomal FcRn-bound drug
 section: Muliaditan 2025 TfR-mediated brain mPBPK states

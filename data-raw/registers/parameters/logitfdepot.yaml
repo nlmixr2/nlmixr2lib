@@ -24,5 +24,10 @@ notes: 'Follows the `logit`-transform-prefix family (`logitffo`, `logitemax`, `l
   can leak above 1 under moderate eta or covariate values. Species-specific and stratum-specific
   values take the usual suffix (`logitfdepot_macaque`, per the `lfdepot_macaque` precedent
   in `Nagy_2017_obiltoxaximab.R`), with the reference species keeping the bare name.'
+former_names:
+- name: logitf
+  now: logitfdepot
+  models: 1
+  step: one-meaning
 gloss: canonical logit-transformed depot fraction
 section: Paper-named mechanistic parameters

@@ -8,5 +8,18 @@ example_models:
 - HernandezLozano_2025_apramycin_invitro.R
 - Mestareehi_2026_cefquinome_HI.R
 - Mi_2022_ceftiofur_semimech.R
+former_names:
+- name: cfu0
+  now: inoc
+  models: 3
+  step: one-meaning
+- name: lbaseline
+  now: linoc
+  models: 1
+  step: one-meaning
+- name: s0
+  now: inoc
+  models: 1
+  step: one-meaning
 gloss: canonical starting bacterial inoculum density, log-transformed and bare
 section: Paper-named mechanistic parameters

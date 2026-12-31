@@ -6,5 +6,10 @@ role: Apparent volume of distribution in 1-compartment K-PD parameterisations or
 example_models:
 - Bauer_2023_vwfFviii_humateP.R
 - Gomes_2017_gentamicin_standard.R
+former_names:
+- name: vd_free
+  now: vd_unencapsulated
+  models: 1
+  step: binding-state
 gloss: canonical apparent volume of distribution
 section: Paper-named mechanistic parameters

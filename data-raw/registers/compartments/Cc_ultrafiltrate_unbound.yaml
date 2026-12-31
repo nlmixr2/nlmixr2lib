@@ -19,5 +19,10 @@ notes: Ratified 2026-12-10. A sibling of the unbound `Cu` used when one model fi
   unbound concentrations from more than one method; with a single method the output
   is plain `Cu`. Residual errors take the output suffix (`propSd_Cu_ultrafiltrate`,
   `addSd_Cu_ultrafiltrate`). Pairs with `fu_ultrafiltrate` (data-raw/registers/parameters/).
+former_names:
+- name: Cu_ultrafiltrate
+  now: Cc_ultrafiltrate_unbound
+  models: 3
+  step: binding-state
 gloss: canonical unbound plasma concentration measured by ultrafiltration
 section: Standard drug-disposition compartments

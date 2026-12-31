@@ -6,5 +6,10 @@ example_models:
 - Hyland_2008_maraviroc_hlm.R
 - Kolanczyk_2024_phenol_brooktrout.R
 - Zhou_2015_bms911543_hlm.R
+former_names:
+- name: cmic
+  now: prot_inc
+  models: 2
+  step: grandfathered-list
 gloss: canonical microsomal protein concentration of an in-vitro kinetic incubation
 section: Paper-named mechanistic parameters

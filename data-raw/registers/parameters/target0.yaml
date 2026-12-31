@@ -5,5 +5,14 @@ role: Initial uninfected target-cell count.
 example_models:
 - Jeong_2026_sarscov2_antiviral_viral_qsp.R
 - Li_2014_oseltamivir_amantadine_noimmune_qsp.R
+former_names:
+- name: lt0
+  now: ltarget0
+  models: 25
+  step: one-meaning
+- name: lrtot0
+  now: ltarget0_total
+  models: 7
+  step: binding-state
 gloss: canonical initial uninfected target-cell count
 section: Paper-named mechanistic parameters

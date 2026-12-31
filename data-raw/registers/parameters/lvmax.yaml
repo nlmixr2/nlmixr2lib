@@ -7,5 +7,26 @@ example_models:
 - Abdallah_2017_tocilizumab.R
 - Jun_2020_phenytoin_multipleSite.R
 notes: Replaces the deprecated `vm` / `lvm` names (see `deprecatedVmaxNames`).
+former_names:
+- name: lkcm
+  now: lvmax_central_rbc_tgn
+  models: 1
+  step: one-meaning
+- name: lt50
+  now: lvmax_t50
+  models: 2
+  step: one-meaning
+- name: lvmax1
+  now: lvmax
+  models: 1
+  step: one-meaning
+- name: lvmax1
+  now: lvmax_sglt1
+  models: 1
+  step: one-meaning
+- name: lvmax2
+  now: lvmax_sglt2
+  models: 1
+  step: numbered-series
 gloss: canonical log-transformed Michaelis-Menten Vmax
 section: Log-transformed structural PK parameters

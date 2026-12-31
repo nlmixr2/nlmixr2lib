@@ -11,5 +11,14 @@ name_notes:
 example_models:
 - Liu_2023_bintrafuspAlfa_multistate.R
 - Liu_2026_sunitinib_multistate.R
+former_names:
+- name: lscale36
+  now: lscale_s_progression_s_death
+  models: 2
+  step: numbered-series
+- name: lshape36
+  now: lshape_s_progression_s_death
+  models: 2
+  step: numbered-series
 gloss: canonical parameters shared by the Liu 2023 and Liu 2026 models
 section: Parameters shared within one model lineage

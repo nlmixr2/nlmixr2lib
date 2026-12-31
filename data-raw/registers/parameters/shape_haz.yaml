@@ -19,5 +19,18 @@ example_models:
 notes: Papers write it `gamma`, `alpha` or `s`. The Weibull shape is `lalfa_haz`. A source
   that estimates the reciprocal of this shape (the scale of the logistic distribution
   of log time) does not take this name.
+former_names:
+- name: lshape
+  now: lshape_haz
+  models: 2
+  step: one-meaning
+- name: lgamma
+  now: lshape_haz
+  models: 6
+  step: lgamma
+- name: lgamma_pfs
+  now: lshape_haz_pfs
+  models: 2
+  step: lgamma
 gloss: canonical shape of a log-logistic hazard
 section: Paper-named mechanistic parameters

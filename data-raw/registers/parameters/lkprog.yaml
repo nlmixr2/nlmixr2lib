@@ -26,5 +26,10 @@ notes: 'Distinct from `kgrow` (the multiplication rate of a proliferating cell, 
   rate constant), both of which the founding paper''s notation (`k`, `alpha`) could
   be confused with. Pairs with `lt50max` in a sigmoid: `t50max` places the transition
   on the disease clock and `kprog` sets its steepness.'
+former_names:
+- name: lkdis
+  now: lkprog
+  models: 1
+  step: one-meaning
 gloss: canonical disease-progression rate constant
 section: Paper-named mechanistic parameters

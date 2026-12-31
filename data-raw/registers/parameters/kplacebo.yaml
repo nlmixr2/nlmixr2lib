@@ -26,5 +26,18 @@ notes: Ratified 2026-12-23 alongside the Gupta 1999 oxybutynin extraction; the m
   contradicts the direction of the placebo response (Gupta 1999 prints `beta = -0.094`
   in an `exp(-beta * Time)` term although the placebo arm improves) is stored as the
   positive rate that reproduces the source's figures, and the model file says so.
+former_names:
+- name: lkeq
+  now: lkplacebo_onset
+  models: 1
+  step: one-meaning
+- name: lkp
+  now: lkplacebo
+  models: 4
+  step: one-meaning
+- name: lkpbo
+  now: lkplacebo
+  models: 4
+  step: one-meaning
 gloss: canonical rate constant of an algebraic exponential placebo time course
 section: Paper-named mechanistic parameters

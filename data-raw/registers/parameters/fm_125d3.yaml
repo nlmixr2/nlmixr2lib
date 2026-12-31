@@ -123,5 +123,18 @@ example_models:
 notes: 'A new pathway may be added to the heading without a fresh naming ruling so
   long as `<pathway>` is lowercase and matches the enzyme or the canonical metabolite
   suffix it names. Three conventions the family fixes, each of which had already drifted:'
+former_names:
+- name: a2
+  now: fm_other_t4_t3
+  models: 1
+  step: one-meaning
+- name: a1
+  now: fm_liver_t4_t3
+  models: 1
+  step: numbered-series
+- name: lfm3
+  now: lfm_6tgn
+  models: 2
+  step: grandfathered-list
 gloss: canonical fraction metabolised by a named pathway
 section: Paper-named mechanistic parameters

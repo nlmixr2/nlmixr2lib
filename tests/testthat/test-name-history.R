@@ -1,0 +1,102 @@
+# data-raw/name-history/ records every name a clean-up of the registers changed,
+# and data-raw/name-history.R copies that record into the register entries as
+# `former_names`. The record is what a later reader has to rely on, so its shape
+# and its agreement with the registers are pinned here.
+
+.historyTool <- function() {
+  script <- file.path(.sourceTreeRoot(), "data-raw", "name-history.R")
+  .skipIfNoSourceTree(script, "data-raw/name-history.R")
+  env <- new.env()
+  sys.source(script, envir = env)
+  env
+}
+
+.historyModel <- c(
+  "Fixture_2020_drug <- function() {",
+  "  covariateData <- list(",
+  "    WT = list(description = \"Body weight\")",
+  "  )",
+  "  ini({",
+  "    lbeta <- 1",
+  "    etalbeta ~ 0.1",
+  "    addSd <- 0.2",
+  "  })",
+  "  model({",
+  "    beta <- exp(lbeta + etalbeta)",
+  "    d/dt(infected) <- beta * target - infected",
+  "    virus <- infected * WT",
+  "    virus ~ add(addSd)",
+  "  })",
+  "}"
+)
+
+test_that("a renamed name is classed by the block that binds it", {
+  tool <- .historyTool()
+  text <- paste(.historyModel, collapse = "\n")
+  expect_identical(tool$kindOf(text, "lbeta"), "parameter")
+  expect_identical(tool$kindOf(text, "etalbeta"), "random effect")
+  expect_identical(tool$kindOf(text, "infected"), "state")
+  expect_identical(tool$kindOf(text, "virus"), "output")
+  expect_identical(tool$kindOf(text, "WT"), "covariate")
+  expect_identical(tool$kindOf(text, "beta"), "model variable")
+})
+
+test_that("a name is counted only where it is a whole token", {
+  tool <- .historyTool()
+  text <- "beta <- exp(lbeta); x <- beta * beta_t + rate.beta"
+  expect_identical(tool$tokenCount(text, "beta"), 2L)
+  expect_identical(tool$tokenCount(text, "lbeta"), 1L)
+  expect_identical(tool$tokenCount(text, "gamma"), 0L)
+})
+
+test_that("the entry that owns a name is the one listing it, else its longest stem", {
+  tool <- .historyTool()
+  entries <- list(
+    exact = c(lkinfect_fast = "exact.yaml", kdeath = "kdeath.yaml", kdeath_infected = "infected.yaml"),
+    stems = c(kdeath = "kdeath.yaml", kdeath_infected = "infected.yaml", kinfect = "kinfect.yaml")
+  )
+  expect_identical(tool$ownerOf("lkinfect_fast", entries), "exact.yaml")
+  expect_identical(tool$ownerOf("lkinfect", entries), "kinfect.yaml")
+  expect_identical(tool$ownerOf("logitkinfect_tcell", entries), "kinfect.yaml")
+  expect_identical(tool$ownerOf("lkdeath_infected_lung", entries), "infected.yaml")
+  expect_identical(tool$ownerOf("kdeath_tumor", entries), "kdeath.yaml")
+  expect_identical(tool$ownerOf("sf_transit", entries), NA_character_)
+})
+
+test_that("an entry's former names are replaced as a block and nothing else moves", {
+  tool <- .historyTool()
+  entry <- c("names:", "- kinfect", "role: Infection rate constant.", "gloss: infection rate", "section: Mechanistic")
+  block <- c("former_names:", "- name: beta", "  now: kinfect", "  models: 3", "  step: greek-letters")
+  with <- tool$withFormerNames(entry, block)
+  expect_identical(with, c(entry[1:3], block, entry[4:5]))
+  # Writing the same block again changes nothing; an empty block removes it.
+  expect_identical(tool$withFormerNames(with, block), with)
+  expect_identical(tool$withFormerNames(with, character()), entry)
+  # An entry with no gloss takes the block at its end.
+  expect_identical(tool$withFormerNames(entry[1:3], block), c(entry[1:3], block))
+})
+
+test_that("the ledger is well formed", {
+  tool <- .historyTool()
+  root <- .sourceTreeRoot()
+  steps <- tool$readTsv(file.path(root, "data-raw/name-history/steps.tsv"))
+  ledger <- tool$readTsv(file.path(root, "data-raw/name-history/renames.tsv"))
+  expect_identical(names(steps), c("step", "date", "title", "rule"))
+  expect_identical(names(ledger), c("step", "commit", "model", "kind", "from", "to", "reason"))
+  expect_identical(anyDuplicated(steps$step), 0L)
+  expect_true(all(nzchar(steps$rule)))
+  expect_identical(setdiff(unique(ledger$step), steps$step), character())
+  expect_identical(
+    setdiff(unique(ledger$kind), c("parameter", "state", "output", "random effect", "covariate", "model variable")),
+    character()
+  )
+  expect_true(all(nzchar(ledger$model) & nzchar(ledger$from) & nzchar(ledger$to)))
+  expect_identical(sum(ledger$from == ledger$to), 0L)
+  expect_identical(anyDuplicated(ledger[c("step", "model", "from", "to")]), 0L)
+})
+
+test_that("every register entry carries the former names the ledger gives it", {
+  tool <- .historyTool()
+  outOfDate <- suppressMessages(tool$formerNames(write = FALSE, root = .sourceTreeRoot()))
+  expect_identical(basename(outOfDate), character())
+})

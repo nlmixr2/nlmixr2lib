@@ -45,6 +45,11 @@ name_notes:
 example_models:
 - Riggs_2012_ckd_mbd_qsp.R
 - Stodtmann_2021_elagolix.R
+former_names:
+- name: obtot0
+  now: ob0_total
+  models: 2
+  step: binding-state
 gloss: canonical parameters shared by the Riggs 2012 and Stodtmann 2021 models, part
   3 of 6
 section: Parameters shared within one model lineage

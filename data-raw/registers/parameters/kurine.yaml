@@ -23,5 +23,14 @@ notes: 'Named for the destination compartment it feeds, mirroring how the regist
   it reports a *rate constant*. The alternative spellings `kue` (opaque) and `kren`
   (invites confusion with `cl_renal`, a different quantity) were both considered and
   rejected.'
+former_names:
+- name: lke
+  now: lkurine_metab
+  models: 1
+  step: one-meaning
+- name: k_urine
+  now: kurine
+  models: 1
+  step: grandfathered-list
 gloss: canonical urinary-excretion rate constant
 section: Paper-named mechanistic parameters

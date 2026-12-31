@@ -12,5 +12,14 @@ example_models:
 - Zurlinden_2016_paracetamol.R
 - Campbell_2023_manganese_human_pbpk.R
 - Iulini_2024_pfhxs_pbpk.R
+former_names:
+- name: co_c
+  now: qcc
+  models: 5
+  step: grandfathered-list
+- name: co_coef
+  now: qcc
+  models: 2
+  step: grandfathered-list
 gloss: canonical allometric cardiac-output constant
 section: Bare structural PK parameters

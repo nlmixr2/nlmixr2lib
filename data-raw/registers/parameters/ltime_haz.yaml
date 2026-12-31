@@ -29,5 +29,10 @@ notes: The same name carries the scale `Te` of a UNIFORM event-time distribution
   that prints `Te` but stores its reciprocal uses `llam_haz` with a `1 / Te` source
   alias instead; pick the name that matches what `ini()` actually holds. Not `lthalf`,
   which is an elimination half-life, and not `ltmat50`, which is a maturation midpoint.
+former_names:
+- name: llambda
+  now: ltime_haz
+  models: 2
+  step: one-meaning
 gloss: canonical log-transformed Weibull characteristic time of a time-to-event hazard
 section: Paper-named mechanistic parameters

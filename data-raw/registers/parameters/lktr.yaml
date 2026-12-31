@@ -34,5 +34,38 @@ notes: '`lktr` documented and the `_slow` / `_fast` qualified pair registered 20
   **not** `(n + 1) / ktr`; the latter applies only to rxode2''s `transit()` closed
   form, where the dosing depot counts as a stage. Pairs with `lmtt` when a source
   parameterises by mean transit time instead.'
+former_names:
+- name: lk
+  now: lktr_eclipse
+  models: 2
+  step: one-meaning
+- name: lka1
+  now: lktr
+  models: 3
+  step: one-meaning
+- name: lkt
+  now: lktr
+  models: 1
+  step: one-meaning
+- name: lkt
+  now: lktr_intestine
+  models: 3
+  step: one-meaning
+- name: lkt_avi
+  now: lktr_intestine_avibactam
+  models: 1
+  step: one-meaning
+- name: lkt_taz
+  now: lktr_intestine_tazobactam
+  models: 1
+  step: one-meaning
+- name: lk1
+  now: lktr
+  models: 3
+  step: numbered-series
+- name: lk_bile
+  now: lktr_bile
+  models: 2
+  step: grandfathered-list
 gloss: canonical log-transformed first-order transit / effect-delay rate constant
 section: Paper-named mechanistic parameters

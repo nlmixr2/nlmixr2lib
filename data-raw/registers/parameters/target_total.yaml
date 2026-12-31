@@ -9,5 +9,10 @@ example_models:
 - Kim_2024_carmrna_invitro_qsp.R
 - Sten_2023_fitusiran_mpbpk_human.R
 - Weng_2015_PF05231023_dio_mouse_qsp.R
+former_names:
+- name: rtot
+  now: target_total
+  models: 8
+  step: binding-state
 gloss: canonical bare total target concentration
 section: Paper-named mechanistic parameters

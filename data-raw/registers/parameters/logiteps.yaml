@@ -13,5 +13,14 @@ example_models:
 notes: 'The bare form was added 2026-12-26. Distinct from the residual-error terms
   that rxode2 also spells `eps`: this is a structural efficacy fraction inside `model()`,
   never an unexplained-variability term.'
+former_names:
+- name: eps_free
+  now: eps_cellfree
+  models: 2
+  step: binding-state
+- name: gamma_umifenovir
+  now: eps_binding_umifenovir
+  models: 1
+  step: gamma-x
 gloss: canonical logit-transformed fractional treatment effectiveness or inhibition
 section: Paper-named mechanistic parameters

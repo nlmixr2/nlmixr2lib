@@ -3,5 +3,10 @@ names:
 type: log-transformed-pk
 role: Apparent volume of distribution of the central compartment (volume).
 notes: Replaces the deprecated bare-volume names `v`, `v1`, `lv`, `lv1` (see `deprecatedVolumeNames`).
+former_names:
+- name: lvc_free
+  now: lvc_unencapsulated
+  models: 1
+  step: binding-state
 gloss: canonical log-transformed central volume
 section: Log-transformed structural PK parameters

@@ -6,6 +6,11 @@ example_models:
 - Asaumi_2019_coproporphyrin_I_rifampicin_pbpk.R
 - Nishiyama_2019_cimetidine_pbpk.R
 - Yanagi_2021_neopetasitenine_human.R
+former_names:
+- name: foral
+  now: fafg
+  models: 1
+  step: one-meaning
 gloss: canonical intestinal availability, product of fraction absorbed and gut-wall
   availability
 section: Paper-named mechanistic parameters

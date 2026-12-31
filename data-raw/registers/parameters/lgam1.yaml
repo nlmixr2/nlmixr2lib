@@ -25,5 +25,10 @@ example_models:
 notes: Distinct from `lhill` (sigmoidal Emax / Imax exponent) and from `lgamma` (TGI growth
   exponents) and `pow_feedback` (Friberg feedback exponent). The `gam1` suffix follows the
   NONMEM convention for Weibull-absorption sigmoidicity.
+former_names:
+- name: llambda
+  now: lgam1
+  models: 1
+  step: one-meaning
 gloss: canonical log-transformed Weibull-absorption shape parameter
 section: Log-transformed structural PK parameters

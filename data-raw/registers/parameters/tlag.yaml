@@ -10,5 +10,22 @@ source_aliases:
 example_models:
 - Hosawi_2026_hydroxyurea.R
 - Othman_2013_ABT_102.R
+former_names:
+- name: tau
+  now: tlag_ada
+  models: 2
+  step: one-meaning
+- name: tau
+  now: tlag_bile
+  models: 1
+  step: one-meaning
+- name: tau
+  now: tlag_effect
+  models: 1
+  step: one-meaning
+- name: tau
+  now: tlag_inha
+  models: 1
+  step: one-meaning
 gloss: canonical bare absorption lag time
 section: Bare structural PK parameters

@@ -7,5 +7,10 @@ name_notes:
 example_models:
 - tgi_no_sat_powerLaw.R
 - tgi_sat_genVonBertalanffy.R
+former_names:
+- name: lgamma
+  now: lpow_tumor_growth
+  models: 2
+  step: lgamma
 gloss: tumour-size exponent of power-law growth
 section: Parameters shared within one model lineage
