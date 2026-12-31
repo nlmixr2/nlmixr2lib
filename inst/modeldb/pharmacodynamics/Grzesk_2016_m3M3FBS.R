@@ -54,7 +54,7 @@ Grzesk_2016_m3M3FBS <- function() {
         "indicator to evaluate to 0 and the sigmoidal Emax expression",
         "to evaluate to 0 (no signal) rather than raise an error.",
         "Registered as the canonical AGONIST_CODE in",
-        "inst/references/covariate-columns.md."
+        "data-raw/registers/covariates/."
       ),
       source_name = "(Grzesk 2016 Table I row labels: PHE / AVP / mastoparan-7 / Bay K8644)"
     ),
@@ -71,7 +71,7 @@ Grzesk_2016_m3M3FBS <- function() {
       reference_category = "0 (control artery without m-3M3FBS pretreatment)",
       notes = paste(
         "Time-fixed per artery / CRC. Registered as the canonical",
-        "M3M3FBS_PRESENT in inst/references/covariate-columns.md."
+        "M3M3FBS_PRESENT in data-raw/registers/covariates/."
       ),
       source_name = "(Grzesk 2016 Tables I and II: 'controls' vs '+m-3M3FBS' arms)"
     ),
@@ -91,7 +91,7 @@ Grzesk_2016_m3M3FBS <- function() {
         "effect = emax * CONC_AGONIST_M^hill / (ec50^hill + CONC_AGONIST_M^hill).",
         "CONC_AGONIST_M = 0 yields effect = 0 (no agonist contraction).",
         "Registered as the canonical CONC_AGONIST_M in",
-        "inst/references/covariate-columns.md.",
+        "data-raw/registers/covariates/.",
         "Units: mol/L."
       ),
       source_name = "(Grzesk 2016 Table I 'EC50 [M/l]' column reports agonist concentrations in mol/L)"

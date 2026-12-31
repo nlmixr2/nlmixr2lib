@@ -81,10 +81,10 @@ in one place.
 | `lemax_2a6`                 | log(4.22)     | Table 1: EMAX-2A6 = 4.22 |
 | `lkout_2a6`                 | log(0.00982)  | Table 1: KOUT-2A6 = 0.00982 1/h |
 | `lec50_2a6`                 | log(3.95)     | Table 1: EC50-2A6 = 12500 nM = 3.95 mg/L |
-| `e_cyp2b6_im_cl_2b6`        | log(1-0.0972) | Table 1: IM CL-EFV,2B6 % reduction = 9.72 |
-| `e_cyp2b6_sm_cl_2b6`        | log(1-0.0906) | Table 1: PM CL-EFV,2B6 % reduction = 9.06 |
-| `e_cyp2b6_im_emax_2b6`      | log(1-0.535)  | Table 1: IM EMAX-2B6 % reduction = 53.5 |
-| `e_cyp2b6_sm_emax_2b6`      | log(1-0.932)  | Table 1: PM EMAX-2B6 % reduction = 93.2 |
+| `cov_cyp2b6_im_cl_2b6`        | log(1-0.0972) | Table 1: IM CL-EFV,2B6 % reduction = 9.72 |
+| `cov_cyp2b6_sm_cl_2b6`        | log(1-0.0906) | Table 1: PM CL-EFV,2B6 % reduction = 9.06 |
+| `cov_cyp2b6_im_emax_2b6`      | log(1-0.535)  | Table 1: IM EMAX-2B6 % reduction = 53.5 |
+| `cov_cyp2b6_sm_emax_2b6`      | log(1-0.932)  | Table 1: PM EMAX-2B6 % reduction = 93.2 |
 | IIV (CV%, all entries)      | (table)       | IIV table (Heathman 2024 poster, full IIV column with 95% CI; entries marked '15.1 FIXED' are wrapped in `fixed()`) |
 | `propSd` / `propSd_8oh` / `propSd_7oh` | 0.258 / 0.280 / 0.299 | RUV table: 25.8% / 28.0% / 29.9% CV |
 | Sequential zero+first-order absorption | `dur(depot) <- d1; d/dt(depot) <- -ka*depot` | Results paragraph 1; Figure 1 absorption box |
@@ -364,7 +364,7 @@ day-21 exposure metrics by phenotype.
 - Heathman 2024 reports "% reduction" for the CYP2B6 phenotype effects on
   CL-EFV,2B6 and EMAX-2B6 (IM 9.72% / 53.5%; PM 9.06% / 93.2%). The model
   encodes these as multiplicative log-scale shifts via the canonical
-  `e_<cov>_<param>` covariate-effect parameters, with NM as the reference
+  `cov_<cov>_<param>` covariate-effect parameters, with NM as the reference
   category (both CYP2B6_IM and CYP2B6_SM equal to 0). Heathman's "PM" maps to
   the canonical `CYP2B6_SM` (slow / poor metabolizer); see the in-file
   `covariateData` notes and the precedent in `Robarge_2017_efavirenz` and
@@ -396,8 +396,8 @@ day-21 exposure metrics by phenotype.
 # New canonical names registered with this extraction
 
 This extraction adds the following canonical entries to the convention
-registry (`inst/references/compartment-names.md` and
-`inst/references/parameter-names.md`). They were reviewed alongside the model
+registry (`data-raw/registers/compartments/` and
+`data-raw/registers/parameters/`). They were reviewed alongside the model
 file and vignette when this model was added; the underlying mechanism --
 parallel isoenzyme autoinduction, CYP-isoenzyme-partitioned clearance --
 generalises to future autoinduction popPK papers (rifampicin-induced CYP3A4,
@@ -405,14 +405,14 @@ ritonavir CYP3A4 inhibition, isoniazid NAT2 induction).
 
 | Register file              | New canonical entry           | Type                | Role |
 |----------------------------|-------------------------------|---------------------|------|
-| `compartment-names.md`     | `enzyme_2b6`                  | compartment         | Parallel CYP2B6 enzyme pool (extends the single-`enzyme` Wicha 2018 form) |
-| `compartment-names.md`     | `enzyme_2a6`                  | compartment         | Parallel CYP2A6 enzyme pool |
-| `compartment-names.md`     | `8oh`                         | metabolite-suffix   | 8-hydroxy-efavirenz metabolite (parallel to the existing `3oh` agomelatine precedent) |
-| `compartment-names.md`     | `7oh`                         | metabolite-suffix   | 7-hydroxy-efavirenz metabolite |
-| `parameter-names.md`       | `lcl_2b6` / `cl_2b6`          | log-pk / bare-pk    | CYP2B6-mediated metabolic clearance arm (multiplied by `enzyme_2b6(t)`) |
-| `parameter-names.md`       | `lcl_2a6` / `cl_2a6`          | log-pk / bare-pk    | CYP2A6-mediated metabolic clearance arm |
-| `parameter-names.md`       | `lcl_ugt` / `cl_ugt`          | log-pk / bare-pk    | UGT-mediated metabolic clearance arm (not autoinduced in the founding example) |
-| `parameter-names.md`       | `ld1` / `d1`                  | log-pk / bare-pk    | Zero-order absorption duration; codifies the precedent already used in `Aouri_2017_rilpivirine.R` and `Goggin_2004_emfilermin.R` |
+| `data-raw/registers/compartments/`     | `enzyme_2b6`                  | compartment         | Parallel CYP2B6 enzyme pool (extends the single-`enzyme` Wicha 2018 form) |
+| `data-raw/registers/compartments/`     | `enzyme_2a6`                  | compartment         | Parallel CYP2A6 enzyme pool |
+| `data-raw/registers/compartments/`     | `8oh`                         | metabolite-suffix   | 8-hydroxy-efavirenz metabolite (parallel to the existing `3oh` agomelatine precedent) |
+| `data-raw/registers/compartments/`     | `7oh`                         | metabolite-suffix   | 7-hydroxy-efavirenz metabolite |
+| `data-raw/registers/parameters/`       | `lcl_2b6` / `cl_2b6`          | log-pk / bare-pk    | CYP2B6-mediated metabolic clearance arm (multiplied by `enzyme_2b6(t)`) |
+| `data-raw/registers/parameters/`       | `lcl_2a6` / `cl_2a6`          | log-pk / bare-pk    | CYP2A6-mediated metabolic clearance arm |
+| `data-raw/registers/parameters/`       | `lcl_ugt` / `cl_ugt`          | log-pk / bare-pk    | UGT-mediated metabolic clearance arm (not autoinduced in the founding example) |
+| `data-raw/registers/parameters/`       | `ld1` / `d1`                  | log-pk / bare-pk    | Zero-order absorption duration; codifies the precedent already used in `Aouri_2017_rilpivirine.R` and `Goggin_2004_emfilermin.R` |
 
 After registration, `checkModelConventions("Heathman_2024_efavirenz")` reports
 no errors or warnings.

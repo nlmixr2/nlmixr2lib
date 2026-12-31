@@ -190,8 +190,8 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     # --- Physiology, female mouse (Table S2) ---------------------------------
     q_alveolar_ventilation_per_kg <- fixed(29.1); label("Alveolar ventilation (L/h/kg^0.75)") # Table S2, QPC, Brown et al. 1997
     qcc <- fixed(20.1); label("Cardiac output (L/h/kg^0.75)") # Table S2, QCC, Marino et al. 2006
-    e_wt_flow <- fixed(0.75); label("Allometric exponent on flows and Vmax (unitless)") # supplement code, pow(BW,0.75)
-    e_wt_kp <- fixed(-0.3); label("Allometric exponent on GSH turnover KP (unitless)") # Table 1, KPC units '/hr*kg BW^-0.3'
+    cov_wt_flow <- fixed(0.75); label("Allometric exponent on flows and Vmax (unitless)") # supplement code, pow(BW,0.75)
+    cov_wt_kp <- fixed(-0.3); label("Allometric exponent on GSH turnover KP (unitless)") # Table 1, KPC units '/hr*kg BW^-0.3'
 
     fq_liver <- fixed(0.161); label("Flow to liver, fraction of cardiac output (fraction)") # Table S2, QLC
     fq_fat <- fixed(0.07); label("Flow to fat, fraction of cardiac output (fraction)") # Table S2, QFC
@@ -283,8 +283,8 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     #    output because the fractional flows are renormalised by their own
     #    sum (qtot_frac) before being multiplied back up.
     # -------------------------------------------------------------------
-    qp <- q_alveolar_ventilation_per_kg * WT^e_wt_flow
-    qci <- qcc * WT^e_wt_flow
+    qp <- q_alveolar_ventilation_per_kg * WT^cov_wt_flow
+    qci <- qcc * WT^cov_wt_flow
     qtot_frac <- fq_rapidly_perfused + fq_liver + fq_kidney + fq_fat + fq_slowly_perfused
     ql <- fq_liver * qci / qtot_frac
     qf <- fq_fat * qci / qtot_frac
@@ -301,15 +301,15 @@ Campbell_2023_chloroprene_mouse_pbpk <- function() {
     vr <- fvol_rapidly_perfused * WT * (vtot_b / vtot)
     vk <- fvol_kidney * WT * (vtot_b / vtot)
 
-    vmax <- vmax_liver * WT^e_wt_flow
-    vmaxlu <- vmaxclu * WT^e_wt_flow
-    vmax1 <- vmaxc1 * WT^e_wt_flow
-    vmaxlu1 <- vmaxclu1 * WT^e_wt_flow
-    vmax1o <- vmaxc1o * WT^e_wt_flow
+    vmax <- vmax_liver * WT^cov_wt_flow
+    vmaxlu <- vmaxclu * WT^cov_wt_flow
+    vmax1 <- vmaxc1 * WT^cov_wt_flow
+    vmaxlu1 <- vmaxclu1 * WT^cov_wt_flow
+    vmax1o <- vmaxc1o * WT^cov_wt_flow
     vmaxlu1o <- vmax1o * lloxact
     kfee <- kfeec
     kfeelu <- kfee * lleeact
-    kp <- kout_gsh * WT^e_wt_kp
+    kp <- kout_gsh * WT^cov_wt_kp
 
     # -------------------------------------------------------------------
     # 2. Inhalation exposure as a repeated square wave: on for

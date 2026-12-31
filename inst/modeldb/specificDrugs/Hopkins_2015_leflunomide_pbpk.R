@@ -129,7 +129,7 @@ Hopkins_2015_leflunomide_pbpk <- function() {
     lclint_teriflunomide <- log(176); label("Teriflunomide intrinsic clearance from unbound liver (CLINT) per 70 kg FFM at ALT 26 U/L (L/day)") # Table 1 CLINT (theta3) covariate model = 176 (SE 20.5%); Eq. 6
     lcl_bile_teriflunomide <- log(1870); label("Teriflunomide clearance from unbound liver into bile (QBILE) per 70 kg FFM (L/day)") # Table 1 QBILE (theta4) covariate model = 1870 (SE 35.5%)
     lvc_teriflunomide <- log(7.95); label("Teriflunomide body-compartment volume (VBODY) per 70 kg FFM (L)") # Table 1 VBODY (theta5) covariate model = 7.95 (SE 11.4%)
-    e_alt_clint_teriflunomide <- -0.669; label("Power exponent of ALT/26 on teriflunomide intrinsic clearance (unitless)") # Table 1 COVALT (theta6) = -0.669 (SE 27.7%); Eq. 6
+    cov_alt_clint_teriflunomide <- -0.669; label("Power exponent of ALT/26 on teriflunomide intrinsic clearance (unitless)") # Table 1 COVALT (theta6) = -0.669 (SE 27.7%); Eq. 6
 
     # ---- Between-subject variability (Table 1 covariate model) ----
     # The table reports sqrt(OMEGA): an SD on the logit scale for FU and a
@@ -176,7 +176,7 @@ Hopkins_2015_leflunomide_pbpk <- function() {
     ka_teriflunomide <- exp(lka_teriflunomide)
     logitfu_ind <- logitfu_teriflunomide + etalogitfu_teriflunomide
     fu <- expit(logitfu_ind)
-    clint <- exp(lclint_teriflunomide + etalclint_teriflunomide) * fsize_flow * (ALT / 26)^e_alt_clint_teriflunomide
+    clint <- exp(lclint_teriflunomide + etalclint_teriflunomide) * fsize_flow * (ALT / 26)^cov_alt_clint_teriflunomide
     cl_bile <- exp(lcl_bile_teriflunomide) * fsize_flow
     vc_teriflunomide <- exp(lvc_teriflunomide + etalvc_teriflunomide) * fsize_vol
     # Liver binding equilibrium (Eqs. 1-2): kon * CPROT is the pseudo-first-order

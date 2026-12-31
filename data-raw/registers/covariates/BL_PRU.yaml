@@ -23,7 +23,7 @@ notes: 'Reference: enters as the individual baseline, `rbase = exp(log(BL_PRU) +
   the existing `BL_<biomarker>` family (`BL_E2`, `BL_PARP_PBL`, `BL_TGN_RBC`, `BL_MTX_RBC`):
   the observed baseline of a measured analyte carried as a covariate. The `BL_` prefix
   is load-bearing here rather than cosmetic, because the same models predict PRU as
-  their observation output (`PRU` / `pru` in `compartment-names.md`); a bare `PRU`
+  their observation output (`PRU` / `pru` in `data-raw/registers/compartments/`); a bare `PRU`
   covariate column would collide with the endpoint. Distinct from a model-estimated
   baseline such as `PRU(0) = kin / kout` in `Jung_2024_clopidogrel.R`. Record the
   timing of the baseline draw in the per-model notes -- a sample drawn on P2Y12-inhibitor

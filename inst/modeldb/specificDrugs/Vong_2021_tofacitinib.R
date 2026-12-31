@@ -14,8 +14,8 @@ Vong_2021_tofacitinib <- function() {
     "an exponential eta on CL/F only; V/F has no eta of its own, its",
     "individual deviation being the paper's 'scaling parameter' (0.392) times",
     "the CL/F eta. Ka carries inter-occasion variability (six occasions, no",
-    "inter-individual variability). Residual error is proportional (additive",
-    "on the log scale) with a magnitude that switches on time after dose at",
+    "inter-individual variability). Residual error is additive on the log",
+    "scale (lognormal) with a magnitude that switches on time after dose at",
     "8 hours (41.6% at or before 8 h, 68.9% after), and the residual",
     "magnitude itself carries a 58.0% inter-individual variability (etaruv).",
     sep = " "
@@ -188,14 +188,14 @@ Vong_2021_tofacitinib <- function() {
     # Continuous covariates are power functions of (cov / median); categorical
     # covariates are MULTIPLICATIVE fractions of the reference category, so
     # their null value is 1 (Table 3 footnote d).
-    e_crcl_base_cl <- 0.354; label("Power exponent on (CRCL_BASE/108.7) for CL/F (unitless)")   # Table 3, covariate CL/F ~ BCCL = 0.354 (RSE 7.57%), 95% CI 0.279-0.426
-    e_sexf_cl <- 0.868; label("Multiplicative factor on CL/F for female vs male (unitless)")     # Table 3, covariate CL/F ~ Female = 0.868 (RSE 1.86%), 95% CI 0.829-0.909
-    e_race_asian_cl <- 0.932; label("Multiplicative factor on CL/F for Asian vs non-Asian (unitless)")  # Table 3, covariate CL/F ~ Asian = 0.932 (RSE 2.16%), 95% CI 0.888-0.972
+    cov_crcl_base_cl <- 0.354; label("Power exponent on (CRCL_BASE/108.7) for CL/F (unitless)")   # Table 3, covariate CL/F ~ BCCL = 0.354 (RSE 7.57%), 95% CI 0.279-0.426
+    cov_sexf_cl <- 0.868; label("Multiplicative factor on CL/F for female vs male (unitless)")     # Table 3, covariate CL/F ~ Female = 0.868 (RSE 1.86%), 95% CI 0.829-0.909
+    cov_race_asian_cl <- 0.932; label("Multiplicative factor on CL/F for Asian vs non-Asian (unitless)")  # Table 3, covariate CL/F ~ Asian = 0.932 (RSE 2.16%), 95% CI 0.888-0.972
 
     # ---- Covariate effects on V/F ----------------------------------------
-    e_wt_vc <- 0.585; label("Power exponent on (WT/72) for V/F (unitless)")                     # Table 3, covariate V/F ~ Body weight = 0.585 (RSE 5.03%), 95% CI 0.501-0.674
-    e_age_vc <- -0.116; label("Power exponent on (AGE/40) for V/F (unitless)")                  # Table 3, covariate V/F ~ Age = -0.116 (RSE 15.05%), 95% CI -0.173 to -0.065
-    e_sexf_vc <- 0.845; label("Multiplicative factor on V/F for female vs male (unitless)")      # Table 3, covariate V/F ~ Female = 0.845 (RSE 1.54%), 95% CI 0.802-0.887
+    cov_wt_vc <- 0.585; label("Power exponent on (WT/72) for V/F (unitless)")                     # Table 3, covariate V/F ~ Body weight = 0.585 (RSE 5.03%), 95% CI 0.501-0.674
+    cov_age_vc <- -0.116; label("Power exponent on (AGE/40) for V/F (unitless)")                  # Table 3, covariate V/F ~ Age = -0.116 (RSE 15.05%), 95% CI -0.173 to -0.065
+    cov_sexf_vc <- 0.845; label("Multiplicative factor on V/F for female vs male (unitless)")      # Table 3, covariate V/F ~ Female = 0.845 (RSE 1.54%), 95% CI 0.802-0.887
 
     # ---- IIV / IOV -------------------------------------------------------
     # SCALE CONVENTION (assumption; see the vignette). Table 3 prints IIV and
@@ -221,11 +221,11 @@ Vong_2021_tofacitinib <- function() {
     etaruv ~ 0.3364                                                              # Table 3, IIV on both proportional-error rows = 58.0% (RSE 6.3%): 0.580^2 = 0.3364
 
     # ---- Residual error --------------------------------------------------
-    # Log-transformed data with additive error on the log scale, i.e.
-    # proportional on the linear scale (Methods), with two magnitudes split on
+    # Log-transformed data with additive error on the log scale (Methods),
+    # i.e. a lognormal residual, with two magnitudes split on
     # time after dose at 8 h (Results).
-    propSd_Cc_early <- 0.416; label("Proportional residual error SD, time after dose <= 8 h (fraction)")  # Table 3, 'Proportional error, TAD <= 8 h, %' = 41.6 (RSE 2.6%)
-    propSd_Cc_late <- 0.689; label("Proportional residual error SD, time after dose > 8 h (fraction)")    # Table 3, 'Proportional error, TAD > 8 h, %' = 68.9 (RSE 2.6%)
+    expSd_Cc_early <- 0.416; label("Residual SD on the log scale, time after dose <= 8 h (unitless)")  # Table 3, 'Proportional error, TAD <= 8 h, %' = 41.6 (RSE 2.6%)
+    expSd_Cc_late <- 0.689; label("Residual SD on the log scale, time after dose > 8 h (unitless)")    # Table 3, 'Proportional error, TAD > 8 h, %' = 68.9 (RSE 2.6%)
   })
 
   model({
@@ -241,12 +241,12 @@ Vong_2021_tofacitinib <- function() {
     #      (80/40)^-0.116  = 0.923  ->  7.7% lower V/F at age 80       [paper: 7.7%]
     #      log(2) * 115.8 / 26.3    =  3.05 h elimination half-life    [paper: 3.05 h]
     # ------------------------------------------------------------------
-    cov_cl <- (CRCL_BASE / 108.7)^e_crcl_base_cl *
-      (1 + (e_sexf_cl - 1) * SEXF) *
-      (1 + (e_race_asian_cl - 1) * RACE_ASIAN)
-    cov_vc <- (WT / 72)^e_wt_vc *
-      (AGE / 40)^e_age_vc *
-      (1 + (e_sexf_vc - 1) * SEXF)
+    cov_cl <- (CRCL_BASE / 108.7)^cov_crcl_base_cl *
+      (1 + (cov_sexf_cl - 1) * SEXF) *
+      (1 + (cov_race_asian_cl - 1) * RACE_ASIAN)
+    cov_vc <- (WT / 72)^cov_wt_vc *
+      (AGE / 40)^cov_age_vc *
+      (1 + (cov_sexf_vc - 1) * SEXF)
 
     # ------------------------------------------------------------------
     # 2. Inter-occasion variability on Ka, multiplexed by OCC (1-6).
@@ -280,7 +280,7 @@ Vong_2021_tofacitinib <- function() {
 
     # ------------------------------------------------------------------
     # 5. Observation and error. Dose in mg and vc in L give mg/L; x1000 for
-    #    ng/mL (assay LLOQ 0.100 ng/mL). The proportional magnitude switches
+    #    ng/mL (assay LLOQ 0.100 ng/mL). The log-scale residual SD switches
     #    on time after dose at 8 h and carries its own inter-individual
     #    variability, so it is assembled as a model variable. tad() is
     #    evaluated once on its own line.
@@ -288,8 +288,8 @@ Vong_2021_tofacitinib <- function() {
     Cc <- 1000 * central / vc
 
     early_flag <- tad() <= 8
-    propSdTad <- propSd_Cc_early * early_flag + propSd_Cc_late * (1 - early_flag)
-    propSdCc <- propSdTad * exp(etaruv)
-    Cc ~ prop(propSdCc)
+    expSdTad <- expSd_Cc_early * early_flag + expSd_Cc_late * (1 - early_flag)
+    expSdCc <- expSdTad * exp(etaruv)
+    Cc ~ lnorm(expSdCc)
   })
 }

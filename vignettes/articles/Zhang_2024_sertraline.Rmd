@@ -62,12 +62,12 @@ collects them in one place for review.
 | `lka` (`ka`) | `fixed(log(0.098))` 1/h | Table 2 row `K` = "0.098 FIX"; Methods 2.3 fixes ka to the Li 2013 DIADS-2 value (reference 20) because the absorption phase was not observable |
 | `lcl` (`cl`) | `log(76.1)` L/h | Table 2 `CL/F` = 76.1 (RSE 7%); bootstrap median 74.68, 95% CI 67.22-87.71. Confirmed by the printed final-model equation in Results 3.2 |
 | `lvc` (`vc`) | `log(803)` L | Table 2 `V/F` = 803 (RSE 26%); bootstrap median 809.443, 95% CI 372.19-1369.47. Confirmed by Results 3.2 `V/F = 803` |
-| `e_age_cl` | `0.0068` 1/year | Table 2 `theta_CL-AGE` = 0.0068 (RSE 24%); bootstrap median 0.0063, 95% CI 0.004-0.0104 |
+| `cov_age_cl` | `0.0068` 1/year | Table 2 `theta_CL-AGE` = 0.0068 (RSE 24%); bootstrap median 0.0063, 95% CI 0.004-0.0104 |
 | `etalcl` | `0.00995` | Table 2 `IIV (CV%)` = 10 on CL/F, converted as `omega^2 = log(0.10^2 + 1)` |
 | `etalvc` | `0.28134` | Table 2 `IIV (CV%)` = 57 on V/F, converted as `omega^2 = log(0.57^2 + 1)` |
 | `propSd` | `sqrt(0.129)` = 0.359 | Table 2 `PRO (CV%)` = 0.129 (RSE 12%), read as the NONMEM `$SIGMA` variance. See Errata for the reconciliation |
 | Additive residual error | fixed at 0 | Results 3.2: "We fixed the summation error to 0 and used a proportional type error model" |
-| Covariate equation `cl <- exp(lcl + etalcl) * (1 - e_age_cl * (AGE - 22))` | n/a | Results 3.2 printed final model `CL/F = 76.1 * [1 - 0.0068 * (AGE - 22)]`; median age 22 years from Table 1 |
+| Covariate equation `cl <- exp(lcl + etalcl) * (1 - cov_age_cl * (AGE - 22))` | n/a | Results 3.2 printed final model `CL/F = 76.1 * [1 - 0.0068 * (AGE - 22)]`; median age 22 years from Table 1 |
 | IIV model `P_i = P * exp(eta_i)` | n/a | Methods 2.3 Eq. (1) |
 | Residual model `Y = F * (1 + eps1) + eps2`, `eps2` fixed at 0 | n/a | Methods 2.3 Eq. (2) and Results 3.2 |
 | ODE system `d/dt(depot)`, `d/dt(central)` | n/a | Methods 2.3: one-compartment model with first-order absorption and first-order elimination |

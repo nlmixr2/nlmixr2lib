@@ -21,9 +21,8 @@ Hoglund_2015_lumefantrine <- function() {
     "lopinavir/ritonavir decreases LF CL/F by 62.1 % and increases",
     "desbutyl-lumefantrine CL/F by 392 %, nevirapine decreases relative",
     "bioavailability by 24.8 %. IIV is retained on LF CL, the mean transit",
-    "time, and the relative bioavailability F. NONMEM additive residual",
-    "error on log-transformed concentrations is encoded as a proportional",
-    "residual in linear concentration space for both parent and metabolite.",
+    "time, and the relative bioavailability F. Additive residual error on",
+    "log-transformed concentrations (lognormal) for parent and metabolite.",
     sep = " "
   )
   reference <- paste(
@@ -64,7 +63,7 @@ Hoglund_2015_lumefantrine <- function() {
         "the artemether-lumefantrine dosing period). Efavirenz is a",
         "CYP3A4 inducer; the indicator enters as a linear-deviation",
         "multiplier on apparent oral lumefantrine clearance: CL/F = TVCL",
-        "* (1 + e_efv_cl * CONMED_EFV) with e_efv_cl = +0.726 (Table 2:",
+        "* (1 + cov_efv_cl * CONMED_EFV) with cov_efv_cl = +0.726 (Table 2:",
         "EFZ CL/F = +72.6 % +/-17.2 % RSE)."
       ),
       source_name = "EFZ"
@@ -80,8 +79,8 @@ Hoglund_2015_lumefantrine <- function() {
         "nevirapine. Time-fixed per subject. Nevirapine is a CYP3A4",
         "inducer and a putative inducer of intestinal P-glycoprotein;",
         "the indicator enters as a linear-deviation multiplier on",
-        "relative bioavailability F: f_typ = TVF1 * (1 + e_nvp_fdepot *",
-        "CONMED_NVP) with e_nvp_fdepot = -0.248 (Table 2: NEV F =",
+        "relative bioavailability F: f_typ = TVF1 * (1 + cov_nvp_fdepot *",
+        "CONMED_NVP) with cov_nvp_fdepot = -0.248 (Table 2: NEV F =",
         "-24.8 % +/-38.6 % RSE)."
       ),
       source_name = "NEV"
@@ -100,12 +99,12 @@ Hoglund_2015_lumefantrine <- function() {
         "inhibitor (the ritonavir booster being the principal",
         "perpetrator); the indicator enters as a linear-deviation",
         "multiplier on apparent parent lumefantrine clearance: CL/F =",
-        "TVCL * (1 + e_lpv_cl * CONMED_LPV) with e_lpv_cl = -0.621",
+        "TVCL * (1 + cov_lpv_cl * CONMED_LPV) with cov_lpv_cl = -0.621",
         "(Table 2: LOP CL/F = -62.1 % +/-8.48 % RSE). The same",
         "indicator additionally enters as a linear-deviation multiplier",
         "on apparent desbutyl-lumefantrine clearance: CL/F_desbutlum =",
-        "TVCL_desbutlum * (1 + e_lpv_cl_desbutlum * CONMED_LPV) with",
-        "e_lpv_cl_desbutlum = +3.92 (Table 2: LOP CL/F = +392 % on",
+        "TVCL_desbutlum * (1 + cov_lpv_cl_desbutlum * CONMED_LPV) with",
+        "cov_lpv_cl_desbutlum = +3.92 (Table 2: LOP CL/F = +392 % on",
         "desbutyl-lumefantrine, +/-17.6 % RSE)."
       ),
       source_name = "LOP"
@@ -213,19 +212,19 @@ Hoglund_2015_lumefantrine <- function() {
     # model on the linear-deviation form CL = TVCL * (1 + e * X) so the
     # numeric coefficient is the fractional change (e.g. +72.6 % -> e =
     # +0.726, -62.1 % -> e = -0.621).
-    e_efv_cl <- 0.726
+    cov_efv_cl <- 0.726
     label("Linear-deviation effect of efavirenz on lumefantrine CL/F (fraction)")
     # Hoglund 2015 Table 2: EFZ CL/F = +72.6 % (RSE 17.2 %; 95 % CI 51.5-100)
 
-    e_lpv_cl <- -0.621
+    cov_lpv_cl <- -0.621
     label("Linear-deviation effect of lopinavir/ritonavir on lumefantrine CL/F (fraction)")
     # Hoglund 2015 Table 2: LOP CL/F = -62.1 % (RSE 8.48 %; 95 % CI -72.1 to -51.8)
 
-    e_nvp_fdepot <- -0.248
+    cov_nvp_fdepot <- -0.248
     label("Linear-deviation effect of nevirapine on relative bioavailability F (fraction)")
     # Hoglund 2015 Table 2: NEV F = -24.8 % (RSE 38.6 %; 95 % CI -42.4 to -4.66)
 
-    e_lpv_cl_desbutlum <- 3.92
+    cov_lpv_cl_desbutlum <- 3.92
     label("Linear-deviation effect of lopinavir/ritonavir on desbutyl-lumefantrine CL/F (fraction)")
     # Hoglund 2015 Table 2: LOP CL/F = +392 % on desbutyl-lumefantrine (RSE 17.6 %; 95 % CI 239-488)
 
@@ -254,19 +253,16 @@ Hoglund_2015_lumefantrine <- function() {
     # concentrations were converted into their natural logarithms ...
     # An additive residual error on log-transformed data (essentially
     # equivalent to an exponential error on normal scale data) was
-    # used." This NONMEM additive-on-log-scale residual maps to a
-    # nlmixr2 proportional residual in linear concentration space (see
-    # the matching comment in Hoglund_2018_mefloquine.R / Hoglund_2017_piperaquine.R).
-    # Table 2 reports the log-scale variance as "RUV"; the SD is
-    # sqrt(RUV), which equals the proportional CV to first order.
+    # used." Table 2 reports the log-scale variance as "RUV"; the SD is
+    # sqrt(RUV).
     #   Lumefantrine          RUV = 0.566 -> SD = sqrt(0.566) = 0.7523
     #   Desbutyl-lumefantrine RUV = 0.465 -> SD = sqrt(0.465) = 0.6819
-    propSd <- sqrt(0.566)
-    label("Proportional residual SD for lumefantrine plasma concentration; SD on log scale (unitless)")
+    expSd <- sqrt(0.566)
+    label("Residual SD on the log scale, lumefantrine (unitless)")
     # Hoglund 2015 Table 2: RUV (LF) = 0.566 (variance on log scale, RSE 7.83 %; 95 % CI 0.479-0.643; epsilon shrinkage 4.05 %)
 
-    propSd_desbutlum <- sqrt(0.465)
-    label("Proportional residual SD for desbutyl-lumefantrine plasma concentration; SD on log scale (unitless)")
+    expSd_desbutlum <- sqrt(0.465)
+    label("Residual SD on the log scale, desbutyl-lumefantrine (unitless)")
     # Hoglund 2015 Table 2: RUV (desbutyl-lumefantrine) = 0.465 (variance on log scale, RSE 13.3 %; 95 % CI 0.357-0.591; epsilon shrinkage 6.05 %)
   })
 
@@ -291,20 +287,20 @@ Hoglund_2015_lumefantrine <- function() {
     # effect on desbutyl-lumefantrine clearance). Vc, Q, Vp do not carry
     # IIV in the final model (Table 2 IIV columns "-").
     cl <- exp(lcl + etalcl) *
-            (1 + e_efv_cl * CONMED_EFV) *
-            (1 + e_lpv_cl * CONMED_LPV)
+            (1 + cov_efv_cl * CONMED_EFV) *
+            (1 + cov_lpv_cl * CONMED_LPV)
     vc <- exp(lvc)
     q  <- exp(lq)
     vp <- exp(lvp)
 
     cl_desbutlum <- exp(lcl_desbutlum) *
-                      (1 + e_lpv_cl_desbutlum * CONMED_LPV)
+                      (1 + cov_lpv_cl_desbutlum * CONMED_LPV)
     vc_desbutlum <- exp(lvc_desbutlum)
 
     # Typical relative bioavailability with the NVP linear-deviation
     # effect; log-normal IIV applied multiplicatively via f(depot)
     # below. Anchor lfdepot = log(1) is fixed (paper convention).
-    fdepot_typ <- exp(lfdepot) * (1 + e_nvp_fdepot * CONMED_NVP)
+    fdepot_typ <- exp(lfdepot) * (1 + cov_nvp_fdepot * CONMED_NVP)
 
     # Mean transit time and chain rate constant. With NN = 1 transit
     # compartment and ka = ktr, the absorption chain depot -> transit1
@@ -342,10 +338,8 @@ Hoglund_2015_lumefantrine <- function() {
     Cc            <- 1000 * central            / vc
     Cc_desbutlum  <- 1000 * central_desbutlum  / vc_desbutlum
 
-    # Proportional residual error on the linear-concentration scale
-    # (NONMEM additive-on-log-scale -> nlmixr2 proportional; see ini()
-    # comment on propSd / propSd_desbutlum).
-    Cc           ~ prop(propSd)
-    Cc_desbutlum ~ prop(propSd_desbutlum)
+    # Lognormal residual (additive on log-transformed data).
+    Cc           ~ lnorm(expSd)
+    Cc_desbutlum ~ lnorm(expSd_desbutlum)
   })
 }

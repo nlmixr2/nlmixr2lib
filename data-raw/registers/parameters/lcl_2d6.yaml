@@ -26,6 +26,6 @@ notes: Registered 2026-12-24 with the Klima 2026 tamoxifen extraction as the dir
   isoform sibling of the already-registered `lcl_2b6` / `lcl_2a6` / `lcl_2c9` / `lcl_3a4`,
   backfilling a name `TerHeine_2014_dextromethorphan.R` already shipped with the same
   meaning. The bare counterpart is `cl_2d6`. Do not confuse with the covariate column
-  `CYP2D6` (an individual metabolic-activity score) registered in `covariate-columns.md`.
+  `CYP2D6` (an individual metabolic-activity score) registered in `data-raw/registers/covariates/`.
 gloss: canonical log-transformed CYP2D6-mediated clearance arm
 section: Log-transformed structural PK parameters

@@ -74,7 +74,7 @@ apparent oral values.
 | `lcl` (CL/F, L/h) | log(10.4) | log(20) | Table 2 |
 | `ltlag` (Tlag, h) | log(0.2) | -- | Table 2 |
 | Covariate centring value | CREAT 1.1 mg/dL on CL/F | BMI 17.8 kg/m^2 on V/F | Table 2, 'Cr (mg/dL)' and 'BMI (Kg.m2)' rows; see [Reading Table 2](#reading-table-2) |
-| `e_creat_cl`, `e_bmi_vc` (power exponents) | fixed(0) | fixed(0) | Not reported; Methods Equation 1 gives the power form |
+| `cov_creat_cl`, `cov_bmi_vc` (power exponents) | fixed(0) | fixed(0) | Not reported; Methods Equation 1 gives the power form |
 | `etalka` (variance) | 0.01941 (14 %CV) | 0.2987 (59 %CV) | Table 2, '%CV (Shrinkage, %)', as log(1 + CV^2) |
 | `etalvc` (variance) | 0.065413 (26 %CV) | 0.0099503 (10 %CV) | Table 2 |
 | `etalcl` (variance) | 0.36158 (66 %CV) | 0.00072873 (2.7 %CV) | Table 2 |
@@ -500,7 +500,7 @@ spread discussed above.
   not reported and are `fixed(0)`. The single value in each covariate row of
   Table 2 (1.1 mg/dL and 17.8 kg/m^2) is read as the centring value of Equation 1.
   See [Reading Table 2](#reading-table-2). If the exponents become available,
-  set `e_creat_cl` and `e_bmi_vc` through `ini()`.
+  set `cov_creat_cl` and `cov_bmi_vc` through `ini()`.
 * **Unused '%CV' entries.** The covariate rows of Table 2 also carry '%CV' values
   of 14.7 (creatinine) and 4.5 (BMI), with shrinkage 'NA'. The BIC rows carry
   '(9)' and '(3)'. Their meaning is not stated, and none of them is used.

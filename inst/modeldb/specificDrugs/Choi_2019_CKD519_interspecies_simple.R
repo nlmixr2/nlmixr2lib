@@ -79,13 +79,13 @@ Choi_2019_CKD519_interspecies_simple <- function() {
 
   ini({
     lcl <- log(0.0308); label("Allometric coefficient of CL: clearance at WT = 1 kg (L/h)") # Table 5 Simple Allometry: theta1 = 0.0308 (bootstrap 90% CI 0.0259-0.0379)
-    e_wt_cl <- 0.525; label("Allometric exponent of WT on CL (unitless)") # Table 5 Simple Allometry: theta2 = 0.525 (0.469-0.586)
+    cov_wt_cl <- 0.525; label("Allometric exponent of WT on CL (unitless)") # Table 5 Simple Allometry: theta2 = 0.525 (0.469-0.586)
     lvc <- log(0.0755); label("Allometric coefficient of Vc: central volume at WT = 1 kg (L)") # Table 5 Simple Allometry: theta3 = 0.0755 (0.0628-0.0943)
-    e_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc (unitless)") # Table 5 Simple Allometry: theta4 = 1 (fix)
+    cov_wt_vc <- fixed(1); label("Allometric exponent of WT on Vc (unitless)") # Table 5 Simple Allometry: theta4 = 1 (fix)
     lq <- log(0.0549); label("Allometric coefficient of Q: intercompartmental clearance at WT = 1 kg (L/h)") # Table 5 Simple Allometry: theta5 = 0.0549 (0.0392-0.0760)
-    e_wt_q <- 0.670; label("Allometric exponent of WT on Q (unitless)") # Table 5 Simple Allometry: theta6 = 0.670 (0.504-0.833)
+    cov_wt_q <- 0.670; label("Allometric exponent of WT on Q (unitless)") # Table 5 Simple Allometry: theta6 = 0.670 (0.504-0.833)
     lvp <- log(0.829); label("Allometric coefficient of Vp: peripheral volume at WT = 1 kg (L)") # Table 5 Simple Allometry: theta7 = 0.829 (0.724-0.999)
-    e_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp (unitless)") # Table 5 Simple Allometry: theta8 = 1 (fix)
+    cov_wt_vp <- fixed(1); label("Allometric exponent of WT on Vp (unitless)") # Table 5 Simple Allometry: theta8 = 1 (fix)
     lra <- log(1 / 4.50); label("Weibull absorption rate-scaling parameter, 1/alpha (1/h)") # Table 5 Simple Allometry: alpha = 4.50 h (4.21-4.80); ra = 1/alpha
     lgam1 <- log(3.01); label("Weibull absorption shape parameter beta (unitless)") # Table 5 Simple Allometry: beta = 3.01 (bootstrap median 3.10, 2.89-3.32)
     lfdepot_max <- log(0.183); label("Maximum oral bioavailability Fmax (fraction)") # Table 5 Simple Allometry: Fmax = 0.183 (0.151-0.219)
@@ -103,10 +103,10 @@ Choi_2019_CKD519_interspecies_simple <- function() {
 
   model({
     # Equation 2 and Table 5: parameter = a * BW^b, not normalised.
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl
-    vc <- exp(lvc) * WT^e_wt_vc
-    q <- exp(lq + etalq) * WT^e_wt_q
-    vp <- exp(lvp) * WT^e_wt_vp
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl
+    vc <- exp(lvc) * WT^cov_wt_vc
+    q <- exp(lq + etalq) * WT^cov_wt_q
+    vp <- exp(lvp) * WT^cov_wt_vp
     # The paper puts the eta on alpha; on ra = 1/alpha it changes sign,
     # which leaves its normal distribution unchanged.
     ra <- exp(lra + etalra)

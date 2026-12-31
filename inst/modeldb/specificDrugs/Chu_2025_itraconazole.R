@@ -85,8 +85,8 @@ Chu_2025_itraconazole <- function() {
     lic50 <- log(19.3); label("Itraconazole plus hydroxyitraconazole concentration at 50% of maximum autoinhibition (mg/L)") # Table 2: EC50 19.3 mg/L (95% CI 13.6-24.2)
 
     # Allometric exponents, fixed a priori (Methods; Table 2 footnote b).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CLp and CLm (unitless)") # Methods: 'Fixed power exponents of 0.75 and 1 were applied to CL and Vd parameters'
-    e_wt_vc <- fixed(1); label("Allometric exponent on Vp and Vm (unitless)") # Methods: 'Fixed power exponents of 0.75 and 1 were applied to CL and Vd parameters'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CLp and CLm (unitless)") # Methods: 'Fixed power exponents of 0.75 and 1 were applied to CL and Vd parameters'
+    cov_wt_vc <- fixed(1); label("Allometric exponent on Vp and Vm (unitless)") # Methods: 'Fixed power exponents of 0.75 and 1 were applied to CL and Vd parameters'
 
     # IIV / IOV: Table 2 reports CV% = sqrt(exp(omega^2) - 1), so
     # omega^2 = log(1 + CV^2).
@@ -103,8 +103,8 @@ Chu_2025_itraconazole <- function() {
 
   model({
     ref_wt <- 70
-    wt_cl <- (WT / ref_wt)^e_wt_cl
-    wt_v <- (WT / ref_wt)^e_wt_vc
+    wt_cl <- (WT / ref_wt)^cov_wt_cl
+    wt_v <- (WT / ref_wt)^cov_wt_vc
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * wt_cl

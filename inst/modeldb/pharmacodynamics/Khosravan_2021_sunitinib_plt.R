@@ -130,15 +130,15 @@ Khosravan_2021_sunitinib_plt <- function() {
     lvc <- fixed(log(3160)); label("Sunitinib apparent central volume Vc/F, typical value (L)") # Table 2 sunitinib 'Vc/F' = 3160 (2952-3367); Eq. 3
     lvp <- fixed(log(348)); label("Sunitinib apparent peripheral volume Vp/F (L)") # Table 2 sunitinib 'Vp/F' = 348 (274-422)
     lq <- fixed(log(1.05)); label("Sunitinib apparent intercompartmental clearance Q/F (L/h)") # Table 2 sunitinib 'Q/F' = 1.05 (0.678-1.42)
-    e_age_cl <- fixed(-0.00578); label("Linear coefficient of (AGE - 55) on sunitinib CL/F (1/year)") # Eq. 2: 1 - 0.00578 x (AGE - 55) - ...
-    e_age2_cl <- fixed(-0.000269); label("Quadratic coefficient of (AGE - 55)^2 on sunitinib CL/F (1/year^2)") # Eq. 2: ... - 0.000269 x (AGE - 55)^2
-    e_ecog0_cl <- fixed(-0.0973); label("Fractional change in sunitinib CL/F for baseline ECOG PS 0 (unitless)") # Eq. 2: (1 - 0.0973 x BEC0)
-    e_race_asian_cl <- fixed(-0.185); label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Eq. 2: (1 - 0.185 x RAC_Asian)
-    e_sexf_cl <- fixed(-0.169); label("Fractional change in sunitinib CL/F for females (unitless)") # Eq. 2: (1 - 0.169 x SEX_F)
-    e_tum_solid_cl <- fixed(-0.274); label("Fractional change in sunitinib CL/F for non-GIST solid tumours (unitless)") # Eq. 2: (1 - 0.274 x TUM_Solid)
-    e_age_vc <- fixed(0.295); label("Power exponent of AGE/55 on sunitinib Vc/F (unitless)") # Eq. 3: (AGE/55)^0.295
-    e_bsa_vc <- fixed(1.05); label("Power exponent of BSA/1.81 on sunitinib Vc/F (unitless)") # Eq. 3: (BBSA/1.81)^1.05
-    e_tum_solid_vc <- fixed(-0.299); label("Fractional change in sunitinib Vc/F for non-GIST solid tumours (unitless)") # Eq. 3: (1 - 0.299 x TUM_Solid)
+    cov_age_cl <- fixed(-0.00578); label("Linear coefficient of (AGE - 55) on sunitinib CL/F (1/year)") # Eq. 2: 1 - 0.00578 x (AGE - 55) - ...
+    cov_age2_cl <- fixed(-0.000269); label("Quadratic coefficient of (AGE - 55)^2 on sunitinib CL/F (1/year^2)") # Eq. 2: ... - 0.000269 x (AGE - 55)^2
+    cov_ecog0_cl <- fixed(-0.0973); label("Fractional change in sunitinib CL/F for baseline ECOG PS 0 (unitless)") # Eq. 2: (1 - 0.0973 x BEC0)
+    cov_race_asian_cl <- fixed(-0.185); label("Fractional change in sunitinib CL/F for Asian race (unitless)") # Eq. 2: (1 - 0.185 x RAC_Asian)
+    cov_sexf_cl <- fixed(-0.169); label("Fractional change in sunitinib CL/F for females (unitless)") # Eq. 2: (1 - 0.169 x SEX_F)
+    cov_tum_solid_cl <- fixed(-0.274); label("Fractional change in sunitinib CL/F for non-GIST solid tumours (unitless)") # Eq. 2: (1 - 0.274 x TUM_Solid)
+    cov_age_vc <- fixed(0.295); label("Power exponent of AGE/55 on sunitinib Vc/F (unitless)") # Eq. 3: (AGE/55)^0.295
+    cov_bsa_vc <- fixed(1.05); label("Power exponent of BSA/1.81 on sunitinib Vc/F (unitless)") # Eq. 3: (BBSA/1.81)^1.05
+    cov_tum_solid_vc <- fixed(-0.299); label("Fractional change in sunitinib Vc/F for non-GIST solid tumours (unitless)") # Eq. 3: (1 - 0.299 x TUM_Solid)
 
     # IIV: Table 2 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
     etalcl ~ fixed(0.12766) # Table 2 sunitinib intersubject variability 'CL/F' = 36.9%
@@ -152,13 +152,13 @@ Khosravan_2021_sunitinib_plt <- function() {
     lec50 <- log(32.7); label("Sunitinib concentration at half-maximal effect EC50, typical value (ng/mL)") # Table 3 platelet 'EC50 (theta4), ng/mL' = 32.7 (30.2, 35.2); Eq. 15
     lgamma <- log(0.0966); label("Feedback exponent POW on (BASE / circ) (unitless)") # Table 3 platelet 'POW (theta5)' = 0.0966 (0.0938, 0.0994)
     lhill <- log(4.77); label("Sigmoidicity LAM of the Emax function (unitless)") # Table 3 platelet 'LAM (theta6)' = 4.77 (4.22, 5.32)
-    e_tum_solid_rbase <- -0.128; label("Fractional change in baseline platelets for non-GIST solid tumours (unitless)") # Table 3 platelet 'thetaTUM(BASE)' = -0.128 (not printed in Eqs. 13-15)
-    e_race_asian_mtt <- -0.152; label("Fractional change in platelet MTT for Asian race (unitless)") # Table 3 platelet 'thetaRAC(MTT)' = -0.152; Eq. 13: (1 - 0.152 x RAC_Asian)
-    e_age_emax <- 0.672; label("Power exponent of AGE/55 on platelet Emax (unitless)") # Table 3 platelet 'thetaAGE(Emax)' = 0.672; Eq. 14: (AGE/55)^0.672
-    e_wt_emax <- -0.00943; label("Linear coefficient of (WT - 70) on platelet Emax (1/kg)") # Table 3 platelet 'thetaBWT(Emax)' = -0.00943; Eq. 14: (1 - 0.00943 x (BWT - 70))
-    e_ecog0_ec50 <- -0.217; label("Fractional change in platelet EC50 for ECOG PS 0 (unitless)") # Table 3 platelet 'thetaBEC(EC50)' = 0.217; Eq. 15: (1 - 0.217 x BEC0)
-    e_tum_solid_ec50 <- 0.399; label("Fractional change in platelet EC50 for non-GIST solid tumours (unitless)") # Table 3 platelet 'thetaTUM(EC50)' = 0.399; Eq. 15: (1 + 0.399 x TUM_Solid)
-    e_age_ec50 <- 0.571; label("Power exponent of AGE/55 on platelet EC50 (unitless)") # Table 3 platelet 'thetaAGE(EC50)' = 0.571; Eq. 15: (AGE/55)^0.571
+    cov_tum_solid_rbase <- -0.128; label("Fractional change in baseline platelets for non-GIST solid tumours (unitless)") # Table 3 platelet 'thetaTUM(BASE)' = -0.128 (not printed in Eqs. 13-15)
+    cov_race_asian_mtt <- -0.152; label("Fractional change in platelet MTT for Asian race (unitless)") # Table 3 platelet 'thetaRAC(MTT)' = -0.152; Eq. 13: (1 - 0.152 x RAC_Asian)
+    cov_age_emax <- 0.672; label("Power exponent of AGE/55 on platelet Emax (unitless)") # Table 3 platelet 'thetaAGE(Emax)' = 0.672; Eq. 14: (AGE/55)^0.672
+    cov_wt_emax <- -0.00943; label("Linear coefficient of (WT - 70) on platelet Emax (1/kg)") # Table 3 platelet 'thetaBWT(Emax)' = -0.00943; Eq. 14: (1 - 0.00943 x (BWT - 70))
+    cov_ecog0_ec50 <- -0.217; label("Fractional change in platelet EC50 for ECOG PS 0 (unitless)") # Table 3 platelet 'thetaBEC(EC50)' = 0.217; Eq. 15: (1 - 0.217 x BEC0)
+    cov_tum_solid_ec50 <- 0.399; label("Fractional change in platelet EC50 for non-GIST solid tumours (unitless)") # Table 3 platelet 'thetaTUM(EC50)' = 0.399; Eq. 15: (1 + 0.399 x TUM_Solid)
+    cov_age_ec50 <- 0.571; label("Power exponent of AGE/55 on platelet EC50 (unitless)") # Table 3 platelet 'thetaAGE(EC50)' = 0.571; Eq. 15: (AGE/55)^0.571
 
     # IIV: Table 3 reports intersubject variability as CV%; omega^2 = log(1 + CV^2)
     etalrbase ~ 0.11184 # Table 3 platelet 'BASE' intersubject variability = 34.4%
@@ -175,13 +175,13 @@ Khosravan_2021_sunitinib_plt <- function() {
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag)
     cl <- exp(lcl + etalcl) *
-      (1 + e_age_cl * (AGE - 55) + e_age2_cl * (AGE - 55)^2) *
-      (1 + e_ecog0_cl * (1 - ECOG_GE1)) *
-      (1 + e_race_asian_cl * RACE_ASIAN) *
-      (1 + e_sexf_cl * SEXF) *
-      (1 + e_tum_solid_cl * (1 - TUMTP_GIST))
-    vc <- exp(lvc + etalvc) * (AGE / 55)^e_age_vc * (BSA / 1.81)^e_bsa_vc *
-      (1 + e_tum_solid_vc * (1 - TUMTP_GIST))
+      (1 + cov_age_cl * (AGE - 55) + cov_age2_cl * (AGE - 55)^2) *
+      (1 + cov_ecog0_cl * (1 - ECOG_GE1)) *
+      (1 + cov_race_asian_cl * RACE_ASIAN) *
+      (1 + cov_sexf_cl * SEXF) *
+      (1 + cov_tum_solid_cl * (1 - TUMTP_GIST))
+    vc <- exp(lvc + etalvc) * (AGE / 55)^cov_age_vc * (BSA / 1.81)^cov_bsa_vc *
+      (1 + cov_tum_solid_vc * (1 - TUMTP_GIST))
     vp <- exp(lvp)
     q <- exp(lq)
     kel <- cl / vc
@@ -199,14 +199,14 @@ Khosravan_2021_sunitinib_plt <- function() {
     # ---- PD: transit compartments in series with feedback loop ----
     # Khosravan 2016 Figure 5A: Kprol = Ktr = Kcirc, three transit compartments;
     # ktr = (n + 1) / MTT with n = 3 (Friberg 2002, cited as reference 31).
-    rbase <- exp(lrbase + etalrbase) * (1 + e_tum_solid_rbase * (1 - TUMTP_GIST))
-    mtt <- exp(lmtt + etalmtt) * (1 + e_race_asian_mtt * RACE_ASIAN)
+    rbase <- exp(lrbase + etalrbase) * (1 + cov_tum_solid_rbase * (1 - TUMTP_GIST))
+    mtt <- exp(lmtt + etalmtt) * (1 + cov_race_asian_mtt * RACE_ASIAN)
     gamma <- exp(lgamma)
     ktr <- 4 / mtt
     # Paper indicators: BEC0 = 1 - ECOG_GE1, TUM_Solid = 1 - TUMTP_GIST.
-    emax <- exp(lemax + etalemax) * (AGE / 55)^e_age_emax * (1 + e_wt_emax * (WT - 70))
-    ec50 <- exp(lec50 + etalec50) * (1 + e_ecog0_ec50 * (1 - ECOG_GE1)) *
-      (1 + e_tum_solid_ec50 * (1 - TUMTP_GIST)) * (AGE / 55)^e_age_ec50
+    emax <- exp(lemax + etalemax) * (AGE / 55)^cov_age_emax * (1 + cov_wt_emax * (WT - 70))
+    ec50 <- exp(lec50 + etalec50) * (1 + cov_ecog0_ec50 * (1 - ECOG_GE1)) *
+      (1 + cov_tum_solid_ec50 * (1 - TUMTP_GIST)) * (AGE / 55)^cov_age_ec50
     hill <- exp(lhill)
     # max(Cc, 0): past washout, integration noise can take the concentration
     # slightly negative, where the non-integer Hill power is NaN.

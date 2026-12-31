@@ -10,6 +10,26 @@ source_aliases:
 - alias: DCM
   note: '`DCM`, "Dilated Cardiomyopathy" population column -- Wan 2025 Table 2.'
   from: bullet
+example_models:
+- Wan_2025_afatinib_qsp.R
+- Wan_2025_axitinib_qsp.R
+- Wan_2025_bosutinib_qsp.R
+- Wan_2025_cabozantinib_qsp.R
+- Wan_2025_crizotinib_qsp.R
+- Wan_2025_dabrafenib_qsp.R
+- Wan_2025_dasatinib_qsp.R
+- Wan_2025_erlotinib_qsp.R
+- Wan_2025_gefitinib_qsp.R
+- Wan_2025_imatinib_qsp.R
+- Wan_2025_lapatinib_qsp.R
+- Wan_2025_pazopanib_qsp.R
+- Wan_2025_ponatinib_qsp.R
+- Wan_2025_regorafenib_qsp.R
+- Wan_2025_sorafenib_qsp.R
+- Wan_2025_sunitinib_qsp.R
+- Wan_2025_trametinib_qsp.R
+- Wan_2025_vandetanib_qsp.R
+- Wan_2025_vemurafenib_qsp.R
 notes: Distinct from `DIS_CHF` (congestive heart failure, a clinical syndrome that
   dilated cardiomyopathy may or may not have produced) and from hypertrophic cardiomyopathy,
   which needs its own indicator. In the founding models the population is mutually

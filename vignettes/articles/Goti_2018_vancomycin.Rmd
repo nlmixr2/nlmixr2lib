@@ -50,9 +50,9 @@ place for review.
 | `lvc` (Vc)           | 58.4 L         | Table 2, row "Vc (L)"        |
 | `lvp` (Vp)           | 38.4 L         | Table 2, row "Vp (L)"        |
 | `lq` (Q)             | 6.5 L/h        | Table 2, row "Q (L/h)"       |
-| `e_crcl_cl`          | 0.8            | Table 2, row "CrCL on CL"    |
-| `e_hemodial_cl`      | 0.7            | Table 2, row "DIAL on CL"    |
-| `e_hemodial_vc`      | 0.5            | Table 2, row "DIAL on Vc"    |
+| `cov_crcl_cl`          | 0.8            | Table 2, row "CrCL on CL"    |
+| `cov_hemodial_cl`      | 0.7            | Table 2, row "DIAL on CL"    |
+| `cov_hemodial_vc`      | 0.5            | Table 2, row "DIAL on Vc"    |
 | `etalcl` (39.8% CV)  | 0.14704        | Table 2, row "BSV on CL"     |
 | `etalvc` (81.6% CV)  | 0.51034        | Table 2, row "BSV on Vc"     |
 | `etalvp` (57.1% CV)  | 0.28220        | Table 2, row "BSV on Vp"     |

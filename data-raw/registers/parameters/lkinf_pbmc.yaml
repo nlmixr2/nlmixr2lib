@@ -4,7 +4,7 @@ names:
 type: paper-named-param
 role: 'First-order rate constant (1 / time) for LINEAR influx of drug or active metabolite
   from plasma into the intracellular peripheral-blood-mononuclear-cell pool (`pbmc_<analyte>`,
-  see `compartment-names.md`). The PBMC parallel of `lkinf_rbc`: it enters as `d/dt(pbmc_<analyte>)
+  see `data-raw/registers/compartments/`). The PBMC parallel of `lkinf_rbc`: it enters as `d/dt(pbmc_<analyte>)
   = kinf_pbmc * Cc - keff_pbmc * pbmc_<analyte>`, so the plasma concentration driving
   it must be expressed in the same concentration units as the PBMC state. The BARE
   form names the influx driven by the dosed PARENT, per the standing parent-wins naming

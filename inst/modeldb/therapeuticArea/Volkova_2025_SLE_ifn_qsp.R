@@ -197,7 +197,7 @@ Volkova_2025_SLE_ifn_qsp <- function() {
     kout_ifna <- fixed(8.3); label("Free IFN-alpha elimination rate constant (1/day)") # Table S2 kout_IFNa = 8.3; code kdeg_IFNa = 8.3
     kout_ifnb <- fixed(4.16); label("Free IFN-beta elimination rate constant (1/day)") # Table S2 kout_IFNb = 4.16; code kdeg_IFNb = 4.16
     lkin_ifngs <- log(2.7); label("IFNGS synthesis rate constant, IFNGS-high patients (1/day)") # Table S2 kin_IFNGS = 2.7 (CV 20.7), RSE 5.65, estimated
-    e_bgene21_low_kin_ifngs <- -1.57; label("IFNGS-low status effect on log kin_IFNGS (unitless)") # Table S2 beta_kin_IFNGS = -1.57, RSE 8.23, estimated; Results: exp(1.57) = 4.8-fold lower response in IFNGS-low patients
+    cov_bgene21_low_kin_ifngs <- -1.57; label("IFNGS-low status effect on log kin_IFNGS (unitless)") # Table S2 beta_kin_IFNGS = -1.57, RSE 8.23, estimated; Results: exp(1.57) = 4.8-fold lower response in IFNGS-low patients
     kout_ifngs <- fixed(1.92); label("IFNGS elimination rate constant (1/day)") # Table S2 kout_IFNGS = 1.92 (ref 1)
     kn <- fixed(1); label("Slope of IFNGS stimulation by IFN1-IFNAR1 complexes (1/(nmol*1e8))") # Table S2 k_n = 1 (assumed); Equation 7 and code multiply the complex amount by 10^8
     ifngs_ll <- fixed(0.764); label("Residual IFNGS in the absence of IFN1 signalling (unitless)") # Table S2 IFNGS_LL = min(IFNGS, 0.764) per subject; code lowIFNGS = 0.764
@@ -260,7 +260,7 @@ Volkova_2025_SLE_ifn_qsp <- function() {
   })
   model({
     # ---- Individual parameters --------------------------------------------
-    kin_ifngs <- exp(lkin_ifngs + etalkin_ifngs + e_bgene21_low_kin_ifngs * (1 - BGENE21_HIGH)) # code kin_IFNGS_t = kin_IFNGS * exp(beta_gr * GRNUM), GRNUM = 1 for IFNGS-low
+    kin_ifngs <- exp(lkin_ifngs + etalkin_ifngs + cov_bgene21_low_kin_ifngs * (1 - BGENE21_HIGH)) # code kin_IFNGS_t = kin_IFNGS * exp(beta_gr * GRNUM), GRNUM = 1 for IFNGS-low
     vc <- exp(lvc)
 
     ka_anifrolumab <- exp(lka_anifrolumab)

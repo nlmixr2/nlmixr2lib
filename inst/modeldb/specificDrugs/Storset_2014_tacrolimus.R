@@ -97,15 +97,15 @@ Storset_2014_tacrolimus <- function() {
     # Storset 2014 Methods Equation 2: 'P = Pstd * (SIZE/SIZE_std)^b' with b
     # 'fixed to theory-based values of 3/4 for clearances and 1 for volumes
     # of distribution'.
-    e_ffm_cl <- fixed(0.75); label("Allometric exponent on plasma CL/F and Q/F; theory-based (unitless)") # Storset 2014 Methods Equation 2; theory-based 3/4 fixed
-    e_ffm_vc <- fixed(1.00); label("Allometric exponent on plasma V1/F and V2/F; theory-based (unitless)") # Storset 2014 Methods Equation 2; theory-based 1 fixed
+    cov_ffm_cl <- fixed(0.75); label("Allometric exponent on plasma CL/F and Q/F; theory-based (unitless)") # Storset 2014 Methods Equation 2; theory-based 3/4 fixed
+    cov_ffm_vc <- fixed(1.00); label("Allometric exponent on plasma V1/F and V2/F; theory-based (unitless)") # Storset 2014 Methods Equation 2; theory-based 1 fixed
 
     # ----- Covariate effects on plasma CL -----
     # Storset 2014 Table 2 footnote: 'CLp/F = 811 * (FFM/60)^(3/4) * 1.30 (if
     # CYP3A5 expresser)'. Implemented as a multiplicative power-form factor
     # cl *= 1.30^CYP3A5_EXPR, so a non-expresser (CYP3A5_EXPR = 0) gets factor 1
     # and an expresser (CYP3A5_EXPR = 1) gets factor 1.30.
-    e_cyp3a5_exp_cl <- log(1.30); label("Log-multiplicative effect of CYP3A5 expresser on plasma CL/F (unitless)")    # Storset 2014 Table 2 (CYP3A5 expresser CL factor 1.30; 95% CI 1.13, 1.46)
+    cov_cyp3a5_exp_cl <- log(1.30); label("Log-multiplicative effect of CYP3A5 expresser on plasma CL/F (unitless)")    # Storset 2014 Table 2 (CYP3A5 expresser CL factor 1.30; 95% CI 1.13, 1.46)
 
     # ----- Covariate effects on bioavailability (F) -----
     # Storset 2014 Table 2 footnote: 'F = 1 * [1 - (0.67 * Predisone)/(35 +
@@ -113,7 +113,7 @@ Storset_2014_tacrolimus <- function() {
     # post-transplant)'.
     pred_max <- 0.67; label("Maximum fractional reduction in F due to prednisolone induction (unitless)")      # Storset 2014 Table 2 Predmax = -67%; 95% CI -41%, -89% (RSE 19%)
     pred_50  <- 35;   label("Prednisolone daily dose causing half-maximum reduction in F (mg/day)")    # Storset 2014 Table 2 Pred50 = 35 mg; 95% CI 7, 50 (RSE 40%)
-    e_cyp3a5_exp_fdepot <- log(0.82); label("Log-multiplicative effect of CYP3A5 expresser on F (unitless)")    # Storset 2014 Table 2 (CYP3A5 expresser F factor 0.82; 95% CI 0.71, 0.98)
+    cov_cyp3a5_exp_fdepot <- log(0.82); label("Log-multiplicative effect of CYP3A5 expresser on F (unitless)")    # Storset 2014 Table 2 (CYP3A5 expresser F factor 0.82; 95% CI 0.71, 0.98)
     lfday1 <- log(2.68); label("Log-multiplicative effect of first day post-transplant on F (unitless)")        # Storset 2014 Table 2 (Fday1 factor 2.68; 95% CI 2.28, 3.09; RSE 8%)
 
     # ----- IIV (Storset 2014 Table 2 final theory-based model) -----
@@ -151,10 +151,10 @@ Storset_2014_tacrolimus <- function() {
     # (CYP3A5_EXPR = 0).
     ka   <- exp(lka)
     tlag <- exp(ltlag)
-    cl   <- exp(lcl + etalcl) * (FFM / 60)^e_ffm_cl * exp(e_cyp3a5_exp_cl * CYP3A5_EXPR)
-    vc   <- exp(lvc + etalvc) * (FFM / 60)^e_ffm_vc
-    q    <- exp(lq  + etalq)  * (FFM / 60)^e_ffm_cl
-    vp   <- exp(lvp)          * (FFM / 60)^e_ffm_vc
+    cl   <- exp(lcl + etalcl) * (FFM / 60)^cov_ffm_cl * exp(cov_cyp3a5_exp_cl * CYP3A5_EXPR)
+    vc   <- exp(lvc + etalvc) * (FFM / 60)^cov_ffm_vc
+    q    <- exp(lq  + etalq)  * (FFM / 60)^cov_ffm_cl
+    vp   <- exp(lvp)          * (FFM / 60)^cov_ffm_vc
 
     # Oral bioavailability F = baseline * F_pred * F_cyp * F_day1.
     # F_pred:  sigmoid-Emax fractional reduction by prednisolone daily dose.
@@ -164,7 +164,7 @@ Storset_2014_tacrolimus <- function() {
     #          POSTTX_DAY1 = 1; on later days the term is 1 and the eta has
     #          no effect on F).
     fpred  <- 1 - pred_max * PRED_DOSE / (pred_50 + PRED_DOSE)
-    fcyp   <- exp(e_cyp3a5_exp_fdepot * CYP3A5_EXPR)
+    fcyp   <- exp(cov_cyp3a5_exp_fdepot * CYP3A5_EXPR)
     fday1  <- exp((lfday1 + etalfday1) * POSTTX_DAY1)
     fdepot <- fpred * fcyp * fday1
 

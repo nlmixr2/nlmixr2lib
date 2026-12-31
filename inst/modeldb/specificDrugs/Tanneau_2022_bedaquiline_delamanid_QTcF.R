@@ -39,7 +39,7 @@ Tanneau_2022_bedaquiline_delamanid_QTcF <- function() {
       units = "mmol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters the baseline QTcF linearly as e_pot_rbase * (POT - 4.150), centred at the 4.150 mmol/L population median (Table 2 footnote c; the paper writes the unit as 'IU/L', a typo for mmol/L - potassium in Table 1 is in mmol/L). Missing values were imputed to the median 4.150 (Methods; control stream 'IF(BPOT.EQ.-99) K2 = 4.150').",
+      notes = "Enters the baseline QTcF linearly as cov_pot_rbase * (POT - 4.150), centred at the 4.150 mmol/L population median (Table 2 footnote c; the paper writes the unit as 'IU/L', a typo for mmol/L - potassium in Table 1 is in mmol/L). Missing values were imputed to the median 4.150 (Methods; control stream 'IF(BPOT.EQ.-99) K2 = 4.150').",
       source_name = "BPOT"
     ),
     SEXF = list(
@@ -47,7 +47,7 @@ Tanneau_2022_bedaquiline_delamanid_QTcF <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Male is the reference. The control stream codes SEX 0 = male, 1 = female, which is SEXF directly. Adds e_sexf_rbase = 6.67 ms to the baseline QTcF (Table 2 'Effect of being a female').",
+      notes = "Male is the reference. The control stream codes SEX 0 = male, 1 = female, which is SEXF directly. Adds cov_sexf_rbase = 6.67 ms to the baseline QTcF (Table 2 'Effect of being a female').",
       source_name = "SEX"
     ),
     RACE_BLACK = list(
@@ -55,7 +55,7 @@ Tanneau_2022_bedaquiline_delamanid_QTcF <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = 0,
-      notes = "Reference is non-Black African. The control stream sets BLACK = 1 when the race code is 3 (Black African), 0 otherwise. Adds e_race_black_rbase = -7.14 ms to the baseline QTcF (Table 2 'Effect of being black'). The DELIBERATE cohort was 41% Black African, 45% mixed race, 1% White (Table 1).",
+      notes = "Reference is non-Black African. The control stream sets BLACK = 1 when the race code is 3 (Black African), 0 otherwise. Adds cov_race_black_rbase = -7.14 ms to the baseline QTcF (Table 2 'Effect of being black'). The DELIBERATE cohort was 41% Black African, 45% mixed race, 1% White (Table 1).",
       source_name = "RACE (== 3)"
     ),
     AGE = list(
@@ -63,7 +63,7 @@ Tanneau_2022_bedaquiline_delamanid_QTcF <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Enters the baseline QTcF linearly as e_age_rbase * (AGE - 35), centred at the 35-year population median (Table 2 footnote d). Missing values were imputed to the median 35 (control stream 'IF(AGE.EQ.-99) AGE2 = 35').",
+      notes = "Enters the baseline QTcF linearly as cov_age_rbase * (AGE - 35), centred at the 35-year population median (Table 2 footnote d). Missing values were imputed to the median 35 (control stream 'IF(AGE.EQ.-99) AGE2 = 35').",
       source_name = "AGE"
     ),
     TCLOCK = list(
@@ -105,13 +105,13 @@ Tanneau_2022_bedaquiline_delamanid_QTcF <- function() {
     # --- Baseline QTcF ---
     lrbase <- log(401)
     label("Typical baseline QTcF for the reference subject (ms)") # Table 2 'QTcF 0' = 401 (RSE 0.312%)
-    e_pot_rbase <- -1.25
+    cov_pot_rbase <- -1.25
     label("Additive effect of serum potassium on baseline QTcF, per mmol/L from 4.150 (ms/(mmol/L))") # Table 2 'Effect of potassium levels' = -1.25 (RSE 36.2%)
-    e_sexf_rbase <- 6.67
+    cov_sexf_rbase <- 6.67
     label("Additive effect of female sex on baseline QTcF (ms)") # Table 2 'Effect of being a female' = 6.67 (RSE 21%)
-    e_race_black_rbase <- -7.14
+    cov_race_black_rbase <- -7.14
     label("Additive effect of Black African race on baseline QTcF (ms)") # Table 2 'Effect of being black' = -7.14 (RSE 18.6%)
-    e_age_rbase <- 0.366
+    cov_age_rbase <- 0.366
     label("Additive effect of age on baseline QTcF, per year from 35 (ms/year)") # Table 2 'Effect of age' = 0.366 (RSE 15%)
 
     # --- Drug effect (competitive interaction, Eq. 3) ---
@@ -185,10 +185,10 @@ Tanneau_2022_bedaquiline_delamanid_QTcF <- function() {
     # log-normal IIV applied multiplicatively (control stream: BASEL =
     # TVBASEL * EXP(ETA1), TVBASEL = THETA(1) + covariate terms).
     base_tv <- exp(lrbase) +
-      e_pot_rbase * (POT - pot_ref) +
-      e_sexf_rbase * SEXF +
-      e_race_black_rbase * RACE_BLACK +
-      e_age_rbase * (AGE - age_ref)
+      cov_pot_rbase * (POT - pot_ref) +
+      cov_sexf_rbase * SEXF +
+      cov_race_black_rbase * RACE_BLACK +
+      cov_age_rbase * (AGE - age_ref)
     basel <- base_tv * exp(etalrbase)
 
     # Drug effect: competitive-interaction model (Eq. 3). Each metabolite is an

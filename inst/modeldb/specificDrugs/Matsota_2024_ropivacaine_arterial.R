@@ -106,7 +106,7 @@ Matsota_2024_ropivacaine_arterial <- function() {
     label("Apparent central volume of distribution Vap = V/F (L)") # Table 2 arterial: Vap = 160,983.32 mL (RSE 8.4 %)
     lcl <- log(0.19048)
     label("Apparent clearance CL/F, male reference (L/min)") # Table 2 arterial: Cl = 190.48 mL/min (RSE 5.0 %)
-    e_sexf_cl <- -0.17
+    cov_sexf_cl <- -0.17
     label("Log-scale effect of female sex on CL/F (unitless)") # Table 2 arterial: beta_Cl_Sex = -0.17 (RSE 17.1 %, P < 0.001)
 
     # Table 2 reports the standard deviations of the random effects (Monolix omega)
@@ -123,7 +123,7 @@ Matsota_2024_ropivacaine_arterial <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + e_sexf_cl * SEXF + etalcl)
+    cl <- exp(lcl + cov_sexf_cl * SEXF + etalcl)
     vc <- exp(lvc + etalvc)
     kel <- cl / vc
 

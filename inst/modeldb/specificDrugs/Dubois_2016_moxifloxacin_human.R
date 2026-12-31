@@ -86,7 +86,7 @@ Dubois_2016_moxifloxacin_human <- function() {
       source_name = "RR (measured RR interval; HR = 60 / RR[s])"
     ),
     SEXF = list(
-      description = "Female sex indicator (1 = female, 0 = male). Shifts the baseline QTc0 by the additive sex effect e_sexf_qtb.",
+      description = "Female sex indicator (1 = female, 0 = male). Shifts the baseline QTc0 by the additive sex effect cov_sexf_qtb.",
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
@@ -164,7 +164,7 @@ Dubois_2016_moxifloxacin_human <- function() {
     label("Linear moxifloxacin concentration-effect slope on QT (ms/nM)") # Table IV: slope = 0.0039 ms/nM (0.0033-0.0044)
 
     # Additive sex effect on the baseline QTc0 (human moxifloxacin only).
-    e_sexf_qtb <- 8
+    cov_sexf_qtb <- 8
     label("Additive baseline QTc0 shift for females (ms)") # Table IV: Sex effect = 8 ms (5-12); applied to females, reference male
 
     # ================================================================
@@ -188,7 +188,7 @@ Dubois_2016_moxifloxacin_human <- function() {
   })
 
   model({
-    qtb <- exp(lqtb + etalqtb) + e_sexf_qtb * SEXF
+    qtb <- exp(lqtb + etalqtb) + cov_sexf_qtb * SEXF
     brr <- exp(lbrr + etalbrr)
     amp <- exp(lamp + etalamp)
     tacro <- exp(ltacro + etaltacro)

@@ -195,7 +195,7 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
     # analysis. The smaller effect could be explained by part of the
     # contribution to VE for RSV-LRTD3+ being accounted for by the IFN-gamma
     # effect.'
-    e_sna_tve <- 0.321
+    cov_sna_tve <- 0.321
     label("Change in transformed VE per doubling of the vaccine-to-placebo RSV-A SNA ratio, common to all three severity levels; negative effect size per log2 ratio (unitless)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'SNA slope', RSV-A SNA MI: 0.321, SE 0.091, 95% CI [0.120, 0.521]
 
     # ----- Interferon-gamma slope, RSV-LRTD 3+ only -------------------------
@@ -209,7 +209,7 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
     # for provenance. The paper is explicit that this analysis is
     # exploratory and that 'no definitive conclusions can be drawn regarding
     # the contribution of CMI to VE'.
-    e_ifng_tve_lrtd3 <- 0.111
+    cov_ifng_tve_lrtd3 <- 0.111
     label("Change in transformed VE against RSV-LRTD 3+ per unit increase in the natural-log vaccine-to-placebo interferon-gamma ratio; negative effect size per ln ratio (unitless)")  # Kashihara 2026 Table 3, SNA + CMI-VE model, row 'IFN-g slope on RSV-LRTD3+', RSV-A SNA MI: 0.111, SE 0.138, 95% CI [-2.00, 2.23]
 
     # ----- Between-trial variability ----------------------------------------
@@ -263,10 +263,10 @@ Kashihara_2026_rsvVaccine_snaCmi_mbma <- function() {
     # only, so the interferon-gamma term is ABSENT from the ARI and LRTD 2+
     # predictors rather than being present with a zero coefficient.
     # ======================================================================
-    tve_ari   <- tve_ref_ari   + e_sna_tve * sna + eta_study_tve
-    tve_lrtd2 <- tve_ref_lrtd2 + e_sna_tve * sna + eta_study_tve
-    tve_lrtd3 <- tve_ref_lrtd3 + e_sna_tve * sna +
-      e_ifng_tve_lrtd3 * cmi + eta_study_tve
+    tve_ari   <- tve_ref_ari   + cov_sna_tve * sna + eta_study_tve
+    tve_lrtd2 <- tve_ref_lrtd2 + cov_sna_tve * sna + eta_study_tve
+    tve_lrtd3 <- tve_ref_lrtd3 + cov_sna_tve * sna +
+      cov_ifng_tve_lrtd3 * cmi + eta_study_tve
 
     # ======================================================================
     # 3. Back-transformation to percent (Kashihara 2026 Methods 2.2.1)

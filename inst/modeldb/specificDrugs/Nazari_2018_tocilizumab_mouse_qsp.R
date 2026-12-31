@@ -48,7 +48,7 @@ Nazari_2018_tocilizumab_mouse_qsp <- function() {
   )
 
   # Paper-mechanistic HNSCC cellular and IL-6/IL-6R/TCZ molecular states with no
-  # canonical role in inst/references/compartment-names.md. Systemic/tumor drug
+  # canonical role in data-raw/registers/compartments/. Systemic/tumor drug
   # pools use canonical `central` (Is), `peripheral1` (Ip), and `tumor` (I).
   paper_specific_compartments <- c(
     "csc",

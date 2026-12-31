@@ -119,7 +119,7 @@ Yao_2023_dapagliflozin_mbma <- function() {
     lktr <- log(6.50)
     label("Transit / absorption rate constant Kt (1/h)")  # Yao 2023 Table 1 (RSE 12.4%)
 
-    e_fed_ktr <- 0.254
+    cov_fed_ktr <- 0.254
     label("Multiplicative effect of the fed state on Kt (unitless)")  # Yao 2023 Table 1 "Fed" (RSE 29.8%)
 
     # ----- Between-study (inter-study) variability; exponential, diagonal ----
@@ -150,7 +150,7 @@ Yao_2023_dapagliflozin_mbma <- function() {
     vp <- exp(lvp + eta_study_lvp)
 
     # Food slows absorption: Kt is multiplied by 0.254 in the fed state.
-    ktr <- exp(lktr + eta_study_lktr) * e_fed_ktr^FED
+    ktr <- exp(lktr + eta_study_lktr) * cov_fed_ktr^FED
 
     kel <- cl / vc
     k12 <- q / vc

@@ -51,7 +51,7 @@ Back_2018_fenofibrate <- function() {
         "Per-dose-record covariate. Set FED = 1 for the standard-meal and",
         "high-fat-meal arms of the Back 2018 three-way crossover study and",
         "FED = 0 for the fasted arm. Drives (a) the additive Vc/F shift",
-        "via the e_fed_vc_std and e_fed_vc_hf coefficients (in combination",
+        "via the cov_fed_vc_std and cov_fed_vc_hf coefficients (in combination",
         "with FED_HIGHFAT to discriminate standard vs high-fat meal) and",
         "(b) the time-varying gastric-emptying boost on kg during the",
         "first 6.94 h after dosing."
@@ -144,8 +144,8 @@ Back_2018_fenofibrate <- function() {
     # ============================================================
     # Food / bile-acid effects on absorption.
     # ============================================================
-    e_food_kg <- 0.617;  label("Fed-state multiplicative boost on kg during the first mtime2 hours after a meal (unitless)") # Table 3 final: E_food = 0.617 (RSE 40.4%)
-    e_cal_kma <- 0.0239; label("Bile-acid-mediated per-calorie multiplicative effect on km&a (1/kcal)") # Table 3 final: E_bile = 0.0239 (RSE 22.2%)
+    cov_food_kg <- 0.617;  label("Fed-state multiplicative boost on kg during the first mtime2 hours after a meal (unitless)") # Table 3 final: E_food = 0.617 (RSE 40.4%)
+    cov_cal_kma <- 0.0239; label("Bile-acid-mediated per-calorie multiplicative effect on km&a (1/kcal)") # Table 3 final: E_bile = 0.0239 (RSE 22.2%)
     mtime2    <- fixed(6.94); label("Duration of the post-meal kg boost; held at the estimate during simulation (h)") # Table 3 final: MTIME2 = 6.94 h (RSE 12.4%); held fixed in simulation as a structural break-point
 
     # ============================================================
@@ -153,8 +153,8 @@ Back_2018_fenofibrate <- function() {
     # 1 + E_Vc1*standard + E_Vc2*highfat parameterisation; both
     # coefficients are negative -> higher F under fed conditions).
     # ============================================================
-    e_fed_vc_std <- -0.394; label("Standard-meal multiplicative offset on Vc/F; applied as (1 + e_fed_vc_std) when FED * (1 - FED_HIGHFAT) = 1 (unitless)") # Table 3 final: E_Vc1 = -0.394 (RSE 40.1%)
-    e_fed_vc_hf  <- -0.461; label("High-fat-meal multiplicative offset on Vc/F; applied as (1 + e_fed_vc_hf) when FED_HIGHFAT = 1 (unitless)")              # Table 3 final: E_Vc2 = -0.461 (RSE 37.7%)
+    cov_fed_vc_std <- -0.394; label("Standard-meal multiplicative offset on Vc/F; applied as (1 + cov_fed_vc_std) when FED * (1 - FED_HIGHFAT) = 1 (unitless)") # Table 3 final: E_Vc1 = -0.394 (RSE 40.1%)
+    cov_fed_vc_hf  <- -0.461; label("High-fat-meal multiplicative offset on Vc/F; applied as (1 + cov_fed_vc_hf) when FED_HIGHFAT = 1 (unitless)")              # Table 3 final: E_Vc2 = -0.461 (RSE 37.7%)
 
     # ============================================================
     # Inter-individual variability. Back 2018 Table 3 reports IIV as
@@ -214,7 +214,7 @@ Back_2018_fenofibrate <- function() {
     # occasions never receive the boost.
     # ------------------------------------------------------------
     food_kg_window <- FED * ((t - tlast(stomach)) < mtime2)
-    kg <- exp(lkg + etalkg) * (1 + e_food_kg * food_kg_window)
+    kg <- exp(lkg + etalkg) * (1 + cov_food_kg * food_kg_window)
 
     # ------------------------------------------------------------
     # Other individual parameters. kg' shares the kg IIV per the
@@ -225,16 +225,16 @@ Back_2018_fenofibrate <- function() {
     kma  <- exp(lkma)
     kel  <- exp(lkel + etalkel + iov_lkel)
     kout <- exp(lkout)
-    vc   <- exp(lvc + etalvc + iov_lvc) * (1 + e_fed_vc_std * fed_std + e_fed_vc_hf * fed_hf)
+    vc   <- exp(lvc + etalvc + iov_lvc) * (1 + cov_fed_vc_std * fed_std + cov_fed_vc_hf * fed_hf)
 
     # ------------------------------------------------------------
     # Drug GI / disposition ODE system (Back 2018 Eqs. 1-3).
     # Stomach -> duodenum -> central; central elimination is
     # first-order; the duodenum -> central transfer is enhanced by
     # bile-acid (calorie-proxied) co-secretion through the
-    # multiplicative term (1 + e_cal_kma * duodenum_food).
+    # multiplicative term (1 + cov_cal_kma * duodenum_food).
     # ------------------------------------------------------------
-    kma_eff <- kma * (1 + e_cal_kma * duodenum_food)
+    kma_eff <- kma * (1 + cov_cal_kma * duodenum_food)
     d/dt(stomach)  <- -kg * stomach
     d/dt(duodenum) <-  kg * stomach - kma_eff * duodenum
     d/dt(central)  <-  kma_eff * duodenum - kel * central

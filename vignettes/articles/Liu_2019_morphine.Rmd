@@ -66,7 +66,7 @@ authors froze.
 | `lq` (Qcp,std) | `log(136)` L/h, fixed | Table 2 'Qcp,std'; PML `tvCl2` (freeze) |
 | `lvp2` (Vd,std) | `log(199)` L, fixed | Table 2 'Vd,std'; PML `tvV3` (freeze) |
 | `lq2` (Qcd,std) | `log(19.5)` L/h, fixed | Table 2 'Qcd,std'; PML `tvCl3` (freeze) |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed) | Methods 'Original DTO model'; Supplementary Eq. 7-12 |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed) | Methods 'Original DTO model'; Supplementary Eq. 7-12 |
 | `tmat50` (CLmat50) | 58.3 weeks PMA, fixed | Table 2 'CLmat50'; Supplementary Eq. 7 |
 | `hill_mat` (HillCL) | 3.6, fixed | Table 2 'HillCL'; PML `(PMA/7)**3.6` |
 | `vc_pna_famp` (betaVol) | 0.613995, fixed | Table 2 'betaVol' 0.614; PML `BetaV` |

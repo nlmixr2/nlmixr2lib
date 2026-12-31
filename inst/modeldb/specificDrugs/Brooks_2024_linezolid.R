@@ -83,9 +83,9 @@ Brooks_2024_linezolid <- function() {
     label("Oral bioavailability structural anchor (fraction)") # Brooks 2024 Supplement NONMEM 'TVF1 = 1; F1 = TVF1'
 
     # Allometric weight scaling exponents
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric weight exponent on apparent clearance (unitless)") # Brooks 2024 Supplement NONMEM 'ALLOCL = (WT/70)**0.75'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric weight exponent on apparent central volume (unitless)") # Brooks 2024 Supplement NONMEM 'ALLOWT = (WT/70)' (applied as ALLOV on V)
 
     # Between-subject variability on CV^2 scale matching Supplement $OMEGA (0.794^2 = 0.630436)
@@ -100,8 +100,8 @@ Brooks_2024_linezolid <- function() {
   })
 
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     kel <- cl / vc
     ka_excess <- exp(lka_excess)
     ka <- (kel + ka_excess) * exp(etalka)

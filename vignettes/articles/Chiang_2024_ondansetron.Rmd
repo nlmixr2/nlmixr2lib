@@ -89,9 +89,9 @@ locations.
 | Parameter (model name) | Table III symbol | Male | Female | Unit |
 |------------------------|------------------|------|--------|------|
 | `lvc` | V1 | 17.5 | 13.3 | mL |
-| `lvc` + `e_conmed_tariquidar_vc` | V1,TRQ | 12.7 | 11.3 | mL |
+| `lvc` + `cov_conmed_tariquidar_vc` | V1,TRQ | 12.7 | 11.3 | mL |
 | `lkel` | kel | 3.60 | 5.06 | 1/h |
-| `lkel` + `e_conmed_tariquidar_kel` | kel,TRQ | 3.38 | 3.02 | 1/h |
+| `lkel` + `cov_conmed_tariquidar_kel` | kel,TRQ | 3.38 | 3.02 | 1/h |
 | `lk12` / `lk21` | k12 / k21 | 2.14 / 2.62 | 4.37 / 2.32 | 1/h |
 | `lk_central_brain` / `lk_brain_central` | k13 / k31 | 17.6 / 39.6 | 13.0 / 25.2 | 1/h |
 | `lk_central_spinal_cord` / `lk_spinal_cord_central` | k14 / k41 | 9.37 / 71.0 | 3.60 / 31.5 | 1/h |
@@ -99,7 +99,7 @@ locations.
 | `lk_cns_csf` | k35 = k45 | 0.928 | 0.914 | 1/h |
 | `lk_csf_cns` | k53 = k54 | 66.6 | 79.9 | 1/h |
 | `lk_cns_central_pgp` | kPgp | 81.9 | 101 | 1/h |
-| `lk_cns_central_pgp` + `e_conmed_tariquidar_k_cns_central_pgp` | kPgp,TRQ | 0.002 | 0.0001 | 1/h |
+| `lk_cns_central_pgp` + `cov_conmed_tariquidar_k_cns_central_pgp` | kPgp,TRQ | 0.002 | 0.0001 | 1/h |
 | `lv_brain` (fixed) | Vbrain | 1.8 | 1.8 | mL |
 | `lv_spinal_cord` (fixed) | Vspinal | 0.6 | 0.6 | mL |
 | `lv_csf` (fixed) | VCSF | 0.25 | 0.25 | mL |
@@ -107,7 +107,7 @@ locations.
 | ODEs | Eqs. 1-5 | | | |
 | KO: `k_cns_central_pgp * (1 - STRAIN_ABCB1A_KO)` | Methods, 'set to zero in KO rats' | | | |
 
-The three `e_conmed_tariquidar_*` effects are log-ratios of the printed OT value
+The three `cov_conmed_tariquidar_*` effects are log-ratios of the printed OT value
 to the ondansetron-alone value (for example `log(12.7 / 17.5)`), so the model
 returns the printed OT-group estimates exactly. The residual model follows the
 upstream 2020 paper, which defines the Ubiquity variance as
@@ -273,7 +273,7 @@ pgp_scenarios <- function(mod, dose, times) {
       mod, dose, times,
       params = c(
         lk_cns_central_pgp = lkpgp + log(frac),
-        e_conmed_tariquidar_k_cns_central_pgp = 0
+        cov_conmed_tariquidar_k_cns_central_pgp = 0
       )
     )
     sim |> mutate(pgp_reduction = paste0(round(100 * (1 - frac)), "%"))

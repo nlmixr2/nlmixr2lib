@@ -57,15 +57,15 @@ Smania_2016_topiramate_pediatric <- function() {
     # Supplementary Material 2 (NONMEM $THETA); references 69.9 kg and 31.4 years.
     lcl <- log(1.21)
     label("Clearance on topiramate monotherapy at 69.9 kg and 31.4 years (L/h)") # Part I Table S1 'CLSTM (baseline clearance monotherapy) (theta1)' = 1.21 (1.2 %SE); NONMEM THETA(1)
-    e_conmed_aed_cl <- 0.479
+    cov_conmed_aed_cl <- 0.479
     label("Fractional increase in CL on adjunctive therapy (unitless)") # Part I Table S1 'CLSTA (effect of adjuvant) (theta2)' = 0.479 (25.3 %SE); CL = theta1 * (1 + ADJ * theta2)
-    e_wt_cl <- 0.453
+    cov_wt_cl <- 0.453
     label("Power exponent on WT/69.9 for CL (unitless)") # Part I Table S1 'FCWT (effect of weight) (theta3)' = 0.453 (9.0 %SE)
-    e_age_cl <- -0.00306
+    cov_age_cl <- -0.00306
     label("Exponential age coefficient on CL, exp(e * (AGE - 31.4)) (1/year)") # Part I Table S1 'FCAGE (effect of age) (theta4)' = -0.00306 (30.9 %SE)
     lvc <- log(4.61)
     label("Central volume of distribution at 69.9 kg (L)") # Part I Table S1 'VST (theta8)' = 4.61 (33.2 %SE)
-    e_wt_vc <- 1.14
+    cov_wt_vc <- 1.14
     label("Power exponent on WT/69.9 for Vc (unitless)") # Part I Table S1 'FVWT (effect of weight) (theta9)' = 1.14 (19.1 %SE)
     lka <- log(0.105)
     label("First-order absorption rate constant (1/h)") # Part I Table S1 'Ka (h-1) (theta10)' = 0.105 (27.0 %SE)
@@ -96,9 +96,9 @@ Smania_2016_topiramate_pediatric <- function() {
 
   model({
     # Individual PK parameters (NONMEM $PK of Part I Supplementary Material 2)
-    cl <- exp(lcl + etalcl) * (1 + e_conmed_aed_cl * CONMED_AED) *
-      (WT / 69.9)^e_wt_cl * exp(e_age_cl * (AGE - 31.4))
-    vc <- exp(lvc + etalvc) * (WT / 69.9)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_conmed_aed_cl * CONMED_AED) *
+      (WT / 69.9)^cov_wt_cl * exp(cov_age_cl * (AGE - 31.4))
+    vc <- exp(lvc + etalvc) * (WT / 69.9)^cov_wt_vc
     ka <- exp(lka + etalka)
     k12 <- exp(lk12)
     k21 <- exp(lk21)

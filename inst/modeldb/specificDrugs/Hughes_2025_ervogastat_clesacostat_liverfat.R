@@ -214,13 +214,13 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
 
     # Covariate effects on the latent variable (additive, transformed scale
     # before scaling; Equations 11 and 12)
-    e_alt_bsl <- 0.575256; label("Effect of log(ALT/40) on the shared baseline (unitless)") # Code S3 THETA(16) TVBALTBSLN = 0.575256; Table 2 = 0.575
-    e_wt_bsl_cap <- 3.80204; label("Effect of log(WT/92) on the CAP baseline (unitless)") # Code S3 THETA(17) TVBWTBSLN = 3.80204; Table 2 = 3.80
-    e_inpatient_pmax <- -2.74058; label("Effect of the inpatient NCT03513588 study design on Pmax (unitless)") # Code S3 THETA(18) TVINPATPMAX = -2.74058; Table 2 = -2.74
-    e_pnpla3cc_pmax <- -1.00284; label("Effect of PNPLA3 C/C on Pmax (unitless)") # Code S3 THETA(19) TVPNPLA3CCPMAX = -1.00284; Table 2 = -1.00
-    e_pnpla3cg_pmax <- -0.694264; label("Effect of PNPLA3 C/G on Pmax (unitless)") # Code S3 THETA(20) TVPNPLA3CGPMAX = -0.694264; Table 2 = -0.694
-    e_pnpla3gg_pmax <- -0.0834581; label("Effect of PNPLA3 G/G on Pmax (unitless)") # Code S3 THETA(21) TVPNPLA3GGPMAX = -0.0834581; Table 2 = -0.0835
-    e_age_bsl <- -0.563598; label("Effect of log(AGE/51) on the shared baseline (unitless)") # Code S3 THETA(22) TVAGEBSLN = -0.563598; Table 2 = -0.564
+    cov_alt_bsl <- 0.575256; label("Effect of log(ALT/40) on the shared baseline (unitless)") # Code S3 THETA(16) TVBALTBSLN = 0.575256; Table 2 = 0.575
+    cov_wt_bsl_cap <- 3.80204; label("Effect of log(WT/92) on the CAP baseline (unitless)") # Code S3 THETA(17) TVBWTBSLN = 3.80204; Table 2 = 3.80
+    cov_inpatient_pmax <- -2.74058; label("Effect of the inpatient NCT03513588 study design on Pmax (unitless)") # Code S3 THETA(18) TVINPATPMAX = -2.74058; Table 2 = -2.74
+    cov_pnpla3cc_pmax <- -1.00284; label("Effect of PNPLA3 C/C on Pmax (unitless)") # Code S3 THETA(19) TVPNPLA3CCPMAX = -1.00284; Table 2 = -1.00
+    cov_pnpla3cg_pmax <- -0.694264; label("Effect of PNPLA3 C/G on Pmax (unitless)") # Code S3 THETA(20) TVPNPLA3CGPMAX = -0.694264; Table 2 = -0.694
+    cov_pnpla3gg_pmax <- -0.0834581; label("Effect of PNPLA3 G/G on Pmax (unitless)") # Code S3 THETA(21) TVPNPLA3GGPMAX = -0.0834581; Table 2 = -0.0835
+    cov_age_bsl <- -0.563598; label("Effect of log(AGE/51) on the shared baseline (unitless)") # Code S3 THETA(22) TVAGEBSLN = -0.563598; Table 2 = -0.564
 
     # Random effects on the latent scale (Code S3 $OMEGA variances; Table 2
     # prints the SDs 1.00 FIX, 1.33, 0.959)
@@ -250,13 +250,13 @@ Hughes_2025_ervogastat_clesacostat_liverfat <- function() {
 
     # Covariates on the latent scale (Code S3 COVBSLN, COVPMAX)
     cov_alt <- 0
-    if (ALT > 0) cov_alt <- (log(ALT) - log(40)) * e_alt_bsl
+    if (ALT > 0) cov_alt <- (log(ALT) - log(40)) * cov_alt_bsl
     cov_age <- 0
-    if (AGE > 0) cov_age <- (log(AGE) - log(51)) * e_age_bsl
+    if (AGE > 0) cov_age <- (log(AGE) - log(51)) * cov_age_bsl
     cov_wt <- 0
-    if (WT > 0) cov_wt <- (log(WT) - log(92)) * e_wt_bsl_cap
-    cov_pmax <- e_inpatient_pmax * STUDY_NCT03513588 +
-      e_pnpla3cc_pmax * PNPLA3_CC + e_pnpla3cg_pmax * PNPLA3_CG + e_pnpla3gg_pmax * PNPLA3_GG
+    if (WT > 0) cov_wt <- (log(WT) - log(92)) * cov_wt_bsl_cap
+    cov_pmax <- cov_inpatient_pmax * STUDY_NCT03513588 +
+      cov_pnpla3cc_pmax * PNPLA3_CC + cov_pnpla3cg_pmax * PNPLA3_CG + cov_pnpla3gg_pmax * PNPLA3_GG
 
     # Individual baselines and placebo maxima on each transformed scale
     tbsl_pdff <- rbase_hpdff + s_pdff * (etabsl + cov_alt + cov_age)

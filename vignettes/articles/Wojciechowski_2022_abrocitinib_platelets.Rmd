@@ -65,14 +65,14 @@ companion vignette and in the comments of the model file (marked `CPK`).
 | `lmtt` | log(7.21 x 24) h | Table 2 'Mean transit time (MTT; days)' = 7.21 |
 | `lemax` | log(0.109) | Table 2 'Maximum drug effect on platelet proliferation' |
 | `lec50` | log(55.3) ng/mL | Table 2 'Concentration at 50% of maximum drug effect' |
-| `e_rbase_emax` | -1.11 | Table 2 'Effect of CIRC0 on Emax'; Results 3.2 (power model referenced to the typical CIRC0) |
+| `cov_rbase_emax` | -1.11 | Table 2 'Effect of CIRC0 on Emax'; Results 3.2 (power model referenced to the typical CIRC0) |
 | `emax_exp_famp` | -1, fixed | Results 3.2: DELTATCPX estimated at 0.991, then fixed to 1 |
 | `lemax_exp_kdes` | log(ln 2 / (151 x 24)) 1/h | Table 2 'Half-life of tachyphylaxis (kTCPX; days)' = 151 |
-| `e_wbc_rbase` | 0.199, reference 6.9 x 1000/uL | Table 2 |
-| `e_sexf_rbase` | 0.0584 | Table 2 'Effect of female sex on CIRC0' |
-| `e_age_rbase` | -0.0695, reference 30 years | Table 2 |
-| `e_hct_rbase` | -0.203, reference 43% | Table 2 |
-| `e_dis_psoriasis_rbase` | -0.118 | Table 2 'Effect of psoriasis patients on CIRC0' |
+| `cov_wbc_rbase` | 0.199, reference 6.9 x 1000/uL | Table 2 |
+| `cov_sexf_rbase` | 0.0584 | Table 2 'Effect of female sex on CIRC0' |
+| `cov_age_rbase` | -0.0695, reference 30 years | Table 2 |
+| `cov_hct_rbase` | -0.203, reference 43% | Table 2 |
+| `cov_dis_psoriasis_rbase` | -0.118 | Table 2 'Effect of psoriasis patients on CIRC0' |
 | `etalrbase` | 0.175^2 | Table 2 'omega CIRC0 (% CV)' = 17.5; footnote CV = sqrt(omega^2) x 100 |
 | `propSd_PLT`, `addSd_PLT` | 0.120, 16.4 x 1000/uL | Table 2 RUV PRO / RUV ADD (SDs; EPS variance fixed to 1) |
 | `d/dt(prol)` ... `d/dt(circ)` | n/a | Equations 1-5 |
@@ -318,9 +318,9 @@ baselines than a 30-year-old.
 ```{r covariates}
 ini_vals <- rxode2::rxode(mod)$theta
 cov_check <- c(
-  female = 1 + ini_vals[["e_sexf_rbase"]],
-  age_14 = (14 / 30)^ini_vals[["e_age_rbase"]],
-  age_64 = (64 / 30)^ini_vals[["e_age_rbase"]]
+  female = 1 + ini_vals[["cov_sexf_rbase"]],
+  age_14 = (14 / 30)^ini_vals[["cov_age_rbase"]],
+  age_64 = (64 / 30)^ini_vals[["cov_age_rbase"]]
 )
 round(cov_check, 3)
 stopifnot(

@@ -1,0 +1,31 @@
+names:
+- CP_AVELUMAB_UGML
+type: continuous
+scope: specific
+units: ug/mL
+description: Instantaneous serum concentration of avelumab (human anti-PD-L1 IgG1
+  monoclonal antibody) supplied directly as a time-varying covariate column rather
+  than computed from a coupled PK model. Used in PD-only exposure-response models,
+  such as linear concentration-QTc regressions, that take avelumab exposure as an
+  external input.
+source_aliases:
+- alias: C
+  note: '`C` -- Vugmeyster 2019 linear mixed-effects equation `Y_ijk = beta0 + beta1
+    C_ijk + beta2 PM_ijk + ...`; the observed serum concentration time-matched (within
+    2 h) to each ECG.'
+  from: bullet
+example_models:
+- Vugmeyster_2019_avelumab_dQTcP.R
+- Vugmeyster_2019_avelumab_dQTcF.R
+notes: 'Reference: enters as a linear concentration-effect term `slope * CP_AVELUMAB_UGML`.
+  Set to 0 before the first dose. Reference values observed: largest geometric-mean
+  end-of-infusion Cmax across visits of 307 ug/mL at 10 mg/kg and 505 ug/mL at 20
+  mg/kg every 2 weeks (Vugmeyster 2019 Table 4). Specific scope; avelumab-specific.
+  Follows the `CP_<drug>_<units>` pattern; ug/mL matches the monoclonal-antibody siblings
+  `CP_RITUXIMAB_UGML` and `CP_OBINUTUZUMAB_UGML`. Distinct from the avelumab popPK
+  models (`Wilkins_2019_avelumab.R`, `Masters_2022_avelumab.R`), which model avelumab
+  as the analyte in `central` / `peripheral1`; a user who wants a mechanistic concentration
+  trajectory can drive this column from one of them.'
+gloss: canonical for instantaneous avelumab serum concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

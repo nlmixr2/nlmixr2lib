@@ -90,10 +90,10 @@ Panjasawatwong_2020_rifampicin <- function() {
     lq_csf <- log(0.00482); label("Apparent intercompartmental clearance between central and CSF QCSF/F at 10.9 kg (L/h)") # Table 3 QCSF/F = 0.00482 L/h (RSE 11.6%)
     fu <- fixed(0.2); label("Fraction unbound in plasma (unitless)") # Table 3 fu = 0.2 (fixed); Results cite refs 25-26
     lpc <- log(0.844); label("Blood-brain penetration multiplier PC on the unbound central-to-CSF flux at CSF protein 0 g/L (unitless)") # Table 3 PC = 0.844 (RSE 7.84%)
-    e_csf_tpro_pc <- 0.245; label("Exponential coefficient of CSF protein on PC (1/(g/L))") # Table 3 'CSF protein on PC (%)' = 24.5 (RSE 17.6%); exp(0.245) = 1.28-fold per g/L (Results)
+    cov_csf_tpro_pc <- 0.245; label("Exponential coefficient of CSF protein on PC (1/(g/L))") # Table 3 'CSF protein on PC (%)' = 24.5 (RSE 17.6%); exp(0.245) = 1.28-fold per g/L (Results)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and QCSF/F (unitless)") # Methods: 'exponent fixed to 0.75'
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Methods: 'exponent fixed to 1'
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F and QCSF/F (unitless)") # Methods: 'exponent fixed to 0.75'
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Methods: 'exponent fixed to 1'
 
     # IIV: Table 3 reports %CV; omega^2 = log(1 + CV^2)
     etalcl ~ log(1 + 0.194^2)  # Table 3 IIV CL/F = 19.4% CV
@@ -123,10 +123,10 @@ Panjasawatwong_2020_rifampicin <- function() {
     v_csf <- 0.150 * (38.78 + agep * (102.6 - 38.78) / (agep + 1.297^1.071)) / 100
 
     # 2. Individual parameters
-    cl_pre <- exp(lcl + etalcl) * (WT / 10.9)^e_wt_cl * (mf / mf_ref)
-    vc <- exp(lvc + etalvc) * (WT / 10.9)^e_wt_vc
-    q_csf <- exp(lq_csf) * (WT / 10.9)^e_wt_cl
-    pc <- exp(lpc + etalpc) * exp(e_csf_tpro_pc * CSF_TPRO)
+    cl_pre <- exp(lcl + etalcl) * (WT / 10.9)^cov_wt_cl * (mf / mf_ref)
+    vc <- exp(lvc + etalvc) * (WT / 10.9)^cov_wt_vc
+    q_csf <- exp(lq_csf) * (WT / 10.9)^cov_wt_cl
+    pc <- exp(lpc + etalpc) * exp(cov_csf_tpro_pc * CSF_TPRO)
     mtt <- exp(lmtt + etalmtt)
     # Depot plus two transit compartments, ka = ktr (Fig 2)
     ktr <- 3 / mtt

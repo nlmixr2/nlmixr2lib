@@ -145,7 +145,7 @@ FDA_2004_irinotecan <- function() {
     lcl <- log(29.5); label("Irinotecan clearance at 40 kg, CL (L/h)") # Appendix 1 THETA(4) = 29.5 L/h/40 kg; Table PM-II CL = 29.5 L/hr/40 kg
     lq <- log(5.1); label("Irinotecan intercompartmental clearance to peripheral1, Q2 (L/h)") # Appendix 1 THETA(5) = 5.1 L/h (no WT scaling in $PK or p. 137); Table PM-II Q2 = 5.1
     lq2 <- log(175); label("Irinotecan intercompartmental clearance to peripheral2 at 40 kg, Q3 (L/h)") # Appendix 1 THETA(6) = 175 L/h/40 kg; Table PM-II Q3 = 175.0 L/hr/40 kg
-    e_wt_cl <- 0.46; label("Body-weight power exponent on irinotecan clearance, CL2 (unitless)") # Appendix 1 THETA(11) = 0.46; Table PM-II CL2 = 0.46
+    cov_wt_cl <- 0.46; label("Body-weight power exponent on irinotecan clearance, CL2 (unitless)") # Appendix 1 THETA(11) = 0.46; Table PM-II CL2 = 0.46
 
     # ---------------------------------------------------------------
     # SN-38 apparent structural parameters (divided by formation fraction Fm).
@@ -195,7 +195,7 @@ FDA_2004_irinotecan <- function() {
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp) * wt_scale
     vp2 <- exp(lvp2 + etalvp2) * wt_scale
-    cl <- exp(lcl + etalcl) * wt_scale^e_wt_cl
+    cl <- exp(lcl + etalcl) * wt_scale^cov_wt_cl
     q <- exp(lq + etalq)
     q2_tv <- exp(lq2) * wt_scale
     q2 <- q2_tv * exp(etalq2)

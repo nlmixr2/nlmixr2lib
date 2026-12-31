@@ -210,9 +210,9 @@ Chen_2021_lorlatinib_teae_grade3 <- function() {
     logit_ref <- -7.995     ; label("Logit of the any grade >= 3 TEAE probability at TCHOL = 0 mg/dL, TE = 0 days and CTROUGH = 1 ng/mL (unitless)")  # Chen 2021 Table 3, Intercept -7.995 (95% CI -12.2153, -4.0263), P = 0.0001; Eq. 4
 
     # ----- Covariate effects on the logit -----
-    e_tchol_logit       <- 0.012  ; label("Log-odds of any grade >= 3 TEAE per 1 mg/dL increase in baseline total cholesterol (unitless)")  # Chen 2021 Table 3, Estimate 0.012 (0.0058, 0.0191), P = 0.0003; printed OR 1.012 = exp(0.012)
-    e_t_firstdose_logit <- 0.012  ; label("Log-odds of any grade >= 3 TEAE per additional day on study prior to the event (unitless)")  # Chen 2021 Table 3, Estimate 0.012 (0.0078, 0.0177), P < 0.0001; printed OR 1.012 = exp(0.012)
-    e_ctrough_logit     <- 1.167  ; label("Log-odds of any grade >= 3 TEAE per e-fold increase in lorlatinib steady-state trough concentration (unitless)")  # Chen 2021 Table 3, Estimate 1.167 (0.4012, 1.9725), P = 0.0035; printed OR 3.214, consistent with the Estimate under the interval test above (exp(1.167) = 3.212; the OR column carries the unrounded estimate)
+    cov_tchol_logit       <- 0.012  ; label("Log-odds of any grade >= 3 TEAE per 1 mg/dL increase in baseline total cholesterol (unitless)")  # Chen 2021 Table 3, Estimate 0.012 (0.0058, 0.0191), P = 0.0003; printed OR 1.012 = exp(0.012)
+    cov_t_firstdose_logit <- 0.012  ; label("Log-odds of any grade >= 3 TEAE per additional day on study prior to the event (unitless)")  # Chen 2021 Table 3, Estimate 0.012 (0.0078, 0.0177), P < 0.0001; printed OR 1.012 = exp(0.012)
+    cov_ctrough_logit     <- 1.167  ; label("Log-odds of any grade >= 3 TEAE per e-fold increase in lorlatinib steady-state trough concentration (unitless)")  # Chen 2021 Table 3, Estimate 1.167 (0.4012, 1.9725), P = 0.0035; printed OR 3.214, consistent with the Estimate under the interval test above (exp(1.167) = 3.212; the OR column carries the unrounded estimate)
 
     # ----- No between-subject variability, no residual error -----
     # The source is a generalized binomial logistic regression fitted
@@ -234,9 +234,9 @@ Chen_2021_lorlatinib_teae_grade3 <- function() {
     # log() is rxode2's natural log, which the paper states explicitly
     # for this exposure metric.
     logit_teae_grade3 <- logit_ref +
-      e_tchol_logit       * TCHOL +
-      e_t_firstdose_logit * te_days +
-      e_ctrough_logit     * log(CTROUGH)
+      cov_tchol_logit       * TCHOL +
+      cov_t_firstdose_logit * te_days +
+      cov_ctrough_logit     * log(CTROUGH)
 
     prob_teae_grade3 <- expit(logit_teae_grade3)
 

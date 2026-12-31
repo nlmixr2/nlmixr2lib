@@ -60,15 +60,15 @@ transplantation, calculated with the Japanese equation
 | `lka` | log(0.19) 1/h, held constant | Table 2; Methods (from Lu 2019, reference 8) |
 | `lcl` | log(23.46) L/h | Table 2 |
 | `lvc` | log(1607.81) L | Table 2 |
-| `e_pod_cl` | 1.68 on (min(POD, 14) / 14) | Table 2 and footnote |
-| `e_hct_cl` | -0.59 on (HCT / 30) | Table 2 and footnote |
+| `cov_pod_cl` | 1.68 on (min(POD, 14) / 14) | Table 2 and footnote |
+| `cov_hct_cl` | -0.59 on (HCT / 30) | Table 2 and footnote |
 | `etalcl`, `etalvc` | SD 0.62, 0.71; correlation 0.47 | Table 2 (footnote: omega is an SD) |
 | `addSd` | 3.04 ng/mL | Table 2, PK block |
 | Structure: change in eGFR = Slope x cAUC3mon | -- | Results 'Population PK/PD Model'; Supplemental Figure S2 |
 | `slope` | -0.59 mL/min/1.73 m^2 per mg*h/L | Table 2 (magnitude), Results text and Table 2 footnote (sign) |
-| `e_renalimp_mild_slope` | -0.68 | Table 2 |
-| `e_renalimp_mod_slope` | -1.14 | Table 2 |
-| `e_renalimp_sev_slope` | -0.92 | Table 2 |
+| `cov_renalimp_mild_slope` | -0.68 | Table 2 |
+| `cov_renalimp_mod_slope` | -1.14 | Table 2 |
+| `cov_renalimp_sev_slope` | -0.92 | Table 2 |
 | `etaslope` | SD 0.20, additive | Table 2; Results ('additive IIV model') |
 | `addSd_egfrcfb` | 15.41 mL/min/1.73 m^2 | Table 2, PK/PD block |
 | cAUC = sum of daily dose / CL/F (state `cauc`) | -- | Methods 'Population PK/PD Model' |

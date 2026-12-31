@@ -118,17 +118,17 @@ Li_2025a_proteinC <- function() {
     lksyn <- log(203)
     label("Endogenous protein C production rate at 4.1 years, acquired deficiency (IU/h)") # Table 4: ENDO 203 IU/h (RSE 11.1%)
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL (unitless)") # Table 4 footnote: fixed exponent 0.75, reference 70 kg
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V (unitless)") # Table 4 footnote: fixed exponent 1, reference 70 kg
-    e_age_vc <- -0.112
+    cov_age_vc <- -0.112
     label("Power exponent of age on V (unitless)") # Table 4: Effect of age on Vd -0.112 (RSE 32.8%); reference age 4.1 y
-    e_age_ksyn <- 0.589
+    cov_age_ksyn <- 0.589
     label("Power exponent of age on endogenous production (unitless)") # Table 4: Effect of age on ENDO 0.589 (RSE 12.7%); reference age 4.1 y
-    e_dis_protein_c_deficiency_congenital_cl <- -0.575
+    cov_dis_protein_c_deficiency_congenital_cl <- -0.575
     label("Fractional change in CL for congenital vs acquired deficiency (fraction)") # Table 4: Effect of SCPCD indication on CL -0.575 (RSE 14.8%)
-    e_dis_protein_c_deficiency_congenital_ksyn <- -0.967
+    cov_dis_protein_c_deficiency_congenital_ksyn <- -0.967
     label("Fractional change in endogenous production for congenital vs acquired deficiency (fraction)") # Table 4: Effect of SCPCD indication on ENDO -0.967 (RSE 1.5%)
 
     etalcl ~ 0.0992 # Table 4: IIV variance on CL 0.0992 (footnote CV 31.5%)
@@ -144,11 +144,11 @@ Li_2025a_proteinC <- function() {
   model({
     # Individual parameters (Supplementary Methods, 'Formulas for the final
     # population pharmacokinetics model')
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl *
-      (1 + e_dis_protein_c_deficiency_congenital_cl * DIS_PROTEIN_C_DEFICIENCY_CONGENITAL)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (AGE / 4.1)^e_age_vc
-    ksyn <- exp(lksyn + etalksyn) * (AGE / 4.1)^e_age_ksyn *
-      (1 + e_dis_protein_c_deficiency_congenital_ksyn * DIS_PROTEIN_C_DEFICIENCY_CONGENITAL)
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl *
+      (1 + cov_dis_protein_c_deficiency_congenital_cl * DIS_PROTEIN_C_DEFICIENCY_CONGENITAL)
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (AGE / 4.1)^cov_age_vc
+    ksyn <- exp(lksyn + etalksyn) * (AGE / 4.1)^cov_age_ksyn *
+      (1 + cov_dis_protein_c_deficiency_congenital_ksyn * DIS_PROTEIN_C_DEFICIENCY_CONGENITAL)
 
     kel <- cl / vc
 

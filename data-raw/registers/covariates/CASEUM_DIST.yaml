@@ -24,7 +24,7 @@ notes: 'Reference: enters the caseum partition coefficient through the inverse-p
   = 0`. Each simulated depth is an independent value; the covariate is not a connected
   ring index. Registered 2026-12-24 with the Bustion 2025 diarylquinoline caseum-diffusion
   extraction. The site token `caseum` is the maintainers'' ratified necrotic-core
-  compartment name (see `caseum` in `compartment-names.md`), so the covariate ties
+  compartment name (see `caseum` in `data-raw/registers/compartments/`), so the covariate ties
   to that compartment rather than to a generic lesion. Distinct from the catenary
   `caseum<n>` ring chain (Karakitsios 2025), where depth is encoded by the compartment
   index of a connected diffusion chain rather than by a covariate on a single effect

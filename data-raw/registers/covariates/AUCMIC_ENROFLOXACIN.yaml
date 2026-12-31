@@ -1,5 +1,4 @@
-names:
-- AUCMIC_ENROFLOXACIN
+names: AUCMIC_ENROFLOXACIN
 type: continuous
 scope: specific
 units: h
@@ -11,15 +10,21 @@ description: 'Enrofloxacin PK/PD index formed as the area under the concentratio
   and the ratio-versus-split rule. Distinct from `AUC_ENRO`, which carries an ABSOLUTE
   24 h intestinal-content enrofloxacin exposure that the consuming model divides by
   its own `mic` parameter. Units: equivalently `h*ug/mL` divided by `ug/mL`.'
-example_models: Wei_2023_enrofloxacin_aucmic.R
+example_models:
+- Wei_2023_enrofloxacin_aucmic.R
+- Liu_2021_enrofloxacin_mouse_aucmic.R
 notes: 'Reference: set to 0 for the drug-free growth control so the sigmoid term vanishes
-  and the predicted 0-24 h change in log10 CFU/mL reduces to the zero-exposure value
+  and the predicted 0-24 h change in log10 CFU reduces to the zero-exposure value
   `e0`. Specific scope -- enrofloxacin-specific, tied to a 24 h AUC convention. The
   drug token is spelled out per the naming ruling for new covariate columns; the older
-  `AUC_ENRO` keeps its abbreviation. The ratio-carrying form was chosen because Wei
-  2023 plots but does not tabulate the per-arm index values and never states which
-  MIC formed the denominator, and enrofloxacin-selected subpopulations with 4- to
-  8-fold raised MICs emerged within several of the fitted arms (Wei 2023 Table 3),
-  so the reported ZJ42 MIC (0.13 ug/mL) cannot be shown to reconstruct the index column.'
+  `AUC_ENRO` keeps its abbreviation. The ratio-carrying form was chosen in Wei 2023
+  because the paper plots but does not tabulate the per-arm index values and never
+  states which MIC formed the denominator, and enrofloxacin-selected subpopulations
+  with 4- to 8-fold raised MICs emerged within several of the fitted arms (Wei 2023
+  Table 3), so the reported ZJ42 MIC (0.13 ug/mL) cannot be shown to reconstruct the
+  index column. In Liu 2021 the reported plasma MIC (0.25 ug/mL) likewise does not
+  reconstruct the plotted index: the Table 3 single-dose AUCs divided by it and scaled
+  to the 24 h regimen reach 37.7 h for 10 mg/kg every 8 h, while Figure 5 stops at
+  22.8 h.'
 gloss: canonical for the enrofloxacin AUC24h/MIC PK/PD index, carried as a ratio
 section: Drug exposure metrics

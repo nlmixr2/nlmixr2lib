@@ -61,7 +61,7 @@ Huh_2025_ritlecitinib_QTcF <- function() {
       source_name = "TRT"
     ),
     QTC_BL = list(
-      description = "Subject's pre-dose baseline Fridericia-corrected QT interval (QTcF_ij0). Enters the intercept as the centered term e_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 ms for the typical subject.",
+      description = "Subject's pre-dose baseline Fridericia-corrected QT interval (QTcF_ij0). Enters the intercept as the centered term cov_qtc_bl_e0 * (QTC_BL - 400); set QTC_BL = 400 ms for the typical subject.",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -106,40 +106,40 @@ Huh_2025_ritlecitinib_QTcF <- function() {
     label("Concentration-DeltaQTcF slope theta1 (ms/(ng/mL))")
     # Table 2 'Slope (ms/ng/mL)' = 0.000213 (95% CI -0.000362, 0.000788)
 
-    e_on_treatment_e0 <- -0.354
+    cov_on_treatment_e0 <- -0.354
     label("Treatment-specific intercept theta2 for ritlecitinib (ms)")
     # Table 2 'Treatment effect (ms)' = -0.354 (95% CI -2.62, 1.91)
 
-    e_qtc_bl_e0 <- -0.208
+    cov_qtc_bl_e0 <- -0.208
     label("Effect of centered baseline QTcF on the intercept, theta3 (ms/ms)")
     # Table 2 'Baseline effect (ms)' = -0.208 (95% CI -0.274, -0.143)
 
     # Nominal-time intercept shifts theta_k against the 0.5 h reference.
-    e_ntime1_e0 <- 0.702
+    cov_ntime1_e0 <- 0.702
     label("Effect of the 1 h nominal time point on the intercept (ms)")
     # Table 2 'Time effect-1 h (ms)' = 0.702 (95% CI -0.779, 2.18)
 
-    e_ntime2_e0 <- 1.91
+    cov_ntime2_e0 <- 1.91
     label("Effect of the 2 h nominal time point on the intercept (ms)")
     # Table 2 'Time effect-2 h (ms)' = 1.91 (95% CI 0.440, 3.39)
 
-    e_ntime4_e0 <- 1.16
+    cov_ntime4_e0 <- 1.16
     label("Effect of the 4 h nominal time point on the intercept (ms)")
     # Table 2 'Time effect-4 h (ms)' = 1.16 (95% CI -0.319, 2.65)
 
-    e_ntime8_e0 <- -2.73
+    cov_ntime8_e0 <- -2.73
     label("Effect of the 8 h nominal time point on the intercept (ms)")
     # Table 2 'Time effect-8 h (ms)' = -2.73 (95% CI -4.24, -1.22)
 
-    e_ntime12_e0 <- 1.09
+    cov_ntime12_e0 <- 1.09
     label("Effect of the 12 h nominal time point on the intercept (ms)")
     # Table 2 'Time effect-12 h (ms)' = 1.09 (95% CI -0.431, 2.61)
 
-    e_ntime16_e0 <- 1.96
+    cov_ntime16_e0 <- 1.96
     label("Effect of the 16 h nominal time point on the intercept (ms)")
     # Table 2 'Time effect-16 h (ms)' = 1.96 (95% CI 0.435, 3.48)
 
-    e_ntime24_e0 <- 2.25
+    cov_ntime24_e0 <- 2.25
     label("Effect of the 24 h nominal time point on the intercept (ms)")
     # Table 2 'Time effect-24 h (ms)' = 2.25 (95% CI 0.727, 3.77)
 
@@ -172,17 +172,17 @@ Huh_2025_ritlecitinib_QTcF <- function() {
     nt16 <- (NTIME >= 14) * (NTIME < 20)
     nt24 <- (NTIME >= 20)
     ntime_effect <-
-      e_ntime1_e0 * nt1 + e_ntime2_e0 * nt2 + e_ntime4_e0 * nt4 +
-      e_ntime8_e0 * nt8 + e_ntime12_e0 * nt12 + e_ntime16_e0 * nt16 +
-      e_ntime24_e0 * nt24
+      cov_ntime1_e0 * nt1 + cov_ntime2_e0 * nt2 + cov_ntime4_e0 * nt4 +
+      cov_ntime8_e0 * nt8 + cov_ntime12_e0 * nt12 + cov_ntime16_e0 * nt16 +
+      cov_ntime24_e0 * nt24
 
     # Baseline QTcF centered on the (unreported) overall mean; 400 ms used.
     qtc_bl_ref <- 400
     qtc_bl_centered <- QTC_BL - qtc_bl_ref
 
     e0_i <- e0 + etae0 +
-      e_on_treatment_e0 * ON_TREATMENT +
-      e_qtc_bl_e0 * qtc_bl_centered +
+      cov_on_treatment_e0 * ON_TREATMENT +
+      cov_qtc_bl_e0 * qtc_bl_centered +
       ntime_effect
     slope_i <- slope + etaslope
 

@@ -18,7 +18,7 @@ example_models:
 - Zazo_2022_gentamicin_term.R
 notes: Registered 2026-10-16 with the Zazo 2022 gentamicin extraction (PMC9554458).
   The paper calls the pool "rest of tissues"; `other` is the register's lumped-pool
-  token (see `other` in `compartment-names.md`), so `rest` is not used as a destination
+  token (see `other` in `data-raw/registers/compartments/`), so `rest` is not used as a destination
   token.
 gloss: canonical log-transformed blood flow to the lumped `other` tissue compartment
 section: Paper-named mechanistic parameters

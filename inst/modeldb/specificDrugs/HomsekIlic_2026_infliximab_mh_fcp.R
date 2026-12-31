@@ -81,9 +81,9 @@ HomsekIlic_2026_infliximab_mh_fcp <- function() {
 
     # ---- Landmark logistic model of mucosal healing (Table 6) ----
     logit_ref <- 4.76; label("Logit of the probability of mucosal healing at CL = 0 for faecal calprotectin < 50 ug/g (unitless)") # Digitised from Figure 2a, category 0 curve; intercept not printed
-    e_cl_logit <- -6.62; label("Log-odds of mucosal healing per 1 L/day increase in individual infliximab clearance (unitless)") # Digitised from Figure 2a, slope shared by the three category curves; not printed
-    e_calpro_50to250_logit <- -1.27; label("Log-odds shift for faecal calprotectin 50-250 ug/g vs < 50 ug/g (unitless)") # Digitised from Figure 2a, category 1 vs 0; Table 6 p = 0.0866
-    e_calpro_gt250_logit <- -1.15; label("Log-odds shift for faecal calprotectin > 250 ug/g vs < 50 ug/g (unitless)") # Digitised from Figure 2a, category 2 vs 0; Table 6 p = 0.1127
+    cov_cl_logit <- -6.62; label("Log-odds of mucosal healing per 1 L/day increase in individual infliximab clearance (unitless)") # Digitised from Figure 2a, slope shared by the three category curves; not printed
+    cov_calpro_50to250_logit <- -1.27; label("Log-odds shift for faecal calprotectin 50-250 ug/g vs < 50 ug/g (unitless)") # Digitised from Figure 2a, category 1 vs 0; Table 6 p = 0.0866
+    cov_calpro_gt250_logit <- -1.15; label("Log-odds shift for faecal calprotectin > 250 ug/g vs < 50 ug/g (unitless)") # Digitised from Figure 2a, category 2 vs 0; Table 6 p = 0.1127
 
     # The source maximises a Bernoulli likelihood on a 0/1 outcome; this
     # placeholder residual only lets nlmixr2 accept the model for simulation.
@@ -115,9 +115,9 @@ HomsekIlic_2026_infliximab_mh_fcp <- function() {
       calpro_50to250 <- 0
       calpro_gt250 <- 1
     }
-    logit_mh <- logit_ref + e_cl_logit * cl +
-      e_calpro_50to250_logit * calpro_50to250 +
-      e_calpro_gt250_logit * calpro_gt250
+    logit_mh <- logit_ref + cov_cl_logit * cl +
+      cov_calpro_50to250_logit * calpro_50to250 +
+      cov_calpro_gt250_logit * calpro_gt250
     prob_endorem <- expit(logit_mh)
     prob_endorem ~ add(addSd_prob_endorem)
   })

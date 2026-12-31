@@ -105,8 +105,8 @@ Ghoneim_2021_gentamicin <- function() {
     # say weight was 'incorporated' as an estimated covariate effect, so they
     # are treated as estimated and NOT wrapped in fixed(). Table 3 does not
     # list them, so no SE is available.
-    e_wt_cl <- 0.71; label("Power exponent on (WT/70) for CL (unitless)")  # Ghoneim 2021 Results: CL equation (weight in kg/70)^0.71
-    e_wt_vc <- 0.93; label("Power exponent on (WT/70) for Vc (unitless)")  # Ghoneim 2021 Results: Vc equation (weight in kg/70)^0.93
+    cov_wt_cl <- 0.71; label("Power exponent on (WT/70) for CL (unitless)")  # Ghoneim 2021 Results: CL equation (weight in kg/70)^0.71
+    cov_wt_vc <- 0.93; label("Power exponent on (WT/70) for Vc (unitless)")  # Ghoneim 2021 Results: Vc equation (weight in kg/70)^0.93
 
     # Between-subject variability. Table 3 reports 'Between subject
     # variability associated with Vc (%)' = 37.80% and '... with CL (%)' =
@@ -129,8 +129,8 @@ Ghoneim_2021_gentamicin <- function() {
     #   CL = 4.64 * (WT/70)^0.71   (printed with intercept 6; see ini() note)
     #   Vc = 15.87 * (WT/70)^0.93
     # Vp and Q carry no covariate and no BSV (Table 3).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     vp <- exp(lvp)
     q <- exp(lq)
 

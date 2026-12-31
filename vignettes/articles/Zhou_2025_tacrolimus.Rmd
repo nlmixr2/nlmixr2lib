@@ -147,15 +147,15 @@ naming its source location. The table below collects them for review.
 | `lka` (Ka) | 4.48 1/h, fixed | Table 2 (no RSE); Methods "Establishment of basic model"; Discussion para. 2 |
 | `lcl` (CL/F) | 7.58 L/h | Table 2, final model (RSE 10.60%, bootstrap 7.55 [6.14, 8.83]); Eq. 4; Abstract |
 | `lvc` (Vd/F) | 701.39 L | Table 2, final model (RSE 15.43%, bootstrap 684.78 [531.16, 952.14]); Abstract |
-| `e_hct_cl` | -0.71 | Table 2 (RSE -19.03%, bootstrap -0.70 [-0.88, -0.35]); exponent printed in Eq. 4 |
+| `cov_hct_cl` | -0.71 | Table 2 (RSE -19.03%, bootstrap -0.70 [-0.88, -0.35]); exponent printed in Eq. 4 |
 | HCT normalising median | 0.265 (= 26.5% canonical scale) | Eq. 4 denominator |
-| `e_pod_cl` | 0.14 | Table 2 (RSE 34.90%, bootstrap 0.13 [0.02, 0.22]); exponent printed in Eq. 4 |
+| `cov_pod_cl` | 0.14 | Table 2 (RSE 34.90%, bootstrap 0.13 [0.02, 0.22]); exponent printed in Eq. 4 |
 | POD normalising median | 49 days | Eq. 4 denominator |
-| `e_cyp3a5_het_cl` (\*1/\*3) | 0.63 | Table 2 (RSE 11.21%, bootstrap 0.62 [0.51, 0.73]); `exp(0.63) = 1.88` vs Eq. 4 "1.87" |
-| `e_cyp3a5_hom_cl` (\*1/\*1) | 1.00 | Table 2 (RSE 9.23%, bootstrap 1.00 [0.80, 1.19]); `exp(1.00) = 2.72` vs Eq. 4 "2.72" |
-| `e_vori_cl` | -0.48 | Table 2 (RSE -22.31%, bootstrap -0.46 [-0.57, -0.25]); `exp(-0.48) = 0.62` vs Eq. 4 "0.62" |
-| `e_posa_cl` | -0.31 | Table 2 (RSE -31.83%, bootstrap -0.32 [-0.55, -0.09]); `exp(-0.31) = 0.73` vs Eq. 4 "0.74" |
-| `e_itra_cl` | -0.87 | Table 2 (RSE -6.41%, bootstrap -0.86 [-1.05, -0.54]); `exp(-0.87) = 0.42` vs Eq. 4 "0.42" |
+| `cov_cyp3a5_het_cl` (\*1/\*3) | 0.63 | Table 2 (RSE 11.21%, bootstrap 0.62 [0.51, 0.73]); `exp(0.63) = 1.88` vs Eq. 4 "1.87" |
+| `cov_cyp3a5_hom_cl` (\*1/\*1) | 1.00 | Table 2 (RSE 9.23%, bootstrap 1.00 [0.80, 1.19]); `exp(1.00) = 2.72` vs Eq. 4 "2.72" |
+| `cov_vori_cl` | -0.48 | Table 2 (RSE -22.31%, bootstrap -0.46 [-0.57, -0.25]); `exp(-0.48) = 0.62` vs Eq. 4 "0.62" |
+| `cov_posa_cl` | -0.31 | Table 2 (RSE -31.83%, bootstrap -0.32 [-0.55, -0.09]); `exp(-0.31) = 0.73` vs Eq. 4 "0.74" |
+| `cov_itra_cl` | -0.87 | Table 2 (RSE -6.41%, bootstrap -0.86 [-1.05, -0.54]); `exp(-0.87) = 0.42` vs Eq. 4 "0.42" |
 | `etalcl` (omega^2 CL) | 0.13 | Table 2 "Variability on CL/F" (RSE 18.49%, bootstrap 0.13) |
 | `etalvc` (omega^2 Vd) | 0.80 | Table 2 "Variability on Vd/F" (RSE 21.22%, bootstrap 0.68) |
 | `propSd` | 0.2158 | Table 2 "Proportional residual error (%)" -21.58 (RSE -10.57%, bootstrap -22.54 [-26.91, -18.37]) |

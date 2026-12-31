@@ -54,9 +54,9 @@ The same information is available programmatically via
 | `lcl` (CL/F at 70 kg, no quetiapine) | 18.5 L/h | Table 3 (RSE 16%; bootstrap median 18.9 [12.6, 26.2]); Results Formula 6 |
 | `lvc` (V/F at 70 kg) | 106 L | Table 3 (RSE 32%; bootstrap median 113 [52, 282]); Results Formula 7 |
 | `lka` (ka, fixed) | 0.861 1/h | Table 3 "0.861 (fixed)"; Methods 2.2, quoted from Sun 2021 |
-| `e_wt_cl` (fixed) | 0.75 | Methods Formula 3 (Anderson & Holford 2008); Results Formula 6 |
-| `e_wt_vc` (fixed) | 1 | Methods Formula 3; Results Formula 7 |
-| `e_que_cl` | -0.848 | Table 3 theta_QUE (RSE 4%; bootstrap median -0.836 [-0.896, -0.262]); Formula 6 `(1 - 0.848 * QUE)` |
+| `cov_wt_cl` (fixed) | 0.75 | Methods Formula 3 (Anderson & Holford 2008); Results Formula 6 |
+| `cov_wt_vc` (fixed) | 1 | Methods Formula 3; Results Formula 7 |
+| `cov_que_cl` | -0.848 | Table 3 theta_QUE (RSE 4%; bootstrap median -0.836 [-0.896, -0.262]); Formula 6 `(1 - 0.848 * QUE)` |
 | `etalcl` | SD 0.184 (variance 0.184^2) | Table 3 omega_CL/F = 18.4% (shrinkage 20%) |
 | `propSd` | 0.307 | Table 3 sigma_1 = 30.7%, proportional error |
 | `addSd` | 1.764 ng/mL | Table 3 sigma_2 = 1.764 ng/mL, additive error |

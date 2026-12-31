@@ -324,8 +324,10 @@ These thresholds are cohort statistics derived from the joint fit and are
 compared below against typical-value NCA on the simulated cohorts.
 
 ```{r pknca-serum}
+# Floor tiny negative ODE solver noise in the tail at 0 (time grid kept intact).
 sim_nca_serum <- sim |>
   dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
   dplyr::select(id, time, Cc, treatment)
 # Time-zero guarantee: pre-dose Cc = 0 (extravascular route).
 sim_nca_serum <- dplyr::bind_rows(
@@ -365,7 +367,8 @@ nca_res_serum  <- PKNCA::pk.nca(nca_data_serum)
 sim_nca_ip <- sim |>
   dplyr::filter(!is.na(Cip)) |>
   dplyr::select(id, time, Cip, treatment) |>
-  dplyr::rename(Cc = Cip)  # PKNCA expects the concentration column to be
+  dplyr::rename(Cc = Cip) |>
+  dplyr::mutate(Cc = pmax(Cc, 0))  # PKNCA expects the concentration column to be
                            # generic; we rename Cip -> Cc for the PKNCA call
                            # only, and note the identity in the caption.
 # Time-zero guarantee: pre-dose Cip = 0.
@@ -463,9 +466,9 @@ knitr::kable(ip_wide,
   IPCL (0.531/4.66) and 3.8% increase in V (0.805/21.4), which are
   inconsistent with the paper's stated percentages. The model encodes the
   multiplicative interpretation
-  `IPCL = exp(lipcl + etalipcl) * (1 + e_epi_ipcl * CONMED_EPI)` and
-  `V = exp(lvc + etalvc) * (1 + e_epi_vc * CONMED_EPI)` (with
-  `e_epi_ipcl = y2 = -0.531` and `e_epi_vc = y4 = +0.805` as unitless
+  `IPCL = exp(lipcl + etalipcl) * (1 + cov_epi_ipcl * CONMED_EPI)` and
+  `V = exp(lvc + etalvc) * (1 + cov_epi_vc * CONMED_EPI)` (with
+  `cov_epi_ipcl = y2 = -0.531` and `cov_epi_vc = y4 = +0.805` as unitless
   fractional effects), which reproduces both the paper's stated
   percentages and the sign / magnitude of the point estimates.
 - **Rate-constant vs. clearance parameterisation of the central-peripheral

@@ -141,9 +141,9 @@ Zavrelova_2025_linezolid <- function() {
     lcl <- log(46.93); label("Clearance, age-0 intercept of the uncentred age model (L/h)")             # Table 2 (CL_pop = 46.93, RSE 25.2%)
 
     # Covariate effects, all on the natural-log scale of the parameter.
-    e_age_vc  <- -0.013; label("Effect of age on log Vd (1/year)")                    # Table 2 (beta_Vd_Age = -0.013, RSE 28.8%)
-    e_age_cl  <- -0.023; label("Effect of age on log CL (1/year)")                    # Table 2 (beta_CL_Age = -0.023, RSE 18.4%)
-    e_day4_cl <- -0.40;  label("Effect of day 4 of therapy on log CL (unitless)")     # Table 2 (beta_CL_4th day = -0.40, RSE 13.3%); exp(-0.40) = 0.67, the reported 33% CL reduction
+    cov_age_vc  <- -0.013; label("Effect of age on log Vd (1/year)")                    # Table 2 (beta_Vd_Age = -0.013, RSE 28.8%)
+    cov_age_cl  <- -0.023; label("Effect of age on log CL (1/year)")                    # Table 2 (beta_CL_Age = -0.023, RSE 18.4%)
+    cov_day4_cl <- -0.40;  label("Effect of day 4 of therapy on log CL (unitless)")     # Table 2 (beta_CL_4th day = -0.40, RSE 13.3%); exp(-0.40) = 0.67, the reported 33% CL reduction
 
     # IIV. Table 2 reports Omega as the standard deviation of the normally
     # distributed random effect on the log scale, so the variance is Omega^2.
@@ -154,7 +154,7 @@ Zavrelova_2025_linezolid <- function() {
     # (Omega_CL_4th day) for the same term, which is how Monolix reports an
     # individual parameter that multiplies a regressor. See the vignette
     # "Assumptions and deviations" section for the reading and the alternative.
-    etae_day4_cl ~ 0.21^2  # Table 2 (Omega_CL_4th day = 0.21, RSE 20.7%)
+    etacov_day4_cl ~ 0.21^2  # Table 2 (Omega_CL_4th day = 0.21, RSE 20.7%)
 
     # Combined residual error (Results 3.2: "a combined error model was found to
     # best fit ... and explain the residual variability").
@@ -165,8 +165,8 @@ Zavrelova_2025_linezolid <- function() {
     # Individual parameters. Source equations (Results 3.2):
     #   Log(Vd) = log(Vd_pop) + beta_Vd_Age * Age + eta_Vd
     #   Log(CL) = log(CL_pop) + beta_CL_Age * Age + beta_CL_4th day [if 4th day] + eta_CL
-    vc <- exp(lvc + e_age_vc * AGE + etalvc)
-    cl <- exp(lcl + e_age_cl * AGE + (e_day4_cl + etae_day4_cl) * DAY4 + etalcl)
+    vc <- exp(lvc + cov_age_vc * AGE + etalvc)
+    cl <- exp(lcl + cov_age_cl * AGE + (cov_day4_cl + etacov_day4_cl) * DAY4 + etalcl)
 
     kel <- cl / vc
 

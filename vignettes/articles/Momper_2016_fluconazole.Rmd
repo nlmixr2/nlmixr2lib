@@ -46,10 +46,10 @@ Per-parameter origin is recorded as an in-file comment next to each `ini()` entr
 | `lcl` (CL, L/h/kg^0.75) | log(0.0127) | Table 3, theta_CL |
 | `lvc` (V, L/kg) | log(1.00) | Table 3, theta_V |
 | `lfdepot` (F1, fraction) | log(1.00) | Table 3, theta_F1 |
-| `e_wt_cl` (allometric on CL, fixed) | 0.75 | Methods: "Clearance was scaled by allometric weight (WT^0.75)" |
-| `e_wt_vc` (allometric on V, fixed) | 1.00 | Methods: "volume of distribution was scaled by weight (WT^1.0)" |
-| `e_creat_cl` (SCR power exponent on CL) | -0.41 | Table 3, theta_SCR |
-| `e_page_cl` (PMA power exponent on CL) |  2.05 | Table 3, theta_PMA |
+| `cov_wt_cl` (allometric on CL, fixed) | 0.75 | Methods: "Clearance was scaled by allometric weight (WT^0.75)" |
+| `cov_wt_vc` (allometric on V, fixed) | 1.00 | Methods: "volume of distribution was scaled by weight (WT^1.0)" |
+| `cov_creat_cl` (SCR power exponent on CL) | -0.41 | Table 3, theta_SCR |
+| `cov_page_cl` (PMA power exponent on CL) |  2.05 | Table 3, theta_PMA |
 | Final CL equation | `CL = theta_CL * WT^0.75 * (SCR/0.8)^-0.41 * (PMA/28)^2.05` | Results paragraph 4 and Table 2 final row |
 | `etalcl` (omega^2, CL CV 23%) | 0.05155 | Table 3 omega^2_CL |
 | `etalvc` (omega^2, V CV 13%) | 0.01676 | Table 3 omega^2_V |

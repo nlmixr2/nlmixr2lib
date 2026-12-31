@@ -74,10 +74,10 @@ Chua_2023_mirikizumab_phase3 <- function() {
     lq <- log(0.0087 * 24); label("Intercompartmental clearance (L/day)") # Table 2 LUCENT 1+2: Q 0.00870 L/h
     logitfdepot <- log(0.476 / (1 - 0.476)); label("Logit of SC bioavailability at BMI 25 kg/m^2 (unitless)") # Table 2 LUCENT 1+2: F1 47.6% (footnote e: estimated on the logit scale)
 
-    e_wt_cl_q <- 0.534; label("Power exponent of baseline weight on CL and Q (unitless)") # Table 2 LUCENT 1+2 and footnote c
-    e_wt_vc_vp <- 0.525; label("Power exponent of baseline weight on Vc and Vp (unitless)") # Table 2 LUCENT 1+2 and footnote d
-    e_alb_cl <- -0.981; label("Power exponent of albumin on CL (unitless)") # Table 2 LUCENT 1+2 and footnote c
-    e_bmi_fdepot <- -0.0474; label("Linear effect of baseline BMI on logit SC bioavailability (1/(kg/m^2))") # Table 2 LUCENT 1+2
+    cov_wt_cl_q <- 0.534; label("Power exponent of baseline weight on CL and Q (unitless)") # Table 2 LUCENT 1+2 and footnote c
+    cov_wt_vc_vp <- 0.525; label("Power exponent of baseline weight on Vc and Vp (unitless)") # Table 2 LUCENT 1+2 and footnote d
+    cov_alb_cl <- -0.981; label("Power exponent of albumin on CL (unitless)") # Table 2 LUCENT 1+2 and footnote c
+    cov_bmi_fdepot <- -0.0474; label("Linear effect of baseline BMI on logit SC bioavailability (1/(kg/m^2))") # Table 2 LUCENT 1+2
 
     # IIV: Table 2 footnote b, CV% = 100 * sqrt(exp(OMEGA) - 1), so
     # OMEGA = log(1 + CV^2). Covariance CL-V1 printed directly as 0.0241.
@@ -92,9 +92,9 @@ Chua_2023_mirikizumab_phase3 <- function() {
     addSd <- 0.171; label("Additive residual error (ug/mL)") # Table 2 LUCENT 1+2: 171.0 ng/mL
   })
   model({
-    wt_cl_q <- (WT / 70.7)^e_wt_cl_q
-    wt_vc_vp <- (WT / 70.7)^e_wt_vc_vp
-    alb_cl <- (ALB / 45.0)^e_alb_cl
+    wt_cl_q <- (WT / 70.7)^cov_wt_cl_q
+    wt_vc_vp <- (WT / 70.7)^cov_wt_vc_vp
+    alb_cl <- (ALB / 45.0)^cov_alb_cl
 
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) * wt_cl_q * alb_cl
@@ -102,7 +102,7 @@ Chua_2023_mirikizumab_phase3 <- function() {
     vp <- exp(lvp + etalvp) * wt_vc_vp
     q <- exp(lq) * wt_cl_q
 
-    fdepot <- expit(logitfdepot + e_bmi_fdepot * (BMI - 25) + etalogitfdepot)
+    fdepot <- expit(logitfdepot + cov_bmi_fdepot * (BMI - 25) + etalogitfdepot)
 
     kel <- cl / vc
     k12 <- q / vc

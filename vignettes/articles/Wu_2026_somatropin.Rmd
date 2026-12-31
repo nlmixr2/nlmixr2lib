@@ -402,9 +402,9 @@ alt <- rxode2::rxode2({
   cl <- exp(lcl) * (WT / 70)^0.75
   vc <- exp(lvc) * (WT / 70)
   ka <- exp(lka)
-  ffo <- (FADULT == 0) * exp(lffo) * e_child_ffo^(1 - CHILD) +
-    (FADULT == 1) * (CHILD * exp(lffo) + (1 - CHILD) * e_child_ffo) +
-    (FADULT == 2) * exp(lffo) * (1 - e_child_ffo * (1 - CHILD))
+  ffo <- (FADULT == 0) * exp(lffo) * cov_child_ffo^(1 - CHILD) +
+    (FADULT == 1) * (CHILD * exp(lffo) + (1 - CHILD) * cov_child_ffo) +
+    (FADULT == 2) * exp(lffo) * (1 - cov_child_ffo * (1 - CHILD))
   d/dt(depot) <- -ka * depot
   d/dt(central) <- ka * depot - cl / vc * central
   f(depot) <- ffo
@@ -412,7 +412,7 @@ alt <- rxode2::rxode2({
   f(central) <- 1 - ffo
   dur(central) <- exp(ld2)
   Cc <- central / vc * 1000
-  rbase <- exp(lrbase) * (IGF1_BL / 32.3)^e_igf1_bl_rbase
+  rbase <- exp(lrbase) * (IGF1_BL / 32.3)^cov_igf1_bl_rbase
   emax <- exp(lemax)
   ec50 <- exp(lec50)
   kout <- exp(lkout)

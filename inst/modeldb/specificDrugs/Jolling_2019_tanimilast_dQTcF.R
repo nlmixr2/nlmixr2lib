@@ -7,9 +7,9 @@ Jolling_2019_tanimilast_dQTcF <- function() {
     "Extension CCD-06001AA1-08; 0.02-4.8 mg single doses, 0.1-1.6 mg once",
     "daily or 1.2-2.4 mg twice daily). The endpoint is the change from the",
     "period baseline in the Fridericia-corrected QT interval (DeltaQTcF,",
-    "ms): DeltaQTcF = (e0 + etae0) + e_on_treatment_e0 * ON_TREATMENT +",
+    "ms): DeltaQTcF = (e0 + etae0) + cov_on_treatment_e0 * ON_TREATMENT +",
     "nominal-time effect + (slope + etaslope) * CP_TANIMILAST_NGML +",
-    "e_qtc_bl_e0 * (QTC_BL - 400) + eps, with intercept -1.09 ms, slope",
+    "cov_qtc_bl_e0 * (QTC_BL - 400) + eps, with intercept -1.09 ms, slope",
     "-0.576 ms per ng/mL and nine per-timepoint fixed effects. Additive",
     "residual SD 5.67 ms in the Extension study and 5.032 ms in the",
     "first-in-human study. PD-only model: the tanimilast plasma",
@@ -73,7 +73,7 @@ Jolling_2019_tanimilast_dQTcF <- function() {
       source_name = "STAD (derived from STIME and DAYN)"
     ),
     QTC_BL = list(
-      description = "Period-specific pre-dose baseline Fridericia-corrected QT interval (mean of the pre-dose triplicate of the period). Enters the intercept as e_qtc_bl_e0 * (QTC_BL - 400).",
+      description = "Period-specific pre-dose baseline Fridericia-corrected QT interval (mean of the pre-dose triplicate of the period). Enters the intercept as cov_qtc_bl_e0 * (QTC_BL - 400).",
       units = "ms",
       type = "continuous",
       reference_category = NULL,
@@ -135,48 +135,48 @@ Jolling_2019_tanimilast_dQTcF <- function() {
     label("Concentration-DeltaQTcF slope SL (ms/(ng/mL))")
     # Table S2 'Slope (10-3 ms/pg/ml)' = -0.576 (SE 0.331) = -0.576 ms per ng/mL
 
-    e_qtc_bl_e0 <- -0.231
+    cov_qtc_bl_e0 <- -0.231
     label("Effect of baseline QTcF centred on 400 ms, BL.effect (ms/ms)")
     # Table S2 'Baseline effect (ms)' = -0.231 (SE 0.037)
 
-    e_on_treatment_e0 <- 1.11
+    cov_on_treatment_e0 <- 1.11
     label("Treatment-imbalance term TRT, added on active-treatment records (ms)")
     # Table S2 'TRT effect (if placebo)' = 1.11 (SE 0.574); applied to PLAC = 0 per Code S1
 
     # Nominal-time fixed effects against the pre-dose reference.
-    e_ntime0p5_e0 <- -1.5
+    cov_ntime0p5_e0 <- -1.5
     label("Effect of the 0.5 h nominal time point on the intercept (ms)")
     # Table S2 'TIME effect (0.5 h) (ms)' = -1.5 (SE 0.39)
 
-    e_ntime1_e0 <- -0.214
+    cov_ntime1_e0 <- -0.214
     label("Effect of the 1 h nominal time point on the intercept (ms)")
     # Table S2 'TIME effect (1 h) (ms)' = -0.214 (SE 0.741)
 
-    e_ntime1p5_e0 <- -4.08
+    cov_ntime1p5_e0 <- -4.08
     label("Effect of the 1.5 h nominal time point on the intercept (ms)")
     # Table S2 'TIME effect (1.5 h) (ms)' = -4.08 (SE 0.496)
 
-    e_ntime2_e0 <- -1.33
+    cov_ntime2_e0 <- -1.33
     label("Effect of the 2 h nominal time point on the intercept (ms)")
     # Table S2 'TIME effect (2 h) (ms)' = -1.33 (SE 0.688)
 
-    e_ntime4_e0 <- -5.26
+    cov_ntime4_e0 <- -5.26
     label("Effect of the 4 h nominal time point on the intercept (ms)")
     # Table S2 'TIME effect (4 h) (ms)' = -5.26 (SE 0.799)
 
-    e_ntime8_e0 <- -2.87
+    cov_ntime8_e0 <- -2.87
     label("Effect of the 8 h nominal time point on the intercept (ms)")
     # Table S2 'TIME effect (8 h) (ms)' = -2.87 (SE 0.554)
 
-    e_ntime12_e0 <- -4.03
+    cov_ntime12_e0 <- -4.03
     label("Effect of the 12 h nominal time point on the intercept (ms)")
     # Table S2 'TIME effect (12 h) (ms)' = -4.03 (SE 0.578)
 
-    e_ntime24_e0 <- -0.403
+    cov_ntime24_e0 <- -0.403
     label("Effect of the 24 h nominal time point on the intercept (ms)")
     # Table S2 'TIME effect (24 h) (ms)' = -0.403 (SE 0.759)
 
-    e_ntime48_e0 <- -5.45
+    cov_ntime48_e0 <- -5.45
     label("Effect of the 48 h nominal time point on the intercept (ms)")
     # Table S2 'TIME effect (48 h) (ms)' = -5.45 (SE 1.56)
 
@@ -190,7 +190,7 @@ Jolling_2019_tanimilast_dQTcF <- function() {
     label("Additive residual error SD on DeltaQTcF, Extension study (ms)")
     # Table S2 'Residual error (SD) (ms)' = 5.67 (SE 0.279)
 
-    e_study_chf6001_fih_addSd <- -0.638
+    cov_study_chf6001_fih_addSd <- -0.638
     label("Additive shift of the residual SD in the first-in-human study (ms)")
     # Table S2 'Additional Residual error FIH (SD) (ms)' = -0.638 (SE 0.326)
   })
@@ -209,22 +209,22 @@ Jolling_2019_tanimilast_dQTcF <- function() {
     nt24 <- (NTIME >= 18) * (NTIME < 36)
     nt48 <- (NTIME >= 36) * (NTIME < 60)
     ntime_effect <-
-      e_ntime0p5_e0 * nt0p5 + e_ntime1_e0 * nt1 + e_ntime1p5_e0 * nt1p5 +
-      e_ntime2_e0 * nt2 + e_ntime4_e0 * nt4 + e_ntime8_e0 * nt8 +
-      e_ntime12_e0 * nt12 + e_ntime24_e0 * nt24 + e_ntime48_e0 * nt48
+      cov_ntime0p5_e0 * nt0p5 + cov_ntime1_e0 * nt1 + cov_ntime1p5_e0 * nt1p5 +
+      cov_ntime2_e0 * nt2 + cov_ntime4_e0 * nt4 + cov_ntime8_e0 * nt8 +
+      cov_ntime12_e0 * nt12 + cov_ntime24_e0 * nt24 + cov_ntime48_e0 * nt48
 
     # Baseline QTcF centred on 400 ms (Code S1 'THETA(4)*(QTcF0-400)').
     qtc_bl_ref <- 400
     qtc_bl_centered <- QTC_BL - qtc_bl_ref
 
     e0_i <- e0 + etae0 +
-      e_on_treatment_e0 * ON_TREATMENT +
-      e_qtc_bl_e0 * qtc_bl_centered +
+      cov_on_treatment_e0 * ON_TREATMENT +
+      cov_qtc_bl_e0 * qtc_bl_centered +
       ntime_effect
     slope_i <- slope + etaslope
 
     # Study-specific additive residual SD (Code S1 'W = THETA(3) + BASESTU2').
-    addSd_i <- addSd + e_study_chf6001_fih_addSd * STUDY_CHF6001_FIH
+    addSd_i <- addSd + cov_study_chf6001_fih_addSd * STUDY_CHF6001_FIH
 
     # Change from the period baseline in QTcF (ms)
     QTcF <- e0_i + slope_i * CP_TANIMILAST_NGML

@@ -273,9 +273,9 @@ Bhagunde_2019_relebactam <- function() {
     # weight effect on CL and no health-status effect on any parameter; the
     # Table 4 relebactam columns print '-' for both rows.
     # =========================================================================
-    e_crcl_cl <- 0.75
+    cov_crcl_cl <- 0.75
     label("Power exponent of (CRCL / 109) on CL (unitless)") # Table 4, relebactam 'Covariates on CL / CrCL (power)': 0.75 (RSE 8.3%); 95% CI 0.62-0.87; bootstrap 0.75, 95% CI 0.63-0.86
-    e_wt_vc <- 0.70
+    cov_wt_vc <- 0.70
     label("Power exponent of (WT / 76) on V1 (unitless)") # Table 4, relebactam 'Covariates on V1 WT (power)': 0.70 (RSE 15.8%); 95% CI 0.48-0.92; bootstrap 0.72, 95% CI 0.46-0.96
 
     # =========================================================================
@@ -338,8 +338,8 @@ Bhagunde_2019_relebactam <- function() {
     #    Supply CRCL in raw mL/min (Cockcroft-Gault, not BSA-normalised) and
     #    WT in kg.
     # -----------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (CRCL / 109)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 76)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (CRCL / 109)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 76)^cov_wt_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq)
 

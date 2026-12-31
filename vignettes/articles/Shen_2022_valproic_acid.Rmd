@@ -79,9 +79,9 @@ str(mod_fn()$population, max.level = 1)
 | `lka` | `fixed(log(1.9))` 1/h | Section 2.4.1 ("Ka was fixed at 1.9 h-1") |
 | `lcl` | `log(0.214)` L/h | Table 4, theta CL; equation 1 |
 | `lvc` | `log(3.63)` L | Table 4, theta V; equation 2 |
-| `e_age_cl` | 0.357 | Table 4, theta Age; equation 1 (reference age 5 years) |
-| `e_snp_abcb1_rs3789243_ag_cl` | 0.953 | Table 4, theta ABCB1 AG; equation 1 |
-| `e_snp_abcb1_rs3789243_gg_cl` | 1.08 | Table 4, theta ABCB1 GG; equation 1 |
+| `cov_age_cl` | 0.357 | Table 4, theta Age; equation 1 (reference age 5 years) |
+| `cov_snp_abcb1_rs3789243_ag_cl` | 0.953 | Table 4, theta ABCB1 AG; equation 1 |
+| `cov_snp_abcb1_rs3789243_gg_cl` | 1.08 | Table 4, theta ABCB1 GG; equation 1 |
 | `etalcl` | 0.028161 = log(1 + 0.169^2) | Table 4, omega CL = 0.169 (footnote: omega is a CV) |
 | `addSd` | 11.9 mg/L | Table 4, sigma additive |
 | Genotype coding (AA reference, AG / GG indicators) | -- | Text below equation 1 |

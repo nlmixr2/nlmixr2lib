@@ -1,0 +1,16 @@
+names:
+- cgmpavgcfb
+role: 'Change from the time-matched pre-treatment value in plasma cyclic guanosine
+  monophosphate (cGMP), averaged over the 24 h dosing interval (AUEC0-24 / 24), in
+  plasma cGMP concentration units. A pharmacodynamic readout of natriuretic-peptide
+  signalling, used for neprilysin inhibitors. **Sign convention: POSITIVE for drug
+  effect**, because neprilysin inhibition raises plasma cGMP. Algebraic output in
+  the founding model (no ODE state).'
+example_models: Kanodia_2020_td0714.R
+notes: The `cfb` suffix follows the `ugecfb` / `crcfb` / `das28cfb` precedent; `avg`
+  marks the 24 h time average, so a model of the instantaneous change from baseline
+  at each sampling time should use a sibling `cgmpcfb` rather than overload this name.
+  The founding source plots the quantity without a unit; its plasma cGMP assay reports
+  ng/mL (cGMP 345.2 g/mol, 1 ng/mL = 2.90 nM).
+gloss: canonical 24 h time-averaged change from baseline in plasma cGMP output
+section: Depression-severity clinical scores

@@ -57,8 +57,8 @@ assay (2.0-30 ng/mL). Doses and sampling times are not tabulated.
 | `lka` | 4.48 1/h (fixed) | Table 2; Methods (Yang et al. 2015; Wang et al. 2019) |
 | `lcl` | 13.1 L/h | Table 2; Eq. 6 |
 | `lvc` | 10900 L | Table 2 (109 in units of 10^2 L); Eq. 7 |
-| `e_wt_cl` | 0.75 (fixed), reference 70 kg | Methods Eq. 3; Eq. 6 |
-| `e_wt_vc` | 1 (fixed), reference 70 kg | Methods Eq. 3; Eq. 7 |
+| `cov_wt_cl` | 0.75 (fixed), reference 70 kg | Methods Eq. 3; Eq. 6 |
+| `cov_wt_vc` | 1 (fixed), reference 70 kg | Methods Eq. 3; Eq. 7 |
 | Exponential IIV `Wi = T(U) * exp(eta)` | -- | Methods Eq. 1 |
 | `etalcl` | 0.451^2 = 0.203401 | Table 2 (omega CL/F = 0.451, read as SD; see Assumptions) |
 | `etalvc` | 0.592^2 = 0.350464 | Table 2 (omega V/F = 0.592, read as SD) |

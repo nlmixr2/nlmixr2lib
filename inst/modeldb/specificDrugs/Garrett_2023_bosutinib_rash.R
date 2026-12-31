@@ -70,7 +70,7 @@ Garrett_2023_bosutinib_rash <- function() {
     rash_cut1 <- 1.3; label("Cutpoint of logit P(grade <= 0) (unitless)") # Table S7 rash 'Intercept: Grade 0 to 1' 1.3 (95% CI 0.9, 1.8)
     rash_cut2 <- 2.5; label("Cutpoint of logit P(grade <= 1) (unitless)") # Table S7 rash 'Intercept: Grade 1 to 2' 2.5 (2.0, 2.9)
     rash_cut3 <- 4.4; label("Cutpoint of logit P(grade <= 2) (unitless)") # Table S7 rash 'Intercept: Grade 2 to 3' 4.4 (3.7, 5.1)
-    e_ctrough_rash <- 0.006; label("Log-odds of a higher rash grade per ng/mL of Ctrough (mL/ng)") # Table S7 rash 'Ctrough, ng/mL' 0.006 (8e-04, 0.01)
+    cov_ctrough_rash <- 0.006; label("Log-odds of a higher rash grade per ng/mL of Ctrough (mL/ng)") # Table S7 rash 'Ctrough, ng/mL' 0.006 (8e-04, 0.01)
 
     # Placeholder residuals, not from the source: the likelihood is ordinal.
     addSd_prob_rash <- fixed(0.001); label("Placeholder additive residual SD on prob_rash; the source likelihood is ordered categorical (fraction)") # not from source; see the vignette Assumptions and deviations
@@ -79,7 +79,7 @@ Garrett_2023_bosutinib_rash <- function() {
   })
 
   model({
-    eta_rash <- e_ctrough_rash * CTROUGH
+    eta_rash <- cov_ctrough_rash * CTROUGH
 
     prob_rash <- expit(eta_rash - rash_cut1)
     prob_rash_grade2 <- expit(eta_rash - rash_cut2)

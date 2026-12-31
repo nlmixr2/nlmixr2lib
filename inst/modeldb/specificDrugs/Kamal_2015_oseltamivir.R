@@ -22,7 +22,7 @@ Kamal_2015_oseltamivir <- function() {
     "virus(0) = 10^0.25 TCID50/mL (the viral-titer lower limit of",
     "quantification, used as the inoculation viral titer). The viral",
     "load viral_load (TCID50/mL of nasal wash, canonical PD-output name)",
-    "is the single observed output with proportional residual error,",
+    "is the single observed output with log-normal residual error,",
     "equivalent to the paper's log10-transformed additive-error model.",
     "The three viral-dynamics compartments are declared paper-specific",
     "(see paper_specific_compartments)."
@@ -124,11 +124,12 @@ Kamal_2015_oseltamivir <- function() {
     etalemax   ~ log(0.82^2 + 1)  # Table 2: IIV Emax = 82% CV -> omega^2 = log(1.6724) = 0.5142
 
     # Residual error. The paper fit viral titer on the log10 scale with
-    # additive error, which corresponds to a proportional error model
-    # on untransformed viral_load (Kamal 2015 Materials and Methods,
+    # additive error, which is lnorm() on viral_load (Kamal 2015 Materials and Methods,
     # last paragraph of the "Influenza model and oseltamivir
-    # pharmacodynamics" section). Reported sigma_error = 14% CV.
-    propSd <- 0.14; label("Proportional residual error on viral load viral_load (fraction)")  # Table 2: sigma_error = 14% CV
+    # pharmacodynamics" section). Reported sigma_error = 14% CV, read as the
+    # CV of the titer, so the natural-log SD is 0.14. Read as 0.14 log10
+    # units it would be 0.14 * log(10) = 0.32.
+    expSd <- 0.14; label("Residual SD of viral load on the natural-log scale (unitless)")  # Table 2: sigma_error = 14% CV
   })
 
   model({
@@ -180,9 +181,8 @@ Kamal_2015_oseltamivir <- function() {
 
     # Observation: free viral load (TCID50/mL of nasal wash; canonical
     # PD-output name viral_load). The source paper fit log10(V) with
-    # additive error which corresponds to a proportional error model
-    # on the untransformed viral_load in nlmixr2.
+    # additive error.
     viral_load <- virus
-    viral_load ~ prop(propSd)
+    viral_load ~ lnorm(expSd)
   })
 }

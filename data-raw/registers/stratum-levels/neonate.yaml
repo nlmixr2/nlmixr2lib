@@ -32,7 +32,9 @@ source_aliases:
 - alias: Adult
   note: '`NEO` / `PAE` / `CHI` / `ADU`; `Neonate` / `Infant` / `Child` / `Adult`.'
   from: header
-example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+example_models:
+- OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+- FDA_2008_levetiracetam_doseresponse.R
 notes: Ratified by the maintainers 2026-12-19 as a single general age-band stratifier
   rather than a device-only stratifier so future patient age-band stratified fits
   share the same level tokens.

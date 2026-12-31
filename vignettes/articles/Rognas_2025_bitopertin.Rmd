@@ -702,7 +702,7 @@ stopifnot(dMed$lo < 100)
 13. **Compartment naming.** The 15 states use the canonical `precursor1` for
     the bone-marrow erythroid precursor pool. The other 14 states introduced
     seven new canonical compartment names, ratified alongside this extraction
-    and registered in `inst/references/compartment-names.md`: the reticulocyte
+    and registered in `data-raw/registers/compartments/`: the reticulocyte
     quartet (`ret_imm_marrow`, `ret_mat_marrow`, `ret_imm_blood`,
     `ret_mat_blood`) as individual entries, and the erythrocyte age-transit
     chain (`erythrocytes1`-`erythrocytes4`), paired corpuscular-hemoglobin

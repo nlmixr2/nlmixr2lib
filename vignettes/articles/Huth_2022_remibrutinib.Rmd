@@ -393,9 +393,9 @@ act <- tibble::tibble(
   Class = c("strong inhibitor", "strong inhibitor", "moderate inhibitor", "weak inhibitor",
             "moderate inducer", "strong inducer"),
   `Relative CYP3A4 activity` = signif(exp(c(
-    th[["e_conmed_ketoconazole_cyp3a4"]], th[["e_conmed_rtv_cyp3a4"]],
-    th[["e_conmed_erythromycin_cyp3a4"]], th[["e_conmed_fluvoxamine_cyp3a4"]],
-    th[["e_conmed_efv_cyp3a4"]], th[["e_conmed_rifampicin_cyp3a4"]]
+    th[["cov_conmed_ketoconazole_cyp3a4"]], th[["cov_conmed_rtv_cyp3a4"]],
+    th[["cov_conmed_erythromycin_cyp3a4"]], th[["cov_conmed_fluvoxamine_cyp3a4"]],
+    th[["cov_conmed_efv_cyp3a4"]], th[["cov_conmed_rifampicin_cyp3a4"]]
   )), 3)
 )
 stopifnot(!is.unsorted(act$`Relative CYP3A4 activity`))

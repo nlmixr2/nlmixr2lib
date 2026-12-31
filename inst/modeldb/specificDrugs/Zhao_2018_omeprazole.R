@@ -113,15 +113,15 @@ Zhao_2018_omeprazole <- function() {
     # Ka shifters for ABCB1 C3435T (rs1045642) genotype; multiplicative
     # via power-of-binary-indicator (the indicator equals 0 or 1, so
     # `e^IND = 1` if IND = 0 and `e` if IND = 1).
-    e_abcb1_c3435t_het_ka <- 1.86;   label("ABCB1 C/T heterozygote multiplicative factor on Ka (unitless)")     # Zhao 2018 Table 2: F_ABCB1 HET = 1.86 (RSE 44.4%)
-    e_abcb1_c3435t_mut_ka <- 6.93;   label("ABCB1 T/T homozygous-variant multiplicative factor on Ka (unitless)") # Zhao 2018 Table 2: F_ABCB1 MUT = 6.93 (RSE 44.6%)
+    cov_abcb1_c3435t_het_ka <- 1.86;   label("ABCB1 C/T heterozygote multiplicative factor on Ka (unitless)")     # Zhao 2018 Table 2: F_ABCB1 HET = 1.86 (RSE 44.4%)
+    cov_abcb1_c3435t_mut_ka <- 6.93;   label("ABCB1 T/T homozygous-variant multiplicative factor on Ka (unitless)") # Zhao 2018 Table 2: F_ABCB1 MUT = 6.93 (RSE 44.6%)
 
     # CLOMZ-M1 covariate effects.
     # CYP2C19 phenotype multiplicative factors on the formation
     # parameter for 5-hydroxy-omeprazole (EM/UM reference).
-    e_cyp2c19_im_kmet_5oh <- 0.449;  label("CYP2C19 IM multiplicative factor on CLOMZ-M1 (unitless)")              # Zhao 2018 Table 2: F_CYP2C19 IM = 0.449 (RSE 25.6%)
-    e_cyp2c19_pm_kmet_5oh <- 0.125;  label("CYP2C19 PM multiplicative factor on CLOMZ-M1 (unitless)")              # Zhao 2018 Table 2: F_CYP2C19 PM = 0.125 (RSE 44.5%)
-    e_pna_kmet_5oh        <- 0.472;  label("Postnatal-age power exponent on CLOMZ-M1; PNA reference 38 days = 1.249 months (unitless)")  # Zhao 2018 Table 2: F_PNA = (PNA / 38)^theta3, theta3 = 0.472 (RSE 29.2%)
+    cov_cyp2c19_im_kmet_5oh <- 0.449;  label("CYP2C19 IM multiplicative factor on CLOMZ-M1 (unitless)")              # Zhao 2018 Table 2: F_CYP2C19 IM = 0.449 (RSE 25.6%)
+    cov_cyp2c19_pm_kmet_5oh <- 0.125;  label("CYP2C19 PM multiplicative factor on CLOMZ-M1 (unitless)")              # Zhao 2018 Table 2: F_CYP2C19 PM = 0.125 (RSE 44.5%)
+    cov_pna_kmet_5oh        <- 0.472;  label("Postnatal-age power exponent on CLOMZ-M1; PNA reference 38 days = 1.249 months (unitless)")  # Zhao 2018 Table 2: F_PNA = (PNA / 38)^theta3, theta3 = 0.472 (RSE 29.2%)
 
     # IIV (exponential model). Source paper reports %CV in Table 2;
     # log-normal variance via omega^2 = log(1 + CV^2). No correlation
@@ -158,15 +158,15 @@ Zhao_2018_omeprazole <- function() {
     # 38 days / 30.4375 days/month = 1.249 months. The exponent and
     # the dynamic relationship are unchanged.
     pna_ref_months <- 38 / 30.4375
-    f_pna <- (PNA / pna_ref_months) ^ e_pna_kmet_5oh
+    f_pna <- (PNA / pna_ref_months) ^ cov_pna_kmet_5oh
 
     # ABCB1 C3435T multiplicative factor on Ka.
-    f_abcb1 <- (e_abcb1_c3435t_het_ka ^ ABCB1_C3435T_HET) *
-               (e_abcb1_c3435t_mut_ka ^ ABCB1_C3435T_MUT)
+    f_abcb1 <- (cov_abcb1_c3435t_het_ka ^ ABCB1_C3435T_HET) *
+               (cov_abcb1_c3435t_mut_ka ^ ABCB1_C3435T_MUT)
 
     # CYP2C19 phenotype multiplicative factor on CLOMZ-M1.
-    f_cyp2c19 <- (e_cyp2c19_im_kmet_5oh ^ CYP2C19_IM) *
-                 (e_cyp2c19_pm_kmet_5oh ^ CYP2C19_PM)
+    f_cyp2c19 <- (cov_cyp2c19_im_kmet_5oh ^ CYP2C19_IM) *
+                 (cov_cyp2c19_pm_kmet_5oh ^ CYP2C19_PM)
 
     # ----- Individual parameters -----
     ka       <- exp(lka + etalka) * f_abcb1

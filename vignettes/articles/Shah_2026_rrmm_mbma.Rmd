@@ -84,11 +84,11 @@ code.
 | Quantity | Neutropenia model | ORR model | Source |
 |---|---|---|---|
 | Reference intercept `logite0` | -4 (fixed) | -5 (fixed) | back-solved from Figure 3; see Assumptions |
-| Regimen effects `e_trt_<regimen>_logite0` | 10 regimens, 1.55-4.05 | 20 regimens, 3.33-5.52 | Table S3 / Table S4 |
-| Lenalidomide dose slope `e_dose_lenalidomide_logite0` | 0.12 /mg | -- | Table S3 'slope_lenalidomide' |
+| Regimen effects `cov_trt_<regimen>_logite0` | 10 regimens, 1.55-4.05 | 20 regimens, 3.33-5.52 | Table S3 / Table S4 |
+| Lenalidomide dose slope `cov_dose_lenalidomide_logite0` | 0.12 /mg | -- | Table S3 'slope_lenalidomide' |
 | Carfilzomib intercept and dose slope | -- | 3.55 and 0.024 /(mg/m^2) | Table S4 'inter_carfilzomib', 'slope_carfilzomib' |
-| Background alkylating agent `e_conmed_alkylator_logite0` | 0.44 | -- | Table S3 'beta_backalkylating agent' |
-| Background corticosteroid `e_conmed_steroid_logite0` | -- | 0.7 | Table S4 'beta_backsteroid' |
+| Background alkylating agent `cov_conmed_alkylator_logite0` | 0.44 | -- | Table S3 'beta_backalkylating agent' |
+| Background corticosteroid `cov_conmed_steroid_logite0` | -- | 0.7 | Table S4 'beta_backsteroid' |
 | One-prior-line Emax and EC50 | -- | 1.85 and 40.54% | Table S4 'Emax_Priortherapy1', 'EC50_Priortherapy1' |
 | Between-study SD (`eta_study_logite0`) | 0.59 | 0.41 | Table S3 / S4 'BSV' |
 | Between-arm SD for an arm of one patient (`eta_arm_logite0`) | 3.25 | 1.9 | Table S3 / S4 'BTAV' |

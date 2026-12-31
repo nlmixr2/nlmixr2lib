@@ -14,6 +14,6 @@ notes: 'Reference: continuous. Reference values observed: 197 x 10^9/L (Srimani 
   and `CRCL_BASE` for a time-fixed baseline paired with a time-varying quantity of
   the same analyte. Distinct from `PLT`, the time-varying (or baseline-only, when
   nothing else carries the analyte) platelet-count covariate, and from the modelled
-  platelet-count state, which belongs in `compartment-names.md`.'
+  platelet-count state, which belongs in `data-raw/registers/compartments/`.'
 gloss: canonical for per-subject observed baseline platelet count (time-fixed)
 section: Hematology

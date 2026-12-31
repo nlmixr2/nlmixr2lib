@@ -35,7 +35,7 @@ Liu_2022_escitalopram <- function() {
       notes = paste(
         "Linear effect on CL/F centred on the cohort median of 45 years",
         "(Liu 2022 Eq 3 with the Table 1 median). Clearance DECREASES with",
-        "age (see the e_age_cl comment in ini()). Observed range 12-83 years.",
+        "age (see the cov_age_cl comment in ini()). Observed range 12-83 years.",
         "Because the multiplier is linear it reaches zero at",
         "45 + 1/0.0077 = 175 years, far outside the data, so it stays",
         "positive over any realistic age."
@@ -158,10 +158,10 @@ Liu_2022_escitalopram <- function() {
     # make clearance RISE with age. The Results text ('a decrease in CL/F of
     # escitalopram with increased patient age'), the Abstract and the typical
     # simulations in Figures 5 (65 years) and 6 (16 years) all have clearance
-    # falling with age, so the effect is applied as (1 - e_age_cl * (AGE - 45)).
-    e_age_cl <- 0.0077; label("Fractional decrease in CL/F per year of age above 45 years (1/year)") # Table 4 'theta Age 0.0077'; Eq 3; sign from Results text and Figures 5-6
-    e_cyp2c19_im_cl <- 0.847; label("CL/F multiplier for CYP2C19 intermediate metabolizers (unitless)") # Table 4 'theta IM 0.847'; Eq 6
-    e_cyp2c19_pm_cl <- 0.479; label("CL/F multiplier for CYP2C19 poor metabolizers (unitless)") # Table 4 'theta PM 0.479'; Eq 7
+    # falling with age, so the effect is applied as (1 - cov_age_cl * (AGE - 45)).
+    cov_age_cl <- 0.0077; label("Fractional decrease in CL/F per year of age above 45 years (1/year)") # Table 4 'theta Age 0.0077'; Eq 3; sign from Results text and Figures 5-6
+    cov_cyp2c19_im_cl <- 0.847; label("CL/F multiplier for CYP2C19 intermediate metabolizers (unitless)") # Table 4 'theta IM 0.847'; Eq 6
+    cov_cyp2c19_pm_cl <- 0.479; label("CL/F multiplier for CYP2C19 poor metabolizers (unitless)") # Table 4 'theta PM 0.479'; Eq 7
 
     # IIV (Eq 1, exponential). Table 4 'Random effect' values are NONMEM
     # OMEGA variances: sqrt(0.0877) = 29.6% CV-equivalent on CL/F and
@@ -176,8 +176,8 @@ Liu_2022_escitalopram <- function() {
   })
   model({
     # 1. Covariate terms on CL/F
-    age_cl <- 1 - e_age_cl * (AGE - 45)
-    cyp2c19_cl <- e_cyp2c19_im_cl^CYP2C19_IM * e_cyp2c19_pm_cl^CYP2C19_PM
+    age_cl <- 1 - cov_age_cl * (AGE - 45)
+    cyp2c19_cl <- cov_cyp2c19_im_cl^CYP2C19_IM * cov_cyp2c19_pm_cl^CYP2C19_PM
 
     # 2. Individual parameters
     ka <- exp(lka)

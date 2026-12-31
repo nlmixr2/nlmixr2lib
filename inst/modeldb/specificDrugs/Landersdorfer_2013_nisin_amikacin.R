@@ -110,7 +110,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate supplied externally. Static time-kill: held at a constant assay concentration after addition (4, 8, 32, or 128 mg/L for monotherapy; 8, 16, or 32 mg/L for simultaneous combinations). Sequential combinations: held at 8 or 32 mg/L for 1.5 h pretreatment, then set to 0 at ~1.75 h when bacteria were resuspended in nisin-free broth. In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
+      notes = "Time-varying covariate supplied externally. Static time-kill: held at a constant assay concentration after addition (4, 8, 32, or 128 mg/L for monotherapy; 8, 16, or 32 mg/L for simultaneous combinations). Sequential combinations: held at 8 or 32 mg/L for 1.5 h pretreatment, then set to 0 at ~1.75 h when bacteria were resuspended in nisin-free broth. In-vitro experimental input -- not in data-raw/registers/covariates/ (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Nisin concentration (paper Methods, Combinations and Time-kill experiments)"
     ),
     CONC_AMIKACIN_MGL = list(
@@ -118,7 +118,7 @@ Landersdorfer_2013_nisin_amikacin <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate supplied externally. Static time-kill: held at 1, 4, 16, or 64 mg/L for monotherapy. Simultaneous combinations: 4, 8, or 16 mg/L throughout. Sequential combinations: 0 during the 1.5-h nisin pretreatment then 8 or 16 mg/L after resuspension at ~1.75 h. In-vitro experimental input -- not in inst/references/covariate-columns.md.",
+      notes = "Time-varying covariate supplied externally. Static time-kill: held at 1, 4, 16, or 64 mg/L for monotherapy. Simultaneous combinations: 4, 8, or 16 mg/L throughout. Sequential combinations: 0 during the 1.5-h nisin pretreatment then 8 or 16 mg/L after resuspension at ~1.75 h. In-vitro experimental input -- not in data-raw/registers/covariates/.",
       source_name = "Amikacin concentration (paper Methods, Combinations and Time-kill experiments)"
     )
   )

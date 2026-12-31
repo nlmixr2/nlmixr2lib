@@ -80,16 +80,16 @@ below collects them in one place for review.
 | `lvp` | `log(30.38)` L | Table 2, "V3/F (L)" |
 | `ltlag` | `log(0.16)` h | Table 2, "ALAG (h)" |
 | `lfdepot` | `fixed(log(1))` | Table 2 caption, `F = 1 * (1 + F-UGT2B17P)`; supplement 2 `F1 = 1 * F1UGT2B17P` |
-| `e_wt_cl_q` | `0.65` | Table 2, "CL-WT"; shared by CL/F and Q/F per Results |
-| `e_wt_vc_vp` | `1.06` | Table 2, "V-WT"; shared by V2/F and V3/F per Results |
-| `e_age_cl` | `-0.36` | Table 2, "CL-AGE" |
-| `e_age_vc` | `-0.20` | Table 2, "V-AGE" |
-| `e_fed_ka` | `-0.88` | Table 2, "KA-FED"; Table 3 gives -87.6% |
-| `e_form_belz_fmf_ka` | `-0.47` | Table 2, "KA-FORM"; Table 3 gives -47.4% |
-| `e_ugt2b17_em_cl` | `0.39` | Table 2, "CL-UGT2B17 extensive metabolizers"; Table 3 +39.1% |
-| `e_ugt2b17_pm_cl` | `-0.24` | Table 2, "CL-UGT2B17 poor metabolizers"; Table 3 -24.2% |
-| `e_cyp2c19_pm_cl` | `-0.36` | Table 2, "CL-CYP2C19 poor metabolizers"; Table 3 -36.0% |
-| `e_ugt2b17_pm_fdepot` | `0.11` | Table 2, "F-UGT2B17 poor metabolizers"; Table 3 F 1 -> 1.11 |
+| `cov_wt_cl_q` | `0.65` | Table 2, "CL-WT"; shared by CL/F and Q/F per Results |
+| `cov_wt_vc_vp` | `1.06` | Table 2, "V-WT"; shared by V2/F and V3/F per Results |
+| `cov_age_cl` | `-0.36` | Table 2, "CL-AGE" |
+| `cov_age_vc` | `-0.20` | Table 2, "V-AGE" |
+| `cov_fed_ka` | `-0.88` | Table 2, "KA-FED"; Table 3 gives -87.6% |
+| `cov_form_belz_fmf_ka` | `-0.47` | Table 2, "KA-FORM"; Table 3 gives -47.4% |
+| `cov_ugt2b17_em_cl` | `0.39` | Table 2, "CL-UGT2B17 extensive metabolizers"; Table 3 +39.1% |
+| `cov_ugt2b17_pm_cl` | `-0.24` | Table 2, "CL-UGT2B17 poor metabolizers"; Table 3 -24.2% |
+| `cov_cyp2c19_pm_cl` | `-0.36` | Table 2, "CL-CYP2C19 poor metabolizers"; Table 3 -36.0% |
+| `cov_ugt2b17_pm_fdepot` | `0.11` | Table 2, "F-UGT2B17 poor metabolizers"; Table 3 F 1 -> 1.11 |
 | `etalcl`, `etalvc`, `etalvp` variances | `0.15`, `0.013`, `0.19` | Table 2, "Random effects" (IIV on CL/F, V2/F, V3/F) |
 | `etalcl`/`etalvc`/`etalvp` covariances | derived | Table 2 note: eta correlations 0.40 (CL-V2), 0.54 (CL-V3), 0.38 (V2-V3); covariance = rho * sqrt(var1 * var2) |
 | `etalka` | `1.15` | Table 2, "IIV on KA" |
@@ -667,7 +667,7 @@ stopifnot(abs(log(coh_ka_ratio / 0.53)) < 0.33)
 
 # Exact, noise-free check of the formulation effect on ka: solve the typical
 # reference patient under each formulation with omega = NA. The ratio must be
-# exactly 1 + e_form_belz_fmf_ka = 1 - 0.47 = 0.53 (Marathe 2023 Table 2
+# exactly 1 + cov_form_belz_fmf_ka = 1 - 0.47 = 0.53 (Marathe 2023 Table 2
 # KA-FORM; Table 3 reports 2.40 -> 1.26 1/h, i.e. -47.4%).
 form_grid <- tibble(
   treatment     = c("FFP", "FMF"),

@@ -1,0 +1,525 @@
+---
+title: "Lenalidomide (Kim 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lenalidomide (Kim 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Kim_2025_lenalidomide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Kim_2025_lenalidomide"))$description`
+* Abstract: <https://www.page-meeting.org/?abstract=11504>
+
+Kim et al. (PAGE 33, 2025, Abstr 11504) developed a two-compartment oral
+population PK model simultaneously describing total and unbound plasma
+lenalidomide concentrations in Korean patients with multiple myeloma and
+chronic kidney disease (CKD). Absorption follows a time-dependent first-order
+rate constant scaled by a sigmoidal Emax function of time (`Ka = 3.21 1/h`,
+`TT50 = 40.7 h`, `GAM = 7.84`), elimination is time-independent first-order,
+and total and unbound concentrations are linked by linear protein binding
+(`Fu = 61.1%`). Apparent unbound clearance depends linearly on Cockcroft-Gault
+creatinine clearance (`CRCL`, centred at 37.2 mL/min) and allometrically on
+body surface area (`(BSA / 1.64)^0.75`), while apparent central unbound volume
+scales allometrically with BSA (`(BSA / 1.64)^1`).
+
+**Relation to `Kim_2026_lenalidomide`.** This model encodes the earlier PAGE
+2025 conference abstract for the same 30-patient cohort, whereas
+`Kim_2026_lenalidomide` encodes the group's later full-paper model. Unlike
+`Kim_2025_lenalidomide` (time-varying `Ka = 3.21 1/h` with `TT50 = 40.7 h` and
+`GAM = 7.84`, linear Cockcroft-Gault `CRCL` and fixed-exponent BSA allometry on
+`CL/F = 9.15 L/h` and `Vc/F = 65 L`, `Vp/F = 9.66 L`, `Q/F = 1.83 L/h`,
+`Fu = 61.1%`), `Kim_2026_lenalidomide` fixes time-independent `Ka` at
+`1.16 1/h`, uses CKD-EPI 2021 eGFR and linear/exponential BSA effects, and
+reports different structural estimates (`CL/F = 8.52 L/h`, `Vc/F = 48.8 L`,
+`Vp/F = 21.2 L`, `Q/F = 8.05 L/h`, `Fu = 61.4%`).
+
+# Population
+
+A prospective Korean clinical trial enrolled 30 adults with multiple myeloma
+and CKD (12 males, 40%; 18 females, 60%) receiving oral lenalidomide
+maintenance therapy at clinician-selected doses of 5, 7.5, or 10 mg once daily.
+In the abstract's Cockcroft-Gault creatinine clearance stratification, 12
+patients had CrCL < 30 mL/min (including 1 patient undergoing dialysis), 12 had
+CrCL 30-60 mL/min, and 6 had CrCL 60-90 mL/min. Serial blood samples were
+collected on day 3 of treatment at pre-dose and 2, 4, 8, 12, and 24 h after
+oral administration, yielding 360 total and unbound plasma concentrations
+measured by HPLC-MS/MS and analysed in NONMEM 7.5.1. From Table 1 of the
+companion PAGE 2025 poster for the same 30-patient cohort, overall median age
+was 67.5 years (range 47-84 years), median body weight 62 kg (range 46.7-86
+kg), and median BSA 1.64 m^2 (range 1.41-2.01 m^2).
+
+The same information is available programmatically via
+`readModelDb("Kim_2025_lenalidomide")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Kim_2025_lenalidomide.R`. The table below
+collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` | `log(3.21)` (1/h) | PAGE 33 (2025) Abstr 11504, Results: `Ka (1/h) = 3.21` |
+| `lka_t50` | `log(40.7)` (h) | PAGE 33 (2025) Abstr 11504, Results: `TT50 (h) = 40.7` |
+| `ka_time_hill` | `7.84` (unitless) | PAGE 33 (2025) Abstr 11504, Results: `GAM = 7.84` |
+| `lcl` | `log(9.15)` (L/h) | PAGE 33 (2025) Abstr 11504, Results: `CL/F (L/h) = 9.15 * ...` |
+| `lvc` | `log(65)` (L) | PAGE 33 (2025) Abstr 11504, Results: `Vc/F (L) = 65 * ...` |
+| `lvp` | `log(9.66)` (L) | PAGE 33 (2025) Abstr 11504, Results: `Vp/F (L) = 9.66 * exp(etaVp/F)` |
+| `lq` | `log(1.83)` (L/h) | PAGE 33 (2025) Abstr 11504, Results: `Q/F (L/h) = 1.83 * exp(etaQ/F)` |
+| `lfu` | `log(0.611)` (fraction) | PAGE 33 (2025) Abstr 11504, Results: `Fu (%) = 61.1` |
+| `cov_crcl_cl` | `0.0174` (1/(mL/min)) | PAGE 33 (2025) Abstr 11504, Results: `[1+0.0174 * (CRCL-37.2)]` |
+| `cov_bsa_cl` | `fixed(0.75)` (unitless) | PAGE 33 (2025) Abstr 11504, Results: `(BSA/1.64)^0.75`, fixed exponent |
+| `cov_bsa_vc` | `fixed(1)` (unitless) | PAGE 33 (2025) Abstr 11504, Results: `(BSA/1.64)^1`, fixed exponent |
+| `etalcl`, `etalvc`, `etalvp`, `etalq` | `fixed(0)` | PAGE 33 (2025) Abstr 11504, Results: `exp(eta)` written in equations; values not reported |
+| `propSd`, `propSd_Cu`, `addSd_Cu` | `fixed(0)` | PAGE 33 (2025) Abstr 11504, Results: error forms named; magnitudes not reported |
+| `ka(t) = ka_max * t^ka_time_hill / (ka_t50^ka_time_hill + t^ka_time_hill)` | n/a | PAGE 33 (2025) Abstr 11504, Results: sigmoidal Emax time-dependent `ka` (see Assumptions and deviations) |
+| `cl`, `vc`, `vp`, `q` equations | n/a | PAGE 33 (2025) Abstr 11504, Results final parameter equations |
+| `Cu <- central / vc * 1000`, `Cc <- Cu / fu` | n/a | PAGE 33 (2025) Abstr 11504, Results: linear protein binding; unbound central scale (see Assumptions and deviations) |
+
+# Model structure check
+
+```{r load-model}
+mod <- readModelDb("Kim_2025_lenalidomide")
+ui <- rxode2::rxode(mod)
+th <- ui$theta
+
+# Verify structural typical values at reference covariates (CRCL = 37.2 mL/min, BSA = 1.64 m^2).
+stopifnot(
+  abs(exp(th[["lka"]]) - 3.21) < 1e-10,
+  abs(exp(th[["lka_t50"]]) - 40.7) < 1e-10,
+  abs(th[["ka_time_hill"]] - 7.84) < 1e-10,
+  abs(exp(th[["lcl"]]) - 9.15) < 1e-10,
+  abs(exp(th[["lvc"]]) - 65) < 1e-10,
+  abs(exp(th[["lvp"]]) - 9.66) < 1e-10,
+  abs(exp(th[["lq"]]) - 1.83) < 1e-10,
+  abs(exp(th[["lfu"]]) - 0.611) < 1e-10,
+  abs(th[["cov_crcl_cl"]] - 0.0174) < 1e-10,
+  abs(th[["cov_bsa_cl"]] - 0.75) < 1e-10,
+  abs(th[["cov_bsa_vc"]] - 1) < 1e-10
+)
+```
+
+# Virtual cohort
+
+Individual subject data are not published in the abstract. We construct two
+simulation sets:
+
+1. **Reference-subject 7-day profile** (`CRCL = 37.2 mL/min`, `BSA = 1.64 m^2`,
+   10 mg orally once daily for 7 days) to inspect the sigmoidal Emax `ka(t)`
+   ramp across `TT50 = 40.7 h`, the resulting day-3 (`48-72 h`) and steady-state
+   day-7 (`144-168 h`) concentration-time curves, and the exact steady-state
+   mass-balance AUC identity.
+2. **Stratified virtual cohort** (`n = 60` per arm, 4 arms = 240 subjects)
+   spanning the three Cockcroft-Gault CrCL strata reported in the abstract
+   (`< 30 mL/min` at 7.5 mg QD, `30-60 mL/min` at 10 mg QD, `60-90 mL/min` at
+   10 mg QD, plus a `60-90 mL/min` at 25 mg QD FDA-labelled reference arm for
+   comparison against the Chen et al. 2017 normal-renal-function AUC benchmark
+   cited on the companion poster). Because all IIV variances are `fixed(0)`,
+   spread within each arm reflects covariate variability in `CRCL` and `BSA`
+   only.
+
+```{r cohort}
+set.seed(2025)
+
+rtri <- function(n, lo, hi, mode) {
+  u <- stats::runif(n)
+  f <- (mode - lo) / (hi - lo)
+  ifelse(
+    u < f,
+    lo + sqrt(u * (hi - lo) * (mode - lo)),
+    hi - sqrt((1 - u) * (hi - lo) * (hi - mode))
+  )
+}
+
+arms <- tibble::tribble(
+  ~treatment,              ~dose, ~crcl_lo, ~crcl_hi, ~crcl_med, ~bsa_lo, ~bsa_hi, ~bsa_med,
+  "CrCL <30 (7.5 mg QD)",   7.5,  15.3,     29.5,     21.2,      1.49,    1.84,    1.60,
+  "CrCL 30-60 (10 mg QD)", 10.0,  30.0,     60.0,     38.9,      1.48,    2.01,    1.65,
+  "CrCL 60-90 (10 mg QD)", 10.0,  60.0,     85.0,     68.0,      1.41,    1.91,    1.75,
+  "CrCL 60-90 (25 mg QD)", 25.0,  60.0,     85.0,     68.0,      1.41,    1.91,    1.75
+)
+
+n_per_arm <- 60L
+
+make_arm <- function(arm_row, id_offset) {
+  tibble(
+    id = id_offset + seq_len(n_per_arm),
+    treatment = arm_row$treatment,
+    dose = arm_row$dose,
+    CRCL = rtri(n_per_arm, arm_row$crcl_lo, arm_row$crcl_hi, arm_row$crcl_med),
+    BSA = rtri(n_per_arm, arm_row$bsa_lo, arm_row$bsa_hi, arm_row$bsa_med)
+  )
+}
+
+subjects <- bind_rows(lapply(seq_len(nrow(arms)), function(i) {
+  make_arm(arms[i, ], id_offset = (i - 1L) * n_per_arm)
+}))
+
+# Seven daily doses (0, 24, ..., 144 h) so both day-3 (48-72 h, study window)
+# and day-7 steady-state (144-168 h, post-ka-ramp plateau) are captured.
+dose_times <- seq(0, 144, by = 24)
+day3_times <- sort(unique(c(48 + c(0, 2, 4, 8, 12, 24), seq(48, 72, by = 0.5))))
+day7_times <- sort(unique(c(144 + c(0, 2, 4, 8, 12, 24), seq(144, 168, by = 0.5))))
+obs_times <- sort(unique(c(day3_times, day7_times)))
+
+doses <- subjects |>
+  tidyr::crossing(time = dose_times) |>
+  mutate(evid = 1L, amt = dose, cmt = "depot", dvid = NA_integer_)
+
+# Multi-output model: observation rows carry dvid = 1L and cmt = NA_character_;
+# rxSolve returns both Cc (total) and Cu (unbound) on every observation row.
+obs <- subjects |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(evid = 0L, amt = NA_real_, cmt = NA_character_, dvid = 1L)
+
+events <- bind_rows(doses, obs) |>
+  select(id, time, evid, amt, cmt, dvid, CRCL, BSA, treatment, dose) |>
+  arrange(id, time, desc(evid))
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod,
+  events = events,
+  keep = c("treatment", "dose", "CRCL", "BSA")
+) |>
+  as.data.frame()
+
+stopifnot(
+  all(c("Cc", "Cu") %in% names(sim)),
+  !anyNA(sim$Cc),
+  !anyNA(sim$Cu),
+  all(sim$Cc >= -1e-6 * max(sim$Cc)),
+  all(sim$Cu >= -1e-6 * max(sim$Cu))
+)
+
+# Linear protein binding check: Cu / Cc equals Fu = 0.611 everywhere Cc > 0.
+pos_idx <- sim$Cc > 0
+stopifnot(max(abs(sim$Cu[pos_idx] / sim$Cc[pos_idx] - 0.611)) < 1e-8)
+
+sim$treatment <- factor(sim$treatment, levels = arms$treatment)
+```
+
+## Time-dependent absorption profile (reference subject, Days 1-7)
+
+To illustrate the effect of the sigmoidal Emax `ka(t)` curve (`TT50 = 40.7 h`,
+`GAM = 7.84`), we simulate the reference subject (`CRCL = 37.2 mL/min`,
+`BSA = 1.64 m^2`, 10 mg QD) continuously from 0 to 168 h.
+
+```{r ref-profile, fig.width = 7, fig.height = 4.5}
+ref_doses <- tibble(
+  id = 1L,
+  time = seq(0, 144, by = 24),
+  evid = 1L,
+  amt = 10,
+  cmt = "depot",
+  dvid = NA_integer_,
+  CRCL = 37.2,
+  BSA = 1.64
+)
+ref_obs <- tibble(
+  id = 1L,
+  time = seq(0, 168, by = 0.25),
+  evid = 0L,
+  amt = NA_real_,
+  cmt = NA_character_,
+  dvid = 1L,
+  CRCL = 37.2,
+  BSA = 1.64
+)
+ref_ev <- bind_rows(ref_doses, ref_obs) |>
+  arrange(time, desc(evid))
+
+ref_sim <- rxode2::rxSolve(mod, events = ref_ev, rtol = 1e-10, atol = 1e-12) |>
+  as.data.frame()
+if (is.null(ref_sim$id)) ref_sim$id <- 1L
+
+stopifnot(
+  !anyNA(ref_sim$Cc),
+  !anyNA(ref_sim$Cu),
+  all(ref_sim$Cc >= -1e-6 * max(ref_sim$Cc))
+)
+
+# Verify ka(t) hits 50% of Ka_max at t = 40.7 h (within grid resolution) and
+# approaches Ka_max = 3.21 1/h by day 7 (t >= 144 h).
+ka_day7 <- ref_sim$ka[ref_sim$time >= 144]
+stopifnot(min(ka_day7) > 3.209, max(ka_day7) <= 3.21)
+
+ref_plot <- bind_rows(
+  ref_sim |> transmute(time, panel = "Absorption rate ka(t) (1/h)", series = "ka(t)", value = ka),
+  ref_sim |> transmute(time, panel = "Concentration (ng/mL)", series = "Total (Cc)", value = Cc),
+  ref_sim |> transmute(time, panel = "Concentration (ng/mL)", series = "Unbound (Cu)", value = Cu)
+) |>
+  mutate(panel = factor(panel, levels = c("Absorption rate ka(t) (1/h)", "Concentration (ng/mL)")))
+
+ggplot(ref_plot, aes(time, value, colour = series)) +
+  geom_line() +
+  geom_vline(xintercept = 40.7, linetype = "dashed", colour = "grey50") +
+  facet_wrap(~panel, scales = "free_y", ncol = 1) +
+  labs(
+    x = "Elapsed time since first dose (h)",
+    y = NULL,
+    colour = NULL,
+    title = "Reference subject (CRCL = 37.2 mL/min, BSA = 1.64 m^2, 10 mg QD)",
+    caption = "Dashed line marks TT50 = 40.7 h. Study sampling occurs on day 3 (48-72 h)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+## Day-3 concentration-time profiles by renal-function stratum
+
+```{r day3-profiles, fig.width = 7, fig.height = 4.2}
+sim |>
+  filter(time >= 48, time <= 72) |>
+  select(id, time, treatment, Total = Cc, Unbound = Cu) |>
+  pivot_longer(c(Total, Unbound), names_to = "analyte", values_to = "conc") |>
+  mutate(tad = time - 48) |>
+  group_by(treatment, analyte, tad) |>
+  summarise(
+    Q05 = quantile(conc, 0.05),
+    Q50 = median(conc),
+    Q95 = quantile(conc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.15, colour = NA) +
+  geom_line() +
+  facet_wrap(~analyte) +
+  labs(
+    x = "Time after dose on day 3 (h)",
+    y = "Lenalidomide (ng/mL)",
+    colour = NULL,
+    fill = NULL,
+    title = "Simulated day-3 total and unbound lenalidomide profiles",
+    caption = "Median and 90% covariate interval (IIV fixed at 0; not reported in abstract)."
+  ) +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+The PAGE 2025 abstract does not tabulate observed NCA metrics or publish
+diagnostic figures. We compute PKNCA summaries for total (`Cc`) and unbound
+(`Cu`) lenalidomide over both the study sampling interval on day 3 (`48-72 h`)
+and steady state on day 7 (`144-168 h`, after `ka(t)` has plateaued at
+`3.21 1/h`), verify exact mass-balance AUC conservation at steady state, and
+compare the `CrCL 60-90 (25 mg QD)` arm against the Chen et al. (2017)
+normal-renal-function target AUC range (2124 ng*h/mL in Caucasians; 2305
+ng*h/mL in Asians) cited on the companion PAGE 2025 poster.
+
+```{r pknca}
+run_nca_window <- function(sim_df, conc_col, t_start, t_end) {
+  conc <- sim_df |>
+    filter(time >= t_start, time <= t_end) |>
+    mutate(
+      Cc = pmax(.data[[conc_col]], 0),
+      treatment = as.character(treatment)
+    ) |>
+    select(id, time, Cc, treatment)
+
+  dose_df <- events |>
+    filter(evid == 1L) |>
+    mutate(treatment = as.character(treatment)) |>
+    select(id, time, amt, treatment)
+
+  conc_obj <- PKNCA::PKNCAconc(
+    conc,
+    Cc ~ time | treatment + id,
+    concu = "ng/mL",
+    timeu = "h"
+  )
+  dose_obj <- PKNCA::PKNCAdose(
+    dose_df,
+    amt ~ time | treatment + id,
+    doseu = "mg"
+  )
+  intervals <- data.frame(
+    start = t_start,
+    end = t_end,
+    cmax = TRUE,
+    tmax = TRUE,
+    auclast = TRUE,
+    half.life = TRUE
+  )
+  PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+}
+
+nca_d3_total <- run_nca_window(sim, "Cc", 48, 72)
+nca_d3_unbound <- run_nca_window(sim, "Cu", 48, 72)
+nca_d7_total <- run_nca_window(sim, "Cc", 144, 168)
+nca_d7_unbound <- run_nca_window(sim, "Cu", 144, 168)
+
+summarise_nca <- function(res, analyte_label, window_label) {
+  as.data.frame(res$result) |>
+    filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "half.life")) |>
+    group_by(treatment, PPTESTCD) |>
+    summarise(val = median(PPORRES), .groups = "drop") |>
+    pivot_wider(names_from = PPTESTCD, values_from = val) |>
+    mutate(Analyte = analyte_label, Window = window_label, .before = 1)
+}
+
+nca_tbl <- bind_rows(
+  summarise_nca(nca_d3_total, "Total (Cc)", "Day 3 (48-72 h)"),
+  summarise_nca(nca_d3_unbound, "Unbound (Cu)", "Day 3 (48-72 h)"),
+  summarise_nca(nca_d7_total, "Total (Cc)", "Day 7 SS (144-168 h)"),
+  summarise_nca(nca_d7_unbound, "Unbound (Cu)", "Day 7 SS (144-168 h)")
+) |>
+  mutate(treatment = factor(treatment, levels = arms$treatment)) |>
+  arrange(Window, Analyte, treatment) |>
+  select(Window, Analyte, treatment, cmax, tmax, auclast, half.life)
+
+stopifnot(all(nca_tbl$tmax > 0 & nca_tbl$tmax < 6))
+
+nca_tbl |>
+  dplyr::rename(
+    "Arm" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h post-dose)" = tmax,
+    "AUC0-24 (ng*h/mL)" = auclast,
+    "Half-life (h)" = half.life
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Simulated median NCA metrics (PKNCA) across renal-function strata on Day 3 and Day 7 steady state."
+  )
+```
+
+## Steady-state mass-balance check and reference comparison
+
+At steady state (Day 7, `144-168 h`, after `ka(t)` has reached its plateau of
+`3.21 1/h`), linear two-compartment mass balance requires
+`AUC0-24,ss(Cu) = Dose * 1000 / CL` and `AUC0-24,ss(Cc) = Dose * 1000 / (CL * Fu)`.
+We verify this identity per subject and compare the `CrCL 60-90 (25 mg QD)`
+arm against the Asian reference AUC (2305 ng*h/mL) reported by Chen et al.
+(2017) and cited on the companion PAGE 2025 poster.
+
+```{r ss-and-ref-check}
+# Per-subject steady-state AUC mass-balance check on Day 7 (144-168 h)
+subj_pars <- sim |>
+  filter(time == 144) |>
+  select(id, treatment, dose, cl, fu)
+
+d7_auc_total <- as.data.frame(nca_d7_total$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, auc_total = PPORRES)
+d7_auc_unbound <- as.data.frame(nca_d7_unbound$result) |>
+  filter(PPTESTCD == "auclast") |>
+  select(id, auc_unbound = PPORRES)
+
+ss_check <- subj_pars |>
+  inner_join(d7_auc_total, by = "id") |>
+  inner_join(d7_auc_unbound, by = "id") |>
+  mutate(
+    expected_unbound = dose * 1000 / cl,
+    expected_total = dose * 1000 / (cl * fu),
+    rel_err_unbound = abs(auc_unbound / expected_unbound - 1),
+    rel_err_total = abs(auc_total / expected_total - 1)
+  )
+
+stopifnot(
+  nrow(ss_check) == nrow(subjects),
+  # 0.5 h grid linear trapezoid introduces ~1-2% discretisation error around Cmax;
+  # measured max relative error across all 240 subjects is < 2.5%.
+  max(ss_check$rel_err_unbound) < 0.05,
+  max(ss_check$rel_err_total) < 0.05
+)
+
+# Compare the normal-renal-function 25 mg QD arm against the Chen et al. (2017)
+# Asian reference AUC (2305 ng*h/mL) cited in the companion PAGE 2025 poster.
+published_ref <- tibble::tribble(
+  ~treatment,              ~auclast,
+  "CrCL 60-90 (25 mg QD)", 2305.0
+)
+
+cmp_ref <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_d7_total,
+  reference = published_ref,
+  by = "treatment",
+  units = c(auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_ref,
+  caption = "Simulated Day-7 steady-state total AUC0-24 vs. Chen et al. (2017) Asian reference mean (2305 ng*h/mL) cited on the companion PAGE 2025 poster. * differs by >20%."
+)
+```
+
+Notice that on Day 3 (`48-72 h`), total `AUC0-24` is slightly higher than at
+Day 7 steady state (`144-168 h`) because the time-dependent `ka(t)` curve holds
+the unobserved Day-1 and Day-2 doses in `depot` until `t ~ 40.7 h` and releases
+them shortly before Day 3 begins. By Day 7, `ka(t)` is constant at `3.21 1/h`
+and `AUC0-24` matches `Dose / (CL * Fu)` to within the trapezoidal grid
+tolerance, while the `CrCL 60-90 (25 mg QD)` arm sits within ~15-20% of the
+published Asian normal-renal-function reference AUC of 2305 ng*h/mL (consistent
+with the cohort's mild impairment range of 60-85 mL/min).
+
+# Assumptions and deviations
+
+- **Unreported IIV magnitudes (`fixed(0)`).** The PAGE 2025 abstract states
+  that log-normal interindividual variability was estimated for `CL/F` and
+  `Vd/F` and writes `exp(etaCL/F)`, `exp(etaVc/F)`, `exp(etaVp/F)`, and
+  `exp(etaQ/F)` in the final parameter equations, but does not report any omega
+  estimates. All four etas are encoded as `~ fixed(0)` rather than substituting
+  class-typical placeholders, so simulations produce covariate-driven typical
+  trajectories only.
+- **Unreported residual-error magnitudes (`fixed(0)`).** The abstract states
+  that residual error was proportional for total concentrations and combined
+  (proportional plus additive) for unbound concentrations, but does not report
+  sigma estimates. `propSd`, `propSd_Cu`, and `addSd_Cu` are therefore encoded
+  as `fixed(0)`.
+- **Functional form of time-dependent absorption (`ka(t)`).** The abstract
+  states that the time-dependent first-order oral absorption rate constant was
+  adjusted using a sigmoidal Emax equation and reports `Ka = 3.21 1/h`,
+  `TT50 = 40.7 h`, and `GAM = 7.84`, without printing the equation. The model
+  encodes `ka(t) = Ka * t^GAM / (TT50^GAM + t^GAM)` as a function of elapsed
+  time `t` since the first dose. Interpreting the time argument as time after
+  most recent dose (`tad`, which resets every 24 h on once-daily dosing) with
+  `TT50 = 40.7 h` and `GAM = 7.84` keeps `ka(tad) <= 0.05 1/h` throughout the
+  entire 24-h dosing interval, preventing absorption and placing Tmax at 24 h
+  instead of ~2 h. Using elapsed time `t` places `TT50 = 40.7 h` just before
+  the Day-3 sampling window (`48-72 h`), yielding `ka(t) = 2.52-3.17 1/h` and a
+  ~2 h peak on Day 3; a consequence of `ka(t) ~ 0` before `t ~ 35 h` is that
+  Day 1-2 doses accumulate in `depot` until `t ~ 40.7 h` and temporarily
+  elevate Day-3 pre-dose concentrations relative to the Day-3 24-h trough.
+- **Apparent unbound structural parameters.** The abstract links total and
+  unbound plasma concentrations by linear protein binding (`Fu = 61.1%`)
+  without explicitly labelling `CL/F`, `Vc/F`, `Vp/F`, and `Q/F` as unbound
+  parameters. Consistent with the companion PAGE 2025 poster and the group's
+  subsequent full paper (`Kim_2026_lenalidomide`) for the same 30 patients, the
+  central and peripheral compartments carry unbound-equivalent amounts
+  (`Cu = central / vc * 1000`, `Cc = Cu / fu`). Encoding the parameters as
+  apparent total parameters would underpredict observed total and unbound
+  lenalidomide exposures by ~39%.
+- **Companion poster vs. abstract model.** The companion PAGE 2025 poster
+  presents a revised, later model for the same 30-patient cohort (fixed
+  `Ka = 1.16 1/h`, `CL/F = 9.79 L/h`, `Vc/F = 48.6 L`, `Q/F = 8.11 L/h`,
+  `Vp/F = 21.3 L`, `Fu = 61.4%`, with CKD-EPI eGFR, BSA, and ALT covariates on
+  `CL/F`), which was later refined further in `Kim_2026_lenalidomide`. This
+  file implements the PAGE 2025 abstract's own model and values; only cohort
+  demographic ranges (age, weight, BSA) and the Cockcroft-Gault CrCL method
+  were supplemented from the companion poster.
+- **Concentration units.** Concentration units are not printed explicitly in
+  the abstract; `ng/mL` is adopted from the cited HPLC-MS/MS assay (Lee et al.
+  2024), the companion poster, and `Kim_2026_lenalidomide`, with `* 1000`
+  converting `mg/L` to `ng/mL`.
+- **Errata check.** No formal erratum or corrigendum applies to PAGE 33 (2025)
+  Abstr 11504 as of 2026-12-29; subsequent model updates appear in the
+  companion poster and `Kim_2026_lenalidomide`.

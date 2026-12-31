@@ -229,8 +229,8 @@ Hu_2023_voriconazole <- function() {
     #      to 1/CL.
     #   3. The paper's own simulations (Table 3, 9 mg/kg oral): median predicted
     #      trough 0.88 / 1.71 / 2.48 mg/L, ratios 1.94 and 2.82, same pattern.
-    e_im_cl <- log(0.582); label("Log-scale CL shift for CYP2C19_IM vs normal metabolizer (unitless)")  # Hu 2023 Table 2 final model: IM on CL = 0.582 (RSE 12%; bootstrap median 0.611, 95% CI 0.343-0.887)
-    e_pm_cl <- log(0.381); label("Log-scale CL shift for CYP2C19_PM vs normal metabolizer (unitless)")  # Hu 2023 Table 2 final model: PM on CL = 0.381 (RSE 14%; bootstrap median 0.387, 95% CI 0.200-0.826)
+    cov_im_cl <- log(0.582); label("Log-scale CL shift for CYP2C19_IM vs normal metabolizer (unitless)")  # Hu 2023 Table 2 final model: IM on CL = 0.582 (RSE 12%; bootstrap median 0.611, 95% CI 0.343-0.887)
+    cov_pm_cl <- log(0.381); label("Log-scale CL shift for CYP2C19_PM vs normal metabolizer (unitless)")  # Hu 2023 Table 2 final model: PM on CL = 0.381 (RSE 14%; bootstrap median 0.387, 95% CI 0.200-0.826)
 
     # Interindividual variability. Hu 2023 Methods states the exponential form
     # explicitly: "The inter-individual variability (IIV) of PK parameters was
@@ -261,17 +261,16 @@ Hu_2023_voriconazole <- function() {
     # Residual error. Hu 2023 Methods gives the residual model as an additive
     # error on the natural-log scale ("Cobs,ij = ln(Cpred,ij) + epsilon"; the
     # left-hand ln is dropped in the typeset equation but the intended form is
-    # ln(Cobs) = ln(Cpred) + epsilon), which is the proportional error model in
-    # nlmixr2's linear concentration space. Table 2 labels the corresponding row
+    # ln(Cobs) = ln(Cpred) + epsilon), which is lnorm(). Table 2 labels the corresponding row
     # "Proportion residual error (%)" and reports 94.7% for the final model.
-    propSd <- 0.947; label("Proportional residual error (fraction)")  # Hu 2023 Table 2 final model: proportional residual error = 94.7% (RSE 9%; bootstrap median 93.9, 95% CI 74.7-117.0)
+    expSd <- 0.947; label("Residual SD on the log scale (unitless)")  # Hu 2023 Table 2 final model: proportional residual error = 94.7% (RSE 9%; bootstrap median 93.9, 95% CI 74.7-117.0)
   })
 
   model({
     # Individual parameters. CYP2C19 normal metabolizer is the implicit
     # reference (CYP2C19_IM = CYP2C19_PM = 0).
     ka     <- exp(lka)
-    cl     <- exp(lcl + e_im_cl * CYP2C19_IM + e_pm_cl * CYP2C19_PM + etalcl)
+    cl     <- exp(lcl + cov_im_cl * CYP2C19_IM + cov_pm_cl * CYP2C19_PM + etalcl)
     vc     <- exp(lvc + etalvc)
     fdepot <- exp(lfdepot)
 
@@ -287,6 +286,6 @@ Hu_2023_voriconazole <- function() {
     # Observation. Vc is in L and doses are in mg, so Cc is in mg/L, the unit
     # used for every voriconazole trough concentration reported by Hu 2023.
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

@@ -59,11 +59,11 @@ str(qtc_ui$population)
 | `lvc` (`V1/F`) | `fixed(log(250))` L | ESM Table S2 (`V1 (L) = 250`, no RSE; fixed from Lu 2021) |
 | `lq` (`Q/F` at 600 mg, 70 kg) | `fixed(log(73.5))` L/h | ESM Table S2 (`Q (L/h) = 73.5`, no RSE; fixed from Lu 2021) |
 | `lvp` (`V2/F` at 600 mg, 70 kg) | `fixed(log(840))` L | ESM Table S2 (`V2 (L) = 840`, no RSE; fixed from Lu 2021) |
-| `e_wt_q` | `fixed(0.834)` | ESM Table S2 (`Weight effect on Q = 0.834`, fixed from Lu 2021) |
-| `e_wt_vp` | `fixed(0.316)` | ESM Table S2 (`Weight effect on V2 = 0.316`, fixed from Lu 2021) |
-| `e_dose_cl` | `fixed(-0.404)` | ESM Table S2 (`Dose effect on CL = -0.404`, fixed from Lu 2021) |
-| `e_dose_q` | `fixed(-0.59)` | ESM Table S2 (`Dose effect on Q = -0.59`, fixed from Lu 2021) |
-| `e_dose_vp` | `fixed(-0.438)` | ESM Table S2 (`Dose effect on V2 = -0.438`, fixed from Lu 2021) |
+| `cov_wt_q` | `fixed(0.834)` | ESM Table S2 (`Weight effect on Q = 0.834`, fixed from Lu 2021) |
+| `cov_wt_vp` | `fixed(0.316)` | ESM Table S2 (`Weight effect on V2 = 0.316`, fixed from Lu 2021) |
+| `cov_dose_cl` | `fixed(-0.404)` | ESM Table S2 (`Dose effect on CL = -0.404`, fixed from Lu 2021) |
+| `cov_dose_q` | `fixed(-0.59)` | ESM Table S2 (`Dose effect on Q = -0.59`, fixed from Lu 2021) |
+| `cov_dose_vp` | `fixed(-0.438)` | ESM Table S2 (`Dose effect on V2 = -0.438`, fixed from Lu 2021) |
 | `etald1` (var of `omega_Tk0`) | `0.077841` (`0.279^2`, RSE 33.2%) | ESM Table S2 (`omega_Tk0 = 0.279`) |
 | `etalvc` (var of `omega_V1`) | `fixed(0.727609)` (`0.853^2`) | ESM Table S2 (`omega_V1 = 0.853`, fixed from Lu 2021) |
 | `etalcl` (var of `omega_CL`) | `0.157609` (`0.397^2`, RSE 11.5%) | ESM Table S2 (`omega_CL = 0.397`) |
@@ -79,15 +79,15 @@ str(qtc_ui$population)
 
 | Equation / parameter | Value | Source location |
 |---|---|---|
-| Structural equation | `DeltaQTcF = e0 + e_qtc_bl_e0 * (QTC_BL - 413) + comb + pop + (slope + comb_slope) * log(CP_RIB_NGML / 737.6 + 1)` | Table 2, Table 3, and Figure 2 display equation |
+| Structural equation | `DeltaQTcF = e0 + cov_qtc_bl_e0 * (QTC_BL - 413) + comb + pop + (slope + comb_slope) * log(CP_RIB_NGML / 737.6 + 1)` | Table 2, Table 3, and Figure 2 display equation |
 | `e0` | `1.76` ms (SE 1.25, 90% CI -0.30 to 3.82) | Table 2 (`Intercept`) |
-| `e_qtc_bl_e0` | `-0.23` ms/ms (SE 0.02, 90% CI -0.26 to -0.20) | Table 2 (`Baseline QTcF`) |
-| `e_conmed_fulvestrant_e0` | `-0.60` ms (SE 1.15, 90% CI -2.49 to 1.30) | Table 2 (`Combination: Fulvestrant`, ref = NSAI) |
-| `e_conmed_antineo_none_e0` | `-7.84` ms (SE 1.23, 90% CI -9.87 to -5.81) | Table 2 (`Combination: No combination`, ref = NSAI) |
-| `e_tumtp_non_ebc_e0` | `5.37` ms (SE 1.29, 90% CI 3.26 to 7.49) | Table 2 (`Population: Non-early breast cancer`, ref = EBC) |
+| `cov_qtc_bl_e0` | `-0.23` ms/ms (SE 0.02, 90% CI -0.26 to -0.20) | Table 2 (`Baseline QTcF`) |
+| `cov_conmed_fulvestrant_e0` | `-0.60` ms (SE 1.15, 90% CI -2.49 to 1.30) | Table 2 (`Combination: Fulvestrant`, ref = NSAI) |
+| `cov_conmed_antineo_none_e0` | `-7.84` ms (SE 1.23, 90% CI -9.87 to -5.81) | Table 2 (`Combination: No combination`, ref = NSAI) |
+| `cov_tumtp_non_ebc_e0` | `5.37` ms (SE 1.29, 90% CI 3.26 to 7.49) | Table 2 (`Population: Non-early breast cancer`, ref = EBC) |
 | `slope` | `11.09` ms (SE 0.80, 90% CI 9.76 to 12.41) | Table 2 (`Slope - Log(concentration)`, ref = NSAI) |
-| `e_conmed_fulvestrant_slope` | `2.87` ms (SE 1.15, 90% CI 0.98 to 4.75) | Table 2 (`Log(concentration) *fulvestrant`) |
-| `e_conmed_antineo_none_slope` | `4.94` ms (SE 0.95, 90% CI 3.37 to 6.50) | Table 2 (`Log(concentration) *no combination`) |
+| `cov_conmed_fulvestrant_slope` | `2.87` ms (SE 1.15, 90% CI 0.98 to 4.75) | Table 2 (`Log(concentration) *fulvestrant`) |
+| `cov_conmed_antineo_none_slope` | `4.94` ms (SE 0.95, 90% CI 3.37 to 6.50) | Table 2 (`Log(concentration) *no combination`) |
 | `qtc_bl_ref` | `413.00` ms | ESM Table S4 (`All patients N = 1372, Median = 413.00`) |
 | `conc_med_ref` | `737.6` ng/mL | Not printed; back-solved by the maintainers from the eight printed Table 3 EBC predictions (per-row range 735.0-739.4 ng/mL) |
 | `addSd` | `fixed(0)` ms | Patient random-effect variance and residual SD not published in Table 2 |

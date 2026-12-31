@@ -171,13 +171,13 @@ Takada_2022_roxadustat <- function() {
 
     # Categorical covariate effects, proportional-change model P = theta1 * theta2^(0 or 1)
     # (Methods 2.5 equation). Each is a multiplicative factor applied when the indicator is 1.
-    e_age_ge65_cl <- 0.792; label("Multiplicative factor on CL/F for age >= 65 years (unitless)") # Table 4 'Age >= 65 y for CL' 0.792 (95% CI 0.716-0.868; RSE 4.9%)
-    e_conmed_sevelamer_bixalomer_f <- 0.744; label("Multiplicative factor on F1 for sevelamer hydrochloride/bixalomer (unitless)") # Table 4 'SBUSE on F1' 0.744 (95% CI 0.606-0.882; RSE 9.5%)
-    e_conmed_calcium_carbonate_f <- 0.931; label("Multiplicative factor on F1 for calcium carbonate (unitless)") # Table 4 'CUSE on F1' 0.931 (95% CI 0.799-1.063; RSE 7.2%)
-    e_conmed_lanthanum_carbonate_f <- 0.969; label("Multiplicative factor on F1 for lanthanum carbonate (unitless)") # Table 4 'LUSE on F1' 0.969 (95% CI 0.837-1.101; RSE 7.0%)
-    e_conmed_ferric_citrate_f <- 0.744; label("Multiplicative factor on F1 for ferric citrate (unitless)") # Table 4 'FUSE on F1' 0.744 (95% CI 0.602-0.886; RSE 9.7%)
-    e_conmed_sucroferric_oxyhydroxide_f <- 0.837; label("Multiplicative factor on F1 for sucroferric oxyhydroxide (unitless)") # Table 4 'SCUSE on F1' 0.837 (95% CI 0.490-1.184; RSE 21.1%)
-    e_study_phase2_f <- 0.935; label("Multiplicative factor on F1 for phosphate binders taken without time separation, phase II (unitless)") # Table 4 'No time separation of PBs in phase 2 on F1' 0.935 (95% CI 0.888-0.982; RSE 2.6%)
+    cov_age_ge65_cl <- 0.792; label("Multiplicative factor on CL/F for age >= 65 years (unitless)") # Table 4 'Age >= 65 y for CL' 0.792 (95% CI 0.716-0.868; RSE 4.9%)
+    cov_conmed_sevelamer_bixalomer_f <- 0.744; label("Multiplicative factor on F1 for sevelamer hydrochloride/bixalomer (unitless)") # Table 4 'SBUSE on F1' 0.744 (95% CI 0.606-0.882; RSE 9.5%)
+    cov_conmed_calcium_carbonate_f <- 0.931; label("Multiplicative factor on F1 for calcium carbonate (unitless)") # Table 4 'CUSE on F1' 0.931 (95% CI 0.799-1.063; RSE 7.2%)
+    cov_conmed_lanthanum_carbonate_f <- 0.969; label("Multiplicative factor on F1 for lanthanum carbonate (unitless)") # Table 4 'LUSE on F1' 0.969 (95% CI 0.837-1.101; RSE 7.0%)
+    cov_conmed_ferric_citrate_f <- 0.744; label("Multiplicative factor on F1 for ferric citrate (unitless)") # Table 4 'FUSE on F1' 0.744 (95% CI 0.602-0.886; RSE 9.7%)
+    cov_conmed_sucroferric_oxyhydroxide_f <- 0.837; label("Multiplicative factor on F1 for sucroferric oxyhydroxide (unitless)") # Table 4 'SCUSE on F1' 0.837 (95% CI 0.490-1.184; RSE 21.1%)
+    cov_study_phase2_f <- 0.935; label("Multiplicative factor on F1 for phosphate binders taken without time separation, phase II (unitless)") # Table 4 'No time separation of PBs in phase 2 on F1' 0.935 (95% CI 0.888-0.982; RSE 2.6%)
 
     # IIV: Table 4 prints %CV = 100 * sqrt(omega^2) (the printed 95% CIs are
     # omega^2 +/- 1.96 * RSE * omega^2 back-transformed by sqrt, e.g. ka
@@ -205,14 +205,14 @@ Takada_2022_roxadustat <- function() {
         (1 - CONMED_SUCROFERRIC_OXYHYDROXIDE)
 
     # Relative bioavailability (reference F1 = 1, no phosphate binder).
-    fdepot <- e_conmed_sevelamer_bixalomer_f^CONMED_SEVELAMER_BIXALOMER *
-      e_conmed_calcium_carbonate_f^CONMED_CALCIUM_CARBONATE *
-      e_conmed_lanthanum_carbonate_f^CONMED_LANTHANUM_CARBONATE *
-      e_conmed_ferric_citrate_f^CONMED_FERRIC_CITRATE *
-      e_conmed_sucroferric_oxyhydroxide_f^CONMED_SUCROFERRIC_OXYHYDROXIDE *
-      e_study_phase2_f^(STUDY_PHASE2 * pb_any)
+    fdepot <- cov_conmed_sevelamer_bixalomer_f^CONMED_SEVELAMER_BIXALOMER *
+      cov_conmed_calcium_carbonate_f^CONMED_CALCIUM_CARBONATE *
+      cov_conmed_lanthanum_carbonate_f^CONMED_LANTHANUM_CARBONATE *
+      cov_conmed_ferric_citrate_f^CONMED_FERRIC_CITRATE *
+      cov_conmed_sucroferric_oxyhydroxide_f^CONMED_SUCROFERRIC_OXYHYDROXIDE *
+      cov_study_phase2_f^(STUDY_PHASE2 * pb_any)
 
-    cl <- exp(lcl + etalcl) * e_age_ge65_cl^age_ge65
+    cl <- exp(lcl + etalcl) * cov_age_ge65_cl^age_ge65
     vc <- exp(lvc + etalvc)
     ka <- exp(lka + etalka)
     q <- exp(lq)

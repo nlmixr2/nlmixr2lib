@@ -715,7 +715,7 @@ Supplementary Table S3 and were re-checked against the supplement PDF.
   plasma-dihydroorotate turnover state had no canonical name. Rather than
   declaring it per-paper, `dho` (the lowercase ODE state) and `DHO` (the
   uppercase observation-output sibling) were added to
-  `inst/references/compartment-names.md` under *Endogenous metabolic species*,
+  `data-raw/registers/compartments/` under *Endogenous metabolic species*,
   with these two model files as the founding examples, so that later
   DHODH-inhibitor extractions reuse the name. The lowercase-state /
   uppercase-observable split follows the registered `ANC` / `anc` and

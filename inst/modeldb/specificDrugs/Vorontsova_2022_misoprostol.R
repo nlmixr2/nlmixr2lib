@@ -24,7 +24,7 @@ Vorontsova_2022_misoprostol <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (buccal)",
-      notes = "Per-subject: each participant was randomized to receive misoprostol via either the vaginal or buccal route for the entire study; placebo was administered via the opposite route so participants and providers were blinded. `ROUTE_VAGINAL = 1` selects the vaginal absorption rate constants and applies the relative bioavailability multiplier `F_v/b` (typical value 2.3) on the depot dose; `ROUTE_VAGINAL = 0` (buccal reference) applies F = 1 and the buccal ka values. New canonical registered alongside this extraction; see `inst/references/covariate-columns.md` H3 entry `ROUTE_VAGINAL`.",
+      notes = "Per-subject: each participant was randomized to receive misoprostol via either the vaginal or buccal route for the entire study; placebo was administered via the opposite route so participants and providers were blinded. `ROUTE_VAGINAL = 1` selects the vaginal absorption rate constants and applies the relative bioavailability multiplier `F_v/b` (typical value 2.3) on the depot dose; `ROUTE_VAGINAL = 0` (buccal reference) applies F = 1 and the buccal ka values. New canonical registered alongside this extraction; see `data-raw/registers/covariates/` H3 entry `ROUTE_VAGINAL`.",
       source_name = "ROUTE"
     ),
     DOSE = list(

@@ -21,5 +21,6 @@ example_models:
 - Leber_2023_mycophenolateMofetil_sheep.R
 - Leber_2023_everolimus_sheep.R
 - Leber_2023_methylprednisolone_sheep.R
+- Scharf_2022_vancomycin.R
 gloss: canonical bare extracorporeal-hemoadsorption arm
 section: Bare structural PK parameters

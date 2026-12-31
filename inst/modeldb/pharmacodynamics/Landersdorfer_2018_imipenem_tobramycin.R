@@ -72,7 +72,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate supplied externally; the HFIM experiment used continuous infusion targeting the 5th-percentile (7.6 mg/L), median (13.4 mg/L), and 95th-percentile (23.3 mg/L) unbound concentrations expected from imipenem 4 g/day continuous infusion in critically ill patients. In-vitro experimental input -- not in inst/references/covariate-columns.md (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
+      notes = "Time-varying covariate supplied externally; the HFIM experiment used continuous infusion targeting the 5th-percentile (7.6 mg/L), median (13.4 mg/L), and 95th-percentile (23.3 mg/L) unbound concentrations expected from imipenem 4 g/day continuous infusion in critically ill patients. In-vitro experimental input -- not in data-raw/registers/covariates/ (the canonical register is for human pop-PK covariates and does not apply to this in-vitro PD model).",
       source_name = "Imipenem concentration (paper Methods and Fig. 1 legend)"
     ),
     CONC_TOBRAMYCIN_MGL = list(
@@ -80,7 +80,7 @@ Landersdorfer_2018_imipenem_tobramycin <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying covariate supplied externally; the HFIM experiment simulated the two-compartment unbound tobramycin profile produced by 7 mg/kg q24h 0.5-h infusions (observed peak 12.3 mg/L at 1.2 h, trough 1.37 mg/L at 23 h; pump-flow rate switched at 5 h each day to mimic alpha/beta phases). In-vitro experimental input -- not in inst/references/covariate-columns.md.",
+      notes = "Time-varying covariate supplied externally; the HFIM experiment simulated the two-compartment unbound tobramycin profile produced by 7 mg/kg q24h 0.5-h infusions (observed peak 12.3 mg/L at 1.2 h, trough 1.37 mg/L at 23 h; pump-flow rate switched at 5 h each day to mimic alpha/beta phases). In-vitro experimental input -- not in data-raw/registers/covariates/.",
       source_name = "Tobramycin concentration (paper Methods, Fig. S1 reference)"
     )
   )

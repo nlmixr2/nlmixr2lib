@@ -1,0 +1,21 @@
+names:
+- AUC_PONESIMOD
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Per-subject steady-state ponesimod plasma AUC over the 24 h dosing interval
+  at the maintenance dose.
+source_aliases:
+- alias: AUCSS
+  note: '`AUCSS` / `AUCss` -- Valenzuela 2022 CUAL control stream and text; no value
+    transformation.'
+  from: bullet
+example_models: Valenzuela_2022_ponesimod_cual.R
+notes: 'Reference: continuous; the centring value is read from the model equations.
+  Member of the `AUC_<DRUG>` family. Valenzuela 2022 derived it as the individual
+  dose / CL, with CL the maximum a posteriori estimate from the ponesimod population
+  PK model, at the 20 mg once-daily dose; mean 3749 ng*h/mL (CV 22.9%), median 3687
+  ng*h/mL. Set to 0 for a patient not on ponesimod (a comparator arm), where the source
+  model switches the exposure effect off.'
+gloss: canonical for per-subject steady-state ponesimod AUC over the 24 h dosing interval
+section: Drug exposure metrics

@@ -63,15 +63,15 @@ distributions are not reported.
 | Element | Value | Source |
 |---|---|---|
 | `lvc_np` (V1 at 67.8 kg) | 2.69 L | Table 3, TV1 |
-| `e_wt_vc_np` | 0.763 | Table 3, Theta(V1-WT) |
+| `cov_wt_vc_np` | 0.763 | Table 3, Theta(V1-WT) |
 | `lvp_np` (V2) | 3.91 L | Table 3 (no IIV) |
 | `lcl_np` (CL at 67.8 kg) | 0.0687 L/h | Table 3 |
-| `e_wt_cl_np` | 0.731 | Table 3, Theta(CL-WT) |
+| `cov_wt_cl_np` | 0.731 | Table 3, Theta(CL-WT) |
 | `lq_np` (Q) | 0.0117 L/h | Table 3 |
 | `lvc`, `lvp` (Vm1, Vm2) | 81.6, 665 L | Table 3 |
 | `lcl`, `lq` (CLm, Qm) | 6.54, 9.30 L/h | Table 3 |
-| `e_assay_atomic_absorption_cc` | 1.69 | Table 3, 'Difference by method [folds] (AA to ICP)' |
-| `e_assay_atomic_absorption_propsd` | 0.316 / 0.170 | Table 3, residual CV of total Pt by AA and ICP |
+| `cov_assay_atomic_absorption_cc` | 1.69 | Table 3, 'Difference by method [folds] (AA to ICP)' |
+| `cov_assay_atomic_absorption_propsd` | 0.316 / 0.170 | Table 3, residual CV of total Pt by AA and ICP |
 | IIV V1, CL, Q, Vm1, Vm2, CLm, Qm, fold | 13.9, 17.2, 20.1, 24.4, 42.4, 45.7, 54.4, 21.2 CV% | Table 3; omega = CV / 100 |
 | `propSd_np`, `propSd` | 0.170, 0.316 | Table 3, total Pt (ICP), free Pt (ICP) |
 | `lrbase` (GFR0) | 83.4 mL/min/1.73 m^2 | Table 4 |

@@ -81,7 +81,7 @@ $d > 0$, which is the indicator form the paper's displayed final equation uses.
 | `emax_venlafaxine` | -4.41 | Table 2, value printed on the row labelled "Constant shift fluoxetine" (SE 0.648, 15% RSE) -- see Errata |
 | `led50_venlafaxine` | 3.37 (log mg/day; 29.1 mg/day) | Table 2, "Log ED50 venlafaxine" (SE 0.915, 27% RSE); untransformed value in Results |
 | `shift_fluoxetine` | -1.75 | Table 2, value printed on the row labelled "Emax venlafaxine" (SE 0.588, 34% RSE) -- see Errata |
-| `e_score_hamd_drug` | 0.0986 per HAMD point | Table 2, "Multiplicative effect of baseline HAMD score on Emax/Constant shift" (SE 0.0366, 37% RSE); LRT *P* = 0.0122 |
+| `cov_score_hamd_drug` | 0.0986 per HAMD point | Table 2, "Multiplicative effect of baseline HAMD score on Emax/Constant shift" (SE 0.0366, 37% RSE); LRT *P* = 0.0122 |
 | Baseline centring constant | 25 | Supplement Table S1 script: `eff.bas = (1 + bbas * (baseline - 25))` -- see Errata |
 | Between-trial random effect | none | Absorbed by the 16 unstructured per-trial placebo fixed effects |
 | `addSd` (residual) | 1, held constant | Methods: per-arm reported SEs used as fixed weights, "technically setting the residual standard deviation (sigma) to 1"; supplement `weights = varFixed(~change.var)`, `control = list(sigma = 1)` |

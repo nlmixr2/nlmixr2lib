@@ -78,12 +78,12 @@ Zwart_2021_iohexol <- function() {
     # Allometric exponents: theory-based, stated in Methods ('All flow
     # parameters in this model were exponentiated by 0.75, whereas linear
     # proportionality was assumed for volume parameters'); not estimated.
-    e_ffm_cl <- fixed(0.75); label("Allometric FFM exponent on CL and Q (unitless)") # ESM $PK ALLOCL=(FFM/57.18)**0.75
-    e_ffm_vc <- fixed(1); label("Allometric FFM exponent on Vc and Vp (unitless)") # ESM $PK ALLOV=(FFM/57.18)
+    cov_ffm_cl <- fixed(0.75); label("Allometric FFM exponent on CL and Q (unitless)") # ESM $PK ALLOCL=(FFM/57.18)**0.75
+    cov_ffm_vc <- fixed(1); label("Allometric FFM exponent on Vc and Vp (unitless)") # ESM $PK ALLOV=(FFM/57.18)
 
     # Patient-type effects, linear form (1 + theta) for donor candidates.
-    e_dis_healthy_cl <- 0.483; label("Fractional increase in CL for donor candidates vs recipients (unitless)") # Table 2 'Patient type on CL' 0.483 (RSE 21%); ESM $THETA(7)
-    e_dis_healthy_vc <- 0.342; label("Fractional increase in Vc for donor candidates vs recipients (unitless)") # Table 2 'Patient type on Vc' 0.342 (RSE 38%); ESM $THETA(8)
+    cov_dis_healthy_cl <- 0.483; label("Fractional increase in CL for donor candidates vs recipients (unitless)") # Table 2 'Patient type on CL' 0.483 (RSE 21%); ESM $THETA(7)
+    cov_dis_healthy_vc <- 0.342; label("Fractional increase in Vc for donor candidates vs recipients (unitless)") # Table 2 'Patient type on Vc' 0.342 (RSE 38%); ESM $THETA(8)
 
     # Between-subject variability: ESM $OMEGA BLOCK(3) in the order CL, V1, Q
     # (variances; Table 2 CV% = sqrt(variance): 29.8, 40.4, 61.7) and a
@@ -105,11 +105,11 @@ Zwart_2021_iohexol <- function() {
     ffm <- whsmax * ht_m^2 * WT / (whs50 * ht_m^2 + WT)
 
     # Reference FFM 57.18 kg: 1.80 m, 70 kg man (Methods, 'Model Development').
-    allom_cl <- (ffm / 57.18)^e_ffm_cl
-    allom_v <- (ffm / 57.18)^e_ffm_vc
+    allom_cl <- (ffm / 57.18)^cov_ffm_cl
+    allom_v <- (ffm / 57.18)^cov_ffm_vc
 
-    cl <- exp(lcl + etalcl) * allom_cl * (1 + e_dis_healthy_cl * DIS_HEALTHY)
-    vc <- exp(lvc + etalvc) * allom_v * (1 + e_dis_healthy_vc * DIS_HEALTHY)
+    cl <- exp(lcl + etalcl) * allom_cl * (1 + cov_dis_healthy_cl * DIS_HEALTHY)
+    vc <- exp(lvc + etalvc) * allom_v * (1 + cov_dis_healthy_vc * DIS_HEALTHY)
     q <- exp(lq + etalq) * allom_cl
     vp <- exp(lvp + etalvp) * allom_v
 

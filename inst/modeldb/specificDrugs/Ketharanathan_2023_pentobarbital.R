@@ -80,12 +80,12 @@ Ketharanathan_2023_pentobarbital <- function() {
     # the CL exponent was re-estimated as a covariate and the fixed value of 0.75
     # fell inside its confidence interval, so the fixed value was kept. Both appear
     # as hardcoded literals (not THETAs) in the Supplementary Fig. 3 control stream.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Sect. 2.4.1 / Sect. 3.3; control stream TVCL=THETA(1)*(WGHT/70)**0.75
-    e_wt_vc <- fixed(1);    label("Allometric exponent of body weight on Vc (unitless)") # Sect. 2.4.1; control stream V=THETA(2)*(WGHT/70)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Sect. 2.4.1 / Sect. 3.3; control stream TVCL=THETA(1)*(WGHT/70)**0.75
+    cov_wt_vc <- fixed(1);    label("Allometric exponent of body weight on Vc (unitless)") # Sect. 2.4.1; control stream V=THETA(2)*(WGHT/70)
 
     # Covariate effects on CL, both power functions on a normalised covariate.
-    e_creat_cl <- -0.919; label("Power exponent of serum creatinine on CL (unitless)")                      # Table 2 final model: creatinine effect on CL = -0.919 (21% RSE); bootstrap median -0.909, 95% CI -1.192 to -0.242. THETA(3), applied as (CREAT/36)^e_creat_cl.
-    e_crp_cl   <- -0.883; label("Power exponent of C-reactive protein on CL above 70 mg/L (unitless)")      # Table 2 final model: CRP effect on CL = -0.883 (14% RSE), footnote "*If CRP>70 mg/L"; bootstrap median -0.923, 95% CI -1.25 to -0.613. THETA(4), applied as (CRP/70)^e_crp_cl only when CRP >= 70.
+    cov_creat_cl <- -0.919; label("Power exponent of serum creatinine on CL (unitless)")                      # Table 2 final model: creatinine effect on CL = -0.919 (21% RSE); bootstrap median -0.909, 95% CI -1.192 to -0.242. THETA(3), applied as (CREAT/36)^cov_creat_cl.
+    cov_crp_cl   <- -0.883; label("Power exponent of C-reactive protein on CL above 70 mg/L (unitless)")      # Table 2 final model: CRP effect on CL = -0.883 (14% RSE), footnote "*If CRP>70 mg/L"; bootstrap median -0.923, 95% CI -1.25 to -0.613. THETA(4), applied as (CRP/70)^cov_crp_cl only when CRP >= 70.
 
     # Inter-individual variability. Exponential IIV on CL only; Sect. 3.2 records
     # that "Including an IIV resulted in a model improvement for CL only", so there
@@ -120,19 +120,19 @@ Ketharanathan_2023_pentobarbital <- function() {
     # 1. Derived covariate terms.
 
     # Allometric size scaling to a 70 kg reference (Sect. 2.4.1).
-    sizeCl <- (WT / 70)^e_wt_cl
-    sizeVc <- (WT / 70)^e_wt_vc
+    sizeCl <- (WT / 70)^cov_wt_cl
+    sizeVc <- (WT / 70)^cov_wt_vc
 
     # Serum creatinine power effect on CL, normalised to the 36 umol/L cohort
     # median. Control stream: COV=(CREAT/36)**THETA(3).
-    creatEff <- (CREAT / 36)^e_creat_cl
+    creatEff <- (CREAT / 36)^cov_creat_cl
 
     # C-reactive protein power effect on CL, normalised to the 70 mg/L cut-off and
     # applied only at or above it. Control stream:
     # COVCL=COV ; IF(CRP.GE.70) COVCL=COV*(CRP/70)**THETA(4).
     crpEff <- 1
     if (CRP >= 70) {
-      crpEff <- (CRP / 70)^e_crp_cl
+      crpEff <- (CRP / 70)^cov_crp_cl
     }
 
     # 2. Individual parameters. Exponential IIV on CL only.

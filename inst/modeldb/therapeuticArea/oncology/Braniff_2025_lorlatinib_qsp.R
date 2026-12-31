@@ -41,7 +41,7 @@ Braniff_2025_lorlatinib_qsp <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
   # The five MAPK/PI3K signaling species are paper-mechanistic QSP states
-  # with no canonical analogue in inst/references/compartment-names.md (see
+  # with no canonical analogue in data-raw/registers/compartments/ (see
   # that file's "Paper-specific compartments" section); the same treatment
   # is used by Minucci_2024_CART_qsp.R for its CAR T-cell phenotype states.
   # cycling_cells and damaged_cells1..damaged_cells5 are canonical.

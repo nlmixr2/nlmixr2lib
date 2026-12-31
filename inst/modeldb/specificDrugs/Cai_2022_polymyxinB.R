@@ -65,7 +65,7 @@ Cai_2022_polymyxinB <- function() {
     # Covariate effect on CL -- Cai 2022 Eq. 5, CL = 1.72 * (CrCL / 78.49)^0.681
     # (the typeset equation prints '+' between the two factors; see the
     # vignette for why the multiplicative reading is used).
-    e_crcl_cl <- 0.681 ; label("Power exponent on (CRCL / 78.49 mL/min) for CL (unitless)") # Table 3: CrCL on CL theta1 = 0.681 (RSE 20%; bootstrap median 0.686, 95% CI 0.360-1.002)
+    cov_crcl_cl <- 0.681 ; label("Power exponent on (CRCL / 78.49 mL/min) for CL (unitless)") # Table 3: CrCL on CL theta1 = 0.681 (RSE 20%; bootstrap median 0.686, 95% CI 0.360-1.002)
 
     # Inter-individual variability -- Cai 2022 Methods Eq. 1,
     # P_i = P * exp(eta_i). Table 3 footnote defines omega as the 'square root
@@ -81,7 +81,7 @@ Cai_2022_polymyxinB <- function() {
 
   model({
     # Individual parameters -- Cai 2022 Eq. 1, 5 and 6.
-    cl <- exp(lcl + etalcl) * (CRCL / 78.49)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 78.49)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

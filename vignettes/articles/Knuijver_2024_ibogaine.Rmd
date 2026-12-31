@@ -62,7 +62,7 @@ of every participant is listed in Supplemental Table S1: 0 (n = 1), 0.5 (1),
 | `CL_ibo = CL_ibobase + AS * theta_AS` | equation | Supplemental "Pharmacokinetic covariate model" |
 | `lka` | 5.29 1/h | Table S2 |
 | `lcl` (CL_ibobase) | 0.824 L/h | Table S2 |
-| `e_cyp2d6_cl` (theta_AS) | 30.7 L/h per AS | Table S2 |
+| `cov_cyp2d6_cl` (theta_AS) | 30.7 L/h per AS | Table S2 |
 | `lvc` (V2) | 343 L | Table S2 |
 | `lvp` (V3) | 1230 L | Table S2 |
 | `lq` (Q) | 47.8 L/h | Table S2 |
@@ -87,7 +87,7 @@ ui <- rxode2::rxode2(mod)
 ini_est <- setNames(ui$iniDf$est, ui$iniDf$name)
 
 as_grid <- seq(0, 4, by = 0.5)
-cl_typ <- exp(ini_est[["lcl"]]) + ini_est[["e_cyp2d6_cl"]] * as_grid
+cl_typ <- exp(ini_est[["lcl"]]) + ini_est[["cov_cyp2d6_cl"]] * as_grid
 
 # Figure 2 of the paper draws the fitted line from 0.82 L/h at AS 0 to about
 # 124 L/h at AS 4.

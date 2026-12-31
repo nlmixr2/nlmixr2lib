@@ -43,19 +43,19 @@ The per-parameter provenance is recorded as an in-file comment next to each `ini
 | `lq` (`Q`, intercompartmental clearance) | `log(0.125)` (0.125 L/h; RSE 11.7%) | Supplement Table S3, row `Q (L/h)` |
 | `lvmax` (`Vmax`, max nonlinear elimination rate) | `log(0.596)` (0.596 mg/h; RSE 10.7%) | Supplement Table S3, row `Vmax (mg/h)` |
 | `lkm` (`Km`, Michaelis-Menten constant) | `log(3.71)` (3.71 ug/mL; RSE 43.3%) | Supplement Table S3, row `Km (ug/mL)` |
-| `e_wt_cl` (WT/60 exponent on `CL`) | `0.531` (RSE 10.9%) | Supplement Table S3, row `Weight on CL` |
-| `e_wt_vc_vp` (shared WT/60 exponent on `Vc`, `Vp`) | `0.468` (RSE 9.98%) | Supplement Table S3, row `Weight on V1 and V2` |
-| `e_sexf_cl` (male shift on `CL` via `1 - SEXF`) | `0.236` (RSE 13.9%) | Supplement Table S3, row `Sex Male on CL`; NONMEM `$PK` |
-| `e_sexf_vc` (male shift on `Vc` via `1 - SEXF`) | `0.150` (RSE 17.4%) | Supplement Table S3, row `Sex Male on V1`; NONMEM `$PK` |
-| `e_age_cl` (AGE/63 exponent on `CL`) | `-0.241` (RSE 23.0%) | Supplement Table S3, row `Age on CL` |
-| `e_alb_cl` (ALB/40 exponent on `CL`) | `-0.489` (RSE 23.5%) | Supplement Table S3, row `Albumin on CL` |
+| `cov_wt_cl` (WT/60 exponent on `CL`) | `0.531` (RSE 10.9%) | Supplement Table S3, row `Weight on CL` |
+| `cov_wt_vc_vp` (shared WT/60 exponent on `Vc`, `Vp`) | `0.468` (RSE 9.98%) | Supplement Table S3, row `Weight on V1 and V2` |
+| `cov_sexf_cl` (male shift on `CL` via `1 - SEXF`) | `0.236` (RSE 13.9%) | Supplement Table S3, row `Sex Male on CL`; NONMEM `$PK` |
+| `cov_sexf_vc` (male shift on `Vc` via `1 - SEXF`) | `0.150` (RSE 17.4%) | Supplement Table S3, row `Sex Male on V1`; NONMEM `$PK` |
+| `cov_age_cl` (AGE/63 exponent on `CL`) | `-0.241` (RSE 23.0%) | Supplement Table S3, row `Age on CL` |
+| `cov_alb_cl` (ALB/40 exponent on `CL`) | `-0.489` (RSE 23.5%) | Supplement Table S3, row `Albumin on CL` |
 | `etalcl` (IIV variance on `CL`) | `0.0718` (27.3% CV, shrinkage 7.4%) | Supplement Table S3, row `IIV CL` |
 | `etalvc` (IIV variance on `V1`) | `0.0463` (21.8% CV, shrinkage 11.4%) | Supplement Table S3, row `IIV V1` |
 | `etalvp` (IIV variance on `V2`) | `0.258` (54.3% CV, shrinkage 20.8%) | Supplement Table S3, row `IIV V2` |
 | `expSd` (log-scale additive RUV SD) | `sqrt(0.0542)` = `0.2328` (var 0.0542; 23.6% CV) | Supplement Table S3, row `Residual (additive on log scale)`; NONMEM `$ERROR` |
-| `cl` covariate equation | `exp(lcl + etalcl) * (WT/60)^e_wt_cl * (1 + e_sexf_cl*(1 - SEXF)) * (AGE/63)^e_age_cl * (ALB/40)^e_alb_cl` | Supplement Table S3 footnote and NONMEM `$PK` |
-| `vc` covariate equation | `exp(lvc + etalvc) * (WT/60)^e_wt_vc_vp * (1 + e_sexf_vc*(1 - SEXF))` | Supplement Table S3 footnote and NONMEM `$PK` |
-| `vp` covariate equation | `exp(lvp + etalvp) * (WT/60)^e_wt_vc_vp` | Supplement Table S3 footnote and NONMEM `$PK` |
+| `cl` covariate equation | `exp(lcl + etalcl) * (WT/60)^cov_wt_cl * (1 + cov_sexf_cl*(1 - SEXF)) * (AGE/63)^cov_age_cl * (ALB/40)^cov_alb_cl` | Supplement Table S3 footnote and NONMEM `$PK` |
+| `vc` covariate equation | `exp(lvc + etalvc) * (WT/60)^cov_wt_vc_vp * (1 + cov_sexf_vc*(1 - SEXF))` | Supplement Table S3 footnote and NONMEM `$PK` |
+| `vp` covariate equation | `exp(lvp + etalvp) * (WT/60)^cov_wt_vc_vp` | Supplement Table S3 footnote and NONMEM `$PK` |
 | `d/dt(central)` | `-kel*central - vmax*Cc/(km + Cc) - k12*central + k21*peripheral1` | Supplement NONMEM `$DES` (`ADVAN6`) |
 | `d/dt(peripheral1)` | `k12*central - k21*peripheral1` | Supplement NONMEM `$DES` (`ADVAN6`) |
 | `Cc` and residual error | `Cc <- central / vc`; `Cc ~ lnorm(expSd)` | Supplement NONMEM `$PK` (`S1 = V1`) and `$ERROR` (`IPRED = LOG(F); Y = IPRED + EPS(1)`) |
@@ -587,7 +587,7 @@ All four simulated regimen-by-phase trough concentration means agree well with t
 - **Virtual cohort approximation:** Individual-level covariate data from CHRYSALIS, PAPILLON, and MARIPOSA-2 are not publicly available. The virtual cohort (`N = 200` per arm) approximates the PAPILLON summary demographics in Yuan 2026 Supplement Table S2 using truncated normal/log-normal distributions with a realistic sex-weight shift so the subgroup proportions (`>= 80 kg` ~12%, female ~56%) match the published trial. Figure 1 in the main paper was generated from individual empirical Bayes posthoc parameter estimates from PAPILLON, whereas Supplement Figure S6 simulated from the final population model parameters and estimated IIV; this vignette mirrors Figure S6.
 - **NONMEM bookkeeping compartment omitted:** The published NONMEM control stream defines a third compartment `COMP = (AUC)` (`DADT(3) = CP`) solely as a cumulative AUC integrator. That bookkeeping state is omitted in `Yuan_2026_amivantamab.R`; exposure integrals (`AUC3weeks,ss`) are computed with `PKNCA`.
 - **IIV on `Vmax`:** The prior CHRYSALIS model included IIV on `Vmax`, but in the final updated CHRYSALIS + PAPILLON model `OMEGA(4)` is fixed to zero (`0 FIX ; VMAX_` in Supplement NONMEM `$OMEGA`) and omitted from Table S3. Accordingly, no `etalvmax` random effect is included.
-- **Sex covariate orientation:** The source NONMEM column `SEX` is coded `0 = male, 1 = female` (identical to the canonical `SEXF` orientation, so no value inversion is required). Because female (`SEXF = 1`) is the paper's reference category, the male covariate shifts are implemented as `1 + e_sexf_cl * (1 - SEXF)` and `1 + e_sexf_vc * (1 - SEXF)` to preserve the verbatim positive Table S3 coefficients (`0.236` and `0.150`).
+- **Sex covariate orientation:** The source NONMEM column `SEX` is coded `0 = male, 1 = female` (identical to the canonical `SEXF` orientation, so no value inversion is required). Because female (`SEXF = 1`) is the paper's reference category, the male covariate shifts are implemented as `1 + cov_sexf_cl * (1 - SEXF)` and `1 + cov_sexf_vc * (1 - SEXF)` to preserve the verbatim positive Table S3 coefficients (`0.236` and `0.150`).
 - **Residual error encoding:** The source NONMEM `$ERROR` block specifies log-transform-both-sides (`IPRED = LOG(F); Y = IPRED + EPS(1)`) with estimated variance `0.0542` (Table S3). This is encoded directly as `Cc ~ lnorm(expSd)` with `expSd <- sqrt(0.0542)` (= `0.2328`, corresponding to `100 * sqrt(exp(0.0542) - 1) = 23.6% CV`).
 - **Exposure-response analyses not packaged:** The paper also reports exploratory Cox proportional-hazards models of progression-free survival (Tables S7, S8, S11, S12) and graphical quartile summaries of adverse events (Figures 4-6). After adjusting for confounding covariates, no statistically significant exposure-efficacy relationship was found, and no parametric exposure-safety model was fit; therefore only the population PK model is packaged.
 - **Erratum check:** No erratum or corrigendum was attached to the PMC JATS XML record (PMC13239558, published May/June 2026) as of 2026-12-08.

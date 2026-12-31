@@ -113,7 +113,7 @@ Schindler_2017_axitinib_os <- function() {
     # ------------------------------------------------------------------
     beta0_os <- 7.09; label("Scale parameter of the log-logistic baseline hazard of death, beta0; psi = exp(-beta0) (1/day)") # Table 3 'beta0' = 7.09 (RSE 3.2%)
     lgamma_os <- log(0.298); label("Shape parameter of the log-logistic baseline hazard of death, gamma (unitless)") # Table 3 'gamma' = 0.298 (RSE 22%)
-    e_sld_os <- 0.0115; label("Coefficient of the model-predicted SLD(t) on the log hazard of death (1/mm)") # Table 3 'betaSLD' = 0.0115 /mm (RSE 17%)
+    cov_sld_os <- 0.0115; label("Coefficient of the model-predicted SLD(t) on the log hazard of death (1/mm)") # Table 3 'betaSLD' = 0.0115 /mm (RSE 17%)
 
     # Censoring hazard: values printed only in the Supplement 2 OS control
     # stream $THETA (Results 'Overall survival model' reports only that a
@@ -148,7 +148,7 @@ Schindler_2017_axitinib_os <- function() {
     psi_cens <- exp(-beta0_cens)
     gamma_cens <- exp(lgamma_cens)
     hazard_os <- psi_os^(1 / gamma_os) * t^(1 / gamma_os - 1) /
-      (gamma_os * (1 + (psi_os * t)^(1 / gamma_os))) * exp(e_sld_os * tumor_size)
+      (gamma_os * (1 + (psi_os * t)^(1 / gamma_os))) * exp(cov_sld_os * tumor_size)
     hazard_cens <- psi_cens^(1 / gamma_cens) * t^(1 / gamma_cens - 1) /
       (gamma_cens * (1 + (psi_cens * t)^(1 / gamma_cens)))
 

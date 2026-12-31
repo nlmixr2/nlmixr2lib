@@ -72,8 +72,8 @@ table on page 9 of the FDA review (Question 2). The in-file comments next to eac
 | `lq` (Q/F)           | 0.448 L/h| Review p. 9 table, 'Q/F (L/hr)' (SEM 24.3%) |
 | `lvp` (Vp/F)         | 16.3 L   | Review p. 9 table, 'Vp/F (L)' (SEM 65.6%) |
 | `llag` (lag time)    | 0.401 h  | Review p. 9 table, 'Lag Time (hr)' (SEM 9.3%) |
-| `e_wt_cl` (WT on CL/F)| 0.349   | Review p. 9 table, 'Exponent of weight on CL/F' (SEM 30.7%) |
-| `e_wt_vc` (WT on Vc/F)| 0.492 L/kg | Review p. 9 table, 'Slope of weight on V/F (L/kg)' (SEM 20.3%) |
+| `cov_wt_cl` (WT on CL/F)| 0.349   | Review p. 9 table, 'Exponent of weight on CL/F' (SEM 30.7%) |
+| `cov_wt_vc` (WT on Vc/F)| 0.492 L/kg | Review p. 9 table, 'Slope of weight on V/F (L/kg)' (SEM 20.3%) |
 | `etalka` IIV         | 94.0% CV | Review p. 9 table, ka IIV (SEM 42.8%) |
 | `etalcl` IIV         | 17.2% CV | Review p. 9 table, CL/F IIV (SEM 38.1%) |
 | `etalvc` IIV         | 6.2% CV  | Review p. 9 table, Vc/F IIV (SEM 313%) |

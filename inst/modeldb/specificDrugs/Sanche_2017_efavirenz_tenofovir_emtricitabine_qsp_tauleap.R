@@ -252,7 +252,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     lvc_ftc <- fixed(log(42.3)); label("Emtricitabine apparent central volume V1/F (L)")  # Supplement: V1 = 42.3 L
     lvp_ftc <- fixed(log(55.4)); label("Emtricitabine apparent peripheral volume V2/F (L)")  # Supplement: V2 = 55.4 L
     lq_ftc <- fixed(log(5.75)); label("Emtricitabine apparent intercompartmental clearance Q/F (L/h)")  # Supplement: Q = 5.75 L/h
-    e_crcl_cl_ftc <- fixed(0.278); label("Power exponent of CrCL on emtricitabine CL (unitless)")  # Supplement: theta_CLCR = 0.278
+    cov_crcl_cl_ftc <- fixed(0.278); label("Power exponent of CrCL on emtricitabine CL (unitless)")  # Supplement: theta_CLCR = 0.278
     
     # ---- Drug effect in lymph-node CD4+ T cells (Supplement Table S2, Hill slopes from Rosenbloom 2012 Suppl. Table 1) ----
     lic50_efv <- fixed(-7.49); label("Efavirenz log IC50 without plasma protein, wild type (mg/L)")  # Table S2: mu = -7.49
@@ -340,7 +340,7 @@ Sanche_2017_efavirenz_tenofovir_emtricitabine_qsp_tauleap <- function() {
     vp_tfv <- exp(lvp_tfv + etalvp_tfv)
     q_tfv <- exp(lq_tfv) * 24
     ka_ftc <- exp(lka_ftc) * 24
-    cl_ftc <- exp(lcl_ftc + etalcl_ftc) * (CRCL / 104.5)^e_crcl_cl_ftc * 24
+    cl_ftc <- exp(lcl_ftc + etalcl_ftc) * (CRCL / 104.5)^cov_crcl_cl_ftc * 24
     vc_ftc <- exp(lvc_ftc)
     vp_ftc <- exp(lvp_ftc)
     q_ftc <- exp(lq_ftc) * 24

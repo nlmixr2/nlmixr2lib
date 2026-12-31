@@ -1,0 +1,13 @@
+names:
+- painful_jointscfb
+role: 'Percent reduction from baseline in the number of painful (tender) joints, used
+  as a rheumatoid-arthritis efficacy endpoint by exposure-response models that fit
+  the percent change directly. **Sign convention: POSITIVE for improvement** (fewer
+  painful joints). Algebraic output in the founding model (no ODE state).'
+example_models: Breedveld_2018_etanercept_painful_joints.R
+notes: Named under the `<state>cfb` convention. Use this name for a percent change
+  in a tender-joint count as well; "painful" follows the founding paper. A model of
+  the absolute count should register a sibling.
+gloss: canonical percent reduction from baseline in the painful (tender) joint count
+  output
+section: Rheumatoid-arthritis joint-count and inflammatory-marker percent-change outputs

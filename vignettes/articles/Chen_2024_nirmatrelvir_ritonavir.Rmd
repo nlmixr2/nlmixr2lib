@@ -75,8 +75,8 @@ metadata (`rxode2::rxode(readModelDb("Chen_2024_nirmatrelvir"))$population`).
 | `lka` (nirmatrelvir) | 0.42 1/h | Table 3, tvKa (RSE 24.9%) |
 | `lvc` (nirmatrelvir) | 36.5 L | Table 3, tvV (RSE 23.3%) |
 | `lcl` (nirmatrelvir) | 3.6 L/h | Table 3, tvCL (RSE 7.1%) |
-| `e_crcl_cl` | 0.53 | Table 3, dCLdCrCL (RSE 21.7%) |
-| `e_rtv_auc_12h_cl` | -0.45 | Table 3, dCLdAUCRIT (RSE magnitude 18.0%) |
+| `cov_crcl_cl` | 0.53 | Table 3, dCLdCrCL (RSE 21.7%) |
+| `cov_rtv_auc_12h_cl` | -0.45 | Table 3, dCLdAUCRIT (RSE magnitude 18.0%) |
 | CL/F covariate equation | `CL = tvCL * (CrCL/80)^dCLdCrCL * (AUCRIT/12.2)^dCLdRIT * exp(nCL)` | Equation 1 (publisher equation image `IDR-17-4055-e0001`); the centring constants 80 and 12.2 appear only here |
 | `AUCRIT` definition | `AUC = DOSE / (CL/F)`, DOSE = 100 mg | Equation 2 (`IDR-17-4055-e0002`); Figure 1 caption ("AUC, area under curve of ritonavir base on 100mg") |
 | `etalcl + etalvc` block (nirmatrelvir) | 0.086, 0.02815, 0.64 | Table 3: omega^2 CL 0.086, omega^2 V 0.64, CorrV-CL 0.12; covariance = 0.12 * sqrt(0.086 * 0.64) |
@@ -362,8 +362,8 @@ ggplot(vpc, aes(time, Q50)) +
 
 Figure 1 of Chen 2024 plots individual nirmatrelvir CL/F against CrCL
 (panel A) and against the ritonavir AUC (panel B). Panel A is increasing and
-panel B decreasing, matching the signs of `e_crcl_cl` (+0.53) and
-`e_rtv_auc_12h_cl` (-0.45).
+panel B decreasing, matching the signs of `cov_crcl_cl` (+0.53) and
+`cov_rtv_auc_12h_cl` (-0.45).
 
 ```{r figure-1}
 cl_subj <- nir_sim |>

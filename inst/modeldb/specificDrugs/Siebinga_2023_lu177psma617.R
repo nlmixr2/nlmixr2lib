@@ -67,7 +67,7 @@ Siebinga_2023_lu177psma617 <- function() {
         "'Structural effects'). The paper reports no coefficient for this",
         "effect in Table 2, which is consistent with a slope fixed to unity:",
         "kel scales in direct proportion to CRCL. Encoded as",
-        "(CRCL / 87.9)^e_crcl_kel with e_crcl_kel fixed at 1 and the reference",
+        "(CRCL / 87.9)^cov_crcl_kel with cov_crcl_kel fixed at 1 and the reference",
         "set to the Table 1 population median, because the paper does not state",
         "a centering value and the Table 2 k10 estimate of 0.288 1/h is the",
         "typical value for the cohort. Baseline value, held constant per",
@@ -221,8 +221,8 @@ Siebinga_2023_lu177psma617 <- function() {
     # --------------------------------------------------------------------------
     # Structural (covariate) effects.
     # --------------------------------------------------------------------------
-    e_tum_vol_kin_tumor <- 0.705; label("Power exponent of total tumor volume on kin_tumor (unitless)")          # Table 2 "Structural effects Tumor volume on k15" = 0.705 (RSE 12.3%); 2^0.705 = 1.630 reproduces the paper's "two-fold volume -> 1.63-fold k15"
-    e_crcl_kel <- fixed(1); label("Power exponent of creatinine clearance on kel (unitless)")                   # Methods "Structural effects": CRCL added a priori on k10 with a linear function assuming complete renal elimination; no coefficient in Table 2, so the slope is unity (see covariateData$CRCL$notes)
+    cov_tum_vol_kin_tumor <- 0.705; label("Power exponent of total tumor volume on kin_tumor (unitless)")          # Table 2 "Structural effects Tumor volume on k15" = 0.705 (RSE 12.3%); 2^0.705 = 1.630 reproduces the paper's "two-fold volume -> 1.63-fold k15"
+    cov_crcl_kel <- fixed(1); label("Power exponent of creatinine clearance on kel (unitless)")                   # Methods "Structural effects": CRCL added a priori on k10 with a linear function assuming complete renal elimination; no coefficient in Table 2, so the slope is unity (see covariateData$CRCL$notes)
 
     # --------------------------------------------------------------------------
     # Blood measurement model. Alpha and beta linearly recalibrate the
@@ -284,7 +284,7 @@ Siebinga_2023_lu177psma617 <- function() {
     # CRCL scales the excretion rate constant in direct proportion (complete
     # renal elimination); total tumor volume scales the tumor uptake rate
     # constant as a power function referenced to the 1.73 mL cohort median.
-    kel <- exp(lkel + etalkel) * (CRCL / 87.9)^e_crcl_kel
+    kel <- exp(lkel + etalkel) * (CRCL / 87.9)^cov_crcl_kel
     vc <- exp(lvc)
 
     kin_salivary_gland <- exp(lkin_salivary_gland)
@@ -297,7 +297,7 @@ Siebinga_2023_lu177psma617 <- function() {
     kin_liver <- exp(lkin_liver)
     kout_liver <- exp(lkout_liver + etalkout_liver)
 
-    kin_tumor <- exp(lkin_tumor + etalkin_tumor + iov_kin_tumor) * (TUM_VOL / 1730)^e_tum_vol_kin_tumor
+    kin_tumor <- exp(lkin_tumor + etalkin_tumor + iov_kin_tumor) * (TUM_VOL / 1730)^cov_tum_vol_kin_tumor
     kout_tumor <- exp(lkout_tumor)
 
     kin_other <- exp(lkin_other)

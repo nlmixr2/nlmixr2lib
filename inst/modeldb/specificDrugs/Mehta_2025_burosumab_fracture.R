@@ -110,11 +110,11 @@ Mehta_2025_burosumab_fracture <- function() {
     # ---- Poisson mean, Mehta 2025 Table 4 ----
     lbase <- log(1.87)
     label("Baseline mean count of fractures plus pseudofractures (count)") # Table 4: tvbase = 1.87 (RSE 11.74%)
-    e_time_base <- -0.0058
+    cov_time_base <- -0.0058
     label("Log-scale time effect on the mean count (1/week)") # Table 4: tv-alpha 'Time effect (week)' = -0.0058 (RSE 16.57%)
-    e_trt_time_base <- -0.0058
+    cov_trt_time_base <- -0.0058
     label("Additional log-scale time effect in patients randomised to burosumab (1/week)") # Table 4: tv-beta 'Treatment effect over each unit of time (week)' = -0.0058 (RSE 16.57%)
-    e_cavphos_base <- -0.26
+    cov_cavphos_base <- -0.26
     label("Log-scale effect of cycle-average serum phosphorus on the mean count (1/(mg/dL))") # Table 4: tvdPhos 'Serum phosphate Cavg effect (mg/dL)' = -0.26 (RSE 40.21%)
 
     # ---- IIV ----
@@ -134,9 +134,9 @@ Mehta_2025_burosumab_fracture <- function() {
     base <- exp(lbase + etalbase)
     lambda <- base *
       exp(
-        e_time_base * t +
-          e_trt_time_base * TRT_BUROSUMAB * t +
-          e_cavphos_base * (cav_phos_mgdl - 2.5)
+        cov_time_base * t +
+          cov_trt_time_base * TRT_BUROSUMAB * t +
+          cov_cavphos_base * (cav_phos_mgdl - 2.5)
       )
 
     # ---- Observation (Equation 1: Y ~ Poisson(lambda)) ----

@@ -81,24 +81,24 @@ Chung_2013_vancomycin <- function() {
 
     # Covariate effects on CL (Chung 2013 Table 2 final-model values; functional
     # forms from the Table 2 footnote):
-    #   CL = CL_POP * (1 + e_age_cl * (AGE - 57))
-    #              * (1 + e_wt_cl  * (WT  - 60.8))
-    #              * (1 + e_creat_cl * (CREAT - 0.8))
-    #              * (CYSC / 0.91)^e_cysc_cl
-    #              * (1 + e_sexf_cl * SEXF)
-    e_age_cl   <- -0.00420; label("CL slope on (AGE - 57) (1/year)")              # Chung 2013 Table 2: theta_CLage     = -0.00420 (RSE 18.2%)
-    e_wt_cl    <-  0.00997; label("CL slope on (WT - 60.8) (1/kg)")               # Chung 2013 Table 2: theta_CLTBW     =  0.00997 (RSE 8.8%)
-    e_creat_cl <- -0.322;   label("CL slope on (CREAT - 0.8) (dL/mg)")            # Chung 2013 Table 2: theta_CLSCr     = -0.322   (RSE 17.1%)
-    e_cysc_cl  <- -0.780;   label("CL power exponent on (CYSC / 0.91) (unitless)") # Chung 2013 Table 2: theta_CLcystatin = -0.780  (RSE 5.3%)
-    e_sexf_cl  <- -0.150;   label("CL multiplicative shift in females (unitless)") # Chung 2013 Table 2: theta_CLsex     = -0.150   (RSE 13.5%)
+    #   CL = CL_POP * (1 + cov_age_cl * (AGE - 57))
+    #              * (1 + cov_wt_cl  * (WT  - 60.8))
+    #              * (1 + cov_creat_cl * (CREAT - 0.8))
+    #              * (CYSC / 0.91)^cov_cysc_cl
+    #              * (1 + cov_sexf_cl * SEXF)
+    cov_age_cl   <- -0.00420; label("CL slope on (AGE - 57) (1/year)")              # Chung 2013 Table 2: theta_CLage     = -0.00420 (RSE 18.2%)
+    cov_wt_cl    <-  0.00997; label("CL slope on (WT - 60.8) (1/kg)")               # Chung 2013 Table 2: theta_CLTBW     =  0.00997 (RSE 8.8%)
+    cov_creat_cl <- -0.322;   label("CL slope on (CREAT - 0.8) (dL/mg)")            # Chung 2013 Table 2: theta_CLSCr     = -0.322   (RSE 17.1%)
+    cov_cysc_cl  <- -0.780;   label("CL power exponent on (CYSC / 0.91) (unitless)") # Chung 2013 Table 2: theta_CLcystatin = -0.780  (RSE 5.3%)
+    cov_sexf_cl  <- -0.150;   label("CL multiplicative shift in females (unitless)") # Chung 2013 Table 2: theta_CLsex     = -0.150   (RSE 13.5%)
 
     # Covariate effects on V (Chung 2013 Table 2; Table 2 footnote):
-    #   V = V_POP * (1 + e_age_vc * (AGE - 57))
-    #             * (1 + e_wt_vc  * (WT  - 60.8))
-    #             * (1 + e_sexf_vc * SEXF)
-    e_age_vc  <-  0.00580; label("V slope on (AGE - 57) (1/year)")     # Chung 2013 Table 2: theta_Vage  =  0.00580 (RSE 12.3%)
-    e_wt_vc   <-  0.00661; label("V slope on (WT - 60.8) (1/kg)")      # Chung 2013 Table 2: theta_VTBW  =  0.00661 (RSE 15.9%)
-    e_sexf_vc <- -0.119;   label("V multiplicative shift in females (unitless)") # Chung 2013 Table 2: theta_Vsex  = -0.119   (RSE 20.5%)
+    #   V = V_POP * (1 + cov_age_vc * (AGE - 57))
+    #             * (1 + cov_wt_vc  * (WT  - 60.8))
+    #             * (1 + cov_sexf_vc * SEXF)
+    cov_age_vc  <-  0.00580; label("V slope on (AGE - 57) (1/year)")     # Chung 2013 Table 2: theta_Vage  =  0.00580 (RSE 12.3%)
+    cov_wt_vc   <-  0.00661; label("V slope on (WT - 60.8) (1/kg)")      # Chung 2013 Table 2: theta_VTBW  =  0.00661 (RSE 15.9%)
+    cov_sexf_vc <- -0.119;   label("V multiplicative shift in females (unitless)") # Chung 2013 Table 2: theta_Vsex  = -0.119   (RSE 20.5%)
 
     # Inter-individual variability (Chung 2013 Table 2 final-model column reports
     # ISV as %CV; for log-normal etas omega^2 = log(CV^2 + 1)).
@@ -117,15 +117,15 @@ Chung_2013_vancomycin <- function() {
     # verbatim with the (1 + e * cov) form so the typical-value subject (AGE = 57,
     # WT = 60.8, CREAT = 0.8, CYSC = 0.91, SEXF = 0) recovers exp(lcl) and exp(lvc).
     cl <- exp(lcl + etalcl) *
-          (1 + e_age_cl   * (AGE   - 57))   *
-          (1 + e_wt_cl    * (WT    - 60.8)) *
-          (1 + e_creat_cl * (CREAT - 0.8))  *
-          (CYSC / 0.91)^e_cysc_cl           *
-          (1 + e_sexf_cl  * SEXF)
+          (1 + cov_age_cl   * (AGE   - 57))   *
+          (1 + cov_wt_cl    * (WT    - 60.8)) *
+          (1 + cov_creat_cl * (CREAT - 0.8))  *
+          (CYSC / 0.91)^cov_cysc_cl           *
+          (1 + cov_sexf_cl  * SEXF)
     vc <- exp(lvc + etalvc) *
-          (1 + e_age_vc * (AGE - 57))   *
-          (1 + e_wt_vc  * (WT  - 60.8)) *
-          (1 + e_sexf_vc * SEXF)
+          (1 + cov_age_vc * (AGE - 57))   *
+          (1 + cov_wt_vc  * (WT  - 60.8)) *
+          (1 + cov_sexf_vc * SEXF)
 
     kel <- cl / vc
 

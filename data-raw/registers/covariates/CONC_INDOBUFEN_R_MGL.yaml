@@ -21,7 +21,7 @@ notes: 'Reference: divided by the enantiomer''s potency to give its normalised c
   the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_DORIPENEM_MGL`,
   `CONC_RIFAMPICIN_MGL`). The stereo-descriptor is a trailing token after the whole
   INN (`CONC_INDOBUFEN_S_MGL`, not `CONC_SINDOBUFEN_MGL`), as ratified by the maintainers,
-  matching the trailing `_s_enant` / `_r_enant` enantiomer suffixes of `compartment-names.md`.
+  matching the trailing `_s_enant` / `_r_enant` enantiomer suffixes of `data-raw/registers/compartments/`.
   Paired with `CONC_INDOBUFEN_S_MGL`; the two enantiomers are spiked alone or together,
   so both columns are always supplied.'
 gloss: canonical for static in-vitro R-indobufen concentration driving a platelet-aggregation

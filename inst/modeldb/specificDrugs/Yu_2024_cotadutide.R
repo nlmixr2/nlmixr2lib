@@ -112,12 +112,12 @@ Yu_2024_cotadutide <- function() {
 
     # Covariate effects, Table 3. Baseline effects are additive on the logit;
     # the indication effects on beta 1,2|0 are exponential (see the vignette).
-    e_male_bl_01 <- -0.39; label("Additive shift of the 0 -> {1,2} logit for males (unitless)") # Table 3 'Effect of sex on BL1,2|0' = -0.39
-    e_obese_bl_10 <- 1.99; label("Additive shift of the 1 -> {0,2} logit for obesity participants (unitless)") # Table 3 'Effect of Obesity on BL0,2|1' = 1.99
-    e_nash_bl_20 <- 1.44; label("Additive shift of the 2 -> {0,1} logit for NASH participants (unitless)") # Table 3 'Effect of NASH on BL0,1|2' = 1.44
-    e_obese_bl_20 <- 1.53; label("Additive shift of the 2 -> {0,1} logit for obesity participants (unitless)") # Table 3 'Effect of Obesity on BL0,1|2' = 1.53
-    e_nash_slp_t_0 <- -0.58; label("Log-scale effect of NASH on the 0 -> {1,2} tolerance slope (unitless)") # Table 3 'Effect of NASH on beta1,2|0' = -0.58
-    e_obese_slp_t_0 <- -0.75; label("Log-scale effect of obesity on the 0 -> {1,2} tolerance slope (unitless)") # Table 3 'Effect of Obesity on beta1,2|0' = -0.75
+    cov_male_bl_01 <- -0.39; label("Additive shift of the 0 -> {1,2} logit for males (unitless)") # Table 3 'Effect of sex on BL1,2|0' = -0.39
+    cov_obese_bl_10 <- 1.99; label("Additive shift of the 1 -> {0,2} logit for obesity participants (unitless)") # Table 3 'Effect of Obesity on BL0,2|1' = 1.99
+    cov_nash_bl_20 <- 1.44; label("Additive shift of the 2 -> {0,1} logit for NASH participants (unitless)") # Table 3 'Effect of NASH on BL0,1|2' = 1.44
+    cov_obese_bl_20 <- 1.53; label("Additive shift of the 2 -> {0,1} logit for obesity participants (unitless)") # Table 3 'Effect of Obesity on BL0,1|2' = 1.53
+    cov_nash_slp_t_0 <- -0.58; label("Log-scale effect of NASH on the 0 -> {1,2} tolerance slope (unitless)") # Table 3 'Effect of NASH on beta1,2|0' = -0.58
+    cov_obese_slp_t_0 <- -0.75; label("Log-scale effect of obesity on the 0 -> {1,2} tolerance slope (unitless)") # Table 3 'Effect of Obesity on beta1,2|0' = -0.75
 
     # Between-subject variability, Table 3 %CV with the footnote's
     # CV = 100 * sqrt(exp(variance) - 1), so variance = log(1 + CV^2).
@@ -144,14 +144,14 @@ Yu_2024_cotadutide <- function() {
 
     male <- 1 - SEXF
     slp_t0_i <- slp_t_0 *
-      exp(e_nash_slp_t_0 * DIS_NASH + e_obese_slp_t_0 * DIS_OBESE + etaslp_t_0)
+      exp(cov_nash_slp_t_0 * DIS_NASH + cov_obese_slp_t_0 * DIS_OBESE + etaslp_t_0)
 
     # Transition logits (Appendix S1 LP01 ... LP21).
-    lp01 <- bl_01 + e_male_bl_01 * male + slp_auc_0 * auc + slp_t0_i * d_t + etabl_01
+    lp01 <- bl_01 + cov_male_bl_01 * male + slp_auc_0 * auc + slp_t0_i * d_t + etabl_01
     lp02 <- bl_02 + lp01
-    lp10 <- bl_10 + e_obese_bl_10 * DIS_OBESE + slp_auc_1 * auc + slp_t_1 * d_t + etabl_10
+    lp10 <- bl_10 + cov_obese_bl_10 * DIS_OBESE + slp_auc_1 * auc + slp_t_1 * d_t + etabl_10
     lp12 <- bl_12 + lp10
-    lp20 <- bl_20 + e_nash_bl_20 * DIS_NASH + e_obese_bl_20 * DIS_OBESE +
+    lp20 <- bl_20 + cov_nash_bl_20 * DIS_NASH + cov_obese_bl_20 * DIS_OBESE +
       slp_auc_2 * auc + slp_t_2 * d_t + etabl_20
     lp21 <- bl_21 + lp20
 

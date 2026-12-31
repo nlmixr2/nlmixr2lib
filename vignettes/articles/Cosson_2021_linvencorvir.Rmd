@@ -72,14 +72,14 @@ Supplementary Material S5. Theta and omega numbers are those of Table 1.
 | `lka` (Ka) | log(1.03 1/h) | Table 1, theta10 |
 | `lmtt` (MTT, fasted) | log(0.360 h) | Table 1, theta11 |
 | `lntr` (N) | log(7.24) | Table 1, theta12 |
-| `e_dose_cl` | -0.684 | Table 1, theta9; Results equation CL = theta_CL (Dose/200)^theta_Dose |
-| `e_fasted_fdepot` | 0.439 | Table 1, theta8; Results equation rel BA = 1 x Food + theta_Food (1 - Food) |
-| `e_fed_mtt` | 0.805 h | Table 1, theta13; Results equation MTT = theta_MTT + theta_Food x Food |
-| `e_race_asian_vmax_uptake` | 0.699 | Table 1, theta14 |
-| `e_race_asian_cl` | 0.460 | Table 1, theta15 |
-| `e_race_asian_vc` | 0.619 | Table 1, theta16 |
-| `e_race_asian_k_m5_form` | 1.62 | Table 1, theta17 |
-| `e_sexf_cl` | 0.369 | Table 1, theta19; control stream `THETA(19)**(1-SEX)` |
+| `cov_dose_cl` | -0.684 | Table 1, theta9; Results equation CL = theta_CL (Dose/200)^theta_Dose |
+| `cov_fasted_fdepot` | 0.439 | Table 1, theta8; Results equation rel BA = 1 x Food + theta_Food (1 - Food) |
+| `cov_fed_mtt` | 0.805 h | Table 1, theta13; Results equation MTT = theta_MTT + theta_Food x Food |
+| `cov_race_asian_vmax_uptake` | 0.699 | Table 1, theta14 |
+| `cov_race_asian_cl` | 0.460 | Table 1, theta15 |
+| `cov_race_asian_vc` | 0.619 | Table 1, theta16 |
+| `cov_race_asian_k_m5_form` | 1.62 | Table 1, theta17 |
+| `cov_sexf_cl` | 0.369 | Table 1, theta19; control stream `THETA(19)**(1-SEX)` |
 | `etalvmax_uptake` ... `etalk_liver_central` | 0.402, 0.670, 0.542, 0.0853, 0.180, 0.113, 0.277, 0.277, 0.862, 0.143 | Table 1, omega1^2-omega10^2 (control stream ETA(1)-ETA(10)) |
 | `propSd`, `addSd` | sqrt(0.205), sqrt(3.74) | Table 1, sigma1^2 and sigma3^2 |
 | `propSd_m5`, `addSd_m5` | sqrt(0.0523), sqrt(457) | Table 1, sigma2^2 and sigma4^2 |
@@ -150,8 +150,8 @@ stopifnot(
 ```{r figure-3, fig.cap = "Replicates the population lines of Figure 3 of Cosson 2021: plasma clearance of linvencorvir versus dose in males."}
 fig3 <- expand.grid(dose = seq(150, 2500, by = 10), asian = 0:1) |>
   mutate(
-    cl = exp(mod$theta[["lcl"]]) * (dose / 200)^mod$theta[["e_dose_cl"]] *
-      mod$theta[["e_race_asian_cl"]]^asian,
+    cl = exp(mod$theta[["lcl"]]) * (dose / 200)^mod$theta[["cov_dose_cl"]] *
+      mod$theta[["cov_race_asian_cl"]]^asian,
     Ethnicity = ifelse(asian == 1, "Asian", "non-Asian")
   )
 ggplot(fig3, aes(dose, cl, colour = Ethnicity)) +
@@ -191,7 +191,7 @@ mb <- as.data.frame(rxode2::rxSolve(
   returnType = "data.frame", atol = 1e-10, rtol = 1e-10
 ))
 mb_ss <- mb[mb$time >= t_ss, ]
-dose_in_mmol <- mod$theta[["e_fasted_fdepot"]] * 200 / 598.69
+dose_in_mmol <- mod$theta[["cov_fasted_fdepot"]] * 200 / 598.69
 dose_out_mmol <- mb_ss$kel[1] * trap(mb_ss$time, mb_ss$central) +
   mb_ss$k_m5_form[1] * trap(mb_ss$time, mb_ss$liver)
 mass_ratio <- dose_out_mmol / dose_in_mmol

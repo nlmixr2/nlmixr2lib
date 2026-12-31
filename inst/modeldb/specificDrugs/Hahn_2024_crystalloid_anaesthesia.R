@@ -53,12 +53,12 @@ Hahn_2024_crystalloid_anaesthesia <- function() {
     lk_peripheral2_peripheral1 <- log(0.012311561);  label("Slow- to fast-exchange interstitial catenary rate constant (1/min)")                        # Supplement Section 13, tvk32 = 0.012311561 (SE 0.0011429046)
 
     # Covariate effects (Supplementary Material Section 13 Phoenix output)
-    e_hgb_alb_dilution_difference_k21            <-  3.6479026;  label("Linear slope of Hb-albumin dilution difference on k21 (unitless)")                                  # Supplement Section 13, dK21dHbAlbdiff = 3.6479026 (SE 0.49063147)
-    e_hgb_alb_dilution_difference_vc             <- -1.248926;   label("Linear slope of Hb-albumin dilution difference on vc (unitless)")                                   # Supplement Section 13, dVdHbAlbdiff = -1.248926 (SE 0.25890497)
-    e_hgb_alb_dilution_difference_k12            <-  2.6548397;  label("Linear slope of Hb-albumin dilution difference on k12 (unitless)")                                  # Supplement Section 13, dK12dHbAlbdiff = 2.6548397 (SE 0.37901052)
-    e_infusion_0to15_k_peripheral1_peripheral2   <- -5.6273695;  label("Exponential inhibition of k_peripheral1_peripheral2 during 0-15 min of infusion (unitless)")         # Supplement Section 13, dk23dCov31 = -5.6273695 (SE 0.79303759)
-    e_infusion_15toend_k_peripheral1_peripheral2 <- -2.4979691;  label("Exponential inhibition of k_peripheral1_peripheral2 from 15 min to end of infusion (unitless)")      # Supplement Section 13, dk23dCov32 = -2.4979691 (SE 0.15754551)
-    e_infusion_k12                               <-  0.47504245; label("Exponential increase in k12 during ongoing infusion (unitless)")                                    # Supplement Section 13, dK12dUnderefte = 0.47504245 (SE 0.051066358)
+    cov_hgb_alb_dilution_difference_k21            <-  3.6479026;  label("Linear slope of Hb-albumin dilution difference on k21 (unitless)")                                  # Supplement Section 13, dK21dHbAlbdiff = 3.6479026 (SE 0.49063147)
+    cov_hgb_alb_dilution_difference_vc             <- -1.248926;   label("Linear slope of Hb-albumin dilution difference on vc (unitless)")                                   # Supplement Section 13, dVdHbAlbdiff = -1.248926 (SE 0.25890497)
+    cov_hgb_alb_dilution_difference_k12            <-  2.6548397;  label("Linear slope of Hb-albumin dilution difference on k12 (unitless)")                                  # Supplement Section 13, dK12dHbAlbdiff = 2.6548397 (SE 0.37901052)
+    cov_infusion_0to15_k_peripheral1_peripheral2   <- -5.6273695;  label("Exponential inhibition of k_peripheral1_peripheral2 during 0-15 min of infusion (unitless)")         # Supplement Section 13, dk23dCov31 = -5.6273695 (SE 0.79303759)
+    cov_infusion_15toend_k_peripheral1_peripheral2 <- -2.4979691;  label("Exponential inhibition of k_peripheral1_peripheral2 from 15 min to end of infusion (unitless)")      # Supplement Section 13, dk23dCov32 = -2.4979691 (SE 0.15754551)
+    cov_infusion_k12                               <-  0.47504245; label("Exponential increase in k12 during ongoing infusion (unitless)")                                    # Supplement Section 13, dK12dUnderefte = 0.47504245 (SE 0.051066358)
 
     # Residual error (Supplementary Material Section 13; IIV variances not reported for this subgroup)
     addSd       <- 0.029544139; label("Additive residual SD on fractional plasma dilution (unitless)")                  # Supplement Section 13, stdev0 = 0.029544139 (SE 0.0020933512)
@@ -73,18 +73,18 @@ Hahn_2024_crystalloid_anaesthesia <- function() {
     dhb_alb  <- HGB_ALB_DILUTION_DIFFERENCE - 0.024
 
     if (t_since >= 0 && t_since < 15) {
-      k23_win <- e_infusion_0to15_k_peripheral1_peripheral2
+      k23_win <- cov_infusion_0to15_k_peripheral1_peripheral2
     } else if (t_since >= 15 && t_since < tinf_min) {
-      k23_win <- e_infusion_15toend_k_peripheral1_peripheral2
+      k23_win <- cov_infusion_15toend_k_peripheral1_peripheral2
     } else {
       k23_win <- 0
     }
 
     # 2. Individual volume-kinetic parameters
-    vc                        <- exp(lvc) * (1 + e_hgb_alb_dilution_difference_vc * dhb_alb)
+    vc                        <- exp(lvc) * (1 + cov_hgb_alb_dilution_difference_vc * dhb_alb)
     kel                       <- exp(lkel)
-    k12                       <- exp(lk12) * (1 + e_hgb_alb_dilution_difference_k12 * dhb_alb) * exp(e_infusion_k12 * in_inf)
-    k21                       <- exp(lk21) * (1 + e_hgb_alb_dilution_difference_k21 * dhb_alb)
+    k12                       <- exp(lk12) * (1 + cov_hgb_alb_dilution_difference_k12 * dhb_alb) * exp(cov_infusion_k12 * in_inf)
+    k21                       <- exp(lk21) * (1 + cov_hgb_alb_dilution_difference_k21 * dhb_alb)
     k_peripheral1_peripheral2 <- exp(lk_peripheral1_peripheral2) * exp(k23_win)
     k_peripheral2_peripheral1 <- exp(lk_peripheral2_peripheral1)
 

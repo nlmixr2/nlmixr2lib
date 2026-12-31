@@ -102,9 +102,9 @@ Schmitt_2018_vinflunine <- function() {
     # Covariate effects on CL - exponents from Schmitt 2018 Table 2 final covariate
     # model and reproduced verbatim in the explicit CL formula on p.1610:
     #   CLi (L/h) = 40.5 * (CLcr / 82)^0.134 * (BSA / 1.8)^0.542 * 0.865^PLDH
-    e_crcl_cl <- 0.134;   label("Power exponent of (CRCL / 82) on CL (unitless)")              # Table 2
-    e_bsa_cl  <- 0.542;   label("Power exponent of (BSA / 1.8) on CL (unitless)")              # Table 2
-    e_pldh_cl <- 0.865;   label("Power-form factor on CL under PLDH co-admin; CL *= 0.865^CONMED_PLDH (unitless)")  # Table 2
+    cov_crcl_cl <- 0.134;   label("Power exponent of (CRCL / 82) on CL (unitless)")              # Table 2
+    cov_bsa_cl  <- 0.542;   label("Power exponent of (BSA / 1.8) on CL (unitless)")              # Table 2
+    cov_pldh_cl <- 0.865;   label("Power-form factor on CL under PLDH co-admin; CL *= 0.865^CONMED_PLDH (unitless)")  # Table 2
 
     # Covariate effects on V3 and V4 (peripheral2 / peripheral3) - power form on
     # WT with reference 69 kg (population median per Table 1). The source paper
@@ -113,8 +113,8 @@ Schmitt_2018_vinflunine <- function() {
     # median (matching the CL formula's use of CRCL_ref = 82 mL/min and
     # BSA_ref = 1.8 m^2, both Table 1 medians). See vignette Assumptions and
     # deviations.
-    e_wt_vp2 <- 0.498;    label("Power exponent of (WT / 69) on V3 / peripheral2 (unitless)")  # Table 2 (WT on V3)
-    e_wt_vp3 <- 0.650;    label("Power exponent of (WT / 69) on V4 / peripheral3 (unitless)")  # Table 2 (WT on V4)
+    cov_wt_vp2 <- 0.498;    label("Power exponent of (WT / 69) on V3 / peripheral2 (unitless)")  # Table 2 (WT on V3)
+    cov_wt_vp3 <- 0.650;    label("Power exponent of (WT / 69) on V4 / peripheral3 (unitless)")  # Table 2 (WT on V4)
 
     # IIV variances (omega^2 on log-eta scale) computed from CV% via the standard
     # log-normal mapping omega^2 = log(CV^2 + 1):
@@ -169,14 +169,14 @@ Schmitt_2018_vinflunine <- function() {
   model({
     # ----- Individual PK parameters with covariate effects -----
     # CLi (L/h) = 40.5 * (CRCL/82)^0.134 * (BSA/1.8)^0.542 * 0.865^CONMED_PLDH
-    cl  <- exp(lcl  + etalcl)  * (CRCL / 82)^e_crcl_cl *
-                                  (BSA  / 1.8)^e_bsa_cl *
-                                  e_pldh_cl^CONMED_PLDH
+    cl  <- exp(lcl  + etalcl)  * (CRCL / 82)^cov_crcl_cl *
+                                  (BSA  / 1.8)^cov_bsa_cl *
+                                  cov_pldh_cl^CONMED_PLDH
     vc  <- exp(lvc  + etalvc)
     vp  <- exp(lvp  + etalvp)
     # V3 and V4 (peripheral2 / peripheral3) carry the WT effect with reference 69 kg
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 69)^e_wt_vp2
-    vp3 <- exp(lvp3 + etalvp3) * (WT / 69)^e_wt_vp3
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 69)^cov_wt_vp2
+    vp3 <- exp(lvp3 + etalvp3) * (WT / 69)^cov_wt_vp3
     q   <- exp(lq)
     q2  <- exp(lq2)
     q3  <- exp(lq3)

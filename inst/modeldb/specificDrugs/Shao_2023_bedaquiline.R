@@ -182,9 +182,9 @@ Shao_2023_bedaquiline <- function() {
     # 'Covariable effect'. The two weight exponents were fixed to the
     # allometric values; the albumin exponent was estimated.
     # ==================================================================
-    e_wt_cl  <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")     # Shao 2023 Table 2: 'Weight effect on CL' = 0.75 (no RSE / CI); Results 3.2 "the covariate effects of body weight on the central volume of distribution and clearance were fixed to 1 and 0.75, respectively, according to the principles of allometric scaling"
-    e_wt_vc  <- fixed(1);    label("Allometric exponent of body weight on Vc/F (unitless)")     # Shao 2023 Table 2: 'Weight effect on Vc' = 1 (no RSE / CI); Results 3.2, same sentence as above
-    e_alb_cl <- 3.76;        label("Power exponent of serum albumin on CL/F (unitless)")               # Shao 2023 Table 2: 'Albumin effect on CL' = 3.76 (RSE 14.2%, 95% CI 2.71-4.80); Eq. 5
+    cov_wt_cl  <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)")     # Shao 2023 Table 2: 'Weight effect on CL' = 0.75 (no RSE / CI); Results 3.2 "the covariate effects of body weight on the central volume of distribution and clearance were fixed to 1 and 0.75, respectively, according to the principles of allometric scaling"
+    cov_wt_vc  <- fixed(1);    label("Allometric exponent of body weight on Vc/F (unitless)")     # Shao 2023 Table 2: 'Weight effect on Vc' = 1 (no RSE / CI); Results 3.2, same sentence as above
+    cov_alb_cl <- 3.76;        label("Power exponent of serum albumin on CL/F (unitless)")               # Shao 2023 Table 2: 'Albumin effect on CL' = 3.76 (RSE 14.2%, 95% CI 2.71-4.80); Eq. 5
 
     # ==================================================================
     # Between-subject variability -- Shao 2023 Table 2, 'BSV'. The paper
@@ -226,8 +226,8 @@ Shao_2023_bedaquiline <- function() {
     #    the footnote is treated as a carry-over error and the printed
     #    equations are followed. See vignette Errata.
     # ------------------------------------------------------------------
-    cl  <- exp(lcl + etalcl) * (WT / 67)^e_wt_cl * (ALB / 37.1)^e_alb_cl
-    vc  <- exp(lvc + etalvc) * (WT / 67)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 67)^cov_wt_cl * (ALB / 37.1)^cov_alb_cl
+    vc  <- exp(lvc + etalvc) * (WT / 67)^cov_wt_vc
     vp  <- exp(lvp)
     q   <- exp(lq)
     vp2 <- exp(lvp2)

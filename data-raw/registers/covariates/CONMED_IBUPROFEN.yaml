@@ -1,0 +1,29 @@
+names:
+- CONMED_IBUPROFEN
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject is treated with ibuprofen at the time of the record (in
+  neonates, usually as pharmacological closure of a patent ductus arteriosus), 0 =
+  not. Ibuprofen is a non-selective COX inhibitor that reduces renal perfusion and
+  can lower creatinine clearance, which is why the indicator exists -- not to model
+  ibuprofen's own PK. Time-varying when ibuprofen starts or stops within the observation
+  window, the usual case for a per-postnatal-day treatment flag.
+reference_category: 0 (no concomitant ibuprofen).
+source_aliases:
+- alias: IBU
+  note: '`IBU` -- ibuprofen exposure, used in `vanDonge_2021_creatinine_antibiotics.R`
+    (van Donge 2021, `IBU`, "1 for yes and 0 for
+    no"); selects between two factors on baseline creatinine clearance.'
+  from: bullet
+example_models:
+- vanderVeer_2025_amikacin.R
+- Li_2025_amikacin.R
+- vanDonge_2021_creatinine_antibiotics.R
+notes: Agent-specific indicator, distinct from the class-level [[CONMED_NSAID]]. Well-formed
+  member of the auto-approved `CONMED_<INN>` family. Also used by `Li_2025_amikacin.R`
+  and `vanderVeer_2025_amikacin.R`. Distinct from `CP_IBUPROFEN_NGML`, an ibuprofen
+  plasma-concentration covariate for models in which ibuprofen is the analyte or a
+  measured interacting exposure.
+gloss: canonical for concomitant ibuprofen treatment indicator
+section: Concomitant / prior medication

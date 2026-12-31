@@ -88,20 +88,20 @@ the forest-plot comparison below; it does not supply any model value.
 | `ltlag` = log(lag time) | Table 3, `Lag time, h` | 0.236 (RSE 0.52%) |
 | Continuous covariate form | Methods; Results; Table 3 footnote d | power of (cov / median) |
 | Categorical covariate form | Table 3 footnote d | fraction of the reference category |
-| `e_crcl_base_cl` | Table 3, CL/F ~ BCCL | 0.354 |
-| `e_sexf_cl` | Table 3, CL/F ~ Female | 0.868 |
-| `e_race_asian_cl` | Table 3, CL/F ~ Asian | 0.932 |
-| `e_wt_vc` | Table 3, V/F ~ Body weight | 0.585 |
-| `e_age_vc` | Table 3, V/F ~ Age | -0.116 |
-| `e_sexf_vc` | Table 3, V/F ~ Female | 0.845 |
+| `cov_crcl_base_cl` | Table 3, CL/F ~ BCCL | 0.354 |
+| `cov_sexf_cl` | Table 3, CL/F ~ Female | 0.868 |
+| `cov_race_asian_cl` | Table 3, CL/F ~ Asian | 0.932 |
+| `cov_wt_vc` | Table 3, V/F ~ Body weight | 0.585 |
+| `cov_age_vc` | Table 3, V/F ~ Age | -0.116 |
+| `cov_sexf_vc` | Table 3, V/F ~ Female | 0.845 |
 | Reference covariate values | Results, Final Model Results | 72.0 kg, 40.0 y, 108.7 mL/min |
 | `etalcl` | Table 3, `CL/F` IIV column | 22.2% |
 | `vc_eta_scale` | Table 3, `Scaling parameter`; Equation 1b | 0.392 |
 | `etaiov_lka_1` ... `etaiov_lka_6` | Table 3, `Ka` IOV column; Results (6 occasions) | 191.8% |
 | `etaruv` | Table 3, IIV column on both proportional-error rows | 58.0% |
-| `propSd_Cc_early` | Table 3, `Proportional error, TAD <= 8 h, %` | 41.6 |
-| `propSd_Cc_late` | Table 3, `Proportional error, TAD > 8 h, %` | 68.9 |
-| Residual error on log scale = proportional | Methods, Data Analysis | form |
+| `expSd_Cc_early` | Table 3, `Proportional error, TAD <= 8 h, %` | 41.6 |
+| `expSd_Cc_late` | Table 3, `Proportional error, TAD > 8 h, %` | 68.9 |
+| Additive residual error on the log scale (lognormal) | Methods, Data Analysis | form |
 | Concentration units (ng/mL) | Methods (LLOQ 0.100 ng/mL); Figure 2 axis | ng/mL |
 
 Three structural points are stated in prose or equations rather than in the
@@ -118,7 +118,7 @@ table:
   indexed by the `OCC` column.
 * **The residual magnitude has its own inter-individual variability.** Both
   residual-error rows of Table 3 carry the same 58.0% IIV, i.e. one eta scaling
-  the proportional SD for each subject; it is carried as `etaruv`.
+  the log-scale residual SD for each subject; it is carried as `etaruv`.
 
 # Typical values for the reference patient
 
@@ -764,9 +764,8 @@ stopifnot(abs(median(ratios$ratio) - 2) < 1e-4, quantile(abs(ratios$ratio - 2), 
    variance (occasions 2-6 fixed to the occasion-1 value) are carried. A user
    should assign one occasion per PK visit. `OCC` values outside 1-6 switch the
    IOV off, leaving Ka at its typical value.
-5. **Residual error on the log scale is encoded as proportional.** The paper
-   log-transformed the data and used an additive error on the log scale, which
-   is proportional on the linear scale. The two magnitudes switch at 8 h after
+5. **Residual error is lognormal.** The paper log-transformed the data and
+   used an additive error on the log scale. The two magnitudes switch at 8 h after
    dose, and a single 58.0% IIV scales both (`etaruv`). That eta has no paired
    fixed-effect parameter, so `checkModelConventions()` emits one warning for
    it, as it does for the `Xie_2019_tofacitinib` model.

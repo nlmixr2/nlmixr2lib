@@ -260,10 +260,11 @@ Follow `references/compartment-names.md` and `references/parameter-names.md` str
 - If the paper's local name is just notation for an existing canonical (e.g., paper uses `Kel`, canonical is `kel`; paper uses `V1/V2/V3`, canonical is `vc/vp/vp2`), translate to canonical and proceed — no sidecar needed for trivial casing or notation differences explicitly covered by the references.
 - If the paper introduces a structural concept that ISN'T in the references at all (e.g., a new clearance component suffix, a new compartment role, a new transform prefix), **sidecar-ask before writing the model file**. Propose the new canonical name with: its role (one sentence), its source-paper local name(s) it would replace, why it isn't an alias of an existing canonical, and any cross-precedent in the existing registered models (cite filenames). Wait for operator approval before committing the model file and the new entry to `parameter-names.md` / `compartment-names.md`.
 - Do NOT pick a "seems obvious" extension silently (e.g., choosing `kel_distinct_<suffix>` when nothing in the registry uses that pattern, or registering `compartment_NN` numbered names instead of role-based names). Even when the new name looks like a natural extension of an existing one, file the sidecar so the operator can decide whether it's actually a new canonical or a synonym of something that already exists.
-- After the operator approves, the new entry is committed alongside the model file in the same PR. Write the entry as a YAML file in the register directory, named for the entry's first canonical name (`A1PI` -> `data-raw/registers/covariates/A1PI.yaml`), with characters a filename cannot carry replaced by `_`. Validate it against that directory's `_schema.yaml` -- `required:` lists the fields an entry must carry and `permitted:` the only ones it may -- then rebuild with `Rscript -e 'devtools::load_all("."); source("data-raw/build-registers.R"); buildAllRegisters()'`. Do not hand-edit `inst/references/*.md`: those are frozen snapshots that nothing reads. Give it a one-paragraph `description` and record the founding model in `example_models`. Do not add a change-log or history section — `git log` is the record.
+- After the operator approves, the new entry is committed alongside the model file in the same PR. Write the entry as a YAML file in the register directory, named for the entry's first canonical name (`A1PI` -> `data-raw/registers/covariates/A1PI.yaml`), with characters a filename cannot carry replaced by `_`. Validate it against that directory's `_schema.yaml` -- `required:` lists the fields an entry must carry and `permitted:` the only ones it may -- then rebuild with `Rscript -e 'devtools::load_all("."); source("data-raw/build-registers.R"); buildAllRegisters()'`. Give it a one-paragraph `description` and record the founding model in `example_models`. Do not add a change-log or history section — `git log` is the record.
+- **If your branch modified `inst/references/covariate-columns.md`, `parameter-names.md` or `compartment-names.md`, the entry has to be re-filed.** Those files have been removed; the register is one YAML file per entry under `data-raw/registers/<register>/`. `git rm` the markdown, write the entry as YAML by the rules above, and rebuild. Do not restore the markdown to settle a merge: a file that passes your own checks is not the same as an entry that is registered, and restoring it undoes the replacement for every later branch.
 - **Shape-validated families are exempt from the sidecar but NOT from the documentation.** A few canonical families are validated by regex rather than by an enumerated list, so a well-formed member passes `checkModelConventions()` the moment you write it and needs no operator approval. `prob_<endpoint>` -- the landmark exposure-response probability output -- is the current example (`conv$probOutputRegex`, `^prob_[a-z](_?[a-z0-9]+)*$`; see `references/compartment-names.md` section "Observation variable"). **The missing gate is not permission to skip the register entry.** Still write the per-endpoint entry to `data-raw/registers/compartments/` in the same PR, as documentation of what the endpoint means clinically and how it differs from a same-named measured state -- the regex cannot carry that, and a reviewer cannot reconstruct it from the name. Operator ruling 2026-09-11.
 
-Covariate columns must use the canonical names in `data-raw/registers/covariates/` (one YAML file per entry, so reading a single entry is cheap -- there is no whole-file read to avoid any more; the 1.1 MB single-document register it replaced is the frozen `inst/references/covariate-columns.md`, which nothing reads). While reading the paper you identified the covariates it uses; resolve them **all at once** in a single batched pre-brief rather than a lookup per name (resolve parameter and compartment names the same way, with `parameter` / `compartment`, instead of reading those reference files in full):
+Covariate columns must use the canonical names in `data-raw/registers/covariates/` (one YAML file per entry, so reading a single entry is cheap). While reading the paper you identified the covariates it uses; resolve them **all at once** in a single batched pre-brief rather than a lookup per name (resolve parameter and compartment names the same way, with `parameter` / `compartment`, instead of reading those reference files in full):
 
 ```bash
 Rscript "$NLI/prebrief.R" covariate "body weight" "serum albumin" "creatinine clearance"
@@ -306,7 +307,7 @@ unchanged. Then re-read the source independently and walk through
 `references/verification-checklist.md`. Common pitfalls:
 
 - NONMEM THETA log-vs-linear reporting and `omega² = log(CV² + 1)` for log-normal variance.
-- NONMEM "additive on log-scale" ≡ proportional in nlmixr2's linear space.
+- NONMEM "additive on log-scale" (LTBS, `Y = LOG(F) + EPS(1)`) and an exponential error (`Y = F*EXP(EPS(1))`) are `lnorm(expSd)`, never `prop()`; a combined log-scale `W` has its own form (`references/nonmem-translation.md`, "Log-transformed data").
 - Reference weight / age for allometric and maturation terms (70 kg? 5 kg? 40 weeks PMA?).
 - Reference category for categorical effects after composite-group renames.
 - Bioavailability target compartment.
@@ -320,11 +321,47 @@ When any uncertainty remains, ask the user using this format:
 
 Never silently resolve ambiguity. Never tune parameter values to match a validation target.
 
-**Missing-parameter / author-correspondence pathway.** If a parameter you need to populate the model is **not present anywhere on disk** (not in the main paper, not in any supplement, not in any associated regulatory review), do not substitute a training-data value or a "typical" textbook value. Sidecar-ask:
+**Missing-parameter pathway.** If a parameter you need to populate the model is **not present anywhere on disk** (not in the main paper, not in any supplement, not in any associated regulatory review), do not substitute a training-data value or a "typical" textbook value.
 
-> Parameter `<name>` (e.g. `kdeg`, `V_DXd`) is required for the <full-TMDD / payload-PK / structural> model but is not reported in any source on disk for <paper>. Options: (A) draft an author-correspondence email and pause this task pending reply (operator handles the email), (B) approximate with <QSS / steady-state / fixed-from-class> and document the approximation in vignette Errata, (C) skip this paper. Which applies?
+**The default is to ship, not to pause** (operator rulings of 2026-12-19 and 2026-12-28). Work down this order and only sidecar-ask when it runs out:
 
-Operator-followup tracking: unresolved-parameter cases are recorded in `tracking/operator_followups.md` (the `F1`, `F2`, ... numbered register) so the operator can batch-send author emails. When a reply arrives with a numeric value, the operator records it in the followups file; this skill does NOT email authors.
+1. **Back-solve from the paper's own printed numbers** -- a figure, a results table, a stated derived
+   quantity -- when the back-solve reproduces the paper's own results. Encode it, record the
+   derivation in the vignette's Assumptions, and add a register item.
+2. **A documented approximation** (QSS, steady state, a value the paper says it fixed from a source it
+   cites) with the approximation in the vignette's Errata and a register item.
+3. **`fixed(0)` with an Errata entry** where the missing quantity is an unreported IIV or residual
+   error and the structural values are present. Never invent a variance.
+4. **Hold** only when nothing of the model ships without the value: a missing functional form or
+   centring value the source does not print, or a value no reading of the paper pins. Then record the
+   query and pause.
+
+A skip is for a near-total reporting gap or a blocker that is not an obtainable document, not for one
+missing parameter.
+
+When the order above does not decide it, sidecar-ask:
+
+> Parameter `<name>` (e.g. `kdeg`, `V_DXd`) is required for the <full-TMDD / payload-PK / structural> model but is not reported in any source on disk for <paper>. Options: (A) ship with <the back-solve / the approximation / fixed(0)>, documented in vignette Errata, plus a register item, (B) hold the model and pause pending a reply, because <what does not ship without the value>, (C) skip this paper. Which applies?
+
+**Author-query register.** Record the question in the per-paper register at
+`/home/bill/gitlab/nlmixr2lib_ingestion/author_queries/<FirstAuthor>_<Year>_<topic>.yaml` --
+one file per paper, 2,000+ of them, with `README.md` giving the format. Append an item to
+`items` with the next free `id` (`q1`, `q2`, ...) and add the matching row to `index.csv`.
+A file may already exist for the paper; append to it rather than starting a second one.
+
+Each item needs `kind`, and the choice matters beyond bookkeeping:
+
+- `omission` -- a value the paper simply does not report. Goes to the corresponding author.
+- `error` -- a misprint, an internal contradiction, or a printed value the paper's own
+  results refute. Carries `error_confidence: high | medium`. Only errors may later go to a
+  journal's editors, which is why the distinction is load-bearing rather than cosmetic.
+
+Also set `question`, `evidence` (what in the source shows it), `meanwhile` (what the model
+does in the absence of an answer), `model_state`, `sources` and `status: open`.
+
+**Add items; never send them.** Queries go to authors in bulk after the backlog, and to
+editors only on a separate, slower tier. Writing to the register IS the whole task --
+do not email anyone, and do not ask the operator to email one paper on its own.
 
 **Non-paper provenance — annotate inline.** When a parameter value did not come from the paper's text or tables (e.g. the operator read it off a graphical figure, an author supplied it via email correspondence, or it was carried from an upstream-task model file), record the provenance as an inline comment on the parameter line. See `references/model-file-template.md` § "Documenting non-paper-derived parameter values" for the comment forms. This is mandatory for any parameter not from the paper text/tables. The vignette's Assumptions and deviations / Errata section must also list the non-paper provenance (see `references/vignette-template.md`).
 

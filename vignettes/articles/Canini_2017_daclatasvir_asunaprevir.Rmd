@@ -89,7 +89,7 @@ summarized below.
 | `lrbase` ($V_0$) | `log(6.03)` log10 IU/mL | S2 Table: `6.03` (RSE 1%); main text prints `6.05` |
 | `ldelta` ($\delta$) | `log(0.391)` 1/day | S2 Table: `0.391` /day (RSE 5%), $t_{1/2} = 1.77$ days |
 | `lc` ($c_{\text{pop}}$) | `log(9.73)` 1/day | S2 Table: `9.73` /day (RSE 21%), $t_{1/2} = 1.7$ h |
-| `e_age_c` ($\gamma$) | `0.00596` 1/year | S2 Table: `gamma = 0.00596` (RSE 48%, Wald $P = 0.038$); S2 Table footnote $c_i = c_{\text{pop}} e^{\gamma \cdot \text{age}} e^{\eta_i}$ |
+| `cov_age_c` ($\gamma$) | `0.00596` 1/year | S2 Table: `gamma = 0.00596` (RSE 48%, Wald $P = 0.038$); S2 Table footnote $c_i = c_{\text{pop}} e^{\gamma \cdot \text{age}} e^{\eta_i}$ |
 | `ltau` ($\tau$) | `log(15.4 / 1440)` day | S2 Table: `15.4` min (RSE 26%) = `0.01069` day |
 | `logiteps` ($\varepsilon$) | `logit(0.999)` fraction | S2 Table: `0.999` (RSE ~0%) |
 | `etalrbase` | `log(1 + 0.08^2)` (`0.00638`) | S2 Table: $V_0$ IIV `8%` (RSE 8%) on log10 IU/mL scale |
@@ -109,7 +109,7 @@ consistent on the `day` time axis:
 |---|---|---|---|
 | `v0 = 10^v0_log10` | `10^(log10 IU/mL)` | `IU/mL` | `virus(0)` (`IU/mL`) |
 | `infected(0) = c_rate * v0` | `(1/day) * (IU/mL)` | `IU/mL/day` | `infected` (`IU/mL/day`, $p = 1$ surrogate) |
-| `e_age_c * AGE` | `(1/year) * (year)` | `unitless` | exponent in `exp(...)` |
+| `cov_age_c * AGE` | `(1/year) * (year)` | `unitless` | exponent in `exp(...)` |
 | `delta * c_rate * virus` | `(1/day) * (1/day) * (IU/mL)` | `IU/mL/day^2` | `d/dt(infected)` (`IU/mL/day / day`) |
 | `delta * infected` | `(1/day) * (IU/mL/day)` | `IU/mL/day^2` | `d/dt(infected)` |
 | `(1 - eps_eff) * infected` | `(unitless) * (IU/mL/day)` | `IU/mL/day` | `d/dt(virus)` (`IU/mL / day`) |
@@ -616,7 +616,7 @@ Figure).
   at age 52 to $c = 16.74$/day at age 84; Pearson $r = 0.87$, mean ratio
   $c_i / (9.73 e^{+0.00596 \cdot \text{age}}) = 1.0015$). Following the printed
   equation and S3 Table, the packaged model implements positive
-  `e_age_c = 0.00596`.
+  `cov_age_c = 0.00596`.
 * **Effectiveness ($\varepsilon$) IIV parameterization and `0.05%` vs `0.5%`
   discrepancy:** S2 Table reports $\varepsilon = 0.999$ (`RSE ~0%`) with IIV
   `0.05%` (`RSE 22%`), whereas the Results text reports IIV `0.5%` (`RSE 22%`).

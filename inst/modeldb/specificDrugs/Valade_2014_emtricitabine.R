@@ -25,7 +25,7 @@ Valade_2014_emtricitabine <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLcr. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per inst/references/covariate-columns.md (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 135 mL/min (population median across all 179 women, Valade 2014 Table 1). Applied as a power-scaling covariate on CL/F: CL/F = 22.3 * (CRCL / 135)^0.33. The CLcr increase during pregnancy (median 160 vs 106 mL/min, non-pregnant) is the load-bearing driver of the 18% CL/F rise; CLcr therefore subsumed the effects of pregnancy, gestational age, age, weight, serum creatinine and BW/Scr on CL/F (Results paragraph after the final covariate equation).",
+      notes = "Source column CLcr. Computed by the Cockcroft-Gault equation in raw mL/min (NOT BSA-normalized to mL/min/1.73 m^2). Stored under the canonical CRCL column per data-raw/registers/covariates/ (CRCL accepts raw mL/min when the source paper does not apply BSA normalization, with the per-model description recording the assay form). Reference value 135 mL/min (population median across all 179 women, Valade 2014 Table 1). Applied as a power-scaling covariate on CL/F: CL/F = 22.3 * (CRCL / 135)^0.33. The CLcr increase during pregnancy (median 160 vs 106 mL/min, non-pregnant) is the load-bearing driver of the 18% CL/F rise; CLcr therefore subsumed the effects of pregnancy, gestational age, age, weight, serum creatinine and BW/Scr on CL/F (Results paragraph after the final covariate equation).",
       source_name = "CLcr"
     )
   )
@@ -108,7 +108,7 @@ Valade_2014_emtricitabine <- function() {
     # (population median across all 179 women, Valade 2014 Table 1). The final
     # covariate equation in the paper is CL/F = 22.3 * (CLcr / 135)^0.33
     # (Valade 2014 Results, formula immediately following Table 2 description).
-    e_crcl_cl <- 0.33; label("Power-scaling exponent of CRCL on CL/F (unitless)")    # Valade 2014 Table 2: beta_CLcr on CL/F = 0.33 (RSE 16%)
+    cov_crcl_cl <- 0.33; label("Power-scaling exponent of CRCL on CL/F (unitless)")    # Valade 2014 Table 2: beta_CLcr on CL/F = 0.33 (RSE 16%)
 
     # Inter-individual variability. The paper uses Monolix 4.1.3 with an
     # exponential IIV model (P_i = TVP * exp(eta_i), eta_i ~ N(0, omega^2))
@@ -136,7 +136,7 @@ Valade_2014_emtricitabine <- function() {
   model({
     # Individual PK parameters
     ka <- exp(lka + etalka)
-    cl <- exp(lcl + etalcl) * (CRCL / 135)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 135)^cov_crcl_cl
     vc <- exp(lvc)
     q  <- exp(lq)
     vp <- exp(lvp)

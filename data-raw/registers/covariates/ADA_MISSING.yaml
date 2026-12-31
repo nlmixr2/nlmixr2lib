@@ -15,7 +15,7 @@ example_models: Suri_2018_brentuximab.R
 notes: 'Used when a substantial fraction of the pooled cohort has no ADA measurement
   (Suri 2018: 205 of 380 patients) and the modeler retains ADA-missing as a separate
   level rather than collapsing missingness onto the ADA-negative reference. The non-zero
-  positive estimate of `e_adam_adc_cl` indicates ADA-missing patients are not exchangeable
+  positive estimate of `cov_adam_adc_cl` indicates ADA-missing patients are not exchangeable
   with the ADA-negative reference -- interpret with caution given the missingness
   mechanism is not random. Distinct from the continuous ADA quantities [[ADA_TITER]]
   and [[CONC_ADA_NGML]]; a missing-result indicator has no continuous analogue, so

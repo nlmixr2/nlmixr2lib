@@ -90,8 +90,8 @@ FDA_2012_eszopiclone <- function() {
     lvc <- log(89.8); label("Apparent volume V/F at 40 kg (L)") # Table 2 'Apparent volume of distribution - V/F (L)' 89.8 (%SEM 3.4); reference weight not printed, 40 kg chosen by the maintainers
 
     # Body weight power effects (Table 2)
-    e_wt_cl <- 0.425; label("Power exponent of WT/40 on CL/F (unitless)") # Table 2 'Effect of weight on CL/F as a power function' 0.425 (%SEM 13.7)
-    e_wt_vc <- 0.720; label("Power exponent of WT/40 on V/F (unitless)") # Table 2 'Effect of weight on V/F as a power function' 0.720 (%SEM 11.7)
+    cov_wt_cl <- 0.425; label("Power exponent of WT/40 on CL/F (unitless)") # Table 2 'Effect of weight on CL/F as a power function' 0.425 (%SEM 13.7)
+    cov_wt_vc <- 0.720; label("Power exponent of WT/40 on V/F (unitless)") # Table 2 'Effect of weight on V/F as a power function' 0.720 (%SEM 11.7)
 
     # Between-subject variability. Table 2 prints IIV as %CV = 100 *
     # sqrt(omega^2), the NONMEM convention, so omega^2 = (CV/100)^2. The
@@ -113,8 +113,8 @@ FDA_2012_eszopiclone <- function() {
   model({
     ka <- exp(lka + etalka)
     tlag <- exp(ltlag + etaltlag)
-    cl <- exp(lcl + etalcl) * (WT / 40)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 40)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 40)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 40)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot

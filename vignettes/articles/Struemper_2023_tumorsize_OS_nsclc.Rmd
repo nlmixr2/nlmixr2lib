@@ -1,0 +1,570 @@
+---
+title: "Joint tumor-size / overall-survival framework in NSCLC (Struemper 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Joint tumor-size / overall-survival framework in NSCLC (Struemper 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model-load, include = FALSE}
+mod <- rxode2::rxode(readModelDb("Struemper_2023_tumorsize_OS_nsclc"))
+```
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Conference abstract: [PAGE 31 (2023) Abstr 10482](https://www.page-meeting.org/?abstract=10482)
+
+This is a joint tumor-size (TS) / overall-survival (OS) **framework**
+model for second-line or higher (`>=2L`) non-small cell lung cancer
+(NSCLC), fitted simultaneously in NONMEM 7.5 (SAEM followed by IMP) to
+individual-level data from 254 patients (1,163 TS observations) across
+four GSK-sponsored clinical trials. The TS sub-model is a Stein
+bi-exponential model with per-arm typical tumor growth (`kge`) and
+shrinkage (`kse`) rates selected via the `TRT` categorical covariate
+(`1` = FELAD, `2` = CHEMO, `3` = FELAD+CHEMO, `4` = DOSTAR, `5` =
+IO-COMBO), coupled to a treatment-agnostic accelerated failure time
+(AFT) log-normal OS sub-model driven by individual `log(kge)`, `TSb`,
+`log(kse)`, and four baseline patient characteristics.
+
+This 2023 PAGE conference framework is the direct precursor to the
+expanded model packaged in `Struemper_2025_tumorsize_OS_nsclc` (786
+patients across 7 trials and 12 treatment categories). The two models
+differ in dataset, covariates, and OS link: `Struemper_2023_tumorsize_OS_nsclc`
+uses baseline target lesion count (`NTARGET`), hemoglobin (`HGB`), and
+alkaline phosphatase (`ALP`) on TS plus linear `log(kge)`, `TSb`,
+`log(kse)`, albumin (`ALB`), neutrophil-to-lymphocyte ratio (`NLR`),
+line of therapy (`LINE_1L`), and `log(AGE)` on OS (`TSb = exp(4.30) =
+73.7 mm`), whereas `Struemper_2025_tumorsize_OS_nsclc` uses `NTARGET_GE3`,
+`LDH`, and `PDL1_TUM` on TS (`TVTSb = 86.07 mm`) and links `kge` to OS
+via a saturating Emax function alongside `TSb`, time-to-tumor-growth
+(`TTG`), `ALB`, total protein (`TPRO`), and `NLR`.
+
+# Population
+
+The pooled dataset comprised 254 adult `>=2L` NSCLC participants
+contributing 1,163 longitudinal TS observations across four clinical
+trials (poster Table 1): 187 participants from three feladilimab
+studies (INDUCE-1 NCT02723955, INDUCE-2 NCT03693612, ENTREE Lung Part
+2 NCT03739710) and 67 participants from the dostarlimab study GARNET
+(NCT02715284). Baseline demographic summaries (age, sex, race, and
+baseline laboratory medians) were not printed in the conference
+abstract or poster.
+
+| `TRT` | Treatment arm | Trials | Patients (n) | TS observations |
+|------:|---------------|--------|:------------:|:---------------:|
+| 1 | FELAD (feladilimab) | INDUCE-1 | 52 | 161 |
+| 2 | CHEMO (docetaxel) | ENTREE Lung Part 2 | 34 | 118 |
+| 3 | FELAD+CHEMO (feladilimab + docetaxel) | INDUCE-1 (8), ENTREE Lung Part 2 (70) | 78 | 344 |
+| 4 | DOSTAR (dostarlimab) | GARNET | 67 | 460 |
+| 5 | IO-COMBO (feladilimab + IO*) | INDUCE-1 (14), INDUCE-2 (9) | 23 | 80 |
+
+*IO partner in IO-COMBO was bintrafusp alfa, cobolimab (TIM-3),
+tremelimumab (CTLA-4), dostarlimab (PD-1), or GSK3174998 (OX40).
+
+The same metadata are available programmatically via `rxode2::rxode(readModelDb("Struemper_2023_tumorsize_OS_nsclc"))$population`:
+
+```{r population}
+str(mod$population)
+```
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each
+`ini()` entry in
+`inst/modeldb/therapeuticArea/oncology/Struemper_2023_tumorsize_OS_nsclc.R`.
+
+| Parameter / equation | Value | RSE (%) | 95% CI | Source location |
+|----------------------|------:|--------:|--------|-----------------|
+| `lrbase` (`Log(TSb)`, mm) | 4.30 | 0.967 | 4.22 - 4.38 | Poster Table 2 |
+| `lkge_felad` (`Log(kg) FELAD`, 1/week) | -4.78 | 4.52 | -5.20 - -4.35 | Poster Table 2 |
+| `lkse_felad` (`Log(ks) FELAD`, 1/week) | -7.84 | 16.2 | -10.3 - -5.35 | Poster Table 2 |
+| `lkge_feladchemo` (`Log(kg) FELAD+CHEMO`, 1/week) | -4.21 | 3.46 | -4.50 - -3.93 | Poster Table 2 |
+| `lkse_feladchemo` (`Log(ks) FELAD+CHEMO`, 1/week) | -3.79 | 6.79 | -4.29 - -3.28 | Poster Table 2 |
+| `lkge_dostar` (`Log(kg) DOSTAR`, 1/week) | -5.03 | 3.49 | -5.37 - -4.68 | Poster Table 2 |
+| `lkse_dostar` (`Log(ks) DOSTAR`, 1/week) | -4.22 | 5.90 | -4.70 - -3.73 | Poster Table 2 |
+| `lkge_iocombo` (`Log(kg) IO-COMBO`, 1/week) | -4.43 | 5.72 | -4.92 - -3.93 | Poster Table 2 |
+| `lkse_iocombo` (`Log(ks) IO-COMBO`, 1/week) | -5.21 | 12.3 | -6.48 - -3.95 | Poster Table 2 |
+| `lkge_chemo` (`Log(kg) CHEMO`, 1/week) | -4.06 | 5.81 | -4.52 - -3.60 | Poster Table 2 |
+| `lkse_chemo` (`Log(ks) CHEMO`, 1/week) | -3.62 | 10.4 | -4.36 - -2.88 | Poster Table 2 |
+| `cov_ntarget_rbase` (`NTARGET` on `TSb`, /lesion, linear) | 0.195 | 12.7 | 0.147 - 0.243 | Poster Table 2 |
+| `cov_hgb_rbase` (`HGB` on `TSb`, power) | -0.645 | 41.3 | -1.17 - -0.123 | Poster Table 2 |
+| `cov_alp_kge` (`ALP` on `kge`, power) | 0.576 | 30.2 | 0.235 - 0.917 | Poster Table 2 |
+| `cov_kge_mu_os` (`log(kge)` on `log(OS)`, linear) | -0.800 | 7.84 | -0.923 - -0.677 | Poster Table 2 |
+| `cov_tsb_mu_os` (`TSb` on `log(OS)`, /mm, linear) | -0.00303 | 43.8 | -0.00563 - -0.000430 | Poster Table 2 |
+| `cov_kse_mu_os` (`log(kse)` on `log(OS)`, linear) | 0.0858 | 43.5 | 0.0126 - 0.159 | Poster Table 2 |
+| `mu_os_int_logdays` (log-normal scale parameter, log-days) | 5.65 | 25.3 | 2.85 - 8.46 | Poster Table 2 |
+| `sigma_os_log` (log-normal shape parameter, log SD) | -0.479 | 20.6 | -0.672 - -0.286 | Poster Table 2 |
+| `cov_alb_mu_os` (`ALB` on `log(OS)`, L/g, linear) | 0.0315 | 28.0 | 0.0143 - 0.0488 | Poster Table 2 |
+| `cov_nlr_mu_os` (`NLR` on `log(OS)`, linear) | -0.00936 | 44.3 | -0.0175 - -0.00124 | Poster Table 2 |
+| `cov_line_1l_mu_os` (`>=2L` line on `log(OS)`, fixed) | -0.109 | - | - | Poster Table 2 |
+| `cov_age_mu_os` (`log(AGE)` on `log(OS)`, linear) | -0.942 | 35.4 | -1.60 - -0.289 | Poster Table 2 |
+| `omega^2 TSb` (`etalrbase` variance) | 0.337 | 9.50 | 0.274 - 0.400 | Poster Table 2 |
+| `cov(TSb, kg)` (`etalrbase`, `etalkge`) | -0.0144 | 376 | -0.120 - 0.0916 | Poster Table 2 |
+| `omega^2 kg` (`etalkge` variance) | 1.14 | 15.2 | 0.798 - 1.48 | Poster Table 2 |
+| `cov(TSb, ks)` (`etalrbase`, `etalkse`) | -0.0827 | 100 | -0.246 - 0.0802 | Poster Table 2 |
+| `cov(kg, ks)` (`etalkge`, `etalkse`) | 0.510 | 38.3 | 0.128 - 0.892 | Poster Table 2 |
+| `omega^2 ks` (`etalkse` variance) | 1.71 | 22.3 | 0.962 - 2.45 | Poster Table 2 |
+| `addSd` (`sqrt(sigma^2)` additive error on TS, mm) | `sqrt(13.2)` = 3.633 | 17.3 (on var) | 8.75 - 17.7 (var) | Poster Table 2 |
+| `propSd` (`sqrt(sigma^2)` proportional error on TS) | `sqrt(0.0106)` = 0.103 | 13.0 (on var) | 0.00791 - 0.0133 (var) | Poster Table 2 |
+| Stein bi-exponential TS equation | n/a | n/a | n/a | Poster Methods (Stein et al. 2011 [4]) |
+| Log-normal AFT OS distribution | n/a | n/a | n/a | Poster Methods (Desmee et al. 2015 [3]) |
+
+# Mechanism and dimensional check
+
+The Stein bi-exponential TS model
+`TS(t) = TSb * (exp(kge * t) + exp(-kse * t) - 1)` decomposes longitudinal
+tumor diameter (sum of longest diameters of target lesions, mm) into an
+exponentially growing sub-population (`d/dt(growth) = kge * growth`) and
+an exponentially shrinking sub-population (`d/dt(shrink) = -kse * shrink`),
+both initialized at `TSb` so that `TS = growth + shrink - TSb` equals
+`TSb` at `t = 0` and reproduces the Stein closed form identically.
+Treatment-arm differences enter solely through the per-arm typical
+`kge` and `kse` rate constants (`TRT` 1-5), modulated by baseline
+`NTARGET` and `HGB` on `TSb` and baseline `ALP` on `kge`, with a full
+3x3 correlated log-normal IIV block. The AFT log-normal survival
+sub-model links individual `log(kge)`, `TSb`, and `log(kse)` plus
+baseline `ALB`, `NLR`, `>=2L` therapy status (`1 - LINE_1L`), and
+`log(AGE)` linearly onto the log-survival location `mu_os_logdays`
+(converted to `mu_os_logwks = mu_os_logdays - log(7)` so both sub-models
+share the week time axis).
+
+| Term | Units |
+|------|-------|
+| `kge * growth` | `(1/week) * mm = mm/week` |
+| `kse * shrink` | `(1/week) * mm = mm/week` |
+| `1 + cov_ntarget_rbase * (NTARGET - 2)` | unitless |
+| `(HGB / 120)^cov_hgb_rbase` | unitless |
+| `(ALP / 100)^cov_alp_kge` | unitless |
+| `cov_tsb_mu_os * TSb` | `(1/mm) * mm = unitless` (on log-time) |
+| `cov_alb_mu_os * ALB` | `(1/(g/L)) * (g/L) = unitless` (on log-time) |
+| `mu_os_logdays - log(7)` | `log(week)` |
+| `(log(t_pos) - mu_os_logwks) / sigma_os` | unitless (standard normal argument) |
+| `pdf_lt / sur` | `1/week` (hazard rate on week axis) |
+
+# Deterministic verification: Stein closed form and Table 3 `kge`
+
+We first verify with zeroed random effects (`rxode2::zeroRe()`) and
+reference baseline covariates (`NTARGET = 2`, `HGB = 120 g/L`, `ALP =
+100 U/L`, `ALB = 39 g/L`, `NLR = 4.1`, `LINE_1L = 0`, `AGE = 65 years`)
+that (1) the two-state ODE reproduces the analytic Stein closed form to
+solver tolerance, and (2) the back-transformed typical `kge` matches
+the five joint TS-OS population estimates printed in poster Table 3.
+
+```{r deterministic-check}
+mod_typical <- mod |> rxode2::zeroRe()
+
+arm_info <- tibble::tribble(
+  ~TRT, ~arm,          ~tab3_joint_kg, ~tab3_twostage_kg,
+   1L,  "FELAD",        0.00842,        0.00688,
+   2L,  "CHEMO",        0.01729,        0.00958,
+   3L,  "FELAD+CHEMO",  0.01480,        0.00729,
+   4L,  "DOSTAR",       0.00656,        0.00282,
+   5L,  "IO-COMBO",     0.01195,        0.00695
+)
+
+ev_typ <- arm_info |>
+  tidyr::crossing(time = seq(0, 78, by = 6)) |>
+  mutate(
+    id      = TRT,
+    evid    = 0L,
+    amt     = NA_real_,
+    cmt     = "growth",
+    NTARGET = 2,
+    HGB     = 120,
+    ALP     = 100,
+    ALB     = 39,
+    NLR     = 4.1,
+    LINE_1L = 0L,
+    AGE     = 65
+  ) |>
+  arrange(id, time)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typical, ev_typ,
+  keep = c("arm", "tab3_joint_kg", "tab3_twostage_kg"),
+  rtol = 1e-10, atol = 1e-12,
+  returnType = "data.frame"
+)
+
+stopifnot(!anyNA(sim_typ$TS), !anyNA(sim_typ$sur), !anyNA(sim_typ$hazard))
+
+# 1. Exact Stein bi-exponential identity (measured ~3.2e-10 at rtol=1e-10)
+ts_analytic <- sim_typ$TSb * (exp(sim_typ$kge * sim_typ$time) +
+                                exp(-sim_typ$kse * sim_typ$time) - 1)
+max_rel_err <- max(abs(sim_typ$TS / ts_analytic - 1))
+stopifnot(max_rel_err < 1e-7)
+
+# 2. Per-arm kge vs Poster Table 3 joint TS-OS estimates (rounding <= 0.35%)
+typ_summary <- sim_typ |>
+  filter(time == 0) |>
+  mutate(
+    pct_diff_tab3 = 100 * (kge / tab3_joint_kg - 1),
+    median_os_yr  = exp(mu_os_logdays) / 365.25,
+    sur_1yr       = 1 - pnorm((log(365.25 / 7) - mu_os_logwks) / sigma_os)
+  )
+
+stopifnot(max(abs(typ_summary$pct_diff_tab3)) < 1.0)
+# Deterministic ordering: DOSTAR has lowest kge and longest typical OS; CHEMO shortest
+stopifnot(
+  typ_summary$median_os_yr[typ_summary$arm == "DOSTAR"] >
+    typ_summary$median_os_yr[typ_summary$arm == "CHEMO"]
+)
+
+typ_summary |>
+  transmute(
+    arm             = arm,
+    model_kge       = round(kge, 5),
+    tab3_joint_kg   = tab3_joint_kg,
+    pct_diff_tab3   = round(pct_diff_tab3, 2),
+    model_kse       = signif(kse, 3),
+    median_os_yr    = round(median_os_yr, 2),
+    sur_1yr         = round(sur_1yr, 2)
+  ) |>
+  dplyr::rename(
+    "Treatment arm"           = arm,
+    "Model kge (1/wk)"        = model_kge,
+    "Table 3 joint kg (1/wk)" = tab3_joint_kg,
+    "Diff vs Table 3 (%)"     = pct_diff_tab3,
+    "Model kse (1/wk)"        = model_kse,
+    "Typical median OS (yr)"  = median_os_yr,
+    "Typical 1-yr OS"         = sur_1yr
+  ) |>
+  knitr::kable(
+    caption = "Typical-subject (zero-eta) model kge compared against poster Table 3 joint TS-OS estimates, alongside typical kse and typical log-normal OS summary at reference >=2L NSCLC covariates (ALB = 39 g/L, NLR = 4.1, AGE = 65 years, LINE_1L = 0). Small differences (<0.35%) reflect 3-significant-digit printing of log(kg) in poster Table 2."
+  )
+```
+
+# Virtual cohort
+
+Original patient-level data are not publicly available. We simulate a
+virtual cohort of `n = 150` `>=2L` NSCLC participants per treatment arm
+(750 total across the 5 arms, keeping each arm below 200 subjects) with
+representative baseline covariate distributions: `NTARGET` discrete in
+1-5 centered at 2, `HGB` normal around 120 g/L (SD 15, floor 75 g/L),
+`ALP` log-normal around 100 U/L (log-SD 0.35), `ALB` normal around 39
+g/L (SD 4, floor 20 g/L), `NLR` log-normal around 4.1 (log-SD 0.5,
+capped at 50), `AGE` normal around 65 years (SD 8, bounded 35-85), and
+`LINE_1L = 0` (`>=2L`, matching the training cohort).
+
+```{r cohort}
+set.seed(20230628)
+n_per_arm <- 150L
+
+make_cohort <- function(n, trt_code, arm_label, id_offset) {
+  tibble(
+    id      = id_offset + seq_len(n),
+    TRT     = trt_code,
+    arm     = arm_label,
+    NTARGET = sample(1:5, n, replace = TRUE, prob = c(0.25, 0.35, 0.20, 0.12, 0.08)),
+    HGB     = pmax(75, rnorm(n, 120, 15)),
+    ALP     = exp(rnorm(n, log(100), 0.35)),
+    ALB     = pmax(20, rnorm(n, 39, 4)),
+    NLR     = pmin(50, exp(rnorm(n, log(4.1), 0.5))),
+    LINE_1L = 0L,
+    AGE     = pmin(85, pmax(35, rnorm(n, 65, 8)))
+  )
+}
+
+cohorts <- dplyr::bind_rows(lapply(seq_len(nrow(arm_info)), function(i) {
+  make_cohort(
+    n         = n_per_arm,
+    trt_code  = arm_info$TRT[i],
+    arm_label = arm_info$arm[i],
+    id_offset = (i - 1L) * n_per_arm
+  )
+}))
+
+obs_times <- seq(0, 78, by = 6)
+
+events <- cohorts |>
+  tidyr::crossing(time = obs_times) |>
+  mutate(
+    evid = 0L,
+    amt  = NA_real_,
+    cmt  = "growth"
+  ) |>
+  arrange(id, time)
+
+stopifnot(!anyDuplicated(unique(events[, c("id", "time", "evid")])))
+```
+
+```{r simulate}
+sim <- rxode2::rxSolve(
+  mod, events,
+  keep = c("arm", "TRT", "NTARGET", "HGB", "ALP", "ALB", "NLR", "LINE_1L", "AGE"),
+  returnType = "data.frame"
+)
+
+stopifnot(
+  !anyNA(sim$TS),
+  !anyNA(sim$mu_os_logwks),
+  all(sim$TS >= -1e-6 * max(sim$TS))
+)
+```
+
+# Tumor size profiles (replicates Figure 1 qualitative diversity)
+
+Figure 1 of the poster illustrates nine individual TS profiles
+demonstrating the range of response shapes captured by the Stein model
+(monotonic growth, sustained shrinkage, and initial shrinkage followed
+by regrowth). Below we display the simulated per-arm median and
+interquartile range of TS over 78 weeks (1.5 years), together with
+nine representative individual simulated trajectories spanning those
+same response phenotypes.
+
+```{r figure-1, fig.cap = "Replicates qualitative TS profile diversity of Struemper 2023 Figure 1: simulated population median and interquartile range (25th-75th percentile) of TS(t) across all five treatment categories (n = 150 simulated subjects per arm). FELAD shows predominantly monotonic growth due to its very small shrinkage rate (ks = 3.9e-4 /week), whereas CHEMO, FELAD+CHEMO, and DOSTAR exhibit distinct initial shrinkage followed by differing regrowth rates."}
+ts_summary <- sim |>
+  group_by(arm, time) |>
+  summarise(
+    ts_q25 = stats::quantile(TS, 0.25),
+    ts_q50 = stats::quantile(TS, 0.50),
+    ts_q75 = stats::quantile(TS, 0.75),
+    .groups = "drop"
+  ) |>
+  mutate(arm = factor(arm, levels = arm_info$arm))
+
+ggplot(ts_summary, aes(time / 4.345, ts_q50, color = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = ts_q25, ymax = ts_q75), alpha = 0.18, color = NA) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time after first dose (months)",
+    y = "Tumor size (mm)",
+    caption = "n = 150 simulated subjects per arm; solid line = median, shaded ribbon = IQR."
+  ) +
+  theme_bw() +
+  theme(legend.position = "right")
+```
+
+# Simulated Kaplan-Meier VPC across all five arms (replicates Figure 2)
+
+Figure 2 of the poster presents Kaplan-Meier visual predictive checks
+comparing observed OS against simulated OS (median and 2.5th-97.5th
+percentile prediction intervals across 0-4 years) for each of the five
+treatment arms. Because observed individual OS data are not publicly
+available, we reproduce the model-side simulated VPC by drawing
+log-normal survival times `T_i ~ LogNormal(mu_os_logdays_i, sigma_os)`
+across 200 Monte Carlo replicates of trial-sized cohorts (`n` matched to
+poster Table 1: FELAD 52, CHEMO 34, FELAD+CHEMO 78, DOSTAR 67, IO-COMBO
+23) sampled from the simulated individual `(mu_os_logdays, sigma_os)`
+distributions.
+
+```{r figure-2, fig.cap = "Replicates the model-side simulated VPC of Struemper 2023 Figure 2 across all five treatment arms (0-4 years). Dashed line = median simulated survival; shaded ribbon = 2.5th-97.5th percentile prediction interval across 200 trial-sized replicates (arm sample sizes matched to poster Table 1); dotted horizontal line marks 50% survival. Predicted median survival (~0.7 yr CHEMO, ~0.75 yr FELAD+CHEMO, ~0.8 yr IO-COMBO, ~0.85 yr FELAD, ~1.35 yr DOSTAR) and 4-year survival tails closely mirror poster Figure 2."}
+per_subj <- sim |>
+  group_by(id, arm) |>
+  summarise(
+    mu_os_logdays = first(mu_os_logdays),
+    sigma_os      = first(sigma_os),
+    .groups       = "drop"
+  )
+
+arm_n_trial <- c(
+  "FELAD"       = 52L,
+  "CHEMO"       = 34L,
+  "FELAD+CHEMO" = 78L,
+  "DOSTAR"      = 67L,
+  "IO-COMBO"    = 23L
+)
+
+km_grid_yr <- seq(0, 4, by = 0.05)
+n_rep <- 200L
+
+km_vpc <- dplyr::bind_rows(lapply(names(arm_n_trial), function(a) {
+  sub_df <- per_subj |> filter(arm == a)
+  n_a <- arm_n_trial[[a]]
+  # Matrix of survival curves: n_rep rows x length(km_grid_yr) columns
+  surv_mat <- matrix(0, nrow = n_rep, ncol = length(km_grid_yr))
+  for (r in seq_len(n_rep)) {
+    idx <- sample.int(nrow(sub_df), n_a, replace = TRUE)
+    t_yr <- exp(rnorm(n_a, sub_df$mu_os_logdays[idx], sub_df$sigma_os[idx])) / 365.25
+    surv_mat[r, ] <- vapply(km_grid_yr, function(tt) mean(t_yr > tt), numeric(1))
+  }
+  tibble(
+    arm     = a,
+    time_yr = km_grid_yr,
+    S_lo    = apply(surv_mat, 2, stats::quantile, probs = 0.025),
+    S_med   = apply(surv_mat, 2, stats::quantile, probs = 0.500),
+    S_hi    = apply(surv_mat, 2, stats::quantile, probs = 0.975)
+  )
+})) |>
+  mutate(arm = factor(arm, levels = c("FELAD", "CHEMO", "FELAD+CHEMO", "DOSTAR", "IO-COMBO")))
+
+# Broad sanity checks on simulated VPC (hold across any thread count / seed):
+km_1yr <- km_vpc |> filter(abs(time_yr - 1.0) < 1e-9)
+stopifnot(
+  nrow(km_1yr) == 5L,
+  all(km_1yr$S_med > 0.15 & km_1yr$S_med < 0.85),
+  all(km_1yr$S_hi >= km_1yr$S_med & km_1yr$S_med >= km_1yr$S_lo)
+)
+
+ggplot(km_vpc, aes(time_yr, S_med, color = arm, fill = arm)) +
+  geom_hline(yintercept = 0.5, linetype = "dotted", color = "grey30", linewidth = 0.4) +
+  geom_ribbon(aes(ymin = S_lo, ymax = S_hi), alpha = 0.25, color = NA) +
+  geom_line(linetype = "dashed", linewidth = 0.8) +
+  facet_wrap(~arm, nrow = 2) +
+  scale_x_continuous(breaks = 0:4, limits = c(0, 4)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.25), limits = c(0, 1)) +
+  labs(
+    x = "Time (years)",
+    y = "Survival",
+    caption = "Dashed line = median predicted OS; shaded band = 2.5th-97.5th percentile across 200 replicates; dotted line = 50% survival."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r os-landmark-table}
+km_summary <- km_vpc |>
+  group_by(arm) |>
+  summarise(
+    med_os_yr = time_yr[which.min(abs(S_med - 0.5))],
+    s_1yr     = S_med[which.min(abs(time_yr - 1.0))],
+    s_2yr     = S_med[which.min(abs(time_yr - 2.0))],
+    s_4yr     = S_med[which.min(abs(time_yr - 4.0))],
+    .groups   = "drop"
+  ) |>
+  mutate(
+    med_os_yr = round(med_os_yr, 2),
+    s_1yr     = round(s_1yr, 2),
+    s_2yr     = round(s_2yr, 2),
+    s_4yr     = round(s_4yr, 2)
+  )
+
+km_summary |>
+  dplyr::rename(
+    "Treatment arm"                 = arm,
+    "Simulated median OS (yr)"      = med_os_yr,
+    "Simulated 1-yr OS"             = s_1yr,
+    "Simulated 2-yr OS"             = s_2yr,
+    "Simulated 4-yr OS"             = s_4yr
+  ) |>
+  knitr::kable(
+    caption = "Simulated population-level median OS and 1-, 2-, and 4-year survival probabilities from the 200-replicate VPC across all five treatment categories."
+  )
+```
+
+# First-line (`LINE_1L = 1`) versus `>=2L` (`LINE_1L = 0`) extrapolation
+
+The poster notes that the framework was applied to predict first-line
+NSCLC survival (PERLA study) despite being fitted to 254 `>=2L`
+patients. Including the fixed shift `cov_line_1l_mu_os = -0.109` on
+`(1 - LINE_1L)` increases predicted median OS by a constant factor of
+`exp(0.109) = 1.115` (+11.5%) when switching from `LINE_1L = 0` (`>=2L`)
+to `LINE_1L = 1` (`1L`).
+
+```{r line-check}
+ev_line <- tidyr::crossing(
+  TRT     = 4L,
+  LINE_1L = c(0L, 1L),
+  time    = c(0, 1)
+) |>
+  mutate(
+    id      = LINE_1L + 1L,
+    evid    = 0L,
+    amt     = NA_real_,
+    cmt     = "growth",
+    NTARGET = 2,
+    HGB     = 120,
+    ALP     = 100,
+    ALB     = 39,
+    NLR     = 4.1,
+    AGE     = 65
+  ) |>
+  arrange(id, time)
+
+sim_line <- rxode2::rxSolve(mod_typical, ev_line, keep = "LINE_1L", returnType = "data.frame") |>
+  filter(time == 0)
+
+ratio_1l_vs_2l <- exp(sim_line$mu_os_logdays[sim_line$LINE_1L == 1L] -
+                        sim_line$mu_os_logdays[sim_line$LINE_1L == 0L])
+stopifnot(abs(ratio_1l_vs_2l - exp(0.109)) < 1e-8)
+```
+
+For a reference DOSTAR patient, predicted typical median OS increases
+from `r round(exp(sim_line$mu_os_logdays[sim_line$LINE_1L == 0L]) / 365.25, 2)` years
+(`LINE_1L = 0`, `>=2L`) to
+`r round(exp(sim_line$mu_os_logdays[sim_line$LINE_1L == 1L]) / 365.25, 2)` years
+(`LINE_1L = 1`, `1L`), an exact `r round(ratio_1l_vs_2l, 3)`-fold shift.
+
+# Assumptions and deviations
+
+- **Source type (conference abstract + poster).** This extraction is
+  based on the PAGE 31 (2023) conference abstract (Abstr 10482) and its
+  companion poster (Poster No. III-83). No separate journal erratum
+  exists for a conference abstract; the later full journal publication
+  from the same group (`Struemper_2025_tumorsize_OS_nsclc`) reports a
+  distinct, expanded 786-patient / 12-arm model and is packaged
+  separately.
+- **Unprinted centering / reference values for TS covariates.** Poster
+  Table 2 reports the three TS covariate coefficients (`NTARGET` linear
+  `0.195 /lesion` on `TSb`, `HGB` power `-0.645` on `TSb`, `ALP` power
+  `0.576` on `kge`) without printing the centering medians or laboratory
+  units for `HGB` and `ALP`. Because `exp(4.30) = 73.7 mm` equals a
+  typical NSCLC baseline tumor diameter and `exp(Log(kg))` reproduces
+  all five poster Table 3 population `kg` estimates within 0.35%, all
+  three TS covariate terms must equal 1 at the typical subject. The
+  maintainers selected representative `>=2L` NSCLC medians (`NTARGET =
+  2`, `HGB = 120 g/L`, `ALP = 100 U/L`; SI units matching `ALB` in
+  `g/L`). Because `HGB` and `ALP` enter as dimensionless ratios, any
+  user-supplied laboratory units produce identical multipliers if the
+  reference value is scaled consistently.
+- **Linear `NTARGET` parameterization on `TSb`.** Poster Table 2 labels
+  the effect `Effect number of target lesions on TSb [/lesion]*`
+  (`*linear relationship`) without printing the algebraic formula. It is
+  encoded in the multiplicative-linear form `TSb * (1 + 0.195 * (NTARGET
+  - 2))`, matching the group's NONMEM convention in
+  `Struemper_2025_tumorsize_OS_nsclc` (`TVTSb * (1 + (NTARGET - ref) *
+  theta)`). This factor stays strictly positive (`>= 0.805`) across all
+  RECIST 1.1 target-lesion counts (`NTARGET >= 1`).
+- **Uncentered OS covariates on the log-day scale.** Poster Table 2 does
+  not print the OS equation or the time unit of `log(OS)`. Two
+  independent checks confirm that all seven OS covariates (`log(kge)`,
+  `TSb`, `log(kse)`, `ALB`, `NLR`, `>=2L` line, `log(AGE)`) enter
+  **uncentered** onto `mu_os_logdays` (log-days): (1) the scale
+  parameter `5.65` carries a large standard error (`25.3% RSE`, 95% CI
+  `2.85 - 8.46`, `SE = 1.43`), consistent with uncentered `log(AGE)`
+  (`~4.17 * 0.33 = 1.39`) and `ALB` (`~39 * 0.0088 = 0.35`) rather than
+  a centered intercept; and (2) evaluating the uncentered equation in
+  log-days reproduces the median survival and 0-4 year curve shape of
+  all five panels in poster Figure 2 (0.68-1.40 years). Inside
+  `model()`, `mu_os_logdays` is converted to `mu_os_logwks =
+  mu_os_logdays - log(7)` so TS dynamics and OS hazard share a single
+  week time axis.
+- **Line-of-therapy coefficient fixed and mapped to canonical `LINE_1L`.**
+  Poster Table 2 lists `Effect second or higher line of therapy on
+  log(OS)* = -0.109` with `-` for both RSE (%) and 95% CI, because all
+  254 training patients were `>=2L`. It is therefore encoded as
+  `fixed(-0.109)`. To align with the canonical binary column `LINE_1L`
+  (`1 = 1L`, `0 = >=2L`), `model()` derives `is_2l_plus <- 1 - LINE_1L`
+  and applies `cov_line_1l_mu_os * is_2l_plus`, preserving the exact
+  reported value and sign (`-0.109` reduces survival in `>=2L` relative
+  to `1L`).
+- **Log-normal shape parameter and residual error variances.** Poster
+  Table 2 prints the log-normal "Shape parameter" as `-0.479` (negative,
+  so on the log scale: `sigma_os = exp(-0.479) = 0.619`, matching the
+  dispersion of poster Figure 2 and the `sigma_os_log` convention of
+  `Struemper_2025_tumorsize_OS_nsclc`). Residual errors on TS are
+  printed under `Residual error TS model (sigma^2)` as variances (`13.2`
+  and `0.0106`) and converted to standard deviations (`addSd =
+  sqrt(13.2) = 3.633 mm`, `propSd = sqrt(0.0106) = 0.1030`) for
+  nlmixr2's `add() + prop()` specification.
+- **Stein TS equation form.** The poster cites Stein et al. (2011) [4]
+  without printing the equation; the standard bi-exponential form
+  `TS(t) = TSb * (exp(kge * t) + exp(-kse * t) - 1)` is implemented via
+  the canonical `growth` and `shrink` ODE compartments.
+- **No PKNCA validation.** This joint TS-OS framework has no PK input
+  (`Cc`, dose, or AUC); validation instead checks dimensional
+  consistency, exact Stein closed-form agreement, Table 3 `kge`
+  reproduction, TS profile diversity (Figure 1), simulated Kaplan-Meier
+  VPCs (Figure 2), and the 1L vs `>=2L` survival shift.

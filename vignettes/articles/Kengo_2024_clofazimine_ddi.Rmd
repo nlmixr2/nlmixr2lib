@@ -98,7 +98,7 @@ reported variability as %CV = sqrt(omega^2) * 100, so each variance is
 | `lfdepot` | `fixed(log(1))` | Table 2, pre-hepatic bioavailability fixed (footnotes b, d) |
 | `lq_liver` | `fixed(log(72.4))` L/h | Table 2 hepatic flow at FFM 42 kg (footnote f) |
 | `fu` | `fixed(0.95)` | Table 2 unbound fraction 95% (footnote f) |
-| `e_ffm_cl`, `e_ffm_vc` | `fixed(0.75)`, `fixed(1)` | Methods, "Pharmacokinetic modeling" |
+| `cov_ffm_cl`, `cov_ffm_vc` | `fixed(0.75)`, `fixed(1)` | Methods, "Pharmacokinetic modeling" |
 | `etalclint` | 0.026244 | Table 2 BSV in clearance 16.2% |
 | `etabvv_clint_1/_2` | 0.033856 | Table 2 BVV in clearance 18.4% |
 | `etaiov_ka_1.._4` | 0.889249 | Table 2 BOV in ka 94.3% |
@@ -131,8 +131,8 @@ reported variability as %CV = sqrt(omega^2) * 100, so each variance is
 | `lvc` | `log(98.5)` L | Table 2 volume |
 | `lka`, `lmtt`, `lntr` | `log(2.05)` 1/h, `log(1.32)` h, `log(15.7)` | Table 2 |
 | `lfdepot` | `fixed(log(1))` | Table 2 (footnote b) |
-| `e_crcl_cl` | 0.00470 per mL/min | Table 2 effect of CLCR, +4.70% per +10 mL/min; Results paragraph 5 ("from the median") |
-| `e_conmed_clofazimine_cl` | -0.148 | Table 2 effect of clofazimine on clearance, -14.8% |
+| `cov_crcl_cl` | 0.00470 per mL/min | Table 2 effect of CLCR, +4.70% per +10 mL/min; Results paragraph 5 ("from the median") |
+| `cov_conmed_clofazimine_cl` | -0.148 | Table 2 effect of clofazimine on clearance, -14.8% |
 | `etalcl` | 0.033489 | Table 2 BSV in clearance 18.3% |
 | `etabvv_cl_1/_2` | 0.0289 | Table 2 BVV in clearance 17.0% |
 | `etaiov_ka_2/_4`, `etaiov_mtt_2/_4`, `etaiov_fdepot_2/_4` | 1.3924, 0.197136, 0.046225 | Table 2 BOV in ka 118%, MTT 44.4%, F 21.5% |

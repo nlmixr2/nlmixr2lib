@@ -219,7 +219,7 @@ Westerhout_2012_acetaminophen_rat_pbpk <- function() {
     # epsilon values; interpreted as the NONMEM SIGMA diagonal (variance
     # scale). Back-transformed to a proportional residual SD via
     # sqrt(sigma^2). Per the canonical multi-output residual-error
-    # convention (parameter-names.md), the parent output Cc uses the
+    # convention (data-raw/registers/parameters/), the parent output Cc uses the
     # bare propSd and the named outputs use propSd_<output>.
     # =========================================================================
     propSd          <- sqrt(0.08); label("Proportional residual SD on plasma Cc (fraction)")        # Table I, rat: epsilon_plasma = 0.08 +/- 0.02 (variance); SD = sqrt(0.08)

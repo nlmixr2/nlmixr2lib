@@ -15,7 +15,7 @@ source_aliases:
     eqs A6-A7; `krac` is the body-weight scaling coefficient of `k_ra`.'
   from: bullet
 - alias: kr
-  note: '`kr` -- the spelling used in the `gut_lumen` entry of `compartment-names.md`
+  note: '`kr` -- the spelling used in the `gut_lumen` entry of `data-raw/registers/compartments/`
     and hard-coded as a `model()` constant in the `Ramachandran_2023_*_pbpk.R` family
     (`kr <- 0.17` in `Ramachandran_2023_rifampicin_pbpk.R` only; the ethambutol, isoniazid
     and pyrazinamide siblings carry `kr <- 0`, i.e. the recycling arm switched off).'

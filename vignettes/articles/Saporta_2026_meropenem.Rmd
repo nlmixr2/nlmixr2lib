@@ -986,7 +986,7 @@ stopifnot(
   they are not carried in the model file -- only the Figure 6 R-squared values
   are checkable.
 * **`IMMUNE_STATE` is a newly registered canonical covariate.** Ratified by the
-  maintainers with this extraction; see `inst/references/covariate-columns.md`.
+  maintainers with this extraction; see `data-raw/registers/covariates/`.
 * **`kphag` was broadened, and `lv_lung` / `lq_elf_lung` newly registered.** The
   register previously reserved `kphag` for the threshold-gated TMDD form; the
   ungated bacterial-phagocytosis case is now covered by the same canonical

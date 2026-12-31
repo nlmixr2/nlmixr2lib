@@ -1,5 +1,9 @@
 names:
 - peripheral3
 role: Third peripheral compartment in 4-compartment models.
+example_models:
+- Borghardt_2016_olodaterol.R
+- Jeong_2022_nafamostat.R
+- RigbyJones_2010_org25435.R
 gloss: canonical third peripheral compartment
 section: Standard drug-disposition compartments

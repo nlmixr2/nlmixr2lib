@@ -60,7 +60,7 @@ Wang_2022b_mycophenolic_acid <- function() {
     ldtlag2 <- log(5.78); label("Increment of the zero-order arm lag time over Tlag1, diffTlag2 (h)") # Table 2: theta_diffTlag2 = 5.78 (RSE 18.0%)
     lvc <- log(3.73); label("Apparent volume of distribution V/F (L)") # Table 2: theta_V = 3.73 (RSE 13.0%)
     lcl <- log(4.28); label("Apparent clearance CL/F at BSA = 1.23 m^2 (L/h)") # Table 2: theta_CL = 4.28 (RSE 6.53%)
-    e_bsa_cl <- 1.30; label("Power exponent of BSA / 1.23 on CL/F (unitless)") # Table 2: theta_CL-BSA = 1.30 (RSE 20.4%)
+    cov_bsa_cl <- 1.30; label("Power exponent of BSA / 1.23 on CL/F (unitless)") # Table 2: theta_CL-BSA = 1.30 (RSE 20.4%)
 
     # IIV: Table 2 reports the SD (omega) of each log-normal random effect
     # (Methods 2.2, ln(Pi) = ln(Ppop) + eta_pi with SD omega); the variance
@@ -103,7 +103,7 @@ Wang_2022b_mycophenolic_acid <- function() {
     dtlag2 <- exp(ldtlag2 + etaldtlag2)
     tlag2 <- tlag + dtlag2
     vc <- exp(lvc + etalvc)
-    cl <- exp(lcl + etalcl) * (BSA / 1.23)^e_bsa_cl
+    cl <- exp(lcl + etalcl) * (BSA / 1.23)^cov_bsa_cl
 
     kel <- cl / vc
 

@@ -120,8 +120,8 @@ Juul_2019_somapacitan <- function() {
     lvmax <- log(0.268); label("Apparent maximum elimination rate Vmax/F, 85 kg (mg/h)")            # Table 3 'Vmax/F (mg/h)' = 0.268 [0.238-0.298]
     lkm <- log(63.0); label("Michaelis constant for saturable elimination Km (ng/mL)")               # Table 3 'Km (ng/mL)' = 63.0 [59.2-66.9]
 
-    e_wt_vc <- 1.28; label("Power exponent of (WT/85) shared by K0/F, V1/F and Vmax/F (unitless)")   # Table 3 'theta BW K0, theta BW V1, theta BW Vmax' = 1.28 [1.13-1.44]
-    e_wt_ka <- -0.503; label("Power exponent of (WT/85) shared by Ka and Ktr (unitless)")            # Table 3 'theta BW Ka, theta BW Ktr' = -0.503 [-0.608 to -0.398]
+    cov_wt_vc <- 1.28; label("Power exponent of (WT/85) shared by K0/F, V1/F and Vmax/F (unitless)")   # Table 3 'theta BW K0, theta BW V1, theta BW Vmax' = 1.28 [1.13-1.44]
+    cov_wt_ka <- -0.503; label("Power exponent of (WT/85) shared by Ka and Ktr (unitless)")            # Table 3 'theta BW Ka, theta BW Ktr' = -0.503 [-0.608 to -0.398]
 
     # -------------------------------------------------------------------
     # PK/PD (Table 4, final PK/PD model): indirect response with an
@@ -132,10 +132,10 @@ Juul_2019_somapacitan <- function() {
     lec50 <- log(16.8); label("Somapacitan concentration at half-maximal stimulation EC50 (ng/mL)")  # Table 4 'EC50 (ng/mL)' = 16.8 [14.7-18.9]
     lemax <- log(15.1); label("Maximum increase in IGF-I production rate Emax, 85 kg (ng/mL/h)")    # Table 4 'Emax (ng/mL/h)' = 15.1 [14.2-16.0]
 
-    e_wt_kout <- -0.244; label("Power exponent of (WT/85) on Kout (unitless)")                       # Table 4 'theta BW Kout' = -0.244 [-0.403 to -0.0861]
-    e_wt_emax <- 0.460; label("Power exponent of (WT/85) on Emax (unitless)")                        # Table 4 'theta BW Emax' = 0.460 [0.332-0.587]
-    e_healthy_kout <- -0.241; label("Healthy-volunteer exponential coefficient on Kout (unitless)")   # Table 4 'theta HV Kout' = -0.241 [-0.377 to -0.106]
-    e_healthy_kin <- 0.550; label("Healthy-volunteer exponential coefficient on Kin (unitless)")      # Table 4 'theta HV Kin' = 0.550 [0.363-0.737]
+    cov_wt_kout <- -0.244; label("Power exponent of (WT/85) on Kout (unitless)")                       # Table 4 'theta BW Kout' = -0.244 [-0.403 to -0.0861]
+    cov_wt_emax <- 0.460; label("Power exponent of (WT/85) on Emax (unitless)")                        # Table 4 'theta BW Emax' = 0.460 [0.332-0.587]
+    cov_healthy_kout <- -0.241; label("Healthy-volunteer exponential coefficient on Kout (unitless)")   # Table 4 'theta HV Kout' = -0.241 [-0.377 to -0.106]
+    cov_healthy_kin <- 0.550; label("Healthy-volunteer exponential coefficient on Kin (unitless)")      # Table 4 'theta HV Kin' = 0.550 [0.363-0.737]
 
     # -------------------------------------------------------------------
     # IIV and IOV. Tables 3 and 4 report CV%; converted to log-normal
@@ -168,11 +168,11 @@ Juul_2019_somapacitan <- function() {
 
   model({
     # Individual PK parameters (Methods, equation 1, reference weight 85 kg).
-    ka <- exp(lka + etalka) * (WT / 85)^e_wt_ka
-    ktr <- exp(lktr + etalktr) * (WT / 85)^e_wt_ka
-    r_transit1 <- exp(lr_transit1 + etalvc + etaiov_lvc) * (WT / 85)^e_wt_vc
-    vc <- exp(lvc + etalvc + etaiov_lvc) * (WT / 85)^e_wt_vc
-    vmax <- exp(lvmax + etalvc + etaiov_lvc) * (WT / 85)^e_wt_vc
+    ka <- exp(lka + etalka) * (WT / 85)^cov_wt_ka
+    ktr <- exp(lktr + etalktr) * (WT / 85)^cov_wt_ka
+    r_transit1 <- exp(lr_transit1 + etalvc + etaiov_lvc) * (WT / 85)^cov_wt_vc
+    vc <- exp(lvc + etalvc + etaiov_lvc) * (WT / 85)^cov_wt_vc
+    vmax <- exp(lvmax + etalvc + etaiov_lvc) * (WT / 85)^cov_wt_vc
     km <- exp(lkm)
 
     # Serum concentration: mg / L * 1000 = ng/mL (Km and EC50 are in ng/mL).
@@ -194,9 +194,9 @@ Juul_2019_somapacitan <- function() {
     # production-rate units, ng/mL/h). Discrete covariates enter as
     # exp(theta * Cov) (Methods, equation 2). The IGF-I state starts at the
     # drug-free steady state Kin / Kout.
-    kin <- exp(lkin + etalkin + e_healthy_kin * DIS_HEALTHY)
-    kout <- exp(lkout + etalkout + e_healthy_kout * DIS_HEALTHY) * (WT / 85)^e_wt_kout
-    emax <- exp(lemax + etalemax) * (WT / 85)^e_wt_emax
+    kin <- exp(lkin + etalkin + cov_healthy_kin * DIS_HEALTHY)
+    kout <- exp(lkout + etalkout + cov_healthy_kout * DIS_HEALTHY) * (WT / 85)^cov_wt_kout
+    emax <- exp(lemax + etalemax) * (WT / 85)^cov_wt_emax
     ec50 <- exp(lec50)
 
     d/dt(igf1) <- kin + emax * Cc / (ec50 + Cc) - kout * igf1

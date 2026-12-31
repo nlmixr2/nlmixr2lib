@@ -181,8 +181,8 @@ Kobylinski_2017_ivermectin <- function() {
     lvp <- log(157); label("Apparent peripheral volume of distribution Vp/F at 55 kg (L)") # Table 1 row 'VP/F (l)' = 157 (RSE 6.59%, 95% CI 139-178)
 
     # Allometric exponents (Methods, 'Pharmacokinetic modelling')
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Methods: scaling clearances with an exponent of 3/4, centred on 55 kg
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Methods: scaling volumes with an exponent of 1, centred on 55 kg
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent of body weight on CL/F and Q/F (unitless)") # Methods: scaling clearances with an exponent of 3/4, centred on 55 kg
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent of body weight on Vc/F and Vp/F (unitless)") # Methods: scaling volumes with an exponent of 1, centred on 55 kg
 
     # Inter-individual variability (Table 1; footnote a: %CV = 100 * sqrt(exp(variance) - 1),
     # inverted as variance = log(1 + CV^2)). No IIV estimated on ka, Vc/F, or Q/F.
@@ -202,10 +202,10 @@ Kobylinski_2017_ivermectin <- function() {
     fdepot <- exp(lfdepot + etalfdepot)
     ka <- exp(lka)
     mtt <- exp(lmtt + etalmtt)
-    cl <- exp(lcl + etalcl) * (WT / 55)^e_wt_cl_q
-    vc <- exp(lvc) * (WT / 55)^e_wt_vc_vp
-    q <- exp(lq) * (WT / 55)^e_wt_cl_q
-    vp <- exp(lvp + etalvp) * (WT / 55)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 55)^cov_wt_cl_q
+    vc <- exp(lvc) * (WT / 55)^cov_wt_vc_vp
+    q <- exp(lq) * (WT / 55)^cov_wt_cl_q
+    vp <- exp(lvp + etalvp) * (WT / 55)^cov_wt_vc_vp
 
     # 2. Micro-constants
     kel <- cl / vc

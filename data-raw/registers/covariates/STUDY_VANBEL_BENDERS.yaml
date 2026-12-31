@@ -1,0 +1,18 @@
+names:
+- STUDY_VANBEL_BENDERS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject belongs to the historical pre-hypothermia neonatal HIE
+  cohorts of van Bel et al. 1998 (Pediatrics 101:185-193, n = 11) or Benders et al.
+  2006 (Pediatrics 118:1022-1030, n = 15), previously pooled by van Kesteren et al.
+  2006; 0 = the prospective ALBINO trial PK substudy (NCT03162653, n = 20). Subject-level
+  (time-fixed).
+reference_category: 0 (ALBINO study).
+example_models: Chu_2022_allopurinol.R
+notes: Auto-approved member of the `STUDY_<id>` family. Reflects assay and sampling-era
+  differences between the historical studies (LLOQ 0.4 mg/L for both analytes) and
+  ALBINO (LLOQ 0.1 mg/L allopurinol, 0.0934 mg/L oxypurinol).
+gloss: canonical for the historical van Bel 1998 and Benders 2006 neonatal HIE allopurinol
+  cohort indicator
+section: In-vitro signaling-network perturbation inputs

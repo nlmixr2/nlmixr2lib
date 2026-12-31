@@ -1,0 +1,43 @@
+names:
+- AUC_SUNITOT
+type: continuous
+scope: specific
+units: ug*h/mL
+description: Steady-state area under the plasma concentration-time curve over the
+  once-daily 24 h dosing interval for total drug, the algebraic sum of sunitinib and
+  its active N-desethyl metabolite SU12662 (SU012662). In the sponsor's exposure-response
+  analysis for metastatic renal cell carcinoma (FDA NDA 021938 / 021968 Clinical Pharmacology
+  review, 2007, Pharmacometrics Review), it is computed per subject as `average dose
+  / (CL/F)_sunitinib + 0.21 * average dose / (CL/F)_SU12662`, where the average dose
+  is taken over all non-zero doses in the subject's dosing history, the CL/F values
+  are the individual base-model estimates from the sunitinib and SU12662 population
+  PK models, and 0.21 is the fraction of sunitinib converted to SU12662 (fixed from
+  preclinical data). The sum is algebraic because the two compounds have similar molecular
+  weight, plasma protein binding and target-kinase inhibition. Per-subject and time-fixed
+  within the analysis.
+source_aliases:
+- alias: AUCT
+  note: '`AUCT`, `AUCtotal`, `AUC total (parent + metabolite)` -- FDA 2007 sunitinib
+    Pharmacometrics Review, Tables PM3-PM4 and Figures PM1-PM4.'
+  from: bullet
+example_models:
+- FDA_2007_sunitinib_pr_all.R
+- FDA_2007_sunitinib_pr_1l.R
+- FDA_2007_sunitinib_pr_2l.R
+- FDA_2007_sunitinib_ttpd_linear.R
+- FDA_2007_sunitinib_ttpd_emax.R
+- FDA_2007_sunitinib_tumor.R
+notes: 'Reference: a continuous exposure regressor. Reference values observed: median
+  1.956 ug*h/mL (Kaplan-Meier split) or 1.99 ug*h/mL (logistic-regression narrative);
+  mean of the lowest quartile 1.34 and of the highest quartile 2.78 ug*h/mL; plotted
+  range about 0.7-3.9 ug*h/mL (review Figures PM2-PM4), in patients mostly on 50 mg
+  once daily, 4 weeks on / 2 weeks off. Specific scope: the column names one drug''s
+  composite analyte. Member of the `AUC_<DRUG>` family; the `TOT` token is load-bearing,
+  as in `AUC_BTZ043TOT`. The review labels these values `ng.h/mL` in its text but
+  `ug*hr/ml` on the figure axes; sunitinib CL/F of 34-62 L/h gives a sunitinib-only
+  AUC24 of about 0.8-1.5 at 50 mg, so the numbers are ug*h/mL. A future model driven
+  by sunitinib alone should register a parallel `AUC_SUNI` rather than overload this
+  one.'
+gloss: canonical for total-drug (sunitinib plus SU12662) steady-state AUC over the
+  24 h dosing interval
+section: Drug exposure metrics

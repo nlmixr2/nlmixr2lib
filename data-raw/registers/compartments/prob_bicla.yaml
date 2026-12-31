@@ -1,0 +1,21 @@
+names:
+- prob_bicla
+role: Probability (0..1) that a patient with systemic lupus erythematosus achieves
+  a BILAG-based Composite Lupus Assessment (BICLA) response at a single landmark assessment
+  (Week 52 in the founding models). BICLA response is the composite of reduction of
+  all baseline BILAG-2004 A and B domain scores to B/C/D and C/D respectively with
+  no worsening in other organ systems, no increase in SLEDAI-2K score from baseline,
+  no worsening (>= 0.3-point increase) in Physician's Global Assessment, no study
+  treatment discontinuation, and no use of restricted medications beyond protocol-allowed
+  thresholds.
+example_models:
+- Chia_2022b_anifrolumab_bicla.R
+- Chia_2022b_anifrolumab_bicla_ifngshigh.R
+notes: A probability output in `[0, 1]` following the shape-validated `prob_<endpoint>`
+  family (`conv$probOutputRegex`); carries a placeholder additive residual because
+  the source likelihood is Bernoulli. Distinct from the SLE Responder Index (`prob_sri`,
+  which is driven by a >= 4-point SLEDAI reduction rather than BILAG-2004 domain improvement
+  across all active systems) and from the disease-activity covariate `SCORE_SLEDAI`.
+gloss: canonical landmark BILAG-based Composite Lupus Assessment response probability
+  output
+section: MBMA placebo / drug arm output compartments

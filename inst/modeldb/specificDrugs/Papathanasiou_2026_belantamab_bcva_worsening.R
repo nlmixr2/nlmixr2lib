@@ -7,7 +7,7 @@ Papathanasiou_2026_belantamab_bcva_worsening <- function() {
     "dexamethasone; fitted to the pooled belantamab mafodotin +",
     "bortezomib + dexamethasone (BVd) arms of DREAMM-6 Arm B and",
     "DREAMM-7 (n = 349) (Papathanasiou 2026).",
-    "logit(prob_bcva_worsening) = logite0 + e_cav_logit * CAV.",
+    "logit(prob_bcva_worsening) = logite0 + cov_cav_logit * CAV.",
     "Supplementary Table 7 prints only the odds ratio for this",
     "endpoint ( 1.54 per 2 ug/mL of Cavg); the slope is log(OR)/2. The",
     "intercept is NOT printed: it was back-solved from the logistic",
@@ -75,7 +75,7 @@ Papathanasiou_2026_belantamab_bcva_worsening <- function() {
     # Supplementary Methods (2 ug/mL for Cavg, 3 g/L IgG, 25 x 10^9/L
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- -1.9481; label("Logit of the probability with every covariate at zero (unitless)") # back-solved: the logistic score equation (mean fitted probability = observed incidence, 166/349 = 47.6% in Supplementary Table 6) over the Figure 1 Cavg reconstruction; not printed
-    e_cav_logit <- log(1.54) / 2; label("Log-odds change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 7 'Probability of worsening in BCVA as defined by delta logMAR >=0.3 in the better-seeing eye' Cavg OR 1.54 (1.27, 1.9) per 2 ug/mL
+    cov_cav_logit <- log(1.54) / 2; label("Log-odds change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 7 'Probability of worsening in BCVA as defined by delta logMAR >=0.3 in the better-seeing eye' Cavg OR 1.54 (1.27, 1.9) per 2 ug/mL
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -84,7 +84,7 @@ Papathanasiou_2026_belantamab_bcva_worsening <- function() {
   })
   model({
     logit_p <- logite0 +
-      e_cav_logit * CAV
+      cov_cav_logit * CAV
     prob_bcva_worsening <- expit(logit_p)
     prob_bcva_worsening ~ add(addSd_prob_bcva_worsening)
   })

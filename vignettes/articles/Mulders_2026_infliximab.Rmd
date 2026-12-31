@@ -58,11 +58,11 @@ The same information is available programmatically via
 | `lvc` (Vc, 70 kg) | 4.35 L | Table 2 (footnote equation prints 4.44) |
 | `lvp` (Vp, 70 kg) | 1.63 L | Table 2 (footnote equation prints 1.62) |
 | `lq` (Q, 70 kg) | 0.140 L/day | Table 2 (footnote equation prints 0.147) |
-| `e_wt_cl` | 0.465 | Table 2 |
-| `e_alb_cl` | -0.931 | Table 2 |
-| `e_ada_cl` | 4.19 (multiplicative, `4.19^ADA_POS`) | Table 2 and footnote equation |
-| `e_dis_perianal_fistula_sev_cl` | 1.23 (multiplicative) | Table 2 and footnote equation |
-| `e_wt_vc`, `e_wt_vp`, `e_wt_q` | 0.385, 1.08, 1.26 (fixed) | Table 2 (`#`, fixed to Hanzel 2021) |
+| `cov_wt_cl` | 0.465 | Table 2 |
+| `cov_alb_cl` | -0.931 | Table 2 |
+| `cov_ada_cl` | 4.19 (multiplicative, `4.19^ADA_POS`) | Table 2 and footnote equation |
+| `cov_dis_perianal_fistula_sev_cl` | 1.23 (multiplicative) | Table 2 and footnote equation |
+| `cov_wt_vc`, `cov_wt_vp`, `cov_wt_q` | 0.385, 1.08, 1.26 (fixed) | Table 2 (`#`, fixed to Hanzel 2021) |
 | `etalcl` | 28.0% CV, omega^2 = log(1 + 0.28^2) = 0.0755 | Table 2 |
 | `addSd` | 0.603 mg/L | Table 2 |
 | `propSd` | 0.295 | Table 2 |

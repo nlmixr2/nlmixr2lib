@@ -1,5 +1,9 @@
 names:
 - dxd
 role: DXd (exatecan derivative) ADC payload species suffix.
+example_models:
+- Hong_2025_datopotamab.R
+- Lee_2023_patritumab.R
+- Lu_2022_patritumab.R
 gloss: canonical Dxd payload suffix
 section: Metabolite / sibling-drug / payload suffixes

@@ -34,7 +34,7 @@ Hanzel_2022_vedolizumab <- function() {
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-varying. Linear effect on linear clearance centred on the cohort median 41 g/L: CL multiplier = 1 + (ALB - 41) * e_alb_cl (Hanzel 2022 Equation 1 and Appendix $PK 'TVCL = THETA(3) * (1 + (ALBUMIN - 41)*THETA(9)) ...'). Lowering albumin from 41 to 28 g/L raises CL by 26%.",
+      notes = "Time-varying. Linear effect on linear clearance centred on the cohort median 41 g/L: CL multiplier = 1 + (ALB - 41) * cov_alb_cl (Hanzel 2022 Equation 1 and Appendix $PK 'TVCL = THETA(3) * (1 + (ALBUMIN - 41)*THETA(9)) ...'). Lowering albumin from 41 to 28 g/L raises CL by 26%.",
       source_name = "ALBUMIN"
     ),
     ADA_POS = list(
@@ -42,7 +42,7 @@ Hanzel_2022_vedolizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ATV-negative)",
-      notes = "Time-varying ('ATV i,j equals 1 if ATV were positive at time j'); measured with a drug-sensitive assay before each infusion. Multiplicative effect on linear clearance e_ada_cl^ADA_POS (+89% when positive). 4 of 108 patients (10 of 737 samples) were ATV-positive.",
+      notes = "Time-varying ('ATV i,j equals 1 if ATV were positive at time j'); measured with a drug-sensitive assay before each infusion. Multiplicative effect on linear clearance cov_ada_cl^ADA_POS (+89% when positive). 4 of 108 patients (10 of 737 samples) were ATV-positive.",
       source_name = "ADA"
     ),
     PRIOR_TNF = list(
@@ -50,7 +50,7 @@ Hanzel_2022_vedolizumab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "1 (previously exposed to anti-TNF agents; the paper's typical patient)",
-      notes = "Time-constant. The source column is TNFNAIVE (1 = never exposed to anti-TNF agents), so TNFNAIVE = 1 - PRIOR_TNF and the paper's multiplier enters as e_tnfnaive_cl^(1 - PRIOR_TNF): anti-TNF-naive patients have 0.755-fold the linear clearance of previously exposed patients. The typical value lcl therefore refers to a PRIOR_TNF = 1 patient, as in the paper. 96 of 108 patients (89%) were previously exposed.",
+      notes = "Time-constant. The source column is TNFNAIVE (1 = never exposed to anti-TNF agents), so TNFNAIVE = 1 - PRIOR_TNF and the paper's multiplier enters as cov_tnfnaive_cl^(1 - PRIOR_TNF): anti-TNF-naive patients have 0.755-fold the linear clearance of previously exposed patients. The typical value lcl therefore refers to a PRIOR_TNF = 1 patient, as in the paper. 96 of 108 patients (89%) were previously exposed.",
       source_name = "TNFNAIVE"
     ),
     OCC = list(
@@ -90,9 +90,9 @@ Hanzel_2022_vedolizumab <- function() {
     lvmax <- fixed(log(0.265)); label("Maximum Michaelis-Menten elimination rate Vm (mg/day)") # Table 2: Vm = 0.265 FIX (from Rosario 2015)
 
     # Covariate effects on linear clearance -- Table 2 final and Equation 1.
-    e_alb_cl <- -0.020; label("Linear albumin effect on CL_L per g/L from 41 g/L (1/(g/L))") # Table 2: Albumin on CL_L = -0.020 (RSE 29%)
-    e_ada_cl <- 1.89; label("Multiplier on CL_L when antibodies to vedolizumab are present (unitless)") # Table 2: Antidrug antibodies on CL_L = 1.89 (RSE 26%)
-    e_tnfnaive_cl <- 0.755; label("Multiplier on CL_L for anti-TNF-naive patients (unitless)") # Table 2: No previous biologic exposure on CL = 0.755 (RSE 9%)
+    cov_alb_cl <- -0.020; label("Linear albumin effect on CL_L per g/L from 41 g/L (1/(g/L))") # Table 2: Albumin on CL_L = -0.020 (RSE 29%)
+    cov_ada_cl <- 1.89; label("Multiplier on CL_L when antibodies to vedolizumab are present (unitless)") # Table 2: Antidrug antibodies on CL_L = 1.89 (RSE 26%)
+    cov_tnfnaive_cl <- 0.755; label("Multiplier on CL_L for anti-TNF-naive patients (unitless)") # Table 2: No previous biologic exposure on CL = 0.755 (RSE 9%)
 
     # IIV and IOV on CL_L. Table 2 footnote: 'The coefficient of variation was
     # calculated as the square root of variance', so omega^2 = CV^2.
@@ -134,9 +134,9 @@ Hanzel_2022_vedolizumab <- function() {
     # Equation 1 / Appendix $PK: linear albumin effect centred on 41 g/L,
     # power-form multipliers for anti-TNF-naive status and ATV positivity.
     cl <- exp(lcl + etalcl + iov_cl) *
-      (1 + (ALB - 41) * e_alb_cl) *
-      e_tnfnaive_cl^(1 - PRIOR_TNF) *
-      e_ada_cl^ADA_POS
+      (1 + (ALB - 41) * cov_alb_cl) *
+      cov_tnfnaive_cl^(1 - PRIOR_TNF) *
+      cov_ada_cl^ADA_POS
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq)

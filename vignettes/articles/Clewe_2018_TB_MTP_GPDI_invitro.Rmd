@@ -445,7 +445,7 @@ sim %>%
   and two resistance states are the entire state space.
 * **Paper-specific drug-concentration covariates.** `CONC_RIFAMPICIN_MGL`,
   `CONC_ISONIAZID_MGL`, and `CONC_ETHAMBUTOL_MGL` are not in
-  `inst/references/covariate-columns.md` because the canonical concentration
+  `data-raw/registers/covariates/` because the canonical concentration
   concept in nlmixr2lib is a state-derived plasma concentration (`log_cfu`), not
   a static exogenous-drug-concentration covariate used to drive an in vitro
   PD model. These covariates are scoped to this specific model.

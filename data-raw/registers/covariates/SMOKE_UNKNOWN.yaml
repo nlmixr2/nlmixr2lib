@@ -1,0 +1,26 @@
+names:
+- SMOKE_UNKNOWN
+type: binary
+scope: specific
+units: (binary)
+description: 1 = smoking history not recorded at baseline (status unknown), 0 = smoking
+  status known. Companion to `SMOKE_NEVER` and `SMOKE_CURRENT` for source papers that
+  fit "unknown" as its own smoking-status level with an estimated coefficient.
+reference_category: 0 (smoking status known). When `SMOKE_UNKNOWN == 1`, set `SMOKE_NEVER
+  = 0` and `SMOKE_CURRENT = 0`. With `SMOKE_NEVER` as the reference level, an ever-smoker
+  (current or former) indicator is formed in `model()` as `1 - SMOKE_NEVER - SMOKE_UNKNOWN`.
+source_aliases:
+- alias: Smoking (unknown:never)
+  note: '`Smoking (unknown:never)` -- Bei 2020 Table S4, squamous NSCLC overall-survival
+    model; Table S5 prints the same level as `Smoking (unknown:current/former)` in the
+    squamous NSCLC ORR model.'
+  from: bullet
+example_models:
+- Bei_2020_nivolumab_os_nsclc_squam.R
+- Bei_2020_nivolumab_orr_nsclc_squam.R
+notes: Missingness indicator in the pattern of `PDL1_TUM_MISSING` and `TUM_EGFR_MUT_MISSING`.
+  The coefficient describes who had no smoking history recorded, not any effect of
+  smoking. Use only when the source fits the unknown level separately; a source that
+  pools unknown into a known level needs no column.
+gloss: canonical for smoking-status-unknown indicator
+section: Lifestyle / medical history

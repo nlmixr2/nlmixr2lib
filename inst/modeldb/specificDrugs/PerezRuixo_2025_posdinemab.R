@@ -43,7 +43,7 @@ PerezRuixo_2025_posdinemab <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (healthy participant)",
-      notes = "Multiplicative log-shift on baseline free p217+tau in CSF (R0): exp(e_ad_rbase_target) = 5.995 / 0.793 = 7.56-fold higher in AD vs healthy. No PK-parameter effects.",
+      notes = "Multiplicative log-shift on baseline free p217+tau in CSF (R0): exp(cov_ad_rbase_target) = 5.995 / 0.793 = 7.56-fold higher in AD vs healthy. No PK-parameter effects.",
       source_name = "STATUS"
     )
   )
@@ -77,12 +77,12 @@ PerezRuixo_2025_posdinemab <- function() {
     lvisf  <- log(43.4e-3);  label("Posdinemab ISF volume of distribution; 70 kg ref (L)")        # Table 2: 43.4 x 10^-3 L = 0.0434 L
 
     # ----- Allometric exponents (Results: fixed; Germovsek 2021 priors) ------
-    e_wt_cl_q  <- fixed(0.75);  label("Allometric WT exponent shared across all clearance-like terms CL, Q, QCSF, QISF; Results: estimating exponents did not improve MOFV (unitless)")
-    e_wt_vc_vp <- fixed(1.00);  label("Allometric WT exponent shared across all volume-like terms Vc, Vp, VCSF, VISF; Results (unitless)")
+    cov_wt_cl_q  <- fixed(0.75);  label("Allometric WT exponent shared across all clearance-like terms CL, Q, QCSF, QISF; Results: estimating exponents did not improve MOFV (unitless)")
+    cov_wt_vc_vp <- fixed(1.00);  label("Allometric WT exponent shared across all volume-like terms Vc, Vp, VCSF, VISF; Results (unitless)")
 
     # ----- Mechanistic p217+tau / tau-seed parameters (Table 2) --------------
     lrbase_target    <- log(0.793);                  label("Baseline free p217+tau in CSF, healthy (pmol/L)") # Table 2: R0 healthy 0.793 pmol/L
-    e_ad_rbase_target <- log(5.995/0.793);           label("Log-shift on R0 for AD, additive on the log scale; exp = 7.56-fold higher (unitless)") # Table 2: R0 AD 5.995 pmol/L => log(5.995/0.793) = 2.023
+    cov_ad_rbase_target <- log(5.995/0.793);           label("Log-shift on R0 for AD, additive on the log scale; exp = 7.56-fold higher (unitless)") # Table 2: R0 AD 5.995 pmol/L => log(5.995/0.793) = 2.023
     lkc    <- log(0.040);                  label("First-order elimination of free p217+tau / tau seeds (1/h)") # Table 2: 0.040 1/h
     lkint  <- log(0.299);                  label("First-order elimination of free posdinemab in CSF and posdinemab-target complex (1/h)") # Table 2: 0.299 1/h
 
@@ -114,18 +114,18 @@ PerezRuixo_2025_posdinemab <- function() {
 
     # ----- Residual unexplained variability (Table 2) ------------------------
     # Paper Methods: "an additive error model after natural logarithmic
-    # transformation was used", which is proportional in linear space. Table 2
+    # transformation was used", which is lnorm(). Table 2
     # sigma values match the IIV CV% column convention (bare percentages).
-    propSd         <- 0.0873; label("Proportional residual error on serum posdinemab; sigma_1 = 8.73 (fraction)")        # Table 2: sigma_1 8.73
-    propSd_Ccsf      <- 0.164;  label("Proportional residual error on CSF posdinemab; sigma_2 = 16.4 (fraction)")          # Table 2: sigma_2 16.4
-    propSd_TotalTau  <- 0.112;  label("Proportional residual error on CSF total p217+tau; sigma_3 = 11.2 (fraction)")      # Table 2: sigma_3 11.2
-    propSd_FreeTau   <- 0.133;  label("Proportional residual error on CSF free p217+tau; sigma_4 = 13.3 (fraction)")       # Table 2: sigma_4 13.3
+    expSd         <- 0.0873; label("Residual SD on the log scale, serum posdinemab; sigma_1 = 8.73 (unitless)")        # Table 2: sigma_1 8.73
+    expSd_Ccsf      <- 0.164;  label("Residual SD on the log scale, CSF posdinemab; sigma_2 = 16.4 (unitless)")          # Table 2: sigma_2 16.4
+    expSd_TotalTau  <- 0.112;  label("Residual SD on the log scale, CSF total p217+tau; sigma_3 = 11.2 (unitless)")      # Table 2: sigma_3 11.2
+    expSd_FreeTau   <- 0.133;  label("Residual SD on the log scale, CSF free p217+tau; sigma_4 = 13.3 (unitless)")       # Table 2: sigma_4 13.3
   })
 
   model({
     # Allometric scaling to 70 kg (Results: fixed exponents).
-    wt_cl <- (WT / 70)^e_wt_cl_q
-    wt_v  <- (WT / 70)^e_wt_vc_vp
+    wt_cl <- (WT / 70)^cov_wt_cl_q
+    wt_v  <- (WT / 70)^cov_wt_vc_vp
 
     # Individual structural parameters.
     cl    <- exp(lcl   + etalcl)   * wt_cl
@@ -142,7 +142,7 @@ PerezRuixo_2025_posdinemab <- function() {
     kint  <- exp(lkint + etalkint)
     kon   <- exp(lkon)
     koff  <- exp(lkoff)
-    R0    <- exp(lrbase_target + e_ad_rbase_target * DIS_AD + etalrbase_target)
+    R0    <- exp(lrbase_target + cov_ad_rbase_target * DIS_AD + etalrbase_target)
 
     # ISF binding rate constants implementing the 20-fold higher ISF affinity
     # (kd_ISF = kd_CSF / aff_isf_ratio). Decomposition: hold kon constant
@@ -208,9 +208,9 @@ PerezRuixo_2025_posdinemab <- function() {
     TotalTau <- target + complex
     FreeTau  <- target
 
-    Cc       ~ prop(propSd)
-    Ccsf     ~ prop(propSd_Ccsf)
-    TotalTau ~ prop(propSd_TotalTau)
-    FreeTau  ~ prop(propSd_FreeTau)
+    Cc       ~ lnorm(expSd)
+    Ccsf     ~ lnorm(expSd_Ccsf)
+    TotalTau ~ lnorm(expSd_TotalTau)
+    FreeTau  ~ lnorm(expSd_FreeTau)
   })
 }

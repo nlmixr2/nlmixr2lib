@@ -87,7 +87,7 @@ Erameh_2026_ribavirin <- function() {
     label("Inter-compartmental clearance central-V2, Q2 (L/h)") # Extended Data Table 1 ribavirin 'Theta Q2' = 14.6 L/h (95% CI 11.4-22.0)
     lq2 <- log(23.0)
     label("Inter-compartmental clearance central-V3, Q3 (L/h)") # Extended Data Table 1 ribavirin 'Theta Q3' = 23.0 L/h (95% CI 7.51-31.2)
-    e_sexf_cl <- -0.366
+    cov_sexf_cl <- -0.366
     label("Fractional change in clearance for females (unitless)") # Extended Data Table 1 ribavirin 'COV SEX (if female)' = -0.366 (95% CI -0.593 to -0.137)
 
     # IIV reported as %CV = sqrt(exp(omega^2) - 1) (Extended Data Table 1
@@ -102,7 +102,7 @@ Erameh_2026_ribavirin <- function() {
 
   model({
     # Extended Data Table 1: CL = THETA_CL * (1 + COV_SEX)
-    cl <- exp(lcl + etalcl) * (1 + e_sexf_cl * SEXF)
+    cl <- exp(lcl + etalcl) * (1 + cov_sexf_cl * SEXF)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     vp2 <- exp(lvp2)

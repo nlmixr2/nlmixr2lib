@@ -84,8 +84,8 @@ Swart_2004_lorazepam <- function() {
     lq        <- log(36.3);   label("Intercompartmental clearance Q (L/h)")               # Swart 2004 Table 4 Model-with-covariates: 36.3
 
     # Covariate effects (linear-scale slopes; Swart 2004 Table 4 Model-with-covariates).
-    e_peep_cl <- 0.417;   label("Additive linear slope of (PEEP - 5) on CL for no-alcohol stratum; subtractive (L/h/mmHg)")  # Swart 2004 Table 4: coefficient in CL = 4.13 - (PEEP - 5) * 0.417
-    e_age_vp  <- 2.07;    label("Additive linear slope of (AGE - 58) on Vss / V2; subtractive (L/year)")                     # Swart 2004 Table 4: coefficient in Vss = 156 - (age - 58) * 2.07
+    cov_peep_cl <- 0.417;   label("Additive linear slope of (PEEP - 5) on CL for no-alcohol stratum; subtractive (L/h/mmHg)")  # Swart 2004 Table 4: coefficient in CL = 4.13 - (PEEP - 5) * 0.417
+    cov_age_vp  <- 2.07;    label("Additive linear slope of (AGE - 58) on Vss / V2; subtractive (L/year)")                     # Swart 2004 Table 4: coefficient in Vss = 156 - (age - 58) * 2.07
 
     # Inter-individual variability (Swart 2004 Table 4 Model-with-covariates CV %).
     # The paper assumes a proportional, log-normal distribution for IIV (Methods,
@@ -114,11 +114,11 @@ Swart_2004_lorazepam <- function() {
     # no-alcohol reference at PEEP = 5, and applies only in the no-alcohol
     # stratum. V2 uses the AGE-dependent Vss with the V1 offset absorbed into
     # lvp so exp(lvp) recovers V2(58) = 155.257 L.
-    cl_noalc <- (exp(lcl_noalc) - (PEEP - 5) * e_peep_cl) * exp(etalcl_noalc)
+    cl_noalc <- (exp(lcl_noalc) - (PEEP - 5) * cov_peep_cl) * exp(etalcl_noalc)
     cl_alc   <- exp(lcl_alc + etalcl_alc)
     cl       <- ifelse(ALCOHOL_ABUSE == 1, cl_alc, cl_noalc)
     vc       <- exp(lvc + etalvc)
-    vp       <- (exp(lvp) - (AGE - 58) * e_age_vp) * exp(etalvp)
+    vp       <- (exp(lvp) - (AGE - 58) * cov_age_vp) * exp(etalvp)
     q        <- exp(lq + etalq)
 
     # Two-compartment IV disposition micro-constants.

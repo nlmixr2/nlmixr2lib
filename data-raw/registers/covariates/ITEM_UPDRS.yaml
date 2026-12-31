@@ -1,0 +1,32 @@
+names:
+- ITEM_UPDRS
+type: categorical
+scope: specific
+units: (categorical)
+description: 'Identifier of the original (1987) Unified Parkinson''s Disease Rating
+  Scale item scored on each observation row of an item-level model, coded as in the
+  Gottipati 2019 / Chen 2021 NONMEM data (`ITEMU`): 1-19 = UPDRS items 1-19; the limb-
+  and side-resolved motor items are three-digit codes, 200 = item 20 rest tremor of
+  face, lips and chin, 201 / 202 = item 20 left / right upper extremity, 203 / 204
+  = item 20 left / right lower extremity, 205 / 206 = item 21 action or postural tremor
+  of the left / right hand, 207 = item 22 rigidity of the neck, 208 / 209 = item 22
+  left / right upper extremity, 210 / 211 = item 22 left / right lower extremity,
+  212 / 213 = item 23 finger taps left / right, 214 / 215 = item 24 hand movements
+  left / right, 216 / 217 = item 25 rapid alternating movements left / right, 218
+  / 219 = item 26 leg agility left / right; 27-31 = items 27-31. 44 codes in all;
+  their scores (0-4 each) sum to the 0-176 UPDRS total.'
+reference_category: n/a -- selects per-item parameter sets rather than acting as a
+  reference contrast.
+source_aliases:
+- alias: ITEMU
+  note: '`ITEMU` -- Chen 2021 Supplementary Material IRM control stream (`IF(ITEMU.EQ.k.AND.ENDPT.EQ.2)
+    ITEM = k`).'
+  from: bullet
+example_models: Chen_2021_ropinirole_updrs_irt.R
+notes: 'Registered on the instruction of the `ITEM` entry, whose integer coding belongs
+  to the Valitalo 2017 pain items: a different instrument registers its own `ITEM_<instrument>`
+  canonical. MDS-UPDRS items need a column of their own (`ITEM_MDS_UPDRS` when one
+  is extracted), because the same integers name different items on the two scales
+  (the Chen 2021 code carries both as `ITEMU` and `ITEMM`).'
+gloss: canonical for UPDRS item identifier in IRT graded-response models
+section: Count / Markov-feedback PD covariates

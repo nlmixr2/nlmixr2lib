@@ -14,7 +14,9 @@ source_aliases:
 - alias: DP2
   note: '`DP2` -- used in `Xu_2019_sarilumab.R`.'
   from: bullet
-example_models: Xu_2019_sarilumab.R
+example_models:
+- Xu_2019_sarilumab.R
+- Ma_2020_sarilumab_anc.R
 notes: Affects both CLO/F (1.30x multiplier) and Ka (0.663x multiplier) in Xu 2019.
   Set to 0 for routine commercial-formulation simulation.
 gloss: canonical for sarilumab drug-product version 2 indicator

@@ -153,7 +153,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # Allometric CL exponent held fixed at the theory-based 0.75. Reference
     # weight = 0.3 kg (median of the reported cohort) applied in model()
     # below.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/0.3 kg) on CL (unitless)")   # Table 1 + Results: Application of a fixed allometric exponent of 0.75 for CL
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of (WT/0.3 kg) on CL (unitless)")   # Table 1 + Results: Application of a fixed allometric exponent of 0.75 for CL
 
     # 4-parametric logistic mapping rFVIII:VWF complex plasma concentration
     # to the observed LOCI signal (Equation for LOCI signal in Methods;
@@ -191,7 +191,7 @@ VargasChristensen_2019_rfviii_rat <- function() {
     # Individual PK parameters. CL scales allometrically with WT at the
     # fixed 0.75 exponent (reference 0.3 kg = cohort median); no covariate
     # on V.
-    cl        <- exp(lcl + etalcl) * (WT / 0.3) ^ e_wt_cl
+    cl        <- exp(lcl + etalcl) * (WT / 0.3) ^ cov_wt_cl
     vc        <- exp(lvc)
     k12       <- exp(lk12)
     k21       <- exp(lk21)

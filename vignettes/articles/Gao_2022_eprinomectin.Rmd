@@ -1,0 +1,314 @@
+---
+title: "Eprinomectin pour-on in goats (Gao 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Eprinomectin pour-on in goats (Gao 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Gao 2022 related the anthelmintic efficacy of a single 1 mg/kg pour-on dose of
+eprinomectin against adult *Trichostrongylus colubriformis* to the individual
+plasma exposure (Cmax or AUClast) of dairy breed goats, with a sigmoid Emax
+model fitted separately to two populations. The four fits are reported side by
+side in Table 2 and are packaged as four model files that share this vignette:
+
+| Model file | Exposure driver | Goats fitted | Source |
+|---|---|---|---|
+| `Gao_2022_eprinomectin_cmax_pooled`       | Cmax (ng/mL)          | Studies 1-4 pooled (n = 34) | Table 2; Figure 2A |
+| `Gao_2022_eprinomectin_auclast_pooled`    | AUClast (day*ng/mL)   | Studies 1-4 pooled (n = 34) | Table 2; Figure 2B |
+| `Gao_2022_eprinomectin_cmax_lactating`    | Cmax (ng/mL)          | Study 1 lactating females (n = 10) | Table 2; Figure 2C |
+| `Gao_2022_eprinomectin_auclast_lactating` | AUClast (day*ng/mL)   | Study 1 lactating females (n = 10) | Table 2; Figure 2D |
+
+* Citation: `r rxode2::rxode(readModelDb("Gao_2022_eprinomectin_cmax_pooled"))$reference`
+* Article: <https://doi.org/10.1007/s00436-022-07483-x> (PMCID: PMC8993713, open access, CC BY 4.0)
+
+The paper modelled the plasma concentrations non-compartmentally only, so none
+of the four models has a PK component: the exposure is supplied as the
+covariate `CMAX_EPRINOMECTIN` or `AUC_EPRINOMECTIN`, and the model returns the
+percent efficacy in the output column `Cc`.
+
+```{r load-models}
+stems <- c(
+  "Gao_2022_eprinomectin_cmax_pooled", "Gao_2022_eprinomectin_auclast_pooled",
+  "Gao_2022_eprinomectin_cmax_lactating", "Gao_2022_eprinomectin_auclast_lactating"
+)
+mods <- setNames(lapply(stems, function(s) rxode2::rxode(readModelDb(s))), stems)
+```
+
+# Population
+
+The data come from four VICH-guideline controlled anthelmintic efficacy studies
+of essentially identical design (Gao 2022 Methods). Each allocated goats with an
+induced mixed adult gastrointestinal strongylid nematode infection to an
+untreated control group and an eprinomectin-treated group of equal size, dosed
+the treated group once with the 5 mg/mL EPRINEX Multi pour-on at 1 mg/kg, sampled
+plasma up to day 12 (Study 1) or day 14 (Studies 2-4), and necropsied all
+animals 14 days after treatment for adult worm counts.
+
+* Study 1 (Hamel 2021): lactating female dairy breed goats, n = 10 per group.
+* Studies 2, 3 and 4 (Rehbein 2014; Hamel 2015): male castrated growing dairy
+  breed goats, n = 8 per group.
+
+Individual efficacy was computed as
+`100 * (1 - count in the treated goat / geometric-mean count in the controls)`.
+Only the *T. colubriformis* data could be described by the sigmoid Emax model;
+efficacy against the other species was uniformly close to maximal. A
+male-castrated-only fit was not attempted because too few goats showed less
+than 90% efficacy.
+
+```{r population}
+str(mods[["Gao_2022_eprinomectin_cmax_pooled"]]$population, give.attr = FALSE)
+```
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model equation `E = Emax * C^Gamma / (C^Gamma + EC50^Gamma)` | WinNonlin model 105, no baseline | Methods, first equation |
+| EC90 equation `EC90 = EC50 * (90 / (100 - 90))^(1/Gamma)` | derived quantity | Methods, second equation |
+| `lemax`, pooled, Cmax | log(92.1) | Table 2, Emax, pooled, Cmax column (92.1 +/- 2.84) |
+| `lec50`, pooled, Cmax | log(1.92) | Table 2, EC50, pooled, Cmax column (1.92 +/- 0.09 ng/mL) |
+| `lhill`, pooled, Cmax | log(9.19) | Table 2, Gamma, pooled, Cmax column (9.19 +/- 3.65) |
+| `lemax`, pooled, AUClast | log(99.6) | Table 2, Emax, pooled, AUClast column (99.6 +/- 4.94) |
+| `lec50`, pooled, AUClast | log(10.9) | Table 2, 50% efficacy, pooled, AUClast column (10.9 +/- 0.83 day*ng/mL) |
+| `lhill`, pooled, AUClast | log(3.35) | Table 2, Gamma, pooled, AUClast column (3.35 +/- 0.72) |
+| `lemax`, lactating, Cmax | log(92.6) | Table 2, Emax, lactating, Cmax column (92.6 +/- 6.95) |
+| `lec50`, lactating, Cmax | log(2.09) | Table 2, EC50, lactating, Cmax column (2.09 +/- 0.17 ng/mL) |
+| `lhill`, lactating, Cmax | log(4.26) | Table 2, Gamma, lactating, Cmax column (4.26 +/- 1.74) |
+| `lemax`, lactating, AUClast | log(101) | Table 2, Emax, lactating, AUClast column (101 +/- 13.1) |
+| `lec50`, lactating, AUClast | log(11.5) | Table 2, 50% efficacy, lactating, AUClast column (11.5 +/- 1.77 day*ng/mL) |
+| `lhill`, lactating, AUClast | log(2.78) | Table 2, Gamma, lactating, AUClast column (2.78 +/- 0.90) |
+| `addSd` (all four) | fixed(0) | not reported |
+| Observed exposures and efficacies | Cmax, AUClast mean (SD); per-study efficacy | Table 1 |
+
+# Static solve helper
+
+Each model is a static function of one exposure, so a "subject" is one exposure
+value. The helper solves one row per exposure and joins the result back by a
+kept key, so no comparison depends on rxSolve preserving row order.
+
+```{r helper}
+cov_of <- function(stem) {
+  if (grepl("_cmax_", stem)) "CMAX_EPRINOMECTIN" else "AUC_EPRINOMECTIN"
+}
+
+solve_static <- function(stem, exposure) {
+  ev <- data.frame(
+    id = seq_along(exposure), time = 0, evid = 0, amt = NA_real_,
+    expo = exposure
+  )
+  ev[[cov_of(stem)]] <- exposure
+  out <- rxode2::rxSolve(mods[[stem]], ev, keep = "expo", returnType = "data.frame")
+  stopifnot(nrow(out) == length(exposure), !anyNA(out$Cc))
+  tibble(exposure = as.numeric(out$expo), efficacy = out$Cc)
+}
+```
+
+# Validation gate: the packaged parameters reproduce Table 2's derived EC90
+
+Table 2 also prints the EC90 (Cmax) or "90% efficacy" (AUClast) exposure of each
+fit, which the paper derived from EC50 and Gamma with the Methods EC90 equation.
+These values were not used to build the models, so recovering them from the
+packaged `lec50` and `lhill` is an independent transcription check. Solving the
+model at the recovered EC90 must also return exactly 90% of Emax (and 50% at
+EC50), which confirms that the packaged equation is the paper's.
+
+```{r ec90-gate}
+table2 <- tibble::tribble(
+  ~stem,                                     ~ec90_paper,
+  "Gao_2022_eprinomectin_cmax_pooled",       2.43,
+  "Gao_2022_eprinomectin_auclast_pooled",    21.1,
+  "Gao_2022_eprinomectin_cmax_lactating",    3.50,
+  "Gao_2022_eprinomectin_auclast_lactating", 25.4
+)
+
+ec90_check <- table2 |>
+  rowwise() |>
+  mutate(
+    emax = exp(mods[[stem]]$theta[["lemax"]]),
+    ec50 = exp(mods[[stem]]$theta[["lec50"]]),
+    hill = exp(mods[[stem]]$theta[["lhill"]]),
+    ec90_packaged = ec50 * (90 / (100 - 90))^(1 / hill),
+    pct_diff = 100 * (ec90_packaged - ec90_paper) / ec90_paper,
+    frac_at_ec50 = solve_static(stem, ec50)$efficacy / emax,
+    frac_at_ec90 = solve_static(stem, ec90_packaged)$efficacy / emax
+  ) |>
+  ungroup()
+
+ec90_check |>
+  select(stem, ec50, hill, ec90_paper, ec90_packaged, pct_diff, frac_at_ec90) |>
+  dplyr::rename(
+    "Model" = stem, "EC50" = ec50, "Gamma" = hill,
+    "EC90, Table 2" = ec90_paper, "EC90, packaged" = ec90_packaged,
+    "Difference (%)" = pct_diff, "Effect at EC90 / Emax" = frac_at_ec90
+  ) |>
+  knitr::kable(digits = 3)
+
+# The parameters are printed to 3 significant figures, so the recomputed EC90
+# can differ from the printed one by rounding only (well under 1%).
+stopifnot(
+  all(abs(ec90_check$pct_diff) < 1),
+  # Same parameters on both sides: pure numerical identity.
+  all(abs(ec90_check$frac_at_ec50 - 0.5) < 1e-6),
+  all(abs(ec90_check$frac_at_ec90 - 0.9) < 1e-6)
+)
+```
+
+All four recomputed EC90 values agree with Table 2 to within rounding.
+
+# Replicating Figure 2
+
+```{r figure-2, fig.height = 6, fig.cap = "Replicates the fitted curves of Figure 2 of Gao 2022 (A, B: pooled lactating female + male castrated goats; C, D: lactating female goats only). Dashed lines mark the Table 1 mean exposure of the population fitted."}
+grid_of <- function(stem) {
+  if (grepl("_cmax_", stem)) seq(0, 10, by = 0.05) else seq(0, if (grepl("pooled", stem)) 60 else 50, by = 0.25)
+}
+panel <- c(
+  Gao_2022_eprinomectin_cmax_pooled = "A: Cmax (ng/mL), pooled",
+  Gao_2022_eprinomectin_auclast_pooled = "B: AUClast (day*ng/mL), pooled",
+  Gao_2022_eprinomectin_cmax_lactating = "C: Cmax (ng/mL), lactating",
+  Gao_2022_eprinomectin_auclast_lactating = "D: AUClast (day*ng/mL), lactating"
+)
+curves <- bind_rows(lapply(stems, function(s) {
+  solve_static(s, grid_of(s)) |> mutate(stem = s)
+})) |>
+  mutate(panel = factor(panel[stem], levels = panel))
+
+table1_mean <- tibble::tribble(
+  ~stem,                                     ~mean_exposure,
+  "Gao_2022_eprinomectin_cmax_pooled",       5.06,
+  "Gao_2022_eprinomectin_auclast_pooled",    28.3,
+  "Gao_2022_eprinomectin_cmax_lactating",    5.35,
+  "Gao_2022_eprinomectin_auclast_lactating", 23.8
+) |>
+  mutate(panel = factor(panel[stem], levels = panel))
+
+ggplot(curves, aes(exposure, efficacy)) +
+  geom_line(colour = "blue3", linewidth = 0.9) +
+  geom_vline(data = table1_mean, aes(xintercept = mean_exposure), linetype = "dashed") +
+  facet_wrap(~panel, scales = "free_x") +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Eprinomectin exposure", y = "T. colubriformis efficacy (%)") +
+  theme_bw()
+```
+
+The curves match the published panels: the steep pooled Cmax curve (Gamma =
+9.19) rises from near zero at 1.5 ng/mL to its 92% plateau by about 3 ng/mL, and
+both AUClast curves approach 100% by 50-60 day*ng/mL.
+
+# Predicted versus observed efficacy
+
+Table 1 gives the mean exposure and the study-level efficacy (computed from
+geometric-mean worm counts). The efficacy predicted at the mean exposure is not
+the same quantity as the study-level efficacy, so this comparison is a
+plausibility check rather than a gate; the paper's own conclusion is that the
+mean exposures meet or exceed the EC90 except for AUClast in lactating goats
+(23.8 versus 25.4 day*ng/mL).
+
+```{r pred-vs-obs}
+obs_eff <- c(
+  Gao_2022_eprinomectin_cmax_pooled = 97.6, Gao_2022_eprinomectin_auclast_pooled = 97.6,
+  Gao_2022_eprinomectin_cmax_lactating = 97.0, Gao_2022_eprinomectin_auclast_lactating = 97.0
+)
+pvo <- table1_mean |>
+  rowwise() |>
+  mutate(predicted = solve_static(stem, mean_exposure)$efficacy) |>
+  ungroup() |>
+  left_join(select(ec90_check, stem, ec90_paper), by = "stem") |>
+  mutate(observed = obs_eff[stem], meets_ec90 = mean_exposure >= ec90_paper)
+
+pvo |>
+  select(stem, mean_exposure, ec90_paper, meets_ec90, predicted, observed) |>
+  dplyr::rename(
+    "Model" = stem, "Table 1 mean exposure" = mean_exposure,
+    "EC90 (Table 2)" = ec90_paper, "Mean >= EC90" = meets_ec90,
+    "Predicted efficacy at mean (%)" = predicted,
+    "Observed efficacy, Table 1 (%)" = observed
+  ) |>
+  knitr::kable(digits = 2)
+
+# Reproduces the paper's statement of which mean exposures reach the EC90.
+stopifnot(identical(pvo$meets_ec90, c(TRUE, TRUE, TRUE, FALSE)))
+```
+
+# Virtual cohort
+
+To show the spread of predicted efficacy across goats, 200 virtual goats per
+population are given log-normal exposures with the Table 1 mean and SD. Only
+summary statistics are reported, and no assertion is placed on the tails.
+
+```{r cohort}
+rxode2::rxSetSeed(20220312)
+lognorm_draw <- function(n, m, s) {
+  sdlog <- sqrt(log(1 + (s / m)^2))
+  exp(rnorm(n, log(m) - sdlog^2 / 2, sdlog))
+}
+cohort_spec <- tibble::tribble(
+  ~stem,                                     ~m,   ~s,
+  "Gao_2022_eprinomectin_cmax_pooled",       5.06, 1.88,
+  "Gao_2022_eprinomectin_auclast_pooled",    28.3, 9.72,
+  "Gao_2022_eprinomectin_cmax_lactating",    5.35, 2.27,
+  "Gao_2022_eprinomectin_auclast_lactating", 23.8, 9.73
+)
+cohort <- bind_rows(lapply(seq_len(nrow(cohort_spec)), function(i) {
+  sp <- cohort_spec[i, ]
+  solve_static(sp$stem, lognorm_draw(200, sp$m, sp$s)) |> mutate(stem = sp$stem)
+}))
+cohort |>
+  group_by(stem) |>
+  summarise(
+    median_exposure = median(exposure),
+    median_efficacy = median(efficacy),
+    p10_efficacy = quantile(efficacy, 0.1),
+    pct_below_90 = 100 * mean(efficacy < 90),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Model" = stem, "Median exposure" = median_exposure,
+    "Median predicted efficacy (%)" = median_efficacy,
+    "10th percentile efficacy (%)" = p10_efficacy,
+    "Goats below 90% efficacy (%)" = pct_below_90
+  ) |>
+  knitr::kable(digits = 1)
+```
+
+# NCA
+
+PKNCA is not applicable here: the models contain no PK component, and their
+inputs are themselves the non-compartmental Cmax and AUClast that the authors
+computed in WinNonlin from the plasma profiles of Figure 1. The Table 1 exposure
+summaries are reproduced above as covariate inputs rather than as simulated
+outputs.
+
+# Assumptions and deviations
+
+* **No residual error or variability.** Gao 2022 reports the WinNonlin
+  estimates with their uncertainty only, with no residual error model or
+  magnitude and no between-subject variability, so `addSd` is fixed at 0 and
+  the models give the typical exposure-efficacy curve.
+* **EC90 is 90% of Emax.** The paper's "EC90" and "AUClast for 90% efficacy" are
+  the exposures producing 90% of the fitted Emax (Methods equation), not 90%
+  absolute efficacy. For the Cmax fits, whose Emax is about 92%, 90% absolute
+  efficacy is reached only at a higher Cmax than the EC90 (about 2.9 ng/mL
+  pooled and 4.8 ng/mL lactating, from the packaged parameters).
+* **Emax above 100%.** The lactating AUClast fit has Emax = 101%; it is kept as
+  printed, so predictions can marginally exceed 100% at very high AUClast.
+* **Figure 2 panel order.** The published caption is garbled; the panels with
+  34 points (A, B) are the pooled fits and those with 10 points (C, D) the
+  lactating-only fits, consistent with the plotted plateaus and Table 2.
+* **AUClast window.** Study 1 sampled to day 12 and Studies 2-4 to day 14, so
+  the pooled AUClast covariate mixes 0-12 day and 0-14 day windows as the
+  authors did.
+* **Exposure input.** Supply the individual Cmax in ng/mL or AUClast in
+  day*ng/mL; an untreated goat (exposure 0) is predicted to have 0% efficacy.
+* No erratum was found for Gao 2022 (literature check, December 2026).

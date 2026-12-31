@@ -87,8 +87,8 @@ entry in `inst/modeldb/specificDrugs/Chen_2019_trastuzumab_pf05280014.R` and
 | `lvc` (V1, L) | 3.15 | 3.10 | Table 2, row `V 1 (L)` |
 | `lq` (Q, L/h) | 0.0194 | 0.0186 | Table 2, row `Q (L/h)` |
 | `lvp` (V2, L) | 5.55 | 5.66 | Table 2, row `V 2 (L)` |
-| `e_wt_cl` | 0.637 | 0.673 | Table 2, row `BWT effect on CL` |
-| `e_wt_vc` | 0.507 | 0.512 | Table 2, row `BWT effect on V 1` |
+| `cov_wt_cl` | 0.637 | 0.673 | Table 2, row `BWT effect on CL` |
+| `cov_wt_vc` | 0.507 | 0.512 | Table 2, row `BWT effect on V 1` |
 | `etalcl` (variance) | 0.0934 | 0.0687 | Table 2, row `CL omega 2 (%CV)` |
 | `etalvc` (variance) | 0.0405 | 0.123 | Table 2, row `V 1 omega 2 (%CV)` |
 | `etalq` (variance) | 0.504 | 0.528 | Table 2, row `Q omega 2 (%CV)` |

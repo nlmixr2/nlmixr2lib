@@ -161,7 +161,7 @@ Edwina_2023_fosfomycin <- function() {
     label("Peripheral volume of distribution (L)") # Table 2: Vp = 9.74 L (RSE 6.2%)
 
     # Covariate effect -- Table 2, CL = CLpop * (eGFR/120)^beta.
-    e_crcl_cl <- 0.774
+    cov_crcl_cl <- 0.774
     label("Exponent of CRCL (absolute CKD-EPI eGFR) on clearance (unitless)") # Table 2: beta = 0.774 (RSE 14.2%)
 
     # IIV -- Table 2 'Interindividual variability of CL (%CV)' = 4.8;
@@ -179,7 +179,7 @@ Edwina_2023_fosfomycin <- function() {
   model({
     # Supplementary control stream $PK: CLR = THETA(3) * (GFR/120)**THETA(7)
     # * EXP(ETA(1)); K13 = CLR/V1 is the only elimination route.
-    cl <- exp(lcl + etalcl) * (CRCL / 120)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 120)^cov_crcl_cl
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp)

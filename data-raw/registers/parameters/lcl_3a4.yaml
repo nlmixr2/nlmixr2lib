@@ -12,6 +12,6 @@ example_models:
 notes: '`lcl_cyp3a4` in `Tian_2025_pirtobrutinib.R` is the same quantity under the
   full enzyme name. Registered 2026-09-24 with the Huth 2019 siponimod extraction.
   The bare counterpart is `cl_3a4`. Do not confuse with the covariate column `CYP3A4`
-  (an individual metabolic-activity score) registered in `covariate-columns.md`.'
+  (an individual metabolic-activity score) registered in `data-raw/registers/covariates/`.'
 gloss: canonical log-transformed CYP3A4-mediated clearance arm
 section: Log-transformed structural PK parameters

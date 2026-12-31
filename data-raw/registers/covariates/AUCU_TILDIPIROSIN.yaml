@@ -1,0 +1,29 @@
+names:
+- AUCU_TILDIPIROSIN
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Unbound (free) tildipirosin area under the plasma concentration-time
+  curve over the 24 h treatment window (fAUC0-24h), used as the numerator of the fAUC0-24h/MIC
+  PK/PD index that drives an in vivo inhibitory Imax model in place of a PK ODE. Zeng
+  2018 dosed neutropenic lung-infected mice subcutaneously, derived fAUC0-24h non-compartmentally
+  in Phoenix WinNonlin 7.0 from total plasma concentrations multiplied by a fixed
+  unbound fraction (17% plasma protein binding, so fu = 0.83), and predicted the fAUC0-24h
+  of 20 fractionated 24 h regimens by non-parametric superposition; the PD model consumes
+  the exposure directly as a covariate and divides it by its own `mic` parameter.
+  Units: equivalently `ug*h/mL` or `mg*h/L`. Document per-model via `covariateData[[AUCU_TILDIPIROSIN]]$units`
+  if a different exposure unit is reported.'
+example_models: Zeng_2018_tildipirosin_mouse.R
+notes: 'Reference: set to 0 for drug-free untreated controls so the inhibitory term
+  vanishes and the predicted 24 h change in log10 CFU/lung reduces to the zero-exposure
+  value `e0`. Specific scope -- tildipirosin-specific, tied to a 24 h window. The
+  **unboundness is marked in the stem** (`AUCU_` rather than `AUC_`), following the
+  maintainers'' decision of 2026-08-28 recorded under `AUCU_VALE`, so that `AUC_TILDIPIROSIN`
+  keeps its meaning of TOTAL serum exposure (Lei 2018). A consuming model must not
+  mix the two: with 17% binding the unbound AUC is 0.83 times the total, so feeding
+  a total AUC would overstate the index by about 20%. Follows the `AUCMIC_TYLO` rule
+  for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families:
+  Zeng 2018 reports the challenge strain''s serum MIC (0.25 ug/mL), so the absolute-AUC
+  form plus a model `mic` parameter is used. The index is not divided by 24 h.'
+gloss: canonical for the per-24-h-interval unbound plasma AUC of tildipirosin
+section: Drug exposure metrics

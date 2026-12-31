@@ -6,8 +6,8 @@ Papathanasiou_2026_belantamab_orr <- function() {
     "mafodotin, bortezomib and dexamethasone; fitted to the pooled",
     "belantamab mafodotin + bortezomib + dexamethasone (BVd) arms of",
     "DREAMM-6 Arm B and DREAMM-7 (n = 349) (Papathanasiou 2026).",
-    "logit(prob_orr) = logite0 + e_dis_emd_logit * DIS_EMD +",
-    "e_cav_logit * CAV. These are the coefficients of the paper's",
+    "logit(prob_orr) = logite0 + cov_dis_emd_logit * DIS_EMD +",
+    "cov_cav_logit * CAV. These are the coefficients of the paper's",
     "alternative model, which replaced the first-dose Cmax selected by",
     "the stepwise search with Cavg (Supplementary Table 3 footnote);",
     "the paper reports this Cavg model as the final model for the",
@@ -78,8 +78,8 @@ Papathanasiou_2026_belantamab_orr <- function() {
     # Supplementary Methods (2 ug/mL for Cavg, 3 g/L IgG, 25 x 10^9/L
     # platelets, 0.22 ng/mL cys-mcMMAF Cmax; 1 otherwise).
     logite0 <- -1.02; label("Logit of the probability with every covariate at zero (unitless)") # Supplementary Table 3 'Overall response*' Intercept = -1.02 (RSE 57.9%)
-    e_dis_emd_logit <- -2.69; label("Log-odds shift for extramedullary disease (unitless)") # Supplementary Table 3 'Extramedullary disease' = -2.69 (RSE 16.2%); OR 0.0676
-    e_cav_logit <- 0.34; label("Log-odds change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 3 'Cavg over 21 days post-dose' = 0.34 per ug/mL (RSE 22.3%); OR 1.97 per 2 ug/mL
+    cov_dis_emd_logit <- -2.69; label("Log-odds shift for extramedullary disease (unitless)") # Supplementary Table 3 'Extramedullary disease' = -2.69 (RSE 16.2%); OR 0.0676
+    cov_cav_logit <- 0.34; label("Log-odds change per unit of Cycle 1 belantamab mafodotin Cavg (1/(ug/mL))") # Supplementary Table 3 'Cavg over 21 days post-dose' = 0.34 per ug/mL (RSE 22.3%); OR 1.97 per 2 ug/mL
 
     # The source likelihood is Bernoulli with no residual error; this
     # placeholder only lets the nlmixr2 observation machinery accept the
@@ -88,8 +88,8 @@ Papathanasiou_2026_belantamab_orr <- function() {
   })
   model({
     logit_p <- logite0 +
-      e_dis_emd_logit * DIS_EMD +
-      e_cav_logit * CAV
+      cov_dis_emd_logit * DIS_EMD +
+      cov_cav_logit * CAV
     prob_orr <- expit(logit_p)
     prob_orr ~ add(addSd_prob_orr)
   })

@@ -1,0 +1,10 @@
+names:
+- pga
+role: Ordinal Physician's Global Assessment (PGA) endpoint; the simulated category
+  k is PGA score k. The per-model label states which PGA scale applies (the 5-point
+  chronic hand eczema PGA, 1 = clear ... 5 = severe, in the founding model).
+example_models: Schmith_2015_alitretinoin_pga.R
+notes: Named by the scale, not the disease, as `prob_spga01` is. A responder-probability
+  output derived from a PGA is a different endpoint and takes a `prob_` name.
+gloss: canonical ordinal Physician's Global Assessment output
+section: Standard clinical PD-output biomarkers

@@ -444,7 +444,7 @@ tibble::tibble(
 * **`SPLIT` covariate renamed `REGIMEN_SPLIT`.** The source NONMEM
   column name is `SPLIT`; the model's `covariateData$REGIMEN_SPLIT$source_name`
   records this. The canonical column `REGIMEN_SPLIT` is registered
-  in `inst/references/covariate-columns.md` as the general-scope
+  in `data-raw/registers/covariates/` as the general-scope
   binary indicator for split-dose-vs-single-dose regimen contrasts
   (1 = split-dose, 0 = single-dose).
 

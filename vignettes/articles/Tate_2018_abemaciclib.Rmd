@@ -66,8 +66,8 @@ str(ui$population)
 | `lfdepot_exp_kdes` (lambda) | log(0.00197 /h) | Table 3, final model |
 | Frel,ss = 1 - Dose / (D50 + Dose) | `fdepot_exp_inf` | Eq. 4; Table 3 footnote a |
 | Frel = Frel,ss - (Frel,ss - Frel,i) exp(-lambda t) | `frel_typ` | Eq. 5 |
-| `e_alb_fdepot` | -1.32, power on (ALB / 39) | Table 3; footnote b |
-| `e_alp_fdepot` | 0.00197, linear on (ALP - 81) | Table 3; footnote b |
+| `cov_alb_fdepot` | -1.32, power on (ALB / 39) | Table 3; footnote b |
+| `cov_alp_fdepot` | 0.00197, linear on (ALP - 81) | Table 3; footnote b |
 | Covariates act on the global Frel | `fdepot <- frel_typ * ...` | Table 3 footnote b; Sect. 2.5 |
 | `etalfdepot` | 0.734^2 | Table 3, IIV Frel,i 73.4 |
 | `etalfdepot_exp_inf` | 1.23^2 | Table 3, IIV Frel,ss 123 |

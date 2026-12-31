@@ -230,35 +230,35 @@ Solms_2019_rivaroxaban <- function() {
     label("Dose at which relative bioavailability has fallen halfway from Fmax to Fmin, D50 (mg)") # popPK/PT $THETA 20 D50 14.3671 FIX
 
     # Covariate effects on CL/F.
-    e_crcl_cl <- fixed(0.405575)
+    cov_crcl_cl <- fixed(0.405575)
     label("Power exponent on (Tietz-truncated CRCL / 93 mL/min) for CL/F (unitless)") # popPK/PT $THETA 4 CRCL_CL 0.405575 FIX
-    e_wt_cl <- fixed(-0.277974)
+    cov_wt_cl <- fixed(-0.277974)
     label("Power exponent on (WT / 81 kg) for CL/F (unitless)") # popPK/PT $THETA 13 CL~WT -0.277974 FIX
-    e_pgp_inh_cl <- fixed(0.965478)
+    cov_pgp_inh_cl <- fixed(0.965478)
     label("Multiplicative CL/F factor for concomitant P-glycoprotein inhibitor (fraction)") # popPK/PT $THETA 8 CL~PGP 0.965478 FIX
-    e_cyp3a4_inh_strong_cl <- fixed(0.977924)
+    cov_cyp3a4_inh_strong_cl <- fixed(0.977924)
     label("Multiplicative CL/F factor for concomitant strong CYP3A4 inhibitor (fraction)") # popPK/PT $THETA 9 CL~sCYPi 0.977924 FIX
-    e_cyp3a4_inh_mod_cl <- fixed(0.863422)
+    cov_cyp3a4_inh_mod_cl <- fixed(0.863422)
     label("Multiplicative CL/F factor for concomitant moderate CYP3A4 inhibitor (fraction)") # popPK/PT $THETA 10 CL~mCYPi 0.863422 FIX
-    e_cyp3a4_inh_weak_cl <- fixed(0.939123)
+    cov_cyp3a4_inh_weak_cl <- fixed(0.939123)
     label("Multiplicative CL/F factor for concomitant weak CYP3A4 inhibitor (fraction)") # popPK/PT $THETA 11 CL~wCYPi 0.939123 FIX
-    e_cyp3a4_ind_cl <- fixed(1.30299)
+    cov_cyp3a4_ind_cl <- fixed(1.30299)
     label("Multiplicative CL/F factor for concomitant CYP3A4 inducer (fraction)") # popPK/PT $THETA 12 CL~CYPind_CL 1.30299 FIX
-    e_af_cl <- fixed(0.84858)
+    cov_af_cl <- fixed(0.84858)
     label("Multiplicative CL/F factor for the atrial fibrillation cohort vs VTE treatment (fraction)") # popPK/PT $THETA 14 CL~AF 0.84858 FIX
-    e_acs_cl <- fixed(1.13897)
+    cov_acs_cl <- fixed(1.13897)
     label("Multiplicative CL/F factor for the acute coronary syndrome cohort vs VTE treatment (fraction)") # popPK/PT $THETA 15 CL~ACS 1.13897 FIX
-    e_vte_p_le72_cl <- fixed(1.03711)
+    cov_vte_p_le72_cl <- fixed(1.03711)
     label("Multiplicative CL/F factor for VTE prevention at or before 72 h after first dose, vs VTE treatment (fraction)") # popPK/PT $THETA 16 VTE_LE3days 1.03711 FIX
-    e_vte_p_gt72_cl <- fixed(1.2848)
+    cov_vte_p_gt72_cl <- fixed(1.2848)
     label("Multiplicative CL/F factor for VTE prevention after 72 h from first dose, vs VTE treatment (fraction)") # popPK/PT $THETA 17 VTE_GT3days 1.2848 FIX
 
     # Covariate effects on V/F.
-    e_wt_vc <- fixed(0.21584)
+    cov_wt_vc <- fixed(0.21584)
     label("Power exponent on (WT / 81 kg) for V/F (unitless)") # popPK/PT $THETA 5 V~WT 0.21584 FIX
-    e_age_vc <- fixed(-0.189009)
+    cov_age_vc <- fixed(-0.189009)
     label("Power exponent on (AGE / 61 years) for V/F (unitless)") # popPK/PT $THETA 6 V~AGE -0.189009 FIX
-    e_sexf_vc <- fixed(0.889284)
+    cov_sexf_vc <- fixed(0.889284)
     label("Multiplicative V/F factor for female sex vs male (fraction)") # popPK/PT $THETA 7 V~SEX 0.889284 FIX
 
     # Linear PK/PT relationship, PT = BASE + SLOPE * Cc. Final estimates from
@@ -301,33 +301,33 @@ Solms_2019_rivaroxaban <- function() {
 
     # Comedication factor: the five indicators multiply (control stream COMM);
     # each term is 1 when its indicator is 0.
-    comed <- e_pgp_inh_cl^CONMED_PGP_INH *
-      e_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
-      e_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
-      e_cyp3a4_inh_weak_cl^CONMED_CYP3A4_INH_WEAK *
-      e_cyp3a4_ind_cl^CONMED_CYP3A4_IND
+    comed <- cov_pgp_inh_cl^CONMED_PGP_INH *
+      cov_cyp3a4_inh_strong_cl^CONMED_CYP3A4_INH_STRONG *
+      cov_cyp3a4_inh_mod_cl^CONMED_CYP3A4_INH_MOD *
+      cov_cyp3a4_inh_weak_cl^CONMED_CYP3A4_INH_WEAK *
+      cov_cyp3a4_ind_cl^CONMED_CYP3A4_IND
 
     # Study / indication factor (control stream INDEFF). VTE treatment is the
     # reference; the VTE-prevention factor switches at 72 h after the first
     # dose (NONMEM TIME), so t must be referenced to the first dose.
-    vteFactor <- e_vte_p_le72_cl +
-      (e_vte_p_gt72_cl - e_vte_p_le72_cl) * (t > 72)
+    vteFactor <- cov_vte_p_le72_cl +
+      (cov_vte_p_gt72_cl - cov_vte_p_le72_cl) * (t > 72)
     study <- 1 +
-      DIS_AF * (e_af_cl - 1) +
-      DIS_ACS * (e_acs_cl - 1) +
+      DIS_AF * (cov_af_cl - 1) +
+      DIS_ACS * (cov_acs_cl - 1) +
       DIS_VTE_P * (vteFactor - 1)
 
     ka <- exp(lka + etalka)
     ed50 <- exp(led50)
     cl <- exp(lcl + etalcl) *
-      (crclTrunc / 93)^e_crcl_cl *
-      (WT / 81)^e_wt_cl *
+      (crclTrunc / 93)^cov_crcl_cl *
+      (WT / 81)^cov_wt_cl *
       comed *
       study
     vc <- exp(lvc + etalvc) *
-      (WT / 81)^e_wt_vc *
-      (AGE / 61)^e_age_vc *
-      e_sexf_vc^SEXF
+      (WT / 81)^cov_wt_vc *
+      (AGE / 61)^cov_age_vc *
+      cov_sexf_vc^SEXF
 
     kel <- cl / vc
 

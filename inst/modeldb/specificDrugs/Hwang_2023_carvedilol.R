@@ -164,7 +164,7 @@ Hwang_2023_carvedilol <- function() {
     # explicit in Table 2 footnote a as
     #     CL/F = 153 * (1 - 0.328 * GT),  GT = 1 (IM-2) or 0 (EM, IM-1)
     # so the fractional reduction is 32.8% and CL/F(IM-2) = 102.8 L/h.
-    e_cyp2d6_star10_hom_cl <- 0.328; label("Fractional reduction in CL/F for CYP2D6*10/*10 (IM-2) subjects (unitless)")  # Hwang 2023 Table 2: IM-2 effect on CL/F = 0.328 (RSE 14.6%; bootstrap median 0.314, 95% CI 0.203-0.417)
+    cov_cyp2d6_star10_hom_cl <- 0.328; label("Fractional reduction in CL/F for CYP2D6*10/*10 (IM-2) subjects (unitless)")  # Hwang 2023 Table 2: IM-2 effect on CL/F = 0.328 (RSE 14.6%; bootstrap median 0.314, 95% CI 0.203-0.417)
 
     # ========================================================================
     # PD: direct-effect Emax model for the isoproterenol sensitivity test,
@@ -212,7 +212,7 @@ Hwang_2023_carvedilol <- function() {
   model({
     # ---- Individual PK parameters ------------------------------------------
     # Hwang 2023 Table 2 footnote a: CL/F = 153 * (1 - 0.328 * GT).
-    cl   <- exp(lcl + etalcl) * (1 - e_cyp2d6_star10_hom_cl * CYP2D6_STAR10_HOM)
+    cl   <- exp(lcl + etalcl) * (1 - cov_cyp2d6_star10_hom_cl * CYP2D6_STAR10_HOM)
     vc   <- exp(lvc + etalvc)
     vp   <- exp(lvp)
     q    <- exp(lq)

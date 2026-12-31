@@ -102,15 +102,15 @@ FDA_2022_selpercatinib_hypertension <- function() {
   ini({
     # Figures 19-13 and 19-14: coxph coefficients ('coef' column, log-hazard scale).
     # No baseline hazard, no IIV, no residual error.
-    e_auc_haz <- -1.145e-05; label("Log hazard ratio per ng*h/mL of steady-state AUC24 (1/(ng*h/mL))") # Figure 19-13 'HYPER_AUC24' coef -1.145e-05, se 3.787e-06; Figure 19-14 HR 0.59 at median AUC24 46618
-    e_dose_reduced_haz <- 0.3693; label("Log hazard ratio, dose reduction vs none (unitless)") # Figure 19-13 'REDUCEDFReduction' coef 3.693e-01, se 0.1734; HR 1.447 (1.030, 2.032)
-    e_age_haz <- 0.01638; label("Log hazard ratio per year of age from 58 years (1/year)") # Figure 19-13 'I(AGE - age50)' coef 1.638e-02, se 6.351e-03; HR 1.017 (1.004, 1.029)
+    cov_auc_haz <- -1.145e-05; label("Log hazard ratio per ng*h/mL of steady-state AUC24 (1/(ng*h/mL))") # Figure 19-13 'HYPER_AUC24' coef -1.145e-05, se 3.787e-06; Figure 19-14 HR 0.59 at median AUC24 46618
+    cov_dose_reduced_haz <- 0.3693; label("Log hazard ratio, dose reduction vs none (unitless)") # Figure 19-13 'REDUCEDFReduction' coef 3.693e-01, se 0.1734; HR 1.447 (1.030, 2.032)
+    cov_age_haz <- 0.01638; label("Log hazard ratio per year of age from 58 years (1/year)") # Figure 19-13 'I(AGE - age50)' coef 1.638e-02, se 6.351e-03; HR 1.017 (1.004, 1.029)
   })
 
   model({
-    lhr <- e_auc_haz * AUC_SELPERCATINIB +
-      e_dose_reduced_haz * DOSE_REDUCED +
-      e_age_haz * (AGE - 58)
+    lhr <- cov_auc_haz * AUC_SELPERCATINIB +
+      cov_dose_reduced_haz * DOSE_REDUCED +
+      cov_age_haz * (AGE - 58)
     hr <- exp(lhr)
   })
 }

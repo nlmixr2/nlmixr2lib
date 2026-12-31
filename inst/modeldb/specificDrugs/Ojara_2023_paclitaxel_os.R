@@ -33,7 +33,7 @@ Ojara_2023_paclitaxel_os <- function() {
       units = "mg/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-subject, baseline only. Centered at the median 23.5 mg/L (Table S2; NONMEM code in Appendix S1) inside exp(e_crp_haz * (CRP - 23.5)). 5th/95th percentiles 1.18 / 151 mg/L (Table S5, Figure 5). The paper notes that CRP values are analyzer-dependent and the model should be re-evaluated if a different method is used.",
+      notes = "Per-subject, baseline only. Centered at the median 23.5 mg/L (Table S2; NONMEM code in Appendix S1) inside exp(cov_crp_haz * (CRP - 23.5)). 5th/95th percentiles 1.18 / 151 mg/L (Table S5, Figure 5). The paper notes that CRP values are analyzer-dependent and the model should be re-evaluated if a different method is used.",
       source_name = "BASECRP"
     ),
     RCFB8_SLD = list(
@@ -129,8 +129,8 @@ Ojara_2023_paclitaxel_os <- function() {
   ini({
     llam_haz <- log(0.00010); label("Weibull hazard scale factor lambda_OS (1/h)") # Table 2, Weibull covariate model: lambda_OS = 0.00010 1/h (RSE 7.30%)
     lalfa_haz <- log(1.29); label("Weibull hazard shape factor alpha (unitless)") # Table 2, Weibull covariate model: alpha = 1.29 (RSE 6.90%)
-    e_crp_haz <- 0.00744; label("Effect of baseline CRP on the log hazard; centered at 23.5 mg/L (1/(mg/L))") # Table 2, Weibull covariate model: CRP on lambda = 0.00744 (RSE 16.9%)
-    e_rcfb8_haz <- 0.0233; label("Effect of week-8 relative tumor size RS8 on the log hazard; per percent of baseline, centered at 80.0% (1/%)") # Table 2, Weibull covariate model: RS8 on lambda = 0.0233 (RSE 26.6%)
+    cov_crp_haz <- 0.00744; label("Effect of baseline CRP on the log hazard; centered at 23.5 mg/L (1/(mg/L))") # Table 2, Weibull covariate model: CRP on lambda = 0.00744 (RSE 16.9%)
+    cov_rcfb8_haz <- 0.0233; label("Effect of week-8 relative tumor size RS8 on the log hazard; per percent of baseline, centered at 80.0% (1/%)") # Table 2, Weibull covariate model: RS8 on lambda = 0.0233 (RSE 26.6%)
   })
 
   model({
@@ -144,7 +144,7 @@ Ojara_2023_paclitaxel_os <- function() {
     # which keeps (lam_haz * t)^(alfa_haz - 1) finite at t = 0.
     del <- 1e-6
     hazard <- lam_haz * alfa_haz * (lam_haz * t + del)^(alfa_haz - 1) *
-      exp(e_crp_haz * (CRP - 23.5)) * exp(e_rcfb8_haz * (rs8 - 80.0))
+      exp(cov_crp_haz * (CRP - 23.5)) * exp(cov_rcfb8_haz * (rs8 - 80.0))
     d/dt(cumhaz) <- hazard
     sur <- exp(-cumhaz)
   })

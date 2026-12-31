@@ -158,24 +158,24 @@ Zhao_2025_nivolumab <- function() {
 
     # Covariate effects on CL (File S1 / File S2 $PK). Power on WT and eGFR;
     # exponential on female sex, ECOG >= 1 and the two retained tumor types.
-    e_wt_cl                      <-  0.622; label("Power exponent of WT on CL (unitless)")                              # Table S2: CL_WTB  = 0.622
-    e_crcl_cl                    <-  0.139; label("Power exponent of CRCL (eGFR) on CL (unitless)")                     # Table S2: CL_eGFR = 0.139
-    e_sex_cl                     <- -0.158; label("Exponential coefficient of female sex on CL (unitless)")             # Table S2: CL_SEX  = -0.158
-    e_ecog_ge1_cl                <-  0.174; label("Exponential coefficient of ECOG_GE1 on CL (unitless)")               # Table S2: CL_PS   = 0.174
-    e_tumtp_gastric_cl           <-  0.180; label("Exponential coefficient of gastric cancer on CL (unitless)")         # Table S2: CL_GC   = 0.180
-    e_tumtp_hodgkin_classical_cl <- -0.330; label("Exponential coefficient of classical Hodgkin lymphoma on CL (unitless)") # Table S2: CL_CHL  = -0.330
+    cov_wt_cl                      <-  0.622; label("Power exponent of WT on CL (unitless)")                              # Table S2: CL_WTB  = 0.622
+    cov_crcl_cl                    <-  0.139; label("Power exponent of CRCL (eGFR) on CL (unitless)")                     # Table S2: CL_eGFR = 0.139
+    cov_sex_cl                     <- -0.158; label("Exponential coefficient of female sex on CL (unitless)")             # Table S2: CL_SEX  = -0.158
+    cov_ecog_ge1_cl                <-  0.174; label("Exponential coefficient of ECOG_GE1 on CL (unitless)")               # Table S2: CL_PS   = 0.174
+    cov_tumtp_gastric_cl           <-  0.180; label("Exponential coefficient of gastric cancer on CL (unitless)")         # Table S2: CL_GC   = 0.180
+    cov_tumtp_hodgkin_classical_cl <- -0.330; label("Exponential coefficient of classical Hodgkin lymphoma on CL (unitless)") # Table S2: CL_CHL  = -0.330
 
     # Covariate effects on Vc (File S1 / File S2 $PK). Power on WT;
     # exponential on female sex.
-    e_wt_vc  <-  0.630; label("Power exponent of WT on Vc (unitless)")                                                  # Table S2: Vc_WTB = 0.630
-    e_sex_vc <- -0.134; label("Exponential coefficient of female sex on Vc (unitless)")                                 # Table S2: Vc_SEX = -0.134
+    cov_wt_vc  <-  0.630; label("Power exponent of WT on Vc (unitless)")                                                  # Table S2: Vc_WTB = 0.630
+    cov_sex_vc <- -0.134; label("Exponential coefficient of female sex on Vc (unitless)")                                 # Table S2: Vc_SEX = -0.134
 
     # Covariate effects on subcutaneous bioavailability. These are applied
     # MULTIPLICATIVELY on the natural fraction scale, not exponentially and
     # not on the logit scale: File S1 / File S2 read
     # 'TVF1 = TVF1 * (F1_FEMALE)' and 'TVF1 = TVF1 * (F1_PS_1)' with no EXP().
-    e_sex_fdepot      <- 0.859; label("Multiplicative factor of female sex on subcutaneous bioavailability (unitless)")  # Table S2: F_SEX = 0.859
-    e_ecog_ge1_fdepot <- 1.07;  label("Multiplicative factor of ECOG_GE1 on subcutaneous bioavailability (unitless)")    # Table S2: F_PS  = 1.07
+    cov_sex_fdepot      <- 0.859; label("Multiplicative factor of female sex on subcutaneous bioavailability (unitless)")  # Table S2: F_SEX = 0.859
+    cov_ecog_ge1_fdepot <- 1.07;  label("Multiplicative factor of ECOG_GE1 on subcutaneous bioavailability (unitless)")    # Table S2: F_PS  = 1.07
 
     # Time-varying clearance (sigmoid Emax in time since first dose;
     # File S1 / File S2 'CL_TIME = EXP(EMAX*TIME**HILL/(T50**HILL+TIME**HILL))').
@@ -218,16 +218,16 @@ Zhao_2025_nivolumab <- function() {
     # File S2 $PK). Reference subject is 80 kg, eGFR 90 mL/min, male, ECOG 0,
     # second-line NSCLC, so every covariate term equals 1 at the reference.
     cl_base <- exp(lcl + etalcl) *
-      (WT   / 80)^e_wt_cl *
-      (CRCL / 90)^e_crcl_cl *
-      exp(e_sex_cl                     * SEXF) *
-      exp(e_ecog_ge1_cl                * ECOG_GE1) *
-      exp(e_tumtp_gastric_cl           * TUMTP_GASTRIC) *
-      exp(e_tumtp_hodgkin_classical_cl * TUMTP_HODGKIN_CLASSICAL)
+      (WT   / 80)^cov_wt_cl *
+      (CRCL / 90)^cov_crcl_cl *
+      exp(cov_sex_cl                     * SEXF) *
+      exp(cov_ecog_ge1_cl                * ECOG_GE1) *
+      exp(cov_tumtp_gastric_cl           * TUMTP_GASTRIC) *
+      exp(cov_tumtp_hodgkin_classical_cl * TUMTP_HODGKIN_CLASSICAL)
 
     vc <- exp(lvc + etalvc) *
-      (WT / 80)^e_wt_vc *
-      exp(e_sex_vc * SEXF)
+      (WT / 80)^cov_wt_vc *
+      exp(cov_sex_vc * SEXF)
 
     # Time-varying clearance with additive IIV on Emax. t is time since the
     # first dose, matching NONMEM's TIME in the source control streams.
@@ -247,8 +247,8 @@ Zhao_2025_nivolumab <- function() {
     # which is the paper's printed equation for F_i. Across the four
     # covariate cells TVF1 spans 0.646 - 0.805, so the logit is always finite.
     fdepot_tv <- expit(logitfdepot) *
-      e_sex_fdepot^SEXF *
-      e_ecog_ge1_fdepot^ECOG_GE1
+      cov_sex_fdepot^SEXF *
+      cov_ecog_ge1_fdepot^ECOG_GE1
     fdepot <- expit(log(fdepot_tv / (1 - fdepot_tv)) + etalogitfdepot)
 
     kel <- cl / vc

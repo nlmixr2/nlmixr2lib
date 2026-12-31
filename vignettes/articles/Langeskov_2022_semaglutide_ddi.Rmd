@@ -66,9 +66,9 @@ tables below collect them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (ka, placebo) | log(9.4) 1/h | Table 2 |
-| `e_conmed_semaglutide_ka` | 0.525 | Table 2 'Theta kacovariate'; Section 3.2 |
+| `cov_conmed_semaglutide_ka` | 0.525 | Table 2 'Theta kacovariate'; Section 3.2 |
 | `lvc` (V1/F at 102 kg) | log(48.5) L | Table 2 |
-| `e_wt_vc` (linear, per kg) | 0.0312 | Table 2 'Theta V1/Fcovariate'; Section 3.2 |
+| `cov_wt_vc` (linear, per kg) | 0.0312 | Table 2 'Theta V1/Fcovariate'; Section 3.2 |
 | `lcl` (CL/F) | log(25.9) L/h | Table 2 |
 | `lvp` (V2/F) | log(55.4) L | Table 2 |
 | `lq` (Cl2/F) | log(199) L/h | Table 2 |
@@ -84,11 +84,11 @@ tables below collect them.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (ka, placebo) | log(5.72) 1/h | Table 3 |
-| `e_conmed_semaglutide_ka` | 0.829 | Table 3 'Theta kacovariate'; Section 3.2 |
+| `cov_conmed_semaglutide_ka` | 0.829 | Table 3 'Theta kacovariate'; Section 3.2 |
 | `lktr` (ktr, placebo) | log(7.28) 1/h | Table 3 |
-| `e_conmed_semaglutide_ktr` | 0.791 | Table 3 'Theta ktrcovariate'; Section 3.2 |
+| `cov_conmed_semaglutide_ktr` | 0.791 | Table 3 'Theta ktrcovariate'; Section 3.2 |
 | `lvc`, `lcl`, `lvp`, `lq` (75 kg) | log(1843) L, log(620) L/h, log(4184) L, log(873) L/h | Table 3 (footnote a: 75 kg) |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Section 3.2 PML equations |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Section 3.2 PML equations |
 | `etalka`, `etalktr`, `etalvc`, `etalcl`, `etalvp` | 2.03, 1.82, 0.625, 0.151, 0.111 | Table 3 omega^2 |
 | `propSd` | 0.322 | Table 3 'Ceps' |
 | dose -> transit -(ktr)-> absorption -(ka)-> central | n/a | Figure 2; Section 3.1 |

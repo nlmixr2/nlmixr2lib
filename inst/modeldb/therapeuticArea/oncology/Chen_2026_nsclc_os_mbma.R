@@ -86,7 +86,7 @@ Chen_2026_nsclc_os_mbma <- function() {
       source_name = "PS1 (Chen 2026 NONMEM dataset psp470197-sup-0001-Supinfo1.csv $INPUT); 'PS.1' (Chen 2026 Tables S5 and S6); 'ECOG PS 1 (%)' (Chen 2026 Table 2)",
       notes = paste(
         "MBMA study-arm-level covariate, scaled in PERCENT (0-100), not a fraction -- the model divides by 100 internally, matching ECOGEFF = COVECOG1*PS1/100 in the source control stream.",
-        "Enters log(HR) with coefficient e_ecog1 = 0.004, i.e. hazard ratio exp(0.004) = 1.004 for an arm that is 100% ECOG 1 relative to an all-ECOG-0 arm (Chen 2026 Table 3, Model 010, ECOG1HR column).",
+        "Enters log(HR) with coefficient cov_ecog1 = 0.004, i.e. hazard ratio exp(0.004) = 1.004 for an arm that is 100% ECOG 1 relative to an all-ECOG-0 arm (Chen 2026 Table 3, Model 010, ECOG1HR column).",
         "The estimate is essentially null and very imprecisely determined (RSE 11922%, 95% CI 0.412-2.443), which the paper reports as-is; it is retained because Model 010 estimates the ECOG effects from the MBMA data rather than fixing them.",
         "Across the 41 analysis arms the median is 42.9% (range 0.0-69.6; Chen 2026 Table 2).",
         "PS_ECOG_0_PCT, PS_ECOG_1_PCT, PS_ECOG_2_PCT and PS_ECOG_3_PCT sum to 100 within an arm, so supplying all four is redundant; the model consumes only PS 1, 2 and 3 and treats ECOG 0 as the reference level.",
@@ -103,7 +103,7 @@ Chen_2026_nsclc_os_mbma <- function() {
       source_name = "PS2 (Chen 2026 NONMEM dataset psp470197-sup-0001-Supinfo1.csv $INPUT); 'PS.2' (Chen 2026 Tables S5 and S6)",
       notes = paste(
         "MBMA study-arm-level covariate, scaled in PERCENT (0-100).",
-        "PS_ECOG_2_PCT and PS_ECOG_3_PCT SHARE a single coefficient in this model: the source control stream computes ECOGEFF using COVECOG2*(PS2+PS3)/100, so ECOG 2 and ECOG 3 are pooled into one composite effect (e_ecog23 = 0.769, hazard ratio 2.158; Chen 2026 Table 3 Model 010 ECOG2,3HR column).",
+        "PS_ECOG_2_PCT and PS_ECOG_3_PCT SHARE a single coefficient in this model: the source control stream computes ECOGEFF using COVECOG2*(PS2+PS3)/100, so ECOG 2 and ECOG 3 are pooled into one composite effect (cov_ecog23 = 0.769, hazard ratio 2.158; Chen 2026 Table 3 Model 010 ECOG2,3HR column).",
         "They are kept as two separate columns rather than a single pooled PS_ECOG_23_PCT because the source dataset carries them separately and because Chen 2026 Table 2 reports them pooled while Tables S5/S6 report them apart.",
         "Pooled across ECOG 2 and 3, the median across the 41 analysis arms is 28.8% (range 0.0-100.0; Chen 2026 Table 2).",
         "The pooled ECOG-2/3 percentage is the single most load-bearing covariate in the paper: the IPSOS control arm is 87.4% ECOG 2 or 3 (76.8% + 10.6%), against a database median of 28.8%, which is why adjusting for performance status moves the IPSOS-versus-historical hazard ratio from 0.812 (Model 007a, unadjusted) to 0.531 (Model 010, adjusted).",
@@ -119,7 +119,7 @@ Chen_2026_nsclc_os_mbma <- function() {
       source_name = "PS3 (Chen 2026 NONMEM dataset psp470197-sup-0001-Supinfo1.csv $INPUT); 'PS.3' (Chen 2026 Tables S5 and S6)",
       notes = paste(
         "MBMA study-arm-level covariate, scaled in PERCENT (0-100).",
-        "Shares the coefficient e_ecog23 with PS_ECOG_2_PCT -- see the PS_ECOG_2_PCT notes for why the two are pooled and why they are nevertheless carried as separate columns.",
+        "Shares the coefficient cov_ecog23 with PS_ECOG_2_PCT -- see the PS_ECOG_2_PCT notes for why the two are pooled and why they are nevertheless carried as separate columns.",
         "ECOG 3 is rare in this database: it is non-zero in only four of the 41 arms (Chen 2026 Table S6), the largest being the IPSOS trial arms (10.6% in the control arm).",
         sep = " ",
         "Reference: 0% (no ECOG-3 patients); ECOG 0 is the model's reference performance-status level."
@@ -133,7 +133,7 @@ Chen_2026_nsclc_os_mbma <- function() {
       source_name = "ID == 15 with the atezolizumab arm excluded (Chen 2026 NONMEM dataset psp470197-sup-0001-Supinfo1.csv; the source control stream selects the trial arm with IF (ID.EQ.15))",
       notes = paste(
         "MBMA trial-arm indicator, NOT a patient characteristic. 1 = the IPSOS control arm (Lee 2023, ID 15, ARM 2, n = 151, drug code 3 = 'gemcitabine or vinorelbine'); 0 = any of the 39 historical control arms.",
-        "Enters log(HR) with coefficient e_ipsosctl = -0.633, i.e. hazard ratio exp(-0.633) = 0.531 (95% CI 0.424-0.664), reproducing the IPSOSHR column of Chen 2026 Table 3 for Model 010.",
+        "Enters log(HR) with coefficient cov_ipsosctl = -0.633, i.e. hazard ratio exp(-0.633) = 0.531 (95% CI 0.424-0.664), reproducing the IPSOSHR column of Chen 2026 Table 3 for Model 010.",
         "Model 010 is fitted with the IPSOS ATEZOLIZUMAB arm EXCLUDED from the dataset (Chen 2026 Table 5, Data column), so within this model the IPSOS trial identifier and the IPSOS control arm are the same thing. Do NOT set this flag on an atezolizumab arm: the atezolizumab effect belongs to Model 041, whose reference survival curve Chen 2026 does not publish (see vignette Errata).",
         "The paper's headline hazard ratios of 0.543 (IPSOS control) and 0.418 (IPSOS atezolizumab) versus historical trials come from Model 041, not Model 010; Model 010's 0.531 is the corresponding quantity in the final model.",
         "Family member of the TRT_<arm> treatment-arm-indicator canonicals (TRT_EPHEDRINE, TRT_PBT, TRT_PCSK9I, ...).",
@@ -303,9 +303,9 @@ Chen_2026_nsclc_os_mbma <- function() {
     #     exp(-0.633) = 0.531   IPSOSHR     (published 0.531)
     # =========================================================================
 
-    e_ecog1    <- fixed( 0.004) ; label("Change in log(HR) for overall survival when an arm is 100% ECOG performance status 1 rather than 100% ECOG 0; log hazard ratio (unitless)")          # Chen 2026 Table S8 'ECOG1 effect' = 0.004 (SE 0.454). exp(0.004) = 1.004, matching Table 3 Model 010 ECOG1HR 1.004 [0.412, 2.443]
-    e_ecog23   <- fixed( 0.769) ; label("Change in log(HR) for overall survival when an arm is 100% ECOG performance status 2 or 3 rather than 100% ECOG 0; log hazard ratio (unitless)")      # Chen 2026 Table S8 'ECOG2,3 effect' = 0.769 (SE 0.391). exp(0.769) = 2.158, matching Table 3 Model 010 ECOG2,3HR 2.158 [1.003, 4.639]
-    e_ipsosctl <- fixed(-0.633) ; label("Change in log(HR) for overall survival in the IPSOS control arm relative to a historical single-agent-chemotherapy control arm; log hazard ratio (unitless)")  # Chen 2026 Table S8 'IPSOS control arm effect' = -0.633 (SE 0.114). exp(-0.633) = 0.531, matching Table 3 Model 010 IPSOSHR 0.531 [0.424, 0.664]
+    cov_ecog1    <- fixed( 0.004) ; label("Change in log(HR) for overall survival when an arm is 100% ECOG performance status 1 rather than 100% ECOG 0; log hazard ratio (unitless)")          # Chen 2026 Table S8 'ECOG1 effect' = 0.004 (SE 0.454). exp(0.004) = 1.004, matching Table 3 Model 010 ECOG1HR 1.004 [0.412, 2.443]
+    cov_ecog23   <- fixed( 0.769) ; label("Change in log(HR) for overall survival when an arm is 100% ECOG performance status 2 or 3 rather than 100% ECOG 0; log hazard ratio (unitless)")      # Chen 2026 Table S8 'ECOG2,3 effect' = 0.769 (SE 0.391). exp(0.769) = 2.158, matching Table 3 Model 010 ECOG2,3HR 2.158 [1.003, 4.639]
+    cov_ipsosctl <- fixed(-0.633) ; label("Change in log(HR) for overall survival in the IPSOS control arm relative to a historical single-agent-chemotherapy control arm; log hazard ratio (unitless)")  # Chen 2026 Table S8 'IPSOS control arm effect' = -0.633 (SE 0.114). exp(-0.633) = 0.531, matching Table 3 Model 010 IPSOSHR 0.531 [0.424, 0.664]
 
     # =========================================================================
     # BETWEEN-TRIAL RANDOM EFFECT (Chen 2026 Table S8, 'Between-trial SD').
@@ -380,9 +380,9 @@ Chen_2026_nsclc_os_mbma <- function() {
     # log(HR) = 0 at the typical value of eta_study, which is the reference.
     # =======================================================================
     lhr <-
-      e_ecog1    * (PS_ECOG_1_PCT / 100) +
-      e_ecog23   * ((PS_ECOG_2_PCT + PS_ECOG_3_PCT) / 100) +
-      e_ipsosctl * TRT_IPSOS_CONTROL +
+      cov_ecog1    * (PS_ECOG_1_PCT / 100) +
+      cov_ecog23   * ((PS_ECOG_2_PCT + PS_ECOG_3_PCT) / 100) +
+      cov_ipsosctl * TRT_IPSOS_CONTROL +
       eta_study
 
     hr <- exp(lhr)

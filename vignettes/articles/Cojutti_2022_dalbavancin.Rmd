@@ -72,7 +72,7 @@ three or more doses (Results 2.1).
 |---|---|---|
 | Structural model | 2-compartment, IV, linear elimination | Results 2.2; Supplement Table S1 |
 | `lcl` | CL = 0.029 L/h (intercept at CLCR = 0) | Table 2, Final Model |
-| `e_crcl_cl` | 0.0043 per mL/min/1.73 m^2 | Table 2, Final Model (beta CLcr-CL) |
+| `cov_crcl_cl` | 0.0043 per mL/min/1.73 m^2 | Table 2, Final Model (beta CLcr-CL) |
 | `lvc` | V1 = 6.14 L | Table 2, Final Model |
 | `lq` | Q = 0.026 L/h | Table 2, Final Model |
 | `lvp` | V2 = 9.52 L | Table 2, Final Model |
@@ -81,7 +81,7 @@ three or more doses (Results 2.1).
 | `etalq` | 50.90 %CV -> 0.2304 | Table 2, Final Model |
 | `etalvp` | 37.15 %CV -> 0.1293 | Table 2, Final Model |
 | `propSd` | 0.3392 | Table 2, Final Model (b, proportional) |
-| CLCR on CL, exponential and uncentered | `cl = exp(lcl + etalcl) * exp(e_crcl_cl * CRCL)` | Results 2.2 (median CL 0.043 L/h); Supplement Tables S2-S4 |
+| CLCR on CL, exponential and uncentered | `cl = exp(lcl + etalcl) * exp(cov_crcl_cl * CRCL)` | Results 2.2 (median CL 0.043 L/h); Supplement Tables S2-S4 |
 | CLCR estimating equation | CKD-EPI | Methods 4.1; Supplement Table S2 |
 | PK/PD target | total dalbavancin >= 8.04 mg/L | Methods 4.1, 4.4 |
 

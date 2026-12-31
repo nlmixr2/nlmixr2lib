@@ -57,9 +57,9 @@ model equation.
 | Equation / parameter | Value | Source location |
 |---|---|---|
 | `lka_fast` (`ka1`, theta1) | `log(0.0151)` (0.0151 1/h, RSE 11%) | Table 2, p. 97 |
-| `e_bmi_ka_fast` (BMI on `ka1`, theta2) | `0.0803` m^2/kg (RSE 18%; median BMI 29.2 kg/m^2) | Table 2 and footnote, p. 97 |
+| `cov_bmi_ka_fast` (BMI on `ka1`, theta2) | `0.0803` m^2/kg (RSE 18%; median BMI 29.2 kg/m^2) | Table 2 and footnote, p. 97 |
 | `lka_slow` (`ka2`, Others) | `log(0.0258)` (0.0258 1/h, RSE 16%) | Table 2, p. 97 |
-| `e_race_black_ka_slow` (`ka2`, Blacks vs Others) | `log(0.0513 / 0.0258)` (0.0513 1/h, RSE 11% in Blacks) | Table 2, p. 97 |
+| `cov_race_black_ka_slow` (`ka2`, Blacks vs Others) | `log(0.0513 / 0.0258)` (0.0513 1/h, RSE 11% in Blacks) | Table 2, p. 97 |
 | `lktr` (`ktr`) | `log(0.0283)` (0.0283 1/h, RSE 7.1%) | Table 2, p. 97 |
 | `lvc_9oh` (`V`, 9-OH-risperidone volume) | `log(125)` (125 L, RSE 12%) | Table 2 and footnote, p. 97 |
 | `lvc` (`V * SF`, risperidone central volume) | `log(125 * 3.65)` (SF = 3.65, RSE 17%; 456.25 L) | Table 2 and footnote, p. 97 |
@@ -681,7 +681,7 @@ bench_tbl |>
   (`0.0513 1/h`, RSE 11%) and Others (`0.0258 1/h`, RSE 16%) with a single
   shared IIV (43%). The model encodes this canonically as reference
   `lka_slow = log(0.0258)` for `RACE_BLACK = 0` plus log-ratio
-  `e_race_black_ka_slow = log(0.0513 / 0.0258)` for `RACE_BLACK = 1`.
+  `cov_race_black_ka_slow = log(0.0513 / 0.0258)` for `RACE_BLACK = 1`.
 - **IIV variance convention:**
   Per the Table 2 footnote ("Interindividual variability was expressed as a
   coefficient of variation (calculated as the standard deviation x 100)"),

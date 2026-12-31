@@ -149,11 +149,11 @@ Ueno_2018_daclatasvir_asunaprevir_svr12 <- function() {
     # with Y93H) reproduce only with the 10^-3 scaling; without it the
     # predicted SVR12 at the median exposures is essentially 0.
     # ==================================================================
-    e_cav_asunaprevir_logit <- 0.0069; label("Log-odds of SVR12 per ng/mL of asunaprevir Cav,ss (1/(ng/mL))") # Ueno 2018 Table 2, 'Slope of ASV (b1)': 0.0069 (SE 0.00236, RSE 34.2%)
-    e_cav_daclatasvir_logit <- 0.00368; label("Log-odds of SVR12 per ng/mL of daclatasvir Cav,ss (1/(ng/mL))") # Ueno 2018 Table 2, 'Slope of DCV (b2)': 0.00368 (SE 0.000587, RSE 16.0%)
-    e_cav_asunaprevir_daclatasvir_logit <- -0.00000912; label("Log-odds of SVR12 per (ng/mL)^2 of the asunaprevir x daclatasvir Cav,ss product (1/((ng/mL)^2))") # Ueno 2018 Table 2, 'Interaction between ASV and DCV (b3) (b x 10^-3)': -0.00912 x 10^-3 (RSE 27.7%)
-    e_hcv_ns5a_y93h_logit <- -2.53; label("Additive logit shift for baseline NS5A Y93H versus no Y93H (unitless)") # Ueno 2018 Table 2, 'Y93H (CAT1)': -2.53 (SE 0.415, RSE 16.4%)
-    e_hcv_ns5a_y93h_missing_logit <- -0.508; label("Additive logit shift for a missing baseline Y93H result versus no Y93H (unitless)") # Ueno 2018 Table 2, 'Y93H Missing (CAT2)': -0.508 (SE 1.10, RSE 217%)
+    cov_cav_asunaprevir_logit <- 0.0069; label("Log-odds of SVR12 per ng/mL of asunaprevir Cav,ss (1/(ng/mL))") # Ueno 2018 Table 2, 'Slope of ASV (b1)': 0.0069 (SE 0.00236, RSE 34.2%)
+    cov_cav_daclatasvir_logit <- 0.00368; label("Log-odds of SVR12 per ng/mL of daclatasvir Cav,ss (1/(ng/mL))") # Ueno 2018 Table 2, 'Slope of DCV (b2)': 0.00368 (SE 0.000587, RSE 16.0%)
+    cov_cav_asunaprevir_daclatasvir_logit <- -0.00000912; label("Log-odds of SVR12 per (ng/mL)^2 of the asunaprevir x daclatasvir Cav,ss product (1/((ng/mL)^2))") # Ueno 2018 Table 2, 'Interaction between ASV and DCV (b3) (b x 10^-3)': -0.00912 x 10^-3 (RSE 27.7%)
+    cov_hcv_ns5a_y93h_logit <- -2.53; label("Additive logit shift for baseline NS5A Y93H versus no Y93H (unitless)") # Ueno 2018 Table 2, 'Y93H (CAT1)': -2.53 (SE 0.415, RSE 16.4%)
+    cov_hcv_ns5a_y93h_missing_logit <- -0.508; label("Additive logit shift for a missing baseline Y93H result versus no Y93H (unitless)") # Ueno 2018 Table 2, 'Y93H Missing (CAT2)': -0.508 (SE 1.10, RSE 217%)
 
     # ==================================================================
     # The source fits a binary logistic regression in NONMEM with an
@@ -170,11 +170,11 @@ Ueno_2018_daclatasvir_asunaprevir_svr12 <- function() {
     # the model returns logit 0 (probability 0.5), an extrapolation far
     # below the observed exposure range that should not be read as an
     # untreated response rate.
-    logit_svr12 <- e_cav_asunaprevir_logit * CAV_ASUNAPREVIR +
-      e_cav_daclatasvir_logit * CAV_DACLATASVIR +
-      e_cav_asunaprevir_daclatasvir_logit * CAV_ASUNAPREVIR * CAV_DACLATASVIR +
-      e_hcv_ns5a_y93h_logit * HCV_NS5A_Y93H +
-      e_hcv_ns5a_y93h_missing_logit * HCV_NS5A_Y93H_MISSING
+    logit_svr12 <- cov_cav_asunaprevir_logit * CAV_ASUNAPREVIR +
+      cov_cav_daclatasvir_logit * CAV_DACLATASVIR +
+      cov_cav_asunaprevir_daclatasvir_logit * CAV_ASUNAPREVIR * CAV_DACLATASVIR +
+      cov_hcv_ns5a_y93h_logit * HCV_NS5A_Y93H +
+      cov_hcv_ns5a_y93h_missing_logit * HCV_NS5A_Y93H_MISSING
     prob_svr12 <- expit(logit_svr12)
 
     # Deterministic probability of SVR12. Sample binary outcomes with

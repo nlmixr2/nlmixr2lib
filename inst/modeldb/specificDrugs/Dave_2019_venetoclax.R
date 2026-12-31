@@ -147,19 +147,19 @@ Dave_2019_venetoclax <- function() {
     ltlag <- log(0.04); label("Absorption lag time under fed conditions ALAG (day)") # Table 2 'ALAG (day)' = 0.04 (95% CI 0.0399-0.0401); applied only when FED = 1
 
     # Rifampin effect on apparent clearance (multiplicative factor).
-    e_conmed_rifampicin_cl <- 2.67; label("Multiplicative factor on CL/F with rifampin coadministration (unitless)") # Table 2 'Rifampin on CL' = 2.67 (95% CI 1.59-3.75); control stream CL = THETA(1)*THETA(15)
+    cov_conmed_rifampicin_cl <- 2.67; label("Multiplicative factor on CL/F with rifampin coadministration (unitless)") # Table 2 'Rifampin on CL' = 2.67 (95% CI 1.59-3.75); control stream CL = THETA(1)*THETA(15)
 
     # Relative bioavailability. Reference = low-fat meal, 400 mg, no
     # interacting co-medication, non-Chinese (F1 = 1, Table 2 'Low fat on
     # F1' = 1). The food factors and the co-medication / ethnicity factors
     # are separate multiplicative blocks (TVF1 * TVFA in the control stream).
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1 of the reference condition (unitless)") # Table 2 'Low fat on F1' = 1; control stream 'TVF1=1' and 'TVFA=1'
-    e_fasted_fdepot <- 0.29; label("Multiplicative factor on F under fasting vs low-fat meal (unitless)") # Table 2 'Fasting on F1' = 0.29 (95% CI 0.28-0.29)
-    e_modhighfat_fdepot <- 1.47; label("Multiplicative factor on F with a moderate- or high-fat meal vs low-fat meal (unitless)") # Table 2 'Moderate/high-fat on F1' = 1.47 (95% CI 1.43-1.51)
-    e_conmed_azithromycin_fdepot <- 0.65; label("Multiplicative factor on F with azithromycin coadministration (unitless)") # Table 2 'Azithromycin on F1' = 0.65 (95% CI 0.61-0.70)
-    e_race_chinese_fdepot <- 1.53; label("Multiplicative factor on F for Chinese subjects (unitless)") # Table 2 'Chinese on F1' = 1.53 (95% CI 0.81-2.47)
-    e_conmed_rifampicin_fdepot <- 4.91; label("Multiplicative factor on F with rifampin coadministration (unitless)") # Table 2 'Rifampin on F1' = 4.91 (95% CI 2.38-7.44)
-    e_dose_fdepot <- fixed(-0.178); label("Power exponent of (DOSE / 400 mg) on F (unitless)") # Table 2 'Dose nonlinearity on F1' = -0.178, Fixed; control stream '-0.178 FIX'
+    cov_fasted_fdepot <- 0.29; label("Multiplicative factor on F under fasting vs low-fat meal (unitless)") # Table 2 'Fasting on F1' = 0.29 (95% CI 0.28-0.29)
+    cov_modhighfat_fdepot <- 1.47; label("Multiplicative factor on F with a moderate- or high-fat meal vs low-fat meal (unitless)") # Table 2 'Moderate/high-fat on F1' = 1.47 (95% CI 1.43-1.51)
+    cov_conmed_azithromycin_fdepot <- 0.65; label("Multiplicative factor on F with azithromycin coadministration (unitless)") # Table 2 'Azithromycin on F1' = 0.65 (95% CI 0.61-0.70)
+    cov_race_chinese_fdepot <- 1.53; label("Multiplicative factor on F for Chinese subjects (unitless)") # Table 2 'Chinese on F1' = 1.53 (95% CI 0.81-2.47)
+    cov_conmed_rifampicin_fdepot <- 4.91; label("Multiplicative factor on F with rifampin coadministration (unitless)") # Table 2 'Rifampin on F1' = 4.91 (95% CI 2.38-7.44)
+    cov_dose_fdepot <- fixed(-0.178); label("Power exponent of (DOSE / 400 mg) on F (unitless)") # Table 2 'Dose nonlinearity on F1' = -0.178, Fixed; control stream '-0.178 FIX'
 
     # ------------------------------------------------------------------
     # PD structural parameters. Dave 2019 Table 2 ('PD model'); control
@@ -204,7 +204,7 @@ Dave_2019_venetoclax <- function() {
 
   model({
     # ---- PK individual parameters (control stream $PK) ----
-    cl <- exp(lcl + etalcl) * e_conmed_rifampicin_cl^CONMED_RIFAMPICIN
+    cl <- exp(lcl + etalcl) * cov_conmed_rifampicin_cl^CONMED_RIFAMPICIN
     vc <- exp(lvc + etalvc)
     q <- exp(lq)
     vp <- exp(lvp)
@@ -216,16 +216,16 @@ Dave_2019_venetoclax <- function() {
 
     # Food factor on F (TVF1): fasting 0.29, low fat 1 (reference),
     # moderate/high fat 1.47.
-    f_food <- e_fasted_fdepot * (1 - FED) + FED * (FED_LOWFAT + (1 - FED_LOWFAT) * e_modhighfat_fdepot)
+    f_food <- cov_fasted_fdepot * (1 - FED) + FED * (FED_LOWFAT + (1 - FED_LOWFAT) * cov_modhighfat_fdepot)
     # Co-medication / ethnicity factor on F (TVFA). The control stream
     # OVERWRITES rather than multiplies, in the order azithromycin ->
     # Chinese -> rifampin; the three groups come from different studies
     # and never overlap in the data, but the override order is kept.
     f_other <- 1
-    if (CONMED_AZITHROMYCIN == 1) f_other <- e_conmed_azithromycin_fdepot
-    if (RACE_CHINESE == 1) f_other <- e_race_chinese_fdepot
-    if (CONMED_RIFAMPICIN == 1) f_other <- e_conmed_rifampicin_fdepot
-    fdepot <- exp(lfdepot + etalfdepot) * f_food * f_other * (DOSE / 400)^e_dose_fdepot
+    if (CONMED_AZITHROMYCIN == 1) f_other <- cov_conmed_azithromycin_fdepot
+    if (RACE_CHINESE == 1) f_other <- cov_race_chinese_fdepot
+    if (CONMED_RIFAMPICIN == 1) f_other <- cov_conmed_rifampicin_fdepot
+    fdepot <- exp(lfdepot + etalfdepot) * f_food * f_other * (DOSE / 400)^cov_dose_fdepot
 
     kel <- cl / vc
     k12 <- q / vc

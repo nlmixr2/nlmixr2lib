@@ -50,8 +50,8 @@ loading dose (46%). Twenty-six patients were sampled on both occasions.
 | `lvc` | log(7.5 L) | Table 4 |
 | `lvp` | log(17.92 L) | Table 4 |
 | `lq` | log(28.29 L/h) | Table 4 |
-| `e_crcl_cl` | 0.58, CL x (eGFR/97)^0.58 | Table 4; Results equation 1 |
-| `e_surg_24h_cl` | 0.51, CL x exp(0.51) if surgery | Table 4; Results equation 2 |
+| `cov_crcl_cl` | 0.58, CL x (eGFR/97)^0.58 | Table 4; Results equation 1 |
+| `cov_surg_24h_cl` | 0.51, CL x exp(0.51) if surgery | Table 4; Results equation 2 |
 | `etalcl` | 0.2715^2 | Table 4 BSV CL 27.15% |
 | `etalvc` | 0.9593^2 | Table 4 BSV V1 95.93% |
 | `etalq` | 0.9349^2 | Table 4 BSV Q 93.49% |
@@ -69,7 +69,7 @@ ini_df <- rxode2::rxode(mod)$iniDf
 th <- setNames(ini_df$est, ini_df$name)
 
 cl_typ <- exp(th[["lcl"]])
-cl_surg <- cl_typ * exp(th[["e_surg_24h_cl"]])
+cl_surg <- cl_typ * exp(th[["cov_surg_24h_cl"]])
 vss <- exp(th[["lvc"]]) + exp(th[["lvp"]])
 knitr::kable(data.frame(
   Quantity = c("CL, eGFR 97, no surgery (L/h)", "CL, eGFR 97, surgery (L/h)", "Vss = V1 + V2 (L)"),
@@ -143,8 +143,8 @@ omega_cl_total <- sqrt(ini_df$est[ini_df$name == "etalcl"] +
   ini_df$est[ini_df$name == "etaiov_cl_1"])
 tox_cf <- tox_ref |>
   mutate(
-    cl_typ = exp(th[["lcl"]]) * (CRCL / 97)^th[["e_crcl_cl"]] *
-      exp(th[["e_surg_24h_cl"]] * SURG_24H),
+    cl_typ = exp(th[["lcl"]]) * (CRCL / 97)^th[["cov_crcl_cl"]] *
+      exp(th[["cov_surg_24h_cl"]] * SURG_24H),
     rate_mg_h = ci_g * 1000 / 24,
     closed_form_pct = 100 * pnorm((log(rate_mg_h / 45) - log(cl_typ)) / omega_cl_total)
   )

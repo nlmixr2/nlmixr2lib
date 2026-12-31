@@ -121,11 +121,11 @@ Li_2026_timolol <- function() {
     lka <- log(0.01); label("First-order absorption rate constant (1/h)") # Table 1 'Ka, h-1' = 0.01 (RSE 4.3%)
     lcl <- log(3030e3); label("Apparent clearance CL/F for a 60 kg adult, per mg of gel applied (L/h)") # Table 1 'CL/F, x10^3 L/h' = 3030 (RSE 39.4%)
     lvc <- log(22100e3); label("Apparent central volume Vc/F for a 60 kg adult, per mg of gel applied (L)") # Table 1 'Vc/F, x10^3 L' = 22,100 (RSE 21.3%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 1 'WT on CL/F' = 0.75 FIX
-    e_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 1 'WT on Vc/F' = 1 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL/F (unitless)") # Table 1 'WT on CL/F' = 0.75 FIX
+    cov_wt_vc <- fixed(1); label("Allometric exponent of body weight on Vc/F (unitless)") # Table 1 'WT on Vc/F' = 1 FIX
     lfdepot <- fixed(log(1)); label("Relative bioavailability in healthy adults (unitless)") # Table 1 footnote: F1 in healthy adults fixed to 1
-    e_study_ctr20202613_fdepot <- 252; label("Relative bioavailability in the phase Ib/II infant study vs healthy adults (unitless)") # Table 1 'F1Ib/II' = 252 (RSE 29.4%)
-    e_study_ctr20221992_fdepot <- 202; label("Relative bioavailability in the phase III infant study vs healthy adults (unitless)") # Table 1 'F1III' = 202 (RSE 27.9%)
+    cov_study_ctr20202613_fdepot <- 252; label("Relative bioavailability in the phase Ib/II infant study vs healthy adults (unitless)") # Table 1 'F1Ib/II' = 252 (RSE 29.4%)
+    cov_study_ctr20221992_fdepot <- 202; label("Relative bioavailability in the phase III infant study vs healthy adults (unitless)") # Table 1 'F1III' = 202 (RSE 27.9%)
 
     etalcl ~ 1.948816 # Table 1 'omega (CL), %' = 139.6 read as the log-scale SD 1.396; variance = 1.396^2
 
@@ -133,16 +133,16 @@ Li_2026_timolol <- function() {
   })
   model({
     ka <- exp(lka)
-    cl <- exp(lcl + etalcl) * (WT / 60)^e_wt_cl
-    vc <- exp(lvc) * (WT / 60)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 60)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 60)^cov_wt_vc
     kel <- cl / vc
 
     d/dt(depot) <- -ka * depot
     d/dt(central) <- ka * depot - kel * central
 
     f(depot) <- exp(lfdepot) *
-      e_study_ctr20202613_fdepot^STUDY_CTR20202613 *
-      e_study_ctr20221992_fdepot^STUDY_CTR20221992
+      cov_study_ctr20202613_fdepot^STUDY_CTR20202613 *
+      cov_study_ctr20221992_fdepot^STUDY_CTR20221992
 
     # Amount in mg over volume in L gives mg/L; x 1000 converts to ng/mL.
     Cc <- 1000 * central / vc

@@ -10,6 +10,7 @@ source_aliases:
   from: bullet
 example_models:
 - Dings_2026_cafedrine_theodrenaline_ephedrine.R
+- Zhou_2022_simurosertib_HR.R
 - Hallik_2020_dobutamine_hr.R
 - GarrazaObaldia_2024_propofol_remifentanil.R
 - Cirincione_2017_mealQT_breakfast.R

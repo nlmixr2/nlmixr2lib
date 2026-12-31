@@ -1,5 +1,4 @@
-names:
-- prob_orr
+names: prob_orr
 role: 'Probability (0..1) of an overall response (partial response or better) when
   the response adjudication route is not fixed by the source: the published trial-level
   ORR pooled across many trials in a model-based meta-analysis, each trial reporting
@@ -9,10 +8,6 @@ role: 'Probability (0..1) of an overall response (partial response or better) wh
   paper does not say whether response was adjudicated by independent central review
   or by the investigator.'
 source_aliases:
-- alias: ORR
-  note: '`ORR` -- Shah 2026 (IMWG overall response rate of each published trial arm);
-    `Pr(OR)`, `ORR` (Du 2025).'
-  from: header
 - alias: ORR
   note: '`ORR` -- Shah 2026 (IMWG overall response rate of each published trial arm);
     `Pr(OR)`, `ORR` (Du 2025).'
@@ -36,6 +31,9 @@ example_models:
 - Papathanasiou_2026_belantamab_orr.R
 - Papathanasiou_2026_belantamab_orr_dreamm7.R
 - Badawi_2024_venetoclax_orr.R
+- Widmer_2008_imatinib_orr_gist.R
+- Widmer_2008_imatinib_orr_gist_kitexon9wt.R
+- Widmer_2008_imatinib_orr_gist_kitexon11.R
 notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Use
   `prob_orr_central` or `prob_orr_investigator` whenever the source fits one adjudication
   route, or separate models to the two adjudications; this unqualified name is only

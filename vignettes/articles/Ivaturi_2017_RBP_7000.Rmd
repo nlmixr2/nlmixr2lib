@@ -75,8 +75,8 @@ table below collects them in one place for review.
 | `lk12` (central to peripheral)       | log(0.841)  | Table A2 (Phase-3): krrp = 0.841 1/h |
 | `lk21` (peripheral to central)       | log(0.006)  | Table A2 (Phase-3): krpr = 0.006 1/h |
 | `lvc` (apparent central volume)      | log(129)    | Table A2 (Phase-3): V    = 129 L     |
-| `e_cyp2d6_im_kmet` (IM on kr9)       | -0.76       | Table 2: CYP2D6 Intermediate effect on metabolite formation |
-| `e_cyp2d6_pm_kmet` (PM on kr9)       | -0.94       | Table 2: CYP2D6 Poor effect on metabolite formation         |
+| `cov_cyp2d6_im_kmet` (IM on kr9)       | -0.76       | Table 2: CYP2D6 Intermediate effect on metabolite formation |
+| `cov_cyp2d6_pm_kmet` (PM on kr9)       | -0.94       | Table 2: CYP2D6 Poor effect on metabolite formation         |
 | PK ODE structure (depot / 5 transit / 2-cmt central / 9-OH) | n/a | Figure 1 and Pharmacokinetic model section |
 | Total active moiety formula          | (410/426)   | Pharmacodynamic model for PANSS section: `[AM] = [risperidone] + [9-OH-risperidone] * (410/426)` |
 | `rbase` (baseline PANSS)               | 94.9        | Table 3 exposure-response model |

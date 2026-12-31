@@ -699,7 +699,7 @@ c(
   The warning is the correct signal for a first sighting; the trigger to revisit
   is a second thermoregulation PK/PD model arriving in the library, at which
   point the state should be registered in
-  `inst/references/compartment-names.md` and this note removed. All other
+  `data-raw/registers/compartments/` and this note removed. All other
   convention checks pass, and the four covariate columns this model introduces
   (`CYP2D6_TG`, `INJ_REPEAT`, `CONMED_HARMALINE`, `DOSE_HARMALINE_MGKG`) are
-  registered in `inst/references/covariate-columns.md`.
+  registered in `data-raw/registers/covariates/`.

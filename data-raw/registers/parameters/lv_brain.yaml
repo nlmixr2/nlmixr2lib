@@ -22,6 +22,8 @@ notes: An apparent volume, scaled by the unknown fraction of the dose reaching t
   brain, so in the founding paper it differs between routes (0.015 L oral vs 0.005
   L intranasal in the joint fit) rather than approximating the anatomical brain volume.
   Distinct from `lv_csf` (a CSF / CNS fluid compartment) and from the `brain_<region>`
-  extracellular-fluid volumes of brain-PBPK models.
+  extracellular-fluid volumes of brain-PBPK models. Distinct also from `lv_brain_unbound`
+  (the Hammarlund-Udenaes unbound distribution volume per gram brain, a different quantity
+  in different units); `lv_brain` here is the apparent anatomical brain-compartment volume.
 gloss: canonical log-transformed apparent brain compartment volume
 section: Paper-named mechanistic parameters

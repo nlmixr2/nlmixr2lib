@@ -88,8 +88,8 @@ microdialysis; a third peripheral compartment (V2) is not observed.
 Covariates enter as linear deviations from the cohort medians (Supplementary
 Eqs. S2 and S3):
 
-* `CL = TVCL * (1 + e_crcl_cl * (CRCL - 82.1)) * (1 + e_sepsis_cl * DIS_SEPSIS)`
-* `Q2 = TVQ2 * (1 + e_alb_q2 * (ALB - 22.4))`
+* `CL = TVCL * (1 + cov_crcl_cl * (CRCL - 82.1)) * (1 + cov_sepsis_cl * DIS_SEPSIS)`
+* `Q2 = TVQ2 * (1 + cov_alb_q2 * (ALB - 22.4))`
 
 In the integral-CA model, the microdialysate concentration is the relative
 recovery times the ISF concentration (Supplementary Eq. S6), and the
@@ -111,9 +111,9 @@ concentration is needed as a model input.
 | `lvp2` (V3, L) | 16.2 | 16.9 | -- | Table AII |
 | `lq3` (Q3, L/h) | 11.5 | 10.5 | -- | Table AII |
 | `lvp3` (V4, L) | 16.0 | 21.4 | -- | Table AII |
-| `e_crcl_cl` (per mL/min) | 0.0112 | 0.0126 | -- | Table AII 'CL-CLCR'; Table II footnote a; Eq. S3 |
-| `e_sepsis_cl` | -0.434 | -0.528 | -- | Table AII 'CLsepsis'; Eq. S2 |
-| `e_alb_q2` (per g/L) | 0.0725 | 0.0819 | -- | Table AII 'Q2-alb'; Table II footnote c; Eq. S3 |
+| `cov_crcl_cl` (per mL/min) | 0.0112 | 0.0126 | -- | Table AII 'CL-CLCR'; Table II footnote a; Eq. S3 |
+| `cov_sepsis_cl` | -0.434 | -0.528 | -- | Table AII 'CLsepsis'; Eq. S2 |
+| `cov_alb_q2` (per g/L) | 0.0725 | 0.0819 | -- | Table AII 'Q2-alb'; Table II footnote c; Eq. S3 |
 | `lrr_md_adipose`, `lrr_md_muscle` | 0.193, 0.269 | -- | -- | Table AII 'RRadi', 'RRmus' |
 | IIV V1 / V2 / V3 / V4 (% CV) | 56.2 / 65.0 / 60.4 / 71.7 | 143 / 51.2 / 95.8 / 92.8 | 51.8 / 42.3 / -- / -- | Table AII; Table AI |
 | IIV CL / Q2 (% CV) | 26.4 / 72.6 | 46.5 / -- | 49.3 / -- | Table AII; Table AI |

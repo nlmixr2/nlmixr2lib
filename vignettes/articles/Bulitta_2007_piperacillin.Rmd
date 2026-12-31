@@ -64,8 +64,8 @@ The table below collects them in one place for review.
 | `lq` (typical CLic) | `log(12.8)` L/h | Bulitta 2007 Table 3 (CLic row) |
 | `fcyf_cl` (CF / healthy CL ratio) | 1.00 | Bulitta 2007 Table 4, LBM-allometric row (FCYF_CL; CI 0.92-1.09) |
 | `fcyf_vss` (CF / healthy V1, V2 ratio) | 0.926 | Bulitta 2007 Table 4, LBM-allometric row (FCYF_VSS; CI 0.82-1.02) |
-| `e_lbm_cl` / `e_lbm_q` (LBM allometric exponent on clearances) | 0.75 (fixed) | Bulitta 2007 Methods, "Size models" |
-| `e_lbm_vc` / `e_lbm_vp` (LBM allometric exponent on volumes) | 1.00 (fixed) | Bulitta 2007 Methods, "Size models" |
+| `cov_lbm_cl` / `cov_lbm_q` (LBM allometric exponent on clearances) | 0.75 (fixed) | Bulitta 2007 Methods, "Size models" |
+| `cov_lbm_vc` / `cov_lbm_vp` (LBM allometric exponent on volumes) | 1.00 (fixed) | Bulitta 2007 Methods, "Size models" |
 | `lbm_std` (reference LBM) | 53 kg (fixed) | Bulitta 2007 Methods, "Size models" |
 | `etalcl` (BSV CL, log-normal) | 10.4% CV -> omega^2 = 0.010758 | Bulitta 2007 Table 3 |
 | `etalvc + etalvp` (BSV V1, V2 with correlation) | 26.0% / 34.2% CV, r = -0.80 | Bulitta 2007 Table 3 and footnote e |

@@ -20,7 +20,7 @@ notes: 'Named for the transform-prefix output family (`log10_viral_load`, `log_c
   family, which holds instrument scores supplied as model INPUTS. In an MBMA the residual
   SD on this scale is divided by `sqrt(N_ARM)` (the arm sample size) rather than being
   a per-subject quantity -- the observation is an arm MEAN, so its standard error
-  shrinks with arm size; see the `N_ARM` entry in `inst/references/covariate-columns.md`.
+  shrinks with arm size; see the `N_ARM` entry in `data-raw/registers/covariates/`.
   A single-example canonical: a second QoL model that observes the 0-100 score directly
   (with a residual on that scale) should use a separate linear-scale name rather than
   reusing this one.'

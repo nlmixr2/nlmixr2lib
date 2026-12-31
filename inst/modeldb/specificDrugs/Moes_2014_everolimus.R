@@ -10,7 +10,7 @@ Moes_2014_everolimus <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power effect on Vc/F normalised to the population median 65.75 kg, written as in the control stream: (65.75 / IBW)^e_ibw_vc with e_ibw_vc = -0.96, so Vc/F rises with IBW. Supplementary Table V formula (Robinson 1983 variant): men 52 kg + 1.9 kg per inch over 5 feet, women 49 kg + 1.7 kg per inch over 5 feet. Cohort IBW 67 +/- 8 kg (Table 1).",
+      notes = "Power effect on Vc/F normalised to the population median 65.75 kg, written as in the control stream: (65.75 / IBW)^cov_ibw_vc with cov_ibw_vc = -0.96, so Vc/F rises with IBW. Supplementary Table V formula (Robinson 1983 variant): men 52 kg + 1.9 kg per inch over 5 feet, women 49 kg + 1.7 kg per inch over 5 feet. Cohort IBW 67 +/- 8 kg (Table 1).",
       source_name = "IWT"
     ),
     DOSE_EVEROLIMUS_MGD = list(
@@ -80,8 +80,8 @@ Moes_2014_everolimus <- function() {
 
     # Covariate effects: Table 4 Final model; functional forms from the
     # control stream $PK block (supplementary model 2).
-    e_ibw_vc <- -0.96; label("Power exponent of 65.75 kg / IBW on Vc (unitless)") # Table 4 'IBW on Vc/F' = -0.96 (RSE 28%); $PK TV2 = (65.75/IWT)**THETA(9)
-    e_dose_everolimus_cl <- 0.34; label("Power exponent of daily dose / 5 mg on CL (TDM titration effect) (unitless)") # Table 4 'Dose CL/F (TDM effect)' = 0.34 (RSE 28%); $PK TVCL = THETA(3)*(DOSE/2.5)**THETA(8)
+    cov_ibw_vc <- -0.96; label("Power exponent of 65.75 kg / IBW on Vc (unitless)") # Table 4 'IBW on Vc/F' = -0.96 (RSE 28%); $PK TV2 = (65.75/IWT)**THETA(9)
+    cov_dose_everolimus_cl <- 0.34; label("Power exponent of daily dose / 5 mg on CL (TDM titration effect) (unitless)") # Table 4 'Dose CL/F (TDM effect)' = 0.34 (RSE 28%); $PK TVCL = THETA(3)*(DOSE/2.5)**THETA(8)
 
     # IIV: Table 4 Final model, reported as CV%; omega^2 = log(1 + CV^2).
     # The control stream estimates a CL-Vc covariance ($OMEGA BLOCK(2)) whose
@@ -116,8 +116,8 @@ Moes_2014_everolimus <- function() {
       (OCC == 3) * etaiov_lfdepot_3 + (OCC == 4) * etaiov_lfdepot_4
 
     ka <- exp(lka + etalka + iov_ka)
-    cl <- exp(lcl + etalcl) * (DOSE_EVEROLIMUS_MGD / 5)^e_dose_everolimus_cl
-    vc <- exp(lvc + etalvc) * (65.75 / IBW)^e_ibw_vc
+    cl <- exp(lcl + etalcl) * (DOSE_EVEROLIMUS_MGD / 5)^cov_dose_everolimus_cl
+    vc <- exp(lvc + etalvc) * (65.75 / IBW)^cov_ibw_vc
     q <- exp(lq)
     vp <- exp(lvp)
     tlag <- exp(ltlag)

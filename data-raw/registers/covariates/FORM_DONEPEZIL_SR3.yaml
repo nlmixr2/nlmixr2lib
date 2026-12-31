@@ -1,0 +1,14 @@
+names:
+- FORM_DONEPEZIL_SR3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the donepezil dose was the SR-3 (slow-release) HPMC matrix sustained-release
+  tablet of Lee 2022 (5 mg donepezil); 0 = any other donepezil tablet. Per-dose-record
+  indicator.
+reference_category: 0 (SR-2 medium-release tablet when `FORM_DONEPEZIL_SR1 = FORM_DONEPEZIL_SR3
+  = 0`).
+example_models: Lee_2022_donepezil_dog.R
+notes: Sibling of `FORM_DONEPEZIL_SR1`, whose Notes apply here.
+gloss: canonical for the donepezil 'SR-3' slow-release sustained-release tablet indicator
+section: In-vitro signaling-network perturbation inputs

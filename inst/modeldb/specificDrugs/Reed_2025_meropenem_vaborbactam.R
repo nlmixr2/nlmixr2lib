@@ -236,7 +236,7 @@ Reed_2025_meropenem_vaborbactam <- function() {
     # Body clearance (the K10 route), Results Equation 1:
     #   CL = CL_nonCRRT * (CrCL/120) * (1 - CRRT) + CL_CRRT * CRRT
     # The gated sum is assigned to `cl` itself (see the RRT_CRRT_ACTIVE entry
-    # of covariate-columns.md); the two arms sit on their own lines so each
+    # of data-raw/registers/covariates/); the two arms sit on their own lines so each
     # eta stays mu-referenced.
     cl_off <- exp(lcl + etalcl) * (CRCL / crcl_ref)
     cl_residual <- exp(lcl_residual + etalcl_residual)

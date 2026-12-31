@@ -460,7 +460,7 @@ stopifnot(
   tables do not carry; only `K_D` values and observed / predicted half-lives
   are tabulated.
 - **`target_cd3_central` is a new canonical compartment** registered with this
-  extraction (`inst/references/compartment-names.md`). Penney 2025 carries free
+  extraction (`data-raw/registers/compartments/`). Penney 2025 carries free
   CD3 as a dynamic turnover state, whereas its siblings
   `Betts_2019_pf_06671008_qsp` and `Poels_2025_elranatamab_qsp` derive free CD3
   algebraically from a T-cell density. It is named into the existing

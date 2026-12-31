@@ -208,8 +208,8 @@ s12 <- data.frame(
 )
 ini_os <- rxode2::rxode(mod_os)$theta
 H0_os <- ini_os[["ch0_os_12mo"]]
-s12$implied_LDH <- (log(-log(s12$published) / H0_os) - ini_os[["e_cav_os_haz"]] * s12$CAV) /
-  ini_os[["e_ldh_os_haz"]]
+s12$implied_LDH <- (log(-log(s12$published) / H0_os) - ini_os[["cov_cav_os_haz"]] * s12$CAV) /
+  ini_os[["cov_ldh_os_haz"]]
 med <- s12$LDH_level == "Median"
 s12$model <- NA_real_
 s12$model[med] <- solve_er(mod_os, data.frame(CAV = s12$CAV[med], LDH = 277))$prob_os_12mo

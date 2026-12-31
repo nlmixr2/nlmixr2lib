@@ -117,13 +117,13 @@ Fan_2025_ibalizumab_human <- function() {
     lvp <- log(0.420)
     label("Peripheral volume of distribution V4 for a 70 kg adult (L)")  # Derived: Table 1 Ibalizumab V4 = 0.12 mL scaled with the published volume exponent 1
 
-    e_wt_cl <- fixed(0.85)
+    cov_wt_cl <- fixed(0.85)
     label("Allometric exponent on linear clearance for log(WT/70) (unitless)")           # Methods: "the exponent for linear clearance (CL) was set to 0.85"
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent on central volume for log(WT/70) (unitless)")             # Methods: "The allometric exponent for the volume of distribution (V3) was set to 1"
-    e_wt_q  <- fixed(0.85)
+    cov_wt_q  <- fixed(0.85)
     label("Allometric exponent on inter-compartmental clearance for log(WT/70) (unitless)")  # Assumed equal to the published CL exponent; Q is not named in the Methods
-    e_wt_vp <- fixed(1)
+    cov_wt_vp <- fixed(1)
     label("Allometric exponent on peripheral volume for log(WT/70) (unitless)")          # Assumed equal to the published volume exponent; V4 is not named in the Methods
 
     # ---- Target binding and turnover - assumed equal to the mouse -------
@@ -173,10 +173,10 @@ Fan_2025_ibalizumab_human <- function() {
     # ---- Individual parameters ------------------------------------------
     ka_ip <- exp(lka_ip)
     ka_sc <- exp(lka_sc)
-    cl    <- exp(lcl + e_wt_cl * log(WT / 70) + etalcl)
-    vc    <- exp(lvc + e_wt_vc * log(WT / 70) + etalvc)
-    q     <- exp(lq  + e_wt_q  * log(WT / 70))
-    vp    <- exp(lvp + e_wt_vp * log(WT / 70))
+    cl    <- exp(lcl + cov_wt_cl * log(WT / 70) + etalcl)
+    vc    <- exp(lvc + cov_wt_vc * log(WT / 70) + etalvc)
+    q     <- exp(lq  + cov_wt_q  * log(WT / 70))
+    vp    <- exp(lvp + cov_wt_vp * log(WT / 70))
     km    <- exp(lkm)
     kint  <- exp(lkint)
     kdeg  <- kint

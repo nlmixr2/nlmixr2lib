@@ -10,7 +10,7 @@ Langenhorst_2020_busulfan <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Reference weight 43 kg for every size relationship (Table 2 units 'L/43 kg', 'L/h/43 kg'; Equation 2). CL uses a body-weight-dependent exponent, (WT/43)^(e_wt_cl_bdecoef * WT^e_wt_cl_bdeexp), with the inner WT in raw kg exactly as Equation 2 prints it; V1 uses an estimated constant exponent; V2 and Q use fixed exponents of 1 and 0.75. Table 1: median 50 kg, range 3.7-130 kg.",
+      notes = "Time-fixed. Reference weight 43 kg for every size relationship (Table 2 units 'L/43 kg', 'L/h/43 kg'; Equation 2). CL uses a body-weight-dependent exponent, (WT/43)^(cov_wt_cl_bdecoef * WT^cov_wt_cl_bdeexp), with the inner WT in raw kg exactly as Equation 2 prints it; V1 uses an estimated constant exponent; V2 and Q use fixed exponents of 1 and 0.75. Table 1: median 50 kg, range 3.7-130 kg.",
       source_name = "BW"
     ),
     AGE = list(
@@ -18,7 +18,7 @@ Langenhorst_2020_busulfan <- function() {
       units = "years",
       type = "continuous",
       reference_category = NULL,
-      notes = "Time-fixed. Acts only above 40 years, through a linear increase of the glutathione depletion scaling factor: sdep = sdep_gsh * (1 + e_age_sdep_gsh * max(AGE - 40, 0)) (Equation 7; 'slopeage was assumed to be 0 below 40 years of age'). Table 1: median 14 years, range 0.16-73 years.",
+      notes = "Time-fixed. Acts only above 40 years, through a linear increase of the glutathione depletion scaling factor: sdep = sdep_gsh * (1 + cov_age_sdep_gsh * max(AGE - 40, 0)) (Equation 7; 'slopeage was assumed to be 0 below 40 years of age'). Table 1: median 14 years, range 0.16-73 years.",
       source_name = "age"
     ),
     OCC = list(
@@ -83,15 +83,15 @@ Langenhorst_2020_busulfan <- function() {
     lq <- log(5.9); label("Intercompartmental clearance Q, 43 kg reference (L/h)")       # Table 2 'Q (L/h/43 kg)' = 5.9
 
     # Body-weight-dependent exponent on CL (Equation 2): exponent = l * WT^p.
-    e_wt_cl_bdecoef <- 1.04; label("Coefficient l of the body-weight-dependent CL exponent (unitless)") # Table 2 'Exponent1 CL: l' = 1.04
-    e_wt_cl_bdeexp <- -0.14; label("Power p of the body-weight-dependent CL exponent (unitless)")       # Table 2 'Exponent2 CL: p' = -0.14
-    e_wt_vc <- 0.863; label("Allometric exponent on V1 (unitless)")                                     # Table 2 'Exponent V 1' = 0.863
-    e_wt_vp <- fixed(1); label("Allometric exponent on V2 (unitless)")                                  # Methods: V2 scaled with a fixed exponent of 1
-    e_wt_q <- fixed(0.75); label("Allometric exponent on Q (unitless)")                                 # Methods: Q scaled with a fixed exponent of 0.75
+    cov_wt_cl_bdecoef <- 1.04; label("Coefficient l of the body-weight-dependent CL exponent (unitless)") # Table 2 'Exponent1 CL: l' = 1.04
+    cov_wt_cl_bdeexp <- -0.14; label("Power p of the body-weight-dependent CL exponent (unitless)")       # Table 2 'Exponent2 CL: p' = -0.14
+    cov_wt_vc <- 0.863; label("Allometric exponent on V1 (unitless)")                                     # Table 2 'Exponent V 1' = 0.863
+    cov_wt_vp <- fixed(1); label("Allometric exponent on V2 (unitless)")                                  # Methods: V2 scaled with a fixed exponent of 1
+    cov_wt_q <- fixed(0.75); label("Allometric exponent on Q (unitless)")                                 # Methods: Q scaled with a fixed exponent of 0.75
 
     # Glutathione-pool coupling (Equations 3, 6, 7).
     sdep_gsh <- 0.00259; label("Scaling factor coupling busulfan metabolism to glutathione depletion, age <= 40 years (L/mg)") # Table 2 'S GSH (h/mg, age <= 40 years)' = 0.00259
-    e_age_sdep_gsh <- 0.0419; label("Proportional increase of the depletion scaling factor per year of age above 40 (1/year)") # Table 2 'Age effect (proportional/year, age > 40 years)' = 0.0419
+    cov_age_sdep_gsh <- 0.0419; label("Proportional increase of the depletion scaling factor per year of age above 40 (1/year)") # Table 2 'Age effect (proportional/year, age > 40 years)' = 0.0419
 
     # Between-subject variability. Table 2 reports %CV; omega^2 = log(CV^2 + 1).
     # Covariance = correlation * sqrt(omega2_CL * omega2_V1).
@@ -126,16 +126,16 @@ Langenhorst_2020_busulfan <- function() {
     # body weight (Equation 2): 1.04 * WT^-0.14 runs from 0.87 at 3.7 kg down
     # to 0.53 at 130 kg.
     wt_ratio <- WT / 43
-    e_wt_cl_bde <- e_wt_cl_bdecoef * WT^e_wt_cl_bdeexp
+    cov_wt_cl_bde <- cov_wt_cl_bdecoef * WT^cov_wt_cl_bdeexp
 
-    cl <- exp(lcl + etalcl + iov_cl) * wt_ratio^e_wt_cl_bde
-    vc <- exp(lvc + etalvc + iov_vc) * wt_ratio^e_wt_vc
-    vp <- exp(lvp + etalvp) * wt_ratio^e_wt_vp
-    q <- exp(lq) * wt_ratio^e_wt_q
+    cl <- exp(lcl + etalcl + iov_cl) * wt_ratio^cov_wt_cl_bde
+    vc <- exp(lvc + etalvc + iov_vc) * wt_ratio^cov_wt_vc
+    vp <- exp(lvp + etalvp) * wt_ratio^cov_wt_vp
+    q <- exp(lq) * wt_ratio^cov_wt_q
 
     # Age raises the depletion scaling factor linearly above 40 years only
     # (Equation 7).
-    sdep <- sdep_gsh * (1 + e_age_sdep_gsh * max(AGE - 40, 0))
+    sdep <- sdep_gsh * (1 + cov_age_sdep_gsh * max(AGE - 40, 0))
 
     kel <- cl / vc
     k12 <- q / vc

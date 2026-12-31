@@ -1,8 +1,10 @@
-names:
-- urate
-role: Serum urate amount (mg).
+names: urate
+role: Serum or plasma urate (uric acid) in xanthine-oxidase / uric-acid turnover models
+  (amount in mg, or concentration in mg/L when the source writes its turnover ODEs
+  in concentration).
 example_models:
 - HillMcManus_2017_febuxostat_lesinurad.R
 - Koomen_2020_dapagliflozin_uricacid.R
+- Chu_2022_allopurinol.R
 gloss: canonical serum urate
 section: Purine metabolism (Hill-McManus 2017)

@@ -358,25 +358,25 @@ Hsin_2023_selatogrel <- function() {
     lvp2 <- log(448)
     label("Second peripheral volume (L)") # Table 2, Vp2 = 448 L (RSE 25.9%)
 
-    e_age_ka <- -0.280
+    cov_age_ka <- -0.280
     label("Power exponent of age on ka (unitless)") # Table 2, betaka_age = -0.280
-    e_age_cl <- -0.437
+    cov_age_cl <- -0.437
     label("Power exponent of age on CL (unitless)") # Table 2, betaCL_age = -0.437
-    e_wt_cl <- 0.678
+    cov_wt_cl <- 0.678
     label("Power exponent of body weight on CL (unitless)") # Table 2, betaCL_WT = 0.678
-    e_age_vc <- -0.293
+    cov_age_vc <- -0.293
     label("Power exponent of age on Vc (unitless)") # Table 2, betaVcent_age = -0.293
-    e_wt_vc <- 0.990
+    cov_wt_vc <- 0.990
     label("Power exponent of body weight on Vc (unitless)") # Table 2, betaVcent_WT = 0.990
-    e_age_q <- -0.137
+    cov_age_q <- -0.137
     label("Power exponent of age on Q (unitless)") # Table 2, betaQp1_age = -0.137
-    e_wt_q <- 1.00
+    cov_wt_q <- 1.00
     label("Power exponent of body weight on Q (unitless)") # Table 2, betaQp1_WT = 1.00
-    e_wt_vp <- 1.58
+    cov_wt_vp <- 1.58
     label("Power exponent of body weight on Vp (unitless)") # Table 2, betaVp1_WT = 1.58
-    e_wt_q2 <- 1.43
+    cov_wt_q2 <- 1.43
     label("Power exponent of body weight on Q2 (unitless)") # Table 2, betaQp2_WT = 1.43
-    e_age_vp2 <- 1.95
+    cov_age_vp2 <- 1.95
     label("Power exponent of age on Vp2 (unitless)") # Table 2, betaVp2_age = 1.95
 
     # ---------------------------------------------------------------
@@ -400,7 +400,7 @@ Hsin_2023_selatogrel <- function() {
     label("Selatogrel binding rate constant to free receptor, kSel (L/nmol/h)") # Table 2, kSel = 6.57 L/nmol/h (RSE 3.49%)
     lkd <- log(11.0)
     label("Selatogrel dissociation constant, KdSel (nmol/L)") # Table 2, KdSel = 11.0 nmol/L (RSE 4.10%)
-    e_dis_acs_kd <- 1.60
+    cov_dis_acs_kd <- 1.60
     label("Log-scale shift of KdSel in acute myocardial infarction (unitless)") # Table 2, betaKdSel_AMI = 1.60 (RSE 10.7%)
     lemax_kon <- log(2.22)
     label("Maximal cumulative-effect enhancement of selatogrel binding, MkSel (unitless)") # Table 2, MkSel = 2.22 (RSE 1.81%)
@@ -454,13 +454,13 @@ Hsin_2023_selatogrel <- function() {
     label("Direct formation rate constant of the prasugrel active metabolite from the depot, Prk12 (1/h)") # Supplementary PK/PD code: Prk12 = 6.55
     kf_prasint <- fixed(3.86)
     label("Formation rate constant of the prasugrel precursor at zero dose, Prk13 intercept (1/h)") # Supplementary PK/PD code: Prk13 = 3.86 - 0.0123 * PrDose
-    e_dose_kf_prasint <- fixed(-0.0123)
+    cov_dose_kf_prasint <- fixed(-0.0123)
     label("Linear dose slope of the prasugrel precursor formation rate constant (1/h/mg)") # Supplementary PK/PD code: Prk13 = 3.86 - 0.0123 * PrDose
     cl_prasam <- fixed(169)
     label("Prasugrel active-metabolite clearance at zero dose and 85 kg, PrCL20X intercept (L/h)") # Supplementary PK/PD code: PrCL20X = 169 - 0.334 * PrDose
-    e_dose_cl_prasam <- fixed(-0.334)
+    cov_dose_cl_prasam <- fixed(-0.334)
     label("Linear dose slope of the prasugrel active-metabolite clearance (L/h/mg)") # Supplementary PK/PD code: PrCL20X = 169 - 0.334 * PrDose
-    e_wt_cl_prasam <- fixed(0.0140)
+    cov_wt_cl_prasam <- fixed(0.0140)
     label("Exponential body-weight coefficient on prasugrel active-metabolite clearance (1/kg)") # Supplementary PK/PD code: PrCL20 = PrCL20X * exp((WTreg - 85) * 0.0140)
     lvc_prasam <- fixed(log(66.4))
     label("Volume of the prasugrel active metabolite, PrV2 (L)") # Supplementary PK/PD code: PrV2 = 66.4
@@ -468,7 +468,7 @@ Hsin_2023_selatogrel <- function() {
     label("Volume of the prasugrel precursor, PrV3 (L)") # Supplementary PK/PD code: PrV3 = 60.5
     lcl_prasint <- fixed(log(36.9))
     label("Conversion clearance of the precursor to the prasugrel active metabolite in men, PrCL32 (L/h)") # Supplementary PK/PD code: PrCL32 = 36.9 * (1 + SEXreg * (-0.263))
-    e_sexf_cl_prasint <- fixed(-0.263)
+    cov_sexf_cl_prasint <- fixed(-0.263)
     label("Fractional change of the precursor conversion clearance in women (fraction)") # Supplementary PK/PD code: PrCL32 = 36.9 * (1 + SEXreg * (-0.263))
     lk12_prasint <- fixed(log(0.562))
     label("Precursor distribution rate constant to its peripheral pool, Prk34 (1/h)") # Supplementary PK/PD code: Prk34 = 0.562
@@ -491,21 +491,21 @@ Hsin_2023_selatogrel <- function() {
     label("AR-C124910XX volume, TiV2 (L)") # Supplementary PK/PD code: TiV2 = 13.1
     lcl_tam <- fixed(log(9.06))
     label("AR-C124910XX clearance in men, TiCL20X (L/h)") # Supplementary PK/PD code: TiCL20X = 9.06 * exp(-0.374 * SEXreg)
-    e_dis_acs_fdepot_ticagrelor <- fixed(-0.230)
+    cov_dis_acs_fdepot_ticagrelor <- fixed(-0.230)
     label("Log-scale acute-coronary-syndrome effect on ticagrelor bioavailability (unitless)") # Supplementary PK/PD code: TiF = exp(-0.230 * ACUTEreg) * ...
-    e_race_black_fdepot_ticagrelor <- fixed(-0.195)
+    cov_race_black_fdepot_ticagrelor <- fixed(-0.195)
     label("Log-scale Black-race effect on ticagrelor bioavailability (unitless)") # Supplementary PK/PD code: TiF = ... * exp(-0.195 * black) * ...
-    e_race_asian_fdepot_ticagrelor <- fixed(0.330)
+    cov_race_asian_fdepot_ticagrelor <- fixed(0.330)
     label("Log-scale Asian-race effect on ticagrelor bioavailability (unitless)") # Supplementary PK/PD code: TiF = ... * exp(0.330 * asian)
-    e_cyp3a4_inh_cl_ticagrelor <- fixed(-0.439)
+    cov_cyp3a4_inh_cl_ticagrelor <- fixed(-0.439)
     label("Log-scale CYP3A-inhibitor effect on total ticagrelor clearance (unitless)") # Supplementary PK/PD code: TiCLtot ... exp(-0.439 * INHIBreg)
-    e_cyp3a4_ind_cl_ticagrelor <- fixed(0.742)
+    cov_cyp3a4_ind_cl_ticagrelor <- fixed(0.742)
     label("Log-scale CYP3A-inducer effect on total ticagrelor clearance (unitless)") # Supplementary PK/PD code: TiCLtot ... exp(0.742 * INDUCreg)
-    e_sexf_cl_tam <- fixed(-0.374)
+    cov_sexf_cl_tam <- fixed(-0.374)
     label("Log-scale female effect on AR-C124910XX clearance (unitless)") # Supplementary PK/PD code: TiCL20X = 9.06 * exp(-0.374 * SEXreg)
-    e_cyp3a4_inh_cl_tam <- fixed(0.688)
+    cov_cyp3a4_inh_cl_tam <- fixed(0.688)
     label("Log-scale CYP3A-inhibitor effect on AR-C124910XX clearance (unitless)") # Supplementary PK/PD code: TiCL20 = TiCL20X * exp(0.688 * INHIBreg) * ...
-    e_dis_acs_cl_tam <- fixed(-0.200)
+    cov_dis_acs_cl_tam <- fixed(-0.200)
     label("Log-scale acute-coronary-syndrome effect on AR-C124910XX clearance (unitless)") # Supplementary PK/PD code: TiCL20 = ... * exp(-0.200 * ACUTEreg)
 
     # ---------------------------------------------------------------
@@ -559,13 +559,13 @@ Hsin_2023_selatogrel <- function() {
     mw_tam <- 522.567 - 44.052
 
     # Selatogrel individual PK parameters (power covariates, 70 kg / 60 years)
-    ka <- exp(lka + etalka) * (AGE / 60)^e_age_ka
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (AGE / 60)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc * (AGE / 60)^e_age_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q * (AGE / 60)^e_age_q
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vp
-    q2 <- exp(lq2) * (WT / 70)^e_wt_q2
-    vp2 <- exp(lvp2 + etalvp2) * (AGE / 60)^e_age_vp2
+    ka <- exp(lka + etalka) * (AGE / 60)^cov_age_ka
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (AGE / 60)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc * (AGE / 60)^cov_age_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q * (AGE / 60)^cov_age_q
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vp
+    q2 <- exp(lq2) * (WT / 70)^cov_wt_q2
+    vp2 <- exp(lvp2 + etalvp2) * (AGE / 60)^cov_age_vp2
 
     kel <- cl / vc
     k12 <- q / vc
@@ -588,11 +588,11 @@ Hsin_2023_selatogrel <- function() {
 
     # Prasugrel: dose-dependent precursor formation and active-metabolite clearance
     kf_prasam_direct <- exp(lkf_prasam_direct)
-    k_prasint_form <- kf_prasint + e_dose_kf_prasint * DOSE_PRASUGREL_MG
-    cl_prasam_i <- (cl_prasam + e_dose_cl_prasam * DOSE_PRASUGREL_MG) * exp((WT - 85) * e_wt_cl_prasam)
+    k_prasint_form <- kf_prasint + cov_dose_kf_prasint * DOSE_PRASUGREL_MG
+    cl_prasam_i <- (cl_prasam + cov_dose_cl_prasam * DOSE_PRASUGREL_MG) * exp((WT - 85) * cov_wt_cl_prasam)
     vc_prasam <- exp(lvc_prasam)
     vc_prasint <- exp(lvc_prasint)
-    cl_prasint <- exp(lcl_prasint) * (1 + e_sexf_cl_prasint * SEXF)
+    cl_prasint <- exp(lcl_prasint) * (1 + cov_sexf_cl_prasint * SEXF)
     kel_prasam <- cl_prasam_i / vc_prasam
     k_prasam <- cl_prasint / vc_prasint
     k12_prasint <- exp(lk12_prasint)
@@ -600,15 +600,15 @@ Hsin_2023_selatogrel <- function() {
 
     # Ticagrelor and AR-C124910XX
     ka_ticagrelor <- exp(lka_ticagrelor)
-    f_ticagrelor <- exp(e_dis_acs_fdepot_ticagrelor * DIS_ACS +
-      e_race_black_fdepot_ticagrelor * RACE_BLACK +
-      e_race_asian_fdepot_ticagrelor * RACE_ASIAN)
+    f_ticagrelor <- exp(cov_dis_acs_fdepot_ticagrelor * DIS_ACS +
+      cov_race_black_fdepot_ticagrelor * RACE_BLACK +
+      cov_race_asian_fdepot_ticagrelor * RACE_ASIAN)
     vc_ticagrelor <- exp(lvc_ticagrelor)
-    cl_ticagrelor <- exp(lcl_ticagrelor + e_cyp3a4_inh_cl_ticagrelor * CONMED_CYP3A4_INH +
-      e_cyp3a4_ind_cl_ticagrelor * CONMED_CYP3A4_IND)
+    cl_ticagrelor <- exp(lcl_ticagrelor + cov_cyp3a4_inh_cl_ticagrelor * CONMED_CYP3A4_INH +
+      cov_cyp3a4_ind_cl_ticagrelor * CONMED_CYP3A4_IND)
     vc_tam <- exp(lvc_tam)
-    cl_tam <- exp(lcl_tam + e_sexf_cl_tam * SEXF + e_cyp3a4_inh_cl_tam * CONMED_CYP3A4_INH +
-      e_dis_acs_cl_tam * DIS_ACS)
+    cl_tam <- exp(lcl_tam + cov_sexf_cl_tam * SEXF + cov_cyp3a4_inh_cl_tam * CONMED_CYP3A4_INH +
+      cov_dis_acs_cl_tam * DIS_ACS)
     k_tam <- cl_ticagrelor / vc_ticagrelor * fm_tam
     kel_ticagrelor <- cl_ticagrelor / vc_ticagrelor * (1 - fm_tam)
     kel_tam <- cl_tam / vc_tam
@@ -624,7 +624,7 @@ Hsin_2023_selatogrel <- function() {
     hill_cum <- exp(lhill_cum + etalhill_cum)
     k_cumulative <- exp(lk_cumulative + etalk_cumulative)
     kon <- exp(lkon + etalkon)
-    kd <- exp(lkd + etalkd + e_dis_acs_kd * DIS_ACS)
+    kd <- exp(lkd + etalkd + cov_dis_acs_kd * DIS_ACS)
     koff <- kon * kd
     emax_kon <- exp(lemax_kon + etalemax_kon)
     kon_prasam <- exp(lkon_prasam + etalkon_prasam)

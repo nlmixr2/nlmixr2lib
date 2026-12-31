@@ -1,0 +1,30 @@
+names:
+- CONC_PIPERAQUINE_168H
+type: continuous
+scope: specific
+units: ng/mL
+description: 'Individual plasma concentration of the antimalarial piperaquine at the
+  fixed 168 h (day 7) landmark after a single oral dose of piperaquine phosphate,
+  carried as a per-subject exposure metric that drives a downstream exposure-response
+  model. Member of the `CONC_` family in the drug-and-landmark-specific form `CONC_<ANALYTE>_<LANDMARK>`
+  documented under [[CONC_SOTRO_168H]]. Not an observation in the downstream model:
+  in the founding analysis it was read off each patient''s profile simulated from
+  the empirical Bayes estimates of the companion population PK model and the actual
+  dose.'
+source_aliases:
+- alias: Cday7_PQ
+  note: '`Cday7_PQ` / `Cday7 piperaquine` -- Macintyre 2017 Results equation and
+    Additional file 4 Table 2 (''Slope Cday7 piperaquine (ng/ml)'').'
+  from: bullet
+example_models: Macintyre_2017_artefenomel_piperaquine_acpr28.R
+notes: 'Reference: as a continuous, uncentred linear term on the log-odds of cure.
+  Reference values observed (Macintyre 2017 Additional file 4 Table 1): median 7.3
+  ng/mL, range 0-16.2, n = 348. Plasma, not whole blood: day 7 piperaquine is also
+  widely reported in capillary or venous whole blood, which is not interchangeable
+  without rescaling. The 168 h landmark is counted from the single dose; for a three-day
+  regimen a model must say whether its landmark counts from the first or the last
+  dose. Sibling of [[CONC_ARTEFENOMEL_168H]] from the same combination analysis and
+  of [[CONC_LUMEFANTRINE_168H]]. Ratified 2026-12-29 with the Macintyre 2017 extraction.'
+gloss: canonical for the individual plasma piperaquine concentration at the 168-hour
+  (day 7) landmark from an upstream population PK fit
+section: Drug exposure metrics

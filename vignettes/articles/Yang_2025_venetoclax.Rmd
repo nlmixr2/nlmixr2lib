@@ -78,7 +78,7 @@ carries an in-file comment naming its origin. They are collected here for review
 | `lvp` (V2/F)         | 87.26 L | Table 2, `tvV2/F` (SE 27.69; RSE 31.73%; 95% CI 32.72-141.80) |
 | `lq` (Q/F)           | 5.29 L/h | Table 2, `tvQ/F` (SE 1.46; RSE 27.57%; 95% CI 2.42-8.16) |
 | `ltlag` (Tlag)       | 3.36 h | Table 2, `tvTlag` (SE 0.01; RSE 0.39%; 95% CI 3.33-3.38) |
-| `e_alb_cl`           | -1.49 | Table 2, `ALB on CL/F` (SE 0.33; 95% CI -2.15 to -0.84) |
+| `cov_alb_cl`           | -1.49 | Table 2, `ALB on CL/F` (SE 0.33; 95% CI -2.15 to -0.84) |
 | `etalka`             | 0.09 | Table 2, `omega^2 ka` [shrinkage 36.55%] |
 | `etalvc`             | 0.26 | Table 2, `omega^2 V/F` [shrinkage 36.18%] |
 | `etalvp`             | 2.35 | Table 2, `omega^2 V2/F` [shrinkage 14.34%] |
@@ -86,7 +86,7 @@ carries an in-file comment naming its origin. They are collected here for review
 | `etaltlag`           | 0.09 | Table 2, `omega^2 Tlag` [shrinkage 24.03%] |
 | `propSd`             | 0.13 | Table 2, `stdev0` (SE 0.01; RSE 5.99%; 95% CI 0.12-0.15) |
 | Two-compartment ODEs with first-order absorption and lag | n/a | Materials and Methods "PopPK Modeling"; Results "PopPK Analysis" |
-| `cl <- ... * (ALB / 38.4)^e_alb_cl` | n/a | Results "PopPK Analysis", displayed equation `CL/F = tvCL/F * [ALB/38.4]^(ALB on CL/F)` |
+| `cl <- ... * (ALB / 38.4)^cov_alb_cl` | n/a | Results "PopPK Analysis", displayed equation `CL/F = tvCL/F * [ALB/38.4]^(ALB on CL/F)` |
 | Proportional residual error | n/a | Results "PopPK Analysis" |
 | No IIV on Q/F | n/a | Results "PopPK Analysis": "Random effect of Q/F was not taken into the model because of shrinkage factor > 0.5" |
 

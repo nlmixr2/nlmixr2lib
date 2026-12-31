@@ -70,7 +70,7 @@ Bury_2019_vancomycin <- function() {
         "plus no clinical suspicion of neutropenia when no differential count was available",
         "(Methods p. 923; Results p. 924). 31 of 116 patients (26.7%) were neutropenic (29 with",
         "hematological malignancy). Enters CL multiplicatively as",
-        "e_dis_neutropenia_cl^DIS_NEUTROPENIA (1.277-fold higher CL, +27.7%, p = 0.00157); tested",
+        "cov_dis_neutropenia_cl^DIS_NEUTROPENIA (1.277-fold higher CL, +27.7%, p = 0.00157); tested",
         "on total volume of distribution and not retained (p = 0.704).",
         sep = " "
       ),
@@ -141,12 +141,12 @@ Bury_2019_vancomycin <- function() {
     lvp <- log(51.7); label("Peripheral volume of distribution at FFM = 57.2 kg (L)") # Supplement Table I Final model: theta6 = 51.7 L (95% CI 37.2-66.2)
 
     # Covariate effects on CL (Supplement p. 2 and Table I, Final model column)
-    e_crcl_cl <- 0.00834; label("Linear slope of (CRCL - 104 mL/min) on CL (1/(mL/min))") # Supplement Table I Final model: theta2 = 0.00834 (95% CI 0.00738-0.00928)
-    e_dis_neutropenia_cl <- 1.277; label("Multiplicative fold change in CL with neutropenia (unitless)") # Supplement Table I Final model: theta3 = 1.277 (95% CI 1.102-1.462); +27.7% CL
+    cov_crcl_cl <- 0.00834; label("Linear slope of (CRCL - 104 mL/min) on CL (1/(mL/min))") # Supplement Table I Final model: theta2 = 0.00834 (95% CI 0.00738-0.00928)
+    cov_dis_neutropenia_cl <- 1.277; label("Multiplicative fold change in CL with neutropenia (unitless)") # Supplement Table I Final model: theta3 = 1.277 (95% CI 1.102-1.462); +27.7% CL
 
     # Theory-based allometric exponents on FFM/57.2 (Supplement pp. 2-3)
-    e_ffm_q <- fixed(0.75); label("Allometric exponent of FFM on Q (unitless)") # Supplement p. 2: Q = theta4 * (FFM / 57.2)^0.75
-    e_ffm_vc_vp <- fixed(1); label("Allometric exponent of FFM on V1 and V2 (unitless)") # Supplement p. 3: V1 = theta5 * (FFM / 57.2), V2 = theta6 * (FFM / 57.2)
+    cov_ffm_q <- fixed(0.75); label("Allometric exponent of FFM on Q (unitless)") # Supplement p. 2: Q = theta4 * (FFM / 57.2)^0.75
+    cov_ffm_vc_vp <- fixed(1); label("Allometric exponent of FFM on V1 and V2 (unitless)") # Supplement p. 3: V1 = theta5 * (FFM / 57.2), V2 = theta6 * (FFM / 57.2)
 
     # Inter-individual variability (Supplement Table I, Final model column; exponential error)
     # Log-normal variance: omega^2 = log(CV^2 + 1).
@@ -164,10 +164,10 @@ Bury_2019_vancomycin <- function() {
     # Note: Supplement p. 2 prints '+' instead of '*' after theta1 in the CL equation;
     # the multiplicative form matches the prose definition of theta1, the +27.7% CL
     # increase for theta3 = 1.277, and Figure 2a steady-state levels (23.3 / 18.2 / 22.8 mg/L).
-    cl <- exp(lcl + etalcl) * (1 + e_crcl_cl * (CRCL - 104)) * e_dis_neutropenia_cl^DIS_NEUTROPENIA
-    q <- exp(lq) * (FFM / 57.2)^e_ffm_q
-    vc <- exp(lvc + etalvc) * (FFM / 57.2)^e_ffm_vc_vp
-    vp <- exp(lvp + etalvp) * (FFM / 57.2)^e_ffm_vc_vp
+    cl <- exp(lcl + etalcl) * (1 + cov_crcl_cl * (CRCL - 104)) * cov_dis_neutropenia_cl^DIS_NEUTROPENIA
+    q <- exp(lq) * (FFM / 57.2)^cov_ffm_q
+    vc <- exp(lvc + etalvc) * (FFM / 57.2)^cov_ffm_vc_vp
+    vp <- exp(lvp + etalvp) * (FFM / 57.2)^cov_ffm_vc_vp
 
     # Micro-rate constants (Supplement p. 2: k10 = CL/V1, k12 = Q/V1, k21 = Q/V2)
     kel <- cl / vc

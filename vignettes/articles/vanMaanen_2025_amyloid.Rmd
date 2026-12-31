@@ -419,7 +419,7 @@ requirement.
   `model()` rather than as `ini()` parameters (mirroring the Bosch 2024
   cotadutide QSP convention for structural physical constants).
 * **`AUC_<DRUG>` and `PLAQUE_BL` canonicals ratified.** Six new covariate
-  canonicals were registered in `inst/references/covariate-columns.md`
+  canonicals were registered in `data-raw/registers/covariates/`
   alongside this extraction: `AUC_VERUB`, `AUC_ADU`, `AUC_DON`, `AUC_GAN`,
   `AUC_LEC` (`AUC_<DRUG>` family; siblings of `AUC_CARBO`, `AUC_GEM`,
   `AUC_GCV`, `AUC_LCM`, `AUC_CBZ`, `AUC_PAZO`, `AUC_RTV`, `AUC_EMPA`), and

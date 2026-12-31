@@ -81,8 +81,8 @@ FiedlerKelly_2019_fremanezumab <- function() {
     # (the same allometric exponent is reported once and applies to both
     # route-specific Vc typical values). Vp, Q, F, and ALAG1 are FIXED with
     # no allometric weight effect in the source.
-    e_wt_cl <- 1.05;                   label("Power exponent of (WT/71) on CL (unitless)")                            # Fiedler-Kelly 2019 Table 2: CL allometric exponent for weight = 1.05
-    e_wt_vc <- 1.53;                   label("Power exponent of (WT/71) on Vc; same exponent on Vc,IV and Vc,SC (unitless)") # Fiedler-Kelly 2019 Table 2: Vc allometric exponent for weight = 1.53
+    cov_wt_cl <- 1.05;                   label("Power exponent of (WT/71) on CL (unitless)")                            # Fiedler-Kelly 2019 Table 2: CL allometric exponent for weight = 1.05
+    cov_wt_vc <- 1.53;                   label("Power exponent of (WT/71) on Vc; same exponent on Vc,IV and Vc,SC (unitless)") # Fiedler-Kelly 2019 Table 2: Vc allometric exponent for weight = 1.53
 
     # Inter-individual variability. Fiedler-Kelly 2019 Table 2 reports BSV as
     # %CV on log-normal parameters (paper Methods: 'BSV in parameters was
@@ -126,9 +126,9 @@ FiedlerKelly_2019_fremanezumab <- function() {
     # ROUTE_IV (1 = IV, 0 = SC). The same allometric weight exponent (1.53)
     # is applied to both Vc,IV and Vc,SC per Fiedler-Kelly 2019 Table 2
     # footnotes d and e.
-    cl  <- exp(lcl + etalcl) * (WT / 71)^e_wt_cl
-    vc_iv_typ <-          exp(lvc_iv)               * (WT / 71)^e_wt_vc
-    vc_sc_typ <-          exp(lvc_sc + etalvc_sc)   * (WT / 71)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 71)^cov_wt_cl
+    vc_iv_typ <-          exp(lvc_iv)               * (WT / 71)^cov_wt_vc
+    vc_sc_typ <-          exp(lvc_sc + etalvc_sc)   * (WT / 71)^cov_wt_vc
     vc  <- vc_iv_typ * ROUTE_IV + vc_sc_typ * (1 - ROUTE_IV)
     q   <- exp(lq)
     vp  <- exp(lvp)

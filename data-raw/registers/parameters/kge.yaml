@@ -19,7 +19,7 @@ example_models:
 - Struemper_2025_tumorsize_OS_nsclc.R
 - Ribba_2022_sld.R
 notes: 'Register entry backfilled 2026-07-28; the name has been in use since Struemper
-  2025 and is described inside the `growth` / `shrink` entries of `compartment-names.md`,
+  2025 and is described inside the `growth` / `shrink` entries of `data-raw/registers/compartments/`,
   but had no entry of its own. Distinct from `kgrow` (life-cycle-anchored multiplication
   rate constrained by a known cycle time) and from `p` (generic TGI proliferation
   constant): `kge` is specifically the growing-fraction exponent of the two-exponential

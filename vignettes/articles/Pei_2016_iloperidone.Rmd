@@ -50,9 +50,9 @@ Every parameter and equation traces back to the Pei 2016 Table 3 final parameter
 | `lvc = log(679)` (V2, L) | 679 | Table 3 V2 (RSE 13.4%; bootstrap 95% CI 495-979) |
 | `lvc_p88 = fixed(log(10))` (V3, L; FIXED) | 10 | Table 3 V3 (FIX); Methods (no conversion-fraction identifiability) |
 | `lvc_p95 = fixed(log(10))` (V4, L; FIXED) | 10 | Table 3 V4 (FIX); Methods (no conversion-fraction identifiability) |
-| `e_cyp2d6_star10_hom_kel_form_p88 = log(1.34)` (T/T on K23) | 1.34 | Table 3 CYP2D6*10 T/T on K23 (RSE 12.4%; bootstrap 95% CI 1.15-1.55) |
-| `e_cyp2d6_star10_het_kel_form_p95 = log(0.693)` (C/T on K24) | 0.693 | Table 3 CYP2D6*10 C/T on K24 (RSE 18.9%; bootstrap 95% CI 0.518-0.919) |
-| `e_cyp2d6_star10_hom_kel_form_p95 = log(0.492)` (T/T on K24) | 0.492 | Table 3 CYP2D6*10 T/T on K24 (RSE 24.2%; bootstrap 95% CI 0.362-0.652) |
+| `cov_cyp2d6_star10_hom_kel_form_p88 = log(1.34)` (T/T on K23) | 1.34 | Table 3 CYP2D6*10 T/T on K23 (RSE 12.4%; bootstrap 95% CI 1.15-1.55) |
+| `cov_cyp2d6_star10_het_kel_form_p95 = log(0.693)` (C/T on K24) | 0.693 | Table 3 CYP2D6*10 C/T on K24 (RSE 18.9%; bootstrap 95% CI 0.518-0.919) |
+| `cov_cyp2d6_star10_hom_kel_form_p95 = log(0.492)` (T/T on K24) | 0.492 | Table 3 CYP2D6*10 T/T on K24 (RSE 24.2%; bootstrap 95% CI 0.362-0.652) |
 | `etalkel ~ log(1 + 0.195^2)` (BSV on K20) | 19.5% CV | Table 3 BSV K20 (RSE 34%; bootstrap 95% CI 6.7-29.8%) |
 | `etalvc ~ log(1 + 0.358^2)` (BSV on V2) | 35.8% CV | Table 3 BSV V2 (RSE 19%; bootstrap 95% CI 25.6-45.6%) |
 | `etalkel_form_p88 ~ log(1 + 0.196^2)` (BSV on K23) | 19.6% CV | Table 3 BSV K23 (RSE 26%; bootstrap 95% CI 8.5-28.1%) |

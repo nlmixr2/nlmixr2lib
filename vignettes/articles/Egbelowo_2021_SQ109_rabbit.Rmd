@@ -78,7 +78,7 @@ All values are from Table 4 of Egbelowo 2021 unless stated.
 | `lfdepot` | log(0.026) | Table 4, F = 2.60% |
 | `lvp` | log(81.8 L) | Table 4, Vp |
 | `lq` | log(28.1 L/h) | Table 4, Q |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Methods, *PK data analysis and modeling*; reference 3.5 kg from Table 4 footnote a |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Methods, *PK data analysis and modeling*; reference 3.5 kg from Table 4 footnote a |
 | `lke0_lesion` | log(ln 2 / 16.9 h) | Table 4, cellular lesion equilibration t1/2 |
 | `lke0_lesion_caseous` | log(ln 2 / 8.25 h) | Table 4, caseous lesion equilibration t1/2 |
 | `lke0_lung` | log(ln 2 / 4.65 h) | Table 4, lung equilibration t1/2 |

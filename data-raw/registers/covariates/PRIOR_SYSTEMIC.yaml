@@ -15,7 +15,9 @@ source_aliases:
 - alias: PTx
   note: '`PTx` -- Zierhut 2016 Results "Final model" equation and Table 3.'
   from: bullet
-example_models: Zierhut_2016_hcc_antiangiogenic_os_mbma.R
+example_models:
+- Zierhut_2016_hcc_antiangiogenic_os_mbma.R
+- Bei_2020_nivolumab_os_mel.R
 notes: 'Registered because "prior *systemic* therapy" is the clinically load-bearing
   contrast in tumour types where locoregional and surgical pretreatment are near-universal
   -- in advanced hepatocellular carcinoma almost every patient has had transarterial

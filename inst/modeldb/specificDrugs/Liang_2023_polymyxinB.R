@@ -67,7 +67,7 @@ Liang_2023_polymyxinB <- function() {
       description = "Acute Physiology and Chronic Health Evaluation II score",
       units = "points",
       type = "continuous",
-      notes = "Screened as a power covariate on Vc in model 5 of Table 2 -- V0*(APACHE-II/21.5)^(-0.95) -- with a correlation against Vc of R^2 = 0.17, the same as age. Not retained: model 5 gave -2LL 143.7 versus 139.9 for the age model (model 4), so age was carried into the final model 6. Cohort median 21.5 points, range 15 - 46 (Table 1). SCORE_APACHE_II is not a ratified entry in inst/references/covariate-columns.md; it is used here only as a documentation label in covariatesDataExcluded, following the Mori_2018_zoledronicAcid.R precedent for screened-but-unretained covariates. It is deliberately NOT mapped to the existing SAPS_II canonical, which is a different severity score with different scoring rules."
+      notes = "Screened as a power covariate on Vc in model 5 of Table 2 -- V0*(APACHE-II/21.5)^(-0.95) -- with a correlation against Vc of R^2 = 0.17, the same as age. Not retained: model 5 gave -2LL 143.7 versus 139.9 for the age model (model 4), so age was carried into the final model 6. Cohort median 21.5 points, range 15 - 46 (Table 1). SCORE_APACHE_II is not a ratified entry in data-raw/registers/covariates/; it is used here only as a documentation label in covariatesDataExcluded, following the Mori_2018_zoledronicAcid.R precedent for screened-but-unretained covariates. It is deliberately NOT mapped to the existing SAPS_II canonical, which is a different severity score with different scoring rules."
     )
   )
 
@@ -110,8 +110,8 @@ Liang_2023_polymyxinB <- function() {
     # (models 2-6) whether zero, one, or two covariate relationships are
     # present, so adding a covariate did not add an estimated parameter. Only
     # CL, Q, Vc, and Vp carry estimates in Table 3.
-    e_alb_cl <- fixed(-0.95) ; label("Exponent of (ALB/31.45) on CL (unitless)")  # Table 2, model 6: CL0*(ALB/31.45)^(-0.95)
-    e_age_vc <- fixed(0.95)  ; label("Exponent of (AGE/68) on Vc (unitless)")     # Table 2, model 6: V0*(age/68)^0.95
+    cov_alb_cl <- fixed(-0.95) ; label("Exponent of (ALB/31.45) on CL (unitless)")  # Table 2, model 6: CL0*(ALB/31.45)^(-0.95)
+    cov_age_vc <- fixed(0.95)  ; label("Exponent of (AGE/68) on Vc (unitless)")     # Table 2, model 6: V0*(age/68)^0.95
 
     # Between-subject variability. Table 3 reports BSV as %CV of the
     # nonparametric parameter distribution (equal to SD/mean of the Table 3
@@ -139,8 +139,8 @@ Liang_2023_polymyxinB <- function() {
   model({
     # Individual parameters. Power covariate models normalized to the cohort
     # medians reported in Table 1 (ALB 31.45 g/L, age 68 years).
-    cl <- exp(lcl + etalcl) * (ALB / 31.45)^e_alb_cl
-    vc <- exp(lvc + etalvc) * (AGE / 68)^e_age_vc
+    cl <- exp(lcl + etalcl) * (ALB / 31.45)^cov_alb_cl
+    vc <- exp(lvc + etalvc) * (AGE / 68)^cov_age_vc
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

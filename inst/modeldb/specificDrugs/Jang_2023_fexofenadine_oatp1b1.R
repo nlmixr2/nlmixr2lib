@@ -100,8 +100,8 @@ Jang_2023_fexofenadine_oatp1b1 <- function() {
     lcl <- log(70.99); label("Apparent clearance CL/F, SLCO1B1 521TT (L/h)") # Table S6, tvCL/F = 70.99 (SE 4.42, RSE 6.23%)
 
     # Fractional change in CL/F by SLCO1B1 c.521T>C genotype (Formula 3).
-    e_slco1b1_het_cl <- -0.25; label("Fractional change in CL/F for SLCO1B1 521TC (unitless)") # Table S6, dCL/FdSLCO1B1TC = -0.25 (SE 0.06, RSE 24.16%)
-    e_slco1b1_hom_cl <- -0.54; label("Fractional change in CL/F for SLCO1B1 521CC (unitless)") # Table S6, dCL/FdSLCO1B1CC = -0.54 (SE 0.06, RSE 10.57%)
+    cov_slco1b1_het_cl <- -0.25; label("Fractional change in CL/F for SLCO1B1 521TC (unitless)") # Table S6, dCL/FdSLCO1B1TC = -0.25 (SE 0.06, RSE 24.16%)
+    cov_slco1b1_hom_cl <- -0.54; label("Fractional change in CL/F for SLCO1B1 521CC (unitless)") # Table S6, dCL/FdSLCO1B1CC = -0.54 (SE 0.06, RSE 10.57%)
 
     # IIV: exponential on Ka, V/F and CL/F (Formulas 1, 3, 5). The omega^2
     # column of Table S6 is rounded to two decimals; its 'IIV (%)' column is
@@ -130,8 +130,8 @@ Jang_2023_fexofenadine_oatp1b1 <- function() {
     # right-hand side, a typesetting slip: the Table S6 typical CL/F and the
     # Table 1 NCA CL/F by genotype (75.87 / 56.93 / 34.86 L/h) match tvCL/F.
     cl <- exp(lcl + etalcl) *
-      (1 + e_slco1b1_het_cl * SNP_SLCO1B1_RS4149056_HET) *
-      (1 + e_slco1b1_hom_cl * SNP_SLCO1B1_RS4149056_HOM)
+      (1 + cov_slco1b1_het_cl * SNP_SLCO1B1_RS4149056_HET) *
+      (1 + cov_slco1b1_hom_cl * SNP_SLCO1B1_RS4149056_HOM)
 
     kel <- cl / vc
 

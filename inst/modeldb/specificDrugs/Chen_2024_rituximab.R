@@ -179,8 +179,8 @@ Chen_2024_rituximab <- function() {
     lq <- fixed(log(7.5)); label("Inter-compartmental clearance (mL/h)")         # Chen 2024 Table 2 (= Chen 2021 Table 2 theta3)
     lvp <- fixed(log(1.9)); label("Peripheral volume (L)")                      # Chen 2024 Table 2 (= Chen 2021 Table 2 theta4)
 
-    e_bsa_cl <- fixed(1.26); label("Power exponent of BSA on CL (unitless)")        # Chen 2024 Table 2 theta_BSA~CL (= Chen 2021 Table 2 theta5)
-    e_bsa_vc <- fixed(1); label("Power exponent of BSA on V1 (unitless)")           # Chen 2021 Table 2: V1 = theta2 * (BSA/0.9), i.e. structurally linear in BSA
+    cov_bsa_cl <- fixed(1.26); label("Power exponent of BSA on CL (unitless)")        # Chen 2024 Table 2 theta_BSA~CL (= Chen 2021 Table 2 theta5)
+    cov_bsa_vc <- fixed(1); label("Power exponent of BSA on V1 (unitless)")           # Chen 2021 Table 2: V1 = theta2 * (BSA/0.9), i.e. structurally linear in BSA
 
     # --- PD sub-model -------------------------------------------------------
     # Estimated in the sequential PK-PD fit (Chen 2024 Table 2, PD block).
@@ -212,8 +212,8 @@ Chen_2024_rituximab <- function() {
     mlhPerLd <- 24 / 1000  # (mL/h) -> (L/day): x24 h/day, /1000 mL/L
 
     # 2. Individual parameters
-    cl <- exp(lcl + etalcl) * (BSA / bsaRef)^e_bsa_cl * mlhPerLd  # L/day
-    vc <- exp(lvc + etalvc) * (BSA / bsaRef)^e_bsa_vc             # L
+    cl <- exp(lcl + etalcl) * (BSA / bsaRef)^cov_bsa_cl * mlhPerLd  # L/day
+    vc <- exp(lvc + etalvc) * (BSA / bsaRef)^cov_bsa_vc             # L
     q <- exp(lq) * mlhPerLd                                       # L/day
     vp <- exp(lvp)                                                # L
 

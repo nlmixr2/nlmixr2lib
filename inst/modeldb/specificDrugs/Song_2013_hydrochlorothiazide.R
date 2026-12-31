@@ -140,11 +140,11 @@ Song_2013_hydrochlorothiazide <- function() {
     # the median-normalized value (Song 2013 Equation 6); the sex effect is
     # exponential per the printed Equation 10.
     # ------------------------------------------------------------------
-    e_crcl_cl <-  0.499 ; label("Power exponent for creatinine clearance on CL/F (unitless)")                  # Table S5 CLCLCR = 0.499 (SE 9.5% CV); main-text Eq. 10 exponent
-    e_age_cl  <- -0.214 ; label("Power exponent for age on CL/F (unitless)")                                   # Table S5 CLAGE = -0.214 (SE 13% CV); main-text Eq. 10 exponent
-    e_sexf_cl <- -0.219 ; label("Log-scale female effect on CL/F, applied as exp(e_sexf_cl * SEXF) (unitless)") # Table S5 CLSEX = -0.219 (SE 11% CV); main-text Eq. 10 e^(-0.219 x Female)
-    e_wt_vc   <-  1.92  ; label("Power exponent for body weight on Vc/F (unitless)")                           # Table S5 Vc,WTKG = 1.92 (SE 8.8% CV)
-    e_wt_vp   <-  0.846 ; label("Power exponent for body weight on Vp/F (unitless)")                           # Table S5 Vp,WTKG = 0.846 (SE 10% CV)
+    cov_crcl_cl <-  0.499 ; label("Power exponent for creatinine clearance on CL/F (unitless)")                  # Table S5 CLCLCR = 0.499 (SE 9.5% CV); main-text Eq. 10 exponent
+    cov_age_cl  <- -0.214 ; label("Power exponent for age on CL/F (unitless)")                                   # Table S5 CLAGE = -0.214 (SE 13% CV); main-text Eq. 10 exponent
+    cov_sexf_cl <- -0.219 ; label("Log-scale female effect on CL/F, applied as exp(cov_sexf_cl * SEXF) (unitless)") # Table S5 CLSEX = -0.219 (SE 11% CV); main-text Eq. 10 e^(-0.219 x Female)
+    cov_wt_vc   <-  1.92  ; label("Power exponent for body weight on Vc/F (unitless)")                           # Table S5 Vc,WTKG = 1.92 (SE 8.8% CV)
+    cov_wt_vp   <-  0.846 ; label("Power exponent for body weight on Vp/F (unitless)")                           # Table S5 Vp,WTKG = 0.846 (SE 10% CV)
 
     # ------------------------------------------------------------------
     # IIV. Table S5 reports inter-subject variability as an "approximate
@@ -185,11 +185,11 @@ Song_2013_hydrochlorothiazide <- function() {
     # Song 2013 Eq. 10:
     #   (CL/F)_i = 20.3 * e^(-0.219 * Female) * (CLCR_i / 117.5)^0.499
     #                                          * (Age_i / 49.5)^-0.214
-    cl <- exp(lcl + etalcl + e_sexf_cl * SEXF) *
-      (CRCL / ref_crcl)^e_crcl_cl *
-      (AGE / ref_age)^e_age_cl
-    vc <- exp(lvc + etalvc) * (WT / ref_wt)^e_wt_vc
-    vp <- exp(lvp + etalvp) * (WT / ref_wt)^e_wt_vp
+    cl <- exp(lcl + etalcl + cov_sexf_cl * SEXF) *
+      (CRCL / ref_crcl)^cov_crcl_cl *
+      (AGE / ref_age)^cov_age_cl
+    vc <- exp(lvc + etalvc) * (WT / ref_wt)^cov_wt_vc
+    vp <- exp(lvp + etalvp) * (WT / ref_wt)^cov_wt_vp
     q  <- exp(lq + etalq)
     ka <- exp(lka + etalka)
 

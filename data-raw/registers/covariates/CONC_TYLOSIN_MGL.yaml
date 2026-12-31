@@ -1,0 +1,17 @@
+names:
+- CONC_TYLOSIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Static (time-invariant) tylosin concentration applied to the broth of
+  an in-vitro bacterial time-kill experiment, supplied as an exogenous covariate that
+  drives the sigmoid Emax kill rate. Distinct from a state-derived serum concentration
+  (`Cc`).
+example_models: Ronaghinia_2021_tylosin_Sdelphini_timekill.R
+notes: 'Reference: 0 for the drug-free growth control. Specific scope because the
+  value is bound to tylosin and to the in-vitro assay design. Member of the in-vitro
+  applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_MEROPENEM_MGL`,
+  `CONC_RIFAMPICIN_MGL`, `CONC_IMIPENEM_MGL`).'
+gloss: canonical for static in-vitro tylosin concentration driving an antibacterial
+  time-kill model
+section: Drug exposure metrics

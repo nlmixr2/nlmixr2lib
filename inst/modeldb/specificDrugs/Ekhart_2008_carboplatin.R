@@ -61,10 +61,9 @@ Ekhart_2008_carboplatin <- function() {
     # but is not encoded here - capturing IOV would require an OCC covariate
     # column and per-occasion eta multiplexing. See vignette Errata.
 
-    # Residual error (proportional, on linear scale; the source fitted a
-    # log-additive residual after logarithmic data transformation, which is
-    # equivalent to a proportional error in linear space for nlmixr2).
-    propSd <- 0.197;     label("Proportional residual error (fraction)")              # Ekhart 2008 Table 5, residual error row
+    # Residual error: the source log-transformed the data and fitted an
+    # additive residual on the log scale (Table 5 labels it proportional, 19.7%).
+    expSd <- 0.197;     label("Residual SD on the log scale (unitless)")              # Ekhart 2008 Table 5, residual error row
   })
 
   model({
@@ -84,6 +83,6 @@ Ekhart_2008_carboplatin <- function() {
 
     # Concentration: dose in mg, central volume in L -> mg/L
     Cc <- central / vc
-    Cc ~ prop(propSd)
+    Cc ~ lnorm(expSd)
   })
 }

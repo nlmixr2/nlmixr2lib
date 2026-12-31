@@ -149,13 +149,13 @@ Moffett_2017_antithrombin <- function() {
     # (Methods "Model building": exponents of 0.75 on CL and 1 on VD used for
     # the primary model to which covariates were then applied). Table 3 reports
     # no uncertainty for these exponents, consistent with them being fixed.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL; theoretical (unitless)")     # Moffett 2017 Methods "Model building" & Table 3 (fixed at theoretical value)
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on VD; theoretical (unitless)")     # Moffett 2017 Methods "Model building" & Table 3 (fixed at theoretical value)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL; theoretical (unitless)")     # Moffett 2017 Methods "Model building" & Table 3 (fixed at theoretical value)
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on VD; theoretical (unitless)")     # Moffett 2017 Methods "Model building" & Table 3 (fixed at theoretical value)
 
     # Covariate effects: UFH on CL is linear-additive (dL/h per unit of UFH/173 ratio);
     # baseline AT on VD is a power form with negative exponent.
-    e_ufh_cl   <-  0.129;  label("Linear-additive UFH effect on CL; per (UFH/173) unit (dL/h)") # Moffett 2017 Table 3 & Table 4: +0.129 dL/h per (UFH/173) (RSE 15.5%)
-    e_at_bl_vc <- -0.389;  label("Power exponent of baseline AT activity on VD (unitless)")     # Moffett 2017 Table 3 & Table 4: -0.389 (RSE 37.5%)
+    cov_ufh_cl   <-  0.129;  label("Linear-additive UFH effect on CL; per (UFH/173) unit (dL/h)") # Moffett 2017 Table 3 & Table 4: +0.129 dL/h per (UFH/173) (RSE 15.5%)
+    cov_at_bl_vc <- -0.389;  label("Power exponent of baseline AT activity on VD (unitless)")     # Moffett 2017 Table 3 & Table 4: -0.389 (RSE 37.5%)
 
     # Inter-individual variability (exponential IIV, "modelled exponentially" per
     # Methods "Model building"). Table 4 reports CV% for each eta; the underlying
@@ -178,8 +178,8 @@ Moffett_2017_antithrombin <- function() {
     # (Moffett 2017 Table 3): TVCL = CL_ref * (WT/70)^0.75 + slope_UFH * (UFH/173),
     # then CL_i = TVCL_i * exp(etalcl_i). VD is the paper's multiplicative-covariate
     # structure: TVVD = VD_ref * (WT/70)^1 * (AT_BL_UDL/60)^-0.389, VD_i = TVVD * exp(etalvc_i).
-    tvcl <- exp(lcl) * (WT / 70)^e_wt_cl + e_ufh_cl * (DOSE_UFH_UH / 173)
-    tvvc <- exp(lvc) * (WT / 70)^e_wt_vc * (AT_BL_UDL / 60)^e_at_bl_vc
+    tvcl <- exp(lcl) * (WT / 70)^cov_wt_cl + cov_ufh_cl * (DOSE_UFH_UH / 173)
+    tvvc <- exp(lvc) * (WT / 70)^cov_wt_vc * (AT_BL_UDL / 60)^cov_at_bl_vc
 
     cl <- tvcl * exp(etalcl)
     vc <- tvvc * exp(etalvc)

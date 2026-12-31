@@ -97,7 +97,7 @@ below collects them in one place for review.
 | `lcl`                        | log(14.8)         | Table 2 row 2: CL/F = 14.8 L/h (RSE 11.5%), typical value WITHOUT ritonavir |
 | `lvc`                        | log(61.6)         | Table 2 row 5: V/F = 61.6 L (RSE 16.2%)                                    |
 | `lauc50`                     | log(2.26)         | Table 2 row 3: AUC50 = 2.26 mg*h/L (RSE 17.3%)                             |
-| `e_nnrti_cl`                 | 0.39              | Table 2 row 4: IND = 1.39 (RSE 6.77%); Results page 7 "39% higher"         |
+| `cov_nnrti_cl`                 | 0.39              | Table 2 row 4: IND = 1.39 (RSE 6.77%); Results page 7 "39% higher"         |
 | IIV ka (CV)                  | 97.8%             | Table 2 row 6 (RSE 27.2%); omega^2 = log(1 + 0.978^2)                      |
 | IIV CL/F (CV)                | 17.2%             | Table 2 row 7 (RSE 23.5%); omega^2 = log(1 + 0.172^2)                      |
 | IIV V/F (CV)                 | 63.8%             | Table 2 row 8 (RSE 48.4%); omega^2 = log(1 + 0.638^2)                      |
@@ -112,7 +112,7 @@ below collects them in one place for review.
 ODE structure: 1-compartment first-order absorption from `depot` to
 `central`, no absorption lag-time. The observation variable is
 `Cc = central / vc` with combined additive plus proportional residual error.
-The NNRTI multiplicative factor `ind = 1 + e_nnrti_cl * CONMED_NNRTI` evaluates
+The NNRTI multiplicative factor `ind = 1 + cov_nnrti_cl * CONMED_NNRTI` evaluates
 to 1 when no NNRTI co-medication is present and 1.39 when subject is on
 efavirenz or nevirapine.
 
@@ -213,7 +213,7 @@ NNRTI co-medication. The closed-form typical CL/F per the model equation is:
 CL/F = 14.8 * 2.26 / (2.26 + AUC_RTV) * IND
 ```
 
-where `IND` = 1 without NNRTI and 1.39 with NNRTI (`e_nnrti_cl = 0.39`).
+where `IND` = 1 without NNRTI and 1.39 with NNRTI (`cov_nnrti_cl = 0.39`).
 
 ```{r figure-2}
 fig2_grid <- expand.grid(
@@ -448,7 +448,7 @@ that the model reproduces the underlying NCA-derived CL/F (Discussion page 8).
    factors.** The paper tested separate factors for EFV (1.41) and NVP (1.52)
    and found no improvement in fit over a single pooled NNRTI factor of 1.39
    (Results page 7). The library model uses the pooled `CONMED_NNRTI` class
-   indicator with `e_nnrti_cl = 0.39`. A downstream user who wants to simulate
+   indicator with `cov_nnrti_cl = 0.39`. A downstream user who wants to simulate
    the EFV-only or NVP-only effect would need to re-fit the source data with
    separate indicators.
 3. **Ritonavir popPK structure is not re-instantiated.** Crommentuyn 2005

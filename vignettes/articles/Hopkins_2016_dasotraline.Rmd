@@ -76,7 +76,7 @@ are:
 | `lcl` (CLint, CL/F at time 0) | 4.95 L/h | Table S1; Eq. 1 |
 | `lcl_exp_inf_phase1`, `lcl_exp_inf_phase2` (CLind1, CLind2) | 8.16, 15.0 L/h | Table S1; Eq. 1 |
 | `lcl_exp_kdes` (INDrate) | 0.00644 1/h | Table S1; Eq. 1 |
-| `e_wt_vc`, `e_wt_cl`, `e_wt_cl_exp_inf` | 0.777, 1.64, 1.18 | Table S1; Eq. 1 |
+| `cov_wt_vc`, `cov_wt_cl`, `cov_wt_cl_exp_inf` | 0.777, 1.64, 1.18 | Table S1; Eq. 1 |
 | `etalka`, `etald1`, `etalvc`, `etalkm`, `etalcl` | 87.7, 32.4, 18.1, 41.6, 69.6 %CV | Table S1 |
 | `propSd_Cc_phase1`, `addSd_Cc_phase1` | sqrt(0.0244); 0.0218 x sqrt(0.0244) ng/mL | Table S1 and its %CV footnote |
 | `propSd_Cc_phase2`, `addSd_Cc_phase2` | sqrt(0.0714); 0.194 x sqrt(0.0714) ng/mL | Table S1 and its %CV footnote |
@@ -85,7 +85,7 @@ are:
 | `etarbase_dhpg`, `etapow_dhpg` | 173 SD; 34.0 %CV | Table S2 |
 | `addSd_dhpg` | sqrt(11900) pg/mL | Table S2 |
 | ADHD RS-IV sigmoid Emax time course | Eq. 3 | Appendix D |
-| `rbase`, `emax`, `e_cav_emax`, `hill` | 36.8, -10.2, -0.422 per ng/mL, 1.14 | Table S3; Eq. 3 |
+| `rbase`, `emax`, `cov_cav_emax`, `hill` | 36.8, -10.2, -0.422 per ng/mL, 1.14 | Table S3; Eq. 3 |
 | `lt50max_placebo`, `lt50max_active` | 0.762, 1.08 weeks | Table S3; Eq. 3 |
 | `etarbase`, `etaemax`, `etalt50max`, `etahill` | 5.98 SD, 9.23 SD, 43.2 %CV, 114 %CV | Table S3 |
 | cov(`etaemax`, `etahill`) | -6.24 | Table S3 |
@@ -419,7 +419,7 @@ reading of Eq. 3 recovered from the supplement images:
 th <- mod_ui$theta
 week_term <- function(week, t50) week^th[["hill"]] / (t50^th[["hill"]] + week^th[["hill"]])
 adhd_change <- function(cav, week) {
-  (th[["emax"]] + th[["e_cav_emax"]] * cav) * week_term(week, exp(th[["lt50max_active"]]))
+  (th[["emax"]] + th[["cov_cav_emax"]] * cav) * week_term(week, exp(th[["lt50max_active"]]))
 }
 adhd_check <- data.frame(
   cav = c(7, 16.5),
@@ -455,7 +455,7 @@ cav_cc <- ph2_sim |>
   dplyr::mutate(
     week = day / 7,
     pct_diff = 100 * (c_trough - cav_day) / cav_day,
-    adhd_points = th[["e_cav_emax"]] * (c_trough - cav_day)
+    adhd_points = th[["cov_cav_emax"]] * (c_trough - cav_day)
   )
 cav_cc |>
   dplyr::select(treatment, week, cav_day, c_trough, pct_diff, adhd_points) |>

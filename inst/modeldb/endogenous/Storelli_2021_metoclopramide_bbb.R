@@ -39,7 +39,7 @@ Storelli_2021_metoclopramide_bbb <- function() {
   # `central` is the canonical blood/plasma compartment (held as a forcing
   # function). The four brain microvascular endothelial cell (BMEC) and
   # brain states have no canonical analogue in the register, so each is
-  # declared paper-specific (see inst/references/compartment-names.md,
+  # declared paper-specific (see data-raw/registers/compartments/,
   # "Paper-specific compartments").
   paper_specific_compartments <- c(
     "apical_membrane",

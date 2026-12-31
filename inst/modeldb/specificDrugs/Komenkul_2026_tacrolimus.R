@@ -263,13 +263,13 @@ Komenkul_2026_tacrolimus <- function() {
     # ---- Covariate effects on CL/F (Komenkul 2026 final-model equation) --
     # CL/F = 23.61 x (DD/4)^0.22 x (HB/11)^-0.15 x (1 + (-0.33 x FLU))
     #        x (1 + 0.08 x PSL) x COMB
-    e_dose_tac_cl <- 0.22; label("Power exponent of (DOSE_TAC_MGD / 4 mg/day) on CL/F (unitless)")  # Table 3 'Daily dose' = 0.22 (RSE 16.49%)
-    e_hgb_cl <- -0.15; label("Power exponent of (HGB / 11 g/dL) on CL/F (unitless)")  # Table 3 'Hemoglobin' = -0.15 (RSE 25.74%)
-    e_conmed_fluconazole_cl <- -0.33; label("Fractional change in CL/F with fluconazole co-administration (unitless)")  # Table 3 'Fluconazole' = -0.33 (RSE 4.44%)
-    e_conmed_prednisolone_cl <- 0.08; label("Fractional change in CL/F with prednisolone co-administration (unitless)")  # Table 3 'Prednisolone' = 0.08 (RSE 22.96%)
-    e_cyp3a5_exnex_cl <- -0.15; label("Fractional change in CL/F, recipient expressor + donor non-expressor vs Ex/Ex (unitless)")  # Table 3 'Expressors/non-expressors' = -0.15 (RSE 23.01%); equation COMB = 0.85
-    e_cyp3a5_nexex_cl <- -0.16; label("Fractional change in CL/F, recipient non-expressor + donor expressor vs Ex/Ex (unitless)")  # Table 3 'Non-expressors/expressors' = -0.16 (RSE 20.56%); equation COMB = 0.84
-    e_cyp3a5_nexnex_cl <- -0.24; label("Fractional change in CL/F, recipient and donor non-expressors vs Ex/Ex (unitless)")  # Table 3 'Non-expressors/non-expressors' = -0.24 (RSE 15.68%); equation COMB = 0.76
+    cov_dose_tac_cl <- 0.22; label("Power exponent of (DOSE_TAC_MGD / 4 mg/day) on CL/F (unitless)")  # Table 3 'Daily dose' = 0.22 (RSE 16.49%)
+    cov_hgb_cl <- -0.15; label("Power exponent of (HGB / 11 g/dL) on CL/F (unitless)")  # Table 3 'Hemoglobin' = -0.15 (RSE 25.74%)
+    cov_conmed_fluconazole_cl <- -0.33; label("Fractional change in CL/F with fluconazole co-administration (unitless)")  # Table 3 'Fluconazole' = -0.33 (RSE 4.44%)
+    cov_conmed_prednisolone_cl <- 0.08; label("Fractional change in CL/F with prednisolone co-administration (unitless)")  # Table 3 'Prednisolone' = 0.08 (RSE 22.96%)
+    cov_cyp3a5_exnex_cl <- -0.15; label("Fractional change in CL/F, recipient expressor + donor non-expressor vs Ex/Ex (unitless)")  # Table 3 'Expressors/non-expressors' = -0.15 (RSE 23.01%); equation COMB = 0.85
+    cov_cyp3a5_nexex_cl <- -0.16; label("Fractional change in CL/F, recipient non-expressor + donor expressor vs Ex/Ex (unitless)")  # Table 3 'Non-expressors/expressors' = -0.16 (RSE 20.56%); equation COMB = 0.84
+    cov_cyp3a5_nexnex_cl <- -0.24; label("Fractional change in CL/F, recipient and donor non-expressors vs Ex/Ex (unitless)")  # Table 3 'Non-expressors/non-expressors' = -0.24 (RSE 15.68%); equation COMB = 0.76
 
     # ---- Inter-individual variability (Komenkul 2026 Table 3) -----------
     # Phoenix NLME omega estimates (variances of exponential etas); IIV on
@@ -290,17 +290,17 @@ Komenkul_2026_tacrolimus <- function() {
     ind_exnex <- CYP3A5_EXPR * (1 - CYP3A5_EXPR_DONOR)
     ind_nexex <- (1 - CYP3A5_EXPR) * CYP3A5_EXPR_DONOR
     ind_nexnex <- (1 - CYP3A5_EXPR) * (1 - CYP3A5_EXPR_DONOR)
-    comb_factor <- (1 + e_cyp3a5_exnex_cl * ind_exnex) *
-      (1 + e_cyp3a5_nexex_cl * ind_nexex) *
-      (1 + e_cyp3a5_nexnex_cl * ind_nexnex)
+    comb_factor <- (1 + cov_cyp3a5_exnex_cl * ind_exnex) *
+      (1 + cov_cyp3a5_nexex_cl * ind_nexex) *
+      (1 + cov_cyp3a5_nexnex_cl * ind_nexnex)
 
     # ---- 2. Individual parameters -----------------------------------------
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (DOSE_TAC_MGD / 4)^e_dose_tac_cl *
-      (HGB / 11)^e_hgb_cl *
-      (1 + e_conmed_fluconazole_cl * CONMED_FLUCONAZOLE) *
-      (1 + e_conmed_prednisolone_cl * CONMED_PREDNISOLONE) *
+      (DOSE_TAC_MGD / 4)^cov_dose_tac_cl *
+      (HGB / 11)^cov_hgb_cl *
+      (1 + cov_conmed_fluconazole_cl * CONMED_FLUCONAZOLE) *
+      (1 + cov_conmed_prednisolone_cl * CONMED_PREDNISOLONE) *
       comb_factor
     vc <- exp(lvc + etalvc)
     q <- exp(lq)

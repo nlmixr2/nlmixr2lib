@@ -68,7 +68,7 @@ review.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` -- CPHPC CL at CRCL >= 80 mL/min | log(6.85) | Table 2 (clearance row; footnote a) |
-| `e_crcl_cl` -- CRCL slope below threshold | 0.015 per mL/min | Table 2 (CRCL x clearance); Eq. 1 |
+| `cov_crcl_cl` -- CRCL slope below threshold | 0.015 per mL/min | Table 2 (CRCL x clearance); Eq. 1 |
 | `lvc` -- CPHPC V1 | log(16.15) | Table 2 (central volume V1) |
 | `lq` -- CPHPC Q2 | log(1.72) | Table 2 (intercompartmental clearance Q2) |
 | `lvp` -- CPHPC V2 | log(17.57) | Table 2 (peripheral volume V2) |
@@ -79,10 +79,10 @@ review.
 | V3 = V1 (structural constraint) | n/a | Methods (Binding and elimination): "common central compartment (V1 = V3)" |
 | `lvp_sap` -- SAP V4 reference | log(12.15) | Table 2 (peripheral volume V4) |
 | `lq_sap` -- SAP Q4 reference | log(2.84) | Table 2 (intercompartmental clearance Q4) |
-| `e_amliver_q4` | 4.01 | Table 2 (Amyloid liver x Q4); Eq. 2 |
-| `e_sexf_sap0` | -0.30 | Table 2 (Gender x SAP baseline); Eq. 2 |
-| `e_amload2_vp_sap` | 6.39 | Table 2 (Amyloid load x V4, moderate); Eq. 2 |
-| `e_amload3_vp_sap` | 26.39 | Table 2 (Amyloid load x V4, large); Eq. 2 |
+| `cov_amliver_q4` | 4.01 | Table 2 (Amyloid liver x Q4); Eq. 2 |
+| `cov_sexf_sap0` | -0.30 | Table 2 (Gender x SAP baseline); Eq. 2 |
+| `cov_amload2_vp_sap` | 6.39 | Table 2 (Amyloid load x V4, moderate); Eq. 2 |
+| `cov_amload3_vp_sap` | 26.39 | Table 2 (Amyloid load x V4, large); Eq. 2 |
 | `lkon` -- binding association rate | log(1.94e6) | Table 2 (association rate KON) |
 | `lkint` -- complex internalisation | log(5.78) | Table 2 (complex elimination KINT) |
 | KOFF | 0 (set, not estimated) | Methods (Binding and elimination): "Mathematically, this assumption is equivalent to setting the dissociation rate constant, KOFF, to zero." |

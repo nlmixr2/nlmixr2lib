@@ -4,6 +4,7 @@ names:
 - lrmin_egfr
 - lrmin_cst
 - lrmin_hr
+- lrmin_seizure_frequency
 type: paper-named-param
 role: 'Log-transformed level that a DECLINING PD endpoint approaches as time goes
   to infinity, in the endpoint''s own clinical units -- the floor counterpart of the
@@ -26,6 +27,10 @@ source_aliases:
   note: '`CSTMIN` -- Hermes 2025 Eq. 11 and Table: the floor central subfield thickness
     under maximal anti-VEGF effect.'
   from: bullet
+- alias: Emin
+  note: '`Emin` -- Voss 2013 Methods 2.6 Eq. 2 and Results 3.1: minimum seizure-like
+    event frequency (events/min) under drug effect for each brain slice.'
+  from: bullet
 example_models:
 - Tran_2026_pioglitazone_alt_mbma.R
 - Tran_2026_pioglitazone_ast_mbma.R
@@ -33,6 +38,9 @@ example_models:
 - Hermes_2025_aflibercept_ranibizumab.R
 - Vongjarudech_2025_bedaquiline_hr.R
 - Gueorguieva_2025_donanemab_amyloid.R
+- Voss_2013_etomidate_mouse.R
+- Voss_2013_thiopental_mouse.R
+- Voss_2013_magnesium_mouse.R
 notes: 'Do not use `lrbase` for this quantity even when the source calls it "Baseline":
   `lrbase` is the pre-treatment level, and the two differ by the whole amplitude of
   the decline (39.1 U/L for the founding ALT model). Register additional `lrmin_<output>`

@@ -149,10 +149,10 @@ He_2025_YPEGrhGH <- function() {
     # (Cov_i / Cov_median)^theta_x (Equation 1), with the centring
     # values taken from the supplement's final-model equations
     # (AGE / 35.5 and WEIGHT / 70).
-    e_age_ka   <- -0.6957; label("Power exponent of AGE/35.5 on Ka (unitless)")     # Table 3 'AGE on Ka' = -0.6957 (RSE 28.49%)
-    e_age_vc   <- 1.470;   label("Power exponent of AGE/35.5 on V1/F (unitless)")   # Table 3 'AGE on V1/F' = 1.470 (RSE 24.69%)
-    e_age_vmax <- 0.7989;  label("Power exponent of AGE/35.5 on Vmax (unitless)")   # Table 3 'AGE on Vmax' = 0.7989 (RSE 18.37%)
-    e_wt_vmax  <- 2.202;   label("Power exponent of WT/70 on Vmax (unitless)")      # Table 3 'WEIGHT on Vmax' = 2.202 (RSE 18.05%)
+    cov_age_ka   <- -0.6957; label("Power exponent of AGE/35.5 on Ka (unitless)")     # Table 3 'AGE on Ka' = -0.6957 (RSE 28.49%)
+    cov_age_vc   <- 1.470;   label("Power exponent of AGE/35.5 on V1/F (unitless)")   # Table 3 'AGE on V1/F' = 1.470 (RSE 24.69%)
+    cov_age_vmax <- 0.7989;  label("Power exponent of AGE/35.5 on Vmax (unitless)")   # Table 3 'AGE on Vmax' = 0.7989 (RSE 18.37%)
+    cov_wt_vmax  <- 2.202;   label("Power exponent of WT/70 on Vmax (unitless)")      # Table 3 'WEIGHT on Vmax' = 2.202 (RSE 18.05%)
 
     # PD structural parameters - indirect response on the IGF-1
     # ratio to baseline, elderly subjects (Table 4). The final PD
@@ -192,11 +192,11 @@ He_2025_YPEGrhGH <- function() {
     wt_norm  <- WT / 70
 
     # 2. Individual parameters
-    ka   <- exp(lka   + etalka) * age_norm^e_age_ka
-    vc   <- exp(lvc   + etalvc) * age_norm^e_age_vc
+    ka   <- exp(lka   + etalka) * age_norm^cov_age_ka
+    vc   <- exp(lvc   + etalvc) * age_norm^cov_age_vc
     vp   <- exp(lvp)
     q    <- exp(lq)
-    vmax <- exp(lvmax) * age_norm^e_age_vmax * wt_norm^e_wt_vmax
+    vmax <- exp(lvmax) * age_norm^cov_age_vmax * wt_norm^cov_wt_vmax
     km   <- exp(lkm   + etalkm)
 
     kin  <- exp(lkin)

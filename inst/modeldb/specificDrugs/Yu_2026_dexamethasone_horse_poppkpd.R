@@ -193,7 +193,7 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
     lclint <- log(242.8); label("Hepatic (intrinsic) clearance in a 500-kg gelding CLh_gelding (L/h)") # Table 2: 242.8 L/h (RSE 0.2%)
     lclint_female <- log(297); label("Hepatic (intrinsic) clearance in a 500-kg mare CLh_female (L/h)") # Table 2: 297 L/h (RSE 0.2%)
     lcl_renal <- log(3.430); label("Renal clearance in a 500-kg horse CLr (L/h)") # Table 2: 3.430 L/h (RSE 0.7%)
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on hepatic and renal clearance (unitless)") # Table 2: 0.75 FIX
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on hepatic and renal clearance (unitless)") # Table 2: 0.75 FIX
     lbmax_liver <- log(121); label("DEX binding capacity in liver Bmax_l (ng/mL)") # Table 2: 121 ng/mL (RSE 8.8%)
     lkd_liver <- log(0.387); label("Equilibrium dissociation constant of DEX in liver Kd_l (ng/mL)") # Table 2: 0.387 ng/mL (RSE 8.3%)
     lkp_remainder <- log(1.04); label("Remainder-tissue partition coefficient Kp_r (unitless)") # Table 2: 1.04 (RSE 1.9%)
@@ -256,8 +256,8 @@ Yu_2026_dexamethasone_horse_poppkpd <- function() {
 
     # Sex-specific hepatic clearance with power-law body weight (Methods
     # equation; $PK IF (SEX.EQ.0) ... CLh = TVCLhF * (BW/500)**0.75 * EXP(ETA(1)))
-    clint <- exp((1 - SEXF) * lclint + SEXF * lclint_female + etalclint) * (WT / 500)^e_wt_cl
-    cl_renal <- exp(lcl_renal) * (WT / 500)^e_wt_cl
+    clint <- exp((1 - SEXF) * lclint + SEXF * lclint_female + etalclint) * (WT / 500)^cov_wt_cl
+    cl_renal <- exp(lcl_renal) * (WT / 500)^cov_wt_cl
     bmax_liver <- exp(lbmax_liver)
     kd_liver <- exp(lkd_liver + etalclint)
     kp_remainder <- exp(lkp_remainder)

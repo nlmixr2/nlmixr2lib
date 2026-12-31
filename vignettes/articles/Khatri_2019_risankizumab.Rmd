@@ -451,7 +451,7 @@ corresponds to an AUC decrease of about 30%. With linear PK, AUC scales
 with 1/CL, so the ratio is 1/1.431 = 0.70.
 
 ```{r ada}
-e_ada <- th[["e_ada_cl"]]
+e_ada <- th[["cov_ada_cl"]]
 stopifnot(abs(1 / (1 + e_ada) - 0.70) < 0.01)
 1 / (1 + e_ada)
 ```

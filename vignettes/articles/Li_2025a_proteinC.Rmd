@@ -62,11 +62,11 @@ baseline protein C activity was 11.7-13.5 IU/dL in the SCPCD studies and
 | `lcl` (CL, 70 kg, SAPCD) | 7.14 dL/h | Table 4 |
 | `lvc` (V, 70 kg, 4.1 years) | 60.7 dL | Table 4 |
 | `lksyn` (ENDO, 4.1 years, SAPCD) | 203 IU/h | Table 4 |
-| `e_wt_cl`, `e_wt_vc` | 0.75, 1 (fixed), reference 70 kg | Table 4 footnote |
-| `e_age_vc` | -0.112, power model, reference 4.1 years | Table 4 and footnote |
-| `e_age_ksyn` | 0.589, power model, reference 4.1 years | Table 4 and footnote |
-| `e_dis_protein_c_deficiency_congenital_cl` | -0.575, fractional change vs SAPCD | Table 4 and footnote; Supplementary Methods |
-| `e_dis_protein_c_deficiency_congenital_ksyn` | -0.967, fractional change vs SAPCD | Table 4 and footnote; Supplementary Methods |
+| `cov_wt_cl`, `cov_wt_vc` | 0.75, 1 (fixed), reference 70 kg | Table 4 footnote |
+| `cov_age_vc` | -0.112, power model, reference 4.1 years | Table 4 and footnote |
+| `cov_age_ksyn` | 0.589, power model, reference 4.1 years | Table 4 and footnote |
+| `cov_dis_protein_c_deficiency_congenital_cl` | -0.575, fractional change vs SAPCD | Table 4 and footnote; Supplementary Methods |
+| `cov_dis_protein_c_deficiency_congenital_ksyn` | -0.967, fractional change vs SAPCD | Table 4 and footnote; Supplementary Methods |
 | `etalcl`, `etalvc`, `etalksyn` | 0.0992, 0.0505, 0.103 | Table 4 (footnote CVs 31.5%, 22.5%, 32.1%) |
 | `propSd` | 0.185 | Table 4 |
 | `addSd` | 2.5 IU/dL (fixed) | Table 4 |

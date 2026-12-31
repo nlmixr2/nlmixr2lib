@@ -72,9 +72,9 @@ patients (35 at 200 mg, 9 at 300 mg); five patients followed for less than
 | `propSd` | 0.34 (RSE 15%) | Supplementary Table S2 |
 | `ctrough_cut` (fixed) | 686 ng/mL | Results, Exposure-DLT relationship (Q4 of day-8 Cmin,ss) |
 | `bmi_cut` (fixed) | 25 kg/m^2 | Supplementary Table S3 categories |
-| `e_ctrough_cut_haz` | log(8.74) | Supplementary Table S3, multivariate, Q4 vs Q1-Q3 |
-| `e_bmi_cut_haz` | log(0.26) | Supplementary Table S3, multivariate, BMI >= 25 vs < 25 |
-| `e_dose_low_haz` | log(0.89) | Supplementary Table S3, multivariate, 200 vs 300 mg starting dose |
+| `cov_ctrough_cut_haz` | log(8.74) | Supplementary Table S3, multivariate, Q4 vs Q1-Q3 |
+| `cov_bmi_cut_haz` | log(0.26) | Supplementary Table S3, multivariate, BMI >= 25 vs < 25 |
+| `cov_dose_low_haz` | log(0.89) | Supplementary Table S3, multivariate, 200 vs 300 mg starting dose |
 | `lhr`, `hr` | linear predictor and relative hazard | Methods, Statistical analysis (Cox proportional hazards) |
 
 # Virtual cohort and simulation

@@ -1,0 +1,25 @@
+names:
+- il1b_lps_inhibition
+role: Percent (nominally 0-100) inhibition of ex vivo lipopolysaccharide (LPS)-stimulated
+  interleukin-1beta (IL-1beta) production in human whole blood, relative to the subject's
+  zero-drug-concentration baseline, used as the PD output of an inhibitory Imax
+  concentration-response model. Observed from `imax * C / (ic50 + C)` driven by the
+  drug plasma concentration, with `imax` the maximum percent inhibition.
+source_aliases:
+- alias: il1b_lps_inhibition
+  note: '`percent inhibition of LPS-stimulated IL-1beta production`, `IL-1b inhibition`
+    -- translate to `il1b_lps_inhibition` and keep in PERCENT (0-100), as the source
+    estimates Imax in percent.'
+  from: header
+example_models: Gordon_2021_zunsemetinib_il1b.R
+notes: 'Spelled out and kept in percent per the 2026-12-28 maintainer ruling on the
+  Gordon 2021 ATI-450 outputs (cf. `hydroxyapatite_inhibition`, also percent). The
+  ex vivo whole-blood LPS-stimulation assay readout of the drug''s IL-1beta suppression,
+  distinct from `il1b` used elsewhere as a binding-partner / cytokine suffix. The
+  fractional convention of `herg_inh` is that entry''s own; these outputs follow the
+  source scale instead. An ex vivo assay output: models observing it carry no
+  inter-individual variability and typically no residual error. Siblings:
+  `tnf_lps_inhibition`, `phsp27_lps_inhibition`, `il6_lps_inhibition`,
+  `il8_lps_inhibition`.'
+gloss: canonical ex vivo LPS-stimulated IL-1beta inhibition PD output (percent)
+section: Paper-specific PD-endpoint output states

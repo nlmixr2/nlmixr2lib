@@ -66,15 +66,15 @@ collects them in one place for review.
 |----------------------|-------|-----------------|
 | `lcl` (CL) | 2.03 L/h | Table 2, "CL (L h-1)"; RSE 5.30%, bootstrap 95% CI 1.81-2.24 |
 | `lvc` (V) | 18 L | Table 2, "V(L)"; RSE 5.30%, bootstrap 95% CI 16.30-19.80 |
-| `e_crcl_cl` | 0.26 | Table 2, "dCLdCrCL"; RSE 20.40%, bootstrap 95% CI 0.15-0.36 |
-| `e_plt_cl` | -0.14 | Table 2, "dCLdPLT"; RSE 24.20%, bootstrap 95% CI -0.22 to -0.066 |
+| `cov_crcl_cl` | 0.26 | Table 2, "dCLdCrCL"; RSE 20.40%, bootstrap 95% CI 0.15-0.36 |
+| `cov_plt_cl` | -0.14 | Table 2, "dCLdPLT"; RSE 24.20%, bootstrap 95% CI -0.22 to -0.066 |
 | CRCL normalising constant | 75.99 mL/min | Equation 6 prints the symbol `CrCLmedian`; the number is the modelling-set median of Table 1 |
 | PLT normalising constant | 163.50 x 10^9/L | Equation 6 prints the symbol `PLTmedian`; the number is the modelling-set median of Table 1 |
 | `etalcl` | variance 0.148225 (omega 0.385) | Table 2, "etaCL (%) 38.50"; RSE 10.70%, bootstrap 95% CI 29.70-46.60 |
 | `etalvc` | `fixed(0)` | Equation 7 contains `exp(eta_V)` but Table 2 reports no variance for it |
 | `propSd` | 0.30 | Table 2, "Proportional error"; RSE 8.20%, bootstrap 95% CI 0.25-0.35 |
 | `addSd` | 0.21 mg/L | Table 2, "Additive error"; RSE 28.40%, bootstrap 95% CI 0.070-0.35 |
-| `cl <- exp(lcl + etalcl) * (CRCL/75.99)^e_crcl_cl * (PLT/163.5)^e_plt_cl` | n/a | Equation 6 |
+| `cl <- exp(lcl + etalcl) * (CRCL/75.99)^cov_crcl_cl * (PLT/163.5)^cov_plt_cl` | n/a | Equation 6 |
 | `vc <- exp(lvc + etalvc)` | n/a | Equation 7 |
 | `d/dt(central) <- -kel * central` | n/a | Results, "PopPK model analysis and validation": "A one-compartment model with first-order elimination best fit the population data" |
 | `Cc ~ add(addSd) + prop(propSd)` | n/a | Results: "residual variability was described using both proportional and additive error models" |

@@ -119,11 +119,11 @@ Sunnaker_2026_mitiperstat <- function() {
     #   continuous  theta_x,i = theta_x * (C_i / C_median)^beta_x
     #   categorical theta_x,i = theta_x * (1 + theta_xcov * COV_i)
     # Centering values are in the Table 3 footnote.
-    e_crcl_cl       <-  0.45; label("Power exponent on baseline eGFR relative to its population median for apparent clearance (unitless)")                                                                  # Sunnaker 2026 Table 3, final model: effect of eGFR on CL/F = 0.45 (RSE 12); median 99 mL/min/1.73 m^2
-    e_wt_cl         <-  0.78; label("Power exponent on baseline body weight relative to its population median for apparent clearance (unitless)")                                                           # Sunnaker 2026 Table 3, final model: effect of baseline body weight on CL/F = 0.78 (RSE 19); median 77.95 kg
-    e_age_vc        <-  0.54; label("Power exponent on age relative to its population median for apparent central volume of distribution (unitless)")                                                       # Sunnaker 2026 Table 3, final model: effect of age on Vc/F = 0.54 (RSE 29); median 41 years
-    e_race_asian_cl <-  0.27; label("Fractional change in apparent clearance for Asian relative to non-Asian participants (unitless)")                                                                      # Sunnaker 2026 Table 3, final model: effect of race on CL/F = 0.27 (RSE 31)
-    e_hfpef_cl      <- -0.23; label("Fractional change in apparent clearance for patients with heart failure with preserved or mildly reduced ejection fraction relative to healthy volunteers (unitless)")  # Sunnaker 2026 Table 3, final model: effect of disease status on CL/F = -0.23 (RSE 19)
+    cov_crcl_cl       <-  0.45; label("Power exponent on baseline eGFR relative to its population median for apparent clearance (unitless)")                                                                  # Sunnaker 2026 Table 3, final model: effect of eGFR on CL/F = 0.45 (RSE 12); median 99 mL/min/1.73 m^2
+    cov_wt_cl         <-  0.78; label("Power exponent on baseline body weight relative to its population median for apparent clearance (unitless)")                                                           # Sunnaker 2026 Table 3, final model: effect of baseline body weight on CL/F = 0.78 (RSE 19); median 77.95 kg
+    cov_age_vc        <-  0.54; label("Power exponent on age relative to its population median for apparent central volume of distribution (unitless)")                                                       # Sunnaker 2026 Table 3, final model: effect of age on Vc/F = 0.54 (RSE 29); median 41 years
+    cov_race_asian_cl <-  0.27; label("Fractional change in apparent clearance for Asian relative to non-Asian participants (unitless)")                                                                      # Sunnaker 2026 Table 3, final model: effect of race on CL/F = 0.27 (RSE 31)
+    cov_hfpef_cl      <- -0.23; label("Fractional change in apparent clearance for patients with heart failure with preserved or mildly reduced ejection fraction relative to healthy volunteers (unitless)")  # Sunnaker 2026 Table 3, final model: effect of disease status on CL/F = -0.23 (RSE 19)
 
     # Interindividual variability. Sunnaker 2026 Methods, Structural Base Model,
     # defines theta_i = theta * exp(eta_i) with eta_i ~ N(0, omega^2), and the
@@ -149,11 +149,11 @@ Sunnaker_2026_mitiperstat <- function() {
     #   Vc/F = 742  * (AGE/41)^0.54
     #   Q/F  = 67.1                      (no covariates, no IIV)
     #   Vp/F = 834                       (no covariates)
-    crcl_cl <- (CRCL / 99)^e_crcl_cl
-    wt_cl   <- (WT / 77.95)^e_wt_cl
-    race_cl <- 1 + e_race_asian_cl * RACE_ASIAN
-    dis_cl  <- 1 + e_hfpef_cl * DIS_HFPEF
-    age_vc  <- (AGE / 41)^e_age_vc
+    crcl_cl <- (CRCL / 99)^cov_crcl_cl
+    wt_cl   <- (WT / 77.95)^cov_wt_cl
+    race_cl <- 1 + cov_race_asian_cl * RACE_ASIAN
+    dis_cl  <- 1 + cov_hfpef_cl * DIS_HFPEF
+    age_vc  <- (AGE / 41)^cov_age_vc
 
     ka <- exp(lka + etalka)
     cl <- exp(lcl + etalcl) * crcl_cl * wt_cl * race_cl * dis_cl

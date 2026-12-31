@@ -1,0 +1,16 @@
+names:
+- cyclic_amp
+role: Intracellular cyclic AMP (cAMP) second-messenger state and paired PD output
+  in GPCR / adenylyl-cyclase / phosphodiesterase (PDE) signal-transduction QSP models
+  (normalised biosensor luminescence units AU or molar concentration).
+source_aliases:
+- alias: cAMP
+  note: '`cAMP` -- de Witte 2018 Table 3 and Supporting Information Data S3 (Eq. 6).'
+  from: bullet
+example_models: deWitte_2018_dopamineD2_qsp.R
+notes: Spelled-out form (`cyclic_amp`, not `camp`) ratified by the maintainers so
+  the name is unambiguous alongside non-cyclic AMP / adenosine-pathway states. Record
+  the assay units (e.g. `AU` for normalised biosensor luminescence or `nM` for molar
+  concentration) in `compartmentData$cyclic_amp$units` and `units$concentration`.
+gloss: canonical intracellular cyclic AMP (cAMP) second-messenger PD state and output
+section: PD output and regulatory states

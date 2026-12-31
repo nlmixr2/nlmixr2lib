@@ -51,7 +51,7 @@ Crass_2024_pegcetacoplan <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (non-PNH participant: healthy adults from CP0713-1, CP1014, 101, 102, 401 and the healthy plus renal-impaired participants of AIRIS)",
-      notes = "Time-fixed per subject. Carries a fractional (linear) increase in clearance, `cl * (1 + e_dis_pnh_cl * DIS_PNH)` with e_dis_pnh_cl = 0.257 (ESM Table 1 PK control stream TVCL line; ESM Table 3 theta 9). Also selects which of the three residual-error strata applies. Analysis-set split 124 healthy (44%) / 160 PNH (56%) (ESM Table 2, Total column).",
+      notes = "Time-fixed per subject. Carries a fractional (linear) increase in clearance, `cl * (1 + cov_dis_pnh_cl * DIS_PNH)` with cov_dis_pnh_cl = 0.257 (ESM Table 1 PK control stream TVCL line; ESM Table 3 theta 9). Also selects which of the three residual-error strata applies. Analysis-set split 124 healthy (44%) / 160 PNH (56%) (ESM Table 2, Total column).",
       source_name = "PNH"
     ),
     STUDY_PEGCET_PHASE3 = list(
@@ -67,7 +67,7 @@ Crass_2024_pegcetacoplan <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (ready-to-use solution formulations; source FORM levels 1 = sorbitol, 2 = dextrose, 3 = mannitol)",
-      notes = "Per-regimen categorical indicator. Carries a fractional (linear) increase in subcutaneous bioavailability, `fdepot * (1 + e_form_pegcet_lyophilized_fdepot * FORM_PEGCET_LYOPHILIZED)` with coefficient 0.220 (ESM Table 1 PK control stream `F1 = THETA(4)*(1+FORM4*THETA(8))`; ESM Table 3 theta 8, labelled 'Lyophilized formulation on F1'). Applies only to the subcutaneous depot; intravenous doses enter the central compartment directly and are not scaled.",
+      notes = "Per-regimen categorical indicator. Carries a fractional (linear) increase in subcutaneous bioavailability, `fdepot * (1 + cov_form_pegcet_lyophilized_fdepot * FORM_PEGCET_LYOPHILIZED)` with coefficient 0.220 (ESM Table 1 PK control stream `F1 = THETA(4)*(1+FORM4*THETA(8))`; ESM Table 3 theta 8, labelled 'Lyophilized formulation on F1'). Applies only to the subcutaneous depot; intravenous doses enter the central compartment directly and are not scaled.",
       source_name = "FORM (level 4 = POWDER)"
     )
   )
@@ -102,10 +102,10 @@ Crass_2024_pegcetacoplan <- function() {
     # Covariate effects. All four are estimated (no FIX flag in the ESM
     # Table 1 control stream; all four carry an ASE and a 95% CI in
     # ESM Table 3).
-    e_wt_cl <- 0.646; label("Body-weight power exponent on clearance (unitless)")          # ESM Table 3, theta 10 "WT on CL" 0.646 (95% CI 0.515-0.776)
-    e_wt_vc <- 0.809; label("Body-weight power exponent on central volume (unitless)")     # ESM Table 3, theta 11 "WT on V2" 0.809 (95% CI 0.643-0.975)
-    e_dis_pnh_cl <- 0.257; label("Fractional change in clearance in PNH patients (unitless)") # ESM Table 3, theta 9 "PNH on CL" 0.257 (95% CI 0.197-0.316)
-    e_form_pegcet_lyophilized_fdepot <- 0.220; label("Fractional change in SC bioavailability, lyophilized powder (unitless)") # ESM Table 3, theta 8 "Lyophilized formulation on F1" 0.220 (95% CI 0.145-0.296)
+    cov_wt_cl <- 0.646; label("Body-weight power exponent on clearance (unitless)")          # ESM Table 3, theta 10 "WT on CL" 0.646 (95% CI 0.515-0.776)
+    cov_wt_vc <- 0.809; label("Body-weight power exponent on central volume (unitless)")     # ESM Table 3, theta 11 "WT on V2" 0.809 (95% CI 0.643-0.975)
+    cov_dis_pnh_cl <- 0.257; label("Fractional change in clearance in PNH patients (unitless)") # ESM Table 3, theta 9 "PNH on CL" 0.257 (95% CI 0.197-0.316)
+    cov_form_pegcet_lyophilized_fdepot <- 0.220; label("Fractional change in SC bioavailability, lyophilized powder (unitless)") # ESM Table 3, theta 8 "Lyophilized formulation on F1" 0.220 (95% CI 0.145-0.296)
 
     # -----------------------------------------------------------------
     # Inter-individual variability. ESM Table 3 reports IIV as CV%;
@@ -143,8 +143,8 @@ Crass_2024_pegcetacoplan <- function() {
     # control stream's 70 kg reference (MWT = 70). The PNH effect on
     # clearance is fractional-linear, exactly as written in the source
     # TVCL line, not a power or exponential form.
-    cl <- exp(lcl + etalcl) * (1 + e_dis_pnh_cl * DIS_PNH) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (1 + cov_dis_pnh_cl * DIS_PNH) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     ka <- exp(lka + etalka)
     kel <- cl / vc
 
@@ -165,7 +165,7 @@ Crass_2024_pegcetacoplan <- function() {
     # Bioavailability applies to the subcutaneous depot only; the
     # intravenous route enters `central` and is not scaled.
     f(depot) <- exp(lfdepot) *
-      (1 + e_form_pegcet_lyophilized_fdepot * FORM_PEGCET_LYOPHILIZED)
+      (1 + cov_form_pegcet_lyophilized_fdepot * FORM_PEGCET_LYOPHILIZED)
 
     # Serum concentration. The source sets S2 = V2 with dose in mg and
     # concentration in mcg/mL = mg/L, so central (mg) / vc (L) is

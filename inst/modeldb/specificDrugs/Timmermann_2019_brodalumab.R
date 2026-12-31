@@ -57,9 +57,9 @@ Timmermann_2019_brodalumab <- function() {
     lfdepot <- log(0.548);  label("SC bioavailability F (fraction)")                    # Timmermann 2019 Table 3, F row (fixed at 54.8%)
 
     # Covariate exponents on reference 90 kg body weight - Timmermann 2019 Table 3.
-    e_wt_vc <- 0.938; label("Power exponent of WT/90 on V1 (unitless)")                 # Timmermann 2019 Table 3: Power of weight on V1
-    e_wt_cl <- 0.767; label("Power exponent of WT/90 on CL (unitless)")                 # Timmermann 2019 Table 3: Power of weight on CL
-    e_wt_vmax <- 0.769; label("Power exponent of WT/90 on Vmax (unitless)")             # Timmermann 2019 Table 3: Power of weight on Vmax
+    cov_wt_vc <- 0.938; label("Power exponent of WT/90 on V1 (unitless)")                 # Timmermann 2019 Table 3: Power of weight on V1
+    cov_wt_cl <- 0.767; label("Power exponent of WT/90 on CL (unitless)")                 # Timmermann 2019 Table 3: Power of weight on CL
+    cov_wt_vmax <- 0.769; label("Power exponent of WT/90 on Vmax (unitless)")             # Timmermann 2019 Table 3: Power of weight on Vmax
 
     # Inter-individual variability. Timmermann 2019 Table 3 reports IIV as %CV on the
     # linear-parameter scale, with log-normal (multiplicative exponential) random
@@ -87,9 +87,9 @@ Timmermann_2019_brodalumab <- function() {
   model({
     # Individual PK parameters with allometric weight scaling on CL, V1, Vmax.
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 90)^e_wt_vc
-    cl <- exp(lcl + etalcl) * (WT / 90)^e_wt_cl
-    vmax <- exp(lvmax + etalvmax) * (WT / 90)^e_wt_vmax
+    vc <- exp(lvc + etalvc) * (WT / 90)^cov_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 90)^cov_wt_cl
+    vmax <- exp(lvmax + etalvmax) * (WT / 90)^cov_wt_vmax
     q  <- exp(lq + etalq)
     vp <- exp(lvp + etalvp)
 

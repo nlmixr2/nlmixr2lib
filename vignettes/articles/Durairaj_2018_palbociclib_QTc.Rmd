@@ -66,10 +66,10 @@ correlation, and the residual error as a standard deviation (sigma, ms).
 |-----------|------|------|------|--------|
 | Model equation | | | | Eq. (2): QTc_ij = theta_(time j) + eta1_i + (theta6 + eta2_i) Conc_ij + eps_ij |
 | `e0` (theta1, 0 h) | 414 | 412 | 426 | SDC4 Table 2 |
-| theta2 (2 h); `e_ntime2_e0` = theta2 - theta1 | 417; 3 | 415; 3 | 430; 4 | SDC4 Table 2 |
-| theta3 (4 h); `e_ntime4_e0` | 416; 2 | 414; 2 | 430; 4 | SDC4 Table 2 |
-| theta4 (6 h); `e_ntime6_e0` | 415; 1 | 414; 2 | 430; 4 | SDC4 Table 2 |
-| theta5 (8 h); `e_ntime8_e0` | 414; 0 | 412; 0 | 429; 3 | SDC4 Table 2 |
+| theta2 (2 h); `cov_ntime2_e0` = theta2 - theta1 | 417; 3 | 415; 3 | 430; 4 | SDC4 Table 2 |
+| theta3 (4 h); `cov_ntime4_e0` | 416; 2 | 414; 2 | 430; 4 | SDC4 Table 2 |
+| theta4 (6 h); `cov_ntime6_e0` | 415; 1 | 414; 2 | 430; 4 | SDC4 Table 2 |
+| theta5 (8 h); `cov_ntime8_e0` | 414; 0 | 412; 0 | 429; 3 | SDC4 Table 2 |
 | `slope` (theta6, ms/(ng/mL)) | 0.0347 | 0.0355 | 0.0272 | SDC4 Table 2; Results text (QTcS, QTcF) |
 | SD of `etae0` (omega1, ms) | 15.4 | 15.6 | 17.6 | SDC4 Table 2 |
 | SD of `etaslope` (omega2, ms/(ng/mL)) | 0.0988 | 0.100 | 0.0982 | SDC4 Table 2 |
@@ -167,7 +167,7 @@ more than the few ms seen here.
 ```{r intercepts}
 int_tab <- sapply(names(mods), function(k) {
   th <- theta[, k]
-  th["e0"] + c(0, th[c("e_ntime2_e0", "e_ntime4_e0", "e_ntime6_e0", "e_ntime8_e0")])
+  th["e0"] + c(0, th[c("cov_ntime2_e0", "cov_ntime4_e0", "cov_ntime6_e0", "cov_ntime8_e0")])
 })
 rownames(int_tab) <- paste0(c(0, 2, 4, 6, 8), " h")
 knitr::kable(int_tab, caption = "Model intercept (drug-free QTc, ms) at each nominal time.")
@@ -384,7 +384,7 @@ ggplot(dplyr::filter(sim_qtc, correction == "QTcS"), aes(conc, qtc)) +
 * **Intercept parameterisation.** Eq. (2) and Table 2 give one absolute
   intercept per nominal time point (theta1 to theta5). The packaged models keep
   theta1 as `e0` and enter the later time points as differences from it
-  (`e_ntime2_e0` to `e_ntime8_e0`, the register's `NTIME` form). The intercepts
+  (`cov_ntime2_e0` to `cov_ntime8_e0`, the register's `NTIME` form). The intercepts
   are printed to the nearest ms, so each difference carries that rounding.
 * **Nominal time on Day 0.** The Day 0 baseline ECGs were taken at clock times
   matched to the 0, 2, 4, 6 and 8 h post-dose ECGs of Cycle 1 Day 14, and the

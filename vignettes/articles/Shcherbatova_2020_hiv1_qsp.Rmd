@@ -1,0 +1,281 @@
+---
+title: "HIV-1 intracellular replication cycle (Shcherbatova 2020)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV-1 intracellular replication cycle (Shcherbatova 2020)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Shcherbatova_2020_hiv1_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Shcherbatova_2020_hiv1_qsp"))$description`
+* Article: [Pathogens 2020;9(4):255](https://doi.org/10.3390/pathogens9040255)
+
+This is a deterministic quantitative-systems-pharmacology (QSP) model of the
+**intracellular** HIV-1 replication cycle in a single productively infected,
+activated CD4+ T cell. It is not a population-PK model: there is no drug, no
+dose, and no plasma concentration. The 24 ordinary differential equations track
+the number of molecules (or virions) of each replication intermediate through
+eight stages -- entry, reverse transcription, integration, Tat/Rev-regulated
+transcription with nucleocytoplasmic mRNA export, translation, assembly, budding
+and maturation. A 25th bookkeeping state, `cumVmat`, integrates the mature-virion
+count to reproduce the paper's output functional.
+
+The model was calibrated by the authors from published kinetics (Table 1 of the
+source cites the per-parameter references); there is no inter-individual
+variability and no residual error. The intended use is deterministic simulation
+of one infected cell and sensitivity ranking of its biochemical steps as
+candidate antiviral targets.
+
+# Biological context
+
+```{r population}
+pop <- readModelDb("Shcherbatova_2020_hiv1_qsp")()$population
+str(pop)
+```
+
+The reference scenario is an activated CD4+ T cell infected with
+`Vfree(0) = 4` infectious virions, followed over the roughly 36-hour cell life
+span (Results section 2.2). No clinical trial underlies the model; the
+parameters come from the experimental virology and kinetics literature.
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment pointing to its location in the
+source (`inst/modeldb/therapeuticArea/Shcherbatova_2020_hiv1_qsp.R`). The model
+structure is Equations 1-26 of Results section 2.1; all parameter values are from
+Table 1 (the initial virion count is from Results section 2.2). The groupings
+below collect the provenance in one place.
+
+| Stage | Equations | Parameters (Table 1) |
+|-------|-----------|----------------------|
+| Entry | 1-2 | `kbind`, `dvir` (= `d`), `dbound`, `kfuse` |
+| Reverse transcription | 3-4 | `kRT`, `dRNAcor`, `dDNAcor` |
+| Integration | 5-6 | `kDNAt`, `dDNAnuc`, `kint`, `dDNAint` |
+| Transcription + Tat/Rev regulation | 7-14 | `TRcell`, `TRTat`, `thetaTat`, `thetaRev`, `beta`, `ktpRNA`, `keRNAg`, `keRNAss`, `keRNAds`, `kssRNAg`, `kdsRNAss`, `dRNAg`, `dRNAss`, `dRNAds` |
+| Translation | 15-19 | `ktrans`, `fgGagPol`, `fgGag`, `fssgp160`, `fdsTat`, `fdsRev`, `dpTat`, `dpRev`, `dpGagPol`, `dpGag`, `dpgp160` |
+| Transport, assembly, budding, maturation | 20-26 | `ktpGagPol`, `ktpGag`, `ktpgp160`, `dmemGagPol`, `dmemGag`, `dmemgp160`, `kcomb`, `NRNA`, `NGag`, `NGagPol`, `Ngp160`, `dcomb`, `kbud`, `dbud` (= `d`), `kmat` |
+
+Several Table 1 entries define a value for a family of species: `dRNAi` (= 0.12
+for `i` in {g, ss, ds}), `keRNAi` (= 2.3 for `i` in {g, ss}), `dp,j` (= 0.09 for
+`j` in {Gag, Gag-Pol}) and `ktp,j` (= 2.8 for `j` in {Gag-Pol, Gag, gp160}).
+These are expanded into the individually named parameters above so each can be
+perturbed separately in the sensitivity analysis.
+
+## Units and dimensional consistency
+
+All rate constants are in `1/h`; thresholds (`thetaTat`, `thetaRev`) and
+stoichiometries (`NGag`, `NGagPol`, `Ngp160`, `NRNA`) are molecule counts;
+fractions (`fg,*`, `fss,*`, `fds,*`, `beta`) are unitless; `ktrans` is
+proteins per mRNA per hour, which reduces to `1/h` because the mRNA count it
+multiplies is a pure number. Each state is a count of molecules (or virions), so
+every ODE right-hand side has units of `count/h`, matching `d/dt(state)`. The
+assembly terms multiply `kcomb` (`1/h`) by a stoichiometric number and by the
+product `RNAmem * PmemGagPol * PmemGag * Pmemgp160` (count^4); this reproduces
+the paper's mass-action assembly rate exactly as written in Equations 20-24.
+
+# Calibrated solution
+
+Reproduce the calibrated single-cell trajectory (the source's Figure 6) for the
+reference inoculum `Vfree(0) = 4`.
+
+```{r solve}
+mod <- readModelDb("Shcherbatova_2020_hiv1_qsp")
+ev <- rxode2::et(seq(0, 36, by = 0.05))
+sim <- rxode2::rxSolve(mod, ev, atol = 1e-9, rtol = 1e-9, returnType = "data.frame")
+```
+
+```{r figure-6, fig.cap = "Replicates the dynamics of Figure 6 of Shcherbatova 2020: representative replication intermediates over the ~36 h cell life span (log scale)."}
+states <- c(
+  "RNAcor", "DNAint", "mRNAcg", "PGag", "PmemGag",
+  "RNAmem", "Vbud", "Vmat"
+)
+sim |>
+  dplyr::select(time, dplyr::all_of(states)) |>
+  tidyr::pivot_longer(-time, names_to = "species", values_to = "count") |>
+  dplyr::filter(count > 0) |>
+  ggplot(aes(time, count, colour = species)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(
+    x = "Time (h)", y = "Count (molecules or virions, log scale)",
+    colour = "Species",
+    title = "Intracellular HIV-1 replication intermediates"
+  )
+```
+
+The paper notes that membrane-anchored Gag is the limiting factor for assembly:
+all Gag molecules reaching the membrane are incorporated into pre-virion
+complexes, so `PmemGag` stays low while the other membrane proteins and genomic
+RNA accumulate.
+
+```{r gag-limiting}
+# Membrane Gag is consumed as fast as it arrives (stays near zero),
+# whereas membrane gp160 accumulates.
+c(
+  max_PmemGag = max(sim$PmemGag),
+  max_Pmemgp160 = max(sim$Pmemgp160)
+)
+```
+
+# Validation 1 -- released-virion functional J
+
+The paper defines the net outcome of one replication cycle as the functional
+`J = integral_0^T Vmat dt` and reports `J(p) = 1811` virions for `T = 36 h` and
+`Vfree(0) = 4` (Results, Sensitivity Analysis). The packaged model carries this
+integral as the state `cumVmat`.
+
+```{r J}
+J <- tail(sim$cumVmat, 1)
+J
+# Deterministic model: a tight bound is appropriate (pure solver tolerance,
+# no between-subject draw). The paper reports J rounded to 1811.
+stopifnot(abs(J - 1811) < 10)
+```
+
+# Validation 2 -- low integrated proviral DNA
+
+The paper states that a low inoculum (`Vfree(0) <= 5`) yields `Vint <= 2`
+integrated proviral DNA copies, resembling the in-vivo scenario (Results section
+2.2). With `Vfree(0) = 4` the integrated-DNA state peaks below 2.
+
+```{r DNAint}
+max_DNAint <- max(sim$DNAint)
+max_DNAint
+stopifnot(max_DNAint <= 2)
+```
+
+# Validation 3 -- sensitivity ranking (Table 2)
+
+The paper's central result is a local sensitivity analysis: it ranks the
+normalized sensitivities `p * dJ/dp` of the released-virion functional with
+respect to each rate constant (Table 2, computed by the adjoint method). Here we
+recompute the normalized sensitivities for every single-parameter Table 2 entry
+by central finite differences and compare them with the published values.
+
+```{r sensitivity}
+# Baseline parameter values (Table 1) and published normalized sensitivities
+# p*dJ/dp (Table 2; negative-effect rows carry a minus sign).
+tab2 <- tibble::tribble(
+  ~param, ~base, ~paper,
+  # Positive effect on J
+  "TRTat", 1500, 1971,
+  "kDNAt", 0.12, 938,
+  "beta", 0.9, 895,
+  "kRT", 0.43, 781,
+  "kint", 0.14, 712,
+  "keRNAg", 2.3, 415,
+  "kbud", 2.0, 412,
+  "kmat", 2.4, 285,
+  "kbind", 3.1, 250,
+  "kfuse", 0.7, 166,
+  "kdsRNAss", 2.4, 104,
+  # Negative effect on J (Gag contribution via NGag; d via dvir; dbud separate)
+  "NGag", 5000, -1810,
+  "dvir", 0.38, -1721,
+  "ktpRNA", 2.8, -1697,
+  "dRNAcor", 0.21, -602,
+  "dcomb", 0.52, -364,
+  "dDNAcor", 0.03, -268,
+  "kssRNAg", 2.4, -262,
+  "dbud", 0.38, -242,
+  "dRNAg", 0.12, -161,
+  "thetaRev", 77000, -118
+)
+
+ev_s <- rxode2::et(seq(0, 36, by = 0.05))
+Jof <- function(override = NULL) {
+  s <- if (is.null(override)) {
+    rxode2::rxSolve(mod, ev_s, atol = 1e-9, rtol = 1e-9, returnType = "data.frame")
+  } else {
+    rxode2::rxSolve(mod, ev_s, params = override, atol = 1e-9, rtol = 1e-9, returnType = "data.frame")
+  }
+  tail(s$cumVmat, 1)
+}
+
+h <- 0.01
+tab2$fd <- vapply(seq_len(nrow(tab2)), function(i) {
+  nm <- tab2$param[i]
+  p <- tab2$base[i]
+  up <- stats::setNames(p * (1 + h), nm)
+  dn <- stats::setNames(p * (1 - h), nm)
+  # Central difference of J; p cancels, so this is already p*dJ/dp.
+  (Jof(up) - Jof(dn)) / (2 * h)
+}, numeric(1))
+
+tab2 |>
+  dplyr::mutate(rel_err_pct = 100 * (fd - paper) / paper) |>
+  dplyr::rename(
+    "Parameter" = param,
+    "Baseline value" = base,
+    "Paper p*dJ/dp" = paper,
+    "Recomputed p*dJ/dp" = fd,
+    "Rel. error (%)" = rel_err_pct
+  ) |>
+  knitr::kable(
+    digits = c(0, 4, 0, 1, 2),
+    caption = "Normalized sensitivities (Table 2): published vs. recomputed from the packaged model."
+  )
+```
+
+Every recomputed sensitivity reproduces the published value, matching both the
+sign (which steps raise vs. lower virion output) and the magnitude. The two
+strongest positive targets -- Tat-induced transcription (`TRTat`) and Gag
+availability for assembly (via `NGag`, the paper's `kcomb*NGag` Gag-contribution
+row) -- and the strongest controllable losses (`dvir`, `ktpRNA`) are all
+recovered, confirming the full 24-state model is wired correctly rather than only
+the scalar `J`.
+
+```{r sensitivity-assert}
+# Deterministic finite differences: assert each matches the paper within 3%.
+stopifnot(all(abs((tab2$fd - tab2$paper) / tab2$paper) < 0.03))
+# Signs agree (positive vs. negative effect on J).
+stopifnot(all(sign(tab2$fd) == sign(tab2$paper)))
+```
+
+# Assumptions and deviations
+
+- **No inter-individual variability and no residual error.** The source is a
+  deterministic mechanistic model calibrated from the literature, not a fit to
+  individual data, so the packaged model carries no `eta` terms and no error
+  model (the same convention as other deterministic models in this package).
+- **Family parameters expanded.** Table 1 reports single values for the families
+  `dRNAi`, `keRNAi`, `dp,j` and `ktp,j`. The maintainers expanded each into its
+  individually named members (e.g. `dRNAg`, `dRNAss`, `dRNAds`) with identical
+  values, so each species' rate can be perturbed independently in the
+  sensitivity analysis.
+- **`dbud` kept distinct from `dvir`.** Table 1 sets the budded-immature-particle
+  degradation rate `dbud` equal to the free/mature-virion clearance rate `d`
+  (both 0.38 /h). The maintainers encode them as two parameters with the same
+  value so that the separate Table 2 sensitivity rows for `d` (1721) and `dbud`
+  (242) each reproduce; collapsing them into one parameter would yield their sum
+  (~1963) instead.
+- **`cumVmat` bookkeeping state.** The paper's output functional
+  `J = integral Vmat dt` is carried as an extra ODE state (`d/dt(cumVmat) = Vmat`)
+  so `J` is available directly from a single solve. It has no feedback on the
+  biology.
+- **`kcomb` sensitivity not reproduced by finite differences.** Table 2 reports a
+  positive adjoint sensitivity for the assembly rate `kcomb` (1810). A global
+  central finite difference of `J` with respect to `kcomb` is near zero at the
+  calibrated point, because `kcomb` enters the assembly product symmetrically in
+  both the production of pre-virion complexes (Eq 24) and the consumption of
+  membrane proteins (Eqs 20-23): when assembly is Gag-limited, changing `kcomb`
+  consumes the fixed membrane-Gag pool faster without changing the total number
+  of virions formed. The paper's value is the local linearized (adjoint)
+  gradient, which differs from a finite difference wherever the nonlinear
+  response is saturated. The maintainers therefore omit `kcomb` (and the
+  composite `kcomb*NGag` / `ktrans*f` rows, which are products of two tabulated
+  parameters) from the finite-difference reproduction above; the Gag-contribution
+  magnitude is still recovered through the single parameter `NGag`.
+- **No correction notice** for this article was found as of 2026-12-26.

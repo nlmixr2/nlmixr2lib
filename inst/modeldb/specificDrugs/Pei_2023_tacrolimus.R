@@ -274,8 +274,8 @@ Pei_2023_tacrolimus <- function() {
     # ---- Covariate effects on CL/F (Pei 2023 Table S4) -------------------
     # Total bilirubin, power form on the median-normalised covariate
     # (Phoenix NLME continuous-covariate default):
-    #   CL/F *= (TBILI / 15.90)^e_tbili_cl
-    e_tbili_cl <- -0.19; label("Power exponent of (TBILI / 15.90) on CL/F (unitless)")  # Pei 2023 Table S4, TBIL -0.19 (CV -18.78%, 95% CI -0.26 to -0.14)
+    #   CL/F *= (TBILI / 15.90)^cov_tbili_cl
+    cov_tbili_cl <- -0.19; label("Power exponent of (TBILI / 15.90) on CL/F (unitless)")  # Pei 2023 Table S4, TBIL -0.19 (CV -18.78%, 95% CI -0.26 to -0.14)
 
     # Categorical effects, exponential form on the indicator (Phoenix NLME
     # categorical-covariate default): CL/F *= exp(theta * indicator).
@@ -284,10 +284,10 @@ Pei_2023_tacrolimus <- function() {
     # observed counts gives a CYP3A5*1-carrier-to-*3/*3 CL/F ratio of 2.23,
     # matching the paper's own reported 27.3 / 12.2 = 2.24 (Results 3.1);
     # a linear (1 + theta) reading would give 1.80 and is refuted.
-    e_vori_cl        <- -0.64; label("Exponential coefficient of concomitant voriconazole on CL/F (unitless)")            # Pei 2023 Table S4, Voriconazole -0.64 (CV -32.19%, 95% CI -0.91 to -0.44)
-    e_cyp3a5_het_cl  <-  0.77; label("Exponential coefficient of CYP3A5*1/*3 (rs776746 CT) on CL/F (unitless)")           # Pei 2023 Table S4, rs776746-TC 0.77 (CV 11.59%, 95% CI 0.69-0.86)
-    e_cyp3a5_hom_cl  <-  1.18; label("Exponential coefficient of CYP3A5*1/*1 (rs776746 TT) on CL/F (unitless)")           # Pei 2023 Table S4, rs776746-TT 1.18 (CV 13.94%, 95% CI 0.99-1.62)
-    e_il10_het_cl    <- -0.35; label("Exponential coefficient of IL-10 rs1800896 heterozygotes on CL/F (unitless)")       # Pei 2023 Table S4, rs1800896-TC -0.35 (CV -27.58%, 95% CI -0.44 to -0.19)
+    cov_vori_cl        <- -0.64; label("Exponential coefficient of concomitant voriconazole on CL/F (unitless)")            # Pei 2023 Table S4, Voriconazole -0.64 (CV -32.19%, 95% CI -0.91 to -0.44)
+    cov_cyp3a5_het_cl  <-  0.77; label("Exponential coefficient of CYP3A5*1/*3 (rs776746 CT) on CL/F (unitless)")           # Pei 2023 Table S4, rs776746-TC 0.77 (CV 11.59%, 95% CI 0.69-0.86)
+    cov_cyp3a5_hom_cl  <-  1.18; label("Exponential coefficient of CYP3A5*1/*1 (rs776746 TT) on CL/F (unitless)")           # Pei 2023 Table S4, rs776746-TT 1.18 (CV 13.94%, 95% CI 0.99-1.62)
+    cov_il10_het_cl    <- -0.35; label("Exponential coefficient of IL-10 rs1800896 heterozygotes on CL/F (unitless)")       # Pei 2023 Table S4, rs1800896-TC -0.35 (CV -27.58%, 95% CI -0.44 to -0.19)
 
     # ---- Inter-individual variability (Pei 2023 Table S4) ----------------
     # Supplement Eq S1: Pi = Pt * exp(eta_i), eta ~ N(0, omega^2). Table S4
@@ -310,20 +310,20 @@ Pei_2023_tacrolimus <- function() {
   model({
     # ---- 1. Covariate factors on CL/F ------------------------------------
     # Total bilirubin, power form normalised at the Table 2 cohort median.
-    tbili_factor <- (TBILI / 15.90)^e_tbili_cl
+    tbili_factor <- (TBILI / 15.90)^cov_tbili_cl
 
     # Concomitant voriconazole, exponential form on the 0/1 indicator.
-    vori_factor <- exp(e_vori_cl * CONMED_VORICONAZOLE)
+    vori_factor <- exp(cov_vori_cl * CONMED_VORICONAZOLE)
 
     # CYP3A5*3 (rs776746) three-level genotype, exponential form on the
     # paired mutually exclusive indicators. The *3/*3 reference has both
     # indicators = 0, so the factor collapses to 1.
-    cyp3a5_factor <- exp(e_cyp3a5_het_cl * CYP3A5_STAR1_HET +
-                         e_cyp3a5_hom_cl * CYP3A5_STAR1_HOM)
+    cyp3a5_factor <- exp(cov_cyp3a5_het_cl * CYP3A5_STAR1_HET +
+                         cov_cyp3a5_hom_cl * CYP3A5_STAR1_HOM)
 
     # IL-10 G-1082A (rs1800896) heterozygote, exponential form; T/T is the
     # reference.
-    il10_factor <- exp(e_il10_het_cl * SNP_IL10_RS1800896_HET)
+    il10_factor <- exp(cov_il10_het_cl * SNP_IL10_RS1800896_HET)
 
     # ---- 2. Individual parameters ----------------------------------------
     ka <- exp(lka)

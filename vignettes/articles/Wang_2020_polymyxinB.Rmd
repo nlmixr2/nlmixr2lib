@@ -56,7 +56,7 @@ The same information is available programmatically via the model's
 | `lvp` = log(11.922) | V2 11.922 L | Table 2, row "tvV2" (SE 1.74; bootstrap median 12.073); Equ. 5 |
 | `lcl` = log(1.786) | CL 1.786 L/h | Table 2, row "tvCl" (SE 0.12; bootstrap median 1.771); Equ. 6 |
 | `lq` = log(13.518) | Q 13.518 L/h | Table 2, row "tvQ" (SE 3.35; bootstrap median 14.427); Equ. 7 |
-| `e_crcl_cl` = 0.362 | CrCL exponent on CL | Table 2, row "dCldCrCL" (SE 0.09; bootstrap 95% CI 0.196-0.513); exponent of Equ. 6 |
+| `cov_crcl_cl` = 0.362 | CrCL exponent on CL | Table 2, row "dCldCrCL" (SE 0.09; bootstrap 95% CI 0.196-0.513); exponent of Equ. 6 |
 | CrCL normalising constant 105.9 mL/min | -- | Equ. 6, `Cl = 1.786 x (CrCl/105.9)^0.362 x exp(eta_Cl)`; Results text: "105.9 ml/min was the median of CrCL" |
 | `etalvc`, `etalcl`, `etalvp` variances | 0.318, 0.208, 0.690 | Table 2, rows "w2 V", "w2 Cl", "w2 V2" (footnote: variance of IIV) |
 | V-Cl, V-V2, Cl-V2 correlations | 0.713, 0.667, 0.571 | Table 2, rows "CorrV-Cl", "CorrV-V2", "CorrCl-V2"; Results text (dOFV = 30.60 for the block) |

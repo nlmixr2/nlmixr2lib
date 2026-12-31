@@ -1,5 +1,4 @@
-names:
-- SPUTUM_BL_LOG10CFU
+names: SPUTUM_BL_LOG10CFU
 type: continuous
 scope: general
 scope_qualifier: baseline sputum CFU is the standard starting point of every sputum-culture
@@ -24,6 +23,7 @@ source_aliases:
 example_models:
 - vanLieshout_2026_bedaquiline.R
 - deJager_2025_meropenem_cfu.R
+- Mallikaarjun_2020_delamanid_eba.R
 notes: 'Reference: enters on its natural log10 scale as the initial condition of the
   bacterial state. Values observed in the founding example: regimen means 5.96, 5.69,
   5.82 and 6.20 log10 CFU/mL (Diacon 2013 14-day bedaquiline study, 100-400 mg) and

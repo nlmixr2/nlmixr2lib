@@ -98,7 +98,7 @@ Chen_2026_busulfan <- function() {
     lq <- log(0.897); label("Inter-compartmental clearance (L/h)") # Table 3 theta3 = 0.897 L/h (RSE 27.4%)
     lvp <- log(1.27); label("Peripheral volume of distribution (L)") # Table 3 theta4 = 1.27 L (RSE 20.8%)
 
-    e_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods Equation 3: k1 fixed to 0.75; Table 3 CL equation
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent of body weight on CL (unitless)") # Methods Equation 3: k1 fixed to 0.75; Table 3 CL equation
 
     tm50_cl <- 0.217; label("Postnatal age at which CL reaches 50% of the mature value (year)") # Table 3 theta5 = 0.217 years (RSE 36.6%)
     hill_cl <- 0.6; label("Hill coefficient of the CL maturation function (unitless)") # Table 3 theta6 = 0.6 (RSE 34.0%)
@@ -119,7 +119,7 @@ Chen_2026_busulfan <- function() {
     # Sigmoid maturation of CL on postnatal age (Equation 4; Table 2 footnote).
     fmat <- 1 / (1 + (AGE / tm50_cl)^(-hill_cl))
 
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat
     vc <- exp(lvc + etalvc) * (WT / 70)
     q <- exp(lq)
     vp <- exp(lvp)

@@ -122,7 +122,7 @@ Hu_2026_ceftazidime_nonrrt <- function() {
     lcl <- log(3.36); label("Clearance at CRCL 100.45 mL/min (L/h)") # Hu 2026 Table 2, non-RRT CAZ CLPOP = 3.36 L/h (RSE 7%; bootstrap median 3.33, 95% CI 2.82-3.99)
     lvc <- log(20.5); label("Volume of distribution (L)")             # Hu 2026 Table 2, non-RRT CAZ VPOP = 20.5 L (RSE 20%; bootstrap median 20.71, 95% CI 13.81-30.26)
 
-    e_crcl_cl <- 0.792; label("Exponent of CRCL/100.45 on CL (unitless)") # Hu 2026 Table 2, non-RRT CAZ alpha = 0.792 (RSE 17%); also Results CL = CLPOP x (CrCL/100.45)^0.792
+    cov_crcl_cl <- 0.792; label("Exponent of CRCL/100.45 on CL (unitless)") # Hu 2026 Table 2, non-RRT CAZ alpha = 0.792 (RSE 17%); also Results CL = CLPOP x (CrCL/100.45)^0.792
 
     # Table 2 IIV entries are omega^2 VARIANCES (Methods Eq. 1 defines eta with
     # variance omega^2); sqrt(0.368) = 61% matches the 62% CV of the post-hoc
@@ -135,7 +135,7 @@ Hu_2026_ceftazidime_nonrrt <- function() {
     propSd <- sqrt(0.0559); label("Proportional residual error (fraction)") # Hu 2026 Table 2, non-RRT CAZ RV (proportional) = 0.0559 (RSE 21%)
   })
   model({
-    cl <- exp(lcl + etalcl) * (CRCL / 100.45)^e_crcl_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 100.45)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

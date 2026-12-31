@@ -49,13 +49,13 @@ Zuo_2024_enfortumab_dose_adjustment_adc <- function() {
     # the value below. A free two-parameter fit to the same digitised
     # curve returns an odds ratio of 2.560.
     dose_adjustment_intercept <- -2.547; label("Logit of the probability of TEAE leading to dose adjustment at Cavg = 0 (unitless)") # digitised from Figure S3B with the slope fixed; no printed value
-    e_cav_dose_adjustment <- log(2.57); label("Log-odds of TEAE leading to dose adjustment per 1 ug/mL increase in ADC Cavg (1/(ug/mL))") # Table 3: TEAE leading to dose adjustment, enfortumab vedotin Cavg, OR 2.57 (95% CI 2.14-3.12), P < 0.0001
+    cov_cav_dose_adjustment <- log(2.57); label("Log-odds of TEAE leading to dose adjustment per 1 ug/mL increase in ADC Cavg (1/(ug/mL))") # Table 3: TEAE leading to dose adjustment, enfortumab vedotin Cavg, OR 2.57 (95% CI 2.14-3.12), P < 0.0001
 
     addSd_prob_dose_adjustment <- fixed(0.001); label("Placeholder additive residual SD on prob_dose_adjustment; the source likelihood is binomial (fraction)") # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_dose_adjustment <- dose_adjustment_intercept + e_cav_dose_adjustment * CAV
+    logit_dose_adjustment <- dose_adjustment_intercept + cov_cav_dose_adjustment * CAV
     prob_dose_adjustment <- expit(logit_dose_adjustment)
 
     prob_dose_adjustment ~ add(addSd_prob_dose_adjustment)

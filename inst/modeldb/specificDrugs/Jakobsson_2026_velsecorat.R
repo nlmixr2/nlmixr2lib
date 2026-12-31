@@ -85,7 +85,7 @@ Jakobsson_2026_velsecorat <- function() {
     logit2p_lh <- -3.008; label("logit(2 p10): low-to-high transition probability per measurement at placebo (unitless)") # Table S4 mu5 = -3.008
 
     # Dose-response terms (Table S4; forms from Section 2.3 Eqs. 'Constant' and 'Emax')
-    e_active_logitd <- 0.212; label("Constant shift on logit(d) for any active velsecorat dose (unitless)") # Table S4 beta2 = 0.212
+    cov_active_logitd <- 0.212; label("Constant shift on logit(d) for any active velsecorat dose (unitless)") # Table S4 beta2 = 0.212
     emax_lvar <- -0.447; label("Emax of the dose effect on log(sigma^2) (unitless)") # Table S4 Emax,3 = -0.447
     led50_lvar <- 5.039; label("Log ED50 of the dose effect on log(sigma^2) (ug)") # Table S4 log(ED50,3) = 5.039
     emax_logit2p_lh <- 0.705; label("Emax of the dose effect on logit(2 p10) (unitless)") # Table S4 Emax,5 = 0.705
@@ -110,7 +110,7 @@ Jakobsson_2026_velsecorat <- function() {
     # Individual parameters, psi = inv_g(phi) with
     # inv_g = (exp, invlogit, exp, invlogit / 2, invlogit / 2) (authors' code)
     pef_high <- exp(lpef_high + etalpef_high)
-    d_low <- expit(logitd_low + e_active_logitd * active + etalogitd_low)
+    d_low <- expit(logitd_low + cov_active_logitd * active + etalogitd_low)
     var_pef <- exp(lvar_pef + eff_lvar + etalvar_pef)
     sd_pef <- sqrt(var_pef)
     p_hl <- expit(logit2p_hl + etalogit2p_hl) / 2

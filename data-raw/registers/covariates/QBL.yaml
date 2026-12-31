@@ -26,6 +26,7 @@ example_models:
 - Selig_2022_piperacillin_mbma.R
 - Selig_2022_tazobactam_mbma.R
 - Qiao_2026_imipenem.R
+- Selig_2022_meropenem.R
 notes: 'Reference: none (continuous). Specific scope because the on-/off- HD/CRRT
   splitting is paper-specific. Future renal-replacement popPK extractions should reuse
   the QBL/QEFF pair. Note that the pair need not be used together: `QEFF` alone is

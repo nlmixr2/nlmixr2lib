@@ -40,7 +40,7 @@ Yanagi_2021_neopetasitenine_human <- function() {
   covariateData <- list()
 
   # Compartment vocabulary. `depot`, `liver`, `kidney` and `central` are
-  # canonical (inst/references/compartment-names.md). The metabolite
+  # canonical (data-raw/registers/compartments/). The metabolite
   # (petasitenine) carries a `_peta` suffix on each; petasitenine is a
   # paper-specific natural-product metabolite rather than a registered
   # drug-class metabolite suffix, so the four metabolite states are declared

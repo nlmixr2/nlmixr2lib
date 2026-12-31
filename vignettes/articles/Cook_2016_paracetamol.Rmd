@@ -74,7 +74,7 @@ collects them in one place.
 | `lcl_apaps`          | log(1.46/1000)| `.lst` FINAL TH 3 with /1000 scale per `.mod` (CLS = TH3*BWS^TH6, L/min)                       |
 | `lcl`                | log(0.285/1000)| `.lst` FINAL TH 4 with /1000 scale per `.mod` (CLA = TH4*BWS, L/min/kg)                        |
 | `kratio_urine`       | 11.3          | `.lst` FINAL TH 5 (K24 = K36 = TH5*K15, dimensionless)                                          |
-| `e_wt_cl_apaps`      | 1.40          | `.lst` FINAL TH 6 (BWS exponent for CLS only)                                                   |
+| `cov_wt_cl_apaps`      | 1.40          | `.lst` FINAL TH 6 (BWS exponent for CLS only)                                                   |
 | `etalvc`             | 0.0925 (var)  | `.lst` FINAL OMEGA(1,1) (IIV log V1)                                                             |
 | `etalcl_apapg`       | 0.599  (var)  | `.lst` FINAL OMEGA(2,2) (IIV log CLG)                                                            |
 | `etalcl_apaps`       | 0.312  (var)  | `.lst` FINAL OMEGA(3,3) (IIV log CLS)                                                            |
@@ -346,7 +346,7 @@ knitr::kable(
   values in `lvc`, `lcl_apapg`, `lcl`, `lcl_apaps` rather than
   introducing an arbitrary reference weight.
 
-- **`e_wt_cl_apaps` is the only fitted BWS exponent.** Cook 2016
+- **`cov_wt_cl_apaps` is the only fitted BWS exponent.** Cook 2016
   estimates a non-unity power exponent (1.40) on body weight for the
   sulphation clearance only; the other clearances and central volume
   scale linearly with BWS (exponent 1, fixed implicitly by direct
@@ -375,7 +375,7 @@ knitr::kable(
   The `.mod` carries APAP-glucuronide and APAP-sulphate as plasma
   metabolite compartments. To accommodate the canonical
   parent-plus-metabolite naming (`central_apapg`, `central_apaps`,
-  `lcl_apapg`, `lcl_apaps`, `e_wt_cl_apaps`,
+  `lcl_apapg`, `lcl_apaps`, `cov_wt_cl_apaps`,
   `etalcl_apapg`, `etalcl_apaps`), `apapg` and `apaps` are added
   to `R/conventions.R::registeredMetabolites` as part of this
   extraction.

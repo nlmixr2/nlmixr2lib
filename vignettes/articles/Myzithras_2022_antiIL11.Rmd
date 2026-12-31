@@ -1,0 +1,722 @@
+---
+title: "Anti-IL-11 monoclonal antibody (Myzithras 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Anti-IL-11 monoclonal antibody (Myzithras 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This article validates the three species parameterizations of the mechanistic
+PK/PD (explicit-binding target-mediated drug disposition, TMDD) model reported
+by Myzithras et al. (2022) for an unnamed humanized IgG monoclonal antibody
+therapeutic targeting soluble interleukin-11 (IL-11):
+
+* `Myzithras_2022_antiIL11_human` (human, 70 kg reference)
+* `Myzithras_2022_antiIL11_cyno` (cynomolgus monkey, 2.5 kg reference)
+* `Myzithras_2022_antiIL11_mouse` (mouse, 0.025 kg reference)
+
+* Citation: `r rxode2::rxode(readModelDb("Myzithras_2022_antiIL11_human"))$reference`
+* Human description: `r rxode2::rxode(readModelDb("Myzithras_2022_antiIL11_human"))$description`
+* Article: [mAbs 2022;14(1):2104153](https://doi.org/10.1080/19420862.2022.2104153)
+* PMC full text: [PMC9348130](https://pmc.ncbi.nlm.nih.gov/articles/PMC9348130/)
+
+# Population and biological context
+
+Myzithras et al. (2022) developed custom ultra-sensitive Simoa Planar Array
+(SP-X) immunoassays to measure "free" (unbound) and "total" (free plus
+mAb-complexed) soluble IL-11 (a 19 kDa monomeric cytokine) in plasma across
+preclinical species and human, achieving a lower limit of quantitation (LLOQ)
+of 0.006 pg/mL for free IL-11 across all three species, 1.1 pg/mL for total
+IL-11 in mouse, and 0.16 pg/mL for total IL-11 in cynomolgus monkey and human
+(Table 1). Using these assays, the authors measured baseline IL-11 in healthy
+control plasma samples (BioIVT; Figure 7) and parameterized a five-state
+mechanistic PK/PD forward-simulation model in Phoenix 64 WinNonLin v8.2 to
+evaluate target engagement (TE) assay feasibility across three reference
+species:
+
+* **Mouse (0.025 kg reference)**: chronic repeat-dose pharmacology regimen
+  (1 mg/kg twice weekly IP over 6 weeks / 1,008 h; Figure 9).
+* **Cynomolgus monkey (2.5 kg reference)**: single-dose preclinical PK/TE
+  study design (1.5 mg/kg single SC dose over 2 weeks / 336 h; Figure 10).
+* **Human (70 kg reference)**: first-in-human healthy volunteer projection
+  (1.5 mg/kg single SC dose over 2 weeks / 336 h; Figure 11).
+
+No clinical or preclinical anti-IL-11 antibody PK observations were fitted; all
+structural parameters are literature-derived typical values combined with
+in-house baseline IL-11 determinations, with no inter-individual variability
+(IIV) or residual error reported.
+
+The same population metadata is accessible programmatically on each model via
+`rxode2::rxode(readModelDb("<model>"))$population`.
+
+# Source trace
+
+The per-parameter provenance is recorded inline in each model file
+(`inst/modeldb/specificDrugs/Myzithras_2022_antiIL11_human.R`,
+`Myzithras_2022_antiIL11_cyno.R`, and `Myzithras_2022_antiIL11_mouse.R`). The
+table below collects every parameter and differential equation from Table 2 and
+Materials and methods (PK/PD model structure, Figure 8) of Myzithras et al.
+(2022).
+
+| Model symbol | Paper symbol | Mouse (0.025 kg) | Cyno (2.5 kg) | Human (70 kg) | Units | Source location |
+|---|---|---|---|---|---|---|
+| `lvc` (`vc`) | `V` | `0.00128168` | `0.1` | `3.0` | L | Table 2 (refs 23, 24) |
+| `lkel` (`kel`) | `k10` | `0.0055` | `0.0052` | `0.002868` | 1/h | Table 2 (refs 23, 24) |
+| `lk12` (`k12`) | `k12` | `0.086` | `0.026` | `0.008896` | 1/h | Table 2 (refs 23, 24) |
+| `lk21` (`k21`) | `k21` | `0.063` | `0.030` | `0.011035` | 1/h | Table 2 (refs 23, 24) |
+| `lka` (`ka`) | `ka` | `0.152` | `0.016` | `0.016` | 1/h | Table 2 (refs 23, 25) |
+| `lfdepot` (`fdepot`) | `F` | `0.70` (70%) | `0.70` (70%) | `0.70` (70%) | fraction | Table 2 (refs 23, 25) |
+| `lksyn` (`ksyn`) | `ksyn` | `2.0399e-7` | `7.62e-6` | `4.925e-6` | nmol/h | Table 2 (refs 20, 21) |
+| `lkdeg` (`kdeg`) | `kdeg` | `10.6` | `3.8` | `3.1` | 1/h | Table 2 (refs 20, 21, 26) |
+| `lkon` (`kon`) | `kon` | `3.6` | `3.6` | `3.6` | 1/(nM*h) | Table 2 (ref 27; printed `nM*h`) |
+| `lkoff` (`koff`) | `koff` | `1.8` | `1.8` | `1.8` | 1/h | Table 2 (ref 27; `KD = 500 pM`) |
+| `lkint` (`kint`) | `k20` | `0.0055` | `0.0052` | `0.002868` | 1/h | Table 2 (ref 28; assumed `= k10`) |
+| `d/dt(depot)` | `dA1/dt` | `-ka * A1` (`f(depot) = F`) | same | same | nmol/h | Materials and methods Eq. 1, Fig. 8 |
+| `d/dt(central)` | `dA2/dt` | `ka*A1 - (k10+k12)*A2 + k21*A3 - kon*(A2/V)*A4 + koff*A5` | same | same | nmol/h | Materials and methods Eq. 2, Fig. 8 |
+| `d/dt(peripheral1)` | `dA3/dt` | `k12*A2 - k21*A3` | same | same | nmol/h | Materials and methods Eq. 3, Fig. 8 |
+| `d/dt(target)` | `dA4/dt` | `ksyn - kdeg*A4 - kon*(A2/V)*A4 + koff*A5` | same | same | nmol/h | Materials and methods Eq. 4, Fig. 8 |
+| `d/dt(complex)` | `dA5/dt` | `kon*(A2/V)*A4 - (k20+koff)*A5` | same | same | nmol/h | Materials and methods Eq. 5, Fig. 8 |
+
+## Dimensional analysis
+
+Every state in the five-ODE system is a molar **amount** in `nmol`, time is in
+`h`, and volume `vc` is in `L`, giving molar plasma concentrations in
+`nmol/L = nM`:
+
+| ODE / output | Term | Constituent units | Resulting units |
+|---|---|---|---|
+| `d/dt(depot)` | `-ka * depot` | `(1/h) * nmol` | `nmol/h` |
+| `d/dt(central)` | `ka * depot`, `(kel + k12) * central`, `k21 * peripheral1` | `(1/h) * nmol` | `nmol/h` |
+| `d/dt(central)` | `-kon * (central / vc) * target` | `(1/(nM*h)) * (nmol/L) * nmol` | `nmol/h` |
+| `d/dt(central)` | `+koff * complex` | `(1/h) * nmol` | `nmol/h` |
+| `d/dt(peripheral1)` | `k12 * central - k21 * peripheral1` | `(1/h) * nmol` | `nmol/h` |
+| `d/dt(target)` | `ksyn` | `nmol/h` | `nmol/h` |
+| `d/dt(target)` | `-kdeg * target` | `(1/h) * nmol` | `nmol/h` |
+| `d/dt(complex)` | `kon * (central / vc) * target - (kint + koff) * complex` | `nmol/h` | `nmol/h` |
+| `Cc` | `central / vc` | `nmol / L` | `nM` |
+| `Cfree_target` | `target / vc` | `nmol / L` | `nM` |
+| `Ctotal_target` | `(target + complex) / vc` | `nmol / L` | `nM` |
+
+To compare against Figures 9-11 (which plot concentrations in `pg/mL`), molar
+concentrations are converted using the molecular weights explicitly stated in
+Myzithras et al. (2022): 150 kDa for the humanized IgG mAb (`1 nM = 150,000
+pg/mL`, `1 mg = 1e6 / 150000 = 6.6667 nmol`) and 19 kDa for monomeric soluble
+IL-11 (`1 nM = 19,000 pg/mL`).
+
+# Mechanistic validation
+
+Before simulating dosed profiles, we verify the endogenous target-turnover
+subsystem across all three species: drug-free steady-state hold, perturbation
+recovery, and symbolic/numerical flux balance. Because mouse baseline `target`
+is `1.924e-8 nmol` (comparable to rxode2's default `atol = 1e-8`), all solves
+pass `rtol = 1e-10, atol = 1e-14`. Because the models declare three endpoints
+(`Cc`, `Cfree_target`, `Ctotal_target`), observation rows carry
+`cmt = NA_character_` and `dvid = 1L`, and rxode2 returns all three derived
+observables as columns on every observation row.
+
+```{r load-models}
+mod_mouse <- rxode2::rxode(readModelDb("Myzithras_2022_antiIL11_mouse"))
+mod_cyno  <- rxode2::rxode(readModelDb("Myzithras_2022_antiIL11_cyno"))
+mod_human <- rxode2::rxode(readModelDb("Myzithras_2022_antiIL11_human"))
+
+mw_mab  <- 150000 # Da (150 kDa IgG, Introduction)
+mw_il11 <- 19000  # Da (19 kDa monomeric IL-11, Introduction & Methods)
+
+species_specs <- tibble::tribble(
+  ~species, ~model_name,                     ~bw_kg, ~ksyn,      ~kdeg, ~vc,        ~free_lloq, ~total_lloq,
+  "Mouse",  "Myzithras_2022_antiIL11_mouse", 0.025,  2.0399e-7,  10.6,  0.00128168, 0.006,      1.1,
+  "Cyno",   "Myzithras_2022_antiIL11_cyno",  2.5,    7.62e-6,    3.8,   0.1,        0.006,      0.16,
+  "Human",  "Myzithras_2022_antiIL11_human", 70.0,   4.925e-6,   3.1,   3.0,        0.006,      0.16
+) |>
+  dplyr::mutate(
+    r0_nmol   = ksyn / kdeg,
+    bl_nM     = r0_nmol / vc,
+    bl_pgml   = bl_nM * mw_il11
+  )
+
+models <- list(Mouse = mod_mouse, Cyno = mod_cyno, Human = mod_human)
+```
+
+## Steady-state hold and mass-balance flux check
+
+At drug-free baseline (`central = 0`, `complex = 0`), setting `d/dt(target) = 0`
+gives `target_ss = ksyn / kdeg` and net flux `ksyn - kdeg * target_ss = 0`.
+Simulating 336 hours with zero dose confirms every species holds its baseline
+without drift.
+
+```{r steady-state-and-flux}
+ss_rows <- lapply(seq_len(nrow(species_specs)), function(i) {
+  sp <- species_specs$species[i]
+  ev <- tibble::tibble(
+    id = 1L,
+    time = seq(0, 336, by = 6),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = NA_character_,
+    dvid = 1L
+  )
+  s <- rxode2::rxSolve(models[[sp]], events = ev, rtol = 1e-10, atol = 1e-14) |>
+    as.data.frame()
+  rel_drift <- max(abs(s$Cfree_target - species_specs$bl_nM[i])) / species_specs$bl_nM[i]
+  flux_ss <- species_specs$ksyn[i] - species_specs$kdeg[i] * species_specs$r0_nmol[i]
+  tibble::tibble(
+    Species = sp,
+    `Baseline IL-11 (nM)` = signif(species_specs$bl_nM[i], 4),
+    `Baseline IL-11 (pg/mL)` = round(species_specs$bl_pgml[i], 5),
+    `Max relative drift (336 h)` = signif(rel_drift, 3),
+    `Net baseline flux (nmol/h)` = signif(flux_ss, 3)
+  )
+}) |>
+  dplyr::bind_rows()
+
+stopifnot(all(ss_rows$`Max relative drift (336 h)` < 1e-8))
+stopifnot(all(abs(ss_rows$`Net baseline flux (nmol/h)`) < 1e-18))
+
+knitr::kable(
+  ss_rows,
+  caption = "Drug-free steady-state hold and baseline flux check across all three species."
+)
+```
+
+## Perturbation recovery
+
+Displacing initial free IL-11 to `0.5 * R0` and `2.0 * R0` with no drug present
+should relax exponentially back to `R0` at rate `kdeg` (half-lives 0.065 h in
+mouse, 0.182 h in cyno, and 0.224 h in human).
+
+```{r perturbation-recovery}
+perturb_df <- lapply(seq_len(nrow(species_specs)), function(i) {
+  sp <- species_specs$species[i]
+  r0 <- species_specs$r0_nmol[i]
+  bl <- species_specs$bl_nM[i]
+  ev <- tibble::tibble(
+    id = 1L,
+    time = seq(0, 3, by = 0.05),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = NA_character_,
+    dvid = 1L
+  )
+  s_low <- rxode2::rxSolve(
+    models[[sp]], events = ev, inits = c(target = 0.5 * r0),
+    rtol = 1e-10, atol = 1e-14
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(Species = sp, Perturbation = "0.5 x R0", Ratio = Cfree_target / bl)
+  s_high <- rxode2::rxSolve(
+    models[[sp]], events = ev, inits = c(target = 2.0 * r0),
+    rtol = 1e-10, atol = 1e-14
+  ) |>
+    as.data.frame() |>
+    dplyr::mutate(Species = sp, Perturbation = "2.0 x R0", Ratio = Cfree_target / bl)
+  dplyr::bind_rows(s_low, s_high)
+}) |>
+  dplyr::bind_rows()
+
+end_ratios <- perturb_df |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::pull(Ratio)
+stopifnot(all(abs(end_ratios - 1) < 1e-3))
+
+ggplot(perturb_df, aes(x = time, y = Ratio, colour = Perturbation)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~Species) +
+  labs(
+    x = "Time (h)",
+    y = "Free IL-11 / Baseline (R0)",
+    title = "Endogenous IL-11 perturbation recovery (drug-free)",
+    caption = "Displacing target(0) to 0.5x and 2.0x R0 relaxes to baseline at rate kdeg."
+  ) +
+  theme_bw()
+```
+
+# Simulation and replication of published figures
+
+All three species models are deterministic (no IIV). Each regimen below matches
+the dosing schedule described in Results (Figures 9, 10, and 11) of Myzithras
+et al. (2022), converting `mg/kg` doses to `nmol` using the species reference
+body weight from Table 2 and a 150 kDa IgG molecular weight.
+
+```{r simulate-all-species}
+make_events_single <- function(dose_mg_kg, bw_kg, t_end = 336) {
+  amt_nmol <- dose_mg_kg * bw_kg * 1e6 / mw_mab
+  doses <- tibble::tibble(
+    id = 1L, time = 0, amt = amt_nmol, evid = 1L, cmt = "depot", dvid = NA_integer_
+  )
+  obs_times <- sort(unique(c(
+    seq(0, 12, by = 0.5),
+    seq(12, 48, by = 2),
+    seq(48, t_end, by = 6)
+  )))
+  obs <- tibble::tibble(
+    id = 1L, time = obs_times, amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+make_events_biw <- function(dose_mg_kg, bw_kg, n_doses = 12L, ii = 84, t_end = 1008) {
+  amt_nmol <- dose_mg_kg * bw_kg * 1e6 / mw_mab
+  dose_times <- seq(0, by = ii, length.out = n_doses)
+  doses <- tibble::tibble(
+    id = 1L, time = dose_times, amt = amt_nmol, evid = 1L, cmt = "depot", dvid = NA_integer_
+  )
+  # Sample finely after every dose to capture nadir and peak cleanly
+  post_offsets <- c(0, 0.5, 1, 2, 4, 8, 12, 24, 48, 72)
+  obs_times <- sort(unique(c(
+    0, t_end,
+    as.numeric(outer(dose_times, post_offsets, "+"))
+  )))
+  obs_times <- obs_times[obs_times <= t_end]
+  obs <- tibble::tibble(
+    id = 1L, time = obs_times, amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+solve_species <- function(mod, ev, sp_label) {
+  s <- rxode2::rxSolve(mod, events = ev, rtol = 1e-10, atol = 1e-14) |>
+    as.data.frame()
+  if (is.null(s$id)) s$id <- 1L
+  # Guard against tiny negative ODE undershoot
+  stopifnot(all(s$Cc >= -1e-6 * max(s$Cc, na.rm = TRUE)))
+  stopifnot(all(s$Cfree_target > 0))
+  stopifnot(all(s$Ctotal_target >= s$Cfree_target - 1e-12))
+  s |>
+    dplyr::mutate(
+      species     = sp_label,
+      Cc_pgml     = pmax(Cc, 0) * mw_mab,
+      Cfree_pgml  = Cfree_target * mw_il11,
+      Ctotal_pgml = Ctotal_target * mw_il11
+    )
+}
+
+ev_mouse <- make_events_biw(dose_mg_kg = 1.0, bw_kg = 0.025, n_doses = 12L, ii = 84, t_end = 1008)
+ev_cyno  <- make_events_single(dose_mg_kg = 1.5, bw_kg = 2.5, t_end = 336)
+ev_human <- make_events_single(dose_mg_kg = 1.5, bw_kg = 70.0, t_end = 336)
+
+sim_mouse <- solve_species(mod_mouse, ev_mouse, "Mouse (1 mg/kg BIW IP)")
+sim_cyno  <- solve_species(mod_cyno,  ev_cyno,  "Cyno (1.5 mg/kg SC)")
+sim_human <- solve_species(mod_human, ev_human, "Human (1.5 mg/kg SC)")
+
+# TMDD activity verification: complex forms, total IL-11 accumulates > 80-fold,
+# and free IL-11 drops below baseline in every species
+stopifnot(
+  max(sim_human$Ctotal_pgml) / sim_human$Ctotal_pgml[1] > 100,
+  min(sim_human$Cfree_pgml)  < 0.006,
+  max(sim_cyno$Ctotal_pgml)  / sim_cyno$Ctotal_pgml[1]  > 80,
+  min(sim_cyno$Cfree_pgml)   < 0.20,
+  max(sim_mouse$Ctotal_pgml) / sim_mouse$Ctotal_pgml[1] > 200,
+  min(sim_mouse$Cfree_pgml)  < 0.15
+)
+```
+
+## Figure 9 -- Mouse (1 mg/kg twice weekly IP)
+
+```{r figure-9}
+# Replicates Figure 9 of Myzithras 2022: Mouse PK/PD simulations following
+# 1 mg/kg twice weekly IP dosing over 1,008 h (6 weeks).
+bl_mouse <- species_specs$bl_pgml[species_specs$species == "Mouse"]
+
+fig9_long <- sim_mouse |>
+  dplyr::select(time, mAb = Cc_pgml, `"Total" IL-11` = Ctotal_pgml, `"Free" IL-11` = Cfree_pgml) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "conc_pgml")
+
+fig9_a <- fig9_long |>
+  dplyr::filter(conc_pgml > 0) |>
+  dplyr::mutate(Panel = "(a) mAb and IL-11")
+
+fig9_b <- fig9_long |>
+  dplyr::filter(Analyte != "mAb") |>
+  dplyr::mutate(Panel = "(b) Free and Total IL-11 vs SP-X LLOQs")
+
+fig9_all <- dplyr::bind_rows(fig9_a, fig9_b)
+
+ref_mouse <- tibble::tribble(
+  ~Panel,                                    ~y,       ~label,
+  "(a) mAb and IL-11",                       bl_mouse, "Baseline IL-11",
+  "(b) Free and Total IL-11 vs SP-X LLOQs",  bl_mouse, "Baseline IL-11",
+  "(b) Free and Total IL-11 vs SP-X LLOQs",  1.1,      "Total LLOQ (1.1 pg/mL)",
+  "(b) Free and Total IL-11 vs SP-X LLOQs",  0.006,    "Free LLOQ (0.006 pg/mL)"
+)
+
+ggplot(fig9_all, aes(x = time, y = conc_pgml, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(
+    data = ref_mouse,
+    aes(yintercept = y, linetype = label),
+    colour = "grey30", linewidth = 0.5
+  ) +
+  facet_wrap(~Panel, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = seq(0, 1008, by = 168)) +
+  scale_colour_manual(values = c(
+    "mAb" = "#1b9e77",
+    "\"Total\" IL-11" = "#111111",
+    "\"Free\" IL-11" = "#1f5aa6"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (pg/mL)",
+    title = "Figure 9 -- Mouse PK/PD simulation (1 mg/kg twice weekly IP)",
+    caption = "Replicates Figure 9 of Myzithras et al. (2022) using exact Table 2 parameters (see Assumptions and deviations regarding k20)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 10 -- Cynomolgus monkey (1.5 mg/kg single SC dose)
+
+```{r figure-10}
+# Replicates Figure 10 of Myzithras 2022: Cyno PK/PD simulation following a
+# single 1.5 mg/kg SC dose over 336 h (2 weeks).
+bl_cyno <- species_specs$bl_pgml[species_specs$species == "Cyno"]
+
+fig10_long <- sim_cyno |>
+  dplyr::select(time, mAb = Cc_pgml, `"Total" IL-11` = Ctotal_pgml, `"Free" IL-11` = Cfree_pgml) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "conc_pgml")
+
+fig10_all <- dplyr::bind_rows(
+  fig10_long |> dplyr::filter(conc_pgml > 0) |> dplyr::mutate(Panel = "(a) mAb and IL-11"),
+  fig10_long |> dplyr::filter(Analyte != "mAb") |> dplyr::mutate(Panel = "(b) Free and Total IL-11 vs SP-X LLOQs")
+)
+
+ref_cyno <- tibble::tribble(
+  ~Panel,                                    ~y,      ~label,
+  "(a) mAb and IL-11",                       bl_cyno, "Baseline IL-11",
+  "(b) Free and Total IL-11 vs SP-X LLOQs",  bl_cyno, "Baseline IL-11",
+  "(b) Free and Total IL-11 vs SP-X LLOQs",  0.16,    "Total LLOQ (0.16 pg/mL)",
+  "(b) Free and Total IL-11 vs SP-X LLOQs",  0.006,   "Free LLOQ (0.006 pg/mL)"
+)
+
+ggplot(fig10_all, aes(x = time, y = conc_pgml, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(
+    data = ref_cyno,
+    aes(yintercept = y, linetype = label),
+    colour = "grey30", linewidth = 0.5
+  ) +
+  facet_wrap(~Panel, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = c(0, 168, 336)) +
+  scale_colour_manual(values = c(
+    "mAb" = "#1b9e77",
+    "\"Total\" IL-11" = "#111111",
+    "\"Free\" IL-11" = "#1f5aa6"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (pg/mL)",
+    title = "Figure 10 -- Cyno PK/PD simulation (1.5 mg/kg single SC dose)",
+    caption = "Replicates Figure 10 of Myzithras et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Figure 11 -- Human (1.5 mg/kg single SC dose)
+
+```{r figure-11}
+# Replicates Figure 11 of Myzithras 2022: Human PK/PD simulation following a
+# single 1.5 mg/kg SC dose over 336 h (2 weeks).
+bl_human <- species_specs$bl_pgml[species_specs$species == "Human"]
+
+fig11_long <- sim_human |>
+  dplyr::select(time, mAb = Cc_pgml, `"Total" IL-11` = Ctotal_pgml, `"Free" IL-11` = Cfree_pgml) |>
+  tidyr::pivot_longer(-time, names_to = "Analyte", values_to = "conc_pgml")
+
+fig11_all <- dplyr::bind_rows(
+  fig11_long |> dplyr::filter(conc_pgml > 0) |> dplyr::mutate(Panel = "(a) mAb and IL-11"),
+  fig11_long |> dplyr::filter(Analyte != "mAb") |> dplyr::mutate(Panel = "(b) Free and Total IL-11 vs SP-X LLOQs")
+)
+
+ref_human <- tibble::tribble(
+  ~Panel,                                    ~y,       ~label,
+  "(a) mAb and IL-11",                       bl_human, "Baseline IL-11",
+  "(b) Free and Total IL-11 vs SP-X LLOQs",  bl_human, "Baseline IL-11",
+  "(b) Free and Total IL-11 vs SP-X LLOQs",  0.16,     "Total LLOQ (0.16 pg/mL)",
+  "(b) Free and Total IL-11 vs SP-X LLOQs",  0.006,    "Free LLOQ (0.006 pg/mL)"
+)
+
+ggplot(fig11_all, aes(x = time, y = conc_pgml, colour = Analyte)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(
+    data = ref_human,
+    aes(yintercept = y, linetype = label),
+    colour = "grey30", linewidth = 0.5
+  ) +
+  facet_wrap(~Panel, scales = "free_y") +
+  scale_y_log10() +
+  scale_x_continuous(breaks = c(0, 168, 336)) +
+  scale_colour_manual(values = c(
+    "mAb" = "#1b9e77",
+    "\"Total\" IL-11" = "#111111",
+    "\"Free\" IL-11" = "#1f5aa6"
+  )) +
+  labs(
+    x = "Time (h)",
+    y = "Concentration (pg/mL)",
+    title = "Figure 11 -- Human PK/PD simulation (1.5 mg/kg single SC dose)",
+    caption = "Replicates Figure 11 of Myzithras et al. (2022)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# Quantitative summary and PKNCA antibody PK check
+
+Myzithras et al. (2022) do not tabulate NCA metrics; instead, we summarize the
+key simulated target-engagement milestones alongside PKNCA exposure metrics for
+the single-dose mouse, cynomolgus monkey, and human antibody profiles (extended
+to 2,000 h to resolve the terminal phase cleanly) and verify `AUC0-inf` against
+the linear-limit analytical identity `F * Dose / (k10 * V)` (which holds to
+sub-percent accuracy because baseline IL-11 concentration is ~5e-7 to 2e-5 nM,
+more than six orders of magnitude below plasma mAb concentrations).
+
+```{r te-summary}
+te_summary <- dplyr::bind_rows(
+  tibble::tibble(
+    regimen = "Mouse 1 mg/kg BIW IP (0-1008 h)",
+    bl_il11 = sim_mouse$Cfree_pgml[1],
+    mab_cmax = max(sim_mouse$Cc_pgml),
+    free_min = min(sim_mouse$Cfree_pgml),
+    total_max = max(sim_mouse$Ctotal_pgml),
+    end_free = tail(sim_mouse$Cfree_pgml, 1),
+    end_total = tail(sim_mouse$Ctotal_pgml, 1)
+  ),
+  tibble::tibble(
+    regimen = "Cyno 1.5 mg/kg single SC (0-336 h)",
+    bl_il11 = sim_cyno$Cfree_pgml[1],
+    mab_cmax = max(sim_cyno$Cc_pgml),
+    free_min = min(sim_cyno$Cfree_pgml),
+    total_max = max(sim_cyno$Ctotal_pgml),
+    end_free = tail(sim_cyno$Cfree_pgml, 1),
+    end_total = tail(sim_cyno$Ctotal_pgml, 1)
+  ),
+  tibble::tibble(
+    regimen = "Human 1.5 mg/kg single SC (0-336 h)",
+    bl_il11 = sim_human$Cfree_pgml[1],
+    mab_cmax = max(sim_human$Cc_pgml),
+    free_min = min(sim_human$Cfree_pgml),
+    total_max = max(sim_human$Ctotal_pgml),
+    end_free = tail(sim_human$Cfree_pgml, 1),
+    end_total = tail(sim_human$Ctotal_pgml, 1)
+  )
+)
+
+te_summary |>
+  dplyr::mutate(
+    bl_il11   = round(bl_il11, 4),
+    mab_cmax  = signif(mab_cmax, 4),
+    free_min  = round(free_min, 4),
+    total_max = round(total_max, 2),
+    end_free  = round(end_free, 4),
+    end_total = round(end_total, 2)
+  ) |>
+  dplyr::rename(
+    "Species / Regimen"       = regimen,
+    "Baseline IL-11 (pg/mL)"  = bl_il11,
+    "Peak mAb (pg/mL)"        = mab_cmax,
+    "Min Free IL-11 (pg/mL)"  = free_min,
+    "Max Total IL-11 (pg/mL)" = total_max,
+    "End Free IL-11 (pg/mL)"  = end_free,
+    "End Total IL-11 (pg/mL)" = end_total
+  ) |>
+  knitr::kable(
+    caption = "Simulated antibody and IL-11 target-engagement summary across species."
+  )
+```
+
+```{r pknca-check}
+# Single-dose PK profiles over 2,000 h for clean terminal half-life and AUC0-inf
+make_pk_events <- function(dose_mg_kg, bw_kg, id_val) {
+  amt_nmol <- dose_mg_kg * bw_kg * 1e6 / mw_mab
+  doses <- tibble::tibble(
+    id = id_val, time = 0, amt = amt_nmol, evid = 1L, cmt = "depot", dvid = NA_integer_
+  )
+  obs_times <- sort(unique(c(
+    seq(0, 24, by = 1),
+    seq(24, 168, by = 6),
+    seq(168, 2000, by = 24)
+  )))
+  obs <- tibble::tibble(
+    id = id_val, time = obs_times, amt = NA_real_, evid = 0L, cmt = NA_character_, dvid = 1L
+  )
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(time, dplyr::desc(evid))
+}
+
+ev_pk_mouse <- make_pk_events(1.0, 0.025, 1L)
+ev_pk_cyno  <- make_pk_events(1.5, 2.5,   2L)
+ev_pk_human <- make_pk_events(1.5, 70.0,  3L)
+
+sim_pk_all <- dplyr::bind_rows(
+  solve_species(mod_mouse, ev_pk_mouse, "Mouse (1 mg/kg SC/IP)") |> dplyr::mutate(id = 1L),
+  solve_species(mod_cyno,  ev_pk_cyno,  "Cyno (1.5 mg/kg SC)")   |> dplyr::mutate(id = 2L),
+  solve_species(mod_human, ev_pk_human, "Human (1.5 mg/kg SC)")  |> dplyr::mutate(id = 3L)
+)
+
+sim_nca <- sim_pk_all |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment = species)
+
+# Guarantee a time = 0 row per (id, treatment)
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_nca <- dplyr::bind_rows(
+  ev_pk_mouse |> dplyr::filter(evid == 1L) |> dplyr::mutate(treatment = "Mouse (1 mg/kg SC/IP)"),
+  ev_pk_cyno  |> dplyr::filter(evid == 1L) |> dplyr::mutate(treatment = "Cyno (1.5 mg/kg SC)"),
+  ev_pk_human |> dplyr::filter(evid == 1L) |> dplyr::mutate(treatment = "Human (1.5 mg/kg SC)")
+) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_nca, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Analytical linear-limit AUC0-inf = F * Dose / (kel * vc) in nM*h
+analytic_auc <- tibble::tribble(
+  ~treatment,              ~auc_analytic,
+  "Mouse (1 mg/kg SC/IP)", 0.70 * (1.0 * 0.025 * 1e6 / mw_mab) / (0.0055 * 0.00128168),
+  "Cyno (1.5 mg/kg SC)",   0.70 * (1.5 * 2.5   * 1e6 / mw_mab) / (0.0052 * 0.1),
+  "Human (1.5 mg/kg SC)",  0.70 * (1.5 * 70.0  * 1e6 / mw_mab) / (0.002868 * 3.0)
+)
+
+nca_check <- nca_wide |>
+  dplyr::left_join(analytic_auc, by = "treatment") |>
+  dplyr::mutate(auc_rel_err_pct = 100 * (aucinf.obs - auc_analytic) / auc_analytic)
+
+stopifnot(all(abs(nca_check$auc_rel_err_pct) < 1.5))
+
+nca_check |>
+  dplyr::select(treatment, cmax, tmax, aucinf.obs, auc_analytic, auc_rel_err_pct, half.life) |>
+  dplyr::mutate(
+    cmax            = round(cmax, 2),
+    tmax            = round(tmax, 1),
+    aucinf.obs      = round(aucinf.obs, 0),
+    auc_analytic    = round(auc_analytic, 0),
+    auc_rel_err_pct = round(auc_rel_err_pct, 3),
+    half.life       = round(half.life, 1)
+  ) |>
+  dplyr::rename(
+    "Treatment"                = treatment,
+    "Cmax (nM)"                = cmax,
+    "Tmax (h)"                 = tmax,
+    "AUC0-inf PKNCA (nM*h)"    = aucinf.obs,
+    "AUC0-inf analytic (nM*h)" = auc_analytic,
+    "AUC diff (%)"             = auc_rel_err_pct,
+    "t1/2 (h)"                 = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA single-dose antibody PK metrics vs. analytical linear-limit AUC0-inf = F*Dose/(k10*V)."
+  )
+```
+
+# Assumptions and deviations
+
+1. **Association rate constant (`kon`) unit typography in Table 2.** Table 2
+   prints the unit of `kon` as `nM*h` with value `3.6`, alongside `koff = 1.8
+   1/h` and `KD = 500 pM`. Dimensional analysis of `kon * (A2 / V) * A4` in
+   Equations 2, 4, and 5 and the equilibrium relation `KD = koff / kon = 1.8 /
+   3.6 = 0.5 nM = 500 pM` confirm the true unit is `1/(nM*h)` (`L/(nmol*h)`).
+   The numeric value (`3.6`) is unchanged and the corrected unit is recorded in
+   the `label()` string.
+
+2. **Baseline IL-11 values: Results text vs. Table 2 and Figures 9-11.** The
+   Results narrative for Figure 7 reports mean baseline plasma IL-11
+   concentrations of `0.61` (cyno), `0.15` (mouse), and `0.02` (human) pg/mL.
+   By contrast, evaluating Table 2's `ksyn / (kdeg * V)` at 19 kDa yields
+   `0.381` (cyno), `0.285` (mouse), and `0.0101` (human) pg/mL. Those exact
+   Table 2 values match the dashed "Baseline IL-11" reference lines printed in
+   Figures 9b, 10b, and 11b (and the Figure 11 narrative stating "using
+   baseline levels of 0.01 pg/mL"). The packaged models faithfully use Table 2's
+   exact `ksyn` and `kdeg` values.
+
+3. **Mouse Figure 9 discrepancy (Table 2 `k20 = 0.0055 1/h` vs. published
+   Figure 9b curves).** Both Table 2 and the main text (Results and Discussion)
+   state unambiguously that complex elimination `k20` equals free-mAb
+   elimination `k10` (`0.0055 1/h` in mouse). With exact Table 2 values, the
+   mouse 1 mg/kg twice-weekly IP simulation matches Figure 9a's antibody profile
+   (`Cmax ~ 6.9e6 pg/mL` after dose 1, climbing to `~3.0e7 pg/mL` at 1,008 h)
+   and Figure 9b's baseline (`0.285 pg/mL`) and post-dose-1 free nadir
+   (`0.105 pg/mL`), but yields higher steady-state IL-11 at 1,008 h (free
+   `0.256 pg/mL`, total `81.9 pg/mL`) than shown in Figure 9b (free
+   `~0.10 pg/mL`, total `~33 pg/mL`). By steady-state target mass balance,
+   `A4_ss / A4(0) = 1 / (1 + (k20 / kdeg) * (C / KD))`: at `C = 160 nM`
+   (`2.4e7 pg/mL`) and `KD = 0.5 nM`, the ratio `Total / Free ~ 321` matches
+   Figure 9b (`33 / 0.10 = 330`), whereas achieving `A4_ss / A4(0) = 0.35`
+   requires `k20 / kdeg` to be ~10-fold larger than Table 2's `0.0055 / 10.6`.
+   Running a diagnostic sensitivity check with `k20 = 0.055 1/h` (10x Table 2)
+   yields 1,008 h free IL-11 `0.110 pg/mL` and total IL-11 `34.3 pg/mL` while
+   preserving the dose-1 nadir (`0.102 pg/mL`), strongly suggesting a decimal
+   transcription offset in the authors' mouse simulation run. Per library
+   policy, `Myzithras_2022_antiIL11_mouse` encodes Table 2's published
+   `k20 = 0.0055 1/h` without tuning.
+
+4. **Cyno Figure 10 minor amplitude offset.** With Table 2's `2.5 kg` reference
+   body weight, a `1.5 mg/kg` SC dose (`25 nmol`) reproduces Figure 10b's
+   baseline (`0.381 pg/mL`), free IL-11 nadir (`0.169 pg/mL`, just above the
+   `0.16 pg/mL` total LLOQ), and recovery to `0.359 pg/mL` at 336 h, while
+   total IL-11 peaks at `40.8 pg/mL` (vs. visually `~45-50 pg/mL` in Figure
+   10b; a `3.0 kg` reference weight as in Betts et al. 2018 ref. 24 would give
+   `49.0 pg/mL`).
+
+5. **Mouse Figure 9 caption vs. Results text.** The Figure 9 caption and alt
+   text mention "twice weekly increasing IP doses (1, 3 and 10 mg/kg)", whereas
+   the Results text describes twice-weekly IP dosing at `1 mg/kg` and Figure 9
+   plots a single `1 mg/kg` twice-weekly curve.
+
+6. **Deterministic forward simulation and unreported error model.** No IIV or
+   residual-error values are reported in Myzithras et al. (2022); the residual
+   error parameters (`propSd`, `propSd_Cfree_target`, `propSd_Ctotal_target`)
+   are therefore set to `fixed(0)`.
+
+7. **ODE solver tolerances.** Because mouse baseline `target` is
+   `1.924e-8 nmol`, simulations should use `atol <= 1e-12` (this article uses
+   `rtol = 1e-10, atol = 1e-14`) to avoid numerical integration noise on the
+   free target state.
+
+8. **Errata check.** No correction or erratum notice is present in the PMC
+   full-text record (PMC9348130); live online publisher errata queries were not
+   available in the build environment as of 2026-12-27.

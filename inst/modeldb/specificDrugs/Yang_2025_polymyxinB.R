@@ -27,7 +27,7 @@ Yang_2025_polymyxinB <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Yang 2025 Methods 'Data collection' item (4): 'liver and renal function indices, with CrCL calculated using the Cockcroft-Gault equation'. Raw mL/min, not normalized to 1.73 m^2 BSA; stored under the canonical CRCL column per inst/references/covariate-columns.md, which accepts raw mL/min provided the assay form is documented per model (precedent: Delattre_2010_amikacin.R, Chen_2023_nemonoxacin.R, Valade_2015_emtricitabine.R). Applied as a power covariate on CL, CL = 2.03 * (CRCL / 75.99)^0.26 * ... (Equation 6). The normalizing constant is printed only as the symbol 'CrCLmedian' in Equation 6; 75.99 mL/min is the modeling-set median from Table 1 (75.99, IQR 38.46-130.58). See the vignette source-trace section for the Table 3 arithmetic that confirms this reading. Time-fixed per subject in this analysis (a single baseline CrCL per patient).",
+      notes = "Yang 2025 Methods 'Data collection' item (4): 'liver and renal function indices, with CrCL calculated using the Cockcroft-Gault equation'. Raw mL/min, not normalized to 1.73 m^2 BSA; stored under the canonical CRCL column per data-raw/registers/covariates/, which accepts raw mL/min provided the assay form is documented per model (precedent: Delattre_2010_amikacin.R, Chen_2023_nemonoxacin.R, Valade_2015_emtricitabine.R). Applied as a power covariate on CL, CL = 2.03 * (CRCL / 75.99)^0.26 * ... (Equation 6). The normalizing constant is printed only as the symbol 'CrCLmedian' in Equation 6; 75.99 mL/min is the modeling-set median from Table 1 (75.99, IQR 38.46-130.58). See the vignette source-trace section for the Table 3 arithmetic that confirms this reading. Time-fixed per subject in this analysis (a single baseline CrCL per patient).",
       source_name = "CrCL"
     ),
     PLT = list(
@@ -114,8 +114,8 @@ Yang_2025_polymyxinB <- function() {
     # wrapped in fixed(); the Table 2 footnote wording "fixed parameter
     # coefficient" is the NONMEM sense of a fixed (population) effect as
     # opposed to a random effect, not a held-constant value.
-    e_crcl_cl <- 0.26;  label("Power exponent on (CRCL / 75.99 mL/min) for CL (unitless)")        # Yang 2025 Table 2: dCLdCrCL = 0.26 (RSE 20.40%; bootstrap 95% CI 0.15-0.36)
-    e_plt_cl  <- -0.14; label("Power exponent on (PLT / 163.5 x 10^9/L) for CL (unitless)")       # Yang 2025 Table 2: dCLdPLT = -0.14 (RSE 24.20%; bootstrap 95% CI -0.22 to -0.066)
+    cov_crcl_cl <- 0.26;  label("Power exponent on (CRCL / 75.99 mL/min) for CL (unitless)")        # Yang 2025 Table 2: dCLdCrCL = 0.26 (RSE 20.40%; bootstrap 95% CI 0.15-0.36)
+    cov_plt_cl  <- -0.14; label("Power exponent on (PLT / 163.5 x 10^9/L) for CL (unitless)")       # Yang 2025 Table 2: dCLdPLT = -0.14 (RSE 24.20%; bootstrap 95% CI -0.22 to -0.066)
 
     # Inter-individual variability. Yang 2025 Table 2 reports a single IIV
     # term, "etaCL (%) 38.50" (RSE 10.70%; bootstrap median 38.03, 95% CI
@@ -160,7 +160,7 @@ Yang_2025_polymyxinB <- function() {
     # normalizing constants are the modeling-set medians of Table 1
     # (CrCL 75.99 mL/min, PLT 163.50 x 10^9/L); Equation 6 prints them only
     # as the symbols CrCLmedian and PLTmedian.
-    cl <- exp(lcl + etalcl) * (CRCL / 75.99)^e_crcl_cl * (PLT / 163.5)^e_plt_cl
+    cl <- exp(lcl + etalcl) * (CRCL / 75.99)^cov_crcl_cl * (PLT / 163.5)^cov_plt_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

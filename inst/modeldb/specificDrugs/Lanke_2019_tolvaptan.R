@@ -36,7 +36,7 @@ Lanke_2019_tolvaptan <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "No CYP3A inhibitor coadministered",
-      notes = "Pools strong, moderate and weak CYP3A inhibitors (Lanke 2019 Methods, 131 subjects with at least one instance). Changes record by record within a subject (time-varying). Enters CL/F as theta_typ * (1 + e_cyp3a4_inh_cl * CONMED_CYP3A4_INH) with e_cyp3a4_inh_cl = -0.23 (Lanke 2019 Equation 3 and Table 3). 3.46 percent of observations carried the indicator (Table 2).",
+      notes = "Pools strong, moderate and weak CYP3A inhibitors (Lanke 2019 Methods, 131 subjects with at least one instance). Changes record by record within a subject (time-varying). Enters CL/F as theta_typ * (1 + cov_cyp3a4_inh_cl * CONMED_CYP3A4_INH) with cov_cyp3a4_inh_cl = -0.23 (Lanke 2019 Equation 3 and Table 3). 3.46 percent of observations carried the indicator (Table 2).",
       source_name = "Inh"
     ),
     DOSE_TOLVAPTAN_MG = list(
@@ -124,10 +124,10 @@ Lanke_2019_tolvaptan <- function() {
     lfdepot_dosemax <- log(182) ; label("Dose-scale constant in the F1 numerator, Dosemax (mg)")  # Table 3 'Dosemax (mg)' final = 182
 
     # Covariate effects -- Lanke 2019 Table 3 final model.
-    e_crcl_cl <- 0.52        ; label("Power exponent of eGFR / 69.4 on CL/F (unitless)")    # Table 3 'Power coefficient eGFR on CL/F' = 0.52
-    e_wt_cl <- -0.53         ; label("Power exponent of WT / 79.5 on CL/F (unitless)")      # Table 3 'Power coefficient WT on CL/F' = -0.53
-    e_cyp3a4_inh_cl <- -0.23 ; label("Fractional change in CL/F with CYP3A inhibitor (unitless)") # Table 3 'Fractional change of CL/F with Inh' = -0.23
-    e_wt_vc <- 0.23          ; label("Power exponent of WT / 79.5 on Vd/F (unitless)")      # Table 3 'Power coefficient WT on Vd/F' = 0.23
+    cov_crcl_cl <- 0.52        ; label("Power exponent of eGFR / 69.4 on CL/F (unitless)")    # Table 3 'Power coefficient eGFR on CL/F' = 0.52
+    cov_wt_cl <- -0.53         ; label("Power exponent of WT / 79.5 on CL/F (unitless)")      # Table 3 'Power coefficient WT on CL/F' = -0.53
+    cov_cyp3a4_inh_cl <- -0.23 ; label("Fractional change in CL/F with CYP3A inhibitor (unitless)") # Table 3 'Fractional change of CL/F with Inh' = -0.23
+    cov_wt_vc <- 0.23          ; label("Power exponent of WT / 79.5 on Vd/F (unitless)")      # Table 3 'Power coefficient WT on Vd/F' = 0.23
 
     # IIV -- Table 3 'Interindividual variability' block, final model. The
     # entries are omega variances: sqrt(0.49) = 70 and sqrt(5.67) = 238
@@ -153,10 +153,10 @@ Lanke_2019_tolvaptan <- function() {
     # Covariates normalised to the cohort medians (Lanke 2019 Table 1):
     # WT 79.5 kg, eGFR 69.4 mL/min/1.73 m^2. Equations 1-3.
     cl <- exp(lcl + etalcl) *
-      (CRCL / 69.4)^e_crcl_cl *
-      (WT / 79.5)^e_wt_cl *
-      (1 + e_cyp3a4_inh_cl * CONMED_CYP3A4_INH)
-    vc <- exp(lvc + etalvc) * (WT / 79.5)^e_wt_vc
+      (CRCL / 69.4)^cov_crcl_cl *
+      (WT / 79.5)^cov_wt_cl *
+      (1 + cov_cyp3a4_inh_cl * CONMED_CYP3A4_INH)
+    vc <- exp(lvc + etalvc) * (WT / 79.5)^cov_wt_vc
     d1 <- exp(ld1 + etald1)
     fdepot_dose50 <- exp(lfdepot_dose50 + etalfdepot_dose50)
     fdepot_dosemax <- exp(lfdepot_dosemax + etalfdepot_dosemax)

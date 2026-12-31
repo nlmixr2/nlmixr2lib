@@ -26,6 +26,6 @@ notes: The region token names ANATOMY, not the route that delivered the dose, so
   this name rather than registering a synonym. This is the same principle as `enzyme_3a4_liver`
   / `enzyme_3a4_gut` and the `brain_<region>` namespace. Pair with `elf_trachea` and
   the bare `elf`; the volume, the loss clearance and the systemic-exchange clearance
-  are `lv_elf`, `lcl_elf` and `lq_elf` in `inst/references/parameter-names.md`.
+  are `lv_elf`, `lcl_elf` and `lq_elf` in `data-raw/registers/parameters/`.
 gloss: canonical lower-respiratory-tract epithelial-lining-fluid pool
 section: Epithelial lining fluid

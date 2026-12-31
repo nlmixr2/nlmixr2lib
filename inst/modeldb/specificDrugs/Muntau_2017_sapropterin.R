@@ -60,8 +60,8 @@ Muntau_2017_sapropterin <- function() {
     lc0   <- log(12.6);  label("Endogenous BH4 baseline plasma concentration (ug/L)")  # Muntau 2017 Table 3: C0 = 12.6 ug/L
 
     # Body-weight covariate effects: power form normalized to a 70 kg reference.
-    e_wt_cl <- 0.839; label("Power exponent of body weight on CL/F; reference 70 kg (unitless)")  # Muntau 2017 Table 3: 'Coefficient describing effect of weight on CL/F' = 0.839
-    e_wt_vc <- 0.573; label("Power exponent of body weight on V/F; reference 70 kg (unitless)")   # Muntau 2017 Table 3: 'Coefficient describing effect of weight on V/F' = 0.573
+    cov_wt_cl <- 0.839; label("Power exponent of body weight on CL/F; reference 70 kg (unitless)")  # Muntau 2017 Table 3: 'Coefficient describing effect of weight on CL/F' = 0.839
+    cov_wt_vc <- 0.573; label("Power exponent of body weight on V/F; reference 70 kg (unitless)")   # Muntau 2017 Table 3: 'Coefficient describing effect of weight on V/F' = 0.573
 
     # Inter-individual variability. Table 3 reports IIV_CL and IIV_V2 as %CV
     # and the Pearson correlation between random effects on CL/F and V/F.
@@ -82,8 +82,8 @@ Muntau_2017_sapropterin <- function() {
     # 1. Derived covariate terms -- power-form WT effects on CL/F and V/F
     #    normalized to a 70 kg reference adult (Muntau 2017 Table 3 + Table 4
     #    footnote).
-    wt_cl <- (WT / 70)^e_wt_cl
-    wt_vc <- (WT / 70)^e_wt_vc
+    wt_cl <- (WT / 70)^cov_wt_cl
+    wt_vc <- (WT / 70)^cov_wt_vc
 
     # 2. Individual PK parameters.
     ka   <- exp(lka)

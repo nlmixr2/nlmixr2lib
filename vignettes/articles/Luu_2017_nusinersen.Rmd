@@ -80,9 +80,9 @@ The table below collects them in one place; all values come from Luu
 | `lvp` (V_systemic_tissue)                       | log(418) L           | Table 2 final: 418 L (%RSE 20.9)                                 |
 | `lv_csf` (V_CSF)                                 | log(0.433) L         | Table 2 final: 0.433 L (%RSE 21.7)                               |
 | `lvcns` (V_CNS_tissue)                          | log(263) L           | Table 2 final: 263 L (%RSE 18.9)                                 |
-| `e_wt_cl` (power exponent on (BWT/MBWT) for CL_p)| 0.689                | Table 2 final (Equation 7): 0.689 (%RSE 12.2)                    |
-| `e_wt_v_csf` (power exponent on (BWT/MBWT) for V_CSF) | 0.596           | Table 2 final (Equation 5): 0.596 (%RSE 52.3)                    |
-| `e_wt_vc` (linear coefficient on (BWT-MBWT) for V_p, 1/kg) | 0.047     | Table 2 final (Equation 6): 0.047 (%RSE 21.7)                    |
+| `cov_wt_cl` (power exponent on (BWT/MBWT) for CL_p)| 0.689                | Table 2 final (Equation 7): 0.689 (%RSE 12.2)                    |
+| `cov_wt_v_csf` (power exponent on (BWT/MBWT) for V_CSF) | 0.596           | Table 2 final (Equation 5): 0.596 (%RSE 52.3)                    |
+| `cov_wt_vc` (linear coefficient on (BWT-MBWT) for V_p, 1/kg) | 0.047     | Table 2 final (Equation 6): 0.047 (%RSE 21.7)                    |
 | `etalcl`                                        | omega^2 = 0.0834     | Table 2 final %IIV(CL_p) = 29.5% -> ln(1 + 0.295^2)              |
 | `etalcl_csf`                                    | omega^2 = 0.0578     | Table 2 final %IIV(CL_CSF) = 24.4% -> ln(1 + 0.244^2)            |
 | `etalv_csf`                                      | omega^2 = 0.5746     | Table 2 final %IIV(V_CSF) = 88.1% -> ln(1 + 0.881^2)             |
@@ -234,7 +234,7 @@ ggplot(sim_long, aes(time_d, conc, colour = matrix)) +
 ## CSF profile by baseline body weight
 
 Visualises how baseline body weight modulates the CSF concentration
-profile via the power covariate effect on V_CSF (e_wt_vcsf = 0.596):
+profile via the power covariate effect on V_CSF (cov_wt_vcsf = 0.596):
 larger subjects have larger apparent V_CSF, so the early CSF
 concentration is lower at the same fixed 12 mg dose.
 

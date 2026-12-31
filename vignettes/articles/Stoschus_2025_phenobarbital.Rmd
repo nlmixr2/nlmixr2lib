@@ -76,8 +76,8 @@ them for review.
 | `lka` (ka, fixed) | 1.9 /h | Table 2, row `k a, h-1` with footnote "ka was fixed according to literature values"; Methods 2.2 |
 | `lvc` (V) | 34.3 L | Table 2, row `V, L` (RSE 12.7%; 95% CI 26.81-43.89) |
 | `lcl` (CL) | 0.38 L/h | Table 2, row `CL, L/h` (RSE 7.81%; 95% CI 0.32-0.44) |
-| `e_ibw_vc` (fixed) | 1 | Results 3.2, Equation 1: `V_i = V * (IBW_i / medIBW)^1` |
-| `e_ibw_cl` (fixed) | 0.75 | Results 3.2, Equation 2: `CL_i = CL * (IBW_i / medIBW)^0.75` |
+| `cov_ibw_vc` (fixed) | 1 | Results 3.2, Equation 1: `V_i = V * (IBW_i / medIBW)^1` |
+| `cov_ibw_cl` (fixed) | 0.75 | Results 3.2, Equation 2: `CL_i = CL * (IBW_i / medIBW)^0.75` |
 | reference `medIBW` | 68.8 kg | Table 1, row "Ideal body weight, kg" (cohort median) |
 | `etalvc` | 0.50799 | Table 2 IIV row `V`: SD 0.71, CV 81.36%; `omega^2 = log(1 + 0.8136^2)` |
 | `etalcl` | 0.157914 | Table 2 IIV row `CL`: SD 0.4, CV 41.36%; `omega^2 = log(1 + 0.4136^2)` |

@@ -101,10 +101,10 @@ The table below collects the equation and parameter provenance in one place.
 | IIV R0  (CV %)                           | 67.7 %                                    | ω² = 0.37729                       | Table 2                                          |
 | IIV kc  (CV %)                           | 54.7 %                                    | ω² = 0.26156                       | Table 2                                          |
 | IIV kint (CV %)                          | 38.2 %                                    | ω² = 0.13621                       | Table 2                                          |
-| Residual error: serum posdinemab         | σ₁ = 8.73                                 | propSd 0.0873                      | Table 2 RUV                                      |
-| Residual error: CSF posdinemab           | σ₂ = 16.4                                 | propSd 0.164                       | Table 2 RUV                                      |
-| Residual error: total p217+tau           | σ₃ = 11.2                                 | propSd 0.112                       | Table 2 RUV                                      |
-| Residual error: free p217+tau            | σ₄ = 13.3                                 | propSd 0.133                       | Table 2 RUV                                      |
+| Residual error: serum posdinemab         | σ₁ = 8.73                                 | expSd 0.0873                      | Table 2 RUV                                      |
+| Residual error: CSF posdinemab           | σ₂ = 16.4                                 | expSd 0.164                       | Table 2 RUV                                      |
+| Residual error: total p217+tau           | σ₃ = 11.2                                 | expSd 0.112                       | Table 2 RUV                                      |
+| Residual error: free p217+tau            | σ₄ = 13.3                                 | expSd 0.133                       | Table 2 RUV                                      |
 | Differential equations (1-8)             | 8-state ODE system                         | -                                  | Supplement S1 (Equations 1-8)                    |
 | Initial conditions                       | `R(0) = ksyn/kc = R0`; `RISF(0) = 10·R(0)` | -                                  | Supplement S1 (Equations 9-10)                   |
 
@@ -113,7 +113,7 @@ The table below collects the equation and parameter provenance in one place.
 | Source column | Canonical column used here |
 | --- | --- |
 | `WT` (body weight in kg)                        | `WT`     |
-| `STATUS` (healthy / AD; encoded 0/1)            | `DIS_AD` (newly registered canonical, see `inst/references/covariate-columns.md`) |
+| `STATUS` (healthy / AD; encoded 0/1)            | `DIS_AD` (newly registered canonical, see `data-raw/registers/covariates/`) |
 
 # Virtual cohort
 
@@ -468,8 +468,9 @@ methods narrative and the parameter values' physical interpretation, are:
 4. **Residual error scale.** Table 2 reports σ values as bare numbers
    (8.73, 16.4, 11.2, 13.3) without explicit units; we interpret them as
    percentages of CV (consistent with the IIV column convention) and store
-   them as proportional residual standard deviations on the linear-space
-   concentrations.
+   them as residual standard deviations on the log scale (`lnorm()`),
+   because the Methods state an additive error model after natural
+   logarithmic transformation.
 
 5. **Quantitative time-course discrepancy on CSF/serum ratio.** The model
    as implemented (mass-balanced form of Equations 4 and 7) reproduces

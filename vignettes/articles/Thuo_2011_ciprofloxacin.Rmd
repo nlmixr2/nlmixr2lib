@@ -63,9 +63,9 @@ collects them in one place.
 | `lalag` = log(0.742) | 0.742 h | Table 2 theta7 |
 | `allo_cl` = fixed(0.75) | 0.75 | Methods "Pharmacokinetic analysis" (fixed allometric exponent on CL) |
 | `allo_vc` = fixed(1) | 1 | Methods "Pharmacokinetic analysis" (fixed allometric exponent on V) |
-| `e_sod_cl` | 0.0368 /(mmol/L) | Table 2 theta2 |
-| `e_sod_vc` | 0.0291 /(mmol/L) | Table 2 theta5 |
-| `e_mortrisk_high_cl` | -0.283 (fractional) | Table 2 theta3 |
+| `cov_sod_cl` | 0.0368 /(mmol/L) | Table 2 theta2 |
+| `cov_sod_vc` | 0.0291 /(mmol/L) | Table 2 theta5 |
+| `cov_mortrisk_high_cl` | -0.283 (fractional) | Table 2 theta3 |
 | `etalcl` | 0.13555 (var) | Table 2 BSV CL = 38.1% CV; log(1 + 0.381^2) |
 | `etalvc` | 0.16966 (var) | Table 2 BSV V = 43.0% CV; log(1 + 0.430^2) |
 | `etalka` | 0.71315 (var) | Table 2 BSV ka = 102% CV; log(1 + 1.02^2) |

@@ -165,13 +165,13 @@ cf_check <- lapply(names(stems), function(m) {
   typ <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(mods[[m]]), ev))
   p <- mods[[m]]$theta
   t50_t <- exp(p[[paste0("lt50max_", T)]] +
-    theta_or_0(p, paste0("e_conmed_steroid_t50max_", T)))
+    theta_or_0(p, paste0("cov_conmed_steroid_t50max_", T)))
   h_t <- exp(p[[paste0("lhill_", T)]])
   tft_cf <- exp(p[[paste0("lrmax_", T)]]) *
     (1 - exp(-exp(p[[paste0("lk_growth_", T)]]) * ages)) *
     (1 - ages^h_t / (t50_t^h_t + ages^h_t))
   t50_f <- exp(p[[paste0("lt50max_", F)]] +
-    theta_or_0(p, paste0("e_conmed_steroid_t50max_", F)))
+    theta_or_0(p, paste0("cov_conmed_steroid_t50max_", F)))
   h_f <- exp(p[[paste0("lhill_", F)]])
   ff_cf <- exp(p[[paste0("le0_", F)]]) +
     exp(p[[paste0("lemax_", F)]]) * ages^h_f / (t50_f^h_f + ages^h_f)

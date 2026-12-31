@@ -175,9 +175,9 @@ FDA_2015_degludec <- function() {
     label("Apparent volume of distribution at 75 kg reference weight (L)") # Table 5, page 18: V/F = 10.4 L (RSE 16%, 95% CI [7.16; 13.7])
 
     # Allometric body-weight exponents (Table 5, page 18; estimated)
-    e_wt_cl <- 0.977
+    cov_wt_cl <- 0.977
     label("Allometric exponent of body weight (WT/75) on CL/F (unitless)") # Table 5, page 18: theta_wt,CL = 0.977 (RSE 8.44%, 95% CI [0.815; 1.14])
-    e_wt_vc <- 1.01
+    cov_wt_vc <- 1.01
     label("Allometric exponent of body weight (WT/75) on V/F (unitless)") # Table 5, page 18: theta_wt,V = 1.01 (RSE 26%, 95% CI [0.493; 1.52])
 
     # Inter-individual variability (Table 5, page 18; log-normal variance = log(CV^2 + 1))
@@ -198,8 +198,8 @@ FDA_2015_degludec <- function() {
     # Individual PK parameters (Section 4.1, pages 15-16; reference weight 75 kg verified vs Figures 4 and 9)
     ka <- exp(lka)
     ktr <- exp(lktr)
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc
 
     # Elimination micro-constant
     kel <- cl / vc

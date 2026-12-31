@@ -25,6 +25,8 @@ example_models:
 - Yu_2026_dexamethasone_horse_poppkpd.R
 - Yu_2026_dexamethasone_horse_mpbpk.R
 - Krzyzanski_2021_corticosteroids_cortisol.R
+- Nixon_2022_ketoprofen_cortisol_piglet.R
+- Nixon_2022_flunixin_cortisol_piglet.R
 notes: Named for the analyte, like the other biomarker outputs, and not `Cc`, which
   stays the dosed drug's concentration in a model that carries both. When the drug
   administered IS cortisol (hydrocortisone replacement), the plasma concentration

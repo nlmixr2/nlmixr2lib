@@ -73,9 +73,9 @@ The same information is available programmatically via `ui_tbw$population`.
 | `lvc` (V1 at the reference size) | log(22.6 L) | log(22.13 L) | `V1_pop` |
 | `lq` | log(1.46 L/h) | log(1.72 L/h) | `Q_pop` |
 | `lvp` | log(22.98 L) | log(26.77 L) | `V2_pop` |
-| `e_rrt_crrt_active_cl_dialysis` | -0.89 | -0.95 | `beta_Cld_Continous RRT modality=Yes` |
-| `e_dis_chronic_kidney_disease_cl_dialysis` | -0.68 | -0.56 | `beta_Cld_CKD=Yes` |
-| `e_wt_vc` / `e_abw_vc` | 0.71 | 0.95 | `beta_V1_logtweight` / `beta_V1_logtABW` |
+| `cov_rrt_crrt_active_cl_dialysis` | -0.89 | -0.95 | `beta_Cld_Continous RRT modality=Yes` |
+| `cov_dis_chronic_kidney_disease_cl_dialysis` | -0.68 | -0.56 | `beta_Cld_CKD=Yes` |
+| `cov_wt_vc` / `cov_abw_vc` | 0.71 | 0.95 | `beta_V1_logtweight` / `beta_V1_logtABW` |
 | `etalcl` | 0.89^2 | 1.14^2 | `omega_Cl` (SD) |
 | `etalcl_dialysis` | 0.37^2 | 0.38^2 | `omega_Cld` (SD) |
 | `etalvc` | 0.32^2 | 0.33^2 | `omega_V1` (SD) |
@@ -294,7 +294,7 @@ events_tbw <- make_events(subjects, "WT")
 events_abw <- make_events(subjects_abw, "ABW")
 
 # The paper's simulation design: continuous-modality coefficient set to zero.
-as_run <- c(e_rrt_crrt_active_cl_dialysis = 0)
+as_run <- c(cov_rrt_crrt_active_cl_dialysis = 0)
 
 rxode2::rxSetSeed(20250325)
 sim <- dplyr::bind_rows(

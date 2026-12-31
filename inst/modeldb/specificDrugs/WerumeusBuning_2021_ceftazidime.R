@@ -194,9 +194,9 @@ WerumeusBuning_2021_ceftazidime <- function() {
     lcl_cvvh <- log(2.9); label("Clearance on CVVH (L/h)") # THETA(4); Table 2 CL CVVH = 2.9 L/h (RSE 11%)
     lvc <- log(46.8); label("Volume of distribution (L)") # THETA(3); Table 2 V = 46.8 L (RSE 12%)
 
-    e_crcl_cl <- 0.772; label("Power exponent of CKD-EPI eGFR/73 on off-CVVH CL (unitless)") # THETA(5); Table 2 CKD-EPI = 0.772 (RSE 11%)
-    e_heme_malig_cl <- 1.57; label("Multiplicative factor on off-CVVH CL for hematologic malignancy (unitless)") # THETA(6); Table 2 = 1.57 (RSE 17%)
-    e_trauma_cl <- 1.99; label("Multiplicative factor on off-CVVH CL for trauma or head injury (unitless)") # THETA(7); Table 2 = 1.99 (RSE 13%)
+    cov_crcl_cl <- 0.772; label("Power exponent of CKD-EPI eGFR/73 on off-CVVH CL (unitless)") # THETA(5); Table 2 CKD-EPI = 0.772 (RSE 11%)
+    cov_heme_malig_cl <- 1.57; label("Multiplicative factor on off-CVVH CL for hematologic malignancy (unitless)") # THETA(6); Table 2 = 1.57 (RSE 17%)
+    cov_trauma_cl <- 1.99; label("Multiplicative factor on off-CVVH CL for trauma or head injury (unitless)") # THETA(7); Table 2 = 1.99 (RSE 13%)
 
     # $OMEGA variances; sqrt(exp(omega^2) - 1) reproduces the Table 2 CV%.
     etalcl ~ 0.122 # $OMEGA 1 'IIV CL NON CVVH' = 0.122; Table 2 36.0% CV (applies off CVVH only)
@@ -210,8 +210,8 @@ WerumeusBuning_2021_ceftazidime <- function() {
   model({
     # Off-CVVH clearance (Appendix C: THETA(2)*(CKD/73)**THETA(5)*
     # THETA(6)**FLAT1*THETA(7)**FLAT2*EXP(ETA(1))).
-    cl_off <- exp(lcl + etalcl) * (CRCL / 73)^e_crcl_cl *
-      e_heme_malig_cl^DIS_HEME_MALIG * e_trauma_cl^DIS_TRAUMA
+    cl_off <- exp(lcl + etalcl) * (CRCL / 73)^cov_crcl_cl *
+      cov_heme_malig_cl^DIS_HEME_MALIG * cov_trauma_cl^DIS_TRAUMA
     # On-CVVH clearance (Appendix C: ELSE CL = THETA(4)); no eta.
     cl_on <- exp(lcl_cvvh)
     cl <- cl_off * (1 - RRT_CRRT_STATUS) + cl_on * RRT_CRRT_STATUS

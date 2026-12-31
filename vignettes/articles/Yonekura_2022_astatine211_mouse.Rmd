@@ -1,0 +1,305 @@
+---
+title: "Astatine-211 targeted radionuclide therapy tumour model (Yonekura 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Astatine-211 targeted radionuclide therapy tumour model (Yonekura 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Yonekura_2022_astatine211_mouse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Yonekura_2022_astatine211_mouse"))$description`
+* Article (open access): <https://doi.org/10.3390/ijms232415966>
+
+This is a preclinical, fully deterministic model of targeted alpha-radionuclide
+therapy. A single intravenous injection of the alpha emitter astatine-211
+(as `[211At]NaAt`) is tracked through a four-box biodistribution model (blood,
+tumour, body organs, excretion) in which every box also loses activity by
+physical radioactive decay. The activity residing in the tumour box sets the
+absorbed-dose rate `d(t)` in the tumour, which both kills proliferating tumour
+cells and -- through the accumulated dose `D(t)` -- slows the regrowth of the
+cells that survive. Killed cells lose their volume with a time delay, so the
+observed tumour volume falls gradually after irradiation even though the kill
+itself is prompt.
+
+The model was built in three layers, each calibrated to a different part of the
+earlier `[211At]NaAt` therapy experiment of Watabe et al. (reference 7 of the
+source):
+
+1. the biodistribution / dosimetry layer, calibrated to reproduce an absorbed
+   dose of 9.7 Gy per MBq injected and the renormalised tumour activity
+   (Figure 2);
+2. the untreated tumour growth rate `lambda = 0.14/day`, from the control-mouse
+   regression (Table 1);
+3. the radiation cell-kill coefficient `b = 0.3/Gy` and the volume-delay and
+   growth-impairment factors, from the treated-tumour volume curves
+   (Figures 3-6).
+
+# Population
+
+The tumour-volume data re-analysed here come from an experiment in SCID mice
+carrying a subcutaneous K1 human papillary thyroid carcinoma xenograft
+transfected with the sodium/iodide symporter (NIS), `1-2 x 10^7` cells per
+implant (source Section 4.1). Treatment with a single intravenous injection of
+`[211At]NaAt` (control, 0.1, 0.4 or 1 MBq) began when the tumour reached about
+10 mm diameter, on average 37 days after implantation. Tumour volume was
+measured by external caliper under an oblate-ellipsoid assumption and is plotted
+per mouse in Figure 3 of the source. The tumour growth-rate regression used
+`n = 6` control mice (Table 1); the number of treated mice is not reported.
+
+The same information is available programmatically via
+`readModelDb("Yonekura_2022_astatine211_mouse")()$population`.
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry; the table collects them for review. The biodistribution coefficients
+(`alpha12`, `alpha13`, `alpha14`, `y`) and the two return paths (`alpha21`,
+`alpha31`) are reported per hour in Equation 6 and are converted to per day
+(x 24) for the day-based tumour model.
+
+| Quantity | Source location | Value (as used) |
+| --- | --- | --- |
+| alpha12 blood -> tumour | Eq. 6 | 0.33/h |
+| alpha13 blood -> body | Eq. 6 | 1/h |
+| alpha14 blood -> excretion | Eq. 6 | 0.5/h |
+| alpha21 tumour -> blood (return) | Eq. 6 / Section 2.1 | 0.1/h for Figure 2; 0 for Figures 6-7 |
+| alpha31 body -> blood (return) | Eq. 6 / Section 2.1 | 0.5/h for Figure 2; 0 for Figures 6-7 |
+| y physical decay of 211At | Eq. 6 | log(2)/7.21 = 0.096/h |
+| Absorbed-dose rate per MBq in tumour | Section 4.2 | 5.45 Gy/h/MBq |
+| Total tumour dose for 1 MBq | Section 4.2 / Eq. 7 | 9.7 Gy |
+| lambda tumour growth rate | Table 1 / Section 2.2 | 0.14/day |
+| b radiation cell-kill coefficient | Section 4.3 / Discussion | 0.3/Gy |
+| c volume-loss rate of damaged cells | Eq. 16 | 0.1/day |
+| t0 duration of radiation effect | Eq. 16 | 0 (set to 0) |
+| N0 initial tumour-cell number | Fig. 4 legend | 2 x 10^9 |
+| Nm maximum tumour-cell number | Fig. 4 legend | 4 x 10^10 |
+| V0 tumour volume at injection | Table 1 | 577 mm^3 (mean) |
+
+The structural equations are the biodistribution system (Eq. 1), the
+absorbed-dose integral `D(t) = integral d(tau) dtau` (Eq. 18), the
+dose-impaired growth rate `lambda_mod(t) = lambda / (1 + D(t)^(1/4))` (Eq. 17),
+the proliferating / damaged cell equations (Eqs. 15, 19), and the tumour volume
+`V(t) = v N(t) + v N_D exp(-c (t - t0))` (Eqs. 12, 13, 16). The single-cell
+volume `v` is not printed in the source; it is taken here as `V0 / N0`, the only
+constant consistent with the reported `V0`, `N0` and the Figure-6 starting
+volume.
+
+## Dimensional check
+
+| ODE term | Units | d/dt(state) |
+| --- | --- | --- |
+| `k_blood_tumor * a_blood` | (1/day)(MBq) | MBq/day |
+| `lambda_phy * a_tumor` | (1/day)(MBq) | MBq/day |
+| `drate_mbq * a_tumor` | (Gy/day/MBq)(MBq) | Gy/day |
+| `rad_kill * drate * cycling_cells` | (1/Gy)(Gy/day)(cells) | cells/day |
+| `kgrow_mod * cycling_cells` | (1/day)(cells) | cells/day |
+| `vcell * cycling_cells` | (mm^3/cell)(cells) | mm^3 |
+
+`D(t)` is in Gy, so `D(t)^(1/4)` is dimensionally non-homogeneous (Gy^(1/4));
+this is the published form of Equation 17 and is reproduced exactly rather than
+"corrected" (see Assumptions and deviations).
+
+# The packaged model
+
+```{r model}
+mod <- readModelDb("Yonekura_2022_astatine211_mouse")
+mod
+```
+
+The injected `[211At]NaAt` activity (MBq) is given as a bolus into `a_blood` at
+time 0. Equation 16 measures time from the injection, so the injection must be
+at `time = 0`. The output `tumor_vol` is the tumour volume (mm^3) and
+`rad_dose_cum` is the accumulated tumour absorbed dose (Gy).
+
+# Validation 1 -- dosimetry (9.7 Gy per MBq)
+
+The biodistribution and decay constants were chosen by the authors so that 1 MBq
+of injected `[211At]NaAt` deposits a total of 9.7 Gy in the tumour (Section 4.2,
+reproducing Watabe et al.). Integrating the model's tumour absorbed-dose rate to
+completion must recover that value, and the absorbed dose must scale linearly
+with the injected activity.
+
+```{r dosimetry}
+dose_at_inf <- function(Q) {
+  ev <- rxode2::et(amt = Q, cmt = "a_blood", time = 0) |>
+    rxode2::et(seq(0, 60, by = 0.25))
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(!anyNA(s$rad_dose_cum))
+  tail(s$rad_dose_cum, 1)
+}
+gy <- vapply(c(0.1, 0.4, 1, 2), dose_at_inf, numeric(1))
+dose_tab <- data.frame(MBq = c(0.1, 0.4, 1, 2), Gy = round(gy, 3))
+dose_tab
+
+# 1 MBq -> 9.7 Gy (Section 4.2), and strict proportionality with injected MBq.
+stopifnot(abs(gy[3] - 9.7) < 0.1)
+stopifnot(max(abs(gy / c(0.1, 0.4, 1, 2) - gy[3])) < 1e-6)
+```
+
+# Validation 2 -- renormalised tumour activity (Figure 2b)
+
+Figure 2b of the source plots the renormalised tumour activity `R2 / R_T`, where
+`R_T = R1(0) exp(-y t)` is the physically decaying total. The text reports this
+ratio as about 23% at 3 h and 12% at 24 h. The Figure-2 curves use the full
+biodistribution model *with* the return paths, so we override the two return
+rates (which default to 0, the Figures 6-7 simulation form) to their Equation-6
+values.
+
+```{r fig2b}
+ev <- rxode2::et(amt = 1, cmt = "a_blood", time = 0) |>
+  rxode2::et(seq(0, 24, by = 0.1) / 24) # days
+s2 <- rxode2::rxSolve(
+  mod, ev,
+  params = c(k_tumor_blood = 0.1 * 24, k_body_blood = 0.5 * 24),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(s2$a_tumor))
+y <- log(2) / 7.21 * 24
+s2$ratio <- s2$a_tumor / exp(-y * s2$time)
+
+at <- function(h) s2$ratio[which.min(abs(s2$time - h / 24))]
+ratio_tab <- data.frame(
+  hour = c(3, 6, 24),
+  ratio = round(c(at(3), at(6), at(24)), 3),
+  paper = c("~0.23", "peak", "~0.12")
+)
+ratio_tab
+
+# Reproduce the reported values and the single interior peak around 6 h.
+stopifnot(abs(at(3) - 0.23) < 0.03)
+stopifnot(abs(at(24) - 0.12) < 0.02)
+peak_h <- s2$time[which.max(s2$ratio)] * 24
+stopifnot(peak_h > 3 && peak_h < 9)
+```
+
+```{r fig2b-plot, echo = FALSE}
+ggplot(s2, aes(time * 24, ratio)) +
+  geom_line(colour = "red", linewidth = 1) +
+  labs(x = "Time (hour)", y = expression(R[2] / R[T])) +
+  coord_cartesian(xlim = c(0, 24), ylim = c(0, 0.3)) +
+  theme_bw()
+```
+
+Replicates Figure 2b of Yonekura 2022.
+
+# Validation 3 -- tumour-volume dose response (Figures 6 and 7)
+
+Figures 6 and 7 show the simulated tumour-volume curves for a range of injected
+activities. Higher activity deposits more dose, which both kills more cells and
+more strongly impairs regrowth, so the whole family of curves is ordered by
+dose. We solve the simulation form of the model (return paths at 0) over the
+activities shown in the two figures.
+
+```{r fig6}
+Qs <- c(0, 0.02, 0.1, 0.4, 1, 2)
+grid <- seq(0, 100, by = 1)
+vol <- lapply(Qs, function(Q) {
+  ev <- rxode2::et(amt = Q, cmt = "a_blood", time = 0) |> rxode2::et(grid)
+  s <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  stopifnot(!anyNA(s$tumor_vol))
+  data.frame(time = s$time, Q = factor(Q, levels = Qs), vol = s$tumor_vol)
+})
+vol <- do.call(rbind, vol)
+
+# At every observation time the volume is (weakly) monotone decreasing in dose;
+# strictly so once treatment has had time to act (day 15 onward).
+by_time <- split(vol, vol$time)
+mono_ok <- vapply(by_time, function(d) {
+  d <- d[order(as.numeric(as.character(d$Q))), ]
+  all(diff(d$vol) <= 1e-6)
+}, logical(1))
+stopifnot(all(mono_ok))
+
+strict_ok <- vapply(by_time[as.numeric(names(by_time)) >= 15], function(d) {
+  d <- d[order(as.numeric(as.character(d$Q))), ]
+  all(diff(d$vol) < 0)
+}, logical(1))
+stopifnot(all(strict_ok))
+
+# Structural anchors (deterministic): untreated tumour reaches the carrying
+# volume Nm/N0 * V0 ~ 11540 mm^3; 1 MBq holds the tumour far below control at
+# day 50.
+vmax <- 4e10 / 2e9 * 577
+ctrl_end <- vol$vol[vol$Q == "0" & vol$time == 100]
+stopifnot(abs(ctrl_end - vmax) / vmax < 0.01)
+d50 <- function(q) vol$vol[vol$Q == q & vol$time == 50]
+stopifnot(d50("1") < 0.1 * d50("0"))
+```
+
+```{r fig6-plot, echo = FALSE}
+ggplot(vol, aes(time, vol, colour = Q)) +
+  geom_line(linewidth = 0.9) +
+  labs(x = "Time (day)", y = expression(V ~ (mm^3)), colour = "Q (MBq)") +
+  coord_cartesian(ylim = c(0, 12000)) +
+  theme_bw()
+```
+
+Replicates Figures 6 (Q = 0, 0.1, 0.4, 1) and 7 (adds Q = 0.02 and Q = 2) of
+Yonekura 2022.
+
+# Validation 4 -- untreated growth and delayed volume loss
+
+Two behaviours pin the growth and delay layers. With no injection the model is
+pure logistic growth from `V0`; the authors estimated `lambda` from the *early*
+phase using the simple exponential `V = V0 exp(lambda t)`, so the model's
+early-time control curve must track that exponential before logistic saturation
+bends it down. And after a high-dose injection the tumour volume should *fall*
+for a while (delayed loss of killed-cell volume) before any regrowth.
+
+```{r growth-delay}
+ev0 <- rxode2::et(amt = 0, cmt = "a_blood", time = 0) |> rxode2::et(c(0, 2, 4, 6))
+s0 <- rxode2::rxSolve(mod, ev0, returnType = "data.frame")
+stopifnot(!anyNA(s0$tumor_vol))
+# Early control growth is within 10% of V0 exp(lambda t) at day 4.
+pred <- 577 * exp(0.14 * 4)
+stopifnot(abs(s0$tumor_vol[s0$time == 4] - pred) / pred < 0.10)
+
+ev1 <- rxode2::et(amt = 1, cmt = "a_blood", time = 0) |> rxode2::et(seq(0, 40, by = 1))
+s1 <- rxode2::rxSolve(mod, ev1, returnType = "data.frame")
+stopifnot(!anyNA(s1$tumor_vol))
+# High dose: the volume drops below its starting value before it ever recovers.
+stopifnot(min(s1$tumor_vol) < 0.5 * 577)
+nadir_day <- s1$time[which.min(s1$tumor_vol)]
+stopifnot(nadir_day > 5)
+```
+
+The nadir of the 1 MBq curve occurs at day `r nadir_day`, after which the
+surviving cells slowly regrow -- the delayed-shrinkage and impaired-regrowth
+behaviour the two extra factors (Eqs. 16-17) were introduced to capture.
+
+# Assumptions and deviations
+
+* **Single-cell volume `v`.** The source does not print `v`. It is set to
+  `V0 / N0 = 577 / 2e9` mm^3/cell, the unique value that makes the reported
+  initial volume, initial cell number and Figure-6 starting volume mutually
+  consistent. The volume output is linear in `v`, so this choice fixes the
+  absolute volume scale (the dose-response *shape* does not depend on it).
+* **Return paths default to 0.** Equation 6 gives `alpha21 = 0.1/h` and
+  `alpha31 = 0.5/h`, but the tumour-response simulations (Figures 6-7) use the
+  analytical solution with the return paths dropped (Section 2.1). The model
+  therefore ships with `k_tumor_blood` and `k_body_blood` fixed at 0; set them
+  to `0.1 * 24` and `0.5 * 24` to recover the full Figure-2 biodistribution, as
+  Validation 2 does.
+* **Hour-to-day conversion.** All biodistribution and dose-rate constants are
+  reported per hour in the source and are multiplied by 24 in `ini()` so the
+  whole model runs on a day time-base (matching `lambda`, `c` and the figures).
+* **Equation 17 is dimensionally non-homogeneous** (`D(t)^(1/4)` with `D` in
+  Gy). This is the published growth-impairment form and is reproduced exactly;
+  it is not "corrected".
+* **Deterministic model.** The source fixes all parameters to reproduce the
+  mean behaviour and does not estimate between-animal variability or a residual
+  error model, so the packaged model carries neither. The large scatter visible
+  in Figure 3 is individual-mouse variability that the paper does not model.
+* **Number of treated mice** is not reported in the source; `n_subjects` is left
+  `NA`.

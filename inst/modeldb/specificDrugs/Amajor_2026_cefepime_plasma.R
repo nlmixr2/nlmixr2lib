@@ -109,12 +109,12 @@ Amajor_2026_cefepime_plasma <- function() {
 
     # Allometric exponents are printed inside the Table 3 equations with no SE
     # row, as in the whole-blood model -- fixed, not estimated.
-    e_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/36) for CL and Q (unitless)") # Table 3 equations: (WT/36)^0.75 on CL and Q
-    e_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/36) for V1 and V2 (unitless)") # Table 3 equations: (WT/36) on V1 and V2
+    cov_wt_cl_q <- fixed(0.75); label("Allometric exponent on (WT/36) for CL and Q (unitless)") # Table 3 equations: (WT/36)^0.75 on CL and Q
+    cov_wt_vc_vp <- fixed(1); label("Allometric exponent on (WT/36) for V1 and V2 (unitless)") # Table 3 equations: (WT/36) on V1 and V2
 
     # Covariate exponents (estimated; each has its own SE row).
-    e_crcl_cl <- 0.49; label("Power exponent on (CRCL/100) for CL (unitless)") # Table 3 'theta_GFR': 0.49 (SE 0.13, RSE 26.0%, 95% CI 0.24-0.74)
-    e_age_vc <- -0.20; label("Power exponent on (AGE/10) for V1 (unitless)") # Table 3 'theta_Age': -0.20 (SE 0.06, RSE 27.7%, 95% CI -0.32 to -0.09)
+    cov_crcl_cl <- 0.49; label("Power exponent on (CRCL/100) for CL (unitless)") # Table 3 'theta_GFR': 0.49 (SE 0.13, RSE 26.0%, 95% CI 0.24-0.74)
+    cov_age_vc <- -0.20; label("Power exponent on (AGE/10) for V1 (unitless)") # Table 3 'theta_Age': -0.20 (SE 0.06, RSE 27.7%, 95% CI -0.32 to -0.09)
 
     # Between-subject variability. Table 3 footnote: 'BSV reported as SD and
     # CV %' -- the first number is the log-scale SD omega, squared here to the
@@ -137,10 +137,10 @@ Amajor_2026_cefepime_plasma <- function() {
     #   V1i = V1 * (WT/36)      * (Age/10)^theta_Age  * exp(eta_V1)
     #   Qi  = Q  * (WT/36)^0.75
     #   V2i = V2 * (WT/36)
-    cl <- exp(lcl + etalcl) * (WT / 36)^e_wt_cl_q * (CRCL / 100)^e_crcl_cl
-    vc <- exp(lvc + etalvc) * (WT / 36)^e_wt_vc_vp * (AGE / 10)^e_age_vc
-    q <- exp(lq) * (WT / 36)^e_wt_cl_q
-    vp <- exp(lvp) * (WT / 36)^e_wt_vc_vp
+    cl <- exp(lcl + etalcl) * (WT / 36)^cov_wt_cl_q * (CRCL / 100)^cov_crcl_cl
+    vc <- exp(lvc + etalvc) * (WT / 36)^cov_wt_vc_vp * (AGE / 10)^cov_age_vc
+    q <- exp(lq) * (WT / 36)^cov_wt_cl_q
+    vp <- exp(lvp) * (WT / 36)^cov_wt_vc_vp
 
     kel <- cl / vc
     k12 <- q / vc

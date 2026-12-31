@@ -11,6 +11,10 @@ description: 1 = animal underwent kainic-acid-induced status epilepticus (SE) so
 example_models:
 - Syvanen_2012_quinidine_rat.R
 - Syvanen_2011_verapamil_rat.R
+notes: 'Scope: specific. Induction-agent-specific sibling of [[DIS_POSTSE_PILOCARPINE]]
+  following the `DIS_POSTSE_<AGENT>` naming convention; use `DIS_POSTSE_KAINATE` for
+  kainic-acid-induced post-SE cohorts and [[DIS_POSTSE_PILOCARPINE]] for pilocarpine-induced
+  post-SE cohorts.'
 gloss: canonical for the post-status-epilepticus state induced by kainic-acid pre-treatment
   in rats
 section: Envenomation / venom source

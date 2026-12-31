@@ -1,0 +1,373 @@
+---
+title: "Hepatic and peripheral insulin clearance from serum insulin and C-peptide (Ohashi 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hepatic and peripheral insulin clearance from serum insulin and C-peptide (Ohashi 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5,
+  error = FALSE
+)
+```
+
+```{r libraries, message = FALSE}
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+## The paper
+
+Ohashi *et al.* (2018), *npj Systems Biology and Applications* **4**:14,
+[doi:10.1038/s41540-018-0051-6](https://doi.org/10.1038/s41540-018-0051-6),
+develops a mechanistic model of serum insulin and C-peptide concentrations
+measured during a consecutive **hyperglycemic clamp** (0-90 min) and
+**hyperinsulinemic-euglycemic clamp** (100-220 min). Six candidate structures
+were compared by AIC; the four-variable "Model VI" was selected and fit
+individually to 111 adults spanning normal glucose tolerance (NGT), borderline
+type (impaired glucose tolerance), and type 2 diabetes (T2DM).
+
+The headline finding is that **hepatic insulin clearance increases** and
+**peripheral insulin clearance decreases** from NGT to borderline type to T2DM,
+and that these two changes, acting in opposite directions, explain the decrease
+in the peak amplitude and the shift from a transient to a sustained temporal
+pattern of circulating insulin.
+
+The packaged model `Ohashi_2018_insulinCpeptideClearance` encodes Model VI with
+its default typical values set to the NGT group medians.
+
+### Model structure
+
+The four states (Ohashi 2018 Eqs. 1-4) are the insulin provision rate `Y`
+(`provision`), the stored insulin/C-peptide pool `X` (`betacell`), serum insulin
+`I` (`insulin`), and serum C-peptide `CP` (`cpeptide`). Plasma glucose `G` is an
+error-free time-varying input supplied through the covariate `GLU` (mmol/L):
+
+- **Provision** rises toward `beta * (G - h)` while glucose exceeds the threshold
+  `h` (`gthresh`) and relaxes at rate `alpha`.
+- **Storage** `X` is fed by provision and secreted at rate `m` (`msecr`) when
+  `G > h`, giving the common secretion flux `vCPin = m * X`.
+- **Serum insulin** receives the post-hepatic fraction `kratio * vCPin`, is
+  cleared peripherally at rate `kIout` toward its baseline `Ib` (`INS_BL`), and
+  receives the exogenous insulin infusion of the euglycemic clamp.
+- **Serum C-peptide** receives the full secretion flux `vCPin` (C-peptide is not
+  hepatically extracted) and is cleared at rate `kCPout` toward its baseline
+  `CPb` (`CPEPTIDE_BL`).
+
+`kratio` is the molar ratio of post-hepatic insulin to C-peptide, so
+`1 - kratio` is **hepatic insulin clearance** and `kIout` is **peripheral
+insulin clearance**.
+
+```{r load-model}
+mod <- modellib("Ohashi_2018_insulinCpeptideClearance")
+mod
+```
+
+## Study population
+
+Model VI was fit to the 111 analysed subjects (47 NGT, 17 borderline, 47 T2DM),
+the survivors after excluding 3 residual-sum-of-squares outliers and 7 parameter
+outliers from the 121 enrolled (Ohashi 2018 Supplementary Table S4).
+
+```{r population}
+pop_tbl <- tibble::tribble(
+  ~Characteristic, ~NGT, ~Borderline, ~T2DM, ~Total,
+  "Number", "47", "17", "47", "111",
+  "Sex (male/female)", "21/26", "10/7", "31/16", "62/49",
+  "Age (years)", "30.3 (8.68)", "42.0 (12.0)", "56.1 (12.7)", "43.0 (16.2)",
+  "BMI (kg/m^2)", "21.2 (3.47)", "26.9 (6.80)", "25.9 (5.03)", "24.1 (5.34)",
+  "FPG (mg/dL)", "85.4 (6.79)", "91.8 (14.7)", "111 (23.5)", "97.2 (20.7)",
+  "2-h PG (mg/dL)", "111 (17.2)", "167 (16.1)", "264 (76.9)", "184 (87.3)"
+)
+knitr::kable(pop_tbl, caption = "Baseline characteristics, mean (SD) (Ohashi 2018 Table S4).")
+```
+
+Insulin and C-peptide were sampled at 0, 5, 10, 15, 60, 75, 90, 100, 190 and
+220 min. Plasma glucose was measured every minute and reduced to 5-min averages,
+which enter the model as the forcing function `GLU`.
+
+## Source trace
+
+Every structural equation and every default parameter traces to the paper.
+
+```{r source-trace-eq}
+eq_tbl <- tibble::tribble(
+  ~Quantity, ~Source,
+  "dY/dt = alpha*(beta*(G-h) - Y) for G>h, -alpha*Y otherwise", "Eq. 1",
+  "dX/dt = Y - m*X for G>h, Y otherwise", "Eq. 2",
+  "dI/dt = kratio*m*X - kIout*(I-Ib) + f(t) for G>h", "Eq. 3",
+  "dCP/dt = m*X - kCPout*(CP-CPb) for G>h", "Eq. 4",
+  "Insulin infusion f(t) = ii1*exp(ii2*(t-100)) + ii3 for t>100", "Eqs. 7-8",
+  "Blood volume 75 (male) / 65 (female) mL/kg", "Eq. 7 (ref 59)"
+)
+knitr::kable(eq_tbl, caption = "Model equations and their location in Ohashi 2018.")
+```
+
+The default typical values are the NGT group medians of the 111 individually
+fitted subjects (Supplementary Table S9, outlier-excluded set). The group
+medians of all nine parameters are shown below; only `kIout`, `kratio`, `h` and
+`Xb` differed significantly across groups (Ohashi 2018 Fig. 2).
+
+```{r load-data}
+# When the article is knit by pkgdown the working directory is the article's
+# source folder, so the data live under data/. Resolve either way.
+.read_data <- function(f) {
+  p <- file.path("data", f)
+  if (!file.exists(p)) p <- f
+  read.csv(p, stringsAsFactors = FALSE)
+}
+grp <- .read_data("Ohashi_2018_group_medians.csv")
+glu <- .read_data("Ohashi_2018_clamp_glucose.csv")
+meas <- .read_data("Ohashi_2018_clamp_measured.csv")
+pars <- .read_data("Ohashi_2018_subject_parameters.csv")
+knitr::kable(grp, caption = "Group medians of the Model VI parameters (Ohashi 2018 Table S9 / Fig. 2b).")
+```
+
+## Reproducing the individual fits
+
+The most direct check is to reproduce the authors' own per-subject fits. For
+three representative subjects (one per group) we supply each subject's measured
+plasma glucose profile, fasting insulin/C-peptide baselines, blood volume (by
+sex), and the subject's own fitted Model VI parameters (Supplementary Table S9),
+then overlay the simulated serum insulin and C-peptide on the measured points
+(reproduces Ohashi 2018 Supplementary Figure S10).
+
+The glucose forcing function uses the paper's own preprocessing: the 5-min
+averaged sampling times are shifted earlier by 2 min and linearly interpolated.
+
+```{r reproduce-subjects}
+sampling_times <- c(0, 5, 10, 15, 60, 75, 90, 100, 190, 220)
+glucose_shift <- 2 # min; Ohashi 2018 Materials and methods
+
+simulate_subject <- function(sid) {
+  pr <- pars[pars$id == sid, ]
+  g <- glu[glu$id == sid, ]
+  gtime <- ifelse(g$time == 0, 0, g$time - glucose_shift)
+  tgrid <- sort(unique(c(gtime, sampling_times, seq(0, 220, by = 1))))
+  ev <- data.frame(time = tgrid)
+  ev$GLU <- approx(gtime, g$glucose_mgdl / 18.016, xout = ev$time,
+                   method = "linear", rule = 2)$y
+  ev$SEXF <- 1 - pr$sex_male
+  ev$INS_BL <- pr$Ib_pM
+  ev$CPEPTIDE_BL <- pr$CPb_pM
+  ev$id <- 1L
+  ev$evid <- 0L
+  ev$dvid <- 1L
+  m2 <- mod |>
+    rxode2::ini(
+      alpha = pr$alpha, beta = pr$beta, msecr = pr$m, gthresh = pr$h, x0 = pr$Xb,
+      kratio = pr$kratio, kIout = pr$kIout, kCPout = pr$kCPout,
+      ii1 = pr$ii1, ii2 = pr$ii2, ii3 = pr$ii3
+    )
+  sol <- rxode2::rxSolve(m2, ev, covsInterpolation = "linear",
+                         returnType = "data.frame", atol = 1e-9, rtol = 1e-9,
+                         maxsteps = 1e5)
+  sol <- sol[!duplicated(sol$time), ]
+  sol$id <- sid
+  sol$type <- pr$type
+  sol
+}
+
+sims <- do.call(rbind, lapply(pars$id, simulate_subject))
+sims$type <- factor(sims$type, levels = c("NGT", "IGT", "T2DM"),
+                    labels = c("NGT", "Borderline", "T2DM"))
+meas$type <- factor(meas$type, levels = c("NGT", "IGT", "T2DM"),
+                    labels = c("NGT", "Borderline", "T2DM"))
+```
+
+```{r fig-insulin, fig.cap = "Serum insulin: simulated (line) vs measured (points) for one subject per group. Reproduces Ohashi 2018 Supplementary Figure S10."}
+ggplot(sims, aes(time, Ic)) +
+  geom_line(colour = "steelblue") +
+  geom_point(data = meas, aes(time, insulin_pM), colour = "black", size = 1.5) +
+  facet_wrap(~type, scales = "free_y") +
+  labs(x = "Time (min)", y = "Serum insulin (pmol/L)") +
+  theme_bw()
+```
+
+```{r fig-cpeptide, fig.cap = "Serum C-peptide: simulated (line) vs measured (points) for one subject per group. Reproduces Ohashi 2018 Supplementary Figure S10."}
+ggplot(sims, aes(time, CPc)) +
+  geom_line(colour = "darkorange") +
+  geom_point(data = meas, aes(time, cpeptide_pM), colour = "black", size = 1.5) +
+  facet_wrap(~type, scales = "free_y") +
+  labs(x = "Time (min)", y = "Serum C-peptide (pmol/L)") +
+  theme_bw()
+```
+
+The authors reported a per-subject objective function (the residual sum of
+squares of Eq. 9, each endpoint normalised by its grand mean -- insulin 302.7
+pmol/L, C-peptide 1475 pmol/L). Recomputing it from the packaged model should
+match the published value (Supplementary Table S9) closely.
+
+```{r rss-check}
+Imean <- 302.7
+CPmean <- 1475
+rss_tbl <- lapply(pars$id, function(sid) {
+  s <- sims[sims$id == sid, ]
+  m <- meas[meas$id == sid, ]
+  isim <- s$Ic[match(m$time, s$time)]
+  cpsim <- s$CPc[match(m$time, s$time)]
+  rss <- sum(((m$insulin_pM - isim) / Imean)^2, na.rm = TRUE) +
+    sum(((m$cpeptide_pM - cpsim) / CPmean)^2, na.rm = TRUE)
+  data.frame(id = sid, type = as.character(m$type[1]), rss_reproduced = rss)
+}) |> do.call(what = rbind)
+# Published per-subject RSS (Ohashi 2018 Supplementary Table S9).
+rss_tbl$rss_published <- c("3" = 0.069031, "61" = 0.152240,
+                           "71" = 0.022378)[as.character(rss_tbl$id)]
+rss_tbl$ratio <- rss_tbl$rss_reproduced / rss_tbl$rss_published
+rss_tbl |>
+  dplyr::rename(
+    "Subject" = id, "Group" = type,
+    "RSS (reproduced)" = rss_reproduced, "RSS (published)" = rss_published,
+    "Ratio" = ratio
+  ) |>
+  knitr::kable(digits = 4,
+               caption = "Reproduced vs published per-subject objective (Ohashi 2018 Table S9).")
+
+# The packaged model must reproduce the authors' own objective to within 2%:
+# a deterministic solve against their fitted parameters, so the only differences
+# are the glucose-interpolation reconstruction (2-min shift, linear) and solver
+# tolerance.
+stopifnot(all(abs(rss_tbl$ratio - 1) < 0.02))
+```
+
+## Hepatic and peripheral clearance shape the insulin time course
+
+The paper's mechanistic conclusion (Figs. 4-5) is that **increasing `kratio`
+raises the peak amplitude** of serum insulin without changing its temporal shape,
+while **increasing `kIout` makes the time course more transient** (earlier,
+sharper peak) and lowers the amplitude. We reproduce this by scaling the NGT
+subject's fitted `kratio` or `kIout` from `2^-1` to `2^1` and simulating serum
+insulin during the hyperglycemic clamp (0-90 min).
+
+```{r sensitivity}
+sid <- 3
+pr <- pars[pars$id == sid, ]
+g <- glu[glu$id == sid, ]
+gtime <- ifelse(g$time == 0, 0, g$time - glucose_shift)
+tgrid <- sort(unique(c(gtime, seq(0, 90, by = 1))))
+base_ev <- data.frame(time = tgrid)
+base_ev$GLU <- approx(gtime, g$glucose_mgdl / 18.016, xout = base_ev$time,
+                      method = "linear", rule = 2)$y
+base_ev$SEXF <- 1 - pr$sex_male
+base_ev$INS_BL <- pr$Ib_pM
+base_ev$CPEPTIDE_BL <- pr$CPb_pM
+base_ev$id <- 1L
+base_ev$evid <- 0L
+base_ev$dvid <- 1L
+
+scales <- c(0.5, 2^-0.5, 1, 2^0.5, 2)
+sweep_param <- function(which_par) {
+  do.call(rbind, lapply(scales, function(sc) {
+    kr <- pr$kratio * (if (which_par == "kratio") sc else 1)
+    ki <- pr$kIout * (if (which_par == "kIout") sc else 1)
+    m2 <- mod |>
+      rxode2::ini(
+        alpha = pr$alpha, beta = pr$beta, msecr = pr$m, gthresh = pr$h,
+        x0 = pr$Xb, kratio = kr, kIout = ki, kCPout = pr$kCPout,
+        ii1 = pr$ii1, ii2 = pr$ii2, ii3 = pr$ii3
+      )
+    s <- rxode2::rxSolve(m2, base_ev, covsInterpolation = "linear",
+                         returnType = "data.frame", atol = 1e-9, rtol = 1e-9,
+                         maxsteps = 1e5)
+    s <- s[!duplicated(s$time), ]
+    data.frame(time = s$time, Ic = s$Ic, scale = sc, param = which_par)
+  }))
+}
+sweep <- rbind(sweep_param("kratio"), sweep_param("kIout"))
+sweep$scale <- factor(round(log2(sweep$scale), 2))
+```
+
+```{r fig-sensitivity, fig.cap = "Serum insulin during the hyperglycemic clamp as kratio or kIout is scaled by 2^-1 to 2^1 (NGT subject #3). Reproduces Ohashi 2018 Fig. 4a."}
+ggplot(sweep, aes(time, Ic, colour = scale, group = scale)) +
+  geom_line() +
+  facet_wrap(~param, labeller = as_labeller(
+    c(kratio = "scaling kratio", kIout = "scaling kIout"))) +
+  labs(x = "Time (min)", y = "Serum insulin (pmol/L)",
+       colour = "log2(scale)") +
+  theme_bw()
+```
+
+```{r sensitivity-metrics}
+# Quantify the paper's two statements with the peak amplitude (ipeak) and an
+# index of how transient the curve is. ipeak is the first-phase peak above
+# baseline; the transient index is the drop from the first local maximum to the
+# subsequent trough, relative to ipeak (Ohashi 2018 Eqs. 5-6 definitions).
+peak_metrics <- function(df) {
+  df <- df[order(df$time), ]
+  i0 <- df$Ic[1]
+  # first local maximum
+  k <- which(diff(sign(diff(df$Ic))) < 0)[1] + 1L
+  if (is.na(k)) k <- which.max(df$Ic)
+  ipeak <- df$Ic[k] - i0
+  tail <- df$Ic[df$time > df$time[k]]
+  imin <- if (length(tail)) min(tail) else df$Ic[k]
+  itpi <- (df$Ic[k] - imin) / ipeak
+  c(ipeak = ipeak, itpi = itpi, tpeak = df$time[k])
+}
+sweep$key <- paste(sweep$param, sweep$scale)
+mets <- do.call(rbind, lapply(split(sweep, sweep$key), function(d) {
+  m <- peak_metrics(d)
+  data.frame(param = d$param[1], log2scale = as.numeric(as.character(d$scale[1])),
+             ipeak = m["ipeak"], itpi = m["itpi"], tpeak = m["tpeak"])
+}))
+mets <- mets[order(mets$param, mets$log2scale), ]
+rownames(mets) <- NULL
+
+kr <- mets[mets$param == "kratio", ]
+ki <- mets[mets$param == "kIout", ]
+# Paper's statement 1: increasing kratio raises ipeak monotonically.
+stopifnot(all(diff(kr$ipeak[order(kr$log2scale)]) > 0))
+# Paper's statement 2: increasing kratio does NOT change the temporal pattern
+# (iTPI is essentially flat), while increasing kIout raises iTPI (more transient)
+# and lowers ipeak.
+stopifnot(diff(range(kr$itpi)) < 0.02)
+stopifnot(ki$itpi[ki$log2scale == 1] > ki$itpi[ki$log2scale == -1])
+stopifnot(ki$ipeak[ki$log2scale == 1] < ki$ipeak[ki$log2scale == -1])
+knitr::kable(mets, digits = 3,
+             caption = "Peak amplitude (ipeak), transient index (iTPI) and peak time as kratio / kIout are scaled.")
+```
+
+These assertions encode the paper's central mechanistic claims: `kratio`
+(hepatic clearance) controls the **amplitude** of serum insulin, and `kIout`
+(peripheral clearance) controls the **temporal pattern**. Because hepatic
+clearance rises and peripheral clearance falls from NGT to T2DM, the peak
+amplitude decreases and the pattern shifts from transient to sustained.
+
+## Assumptions and deviations
+
+- **Deterministic model.** Ohashi 2018 fit each subject by least squares (Eq. 9)
+  and reported no population random effects and no statistical residual-error
+  model. The packaged model therefore carries no IIV and fixes both additive
+  residual SDs to zero (`addSd_Ic`, `addSd_CPc`); these are not paper-derived and
+  exist only so the observation syntax is well formed.
+- **Default typical values.** The `ini()` block carries the NGT group medians of
+  the 111 outlier-excluded subjects (Supplementary Table S9). The overall and
+  per-group medians differ; the NGT set was chosen as the healthy reference. The
+  group-median table above and the per-subject parameters used in the
+  reproduction come directly from Supplementary Table S9.
+- **Glucose forcing function.** Plasma glucose enters as the covariate `GLU`
+  (mmol/L) with `linear(GLU)` interpolation. The source converted the measured
+  mg/dL values to mM (molar mass 180.16 g/mol) and reduced each 5-min sampling
+  time by 2 min before interpolating; the reproduction applies the same 2-min
+  shift. The source describes "stepwise" interpolation of 5-min averages; linear
+  interpolation of the shifted series reproduced the authors' per-subject
+  objective to within 0.3% and was used here.
+- **Insulin infusion.** The euglycemic-clamp infusion is encoded by the forcing
+  function `f(t) = ii1*exp(ii2*(t-100)) + ii3` for `t > 100`, divided by blood
+  volume (75 or 65 mL/kg by sex, Eq. 7). The subject-specific `ii` values are the
+  authors' reproduction of the actual Biostator-controlled infusion; the default
+  `ii1`/`ii2`/`ii3` are the medians across subjects and are held `fixed()`.
+- **Baselines.** `insulin(0) = Ib` and `cpeptide(0) = CPb` use the measured
+  fasting values supplied through `INS_BL` and `CPEPTIDE_BL` (both pmol/L). The
+  default covariate values are the NGT group medians of the measured fasting
+  concentrations.
+- **Model selection.** Only the selected Model VI is packaged; the five rejected
+  alternatives (Models I-V) of the AIC comparison are not.
