@@ -121,7 +121,7 @@ Inter-animal variability is log-normal on every parameter (paper eqs 1-2),
 and all residual errors are proportional (eq 3). The tables report omega^2
 and sigma^2, so `propSd` is `sqrt(sigma^2)`. A separately estimated
 "-Pgp" parameter is encoded as a log-ratio covariate effect,
-`exp(lP + e_conmed_elacridar_P * CONMED_ELACRIDAR)`, which reproduces both
+`exp(lP + cov_conmed_elacridar_P * CONMED_ELACRIDAR)`, which reproduces both
 tabulated values exactly.
 
 # Virtual cohort and dosing
@@ -305,7 +305,7 @@ placebo <- tv_all |> filter(arm == "0 mg/kg")
 placebo_err <- sapply(model_names, function(nm) {
   p <- placebo[placebo$model == model_labels[[nm]], ]
   th <- uis[[nm]]$theta
-  max(abs(p$eeg - (exp(th[["le0"]]) + th[["drift"]] * p$time)))
+  max(abs(p$eeg - (exp(th[["le0"]]) + th[["slope_time"]] * p$time)))
 })
 placebo_err
 stopifnot(all(placebo_err < 1e-6))

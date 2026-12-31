@@ -5,6 +5,7 @@ Fauchet_2015_lopinavir_placental <- function() {
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
   paper_specific_compartments <- c("fetal", "amniotic")
+  paper_specific_parameters <- c("lk1f")
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -91,10 +92,10 @@ Fauchet_2015_lopinavir_placental <- function() {
     lkla <- log(0.453);        label("Amniotic-liquid elimination rate constant (1/h)")       # Table 4 row 'K_LA' = 0.453 /h
 
     # Pregnancy effect on apparent maternal CL. Encoded as a power-of-factor multiplier
-    # (CL_pregnant / CL_nonpregnant = e_preg_cl^PREG = 1.39 at PREG=1) so the published
+    # (CL_pregnant / CL_nonpregnant = cov_preg_cl^PREG = 1.39 at PREG=1) so the published
     # 1.39 enters verbatim. Results: 'Pregnant women were found to have a clearance
     # that was 39% higher than that of nonpregnant women' (Table 4 row 'beta_CL/ENC').
-    e_preg_cl <- 1.39; label("Multiplicative pregnancy effect on CL; CL_pregnant / CL_nonpregnant (unitless)")  # Table 4 row 'beta_CL/ENC' = 1.39
+    cov_preg_cl <- 1.39; label("Multiplicative pregnancy effect on CL; CL_pregnant / CL_nonpregnant (unitless)")  # Table 4 row 'beta_CL/ENC' = 1.39
 
     # Inter-individual variability. Fauchet 2015 Table 4 footnote d notes 'omega, the
     # square root of the between-subject variance', so the variances entered here are
@@ -116,7 +117,7 @@ Fauchet_2015_lopinavir_placental <- function() {
   model({
     # Individual maternal PK parameters.
     ka  <- exp(lka)
-    cl  <- exp(lcl + etalcl) * e_preg_cl^PREG
+    cl  <- exp(lcl + etalcl) * cov_preg_cl^PREG
     vc  <- exp(lvc + etalvc)
     kel <- cl / vc
 

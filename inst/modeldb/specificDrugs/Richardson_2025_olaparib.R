@@ -54,7 +54,7 @@ Richardson_2025_olaparib <- function() {
       reference_category = NULL,
       notes = paste(
         "Enters as a power model on Vc, normalised to a reference dose:",
-        "Vc = TVVc * (DOSE / 100)^e_dose_vc. The authors' NONMEM data set",
+        "Vc = TVVc * (DOSE / 100)^cov_dose_vc. The authors' NONMEM data set",
         "carried DOSE and a separate DOSEREF column and the model term was",
         "MU(V2) = LOG(TVV2) + LOG(DOSE/DOSEREF) * THETA(cov_V2) (template.txt",
         "and tokens.json in the Code Availability repository). Neither the",
@@ -66,7 +66,7 @@ Richardson_2025_olaparib <- function() {
         "considered this dose effect negligible because of the small THETA",
         "value (0.17 with 34% relative standard error). See the validation",
         "vignette Assumptions and deviations section - a different reference",
-        "dose D rescales Vc by (100 / D)^e_dose_vc and leaves the shape of the",
+        "dose D rescales Vc by (100 / D)^cov_dose_vc and leaves the shape of the",
         "dose dependence unchanged.",
         sep = " "
       ),
@@ -106,7 +106,7 @@ Richardson_2025_olaparib <- function() {
     lfdepot <- fixed(log(1)) ; label("Bioavailability F (unitless)")               # template.txt F1 = 1   ; INPUT1
 
     # Dose effect: power model on (DOSE / 100).
-    e_dose_vc <- 0.17 ; label("Power exponent on (DOSE / 100) for Vc (unitless)")              # Suppl Table 5 THETA3 = 0.17
+    cov_dose_vc <- 0.17 ; label("Power exponent on (DOSE / 100) for Vc (unitless)")              # Suppl Table 5 THETA3 = 0.17
 
     # IIV -- diagonal log-normal variances. Supplementary Table 5 reports these
     # as CV%; omega^2 = log(1 + CV^2), the inverse of the
@@ -130,7 +130,7 @@ Richardson_2025_olaparib <- function() {
     # normalised to the 100 mg reference anchor, equivalent to the authors'
     # MU(V2) = LOG(TVV2) + LOG(DOSE/DOSEREF) * THETA(cov_V2).
     cl  <- exp(lcl + etalcl)
-    vc  <- exp(lvc + etalvc) * (DOSE / 100)^e_dose_vc
+    vc  <- exp(lvc + etalvc) * (DOSE / 100)^cov_dose_vc
     vp  <- exp(lvp + etalvp)
     q   <- exp(lq  + etalq)
     ktr <- exp(lktr + etalktr)

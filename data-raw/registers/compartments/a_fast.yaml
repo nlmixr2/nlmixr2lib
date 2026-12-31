@@ -1,0 +1,10 @@
+names:
+- a_fast
+role: Bimodal disease-progression state for the fast-progression arm in Delor 2013
+  Alzheimer mixture-of-progression-rates PD model. Per-subject mixture weight selects
+  between this fast arm and the slow arm.
+example_models: Delor_2013_alzheimer.R
+notes: Distinct from the PBPK perfusion compartment `a_rapidly_perfused` above (different
+  mechanistic role).
+gloss: canonical bimodal-disease fast-progression arm
+section: PBPK organ-amount compartments (a_<organ> namespace)

@@ -20,12 +20,12 @@ Dumas_2026_immunoglobulin_allometryEstimated <- function() {
       notes = "Baseline (time-fixed) body weight; power scaling (WT/70)^0.939 on CL and Q and (WT/70)^0.528 on Vc and Vp (Dumas 2026 Table 2; Listing S1 $PK). Cohort range 16.4-135 kg (Table 1).",
       source_name = "BWT"
     ),
-    IGG = list(
+    IMMUNOGLOBULIN_G = list(
       description = "Pre-treatment (baseline) serum total IgG concentration",
       units = "g/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Not a covariate effect: sets the initial condition of both compartments (central(0) = IGG * vc, peripheral1(0) = IGG * vp), assuming pre-dose steady-state distribution because every subject entered on stable replacement therapy (Dumas 2026 Methods; Listing S1 A_0(1) = BIGG*V1, A_0(2) = BIGG*V2). The source dataset carried mg/dL (Listing S1 'BIGG = baseline total IGG LEVEL MEAN=989 mg/dL'); divide by 100 to get g/L. Set IGG = 0 to simulate exogenous IgG alone from an empty system.",
+      notes = "Not a covariate effect: sets the initial condition of both compartments (central(0) = IMMUNOGLOBULIN_G * vc, peripheral1(0) = IMMUNOGLOBULIN_G * vp), assuming pre-dose steady-state distribution because every subject entered on stable replacement therapy (Dumas 2026 Methods; Listing S1 A_0(1) = BIGG*V1, A_0(2) = BIGG*V2). The source dataset carried mg/dL (Listing S1 'BIGG = baseline total IMMUNOGLOBULIN_G LEVEL MEAN=989 mg/dL'); divide by 100 to get g/L. Set IMMUNOGLOBULIN_G = 0 to simulate exogenous IgG alone from an empty system.",
       source_name = "BIGG"
     ),
     SAMPLE_CENTRAL_LAB = list(
@@ -69,8 +69,8 @@ Dumas_2026_immunoglobulin_allometryEstimated <- function() {
 
     # Allometric exponents. Listing S1: THETA(7) is shared by CL and Q,
     # THETA(8) is shared by V1 and V2.
-    e_wt_cl_q  <- 0.939; label("Allometric exponent on CL and Q (unitless)")    # Table 2: 'Allometric clearance' = 0.939 (RSE 6.69%)
-    e_wt_vc_vp <- 0.528; label("Allometric exponent on Vc and Vp (unitless)")   # Table 2: 'Allometric volume' = 0.528 (RSE 11.3%)
+    cov_wt_cl_q  <- 0.939; label("Allometric exponent on CL and Q (unitless)")    # Table 2: 'Allometric clearance' = 0.939 (RSE 6.69%)
+    cov_wt_vc_vp <- 0.528; label("Allometric exponent on Vc and Vp (unitless)")   # Table 2: 'Allometric volume' = 0.528 (RSE 11.3%)
 
     # IIV. Table 2 reports %CV; omega^2 = log(1 + CV^2) reproduces the
     # Listing S1 $OMEGA values (0.0549, 0.0308, 2.37). No IIV on Q
@@ -85,10 +85,10 @@ Dumas_2026_immunoglobulin_allometryEstimated <- function() {
     propSd_lb <- 0.0808; label("Proportional residual error, routine central-laboratory samples (fraction)") # Table 2: Proportional error (SDTM.LB) = 0.0808
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl_q
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc_vp
-    vp <- exp(lvp + etalvp) * (WT / 70)^e_wt_vc_vp
-    q  <- exp(lq) * (WT / 70)^e_wt_cl_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl_q
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc_vp
+    vp <- exp(lvp + etalvp) * (WT / 70)^cov_wt_vc_vp
+    q  <- exp(lq) * (WT / 70)^cov_wt_cl_q
 
     kel <- cl / vc
     k12 <- q / vc
@@ -98,8 +98,8 @@ Dumas_2026_immunoglobulin_allometryEstimated <- function() {
     # the pre-treatment level in both compartments (Listing S1 A_0).
     d/dt(central)     <- -kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
-    central(0)     <- IGG * vc
-    peripheral1(0) <- IGG * vp
+    central(0)     <- IMMUNOGLOBULIN_G * vc
+    peripheral1(0) <- IMMUNOGLOBULIN_G * vp
 
     Cc <- central / vc
     propSd_eff <- propSd * (1 - SAMPLE_CENTRAL_LAB) + propSd_lb * SAMPLE_CENTRAL_LAB

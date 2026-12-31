@@ -1,0 +1,20 @@
+names:
+- ndmsil
+role: N-desmethyl sildenafil (UK-103,320), the principal circulating metabolite of
+  the PDE5 inhibitor sildenafil, formed by CYP3A4 (about 79%) and CYP2C9 (about 20%)
+  N-demethylation. It retains roughly 50% of the parent's in-vitro PDE5 potency, so
+  exposure targets for sildenafil in infants are often stated as sildenafil AUC plus
+  half the metabolite AUC.
+source_aliases:
+- alias: DMS
+  note: '`DMS` -- the abbreviation used throughout Rhee 2022 (`V_DMS/F''`, `CL_DMS/F''`).'
+  from: bullet
+example_models: Rhee_2022_sildenafil.R
+notes: Follows the `ndm<drug>` contraction of `ndmsel`, `ndmima`, `ndmclb` and `ndmenz`,
+  so the suffix reads as `n-desmethyl-sil`. The founding model assumes every sildenafil
+  molecule eliminated forms the metabolite, on a molar basis; the metabolite volume
+  and clearance are apparent with respect to that assumption (the paper's `F'`), so
+  the predicted concentration is the measured one even if the true fraction metabolised
+  is lower.
+gloss: canonical N-desmethyl-sildenafil suffix
+section: Metabolite / sibling-drug / payload suffixes

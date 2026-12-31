@@ -67,8 +67,8 @@ for review.
 | `lvc` (Vc) | 1.52 L | Table 2, point estimate (RSE 9.64%) |
 | `lq` (Q) | 0.931 L/h | Table 2, point estimate (RSE 16.3%) |
 | `lvp` (Vp) | 3.11 L | Table 2, point estimate (RSE 4.23%) |
-| `e_wt_cl_q` | 0.587 | Table 2, "BWT on CL and Q" (RSE 12.4%) |
-| `e_wt_vc_vp` | 0.483 | Table 2, "BWT on Vc and Vp" (RSE 17.7%) |
+| `cov_wt_cl_q` | 0.587 | Table 2, "BWT on CL and Q" (RSE 12.4%) |
+| `cov_wt_vc_vp` | 0.483 | Table 2, "BWT on Vc and Vp" (RSE 17.7%) |
 | Reference weight 20 kg | n/a | Table 2 footnote b ("Centered on a body weight of 20 kg") |
 | Exponents estimated, not fixed | n/a | Table 2 footnote c (CIs exclude 0.75 / 1) |
 | `etalcl`, `etalvc`, `etalq`, `etalvp` | 0.170, 0.0944, 0.563, 0.0236 | Table 2, omega^2 column (reported directly) |
@@ -318,7 +318,7 @@ interval. Because elimination is linear, that is exactly `Dose / CL`, and the
 
 ```{r auc-identity}
 auc_1dose <- t3_cmp$auc_month[t3_cmp$regimen == "4 mg/kg Q4W"]
-cl_at_wt  <- CL * (wt_sim / 20)^ui$theta[["e_wt_cl_q"]]
+cl_at_wt  <- CL * (wt_sim / 20)^ui$theta[["cov_wt_cl_q"]]
 auc_closed <- 4 * wt_sim / cl_at_wt
 
 cat(sprintf("AUC from the auc_tau state: %.4f ug*h/mL\n", auc_1dose))

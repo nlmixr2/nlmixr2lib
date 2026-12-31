@@ -1,0 +1,40 @@
+names:
+- VASCACC_AVF1N
+type: binary
+scope: general
+units: (binary)
+description: '1 = the haemodialysis session was performed through an arteriovenous
+  fistula cannulated in a SINGLE-needle setup (one needle alternately draws and returns
+  blood, so a fraction of already-dialysed blood is recirculated); 0 = any other access
+  type. Per-subject (or per-session) indicator describing how the patient is cannulated
+  for extracorporeal therapy, as distinct from the circuit-setting covariates `BFR`
+  / `DFR` / `Q_CVVH` (flow rates) and the therapy-presence flags `RRT_HEMODIAL_STATUS`
+  / `RRT_HEMODIAL_ACTIVE`. Access type matters pharmacokinetically because it changes
+  the effective solute presentation to the dialyser: a single-needle fistula recirculates
+  blood, so the nominal pump blood flow rate overstates the flow of undialysed blood
+  reaching the membrane.'
+reference_category: 0 (tunnelled dialysis catheter, TDC), shared with the sister canonical
+  `VASCACC_AVF2N`; the pair decomposes the three-level access classification (TDC
+  / AVF single-needle / AVF double-needle) into two binary indicators with TDC as
+  the implicit reference (both indicators 0).
+source_aliases:
+- alias: CVC0SN1DN2
+  note: '`CVC0SN1DN2` (three-level integer selector, 0 = TDC, 1 = single-needle AVF,
+    2 = double-needle AVF; decompose to binary indicators) -- used in `Kong_2025_piperacillin_tazobactam.R`
+    (ESM NONMEM `$PK`: `LGT_TAZ = THETA(18)`; `IF(CVC0SN1DN2.EQ.1) LGT_TAZ = THETA(19)`;
+    `IF(CVC0SN1DN2.EQ.2) LGT_TAZ = THETA(20)`).'
+  from: bullet
+example_models: Kong_2025_piperacillin_tazobactam.R
+notes: Sister canonical to `VASCACC_AVF2N`. Decomposed-binary-indicator encoding follows
+  the register's settled convention for multi-level categoricals (`RENALIMP_MILD`
+  / `RENALIMP_MOD` / `RENALIMP_SEV`, the parallel `HEPIMP_*` family, and `RACE_<GROUP>`);
+  an integer selector column was explicitly rejected because it would imply an ordering
+  between access types that does not exist. Kong 2025 additionally applied a time-averaged
+  blood flow rate for single-needle sessions when computing `BFR` (Methods 2.4), so
+  a model that carries both `VASCACC_AVF1N` and `BFR` should document in `covariateData`
+  notes whether the recirculation correction has already been folded into the supplied
+  `BFR` values. General scope because vascular access type is a universally recorded
+  haemodialysis patient characteristic and is a plausible determinant of effective
+  dialyser clearance in any ESKD antibiotic popPK.
+gloss: canonical for single-needle arteriovenous-fistula vascular-access indicator
+section: Renal-replacement-therapy (RRT) family -- section-header policy

@@ -1,0 +1,25 @@
+names:
+- VP_INDIV
+type: continuous
+scope: specific
+units: L
+description: 'Individual point estimate of the modelled drug''s first peripheral volume
+  of distribution, supplied per-subject as a fixed data column. Companion to `CL_INDIV`
+  and `VC_INDIV` in sequential PK->PD encodings. Units: document per-model via `covariateData[[VP_INDIV]]$units`.'
+source_aliases:
+- alias: V2I
+  note: '`V2I` -- used in `Friberg_2002_paclitaxel.R` (NM-TRAN data column for per-subject
+    paclitaxel V2).'
+  from: header
+example_models:
+- Friberg_2002_paclitaxel.R
+- Wahlby_2004_paclitaxel_myelosuppression.R
+- Cerou_2024_amcenestrant.R
+- Cerou_2024_amcenestrant_ameera12.R
+- Du_2026_cendakimab.R
+notes: 'Reference: used directly inside `model` as `VP_INDIV` in place of an estimated
+  `vp <- exp(lvp + etalvp)`. See `CL_INDIV` notes for the broader convention. For
+  models requiring a second peripheral compartment, register `VP2_INDIV` (and add
+  a follow-on entry to this register) when a second model legitimately needs it.'
+gloss: canonical for per-subject empirical-Bayes peripheral volume of distribution
+section: Drug exposure metrics

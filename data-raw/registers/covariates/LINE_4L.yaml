@@ -1,0 +1,26 @@
+names:
+- LINE_4L
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the analyzed treatment is the subject's fourth line of therapy (4L),
+  i.e. the subject received exactly **three** prior anticancer regimens; 0 = otherwise.
+  Time-fixed per subject.
+reference_category: 0. Paired with `LINE_5L` to decompose a three-level prior-regimen
+  covariate (2 / 3 / 4 prior regimens) whose reference level is two prior regimens
+  (third line, both indicators 0) in `Wu_2025_idecabtageneVicleucel_*`.
+example_models:
+- Wu_2025_idecabtageneVicleucel_auc.R
+- Wu_2025_idecabtageneVicleucel_pfs.R
+- Wu_2025_idecabtageneVicleucel_orr.R
+- Wu_2025_idecabtageneVicleucel_crs_anti_il6.R
+- Wu_2025_idecabtageneVicleucel_crs_corticosteroid.R
+- Wu_2025_idecabtageneVicleucel_dose_orr.R
+- Wu_2025_idecabtageneVicleucel_dose_pfs.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_anti_il6.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_corticosteroid.R
+notes: The exact-line sibling anticipated in the `LINE_4L_PLUS` Notes; use it instead
+  of `LINE_4L_PLUS` when a source estimates separate effects for four and five or
+  more lines. See `LINE_3L` for the `N prior regimens -> line N + 1` mapping rule.
+gloss: canonical for fourth-line-therapy indicator
+section: Oncology

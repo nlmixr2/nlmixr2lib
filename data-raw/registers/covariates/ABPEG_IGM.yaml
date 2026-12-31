@@ -1,0 +1,38 @@
+names:
+- ABPEG_IGM
+type: continuous
+scope: general
+units: (model-specific)
+description: 'Anti-PEG IgM antibody level on the originating assay''s arbitrary scale,
+  measured before the first dose of a PEGylated drug. Member of the `ABPEG_<isotype>`
+  family described above. Baseline (one value per subject), not time-varying, unless
+  a source explicitly re-measures it per exposure phase. Units: assay-specific arbitrary
+  scale (mean fluorescence intensity for the founding assay); document per-model via
+  `covariateData[[ABPEG_IGM]]$units`.'
+source_aliases:
+- alias: IgMprior
+  note: '`IgMprior` / `IgMprior PIAd12` -- the same quantity in the Wurthwein 2025
+    running text and figure captions.'
+  from: bullet
+- alias: IGMPLOG
+  note: '`IGMPLOG` (natural log of `IGMP`) / `anti-PEG IgMprior` -- Siebel 2022 ESM
+    Section 3 control stream and Table 3; store the linear level and take the log
+    in `model()`.'
+  from: bullet
+example_models:
+- Wurthwein_2025_pegasparaginase_hrPostinduction.R
+- Wurthwein_2025_pegasparaginase_r2ea.R
+- Siebel_2022_pegasparaginase.R
+notes: 'Reference: enters as a hockey stick above an assay cut point. Cut points observed:
+  3.67 on the linear scale (1.3 on the natural-log scale), estimated in NONMEM by
+  Siebel 2022 and held fixed by Wurthwein 2025; 2 on the linear scale, the assay cut
+  point of Khalil 2022. The founding paper illustrates why the effect is usually gated
+  to the first dose: anti-PEG levels fall sharply once dosing starts (Wurthwein 2025
+  ESM Section 2.2 and Fig. S2, ''A marked decrease in antibody levels from prior to
+  after administration is apparent following the first dose''), so a baseline level
+  is informative about the first exposure and progressively less so afterwards. Clinical
+  relevance is dose-dependent and worth recording per-model: Wurthwein 2025 Section
+  4.2 judges the effect ''of rather limited relevance given the currently used high
+  PEG-ASNase dosages but might become more relevant when down-titrating dosages''.'
+gloss: canonical for pre-existing anti-polyethylene-glycol IgM antibody level
+section: Concomitant / prior medication

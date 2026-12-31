@@ -1,0 +1,31 @@
+names:
+- TRT_TOZINAMERAN
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary vaccine-product indicator: 1 = the subject''s mRNA COVID-19 vaccine
+  (the primary series, or the booster where the model is of a booster response; documented
+  per model) was BNT162b2 (tozinameran, Pfizer-BioNTech Comirnaty), 0 = it was another
+  vaccine. A per-subject property of the vaccine received.'
+reference_category: 0. **The reference differs by model and must be documented per
+  model**; in `dePillis_2025_covid19Vaccine.R` every subject received one of two mRNA
+  vaccines, so 0 means mRNA-1273 (elasomeran, Moderna). In the Ponce 2025 models the
+  indicator is the *booster* product (every subject's primary series was BNT162b2),
+  and 0 again means mRNA-1273.
+source_aliases:
+- alias: dose1Type
+  note: '`dose1Type` (`Pfizer` vs `Moderna`) / `D` -- de Pillis 2025 data column and
+    Eq. 8.'
+  from: bullet
+example_models:
+- dePillis_2025_covid19Vaccine.R
+- Ponce_2025_covid19Vaccine_wtIgG.R
+- Ponce_2025_covid19Vaccine_wtIgA.R
+- Ponce_2025_covid19Vaccine_ba1IgG.R
+- Ponce_2025_covid19Vaccine_ba1IgA.R
+notes: Specific scope. Well-formed member of the `TRT_<INN>` family (`TRT_EPHEDRINE`,
+  `TRT_RIFAMPICIN`), named with the INN of the vaccine's active substance. Register
+  `TRT_ELASOMERAN` as the sibling when a model takes mRNA-1273 as the non-reference
+  product.
+gloss: canonical for BNT162b2 (tozinameran) vaccine-product indicator
+section: Formulation / assay / study

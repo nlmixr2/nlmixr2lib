@@ -1,0 +1,26 @@
+names:
+- PRIOR_DISEASE_MODIFYING_THERAPY
+type: binary
+scope: general
+units: (binary)
+description: 1 = the patient had previously been treated with a disease-modifying
+  therapy (DMT) for multiple sclerosis (an interferon beta, glatiramer acetate, an
+  S1P modulator, a monoclonal antibody, etc.) before the analysed treatment; 0 = treatment-naive
+  for DMTs.
+reference_category: 0 (no previous DMT).
+source_aliases:
+- alias: STRAFA2
+  note: '`STRAFA2` -- the randomization stratification factor carried in the Valenzuela
+    2022 exposure-ARR control stream; Table 2 names the effect ''Previous DMT on treatment
+    means''.'
+  from: bullet
+- alias: DMT
+  note: '`DMT` / `previous DMT` -- Valenzuela 2022 Table 1.'
+  from: bullet
+example_models: Valenzuela_2022_ponesimod_arr.R
+notes: Member of the `PRIOR_<class>` family. The look-back window (any time, or within
+  the last 2 years) differs between trials; record the source definition in `covariateData[[PRIOR_DISEASE_MODIFYING_THERAPY]]$notes`.
+  Distinct from `PRIOR_SYSTEMIC_IMMUNOTHERAPY` (immune-mediated skin disease) and
+  `PRIOR_BIO` (prior biologics).
+gloss: canonical for previous disease-modifying therapy indicator in multiple sclerosis
+section: Concomitant / prior medication

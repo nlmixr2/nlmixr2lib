@@ -1,0 +1,26 @@
+names:
+- TE_RESIST_MBV_ONTX
+type: binary
+scope: specific
+units: (binary)
+description: 1 = a treatment-emergent cytomegalovirus mutation conferring resistance
+  to maribavir was detected **while the subject was receiving maribavir** (the 8-week
+  treatment phase), 0 = no such mutation detected during treatment -- including subjects
+  whose mutation was first detected only after the end of treatment. The nested during-treatment
+  subset of `TE_RESIST_MBV`.
+reference_category: 0 (no treatment-emergent maribavir-resistance mutation detected
+  during treatment).
+example_models: Song_2024_maribavir_cmv_clearance_wk8.R
+notes: '**Nested inside `TE_RESIST_MBV`**: `TE_RESIST_MBV_ONTX = 1` implies `TE_RESIST_MBV
+  = 1`, and the converse does not hold. In SOLSTICE 47 of 231 patients were positive
+  on this definition and 60 on the any-time one, the other 13 being detected after
+  the end of treatment (Song 2024 Table 4). Song 2024 fits the two definitions in
+  different models -- this one for the week-8 primary endpoint, the any-time one for
+  the week-16 key secondary endpoint, whose follow-up window includes the post-treatment
+  detections -- so the coefficients are not interchangeable. All 47 on-treatment detections
+  were in week-8 non-responders. Like its parent, an on-study outcome used as a predictor,
+  so a model using it is a descriptive association rather than a baseline prognostic
+  one. Scope: specific.'
+gloss: canonical for treatment-emergent maribavir-resistant CMV mutation detected
+  during maribavir treatment
+section: Infectious disease

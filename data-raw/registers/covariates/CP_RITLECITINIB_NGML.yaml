@@ -1,0 +1,26 @@
+names:
+- CP_RITLECITINIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous ritlecitinib plasma concentration, supplied directly as
+  a time-varying covariate column rather than computed from a coupled PK model. Used
+  in PD-only concentration-QTc linear mixed-effects models in which each ECG is paired
+  with a plasma sample drawn at the same nominal time point.
+source_aliases:
+- alias: Cijk
+  note: '`Cijk` / `CON1` (Huh 2025 Equation 1 and the Supplement 2 nlme call; observed
+    ritlecitinib plasma concentration time-matched to the ECG; no value transformation).'
+  from: bullet
+example_models: Huh_2025_ritlecitinib_QTcF.R
+notes: 'Reference: enters as the linear term `(slope + etaslope) * CP_RITLECITINIB_NGML`;
+  the slope is reported in ms per ng/mL, so no in-model unit rescaling is required.
+  Set to 0 for placebo records and outside the drug-exposure window. Specific scope;
+  parent ritlecitinib only. Follows the `CP_<drug>_<units>` family (`CP_ABROCITINIB_NGML`,
+  `CP_TUVUSERTIB_NGML`, `CP_FRUQUINTINIB_NGML`). The registry''s ritlecitinib population
+  PK model `Wojciechowski_2023_ritlecitinib_final.R` can generate this column''s trajectory.
+  Distinct from `CAV`, which the sibling Huh 2025 adverse-event models use for a time-weighted
+  average concentration.'
+gloss: canonical for instantaneous ritlecitinib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

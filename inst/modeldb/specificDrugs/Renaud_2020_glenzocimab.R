@@ -80,14 +80,14 @@ Renaud_2020_glenzocimab <- function() {
     lic50 <- log(0.924); label("Glenzocimab concentration for half-maximal inhibition at a 500 mg dose (ug/mL)")  # Table 2 'IC50 (ug/mL)' = 0.924
     limax <- log(72.9); label("Maximum reduction in platelet aggregation at a platelet count of 220 x 10^9/L; percentage points (%)")  # Table 2 'Imax (%)' = 72.9
 
-    e_age_cl <- -0.304; label("Power exponent of age (/50 years) on CL (unitless)")  # Table 2 'beta Cl_tAGE' = -0.304
-    e_wt_cl <- 1.09; label("Power exponent of body weight (/70 kg) on CL (unitless)")  # Table 2 'beta Cl_tBW' = 1.09
-    e_creat_cl <- -0.566; label("Power exponent of creatinine (/0.79 mg/dL) on CL (unitless)")  # Table 2 'beta Cl_tCRE' = -0.566
-    e_wt_vc <- 0.694; label("Power exponent of body weight (/70 kg) on V1 (unitless)")  # Table 2 'beta V1_tBW' = 0.694
-    e_age_q <- -0.318; label("Power exponent of age (/50 years) on Q (unitless)")  # Table 2 'beta Q_tAGE' = -0.318
-    e_wt_q <- 0.812; label("Power exponent of body weight (/70 kg) on Q (unitless)")  # Table 2 'beta Q_tBW' = 0.812
-    e_dose_ic50 <- -0.989; label("Power exponent of total dose (/500 mg) on IC50 (unitless)")  # Table 2 'beta IC50_tDOSE' = -0.989
-    e_plt_imax <- 0.17; label("Power exponent of platelet count (/220 x 10^9/L) on Imax (unitless)")  # Table 2 'beta Imax_tPLT' = 0.17
+    cov_age_cl <- -0.304; label("Power exponent of age (/50 years) on CL (unitless)")  # Table 2 'beta Cl_tAGE' = -0.304
+    cov_wt_cl <- 1.09; label("Power exponent of body weight (/70 kg) on CL (unitless)")  # Table 2 'beta Cl_tBW' = 1.09
+    cov_creat_cl <- -0.566; label("Power exponent of creatinine (/0.79 mg/dL) on CL (unitless)")  # Table 2 'beta Cl_tCRE' = -0.566
+    cov_wt_vc <- 0.694; label("Power exponent of body weight (/70 kg) on V1 (unitless)")  # Table 2 'beta V1_tBW' = 0.694
+    cov_age_q <- -0.318; label("Power exponent of age (/50 years) on Q (unitless)")  # Table 2 'beta Q_tAGE' = -0.318
+    cov_wt_q <- 0.812; label("Power exponent of body weight (/70 kg) on Q (unitless)")  # Table 2 'beta Q_tBW' = 0.812
+    cov_dose_ic50 <- -0.989; label("Power exponent of total dose (/500 mg) on IC50 (unitless)")  # Table 2 'beta IC50_tDOSE' = -0.989
+    cov_plt_imax <- 0.17; label("Power exponent of platelet count (/220 x 10^9/L) on Imax (unitless)")  # Table 2 'beta Imax_tPLT' = 0.17
 
     # Monolix log-normal SDs (Table 2 'Standard deviations') squared to variances;
     # covariances = r * omega_i * omega_j from Table 2 'Correlations'.
@@ -108,9 +108,9 @@ Renaud_2020_glenzocimab <- function() {
   model({
     # Individual PK parameters (Renaud 2020 Eq. 3 power covariate model with
     # log-normal IIV; references 70 kg, 50 years, 0.79 mg/dL)
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * (AGE / 50)^e_age_cl * (CREAT / 0.79)^e_creat_cl
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
-    q <- exp(lq + etalq) * (WT / 70)^e_wt_q * (AGE / 50)^e_age_q
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * (AGE / 50)^cov_age_cl * (CREAT / 0.79)^cov_creat_cl
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
+    q <- exp(lq + etalq) * (WT / 70)^cov_wt_q * (AGE / 50)^cov_age_q
     vp <- exp(lvp + etalvp)
 
     kel <- cl / vc
@@ -127,8 +127,8 @@ Renaud_2020_glenzocimab <- function() {
     # IC50 (reference 500 mg) and platelet-count covariate on Imax (reference
     # 220 x 10^9/L); Base_PPA has no IIV.
     rbase <- exp(lrbase)
-    ic50 <- exp(lic50 + etalic50) * (DOSE / 500)^e_dose_ic50
-    imax <- exp(limax) * (PLT / 220)^e_plt_imax
+    ic50 <- exp(lic50 + etalic50) * (DOSE / 500)^cov_dose_ic50
+    imax <- exp(limax) * (PLT / 220)^cov_plt_imax
     PPA <- rbase - imax * Cc / (ic50 + Cc)
 
     # Combined error (Renaud 2020 Eq. 5, Monolix combined1: sd = a1 + b1 * f)

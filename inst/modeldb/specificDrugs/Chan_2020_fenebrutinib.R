@@ -41,7 +41,7 @@ Chan_2020_fenebrutinib <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = paste(
-        "Enters CL/F as exp((AGE / 48)^e_age_cl), exactly as printed in",
+        "Enters CL/F as exp((AGE / 48)^cov_age_cl), exactly as printed in",
         "Model S1 ('CLAGE = ((AGE/48)**THETA(22))' then",
         "'CLCOV = EXP(CLAGE)*EXP(CLPAT)'). 48 years is the pooled",
         "analysis-set median (Table S2, 'All' column, median 48, range",
@@ -201,22 +201,22 @@ Chan_2020_fenebrutinib <- function() {
     lq <- log(52.8); label("Apparent first intercompartmental clearance Q1/F (L/h)")  # Table I, theta4 'Q1/F' = 52.8 L/h (95% CI 44.1-63.2)
     lvp2 <- log(273); label("Apparent second peripheral volume V3/F (L)")  # Table I, theta5 'V3/F' = 273 L (95% CI 222-336)
     lq2 <- log(4.47); label("Apparent second intercompartmental clearance Q2/F (L/h)")  # Table I, theta6 'Q2/F' = 4.47 L/h (95% CI 3.73-5.36)
-    lnn <- log(14.9); label("Number of transit compartments NTR; reference: capsule, fasted (unitless)")  # Table I, theta7 'NTR' = 14.9 (95% CI 13.0-17.1)
+    lntr <- log(14.9); label("Number of transit compartments NTR; reference: capsule, fasted (unitless)")  # Table I, theta7 'NTR' = 14.9 (95% CI 13.0-17.1)
     lmtt <- log(0.849); label("Mean transit time MTT; (reference: fasted, no PPI) (h)")  # Table I, theta8 'MTT' = 0.849 h (95% CI 0.755-0.954)
     lfdepot <- fixed(log(1)); label("Relative bioavailability F1; reference (unitless)")  # Model S1 'TVF1 = 1' (no THETA)
 
     # Covariate effects, all multiplicative as exp(theta * indicator) in
     # Model S1; values are log(back-transformed Table I value).
-    e_fed_mtt <- log(1.43); label("Log fed effect on MTT (unitless)")  # Table I, theta11 'Food effect on MTT' = 1.43 (95% CI 1.22-1.68)
-    e_conmed_ppi_mtt <- log(0.835); label("Log PPI effect on MTT (unitless)")  # Table I, theta12 'PPI effect on MTT' = 0.835 (95% CI 0.692-1.01)
-    e_ppi_fed_mtt <- log(2.26); label("Log PPI-by-fed interaction effect on MTT (unitless)")  # Table I, theta13 'PPI and food effect on MTT' = 2.26 (95% CI 1.78-2.86)
-    e_conmed_ppi_f <- log(0.657); label("Log PPI effect on F1 (unitless)")  # Table I, theta14 'PPI effect on F1' = 0.657 (95% CI 0.568-0.759)
-    e_ppi_fed_f <- log(0.693); label("Log PPI-by-fed interaction effect on F1 (unitless)")  # Table I, theta15 'PPI and food effect on F1' = 0.693 (95% CI 0.611-0.785)
-    e_fed_nn <- log(0.864); label("Log fed effect on NTR (unitless)")  # Table I, theta16 'Food effect on NTR' = 0.864 (95% CI 0.45-1.66)
-    e_tablet_nn <- log(0.049); label("Log tablet-formulation effect on NTR (unitless)")  # Table I, theta17 'Tablet effect on NTR' = 0.049 (95% CI 0.0287-0.0838)
-    e_conmed_ppi_cl <- log(0.663); label("Log PPI effect on CL/F (unitless)")  # Table I, theta20 'PPI effect on CL/F' = 0.663 (95% CI 0.650-0.675); Results '33.7%' decrease
-    e_age_cl <- -0.161; label("Age exponent inside exp((AGE/48)^e_age_cl) on CL/F (unitless)")  # Table I, theta22 'Age effect on CL/F' = -0.161 (RSE 41.4%; 95% CI -0.291 to -0.0304); not log-transformed
-    e_healthy_cl <- log(1.52); label("Log healthy-volunteer effect on CL/F (unitless)")  # Table I, theta23 'Healthy volunteer effect on CL/F' = 1.52 (95% CI 1.27-1.82); Results '52% higher'
+    cov_fed_mtt <- log(1.43); label("Log fed effect on MTT (unitless)")  # Table I, theta11 'Food effect on MTT' = 1.43 (95% CI 1.22-1.68)
+    cov_conmed_ppi_mtt <- log(0.835); label("Log PPI effect on MTT (unitless)")  # Table I, theta12 'PPI effect on MTT' = 0.835 (95% CI 0.692-1.01)
+    cov_ppi_fed_mtt <- log(2.26); label("Log PPI-by-fed interaction effect on MTT (unitless)")  # Table I, theta13 'PPI and food effect on MTT' = 2.26 (95% CI 1.78-2.86)
+    cov_conmed_ppi_f <- log(0.657); label("Log PPI effect on F1 (unitless)")  # Table I, theta14 'PPI effect on F1' = 0.657 (95% CI 0.568-0.759)
+    cov_ppi_fed_f <- log(0.693); label("Log PPI-by-fed interaction effect on F1 (unitless)")  # Table I, theta15 'PPI and food effect on F1' = 0.693 (95% CI 0.611-0.785)
+    cov_fed_ntr <- log(0.864); label("Log fed effect on NTR (unitless)")  # Table I, theta16 'Food effect on NTR' = 0.864 (95% CI 0.45-1.66)
+    cov_tablet_ntr <- log(0.049); label("Log tablet-formulation effect on NTR (unitless)")  # Table I, theta17 'Tablet effect on NTR' = 0.049 (95% CI 0.0287-0.0838)
+    cov_conmed_ppi_cl <- log(0.663); label("Log PPI effect on CL/F (unitless)")  # Table I, theta20 'PPI effect on CL/F' = 0.663 (95% CI 0.650-0.675); Results '33.7%' decrease
+    cov_age_cl <- -0.161; label("Age exponent inside exp((AGE/48)^cov_age_cl) on CL/F (unitless)")  # Table I, theta22 'Age effect on CL/F' = -0.161 (RSE 41.4%; 95% CI -0.291 to -0.0304); not log-transformed
+    cov_healthy_cl <- log(1.52); label("Log healthy-volunteer effect on CL/F (unitless)")  # Table I, theta23 'Healthy volunteer effect on CL/F' = 1.52 (95% CI 1.27-1.82); Results '52% higher'
 
     # Inter-individual variability (Table I omega^2 values). Model S1 also
     # carries ETA(3)-ETA(7) on V2/F, Q1/F, V3/F, Q2/F and NTR, but Table I
@@ -262,8 +262,8 @@ Chan_2020_fenebrutinib <- function() {
       oc4 * etaiov_f_4 + oc5 * etaiov_f_5
 
     # Individual disposition parameters (Model S1 $PK).
-    cl <- exp(lcl + etalcl) * exp(e_conmed_ppi_cl * CONMED_PPI) *
-      exp((AGE / 48)^e_age_cl) * exp(e_healthy_cl * DIS_HEALTHY)
+    cl <- exp(lcl + etalcl) * exp(cov_conmed_ppi_cl * CONMED_PPI) *
+      exp((AGE / 48)^cov_age_cl) * exp(cov_healthy_cl * DIS_HEALTHY)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp)
     q <- exp(lq)
@@ -271,12 +271,12 @@ Chan_2020_fenebrutinib <- function() {
     q2 <- exp(lq2)
 
     # Transit-compartment absorption (Model S1 NTRCOV / MTTCOV / F1COV).
-    nn <- exp(lnn) * exp(e_fed_nn * FED) * exp(e_tablet_nn * FORM_FENEBRUTINIB_TABLET)
-    mtt <- exp(lmtt + etalmtt) * exp(e_fed_mtt * FED) *
-      exp(e_conmed_ppi_mtt * CONMED_PPI) * exp(e_ppi_fed_mtt * CONMED_PPI * FED)
-    fdepot <- exp(lfdepot + etalfdepot + iov_f) * exp(e_conmed_ppi_f * CONMED_PPI) *
-      exp(e_ppi_fed_f * CONMED_PPI * FED)
-    ktr <- (nn + 1) / mtt
+    ntr <- exp(lntr) * exp(cov_fed_ntr * FED) * exp(cov_tablet_ntr * FORM_FENEBRUTINIB_TABLET)
+    mtt <- exp(lmtt + etalmtt) * exp(cov_fed_mtt * FED) *
+      exp(cov_conmed_ppi_mtt * CONMED_PPI) * exp(cov_ppi_fed_mtt * CONMED_PPI * FED)
+    fdepot <- exp(lfdepot + etalfdepot + iov_f) * exp(cov_conmed_ppi_f * CONMED_PPI) *
+      exp(cov_ppi_fed_f * CONMED_PPI * FED)
+    ktr <- (ntr + 1) / mtt
 
     kel <- cl / vc
     k12 <- q / vc
@@ -295,9 +295,9 @@ Chan_2020_fenebrutinib <- function() {
     # the input.
     tstar <- tad(central)
     if (tstar < 0.001) tstar <- 0.001
-    lognfac <- 0.5 * log(2 * 3.1415926 * nn) + nn * log(nn) - nn +
-      log(1 + 1 / (12 * nn) + 1 / (288 * nn * nn))
-    trInput <- exp(log(podo(central) * fdepot) + nn * log(ktr * tstar) + log(ktr) -
+    lognfac <- 0.5 * log(2 * 3.1415926 * ntr) + ntr * log(ntr) - ntr +
+      log(1 + 1 / (12 * ntr) + 1 / (288 * ntr * ntr))
+    trInput <- exp(log(podo(central) * fdepot) + ntr * log(ktr * tstar) + log(ktr) -
       ktr * tstar - lognfac)
 
     d/dt(central) <- trInput - (kel + k12 + k13) * central + k21 * peripheral1 + k31 * peripheral2

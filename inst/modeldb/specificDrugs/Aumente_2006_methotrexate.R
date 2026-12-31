@@ -116,7 +116,7 @@ Aumente_2006_methotrexate <- function() {
   ini({
     # Structural parameters -- Wang 2023 Table 2, Aumente row. The paper
     # publishes a stratified pair for CL and for V1, so each stratum takes an
-    # explicit suffix per parameter-names.md 'Stratum-suffixed parameters'.
+    # explicit suffix per data-raw/registers/parameters/ 'Stratum-suffixed parameters'.
     # Neither stratum keeps the bare canonical name.
     #
     # No uncertainty (RSE, CI or SE) is reproduced in Wang 2023 for any of
@@ -130,7 +130,7 @@ Aumente_2006_methotrexate <- function() {
     # the older stratum's CL and both strata's V1 are linear in weight by the
     # published model form, so there is nothing to estimate for those and only
     # this one exponent takes a stratum suffix.
-    e_wt_cl_agelt10 <- 0.876; label("Power exponent of body weight on CL, age < 10 years (unitless)")  # Wang 2023 Table 2: exponent in '0.287 x Weight^0.876'
+    cov_wt_cl_agelt10 <- 0.876; label("Power exponent of body weight on CL, age < 10 years (unitless)")  # Wang 2023 Table 2: exponent in '0.287 x Weight^0.876'
 
     # Peripheral distribution. Aumente publishes MICRO-CONSTANTS rather than a
     # Q / Vp pair, and puts an eta on each of them, so lk12 / lk21 are kept as
@@ -163,7 +163,7 @@ Aumente_2006_methotrexate <- function() {
     # Individual PK parameters. The stratum switch is applied on the LOG scale
     # so that the etas stay mu-referenced: within each branch the linear
     # predictor is log(coefficient) + exponent * log(WT).
-    lclInd <- ageLt10 * (lcl_agelt10 + e_wt_cl_agelt10 * log(WT)) +
+    lclInd <- ageLt10 * (lcl_agelt10 + cov_wt_cl_agelt10 * log(WT)) +
       (1 - ageLt10) * (lcl_agege10 + log(WT))
     lvcInd <- ageLt10 * lvc_agelt10 + (1 - ageLt10) * lvc_agege10 + log(WT)
 

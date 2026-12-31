@@ -221,9 +221,9 @@ Cheng_2026_levamisole_mpbpk <- function() {
     # ---------------------------------------------------------------------
     # Physiological constants.
     # ---------------------------------------------------------------------
-    lrb      <- fixed(log(1))  ; label("Blood-to-plasma partition coefficient, Rb (unitless)")    # Methods, Calculation of basic PK parameters: "Rb ... was assumed to be 1"
+    lbpr      <- fixed(log(1))  ; label("Blood-to-plasma partition coefficient, Rb (unitless)")    # Methods, Calculation of basic PK parameters: "Rb ... was assumed to be 1"
     qco_ref  <- fixed(14.1)    ; label("Cardiac output at 1 kg body weight (L/h)")                # Eq. 8: Qco (L/h) = 14.1 * BW(kg)^0.75 (Brown 1997)
-    e_wt_qco <- fixed(0.75)    ; label("Allometric exponent on cardiac output (unitless)")        # Eq. 8 exponent 0.75
+    cov_wt_qco <- fixed(0.75)    ; label("Allometric exponent on cardiac output (unitless)")        # Eq. 8 exponent 0.75
 
     # ---------------------------------------------------------------------
     # Species blood volume as a fraction of body weight, from the literature
@@ -233,14 +233,14 @@ Cheng_2026_levamisole_mpbpk <- function() {
     # by dividing by the body weight the joint fit used for that species, so
     # each value reproduces the paper's Vb exactly at the paper's body weight.
     # ---------------------------------------------------------------------
-    fvb         <- fixed(0.0714) ; label("Blood volume fraction, human (L/kg)")   # Supplemental Table S1A human 5 L / 70 kg = 0.0714 L/kg (Sharma & Sharma 2018)
-    fvb_duck    <- fixed(0.0863) ; label("Blood volume fraction, duck (L/kg)")    # Supplemental Table S1A duck 86.3 mL/kg (Portman 1952)
-    fvb_rabbit  <- fixed(0.0509) ; label("Blood volume fraction, rabbit (L/kg)")  # Supplemental Table S1A rabbit 152.7 mL / 3 kg = 0.0509 L/kg (Baby 2014)
-    fvb_chicken <- fixed(0.1)    ; label("Blood volume fraction, chicken (L/kg)") # Supplemental Table S1A chicken "10%" of body weight (Newell & Shaffner 1950)
-    fvb_goat    <- fixed(0.070)  ; label("Blood volume fraction, goat (L/kg)")    # Supplemental Table S1A goat 70 mL/kg (Courtice 1943)
-    fvb_dog     <- fixed(0.084)  ; label("Blood volume fraction, dog (L/kg)")     # Supplemental Table S1A dog 84 mL/kg (Gibson 1938)
-    fvb_sheep   <- fixed(0.059)  ; label("Blood volume fraction, sheep (L/kg)")   # Supplemental Table S1A sheep 59 mL/kg (Hansard 1956)
-    fvb_pig     <- fixed(0.060)  ; label("Blood volume fraction, pig (L/kg)")     # Supplemental Table S1A pig 60 mL/kg (Bush 1955)
+    fvol_blood         <- fixed(0.0714) ; label("Blood volume fraction, human (L/kg)")   # Supplemental Table S1A human 5 L / 70 kg = 0.0714 L/kg (Sharma & Sharma 2018)
+    fvol_blood_duck    <- fixed(0.0863) ; label("Blood volume fraction, duck (L/kg)")    # Supplemental Table S1A duck 86.3 mL/kg (Portman 1952)
+    fvol_blood_rabbit  <- fixed(0.0509) ; label("Blood volume fraction, rabbit (L/kg)")  # Supplemental Table S1A rabbit 152.7 mL / 3 kg = 0.0509 L/kg (Baby 2014)
+    fvol_blood_chicken <- fixed(0.1)    ; label("Blood volume fraction, chicken (L/kg)") # Supplemental Table S1A chicken "10%" of body weight (Newell & Shaffner 1950)
+    fvol_blood_goat    <- fixed(0.070)  ; label("Blood volume fraction, goat (L/kg)")    # Supplemental Table S1A goat 70 mL/kg (Courtice 1943)
+    fvol_blood_dog     <- fixed(0.084)  ; label("Blood volume fraction, dog (L/kg)")     # Supplemental Table S1A dog 84 mL/kg (Gibson 1938)
+    fvol_blood_sheep   <- fixed(0.059)  ; label("Blood volume fraction, sheep (L/kg)")   # Supplemental Table S1A sheep 59 mL/kg (Hansard 1956)
+    fvol_blood_pig     <- fixed(0.060)  ; label("Blood volume fraction, pig (L/kg)")     # Supplemental Table S1A pig 60 mL/kg (Bush 1955)
 
     # ---------------------------------------------------------------------
     # Species-specific elimination clearance, Table 1 "Joint mPBPK" column, in
@@ -304,14 +304,14 @@ Cheng_2026_levamisole_mpbpk <- function() {
       (1 - isPig - isChicken) * exp(lkp)
 
     fvbSpecies <-
-      isDuck    * fvb_duck +
-      isRabbit  * fvb_rabbit +
-      isChicken * fvb_chicken +
-      isGoat    * fvb_goat +
-      isDog     * fvb_dog +
-      isSheep   * fvb_sheep +
-      isPig     * fvb_pig +
-      isHuman   * fvb
+      isDuck    * fvol_blood_duck +
+      isRabbit  * fvol_blood_rabbit +
+      isChicken * fvol_blood_chicken +
+      isGoat    * fvol_blood_goat +
+      isDog     * fvol_blood_dog +
+      isSheep   * fvol_blood_sheep +
+      isPig     * fvol_blood_pig +
+      isHuman   * fvol_blood
 
     clPerKg <-
       isDuck    * exp(lcl_duck) +
@@ -329,8 +329,8 @@ Cheng_2026_levamisole_mpbpk <- function() {
     #    two lumped tissue volumes assuming unit tissue density, and Eq. (11)
     #    for the split of cardiac output between them.
     # -------------------------------------------------------------------
-    rb   <- exp(lrb)
-    qco  <- qco_ref * WT^e_wt_qco
+    bpr   <- exp(lbpr)
+    qco  <- qco_ref * WT^cov_wt_qco
     vb   <- fvbSpecies * WT
     ft   <- frac_tissue1
     fd1  <- frac_qco_tissue1
@@ -348,19 +348,19 @@ Cheng_2026_levamisole_mpbpk <- function() {
     #    concentration Cp, and an intravenous bolus into `central` reproduces
     #    the paper's initial condition Cp(0) = Dose/(Vb*Rb) exactly.
     # -------------------------------------------------------------------
-    Cc <- central / (vb * rb)     # paper's Cp, the plasma concentration
+    Cc <- central / (vb * bpr)     # paper's Cp, the plasma concentration
     C1 <- peripheral1 / v1        # paper's C1, tissue 1 concentration
     C2 <- peripheral2 / v2        # paper's C2, tissue 2 concentration
 
     d/dt(depot) <- -ka * depot
 
     d/dt(central) <- ka * depot +
-      qco * fd1 * rb * (C1 / kp - Cc) +
-      qco * fd2 * rb * (C2 / kp - Cc) -
+      qco * fd1 * bpr * (C1 / kp - Cc) +
+      qco * fd2 * bpr * (C2 / kp - Cc) -
       cl * Cc
 
-    d/dt(peripheral1) <- qco * fd1 * rb * (Cc - C1 / kp)
-    d/dt(peripheral2) <- qco * fd2 * rb * (Cc - C2 / kp)
+    d/dt(peripheral1) <- qco * fd1 * bpr * (Cc - C1 / kp)
+    d/dt(peripheral2) <- qco * fd2 * bpr * (Cc - C2 / kp)
 
     f(depot) <- exp(lfdepot)
 

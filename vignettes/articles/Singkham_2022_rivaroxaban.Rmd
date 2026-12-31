@@ -51,10 +51,10 @@ The same information is available programmatically via
 | `lka` | log(0.697) 1/h | Table 2, ka |
 | `lcl` | log(4.19) L/h | Table 2, CL/F |
 | `lvc` | log(37.5) L | Table 2, V/F |
-| `e_crcl_cl` | 0.277 | Table 2, CrCl on CL/F; footnote c (Results text prints 0.278) |
-| `e_wt_vc` | 0.412 | Table 2, WT on V/F; footnote d |
-| `cl = exp(lcl + etalcl) * (CRCL / 57.5)^e_crcl_cl` | n/a | Table 2 footnote c |
-| `vc = exp(lvc) * (WT / 63)^e_wt_vc` | n/a | Table 2 footnote d; no IIV on V/F (Discussion) |
+| `cov_crcl_cl` | 0.277 | Table 2, CrCl on CL/F; footnote c (Results text prints 0.278) |
+| `cov_wt_vc` | 0.412 | Table 2, WT on V/F; footnote d |
+| `cl = exp(lcl + etalcl) * (CRCL / 57.5)^cov_crcl_cl` | n/a | Table 2 footnote c |
+| `vc = exp(lvc) * (WT / 63)^cov_wt_vc` | n/a | Table 2 footnote d; no IIV on V/F (Discussion) |
 | `etalcl` | 0.0470 (21.94% CV) | Table 2, IIV of CL/F; omega^2 = log(1 + CV^2) |
 | `etalka` | 0.455 (75.91% CV) | Table 2, IIV of ka; omega^2 = log(1 + CV^2) |
 | `addSd` | 0.092 mg/L | Table 2, RUV additive; Methods section 2.3 |
@@ -92,7 +92,7 @@ fig5 <- tibble::tribble(
 typ <- bands |>
   tidyr::crossing(dose = c(10, 15, 20)) |>
   mutate(
-    cl_typ = exp(th[["lcl"]]) * (crcl_mid / 57.5)^th[["e_crcl_cl"]],
+    cl_typ = exp(th[["lcl"]]) * (crcl_mid / 57.5)^th[["cov_crcl_cl"]],
     auc_typ = 1000 * dose / cl_typ
   ) |>
   left_join(fig5, by = c("crcl_band", "dose")) |>

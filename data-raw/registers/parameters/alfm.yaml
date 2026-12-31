@@ -1,0 +1,10 @@
+names:
+- alfm
+type: paper-named-param
+role: Paper-mechanistic mixing parameter; paper-specific meaning.
+example_models:
+- Suri_2018_brentuximab.R
+- Suri_2019_brentuximab.R
+- Zhou_2025_brentuximab.R
+gloss: canonical mixing-mixture parameter
+section: Paper-named mechanistic parameters

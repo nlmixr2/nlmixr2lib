@@ -1,0 +1,25 @@
+names:
+- prob_culture_pos
+role: Probability that a single sputum sample yields a positive mycobacterial culture
+  (MGIT signal), given the bacterial load inoculated into the tube, in a tuberculosis
+  bacterial-load model fitted to time-to-positivity data. Evaluated per sample at
+  each sampling visit, so it varies with time on treatment.
+source_aliases:
+- alias: P1
+  note: '`P1` / `Ppos` (Tanneau 2020 NONMEM code and Supplement Eq. A.4).'
+  from: header
+- alias: Ppos
+  note: '`P1` / `Ppos` (Tanneau 2020 NONMEM code and Supplement Eq. A.4).'
+  from: header
+example_models: Tanneau_2020_bedaquiline.R
+notes: 'A probability output in `[0, 1]`, not a concentration or an amount. A per-sample
+  measurement probability, distinct from `prob_scc` (the patient-level probability
+  of being in the culture-converted state of a multistate model): sputum culture conversion
+  is defined from two negative visits, each of which is several negative samples.
+  The founding model exposes it with a small placeholder additive residual because
+  the source likelihood is Bernoulli; the time-to-positivity of a positive sample
+  is a separate time-to-event part of the same model. A sample counted negative because
+  no signal appeared within the 42-day MGIT limit is not covered by this probability
+  alone.'
+gloss: canonical per-sample positive-culture probability output
+section: Survival / dropout cumulative-hazard compartments

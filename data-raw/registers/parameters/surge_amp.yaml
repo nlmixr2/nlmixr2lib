@@ -1,0 +1,19 @@
+names:
+- surge_amp
+type: paper-named-param
+role: 'Bare counterpart of `lsurge_amp`: peak amplitude of a surge modulator (unitless).
+  Carried on this scale when the source estimates a signed amplitude -- a negative
+  value inhibits (a dip), a positive value stimulates.'
+source_aliases:
+- alias: lsurge_amp
+  note: see `lsurge_amp`.
+  from: header
+- alias: MA
+  note: '`MA` -- Jauslin 2011 Table I (modulation amplitude, -24%).'
+  from: bullet
+example_models:
+- Tarning_2014b_piperaquine.R
+- Jauslin_2011_glucose_insulin.R
+notes: See `lsurge_amp` for the surge function and the family.
+gloss: canonical bare surge-function amplitude
+section: Paper-named mechanistic parameters

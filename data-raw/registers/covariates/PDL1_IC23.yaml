@@ -1,0 +1,24 @@
+names:
+- PDL1_IC23
+type: binary
+scope: general
+scope_qualifier: oncology
+units: (binary)
+description: Binary indicator of baseline PD-L1 expression on tumor-infiltrating immune
+  cells (IC score) in the IC2/3 tier. 1 = IC2/3, 0 = IC0/1. The IC score is the atezolizumab-program
+  immunohistochemistry tiering (IC0 / IC1 / IC2 / IC3) of the proportion of tumor
+  area occupied by PD-L1-stained tumor-infiltrating immune cells; IC2/3 is the high-expression
+  grouping. A different cell population from the tumor-cell tumor proportion score
+  carried by `PDL1_TUM` / `PDL1_TUM_POS`, so it is a separate column.
+reference_category: 0 (IC0/1).
+example_models: Morrissey_2019_atezolizumab_os.R
+notes: 'Use when the source dichotomises the IC score into IC2/3 versus IC0/1. A paper
+  that splits the tiers differently (for example IC3 versus IC0/1/2, or IC1/2/3 versus
+  IC0) needs its own indicator rather than a recoding of this one. Do not derive this
+  column from a tumor proportion score: TC and IC scores are scored on different cells
+  and are not interchangeable. The cut-off and assay (in the atezolizumab program,
+  the VENTANA SP142 assay with IC2/3 meaning PD-L1-stained immune cells covering at
+  least 5 percent of tumor area) should be recorded per model in `covariateData[[PDL1_IC23]]$notes`,
+  including whether the source restates them.'
+gloss: canonical for PD-L1 immune-cell IC2/3 tier indicator
+section: Oncology

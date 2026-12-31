@@ -1,0 +1,42 @@
+names:
+- CONMED_STEROID_TOPICAL
+type: binary
+scope: general
+units: (binary)
+description: '1 = concomitant topical corticosteroid (TCS) therapy applies, 0 = it
+  does not. Registered for dermatology models, where TCS is the background standard
+  of care and the decision to permit it is a first-order determinant of measured response.
+  Supports two temporal / hierarchical grains, which must be documented per model:
+  (i) TRIAL-ARM-LEVEL, where the indicator records whether the study protocol PERMITTED
+  background TCS in that arm -- the grain a model-based meta-analysis of published
+  aggregate data operates at; (ii) SUBJECT-LEVEL, where it records an individual patient''s
+  actual TCS use, time-fixed at baseline or time-varying per record.'
+reference_category: 0 (no concomitant topical corticosteroid therapy / a monotherapy
+  trial design).
+source_aliases:
+- alias: I_TCS
+  note: '`I_TCS` -- used in `Serrano_2026_atopicDermatitis_placebo_mbma.R` (Serrano
+    2026 Results 3.2: "I_TCS is a binary indicator taking a value of 1 for trials
+    with TCS concomitant therapy and 0 otherwise (trials without concomitant therapy)").'
+  from: bullet
+example_models:
+- Serrano_2026_atopicDermatitis_placebo_mbma.R
+- Briggs_2023_dupilumab_easi.R
+- Briggs_2023_dupilumab_iga.R
+notes: '**Distinct from `CONMED_STEROID`, which is SYSTEMIC corticosteroid administration
+  recorded per subject. The route and the usual grain both differ and the two columns
+  must never be substituted for one another** -- topical corticosteroids act locally
+  on the lesion being scored, whereas systemic corticosteroids are a disease-severity
+  / immunosuppression marker in the autoimmune and transplant models `CONMED_STEROID`
+  was registered for. Sibling of `CONMED_STEROID_SPARING` (a transplant protocol-level
+  minimisation decision) in the `CONMED_STEROID*` family; a subject may legitimately
+  carry `CONMED_STEROID` and `CONMED_STEROID_TOPICAL` simultaneously. When the indicator
+  is a trial-design permission rather than observed use, say so explicitly in `covariateData[[CONMED_STEROID_TOPICAL]]$notes`:
+  an arm that permitted TCS is not an arm in which every patient used it, and a future
+  subject-level extraction should not read a permission-grain coefficient as a use-grain
+  one. A future paper that needs to distinguish TCS potency class (e.g. low / mid
+  / high-potency) or a mandated versus as-needed regimen should register companion
+  canonicals rather than overloading this one. Companion to `CONMED_TCI` should a
+  topical-calcineurin-inhibitor indicator be needed.'
+gloss: canonical for concomitant TOPICAL corticosteroid therapy indicator
+section: Concomitant / prior medication

@@ -1,0 +1,36 @@
+names:
+- BLSTPB
+type: continuous
+scope: specific
+units: '%'
+description: Baseline percentage of circulating peripheral-blood leukocytes that are
+  blasts (immature lymphoid/myeloid precursor cells). Time-fixed baseline value. A
+  relative measure of circulating tumour burden in B-cell leukemia population PK analyses,
+  where it proxies the size of the target (CD22) sink available to an anti-CD22 antibody-drug
+  conjugate.
+source_aliases:
+- alias: BLSTPB
+  note: '`BLSTPB` -- used in `Garrett_2019_inotuzumab.R` (the source column name in
+    that paper''s NONMEM `$INPUT`).'
+  from: bullet
+example_models: Garrett_2019_inotuzumab.R
+notes: 'Reference: used with power scaling `(BLSTPB / <ref>)^exponent`. Reference
+  value observed: 5.25% (`Garrett_2019_inotuzumab.R`, the pooled-ALL median used in
+  the published equations; the paper''s Results prose rounds the same percentile to
+  "5%" in two places and Table 1 reports the ALL median as 4.00%, but 5.25 is the
+  value the final-model equations and the deposited control stream both center on).
+  Distinct from `BLSTABL`, the ABSOLUTE blast count in the same specimen (10^9 counts/L),
+  which is the column the successor `Wu_2024_inotuzumab.R` reanalysis retains in place
+  of this one -- the two are different quantities on different scales and must not
+  be interconverted or aliased to each other. Also distinct from blasts measured in
+  bone marrow (different specimen) and from the CD22-positive subset (`CD22PPB` in
+  the Garrett 2019 source data, screened but not retained). Percentage of peripheral-blood
+  blasts is collected only in leukemia cohorts; in pooled leukemia + lymphoma analyses
+  the source data carries a missing-data sentinel for the lymphoma subjects (Garrett
+  2019 Online Resource 3: `IF(BLSTPB.EQ.-99) KDESBLSTPB = 1`), which nlmixr2lib models
+  reproduce by gating the exponent on the disease indicator rather than by requiring
+  the sentinel value. Scope: specific because the covariate is only meaningful in
+  B-cell-leukemia population PK analyses; promote to general if a second paper retains
+  it.'
+gloss: canonical for baseline percentage of blasts in peripheral blood
+section: Oncology

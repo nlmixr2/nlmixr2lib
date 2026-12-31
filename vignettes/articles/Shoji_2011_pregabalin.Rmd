@@ -78,16 +78,16 @@ from Shoji 2011 Table 3 final-model column unless otherwise noted.
 |-------------------------------------------------------|----------------------|-----------------|
 | `lcl` (typical CL/F at reference CRCL=86 mL/min)      | `log(0.0462 * 86)`   | Table 3 q_CL/F final model (slope 0.0462 L/h per mL/min) x Table 1 mean CRCL 86 mL/min |
 | `th_bp` (CRCL break point above which CL/F saturates) | 107 mL/min           | Table 3 q_BP final model |
-| `e_ibw_cl` (IBW power exponent on CL/F)               | 0.354                | Table 3 q_IBW on CL/F final model |
+| `cov_ibw_cl` (IBW power exponent on CL/F)               | 0.354                | Table 3 q_IBW on CL/F final model |
 | `lvc` (typical V/F at reference covariates)           | `log(35.6)`          | Table 3 q_V/F final model |
-| `e_ibw_vc` (IBW power exponent on V/F)                | 0.819                | Table 3 q_IBW on V/F final model |
-| `e_bmi_vc` (BMI power exponent on V/F)                | 0.525                | Table 3 q_BMI on V/F final model |
-| `e_age_vc` (AGE power exponent on V/F)                | -0.125               | Table 3 q_Age on V/F final model |
-| `e_sexf_vc` (female-vs-male V/F ratio)                | 0.906                | Table 3 q_Gender on V/F final model |
+| `cov_ibw_vc` (IBW power exponent on V/F)                | 0.819                | Table 3 q_IBW on V/F final model |
+| `cov_bmi_vc` (BMI power exponent on V/F)                | 0.525                | Table 3 q_BMI on V/F final model |
+| `cov_age_vc` (AGE power exponent on V/F)                | -0.125               | Table 3 q_Age on V/F final model |
+| `cov_sexf_vc` (female-vs-male V/F ratio)                | 0.906                | Table 3 q_Gender on V/F final model |
 | `lka` (ka at FED = 0)                                 | `log(7.99)`          | Table 3 q_ka final model |
-| `e_food_ka` (food effect on ka)                       | -0.930               | Table 3 q_Food on ka final model |
+| `cov_food_ka` (food effect on ka)                       | -0.930               | Table 3 q_Food on ka final model |
 | `ltlag` (tlag at FED = 0)                             | `log(0.243)`         | Table 3 q_t_lag final model |
-| `e_food_tlag` (food effect on tlag)                   | 0.811                | Table 3 q_Food on tlag final model |
+| `cov_food_tlag` (food effect on tlag)                   | 0.811                | Table 3 q_Food on tlag final model |
 | `etalcl ~ 0.02167`                                    | `log(1 + 0.148^2)`   | Table 3 CV%(CL/F) final model 14.8% |
 | `etalvc ~ 0.00727`                                    | `log(1 + 0.0854^2)`  | Table 3 CV%(V/F) final model 8.54% |
 | `etalka ~ 0.62520`                                    | `log(1 + 0.932^2)`   | Table 3 CV%(ka) final model 93.2% |
@@ -95,10 +95,10 @@ from Shoji 2011 Table 3 final-model column unless otherwise noted.
 | `addSd_Cc_hv  <- 0.0239`                             | 0.0239 ug/mL         | Table 3 SD(healthy) final model |
 | `propSd_Cc_patient <- 0.285`                              | 0.285                | Table 3 CV%(patient) final model 28.5% |
 | `addSd_Cc_patient  <- 0.236`                              | 0.236 ug/mL          | Table 3 SD(patient) final model |
-| CL/F = `exp(lcl) * (min(CRCL, th_bp) / 86) * (IBW / 62)^e_ibw_cl * exp(etalcl)` | n/a | Final-model equation, reformulated from the paper's slope form (see model file header) |
-| V/F = `exp(lvc) * (IBW/62)^e_ibw_vc * (BMI/25)^e_bmi_vc * (AGE/59)^e_age_vc * e_sexf_vc^SEXF * exp(etalvc)` | n/a | Final-model equation, Results "Final model development" |
-| ka = `exp(lka + etalka) * (1 + e_food_ka * FED)`      | n/a                  | Final-model equation, paper's NONMEM (1 + theta * FED) form |
-| tlag = `exp(ltlag) * (1 + e_food_tlag * FED)`         | n/a                  | Same form on lag-time |
+| CL/F = `exp(lcl) * (min(CRCL, th_bp) / 86) * (IBW / 62)^cov_ibw_cl * exp(etalcl)` | n/a | Final-model equation, reformulated from the paper's slope form (see model file header) |
+| V/F = `exp(lvc) * (IBW/62)^cov_ibw_vc * (BMI/25)^cov_bmi_vc * (AGE/59)^cov_age_vc * cov_sexf_vc^SEXF * exp(etalvc)` | n/a | Final-model equation, Results "Final model development" |
+| ka = `exp(lka + etalka) * (1 + cov_food_ka * FED)`      | n/a                  | Final-model equation, paper's NONMEM (1 + theta * FED) form |
+| tlag = `exp(ltlag) * (1 + cov_food_tlag * FED)`         | n/a                  | Same form on lag-time |
 | `Cc ~ prop(propSd) + add(addSd)`                      | n/a                  | Methods paragraph 3: Y_ij = C_ij + C_ij*eps1 + eps2 |
 | Residual error stratification by `DIS_HEALTHY`        | n/a                  | Table 3 separate (healthy)/(patient) residual rows |
 

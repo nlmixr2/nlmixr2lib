@@ -1,0 +1,13 @@
+names:
+- easi_tukey
+role: The EASI score on the Tukey power-transformed scale `(EASI + 1)^lambda` that
+  a model is fitted on, so the DV of an observation record is the transformed score,
+  not the raw one. In the founding model lambda = 0.4 and the residual error is additive
+  on this scale.
+example_models: Briggs_2023_dupilumab_easi.R
+notes: The DV must be transformed before fitting, `DV = (EASI + 1)^0.4`. Kept separate
+  from `easi` because the two differ by a nonlinear transform and a residual on one
+  scale is not a residual on the other. A model with a different exponent still uses
+  this name and records lambda in `model()`.
+gloss: canonical Tukey-transformed EASI observation
+section: Atopic dermatitis scores (EASI, IGA)

@@ -1,0 +1,18 @@
+names:
+- lthalf_off
+type: log-transformed-pk
+role: Log-scale dissociation half-time (`T2off`) of a reversible binding process,
+  related to the first-order dissociation rate constant by `koff = log(2) / thalf_off`
+  (and to the association rate constant via `kon = koff / kd`). Bare form [[thalf_off]].
+  Use when the source paper estimates or tabulates the dissociation half-time rather
+  than the rate constant `k2` / `koff`.
+source_aliases:
+- alias: T2off
+  note: '`T2off` -- O''Hanlon 2024 Equations 1-2, Table 3, Table 6, Data S1 (`POP_T2OFF_*`).'
+  from: bullet
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: Ratified by the maintainers 2026-12-19. Keeps estimated parameters on the scale
+  reported by the source; `model()` derives the rate constants (`koff = log(2) / thalf_off`,
+  `kon = koff / kd`) as in the published equations.
+gloss: canonical log-transformed dissociation half-time
+section: Log-transformed structural PK parameters

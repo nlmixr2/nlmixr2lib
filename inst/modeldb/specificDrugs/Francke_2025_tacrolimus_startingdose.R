@@ -138,11 +138,11 @@ Francke_2025_tacrolimus_startingdose <- function() {
     #          * (Age/57.5)^-0.332
     #          * (Height/170)^0.97
     # ---------------------------------------------------------------------
-    e_cyp3a5_het_cl <- 1.64  ; label("CYP3A5 *1/*3 multiplier on CL/F (vs the *3/*3 non-expresser reference) (unitless)") # Table 2 starting dose model: CYP3A5*1/*3 = 1.64 (RSE 2.9%)
-    e_cyp3a5_hom_cl <- 1.9   ; label("CYP3A5 *1/*1 multiplier on CL/F (vs the *3/*3 non-expresser reference) (unitless)") # Table 2 starting dose model: CYP3A5*1/*1 = 1.9 (RSE 4.7%)
-    e_cyp3a4s22_cl  <- 0.842 ; label("CYP3A4*22 carrier multiplier on CL/F (vs the CYP3A4*1/*1 reference) (unitless)")    # Table 2 starting dose model: CYP3A4*22 = 0.842 (RSE 3.9%)
-    e_age_cl        <- -0.332; label("Age power exponent on CL/F, centred at 57.5 years (unitless)")           # Table 2 starting dose model: Age (years) = -0.332 (RSE 12.1%)
-    e_ht_cl         <- 0.97  ; label("Height power exponent on CL/F, centred at 170 cm (unitless)")            # Table 2 starting dose model: Height = 0.97 (RSE 22.9%). The Table 2 row label "(m 2)" is a typo -- the control stream centres at 170 and the Discussion states "height (in cm)".
+    cov_cyp3a5_het_cl <- 1.64  ; label("CYP3A5 *1/*3 multiplier on CL/F (vs the *3/*3 non-expresser reference) (unitless)") # Table 2 starting dose model: CYP3A5*1/*3 = 1.64 (RSE 2.9%)
+    cov_cyp3a5_hom_cl <- 1.9   ; label("CYP3A5 *1/*1 multiplier on CL/F (vs the *3/*3 non-expresser reference) (unitless)") # Table 2 starting dose model: CYP3A5*1/*1 = 1.9 (RSE 4.7%)
+    cov_cyp3a4s22_cl  <- 0.842 ; label("CYP3A4*22 carrier multiplier on CL/F (vs the CYP3A4*1/*1 reference) (unitless)")    # Table 2 starting dose model: CYP3A4*22 = 0.842 (RSE 3.9%)
+    cov_age_cl        <- -0.332; label("Age power exponent on CL/F, centred at 57.5 years (unitless)")           # Table 2 starting dose model: Age (years) = -0.332 (RSE 12.1%)
+    cov_ht_cl         <- 0.97  ; label("Height power exponent on CL/F, centred at 170 cm (unitless)")            # Table 2 starting dose model: Height = 0.97 (RSE 22.9%). The Table 2 row label "(m 2)" is a typo -- the control stream centres at 170 and the Discussion states "height (in cm)".
 
     # ---------------------------------------------------------------------
     # Inter-individual variability. Same $OMEGA BLOCK(3) structure as the full
@@ -183,23 +183,23 @@ Francke_2025_tacrolimus_startingdose <- function() {
     # are standard deviations on the natural-log scale ($SIGMA 1 FIX with
     # Y = LOG(F) + THETA*EPS).
     # ---------------------------------------------------------------------
-    expSdRotterdamImmuno     <- 0.245; label("Log-scale residual SD, Rotterdam immunoassays (unitless)")        # Table 2 starting dose model: Rotterdam-immunoassays = 0.245 (RSE 3.3%)
-    expSdRotterdamLeidenLcms <- 0.284; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS (unitless)") # Table 2 starting dose model: Rotterdam and Leiden-LC-MS/MS = 0.284 (RSE 2.3%)
-    expSdBarcelonaImmuno     <- 0.381; label("Log-scale residual SD, Barcelona immunoassay (unitless)")         # Table 2 starting dose model: Barcelona-immunoassay = 0.381 (RSE 4.3%)
-    expSdBarcelonaLcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS (unitless)")            # Table 2 starting dose model: Barcelona-LC-MS/MS = 0.419 (RSE 6.2%)
-    expSdBrusselsImmuno      <- 0.323; label("Log-scale residual SD, Brussels immunoassay (unitless)")          # Table 2 starting dose model: Brussels-immunoassay = 0.323 (RSE 4.3%)
+    expSd_rotterdam_immuno     <- 0.245; label("Log-scale residual SD, Rotterdam immunoassays (unitless)")        # Table 2 starting dose model: Rotterdam-immunoassays = 0.245 (RSE 3.3%)
+    expSd_rotterdam_leiden_lcms <- 0.284; label("Log-scale residual SD, Rotterdam and Leiden LC-MS/MS (unitless)") # Table 2 starting dose model: Rotterdam and Leiden-LC-MS/MS = 0.284 (RSE 2.3%)
+    expSd_barcelona_immuno     <- 0.381; label("Log-scale residual SD, Barcelona immunoassay (unitless)")         # Table 2 starting dose model: Barcelona-immunoassay = 0.381 (RSE 4.3%)
+    expSd_barcelona_lcms       <- 0.419; label("Log-scale residual SD, Barcelona LC-MS/MS (unitless)")            # Table 2 starting dose model: Barcelona-LC-MS/MS = 0.419 (RSE 6.2%)
+    expSd_brussels_immuno      <- 0.323; label("Log-scale residual SD, Brussels immunoassay (unitless)")          # Table 2 starting dose model: Brussels-immunoassay = 0.323 (RSE 4.3%)
   })
 
   model({
     # 1. Covariate factors on CL/F, each equal to 1 at the reference covariate
     #    set. Hematocrit and serum creatinine are absent by design.
-    f_cyp3a5 <- 1 + (e_cyp3a5_het_cl - 1) * CYP3A5_STAR1_HET +
-                    (e_cyp3a5_hom_cl - 1) * CYP3A5_STAR1_HOM
+    f_cyp3a5 <- 1 + (cov_cyp3a5_het_cl - 1) * CYP3A5_STAR1_HET +
+                    (cov_cyp3a5_hom_cl - 1) * CYP3A5_STAR1_HOM
 
-    f_cyp3a4 <- 1 + (e_cyp3a4s22_cl - 1) * SNP_CYP3A4_RS35599367
+    f_cyp3a4 <- 1 + (cov_cyp3a4s22_cl - 1) * SNP_CYP3A4_RS35599367
 
-    f_age <- (AGE / 57.5) ^ e_age_cl
-    f_ht  <- (HT  / 170)  ^ e_ht_cl
+    f_age <- (AGE / 57.5) ^ cov_age_cl
+    f_ht  <- (HT  / 170)  ^ cov_ht_cl
 
     # 2. Individual parameters. Bioavailability F was FIXED to 1 (Section
     #    2.2.1), so CL, Q, V1, and V2 are apparent (/F) quantities throughout.
@@ -228,11 +228,11 @@ Francke_2025_tacrolimus_startingdose <- function() {
     Cc <- central / vc * 1000
 
     w_indiv <-
-      expSdRotterdamImmuno     * ((STUDY_TACRO_FRANCKE == 1) + (STUDY_TACRO_FRANCKE == 2)) +
-      expSdRotterdamLeidenLcms * ((STUDY_TACRO_FRANCKE == 3) + (STUDY_TACRO_FRANCKE == 4)) +
-      expSdBarcelonaImmuno     * (STUDY_TACRO_FRANCKE == 5) +
-      expSdBarcelonaLcms       * (STUDY_TACRO_FRANCKE == 6) +
-      expSdBrusselsImmuno      * (STUDY_TACRO_FRANCKE == 7)
+      expSd_rotterdam_immuno     * ((STUDY_TACRO_FRANCKE == 1) + (STUDY_TACRO_FRANCKE == 2)) +
+      expSd_rotterdam_leiden_lcms * ((STUDY_TACRO_FRANCKE == 3) + (STUDY_TACRO_FRANCKE == 4)) +
+      expSd_barcelona_immuno     * (STUDY_TACRO_FRANCKE == 5) +
+      expSd_barcelona_lcms       * (STUDY_TACRO_FRANCKE == 6) +
+      expSd_brussels_immuno      * (STUDY_TACRO_FRANCKE == 7)
 
     Cc ~ lnorm(w_indiv)
   })

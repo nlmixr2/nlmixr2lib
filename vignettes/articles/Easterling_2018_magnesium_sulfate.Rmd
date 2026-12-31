@@ -63,11 +63,11 @@ table below collects them in one place.
 | `lcl` (CL)           | 3.378 L/h (= 56.3 mL/min) | Easterling 2018 Table 4 |
 | `lvc` (V)            | 65.3 L                    | Easterling 2018 Table 4 |
 | `lbl` (BL)           | 22.48 mg/L (= 0.925 mmol/L = 2.25 mg/dL) | Easterling 2018 Table 4 |
-| `e_wt_vc` (theta_1, exponential on V)    | -0.426                | Easterling 2018 Table 4 |
-| `e_creat_cl` (theta_1, linear on CL)     | +0.553                | Easterling 2018 Table 4 |
+| `cov_wt_vc` (theta_1, exponential on V)    | -0.426                | Easterling 2018 Table 4 |
+| `cov_creat_cl` (theta_1, linear on CL)     | +0.553                | Easterling 2018 Table 4 |
 | `propSd` (SD)        | 0.197 (~19.7% CV; from variance 0.0387) | Easterling 2018 Table 4 |
-| V_i  = V  * exp(e_wt_vc * (WT_i / 90.54 - 1))            | n/a | Easterling 2018 Methods (paragraph 8) + Table 4 |
-| CL_i = CL * (1 + e_creat_cl * (CREAT_i / 66.3 - 1))      | n/a | Easterling 2018 Methods (paragraph 8) + Table 4 |
+| V_i  = V  * exp(cov_wt_vc * (WT_i / 90.54 - 1))            | n/a | Easterling 2018 Methods (paragraph 8) + Table 4 |
+| CL_i = CL * (1 + cov_creat_cl * (CREAT_i / 66.3 - 1))      | n/a | Easterling 2018 Methods (paragraph 8) + Table 4 |
 | Cc = central/V + BL (additive baseline)                  | n/a | Easterling 2018 Methods (paragraph 7) |
 | One-compartment model with first-order elimination       | n/a | Easterling 2018 Results (paragraph 4) |
 | Weight reference 90.54 kg                                | n/a | Easterling 2018 Methods (paragraph 8) |
@@ -407,8 +407,8 @@ knitr::kable(mean_conc,
   accompanied the article, so the literal "linear" form is the
   least-inferential choice and is what the file encodes. Users that
   prefer the inverse-ratio convention may rewrite the `cl` line in the
-  model file as `cl <- exp(lcl) * (1 + e_creat_cl * (66.3 / CREAT - 1))`
-  with `e_creat_cl <- 0.553`; that alternative encoding gives clearance
+  model file as `cl <- exp(lcl) * (1 + cov_creat_cl * (66.3 / CREAT - 1))`
+  with `cov_creat_cl <- 0.553`; that alternative encoding gives clearance
   decreasing with serum creatinine over the paper's enrolment SCR range.
 
 - **Dose units.** The published parameter estimates implicitly require

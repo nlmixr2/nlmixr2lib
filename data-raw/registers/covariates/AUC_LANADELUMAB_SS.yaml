@@ -1,0 +1,21 @@
+names:
+- AUC_LANADELUMAB_SS
+type: continuous
+scope: specific
+units: ug*day/mL
+description: Per-subject lanadelumab plasma AUC over a 4-week interval at steady state
+  (AUC0-4weeks,ss), derived from the individual population-PK predictions. Under 300
+  mg every 2 weeks it spans two dosing intervals. Time-fixed per subject. Used as
+  the exposure driver of landmark exposure-response logistic regressions.
+example_models:
+- Wang_2020_lanadelumab_conmed_analgesic.R
+- Wang_2020_lanadelumab_conmed_antiinflammatory.R
+- Wang_2020_lanadelumab_conmed_antihistamine.R
+notes: 'Reference: enters LINEARLY and uncentred on the logit (`logit_ref + cov_auc_logit
+  * AUC_LANADELUMAB_SS`). Quartile boundaries 696, 935 and 1130 `ug*day/mL` in the
+  HELP OLE analysis set (Wang 2020 Supplementary Figures S42-S44). Member of the `AUC_<DRUG>`
+  family. A 4-week window, not a dosing interval: for 300 mg Q2W, `AUC_LANADELUMAB_SS
+  = 2 * Dose / CL/F`. Distinct from `AUC_LANADELUMAB_EVT`, which runs from a single
+  open-label dose to the first attack.'
+gloss: canonical for lanadelumab steady-state plasma AUC over a 4-week interval
+section: Drug exposure metrics

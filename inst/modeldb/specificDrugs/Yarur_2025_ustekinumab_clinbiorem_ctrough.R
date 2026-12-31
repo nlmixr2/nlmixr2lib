@@ -78,14 +78,14 @@ Yarur_2025_ustekinumab_clinbiorem_ctrough <- function() {
     # Supplementary Table S1: logit(P) = theta_pop + cov1 * theta_cov1 +
     # cov2 * theta_cov2, estimates printed as estimate +/- SE.
     logite0 <- 0.22; label("Logit of clinical and biochemical remission for a biologic-naive patient at zero trough (unitless)")  # Table S1 'theta_pop = 0.22 +/- 0.84'
-    e_priorbio_clinbiorem <- -2.36; label("Log-odds shift of remission for biologic-experienced vs naive patients (unitless)")  # Table S1 'theta_prior biologics = -2.36 +/- 0.85 (p = 0.005)'
-    e_ctrough_clinbiorem <- 0.024; label("Log-odds of remission per ug/mL of ustekinumab trough (mL/ug)")  # Table S1 'theta_conc = +0.024 +/- 0.045 (p = 0.533)'
+    cov_priorbio_clinbiorem <- -2.36; label("Log-odds shift of remission for biologic-experienced vs naive patients (unitless)")  # Table S1 'theta_prior biologics = -2.36 +/- 0.85 (p = 0.005)'
+    cov_ctrough_clinbiorem <- 0.024; label("Log-odds of remission per ug/mL of ustekinumab trough (mL/ug)")  # Table S1 'theta_conc = +0.024 +/- 0.045 (p = 0.533)'
 
     addSd_prob_clinbiorem <- fixed(0.001); label("Placeholder additive residual SD on the event probability; the source likelihood is Bernoulli; no source residual (fraction)")  # not from source; see vignette Assumptions and deviations
   })
 
   model({
-    logit_clinbiorem <- logite0 + e_priorbio_clinbiorem * PRIOR_BIO + e_ctrough_clinbiorem * CTROUGH
+    logit_clinbiorem <- logite0 + cov_priorbio_clinbiorem * PRIOR_BIO + cov_ctrough_clinbiorem * CTROUGH
     prob_clinbiorem <- expit(logit_clinbiorem)
     prob_clinbiorem ~ add(addSd_prob_clinbiorem)
   })

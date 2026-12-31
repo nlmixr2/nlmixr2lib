@@ -1,0 +1,39 @@
+names:
+- DISLOC_ILEUM
+type: binary
+scope: general
+units: (binary)
+description: 1 = Montreal disease location L1, terminal-ileal disease only; 0 = otherwise.
+  Anatomical LOCATION of Crohn's disease, recorded at diagnosis or baseline. First
+  member of the `DISLOC_ILEUM` / `DISLOC_COLON` pair that decomposes the three-level
+  Montreal location factor (L1 ileal / L2 colonic / L3 ileocolonic) into two binary
+  indicators.
+reference_category: 0. When paired, `DISLOC_ILEUM = 0 AND DISLOC_COLON = 0` corresponds
+  to the ileocolonic (L3) reference group, which is the modal category in most CD
+  trial populations. A model that references a different level must say so in `covariateData[[DISLOC_ILEUM]]$reference_category`
+  -- Moein 2025 does exactly this for one of its six endpoints, referencing ileum-only
+  rather than ileocolonic.
+source_aliases:
+- alias: L1
+  note: '`L1`, `Montreal L1`, `ileum only`, `ileal` -- standard spellings of the Montreal
+    location category.'
+  from: bullet
+example_models:
+- Moein_2025_etrolizumab_induction_endoimp.R
+- Moein_2025_etrolizumab_induction_endorem.R
+- Moein_2025_etrolizumab_maintenance_endoimp.R
+- Moein_2025_etrolizumab_maintenance_endorem.R
+notes: 'Paired with `DISLOC_COLON`; together they encode the three-level Montreal
+  location categorical. Deliberately kept under a new `DISLOC_` (disease LOCATION)
+  prefix rather than folded into the existing `DISEXT_` (disease EXTENT) prefix: `DISEXT_EP`
+  / `DISEXT_OTHER` describe how far ulcerative colitis extends along the colon, whereas
+  the Montreal L1/L2/L3 classification describes which region of the gut Crohn''s
+  disease occupies. The two are different clinical concepts on different indications
+  and a pooled UC+CD dataset can carry both, so conflating the prefixes would make
+  the columns ambiguous. Montreal location is conventionally treated as time-fixed.
+  The behaviour (B1/B2/B3) and upper-GI (L4) modifiers of the Montreal classification
+  are orthogonal to location and would need their own canonicals if a model retained
+  them. Ratified canonically by the maintainers on 2026-09-11 alongside the Moein
+  2025 etrolizumab extraction.'
+gloss: canonical for Crohn's disease ileum-only location indicator
+section: Disease / treatment history

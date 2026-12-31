@@ -1,0 +1,23 @@
+names:
+- LINE_5L
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the analyzed treatment is the subject's fifth line of therapy (5L),
+  i.e. the subject received exactly **four** prior anticancer regimens; 0 = otherwise.
+  Time-fixed per subject.
+reference_category: 0. Paired with `LINE_4L`; see there.
+example_models:
+- Wu_2025_idecabtageneVicleucel_auc.R
+- Wu_2025_idecabtageneVicleucel_pfs.R
+- Wu_2025_idecabtageneVicleucel_orr.R
+- Wu_2025_idecabtageneVicleucel_crs_anti_il6.R
+- Wu_2025_idecabtageneVicleucel_crs_corticosteroid.R
+- Wu_2025_idecabtageneVicleucel_dose_orr.R
+- Wu_2025_idecabtageneVicleucel_dose_pfs.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_anti_il6.R
+- Wu_2025_idecabtageneVicleucel_dose_crs_corticosteroid.R
+notes: A source whose top level is open-ended (five or more) takes a `LINE_5L_PLUS`
+  sibling instead.
+gloss: canonical for fifth-line-therapy indicator
+section: Oncology

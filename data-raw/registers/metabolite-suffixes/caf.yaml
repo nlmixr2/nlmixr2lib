@@ -1,0 +1,15 @@
+names:
+- caf
+role: Caffeine drug-name suffix in multi-compound CYP1A2 PBPK networks (`liver_caf`,
+  `stomach_caf`, `kp_adipose_caf`, `vmax_caf_px_1a2`). Caffeine is the upstream parent
+  whose CYP1A2 demethylation generates both paraxanthine and theophylline.
+source_aliases:
+- alias: CAF
+  note: '`CAF` -- the abbreviation used throughout Navid 2016 and its supplement.'
+  from: bullet
+example_models: Navid_2016_theophylline_pbpk.R
+notes: Caffeine appears elsewhere in the library as a parent analyte with bare canonical
+  names; this suffix is for models in which it is one of several simultaneously tracked
+  compounds.
+gloss: canonical caffeine drug-name suffix
+section: Methylxanthine / CYP1A2 drug-drug-interaction suffixes (Navid 2016)

@@ -104,10 +104,10 @@ author communication, or carried from an upstream publication.
 | `lvp` (Vp) | 34.9 L | Table 3, "Vp", RSE 4.56% |
 | `lq` (Q) | 2.82 L/h | Table 3, "Q", RSE 0.835% |
 | `ld1` (dT1) | 0.64 h | Table 3, "dT1", RSE 16.1% |
-| `e_wt_cl` | 0.75 (fixed) | Table 3, "beta WTonCL = 0.75 [FIX]" |
-| `e_wt_vc` | 1 (fixed) | Table 3, "beta WTonVd = 1 [FIX]" |
-| `e_wt_vp` | 1 (fixed) | Table 3, "beta WTonVp = 1 [FIX]" |
-| `e_wt_q` | 1 (fixed) | Table 3, "beta WTonQ = 1 [FIX]" (see Errata: Methods 4.2 says 0.75) |
+| `cov_wt_cl` | 0.75 (fixed) | Table 3, "beta WTonCL = 0.75 [FIX]" |
+| `cov_wt_vc` | 1 (fixed) | Table 3, "beta WTonVd = 1 [FIX]" |
+| `cov_wt_vp` | 1 (fixed) | Table 3, "beta WTonVp = 1 [FIX]" |
+| `cov_wt_q` | 1 (fixed) | Table 3, "beta WTonQ = 1 [FIX]" (see Errata: Methods 4.2 says 0.75) |
 | `etalogitfdepot` | 0.11 (SD) | Table 3, "IOV F", RSE 14.3%; folded as BSV-equivalent |
 | `etalka` | 0.63 (SD) | Table 3, "IOV ka", RSE 18.0%; folded as BSV-equivalent |
 | `etald1` | 0.86 (SD) | Table 3, "IOV dT1", RSE 15.2%; folded as BSV-equivalent |
@@ -128,8 +128,8 @@ author communication, or carried from an upstream publication.
 | `ld1` (dT1) | 0.22 h | Table 3, "dT1", RSE 39.2% |
 | `ld2` (dT2) | 2.73 h | Table 3, "dT2", RSE 34.2% |
 | `ltlag` (T2) | 0.97 h | Table 3, "T2", RSE 31.8%; Results 2.1 "a lag time was implemented" |
-| `e_wt_cl` | 0.75 (fixed) | Table 3, "beta WTonCL = 0.75 [FIX]" |
-| `e_wt_vc` | 1 (fixed) | Table 3, "beta WTonVd = 1 [FIX]" |
+| `cov_wt_cl` | 0.75 (fixed) | Table 3, "beta WTonCL = 0.75 [FIX]" |
+| `cov_wt_vc` | 1 (fixed) | Table 3, "beta WTonVd = 1 [FIX]" |
 | `etalvc` | 0.098 (SD) | Table 3, "BSV Vd", RSE 39.9% |
 | `etalcl` | 0.13 (SD) | Table 3, "BSV CL", RSE 26.0% |
 | `etalogitfrel` | 0.69 (SD) | Table 3, "IOV Bio", RSE 20.7%; folded as BSV-equivalent |

@@ -1,0 +1,552 @@
+---
+title: "mRNA-1273 COVID-19 vaccine antibody kinetics and protection (Stoddard 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{mRNA-1273 COVID-19 vaccine antibody kinetics and protection (Stoddard 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Stoddard M, Yuan L, Sarkar S, et al. Heterogeneity in Vaccinal
+  Immunity to SARS-CoV-2 Can Be Addressed by a Personalized Booster Strategy.
+  Vaccines (Basel). 2023;11(4):806.
+* Article: <https://doi.org/10.3390/vaccines11040806> (open access, PMC10140995)
+
+Stoddard 2023 fit a two-stage kinetic model (Section 2.1) to antibody titers
+measured after the second 100-ug dose of the mRNA-1273 (Moderna) vaccine in the
+phase 1 trial. Time zero is the day of the second dose and the titer on that day
+is the initial condition. During a production phase of individual duration
+`Tin` antibody is produced; elimination is first order throughout:
+
+* `Stoddard_2023_mrna1273_nab` -- pseudovirus neutralizing antibody (nAb, ID50
+  titer), **zero-order** production `dA/dt = kp - kel A` for `t < Tin`
+  (Table 1). This is the model behind every result in the main text. It also
+  carries the neutralization-protection model the paper applies to it (Section
+  2.5, from Khoury 2021): the titer is divided by the mean convalescent titer of
+  the same assay and by the fold loss of potency against a variant, and the
+  efficacy against symptomatic (`ve_mild`) and severe (`ve_severe`) COVID-19 is
+  a logistic function of the log10 level averaged over a normal distribution of
+  levels.
+* `Stoddard_2023_mrna1273_igg` -- binding IgG titer, **first-order** production
+  `dA/dt = kp A - kel A` for `t < Tin`, with age-group and initial-titer effects
+  on `kel` and `Tin` (Supplementary Table S1).
+
+The production structures were chosen by AIC (Table S2). The two models were fit
+separately to two read-outs of the same participants, so they are packaged as
+two models with this one article.
+
+```{r models}
+mod_nab <- readModelDb("Stoddard_2023_mrna1273_nab")
+mod_igg <- readModelDb("Stoddard_2023_mrna1273_igg")
+conv <- 106 # convalescent PsVNA 614D ID50 GMT, Anderson 2020 Table S4
+```
+
+# Population
+
+34 healthy adults from the phase 1 mRNA-1273 trial who received two 100-ug
+doses 28 days apart; immunocompromised status was an exclusion criterion. The
+participants were in three age groups (18-55, 56-70 and over 70 years; Figure
+S1B, Table S1). Titers were measured through day 90 after the second dose
+(Stoddard 2023 Section 2.1 and Discussion). The paper gives no other
+demographics.
+
+# Source trace
+
+| Quantity | Value | Source |
+|---|---|---|
+| nAb structure: zero-order production for `t < Tin`, first-order elimination | -- | Section 2.1 equations; Table S2 (AIC 1842.04 vs 1894.46) |
+| nAb `kp` | 44.98 ID50/day | Table 1 |
+| nAb `kel` | 0.011 1/day | Table 1 |
+| nAb `Tin` | 8.88 day | Table 1 |
+| nAb IIV SDs `kp`, `kel`, `Tin` | 0.61, 0.47, 0.66 | Table 1 |
+| nAb correlation `kp`-`Tin` | -0.6 | Table 1 |
+| nAb proportional error `b` | 0.17 | Table 1 |
+| IgG structure: first-order production for `t < Tin` | -- | Section 2.1 equations; Table S2 (AIC 4261.57 vs 4278.69) |
+| IgG `kp`, `kel`, `Tin` | 0.57 1/day, 0.012 1/day, 4.54 day | Table S1 |
+| IgG IIV SDs `kp`, `kel`, `Tin` | 0.15, 0.28, 0.15 | Table S1 |
+| IgG correlation `kel`-`Tin` | 0.9 | Table S1 |
+| IgG age 56-70 on `kel`, `Tin` | 0.95, 0.52 | Table S1 |
+| IgG age > 70 on `kel`, `Tin` | 0.54, 0.29 | Table S1 (see Assumptions) |
+| IgG initial titer on `kel`, `Tin` | -2.6e-6, -3.8e-6 | Table S1 |
+| IgG proportional error `b` | 0.3 | Table S1 |
+| Initial condition = titer on the day of the second dose | -- | Section 2.1 |
+| Protection model form: logistic in log10 normalised titer, averaged over a normal distribution | -- | Section 2.5; Khoury 2021 Methods equations 2-3 |
+| Logistic steepness `k` | 2.94 | Khoury 2021 Table S5, 'Different n50' row |
+| 50% protective level, mild / severe | 0.20 / 0.030 of convalescent | Khoury 2021 Table S5, 'Different n50' row |
+| SD of log10 neutralization titers | 0.44 | Khoury 2021 Table S4, 'Pooled' row |
+| Convalescent normalising titer | 106 ID50 | Anderson 2020 Table S4 (Stoddard 2023 ref. 40) |
+| Variant fold loss of potency: delta, omicron BA.1 | 3.2, 43 | Section 2.6 |
+
+# Typical-value check against the closed form
+
+Both models are linear in the antibody state on each phase, so the typical
+subject has a closed-form solution. The ODE with its in-model time switch must
+reproduce it; the two sides use the same parameters, so the tolerance is tight.
+
+```{r closed-form}
+tt <- c(0, seq(0.25, 180, by = 0.25))
+a0_nab <- 15
+s_nab <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_nab), rxode2::et(tt),
+  params = c(SARS_NEUTRALIZING_TITER_BL = a0_nab), returnType = "data.frame"
+)
+kp <- 44.98; ke <- 0.011; tin <- 8.88
+cf_nab <- ifelse(
+  s_nab$time < tin,
+  kp / ke + (a0_nab - kp / ke) * exp(-ke * s_nab$time),
+  (kp / ke + (a0_nab - kp / ke) * exp(-ke * tin)) * exp(-ke * (s_nab$time - tin))
+)
+
+a0_igg <- 1e5
+s_igg <- rxode2::rxSolve(
+  rxode2::zeroRe(mod_igg), rxode2::et(tt),
+  params = c(SARS_IGG_TITER_BL = a0_igg, AGE = 40), returnType = "data.frame"
+)
+ke_g <- 0.012 * exp(-2.6e-6 * a0_igg); tin_g <- 4.54 * exp(-3.8e-6 * a0_igg)
+cf_igg <- ifelse(
+  s_igg$time < tin_g,
+  a0_igg * exp((0.57 - ke_g) * s_igg$time),
+  a0_igg * exp((0.57 - ke_g) * tin_g) * exp(-ke_g * (s_igg$time - tin_g))
+)
+err <- c(nab = max(abs(s_nab$Cc / cf_nab - 1)), igg = max(abs(s_igg$Cc / cf_igg - 1)))
+err
+stopifnot(all(err < 1e-4))
+```
+
+# Protection model: the EC90 for mild disease
+
+Section 2.7 states that 185 ID50 is the titer giving 90% protection from mild
+wild-type disease. At time zero the antibody state equals the initial titer, so
+solving the model at `t = 0` over a grid of initial titers maps titer to
+efficacy without any kinetics. Each grid subject carries a second record at day
+1: a subject whose only record is at time zero can come back with the
+covariate-driven initial state unset (zero), depending on the solver threads.
+
+```{r ec90}
+titers <- 10^seq(0, 4, length.out = 400)
+grid <- tidyr::expand_grid(id = seq_along(titers), time = c(0, 1)) |>
+  dplyr::mutate(SARS_NEUTRALIZING_TITER_BL = titers[id])
+vemap <- rxode2::rxSolve(rxode2::zeroRe(mod_nab), grid, returnType = "data.frame") |>
+  dplyr::filter(time == 0) |>
+  dplyr::select(id, Cc, ve_mild, ve_severe) |>
+  dplyr::mutate(titer = titers[id])
+# The state at time zero must be the initial titer for every grid subject.
+stopifnot(nrow(vemap) == length(titers), max(abs(vemap$Cc / vemap$titer - 1)) < 1e-8)
+ve_at <- function(titer, which) {
+  approx(log10(vemap$titer), vemap[[which]], xout = log10(titer), rule = 2)$y
+}
+ec90 <- 10^approx(vemap$ve_mild, log10(vemap$titer), xout = 0.9)$y
+c(EC90_model = ec90, EC90_paper = 185)
+# Deterministic: a wrong protection constant (k, n50, SD or the
+# normaliser) moves the EC90 by tens of percent.
+stopifnot(abs(ec90 / 185 - 1) < 0.03)
+```
+
+The model gives `r round(ec90)` ID50 against the printed 185. The protection
+constants are not printed in Stoddard 2023; they come from the joint
+mild-and-severe fit of Khoury 2021 (see Assumptions). The EC90 is only
+reproduced when the logistic is averaged over the normal distribution of titers
+(SD 0.44 log10): the bare logistic would put it near 120 ID50.
+
+# Virtual cohort
+
+200 subjects (the paper bootstrapped 340 synthetic individuals from the 34
+participants; Section 2.4). The titer on the day of the second dose is not
+summarised in Stoddard 2023; it is drawn log-normally from the 100-ug day-29
+pseudovirus GMT of the 18-55-year group in Jackson 2020 (18.2 ID50, 95% CI
+12.1-27.4, n = 15), which gives a log SD of about 0.74. The day-0 titer is small
+next to what the production phase adds, so this choice barely moves the
+results.
+
+```{r cohort}
+n_sub <- 200
+set.seed(20230806)
+cohort_nab <- data.frame(id = seq_len(n_sub), SARS_NEUTRALIZING_TITER_BL = exp(rnorm(n_sub, log(18.2), 0.74)))
+obs_times <- 0:300
+ev_nab <- tidyr::expand_grid(id = cohort_nab$id, time = obs_times) |>
+  dplyr::left_join(cohort_nab, by = "id") |>
+  dplyr::mutate(evid = 0, cmt = "antibody")
+
+solve_variant <- function(fold) {
+  m <- mod_nab |> rxode2::ini(fold_evasion = fold)
+  rxode2::rxSetSeed(2023)
+  rxode2::rxSolve(m, ev_nab, returnType = "data.frame") |>
+    dplyr::select(id, time, Cc, thalf, ve_mild, ve_severe)
+}
+variants <- c(`Wild type` = 1, Delta = 3.2, `Omicron BA.1` = 43)
+sim <- dplyr::bind_rows(lapply(names(variants), function(v) {
+  solve_variant(variants[[v]]) |> dplyr::mutate(variant = v)
+}))
+sim$variant <- factor(sim$variant, levels = names(variants))
+
+# The three solves must draw the same subjects: only the fold loss differs.
+wt <- sim$Cc[sim$variant == "Wild type"]
+stopifnot(
+  isTRUE(all.equal(wt, sim$Cc[sim$variant == "Delta"])),
+  isTRUE(all.equal(wt, sim$Cc[sim$variant == "Omicron BA.1"]))
+)
+```
+
+# Figure 2: half-life and peak titer
+
+```{r fig2}
+indiv <- sim |>
+  dplyr::filter(variant == "Wild type") |>
+  dplyr::group_by(id) |>
+  dplyr::summarise(thalf = thalf[1], peak = max(Cc), .groups = "drop")
+
+summ <- function(x) c(mean = mean(x), p10 = unname(quantile(x, 0.1)), p90 = unname(quantile(x, 0.9)))
+fig2 <- rbind(
+  data.frame(quantity = "nAb half-life (day)", stat = c("mean", "10th percentile", "90th percentile"),
+             paper = c(75, 36, 127), simulated = summ(indiv$thalf)),
+  data.frame(quantity = "Peak nAb titer (ID50)", stat = c("mean", "10th percentile", "90th percentile"),
+             paper = c(469, 193, 787), simulated = summ(indiv$peak))
+)
+fig2 |>
+  dplyr::mutate(`% diff` = 100 * (simulated / paper - 1)) |>
+  dplyr::rename("Quantity" = quantity, "Statistic" = stat, "Stoddard 2023 Section 3.2" = paper, "Simulated" = simulated) |>
+  knitr::kable(digits = 1, row.names = FALSE, caption = "Replicates the Figure 2 summaries of Stoddard 2023.")
+
+ggplot(indiv, aes(thalf)) +
+  geom_histogram(bins = 30) +
+  labs(x = "nAb half-life (day)", y = "Subjects", title = "Replicates Figure 2A of Stoddard 2023")
+ggplot(indiv, aes(peak)) +
+  geom_histogram(bins = 30) +
+  scale_x_log10() +
+  labs(x = "Peak nAb titer (ID50)", y = "Subjects", title = "Replicates Figure 2B of Stoddard 2023")
+```
+
+The half-life of a subject is `log(2) / kel`, so its population quantiles are
+known exactly: the median is `log(2) / 0.011` = 63 days (the paper's median is
+64 days, Section 3.1) and the 10th and 90th percentiles are 34.5 and 115.6 days.
+The paper's mean, 10th and 90th percentiles (75, 36 and 127 days) describe the
+34 individual estimates rather than the fitted distribution, and run a little
+above it; the Discussion's 90% interval, 30-153 days, brackets the model's
+29-137 days.
+
+```{r fig2-check}
+stopifnot(
+  # Structural: a mis-transcribed kel or omega moves these by > 20%.
+  abs(median(indiv$thalf) / 64 - 1) < 0.15,
+  abs(median(indiv$peak) / 400 - 1) < 0.3,
+  # Envelope on the peak distribution, robust quantiles only.
+  abs(quantile(indiv$peak, 0.1) / 193 - 1) < 0.35,
+  abs(quantile(indiv$peak, 0.9) / 787 - 1) < 0.35
+)
+```
+
+# Figure 3: titer percentiles over time
+
+```{r fig3}
+pct <- sim |>
+  dplyr::filter(variant == "Wild type") |>
+  dplyr::mutate(norm = Cc / conv) |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    p10 = quantile(norm, 0.1), p25 = quantile(norm, 0.25), p50 = median(norm),
+    p75 = quantile(norm, 0.75), p90 = quantile(norm, 0.9), .groups = "drop"
+  )
+ggplot(dplyr::filter(pct, time <= 180), aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "grey70") +
+  geom_ribbon(aes(ymin = p25, ymax = p75), fill = "grey40") +
+  geom_line(aes(y = p50)) +
+  labs(
+    x = "Days since second dose", y = "Pseudovirus neutralization titer (fold of convalescent)",
+    title = "Replicates Figure 3 of Stoddard 2023"
+  )
+
+# Last day each percentile stays above the mean convalescent titer.
+above <- sapply(c("p10", "p50", "p90"), function(p) max(pct$time[pct[[p]] >= 1]))
+data.frame(
+  percentile = c("10th", "50th", "90th"),
+  paper_months = c(2, 4, 10),
+  simulated_months = round(above / 30.4, 1)
+) |>
+  dplyr::rename("Percentile" = percentile, "Stoddard 2023 Section 3.3 (months)" = paper_months, "Simulated (months)" = simulated_months) |>
+  knitr::kable(row.names = FALSE)
+```
+
+Figure 3 puts the median at about 3.2-fold of convalescent near day 20 and
+about 0.6-fold at day 180; the simulated median is
+`r round(max(pct$p50), 1)`-fold at its peak and
+`r round(pct$p50[pct$time == 180], 2)`-fold at day 180.
+
+```{r fig3-check}
+stopifnot(
+  abs(pct$p50[pct$time == 180] / 0.6 - 1) < 0.3,
+  abs(max(pct$p50) / 3.2 - 1) < 0.3,
+  above[["p50"]] > 90, above[["p50"]] < 150
+)
+```
+
+# Figure 4: protection over time by variant
+
+```{r fig4, fig.height = 8}
+prot <- sim |>
+  dplyr::filter(time <= 180) |>
+  tidyr::pivot_longer(c(ve_mild, ve_severe), names_to = "endpoint", values_to = "ve") |>
+  dplyr::mutate(endpoint = ifelse(endpoint == "ve_mild", "Mild disease", "Severe disease")) |>
+  dplyr::group_by(variant, endpoint, time) |>
+  dplyr::summarise(
+    mean = 100 * mean(ve), median = 100 * median(ve),
+    p10 = 100 * quantile(ve, 0.1), p25 = 100 * quantile(ve, 0.25),
+    p75 = 100 * quantile(ve, 0.75), p90 = 100 * quantile(ve, 0.9), .groups = "drop"
+  )
+ggplot(prot, aes(time)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), fill = "grey75") +
+  geom_ribbon(aes(ymin = p25, ymax = p75), fill = "grey45") +
+  geom_line(aes(y = median)) +
+  geom_line(aes(y = mean), colour = "red") +
+  facet_grid(variant ~ endpoint) +
+  coord_cartesian(ylim = c(0, 100)) +
+  labs(x = "Days since second dose", y = "% protection", title = "Replicates Figure 4 of Stoddard 2023")
+```
+
+```{r fig4-table}
+at <- function(v, e, d, s) prot[[s]][prot$variant == v & prot$endpoint == e & prot$time == d]
+pk_mean <- function(v, e) max(prot$mean[prot$variant == v & prot$endpoint == e])
+fig4 <- data.frame(
+  statement = c(
+    "WT mild, mean at peak", "WT mild, mean at 6 months", "WT mild, 10th pct at 6 months",
+    "WT mild, 90th pct at 6 months", "WT severe, mean at 6 months", "WT severe, 10th pct at 6 months",
+    "Delta mild, mean at peak", "Delta severe, mean at 6 months", "Delta mild, 10th pct at 6 months",
+    "Omicron mild, mean at peak", "Omicron severe, mean at peak", "Omicron severe, median at 6 months"
+  ),
+  paper = c(94, 67, 30, 90, 90, 75, 80, 80, 50, 30, 70, 40),
+  kind = c("centre", "centre", "tail", "tail", "centre", "tail", "centre", "centre", "upper bound", "upper bound", "centre", "upper bound"),
+  simulated = c(
+    pk_mean("Wild type", "Mild disease"), at("Wild type", "Mild disease", 180, "mean"),
+    at("Wild type", "Mild disease", 180, "p10"), at("Wild type", "Mild disease", 180, "p90"),
+    at("Wild type", "Severe disease", 180, "mean"), at("Wild type", "Severe disease", 180, "p10"),
+    pk_mean("Delta", "Mild disease"), at("Delta", "Severe disease", 180, "mean"),
+    at("Delta", "Mild disease", 180, "p10"),
+    pk_mean("Omicron BA.1", "Mild disease"), pk_mean("Omicron BA.1", "Severe disease"),
+    at("Omicron BA.1", "Severe disease", 180, "median")
+  )
+)
+fig4 |>
+  dplyr::rename("Statement (Section 3.4-3.5)" = statement, "Stoddard 2023 (%)" = paper, "Type" = kind, "Simulated (%)" = simulated) |>
+  knitr::kable(digits = 1, row.names = FALSE)
+ctr <- fig4$kind == "centre"
+ub <- fig4$kind == "upper bound"
+stopifnot(
+  # Population means: a wrong kinetic or protection constant moves these by
+  # well over 5 points.
+  all(abs(fig4$simulated[ctr] - fig4$paper[ctr]) < 5),
+  # "less than 50%", "less than 30%", "dip below 40%": bounds, not values.
+  all(fig4$simulated[ub] < fig4$paper[ub] + 1)
+)
+```
+
+The population means and medians land within a few points of the text. The
+10th-percentile tails at six months run higher than the paper's (for example
+`r round(fig4$simulated[3])`% against 30% for wild-type mild disease): the
+paper's synthetic population was resampled from the 34 individual estimates
+with their uncertainty (Section 2.4), which widens the tails beyond the fitted
+log-normal distribution used here.
+
+# Table S3: mean efficacy against symptomatic infection by time window
+
+```{r tables3}
+s3 <- sim |>
+  dplyr::filter(variant != "Wild type") |>
+  dplyr::mutate(window = dplyr::case_when(
+    time >= 14 & time <= 90 ~ "14-90",
+    time > 90 & time <= 180 ~ "90-180"
+  )) |>
+  dplyr::filter(!is.na(window)) |>
+  dplyr::group_by(variant, window) |>
+  dplyr::summarise(simulated = 100 * mean(ve_mild), .groups = "drop") |>
+  dplyr::mutate(paper = c(76.4, 57.2, 22.6, 11.9), clinical = c("82.8 (69.6, 90.3)", "63.6 (51.8, 72.5)", "30.4 (5.0, 49.0)", "15.2 (0.0, 30.7)"))
+s3 |>
+  dplyr::select(variant, window, paper, simulated, clinical) |>
+  dplyr::rename(
+    "Variant" = variant, "Days since second dose" = window, "Stoddard 2023 model (%)" = paper,
+    "Simulated (%)" = simulated, "Clinical VEm (%, 95% CI)" = clinical
+  ) |>
+  knitr::kable(digits = 1, caption = "Replicates Table S3 of Stoddard 2023.")
+stopifnot(all(abs(s3$simulated - s3$paper) < 8))
+```
+
+# Figure 5: protection at 3 months against immune evasion
+
+Efficacy is monotone in titer, so the median efficacy of the cohort at day 90
+is the efficacy at the median day-90 titer. The fold loss that brings it to 50%
+is read from the titer-to-efficacy map built above.
+
+```{r fig5}
+d90 <- sim$Cc[sim$variant == "Wild type" & sim$time == 90]
+folds <- 10^seq(0, log10(200), length.out = 200)
+fig5 <- dplyr::bind_rows(lapply(c(0.1, 0.25, 0.5, 0.75, 0.9), function(q) {
+  tq <- quantile(d90, q)
+  data.frame(fold = folds, q = q, mild = 100 * ve_at(tq / folds, "ve_mild"), severe = 100 * ve_at(tq / folds, "ve_severe"))
+}))
+fig5 |>
+  tidyr::pivot_longer(c(mild, severe), names_to = "endpoint", values_to = "ve") |>
+  ggplot(aes(fold, ve, group = q, linetype = q == 0.5)) +
+  geom_line() +
+  facet_wrap(~endpoint) +
+  labs(x = "Fold loss in titer against variant", y = "% protection at 3 months", linetype = "Median",
+       title = "Replicates Figure 5 of Stoddard 2023")
+
+med <- dplyr::filter(fig5, q == 0.5)
+fold50 <- c(
+  mild = 10^approx(med$mild, log10(med$fold), xout = 50)$y,
+  severe = 10^approx(med$severe, log10(med$fold), xout = 50)$y
+)
+data.frame(endpoint = c("Mild", "Severe"), paper = c(7.5, 50.8), simulated = fold50) |>
+  dplyr::rename("Endpoint" = endpoint, "Stoddard 2023 Section 3.6 (fold)" = paper, "Simulated (fold)" = simulated) |>
+  knitr::kable(digits = 1, row.names = FALSE)
+stopifnot(abs(log(fold50[["mild"]] / 7.5)) < log(1.4), abs(log(fold50[["severe"]] / 50.8)) < log(1.4))
+```
+
+# PKNCA: peak and half-life of the nAb titer
+
+The paper reports the mean peak titer and the mean half-life (Section 3.2). No
+dose enters the model (the second dose is time zero), so the NCA is run on the
+concentration-time profile only, over days 0-180.
+
+```{r pknca}
+nca_in <- sim |>
+  dplyr::filter(variant == "Wild type", time <= 180, !is.na(Cc)) |>
+  dplyr::mutate(treatment = "mRNA-1273 100 ug x 2") |>
+  dplyr::select(id, time, Cc, treatment)
+stopifnot(all(nca_in$time[!duplicated(nca_in$id)] == 0))
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_in, Cc ~ time | treatment + id),
+  intervals = data.frame(start = 0, end = 180, cmax = TRUE, tmax = TRUE, half.life = TRUE)
+))
+nca_long <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(PPORRES = mean(PPORRES), .groups = "drop")
+ref <- data.frame(treatment = "mRNA-1273 100 ug x 2", cmax = 469, half.life = 75)
+cmp <- nlmixr2lib::ncaComparisonTable(nca_long, ref, by = "treatment", units = c(cmax = "ID50", half.life = "day"))
+knitr::kable(cmp, caption = "Mean of the simulated individual NCA values against the means in Stoddard 2023 Section 3.2.")
+
+# Terminal phase is mono-exponential, so PKNCA's half-life equals log(2)/kel.
+hl <- as.data.frame(nca_res) |> dplyr::filter(PPTESTCD == "half.life")
+th <- indiv$thalf[match(hl$id, indiv$id)]
+stopifnot(max(abs(hl$PPORRES / th - 1)) < 0.01)
+```
+
+# IgG model
+
+The IgG kinetics have their own supplementary fit (Table S1). Stoddard 2023
+does not state the binding assay or its units; the initial-titer coefficients
+(about -3e-6 per unit) only matter on the ELISA end-point titer scale reported
+for these participants, which is used here. Each subject's day-0 (study day 29)
+titer is drawn log-normally around the 100-ug S-2P ELISA GMT of its age group
+(18-55 years 109,209, Jackson 2020 Table 2; 56-70 years 115,831 and 71 years or
+older 203,365, Anderson 2020 Table S4) with a log SD of 0.58 (from the
+18-55-year 95% CI). The age groups are split 15 : 10 : 9 to total 34.
+
+```{r igg}
+set.seed(20230807)
+grp <- sample(rep(c("18-55", "56-70", ">70"), times = c(15, 10, 9) * 6))[seq_len(n_sub)]
+gm <- c(`18-55` = 109209, `56-70` = 115831, `>70` = 203365)
+age <- c(`18-55` = 40, `56-70` = 63, `>70` = 75)
+cohort_igg <- data.frame(
+  id = seq_len(n_sub), group = grp, AGE = unname(age[grp]),
+  SARS_IGG_TITER_BL = exp(rnorm(n_sub, log(gm[grp]), 0.58))
+)
+ev_igg <- tidyr::expand_grid(id = cohort_igg$id, time = c(0:90)) |>
+  dplyr::left_join(cohort_igg, by = "id") |>
+  dplyr::mutate(evid = 0, cmt = "antibody")
+rxode2::rxSetSeed(2024)
+sim_igg <- rxode2::rxSolve(mod_igg, ev_igg, returnType = "data.frame", keep = "group") |>
+  dplyr::select(id, time, Cc, thalf, group)
+
+sim_igg |>
+  dplyr::group_by(group, time) |>
+  dplyr::summarise(p10 = quantile(Cc, 0.1), p50 = median(Cc), p90 = quantile(Cc, 0.9), .groups = "drop") |>
+  ggplot(aes(time, p50, colour = group, fill = group)) +
+  geom_ribbon(aes(ymin = p10, ymax = p90), alpha = 0.2, colour = NA) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Days since second dose", y = "IgG titer (ELISA end-point)", colour = "Age (years)", fill = "Age (years)",
+       title = "IgG model: median and 10-90% interval by age group")
+
+hl_igg <- sim_igg |>
+  dplyr::distinct(id, group, thalf)
+hl_tab <- hl_igg |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(n = dplyr::n(), median_thalf = median(thalf), .groups = "drop") |>
+  dplyr::bind_rows(data.frame(group = "All", n = nrow(hl_igg), median_thalf = median(hl_igg$thalf)))
+hl_tab |>
+  dplyr::rename("Age group (years)" = group, "Subjects" = n, "Median IgG half-life (day)" = median_thalf) |>
+  knitr::kable(digits = 1, row.names = FALSE)
+# Section 3.1: median IgG half-life 45 days, shorter than the nAb median
+# (64 days). The age effects make the 56-70-year group the shortest.
+stopifnot(
+  median(hl_igg$thalf) < median(indiv$thalf),
+  median(hl_igg$thalf[hl_igg$group == "56-70"]) < median(hl_igg$thalf[hl_igg$group == "18-55"])
+)
+```
+
+The simulated median IgG half-life across the cohort is
+`r round(median(hl_igg$thalf))` days against the paper's 45 days (Section 3.1,
+Figure S5). The paper's value is the median of the 34 individual estimates; the
+simulated value depends on the assumed age split and the assumed assay scale of
+the initial titer, neither of which the paper states.
+
+# Assumptions and deviations
+
+- **Protection constants come from the cited sources.** Stoddard 2023 applies
+  "the logistic titer-protection model" of Khoury 2021 but prints none of its
+  constants. The model uses the joint mild-and-severe fit of Khoury 2021 Table
+  S5 ('Different n50': steepness 2.94, 50% protective levels 0.20 and 0.030 of
+  the convalescent titer), the pooled SD of log10 titers from Khoury 2021 Table
+  S4 (0.44) and the convalescent PsVNA 614D GMT of 106 ID50 from Anderson 2020
+  Table S4, the source Stoddard 2023 cites for the normalisation. The paper's
+  Figure 2 ratios fix the normaliser independently: 469 / 4.4, 787 / 7.4 and
+  193 / 1.8 all give 106-107. The EC90 of 185 ID50 (Section 2.7) is reproduced
+  only when the logistic is averaged over the distribution of titers; the
+  single-curve fit of Khoury 2021 (steepness 3.0, 50% level 0.202) would give
+  184 ID50 instead of 187, so the two Khoury parameter sets cannot be told apart
+  from the printed EC90. The joint fit was kept because it is the one that
+  supplies the severe-disease level.
+- **Population-level efficacy at every percentile.** The efficacy of a
+  simulated subject is Khoury's population efficacy for a group whose mean log10
+  titer is that subject's titer (Khoury 2021 equation 3), not the bare logistic
+  of equation 2. This is what reproduces the EC90 and the 90% protection of the
+  10th-percentile peak (193 ID50) in Section 3.4. The integral is evaluated
+  with 10-point Gauss-Hermite quadrature inside the model (error below 1e-5).
+- **Variants.** The fold loss of potency (`fold_evasion`) is a fixed parameter
+  equal to 1 for wild type; it is set to 3.2 for delta and 43 for omicron BA.1
+  (Section 2.6, from Garcia-Beltran 2022) with `ini()`.
+- **Table S1 row label.** Table S1 prints the row 'beta kel, age >70' twice
+  (0.54 and 0.29). The rows run kel: 56-70, > 70, initial; Tin: 56-70, [label
+  repeated], initial, so the second row is read as 'beta Tin, age >70' = 0.29.
+  The printed relative standard error of 'beta Tin, initial' (16.5%) also
+  disagrees with its estimate and SE (3.8e-6 and 6.2e-6, i.e. 163%); the
+  estimate is used as printed.
+- **IgG covariate form.** Table S1 gives the covariate coefficients without an
+  equation. They are encoded in Monolix's default form for a log-normal
+  parameter, `log(p) = log(p_pop) + beta * covariate + eta`, with the age groups
+  as indicators (18-55 years the reference) and the initial titer uncentred.
+- **IgG assay and units.** The paper does not name the IgG assay. The
+  supplementary IgG VPC (Figure S6) is identical to the nAb VPC (Figure 1), so
+  the units cannot be read from it. The initial-titer coefficients are only of
+  consequence on a scale of order 1e5, which matches the ELISA end-point titers
+  reported for these participants; supply the initial titer on that scale.
+- **Day-0 titers.** Not summarised by Stoddard 2023. The nAb cohort uses the
+  18-55-year day-29 PsVNA GMT of Jackson 2020 for every subject; the IgG cohort
+  uses the per-age-group S-2P ELISA GMTs of Jackson 2020 and Anderson 2020. The
+  age split (15 : 10 : 9) is assumed.
+- **Cohort size.** 200 simulated subjects instead of the 340 bootstrapped
+  individuals of Section 2.4, and no parameter uncertainty.
+- **Residual error.** Not added to the efficacy outputs; the solves above use
+  the individual predictions.

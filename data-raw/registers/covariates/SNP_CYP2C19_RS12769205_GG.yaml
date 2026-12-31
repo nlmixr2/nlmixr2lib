@@ -1,0 +1,29 @@
+names:
+- SNP_CYP2C19_RS12769205_GG
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *CYP2C19* rs12769205 single-nucleotide
+  polymorphism, the intronic tag SNP for the **CYP2C19\*2** loss-of-function allele.
+  1 = subject's reported genotype is GG (homozygous for the G, \*2-tagging, allele);
+  0 = otherwise. Paired with `SNP_CYP2C19_RS12769205_GA`; both indicators are 0 for
+  the AA wild-type reference group. Time-fixed per subject (germline genotype).
+reference_category: 0 in combination with `SNP_CYP2C19_RS12769205_GA` = 0, i.e. the
+  AA genotype group (n = 56 of 133 in the Li 2025 model-development group).
+source_aliases:
+- alias: rs12769205
+  note: '`rs12769205` -- the Li 2025 Table 1 genotype row, reported as `AA/GA/GG`
+    counts.'
+  from: bullet
+example_models: Li_2025_lacosamide_cyp2c19.R
+notes: Always used together with `SNP_CYP2C19_RS12769205_GA`; a model that references
+  one without the other has mis-specified the reference category. See the `SNP_CYP2C19_RS12769205_GA`
+  Notes for the resolved wild-type orientation and for why this pair must not be pooled
+  with the CYP2C19 metabolizer-phenotype canonicals. Only 15 of 133 subjects in the
+  Li 2025 model-development group were GG, so the coefficient rests on a small subgroup,
+  though its reported precision is high (RSE 5.5%, bootstrap 95% CI 0.661-0.825).
+  The Li 2025 Discussion notes the CYP2C19\*2 allele frequency exceeds 30% in Asian
+  populations, which amplifies the clinical significance of this indicator relative
+  to European or African cohorts where \*17 predominates.
+gloss: canonical for CYP2C19*2 rs12769205 homozygous GG genotype indicator
+section: Pharmacogenomic SNPs

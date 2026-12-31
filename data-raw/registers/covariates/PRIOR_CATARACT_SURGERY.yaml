@@ -1,0 +1,21 @@
+names:
+- PRIOR_CATARACT_SURGERY
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator for a history of prior cataract surgery (pseudophakic
+  / aphakic status) at baseline (1 = history of cataract surgery, 0 = no history of
+  cataract surgery). Time-fixed per subject.
+reference_category: 0 (no history of cataract surgery).
+source_aliases:
+- alias: Cataract
+  note: '`Cataract` -- Diack 2024 Table 2 (''Cataract among patients with DME'', 44.1%
+    Yes) and Supplementary Table S3 (''Cataract'', log-odds coefficient +0.5062 for
+    requiring Q4W, Q8W, or Q12W rather than Q16W dosing at Week 52).'
+  from: bullet
+example_models: Diack_2024_faricimab_dme_q4w_q8w_q12w.R
+notes: Follows the `PRIOR_GAST` / `PRIOR_BARIATRIC` / `PRIOR_SPLEN` prior-surgical-history
+  family. General scope because prior cataract surgery is a standard ophthalmology
+  baseline covariate across retinal disease trials.
+gloss: canonical for history of prior cataract surgery indicator
+section: Surgical history / disease state

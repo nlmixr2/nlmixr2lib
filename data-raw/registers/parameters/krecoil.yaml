@@ -1,0 +1,15 @@
+names:
+- krecoil
+type: paper-named-param
+role: First-order rate constant (1/time) at which the recoil area of a fresh wound
+  develops, `area_recoil * (1 - exp(-krecoil * t))`. Log form `lkrecoil`.
+source_aliases:
+- alias: kR
+  note: '`kR` -- Almquist 2020 notation (fixed to 24 day-1 because the hour-scale
+    transient could not be estimated from the imaging schedule).'
+  from: bullet
+example_models: Almquist_2020_azd8601_wound_mouse.R
+notes: Ratified by the maintainers 2026-12-07 (PMC7376292). Distinct from the healing
+  rate `p` and from any elimination rate constant.
+gloss: canonical wound recoil rate constant
+section: Paper-named mechanistic parameters

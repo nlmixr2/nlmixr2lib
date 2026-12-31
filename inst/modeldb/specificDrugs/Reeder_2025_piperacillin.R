@@ -199,7 +199,7 @@ Reeder_2025_piperacillin <- function() {
     # mL/min, LBW 57 kg, no CRRT) total clearance is 1.97 + 2.58 = 4.55 L/h,
     # the Table 2 'CLT, nonCRRT' row.
     lcl_renal <- log(1.97); label("Renal clearance at CLcr,LBW = 51 mL/min (L/h)") # Table 2 row CLR = 1.97 L/h (RSE 29%)
-    lcl_nonren <- log(2.58); label("Non-renal clearance at LBW = 57 kg (L/h)") # Table 2 row CLNR = 2.58 L/h (RSE 27%)
+    lcl_nonrenal <- log(2.58); label("Non-renal clearance at LBW = 57 kg (L/h)") # Table 2 row CLNR = 2.58 L/h (RSE 27%)
     # Table 2 prints CLCRRT = 3.32 L/h with no RSE or bootstrap and CLT,CRRT =
     # 3.32 L/h (RSE 12%, bootstrap 2.65-4.43). Footnote a states the two are
     # the same quantity, so this one parameter carries the estimate.
@@ -209,8 +209,8 @@ Reeder_2025_piperacillin <- function() {
     # Covariate exponents. Table 2 prints both with no RSE and no bootstrap
     # interval (dashes in both columns), as round theory values, so they are
     # encoded as held constant rather than estimated.
-    e_crcl_cl_renal <- fixed(1.00); label("Power exponent of CLcr,LBW / 51 on renal clearance (unitless)") # Table 2 row 'CLR * (CLCR,LBW/51 mL/min)^theta' = 1.00
-    e_lbm_cl_nonren <- fixed(0.75); label("Power exponent of LBW / 57 on non-renal clearance (unitless)") # Table 2 row 'CLNR * (LBW/57 kg)^theta' = 0.75
+    cov_crcl_cl_renal <- fixed(1.00); label("Power exponent of CLcr,LBW / 51 on renal clearance (unitless)") # Table 2 row 'CLR * (CLCR,LBW/51 mL/min)^theta' = 1.00
+    cov_lbm_cl_nonrenal <- fixed(0.75); label("Power exponent of LBW / 57 on non-renal clearance (unitless)") # Table 2 row 'CLNR * (LBW/57 kg)^theta' = 0.75
 
     # Interindividual variability, exponential model (Methods 'IIV of CL and
     # V were estimated using an exponential model'), so the tabulated CV%
@@ -229,14 +229,14 @@ Reeder_2025_piperacillin <- function() {
 
   model({
     # 1. Clearance arms (Table 2 and footnote a).
-    cl_renal <- exp(lcl_renal) * (CRCL / 51)^e_crcl_cl_renal
-    cl_nonren <- exp(lcl_nonren) * (LBM / 57)^e_lbm_cl_nonren
+    cl_renal <- exp(lcl_renal) * (CRCL / 51)^cov_crcl_cl_renal
+    cl_nonrenal <- exp(lcl_nonrenal) * (LBM / 57)^cov_lbm_cl_nonrenal
     cl_crrt <- exp(lcl_crrt)
 
     # 2. Individual PK parameters. Footnote a: CL = (CLR + CLNR) x (1 - CRRT)
     # + CLCRRT x CRRT, so in CRRT patients a single CRRT clearance replaces
     # BOTH arms. Footnote c: the exponential IIV acts on this total clearance.
-    cl <- ((cl_renal + cl_nonren) * (1 - RRT_CRRT_STATUS) + cl_crrt * RRT_CRRT_STATUS) * exp(etalcl)
+    cl <- ((cl_renal + cl_nonrenal) * (1 - RRT_CRRT_STATUS) + cl_crrt * RRT_CRRT_STATUS) * exp(etalcl)
     vc <- exp(lvc + etalvc)
 
     # 3. Micro-constant.

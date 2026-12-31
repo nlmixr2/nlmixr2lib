@@ -115,11 +115,11 @@ src <- tibble::tribble(
   "IIV form", "P_i = P_typ * exp(eta), eta ~ N(0, omega^2)", "Equations 3-4",
   "Residual error form", "Cobs = Cpred * (1 + eps), eps ~ N(0, sigma^2)", "Equations 5-6",
   "lcl = log(20.0)", "Cl Intercept 20.0 mL/min (CV 5.6%)", "Table 2",
-  "e_wt_cl = 5.35", "Cl Slope factor 5.35 /kg (CV 25.2%)", "Table 2",
+  "cov_wt_cl = 5.35", "Cl Slope factor 5.35 /kg (CV 25.2%)", "Table 2",
   "lvc = log(68.1)", "V1 68.1 mL (CV 16.7%)", "Table 2",
   "lq = log(15.5)", "Q2 15.5 mL/min (CV 11.3%)", "Table 2",
   "lvp = log(739)", "V2 Intercept 739 mL (CV 7.6%)", "Table 2",
-  "e_wt_vp = 8.50", "V2 Slope factor 8.50 /kg (CV 17.1%)", "Table 2",
+  "cov_wt_vp = 8.50", "V2 Slope factor 8.50 /kg (CV 17.1%)", "Table 2",
   "lq2 = log(17.8)", "Q3 17.8 mL/min (CV 18.4%)", "Table 2",
   "lvp2 = log(133)", "V3 133 mL (CV 15.9%)", "Table 2",
   "etalcl ~ 0.129", "omega^2 Cl 0.129 (CV 17.2%)", "Table 2",
@@ -127,7 +127,7 @@ src <- tibble::tribble(
   "propSd = sqrt(0.074)", "Proportional error 0.074 (CV 10.2%)", "Table 2",
   "lkdiff_bbb = log(0.0014)", "kdiff 0.0014 /min (CV 12.6%)", "Table 3",
   "lkefflux_bbb = log(0.0195)", "keff -GF120918 0.0195 /min (CV 12.2%)", "Table 3",
-  "e_conmed_elacridar_kefflux_bbb", "keff +GF120918 0.0113 /min (CV 25.4%)", "Table 3",
+  "cov_conmed_elacridar_kefflux_bbb", "keff +GF120918 0.0113 /min (CV 25.4%)", "Table 3",
   "lNstarMax = log(0.658)", "N*max 0.658 ng/mL/min (CV 26.1%)", "Table 3 (units per Abstract)",
   "lc50 = log(9.92)", "C50 9.92 ng/mL (CV 71.5%)", "Table 3",
   "etalkdiff_bbb / etalkefflux_bbb block", "0.238 / cov 0.059 / 0.080", "Table 3",
@@ -504,7 +504,7 @@ influx is least saturated at 165 min. Even there it is 85% saturated in the
 
 ```{r saturation}
 c50   <- exp(mod$theta[["lc50"]])
-nstar <- exp(mod$theta[["lNstarMax"]])
+nstar <- exp(mod$theta[["lnstar_max"]])
 
 sat <- typ_sim |>
   filter(time > 0, time <= 165) |>
@@ -545,7 +545,7 @@ stopifnot(
 ```{r efflux}
 keff_veh <- exp(mod$theta[["lkefflux_bbb"]])
 keff_gf  <- exp(mod$theta[["lkefflux_bbb"]] +
-                mod$theta[["e_conmed_elacridar_kefflux_bbb"]])
+                mod$theta[["cov_conmed_elacridar_kefflux_bbb"]])
 
 tibble(
   parameter = c("keff, vehicle (1/min)", "keff, + GF120918 (1/min)",
@@ -591,7 +591,7 @@ stopifnot(
   blood data, below the assay's own inter-assay variability.
 * **The GF120918 arm switch is re-encoded multiplicatively.** Paper equation 8
   estimates two independent `keff` values; the packaged model uses the canonical
-  `exp(lkefflux_bbb + e_conmed_elacridar_kefflux_bbb * CONMED_ELACRIDAR)` form,
+  `exp(lkefflux_bbb + cov_conmed_elacridar_kefflux_bbb * CONMED_ELACRIDAR)` form,
   which is numerically identical at both covariate levels.
 * **IIV on all parameters other than CL, V2, kdiff and keff was fixed to zero
   by the authors**, not by this extraction (paper Results).

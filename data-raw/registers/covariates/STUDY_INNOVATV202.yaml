@@ -1,0 +1,15 @@
+names:
+- STUDY_INNOVATV202
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from innovaTV 202 (NCT02552121, sponsor code GEN702), an open-label
+  phase I/II dose-escalation / expansion trial of tisotumab vedotin in locally advanced
+  or metastatic solid tumors; 0 = any other study in the same pooled analysis. Subject-level
+  (time-fixed).
+reference_category: 0 (innovaTV 201, 204 and 207 pooled).
+example_models: Gibiansky_2022_tisotumab.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual
+  error only, so simulations of a new population set it to 0.
+gloss: canonical for the innovaTV 202 tisotumab vedotin phase I/II study indicator
+section: Formulation / assay / study

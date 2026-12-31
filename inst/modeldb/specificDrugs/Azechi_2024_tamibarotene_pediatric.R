@@ -141,9 +141,9 @@ Azechi_2024_tamibarotene_pediatric <- function() {
     # provenance is explicit in ini() (matches the Andrews 2017 tacrolimus
     # convention of encoding theory-fixed allometric exponents as
     # fixed(<exp>)).
-    e_bsa_cl <- fixed(1); label("Power exponent of (BSA/0.995) on CL/F; 1 per Table 4 form (unitless)") # Azechi 2024 Table 4 Final Model: CL/F = tvCL/F * BSA/mean
-    e_bsa_vc <- fixed(1); label("Power exponent of (BSA/0.995) on V1/F; 1 per Table 4 form (unitless)") # Azechi 2024 Table 4 Final Model: V1/F = tvV1/F * BSA/mean
-    e_bsa_vp <- fixed(1); label("Power exponent of (BSA/0.995) on V2/F; 1 per Table 4 form (unitless)") # Azechi 2024 Table 4 Final Model: V2/F = tvV2/F * BSA/mean
+    cov_bsa_cl <- fixed(1); label("Power exponent of (BSA/0.995) on CL/F; 1 per Table 4 form (unitless)") # Azechi 2024 Table 4 Final Model: CL/F = tvCL/F * BSA/mean
+    cov_bsa_vc <- fixed(1); label("Power exponent of (BSA/0.995) on V1/F; 1 per Table 4 form (unitless)") # Azechi 2024 Table 4 Final Model: V1/F = tvV1/F * BSA/mean
+    cov_bsa_vp <- fixed(1); label("Power exponent of (BSA/0.995) on V2/F; 1 per Table 4 form (unitless)") # Azechi 2024 Table 4 Final Model: V2/F = tvV2/F * BSA/mean
 
     # Inter-individual variability. Azechi 2024 Methods Section 2.6
     # specifies an exponential IIV model on all five PK parameters
@@ -180,10 +180,10 @@ Azechi_2024_tamibarotene_pediatric <- function() {
     # (Table 4 Final Model column). With every eta fixed at 0, exp(eta) = 1
     # and the typical-value structural form is reproduced exactly.
     ka   <- exp(lka + etalka)
-    cl   <- exp(lcl + etalcl) * bsa_norm ^ e_bsa_cl
-    vc   <- exp(lvc + etalvc) * bsa_norm ^ e_bsa_vc
+    cl   <- exp(lcl + etalcl) * bsa_norm ^ cov_bsa_cl
+    vc   <- exp(lvc + etalvc) * bsa_norm ^ cov_bsa_vc
     q    <- exp(lq  + etalq)
-    vp   <- exp(lvp + etalvp) * bsa_norm ^ e_bsa_vp
+    vp   <- exp(lvp + etalvp) * bsa_norm ^ cov_bsa_vp
     tlag <- exp(ltlag)
 
     # Two-compartment oral disposition. Dose lands in `depot`; the

@@ -1,0 +1,536 @@
+---
+title: "Faropenem, linezolid and moxifloxacin in children with tuberculosis (Srivastava 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Faropenem, linezolid and moxifloxacin in children with tuberculosis (Srivastava 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Srivastava 2016 used 10,000-child Monte Carlo experiments in ADAPT 5 to choose
+oral doses of the three drugs of the FLAME regimen (faropenem, linezolid,
+moxifloxacin) for infants and young children with disseminated tuberculosis,
+including tuberculous meningitis (TBM). For each drug and age group the
+authors entered the mean and percentage coefficient of variation (%CV) of
+total clearance (L/h/kg) and volume (L/kg) into the PRIOR subroutine
+(Table 1), simulated exposures over a dose ladder, and computed the
+probability of target attainment (PTA) at each minimum inhibitory
+concentration (MIC) and the cumulative fraction of response (CFR) over an MIC
+distribution of 234 *M. tuberculosis* isolates.
+
+Each age group is a separate prior and a separate simulation, so each is a
+separate model in nlmixr2lib:
+
+| Model | Drug | Age group | Table 1 source of the prior |
+|---|---|---|---|
+| `Srivastava_2016_linezolid_neonate` | linezolid | full-term neonates, birth to 28 days | Jungbluth et al. 2003 |
+| `Srivastava_2016_linezolid_infant` | linezolid | infants, >28 days to 3 months | Jungbluth et al. 2003 |
+| `Srivastava_2016_linezolid_child` | linezolid | >3 months to 11 years | Jungbluth et al. 2003 |
+| `Srivastava_2016_moxifloxacin_infant` | moxifloxacin | infants, 0-1 year | Bayer study NCT01049022 |
+| `Srivastava_2016_moxifloxacin_toddler` | moxifloxacin | toddlers, >1 to 4 years | Bayer study NCT01049022 |
+| `Srivastava_2016_moxifloxacin_school` | moxifloxacin | school age, up to 9 years | Bayer study NCT01049022 |
+
+The faropenem prior (the one model the authors fitted themselves, from
+published paediatric concentration data) is not packaged; see
+[Faropenem](#faropenem) below.
+
+* Citation: `r rxode2::rxode(readModelDb("Srivastava_2016_linezolid_child"))$reference`
+* Article: <https://doi.org/10.1093/cid/ciw483> (open access, PMC5064158)
+
+```{r load-models}
+stems <- c(
+  "Srivastava_2016_linezolid_neonate", "Srivastava_2016_linezolid_infant",
+  "Srivastava_2016_linezolid_child", "Srivastava_2016_moxifloxacin_infant",
+  "Srivastava_2016_moxifloxacin_toddler", "Srivastava_2016_moxifloxacin_school"
+)
+mods <- lapply(stems, function(s) rxode2::rxode(readModelDb(s)))
+names(mods) <- stems
+```
+
+# Population
+
+The models are priors for simulation, not fits to a study cohort. The linezolid
+priors are the paediatric pharmacokinetics summarised by Jungbluth et al.
+(2003), split into the three age groups whose clearances differ; the
+moxifloxacin priors come from the Bayer HealthCare paediatric study
+NCT01049022, split into infants, toddlers and school-aged children. The
+simulated population is children with disseminated or intrathoracic
+tuberculosis (TBM, bone and peritoneal disease included), drug-susceptible or
+multidrug-resistant. Doses were simulated per kilogram, once daily, at 2.5, 5,
+7.5, 10, 15 and 20 mg/kg (plus 25 mg/kg for moxifloxacin in infants).
+
+The exposure targets come from earlier hollow-fiber studies of the FLAME
+combination (references 28-30 of the paper) and are applied here, not
+estimated: linezolid AUC0-24/MIC of 62 for efficacy and AUC0-24 of
+93.4 mg*h/L for mitochondrial toxicity, moxifloxacin AUC0-24/MIC of 122, and
+faropenem time above MIC of more than 60% of the dosing interval.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure | one compartment, clearance and volume linear in body weight | Table 1 (two parameters per drug and age group, per kg) |
+| Linezolid neonates CL, V | 0.31 L/h/kg (22.0%), 0.66 L/kg (29.0%) | Table 1, PRIOR columns |
+| Linezolid infants CL, V | 0.32 L/h/kg (32.0%), 0.79 L/kg (27.0%) | Table 1, PRIOR columns |
+| Linezolid 3 mo-11 y CL, V | 0.23 L/h/kg (53.0%), 0.69 L/kg (28.0%) | Table 1, PRIOR columns |
+| Moxifloxacin infants CL, V | 0.35 L/h/kg (27.0%), 2.23 L/kg (31.35%) | Table 1, PRIOR columns |
+| Moxifloxacin toddlers CL, V | 0.26 L/h/kg (24.34%), 1.61 L/kg (22.93%) | Table 1, PRIOR columns |
+| Moxifloxacin school age CL, V | 0.25 L/h/kg (36.87%), 2.08 L/kg (33.37%) | Table 1, PRIOR columns |
+| Median = mean / sqrt(1 + CV^2) | encodes the Table 1 arithmetic mean | Table 1 header 'Mean'; confirmed by the Results AUC0-24 (below) |
+| omega^2 = log(1 + CV^2) | log-normal IIV | Table 1 %CV |
+| CSF:plasma AUC0-24 ratio | 1.0 linezolid, 0.8 moxifloxacin | Methods, 'Monte Carlo Experiment Steps' |
+| Residual error | none (propSd fixed at 0) | Monte Carlo simulations of exposure only |
+| Efficacy targets | AUC0-24/MIC 62 (linezolid), 122 (moxifloxacin) | Methods, 'Target Drug Exposures' |
+| Toxicity target | linezolid AUC0-24 93.4 mg*h/L | Methods, 'Target Drug Exposures' |
+| MIC distributions | 234 isolates (Rodriguez et al.) | Figures 1 and 3, dotted lines (digitized) |
+
+# Parameter values encoded
+
+```{r param-table}
+param_tbl <- bind_rows(lapply(stems, function(s) {
+  m <- mods[[s]]
+  data.frame(
+    model = s,
+    `CL median (L/h/kg)` = signif(exp(m$theta[["lcl"]]), 4),
+    `CL mean (L/h/kg)` = signif(exp(m$theta[["lcl"]] + m$omega["etalcl", "etalcl"] / 2), 3),
+    `CL %CV` = signif(100 * sqrt(exp(m$omega["etalcl", "etalcl"]) - 1), 4),
+    `V median (L/kg)` = signif(exp(m$theta[["lvc"]]), 4),
+    `V mean (L/kg)` = signif(exp(m$theta[["lvc"]] + m$omega["etalvc", "etalvc"] / 2), 3),
+    `V %CV` = signif(100 * sqrt(exp(m$omega["etalvc", "etalvc"]) - 1), 4),
+    `CSF ratio` = exp(m$theta[["lratio_csf_central"]]),
+    check.names = FALSE
+  )
+}))
+knitr::kable(param_tbl, caption = "Encoded medians; the back-calculated means and %CV reproduce Table 1.")
+```
+
+# Virtual cohort and simulation
+
+Doses are per kilogram and both clearance and volume scale linearly with body
+weight, so concentrations do not depend on the weight chosen. Each group gets
+a representative weight only so that milligram doses are realistic. Each group
+receives one dose of the reference dose the paper used for its internal
+validation (10 mg/kg linezolid; 9, 8 and 5 mg/kg moxifloxacin in infants,
+toddlers and school-aged children). AUC0-inf after one dose equals AUC0-24
+at steady state on once-daily dosing. Sampling runs to 12 h for linezolid and
+24 h for moxifloxacin; the decline is mono-exponential, so the extrapolation
+to infinity from the terminal slope is exact.
+
+```{r cohort}
+n_per_group <- 200
+design <- data.frame(
+  model = stems,
+  group = c(
+    "Linezolid, neonates", "Linezolid, infants", "Linezolid, 3 mo-11 y",
+    "Moxifloxacin, infants", "Moxifloxacin, toddlers", "Moxifloxacin, school age"
+  ),
+  dose_mgkg = c(10, 10, 10, 9, 8, 5),
+  wt = c(3.5, 5, 15, 7, 13, 22),
+  # Results: simulated mean AUC0-24 (mg*h/L) after the reference dose
+  paper_auc = c(34.16, 33.96, 55.67, 24.89, 27.59, 20.74),
+  # Sampling ends while concentrations are still well above the solver
+  # tolerance; AUC0-inf extrapolates from the terminal slope.
+  t_end = c(12, 12, 12, 24, 24, 24)
+)
+obs_grid <- c(0, 0.25, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24)
+
+rxode2::rxSetSeed(20161001)
+sims <- bind_rows(lapply(seq_len(nrow(design)), function(i) {
+  d <- design[i, ]
+  ev <- bind_rows(lapply(seq_len(n_per_group), function(j) {
+    bind_rows(
+      data.frame(id = j, time = 0, evid = 1, amt = d$dose_mgkg * d$wt, cmt = "central"),
+      data.frame(id = j, time = obs_grid[obs_grid <= d$t_end], evid = 0, amt = 0, cmt = "central")
+    )
+  }))
+  ev$WT <- d$wt
+  # Tight tolerances keep the fastest-clearing children's late concentrations
+  # positive (default tolerances leave ~1e-11 noise around zero).
+  s <- rxode2::rxSolve(mods[[d$model]], events = ev, returnType = "data.frame",
+                       atol = 1e-14, rtol = 1e-10)
+  s$group <- d$group
+  s$dose_mgkg <- d$dose_mgkg
+  s$amt_mg <- d$dose_mgkg * d$wt
+  s
+}))
+```
+
+```{r profile-plot, fig.cap = "Simulated plasma concentrations after the reference dose (median and 90% interval)."}
+sims |>
+  filter(time <= 48) |>
+  group_by(group, time) |>
+  summarise(
+    med = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, med)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.25) +
+  geom_line() +
+  facet_wrap(~group, scales = "free_y") +
+  labs(x = "Time after dose (h)", y = "Plasma concentration (mg/L)")
+```
+
+# PKNCA validation
+
+```{r pknca}
+conc_df <- sims |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, group)
+dose_df <- sims |>
+  distinct(id, group, amt_mg) |>
+  mutate(time = 0)
+
+conc_obj <- PKNCAconc(conc_df, Cc ~ time | group + id)
+dose_obj <- PKNCAdose(dose_df, amt_mg ~ time | group + id)
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+nca_res <- pk.nca(PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_ind <- as.data.frame(nca_res$result) |>
+  filter(PPTESTCD == "aucinf.obs")
+```
+
+The paper reports the **mean** AUC0-24 of its simulated children, so the
+simulated values are summarised by the mean before comparison.
+
+```{r nca-compare}
+sim_wide <- nca_ind |>
+  group_by(group) |>
+  summarise(aucinf.obs = mean(PPORRES), .groups = "drop")
+ref_wide <- design |>
+  select(group, aucinf.obs = paper_auc)
+cmp <- ncaComparisonTable(
+  sim_wide, ref_wide,
+  by = "group",
+  units = c(aucinf.obs = "mg*h/L")
+)
+knitr::kable(cmp, caption = "Mean AUC0-24 at steady state (AUC0-inf after one dose): simulated vs the paper's 10,000-child simulation (Results).")
+```
+
+```{r nca-assert}
+# Same drawn parameters on both sides: the NCA AUC0-inf must equal Dose/CL
+# per subject up to trapezoid/extrapolation error.
+per_subj <- sims |>
+  filter(time == 0) |>
+  distinct(group, id, cl, amt_mg) |>
+  left_join(nca_ind |> select(group, id, PPORRES), by = c("group", "id")) |>
+  mutate(pct = 100 * (PPORRES - amt_mg / cl) / (amt_mg / cl))
+stopifnot(abs(median(per_subj$pct)) < 2)
+```
+
+## Closed-form check of the Table 1 interpretation
+
+For a log-normal clearance the mean of Dose/CL is Dose x (1 + CV^2) / mean(CL)
+when Table 1 prints the arithmetic mean, and Dose x exp(omega^2 / 2) / CL when
+it prints the median. The paper's own simulated AUC0-24 decides between them:
+
+```{r closed-form}
+cf <- design |>
+  rowwise() |>
+  mutate(
+    om = mods[[model]]$omega["etalcl", "etalcl"],
+    cl_med = exp(mods[[model]]$theta[["lcl"]]),
+    auc_encoded = dose_mgkg / cl_med * exp(om / 2),
+    auc_if_median = dose_mgkg / (cl_med * sqrt(exp(om))) * exp(om / 2)
+  ) |>
+  ungroup() |>
+  mutate(
+    pct_encoded = 100 * (auc_encoded - paper_auc) / paper_auc,
+    pct_if_median = 100 * (auc_if_median - paper_auc) / paper_auc
+  )
+cf |>
+  select(group, paper_auc, auc_encoded, pct_encoded, auc_if_median, pct_if_median) |>
+  mutate(
+    across(c(paper_auc, auc_encoded, auc_if_median), \(x) signif(x, 4)),
+    across(c(pct_encoded, pct_if_median), \(x) round(x, 1))
+  ) |>
+  rename(
+    "Group" = group, "Paper mean AUC" = paper_auc,
+    "Mean as encoded" = auc_encoded, "% diff (encoded)" = pct_encoded,
+    "If Table 1 were medians" = auc_if_median, "% diff (medians)" = pct_if_median
+  ) |>
+  knitr::kable()
+lzd <- cf$pct_encoded[1:3]
+stopifnot(all(abs(lzd) < 2.5))
+```
+
+The linezolid means agree to within 1.5% (55.69 against 55.67 mg*h/L in the
+oldest group, where the two readings differ most), confirming that Table 1
+prints arithmetic means. The moxifloxacin means fall 9-15% below the encoded
+model; see [Moxifloxacin target attainment](#moxifloxacin-target-attainment).
+
+# Replicating the target-attainment figures
+
+At steady state AUC0-24 = Dose / CL, so the PTA at a given MIC and dose has a
+closed form under the encoded log-normal clearance:
+PTA = Pr(Dose / (CL x MIC) >= target) = Phi((log(Dose / (MIC x target)) - lcl) / omega).
+The MIC distributions were digitized from the dotted lines of Figures 1 and 3
+and normalised to sum to 1.
+
+```{r pta-helpers}
+mics <- c(0.0625, 0.125, 0.25, 0.5, 1, 2)
+mic_lzd <- c(0.005, 0.015, 0.41, 0.515, 0.04, 0)
+mic_lzd <- mic_lzd / sum(mic_lzd)
+mic_mox <- c(0.03, 0.11, 0.715, 0.12, 0.005, 0.005)
+mic_mox <- mic_mox / sum(mic_mox)
+
+pta_fun <- function(model, dose, mic, target, f = 1) {
+  m <- mods[[model]]
+  stats::pnorm((log(f * dose / (mic * target)) - m$theta[["lcl"]]) /
+    sqrt(m$omega["etalcl", "etalcl"]))
+}
+tox_fun <- function(model, dose, auc_tox = 93.4) {
+  m <- mods[[model]]
+  # Pr(AUC0-24 >= auc_tox) = Pr(CL <= dose / auc_tox)
+  stats::pnorm((log(dose / auc_tox) - m$theta[["lcl"]]) /
+    sqrt(m$omega["etalcl", "etalcl"]))
+}
+```
+
+## Linezolid PTA (Figure 1)
+
+```{r lzd-pta, fig.height = 7, fig.cap = "Replicates Figure 1 of Srivastava 2016: lines are the packaged models, points are digitized from the figure."}
+lzd_models <- stems[1:3]
+lzd_lab <- c("A: full-term neonates", "B: infants >28 d-3 mo", "C: 3 mo-11 y")
+pta_lzd <- expand.grid(model = lzd_models, dose = c(2.5, 5, 7.5, 10, 15, 20), mic = mics,
+                       stringsAsFactors = FALSE) |>
+  rowwise() |>
+  mutate(pta = pta_fun(model, dose, mic, 62)) |>
+  ungroup() |>
+  mutate(panel = lzd_lab[match(model, lzd_models)])
+dig_lzd <- data.frame(
+  panel = rep(lzd_lab, each = 18),
+  dose = rep(rep(c(10, 15, 20), each = 6), 3),
+  mic = mics,
+  pta = c(
+    1, 1, 1, 0.635, 0, 0, 1, 1, 1, 0.98, 0.165, 0, 1, 1, 1, 1, 0.635, 0.165,
+    1, 1, 0.99, 0.555, 0.015, 0, 1, 1, 1, 0.92, 0.215, 0.015, 1, 1, 1, 0.99, 0.555, 0.215,
+    1, 1, 0.98, 0.825, 0.315, 0.145, 1, 1, 1, 0.96, 0.64, 0.315, 1, 1, 1, 0.99, 0.825, 0.64
+  )
+)
+ggplot(pta_lzd, aes(mic, pta, colour = factor(dose))) +
+  geom_line() +
+  geom_point(data = dig_lzd, shape = 1, size = 2) +
+  scale_x_log10(breaks = mics) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(x = "MIC (mg/L)", y = "PTA (AUC0-24/MIC >= 62)", colour = "Dose (mg/kg)")
+
+pta_chk <- dig_lzd |>
+  rowwise() |>
+  mutate(model = lzd_models[match(panel, lzd_lab)], pred = pta_fun(model, dose, mic, 62)) |>
+  ungroup()
+pta_ok <- filter(pta_chk, mic <= 1)
+stopifnot(max(abs(pta_ok$pred - pta_ok$pta)) < 0.06)
+# At 2 mg/L each dose's published PTA equals the next-lower dose's PTA at
+# 1 mg/L (20 -> 15, 15 -> 10, 10 -> 7.5 mg/kg); the model matches that shift.
+shifted <- filter(pta_chk, mic == 2, dose > 10) |>
+  rowwise() |>
+  mutate(pred_shift = pta_fun(model, dose - 5, 1, 62)) |>
+  ungroup()
+stopifnot(max(abs(shifted$pred_shift - shifted$pta)) < 0.06)
+```
+
+The model reproduces every digitized PTA at MICs up to 1 mg/L to within
+0.06. At 2 mg/L, Figure 1 shows for each dose the value the model gives for
+the next-lower dose at 1 mg/L (for example 0.64 for 20 mg/kg in panel C, the
+model's value for 15 mg/kg at 1 mg/L, against 0.32 for 20 mg/kg at 2 mg/L).
+Because PTA depends only on dose / MIC, 20 mg/kg at 2 mg/L must equal 10 mg/kg
+at 1 mg/L, so the 2 mg/L points of Figure 1 appear to be shifted by one dose.
+No isolate in the MIC distribution has an MIC of 2 mg/L, so the CFR is
+unaffected.
+
+## Linezolid CFR and toxicity (Figure 2)
+
+```{r lzd-cfr, fig.cap = "Replicates Figure 2 of Srivastava 2016: CFR for efficacy (solid) and the proportion with AUC0-24 >= 93.4 mg*h/L (dashed); points digitized from the figure."}
+doses_lzd <- c(2.5, 5, 7.5, 10, 15, 20)
+cfr_lzd <- expand.grid(model = lzd_models, dose = doses_lzd, stringsAsFactors = FALSE) |>
+  rowwise() |>
+  mutate(
+    cfr = sum(pta_fun(model, dose, mics, 62) * mic_lzd),
+    tox = tox_fun(model, dose)
+  ) |>
+  ungroup() |>
+  mutate(group = c("Full term", "Infants", "Toddlers")[match(model, lzd_models)])
+dig_cfr <- data.frame(
+  group = rep(c("Full term", "Infants", "Toddlers"), each = 6),
+  dose = doses_lzd,
+  cfr = c(
+    0.02, 0.29, 0.515, 0.76, 0.95, 0.975,
+    0.02, 0.265, 0.515, 0.72, 0.92, 0.965,
+    0.17, 0.53, 0.755, 0.87, 0.955, 0.97
+  ),
+  tox = c(
+    0, 0, 0, 0, 0.005, 0.045,
+    0, 0, 0, 0, 0.01, 0.105,
+    0, 0, 0.025, 0.09, 0.30, 0.52
+  )
+)
+ggplot(cfr_lzd, aes(dose, colour = group)) +
+  geom_line(aes(y = cfr)) +
+  geom_line(aes(y = tox), linetype = 2) +
+  geom_point(data = dig_cfr, aes(y = cfr), shape = 1, size = 2) +
+  geom_point(data = dig_cfr, aes(y = tox), shape = 2, size = 2) +
+  geom_hline(yintercept = c(0.1, 0.9), linetype = 3) +
+  labs(x = "Linezolid dose (mg/kg/day)", y = "Fraction", colour = NULL)
+
+cfr_tab <- cfr_lzd |>
+  left_join(dig_cfr, by = c("group", "dose"), suffix = c("_model", "_paper"))
+cfr_tab |>
+  select(group, dose, cfr_paper, cfr_model, tox_paper, tox_model) |>
+  mutate(across(c(cfr_model, tox_model), \(x) round(x, 3))) |>
+  rename(
+    "Age group" = group, "Dose (mg/kg)" = dose,
+    "CFR, Figure 2" = cfr_paper, "CFR, model" = cfr_model,
+    "Toxicity, Figure 2" = tox_paper, "Toxicity, model" = tox_model
+  ) |>
+  knitr::kable()
+stopifnot(
+  max(abs(cfr_tab$cfr_model - cfr_tab$cfr_paper)) < 0.06,
+  max(abs(cfr_tab$tox_model - cfr_tab$tox_paper)) < 0.04
+)
+```
+
+The packaged linezolid models reproduce the paper's dose choice: 15 mg/kg once
+daily reaches a CFR above 0.9 with under 1% of neonates and young infants
+above the toxicity threshold, and in children older than 3 months 10 mg/kg
+gives a CFR of about 0.88 with about 10% above the toxicity threshold, while
+15 mg/kg raises that proportion to about 30%.
+
+## Moxifloxacin target attainment
+
+```{r mox-pta, fig.height = 7, fig.cap = "Replicates Figure 3 of Srivastava 2016: solid lines are the packaged models, dashed lines the same models with the dose multiplied by 0.9, points digitized from the figure."}
+mox_models <- stems[4:6]
+mox_lab <- c("A: infants", "B: toddlers", "C: school age")
+pta_mox <- expand.grid(model = mox_models, dose = c(10, 15, 20), mic = mics,
+                       f = c(1, 0.9), stringsAsFactors = FALSE) |>
+  rowwise() |>
+  mutate(pta = pta_fun(model, dose, mic, 122, f)) |>
+  ungroup() |>
+  mutate(panel = mox_lab[match(model, mox_models)])
+dig_mox <- data.frame(
+  panel = rep(mox_lab, each = 18),
+  dose = rep(rep(c(10, 15, 20), each = 6), 3),
+  mic = mics,
+  pta = c(
+    1, 0.98, 0.305, 0, 0, 0, 1, 1, 0.85, 0.055, 0, 0, 1, 1, 0.98, 0.305, 0, 0,
+    1, 1, 0.75, 0.01, 0, 0, 1, 1, 0.99, 0.30, 0, 0, 1, 1, 1, 0.75, 0.01, 0,
+    1, 0.99, 0.75, 0.105, 0, 0, 1, 1, 0.965, 0.455, 0.02, 0, 1, 1, 0.995, 0.75, 0.105, 0
+  )
+)
+ggplot(pta_mox, aes(mic, pta, colour = factor(dose), linetype = factor(f))) +
+  geom_line() +
+  geom_point(data = dig_mox, aes(linetype = NULL), shape = 1, size = 2) +
+  scale_x_log10(breaks = mics) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(x = "MIC (mg/L)", y = "PTA (AUC0-24/MIC >= 122)", colour = "Dose (mg/kg)",
+       linetype = "Dose multiplier")
+```
+
+```{r mox-cfr}
+dig_cfr_mox <- data.frame(
+  model = rep(mox_models[1:2], c(7, 6)),
+  dose = c(2.5, 5, 7.5, 10, 15, 20, 25, 2.5, 5, 7.5, 10, 15, 20),
+  cfr_paper = c(0.005, 0.06, 0.16, 0.355, 0.755, 0.88, 0.93,
+                0.025, 0.12, 0.35, 0.68, 0.885, 0.945)
+)
+cfr_mox <- dig_cfr_mox |>
+  rowwise() |>
+  mutate(
+    cfr_model = sum(pta_fun(model, dose, mics, 122) * mic_mox),
+    cfr_model_f09 = sum(pta_fun(model, dose, mics, 122, 0.9) * mic_mox),
+    cfr_model_csf = sum(pta_fun(model, dose, mics, 122,
+      exp(mods[[model]]$theta[["lratio_csf_central"]])) * mic_mox)
+  ) |>
+  ungroup()
+cfr_mox |>
+  mutate(across(starts_with("cfr_model"), \(x) round(x, 3))) |>
+  rename(
+    "Model" = model, "Dose (mg/kg)" = dose, "CFR, Figure 4" = cfr_paper,
+    "CFR, plasma" = cfr_model, "CFR, plasma x 0.9" = cfr_model_f09,
+    "CFR, CSF (x 0.8)" = cfr_model_csf
+  ) |>
+  knitr::kable(caption = "Moxifloxacin CFR (Figure 4, digitized) against the packaged models.")
+stopifnot(
+  # The 0.9 multiplier explains the published curves; the printed priors
+  # alone sit consistently above them.
+  max(abs(cfr_mox$cfr_model_f09 - cfr_mox$cfr_paper)) < 0.08,
+  median(cfr_mox$cfr_model - cfr_mox$cfr_paper) > 0
+)
+```
+
+With the Table 1 priors as printed, the packaged moxifloxacin models give
+higher target attainment than Figures 3 and 4. The paper's simulated mean
+AUC0-24 values in the Results are also 9-15% lower than the printed priors
+imply. Both gaps close when the dose is multiplied by about 0.9, which is the
+known oral bioavailability of moxifloxacin, so the authors probably applied an
+oral bioavailability that the paper does not report. The 0.8 CSF:plasma ratio
+does not reproduce Figure 4 (last column), so the published PTA and CFR appear
+to be plasma-based, although the Methods say the CSF ratios were applied. The
+packaged models keep the printed priors, with no bioavailability term; to
+reproduce the published curves, multiply the dose by 0.9.
+
+# Faropenem {#faropenem}
+
+The faropenem medoxomil prior (Table 1: mean clearance 1.99 L/h/kg and volume
+2.93 L/kg, both 40% CV, children aged 1-11 years) is not packaged, for two
+reasons:
+
+* **The absorption model is not reported.** The faropenem target is time
+  above MIC over thrice- or four-times-daily oral dosing, which depends on
+  the absorption rate. The paper prints only clearance and volume.
+* **The printed values contradict the paper's own simulation.** With
+  7.5 mg/kg and the Table 1 values in L/h/kg and L/kg, the mean AUC0-inf of
+  a single dose is 7.5 / 1.99 x 1.16 = 4.4 mg*h/L and no concentration can
+  exceed 7.5 / 2.93 = 2.6 mg/L. The Results, however, report a simulated
+  median peak of 15.93 mg/L and an AUC0-4 of 23.05 mg*h/L at that dose, in
+  line with the 16.5 mg/L and 20.4 mg*h/L observed in 179 children. The units
+  or values of the Table 1 faropenem row therefore cannot be what was
+  simulated.
+
+The model can be added once the absorption parameters and the corrected
+clearance and volume are available.
+
+# Assumptions and deviations
+
+* **Doses enter the central compartment.** The paper simulates oral doses
+  but reports no absorption rate constant, lag or bioavailability for
+  linezolid or moxifloxacin. All of the paper's linezolid and moxifloxacin
+  targets are AUC0-24 based, and AUC0-24 at steady state does not depend on
+  the absorption rate, so the models carry clearance and volume only. Peak
+  concentrations and time courses from these models are those of an
+  instantaneous input and should not be read as oral profiles.
+* **Typical values are medians back-calculated from the printed means.**
+  Table 1 prints the arithmetic mean and %CV of each log-normal parameter
+  (ADAPT 5 PRIOR input). The models encode the median
+  `mean / sqrt(1 + CV^2)` so that the simulated mean and %CV match Table 1;
+  the linezolid AUC0-24 means in the Results confirm this reading.
+* **Moxifloxacin bioavailability.** The published moxifloxacin target
+  attainment and simulated AUC0-24 sit about 10% below the printed priors,
+  consistent with an unreported oral bioavailability of about 0.9 (see
+  above). The models keep the printed values and add no bioavailability.
+* **CSF ratio as an output.** The CSF:plasma AUC0-24 ratios (1.0 linezolid,
+  0.8 moxifloxacin) are encoded as the fixed scale factor
+  `ratio_csf_central` and the output `Ccsf`. The moxifloxacin figures do not
+  appear to apply the 0.8 ratio.
+* **Age-group boundaries.** The moxifloxacin school-age group is described as
+  "up to 9 years"; its lower bound (above 4 years) is inferred from the
+  toddler group.
+* **Figure 1 at 2 mg/L.** The published PTAs at an MIC of 2 mg/L are
+  inconsistent with the dose / MIC scaling of the rest of the figure (see
+  above) and are not used to validate the models.
+* **MIC distributions** were digitized from Figures 1 and 3 and normalised;
+  the isolate counts of Rodriguez et al. are not printed.
+* **No residual error.** The Monte Carlo experiments simulate exposures
+  without measurement error, so `propSd` is fixed at 0.
+* **Literature check.** No erratum or correction was found for the paper
+  (Europe PMC, checked 2026-12-25).

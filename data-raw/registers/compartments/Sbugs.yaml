@@ -1,0 +1,6 @@
+names:
+- Sbugs
+role: Slow-multiplying bacterial population (capitalised casing variant).
+example_models: Clewe_2016_rifampicin.R
+gloss: canonical slow-multiplying bacteria (capitalised Clewe casing)
+section: Bacterial subpopulation states

@@ -84,16 +84,16 @@ Yeung_2025_indomethacin_vumc <- function() {
   ini({
     lvc <- log(0.164); label("Volume of distribution (L)") # Table S2, VUMC 'theta V [L]' = 0.164 (RSE 6.2%)
     lcl_renal <- fixed(log(0.0000172)); label("Renal clearance at PNA = 1.25 days (L/h)") # Table S2, VUMC 'theta CLR' = NA (renal terms held fixed, Table S2 footnote); value from the CMH re-estimate 0.0000172
-    lcl_nonren <- log(0.000572); label("Non-renal (hepatic) clearance at PNA = 1.25 days (L/h)") # Table S2, VUMC 'theta CLH [L/h]' = 0.000572 (RSE 22.4%)
-    e_pna_cl_renal <- fixed(-0.192); label("Power exponent of PNA on renal clearance (unitless)") # Table S2, VUMC 'theta PNA-CLR' = NA (held fixed); value from the CMH re-estimate -0.192
-    e_pna_cl_nonren <- 1.21; label("Power exponent of PNA on non-renal clearance (unitless)") # Table S2, VUMC 'theta PNA-CLH' = 1.21 (RSE 11.5%)
+    lcl_nonrenal <- log(0.000572); label("Non-renal (hepatic) clearance at PNA = 1.25 days (L/h)") # Table S2, VUMC 'theta CLH [L/h]' = 0.000572 (RSE 22.4%)
+    cov_pna_cl_renal <- fixed(-0.192); label("Power exponent of PNA on renal clearance (unitless)") # Table S2, VUMC 'theta PNA-CLR' = NA (held fixed); value from the CMH re-estimate -0.192
+    cov_pna_cl_nonrenal <- 1.21; label("Power exponent of PNA on non-renal clearance (unitless)") # Table S2, VUMC 'theta PNA-CLH' = 1.21 (RSE 11.5%)
 
     etalvc ~ log(1 + 0.263^2) # Table S2, VUMC 'IIV V (%)' = 26.3
     etalcl_renal ~ fixed(log(1 + 0.690^2)) # Table S2, VUMC 'IIV CLR (%)' = NA (not re-estimated); CMH re-estimate 69.0
-    etalcl_nonren ~ log(1 + 0.698^2) # Table S2, VUMC 'IIV CLH (%)' = 69.8
+    etalcl_nonrenal ~ log(1 + 0.698^2) # Table S2, VUMC 'IIV CLH (%)' = 69.8
 
     expSd <- fixed(0.312730); label("Log-scale residual SD, plasma concentrations (unitless)") # Table S2, VUMC 'epsilon2 plasma' = NA (no plasma data); CMH re-estimate sqrt(0.0978)
-    expSdDbs <- 0.425441; label("Log-scale residual SD, dried blood spot concentrations (unitless)") # Table S2, VUMC 'epsilon2 log-normal DBS' = 0.181 (RSE 23.9%); sqrt(0.181)
+    expSd_dbs <- 0.425441; label("Log-scale residual SD, dried blood spot concentrations (unitless)") # Table S2, VUMC 'epsilon2 log-normal DBS' = 0.181 (RSE 23.9%); sqrt(0.181)
     expSd_Aurine <- fixed(0.310483); label("Log-scale residual SD, cumulative urine amount (unitless)") # Table S2, VUMC 'epsilon2 urine' = NA (no urine data); CMH re-estimate sqrt(0.0964)
   })
 
@@ -101,16 +101,16 @@ Yeung_2025_indomethacin_vumc <- function() {
     pna_days <- PNA * 30.4375
 
     vc <- exp(lvc + etalvc)
-    cl_renal <- exp(lcl_renal + etalcl_renal) * (pna_days / 1.25)^e_pna_cl_renal
-    cl_nonren <- exp(lcl_nonren + etalcl_nonren) * (pna_days / 1.25)^e_pna_cl_nonren
+    cl_renal <- exp(lcl_renal + etalcl_renal) * (pna_days / 1.25)^cov_pna_cl_renal
+    cl_nonrenal <- exp(lcl_nonrenal + etalcl_nonrenal) * (pna_days / 1.25)^cov_pna_cl_nonrenal
 
-    d/dt(central) <- -(cl_renal + cl_nonren) / vc * central
+    d/dt(central) <- -(cl_renal + cl_nonrenal) / vc * central
     d/dt(urine) <- cl_renal / vc * central
 
     Cc <- central / vc
     Aurine <- urine
 
-    expSdCc <- expSd * (1 - SAMPLE_DBS) + expSdDbs * SAMPLE_DBS
+    expSdCc <- expSd * (1 - SAMPLE_DBS) + expSd_dbs * SAMPLE_DBS
     Cc ~ lnorm(expSdCc)
     Aurine ~ lnorm(expSd_Aurine)
   })

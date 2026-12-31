@@ -1,0 +1,15 @@
+names:
+- prob_dactylitis_resolution
+role: Probability (0..1) that dactylitis present at baseline has resolved at the assessment
+  visit, among psoriatic arthritis patients with dactylitis at baseline.
+example_models:
+- Dumortier_2025_secukinumab_psa_w16_dactylitis.R
+- Dumortier_2025_secukinumab_psa_w52_dactylitis.R
+notes: A per-subject landmark probability in `[0, 1]`, evaluated once at a single
+  protocol visit from a scalar exposure metric; not a measured score. Follows the
+  `prob_<endpoint>` output shape. The founding models expose it with a small placeholder
+  additive residual so the nlmixr2 observation machinery accepts the model; the source
+  analysis maximises a Bernoulli likelihood. The denominator is the baseline-dactylitis
+  subgroup, not the whole trial population.
+gloss: canonical dactylitis-resolution probability output
+section: Paper-specific PD-endpoint output states

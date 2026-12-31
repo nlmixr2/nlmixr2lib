@@ -1,0 +1,18 @@
+names:
+- T_PRIOR_ALGLUCOSIDASE_ALFA
+type: continuous
+scope: general
+units: years
+description: Duration of alglucosidase alfa enzyme-replacement therapy received before
+  entry into the modelled study. Time-fixed; 0 for treatment-naive patients.
+example_models:
+- Rachedi_2025_avalglucosidaseAlfa_gmfm88.R
+- Rachedi_2025_avalglucosidaseAlfa_qmft.R
+notes: 'Reference: continuous; Rachedi 2025 enters it as a linear deviation `(T_PRIOR_ALGLUCOSIDASE_ALFA
+  - 7)`, with 7 years a rounded value between the per-arm medians (2.8, 7.9 and 8.3
+  years, Figure S2) because the pooled median is not printed. Member of the `T_<event>`
+  family carrying a treatment DURATION, as `T_PEGIFN`; it is not elapsed time on the
+  model''s integration axis. Drug-specific by design: another agent''s prior-treatment
+  duration should be registered as its own `T_PRIOR_<drug>` canonical.'
+gloss: canonical for duration of alglucosidase alfa treatment before study entry
+section: Disease / treatment history

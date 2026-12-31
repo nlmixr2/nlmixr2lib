@@ -1,0 +1,29 @@
+names:
+- SNP_SLCO1B1_RS11045819
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *SLCO1B1* rs11045819 single-nucleotide
+  polymorphism (C > A; OATP1B1 transporter, exon 5, P155T). 1 = at least one mutant
+  (A) allele present (heterozygous AC or homozygous AA); 0 = homozygous wild-type
+  (CC). The Hennig 2015 cohort (n = 35 successfully genotyped of 44) reported 5 AC
+  heterozygotes, 30 CC homozygotes, and 0 AA homozygotes, so the indicator is effectively
+  heterozygous-vs-CC in that cohort.
+reference_category: 0 (homozygous wild-type CC).
+source_aliases:
+- alias: SLCO1B1_rs11045819
+  note: '`SLCO1B1_rs11045819` -- Ni 2010 (Tables 6-8 row label; Figure 2A groups ''C/C''
+    versus ''A/A or A/C'', the same carrier coding).'
+  from: bullet
+example_models:
+- Hennig_2015_rifabutin.R
+- Ni_2010_flavopiridol.R
+notes: 'Time-fixed per subject. Carrier rate in the Hennig 2015 South-African HIV/TB
+  cohort: 14% (5 of 35 genotyped). SLCO1B1 encodes OATP1B1, a hepatic uptake transporter;
+  rs11045819 has been associated with reduced rifampicin and lopinavir concentrations
+  in prior studies but in Hennig 2015 was associated with INCREASED rifabutin bioavailability
+  (note opposite direction of effect across rifamycins). Promoted to `Scope: general`
+  with Ni 2010 flavopiridol, a second drug and cohort using the same dominant carrier
+  coding (A/C or A/A = 1).'
+gloss: canonical for SLCO1B1 rs11045819 mutant indicator
+section: Pharmacogenomic SNPs

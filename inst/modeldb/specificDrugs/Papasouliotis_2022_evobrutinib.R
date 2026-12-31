@@ -117,8 +117,8 @@ Papasouliotis_2022_evobrutinib <- function() {
     ld1 <- log(0.181); label("Duration of zero-order input into the depot D1, fasted (h)") # Table 2 'Zero-order absorption D1 (h)' = 0.181 (RSE 20.8%)
 
     # Food effects (FED = 1 with a low-fat meal)
-    e_fed_fdepot <- 1.49; label("Multiplicative food effect on relative bioavailability F1 (unitless)") # Table 2 'Food on F1' = 1.49 (RSE 3.8%); Results 'increased by 49% when given with food'
-    e_fed_d1 <- 4.27; label("Fractional food effect on D1, D1 x (1 + e_fed_d1) when fed (unitless)") # Table 2 'Food on D1' = 4.27 (RSE 20.4%); footnote 'D1 = 0.181 *(1 + 4.27) = 0.954 h under fed condition'
+    cov_fed_fdepot <- 1.49; label("Multiplicative food effect on relative bioavailability F1 (unitless)") # Table 2 'Food on F1' = 1.49 (RSE 3.8%); Results 'increased by 49% when given with food'
+    cov_fed_d1 <- 4.27; label("Fractional food effect on D1, D1 x (1 + cov_fed_d1) when fed (unitless)") # Table 2 'Food on D1' = 4.27 (RSE 20.4%); footnote 'D1 = 0.181 *(1 + 4.27) = 0.954 h under fed condition'
 
     # PK between-participant variability (log-normal; CV% = sqrt(exp(omega^2) - 1))
     etalcl + etaltlag ~ c(0.0958, 0.0558, 0.156) # Table 2 'BPV CL/F' 0.0958 (CV 31.7%), 'Cov CL/F + ALAG' 0.0558, 'BPV ALAG' 0.156 (CV 41.1%)
@@ -155,11 +155,11 @@ Papasouliotis_2022_evobrutinib <- function() {
     # Fasted' / 'BPV D1 Fed'), and the fed duration scaled by (1 + 4.27)
     # per the Table 2 footnote. FED is strictly 0 or 1.
     d1_fasted <- exp(ld1 + etald1_fasted)
-    d1_fed <- exp(ld1 + etald1_fed) * (1 + e_fed_d1)
+    d1_fed <- exp(ld1 + etald1_fed) * (1 + cov_fed_d1)
     d1 <- (1 - FED) * d1_fasted + FED * d1_fed
 
     # Relative bioavailability: fasted reference F1 = 1, x 1.49 when fed
-    fdepot <- e_fed_fdepot^FED
+    fdepot <- cov_fed_fdepot^FED
 
     kel <- cl / vc
     k12 <- q / vc

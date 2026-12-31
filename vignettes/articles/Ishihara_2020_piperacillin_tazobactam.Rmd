@@ -71,7 +71,7 @@ comment naming its source location. They are collected here for review.
 | Structural model | 2-compartment, 1-h IV infusion, first-order elimination | same | Sections 2.2.1, 2.2.2; Abstract |
 | `CL = theta1 + theta2 * (CLcr - 37.4)` (L/h) | `4.58 + 0.061 * (CLcr - 37.4)` | `5.00 + 0.0587 * (CLcr - 37.4)` | Tables 2 and 3 headers; footnote (37.4 = median CLcr) |
 | `lcl` (theta1, L/h) | 4.58 (SE 0.289) | 5.00 (SE 0.318) | Tables 2 / 3 |
-| `e_crcl_cl` (theta2, L/h per mL/min) | 0.061 (SE 0.0293) | 0.0587 (SE 0.0298) | Tables 2 / 3 |
+| `cov_crcl_cl` (theta2, L/h per mL/min) | 0.061 (SE 0.0293) | 0.0587 (SE 0.0298) | Tables 2 / 3 |
 | `lvc` (theta3, L) | 5.39 (SE 0.969) | 6.29 (SE 1.04) | Tables 2 / 3 |
 | `lq` (theta4, L/h) | 20.7 (SE 6.11) | 24.0 (SE 8.44) | Tables 2 / 3 |
 | `lvp` (theta5, L) | 6.96 (SE 0.314) | 7.73 (SE 0.443) | Tables 2 / 3 |
@@ -197,7 +197,7 @@ model. The points below were digitised by the maintainers from Figure 4.
 ```{r fig4}
 ini_taz <- ui_taz$theta
 omega_taz <- ui_taz$omega
-tvcl_taz <- function(crcl) exp(ini_taz[["lcl"]]) + ini_taz[["e_crcl_cl"]] * (crcl - 37.4)
+tvcl_taz <- function(crcl) exp(ini_taz[["lcl"]]) + ini_taz[["cov_crcl_cl"]] * (crcl - 37.4)
 pta_taz <- function(d24, crcl) {
   pnorm((log(0.7 * d24 / 96) - log(tvcl_taz(crcl))) / sqrt(omega_taz["etalcl", "etalcl"]))
 }

@@ -1,0 +1,411 @@
+---
+title: "Dexamethasone-cortisol suppression test in horses (Held 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dexamethasone-cortisol suppression test in horses (Held 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Held_2019_cortisol_horse"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Held_2019_cortisol_horse"))$description`
+* Article: <https://doi.org/10.1007/s10928-018-09617-0>
+
+Held and colleagues describe the response of plasma cortisol to intravenous
+dexamethasone in horses, in order to evaluate overnight dexamethasone
+suppression test (DST) protocols used to diagnose pituitary pars intermedia
+dysfunction (PPID). The model couples a two-compartment disposition model for
+dexamethasone (Eq. 1) to an indirect-response cortisol turnover model
+(Eqs. 2-4) whose zero-order synthesis rate `kin` oscillates with a 24-hour
+circadian rhythm and is inhibited by dexamethasone through a sigmoidal `Imax`
+function.
+
+# Population
+
+The model was estimated on six Standardbred horses (four mares, two geldings),
+6-20 years old and weighing 430-584 kg, in a four-treatment four-period
+randomised crossover (Held 2019, Materials and methods). Each treatment was an
+IV bolus immediately followed by a 3-hour constant-rate infusion of
+dexamethasone 21-phosphate, at bolus + infusion doses of 0.1 + 0.07, 1 + 0.7
+and 10 + 7 ug/kg, plus a 0.9% saline control. Total plasma dexamethasone and
+cortisol were quantified by UHPLC-MS/MS, with samples pre-dose and at 1, 2, 3,
+4, 5, 6, 9, 12, 18, 24, 36 and 48 h, and a minimum one-week wash-out between
+treatments. All structural parameters are weight-normalised (per kg), so the
+model is simulated per kg and no body-weight covariate is carried.
+
+The information is available programmatically via
+`readModelDb("Held_2019_cortisol_horse")()$population`.
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/pharmacodynamics/Held_2019_cortisol_horse.R`. Dexamethasone
+disposition and cortisol-turnover structural values are the Table 1 and Table 2
+median typical values; residual-error magnitudes are the posterior summaries in
+the supplementary convergence tables (Tables S6, S7).
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (Cl)           | 0.50 L/h/kg | Table 1 |
+| `lvc` (Vc)           | 1.2 L/kg | Table 1 |
+| `lq` (Cld)           | 0.16 L/h/kg | Table 1 |
+| `lvp` (Vt)           | 0.76 L/kg | Table 1 |
+| `lkin` (kavg)        | 15 ug/L/h | Table 2 |
+| `lkout` (kout)       | 0.34 1/h | Table 2 |
+| `kin_circ_famp` (alpha) | 0.30 | Table 2 (modelled logit-normal) |
+| `ltacro` (t0)        | -2.9 h | Table 2 (stored as 24-periodic 21.1 h) |
+| `logitimax` (Imax)   | 0.99 | Table 2 (modelled logit-normal) |
+| `lic50` (IC50)       | 37 ng/L | Table 2 |
+| `hill` (n)           | 2.3 | Table 2 (modelled normal) |
+| `expSd`              | 0.48 | Table S6 (eps) |
+| `propSd_cortisol`    | 0.31 | Table S7 (sigma_prop) |
+| `addSd_cortisol`     | 1.00 ug/L | Table S7 (sigma_add) |
+| Dexamethasone 2-cmt disposition | n/a | Equation 1 |
+| Cortisol indirect response | n/a | Equation 2 |
+| Oscillating synthesis rate kin(t) | n/a | Equation 3 |
+| Dexamethasone Imax inhibition | n/a | Equation 4 |
+| Drug-free equilibrium oscillation | n/a | Equations 5-6, Appendix 13-14 |
+
+## Units table (dimensional check)
+
+| Term | Units |
+|------|-------|
+| `central`, `peripheral1` (dexamethasone amount, per kg) | ug/kg |
+| `cl`, `q` | L/h/kg |
+| `vc`, `vp` | L/kg |
+| `Cc` = 1000 * central / vc (plasma dexamethasone) | ng/L |
+| `cortisol` (state) | ug/L |
+| `kin` (synthesis rate) | ug/L/h |
+| `kout` | 1/h |
+| `ic50` | ng/L |
+| `imax`, `hill`, `circ_famp` | unitless |
+| `t0` (acrophase) | h |
+
+`d/dt(cortisol) = kin(t) * inhib - kout * cortisol` has units
+`ug/L/h - (1/h)(ug/L) = ug/L/h`, matching the state derivative. The dexamethasone
+concentration driving `inhib` is converted to ng/L (`1000 * central / vc`) so it
+is on the same scale as `IC50 = 37 ng/L`.
+
+```{r model}
+mod <- readModelDb("Held_2019_cortisol_horse")
+modt <- rxode2::zeroRe(mod)
+```
+
+# Validation 1 -- drug-free cortisol tracks the closed-form equilibrium oscillation
+
+Held 2019 (Eqs. 5-6, Appendix) derive a closed form for the cortisol response
+when dexamethasone exposure is held at a constant concentration `Cp,eq`. With no
+drug (`Cp,eq = 0`) the oscillation is
+
+```
+Req(t) = a + b*cos(w*(t - t0)) + c*sin(w*(t - t0)),   w = 2*pi/24
+a = kin/kout;  b = kin*alpha*kout/(kout^2+w^2);  c = kin*alpha*w/(kout^2+w^2)
+```
+
+The packaged model initialises `cortisol(0)` at this equilibrium, so a no-drug
+simulation must sit exactly on `Req(t)`.
+
+```{r val-equilibrium}
+tt <- seq(0, 72, by = 0.25)
+ev0 <- data.frame(id = 1L, time = tt, amt = 0, evid = 0L, cmt = "cortisol", dvid = 2L)
+s0 <- rxode2::rxSolve(modt, ev0, returnType = "data.frame")
+
+kin <- 15; kout <- 0.34; alpha <- 0.30; t0 <- -2.9; w <- 2 * pi / 24
+a <- kin / kout
+b <- kin * alpha * kout / (kout^2 + w^2)
+cc <- kin * alpha * w / (kout^2 + w^2)
+req <- a + b * cos(w * (s0$time - t0)) + cc * sin(w * (s0$time - t0))
+
+max_abs_err <- max(abs(s0$cortisol - req))
+max_abs_err
+# Same drawn (typical) parameters on both sides: the difference is pure ODE
+# solver error, so a tight bound is correct here.
+stopifnot(max_abs_err < 1e-2)
+```
+
+```{r fig-equilibrium}
+ggplot(s0, aes(time, cortisol)) +
+  geom_line(color = "steelblue", linewidth = 0.9) +
+  geom_line(aes(y = req), color = "firebrick", linetype = 2) +
+  labs(
+    x = "Time (h)", y = "Cortisol (ug/L)",
+    title = "Drug-free cortisol: simulation (blue) vs closed-form Req (red dashed)",
+    caption = "Equilibrium circadian oscillation (Held 2019 Eqs. 5-6)."
+  )
+```
+
+# Validation 2 -- perturbation recovery
+
+Displacing cortisol away from its baseline and running forward (no drug) should
+pull the state back onto the same equilibrium oscillation.
+
+```{r val-perturbation}
+pr <- lapply(c(0.5, 1, 2), function(mult) {
+  s <- rxode2::rxSolve(modt, ev0, inits = c(cortisol = mult * a), returnType = "data.frame")
+  transform(s, start = paste0(mult, "x baseline"))
+})
+pr <- do.call(rbind, pr)
+# By 72 h every trajectory should have converged onto Req within a small
+# tolerance regardless of its starting displacement.
+conv <- sapply(split(pr, pr$start), function(d) {
+  late <- d[d$time >= 60, ]
+  reql <- a + b * cos(w * (late$time - t0)) + cc * sin(w * (late$time - t0))
+  max(abs(late$cortisol - reql))
+})
+conv
+stopifnot(all(conv < 1))
+```
+
+```{r fig-perturbation}
+ggplot(pr, aes(time, cortisol, color = start)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Cortisol (ug/L)", color = "Initial state",
+       title = "Perturbation recovery onto the equilibrium oscillation")
+```
+
+# Validation 3 -- dexamethasone disposition (PKNCA structural check)
+
+For a linear disposition model the dose-normalised steady exposure recovers the
+clearance exactly: `CL = dose / AUCinf`. We simulate the typical dexamethasone
+profile at the three study dose levels and confirm PKNCA recovers
+`Cl = 0.50 L/h/kg`.
+
+```{r pknca-setup}
+dose_levels <- tibble::tribble(
+  ~treatment,       ~bolus, ~inf,
+  "0.1 + 0.07 ug/kg", 0.1,   0.07,
+  "1 + 0.7 ug/kg",    1.0,   0.7,
+  "10 + 7 ug/kg",    10.0,   7.0
+)
+
+make_events <- function(id, bolus, inf, treatment) {
+  times <- sort(unique(c(seq(0, 6, by = 0.1), seq(6, 48, by = 0.25))))
+  rbind(
+    data.frame(id = id, time = 0, amt = bolus, evid = 1L, cmt = "central",
+               dvid = NA_integer_, rate = 0, treatment = treatment),
+    data.frame(id = id, time = 0, amt = inf, evid = 1L, cmt = "central",
+               dvid = NA_integer_, rate = inf / 3, treatment = treatment),
+    data.frame(id = id, time = times, amt = 0, evid = 0L, cmt = "cortisol",
+               dvid = 2L, rate = 0, treatment = treatment)
+  )
+}
+
+events_pk <- do.call(rbind, lapply(seq_len(nrow(dose_levels)), function(i) {
+  make_events(i, dose_levels$bolus[i], dose_levels$inf[i], dose_levels$treatment[i])
+}))
+
+sim_pk <- rxode2::rxSolve(modt, events = events_pk, keep = "treatment",
+                          returnType = "data.frame")
+```
+
+```{r pknca}
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+# Guarantee a time=0 anchor row per (id, treatment); Cc(0) from the bolus is
+# well defined, so keep the simulated value by taking the earliest row.
+sim_nca <- sim_nca |>
+  dplyr::arrange(id, treatment, time) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- events_pk |>
+  dplyr::filter(evid == 1) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::summarise(time = 0, amt = sum(amt), .groups = "drop")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+cl_check <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::left_join(dose_df, by = c("treatment", "id")) |>
+  # Cc is ng/L and amt is ug/kg; AUC (ng*h/L) / 1000 = ug*h/L, so
+  # CL (L/h/kg) = amt (ug/kg) / AUC (ug*h/L).
+  dplyr::mutate(cl_recovered = amt / (PPORRES / 1000)) |>
+  dplyr::select(treatment, aucinf_nghL = PPORRES, dose_ugkg = amt, cl_recovered)
+
+cl_check |>
+  dplyr::rename("Dose group" = treatment, "AUCinf (ng*h/L)" = aucinf_nghL,
+                "Dose (ug/kg)" = dose_ugkg, "Recovered CL (L/h/kg)" = cl_recovered) |>
+  knitr::kable(digits = c(0, 1, 2, 4),
+               caption = "PKNCA recovers the model clearance 0.50 L/h/kg at every dose.")
+
+stopifnot(all(abs(cl_check$cl_recovered - 0.50) < 0.02))
+```
+
+# Validation 4 -- cortisol suppression (Figures 2 and 4)
+
+Simulated cortisol time courses over the three study dose levels and the no-drug
+baseline reproduce Figure 2 of Held 2019: increasing dexamethasone exposure
+suppresses both the mean cortisol level and the amplitude of its oscillation.
+
+```{r fig-cortisol-timecourse}
+baseline <- transform(s0[s0$time <= 48, ], treatment = "baseline (no drug)")
+sim_cort <- rbind(
+  sim_pk[, c("time", "cortisol", "treatment")],
+  baseline[, c("time", "cortisol", "treatment")]
+)
+sim_cort$treatment <- factor(
+  sim_cort$treatment,
+  levels = c("baseline (no drug)", "0.1 + 0.07 ug/kg", "1 + 0.7 ug/kg", "10 + 7 ug/kg")
+)
+
+ggplot(sim_cort, aes(time, cortisol, color = treatment)) +
+  geom_line(linewidth = 0.8) +
+  labs(x = "Time (h)", y = "Cortisol (ug/L)", color = "Dexamethasone dose",
+       title = "Figure 2 -- cortisol suppression by dexamethasone dose",
+       caption = "Replicates the cortisol panel of Figure 2 of Held 2019.")
+
+# Structural guards: the top dose should suppress cortisol far below the
+# untreated trough, and the lowest dose should leave it comparatively high.
+nadir <- tapply(sim_cort$cortisol, sim_cort$treatment, min)
+nadir
+stopifnot(nadir["10 + 7 ug/kg"] < 5)          # near-complete suppression (Imax ~ 0.99)
+stopifnot(nadir["0.1 + 0.07 ug/kg"] > 15)     # minimal suppression at the lowest dose
+stopifnot(nadir["10 + 7 ug/kg"] < nadir["1 + 0.7 ug/kg"])
+```
+
+## Figure 3 -- equilibrium dexamethasone-cortisol relationship
+
+Figure 3a of Held 2019 plots the average cortisol response `A` (Eq. 6) against a
+fixed dexamethasone plasma concentration. `A` is available in closed form, so no
+simulation is needed:
+
+```{r fig-equilibrium-response}
+cp <- 10^seq(0, 4, length.out = 200) # ng/L
+imax <- 0.99; ic50 <- 37; n <- 2.3
+A <- (kin / kout) * (1 - imax * cp^n / (ic50^n + cp^n))
+
+ggplot(data.frame(cp = cp, A = A), aes(cp, A)) +
+  geom_line(color = "steelblue", linewidth = 0.9) +
+  geom_vline(xintercept = ic50, linetype = 3) +
+  scale_x_log10() +
+  labs(x = "Dexamethasone plasma concentration (ng/L, log scale)",
+       y = "Average cortisol response A (ug/L)",
+       title = "Figure 3a -- equilibrium cortisol response vs dexamethasone",
+       caption = "A = (kin/kout) * (1 - Imax*Cp^n/(IC50^n+Cp^n)); dotted line = IC50.")
+
+# At Cp = 0 the mean equals kin/kout; well above IC50 it is suppressed to near 0.
+stopifnot(abs(A[1] - kin / kout) < 2)
+stopifnot(tail(A, 1) < 0.5)
+```
+
+## Figure 4 -- DST dose escalation
+
+Held 2019 (Figure 4) simulate the overnight DST at 10, 20, 30 and 40 ug/kg IV
+dexamethasone and compare the cortisol concentration at the sampling time against
+the 10 ug/L positive-test threshold. We reproduce the typical-horse time courses;
+the suppression deepens with dose but even 40 ug/kg does not drive every point
+below the threshold at all times.
+
+```{r fig-dst}
+dst_doses <- c(10, 20, 30, 40)
+events_dst <- do.call(rbind, lapply(seq_along(dst_doses), function(i) {
+  d <- dst_doses[i]
+  times <- seq(0, 24, by = 0.25)
+  rbind(
+    data.frame(id = i, time = 0, amt = d, evid = 1L, cmt = "central",
+               dvid = NA_integer_, rate = 0, treatment = paste0(d, " ug/kg")),
+    data.frame(id = i, time = times, amt = 0, evid = 0L, cmt = "cortisol",
+               dvid = 2L, rate = 0, treatment = paste0(d, " ug/kg"))
+  )
+}))
+sim_dst <- rxode2::rxSolve(modt, events = events_dst, keep = "treatment",
+                           returnType = "data.frame")
+sim_dst$treatment <- factor(sim_dst$treatment, levels = paste0(dst_doses, " ug/kg"))
+
+ggplot(sim_dst, aes(time, cortisol, color = treatment)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 10, linetype = 2) +
+  labs(x = "Time after administration (h)", y = "Cortisol (ug/L)",
+       color = "IV dexamethasone",
+       title = "Figure 4 -- DST dose escalation (typical horse)",
+       caption = "Dashed line = 10 ug/L DST threshold. Replicates Figure 4 of Held 2019.")
+
+# Higher doses give lower cortisol at the 19-24 h sampling window.
+samp <- sim_dst[sim_dst$time >= 19 & sim_dst$time <= 24, ]
+mean_by_dose <- tapply(samp$cortisol, samp$treatment, mean)
+mean_by_dose
+stopifnot(mean_by_dose["40 ug/kg"] < mean_by_dose["10 ug/kg"])
+```
+
+# Validation 5 -- stochastic cohort runs cleanly
+
+```{r val-stochastic}
+rxode2::rxSetSeed(1)
+narm <- 100L # subjects per dose arm (<= 200/arm cap)
+events_vpc <- do.call(rbind, lapply(seq_len(nrow(dose_levels)), function(i) {
+  do.call(rbind, lapply(seq_len(narm), function(j) {
+    make_events((i - 1L) * narm + j, dose_levels$bolus[i], dose_levels$inf[i],
+                dose_levels$treatment[i])
+  }))
+}))
+stopifnot(!anyDuplicated(unique(events_vpc[, c("id", "time", "evid")])))
+# Multi-subject event data (300 distinct ids): rxSolve draws one eta set per id.
+sim_vpc <- rxode2::rxSolve(mod, events = events_vpc, keep = "treatment",
+                           returnType = "data.frame")
+stopifnot(!anyNA(sim_vpc$Cc), !anyNA(sim_vpc$cortisol))
+# Cortisol is a non-negative concentration for every subject and time.
+stopifnot(all(sim_vpc$cortisol > -1e-6))
+cat("Stochastic cohort:", length(unique(sim_vpc$id)),
+    "subjects total, no NA, cortisol non-negative\n")
+```
+
+# Assumptions and deviations
+
+- **Bayesian point estimates.** Held 2019 fit the model in a Bayesian framework
+  (Stan / HMC) and report each parameter as a posterior median with a 95%
+  credible interval. The packaged model uses the Table 1 and Table 2 median
+  typical values with diagonal inter-individual variability; it does not
+  propagate the full posterior parameter uncertainty, so it is not expected to
+  reproduce the "predicted population range" columns of Tables 1-2 (which add
+  posterior uncertainty on top of IIV).
+- **Diagonal IIV.** The authors modelled a correlation block on `kavg`, `alpha`,
+  `t0`, `kout` and `IC50` (Eq. 10), but every reported correlation (Table S3) has
+  a 95% credible interval spanning zero and is described as inconclusive. The
+  packaged model therefore uses diagonal IIV, with each variance taken as the
+  square of the reported "IIV std. dev." on that parameter's own estimation
+  scale (log for the log-normal parameters, logit for `alpha` and `Imax`,
+  scaled-logit for `t0`, natural for `n`).
+- **Acrophase representation.** Table 2 reports the synthesis-rate acrophase as
+  `t0 = -2.9 h`. Because the registered acrophase parameter is stored on the log
+  scale, the model stores the mathematically identical 24-hour-periodic positive
+  equivalent `24 + (-2.9) = 21.1 h`; `cos(w*(t - 21.1))` equals `cos(w*(t + 2.9))`
+  for `w = 2*pi/24`. The paper's scaled-logit inter-individual variability on
+  `(t0 + 12)/24` is reconstructed on the (-12, 12 h) representation inside the
+  model.
+- **Imax typical value.** Table 2 reports a median typical `Imax = 0.99`. The raw
+  Stan logit-scale hyper-mean (Table S7, `mu_Imax = 2.79`, back-transforming to
+  0.942) differs from this because the posterior of the logit mean is skewed; the
+  packaged model uses the Table 2 median typical value.
+- **Residual error sources.** The cortisol combined proportional + additive
+  residual (Eq. 8) and the dexamethasone exponential residual (Eq. 7) are not
+  tabulated in the main text; their magnitudes are taken from the supplementary
+  convergence summaries (Table S6 `eps = 0.48` for dexamethasone; Table S7
+  `sigma_prop = 0.31`, `sigma_add = 1.00 ug/L` for cortisol).
+- **Weight normalisation.** All disposition parameters are per kg and dosing is
+  specified in ug/kg, so the model is simulated on a per-kg basis and carries no
+  body-weight covariate.
+- **Healthy animals only.** The model was fit to healthy horses. The paper's
+  sensitivity analysis for PPID assumes affected animals do not respond to
+  dexamethasone (cortisol stays at baseline); that disease scenario is a
+  simulation assumption in the paper, not a fitted model component, and is not
+  encoded here.
+- No correction or erratum notice for this article was found as of 2026-12-25.
+```

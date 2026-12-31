@@ -1,0 +1,32 @@
+names:
+- CP_DABIGATRAN_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous total plasma concentration of dabigatran (parent plus acyl-glucuronide,
+  released by alkaline cleavage before assay) supplied directly as a time-varying
+  covariate column rather than computed from a coupled PK model. Used in PD-only concentration-effect
+  models that take dabigatran exposure as an external input to a coagulation-time
+  equation (aPTT Emax; dTT and ECT linear).
+example_models:
+- Mitchell_2022_dabigatran_aPTT.R
+- Mitchell_2022_dabigatran_dTT.R
+- Mitchell_2022_dabigatran_ECT.R
+notes: 'Reference: enters the fold-increase-from-baseline coagulation equations, e.g.
+  `aPTT = baseline * (1 + emax * CP_DABIGATRAN_NGML / (ec50 + CP_DABIGATRAN_NGML))`
+  and `dTT = baseline * (1 + slope * CP_DABIGATRAN_NGML)` (Mitchell 2022 Supplementary
+  Table S2, Figure 3). Set to 0 at baseline / pre-dose, which returns the coagulation
+  time to its baseline value. Reference values observed: the pediatric target window
+  is roughly 50-250 ng/mL (the Mitchell 2022 dosing algorithm up-/down-titrates outside
+  it); Figure 3 is plotted to 600 ng/mL. Specific scope; dabigatran-specific. Follows
+  the established `CP_<drug>_<units>` precedent. **Total, not unbound**, and in **ng/mL**,
+  so it is distinct from `CU_DABIGATRAN_UM` (the unbound sum dabigatran in umol/L
+  driving `Fuhr_2020_dabigatran.R`): dabigatran plasma protein binding is about 35%,
+  so supplying a total concentration where an unbound one is expected overstates the
+  driver by about 1.5-fold, and 1 umol/L = 471.5 ng/mL. The Mitchell 2022 PD models
+  develop no PK layer, so downstream users supply this column from a dabigatran popPK
+  model (e.g. the `Cc` of `Yang_2024_dabigatran.R` or `Liesenfeld_2013_dabigatran.R`,
+  which are in ng/mL) or from measured total concentrations. Founding example: `Mitchell_2022_dabigatran_aPTT.R`.'
+gloss: canonical for instantaneous total dabigatran plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

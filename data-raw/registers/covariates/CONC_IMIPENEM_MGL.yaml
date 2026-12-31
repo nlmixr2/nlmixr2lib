@@ -1,0 +1,34 @@
+names:
+- CONC_IMIPENEM_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: Unbound imipenem concentration applied to an in-vitro bacterial system,
+  supplied externally as an exogenous covariate. Applied experimental concentration
+  in the in-vitro matrix; distinct from `Cc` and the `CP_<DRUG>` plasma-PD-driver
+  family. Used both time-varying (hollow-fiber infection model growth medium, driving
+  the bacterial-kill PD effect) and static (60-min whole-cell penicillin-binding-protein
+  binding assay, scaling the rate of net influx and PBP access).
+source_aliases:
+- alias: CONC_IPM_MGL
+  note: '`CONC_IPM_MGL` (former canonical name, renamed to the spelled-out drug token);
+    Landersdorfer 2018 labels it "imipenem concentration" in the Methods and Fig.
+    1 legend; `Cipm` in `Landersdorfer_2018_imipenem_tobramycin.R`.'
+  from: header
+- alias: Cipm
+  note: '`CONC_IPM_MGL` (former canonical name, renamed to the spelled-out drug token);
+    Landersdorfer 2018 labels it "imipenem concentration" in the Methods and Fig.
+    1 legend; `Cipm` in `Landersdorfer_2018_imipenem_tobramycin.R`.'
+  from: header
+example_models:
+- Landersdorfer_2018_imipenem_tobramycin.R
+- LopezArguello_2023_imipenem_qsp.R
+notes: 'Reference: enters the sigmoidal (Hill) imipenem kill function; set to 0 for
+  tobramycin-monotherapy or control arms. Specific scope because the value is bound
+  to imipenem and to an in-vitro assay design. Member of the in-vitro applied-drug-concentration
+  `CONC_<DRUG>_MGL` family (siblings `CONC_RIFAMPICIN_MGL`, `CONC_ISONIAZID_MGL`,
+  `CONC_ETHAMBUTOL_MGL`, `CONC_TOB_MGL`, and the fourteen `CONC_<DRUG>_MGL` entries
+  ratified with the Lopez-Arguello 2023 extraction).'
+gloss: canonical for in-vitro imipenem concentration driving an antibacterial PD or
+  receptor-binding model
+section: Drug exposure metrics

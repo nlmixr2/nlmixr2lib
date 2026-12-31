@@ -1,0 +1,27 @@
+names:
+- DOSE_NOREPINEPHRINE_UGMIN
+type: continuous
+scope: specific
+units: ug/min
+description: 'Patient''s concurrent continuous intravenous noradrenaline (norepinephrine)
+  infusion rate, in absolute micrograms per minute (not weight-normalized). Time-varying
+  per record as the vasopressor is started, titrated and stopped; set to 0 ug/min
+  whenever no noradrenaline is running. Units: absolute infusion rate; document per-model
+  via `covariateData[[DOSE_NOREPINEPHRINE_UGMIN]]$units` if a different unit is reported.'
+example_models: Balan_2025_succinylatedGelatin.R
+notes: 'Reference: enters the founding model through linear covariate models centred
+  on the cohort median of 0 ug/min, `P = tvP * (1 + cov_dose_norepinephrine_ugmin_<param>
+  * DOSE_NOREPINEPHRINE_UGMIN)`, on all four volume-kinetic parameters (k10, k12,
+  k21, Vc). Member of the auto-approved `DOSE_<drug>_<units>` family; the structural
+  precedent for a continuous-infusion RATE in that family is `DOSE_UFH_UH`. Uses the
+  INN spelling `NOREPINEPHRINE` (as in `Li_2024_norepinephrine.R`) for the drug the
+  European literature calls noradrenaline. Distinct from the binary vasoactive-support
+  indicators `CONMED_INOTROPE` and `SURG_CARD_VASOACTIVE`, which record whether any
+  inotrope / vasopressor was given rather than how much noradrenaline was running.
+  A paper that reports a weight-normalized rate (ug/kg/min, the usual ICU unit) should
+  register the sibling `DOSE_NOREPINEPHRINE_UGKGMIN` rather than silently rescaling
+  this column, because the effect coefficients are per absolute ug/min. Specific scope
+  until a second paper ratifies the name.'
+gloss: canonical for concomitant continuous-infusion noradrenaline (norepinephrine)
+  rate
+section: Drug exposure metrics

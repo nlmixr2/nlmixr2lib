@@ -37,6 +37,8 @@ Sluka_2016_acetaminophen_pbpk <- function() {
   # AGutlumen); the lumen is modelled as the depot.
   dosing <- "depot"
 
+  paper_specific_parameters <- c("qgfr")
+
   compartmentData <- list(
     depot = list(analyte = "acetaminophen", units = "mg", specimen = "administration site", verified = TRUE),
     gut = list(analyte = "acetaminophen", units = "mg", specimen = "tissue", verified = TRUE),
@@ -107,8 +109,8 @@ Sluka_2016_acetaminophen_pbpk <- function() {
 
     # ============ Compound-dependent (APAP) parameters, set REFSIM ============
     lka <- fixed(log(1.5)); label("First-order absorption rate constant from the gut lumen (1/h)") # Table 2 'pbpk_kGutabs' 1.5 h-1; S1 File Table 10 REFSIM
-    fup <- fixed(0.8); label("Fraction of APAP unbound in plasma (fraction)") # Table 2 'pbpk_Fup' 0.8; S1 File Table 10 REFSIM
-    bp <- fixed(1.09); label("Blood-to-plasma concentration ratio of APAP (unitless)") # Table 2 'pbpk_Rb2p' 1.09; S1 File Table 10 REFSIM
+    fu <- fixed(0.8); label("Fraction of APAP unbound in plasma (fraction)") # Table 2 'pbpk_Fup' 0.8; S1 File Table 10 REFSIM
+    bpr <- fixed(1.09); label("Blood-to-plasma concentration ratio of APAP (unitless)") # Table 2 'pbpk_Rb2p' 1.09; S1 File Table 10 REFSIM
     lkp_liver <- fixed(log(1)); label("Liver-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kl2p' 1 (standalone value; replaced by the sinusoid model in the multiscale model)
     lkp_kidney <- fixed(log(1)); label("Kidney-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kk2p' 1; S1 File Table 10 REFSIM
     lkp_other <- fixed(log(1.6)); label("Rest-of-body-to-plasma partition coefficient of APAP (unitless)") # Table 2 'pbpk_Kr2p' 1.6; S1 File Table 10 REFSIM
@@ -148,11 +150,11 @@ Sluka_2016_acetaminophen_pbpk <- function() {
     r_art_kidney <- q_kidney * arterial / v_arterial # CArt -> CKidney
     r_art_other <- q_other * arterial / v_arterial # CArt -> CRest
     r_gut_liver <- q_gut * gut / v_gut # CGut -> CLiver
-    r_liver_ven <- (q_liver + q_gut) * liver * bp / (kp_liver * fup * v_liver) # CLiver -> CVen
-    r_metab <- kmet * liver / (kp_liver * fup) # CLiver -> CMetabolized
-    r_kidney_ven <- q_kidney * kidney * bp / (kp_kidney * fup * v_kidney) # CKidney -> CVen
+    r_liver_ven <- (q_liver + q_gut) * liver * bpr / (kp_liver * fu * v_liver) # CLiver -> CVen
+    r_metab <- kmet * liver / (kp_liver * fu) # CLiver -> CMetabolized
+    r_kidney_ven <- q_kidney * kidney * bpr / (kp_kidney * fu * v_kidney) # CKidney -> CVen
     r_filtration <- qgfr * kidney / (kp_kidney * v_kidney) # CKidney -> CTubules
-    r_other_ven <- q_other * other * bp / (kp_other * fup * v_other) # CRest -> CVen
+    r_other_ven <- q_other * other * bpr / (kp_other * fu * v_other) # CRest -> CVen
     r_ven_lung <- qc * venous / v_venous # CVen -> CLung
     r_lung_art <- qc * lung / v_lung # CLung -> CArt
 
@@ -173,6 +175,6 @@ Sluka_2016_acetaminophen_pbpk <- function() {
     # Venous plasma concentration, computed as in the authors' multiscale
     # driver script (CVen / VVen / Rb2p) and compared there with the plasma
     # data of Critchley et al.
-    Cc <- Cvenous / bp
+    Cc <- Cvenous / bpr
   })
 }

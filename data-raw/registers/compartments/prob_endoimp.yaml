@@ -1,0 +1,32 @@
+names: prob_endoimp
+role: Probability (0..1) that a patient with inflammatory bowel disease achieves ENDOSCOPIC
+  IMPROVEMENT, defined relative to that patient's own baseline endoscopic score, in
+  a static landmark exposure-response logistic model.
+example_models:
+- Moein_2025_etrolizumab_induction_endoimp.R
+- Moein_2025_etrolizumab_maintenance_endoimp.R
+- PonceBobadilla_2023_upadacitinib_induction_endoimp.R
+- PonceBobadilla_2023_upadacitinib_maintenance_endoimp.R
+- Mohamed_2020_upadacitinib_endoimp.R
+- Mukherjee_2018_tofacitinib_endoimp_dose.R
+- Mukherjee_2018_tofacitinib_endoimp_cav.R
+- Mukherjee_2018_tofacitinib_endoimp_ctrough.R
+- Dreesen_2019_infliximab.R
+- Yu_2024_ulcerativeColitis_endoimp_mbma.R
+- Kassir_2022_etrolizumab_hibiscus_induction_endoimp.R
+- Kassir_2022_etrolizumab_hickory_induction_endoimp.R
+- Kassir_2022_etrolizumab_hickory_maintenance_endoimp.R
+- Kassir_2022_etrolizumab_laurel_maintenance_endoimp.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. **Record
+  the improvement criterion per model**: in the founding paper it is a >= 50% reduction
+  from the patient''s baseline Simple Endoscopic Score for Crohn''s Disease. The distinction
+  from `prob_endorem` is load-bearing and is why the two are separate canonicals rather
+  than one: improvement is a RELATIVE, within-patient change from baseline, whereas
+  remission is an ABSOLUTE threshold on the same instrument. A patient with severe
+  baseline disease can therefore meet the improvement criterion without coming close
+  to the remission criterion, the two endpoints have materially different event rates
+  in the same trial, and they are fitted as separate models on the same analysis set.
+  Distinct from the covariate `SCORE_SESCD`, which carries the measured baseline endoscopic
+  score as a model input.'
+gloss: canonical endoscopic-improvement probability output
+section: Paper-specific PD-endpoint output states

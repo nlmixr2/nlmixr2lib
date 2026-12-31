@@ -1,0 +1,16 @@
+names:
+- prob_teae_grade2
+role: Probability (0..1) that a patient experiences **any** CTCAE grade >= 2 adverse
+  event, pooled across all preferred terms, in a static landmark exposure-safety logistic
+  model.
+example_models:
+- Yao_2025_acalabrutinib_teae_grade2.R
+- Masters_2026_sasanlimab_teae_grade2.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. The
+  wider sibling of `prob_teae_grade3`: the grade threshold is part of the endpoint
+  definition, and in oncology the grade >= 2 composite sits close to 1, so its logit
+  is much more sensitive to small probability differences than the grade >= 3 one.
+  The two must not share a name, and the grade >= 3 composite is a subset of this
+  one, not a competing risk.'
+gloss: canonical any-moderate-or-worse adverse-event probability output
+section: Paper-specific PD-endpoint output states

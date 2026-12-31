@@ -1,0 +1,28 @@
+names:
+- IC50_SERT
+type: continuous
+scope: general
+units: nM
+description: 'Half-maximal inhibitory concentration of the drug against the serotonin
+  reuptake transporter (SERT, `SLC6A4`), measured in vitro and expressed relative
+  to the FREE (unbound) drug concentration in the assay. Supplied as a per-record
+  data column so that one model can span many SERT inhibitors. Used as the denominator
+  of a target-coverage metric, `coverage = C_unbound_at_site / IC50_SERT`. Units:
+  document per model via `covariateData[[IC50_SERT]]$units`; uM is also common in
+  the source literature and must be converted.'
+example_models:
+- Panday_2025_sert_tremor_cavg_mbma.R
+- Panday_2025_sert_tremor_cmax_mbma.R
+notes: 'Reference: enters as the denominator of a target-coverage ratio. Values must
+  be on a free-drug basis before use. Where the source assay contained serum or albumin,
+  the measured potency is a total-drug potency and has to be corrected to the unbound
+  assay concentration first; where the assay was protein-free, the measured value
+  is already the free potency. Record which applies per model. Where several literature
+  values exist for one drug, the established convention (Panday 2025) is to use their
+  geometric mean. Proposed as the founding member of an `IC50_<TARGET>` family so
+  that future off-target-safety or target-coverage extractions can register siblings
+  (`IC50_HERG`, `IC50_NET`, `IC50_DAT`) without a fresh naming decision; `<TARGET>`
+  is the upper-case common abbreviation of the molecular target.'
+gloss: canonical for in vitro serotonin-reuptake-transporter inhibitory potency supplied
+  as a data column
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,14 @@
+names:
+- nausea
+role: Percentage of a treated population reporting nausea at a given time, modelled
+  as a continuous state (induction by drug exposure, first-order resolution, and gating
+  by a tolerance state).
+source_aliases:
+- alias: 'N'
+  note: '`N` -- Goryanin 2026 SBML species ''Nausea prevalence (%)''.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: A population prevalence, not an individual's probability. Individual-level
+  adverse-event probabilities use `prob_nausea` or `p_nausea`.
+gloss: canonical nausea-prevalence PD state
+section: Semaglutide response and aging-layer QSP states (Goryanin 2026)

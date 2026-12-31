@@ -63,18 +63,18 @@ Every `ini()` value carries an in-file comment naming its Table 2 row in
 | `lka` (Ka TAC, fixed) | 1.78 1/h | Table 2 Ka TAC (FIX) |
 | `lk23`, `lk32` | 0.803, 0.583 1/h | Table 2 k23, k32 |
 | `ltlag` (fixed) | 0.59 h | Table 2 Lag time (FIX) |
-| `e_cyp3a5_cl` | 1.49 | Table 2 CYP3A5 on CL TAC; Eq. 1 |
-| `e_cmpa_cl` | 0.06 mL/ug | Table 2 Interaction; Eq. 1 |
+| `cov_cyp3a5_cl` | 1.49 | Table 2 CYP3A5 on CL TAC; Eq. 1 |
+| `cov_cmpa_cl` | 0.06 mL/ug | Table 2 Interaction; Eq. 1 |
 | `lcl_mpa` (CL/F MPA) | 3.27 L/h | Table 2 CL MPA |
 | `lvc_mpa` (V/F MPA) | 23.2 L | Table 2 V MPA |
 | `lka_mpa` (fixed) | 2.29 1/h | Table 2 Ka MPA (FIX) |
 | `lk56`, `lk65` | 1.75, 0.0089 1/h | Table 2 k56, k65 |
-| `f_mpag` (fixed) | 0.85 | Table 2 f MPA (FIX) |
-| `e_ugt2b7_k59` | 0.812 | Table 2 UGT2B7 on k59 |
+| `fm_mpag` (fixed) | 0.85 | Table 2 f MPA (FIX) |
+| `cov_ugt2b7_k59` | 0.812 | Table 2 UGT2B7 on k59 |
 | `lvc_mpag` | 1.76 L | Table 2 V MPAG |
-| `e_slco1b3_vc_mpag` | 1.2 | Table 2 SLCO1B3 on V MPAG |
+| `cov_slco1b3_vc_mpag` | 1.2 | Table 2 SLCO1B3 on V MPAG |
 | `lk70` | 0.103 1/h | Table 2 k70 |
-| `lehc`, `lk84`, `lmtime1`, `lmtime2` (fixed) | 0.367, 18.4 1/h, 7.96 h, 1 h | Table 2 EHC, k84, MTIME1, MTIME2 (FIX) |
+| `lehc`, `lkehc`, `lmtime1`, `lmtime2` (fixed) | 0.367, 18.4 1/h, 7.96 h, 1 h | Table 2 EHC, k84, MTIME1, MTIME2 (FIX) |
 | `lvc_acmpag`, `lk90` (fixed) | 13.9 L, 0.407 1/h | Table 2 V AcMPAG, k90 (FIX) |
 | IIV on CL and V of TAC and MPA | 24.4%, 45.5%, 25.8%, 42.9% CV | Table 2 IIV CV%; Methods (IIV on CL and V only) |
 | Residual error | see `ini()` | Table 2 sigma rows |

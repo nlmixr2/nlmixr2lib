@@ -160,15 +160,15 @@ Jin_2022_lithium <- function() {
     # Table 2: V (L) = 10.9 (RSE 12%); Equation 9
 
     # ---- Covariate effects on CL/F (power, median-centred) -----------
-    e_dose_lithium_cl <- 0.354
+    cov_dose_lithium_cl <- 0.354
     label("Power exponent of (DOSE_LITHIUM_CARBONATE_MGD / 600 mg/day) on CL/F (unitless)")
     # Table 2: 'TDD on CL' = 0.354 (RSE 12%); Equation 8 (TDD/600)^0.354
 
-    e_wt_cl <- 0.33
+    cov_wt_cl <- 0.33
     label("Power exponent of (WT / 62 kg) on CL/F (unitless)")
     # Table 2: 'WT on CL' = 0.33 (RSE 29%); Equation 8 (WT/62)^0.33
 
-    e_crcl_cl <- 0.186
+    cov_crcl_cl <- 0.186
     label("Power exponent of (CRCL / 116 mL/min) on CL/F (unitless)")
     # Table 2: 'CRCL on CL' = 0.186 (RSE 29%); Equation 8 (CRCL/116)^0.186
 
@@ -197,9 +197,9 @@ Jin_2022_lithium <- function() {
     # ---- Individual parameters (Equations 8-10) ----------------------
     ka <- exp(lka)
     cl <- exp(lcl + etalcl) *
-      (DOSE_LITHIUM_CARBONATE_MGD / 600)^e_dose_lithium_cl *
-      (WT / 62)^e_wt_cl *
-      (CRCL / 116)^e_crcl_cl
+      (DOSE_LITHIUM_CARBONATE_MGD / 600)^cov_dose_lithium_cl *
+      (WT / 62)^cov_wt_cl *
+      (CRCL / 116)^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

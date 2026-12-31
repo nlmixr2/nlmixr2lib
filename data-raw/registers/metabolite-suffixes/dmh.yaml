@@ -1,0 +1,17 @@
+names:
+- dmh
+role: 5,5-dimethylhydantoin (DMH), the stable primary metabolite of the formaldehyde-releasing
+  cosmetic preservative MDM hydantoin (MDMH). Hydrolytic cleavage of the N-hydroxymethyl
+  group of MDMH liberates one equivalent of formaldehyde and forms DMH; because DMH
+  lacks the reactive N-hydroxymethyl group it is far more stable in biological matrices
+  and serves as the surrogate biomarker of MDMH internal exposure. Drives the metabolite
+  compartments `central_dmh` / `peripheral1_dmh` / `depot_dmh` / `transit<n>_dmh`,
+  the `lcl_dmh` / `lq_dmh` / `lvc_dmh` / `lvp_dmh` / `lka_dmh` parameters, and the
+  `propSd_dmh` residual; the parent (MDMH) side keeps the canonical unsuffixed names.
+source_aliases:
+- alias: DMH
+  note: '`DMH`, `5,5-dimethylhydantoin`, `5,5-dimethyl hydantoin`.'
+  from: header
+example_models: Jung_2025_mdmh.R
+gloss: canonical 5,5-dimethylhydantoin metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

@@ -1,0 +1,13 @@
+names:
+- yellow_marrow
+role: Bare yellow-marrow tissue compartment, the adipose-rich, poorly perfused fraction
+  of bone marrow, in whole-body PBPK extractions that resolve it separately from `red_marrow`.
+  Total tissue (well-stirred) drug amount; perfused from `arterial` and drained to
+  `venous`.
+example_models:
+- Tan_2021_cefadroxil_mouse_pbpk.R
+- Tan_2021_cefadroxil_rat_pbpk.R
+- Tan_2021_cefadroxil_human_pbpk.R
+notes: See `red_marrow` for when to use the split pair rather than `bonemarrow`.
+gloss: canonical bare yellow (fatty) bone-marrow compartment
+section: Paper-specific PD-endpoint output states

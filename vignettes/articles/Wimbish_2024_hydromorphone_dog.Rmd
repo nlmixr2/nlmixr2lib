@@ -1,0 +1,285 @@
+---
+title: "Hydromorphone in dogs, intravenous bolus plus infusion (Wimbish 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydromorphone in dogs, intravenous bolus plus infusion (Wimbish 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Wimbish_2024_hydromorphone_dog")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.3389/fvets.2024.1362730>
+* Model: `Wimbish_2024_hydromorphone_dog`
+
+> `r ui$description`
+
+Wimbish and colleagues gave six healthy Beagle dogs a 0.1 mg/kg intravenous
+bolus of hydromorphone immediately followed by a 0.01 mg/kg/h constant rate
+infusion (CRI) for 48 h, and fitted a two-compartment IV bolus + IV infusion
+model "parameterized by microrate constants and weighted by 1/Y*Y" to each dog
+separately in Phoenix WinNonlin 8.0. Table 1 reports the median (range) of the
+six individual estimates. There is no population (mixed-effects) model, so the
+packaged model carries the medians as typical values with no between-animal
+variability.
+
+# Population
+
+Six purpose-bred Beagle dogs (4 male neutered, 2 female spayed), mean weight
+12.2 +/- 2.6 kg and mean age 5.8 +/- 2.6 years, healthy on physical examination,
+complete blood count and serum biochemistry (Materials and methods, Animals).
+Blood was drawn from a jugular catheter at 0, 0.08, 1, 2, 4, 8, 12, 18, 24, 30,
+32, 40 and 48 h, and at 50, 52, 55 and 58 h after the infusion stopped.
+Hydromorphone was measured by LC-MS/MS with a limit of quantification of
+0.1 ng/mL. Samples drawn while an infusion line was occluded were kept in the
+fits.
+
+Because doses and volumes are per kilogram, the model needs no body-weight
+covariate: doses are entered in ug/kg and `Cc` is returned in ng/mL.
+
+# Source trace
+
+| Element | Value | Source location |
+|---|---|---|
+| Structure: two-compartment, IV bolus + IV infusion, first-order elimination from central | -- | Methods, Blood sampling and PK analysis; Abstract |
+| Parameterisation: micro-rate constants | Vc, K10, K12, K21 | Methods, Blood sampling and PK analysis |
+| `lvc` | log(2.0) L/kg | Table 1, Vc median 2.0 (1.7-2.0) |
+| `lkel` | log(0.9) 1/h | Table 1, K10 median 0.9 (0.7-1.1) |
+| `lk12` | log(0.08) 1/h | Table 1, K12 median 0.08 (0.06-0.15) |
+| `lk21` | log(0.07) 1/h | Table 1, K21 median 0.07 (0.03-0.10) |
+| Residual error: proportional (1/Y^2 weighting) | `propSd` fixed 0 (magnitude not reported) | Methods, Blood sampling and PK analysis |
+| `d/dt(central)`, `d/dt(peripheral1)` | standard micro-constant two-compartment ODEs | Methods (model named, equations not printed) |
+| `Cc <- central / vc` | ug/kg / (L/kg) = ng/mL | Table 1 units; Figure 5 axis |
+| Dosing regimen | 100 ug/kg bolus + 10 ug/kg/h for 48 h | Methods, Study design |
+
+# Dosing and typical-value simulation
+
+The bolus and the 48-h infusion both start at time 0 and go into `central`.
+The infusion is coded as an amount of 480 ug/kg at a rate of 10 ug/kg/h.
+
+```{r sim}
+obs_times <- sort(unique(c(seq(0, 2, by = 0.05), seq(2, 60, by = 0.25), seq(60, 240, by = 2))))
+events <- bind_rows(
+  data.frame(id = 1L, time = 0, amt = 100, rate = 0, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = 0, amt = 480, rate = 10, evid = 1L, cmt = "central"),
+  data.frame(id = 1L, time = obs_times, amt = 0, rate = 0, evid = 0L, cmt = "central")
+) |>
+  arrange(time, desc(evid))
+
+sim <- rxode2::rxSolve(rxode2::zeroRe(mod), events, returnType = "data.frame",
+                       atol = 1e-10, rtol = 1e-10)
+sim <- sim |> mutate(id = 1L, treatment = "0.1 mg/kg bolus + 0.01 mg/kg/h x 48 h")
+```
+
+## Check against the closed-form two-compartment solution
+
+The ODE solve is checked against the analytical bolus-plus-infusion solution
+built from the same four parameters. Both sides use identical parameter values,
+so the only difference is numerical error and a tight bound is appropriate.
+
+```{r closed-form}
+vc <- 2.0; kel <- 0.9; k12 <- 0.08; k21 <- 0.07
+s <- kel + k12 + k21
+alpha <- (s + sqrt(s^2 - 4 * kel * k21)) / 2
+beta <- (s - sqrt(s^2 - 4 * kel * k21)) / 2
+a_frac <- (alpha - k21) / (alpha - beta)
+b_frac <- (k21 - beta) / (alpha - beta)
+
+closed_form <- function(t, bolus = 100, rate = 10, tinf = 48) {
+  cb <- bolus / vc * (a_frac * exp(-alpha * t) + b_frac * exp(-beta * t))
+  tin <- pmin(t, tinf)
+  ci <- rate / vc * (
+    a_frac / alpha * (1 - exp(-alpha * tin)) * exp(-alpha * (t - tin)) +
+      b_frac / beta * (1 - exp(-beta * tin)) * exp(-beta * (t - tin))
+  )
+  cb + ci
+}
+
+chk <- sim |> mutate(cf = closed_form(time), rel = Cc / cf - 1)
+max(abs(chk$rel))
+stopifnot(max(abs(chk$rel)) < 1e-5)
+```
+
+# Replicate Figure 5
+
+```{r fig5, fig.cap = "Replicates the median model-predicted curve (red dashed) of Figure 5 of Wimbish 2024. Dotted line: 4 ng/mL human antinociceptive target."}
+ggplot(sim |> filter(time <= 60), aes(time, Cc)) +
+  geom_line(colour = "red", linetype = "dashed", linewidth = 1) +
+  geom_hline(yintercept = 4, linetype = "dotted") +
+  scale_y_log10(limits = c(0.1, 1000)) +
+  scale_x_continuous(breaks = seq(0, 60, by = 12)) +
+  labs(x = "Time (hours)", y = "Plasma hydromorphone concentration (ng/mL)")
+```
+
+The packaged model reproduces the shape of the paper's median prediction: a
+bolus peak near 50 ng/mL, a fall to about 6.3 ng/mL by 4 h and a plateau of
+about 5.5 ng/mL for the rest of the infusion, and a rapid fall after the
+infusion stops to about 0.3 ng/mL at 58 h.
+
+```{r fig5-points}
+key_times <- sim |>
+  filter(time %in% c(4, 24, 48, 52, 58)) |>
+  select(time, Cc)
+knitr::kable(key_times, digits = 2, caption = "Typical-value concentrations (ng/mL) at selected times.")
+
+css <- 10 / (kel * vc)
+c48 <- sim$Cc[sim$time == 48]
+c48
+stopifnot(
+  # Plateau is the analytical steady state R / CL (5.56 ng/mL).
+  abs(c48 / css - 1) < 0.01,
+  # Concentration stays above the 4 ng/mL target from 4 h to the end of
+  # the infusion, as the paper concludes.
+  all(sim$Cc[sim$time >= 4 & sim$time <= 48] > 4)
+)
+```
+
+The end-of-infusion observed median in the paper is 6.8 (5.5-19.6) ng/mL
+(Results, Pharmacokinetics). The typical-value prediction at 48 h is
+`r round(c48, 2)` ng/mL, at the bottom of the observed range. The observed
+values include the rebounds after infusion-line occlusions were cleared
+(Figure 5, Supplementary Figure S1), and the paper's own median predicted
+curve in Figure 5 also sits at about 5.5 ng/mL, so the packaged model matches
+the authors' fitted curve rather than the raw observations.
+
+# Table 1 secondary parameters
+
+The secondary parameters of Table 1 follow algebraically from the four primary
+values. Because each Table 1 row is a median of six individual values, the
+medians are not exactly consistent with one another; the comparison below
+shows how far the secondary values implied by the primary medians fall from
+the printed secondary medians.
+
+```{r table1}
+cl_lhkg <- kel * vc
+q_lhkg <- k12 * vc
+vp <- vc * k12 / k21
+derived <- tibble::tribble(
+  ~parameter, ~units, ~model, ~table1,
+  "A", "ng/mL", 100 / vc * a_frac, 49.6,
+  "alpha", "1/h", alpha, 1.05,
+  "B", "ng/mL", 100 / vc * b_frac, 0.4,
+  "beta", "1/h", beta, 0.06,
+  "Clearance", "mL/min/kg", cl_lhkg * 1000 / 60, 30.4,
+  "Intercompartment Cl", "mL/min/kg", q_lhkg * 1000 / 60, 2.7,
+  "Vdss", "L/kg", vc + vp, 4.5,
+  "T1/2k10", "h", log(2) / kel, 0.8,
+  "T1/2alpha", "h", log(2) / alpha, 0.7,
+  "T1/2beta", "h", log(2) / beta, 11.2
+) |>
+  mutate(pct_diff = 100 * (model / table1 - 1))
+
+derived |>
+  dplyr::rename(
+    "Parameter" = parameter, "Units" = units,
+    "Implied by primary medians" = model, "Table 1 median" = table1,
+    "% difference" = pct_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Secondary parameters implied by the Table 1 primary medians vs the printed Table 1 medians.")
+
+stopifnot(all(abs(derived$pct_diff) < 20))
+```
+
+Every secondary parameter is within 7% of Table 1 except B, the small terminal
+intercept (0.33 vs 0.4 ng/mL, range 0.2-0.7), which is printed to one decimal
+place and is the most sensitive to which dog supplies each median.
+
+# Noncompartmental analysis (PKNCA)
+
+The paper reports no NCA, only compartmental estimates. PKNCA is run on the
+typical-value profile, extended to 240 h so the terminal phase is resolved,
+with the total dose (100 ug/kg bolus + 480 ug/kg infused) as the dose for
+clearance.
+
+```{r pknca}
+conc_df <- sim |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, treatment)
+dose_df <- data.frame(id = 1L, time = 0, dose = 580,
+                      treatment = unique(conc_df$treatment))
+
+conc_obj <- PKNCA::PKNCAconc(conc_df, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, dose ~ time | treatment + id, route = "intravascular")
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cl.obs = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+nca_res |> select(PPTESTCD, PPORRES) |> knitr::kable(digits = 3)
+```
+
+```{r nca-compare}
+sim_nca <- nca_res |>
+  filter(PPTESTCD %in% c("cl.obs", "half.life")) |>
+  select(treatment, PPTESTCD, PPORRES) |>
+  pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  mutate(cl.obs = cl.obs * 1000 / 60)
+
+ref_nca <- data.frame(
+  treatment = unique(sim_nca$treatment),
+  cl.obs = 30.4,
+  half.life = 11.2
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = ref_nca,
+  by = "treatment",
+  units = c(cl.obs = "mL/min/kg", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "PKNCA on the typical-value profile vs Table 1 medians (clearance and terminal half-life T1/2beta). * marks rows differing by >20%.")
+
+stopifnot(
+  abs(sim_nca$cl.obs / 30.4 - 1) < 0.05,
+  abs(sim_nca$half.life / 11.2 - 1) < 0.10
+)
+```
+
+PKNCA clearance (dose / AUC0-inf) recovers K10 x Vc = 30.0 mL/min/kg, 1% below
+the Table 1 median of 30.4 mL/min/kg, and the terminal half-life is about
+10.8 h against the Table 1 median T1/2beta of 11.2 h (3.5% lower). The
+comparison helper labels clearance "CL/F"; for this intravenous regimen it
+is systemic clearance (F = 1).
+
+# Assumptions and deviations
+
+* **Two-stage, not a population model.** Each dog was fitted separately in
+  Phoenix WinNonlin. The typical values are the Table 1 medians of the six
+  individual estimates; the ranges in Table 1 are the spread of individual
+  estimates, not a between-animal variance, so no `eta` terms are included.
+* **Residual error magnitude not reported.** The 1/Y^2 weighting corresponds
+  to a proportional error model; its magnitude was not reported, so `propSd`
+  is fixed to 0 and simulations are deterministic.
+* **Primary vs secondary parameters.** The model is parameterised by the four
+  values the authors' model was parameterised by (Vc, K10, K12, K21). Medians
+  of derived quantities (CL, Vdss, alpha, beta, A, B) are therefore implied
+  rather than copied; the differences are tabulated above.
+* **Per-kilogram units.** Doses are entered per kilogram (ug/kg) to match the
+  per-kilogram volumes, so concentrations come out in ng/mL directly.
+* **Pharmacodynamic observations not modelled.** Sedation, nausea, heart rate
+  and respiratory rate (Figures 1-4) were summarised descriptively; the paper
+  fits no exposure-response model.
+* **Text inconsistency.** The Results quote the 4 ng/mL human target as
+  "4 mg/mL"; the Statistical analysis section and Figure 5 legend give
+  4 ng/mL, which is used here. The Figure 3 and Figure 4 legends are swapped
+  relative to the text (sedation is described as Figure 3, nausea as
+  Figure 4); this does not affect the PK model. The Abstract gives the
+  terminal half-life range as 7.6-24.3 h and Table 1 as 7.2-24.3 h; only the
+  median (11.2 h) is used here, as a check.
+* **Errata.** A search of Europe PMC on 2026-12-09 found no erratum or
+  correction for this article.

@@ -1,0 +1,10 @@
+names:
+- lpopmax
+type: paper-named-param
+role: Log-transformed counterpart of `popmax` for use in `ini()` (`popmax <- exp(lpopmax)`).
+example_models:
+- Darlow_2025_posaconazole_olorofim_nih4215_mouse.R
+- Darlow_2025_posaconazole_olorofim_11628_mouse.R
+notes: See `popmax` for the role and the distinction from `lbmax`.
+gloss: canonical log-transformed logistic carrying capacity
+section: Paper-named mechanistic parameters

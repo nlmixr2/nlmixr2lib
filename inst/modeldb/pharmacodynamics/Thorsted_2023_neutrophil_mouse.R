@@ -62,6 +62,10 @@ Thorsted_2023_neutrophil_mouse <- function() {
     "log_anc",
     "log_neut_lung"
   )
+  paper_specific_parameters <- c(
+    "lnamp",
+    "lnsw"
+  )
 
   compartmentData <- list(
     depot = list(analyte = "cyclophosphamide", units = "mg", specimen = "administration site", verified = TRUE),
@@ -139,7 +143,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
 
   ini({
     # ---- Bacterial dynamics, in vivo (Table 2, Final model) ----------------
-    lkgrowth <- log(0.502); label("Bacterial first-order growth rate constant, in vivo (1/h)") # Table 2: kgrowth (in vivo) = 0.502 1/h, RSE 18%
+    lkgrow <- log(0.502); label("Bacterial first-order growth rate constant, in vivo (1/h)") # Table 2: kgrowth (in vivo) = 0.502 1/h, RSE 18%
     lkdeath <- fixed(log(0.179)); label("Bacterial first-order natural death rate constant (1/h)") # Table 2: kdeath = 0.179 1/h, Fixed (shared with in vitro)
     lbmax <- fixed(log(2.5e9)); label("Maximum system bacterial capacity; per g lung (CFU/g)") # Table 2: Bmax = 2.5 x 10^9, Fixed (Data S2: BMAX shared by in vitro and in vivo)
 
@@ -182,7 +186,7 @@ Thorsted_2023_neutrophil_mouse <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrow <- exp(lkgrow)
     kdeath <- exp(lkdeath)
     bmax <- exp(lbmax)
     kn_max <- exp(lkn_max)
@@ -254,9 +258,9 @@ Thorsted_2023_neutrophil_mouse <- function() {
     km <- km_kill * (circ / circ0) * exp(-km_loss * tsince)
 
     bact_ext <- bact_susceptible + bact_resting
-    ksr <- bact_ext * (kgrowth - kdeath) / bmax
+    ksr <- bact_ext * (kgrow - kdeath) / bmax
 
-    d/dt(bact_susceptible) <- -kdeath * bact_susceptible - kn_phag * bact_susceptible - km * bact_susceptible - ksr * bact_susceptible + kgrowth * bact_susceptible
+    d/dt(bact_susceptible) <- -kdeath * bact_susceptible - kn_phag * bact_susceptible - km * bact_susceptible - ksr * bact_susceptible + kgrow * bact_susceptible
     d/dt(bact_resting) <- -kdeath * bact_resting - kn_phag * bact_resting - km * bact_resting + ksr * bact_susceptible
     d/dt(bact_phagocytosed) <- kn_phag * bact_ext - kn_dig * bact_phagocytosed
     d/dt(bact_phagocytosed_mac) <- km * bact_ext - km * bact_phagocytosed_mac

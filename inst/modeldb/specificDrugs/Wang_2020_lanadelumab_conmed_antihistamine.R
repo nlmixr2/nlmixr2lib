@@ -58,7 +58,7 @@ Wang_2020_lanadelumab_conmed_antihistamine <- function() {
     # fit must.
     logit_ref <- -0.5988
     label("Logit of the probability of antihistamine use at zero lanadelumab exposure (unitless)") # figure-derived: Figure S44 fitted curve, p = 0.355 at AUC 0
-    e_auc_logit <- -0.0004123
+    cov_auc_logit <- -0.0004123
     label("Log-odds of antihistamine use per 1 ug*day/mL increase in AUC_LANADELUMAB_SS (unitless)") # figure-derived: Figure S44 fitted curve, p = 0.267 at AUC 1000 and 0.194 at AUC 2000
 
     # The source likelihood is Bernoulli; this placeholder exists only so
@@ -68,7 +68,7 @@ Wang_2020_lanadelumab_conmed_antihistamine <- function() {
   })
 
   model({
-    logit_conmed_antihistamine <- logit_ref + e_auc_logit * AUC_LANADELUMAB_SS
+    logit_conmed_antihistamine <- logit_ref + cov_auc_logit * AUC_LANADELUMAB_SS
     prob_conmed_antihistamine <- expit(logit_conmed_antihistamine)
     prob_conmed_antihistamine ~ add(addSd_prob_conmed_antihistamine)
   })

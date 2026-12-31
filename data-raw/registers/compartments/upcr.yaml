@@ -1,0 +1,29 @@
+names:
+- upcr
+role: Longitudinal urine protein-to-creatinine ratio (UPCR, UPCR24 when measured on
+  a 24-hour collection) PD output and renal disease-activity state, in mg/mg (numerically
+  equal to g/g). Used in lupus-nephritis and glomerulonephritis exposure-response
+  models where proteinuria is integrated as a state that responds to treatment and,
+  in turn, may drive drug clearance or a dropout hazard. Distinct from the covariate
+  column `UPCR`, which carries an observed (time-varying or baseline) value into a
+  model as data; this compartment is the modelled time course. Distinct from `uacr`
+  (urine ALBUMIN-to-creatinine ratio, mg/g, diabetic-CKD albuminuria models) and from
+  `uprocfb` (change from baseline in daily urinary protein excretion, g/day).
+source_aliases:
+- alias: UPCR
+  note: '`UPCR`, `UPCR24`, `U(t)` (Almquist 2026 Equation 4), `A(5)` (Almquist 2026
+    Data S1 control stream, `COMP=(UPCR)`) -- translate to `upcr`.'
+  from: header
+- alias: UPCR24
+  note: '`UPCR`, `UPCR24`, `U(t)` (Almquist 2026 Equation 4), `A(5)` (Almquist 2026
+    Data S1 control stream, `COMP=(UPCR)`) -- translate to `upcr`.'
+  from: header
+- alias: upcr
+  note: '`UPCR`, `UPCR24`, `U(t)` (Almquist 2026 Equation 4), `A(5)` (Almquist 2026
+    Data S1 control stream, `COMP=(UPCR)`) -- translate to `upcr`.'
+  from: header
+example_models: Almquist_2026_anifrolumab.R
+notes: The residual error of a lognormally observed `upcr` is `expSd_upcr`; an eta
+  on it is `etaexpSd_upcr` (residual IIV, as `etaaddSd_fvcpp` in `Hartmann_2026_nintedanib_fvcpp.R`).
+gloss: canonical urine protein-to-creatinine ratio state
+section: Standard clinical PD-output biomarkers

@@ -1,0 +1,24 @@
+names:
+- CYP2C9_S2_COUNT
+type: continuous
+scope: general
+units: (count)
+description: 'Continuous individual-level CYP2C9*2 allele count: 0 = no *2 allele,
+  1 = one *2 allele (heterozygous), 2 = two *2 alleles (homozygous). Time-invariant
+  (germline genotype). Paired with `CYP2C9_S1_COUNT` and `CYP2C9_S3_COUNT`; the three
+  counts sum to 2 for each subject. The *2 allele (rs1799853, R144C) encodes a reduced-function
+  CYP2C9 isoform. Units: 0/1/2 alleles per subject.'
+source_aliases:
+- alias: CYP2C9
+  note: '`CYP2C9` (genotype string such as `"*1/*2"`, `"*2/*2"`, `"*2/*3"`): derive
+    `CYP2C9_S2_COUNT = (length of *2 matches in the genotype string)`.'
+  from: bullet
+example_models:
+- Xia_2024_warfarin.R
+- Huth_2019_siponimod.R
+- Aoyama_2017_meloxicam.R
+notes: 'Reference: (continuous). Used directly as a multiplier on a fixed per-allele
+  CL contribution (0.0879 L/h per *2 allele in Hamberg / Xia 2024). See `CYP2C9_S1_COUNT`
+  for the broader rationale.'
+gloss: canonical for CYP2C9*2 reduced-function allele count
+section: Pharmacogenomic SNPs

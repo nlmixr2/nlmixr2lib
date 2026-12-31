@@ -1,0 +1,16 @@
+names:
+- bwloss
+role: Body-weight loss from baseline in percent of baseline weight, signed so that
+  a positive value is a loss. Used when a model integrates the loss itself (for example
+  a logistic approach to a maximal loss) rather than the body weight in kg.
+source_aliases:
+- alias: W
+  note: '`W` -- Goryanin 2026 SBML species ''Body weight change (%)'' and Layer 1
+    equations.'
+  from: bullet
+example_models: Goryanin_2026_semaglutide_aging_qsp.R
+notes: Distinct from `bw` and `weight`, which hold body weight itself (kg or g). The
+  trial data the founding model was calibrated to report weight change as a negative
+  number; compare against `-bwloss`.
+gloss: canonical percent body-weight loss PD state
+section: Semaglutide response and aging-layer QSP states (Goryanin 2026)

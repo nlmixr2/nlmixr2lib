@@ -69,14 +69,14 @@ for review. Equation numbers refer to Kang 2025 Results section 2.3.
 | `lvp` (Vp/F) | 519 L | Table 2 row `Vp/F (L)`, RSE 15.6% |
 | `lka` (ka) | 1.59 1/h | Table 2 row `ka (h-1)`, RSE 21.6% |
 | `lmtt` (MTT) | 1.88 h | Table 2 row `MTT (h)`, RSE 10.4% |
-| `lnn` (N) | 6.58 | Table 2 row `N`, RSE 17.0% |
+| `lntr` (N) | 6.58 | Table 2 row `N`, RSE 17.0% |
 | `amp_cl` (circadian fractional amplitude) | 0.683 | Table 2 row `CL/F Circadian effect`, RSE 14.8%; equation 1 |
-| `acrophase_cl` (circadian phase shift) | 7 h | Equation 1 only (`cos{2*pi*(TIME - 7)/24}`); not tabulated, no RSE |
-| `e_dis_cml_cl` (disease status on CL/F) | 0.646 | Table 2 row `CL/F Disease status`, RSE 30.0%; equation 1, Table 2 footnote a |
-| `e_age_vc` (age on Vc/F) | -0.0129 /year | Table 2 row `Vc/F Age`, RSE 37.6%; equation 2, Table 2 footnote b |
+| `tacro_cl` (circadian phase shift) | 7 h | Equation 1 only (`cos{2*pi*(TIME - 7)/24}`); not tabulated, no RSE |
+| `cov_dis_cml_cl` (disease status on CL/F) | 0.646 | Table 2 row `CL/F Disease status`, RSE 30.0%; equation 1, Table 2 footnote a |
+| `cov_age_vc` (age on Vc/F) | -0.0129 /year | Table 2 row `Vc/F Age`, RSE 37.6%; equation 2, Table 2 footnote b |
 | `etalcl` | 0.389^2 = 0.151321 | Table 2 row `omega CL/F` = 0.389 (a SD), RSE 20.1% |
 | `etalmtt` | 0.1 FIXED | Results 2.3 ("variances ... fixed at ... 0.1"); Table 2 `omega MTT` = 0.316 = sqrt(0.1) |
-| `etalnn` | 0.2 FIXED | Results 2.3 ("variances ... fixed at ... 0.2"); Table 2 `omega N` = 0.447 = sqrt(0.2) |
+| `etalntr` | 0.2 FIXED | Results 2.3 ("variances ... fixed at ... 0.2"); Table 2 `omega N` = 0.447 = sqrt(0.2) |
 | `etaiov_v_1` / `etaiov_v_2` | 0.698^2 = 0.487204 | Table 2 row `omega IOV` = 0.698 (a SD), RSE 25.1%; equations 2 and 4 |
 | `propSd` | 0.200 | Table 2 row `sigma proportional (%)` = 20.0 |
 | Transit-chain input, `ktr = (N + 1)/MTT` | n/a | Methods 4.3 ("transit compartment model with first-order absorption"); Savic 2007 parameterisation |
@@ -116,12 +116,12 @@ terminal_hl <- function(cl, vc, vp, q) {
 }
 
 cl_cml <- exp(th[["lcl"]])
-cl_hv  <- cl_cml * (1 + th[["e_dis_cml_cl"]])   # equation 1 with DIS_CML = 0
+cl_hv  <- cl_cml * (1 + th[["cov_dis_cml_cl"]])   # equation 1 with DIS_CML = 0
 vc31   <- exp(th[["lvc"]])
 vp     <- exp(th[["lvp"]])
 qq     <- exp(th[["lq"]])
 
-vc_at <- function(age) vc31 * (1 + th[["e_age_vc"]] * (age - 31))
+vc_at <- function(age) vc31 * (1 + th[["cov_age_vc"]] * (age - 31))
 
 checks <- tibble::tribble(
   ~Quantity,                              ~Published, ~Model,
@@ -589,7 +589,7 @@ auc24_at <- function(dose, ii, acro) {
     cmt  = c(rep("depot", ndose), rep("central", length(tobs))),
     DIS_CML = 1, AGE = 32, OCC = 2L
   )
-  s <- rxode2::rxSolve(mod_typ, ev, params = c(acrophase_cl = acro),
+  s <- rxode2::rxSolve(mod_typ, ev, params = c(tacro_cl = acro),
                        returnType = "data.frame") |> filter(!is.na(Cc))
   trapz(s$time, s$Cc)
 }
@@ -747,7 +747,7 @@ stopifnot(hv_tmax >= 1.5, hv_tmax <= 6, hv_cmax > 500, hv_cmax < 5000)
   RSE for it, so it is encoded as `fixed(7)`. `TIME` is read as hours since the
   first dose (not clock time), which is the only reading consistent with the
   Discussion's statement that CL/F peaks at 16:00. Simulations that dose at a
-  clock time other than ~09:00 should shift `acrophase_cl` accordingly.
+  clock time other than ~09:00 should shift `tacro_cl` accordingly.
 * **Transit absorption uses the Savic 2007 parameterisation**, `ktr = (N + 1)/MTT`.
   Kang 2025 estimates MTT and N and states that a "transit compartment model
   with first-order absorption" was used (Methods section 4.3), but does not

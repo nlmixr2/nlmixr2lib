@@ -1,0 +1,26 @@
+names:
+- FFM_TRUNK
+type: continuous
+scope: specific
+units: kg
+description: Fat-free mass of the trunk segment (abdomen and thorax, excluding limbs
+  and head) measured by segmental bioimpedance analysis or DEXA. Time-fixed at baseline
+  unless the source paper states otherwise. A regional lean-mass measure, distinct
+  from whole-body `FFM`.
+source_aliases:
+- alias: MBDFFMAMT
+  note: '`MBDFFMAMT` -- Wassef 2026 Table S1 / Table S2 column name (Tanita MC-780
+    trunk-segment fat-free mass).'
+  from: bullet
+example_models: Wassef_2026_cefazolin.R
+notes: 'Reference: the founding example enters it uncentred as `exp(beta * FFM_TRUNK)`.
+  Cohort median observed: 37.1 kg (Wassef 2026, Table S1). Named base-concept-then-qualifier,
+  parallel to `WT_BASE` and `WT_BIRTH`, so it sorts next to `FFM`. Trunk fat-free
+  mass equals trunk muscle mass plus trunk bone mineral, so it is near-collinear with
+  `MUSCLE_MASS_TRUNK` (Wassef 2026 cohort means 37.33 vs 35.67 kg). In the founding
+  model the two V1 coefficients are large and opposite, so V1 depends mainly on the
+  difference between them: supply both as a measured pair, never draw them independently
+  in a virtual cohort. Distinct from `VISCERAL_ABDOMINAL_FAT`, which is regional ADIPOSITY
+  (cm^2 on a CT slice), not lean mass. Specific scope until a second paper uses it.'
+gloss: canonical for abdominal-trunk segmental fat-free mass
+section: Demographics

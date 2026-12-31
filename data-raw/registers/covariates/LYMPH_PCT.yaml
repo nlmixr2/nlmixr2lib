@@ -1,0 +1,16 @@
+names:
+- LYMPH_PCT
+type: continuous
+scope: general
+units: percent
+description: 'Peripheral-blood lymphocyte count expressed as a percentage of the total
+  leukocyte (white blood cell) count -- the lymphocyte fraction of the differential.
+  Baseline or time-varying; document per model. Units: 0-100.'
+example_models: MilenkovicGrisic_2024_bintrafuspAlfa_nsclc.R
+notes: 'Reference: continuous; typically a power term `(LYMPH_PCT / ref)^exponent`.
+  Reference values observed: 20 percent (Milenkovic-Grisic 2024, a maintainers'' assumption
+  because the paper prints none). Distinct from `LYMPH_ABS` (absolute count in cells/uL)
+  and `NLR` (neutrophil-to-lymphocyte ratio); the three are related through the total
+  leukocyte count but are not interconvertible without it.'
+gloss: canonical for lymphocytes as a percentage of total leukocytes
+section: Hematology

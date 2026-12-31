@@ -22,7 +22,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
       units = "(count)",
       type = "count",
       reference_category = NULL,
-      notes = "Source column PDV (canonical name matches the paper's PDV). Per the Velez de Mendizabal 2013 Methods section vi (Negative Binomial Markov elements) and equation 5, PDV 'takes the value of the previous dependent variable'. Enters the model as a linear coefficient on theta_pdv (or, during corticosteroid-treated months, on theta_pdv_s); see model() block. Existing canonical entry from inst/references/covariate-columns.md; PDV was originally registered for the Schoemaker 2018 levetiracetam seizure-count model and is reused here for monthly MS CEL counts (the canonical concept -- a per-record Markov-feedback observed count -- generalises across count-likelihood Markov-feedback PD models). Units: non-negative integer.",
+      notes = "Source column PDV (canonical name matches the paper's PDV). Per the Velez de Mendizabal 2013 Methods section vi (Negative Binomial Markov elements) and equation 5, PDV 'takes the value of the previous dependent variable'. Enters the model as a linear coefficient on theta_pdv (or, during corticosteroid-treated months, on theta_pdv_s); see model() block. Existing canonical entry from data-raw/registers/covariates/; PDV was originally registered for the Schoemaker 2018 levetiracetam seizure-count model and is reused here for monthly MS CEL counts (the canonical concept -- a per-record Markov-feedback observed count -- generalises across count-likelihood Markov-feedback PD models). Units: non-negative integer.",
       source_name = "PDV"
     ),
     PPDV = list(
@@ -30,7 +30,7 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
       units = "(count)",
       type = "count",
       reference_category = NULL,
-      notes = "Source column PPDV (canonical name matches the paper's PPDV). New canonical entry registered alongside this model in inst/references/covariate-columns.md, parallel to the existing PDV entry; PPDV captures the second-order Markov state of the count likelihood. Enters the model as a linear coefficient on theta_ppdv (equation 5). Velez de Mendizabal 2013 observed a decreasing magnitude pattern theta_PDV > theta_PPDV > theta_PPPDV across the first, second, and third Markov orders (Table 1), with the third-order fit improvement no longer statistically significant; the final selected model includes the first and second orders only. Units: non-negative integer.",
+      notes = "Source column PPDV (canonical name matches the paper's PPDV). New canonical entry registered alongside this model in data-raw/registers/covariates/, parallel to the existing PDV entry; PPDV captures the second-order Markov state of the count likelihood. Enters the model as a linear coefficient on theta_ppdv (equation 5). Velez de Mendizabal 2013 observed a decreasing magnitude pattern theta_PDV > theta_PPDV > theta_PPPDV across the first, second, and third Markov orders (Table 1), with the third-order fit improvement no longer statistically significant; the final selected model includes the first and second orders only. Units: non-negative integer.",
       source_name = "PPDV"
     ),
     CONMED_STEROID = list(
@@ -38,10 +38,12 @@ VelezdeMendizabal_2013_multipleSclerosis <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no corticosteroid administration this month)",
-      notes = "Source column STEROID. Canonical name CONMED_STEROID from inst/references/covariate-columns.md. The existing CONMED_STEROID register entry describes a baseline / time-fixed corticosteroid-use indicator (Narwal 2013 / Zheng 2016 sifalimumab SLE / asthma cohorts where systemic steroids are standard of care at study entry); in Velez de Mendizabal 2013 the same canonical concept is used time-varying (per monthly MRI record, on / off depending on whether the patient received a relapse-treatment course that month). The register entry's description was generalised to cover both temporal grains alongside this extraction. Effect: switches the first-order Markov coefficient from theta_pdv (no corticosteroids, 0.447) to theta_pdv_s (with corticosteroids, 0.145) in equation 5 -- about a 67 percent reduction; the source authors interpret this as steroids contributing to the inflammatory resolution of persistent (older) CELs without affecting the appearance of newly active lesions in the same month. Source paper Table 3, RSE 32.06 percent for theta_PDV_S. The authors evaluated whether the effect carried over to the immediately following month and found no significant lag-1 carry-over; that extension is not encoded here. Units: 0 / 1.",
+      notes = "Source column STEROID. Canonical name CONMED_STEROID from data-raw/registers/covariates/. The existing CONMED_STEROID register entry describes a baseline / time-fixed corticosteroid-use indicator (Narwal 2013 / Zheng 2016 sifalimumab SLE / asthma cohorts where systemic steroids are standard of care at study entry); in Velez de Mendizabal 2013 the same canonical concept is used time-varying (per monthly MRI record, on / off depending on whether the patient received a relapse-treatment course that month). The register entry's description was generalised to cover both temporal grains alongside this extraction. Effect: switches the first-order Markov coefficient from theta_pdv (no corticosteroids, 0.447) to theta_pdv_s (with corticosteroids, 0.145) in equation 5 -- about a 67 percent reduction; the source authors interpret this as steroids contributing to the inflammatory resolution of persistent (older) CELs without affecting the appearance of newly active lesions in the same month. Source paper Table 3, RSE 32.06 percent for theta_PDV_S. The authors evaluated whether the effect carried over to the immediately following month and found no significant lag-1 carry-over; that extension is not encoded here. Units: 0 / 1.",
       source_name = "STEROID"
     )
   )
+
+  paper_specific_parameters <- c("llambda0")
 
   population <- list(
     species = "human",

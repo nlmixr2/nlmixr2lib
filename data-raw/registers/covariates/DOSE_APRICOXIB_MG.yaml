@@ -1,0 +1,39 @@
+names:
+- DOSE_APRICOXIB_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Administered single oral dose of the selective cyclooxygenase-2 inhibitor
+  apricoxib (development code CS-706), in mg, with 0 for a placebo subject. Time-fixed
+  per subject in the founding study (each patient with acute postoperative dental
+  pain received one dose of placebo or 10, 50, 100 or 200 mg). Not a pharmacokinetic
+  covariate -- the amount already appears on the depot dose record via `amt`, and
+  the PK layer''s own dose non-linearities read it from there via `podo(depot)` and
+  the separate `DOSE_HIGH` indicator. Required as its own column because Rohatagi
+  2008 uses the dose as a subject-level regressor in three algebraic pharmacodynamic
+  equations: `P(MPR) = P0 + (Pmax - P0) * Dose / (Dose + D50PMPR)` (equation 13),
+  `log(TMPR / TRescue) = LTR0 + LTRmax * Dose / (Dose + D50LTR)` (equation 14) and
+  `log(TMPR) = LT0 + LTSlope * Dose` (equation 15).'
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- used in `Rohatagi_2008_apricoxib.R` (Rohatagi 2008 equations 13
+    to 15, "Dose_i is the patient''s dose"; studied levels 0 [placebo], 10, 50, 100
+    and 200 mg).'
+  from: bullet
+example_models: Rohatagi_2008_apricoxib.R
+notes: 'Reference: enters uncentred, so Dose = 0 is the placebo reference and returns
+  the published placebo values directly: `P(MPR) = P0 = 16 percent` and `TMPR = exp(LT0)
+  = 1.6 h`. Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>` family (siblings:
+  `DOSE_CIPARGAMIN_MG`, `DOSE_CABAMIQUINE_MG`, `DOSE_TBPPI_MG`, `DOSE_RIMEGEPANT_MG`).
+  A dedicated column rather than the generic `DOSE` canonical for two reasons: `DOSE`
+  is consumed by `etTrans()` and is not visible inside `model()`, and a placebo subject
+  has no dose record at all, so `podo(depot)` cannot distinguish "placebo" from "before
+  the first dose" while an explicit 0 in this column can. `APRICOXIB` is the INN of
+  the molecule the source papers name only by the Sankyo development code CS-706,
+  per the library''s generic-name-over-development-code convention. Distinct from
+  `DOSE_HIGH`, which is the Kastrissios 2006 supratherapeutic-cohort indicator gating
+  the two-typical-value apparent oral clearance and is always 0 in the Rohatagi 2008
+  dental-pain cohort. Populate this column with the same amount the depot dose record
+  carries.'
+gloss: canonical for administered apricoxib single-dose amount
+section: Simulation / methodology covariates (`SIMCOV_<role>` family)

@@ -1,0 +1,16 @@
+names:
+- CONMED_ERVOGASTAT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = ervogastat co-administered with the modelled drug, 0 = not co-administered.
+reference_category: 0 (modelled drug given alone).
+source_aliases:
+- alias: DOSE1
+  note: '`DOSE1` -- Hughes 2025 Supplement Code S2 (`IF (DOSE1.GT.0)`); derive `CONMED_ERVOGASTAT
+    = as.integer(DOSE1 > 0)`.'
+  from: bullet
+example_models: Hughes_2025_clesacostat.R
+notes: Member of the auto-approved `CONMED_<INN>` family.
+gloss: canonical for concomitant ervogastat indicator
+section: Pregnancy / hormonal status

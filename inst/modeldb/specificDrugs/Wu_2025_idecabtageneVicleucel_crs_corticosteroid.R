@@ -88,10 +88,10 @@ Wu_2025_idecabtageneVicleucel_crs_corticosteroid <- function() {
     # Base Model' (final = full = base, Results). Natural log of Cmax/Tmax,
     # uncentred.
     logit_ref <- -6.1186; label("sCRS logit at an expansion rate of 1 copy/ug/day, reference subject (unitless)") # Table S11 Intercept -6.1186 (SE 1.3524)
-    e_expansion_rate_idecel_logit <- 0.506; label("Slope of the sCRS logit per unit natural log of the expansion rate in copies/ug/day (unitless)") # Table S11 'Log(Cmax/Tmax)' 0.506 (SE 0.1332)
-    e_form_idecel_b_logit <- 0.277; label("Shift in the sCRS logit for Formulation B vs A (unitless)") # Table S11 'Formulation (sLVV vs aLVV)' 0.277 (SE 0.3652)
-    e_line_4l_logit <- 0.4423; label("Shift in the sCRS logit for 3 vs 2 prior MM regimens (unitless)") # Table S11 'No. of prior MM Regimens (3 vs 2)' 0.4423 (SE 0.3843)
-    e_line_5l_logit <- 0.2028; label("Shift in the sCRS logit for 4 vs 2 prior MM regimens (unitless)") # Table S11 'No. of prior MM Regimens (4 vs 2)' 0.2028 (SE 0.4109)
+    cov_expansion_rate_idecel_logit <- 0.506; label("Slope of the sCRS logit per unit natural log of the expansion rate in copies/ug/day (unitless)") # Table S11 'Log(Cmax/Tmax)' 0.506 (SE 0.1332)
+    cov_form_idecel_b_logit <- 0.277; label("Shift in the sCRS logit for Formulation B vs A (unitless)") # Table S11 'Formulation (sLVV vs aLVV)' 0.277 (SE 0.3652)
+    cov_line_4l_logit <- 0.4423; label("Shift in the sCRS logit for 3 vs 2 prior MM regimens (unitless)") # Table S11 'No. of prior MM Regimens (3 vs 2)' 0.4423 (SE 0.3843)
+    cov_line_5l_logit <- 0.2028; label("Shift in the sCRS logit for 4 vs 2 prior MM regimens (unitless)") # Table S11 'No. of prior MM Regimens (4 vs 2)' 0.2028 (SE 0.4109)
 
     # Bernoulli likelihood in the source: no between-subject variability and
     # no residual error. The tiny fixed additive residual lets rxode2 attach
@@ -101,10 +101,10 @@ Wu_2025_idecabtageneVicleucel_crs_corticosteroid <- function() {
 
   model({
     logit_crs_corticosteroid <- logit_ref +
-      e_expansion_rate_idecel_logit * log(EXPANSION_RATE_IDECEL) +
-      e_form_idecel_b_logit * FORM_IDECEL_B +
-      e_line_4l_logit * LINE_4L +
-      e_line_5l_logit * LINE_5L
+      cov_expansion_rate_idecel_logit * log(EXPANSION_RATE_IDECEL) +
+      cov_form_idecel_b_logit * FORM_IDECEL_B +
+      cov_line_4l_logit * LINE_4L +
+      cov_line_5l_logit * LINE_5L
 
     prob_crs_corticosteroid <- expit(logit_crs_corticosteroid)
 

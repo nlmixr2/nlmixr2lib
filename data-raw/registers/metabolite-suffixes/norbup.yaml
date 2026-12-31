@@ -1,0 +1,21 @@
+names:
+- norbup
+role: Norbuprenorphine, the CYP3A4-formed N-dealkylated metabolite of buprenorphine.
+  A potent mu-opioid agonist with limited blood-brain-barrier penetration, measured
+  in plasma alongside the parent after sublingual buprenorphine. Used on `central_norbup`
+  / `peripheral1_norbup`, `lcl_norbup` / `lvc_norbup` / `lvp_norbup` / `lq_norbup`,
+  `Cc_norbup` and `propSd_norbup`.
+source_aliases:
+- alias: norBUP
+  note: '`norBUP` -- the abbreviation of Gu 2023 (Table 4, Figure 1A).'
+  from: bullet
+- alias: MET
+  note: '`MET`, `MPERI`, `CM` -- the compartment and concentration names of the Gu
+    2023 supplementary control stream.'
+  from: bullet
+example_models: Gu_2023_buprenorphine.R
+notes: Follows the `norcloz` / `norfluox` / `noroxycod` construction (`nor` + truncated
+  parent stem). Distinct from the buprenorphine glucuronides, which would take their
+  own suffixes.
+gloss: canonical norbuprenorphine (N-dealkylbuprenorphine) suffix
+section: Metabolite / sibling-drug / payload suffixes

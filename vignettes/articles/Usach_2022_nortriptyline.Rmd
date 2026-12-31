@@ -1,0 +1,472 @@
+---
+title: "Nortriptyline percutaneous absorption in rats (Usach 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nortriptyline percutaneous absorption in rats (Usach 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-models}
+mod_invitro <- readModelDb("Usach_2022_nortriptyline_rat_invitro")
+mod_iv <- readModelDb("Usach_2022_nortriptyline_rat_iv")
+mod_td <- readModelDb("Usach_2022_nortriptyline_rat_transdermal")
+
+ui_invitro <- rxode2::rxode(mod_invitro)
+ui_iv <- rxode2::rxode(mod_iv)
+ui_td <- rxode2::rxode(mod_td)
+```
+
+* Citation: `r ui_td$reference`
+* Article: [Pharmaceutics 2022;14(7):1457](https://doi.org/10.3390/pharmaceutics14071457) (PMID: 35890351; PMCID: PMC9319520)
+* Packaged models:
+  1. `Usach_2022_nortriptyline_rat_invitro`: `r ui_invitro$description`
+  2. `Usach_2022_nortriptyline_rat_iv`: `r ui_iv$description`
+  3. `Usach_2022_nortriptyline_rat_transdermal`: `r ui_td$description`
+
+# Population
+
+Usach et al. (2022) evaluated a 5% (m/m; 50,000 ug/mL) nortriptyline hydrochloride (NT) gel formulation (water 34%, propylene glycol 30%, ethanol 25%, NT 5%, oleic acid 2%, Tween 80 2%, HPMC 2%) for transdermal administration across three linked preclinical experiments in male Wistar rats (280-310 g; Sections 2.3-2.7 and 3):
+
+1. **In vitro infinite-dose rat skin permeation (`Usach_2022_nortriptyline_rat_invitro`)**: Full-thickness excised dorsal skin from male Wistar rats (~25 mm diameter, ~1 mm thick; diffusion area 1.45 cm^2) mounted in vertical Franz diffusion cells at 37 C with 9 mL PBS (pH 7.4) receptor fluid (n = 4 cells). NT gel (0.4 mL) was applied to the donor chamber and replaced with fresh gel at 9 h to maintain infinite-dose conditions; receptor fluid was sampled at 3, 5, 7, 9, 24, 26, 28, and 30 h. Fitting Equation (9) in NONMEM 7.3 yielded `R0 = Jss = 229 +/- 13 ug/cm^2/h`, `kout = 0.10 +/- 0.01 1/h`, and `Kp = 0.0046 cm/h` (Section 3, Figure 4).
+2. **In vivo intravenous disposition (`Usach_2022_nortriptyline_rat_iv`)**: A two-compartment model was fitted in NONMEM to rat plasma concentrations after a 0.5 mg intravenous bolus from a prior bioanalytical study (Almudever et al., 2010; ref 27). Parameter estimates (mean +/- SE; Table 1) were `CL = 1580 +/- 282 mL/h`, `V1 = 488 +/- 65 mL`, `VT = 1568 +/- 160 mL` (`V2 = VT - V1 = 1080 mL`), and `CLic = 3340 +/- 933 mL/h`.
+3. **In vivo transdermal finite-dose study (`Usach_2022_nortriptyline_rat_transdermal`)**: Five jugular-cannulated male Wistar rats (280-310 g) received 0.4 mL of the 5% NT gel (20 mg NT) inside a sealed 1.39 cm^2 polypropylene cylinder fixed to shaved dorsal skin for 54 h. Blood samples were collected at 8, 12, 24, 27, 30, 46, 48, 51, and 54 h (Figure 5 also shows a mean observation at 22 h). At 54 h, 3% of the applied dose remained in the gel (yielding `kin = 0.065 1/h` via Equation 14) and 5.2% remained in the exposed skin; apparent clearance by trapezoidal NCA was `CLapp = 3126 mL/h`.
+
+The same population metadata are stored programmatically in each model's `$population` list (e.g., `rxode2::rxode(readModelDb("Usach_2022_nortriptyline_rat_transdermal"))$population`).
+
+# Source trace
+
+The per-parameter provenance is recorded inline beside every `ini()` entry in each model file under `inst/modeldb/specificDrugs/`. The table below consolidates all equations and parameters across the three models.
+
+| Model | Equation / parameter | Value | Source location |
+|---|---|---|---|
+| `rat_invitro` | `lkin` (`R0` / `Jss`) | `log(229)` (`229 +/- 13 ug/cm^2/h`) | Section 3, p. 6; Figure 4 |
+| `rat_invitro` | `lkout` (`kout`) | `log(0.10)` (`0.10 +/- 0.01 1/h`) | Section 3, p. 6; Figure 4 |
+| `rat_invitro` | `d/dt(skin) = kin - kout * skin` | n/a | Section 2.1.1, Eq. (7); Figure 2A |
+| `rat_invitro` | `cum_mass = kin * time - skin` | n/a | Section 2.1.1, Eq. (9) mass balance `QR = R0*t - QM` |
+| `rat_invitro` | `flux = kout * skin` | n/a | Section 2.1.1, Eq. (11) `J = R0*(1 - exp(-kout*t))` |
+| `rat_iv` | `lcl` (`CL`) | `log(1580)` (`1580 +/- 282 mL/h`) | Section 3, Table 1 |
+| `rat_iv` | `lvc` (`V1`) | `log(488)` (`488 +/- 65 mL`) | Section 3, Table 1 |
+| `rat_iv` | `lvp` (`V2 = VT - V1`) | `log(1080)` (`1568 - 488 mL`; `VT = 1568 +/- 160 mL`) | Section 3, Table 1; Figure 3 |
+| `rat_iv` | `lq` (`CLic`) | `log(3340)` (`3340 +/- 933 mL/h`) | Section 3, Table 1 |
+| `rat_iv` | `propSd` | `fixed(0)` (not reported) | Deterministic model; Sections 2.7 and 3 |
+| `rat_iv` | Two-compartment disposition ODEs | n/a | Section 2.7; Figure 3 (`k10 = CL/V1`, `k12 = CLic/V1`, `k21 = CLic/V2`) |
+| `rat_transdermal` | `lkin` (`kin`) | `fixed(log(0.065))` (`0.065 1/h`) | Section 3, Eq. (14) (3% NT remaining in gel at 54 h) |
+| `rat_transdermal` | `lkout` (`kout`) | `fixed(log(0.10))` (`0.10 1/h`) | Section 3, Figure 4 (carried from in vitro fit) |
+| `rat_transdermal` | `lcl` (`CLapp`) | `fixed(log(3126))` (`3126 mL/h`) | Section 3 (in vivo transdermal NCA `Dose / AUC`) |
+| `rat_transdermal` | `lvc` (`V1`) | `fixed(log(488))` (`488 mL`) | Table 1 (carried from IV fit) |
+| `rat_transdermal` | `lvp` (`V2 = VT - V1`) | `fixed(log(1080))` (`1080 mL`) | Table 1 and Figure 3 (carried from IV fit) |
+| `rat_transdermal` | `lq` (`CLic`) | `fixed(log(3340))` (`3340 mL/h`) | Table 1 (carried from IV fit) |
+| `rat_transdermal` | `propSd` | `fixed(0)` (not reported) | Deterministic forward simulation; Sections 2.7 and 3 |
+| `rat_transdermal` | `d/dt(depot) = -kin * depot` | n/a | Section 2.1.2, Eq. (12); Figure 3 |
+| `rat_transdermal` | `d/dt(skin) = kin * depot - kout * skin` | n/a | Section 2.1.2, Eq. (13); Figure 3 |
+| `rat_transdermal` | Central and peripheral ODEs | n/a | Section 2.7; Figure 3 |
+
+# Virtual cohort and simulations
+
+Because none of the three models includes between-subject variability or covariates, each simulation is a deterministic typical-value trajectory solved at tight numerical tolerances (`rtol = 1e-10`, `atol = 1e-12`). Observation rows reference ODE state compartments (`skin` for the in vitro model; `central` for the IV and transdermal models).
+
+```{r simulate}
+# 1. In vitro infinite-dose rat skin permeation (0-40 h; no dose record needed)
+ev_invitro <- tibble::tibble(
+  id = 1L,
+  time = sort(unique(c(seq(0, 40, by = 0.5), 3, 5, 7, 9, 24, 26, 28, 30, 37))),
+  amt = NA_real_,
+  evid = 0L,
+  cmt = "skin"
+)
+
+sim_invitro <- rxode2::rxSolve(
+  mod_invitro,
+  events = ev_invitro,
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_invitro$id)) sim_invitro$id <- 1L
+
+# 2. In vivo IV 0.5 mg bolus in rats (0-24 h)
+ev_iv <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L,
+    time = 0,
+    amt = 0.5,
+    evid = 1L,
+    cmt = "central",
+    treatment = "IV 0.5 mg"
+  ),
+  tibble::tibble(
+    id = 1L,
+    time = sort(unique(c(seq(0, 2, by = 0.05), seq(2, 24, by = 0.25)))),
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    treatment = "IV 0.5 mg"
+  )
+)
+
+sim_iv <- rxode2::rxSolve(
+  mod_iv,
+  events = ev_iv,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_iv$id)) sim_iv$id <- 1L
+
+# 3. In vivo transdermal 20 mg NT gel (0.4 mL of 50,000 ug/mL) in rats (0-120 h)
+# Horizon extends to 120 h so PKNCA characterizes the terminal slope accurately;
+# Figure 5 plots 0-54 h.
+td_times <- sort(unique(c(
+  seq(0, 54, by = 0.5),
+  seq(54, 120, by = 1),
+  8, 12, 22, 24, 27, 30, 46, 48, 51, 54
+)))
+
+ev_td <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 2L,
+    time = 0,
+    amt = 20,
+    evid = 1L,
+    cmt = "depot",
+    treatment = "Transdermal 20 mg (with kout)"
+  ),
+  tibble::tibble(
+    id = 2L,
+    time = td_times,
+    amt = NA_real_,
+    evid = 0L,
+    cmt = "central",
+    treatment = "Transdermal 20 mg (with kout)"
+  )
+)
+
+sim_td <- rxode2::rxSolve(
+  mod_td,
+  events = ev_td,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_td$id)) sim_td$id <- 2L
+
+# 4. Paper ablation comparator for Figure 5: two-compartment model WITHOUT kout
+# (direct first-order absorption from depot to central with kin = 0.065 1/h and
+# the same V1, V2, CLic, CLapp; Section 3, dashed curve in Figure 5).
+mod_td_nokout <- rxode2::rxode2({
+  kin <- 0.065
+  cl <- 3126
+  vc <- 488
+  vp <- 1080
+  q <- 3340
+  kel <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  d/dt(depot) <- -kin * depot
+  d/dt(central) <- kin * depot - kel * central - k12 * central + k21 * peripheral1
+  d/dt(peripheral1) <- k12 * central - k21 * peripheral1
+  Cc <- 1e6 * central / vc
+})
+
+ev_td_nokout <- ev_td |>
+  dplyr::mutate(
+    id = 3L,
+    treatment = "Transdermal 20 mg (without kout)"
+  )
+
+sim_td_nokout <- rxode2::rxSolve(
+  mod_td_nokout,
+  events = ev_td_nokout,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+if (is.null(sim_td_nokout$id)) sim_td_nokout$id <- 3L
+```
+
+# Replicate published figures
+
+## Figure 4 -- In vitro cumulative permeation across rat skin
+
+In the infinite-dose Franz diffusion cell experiment, Equation (9) gives the cumulative amount in the receptor chamber per unit area (`QR = R0*t - (R0/kout)*(1 - exp(-kout*t))`) and Equation (11) gives the flux (`J = R0*(1 - exp(-kout*t))`). The ODE model reproduces the closed-form Equations (9) and (11) to numerical solver precision and reaches 97.5% of steady-state flux `Jss = 229 ug/cm^2/h` at `3.7 / kout = 37 h`, exactly as derived in Section 2.1.1.
+
+```{r figure-4, fig.width = 6.5, fig.height = 4.2}
+# Analytical check against Equations (9) and (11) (corrected minus sign in exponent)
+invitro_check <- sim_invitro |>
+  dplyr::mutate(
+    qr_analytic = 229 * time - (229 / 0.10) * (1 - exp(-0.10 * time)),
+    flux_analytic = 229 * (1 - exp(-0.10 * time))
+  )
+
+max_qr_err <- max(abs(invitro_check$cum_mass - invitro_check$qr_analytic))
+stopifnot(max_qr_err < 1e-4)
+
+flux_37 <- invitro_check$flux[invitro_check$time == 37]
+stopifnot(abs(flux_37 / 229 - 0.9753) < 1e-3)
+
+invitro_plot <- invitro_check |>
+  dplyr::filter(time <= 30)
+
+# Pseudo-steady-state linear asymptote (Equation 10): QR = R0*t - R0/kout
+# Intercept on time axis is 1/kout = 10 h.
+asymptote_df <- tibble::tibble(
+  time = c(10, 30),
+  cum_mass = 229 * c(10, 30) - 229 / 0.10
+)
+
+ggplot2::ggplot(invitro_plot, ggplot2::aes(x = time, y = cum_mass)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::geom_line(
+    data = asymptote_df,
+    linetype = "dashed",
+    colour = "grey45"
+  ) +
+  ggplot2::coord_cartesian(xlim = c(0, 32), ylim = c(0, 5200)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "Cumulative amount in receptor per unit area (ug/cm^2)",
+    title = "Figure 4 -- In vitro infinite-dose permeation across rat skin",
+    subtitle = "Solid: ODE model (R0 = 229 ug/cm^2/h, kout = 0.10 1/h); dashed: steady-state asymptote (1/kout = 10 h)",
+    caption = "Replicates Figure 4 of Usach et al. (2022)."
+  ) +
+  ggplot2::theme_bw()
+```
+
+## Figure 5 -- In vivo transdermal plasma concentrations in rats
+
+The continuous curve from `Usach_2022_nortriptyline_rat_transdermal` (with `kout = 0.10 1/h`) peaks near 187 ng/mL at 13 h, stays close to 150 ng/mL across 8-30 h (above the 40 ng/mL smoking-cessation threshold and spanning the 50-150 ng/mL human antidepressant range), and declines to 31.1 ng/mL at 54 h. Excluding `kout` (dashed curve) produces an early spike to 358 ng/mL at 2 h followed by rapid decline, matching the dashed comparison curve in Figure 5.
+
+```{r figure-5, fig.width = 6.5, fig.height = 4.5}
+fig5_df <- dplyr::bind_rows(
+  sim_td |>
+    dplyr::filter(time >= 1, time <= 54) |>
+    dplyr::select(time, Cc) |>
+    dplyr::mutate(curve = "Prediction considering kout"),
+  sim_td_nokout |>
+    dplyr::filter(time >= 1, time <= 54) |>
+    dplyr::select(time, Cc) |>
+    dplyr::mutate(curve = "Prediction without kout")
+)
+
+ggplot2::ggplot(fig5_df, ggplot2::aes(x = time, y = Cc, linetype = curve)) +
+  ggplot2::geom_hline(yintercept = 40, linetype = "dotted", colour = "grey50") +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_linetype_manual(
+    values = c(
+      "Prediction considering kout" = "solid",
+      "Prediction without kout" = "dashed"
+    )
+  ) +
+  ggplot2::coord_cartesian(xlim = c(0, 56), ylim = c(0, 400)) +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "NT plasma concentration (ng/mL)",
+    linetype = NULL,
+    title = "Figure 5 -- Model-predicted NT plasma concentrations after 20 mg gel",
+    subtitle = "Dotted line: 40 ng/mL smoking-cessation threshold",
+    caption = "Replicates Figure 5 of Usach et al. (2022)."
+  ) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "top")
+```
+
+### Mass-balance verification at 54 h
+
+Section 3 reports that at the end of the 54 h in vivo experiment, 3% of the applied NT remained in the gel formulation (used to derive `kin = 0.065 1/h` via Equation 14) and that Equation (15) predicted 4.7% of the applied NT remaining in the skin (compared with 5.2% measured experimentally).
+
+```{r mass-balance}
+row_54 <- sim_td |>
+  dplyr::filter(time == 54) |>
+  dplyr::slice(1)
+
+pct_gel_54 <- 100 * row_54$depot / 20
+pct_skin_54 <- 100 * row_54$skin / 20
+
+stopifnot(abs(pct_gel_54 - 2.99) < 0.05)
+stopifnot(abs(pct_skin_54 - 4.71) < 0.05)
+
+mb_tbl <- tibble::tibble(
+  compartment = c("Gel formulation (depot) at 54 h", "Rat skin (skin) at 54 h"),
+  paper_reported = c("3% (experimental; Eq. 14)", "4.7% (Eq. 15); 5.2% (experimental)"),
+  simulated_pct = round(c(pct_gel_54, pct_skin_54), 2)
+)
+
+mb_tbl |>
+  dplyr::rename(
+    "Compartment" = compartment,
+    "Published value" = paper_reported,
+    "Simulated (% of dose)" = simulated_pct
+  ) |>
+  knitr::kable(
+    caption = "Mass-balance check at 54 h for the 20 mg transdermal NT gel model."
+  )
+```
+
+## Intravenous 0.5 mg disposition profile
+
+Usach et al. (2022) do not print a concentration-time figure for the intravenous fit (Table 1); the plot below documents the simulated bi-exponential plasma profile from `Usach_2022_nortriptyline_rat_iv` after the 0.5 mg IV bolus.
+
+```{r figure-iv, fig.width = 6.5, fig.height = 4.0}
+iv_plot <- sim_iv |>
+  dplyr::filter(time <= 12, Cc >= 0.01)
+
+ggplot2::ggplot(iv_plot, ggplot2::aes(x = time, y = Cc)) +
+  ggplot2::geom_line(linewidth = 0.9) +
+  ggplot2::scale_y_log10() +
+  ggplot2::labs(
+    x = "Time (h)",
+    y = "NT plasma concentration (ng/mL)",
+    title = "Simulated rat plasma profile after 0.5 mg IV bolus (Table 1 parameters)",
+    caption = "Typical-value simulation from Usach_2022_nortriptyline_rat_iv."
+  ) +
+  ggplot2::theme_bw()
+```
+
+# PKNCA validation
+
+Non-compartmental analysis is computed with `PKNCA` for both in vivo rat models (`IV 0.5 mg` from `Usach_2022_nortriptyline_rat_iv` and `Transdermal 20 mg (with kout)` from `Usach_2022_nortriptyline_rat_transdermal`). Tiny integrator undershoots in the far tail are verified and floored before calling `PKNCA`, and a `time = 0` anchor row is guaranteed for every `(id, treatment)` pair.
+
+```{r pknca}
+sim_pk <- dplyr::bind_rows(
+  sim_iv |> dplyr::select(id, time, Cc, treatment),
+  sim_td |> dplyr::select(id, time, Cc, treatment)
+)
+
+# Verify no meaningful negative undershoot under LSODA and drop numerical-zero tail
+stopifnot(all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc, na.rm = TRUE), na.rm = TRUE))
+
+sim_nca <- sim_pk |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::group_by(id, treatment) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+# Guarantee a time = 0 row per (id, treatment); existing time = 0 rows win.
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |>
+    dplyr::distinct(id, treatment) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+dose_df <- dplyr::bind_rows(
+  ev_iv |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  ev_td |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment)
+)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ng/mL",
+  timeu = "h"
+)
+
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    dose_df |> dplyr::select(treatment, amt),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    cl_ml_h = (amt * 1e6) / aucinf.obs
+  ) |>
+  dplyr::select(treatment, cmax, tmax, auclast, aucinf.obs, half.life, cl_ml_h)
+
+nca_wide |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Treatment" = treatment,
+    "Cmax (ng/mL)" = cmax,
+    "Tmax (h)" = tmax,
+    "AUClast (ng*h/mL)" = auclast,
+    "AUC0-inf (ng*h/mL)" = aucinf.obs,
+    "Half-life (h)" = half.life,
+    "Dose / AUC0-inf (mL/h)" = cl_ml_h
+  ) |>
+  knitr::kable(
+    caption = "PKNCA summary of typical-value simulations for IV and transdermal nortriptyline in rats."
+  )
+```
+
+## Comparison against published exposure benchmarks
+
+Usach et al. (2022) report total clearance `CL = 1580 mL/h` for the 0.5 mg IV bolus (Table 1; theoretical `AUC0-inf = Dose / CL = 500,000 ng / 1580 mL/h = 316.46 ng*h/mL`) and apparent clearance `CLapp = 3126 mL/h` for the 20 mg transdermal gel (Section 3; theoretical `AUC0-inf = Dose / CLapp = 20,000,000 ng / 3126 mL/h = 6397.95 ng*h/mL`). Because `kin = 0.065 1/h` is slower than both `kout = 0.10 1/h` and systemic elimination, the transdermal terminal half-life reflects flip-flop absorption (`ln(2) / kin = 10.66 h`).
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~treatment,                      ~aucinf.obs, ~half.life,
+  "IV 0.5 mg",                     500000 / 1580, NA_real_,
+  "Transdermal 20 mg (with kout)", 20000000 / 3126, log(2) / 0.065
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(aucinf.obs = "ng*h/mL", half.life = "h"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. source-implied NCA exposure benchmarks. * differs from reference by >20%.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Confirm AUC0-inf agrees with Dose/CL within 1% for both models
+auc_iv <- nca_wide$aucinf.obs[nca_wide$treatment == "IV 0.5 mg"]
+auc_td <- nca_wide$aucinf.obs[nca_wide$treatment == "Transdermal 20 mg (with kout)"]
+stopifnot(abs(auc_iv / (500000 / 1580) - 1) < 0.01)
+stopifnot(abs(auc_td / (20000000 / 3126) - 1) < 0.01)
+```
+
+All simulated `AUC0-inf` values and the transdermal flip-flop terminal half-life agree with the source-implied benchmarks to well within 1% (no flagged rows).
+
+# Assumptions and deviations
+
+- **Three separate model files**: Usach et al. (2022) separately fitted the in vitro infinite-dose rat-skin permeation model (n = 4 Franz cells; `Usach_2022_nortriptyline_rat_invitro`), fitted the two-compartment IV rat disposition model to prior IV data from Almudever et al. (2010) (`Usach_2022_nortriptyline_rat_iv`), and combined their parameters with in vivo transdermal `kin` and `CLapp` (which differs nearly two-fold from IV `CL`) in a forward NONMEM simulation (`Usach_2022_nortriptyline_rat_transdermal`). Extracting all three models faithfully preserves both clearances and the in vitro permeation sub-model. The ablation curve without `kout` (Figure 5 dashed line) is reproduced in this article for verification but is not packaged as a standalone model.
+- **Deterministic encoding (no IIV or residual error reported)**: The paper reports parameter estimates with standard errors (in vitro `R0`, `kout`; IV `CL`, `V1`, `VT`, `CLic`) or point values (`kin`, `CLapp`) without inter-individual variance (`OMEGA`) or residual error (`SIGMA`) estimates. Accordingly, no random-effect `eta` terms are included, and `propSd <- fixed(0)` is used on the IV and transdermal plasma models so they remain deterministic.
+- **Peripheral volume derivation**: Table 1 reports total volume of distribution `VT = 1568 +/- 160 mL` and central volume `V1 = 488 +/- 65 mL`; Figure 3 defines `VT = V1 + V2`, yielding `V2 = 1080 mL` (`lvp = log(1080)`).
+- **Fixed parameter encoding in the transdermal model**: Because the transdermal rat model was run as a forward simulation in NONMEM using parameters carried from the in vitro fit (`kout`), the IV fit (`V1`, `V2`, `CLic`), end-of-study gel mass balance (`kin`), and in vivo transdermal NCA (`CLapp`) without re-estimation, all parameters in `Usach_2022_nortriptyline_rat_transdermal` are wrapped in `fixed()`.
+- **Typesetting sign omission in published Equations (8), (9), and (11)**: The published JATS XML and article text print `exp(kout * t)` instead of `exp(-kout * t)` in Equations (8), (9), and (11). Integrating Equation (7) (`dQM/dt = R0 - kout * QM`, `QM(0) = 0`) unambiguously yields `exp(-kout * t)`, which matches the stated steady-state asymptote (Equation 10), the derived time `3.7 / kout` to reach 97.5% of `Jss`, and Figure 4. The ODE model implements Equation (7) directly.
+- **Sampling-time detail in Figure 5**: Section 2.6 lists in vivo blood sampling times as 8, 12, 24, 27, 30, 46, 48, 51, and 54 h, whereas Figure 5 plots a mean point near 22 h rather than 12 h. This does not affect model parameters or simulations.
+- **Supplements and errata**: No supplementary material is announced in the article. No correction or erratum notice was present in the archived article metadata as of 2026-12-27 (live web erratum search was not available in the build environment).

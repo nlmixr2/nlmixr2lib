@@ -1,0 +1,21 @@
+names:
+- deamid
+role: The form of a therapeutic IgG that is deamidated at an Fc-region asparagine.
+  Deamidation proceeds non-enzymatically in vivo, so the original form converts first-order
+  to the deamidated form in every compartment, and the administered drug product already
+  carries a batch-specific deamidated fraction. Carries `central_deamid`, `peripheral1_deamid`,
+  the conversion rate constant `kmet_deamid`, the elimination rate constant `kel_deamid`,
+  the dose fraction `fdose_deamid`, `Cc_deamid` and the relative level `pct_deamid`
+  (percent of total antibody).
+source_aliases:
+- alias: mod
+  note: '`mod`, `ACmod`, `APmod`, `kclmod`, `ktr`, `f` -- Li 2016 Equations 1-4 and
+    Table 1, where the modified form of either attribute carries a generic `mod` subscript.'
+  from: bullet
+example_models: Li_2016_MAB2_deamidation.R
+notes: The Fc-site attribute is meant here; a deamidation in a complementarity-determining
+  region that changes binding is a different attribute and should take a site-qualified
+  token. Distinct from [[man5]], which is a glycoform present only in the dosed material
+  and not formed in vivo.
+gloss: canonical Fc-site deamidated antibody variant suffix
+section: Therapeutic-antibody quality-attribute (post-translational variant) suffixes

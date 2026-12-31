@@ -1,0 +1,925 @@
+---
+title: "Rocuronium neuromuscular blockade and motor-evoked potentials (Chae 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Rocuronium neuromuscular blockade and motor-evoked potentials (Chae 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+This paper contributes two companion models packaged as separate files:
+
+1. **Rocuronium PKPD model (`Chae_2024_rocuronium`)**
+   * Citation: `r rxode2::rxode(readModelDb("Chae_2024_rocuronium"))$reference`
+   * Description: `r rxode2::rxode(readModelDb("Chae_2024_rocuronium"))$description`
+2. **Within-subject MEP variability regression (`Chae_2024_rocuronium_mepcv`)**
+   * Citation: `r rxode2::rxode(readModelDb("Chae_2024_rocuronium_mepcv"))$reference`
+   * Description: `r rxode2::rxode(readModelDb("Chae_2024_rocuronium_mepcv"))$description`
+
+* Article: [J Clin Med 2024;13(15):4281](https://doi.org/10.3390/jcm13154281)
+* Supplement: [Supplementary Material (PDF)](https://www.mdpi.com/article/10.3390/jcm13154281/s1)
+
+# Population
+
+Chae et al. (2024) conducted a prospective, single-arm, open-label observational
+study at Yonsei University Gangnam Severance Hospital in Seoul, South Korea
+(ClinicalTrials.gov NCT04768400), enrolling 100 adult patients (out of 102
+screened) aged >= 19 years with American Society of Anesthesiologists Physical
+Status classes I-III undergoing brain tumor removal surgery under general
+anesthesia with intraoperative motor-evoked potential (MEP) monitoring (Table 1).
+Mean (+/- SD) body weight was 64 +/- 12 kg, height 163 +/- 8 cm, and BMI
+24 +/- 4 kg/m^2; 59 patients (59.0%) were female and 41 (41.0%) were male.
+Comorbidities included hypertension (31%), diabetes mellitus (13%), chronic
+kidney disease (4%), and coronary artery disease (3%).
+
+General anesthesia was induced and maintained with target-controlled infusions
+of propofol (mean 6.6 +/- 1.6 mg/kg/h; target effect-site 3-5 ug/mL) and
+remifentanil (mean 8.8 +/- 2.3 ug/kg/h; target effect-site 3-8 ng/mL), with
+mean anesthesia duration 397 +/- 186 min. Baseline twitch height (Tc) at the
+abductor pollicis muscle was recorded before neuromuscular blockade, followed by
+a single intubating intravenous bolus of rocuronium bromide 0.6 mg/kg.
+Train-of-four first-twitch ratios (T1/Tc) were recorded every 30 s, and
+peak-to-peak transcranial electrical MEP amplitudes were recorded bilaterally
+from subdermal electrode pairs in four muscles -- deltoid, abductor pollicis
+brevis (APB), tibialis anterior (TA), and abductor hallucis (AH) -- until dural
+opening. No baseline covariates were retained in the final PD model.
+
+The same information is available programmatically via each model's `population`
+metadata (`readModelDb("Chae_2024_rocuronium")()$population`).
+
+# Source trace
+
+Every parameter and equation carries an inline provenance comment in
+`inst/modeldb/specificDrugs/Chae_2024_rocuronium.R` and
+`inst/modeldb/specificDrugs/Chae_2024_rocuronium_mepcv.R`. The tables below
+collect all values for audit.
+
+## PKPD model (`Chae_2024_rocuronium`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `d/dt(central)`, `d/dt(peripheral1)`, `d/dt(effect)` | 2-cmt PK + effect compartment | Supplement Eqs. S1-S3, page 1 |
+| `t1tc` = `1 / (1 + (effect / ec50_t1tc)^hill_t1tc_i)` | Inhibitory sigmoid Emax | Supplement Eq. S4, page 1 |
+| `mep_<muscle>` = `e0 / (1 + (effect / ec50)^hill_i)` | Inhibitory sigmoid Emax | Supplement Eq. S5, page 1 |
+| `lcl` (fixed), `etalcl` (fixed) | `log(0.27)` L/min; SD `0.32` | Supplement Table S1 (from Kleijn 2011) |
+| `lvc` (fixed), `etalvc` (fixed) | `log(4.73)` L; SD `0.24` | Supplement Table S1 (from Kleijn 2011) |
+| `lq` (fixed), `etalq` (fixed) | `log(0.22)` L/min; SD `0.32` | Supplement Table S1 (from Kleijn 2011 Asian Q2) |
+| `lvp` (fixed), `etalvp` (fixed) | `log(6.76)` L; SD `0.42` | Supplement Table S1 (from Kleijn 2011) |
+| `lke0` (fixed) | `log(0.13)` 1/min; no IIV | Supplement Table S1 (from Kleijn 2011) |
+| `lec50_t1tc`, `etalec50_t1tc` | `log(2.69)` uM (2.62% RSE); BSV SD `0.153` | Table 2, T1/Tc row |
+| `hill_t1tc`, `etahill_t1tc` | `2.23` (4.98% RSE); BSV SD `0.39` | Table 2, T1/Tc row |
+| `le0_mep_deltoid`, BSV, WSV | `log(366)` uV (10.5%); BSV `0.976`; WSV `0.0436` | Table 2, Del row |
+| `lec50_mep_deltoid`, BSV | `log(3.05)` uM (7.06%); BSV `0.59` | Table 2, Del row |
+| `hill_mep_deltoid`, BSV | `2.67` (6.31%); BSV `0.485` | Table 2, Del row |
+| `le0_mep_abductor_pollicis_brevis`, BSV, WSV | `log(1520)` uV (9.62%); BSV `0.883`; WSV `0.0549` | Table 2, APB row |
+| `lec50_mep_abductor_pollicis_brevis`, BSV | `log(2.64)` uM (7.92%); BSV `0.647` | Table 2, APB row |
+| `hill_mep_abductor_pollicis_brevis`, BSV | `2.03` (8.03%); BSV `0.678` | Table 2, APB row |
+| `le0_mep_tibialis_anterior`, BSV, WSV | `log(738)` uV (11.2%); BSV `1.07`; WSV `0.0915` | Table 2, TA row |
+| `lec50_mep_tibialis_anterior`, BSV | `log(2.46)` uM (7.62%); BSV `0.648` | Table 2, TA row |
+| `hill_mep_tibialis_anterior`, BSV | `2.43` (9.22%); BSV `0.808` | Table 2, TA row |
+| `le0_mep_abductor_hallucis`, BSV, WSV | `log(737)` uV (11.7%); BSV `1.09`; WSV `0.124` | Table 2, AH row |
+| `lec50_mep_abductor_hallucis`, BSV | `log(1.83)` uM (12.6%); BSV `1.03` | Table 2, AH row |
+| `hill_mep_abductor_hallucis`, BSV | `1.59` (7.56%); BSV `0.596` | Table 2, AH row |
+| `addSd_t1tc`, `addSd_mep_<muscle>` | `fixed(0)` | Not reported in Chae 2024 |
+
+## Within-subject MEP variability regression (`Chae_2024_rocuronium_mepcv`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `cv_mep_<muscle>` | `alpha1 * exp(-MEP_MEAN / mu50,1) + alpha2 * exp(-MEP_MEAN / mu50,2)` | Supplement Eq. S9 (verified against Figure 3A and Table 3) |
+| `sd_mep_<muscle>` | `cv_mep_<muscle> * MEP_MEAN` | Section 2.3.2 & Figure 3B (`CV = sigma / mu`) |
+| Deltoid `alpha1`, `alpha2`, `mu50,1`, `mu50,2` | `0.211`, `0.195`, `290` uV, `4588` uV (BSV SD `0.531`, `0.139`, `0.958`, `0.552`) | Table 3, Del column |
+| APB `alpha1`, `alpha2`, `mu50,1`, `mu50,2` | `0.281`, `0.197`, `596` uV, `94800` uV (BSV SD `0.437`, `0.167`, `0.822`, `1.04`) | Table 3, APB column |
+| TA `alpha1`, `alpha2`, `mu50,1`, `mu50,2` | `0.300`, `0.213`, `410` uV, `15200` uV (BSV SD `0.553`, `0.159`, `1.02`, `0.862`) | Table 3, TA column |
+| AH `alpha1`, `alpha2`, `mu50,1`, `mu50,2` | `0.272`, `0.275`, `122` uV, `13300` uV (BSV SD `0.269`, `0.135`, `2.03`, `0.925`) | Table 3, AH column |
+| `addSd_sd_mep_<muscle>` | `fixed(0)` | Not reported in Chae 2024 |
+
+# Virtual cohort
+
+Original patient-level observations are not publicly available. We construct a
+100-subject virtual surgical cohort matching the Table 1 weight distribution
+(mean 64 kg, SD 12 kg, truncated to 38-105 kg). Each patient receives a single
+intubating intravenous bolus of rocuronium bromide 0.6 mg/kg, converted to
+micromoles with the rocuronium bromide salt molecular weight (609.70 g/mol;
+typical 64 kg patient receives 38.4 mg = 62.98 umol). Each subject carries two
+simultaneous subdermal recording channels (`MEP_CHANNEL = 1L, 2L`) per muscle
+so that rxode2 draws an independent per-channel within-subject random effect
+(`etaiov_le0_mep_<muscle>`) for every subject-channel pair.
+
+```{r cohort}
+set.seed(20240815)
+
+mw_bromide <- 609.70
+mw_cation  <- 529.78
+
+make_cohort <- function(n, mw, treatment_label, obs_times, channels = c(1L, 2L),
+                        id_offset = 0L, wt_vec = NULL) {
+  if (is.null(wt_vec)) {
+    wt_vec <- pmin(pmax(rnorm(n, mean = 64, sd = 12), 38), 105)
+  }
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    wt = wt_vec,
+    dose_mg = 0.6 * wt,
+    amt_umol = (0.6 * wt * 1000) / mw,
+    treatment = treatment_label
+  )
+  doses <- subj |>
+    dplyr::mutate(
+      time = 0,
+      amt = amt_umol,
+      evid = 1L,
+      cmt = "central",
+      dvid = NA_integer_,
+      MEP_CHANNEL = channels[1L]
+    ) |>
+    dplyr::select(id, time, amt, evid, cmt, dvid, MEP_CHANNEL, wt, treatment)
+
+  obs <- subj |>
+    tidyr::crossing(time = obs_times, MEP_CHANNEL = channels) |>
+    dplyr::mutate(
+      amt = 0,
+      evid = 0L,
+      cmt = "central",
+      dvid = 1L
+    ) |>
+    dplyr::select(id, time, amt, evid, cmt, dvid, MEP_CHANNEL, wt, treatment)
+
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::arrange(id, time, dplyr::desc(evid), MEP_CHANNEL)
+}
+
+obs_times_pkpd <- c(0, 1, 2, 3, 5, 7.5, 10, 12.5, 15, 20, 25, 30, 35, 40,
+                    45, 50, 60, 75, 90, 105, 120)
+
+wt_cohort <- pmin(pmax(rnorm(100, mean = 64, sd = 12), 38), 105)
+
+ev_cohort <- make_cohort(
+  n = 100L,
+  mw = mw_bromide,
+  treatment_label = "0.6 mg/kg (bromide MW 609.70)",
+  obs_times = obs_times_pkpd,
+  channels = c(1L, 2L),
+  id_offset = 0L,
+  wt_vec = wt_cohort
+)
+
+stopifnot(!anyDuplicated(ev_cohort[, c("id", "time", "evid", "MEP_CHANNEL")]))
+```
+
+# Simulation
+
+```{r simulate, message = FALSE}
+mod_pkpd <- readModelDb("Chae_2024_rocuronium")
+mod_cv   <- readModelDb("Chae_2024_rocuronium_mepcv")
+
+sim_pkpd <- rxode2::rxSolve(
+  mod_pkpd,
+  events = ev_cohort,
+  keep = c("wt", "treatment"),
+  returnType = "data.frame"
+)
+
+# Confirm per-subject, per-channel draws on all four nested WSV etas
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_pkpd,
+  eta = c(
+    "etaiov_le0_mep_deltoid",
+    "etaiov_le0_mep_abductor_pollicis_brevis",
+    "etaiov_le0_mep_tibialis_anterior",
+    "etaiov_le0_mep_abductor_hallucis"
+  ),
+  by = "MEP_CHANNEL"
+)
+
+stopifnot(
+  !anyNA(sim_pkpd$t1tc),
+  all(sim_pkpd$t1tc >= 0 & sim_pkpd$t1tc <= 1 + 1e-12),
+  all(sim_pkpd$Cc >= -1e-6 * max(sim_pkpd$Cc)),
+  all(sim_pkpd$mep_deltoid >= 0),
+  all(sim_pkpd$mep_abductor_pollicis_brevis >= 0),
+  all(sim_pkpd$mep_tibialis_anterior >= 0),
+  all(sim_pkpd$mep_abductor_hallucis >= 0)
+)
+```
+
+## Typical-value comparison of bromide salt vs. cation molecular weight
+
+Chae et al. (2024) report the rocuronium dose as 0.6 mg/kg and effect-site
+`EC50` values in uM without stating the molecular weight used for conversion.
+Because the labelled clinical dose is rocuronium bromide (salt MW 609.70 g/mol;
+1 mol salt = 1 mol rocuronium), the primary simulation uses 609.70 g/mol. We
+also simulate the typical 64 kg patient using the rocuronium cation weight
+(529.78 g/mol, ~15% higher molar dose, used in the shipped
+`Kleijn_2011_sugammadex_rocuronium` article) to compare recovery times against
+Figures 1 and 2.
+
+```{r simulate-typical-mw, message = FALSE}
+mod_pkpd_typ <- rxode2::zeroRe(mod_pkpd)
+t_fine <- seq(0, 120, by = 0.5)
+
+ev_mw <- dplyr::bind_rows(
+  make_cohort(1L, mw_bromide, "Bromide salt (609.70 g/mol)", t_fine,
+              channels = c(1L, 2L), id_offset = 0L, wt_vec = 64),
+  make_cohort(1L, mw_cation,  "Cation (529.78 g/mol)",       t_fine,
+              channels = c(1L, 2L), id_offset = 1L, wt_vec = 64)
+)
+stopifnot(!anyDuplicated(ev_mw[, c("id", "time", "evid", "MEP_CHANNEL")]))
+
+sim_mw <- rxode2::rxSolve(
+  mod_pkpd_typ,
+  events = ev_mw,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+) |>
+  dplyr::filter(MEP_CHANNEL == 1L)
+
+mw_milestones <- sim_mw |>
+  dplyr::filter(time >= 8) |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    peak_ce_uM = max(effect),
+    nadir_t1tc = min(t1tc),
+    t_t1tc_25  = approx(t1tc, time, xout = 0.25)$y,
+    t_t1tc_50  = approx(t1tc, time, xout = 0.50)$y,
+    t_t1tc_60  = approx(t1tc, time, xout = 0.60)$y,
+    t_t1tc_75  = approx(t1tc, time, xout = 0.75)$y,
+    t_t1tc_90  = approx(t1tc, time, xout = 0.90)$y,
+    .groups = "drop"
+  )
+
+# Deterministic ordering check: higher molar dose (cation MW) produces deeper peak Ce and slower recovery
+stopifnot(
+  mw_milestones$peak_ce_uM[mw_milestones$treatment == "Cation (529.78 g/mol)"] >
+    mw_milestones$peak_ce_uM[mw_milestones$treatment == "Bromide salt (609.70 g/mol)"],
+  mw_milestones$t_t1tc_50[mw_milestones$treatment == "Cation (529.78 g/mol)"] >
+    mw_milestones$t_t1tc_50[mw_milestones$treatment == "Bromide salt (609.70 g/mol)"]
+)
+
+mw_milestones |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "MW conversion"    = treatment,
+    "Peak Ce (uM)"     = peak_ce_uM,
+    "Nadir T1/Tc"      = nadir_t1tc,
+    "t(T1/Tc=0.25) min" = t_t1tc_25,
+    "t(T1/Tc=0.50) min" = t_t1tc_50,
+    "t(T1/Tc=0.60) min" = t_t1tc_60,
+    "t(T1/Tc=0.75) min" = t_t1tc_75,
+    "t(T1/Tc=0.90) min" = t_t1tc_90
+  ) |>
+  knitr::kable(
+    caption = "Typical 64 kg patient recovery milestones after 0.6 mg/kg rocuronium IV under both molecular-weight conversions."
+  )
+```
+
+Both conversions predict recovery well within the clinical 30-90 min duration of
+rocuronium action (Section 3.1) and differ by 3-8 min across recovery
+milestones. Because `Time = 0` in Figures 1A-B and 2C of Chae et al. (2024)
+marks the start of intraoperative MEP monitoring after intubation, patient
+positioning, and subdermal electrode insertion (an unreported patient-specific
+delay during which T1/Tc has already risen to ~0.30 in Figure 1A), neither
+figure uniquely distinguishes 529.78 from 609.70 g/mol; 609.70 g/mol is
+retained as the labelled salt weight.
+
+# Replicate published figures
+
+## Figure 1A-B: T1/Tc and MEP amplitude recovery trajectories
+
+```{r figure-1ab}
+# Replicates Figure 1A and 1B of Chae 2024: T1/Tc and muscle MEP recovery over time.
+sim_ch1 <- sim_pkpd |>
+  dplyr::filter(MEP_CHANNEL == 1L)
+
+t1_sum <- sim_ch1 |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    Q05 = quantile(t1tc, 0.05),
+    Q50 = quantile(t1tc, 0.50),
+    Q95 = quantile(t1tc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(t1_sum, aes(time, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, fill = "steelblue") +
+  geom_line(aes(linetype = "Cohort median (609.70 g/mol)"), color = "steelblue", linewidth = 0.9) +
+  geom_line(data = sim_mw, aes(time, t1tc, color = treatment), linewidth = 0.9) +
+  scale_linetype_manual(values = c("Cohort median (609.70 g/mol)" = "dashed")) +
+  labs(
+    x = "Time after rocuronium bolus (min)",
+    y = "T1/Tc (fraction)",
+    color = "Typical 64 kg curve",
+    linetype = NULL,
+    title = "Simulated T1/Tc recovery (5th-95th percentile, n = 100)",
+    caption = "Replicates Figure 1A of Chae 2024 and compares bromide vs. cation MW conversions."
+  ) +
+  theme_bw()
+```
+
+```{r figure-1b-mep}
+# Replicates Figure 1B of Chae 2024: muscle-specific MEP recovery curves.
+mep_long <- sim_ch1 |>
+  dplyr::select(
+    id, time, t1tc,
+    Deltoid = mep_deltoid,
+    APB = mep_abductor_pollicis_brevis,
+    TA = mep_tibialis_anterior,
+    AH = mep_abductor_hallucis
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(Deltoid, APB, TA, AH),
+    names_to = "muscle",
+    values_to = "mep_uV"
+  ) |>
+  dplyr::mutate(muscle = factor(muscle, levels = c("Deltoid", "APB", "TA", "AH")))
+
+mep_time_sum <- mep_long |>
+  dplyr::group_by(muscle, time) |>
+  dplyr::summarise(
+    median_uV = median(mep_uV),
+    mean_uV   = mean(mep_uV),
+    q25_uV    = quantile(mep_uV, 0.25),
+    q75_uV    = quantile(mep_uV, 0.75),
+    .groups   = "drop"
+  )
+
+ggplot(mep_time_sum, aes(time, median_uV, color = muscle)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10() +
+  labs(
+    x = "Time after rocuronium bolus (min)",
+    y = "Median MEP amplitude (uV, log10 scale)",
+    color = "Muscle",
+    title = "Simulated muscle-specific MEP recovery trajectories",
+    caption = "Replicates Figure 1B of Chae 2024 (APB highest, Deltoid lowest)."
+  ) +
+  theme_bw()
+```
+
+## Figure 1C, 1E and Supplement Figure S2: MEP amplitude versus T1/Tc
+
+```{r figure-s2}
+# Replicates Figure 1C/1E and Supplement Figure S2 of Chae 2024: individual and
+# population-mean MEP-vs-T1/Tc curves during the post-nadir recovery phase.
+mep_rec <- mep_long |>
+  dplyr::filter(time >= 10)
+
+mep_rec_mean <- mep_rec |>
+  dplyr::mutate(t1_bin = round(t1tc * 20) / 20) |>
+  dplyr::group_by(muscle, t1_bin) |>
+  dplyr::summarise(mean_uV = mean(mep_uV), .groups = "drop")
+
+ggplot(mep_rec, aes(t1tc, mep_uV, group = id)) +
+  geom_line(alpha = 0.18, color = "grey45") +
+  geom_line(data = mep_rec_mean, aes(t1_bin, mean_uV, group = 1),
+            color = "firebrick", linewidth = 1.1) +
+  facet_wrap(~ muscle, scales = "free_y") +
+  labs(
+    x = "T1/Tc (fraction)",
+    y = "MEP amplitude (uV)",
+    title = "Individual trajectories (n = 100) and binned population mean vs. T1/Tc",
+    caption = "Replicates Figure 1C/1E and Supplement Figure S2 of Chae 2024."
+  ) +
+  theme_bw()
+```
+
+## Figure 2C: Per-channel within-subject variability on MEP recovery
+
+```{r figure-2c}
+# Replicates Figure 2C of Chae 2024: individual recovery curves from 4 recording
+# channels within one patient, differing only in baseline plateau via MEP_CHANNEL.
+set.seed(20240816)
+ev_ch4 <- make_cohort(
+  n = 1L,
+  mw = mw_bromide,
+  treatment_label = "Single subject (4 channels)",
+  obs_times = seq(15, 75, by = 1),
+  channels = 1:4,
+  id_offset = 0L,
+  wt_vec = 64
+)
+
+sim_ch4 <- rxode2::rxSolve(
+  mod_pkpd,
+  events = ev_ch4,
+  returnType = "data.frame"
+)
+
+if (is.null(sim_ch4$id)) sim_ch4$id <- 1L
+nlmixr2lib:::assertDrawsPerLevel(
+  sim_ch4,
+  eta = c(
+    "etaiov_le0_mep_deltoid",
+    "etaiov_le0_mep_abductor_pollicis_brevis",
+    "etaiov_le0_mep_tibialis_anterior",
+    "etaiov_le0_mep_abductor_hallucis"
+  ),
+  by = "MEP_CHANNEL"
+)
+
+ch4_long <- sim_ch4 |>
+  dplyr::mutate(t_mon = time - 15, channel = factor(MEP_CHANNEL)) |>
+  dplyr::select(
+    t_mon, channel,
+    Deltoid = mep_deltoid,
+    APB = mep_abductor_pollicis_brevis,
+    TA = mep_tibialis_anterior,
+    AH = mep_abductor_hallucis
+  ) |>
+  tidyr::pivot_longer(
+    cols = c(Deltoid, APB, TA, AH),
+    names_to = "muscle",
+    values_to = "mep_uV"
+  ) |>
+  dplyr::mutate(muscle = factor(muscle, levels = c("Deltoid", "APB", "TA", "AH")))
+
+ggplot(ch4_long, aes(t_mon, mep_uV, color = channel)) +
+  geom_line(linewidth = 0.8) +
+  facet_wrap(~ muscle, scales = "free_y") +
+  labs(
+    x = "Monitoring time (min since recovery start)",
+    y = "MEP amplitude (uV)",
+    color = "MEP_CHANNEL",
+    title = "Per-channel recovery curves in a single simulated subject",
+    caption = "Replicates Figure 2C of Chae 2024 (per-electrode WSV on baseline mu0)."
+  ) +
+  theme_bw()
+```
+
+## Supplement Table S2 comparison: MEP amplitude stratified by T1/Tc bin
+
+```{r table-s2-check}
+# Compare simulated median and mean MEP amplitudes across T1/Tc intervals against Table S2.
+tab_s2_pub <- tibble::tribble(
+  ~muscle,   ~bin,      ~pub_mean, ~pub_median,
+  "Deltoid", "0-0.2",    93,   55,
+  "Deltoid", "0.2-0.4", 198,  118,
+  "Deltoid", "0.4-0.6", 378,  218,
+  "Deltoid", "0.6-0.8", 437,  268,
+  "Deltoid", "0.8-1.0", 572,  409,
+  "APB",     "0-0.2",   361,  213,
+  "APB",     "0.2-0.4", 686,  508,
+  "APB",     "0.4-0.6", 1003, 696,
+  "APB",     "0.6-0.8", 1353, 1031,
+  "APB",     "0.8-1.0", 1816, 1422,
+  "TA",      "0-0.2",   122,   71,
+  "TA",      "0.2-0.4", 334,  220,
+  "TA",      "0.4-0.6", 541,  313,
+  "TA",      "0.6-0.8", 703,  497,
+  "TA",      "0.8-1.0", 848,  466,
+  "AH",      "0-0.2",   146,   89,
+  "AH",      "0.2-0.4", 261,  178,
+  "AH",      "0.4-0.6", 428,  294,
+  "AH",      "0.6-0.8", 513,  371,
+  "AH",      "0.8-1.0", 741,  472
+)
+
+sim_s2 <- mep_rec |>
+  dplyr::mutate(
+    bin = cut(
+      t1tc,
+      breaks = c(0, 0.2, 0.4, 0.6, 0.8, 1.0001),
+      labels = c("0-0.2", "0.2-0.4", "0.4-0.6", "0.6-0.8", "0.8-1.0"),
+      include.lowest = TRUE
+    )
+  ) |>
+  dplyr::group_by(muscle, bin) |>
+  dplyr::summarise(
+    sim_mean   = round(mean(mep_uV), 0),
+    sim_median = round(median(mep_uV), 0),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(muscle = as.character(muscle), bin = as.character(bin))
+
+tab_s2_cmp <- dplyr::left_join(tab_s2_pub, sim_s2, by = c("muscle", "bin"))
+
+tab_s2_cmp |>
+  dplyr::rename(
+    "Muscle" = muscle,
+    "T1/Tc bin" = bin,
+    "Published mean (uV)" = pub_mean,
+    "Simulated mean (uV)" = sim_mean,
+    "Published median (uV)" = pub_median,
+    "Simulated median (uV)" = sim_median
+  ) |>
+  knitr::kable(
+    caption = "Simulated vs. published (Supplement Table S2) MEP amplitudes stratified by T1/Tc interval."
+  )
+```
+
+## Figure 3A and Table 3: Bi-exponential CV regression (Equation S9 vs. S8)
+
+Supplement Equation S8 (printed as "Model II") includes a `log(2)` factor in
+each exponent (`alpha1 * exp(-log(2) * mu / mu50,1) + alpha2 * exp(-log(2) * mu / mu50,2)`),
+whereas Supplement Equation S9 (used to compute the Table 3 target-CV
+amplitudes) and Equation S7 (Model I) omit `log(2)`
+(`alpha1 * exp(-mu / mu50,1) + alpha2 * exp(-mu / mu50,2)`). To resolve which
+form matches the observed data, the maintainers digitised the Figure 3A loess
+smooth curves for all four muscles and compared both equations against the
+digitised curves and Table 3.
+
+```{r figure-3a-verification}
+# Digitised Figure 3A loess smooth curves (12 evenly spaced points per muscle)
+fig3a_loess <- tibble::tribble(
+  ~muscle,   ~MEP_MEAN, ~cv_loess,
+  "Deltoid",   14.1, 0.3512,
+  "Deltoid",  108.8, 0.2768,
+  "Deltoid",  214.0, 0.2099,
+  "Deltoid",  308.8, 0.1870,
+  "Deltoid",  403.5, 0.1786,
+  "Deltoid",  498.2, 0.1786,
+  "Deltoid",  603.5, 0.1759,
+  "Deltoid",  698.2, 0.1706,
+  "Deltoid",  793.0, 0.1667,
+  "Deltoid",  887.7, 0.1629,
+  "Deltoid",  993.0, 0.1567,
+  "Deltoid", 1087.7, 0.1532,
+  "APB",       26.5, 0.4096,
+  "APB",      382.9, 0.3091,
+  "APB",      739.3, 0.2577,
+  "APB",     1095.7, 0.2314,
+  "APB",     1452.2, 0.2166,
+  "APB",     1808.6, 0.2061,
+  "APB",     2165.0, 0.1977,
+  "APB",     2521.4, 0.1913,
+  "APB",     2877.9, 0.1881,
+  "APB",     3234.3, 0.1851,
+  "APB",     3590.7, 0.1835,
+  "APB",     3947.1, 0.1835,
+  "TA",        13.5, 0.4181,
+  "TA",       195.3, 0.3250,
+  "TA",       377.1, 0.2748,
+  "TA",       579.1, 0.2527,
+  "TA",       761.0, 0.2412,
+  "TA",       942.8, 0.2345,
+  "TA",      1124.6, 0.2302,
+  "TA",      1306.4, 0.2259,
+  "TA",      1488.2, 0.2197,
+  "TA",      1690.2, 0.2117,
+  "TA",      1872.0, 0.2020,
+  "TA",      2053.8, 0.1928,
+  "AH",         6.8, 0.4266,
+  "AH",       188.6, 0.3092,
+  "AH",       390.6, 0.2758,
+  "AH",       572.4, 0.2738,
+  "AH",       754.2, 0.2661,
+  "AH",       956.2, 0.2549,
+  "AH",      1138.0, 0.2442,
+  "AH",      1340.1, 0.2340,
+  "AH",      1521.9, 0.2274,
+  "AH",      1703.7, 0.2194,
+  "AH",      1905.7, 0.2117,
+  "AH",      2087.5, 0.2057
+)
+
+# Evaluate packaged model (Chae_2024_rocuronium_mepcv, Eq. S9) at the digitised amplitudes
+mod_cv_typ <- rxode2::zeroRe(mod_cv)
+ev_cv_dig <- fig3a_loess |>
+  dplyr::mutate(id = 1L, time = dplyr::row_number(), amt = 0, evid = 0L, dvid = 1L)
+
+sim_cv_dig <- rxode2::rxSolve(
+  mod_cv_typ,
+  events = ev_cv_dig,
+  keep = c("MEP_MEAN", "muscle", "cv_loess"),
+  returnType = "data.frame"
+)
+
+# Extract the matching muscle's packaged S9 prediction and compare against S8
+tab3_params <- tibble::tribble(
+  ~muscle,   ~a1,   ~a2,   ~m1, ~m2,
+  "Deltoid", 0.211, 0.195, 290,  4588,
+  "APB",     0.281, 0.197, 596, 94800,
+  "TA",      0.300, 0.213, 410, 15200,
+  "AH",      0.272, 0.275, 122, 13300
+)
+
+cv_cmp <- sim_cv_dig |>
+  dplyr::mutate(
+    cv_S9 = dplyr::case_when(
+      muscle == "Deltoid" ~ cv_mep_deltoid,
+      muscle == "APB"     ~ cv_mep_abductor_pollicis_brevis,
+      muscle == "TA"      ~ cv_mep_tibialis_anterior,
+      muscle == "AH"      ~ cv_mep_abductor_hallucis
+    )
+  ) |>
+  dplyr::left_join(tab3_params, by = "muscle") |>
+  dplyr::mutate(
+    cv_S8 = a1 * exp(-log(2) * MEP_MEAN / m1) + a2 * exp(-log(2) * MEP_MEAN / m2),
+    muscle = factor(muscle, levels = c("Deltoid", "APB", "TA", "AH"))
+  )
+
+rmse_tbl <- cv_cmp |>
+  dplyr::group_by(muscle) |>
+  dplyr::summarise(
+    rmse_S8 = sqrt(mean((cv_loess - cv_S8)^2)),
+    rmse_S9 = sqrt(mean((cv_loess - cv_S9)^2)),
+    log10_rmse_S8 = sqrt(mean((log10(cv_loess) - log10(cv_S8))^2)),
+    log10_rmse_S9 = sqrt(mean((log10(cv_loess) - log10(cv_S9))^2)),
+    .groups = "drop"
+  )
+
+# Deterministic check: S9 achieves strictly lower RMSE than S8 on all 4 muscles
+stopifnot(all(rmse_tbl$rmse_S9 < rmse_tbl$rmse_S8))
+
+rmse_tbl |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 4))) |>
+  dplyr::rename(
+    "Muscle" = muscle,
+    "RMSE (Eq. S8, with log 2)" = rmse_S8,
+    "RMSE (Eq. S9, packaged)" = rmse_S9,
+    "log10-RMSE (Eq. S8)" = log10_rmse_S8,
+    "log10-RMSE (Eq. S9)" = log10_rmse_S9
+  ) |>
+  knitr::kable(
+    caption = "Goodness of fit of Equation S9 (packaged, no log 2) vs. Equation S8 (with log 2) against the digitised Figure 3A loess smooths."
+  )
+
+cv_plot_df <- cv_cmp |>
+  dplyr::select(muscle, MEP_MEAN, `Figure 3A loess (digitised)` = cv_loess,
+                `Eq. S9 (packaged, no log 2)` = cv_S9,
+                `Eq. S8 (printed, with log 2)` = cv_S8) |>
+  tidyr::pivot_longer(-c(muscle, MEP_MEAN), names_to = "curve", values_to = "cv")
+
+ggplot(cv_plot_df, aes(MEP_MEAN, cv, color = curve, linetype = curve)) +
+  geom_line(linewidth = 0.9) +
+  scale_y_log10(breaks = c(0.03, 0.10, 0.30, 1.00)) +
+  facet_wrap(~ muscle, scales = "free_x") +
+  labs(
+    x = "Mean MEP amplitude (uV)",
+    y = "CV (log10 scale)",
+    color = NULL,
+    linetype = NULL,
+    title = "Figure 3A verification: packaged Eq. S9 vs. printed Eq. S8",
+    caption = "Replicates Figure 3A of Chae 2024; Eq. S9 tracks the digitised loess smooths across all four muscles."
+  ) +
+  theme_bw()
+```
+
+We also invert the packaged `Chae_2024_rocuronium_mepcv` model numerically to
+verify the Table 3 target-CV MEP amplitudes (25%, 30%, 35%).
+
+```{r table-3-target-cv}
+solve_target_mu <- function(muscle_col, target_cv) {
+  f <- function(mu_val) {
+    ev_one <- data.frame(id = 1L, time = 1, amt = 0, evid = 0L, dvid = 1L, MEP_MEAN = mu_val)
+    res <- rxode2::rxSolve(mod_cv_typ, events = ev_one, returnType = "data.frame")
+    res[[muscle_col]][1] - target_cv
+  }
+  uniroot(f, interval = c(1, 50000))$root
+}
+
+target_pub <- tibble::tribble(
+  ~muscle,   ~col_name,                           ~target_cv, ~pub_uV,
+  "Deltoid", "cv_mep_deltoid",                    0.25,        264,
+  "Deltoid", "cv_mep_deltoid",                    0.30,        139,
+  "Deltoid", "cv_mep_deltoid",                    0.35,         62,
+  "APB",     "cv_mep_abductor_pollicis_brevis",   0.25,        972,
+  "APB",     "cv_mep_abductor_pollicis_brevis",   0.30,        591,
+  "APB",     "cv_mep_abductor_pollicis_brevis",   0.35,        359,
+  "TA",      "cv_mep_tibialis_anterior",          0.25,        757,
+  "TA",      "cv_mep_tibialis_anterior",          0.30,        478,
+  "TA",      "cv_mep_tibialis_anterior",          0.35,        309,
+  "AH",      "cv_mep_abductor_hallucis",          0.25,       1268,
+  "AH",      "cv_mep_abductor_hallucis",          0.30,        267,
+  "AH",      "cv_mep_abductor_hallucis",          0.35,        152
+)
+
+target_pub$model_uV <- mapply(
+  function(col, tcv) round(solve_target_mu(col, tcv)),
+  target_pub$col_name,
+  target_pub$target_cv
+)
+
+# Exact integer reproduction for APB, TA, and AH (Deltoid discrepancy documented in Assumptions)
+non_del <- target_pub |> dplyr::filter(muscle != "Deltoid")
+stopifnot(all(abs(non_del$model_uV - non_del$pub_uV) <= 1))
+
+target_pub |>
+  dplyr::mutate(target_pct = paste0(round(target_cv * 100), "%")) |>
+  dplyr::select(muscle, target_pct, pub_uV, model_uV) |>
+  dplyr::rename(
+    "Muscle" = muscle,
+    "Target CV" = target_pct,
+    "Table 3 published (uV)" = pub_uV,
+    "Model Eq. S9 (uV)" = model_uV
+  ) |>
+  knitr::kable(
+    caption = "Reproduction of Table 3 target-CV MEP amplitudes using Chae_2024_rocuronium_mepcv."
+  )
+```
+
+# PKNCA validation
+
+Chae et al. (2024) fixed rocuronium pharmacokinetics from Kleijn et al. (2011)
+and did not report observed plasma NCA summary tables. To verify the packaged
+PK layer (`d/dt(central)`, `d/dt(peripheral1)`, units, and dose-to-exposure
+mass balance), we run `PKNCA` on a 360-minute plasma profile under both
+molecular-weight conversions (`n = 50` virtual adults per arm with disjoint
+subject IDs, using channel 1 for one plasma concentration row per subject and
+time point), plus a deterministic check verifying `AUC0-inf = Dose / CL` on the
+typical 64 kg patient.
+
+```{r pknca, message = FALSE}
+obs_times_nca <- c(0, 1, 2, 3, 5, 7.5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 360)
+wt_nca <- wt_cohort[1:50]
+
+ev_nca <- dplyr::bind_rows(
+  make_cohort(50L, mw_bromide, "0.6 mg/kg (bromide MW 609.70)", obs_times_nca,
+              channels = c(1L, 2L), id_offset = 0L, wt_vec = wt_nca),
+  make_cohort(50L, mw_cation,  "0.6 mg/kg (cation MW 529.78)",  obs_times_nca,
+              channels = c(1L, 2L), id_offset = 50L, wt_vec = wt_nca)
+)
+stopifnot(!anyDuplicated(ev_nca[, c("id", "time", "evid", "MEP_CHANNEL")]))
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod_pkpd,
+  events = ev_nca,
+  keep = "treatment",
+  returnType = "data.frame"
+)
+
+stopifnot(all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc, na.rm = TRUE)))
+
+sim_nca <- sim_nca_raw |>
+  dplyr::filter(MEP_CHANNEL == 1L, !is.na(Cc)) |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time, Cc, treatment)
+
+dose_nca <- ev_nca |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "min"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_nca,
+  amt ~ time | treatment + id,
+  doseu = "umol",
+  route = "intravascular"
+)
+
+intervals <- data.frame(
+  start       = 0,
+  end         = Inf,
+  cmax        = TRUE,
+  auclast     = TRUE,
+  aucinf.obs  = TRUE,
+  half.life   = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res  <- PKNCA::pk.nca(nca_data)
+
+nca_summary <- as.data.frame(nca_res$result) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "auclast", "aucinf.obs", "half.life")) |>
+  dplyr::group_by(treatment, PPTESTCD) |>
+  dplyr::summarise(
+    median_val = median(PPORRES, na.rm = TRUE),
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = median_val) |>
+  dplyr::select(treatment, cmax, auclast, aucinf.obs, half.life)
+
+nca_summary |>
+  dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 2))) |>
+  dplyr::rename(
+    "Treatment"            = treatment,
+    "Cmax (umol/L)"        = cmax,
+    "AUClast (min*umol/L)" = auclast,
+    "AUC0-inf (min*umol/L)" = aucinf.obs,
+    "t1/2 (min)"           = half.life
+  ) |>
+  knitr::kable(
+    caption = "PKNCA median rocuronium plasma exposure metrics (n = 50 per arm, 0-360 min)."
+  )
+```
+
+```{r pknca-deterministic-check, message = FALSE}
+# Deterministic Dose / CL check on the typical 64 kg patient (bromide MW 609.70)
+ev_typ_nca <- make_cohort(
+  1L, mw_bromide, "Typical 64 kg",
+  c(0, 0.5, 1, 2, 3, 5, 7.5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 360),
+  channels = c(1L, 2L), id_offset = 0L, wt_vec = 64
+)
+sim_typ_nca <- rxode2::rxSolve(
+  mod_pkpd_typ,
+  events = ev_typ_nca,
+  keep = "treatment",
+  rtol = 1e-10,
+  atol = 1e-12,
+  returnType = "data.frame"
+)
+if (is.null(sim_typ_nca$id)) sim_typ_nca$id <- 1L
+
+conc_typ <- PKNCA::PKNCAconc(
+  sim_typ_nca |> dplyr::filter(MEP_CHANNEL == 1L, !is.na(Cc)) |> dplyr::select(id, time, Cc, treatment),
+  Cc ~ time | treatment + id,
+  concu = "umol/L",
+  timeu = "min"
+)
+dose_typ <- PKNCA::PKNCAdose(
+  ev_typ_nca |> dplyr::filter(evid == 1L) |> dplyr::select(id, time, amt, treatment),
+  amt ~ time | treatment + id,
+  doseu = "umol",
+  route = "intravascular"
+)
+res_typ <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_typ, dose_typ,
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE, half.life = TRUE)
+))
+auc_typ_obs <- as.data.frame(res_typ$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::pull(PPORRES)
+auc_theory <- ((0.6 * 64 * 1000) / mw_bromide) / 0.27
+rel_err_auc <- abs(auc_typ_obs - auc_theory) / auc_theory
+
+# Verified relative error ~0.0014 on the dense 0-360 min grid; 0.01 catches any unit/CL error
+stopifnot(rel_err_auc < 0.01)
+```
+
+For the typical 64 kg patient receiving `r round((0.6 * 64 * 1000) / mw_bromide, 2)` umol
+rocuronium bromide (`CL = 0.27` L/min), theoretical `AUC0-inf = Dose / CL` is
+`r round(auc_theory, 2)` min*umol/L and PKNCA `aucinf.obs` is
+`r round(auc_typ_obs, 2)` min*umol/L (relative difference
+`r round(100 * rel_err_auc, 2)`%).
+
+# Assumptions and deviations
+
+- **Molecular weight conversion (609.70 vs. 529.78 g/mol):** Chae et al. (2024)
+  report the intubating dose as 0.6 mg/kg and effect-site `EC50` in uM without
+  stating the molecular weight. Because the labelled clinical dose is rocuronium
+  bromide (MW 609.70 g/mol; 1 mol salt = 1 mol rocuronium), the maintainers
+  selected 609.70 g/mol for this article. The alternative cation weight
+  (529.78 g/mol, ~15% higher molar dose, used in the shipped
+  `Kleijn_2011_sugammadex_rocuronium` article) shifts typical recovery
+  milestones by 3-8 min; neither Figure 1A-B nor Figure 2C resolves the two
+  weights because the post-intubation delay to intraoperative monitoring start
+  (`Time = 0` in Figures 1-2) is not reported.
+- **Bi-exponential CV functional form (Equation S9 vs. Equation S8):**
+  Supplement Equation S8 (printed as Model II) writes `exp(-log(2) * mu / mu50)`,
+  matching the prose definition of `mu50` as the amplitude for 50% decay,
+  whereas Supplement Equation S9 (and mono-exponential Equation S7) omit
+  `log(2)` (`exp(-mu / mu50)`). Digitisation of Figure 3A shows that Equation S9
+  reduces RMSE against the published loess smooths by 35-53% on all four
+  muscles, and numerically inverting Equation S9 reproduces Table 3's published
+  target-CV amplitudes to the exact integer for APB (972, 591, 359 uV), TA
+  (757, 478, 309 uV), and AH (1268, 267, 152 uV). The maintainers therefore
+  encoded Equation S9 in `Chae_2024_rocuronium_mepcv.R` (under which `mu50,1`
+  and `mu50,2` act as 1/e decay constants). For the deltoid muscle, neither S9
+  (327, 182, 83 uV) nor S8 (471, 263, 120 uV) matches the Table 3 printed
+  values (264, 139, 62 uV), which is consistent with a slight typographical
+  difference in the printed deltoid `alpha2` (~0.175 vs. printed 0.195); the
+  printed Table 3 estimates are preserved verbatim without tuning.
+- **Fixed PK parameters from Supplement Table S1 vs. Kleijn 2011:** Chae et al.
+  fixed rocuronium PK to the values tabulated in Supplement Table S1 (CL 0.27
+  L/min, V 4.73 L, Q 0.22 L/min, V2 6.76 L, ke0 0.13 /min; random-effect SDs
+  0.32, 0.24, 0.32, 0.42). Note that `Q = 0.22 L/min` matches Kleijn 2011's
+  Asian-adjusted intercompartmental clearance `0.279 * (1 - 0.212) = 0.220 L/min`
+  for this Korean cohort, whereas Kleijn 2011's typical non-Asian `Q2` is
+  0.279 L/min and `Q2` carried no IIV in Kleijn 2011. Chae 2024's Supplement
+  Table S1 values are transcribed verbatim.
+- **Per-channel within-subject variability (`MEP_CHANNEL`):** Table 2 reports
+  `SD of WSV` under the baseline `mu` column only (0.0436, 0.0549, 0.0915,
+  0.124) without printing the formal nesting level, while Figure 2C overlays
+  per-electrode individual predictions differing only at the baseline plateau.
+  The maintainers encoded this WSV as a per-channel log-normal random effect
+  (`etaiov_le0_mep_<muscle> ~ SD^2 | MEP_CHANNEL`), verified via
+  `assertDrawsPerLevel()`.
+- **Unreported residual error:** Chae et al. (2024) do not report residual-error
+  parameter estimates for T1/Tc, MEP amplitudes, or within-subject MEP SD. All
+  residual-error SDs are carried as `fixed(0)` in both model files rather than
+  invented.
+- **Printed unit and post-hoc equation discrepancies in Chae 2024:**
+  - Table 3's lower sub-heading prints `Prediction of MEP amplitudes (mV)`,
+    whereas Section 3.4, Figure 3A, Table 2, and Table S2 confirm all MEP
+    amplitudes are in microvolts (`uV`).
+  - Figure 2A plots T1/Tc on a 0-100+ percent axis, whereas Equations S4 and
+    S6, Figure 1, Figure S2, Table S2, and the text express T1/Tc as a
+    dimensionless fraction (0-1); `t1tc` is encoded as a fraction.
+  - Supplement Equation S6 omits the `gamma_MEP` exponent on `EC50,r` when
+    eliminating `Ce` between Equations S4 and S5, and the Section 3.4 T1/Tc
+    threshold reported for AH (0.63 at 250 uV) differs from the exact S4-S5
+    value (0.48 at 250 uV for the typical subject, where `EC50_AH = 1.83 uM <
+    EC50_T1Tc = 2.69 uM`). Both `Chae_2024_rocuronium.R` and Supplement Figure
+    S2 follow the exact Equations S4-S5.
+- **Errata check:** As of 2026-12-20, no erratum or corrigendum is recorded in
+  the EuropePMC JATS XML metadata for PMC11312558 (doi:10.3390/jcm13154281).
+  Live publisher web search was unavailable in this offline environment.

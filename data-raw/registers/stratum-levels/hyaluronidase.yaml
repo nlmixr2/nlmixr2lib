@@ -1,0 +1,47 @@
+names:
+- hyaluronidase
+- nohyaluronidase
+type_qualifier: hyaluronidase co-administration
+role: Subgroup of a subcutaneous absorption parameter (absorption rate constant, bioavailability)
+  estimated separately for SC doses given with recombinant human hyaluronidase PH20
+  (`hyaluronidase`, `CONMED_HYALURONIDASE` = 1) and without it (`nohyaluronidase`,
+  `CONMED_HYALURONIDASE` = 0).
+source_aliases:
+- alias: kaPH20
+  note: '`kaPH20` / `ka`, `FPH20` / `F`; `with rHuPH20` / `without rHuPH20`; `EDP`
+    / `no EDP`.'
+  from: header
+- alias: ka
+  note: '`kaPH20` / `ka`, `FPH20` / `F`; `with rHuPH20` / `without rHuPH20`; `EDP`
+    / `no EDP`.'
+  from: header
+- alias: FPH20
+  note: '`kaPH20` / `ka`, `FPH20` / `F`; `with rHuPH20` / `without rHuPH20`; `EDP`
+    / `no EDP`.'
+  from: header
+- alias: F
+  note: '`kaPH20` / `ka`, `FPH20` / `F`; `with rHuPH20` / `without rHuPH20`; `EDP`
+    / `no EDP`.'
+  from: header
+- alias: EDP
+  note: '`kaPH20` / `ka`, `FPH20` / `F`; `with rHuPH20` / `without rHuPH20`; `EDP`
+    / `no EDP`.'
+  from: header
+example_models:
+- Nolan_2024_crenezumab.R
+- Nolan_2024_tocilizumab.R
+- Nolan_2024_bococizumab.R
+- Nolan_2024_adalimumab.R
+- Nolan_2024_amivantamab.R
+notes: 'Ratified 2026-12-10. `hyaluronidase` is the lower-cased remainder of the selecting
+  indicator `CONMED_HYALURONIDASE`, and `nohyaluronidase` its complement. Use the
+  levels only when the source prints a value per subgroup; a source that estimates
+  a factor on the no-hyaluronidase value keeps the reference parameter and a covariate
+  effect on it (`cov_edp_fdepot`, `cov_edp_cl` in `Mahomed_2025_CAP256V2LS.R`). Not a
+  route level: the covariate records the adjuvant, and the route is carried by the
+  dosing compartment. Only this co-medication is ratified as a stratifier; another
+  `CONMED_<X>` split needs its own ruling rather than reading `CONMED_<X>` as a family.
+  A model whose only SC formulation includes hyaluronidase keeps the bare `lka` /
+  `lfdepot` (the five other Nolan 2024 antibodies).'
+gloss: hyaluronidase co-administration stratum levels
+section: Stratum-suffixed parameters

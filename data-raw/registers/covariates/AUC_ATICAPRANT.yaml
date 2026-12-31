@@ -1,0 +1,26 @@
+names:
+- AUC_ATICAPRANT
+type: continuous
+scope: specific
+units: ng*h/mL
+description: Per-subject area under the aticaprant (LY2456302, a kappa opioid receptor
+  antagonist) plasma concentration-time curve from time zero to infinity after a single
+  oral dose, supplied as a static (time-fixed) exposure column to an exposure-response
+  model that has no PK ODE of its own. In the founding models it is the individual
+  noncompartmental AUC0-inf (WinNonlin 5.3, log-linear trapezoidal) used as the exposure
+  driver of the Emax models relating aticaprant exposure to the blockade of fentanyl-induced
+  miosis (pupillometry) in healthy adults.
+example_models:
+- RorickKehn_2014_aticaprant_maxcpd.R
+- RorickKehn_2014_aticaprant_auec.R
+notes: 'Reference: enters an Emax term `Emax * AUC / (EC50 + AUC)`; 0 (the placebo
+  period) gives the baseline response. Founding cohort geometric-mean AUC0-inf by
+  dose (aticaprant plus fentanyl): 91.4, 268, 561 and 1700 ng*h/mL for 4, 10, 25 and
+  60 mg (Rorick-Kehn 2014 Table 1). Member of the `AUC_<DRUG>` family, which `AUC_EMPA`''s
+  Notes declare extensible; INN spelled out, as for `AUC_FENEBRUTINIB` and `AUC_ACALABRUTINIB`.
+  Aticaprant is the INN for the Eli Lilly development code LY2456302 (also CERC-501,
+  JNJ-67953964). Distinct from the rat brain-tissue exposure driver of the same paper,
+  `CONC_ATICAPRANT_BRAIN_NGG`, which is a concentration, not an AUC, and on the preclinical
+  scale.'
+gloss: canonical for single-dose aticaprant plasma AUC from zero to infinity
+section: Drug exposure metrics

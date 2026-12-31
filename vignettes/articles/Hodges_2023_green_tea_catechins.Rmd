@@ -1,0 +1,445 @@
+---
+title: "Green tea catechins EGCG, EGC, ECG and EC (Hodges 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Green tea catechins EGCG, EGC, ECG and EC (Hodges 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Hodges et al. (2023) gave 19 healthy adults a single oral dose of two gelatin
+confections containing 0.5 g of decaffeinated green tea extract, sampled plasma
+for 12 h and collected urine for 24 h, and fitted a seven-compartment model of
+catechin trafficking in WinSAAM to each participant's plasma and urine data,
+expressed as a fraction of the ingested dose. The same structure (Figure 3 of
+the paper) was fitted **separately** to each of the four catechins, so the
+library ships four model files that share this vignette:
+
+| Model | Catechin | Gallated | B-ring | Dose |
+|---|---|---|---|---|
+| `Hodges_2023_egcg` | epigallocatechin gallate (EGCG) | yes | trihydroxylated | 290 mg |
+| `Hodges_2023_egc` | epigallocatechin (EGC) | no | trihydroxylated | 87 mg |
+| `Hodges_2023_ecg` | epicatechin gallate (ECG) | yes | dihydroxylated | 28 mg |
+| `Hodges_2023_ec` | epicatechin (EC) | no | dihydroxylated | 39 mg |
+
+* Citation: `r rxode2::rxode(readModelDb("Hodges_2023_egcg"))$reference`
+* Article: <https://doi.org/10.3390/nu15184021> (open access, PMC10536004)
+
+```{r models}
+mod_egcg <- readModelDb("Hodges_2023_egcg")
+mod_egc <- readModelDb("Hodges_2023_egc")
+mod_ecg <- readModelDb("Hodges_2023_ecg")
+mod_ec <- readModelDb("Hodges_2023_ec")
+```
+
+## Structure
+
+The dose enters the upper gastrointestinal tract (`stomach`) and moves to the
+small intestine (`a_small_intestine`) at L(2,1). From the small intestine it is
+absorbed to the `liver` at L(4,2) or passes to the large intestine
+(`a_large_intestine`) at L(3,2); the authors fixed the ratio of the two at 1:2,
+so L(3,2) = 2 L(4,2) and one third of every dose is absorbed. The liver
+empties into plasma (`central`) at L(5,4). Plasma loses catechin irreversibly
+to the extravascular tissues (`other`, e.g. muscle, skin and brain) at L(6,5)
+and to the `kidney` at L(7,5); the kidney empties into cumulative `urine` at
+L(9,7). All transfers are first order and expressed in pools per hour. The
+fractional catabolic rate of plasma is therefore FCR = L(6,5) + L(7,5).
+
+# Population
+
+`r rxode2::rxode(mod_egcg)$population$notes` The participants (10 men, 9
+women) were 27 +/- 2 years old (mean +/- SEM) with a BMI of 22 kg/m^2, and
+were normotensive, normoglycaemic and normolipidaemic non-smokers who did not
+regularly drink tea or take supplements or medications (Section 2.1). They
+abstained from polyphenol-rich foods for 3 days and took the confections after
+a 10-12 h fast; plasma was sampled at 0.25, 0.5, 1, 2, 3, 5, 8, 10 and 12 h
+and urine was collected over 0-4, 4-8, 8-12 and 12-24 h (Section 2.2).
+
+# Source trace
+
+The paper prints no parameter table. Each transfer coefficient is the group
+mean (n = 19) of the per-subject WinSAAM estimates shown as a bar chart in
+Figure 6; the maintainers digitised the bar heights (and the SE whiskers, given
+here for orientation) from the published figure at about one-pixel resolution.
+
+| Parameter | Transfer | EGCG | EGC | ECG | EC | Source |
+|---|---|---|---|---|---|---|
+| `lkst` | L(2,1) upper GI to small intestine (1/h) | 9.00 (SE 2.6) | 4.55 (1.0) | 17.0 (2.5) | 4.35 (0.9) | Figure 6A |
+| `lka_small_intestine` | L(4,2) small intestine to liver (1/h) | 0.237 (0.05) | 0.134 (0.04) | 0.0819 (0.017) | 0.302 (0.09) | Figure 6B |
+| `kt_ileocolic` | L(3,2) small to large intestine | 2 x L(4,2) | 2 x L(4,2) | 2 x L(4,2) | 2 x L(4,2) | Section 2.5 (ratio 1:2 fixed) |
+| `lk_liver_central` | L(5,4) liver to plasma (1/h) | 0.251 (0.03) | 2.86 (0.48) | 0.302 (0.09) | 1.69 (0.35) | Figure 6C |
+| `lk_central_kidney` | L(7,5) plasma to kidney (1/h) | 0.0070 (0.006) | 1.23 (0.09) | 0.0039 (0.005) | 1.18 (0.13) | Figure 6D (broken axis) |
+| `lk_central_other` | L(6,5) plasma to extravascular (1/h) | 24.0 (2.8) | 32.2 (3.1) | 6.21 (0.7) | 21.4 (1.9) | Figure 6E |
+| `lk_kidney_urine` | L(9,7) kidney to urine (1/h) | 4.03 (1.4) | 3.20 (0.9) | 0.482 (0.34) | 4.54 (1.6) | Figure 6F |
+| ODE structure | 7 body compartments + cumulative urine | | | | | Figure 3, Section 3.1 |
+
+# Simulation
+
+The models carry typical values only, so one deterministic solve per catechin
+reproduces the paper's dose-normalised quantities. The dose of each catechin
+(Section 2.3) goes into `stomach`; the plasma and urine amounts divided by the
+dose are the fractions of dose plotted in Figure 4. The grid runs to 120 h so
+that the slowest catechin (ECG) has fully left the gut for the mass-balance
+checks below.
+
+```{r simulate}
+grid <- sort(unique(c(
+  seq(0, 24, by = 0.05), 0.25, 0.5, 1, 2, 3, 5, 8, 10, 12,
+  seq(25, 120, by = 1)
+)))
+
+ev_egcg <- rxode2::et(amt = 290, cmt = "stomach") |> rxode2::et(grid)
+sim_egcg <- as.data.frame(rxode2::rxSolve(mod_egcg, ev_egcg)) |>
+  dplyr::mutate(catechin = "EGCG", dose = 290)
+
+ev_egc <- rxode2::et(amt = 87, cmt = "stomach") |> rxode2::et(grid)
+sim_egc <- as.data.frame(rxode2::rxSolve(mod_egc, ev_egc)) |>
+  dplyr::mutate(catechin = "EGC", dose = 87)
+
+ev_ecg <- rxode2::et(amt = 28, cmt = "stomach") |> rxode2::et(grid)
+sim_ecg <- as.data.frame(rxode2::rxSolve(mod_ecg, ev_ecg)) |>
+  dplyr::mutate(catechin = "ECG", dose = 28)
+
+ev_ec <- rxode2::et(amt = 39, cmt = "stomach") |> rxode2::et(grid)
+sim_ec <- as.data.frame(rxode2::rxSolve(mod_ec, ev_ec)) |>
+  dplyr::mutate(catechin = "EC", dose = 39)
+
+catechin_levels <- c("EGCG", "EGC", "ECG", "EC")
+sim <- dplyr::bind_rows(sim_egcg, sim_egc, sim_ecg, sim_ec) |>
+  dplyr::mutate(
+    catechin = factor(catechin, levels = catechin_levels),
+    frac_plasma = central / dose,
+    frac_urine = urine / dose
+  )
+```
+
+# Structural checks
+
+These checks compare each ODE solve with quantities that follow exactly from
+the model structure, so they are tight.
+
+```{r structural-checks}
+# Typical-value transfer coefficients (1/h) read back from each model.
+coef_tab <- dplyr::bind_rows(lapply(
+  list(EGCG = mod_egcg, EGC = mod_egc, ECG = mod_ecg, EC = mod_ec),
+  function(m) {
+    th <- rxode2::rxode(m)$theta
+    data.frame(
+      k_central_other = exp(th[["lk_central_other"]]),
+      k_central_kidney = exp(th[["lk_central_kidney"]])
+    )
+  }
+), .id = "catechin")
+
+state_cols <- c(
+  "stomach", "a_small_intestine", "a_large_intestine", "liver",
+  "central", "other", "kidney", "urine"
+)
+chk <- sim |>
+  dplyr::mutate(
+    total = rowSums(dplyr::across(dplyr::all_of(state_cols))),
+    absorbed = liver + central + other + kidney + urine
+  )
+
+# 1. Mass balance: no state leaves the system, so the eight states sum to the dose.
+stopifnot(all(abs(chk$total / chk$dose - 1) < 1e-6))
+
+# 2. Fixed 1:2 split in the small intestine: the large intestine always holds
+#    twice what has been absorbed.
+stopifnot(all(abs(chk$a_large_intestine - 2 * chk$absorbed) < 1e-6 * chk$dose))
+
+# 3. Long-time limit: one third of the dose is absorbed, and the urine share of
+#    it is L(7,5) / (L(6,5) + L(7,5)).
+end_state <- chk |>
+  dplyr::filter(time == max(time)) |>
+  dplyr::mutate(catechin = as.character(catechin)) |>
+  # The solve output also carries the model's own k_* variables; keep only the
+  # columns needed so the join does not suffix them.
+  dplyr::select(catechin, dose, absorbed, frac_urine) |>
+  dplyr::left_join(coef_tab, by = "catechin") |>
+  dplyr::mutate(
+    urine_expected = (1 / 3) * k_central_kidney / (k_central_other + k_central_kidney),
+    urine_rel_err = frac_urine / urine_expected - 1
+  )
+stopifnot(all(abs(end_state$absorbed / end_state$dose - 1 / 3) < 1e-4))
+stopifnot(all(abs(end_state$urine_rel_err) < 1e-3))
+
+end_state |>
+  dplyr::select(catechin, frac_urine, urine_expected) |>
+  dplyr::rename(
+    "Catechin" = catechin,
+    "Urine fraction at 120 h (ODE)" = frac_urine,
+    "Closed form" = urine_expected
+  ) |>
+  knitr::kable(digits = 6)
+```
+
+# Fractional catabolic rate (Figure 5A)
+
+Plasma loses catechin only to the extravascular tissues and the kidney, so the
+per-subject FCR is L(6,5) + L(7,5), and the mean FCR in Figure 5A equals the sum
+of the mean coefficients in Figures 6D and 6E. Figure 5A reports FCR per
+minute. The FCR bars were digitised by the maintainers in the same way as
+Figure 6; the comparison therefore checks the units, the structure and the
+digitisation of three independent bar charts against one another. Residence
+time in plasma (Figure 5B) is the per-subject reciprocal of FCR; its mean is
+not the reciprocal of the mean FCR, so it is shown but not compared.
+
+```{r fcr}
+fig5 <- tibble::tribble(
+  ~catechin, ~fcr_fig5a_per_min, ~residence_fig5b_min,
+  "EGCG", 0.406, 2.8,
+  "EGC", 0.523, 2.05,
+  "ECG", 0.101, 10.7,
+  "EC", 0.372, 2.85
+)
+fcr_cmp <- coef_tab |>
+  dplyr::mutate(fcr_model_per_min = (k_central_other + k_central_kidney) / 60) |>
+  dplyr::left_join(fig5, by = "catechin") |>
+  dplyr::mutate(pct_diff = 100 * (fcr_model_per_min / fcr_fig5a_per_min - 1))
+
+# Bars digitised independently from Figures 5A, 6D and 6E agree within 7 %.
+stopifnot(all(abs(fcr_cmp$pct_diff) < 10))
+
+fcr_cmp |>
+  dplyr::select(catechin, fcr_model_per_min, fcr_fig5a_per_min, pct_diff, residence_fig5b_min) |>
+  dplyr::rename(
+    "Catechin" = catechin,
+    "FCR from L(6,5) + L(7,5) (1/min)" = fcr_model_per_min,
+    "FCR, Figure 5A (1/min)" = fcr_fig5a_per_min,
+    "Difference (%)" = pct_diff,
+    "Residence time, Figure 5B (min)" = residence_fig5b_min
+  ) |>
+  knitr::kable(digits = 3)
+```
+
+# Replicate Figure 4
+
+The observed group means in Figure 4 (n = 19) were digitised by the maintainers
+from the published log-scale plots (a few early EC and EGC points overlap the
+fitted lines and carry about 10 % uncertainty).
+
+```{r observed}
+obs_plasma <- tibble::tribble(
+  ~time, ~EGCG, ~EGC, ~ECG, ~EC,
+  0.25, 0.000206, 0.00045, 0.000381, 0.00047,
+  0.5, 0.000502, 0.00105, 0.000871, 0.0016,
+  1, 0.0011, 0.00183, 0.00209, 0.0029,
+  2, 0.00176, 0.00186, 0.00398, 0.0027,
+  3, 0.00188, 0.0016, 0.00477, 0.00234,
+  5, 0.00165, 0.00101, 0.005, 0.00136,
+  8, 0.000986, 0.000502, 0.00359, 0.000619,
+  10, 0.000707, 0.000315, 0.00299, 0.000378,
+  12, 0.000568, 0.000231, 0.00267, 0.000263
+) |>
+  tidyr::pivot_longer(-time, names_to = "catechin", values_to = "frac_plasma") |>
+  dplyr::mutate(catechin = factor(catechin, levels = catechin_levels))
+
+obs_urine <- tibble::tribble(
+  ~time, ~EGCG, ~EGC, ~ECG, ~EC,
+  4, 1.83e-05, 0.0080, 1.45e-06, 0.0060,
+  8, 5.46e-05, 0.0155, 3.51e-05, 0.0123,
+  12, 8.0e-05, 0.0180, 7.0e-05, 0.0138,
+  24, 9.0e-05, 0.0190, 1.1e-04, 0.0150
+) |>
+  tidyr::pivot_longer(-time, names_to = "catechin", values_to = "frac_urine") |>
+  dplyr::mutate(catechin = factor(catechin, levels = catechin_levels))
+```
+
+```{r figure-4a, fig.width = 7, fig.height = 4.5}
+sim |>
+  dplyr::filter(time > 0, time <= 12) |>
+  ggplot(aes(time, frac_plasma, colour = catechin)) +
+  geom_line() +
+  geom_point(data = obs_plasma) +
+  scale_y_log10(limits = c(1e-4, 1e-2)) +
+  labs(
+    x = "Time (h)", y = "Fraction of dose in plasma", colour = NULL,
+    title = "Figure 4A - plasma",
+    caption = paste(
+      "Lines: packaged models (mean coefficients). Points: observed means digitised",
+      "from Figure 4A of Hodges 2023."
+    )
+  )
+```
+
+```{r figure-4b, fig.width = 7, fig.height = 4.5}
+sim |>
+  dplyr::filter(time >= 1, time <= 24) |>
+  ggplot(aes(time, frac_urine, colour = catechin)) +
+  geom_line() +
+  geom_point(data = obs_urine) +
+  scale_y_log10(limits = c(1e-6, 0.1)) +
+  labs(
+    x = "Time (h)", y = "Cumulative fraction of dose in urine", colour = NULL,
+    title = "Figure 4B - urine",
+    caption = paste(
+      "Lines: packaged models (mean coefficients). Points: observed means digitised",
+      "from Figure 4B of Hodges 2023."
+    )
+  )
+```
+
+```{r urine-table}
+obs_urine |>
+  dplyr::filter(time == 24) |>
+  dplyr::left_join(
+    sim |> dplyr::filter(time == 24) |> dplyr::select(catechin, sim_urine = frac_urine),
+    by = "catechin"
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (sim_urine / frac_urine - 1)) |>
+  dplyr::select(catechin, sim_urine, frac_urine, pct_diff) |>
+  dplyr::rename(
+    "Catechin" = catechin,
+    "Simulated fraction in urine, 0-24 h" = sim_urine,
+    "Observed mean, Figure 4B" = frac_urine,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(digits = c(0, 6, 6, 0))
+```
+
+ECG is reproduced closely in plasma from 2 to 10 h (within about 10 % of the
+observed means) and is about 30 % low at 12 h. EGCG matches the
+observed peak (Cmax within 5 %) but declines faster after 5 h, so its 12-h
+value is about half the observed mean. For the non-gallated catechins (EGC and
+EC), the model built from the mean coefficients peaks earlier and higher and
+then declines faster than the observed mean curve. This is expected of a two-stage analysis rather than a sign of a
+transcription error: the coefficients are means of per-subject fits with large
+between-subject spread (for EC the SE of L(4,2) implies a coefficient of
+variation of about 130 %), and the mean of many individual curves decays with
+the slowest individuals, not with the mean rate. The quantities that do not
+depend on the absorption rates agree: the plasma exit rate matches Figure 5A
+(above), the 0-12 h plasma AUC is within 10 % of the observed mean curve for
+all four catechins (PKNCA section below), and the 24-h urine recovery of EGCG
+and EC is within about 16 % of the observed means. EGC urine is about 35 % low
+and ECG about 85 % high; the
+ECG value is proportional to L(7,5), whose bar in Figure 6D is only 2-3 pixels
+tall, so its digitised value carries about +/- 50 % uncertainty.
+
+# PKNCA: plasma fraction of dose
+
+NCA of the simulated plasma fraction-of-dose curves over the observed 0-12 h
+window, compared with the same NCA of the digitised observed means. The paper
+reports no NCA, so the reference values are derived from Figure 4A.
+
+```{r pknca}
+sim_nca <- sim |>
+  dplyr::filter(!is.na(frac_plasma), time <= 12) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::select(id, catechin, time, frac_plasma)
+dose_nca <- sim_nca |>
+  dplyr::distinct(id, catechin) |>
+  dplyr::mutate(time = 0, amt = 1)
+
+obs_nca <- dplyr::bind_rows(
+  obs_plasma,
+  obs_plasma |> dplyr::distinct(catechin) |> dplyr::mutate(time = 0, frac_plasma = 0)
+) |>
+  dplyr::mutate(id = 1L) |>
+  dplyr::arrange(catechin, time)
+dose_obs <- obs_nca |>
+  dplyr::distinct(id, catechin) |>
+  dplyr::mutate(time = 0, amt = 1)
+
+intervals <- data.frame(start = 0, end = 12, cmax = TRUE, tmax = TRUE, auclast = TRUE)
+
+nca_sim <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(sim_nca, frac_plasma ~ time | catechin + id),
+  PKNCA::PKNCAdose(dose_nca, amt ~ time | catechin + id),
+  intervals = intervals
+))
+nca_obs <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(obs_nca, frac_plasma ~ time | catechin + id),
+  PKNCA::PKNCAdose(dose_obs, amt ~ time | catechin + id),
+  intervals = intervals
+))
+
+reference <- as.data.frame(nca_obs) |>
+  dplyr::select(catechin, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::mutate(catechin = as.character(catechin))
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_sim,
+  reference = reference,
+  by = "catechin",
+  params = c("cmax", "tmax", "auclast"),
+  units = c(cmax = "fraction of dose", tmax = "h", auclast = "fraction of dose * h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Simulated vs. digitised observed (Figure 4A) NCA, 0-12 h. * differs by >20%."
+)
+
+# The plasma AUC is set by the absorbed fraction (fixed at one third) and the
+# plasma exit rate, not by the absorption rates, so it is the part of Figure 4A
+# the mean coefficients should reproduce. Observed spread when written: -9 % to
+# +3 % across the four catechins.
+auc_cmp <- as.data.frame(nca_sim) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::mutate(catechin = as.character(catechin)) |>
+  dplyr::select(catechin, sim = PPORRES) |>
+  dplyr::left_join(
+    reference |> dplyr::select(catechin, obs = auclast),
+    by = "catechin"
+  )
+stopifnot(all(abs(auc_cmp$sim / auc_cmp$obs - 1) < 0.15))
+```
+
+The 0-12 h plasma AUC of all four catechins is within 10 % of the observed
+mean curve. The Cmax of EGC and EC is about 50 % and 110 % higher than the
+observed mean, and their simulated tmax is earlier, for the two-stage reason
+explained under Figure 4. The ECG and EGCG tmax differences reflect the flat
+observed peaks (the observed ECG means at 3 and 5 h differ by 5 %) sampled on
+the sparse observed grid.
+
+# Assumptions and deviations
+
+- **Digitised parameter values.** The paper reports the transfer coefficients
+  only as bar charts (Figure 6, means of n = 19 per-subject fits). All six
+  estimated coefficients of each catechin were digitised by the maintainers
+  from the published figure; the digitisation resolution is about one pixel,
+  i.e. 1-2 % of each axis range. The plasma-to-kidney coefficients of the
+  gallated catechins (Figure 6D, lower axis) are bars only 2-5 pixels tall and
+  carry about +/- 30-50 % uncertainty.
+- **Typical values only.** The analysis fitted each participant separately
+  and reports group means and SEs; there is no population variance model and
+  no residual-error model (fitting was weighted least squares with
+  unreported weights). The models carry no IIV and no residual error. The SEs
+  are listed in the source-trace table for orientation; they are not encoded
+  as between-subject variances.
+- **Model of the mean coefficients is not the mean curve.** For the
+  non-gallated catechins the simulated plasma profile is earlier and steeper
+  than the observed mean profile (see Figure 4); this follows from averaging
+  per-subject parameters and is not corrected.
+- **Large-intestine loss L(0,3) is not reported.** The large intestine is
+  kept as a terminal state with no outflow. No observed output depends on
+  it.
+- **Kidney L(8,7) and L(0,7).** Figure 3 draws a kidney outflow L(8,7) that is
+  balanced by L(0,7) = -L(8,7), so it has no net effect on the kidney; its
+  value is not reported and it is omitted.
+- **Dietary input U(1)** is described as negligible under the dietary
+  restriction (Figure 3 legend) and is omitted.
+- **Compartment names.** The upper gastrointestinal tract (dose site) is
+  `stomach`, the small and large intestine are the lumped luminal states
+  `a_small_intestine` and `a_large_intestine`, plasma is `central`, and the
+  extravascular tissues (a single lumped, irreversible sink in the paper) are
+  `other`.
+- **Abstract typo.** The abstract and the Figure 5 legend list the residence
+  time order as "EGC > EC = EGCG > EGC" and "ECG > EGCG = EC > ECG"; the
+  Figure 5 bars (ECG longest, EGC shortest residence time) are used.
+- No erratum or correction notice was found for the article (EuropePMC search,
+  2026-12-09); the article has no supplementary material.

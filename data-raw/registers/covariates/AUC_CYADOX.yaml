@@ -1,0 +1,26 @@
+names:
+- AUC_CYADOX
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Cyadox area under the free (ultrafiltered) ileum-fluid concentration-time
+  curve over a 24 h exposure window (AUC0-24h), used as the numerator of the AUC0-24h/MIC
+  index that drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In
+  Yan 2017''s ex vivo design each ileum-fluid sample, collected through an implanted
+  ultrafiltration probe after a single 30 mg/kg oral dose to pigs, holds one fixed
+  concentration C for the whole 24 h incubation, so AUC0-24h = 24 h * C. Units: equivalently
+  `mg*h/L`. Document per-model via `covariateData[[AUC_CYADOX]]$units` if a different
+  exposure unit is reported.'
+example_models: Yan_2017_cyadox_pkpd_index.R
+notes: 'Reference: set to 0 for drug-free control fluid so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to the drug-free value `e0`.
+  Specific scope -- cyadox-specific. Member of the `AUC_<DRUG>` family; the full name
+  is spelled out because the short form `CYA` is the established abbreviation of ciclosporin
+  (CsA/CyA). Follows the `AUCMIC_TYLO` entry''s rule for choosing between the `AUC_<DRUG>`
+  and ratio-carrying `AUCMIC_<DRUG>` families: Yan 2017 reports the challenge strain''s
+  MIC (2 ug/mL in both broth and ileum fluid), and 24 h times the mean ileum-fluid
+  Cmax over that MIC reproduces the largest index in Figure 6, so the absolute-AUC
+  form plus a model `mic` parameter is used. Like `AUC_CEFTIOFUR` and unlike `AUC_CEFQ`,
+  the index is **not** divided by 24 h.'
+gloss: canonical for the 24 h ex vivo exposure AUC of cyadox in ileum fluid
+section: Drug exposure metrics

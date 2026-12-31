@@ -142,9 +142,9 @@ entry. Collected here for review.
 | `lkbm` (k2g) | 0.0039 /h, fixed | Suppl. Material 1, "Central to depot transfer rate constant (k2g /h)" |
 | `lkehc` (kg1) | 15 /h, fixed | Suppl. Material 1, "Depot to absorption transfer rate constant (kg1 /h)"; footnote "Fixed to a high number; transfer is near-instant" |
 | `lmtime` (MTIME) | 25.05 h | Suppl. Material 1, "Depot emptying time (h)" (RSE 13.0%) |
-| `e_wt_cl` | 0.75, fixed | Suppl. Material 1, "Weight on CL/F", "Weight on Q2/F", "Weight on Q3/F" |
-| `e_wt_vc` | 1, fixed | Suppl. Material 1, "Weight on V2/F", "Weight on V3/F", "Weight on V4/F" |
-| `e_dose_vc` | -0.50 | Suppl. Material 1, "Dose on V2/F" (RSE 5.18%) -- see Errata |
+| `cov_wt_cl` | 0.75, fixed | Suppl. Material 1, "Weight on CL/F", "Weight on Q2/F", "Weight on Q3/F" |
+| `cov_wt_vc` | 1, fixed | Suppl. Material 1, "Weight on V2/F", "Weight on V3/F", "Weight on V4/F" |
+| `cov_dose_vc` | -0.50 | Suppl. Material 1, "Dose on V2/F" (RSE 5.18%) -- see Errata |
 | IIV CL/F, V2/F, ka, k2g, ktr, MTT, F | 27, 25, 340, 82, 25, 110, 23 %CV | Suppl. Material 1, "IIV on ..." rows; footnote "reported as coefficient of variation (%)" |
 | `propSd` | 17% | Suppl. Material 1, "Residual error (%)" (RSE 1.88%) |
 
@@ -155,7 +155,7 @@ entry. Collected here for review.
 | `lp0` (P0) | 0.03 parasites/mL, fixed | Table 1, "Baseline parasitemia", footnote a |
 | `lemax` (kki) | 0.21 /h, fixed | Table 1, "Parasite killing rate", footnote a |
 | `lec50` (EC50,b,IBSM) | 7.60 ng/mL | Table 1 (RSE 10.2%) |
-| `e_spzch_ec50` (theta) | 0.83 | Table 1 footnote c: `EC50,b,SpzCh = EC50,b,IBSM x (1 - theta x SpzCh)`, RSE 0.4% |
+| `cov_spzch_ec50` (theta) | 0.83 | Table 1 footnote c: `EC50,b,SpzCh = EC50,b,IBSM x (1 - theta x SpzCh)`, RSE 0.4% |
 | `lec50_liver` (EC50,l) | 0.66 ng/mL | Table 1 (RSE 19.9%) |
 | `lkgrow` (kgr,b) | 0.064 /h, fixed | Table 1, footnote a |
 | `lkgrow_liver` (kgr,l) | 0.072 /h, fixed | Table 1, footnote b; Fig. 2 "kgr,l fixed to ln(30000)/(6x24) = 0.072 h^-1" |
@@ -166,7 +166,7 @@ entry. Collected here for review.
 | `lsigma_lb` (sigma_lb) | 0.1 h, fixed | Table 1, footnote b |
 | `lfinc` (Finc) | 0.0012, fixed | Table 1, footnote b |
 | `linoculum` | 3200 sporozoites | Methods "Data set" |
-| `lvblood` | 5 L | Methods "Joint blood- and liver-stage modeling" |
+| `lv_blood` | 5 L | Methods "Joint blood- and liver-stage modeling" |
 | IIV P0, kki, EC50,b,IBSM, kgr,b, kgr,l, Finc | 197, 19, 45, 12, 11, 14 %CV | Table 1 "IIV on ..." rows |
 | corr(kgr,b, kgr,l) | 1, fixed | Table 1 |
 | `expSd_parasitemia` | 1.68 log(/mL) | Table 1, "Residual error [parasitemia, log(/mL)]" (RSE 3.30%) |
@@ -650,7 +650,7 @@ volumes but never states the reference weight. The packaged models use 70 kg. Al
 simulations here use WT = 70 kg, so the choice does not affect any result shown.
 
 **Reference dose of the dose-on-V2/F term (maintainer decision).** The empirical
-power effect `V2/F = 2363 * (WT/70)^1 * DOSE^e_dose_vc` has no reported centering
+power effect `V2/F = 2363 * (WT/70)^1 * DOSE^cov_dose_vc` has no reported centering
 dose. The packaged model uses the **uncentred** dose in mg, i.e. an implicit
 reference dose of 1 mg, giving V2/F = 167 L at 200 mg. The alternative -- centring
 on a typical study dose, leaving V2/F = 2363 L -- implies a steady-state volume of
@@ -671,17 +671,30 @@ free-base reading is the one that reproduces the published per-dose recrudescenc
 rates (see Figure 6 replication above). Populate `amt` and
 `DOSE_CABAMIQUINE_MG` on the free-base scale.
 
-**Number of transit compartments is floored at 1 (deviation).** The Savic chain
+**Number of transit compartments is floored at 0 (deviation).** The Savic chain
 length is `nn = MTT * ktr - 1`, typical value 1.877. Both MTT and ktr carry IIV
-(110% and 25% CV), so nn is a random quantity and roughly a third of random draws
-put it below 1. The Savic input is proportional to `(ktr * t)^nn`, whose slope at
-the dose time behaves like `t^(nn - 1)`: unbounded for nn < 1, discontinuous at
-nn = 0, and undefined for nn < 0. Those draws are unphysical -- a transit chain
-shorter than a single compartment -- and they make the ODE solver fail outright.
-Both packaged models therefore floor nn at 1, the smallest value giving a
-continuously differentiable input. Typical-value results are unaffected
-(nn = 1.877 > 1). This is a simulation-time guard on a published
-parameterisation, not a change to any estimate.
+(110% and 25% CV), so nn is a random quantity: about a third of random draws put
+it below 1 and one in eight below 0. Because `MTT * ktr > 0`, nn is always above
+-1, and the Savic input -- a gamma density in time with shape nn + 1 -- is
+defined for every draw; the paper (fitted in Monolix, whose transit macro uses the
+same gamma-function form) reports no constraint on nn. The input is proportional
+to `(ktr * t)^nn`, whose slope at the dose time behaves like `t^(nn - 1)`:
+unbounded for nn < 1, a jump at nn = 0, and for nn < 0 the input itself is
+infinite at the dose time. The solver handles 0 <= nn < 1, but fails some
+subjects with nn < 0: without the floor, 32 of the 800 subjects in the success-rate
+arms below fail (every one with nn between -0.86 and -0.31), at the per-state
+tolerances used here and at the `rxSolve()` defaults alike (the typical subject
+fails from nn <= -0.3 on the IBSM regimen). Both packaged models therefore floor
+nn at 0, where the input is a single exponential, finite at the dose time, and
+recompute a floored subject's ktr as `(nn + 1) / MTT = 1 / MTT`, so every subject
+keeps its drawn MTT. Draws with nn >= 0 (seven in eight) keep the paper's form
+exactly. Where the unfloored form solves, the floor raises a floored subject's
+Cmax by at most 1.7%, brings its Tmax forward by at most 0.02 h, and leaves its
+AUC and every success rate below unchanged; with it, none of the 980 subjects
+simulated in this article fails, at these tolerances or at the `rxSolve()`
+defaults. Typical-value results are unaffected (nn = 1.877). This is a
+simulation-time guard on a published parameterisation, not a change to any
+estimate.
 
 **Correlation of 1 between kgr,b and kgr,l is encoded as a shared random effect
 (deviation).** Table 1 fixes that correlation at exactly 1. A perfectly correlated
@@ -702,11 +715,13 @@ jump for subjects with a large gallbladder content. With these settings every
 simulated subject solves.
 
 **Killing-onset delay is integrated as a state (implementation).** Figure 2 writes
-the onset factor as `1 - exp(-kt * t)` with t measured from dosing. `tad()` and
-`tafd()` return `NA` before the first dose record, which would poison the
-pre-dose parasite ODEs and breaks placebo arms entirely, so the factor is
-integrated as `d/dt(kill_onset) = kt * (1 - kill_onset) * dosed`, which yields
+the onset factor as `1 - exp(-kt * t)` with t measured from dosing. The model
+integrates it as `d/dt(kill_onset) = kt * (1 - kill_onset) * dosed`, which yields
 exactly the published expression once dosing has occurred and 0 before.
+`dosed` is `tafd0(depot) > 0`: `tafd0()` is the time after the first dose and 0
+before it (and throughout a placebo arm, which has no dose record), so the switch
+depends on time alone. It does not read a solved drug amount, which sits at the
+solver's noise level just after the dose, where the Savic input starts from zero.
 
 **Simulated terminal half-life exceeds the published value (finding, not a
 deviation).** The model's terminal half-life is about 340 h, against the

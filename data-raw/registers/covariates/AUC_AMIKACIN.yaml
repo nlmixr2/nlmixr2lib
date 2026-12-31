@@ -1,0 +1,27 @@
+names:
+- AUC_AMIKACIN
+type: continuous
+scope: specific
+units: mg*h/L
+description: 'Amikacin area under the concentration-time curve from 0 to 24 h (AUC0-24),
+  supplied as a static exposure column to an exposure-response model that has no PK
+  ODE of its own. In the founding model it is the AUC0-24 of the hollow-fiber central
+  compartment, run to mimic amikacin concentration-time profiles in the lungs of tuberculosis
+  patients; the model divides it by its own `mic` parameter to form the AUC0-24/MIC
+  index. Units: Document per-model via `covariateData[[AUC_AMIKACIN]]$units`.'
+example_models:
+- Srivastava_2016_amikacin_hfs_aucmic.R
+- Gibson_2024_amikacin_hfim_aucmic_dcfumax.R
+- Gibson_2024_amikacin_hfim_aucmic_dgr.R
+notes: 'Reference: set to 0 for non-treated control records, where the sigmoid term
+  vanishes and the burden equals the drug-free value. Founding-model exposures: AUC0-24/MIC
+  0 to about 800 against an MIC of 0.5 mg/L (about 0-400 mg*h/L). Member of the `AUC_<DRUG>`
+  family; INN spelled out, as for `AUC_ETHAMBUTOL`. The absolute-AUC form rather than
+  an `AUCMIC_<DRUG>` ratio follows the `AUCMIC_TYLO` rule because the source reports
+  the challenge-strain MIC (0.5 mg/L). For an every-48-h schedule the founding paper
+  still used the AUC over the first 24 h. Not a plasma AUC: a model that consumes
+  a patient serum amikacin AUC should say in its notes how lung and serum exposure
+  relate.'
+gloss: canonical for amikacin AUC over 0-24 h, as the numerator of the AUC0-24/MIC
+  index
+section: Drug exposure metrics

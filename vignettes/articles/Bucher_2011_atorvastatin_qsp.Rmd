@@ -1,0 +1,433 @@
+---
+title: "Atorvastatin hepatocyte biotransformation QSP (Bucher 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Atorvastatin hepatocyte biotransformation QSP (Bucher 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 5, dpi = 90
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Bucher J, Riedmaier S, Schnabel A, Marcus K, Vacun G, Weiss TS,
+  Thasler WE, Nussler AK, Zanger UM, Reuss M. A systems biology approach to
+  dynamic modeling and inter-subject variability of statin pharmacokinetics in
+  human hepatocytes. BMC Syst Biol. 2011;5:66.
+  [doi:10.1186/1752-0509-5-66](https://doi.org/10.1186/1752-0509-5-66).
+  PMCID: PMC3117731.
+* Model: `Bucher_2011_atorvastatin_qsp`.
+
+This is a deterministic quantitative-systems-pharmacology model of atorvastatin
+biotransformation in cultured primary human hepatocytes. Six atorvastatin
+species -- the acid (AS) and lactone (ASL) and their para- and ortho-hydroxy
+metabolites (ASpOH, ASoOH, ASLpOH, ASLoOH) -- are each tracked in three states:
+the extracellular culture medium, the free intracellular pool, and an
+unspecifically protein-bound intracellular pool (18 ODE states). The default
+parameters are the as-run deposited model for donor individual 1 (BioModels /
+Additional file 7), which reproduces the measured concentration-time profiles of
+Figure 2.
+
+```{r load-model}
+mod <- readModelDb("Bucher_2011_atorvastatin_qsp")
+# 18 ODE states, no residual error or IIV (deterministic mechanism model).
+ui <- rxode2::rxode2(mod)
+head(ui$iniDf[, c("name", "est", "fix")], 8)
+```
+
+## Model structure
+
+The reaction network (Methods eqs 1-13; Figures 1 and 3) is:
+
+* **CYP3A4 hydroxylation** of AS and ASL to the para-/ortho-hydroxy metabolites,
+  as competitive Michaelis-Menten kinetics with one shared denominator over all
+  four acid/lactone substrates (eq 4).
+* **UGT1A3 lactonization** of AS to ASL with substrate-inhibition kinetics
+  (eq 5).
+* **Lactone hydrolysis** back to the acids: chemical (spontaneous) in both
+  medium and cell, and enzymatic (paraoxonase, PON) in the cell only.
+* **Membrane transport**: lumped first-order active import and export for each
+  species (apparent volumetric rate constants; the full model's OATP/MDR1
+  transporters collapsed to one import and one export per species after the
+  sensitivity analysis, eqs 12-13).
+* **Unspecific intracellular binding** to macromolecules, reversible, with a
+  species-class fraction unbound (eqs 5-7).
+
+Concentrations are in pmol/mL and time in minutes. Each extracellular state
+changes with its transport fluxes divided by the medium volume `v_med`
+(2 mL); each intracellular state with its transport fluxes divided by the cell
+volume `v_cell` (0.0142 mL, the total volume of all hepatocytes), plus the
+intracellular reactions, which are written directly in concentration-rate form
+(the maximal rates `rmax` and the binding rate constant `kdis` already carry the
+`/v_cell` factor relative to the deposited substance-flux parameters).
+
+# Source trace
+
+Every numeric value and its location in the paper:
+
+```{r source-trace, echo = FALSE}
+st <- tibble::tribble(
+  ~Quantity, ~Value, ~Source,
+  "Medium volume v_med", "2 mL", "Methods; SBML compartment 'medium'",
+  "Cell volume v_cell", "0.0142 mL", "Methods (14.1 pL/cell); SBML compartment 'cell'",
+  "Initial AS (medium)", "8797.15 pmol/mL", "Additional file 3 t=0; SBML AS_m",
+  "Initial ASL (medium)", "30.56 pmol/mL", "Additional file 3 t=0; SBML ASL_m",
+  "CYP3A4 rmax (ASpOH/ASoOH/ASLpOH/ASLoOH)", "1108 / 3345 / 1228 / 2756", "Table 3/5 (pmol/min/mL)",
+  "CYP3A4 Km (ASpOH/ASoOH/ASLpOH/ASLoOH)", "25600 / 29700 / 1400 / 3900", "Table 2 (pmol/mL)",
+  "UGT1A3 rmax / Km / Ki", "957 / 12000 / 75000", "Table 3/5 and Table 2",
+  "Chemical hydrolysis k_cr", "0.0025 /min", "Table 2 kCR",
+  "PON hydrolysis (ASL / hydroxy lactones)", "0.308 / 0.280 /min", "Table 5 (individual 1)",
+  "Binding relaxation kdis", "600 /min", "Table 2 kdis",
+  "Fraction unbound (acid / lactone)", "0.22 / 0.22", "SBML fu_AS / fu_ASL",
+  "Import/export rate constants", "Table 5 (uL/min)", "Table 5; SBML (mL/min)",
+  "Relative abundance scalars", "cyp3a4_rel = ugt1a3_rel = 1", "eq 11; individual 1 reference"
+)
+knitr::kable(st)
+```
+
+The deposited SBML (Additional file 7) stores the as-run substance-flux
+parameters; each reconciles exactly with the printed tables once scaled by the
+relevant compartment volume, e.g. CYP3A4 `Vmax` 15.7336 / `v_cell` 0.0142 =
+1108 = Table 3 `rmax,3A4,ASpOH`, and binding `Prot_k1` 8.52 / `v_cell` = 600 =
+Table 2 `kdis`.
+
+## Dimensional analysis
+
+```{r dim-table, echo = FALSE}
+dt <- tibble::tribble(
+  ~Term, ~Units,
+  "Transport flux (kim * conc)", "(mL/min)(pmol/mL) = pmol/min",
+  "Transport flux / v_med or / v_cell", "pmol/min / mL = pmol/mL/min",
+  "CYP term rmax/Km * conc / den", "(pmol/min/mL)/(pmol/mL)*(pmol/mL) = pmol/mL/min",
+  "UGT term rmax * conc / (Km + ...)", "(pmol/min/mL)*(pmol/mL)/(pmol/mL) = pmol/mL/min",
+  "Hydrolysis (k_cr + k_pon) * conc", "(1/min)(pmol/mL) = pmol/mL/min",
+  "Binding kdis * ((1-fu)/fu*conc - bound)", "(1/min)(pmol/mL) = pmol/mL/min"
+)
+knitr::kable(dt)
+```
+
+Every ODE right-hand side is in pmol/mL/min, matching d(concentration)/dt.
+
+# Population and experimental system
+
+Primary human hepatocytes were isolated from partial-hepatectomy liver
+resections of three donors and cultured on collagen-coated plates in serum-free
+Williams Medium E. Individual 3 was diagnosed with type 2 diabetes mellitus.
+CYP3A4 and UGT1A3 protein expression was measured in each donor (Table 4) and
+across a liver bank of n = 150 microsome samples (Figure 6).
+
+The experiment incubated primary human hepatocytes with ~10 uM atorvastatin acid
+in 2 mL medium and sampled extracellular and free intracellular metabolite
+concentrations over 600 min (individual 1; Additional file 3). The default model
+is the individual-1 fit.
+
+# Replicate Figure 2 (individual 1)
+
+The measured concentrations (mean of n = 3) from Additional file 3:
+
+```{r measured-data}
+# Extracellular concentrations (pmol/mL); n.d. -> NA, 480 min not observed.
+ec <- tibble::tribble(
+  ~time, ~AS_m, ~ASL_m, ~ASpOH_m, ~ASoOH_m, ~ASLpOH_m, ~ASLoOH_m,
+  0,   8797.1, 30.5,   NA,     NA,     NA,   NA,
+  10,  8258.3, 28.5,   NA,     3.3,    NA,   NA,
+  30,  8086.6, 31.3,   11.0,   41.0,   NA,   NA,
+  60,  7648.4, 41.4,   29.8,   167.4,  5.2,  9.0,
+  120, 6132.4, 54.1,   241.6,  899.9,  10.1, 21.5,
+  180, 5592.2, 61.7,   337.1,  1205.0, 11.4, 24.1,
+  240, 5190.3, 62.0,   516.2,  1675.5, 13.7, 25.5,
+  300, 4404.2, 55.9,   723.4,  2201.0, 16.2, 29.3,
+  360, 3285.1, 51.3,   868.4,  2523.1, 15.4, 36.3,
+  600, 2073.0, 42.0,   1245.7, 3146.5, 21.2, 45.8
+)
+# Free intracellular concentrations (pmol/mL).
+ic <- tibble::tribble(
+  ~time, ~AS_c, ~ASL_c, ~ASpOH_c, ~ASoOH_c, ~ASLpOH_c, ~ASLoOH_c,
+  10,  39727.4, 418.6, 379.7,   516.1,   194.1, NA,
+  30,  41668.0, 566.8, 2740.9,  3029.1,  237.9, NA,
+  60,  49772.4, 709.0, 4737.3,  6526.6,  356.6, 213.7,
+  120, 44509.8, 766.6, 8344.8,  9949.9,  527.6, 340.5,
+  180, 34790.4, 780.7, 7872.6,  8711.4,  502.5, 339.5,
+  240, 29716.1, 757.2, 8576.3,  8411.1,  531.8, 385.8,
+  300, 35702.4, 654.0, 9728.0,  8887.3,  588.1, 280.8,
+  360, 27020.0, 625.0, 9767.9,  8665.5,  529.4, 286.6,
+  480, 25491.5, 622.7, 13298.5, 11235.2, 596.5, 442.7,
+  600, 18839.0, 520.2, 13176.6, 9775.0,  539.7, 410.3
+)
+```
+
+```{r simulate-ind1}
+tgrid <- sort(unique(c(seq(0, 600, by = 5), ec$time, ic$time)))
+sim <- rxSolve(mod, et(tgrid), returnType = "data.frame")
+```
+
+```{r fig2-extracellular, fig.height = 6}
+med_states <- c("AS_m", "ASL_m", "ASpOH_m", "ASoOH_m", "ASLpOH_m", "ASLoOH_m")
+sim_ec <- sim |>
+  select(time, all_of(med_states)) |>
+  pivot_longer(-time, names_to = "species", values_to = "conc")
+meas_ec <- ec |>
+  pivot_longer(-time, names_to = "species", values_to = "conc") |>
+  filter(!is.na(conc))
+ggplot(sim_ec, aes(time, conc)) +
+  geom_line() +
+  geom_point(data = meas_ec, colour = "red") +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    title = "Extracellular (medium) concentrations, individual 1",
+    subtitle = "Line = model, points = measured (Additional file 3)",
+    x = "time (min)", y = "concentration (pmol/mL)"
+  )
+```
+
+```{r fig2-intracellular, fig.height = 6}
+cell_states <- c("AS_c", "ASL_c", "ASpOH_c", "ASoOH_c", "ASLpOH_c", "ASLoOH_c")
+sim_ic <- sim |>
+  select(time, all_of(cell_states)) |>
+  pivot_longer(-time, names_to = "species", values_to = "conc")
+meas_ic <- ic |>
+  pivot_longer(-time, names_to = "species", values_to = "conc") |>
+  filter(!is.na(conc))
+ggplot(sim_ic, aes(time, conc)) +
+  geom_line() +
+  geom_point(data = meas_ic, colour = "red") +
+  facet_wrap(~species, scales = "free_y") +
+  labs(
+    title = "Free intracellular concentrations, individual 1",
+    subtitle = "Line = model, points = measured (Additional file 3)",
+    x = "time (min)", y = "concentration (pmol/mL)"
+  )
+```
+
+## Quantitative agreement
+
+The model is the authors' deterministic least-squares fit, so the simulated
+trajectory should track the measured points to within the fit quality shown in
+Figure 2. We compare at the measured time points on the matched states.
+
+```{r agreement}
+cmp <- function(meas_long, sim_df) {
+  s <- sim_df |>
+    pivot_longer(-time, names_to = "species", values_to = "pred")
+  meas_long |>
+    inner_join(s, by = c("time", "species")) |>
+    mutate(pct = 100 * (pred - conc) / conc)
+}
+agree <- bind_rows(cmp(meas_ec, sim[, c("time", med_states)]),
+                   cmp(meas_ic, sim[, c("time", cell_states)]))
+summary_tbl <- agree |>
+  summarise(
+    n = dplyr::n(),
+    median_abs_pct = median(abs(pct)),
+    q90_abs_pct = quantile(abs(pct), 0.9)
+  )
+knitr::kable(summary_tbl, digits = 1)
+
+stopifnot(
+  # The full network reproduces the measured data: a transcription error in a
+  # rate, volume or unit would move whole species by hundreds of percent.
+  summary_tbl$median_abs_pct < 30,
+  summary_tbl$q90_abs_pct < 120
+)
+```
+
+# Recovery and mass balance (Table 1)
+
+The model conserves total atorvastatin-derived material (import, export,
+conversion and binding are all mass-conserving). The measured "recovery" in
+Table 1 nonetheless declines over time, because the intracellular
+protein-bound pool is not captured by the free-concentration measurements. The
+model reproduces this when recovery is computed from the free (medium +
+intracellular) pools only, excluding the bound pool.
+
+```{r recovery}
+Vm <- 2; Vc <- 0.0142
+free_m <- c("AS_m", "ASL_m", "ASpOH_m", "ASoOH_m", "ASLpOH_m", "ASLoOH_m")
+free_c <- c("AS_c", "ASL_c", "ASpOH_c", "ASoOH_c", "ASLpOH_c", "ASLoOH_c")
+bound_c <- c("AS_b", "ASL_b", "ASpOH_b", "ASoOH_b", "ASLpOH_b", "ASLoOH_b")
+init_amt <- 8797.15 * Vm + 30.56 * Vm
+
+rec <- sim |>
+  mutate(
+    amt_free = rowSums(across(all_of(free_m))) * Vm + rowSums(across(all_of(free_c))) * Vc,
+    amt_total = amt_free + rowSums(across(all_of(bound_c))) * Vc,
+    recovery_free_pct = 100 * amt_free / init_amt,
+    recovery_total_pct = 100 * amt_total / init_amt
+  ) |>
+  select(time, recovery_free_pct, recovery_total_pct)
+
+table1 <- tibble::tribble(
+  ~time, ~recovery_measured,
+  0, 100, 10, 97.6, 30, 96.8, 60, 94.8, 120, 88.8,
+  180, 86.5, 240, 89.0, 300, 89.0, 360, 80.8, 600, 78.2
+)
+rec_cmp <- table1 |>
+  left_join(rec, by = "time")
+knitr::kable(rec_cmp, digits = 1)
+
+stopifnot(
+  # Total material is conserved to numerical precision.
+  all(abs(rec$recovery_total_pct - 100) < 1e-3),
+  # Free-only recovery declines over time, as measured (Table 1 ends at 78.2%).
+  rec$recovery_free_pct[rec$time == 600] < rec$recovery_free_pct[rec$time == 0]
+)
+```
+
+# Intracellular vs extracellular exposure (Results)
+
+The paper reports that the acids reach higher intracellular than extracellular
+concentrations and higher exposure than the lactones. We check the direction of
+these relationships over 0-600 min.
+
+```{r auc-ratios}
+trap <- function(t, y) sum(diff(t) * (head(y, -1) + tail(y, -1)) / 2)
+auc <- function(state) trap(sim$time, sim[[state]])
+ratios <- tibble::tibble(
+  metric = c(
+    "intra AUC acid/lactone (para)",
+    "intra AUC acid/lactone (ortho)",
+    "extra AUC acid/lactone (para)",
+    "extra AUC acid/lactone (ortho)",
+    "AS intra/extra Cmax"
+  ),
+  model = c(
+    auc("ASpOH_c") / auc("ASLpOH_c"),
+    auc("ASoOH_c") / auc("ASLoOH_c"),
+    auc("ASpOH_m") / auc("ASLpOH_m"),
+    auc("ASoOH_m") / auc("ASLoOH_m"),
+    max(sim$AS_c) / max(sim$AS_m)
+  ),
+  paper = c(20.1, 23.6, 54.3, 70.8, NA)
+)
+knitr::kable(ratios, digits = 1)
+
+stopifnot(
+  # Acids accumulate more than lactones, intracellularly and extracellularly.
+  auc("ASpOH_c") > auc("ASLpOH_c"),
+  auc("ASoOH_c") > auc("ASLoOH_c"),
+  # Parent AS reaches far higher concentration inside the cell than outside.
+  max(sim$AS_c) > max(sim$AS_m)
+)
+```
+
+# Inter-individual variability by relative enzyme abundance (Figure 7 / Table 6)
+
+The paper's headline analysis links the model to CYP3A4 and UGT1A3 protein
+expression across a liver bank of n = 150 samples through the relative-abundance
+approach (eq 11): the maximal rates scale linearly with enzyme concentration.
+Here we illustrate the mechanism by scaling `cyp3a4_rel` and `ugt1a3_rel` per
+subject. The paper reports that the CYP3A4 and UGT1A3 expression distributions
+have relative standard deviations of 259% and 137% respectively; the raw
+150-liver data (Figure 6) are not tabulated, so we draw from log-normal
+approximations with those coefficients of variation. This reproduces the
+*mechanism* (how enzyme variability propagates to intracellular exposure), not
+the exact Table 6 numbers.
+
+```{r population-sim}
+rxode2::rxSetSeed(1234)
+n_liver <- 150L
+cv_to_sdlog <- function(cv) sqrt(log(1 + cv^2))
+# Per-subject parameters: relative enzyme abundance drawn from the reported CVs,
+# plus the Figure 7 initial condition (50 pmol/mL AS, no lactone).
+params_pop <- data.frame(
+  id = seq_len(n_liver),
+  cyp3a4_rel = rlnorm(n_liver, meanlog = -0.5 * cv_to_sdlog(2.59)^2, sdlog = cv_to_sdlog(2.59)),
+  ugt1a3_rel = rlnorm(n_liver, meanlog = -0.5 * cv_to_sdlog(1.37)^2, sdlog = cv_to_sdlog(1.37)),
+  AS_m0 = 50,
+  ASL_m0 = 0
+)
+
+# Simulation condition of Figure 7: 50 pmol/mL initial AS over 1200 min.
+ev_pop <- et(seq(0, 1200, by = 5)) |>
+  as.data.frame()
+ev_pop <- do.call(rbind, lapply(seq_len(n_liver), function(i) {
+  d <- ev_pop
+  d$id <- i
+  d
+}))
+sim_pop <- rxSolve(
+  mod,
+  events = ev_pop,
+  params = params_pop,
+  returnType = "data.frame"
+)
+
+per_id <- sim_pop |>
+  group_by(id) |>
+  summarise(
+    AUC_AS = trap(time, AS_c),
+    Cmax_AS = max(AS_c),
+    Tmax_AS = time[which.max(AS_c)],
+    AUC_sum = trap(time, AS_c + ASpOH_c + ASoOH_c),
+    Cmax_sum = max(AS_c + ASpOH_c + ASoOH_c),
+    Tmax_sum = time[which.max(AS_c + ASpOH_c + ASoOH_c)],
+    .groups = "drop"
+  )
+
+pop_summary <- tibble::tibble(
+  quantity = c("AUC AS", "AUC sum", "Cmax AS", "Cmax sum", "Tmax AS", "Tmax sum"),
+  model_mean = c(
+    mean(per_id$AUC_AS), mean(per_id$AUC_sum),
+    mean(per_id$Cmax_AS), mean(per_id$Cmax_sum),
+    mean(per_id$Tmax_AS), mean(per_id$Tmax_sum)
+  ),
+  paper_Table6_mean = c(75051, 203617, 201, 366, 48, 100)
+)
+knitr::kable(pop_summary, digits = 1)
+
+stopifnot(
+  # Mechanistic invariants that hold regardless of the exact input distribution:
+  # the acid sum has higher exposure and a later peak than AS alone.
+  mean(per_id$AUC_sum) > mean(per_id$AUC_AS),
+  mean(per_id$Cmax_sum) > mean(per_id$Cmax_AS),
+  median(per_id$Tmax_sum) >= median(per_id$Tmax_AS),
+  all(per_id$AUC_AS > 0)
+)
+```
+
+The simulated distribution of intracellular AS exposure is wide and
+right-skewed, as in Figure 7; the acid sum is tighter than AS alone (Table 6
+reports relative SDs of 123% for AS AUC vs 18% for the sum), reflecting that
+downstream hydroxy-acid formation buffers the parent's enzyme-driven
+variability.
+
+# Assumptions and deviations
+
+* **Default = individual 1.** The packaged parameters are the deposited
+  individual-1 model (Additional file 7). Individuals 2 and 3 (Table 5) scale
+  the CYP3A4/UGT1A3 maximal rates by relative abundance (Table 4) and
+  re-estimate the PON and transport rate constants; set `cyp3a4_rel`,
+  `ugt1a3_rel`, `k_pon_asl`, `k_pon_oh` and the `kim_*`/`kex_*` constants to the
+  Table 5 values to reproduce those donors.
+* **Beta-oxidation not encoded.** For individual 3 (type 2 diabetes) the authors
+  tested a putative beta-oxidation route (Table 5 `kB-Ox`), which gave no
+  significant improvement and is not part of the deposited model; it is omitted
+  here.
+* **Parameter source.** Numeric values are taken from the deposited SBML
+  (Additional file 7), which prints the as-run substance-flux form; each equals
+  the printed Table 2/3/5 value after scaling by the relevant compartment volume
+  (documented inline in the model file). Transport constants are stored in
+  mL/min (SBML) rather than the uL/min of Table 5 (identical values, 1000x unit
+  factor).
+* **Fraction unbound.** The optimization constraint was fu_AS >= fu_ASL; the
+  as-run fit landed both at 0.22, so the model carries them equal.
+* **Population distribution is approximate.** The exact CYP3A4/UGT1A3 expression
+  distribution (Figure 6, n = 150) is not tabulated. The inter-individual
+  section draws from log-normal approximations matched to the reported relative
+  standard deviations (259% and 137%) and reproduces the mechanism and the
+  qualitative shape of Figure 7, not the exact Table 6 values.
+* **No residual error or between-subject random effect.** The source is a
+  deterministic fit to mean metabolite time-courses with measurement SDs used as
+  weights (eq 10); there is no residual-error model and no popPK-style IIV.
+```

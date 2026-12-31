@@ -1,0 +1,20 @@
+names:
+- STUDY_AMIGO
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the AMIGO trial (Dutch Trial Registry NTR6058; St. Antonius
+  Hospital, Nieuwegein), the prospective rich-sampling vancomycin study in 20 morbidly
+  obese otherwise healthy subjects given a single 12.5 mg/kg (maximum 2500 mg) infusion
+  during bariatric surgery (published as Smit 2020, doi:10.1111/bcp.14144); 0 = record
+  from the other data set pooled with it. Per-subject (study-fixed) binary indicator.
+reference_category: 0 -- in Zhang 2024, the St. Antonius Hospital therapeutic-drug-monitoring
+  data set of 210 overweight and obese ward and ICU patients ('PA data').
+example_models: Zhang_2024_vancomycin.R
+notes: 'Member of the `STUDY_<id>` auto-approve family, named for the trial rather
+  than the paper''s ''HS'' dataset label. A residual-error stratum only: Zhang 2024
+  has no study effect on any structural or IIV parameter. The same cohort is the obese
+  arm of `Smit_2020_vancomycin.R`, which pools it with nonobese volunteers and separates
+  the two with `DIS_OBESE_MORBID`; that model does not need this indicator.'
+gloss: canonical for the AMIGO vancomycin bariatric-surgery study indicator
+section: In-vitro signaling-network perturbation inputs

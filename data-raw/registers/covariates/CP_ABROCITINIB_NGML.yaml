@@ -1,0 +1,37 @@
+names:
+- CP_ABROCITINIB_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous total plasma concentration of parent abrocitinib (a selective
+  Janus kinase 1 inhibitor), supplied directly as a time-varying covariate column
+  rather than computed from a coupled PK model. Used in PD-only concentration-QTc
+  and concentration-heart-rate linear mixed-effects models in which each ECG is paired
+  with a plasma sample drawn at the same nominal time point.
+source_aliases:
+- alias: C
+  note: '`C` / `Cijk` (Wang 2022 Equations 1 and 3; observed abrocitinib plasma concentration,
+    LC-MS/MS with a 1 ng/mL quantitation limit, values below it entered as 0; no value
+    transformation).'
+  from: bullet
+example_models:
+- Wang_2022_abrocitinib_QTcF.R
+- Wang_2022_abrocitinib_HR.R
+notes: 'Reference: enters as the linear term `(slope + etaslope) * CP_ABROCITINIB_NGML`;
+  the slopes are reported in ms per ng/mL (DeltaQTcF) and bpm per ng/mL (DeltaHR),
+  so no in-model unit rescaling is required. Set to 0 for placebo records and outside
+  the drug-exposure window. Reference values observed: maximum observed concentration
+  > 4000 ng/mL after a single 600 mg dose in healthy volunteers; 2156 ng/mL as the
+  supratherapeutic concentration in atopic dermatitis (predicted 200 mg once-daily
+  steady-state Cmax of 1123 ng/mL times the 1.92-fold fluconazole DDI increase) (Wang
+  2022 Methods and Table 3). Specific scope; parent abrocitinib only. The active metabolites
+  M1 and M2 (together about 40% of the pharmacologic activity) were not measured in
+  the founding study, so a model driven by this column carries no metabolite contribution,
+  and a future metabolite-driven model should register sibling columns (`CP_ABROCITINIB_M1_NGML`,
+  on the `CP_FRUQUINTINIB_M11_NGML` pattern) rather than reuse this one. Follows the
+  `CP_<drug>_<units>` family (`CP_TUVUSERTIB_NGML`, `CP_FRUQUINTINIB_NGML`, `CP_GLASDEGIB_NGML`).
+  The registry''s abrocitinib population PK model, `Wojciechowski_2022_abrocitinib.R`,
+  returns `Cc` in ng/mL and can supply this column directly.'
+gloss: canonical for instantaneous abrocitinib plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

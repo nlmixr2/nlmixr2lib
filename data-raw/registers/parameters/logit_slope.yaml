@@ -1,0 +1,11 @@
+names:
+- logit_slope
+type: paper-named-param
+role: 'Change in log-odds per unit of exposure in `prob_<endpoint> <- expit(logit_slope
+  * (<EXPOSURE> - tc50))`, in reciprocal exposure units (per `mg*h/L`, per `mg/L`).
+  Untransformed and signed: a negative value is a protective exposure.'
+example_models: Nakashima_2015_valproic_acid.R
+notes: Pairs with `tc50`. Kept untransformed because it can take either sign; do not
+  give it an `l` prefix.
+gloss: canonical exposure slope of a centred logistic exposure-response model
+section: Paper-named mechanistic parameters

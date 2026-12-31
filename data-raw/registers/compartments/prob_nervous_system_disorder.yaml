@@ -1,0 +1,12 @@
+names:
+- prob_nervous_system_disorder
+role: Probability (0..1) that a subject experiences a drug-related treatment-emergent
+  adverse event in the MedDRA nervous system disorders system organ class (for emodepside
+  predominantly dizziness and headache) at any point during a study. A per-subject
+  binary outcome modelled by logistic regression on drug exposure.
+example_models: Assmus_2022_emodepside_nervous_system_disorder.R
+notes: A probability output in `[0, 1]`, at system-organ-class level. Subset of `prob_teae_interest`
+  and of `prob_teae_drug_related`. Distinct from the preferred-term endpoints `prob_dizziness`,
+  `prob_headache` and `prob_somnolence`, which it can contain.
+gloss: canonical drug-related nervous-system-disorder TEAE probability output
+section: Paper-specific PD-endpoint output states

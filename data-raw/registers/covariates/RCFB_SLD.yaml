@@ -1,0 +1,30 @@
+names:
+- RCFB_SLD
+type: continuous
+scope: general
+units: (fraction)
+description: 'Relative (fractional) change from baseline in tumor size at the most
+  recent tumor assessment, `(SLD_k - SLD_0) / SLD_0`, where `SLD_k` is the observed
+  RECIST sum of target-lesion diameters at assessment `k`. Negative values are tumor
+  shrinkage. TIME-VARYING: 0 from baseline until the first post-baseline assessment,
+  then carried forward from each assessment until the next one, so a hazard at time
+  `t` sees only tumor data observed before `t` (no immortal-time bias). An OBSERVED
+  quantity taken from the data, not a model prediction. Units: fraction of baseline.'
+source_aliases:
+- alias: RCHB
+  note: '`RCHB` -- Krishnan 2021 (doi:10.1002/psp4.12693) Supplementary S3 example
+    data set column (''change from baseline''); `relSLD` in Figure 1; ''past change
+    in SLD from baseline'' (`betaCHBo`) in Table 3.'
+  from: bullet
+example_models: Krishnan_2021_docetaxel_multistate.R
+notes: 'Reference: enters a log-hazard linearly, centred on the population median
+  where the source centres it (record the centring value in the model''s `covariateData`
+  notes). In a data set it is updated on the record just after the assessment that
+  measured it, so the state observed at an assessment is predicted from the previous
+  assessment''s value. The time-varying sibling of the landmark entries `RCFB6_SLD`
+  and `RCFB8_SLD`, which are one value per subject at a fixed week; do not supply
+  a landmark value here. Distinct from `SLD_RELATIVE_CHANGE_PREVIOUS` (change between
+  the two most recent assessments) and from model-predicted tumor metrics.'
+gloss: canonical for the time-varying past-observed relative change from baseline
+  in tumor sum-of-longest-diameters
+section: Oncology

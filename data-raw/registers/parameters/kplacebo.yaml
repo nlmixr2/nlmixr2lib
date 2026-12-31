@@ -1,0 +1,30 @@
+names:
+- kplacebo
+- lkplacebo
+type: paper-named-param
+role: 'First-order rate constant (1 / time) of a placebo effect written in closed
+  form as an exponential in time, with no kinetic states behind it: for example `fp
+  = log((1 - A) * exp(-kplacebo * t) + A)`, which takes the response from baseline
+  down to a plateau at a fraction `A` of it, or an onset term `1 - exp(-kplacebo *
+  t)`. Strictly positive, so `ini()` carries the log-transformed `lkplacebo` and `model()`
+  derives `kplacebo <- exp(lkplacebo)`. The plateau fraction of the asymptotic form,
+  when the source holds it on the logit scale, is `logitfplacebo`.'
+source_aliases:
+- alias: beta
+  note: '`beta` -- Gupta 1999 Eq. 5 (the decay constant of the time (placebo) effect
+    on the log weekly urge urinary incontinence count).'
+  from: bullet
+example_models:
+- Gupta_1999_oxybutynin_uui.R
+- Johnston_2019_empagliflozin.R
+notes: Ratified 2026-12-23 alongside the Gupta 1999 oxybutynin extraction; the maintainers
+  confirmed the name the Johnston 2019 model already used. Spelled with the full `placebo`
+  token, as `kon_placebo`, `slope_placebo` and `logit_placebo` are. Distinct from
+  `kon_placebo` / `koff_placebo`, which are the two rate constants of a placebo kinetic
+  system with dummy-dose compartments; use `kplacebo` only when the source writes
+  the placebo time course as a closed-form exponential. A printed rate whose sign
+  contradicts the direction of the placebo response (Gupta 1999 prints `beta = -0.094`
+  in an `exp(-beta * Time)` term although the placebo arm improves) is stored as the
+  positive rate that reproduces the source's figures, and the model file says so.
+gloss: canonical rate constant of an algebraic exponential placebo time course
+section: Paper-named mechanistic parameters

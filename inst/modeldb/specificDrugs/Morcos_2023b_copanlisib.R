@@ -23,7 +23,6 @@ Morcos_2023b_copanlisib <- function() {
       description = "Body surface area",
       units = "m^2",
       type = "continuous",
-      reference_category = "n/a (power scaling relative to the typical adult value 1.88 m^2)",
       notes = paste(
         "The pediatric adaptation of Morcos 2023 CTS (Methods, 'Population PK",
         "modeling'): 'The adult popPK model was adapted through allometric",
@@ -36,7 +35,8 @@ Morcos_2023b_copanlisib <- function() {
         "carries no body-size covariate (body weight was screened and not",
         "retained in Morcos 2023 CPT:PSP), so this term is the only size",
         "effect.",
-        sep = " "
+        sep = " ",
+        "Reference: n/a (power scaling relative to the typical adult value 1.88 m^2)."
       ),
       source_name = "BSA"
     ),
@@ -189,27 +189,27 @@ Morcos_2023b_copanlisib <- function() {
     # BSA value of 1.88 m2) with an exponent of 1 on all rate (including
     # clearance) and volume parameters', held constant rather than estimated.
     # --------------------------------------------------------------------
-    e_bsa_cl  <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for CL (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
-    e_bsa_vc  <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for V1 (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
-    e_bsa_q   <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for Q2 (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
-    e_bsa_vp  <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for V2 (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
-    e_bsa_q2  <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for Q3 (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
-    e_bsa_vp2 <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for V3 (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
+    cov_bsa_cl  <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for CL (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
+    cov_bsa_vc  <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for V1 (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
+    cov_bsa_q   <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for Q2 (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
+    cov_bsa_vp  <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for V2 (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
+    cov_bsa_q2  <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for Q3 (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
+    cov_bsa_vp2 <- fixed(1) ; label("Power exponent on (BSA / 1.88 m^2) for V3 (unitless)") # Morcos 2023 CTS Methods: exponent of 1 on all rate and volume parameters
 
     # --------------------------------------------------------------------
     # Adult categorical covariate effects, Morcos 2023 CPT:PSP Table 2, in
     # that paper's form P = P_TV * (1 + N1 * theta_1 + ...) * exp(eta): each
     # theta is a fractional change.
     # --------------------------------------------------------------------
-    e_conmed_rifampicin_cl   <-  1.91   ; label("Fractional change in CL with rifampicin coadministration (unitless)")   # Morcos 2023 CPT:PSP Table 2: theta_RIFCL = 1.91 (RSE 3.56%)
-    e_conmed_itraconazole_cl <- -0.361  ; label("Fractional change in CL with itraconazole coadministration (unitless)") # Morcos 2023 CPT:PSP Table 2: theta_ITRACL = -0.361 (RSE 5.07%)
-    e_study_chronos3_cl      <- -0.184  ; label("Fractional change in CL for CHRONOS-3; study 17067 (unitless)")        # Morcos 2023 CPT:PSP Table 2: theta_17067CL = -0.184 (RSE 17.6%)
-    e_sexf_cl                <- -0.167  ; label("Fractional change in CL for female sex (unitless)")                     # Morcos 2023 CPT:PSP Table 2: theta_SEXCL = -0.167 (RSE 17.2%)
-    e_hepimp_cl              <- -0.192  ; label("Fractional change in CL with any hepatic impairment (unitless)")        # Morcos 2023 CPT:PSP Table 2: theta_NCICL = -0.192 (RSE 17.4%)
-    e_region_japan_cl        <- -0.204  ; label("Fractional change in CL for patients from Japan (unitless)")            # Morcos 2023 CPT:PSP Table 2: theta_JAPCL = -0.204 (RSE 29.3%)
+    cov_conmed_rifampicin_cl   <-  1.91   ; label("Fractional change in CL with rifampicin coadministration (unitless)")   # Morcos 2023 CPT:PSP Table 2: theta_RIFCL = 1.91 (RSE 3.56%)
+    cov_conmed_itraconazole_cl <- -0.361  ; label("Fractional change in CL with itraconazole coadministration (unitless)") # Morcos 2023 CPT:PSP Table 2: theta_ITRACL = -0.361 (RSE 5.07%)
+    cov_study_chronos3_cl      <- -0.184  ; label("Fractional change in CL for CHRONOS-3; study 17067 (unitless)")        # Morcos 2023 CPT:PSP Table 2: theta_17067CL = -0.184 (RSE 17.6%)
+    cov_sexf_cl                <- -0.167  ; label("Fractional change in CL for female sex (unitless)")                     # Morcos 2023 CPT:PSP Table 2: theta_SEXCL = -0.167 (RSE 17.2%)
+    cov_hepimp_cl              <- -0.192  ; label("Fractional change in CL with any hepatic impairment (unitless)")        # Morcos 2023 CPT:PSP Table 2: theta_NCICL = -0.192 (RSE 17.4%)
+    cov_region_japan_cl        <- -0.204  ; label("Fractional change in CL for patients from Japan (unitless)")            # Morcos 2023 CPT:PSP Table 2: theta_JAPCL = -0.204 (RSE 29.3%)
 
-    e_sexf_vc                <- -0.429  ; label("Fractional change in V1 for female sex (unitless)")                     # Morcos 2023 CPT:PSP Table 2: theta_SEXV1 = -0.429 (RSE 14.6%)
-    e_conmed_rifampicin_vc   <-  1.08   ; label("Fractional change in V1 with rifampicin coadministration (unitless)")   # Morcos 2023 CPT:PSP Table 2: theta_RIFV1 = 1.08 (RSE 39.0%)
+    cov_sexf_vc                <- -0.429  ; label("Fractional change in V1 for female sex (unitless)")                     # Morcos 2023 CPT:PSP Table 2: theta_SEXV1 = -0.429 (RSE 14.6%)
+    cov_conmed_rifampicin_vc   <-  1.08   ; label("Fractional change in V1 with rifampicin coadministration (unitless)")   # Morcos 2023 CPT:PSP Table 2: theta_RIFV1 = 1.08 (RSE 39.0%)
 
     # --------------------------------------------------------------------
     # Inter-individual variability, Morcos 2023 CPT:PSP Table 2 (omega^2
@@ -237,22 +237,22 @@ Morcos_2023b_copanlisib <- function() {
     #    the BSA power term. BSA = 1.88 m^2 with every indicator 0 recovers
     #    the adult reference patient of Morcos 2023 CPT:PSP exactly.
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (BSA / 1.88)^e_bsa_cl *
-      (1 + e_conmed_rifampicin_cl   * CONMED_RIFAMPICIN)   *
-      (1 + e_conmed_itraconazole_cl * CONMED_ITRACONAZOLE) *
-      (1 + e_study_chronos3_cl      * STUDY_CHRONOS3)      *
-      (1 + e_sexf_cl                * SEXF)                *
-      (1 + e_hepimp_cl              * HEPIMP)              *
-      (1 + e_region_japan_cl        * REGION_JAPAN)
+    cl <- exp(lcl + etalcl) * (BSA / 1.88)^cov_bsa_cl *
+      (1 + cov_conmed_rifampicin_cl   * CONMED_RIFAMPICIN)   *
+      (1 + cov_conmed_itraconazole_cl * CONMED_ITRACONAZOLE) *
+      (1 + cov_study_chronos3_cl      * STUDY_CHRONOS3)      *
+      (1 + cov_sexf_cl                * SEXF)                *
+      (1 + cov_hepimp_cl              * HEPIMP)              *
+      (1 + cov_region_japan_cl        * REGION_JAPAN)
 
-    vc <- exp(lvc + etalvc) * (BSA / 1.88)^e_bsa_vc *
-      (1 + e_sexf_vc              * SEXF) *
-      (1 + e_conmed_rifampicin_vc * CONMED_RIFAMPICIN)
+    vc <- exp(lvc + etalvc) * (BSA / 1.88)^cov_bsa_vc *
+      (1 + cov_sexf_vc              * SEXF) *
+      (1 + cov_conmed_rifampicin_vc * CONMED_RIFAMPICIN)
 
-    q   <- exp(lq)   * (BSA / 1.88)^e_bsa_q
-    vp  <- exp(lvp)  * (BSA / 1.88)^e_bsa_vp
-    q2  <- exp(lq2)  * (BSA / 1.88)^e_bsa_q2
-    vp2 <- exp(lvp2) * (BSA / 1.88)^e_bsa_vp2
+    q   <- exp(lq)   * (BSA / 1.88)^cov_bsa_q
+    vp  <- exp(lvp)  * (BSA / 1.88)^cov_bsa_vp
+    q2  <- exp(lq2)  * (BSA / 1.88)^cov_bsa_q2
+    vp2 <- exp(lvp2) * (BSA / 1.88)^cov_bsa_vp2
 
     # ------------------------------------------------------------------
     # 2. Micro-constants.

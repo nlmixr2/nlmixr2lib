@@ -1,0 +1,9 @@
+names:
+- rhnk
+role: R-hydroxynorketamine, the R-enantiomer sibling of `shnk`.
+example_models: Kamp_2020_ketamine.R
+notes: Because only total HNK was assayed, `rhnk` and `shnk` carry identical disposition
+  parameters here; their separation is structural (different formation inputs from
+  the R- and S-norketamine chains) rather than a fitted kinetic difference.
+gloss: canonical R-hydroxynorketamine suffix
+section: Per-paper additions (2026-05-28 naming audit)

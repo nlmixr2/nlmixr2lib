@@ -1,0 +1,28 @@
+names:
+- PROTHROMBIN_BASE
+type: continuous
+scope: general
+units: nM
+description: Baseline plasma concentration of total prothrombin (coagulation factor
+  II, FII), measured per subject before the experiment or treatment. Time-fixed per
+  subject. In a thrombin-generation model it is the initial amount of substrate the
+  activation pathways convert to thrombin, so it enters as the initial condition of
+  a `prothrombin` state rather than as a multiplicative covariate effect.
+source_aliases:
+- alias: FII
+  note: '`FII` -- Ruiz 2025 Table 1 ("FII", nM) and the coagulation-factor nomenclature
+    generally.'
+  from: bullet
+example_models: Ruiz_2025_thrombin_generation.R
+notes: 'Reference: subject-specific measured baseline; it sets the initial condition
+  directly and has no centering value in the founding model. Spelled out rather than
+  `FII_BASE`, following the policy of spelling out new canonicals. Distinct from `NPT_BASE`,
+  which holds only the fully carboxylated (normal) prothrombin subfraction in mg/L:
+  under a vitamin-K antagonist NPT falls while total factor II changes comparatively
+  little, so the two columns are not interchangeable. Converting between nM and mg/L
+  needs the prothrombin molar mass (about 72 kDa) and is only meaningful for the same
+  analyte. Laboratories often report factor II as percent activity of normal pooled
+  plasma; that is an activity, not a concentration, and must not be placed in this
+  column without a documented conversion.'
+gloss: canonical for baseline total plasma prothrombin (factor II) concentration
+section: Coagulation / hemostasis biomarkers

@@ -206,24 +206,24 @@ Upton_2025_clofazimine <- function() {
     # --- Allometric exponents (Abdelwahab 2020 Supplementary data:
     # 'theta was fixed to 0.75 for clearance parameters (CL, Q1, Q2) and to
     # 1 for volume parameters (Vc, Vp1, Vp2)').
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of total body weight on clearance (unitless)")              # Abdelwahab 2020 ALLMCL_WT = (WT/TVWT)**0.75
-    e_wt_q <- fixed(0.75)
+    cov_wt_q <- fixed(0.75)
     label("Allometric exponent of total body weight on Q1 (unitless)")                     # Abdelwahab 2020 TVQ = THETA(2)*ALLMCL_WT
-    e_wt_q2 <- fixed(0.75)
+    cov_wt_q2 <- fixed(0.75)
     label("Allometric exponent of total body weight on Q2 (unitless)")                     # Abdelwahab 2020 TVQ2 = THETA(14)*ALLMCL_WT
-    e_wt_vp2 <- fixed(1)
+    cov_wt_vp2 <- fixed(1)
     label("Allometric exponent of total body weight on the shallow peripheral volume (unitless)")  # Abdelwahab 2020 TVV4 = THETA(15)*ALLMV_WT
-    e_ffm_vc <- fixed(1)
+    cov_ffm_vc <- fixed(1)
     label("Allometric exponent of fat-free mass on central volume (unitless)")             # Abdelwahab 2020 TVV = THETA(9)*ALLMV_FFM
-    e_fm_vp <- fixed(1)
+    cov_fm_vp <- fixed(1)
     label("Allometric exponent of fat mass on the deep peripheral volume (unitless)")      # Abdelwahab 2020 TVV3 = THETA(1)*ALLMV_FAT
 
     # --- CSF effect-compartment parameters, estimated in Upton 2025.
     # ke0 = log(2) / 55.4 = 0.0125 1/h, the S1 CSF $THETA 4 value.
     lke0 <- log(log(2) / 55.4)
     label("Plasma-to-CSF equilibration rate constant (1/h)")                   # Table S3 t1/2 Plasma-CSF 55.4 h (22.3-321); S1 CSF $THETA 4 KE0_CSF = 0.0125
-    lppc <- log(0.0013)
+    lkp_csf <- log(0.0013)
     label("CSF-to-plasma pseudo-partition coefficient (fraction)")             # Table S3 PPC CSF-Plasma 1.30x10-3 (1.13x10-3 to 1.47x10-3); S1 CSF $THETA 3 = 0.0013
 
     # --- Between-subject and between-occasion variability, all fixed
@@ -275,18 +275,18 @@ Upton_2025_clofazimine <- function() {
 
     # 2. Individual parameters (Abdelwahab 2020 control stream $PK, with
     # the reference sizes moved to the Upton 2025 cohort typical values).
-    cl <- exp(lcl + etalcl) * (WT / 52)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (FFM / 37.21)^e_ffm_vc
-    q <- exp(lq) * (WT / 52)^e_wt_q
-    vp <- exp(lvp + etalvp) * (FM / 13.019)^e_fm_vp
-    q2 <- exp(lq2) * (WT / 52)^e_wt_q2
-    vp2 <- exp(lvp2 + etalvp2) * (WT / 52)^e_wt_vp2
+    cl <- exp(lcl + etalcl) * (WT / 52)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (FFM / 37.21)^cov_ffm_vc
+    q <- exp(lq) * (WT / 52)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (FM / 13.019)^cov_fm_vp
+    q2 <- exp(lq2) * (WT / 52)^cov_wt_q2
+    vp2 <- exp(lvp2 + etalvp2) * (WT / 52)^cov_wt_vp2
     ka <- exp(lka + iov_ka)
     mtt <- exp(lmtt + iov_mtt)
     ntr <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot + iov_fdepot)
     ke0 <- exp(lke0)
-    ppc <- exp(lppc)
+    kp_csf <- exp(lkp_csf)
 
     kel <- cl / vc
     k12 <- q / vc
@@ -302,7 +302,7 @@ Upton_2025_clofazimine <- function() {
     d/dt(peripheral1) <- k12 * central - k21 * peripheral1
     d/dt(peripheral2) <- k13 * central - k31 * peripheral2
     Cc <- central / vc
-    d/dt(csf) <- ke0 * (ppc * Cc - csf)
+    d/dt(csf) <- ke0 * (kp_csf * Cc - csf)
     f(depot) <- 0
 
     # 4. Observations.

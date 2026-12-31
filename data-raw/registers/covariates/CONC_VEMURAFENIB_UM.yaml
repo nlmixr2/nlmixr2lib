@@ -1,0 +1,27 @@
+names:
+- CONC_VEMURAFENIB_UM
+type: continuous
+scope: specific
+units: uM
+description: Vemurafenib concentration applied to the culture medium of an in-vitro
+  melanoma cell-population experiment, supplied as an exogenous covariate (the control
+  input `u(t)` of the founding paper). Usually constant from time 0, but may change
+  over time to describe a switched or continuously varied exposure. Applied experimental
+  concentration in the in-vitro matrix; distinct from a state-derived plasma concentration
+  (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+source_aliases:
+- alias: u
+  note: '`u` -- Gevertz 2025 Methods Eqs 10-14 and 19 (applied dosage `u(t)`; `u_tilde
+    = log10(u)` in the optimal-control code).'
+  from: bullet
+example_models: Gevertz_2025_vemurafenib_invitro.R
+notes: 'Reference: selects the growth, drug-induced death and resistance-induction
+  rates by piecewise-linear interpolation in log10(concentration) between the fitted
+  concentrations 0.032, 0.32 and 3.2 uM; values outside that interval are held at
+  the nearest end, so a drug-free control is not represented. Founding experiment:
+  0.032, 0.1, 0.32, 1 and 3.2 uM. Specific scope because the value is bound to vemurafenib
+  and to the in-vitro culture design. Member of the in-vitro applied-drug-concentration
+  `CONC_<drug>_<units>` family (uM siblings `CONC_OXA_UM`, `CONC_SN38_UM`, `CONC_BAI_UM`).'
+gloss: canonical for in-vitro vemurafenib concentration applied to a melanoma cell
+  culture
+section: Drug exposure metrics

@@ -1,0 +1,33 @@
+names:
+- IL22
+type: continuous
+scope: general
+units: pg/mL
+description: 'Serum (or plasma) interleukin-22 (IL-22) concentration. Effector cytokine
+  produced downstream of IL-23 receptor signalling by Th17 / Th22 and innate lymphoid
+  cells; elevated in Crohn''s disease and ulcerative colitis and correlated with disease
+  activity. Both baseline and time-varying usages are covered; document per-model
+  in `covariateData[[IL22]]$notes` whether the column is baseline-only or time-varying.
+  Units: equivalent to ng/L; the two labels are numerically equivalent.'
+source_aliases:
+- alias: BIL22
+  note: '`BIL22`, `BLIL22`, `IL22_BASE` -- baseline IL-22 (used in NONMEM `$INPUT`
+    columns; the canonical drops the `B` / `BL` prefix per the `IL6` / `CRP` / `SCORE_EASI`
+    convention, with baseline-vs-time-varying status documented in per-model notes).'
+  from: bullet
+example_models: Zhang_2023_brazikumab_il22.R
+notes: 'Reference: used as the driver variable of a sigmoid Imax / Emax term rather
+  than as a multiplicative covariate. Reference (half-maximal) values observed: 22.8
+  pg/mL (Zhang 2023 brazikumab IB50 on the CDAI production-rate inhibition). Sibling
+  of `IL6`, but a biologically distinct cytokine and NOT an alias of it: IL-22 sits
+  downstream of IL-23 whereas IL-6 is an independent pro-inflammatory mediator, and
+  the two are measured on separate assays. Anti-IL-23 antibodies (brazikumab, risankizumab,
+  guselkumab, mirikizumab) block IL-23 signalling and thereby suppress downstream
+  IL-22 production, so for those drugs a post-dose IL-22 column is pharmacodynamically
+  driven rather than a stable baseline covariate -- record the assay (Zhang 2023 used
+  the R&D Systems Quantikine ELISA, quantifiable range 10-800 pg/mL in 100% serum)
+  and the baseline-vs-time-varying status in each consuming model''s `covariateData[[IL22]]$notes`.
+  Distinct from `CRP`, which Zhang 2023 fits as a parallel alternative predictive
+  biomarker in a separate model file.'
+gloss: canonical for serum interleukin-22 concentration
+section: Inflammation markers

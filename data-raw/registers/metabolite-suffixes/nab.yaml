@@ -1,0 +1,8 @@
+names:
+- nab
+role: Neutralising-antibody species suffix in immunogenicity-aware mAb popPK.
+example_models:
+- Pouzin_2022_tusamitamab.R
+- Pouzin_2023_tusamitamab.R
+gloss: canonical neutralising-antibody (NAb) suffix
+section: Metabolite / sibling-drug / payload suffixes

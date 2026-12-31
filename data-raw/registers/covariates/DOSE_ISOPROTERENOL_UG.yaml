@@ -1,0 +1,33 @@
+names:
+- DOSE_ISOPROTERENOL_UG
+type: continuous
+scope: specific
+units: ug
+description: Per-observation intravenous-bolus dose of isoproterenol (isoprenaline)
+  administered as a beta-adrenergic agonist probe during an isoproterenol sensitivity
+  test (IST), expressed in ug. Each observation row in the event table carries the
+  isoproterenol dose given immediately before the heart-rate response was sampled;
+  rows outside an IST challenge carry 0, which recovers the drug-free baseline heart
+  rate.
+source_aliases:
+- alias: D
+  note: '`D` -- used in `Hwang_2023_carvedilol.R` (Hwang 2023 equations (3) and (4)
+    and Fig. 1, where `D` is the isoproterenol dose driving the direct-effect Emax
+    heart-rate response).'
+  from: bullet
+example_models: Hwang_2023_carvedilol.R
+notes: 'Reference: none (continuous). Set to 0 for observation rows with no isoproterenol
+  challenge; the Emax term then vanishes and the readout reduces to the baseline `E0`.
+  Per-observation challenge-dose column for algebraic Emax agonist-challenge PD models,
+  following the `DOSE_AGT_UG` precedent (angiotensin challenge; Buchwalder-Csajka
+  1999). Differs from the standard rxode2 `AMT` / `EVID = 1` dosing column because
+  the challenge agonist has no PK compartment in the model: the dose enters `model()`
+  as a covariate symbol rather than via a dosing event. Hwang 2023 Fig. 1 draws an
+  isoproterenol compartment with an elimination rate constant `k`, but no value for
+  `k` is reported anywhere in the paper and the final-model equation printed in the
+  same figure is algebraic in the dose `D`, so the dose-as-covariate encoding is the
+  one the published parameters support. Specific scope because the semantics are tied
+  to isoproterenol sensitivity-test protocols; future beta-blocker IST extractions
+  should reuse this canonical.'
+gloss: canonical for per-observation isoproterenol challenge dose in ug
+section: Receptor-binding ligand selection and pharmacological-chain inputs

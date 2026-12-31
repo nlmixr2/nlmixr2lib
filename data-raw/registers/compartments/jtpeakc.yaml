@@ -1,0 +1,37 @@
+names:
+- jtpeakc
+role: Heart-rate-corrected J-Tpeak interval -- the early-repolarization segment of
+  the electrocardiogram from the end of the QRS complex (J point) to the global peak
+  of the T wave, corrected for heart rate as `J-Tpeakc = J-Tpeak / RR^0.58` with RR
+  in seconds -- in milliseconds, as a model PD output. Used as the observation variable
+  in concentration-effect models that separate early from late ventricular repolarisation
+  to distinguish pure hERG potassium channel block (which prolongs J-Tpeakc) from
+  multichannel block (calcium or late sodium current block preferentially shortens
+  it). In the founding examples it is a placebo-corrected change from baseline (DeltaDelta),
+  the semantic recorded in each model's `units$concentration` field.
+source_aliases:
+- alias: JTpc
+  note: '`J-Tpeakc`, `J-Tpeak c`, `JTpc` -- translate to `jtpeakc`.'
+  from: header
+- alias: jtpeakc
+  note: '`J-Tpeakc`, `J-Tpeak c`, `JTpc` -- translate to `jtpeakc`.'
+  from: header
+example_models:
+- Johannesen_2014_dofetilide_JTpeakc.R
+- Johannesen_2014_quinidine_JTpeakc.R
+notes: Lowercase bare name, ratified by the maintainers (operator sidecar `manacq_Johannesen_2014_clpt_2014_155`,
+  q3, 2026-12-24) to match the absolute ECG-interval PD-output family `pr` / `qrs`
+  / `rr` rather than the mixed-case `QTc` family, whose casing those entries describe
+  as a deliberate asymmetry that predates the lowercase convention. Like the `QTc`
+  family, and unlike the `<state>cfb` change-output names, the bare interval name
+  is reused as the observation name when the founding models observe a placebo-corrected
+  change from baseline (DeltaDelta) rather than an absolute interval; the per-model
+  `units` field records which semantic applies. The correction exponent 0.58 comes
+  from a pooled analysis of 34 thorough-QT studies (J-Tpeakc is heart-rate-corrected,
+  like `QTc`/`QTcF`, where `tpeaktend` is not). A change-from-baseline-named sibling
+  would be `jtpeakccfb`, but the founding set uses the bare name per the `QTc`-family
+  precedent. Residual error follows the standard per-output rule (`addSd` for a single-output
+  model, `addSd_jtpeakc` when multi-output). Distinct from `tpeaktend` (late repolarisation)
+  and from `QTc` (the whole corrected QT interval, J-Tpeakc + Tpeak-Tend).
+gloss: canonical heart-rate-corrected early-repolarization interval PD output
+section: Paper-specific PD-endpoint output states

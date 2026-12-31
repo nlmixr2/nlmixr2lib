@@ -1,0 +1,26 @@
+names:
+- APOE4_HOM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject carries two APOE-epsilon4 alleles (homozygous); 0 = otherwise
+  (non-carrier or heterozygote). Time-fixed per subject (germline genotype). Companion
+  to `APOE4_HET`; see that entry for the encoding rationale.
+reference_category: 0 = APOE-epsilon4 non-carrier.
+source_aliases:
+- alias: APOEGEN
+  note: '`APOEGEN` (categorical genotype column): derive `APOE4_HOM = as.integer(APOEGEN
+    == "Homozygous")`.'
+  from: bullet
+- alias: APOE4
+  note: '`APOE4` (raw CDISC coding 0 / 1 / 2 / 3): derive `APOE4_HOM = as.integer(APOE4
+    == 2)`.'
+  from: bullet
+example_models: Cao_2026_lecanemab.R
+notes: 'See `APOE4_HET`. APOE-epsilon4 homozygosity is the strongest common genetic
+  risk factor for late-onset Alzheimer''s disease and is separately labelled in the
+  anti-amyloid antibody programmes because of its association with amyloid-related
+  imaging abnormalities (ARIA), so papers frequently report it as its own stratum
+  rather than folding it into an allele count. Founding example: `Cao_2026_lecanemab.R`.'
+gloss: canonical for APOE-epsilon4 homozygote indicator
+section: Concomitant / prior medication

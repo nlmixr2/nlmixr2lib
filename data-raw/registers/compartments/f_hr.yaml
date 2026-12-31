@@ -1,0 +1,37 @@
+names:
+- f_hr
+role: 'Fractional increase in heart rate relative to the individual''s own maximal
+  increase: `f_hr(t) = deltaHR(t) / max(deltaHR)`, a unitless quantity bounded in
+  `[0, 1]`. Used as the observation variable in PK/PD models that normalise each subject''s
+  heart-rate excursion to their own maximum instead of modelling beats per minute,
+  so that `Emax` is a fraction rather than a bpm change. The authors of the founding
+  example interpret it as the probability of reaching an individual''s maximal heart
+  rate, which is why they fit Hill-type functions to it.'
+source_aliases:
+- alias: fBPM
+  note: '`fHRi,t`, `fBPM`, `fracBPM` (Wolowich 2025 supplement parameter tables) --
+    translate to `f_hr`.'
+  from: header
+- alias: fracBPM
+  note: '`fHRi,t`, `fBPM`, `fracBPM` (Wolowich 2025 supplement parameter tables) --
+    translate to `f_hr`.'
+  from: header
+- alias: f_hr
+  note: '`fHRi,t`, `fBPM`, `fracBPM` (Wolowich 2025 supplement parameter tables) --
+    translate to `f_hr`.'
+  from: header
+example_models:
+- Wolowich_2025_thc.R
+- Wolowich_2025_thc_11oh.R
+- Wolowich_2025_thc_gedm.R
+notes: 'Distinct from the bpm-valued heart-rate observable `HR` used by `Feng_2012_higenamine.R`,
+  `Hwang_2023_carvedilol.R` and the `Langdon_2010_PF00821385_*.R` pair -- do NOT use
+  `f_hr` for a model whose endpoint is beats per minute, and do not use `HR` for a
+  normalised endpoint, because the residual-error magnitude and `Emax` are on incomparable
+  scales. The `f` prefix carries its usual register meaning of "fraction" (`fdepot`,
+  `fm`, `ffo`). Residual error follows the standard per-output rule: `addSd_f_hr`.
+  Back-transforming to bpm requires the per-individual baseline and maximal delta-HR,
+  which are data-normalisation constants rather than fitted parameters, so a model
+  observing `f_hr` is not directly comparable to one observing `HR`.'
+gloss: canonical fractional heart-rate response
+section: Standard clinical PD-output biomarkers

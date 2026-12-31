@@ -71,17 +71,17 @@ table collects them.
 | `lvp` (steady-state Vp/F) | log(151 L) | Table 1 |
 | `lka` | log(1.38 1/h) | Table 1 |
 | `ld1` (zero-order release duration) | log(0.27 h) | Table 1 'Tlag', footnote 'zero-order release duration (lag-time)' |
-| `e_multi_dose_pt_f` | 0.50 | Table 1 'Steady-state fold change in Frel' |
-| `e_md_cl` | 1.66 | Table 1 'Steady-state fold change in CL' |
-| `e_dose_fdepot` | -0.49 | Table 1 'Dose-Frel exponent'; reference 500 mg from Figure 2 |
-| `e_wt_vc` | 0.92 | Table 1; reference 74.2 kg from Figure 2b |
-| `e_alb_base_cl`, `e_alb_ratio_cl` | 0.82, 0.99 | Table 1; reference 37 g/L from Figure 2 |
-| `e_alb_base_vc`, `e_alb_ratio_vc` | 0.73, 1.1 | Table 1 |
-| `e_conmed_voriconazole_cl` | 0.64 | Table 1 |
-| `e_conmed_fluconazole_cl` | 0.59 | Table 1 |
-| `e_conmed_posaconazole_cl` | 0.65 | Table 1 |
-| `e_conmed_cyp3a4_inh_modstrong_cl` | 0.92 | Table 1 'other moderate/strong CYP3A inhibitors' |
-| `e_conmed_cyp3a4_inh_weak_cl` | 1.04 | Table 1 'mild CYP3A inhibitors' |
+| `cov_multi_dose_pt_f` | 0.50 | Table 1 'Steady-state fold change in Frel' |
+| `cov_md_cl` | 1.66 | Table 1 'Steady-state fold change in CL' |
+| `cov_dose_fdepot` | -0.49 | Table 1 'Dose-Frel exponent'; reference 500 mg from Figure 2 |
+| `cov_wt_vc` | 0.92 | Table 1; reference 74.2 kg from Figure 2b |
+| `cov_alb_base_cl`, `cov_alb_ratio_cl` | 0.82, 0.99 | Table 1; reference 37 g/L from Figure 2 |
+| `cov_alb_base_vc`, `cov_alb_ratio_vc` | 0.73, 1.1 | Table 1 |
+| `cov_conmed_voriconazole_cl` | 0.64 | Table 1 |
+| `cov_conmed_fluconazole_cl` | 0.59 | Table 1 |
+| `cov_conmed_posaconazole_cl` | 0.65 | Table 1 |
+| `cov_conmed_cyp3a4_inh_modstrong_cl` | 0.92 | Table 1 'other moderate/strong CYP3A inhibitors' |
+| `cov_conmed_cyp3a4_inh_weak_cl` | 1.04 | Table 1 'mild CYP3A inhibitors' |
 | `etalcl`, `etalvc`, `etalka` | 0.35^2, 0.47^2, 1.08^2 | Table 1 BSV CV% 35, 47, 108 |
 | `expSd` | 0.26 | Table 1 'Log-additive CV%' = 26 |
 | First-dose step `cl * 1.66^(MULTI_DOSE_PT - 1)`, `F * 0.50^(MULTI_DOSE_PT - 1)` | n/a | Results 'Final population PK model'; Figure 1a; Figure S1c |

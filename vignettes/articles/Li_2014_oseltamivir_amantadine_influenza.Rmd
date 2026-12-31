@@ -84,10 +84,10 @@ Supplementary Table S3. Paper parameter K numbers are kept in each `label()`.
 | `lic50_oselcarb` (1/K17) | log(1/0.0445) ng/mL | log(1/0.0237) | Table S2; Table S1 footnote d |
 | `lic50_amantadine` (1/K22) | log(1/0.07987) ng/mL | log(1/0.25710) | Table S2; Table S1 footnote b |
 | `lbeta` (K11, epithelial infection) | log(1.04e-5) | log(4.74e-6) | Table S2 |
-| `lk_eclipse` (K13, eclipse transition) | log(0.06191) 1/h | log(0.11661) | Table S2 |
+| `lktr_eclipse` (K13, eclipse transition) | log(0.06191) 1/h | log(0.11661) | Table S2 |
 | `ldelta` (K14, infected-cell death) | log(0.4196) 1/h | log(0.35438) | Table S2 |
 | `lp_virus` (K16, virus release) | log(0.00231) | log(0.000933) | Table S2 |
-| `lc_virus` (K18, virus elimination) | log(0.6007) 1/h | log(0.31658) | Table S2 |
+| `lkel_virus` (K18, virus elimination) | log(0.6007) 1/h | log(0.31658) | Table S2 |
 | `lk_ifn_ctl` (K24) | log(0.01439) | -- | Table S2 |
 | `lkdeg_ifn` (K25) | log(1.856) 1/h | -- | Table S2 |
 | `lk_protect` (K26) | log(0.0003995) | -- | Table S2 |

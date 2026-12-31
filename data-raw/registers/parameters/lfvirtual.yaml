@@ -1,0 +1,9 @@
+names:
+- lfvirtual
+type: paper-named-param
+role: Log-transformed bioavailability of a virtual pre-dose.
+example_models:
+- Preijers_2018_factorix.R
+- deJager_2020_factorviii.R
+gloss: canonical log-transformed bioavailability of a virtual pre-dose
+section: Paper-named mechanistic parameters

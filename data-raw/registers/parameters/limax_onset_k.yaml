@@ -1,0 +1,18 @@
+names:
+- limax_onset_k
+type: log-transformed-pk
+role: Log of the rate coefficient `beta1` (1 / time) of the time-dependent maximal
+  inhibition `imax(t) = imax / (1 + imax_onset_w * exp(-imax_onset_k * t))`. Bare
+  form `imax_onset_k`.
+source_aliases:
+- alias: beta1
+  note: '`beta1` -- Kosinsky 2026 Equation (3), Tables 3-4 (''Rate coefficient of
+    Imax growth'', 1/day).'
+  from: bullet
+example_models:
+- Kosinsky_2026_olokizumab_das28crp.R
+- Kosinsky_2026_olokizumab_cdai.R
+notes: Sibling of [[imax_onset_w]]. Distinct from `lemax_exp_kdes`, which belongs
+  to the exponential-relaxation form.
+gloss: canonical log-transformed rate coefficient of a rising maximal inhibition
+section: Paper-named mechanistic parameters

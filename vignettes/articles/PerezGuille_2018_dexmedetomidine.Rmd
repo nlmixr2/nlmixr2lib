@@ -56,8 +56,8 @@ table below collects them in one place.
 | `lvc` (V1 at 70 kg) | `log(21.9)` L | Table 2: theta_V1 = 21.9 (RSE 17%) |
 | `lq`  (Q  at 70 kg) | `log(75.8)` L/h | Table 2: theta_Q = 75.8 (RSE 12%) |
 | `lvp` (V2 at 70 kg) | `log(81.2)` L | Table 2: theta_V2 = 81.2 (RSE 9%) |
-| `e_wt_cl`, `e_wt_q` | `fixed(0.75)` | Table 2: beta_Cl = beta_Q = 0.75 (fixed; allometric) |
-| `e_wt_vc`, `e_wt_vp` | `fixed(1)` | Table 2: beta_V1 = beta_V2 = 1.0 (fixed; allometric) |
+| `cov_wt_cl`, `cov_wt_q` | `fixed(0.75)` | Table 2: beta_Cl = beta_Q = 0.75 (fixed; allometric) |
+| `cov_wt_vc`, `cov_wt_vp` | `fixed(1)` | Table 2: beta_V1 = beta_V2 = 1.0 (fixed; allometric) |
 | `limax_hr` (HR Imax) | `log(0.289)` | Table 3 (HR): Imax = 28.9% (RSE 8%) |
 | `lic50_hr` (HR IC50) | `log(0.552)` ng/mL | Table 3 (HR): IC50 = 0.552 (RSE 10%) |
 | `lhill_hr` (HR gamma) | `log(1.86)` | Table 3 (HR): gamma = 1.86 (RSE 17%) |
@@ -268,8 +268,9 @@ PKNCA is run on the simulated plasma profiles using the single-dose
 recipe, with a treatment grouping for the cohort summary.
 
 ```{r pknca}
+stopifnot(all(is.finite(sim_cc$Cc)))
 sim_nca <- sim_cc |>
-  dplyr::filter(time <= total_h, !is.na(Cc)) |>
+  dplyr::filter(time <= total_h) |>
   dplyr::select(id, time, Cc, treatment)
 
 dose_df <- events |>
@@ -368,7 +369,7 @@ the cohort weight distribution (CL scales as `(WT/70)^0.75`) and the
   is trivial and either parameterisation is defensible. This entry
   encodes the allometric model (Table 2 footnote a) because it is the
   Methods-stated primary structural form. Users wanting the proportional
-  variant can swap the four `e_wt_*` exponents to `fixed(1)`.
+  variant can swap the four `cov_wt_*` exponents to `fixed(1)`.
 - **Allometric exponents fixed a priori.** Per Methods, the PWR
   exponents 0.75 (clearance terms) and 1 (distribution volumes) are
   theoretical allometric values fixed before estimation. They are

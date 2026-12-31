@@ -88,14 +88,14 @@ source location. They are collected here for review.
 | `lcl` modafinil | alpha*beta/k21 x V1/F = 0.0427 L/h/kg | Table II `alpha` 0.28, `beta` 0.053, `k21` 0.132; footnote `Modafinil CL = 0.043 L/h/kg` |
 | `lq` modafinil | (alpha+beta-k21-ke) x V1/F = 0.0337 L/h/kg | Derived from Table II `alpha`, `beta`, `k21` |
 | `lvp` modafinil | (Q/F)/k21 = 0.2550 L/kg | Derived from Table II `alpha`, `beta`, `k21` |
-| `e_wt_vc` | -0.003 L/kg per kg | Table II, `Weight effect on Vd/F` |
-| `e_study1_vc` | +0.13 L/kg | Table II, `Vd/F Armodafinil (Study 1)`, footnote a |
+| `cov_wt_vc` | -0.003 L/kg per kg | Table II, `Weight effect on Vd/F` |
+| `cov_study1_vc` | +0.13 L/kg | Table II, `Vd/F Armodafinil (Study 1)`, footnote a |
 | `etalka` | SD 0.66 -> var 0.4356 | Table II, `SD(eta_ka)` |
 | `etalvc` | SD 0.18 -> var 0.0324 | Table II, `SD(eta_V/F)` |
 | `addSd` | 0.7 ug/mL | Table II, `SD(eps)` |
 | `b0`, `b1`, `b2`, `b3` | -1.67, 0.15, 0.048, -0.0065 | Table III, rows `b0 log`-`b3 log` |
-| `e_wt_hazard` | 0.004 per kg | Table III, `Body weight log`, footnote b |
-| `e_study8_hazard` | 0.42 | Table III, `delta log (effect of Study 8 with modafinil)` |
+| `cov_wt_hazard` | 0.004 per kg | Table III, `Body weight log`, footnote b |
+| `cov_study8_hazard` | 0.42 | Table III, `delta log (effect of Study 8 with modafinil)` |
 | `lec50` | 1.53 (EC50 = 4.6 ug/mL) | Table III, `Log EC50` / `EC50` |
 | `etab0` | variance 0.77 | Table III, `sigma_eta^2 log` |
 

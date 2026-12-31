@@ -47,8 +47,8 @@ mod <- readModelDb("BorsukDeMoor_2020_caspofungin")
 ui <- rxode2::rxode(mod)
 theta <- ui$theta
 omega <- ui$omega
-cl_typ <- exp(theta[["lcl"]]) * c(1, theta[["e_occ2_cl"]], theta[["e_occ3_cl"]])
-vc_typ <- exp(theta[["lvc"]]) * c(1, theta[["e_occ2_vc"]], theta[["e_occ3_vc"]])
+cl_typ <- exp(theta[["lcl"]]) * c(1, theta[["cov_occ2_cl"]], theta[["cov_occ3_cl"]])
+vc_typ <- exp(theta[["lvc"]]) * c(1, theta[["cov_occ2_vc"]], theta[["cov_occ3_vc"]])
 
 # The ratio encoding must give back the three published typical values.
 stopifnot(
@@ -81,11 +81,11 @@ discarded).
 | Structure: two-compartment, IV, linear elimination | -- | Results, first paragraph |
 | Occasion-specific typical CL and V1 | -- | Results, second and third paragraphs; Abstract |
 | `lcl` (CL day 1) | 0.563 L/h | Table 2, 'theta CL day 1' |
-| `e_occ2_cl` (CL day 2 / day 1) | 0.737 / 0.563 | Table 2, 'theta CL day 2' |
-| `e_occ3_cl` (CL day 3 / day 1) | 1.01 / 0.563 | Table 2, 'theta CL day 3' |
+| `cov_occ2_cl` (CL day 2 / day 1) | 0.737 / 0.563 | Table 2, 'theta CL day 2' |
+| `cov_occ3_cl` (CL day 3 / day 1) | 1.01 / 0.563 | Table 2, 'theta CL day 3' |
 | `lvc` (V1 day 1) | 6.04 L | Table 2, 'theta V1 day 1' |
-| `e_occ2_vc` (V1 day 2 / day 1) | 7.32 / 6.04 | Table 2, 'theta V1 day 2' |
-| `e_occ3_vc` (V1 day 3 / day 1) | 7.70 / 6.04 | Table 2, 'theta V1 day 3' |
+| `cov_occ2_vc` (V1 day 2 / day 1) | 7.32 / 6.04 | Table 2, 'theta V1 day 2' |
+| `cov_occ3_vc` (V1 day 3 / day 1) | 7.70 / 6.04 | Table 2, 'theta V1 day 3' |
 | `lq` (Q) | 1.31 L/h | Table 2, 'theta Q' |
 | `lvp` (V2) | 5.13 L | Table 2, 'theta V2' |
 | `etalcl` | 24.7% CV | Table 2, 'omega2 CL' |
@@ -449,8 +449,8 @@ and 1.8% here.
 
 * **Occasion-specific typical values as ratios.** The paper estimated three
   separate typical CL and V1 values. The model carries the day-1 value as
-  `lcl` / `lvc` and the day-2 and day-3 values as ratios (`e_occ2_cl`,
-  `e_occ3_cl`, `e_occ2_vc`, `e_occ3_vc`) written from the published estimates;
+  `lcl` / `lvc` and the day-2 and day-3 values as ratios (`cov_occ2_cl`,
+  `cov_occ3_cl`, `cov_occ2_vc`, `cov_occ3_vc`) written from the published estimates;
   the three typical values are identical to Table 2.
 * **Occasions beyond day 3.** The study sampled three occasions only, and the
   paper notes it cannot tell whether the rise in clearance stops after

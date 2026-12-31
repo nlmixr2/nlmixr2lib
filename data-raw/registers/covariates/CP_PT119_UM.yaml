@@ -1,0 +1,30 @@
+names:
+- CP_PT119_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Free concentration of the saFabI (S. aureus FabI enoyl-ACP reductase)
+  diphenyl-ether inhibitor at the target site, supplied directly as a covariate column
+  rather than computed from a coupled PK model. Founding use is in-vitro: the inhibitor
+  concentration `[I]` in the growth medium during a post-antibiotic-effect (PAE) exposure,
+  driving slow-onset uncompetitive enzyme engagement through `[I]/Ki = CP_PT119_UM
+  * pm_ki` (the fitted pm/Ki folds in a permeability factor relating medium to intracellular
+  concentration). The column is defined generally, so an in-vivo free (unbound) plasma
+  concentration can use the same name; the per-model `covariateData` entry states
+  which sense is required. Named for PT119, the default parameterised inhibitor. Units:
+  equivalent to uM.'
+example_models: Daryaee_2016_PT119.R
+notes: 'Reference: enters the target-engagement rate `kappa = k4 * (1 + CP_PT119_UM
+  * pm_ki / beta)` (eqn S10). Set to 0 for drug-free growth controls and after washout,
+  at which `kappa = k4` and the enzyme-substrate complex fraction relaxes to its uninhibited
+  value `1/beta`. Reference values: 1x-16x MIC exposures for 1 h (MIC of PT119 = 2
+  uM; Table 1) in the PAE assay (Daryaee 2016 Methods ''Post-antibiotic effect'').
+  Specific scope; saFabI-inhibitor-specific. Follows the established `CP_<drug>_<units>`
+  family and the same reuse-for-a-non-plasma-matrix pattern that `CP_RIF_UM` established
+  for a culture medium and that [[CP_STA_UM]] established for an in-vitro enzyme-inhibition
+  incubation. The token is the compound code PT119 (no INN exists for this research
+  diphenyl ether); the other saFabI inhibitors in the paper (PT55, PT447, SKTS1) reuse
+  this column with their own parameter sets.'
+gloss: canonical for the saFabI inhibitor concentration at the target site in a drug-target-kinetics
+  PD model
+section: Receptor-binding ligand selection and pharmacological-chain inputs

@@ -1,0 +1,310 @@
+---
+title: "Teriparatide (Satterwhite 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Teriparatide (Satterwhite 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Satterwhite_2010_teriparatide"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Satterwhite_2010_teriparatide"))$description`
+* Article: <https://doi.org/10.1007/s00223-010-9424-6>
+
+Teriparatide (recombinant human parathyroid hormone, rhPTH[1-34]) is a skeletal
+anabolic agent given as a once-daily subcutaneous injection for osteoporosis.
+Satterwhite and colleagues characterised its pharmacokinetics and the resulting
+transient serum-calcium response in the Fracture Prevention Trial, coupling a
+one-compartment PK model to an indirect-response PK/PD model in which the
+teriparatide concentration stimulates the zero-order production of serum calcium.
+
+# Population
+
+The PK/PD analysis dataset comprised 1,282 teriparatide and 3,085 serum calcium
+concentrations from 360 postmenopausal women with osteoporosis who received
+teriparatide 20 ug subcutaneously once daily (Methods, *PK-PD Model*). Age ranged
+from 49 to 85 years (10th-90th percentile 60-77) and body weight from 39.5 to
+120 kg (10th-90th percentile 51-80). Baseline serum calcium was 9.2 mg/dL
+(SD 0.38, range 8.28-10.6). PK sampling was sparse: a single sample per patient
+per visit, within prespecified postdose windows.
+
+The same information is available programmatically via the model's `population`
+metadata (`readModelDb("Satterwhite_2010_teriparatide")()$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()`
+entry in `inst/modeldb/specificDrugs/Satterwhite_2010_teriparatide.R`. The table
+collects them in one place; all values are from Satterwhite 2010 Results.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lka` (Ka) | 0.63 1/h (30% CV) | Results, *Teriparatide PK* |
+| `lcl` (CL/F) | 62 L/h (46% CV) | Results, *Teriparatide PK* |
+| `lvc` (V/F) | 7.8 L (107% CV) | Results, *Teriparatide PK* |
+| `propSd` / `addSd` (teriparatide) | 40% / 16 pg/mL (SD) | Results, *Teriparatide PK* |
+| `lrbase` (Ca0) | 9.2 mg/dL (3.0% CV) | Results, *Calcium PD* |
+| `lkout` (Kout) | 0.12 1/h | Results, *Calcium PD* |
+| `lemax` (Emax) | 19.5% = 0.195 (62% CV) | Results, *Calcium PD* |
+| `lec50` (EC50) | 54 pg/mL | Results, *Calcium PD* |
+| `propSd_ca` (calcium) | 4.0% | Results, *Calcium PD* |
+| `d/dt(depot)`, `d/dt(central)` | n/a | Methods, *PK Model* (1-cmt, first-order absorption + elimination) |
+| `d/dt(ca)` (indirect response) | n/a | Methods, *PK-PD Model*, Eq. 1 |
+| `kin = kout * rbase` | 1.1 mg/(dL*h) | Results, *Calcium PD* (Kin = 1.1 = 0.12 * 9.2) |
+
+The calcium turnover equation (Satterwhite 2010 Eq. 1) is
+
+$$\frac{\mathrm{dCa}}{\mathrm{d}t} = K_\mathrm{in}\left[1 + \frac{E_\max\,C_\mathrm{TPTD}}{EC_{50} + C_\mathrm{TPTD}}\right] - K_\mathrm{out}\,C_\mathrm{Ca}$$
+
+with `Kin = Kout * Ca0` fixing the drug-free baseline as the steady state.
+
+# Virtual cohort
+
+Original observed data are not publicly available. The figures below use a
+virtual cohort receiving the marketed 20 ug/day regimen. No covariates enter the
+final model (none were retained on the calcemic response, and the small PK
+covariate effects are not implemented; see *Assumptions and deviations*), so the
+cohort is defined by the dosing regimen alone.
+
+```{r cohort}
+# rxode2's simulation RNG is partitioned per solver thread, so a stochastic
+# cohort is reproducible on this machine but not identical across thread counts.
+# Every assertion below is on a deterministic (zeroRe) typical-value solve or on
+# a robust central statistic, so none depends on the drawn cohort.
+rxSetSeed(1234)
+n_sub <- 200L
+
+# 30 once-daily 20 ug subcutaneous doses; sample the last interval densely.
+# Observation records sit on an endpoint compartment ("ca") so rxSolve returns
+# both model outputs (teriparatide Cc and serum calcium ca) as columns.
+make_events <- function(n, dense = TRUE) {
+  grid <- if (dense) seq(0, 720, by = 0.1) else seq(0, 720, by = 0.5)
+  ev <- et(amt = 20, cmt = "depot", ii = 24, addl = 29)
+  ev <- et(ev, grid, cmt = "ca")
+  et(ev, id = seq_len(n))
+}
+```
+
+# Simulation
+
+```{r simulate}
+mod <- readModelDb("Satterwhite_2010_teriparatide")
+
+# Typical-value (deterministic) trajectory for figure replication and the
+# structural gates.
+mod_typ <- rxode2::zeroRe(mod)
+sim_typ <- as.data.frame(rxode2::rxSolve(mod_typ, make_events(1L)))
+sim_typ$tad <- sim_typ$time - 696 # time since the last (steady-state) dose
+
+# Stochastic cohort for the visual predictive check.
+sim_pop <- as.data.frame(rxode2::rxSolve(mod, make_events(n_sub)))
+sim_pop$tad <- sim_pop$time - 696
+sim_last <- dplyr::filter(sim_pop, tad >= 0)
+```
+
+# Replicate published figures
+
+## Figure 3 - typical teriparatide and calcium profile
+
+```{r figure-3}
+# Replicates Figure 3 of Satterwhite 2010: the model-predicted teriparatide
+# concentration-time profile and the resulting serum-calcium response over one
+# 24 h dosing interval at steady state.
+fig3 <- dplyr::filter(sim_typ, tad >= 0)
+sc <- max(fig3$Cc) / (max(fig3$ca) - 8) # scale calcium onto the Cc axis
+
+ggplot(fig3, aes(tad)) +
+  geom_line(aes(y = Cc, colour = "Teriparatide (pg/mL)")) +
+  geom_line(aes(y = (ca - 8) * sc, colour = "Serum calcium (mg/dL)")) +
+  scale_y_continuous(
+    name = "Teriparatide (pg/mL)",
+    sec.axis = sec_axis(~ . / sc + 8, name = "Serum calcium (mg/dL)")
+  ) +
+  labs(
+    x = "Time since last dose (h)", colour = NULL,
+    title = "Figure 3 - typical teriparatide and calcium response",
+    caption = "Replicates Figure 3 of Satterwhite 2010."
+  ) +
+  theme(legend.position = "top")
+```
+
+## Figure 1 - serum-calcium visual predictive check
+
+```{r figure-1}
+# Replicates Figure 1a of Satterwhite 2010: observed serum calcium vs. time
+# since the last teriparatide 20 ug dose. Shown here as a VPC envelope.
+sim_last |>
+  group_by(tad) |>
+  summarise(
+    Q05 = quantile(ca, 0.05),
+    Q50 = quantile(ca, 0.50),
+    Q95 = quantile(ca, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, Q50)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.25) +
+  geom_line() +
+  geom_hline(yintercept = c(8.2, 10.6), linetype = "dashed") +
+  labs(
+    x = "Time since last dose (h)", y = "Serum calcium (mg/dL)",
+    title = "Figure 1a - serum calcium VPC",
+    caption = "Replicates Figure 1a of Satterwhite 2010 (dashed = normal range)."
+  )
+```
+
+# PKNCA validation (teriparatide)
+
+Teriparatide PK is absorption rate-limited: with Ka = 0.63 1/h much smaller than
+the elimination rate constant (CL/F / V/F = `r round(62 / 7.8, 1)` 1/h), the
+terminal decline is governed by absorption, giving a flip-flop half-life of
+ln(2)/0.63 = `r round(log(2) / 0.63, 2)` h, consistent with the observed ~1 h.
+
+```{r pknca}
+# Typical-value single-interval NCA (last steady-state dose).
+sim_nca <- sim_typ |>
+  dplyr::filter(tad >= 0) |>
+  dplyr::transmute(id = 1L, time = tad, Cc, treatment = "20 ug")
+
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+
+dose_df <- data.frame(id = 1L, time = 0, amt = 20, treatment = "20 ug")
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+
+intervals <- data.frame(
+  start = 0, end = 24,
+  cmax = TRUE, tmax = TRUE, half.life = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_wide <- tidyr::pivot_wider(
+  as.data.frame(nca_res$result),
+  id_cols = treatment, names_from = PPTESTCD, values_from = PPORRES
+)
+```
+
+## Comparison against the published PK
+
+```{r nca_compare}
+nca_wide |>
+  dplyr::transmute(
+    "Parameter group" = treatment,
+    "Cmax (pg/mL)" = round(cmax, 1),
+    "Tmax (min)" = round(tmax * 60, 1),
+    "t1/2 (h)" = round(half.life, 2)
+  ) |>
+  knitr::kable(
+    caption = paste(
+      "Simulated typical teriparatide NCA vs. Satterwhite 2010:",
+      "Tmax < 30 min (paper: within 30 min) and t1/2 ~1 h (paper: 1 h)."
+    )
+  )
+
+# Structural gates: a mis-transcribed Ka, CL/F or V/F moves these out of range.
+stopifnot(
+  nca_wide$tmax * 60 < 30, # paper: Cmax within 30 min
+  abs(nca_wide$half.life - 1) < 0.3 # paper: half-life of 1 h
+)
+```
+
+# Calcium PD validation
+
+Serum calcium is an endogenous turnover state, so PKNCA is not the right check.
+Instead we confirm (1) the drug-free steady state holds at the reported baseline,
+and (2) the drug-driven calcemic response reproduces the paper's magnitude,
+timing and recovery.
+
+## Steady-state hold (no drug)
+
+```{r ca-ss}
+ev_ss <- et(amt = 0, time = 0, cmt = "ca")
+ev_ss <- et(ev_ss, seq(0, 240, by = 1), cmt = "ca")
+ss <- as.data.frame(rxode2::rxSolve(mod_typ, ev_ss))
+# Without teriparatide, calcium must stay at Ca0 = 9.2 mg/dL indefinitely.
+stopifnot(diff(range(ss$ca)) < 1e-6, abs(ss$ca[1] - 9.2) < 1e-6)
+```
+
+## Drug-driven calcemic response
+
+```{r ca-response}
+fig3 <- dplyr::filter(sim_typ, tad >= 0)
+ca_base <- fig3$ca[fig3$tad == 0]
+ca_peak <- max(fig3$ca)
+tad_peak <- fig3$tad[which.max(fig3$ca)]
+ca_24 <- fig3$ca[which.min(abs(fig3$tad - 24))]
+
+ca_summary <- data.frame(
+  Quantity = c(
+    "Steady-state predose (mg/dL)", "Peak (mg/dL)", "Peak increase (mg/dL)",
+    "Time of peak (h)", "Calcium at 24 h (mg/dL)"
+  ),
+  Simulated = round(c(ca_base, ca_peak, ca_peak - ca_base, tad_peak, ca_24), 3),
+  Published = c("~9.2 (drug-free Ca0)", "-", "median 0.4", "~4.25", "-> predose")
+)
+knitr::kable(ca_summary, caption = "Typical calcemic response vs. Satterwhite 2010.")
+
+# Structural gates (typical-value; robust across machines). The drug-free
+# baseline Ca0 = 9.2 is pinned exactly by the steady-state-hold test above; the
+# steady-state predose (ca_base) sits slightly higher because daily dosing nets a
+# small production surplus (the paper reports predose calcium +0.09 to +0.2 mg/dL
+# above baseline at 6-12 months). The peak increase is a per-subject, Emax-driven
+# quantity (62% CV), so it is gated with a loose band around the typical value
+# rather than at the paper's population median of 0.4.
+stopifnot(
+  ca_base > 9.2 && ca_base < 9.4, # SS predose: modest accumulation above Ca0
+  tad_peak > 3.5 && tad_peak < 5.5, # paper: maximum at ~4.25 h
+  (ca_peak - ca_base) > 0.25 && (ca_peak - ca_base) < 0.5, # modest transient rise
+  abs(ca_24 - ca_base) < 0.02 # paper: returns to predose by 16-24 h
+)
+```
+
+# Assumptions and deviations
+
+- **Body weight and injection site on Ka are not implemented.** Both were
+  statistically significant on the teriparatide absorption rate constant in the
+  authors' final PK model, but the paper prints only qualitative effect sizes
+  (thigh ~21% slower absorption than abdomen; a 26% Cmax reduction and 2.3-min
+  Tmax prolongation across the 10th-90th weight percentiles) and gives neither
+  the functional form nor the fitted coefficients, and neither the
+  reference-category Ka. The authors judged both effects not clinically
+  meaningful (no effect on systemic exposure or on the calcemic response). They
+  are therefore recorded in `covariatesDataExcluded` and the reported typical
+  Ka = 0.63 1/h is used. The FDA clinical-pharmacology review for Forteo
+  (NDA 21-318) may hold the fitted covariate equations; it was not transcribed
+  for this extraction.
+- **Zero-order calcium production is derived as `Kin = Kout * Ca0`** so that the
+  drug-free baseline is an exact steady state. The paper reports Kin = 1.1
+  mg/(dL*h) independently, equal to 0.12 * 9.2 = 1.10; the two agree.
+- **Interpatient variability** is carried only on the parameters for which the
+  paper reports a CV: Ka (30%), CL/F (46%), V/F (107%), baseline calcium (3.0%),
+  and Emax (62%). Kout, EC50 and Kin carry no IIV, as none was reported.
+- **Sequential estimation.** The paper fitted the PK model first and fixed its
+  final parameters during the PK/PD estimation. Because the PK parameters are
+  genuine population estimates (reported with standard errors), they are encoded
+  as estimated parameters here rather than wrapped in `fixed()`.
+- **Residual error.** Teriparatide uses a combined proportional (40%) plus
+  additive (16 pg/mL SD) error; serum calcium uses a proportional (4.0%) error.
+- The population median calcium increase simulated here (~0.31 mg/dL) is modestly
+  below the paper's reported observed median of 0.4 mg/dL; the observed median is
+  a postdose-window sample that includes residual measurement variability. The
+  typical-value structural model is encoded faithfully and not tuned to the
+  observed median.
+- No correction or erratum to Satterwhite 2010 was found as of 2026-12-24.

@@ -68,8 +68,8 @@ LongBoyle_2015_busulfan <- function() {
     # Allometric exponents on WT, both fixed at canonical values per the paper
     # ("Exponent for effect of weight on CL in: 0.75 (fixed)" and "Exponent for
     # effect of weight on V c: 1 (fixed)", Long-Boyle 2015 Table 3).
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent on CLin (unitless)")  # Long-Boyle 2015 Table 3
-    e_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc (unitless)")    # Long-Boyle 2015 Table 3
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent on CLin (unitless)")  # Long-Boyle 2015 Table 3
+    cov_wt_vc <- fixed(1)    ; label("Allometric exponent on Vc (unitless)")    # Long-Boyle 2015 Table 3
 
     # Hockey-stick AGE effect on CLin (Long-Boyle 2015 p. 240 CLin equations).
     # The breakpoint is fixed at 12 yrs (Table 3: "BP ... 12 (fixed)"). Below
@@ -78,8 +78,8 @@ LongBoyle_2015_busulfan <- function() {
     # (peak). Above the breakpoint the multiplier is the peak times
     # (1 + SL>bp * (AGE - 12)), with SL>bp = -0.0138 per yr producing a slow
     # decline back toward the structural baseline.
-    e_age_le12 <-  0.032   ; label("Slope of AGE effect on CLin for AGE <= 12 yrs (1/year)")  # Long-Boyle 2015 Table 3 (SL,bp; RSE 32 percent)
-    e_age_gt12 <- -0.0138  ; label("Slope of AGE effect on CLin for AGE >  12 yrs (1/year)")  # Long-Boyle 2015 Table 3 (SL>bp; RSE 46 percent)
+    cov_age_le12 <-  0.032   ; label("Slope of AGE effect on CLin for AGE <= 12 yrs (1/year)")  # Long-Boyle 2015 Table 3 (SL,bp; RSE 32 percent)
+    cov_age_gt12 <- -0.0138  ; label("Slope of AGE effect on CLin for AGE >  12 yrs (1/year)")  # Long-Boyle 2015 Table 3 (SL>bp; RSE 46 percent)
 
     # Correlated IIV on CLin and Vc. Paper reports IIV as %CV (22 percent on
     # CLin, 29 percent on Vc) and correlation coefficient 0.42 between CLin
@@ -103,19 +103,19 @@ LongBoyle_2015_busulfan <- function() {
     # Hockey-stick AGE effect on CLin (Long-Boyle 2015 p. 240 explicit
     # equations). The piecewise multiplicative form combines into a single
     # smooth expression using min(AGE, 12) and max(AGE - 12, 0):
-    #   AGE <= 12: factor = 1 + e_age_le12 * AGE
-    #              = (1 + e_age_le12 * min(AGE, 12)) * (1 + e_age_gt12 * 0)
-    #   AGE >  12: factor = (1 + e_age_le12 * 12) * (1 + e_age_gt12 * (AGE - 12))
-    #              = (1 + e_age_le12 * min(AGE, 12)) * (1 + e_age_gt12 * max(AGE - 12, 0))
+    #   AGE <= 12: factor = 1 + cov_age_le12 * AGE
+    #              = (1 + cov_age_le12 * min(AGE, 12)) * (1 + cov_age_gt12 * 0)
+    #   AGE >  12: factor = (1 + cov_age_le12 * 12) * (1 + cov_age_gt12 * (AGE - 12))
+    #              = (1 + cov_age_le12 * min(AGE, 12)) * (1 + cov_age_gt12 * max(AGE - 12, 0))
     # Structural reference is AGE = 0 (factor = 1); peak at AGE = 12 is
     # factor = 1.384; AGE = 7 gives factor = 1.224 (i.e., the CLin THETA of
     # 4.32 L/h scaled to 5.29 L/h for the 22 kg / 7 yr median child).
-    age_factor_cl <- (1 + e_age_le12 * min(AGE, 12)) *
-                     (1 + e_age_gt12 * max(AGE - 12, 0))
+    age_factor_cl <- (1 + cov_age_le12 * min(AGE, 12)) *
+                     (1 + cov_age_gt12 * max(AGE - 12, 0))
 
     # Size scaling on actual body weight, reference 22 kg.
-    size_cl <- (WT / 22)^e_wt_cl
-    size_vc <- (WT / 22)^e_wt_vc
+    size_cl <- (WT / 22)^cov_wt_cl
+    size_vc <- (WT / 22)^cov_wt_vc
 
     # Individual PK parameters.
     cl <- exp(lcl + etalcl) * size_cl * age_factor_cl

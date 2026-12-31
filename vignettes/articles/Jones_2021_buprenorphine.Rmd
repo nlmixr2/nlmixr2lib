@@ -64,16 +64,16 @@ Studies 1-3 with the non-significant sex effect on k36 removed).
 | `lvp` (V5/F) | 1110 L, fixed | Table 3; Section 3.2 |
 | `lka` (k14, SL tablet) | 1.17 1/h, fixed | Table 3; Section 3.2 |
 | `lfdepot` (F1, SL tablet vs BUP-XR) | 0.185, fixed | Table 3; Section 3.2 |
-| `e_form_film_ka` (FRK14) | 0.636 | Table 3 |
-| `e_form_film_fdepot` (FRF1) | 1.47 | Table 3 |
-| `e_dose_high_fdepot` (F1DOSE, SL dose >= 16 mg) | 0.765, fixed | Table 3; Table S2 footnote b |
+| `cov_form_film_ka` (FRK14) | 0.636 | Table 3 |
+| `cov_form_film_fdepot` (FRF1) | 1.47 | Table 3 |
+| `cov_dose_high_fdepot` (F1DOSE, SL dose >= 16 mg) | 0.765, fixed | Table 3; Table S2 footnote b |
 | `lka_fast` (k24) | 0.0277 1/h | Table 3 |
 | `lka_slow` (k36) | 0.00392 1/h | Table 3 |
 | `lktr` (k64) | 0.000507 1/h | Table 3 |
 | `logitfrel` (F2) | logit(0.0680) | Table 3 (logit-normal) |
-| `e_wt_cl_q`, `e_wt_vc_vp` | 0.75, 1 (fixed) | Methods 2.3.1; Table 3 footnote (reference 70 kg) |
-| `e_bmi_cl` | -0.362 | Table 3 and footnote (reference BMI 24.8 kg/m^2) |
-| `e_bmi_ka_fast` | -1.32 | Table 3 and footnote |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | 0.75, 1 (fixed) | Methods 2.3.1; Table 3 footnote (reference 70 kg) |
+| `cov_bmi_cl` | -0.362 | Table 3 and footnote (reference BMI 24.8 kg/m^2) |
+| `cov_bmi_ka_fast` | -1.32 | Table 3 and footnote |
 | IIV variances | CL 0.0909, V4 0.704, Q 0.334 (fixed), V5 0.941 (fixed), k14 0.190 (fixed), k24 0.643, k36 1.69, k64 0.384, F1 0.195 (fixed), F2 0.194 (logit scale) | Table 3 |
 | `propSd`, `addSd` | 0.190, 0.0378 ng/mL | Table 3 |
 | Structure (SL depot -> central; SC dose split F2 / 1 - F2 into a fast depot -> central and a slow depot -> transit -> central; 2-compartment disposition) | n/a | Figure 2; Section 3.1 |

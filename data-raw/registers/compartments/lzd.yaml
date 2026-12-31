@@ -1,0 +1,7 @@
+names:
+- lzd
+role: Linezolid bare drug-state PK compartment in combination-antibiotic time-kill
+  PD models.
+example_models: Wicha_2017_linezolid_meropenem_vancomycin.R
+gloss: canonical linezolid bare drug-state compartment
+section: Bare drug-state PK compartments (combination antibiotic / TB)

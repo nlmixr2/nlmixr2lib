@@ -1,0 +1,374 @@
+---
+title: "Enrofloxacin intraperitoneal PK in black rockfish at two water temperatures (Jeong 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Enrofloxacin intraperitoneal PK in black rockfish at two water temperatures (Jeong 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Jeong 2026 gave black rockfish (*Sebastes schlegelii*) a single 10 mg/kg
+intraperitoneal dose of enrofloxacin at two water temperatures and fitted a
+two-compartment model with first-order absorption to the serum data at each
+temperature **separately**. The paper therefore contributes two model files with
+the same structure and different parameter values:
+
+* `Jeong_2026_enrofloxacin_blackRockfish_13C` --- fish held at 13 +/- 0.5 degC.
+* `Jeong_2026_enrofloxacin_blackRockfish_22C` --- fish held at 22 +/- 0.5 degC.
+
+```{r citation, echo = FALSE, results = "asis"}
+cat("* Citation: ", rxode2::rxode2(readModelDb("Jeong_2026_enrofloxacin_blackRockfish_13C"))$reference, "\n", sep = "")
+```
+
+* Article: [Animals 2026;16(19):3034](https://doi.org/10.3390/ani16193034)
+  (open access; PMC13663454)
+* Supplement: Tables S1 and S2, the mean +/- SD concentrations of enrofloxacin
+  and ciprofloxacin in serum, liver, kidney and muscle at each sampling time.
+
+```{r descriptions, echo = FALSE, results = "asis"}
+for (nm in c("Jeong_2026_enrofloxacin_blackRockfish_13C",
+             "Jeong_2026_enrofloxacin_blackRockfish_22C")) {
+  cat("**", nm, "** --- ", rxode2::rxode2(readModelDb(nm))$description, "\n\n", sep = "")
+}
+```
+
+# Population
+
+A total of 156 healthy black rockfish (54.4 +/- 5.0 g) from a commercial farm
+in Boryeong, Republic of Korea, were split between two 600 L tanks of 78 fish,
+one held at 13 +/- 0.5 degC and one at 22 +/- 0.5 degC (Section 2.2). Water was
+kept at pH 7.0-8.0, salinity 30 +/- 3 ppt and dissolved oxygen 6-7 mg/L. Fish
+acclimated for 2 weeks, and feed was withheld from 2 days before dosing to the
+end of the study.
+
+Each fish received 10 mg/kg enrofloxacin (Enpro 20 Solution diluted in saline,
+0.1 mL per fish) by intraperitoneal injection without anaesthesia
+(Section 2.3). Sampling was **destructive**: six fish per temperature were
+killed at each of 0.5, 1, 2, 3, 6, 9, 12, 24, 48, 72, 96, 120 and 168 h, and
+serum, liver, kidney and muscle were assayed for enrofloxacin and its
+metabolite ciprofloxacin by HPLC-MS/MS (Section 2.4).
+
+Because no fish contributes more than one time point, the authors fitted the
+model in PKSolver 2.0 to the **mean** serum concentration at each time
+(naive-pooled approach, Section 2.6) with uniform weighting (Discussion).
+
+The same information is available programmatically via each model's
+`population` metadata, e.g.
+`readModelDb("Jeong_2026_enrofloxacin_blackRockfish_13C")()$population`.
+
+# Source trace
+
+Every `ini()` entry carries an in-file comment naming its source.
+
+| Equation / parameter | 13 degC | 22 degC | Source location |
+|----------------------|---------|---------|-----------------|
+| `lka` (Ka) | 4.23 1/h | 31.16 1/h | Table 1; Results paragraph 1 |
+| `lvc` (V/F) | 0.55 L/kg | 1.39 L/kg | Table 1; Results paragraph 1 |
+| `lkel` (K10) | 0.08 1/h | 0.12 1/h | Table 1 |
+| `lk12` (K12) | 0.58 1/h | 0.37 1/h | Table 1; Results paragraph 1 |
+| `lk21` (K21) | 0.19 1/h | 0.18 1/h | Table 1; Results paragraph 1 |
+| `addSd` | `fixed(0)` | `fixed(0)` | Discussion paragraph 1: uniform weighting (W = 1); no residual SD reported |
+| `d/dt(depot)`, `d/dt(central)`, `d/dt(peripheral1)` | n/a | n/a | Section 2.6 and Results: two-compartment model with first-order absorption |
+| `Cc = central / vc` | n/a | n/a | Section 2.6: V/F is the central volume relative to bioavailability |
+
+Secondary quantities that the paper derived from these parameters, used below
+as validation targets:
+
+| Quantity | 13 degC | 22 degC | Source location |
+|----------|---------|---------|-----------------|
+| alpha | 0.84 1/h | 0.63 1/h | Table 1 |
+| beta | 0.02 1/h | 0.03 1/h | Table 1 |
+| t1/2alpha | 0.83 h | 1.10 h | Table 1 |
+| t1/2beta | 35.75 h | 21.11 h | Table 1 |
+| CL/F | 0.05 L/h/kg | 0.16 L/h/kg | Table 1 |
+| Cmax | 12.99 ug/mL | 6.76 ug/mL | Table 1 |
+| Tmax | 0.53 h | 0.14 h | Table 1 |
+| AUC0-inf | 214.57 h.ug/mL | 62.45 h.ug/mL | Table 1 |
+| MRT | 47.79 h | 26.49 h | Table 1 |
+
+# Typical-value profiles
+
+The fit is naive-pooled, so there is no between-fish variability, and the
+residual SD is unpublished. The typical-value solve is therefore the complete
+model prediction. Dose and volume are per kg body weight, so `amt` is in mg/kg
+and `Cc` comes out in ug/mL with no weight column.
+
+```{r models}
+models <- c(
+  "13 degC" = "Jeong_2026_enrofloxacin_blackRockfish_13C",
+  "22 degC" = "Jeong_2026_enrofloxacin_blackRockfish_22C"
+)
+dose <- 10 # mg/kg, Section 2.3
+
+# Fine grid through the sub-hour absorption peak (Tmax is 0.14 h at 22 degC),
+# then coarser; 1000 h is many terminal half-lives past the 168 h study end.
+grid <- sort(unique(c(seq(0, 2, by = 0.005), seq(2, 1000, by = 0.5))))
+ev <- rxode2::et(amt = dose, cmt = "depot") |> rxode2::et(grid)
+
+sim <- dplyr::bind_rows(lapply(names(models), function(tmp) {
+  out <- rxode2::rxSolve(readModelDb(models[[tmp]]), ev,
+                         rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+  out$temperature <- tmp
+  out
+}))
+stopifnot(all(is.finite(sim$Cc)))
+```
+
+## Replication of the serum panel of Figure 1
+
+The points are the mean +/- SD serum concentrations of Supplementary Table S1
+(the data plotted in the serum panel of Figure 1); the lines are the model
+predictions.
+
+```{r observed}
+obs <- tibble::tribble(
+  ~time, ~mean_13, ~sd_13, ~mean_22, ~sd_22,
+  0.5,   12.94, 2.37, 5.95, 1.15,
+  1,     11.35, 2.71, 4.65, 0.71,
+  2,      6.61, 1.11, 2.89, 0.61,
+  3,      5.57, 1.50, 2.71, 0.62,
+  6,      3.34, 0.56, 1.79, 0.52,
+  9,      3.22, 0.49, 1.38, 0.38,
+  12,     3.32, 0.64, 1.03, 0.40,
+  24,     2.03, 0.59, 0.83, 0.32,
+  48,     1.70, 0.69, 0.30, 0.21,
+  72,     0.81, 0.28, 0.17, 0.06,
+  96,     0.81, 0.28, 0.09, 0.08,
+  120,    0.50, 0.23, 0.06, 0.05,
+  168,    0.23, 0.09, 0.02, 0.02
+) |>
+  tidyr::pivot_longer(-time, names_to = c(".value", "temp"), names_sep = "_") |>
+  dplyr::mutate(temperature = paste(temp, "degC")) |>
+  dplyr::select(temperature, time, mean, sd)
+```
+
+```{r figure-1-serum, fig.cap = "Replicates the serum panel of Figure 1 of Jeong 2026: enrofloxacin serum concentration after 10 mg/kg intraperitoneal, mean +/- SD (n = 6 per time, Supplementary Table S1) and the model prediction."}
+ggplot() +
+  geom_line(data = dplyr::filter(sim, time > 0, time <= 168),
+            aes(time, Cc, colour = temperature)) +
+  geom_pointrange(data = obs,
+                  aes(time, mean, ymin = pmax(mean - sd, 1e-3), ymax = mean + sd,
+                      colour = temperature)) +
+  scale_y_log10() +
+  labs(x = "Time after dose (h)", y = "Enrofloxacin serum (ug/mL)",
+       colour = "Water temperature") +
+  theme_bw()
+```
+
+The model reproduces the observed means closely over the first 48 h at both
+temperatures. At 22 degC the predictions fall below the last three means
+(96-168 h); the fit used uniform weighting, which lets the large early
+concentrations dominate and gives the low terminal ones little influence.
+
+```{r observed-gate}
+pred_vs_obs <- obs |>
+  dplyr::inner_join(sim |> dplyr::select(temperature, time, Cc),
+                    by = c("temperature", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / mean - 1))
+stopifnot(nrow(pred_vs_obs) == 26L)
+
+pred_vs_obs |>
+  dplyr::group_by(temperature) |>
+  dplyr::summarise(
+    median_abs_pct = median(abs(pct_diff)),
+    max_abs_pct_0_48h = max(abs(pct_diff[time <= 48])),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 1, caption = "Prediction vs. observed mean serum concentration (percent difference).")
+
+# Deterministic typical-value solve, so the values below are reproducible.
+# Measured: median |diff| 7.3% (13 degC) and 11.3% (22 degC); 0-48 h maximum
+# 22.5% and 14.1%. A mis-transcribed volume or rate constant moves the whole
+# profile by tens of percent.
+gate_obs <- pred_vs_obs |>
+  dplyr::group_by(temperature) |>
+  dplyr::summarise(med = median(abs(pct_diff)),
+                   early = max(abs(pct_diff[time <= 48])), .groups = "drop")
+stopifnot(all(gate_obs$med < 15), all(gate_obs$early < 30))
+```
+
+# Secondary parameters from the micro-constants
+
+The hybrid rate constants follow in closed form from the micro-constants:
+alpha and beta are the roots of
+`x^2 - (k12 + k21 + k10) x + k21 k10 = 0`, CL/F = K10 V/F and
+AUC0-inf = Dose / (CL/F).
+
+```{r secondary}
+secondary <- dplyr::bind_rows(lapply(names(models), function(tmp) {
+  th <- exp(rxode2::rxode2(readModelDb(models[[tmp]]))$theta[
+    c("lka", "lvc", "lkel", "lk12", "lk21")])
+  s <- th[["lk12"]] + th[["lk21"]] + th[["lkel"]]
+  p <- th[["lk21"]] * th[["lkel"]]
+  alpha <- (s + sqrt(s^2 - 4 * p)) / 2
+  beta <- (s - sqrt(s^2 - 4 * p)) / 2
+  cl <- th[["lkel"]] * th[["lvc"]]
+  tibble::tibble(
+    temperature = tmp,
+    parameter = c("alpha (1/h)", "beta (1/h)", "t1/2alpha (h)", "t1/2beta (h)",
+                  "CL/F (L/h/kg)", "AUC0-inf (h.ug/mL)"),
+    model = c(alpha, beta, log(2) / alpha, log(2) / beta, cl, dose / cl)
+  )
+}))
+
+published_secondary <- tibble::tribble(
+  ~temperature, ~parameter,           ~published,
+  "13 degC",    "alpha (1/h)",        0.84,
+  "13 degC",    "beta (1/h)",         0.02,
+  "13 degC",    "t1/2alpha (h)",      0.83,
+  "13 degC",    "t1/2beta (h)",       35.75,
+  "13 degC",    "CL/F (L/h/kg)",      0.05,
+  "13 degC",    "AUC0-inf (h.ug/mL)", 214.57,
+  "22 degC",    "alpha (1/h)",        0.63,
+  "22 degC",    "beta (1/h)",         0.03,
+  "22 degC",    "t1/2alpha (h)",      1.10,
+  "22 degC",    "t1/2beta (h)",       21.11,
+  "22 degC",    "CL/F (L/h/kg)",      0.16,
+  "22 degC",    "AUC0-inf (h.ug/mL)", 62.45
+)
+
+secondary_cmp <- secondary |>
+  dplyr::inner_join(published_secondary, by = c("temperature", "parameter")) |>
+  dplyr::mutate(
+    rounded_model = signif(model, 2),
+    pct_diff = 100 * (model / published - 1)
+  )
+stopifnot(nrow(secondary_cmp) == 12L)
+
+secondary_cmp |>
+  dplyr::rename(Temperature = temperature, Parameter = parameter,
+                Model = model, Published = published,
+                "Model (2 s.f.)" = rounded_model, "% difference" = pct_diff) |>
+  knitr::kable(digits = 3, caption = "Closed-form secondary parameters vs. Table 1.")
+```
+
+The half-lives and AUC carry the 2-decimal rounding of the printed
+micro-constants. K10 at 13 degC is printed as 0.08 1/h, but the printed
+AUC0-inf and V/F imply 10 / 214.57 / 0.55 = 0.085 1/h, a 6% difference that
+reappears as +6% on t1/2beta and AUC0-inf. The printed CL/F of 0.05 L/h/kg at
+13 degC likewise reflects the unrounded 0.047 L/h/kg rather than the
+0.08 x 0.55 = 0.044 L/h/kg that the rounded entries give. The rounded beta
+values (0.02, 0.03) carry only one significant figure, so the half-lives are
+the meaningful comparison for beta.
+
+```{r secondary-gate}
+# Deterministic closed form. Measured maximum |difference| on the rows below:
+# 6.1% (t1/2beta and AUC0-inf at 13 degC, the K10 rounding above). The CL/F
+# rows carry 1 significant figure and the beta rows 1 significant figure, so
+# they are shown but not gated.
+gated <- secondary_cmp |>
+  dplyr::filter(parameter %in% c("alpha (1/h)", "t1/2alpha (h)",
+                                 "t1/2beta (h)", "AUC0-inf (h.ug/mL)"))
+stopifnot(nrow(gated) == 8L, all(abs(gated$pct_diff) < 10))
+```
+
+# Non-compartmental analysis of the simulated profiles
+
+```{r pknca}
+nca_input <- sim |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::mutate(id = as.integer(factor(temperature))) |>
+  dplyr::select(id, temperature, time, Cc)
+stopifnot(all(nca_input$Cc >= -1e-6 * max(nca_input$Cc)))
+nca_input$Cc <- pmax(nca_input$Cc, 0)
+
+conc_obj <- PKNCA::PKNCAconc(nca_input, Cc ~ time | temperature + id)
+dose_df <- tibble::tibble(
+  id = 1:2, temperature = names(models), time = 0, amt = dose
+)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | temperature + id)
+
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, mrt.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+```
+
+## Comparison against published values
+
+```{r nca-compare}
+published_nca <- tibble::tribble(
+  ~temperature, ~cmax, ~tmax, ~aucinf.obs, ~half.life, ~mrt.obs,
+  "13 degC",    12.99, 0.53,  214.57,      35.75,      47.79,
+  "22 degC",     6.76, 0.14,   62.45,      21.11,      26.49
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_res,
+  reference     = published_nca,
+  by            = "temperature",
+  params        = c("cmax", "tmax", "aucinf.obs", "half.life", "mrt.obs"),
+  units         = c(cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL",
+                    half.life = "h", mrt.obs = "h"),
+  tolerance_pct = 20
+)
+cmp |>
+  knitr::kable(caption = "Simulated (PKNCA) vs. published Table 1. * differs from reference by >20%.")
+```
+
+```{r nca-gate}
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life", "mrt.obs")) |>
+  dplyr::select(temperature, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::arrange(temperature)
+ref <- dplyr::arrange(published_nca, temperature)
+stopifnot(identical(nca_wide$temperature, ref$temperature))
+pct <- function(x, y) 100 * (x / y - 1)
+# Deterministic. Measured: Cmax within 0.5%, Tmax within 4%, AUC0-inf within
+# 6%, t1/2 within 6%.
+stopifnot(
+  all(abs(pct(nca_wide$cmax, ref$cmax)) < 3),
+  all(abs(pct(nca_wide$tmax, ref$tmax)) < 10),
+  all(abs(pct(nca_wide$aucinf.obs, ref$aucinf.obs)) < 10),
+  all(abs(pct(nca_wide$half.life, ref$half.life)) < 10),
+  all(abs(pct(nca_wide$mrt.obs, ref$mrt.obs)) < 20)
+)
+```
+
+Cmax and Tmax, which sit inside the absorption phase, match Table 1 closely;
+AUC0-inf and the terminal half-life inherit the rounding of K10 described
+above.
+
+# Assumptions and deviations
+
+* **Two independent fits.** The authors fitted each temperature separately and
+  did not model temperature as a covariate, so the two parameter sets are two
+  model files. Temperature and tank are fully confounded (one tank per
+  temperature; Discussion), so the difference between the files is a
+  temperature-plus-tank effect.
+* **Parameterization.** PKSolver prints the micro-constants (Ka, K10, K12, K21)
+  and V/F; those five Table 1 values are used directly. CL/F and the hybrid
+  constants are then derived and match Table 1 to within the rounding of the
+  printed values (see above).
+* **No between-fish variability.** A naive-pooled fit to mean concentrations
+  has no random effects, so the models have no etas.
+* **Residual error.** The fit used uniform weighting (unweighted least squares,
+  i.e. additive error), but no residual SD, standard error or confidence
+  interval was reported. The additive SD is carried at `fixed(0)`; a user who
+  needs to simulate observations must supply a value.
+* **Apparent parameters.** Intraperitoneal bioavailability is unknown, so V/F
+  and CL/F are apparent and no `f(depot)` term is applied. The model reproduces
+  the intraperitoneal profile; it is not an intravenous disposition model.
+* **Absorption at 22 degC.** The estimated absorption half-life at 22 degC
+  (0.02 h) is far shorter than the first sample (0.5 h), and the authors state
+  that this Ka is unreliable (Discussion). It is kept as published.
+* **Not modelled.** Ciprofloxacin (serum and tissues) was analysed only by
+  non-compartmental analysis (Table 2), and the liver, kidney and muscle
+  enrofloxacin concentrations only descriptively (Figures 1 and 2,
+  Supplementary Tables S1 and S2); the paper fits no model to them.
+* **Errata.** No correction to the article was listed on Europe PMC as of
+  2026-12-23.

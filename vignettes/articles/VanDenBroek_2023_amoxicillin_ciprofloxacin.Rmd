@@ -1,0 +1,761 @@
+---
+title: "Amoxicillin and ciprofloxacin in acute febrile infection (Van Den Broek 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amoxicillin and ciprofloxacin in acute febrile infection (Van Den Broek 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Van Den Broek et al. (2023) developed two independent one-compartment population
+pharmacokinetic (PPK) models -- one for oral amoxicillin and one for oral
+ciprofloxacin -- to evaluate whether the acute febrile phase of infection alters
+oral antibiotic absorption, systemic exposure (AUC and Cmax), or probability of
+PK/PD target attainment (PTA) in hospitalized, non-critically ill adults
+compared with the afebrile recovery phase.
+
+* Amoxicillin citation: `r rxode2::rxode(readModelDb("VanDenBroek_2023_amoxicillin"))$reference`
+* Amoxicillin description: `r rxode2::rxode(readModelDb("VanDenBroek_2023_amoxicillin"))$description`
+* Ciprofloxacin citation: `r rxode2::rxode(readModelDb("VanDenBroek_2023_ciprofloxacin"))$reference`
+* Ciprofloxacin description: `r rxode2::rxode(readModelDb("VanDenBroek_2023_ciprofloxacin"))$description`
+* Article: [J Antimicrob Chemother 2023;78(2):389-396](https://doi.org/10.1093/jac/dkac401)
+* Full text (PMC): [PMC9890209](https://pmc.ncbi.nlm.nih.gov/articles/PMC9890209/)
+
+# Population
+
+The EXPO-AB study (Netherlands Trial Register NL7782) was a prospective
+multicentre intervention study conducted between August 2019 and December 2021
+on general (non-ICU) medical wards of three acute-care hospitals in Amsterdam,
+the Netherlands (OLVG West, Amsterdam UMC location VUmc, and Amsterdam UMC
+location AMC). Hospitalized febrile adults (age >= 18 years, body temperature
+>= 38.3 degC at least once since admission) receiving empirical IV antibiotics
+other than amoxicillin or ciprofloxacin for a registered amoxicillin or
+ciprofloxacin indication received a single oral dose of either 750 mg
+amoxicillin or 500 mg ciprofloxacin at two study visits: study visit 1 (SV1,
+febrile phase, <24 h of IV therapy) and study visit 2 (SV2, afebrile phase,
+afebrile <38.3 degC for >= 24 h or eligible for IV-to-oral switch). Patients
+with CKD-EPI eGFR <30 mL/min, liver cirrhosis or failure, neutropenia
+(<1000/uL), pregnancy, or gastrointestinal pathology affecting absorption were
+excluded.
+
+All 52 enrolled patients contributed plasma samples to PPK model building
+(Table 1 reports the 44 completers; Supplementary Table 1 reports all 52
+included patients):
+
+* **Amoxicillin cohort (`VanDenBroek_2023_amoxicillin`):** 19 patients included
+  (121 total plasma samples: 67 at SV1, 54 at SV2; 15 patients completed both
+  visits). Median age 68 years (range 21-88), weight 77.9 kg (51.5-121),
+  21.1% female (4/19). Presumed infections at admission were respiratory tract
+  (n = 15) and urinary tract (n = 4). Median CKD-EPI eGFR was 72 (range 31-131)
+  at baseline, 78 (31-131) at SV1, and 89 (32-139) mL/min/1.73 m^2 at SV2;
+  median body temperature was 38.9 degC (38.3-40.5) at baseline, 37.2 degC
+  (36.1-38.6) at SV1, and 36.7 degC (36.0-37.8) at SV2. Among completers, the
+  median interval between SV1 and SV2 was 47.3 h (range 43.7-185.7 h).
+* **Ciprofloxacin cohort (`VanDenBroek_2023_ciprofloxacin`):** 33 patients
+  included (219 total plasma samples: 115 at SV1, 104 at SV2; 29 patients
+  completed both visits). Median age 67 years (range 18-88), weight 79.9 kg
+  (45-130), 51.5% female (17/33). Presumed infections at admission were urinary
+  tract (n = 19), intra-abdominal (n = 10), bone/joint (n = 3), and respiratory
+  tract (n = 1). Median CKD-EPI eGFR was 63 (range 36-129) at baseline, 65
+  (31-129) at SV1, and 74 (40-154) mL/min/1.73 m^2 at SV2; median body
+  temperature was 39.0 degC (38.3-40.0) at baseline, 37.2 degC (35.6-40.5) at
+  SV1, and 36.7 degC at SV2 (completers range 35.9-37.6). Among completers, the
+  median interval between SV1 and SV2 was 67.1 h (range 33.8-427.4 h).
+
+Total and unbound plasma concentrations were linearly correlated for both drugs
+(r = 0.99, 95% CI 0.98-0.99), so both models were developed on total plasma
+concentrations using NONMEM 7.3. The population summaries are also accessible
+programmatically via `rxode2::rxode(readModelDb("VanDenBroek_2023_amoxicillin"))$population`
+and `rxode2::rxode(readModelDb("VanDenBroek_2023_ciprofloxacin"))$population`.
+
+# Source trace
+
+Every parameter value and structural equation in both model files carries an
+inline provenance comment. The tables below consolidate the source locations
+across the main article and Supplementary Data (Supplementary Methods,
+Supplementary Results, and Supplementary Tables 2-3).
+
+## Amoxicillin (`VanDenBroek_2023_amoxicillin`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lvmax` (`Vmax`, mg/h) | `log(963)` (RSE 13.2%) | Supplementary Table 2, final model row `Vmax (mg/h)` |
+| `lkm` (`Km`, mg) | `fixed(log(286))` | Supplementary Table 2, row `Km (mg)` (`286 fixed`); Supplementary Results (fixed from de Velde et al.) |
+| `ltlag` (`Tlag`, h) | `log(0.92)` (RSE 5.5%) | Supplementary Table 2, final model row `Tlag (h)` |
+| `lvc` (`V/F`, L) | `log(53.8)` (RSE 11.2%) | Supplementary Table 2, final model row `V (L)` |
+| `lcl` (`CL/F`, L/h) | `log(15.0)` (RSE 11.7%) | Supplementary Table 2, final model row `CL (L/h)` |
+| `cov_crcl_cl` | `1.28` (RSE 33.9%) | Supplementary Table 2, row `eGFR (CKD-EPI) (ml/min/1.73m2) on CL` |
+| `etalcl` (IIV variance on `CL`) | `0.071` (27.1% CV, RSE 36.8%) | Supplementary Table 2 footnote (`variance 0.071`) and row `Between-subject variability CL` |
+| `etaiov_vmax_1`, `etaiov_vmax_2` (IOV variance on `Vmax`) | `1.11` (143% CV, RSE 20.4%; occ 2 fixed equal) | Supplementary Table 2 footnote (`variance 1.11`, occasions 1 and 2) and row `Interoccasion variability Vmax` |
+| `expSd` (`Cc ~ lnorm(expSd)`) | `0.38` (RSE 13.2%) | Supplementary Results & Table 2, row `Additive error` on natural-log-transformed total concentrations |
+| `CL = 15 * (CRCL / 72)^1.28 * exp(etalcl)` | n/a | Supplementary Table 2 footnote equation |
+| `Vmax = 963 * exp(iov_vmax)` | n/a | Supplementary Table 2 footnote equation |
+| `d/dt(depot) = -vmax * depot / (km + depot)`, `alag(depot) = tlag` | n/a | Supplementary Methods & Results (one-compartment, Michaelis-Menten absorption, lag time) |
+| `d/dt(central) = vmax * depot / (km + depot) - (cl / vc) * central` | n/a | Supplementary Methods & Results (one-compartment, first-order elimination) |
+
+## Ciprofloxacin (`VanDenBroek_2023_ciprofloxacin`)
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lka` (`Ka`, 1/h) | `log(2.89)` (RSE 23.2%) | Supplementary Table 3, final model row `Ka` (printed with unit typo `mg/h`; see Assumptions) |
+| `ltlag` (`Tlag`, h) | `log(0.39)` (RSE 1.6%) | Supplementary Table 3, final model row `Tlag (h)` |
+| `lvc` (`V/F`, L) | `log(245)` (RSE 7.4%) | Supplementary Table 3, final model row `V (L)` |
+| `lcl` (`CL/F`, L/h) | `log(36.0)` (RSE 7.8%) | Supplementary Table 3, final model row `CL (L/h)` |
+| `cov_crcl_cl` | `0.93` (RSE 24.1%) | Supplementary Table 3, row `eGFR (CKD-EPI) (ml/min/1.73m2) on CL` |
+| `cov_bodytemp_vc` | `-6.41` (RSE 40.9%) | Supplementary Table 3, row `Temp on V` |
+| `etalcl` (IIV variance on `CL`) | `0.15` (table 39.6% CV, RSE 14.2%) | Supplementary Table 3 footnote (`variance 0.15`) and row `Between-subject variability CL` |
+| `etalvc` (IIV variance on `V`) | `0.076` (28.1% CV, RSE 19%) | Supplementary Table 3 footnote (`variance 0.076`) and row `Between-subject variability V` |
+| `propSd` (`Cc ~ prop(propSd)`) | `0.37` (37%, RSE 9.7%) | Supplementary Table 3, row `Proportional error (%)` on untransformed total concentrations |
+| `CL = 36 * (CRCL / 70)^0.93 * exp(etalcl)` | n/a | Supplementary Table 3 footnote equation |
+| `V = 245 * (BODYTEMP / 37)^(-6.41) * exp(etalvc)` | n/a | Supplementary Table 3 footnote equation |
+| `d/dt(depot) = -ka * depot`, `alag(depot) = tlag` | n/a | Supplementary Methods & Results (one-compartment, first-order absorption, lag time) |
+| `d/dt(central) = ka * depot - (cl / vc) * central` | n/a | Supplementary Methods & Results (one-compartment, first-order elimination) |
+
+# Virtual cohort
+
+Original individual patient data are not publicly available. Below we construct
+paired virtual cohorts (`n = 150` subjects per drug, within the 200/arm cap)
+matching the Table 1 completer covariate medians and ranges at SV1 (febrile
+phase) and SV2 (afebrile phase). Each virtual subject serves as their own
+control across the two study visits, separated by 48 h for amoxicillin (median
+observed 47.3 h) and 72 h for ciprofloxacin (median observed 67.1 h), so the
+first dose washes out completely while subject-level random effects (`etalcl`,
+and `etalvc` for ciprofloxacin) remain paired across visits and amoxicillin
+occasion-level random effects (`etaiov_vmax_1`, `etaiov_vmax_2`) vary
+independently between visits.
+
+```{r cohort}
+set.seed(20230201)
+
+# Truncated normal / log-normal helpers matching Table 1 medians and ranges
+rtrunc_lnorm <- function(n, med, sdlog, lo, hi) {
+  x <- exp(rnorm(n, mean = log(med), sd = sdlog))
+  pmin(pmax(x, lo), hi)
+}
+
+rtrunc_norm <- function(n, mean, sd, lo, hi) {
+  x <- rnorm(n, mean = mean, sd = sd)
+  pmin(pmax(x, lo), hi)
+}
+
+n_subj <- 150L
+
+# --- Amoxicillin paired cohort (Table 1 completers: SV1 eGFR 78 [31-131], SV2 89 [32-139]) ---
+amox_subj <- tibble::tibble(
+  id = seq_len(n_subj),
+  CRCL_sv1 = rtrunc_lnorm(n_subj, med = 78, sdlog = 0.30, lo = 31, hi = 131)
+) |>
+  dplyr::mutate(
+    CRCL_sv2 = pmin(pmax(CRCL_sv1 * exp(rnorm(n_subj, mean = log(89 / 78), sd = 0.12)), 32), 139)
+  )
+
+obs_grid_amox <- seq(0, 8, by = 0.25)
+
+amox_sv1_dose <- amox_subj |>
+  dplyr::transmute(
+    id = id, time = 0, amt = 750, evid = 1L, cmt = "depot",
+    CRCL = CRCL_sv1, OCC = 1L, phase = "Febrile"
+  )
+amox_sv1_obs <- amox_subj |>
+  tidyr::crossing(time = obs_grid_amox) |>
+  dplyr::transmute(
+    id = id, time = time, amt = 0, evid = 0L, cmt = "central",
+    CRCL = CRCL_sv1, OCC = 1L, phase = "Febrile"
+  )
+amox_sv2_dose <- amox_subj |>
+  dplyr::transmute(
+    id = id, time = 48, amt = 750, evid = 1L, cmt = "depot",
+    CRCL = CRCL_sv2, OCC = 2L, phase = "Afebrile"
+  )
+amox_sv2_obs <- amox_subj |>
+  tidyr::crossing(time = 48 + obs_grid_amox) |>
+  dplyr::transmute(
+    id = id, time = time, amt = 0, evid = 0L, cmt = "central",
+    CRCL = CRCL_sv2, OCC = 2L, phase = "Afebrile"
+  )
+
+events_amox <- dplyr::bind_rows(
+  amox_sv1_dose, amox_sv1_obs, amox_sv2_dose, amox_sv2_obs
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events_amox[, c("id", "time", "evid")]))
+
+# --- Ciprofloxacin paired cohort (Table 1 completers: SV1 eGFR 65 [44-129], SV2 74 [40-154];
+#     SV1 Temp 37.2 [36.1-40.5], SV2 Temp 36.7 [35.9-37.6]) ---
+cipro_subj <- tibble::tibble(
+  id = seq_len(n_subj),
+  CRCL_sv1 = rtrunc_lnorm(n_subj, med = 65, sdlog = 0.28, lo = 44, hi = 129),
+  BODYTEMP_sv1 = rtrunc_norm(n_subj, mean = 37.2, sd = 0.65, lo = 36.1, hi = 40.5),
+  BODYTEMP_sv2 = rtrunc_norm(n_subj, mean = 36.7, sd = 0.35, lo = 35.9, hi = 37.6)
+) |>
+  dplyr::mutate(
+    CRCL_sv2 = pmin(pmax(CRCL_sv1 * exp(rnorm(n_subj, mean = log(74 / 65), sd = 0.10)), 40), 154)
+  )
+
+obs_grid_cipro <- seq(0, 12, by = 0.25)
+
+cipro_sv1_dose <- cipro_subj |>
+  dplyr::transmute(
+    id = id, time = 0, amt = 500, evid = 1L, cmt = "depot",
+    CRCL = CRCL_sv1, BODYTEMP = BODYTEMP_sv1, phase = "Febrile"
+  )
+cipro_sv1_obs <- cipro_subj |>
+  tidyr::crossing(time = obs_grid_cipro) |>
+  dplyr::transmute(
+    id = id, time = time, amt = 0, evid = 0L, cmt = "central",
+    CRCL = CRCL_sv1, BODYTEMP = BODYTEMP_sv1, phase = "Febrile"
+  )
+cipro_sv2_dose <- cipro_subj |>
+  dplyr::transmute(
+    id = id, time = 72, amt = 500, evid = 1L, cmt = "depot",
+    CRCL = CRCL_sv2, BODYTEMP = BODYTEMP_sv2, phase = "Afebrile"
+  )
+cipro_sv2_obs <- cipro_subj |>
+  tidyr::crossing(time = 72 + obs_grid_cipro) |>
+  dplyr::transmute(
+    id = id, time = time, amt = 0, evid = 0L, cmt = "central",
+    CRCL = CRCL_sv2, BODYTEMP = BODYTEMP_sv2, phase = "Afebrile"
+  )
+
+events_cipro <- dplyr::bind_rows(
+  cipro_sv1_dose, cipro_sv1_obs, cipro_sv2_dose, cipro_sv2_obs
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+stopifnot(!anyDuplicated(events_cipro[, c("id", "time", "evid")]))
+```
+
+# Simulation
+
+We solve both models on the numeric ODE path with `addlKeepsCov = FALSE` and
+`covsInterpolation = "locf"` so every lagged dose takes its own visit's
+covariate values (`OCC`, `CRCL`, `BODYTEMP`). We also run a deterministic
+typical-value check (`zeroRe()`) at the Table 1 median covariates.
+
+```{r simulate}
+mod_amox <- rxode2::rxode(readModelDb("VanDenBroek_2023_amoxicillin"))
+mod_cipro <- rxode2::rxode(readModelDb("VanDenBroek_2023_ciprofloxacin"))
+
+sim_amox <- rxode2::rxSolve(
+  mod_amox,
+  events = events_amox,
+  keep = c("phase", "OCC", "CRCL"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    tad = dplyr::if_else(phase == "Afebrile", time - 48, time)
+  )
+
+sim_cipro <- rxode2::rxSolve(
+  mod_cipro,
+  events = events_cipro,
+  keep = c("phase", "CRCL", "BODYTEMP"),
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |>
+  as.data.frame() |>
+  dplyr::mutate(
+    tad = dplyr::if_else(phase == "Afebrile", time - 72, time)
+  )
+
+# Assert finite, non-negative (to relative ODE tolerance) concentrations
+stopifnot(
+  !anyNA(sim_amox$Cc),
+  all(sim_amox$Cc >= -1e-6 * max(sim_amox$Cc)),
+  !anyNA(sim_cipro$Cc),
+  all(sim_cipro$Cc >= -1e-6 * max(sim_cipro$Cc))
+)
+
+# Deterministic typical-value check at Table 1 median covariates
+ev_amox_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 750, evid = 1L, cmt = "depot", CRCL = 78, OCC = 1L, phase = "Febrile"),
+  tibble::tibble(id = 1L, time = obs_grid_amox, amt = 0, evid = 0L, cmt = "central", CRCL = 78, OCC = 1L, phase = "Febrile"),
+  tibble::tibble(id = 2L, time = 0, amt = 750, evid = 1L, cmt = "depot", CRCL = 89, OCC = 2L, phase = "Afebrile"),
+  tibble::tibble(id = 2L, time = obs_grid_amox, amt = 0, evid = 0L, cmt = "central", CRCL = 89, OCC = 2L, phase = "Afebrile")
+)
+sim_amox_typ <- rxode2::rxSolve(
+  mod_amox |> rxode2::zeroRe(),
+  events = ev_amox_typ,
+  keep = "phase",
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |> as.data.frame()
+
+ev_cipro_typ <- dplyr::bind_rows(
+  tibble::tibble(id = 1L, time = 0, amt = 500, evid = 1L, cmt = "depot", CRCL = 65, BODYTEMP = 37.2, phase = "Febrile"),
+  tibble::tibble(id = 1L, time = obs_grid_cipro, amt = 0, evid = 0L, cmt = "central", CRCL = 65, BODYTEMP = 37.2, phase = "Febrile"),
+  tibble::tibble(id = 2L, time = 0, amt = 500, evid = 1L, cmt = "depot", CRCL = 74, BODYTEMP = 36.7, phase = "Afebrile"),
+  tibble::tibble(id = 2L, time = obs_grid_cipro, amt = 0, evid = 0L, cmt = "central", CRCL = 74, BODYTEMP = 36.7, phase = "Afebrile")
+)
+sim_cipro_typ <- rxode2::rxSolve(
+  mod_cipro |> rxode2::zeroRe(),
+  events = ev_cipro_typ,
+  keep = "phase",
+  addlKeepsCov = FALSE,
+  covsInterpolation = "locf"
+) |> as.data.frame()
+
+# Deterministic checks on typical Cmax (exact across thread counts):
+# Table 2 reports amoxicillin Cmax 8.86 (Febrile) / 9.45 (Afebrile) mg/L and
+# ciprofloxacin Cmax 1.82 (Febrile) / 1.63 (Afebrile) mg/L.
+amox_typ_cmax <- sim_amox_typ |>
+  dplyr::group_by(phase) |>
+  dplyr::summarise(cmax = max(Cc), .groups = "drop")
+cipro_typ_cmax <- sim_cipro_typ |>
+  dplyr::group_by(phase) |>
+  dplyr::summarise(cmax = max(Cc), .groups = "drop")
+
+stopifnot(
+  all(amox_typ_cmax$cmax > 8.0 & amox_typ_cmax$cmax < 11.5),
+  all(cipro_typ_cmax$cmax > 1.4 & cipro_typ_cmax$cmax < 2.1),
+  cipro_typ_cmax$cmax[cipro_typ_cmax$phase == "Febrile"] >
+    cipro_typ_cmax$cmax[cipro_typ_cmax$phase == "Afebrile"]
+)
+```
+
+# Replicate published figures
+
+## Figure 1 -- Amoxicillin VPC (natural-log concentration scale)
+
+Figure 1 of Van Den Broek et al. (2023) presents a visual predictive check
+(VPC) of natural-log-transformed total amoxicillin concentrations versus time
+after a 750 mg oral dose (spanning the sampling window after the 0.92 h
+absorption lag, approximately 1.5 to 6 h). The plot below displays the model's
+5th, 50th, and 95th percentiles of `ln(sim)` (including the `expSd = 0.38`
+log-normal residual error) across the pooled febrile and afebrile visits.
+
+```{r figure-1}
+# Replicates Figure 1 of Van Den Broek et al. (2023): VPC of ln(total amoxicillin) vs time.
+vpc_amox <- sim_amox |>
+  dplyr::filter(tad >= 1.25, tad <= 7.5) |>
+  dplyr::mutate(ln_sim = log(sim)) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(ln_sim, 0.05),
+    Q50 = stats::quantile(ln_sim, 0.50),
+    Q95 = stats::quantile(ln_sim, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_amox, aes(x = tad)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#6baed6", alpha = 0.35) +
+  geom_line(aes(y = Q50), colour = "#cb181d", linewidth = 1) +
+  geom_line(aes(y = Q05), linetype = "dashed", colour = "#2171b5") +
+  geom_line(aes(y = Q95), linetype = "dashed", colour = "#2171b5") +
+  coord_cartesian(xlim = c(0, 8), ylim = c(-3, 4)) +
+  labs(
+    x = "Time after administration (h)",
+    y = "ln(total amoxicillin concentration, mg/L)",
+    title = "Figure 1 -- Simulated VPC for oral amoxicillin 750 mg",
+    caption = "Replicates Figure 1 of Van Den Broek et al. (2023); 5th, 50th, and 95th percentiles including residual error."
+  ) +
+  theme_bw()
+```
+
+## Figure 2 -- Ciprofloxacin VPC (linear concentration scale)
+
+Figure 2 of Van Den Broek et al. (2023) presents the VPC for untransformed
+total ciprofloxacin plasma concentrations versus time after a 500 mg oral dose.
+The simulated median peaks near 1.6-1.8 mg/L around 1.5-2 h and declines to
+approximately 0.7-0.8 mg/L by 9.5 h, closely matching the published shaded
+prediction intervals.
+
+```{r figure-2}
+# Replicates Figure 2 of Van Den Broek et al. (2023): VPC of total ciprofloxacin vs time.
+vpc_cipro <- sim_cipro |>
+  dplyr::filter(tad >= 1.0, tad <= 10.0) |>
+  dplyr::group_by(tad) |>
+  dplyr::summarise(
+    Q05 = stats::quantile(pmax(sim, 0), 0.05),
+    Q50 = stats::quantile(pmax(sim, 0), 0.50),
+    Q95 = stats::quantile(pmax(sim, 0), 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_cipro, aes(x = tad)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), fill = "#6baed6", alpha = 0.35) +
+  geom_line(aes(y = Q50), colour = "#cb181d", linewidth = 1) +
+  geom_line(aes(y = Q05), linetype = "dashed", colour = "#2171b5") +
+  geom_line(aes(y = Q95), linetype = "dashed", colour = "#2171b5") +
+  coord_cartesian(xlim = c(0, 10), ylim = c(0, 5)) +
+  labs(
+    x = "Time after administration (h)",
+    y = "Total ciprofloxacin concentration (mg/L)",
+    title = "Figure 2 -- Simulated VPC for oral ciprofloxacin 500 mg",
+    caption = "Replicates Figure 2 of Van Den Broek et al. (2023); 5th, 50th, and 95th percentiles including residual error."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+Individual exposure metrics (`AUC0-8`, `Cmax`, and `Tmax` for amoxicillin;
+`AUC0-12`, `Cmax`, `Tmax`, `AUC0-inf`, and `t1/2` for ciprofloxacin) are computed
+with `PKNCA` on the individual predicted concentrations (`Cc`), matching the
+authors' empirical-Bayes-based NCA procedure (Supplementary Methods). Both
+PKNCA datasets carry `phase` (`Febrile` vs `Afebrile`) before `id` in the
+grouping formula and guarantee a `time = 0`, `Cc = 0` row per `(id, phase)`.
+
+```{r pknca}
+# --- Amoxicillin PKNCA (0-8 h interval for AUC0-8, Cmax, and Tmax) ---
+sim_amox_nca <- sim_amox |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time = tad, Cc, phase) |>
+  dplyr::group_by(id, phase) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_amox_nca <- dplyr::bind_rows(
+  sim_amox_nca,
+  sim_amox_nca |>
+    dplyr::distinct(id, phase) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, phase, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, phase, time)
+
+dose_amox_nca <- sim_amox_nca |>
+  dplyr::distinct(id, phase) |>
+  dplyr::mutate(time = 0, amt = 750)
+
+conc_amox_obj <- PKNCA::PKNCAconc(
+  sim_amox_nca, Cc ~ time | phase + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_amox_obj <- PKNCA::PKNCAdose(
+  dose_amox_nca, amt ~ time | phase + id,
+  doseu = "mg"
+)
+
+int_amox <- data.frame(
+  start = 0,
+  end = 8,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE
+)
+
+nca_amox <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_amox_obj, dose_amox_obj, intervals = int_amox))
+
+# --- Ciprofloxacin PKNCA (0-12 h interval for AUC0-12 and Cmax, plus 0-Inf) ---
+sim_cipro_nca <- sim_cipro |>
+  dplyr::mutate(Cc = pmax(Cc, 0)) |>
+  dplyr::select(id, time = tad, Cc, phase) |>
+  dplyr::group_by(id, phase) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+  dplyr::ungroup()
+
+sim_cipro_nca <- dplyr::bind_rows(
+  sim_cipro_nca,
+  sim_cipro_nca |>
+    dplyr::distinct(id, phase) |>
+    dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, phase, time, .keep_all = TRUE) |>
+  dplyr::arrange(id, phase, time)
+
+dose_cipro_nca <- sim_cipro_nca |>
+  dplyr::distinct(id, phase) |>
+  dplyr::mutate(time = 0, amt = 500)
+
+conc_cipro_obj <- PKNCA::PKNCAconc(
+  sim_cipro_nca, Cc ~ time | phase + id,
+  concu = "mg/L", timeu = "h"
+)
+dose_cipro_obj <- PKNCA::PKNCAdose(
+  dose_cipro_nca, amt ~ time | phase + id,
+  doseu = "mg"
+)
+
+int_cipro <- data.frame(
+  start = 0,
+  end = 12,
+  cmax = TRUE,
+  tmax = TRUE,
+  auclast = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE
+)
+
+nca_cipro <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_cipro_obj, dose_cipro_obj, intervals = int_cipro))
+```
+
+## Comparison against published NCA (Table 2)
+
+Table 2 of Van Den Broek et al. (2023) reports geometric mean `AUC0-8` and
+`Cmax` for amoxicillin and `AUC0-12` and `Cmax` for ciprofloxacin in the
+febrile (SV1) and afebrile (SV2) phases, together with the paired
+febrile/afebrile geometric mean ratios and 90% CIs. The combined tables below
+compare the simulated PKNCA medians against the published Table 2 values using
+`nlmixr2lib::ncaComparisonTable()`, followed by the paired febrile/afebrile
+geometric mean ratios computed by paired log-scale t-test.
+
+```{r nca-compare}
+pub_amox <- tibble::tribble(
+  ~phase,     ~auclast, ~cmax,
+  "Febrile",  34.79,    8.86,
+  "Afebrile", 36.00,    9.45
+)
+
+cmp_amox <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_amox,
+  reference = pub_amox,
+  by = "phase",
+  units = c(auclast = "mg*h/L", cmax = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_amox,
+  caption = "Amoxicillin 750 mg PO: simulated (PKNCA median) vs. published Table 2 (geometric mean) AUC0-8 (AUClast over 0-8 h) and Cmax.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+pub_cipro <- tibble::tribble(
+  ~phase,     ~auclast, ~cmax,
+  "Febrile",  10.74,    1.82,
+  "Afebrile",  9.58,    1.63
+)
+
+cmp_cipro <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_cipro,
+  reference = pub_cipro,
+  by = "phase",
+  units = c(auclast = "mg*h/L", cmax = "mg/L"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp_cipro,
+  caption = "Ciprofloxacin 500 mg PO: simulated (PKNCA median) vs. published Table 2 (geometric mean) AUC0-12 (AUClast over 0-12 h) and Cmax.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Paired febrile / afebrile geometric mean ratios (paired log-scale t-test, matching Methods)
+paired_ratio <- function(nca_obj, drug_label, param_code, param_label, ref_ratio, ref_ci) {
+  df <- as.data.frame(nca_obj$result) |>
+    dplyr::filter(PPTESTCD == param_code) |>
+    dplyr::select(id, phase, PPORRES) |>
+    tidyr::pivot_wider(names_from = phase, values_from = PPORRES)
+  stopifnot(!anyNA(df$Febrile), !anyNA(df$Afebrile))
+  tt <- stats::t.test(log(df$Febrile), log(df$Afebrile), paired = TRUE, conf.level = 0.90)
+  tibble::tibble(
+    drug = drug_label,
+    metric = param_label,
+    gmean_febrile = round(exp(mean(log(df$Febrile))), 2),
+    gmean_afebrile = round(exp(mean(log(df$Afebrile))), 2),
+    sim_ratio_pct = round(exp(unname(tt$estimate)) * 100, 1),
+    sim_ci90 = sprintf("%.0f-%.0f%%", exp(tt$conf.int[1]) * 100, exp(tt$conf.int[2]) * 100),
+    pub_ratio_pct = ref_ratio,
+    pub_ci90 = ref_ci
+  )
+}
+
+ratio_tbl <- dplyr::bind_rows(
+  paired_ratio(nca_amox, "Amoxicillin 750 mg", "auclast", "AUC0-8 (mg*h/L)", 97, "80-117%"),
+  paired_ratio(nca_amox, "Amoxicillin 750 mg", "cmax", "Cmax (mg/L)", 94, "71-124%"),
+  paired_ratio(nca_cipro, "Ciprofloxacin 500 mg", "auclast", "AUC0-12 (mg*h/L)", 112, "108-116%"),
+  paired_ratio(nca_cipro, "Ciprofloxacin 500 mg", "cmax", "Cmax (mg/L)", 111, "106-117%")
+)
+
+ratio_tbl |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Parameter" = metric,
+    "Sim Febrile (gmean)" = gmean_febrile,
+    "Sim Afebrile (gmean)" = gmean_afebrile,
+    "Sim Ratio (%)" = sim_ratio_pct,
+    "Sim 90% CI" = sim_ci90,
+    "Table 2 Ratio (%)" = pub_ratio_pct,
+    "Table 2 90% CI" = pub_ci90
+  ) |>
+  knitr::kable(
+    caption = "Paired febrile-to-afebrile geometric mean ratios compared against Table 2 of Van Den Broek et al. (2023)."
+  )
+```
+
+## Figure 3 -- Individual paired AUC changes from febrile to afebrile phase
+
+Figure 3 of Van Den Broek et al. (2023) plots individual before/after slope
+lines of `AUC0-8` (amoxicillin, n = 15 completers) and `AUC0-12`
+(ciprofloxacin, n = 29 completers). Below we show the first 15 virtual
+amoxicillin subjects and first 29 virtual ciprofloxacin subjects to match the
+observed sample sizes directly.
+
+```{r figure-3}
+# Replicates Figure 3 of Van Den Broek et al. (2023): paired AUC slope plots.
+auc_amox_fig3 <- as.data.frame(nca_amox$result) |>
+  dplyr::filter(PPTESTCD == "auclast", id <= 15L) |>
+  dplyr::mutate(
+    drug = "Amoxicillin (AUC0-8, mg*h/L)",
+    phase = factor(phase, levels = c("Febrile", "Afebrile"))
+  )
+
+auc_cipro_fig3 <- as.data.frame(nca_cipro$result) |>
+  dplyr::filter(PPTESTCD == "auclast", id <= 29L) |>
+  dplyr::mutate(
+    drug = "Ciprofloxacin (AUC0-12, mg*h/L)",
+    phase = factor(phase, levels = c("Febrile", "Afebrile"))
+  )
+
+fig3_df <- dplyr::bind_rows(auc_amox_fig3, auc_cipro_fig3)
+
+ggplot(fig3_df, aes(x = phase, y = PPORRES, group = id)) +
+  geom_line(alpha = 0.7) +
+  geom_point(size = 2) +
+  facet_wrap(~drug, scales = "free_y") +
+  labs(
+    x = NULL,
+    y = "AUC (mg*h/L)",
+    title = "Figure 3 -- Individual AUC change from febrile to afebrile phase",
+    caption = "Replicates Figure 3 of Van Den Broek et al. (2023) (n = 15 amoxicillin, n = 29 ciprofloxacin)."
+  ) +
+  theme_bw()
+```
+
+## Figure 4 -- Probability of PK/PD target attainment (PTA)
+
+Figure 4 of Van Den Broek et al. (2023) evaluates PTA across MICs for both
+phases:
+
+* **Amoxicillin 750 mg (Figure 4a):** fraction of patients whose concentration
+  exceeds the MIC for more than 50% of the 8 h dosing interval (`>50% T > MIC`)
+  at MICs of 0.06, 0.5, 1.0, 2.0, 4.0, and 8.0 mg/L. Published PTA was 100% at
+  MIC = 0.06 mg/L and 86.7% at MIC = 2.0 mg/L in both phases.
+* **Ciprofloxacin 500 mg (Figure 4b):** fraction of patients achieving
+  `AUC0-24 / MIC >= 125` (with `AUC0-24 = 2 * AUC0-12` as defined in Methods)
+  at MICs of 0.064, 0.125, 0.25, 0.5, 4, and 8 mg/L. Published PTA was 100% at
+  MIC = 0.064 mg/L and 0% at MIC = 0.5 mg/L in both phases.
+
+```{r figure-4}
+# Replicates Figure 4 of Van Den Broek et al. (2023): PTA vs MIC by phase.
+mics_amox <- c(0.06, 0.5, 1.0, 2.0, 4.0, 8.0)
+
+pta_amox <- dplyr::bind_rows(lapply(mics_amox, function(mic) {
+  sim_amox |>
+    dplyr::group_by(id, phase) |>
+    dplyr::summarise(
+      # Trapezoidal / grid fraction of the 8 h dosing interval with Cc > MIC
+      pct_t_gt_mic = mean(Cc > mic) * 100,
+      .groups = "drop"
+    ) |>
+    dplyr::group_by(phase) |>
+    dplyr::summarise(
+      PTA = mean(pct_t_gt_mic > 50) * 100,
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(MIC = mic, drug = "(a) Oral amoxicillin 750 mg (>50% T > MIC)")
+}))
+
+mics_cipro <- c(0.064, 0.125, 0.25, 0.5, 4, 8)
+cipro_auc12 <- as.data.frame(nca_cipro$result) |>
+  dplyr::filter(PPTESTCD == "auclast") |>
+  dplyr::select(id, phase, auc12 = PPORRES)
+
+pta_cipro <- dplyr::bind_rows(lapply(mics_cipro, function(mic) {
+  cipro_auc12 |>
+    dplyr::group_by(phase) |>
+    dplyr::summarise(
+      PTA = mean((2 * auc12 / mic) >= 125) * 100,
+      .groups = "drop"
+    ) |>
+    dplyr::mutate(MIC = mic, drug = "(b) Oral ciprofloxacin 500 mg (AUC0-24/MIC >= 125)")
+}))
+
+# Cross-thread-safe PTA validation checks against published Figure 4 benchmarks:
+# Amoxicillin at MIC 0.06 mg/L: published 100%; at MIC 2.0 mg/L: published 86.7%
+# Ciprofloxacin at MIC 0.064 mg/L: published 100%; at MIC 0.5 mg/L: published 0%
+amox_pta_006 <- pta_amox$PTA[pta_amox$MIC == 0.06]
+amox_pta_200 <- pta_amox$PTA[pta_amox$MIC == 2.0]
+cipro_pta_0064 <- pta_cipro$PTA[pta_cipro$MIC == 0.064]
+cipro_pta_0500 <- pta_cipro$PTA[pta_cipro$MIC == 0.5]
+
+stopifnot(
+  all(amox_pta_006 >= 95),
+  all(amox_pta_200 >= 65 & amox_pta_200 <= 98),
+  all(cipro_pta_0064 >= 95),
+  all(cipro_pta_0500 <= 5)
+)
+
+pta_all <- dplyr::bind_rows(pta_amox, pta_cipro) |>
+  dplyr::mutate(MIC_fac = factor(MIC))
+
+ggplot(pta_all, aes(x = MIC_fac, y = PTA, group = phase, shape = phase, colour = phase)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2.6) +
+  facet_wrap(~drug, scales = "free_x") +
+  ylim(0, 100) +
+  labs(
+    x = "MIC (mg/L)",
+    y = "Patients achieving PK/PD target (%)",
+    colour = "Phase",
+    shape = "Phase",
+    title = "Figure 4 -- Simulated PTA for oral amoxicillin and ciprofloxacin",
+    caption = "Replicates Figure 4 of Van Den Broek et al. (2023)."
+  ) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Two independent model files, one article:** The authors fitted two separate
+  popPK models to distinct cohorts (n = 19 amoxicillin, n = 33 ciprofloxacin).
+  Accordingly, the package provides `VanDenBroek_2023_amoxicillin` and
+  `VanDenBroek_2023_ciprofloxacin` as separate model files documented together
+  here.
+* **Ciprofloxacin `Ka` unit typo in Supplementary Table 3:** Supplementary
+  Table 3 prints `Ka (mg/h)` for the first-order absorption rate constant
+  (`2.89`, RSE 23.2%), which is an apparent typographical carry-over from
+  `Vmax (mg/h)` in Supplementary Table 2. Consistent with Supplementary Methods
+  ("first order absorption rate constant (Ka)") and the observed concentration
+  profiles in Figure 2, `lka` is encoded in `1/h`.
+* **Amoxicillin log-transformed residual error:** Supplementary Results and
+  Supplementary Table 2 specify that amoxicillin total concentrations were
+  natural-log-transformed and fitted with an additive residual error of `0.38`
+  (labelled `mg/L` in the table, though dimensionless on the natural-log
+  scale). In nlmixr2 this is encoded directly on untransformed `Cc` as
+  `Cc ~ lnorm(expSd)` with `expSd = 0.38`, which is mathematically identical to
+  additive Gaussian error on `ln(Cc)`.
+* **IIV and IOV variances from table footnotes:** Both models use the explicit
+  random-effect variances printed in the Supplementary Table 2 and 3 footnote
+  equations (`0.071` and `1.11` for amoxicillin; `0.15` and `0.076` for
+  ciprofloxacin). For ciprofloxacin `CL`, `sqrt(exp(0.15) - 1) = 40.2%` vs.
+  the table's `39.6%` (`log(0.396^2 + 1) = 0.1457`), reflecting two-significant-digit
+  rounding of `0.15` in the footnote equation.
+* **Lagged dosing and covariate interpolation:** Both models carry an
+  absorption lag (`alag(depot)`), and the paired crossover simulations vary
+  visit-level covariates (`OCC`, `CRCL`, `BODYTEMP`) between SV1 and SV2. All
+  event tables are built by visit interval (each dose row and its subsequent
+  observation rows carry that visit's covariates) and solved explicitly with
+  `addlKeepsCov = FALSE` and `covsInterpolation = "locf"`.
+* **Virtual cohort assumptions:** Individual-level visit-to-visit correlations
+  for `CRCL` and `BODYTEMP` are not reported in the paper; the virtual cohorts
+  approximate the Table 1 completer medians and ranges using truncated
+  log-normal (`CRCL`) and truncated normal (`BODYTEMP`) distributions with
+  modest visit-to-visit correlation for `CRCL`. Note also that Table 2 reports
+  geometric means whereas `nlmixr2lib::ncaComparisonTable()` aggregates
+  simulated PKNCA values by median; both medians and geometric means agree
+  closely with Table 2.
+* **Errata check:** No correction or erratum notice was present in the PMC
+  JATS XML record (`PMC9890209.1`, retrieved December 2026); online publisher
+  errata feeds were not queried from the offline build environment.

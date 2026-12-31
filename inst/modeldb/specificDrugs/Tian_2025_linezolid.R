@@ -236,8 +236,8 @@ Tian_2025_linezolid <- function() {
 
     # Power exponents of the two retained clearance covariates.
     # Table 3: CL = theta1 * (WT/12.5)^theta3 * (eGFR/190.1)^theta4.
-    e_wt_cl   <- 0.696; label("Power exponent of (WT/12.5) on CL (unitless)")     # Tian 2025 Table 3 theta3 = 0.696 (RSE 10.6%; bootstrap median 0.701, 5th-95th 0.348-1.09). Estimated, not fixed at an allometric 0.75.
-    e_crcl_cl <- 0.291; label("Power exponent of (eGFR/190.1) on CL (unitless)")  # Tian 2025 Table 3 theta4 = 0.291 (RSE 36.1%; bootstrap median 0.309, 5th-95th 0.01-0.983)
+    cov_wt_cl   <- 0.696; label("Power exponent of (WT/12.5) on CL (unitless)")     # Tian 2025 Table 3 theta3 = 0.696 (RSE 10.6%; bootstrap median 0.701, 5th-95th 0.348-1.09). Estimated, not fixed at an allometric 0.75.
+    cov_crcl_cl <- 0.291; label("Power exponent of (eGFR/190.1) on CL (unitless)")  # Tian 2025 Table 3 theta4 = 0.291 (RSE 36.1%; bootstrap median 0.309, 5th-95th 0.01-0.983)
 
     # Inter-individual variability. Tian 2025 Methods: "Interindividual
     # variability of the PK parameters was estimated using an exponential
@@ -276,7 +276,7 @@ Tian_2025_linezolid <- function() {
 
     # Individual PK parameters, Tian 2025 Table 3.
     # CL = theta1 * (WT/12.5)^theta3 * (eGFR/190.1)^theta4; V = theta2.
-    cl <- exp(lcl + etalcl) * wt_norm^e_wt_cl * crcl_norm^e_crcl_cl
+    cl <- exp(lcl + etalcl) * wt_norm^cov_wt_cl * crcl_norm^cov_crcl_cl
     vc <- exp(lvc + etalvc)
 
     kel <- cl / vc

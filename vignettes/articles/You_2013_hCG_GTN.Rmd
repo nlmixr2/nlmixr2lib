@@ -66,7 +66,7 @@ collects them in one place for review.
 
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
-| `hCG0_pop = 14400` IU/L (typical hCG0 amplitude) | 14400 | You 2013 Table 2 row 1, THETA(1); RSE 5.7% |
+| `hcg0_pop = 14400` IU/L (typical hCG0 amplitude) | 14400 | You 2013 Table 2 row 1, THETA(1); RSE 5.7% |
 | `lkout = log(0.169)` (log decline rate, 1/day) | 0.169 / day | You 2013 Table 2 row 2, THETA(2); RSE 1.3% |
 | `lrbase = log(24.7)` (log residual production, IU/L) | 24.7 IU/L | You 2013 Table 2 row 3, THETA(3); RSE 11% |
 | `shape_hCG0 = -0.207` (Box-Cox shape for hCG0 IIV) | -0.207 | You 2013 Table 2 footnote b; RSE 7.6% (in model() as local constant) |
@@ -75,7 +75,7 @@ collects them in one place for review.
 | `etalrbase ~ 0.1156` = log(0.35^2 + 1) (log-normal eta variance from CV 35%) | CV 35% | You 2013 Table 2 row 3, OMEGA(3,3); RSE 4.9% |
 | `propSd = 0.344` (proportional residual SD) | 34.4% | You 2013 Table 2 row 1, SIGMA; RSE 1.4% |
 | `hCG_ij(t) = (hCG0_i * exp(-K_i*t) + hCGres_i) * (1 + eps1_ij)` | n/a | You 2013 Equation 1 (Methods, Step 1) |
-| Box-Cox IIV: `BCOX1 = ((exp(eta_hCG0))^shape - 1) / shape`, `hCG0_i = hCG0_pop * exp(BCOX1)` | n/a | You 2013 Table 2 footnote b |
+| Box-Cox IIV: `BCOX1 = ((exp(eta_hCG0))^shape - 1) / shape`, `hCG0_i = hcg0_pop * exp(BCOX1)` | n/a | You 2013 Table 2 footnote b |
 | `kin = K * hCGres`, `kout = K`, `rbase = hCGres` (IDR-equivalent recasting) | derived | This file (parameter-name canonicalisation; not stated in source) |
 
 ## Units check
@@ -103,8 +103,8 @@ ev <- rxode2::et(amt = 0, time = 0) |>
 sim_typical <- rxode2::rxSolve(mod_typical, ev)
 
 # Analytical reference at the population parameters
-hCG0_pop <- 14400; K_pop <- 0.169; hCGres_pop <- 24.7
-analytical <- hCG0_pop * exp(-K_pop * sim_typical$time) + hCGres_pop
+hcg0_pop <- 14400; K_pop <- 0.169; hCGres_pop <- 24.7
+analytical <- hcg0_pop * exp(-K_pop * sim_typical$time) + hCGres_pop
 
 max_abs_dev <- max(abs(sim_typical$hCG - analytical))
 sprintf("Max abs deviation (ODE vs analytical) over t in [0, 50] days: %.4g IU/L",
@@ -122,7 +122,7 @@ When the initial above-residual amplitude `hCG0` is zero, the ODE
 indefinitely.
 
 ```{r steady-state}
-# Override the initial condition to the residual asymptote by zeroing hCG0_pop.
+# Override the initial condition to the residual asymptote by zeroing hcg0_pop.
 mod_ss <- mod_fn() |> rxode2::zeroRe()
 mod_ss <- rxode2::rxModelVars(mod_ss)  # noop; keep for clarity in the chunk
 
@@ -130,7 +130,7 @@ mod_ss <- rxode2::rxModelVars(mod_ss)  # noop; keep for clarity in the chunk
 sim_ss <- rxode2::rxSolve(
   mod_fn() |> rxode2::zeroRe(),
   ev,
-  params = c(hCG0_pop = 0)  # forces hCG(0) = 0 + hCGres = hCGres
+  params = c(hcg0_pop = 0)  # forces hCG(0) = 0 + hCGres = hCGres
 )
 
 sprintf("range(hCG) over t in [0, 50] days at hCG0_pop = 0: [%.4f, %.4f] IU/L (expected 24.7, 24.7)",
@@ -151,12 +151,12 @@ hCGres`, so the trajectory cannot undershoot the asymptote.)
 sim_high <- rxode2::rxSolve(
   mod_fn() |> rxode2::zeroRe(),
   ev,
-  params = c(hCG0_pop = 2 * 14400)
+  params = c(hcg0_pop = 2 * 14400)
 )
 sim_low  <- rxode2::rxSolve(
   mod_fn() |> rxode2::zeroRe(),
   ev,
-  params = c(hCG0_pop = 0.5 * 14400)
+  params = c(hcg0_pop = 0.5 * 14400)
 )
 
 perturb_df <- dplyr::bind_rows(

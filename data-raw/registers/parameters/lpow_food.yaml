@@ -1,0 +1,18 @@
+names:
+- lpow_food
+- pow_food
+type: paper-named-param
+role: Dimensionless exponent applied to the amount in a `food` compartment in a power-form
+  stimulus, `stim_meal <- stim_food * food^pow_food`. The `food` member of the stimulus-exponent
+  use of the `lpow_<x>` family founded by `pow_central`. Inside `model()` the bare
+  name is `pow_food`; `lpow_food` is used in `ini()`.
+source_aliases:
+- alias: Slopef
+  note: '`Slopef` -- Jung 2026 Table 2 No. 14 (1, fixed); the Data S2 control stream
+    writes `SPH = SFOOD*A(4)` with no exponent.'
+  from: bullet
+example_models: Jung_2026_pcab_mbma.R
+notes: When the source fixes the exponent at 1, keep it in `ini()` as `fixed(log(1))`
+  so the fixed status is visible.
+gloss: canonical power exponent on the food amount in a stimulus term
+section: Paper-named mechanistic parameters

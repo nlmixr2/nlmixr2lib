@@ -74,9 +74,9 @@ Martin_2018_zorifertinib_brainmet_h12_mouse <- function() {
   )
 
   ini({
-    lkg_sens <- log(0.0992)
+    lkgrow_sens <- log(0.0992)
     label("Proliferation rate constant of sensitive cells lambda_S (1/day)") # Table 2 Hypothesis 1 + 2: lambda_S = 0.0992 (RSE 11.7%); printed unit '10^6 (p/s)/day' is a misprint
-    lkg_res <- log(0.0708)
+    lkgrow_res <- log(0.0708)
     label("Proliferation rate constant of resistant cells lambda_R (1/day)") # Table 2 Hypothesis 1 + 2: lambda_R = 0.0708 (RSE 49.3%)
     lkr <- log(1.54e-6)
     label("Conversion rate constant of sensitive to resistant cells kR (1/day)") # Table 2 Hypothesis 1 + 2: kR = 1.54 x 10^-6 1/day (RSE 139%)
@@ -88,7 +88,7 @@ Martin_2018_zorifertinib_brainmet_h12_mouse <- function() {
     label("Logit of the fraction of cells sensitive at baseline S (unitless)") # Table 2 Hypothesis 1 + 2: Percentage sensitive at baseline = 99.6% (RSE 18.9%)
 
     # IIV: Methods define CV% as the square root of the variance, so omega^2 = (CV/100)^2
-    etalkg_sens ~ 0.239121 # Table 2 Hypothesis 1 + 2: lambda_S IIV CV 48.9% -> 0.489^2
+    etalkgrow_sens ~ 0.239121 # Table 2 Hypothesis 1 + 2: lambda_S IIV CV 48.9% -> 0.489^2
     etalkkill ~ 0.00824464 # Table 2 Hypothesis 1 + 2: kD IIV CV 9.08% -> 0.0908^2
     etalrbase ~ 6.1504 # Table 2 Hypothesis 1 + 2: Baseline IIV CV 248% -> 2.48^2
     etalogitfsens ~ 1.8225 # Table 2 Hypothesis 1 + 2: Percentage sensitive IIV CV 135% -> 1.35^2, log-normal on S
@@ -98,8 +98,8 @@ Martin_2018_zorifertinib_brainmet_h12_mouse <- function() {
     label("Log-scale residual SD of bioluminescence (unitless)") # Table 2 Hypothesis 1 + 2: Residual error = 16.5%
   })
   model({
-    kg_sens <- exp(lkg_sens + etalkg_sens)
-    kg_res <- exp(lkg_res)
+    kgrow_sens <- exp(lkgrow_sens + etalkgrow_sens)
+    kgrow_res <- exp(lkgrow_res)
     kr <- exp(lkr)
     kkill <- exp(lkkill + etalkkill)
     rbase <- exp(lrbase + etalrbase)
@@ -113,8 +113,8 @@ Martin_2018_zorifertinib_brainmet_h12_mouse <- function() {
     tumor_resistant(0) <- (1 - fsens) * rbase
 
     # Equations 2-3
-    d/dt(tumor_sensitive) <- kg_sens * tumor_sensitive - kr * tumor_sensitive - kkill * dose_d * tumor_sensitive
-    d/dt(tumor_resistant) <- kg_res * tumor_resistant + kr * tumor_sensitive
+    d/dt(tumor_sensitive) <- kgrow_sens * tumor_sensitive - kr * tumor_sensitive - kkill * dose_d * tumor_sensitive
+    d/dt(tumor_resistant) <- kgrow_res * tumor_resistant + kr * tumor_sensitive
 
     # Equation 4
     tumor_size <- tumor_sensitive + tumor_resistant

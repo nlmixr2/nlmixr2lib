@@ -1,0 +1,9 @@
+names:
+- kdes
+type: paper-named-param
+role: Receptor / target desensitisation rate constant (1 / time).
+example_models:
+- FDA_2020_ofatumumab.R
+- Wada_2023_sparsentan.R
+gloss: canonical desensitisation rate
+section: Paper-named mechanistic parameters

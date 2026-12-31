@@ -84,11 +84,11 @@ Tham_2017_insulin <- function() {
       description = "Baseline body weight",
       units = "kg",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Centred at 71.4 kg (linear) for glargine V/F and at 80 kg (power)",
         "for human-insulin V/F, lispro V/F and the endogenous insulin",
-        "baseline (Supplement Methods equations)."
+        "baseline (Supplement Methods equations).",
+        "Reference: NA."
       ),
       source_name = "BW"
     ),
@@ -96,12 +96,12 @@ Tham_2017_insulin <- function() {
       description = "Insulin glargine dose of the current injection",
       units = "U",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Drives glargine relative bioavailability, (Dose/35)^theta1.",
         "Time-varying across injections; set it to the units of each",
         "glargine injection from that dose onwards. A value of 0 (no",
-        "glargine given) switches the effect off (reference 35 U used)."
+        "glargine given) switches the effect off (reference 35 U used).",
+        "Reference: NA."
       ),
       source_name = "Dose_Glar"
     ),
@@ -109,11 +109,11 @@ Tham_2017_insulin <- function() {
       description = "Human regular insulin U-100 dose of the current injection",
       units = "U",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Drives the regular U-100 absorption rate constant, (Dose/10)^theta2.",
         "For Mix 70/30 it is the regular (30%) component only. A value of 0",
-        "switches the effect off (reference 10 U used)."
+        "switches the effect off (reference 10 U used).",
+        "Reference: NA."
       ),
       source_name = "Dose_RegU100"
     ),
@@ -121,13 +121,13 @@ Tham_2017_insulin <- function() {
       description = "Total human insulin (regular U-100 + regular U-500 + NPH) units of the current injection(s)",
       units = "U",
       type = "continuous",
-      reference_category = NA_character_,
       notes = paste(
         "Drives the shared human-insulin CL/F, (Dose/10)^theta6. Because",
         "regular and NPH insulin share one central compartment with one CL/F,",
         "the dose term is the total human-insulin units given at that time",
         "(for Mix 70/30, the whole premix dose). A value of 0 switches the",
-        "effect off (reference 10 U used)."
+        "effect off (reference 10 U used).",
+        "Reference: NA."
       ),
       source_name = "Dose_Reg/NPH"
     )
@@ -163,19 +163,19 @@ Tham_2017_insulin <- function() {
     label("Glargine apparent clearance (L/h)") # Table 2 CL glargine 74.5 L/h (RSE 2.47%)
     lfdepot_glar <- fixed(log(1))
     label("Glargine relative bioavailability at 35 U (unitless)") # Table 2 FGlar 1 (Fixed)
-    e_dose_fdepot_glar <- -0.300
+    cov_dose_fdepot_glar <- -0.300
     label("Power exponent of glargine dose (U/35) on bioavailability (unitless)") # Table 2 theta1 -0.300 (RSE 21.4%)
     logitffo_glar <- qlogis(0.822)
     label("Logit of the fraction of the glargine dose absorbed first-order (unitless)") # Table 2 fraction first-order glargine 0.822
     ld1_glar <- log(0.612)
     label("Duration of glargine zero-order input (h)") # Table 2 duration of 0-order absorption glargine 0.612 h (RSE 4.53%)
-    e_wt_vc_glar <- 0.00728
+    cov_wt_vc_glar <- 0.00728
     label("Linear slope of body weight (kg - 71.4) on glargine V/F (1/kg)") # Table 2 BW on V glargine 0.00728 (RSE 32.4%)
 
     # ---------------- Human insulin: regular U-100, regular U-500, NPH
     lka_regu100 <- log(0.67)
     label("Regular U-100 first-order absorption rate constant at 10 U (1/h)") # Table 2 Ka regular U100 0.67 (RSE 11.1%)
-    e_dose_ka_regu100 <- -0.275
+    cov_dose_ka_regu100 <- -0.275
     label("Power exponent of regular U-100 dose (U/10) on its ka (unitless)") # Table 2 dose on ka regular U100 -0.275 (RSE 24.9%)
     lka_regu500 <- log(0.185)
     label("Regular U-500 first-order absorption rate constant (1/h)") # Table 2 Ka regular U500 0.185 (RSE 9.08%)
@@ -185,11 +185,11 @@ Tham_2017_insulin <- function() {
     label("NPH absorption lag time (h)") # Table 2 ALag NPH 0.378 h (RSE 28.0%)
     lvc_hum <- log(178)
     label("Human insulin (regular/NPH) apparent volume of distribution at 80 kg (L)") # Table 2 V regular/NPH 178 L (RSE 15.9%)
-    e_wt_vc_hum <- 1.62
+    cov_wt_vc_hum <- 1.62
     label("Power exponent of body weight (WT/80) on human insulin V/F (unitless)") # Table 2 BW on V regular U100 1.62 (RSE 27.0%)
     lcl_hum <- log(127)
     label("Human insulin (regular/NPH) apparent clearance at 10 U (L/h)") # Table 2 CL regular/NPH 127 L/h (RSE 6.36%)
-    e_dose_cl_hum <- -0.282
+    cov_dose_cl_hum <- -0.282
     label("Power exponent of human insulin dose (U/10) on CL/F (unitless)") # Table 2 dose on CL regular/NPH -0.282 (RSE 13.6%)
 
     # ---------------- Insulin lispro and ILPS
@@ -205,7 +205,7 @@ Tham_2017_insulin <- function() {
     label("ILPS first-order absorption rate constant (1/h)") # Table 2 Ka lispro protamine suspension 0.0365 (RSE 16.5%)
     lvc_lis <- log(43.0)
     label("Lispro/ILPS apparent volume of distribution at 80 kg (L)") # Table 2 V lispro/ILPS 43.0 L (RSE 14.8%)
-    e_wt_vc_lis <- 2.48
+    cov_wt_vc_lis <- 2.48
     label("Power exponent of body weight (WT/80) on lispro V/F (unitless)") # Table 2 BW on V lispro/ILPS 2.48 (RSE 19.8%)
     lcl_lis <- log(30.5)
     label("Lispro/ILPS apparent clearance (L/h)") # Table 2 CL lispro/ILPS 30.5 L/h (RSE 4.49%)
@@ -213,7 +213,7 @@ Tham_2017_insulin <- function() {
     # ---------------- Endogenous insulin baseline (regular/NPH observations)
     lrbase <- log(79.7)
     label("Baseline endogenous insulin concentration at 80 kg (pmol/L)") # Table 2 baseline endogenous insulin 79.7 pmol/L (RSE 4.78%)
-    e_wt_rbase <- 0.739
+    cov_wt_rbase <- 0.739
     label("Power exponent of body weight (WT/80) on endogenous insulin baseline (unitless)") # Table 2 BW on baseline endogenous insulin 0.739 (RSE 35.3%)
 
     # ---------------- IIV: only the two magnitudes printed in the Results text
@@ -243,19 +243,19 @@ Tham_2017_insulin <- function() {
 
     # Glargine (Supplement Methods 'Equations: Glargine insulin')
     ka_glar <- exp(lka_glar)
-    vc_glar <- exp(lvc_glar) * (1 + e_wt_vc_glar * (WT - 71.4))
+    vc_glar <- exp(lvc_glar) * (1 + cov_wt_vc_glar * (WT - 71.4))
     cl_glar <- exp(lcl_glar)
-    fdepot_glar <- exp(lfdepot_glar) * (dose_glar / 35)^e_dose_fdepot_glar
+    fdepot_glar <- exp(lfdepot_glar) * (dose_glar / 35)^cov_dose_fdepot_glar
     ffo_glar <- expit(logitffo_glar)
     d1_glar <- exp(ld1_glar)
 
     # Regular U-100, U-500 and NPH ('Equations: Regular Insulins ... and NPH')
-    ka_regu100 <- exp(lka_regu100) * (dose_regu100 / 10)^e_dose_ka_regu100
+    ka_regu100 <- exp(lka_regu100) * (dose_regu100 / 10)^cov_dose_ka_regu100
     ka_regu500 <- exp(lka_regu500)
     ka_nph <- exp(lka_nph)
     tlag_nph <- exp(ltlag_nph)
-    vc_hum <- exp(lvc_hum + etalvc_hum) * (WT / 80)^e_wt_vc_hum
-    cl_hum <- exp(lcl_hum) * (dose_hum / 10)^e_dose_cl_hum
+    vc_hum <- exp(lvc_hum + etalvc_hum) * (WT / 80)^cov_wt_vc_hum
+    cl_hum <- exp(lcl_hum) * (dose_hum / 10)^cov_dose_cl_hum
 
     # Lispro and ILPS ('Equations: Insulin Lispro')
     ka_lis <- exp(lka_lis + etalka_lis)
@@ -263,11 +263,11 @@ Tham_2017_insulin <- function() {
     ffo_lis <- expit(logitffo_lis)
     d1_lis <- exp(ld1_lis)
     ka_ilps <- exp(lka_ilps)
-    vc_lis <- exp(lvc_lis) * (WT / 80)^e_wt_vc_lis
+    vc_lis <- exp(lvc_lis) * (WT / 80)^cov_wt_vc_lis
     cl_lis <- exp(lcl_lis)
 
     # Endogenous baseline ('Equation: Common Endogenous Baseline')
-    rbase <- exp(lrbase) * (WT / 80)^e_wt_rbase
+    rbase <- exp(lrbase) * (WT / 80)^cov_wt_rbase
 
     d/dt(depot_glar) <- -ka_glar * depot_glar
     d/dt(central_glar) <- ka_glar * depot_glar - cl_glar / vc_glar * central_glar

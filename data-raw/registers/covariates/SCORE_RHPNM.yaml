@@ -1,0 +1,31 @@
+names:
+- SCORE_RHPNM
+type: continuous
+scope: general
+units: (ratio)
+description: 'Normalised hippocampal volume: the subject''s average left+right hippocampal
+  volume divided by the value expected for a healthy subject of the same age and estimated
+  intracranial volume (head size). 1.0 corresponds to the healthy reference; values
+  below 1.0 indicate hippocampal atrophy. Derived from MRI volumetry and a healthy-subject
+  regression on age and intracranial volume. Units: 1.0 = healthy reference.'
+source_aliases:
+- alias: RHPNM
+  note: '`RHPNM` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: SCORE_RHPNM
+  note: '`SCORE_RHPNM` -- used in `Delor_2013_alzheimer.R` (baseline normalized hippocampal
+    volume; Delor 2013 derivation: `RHPNMbsl_i = HIPVbsl_i / HPNMbsl_i` where `HPNMbsl_i
+    = Age_i * (-26.6268 + EICVbsl_i * 0.0016 + 3340.4395)`).'
+  from: bullet
+example_models: Delor_2013_alzheimer.R
+notes: 'Reference: covariate effects typically centred on SCORE_RHPNM = 1 (the healthy
+  reference, e.g., Delor 2013). Distinct from the raw hippocampal volume (which would
+  be a `HIPV` canonical not yet registered; raw HIPV is confounded with head size
+  and age, hence the need for the normalisation). The Delor 2013 paper notes that
+  the same effect is only marginally significant with unnormalised HIPV (P = 0.02)
+  but strongly significant with the normalised form (SCORE_RHPNM). The exact age /
+  EICV regression coefficients are paper-specific and any future model adopting this
+  canonical should re-derive the normalisation for its own population or document
+  why the Delor 2013 regression is reused.'
+gloss: canonical for normalized hippocampal volume (head-size and age-adjusted)
+section: Disease severity scores

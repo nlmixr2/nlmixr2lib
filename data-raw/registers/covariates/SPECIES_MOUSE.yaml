@@ -1,0 +1,38 @@
+names:
+- SPECIES_MOUSE
+type: binary
+scope: general
+scope_qualifier: the mouse is the default rodent species of preclinical pharmacology,
+  and pooled mouse-plus-rat fits with allometric scaling are a recurring model class.
+  This is one of the names listed in the `SPECIES_RABBIT` Notes as an expected sibling.
+units: (binary)
+description: 1 = the subject is a laboratory mouse (*Mus musculus*, any strain); 0
+  = the subject belongs to another species in the same model. Time-fixed per subject.
+  A member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT` for the family
+  conventions.
+reference_category: '0 (not a mouse). The reference species is model-specific and
+  must be stated per model: rat in the founding example, human in the translation
+  models of the rest of the family.'
+source_aliases:
+- alias: SRC
+  note: '`SRC` (data-source code, levels 4 and 6 = the CD1 and BALB/c mouse studies)
+    -- Ibrahim 2026 Supplement 1 control stream `IF(SRC.EQ.4) WT_BRN = ...`, `IF(SRC.EQ.6)
+    WT_BRN = ...`.'
+  from: bullet
+- alias: SPC
+  note: '`SPC` / `SPECIES` (categorical column, level "mouse") -- decomposed into
+    a binary indicator.'
+  from: bullet
+example_models:
+- Ibrahim_2026_paclitaxel_rodent.R
+- Jeong_2021_metformin_mpbpk.R
+notes: Strain is not encoded; a model whose mouse cohort differs by strain in a load-bearing
+  way (e.g. a knockout or a xenograft host) should add a separate genotype or strain
+  covariate rather than split this indicator. When body weight already carries most
+  of the species difference through allometry, as in the founding example, the indicator
+  may select only the few physiological constants that do not scale with weight; record
+  which ones in `covariateData[[SPECIES_MOUSE]]$notes`. A `SPECIES_RAT` sibling should
+  be registered when a model needs rat as a non-reference species.
+gloss: canonical for laboratory mouse species indicator in cross-species / animal-to-human
+  translation models
+section: Occasion / period (IOV)

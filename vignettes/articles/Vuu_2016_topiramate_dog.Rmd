@@ -51,7 +51,7 @@ location. The table below collects them in one place.
 | `lvp`                | `log(0.298)` (L/kg) | Table S1: tvV2 = 298 mL/kg |
 | `lcl`                | `log(1.84 * 60 / 1000)` (L/(kg*h)) | Table S1: tvCl = 1.84 mL/(kg*min) |
 | `lq`                 | `log(21.0 * 60 / 1000)` (L/(kg*h)) | Table S1: tvCl2 = 21.0 mL/(kg*min) |
-| `e_conmed_pb_cl`     | `1.73`             | Table S1: dCl = 1.73 (Results text: 5.6-fold) |
+| `cov_conmed_pb_cl`     | `1.73`             | Table S1: dCl = 1.73 (Results text: 5.6-fold) |
 | `etalvc`             | `0.08`             | Table S1: BSV(V) = 0.08 (RSE 24.6%, shrinkage 9.3%) |
 | `etalcl`             | `0.02`             | Table S1: BSV(Cl) = 0.02 (RSE 53.4%, shrinkage 9.18%) |
 | `propSd`             | `0.149`            | Table S1: Residual error CV% = 14.9 (~15% in Results text) |

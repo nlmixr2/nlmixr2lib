@@ -1,0 +1,23 @@
+names:
+- MONTH1
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-subject landmark indicator: 1 = the observation falls
+  within the first 30 days after treatment initiation, 0 = subsequent months. Time-varying
+  within subject -- gates a transient step change in typical-value CL that the source
+  paper attributes to higher Erwinia asparaginase clearance in the first month of
+  pediatric ALL therapy.'
+reference_category: 0 (month 2 onwards).
+example_models: Sassen_2017_crisantaspase.R
+notes: Specific scope because the 1-month (30-day) cutoff is tied to Sassen 2017's
+  pediatric Erwinia asparaginase pharmacology (transient higher CL early in treatment;
+  mechanism not established in the source paper). Future studies that test a similar
+  within-subject step change with a different cutoff (e.g., 2 weeks or 6 weeks) should
+  register a new canonical name. Distinct from `OCC` and `ooc<n>` (which decompose
+  multi-occasion sampling for IOV), from `DAY14` (which uses a 14-day cutoff for malnutrition-recovery
+  contrasts), and from `CYCLE` (which is a dose-number counter, not a single binary
+  landmark). Data assemblers can derive `MONTH1 = as.integer(time_post_treatment_start_days
+  < 30)` for a regularly-sampled multi-month study.
+gloss: canonical for first-month-of-treatment landmark indicator
+section: Occasion / period (IOV)

@@ -76,9 +76,9 @@ carries an in-file comment naming its origin. Collected here for review:
 | `lvc` (V1/F) | 12 L (RSE 19.9%) | Table 3 |
 | `lq` (Q/F) | 44 L/h (RSE 7.2%) | Table 3 |
 | `lvp` (V2/F) | 157 L (RSE 8.9%) | Table 3 |
-| `e_crcl_cl` (beta CLcr) | 0.33 (RSE 25.9%) | Table 3 |
-| `e_age_cl` (beta AGE) | -0.59 | Table 3 footnote equation (see falsification below) |
-| `e_conmed_pgp_inh_cl` (beta PGP) | -0.38 (RSE 24.2%) | Table 3 |
+| `cov_crcl_cl` (beta CLcr) | 0.33 (RSE 25.9%) | Table 3 |
+| `cov_age_cl` (beta AGE) | -0.59 | Table 3 footnote equation (see falsification below) |
+| `cov_conmed_pgp_inh_cl` (beta PGP) | -0.38 (RSE 24.2%) | Table 3 |
 | `etalcl` | 82 CV%, stored as log(1 + 0.82^2) = 0.514 | Table 3 row "IIV CL (CV%)" |
 | `propSd` | 0.23 | Table 3 row "Proportional error model (CV%)" |
 | Clearance covariate equation | log(CL_i) = log(CL_pop) + beta_GFR log(CLcr_i/CLcr_m) + beta_AGE log(AGE_i/AGE_m) + beta_PGP PGP_i + eta_CL | Table 3 footnote |
@@ -394,7 +394,7 @@ auc_under <- function(b_age) {
   ev <- make_typical_events(dplyr::select(reported, cell, AGE, CRCL,
                                           CONMED_PGP_INH))
   p <- ui$theta
-  p["e_age_cl"] <- b_age
+  p["cov_age_cl"] <- b_age
   s <- rxode2::rxSolve(mod, params = p, events = ev, omega = NA,
                        keep = "cell") |>
     as.data.frame()

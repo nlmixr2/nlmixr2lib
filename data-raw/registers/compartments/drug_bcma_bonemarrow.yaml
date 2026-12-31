@@ -1,0 +1,22 @@
+names:
+- drug_bcma_bonemarrow
+role: Drug bound to membrane B-cell maturation antigen (BCMA) on myeloma cells in
+  the bone marrow (pM). Formed by mass-action binding of free drug to BCMA receptors;
+  binds free CD3 to yield the productive `trimer`, or dissociates back to free drug
+  and BCMA. The per-antigen, per-site sibling of `drug_pcad_tumor`, registered per
+  the extension path documented in that entry.
+source_aliases:
+- alias: Ab_BCMA_BM
+  note: '`Ab_BCMA_BM` -- Poels 2025 paper notation.'
+  from: bullet
+- alias: DBCMA
+  note: '`DBCMA` -- Poels 2025 Supplementary Table 2 code alias.'
+  from: bullet
+example_models: Poels_2025_elranatamab_qsp.R
+notes: Founding example Poels 2025 (Supplementary Eq 15). Unlike `drug_pcad_tumor`
+  this state carries no internalisation term, because Poels 2025 does not model BCMA-complex
+  endocytosis. The soluble counterpart of the antigen is carried separately (`target_bonemarrow`,
+  `complex_bonemarrow`) because soluble BCMA acts as a drug sink rather than a productive
+  binding partner.
+gloss: canonical drug-BCMA dimer in bone marrow
+section: CD3 bispecific / trispecific binding states (tumor microenvironment)

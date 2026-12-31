@@ -69,7 +69,7 @@ Jaruratanasirikul_2021_imipenem <- function() {
         "that four renal-function estimators were screened head to head",
         "for this study -- Cockcroft-Gault, MDRD-4, MDRD-6 and CKD-EPI --",
         "and that CKD-EPI won. Stored under the canonical CRCL column per",
-        "inst/references/covariate-columns.md, which accepts CKD-EPI eGFR",
+        "data-raw/registers/covariates/, which accepts CKD-EPI eGFR",
         "-- precedent: Bajaj 2017 nivolumab, de Velde 2020 imipenem",
         "(which uses the ABSOLUTE CKD-EPI variant instead, so the two",
         "models' CRCL columns are on different scales and their reference",
@@ -107,7 +107,7 @@ Jaruratanasirikul_2021_imipenem <- function() {
         "the description is the usual convention, not a value read from",
         "this source. Re-verify against Jaruratanasirikul 2021 when the",
         "primary is obtained. Founding example for the ABW canonical",
-        "column registered in inst/references/covariate-columns.md with",
+        "column registered in data-raw/registers/covariates/ with",
         "this extraction."
       ),
       source_name = "ABW"
@@ -225,7 +225,7 @@ Jaruratanasirikul_2021_imipenem <- function() {
       "ECMO type, SOFA score, acute kidney injury, fluid balance, use of",
       "inotropes, septic shock and mean arterial blood pressure were",
       "screened and not retained. These have no canonical column in",
-      "inst/references/covariate-columns.md and are noted here rather than",
+      "data-raw/registers/covariates/ and are noted here rather than",
       "registered, since no coefficient is reported for any of them.",
       "ALL PARAMETER VALUES ARE SECONDARY. They come from the Zhang 2025",
       "review's summary tables, not from Jaruratanasirikul 2021 itself."
@@ -257,8 +257,8 @@ Jaruratanasirikul_2021_imipenem <- function() {
     #   CL = 13.3 + 0.112 * (eGFR_CKD-EPI - 89)   L/h
     #   V1 = 13.8 - 0.348 * (ABW - 60)            L
     # =====
-    e_crcl_cl <- 0.112;  label("Linear slope of CL on (CRCL - 89) (L/h/(mL/min/1.73 m^2))")  # Zhang 2025 Table 3 (Jaruratanasirikul 2021): CL = 13.3 + 0.112 x (eGFRCKD-EPI - 89)
-    e_abw_vc  <- -0.348; label("Linear slope of Vc on (ABW - 60) (L/kg)")                  # Zhang 2025 Table 3 (Jaruratanasirikul 2021): V1 = 13.8 - 0.348 x (ABW - 60)
+    cov_crcl_cl <- 0.112;  label("Linear slope of CL on (CRCL - 89) (L/h/(mL/min/1.73 m^2))")  # Zhang 2025 Table 3 (Jaruratanasirikul 2021): CL = 13.3 + 0.112 x (eGFRCKD-EPI - 89)
+    cov_abw_vc  <- -0.348; label("Linear slope of Vc on (ABW - 60) (L/kg)")                  # Zhang 2025 Table 3 (Jaruratanasirikul 2021): V1 = 13.8 - 0.348 x (ABW - 60)
 
     # ===== Inter-individual variability =====
     # SCALE CONVENTION. Zhang 2025 Table 2 prints IIV as a bare percentage
@@ -289,8 +289,8 @@ Jaruratanasirikul_2021_imipenem <- function() {
     # the exponential eta multiplies the whole covariate-adjusted typical
     # value -- the standard NONMEM idiom for an additive covariate model
     # with a log-normal ETA (same encoding as Lamoth_2009_imipenem.R).
-    cl <- (exp(lcl) + e_crcl_cl * (CRCL - 89)) * exp(etalcl)
-    vc <- (exp(lvc) + e_abw_vc  * (ABW  - 60)) * exp(etalvc)
+    cl <- (exp(lcl) + cov_crcl_cl * (CRCL - 89)) * exp(etalcl)
+    vc <- (exp(lvc) + cov_abw_vc  * (ABW  - 60)) * exp(etalvc)
     vp <- exp(lvp + etalvp)
     q  <- exp(lq)
 

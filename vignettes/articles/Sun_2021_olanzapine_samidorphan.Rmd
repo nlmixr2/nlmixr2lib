@@ -68,16 +68,16 @@ effects are exponential and the residual error is proportional,
 | `ltlag` (ALAG) | fixed(log(0.782 h)) | Table 3, footnote a; Results |
 | `lvp` (Vp/F) | log(225 L) | Table 3 |
 | `lq` (Q/F) | log(6.15 L/h) | Table 3 |
-| `e_wt_cl` | fixed(0.75), reference 70 kg | Table 3, footnote b; Figure 3 caption |
-| `e_wt_vc` | fixed(1.0), reference 70 kg | Table 3, footnote b; Figure 3 caption |
-| `e_age_vc` | 0.356, reference 36 years | Table 3; Figure 3 caption |
-| `e_conmed_rifampicin_cl` | 1.80 | Table 3 |
-| `e_smoke_cl` | 1.30 | Table 3; Table 2 (reference pools not-recorded status) |
-| `e_fed_fdepot` | 0.943 | Table 3 |
-| `e_hepimp_mod_cl` | fixed(0.875) | Table 3, footnote a |
-| `e_renalimp_sev_cl` | 0.801 | Table 3 |
-| `e_race_black_cl` | 1.10 | Table 3 |
-| `e_sexf_cl` | 0.862 | Table 3 |
+| `cov_wt_cl` | fixed(0.75), reference 70 kg | Table 3, footnote b; Figure 3 caption |
+| `cov_wt_vc` | fixed(1.0), reference 70 kg | Table 3, footnote b; Figure 3 caption |
+| `cov_age_vc` | 0.356, reference 36 years | Table 3; Figure 3 caption |
+| `cov_conmed_rifampicin_cl` | 1.80 | Table 3 |
+| `cov_smoke_cl` | 1.30 | Table 3; Table 2 (reference pools not-recorded status) |
+| `cov_fed_fdepot` | 0.943 | Table 3 |
+| `cov_hepimp_mod_cl` | fixed(0.875) | Table 3, footnote a |
+| `cov_renalimp_sev_cl` | 0.801 | Table 3 |
+| `cov_race_black_cl` | 1.10 | Table 3 |
+| `cov_sexf_cl` | 0.862 | Table 3 |
 | `etalcl`, `etalvc`, `etalka`, `etaltlag` | 0.171, 0.127, 0.209, 0.319 | Table 3 (omega^2) |
 | `etalvp`, `etalq` | fixed(0.223) each | Table 3; Results ("fixed at 50%") |
 | `etaiov_ka_1..3` | 0.630 (occasions 2-3 fixed equal) | Table 3 'Interoccasion variability in Ka' |
@@ -93,14 +93,14 @@ effects are exponential and the residual error is proportional,
 | `lka` (ka) | log(6.61 1/h) | Table 4 |
 | `ltlag` (ALAG) | log(0.323 h) | Table 4 |
 | `lq` (Q/F) | log(12.1 L/h) | Table 4 |
-| `e_wt_cl` | fixed(0.75), reference 70 kg | Table 4, footnote a; Figure 3 caption |
-| `e_wt_vc` | fixed(1.0), reference 70 kg | Table 4, footnote a; Figure 3 caption |
-| `e_conmed_rifampicin_cl` | 2.70 | Table 4 |
-| `e_hepimp_mod_cl` | 0.810 | Table 4 |
-| `e_renalimp_sev_cl` | 0.570 | Table 4 |
-| `e_fed_ka` | 0.107 | Table 4 |
-| `e_study_alk3831a305_tlag` | 10.1 | Table 4, footnotes b and c; Table 2 |
-| `e_form_sam_tab_tlag` | 1.41 | Table 4 |
+| `cov_wt_cl` | fixed(0.75), reference 70 kg | Table 4, footnote a; Figure 3 caption |
+| `cov_wt_vc` | fixed(1.0), reference 70 kg | Table 4, footnote a; Figure 3 caption |
+| `cov_conmed_rifampicin_cl` | 2.70 | Table 4 |
+| `cov_hepimp_mod_cl` | 0.810 | Table 4 |
+| `cov_renalimp_sev_cl` | 0.570 | Table 4 |
+| `cov_fed_ka` | 0.107 | Table 4 |
+| `cov_study_alk3831a305_tlag` | 10.1 | Table 4, footnotes b and c; Table 2 |
+| `cov_form_sam_tab_tlag` | 1.41 | Table 4 |
 | `etalcl`, `etalvc`, `etalka`, `etaltlag`, `etalvp` | 0.087, 0.054, 1.76, 0.131, 0.681 | Table 4 (omega^2) |
 | `etalq` | fixed(0.223) | Table 4; Results ("fixed at 50%") |
 | `propSd` | sqrt(0.061) = 0.247 | Table 4 |

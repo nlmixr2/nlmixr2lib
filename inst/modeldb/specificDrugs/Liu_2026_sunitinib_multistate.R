@@ -38,6 +38,12 @@ Liu_2026_sunitinib_multistate <- function() {
     "s_disc_other",
     "s_death"
   )
+  paper_specific_parameters <- c(
+    "lk15",
+    "lk46",
+    "lscale12",
+    "lshape12"
+  )
 
   units <- list(
     time = "week",
@@ -235,19 +241,19 @@ Liu_2026_sunitinib_multistate <- function() {
     label("Log hazard discontinuation (AEs or other) -> death, lambda46 = lambda56 (1/week)") # Table S4 lambda46 0.0267 (RSE 22.4%); lambda56 merged (footnote e)
 
     # Covariate effects (Table S4 'Covariate effects').
-    e_alb_k13 <- -0.165
+    cov_alb_k13 <- -0.165
     label("Log-hazard coefficient of (ALB - 41) on stable -> progression (1/(g/L))") # Table S4 ALB on lambda13 -0.165 (RSE 12.4%)
-    e_hgb_k13 <- -0.0255
+    cov_hgb_k13 <- -0.0255
     label("Log-hazard coefficient of (HB - 130) on stable -> progression (1/(g/L))") # Table S4 HB on lambda13 -0.0255 (RSE 32.4%)
-    e_age_k13 <- -0.0892
+    cov_age_k13 <- -0.0892
     label("Log-hazard coefficient of (AGE - 57) on stable -> progression (1/year)") # Table S4 AGE on lambda13 -0.0892 (RSE 13.9%)
-    e_ecog_ge1_k13 <- log(1.48)
+    cov_ecog_ge1_k13 <- log(1.48)
     label("Log hazard ratio of ECOG >= 1 vs 0 on stable -> progression (unitless)") # Table S4 ECOG on lambda13 HR 1.48 (RSE 29.3%)
-    e_tdiag_gt1y_k13 <- log(0.950)
+    cov_tdiag_gt1y_k13 <- log(0.950)
     label("Log hazard ratio of time since diagnosis > 1 year on stable -> progression (unitless)") # Table S4 TDIAG on lambda13 HR 0.950 (RSE 31.8%)
-    e_alb_k36 <- -0.0731
+    cov_alb_k36 <- -0.0731
     label("Log-hazard coefficient of (ALB - 41) on progression -> death (1/(g/L))") # Table S4 ALB on lambda36 -0.0731 (RSE 39.5%)
-    e_tdiag_gt1y_k36 <- log(0.678)
+    cov_tdiag_gt1y_k36 <- log(0.678)
     label("Log hazard ratio of time since diagnosis > 1 year on progression -> death (unitless)") # Table S4 TDIAG on lambda36 HR 0.678 (RSE 26.7%)
 
     # Stable -> death and response -> death fixed to the age-specific natural
@@ -271,9 +277,9 @@ Liu_2026_sunitinib_multistate <- function() {
   model({
     # Covariate terms (Table S4 footnote 2 reference values).
     tdiag_gt1y <- T_DIAG_CANCER > 365.25
-    cov13 <- exp(e_alb_k13 * (ALB - 41) + e_hgb_k13 * (HGB - 130) + e_age_k13 * (AGE - 57) +
-      e_ecog_ge1_k13 * ECOG_GE1 + e_tdiag_gt1y_k13 * tdiag_gt1y)
-    cov36 <- exp(e_alb_k36 * (ALB - 41) + e_tdiag_gt1y_k36 * tdiag_gt1y)
+    cov13 <- exp(cov_alb_k13 * (ALB - 41) + cov_hgb_k13 * (HGB - 130) + cov_age_k13 * (AGE - 57) +
+      cov_ecog_ge1_k13 * ECOG_GE1 + cov_tdiag_gt1y_k13 * tdiag_gt1y)
+    cov36 <- exp(cov_alb_k36 * (ALB - 41) + cov_tdiag_gt1y_k36 * tdiag_gt1y)
 
     # Weibull hazard in time since the first dose (Supplementary S3):
     # lambda(t) = scale * shape * (scale * t)^(shape - 1). With shape < 1 the

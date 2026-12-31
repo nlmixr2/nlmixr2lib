@@ -31,7 +31,6 @@ Hempel_2003_daunorubicin_liposomal <- function() {
       description = "Total body weight at the time of the dose. Enters as a linear (proportional) scalar on both CL and V: CL_ind = theta_CL * WT and V_ind = theta_V * WT (i.e., allometric exponent fixed to 1, no reference-weight normalisation -- the published typical-value parameters are reported per kg).",
       units = "kg",
       type = "continuous",
-      reference_category = "n/a -- linear scaling with no reference weight; the paper's typical-value CL = 6.41 mL/h/kg and V = 65.4 mL/kg multiply by the individual's weight directly.",
       notes = paste(
         "Hempel 2003 Methods: 'total body weight was used throughout';",
         "cohort range 14-76.5 kg, median 48.8 kg (Table 1). The source",
@@ -44,7 +43,8 @@ Hempel_2003_daunorubicin_liposomal <- function() {
         "omit IOV when no operational OCC mapping exists. Downstream",
         "users who want IOV can add an OCC indicator and a per-occasion",
         "eta in rxode2; see the validation vignette Assumptions and",
-        "deviations section."
+        "deviations section.",
+        "Reference: n/a -- linear scaling with no reference weight; the paper's typical-value CL = 6.41 mL/h/kg and V = 65.4 mL/kg multiply by the individual's weight directly."
       ),
       source_name = "WT"
     )

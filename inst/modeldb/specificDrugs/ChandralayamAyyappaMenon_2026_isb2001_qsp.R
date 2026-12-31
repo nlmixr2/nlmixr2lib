@@ -88,6 +88,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     "complex_cd3cd4_sbcma_cd38_bonemarrow",
     "complex_cd3cd8_sbcma_cd38_bonemarrow"
   )
+  paper_specific_parameters <- c("vtight")
 
   # Issue #482 state map. The Data S1 symbol for each state is given in the
   # analyte string so the ODE listing can be audited line by line. `verified`
@@ -455,11 +456,11 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     # ================================================================
     lvp            <- fixed(log(2.81)); label("Plasma volume (L)")                                        # Table S2, Human QSP model
     vtight        <- fixed(8.1);  label("Interstitial fluid volume of tight tissue (L)")            # Table S2, Human QSP model
-    vlymph        <- fixed(5.2);  label("Lymph volume (L)")                                         # Table S2, Human QSP model
+    v_lymph        <- fixed(5.2);  label("Lymph volume (L)")                                         # Table S2, Human QSP model
     vleaky_wo_bm  <- fixed(4);    label("Interstitial fluid volume of leaky tissue excluding bone marrow (L)")  # Table S2, Human QSP model
-    vbonemarrow   <- fixed(0.37); label("Interstitial fluid volume of bone marrow (L)")             # Table S2, Human QSP model
+    v_bone_marrow_interstitial   <- fixed(0.37); label("Interstitial fluid volume of bone marrow (L)")             # Table S2, Human QSP model
 
-    lflow  <- fixed(2.9);  label("Total lymph flow (L/day)")                                        # Table S2, Human QSP model: L
+    lq_lymph  <- fixed(2.9);  label("Total lymph flow (L/day)")                                        # Table S2, Human QSP model: L
     lflow1 <- fixed(0.96); label("Lymph flow for tight tissue (L/day)")                             # Table S2, Human QSP model: L1
     lflow2 <- fixed(1.95); label("Lymph flow for leaky tissue (L/day)")                             # Table S2, Human QSP model: L2
 
@@ -545,8 +546,8 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
 
     # Fractional split of the leaky-tissue lymph flow between bone marrow
     # and the remaining leaky tissue, exactly as written in Data S1.
-    f_leaky <- vleaky_wo_bm / (vleaky_wo_bm + vbonemarrow)
-    f_bm    <- vbonemarrow  / (vleaky_wo_bm + vbonemarrow)
+    f_leaky <- vleaky_wo_bm / (vleaky_wo_bm + v_bone_marrow_interstitial)
+    f_bm    <- v_bone_marrow_interstitial  / (vleaky_wo_bm + v_bone_marrow_interstitial)
 
     # ================================================================
     # 2. Total target concentrations (nM).
@@ -565,10 +566,10 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
                          cd38_per_nk * n_nk_plasma +
                          cd38_per_neutrophil * n_neutrophil_plasma) / avogadro / vp * 1e9
 
-    cd3cd4_tot_bm <- n_cd4_bonemarrow * cd3_per_cell / avogadro / vbonemarrow * 1e9
-    cd3cd8_tot_bm <- n_cd8_bonemarrow * cd3_per_cell / avogadro / vbonemarrow * 1e9
-    bcma_tot_bm   <- n_tumor_bonemarrow * bcma_per_cell / avogadro / vbonemarrow * 1e9
-    cd38_tot_bm   <- n_tumor_bonemarrow * cd38_per_cell / avogadro / vbonemarrow * 1e9
+    cd3cd4_tot_bm <- n_cd4_bonemarrow * cd3_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
+    cd3cd8_tot_bm <- n_cd8_bonemarrow * cd3_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
+    bcma_tot_bm   <- n_tumor_bonemarrow * bcma_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
+    cd38_tot_bm   <- n_tumor_bonemarrow * cd38_per_cell / avogadro / v_bone_marrow_interstitial * 1e9
 
     # ================================================================
     # 3. Free (unbound) target concentrations, by conservation.
@@ -645,7 +646,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
       (-(1 - sigma_leaky) * lflow2 * f_leaky * plasma -
          (1 - sigma_leaky) * lflow2 * f_bm * plasma -
          (1 - sigma_tight) * lflow1 * plasma +
-         lflow * lymph +
+         lq_lymph * lymph +
          ka * ba * depot) / vp
 
     d/dt(drug_cd3cd4) <-
@@ -812,7 +813,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
       (kon_bcma_d * bonemarrow * u_sbcma_bm - koff_bcma_d * complex_sbcma_bonemarrow) -
       (kon_cd38_d * bonemarrow * u_scd38_bm - koff_cd38_d * complex_scd38_bonemarrow) +
       ((1 - sigma_leaky) * lflow2 * f_bm * plasma -
-         lflow2 * (1 - sigma_l) * f_bm * bonemarrow) / vbonemarrow
+         lflow2 * (1 - sigma_l) * f_bm * bonemarrow) / v_bone_marrow_interstitial
 
     d/dt(drug_cd3cd4_bonemarrow) <-
       (kon_cd3_d * bonemarrow * u_cd3cd4_bm - koff_cd3_d * drug_cd3cd4_bonemarrow) -
@@ -955,7 +956,7 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     d/dt(lymph) <- (lflow2 * (1 - sigma_l) * f_leaky * leaky +
                       (1 - sigma_l) * lflow1 * tight +
                       lflow2 * (1 - sigma_l) * f_bm * bonemarrow -
-                      lflow * lymph) / vlymph
+                      lq_lymph * lymph) / v_lymph
 
     d/dt(leaky) <- (-lflow2 * (1 - sigma_l) * f_leaky * leaky +
                       (1 - sigma_leaky) * lflow2 * f_leaky * plasma) / vleaky_wo_bm
@@ -980,11 +981,11 @@ ChandralayamAyyappaMenon_2026_isb2001_qsp <- function() {
     # This is the metric the paper used for FIH and efficacy dose
     # prediction: nACT EC50 = 3.1 and EC90 = 28 molecule/cell from the
     # in-vivo mouse PKPD model (Table 2).
-    nact <- (act_cd4_bonemarrow + act_cd8_bonemarrow) * 1e-9 * vbonemarrow *
+    nact <- (act_cd4_bonemarrow + act_cd8_bonemarrow) * 1e-9 * v_bone_marrow_interstitial *
       avogadro / n_tumor_bonemarrow
     # Per-T-cell normalisations (Data S1 ACTperCD4_bm / ACTperCD8_bm).
-    nact_cd4 <- act_cd4_bonemarrow * 1e-9 * vbonemarrow * avogadro / n_cd4_bonemarrow
-    nact_cd8 <- act_cd8_bonemarrow * 1e-9 * vbonemarrow * avogadro / n_cd8_bonemarrow
+    nact_cd4 <- act_cd4_bonemarrow * 1e-9 * v_bone_marrow_interstitial * avogadro / n_cd4_bonemarrow
+    nact_cd8 <- act_cd8_bonemarrow * 1e-9 * v_bone_marrow_interstitial * avogadro / n_cd8_bonemarrow
 
     # ================================================================
     # 8. Observations.

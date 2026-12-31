@@ -50,7 +50,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (no probenecid co-administration)",
-      notes = "Time-varying within subject. Probenecid regimen in the source studies (Ujihira 2025 Table 1, studies #2 and #3, adopted from Willemin et al. 2021): 500 mg orally at 6 pm and 11 pm on day 0, then 500 mg at 7 am, 1 pm, 6 pm and 11 pm on days 1 to 7; GCDCA-S plasma and urine sampling begins on day 1. The indicator modifies ONLY the hepatobiliary clearance arm cl_nonren, via the multiplicative factor (1 + e_prob_clh * CONMED_PROBENECID) = 1 / X. It deliberately does NOT gate the renal-clearance inhibition, which is concentration-driven through the probenecid PK model and Ki,u,OAT3 and therefore switches itself off whenever probenecid is not dosed. Set to 1 from the first probenecid dose through the end of the probenecid-phase sampling window; the paper reports no lag or washout term. Rifampicin needs no equivalent indicator because its only effect is the concentration-driven OATP1B3 term."
+      notes = "Time-varying within subject. Probenecid regimen in the source studies (Ujihira 2025 Table 1, studies #2 and #3, adopted from Willemin et al. 2021): 500 mg orally at 6 pm and 11 pm on day 0, then 500 mg at 7 am, 1 pm, 6 pm and 11 pm on days 1 to 7; GCDCA-S plasma and urine sampling begins on day 1. The indicator modifies ONLY the hepatobiliary clearance arm cl_nonren, via the multiplicative factor (1 + cov_prob_clh * CONMED_PROBENECID) = 1 / X. It deliberately does NOT gate the renal-clearance inhibition, which is concentration-driven through the probenecid PK model and Ki,u,OAT3 and therefore switches itself off whenever probenecid is not dosed. Set to 1 from the first probenecid dose through the end of the probenecid-phase sampling window; the paper reports no lag or washout term. Rifampicin needs no equivalent indicator because its only effect is the concentration-driven OATP1B3 term."
     )
   )
 
@@ -100,7 +100,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     label("GCDCA-S renal clearance CLR (L/h)")
     # Table 2, GCDCA-S row 'CL R,GCDCA-S (L/h)' = 0.31 (RSE 8%).
 
-    lcl_nonren <- log(15)
+    lcl_nonrenal <- log(15)
     label("GCDCA-S hepatobiliary clearance CLh (L/h)")
     # Table 2, GCDCA-S row 'CL h,GCDCA-S (L/h)' = 15 (RSE 13%). The
     # non-renal arm of the CL_total = CL_renal + CL_nonren
@@ -189,13 +189,13 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     # fu = 0.03 would give 0.23; both are excluded. The vignette runs
     # this check as an assertion. See the vignette Errata.
 
-    e_prob_clh <- -0.4117647
+    cov_prob_clh <- -0.4117647
     label("Multiplicative change in GCDCA-S hepatobiliary clearance during probenecid co-administration (unitless)")
     # Table 2, PROB row 'X' = 1.7 (RSE 5%), defined by the paper as the
     # fold DECREASE in GCDCA-S CLh in the presence of probenecid, with
     # X = 1 in its absence (Eq. 2 carries CLh * 1/X). Encoded in the
     # standard binary-covariate multiplicative shape
-    # (1 + e_prob_clh * CONMED_PROBENECID) so that the factor is 1 with
+    # (1 + cov_prob_clh * CONMED_PROBENECID) so that the factor is 1 with
     # no probenecid and 1/X with probenecid: e = 1/1.7 - 1 = -0.4117647.
     # The paper declined to estimate a probenecid OATP1B3 Ki because the
     # inhibition was incomplete and no dose-range data were available.
@@ -253,7 +253,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     ksyn       <- exp(lksyn + etalksyn)
     vc         <- exp(lvc)
     cl_renal   <- exp(lcl_renal + etalcl_renal)
-    cl_nonren  <- exp(lcl_nonren)
+    cl_nonrenal  <- exp(lcl_nonrenal)
 
     tlag_rif   <- exp(ltlag_rif + etaltlag_rif)
     d1_rif     <- exp(ld1_rif + etald1_rif)
@@ -287,8 +287,8 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     # reduction X; Eq. 4: CLR is divided by the competitive OAT3 term
     # driven by unbound probenecid. With no perpetrator on board both
     # effective clearances reduce to their Eq. 1 / Eq. 3 baselines.
-    cl_nonren_eff <- cl_nonren / (1 + cu_rif / kiu_oatp1b3) *
-      (1 + e_prob_clh * CONMED_PROBENECID)
+    cl_nonren_eff <- cl_nonrenal / (1 + cu_rif / kiu_oatp1b3) *
+      (1 + cov_prob_clh * CONMED_PROBENECID)
     cl_renal_eff  <- cl_renal / (1 + cu_prob / kiu_oat3)
 
     Cc <- central / vc
@@ -309,7 +309,7 @@ Ujihira_2025_glycochenodeoxycholicAcidSulfate <- function() {
     # 1.0 / (15 + 0.31) = 0.0653 umol/L = 65 nmol/L, which with the
     # 61% log-normal IIV on ksyn gives a population mean of about
     # 77 nmol/L against the roughly 80 nmol/L observed (Results).
-    central(0) <- ksyn / (cl_nonren + cl_renal) * vc
+    central(0) <- ksyn / (cl_nonrenal + cl_renal) * vc
     urine(0)   <- 0
 
     # --- Outputs ----------------------------------------------------

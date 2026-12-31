@@ -1,0 +1,21 @@
+names:
+- SMOKE_FORMER
+type: binary
+scope: general
+units: (binary)
+description: 1 = former smoker at baseline, 0 otherwise (never or current smoker).
+  Paired with `SMOKE_CURRENT` to encode a 3-level smoking-status categorical with
+  NEVER smoked as the implicit reference (both indicators = 0).
+reference_category: 0 (never smoked, when paired with `SMOKE_CURRENT` = 0).
+example_models:
+- Singh_2023_asthma_exacerbation.R
+- Singh_2023_asthma_acq5.R
+notes: 'Baseline-only indicator. Completes the `SMOKE_CURRENT` / `SMOKE_NEVER` / `SMOKE_FORMER`
+  trio: a source whose reference category is never smoked uses `SMOKE_FORMER` + `SMOKE_CURRENT`;
+  one whose reference is former smoker uses `SMOKE_NEVER` + `SMOKE_CURRENT`. Exactly
+  one of the three is 1 for a subject with known smoking status. `SMOKE_CURRENT` keeps
+  its own meaning in either pairing; only the implicit reference changes, so a model
+  must say in its `covariateData` notes which pairing it uses.'
+gloss: canonical for former-smoker indicator (paired with SMOKE_CURRENT, never-smoker
+  reference)
+section: Lifestyle / medical history

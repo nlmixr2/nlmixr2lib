@@ -1,0 +1,18 @@
+names:
+- CONMED_PHOSPHATIDYLCHOLINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the animal received a loading dose of drug-free phosphatidylcholine
+  liposomes to saturate reticuloendothelial (RES) uptake before the modelled dose,
+  0 = not pretreated. Per-subject (per-group) covariate.
+reference_category: 0 (saline, unsaturated RES).
+example_models: Liu_2014_ironOxideNanoparticle_mouse.R
+notes: Member of the auto-approved `CONMED_<INN>` family, named for the liposome's
+  lipid because a blank liposome carries no drug. Distinct from `CONMED_CLODRONATE`
+  (macrophage depletion) and from the `FORM_<drug>_<formulation>` liposomal-formulation
+  indicators, which describe the modelled drug's own carrier rather than a separate
+  pretreatment.
+gloss: canonical for blank phosphatidylcholine-liposome RES-blockade pretreatment
+  indicator
+section: Pregnancy / hormonal status

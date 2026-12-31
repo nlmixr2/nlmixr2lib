@@ -1,0 +1,35 @@
+names:
+- HCV_GT2
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator of the HCV genotype assigned to the subject. 1 = patient
+  infected with HCV genotype 2; 0 = any other genotype. Time-fixed per subject, because
+  the infecting genotype is determined at the time of infection and does not change
+  over a treatment window. The two can coexist in one dataset.
+reference_category: 0. In the multi-indicator encoding described in Notes the implied
+  reference is HCV genotype 1, which is the dominant genotype in Western chronic-HCV
+  trial populations and the reference in every registered example.
+source_aliases:
+- alias: GT2
+  note: paper narrative "HCV genotype 2" / "genotype 2" subgroup labels, and NONMEM-style
+    dataset columns such as `GT2` or a multi-level `GENO` column that must be one-hot
+    expanded.
+  from: header
+- alias: GENO
+  note: paper narrative "HCV genotype 2" / "genotype 2" subgroup labels, and NONMEM-style
+    dataset columns such as `GT2` or a multi-level `GENO` column that must be one-hot
+    expanded.
+  from: header
+example_models: Riggs_2012_albinterferon.R
+notes: 'Use one indicator per non-reference genotype (`HCV_GT2`, `HCV_GT3`, `HCV_GT4`,...),
+  all mutually exclusive, with genotype 1 as the implied reference when all are 0
+  -- the same one-hot pattern as the `RACE_<GROUP>` family. Do NOT encode genotype
+  as a single integer-valued column: a popPK covariate model estimates a separate
+  coefficient per genotype, and an integer column would impose a spurious ordering.
+  When a paper''s reference genotype is not genotype 1, register the genotype-1 indicator
+  `HCV_GT1` explicitly rather than re-purposing one of these, and state the reference
+  in `covariateData[[...]]$reference_category`. Sibling canonicals for other hepatitis
+  viruses (HBV genotypes) should be registered separately when first encountered.'
+gloss: canonical for hepatitis C virus genotype-2 indicator
+section: Occasion / period (IOV)

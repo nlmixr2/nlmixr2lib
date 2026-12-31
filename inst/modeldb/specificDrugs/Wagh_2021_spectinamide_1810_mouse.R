@@ -113,7 +113,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # stores their natural-log forms so the bare bmax and rbase used in
     # model() are the linear-scale carrying capacity and initial CFU.
     # =========================================================================
-    lkgs    <- fixed(log(0.0357))
+    lkgrow_susceptible    <- fixed(log(0.0357))
     label("Net bacterial growth rate K_gs; from natural-growth fit (1/h)")
     # Wagh 2021 Table 2: K_gs = 0.0357 1/h (RSE 4%), corresponding to a
     # bacterial doubling time of log(2)/K_gs = 19.4 h (the paper reports a
@@ -138,7 +138,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # dosing interval and decays first-order at rate K_PAE after each peak;
     # its concentration drives the sigmoidal Emax bacterial-kill term.
     # K_kill_max corresponds to the study 1 typical value; the
-    # study-specific scalar (e_study_killmax) multiplies K_kill_max for
+    # study-specific scalar (cov_study_killmax) multiplies K_kill_max for
     # mice in study 2 (STUDY_WAGH_2 = 1).
     # =========================================================================
     lkillmax <- log(0.0374)
@@ -158,11 +158,11 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # Wagh 2021 Table 3: K_PAE = 0.0142 1/h (RSE 74.6%); corresponds to a
     # PAE half-life of log(2) / K_PAE = 48.8 h (Wagh 2021 Discussion).
 
-    e_study_killmax <- fixed(1.15)
+    cov_study_killmax <- fixed(1.15)
     label("Study-2 multiplicative effect on K_kill_max relative to study 1 (unitless)")
     # Wagh 2021 Table 3: study-specific coefficient for K_kill_max = 1.15
     # (RSE 4.0%); applied multiplicatively as K_kill_max_study2 = K_kill_max *
-    # (1 + STUDY_WAGH_2 * (e_study_killmax - 1)) = K_kill_max * 1.15 when
+    # (1 + STUDY_WAGH_2 * (cov_study_killmax - 1)) = K_kill_max * 1.15 when
     # STUDY_WAGH_2 = 1.
 
     # =========================================================================
@@ -180,8 +180,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # =========================================================================
     # Residual error. The PK residual is reported as 60% CV on the LTBS
     # (log-transform-both-sides) scale (Wagh 2021 Table 1, RUV infected
-    # column), which corresponds to a proportional residual on the linear
-    # concentration scale in rxode2 / nlmixr2. The PD residuals are
+    # column), i.e. a lognormal residual. The PD residuals are
     # additive on the log10 CFU scale (Wagh 2021 Methods 'PK/PD modeling
     # with PAE estimation': "the CFU data were log transformed by taking
     # the decadic logarithm to CFU... RUV was characterized using an
@@ -190,8 +189,8 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # alternate parameter; users can swap between the two for stochastic
     # VPC simulation of either cohort.
     # =========================================================================
-    propSd  <- 0.600
-    label("Proportional residual SD on plasma Cc; LTBS scale, infected animals (fraction)")
+    expSd   <- 0.600
+    label("Residual SD on the log scale, plasma Cc, infected animals (unitless)")
     # Wagh 2021 Table 1: RUV (infected) = 60.0% CV (RSE 8%, shrinkage 4%).
 
     addSd_log_cfu <- 0.284
@@ -210,7 +209,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     q  <- exp(lq)
 
     # Fixed bacterial-growth and drug-effect parameters back-transformed.
-    kgs      <- exp(lkgs)
+    kgrow_susceptible      <- exp(lkgrow_susceptible)
     bmax     <- exp(lbmax)
     rbase    <- exp(lrbase)
     killmax_base <- exp(lkillmax)
@@ -221,9 +220,9 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     # -----------------------------------------------------------------------
     # 2. Study-specific effective K_kill_max. STUDY_WAGH_2 = 0 (study 1
     #    reference) -> killmax = killmax_base; STUDY_WAGH_2 = 1 (study 2) ->
-    #    killmax = killmax_base * e_study_killmax = killmax_base * 1.15.
+    #    killmax = killmax_base * cov_study_killmax = killmax_base * 1.15.
     # -----------------------------------------------------------------------
-    killmax <- killmax_base * (1 + STUDY_WAGH_2 * (e_study_killmax - 1))
+    killmax <- killmax_base * (1 + STUDY_WAGH_2 * (cov_study_killmax - 1))
 
     # -----------------------------------------------------------------------
     # 3. Plasma central concentration (mg/L).
@@ -280,7 +279,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     #    fitted by the natural-growth model (Wagh 2021 Table 2,
     #    log_CFU_initial = 1.77 on log10 scale = 58.9 CFU per lung).
     # -----------------------------------------------------------------------
-    d/dt(bacteria) <- kgs * (1 - bacteria / bmax) * bacteria - kill_rate * bacteria
+    d/dt(bacteria) <- kgrow_susceptible * (1 - bacteria / bmax) * bacteria - kill_rate * bacteria
 
     bacteria(0) <- rbase
 
@@ -291,9 +290,8 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
 
     # -----------------------------------------------------------------------
     # 9. Observations.
-    #    - Cc: plasma spectinamide 1810 concentration (mg/L), proportional
-    #          residual on the LTBS scale (Wagh 2021 Table 1, infected
-    #          animals).
+    #    - Cc: plasma spectinamide 1810 concentration (mg/L), lognormal
+    #          residual (LTBS; Wagh 2021 Table 1, infected animals).
     #    - log_cfu: log10 of bacterial count per lung (the paper's PD
     #          observation, "the CFU data were log transformed by taking
     #          the decadic logarithm"). Additive residual on the log10
@@ -303,7 +301,7 @@ Wagh_2021_spectinamide_1810_mouse <- function() {
     #          stochastic VPCs.
     # -----------------------------------------------------------------------
     log_cfu <- log10(bacteria)
-    Cc       ~ prop(propSd)
+    Cc       ~ lnorm(expSd)
     log_cfu  ~ add(addSd_log_cfu)
   })
 }

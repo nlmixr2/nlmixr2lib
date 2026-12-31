@@ -67,15 +67,15 @@ entry in `inst/modeldb/specificDrugs/Bihorel_2023_molnupiravir.R`.
 |----------------------|-------|-----------------|
 | `lka` | 0.797 1/h | Table 2, row "k a / First-order absorption rate constant, 1/h" (RSE 2.57%) |
 | `lmtt` | 0.435 h | Table 2, row "MTT / Mean absorption transit time, h" (RSE 5.39%) |
-| `nn` | 7.84 | Table 2, row "NN / Number of transit compartments" (RSE 16.5%) |
-| `e_highfat_mtt` | 4.22 | Table 2, row "Proportional shift due to high-fat meal" (RSE 6.29%); Results: "422% increase in MTT" |
-| `e_solution_mtt` | -0.616 | Table 2, row "Proportional shift in oral solution" (RSE 5.49%); Results: "61.6% decrease in MTT" |
+| `ntr` | 7.84 | Table 2, row "NN / Number of transit compartments" (RSE 16.5%) |
+| `cov_highfat_mtt` | 4.22 | Table 2, row "Proportional shift due to high-fat meal" (RSE 6.29%); Results: "422% increase in MTT" |
+| `cov_solution_mtt` | -0.616 | Table 2, row "Proportional shift in oral solution" (RSE 5.49%); Results: "61.6% decrease in MTT" |
 | `lfdepot` | fixed at 1 | Table 2, row "F1 / Relative bioavailability" = 1.00, %RSE column reads "Fixed" |
 | `lcl` | 70.6 L/h at 80 kg | Table 2, row "CL/F / Apparent central clearance in 80kg participants, L/h" (RSE 1.97%) |
-| `e_wt_cl` | 0.412 | Table 2, row "Power of body weight effect" (RSE 14.0%) |
+| `cov_wt_cl` | 0.412 | Table 2, row "Power of body weight effect" (RSE 14.0%) |
 | `lvc` | 63.9 L at BMI 28, male | Table 2, row "V C /F / Apparent central volume in 28kg/m 2 BMI male participants, L" (RSE 5.07%) |
-| `e_bmi_vc` | 0.997 | Table 2, row "Power of BMI effect" (RSE 13.1%) |
-| `e_sexf_vc` | -0.330 | Table 2, row "Proportional shift in female participants" (RSE 11.8%) |
+| `cov_bmi_vc` | 0.997 | Table 2, row "Power of BMI effect" (RSE 13.1%) |
+| `cov_sexf_vc` | -0.330 | Table 2, row "Proportional shift in female participants" (RSE 11.8%) |
 | `lq` | 2.99 L/h | Table 2, row "Q/F / Apparent distribution clearance, L/h" (RSE 5.70%) |
 | `lvp` | 68.3 L | Table 2, row "V P /F / Apparent peripheral volume, L" (RSE 14.6%) |
 | `etalcl` | 0.172571 | Table 2, CL/F variability 43.4 %CV; `log(1 + 0.434^2)` |
@@ -479,7 +479,7 @@ published typical values well within the 20% flagging threshold, so the
 transcription of the absorption chain, the disposition micro-constants and the
 molar dose conversion are all confirmed simultaneously: an error in any one of
 them would move at least one of the four. In particular Cmax and Tmax pin the
-absorption chain (`nn`, `mtt`, `ka`), the half-life pins the disposition
+absorption chain (`ntr`, `mtt`, `ka`), the half-life pins the disposition
 micro-constants, and AUC(0-12) pins `CL/F` together with the molar dose
 conversion.
 

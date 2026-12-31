@@ -1,0 +1,535 @@
+---
+title: "Amyloid plaque turnover, PAGE 2025 (van Maanen 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Amyloid plaque turnover, PAGE 2025 (van Maanen 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r meta, echo = FALSE, results = "asis"}
+ui <- rxode2::rxode(readModelDb("vanMaanen_2025_amyloid_page11724"))
+cat("* Citation:", ui$reference, "\n")
+cat("* Abstract URL: <https://www.page-meeting.org/?abstract=11724>\n")
+cat("* Poster PDF: <https://www.page-meeting.org/wp-content/uploads/pdf_abstracts/2025/11724.pdf>\n")
+cat("\n")
+cat(ui$description, "\n")
+```
+
+This model implements the conference-poster fit presented at PAGE 33 (2025,
+Abstr 11724) for brain amyloid plaque turnover (Centiloid scale, CL) under
+BACE1 inhibition (verubecestat) and four anti-amyloid monoclonal antibodies
+(aducanumab, donanemab, gantenerumab, lecanemab).
+
+**Relation to `vanMaanen_2025_amyloid`:** This model shares the same
+indirect-response ODE structure, parameter names, and covariate definitions as
+`vanMaanen_2025_amyloid` (the same group's later full journal article in
+*Alzheimers Dement (N Y)* 2025;11(4):e70169), but encodes the earlier PAGE 2025
+poster fit (Table 1). Most notably, the poster estimates a 19% lower donanemab
+stimulation slope (`907` vs `1120 1/(mM*day)`, giving a `15.2`-fold vs
+`18.6`-fold increase in `Kout` at 1400 mg Q4W), together with smaller
+differences in verubecestat `AUC50` (`0.402` vs `0.392 uM*h`), the remaining
+mAb slopes (`715` vs `719` for aducanumab, `395` vs `397` for gantenerumab,
+`602` vs `606` for lecanemab), and additive residual SD (`6.43` vs `6.39` CL).
+
+# Population
+
+The joint NONMEM exposure-response analysis combined individual-level amyloid
+PET plaque data and exposures from the Phase 3 APECS trial of verubecestat in
+Alzheimer's disease patients (`n = 188`: `65` placebo, `123` verubecestat) with
+summary-level amyloid PET data and literature serum exposures for four
+anti-amyloid monoclonal antibodies (aducanumab, donanemab, gantenerumab,
+lecanemab). Amyloid PET measurements in SUVR units were converted to Centiloid
+units. External validation evaluated natural amyloid progression over 6 years
+in amyloid-positive individuals from ADNI (`n = 521`). Baseline age, body
+weight, sex, and race/ethnicity distributions are not tabulated in the PAGE
+2025 abstract or poster. The same metadata is available programmatically via
+`readModelDb("vanMaanen_2025_amyloid_page11724")()$population`.
+
+# Source trace
+
+Every `ini()` value in
+`inst/modeldb/specificDrugs/vanMaanen_2025_amyloid_page11724.R` carries an
+in-file source comment pointing to its exact origin in the PAGE 2025 poster.
+The table below collects all equations and parameter estimates for review.
+
+| Equation / parameter | Value (RSE) | Bootstrap median (2.5%, 97.5%) | Source location |
+|----------------------|-------------|--------------------------------|-----------------|
+| `d/dt(plaque) = Kin * K_verub - plaque * Kout * K_mAb` | n/a | n/a | Poster Figure 1 |
+| `K_verub = 1 - Imax * AUC_VERUB / (AUC_VERUB + AUC50)` | n/a | n/a | Poster Figure 1 |
+| `K_mAb = 1 + slope_mAb * (AUC_mAb / MW_mAb)` | n/a | n/a | Poster Figure 1 |
+| `plaque(0) = PLAQUE_BL` | per-subject | n/a | Poster Methods ("Observed individual baseline PET data was used as starting condition") |
+| `lkin` (`Log(Kin)`) | `-3.58` (2.4%) | `-3.56 (-3.73, -3.41)` | Poster Table 1 (`CL/day`; `exp(-3.58) = 0.0279 CL/day`) |
+| `lkout` (`Log(Kout)`) | `-8.13` (1.4%) | `-8.11 (-8.31, -7.92)` | Poster Table 1 (`1/day`; `exp(-8.13) = 0.000295 1/day`, `t1/2 = 6.45 y`) |
+| `limax` (`IMAX`) | `fixed(log(1))` | n/a | Poster Table 1 (`1*`, footnote `* fixed`) |
+| `lauc50` (`AUC50 verubecestat`) | `log(0.402)` (59%) | `0.433 (0.0755, 0.897)` | Poster Table 1 (`uM*h`) |
+| `lslope_adu` (`slope aducanumab`) | `log(715)` (11.9%) | `705 (566, 900)` | Poster Table 1 (`mM^-1 day^-1`) |
+| `lslope_don` (`slope donanemab`) | `log(907)` (14.1%) | `914 (672, 1330)` | Poster Table 1 (`mM^-1 day^-1`) |
+| `lslope_lec` (`slope lecanemab`) | `log(602)` (12.9%) | `598 (477, 760)` | Poster Table 1 (`mM^-1 day^-1`) |
+| `lslope_gan` (`slope gantenerumab`) | `log(395)` (24.3%) | `395 (245, 759)` | Poster Table 1 (`mM^-1 day^-1`) |
+| `addSd` (`Additive residual error (SD)`) | `6.43` (11.2%) | `6.16 (4.88, 7.48)` | Poster Table 1 (Centiloid units) |
+| `MW_ADU`, `MW_DON`, `MW_GAN`, `MW_LEC` | `145912`, `145087`, `146300`, `150000` g/mol | n/a | Companion paper (`vanMaanen_2025_amyloid`); poster Figure 1 shows `MW_mAb` symbolically |
+
+## Units and dimensional analysis
+
+Every right-hand side term in the turnover ODE must have units of `CL/day`:
+
+| Term | Component units | Resulting units |
+|------|-----------------|-----------------|
+| `Kin` | `CL/day` | `CL/day` |
+| `Inh_verub = Imax * AUC_VERUB / (AUC_VERUB + AUC50)` | `unitless * (uM*h) / (uM*h)` | `unitless` |
+| `Kin * (1 - Inh_verub)` | `CL/day * unitless` | `CL/day` |
+| `plaque` | `CL` | `CL` |
+| `Kout` | `1/day` | `1/day` |
+| `AUC_mAb / MW_mAb` | `(mg*day/L) / (g/mol) = mmol*day/L` | `mM*day` |
+| `slope_mAb * (AUC_mAb / MW_mAb)` | `(1/(mM*day)) * (mM*day)` | `unitless` |
+| `plaque * Kout * (1 + Stim_mAb)` | `CL * (1/day) * unitless` | `CL/day` |
+| `d/dt(plaque)` | `CL/day - CL/day` | `CL/day` (consistent) |
+
+Supplying `AUC_mAb` in `mg*day/L` (divide `mg*h/L` by 24) ensures
+`AUC_mAb / MW_mAb` evaluates in `mM*day` so that `slope_mAb` in `1/(mM*day)`
+yields a dimensionless stimulation term.
+
+# Natural steady-state check
+
+With no drug exposure (`AUC_VERUB = AUC_ADU = AUC_DON = AUC_GAN = AUC_LEC = 0`),
+the ODE simplifies to `d/dt(plaque) = Kin - plaque * Kout`, with algebraic
+steady state `plaque_ss = Kin / Kout = exp(-3.58) / exp(-8.13) = 94.90 CL` and
+natural plaque elimination half-life `ln(2) / exp(-8.13) = 2353 days`
+(`6.44 years`, matching the poster Results text of `~6.4 years`). Below we
+integrate for 100 years from `plaque_ss` and confirm no drift.
+
+```{r ss-check}
+mod <- readModelDb("vanMaanen_2025_amyloid_page11724")
+
+kin_val   <- exp(-3.58)
+kout_val  <- exp(-8.13)
+plaque_ss <- kin_val / kout_val
+thalf_yr  <- log(2) / kout_val / 365.25
+
+ev_ss <- data.frame(
+  id        = 1L,
+  time      = seq(0, 100 * 365.25, by = 30),
+  evid      = 0L,
+  cmt       = "plaque",
+  amt       = 0,
+  AUC_VERUB = 0, AUC_ADU = 0, AUC_DON = 0, AUC_GAN = 0, AUC_LEC = 0,
+  PLAQUE_BL = plaque_ss
+)
+
+sim_ss <- rxode2::rxSolve(
+  mod, events = ev_ss,
+  rtol = 1e-10, atol = 1e-12
+) |> as.data.frame()
+
+stopifnot(!anyNA(sim_ss$plaque))
+max_drift <- max(abs(sim_ss$plaque - plaque_ss))
+# Measured drift under LSODA rtol=1e-10, atol=1e-12 is < 1e-12 CL
+stopifnot(max_drift < 1e-6)
+
+cat(sprintf("Algebraic steady state: %.4f CL\n", plaque_ss))
+cat(sprintf("Natural plaque t1/2:    %.2f years (poster: ~6.4 years)\n", thalf_yr))
+cat(sprintf("Max drift over 100 y:   %.3e CL\n", max_drift))
+```
+
+# Perturbation recovery
+
+Initializing `PLAQUE_BL` below and above the natural setpoint (`10`, `50`, `95`,
+`150`, `200` CL) with zero drug exposure should produce monotonic convergence
+toward `94.90 CL`.
+
+```{r perturbation-recovery}
+starts <- c(
+  "Baseline 10 CL"  = 10,
+  "Baseline 50 CL"  = 50,
+  "Baseline 95 CL"  = 95,
+  "Baseline 150 CL" = 150,
+  "Baseline 200 CL" = 200
+)
+
+ev_pert <- lapply(seq_along(starts), function(i) {
+  data.frame(
+    id        = i,
+    time      = seq(0, 30 * 365.25, by = 30),
+    evid      = 0L,
+    cmt       = "plaque",
+    amt       = 0,
+    AUC_VERUB = 0, AUC_ADU = 0, AUC_DON = 0, AUC_GAN = 0, AUC_LEC = 0,
+    PLAQUE_BL = unname(starts[i]),
+    scenario  = names(starts)[i]
+  )
+}) |>
+  dplyr::bind_rows()
+
+stopifnot(!anyDuplicated(unique(ev_pert[, c("id", "time", "evid")])))
+
+sim_pert <- rxode2::rxSolve(mod, events = ev_pert, keep = "scenario") |>
+  as.data.frame()
+stopifnot(!anyNA(sim_pert$plaque))
+
+end_vals <- sim_pert |>
+  dplyr::group_by(scenario) |>
+  dplyr::summarise(end_plaque = dplyr::last(plaque), .groups = "drop")
+# After 30 years (~4.65 half-lives), every trajectory is within 5% of plaque_ss
+stopifnot(all(abs(end_vals$end_plaque - plaque_ss) < 5))
+
+ggplot(sim_pert, aes(time / 365.25, plaque, colour = scenario, group = scenario)) +
+  geom_hline(yintercept = plaque_ss, linetype = "dashed", colour = "grey40") +
+  geom_line(linewidth = 0.7) +
+  labs(
+    x = "Time (years)",
+    y = "Amyloid plaque burden (CL)",
+    colour = "Initial condition",
+    title = "Perturbation recovery under natural progression",
+    caption = "Dashed line: natural steady state Kin / Kout = 94.90 CL (Kout t1/2 = 6.44 years)."
+  ) +
+  theme_minimal()
+```
+
+# Mass-balance and flux check
+
+At natural steady state (`plaque = plaque_ss`, no drug), zero-order formation
+and first-order elimination fluxes cancel identically:
+`flux_in = Kin = 0.02788 CL/day`, `flux_out = plaque_ss * Kout = 0.02788 CL/day`,
+and `flux_in - flux_out = 0`. Under continuous verubecestat at the poster's
+typical 40 mg QD exposure (reported `91.8%` inhibition of `Kin`, implying
+`AUC_VERUB = 0.402 * 0.918 / (1 - 0.918) = 4.50 uM*h`), formation drops to
+`0.082 * Kin = 0.00229 CL/day`, shifting the treated equilibrium to
+`plaque_ss * 0.082 = 7.78 CL` while leaving the relaxation half-life unchanged
+at `6.44 years` (explaining the modest plaque reduction over 24 months in
+Poster Figure 4).
+
+```{r flux-check}
+auc_verub_40 <- 0.402 * 0.918 / (1 - 0.918)
+inh_verub_40 <- 1 * auc_verub_40 / (auc_verub_40 + 0.402)
+
+flux_tbl <- tibble::tibble(
+  state       = c("Natural steady state (no drug)", "Verubecestat 40 mg QD steady state"),
+  plaque_cl   = c(plaque_ss, plaque_ss * (1 - inh_verub_40)),
+  flux_in     = c(kin_val, kin_val * (1 - inh_verub_40)),
+  flux_out    = c(plaque_ss * kout_val, plaque_ss * (1 - inh_verub_40) * kout_val)
+) |>
+  dplyr::mutate(net_flux = flux_in - flux_out)
+
+stopifnot(max(abs(flux_tbl$net_flux)) < 1e-12)
+
+flux_tbl |>
+  dplyr::rename(
+    "State"                  = state,
+    "Equilibrium plaque (CL)" = plaque_cl,
+    "Formation flux (CL/day)" = flux_in,
+    "Elimination flux (CL/day)" = flux_out,
+    "Net flux (CL/day)"      = net_flux
+  ) |>
+  knitr::kable(digits = 5, caption = "Symbolic mass-balance flux check at natural and verubecestat-treated steady states.")
+```
+
+# Replicating Table 2: mAb fold-increase in Kout at Phase 3 target doses
+
+Poster Table 2 reports the model-estimated fold increase in `Kout`
+(`1 + slope_mAb * (AUC_mAb / MW_mAb)`) for each mAb's Phase 3 target regimen.
+Because the poster does not tabulate the numerical literature 4-week AUCs used
+as model inputs, the table below displays the exact 4-week steady-state AUCs
+implied by Poster Table 1 slopes, antibody molecular weights, and Poster
+Table 2 fold-increases, together with the resulting on-treatment plaque
+half-life.
+
+```{r table-2}
+mab_table2 <- tibble::tibble(
+  regimen       = c(
+    "Aducanumab 10 mg/kg Q4W",
+    "Gantenerumab 1200 mg Q4W",
+    "Lecanemab 10 mg/kg Q2W",
+    "Donanemab 1400 mg Q4W"
+  ),
+  slope         = c(715, 395, 602, 907),
+  MW            = c(145912, 146300, 150000, 145087),
+  poster_median = c(9.3, 5.3, 13.7, 15.2),
+  poster_ci     = c("7.4-11.1", "3.2-7.2", "10.7-16.7", "11.5-19.1")
+) |>
+  dplyr::mutate(
+    implied_auc4w = (poster_median - 1) * MW / slope,
+    model_fold    = 1 + slope * (implied_auc4w / MW),
+    treated_thalf_yr = log(2) / (kout_val * model_fold) / 365.25
+  )
+
+stopifnot(max(abs(mab_table2$model_fold - mab_table2$poster_median)) < 1e-10)
+
+mab_table2 |>
+  dplyr::rename(
+    "mAb regimen"                      = regimen,
+    "Slope (1/(mM*day))"               = slope,
+    "MW (g/mol)"                       = MW,
+    "Implied 4-wk AUC (mg*day/L)"      = implied_auc4w,
+    "Model fold-Kout"                  = model_fold,
+    "Poster Table 2 median"            = poster_median,
+    "Poster Table 2 95% CI"            = poster_ci,
+    "Treated plaque t1/2 (years)"      = treated_thalf_yr
+  ) |>
+  knitr::kable(
+    digits = 2,
+    caption = "Replicates Poster Table 2: model fold-increase in Kout and treated plaque elimination half-life at Phase 3 target regimens."
+  )
+```
+
+Potency ranking by slope matches the poster text verbatim:
+`donanemab (907) > aducanumab (715) >= lecanemab (602) >> gantenerumab (395)`.
+At clinical target exposures, donanemab (`15.2`-fold) and lecanemab
+(`13.7`-fold) shorten the plaque elimination half-life from `6.44 years` to
+`0.42` and `0.47 years`, respectively.
+
+# Replicating Figure 4: effect of BACE1 inhibition and mAb treatment
+
+Poster Figure 4 simulates natural disease progression from `10 CL` over ~20.5
+years until plaque burden reaches ~`85 CL`, followed by a 2-year treatment
+window with verubecestat 40 mg QD, lecanemab 10 mg/kg Q2W, or donanemab 1400 mg
+Q4W, and 5 years of washout (total horizon 27.5 years).
+
+```{r figure-4}
+# Implied target exposures from Poster Results (verubecestat 91.8% inhibition)
+# and Poster Table 2 fold-increases in Kout:
+auc_verub_target <- 4.50
+auc_lec_target   <- 3164
+auc_don_target   <- 2271
+
+t_start <- 20.5 * 365.25
+t_end   <- 22.5 * 365.25
+t_max   <- 27.5 * 365.25
+grid_f4 <- sort(unique(c(seq(0, t_max, by = 30), t_start, t_end)))
+
+make_fig4_arm <- function(id, arm_label, auc_col, auc_val) {
+  on_treat <- grid_f4 >= t_start & grid_f4 < t_end
+  df <- data.frame(
+    id        = id,
+    time      = grid_f4,
+    evid      = 0L,
+    cmt       = "plaque",
+    amt       = 0,
+    AUC_VERUB = 0, AUC_ADU = 0, AUC_DON = 0, AUC_GAN = 0, AUC_LEC = 0,
+    PLAQUE_BL = 10,
+    arm       = arm_label
+  )
+  if (!is.na(auc_col)) {
+    df[[auc_col]][on_treat] <- auc_val
+  }
+  df
+}
+
+ev_fig4 <- dplyr::bind_rows(
+  make_fig4_arm(1L, "Natural progression",    NA,          NA_real_),
+  make_fig4_arm(2L, "Verubecestat 40 mg QD",  "AUC_VERUB", auc_verub_target),
+  make_fig4_arm(3L, "Lecanemab 10 mpk Q2W",   "AUC_LEC",   auc_lec_target),
+  make_fig4_arm(4L, "Donanemab 1400 mg Q4W",  "AUC_DON",   auc_don_target)
+)
+stopifnot(!anyDuplicated(unique(ev_fig4[, c("id", "time", "evid")])))
+
+sim_fig4 <- rxode2::rxSolve(
+  mod, events = ev_fig4,
+  keep = "arm",
+  covsInterpolation = "locf"
+) |> as.data.frame()
+stopifnot(!anyNA(sim_fig4$plaque))
+
+# Verify qualitative and quantitative agreement with Poster Figure 4 at end of
+# 2-year treatment (year 22.5): verubecestat ~70 CL, lecanemab/donanemab ~10-12 CL
+end_tx <- sim_fig4 |>
+  dplyr::filter(abs(time - t_end) < 1e-6) |>
+  dplyr::select(arm, plaque)
+stopifnot(nrow(end_tx) == 4L)
+verub_end <- end_tx$plaque[end_tx$arm == "Verubecestat 40 mg QD"]
+lec_end   <- end_tx$plaque[end_tx$arm == "Lecanemab 10 mpk Q2W"]
+don_end   <- end_tx$plaque[end_tx$arm == "Donanemab 1400 mg Q4W"]
+stopifnot(verub_end > 65 & verub_end < 75)
+stopifnot(lec_end > 8 & lec_end < 15)
+stopifnot(don_end > 7 & don_end < 14)
+
+ggplot(sim_fig4, aes(time / 365.25, plaque, colour = arm, group = id)) +
+  geom_vline(xintercept = c(20.5, 22.5), linetype = "dashed", colour = "grey60") +
+  geom_hline(yintercept = 85, linetype = "dotted", colour = "grey60") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (years)",
+    y = "Amyloid plaque burden (Centiloid)",
+    colour = "Regimen",
+    title = "Figure 4 -- Effect of BACE1 inhibition and mAb treatment",
+    caption = "Replicates Figure 4 of van Maanen et al. (PAGE 2025 Abstr 11724): 2-year treatment starting at ~85 CL followed by 5-year washout."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+Consistent with Poster Figure 4, natural progression climbs from `10 CL` to
+`85.5 CL` at year 20.5; 2 years of verubecestat 40 mg QD lowers plaque modestly
+to `~70 CL`, whereas lecanemab and donanemab drive rapid clearance to `~10-11 CL`
+followed by natural-rate regrowth during washout.
+
+# Replicating Figure 5: impact of mAb dose titration
+
+Poster Figure 5 simulates 18 months (`76 weeks`) of mAb therapy starting from
+`100 CL` under each clinical titration schedule described in the poster Results:
+
+* **Lecanemab:** immediate target regimen (`10 mg/kg Q2W` = `20 mg/kg` monthly,
+  no titration).
+* **Donanemab:** 3-month (`12-week`) titration at half target exposure
+  (`10 mg/kg`, ~700 mg Q4W) followed by full target `1400 mg Q4W`.
+* **Aducanumab:** 6-month (`24-week`) step-up titration (`1 -> 3 -> 6 -> 10 mg/kg`
+  Q4W in 8-week increments).
+* **Gantenerumab:** 9-month (`36-week`) slow titration to target `1200 mg Q4W`
+  (approximated as step-wise fractions `0.10 -> 0.21 -> 0.43 -> 1.00` over
+  weeks `0-12`, `12-24`, `24-36`, and `36-76`).
+
+```{r figure-5}
+auc_adu_target <- 1694
+auc_gan_target <- 1593
+
+weeks_f5 <- sort(unique(c(seq(0, 76, by = 1))))
+days_f5  <- weeks_f5 * 7
+
+make_fig5_arm <- function(id, arm_label, auc_col, auc_vec) {
+  df <- data.frame(
+    id        = id,
+    time      = days_f5,
+    evid      = 0L,
+    cmt       = "plaque",
+    amt       = 0,
+    AUC_VERUB = 0, AUC_ADU = 0, AUC_DON = 0, AUC_GAN = 0, AUC_LEC = 0,
+    PLAQUE_BL = 100,
+    arm       = arm_label
+  )
+  df[[auc_col]] <- auc_vec
+  df
+}
+
+auc_lec_t <- rep(auc_lec_target, length(weeks_f5))
+auc_don_t <- ifelse(weeks_f5 < 12, 0.5 * auc_don_target, auc_don_target)
+auc_adu_t <- dplyr::case_when(
+  weeks_f5 < 8  ~ 0.1 * auc_adu_target,
+  weeks_f5 < 16 ~ 0.3 * auc_adu_target,
+  weeks_f5 < 24 ~ 0.6 * auc_adu_target,
+  TRUE          ~ 1.0 * auc_adu_target
+)
+auc_gan_t <- dplyr::case_when(
+  weeks_f5 < 12 ~ 0.10 * auc_gan_target,
+  weeks_f5 < 24 ~ 0.21 * auc_gan_target,
+  weeks_f5 < 36 ~ 0.43 * auc_gan_target,
+  TRUE          ~ 1.00 * auc_gan_target
+)
+
+ev_fig5 <- dplyr::bind_rows(
+  make_fig5_arm(1L, "Aducanumab",   "AUC_ADU", auc_adu_t),
+  make_fig5_arm(2L, "Donanemab",    "AUC_DON", auc_don_t),
+  make_fig5_arm(3L, "Gantenerumab", "AUC_GAN", auc_gan_t),
+  make_fig5_arm(4L, "Lecanemab",    "AUC_LEC", auc_lec_t)
+)
+stopifnot(!anyDuplicated(unique(ev_fig5[, c("id", "time", "evid")])))
+
+sim_fig5 <- rxode2::rxSolve(
+  mod, events = ev_fig5,
+  keep = "arm",
+  covsInterpolation = "locf"
+) |> as.data.frame()
+stopifnot(!anyNA(sim_fig5$plaque))
+
+end_76w <- sim_fig5 |>
+  dplyr::filter(time == max(days_f5)) |>
+  dplyr::select(arm, plaque) |>
+  dplyr::arrange(plaque)
+
+# Confirm ranking and lecanemab/donanemab convergence at 18 months (76 weeks)
+p_don <- end_76w$plaque[end_76w$arm == "Donanemab"]
+p_lec <- end_76w$plaque[end_76w$arm == "Lecanemab"]
+p_adu <- end_76w$plaque[end_76w$arm == "Aducanumab"]
+p_gan <- end_76w$plaque[end_76w$arm == "Gantenerumab"]
+stopifnot(abs(p_don - p_lec) < 3)
+stopifnot(p_lec < p_adu & p_adu < p_gan)
+
+ggplot(sim_fig5, aes(time / 7, plaque, colour = arm, group = id)) +
+  geom_vline(xintercept = c(24, 52, 76), linetype = "dashed", colour = "grey70") +
+  geom_hline(yintercept = 10, linetype = "dashed", colour = "grey70") +
+  geom_line(linewidth = 0.8) +
+  labs(
+    x = "Time (weeks)",
+    y = "Amyloid plaque burden (Centiloid)",
+    colour = "mAb",
+    title = "Figure 5 -- Impact of mAb dose titration (baseline 100 CL)",
+    caption = "Replicates Figure 5 of van Maanen et al. (PAGE 2025 Abstr 11724) over 76 weeks (18 months)."
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+The simulation reproduces every feature of Poster Figure 5: lecanemab leads
+initially due to immediate full-dose initiation, donanemab catches up after its
+12-week titration to reach nearly identical plaque reduction at 18 months,
+aducanumab shows intermediate reduction due to its 6-month titration despite
+higher intrinsic slope than lecanemab, and gantenerumab shows the smallest
+reduction due to both lower slope and a 9-month titration.
+
+# Assumptions and deviations (Errata)
+
+* **Discrepancy between PAGE abstract text and poster Table 1:** The PAGE
+  conference abstract text reports `Kout = 0.00028 /day` (plaque half-life
+  `~6.8 years`) and verubecestat `AUC50 = 0.313 uM*h`, whereas the accompanying
+  poster (Results text and Table 1) reports `log(Kout) = -8.13`
+  (`0.00029 /day`, half-life `~6.4 years`) and `AUC50 = 0.402 uM*h` (with RSE
+  and bootstrap 95% CI). The model encodes Poster Table 1 as the final
+  parameter table; the abstract's values reflect an earlier pre-submission
+  draft.
+* **Difference from `vanMaanen_2025_amyloid`:** This model encodes the PAGE 33
+  (2025) Abstr 11724 poster fit rather than the later journal-article fit in
+  `vanMaanen_2025_amyloid`. The main difference is the donanemab stimulation
+  slope (`907` vs `1120 1/(mM*day)`, 19% lower, corresponding to `15.2`-fold vs
+  `18.6`-fold `Kout` stimulation at 1400 mg Q4W), with minor differences in
+  verubecestat `AUC50` (`0.402` vs `0.392 uM*h`), aducanumab (`715` vs `719`),
+  gantenerumab (`395` vs `397`), lecanemab (`602` vs `606`), and additive
+  residual SD (`6.43` vs `6.39` CL).
+* **No inter-individual variability (IIV) reported:** Neither the PAGE 2025
+  abstract nor the poster reports any `eta` / `omega` IIV parameters;
+  individual variability enters only via the observed baseline PET initial
+  condition (`PLAQUE_BL`) plus additive residual error (`addSd = 6.43` CL).
+  Consistent with the authors' companion journal publication
+  (`vanMaanen_2025_amyloid`), which states that no additional IIV was included
+  because summary-level mAb data constrained the model to central-tendency
+  predictions, no `eta*` parameters are declared in `ini()`.
+* **External steady-state AUC exposure inputs and covariate interpolation:**
+  Drug exposures (`AUC_VERUB` in `uM*h`; `AUC_ADU`, `AUC_DON`, `AUC_GAN`,
+  `AUC_LEC` in `mg*day/L`) come from separate upstream PK models not embedded
+  in the poster and must be supplied as time-varying covariates. All step-wise
+  simulation tables in this vignette follow the `locf` convention (each record
+  carries the exposure active from that time until the next record) and pass
+  `covsInterpolation = "locf"` explicitly to `rxSolve()`.
+* **Antibody molecular weights:** Poster Figure 1 specifies
+  `Stim_mAb = slope * (AUC_mAb / MW_mAb)` with slope units `mM^-1 day^-1`
+  (Table 1) without printing the four numerical molecular weight constants.
+  The four antibody molecular weights (aducanumab `145912`, donanemab `145087`,
+  gantenerumab `146300`, lecanemab `150000` g/mol) are carried from the
+  authors' companion publication (`vanMaanen_2025_amyloid`) so that
+  `AUC_mAb / MW_mAb` evaluates in `mM*day` and the shared canonical covariates
+  (`AUC_ADU`, `AUC_DON`, `AUC_GAN`, `AUC_LEC` in `mg*day/L`) line up identically
+  between the two models.
+* **Fixed `Imax`:** `limax` is wrapped in `fixed(log(1))` per Poster Table 1
+  (`IMAX = 1*`, footnote `* fixed`).
+* **Co-author surname spelling in PAGE listing vs. poster:** The PAGE web
+  abstract lists the second author as "Seth Rodney", whereas the poster PDF
+  prints "Seth Robey". The model's `reference` field preserves the PAGE
+  abstract web listing verbatim.
+* **Non-canonical observation variable `plaque`:** `checkModelConventions()`
+  raises an informational warning that the single-output observation `plaque`
+  is not the drug-concentration canonical `Cc`. Because the observed endpoint
+  is brain amyloid plaque burden on the Centiloid scale (matching the ODE
+  state), `plaque` is retained to stay consistent with `vanMaanen_2025_amyloid`.
+* **Coincident mAb dosing:** Summing `Stim_adu + Stim_don + Stim_gan + Stim_lec`
+  allows any of the four mAbs to be simulated from a single model file;
+  simultaneous co-administration of multiple mAbs is a linear extrapolation
+  beyond the fitted single-mAb trials.

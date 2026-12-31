@@ -1,0 +1,19 @@
+names:
+- AUCU_TYLOSIN
+type: continuous
+scope: specific
+units: mg*h/L
+description: Unbound (free) serum tylosin area under the concentration-time curve
+  over 0-24 h after a single daily dose, used as the numerator of the fAUC0-24/MIC
+  index of an antibacterial inhibitory sigmoid Imax PK/PD-index model; the consuming
+  model divides it by the `MIC` column.
+example_models: Ronaghinia_2021_tylosin_faucmic.R
+notes: 'Reference: set to 0 for the drug-free control so the sigmoid term vanishes
+  and the prediction reduces to `E0`. Specific scope -- tylosin-specific, 24 h window.
+  Member of the `AUC_<DRUG>` family with the unboundness marked in the stem, as for
+  `AUCU_VALE`. The absolute-AUC-plus-`MIC` form rather than an `AUCMIC_<DRUG>` ratio
+  follows the `AUCMIC_TYLO` rule: Ronaghinia 2021 states the four simulated MICs (0.125,
+  0.25, 0.5, 1 mg/L), and those MICs split the Figure 8 index axes. Distinct from
+  `AUCMIC_TYLO` (Lee 2023, a total-plasma ratio carried whole).'
+gloss: canonical for unbound tylosin serum AUC over 0-24 h
+section: Drug exposure metrics

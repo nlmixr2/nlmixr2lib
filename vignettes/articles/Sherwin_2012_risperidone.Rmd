@@ -47,9 +47,9 @@ Every parameter and equation traces back to the Sherwin 2012 Table 2 final mixtu
 | `lcl_im = log(29.2)` (CL/F IM, L/h at 70 kg) | 29.2 | Table 2 CL/F in IM (SE 10.1%; bootstrap 95% CI 0.46-68.9) |
 | `lcl_em = log(37.4)` (CL/F EM, L/h at 70 kg) | 37.4 | Table 2 CL/F in EM (SE 5.02%; bootstrap 95% CI 20.4-42.7) |
 | `lcl_9oh = log(9.0)` (CLM/F at 70 kg, L/h) | 9.0 | Table 2 CLM/F (SE 41.3%; bootstrap 95% CI 9-9.2) |
-| `kf_pm = 0.16` (KF PM) | 0.16 | Table 2 KF-PM (SE 17.7%) |
-| `kf_em = 0.13` (KF EM) | 0.13 | Table 2 KF-EM (SE 36.1%) |
-| `kf_im = fixed(1)` (KF IM, fixed) | 1 | Table 2 KF-IM = 1 (footnote b: Fixed) |
+| `fm_9oh_pm = 0.16` (KF PM) | 0.16 | Table 2 KF-PM (SE 17.7%) |
+| `fm_9oh_em = 0.13` (KF EM) | 0.13 | Table 2 KF-EM (SE 36.1%) |
+| `fm_9oh_im = fixed(1)` (KF IM, fixed) | 1 | Table 2 KF-IM = 1 (footnote b: Fixed) |
 | `etalvc ~ 0.20` (BSV Vd, variance) | 0.20 (CV ~ 44.5%) | Table 2 BSV(omega)-Vd (SE 7.9%) |
 | `etalcl_pm ~ 0.07` (BSV CL PM, variance) | 0.07 (CV ~ 26.5%) | Table 2 BSV(omega)-CL PM (SE 9.6%) |
 | `etalcl_im ~ 0.03` (BSV CL IM, variance) | 0.03 (CV ~ 18.7%) | Table 2 BSV(omega)-CL IM (SE 9.1%) |

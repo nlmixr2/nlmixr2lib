@@ -1,0 +1,27 @@
+names:
+- lcl_elf
+type: log-transformed-pk
+role: First-order clearance of drug out of the lung epithelial-lining-fluid space
+  by a route that is not distribution into the systemic circulation (volume / time)
+  -- mucociliary escalator transport, local catabolism, or swallowing. It is a clearance
+  FROM the `elf` compartment, so it is deliberately NOT one of the `lcl_<arm>` names
+  (`lcl_renal`, `lcl_nonrenal`, `lcl_hemodialysis`,...), all of which are additive
+  arms of the CENTRAL clearance. Reading it as an arm of `cl` would misplace the sink
+  by a whole compartment. The bare form `cl_elf` is used inside `model()`, and the
+  loss micro-constant is `cl_elf / v_elf`.
+source_aliases:
+- alias: CL_L
+  note: '`CL_L`, `CLL` -- Kurup 2024 Table 1 ("Clearance from ELF (IT/INH)") and supplement
+    eqs. (1)-(2).'
+  from: header
+- alias: CLL
+  note: '`CL_L`, `CLL` -- Kurup 2024 Table 1 ("Clearance from ELF (IT/INH)") and supplement
+    eqs. (1)-(2).'
+  from: header
+example_models:
+- Kurup_2024_DZIF10c.R
+- Li_2025_polymyxinB.R
+notes: A model that resolves several distinct non-systemic lung sinks should suffix
+  them further rather than overload this name.
+gloss: canonical log-transformed lung-ELF loss clearance
+section: Paper-named mechanistic parameters

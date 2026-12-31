@@ -1,0 +1,18 @@
+names:
+- prob_mmr
+role: Probability (0..1) that a patient with chronic myeloid leukaemia achieves a
+  MAJOR MOLECULAR RESPONSE (BCR-ABL1 transcripts <= 0.1% on the International Scale)
+  at any time on treatment (cumulative response), in a static landmark exposure-efficacy
+  logistic model.
+source_aliases:
+- alias: MMR
+  note: '`MMR`, `cumulative MMR`, `major molecular response`.'
+  from: header
+example_models: Garrett_2023_bosutinib_mmr.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. A CUMULATIVE
+  (best-ever) response, not a response at a fixed visit such as "MMR at 12 months";
+  a landmark-visit endpoint is a different event rate and should carry the visit in
+  its name. Deeper molecular responses (MR4, MR4.5) are separate endpoints. Distinct
+  from `prob_ccyr` (cytogenetic, a shallower response) and `prob_chr` (haematologic).
+gloss: canonical major-molecular-response probability output
+section: Paper-specific PD-endpoint output states

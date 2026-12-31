@@ -1,0 +1,25 @@
+names:
+- CP_FLUDEOXYGLUCOSE_KBQML
+type: continuous
+scope: specific
+units: kBq/mL
+description: 'Instantaneous radioactivity concentration of the PET tracer [18F]fluorodeoxyglucose
+  (fludeoxyglucose F 18, 18F-FDG) in ARTERIAL WHOLE BLOOD (aorta / hepatic artery
+  ROI), supplied directly as a time-varying covariate column (the measured arterial
+  input function of a dynamic PET tissue-kinetics model) rather than computed from
+  a coupled PK model. Enters the dual blood input function `Ci(t) = fa * Ca(t) + (1
+  - fa) * Cv(t)` alongside `CPORTAL_FLUDEOXYGLUCOSE_KBQML`. Units: radioactivity concentration
+  as reported on the PET time-activity curves.'
+example_models: Xiong_2025_fludeoxyglucose.R
+notes: 'Reference: used as a time-varying regressor declared `linear(CP_FLUDEOXYGLUCOSE_KBQML)`
+  so rxode2 interpolates linearly between PET frames; 0 at tracer injection. Specific
+  scope; [18F]FDG-specific. Follows the `CP_<DRUG>_<UNITS>` precedent established
+  by `CP_ERLOTINIB_KBQML` (arterial whole-blood radioactivity in kBq/mL; `CP_` stem
+  kept for the input-function family). Xiong 2025 Methods describes extracting maximum
+  SUVs while Fig. 5 labels the TAC y-axis `Concentration, kBq/mL`; because Eqs. 1-4
+  are linear and homogeneous in concentration, any self-consistent unit (kBq/mL or
+  SUV) gives identical rate constants when paired with `CPORTAL_FLUDEOXYGLUCOSE_KBQML`
+  in the same unit.'
+gloss: canonical for instantaneous arterial whole-blood [18F]fluorodeoxyglucose radioactivity
+  concentration as a PET input-function forcing function
+section: Drug exposure metrics

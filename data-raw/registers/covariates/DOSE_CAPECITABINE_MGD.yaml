@@ -1,0 +1,25 @@
+names:
+- DOSE_CAPECITABINE_MGD
+type: continuous
+scope: specific
+units: mg/day
+description: The patient's absolute total daily capecitabine dose in force during
+  the current therapy cycle, in mg/day (the sum of the two daily doses; 1500 mg b.i.d.
+  -> 3000). Constant within a cycle and updated between cycles when the dose is modified;
+  0 after treatment discontinuation and during interruptions.
+source_aliases:
+- alias: DOSEDAY
+  note: '`DOSEDAY` -- Schmulenson 2020 NONMEM code (Supplementary file 1, ''Absolute
+    dose per day'').'
+  from: bullet
+example_models: Schmulenson_2020_capecitabine_hfs.R
+notes: 'Reference: enters as a linear centred term on the grade >= 1 logit intercept
+  of a hand-foot syndrome proportional-odds model, `cov_dose_alpha1 * (DOSE_CAPECITABINE_MGD
+  - 3000)`, with 3000 mg/day the population median (Schmulenson 2020 Eq. 7; `cov_dose_alpha1
+  = 8.33e-4` per mg/day, Table 3). Well-formed member of the auto-approved `DOSE_<DRUG>_<UNITS>`
+  family, following the `DOSE_LOR_MGD` daily-dose convention. Capecitabine is labelled
+  per body-surface area (1250 mg/m^2 b.i.d.); this column is the ABSOLUTE dose, because
+  the source studies did not record height or weight. A BSA-normalised daily dose
+  needs its own `_MGM2D`-style name.'
+gloss: canonical for absolute daily capecitabine dose
+section: Drug exposure metrics

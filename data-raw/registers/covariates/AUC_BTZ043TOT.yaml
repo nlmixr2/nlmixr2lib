@@ -1,0 +1,44 @@
+names:
+- AUC_BTZ043TOT
+type: continuous
+scope: specific
+units: ng*h/mL
+description: 'Area under the plasma concentration-time curve over the once-daily 24
+  h dosing interval for BTZ-043total -- the sum of the benzothiazinone antituberculosis
+  drug BTZ-043 and its metabolite M2, reported as BTZ-043 mass equivalents. The analyte
+  is defined by the assay: M2 cannot be quantified directly, so the bioanalytical
+  method back-converts all M2 to BTZ-043 under acid conditions and measures the sum,
+  and M2 is then obtained by difference against a second assay (Koele 2025 Methods
+  ''PK analysis''). Per-subject and time-fixed within the exposure-response analysis:
+  Koele 2025 derives it by post-hoc estimation from the companion population PK model
+  on the intensive-sampling day (Day 12 for Stage 1, Day 14 for Stage 2) and carries
+  it into the PD run as a data column. Units: Document per model via `covariateData[[AUC_BTZ043TOT]]$units`.'
+source_aliases:
+- alias: EXMET
+  note: '`EXMET` -- Koele 2025 supplementary pharmacodynamic control-stream `$INPUT`
+    list and data dictionary (`;EXMET = Exposure metric`).'
+  from: bullet
+example_models:
+- Koele_2025_btz043_bacterialload.R
+- McClean_2026_btz043_pc1.R
+- McClean_2026_btz043_pc1_cfuttp.R
+notes: 'Reference: a continuous exposure regressor entering an Emax function, `Emax
+  * AUC_BTZ043TOT / (EC50 + AUC_BTZ043TOT)`, so the coefficient scale is set by the
+  EC50 of 16 900 ng/mL*h. Reference values observed: Koele 2025 tabulates no AUC distribution,
+  but states that the estimated EC50 is "similar to the exposure obtained after a
+  500 mg BTZ-043 dose following a standard breakfast", which is the anchor to use
+  when choosing a simulation range. Specific scope: the column names one drug''s composite
+  analyte and the once-daily 24 h steady-state convention. Member of the `AUC_<DRUG>`
+  family (`AUC_RTV`, `AUC_ANV`, `AUC_VAREN`, `AUC_LEN`, ...). **The `TOT` token is
+  load-bearing and the units are mass-based even though the companion PK model works
+  in molar units.** Koele 2025 also fitted the same exposure-response with M2 AUC
+  alone (dOFV -13.1 versus -12.1 for BTZ-043total, no significant difference, attributed
+  to the high correlation between the two exposures) and with M1 AUC (no relationship
+  identified), and selected BTZ-043total because M2 cannot be measured directly; a
+  future model driven by the parent alone or by M2 alone should register a parallel
+  canonical rather than overload this one. To build the column from `modellib(''Koele_2025_btz043'')`,
+  integrate `Cc + Cc_m2` (nmol/L) over the 24 h interval and multiply by 431.39/1000
+  = 0.43139 ng per nmol.'
+gloss: canonical for BTZ-043total (BTZ-043 plus metabolite M2) AUC over the 24 h dosing
+  interval
+section: Drug exposure metrics

@@ -1,0 +1,26 @@
+names:
+- cl_circ_famp_day
+type: paper-named-param
+role: 'Dimensionless *signed* fractional amplitude of the daytime half of a piecewise-sine
+  circadian rhythm multiplying a clearance term: `cl(t) = cl * (1 + cl_circ_famp_day
+  * sin(tod / interval_day * pi))` over the daytime window, so the rhythm peaks at
+  `cl * (1 + cl_circ_famp_day)` at the midpoint of the daytime window and returns
+  to `cl` at both ends of it. The window lengths (`interval_day`, `interval_night`)
+  are structural constants set by the source paper''s day / night split, not estimated
+  parameters.'
+source_aliases:
+- alias: CIR_DAY
+  note: '`CIR_DAY` / `THETA(13)` -- Chen 2025 NONMEM control-stream token.'
+  from: bullet
+example_models: Chen_2025_iohexol_creatinine.R
+notes: Named parameter-first / role-token-last to match the one existing precedent
+  for the `_famp` role token, `kel_exp_famp`. The `circ_` token marks *periodic* structure
+  and is deliberately kept distinct from the monotone time-varying-clearance families
+  `cl_time_*` and `cl_exp_*`. The same rhythm applied to a volume, a production rate,
+  or a biomarker baseline would generalise as `v_circ_famp_day`, `ksyn_circ_famp_day`,
+  etc. Distinct from `lamp` / `ltacro` (Gonzalez-Sales 2015 testosterone circadian
+  IDR), which parameterise an ABSOLUTE amplitude in the state's own units together
+  with an estimated acrophase; here the phase is fixed by the day / night split and
+  the amplitude is a fraction of the typical value. Pairs with [[cl_circ_famp_night]].
+gloss: canonical daytime circadian fractional amplitude on clearance
+section: Paper-named mechanistic parameters

@@ -1,0 +1,28 @@
+kind: pattern
+pattern:
+- tau_<process>
+type: paper-named-param
+role: Small positive constant added to elapsed time in a fractal rate, `rate(t) =
+  q / (t + tau)^h`, so the coefficient is finite at `t = 0`. Units are those of time.
+  Paired 1:1 with the matching `h_<process>`.
+source_aliases:
+- alias: TAU
+  note: '`TAU` -- Jung 2023 Code S5 (`TAU = 0.0000001`; `KF = EXP(LOG(THETA(8)) -
+    H*LOG(TIME - TD + TAU))`).'
+  from: bullet
+- alias: tau
+  note: '`tau` -- Karakitsios 2025 equation (S15) ("critical time tau was fixed to
+    a very small positive constant").'
+  from: bullet
+example_models:
+- Karakitsios_2025_bedaquiline_mouse_pbpk.R
+- Jung_2023_donepezil_multipledose.R
+notes: 'Include this parameter **only when the source paper specifies it**. Because
+  `h < 1` makes the `t^-h` singularity integrable, an ODE solver reproduces the unregularised
+  form without it: for Jung 2023 Case 1, adding `tau = 1e-7` moves the simulated concentration
+  by about 4 parts per million, so a regulariser invented by the extractor would be
+  an unsourced parameter buying nothing. Of the five Jung 2023 cases only Case 2 --
+  the multiple-dose model, where the rate is restarted at each new dose -- carries
+  a `TAU`, and only that model records one here.'
+gloss: canonical fractal-kinetics onset-time regulariser
+section: Paper-named mechanistic parameters

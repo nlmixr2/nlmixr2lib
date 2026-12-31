@@ -1,0 +1,22 @@
+names:
+- TUMTP_PTCL_OTHER
+type: binary
+scope: specific
+units: (binary)
+description: '1 = a peripheral T-cell lymphoma subtype outside the named strata of
+  the source''s subtype decomposition, 0 = otherwise. Time-fixed per subject. A study-defined
+  residual category: its membership is whatever the source did not name explicitly,
+  so the exact set of histologies differs between papers and must be recorded per
+  model.'
+reference_category: 0. In `Inoue_2025_valemetostat_orr_bicr.R` the named strata are
+  AITL (reference), PTCL-NOS and ALCL, so this indicator carries every other enrolled
+  PTCL histology.
+example_models: Inoue_2025_valemetostat_orr_bicr.R
+notes: Follows the `TUMTP_<type>` pattern. **Residual categories are only comparable
+  within a single decomposition.** Because membership is defined by exclusion, two
+  papers' `TUMTP_PTCL_OTHER` columns mean different things whenever their named strata
+  differ, so a model must record its own paper's named strata in `covariateData[[TUMTP_PTCL_OTHER]]$notes`.
+  The same caution applies to `TUMTP_OTHER` and `TUMTP_OTHER_NHL`. Distinct from `TUMTP_PTCL`,
+  which is the whole PTCL group rather than its unnamed remainder.
+gloss: canonical for residual 'other PTCL subtypes' indicator
+section: Oncology

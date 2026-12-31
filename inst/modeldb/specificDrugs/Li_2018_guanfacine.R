@@ -158,7 +158,6 @@ Li_2018_guanfacine <- function() {
       description = "Daily dose of coadministered efavirenz (mg)",
       units = "mg",
       type = "continuous",
-      reference_category = "0 = no efavirenz coadministered",
       notes = paste(
         "Li 2018 simulated two efavirenz dose levels, 400 mg and 600 mg",
         "once daily (Section 2.5, Table 3), and reports a materially",
@@ -169,7 +168,8 @@ Li_2018_guanfacine <- function() {
         "coefficient and any lower nonzero value selects the 400 mg",
         "coefficient. Do not interpolate. The 600 mg model is the one",
         "published by Ke et al.; the 400 mg model was built from it by",
-        "adjusting efavirenz oral clearance to 17.7 L/h."
+        "adjusting efavirenz oral clearance to 17.7 L/h.",
+        "Reference: 0 = no efavirenz coadministered."
       ),
       source_name = "efavirenz dose"
     )
@@ -311,7 +311,7 @@ Li_2018_guanfacine <- function() {
     # from observed intravenous data (reference 20). Not affected by
     # CYP3A4 perpetrators.
 
-    lcl_nonren <- fixed(log(12.2))
+    lcl_nonrenal <- fixed(log(12.2))
     label("Non-renal (CYP3A4-mediated) clearance CL_met (L/h)")
     # Section 2.2.1: CL_IV = 24.8 L/h with 'equal contributions from
     # metabolic and renal clearances', so CL_met = 24.8 - 12.6 = 12.2
@@ -357,24 +357,24 @@ Li_2018_guanfacine <- function() {
     # potency classification - ketoconazole is the strongest inhibitor
     # and rifampicin the strongest inducer - which is itself a
     # consistency check on the back-solving.
-    e_conmed_ketoconazole_cyp3a4 <- fixed(-2.2315747467)
+    cov_conmed_ketoconazole_cyp3a4 <- fixed(-2.2315747467)
     label("log relative CYP3A4 activity with ketoconazole 400 mg once daily (unitless)")
 
-    e_conmed_rifampicin_cyp3a4 <- fixed(1.0043012336)
+    cov_conmed_rifampicin_cyp3a4 <- fixed(1.0043012336)
     label("log relative CYP3A4 activity with rifampicin 600 mg once daily (unitless)")
 
-    e_conmed_fluconazole_cyp3a4 <- fixed(-1.1875914226)
+    cov_conmed_fluconazole_cyp3a4 <- fixed(-1.1875914226)
     label("log relative CYP3A4 activity with fluconazole 200 mg once daily (unitless)")
 
-    e_conmed_erythromycin_cyp3a4 <- fixed(-1.6997279711)
+    cov_conmed_erythromycin_cyp3a4 <- fixed(-1.6997279711)
     label("log relative CYP3A4 activity with erythromycin 500 mg three times daily (unitless)")
 
-    e_conmed_efv_cyp3a4 <- fixed(0.5751309406)
+    cov_conmed_efv_cyp3a4 <- fixed(0.5751309406)
     label("log relative CYP3A4 activity with efavirenz 400 mg once daily (unitless)")
 
-    e_dose_efavirenz_mg_cyp3a4 <- fixed(0.4750705574)
+    cov_dose_efavirenz_mg_cyp3a4 <- fixed(0.4750705574)
     label("Additional log relative CYP3A4 activity when the efavirenz dose is 600 mg once daily (unitless)")
-    # Increment on top of e_conmed_efv_cyp3a4, so the 600 mg activity is
+    # Increment on top of cov_conmed_efv_cyp3a4, so the 600 mg activity is
     # exp(0.5751309 + 0.4750706) = 2.8582, back-solved from the
     # published AUC ratio of 0.33.
 
@@ -389,7 +389,7 @@ Li_2018_guanfacine <- function() {
     ka <- exp(lka)
     vc <- exp(lvc)
     cl_renal <- exp(lcl_renal)
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
 
     # ------------------------------------------------------------------
     # 2. Relative CYP3A4 activity contributed by a coadministered
@@ -406,12 +406,12 @@ Li_2018_guanfacine <- function() {
     efv_hi <- CONMED_EFV * (DOSE_EFAVIRENZ_MG >= 500)
 
     a3a4 <- exp(
-      e_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
-        e_conmed_rifampicin_cyp3a4 * CONMED_RIFAMPICIN +
-        e_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
-        e_conmed_erythromycin_cyp3a4 * CONMED_ERYTHROMYCIN +
-        e_conmed_efv_cyp3a4 * CONMED_EFV +
-        e_dose_efavirenz_mg_cyp3a4 * efv_hi
+      cov_conmed_ketoconazole_cyp3a4 * CONMED_KETOCONAZOLE +
+        cov_conmed_rifampicin_cyp3a4 * CONMED_RIFAMPICIN +
+        cov_conmed_fluconazole_cyp3a4 * CONMED_FLUCONAZOLE +
+        cov_conmed_erythromycin_cyp3a4 * CONMED_ERYTHROMYCIN +
+        cov_conmed_efv_cyp3a4 * CONMED_EFV +
+        cov_dose_efavirenz_mg_cyp3a4 * efv_hi
     )
 
     # Well-stirred scaling of each extraction ratio. Multiplying an
@@ -431,7 +431,7 @@ Li_2018_guanfacine <- function() {
     # ratio. With a3a4 = 1 this is 12.6 + 12.2 = 24.8 L/h, the observed
     # intravenous clearance.
     # ------------------------------------------------------------------
-    cl <- cl_renal + cl_nonren * a3a4 / hfac
+    cl <- cl_renal + cl_nonrenal * a3a4 / hfac
     kel <- cl / vc
 
     # ------------------------------------------------------------------

@@ -1,0 +1,14 @@
+names:
+- rez
+role: Rezetecan (topoisomerase-I-inhibitor, exatecan-derivative) ADC payload species
+  suffix.
+example_models: Gao_2026_trastuzumabRezetecan.R
+notes: 'Named for the released payload, not for the conjugate. The parent ADC''s INN
+  is *trastuzumab rezetecan*, so the unsuffixed states (`central`, `peripheral1`)
+  hold the INTACT ADC and `_rez` marks the free payload -- the same orientation as
+  `dxd` in `Lu_2022_patritumab.R`, where the ADC is *patritumab deruxtecan* and `_dxd`
+  marks the released DXd. Distinct from `dxd`: rezetecan and DXd are different exatecan
+  derivatives with different linkers, and Gao 2026 reports rezetecan as more membrane-permeable
+  and more potently cell-killing than the deruxtecan payload.'
+gloss: canonical rezetecan payload suffix
+section: Metabolite / sibling-drug / payload suffixes

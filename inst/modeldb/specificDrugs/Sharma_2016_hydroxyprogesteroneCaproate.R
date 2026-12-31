@@ -13,6 +13,10 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
   units <- list(time = "day", dosing = "mg", concentration = "ng/mL")
 
   paper_specific_compartments <- c("fetal")
+  paper_specific_parameters <- c(
+    "lkfm",
+    "scale_etalvc"
+  )
 
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. analyte/specimen proposed by a local model from the
@@ -174,11 +178,11 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
     #   Vmaternal/F = Theta2 * (WT / Median(WT))^Theta8 * exp(Theta6 * eta1)
     # with Median(WT) = 68 kg per Results 'Data'.
     # ------------------------------------------------------------
-    e_wt_cl <- 0.80
+    cov_wt_cl <- 0.80
     label("Power exponent of (WT/68) on CL/F (unitless)")
     # Sharma 2016 Table 2: Theta_CL-WT = 0.80 (%RSE 21)
 
-    e_wt_vc <- 0.84
+    cov_wt_vc <- 0.84
     label("Power exponent of (WT/68) on Vmaternal/F (unitless)")
     # Sharma 2016 Table 2: Theta_Vmaternal-WT = 0.84 (%RSE 29)
 
@@ -261,8 +265,8 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
 
     # ------------------------------------------------------------
     # Individual PK parameters. Sharma 2016 equations (9) and (10):
-    #   CL/F        = Theta1 * (WT / 68)^e_wt_cl * exp(etalcl + iov_cl)
-    #   Vmaternal/F = Theta2 * (WT / 68)^e_wt_vc * exp(scale_etalvc * etalcl + iov_vc)
+    #   CL/F        = Theta1 * (WT / 68)^cov_wt_cl * exp(etalcl + iov_cl)
+    #   Vmaternal/F = Theta2 * (WT / 68)^cov_wt_vc * exp(scale_etalvc * etalcl + iov_vc)
     # The shared etalcl drives both CL and Vmaternal; scale_etalvc = 1.90
     # amplifies the effective IIV on Vmaternal. IOV is independent per
     # parameter (different reported CV; see comment on etaiov_*).
@@ -270,8 +274,8 @@ Sharma_2016_hydroxyprogesteroneCaproate <- function() {
     # triggered by `theta + theta` adjacency.
     # ------------------------------------------------------------
     ka  <- exp(lka)
-    cl  <- exp((lcl) + (etalcl) + (iov_cl)) * (WT / 68)^e_wt_cl
-    vc  <- exp((lvc) + (scale_etalvc * etalcl) + (iov_vc)) * (WT / 68)^e_wt_vc
+    cl  <- exp((lcl) + (etalcl) + (iov_cl)) * (WT / 68)^cov_wt_cl
+    vc  <- exp((lvc) + (scale_etalvc * etalcl) + (iov_vc)) * (WT / 68)^cov_wt_vc
     kmf <- exp(lkmf)
     kfm <- exp(lkfm)
     kel <- cl / vc

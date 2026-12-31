@@ -1,0 +1,31 @@
+names:
+- MET_GE3
+type: binary
+scope: general
+units: (binary)
+description: Binary indicator dichotomising the count of baseline metastatic sites
+  at 3, 1 = patient has three or more documented metastatic sites at baseline, 0 =
+  patient has zero to two metastatic sites at baseline. Time-fixed per subject. Treated
+  as a surrogate for tumor burden in oncology popPK / TGD analyses that centre the
+  source-paper continuous integer count at 3.
+reference_category: 0 (fewer than three metastatic sites at baseline).
+source_aliases:
+- alias: NumMet
+  note: '`NumMet` (raw integer count 0-12; used in `Terranova_2022_TGD_OS_gastric.R`).
+    When a source paper supplies the raw integer count column, derive `MET_GE3 = as.integer(NumMet
+    >= 3)`.'
+  from: bullet
+example_models:
+- Terranova_2022_TGD_OS_gastric.R
+- Cerou_2024_amcenestrant.R
+- Cerou_2024_amcenestrant_ameera12.R
+- Netterberg_2019_atezolizumab_il18_tgi.R
+notes: Sibling of `MET_GE4` (Bruno 2005) and `NTARGET_GE3` (Struemper 2025). The >=
+  3 split matches Terranova 2022's centering value of 3 (avelumab-arm median NumMet).
+  Auto-approved under the count-covariate-decomposed-to-binary policy on 2026-07-24.
+  If a future paper uses a different split (e.g. >= 2 or >= 5), register a separate
+  sibling (`MET_GE2`, `MET_GE5`) rather than overloading this entry. A `MET_GE3 =
+  1` patient may also have `LMET = 1` (liver metastasis) or `PERIT_CARC = 1` (peritoneal
+  carcinomatosis); the three columns are not mutually exclusive.
+gloss: canonical for baseline number of metastatic sites >= 3 indicator
+section: Oncology

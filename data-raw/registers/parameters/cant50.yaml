@@ -1,0 +1,27 @@
+names:
+- cant50
+- kant
+- sabu
+- saca
+- sapul
+- wtbu
+- wtca
+- wtpul
+- wtta
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  cant50: bare half-maximal concentration for drug tolerance.
+  kant: first-order rate constant of tolerance loss.
+  sabu: buccal cavity surface area.
+  saca: conducting airway surface area.
+  sapul: pulmonary surface area.
+  wtbu: buccal cavity epithelium thickness.
+  wtca: conducting airway epithelium thickness.
+  wtpul: pulmonary epithelium thickness.
+  wtta: transitional airway epithelium thickness.
+example_models:
+- Rostami_2022_nicotine_pbpk.R
+- Salehi_2025_nicotine_pbpk.R
+gloss: canonical parameters shared by the Rostami 2022 and Salehi 2025 models
+section: Parameters shared within one model lineage

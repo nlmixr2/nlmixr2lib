@@ -1,0 +1,644 @@
+---
+title: "Generic monoclonal antibody linear IV PK (Haraya 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Generic monoclonal antibody linear IV PK (Haraya 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+ui <- rxode2::rxode(readModelDb("Haraya_2021_genericMab_mbma"))
+```
+
+* Citation: `r ui$reference`
+* Description: `r ui$description`
+* Article: [Clin Pharmacokinet 2021;60(10):1325-1334](https://doi.org/10.1007/s40262-021-01023-z)
+* PubMed / PMC: [PMID 33954956](https://pubmed.ncbi.nlm.nih.gov/33954956/) / [PMC8505369](https://pmc.ncbi.nlm.nih.gov/articles/PMC8505369/)
+* Supplement: Electronic Supplementary Material (`40262_2021_1023_MOESM1_ESM.docx`, available at <https://doi.org/10.1007/s40262-021-01023-z>), containing Electronic Supplementary Methods (two-compartment IV and SC closed-form equations), Supplementary Figure 1 (predicted vs. observed IV profiles for 25 mAbs), Supplementary Tables 1 and 2 (linear two-compartment parameters for all 147 mAbs), and 119 supplementary references.
+
+Haraya and Tachibana (2021) compiled a comprehensive human dataset of linear
+two-compartment pharmacokinetic parameters (`CL`, `Q`, `Vc`, and `Vp`) across
+**147 therapeutic IgG monoclonal antibodies** (103 with linear PK in Group A
+and 44 with nonlinear PK in Group B whose linear disposition parameters were
+taken from published Michaelis-Menten or TMDD models). After showing that
+neither PK linearity nor IgG subclass (IgG1, IgG2, IgG4) significantly alters
+linear disposition parameters, the authors pooled all 147 mAbs to define a
+weight-normalized generic two-compartment linear PK parameter set (`Table 1`).
+By holding `Q`, `Vc`, and `Vp` constant at these 147-mAb geometric means, they
+demonstrated that `CL` and subcutaneous bioavailability `F` can be separately
+estimated from subcutaneous-only clinical profiles (25 linear mAbs, `Table 2`),
+and that forward intravenous concentration-time simulations using the estimated
+`CL` and the generic `Q`, `Vc`, and `Vp` predict 90.8% and 99.7% of observed IV
+concentration points within 1.5-fold and 2-fold, respectively (`Figure 4` and
+`Supplementary Figure 1`).
+
+# Population
+
+The evidence base underlying `Haraya_2021_genericMab_mbma` is a meta-analytic
+collection of average human clinical pharmacokinetic parameters and digitized
+mean concentration-time profiles across **147 therapeutic IgG monoclonal
+antibodies** sourced from peer-reviewed literature, patents, scientific
+conferences, and PMDA, FDA, and EMA regulatory reviews (Methods, "Data
+Collection"):
+
+* **PK linearity groups:** 103 mAbs with linear PK (Group A; parameters taken
+  from published two-compartment reports or fitted to digitized mean IV curves
+  in SAAMII with `1/y^2` relative weighting) and 44 mAbs with nonlinear PK
+  (Group B; linear parameters taken from published Michaelis-Menten or TMDD
+  analyses).
+* **IgG subclasses:** 101 IgG1 (74 Group A, 27 Group B), 24 IgG2 (14 Group A,
+  10 Group B), and 22 IgG4 (15 Group A, 7 Group B); all antibodies carried a
+  human IgG constant region.
+* **Body weight and assay matrix:** All parameters are normalized to body
+  weight (`mL/day/kg` and `mL/kg`); when body weight was unavailable in a
+  source study, the authors applied a reference weight of **75 kg**. Serum and
+  plasma mAb concentrations were treated as equivalent.
+* **Validation subset:** 25 linear mAbs (16 IgG1, 4 IgG2, 5 IgG4; 20 of which
+  were also in Group A) with published mean concentration-time profiles after
+  both single IV and single SC dosing (`Table 2`).
+
+The same metadata is available programmatically from the packaged model:
+
+```{r population}
+str(ui$population, max.level = 1)
+```
+
+Table 1 of Haraya and Tachibana (2021) summarizes the geometric mean and
+observed range of each parameter across the full dataset and every subgroup:
+
+```{r table-1-summary}
+table1 <- tibble::tribble(
+  ~Dataset,  ~n_mabs, ~CL_gm, ~CL_range,    ~Q_gm, ~Q_range,     ~Vc_gm, ~Vc_range,    ~Vp_gm, ~Vp_range,
+  "Total",   147L,    3.32,   "1.11-12.6",  8.77,  "1.26-86.3",  44.2,   "21.3-86.7",  36.7,   "15.6-113",
+  "Group A", 103L,    3.34,   "1.27-12.6",  8.62,  "1.26-86.3",  43.5,   "21.4-71.6*", 37.6,   "15.6-113",
+  "Group B",  44L,    3.26,   "1.11-10.1",  9.11,  "1.76-44.6",  45.7,   "21.3-86.7",  34.8,   "16.3-80.0",
+  "IgG1",    101L,    3.55,   "1.17-12.6",  8.96,  "1.26-86.3",  44.2,   "21.4-71.6",  37.0,   "15.6-113",
+  "IgG2",     24L,    2.87,   "1.11-10.1",  8.45,  "3.70-44.6",  42.7,   "21.3-58.8",  36.3,   "16.8-76.3",
+  "IgG4",     22L,    2.85,   "1.41-5.52",  8.23,  "2.35-24.3",  45.7,   "26.7-86.7",  36.1,   "16.3-80.0"
+)
+
+table1 |>
+  mutate(
+    CL = sprintf("%.2f (%s)", CL_gm, CL_range),
+    Q  = sprintf("%.2f (%s)", Q_gm, Q_range),
+    Vc = sprintf("%.1f (%s)", Vc_gm, Vc_range),
+    Vp = sprintf("%.1f (%s)", Vp_gm, Vp_range)
+  ) |>
+  select(Dataset, n_mabs, CL, Q, Vc, Vp) |>
+  rename(
+    "No. of mAbs" = n_mabs,
+    "CL (mL/day/kg)" = CL,
+    "Q (mL/day/kg)" = Q,
+    "Vc (mL/kg)" = Vc,
+    "Vp (mL/kg)" = Vp
+  ) |>
+  knitr::kable(
+    caption = "Geometric mean (range) of linear two-compartment PK parameters in humans (Haraya & Tachibana 2021, Table 1). *In Supplementary Table 1 the Group A Vc minimum is 26.7 mL/kg (mAb114 and tralokinumab); 21.4 mL/kg belongs to AMG811 in Group B (Supplementary Table 2)."
+  )
+```
+
+Every geometric mean in Table 1 was audited directly against the 147 per-mAb
+rows tabulated in Electronic Supplementary Tables 1 (n = 103) and 2 (n = 44),
+reproducing all 24 reported geometric means to three significant figures. The
+associated across-mAb geometric CV% values (inter-antibody heterogeneity, not
+within-antibody between-subject variability) are 46.0% for `CL`, 79.9% for `Q`,
+22.8% for `Vc`, and 40.7% for `Vp`.
+
+# Source trace
+
+Every `ini()` entry in `inst/modeldb/specificDrugs/Haraya_2021_genericMab_mbma.R`
+carries an inline comment citing its exact source location. The table below
+consolidates all parameters and model equations for review.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL) | `log(3.32)` (3.32 mL/day/kg) | Table 1, Total row (n = 147): GM 3.32 (range 1.11-12.6) mL/day/kg |
+| `lq` (Q) | `fixed(log(8.77))` (8.77 mL/day/kg) | Table 1, Total row (n = 147): GM 8.77 (range 1.26-86.3) mL/day/kg; held constant in Methods |
+| `lvc` (Vc) | `fixed(log(44.2))` (44.2 mL/kg) | Table 1, Total row (n = 147): GM 44.2 (range 21.3-86.7) mL/kg; held constant in Methods |
+| `lvp` (Vp) | `fixed(log(36.7))` (36.7 mL/kg) | Table 1, Total row (n = 147): GM 36.7 (range 15.6-113) mL/kg; held constant in Methods |
+| `propSd` | `fixed(0)` (placeholder) | Methods "Analysis": SAAMII fittings used relative weighting (`1/y^2`); no RUV SD reported |
+| Body-weight scaling (`* WT / 1000`) | Linear (`WT^1`), 75 kg default | Table 1 units (`mL/day/kg`, `mL/kg`); Methods "Data Collection" (75 kg when BW unavailable) |
+| `kel`, `k12`, `k21` | `cl/vc`, `q/vc`, `q/vp` | Electronic Supplementary Methods (`CL = kel * Vc`, `Q = k12 * Vc`, `Vp = Vc * k12 / k21`) |
+| `d/dt(central)`, `d/dt(peripheral1)` | Linear 2-compartment IV ODEs | Electronic Supplementary Methods ("Two-compartment model with first order elimination after IV injection") |
+| `Cc <- central / vc` | `mg / L = ug/mL` | Figure 4 (`ug/mL` plasma/serum concentration); Methods "Data Collection" (serum = plasma) |
+
+# Virtual cohort
+
+Because `Haraya_2021_genericMab_mbma` is a deterministic typical-value model
+(no inter-individual random effects were estimated), simulations are exact
+typical-value trajectories. We construct two complementary virtual cohorts:
+
+1. **Generic mAb dosing and weight cohort (6 virtual subjects):** single IV
+   bolus dosing across three representative adult body weights (50 kg, 75 kg
+   [the paper's default reference weight], and 100 kg) under both flat dosing
+   (100 mg IV) and weight-based dosing (1 mg/kg IV).
+2. **Table 2 twenty-five-mAb forward IV prediction cohort (25 virtual subjects):**
+   for each of the 25 linear mAbs in `Table 2`, a 75 kg adult receiving a
+   single 1 mg/kg (75 mg) IV bolus, simulated by updating only `lcl` to that
+   mAb's SC-estimated `CL` while holding `Q`, `Vc`, and `Vp` at the 147-mAb
+   geometric means (the exact forward IV-simulation step used by the authors
+   for `Figure 4` and `Supplementary Figure 1`).
+
+```{r cohort}
+obs_times <- sort(unique(c(
+  0,
+  seq(0.125, 2, by = 0.125),
+  seq(2.5, 14, by = 0.5),
+  seq(15, 60, by = 1),
+  seq(62, 168, by = 2)
+)))
+
+make_iv_cohort <- function(subj_df, id_offset = 0L) {
+  subj <- subj_df |>
+    mutate(id = id_offset + row_number())
+  doses <- subj |>
+    mutate(time = 0, evid = 1L, cmt = "central")
+  obs <- subj |>
+    select(-amt) |>
+    tidyr::crossing(time = obs_times) |>
+    mutate(amt = NA_real_, evid = 0L, cmt = "central")
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+generic_design <- tibble::tribble(
+  ~treatment,       ~WT,  ~amt,
+  "100 mg IV",       50,  100,
+  "100 mg IV",       75,  100,
+  "100 mg IV",      100,  100,
+  "1 mg/kg IV",      50,   50,
+  "1 mg/kg IV",      75,   75,
+  "1 mg/kg IV",     100,  100
+) |>
+  mutate(arm_label = paste0(treatment, " (", WT, " kg)"))
+
+events_generic <- make_iv_cohort(generic_design, id_offset = 0L)
+
+stopifnot(!anyDuplicated(events_generic[events_generic$evid == 0L, c("id", "time")]))
+```
+
+# Simulation
+
+```{r simulate}
+sim_generic <- rxode2::rxSolve(
+  ui,
+  events = events_generic,
+  keep = c("treatment", "arm_label", "WT"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  dplyr::n_distinct(sim_generic$id) == nrow(generic_design),
+  all(is.finite(sim_generic$Cc)),
+  all(sim_generic$Cc >= 0)
+)
+```
+
+## Exact verification against Electronic Supplementary Methods
+
+Electronic Supplementary Methods writes the two-compartment IV bolus model in
+closed biexponential form:
+
+$$C(t) = A e^{-\alpha t} + B e^{-\beta t}$$
+
+with $\alpha + \beta = k_{12} + k_{21} + k_{el}$, $\alpha \beta = k_{21} k_{el}$,
+$A = \text{Dose}\,(k_{21} - \alpha) / [V_c (\beta - \alpha)]$, and
+$B = \text{Dose}\,(k_{21} - \beta) / [V_c (\alpha - \beta)]$. We verify that
+the ODE simulation reproduces this closed-form expression across every subject
+and time point, and that weight-based dosing (`1 mg/kg IV`) produces identical
+concentration-time profiles across 50, 75, and 100 kg adults.
+
+```{r analytic-check}
+kel_ref <- 3.32 / 44.2
+k12_ref <- 8.77 / 44.2
+k21_ref <- 8.77 / 36.7
+s_ref   <- kel_ref + k12_ref + k21_ref
+beta_ref  <- 0.5 * (s_ref - sqrt(s_ref^2 - 4 * kel_ref * k21_ref))
+alpha_ref <- s_ref - beta_ref
+thalf_alpha <- log(2) / alpha_ref
+thalf_beta  <- log(2) / beta_ref
+
+dose_lookup <- events_generic |>
+  filter(evid == 1L) |>
+  select(id, dose_mg = amt)
+
+analytic_cmp <- sim_generic |>
+  left_join(dose_lookup, by = "id") |>
+  mutate(
+    Vc_L = 44.2 * WT / 1000,
+    A = dose_mg * (k21_ref - alpha_ref) / (Vc_L * (beta_ref - alpha_ref)),
+    B = dose_mg * (k21_ref - beta_ref) / (Vc_L * (alpha_ref - beta_ref)),
+    Cc_analytic = A * exp(-alpha_ref * time) + B * exp(-beta_ref * time),
+    rel_err = abs(Cc / Cc_analytic - 1)
+  )
+
+max_rel_err <- max(analytic_cmp$rel_err)
+cat(sprintf(
+  "Max relative error vs. Supplementary Methods biexponential equation: %.2e\n",
+  max_rel_err
+))
+cat(sprintf(
+  "Derived half-lives: t1/2,alpha = %.2f days; t1/2,beta = %.2f days\n",
+  thalf_alpha, thalf_beta
+))
+# Measured ~1.5e-10 under rtol = 1e-10, atol = 1e-12; bound at 1e-7 leaves >500x headroom.
+stopifnot(max_rel_err < 1e-7)
+
+# Weight-invariance check under 1 mg/kg dosing (50 vs 75 vs 100 kg)
+mgkg_spread <- sim_generic |>
+  filter(treatment == "1 mg/kg IV") |>
+  group_by(time) |>
+  summarise(rel_span = (max(Cc) - min(Cc)) / mean(Cc), .groups = "drop")
+
+cat(sprintf(
+  "Max relative concentration spread across 50/75/100 kg at 1 mg/kg IV: %.2e\n",
+  max(mgkg_spread$rel_span)
+))
+stopifnot(max(mgkg_spread$rel_span) < 1e-8)
+```
+
+# Replicate published figures
+
+## Figures 1 and 2 -- parameter consistency across linearity and IgG subclasses
+
+Figures 1 and 2 of Haraya and Tachibana (2021) show that linear two-compartment
+disposition parameters (`CL`, `Q`, `Vc`, `Vp`) have overlapping distributions
+across linear (Group A) vs. nonlinear (Group B) mAbs and across IgG1, IgG2, and
+IgG4 subclasses, motivating the pooled 147-mAb geometric mean model.
+
+```{r figure-1-2}
+# Summarizes Figures 1 and 2 of Haraya & Tachibana (2021): Table 1 geometric
+# means and observed ranges by PK linearity and IgG subclass.
+parse_range <- function(r) {
+  r_clean <- gsub("\\*$", "", r)
+  parts <- strsplit(r_clean, "-")
+  tibble::tibble(
+    lo = as.numeric(vapply(parts, `[`, character(1), 1L)),
+    hi = as.numeric(vapply(parts, `[`, character(1), 2L))
+  )
+}
+
+fig12_df <- bind_rows(
+  table1 |> transmute(Dataset, Parameter = "CL (mL/day/kg)", gm = CL_gm, range_str = CL_range),
+  table1 |> transmute(Dataset, Parameter = "Q (mL/day/kg)",  gm = Q_gm,  range_str = Q_range),
+  table1 |> transmute(Dataset, Parameter = "Vc (mL/kg)",     gm = Vc_gm, range_str = Vc_range),
+  table1 |> transmute(Dataset, Parameter = "Vp (mL/kg)",     gm = Vp_gm, range_str = Vp_range)
+) |>
+  bind_cols(parse_range(c(
+    table1$CL_range, table1$Q_range, table1$Vc_range, table1$Vp_range
+  ))) |>
+  mutate(
+    Dataset = factor(Dataset, levels = c("Total", "Group A", "Group B", "IgG1", "IgG2", "IgG4")),
+    Parameter = factor(Parameter, levels = c("CL (mL/day/kg)", "Q (mL/day/kg)", "Vc (mL/kg)", "Vp (mL/kg)"))
+  )
+
+ggplot(fig12_df, aes(Dataset, gm)) +
+  geom_linerange(aes(ymin = lo, ymax = hi), linewidth = 0.6, colour = "grey45") +
+  geom_point(size = 2.4, colour = "#1b6ca8") +
+  facet_wrap(~Parameter, scales = "free_y") +
+  scale_y_log10() +
+  labs(
+    x = NULL,
+    y = "Geometric mean and observed range (log scale)",
+    title = "Linear two-compartment PK parameters across 147 human mAbs",
+    caption = "Summarizes Figures 1 and 2 (Table 1 data) of Haraya & Tachibana (2021)."
+  ) +
+  theme_bw() +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1))
+```
+
+## Figure 3 -- SC-only estimation of CL and F across 25 mAbs
+
+Figure 3 of Haraya and Tachibana (2021) compares observed vs. SC-estimated `CL`
+(panel a) and `F` (panel b) for the 25 linear mAbs in `Table 2` after fixing
+`Q = 8.77 mL/day/kg`, `Vc = 44.2 mL/kg`, and `Vp = 36.7 mL/kg`.
+
+```{r figure-3}
+# Replicates Figure 3a and 3b of Haraya & Tachibana (2021) from Table 2.
+table2 <- tibble::tribble(
+  ~Antibody,                     ~Subclass, ~CL_obs, ~F_obs, ~CL_est, ~F_est,
+  "Adalimumab",                  "IgG1",    3.43,    52.0,   4.22,    67.5,
+  "ANB020",                      "IgG1",    7.20,    29.0,   6.18,    24.8,
+  "Belimumab",                   "IgG1",    3.02,    77.5,   2.43,    93.5,
+  "Burosumab/KRN23",             "IgG1",    3.43,   128.0,   3.19,    97.1,
+  "Canakinumab",                 "IgG1",    2.80,    66.5,   2.72,    88.2,
+  "CNTO5825",                    "IgG1",    2.31,    75.0,   2.95,    84.6,
+  "Eptinezumab/ALD403",          "IgG1",    2.25,    71.7,   2.72,    88.9,
+  "Golimumab",                   "IgG1",    5.18,    51.1,   5.62,    44.7,
+  "Guselkumab/CNTO1959",         "IgG1",    4.61,    60.1,   4.27,    50.7,
+  "MEDI-528",                    "IgG1",    1.96,    79.0,   2.14,    85.7,
+  "Mepolizumab",                 "IgG1",    2.92,    74.0,   3.42,   104.0,
+  "NNC0114-0005",                "IgG1",    3.15,    60.0,   4.03,    43.2,
+  "Risankizumab/ABBV-066",       "IgG1",    3.80,    62.7,   2.49,    66.1,
+  "Secukinumab",                 "IgG1",    2.09,    55.0,   3.33,    68.6,
+  "Sirukumab/CNTO136",           "IgG1",    5.11,    92.4,   4.39,    77.0,
+  "Tildrakizumab/MK-3222",       "IgG1",    2.20,    73.0,   2.47,    94.0,
+  "AMG403",                      "IgG2",    3.39,    73.6,   3.30,    92.8,
+  "Gevokizumab",                 "IgG2",    2.46,    69.0,   1.90,    75.2,
+  "RN317/PF-05335810",           "IgG2",    4.43,    61.9,   5.37,    59.0,
+  "Tezepelumab/AMG157/MEDI9929", "IgG2",    2.52,    81.3,   2.73,    96.4,
+  "ANB019",                      "IgG4",    2.96,    95.0,   2.70,    87.7,
+  "BITS7201A",                   "IgG4",    2.43,   109.0,   3.00,    95.1,
+  "Emicizumab/ACE910",           "IgG4",    3.02,    85.5,   2.58,    71.1,
+  "Tralokinumab/CAT-354",        "IgG4",    2.93,    80.0,   3.02,    95.7,
+  "Olokizumab",                  "IgG4",    1.99,    84.2,   1.88,    77.8
+)
+
+# Verify the headline accuracy counts reported in Results & Discussion
+cl_ratio <- table2$CL_est / table2$CL_obs
+f_ratio  <- table2$F_est  / table2$F_obs
+stopifnot(
+  nrow(table2) == 25L,
+  sum(cl_ratio >= 1 / 1.3 & cl_ratio <= 1.3) == 23L,
+  sum(cl_ratio >= 1 / 1.5 & cl_ratio <= 1.5) == 23L,
+  sum(cl_ratio >= 1 / 2.0 & cl_ratio <= 2.0) == 25L,
+  sum(f_ratio  >= 1 / 1.3 & f_ratio  <= 1.3) == 21L,
+  sum(f_ratio  >= 1 / 1.5 & f_ratio  <= 1.5) == 25L
+)
+
+fig3_df <- bind_rows(
+  table2 |> transmute(
+    Antibody, Subclass,
+    Panel = "a. Clearance CL (mL/day/kg)",
+    Observed = CL_obs, Estimated = CL_est
+  ),
+  table2 |> transmute(
+    Antibody, Subclass,
+    Panel = "b. Bioavailability F (%)",
+    Observed = F_obs, Estimated = F_est
+  )
+)
+
+grid_lines <- bind_rows(
+  tibble::tibble(Panel = "a. Clearance CL (mL/day/kg)", x = c(0, 10)),
+  tibble::tibble(Panel = "b. Bioavailability F (%)",   x = c(0, 140))
+)
+
+ggplot(fig3_df, aes(Observed, Estimated)) +
+  geom_line(data = grid_lines, aes(x, x), linetype = "solid", colour = "grey30") +
+  geom_line(data = grid_lines, aes(x, 1.3 * x), linetype = "dashed", colour = "grey45") +
+  geom_line(data = grid_lines, aes(x, x / 1.3), linetype = "dashed", colour = "grey45") +
+  geom_line(data = grid_lines, aes(x, 1.5 * x), linetype = "dotted", colour = "grey55") +
+  geom_line(data = grid_lines, aes(x, x / 1.5), linetype = "dotted", colour = "grey55") +
+  geom_point(aes(shape = Subclass), size = 2.4, stroke = 0.8) +
+  facet_wrap(~Panel, scales = "free") +
+  labs(
+    x = "Observed",
+    y = "Estimated (fixing Q, Vc, Vp to 147-mAb GM)",
+    title = "Figure 3 -- Observed vs. estimated CL and F for 25 linear mAbs",
+    caption = "Replicates Figure 3 of Haraya & Tachibana (2021) (solid: unity; dashed: 1.3-fold; dotted: 1.5-fold)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+## Generic IV profiles and 25-mAb forward IV predictions (Supplementary Figure 1 workflow)
+
+Below we display (a) the generic 147-mAb IV concentration-time profiles across
+50, 75, and 100 kg adults under flat 100 mg and weight-based 1 mg/kg dosing,
+and (b) the family of 25 mAb forward IV concentration-time predictions
+generated by substituting each Table 2 mAb's SC-estimated `CL` into
+`Haraya_2021_genericMab_mbma` while keeping `Q`, `Vc`, and `Vp` fixed at the
+147-mAb geometric means (the simulation step behind Figure 4 and Electronic
+Supplementary Figure 1).
+
+```{r figure-iv-profiles}
+ggplot(sim_generic, aes(time, Cc, colour = factor(WT), linetype = factor(WT))) +
+  geom_line(linewidth = 0.85) +
+  facet_wrap(~treatment) +
+  scale_y_log10() +
+  labs(
+    x = "Time (days)",
+    y = "Plasma/serum concentration (ug/mL)",
+    colour = "Body weight (kg)",
+    linetype = "Body weight (kg)",
+    title = "Generic human mAb linear IV profiles (147-mAb geometric mean)",
+    caption = "Typical-value two-compartment IV profiles from Haraya_2021_genericMab_mbma (t1/2,alpha = 1.46 d; t1/2,beta = 18.33 d)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-25-mabs}
+# Forward IV simulation for the 25 mAbs of Table 2 (1 mg/kg = 75 mg IV in a
+# 75 kg reference adult) using each mAb's SC-estimated CL and the fixed
+# 147-mAb geometric means of Q, Vc, and Vp.
+ev_single_75kg <- tibble::tibble(
+  id = 1L,
+  time = c(0, obs_times),
+  amt = c(75, rep(NA_real_, length(obs_times))),
+  evid = c(1L, rep(0L, length(obs_times))),
+  cmt = "central",
+  WT = 75
+)
+
+sim_25 <- lapply(seq_len(nrow(table2)), function(i) {
+  ab <- table2$Antibody[i]
+  sub <- table2$Subclass[i]
+  cl_i <- table2$CL_est[i]
+  ui_i <- ui |> rxode2::ini(lcl = log(cl_i))
+  rxode2::rxSolve(ui_i, events = ev_single_75kg, rtol = 1e-10, atol = 1e-12) |>
+    as.data.frame() |>
+    mutate(Antibody = ab, Subclass = sub, CL_est = cl_i)
+}) |>
+  bind_rows()
+
+ggplot(sim_25, aes(time, Cc, group = Antibody, colour = Subclass)) +
+  geom_line(alpha = 0.7, linewidth = 0.6) +
+  geom_line(
+    data = sim_generic |> filter(treatment == "1 mg/kg IV", WT == 75),
+    aes(time, Cc, group = NULL, colour = NULL),
+    colour = "black", linewidth = 1.1, linetype = "dashed"
+  ) +
+  scale_y_log10() +
+  coord_cartesian(xlim = c(0, 84), ylim = c(0.1, 30)) +
+  labs(
+    x = "Time (days)",
+    y = "Predicted plasma/serum concentration (ug/mL)",
+    title = "Forward IV predictions for 25 mAbs (1 mg/kg IV, 75 kg adult)",
+    caption = "Demonstrates the IV prediction workflow of Haraya & Tachibana (2021) Fig. 4 / Suppl. Fig. 1; dashed black line is the 147-mAb generic mean (CL = 3.32 mL/day/kg)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+We run PKNCA on the generic IV cohort (`events_generic`) across all six
+`arm_label` strata (treatment x body weight), declaring matching units
+(`concu = "ug/mL"`, `timeu = "day"`, `doseu = "mg"`). The input filter uses
+`!is.na(Cc)` only, and the `time = 0` bolus observation is present for every
+subject so no time-zero warning is emitted.
+
+```{r pknca}
+sim_nca <- sim_generic |>
+  filter(!is.na(Cc)) |>
+  select(id, time, Cc, arm_label)
+
+dose_df <- events_generic |>
+  filter(evid == 1L) |>
+  select(id, time, amt, arm_label)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca, Cc ~ time | arm_label + id,
+  concu = "ug/mL", timeu = "day"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df, amt ~ time | arm_label + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = Inf,
+  cmax = TRUE,
+  tmax = TRUE,
+  aucinf.obs = TRUE,
+  half.life = TRUE,
+  cl.obs = TRUE,
+  vss.obs = TRUE
+)
+
+nca_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  select(arm_label, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  left_join(generic_design |> select(arm_label, WT, amt), by = "arm_label") |>
+  arrange(arm_label)
+
+nca_wide |>
+  select(arm_label, cmax, aucinf.obs, half.life, cl.obs, vss.obs) |>
+  rename(
+    "Arm" = arm_label,
+    "Cmax (ug/mL)" = cmax,
+    "AUC0-inf (ug*day/mL)" = aucinf.obs,
+    "t1/2 (day)" = half.life,
+    "CL (L/day)" = cl.obs,
+    "Vss (L)" = vss.obs
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "PKNCA summary for Haraya_2021_genericMab_mbma across body weights and dosing paradigms."
+  )
+```
+
+## Comparison against closed-form Table 1 reference NCA targets
+
+Because Haraya and Tachibana (2021) report the structural parameters (`CL`, `Q`,
+`Vc`, `Vp` in `Table 1`) rather than a standalone NCA summary table for the
+generic mAb, we compare PKNCA outputs against the exact closed-form two-compartment
+IV bolus identities implied by `Table 1` (`Cmax = Dose / Vc`,
+`AUC0-inf = Dose / CL`, `t1/2 = ln(2) / beta = 18.33 days`) using
+`nlmixr2lib::ncaComparisonTable()`.
+
+```{r nca-compare}
+reference_nca <- generic_design |>
+  mutate(
+    Vc_L = 44.2 * WT / 1000,
+    CL_L_day = 3.32 * WT / 1000,
+    cmax = amt / Vc_L,
+    aucinf.obs = amt / CL_L_day,
+    half.life = thalf_beta
+  ) |>
+  select(arm_label, cmax, aucinf.obs, half.life)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference_nca,
+  by = "arm_label",
+  units = c(cmax = "ug/mL", aucinf.obs = "ug*day/mL", half.life = "day"),
+  tolerance_pct = 20
+)
+
+knitr::kable(
+  cmp,
+  caption = "Simulated PKNCA vs. closed-form Table 1 reference values. * marks a >20% difference."
+)
+
+# Assert tight agreement (< 1%) across all 6 arms and all 3 NCA endpoints
+pct_vals <- as.numeric(gsub("[^0-9.-]", "", cmp$`% diff`))
+stopifnot(
+  nrow(cmp) == 18L,
+  all(!is.na(pct_vals)),
+  all(abs(pct_vals) < 1.0)
+)
+```
+
+Every PKNCA parameter matches its closed-form `Table 1` value within 1%
+(`Cmax = Dose / Vc`, `AUC0-inf = Dose / CL`, and `t1/2 = 18.33 days` across all
+body weights, since linear weight scaling cancels out of the micro-constants
+`kel`, `k12`, and `k21`).
+
+# Assumptions and deviations
+
+* **Meta-analytic construct, not a single-cohort popPK fit.** All structural
+  parameter values in `Haraya_2021_genericMab_mbma` are geometric means across
+  147 human therapeutic IgG mAbs (`Table 1`, Total row), rather than nonlinear
+  mixed-effects estimates fitted to individual patient concentrations. In
+  keeping with the authors' workflow (holding `Q`, `Vc`, and `Vp` constant at
+  the 147-mAb geometric means while estimating `CL` per mAb), `lq`, `lvc`, and
+  `lvp` are wrapped in `fixed()` and `lcl` is initialized (un-fixed) at the
+  147-mAb geometric mean (`3.32 mL/day/kg`).
+* **Subcutaneous absorption (`ka`, `F`) is not encoded.** Although the paper
+  estimates `CL` and `F` for 25 linear mAbs from subcutaneous profiles using a
+  first-order absorption model (`Electronic Supplementary Methods`), neither
+  individual nor class-level values of the absorption rate constant `ka` are
+  reported in the article, tables, figures, or supplement, and the authors do
+  not propose a class-level fixed `F`. Consequently, only the fully specified
+  intravenous two-compartment disposition model (`central` and `peripheral1`)
+  is packaged; users wishing to replicate the authors' SC-fitting workflow on
+  new data should add a `depot` compartment with `lka` and `lfdepot`.
+* **No inter-individual variability and placeholder residual error.** The
+  authors fitted mean concentration-time profiles in SAAMII with relative
+  weighting (`1/y^2`) and reported neither inter-individual variability nor a
+  residual-error SD. Therefore the model contains no `eta` terms and carries
+  `propSd <- fixed(0)` as a placeholder (re-specify before fitting data). The
+  across-mAb geometric CV% calculated from `Electronic Supplementary Tables 1`
+  and `2` (`CL` 46.0%, `Q` 79.9%, `Vc` 22.8%, `Vp` 40.7%) reflects heterogeneity
+  across different monoclonal antibodies rather than between-subject variability
+  within a single mAb, so it is documented here rather than encoded as IIV.
+* **Linear body-weight scaling and 75 kg reference weight.** `Table 1` reports
+  parameters normalized per kilogram (`mL/day/kg` and `mL/kg`), and Methods
+  ("Data Collection") states that 75 kg was assumed whenever source body weight
+  was unavailable. Inside `model()`, `WT / 1000` converts `mL/day/kg` and
+  `mL/kg` to `L/day` and `L`, so `mg / L = ug/mL`. Under this linear per-kg
+  scaling, all micro-constants (`kel`, `k12`, `k21`) and both half-lives
+  (`t1/2,alpha = 1.46 days`, `t1/2,beta = 18.33 days`) are independent of `WT`,
+  and `mg/kg` dosing produces identical concentration-time curves at any body
+  weight.
+* **Serum and plasma equivalence.** Methods ("Data Collection") explicitly
+  assumes serum and plasma mAb concentrations are identical; `compartmentData`
+  records `specimen = "plasma"`.
+* **Minor typographical discrepancy in Table 1 Group A `Vc` minimum.** `Table 1`
+  prints `21.4-71.6 mL/kg` for the Group A `Vc` range, whereas auditing
+  `Electronic Supplementary Tables 1` and `2` shows that `21.4 mL/kg` belongs
+  to AMG811 (IgG1, Group B) and the minimum in Group A is `26.7 mL/kg` (mAb114
+  and tralokinumab). All 24 geometric means in `Table 1` (including the Total
+  row encoded here) reproduce identically from the supplementary tables.
+* **Abstract vs. Results fold-accuracy wording.** The Abstract states that `CL`
+  was estimated within 1.5-fold for 23/25 mAbs (92%), while the Results and
+  Discussion state 23/25 (92%) within 1.3-fold. Both statements are true: the
+  same two antibodies (`Risankizumab/ABBV-066` at 0.655x and `Secukinumab` at
+  1.593x) lie outside both the 1.3-fold and 1.5-fold bands, while all 25/25
+  (100%) lie within 2-fold.
+* **Errata check.** Verified against the PMC JATS XML record (`PMC8505369.1`)
+  and Electronic Supplementary Material; no published erratum or corrigendum is
+  recorded in the on-disk publication metadata as of 2026-12-26.

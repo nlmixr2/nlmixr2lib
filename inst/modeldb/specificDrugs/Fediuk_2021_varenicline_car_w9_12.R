@@ -50,6 +50,8 @@ Fediuk_2021_varenicline_car_w9_12 <- function() {
     )
   )
 
+  paper_specific_parameters <- c("base_logit")
+
   population <- list(
     species = "human",
     n_subjects = 238L,
@@ -76,7 +78,7 @@ Fediuk_2021_varenicline_car_w9_12 <- function() {
     # dash centres and stays within 0.003 probability of the line over that
     # range. See the vignette Assumptions and deviations.
     base_logit <- -1.42; label("Logit of the CAR9-12 probability at AUC(0-24) = 0 (unitless)") # digitized from Figure 3a 'Model predicted' line; not printed in the paper
-    e_auc_varen_base_logit <- 0.00211; label("Slope of the logit on varenicline AUC(0-24) (1/(ng*h/mL))") # digitized from Figure 3a 'Model predicted' line; not printed (Results: slope p = 0.303)
+    cov_auc_varen_base_logit <- 0.00211; label("Slope of the logit on varenicline AUC(0-24) (1/(ng*h/mL))") # digitized from Figure 3a 'Model predicted' line; not printed (Results: slope p = 0.303)
 
     # Placeholder residual (NOT from the source): the source likelihood is
     # Bernoulli, which has no residual-error parameter.
@@ -84,7 +86,7 @@ Fediuk_2021_varenicline_car_w9_12 <- function() {
   })
 
   model({
-    logit_car <- base_logit + e_auc_varen_base_logit * AUC_VAREN
+    logit_car <- base_logit + cov_auc_varen_base_logit * AUC_VAREN
     p_car <- expit(logit_car)
     p_car ~ add(addSd)
   })

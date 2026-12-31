@@ -1,0 +1,38 @@
+names:
+- LINE_3L
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the analyzed treatment is the subject's third line of therapy (3L),
+  i.e. the subject received exactly **two** prior anticancer regimens; 0 = otherwise.
+  Time-fixed per subject.
+reference_category: 0. Paired with `LINE_4L_PLUS` to decompose a three-level prior-therapy
+  covariate; both 0 denotes second-line therapy (one prior regimen), which is the
+  reference level in `Inoue_2025_valemetostat_*`.
+example_models:
+- Inoue_2025_valemetostat_orr_bicr.R
+- Inoue_2025_valemetostat_anemia.R
+- Inoue_2025_valemetostat_neutropenia.R
+- Inoue_2025_valemetostat_thrombocytopenia.R
+- Inoue_2025_valemetostat_teae_grade3.R
+- Inoue_2025_valemetostat_dose_reduction.R
+- Inoue_2025_valemetostat_dose_interruption.R
+- Yagishita_2024_atezolizumab_os.R
+notes: '**THE LINE NUMBER IS ONE MORE THAN THE PRIOR-REGIMEN COUNT.** A source column
+  counting *prior regimens* must be incremented before it is mapped onto this family:
+  `N` prior regimens means line `N + 1`. So `LINE_3L = as.integer(n_prior_regimens
+  == 2)` and `LINE_4L_PLUS = as.integer(n_prior_regimens > 2)`, while a reference
+  level of one prior regimen is second-line therapy with both indicators 0. A data
+  assembler who maps `n_prior_regimens == 3` onto `LINE_3L` has introduced a silent
+  off-by-one that shifts every subject by one line and is invisible in any summary
+  statistic of the indicator itself. Record which convention the source used in `covariateData[[LINE_3L]]$source_name`.
+  Naming ratified by the maintainers on 2026-09-11, who chose the treatment-line vocabulary
+  over a `NREG_2` / `NREG_GT2` prior-regimen-count form so that one clinical concept
+  stays in one family with `LINE_1L`; the cost of that choice is exactly the off-by-one
+  documented here, and the mapping `N prior regimens -> line N + 1` is the standard
+  oncology convention but is not universal -- some trials count regimens rather than
+  lines, and the two diverge when a regimen switch occurs within a line or when maintenance
+  therapy is counted separately. Verify against the source''s own definition before
+  assembling data.'
+gloss: canonical for third-line-therapy indicator
+section: Oncology

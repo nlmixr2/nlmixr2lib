@@ -1,0 +1,398 @@
+---
+title: "Sulfadimidine, sulfadiazine and sulfanilamide in Shiba goats (Elbadawy 2016)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Sulfadimidine, sulfadiazine and sulfanilamide in Shiba goats (Elbadawy 2016)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Elbadawy_2016_sulfadiazine_goat"))$reference`
+* Article: <https://doi.org/10.1292/jvms.15-0601> (open access, PMC4937137)
+* Models:
+  * `Elbadawy_2016_sulfadimidine_goat`
+  * `Elbadawy_2016_sulfadiazine_goat`
+  * `Elbadawy_2016_sulfanilamide_goat`
+
+Elbadawy 2016 compared the oral absorption of three sulfonamides that differ
+in their degree of unionization in rumen juice (pH 6.5): sulfadimidine
+(sulfamethazine, pKa 7.5, about 90% unionized), sulfadiazine (pKa 6.5, 50%)
+and sulfanilamide (pKa 10.5, more than 99.9%). Each drug was given to the
+same five goats intravenously and orally in a crossover. The intravenous
+profiles were described by a one-compartment model (Eq. 1) and the oral
+profiles by the same model with first-order absorption and bioavailability
+F (Eq. 2); the two equations were fitted simultaneously to each goat's
+intravenous and oral curves by nonlinear least squares in MULTI. The
+three drugs were analysed independently, so each is packaged as its own
+model file.
+
+# Population
+
+Five clinically healthy male Shiba goats, 25-60 kg and 2-3 years old, kept
+at the Fuchu campus of the Tokyo University of Agriculture and Technology
+and fed hay cubes (0.8 kg/head twice a day). Each drug was given at
+10 mg/kg into the left jugular vein and by nasogastric catheter (flushed
+with 60 ml tap water), with at least three weeks between treatments.
+Plasma was sampled at 1, 2, 4, 6, 9, 12 and 24 h after the intravenous
+doses and at 1, 2, 4, 6, 9, 12, 24, 32 and 48 h after the oral doses and
+assayed by HPLC-UV (Methods 'Animals' and 'Experimental design').
+
+```{r population}
+str(readModelDb("Elbadawy_2016_sulfadiazine_goat")()$population)
+```
+
+# Source trace
+
+All values are arithmetic means (SD) of the five individual fits in
+Table 1.
+
+| Equation / parameter | Sulfadimidine | Sulfadiazine | Sulfanilamide | Source location |
+|----------------------|---------------|--------------|---------------|-----------------|
+| `lka` (ka, 1/h) | log(0.136) | log(0.064) | log(0.097) | Table 1, row 'ka' |
+| `lkel` (kel, 1/h) | log(0.728) | log(0.454) | log(0.188) | Table 1, row 'kel' |
+| `lvc` (V, L/kg) | log(0.374) | log(0.386) | log(0.683) | Table 1, row 'Vdss' (V of Eqs. 1-2 not printed; V = Vdss in a one-compartment model) |
+| `lfdepot` (F, fraction) | log(0.416) | log(0.798) | log(0.481) | Table 1, row 'F' (compartmental) |
+| `propSd` | fixed(0) | fixed(0) | fixed(0) | Methods 'Pharmacokinetic analysis': least squares, weighting and residual variance not reported |
+| Intravenous: `Cp = Dose/V exp(-kel t)` | | | | Eq. 1 |
+| Oral: `Cp = Dose F/V ka/(ka - kel) (exp(-kel t) - exp(-ka t))` | | | | Eq. 2 |
+| Dose 10 mg/kg IV and oral | | | | Methods 'Experimental design' |
+
+```{r models}
+drugs <- c("sulfadimidine", "sulfadiazine", "sulfanilamide")
+model_names <- setNames(paste0("Elbadawy_2016_", drugs, "_goat"), drugs)
+mods <- lapply(model_names, readModelDb)
+theta <- lapply(mods, function(m) {
+  ui <- rxode2::rxode(m)
+  th <- setNames(ui$iniDf$est, ui$iniDf$name)
+  c(
+    ka = exp(th[["lka"]]), kel = exp(th[["lkel"]]),
+    v = exp(th[["lvc"]]), f = exp(th[["lfdepot"]])
+  )
+})
+dose <- 10 # mg/kg
+```
+
+# Secondary parameters against Table 1
+
+The packaged models are deterministic (no between-animal variability), so
+their secondary parameters follow in closed form from Eqs. 1 and 2. Table 1
+is a table of means of individual estimates, which are not mutually
+consistent: a mean of ratios is not the ratio of the means. The closed-form
+values below are compared with the Table 1 means of the corresponding
+secondary parameters.
+
+```{r secondary}
+one_cmt_secondary <- function(p, dose) {
+  tmax <- log(p[["ka"]] / p[["kel"]]) / (p[["ka"]] - p[["kel"]])
+  c(
+    t12ka = log(2) / p[["ka"]],
+    t12kel = log(2) / p[["kel"]],
+    cmax = dose * p[["f"]] / p[["v"]] * p[["ka"]] / (p[["ka"]] - p[["kel"]]) *
+      (exp(-p[["kel"]] * tmax) - exp(-p[["ka"]] * tmax)),
+    tmax = tmax,
+    mat = 1 / p[["ka"]],
+    mrtiv = 1 / p[["kel"]],
+    mrtpo = 1 / p[["kel"]] + 1 / p[["ka"]],
+    auciv = dose / (p[["kel"]] * p[["v"]]),
+    aucpo = p[["f"]] * dose / (p[["kel"]] * p[["v"]]),
+    cl = p[["kel"]] * p[["v"]]
+  )
+}
+
+table1 <- tibble::tribble(
+  ~parameter, ~sulfadimidine, ~sulfadiazine, ~sulfanilamide,
+  "t12ka", 5.17, 10.9, 7.46,
+  "t12kel", 1.09, 1.56, 3.71,
+  "cmax", 2.14, 2.70, 2.08,
+  "tmax", 2.00, 6.00, 7.80,
+  "mat", 7.52, 13.2, 9.09,
+  "mrtiv", 1.61, 2.13, 5.33,
+  "mrtpo", 9.13, 15.3, 14.4,
+  "auciv", 55.2, 55.0, 81.3,
+  "aucpo", 22.5, 46.0, 39.8,
+  "cl", 0.311, 0.183, 0.129
+) |>
+  tidyr::pivot_longer(-parameter, names_to = "drug", values_to = "table1")
+
+labels <- c(
+  t12ka = "t1/2ka (h)", t12kel = "t1/2kel (h)", cmax = "Cmax (ug/mL)",
+  tmax = "Tmax (h)", mat = "MAT (h)", mrtiv = "MRT i.v. (h)",
+  mrtpo = "MRT p.o. (h)", auciv = "AUC i.v. (ug*h/mL)",
+  aucpo = "AUC p.o. (ug*h/mL)", cl = "CL (L/h/kg)"
+)
+
+secondary <- dplyr::bind_rows(lapply(drugs, function(d) {
+  s <- one_cmt_secondary(theta[[d]], dose)
+  tibble::tibble(drug = d, parameter = names(s), model = unname(s))
+})) |>
+  dplyr::inner_join(table1, by = c("drug", "parameter")) |>
+  dplyr::mutate(pct_diff = 100 * (model / table1 - 1))
+stopifnot(nrow(secondary) == 30L)
+
+secondary |>
+  dplyr::mutate(
+    parameter = labels[parameter],
+    model = signif(model, 3),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  dplyr::rename(
+    "Drug" = drug,
+    "Parameter" = parameter,
+    "Packaged model" = model,
+    "Table 1 mean" = table1,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Secondary parameters implied by the packaged models vs. the Table 1 means of the five individual fits.")
+
+sec <- function(d, p) secondary$pct_diff[secondary$drug == d & secondary$parameter == p]
+# Half-lives are ln(2) over the packaged rate constants; Table 1 averages the
+# individual half-lives, so they agree only to within the spread of the
+# individual estimates. For sulfadiazine and sulfanilamide, whose
+# individual estimates vary little, every exposure metric lands within 25%.
+stopifnot(
+  abs(sec("sulfadiazine", "auciv")) < 5,
+  abs(sec("sulfadiazine", "aucpo")) < 5,
+  abs(sec("sulfanilamide", "auciv")) < 5,
+  abs(sec("sulfanilamide", "aucpo")) < 10,
+  abs(sec("sulfanilamide", "cl")) < 5,
+  abs(sec("sulfanilamide", "mrtiv")) < 2,
+  abs(sec("sulfadiazine", "cmax")) < 25,
+  abs(sec("sulfanilamide", "cmax")) < 25
+)
+```
+
+For sulfadiazine and sulfanilamide the packaged typical goat reproduces the
+Table 1 AUCs within 6% and the clearances within 5%. Cmax is 14-22% below
+the Table 1 mean: the typical-value profile is computed at the mean
+parameters, whereas each goat's Cmax is read at its own Tmax and then
+averaged.
+
+Sulfadimidine differs most. Its individual kel (SD 0.357 around a mean of
+0.728 1/h) and clearance (SD 0.329 around a mean of 0.311 L/h/kg) varied
+about two-fold between goats, so the mean individual AUC (55.2, SD 31.3
+ug*h/mL) is far above the dose divided by the mean clearance (32.2), and
+the mean-parameter AUC is 34% below the Table 1 mean AUC. No single set of
+mean parameters reproduces both; the packaged values are the published
+means of the parameters of Eqs. 1 and 2 and are not adjusted.
+
+# Replicate Figure 1
+
+Figure 1 of the paper shows the mean (SD) observed profiles with lines
+"calculated by Eq. 1 or 2 using the pharmacokinetic parameters in
+Table 1". The packaged typical-value lines are plotted on the same log
+axis and time range as Figure 1 (intravenous to the last quantifiable
+mean, oral to 24 h for sulfadimidine and 48 h for the other two).
+
+```{r figure-1, fig.width = 8, fig.height = 3.2}
+make_events <- function(route, t_end) {
+  samples <- c(1, 2, 4, 6, 9, 12, 24, 32, 48)
+  t_obs <- sort(unique(c(seq(0, t_end, by = 0.1), samples[samples <= t_end])))
+  dose_cmt <- if (route == "i.v.") "central" else "depot"
+  rbind(
+    data.frame(id = 1L, time = 0, amt = dose, evid = 1L, cmt = dose_cmt),
+    data.frame(id = 1L, time = t_obs, amt = 0, evid = 0L, cmt = "central")
+  )
+}
+
+fig1_window <- tibble::tribble(
+  ~drug, ~route, ~t_end,
+  "sulfadimidine", "i.v.", 9,
+  "sulfadimidine", "p.o.", 24,
+  "sulfadiazine", "i.v.", 12,
+  "sulfadiazine", "p.o.", 48,
+  "sulfanilamide", "i.v.", 24,
+  "sulfanilamide", "p.o.", 48
+)
+
+sim_fig1 <- dplyr::bind_rows(lapply(seq_len(nrow(fig1_window)), function(i) {
+  w <- fig1_window[i, ]
+  s <- rxode2::rxSolve(mods[[w$drug]], events = make_events(w$route, w$t_end))
+  data.frame(drug = w$drug, route = w$route, time = s$time, Cc = s$Cc)
+}))
+stopifnot(!anyNA(sim_fig1$Cc))
+
+ggplot(dplyr::filter(sim_fig1, Cc > 0), aes(time, Cc, linetype = route)) +
+  geom_line() +
+  facet_wrap(~drug, scales = "free_x") +
+  scale_y_log10(limits = c(0.01, 100)) +
+  labs(
+    x = "Time after administration (h)",
+    y = "Plasma concentration (ug/mL)",
+    linetype = "Route",
+    caption = "Replicates the fitted lines of Figure 1 of Elbadawy 2016 (typical goat, 10 mg/kg)."
+  )
+```
+
+The lines show the flip-flop kinetics the paper describes: for all three
+drugs ka is smaller than kel, so the terminal slope after oral dosing is
+set by absorption and is much shallower than the intravenous slope.
+
+```{r flip-flop}
+stopifnot(all(vapply(theta, function(p) p[["ka"]] < p[["kel"]], logical(1))))
+```
+
+# PKNCA validation
+
+NCA of the typical-value profiles, sampled every 0.1 h out to 24 h after
+the intravenous doses and 48 h after the oral doses (the last sampling
+times of the study). Clearance, MRT and Vss use the intravascular dose.
+
+```{r pknca}
+nca_window <- tibble::tribble(
+  ~admin, ~t_end, ~pknca_route,
+  "i.v.", 24, "intravascular",
+  "p.o.", 48, "extravascular"
+)
+sim_nca <- dplyr::bind_rows(lapply(drugs, function(d) {
+  dplyr::bind_rows(lapply(seq_len(nrow(nca_window)), function(i) {
+    w <- nca_window[i, ]
+    s <- rxode2::rxSolve(mods[[d]], events = make_events(w$admin, w$t_end))
+    data.frame(drug = d, admin = w$admin, id = 1L, time = s$time, Cc = s$Cc)
+  }))
+})) |>
+  dplyr::filter(!is.na(Cc))
+
+dose_df <- tidyr::expand_grid(drug = drugs, nca_window) |>
+  dplyr::transmute(drug, admin, id = 1L, time = 0, amt = dose, pknca_route)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | drug + admin + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | drug + admin + id,
+                             route = "pknca_route")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE,
+  cl.obs = TRUE, mrt.obs = TRUE, vss.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+# Table 1 values. After the intravenous dose the terminal half-life is
+# t1/2kel; after the oral dose (flip-flop) it is t1/2ka. CL and Vdss are
+# intravenous quantities.
+published <- tibble::tribble(
+  ~drug, ~admin, ~cmax, ~tmax, ~aucinf.obs, ~half.life, ~mrt.obs, ~cl.obs, ~vss.obs,
+  "sulfadimidine", "i.v.", NA, NA, 55.2, 1.09, 1.61, 0.311, 0.374,
+  "sulfadimidine", "p.o.", 2.14, 2.00, 22.5, 5.17, 9.13, NA, NA,
+  "sulfadiazine", "i.v.", NA, NA, 55.0, 1.56, 2.13, 0.183, 0.386,
+  "sulfadiazine", "p.o.", 2.70, 6.00, 46.0, 10.9, 15.3, NA, NA,
+  "sulfanilamide", "i.v.", NA, NA, 81.3, 3.71, 5.33, 0.129, 0.683,
+  "sulfanilamide", "p.o.", 2.08, 7.80, 39.8, 7.46, 14.4, NA, NA
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = c("drug", "admin"),
+  params = c("cmax", "tmax", "aucinf.obs", "half.life", "mrt.obs", "cl.obs", "vss.obs"),
+  units = c(
+    cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL", half.life = "h",
+    mrt.obs = "h", cl.obs = "L/h/kg", vss.obs = "L/kg"
+  ),
+  tolerance_pct = 20
+)
+# Drop the rows Table 1 does not report (Cmax and Tmax after the intravenous
+# bolus; CL and Vss after the oral dose).
+cmp <- cmp[!is.na(suppressWarnings(as.numeric(cmp$Reference))), ]
+stopifnot(nrow(cmp) == 30L)
+knitr::kable(
+  cmp,
+  row.names = FALSE,
+  caption = "NCA of the typical-value profiles vs. Table 1 (means of five individual fits). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(drug, admin, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+# Deterministic checks: NCA of the solved profiles recovers each model's own
+# closed-form AUC, terminal half-life and (intravenous) clearance and Vss.
+# After the oral dose the terminal phase is ka only once the kel term has
+# decayed; for sulfanilamide (kel only twice ka) the 48 h window still
+# carries some of it, so the oral lambda_z half-life sits about 4% above
+# ln(2) / ka and is checked at 5%.
+closed <- dplyr::bind_rows(lapply(drugs, function(d) {
+  s <- one_cmt_secondary(theta[[d]], dose)
+  tibble::tibble(
+    drug = d, admin = c("i.v.", "p.o."),
+    auc_cf = c(s[["auciv"]], s[["aucpo"]]),
+    hl_cf = c(s[["t12kel"]], s[["t12ka"]])
+  )
+}))
+chk <- dplyr::inner_join(nca_wide, closed, by = c("drug", "admin"))
+iv <- dplyr::filter(chk, admin == "i.v.")
+stopifnot(
+  nrow(chk) == 6L,
+  all(abs(chk$aucinf.obs / chk$auc_cf - 1) < 0.01),
+  all(abs(iv$half.life / iv$hl_cf - 1) < 0.01),
+  all(abs(chk$half.life / chk$hl_cf - 1) < 0.05),
+  all(abs(iv$cl.obs / vapply(theta[iv$drug], function(p) p[["kel"]] * p[["v"]], numeric(1)) - 1) < 0.01),
+  all(abs(iv$vss.obs / vapply(theta[iv$drug], function(p) p[["v"]], numeric(1)) - 1) < 0.01)
+)
+
+# Claims made in the text below: five rows exceed 20%, and the oral terminal
+# half-lives reproduce Table 1 t1/2ka within 1%.
+po <- dplyr::inner_join(
+  dplyr::filter(chk, admin == "p.o."),
+  dplyr::filter(published, admin == "p.o.") |> dplyr::select(drug, hl_pub = half.life),
+  by = "drug"
+)
+stopifnot(
+  sum(grepl("*", cmp[["% diff"]], fixed = TRUE)) == 5L,
+  all(abs(po$half.life / po$hl_pub - 1) < 0.01)
+)
+```
+
+Five rows are starred, and they follow from the two-stage source rather
+than from the model structure. Four are sulfadimidine (oral Cmax and Tmax
+and both AUCs), whose individual kel and clearance varied about two-fold
+(see the secondary-parameter section). The fifth is the sulfadiazine Cmax
+(22% low): a Cmax computed at the mean parameters sits below the mean of
+the individual Cmax values. Tmax is read off a 0.1 h simulation grid here
+but off the 1, 2, 4, 6, 9 and 12 h sampling grid in the paper, so the
+sulfadiazine mean Tmax of exactly 6.00 h (SD 0) is the 6 h sample in every
+goat, and the sulfadimidine mean of 2.00 h (SD 1.23) averages samples at
+1, 2 and 4 h. The oral terminal half-lives (5.1, 10.9 and 7.4 h) match the
+Table 1 t1/2ka values (5.17, 10.9 and 7.46 h) within 1%, which confirms
+the flip-flop reading.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 1 reports the mean and
+  SD of five individual least-squares fits of Eqs. 1 and 2. No population
+  typical values, between-animal variances or residual-error magnitudes
+  exist; each drug is packaged as a fixed-parameter typical goat with no
+  random effects and the proportional residual SD fixed at 0. The Table 1
+  SDs describe the spread of five individual estimates and are not encoded
+  as between-animal variances. The weighting used in MULTI is not stated.
+- **Volume taken from Vdss.** Eqs. 1 and 2 contain a volume V that Table 1
+  does not print as a compartmental estimate. In a one-compartment model V
+  and Vdss are the same quantity, so the Table 1 Vdss mean is used. The
+  alternative, mean CL / mean kel, gives 0.427, 0.403 and 0.686 L/kg (vs.
+  0.374, 0.386 and 0.683): almost identical for sulfanilamide, 4% larger
+  for sulfadiazine, and for sulfadimidine 14% larger with a 12% lower
+  Cmax and AUC, moving both further from the Table 1 means. The
+  intravenous intercept of the sulfadimidine line in Figure 1 (close to
+  30 ug/mL) is also nearer 10 / 0.374 = 26.7 than 10 / 0.427 = 23.4 ug/mL.
+- **Compartmental F.** Table 1 gives both the compartmental F (packaged)
+  and the non-compartmental F* (44.9%, 83.9% and 49.2%). F is the
+  parameter of Eq. 2.
+- **Per-kg parameterisation.** The volume is per kg body weight as
+  published, so doses are entered in mg/kg. There is no body-weight
+  covariate; the goats weighed 25-60 kg.
+- **Pre-systemic loss is not modelled separately.** The paper attributes
+  the low bioavailability of sulfadimidine to hepatic first-pass
+  extraction and that of sulfanilamide partly to instability in rumen
+  juice (76.5% recovered after 24 h). Both are lumped in F, as in Eq. 2.
+- **Errata.** No correction notice for this article was found in Europe
+  PMC (checked 2026-12-24).

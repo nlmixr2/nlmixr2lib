@@ -1,0 +1,35 @@
+names:
+- CONMED_PACLITAXEL
+type: binary
+scope: general
+units: (binary)
+description: 1 = the modelled drug's observation was collected while the patient was
+  concurrently receiving paclitaxel as the co-administered antineoplastic, 0 = not
+  on concomitant paclitaxel. A per-INN member of the `CONMED_*` family, used when
+  a source paper resolves paclitaxel as its own co-administration stratum rather than
+  pooling it into a generic chemotherapy-backbone indicator.
+reference_category: 0 (not on concomitant paclitaxel). The substantive meaning of
+  the zero level is set by the source paper's stratification and must be documented
+  per model -- in `Zuo_2024_apatinib.R` the all-zero reference is "apatinib co-administered
+  with an immune-checkpoint-inhibitor monoclonal antibody", not "no co-medication".
+source_aliases:
+- alias: CM
+  note: '`CM` (category B) -- used in `Zuo_2024_apatinib.R` (Zuo 2024 Table 1 footnote
+    defines four mutually exclusive co-administration groups A/B/C/D; B is paclitaxel).'
+  from: bullet
+example_models:
+- Zuo_2024_apatinib.R
+- FernandezTeruel_2024_capivasertib.R
+notes: Distinct from `PRIOR_TAXANE`, which records taxane exposure *before* study
+  entry rather than concurrent co-administration, and from `CONMED_CHEMO`, which pools
+  any chemotherapy backbone (including paclitaxel + carboplatin) into a single binary
+  for anti-PD-(L)1 antibody popPK. Use `CONMED_PACLITAXEL` only when the source paper
+  estimates a paclitaxel-specific effect separable from other cytotoxics; use `CONMED_CHEMO`
+  when the paper itself collapses the backbone. Forms a mutually exclusive indicator
+  set with [[CONMED_ANTINEO_OTHER]] and [[CONMED_ANTINEO_NONE]] in Zuo 2024; a subject
+  in the reference stratum carries 0 on all three. The paclitaxel direction in Zuo
+  2024 is an empirical TDM association (paclitaxel and apatinib are both CYP3A4 substrates
+  and the taxane co-treatment cohort is the sickest stratum), and the authors do not
+  claim a mechanistic DDI.
+gloss: canonical for concomitant paclitaxel coadministration indicator
+section: Concomitant / prior medication

@@ -1,0 +1,12 @@
+names:
+- ohtam
+role: 4-hydroxytamoxifen (4-OHT), the minor but high-affinity primary tamoxifen metabolite
+  (formed from tamoxifen by CYP2D6, CYP2C9 and other enzymes) and the second precursor
+  of endoxifen (CYP3A-mediated N-demethylation of 4-OHT). Carries a full whole-body
+  PBPK state set (`central_ohtam`, `liver1_ohtam`, ...) with output `Cc_ohtam`.
+example_models: Nakamura_2018_tamoxifen_pbpk.R
+notes: Spelled with an `oh` prefix rather than the bare `4oht` because rxode2 state
+  names cannot begin with a digit. Paired with its glucuronide `ohtamg`. Ratified
+  by the maintainers 2026-11-25 (PMC6063740, sidecar q1 option B).
+gloss: canonical 4-hydroxytamoxifen suffix
+section: Metabolite / sibling-drug / payload suffixes

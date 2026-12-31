@@ -76,20 +76,20 @@ below collects them.
 | `lvp` | log(50.7) mL | Table S1; Table 1 * |
 | `lq` | log(71.9) mL/h | Table S1; Table 1 * |
 | `lcl` | log(124) mL/h | Table S1; Table 1 * |
-| `e_dose_mpla_cl` | -0.145 mL/h/ug | Table S1 `FC_AMX+MPLA`; Supplementary Eq. 1 `P = theta1 + theta2 * DOSE` |
+| `cov_dose_mpla_cl` | -0.145 mL/h/ug | Table S1 `FC_AMX+MPLA`; Supplementary Eq. 1 `P = theta1 + theta2 * DOSE` |
 | `lfdepot` | log(1), fixed | Tables 1 and S1 abbreviations: F fixed to 1 |
 | `etalcl`, `etalq` | 0.05331, 0.06396 | Table S1: 23.4 and 25.7 %CV, `log(CV^2 + 1)` (PK submodel only) |
 | `propSd` | 0.282 | Table S1: proportional RUV 28.2 %CV (PK submodel only) |
 | `lke0_lung`, `lke0_spleen` | log(0.125), log(0.0435) 1/h | Table 1; Supplementary Eq. 4 |
 | `bl_log_cfu_lung` | 6.12 log10 CFU, fixed | Table 1 (N at -12 h, i.e. at infection) |
-| `lkg`, `lklag`, `lkkill_lung` | log(0.477), log(0.0595), log(0.274) 1/h | Table 1; Supplementary Eq. 2 |
+| `lkgrow`, `lklag`, `lkdeath_lung` | log(0.477), log(0.0595), log(0.274) 1/h | Table 1; Supplementary Eq. 2 |
 | `lntr`, `lmtt` | log(23.0), log(40.8) h | Table 1; Supplementary Eq. 3 (`ktr = (n + 1) / MTT`) |
-| `e_conmed_mpla_kkill_lung` | 1.40 | Table 1 `MPLA_lung` |
+| `cov_conmed_mpla_kdeath_lung` | 1.40 | Table 1 `MPLA_lung` |
 | `lemax`, `lec50`, `hill_lung` | log(0.255) 1/h, log(0.00109) ug/mL, 20 fixed | Table 1; Supplementary Eq. 5 |
 | `lkmpla_spleen` | log(3.71) 1/h | Table 1 `kMPLA,spleen` |
 | `lkamx_spleen`, `hill_spleen` | log(10^13.7), 5.06 | Table 1 `kAMX` = 13.7 log10(1/h); `H_spleen` |
 | `lsa_haz`, `lsw_haz`, `lgam_haz`, `lpt_haz` | log(0.0404) 1/h, log(35.7) h, log(2.24), log(89.2) h | Table 2; Supplementary Eq. 6 |
-| `e_tmic_haz`, `e_conmed_mpla_haz` | -0.926 1/h, -1.32 | Table 2; Supplementary Eq. 7 |
+| `cov_tmic_haz`, `cov_conmed_mpla_haz` | -0.926 1/h, -1.32 | Table 2; Supplementary Eq. 7 |
 | `mic` | 0.016 ug/mL, fixed | Section 2.1 |
 | `addSd_log_cfu_lung`, `addSd_log_cfu_spleen` | 1.12, 1.81 log10 CFU | Table 1 (SD scale) |
 | Lung ODE | `kg (1 - exp(-klag t)) N - kkill N - E(Ce,lung) N` | Supplementary Eq. 2, Figure 1 |

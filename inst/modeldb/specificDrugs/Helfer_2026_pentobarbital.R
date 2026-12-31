@@ -121,8 +121,8 @@ Helfer_2026_pentobarbital <- function() {
     # the final model". Table S1's total-body-weight row writes all four
     # exponents out as literals. They carry no RSE in Table 2 because they are
     # not estimated parameters.
-    e_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight shared by CL and Q (unitless)")   # Equation 4 / Results; Table S1 total body weight row: (WT/70)^0.75 on both CL and Q
-    e_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight shared by V1 and V2 (unitless)")  # Equation 4 / Results; Table S1 total body weight row: (WT/70)^1 on both V1 and V2
+    cov_wt_cl_q  <- fixed(0.75); label("Allometric exponent of body weight shared by CL and Q (unitless)")   # Equation 4 / Results; Table S1 total body weight row: (WT/70)^0.75 on both CL and Q
+    cov_wt_vc_vp <- fixed(1);    label("Allometric exponent of body weight shared by V1 and V2 (unitless)")  # Equation 4 / Results; Table S1 total body weight row: (WT/70)^1 on both V1 and V2
 
     # Shared-variability scaler. Methods: IIV on CL and V1 was supported, but
     # "upon estimating the correlation between these random effects, a high
@@ -166,8 +166,8 @@ Helfer_2026_pentobarbital <- function() {
     # 1. Allometric size scaling on a 70 kg reference (Equation 4). Both
     #    clearance terms share one exponent and both volumes share the other,
     #    exactly as the paper constrains them.
-    sizeCl <- (WT / 70)^e_wt_cl_q
-    sizeV  <- (WT / 70)^e_wt_vc_vp
+    sizeCl <- (WT / 70)^cov_wt_cl_q
+    sizeV  <- (WT / 70)^cov_wt_vc_vp
 
     # 2. Individual parameters. Exponential IIV (Equation 1) on CL, and the same
     #    eta scaled by vc_eta_scale on V1 (Equations 2-3). Q and V2 carry no

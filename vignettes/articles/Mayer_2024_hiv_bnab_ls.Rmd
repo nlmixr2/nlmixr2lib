@@ -1,0 +1,454 @@
+---
+title: "HIV-1 broadly neutralizing antibodies and their LS variants (Mayer 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{HIV-1 broadly neutralizing antibodies and their LS variants (Mayer 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Mayer et al. (2024) fitted one population PK model per antibody to serum
+concentrations of 11 HIV-1 broadly neutralizing IgG1 monoclonal antibodies
+(bnAbs) pooled from 16 phase 1 trials in adults without HIV: five parental
+antibodies (VRC01, 3BNC117, PGDM1400, PGT121, 10-1074), their LS
+(M428L/N434S) variants, and VRC07-523LS, an engineered LS relative of VRC01.
+Each model is an open two-compartment disposition model with first-order
+elimination from the central compartment and, where SC data existed, a
+first-order SC absorption depot with bioavailability F. The models are the
+trial-pooled, covariate-unadjusted base models whose estimates are in
+Supplemental Table S4; the paper's covariate-adjusted comparisons (TMLE) are a
+post-hoc analysis of the individual estimates and are not part of any model.
+
+* Citation: `r rxode2::rxode(readModelDb("Mayer_2024_VRC01"))$reference`
+* Article: <https://doi.org/10.3390/pharmaceutics16050594>
+* Supplement: <https://www.mdpi.com/article/10.3390/pharmaceutics16050594/s1>
+
+The paper contributes 11 independent models, one per antibody:
+
+```{r models}
+mabs <- tibble::tribble(
+  ~model,                    ~mab,            ~pair,      ~variant,
+  "Mayer_2024_VRC01",        "VRC01",         "VRC01",    "Parental",
+  "Mayer_2024_VRC01LS",      "VRC01LS",       "VRC01",    "LS",
+  "Mayer_2024_VRC07523LS",   "VRC07-523LS",   "VRC01",    "VRC07-523LS",
+  "Mayer_2024_3BNC117",      "3BNC117",       "3BNC117",  "Parental",
+  "Mayer_2024_3BNC117LS",    "3BNC117-LS",    "3BNC117",  "LS",
+  "Mayer_2024_PGDM1400",     "PGDM1400",      "PGDM1400", "Parental",
+  "Mayer_2024_PGDM1400LS",   "PGDM1400LS",    "PGDM1400", "LS",
+  "Mayer_2024_PGT121",       "PGT121",        "PGT121",   "Parental",
+  "Mayer_2024_PGT121414LS",  "PGT121.414.LS", "PGT121",   "LS",
+  "Mayer_2024_101074",       "10-1074",       "10-1074",  "Parental",
+  "Mayer_2024_101074LS",     "10-1074-LS",    "10-1074",  "LS"
+)
+mabs$pair <- factor(mabs$pair, levels = unique(mabs$pair))
+mabs$mab <- factor(mabs$mab, levels = mabs$mab)
+
+uis <- lapply(mabs$model, function(nm) rxode2::rxode(readModelDb(nm)))
+names(uis) <- mabs$model
+# A model has an SC depot when it carries an absorption rate.
+mabs$sc <- vapply(uis, function(u) "lka" %in% u$iniDf$name, logical(1))
+stopifnot(sum(mabs$sc) == 8L)
+
+mabs |>
+  dplyr::mutate(description = vapply(uis, function(u) u$description, character(1))) |>
+  dplyr::select(model, description) |>
+  knitr::kable()
+```
+
+# Population
+
+All participants were healthy adults without HIV enrolled in phase 1
+HIV-prevention trials (583 participants in total, 95% enrolled in the US).
+Participants in the 3BNC117 and 10-1074 trials were older (median 41-49 years),
+heavier (median 79-83 kg) and more often male (20-46% female) than those in the
+other trials (median 26-31 years, 71-76 kg, 48-67% female). Demographics come
+from Supplemental Table S3 and trial design from Table 1 of Mayer 2024. The same
+information is stored in each model's `population` metadata:
+
+```{r population}
+pop <- dplyr::bind_rows(lapply(seq_along(uis), function(i) {
+  p <- uis[[i]]$population
+  tibble::tibble(
+    Antibody = as.character(mabs$mab[i]),
+    N = p$n_subjects,
+    Trials = p$n_studies,
+    `Age, years` = p$age_median,
+    `Weight, kg` = p$weight_median,
+    `Female, %` = p$sex_female_pct,
+    Regions = p$regions
+  )
+}))
+knitr::kable(pop)
+```
+
+# Source trace
+
+Every value comes from Supplemental Table S4 of Mayer 2024 (population
+parameter estimates of the base model without covariates and without
+correlation parameters, trial-pooled per antibody). The table below is built
+from the packaged models; the `Printed value` column back-transforms each value
+to the scale Table S4 prints (the typical value for a log-scale parameter, and
+the SD omega for a variance).
+
+```{r source-trace}
+s4_row <- c(
+  lka = "Ka (1/day)", lcl = "CL (L/day)", lvc = "Vc (L)", lq = "Q (L/day)",
+  lvp = "Vp (L)", lfdepot = "F", etalcl = "omega CL", etalvc = "omega Vc",
+  etalq = "omega Q", etalvp = "omega Vp", addSd = "sigma (constant)",
+  propSd = "sigma (proportional)"
+)
+trace <- dplyr::bind_rows(lapply(seq_along(uis), function(i) {
+  d <- uis[[i]]$iniDf
+  d <- d[is.na(d$neta2) | d$neta1 == d$neta2, ]
+  printed <- ifelse(
+    grepl("^l", d$name) & is.na(d$neta1), exp(d$est),
+    ifelse(!is.na(d$neta1), sqrt(d$est), d$est)
+  )
+  tibble::tibble(
+    Antibody = as.character(mabs$mab[i]),
+    Parameter = d$name,
+    `Printed value` = signif(printed, 4),
+    `Source location` = paste0("Table S4, ", mabs$mab[i], ", ", s4_row[d$name])
+  )
+}))
+stopifnot(!anyNA(trace$`Source location`), nrow(trace) == 122L)
+knitr::kable(trace)
+```
+
+| Equation | Source location |
+|----------|-----------------|
+| Two-compartment disposition, first-order elimination from central (`d/dt(central)`, `d/dt(peripheral1)`) | Methods section 2.3 |
+| First-order SC absorption with bioavailability F (`d/dt(depot)`, `f(depot)`) | Methods section 2.3 |
+| Log-normal IIV on CL, Vc, Q, Vp; none on ka or F; diagonal omega | Methods section 2.4; Table S4 caption |
+| No IIV on Q or Vp for PGDM1400LS | Methods section 2.4 |
+| Residual error: proportional (VRC01LS, 3BNC117-LS) or variance-additive constant + proportional (all others) | Methods section 2.4; Table S4 (which sigma rows are present) |
+
+# Typical-value replication of the 1.4 g IV scenario
+
+The paper summarises each antibody by its elimination half-life, dose-normalized
+AUC and the concentration 4 weeks after a single 1.4 g IV bolus (Methods
+section 2.4; Figure 2 medians of the individual estimates; Supplemental Table
+S5 TMLE means). A typical-value solve of each packaged model reproduces those
+quantities.
+
+```{r typical-solve}
+dose_mg <- 1400
+obs_times <- sort(unique(c(
+  0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 4, 5, 7, 10,
+  14, 21, 28, seq(35, 364, by = 7)
+)))
+
+solve_typical <- function(i, route) {
+  ev <- rxode2::et(amt = dose_mg, cmt = if (route == "SC") "depot" else "central") |>
+    rxode2::et(obs_times)
+  out <- as.data.frame(rxode2::rxSolve(rxode2::zeroRe(uis[[i]]), ev))
+  out$id <- 1L
+  out$mab <- mabs$mab[i]
+  out$pair <- mabs$pair[i]
+  out$variant <- mabs$variant[i]
+  out$route <- route
+  out
+}
+typ_iv <- dplyr::bind_rows(lapply(seq_along(uis), solve_typical, route = "IV"))
+stopifnot(all(is.finite(typ_iv$Cc)), all(typ_iv$Cc > 0))
+```
+
+## Replicates Figure 6
+
+```{r figure-6, fig.width = 8, fig.height = 6}
+typ_iv |>
+  dplyr::filter(time <= 182) |>
+  ggplot(aes(time, Cc, colour = variant)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~pair) +
+  scale_y_log10() +
+  scale_colour_manual(values = c(Parental = "grey60", LS = "black", `VRC07-523LS` = "steelblue")) +
+  labs(
+    x = "Time since IV administration (days) of 1.4 g bolus",
+    y = "Serum concentration (ug/mL)", colour = NULL,
+    caption = paste(
+      "Replicates Figure 6 of Mayer 2024 with the Table S4 typical values",
+      "(the paper used the TMLE-adjusted mean parameters)."
+    )
+  )
+```
+
+## PKNCA
+
+```{r pknca}
+nca_conc <- typ_iv |>
+  dplyr::filter(!is.na(Cc)) |>
+  dplyr::select(id, time, Cc, mab)
+conc_obj <- PKNCA::PKNCAconc(nca_conc, Cc ~ time | mab + id)
+dose_obj <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = dose_mg, mab = mabs$mab),
+  amt ~ time | mab + id,
+  route = "intravascular"
+)
+intervals <- data.frame(
+  start = c(0, 0, 84),
+  end = c(Inf, 28, 252),
+  cmax = c(TRUE, FALSE, FALSE),
+  aucinf.obs = c(TRUE, FALSE, FALSE),
+  aucinf.obs.dn = c(TRUE, FALSE, FALSE),
+  clast.obs = c(FALSE, TRUE, FALSE),
+  half.life = c(FALSE, FALSE, TRUE)
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+nca_df <- as.data.frame(nca_res$result)
+
+pick <- function(code, s, e) {
+  out <- nca_df[nca_df$PPTESTCD == code & nca_df$start == s & nca_df$end == e, c("mab", "PPTESTCD", "PPORRES")]
+  if (nrow(out) != nrow(mabs)) stop("expected one ", code, " per antibody, got ", nrow(out))
+  out
+}
+sim_long <- dplyr::bind_rows(
+  pick("half.life", 84, 252),
+  pick("aucinf.obs.dn", 0, Inf),
+  pick("clast.obs", 0, 28)
+)
+sim_long$mab <- as.character(sim_long$mab)
+
+# Mass balance on the IV solve: AUCinf * CL equals the dose.
+cl_typ <- vapply(uis, function(u) exp(u$iniDf$est[u$iniDf$name == "lcl"]), numeric(1))
+auc_inf <- pick("aucinf.obs", 0, Inf)
+auc_inf <- auc_inf$PPORRES[match(as.character(mabs$mab), as.character(auc_inf$mab))]
+stopifnot(max(abs(auc_inf * cl_typ / dose_mg - 1)) < 0.01)
+```
+
+The `clast.obs` row over 0-28 days is the concentration at day 28, and
+`aucinf.obs.dn` is AUC(0-inf)/Dose, which for a linear model equals 1/CL.
+
+## Comparison against the Figure 2 medians
+
+Figure 2 prints the median of the individual (empirical Bayes) estimates for
+each antibody. With log-normal IIV the median individual value is close to the
+typical value, so the typical-value solve is the matching comparison.
+
+```{r compare-figure-2}
+fig2 <- tibble::tribble(
+  ~mab,            ~half.life, ~aucinf.obs.dn, ~clast.obs,
+  "VRC01",          15.10,      2.76,           38.57,
+  "VRC01LS",        64.55,     26.72,          304.87,
+  "VRC07-523LS",    47.44,      8.51,          103.89,
+  "3BNC117",        16.03,      1.32,           20.34,
+  "3BNC117-LS",     65.41,     13.99,          146.31,
+  "PGDM1400",       20.96,      4.88,           73.84,
+  "PGDM1400LS",     55.70,     21.12,          249.05,
+  "PGT121",         22.85,      3.22,           47.63,
+  "PGT121.414.LS",  72.03,     15.80,          165.53,
+  "10-1074",        22.74,      6.56,          104.33,
+  "10-1074-LS",     81.03,     39.06,          347.71
+)
+nca_units <- c(half.life = "day", aucinf.obs.dn = "day/L", clast.obs = "ug/mL")
+cmp_fig2 <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long, reference = fig2, by = "mab",
+  units = nca_units, tolerance_pct = 20
+)
+cmp_fig2 |>
+  dplyr::rename(Antibody = mab) |>
+  knitr::kable(caption = "Typical-value prediction vs. Figure 2 median. * differs by >20%.")
+```
+
+## Comparison against the Supplemental Table S5 TMLE means
+
+Table S5 gives covariate-adjusted (TMLE) mean features; the paper computes the
+fold changes on the log scale, so these behave like geometric means and are
+again comparable with the typical value. VRC07-523LS is compared with VRC01 in
+the table and its own row is used here.
+
+```{r compare-table-s5}
+s5 <- tibble::tribble(
+  ~mab,            ~half.life, ~aucinf.obs.dn, ~clast.obs,
+  "VRC01",          15.14,      2.84,           39.05,
+  "VRC01LS",        62.47,     26.91,          297.67,
+  "VRC07-523LS",    46.57,      8.47,          104.99,
+  "3BNC117",        16.91,      1.51,           22.16,
+  "3BNC117-LS",     65.35,     13.91,          145.82,
+  "PGDM1400",       21.08,      4.79,           71.78,
+  "PGDM1400LS",     55.81,     19.70,          240.12,
+  "PGT121",         24.26,      3.19,           48.34,
+  "PGT121.414.LS",  70.92,     16.82,          169.23,
+  "10-1074",        23.17,      6.07,           96.53,
+  "10-1074-LS",     81.42,     37.35,          345.37
+)
+cmp_s5 <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_long, reference = s5, by = "mab",
+  units = nca_units, tolerance_pct = 20
+)
+cmp_s5 |>
+  dplyr::rename(Antibody = mab) |>
+  knitr::kable(caption = "Typical-value prediction vs. Table S5 TMLE mean. * differs by >20%.")
+```
+
+```{r gate}
+pct <- function(ref) {
+  r <- tidyr::pivot_longer(ref, -mab, names_to = "PPTESTCD", values_to = "ref")
+  j <- dplyr::inner_join(r, sim_long, by = c("mab", "PPTESTCD"))
+  stopifnot(nrow(j) == 3L * nrow(mabs))
+  100 * (j$PPORRES - j$ref) / j$ref
+}
+pct_fig2 <- pct(fig2)
+pct_s5 <- pct(s5)
+# Deterministic typical values against a different estimator (median of
+# empirical Bayes estimates, or a TMLE mean). Achieved: max 11% (3BNC117
+# concentration at day 28 against Figure 2). A mis-transcribed CL, Vc or
+# Vp moves these by tens of percent.
+stopifnot(max(abs(pct_fig2)) < 15, max(abs(pct_s5)) < 15)
+```
+
+All 33 typical-value predictions lie within 15% of both the Figure 2 medians
+and the Table S5 means.
+
+## Distribution half-life
+
+The distribution half-life (log(2)/alpha) depends on Q and Vp, which the
+authors note were poorly determined where early sampling was sparse. It is shown
+against the Figure 2 medians for information.
+
+```{r distribution-half-life}
+alpha_beta <- function(u) {
+  e <- stats::setNames(u$iniDf$est, u$iniDf$name)
+  k <- exp(e[["lcl"]]) / exp(e[["lvc"]])
+  k12 <- exp(e[["lq"]]) / exp(e[["lvc"]])
+  k21 <- exp(e[["lq"]]) / exp(e[["lvp"]])
+  s <- k + k12 + k21
+  c(alpha = (s + sqrt(s^2 - 4 * k * k21)) / 2, beta = (s - sqrt(s^2 - 4 * k * k21)) / 2)
+}
+ab <- t(vapply(uis, alpha_beta, numeric(2)))
+fig2_dist <- c(0.91, 0.51, 2.77, 0.75, 4.81, 3.14, 7.35, 1.54, 1.85, 1.88, 2.03)
+tibble::tibble(
+  Antibody = as.character(mabs$mab),
+  `Typical value (day)` = signif(log(2) / ab[, "alpha"], 3),
+  `Figure 2 median (day)` = fig2_dist
+) |>
+  dplyr::mutate(`% diff` = round(100 * (`Typical value (day)` - `Figure 2 median (day)`) / `Figure 2 median (day)`, 1)) |>
+  knitr::kable()
+
+# The PKNCA terminal half-life over days 84-252 matches log(2)/beta from the
+# same parameters (numerical agreement of the ODE solve).
+hl <- pick("half.life", 84, 252)
+hl <- hl$PPORRES[match(as.character(mabs$mab), as.character(hl$mab))]
+stopifnot(max(abs(hl / (log(2) / ab[, "beta"]) - 1)) < 0.01)
+```
+
+## SC administration
+
+For the eight antibodies with an SC depot, a typical-value 1.4 g SC dose must
+deliver F times the dose to the systemic circulation, so AUC(0-inf) x CL / (F x
+Dose) equals 1.
+
+```{r sc-check, fig.width = 8, fig.height = 5}
+typ_sc <- dplyr::bind_rows(lapply(which(mabs$sc), solve_typical, route = "SC"))
+stopifnot(all(is.finite(typ_sc$Cc)))
+f_typ <- vapply(uis[mabs$sc], function(u) exp(u$iniDf$est[u$iniDf$name == "lfdepot"]), numeric(1))
+sc_conc <- PKNCA::PKNCAconc(
+  typ_sc |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, time, Cc, mab),
+  Cc ~ time | mab + id
+)
+sc_dose <- PKNCA::PKNCAdose(
+  data.frame(id = 1L, time = 0, amt = dose_mg, mab = mabs$mab[mabs$sc]),
+  amt ~ time | mab + id
+)
+sc_res <- as.data.frame(PKNCA::pk.nca(PKNCA::PKNCAdata(
+  sc_conc, sc_dose,
+  intervals = data.frame(start = 0, end = Inf, cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE)
+))$result)
+sc_tab <- sc_res |>
+  dplyr::select(mab, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+sc_tab <- sc_tab[match(as.character(mabs$mab[mabs$sc]), as.character(sc_tab$mab)), ]
+sc_tab$ratio <- sc_tab$aucinf.obs * cl_typ[mabs$sc] / (f_typ * dose_mg)
+stopifnot(nrow(sc_tab) == 8L, max(abs(sc_tab$ratio - 1)) < 0.01)
+sc_tab |>
+  dplyr::select(mab, cmax, tmax, aucinf.obs, ratio) |>
+  dplyr::rename(
+    Antibody = mab, "Cmax (ug/mL)" = cmax, "Tmax (day)" = tmax,
+    "AUC0-inf (ug*day/mL)" = aucinf.obs, "AUC x CL / (F x Dose)" = ratio
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value PKNCA after a 1.4 g SC dose.")
+```
+
+The paper reports no SC NCA, so the SC Cmax and Tmax are shown for information.
+
+# Stochastic simulation
+
+A 100-participant virtual cohort per antibody receives a 1.4 g IV bolus. The
+models carry no covariates, so the cohort needs no demographics.
+
+```{r vpc, fig.width = 8, fig.height = 6}
+rxode2::rxSetSeed(20240525)
+n_per_mab <- 100L
+vpc_times <- c(0, 0.25, 1, 2, 3, 5, 7, 10, 14, 21, 28, seq(42, 182, by = 14))
+sim_iv <- dplyr::bind_rows(lapply(seq_along(uis), function(i) {
+  ev <- rxode2::et(amt = dose_mg, cmt = "central") |>
+    rxode2::et(vpc_times) |>
+    rxode2::et(id = seq_len(n_per_mab))
+  out <- as.data.frame(rxode2::rxSolve(uis[[i]], ev))
+  out$mab <- mabs$mab[i]
+  out$pair <- mabs$pair[i]
+  out$variant <- mabs$variant[i]
+  out
+}))
+stopifnot(all(is.finite(sim_iv$Cc)))
+
+sim_iv |>
+  dplyr::group_by(pair, variant, time) |>
+  dplyr::summarise(
+    Q05 = quantile(Cc, 0.05), Q50 = median(Cc), Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(time, Q50, colour = variant, fill = variant)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~pair) +
+  scale_y_log10() +
+  labs(
+    x = "Time since 1.4 g IV bolus (days)", y = "Serum concentration (ug/mL)",
+    colour = NULL, fill = NULL,
+    caption = "Median and 90% prediction interval (IIV only, no residual error)."
+  )
+```
+
+# Assumptions and deviations
+
+- **Base models, not TMLE-adjusted values.** The packaged parameters are the
+  Supplemental Table S4 population estimates of the covariate-unadjusted,
+  trial-pooled base model for each antibody. Figure 6 of the paper was drawn
+  with the TMLE-adjusted mean CL, Vc and Vp (and the Table S4 Q, plus the
+  Table S4 Vp for PGDM1400LS), so the curves above differ slightly from the
+  published ones; the half-lives agree to within 10%.
+- **Residual error.** Methods section 2.4 describes the combined model as a
+  residual *variance* equal to the sum of a constant and a proportional term,
+  which is the variance-additive form (`add() + prop()` in nlmixr2). The
+  antibodies whose Table S4 entry lists only `sigma (proportional)` (VRC01LS and
+  3BNC117-LS) use a proportional model. Table S4 labels the sigmas "SE, ...
+  error"; they are the residual-error standard deviations estimated by Monolix,
+  in ug/mL for the constant term.
+- **No absorption for IV-only antibodies.** 3BNC117, PGDM1400 and 10-1074 were
+  given IV only in the pooled trials, and Table S4 has no F or ka for them; their
+  models have no depot.
+- **IIV variances.** Table S4 reports omega as the SD of each log-normal random
+  effect; the models store omega squared. PGDM1400LS has IIV on CL and Vc only,
+  as in the paper.
+- **AUC units.** Figure 2 and Table S5 label the dose-normalized AUC "day/mL".
+  The printed values equal 1/CL in day/L (for example VRC01: 1/0.345 = 2.90 vs.
+  2.76 and 2.84 printed), which is AUC in ug*day/mL per mg of dose; day/L is used
+  here.
+- **Participant counts.** For PGDM1400, PGT121 and 10-1074 the Table 1 rows do
+  not add up to the Table S3 N (36 vs. 33, 43 vs. 40 and 32 vs. 37); the
+  population metadata uses the Table S3 N and records the discrepancy.
+- **No published errata** were found for this article (EuropePMC search,
+  2026-12-09).

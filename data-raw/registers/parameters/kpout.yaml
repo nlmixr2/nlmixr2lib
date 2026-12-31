@@ -1,0 +1,9 @@
+names:
+- kpout
+type: paper-named-param
+role: Loss rate of a precursor pool in `indirect_prec_*` template family.
+example_models:
+- Asimus_2007_artemisinin.R
+- indirect_prec_1cpt_inhi_r0.R
+gloss: canonical precursor-pool loss rate
+section: Paper-named mechanistic parameters

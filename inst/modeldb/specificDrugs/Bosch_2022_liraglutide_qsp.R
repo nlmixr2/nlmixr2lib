@@ -57,6 +57,27 @@ Bosch_2022_liraglutide_qsp <- function() {
     "lira_depot",
     "lira_central"
   )
+  paper_specific_parameters <- c(
+    "lbslgip",
+    "lbslglg",
+    "lbslglp",
+    "lbslins",
+    "lclgip",
+    "lclglg",
+    "lclins",
+    "lkaglc",
+    "lke0ins",
+    "lkelglc",
+    "lqgip",
+    "lqglc",
+    "lvcgip",
+    "lvcglc",
+    "lvcglg",
+    "lvcglp",
+    "lvcins",
+    "lvpgip",
+    "lvpglc"
+  )
 
   units <- list(
     time = "h",
@@ -211,8 +232,8 @@ Bosch_2022_liraglutide_qsp <- function() {
 
     # HV-specific glucose clearance shifts (additive on log scale so
     # DIS_DIAB=0 gives the HV values CLglc=5.36 and CLglci=0.072).
-    e_dis_diab0_lclglc  <- fixed(log(1.72 / 5.36))     ; label("Additive log-scale shift on CLglc for DIS_DIAB=0 (HV): CLglc_HV/CLglc_T2DM = 5.36/1.72 (unitless)")   # Table 3, Fixed to Silber 2007 HV CLglc = 5.36 L/h
-    e_dis_diab0_lclglci <- fixed(log(0.0256 / 0.072))  ; label("Additive log-scale shift on CLglci for DIS_DIAB=0 (HV): CLglci_HV/CLglci_T2DM = 0.072/0.0256 (unitless)") # Table 3, Fixed to Silber 2007 HV CLglci = 0.072 (L/h)/(pmol/L)
+    cov_dis_diab0_lclglc  <- fixed(log(1.72 / 5.36))     ; label("Additive log-scale shift on CLglc for DIS_DIAB=0 (HV): CLglc_HV/CLglc_T2DM = 5.36/1.72 (unitless)")   # Table 3, Fixed to Silber 2007 HV CLglc = 5.36 L/h
+    cov_dis_diab0_lclglci <- fixed(log(0.0256 / 0.072))  ; label("Additive log-scale shift on CLglci for DIS_DIAB=0 (HV): CLglci_HV/CLglci_T2DM = 0.072/0.0256 (unitless)") # Table 3, Fixed to Silber 2007 HV CLglci = 0.072 (L/h)/(pmol/L)
 
     # =====================================================================
     # INSULIN DISPOSITION (Bosch 2022 Table 3). CLins and VCins fixed to
@@ -343,8 +364,8 @@ Bosch_2022_liraglutide_qsp <- function() {
     #                        forced to 0 (paper Discussion: those effects
     #                        could only be identified for HV).
     # ---------------------------------------------------------------------
-    clglc  <- exp(lclglc_t2dm  + e_dis_diab0_lclglc  * (1 - DIS_DIAB))
-    clglci <- exp(lclglci_t2dm + e_dis_diab0_lclglci * (1 - DIS_DIAB))
+    clglc  <- exp(lclglc_t2dm  + cov_dis_diab0_lclglc  * (1 - DIS_DIAB))
+    clglci <- exp(lclglci_t2dm + cov_dis_diab0_lclglci * (1 - DIS_DIAB))
     qglc   <- exp(lqglc)
     vcglc  <- exp(lvcglc)
     vpglc  <- exp(lvpglc)

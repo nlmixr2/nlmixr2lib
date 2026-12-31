@@ -56,14 +56,14 @@ The same information is available programmatically via
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (theta1, sham CL) | log(270.1 mL/min/kg) | Table 1, 'theta1' |
-| `e_hie_post_cl` (theta2) | -0.236 | Table 1, 'theta2'; footnote b (HI CL = 213.3 mL/min/kg) |
+| `cov_hie_post_cl` (theta2) | -0.236 | Table 1, 'theta2'; footnote b (HI CL = 213.3 mL/min/kg) |
 | `lvc` (V1) | log(1591 mL/kg) | Table 1, 'V1' |
 | `lq` (CLd) | log(90.50 mL/min/kg) | Table 1, 'CLd' |
 | `lvp` (V2) | log(5802 mL/kg) | Table 1, 'V2' |
 | `etalcl` | 0.04039 (20.3% CV) | Table 1, 'IIV CL' |
 | `propSd` (plasma) | 0.05, held constant | Table 1; Section 2.4 (QC variability) |
 | `lv_brain_hemi` | log(25 mL/kg), held constant | Table 1, 'Vb,R and Vb,L' (2.5% of body weight) |
-| `lqspec_brain` | log(0.54 mL/min/g), held constant | Table 1, 'Qb,R and Qb,L' (54 mL/min/100 g brain) |
+| `lq_brain_density` | log(0.54 mL/min/g), held constant | Table 1, 'Qb,R and Qb,L' (54 mL/min/100 g brain) |
 | `lkp_brain_right` (Kp,R) | log(0.086) | Table 1, 'Kp,R' |
 | `lrkp` (Rkp) | log(1.158) | Table 1, 'Rkp'; footnote c (Kp,L = 0.099) |
 | `etalkp_brain_right` | 0.19271 (46.1% CV) | Table 1, 'IIV Kp,R' |
@@ -145,7 +145,7 @@ plasma at about one tenth of its level.
 ```{r typical-checks}
 th <- rxode2::rxode2(mod)$theta
 cl_sham <- exp(th[["lcl"]])
-cl_hi <- cl_sham * exp(th[["e_hie_post_cl"]])
+cl_hi <- cl_sham * exp(th[["cov_hie_post_cl"]])
 vc <- exp(th[["lvc"]])
 q <- exp(th[["lq"]])
 vp <- exp(th[["lvp"]])

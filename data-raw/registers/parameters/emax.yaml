@@ -1,0 +1,30 @@
+names:
+- emax
+- imax
+type: paper-named-param
+role: 'Bare counterpart of `lemax` / `limax`; the maximum achievable drug effect on
+  the linear scale. Normally this name appears only inside `model()` as the back-transform
+  of `lemax`, but it is also the correct `ini()` parameter name in the two cases where
+  the log transform is inapplicable: (a) the estimate is **negative**, as it is whenever
+  a paper defines the effect as a signed change in an endpoint that improves by falling;
+  and (b) the paper gives the parameter an **additive** random effect, `Emaxj = Emax
+  + etaj`, which places no positivity constraint on the individual value. Both conditions
+  hold together in the founding example. Log-transform whenever neither applies --
+  `lemax` remains the default.'
+source_aliases:
+- alias: Emax
+  note: '`Emax`, `EMAX`, `Imax` -- equivalent paper notation.'
+  from: bullet
+example_models:
+- Cantillon_2018_brilaroxazine.R
+- Ivaturi_2017_RBP_7000.R
+- Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: The transform rule in "Transform prefixes" is conditioned on positivity --
+  "log-transform any parameter that must be positive" -- so a signed Emax is not an
+  exception to the convention but an application of it. Registered here because the
+  bare form was previously documented only as an in-`model()` name, alongside the
+  parallel registered bare counterparts `ec50` and `e0`. The IIV partner follows the
+  standard rule on the *transformed* name, hence `etaemax` for a bare `emax` and `etalemax`
+  for `lemax`. Do not use `emax` for an attained plateau LEVEL -- that is `lrmax_<output>`.
+gloss: canonical bare maximal drug-effect increment
+section: Paper-named mechanistic parameters

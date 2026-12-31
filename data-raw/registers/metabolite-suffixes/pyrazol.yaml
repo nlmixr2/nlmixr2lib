@@ -1,0 +1,27 @@
+names:
+- pyrazol
+role: 'The pyrazol metabolite of enflicoxib -- the long-lived active moiety formed
+  by irreversible biotransformation of the COX-2-selective NSAID enflicoxib in the
+  dog. It is the species responsible for the sustained effect of enflicoxib''s once-weekly
+  posology: the parent''s terminal half-life is 1.4 days while the metabolite''s is
+  13.8 days, and steady-state metabolite exposure (AUC_tau ~ 16,700 ng*d/mL) is roughly
+  four-fold the parent''s. Used as a metabolite suffix for the compartment, parameter
+  and residual-SD names of parent-plus-metabolite enflicoxib popPK models (`central_pyrazol`,
+  `peripheral1_pyrazol`, `peripheral2_pyrazol`, `lvc_pyrazol`, `lcl_pyrazol`, `Cc_pyrazol`,
+  `expSd_pyrazol`).'
+source_aliases:
+- alias: M
+  note: '`M` / `M2` / `MP` -- the `CLM`, `VM`, `VM2`, `VMP`, `CLMP`, `CLM2` parameter-symbol
+    stems in Cendros 2025 Table 1.'
+  from: bullet
+example_models: Cendros_2025_enflicoxib.R
+notes: The token is the source papers' own descriptor rather than a chemical name
+  because none is published for this metabolite. `pyrazol` (not `pyrazole`) matches
+  the spelling used consistently in Cendros 2025. Deliberately scoped in this register
+  to enflicoxib's metabolite even though "pyrazol" names a generic heterocycle. If
+  a second drug ever needs a pyrazol-metabolite suffix, that is the point at which
+  both tokens are disambiguated, per the canonical-clash policy; it is not a reason
+  to pre-emptively scope this one. The adjacency with `pyra` (pyrimethamine, an unrelated
+  drug) was weighed and accepted for the same reason.
+gloss: canonical enflicoxib pyrazol-metabolite suffix
+section: Metabolite / sibling-drug / payload suffixes

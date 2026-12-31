@@ -1,0 +1,11 @@
+names:
+- logitstep4
+type: paper-named-param
+role: Fourth threshold increment of a proportional-odds ordered-categorical model.
+example_models:
+- Carreno_2025_linerixibat.R
+- Darwish_2024_trofinetide_rttcomc.R
+- Fidler_2018_olopatadine.R
+gloss: canonical fourth threshold increment of a proportional-odds ordered-categorical
+  model
+section: Paper-named mechanistic parameters

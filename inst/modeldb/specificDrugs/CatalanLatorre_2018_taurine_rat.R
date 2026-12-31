@@ -37,6 +37,11 @@ CatalanLatorre_2018_taurine_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "lkms",
+    "lq0"
+  )
+
   compartmentData <- list(
     depot = list(analyte = "taurine", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "taurine", units = "mg", specimen = "plasma", verified = FALSE),
@@ -134,12 +139,12 @@ CatalanLatorre_2018_taurine_rat <- function() {
     # Paper parameterisation (Eq. 3, Fig. 2 caption): Vms is
     # multiplied by FVms_DN^NUT, with FVms_DN = 0.906 and NUT = 1
     # for undernourished. nlmixr2lib canonical encoding uses the
-    # additive offset form vms * (1 + e_<cov>_<param> * <COV>) so
+    # additive offset form vms * (1 + cov_<cov>_<param> * <COV>) so
     # that the reference subgroup (MAL_NOURISH = 0) recovers
     # exp(lvms); the offset coefficient is FVms_DN - 1 = -0.094,
     # i.e. a 9.4% reduction in Vms for UN animals.
     # ----------------------------------------------------------
-    e_mal_nourish_vms <- -0.094 ; label("Fractional shift in Vms for malnutrition (UN) status (unitless)")  # Table 3 FVms_DN = 0.906 (CV 15.1), encoded as 0.906 - 1
+    cov_mal_nourish_vms <- -0.094 ; label("Fractional shift in Vms for malnutrition (UN) status (unitless)")  # Table 3 FVms_DN = 0.906 (CV 15.1), encoded as 0.906 - 1
 
     # ----------------------------------------------------------
     # IIV (BSV in paper) -- omega^2 = log(CV^2 + 1) conversion.
@@ -186,7 +191,7 @@ CatalanLatorre_2018_taurine_rat <- function() {
     # ----------------------------------------------------------
     # 2. Covariate effect: malnutrition reduces secretion Vmax.
     # ----------------------------------------------------------
-    vms_eff <- vms * (1 + e_mal_nourish_vms * MAL_NOURISH)
+    vms_eff <- vms * (1 + cov_mal_nourish_vms * MAL_NOURISH)
 
     # ----------------------------------------------------------
     # 3. Endogenous-baseline initialisation.

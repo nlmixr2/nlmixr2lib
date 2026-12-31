@@ -514,7 +514,7 @@ wired correctly.
 vmax_tv <- exp(theta[["lvmax_saliva"]])
 km_tv   <- exp(theta[["lkm_saliva"]])
 k30_tv  <- exp(theta[["lkel_saliva"]])
-vsal_tv <- exp(theta[["lvsaliva"]])
+vsal_tv <- exp(theta[["lv_saliva"]])
 
 c(Vmax_mg_per_h = vmax_tv, Km_ng_per_mL = 1000 * km_tv,
   K30_per_h = k30_tv, saliva_half_life_min = 60 * log(2) / k30_tv,
@@ -727,7 +727,7 @@ stopifnot(
 
 ```{r ffm-effect}
 ffm_grid <- seq(18, 50, by = 1)
-cl_by_ffm <- cl_tv * (ffm_grid / 30.62)^ui$theta[["e_ffm_cl"]]
+cl_by_ffm <- cl_tv * (ffm_grid / 30.62)^ui$theta[["cov_ffm_cl"]]
 
 ggplot(data.frame(FFM = ffm_grid, CL = cl_by_ffm), aes(FFM, CL)) +
   geom_line(linewidth = 0.8) +
@@ -737,7 +737,7 @@ ggplot(data.frame(FFM = ffm_grid, CL = cl_by_ffm), aes(FFM, CL)) +
   theme_bw()
 
 # Across the cohort IQR, clearance spans a factor of:
-round((34.65 / 26.93)^ui$theta[["e_ffm_cl"]], 3)
+round((34.65 / 26.93)^ui$theta[["cov_ffm_cl"]], 3)
 ```
 
 Over the interquartile range of fat-free mass in the study population,

@@ -1,0 +1,9 @@
+names:
+- f_venous
+type: paper-named-param
+role: Venous fraction of total blood volume.
+example_models:
+- AbdullahKoolmees_2024_posaconazole_pbpk.R
+- Echterhof_2026_phage_human_pbpk.R
+gloss: canonical venous fraction of total blood volume
+section: Paper-named mechanistic parameters

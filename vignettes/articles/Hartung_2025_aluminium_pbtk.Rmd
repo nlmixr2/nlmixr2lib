@@ -1,0 +1,408 @@
+---
+title: "Aluminium PBTK (Hartung 2025)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Aluminium PBTK (Hartung 2025)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Hartung_2025_aluminium_pbpk"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Hartung_2025_aluminium_pbpk"))$description`
+* Article: <https://doi.org/10.1007/s00204-025-04031-1>
+* Code supplement (authors' Monolix/mlxR model and estimates): <https://doi.org/10.5281/zenodo.14710873>
+
+This is a physiologically based **toxicokinetic** (PBTK) model for aluminium
+(Al), not a classical plasma-PK model. It tracks Al amounts (ug) in twelve
+compartments: two blood Al species (`blood_cit`, the excess-citrate species, and
+`blood_mix`, the equilibrium of Al salts), an oral gut depot (`depot`) and a
+continuous per-kg-body-weight dietary depot (`depot_food`), the perfusion- and
+retention-limited tissues `liver`, `spleen`, `muscle`, `bone`, `brain`, `kidney`
+and `other` (rest of body), and a `urine` elimination state. Because there is no
+single measured plasma concentration-time curve to summarise with NCA, the
+validation below uses mass-balance, known-answer and physiological-range checks
+(the strategy used for endogenous and mechanistic models), not PKNCA.
+
+The model is a single joint cross-species model: `SPECIES_RAT = 0` selects the
+human dynamic physiology (ICRP 2002 age- and sex-dependent organ growth, Rhodin
+2009 maturating GFR, and O'Flaherty / Hartung 2024 calcium-linked bone turnover),
+and `SPECIES_RAT = 1` selects the static Fischer-344 rat physiology.
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Hartung_2025_aluminium_pbpk"))
+# Model time is in hours.
+hr <- 1
+d <- 24
+wk <- 24 * 7
+yr <- 24 * 365.25
+
+# A human covariate row. Humans take their body weight from the ICRP age/sex
+# physiology, so WT is only a placeholder here (it is the rat weight selector).
+human <- function(age = 35, sexf = 0, baseline = 0) {
+  data.frame(
+    SPECIES_RAT = 0, AGE = age, SEXF = sexf, WT = 70,
+    NEWBORN_AL_BL = baseline,
+    FORM_AL_IM_AH = 0, FORM_AL_SC_AHSITU = 0, FORM_AL_IM_AP = 0
+  )
+}
+
+# This is a 9-output model (plasma, blood, liver, spleen, muscle, bone, brain,
+# kidney, urine). rxode2 maps dvid 1..9 to those outputs, so observation rows
+# carry dvid = 1 and a real ODE-state cmt ("urine"); every derived concentration
+# (Cpla, Cblo, Cliv, ... in the paper's units) and every ODE state still comes
+# back as an output column regardless of which endpoint is nominally observed.
+obs_at <- function(times) {
+  data.frame(time = times, amt = 0, rate = 0, evid = 0L, cmt = "urine", dvid = 1L)
+}
+dose_row <- function(time, amt, cmt, rate = 0) {
+  data.frame(time = time, amt = amt, rate = rate, evid = 1L, cmt = cmt, dvid = NA_integer_)
+}
+
+# Typical-value solve (random effects zeroed).
+solve_tv <- function(events, cov, ...) {
+  rxode2::rxSolve(rxode2::zeroRe(mod), events, cov, returnType = "data.frame", ...)
+}
+```
+
+# Population
+
+The structural model and its parameters were estimated on a pooled
+`r "26Al"`-tracer database of single oral and intravenous doses of soluble Al
+salts in rats and human adults (Weisser et al. 2017; Hethey et al. 2021). The
+extended model was then validated against `r "27Al"` measurements after exposure
+from food (human reference values), parenteral nutrition (toxic levels in
+children and adults), Al-adjuvanted products in rats and humans, and whole-body
+retention data. The human physiology spans term newborns to adults
+(sex-specific), and the rat physiology uses the 250 g and 475 g Fischer-344
+reference animals of Hethey et al. (2021).
+
+The model's `population` metadata is available programmatically via
+`readModelDb("Hartung_2025_aluminium_pbpk")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to the authors' Monolix
+run041 population-parameter file or the MLXTRAN model
+(`new_al_pk_018_dynamic.txt`) in the Zenodo code supplement. The physiology is
+reproduced in `model()` directly from the ICRP 2002 tables and the closed-form
+O'Flaherty / Hartung 2024 calcium kinetics shipped in that supplement.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `gut2blo` (oral absorption rate) | 2.8175 1/h | run041 `gut2blo_pop` |
+| `Fbio` (oral bioavailability) | 0.00168 (0.168%) | run041 `F_pop`; main text |
+| `Ilsk`, `Imus`, `Ibra` (tissue intrusion) | 0.00109 / 0.01132 / 1.85e-5 | run041 |
+| `Klsk`, `Kmus`, `Krob` (tissue:blood partition) | 75594 / 110.2 / 0.5497 | run041 |
+| `alpha`, `beta` (Al:Ca bone factors) | 0.5659 / 1 (fixed) | run041; Methods Eq. 5 |
+| `kCit2Mix` (citrate-to-mix) | 0.03086 1/h | run041 |
+| `fuCit`, `fuMix` (ultrafiltrable fractions) | 1 / 0.1 | Methods Eq. 6; Hethey 2021 |
+| GFR maturation (Rhodin 2009) | GFRref 112 mL/min, LBWref 56.1 kg, TM50 1.06 y, Hill 3.33 | Methods Eq. 2 |
+| Rat GFR (allometric) | 0.0786 L/h at 0.25 kg, exponent 0.75 | Methods Eq. 3; Davies 1993 |
+| Adjuvant durations `Tk0` (s.c. AH / i.m. AH / s.c. AH in situ / i.m. AP) | 9652.51 / 8620.69 / 2912.9 / 2185.8 h | MLXTRAN lines 35-38 |
+| Newborn baseline amounts (blood_mix/liver/spleen/muscle/bone/brain/kidney/other) | 0.909 / 64.56 / 4.487 / 3.200 / 240 / 69.42 / 11.23 / 5.702 ug | MLXTRAN lines 152-159 |
+| Residual SDs `a1..a9` (log-scale) | 0.636 / 0.653 / 0.949 / 0.762 / 2.180 / 0.751 / 0.851 / 1.031 / 0.359 | run041 |
+| ODE system (12 states) | n/a | MLXTRAN `new_al_pk_018_dynamic.txt`; Methods / Suppl. S1 |
+
+# Validation
+
+## 1. Newborn baseline reproduces the published reference tissue levels
+
+With `NEWBORN_AL_BL = 1` the model starts a term newborn at the literature
+healthy-newborn Al burden. The initial **concentrations** must reproduce the
+reference values the maintainers read from the authors' code
+(`AL0()`: plasma 5.47e-3, liver 0.497, bone 1.0, brain 0.183, kidney 0.449,
+spleen 0.472 ug/g wet weight; Hartung 2025 Sect. S6.1).
+
+```{r baseline-check}
+ev0 <- rbind(dose_row(0, 0, "blood_mix"), obs_at(c(0, 1 * hr)))
+s0 <- solve_tv(ev0, human(age = 0, sexf = 0, baseline = 1))
+s0 <- s0[s0$time == 0, ][1, ]
+
+published <- c(pla = 5.47e-3, liv = 0.497, bon = 1, bra = 0.183, kid = 0.449, spl = 0.472)
+model_ugg <- c(
+  pla = s0$Cpla / 1000, # plasma Cpla is ug/L; AL0 plasma is ug/mL
+  liv = s0$Cliv, bon = s0$Cbon, bra = s0$Cbra, kid = s0$Ckid, spl = s0$Cspl
+)
+baseline_tab <- tibble::tibble(
+  Tissue = names(published),
+  Model = round(model_ugg, 5),
+  Published = published,
+  `Rel. diff.` = round((model_ugg - published) / published, 4)
+)
+knitr::kable(baseline_tab, caption = "Newborn baseline concentrations vs. published AL0 reference (ug/g ww; plasma ug/mL).")
+
+# Known-answer: the newborn baseline concentrations are the published values.
+stopifnot(max(abs((model_ugg - published) / published)) < 0.01)
+```
+
+## 2. Mass conservation under intravenous input
+
+Renal excretion into `urine` is the only elimination route, so for an
+intravenous input every microgram entering the blood is eventually either in a
+tissue or excreted. Over a finite infusion the total body burden plus cumulative
+urine must equal the infused amount (to solver tolerance). This exercises the
+full ODE system end to end.
+
+```{r mass-balance}
+R <- 100 / 24 # 100 ug/day infused into blood_mix (ug/h)
+Tinf <- 400 * d
+ev_iv <- rbind(
+  dose_row(0, R * Tinf, "blood_mix", rate = R),
+  obs_at(seq(0, Tinf, by = 10 * d))
+)
+siv <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_iv, human(age = 35),
+  returnType = "data.frame", atol = 1e-9, rtol = 1e-9
+)
+last <- siv[nrow(siv), ]
+body <- with(last, blood_cit + blood_mix + liver + spleen + muscle + bone +
+  brain + kidney + other + urine)
+infused <- R * Tinf
+cat(sprintf(
+  "infused = %.2f ug; body + urine = %.2f ug; rel. diff = %.2e\n",
+  infused, body, (body - infused) / infused
+))
+stopifnot(abs(body - infused) / infused < 1e-3)
+```
+
+## 3. Glomerular filtration rate matures with age
+
+The human GFR follows the Rhodin (2009) maturation model: close to the adult
+value (112 mL/min = 6.72 L/h, times a small lean-body-weight allometric factor)
+by adulthood, and much lower in the neonate.
+
+```{r gfr-maturation}
+ages <- c(0, 0.25, 1, 2, 5, 10, 20, 35)
+ev_g <- rbind(dose_row(0, 0, "blood_mix"), obs_at(0))
+gfr <- vapply(ages, function(a) {
+  s <- solve_tv(ev_g, human(age = a, sexf = 0))
+  s$GFR[s$time == 0][1]
+}, numeric(1))
+gfr_tab <- tibble::tibble(
+  `Age (y)` = ages, `GFR (L/h)` = round(gfr, 3),
+  `GFR (mL/min)` = round(gfr * 1000 / 60, 1)
+)
+knitr::kable(gfr_tab, caption = "Human GFR maturation (typical value).")
+
+# Adult GFR near 112 mL/min; neonate far below adult; monotone increase.
+adult_gfr_mlmin <- gfr[length(gfr)] * 1000 / 60
+stopifnot(adult_gfr_mlmin > 95, adult_gfr_mlmin < 125)
+stopifnot(gfr[1] < 0.2 * gfr[length(gfr)])
+stopifnot(all(diff(gfr) > 0))
+```
+
+## 4. Reference dietary aluminium gives physiological plasma levels
+
+A realistic adult dietary Al intake of 0.8 mg/kg body weight per week (EFSA 2008,
+Table 1) is delivered as a continuous per-kg input into `depot_food`. At the
+estimated 0.168% bioavailability this must produce plasma Al in the normal
+physiological range of roughly 1-2 ug/L.
+
+```{r dietary-adult}
+rate_food <- 800 / wk # ug/kg/h
+Tfd <- 3 * yr
+ev_fd <- rbind(
+  dose_row(0, rate_food * Tfd, "depot_food", rate = rate_food),
+  obs_at(seq(0, Tfd, by = 4 * wk))
+)
+sfd <- solve_tv(ev_fd, human(age = 35, sexf = 0))
+cpla_ss <- tail(sfd$Cpla, 1)
+cat(sprintf("steady-state plasma Al (adult, 0.8 mg/kg/wk diet) = %.2f ug/L\n", cpla_ss))
+stopifnot(cpla_ss > 0.5, cpla_ss < 5)
+
+ggplot(sfd, aes(time / yr, Cpla)) +
+  geom_line(linewidth = 0.9, colour = "#2b6cb0") +
+  labs(
+    x = "Time (years)", y = "Plasma Al (ug/L)",
+    title = "Adult reference dietary Al exposure (typical value)",
+    caption = "0.8 mg Al/kg/week dietary intake, F = 0.168% (Hartung 2025)."
+  )
+```
+
+## 5. From-birth exposure with dynamic physiology
+
+Simulating a child from birth with the age-dependent EFSA dietary intake (Table
+1) and the newborn baseline burden exercises the growing-physiology machinery
+(organ volumes, blood flows, GFR maturation and calcium-linked bone turnover all
+change with age). Plasma Al stays in the low single-digit ug/L range. The bone
+Al *amount* (a slow reservoir) grows as the skeleton gains mass, while the bone
+*concentration* dilutes from the elevated in-utero newborn baseline.
+
+```{r from-birth}
+# EFSA (2008) Table 1 intake steps (mg Al/kg BW/week) by age band.
+bands <- tibble::tibble(
+  start_y = c(0, 0.25, 0.5, 0.75, 1),
+  end_y = c(0.25, 0.5, 0.75, 1, 18),
+  mgkgwk = c(0.1, 0.2, 0.4, 0.8, 0.8)
+)
+food_events <- do.call(rbind, lapply(seq_len(nrow(bands)), function(i) {
+  r <- bands$mgkgwk[i] * 1000 / wk # ug/kg/h
+  dur <- (bands$end_y[i] - bands$start_y[i]) * yr
+  dose_row(bands$start_y[i] * yr, r * dur, "depot_food", rate = r)
+}))
+ev_birth <- dplyr::arrange(
+  dplyr::bind_rows(food_events, obs_at(seq(0, 18 * yr, by = 13 * wk))),
+  time
+)
+sbirth <- solve_tv(ev_birth, human(age = 0, sexf = 0, baseline = 1))
+
+birth_long <- sbirth |>
+  dplyr::transmute(age = time / yr,
+    `Plasma (ug/L)` = Cpla, `Bone (ug/g ww)` = Cbon
+  ) |>
+  tidyr::pivot_longer(-age, names_to = "Matrix", values_to = "Al")
+ggplot(birth_long, aes(age, Al)) +
+  geom_line(linewidth = 0.9, colour = "#2b6cb0") +
+  facet_wrap(~Matrix, scales = "free_y") +
+  labs(
+    x = "Age (years)", y = "Al concentration",
+    title = "Aluminium from birth under reference dietary intake",
+    caption = "Dynamic ICRP physiology; newborn baseline burden (Hartung 2025)."
+  )
+
+# Plasma stays physiological; the bone Al amount (reservoir) grows with the
+# skeleton while its concentration dilutes from the newborn baseline.
+stopifnot(all(sbirth$Cpla > 0), max(sbirth$Cpla) < 20)
+stopifnot(tail(sbirth$bone, 1) > sbirth$bone[sbirth$time == 0][1])
+stopifnot(all(sbirth$Cbon > 0.1), all(sbirth$Cbon < 3))
+```
+
+## 6. Aluminium adjuvants: formulation selects the release rate
+
+The `FORM_AL_*` indicators select the zero-order release duration of an
+s.c./i.m. Al-adjuvant dose into `blood_cit`. The reference s.c. Al-hydroxide gel
+(all indicators 0) releases slowest (Tk0 = 9652 h), while i.m. Al phosphate
+(`FORM_AL_IM_AP = 1`) releases fastest (Tk0 = 2186 h). A single 0.5 mg Al dose in
+an adult therefore reaches a higher early blood level and is excreted sooner
+under the phosphate formulation.
+
+```{r adjuvant}
+adj_dose <- 500 # ug Al
+Tadj <- 300 * d
+obs_adj <- obs_at(seq(0, Tadj, by = 5 * d))
+cov_ah <- human(age = 35) # all FORM_* = 0 -> s.c. Al hydroxide
+cov_ap <- human(age = 35)
+cov_ap$FORM_AL_IM_AP <- 1 # i.m. Al phosphate
+
+# Zero-order release into blood_cit uses the model's dur() (rate = -2).
+ev_adj <- rbind(dose_row(0, adj_dose, "blood_cit", rate = -2), obs_adj)
+s_ah <- solve_tv(ev_adj, cov_ah)
+s_ap <- solve_tv(ev_adj, cov_ap)
+
+adj_df <- dplyr::bind_rows(
+  dplyr::transmute(s_ah, day = time / d, Cblo = Cblo, Formulation = "s.c. Al hydroxide"),
+  dplyr::transmute(s_ap, day = time / d, Cblo = Cblo, Formulation = "i.m. Al phosphate")
+)
+ggplot(adj_df, aes(day, Cblo, colour = Formulation)) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time (days)", y = "Whole-blood Al (ug/L)",
+    title = "Al-adjuvant formulation and release rate",
+    caption = "Single 0.5 mg Al s.c./i.m. dose, typical value (Hartung 2025)."
+  )
+
+# Faster-releasing phosphate is excreted sooner: more cumulative urine by Tadj.
+uri_ah <- tail(s_ah$urine, 1)
+uri_ap <- tail(s_ap$urine, 1)
+cat(sprintf(
+  "cumulative urine at %d d: Al phosphate %.1f ug vs Al hydroxide %.1f ug\n",
+  round(Tadj / d), uri_ap, uri_ah
+))
+stopifnot(uri_ap > uri_ah)
+```
+
+## 7. Between-subject variability (stochastic cohort)
+
+A small virtual cohort illustrates the inter-individual variability in plasma Al
+under the adult reference dietary exposure. Assertions use the cohort **median**
+(robust across machines), never per-subject extremes.
+
+```{r vpc}
+set.seed(1234)
+n <- 100
+Tv <- 1 * yr
+obs_v <- obs_at(seq(0, Tv, by = 4 * wk))
+dose_v <- dose_row(0, rate_food * Tv, "depot_food", rate = rate_food)
+# One disjoint id per subject; each subject gets the same dietary exposure.
+cohort_ev <- do.call(rbind, lapply(seq_len(n), function(i) {
+  ei <- rbind(dose_v, obs_v)
+  ei$id <- i
+  ei$SPECIES_RAT <- 0
+  ei$AGE <- 35
+  ei$SEXF <- stats::rbinom(1, 1, 0.5)
+  ei$WT <- 70
+  ei$NEWBORN_AL_BL <- 0
+  ei$FORM_AL_IM_AH <- 0
+  ei$FORM_AL_SC_AHSITU <- 0
+  ei$FORM_AL_IM_AP <- 0
+  ei
+}))
+simv <- rxode2::rxSolve(mod, cohort_ev, returnType = "data.frame")
+
+vpc <- simv |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    lo = quantile(Cpla, 0.05, na.rm = TRUE),
+    md = quantile(Cpla, 0.50, na.rm = TRUE),
+    hi = quantile(Cpla, 0.95, na.rm = TRUE), .groups = "drop"
+  )
+ggplot(vpc, aes(time / wk, md)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, fill = "#2b6cb0") +
+  geom_line(linewidth = 0.9, colour = "#2b6cb0") +
+  labs(
+    x = "Time (weeks)", y = "Plasma Al (ug/L)",
+    title = "Plasma Al under reference diet (n = 100, 90% interval)",
+    caption = "Adult cohort, 0.8 mg Al/kg/week (Hartung 2025)."
+  )
+
+# Median plasma sits in the physiological band (robust quantile, not an extreme).
+stopifnot(tail(vpc$md, 1) > 0.3, tail(vpc$md, 1) < 8)
+```
+
+# Assumptions and deviations
+
+- **Mechanistic model, no NCA.** This is a toxicokinetic distribution model with
+  no single plasma concentration-time profile to summarise; PKNCA is not used.
+  Validation relies on an exact mass-balance identity, known-answer reproduction
+  of the published newborn reference concentrations, GFR maturation, and
+  physiological-range checks, which is the strategy for endogenous / mechanistic
+  models.
+- **Physiology encoded in `model()`.** The authors drive the Monolix model with
+  pre-computed time-varying physiology regressors. The maintainers reproduced
+  that physiology in closed form directly inside `model()`: the human organ
+  volumes, blood flows, haematocrit, bone density and calcium weight fraction are
+  the ICRP 2002 six-node (0, 1, 5, 10, 15, 20 y) tables interpolated linearly and
+  blended by sex; the human calcium deposition/release rates are the closed-form
+  O'Flaherty (1991/1993) / Hartung (2024) functions of age and sex; the rat uses
+  the static 250 g and 475 g Fischer-344 reference physiologies. Each reproduces
+  the authors' shipped physiology tables to machine precision.
+- **Rat weight is a reference selector.** The paper assigned each rat study the
+  nearer Hethey (2021) reference rat (250 g or 475 g); the model follows this,
+  with `WT < 0.3625 kg` selecting the 250 g physiology. Human body weight is not
+  taken from `WT` but interpolated from `AGE`/`SEXF`.
+- **Newborn baseline.** `NEWBORN_AL_BL = 1` presumes `AGE = 0` and starts the
+  tissues at the literature newborn burden with a single shared correlated
+  log-normal factor (SD 0.6), matching the authors' correlated-baseline mode
+  (`BLMETHOD = 2`); `zeroRe()` recovers the deterministic baseline
+  (`BLMETHOD = 1`). The paper's rejected uncorrelated-organ variant
+  (`BLMETHOD = 3`) is not represented.
+- **Adjuvant variability.** The four adjuvant release durations each carry a
+  log-normal inter-individual SD of 0.5 in the authors' model; this is
+  represented here by one shared log-normal factor applied to whichever duration
+  the `FORM_AL_*` indicators select, since one adjuvant is active per subject.
+- **Residual error.** The authors' nine outputs use an additive error on the
+  natural-log of each predicted amount; this is encoded as a log-normal (`lnorm`)
+  residual on the derived concentration, which carries the same log-scale SD.
+- No correction or erratum to Hartung et al. (2025) was found on PubMed as of
+  the 2026-12 literature check.
+```

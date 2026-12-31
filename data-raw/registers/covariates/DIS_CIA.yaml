@@ -1,0 +1,36 @@
+names:
+- DIS_CIA
+type: binary
+scope: specific
+units: (binary)
+description: '1 = animal with collagen-induced arthritis (CIA), the standard immunisation-induced
+  rodent model of rheumatoid arthritis, studied at peak disease; 0 = age-, sex- and
+  strain-matched healthy control animal. Time-fixed per animal within a study conducted
+  at a single disease stage. Deliberately distinct from `DIS_RA`, whose Description
+  is scoped to the adult human rheumatoid-arthritis patient: an induced rodent model
+  and a human disease cohort differ in kind, and a covariate query that pooled them
+  would return preclinical arms to a user asking for human RA models.'
+reference_category: 0 (healthy control animal from the same study; the control cohort
+  is paper-defined).
+source_aliases:
+- alias: CIA
+  note: '`CIA` -- the near-universal abbreviation in the preclinical inflammation
+    literature; source datasets typically carry it as a group label (`CIA` vs `healthy`,
+    or `CF` / `HF` / `CM` / `HM` when crossed with sex) rather than as a 1/0 column.'
+  from: bullet
+- alias: AA
+  note: '`AA` (adjuvant-induced arthritis) is **not** an alias: it is a different
+    induction protocol with a different time course, and a paper using it should register
+    a sibling indicator rather than reuse this one.'
+  from: bullet
+example_models: Li_2017_naproxen_rat.R
+notes: Ratified 2026-09-02 alongside the Li 2017 naproxen extraction (PMC5399645).
+  The species itself is recorded in `population$species` and in the model file's `_rat`
+  stem, so this indicator carries only the disease contrast and does not re-encode
+  species. Follows the register's own granularity precedent that arthritis cohorts
+  differing in kind get separate indicators -- `DIS_RA` is kept explicitly "Distinct
+  from `DIS_PJIA`" for the same reason. A study that pools CIA animals with a *different*
+  disease model rather than with healthy controls should say so in the per-model `covariateData[[DIS_CIA]]$notes`,
+  since the reference category is paper-defined.
+gloss: canonical for collagen-induced arthritis (preclinical) disease-state indicator
+section: Disease state (cross-population indicators)

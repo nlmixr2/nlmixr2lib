@@ -1,0 +1,8 @@
+names:
+- viral_load
+role: Viral load PD output (virology).
+example_models:
+- Koloskoff_2025_ganciclovir.R
+- Rhodehouse_2026_SIV_plasma_viralload.R
+gloss: canonical viral load
+section: Paper-specific PD-endpoint output states

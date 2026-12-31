@@ -1,0 +1,30 @@
+names:
+- CP_PN943_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of unchanged PN-943 (an orally stable,
+  gastrointestinal-restricted cyclic peptide antagonist of the alpha4beta7 integrin),
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Drives the direct-effect sigmoid Emax (Hill) concentration-receptor
+  occupancy model of Modi 2021, which takes PN-943 exposure as an external input.
+source_aliases:
+- alias: C
+  note: '`C` -- Modi 2021 Methods equation `RO = E0 + (Emax - E0) / (1 + (EC50 / C)^gamma)`,
+    the PN-943 plasma concentration.'
+example_models:
+- Modi_2021_PN943.R
+notes: 'Reference: enters the Hill term `(EC50 / CP_PN943_NGML)^gamma` with EC50 in
+  ng/mL (Modi 2021 Table 7), so no in-model unit rescaling is needed; at 0 the occupancy
+  equals the baseline E0. Set to 0 for placebo. Measured by LC-MS/MS with a 0.200-100
+  ng/mL calibration range. Reference values observed: mean Cmax 2.11-23.5 ng/mL after
+  single 100-1400 mg oral doses (Modi 2021 Table 1); steady-state trough 1.98 and 1.86
+  ng/mL after 450 mg twice daily as liquid and tablet (Table 3). Specific scope; plasma
+  matrix; parent compound only. Drug-specific naming follows the `CP_<drug>_<units>`
+  family (`CP_E52862_NGML`, `CP_SAPANISERTIB_NGML`); the development code is written
+  without its hyphen. Modi 2021 develops no population PK model (NCA only), and no
+  PN-943 popPK model exists in the registry, so a user must supply the concentration
+  trajectory.'
+gloss: canonical for instantaneous PN-943 plasma concentration as a time-varying PD
+  driver
+section: Drug exposure metrics

@@ -1,0 +1,29 @@
+names:
+- CU_DABIGATRAN_UM
+type: continuous
+scope: specific
+units: umol/L
+description: 'Time-varying unbound sum dabigatran plasma concentration: unbound dabigatran
+  plus unbound dabigatran acyl-glucuronide, i.e. the pharmacologically active moiety
+  bound neither to plasma proteins nor to the antidote idarucizumab. Per-observation
+  covariate supplied by the user because the source''s PK layer (a PK-Sim / MoBi whole-body
+  PBPK model) is not reproducible in nlmixr2lib. Units: dabigatran MW 471.5 g/mol,
+  so 1 umol/L = 471.5 ng/mL; divide an unbound concentration in ng/mL by 471.5.'
+example_models: Fuhr_2020_dabigatran.R
+notes: 'Reference: 0 when no dabigatran is present (every coagulation time then returns
+  its baseline). The founding fit spans 0 to about 0.47 umol/L (0 to about 220 ng/mL;
+  Fuhr 2020 Figure 6). Specific scope; dabigatran-specific. A family-conforming sibling
+  of `CU_ASP8232`, whose Notes prescribe a drug-specific `CU_<DRUG>` canonical for
+  this pattern; the `_UM` unit suffix follows the `CP_<DRUG>_<UNITS>` convention (`CP_RIF_UM`,
+  `CP_GDC_UM`). **Unbound, not total**: dabigatran plasma protein binding is about
+  35% (fu about 0.65, Fuhr 2020 Introduction), so supplying a total concentration
+  overstates the driver by about 1.5-fold. **Sum of parent and glucuronide**: the
+  assays in the founding studies hydrolysed the acyl-glucuronide before measurement,
+  and the glucuronide (10-24% of total dabigatran) is assumed equipotent. Idarucizumab-bound
+  drug is excluded, so after an idarucizumab dose this column should fall to near
+  zero. Distinct from the total-concentration `Cc` output of the dabigatran PK models
+  in the registry (`Liesenfeld_2013_dabigatran.R`, `Yang_2024_dabigatran.R`, in ng/mL).
+  Founding example: `Fuhr_2020_dabigatran.R`.'
+gloss: canonical for time-varying unbound sum dabigatran plasma concentration as a
+  PD driver
+section: Drug exposure metrics

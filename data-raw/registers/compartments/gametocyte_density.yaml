@@ -1,0 +1,18 @@
+names:
+- gametocyte_density
+role: Density of circulating mature Plasmodium falciparum gametocytes in peripheral
+  blood (gametocytes/uL), the observed output of a gametocyte-dynamics model; fitted
+  on the log scale (`gametocyte_density ~ lnorm(expSd)`).
+source_aliases:
+- alias: G
+  note: '`G` / `G(t)` -- Bousema 2010 density-model equations (''expected gametocyte
+    density in circulation''); Pfs25 QT-NASBA gametocyte density.'
+  from: header
+example_models:
+- Bousema_2010_malaria_gametocyte_density_kenya.R
+- Bousema_2010_malaria_gametocyte_density_tanzania.R
+notes: Linear scale; the log transform lives in the residual model. Distinct from
+  asexual parasitaemia (the `PARA` covariate and models such as `Hietala_2010_artemether_parasitemia.R`)
+  and from the binary carriage output `gametocyte_status`.
+gloss: canonical circulating Plasmodium gametocyte density output
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,21 @@
+names:
+- CONMED_ALKYLATOR
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the regimen includes a background alkylating agent (e.g. melphalan,
+  cyclophosphamide, bendamustine) given alongside the modelled treatment; 0 = no alkylating
+  agent. Class-level composite in the spirit of `CONMED_STEROID` and `CONMED_PLATIN`,
+  used when the source pools the alkylating agents rather than naming one.
+reference_category: 0 (no background alkylating agent).
+example_models: Shah_2026_rrmm_neutropenia_mbma.R
+notes: Specific scope until a second model ratifies it. The membership of the class
+  is paper-specific and should be listed in `covariateData[[CONMED_ALKYLATOR]]$notes`;
+  Shah 2026 does not enumerate the agents it counted. Named by the `CONMED_BUSULFAN`
+  entry as the class composite that sits above the per-drug `CONMED_<INN>` alkylator
+  indicators (`CONMED_BUSULFAN`, `CONMED_BENDAMUSTINE`); use those instead when a
+  source estimates a drug-specific effect. Distinct from the `TRT_CYCLOPHOSPHAMIDE_*`
+  regimen-backbone indicators, where the cytotoxic regimen itself is the modelled
+  treatment.
+gloss: canonical for any background alkylating-agent indicator
+section: Concomitant / prior medication

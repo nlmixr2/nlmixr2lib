@@ -1,0 +1,13 @@
+names:
+- q_p2_c
+type: bare-pk
+role: 'Bare counterpart of `lq_p2_c`: one-way back-redistribution clearance from `peripheral2`
+  to `central` (volume / time).'
+source_aliases:
+- alias: Qpc
+  note: '`Qpc` / `QPC` -- used in `Tiraboschi_2023_avalglucosidaseAlfa.R`.'
+  from: bullet
+example_models: Tiraboschi_2023_avalglucosidaseAlfa.R
+notes: See `lq_p2_c`.
+gloss: canonical bare one-way peripheral2-to-central back-redistribution clearance
+section: Bare structural PK parameters

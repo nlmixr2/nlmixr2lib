@@ -1,0 +1,35 @@
+names:
+- USG_CORRECTED
+type: binary
+scope: general
+units: (binary)
+description: '1 = the urine concentration on this record was corrected for urine specific
+  gravity (USG) to normalise for the subject''s hydration status at the time of collection,
+  0 = no USG value was recorded for the sample so no correction was applied. A per-record
+  sample-handling flag, not a subject-level attribute: the same subject can contribute
+  both corrected and uncorrected records.'
+reference_category: 0 (concentration not corrected for specific gravity).
+source_aliases:
+- alias: USG
+  note: '`USG` -- Thoueille 2026 Data S1 `$INPUT` column, branched in `$PK` as `IF
+    (USG.EQ.0)... IF (USG.EQ.1)...`.'
+  from: bullet
+example_models:
+- Thoueille_2026_salmeterol.R
+- Courlet_2022_salbutamol_mbma.R
+notes: The alternative was to carry only the uncorrected branch's eta and relegate
+  the corrected branch to prose in the model file and vignette Errata; that was rejected
+  because it would absorb a known, recorded experimental distinction into unexplained
+  variability and would silently mis-simulate the paper's own headline figures. The
+  correction itself is defined by the WADA technical document as `corrected = (1.020
+  - 1) / (USG + 0.002 - 1) x observed`, where 1.020 is the specific-gravity threshold
+  and 0.002 accounts for measurement uncertainty; the *formula* is a data transform
+  applied before modelling and is not itself parameterised, so only the applied /
+  not-applied indicator is carried as a covariate. General scope because USG correction
+  is a standard anti-doping and occupational-toxicology urine-normalisation procedure
+  with a stable meaning independent of any one paper. A future model that needs the
+  raw specific gravity as a continuous predictor rather than the applied / not-applied
+  flag should register a separate continuous `USG` canonical; do not overload this
+  binary.
+gloss: canonical for urine-specific-gravity-corrected concentration indicator
+section: Formulation / assay / study

@@ -48,7 +48,7 @@ Per-parameter origins are recorded as inline comments next to each `ini()` entry
 | Parameter / equation | Value | Source |
 |---|---|---|
 | `lmat` (mean absorption time, h) | log(0.66 × 6) ≈ log(3.97) | THETA(9); Svensson 2016 Table 3 "MAT, fraction of 6 hours" |
-| `logitfr` (fraction of MAT in delay) | logit(0.466) | THETA(10); Table 3 "FR" |
+| `logitfmat` (fraction of MAT in delay) | logit(0.466) | THETA(10); Table 3 "FR" |
 | `lcl` (CL/F) | log(2.616) | THETA(11); Table 3 "CL/F = 2.62 L/h" |
 | `lvc` (Vc/F) | log(198.34) | THETA(12); Table 3 "V/F = 198 L/70 kg" |
 | `lq` (Q1/F) | log(3.658) | THETA(13); Table 3 "Q1/F = 3.66 L/h" |
@@ -57,17 +57,17 @@ Per-parameter origins are recorded as inline comments next to each `ini()` entry
 | `lvp2` (Vp2/F) | log(2690.91) | THETA(16); Table 3 "VP2/F = 2690 L/70 kg" |
 | `lcl_m2` (CLM2/(F×fm)) | log(10.0496) | THETA(17); Table 3 "CLM2/(F×fm) = 10.0 L/h" |
 | `lvc_m2` (Vm2/(F×fm)) | log(2203.71) | THETA(18); Table 3 "VM2/(F×fm) = 2200 L/70 kg" |
-| `e_wt_cl` | 0.181 | THETA(19); Table 3 "Allometric scaling clearances = 0.18" |
-| `e_wt_vc` | 1.0 (FIX) | THETA(20); Table 3 footnote, allometric volumes fixed to 1 |
-| `e_alb_vc` | 1.0 (FIX) | THETA(21); Table 3 "Time varying effect of protein binding on disposition - 1 Fix" |
-| `e_alb_cl` | 1.640 | THETA(22); Table 3 "Individual time varying effect of albumin = 1.64" |
-| `e_race_black_cl` | 0.839 | THETA(23); Table 3 "Effect of black race on CL/CM2 = 0.84" |
-| `e_age_cl` | 0.00881 | THETA(24); Table 3 "Age effect on CL/CLM2 = 0.0088" |
+| `cov_wt_cl` | 0.181 | THETA(19); Table 3 "Allometric scaling clearances = 0.18" |
+| `cov_wt_vc` | 1.0 (FIX) | THETA(20); Table 3 footnote, allometric volumes fixed to 1 |
+| `cov_alb_vc` | 1.0 (FIX) | THETA(21); Table 3 "Time varying effect of protein binding on disposition - 1 Fix" |
+| `cov_alb_cl` | 1.640 | THETA(22); Table 3 "Individual time varying effect of albumin = 1.64" |
+| `cov_race_black_cl` | 0.839 | THETA(23); Table 3 "Effect of black race on CL/CM2 = 0.84" |
+| `cov_age_cl` | 0.00881 | THETA(24); Table 3 "Age effect on CL/CLM2 = 0.0088" |
 | `lfdepot` | log(1) FIX | derived; the .mod's 1.8002 is a unit conversion (mg→nmol/mL) absorbed into output units |
 | Block IIV CL / CLM2 (variances 0.153, 0.135, 0.212) | | .mod $OMEGA BLOCK(2); Table 3 BSV CL = 41 % CV, BSV CLM2 = 49 % CV, ρ = 75 % |
 | Diagonal IIV V, Q1, VM2, F, MAT (var 0.172, 0.181, 0.150, 0.0803, 1.16) | | .mod $OMEGA blocks 13-15, 10, 8 |
-| `propSd` (BDQ residual) | sqrt(0.0518) ≈ 0.228 | .mod $SIGMA block 3; Table 3 "Proportional residual error BDQ = 23.1 % CV" |
-| `propSd_m2` (M2 residual) | sqrt(0.0367) ≈ 0.191 | .mod $SIGMA block 4 diagonal; Table 3 "Proportional residual error M2 = 19.3 % CV" |
+| `expSd` (BDQ residual) | sqrt(0.0518) ≈ 0.228 | .mod $SIGMA block 3; Table 3 "Proportional residual error BDQ = 23.1 % CV" |
+| `expSd_m2` (M2 residual) | sqrt(0.0367) ≈ 0.191 | .mod $SIGMA block 4 diagonal; Table 3 "Proportional residual error M2 = 19.3 % CV" |
 | Two-transit-cmt absorption ODE chain | n/a | .mod $DES, depot/transit1/transit2/central |
 | 3-cmt BDQ disposition ODEs | n/a | .mod $DES BDQC, BDQPERI1, BDQPERI2 |
 | 1-cmt M2 disposition ODE | n/a | .mod $DES M2 |
@@ -231,7 +231,7 @@ sim_compare |>
     y = "Bedaquiline Cc (mg/L)",
     colour = NULL,
     title  = "Effect of Black race on bedaquiline disposition",
-    caption = paste("Black patients have ~84 % higher CL (e_race_black_cl = 0.84,",
+    caption = paste("Black patients have ~84 % higher CL (cov_race_black_cl = 0.84,",
                     "Svensson 2016 Table 3) and therefore lower exposure for the same dose.")
   )
 ```
@@ -278,7 +278,7 @@ The packaged model differs from the published Svensson 2016 NONMEM control strea
 - **Albumin and weight time courses are not embedded in the model.** The publication fits a self-limiting logistic albumin model (A0 → Ass with T1/2_return) and a linear weight model (WT0 → WT120 over 120 weeks) simultaneously with the PK and uses individually predicted time-varying ALB and WT inside the disposition equations. The packaged model expects the user to supply ALB and WT as time-varying columns in the dataset (or as constants if a fixed-baseline simulation suffices). The published albumin model parameters (A0 = 3.65 g/dL, Ass = 4.04 g/dL, T1/2_return = 20.4 weeks per Table 2) and weight model parameters (WT0 = 56.6 kg, WT120 = 62.6 kg, linear) are reported in Table 2 for users who wish to derive equivalent trajectories externally.
 - **Box-Cox transformations on baseline-albumin / steady-state-albumin / 120-week-weight IIVs are dropped** (the relevant IIVs are dropped along with the albumin and weight sub-models above).
 - **Between-occasion variability (BOV) on F and MAT is dropped.** The published model splits study C208 into two occasions (one per period of rich PK sampling) with BOV variances 0.0382 (F) and 1.16 (MAT). For library-scale simulation the packaged model retains only the BSV component of MAT (variance 1.16, identical magnitude to the BOV) and drops the BOV-on-F entirely. Users running multi-occasion designs should add OCC handling externally.
-- **BSV on residual error (BSVRUV1, BSVRUV2 in the .mod) is dropped.** The published model includes etas on the residual SD itself (var 0.0539 / 0.0523, correlation 56 %); the packaged model uses fixed proportional SDs equal to the population CV (sqrt(SIGMA) = 22.8 % for BDQ, 19.1 % for M2). This loses inter-individual variability in residual variability but preserves the population-mean residual magnitude.
+- **BSV on residual error (BSVRUV1, BSVRUV2 in the .mod) is dropped.** The published model includes etas on the residual SD itself (var 0.0539 / 0.0523, correlation 56 %); the packaged model uses fixed log-scale SDs equal to the population CV (sqrt(SIGMA) = 22.8 % for BDQ, 19.1 % for M2). This loses inter-individual variability in residual variability but preserves the population-mean residual magnitude.
 - **Cross-output residual correlation (BDQ vs M2 residuals, ρ = 43 %) is dropped.** nlmixr2 has no idiomatic encoding for cross-output residual correlation in this model class; the packaged residuals are independent.
 - **The unit-conversion factor 1.8002 in the .mod's `F1 = 1.8002 * EXP(BOVF + BSVF)` is dropped.** The .mod expresses concentrations in nmol/mL = µmol/L; the packaged model uses mg/L (= µg/mL). To recover the published nmol/mL output, multiply Cc and Cc_m2 by `1000 / MW`, with MW (bedaquiline) = 555.5 g/mol → factor 1.8002, and MW (M2) ≈ 541.5 g/mol → factor 1.847.
 - **The .mod's `V_PK` vs `V_obs` distinction is preserved.** The albumin-driven free-fraction adjustment (THETA(21) = 1 FIX) acts only on the observation equations (`Cc <- central / vc_obs`, `Cc_m2 <- central_m2 / vc_m2_obs`), not on the ODE clearance terms (`d/dt(central) <- ... -cl*central/vc -...`). This matches the source `.mod`'s `V` (in $PK / $DES) vs `VE` (in $ERROR) bookkeeping. It is a deliberate model-level inconsistency in the publication, retained here for fidelity.

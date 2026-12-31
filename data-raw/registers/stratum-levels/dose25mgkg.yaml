@@ -1,0 +1,14 @@
+names:
+- dose25mgkg
+- dose100mgkg
+- dose250mgkg
+- dose500mgkg
+type_qualifier: dose level
+role: Subgroup of a parameter (such as oral bioavailability `lfdepot`) estimated categorically
+  at specific administered dose levels, with the dose unit carried in the level token
+  (`dose<N><unit>`) so it cannot collide with continuous dose-axis constants such
+  as `lfdepot_dose50` (FD50).
+example_models: Strydom_2024_tbi223_mouse_dog.R
+notes: Ratified 2026-12-19. The unit token is required in the level name.
+gloss: dose-level stratum levels
+section: Stratum-suffixed parameters

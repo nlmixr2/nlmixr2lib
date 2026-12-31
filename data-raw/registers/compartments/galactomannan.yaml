@@ -1,0 +1,20 @@
+names:
+- galactomannan
+role: Serum galactomannan (GM) index as a model state -- the dimensionless optical-density
+  index from a Platelia Aspergillus sandwich ELISA, used as a quantitative proxy for
+  Aspergillus fungal burden in murine invasive-aspergillosis PK/PD models. Grows logistically
+  to a carrying-capacity `popmax` and is suppressed by an antifungal kill term; observed
+  with residual error.
+source_aliases:
+- alias: X6
+  note: '`X6`, `GM index`, `GI` -- Darlow 2025 Eq 6a and Figures 1, 2, 4-6.'
+  from: bullet
+example_models:
+- Darlow_2025_posaconazole_olorofim_nih4215_mouse.R
+- Darlow_2025_posaconazole_olorofim_11628_mouse.R
+notes: Follows the bare lower-case analyte form of other biomarker states (`vegf`,
+  `igf1`, `cysc`, `leptin`). Distinct from a colony-count fungal / bacterial pool
+  (`cfu`, `bacteria`), which is a cell count rather than an ELISA optical-density
+  index.
+gloss: canonical serum galactomannan index biomarker state
+section: Semaglutide response and aging-layer QSP states (Goryanin 2026)

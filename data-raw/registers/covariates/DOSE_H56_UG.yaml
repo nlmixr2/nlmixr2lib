@@ -1,0 +1,21 @@
+names:
+- DOSE_H56_UG
+type: continuous
+scope: specific
+units: ug
+description: Administered H56 tuberculosis subunit vaccine antigen dose (Ag85B-ESAT-6-Rv2660c,
+  formulated with constant IC31 adjuvant) per prime-boost vaccination, in ug. Constant
+  within a subject across primary and booster vaccinations.
+example_models: Rhodes_2018_h56ic31_mouse_qsp.R
+notes: 'Reference: 5 ug (middle dose group in CB6F1 mice, Rhodes 2018 Table 1 and
+  Supplementary Methods p. 31-32). Selects the mouse dose-group-stratified TEM-to-CM
+  transition rate `beta_tem`: Low (`DOSE_H56_UG < 2.5`, covering 0.1, 0.5 and 1 ug)
+  -> 0.23 /day; Middle (`2.5 <= DOSE_H56_UG <= 10`, covering 5 ug) -> 0.15 /day; High
+  (`DOSE_H56_UG > 10`, covering 15 ug) -> 0.05 /day. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family (siblings [[DOSE_REVEFENACIN_UG]], [[DOSE_LYSERGIDE_UG]], [[DOSE_VELSECORAT_UG]]).
+  The IS/ID model consumes no drug-amount dosing events: vaccination timing is time-driven
+  via the Gaussian recruitment curve and revaccination window, and the antigen dose
+  level acts as a categorical-band covariate on `beta_tem`.'
+gloss: canonical for the administered H56 tuberculosis vaccine antigen dose per vaccination
+  in ug
+section: Drug exposure metrics

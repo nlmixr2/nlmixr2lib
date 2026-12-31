@@ -73,6 +73,13 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     "tumor_pb",
     "tumor_bm"
   )
+  paper_specific_parameters <- c(
+    "lrm1",
+    "lrm2",
+    "lrm3",
+    "pct_cd4",
+    "pct_cd8"
+  )
 
   units <- list(
     time = "day",
@@ -253,11 +260,11 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     label("First-order TCM-to-TEM differentiation rate constant, Rm2 (1/day)") # Table 2 step 3: Rm2 = 0.4 (17.3% RSE)
     lrm3 <- log(0.29)
     label("First-order TEM-to-TEFF differentiation rate constant, Rm3 (1/day)") # Table 2 step 3: Rm3 = 0.29 (19% RSE)
-    e_polyclonality_high_rm1 <- 0.08
+    cov_polyclonality_high_rm1 <- 0.08
     label("Multiplicative effect of high product polyclonality on Rm1 (unitless)") # Table 2 step 3: beta_polyclonality1 = 0.08 (10% RSE); Discussion: Rm1 reduced ~92%
-    e_polyclonality_high_rm2 <- 0.21
+    cov_polyclonality_high_rm2 <- 0.21
     label("Multiplicative effect of high product polyclonality on Rm2 (unitless)") # Table 2 step 3: beta_polyclonality2 = 0.21 (14.5% RSE); Discussion: Rm2 reduced ~79%
-    e_polyclonality_high_rm3 <- 0.19
+    cov_polyclonality_high_rm3 <- 0.19
     label("Multiplicative effect of high product polyclonality on Rm3 (unitless)") # Table 2 step 3: beta_polyclonality3 = 0.19 (13.7% RSE); Discussion: Rm3 reduced ~81%
 
     # ---- Fixed (Table 2, step 3) ----
@@ -299,7 +306,7 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     label("Initial tumour burden in blood, ICTumorPB (cells/L)") # Table 2 step 3: ICTumorPB = 1.8E9 (fixed, ref 50)
     v_blood <- fixed(5)
     label("Blood compartment volume for a 70 kg adult, Vb (L)") # Table 2 step 3: Vb = 5 x 30/70 (fixed, ref 40)
-    v_bonemarrow <- fixed(1.6)
+    v_bone_marrow <- fixed(1.6)
     label("Bone marrow compartment volume for a 70 kg adult, Vbm (L)") # Table 2 step 3: Vbm = 1.6 x 30/70 (fixed, ref 40)
     int_transgene <- fixed(7.26)
     label("Intercept of ln(transgene copies/ug gDNA) on ln(CAR T cells/uL), alpha (unitless)") # Table 2 step 2 CAT19: alpha = 7.26 (carried to step 3)
@@ -321,9 +328,9 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
     # ---- Individual parameters ----
     kexp_max_cd8 <- exp(lkexp_max_cd8 + etalkexp_max_cd8)
     kexp_max_cd4 <- kexp_max_cd8 / kexp_ratio_cd8_cd4
-    rm1 <- exp(lrm1 + etalrm1) * e_polyclonality_high_rm1^POLYCLONALITY_HIGH
-    rm2 <- exp(lrm2 + etalrm2) * e_polyclonality_high_rm2^POLYCLONALITY_HIGH
-    rm3 <- exp(lrm3 + etalrm3) * e_polyclonality_high_rm3^POLYCLONALITY_HIGH
+    rm1 <- exp(lrm1 + etalrm1) * cov_polyclonality_high_rm1^POLYCLONALITY_HIGH
+    rm2 <- exp(lrm2 + etalrm2) * cov_polyclonality_high_rm2^POLYCLONALITY_HIGH
+    rm3 <- exp(lrm3 + etalrm3) * cov_polyclonality_high_rm3^POLYCLONALITY_HIGH
     kel_m <- exp(lkel_m + etalkel_m)
     k12 <- exp(lk12 + etalk12)
     k21 <- exp(lk21 + etalk21)
@@ -335,7 +342,7 @@ Salem_2023_CART_CAT19_immunophenotype_qsp <- function() {
 
     # ---- Weight-scaled volumes (Appendix S2 code) ----
     vb <- v_blood * (WT / 70)
-    vbm <- v_bonemarrow * (WT / 70)
+    vbm <- v_bone_marrow * (WT / 70)
 
     # ---- Unit conversion of the binding constants (Appendix S2 code) ----
     kon_d <- kon * (60 * 60 * 24) / 6.023e23

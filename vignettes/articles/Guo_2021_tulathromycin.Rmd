@@ -1,0 +1,475 @@
+---
+title: "Tulathromycin against Haemophilus parasuis in neutropenic guinea pigs (Guo 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Tulathromycin against Haemophilus parasuis in neutropenic guinea pigs (Guo 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: Guo L-L, Gao R-Y, Wang L-H, Lin S-J, Fang B-H, Zhao Y-D. In vivo
+  Pharmacokinetic/Pharmacodynamic (PK/PD) Profiles of Tulathromycin in an
+  Experimental Intraperitoneal *Haemophilus parasuis* Infection Model in
+  Neutropenic Guinea Pigs. Front Vet Sci. 2021;8:715887.
+* Article: <https://doi.org/10.3389/fvets.2021.715887> (PMCID: PMC8632807,
+  open access)
+
+Guo 2021 infected neutropenic guinea pigs intraperitoneally with
+*H. parasuis* strain 13R, gave a single intramuscular dose of tulathromycin 2 h
+later and counted viable bacteria in the lungs 72 h after dosing. A separate
+cohort supplied serum and lung concentrations after 1, 10 and 20 mg/kg, which
+the authors summarised by non-compartmental analysis only (Tables 1 and 2). The
+fitted models are four inhibitory sigmoid Emax relationships between a PK/PD
+index and the change in lung bacterial load (Table 3): the index is
+AUC0-72h/MIC or AUC0-168h/MIC, and the AUC comes from either serum or lung.
+Each fit is a separate model file:
+
+```{r models}
+stems <- c(
+  serum_72 = "Guo_2021_tulathromycin_serum_auc72mic",
+  serum_168 = "Guo_2021_tulathromycin_serum_auc168mic",
+  lung_72 = "Guo_2021_tulathromycin_lung_auc72mic",
+  lung_168 = "Guo_2021_tulathromycin_lung_auc168mic"
+)
+mods <- lapply(stems, readModelDb)
+covs <- c(
+  serum_72 = "AUC_TULATHROMYCIN", serum_168 = "AUC_TULATHROMYCIN",
+  lung_72 = "AUC_TULATHROMYCIN_LUNG", lung_168 = "AUC_TULATHROMYCIN_LUNG"
+)
+```
+
+```{r description, results = "asis"}
+cat(rxode2::rxode(mods$serum_168)$description, "\n")
+```
+
+The models have no ODE states: the observation `Cc` is the sigmoid itself,
+evaluated at the supplied AUC. In all four fits the response is the **lung**
+bacterial load; "serum" and "lung" name the matrix the AUC was measured in.
+Figures 4 and 5 of the paper, which plot the serum and lung AUC0-168h/MIC fits,
+both have "E (log10 CFU/lung)" on the y-axis and the same observed points.
+
+# Population
+
+```{r population}
+str(rxode2::rxode(mods$serum_168)$population)
+```
+
+Three-week-old guinea pigs (240-250 g) were made neutropenic with
+cyclophosphamide 100 mg/kg/day intraperitoneally for 3 days (leukocytes below
+1000/mm^3) and inoculated intraperitoneally with about 10^9 CFU of strain 13R.
+The PD cohort had 8 animals in each of 9 groups (saline control and 1, 2, 4, 6,
+8, 10, 15 and 20 mg/kg). The PK cohort had 384 animals in three dose groups,
+sampled destructively (8 animals at each of 16 times from 5 min to 168 h).
+Sex is not reported.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Effect equation `E = Emax - (Emax - E0) * Ce^N / (EC50^N + Ce^N)` | -- | Materials and Methods, 'PKs and PDs Analyses' |
+| `e0` (paper's `Emax`, untreated control), serum fits | -0.31 log10 CFU | Table 3 |
+| `e0` (paper's `Emax`), lung fits | -0.40 log10 CFU | Table 3 |
+| `emax` (paper's `E0`, maximal effect), serum fits | -6.03 log10 CFU | Table 3 |
+| `emax` (paper's `E0`), lung fits | -6.62 log10 CFU | Table 3 |
+| `lec50`: serum 72 h, serum 168 h, lung 72 h, lung 168 h | log(544.21), log(761.04), log(1245.04), log(2726.90) h | Table 3 |
+| `lhill`: same order | log(2.82), log(2.72), log(1.21), log(1.33) | Table 3 'Slope (N)' |
+| `mic` (fixed) | 0.03 ug/mL | Results, 'Susceptibility Testing' (13R in guinea pig serum) |
+| `addSd` (fixed 0) | not reported | Results give R^2 only |
+| Index `Ce = AUC / MIC` | -- | 'PKs and PDs Analyses'; Table 5 |
+| Index values by dose | -- | Table 5 |
+| Index targets for 1-4 log10 reductions | -- | Table 3 |
+| Doses for 1-4 log10 reductions | -- | Table 4 |
+| Serum and lung mean concentrations | -- | Supplementary Material (Excel), sheet 'Blood concentration' |
+| Lung viable counts by dose | -- | Supplementary Material, third sheet; Figure 3 |
+
+## The inverted Emax / E0 naming
+
+Guo 2021 defines its `Emax` as the effect in the untreated control and its `E0`
+as the maximal antibacterial effect, the reverse of the usual convention. The
+models map the paper's `Emax` to the canonical `e0` (effect at zero exposure)
+and the paper's `E0` to the canonical `emax`, and write the algebraically
+identical `E = e0 - (e0 - emax) * Ce^N / (Ce^N + EC50^N)`. No value changes.
+
+```{r helper}
+mic <- 0.03
+
+# Evaluate one packaged model at a vector of PK/PD index values (h). The
+# covariate is the absolute AUC, so the index is multiplied back by the MIC.
+solve_index <- function(fit, index) {
+  ev <- data.frame(id = seq_along(index), time = 72, evid = 0, amt = NA_real_)
+  ev[[covs[[fit]]]] <- index * mic
+  # The models have no random effects by design; silence only rxode2's notice
+  # that a multi-row solve has no omega.
+  out <- withCallingHandlers(
+    rxode2::rxSolve(mods[[fit]], ev, returnType = "data.frame"),
+    warning = function(w) {
+      if (grepl("without 'omega'", conditionMessage(w))) invokeRestart("muffleWarning")
+    }
+  )
+  stopifnot(nrow(out) == length(index), !anyNA(out$Cc))
+  out$Cc
+}
+
+table3 <- tibble(
+  fit = names(stems),
+  e0 = c(-0.31, -0.31, -0.40, -0.40),
+  emax = c(-6.03, -6.03, -6.62, -6.62),
+  ec50 = c(544.21, 761.04, 1245.04, 2726.90),
+  hill = c(2.82, 2.72, 1.21, 1.33)
+)
+
+# GATE 1: structure. At zero exposure each model returns e0; at an index equal
+# to EC50 it is exactly halfway between e0 and emax; the effect deepens
+# monotonically with exposure. Both sides use the same parameters, so the
+# bound is tight.
+gate1 <- table3 |>
+  rowwise() |>
+  mutate(
+    at0 = solve_index(fit, 0),
+    atEC50 = solve_index(fit, ec50),
+    at10EC50 = solve_index(fit, 10 * ec50)
+  ) |>
+  ungroup()
+stopifnot(
+  all(abs(gate1$at0 - gate1$e0) < 1e-8),
+  all(abs(gate1$atEC50 - (gate1$e0 + gate1$emax) / 2) < 1e-8),
+  all(gate1$at10EC50 < gate1$atEC50),
+  all(gate1$atEC50 < gate1$at0)
+)
+knitr::kable(gate1, digits = 3)
+```
+
+# Exposure inputs: PKNCA on the supplementary concentrations
+
+The supplementary Excel file gives every serum and lung concentration (8
+animals per time). Below are the arithmetic means per time point, computed by
+the maintainers from that file (ng/mL for serum, ng/g for lung; converted to
+ug/mL and ug/g). Because each animal was sampled once, the mean profile per
+dose group is treated as one composite subject.
+
+```{r supplement-data}
+times <- c(5 / 60, 10 / 60, 15 / 60, 0.5, 1, 2, 4, 8, 12, 24, 48, 72, 96, 120, 144, 168)
+mean_conc <- list(
+  serum_1 = c(706.8, 730.2, 839.2, 1083.6, 803.8, 310.8, 206.0, 148.0, 115.2, 88.3, 75.1, 48.5, 38.8, 31.1, 16.9, 7.9),
+  serum_10 = c(1352.2, 1957.8, 2472.8, 3486.2, 2202.0, 1761.8, 1436.2, 1055.2, 843.7, 619.0, 313.4, 245.0, 129.4, 99.3, 84.7, 76.3),
+  serum_20 = c(2942.6, 4060.5, 5545.5, 7323.8, 5341.8, 3461.5, 2360.8, 1612.5, 1071.8, 811.8, 605.0, 377.6, 282.7, 217.1, 130.8, 68.6),
+  lung_1 = c(88.2, 80.7, 116.9, 153.2, 140.7, 104.7, 102.4, 80.6, 76.9, 75.5, 72.1, 55.5, 48.5, 48.3, 37.3, 28.9),
+  lung_10 = c(1441.8, 1912.2, 3206.5, 5210.0, 3980.0, 3915.0, 2355.2, 2165.8, 1771.5, 1782.2, 1774.8, 1892.2, 1723.0, 1222.2, 843.0, 854.0),
+  lung_20 = c(5042.5, 5297.5, 9175.0, 9592.5, 10142.5, 6440.0, 5622.5, 4387.5, 4310.0, 3269.0, 3455.0, 2914.8, 2095.8, 1456.0, 1005.2, 859.2)
+)
+conc <- bind_rows(lapply(names(mean_conc), function(nm) {
+  parts <- strsplit(nm, "_")[[1]]
+  tibble(matrix = parts[1], dose = as.numeric(parts[2]), time = times,
+         conc = mean_conc[[nm]] / 1000)
+})) |>
+  # Time-zero record (pre-dose, single intramuscular dose).
+  bind_rows(tidyr::expand_grid(matrix = c("serum", "lung"), dose = c(1, 10, 20)) |>
+              mutate(time = 0, conc = 0)) |>
+  mutate(id = 1L) |>
+  arrange(matrix, dose, time)
+```
+
+```{r pk-figure, fig.cap = "Mean serum (Figure 1 of Guo 2021) and lung (Figure 2) tulathromycin concentrations from the supplementary data."}
+ggplot(filter(conc, time > 0), aes(time, conc, colour = factor(dose))) +
+  geom_line() +
+  geom_point(size = 1) +
+  scale_y_log10() +
+  facet_wrap(~matrix, labeller = as_labeller(c(lung = "Lung (ug/g)", serum = "Serum (ug/mL)"))) +
+  labs(x = "Time after dose (h)", y = "Mean concentration", colour = "Dose (mg/kg)") +
+  theme_minimal()
+```
+
+```{r pknca}
+# PKNCA reserves the column name `dose`, so the dose group is renamed for the
+# NCA and renamed back afterwards.
+conc_nca <- dplyr::rename(conc, dosegroup = dose)
+dose_df <- distinct(conc_nca, matrix, dosegroup, id) |> mutate(time = 0, amt = dosegroup)
+o_conc <- PKNCA::PKNCAconc(conc_nca, conc ~ time | matrix + dosegroup / id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | matrix + dosegroup + id)
+intervals <- data.frame(
+  start = c(0, 0), end = c(168, 72),
+  cmax = c(TRUE, FALSE), tmax = c(TRUE, FALSE), auclast = c(TRUE, TRUE)
+)
+# Linear trapezoids, as in the WinNonlin non-compartmental analysis of the
+# paper (its AUC0-168h values are reproduced this way, see GATE 2).
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals,
+                                          options = list(auc.method = "linear")))
+nca_tbl <- as.data.frame(nca_res) |> dplyr::rename(dose = dosegroup)
+```
+
+```{r nca-compare}
+published <- tibble::tribble(
+  ~matrix, ~dose, ~cmax, ~tmax, ~auclast,
+  "serum", 1, 1.08, 0.5, 11.02,
+  "serum", 10, 3.45, 0.5, 57.18,
+  "serum", 20, 7.39, 0.5, 89.60,
+  "lung", 1, 0.15, 0.5, 9.59,
+  "lung", 10, 5.21, 0.5, 262.78,
+  "lung", 20, 10.14, 1, 434.95
+)
+sim168 <- filter(nca_tbl, end == 168) |> select(matrix, dose, PPTESTCD, PPORRES)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim168,
+  reference = published,
+  by = c("matrix", "dose"),
+  units = c(cmax = "ug/mL or ug/g", tmax = "h", auclast = "ug h/mL or ug h/g"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "PKNCA on the supplementary mean profiles (Simulated column) against Guo 2021 Table 1 (serum) and Table 2 (lung). AUClast is AUC0-168h.")
+```
+
+```{r nca-gate}
+chk_nca <- sim168 |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  inner_join(published, by = c("matrix", "dose"), suffix = c("_pknca", "_paper"))
+# GATE 2: the supplementary concentrations reproduce the published
+# non-compartmental summaries. No random numbers are involved, so the bounds
+# are the measured differences plus headroom: Cmax is the arithmetic-mean
+# peak (within 1.2%, or within the 0.005 rounding of the two-decimal printed
+# value), and AUC0-168h agrees within 5% (the largest difference, serum
+# 10 mg/kg, is -4.6%).
+stopifnot(
+  all(abs(chk_nca$cmax_pknca - chk_nca$cmax_paper) <
+        pmax(0.012 * chk_nca$cmax_paper, 0.005)),
+  all(chk_nca$tmax_pknca == chk_nca$tmax_paper),
+  all(abs(chk_nca$auclast_pknca / chk_nca$auclast_paper - 1) < 0.06)
+)
+```
+
+## The Table 5 indices
+
+Table 5 lists the index for every PD dose, although PK was measured only at 1,
+10 and 20 mg/kg. For AUC0-168h the measured doses carry the Table 1 and
+Table 2 AUC divided by 0.03 ug/mL, and the other doses lie on the least-squares
+line through those three points. The AUC0-72h columns are a straight line in
+dose at every dose, measured or not.
+
+```{r table5}
+table5 <- tibble(
+  dose = c(1, 2, 4, 6, 8, 10, 15, 20),
+  serum_72 = c(331.48, 435.78, 644.38, 852.98, 1061.58, 1270.18, 1791.68, 2313.18),
+  lung_72 = c(280.36, 742.16, 1665.76, 2589.36, 3512.96, 4436.56, 6745.56, 9054.56),
+  serum_168 = c(367.32, 607.95, 882.56, 1157.17, 1431.79, 1906.08, 2392.93, 2986.61),
+  lung_168 = c(319.79, 1667.00, 3153.14, 4639.27, 6125.40, 8759.35, 11326.87, 14498.35)
+)
+measured <- c(1, 10, 20)
+interp <- setdiff(table5$dose, measured)
+line_check <- lapply(c("serum_168", "lung_168"), function(col) {
+  y <- table5[[col]][table5$dose %in% measured]
+  fit <- lm(y ~ measured)
+  pred <- unname(coef(fit)[1] + coef(fit)[2] * interp)
+  tibble(index = col, dose = interp, table5 = table5[[col]][table5$dose %in% interp],
+         ls_line = pred, pct_diff = 100 * (table5 - ls_line) / ls_line)
+}) |> bind_rows()
+# GATE 3: Table 5's interpolated AUC0-168h/MIC values are the least-squares
+# line through the three measured doses (all within 0.2%).
+stopifnot(all(abs(line_check$pct_diff) < 0.25))
+
+auc72_pknca <- filter(nca_tbl, end == 72, PPTESTCD == "auclast") |>
+  transmute(matrix, dose, index_pknca = PPORRES / mic)
+auc72_pknca |>
+  mutate(index_table5 = ifelse(matrix == "serum",
+                               table5$serum_72[match(dose, table5$dose)],
+                               table5$lung_72[match(dose, table5$dose)])) |>
+  dplyr::rename("Matrix" = matrix, "Dose (mg/kg)" = dose,
+                "AUC0-72h/MIC from supplement (h)" = index_pknca,
+                "AUC0-72h/MIC, Table 5 (h)" = index_table5) |>
+  knitr::kable(digits = 1, caption = "AUC0-72h/MIC at the measured doses: PKNCA on the supplementary profiles against the Table 5 line that the paper fitted.")
+```
+
+At 1 mg/kg the Table 5 AUC0-72h/MIC line sits well above the measured value
+(serum 331 h against about 261 h; lung 280 h against about 179 h). The packaged
+AUC0-72h fits are calibrated to the Table 5 line, so they should be driven by
+the Table 5 index (as below) to reproduce the paper.
+
+# Replicating Figures 4 and 5
+
+The observed effects are the lung viable counts of the supplementary file
+(mean of 8 animals per dose) minus the untreated-control mean of 6.24 log10
+CFU, computed by the maintainers.
+
+```{r observed}
+lung_log10 <- c(`0` = 6.2412, `1` = 5.6018, `2` = 3.6116, `4` = 2.4555, `6` = 2.0539,
+                `8` = 0.8317, `10` = 0.8253, `15` = 0.7755, `20` = 0)
+obs <- tibble(dose = as.numeric(names(lung_log10)),
+              E_obs = unname(lung_log10 - lung_log10[["0"]])) |>
+  left_join(bind_rows(tibble(dose = 0, serum_72 = 0, lung_72 = 0, serum_168 = 0, lung_168 = 0),
+                      table5), by = "dose")
+```
+
+```{r figures-4-5, fig.height = 6, fig.cap = "Replicates the fitted curves of Figure 4 (serum AUC0-168h/MIC) and Figure 5 (lung AUC0-168h/MIC) of Guo 2021, with the two AUC0-72h/MIC fits of Table 3. Points: observed change in lung load from the supplementary counts, placed at the Table 5 index for each dose."}
+curves <- bind_rows(lapply(names(stems), function(f) {
+  idx <- seq(0, max(obs[[f]]) * 1.05, length.out = 300)
+  tibble(fit = f, index = idx, E = solve_index(f, idx))
+}))
+pts <- bind_rows(lapply(names(stems), function(fit) {
+  tibble(fit = fit, index = obs[[fit]], E = obs$E_obs)
+}))
+labs_fit <- c(serum_72 = "Serum AUC0-72h/MIC", serum_168 = "Serum AUC0-168h/MIC (Figure 4)",
+              lung_72 = "Lung AUC0-72h/MIC", lung_168 = "Lung AUC0-168h/MIC (Figure 5)")
+ggplot(curves, aes(index, E)) +
+  geom_line(colour = "steelblue", linewidth = 0.8) +
+  geom_point(data = pts, colour = "firebrick", size = 2) +
+  facet_wrap(~fit, scales = "free_x", labeller = as_labeller(labs_fit)) +
+  labs(x = "AUC/MIC (h)", y = "E (change in lung log10 CFU vs control)") +
+  theme_minimal()
+```
+
+```{r dose-effect}
+pred_by_dose <- obs |>
+  filter(dose > 0) |>
+  rowwise() |>
+  mutate(
+    serum_72_pred = solve_index("serum_72", serum_72),
+    serum_168_pred = solve_index("serum_168", serum_168),
+    lung_72_pred = solve_index("lung_72", lung_72),
+    lung_168_pred = solve_index("lung_168", lung_168)
+  ) |>
+  ungroup()
+pred_by_dose |>
+  select(dose, E_obs, serum_72_pred, serum_168_pred, lung_72_pred, lung_168_pred) |>
+  dplyr::rename("Dose (mg/kg)" = dose, "Observed E" = E_obs,
+                "Serum 72 h fit" = serum_72_pred, "Serum 168 h fit" = serum_168_pred,
+                "Lung 72 h fit" = lung_72_pred, "Lung 168 h fit" = lung_168_pred) |>
+  knitr::kable(digits = 2, caption = "Observed and predicted change in lung load (log10 CFU) at each PD dose, with each fit driven by its Table 5 index.")
+
+resid <- with(pred_by_dose, c(serum_72_pred - E_obs, serum_168_pred - E_obs,
+                              lung_72_pred - E_obs, lung_168_pred - E_obs))
+# GATE 4: the four fits track the observed dose groups. Both sides are fixed
+# numbers (no simulation), so this checks a transcription error in e0, emax,
+# EC50 or N, which would shift the whole curve: the median absolute residual is
+# about 0.3 log10 CFU and no residual exceeds 1 log10 CFU.
+stopifnot(median(abs(resid)) < 0.5, max(abs(resid)) < 1)
+```
+
+# Validation gate: the published target indices
+
+Table 3 prints, for each fit, the index giving a 1, 2, 3 and 4 log10 CFU
+reduction. Inverting the packaged models at E = -1, -2, -3 and -4 locates them
+on the fitted curves.
+
+```{r targets}
+invert <- function(fit, target) {
+  uniroot(function(idx) solve_index(fit, idx) - target, c(1e-6, 1e6), tol = 1e-10)$root
+}
+targets_paper <- tibble(
+  fit = rep(names(stems), each = 4),
+  E = rep(-(1:4), 4),
+  paper = c(268.84, 399.99, 521.90, 650.28,
+            366.06, 552.51, 728.47, 916.90,
+            235.31, 570.23, 992.30, 1710.68,
+            507.20, 1227.11, 2126.44, 3462.62)
+)
+targets <- targets_paper |>
+  rowwise() |>
+  mutate(model = invert(fit, E), E_at_paper = solve_index(fit, paper)) |>
+  ungroup() |>
+  mutate(pct_diff = 100 * (model - paper) / paper)
+targets |>
+  dplyr::rename("Fit" = fit, "Target E (log10 CFU)" = E, "Table 3 index (h)" = paper,
+                "Packaged-model index (h)" = model,
+                "E at the Table 3 index" = E_at_paper, "% difference" = pct_diff) |>
+  knitr::kable(digits = 2)
+```
+
+```{r target-gate}
+on_curve <- filter(targets, (fit %in% c("serum_72", "serum_168") & E > -4) | fit == "lung_168")
+# GATE 5: the Table 3 targets that were computed from the printed parameters
+# (serum fits at 1-3 log10, the lung AUC0-168h fit at 1-4 log10) are recovered
+# by the packaged models within 0.5%. Both sides are transcribed numbers, so a
+# mistyped digit in any parameter moves these well outside the bound.
+stopifnot(all(abs(on_curve$pct_diff) < 0.5))
+```
+
+The remaining rows do not lie on the printed curves; see Errata.
+
+# Dose calculation (Table 4)
+
+The paper converts each target index into a dose with
+`Dose = CL * (AUC/MIC) * MIC90 / (fu * F)`, the 13R MIC standing in for the
+MIC90 and `F` set to 1, but prints neither the clearance nor the free fraction
+it used. The ratio of each Table 4 dose to its Table 3 target times the MIC
+therefore gives the implied `CL / fu` for each fit:
+
+```{r table4}
+table4 <- tibble(
+  fit = rep(names(stems), each = 4), E = rep(-(1:4), 4),
+  dose = c(3.8, 5.7, 7.5, 9.3, 8.7, 13.2, 17.4, 21.9, 1.7, 2.5, 4.3, 7.4, 3.7, 8.9, 15.4, 25.1)
+)
+table4 |>
+  left_join(targets_paper, by = c("fit", "E")) |>
+  mutate(cl_over_fu = dose / (paper * mic)) |>
+  dplyr::rename("Fit" = fit, "Target E (log10 CFU)" = E, "Table 4 dose (mg/kg)" = dose,
+                "Table 3 index (h)" = paper, "Implied CL/fu (L/h/kg)" = cl_over_fu) |>
+  knitr::kable(digits = 3)
+```
+
+The implied `CL / fu` is constant within each fit (about 0.47, 0.79, 0.144 and
+0.242 L/h/kg) except for the lung AUC0-72h 1-log10 row, where 1.7 mg/kg implies
+0.241 against 0.144 for the other three rows; 1.0 mg/kg would be consistent.
+None of the four constants matches a clearance from Tables 1 and 2 (for
+example 1 mg/kg / 11.02 ug*h/mL = 0.091 L/h/kg) with the free fraction of
+0.56-0.74 quoted in the Discussion, so Table 4 cannot be reproduced from the
+paper and is not used as a gate.
+
+# Assumptions and deviations
+
+* **No PK model.** Guo 2021 reports only non-compartmental serum and lung PK,
+  so the AUC is a user-supplied covariate (`AUC_TULATHROMYCIN` for serum,
+  `AUC_TULATHROMYCIN_LUNG` for lung). Each model states its window (0-72 h or
+  0-168 h after the single dose) in its covariate description.
+* **Absolute AUC plus `mic`, not a ratio covariate.** The 13R serum MIC of
+  0.03 ug/mL splits the paper's index (Table 5 at the measured doses is the
+  Table 1 and Table 2 AUC0-168h divided by 0.03), so the models carry the
+  absolute AUC and a fixed `mic`. The paper divides the **lung** AUC by the
+  **serum** MIC too, and the lung models do the same.
+* **Response is the lung load for all four fits.** The Methods define E as the
+  reduction in log10 CFU/lung, and Figures 4 and 5 plot the same lung
+  observations against the serum and the lung index. The blood counts of
+  Figure 3 were not modelled by the paper and are not packaged.
+* **Observed effects.** The points in the figures and the dose table are the
+  supplementary lung counts minus the control mean. The paper's figures plot
+  the control at about -0.4 rather than 0; the source of that offset is not
+  stated.
+* **Residual error.** Only R^2 is reported (0.9863, 0.9878, 0.9985 and 0.9911),
+  so `addSd` is fixed to 0 and the models are deterministic.
+* **Supplementary group H.** The supplementary concentration sheet has a fourth
+  group (`H`, 8 animals per time) that the paper does not describe; it is not
+  used.
+
+## Errata in the source
+
+* **Lung AUC0-72h EC50.** The Results text gives 1,227.11 h, Table 3 gives
+  1,245.04 h. 1,227.11 is the Table 3 AUC0-168h/MIC lung 2-log10 target,
+  apparently copied into the sentence; the Table 3 value is used. With either
+  EC50 the printed lung AUC0-72h targets give E of about -1.13, -2.14, -3.09
+  and -4.10 rather than -1 to -4, so those targets were not computed from the
+  four printed parameters.
+* **Serum 4-log10 targets.** The Table 3 4-log10 targets for the serum fits
+  (650.28 and 916.90 h) give E = -3.87 and -3.88 on the printed curves; the
+  1- to 3-log10 targets of the same fits are on the curves (GATE 5).
+* **Figure 4 axis.** The x-axis of Figure 4 places the observed points at half
+  the Table 5 serum AUC0-168h/MIC values (about 184, 304, 441, ... h against
+  367, 608, 882, ... h), and its fitted curve passes its midpoint at about 380-400 h,
+  half the Table 3 EC50 of 761.04 h. Table 3, Table 5 and the 1- to 3-log10
+  targets agree with each other, so the figure axis is taken to be mislabelled.
+* **Table 1 Cmax.** Table 1 gives the 10 mg/kg serum Cmax as 3.45 ug/mL and
+  the Results text as 3.49 ug/mL; the supplementary mean is 3.49 ug/mL. The
+  Results also call the Cmax values geometric means, but they equal the
+  arithmetic means of the supplementary data.
+* **Table 4.** See the dose-calculation section: the lung AUC0-72h 1-log10
+  dose (1.7 mg/kg) is inconsistent with the other three doses of that fit,
+  and the clearance used is not printed.
+* **Units.** Table 3 gives E in "log10 cfu/mL (or g)", while the Methods and
+  Figures 4 and 5 use log10 CFU/lung.

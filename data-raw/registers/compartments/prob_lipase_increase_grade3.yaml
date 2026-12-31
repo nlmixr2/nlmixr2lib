@@ -1,0 +1,16 @@
+names:
+- prob_lipase_increase_grade3
+role: Probability (0..1) that a patient experiences a grade >= 3 adverse event of
+  increased serum LIPASE under CTCAE v4.03, all causality, in a static landmark exposure-safety
+  logistic model.
+example_models:
+- Gupta_2022_brigatinib_lipase_grade3.R
+- Gupta_2022_brigatinib_lipase_grade3_d8_14.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`.
+  The same endpoint is fit twice in Gupta 2022 against two different exposure metrics
+  (time-averaged to the event, and days 8-14 of cycle 1); only the early-exposure
+  fit is significant, so check which exposure column a model consumes before comparing
+  slopes.
+gloss: canonical grade >= 3 lipase-increase probability output
+section: Paper-specific PD-endpoint output states

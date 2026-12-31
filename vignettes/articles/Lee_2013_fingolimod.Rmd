@@ -64,7 +64,7 @@ article; the supplement is the authors' SAS code.
 | Model 1: `Y ~ N(mu, sigma^2)`, `mu = beta0 * (1 - f(conc))` | -- | Methods, Model 1 equations |
 | Model 1: `f = 0` placebo; sigmoid Imax fingolimod; `beta1` interferon | -- | Methods, Model 1 equations |
 | `lrbase` (beta0, placebo mean) | log(1.76) 10^9/L | Table 2, Model 1 |
-| `e_trt_ifnb1a_rbase` (beta1) | 0.04 | Table 2, Model 1 |
+| `cov_trt_ifnb1a_rbase` (beta1) | 0.04 | Table 2, Model 1 |
 | `logitimax` (Emax, logit scale) | 1.38 -> Imax 0.799 | Table 2, Model 1; logit transform in Methods and supplement (`ltImax`) |
 | `lic50` (EC50) | log(0.28) ng/mL | Table 2, Model 1 |
 | `lhill` (h) | log(1.64) | Table 2, Model 1 |

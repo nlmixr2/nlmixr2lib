@@ -1,0 +1,16 @@
+names:
+- qrep
+type: paper-named-param
+role: Total post-filter replacement fluid flow rate. Contributes to the blood-to-dialysate
+  filtration flow `qfil = q_pre_blood_pump + qrep + qpfr` and is subtracted from the
+  return-line flow.
+source_aliases:
+- alias: Q_REP
+  note: '`Q_REP`, `REP`, `replacement fluids`'
+  from: header
+- alias: REP
+  note: '`Q_REP`, `REP`, `replacement fluids`'
+  from: header
+example_models: McKnite_2026_midazolam_crrt.R
+gloss: canonical replacement fluid flow rate
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

@@ -69,10 +69,10 @@ table collects them.
 | `lvp` (Vp/F at 26 kg) | log(82.6) L | Table 3 |
 | `lfdepot` | fixed(log(1)) | Table 3 ('1 FIXED') |
 | `lmtt` | log(0.763) h | Table 3 |
-| `lnn` | log(11.6) | Table 3 |
+| `lntr` | log(11.6) | Table 3 |
 | `lka` | log(0.551) 1/h | Table 3 |
-| `e_wt_cl_q`, `e_wt_vc_vp` | fixed 0.75, 1 | Methods, 'Population pharmacokinetic analysis'; Table 3 footnote b (26 kg reference) |
-| `e_aag_cl` | -0.582 per g/L | Table 3; footnote c `CL = 8.05 (WT/26)^0.75 exp(-0.582 (AAG - 0.66))` |
+| `cov_wt_cl_q`, `cov_wt_vc_vp` | fixed 0.75, 1 | Methods, 'Population pharmacokinetic analysis'; Table 3 footnote b (26 kg reference) |
+| `cov_aag_cl` | -0.582 per g/L | Table 3; footnote c `CL = 8.05 (WT/26)^0.75 exp(-0.582 (AAG - 0.66))` |
 | `etalcl` | 0.324^2 | Table 3, BSV clearance 32.4% |
 | `etaiov_fdepot_*`, `etaiov_mtt_*`, `etaiov_ka_*` | 0.444^2, 0.608^2, 0.434^2 | Table 3, BOV 44.4%, 60.8%, 43.4% |
 | `propSd`, `addSd` | 0.125, 0.291 mg/L | Table 3 residual error |
@@ -88,10 +88,10 @@ table collects them.
 | `lq` | log(62.7) L/h | Supplementary Table 1 |
 | `lvp` | log(822) L | Supplementary Table 1 |
 | `lfdepot` | fixed(log(1)) | Supplementary Table 1 |
-| `lmtt`, `lnn`, `lka` | log(0.849) h, log(5.31), log(0.519) 1/h | Supplementary Table 1 |
+| `lmtt`, `lntr`, `lka` | log(0.849) h, log(5.31), log(0.519) 1/h | Supplementary Table 1 |
 | `lkd` | log(1.31) mg/L | Supplementary Table 1 |
 | `lbmax` | log(20.7) mg/L | Supplementary Table 1 |
-| `e_aag_bmax` | 0.405 | Supplementary Table 1 and footnote # `Bmax = 20.7 (AAG/0.7)^0.405` |
+| `cov_aag_bmax` | 0.405 | Supplementary Table 1 and footnote # `Bmax = 20.7 (AAG/0.7)^0.405` |
 | `etalclint` | 0.351^2 | Supplementary Table 1, BSV 35.1% |
 | `etaiov_fdepot_*`, `etaiov_mtt_*`, `etaiov_ka_*` | 0.470^2, 0.624^2, 0.387^2 | Supplementary Table 1, BOV 47.0%, 62.4%, 38.7% |
 | `propSd`, `addSd` | 0.127, 0.337 mg/L | Supplementary Table 1 |

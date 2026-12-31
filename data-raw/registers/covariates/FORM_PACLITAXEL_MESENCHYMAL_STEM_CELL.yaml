@@ -1,0 +1,27 @@
+names:
+- FORM_PACLITAXEL_MESENCHYMAL_STEM_CELL
+type: binary
+scope: specific
+units: (binary)
+description: '1 = the animal belongs to the arm treated with nano-engineered mesenchymal
+  stem cells (nano-MSCs): MSCs loaded with paclitaxel (PTX) PLGA nanoparticles, given
+  IV as a cell-based tumor-homing carrier; 0 = another arm. Per-subject, time-fixed.
+  One of three mutually exclusive arm indicators with `FORM_PACLITAXEL_SOLUTION` and
+  `FORM_PACLITAXEL_NANOPARTICLE`; all three = 0 is the no-treatment control arm.'
+reference_category: 0 (another arm; the no-treatment control when all three `FORM_PACLITAXEL_*`
+  indicators are 0).
+source_aliases:
+- alias: TYPE
+  note: '`TYPE` == 4 -- Cheng 2021 PK-PD control stream; `nano-MSCs` -- Cheng 2021
+    text.'
+  from: header
+example_models: Cheng_2021_paclitaxel_nanoMSC_tgi_mouse.R
+notes: 'Auto-approved member of the `FORM_<drug>_<formulation>` canonical family;
+  the abbreviation `MSC` is spelled out per the naming ruling for new covariate columns.
+  Arm indicator, as for `FORM_PACLITAXEL_SOLUTION`; the doses go to the MSC-carried
+  `central_msc` compartment. Control animals that received untreated MSCs or MSCs
+  carrying drug-free NPs are NOT in this arm: they were pooled into the no-treatment
+  control, which is coded with all three indicators 0.'
+gloss: canonical for the paclitaxel nano-engineered mesenchymal stem cell treatment-arm
+  indicator
+section: Formulation / assay / study

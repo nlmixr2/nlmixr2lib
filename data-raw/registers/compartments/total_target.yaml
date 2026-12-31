@@ -1,0 +1,9 @@
+names:
+- total_target
+role: Total target species (free + drug-bound complex) used by quasi-steady-state
+  TMDD parameterisations.
+example_models:
+- Aguiar_2021_ustekinumab.R
+- Hibma_2026_elranatamab.R
+gloss: canonical total target compartment
+section: Standard drug-disposition compartments

@@ -49,8 +49,8 @@ table below collects them for review.
 |----------------------|-------|-----------------|
 | `lcl` (theta_1)      | `log(3.28)` L/h | Table 3 final model |
 | `lvc` (theta_2)      | `log(435)` L    | Table 3 final model |
-| `e_bmi_cl` (theta_3) | `0.779`         | Table 3 final model (BMI exponent on CL) |
-| `e_bmi_vc` (theta_4) | `0.0353`        | Table 3 final model (coefficient on (BMI - 23.71) inside exp on V) |
+| `cov_bmi_cl` (theta_3) | `0.779`         | Table 3 final model (BMI exponent on CL) |
+| `cov_bmi_vc` (theta_4) | `0.0353`        | Table 3 final model (coefficient on (BMI - 23.71) inside exp on V) |
 | `ltheta_diff` (theta_5) | `log(0.207)` 1/h | Table 3 final model (ka - kel offset) |
 | `etalcl` IIV (omega^2_CL) | `0.145`    | Table 3 final model |
 | `etalvc` IIV (omega^2_V)  | `0.352`    | Table 3 final model |

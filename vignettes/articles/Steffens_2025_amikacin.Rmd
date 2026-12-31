@@ -56,7 +56,7 @@ The same information is available programmatically via
 |----------------------|-------|-----------------|
 | `lcl` (CL at CRCL = 0) | `log(1.49)` | Table 2, "Cl (L/h)" final estimate 1.49 (RSE 12.96%) |
 | `lvc` | `log(23.18)` | Table 2, "Vd (L)" final estimate 23.18 (RSE 23.73%) |
-| `e_crcl_cl` | `0.004` | Table 2, "beta CrCl on Cl" final estimate 0.004 (RSE 57.15%) |
+| `cov_crcl_cl` | `0.004` | Table 2, "beta CrCl on Cl" final estimate 0.004 (RSE 57.15%) |
 | `etalcl` | `0.4489` = 0.67^2 | Table 2, "IIV (%CV) omega Cl" = 0.67 (74.8%), RSE 17.01% |
 | `etalvc` | `0.2209` = 0.47^2 | Table 2, "omega Vd" = 0.47 (49.89%), RSE 37.69% |
 | `propSd` | `0.38` | Table 2, "Proportional error model" 0.38 (RSE 14.86%); Abstract confirms a proportional error model |

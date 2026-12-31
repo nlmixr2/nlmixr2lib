@@ -238,14 +238,14 @@ Assmus_2025_benznidazole <- function() {
     # Allometric scaling on body weight, applied a priori with the
     # standard theoretical exponents rather than estimated (Assmus 2025
     # Methods, Population pharmacokinetic analysis (i)).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/65) for CL/F (unitless)")  # Assmus 2025 Methods: "allometric function on all clearance (exponent 0.75) ... standardized to a body weight of 65 kg"
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on (WT/65) for V/F (unitless)")   # Assmus 2025 Methods: "... and volume (exponent 1) parameters"
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/65) for CL/F (unitless)")  # Assmus 2025 Methods: "allometric function on all clearance (exponent 0.75) ... standardized to a body weight of 65 kg"
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on (WT/65) for V/F (unitless)")   # Assmus 2025 Methods: "... and volume (exponent 1) parameters"
 
     # Covariate effects retained after backward elimination (p = 0.001).
     # Both are expressed by the authors as a percentage change relative
     # to the reference subject, so they enter as fractional multipliers.
-    e_conmed_fosravuconazole_cl <- 0.177;  label("Fractional increase in CL/F with concomitant fosravuconazole (unitless)")  # Assmus 2025 Table 2: "Co-administration of E1224 on CL/F (%) 17.7" (RSE 28.9%; bootstrap 95% CI 8.18-27.3)
-    e_sexf_fdepot               <- -0.129; label("Fractional change in F in men (SEXF = 0) relative to the female reference (unitless)")  # Assmus 2025 Table 2: "Sex effect on F (reference: female) (%) -12.9" (RSE 23.0%; bootstrap 95% CI -18.6 to -6.9)
+    cov_conmed_fosravuconazole_cl <- 0.177;  label("Fractional increase in CL/F with concomitant fosravuconazole (unitless)")  # Assmus 2025 Table 2: "Co-administration of E1224 on CL/F (%) 17.7" (RSE 28.9%; bootstrap 95% CI 8.18-27.3)
+    cov_sexf_fdepot               <- -0.129; label("Fractional change in F in men (SEXF = 0) relative to the female reference (unitless)")  # Assmus 2025 Table 2: "Sex effect on F (reference: female) (%) -12.9" (RSE 23.0%; bootstrap 95% CI -18.6 to -6.9)
 
     # Inter-individual variability, implemented as an exponential
     # (log-normal) model. Assmus 2025 Table 2 reports IIV as %CV
@@ -273,11 +273,11 @@ Assmus_2025_benznidazole <- function() {
     # (1 - SEXF) to keep the structural estimates verbatim while
     # retaining the canonical SEXF = 1 (female) orientation.
     mtt <- exp(lmtt + etalmtt)
-    cl  <- exp(lcl + etalcl) * (WT / 65)^e_wt_cl *
-      (1 + e_conmed_fosravuconazole_cl * CONMED_FOSRAVUCONAZOLE)
-    vc  <- exp(lvc) * (WT / 65)^e_wt_vc
+    cl  <- exp(lcl + etalcl) * (WT / 65)^cov_wt_cl *
+      (1 + cov_conmed_fosravuconazole_cl * CONMED_FOSRAVUCONAZOLE)
+    vc  <- exp(lvc) * (WT / 65)^cov_wt_vc
 
-    fdepot <- exp(lfdepot + etalfdepot) * (1 + e_sexf_fdepot * (1 - SEXF))
+    fdepot <- exp(lfdepot + etalfdepot) * (1 + cov_sexf_fdepot * (1 - SEXF))
 
     # Transit-absorption rate constant. Assmus 2025 Fig 2: ktr =
     # (1 + n) / MTT with n = 1 transit compartment, i.e. the chain is

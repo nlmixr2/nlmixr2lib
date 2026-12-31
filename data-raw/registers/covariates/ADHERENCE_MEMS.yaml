@@ -1,0 +1,20 @@
+names:
+- ADHERENCE_MEMS
+type: continuous
+scope: general
+units: (fraction)
+description: Fraction (0-1) of prescribed doses recorded as taken by an electronic
+  medication-event monitoring cap (MEMS; a bottle opening in the dosing window counts
+  as a dose taken) over a stated recall window. Continuous; time-varying when computed
+  per pharmacokinetic sampling occasion.
+example_models: Pfister_2003_efavirenz.R
+notes: 'Reference: (continuous; record the centring value and the recall window used
+  by each model in its `covariateData` notes). An objective (device-recorded) adherence
+  measure, distinct from self-reported `ADHERENCE_VAS` (0-100% scale) and from `SELFADMIN`
+  (whether a single dosing occasion was observed); the founding model uses it together
+  with `SELFADMIN`, so the adherence effect applies only to concentrations that follow
+  an unwitnessed dose. Stored as a fraction, not a percentage. A model using a whole-study
+  (time-global) MEMS average rather than a recent-window value records that in its
+  notes. Ratified by the maintainers with the Pfister 2003 extraction.'
+gloss: canonical for electronically monitored (MEMS cap) adherence fraction
+section: Receptor-binding ligand selection and pharmacological-chain inputs

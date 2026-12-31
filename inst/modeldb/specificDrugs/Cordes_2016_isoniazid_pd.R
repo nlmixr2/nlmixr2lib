@@ -82,12 +82,12 @@ Cordes_2016_isoniazid_pd <- function() {
       units = "umol/L",
       type = "continuous",
       source_name = "C",
-      reference_category = NA_character_,
       notes = paste0(
         "Time-varying. Cordes 2016 equation 2 divides C by the MIC before it enters the sigmoid, ",
         "so CEFFECT must be a molar concentration on the same scale as the mic parameter ",
         "(umol/L). To convert from mass units, INH molecular weight is 137.14 g/mol (Table 1), ",
-        "so 1 mg/L = 7.292 umol/L."
+        "so 1 mg/L = 7.292 umol/L.",
+        " Reference: NA."
       )
     )
   )
@@ -149,7 +149,7 @@ Cordes_2016_isoniazid_pd <- function() {
     # own beta0: it would put the untreated immunocompetent growth rate at
     # 0.048 - 0.0219 = 0.0261 rather than the 0.0209 log10 CFU/day the
     # supplement derives from the literature. See the vignette Errata.
-    lkgrowth <- fixed(log(0.0428))
+    lkgrow <- fixed(log(0.0428))
     label("Log M. tuberculosis growth rate with no immune contribution (log10 CFU/day)")
 
     lkimm <- fixed(log(0.0219))
@@ -222,7 +222,7 @@ Cordes_2016_isoniazid_pd <- function() {
   })
 
   model({
-    kgrowth <- exp(lkgrowth)
+    kgrow <- exp(lkgrow)
     kimm <- exp(lkimm)
     emax <- exp(lemax)
     ec50 <- exp(lec50)
@@ -237,7 +237,7 @@ Cordes_2016_isoniazid_pd <- function() {
     # Cordes 2016 equation 3, with beta* = beta0 * d (Materials and
     # Methods). knet is the net rate of change of the burden in
     # log10 CFU/day; its negative is the early bactericidal activity.
-    knet <- kgrowth - kimm * f_immune - gamma
+    knet <- kgrow - kimm * f_immune - gamma
 
     # Integrating the linear state at ln(10) * knet * bact makes
     # log10(bact) move by exactly knet per day, which is the paper's

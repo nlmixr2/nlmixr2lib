@@ -42,6 +42,8 @@ Chu_2024_allopurinol <- function() {
   # biological matrix. Verified against the ESM S3 NONMEM control stream
   # ($MODEL COMP=(ALL1)/(OXY)/(ALL2) with S1 = V1, S2 = VO*(136.11/152.11),
   # S3 = VA), which fixes both the analyte and the mass units of each state.
+  paper_specific_parameters <- c("tm50_cl")
+
   compartmentData <- list(
     central = list(analyte = "allopurinol", units = "mg", specimen = "plasma", verified = TRUE),
     peripheral1 = list(analyte = "allopurinol", units = "mg", specimen = "plasma", verified = TRUE),
@@ -167,8 +169,8 @@ Chu_2024_allopurinol <- function() {
     # Vd_oxy) -- ESM S3 applies `(WT/3.5)**0.75` and `(WT/3.5)**1` to each in
     # turn.
     # ---------------------------------------------------------------------
-    e_wt_cl <- fixed(0.75);    label("Allometric (WT) exponent shared by CL, Q1 and CL_oxy versus WT / 3.5 kg (unitless)")   # Chu 2024 Sect. 2.3: "fixed power exponents of 0.75 and 1 for CL and Vd"
-    e_wt_vc <- fixed(1);       label("Allometric (WT) exponent shared by V1, Vd and Vd_oxy versus WT / 3.5 kg (unitless)")   # Chu 2024 Sect. 2.3: "fixed power exponents of 0.75 and 1 for CL and Vd"
+    cov_wt_cl <- fixed(0.75);    label("Allometric (WT) exponent shared by CL, Q1 and CL_oxy versus WT / 3.5 kg (unitless)")   # Chu 2024 Sect. 2.3: "fixed power exponents of 0.75 and 1 for CL and Vd"
+    cov_wt_vc <- fixed(1);       label("Allometric (WT) exponent shared by V1, Vd and Vd_oxy versus WT / 3.5 kg (unitless)")   # Chu 2024 Sect. 2.3: "fixed power exponents of 0.75 and 1 for CL and Vd"
 
     # ---------------------------------------------------------------------
     # Recovery of clearance with postnatal age during the postnatal-
@@ -179,8 +181,8 @@ Chu_2024_allopurinol <- function() {
     # development"). TM50 and Hill are shared by the two analytes (ESM S3
     # THETA(9), THETA(10) feed both EFFPNA1 and EFFPNA2).
     # ---------------------------------------------------------------------
-    e_pna_cl     <- fixed(3);     label("Maximum fold increase in allopurinol CL_Postnatal with postnatal age (unitless)")   # Chu 2024 Table 2: Maximum fold of increase in All CL_Postnatal = 3 (fixed); ESM S3 MMAX1 = THETA(7)
-    e_pna_cl_oxy <- fixed(1.35);  label("Maximum fold increase in oxypurinol CL_Postnatal with postnatal age (unitless)")    # Chu 2024 Table 2: Maximum fold of increase in Oxy CL_Postnatal = 1.35 (fixed); ESM S3 MMAX2 = THETA(8)
+    cov_pna_cl     <- fixed(3);     label("Maximum fold increase in allopurinol CL_Postnatal with postnatal age (unitless)")   # Chu 2024 Table 2: Maximum fold of increase in All CL_Postnatal = 3 (fixed); ESM S3 MMAX1 = THETA(7)
+    cov_pna_cl_oxy <- fixed(1.35);  label("Maximum fold increase in oxypurinol CL_Postnatal with postnatal age (unitless)")    # Chu 2024 Table 2: Maximum fold of increase in Oxy CL_Postnatal = 1.35 (fixed); ESM S3 MMAX2 = THETA(8)
     tm50_cl      <- fixed(4.2);   label("Postnatal age at 50% of the maximum recovery effect on clearance (day)")           # Chu 2024 Table 2: Postnatal age at 50% of maximum recovery effect = 4.2 days (fixed)
     hill_cl      <- fixed(2.98);  label("Hill coefficient of the postnatal-age recovery effect on clearance (unitless)")     # Chu 2024 Table 2: Hill coefficient = 2.98 (fixed)
 
@@ -190,20 +192,20 @@ Chu_2024_allopurinol <- function() {
     # value: 0.95 * 1.46 = 1.39 L/h reproduces the 1.38 L/h quoted in
     # Chu 2024 Sect. 3.2 and Fig. 3, whereas 2.97 * 1.46 would not.
     # ---------------------------------------------------------------------
-    e_cpb_on_cl     <- 1.46;  label("Fractional change in allopurinol CL during CPB versus CL_Postnatal at birth (unitless)")       # Chu 2024 Table 2: All E_CL,CPB = 1.46 (95% CI 0.96-2.13)
-    e_cpb_on_vp     <- 1.47;  label("Fractional change in allopurinol Vd during CPB versus Vd_Postnatal (unitless)")                # Chu 2024 Table 2: All E_Vd,CPB = 1.47 (95% CI 1.27-1.72)
-    e_cpb_on_cl_oxy <- 0.54;  label("Fractional change in oxypurinol CL during CPB versus CL_Postnatal at birth (unitless)")        # Chu 2024 Table 2: Oxy E_CL,CPB = 0.54 (95% CI 0.21-1.02)
-    e_cpb_on_vc_oxy <- 1.3;   label("Fractional change in oxypurinol Vd during CPB versus Vd_Postnatal (unitless)")                 # Chu 2024 Table 2: Oxy E_Vd,CPB = 1.3 (95% CI 1.2-1.43)
+    cov_cpb_on_cl     <- 1.46;  label("Fractional change in allopurinol CL during CPB versus CL_Postnatal at birth (unitless)")       # Chu 2024 Table 2: All E_CL,CPB = 1.46 (95% CI 0.96-2.13)
+    cov_cpb_on_vp     <- 1.47;  label("Fractional change in allopurinol Vd during CPB versus Vd_Postnatal (unitless)")                # Chu 2024 Table 2: All E_Vd,CPB = 1.47 (95% CI 1.27-1.72)
+    cov_cpb_on_cl_oxy <- 0.54;  label("Fractional change in oxypurinol CL during CPB versus CL_Postnatal at birth (unitless)")        # Chu 2024 Table 2: Oxy E_CL,CPB = 0.54 (95% CI 0.21-1.02)
+    cov_cpb_on_vc_oxy <- 1.3;   label("Fractional change in oxypurinol Vd during CPB versus Vd_Postnatal (unitless)")                 # Chu 2024 Table 2: Oxy E_Vd,CPB = 1.3 (95% CI 1.2-1.43)
 
     # ---------------------------------------------------------------------
     # Fractional change after cardiopulmonary bypass (Chu 2024 Eqs. 3-4).
     # Same baseline convention: 0.95 * 2.33 = 2.21 L/h and
     # 0.21 * 0.23 = 0.048 L/h reproduce the 2.21 and 0.05 L/h of Fig. 3.
     # ---------------------------------------------------------------------
-    e_cpb_post_cl     <- 2.33;  label("Fractional change in allopurinol CL after CPB versus CL_Postnatal at birth (unitless)")      # Chu 2024 Table 2: All E_CL,Postop = 2.33 (95% CI 1.95-2.84)
-    e_cpb_post_vp     <- 1.42;  label("Fractional change in allopurinol Vd after CPB versus Vd_Postnatal (unitless)")               # Chu 2024 Table 2: All E_Vd,Postop = 1.42 (95% CI 1.19-1.69)
-    e_cpb_post_cl_oxy <- 0.23;  label("Fractional change in oxypurinol CL after CPB versus CL_Postnatal at birth (unitless)")       # Chu 2024 Table 2: Oxy E_CL,Postop = 0.23 (95% CI 0.06-0.42)
-    e_cpb_post_vc_oxy <- 1.48;  label("Fractional change in oxypurinol Vd after CPB versus Vd_Postnatal (unitless)")                # Chu 2024 Table 2: Oxy E_Vd,Postop = 1.48 (95% CI 1.34-1.63)
+    cov_cpb_post_cl     <- 2.33;  label("Fractional change in allopurinol CL after CPB versus CL_Postnatal at birth (unitless)")      # Chu 2024 Table 2: All E_CL,Postop = 2.33 (95% CI 1.95-2.84)
+    cov_cpb_post_vp     <- 1.42;  label("Fractional change in allopurinol Vd after CPB versus Vd_Postnatal (unitless)")               # Chu 2024 Table 2: All E_Vd,Postop = 1.42 (95% CI 1.19-1.69)
+    cov_cpb_post_cl_oxy <- 0.23;  label("Fractional change in oxypurinol CL after CPB versus CL_Postnatal at birth (unitless)")       # Chu 2024 Table 2: Oxy E_CL,Postop = 0.23 (95% CI 0.06-0.42)
+    cov_cpb_post_vc_oxy <- 1.48;  label("Fractional change in oxypurinol Vd after CPB versus Vd_Postnatal (unitless)")                # Chu 2024 Table 2: Oxy E_Vd,Postop = 1.48 (95% CI 1.34-1.63)
 
     # ---------------------------------------------------------------------
     # Between-subject variability. Chu 2024 Table 2 footnote states the
@@ -277,12 +279,12 @@ Chu_2024_allopurinol <- function() {
     # Sigmoidal recovery of clearance with postnatal age (Chu 2024 Eq. 6).
     # Applies during the postnatal-preoperative period only.
     pna_frac        <- pna_d^hill_cl / (tm50_cl^hill_cl + pna_d^hill_cl)
-    recovery_cl     <- 1 + e_pna_cl     * pna_frac
-    recovery_cl_oxy <- 1 + e_pna_cl_oxy * pna_frac
+    recovery_cl     <- 1 + cov_pna_cl     * pna_frac
+    recovery_cl_oxy <- 1 + cov_pna_cl_oxy * pna_frac
 
     # Allometric size scaling to the 3.5 kg reference weight.
-    wt_cl <- (WT / 3.5)^e_wt_cl
-    wt_v  <- (WT / 3.5)^e_wt_vc
+    wt_cl <- (WT / 3.5)^cov_wt_cl
+    wt_v  <- (WT / 3.5)^cov_wt_vc
 
     # Between-occasion variability, one occasion per perioperative period.
     iov_cl     <- pre_cpb * etaiov_cl_1     + on_cpb * etaiov_cl_2     + post_cpb * etaiov_cl_3
@@ -298,17 +300,17 @@ Chu_2024_allopurinol <- function() {
     # is 1, so this sum selects a single branch; it is the additive form of
     # the control stream's `(X_PRE**FLAG1) * (X_CPB**FLAG2) * (X_POST**FLAG3)`.
     cl <- pre_cpb  * cl_base * recovery_cl +
-          on_cpb   * cl_base * e_cpb_on_cl +
-          post_cpb * cl_base * e_cpb_post_cl
+          on_cpb   * cl_base * cov_cpb_on_cl +
+          post_cpb * cl_base * cov_cpb_post_cl
     vp <- pre_cpb  * vp_base +
-          on_cpb   * vp_base * e_cpb_on_vp +
-          post_cpb * vp_base * e_cpb_post_vp
+          on_cpb   * vp_base * cov_cpb_on_vp +
+          post_cpb * vp_base * cov_cpb_post_vp
     cl_oxy <- pre_cpb  * cl_oxy_base * recovery_cl_oxy +
-              on_cpb   * cl_oxy_base * e_cpb_on_cl_oxy +
-              post_cpb * cl_oxy_base * e_cpb_post_cl_oxy
+              on_cpb   * cl_oxy_base * cov_cpb_on_cl_oxy +
+              post_cpb * cl_oxy_base * cov_cpb_post_cl_oxy
     vc_oxy <- pre_cpb  * vc_oxy_base +
-              on_cpb   * vc_oxy_base * e_cpb_on_vc_oxy +
-              post_cpb * vc_oxy_base * e_cpb_post_vc_oxy
+              on_cpb   * vc_oxy_base * cov_cpb_on_vc_oxy +
+              post_cpb * vc_oxy_base * cov_cpb_post_vc_oxy
 
     # V1 and Q1 are period-invariant; only the allometric term applies.
     vc <- exp(lvc) * wt_v

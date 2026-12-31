@@ -1,0 +1,16 @@
+names:
+- oselc
+role: Oseltamivir carboxylate, the antivirally active carboxylate metabolite of the
+  ester prodrug oseltamivir, formed by hepatic CES1 hydrolysis and eliminated renally
+  by combined glomerular filtration and tubular secretion.
+source_aliases:
+- alias: OC
+  note: '`OC` -- the abbreviation used by Luo 2024 Table 9 and Section 3.1.6.'
+  from: header
+example_models: Luo_2024_oseltamivir_pbpk.R
+notes: 'Deliberately NOT named `oc`: the former `OC` canonical was retired on 2026-07-26
+  precisely because it was overloaded across five unrelated concepts, oseltamivir
+  carboxylate among them (see the `osteocalcin` entry). `oselc` keeps the drug stem
+  explicit so the collision cannot recur.'
+gloss: canonical oseltamivir carboxylate metabolite suffix
+section: Miscellaneous metabolite suffixes

@@ -1,0 +1,15 @@
+names:
+- lmetflux
+type: log-transformed-pk
+role: Log of a zero-order rate of drug metabolism by a cell layer expressed per unit
+  barrier area (amount / time / area), i.e. a loss flux independent of drug concentration.
+  Multiplied by the barrier area it gives a constant amount-per-time loss from the
+  compartment the paper debits (the apical medium in Tarnoki-Zach 2023). The bare
+  counterpart inside `model()` is `metflux`.
+example_models: TarnokiZach_2023_tb501_invitro.R
+notes: A zero-order loss does not stop when the debited compartment empties; a model
+  using it should be simulated only while that compartment stays well above zero,
+  or state why it does. Distinct from first-order or saturable metabolism (`cl*`,
+  `vmax` / `km`), which are concentration-dependent.
+gloss: canonical log-transformed zero-order metabolic loss per unit barrier area
+section: Log-transformed structural PK parameters

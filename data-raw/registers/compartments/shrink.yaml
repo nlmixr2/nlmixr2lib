@@ -1,0 +1,10 @@
+names:
+- shrink
+role: 'Exponentially shrinking (treatment-sensitive) sub-population of the Stein bi-exponential
+  tumor-size model: `d/dt(shrink) = -kse * shrink` with `shrink(0) = TSb`, so `shrink(t)
+  = TSb * exp(-kse * t)`. Paired with `growth`; the observed tumor size is `TS = growth
+  + shrink - TSb`.'
+example_models: Struemper_2025_tumorsize_OS_nsclc.R
+notes: See `growth` for the Stein bi-exponential decomposition.
+gloss: canonical Stein-model tumor-shrinkage sub-state
+section: Tumor growth inhibition (TGI) states

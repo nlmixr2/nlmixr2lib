@@ -19,6 +19,8 @@ Hansson_2013a_sunitinib <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("ldp_slope")
+
   compartmentData <- list(
     vegf = list(analyte = "VEGF", units = "mg", specimen = "plasma", verified = FALSE),
     svegfr2 = list(analyte = "sVEGFR-2", units = "mg", specimen = "plasma", verified = FALSE),
@@ -67,21 +69,21 @@ Hansson_2013a_sunitinib <- function() {
     # ----------------------------------------------------------------------
 
     # ----- VEGF baseline + MRT + DP slope -----
-    lbl_vegf      <- log(59.7);   label("VEGF baseline (pg/mL)")                                # Output_real .lst TH 1
+    lrbase_vegf      <- log(59.7);   label("VEGF baseline (pg/mL)")                                # Output_real .lst TH 1
     lmrt_vegf     <- log(91);     label("VEGF mean residence time (h)")                         # Output_real .lst TH 2
     hill_vegf     <- 3.31;        label("Hill coefficient for VEGF sigmoid Imax (unitless)")    # Output_real .lst TH 5
 
     # ----- sVEGFR-2 baseline + MRT + Hill -----
-    lbl_svegfr2   <- log(8670);   label("sVEGFR-2 baseline (pg/mL)")                            # Output_real .lst TH 7
+    lrbase_svegfr2   <- log(8670);   label("sVEGFR-2 baseline (pg/mL)")                            # Output_real .lst TH 7
     lmrt_svegfr2  <- log(554);    label("sVEGFR-2 mean residence time (h)")                     # Output_real .lst TH 8
     hill_svegfr2  <- 1.54;        label("Hill coefficient for sVEGFR-2 sigmoid Imax (unitless)") # Output_real .lst TH 9
 
     # ----- sVEGFR-3 baseline + MRT (no Hill — simple Imax) -----
-    lbl_svegfr3   <- log(63900);  label("sVEGFR-3 baseline (pg/mL)")                            # Output_real .lst TH10
+    lrbase_svegfr3   <- log(63900);  label("sVEGFR-3 baseline (pg/mL)")                            # Output_real .lst TH10
     lmrt_svegfr3  <- log(401);    label("sVEGFR-3 mean residence time (h)")                     # Output_real .lst TH11
 
     # ----- sKIT baseline + MRT (no Hill — simple Imax) -----
-    lbl_skit      <- log(39200);  label("sKIT baseline (pg/mL)")                                # Output_real .lst TH12
+    lrbase_skit      <- log(39200);  label("sKIT baseline (pg/mL)")                                # Output_real .lst TH12
     lmrt_skit     <- log(2430);   label("sKIT mean residence time (h)")                         # Output_real .lst TH13
 
     # ----- Common IC50 (typical value shared across all 4 biomarkers) -----
@@ -105,10 +107,10 @@ Hansson_2013a_sunitinib <- function() {
     # ----------------------------------------------------------------------
 
     # Diagonal IIV on the four biomarker baselines.
-    etalbl_vegf     ~ 0.252;    label("IIV variance on log VEGF baseline (~57% CV)")        # Output_real .lst OMEGA(1,1)
-    etalbl_svegfr2  ~ 0.0369;   label("IIV variance on log sVEGFR-2 baseline (~19% CV)")    # Output_real .lst OMEGA(2,2)
-    etalbl_svegfr3  ~ 0.186;    label("IIV variance on log sVEGFR-3 baseline (~46% CV)")    # Output_real .lst OMEGA(3,3)
-    etalbl_skit     ~ 0.254;    label("IIV variance on log sKIT baseline (~57% CV)")        # Output_real .lst OMEGA(4,4)
+    etalrbase_vegf     ~ 0.252;    label("IIV variance on log VEGF baseline (~57% CV)")        # Output_real .lst OMEGA(1,1)
+    etalrbase_svegfr2  ~ 0.0369;   label("IIV variance on log sVEGFR-2 baseline (~19% CV)")    # Output_real .lst OMEGA(2,2)
+    etalrbase_svegfr3  ~ 0.186;    label("IIV variance on log sVEGFR-3 baseline (~46% CV)")    # Output_real .lst OMEGA(3,3)
+    etalrbase_skit     ~ 0.254;    label("IIV variance on log sKIT baseline (~57% CV)")        # Output_real .lst OMEGA(4,4)
 
     # Shared MRT eta on VEGF, sVEGFR-2, sVEGFR-3 (the .mod assigns ETA(5) to
     # MRT, MRT2, and MRT3 — a single eta couples the three biomarkers' MRTs);
@@ -133,18 +135,17 @@ Hansson_2013a_sunitinib <- function() {
 
     # ----------------------------------------------------------------------
     # Residual error — Output_real .lst FINAL THETA block, slots 14–18.
-    # The .mod uses log-transform-both-sides residuals (Y = LOG(A) + W*EPS),
-    # which maps to proportional residual error on the linear scale in
-    # nlmixr2 (per the package's NONMEM-to-nlmixr2 translation convention).
+    # The .mod uses log-transform-both-sides residuals (Y = LOG(A) + W*EPS,
+    # $SIGMA 1 FIX), so each THETA is an SD on the log scale.
     # ----------------------------------------------------------------------
-    propSd_vegf       <- 0.445;  label("Proportional residual error on VEGF (fraction)")                       # Output_real .lst TH14
-    propSd_svegfr2    <- 0.12;   label("Proportional residual error on sVEGFR-2 (fraction)")                   # Output_real .lst TH15
-    # The .mod's W = sqrt(THETA(15)^2 + (THETA(16)/A(2))^2) is mathematically
-    # equivalent to nlmixr2 `prop(p) + add(a)` with p = THETA(15), a = THETA(16);
-    # see vignette Source trace for the algebraic identity.
+    expSd_vegf       <- 0.445;  label("Residual SD on the log scale, VEGF (unitless)")                       # Output_real .lst TH14
+    expSd_svegfr2    <- 0.12;   label("Residual SD on the log scale, sVEGFR-2 (unitless)")                   # Output_real .lst TH15
+    # sVEGFR-2: W = sqrt(THETA(15)^2 + (THETA(16)/A(2))^2), i.e. the log-scale
+    # term THETA(15) plus THETA(16) (pg/mL) divided by the prediction.
     addSd_svegfr2     <- 583;    label("Additive residual error on sVEGFR-2 (pg/mL)")                          # Output_real .lst TH16
-    propSd_svegfr3    <- 0.22;   label("Proportional residual error on sVEGFR-3 (fraction)")                   # Output_real .lst TH17
-    propSd_skit       <- 0.224;  label("Proportional residual error on sKIT (fraction)")                       # Output_real .lst TH18
+    powExp_svegfr2    <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD (unitless)") # .mod W: THETA(16)/A(2)
+    expSd_svegfr3    <- 0.22;   label("Residual SD on the log scale, sVEGFR-3 (unitless)")                   # Output_real .lst TH17
+    expSd_skit       <- 0.224;  label("Residual SD on the log scale, sKIT (unitless)")                       # Output_real .lst TH18
   })
 
   model({
@@ -153,10 +154,10 @@ Hansson_2013a_sunitinib <- function() {
     imax <- 1.0
 
     # Typical-value parameters with IIV
-    bl_vegf      <- exp(lbl_vegf      + etalbl_vegf)
-    bl_svegfr2   <- exp(lbl_svegfr2   + etalbl_svegfr2)
-    bl_svegfr3   <- exp(lbl_svegfr3   + etalbl_svegfr3)
-    bl_skit      <- exp(lbl_skit      + etalbl_skit)
+    bl_vegf      <- exp(lrbase_vegf      + etalrbase_vegf)
+    bl_svegfr2   <- exp(lrbase_svegfr2   + etalrbase_svegfr2)
+    bl_svegfr3   <- exp(lrbase_svegfr3   + etalrbase_svegfr3)
+    bl_skit      <- exp(lrbase_skit      + etalrbase_skit)
 
     mrt_vegf     <- exp(lmrt_vegf     + etalmrt_pooled)   # ETA(5) shared
     mrt_svegfr2  <- exp(lmrt_svegfr2  + etalmrt_pooled)
@@ -219,12 +220,11 @@ Hansson_2013a_sunitinib <- function() {
     d/dt(svegfr3) <- kin_svegfr3 * (1 - eff_svegfr3) - kout_svegfr3 * svegfr3
     d/dt(skit)    <- kin_skit    * (1 - eff_skit)    - kout_skit    * skit
 
-    # Residual error — log-transform-both-sides on the .mod side translates
-    # to proportional on the linear scale in nlmixr2; sVEGFR-2 has an
-    # additional additive component (see ini() comment for the algebra).
-    vegf    ~ prop(propSd_vegf)
-    svegfr2 ~ add(addSd_svegfr2) + prop(propSd_svegfr2)
-    svegfr3 ~ prop(propSd_svegfr3)
-    skit    ~ prop(propSd_skit)
+    # Residual error: log-transform-both-sides in the .mod; sVEGFR-2 adds a
+    # concentration-unit term divided by the prediction (see ini()).
+    vegf    ~ lnorm(expSd_vegf)
+    svegfr2 ~ lnorm(expSd_svegfr2) + pow(addSd_svegfr2, powExp_svegfr2)
+    svegfr3 ~ lnorm(expSd_svegfr3)
+    skit    ~ lnorm(expSd_skit)
   })
 }

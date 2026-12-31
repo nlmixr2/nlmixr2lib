@@ -36,6 +36,7 @@ Sten_2023_fitusiran_mpbpk_monkey <- function() {
     "risc",
     "protein"
   )
+  paper_specific_parameters <- c("krec")
 
   compartmentData <- list(
     depot = list(analyte = "GalNAc-conjugated siRNA", units = "mg", specimen = "administration site", verified = TRUE),
@@ -116,17 +117,17 @@ Sten_2023_fitusiran_mpbpk_monkey <- function() {
     fu <- fixed(0.15); label("Plasma fraction unbound fu (fraction)") # ESM code: fu = 0.15
 
     # Kidney
-    ps_ref <- fixed(49.6); label("Kidney permeability-surface flow in the 28 g reference mouse PS (mL/h)") # ESM code: PS = 49.6 (mouse), scaled as 49.6/(28/BW_g)^0.75
+    ps_kidney_ref <- fixed(49.6); label("Kidney permeability-surface flow in the 28 g reference mouse PS (mL/h)") # ESM code: PS = 49.6 (mouse), scaled as 49.6/(28/BW_g)^0.75
     fuk <- fixed(0.07); label("Kidney tissue fraction unbound fuk (fraction)") # ESM code: fuk = 0.07
     kassk <- fixed(9.9); label("Kidney binding association rate constant kassk (1/h)") # ESM code: kassk = 9.9
     kdisk <- fixed(0.026); label("Kidney binding dissociation rate constant kdisk (1/h)") # ESM code: kdisk = 0.026
 
     # Liver uptake, binding and intracellular processing
-    clup_in_ref <- fixed(207.2); label("Liver uptake clearance into the interstitium in the 28 g reference mouse CLuplivin (mL/h)") # ESM code: CLuplivin = 207.2 (mouse), scaled as 207.2/(28/BW_g)^0.75
-    clup_eff_ref <- fixed(0.0025); label("Liver release clearance from the interstitium in the 28 g reference mouse CLupliveff (mL/h)") # ESM code: CLupliveff = 0.0025 (mouse), scaled as 0.0025/(28/BW_g)^0.75
+    cl_liver_interstitial_uptake_ref <- fixed(207.2); label("Liver uptake clearance into the interstitium in the 28 g reference mouse CLuplivin (mL/h)") # ESM code: CLuplivin = 207.2 (mouse), scaled as 207.2/(28/BW_g)^0.75
+    cl_liver_interstitial_efflux_ref <- fixed(0.0025); label("Liver release clearance from the interstitium in the 28 g reference mouse CLupliveff (mL/h)") # ESM code: CLupliveff = 0.0025 (mouse), scaled as 0.0025/(28/BW_g)^0.75
     kassl <- fixed(0.0032); label("Liver binding association rate constant kassl (1/h)") # ESM code: kassl = 0.0032
     kdisl <- fixed(0.0034); label("Liver binding dissociation rate constant kdisl (1/h)") # ESM code: kdisl = 0.0034
-    kpremainder <- fixed(0.1); label("Partition coefficient of the remainder tissue Kprest (unitless)") # ESM code: Kprest = 0.1
+    kp_remainder <- fixed(0.1); label("Partition coefficient of the remainder tissue Kprest (unitless)") # ESM code: Kprest = 0.1
     fesc <- fixed(0.01); label("Fraction of endosomal siRNA escaping into the cytosol fesc (fraction)") # ESM code: fesc = 0.01 (correction 3: kesc = kdegD*fesc)
     kdeg_endo <- fixed(0.012); label("Endosomal siRNA degradation rate constant kdegD (1/h)") # ESM code: kdegD = 0.012 (correction 6: same value in all species)
     kon_risc <- fixed(0.00023); label("siRNA-RISC association rate constant konRISC (1/(nM*h))") # ESM code: konRISC = 0.00023
@@ -145,30 +146,30 @@ Sten_2023_fitusiran_mpbpk_monkey <- function() {
     protein0 <- fixed(110); label("Baseline target protein (%)") # ESM code: protein0 = 110
 
     # Physiology (monkey)
-    qremainder <- fixed(10358); label("Plasma flow to the remainder tissue Qrest (mL/h)") # ESM code: Qrest = 10358
-    vremainder <- fixed(1087); label("Extracellular volume of the remainder tissue Vrest (mL)") # ESM code: Vrest = 1087
-    vplasma <- fixed(187); label("Plasma volume in circulation Vp (mL)") # ESM code: Vp = 187
-    qkid <- fixed(3237); label("Plasma flow to the kidney Qkidney (mL/h)") # ESM code: Qkidney = 3237
+    q_remainder <- fixed(10358); label("Plasma flow to the remainder tissue Qrest (mL/h)") # ESM code: Qrest = 10358
+    v_remainder_extracellular <- fixed(1087); label("Extracellular volume of the remainder tissue Vrest (mL)") # ESM code: Vrest = 1087
+    v_plasma <- fixed(187); label("Plasma volume in circulation Vp (mL)") # ESM code: Vp = 187
+    q_kidney <- fixed(3237); label("Plasma flow to the kidney Qkidney (mL/h)") # ESM code: Qkidney = 3237
     vk <- fixed(24.4); label("Interstitial and cellular volume of the kidney Vk (mL)") # ESM code: Vk = 24.4
-    vkvas <- fixed(1.5); label("Plasma volume in the kidney vasculature Vkvas (mL)") # ESM code: Vkvas = 1.5
-    qliver <- fixed(8838); label("Plasma flow to the liver Qliver (mL/h)") # ESM code: Qliver = 8838
-    vlc <- fixed(120); label("Cellular volume of the liver Vlc (mL)") # ESM code: Vlc = 120
-    vlisf <- fixed(37.4); label("Interstitial volume of the liver Vlisf (mL)") # ESM code: Vlisf = 37.4
-    vlvas <- fixed(15.9); label("Plasma volume in the liver vasculature Vlvas (mL)") # ESM code: Vlvas = 15.9
+    v_kidney_vascular <- fixed(1.5); label("Plasma volume in the kidney vasculature Vkvas (mL)") # ESM code: Vkvas = 1.5
+    q_liver <- fixed(8838); label("Plasma flow to the liver Qliver (mL/h)") # ESM code: Qliver = 8838
+    v_liver_intracellular <- fixed(120); label("Cellular volume of the liver Vlc (mL)") # ESM code: Vlc = 120
+    v_liver_interstitial <- fixed(37.4); label("Interstitial volume of the liver Vlisf (mL)") # ESM code: Vlisf = 37.4
+    v_liver_vascular <- fixed(15.9); label("Plasma volume in the liver vasculature Vlvas (mL)") # ESM code: Vlvas = 15.9
     gfr <- fixed(1138); label("Glomerular filtration rate GFR (mL/h)") # ESM code: GFR = 1138
     bw <- fixed(6.2); label("Body weight of the simulated animal or human (kg)") # ESM figure scripts: BW = 6.2 kg
     bw_ref <- fixed(0.028); label("Body weight of the reference mouse for allometric scaling (kg)") # ESM code: the 28 (g) in the scaling factor (28/BW_g)
-    e_bw_cl <- fixed(0.75); label("Allometric exponent on PS, CLuplivin and CLupliveff (unitless)") # ESM code: ^0.75
-    e_bw_kint <- fixed(-0.25); label("Allometric exponent on kint (unitless)") # ESM code: ^-0.25
+    cov_bw_cl <- fixed(0.75); label("Allometric exponent on PS, CLuplivin and CLupliveff (unitless)") # ESM code: ^0.75
+    cov_bw_kint <- fixed(-0.25); label("Allometric exponent on kint (unitless)") # ESM code: ^-0.25
     mw <- fixed(15000); label("Molecular weight of the siRNA duplex MW (g/mol)") # ESM code: MW = 15000
   })
 
   model({
     # Allometric scaling from the 28 g reference mouse (ESM code, all non-mouse branches)
-    kint <- kint_ref * (bw / bw_ref)^e_bw_kint
-    ps <- ps_ref * (bw / bw_ref)^e_bw_cl
-    clup_in <- clup_in_ref * (bw / bw_ref)^e_bw_cl
-    clup_eff <- clup_eff_ref * (bw / bw_ref)^e_bw_cl
+    kint <- kint_ref * (bw / bw_ref)^cov_bw_kint
+    ps <- ps_kidney_ref * (bw / bw_ref)^cov_bw_cl
+    clup_in <- cl_liver_interstitial_uptake_ref * (bw / bw_ref)^cov_bw_cl
+    clup_eff <- cl_liver_interstitial_efflux_ref * (bw / bw_ref)^cov_bw_cl
 
     ka <- exp(lka)
     fdepot <- exp(lfdepot)
@@ -176,35 +177,35 @@ Sten_2023_fitusiran_mpbpk_monkey <- function() {
     kesc <- kdeg_endo * fesc # correction 3
     ksyn_mrna <- mrna0 * kdeg_mrna
     ksyn_protein <- protein0 * kdeg_protein
-    fvol <- vlc * 0.8 / vlisf # ESM code: Fvol = Vlc*0.8/Vlisf
+    fvol <- v_liver_intracellular * 0.8 / v_liver_interstitial # ESM code: Fvol = Vlc*0.8/Vlisf
 
     # The depot holds mg; the ESM code doses in ng (Aa = dose * 1e6), so the input
     # to plasma converts mg to ng before dividing by Vp in mL.
     d/dt(depot) <- -ka * depot
     # Plasma (ng/mL)
-    d/dt(central) <- fdepot * ka * depot * 1e6 / vplasma -
-      (qremainder + qliver + qkid) * central / vplasma +
-      qremainder * remainder / (kpremainder * vplasma) +
-      qliver * liver_vas / vplasma + qkid * kidney_vas / vplasma
+    d/dt(central) <- fdepot * ka * depot * 1e6 / v_plasma -
+      (q_remainder + q_liver + q_kidney) * central / v_plasma +
+      q_remainder * remainder / (kp_remainder * v_plasma) +
+      q_liver * liver_vas / v_plasma + q_kidney * kidney_vas / v_plasma
     # Remainder tissue (ng/mL)
-    d/dt(remainder) <- (qremainder * central - qremainder * remainder / kpremainder) / vremainder
+    d/dt(remainder) <- (q_remainder * central - q_remainder * remainder / kp_remainder) / v_remainder_extracellular
     # Kidney vascular (ng/mL)
-    d/dt(kidney_vas) <- (qkid * (central - kidney_vas) - ps * (fu * kidney_vas - fuk * kidney) -
-      gfr * fu * kidney_vas) / vkvas
+    d/dt(kidney_vas) <- (q_kidney * (central - kidney_vas) - ps * (fu * kidney_vas - fuk * kidney) -
+      gfr * fu * kidney_vas) / v_kidney_vascular
     # Kidney tissue (ng/g)
     d/dt(kidney) <- ps * (fu * kidney_vas - fuk * kidney) / vk - kassk * fuk * kidney +
       kdisk * kidney_deep / vk
     # Kidney bound pool (ng)
     d/dt(kidney_deep) <- kassk * fuk * kidney * vk - kdisk * kidney_deep
     # Liver vascular (ng/mL)
-    d/dt(liver_vas) <- (qliver * (central - liver_vas) - clup_in * fu * liver_vas +
-      clup_eff * is_liver * mw / 1000) / vlvas
+    d/dt(liver_vas) <- (q_liver * (central - liver_vas) - clup_in * fu * liver_vas +
+      clup_eff * is_liver * mw / 1000) / v_liver_vascular
     # Liver interstitial fluid (nM); correction 5 (Vlisf in mL)
-    d/dt(is_liver) <- (clup_in * fu * liver_vas / (mw / 1000) - clup_eff * is_liver) / vlisf -
+    d/dt(is_liver) <- (clup_in * fu * liver_vas / (mw / 1000) - clup_eff * is_liver) / v_liver_interstitial -
       kon * is_liver * target + koff * complex - kassl * is_liver +
-      kdisl * liver_deep / (vlisf / 1000)
+      kdisl * liver_deep / (v_liver_interstitial / 1000)
     # Liver bound pool (nmol); correction 5
-    d/dt(liver_deep) <- kassl * is_liver * (vlisf / 1000) - kdisl * liver_deep
+    d/dt(liver_deep) <- kassl * is_liver * (v_liver_interstitial / 1000) - kdisl * liver_deep
     # Free cell-surface ASGPR (nM)
     d/dt(target) <- ksyn - kdeg * target - kon * is_liver * target + koff * complex +
       krec * target_endo * fvol
@@ -233,10 +234,10 @@ Sten_2023_fitusiran_mpbpk_monkey <- function() {
     # Outputs of the ESM figure scripts. Correction 2 sets the blood-cell vascular
     # volumes V_k,BC,vas and V_l,BC,vas to 0 in the tissue-concentration denominators.
     Cc <- central
-    Ckidney <- (kidney * vk + kidney_deep) / (vkvas + vk)
-    Cliver <- ((is_liver + complex) * vlisf / 1000 +
-      (complex_endo + liver_endo + cyto) * vlc * 0.8 / 1000 + liver_deep) * mw /
-      (vlisf + vlc + vlvas)
+    Ckidney <- (kidney * vk + kidney_deep) / (v_kidney_vascular + vk)
+    Cliver <- ((is_liver + complex) * v_liver_interstitial / 1000 +
+      (complex_endo + liver_endo + cyto) * v_liver_intracellular * 0.8 / 1000 + liver_deep) * mw /
+      (v_liver_interstitial + v_liver_intracellular + v_liver_vascular)
     # ESM: 6.65 kDa for the RISC-bound antisense strand converts nM to ng/g
     Crisc <- risc * 6.65
   })

@@ -505,7 +505,7 @@ relative factor as a data column `RKSYN`.
 
 ```{r fig5}
 mod_pda_ksyn <- mod_pda0 |>
-  rxode2::model(d/dt(central) <- ksyn / (1 + RKSYN * Cc_prob / ki_oat13) - (cl_renal_eff + cl_nonren) * Cc)
+  rxode2::model(d/dt(central) <- ksyn / (1 + RKSYN * Cc_prob / ki_oat13) - (cl_renal_eff + cl_nonrenal) * Cc)
 stopifnot(identical(mod_pda_ksyn$state, mod_pda$state))
 
 fig5 <- dplyr::bind_rows(lapply(c("MD", "SD1000"), function(d) {

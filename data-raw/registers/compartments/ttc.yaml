@@ -1,0 +1,25 @@
+names:
+- ttc
+role: Sigmoid-transformed trough concentration, `ttc = 100 * Ctrough^gamma / (EC50^gamma
+  + Ctrough^gamma)`, a unitless 0-100 score used as the longitudinal outcome of an
+  exposure-response joint model. The transform is a fixed normalisation (EC50 and
+  gamma set, not estimated) chosen so the outcome is approximately normal for a linear
+  mixed-effects sub-model; it is not an Emax concentration-effect relationship.
+source_aliases:
+- alias: TTC
+  note: '`TTC`, ''transformed trough concentration'', `effect` (the JMbayes2 outcome
+    variable) -- Lin 2024.'
+  from: header
+- alias: effect
+  note: '`TTC`, ''transformed trough concentration'', `effect` (the JMbayes2 outcome
+    variable) -- Lin 2024.'
+  from: header
+example_models: Lin_2024_alectinib.R
+notes: The abbreviation TTC is also used for unrelated quantities (time to clearance,
+  threshold of toxicological concern); here it is always the sigmoid-transformed trough
+  concentration, and each model records its EC50, gamma and concentration unit in
+  its description. The value depends on those transform constants, so `ttc` from two
+  models with different EC50 or gamma is not comparable. A model packaging the transform
+  as its output observes `ttc`; the drug concentration itself remains `Cc`.
+gloss: canonical sigmoid-transformed trough concentration output
+section: Paper-specific PD-endpoint output states

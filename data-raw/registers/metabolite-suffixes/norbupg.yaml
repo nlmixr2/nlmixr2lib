@@ -1,0 +1,10 @@
+names:
+- norbupg
+role: Norbuprenorphine-3-glucuronide (Nor-BUP-g), the phase-II conjugate of `norbup`,
+  measured in plasma alongside the parent after sublingual buprenorphine. Used on
+  `central_norbupg`, `vc_norbupg`, `Cc_norbupg` and `expSd_norbupg`.
+example_models: Santiago_2020_buprenorphine.R
+notes: '`norbup` + `g`, the same composite construction as `bupg`. Distinct from `norbup`
+  (the unconjugated N-dealkylated metabolite) and from `bupg`.'
+gloss: canonical norbuprenorphine-3-glucuronide suffix
+section: Metabolite / sibling-drug / payload suffixes

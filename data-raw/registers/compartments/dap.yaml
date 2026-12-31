@@ -1,0 +1,7 @@
+names:
+- dap
+role: Daptomycin bare drug-state PK compartment.
+example_models:
+- Garonzik_2016_daptomycin.R
+gloss: canonical daptomycin bare drug-state compartment
+section: Bare drug-state PK compartments (combination antibiotic / TB)

@@ -1,0 +1,19 @@
+names:
+- dfilter
+type: paper-named-param
+role: Diffusion coefficient of the drug across the hemofilter membrane (area / time).
+  Together with `safilter` and `thfilter` it sets the diffusive permeability-surface
+  product that drives drug from circuit plasma into the dialysate down the unbound
+  concentration gradient.
+source_aliases:
+- alias: D
+  note: '`D`, `MembraneDiffusionCoefficient`'
+  from: header
+- alias: MembraneDiffusionCoefficient
+  note: '`D`, `MembraneDiffusionCoefficient`'
+  from: header
+example_models: McKnite_2026_midazolam_crrt.R
+notes: Usually an *estimated* quantity (optimized against ex vivo circuit data) rather
+  than a device constant, so it is drug-specific as well as filter-specific.
+gloss: canonical membrane diffusion coefficient
+section: Extracorporeal circuit parameters (CRRT / ECMO / apheresis)

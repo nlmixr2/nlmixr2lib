@@ -1,0 +1,29 @@
+names:
+- CONC_PFOS_SOIL_NGKG
+type: continuous
+scope: specific
+units: ng/kg dry
+description: Perfluorooctane sulfonate (PFOS) concentration in the soil an grazing
+  animal incidentally ingests, supplied as an exogenous time-varying covariate. Soil
+  intake is modelled as a fixed fraction of forage dry-matter intake (0.0243 in the
+  founding model), so the soil PFOS intake is `CONC_PFOS_SOIL_NGKG * 0.0243 * DMI`
+  for the growing animal and the same fraction of the lactating cow's forage intake
+  for the nursing (milk) pathway. There is no administered dose; the column is one
+  of three dietary exposure drivers. A piecewise column represents the seasonal switch
+  between biosolid-amended grazing fields and harvested feed; `CONC_PFOS_SOIL_NGKG
+  = 0` represents a period on harvested feed with no soil ingestion.
+source_aliases:
+- alias: CONCSOIL
+  note: '`CONCSOIL` -- the column name in the Edhlund 2025 supplementary workbook
+    (worksheets SW8 / SW12 / SW21), in ng/kg dry matter.'
+  from: bullet
+example_models: Edhlund_2025_pfos_cattle.R
+notes: 'Reference: `0` is no soil PFOS intake, the natural unexposed reference. Specific
+  scope; bound to PFOS and a dietary oral-exposure design. Sibling of `CONC_PFOS_FEED_NGKG`
+  and `CONC_PFOS_WATER_NGL`, distinguished by the *matrix* (ingested soil). The soil-intake
+  fraction 0.0243 of forage dry-matter intake is a structural model constant, not
+  part of this covariate. As with the feed sibling, register a per-analyte sibling
+  for a different PFAS rather than genericising.'
+gloss: canonical for PFOS concentration in ingested soil dry matter driving a livestock
+  oral-exposure toxicokinetic model
+section: Drug exposure metrics

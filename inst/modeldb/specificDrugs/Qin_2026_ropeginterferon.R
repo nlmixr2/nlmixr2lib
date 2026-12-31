@@ -34,6 +34,8 @@ Qin_2026_ropeginterferon <- function() {
     concentration = "ug/L total serum ropeg (Cc), numerically identical to the ng/mL Qin 2026 reports. Doses in ug with vc in L give ug/L directly"
   )
 
+  paper_specific_parameters <- c("lrtot0")
+
   compartmentData <- list(
     depot = list(analyte = "ropeginterferon alfa-2b", units = "ug", specimen = "administration site", verified = TRUE),
     central = list(
@@ -179,10 +181,10 @@ Qin_2026_ropeginterferon <- function() {
     lkdecay <- log(0.0203); label("First-order rate constant of the decline in binding capacity from Rtot0 to Rtot,SS; applied to t/24 in model() (1/day)") # Qin 2026 Table 2: kdec (1/day) 0.0203 (RSE 2.7%)
 
     # ----- Covariate effects -----
-    e_bmi_cl <- 1.03; label("Power exponent on (BMI / 24) for clearance (unitless)") # Qin 2026 Table 2: CL/F-BMI power 1.03 (RSE 14.8%)
+    cov_bmi_cl <- 1.03; label("Power exponent on (BMI / 24) for clearance (unitless)") # Qin 2026 Table 2: CL/F-BMI power 1.03 (RSE 14.8%)
     # Table 2 prints the FOLD change; the control stream adds
     # THETA(19)*ET inside the exponent, so theta = log(2.007).
-    e_et_vc <- log(2.007); label("Log fold-change in vc for patients with essential thrombocythemia versus healthy participants (unitless)") # Qin 2026 Table 2: Fold-increase in Vc/F for ET patient 2.007 (RSE 11.9%); log(2.007) = 0.6966
+    cov_et_vc <- log(2.007); label("Log fold-change in vc for patients with essential thrombocythemia versus healthy participants (unitless)") # Qin 2026 Table 2: Fold-increase in Vc/F for ET patient 2.007 (RSE 11.9%); log(2.007) = 0.6966
 
     # ----- Inter-individual variability -----
     # Table 2's omega column is the STANDARD DEVIATION of the log-normal
@@ -210,8 +212,8 @@ Qin_2026_ropeginterferon <- function() {
     ka <- exp(lka + etalka) / 24
     tlag <- exp(ltlag)
     # Qin 2026 Equation (1): CL_i = CL_TV * (BMI / 24)^theta
-    cl <- exp(lcl + etalcl) / 24 * (BMI / 24)^e_bmi_cl
-    vc <- exp(lvc + etalvc + e_et_vc * et)
+    cl <- exp(lcl + etalcl) / 24 * (BMI / 24)^cov_bmi_cl
+    vc <- exp(lvc + etalvc + cov_et_vc * et)
     rtot0 <- exp(lrtot0 + etalrtot0)
     rtot_ss <- exp(lrtot_ss + etalkint)
     kint <- exp(lkint + etalkint)

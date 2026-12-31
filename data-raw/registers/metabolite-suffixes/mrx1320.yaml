@@ -1,0 +1,17 @@
+names:
+- mrx1320
+role: MRX-1320 (formerly MRX445-1 or M2), the main, pharmacologically inactive oxidative
+  metabolite of contezolid. Drives `central_mrx1320` / `peripheral1_mrx1320`, the
+  `Cc_mrx1320` observation, the `lcl_mrx1320` / `lvmax_mrx1320` / `lkm_mrx1320` parallel
+  linear and Michaelis-Menten elimination parameters, `lq_mrx1320` / `lvc_mrx1320`
+  / `lvp_mrx1320`, and the `addSd_mrx1320` / `propSd_mrx1320` residuals (plus `_iv`-qualified
+  residuals where a model carries separate IV-study terms).
+source_aliases:
+- alias: '1320'
+  note: '`1320` -- Bulitta 2024 Table 2 subscript (`CL_1320`, `Vmax_1320`, `Km_1320`).'
+  from: bullet
+example_models: Bulitta_2024_contezolid.R
+notes: Deliberately not the generic `m2`, which is a per-paper designation with no
+  cross-paper chemical meaning; see [[or1855]] for the same rule.
+gloss: canonical MRX-1320 contezolid metabolite suffix
+section: Miscellaneous metabolite suffixes

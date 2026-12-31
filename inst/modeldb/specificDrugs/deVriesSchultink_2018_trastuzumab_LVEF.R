@@ -42,6 +42,8 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lthalfrec")
+
   compartmentData <- list(
     central = list(analyte = "trastuzumab", units = "mg", specimen = "plasma", verified = FALSE),
     peripheral1 = list(analyte = "trastuzumab", units = "mg", specimen = "plasma", verified = FALSE),
@@ -119,10 +121,10 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
     # fixed). These are kept so that the per-subject trastuzumab profile
     # is consistent with Bruno 2005 even when WT / HER2_ECD vary; for the
     # de Vries Schultink 2018 cohort MET_GE4 is effectively 0 throughout.
-    e_met_ge4_cl  <- fixed(0.221); label("Bruno 2005 MET_GE4 multiplicative-additive on linear CL (unitless)") # Bruno 2005 Table 3, MET on CL
-    e_her2_ecd_cl <- fixed(0.041); label("Bruno 2005 HER2_ECD power exponent on linear CL; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on CL
-    e_wt_vc       <- fixed(0.556); label("Bruno 2005 WT power exponent on central volume V; reference 70 kg (unitless)")          # Bruno 2005 Table 3, WT on V
-    e_her2_ecd_vc <- fixed(0.105); label("Bruno 2005 HER2_ECD power exponent on V; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on V
+    cov_met_ge4_cl  <- fixed(0.221); label("Bruno 2005 MET_GE4 multiplicative-additive on linear CL (unitless)") # Bruno 2005 Table 3, MET on CL
+    cov_her2_ecd_cl <- fixed(0.041); label("Bruno 2005 HER2_ECD power exponent on linear CL; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on CL
+    cov_wt_vc       <- fixed(0.556); label("Bruno 2005 WT power exponent on central volume V; reference 70 kg (unitless)")          # Bruno 2005 Table 3, WT on V
+    cov_her2_ecd_vc <- fixed(0.105); label("Bruno 2005 HER2_ECD power exponent on V; reference 8.23 ng/mL, ECD capped at 200 ng/mL (unitless)") # Bruno 2005 Table 3, ECD on V
 
     # LVEF effect-compartment PD parameters (de Vries Schultink 2018
     # Table 2, trastuzumab-LVEF model rows). Equations from p. 438:
@@ -137,7 +139,7 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
     # troponin T) on EC50: power covariate with median-centered
     # normalisation (median = 18 ng/L). The exponent -1.16 means higher
     # troponin T peaks lower EC50 (increase sensitivity).
-    e_troponin_t_max_ec50 <- -1.16; label("TROPONIN_T_MAX power exponent on EC50; reference median 18 ng/L (unitless)") # Table 2: maximum troponin T effect on EC50 = -1.16, RSE 23.4%
+    cov_troponin_t_max_ec50 <- -1.16; label("TROPONIN_T_MAX power exponent on EC50; reference median 18 ng/L (unitless)") # Table 2: maximum troponin T effect on EC50 = -1.16, RSE 23.4%
 
     # Inter-individual variability (de Vries Schultink 2018 Table 2;
     # CV%). Block correlation between LVEF0 and EC50 with r = 0.585.
@@ -168,11 +170,11 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
     # Typical CL and V at the reference (Bruno 2005 covariate equations,
     # no eta added because trastuzumab PK is deterministic in this model):
     cl  <- exp(lcl) *
-             (her2_ecd_eff / 8.23)^e_her2_ecd_cl *
-             (1 + e_met_ge4_cl * MET_GE4)
+             (her2_ecd_eff / 8.23)^cov_her2_ecd_cl *
+             (1 + cov_met_ge4_cl * MET_GE4)
     vc  <- exp(lvc) *
-             (WT / 70)^e_wt_vc *
-             (her2_ecd_eff / 8.23)^e_her2_ecd_vc
+             (WT / 70)^cov_wt_vc *
+             (her2_ecd_eff / 8.23)^cov_her2_ecd_vc
     q   <- exp(lq)
     vp  <- exp(lvp)
 
@@ -208,7 +210,7 @@ deVriesSchultink_2018_trastuzumab_LVEF <- function() {
     lvef0   <- exp(llvef0 + etallvef0)
     krec    <- log(2) / exp(lthalfrec)
     ec50_i  <- exp(lec50 + etalec50) *
-                 (TROPONIN_T_MAX / 18)^e_troponin_t_max_ec50
+                 (TROPONIN_T_MAX / 18)^cov_troponin_t_max_ec50
 
     d/dt(effect) <- Cc - krec * effect
 

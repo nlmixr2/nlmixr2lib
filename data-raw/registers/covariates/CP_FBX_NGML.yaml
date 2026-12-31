@@ -1,0 +1,21 @@
+names:
+- CP_FBX_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Instantaneous plasma concentration of febuxostat (xanthine oxidase inhibitor)
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used in semi-mechanistic uric-acid disposition models that take
+  XOI exposure as input to the production-inhibition equation.
+example_models: Aksenov_2018_uricAcid.R
+notes: 'Reference: enters as a Hill term in the production-inhibition expression `1
+  - Rmax * CP_FBX_NGML / (CP_FBX_NGML + p50)`. Set to 0 outside the drug-exposure
+  window or for non-XOI scenarios. Reference values observed: mean daily concentration
+  on 40 mg/day febuxostat is approximately 1000-2000 ng/mL (Aksenov 2018, Bhattaram
+  & Gobburu 2017 regulatory review). Specific scope; febuxostat-specific. The `p50`
+  parameter differs between hyperuricemic and normouricemic populations in Aksenov
+  2018; `Rmax` is fixed at 1 per Bhattaram & Gobburu 2017. Distinct from `CP_OXY_NGML`
+  (oxypurinol) and `CP_LSN_NGML` (lesinurad).'
+gloss: canonical for instantaneous febuxostat plasma concentration as a time-varying
+  PD driver
+section: Drug exposure metrics

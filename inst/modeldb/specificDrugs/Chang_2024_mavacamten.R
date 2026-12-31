@@ -185,35 +185,35 @@ Chang_2024_mavacamten <- function() {
     lfdepot <- fixed(log(1)); label("Relative bioavailability F; reference (unitless)") # Table S5 'F' 1 (fixed)
 
     # Body-weight power exponents (reference 84 kg)
-    e_wt_cl <- fixed(0.75); label("Weight exponent on CL/F and Q/F (unitless)") # Table S5 'Body weight-CLx/F' 0.75 (fixed)
-    e_wt_vc_vp <- 0.813; label("Weight exponent on V2/F and V3/F (unitless)") # Table S5 'Body weight-Vx/F' 0.813
+    cov_wt_cl <- fixed(0.75); label("Weight exponent on CL/F and Q/F (unitless)") # Table S5 'Body weight-CLx/F' 0.75 (fixed)
+    cov_wt_vc_vp <- 0.813; label("Weight exponent on V2/F and V3/F (unitless)") # Table S5 'Body weight-Vx/F' 0.813
 
     # Covariate effects on CL/F; categorical effects enter as (1 + theta)^X (Figure S2)
-    e_cyp2c19_pm_cl <- -0.722; label("Fractional change in CL/F, CYP2C19 PM vs NM (unitless)") # Table S5 'CYP2C19:PM-CL/F' -0.722
-    e_cyp2c19_im_cl <- -0.331; label("Fractional change in CL/F, CYP2C19 IM vs NM (unitless)") # Table S5 'CYP2C19:IM-CL/F' -0.331
-    e_cyp2c19_rm_cl <- -0.00218; label("Fractional change in CL/F, CYP2C19 RM vs NM (unitless)") # Table S5 'CYP2C19:RM-CL/F' -0.00218
-    e_cyp2c19_um_cl <- 0.253; label("Fractional change in CL/F, CYP2C19 UM vs NM (unitless)") # Table S5 'CYP2C19:UM-CL/F' 0.253
-    e_cyp2c19_missing_cl <- -0.14; label("Fractional change in CL/F, CYP2C19 phenotype missing vs NM (unitless)") # Table S5 'CYP2C19:missing' -0.14
-    e_healthy_cl <- 0.272; label("Fractional change in CL/F, healthy participant vs HCM patient (unitless)") # Table S5 'Healthy individual-CL/F' 0.272
-    e_crcl_cl <- 0.205; label("Power exponent of eGFR/95 on CL/F (unitless)") # Table S5 'eGFR-CL/F' 0.205
-    e_esomeprazole_cl <- -0.421; label("Fractional change in CL/F with esomeprazole (unitless)") # Table S5 'Esomeprazole-CL/F' -0.421
-    e_omeprazole_cl <- -0.332; label("Fractional change in CL/F with omeprazole (unitless)") # Table S5 'Omeprazole-CL/F' -0.332
-    e_sexf_cl <- 0.273; label("Fractional change in CL/F, female vs male (unitless)") # Table S5 'Female sex-CL/F' 0.273
+    cov_cyp2c19_pm_cl <- -0.722; label("Fractional change in CL/F, CYP2C19 PM vs NM (unitless)") # Table S5 'CYP2C19:PM-CL/F' -0.722
+    cov_cyp2c19_im_cl <- -0.331; label("Fractional change in CL/F, CYP2C19 IM vs NM (unitless)") # Table S5 'CYP2C19:IM-CL/F' -0.331
+    cov_cyp2c19_rm_cl <- -0.00218; label("Fractional change in CL/F, CYP2C19 RM vs NM (unitless)") # Table S5 'CYP2C19:RM-CL/F' -0.00218
+    cov_cyp2c19_um_cl <- 0.253; label("Fractional change in CL/F, CYP2C19 UM vs NM (unitless)") # Table S5 'CYP2C19:UM-CL/F' 0.253
+    cov_cyp2c19_missing_cl <- -0.14; label("Fractional change in CL/F, CYP2C19 phenotype missing vs NM (unitless)") # Table S5 'CYP2C19:missing' -0.14
+    cov_healthy_cl <- 0.272; label("Fractional change in CL/F, healthy participant vs HCM patient (unitless)") # Table S5 'Healthy individual-CL/F' 0.272
+    cov_crcl_cl <- 0.205; label("Power exponent of eGFR/95 on CL/F (unitless)") # Table S5 'eGFR-CL/F' 0.205
+    cov_esomeprazole_cl <- -0.421; label("Fractional change in CL/F with esomeprazole (unitless)") # Table S5 'Esomeprazole-CL/F' -0.421
+    cov_omeprazole_cl <- -0.332; label("Fractional change in CL/F with omeprazole (unitless)") # Table S5 'Omeprazole-CL/F' -0.332
+    cov_sexf_cl <- 0.273; label("Fractional change in CL/F, female vs male (unitless)") # Table S5 'Female sex-CL/F' 0.273
 
     # Covariate effects on KA
-    e_form_solution_ka <- 0.681; label("Fractional change in KA, oral solution vs tablet/capsule (unitless)") # Table S5 'Solution formulation-KA' 0.681
-    e_healthy_fast_ka <- 0.873; label("Fractional change in KA, healthy fasted vs reference (unitless)") # Table S5 'Healthy individual, fasted-KA' 0.873
-    e_dose_ka <- -0.135; label("Power exponent of dose/5 mg on KA (unitless)") # Table S5 'Dose-KA' -0.135
+    cov_form_solution_ka <- 0.681; label("Fractional change in KA, oral solution vs tablet/capsule (unitless)") # Table S5 'Solution formulation-KA' 0.681
+    cov_healthy_fast_ka <- 0.873; label("Fractional change in KA, healthy fasted vs reference (unitless)") # Table S5 'Healthy individual, fasted-KA' 0.873
+    cov_dose_ka <- -0.135; label("Power exponent of dose/5 mg on KA (unitless)") # Table S5 'Dose-KA' -0.135
 
     # Covariate effect on ALAG1
-    e_dose_tlag <- -0.087; label("Power exponent of dose/5 mg on ALAG1 (unitless)") # Table S5 'Dose-ALAG1' -0.087
+    cov_dose_tlag <- -0.087; label("Power exponent of dose/5 mg on ALAG1 (unitless)") # Table S5 'Dose-ALAG1' -0.087
 
     # Covariate effects on F
-    e_form_solution_f <- -0.194; label("Fractional change in F, oral solution vs tablet/capsule (unitless)") # Table S5 'Solution formulation-F' -0.194
-    e_dose_f <- 0.0777; label("Power exponent of dose/5 mg on F (unitless)") # Table S5 'Dose-F' 0.0777
-    e_healthy_fast_f <- -0.314; label("Fractional change in F, healthy fasted vs reference (unitless)") # Table S5 'Healthy individual, fasted-F' -0.314
-    e_healthy_fed_f <- -0.433; label("Fractional change in F, healthy fed vs reference (unitless)") # Table S5 'Healthy individual, fed-F' -0.433
-    e_sexf_f <- 0.0945; label("Fractional change in F, female vs male (unitless)") # Table S5 'Female sex-F' 0.0945
+    cov_form_solution_f <- -0.194; label("Fractional change in F, oral solution vs tablet/capsule (unitless)") # Table S5 'Solution formulation-F' -0.194
+    cov_dose_f <- 0.0777; label("Power exponent of dose/5 mg on F (unitless)") # Table S5 'Dose-F' 0.0777
+    cov_healthy_fast_f <- -0.314; label("Fractional change in F, healthy fasted vs reference (unitless)") # Table S5 'Healthy individual, fasted-F' -0.314
+    cov_healthy_fed_f <- -0.433; label("Fractional change in F, healthy fed vs reference (unitless)") # Table S5 'Healthy individual, fed-F' -0.433
+    cov_sexf_f <- 0.0945; label("Fractional change in F, female vs male (unitless)") # Table S5 'Female sex-F' 0.0945
 
     # IIV: Table S5 reports CV% = 100 * sqrt(exp(omega^2) - 1), so
     # omega^2 = log(1 + CV^2); covariances = r * omega_i * omega_j.
@@ -231,42 +231,42 @@ Chang_2024_mavacamten <- function() {
     # Residual error on log-transformed concentrations; Table S5 EP / EP14 are
     # NONMEM SIGMA variances, so the SD is their square root.
     expSd <- 0.170880; label("Exponential residual error SD, all studies except MYK-461-014 (unitless)") # Table S5 'EP' 0.0292: sqrt(0.0292)
-    expSdMyk461014 <- 0.691375; label("Exponential residual error SD, study MYK-461-014 (unitless)") # Table S5 'EP14' 0.478: sqrt(0.478)
+    expSd_myk461014 <- 0.691375; label("Exponential residual error SD, study MYK-461-014 (unitless)") # Table S5 'EP14' 0.478: sqrt(0.478)
   })
 
   model({
     # Reference participant: 84 kg, eGFR 95 mL/min/1.73 m^2, 5 mg dose
-    wt_cl <- (WT / 84)^e_wt_cl
-    wt_v <- (WT / 84)^e_wt_vc_vp
+    wt_cl <- (WT / 84)^cov_wt_cl
+    wt_v <- (WT / 84)^cov_wt_vc_vp
     dose_rel <- DOSE_MAVACAMTEN_MG / 5
     healthy_fasted <- DIS_HEALTHY * (1 - FED)
     healthy_fed <- DIS_HEALTHY * FED
 
     cl <- exp(lcl + etalcl) * wt_cl *
-      (CRCL / 95)^e_crcl_cl *
-      (1 + e_cyp2c19_pm_cl)^CYP2C19_PM *
-      (1 + e_cyp2c19_im_cl)^CYP2C19_IM *
-      (1 + e_cyp2c19_rm_cl)^CYP2C19_RM *
-      (1 + e_cyp2c19_um_cl)^CYP2C19_UM *
-      (1 + e_cyp2c19_missing_cl)^CYP2C19_MISSING *
-      (1 + e_healthy_cl)^DIS_HEALTHY *
-      (1 + e_omeprazole_cl)^CONMED_OMEPRAZOLE *
-      (1 + e_esomeprazole_cl)^CONMED_ESOMEPRAZOLE *
-      (1 + e_sexf_cl)^SEXF
+      (CRCL / 95)^cov_crcl_cl *
+      (1 + cov_cyp2c19_pm_cl)^CYP2C19_PM *
+      (1 + cov_cyp2c19_im_cl)^CYP2C19_IM *
+      (1 + cov_cyp2c19_rm_cl)^CYP2C19_RM *
+      (1 + cov_cyp2c19_um_cl)^CYP2C19_UM *
+      (1 + cov_cyp2c19_missing_cl)^CYP2C19_MISSING *
+      (1 + cov_healthy_cl)^DIS_HEALTHY *
+      (1 + cov_omeprazole_cl)^CONMED_OMEPRAZOLE *
+      (1 + cov_esomeprazole_cl)^CONMED_ESOMEPRAZOLE *
+      (1 + cov_sexf_cl)^SEXF
     vc <- exp(lvc + etalvc) * wt_v
     vp <- exp(lvp + etalvp) * wt_v
     q <- exp(lq + etalq) * wt_cl
     ka <- exp(lka + etalka) *
-      (1 + e_form_solution_ka)^FORM_SOLUTION *
-      (1 + e_healthy_fast_ka)^healthy_fasted *
-      dose_rel^e_dose_ka
-    tlag <- exp(ltlag) * dose_rel^e_dose_tlag
+      (1 + cov_form_solution_ka)^FORM_SOLUTION *
+      (1 + cov_healthy_fast_ka)^healthy_fasted *
+      dose_rel^cov_dose_ka
+    tlag <- exp(ltlag) * dose_rel^cov_dose_tlag
     fdepot <- exp(lfdepot) *
-      (1 + e_form_solution_f)^FORM_SOLUTION *
-      dose_rel^e_dose_f *
-      (1 + e_healthy_fast_f)^healthy_fasted *
-      (1 + e_healthy_fed_f)^healthy_fed *
-      (1 + e_sexf_f)^SEXF
+      (1 + cov_form_solution_f)^FORM_SOLUTION *
+      dose_rel^cov_dose_f *
+      (1 + cov_healthy_fast_f)^healthy_fasted *
+      (1 + cov_healthy_fed_f)^healthy_fed *
+      (1 + cov_sexf_f)^SEXF
 
     kel <- cl / vc
     k12 <- q / vc
@@ -281,7 +281,7 @@ Chang_2024_mavacamten <- function() {
 
     # mg / L -> ng/mL
     Cc <- central / vc * 1000
-    expSdCc <- (expSd * (1 - STUDY_MYK461014) + expSdMyk461014 * STUDY_MYK461014) * exp(etaruv)
+    expSdCc <- (expSd * (1 - STUDY_MYK461014) + expSd_myk461014 * STUDY_MYK461014) * exp(etaruv)
     Cc ~ lnorm(expSdCc)
   })
 }

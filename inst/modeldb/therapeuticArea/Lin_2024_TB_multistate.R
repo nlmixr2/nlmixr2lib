@@ -46,6 +46,10 @@ Lin_2024_TB_multistate <- function() {
     "s_dropout",
     "s_death"
   )
+  paper_specific_parameters <- c(
+    "llambda23",
+    "llambda32"
+  )
 
   units <- list(
     time = "week",
@@ -98,8 +102,8 @@ Lin_2024_TB_multistate <- function() {
         "model-derived predictors at time t'), and carries the week-2 value forward for the rest of the study, so",
         "a single scalar per subject reproduces the final model exactly. Enters BOTH surge parameters of the",
         "conversion hazard with a single shared coefficient of opposite sign:",
-        "SA12 = exp(lsa12 + e_hl2_sa12pt12 * (MBL_HL_WK2 - 0.69443)) and",
-        "PT12 = exp(lpt12 - e_hl2_sa12pt12 * (MBL_HL_WK2 - 0.69443)), with e_hl2_sa12pt12 = -0.686145",
+        "SA12 = exp(lsa12 + cov_hl2_sa12pt12 * (MBL_HL_WK2 - 0.69443)) and",
+        "PT12 = exp(lpt12 - cov_hl2_sa12pt12 * (MBL_HL_WK2 - 0.69443)), with cov_hl2_sa12pt12 = -0.686145",
         "(NONMEM code $PK, THETA(12); Table S2 'betaHL2 on SA12, PT12' = -0.686). Because the coefficient is",
         "negative, a shorter half-life (faster bacterial clearance) raises the surge amplitude AND moves the peak",
         "earlier, matching Lin 2024 Discussion paragraph 1. Centering value 0.69443 weeks is the cohort median,",
@@ -119,8 +123,8 @@ Lin_2024_TB_multistate <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject. Enters the recurrence hazard on the NATURAL-LOG scale and only after week 26:",
-        "lambda23 = exp(llambda23 + e_sexf_lambda23 * SEXF + e_mblend_lambda23 * (t > 26) *",
-        "(log(MBL_END) - log(5.5726e-05))), with e_mblend_lambda23 = 0.0371081 (NONMEM code $DES, THETA(18);",
+        "lambda23 = exp(llambda23 + cov_sexf_lambda23 * SEXF + cov_mblend_lambda23 * (t > 26) *",
+        "(log(MBL_END) - log(5.5726e-05))), with cov_mblend_lambda23 = 0.0371081 (NONMEM code $DES, THETA(18);",
         "Table S2 'betaMMBLend on lambda23' = 0.0371). The centering value 5.5726e-05 is hardcoded in the control",
         "stream as LOG(0.000055726) and is the cohort median; log10(5.5726e-05) = -4.25, matching the",
         "'-4.3 log10(MMBLend)' reference individual of Lin 2024 Figure 3. NOTE the coefficient is per unit of",
@@ -144,9 +148,9 @@ Lin_2024_TB_multistate <- function() {
       notes = paste(
         "Time-fixed per subject. Enters BOTH the peak time and the surge width of the conversion hazard with a",
         "single shared coefficient of opposite sign:",
-        "PT12 = exp(lpt12 - e_ttp_pt12sw12 * (TTP_MGIT_BASE - 9.06944) / 7) and",
-        "SW12 = exp(lsw12 + e_ttp_pt12sw12 * (TTP_MGIT_BASE - 9.06944) / 7), with",
-        "e_ttp_pt12sw12 = 0.442668 (NONMEM code $PK, THETA(11); Table S2 'betabasTTP on PT12, SW12' = 0.443).",
+        "PT12 = exp(lpt12 - cov_ttp_pt12sw12 * (TTP_MGIT_BASE - 9.06944) / 7) and",
+        "SW12 = exp(lsw12 + cov_ttp_pt12sw12 * (TTP_MGIT_BASE - 9.06944) / 7), with",
+        "cov_ttp_pt12sw12 = 0.442668 (NONMEM code $PK, THETA(11); Table S2 'betabasTTP on PT12, SW12' = 0.443).",
         "A longer baseline TTP (lower bacterial burden) therefore moves the conversion peak earlier and widens the",
         "surge, matching Lin 2024 Results 'Predictors of state transitions'.",
         "UNIT AND CENTERING NOTE: the source data column MTTP is in HOURS, centered at 217.6667 h and then divided",
@@ -171,8 +175,8 @@ Lin_2024_TB_multistate <- function() {
         "the pre-XDR category (95 of 402 patients, 28%) sits in the REFERENCE group -- this is a strictly narrower",
         "dichotomisation than the sibling canonical DIS_TB_XDR, which pools pre-XDR with XDR. Lin 2024 Results",
         "states the contrast explicitly as XDR-TB 'compared with those with non-XDR-TB'.",
-        "Enters the conversion surge amplitude only: SA12 = exp(lsa12 + ... + e_xdr_sa12 * DIS_TB_XDR_STRICT) with",
-        "e_xdr_sa12 = -0.622792 (NONMEM code $PK, THETA(13); Table S2 'betaXDR-TB on SA12' = -0.623).",
+        "Enters the conversion surge amplitude only: SA12 = exp(lsa12 + ... + cov_xdr_sa12 * DIS_TB_XDR_STRICT) with",
+        "cov_xdr_sa12 = -0.622792 (NONMEM code $PK, THETA(13); Table S2 'betaXDR-TB on SA12' = -0.623).",
         "Falsification check: exp(-0.622792) = 0.536, i.e. a 46.4% reduction, matching the paper's",
         "'lambda12 decreased by 46% (95% CI, 24%-62%)'.",
         "Per Lin 2024 Discussion, the ~16% of patients with missing drug-resistance profile were assigned to the",
@@ -186,8 +190,8 @@ Lin_2024_TB_multistate <- function() {
       type = "binary",
       reference_category = "0 (male)",
       notes = paste(
-        "Time-fixed per subject. Enters the recurrence hazard as exp(e_sexf_lambda23 * SEXF) with",
-        "e_sexf_lambda23 = -0.812999 (NONMEM code $DES, THETA(17); Table S2 'betasex on lambda23' = -0.813), a",
+        "Time-fixed per subject. Enters the recurrence hazard as exp(cov_sexf_lambda23 * SEXF) with",
+        "cov_sexf_lambda23 = -0.812999 (NONMEM code $DES, THETA(17); Table S2 'betasex on lambda23' = -0.813), a",
         "hazard ratio of exp(-0.813) = 0.443 for women relative to men -- i.e. men are at higher risk of",
         "recurrence, matching Lin 2024 Results and Discussion ('the risk of recurrence was higher for men').",
         "POLARITY TRACE: the source column is named SEX and missing values are imputed to 0 (IF(SEX2.EQ.-99)",
@@ -206,7 +210,7 @@ Lin_2024_TB_multistate <- function() {
       reference_category = NULL,
       notes = paste(
         "Time-fixed per subject. Enters all three dropout hazards (lambda14, lambda24 and lambda34, which share a",
-        "single covariate exponent) as exp(e_age_lambda1424 * (AGE - 33)) with e_age_lambda1424 = -0.0230092",
+        "single covariate exponent) as exp(cov_age_lambda1424 * (AGE - 33)) with cov_age_lambda1424 = -0.0230092",
         "(NONMEM code $DES, THETA(15); Table S2 'betaage on lambda14/24/34' = -0.0230). Younger patients drop out",
         "more, matching Lin 2024 Results. Centering value 33 years is the cohort median (Lin 2024 Table 1,",
         "'33 (18-68)') and is hardcoded in the control stream both as the median-imputation value for missing age",
@@ -225,7 +229,7 @@ Lin_2024_TB_multistate <- function() {
         "is no time-varying weight column to pair with and the plain WT canonical is used rather than WT_BASE",
         "(which is reserved for the Wahlby 2004 baseline/time-varying split).",
         "Enters all three death hazards (lambda15, lambda25 and lambda35, which share a single covariate exponent)",
-        "as exp(e_baswt_lambda1525 * (WT - 55)) with e_baswt_lambda1525 = -0.0838138 (NONMEM code $DES,",
+        "as exp(cov_baswt_lambda1525 * (WT - 55)) with cov_baswt_lambda1525 = -0.0838138 (NONMEM code $DES,",
         "THETA(16); Table S2 'betabasWT on lambda15/25/35' = -0.0838). Lower baseline weight carries a higher risk",
         "of death, matching Lin 2024 Results. Centering value 55 kg is the cohort median (Lin 2024 Table 1,",
         "'55 (30-113)'). Lin 2024 Discussion cautions that this finding 'should be interpreted with caution",
@@ -240,7 +244,7 @@ Lin_2024_TB_multistate <- function() {
       reference_category = "0 (TMC207-C209)",
       notes = paste(
         "Time-fixed per subject. Enters all three dropout hazards (lambda14, lambda24 and lambda34, which share a",
-        "single covariate exponent) as exp(e_study_lambda1424 * STUDY_C208) with e_study_lambda1424 = 0.909188",
+        "single covariate exponent) as exp(cov_study_lambda1424 * STUDY_C208) with cov_study_lambda1424 = 0.909188",
         "(NONMEM code $DES, THETA(14); Table S2 'betastudy on lambda14/24/34' = 0.910), a hazard ratio of",
         "exp(0.909188) = 2.48 for C208 relative to C209. Matches Lin 2024 Discussion: 'The dropout rate in patients",
         "from the C208 study was higher than in C209'. The reference is C209, confirmed by Lin 2024 Figure 3, whose",
@@ -361,21 +365,21 @@ Lin_2024_TB_multistate <- function() {
     # --- Covariate coefficients (log-hazard scale) ---------------------
     # Two coefficients are SHARED between two surge parameters each, with
     # opposite signs, exactly as written in the control stream $PK block.
-    e_hl2_sa12pt12 <- -0.686145
+    cov_hl2_sa12pt12 <- -0.686145
     label("Coefficient of week-2 mycobacterial-load half-life on SA12 (+) and PT12 (unitless)")  # Table S2 betaHL2 on SA12, PT12 = -0.686 (RSE 16%); $THETA 12 = -0.686145. Centered at 0.69443 weeks
-    e_ttp_pt12sw12 <- 0.442668
+    cov_ttp_pt12sw12 <- 0.442668
     label("Coefficient of baseline MGIT time-to-positivity on PT12 and SW12 (+), per week of TTP (unitless)")  # Table S2 betabasTTP on PT12, SW12 = 0.443 (RSE 20%); $THETA 11 = 0.442668. Centered at 217.6667 h = 9.06944 days
-    e_xdr_sa12 <- -0.622792
+    cov_xdr_sa12 <- -0.622792
     label("Log-hazard coefficient for XDR-TB on SA12; HR = exp(-0.623) = 0.536, a 46% reduction (unitless)")  # Table S2 betaXDR-TB on SA12 = -0.623 (RSE 29%); $THETA 13 = -0.622792. Paper Results: 46% decrease (95% CI 24%-62%)
-    e_sexf_lambda23 <- -0.812999
+    cov_sexf_lambda23 <- -0.812999
     label("Log-hazard coefficient for female sex on recurrence; HR = exp(-0.813) = 0.443 vs male (unitless)")  # Table S2 betasex on lambda23 = -0.813 (RSE 41%); $THETA 17 = -0.812999
-    e_mblend_lambda23 <- 0.0371081
+    cov_mblend_lambda23 <- 0.0371081
     label("Log-hazard coefficient of end-of-treatment mycobacterial load on recurrence, per natural-log unit (unitless)")  # Table S2 betaMMBLend on lambda23 = 0.0371 (RSE 41%); $THETA 18 = 0.0371081. Applied only after week 26; centered at ln(5.5726e-05)
-    e_study_lambda1424 <- 0.909188
+    cov_study_lambda1424 <- 0.909188
     label("Log-hazard coefficient for the C208 study on dropout; HR = exp(0.909) = 2.48 vs C209 (unitless)")  # Table S2 betastudy on lambda14/24/34 = 0.910 (RSE 22%); $THETA 14 = 0.909188
-    e_age_lambda1424 <- -0.0230092
+    cov_age_lambda1424 <- -0.0230092
     label("Log-hazard coefficient of age on dropout, above 33 years (1/year)")  # Table S2 betaage on lambda14/24/34 = -0.0230 (RSE 38%); $THETA 15 = -0.0230092
-    e_baswt_lambda1525 <- -0.0838138
+    cov_baswt_lambda1525 <- -0.0838138
     label("Log-hazard coefficient of baseline body weight on death, above 55 kg (1/kg)")  # Table S2 betabasWT on lambda15/25/35 = -0.0838 (RSE 26%); $THETA 16 = -0.0838138
 
     # ------------------------------------------------------------------
@@ -406,17 +410,17 @@ Lin_2024_TB_multistate <- function() {
     #      PT = THETA(8)*24*7*EXP(-THETA(11)*((MTTP2-217.6667)/24/7)
     #                            -THETA(12)*(HL2-0.69443))
     #      SW = THETA(9)*24*7*EXP( THETA(11)*((MTTP2-217.6667)/24/7))
-    #    Note e_hl2_sa12pt12 enters SA12 with a PLUS and PT12 with a MINUS,
-    #    and e_ttp_pt12sw12 enters PT12 with a MINUS and SW12 with a PLUS.
+    #    Note cov_hl2_sa12pt12 enters SA12 with a PLUS and PT12 with a MINUS,
+    #    and cov_ttp_pt12sw12 enters PT12 with a MINUS and SW12 with a PLUS.
     #    The source's MTTP is in hours; TTP_MGIT_BASE is in days, so
     #    (MTTP - 217.6667)/24/7 is written as (TTP_MGIT_BASE - 9.06944)/7.
     # ------------------------------------------------------------------
     hl2Dev <- MBL_HL_WK2 - 0.69443
     ttpDev <- (TTP_MGIT_BASE - 9.06944) / 7
 
-    sa12 <- exp(lsa12 + e_hl2_sa12pt12 * hl2Dev + e_xdr_sa12 * DIS_TB_XDR_STRICT)
-    pt12 <- exp(lpt12 - e_ttp_pt12sw12 * ttpDev - e_hl2_sa12pt12 * hl2Dev)
-    sw12 <- exp(lsw12 + e_ttp_pt12sw12 * ttpDev)
+    sa12 <- exp(lsa12 + cov_hl2_sa12pt12 * hl2Dev + cov_xdr_sa12 * DIS_TB_XDR_STRICT)
+    pt12 <- exp(lpt12 - cov_ttp_pt12sw12 * ttpDev - cov_hl2_sa12pt12 * hl2Dev)
+    sw12 <- exp(lsw12 + cov_ttp_pt12sw12 * ttpDev)
 
     # ------------------------------------------------------------------
     # 2. Transition hazards. Control stream $DES block.
@@ -432,12 +436,12 @@ Lin_2024_TB_multistate <- function() {
     #      single covariate exponent; lambda34 = lambda24 and
     #      lambda35 = lambda15 by construction in the source.
     # ------------------------------------------------------------------
-    dropoutCov <- e_study_lambda1424 * STUDY_C208 + e_age_lambda1424 * (AGE - 33)
-    deathCov   <- e_baswt_lambda1525 * (WT - 55)
+    dropoutCov <- cov_study_lambda1424 * STUDY_C208 + cov_age_lambda1424 * (AGE - 33)
+    deathCov   <- cov_baswt_lambda1525 * (WT - 55)
 
     lambda12 <- sa12 / (((t - pt12) / sw12)^2 + 1)
-    lambda23 <- exp(llambda23 + e_sexf_lambda23 * SEXF +
-                      e_mblend_lambda23 * (t > 26) * (log(MBL_END) - log(5.5726e-05)))
+    lambda23 <- exp(llambda23 + cov_sexf_lambda23 * SEXF +
+                      cov_mblend_lambda23 * (t > 26) * (log(MBL_END) - log(5.5726e-05)))
     lambda32 <- exp(llambda32)
     lambda14 <- exp(llambda14 + dropoutCov)
     lambda24 <- exp(llambda24 + dropoutCov)

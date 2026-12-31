@@ -83,8 +83,8 @@ Ivaturi_2017_RBP_7000 <- function() {
         "and Inconclusive = reference, Poor Metabolizers (PM), Intermediate",
         "Metabolizers (IM)'. Both indicators 0 maps to the pooled EM +",
         "Inconclusive reference. Multiplicative effect on the metabolite",
-        "formation rate kr9: kr9_PM = kr9_typical * (1 + e_cyp2d6_pm_kmet)",
-        "with e_cyp2d6_pm_kmet = -0.94 (Table 2; 94% lower metabolite",
+        "formation rate kr9: kr9_PM = kr9_typical * (1 + cov_cyp2d6_pm_kmet)",
+        "with cov_cyp2d6_pm_kmet = -0.94 (Table 2; 94% lower metabolite",
         "formation than EM / Inconclusive). Phenotype distribution in this",
         "Phase 3 cohort: 82-88% EM, 3.6-7.1% IM, 0.9-2.6% PM, 5.2-7.1%",
         "Inconclusive (Table 1)."
@@ -101,7 +101,7 @@ Ivaturi_2017_RBP_7000 <- function() {
         "reduced enzyme activity), 0 otherwise. Paired with CYP2D6_PM with",
         "the pooled EM + Inconclusive reference (both indicators 0).",
         "Multiplicative effect on the metabolite formation rate kr9: kr9_IM =",
-        "kr9_typical * (1 + e_cyp2d6_im_kmet) with e_cyp2d6_im_kmet = -0.76",
+        "kr9_typical * (1 + cov_cyp2d6_im_kmet) with cov_cyp2d6_im_kmet = -0.76",
         "(Table 2; 76% lower metabolite formation than EM / Inconclusive)."
       ),
       source_name = "CYP2D6 phenotype (Table 1; from CYP2D6 genotyping in pharmacogenetic sub-study)"
@@ -236,8 +236,8 @@ Ivaturi_2017_RBP_7000 <- function() {
     # kr9 relative to the pooled extensive-metabolizer + inconclusive
     # reference (Methods 'Covariate model' for categorical covariates:
     # P_TV = P_TV * (1 + prop_factor) if Cov = 1).
-    e_cyp2d6_im_kmet <- -0.76; label("Proportional CYP2D6 intermediate-metabolizer shift on kr9 (unitless)") # Table 2: CYP2D6 Intermediate effect on metabolite formation = -0.76 (95% CI -0.85, -0.56)
-    e_cyp2d6_pm_kmet <- -0.94; label("Proportional CYP2D6 poor-metabolizer shift on kr9 (unitless)")          # Table 2: CYP2D6 Poor effect on metabolite formation = -0.94 (95% CI -0.96, -0.88)
+    cov_cyp2d6_im_kmet <- -0.76; label("Proportional CYP2D6 intermediate-metabolizer shift on kr9 (unitless)") # Table 2: CYP2D6 Intermediate effect on metabolite formation = -0.76 (95% CI -0.85, -0.56)
+    cov_cyp2d6_pm_kmet <- -0.94; label("Proportional CYP2D6 poor-metabolizer shift on kr9 (unitless)")          # Table 2: CYP2D6 Poor effect on metabolite formation = -0.94 (95% CI -0.96, -0.88)
 
     # ------------------- Inter-individual variability on PK -----------------
     # IIV on the log-transformed parameter; omega^2 = log(CV^2 + 1) using
@@ -274,11 +274,11 @@ Ivaturi_2017_RBP_7000 <- function() {
     # reporting standard deviation in the same unit as parameter'). TPROG
     # is in weeks; the model() block converts model time (in hours from
     # first SC dose) to weeks via T_weeks = t / 168.
-    bsl   <- 94.9;  label("Baseline PANSS total score (unitless)")                                          # Table 3 exposure-response: BSL = 94.9 (95% CI 93.9-95.8)
+    rbase   <- 94.9;  label("Baseline PANSS total score (unitless)")                                          # Table 3 exposure-response: BSL = 94.9 (95% CI 93.9-95.8)
     pmax  <- 0.06;  label("Maximum relative placebo decrease in PANSS from baseline (fraction)")                # Table 3 exposure-response: PMAX = 0.06 (95% CI 0.04-0.09)
-    tprog <- 1.7;   label("Time to 63.2% of the maximum placebo effect (week)")                                # Table 3 exposure-response: TPROG = 1.7 weeks (95% CI 1.06-2.0)
+    t63_placebo <- 1.7;   label("Time to 63.2% of the maximum placebo effect (week)")                                # Table 3 exposure-response: TPROG = 1.7 weeks (95% CI 1.06-2.0)
     pow   <- 2.1;   label("Weibull shape parameter on the placebo time course (unitless)")                      # Table 3 exposure-response: POW = 2.1 (95% CI 1.1-10.1)
-    drift <- -1.2;  label("Linear drift in PANSS over time; PANSS units per week (1/week)")                             # Table 3 exposure-response: DRIFT = -1.2 (95% CI -1.5, -1.0)
+    slope_time <- -1.2;  label("Linear drift in PANSS over time; PANSS units per week (1/week)")                             # Table 3 exposure-response: DRIFT = -1.2 (95% CI -1.5, -1.0)
     emax  <- 0.054; label("Maximum drug-effect relative decrease in PANSS from baseline (fraction)")            # Table 3 exposure-response: Emax = 0.054 (95% CI 0.02-0.09)
     ec50  <- 4.6;   label("Total active moiety concentration eliciting half-maximum drug effect (ng/mL)")       # Table 3 exposure-response: EC50 = 4.6 ng/mL (95% CI 0.18-33.4)
 
@@ -287,9 +287,9 @@ Ivaturi_2017_RBP_7000 <- function() {
     # same units as the corresponding parameter. No IIV reported for TPROG,
     # POW, Emax, or EC50 ('the IIV in EC50 could not be estimated, probably
     # due to the sparseness in this design, and was set to zero').
-    etabsl   ~ 49.00     # Table 3: BSV(BSL)   = 7.0 (SD, PANSS units); variance = 7.0^2  = 49.00
+    etarbase   ~ 49.00     # Table 3: BSV(BSL)   = 7.0 (SD, PANSS units); variance = 7.0^2  = 49.00
     etapmax  ~ 0.000196  # Table 3: BSV(PMAX)  = 0.014 (SD, fraction);   variance = 0.014^2 = 0.000196
-    etadrift ~ 1.69      # Table 3: BSV(DRIFT) = 1.3 (SD, PANSS units / week); variance = 1.3^2 = 1.69
+    etaslope_time ~ 1.69      # Table 3: BSV(DRIFT) = 1.3 (SD, PANSS units / week); variance = 1.3^2 = 1.69
 
     # ------------------- Residual error on PANSS ----------------------------
     addSd_PANSS <- 5.5; label("Additive residual error on PANSS total score (unitless)") # Table 3 exposure-response: RUV = 5.5 PANSS units
@@ -317,13 +317,13 @@ Ivaturi_2017_RBP_7000 <- function() {
     # Pooled EM + Inconclusive reference: both CYP2D6_PM = 0 and
     # CYP2D6_IM = 0 -> phenotype_factor = 1; PM -> 1 + (-0.94) = 0.06;
     # IM -> 1 + (-0.76) = 0.24.
-    cyp2d6_factor <- 1 + e_cyp2d6_im_kmet * CYP2D6_IM + e_cyp2d6_pm_kmet * CYP2D6_PM
+    cyp2d6_factor <- 1 + cov_cyp2d6_im_kmet * CYP2D6_IM + cov_cyp2d6_pm_kmet * CYP2D6_PM
     kmet          <- exp(lkmet + etalkmet) * cyp2d6_factor
 
     # ------------------- Individual PANSS PD parameters ---------------------
-    bsl_i   <- bsl   + etabsl
+    bsl_i   <- rbase   + etarbase
     pmax_i  <- pmax  + etapmax
-    drift_i <- drift + etadrift
+    drift_i <- slope_time + etaslope_time
 
     # ------------------- ODE system -----------------------------------------
     # Compartments (in declaration order so the rxode2 cmt slots are stable
@@ -382,7 +382,7 @@ Ivaturi_2017_RBP_7000 <- function() {
     # TPROG)^POW)) - DrugEff) + DRIFT * T, where DrugEff = Emax * AM /
     # (EC50 + AM). T is in weeks.
     DrugEff <- emax * AM / (ec50 + AM)
-    PANSS   <- bsl_i * (1 - pmax_i * (1 - exp(-(t_weeks / tprog)^pow)) - DrugEff) + drift_i * t_weeks
+    PANSS   <- bsl_i * (1 - pmax_i * (1 - exp(-(t_weeks / t63_placebo)^pow)) - DrugEff) + drift_i * t_weeks
 
     # ------------------- Residual error -------------------------------------
     # Plasma concentrations: combined additive + proportional error common

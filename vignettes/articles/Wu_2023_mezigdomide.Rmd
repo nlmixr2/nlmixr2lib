@@ -64,13 +64,13 @@ deviations (omega for IIV, gamma for IOV). The model stores variances.
 | `lq` | log(36.8) L/h | Figure 3a, Q pop |
 | `lvp` | log(243) L | Figure 3a, V2 pop |
 | `lfdepot` | fixed(log(1)) | Figure 3a, F pop = 1 (fixed) |
-| `e_fed_highfat_fdepot` | 0.234 | Figure 3a, beta F,FOOD |
-| `e_form_mezigdomide_b_fdepot` | -0.236 | Figure 3a, beta F,FORMU |
-| `e_conmed_ppi_fdepot` | -1.06 | Figure 3a, beta F,PPI |
-| `e_fed_highfat_tlag` | 1.11 | Figure 3a, beta Tlag,FOOD |
-| `e_fed_highfat_ka` | -1.15 | Figure 3a, beta ka,FOOD |
-| `e_conmed_ppi_forma_ka` | -0.592 | Figure 3a, beta ka,PPIA |
-| `e_conmed_ppi_formb_ka` | -1.99 | Figure 3a, beta ka,PPIB |
+| `cov_fed_highfat_fdepot` | 0.234 | Figure 3a, beta F,FOOD |
+| `cov_form_mezigdomide_b_fdepot` | -0.236 | Figure 3a, beta F,FORMU |
+| `cov_conmed_ppi_fdepot` | -1.06 | Figure 3a, beta F,PPI |
+| `cov_fed_highfat_tlag` | 1.11 | Figure 3a, beta Tlag,FOOD |
+| `cov_fed_highfat_ka` | -1.15 | Figure 3a, beta ka,FOOD |
+| `cov_conmed_ppi_forma_ka` | -0.592 | Figure 3a, beta ka,PPIA |
+| `cov_conmed_ppi_formb_ka` | -1.99 | Figure 3a, beta ka,PPIB |
 | `etalcl`, `etalvc` block | 0.399^2, 0.862 x 0.399 x 0.634, 0.634^2 | Figure 3a, omega CL, omega V1, corr V1,CL |
 | `etalq` | 0.262^2 | Figure 3a, omega Q |
 | `etalvp` | 0.255^2 | Figure 3a, omega V2 |
@@ -274,9 +274,9 @@ auc_of <- function(s) typ_auc$auc[typ_auc$scenario == s]
 # Exact closed form of the F ratio: AUC = F * dose / CL.
 ini_vals <- rxode2::rxode(mod)$theta
 f_ratio <- function(fed = 0, ppi = 0, formb = 0) {
-  exp(ini_vals[["e_fed_highfat_fdepot"]] * fed +
-    ini_vals[["e_conmed_ppi_fdepot"]] * ppi +
-    ini_vals[["e_form_mezigdomide_b_fdepot"]] * formb)
+  exp(ini_vals[["cov_fed_highfat_fdepot"]] * fed +
+    ini_vals[["cov_conmed_ppi_fdepot"]] * ppi +
+    ini_vals[["cov_form_mezigdomide_b_fdepot"]] * formb)
 }
 typ_cl <- exp(ini_vals[["lcl"]])
 auc_closed <- function(dose, ...) f_ratio(...) * dose / typ_cl * 1000

@@ -1,0 +1,22 @@
+names:
+- TRAST_BL
+type: continuous
+scope: specific
+units: ug/mL
+description: Baseline serum concentration of residual unconjugated trastuzumab remaining
+  from prior trastuzumab-containing therapy, measured at the start of a subsequent
+  anti-HER2 treatment (e.g., trastuzumab emtansine). Encodes the magnitude of residual
+  HER2-site competition from a previous trastuzumab exposure.
+source_aliases:
+- alias: TBL
+  note: '`TBL` -- used in `Lu_2014_trastuzumabemtansine.R`.'
+  from: bullet
+example_models: Lu_2014_trastuzumabemtansine.R
+notes: 'Reference: used as a linear covariate on log(CL) via `exp(coef * TRAST_BL)`.
+  TRAST_BL = 0 corresponds to no detectable residual trastuzumab (reference condition
+  used in Lu 2014). Scoped specific because the covariate is meaningful only for drugs
+  that compete with trastuzumab at the HER2 binding site. Expect values clustered
+  at 0 for trastuzumab-naive patients; Lu 2014 observed 0 at the 5th percentile and
+  54 ug/mL at the 95th percentile.'
+gloss: canonical for baseline trastuzumab concentration from prior therapy
+section: Oncology

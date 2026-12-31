@@ -215,14 +215,14 @@ sim <- rxode2::rxSolve(nlme, ev_coh, returnType = "data.frame") |>
 
 ```{r fig3-compare}
 indiv <- sim |>
-  distinct(id, SARS_SEROPOS, r1, r2, r3, r4, nab0) |>
+  distinct(id, SARS_SEROPOS, kin_neutralizing_antibody, r2, r3, r4, nab0) |>
   mutate(group = ifelse(SARS_SEROPOS == 1, "Convalesced", "Naive")) |>
-  pivot_longer(c(nab0, r1, r2, r3, r4), names_to = "parameter", values_to = "value") |>
+  pivot_longer(c(nab0, kin_neutralizing_antibody, r2, r3, r4), names_to = "parameter", values_to = "value") |>
   mutate(logit_value = qlogis(value))
 
 fig3_ref <- data.frame(
   group = rep(c("Naive", "Convalesced"), each = 5),
-  parameter = rep(c("nab0", "r1", "r2", "r3", "r4"), 2),
+  parameter = rep(c("nab0", "kin_neutralizing_antibody", "r2", "r3", "r4"), 2),
   fig3_median = c(-10.5, -2.9, -2.3, -7.0, -4.6, 7.0, -6.3, -8.7, -8.2, -6.65)
 )
 
@@ -230,8 +230,8 @@ th <- nlme$theta
 iiv_sd <- sqrt(diag(nlme$omega))
 typical_logit <- function(parameter, seropos, tozinameran) {
   base <- th[[paste0("logit", parameter)]]
-  e_c <- th[[paste0("e_sars_seropos_", parameter)]]
-  e_d_name <- paste0("e_trt_tozinameran_", parameter)
+  e_c <- th[[paste0("cov_sars_seropos_", parameter)]]
+  e_d_name <- paste0("cov_trt_tozinameran_", parameter)
   e_d <- if (e_d_name %in% names(th)) th[[e_d_name]] else 0
   base + e_c * seropos + e_d * tozinameran
 }

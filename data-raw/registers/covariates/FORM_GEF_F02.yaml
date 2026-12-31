@@ -1,0 +1,39 @@
+names:
+- FORM_GEF_F02
+type: binary
+scope: specific
+units: (binary)
+description: '1 = dose record administered as gefapixant F02, the earlier wet-granulation
+  film-coated immediate-release tablet (7.5, 20, and 50 mg strengths) that contains
+  citric acid as an acidulant; 0 = dose record administered as F04 (gefapixant citrate
+  active ingredient with a 20A film coating, used in two phase I studies) or F04A
+  (gefapixant citrate with a 03K film coating, used in the phase III COUGH-1 and COUGH-2
+  trials). Per-dose-occasion indicator: within a single study the formulation is fixed,
+  but a subject in a relative-bioavailability crossover study can carry both values
+  across periods.'
+reference_category: 0 (F04 / F04A gefapixant-citrate formulations).
+source_aliases:
+- alias: FORM
+  note: '`FORM` -- Chawla 2023 codes the formulation as a categorical F02 / F04 /
+    F04A column (Table S2); the canonical name matches the indicator direction (1
+    = F02).'
+  from: bullet
+example_models: Chawla_2023_gefapixant.R
+notes: Scoped specific because the F02-vs-F04 contrast is tied to the gefapixant clinical-development
+  formulation timeline and does not generalise to other drugs. This is a *gating*
+  indicator rather than an effect-carrying covariate -- the distinguishing pattern
+  in the `FORM_*` family, where siblings such as `FORM_PEX_PHASE1` and `FORM_SUSPENSION`
+  carry their own multiplicative effect on bioavailability or absorption. When a formulation
+  indicator exists only to restrict another covariate's effect to a formulation subset,
+  encode it in `covariateData` (it IS referenced in `model()`) and state the gating
+  role explicitly in `covariateData[[FORM_GEF_F02]]$notes`. The marketed F04B formulation
+  is compositionally identical to F04A except that it omits citric acid, and was shown
+  bioequivalent to F04A, so F04B records take `FORM_GEF_F02 = 0`. The excluded F01
+  formulation predates F02 and does not appear in the analysis data set; a future
+  extraction that needs it should register a separate `FORM_GEF_F01`. For typical
+  simulations of the approved 45 mg b.i.d. chronic-cough regimen, set `FORM_GEF_F02
+  = 0` for every subject (COUGH-1 and COUGH-2 used F04A), which makes the food effect
+  inoperative.
+gloss: canonical for the gefapixant F02 wet-granulation citric-acid tablet formulation
+  indicator
+section: Formulation / assay / study

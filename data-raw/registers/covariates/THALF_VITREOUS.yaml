@@ -1,0 +1,22 @@
+names:
+- THALF_VITREOUS
+type: continuous
+scope: specific
+units: day
+description: Individual faricimab vitreous humor elimination half-life (t1/2,kVH =
+  ln(2)/kVH) predicted from the companion population PK model Diack_2024_faricimab
+example_models:
+- Diack_2024_faricimab_dme_q4w_q8w_q12w.R
+- Diack_2024_faricimab_dme_q4w_q8w.R
+- Diack_2024_faricimab_dme_q4w.R
+- Diack_2024_faricimab_namd_q8w.R
+notes: 'Reference: continuous; the reference is read from the model equations. N/a
+  -- enters linearly uncentred in the founding logistic regressions (phase 3 median
+  7.78 days in nAMD and 6.90 days in DME; Enters linearly and uncentred (days). Phase
+  3 DME median 6.90 days (95% CI 3.89-12.3 days; Table 1, Results). Used in response-adjusted
+  dosing trials where AUC or trough concentrations are confounded by the adaptive
+  dosing interval, whereas `THALF_VITREOUS = ln(2) / k_vitreous_aqueous_humour` is
+  independent of dose and dosing schedule.'
+gloss: canonical for individual vitreous elimination half-life supplied to an exposure-response
+  model
+section: Disease severity scores

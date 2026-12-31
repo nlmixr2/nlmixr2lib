@@ -1,0 +1,15 @@
+names:
+- haz_seasonal_amp
+type: paper-named-param
+role: 'Dimensionless amplitude of a single-harmonic seasonal wave on the LOG hazard
+  of a time-to-event model: `hazard = h0 * ... * exp(haz_seasonal_amp * sin(2 * pi
+  * (TCAL_START + t + haz_seasonal_phase)))`, so the hazard swings between `exp(-amp)`
+  and `exp(+amp)` times its seasonal mean level over a year. Pairs with `haz_seasonal_phase`.'
+example_models: Singh_2023_asthma_exacerbation.R
+notes: 'Linear because the amplitude is estimated on the natural scale. Distinct from
+  the circadian `<param>_circ_famp` family (`rbase_circ_famp`), which multiplies a
+  baseline by `(1 + famp * cos(...))` on a 24-hour period: this amplitude sits inside
+  an exponential and has a 1-year period. The `haz_` prefix marks a hazard-model parameter,
+  as `llam_haz` does.'
+gloss: canonical amplitude of a 1-year seasonal sine wave on a log hazard
+section: Paper-named mechanistic parameters

@@ -1,0 +1,8 @@
+names:
+- asn1
+role: AS(N-1)3' truncated antisense strand of GalNAc-conjugated siRNAs (givosiran
+  and similar). Treated as the active metabolite equipotent with the parent for RISC
+  loading and target mRNA silencing.
+example_models: Ayyar_2024_givosiran.R
+gloss: canonical AS(N-1)3' siRNA truncated antisense suffix
+section: Metabolite / sibling-drug / payload suffixes

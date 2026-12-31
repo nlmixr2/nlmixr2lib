@@ -429,7 +429,7 @@ only the **absorption** surface areas -- 140 m2 in the deep lung, 1.5 m2 in
 the airways -- which are air-facing, apical surfaces. The paper never states
 what the basal surface is.
 
-The packaged default sets the two equal (`ratioPdBasal = 1`). That choice is
+The packaged default sets the two equal (`ratio_pdbasal = 1`). That choice is
 invisible for isoniazid and pyrazinamide, which have essentially no ionisation
 gradient between blood (pH 7.4) and lung tissue (pH 6.69) and therefore sit at
 a lung:plasma ratio near one however fast the membrane is. Ethambutol is a
@@ -441,7 +441,7 @@ equilibrium in four hours is set entirely by the basal permeability**.
 scan_ratio <- function(drug, dose, nat2_slow = NULL) {
   vapply(c(1, 0.5, 0.2, 0.1, 0.05, 0.02), function(rb) {
     s <- solve_arm(drug, dose, n_dose = 5, nat2_slow = nat2_slow, tmax = 120,
-                   by = 1, params = c(ratioPdBasal = rb))
+                   by = 1, params = c(ratio_pdbasal = rb))
     r <- s[which.min(abs(s$time - (4 * 24 + 4))), ]
     r$Cmass_rl / r$Cc
   }, numeric(1))
@@ -464,7 +464,7 @@ inside its published 0.8-1.2 band and pyrazinamide close to the observed 0.83.
 That is physiologically coherent -- the alveolar absorption surface is the
 air-facing side of the epithelium, not the capillary side -- but no available
 source gives a capillary surface area, so it is **not** shipped as the
-default. `ratioPdBasal` is exposed so the question can be explored without
+default. `ratio_pdbasal` is exposed so the question can be explored without
 editing the ODEs.
 
 # Mass balance
@@ -541,7 +541,7 @@ published. The CPPGL gap is logged for acquisition.
 
 ## Ethambutol lung penetration is over-predicted
 
-Quantified in the section above. The shipped `ratioPdBasal = 1` (apical and
+Quantified in the section above. The shipped `ratio_pdbasal = 1` (apical and
 basal permeability-surface products equal) is the reading most consistent with
 Table S2 publishing a single permeability and the Methods describing a single
 in vitro-in vivo extrapolation, and it was the ratified choice. It gives
@@ -584,8 +584,8 @@ volatile compound.
   artefact of decoding the supplement's embedded equation objects; each
   segment returns its own blood concentration, which is what the model
   implements.
-* **Transporters and lung metabolism are off.** `clMet`, `clUptakeFm`,
-  `clEffluxFm`, `clUptakeMb` and `clEffluxMb` are all fixed at zero, which is
+* **Transporters and lung metabolism are off.** `clMet`, `cl_uptake_fm`,
+  `cl_efflux_fm`, `cl_uptake_mb` and `cl_efflux_mb` are all fixed at zero, which is
   the paper's base case. They are exposed so the published sensitivity
   analyses (efflux 0, 0.06, 0.6, 6, 60 L/h in Figure 5; uptake 0, 0.6, 60 L/h
   in Supplementary Figure 4) can be reproduced.

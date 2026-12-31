@@ -29,6 +29,8 @@ Clinckers_2008_MHD_rat <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lk32")
+
   compartmentData <- list(
     depot = list(
       analyte = "10,11-dihydro-10-hydroxy-carbamazepine (MHD)",

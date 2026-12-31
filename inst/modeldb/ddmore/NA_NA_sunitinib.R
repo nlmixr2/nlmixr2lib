@@ -24,6 +24,8 @@ NA_NA_sunitinib <- function() {
     "parent_integ",
     "lam_feedback"
   )
+  paper_specific_parameters <- c("llam")
+
   paper_specific_residual_sds <- c("propSd_Cc_metab")
 
   units <- list(time = "day", dosing = "mg", concentration = "mg/mL")

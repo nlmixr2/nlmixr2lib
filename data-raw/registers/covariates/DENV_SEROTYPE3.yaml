@@ -1,0 +1,18 @@
+names:
+- DENV_SEROTYPE3
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the infecting dengue virus is serotype 3 (DENV-3), 0 = any other
+  serotype. Time-fixed per subject. Sibling of [[DENV_SEROTYPE1]]; same decomposition
+  and reference-group rules.
+reference_category: 0 (another serotype). In the founding model the reference group
+  is serotype 2 or 4.
+source_aliases:
+- alias: SERO
+  note: '`SERO` (four-level 1-4; `DENV_SEROTYPE3 = (SERO == 3)`) -- used in `Ding_2024_ivermectin.R`.'
+  from: bullet
+example_models: Ding_2024_ivermectin.R
+notes: Dengue-specific. See [[DENV_SEROTYPE1]].
+gloss: canonical for infecting dengue virus serotype 3 indicator
+section: Infectious disease

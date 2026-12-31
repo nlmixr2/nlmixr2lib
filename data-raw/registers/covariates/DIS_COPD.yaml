@@ -1,0 +1,28 @@
+names:
+- DIS_COPD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with chronic obstructive pulmonary disease (clinical COPD
+  diagnosis, typically moderate-to-severe per GOLD criteria), 0 = non-COPD subject
+  (typically healthy volunteer pooled in the source analysis). Time-fixed per subject.
+reference_category: 0 (non-COPD subject; the complement group is paper-defined --
+  for Lahu 2010 the reference is the pooled phase I healthy-volunteer cohort).
+source_aliases:
+- alias: COPD
+  note: '`COPD` -- used in `Lahu_2010_roflumilast.R` (paper text covariate symbol
+    in equation 6 and 7).'
+  from: bullet
+example_models:
+- Lahu_2010_roflumilast.R
+- Facius_2018_roflumilast.R
+- Yang_2013_losmapimod.R
+- Siederer_2016_vilanterol.R
+notes: 'Used when a population PK/PD model pools healthy volunteers (with or without
+  additional non-COPD patient cohorts such as rheumatoid arthritis in Yang 2013) with
+  COPD patients and the COPD-vs-non-COPD contrast is retained either as a covariate
+  on structural PK parameters or as a switch on residual-error magnitude. Scope: specific
+  because the complement reference category and the COPD-severity inclusion criteria
+  are paper-defined.'
+gloss: canonical for chronic obstructive pulmonary disease patient indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,36 @@
+names:
+- DIS_INFECT_MILD
+type: binary
+scope: general
+units: (binary)
+description: '1 = the indication for which the anti-infective was given falls in the
+  paper''s mild-infection category; 0 = the severe-infection category. A cross-infection-type
+  grouping: each source paper assigns its own list of diagnoses (and, where applicable,
+  prophylactic indications with no active infection) to the mild and severe categories,
+  so the split is paper-defined and MUST be recorded in `covariateData[[DIS_INFECT_MILD]]$notes`
+  with the full diagnosis list on each side. Time-fixed per subject (indication at
+  admission) in the founding analysis.'
+reference_category: 0 (severe infection, as defined by the source paper).
+source_aliases:
+- alias: DIAG
+  note: '`DIAG` -- used in `Avachat_2025_vancomycin.R` (Avachat 2025 Section 3.3,
+    "DIAG = = 1 indicating a patient belongs to mild infection category"; same orientation
+    as the canonical). Severe = pneumonia, bacteremia, osteomyelitis, meningitis or
+    deep tissue infection; mild = cellulitis, surgical prophylaxis, neutropenic fever
+    or other.'
+  from: bullet
+example_models: Avachat_2025_vancomycin.R
+notes: 'Oriented on the mild category (1 = mild) so that the source coding and its
+  typical subject (severe infection) carry over unchanged; a paper that codes severe
+  = 1 maps as `DIS_INFECT_MILD = 1 - <source column>` with the coefficient sign handled
+  in the model. Distinct from [[DIS_INFECT_CSSSI_SEV]], which grades severity within
+  an already-cSSSI cohort and is specific-scope; `DIS_INFECT_MILD` spans infection
+  types and may include prophylactic use, so it is a different concept rather than
+  a widening of that entry. Distinct from [[DIS_INFECT_ACTIVE]] (any active infection
+  episode vs none) and from the type-of-infection cohort indicators such as `DIS_BACTEREMIA`
+  and `DIS_HABP`. Covariate-effect naming drops the `DIS_` prefix per the `DIS_CANCER`
+  -> `cov_cancer_*` convention: `cov_infect_mild_<param>`. Ratified by the maintainers
+  2026-11-06.'
+gloss: canonical for mild-infection indication category, cross-infection-type severity
+  grouping
+section: Disease state (cross-population indicators)

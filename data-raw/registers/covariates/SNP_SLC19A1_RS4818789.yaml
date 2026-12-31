@@ -1,0 +1,24 @@
+names:
+- SNP_SLC19A1_RS4818789
+type: binary
+scope: general
+units: (binary)
+description: Binary genotype indicator for the *SLC19A1* (reduced folate carrier RFC1,
+  the principal cellular folate / methotrexate uptake transporter) rs4818789 polymorphism.
+  1 = the subject carries at least one variant allele (heterozygous or homozygous
+  mutant, a dominant inheritance model); 0 = wild-type. Time-fixed per subject (germline
+  genotype).
+reference_category: 0 (wild-type).
+source_aliases:
+- alias: SLC19A1
+  note: '`SLC19A1` / `SLC19A1 (rs4818789)` -- Campagne 2024 (Results; Table 2 row
+    ''SLC19A1 (rs4818789) variant''; dominant model per the Table 2 footnote). Supplementary
+    Table S1 reports 67 WT / 40 HE / 10 HOM of 117 genotyped patients.'
+  from: bullet
+example_models: Campagne_2024_methotrexate_genotype.R
+notes: Member of the `SNP_<GENE>_RS<rsid>` family. Dominant-model carrier indicator.
+  Distinct from rs1051266 (the SLC19A1 G80A / His27Arg locus, a different SNP screened
+  in the same paper's Supplementary Table S1), which needs its own entry if a source
+  uses it.
+gloss: canonical for SLC19A1 rs4818789 variant-carrier indicator
+section: Pharmacogenomic SNPs

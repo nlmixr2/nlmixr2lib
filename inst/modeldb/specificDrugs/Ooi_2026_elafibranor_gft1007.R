@@ -301,9 +301,9 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     lvp <- log(77.8)
     label("Apparent peripheral volume Vp/F (L)")               # Table S3 'Vp/F (L)' 77.8 [RSE 2.79%]
 
-    e_wt_cl_q <- fixed(0.750)
+    cov_wt_cl_q <- fixed(0.750)
     label("Allometric exponent of baseline weight on CL/F and Q/F (unitless)")   # Table S3 'Baseline WT on CL (power)' 0.750 (FIX)
-    e_wt_vc_vp <- fixed(1.00)
+    cov_wt_vc_vp <- fixed(1.00)
     label("Allometric exponent of baseline weight on Vc/F and Vp/F (unitless)")  # Table S3 'Baseline WT on V (power)' 1.00 (FIX)
 
     # ==================================================================
@@ -366,25 +366,25 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     # ==================================================================
     # COVARIATE EFFECTS -- Table S3
     # ==================================================================
-    e_alt_cl <- -0.0489
+    cov_alt_cl <- -0.0489
     label("Power exponent of baseline ALT on CL/F (unitless)")                # Table S3 'Baseline ALT on CL/F (power)' -0.0489 [RSE 32.8%]
-    e_alt_vp <- -0.123
+    cov_alt_vp <- -0.123
     label("Power exponent of baseline ALT on Vp/F (unitless)")                # Table S3 'Baseline ALT on Vp/F (power)' -0.123 [RSE 35.0%]
-    e_fed_d1 <- 11.6
+    cov_fed_d1 <- 11.6
     label("Proportional increase in D1 in the fed state (fraction)")          # Table S3 'Food on D1 (proportional increase)' 11.6 [RSE 17.2%]
-    e_fed_fdepot <- 0.252
+    cov_fed_fdepot <- 0.252
     label("Proportional increase in relative bioavailability in the fed state (fraction)")  # Table S3 'Food on Frel (proportional increase)' 0.252 [RSE 19.5%]
-    e_age_vc <- 0.00487
+    cov_age_vc <- 0.00487
     label("Exponential coefficient of baseline age on Vc/F (1/year)")       # Table S3 'Baseline age on Vc/F (exponential)' 0.00487 [RSE 41.2%]
-    e_bmi_cl <- -0.00982
+    cov_bmi_cl <- -0.00982
     label("Exponential coefficient of baseline BMI on CL/F (1/(kg/m^2))")     # Table S3 'Baseline BMI on CL/F (exponential)' -0.00982 [RSE 19.0%]
-    e_bmi_vp <- -0.0227
+    cov_bmi_vp <- -0.0227
     label("Exponential coefficient of baseline BMI on Vp/F (1/(kg/m^2))")     # Table S3 'Baseline BMI on Vp/F (exponential)' -0.0227 [RSE 21.8%]
-    e_crcl_cl <- 0.00313
+    cov_crcl_cl <- 0.00313
     label("Exponential coefficient of baseline CRCL on CL/F (1/(mL/min/1.73 m^2))")  # Table S3 'Baseline CRCL on CL/F (exponential)' 0.00313 [RSE 11.6%]
-    e_sexf_q <- 0.0923
+    cov_sexf_q <- 0.0923
     label("Proportional difference in Q/F for female sex (fraction)")         # Table S3 'Female sex on Q/F (proportional increase)' 0.0923 [RSE 47.5%]
-    e_pbc_q <- 0.214
+    cov_pbc_q <- 0.214
     label("Proportional difference in Q/F in the PBC population (fraction)")  # Table S3 'PBC on Q/F (proportional increase)' 0.214 [RSE 52.9%]
 
     # ==================================================================
@@ -418,17 +418,17 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     # by whether the sample was drawn within 2.5 h of the last dose. Note the
     # 2.5 h split, versus 5 h for the parent.
     # ==================================================================
-    expSdP1Late <- 0.251
+    expSd_phase1_late <- 0.251
     label("Residual SD, phase I, >2.5 h since last dose; log scale (unitless)")     # Table S3 'RUV Phase I TSLD>2.5h (CV)' 0.251 [RSE 1.94%]
-    expSdP1Early <- 0.421
+    expSd_phase1_early <- 0.421
     label("Residual SD, phase I, <=2.5 h since last dose; log scale (unitless)")    # Table S3 'RUV Phase I TSLD<=2.5h (CV)' 0.421 [RSE 2.82%]
-    expSdP2Late <- 0.429
+    expSd_phase2_late <- 0.429
     label("Residual SD, phase II, >2.5 h since last dose; log scale (unitless)")    # Table S3 'RUV Phase II TSLD>2.5h (CV)' 0.429 [RSE 7.58%]
-    expSdP2Early <- 0.448
+    expSd_phase2_early <- 0.448
     label("Residual SD, phase II, <=2.5 h since last dose; log scale (unitless)")   # Table S3 'RUV Phase II TSLD<=2.5h (CV)' 0.448 [RSE 7.22%]
-    expSdP3Late <- 0.496
+    expSd_phase3_late <- 0.496
     label("Residual SD, phase III, >2.5 h since last dose; log scale (unitless)")   # Table S3 'RUV Phase III TSLD>2.5h (CV)' 0.496 [RSE 6.56%]
-    expSdP3Early <- 0.525
+    expSd_phase3_early <- 0.525
     label("Residual SD, phase III, <=2.5 h since last dose; log scale (unitless)")  # Table S3 'RUV Phase III TSLD<=2.5h (CV)' 0.525 [RSE 3.14%]
 
     # IIV on the residual error. The phase III early stratum is 0 (FIX) and
@@ -475,8 +475,8 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     # ------------------------------------------------------------------
     # 2. Individual formation / absorption parameters
     # ------------------------------------------------------------------
-    fdepot <- exp(lfdepotSel + etalfdepotSel) * (1 + e_fed_fdepot * FED)
-    d1 <- exp(ld1Sel + etald1Sel) * (1 + e_fed_d1 * FED)
+    fdepot <- exp(lfdepotSel + etalfdepotSel) * (1 + cov_fed_fdepot * FED)
+    d1 <- exp(ld1Sel + etald1Sel) * (1 + cov_fed_d1 * FED)
     mat <- exp(lmatSel + etalmatSel)
     ka <- 1 / mat
     # The lag time is fixed to 0 in the ELATIVE phase III study.
@@ -485,13 +485,13 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     # ------------------------------------------------------------------
     # 3. Individual disposition parameters
     # ------------------------------------------------------------------
-    cl <- exp(lcl + etalcl) * (WT / 75)^e_wt_cl_q * (ALT / 27)^e_alt_cl *
-      exp(e_bmi_cl * (BMI - 26.44)) * exp(e_crcl_cl * (CRCL - 97.49))
-    vc <- exp(lvc + etalvc) * (WT / 75)^e_wt_vc_vp * exp(e_age_vc * (AGE - 44))
-    q <- exp(lq + etalq) * (WT / 75)^e_wt_cl_q *
-      (1 + e_sexf_q * SEXF) * (1 + e_pbc_q * DIS_PBC)
-    vp <- exp(lvp + etalvp) * (WT / 75)^e_wt_vc_vp * (ALT / 27)^e_alt_vp *
-      exp(e_bmi_vp * (BMI - 26.44))
+    cl <- exp(lcl + etalcl) * (WT / 75)^cov_wt_cl_q * (ALT / 27)^cov_alt_cl *
+      exp(cov_bmi_cl * (BMI - 26.44)) * exp(cov_crcl_cl * (CRCL - 97.49))
+    vc <- exp(lvc + etalvc) * (WT / 75)^cov_wt_vc_vp * exp(cov_age_vc * (AGE - 44))
+    q <- exp(lq + etalq) * (WT / 75)^cov_wt_cl_q *
+      (1 + cov_sexf_q * SEXF) * (1 + cov_pbc_q * DIS_PBC)
+    vp <- exp(lvp + etalvp) * (WT / 75)^cov_wt_vc_vp * (ALT / 27)^cov_alt_vp *
+      exp(cov_bmi_vp * (BMI - 26.44))
 
     kel <- cl / vc
     k12 <- q / vc
@@ -524,9 +524,9 @@ Ooi_2026_elafibranor_gft1007 <- function() {
     isPh1 <- 1 - isPh2 - isPh3
 
     expSdSel <-
-      isPh1 * (isEarly * expSdP1Early + isLate * expSdP1Late) +
-      isPh2 * (isEarly * expSdP2Early + isLate * expSdP2Late) +
-      isPh3 * (isEarly * expSdP3Early + isLate * expSdP3Late)
+      isPh1 * (isEarly * expSd_phase1_early + isLate * expSd_phase1_late) +
+      isPh2 * (isEarly * expSd_phase2_early + isLate * expSd_phase2_late) +
+      isPh3 * (isEarly * expSd_phase3_early + isLate * expSd_phase3_late)
 
     # The phase III early stratum has IIV on the residual error fixed to 0.
     etaruvSel <-

@@ -1,0 +1,27 @@
+names:
+- SNP_GSTA1_RS3957356
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *GSTA1* promoter single-nucleotide
+  polymorphism -52G>A (rs3957356), the marker of the reduced-promoter-activity *GSTA1\*B*
+  haplotype. 1 = the variant was detected (at least one A allele); 0 = not detected.
+  Time-fixed per subject (germline genotype).
+reference_category: 0 (variant not detected).
+source_aliases:
+- alias: GSTA1
+  note: '`GSTA1` / "GSTA1 SNP" / "GSTA1 52G>A" -- Dadkhah 2022 (Section 2.3 genotyping
+    by the Ansari et al. method; Section 2.5 categorical covariates coded 0/1; Table
+    1 row ''GSTA1 52G>A'' 28 of 37 = 75.7%; Section 3.3 equation (2) ''for GSTA1''
+    / ''for non-GSTA1''). The paper does not separate heterozygous from homozygous
+    carriers. No value transformation is needed.'
+  from: bullet
+example_models: Dadkhah_2022_busulfan.R
+notes: Member of the `SNP_<GENE>_RS<rsid>` family. Distinct from `GSTA1_RM` / `GSTA1_PM`,
+  which classify a four-locus promoter diplotype into metabolizer groups (Nava 2018)
+  and cannot be derived from this single locus; and from the -69C>T locus rs3957357,
+  which is in strong linkage with rs3957356 but is a different SNP and needs its own
+  entry if a source uses it. Distinct from `GST_BL_NMOL_MIN_ML`, the measured glutathione-S-transferase
+  activity phenotype.
+gloss: canonical for GSTA1 -52G>A (rs3957356) variant-carrier indicator
+section: Concomitant / prior medication

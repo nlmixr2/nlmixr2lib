@@ -1,0 +1,26 @@
+names:
+- CP_BASMISANIL_NGML
+type: continuous
+scope: specific
+units: ng/mL
+description: Total plasma concentration of basmisanil (RO5186582; highly selective
+  GABAA-alpha5 subunit negative allosteric modulator) supplied directly as a covariate
+  column rather than computed from a coupled PK model. Used in PD-only concentration-occupancy
+  (Emax) models of in vivo GABAA-alpha5 receptor occupancy.
+example_models:
+- Hipp_2021_basmisanil_rat.R
+- Hipp_2021_basmisanil_human.R
+notes: 'Reference: enters as the driving concentration of the direct Emax expression
+  `occupancy = emax * CP_BASMISANIL_NGML / (CP_BASMISANIL_NGML + ec50)` (Hipp 2021;
+  EC50 544 ng/mL total plasma in rat, 541 ng/mL total plasma in human). Set to 0 for
+  drug-free / baseline records (occupancy is then 0). Reference values observed (Hipp
+  2021 Supplementary Table S5, human PET): total plasma 111-3350 ng/mL across single
+  oral doses of 20-1000 mg, with hippocampal occupancy 27-95%. Specific scope; basmisanil-specific,
+  total-plasma basis. Follows the `CP_<drug>_<units>` precedent (`CP_SEMBRAGILINE_NGML`,
+  `CP_MORPH_NGML`, `CP_FBX_NGML`). A separate covariate `CP_BASMISANIL_NM` carries
+  the nominal in vitro incubation concentration (nM) for the functional sibling model
+  `Hipp_2021_basmisanil_invitro.R` and must not be conflated with this plasma concentration.
+  No basmisanil population PK model exists in the nlmixr2lib registry; users must
+  supply the concentration externally.'
+gloss: canonical for total basmisanil plasma concentration as a PD driver
+section: Drug exposure metrics

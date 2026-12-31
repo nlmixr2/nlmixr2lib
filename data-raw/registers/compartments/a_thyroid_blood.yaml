@@ -1,0 +1,18 @@
+names:
+- a_thyroid_blood
+role: Vascular sub-compartment of a diffusion-limited thyroid. Exchanges with the
+  systemic blood pool by perfusion (`Q_thy`) and with the thyroid tissue sub-compartment
+  by passive diffusion across a permeability-area product (`PA_thy`). Because it is
+  blood, it carries no tissue:blood partition coefficient.
+source_aliases:
+- alias: Athyblood
+  note: '`Athyblood` / `Cthyblood` -- Decrane 2023 (paper p. 3).'
+  from: bullet
+example_models:
+- Decrane_2023_oxyfluorfen_rat.R
+- Decrane_2023_oxyfluorfen_human.R
+notes: Paired with `a_thyroid_tissue`; a thyroid split into these two states is the
+  standard structure in the thyroid-disruptor / HPT-axis modelling family (Ekerot
+  2013, Willemin & Lumen 2017, Handa 2021).
+gloss: canonical PBPK thyroid vascular sub-compartment
+section: PBPK organ-amount compartments (a_<organ> namespace)

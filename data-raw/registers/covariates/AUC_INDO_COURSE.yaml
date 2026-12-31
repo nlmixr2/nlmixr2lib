@@ -1,0 +1,21 @@
+names:
+- AUC_INDO_COURSE
+type: continuous
+scope: specific
+units: ug*h/mL
+description: Per-course area under the plasma indomethacin concentration-time curve
+  from the first dose of a treatment course to 12 h after its last dose (about 36
+  h for three doses 12 h apart). Not dose-normalised. Supplied as a data column, typically
+  an empirical-Bayes prediction from a population PK model; includes any carry-over
+  from earlier courses.
+source_aliases:
+- alias: AUCcourse
+  note: '`AUCcourse` -- Yeung 2025 Table 2 and Figure 3.'
+  from: bullet
+example_models: Yeung_2025_indomethacin_pda.R
+notes: 'Reference: enters a logistic regression linearly and uncentred. Yeung 2025
+  Figure 3 median roughly 35-40 ug*h/mL. Member of the `AUC_<DRUG>` family with a
+  window qualifier, parallel to `AUC_INDO` per the `AUC_EMPA` Notes (a different exposure
+  metric registers a parallel canonical rather than overloading one).'
+gloss: canonical for per-course AUC of indomethacin
+section: Drug exposure metrics

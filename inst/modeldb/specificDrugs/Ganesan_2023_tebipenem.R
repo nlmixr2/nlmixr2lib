@@ -124,7 +124,7 @@ Ganesan_2023_tebipenem <- function() {
       reference_category = paste(
         "0 (fasted). Ganesan 2023 Eq. 6 uses the complementary FAST flag;",
         "FED = 1 - FAST, so the structural lka is the fasted typical value",
-        "3.04 1/h and the fed state is reached via e_fed_ka."
+        "3.04 1/h and the fed state is reached via cov_fed_ka."
       ),
       notes = paste(
         "Only the food-effect cohorts of study 101 contribute fed",
@@ -324,7 +324,7 @@ Ganesan_2023_tebipenem <- function() {
     # ---------------------------------------------------------------
 
     # Absorption. Ka is a fasted/fed switch (Eq. 6). lka carries the
-    # FASTED typical value; e_fed_ka moves it to the fed value. See the
+    # FASTED typical value; cov_fed_ka moves it to the fed value. See the
     # FED covariateData note: Table 2's two Ka row labels are transposed
     # relative to Eq. 6, the Results narrative ("the presence of food
     # slowed the rate of tebipenem absorption"), and Figure 1.
@@ -332,7 +332,7 @@ Ganesan_2023_tebipenem <- function() {
 
     # Clearance. CL/F is the sum of an additive non-renal and renal arm
     # (Eq. 1-3), unlike the more common single-CL parameterization.
-    lcl_nonren <- log(15.6);      label("Non-renal clearance CL_NR at the reference CRCL of 79.32 mL/min/1.73 m^2 (L/h)")  # Ganesan 2023 Table 2 CL_NR = 15.6 L/h (%SEM 5.87; SIR mean 15.7, 90% CI [14.4, 17.1]). Eq. 1 prints 10.2 for this coefficient -- see the vignette Errata; 15.6 is used because it is the value in the parameter table, is corroborated three ways by the SIR resample statistics, and is the only one of the two that reproduces the published Table 3 CL/F and AUC0-24 medians for the 600 mg q8h cohort (n = 595)
+    lcl_nonrenal <- log(15.6);      label("Non-renal clearance CL_NR at the reference CRCL of 79.32 mL/min/1.73 m^2 (L/h)")  # Ganesan 2023 Table 2 CL_NR = 15.6 L/h (%SEM 5.87; SIR mean 15.7, 90% CI [14.4, 17.1]). Eq. 1 prints 10.2 for this coefficient -- see the vignette Errata; 15.6 is used because it is the value in the parameter table, is corroborated three ways by the SIR resample statistics, and is the only one of the two that reproduces the published Table 3 CL/F and AUC0-24 medians for the 600 mg q8h cohort (n = 595)
     lcl_renal  <- log(21.1);      label("Maximum renal clearance CL_R,MAX (L/h)")                                   # Ganesan 2023 Table 2 CL_R,MAX = 21.1 L/h (%SEM 5.96); Eq. 2 numerator
 
     # Sigmoidal (Hill) relationship between creatinine clearance and the
@@ -353,15 +353,15 @@ Ganesan_2023_tebipenem <- function() {
     # register codes DIS_HEALTHY = 1 - Infected, the coefficients below
     # keep the Table 2 signs and multiply DIS_HEALTHY directly.
     # ---------------------------------------------------------------
-    e_crcl_cl_nonren <- 0.722;    label("Power exponent: CRCL on the non-renal clearance arm (unitless)")           # Ganesan 2023 Table 2 CL_NR, CLcr power = 0.722 (%SEM 5.92); Eq. 1
-    e_bsa_cl         <- 0.479;    label("Linear BSA slope on total CL/F, centered at 1.86 m^2 (1/m^2)")           # Ganesan 2023 Table 2 CL/F:BSA (slope) = 0.479 (%SEM 21.0); Eq. 3
-    e_ht_vc          <- 2.09;     label("Power exponent: height on Vc/F, referenced to 169 cm (unitless)")          # Ganesan 2023 Table 2 Vc/F:HTCM (power) = 2.09 (%SEM 24.7); Eq. 4
-    e_healthy_vc     <- -0.290;   label("Fractional shift in Vc/F for healthy subjects vs infected patients (unitless)")       # Ganesan 2023 Table 2 Vc/F:Infection status = -0.29 (%SEM 20.4); Eq. 4 term [1 - 0.290 * (1 - Infected)]
-    e_bsa_vp         <- 0.491;    label("Linear BSA slope on Vp/F, centered at 1.86 m^2 (1/m^2)")                 # Ganesan 2023 Table 2 Vp/F:BSA (slope) = 0.491 (%SEM 21.3); Eq. 5
-    e_healthy_vp     <- -0.245;   label("Fractional shift in Vp/F for healthy subjects vs infected patients (unitless)")       # Ganesan 2023 Table 2 Vp/F:Infection status = -0.245 (%SEM 19.7); Eq. 5 term [1 - 0.245 * (1 - Infected)]
-    e_fed_ka         <- 1.23 / 3.04 - 1; label("Fractional shift in Ka in the fed state vs fasted (unitless)")                 # Ganesan 2023 Eq. 6: Ka = 3.04 fasted, 1.23 fed; 1.23 / 3.04 - 1 = -0.5954 reproduces both printed values exactly
-    e_healthy_ka     <- 0.368;    label("Fractional shift in Ka for healthy subjects vs infected patients (unitless)")         # Ganesan 2023 Table 2 Ka:Infection status = 0.368 (%SEM 39.4); Eq. 6 term [1 + 0.368 * (1 - Infected)]
-    e_dose_ka        <- -0.478;   label("Fractional shift in Ka per 1200 mg of dose, study 104 only (unitless)")               # Ganesan 2023 Table 2 Ka:Dose effect = -0.478 (%SEM 3.45); Eq. 6 term [1 - 0.478 * (DOSEMG / 1200) * S104]
+    cov_crcl_cl_nonrenal <- 0.722;    label("Power exponent: CRCL on the non-renal clearance arm (unitless)")           # Ganesan 2023 Table 2 CL_NR, CLcr power = 0.722 (%SEM 5.92); Eq. 1
+    cov_bsa_cl         <- 0.479;    label("Linear BSA slope on total CL/F, centered at 1.86 m^2 (1/m^2)")           # Ganesan 2023 Table 2 CL/F:BSA (slope) = 0.479 (%SEM 21.0); Eq. 3
+    cov_ht_vc          <- 2.09;     label("Power exponent: height on Vc/F, referenced to 169 cm (unitless)")          # Ganesan 2023 Table 2 Vc/F:HTCM (power) = 2.09 (%SEM 24.7); Eq. 4
+    cov_healthy_vc     <- -0.290;   label("Fractional shift in Vc/F for healthy subjects vs infected patients (unitless)")       # Ganesan 2023 Table 2 Vc/F:Infection status = -0.29 (%SEM 20.4); Eq. 4 term [1 - 0.290 * (1 - Infected)]
+    cov_bsa_vp         <- 0.491;    label("Linear BSA slope on Vp/F, centered at 1.86 m^2 (1/m^2)")                 # Ganesan 2023 Table 2 Vp/F:BSA (slope) = 0.491 (%SEM 21.3); Eq. 5
+    cov_healthy_vp     <- -0.245;   label("Fractional shift in Vp/F for healthy subjects vs infected patients (unitless)")       # Ganesan 2023 Table 2 Vp/F:Infection status = -0.245 (%SEM 19.7); Eq. 5 term [1 - 0.245 * (1 - Infected)]
+    cov_fed_ka         <- 1.23 / 3.04 - 1; label("Fractional shift in Ka in the fed state vs fasted (unitless)")                 # Ganesan 2023 Eq. 6: Ka = 3.04 fasted, 1.23 fed; 1.23 / 3.04 - 1 = -0.5954 reproduces both printed values exactly
+    cov_healthy_ka     <- 0.368;    label("Fractional shift in Ka for healthy subjects vs infected patients (unitless)")         # Ganesan 2023 Table 2 Ka:Infection status = 0.368 (%SEM 39.4); Eq. 6 term [1 + 0.368 * (1 - Infected)]
+    cov_dose_ka        <- -0.478;   label("Fractional shift in Ka per 1200 mg of dose, study 104 only (unitless)")               # Ganesan 2023 Table 2 Ka:Dose effect = -0.478 (%SEM 3.45); Eq. 6 term [1 - 0.478 * (DOSEMG / 1200) * S104]
 
     # ---------------------------------------------------------------
     # Interindividual variability. Ganesan 2023 Table 2 reports the
@@ -430,29 +430,29 @@ Ganesan_2023_tebipenem <- function() {
     #      CL/F  = (CL_NR + CL_R) * [1 + 0.479 * (BSA - 1.86)]
     # The BSA factor and the log-normal IIV act on the summed clearance,
     # so they are applied identically to both arms.
-    cl_bsa    <- 1 + e_bsa_cl * (BSA - 1.86)
-    cl_nonren <- exp(lcl_nonren) * (CRCL / 79.32)^e_crcl_cl_nonren * cl_bsa * exp(eta_cl)
+    cl_bsa    <- 1 + cov_bsa_cl * (BSA - 1.86)
+    cl_nonrenal <- exp(lcl_nonrenal) * (CRCL / 79.32)^cov_crcl_cl_nonrenal * cl_bsa * exp(eta_cl)
     cl_renal  <- exp(lcl_renal) *
       CRCL^hill_cl_renal / (CRCL^hill_cl_renal + crcl50_cl_renal^hill_cl_renal) *
       cl_bsa * exp(eta_cl)
 
     # 4. Volumes, Ganesan 2023 Eq. 4-5, and distributional clearance.
-    vc <- exp(lvc + etalvc) * (HT / 169)^e_ht_vc * (1 + e_healthy_vc * DIS_HEALTHY)
-    vp <- exp(lvp + etalvp) * (1 + e_bsa_vp * (BSA - 1.86)) * (1 + e_healthy_vp * DIS_HEALTHY)
+    vc <- exp(lvc + etalvc) * (HT / 169)^cov_ht_vc * (1 + cov_healthy_vc * DIS_HEALTHY)
+    vp <- exp(lvp + etalvp) * (1 + cov_bsa_vp * (BSA - 1.86)) * (1 + cov_healthy_vp * DIS_HEALTHY)
     q  <- exp(lq)
 
     # 5. Absorption rate constant, Ganesan 2023 Eq. 6. The same Ka
     # governs every transfer in the depot -> transit -> transit ->
     # central chain (supplemental Figure S3).
     ka <- exp(lka + etalka + iov_ka) *
-      (1 + e_fed_ka * FED) *
-      (1 + e_healthy_ka * DIS_HEALTHY) *
-      (1 + e_dose_ka * (DOSE_TBPPI_MG / 1200) * STUDY_SPR994_104)
+      (1 + cov_fed_ka * FED) *
+      (1 + cov_healthy_ka * DIS_HEALTHY) *
+      (1 + cov_dose_ka * (DOSE_TBPPI_MG / 1200) * STUDY_SPR994_104)
 
     # 6. Micro-constants. The renal and non-renal arms are parallel
     # elimination pathways out of the central compartment; only the
     # renal arm feeds the urine compartment.
-    kel_nonren <- cl_nonren / vc
+    kel_nonren <- cl_nonrenal / vc
     kel_renal  <- cl_renal / vc
     k12        <- q / vc
     k21        <- q / vp

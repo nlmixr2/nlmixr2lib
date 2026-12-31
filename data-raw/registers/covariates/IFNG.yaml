@@ -1,0 +1,38 @@
+names:
+- IFNG
+type: continuous
+scope: general
+units: pg/mL
+description: 'Total (free plus therapeutic-antibody-bound) serum or plasma interferon-gamma
+  (IFN-gamma) concentration. Type II interferon produced by activated T cells and
+  NK cells; the driver cytokine of the hyperinflammatory feedback loop in haemophagocytic
+  lymphohistiocytosis (HLH) and macrophage activation syndrome (MAS), and the pharmacological
+  target of anti-IFN-gamma antibodies. Both baseline and time-varying usages are covered;
+  document per-model in `covariateData[[IFNG]]$notes` which applies, and whether the
+  assay measures free or total (drug-bound plus free) IFN-gamma. Units: equivalent
+  to ng/L; the two labels are numerically equivalent.'
+source_aliases:
+- alias: IFNg
+  note: '`IFNg`, `IFN-gamma`, `IFNgamma`, `TIFNG` -- punctuation and spelling variants
+    seen in publication tables; `TIFN` denotes *total* IFN-gamma explicitly in the
+    Jacqmin 2022 primary-HLH control stream.'
+  from: bullet
+example_models: Brossard_2025_emapalumab.R
+notes: 'Reference: used with power scaling `(IFNG / ref)^exponent`. Reference values
+  observed: 1e6 pg/mL (Brossard 2025 / Brossard & Laveille 2024, the normalisation
+  point at which the target-mediated clearance component `CLNL` is tabulated). Direct
+  sibling of the existing `IL6` and `IL22` serum-cytokine canonicals and registered
+  on the same terms, but a biologically distinct mediator and NOT an alias of either:
+  IFN-gamma is the sole type II interferon, signals through IFNGR1/IFNGR2-JAK1/JAK2-STAT1,
+  and is measured on its own assay. As with `IL6` under anti-IL-6R therapy, an anti-IFN-gamma
+  antibody (emapalumab) causes measured *total* IFN-gamma to rise sharply after the
+  first dose because the antibody-cytokine complex clears more slowly than free cytokine
+  -- so a post-dose IFN-gamma column for these drugs is a drug-perturbed quantity,
+  not a stable baseline covariate, and the free/total distinction is load-bearing.
+  Above roughly 10,000 pg/mL, total IFN-gamma drives target-mediated disposition of
+  emapalumab; below it, emapalumab clearance is effectively linear. Distinct from
+  `BGENE21` / `BGENE21_HIGH`, which are *type I* interferon transcriptomic signature
+  scores rather than a measured type II cytokine concentration, and from `CONMED_IFNALPHA`
+  / `CONMED_IFNB1A`, which flag coadministration of exogenous interferon products.'
+gloss: canonical for total serum interferon-gamma concentration
+section: Inflammation markers

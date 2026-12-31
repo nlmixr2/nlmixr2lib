@@ -1,0 +1,11 @@
+names:
+- sd50
+type: paper-named-param
+role: Concentration where log-scale residual SD is midway between low and high asymptotes.
+example_models:
+- Gibiansky_2019_obinutuzumab.R
+- Gibiansky_2021_rituximab.R
+- Ide_2020_elotuzumab.R
+gloss: canonical concentration where log-scale residual SD is midway between low and
+  high asymptotes
+section: Paper-named mechanistic parameters

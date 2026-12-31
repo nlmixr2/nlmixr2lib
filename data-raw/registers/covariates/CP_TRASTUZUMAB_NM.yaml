@@ -1,0 +1,31 @@
+names:
+- CP_TRASTUZUMAB_NM
+type: continuous
+scope: specific
+units: nM
+description: Instantaneous trastuzumab concentration in cardiac interstitial fluid,
+  supplied directly as a time-varying covariate column rather than computed from a
+  coupled PK model. Used in cardiotoxicity-biomarker models whose drug effect acts
+  on cardiomyocytes, where the relevant exposure is the tissue interstitial concentration,
+  not plasma.
+source_aliases:
+- alias: CTmab
+  note: '`CTmab` -- the regressor name in the deposited Yu 2025 Monolix "Human BNP
+    model" code.'
+  from: bullet
+example_models: Yu_2025_doxorubicin_trastuzumab_bnp_human.R
+notes: 'Reference: enters the additive BNP-production stimulus `1 + fsct * sbnp2 *
+  CP_TRASTUZUMAB_NM + ...` of the Yu 2025 clinical BNP model; 0 before the first infusion.
+  Specific scope; trastuzumab-specific. Follows the `CP_<drug>_<units>` family. **Cardiac
+  interstitial fluid, not plasma**: the founding paper simulated it with the Glassman
+  and Balthasar 2016 human mAb PBPK model (J Pharmacokinet Pharmacodyn 43:427-446),
+  and IgG interstitial concentrations sit well below plasma, so a plasma concentration
+  overstates the driver. Neither that PBPK model nor the simulated cardiac profile
+  is published with the founding paper, and no trastuzumab model in the registry produces
+  a cardiac interstitial concentration; users supply their own trajectory. The registry''s
+  trastuzumab popPK models (e.g. `Bruno_2005_trastuzumab.R`) report serum concentrations
+  in ug/mL; trastuzumab is about 148 kDa (Herceptin label), so 1 ug/mL is about 6.8
+  nM. Distinct from the in-vitro applied-concentration sibling `CONC_TRASTUZUMAB_NM`.'
+gloss: canonical for instantaneous trastuzumab cardiac interstitial-fluid concentration
+  as a time-varying PD driver
+section: Drug exposure metrics

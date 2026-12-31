@@ -1,0 +1,47 @@
+names:
+- ppc
+type: paper-named-param
+role: Steady-state ratio of the effect-compartment concentration to the central (plasma)
+  concentration in a Sheiner-style effect-compartment model, `d Ce / dt = ke0 * (ppc
+  * Cc - Ce)` (unitless fraction). Unlike a plain effect compartment, where the steady-state
+  ratio is 1 by construction, `ppc` scales the driving concentration so the effect
+  compartment equilibrates to a fraction (or multiple) of plasma -- the standard way
+  to describe tissue penetration when only a delayed, partitioned site-of-action concentration
+  is measured. Inside `model` the bare name is `ppc`; the log-transformed `lkp_csf`
+  form is used in `ini`, since the coefficient is strictly positive.
+source_aliases:
+- alias: PPC
+  note: '`PPC` -- Abdelgawad 2024 paper and control-stream notation (`PPC plasma-CSF`).'
+  from: bullet
+- alias: Rcb
+  note: '`Rcb` -- Ojara 2024 notation for the lamivudine milk-to-plasma concentration
+    ratio, the gain of a breast-milk partitioned effect compartment (`dA3/dt = Kcb
+    * (Rcb * A2/VC - A3)`).'
+  from: bullet
+example_models:
+- Ojara_2024_lamivudine.R
+- Franken_2022_tacrolimus.R
+- Jayachandran_2026_rifapentine.R
+- VanWart_2025_tobramycin.R
+- Abdelgawad_2024_linezolid.R
+- Kane_2021_fosfomycin.R
+- Kane_2021_fosfomycin_adult.R
+notes: 'When the partitioned effect compartment is a named tissue and the reference
+  phase is plasma, the ratio is a member of the `kp_<tissue>` family instead: the
+  CSF models (`Abdelgawad_2024_linezolid.R`, `Kane_2021_fosfomycin.R`) carry it as
+  `lkp_csf` / `logitkp_csf`. Distinct from `ke0`, which sets how fast the effect compartment
+  equilibrates, whereas `ppc` sets the level it equilibrates to; a model with a partitioned
+  effect compartment needs both. Distinct from the PBPK `kpu<n>` family (clustered
+  unbound tissue-to-plasma partition coefficients derived from tissue composition),
+  which are physiologic constants of a whole-body model rather than an estimated effect-compartment
+  parameter. Covariate effects on `ppc` follow the standard `cov_<cov>_ppc` shape. **Lactation
+  models: `ppc` is the right canonical when a milk-to-plasma ratio is the gain of
+  a partitioned effect compartment**, and is distinct from the two other lactation
+  ratio canonicals -- use `cmpr`/`lcmpr` when the milk observable is derived purely
+  algebraically (`Cmilk <- cmpr * Cc`, no milk state), and `kp_milk` when the paper
+  supplies a mechanistic partition coefficient entering a central-to-milk micro-rate
+  constant (`k = (q_milk / vc) * kp_milk`). All three generate a milk:plasma concentration
+  ratio at pseudo-equilibrium; the discriminator is which structure the paper actually
+  parameterised.'
+gloss: canonical effect-compartment pseudo-partition coefficient
+section: Paper-named mechanistic parameters

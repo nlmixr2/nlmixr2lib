@@ -1,0 +1,25 @@
+names:
+- madrs
+role: The absolute Montgomery-Asberg Depression Rating Scale (MADRS) total score (0-60
+  points) as a modelled PD state or output. Higher is more severe, so an antidepressant
+  drives it DOWN. The absolute-score companion that the `madrsenh` entry reserves
+  by name ("A future model fitting the ABSOLUTE MADRS reading should register a companion
+  `madrs`").
+source_aliases:
+- alias: MADRS
+  note: '`MADRS`, `EFF` / `A(7)` (the turnover compartment of the Abuhelwa 2022 NONMEM
+    code).'
+  from: header
+- alias: EFF
+  note: '`MADRS`, `EFF` / `A(7)` (the turnover compartment of the Abuhelwa 2022 NONMEM
+    code).'
+  from: header
+example_models: Abuhelwa_2022_ketamine_madrs.R
+notes: Distinct from `madrsenh` (percentage reduction from baseline, positive for
+  improvement) and from the covariate `SCORE_MADRS` (an observed reading used as an
+  input). A raw change-from-baseline endpoint should register `madrscfb`, as the `madrsenh`
+  entry also reserves. Response and remission summaries (>= 50 percent reduction from
+  baseline; MADRS <= 10) are derived from this state downstream rather than being
+  separate outputs.
+gloss: canonical absolute MADRS total-score PD state
+section: Depression-severity clinical scores

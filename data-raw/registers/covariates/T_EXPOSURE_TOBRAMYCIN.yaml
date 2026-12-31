@@ -1,0 +1,20 @@
+names:
+- T_EXPOSURE_TOBRAMYCIN
+type: continuous
+scope: specific
+units: h
+description: Length of time, in hours, for which tobramycin is supplied to an in-vitro
+  system, starting at model time 0; after it the supply stops. Constant per experiment.
+  For continuous exposure supply a value beyond the end of the simulation.
+example_models:
+- Roychowdhury_2023_tobramycin.R
+- Roychowdhury_2023_tobramycin_colistin.R
+notes: 'Reference: continuous; used structurally rather than as a centred covariate.
+  Auto-approved member of the `T_<event>` family; like `T_PATCH_WEAR` it carries the
+  duration of the event rather than a time since it. Paired with `CONC_TOBRAMYCIN_MGL`,
+  which holds the concentration supplied during the exposure. The founding models
+  return NaN when `betadiff * T_EXPOSURE_TOBRAMYCIN < 0.2` (exposures shorter than
+  about 1 h), outside the accuracy range of their truncated post-exposure series.'
+gloss: canonical for duration of an in-vitro tobramycin exposure starting at model
+  time zero
+section: Disease / treatment history

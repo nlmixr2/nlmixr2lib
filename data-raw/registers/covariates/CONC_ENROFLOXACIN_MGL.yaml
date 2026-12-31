@@ -1,0 +1,34 @@
+names:
+- CONC_ENROFLOXACIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Static (time-invariant) enrofloxacin concentration applied to the broth
+  of an in-vitro time-kill experiment, supplied as an exogenous covariate that drives
+  a bacterial kill rate. Distinct from a state-derived plasma concentration (`Cc`):
+  this is an applied experimental concentration in the in-vitro matrix.'
+source_aliases:
+- alias: Ce
+  note: Wei 2023 (Front Pharmacol 14:1226936) writes `Ce` in the static Emax kill-rate
+    equation (Materials and methods, 'Exposure to a static concentration of antibiotic')
+    and tested 0, 0.5, 1, 2, 4 and 8x MIC (Figure 1A); `Cenrofloxacin` in `Wen_2016_enrofloxacin_MIC0p01.R`.
+  from: header
+- alias: Cenrofloxacin
+  note: Wei 2023 (Front Pharmacol 14:1226936) writes `Ce` in the static Emax kill-rate
+    equation (Materials and methods, 'Exposure to a static concentration of antibiotic')
+    and tested 0, 0.5, 1, 2, 4 and 8x MIC (Figure 1A); `Cenrofloxacin` in `Wen_2016_enrofloxacin_MIC0p01.R`.
+  from: header
+example_models:
+- Wei_2023_enrofloxacin_killrate.R
+- Wen_2016_enrofloxacin_MIC0p01.R
+- Wen_2016_enrofloxacin_MIC1p5.R
+- Wen_2016_enrofloxacin_MIC2p0.R
+notes: 'Reference: set to 0 for the drug-free control, where the sigmoid Emax kill
+  rate is 0. Specific scope because the value is bound to enrofloxacin and to the
+  in-vitro assay design. Member of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL`
+  family (siblings `CONC_DORIPENEM_MGL`, `CONC_CARBENICILLIN_MGL`, `CONC_RIFAMPICIN_MGL`,
+  ...). Supply the absolute concentration, not the MIC multiple: the fitted EC50 is
+  in ug/mL.'
+gloss: canonical for static in-vitro enrofloxacin concentration driving an antibacterial
+  kill-rate model
+section: Drug exposure metrics

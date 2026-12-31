@@ -1,0 +1,37 @@
+names:
+- CONMED_PROPOFOL_CC
+type: continuous
+scope: specific
+units: ug/mL
+description: 'Time-varying measured plasma concentration of propofol administered
+  concomitantly as the intravenous general-anaesthetic agent, supplied as a covariate
+  column rather than computed from a coupled propofol PK model. Used as the perpetrator
+  exposure in models where propofol modifies the disposition of another drug -- Li
+  2024 found that measured propofol concentration explains the reduced norepinephrine
+  clearance seen under general anaesthesia better than the accompanying fall in cardiac
+  output does, consistent with propofol''s inhibition of the norepinephrine transporter.
+  Set to 0 whenever no propofol is on board (awake phase, before induction, after
+  full washout), which collapses the exponential effect term to 1. Units: document
+  per-model via `covariateData[[CONMED_PROPOFOL_CC]]$units` if a different exposure
+  unit is reported.'
+source_aliases:
+- alias: CPROP
+  note: '`CPROP` (Li 2024 Table 3 covariate-effect row "CPROP~CL" and Results 3.2;
+    per-record measured propofol plasma concentration in ug/mL, same orientation as
+    the canonical, no value transformation).'
+  from: bullet
+example_models: Li_2024_norepinephrine.R
+notes: 'Reference: 0 (no propofol administered). Reference values observed: median
+  measured propofol concentration during Eleveld-model target-controlled maintenance
+  anaesthesia was 3.53 ug/mL in Li 2024''s healthy-volunteer cohort; a typical maintenance
+  target is 3 ug/mL and a high target 6 ug/mL. Follows the registered `CONMED_<drug>_CC`
+  family (`CONMED_RIF_CC`, `CONMED_INH_CC`, `CONMED_MER_CC`,...) for the time-varying
+  concentration of a co-administered named drug, with the full INN spelled out as
+  in `CONMED_SILDENAFIL_NMETAB_CC` because a `PROP` abbreviation would collide with
+  propranolol and propranolol-like INNs. Distinct from `CEFFECT`, which carries the
+  propofol *effect-site* concentration acting as the PD driver of propofol''s own
+  anaesthetic effect (`Koo_2012_propofol.R`); `CONMED_PROPOFOL_CC` is a measured *plasma*
+  concentration acting as a perpetrator on a different drug''s PK. Also distinct from
+  the binary `CONMED_SEVO` / volatile-agent indicators, which carry no magnitude information.'
+gloss: canonical for measured plasma concentration of co-administered propofol
+section: Concomitant / prior medication

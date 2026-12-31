@@ -1,0 +1,10 @@
+names:
+- complex_bbb_lum
+role: Drug-TfR complex on the luminal (blood) face of the BBB; formed from `brain_vascular`
+  drug and luminal BBB TfR, transcytosed to the abluminal face at `ktrans`, and internalized
+  at `kint`.
+example_models:
+- Muliaditan_2025_mab_mpbpk_human.R
+- Muliaditan_2025_mab_mpbpk_nhp.R
+gloss: canonical mPBPK drug-TfR complex, BBB luminal
+section: Muliaditan 2025 TfR-mediated brain mPBPK states

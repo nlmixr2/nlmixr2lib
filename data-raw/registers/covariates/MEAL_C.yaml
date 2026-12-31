@@ -1,0 +1,20 @@
+names:
+- MEAL_C
+type: binary
+scope: specific
+units: (binary)
+description: 1 = oral dose administered 30 min after Zvada 2010 meal C (a high-fat
+  bulky maize-meal porridge breakfast with lard); 0 = otherwise. Per Zvada 2010 Table
+  1 meal C consists of 1.5 cups soft maize meal porridge (375 g cooked) with 3 teaspoons
+  sugar (15 g) and 5 teaspoons of lard (25 g), 1 cup decaffeinated coffee (200 ml)
+  with full-cream milk (50 ml) and 1 teaspoon sugar (5 g); 6 g protein, 28 g fat,
+  66 g carbohydrate, 2,229 kJ, 670 g total weight.
+reference_category: 0 (fasted dosing, equivalent to Zvada 2010 meal E).
+example_models: Zvada_2010_rifapentine.R
+notes: Specific scope; mutually exclusive with `MEAL_A`, `MEAL_B`, `MEAL_D`. Meal
+  C and meal A have similar total fat content but the Zvada 2010 Discussion attributes
+  the substantially smaller effect of meal C (+45.7%) versus meal A (+85.7%) to the
+  absence of eggs in C - supporting the authors' egg-specific bioavailability hypothesis.
+gloss: canonical for Zvada 2010 meal-C high-fat bulky maize-meal porridge with lard
+  indicator
+section: Formulation / assay / study

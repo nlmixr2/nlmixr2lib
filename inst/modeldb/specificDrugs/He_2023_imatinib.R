@@ -127,8 +127,8 @@ He_2023_imatinib <- function() {
     lvc <- log(270); label("Apparent central volume of distribution Vc/F (L)")  # Yang 2025 Table 1: Vc/F = 270
 
     # ----- Covariate effects on CL/F -----
-    e_hgb_cl <- 0.671; label("Power exponent of (HGB / 13) on CL/F (unitless)")  # Yang 2025 Table 1: (HG/13)^0.671
-    e_crcl_cl <- 0.25; label("Power exponent of (CRCL / 85) on CL/F, applied only below 85 mL/min/1.73 m^2 (unitless)")  # Yang 2025 Table 1 footnote h: theta_eGFR = (eGFR/85)^0.25 when eGFR < 85
+    cov_hgb_cl <- 0.671; label("Power exponent of (HGB / 13) on CL/F (unitless)")  # Yang 2025 Table 1: (HG/13)^0.671
+    cov_crcl_cl <- 0.25; label("Power exponent of (CRCL / 85) on CL/F, applied only below 85 mL/min/1.73 m^2 (unitless)")  # Yang 2025 Table 1 footnote h: theta_eGFR = (eGFR/85)^0.25 when eGFR < 85
 
     # ----- Inter-individual variability -----
     # Yang 2025 Table 1 reports only 'CV%(CL): 23.6%' for this row: no
@@ -144,7 +144,7 @@ He_2023_imatinib <- function() {
 
   model({
     # ----- 1. Covariate factors on CL/F -----
-    hgb_factor <- (HGB / 13)^e_hgb_cl
+    hgb_factor <- (HGB / 13)^cov_hgb_cl
 
     # One-sided renal effect: the power term applies only below the hinge
     # at 85 mL/min/1.73 m^2 and collapses to exactly 1 at or above it.
@@ -152,7 +152,7 @@ He_2023_imatinib <- function() {
     # piecewise definition and is continuous at the hinge, where the ratio
     # is 1 and the term equals 1 under either branch.
     crcl_low <- (CRCL < 85)
-    crcl_factor <- (CRCL / 85)^(e_crcl_cl * crcl_low)
+    crcl_factor <- (CRCL / 85)^(cov_crcl_cl * crcl_low)
 
     # ----- 2. Individual parameters -----
     ka <- exp(lka)

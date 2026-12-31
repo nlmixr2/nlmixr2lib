@@ -1,0 +1,30 @@
+names:
+- CHEMOTHERAPY_FREE_INTERVAL_LT90D
+type: binary
+scope: general
+units: (binary)
+description: '1 = resistant relapse: disease progressed fewer than 90 days after the
+  end of the last (first-line) chemotherapy; 0 = sensitive relapse: chemotherapy-free
+  interval of 90 days or more. Time-fixed per subject, assessed at study entry. The
+  90-day cutoff is the standard resistant / sensitive classification of relapsed small-cell
+  lung cancer.'
+reference_category: 0 (sensitive relapse, chemotherapy-free interval >= 90 days),
+  when the effect is coded as a resistant-vs-sensitive offset. A model that estimates
+  a separate typical value in each stratum selects between them with this column and
+  has no reference category.
+source_aliases:
+- alias: CTFI
+  note: '`CTFI` -- Fernandez-Teruel 2022 Methods, Table 1 (''Emax resistant'' / ''Emax
+    sensitive'') and Table 2 (''CTFI 2''). Coded 1 = resistant (< 90 days).'
+  from: bullet
+example_models: FernandezTeruel_2022_lurbinectedin_orr.R
+notes: The threshold is in the name (the `ALB_LT35` / `AGE_GE70` pattern) so a source
+  that splits the interval at a different cut-point (for example 180 days, used in
+  some SCLC trials to define a "platinum-sensitive" re-challenge population) registers
+  a sibling (`CHEMOTHERAPY_FREE_INTERVAL_LT180D`) rather than overloading this column.
+  Distinct from `PLATINUM_RESISTANT`, the ovarian-cancer platinum-free-interval classification
+  at 6 months, which is a different interval (from the last platinum dose) at a different
+  threshold.
+gloss: canonical for resistant relapse by a chemotherapy-free interval shorter than
+  90 days
+section: Concomitant / prior medication

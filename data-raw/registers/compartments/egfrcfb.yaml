@@ -1,0 +1,16 @@
+names:
+- egfrcfb
+role: 'Absolute change in the estimated glomerular filtration rate, in mL/min/1.73
+  m^2, used as the modelled endpoint by exposure-response models whose structural
+  equation targets the change score directly rather than the eGFR level. Signed: a
+  NEGATIVE value is a decline in kidney function. The reference point of the change
+  (pre-treatment baseline, start of an interval) must be stated in each model''s `description`.'
+example_models: Tang_2026_tacrolimus.R
+notes: Formed by the library-wide `<state>cfb` change-from-baseline convention (see
+  `bcvacfb`) on the registered `egfr` state. Distinct from `egfr` (the modelled eGFR
+  level), from `crcfb` (a PERCENT change in serum creatinine) and from the covariate
+  columns `CRCL` / `CRCL_BASE` (measured renal function a user supplies). A model
+  of a PERCENT change in eGFR should register a sibling rather than overload this
+  name.
+gloss: canonical change in estimated glomerular filtration rate output
+section: Depression-severity clinical scores

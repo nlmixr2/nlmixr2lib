@@ -45,7 +45,7 @@ Rolsma_2025_cefepime <- function() {
         "of age) or the Schwartz bedside equation (subjects up to 12 years)'.",
         "The value is a raw mL/min clearance and is NOT BSA-normalized,",
         "matching the raw-mL/min variant of the canonical CRCL column (see",
-        "the CRCL entry in inst/references/covariate-columns.md and the",
+        "the CRCL entry in data-raw/registers/covariates/ and the",
         "Georges_2009_ceftazidime.R / Delattre_2010_amikacin.R / ",
         "Chen_2023_nemonoxacin.R precedents). Note the two-formula",
         "construction: Cockcroft-Gault above 12 years of age, Schwartz",
@@ -270,7 +270,7 @@ Rolsma_2025_cefepime <- function() {
     # reference values. Footnote a is a mass-balance check on that reading:
     # 2.84 + 0.928 = 3.768, which rounds to the published 3.77 L/h.
     lcl_renal  <- log(2.84);  label("Renal clearance at CLCR,LBW = 77 mL/min (L/h)")        # Suppl Table 6A row CL_R  = 2.84 L/h (RSE 10%)
-    lcl_nonren <- log(0.928); label("Non-renal clearance (L/h)")                            # Suppl Table 6A row CL_NR = 0.928 L/h (RSE 28%)
+    lcl_nonrenal <- log(0.928); label("Non-renal clearance (L/h)")                            # Suppl Table 6A row CL_NR = 0.928 L/h (RSE 28%)
     lvc        <- log(9.95);  label("Central volume of distribution at FFM = 33 kg (L)")    # Suppl Table 6A row V     = 9.95 L (RSE 5.1%)
 
     # Interindividual variability. The Supplemental Methods state the IIV model
@@ -308,8 +308,8 @@ Rolsma_2025_cefepime <- function() {
     # carries no reported IIV.
     cl_renal  <- exp(lcl_renal + etalcl_renal) * (CRCL / 77)
     # Non-renal clearance arm, constant across the cohort (no covariate, no IIV).
-    cl_nonren <- exp(lcl_nonren)
-    cl        <- cl_renal + cl_nonren
+    cl_nonrenal <- exp(lcl_nonrenal)
+    cl        <- cl_renal + cl_nonrenal
 
     # Central volume, proportional to fat-free mass (source label: lean body
     # weight, Janmahasatian formula).

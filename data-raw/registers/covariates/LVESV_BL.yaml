@@ -1,0 +1,22 @@
+names:
+- LVESV_BL
+type: continuous
+scope: general
+units: mL
+description: Pre-dose left ventricular end-systolic volume (echocardiographic). Together
+  with `LVEDV_BL` it fixes the baseline stroke volume (`LVEDV_BL - LVESV_BL`) and
+  baseline ejection fraction of a cardiovascular-systems model.
+source_aliases:
+- alias: LVESVbase
+  note: '`LVESVbase` -- regressor name in the Sang 2021 deposited Mlxtran code.'
+  from: bullet
+example_models:
+- Sang_2021_doxorubicin_rat_qsp.R
+- Sang_2021_doxorubicin_human_qsp.R
+notes: 'Reference: used to derive baseline stroke volume and to anchor an LVESV feedback
+  term. Reference values observed: 0.085 mL (typical rat, Sang 2021 Mlxtran `LVESV0`);
+  48 mL (cardiovascular-healthy human, Sang 2021 Table 1 LVEDV0 - SV0 = 113 - 65).
+  General scope; sibling of `LVEDV_BL`. When a source reports baseline LVEF instead,
+  derive `LVESV_BL = LVEDV_BL * (1 - LVEF/100)`.'
+gloss: canonical for left ventricular end-systolic volume at treatment baseline
+section: Vital signs

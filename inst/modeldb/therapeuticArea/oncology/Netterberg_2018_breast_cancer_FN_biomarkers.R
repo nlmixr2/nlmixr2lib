@@ -75,8 +75,8 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
   ini({
     # ----- Baseline biomarker concentrations (Table 2) -----
     # Log-transformed so the random effects are log-normal; back-transformed values match Table 2.
-    lbl_il6 <- log(2.50);  label("Typical baseline IL-6 concentration IL-60 (pg/mL)")   # Netterberg 2018 Table 2 IL-60 = 2.50 (RSE 9.2%)
-    lbl_crp <- log(1.88);  label("Typical baseline CRP concentration CRP0 (mg/L)")      # Netterberg 2018 Table 2 CRP0 = 1.88 (RSE 12%)
+    lrbase_il6 <- log(2.50);  label("Typical baseline IL-6 concentration IL-60 (pg/mL)")   # Netterberg 2018 Table 2 IL-60 = 2.50 (RSE 9.2%)
+    lrbase_crp <- log(1.88);  label("Typical baseline CRP concentration CRP0 (mg/L)")      # Netterberg 2018 Table 2 CRP0 = 1.88 (RSE 12%)
 
     # ----- First-order turnover rate constants (Table 2) -----
     lkout_il6 <- log(0.0141); label("First-order IL-6 turnover rate constant kout_IL-6; half-life ~49 h (1/h)")  # Netterberg 2018 Table 2 kout,IL-6 = 0.0141 (RSE 25%)
@@ -112,8 +112,8 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
     # IL-60: 68.0% CV -> var = log(0.680^2 + 1) = 0.3801
     # CRP0:  80.5% CV -> var = log(0.805^2 + 1) = 0.4996
     # kout,IL-6: 130%  CV -> var = log(1.30^2 + 1) = 0.9895
-    etalbl_il6  ~ log(1 + 0.68^2)  # Netterberg 2018 Table 2 IIV(IL-60) = 68.0% CV
-    etalbl_crp  ~ log(1 + 0.805^2)  # Netterberg 2018 Table 2 IIV(CRP0)  = 80.5% CV
+    etalrbase_il6  ~ log(1 + 0.68^2)  # Netterberg 2018 Table 2 IIV(IL-60) = 68.0% CV
+    etalrbase_crp  ~ log(1 + 0.805^2)  # Netterberg 2018 Table 2 IIV(CRP0)  = 80.5% CV
     etalkout_il6 ~ log(1 + 1.30^2)  # Netterberg 2018 Table 2 IIV(kout,IL-6) = 130%  CV
 
     # ----- Interoccasion variability (IOV; encoded as additional log-normal noise on the surge params) -----
@@ -134,16 +134,16 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
     # IL-6: proportional 54.7% (Table 2 'Proportional error (IL-6) = 54.7%'). No log transform.
     # CRP: "For CRP log-transformed concentrations were used in the analysis. Proportional
     # (or additive on the log-scale) and combined ... residual error models were investigated."
-    # The reported 53.0% proportional error on CRP is "additive on the log-scale"
-    # ~ proportional on the linear scale (standard NONMEM convention).
+    # The single term reported for CRP ('Proportional error (CRP)' = 53.0%) is
+    # therefore additive on the log scale.
     propSd_Cc_il6 <- 0.547; label("Proportional residual error on IL-6 (fraction)")  # Netterberg 2018 Table 2 Proportional error (IL-6) = 54.7% (RSE 4.7%)
-    propSd_Cc_crp <- 0.530; label("Proportional residual error on CRP; additive on log-scale ~ proportional on linear scale (fraction)")  # Netterberg 2018 Table 2 Proportional error (CRP) = 53.0% (RSE 4.1%)
+    expSd_Cc_crp <- 0.530; label("Residual SD on the log scale, CRP (unitless)")  # Netterberg 2018 Table 2 Proportional error (CRP) = 53.0% (RSE 4.1%)
   })
 
   model({
     # ----- Individual parameters (log-normal IIV) -----
-    bl_il6     <- exp(lbl_il6   + etalbl_il6)
-    bl_crp     <- exp(lbl_crp   + etalbl_crp)
+    bl_il6     <- exp(lrbase_il6   + etalrbase_il6)
+    bl_crp     <- exp(lrbase_crp   + etalrbase_crp)
     kout_il6_i <- exp(lkout_il6 + etalkout_il6)
     kout_crp_i <- exp(lkout_crp)  # no IIV per Table 2
 
@@ -186,11 +186,10 @@ Netterberg_2018_breast_cancer_FN_biomarkers <- function() {
 
     # ----- Observations -----
     # IL-6 in pg/mL (linear; proportional residual)
-    # CRP in mg/L  (proportional residual; paper analysed log-transformed CRP with
-    # "additive on log-scale" error, which is proportional on the linear scale)
+    # CRP in mg/L  (additive residual on log-transformed CRP)
     Cc_il6 <- il6
     Cc_crp <- crp
     Cc_il6 ~ prop(propSd_Cc_il6)
-    Cc_crp ~ prop(propSd_Cc_crp)
+    Cc_crp ~ lnorm(expSd_Cc_crp)
   })
 }

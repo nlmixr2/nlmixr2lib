@@ -266,24 +266,24 @@ vanDyk_2026_atazanavir <- function() {
     lfdepot <- fixed(log(1))
     label("Oral bioavailability of the fixed-dose combination (fraction)") # Table 2 F 1 FIX
 
-    e_fdc0_fdepot <- -0.267
+    cov_fdc0_fdepot <- -0.267
     label("Change in F with separate (non-FDC) ATV and RTV tablets (fraction)") # Table 2 non-FDC change in F -26.7% (-35.0 to -13.1)
 
     # Rifampicin induction, fixed adult-derived simulation assumptions
     # (Table 2 footnote d, Methods 'Simulations'); not estimated here.
-    e_rif_qd_cl <- fixed(3.12)
+    cov_rif_qd_cl <- fixed(3.12)
     label("Fold-change in CL with rifampicin and once-daily ATV/r (unitless)") # Table 2 change in CL due to rifampicin (OD) 3.12 FIX
-    e_rif_bid_cl <- fixed(2.04)
+    cov_rif_bid_cl <- fixed(2.04)
     label("Fold-change in CL with rifampicin and twice-daily ATV/r (unitless)") # Table 2 change in CL due to rifampicin (BD) 2.04 FIX
-    e_rif_qd_fdepot <- fixed(-0.53)
+    cov_rif_qd_fdepot <- fixed(-0.53)
     label("Change in F with rifampicin and once-daily ATV/r (fraction)") # Table 2 change in F due to rifampicin (OD) -53.0% FIX
 
-    e_selfadmin_iov <- fixed(1.43)
+    cov_selfadmin_iov <- fixed(1.43)
     label("Multiplier on the between-occasion eta of F after an unobserved dose (unitless)") # Table 2 scaling factor on BOV for the unobserved dose 1.43 FIX
 
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL and Q (unitless)") # Methods: fixed exponent 0.75 on clearances
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on Vc and Vp (unitless)") # Methods: fixed exponent 1 on volumes
 
     # Table 2 footnote f: %CV = sqrt(exp(omega^2) - 1) * 100, so
@@ -319,9 +319,9 @@ vanDyk_2026_atazanavir <- function() {
 
     propSd <- 0.118
     label("Proportional residual error (fraction)") # Table 2 proportional error 11.8% (10.9-13.3)
-    addSdChapas4 <- fixed(0.021)
+    addSd_chapas4 <- fixed(0.021)
     label("Additive residual error, CHAPAS-4 assay (mg/L)") # Table 2 footnote e: 20% of CHAPAS-4 LLOQ 0.105 mg/L
-    addSdVirtual <- fixed(0.006)
+    addSd_virtual <- fixed(0.006)
     label("Additive residual error, VirTUAL assay (mg/L)") # Table 2 footnote e: 20% of VirTUAL LLOQ 0.0300 mg/L
   })
 
@@ -344,21 +344,21 @@ vanDyk_2026_atazanavir <- function() {
       oc5 * etaiov_fdepot_5 + oc6 * etaiov_fdepot_6
 
     # An unobserved dose inflates only the bioavailability occasion eta.
-    iov_scale_f <- 1 + (e_selfadmin_iov - 1) * SELFADMIN
+    iov_scale_f <- 1 + (cov_selfadmin_iov - 1) * SELFADMIN
 
     # Rifampicin regimen factors; all collapse to 1 when CONMED_RIF = 0.
     rif_qd <- CONMED_RIF * (1 - REGI_BID)
     rif_bid <- CONMED_RIF * REGI_BID
-    cl_rif <- 1 + (e_rif_qd_cl - 1) * rif_qd + (e_rif_bid_cl - 1) * rif_bid
-    fdepot_rif <- 1 + e_rif_qd_fdepot * rif_qd
+    cl_rif <- 1 + (cov_rif_qd_cl - 1) * rif_qd + (cov_rif_bid_cl - 1) * rif_bid
+    fdepot_rif <- 1 + cov_rif_qd_fdepot * rif_qd
 
     # Separate tablets lower bioavailability relative to the FDC reference.
-    fdepot_form <- 1 + e_fdc0_fdepot * (1 - FORM_FDC)
+    fdepot_form <- 1 + cov_fdc0_fdepot * (1 - FORM_FDC)
 
-    cl <- exp(lcl + etalcl) * (WT / 27)^e_wt_cl * cl_rif
-    vc <- exp(lvc) * (WT / 27)^e_wt_vc
-    q <- exp(lq) * (WT / 27)^e_wt_cl
-    vp <- exp(lvp) * (WT / 27)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 27)^cov_wt_cl * cl_rif
+    vc <- exp(lvc) * (WT / 27)^cov_wt_vc
+    q <- exp(lq) * (WT / 27)^cov_wt_cl
+    vp <- exp(lvp) * (WT / 27)^cov_wt_vc
     tlag <- exp(ltlag + iov_tlag)
     d1 <- exp(ld1 + iov_d1)
     ka <- exp(lka + iov_ka)
@@ -380,7 +380,7 @@ vanDyk_2026_atazanavir <- function() {
 
     Cc <- central / vc
 
-    addSdLLOQ <- addSdChapas4 * (1 - STUDY_VIRTUAL) + addSdVirtual * STUDY_VIRTUAL
+    addSdLLOQ <- addSd_chapas4 * (1 - STUDY_VIRTUAL) + addSd_virtual * STUDY_VIRTUAL
     Cc ~ add(addSdLLOQ) + prop(propSd)
   })
 }

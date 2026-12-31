@@ -1,0 +1,12 @@
+names:
+- lkon
+- kon
+type: paper-named-param
+role: Binding association rate constant. `lkon` is the log-transformed form used in
+  `ini()`, `kon` the value on the natural scale.
+example_models:
+- Almquist_2016_ticagrelor.R
+- Aoki_2024_intratarget_microdosing_pbpk.R
+- Apgar_2018_ALXN1540_human_qsp.R
+gloss: canonical binding association rate constant, log-transformed and bare
+section: Paper-named mechanistic parameters

@@ -80,8 +80,8 @@ Diao_2014_rFIXFc <- function() {
     # the canonical 0.75 / 1 (Diao 2014 Discussion p. 475: "the exponents of BW
     # on CL and V1 were estimated during the modelling instead of being fixed
     # at presumed values, e.g. 0.75 for CL and 1 for V1"). Reference weight 73 kg.
-    e_wt_cl <- 0.436; label("Power exponent of body weight on CL (unitless)")                    # Diao 2014 Table 3: BW exponent on CL = 0.436
-    e_wt_vc <- 0.396; label("Power exponent of body weight on V1 (unitless)")                    # Diao 2014 Table 3: BW exponent on V1 = 0.396
+    cov_wt_cl <- 0.436; label("Power exponent of body weight on CL (unitless)")                    # Diao 2014 Table 3: BW exponent on CL = 0.436
+    cov_wt_vc <- 0.396; label("Power exponent of body weight on V1 (unitless)")                    # Diao 2014 Table 3: BW exponent on V1 = 0.396
 
     # Inter-individual variability. Diao 2014 Table 3 footnote: "IIV calculated
     # as sqrt(variance) * 100", i.e., the reported percentage equals the SD of
@@ -121,7 +121,7 @@ Diao_2014_rFIXFc <- function() {
   model({
     # Individual PK parameters. BW enters CL and V1 only (Diao 2014 final
     # model); Q2, V2, Q3, V3 are not BW-scaled. Allometric exponents on CL and
-    # V1 were estimated (e_wt_cl = 0.436, e_wt_vc = 0.396) - markedly lower
+    # V1 were estimated (cov_wt_cl = 0.436, cov_wt_vc = 0.396) - markedly lower
     # than the canonical 0.75 / 1, per the paper's Discussion.
     # Occasion flags: one BOV eta applies per record. A single-profile
     # simulation passes OCC = 1.
@@ -130,8 +130,8 @@ Diao_2014_rFIXFc <- function() {
     iov_cl <- oc1 * etaiov_cl_1 + oc2 * etaiov_cl_2
     iov_vc <- oc1 * etaiov_vc_1 + oc2 * etaiov_vc_2
 
-    cl  <- exp(lcl  + etalcl + iov_cl)  * (WT / 73)^e_wt_cl
-    vc  <- exp(lvc  + etalvc + iov_vc)  * (WT / 73)^e_wt_vc
+    cl  <- exp(lcl  + etalcl + iov_cl)  * (WT / 73)^cov_wt_cl
+    vc  <- exp(lvc  + etalvc + iov_vc)  * (WT / 73)^cov_wt_vc
     q   <- exp(lq   + etalq)
     vp  <- exp(lvp  + etalvp)
     q2  <- exp(lq2)

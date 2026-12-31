@@ -446,7 +446,7 @@ mc_cohort <- function(chemical, n, seed) {
     fu_fet        = rtnorm(u(), sp$fu[1], sp$fu[2], sp$fu[3], sp$fu[4]),
     tm_per_kg     = rtnorm(u(), sp$tm[1], sp$tm[2], sp$tm[3], sp$tm[4]),
     km            = rtnorm(u(), sp$km[1], sp$km[2], sp$km[3], sp$km[4]),
-    fv_liver      = rtnorm(u(), 0.026, 0.0039, 0.0182, 0.0338),
+    fvol_liver      = rtnorm(u(), 0.026, 0.0039, 0.0182, 0.0338),
     cvinit        = rtnorm(u(), sp$cvinit[1], sp$cvinit[2],
                            sp$cvinit[3], sp$cvinit[4])
   )

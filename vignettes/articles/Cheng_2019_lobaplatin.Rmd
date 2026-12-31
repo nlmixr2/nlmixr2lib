@@ -58,8 +58,8 @@ The same information is available programmatically via
 | `lvp` (V2) | 202.0 L | Table 3, row `V2, L` (SE 5.8%; bootstrap 202.8, 177.6-230.4) |
 | `lcl` (CL1, elimination) | 0.478 L/h | Table 3, row `CL1, L/h` (SE 8.3%; bootstrap 0.478, 0.365-0.602) |
 | `lq` (CL2, inter-compartmental) | 12.1 L/h | Table 3, row `CL2, L/h` (SE 5.9%; bootstrap 12.2, 10.5-14.2) |
-| `e_bsa_vc` | 47.7 L per m^2 | Table 3, row `Theta of the BSA on V1`; Results 3.5 and 3.6, `V1 = 51.4 + (BSA-1.675) x 47.7` |
-| `e_crcl_q` | 1.31 | Table 3, row `Theta of CCRG on CL 2`; Results 3.5, `CL2 values of 12.10 L/h and 15.85 L/h` |
+| `cov_bsa_vc` | 47.7 L per m^2 | Table 3, row `Theta of the BSA on V1`; Results 3.5 and 3.6, `V1 = 51.4 + (BSA-1.675) x 47.7` |
+| `cov_crcl_q` | 1.31 | Table 3, row `Theta of CCRG on CL 2`; Results 3.5, `CL2 values of 12.10 L/h and 15.85 L/h` |
 | `etalvc` | 0.234436 | Table 3, IIV row `V 1 , %` = 51.4; `log(1 + 0.514^2)` |
 | `etalvp` | 0.298696 | Table 3, IIV row `V 2 , %` = 59.0; `log(1 + 0.590^2)` |
 | `etalcl` | 0.480093 | Table 3, IIV row `CL 1 , %` = 78.5; `log(1 + 0.785^2)` |

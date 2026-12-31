@@ -122,14 +122,14 @@ mismatch between this file and the published table:
 | `llambda25` | `log(1/3803.44)` | Table S2 `lambda25` = 0.000263 /week (RSE 38%); `$THETA 6` (MTT25) |
 | `lscale15` | `log(1/192.364)` | Table S2 `Scale15/35` = 0.00520 /week (RSE 18%); `$THETA 5` (MTT15); `MTT35 = MTT15` |
 | `lshape15` | `log(1.96131)` | Table S2 `Shape15/35` = 1.96 (RSE 19%); `$THETA 10` |
-| `e_hl2_sa12pt12` | `-0.686145` | Table S2 `betaHL2 on SA12, PT12` = -0.686 (RSE 16%); `$THETA 12` |
-| `e_ttp_pt12sw12` | `0.442668` | Table S2 `betabasTTP on PT12, SW12` = 0.443 (RSE 20%); `$THETA 11` |
-| `e_xdr_sa12` | `-0.622792` | Table S2 `betaXDR-TB on SA12` = -0.623 (RSE 29%); `$THETA 13` |
-| `e_sexf_lambda23` | `-0.812999` | Table S2 `betasex on lambda23` = -0.813 (RSE 41%); `$THETA 17` |
-| `e_mblend_lambda23` | `0.0371081` | Table S2 `betaMMBLend on lambda23` = 0.0371 (RSE 41%); `$THETA 18` |
-| `e_study_lambda1424` | `0.909188` | Table S2 `betastudy on lambda14/24/34` = 0.910 (RSE 22%); `$THETA 14` |
-| `e_age_lambda1424` | `-0.0230092` | Table S2 `betaage on lambda14/24/34` = -0.0230 (RSE 38%); `$THETA 15` |
-| `e_baswt_lambda1525` | `-0.0838138` | Table S2 `betabasWT on lambda15/25/35` = -0.0838 (RSE 26%); `$THETA 16` |
+| `cov_hl2_sa12pt12` | `-0.686145` | Table S2 `betaHL2 on SA12, PT12` = -0.686 (RSE 16%); `$THETA 12` |
+| `cov_ttp_pt12sw12` | `0.442668` | Table S2 `betabasTTP on PT12, SW12` = 0.443 (RSE 20%); `$THETA 11` |
+| `cov_xdr_sa12` | `-0.622792` | Table S2 `betaXDR-TB on SA12` = -0.623 (RSE 29%); `$THETA 13` |
+| `cov_sexf_lambda23` | `-0.812999` | Table S2 `betasex on lambda23` = -0.813 (RSE 41%); `$THETA 17` |
+| `cov_mblend_lambda23` | `0.0371081` | Table S2 `betaMMBLend on lambda23` = 0.0371 (RSE 41%); `$THETA 18` |
+| `cov_study_lambda1424` | `0.909188` | Table S2 `betastudy on lambda14/24/34` = 0.910 (RSE 22%); `$THETA 14` |
+| `cov_age_lambda1424` | `-0.0230092` | Table S2 `betaage on lambda14/24/34` = -0.0230 (RSE 38%); `$THETA 15` |
+| `cov_baswt_lambda1525` | `-0.0838138` | Table S2 `betabasWT on lambda15/25/35` = -0.0838 (RSE 26%); `$THETA 16` |
 | `MBL_HL_WK2` centering 0.69443 week | n/a | Control stream `$PK`; Lin 2024 Figure 3 reference individual |
 | `TTP_MGIT_BASE` centering 9.06944 day | n/a | Control stream `$PK` (217.6667 h / 24); Lin 2024 Table 1 median 9.1 days |
 | `MBL_END` centering 5.5726e-05 | n/a | Control stream `$DES` `LOG(0.000055726)`; Figure 3 reference `-4.3 log10` |
@@ -240,7 +240,7 @@ ref_sim  <- rxode2::rxSolve(mod, events = make_events(reference_individual)) |> 
 peak_obs <- ref_sim$time[which.max(ref_sim$lambda12)]
 
 # 2. XDR effect on the surge amplitude: the paper reports a 46% decrease.
-xdr_hr <- exp(rxode2::rxode(mod)$theta[["e_xdr_sa12"]])
+xdr_hr <- exp(rxode2::rxode(mod)$theta[["cov_xdr_sa12"]])
 
 surge_checks <- tibble::tibble(
   Quantity  = c("Peak time of lambda12 (weeks)", "XDR-TB reduction in lambda12 (%)"),
@@ -270,12 +270,12 @@ th <- rxode2::rxode(mod)$theta
 
 hazard_ratios <- tibble::tribble(
   ~Transition,        ~Predictor,                          ~Contrast,                  ~`Hazard ratio`,
-  "Recurrence",       "Sex",                               "female vs male",           exp(th[["e_sexf_lambda23"]]),
-  "Recurrence",       "log10(MMBLend)",                    "+1 log10 unit",            exp(th[["e_mblend_lambda23"]] * log(10)),
-  "Dropout (any)",    "Study",                             "C208 vs C209",             exp(th[["e_study_lambda1424"]]),
-  "Dropout (any)",    "Age",                               "-10 years (23 vs 33)",     exp(th[["e_age_lambda1424"]] * -10),
-  "Death (any)",      "Baseline weight",                   "-10 kg (45 vs 55)",        exp(th[["e_baswt_lambda1525"]] * -10),
-  "Conversion (SA12)","XDR-TB",                            "XDR vs non-XDR",           exp(th[["e_xdr_sa12"]])
+  "Recurrence",       "Sex",                               "female vs male",           exp(th[["cov_sexf_lambda23"]]),
+  "Recurrence",       "log10(MMBLend)",                    "+1 log10 unit",            exp(th[["cov_mblend_lambda23"]] * log(10)),
+  "Dropout (any)",    "Study",                             "C208 vs C209",             exp(th[["cov_study_lambda1424"]]),
+  "Dropout (any)",    "Age",                               "-10 years (23 vs 33)",     exp(th[["cov_age_lambda1424"]] * -10),
+  "Death (any)",      "Baseline weight",                   "-10 kg (45 vs 55)",        exp(th[["cov_baswt_lambda1525"]] * -10),
+  "Conversion (SA12)","XDR-TB",                            "XDR vs non-XDR",           exp(th[["cov_xdr_sa12"]])
 )
 
 knitr::kable(hazard_ratios, digits = 3,
@@ -286,12 +286,12 @@ knitr::kable(hazard_ratios, digits = 3,
 ```
 
 Each direction reproduces a statement in Lin 2024 Results and Discussion: women
-have `r sprintf("%.3f", exp(th[["e_sexf_lambda23"]]))` times the recurrence
+have `r sprintf("%.3f", exp(th[["cov_sexf_lambda23"]]))` times the recurrence
 hazard of men ("the risk of recurrence was higher for men"); C208 patients have
-`r sprintf("%.2f", exp(th[["e_study_lambda1424"]]))` times the dropout hazard of
+`r sprintf("%.2f", exp(th[["cov_study_lambda1424"]]))` times the dropout hazard of
 C209 patients ("The dropout rate in patients from the C208 study was higher than
 in C209"); a 10 kg lower baseline weight raises the death hazard
-`r sprintf("%.2f", exp(th[["e_baswt_lambda1525"]] * -10))`-fold ("lower weight at
+`r sprintf("%.2f", exp(th[["cov_baswt_lambda1525"]] * -10))`-fold ("lower weight at
 baseline was correlated with a higher risk of death").
 
 # Replicate Figure 6 -- scenario simulations

@@ -7,6 +7,8 @@ Horita_2018_rifampicin <- function() {
   # Issue #482: what each ODE state holds, in what amount units, in what
   # biological matrix. Derived mechanically; verified = FALSE means it has
   # NOT been checked against the source paper.
+  paper_specific_parameters <- c("ltk0")
+
   compartmentData <- list(
     depot = list(analyte = "rifampicin", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "rifampicin", units = "mg", specimen = "plasma", verified = FALSE)
@@ -52,8 +54,8 @@ Horita_2018_rifampicin <- function() {
 
     # Allometric exponents on body weight -- fixed at canonical theoretical values.
     # Horita 2018 Results 'RIF' paragraph 1: 'The fixed exponents were 0.75 for CL/F and 1.0 for V/F.'
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")   # Horita 2018 Results 'RIF' paragraph 1: fixed exponent
-    e_wt_vc <- fixed(1.0);  label("Allometric exponent on V/F (unitless)")   # Horita 2018 Results 'RIF' paragraph 1: fixed exponent
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")   # Horita 2018 Results 'RIF' paragraph 1: fixed exponent
+    cov_wt_vc <- fixed(1.0);  label("Allometric exponent on V/F (unitless)")   # Horita 2018 Results 'RIF' paragraph 1: fixed exponent
 
     # Inter-individual variability. Table 2 IIV column reports 'omega (CV%)' on the
     # log scale (back-transformed via CV% = sqrt(exp(omega^2) - 1) * 100). Encode
@@ -78,8 +80,8 @@ Horita_2018_rifampicin <- function() {
     fr_zo <- expit(logitfr_zo + etalogitfr_zo)
     tk0   <- exp(ltk0 + etaltk0)
     ka    <- exp(lka  + etalka)
-    cl    <- exp(lcl  + etalcl) * (WT / 14.3)^e_wt_cl
-    vc    <- exp(lvc  + etalvc) * (WT / 14.3)^e_wt_vc
+    cl    <- exp(lcl  + etalcl) * (WT / 14.3)^cov_wt_cl
+    vc    <- exp(lvc  + etalvc) * (WT / 14.3)^cov_wt_vc
 
     kel <- cl / vc
 

@@ -1,0 +1,485 @@
+---
+title: "Lamotrigine (Polepally 2014)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lamotrigine (Polepally 2014)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Polepally_2014_lamotrigine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Polepally_2014_lamotrigine"))$description`
+* Article: [Ann Clin Transl Neurol. 2014;1(2):99-106](https://doi.org/10.1002/acn3.29)
+* Open-access full text: [PMC4038031](https://pmc.ncbi.nlm.nih.gov/articles/PMC4038031/)
+
+# Population
+
+The model was developed from a prospective observational study conducted at the Emory University Women's Epilepsy and Women's Mental Health Programs (Atlanta, GA, USA) enrolling women aged 17 years or older treated with oral lamotrigine (LTG) who were pregnant or planning pregnancy (Polepally 2014, Tables 1 and 2). A total of 60 women contributing 64 pregnancies (4 women contributed two pregnancies separated by a long interval and were treated as independent subjects) provided 600 total plasma/serum LTG concentrations measured by validated HPLC-UV (Chromsystems, Munich, Germany; LLOQ 0.25 ug/mL, ULOQ 20 ug/mL, intra- and inter-assay CV < 12.5%); 4 additional observations were excluded for missing dose information.
+
+Among the 60 enrolled women, 42 had epilepsy and 18 had a non-epilepsy psychiatric disorder (predominantly bipolar disorder); across the 64 pregnancies, 43 were in women with epilepsy, 19 in women with psychiatric illness, and 2 in women with comorbid epilepsy and psychiatric illness. Baseline maternal characteristics (Table 1) were mean +/- SD age 31.1 +/- 5.5 years (range 17-42 years in Discussion), body weight 64.3 +/- 12.7 kg, height 1.65 +/- 0.06 m, and BMI 23.9 +/- 4.9 kg/m^2. Self-reported race was 73.3% White (n = 44), 16.7% Black (n = 10), 6.7% Asian (n = 4), and 3.3% Native American (n = 2); ethnicity was 95.0% Non-Hispanic (n = 57) and 5.0% Hispanic (n = 3). Samples spanned preconception (GA < 0 weeks; n = 13 pregnancies, 35 samples), Trimester 1 (0 < GA <= 14 weeks; n = 36, 88 samples), Trimester 2 (14 < GA <= 28 weeks; n = 45, 139 samples), Trimester 3 (28 weeks < GA < delivery; n = 54, 161 samples), and postpartum (delivery to 70 weeks postpartum; n = 51, 177 samples) (Table 2). Total daily oral LTG doses ranged from 50 to 1400 mg/day (73% on a twice-daily schedule) on monotherapy or without interacting comedications; blood samples were collected at least 7 days after any dose adjustment so steady state could be assumed.
+
+The same information is available programmatically via the model's `population` metadata (`rxode2::rxode(readModelDb("Polepally_2014_lamotrigine"))$population`).
+
+# Source trace
+
+The per-parameter origin is recorded as an in-file comment next to each `ini()` entry in `inst/modeldb/specificDrugs/Polepally_2014_lamotrigine.R`. The table below collects them in one place for review.
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| `lcl` (`CLBL`) | `log(2.16)` L/h (6.4% RSE; bootstrap median 2.14 [1.90, 2.47]) | Table 4, row `CLBL (L/h)` |
+| `cov_ega_cl_mix1` (`Slope1`) | `0.118` L/h/week (11.4% RSE; bootstrap median 0.117 [0.067, 0.155]) | Table 4, row `Slope1 (L/h per week)` |
+| `cov_ega_cl_mix2` (`Slope2`) | `0.0115` L/h/week (53.0% RSE; bootstrap median 0.0115 [0.0012, 0.0872]) | Table 4, row `Slope2 (L/h per week)` |
+| `MIX_LOW_CL_SLOPE` (`Mixing fraction (population II)`) | `0.23` (34.1% RSE; bootstrap median 0.25 [0.09, 0.617]) | Table 4, row `Mixing fraction (population II)`; Figure 1 |
+| `lcl_tpp_kdes` (`k`) | `log(1.27)` 1/week (10.5% RSE; bootstrap median 1.29 [1.09, 4.54]; t1/2 = 0.55 weeks) | Table 4, row `k (1/week)`; Results p. 102 |
+| `etalcl` (`BSV in CLBL`) | `log(1 + 0.406^2) = 0.1526` (40.6% CV; bootstrap median 39.6%) | Table 4, row `BSV in CLBL (% CV)`; Supplement S1 Eq. 1 |
+| `etacov_ega_cl` (`BSV in slope`) | `log(1 + 0.430^2) = 0.1697` (43.0% CV; bootstrap median 40.0%) | Table 4, row `BSV in slope (% CV)`; Supplement S1 Eq. 1 |
+| `propSd` (`RUV`) | `0.457` (45.7% CV; bootstrap median 45.5%) | Table 4, row `RUV (% CV)`; Supplement S1 Eq. 2 |
+| Steady-state concentration `Cc` | `(DOSE_LTG_MGD / 24) / cl` | Methods, Eq. 1 (`C_obs = DoseRate / (CL/F)`) |
+| Preconception `CL/F` (`EGA <= 0`, `TPP == 0`) | `CLBL` | Table 3, row `Preconception` |
+| Pregnant `CL/F` (`EGA > 0`, `TPP == 0`) | `CLBL + Slope_i * EGA` (`Slope1` for Pop I, `Slope2` for Pop II) | Table 3, rows `Pregnant` (Population I & II) |
+| Postpartum `CL/F` (`TPP > 0`) | `CLBL + (Slope_i * EGA_DELIVERY) * exp(-cl_tpp_kdes * TPP)` | Table 3, row `Postpartum` (`DeltaCL_DEL * exp(-k * PPW) + CLBL`) |
+
+# Virtual cohort
+
+Original observed data are not publicly available. The simulation below constructs a virtual cohort of 64 pregnancies matching Polepally 2014's modeled sample size (Table 1) and perinatal sampling coverage across preconception, trimesters 1-3, and postpartum up to 70 weeks (Table 2), with mixture class drawn from `MIX_LOW_CL_SLOPE ~ Bernoulli(0.23)` (Table 4).
+
+```{r cohort}
+set.seed(20140299)
+
+make_perinatal_cohort <- function(n = 64L, id_offset = 0L, delivery_week = 40) {
+  mix_low <- stats::rbinom(n, size = 1L, prob = 0.23)
+
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n),
+    subpop = ifelse(
+      mix_low == 1L,
+      "Population II (23%, low slope)",
+      "Population I (77%, high slope)"
+    ),
+    MIX_LOW_CL_SLOPE = mix_low,
+    EGA_DELIVERY = delivery_week
+  )
+
+  # Approximate Table 2 per-stage observation density (~9-10 samples/pregnancy,
+  # ~600 samples total across 64 pregnancies) spanning GA -50 to 110 weeks
+  # (delivery at 40 weeks, postpartum up to 70 weeks).
+  visits <- subj |>
+    dplyr::rowwise() |>
+    dplyr::mutate(
+      ga_axis = list(sort(c(
+        if (stats::runif(1) < 13 / 64) stats::runif(2, -45, -1) else numeric(0),
+        if (stats::runif(1) < 36 / 64) stats::runif(2, 2, 14) else numeric(0),
+        if (stats::runif(1) < 45 / 64) stats::runif(3, 15, 28) else numeric(0),
+        if (stats::runif(1) < 54 / 64) stats::runif(3, 29, 39.8) else numeric(0),
+        if (stats::runif(1) < 51 / 64) {
+          c(
+            delivery_week + stats::runif(1, 0.2, 4),
+            delivery_week + stats::runif(2, 4.5, 68)
+          )
+        } else {
+          numeric(0)
+        }
+      )))
+    ) |>
+    dplyr::ungroup() |>
+    tidyr::unnest(ga_axis) |>
+    dplyr::mutate(
+      # Shift time to start at 0 h so every observation time is non-negative
+      time = (ga_axis + 50) * 168,
+      evid = 0L,
+      EGA = dplyr::case_when(
+        ga_axis < 0 ~ ga_axis,
+        ga_axis <= EGA_DELIVERY ~ ga_axis,
+        TRUE ~ 0
+      ),
+      TPP = ifelse(ga_axis > EGA_DELIVERY, ga_axis - EGA_DELIVERY, 0),
+      DOSE_LTG_MGD = 400
+    )
+  visits
+}
+
+events_cohort <- make_perinatal_cohort(n = 64L, id_offset = 0L)
+stopifnot(!anyDuplicated(unique(events_cohort[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+First verify deterministic typical-value predictions (`rxode2::zeroRe()`) against every closed-form milestone reported in Polepally 2014 (Abstract, Tables 3-4, and Discussion): baseline `CL/F = 2.16 L/h`, trimester-end elevations (`+76%`, `+153%`, `+219%` reaching `6.88 L/h` in Population I; `+7.5%`, `+15%`, `+21.3%` reaching `2.62 L/h` in Population II), postpartum half-life (`0.55 weeks`), and `Cc = (DOSE_LTG_MGD / 24) / cl`.
+
+```{r simulate-typical}
+mod <- readModelDb("Polepally_2014_lamotrigine")
+mod_typ <- mod |> rxode2::zeroRe()
+
+ga_grid <- sort(unique(c(
+  seq(-50, 0, by = 2),
+  seq(0, 40, by = 0.5),
+  seq(40.05, 44, by = 0.05),
+  seq(44, 110, by = 1),
+  40 + log(2) / 1.27
+)))
+
+ev_typ <- dplyr::bind_rows(
+  tibble::tibble(
+    id = 1L,
+    subpop = "Population I (77%, high slope)",
+    ga_axis = ga_grid,
+    time = (ga_grid + 50) * 168,
+    evid = 0L,
+    DOSE_LTG_MGD = 400,
+    EGA = ifelse(ga_grid <= 40, ga_grid, 0),
+    EGA_DELIVERY = 40,
+    TPP = ifelse(ga_grid > 40, ga_grid - 40, 0),
+    MIX_LOW_CL_SLOPE = 0L
+  ),
+  tibble::tibble(
+    id = 2L,
+    subpop = "Population II (23%, low slope)",
+    ga_axis = ga_grid,
+    time = (ga_grid + 50) * 168,
+    evid = 0L,
+    DOSE_LTG_MGD = 400,
+    EGA = ifelse(ga_grid <= 40, ga_grid, 0),
+    EGA_DELIVERY = 40,
+    TPP = ifelse(ga_grid > 40, ga_grid - 40, 0),
+    MIX_LOW_CL_SLOPE = 1L
+  )
+)
+
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = ev_typ,
+  keep = c("subpop", "ga_axis", "EGA", "TPP", "DOSE_LTG_MGD")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_typ$cl),
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+cl_at <- function(pop_label, ga_val) {
+  v <- sim_typ$cl[sim_typ$subpop == pop_label & abs(sim_typ$ga_axis - ga_val) < 1e-9]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+pop1 <- "Population I (77%, high slope)"
+pop2 <- "Population II (23%, low slope)"
+t_half_pp <- log(2) / 1.27
+
+# Deterministic checks against Table 3, Table 4, Abstract, and Discussion
+stopifnot(
+  abs(cl_at(pop1, -20) - 2.16) < 1e-10,
+  abs(cl_at(pop2, -20) - 2.16) < 1e-10,
+  abs(cl_at(pop1, 14) - (2.16 + 0.118 * 14)) < 1e-10,
+  abs(cl_at(pop1, 28) - (2.16 + 0.118 * 28)) < 1e-10,
+  abs(cl_at(pop1, 40) - 6.88) < 1e-10,
+  abs(cl_at(pop2, 14) - (2.16 + 0.0115 * 14)) < 1e-10,
+  abs(cl_at(pop2, 28) - (2.16 + 0.0115 * 28)) < 1e-10,
+  abs(cl_at(pop2, 40) - 2.62) < 1e-10,
+  abs((cl_at(pop1, 40 + t_half_pp) - 2.16) / (6.88 - 2.16) - 0.5) < 1e-10,
+  abs(cl_at(pop1, 43) - (2.16 + 4.72 * exp(-1.27 * 3))) < 1e-10,
+  max(abs(sim_typ$Cc - (sim_typ$DOSE_LTG_MGD / 24) / sim_typ$cl)) < 1e-10
+)
+```
+
+Next run the stochastic population simulation for the 64 virtual pregnancies (incorporating the Table 4 exponential between-subject variability of 40.6% CV on `CLBL` and 43.0% CV on the gestational-age slope).
+
+```{r simulate-cohort}
+sim_cohort <- rxode2::rxSolve(
+  mod,
+  events = events_cohort,
+  keep = c("subpop", "ga_axis", "EGA", "TPP", "DOSE_LTG_MGD", "MIX_LOW_CL_SLOPE")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_cohort$cl),
+  !anyNA(sim_cohort$Cc),
+  all(sim_cohort$cl > 0),
+  all(sim_cohort$Cc >= -1e-6 * max(sim_cohort$Cc))
+)
+```
+
+# Replicate published figures
+
+```{r figure-1, fig.width = 7.5, fig.height = 5}
+# Replicates Figure 1 (main panel) of Polepally 2014: individual and population-
+# predicted LTG CL/F across preconception (<0 wk), pregnancy (0-40 wk), and
+# postpartum (>40 wk) for Population I (77%) and Population II (23%).
+ggplot(sim_cohort, aes(x = ga_axis, y = cl)) +
+  geom_point(aes(color = subpop, shape = subpop), alpha = 0.65, size = 1.8) +
+  geom_line(
+    data = sim_typ,
+    aes(x = ga_axis, y = cl, color = subpop),
+    linewidth = 1.0
+  ) +
+  geom_vline(xintercept = c(0, 40), linetype = "dashed", color = "grey30") +
+  geom_hline(yintercept = 2.16, linetype = "dashed", color = "grey30") +
+  scale_color_manual(
+    values = c(
+      "Population I (77%, high slope)" = "#8C2D4C",
+      "Population II (23%, low slope)" = "#2B8CBE"
+    )
+  ) +
+  scale_shape_manual(
+    values = c(
+      "Population I (77%, high slope)" = 4,
+      "Population II (23%, low slope)" = 1
+    )
+  ) +
+  coord_cartesian(xlim = c(-50, 110), ylim = c(0, 13)) +
+  labs(
+    x = "Gestational age (weeks; <0 preconception, 0-40 pregnancy, >40 postpartum)",
+    y = "LTG CL/F (L/h)",
+    color = "Subpopulation",
+    shape = "Subpopulation",
+    title = "Figure 1 -- Lamotrigine CL/F across preconception, pregnancy, and postpartum",
+    caption = "Replicates Figure 1 of Polepally 2014 (virtual cohort, n = 64 pregnancies; horizontal line = baseline 2.16 L/h)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-1-inset, fig.width = 6.5, fig.height = 4}
+# Replicates Figure 1 (inset) of Polepally 2014: first 4 postpartum weeks
+# (gestational-age axis 40-44 weeks, TPP 0-4 weeks) showing rapid monoexponential
+# return of CL/F to baseline (t1/2 = 0.55 weeks; near baseline within 3 weeks).
+inset_pts <- sim_cohort |>
+  dplyr::filter(ga_axis >= 39.8, ga_axis <= 44.2)
+
+inset_lines <- sim_typ |>
+  dplyr::filter(ga_axis >= 39.8, ga_axis <= 44.2)
+
+ggplot(inset_pts, aes(x = ga_axis, y = cl)) +
+  geom_point(aes(color = subpop, shape = subpop), alpha = 0.75, size = 2.0) +
+  geom_line(
+    data = inset_lines,
+    aes(x = ga_axis, y = cl, color = subpop),
+    linewidth = 1.0
+  ) +
+  geom_vline(xintercept = 40, linetype = "dashed", color = "grey30") +
+  geom_hline(yintercept = 2.16, linetype = "dashed", color = "grey30") +
+  scale_color_manual(
+    values = c(
+      "Population I (77%, high slope)" = "#8C2D4C",
+      "Population II (23%, low slope)" = "#2B8CBE"
+    )
+  ) +
+  scale_shape_manual(
+    values = c(
+      "Population I (77%, high slope)" = 4,
+      "Population II (23%, low slope)" = 1
+    )
+  ) +
+  coord_cartesian(xlim = c(39.8, 44.2), ylim = c(0, 13)) +
+  labs(
+    x = "Gestational age / Postpartum weeks (40 = delivery, 44 = 4 weeks postpartum)",
+    y = "LTG CL/F (L/h)",
+    color = "Subpopulation",
+    shape = "Subpopulation",
+    title = "Figure 1 (inset) -- First four postpartum weeks",
+    caption = "Replicates the inset of Figure 1 of Polepally 2014 (k = 1.27 1/week, t1/2 = 0.55 weeks)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+```{r figure-conc-implication, fig.width = 7, fig.height = 4}
+# Clinical implication highlighted in Polepally 2014 Discussion: steady-state
+# plasma LTG concentration at a constant 400 mg/day dose drops ~69% by week 40
+# in Population I (7.72 -> 2.42 ug/mL) vs ~18% in Population II (7.72 -> 6.36 ug/mL),
+# returning to preconception exposure within 3 weeks postpartum.
+ggplot(sim_typ, aes(x = ga_axis, y = Cc, color = subpop)) +
+  geom_line(linewidth = 1.0) +
+  geom_vline(xintercept = c(0, 40), linetype = "dashed", color = "grey30") +
+  scale_color_manual(
+    values = c(
+      "Population I (77%, high slope)" = "#8C2D4C",
+      "Population II (23%, low slope)" = "#2B8CBE"
+    )
+  ) +
+  coord_cartesian(xlim = c(-10, 50), ylim = c(0, 9)) +
+  labs(
+    x = "Gestational age (weeks; 0 = conception, 40 = delivery)",
+    y = "Typical steady-state Cc (ug/mL)",
+    color = "Subpopulation",
+    title = "Typical steady-state LTG concentration at a constant 400 mg/day dose",
+    caption = "Illustrates the clinical dosing implication of Polepally 2014 across pregnancy and postpartum."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+```
+
+# PKNCA validation
+
+Because Polepally 2014 uses an algebraic steady-state infusion model (`C_obs = (DOSE_LTG_MGD / 24) / (CL/F)`) without volume of distribution (`V/F`) or absorption rate (`ka`), the predicted concentration is flat over a 24-hour steady-state interval (`Cmax = Cmin = Cavg,ss = Css`, and `Tmax` and `half.life` are not identifiable). We evaluate PKNCA over a 24-hour steady-state interval (`start = 0`, `end = 24` h) across 9 clinical strata spanning preconception, the ends of Trimesters 1, 2, and 3 (14, 28, and 40 weeks), and 3 weeks postpartum for Population I and Population II (`n = 100` virtual subjects per stratum, disjoint IDs, fixed reference dose 400 mg/day) to confirm unit consistency (`AUC0-24 = Dose / (CL/F)` and `Cavg,ss = Css`) and verify agreement with the Discussion milestone clearances.
+
+```{r pknca}
+set.seed(20140405)
+
+strata_spec <- tibble::tribble(
+  ~treatment,                ~subpop_label,    ~stage,          ~ega_val, ~tpp_val, ~mix_val, ~pub_cl,
+  "Preconception (shared)",  "Shared baseline", "Preconception",        0,        0,       0L,    2.16,
+  "Pop I - TM1 (14 wk)",     "Population I",    "TM1 (14 wk)",         14,        0,       0L,    3.81,
+  "Pop I - TM2 (28 wk)",     "Population I",    "TM2 (28 wk)",         28,        0,       0L,    5.46,
+  "Pop I - TM3 (40 wk)",     "Population I",    "TM3 (40 wk)",         40,        0,       0L,    6.88,
+  "Pop I - PP (3 wk)",       "Population I",    "PP (3 wk)",            0,        3,       0L,    2.26,
+  "Pop II - TM1 (14 wk)",    "Population II",   "TM1 (14 wk)",         14,        0,       1L,    2.32,
+  "Pop II - TM2 (28 wk)",    "Population II",   "TM2 (28 wk)",         28,        0,       1L,    2.48,
+  "Pop II - TM3 (40 wk)",    "Population II",   "TM3 (40 wk)",         40,        0,       1L,    2.62,
+  "Pop II - PP (3 wk)",      "Population II",   "PP (3 wk)",            0,        3,       1L,    2.17
+)
+
+n_per_arm <- 100L
+nca_events_list <- lapply(seq_len(nrow(strata_spec)), function(i) {
+  s <- strata_spec[i, ]
+  id_offset <- (i - 1L) * n_per_arm
+  subj <- tibble::tibble(
+    id = id_offset + seq_len(n_per_arm),
+    treatment = s$treatment,
+    subpop_label = s$subpop_label,
+    stage = s$stage,
+    DOSE_LTG_MGD = 400,
+    EGA = s$ega_val,
+    EGA_DELIVERY = 40,
+    TPP = s$tpp_val,
+    MIX_LOW_CL_SLOPE = s$mix_val
+  )
+  subj |>
+    tidyr::crossing(time = seq(0, 24, by = 4)) |>
+    dplyr::mutate(evid = 0L)
+})
+
+events_nca <- dplyr::bind_rows(nca_events_list)
+stopifnot(!anyDuplicated(unique(events_nca[, c("id", "time", "evid")])))
+
+sim_nca_raw <- rxode2::rxSolve(
+  mod,
+  events = events_nca,
+  keep = c("treatment", "subpop_label", "stage", "DOSE_LTG_MGD")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_nca_raw$Cc),
+  all(sim_nca_raw$Cc >= -1e-6 * max(sim_nca_raw$Cc))
+)
+
+sim_nca <- sim_nca_raw |>
+  dplyr::select(id, time, Cc, treatment)
+
+# One 24-hour daily dose record per subject at time = 0 for PKNCA clearance
+dose_df <- events_nca |>
+  dplyr::distinct(id, treatment, DOSE_LTG_MGD) |>
+  dplyr::mutate(time = 0, amt = DOSE_LTG_MGD) |>
+  dplyr::select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(
+  sim_nca,
+  Cc ~ time | treatment + id,
+  concu = "ug/mL",
+  timeu = "h"
+)
+dose_obj <- PKNCA::PKNCAdose(
+  dose_df,
+  amt ~ time | treatment + id,
+  doseu = "mg"
+)
+
+intervals <- data.frame(
+  start = 0,
+  end = 24,
+  auclast = TRUE,
+  cav = TRUE,
+  cl.last = TRUE
+)
+
+nca_data <- PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals)
+nca_res <- PKNCA::pk.nca(nca_data)
+
+# Verify exact steady-state algebraic identities on PKNCA output:
+# AUC0-24 == 24 * Css and CL/F == DOSE_LTG_MGD / AUC0-24
+nca_wide <- as.data.frame(nca_res$result) |>
+  dplyr::select(treatment, id, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(
+    sim_nca_raw |>
+      dplyr::distinct(id, treatment, subpop_label, stage, DOSE_LTG_MGD, cl, Cc),
+    by = c("id", "treatment")
+  )
+
+stopifnot(
+  !anyNA(nca_wide$auclast),
+  !anyNA(nca_wide$cav),
+  !anyNA(nca_wide$cl.last),
+  max(abs(nca_wide$auclast / (24 * nca_wide$Cc) - 1)) < 1e-8,
+  max(abs(nca_wide$cav / nca_wide$Cc - 1)) < 1e-8,
+  max(abs(nca_wide$cl.last / nca_wide$cl - 1)) < 1e-8
+)
+
+nca_summary <- nca_wide |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    cl_med = stats::median(cl.last),
+    cav_med = stats::median(cav),
+    auc24_med = stats::median(auclast),
+    .groups = "drop"
+  ) |>
+  dplyr::left_join(
+    strata_spec |> dplyr::select(treatment, pub_cl),
+    by = "treatment"
+  ) |>
+  dplyr::mutate(
+    pct_diff_cl = 100 * (cl_med - pub_cl) / pub_cl
+  )
+
+# Cohort medians (n = 100/arm, BSV ~41-43% CV -> SE of median ~5%) should stay
+# comfortably within 25% of deterministic population milestones across thread counts.
+stopifnot(
+  nrow(nca_summary) == nrow(strata_spec),
+  all(abs(nca_summary$pct_diff_cl) < 25)
+)
+
+nca_summary |>
+  dplyr::select(treatment, pub_cl, cl_med, pct_diff_cl, cav_med, auc24_med) |>
+  dplyr::rename(
+    "Stratum (400 mg/day)" = treatment,
+    "Published typical CL/F (L/h)" = pub_cl,
+    "Simulated median CL/F (L/h)" = cl_med,
+    "% diff (CL/F)" = pct_diff_cl,
+    "Median Cavg,ss (ug/mL)" = cav_med,
+    "Median AUC0-24 (ug*h/mL)" = auc24_med
+  ) |>
+  knitr::kable(
+    digits = c(0, 2, 2, 1, 2, 1),
+    caption = "Steady-state 24-hour PKNCA summary across perinatal strata (n = 100 per stratum) vs. Polepally 2014 typical-value CL/F milestones."
+  )
+```
+
+## Comparison against published NCA
+
+Polepally 2014 does not tabulate single-dose or noncompartmental exposure metrics (`Cmax`, `Tmax`, `AUC0-inf`, or `t1/2`) because observations were sparse, steady-state clinical samples collected across varying individualized daily doses (50-1400 mg/day). Instead, the model-based milestones reported in the Abstract, Table 4, and Discussion are reproduced directly in the deterministic verification chunk (`CLBL = 2.16 L/h`; 40-week `CL/F = 6.88 L/h` [+219%] in Population I and `2.62 L/h` [+21.3%] in Population II; postpartum return half-life `0.55 weeks`) and cross-checked against 24-hour steady-state PKNCA apparent clearance (`cl.last`) in the table above.
+
+# Assumptions and deviations
+
+* **Mixture-model encoding (`MIX_LOW_CL_SLOPE`).** Because rxode2/nlmixr2 does not provide a NONMEM `$MIXTURE` block, the latent subpopulation membership is encoded as the time-fixed binary covariate `MIX_LOW_CL_SLOPE` (`0` = Population I majority with steep gestational slope `0.118 L/h/week`, 77%; `1` = Population II minority with minimal slope `0.0115 L/h/week`, 23%, matching Table 4 `Mixing fraction (population II) = 0.23`). Population simulations sample `MIX_LOW_CL_SLOPE ~ Bernoulli(0.23)`.
+* **Delivery gestational age (`EGA_DELIVERY`) and postpartum decay (`lcl_tpp_kdes`).** Table 3 defines postpartum clearance as `DeltaCL_DEL * exp(-k * PPW) + CLBL`, where `DeltaCL_DEL` is the clearance change from baseline to delivery (`Slope_i * EGA_DELIVERY`). Keeping `EGA_DELIVERY` distinct from time-varying gestational age `EGA` allows postpartum visits (`TPP > 0`) to carry `EGA = 0` while preserving each pregnancy's delivery week (40 weeks in Figure 1 and Discussion). The postpartum decay rate constant (`k = 1.27 1/week`) is encoded under `lcl_tpp_kdes` (bare `cl_tpp_kdes`) to indicate that the exponential clock is postpartum time (`TPP`, weeks) rather than time on treatment.
+* **Algebraic steady-state structure.** Sparse observational data could not identify apparent volume of distribution (`V/F`), and blood samples were collected at least 7 days after any dose adjustment, so the authors modeled observations as steady-state infusion concentrations (`Eq. 1`: `C_obs = DoseRate / (CL/F)`). The packaged model therefore predicts mean steady-state concentrations and does not describe within-day absorption or peak-trough fluctuation.
+* **IIV variance conversion.** Supplement S1 Equation 1 specifies exponential IIV (`theta_i = TVtheta * exp(eta_i)`), and Table 4 reports `% CV` (`40.6%` on `CLBL` and `43.0%` shared across gestational slopes). Variances on the internal log scale are computed as `omega^2 = log(1 + CV^2)` (`0.1526` and `0.1697`).
+* **Screened covariates not retained.** Body weight (`WT`), BMI (`BMI`), maternal age (`AGE`), clinical indication (`DIS_EPILEPSY`), and race (`RACE_WHITE`, `RACE_BLACK`, `RACE_ASIAN`, `RACE_AMIND`) were tested (chi-square, alpha = 0.05, df = 1) and found not significant (`P > 0.05`); they are documented in `covariatesDataExcluded`.
+* **Covariate interpolation.** Because the model is purely algebraic with no ODE states, predictions at each observation record depend only on that row's covariate values; `covsInterpolation = "locf"` and `"nocb"` produce identical results.
+* **Errata check.** Verified against the PMC full-text XML (`PMC4038031`, version `PMC4038031.2`) and Supporting Information (`Data S1`) as of 2026-12-29; no correction or erratum notice was present in the archived record.

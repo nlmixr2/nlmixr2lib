@@ -1,0 +1,25 @@
+names:
+- MAL_NOURISH_MILD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = mild malnutrition per a paper-defined grading, 0 = not malnourished
+  or a different malnutrition level. One of three mutually exclusive severity indicators
+  (`MAL_NOURISH_MILD` / `MAL_NOURISH_MOD` / `MAL_NOURISH_SEV`); all three 0 is the
+  non-malnourished reference.
+reference_category: 0 (not malnourished, when `MAL_NOURISH_MOD` and `MAL_NOURISH_SEV`
+  are also 0).
+source_aliases:
+- alias: M
+  note: '`M` ("mild nutritional impairment") -- used in `Sjogren_2021_malnutrition_physiology.R`
+    (the Barac-Nieto et al. grading, body weight / height 89.5 % of standard).'
+  from: bullet
+example_models: Sjogren_2021_malnutrition_physiology.R
+notes: Specific scope because the grading scheme is paper-defined (Barac-Nieto body
+  weight / height bands in Sjogren 2021; Gomez weight-for-age or WHO z-score bands
+  elsewhere); per-model `covariateData[[MAL_NOURISH_MILD]]$notes` must document it.
+  Follows the `HEPIMP_MILD` / `HEPIMP_MOD` / `HEPIMP_SEV` severity-suffix family.
+  Distinct from the pooled binary `MAL_NOURISH`, which does not separate levels; a
+  model that estimates or tabulates per-level effects must use these graded indicators.
+gloss: canonical for mild malnutrition indicator
+section: Nutritional status

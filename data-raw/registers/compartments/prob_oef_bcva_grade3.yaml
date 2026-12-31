@@ -1,0 +1,10 @@
+names:
+- prob_oef_bcva_grade3
+role: Probability (0..1) that a patient has a BCVA event of grade >= 3 on the KVA
+  scale, in a static landmark exposure-safety logistic model.
+example_models: Papathanasiou_2026_belantamab_oef_bcva_grade3.R
+notes: A probability output in `[0, 1]`; regex-validated (`prob_<endpoint>`), so this
+  entry is documentation rather than a gate. See `prob_oef_bcva_grade2`.
+gloss: canonical grade >= 3 best-corrected-visual-acuity-event (KVA scale) probability
+  output
+section: Paper-specific PD-endpoint output states

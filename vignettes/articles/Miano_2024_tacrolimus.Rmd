@@ -77,15 +77,15 @@ naming its origin. They are collected here for review.
 | `lka` | 4.5 1/h, **fixed** | Table 2, row "Ka, liter/hour" = "4.5 Fixed" (all three columns). Fixed a priori, not estimated |
 | `lcl` | 3.69 L/h | Table 2, "CL/F, liter/hour", Final model column (95% CI 2.93-4.45) |
 | `lvc` | 642 L | Table 2, "Vd/F, liter", Final model column (95% CI 575-709) |
-| `e_pod_cl` | 0.67 | Table 2, "Covariates on CL / Postoperative day" (95% CI 0.58-0.76) |
-| `e_hct_cl` | -1.45 | Table 2, "Covariates on CL / Hematocrit, %" (95% CI -1.84 to -1.06) |
-| `e_tx_lung_bilat_cl_pod13` | 0.48 | Table 2, "Transplant type / Days 1-3" (95% CI 0.35-0.61) |
-| `e_tx_lung_bilat_cl_pod414` | 0.82 | Table 2, "Transplant type / Days 4-14" (95% CI 0.70-0.94) |
-| `e_cyp3a5_expr_cl` | 1.78 | Table 2, "CYP3A5 genotype" (95% CI 1.44-2.12) |
-| `e_conmed_voriconazole_cl` | 0.39 | Table 2, "Voriconazole exposure" (95% CI 0.32-0.47) |
-| `e_conmed_amio_cl` | 0.77 | Table 2, "Amiodarone exposure" (95% CI 0.69-0.85) |
-| `e_wt_cl` | 0.40 | Table 2, "Covariates on CL / Weight, kg" (95% CI 0.11-0.69) |
-| `e_wt_vc` | 0.79 | Table 2, "Covariates on Vd / Weight, kg" (95% CI 0.41-1.18) |
+| `cov_pod_cl` | 0.67 | Table 2, "Covariates on CL / Postoperative day" (95% CI 0.58-0.76) |
+| `cov_hct_cl` | -1.45 | Table 2, "Covariates on CL / Hematocrit, %" (95% CI -1.84 to -1.06) |
+| `cov_tx_lung_bilat_cl_pod13` | 0.48 | Table 2, "Transplant type / Days 1-3" (95% CI 0.35-0.61) |
+| `cov_tx_lung_bilat_cl_pod414` | 0.82 | Table 2, "Transplant type / Days 4-14" (95% CI 0.70-0.94) |
+| `cov_cyp3a5_expr_cl` | 1.78 | Table 2, "CYP3A5 genotype" (95% CI 1.44-2.12) |
+| `cov_conmed_voriconazole_cl` | 0.39 | Table 2, "Voriconazole exposure" (95% CI 0.32-0.47) |
+| `cov_conmed_amio_cl` | 0.77 | Table 2, "Amiodarone exposure" (95% CI 0.69-0.85) |
+| `cov_wt_cl` | 0.40 | Table 2, "Covariates on CL / Weight, kg" (95% CI 0.11-0.69) |
+| `cov_wt_vc` | 0.79 | Table 2, "Covariates on Vd / Weight, kg" (95% CI 0.41-1.18) |
 | `etalcl` | 0.29 | Table 2, "Interindividual variability / CL/F" (95% CI 0.23-0.34, shrinkage 4.8%) |
 | `etalvc` | 0.54 | Table 2, "Interindividual variability / Vd/F" (95% CI 0.43-0.65, shrinkage 7.6%) |
 | off-diagonal of the OMEGA block | not reported | Methods, "Base model development" specifies a multivariate normal covariance structure, but no covariance or correlation is reported anywhere in the paper; encoded as `fixed(0)` |

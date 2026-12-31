@@ -1,0 +1,31 @@
+names:
+- kgrow_time_max
+- kgrow_time_hill
+- lkgrow_t50
+type: paper-named-param
+role: 'Sigmoid inhibition of the growth rate [[kgrow]] with time after infection:
+  the largest fractional inhibition (0..1), its Hill coefficient, and the log-transformed
+  time of half-maximal inhibition. The three parameters of a growth rate that is inhibited
+  by a sigmoidal function of time, `kgrow * (1 - kgrow_time_max * t^kgrow_time_hill
+  / (kgrow_t50^kgrow_time_hill + t^kgrow_time_hill))`. `kgrow_time_max` is the maximal
+  fractional inhibition (unitless, between 0 and 1), `kgrow_t50` the time at half
+  of it (the model''s time unit, or the unit named in the label when the model converts)
+  and `kgrow_time_hill` the steepness.'
+source_aliases:
+- alias: KT
+  note: '`KT`, `T50`, `gammaT` -- Ernest 2023 supplement Eq. S1 and Table S2 (KT printed
+    in percent).'
+  from: bullet
+example_models:
+- Ernest_2023_bedaquiline_mouse.R
+- Ernest_2023_isoniazid_mouse.R
+- Ernest_2023_pretomanid_mouse.R
+notes: 'Ratified by the maintainers 2026-12-10. Joins the sigmoidal-in-time family
+  [[cl_time_max]] / [[cl_t50]] / [[cl_time_hill]] (and `ec50_time_*`, `kin_t50`) on
+  the `kgrow` stem, with the same token roles: `time_max` the magnitude, `t50` the
+  half-time (no `time` infix because `t50` already denotes a time), `time_hill` the
+  steepness. The clock is the one the paper''s equation uses -- time since infection
+  in the founding model, not time since the first dose. Bare in `ini()` except `lkgrow_t50`,
+  which is a strictly positive time.'
+gloss: canonical time-dependent immune inhibition of bacterial growth
+section: Paper-named mechanistic parameters

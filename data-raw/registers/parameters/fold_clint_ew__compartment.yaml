@@ -1,0 +1,19 @@
+kind: pattern
+pattern:
+- fold_clint_ew_<compartment>
+type: paper-named-param
+role: Metabolic (intrinsic) clearance in the extracellular water of the named compartment,
+  as a fold-multiple of that compartment's plasma flow. Resolved per compartment rather
+  than globally because these papers apply metabolism both to every tissue at once
+  and to a single organ (e.g. the liver) in isolation; setting every compartment to
+  one value recovers the single global multiplier.
+source_aliases:
+- alias: FoldClearanceEW
+  note: '`FoldClearanceEW`, `CL/Q`, `CLmet`'
+  from: header
+- alias: CLmet
+  note: '`FoldClearanceEW`, `CL/Q`, `CLmet`'
+  from: header
+example_models: Gaohua_2023_permeabilityLimited_pbpk.R
+gloss: canonical extracellular water metabolic-clearance fold multiplier
+section: Permeability-limited whole-body PBPK parameters (Gaohua 2023)

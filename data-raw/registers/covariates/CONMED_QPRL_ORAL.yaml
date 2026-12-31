@@ -1,0 +1,35 @@
+names:
+- CONMED_QPRL_ORAL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject coadministered oral quinapril (angiotensin-converting enzyme
+  inhibitor; competitive substrate of the intestinal H+/oligopeptide carrier PEPT1
+  used by orally absorbed beta-lactams and a substrate of the renal anionic transport
+  system shared by many beta-lactams), 0 = no oral quinapril coadministration. Captures
+  the specific oral-quinapril coadministration condition under which the Padoin 1998
+  cephalexin / quinapril drug-drug interaction (DDI) on intestinal absorption and
+  renal tubular secretion of cephalexin is observed. Time-fixed per subject in the
+  founding source (parallel-group design); time-varying use in future per-occasion
+  DDI studies is permitted.
+reference_category: 0 (no oral quinapril coadministration; reference includes cephalexin
+  alone, cephalexin with intra-arterial quinapril, and quinapril-naive subjects).
+example_models: Padoin_1998_cephalexin_rat.R
+notes: 'Scope: specific because the only source is a single preclinical rat popPK
+  paper (Padoin 1998) and the column meaning is intrinsically tied to the oral cephalexin
+  + oral quinapril DDI design rather than a general quinapril-coadministration indicator.
+  Per-model `covariateData[[CONMED_QPRL_ORAL]]$notes` must document the dose / regimen
+  of quinapril used (Padoin 1998: 0.8 mg/kg single oral dose via gastric tube, 15
+  min before cephalexin, in male Wistar rats), the parameters the indicator modifies,
+  and any per-subject vs per-record convention. The paper''s full specification distinguishes
+  intra-arterial vs oral quinapril (no DDI on cephalexin CL was observed for either
+  intra-arterial cephalexin with intra-arterial quinapril or intra-arterial cephalexin
+  with oral quinapril); the canonical `CONMED_QPRL_ORAL = 0` collapses all three non-DDI
+  conditions (no quinapril, intra-arterial quinapril, oral quinapril paired with intra-arterial
+  cephalexin) into the reference category because the model predicts the same CL and
+  Ka values for each. Future popPK extractions of beta-lactam / ACE-inhibitor DDIs
+  that test oral quinapril should reuse this canonical; ACE-inhibitor coadministration
+  with a different perpetrator drug (e.g., enalapril, lisinopril) should register
+  a separate canonical with the perpetrator''s INN in the name.'
+gloss: canonical for concomitant oral quinapril co-administration indicator
+section: Concomitant / prior medication

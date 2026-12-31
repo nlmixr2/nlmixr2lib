@@ -1,0 +1,389 @@
+---
+title: "Route-specific PFAS toxicokinetics in mice and humans (Zhu 2023)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Route-specific PFAS toxicokinetics in mice and humans (Zhu 2023)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Zhu et al. (2023) built flow-limited physiologically based toxicokinetic (PBTK)
+models for three per- and polyfluoroalkyl substances (PFAS) in male CD-1 mice,
+one model per exposure route (oral gavage, nasal drip, intradermal / dermal, and
+intravenous), and extrapolated the oral model of perfluorooctane sulfonate
+(PFOS) to humans. Each model shares the same disposition core -- liver, kidney,
+a glomerular-filtrate compartment with saturable renal reabsorption, lung and
+skin (dermis) storage, and a lumped rest-of-body -- and differs only in the
+route-specific input sub-model and the route-calibrated partition coefficients.
+Only the free fraction of a PFAS in plasma exchanges with the tissues.
+
+* Article: [Environ Health Perspect 131(12):127004](https://doi.org/10.1289/EHP11969)
+* Citation: `r rxode2::rxode(readModelDb("Zhu_2023_pfoa_mouse_oral_pbpk"))$reference`
+
+This article packages eight of the paper's models:
+
+```{r model-list}
+models <- c(
+  "Zhu_2023_pfoa_mouse_oral_pbpk",
+  "Zhu_2023_pfoa_mouse_nasal_pbpk",
+  "Zhu_2023_pfoa_mouse_dermal_pbpk",
+  "Zhu_2023_pfoa_mouse_iv_pbpk",
+  "Zhu_2023_pfos_mouse_oral_pbpk",
+  "Zhu_2023_pfos_mouse_nasal_pbpk",
+  "Zhu_2023_pfos_mouse_dermal_pbpk",
+  "Zhu_2023_pfos_human_oral_pbpk"
+)
+ui <- lapply(models, function(n) rxode2::rxode(readModelDb(n)))
+names(ui) <- models
+data.frame(model = models) |> knitr::kable()
+```
+
+Perfluorohexane sulfonate (PFHxS) is **not** packaged: see
+*Assumptions and deviations*.
+
+# Population
+
+Male CD-1 mice (33 +/- 3 g) were dosed with a mixed solution of PFHxS, PFOS and
+PFOA at equal concentrations by single oral gavage, nasal drip, intradermal
+injection, or tail-vein injection, at 1 mg/kg (calibration) and 5 mg/kg
+(validation); plasma, liver, kidney, lung and skin were sampled at 4 h, 16 h and
+days 1, 2, 4, 8, 16 and 32 (n = 4 per time). The human PFOS model uses the ICRP
+reference adult (82.3 kg) and was calibrated against serial Norwegian serum PFOS
+(1977-2006). The `population` metadata of each model records these details, e.g.
+
+```{r population}
+ui[["Zhu_2023_pfoa_mouse_oral_pbpk"]]$population$species
+ui[["Zhu_2023_pfos_human_oral_pbpk"]]$population$dose_range
+```
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source. The PFOA
+models use the full-precision chemical parameters from the authors' deposited
+model code (`Model Codes.txt`); the PFOS models use the rounded values printed
+in Table S7 (the deposited code carries only PFOA). Physiological parameters are
+from Table S6 (mouse) and Table S9 (human). The structural mass-balance
+equations are Eqs. 1-9 of the article; the central-plasma equation is obtained
+by mass conservation (it is not printed as a numbered equation).
+
+| Equation / parameter | Source location |
+|----------------------|-----------------|
+| Stomach / intestine (oral input) | Eqs. 1-2 |
+| Lung with exhalation (nasal input) | Eq. 3 |
+| Chamber / dermis (dermal input) | Eqs. 4-5 |
+| Kidney + saturable reabsorption; filtrate | Eqs. 6-7 |
+| Liver with bile + portal input | Eq. 8 |
+| Non-eliminating tissues (lung, skin, rest) | Eq. 9 |
+| Partition coefficients, Free, elimination (PFOA) | `Model Codes.txt` (pars.*); Table S7 |
+| Partition coefficients, Free, elimination (PFOS) | Table S7 |
+| Mouse physiology (flows, volumes, Htc, GE) | Table S6 |
+| Human physiology; human Free / KbileC / PRest | Table S9; Table S10 |
+
+# Simulation
+
+All models are deterministic typical-value models (no between-subject
+variability, no residual error), so a single simulated subject per model
+reproduces the published prediction. A 1 mg/kg single dose is given into the
+route-specific compartment; the dermal dose is multiplied by the measured dermal
+absorption fraction (8.30% for PFOA, 7.21% for PFOS) before entering the chamber,
+as in the paper. Plasma concentration is followed hourly for 40 days.
+
+```{r simulate-mouse}
+BW_mouse <- 33          # g (Table S6)
+dose_mgkg <- 1          # mg/kg
+grid_h <- 0:960         # hourly, 40 days
+
+# amt (ng) = dose(mg/kg) * 1e6 (ng/mg) * BW(g)/1e3 (g/kg) = dose * 1000 * BW
+amt_mouse <- dose_mgkg * 1000 * BW_mouse
+
+mouse_spec <- tibble::tribble(
+  ~model,                             ~route,   ~cmt,       ~absfrac,
+  "Zhu_2023_pfoa_mouse_iv_pbpk",      "IV",     "plasma",   1,
+  "Zhu_2023_pfoa_mouse_oral_pbpk",    "Oral",   "stomach",  1,
+  "Zhu_2023_pfoa_mouse_nasal_pbpk",   "Nasal",  "lung",     1,
+  "Zhu_2023_pfoa_mouse_dermal_pbpk",  "Dermal", "chamber",  0.083,
+  "Zhu_2023_pfos_mouse_oral_pbpk",    "Oral",   "stomach",  1,
+  "Zhu_2023_pfos_mouse_nasal_pbpk",   "Nasal",  "lung",     1,
+  "Zhu_2023_pfos_mouse_dermal_pbpk",  "Dermal", "chamber",  0.0721
+) |>
+  dplyr::mutate(chemical = ifelse(grepl("pfoa", model), "PFOA", "PFOS"))
+
+simulate_one <- function(model, cmt, absfrac) {
+  ev <- rxode2::et(amt = amt_mouse * absfrac, cmt = cmt)
+  ev <- rxode2::et(ev, grid_h)
+  s <- rxode2::rxSolve(ui[[model]], ev, atol = 1e-16, rtol = 1e-10,
+                       maxsteps = 5e5)
+  tibble::tibble(time_h = s$time, time_d = s$time / 24, Cc = s$Cc)
+}
+
+mouse_sim <- mouse_spec |>
+  dplyr::rowwise() |>
+  dplyr::mutate(sim = list(simulate_one(model, cmt, absfrac))) |>
+  dplyr::ungroup() |>
+  tidyr::unnest(sim)
+```
+
+# Replicate published figures
+
+```{r figure-3}
+# Replicates Figure 3A-C of Zhu 2023: simulated plasma concentration-time
+# profiles of PFOA and PFOS in mice after 1 mg/kg via each route.
+mouse_sim |>
+  dplyr::filter(time_h > 0) |>  # drop the t=0 IV bolus spike (pre-dose row = 0)
+  ggplot(aes(time_d, Cc, colour = route)) +
+  geom_line(linewidth = 0.7) +
+  facet_wrap(~chemical, scales = "free_y") +
+  scale_y_log10() +
+  labs(x = "Time (day)", y = "Plasma concentration (ng/mL)",
+       colour = "Route",
+       title = "Figure 3 (A-C) - plasma PFAS by exposure route",
+       caption = "Replicates Figure 3A-C of Zhu 2023 (1 mg/kg, mouse).")
+```
+
+# Comparison against published values
+
+Table S2 of the paper (the numeric data behind Figure 3) reports, per route, the
+peak plasma concentration (Cmax), the time to peak (Tmax), the elimination
+half-life, and the route-specific bioavailability. The half-life is the paper's
+secant definition (Eq. 10-11): `ke = -[ln(C_end) - ln(Cmax)] / (T_end - Tmax)`
+with `T_end = 40 d`. Bioavailability is `AUC_route / AUC_IV` over the 40-day
+simulation (PFOA only, because no PFOS IV model was reported). We reproduce each
+metric from the packaged models and compare.
+
+```{r published-values}
+# Published Table S2 reference values.
+published <- tibble::tribble(
+  ~chemical, ~route,   ~cmax_ref, ~tmax_ref, ~thalf_ref, ~bioavail_ref,
+  "PFOA",    "IV",     3474.8,    0.0417,    9.80,       NA,
+  "PFOA",    "Oral",   3494.8,    1.333,     9.80,       90.29,
+  "PFOA",    "Nasal",  2520.4,    0.0417,    9.80,       66.82,
+  "PFOA",    "Dermal", 240.1,     1.417,     9.80,        7.74,
+  "PFOS",    "IV",     1946.9,    0.0417,   25.84,       NA,
+  "PFOS",    "Oral",   1375.4,    1.708,    25.84,       73.23,
+  "PFOS",    "Nasal",   926.3,    0.0417,   25.84,       33.92,
+  "PFOS",    "Dermal",   83.1,    3.458,    25.84,        4.59
+)
+
+trapz <- function(x, y) sum(diff(x) * (utils::head(y, -1) + utils::tail(y, -1)) / 2)
+
+metrics <- mouse_sim |>
+  dplyr::group_by(chemical, route) |>
+  dplyr::group_modify(function(d, key) {
+    d <- dplyr::arrange(d, time_h)
+    # Cmax / Tmax exclude the t=0 IV bolus spike (the paper samples from t>0).
+    post <- dplyr::filter(d, time_h > 0)
+    cmax <- max(post$Cc)
+    tmax <- post$time_d[which.max(post$Cc)]
+    # Paper secant half-life (Eq. 10-11), from Cmax to C at 40 d.
+    cend <- d$Cc[d$time_h == max(d$time_h)]
+    ke <- -(log(cend) - log(cmax)) / (40 - tmax)
+    # AUC over 0-40 d with the pre-dose (t=0) plasma set to 0 as in the paper's
+    # tabulated curves.
+    y <- d$Cc; y[d$time_h == 0] <- 0
+    auc <- trapz(d$time_d, y)
+    tibble::tibble(cmax = cmax, tmax = tmax, thalf = log(2) / ke, auc = auc)
+  }) |>
+  dplyr::ungroup()
+
+# Bioavailability = AUC_route / AUC_IV (PFOA only).
+auc_iv <- metrics$auc[metrics$chemical == "PFOA" & metrics$route == "IV"]
+metrics <- metrics |>
+  dplyr::mutate(bioavail = ifelse(chemical == "PFOA" & route != "IV",
+                                  100 * auc / auc_iv, NA_real_))
+
+cmp <- metrics |>
+  dplyr::left_join(published, by = c("chemical", "route")) |>
+  dplyr::mutate(
+    cmax_ratio     = cmax / cmax_ref,
+    thalf_ratio    = thalf / thalf_ref,
+    bioavail_ratio = bioavail / bioavail_ref
+  )
+```
+
+```{r compare-table}
+cmp |>
+  dplyr::transmute(
+    chemical, route,
+    `Cmax sim (ng/mL)`  = round(cmax, 1),
+    `Cmax ref`          = round(cmax_ref, 1),
+    `Cmax ratio`        = round(cmax_ratio, 2),
+    `Tmax sim (d)`      = round(tmax, 3),
+    `Tmax ref (d)`      = round(tmax_ref, 3),
+    `t1/2 sim (d)`      = round(thalf, 1),
+    `t1/2 ref (d)`      = round(thalf_ref, 1),
+    `F sim (%)`         = round(bioavail, 1),
+    `F ref (%)`         = round(bioavail_ref, 1)
+  ) |>
+  knitr::kable(caption = "Simulated vs. published (Table S2) plasma metrics.")
+```
+
+```{r validation-gate}
+# Deterministic typical-value solves (no cohort draw), so tight bounds are
+# appropriate (known-vignette-failure-patterns pattern 11).
+# PFOA uses the authors' full-precision code values and matches closely;
+# PFOS uses the rounded Table S7 values, so a looser bound is used, and the
+# PFOS dermal arm (a slow-release route highly sensitive to the rounded Kp /
+# Kvol) is checked on the paper's own factor-of-2 criterion.
+pfoa <- dplyr::filter(cmp, chemical == "PFOA")
+stopifnot(
+  # PFOA Cmax within 10% across all four routes.
+  all(abs(pfoa$cmax_ratio - 1) < 0.10),
+  # PFOA bioavailability within 15% (oral/nasal/dermal).
+  all(abs(pfoa$bioavail_ratio[!is.na(pfoa$bioavail_ratio)] - 1) < 0.15)
+)
+
+pfos <- dplyr::filter(cmp, chemical == "PFOS")
+stopifnot(
+  # PFOS oral and nasal Cmax within 15%.
+  all(abs(pfos$cmax_ratio[pfos$route %in% c("Oral", "Nasal")] - 1) < 0.15),
+  # Every PFOS arm within the paper's factor-of-2 acceptance criterion.
+  all(pfos$cmax_ratio > 0.5 & pfos$cmax_ratio < 2),
+  # Tmax order preserved (PFOS: Dermal > Oral > Nasal).
+  pfos$tmax[pfos$route == "Dermal"] > pfos$tmax[pfos$route == "Oral"],
+  pfos$tmax[pfos$route == "Oral"]   > pfos$tmax[pfos$route == "Nasal"]
+)
+```
+
+# PKNCA validation
+
+PKNCA computes Cmax and Tmax on the simulated plasma curves (the paper reports
+these in Table S2). Half-life and AUC extrapolation are left to PKNCA but not
+asserted against the paper, whose half-life uses the non-standard secant
+definition above and whose AUC is a finite-window trapezoid. The IV arms are
+excluded from the PKNCA Cmax/Tmax comparison because the first-order bolus peaks
+at t = 0 (a single point the hourly grid does not resolve).
+
+```{r pknca}
+sim_nca <- mouse_sim |>
+  dplyr::filter(route != "IV", !is.na(Cc)) |>
+  dplyr::transmute(
+    id = paste(chemical, route),
+    treatment = paste(chemical, route),
+    time = time_h, Cc = Cc
+  )
+
+# Guarantee a time = 0 row per group (extravascular pre-dose Cc = 0).
+sim_nca <- dplyr::bind_rows(
+  sim_nca,
+  sim_nca |> dplyr::distinct(id, treatment) |> dplyr::mutate(time = 0, Cc = 0)
+) |>
+  dplyr::distinct(id, treatment, time, .keep_all = TRUE) |>
+  dplyr::arrange(treatment, time)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment)
+
+dose_df <- mouse_spec |>
+  dplyr::filter(route != "IV") |>
+  dplyr::transmute(treatment = paste(chemical, route),
+                   time = 0, amt = amt_mouse * absfrac)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment)
+
+intervals <- data.frame(start = 0, end = Inf,
+                        cmax = TRUE, tmax = TRUE, auclast = TRUE)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj,
+                                          intervals = intervals))
+nca_summary <- as.data.frame(nca_res$result)
+nca_cmax <- nca_summary |>
+  dplyr::filter(PPTESTCD == "cmax") |>
+  dplyr::transmute(treatment, pknca_cmax = round(PPORRES, 1))
+nca_cmax |> knitr::kable(caption = "PKNCA Cmax (ng/mL) on the simulated curves.")
+
+# PKNCA Cmax should agree with the direct curve maxima used above.
+chk <- metrics |>
+  dplyr::filter(route != "IV") |>
+  dplyr::mutate(treatment = paste(chemical, route)) |>
+  dplyr::left_join(nca_cmax, by = "treatment")
+stopifnot(all(abs(chk$pknca_cmax / chk$cmax - 1) < 0.01))
+```
+
+# Human extrapolation
+
+The human oral PFOS model is driven by a chronic oral estimated-daily-intake
+(EDI). Table S14 reports that an oral EDI of 100.4 pg/kg/d gives a steady-state
+plasma PFOS of 1733 pg/mL after a 50-year simulation. Because the human PFOS
+half-life is years, a monthly bolus is indistinguishable from daily dosing at
+steady state, so the intake is given as monthly boluses to keep the simulation
+light.
+
+```{r human}
+BW_human <- 82300          # g (Table S9)
+edi_pg_kg_d <- 100.4       # Table S14, oral
+edi_ng_d <- (edi_pg_kg_d / 1000) * (BW_human / 1000)   # ng/day
+step_d <- 30
+ev <- rxode2::et(amt = edi_ng_d * step_d, ii = 24 * step_d,
+                 until = 24 * 365 * 50, cmt = "stomach")
+ev <- rxode2::et(ev, seq(0, 24 * 365 * 50, by = 24 * 90))
+s <- rxode2::rxSolve(ui[["Zhu_2023_pfos_human_oral_pbpk"]], ev,
+                     atol = 1e-16, rtol = 1e-10, maxsteps = 5e7)
+css_pg_ml <- utils::tail(s$Cc, 1) * 1000
+cat(sprintf("Steady-state plasma PFOS: %.0f pg/mL (Table S14: 1733 pg/mL)\n",
+            css_pg_ml))
+stopifnot(abs(css_pg_ml / 1733 - 1) < 0.15)
+```
+
+```{r human-figure}
+tibble::tibble(year = s$time / (24 * 365), Cc_pg_ml = s$Cc * 1000) |>
+  ggplot(aes(year, Cc_pg_ml)) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Years of chronic oral intake", y = "Plasma PFOS (pg/mL)",
+       title = "Human PFOS accumulation to steady state",
+       caption = "Oral EDI 100.4 pg/kg/d; steady-state target 1733 pg/mL (Table S14).")
+```
+
+# Assumptions and deviations
+
+- **PFHxS is not packaged.** Table S7 has no intravenous column, and its PFHxS
+  renal parameters (Tmc = 1125.18, Kt = 812.51, KurineC = 3.10,
+  KbileC = 3.47e-4) do not reproduce the paper's own simulated PFHxS curve: in
+  the validated model structure they give a terminal half-life of about 50 days
+  -- longer than PFOS (25.8 days) despite a far smaller Tmc/Kt, and inconsistent
+  with the paper reporting PFHxS as having the highest urinary excretion and a
+  half-life (17.6 days) between PFOA and PFOS. The full-precision PFHxS
+  parameters that generated the published curves are not available (the deposited
+  code carries only PFOA), so the maintainers did not ship a PFHxS model rather
+  than ship one that disagrees with its source by threefold.
+- **Intravenous models.** Only the PFOA IV model is packaged. The paper's PFOS
+  and PFHxS IV simulations require IV-specific partition coefficients that are
+  absent from Table S7 (which tabulates oral/nasal/dermal only) and from the
+  deposited code (PFOA only). The PFOA IV model is the reference exposure used
+  for the bioavailability calculation.
+- **PFOA uses full-precision parameters; PFOS uses rounded Table S7 values.**
+  The deposited `Model Codes.txt` carries the full-precision calibrated
+  parameters for PFOA only, reproducing all four PFOA routes to within about
+  10%. PFOS parameters come from the rounded Table S7, so agreement is slightly
+  looser; the PFOS oral early-absorption phase (< 1 day) and the PFOS dermal
+  terminal phase drift from the published curves because they are sensitive to
+  the rounded absorption and skin-permeability constants. All PFOS arms remain
+  within the paper's stated factor-of-2 acceptance criterion.
+- **Gastric emptying rate (GEC).** The deposited code uses GEC = 0.188, which
+  reproduces the published oral curves; Table S6 prints 0.54. The code value is
+  used, following the policy of trusting the authors' run code over the printed
+  table.
+- **Rest-of-body volume.** The rest-of-body volume is not tabulated; it is the
+  residual perfused mass, 0.91 x body weight minus the explicitly modelled tissue
+  volumes, using the standard Brown et al. perfused-tissue fraction of 0.91. This
+  value was confirmed (not fitted) against the deposited numeric simulation data
+  (Excel Table S2).
+- **Central-plasma equation.** The article prints the sub-compartment
+  mass-balance equations (Eqs. 1-9) but not the central-plasma equation; it is
+  obtained by mass conservation (sum of venous returns minus arterial delivery
+  minus glomerular filtration) and verified against the deposited simulated
+  curves.
+- **Human intake schedule.** The chronic human oral intake is represented as
+  monthly boluses rather than daily dosing; with a multi-year half-life the two
+  are indistinguishable at steady state. The Figure 6 historical Norway
+  calibration (1977-2006) uses a time-varying historical EDI series that is not
+  tabulated, so this article validates the human model against the tabulated
+  steady-state target of Table S14 instead.

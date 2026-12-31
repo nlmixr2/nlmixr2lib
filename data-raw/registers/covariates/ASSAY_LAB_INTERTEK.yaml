@@ -1,0 +1,21 @@
+names:
+- ASSAY_LAB_INTERTEK
+type: binary
+scope: specific
+units: (binary)
+description: 1 = drug concentrations quantified by the Intertek bioanalytical laboratory;
+  0 = quantified by the other laboratory used in the pooled analysis. Per-subject
+  (per-sample in principle).
+reference_category: 0 (the non-Intertek laboratory).
+example_models:
+- Chudasama_2026_enfortumab.R
+- Chudasama_2026_enfortumab_mmae.R
+- Zuo_2024_enfortumab.R
+notes: 'A bioanalytical-site effect, not a patient property: simulations of new patients
+  set it to 0. Distinct from the method-contrast `ASSAY_<method>` entries (`ASSAY_LCMSMS`,
+  `ASSAY_OSA`) because the same ligand-binding assay is assumed at both sites, and
+  from `ASSAY_OSA_LOCAL` (local versus central laboratory). Ratified by the maintainers
+  2026-11-20, founding the `ASSAY_LAB_<site>` family for named-laboratory indicators
+  (the `LAB_` token separates site identity from the method-contrast members).'
+gloss: canonical for the Intertek-vs-other bioanalytical laboratory indicator
+section: Formulation / assay / study

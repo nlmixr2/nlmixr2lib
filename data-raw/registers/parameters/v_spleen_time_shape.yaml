@@ -1,0 +1,13 @@
+names:
+- v_spleen_time_shape
+type: paper-named-param
+role: Squared transition-width shape constant `B3` in the rational square-root sigmoid
+source_aliases:
+- alias: B3
+  note: '`B3` -- Willmer 2021 Figure 1B and Table 1 (''Variable 3'' for Rational Square
+    Root Sigmoid).'
+  from: bullet
+example_models: Willmer_2021_clofazimine_mouse_sqrt.R
+notes: Ratified 2026-12-07.
+gloss: canonical curvature parameter of a rational square-root spleen volume expansion
+section: Bare structural PK parameters

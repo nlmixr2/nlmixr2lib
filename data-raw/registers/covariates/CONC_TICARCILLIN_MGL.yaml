@@ -1,0 +1,37 @@
+names:
+- CONC_TICARCILLIN_MGL
+type: continuous
+scope: specific
+units: mg/L
+description: 'Static (time-invariant) ticarcillin concentration applied to the medium
+  of an in-vitro bacterial experiment, supplied as an exogenous covariate that drives
+  target-receptor binding or bacterial kill. Distinct from a state-derived plasma
+  concentration (`Cc`) and from the `CP_<DRUG>` plasma-PD-driver family: this is an
+  applied experimental concentration in the in-vitro matrix.'
+source_aliases:
+- alias: CONC_TIC_MGL
+  note: '`CONC_TIC_MGL` (former canonical name, renamed to the spelled-out drug token);
+    Lopez-Arguello 2023 writes `C_drug` in Eq 1 and `CDRUG` in the Fig. S8 estimation
+    code.'
+  from: header
+- alias: C_drug
+  note: '`CONC_TIC_MGL` (former canonical name, renamed to the spelled-out drug token);
+    Lopez-Arguello 2023 writes `C_drug` in Eq 1 and `CDRUG` in the Fig. S8 estimation
+    code.'
+  from: header
+- alias: CDRUG
+  note: '`CONC_TIC_MGL` (former canonical name, renamed to the spelled-out drug token);
+    Lopez-Arguello 2023 writes `C_drug` in Eq 1 and `CDRUG` in the Fig. S8 estimation
+    code.'
+  from: header
+example_models: LopezArguello_2023_ticarcillin_qsp.R
+notes: 'Reference: scales the rate of net influx and PBP access in the whole-cell
+  penicillin-binding-protein (PBP) binding QSP model (Eq 1: Rate_Influx/access = Rate_Influx/access,scaled
+  x CONC_TICARCILLIN_MGL). The lysed-cell arm of that assay sets `CELLS_INTACT = 0`,
+  which zeroes the influx term, so the covariate has no effect there. Specific scope
+  because the value is bound to ticarcillin and to the in-vitro assay design. Member
+  of the in-vitro applied-drug-concentration `CONC_<DRUG>_MGL` family (siblings `CONC_RIFAMPICIN_MGL`,
+  `CONC_ISONIAZID_MGL`, `CONC_ETHAMBUTOL_MGL`, `CONC_IMIPENEM_MGL`, `CONC_TOB_MGL`).'
+gloss: canonical for static in-vitro ticarcillin concentration driving a receptor-binding
+  or antibacterial PD model
+section: Drug exposure metrics

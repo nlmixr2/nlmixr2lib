@@ -122,7 +122,7 @@ knitr::kable(
     "ldelta_shell", "range 0.07-1.3 cm",       "Table S3; ini() value digitised from Figure 6a",
     "phi_n0",       "U[phi_n0_min, 1]",        "Supplement S2; ini() value is the mean of that distribution",
     "eps_bifurc",   "0.015",                   "Supplement S2",
-    "cell_vol",     "1e-5 mm^3",               "Supplement S1 (1e5 cells per microlitre)",
+    "v_tumor_cell",     "1e-5 mm^3",               "Supplement S1 (1e5 cells per microlitre)",
     "mw_drug",      "406.41 g/mol",            "Physical constant for lorlatinib; NOT a Braniff parameter",
     "propSd, addSd_sld", "fixed(0)",           "Braniff 2025 fits no residual-error model"
   ),

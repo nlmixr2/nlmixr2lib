@@ -1,0 +1,37 @@
+names:
+- UGT2B17_PM
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is a UGT2B17 poor metabolizer (homozygous UGT2B17 whole-gene
+  deletion, i.e. del/del at the UGT2B17 copy-number locus, giving no enzyme activity);
+  0 = any other UGT2B17 phenotype (extensive or intermediate). Time-fixed per subject
+  (germline genotype-derived phenotype). Paired with `UGT2B17_EM` to encode the three-level
+  EM / IM (reference) / PM phenotype with two binary indicators.
+reference_category: 0 (extensive or intermediate metabolizer). When paired with `UGT2B17_EM
+  = 0` the reference collapses to the UGT2B17 intermediate-metabolizer stratum. Note
+  that a single model may use two different reference categories for two different
+  effects of this indicator -- in Marathe 2023 the CL/F effect is referenced to the
+  intermediate stratum alone (all three levels retained) while the bioavailability
+  effect is referenced to the pooled intermediate + extensive stratum (only two levels
+  retainable on F).
+source_aliases:
+- alias: UGT2B17P
+  note: '`UGT2B17P` (three-level categorical, 1 = poor / 2 = intermediate / 3 = extensive,
+    `-99` = missing) -- Marathe 2023 (supplement 2 NONMEM control stream branches
+    `IF(UGT2B17P.EQ.1) CLUGT2B17P = (1 + THETA(13))` for CL and `IF(UGT2B17P.EQ.1)
+    F1UGT2B17P = (1 + THETA(15))` for bioavailability). Decomposed into the paired
+    binary indicators `UGT2B17_EM` / `UGT2B17_PM`.'
+  from: bullet
+example_models: Marathe_2023_belzutifan.R
+notes: 'Companion to `UGT2B17_EM`; see that entry''s Notes for the three-level decomposition
+  rationale and the phenotype-versus-genotype naming choice. Follows the `CYP2C19_PM`
+  (Zhao 2018 omeprazole) and `CYP2D6_PM` (Knights 2015 aripiprazole) precedents. Marathe
+  2023 attributes the positive bioavailability effect to reduced first-pass glucuronidation
+  in the gut when UGT2B17 activity is absent (Discussion), which is mechanistically
+  consistent with the negative CL/F effect from the same deletion. The UGT2B17 deletion
+  is strongly ancestry-stratified: Marathe 2023 reports the UGT2B17/CYP2C19 dual-PM
+  phenotype frequency at ~0.5% in the overall US population but up to 15% in East
+  Asians.'
+gloss: canonical for UGT2B17 poor-metabolizer phenotype indicator
+section: Pharmacogenomic SNPs

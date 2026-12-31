@@ -1,0 +1,21 @@
+names:
+- ku
+type: paper-named-param
+role: 'Maximal growth rate of a unified-Richards-family growth curve relative to its
+  upper asymptote (1 / time): the slope of the curve at its inflection point divided
+  by `bwmax`, so the maximal absolute growth rate is `ku * bwmax`. Inside `model()`
+  the bare name is `ku`; the log-transformed `lku` form is used in `ini()` because
+  the rate is strictly positive.'
+source_aliases:
+- alias: kU
+  note: '`kU` -- Inauen 2025 notation (the unified-Richards parameterisation of Tjorve
+    and Tjorve 2017).'
+  from: bullet
+example_models: Inauen_2025_richardsGrowth_beefCattle.R
+notes: Equal to the first-order rate constant of the curve only in the Monomolecular
+  case (`dshape` = 0); in the other members it is a relative growth rate at the inflection
+  point, which is why it is not filed under `kgrow` (a life-cycle-anchored multiplication
+  rate) or `p` (a TGI proliferation constant). The Guk 2017 body-weight model uses
+  `lkgrow` for its own rate constant and is not an example of this entry.
+gloss: canonical maximal relative growth rate of a Richards-family growth curve
+section: Paper-named mechanistic parameters

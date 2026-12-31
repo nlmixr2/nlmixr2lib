@@ -1,0 +1,29 @@
+names:
+- SPECIES_RAT
+type: binary
+scope: general
+scope_qualifier: the rat is the standard rodent toxicology species and recurs in every
+  interspecies scaling analysis. Reserved by name in the `SPECIES_RABBIT` and `SPECIES_MOUSE`
+  Notes before this first use, so the name is not a fresh coinage.
+units: (binary)
+description: 1 = the subject is a laboratory rat (*Rattus norvegicus*, any strain);
+  0 = the subject belongs to another species in the same model. Time-fixed per subject.
+  A member of the `SPECIES_<NAME>` one-hot family; see `SPECIES_RABBIT` for the family
+  conventions (mutual exclusivity, all-indicators-zero selects the reference species,
+  per-species physiology).
+reference_category: 0 (not a rat; in a model whose reference species is human, all
+  `SPECIES_*` indicators equal to 0 selects the human parameter set).
+source_aliases:
+- alias: species
+  note: '`species` (categorical column, level "rat") -- decomposed into a binary indicator
+    following the one-hot pattern of the `RACE_<GROUP>` family. Used in `Jeong_2021_metformin_mpbpk.R`.'
+  from: bullet
+example_models:
+- Jeong_2021_metformin_mpbpk.R
+- Hartung_2025_aluminium_pbpk.R
+notes: Strain (Sprague-Dawley, Wistar, ...) is not encoded; a model whose strains
+  differ in a load-bearing way should add a strain covariate rather than splitting
+  this indicator. Pairs with `SPECIES_MOUSE`.
+gloss: canonical for laboratory rat species indicator in cross-species / animal-to-human
+  translation models
+section: Occasion / period (IOV)

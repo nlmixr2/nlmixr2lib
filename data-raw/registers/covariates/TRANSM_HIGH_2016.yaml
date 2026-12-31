@@ -1,0 +1,13 @@
+names:
+- TRANSM_HIGH_2016
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the record falls within the 2016 annual high-malaria-transmission
+  period at the study site; 0 = otherwise. Time-varying within subject. Same calendar
+  definition and reference as `TRANSM_HIGH_2015`.
+reference_category: 0 -- pooled low-transmission periods.
+example_models: Wallender_2021_piperaquine_malaria.R
+notes: See `TRANSM_HIGH_2015`.
+gloss: canonical for the 2016 high-malaria-transmission calendar-period indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

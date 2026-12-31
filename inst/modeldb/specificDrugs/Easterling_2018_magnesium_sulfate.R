@@ -17,7 +17,7 @@ Easterling_2018_magnesium_sulfate <- function() {
       units = "kg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Exponential effect on Vc centered on the study mean of 90.54 kg per Easterling 2018 Methods ('Weight adjustments were normalized for the mean body weight in the study (90.54 kg)') and Table 4 (Weight effect on volume exponential = -0.426). Encoded here as vc = exp(lvc) * exp(e_wt_vc * (WT/90.54 - 1)).",
+      notes = "Exponential effect on Vc centered on the study mean of 90.54 kg per Easterling 2018 Methods ('Weight adjustments were normalized for the mean body weight in the study (90.54 kg)') and Table 4 (Weight effect on volume exponential = -0.426). Encoded here as vc = exp(lvc) * exp(cov_wt_vc * (WT/90.54 - 1)).",
       source_name = "WT"
     ),
     CREAT = list(
@@ -25,7 +25,7 @@ Easterling_2018_magnesium_sulfate <- function() {
       units = "umol/L",
       type = "continuous",
       reference_category = NULL,
-      notes = "Linear effect on CL centered on the study mean of 66.3 umol/L (= 0.75 mg/dL) per Easterling 2018 Table 1 (initial serum creatinine) and Table 4 (linear coefficient = 0.553). Encoded here as cl = exp(lcl) * (1 + e_creat_cl * (CREAT/66.3 - 1)). The Easterling 2018 text identifies the covariate as 'serum creatinine at the start of the study (linear)' on CL; Table 4 reports the coefficient verbatim as +0.553. With this direct-ratio linear form the as-reported positive sign implies CL increases with serum creatinine; the prior Salinger 2013 paper from the same author group used the inverse-ratio power form (0.8/CREAT)^theta that yields the conventional renal-function direction (higher SCR -> lower CL). See the vignette's Assumptions and deviations section for the discussion. CREAT values in the paper are reported in both umol/L (mean 66.3) and mg/dL (mean 0.75); 1 mg/dL = 88.4 umol/L.",
+      notes = "Linear effect on CL centered on the study mean of 66.3 umol/L (= 0.75 mg/dL) per Easterling 2018 Table 1 (initial serum creatinine) and Table 4 (linear coefficient = 0.553). Encoded here as cl = exp(lcl) * (1 + cov_creat_cl * (CREAT/66.3 - 1)). The Easterling 2018 text identifies the covariate as 'serum creatinine at the start of the study (linear)' on CL; Table 4 reports the coefficient verbatim as +0.553. With this direct-ratio linear form the as-reported positive sign implies CL increases with serum creatinine; the prior Salinger 2013 paper from the same author group used the inverse-ratio power form (0.8/CREAT)^theta that yields the conventional renal-function direction (higher SCR -> lower CL). See the vignette's Assumptions and deviations section for the discussion. CREAT values in the paper are reported in both umol/L (mean 66.3) and mg/dL (mean 0.75); 1 mg/dL = 88.4 umol/L.",
       source_name = "CREAT"
     )
   )
@@ -61,8 +61,8 @@ Easterling_2018_magnesium_sulfate <- function() {
     # Covariate effects from Easterling 2018 Table 4. Centering references are
     # taken from Methods text (WT_REF = 90.54 kg study mean) and Table 1 (CREAT_REF
     # = 66.3 umol/L study mean of initial serum creatinine).
-    e_wt_vc    <- -0.426; label("Exponential coefficient of body weight on Vc (unitless)")  # Easterling 2018 Table 4 (-0.426 +/- 0.196)
-    e_creat_cl <-  0.553; label("Linear coefficient of serum creatinine on CL (unitless)")  # Easterling 2018 Table 4 (+0.553 +/- 0.138)
+    cov_wt_vc    <- -0.426; label("Exponential coefficient of body weight on Vc (unitless)")  # Easterling 2018 Table 4 (-0.426 +/- 0.196)
+    cov_creat_cl <-  0.553; label("Linear coefficient of serum creatinine on CL (unitless)")  # Easterling 2018 Table 4 (+0.553 +/- 0.138)
 
     # Inter-individual variability was estimated and used by the paper's Monte
     # Carlo simulations ('The simulations utilized the final population model
@@ -85,10 +85,10 @@ Easterling_2018_magnesium_sulfate <- function() {
   model({
     # Individual PK parameters. Reference subject: WT = 90.54 kg, CREAT = 66.3 umol/L.
     # Covariate forms per Easterling 2018 Methods + Table 4:
-    #   V_i  = V  * exp(e_wt_vc    * (WT_i    / 90.54 - 1))   (exponential, centered+normalised)
-    #   CL_i = CL * (1 + e_creat_cl * (CREAT_i / 66.3  - 1))   (linear, centered+normalised)
-    cl <- exp(lcl) * (1 + e_creat_cl * (CREAT / 66.3 - 1))
-    vc <- exp(lvc) * exp(e_wt_vc * (WT / 90.54 - 1))
+    #   V_i  = V  * exp(cov_wt_vc    * (WT_i    / 90.54 - 1))   (exponential, centered+normalised)
+    #   CL_i = CL * (1 + cov_creat_cl * (CREAT_i / 66.3  - 1))   (linear, centered+normalised)
+    cl <- exp(lcl) * (1 + cov_creat_cl * (CREAT / 66.3 - 1))
+    vc <- exp(lvc) * exp(cov_wt_vc * (WT / 90.54 - 1))
     rbase <- exp(lrbase)
 
     # One-compartment model with first-order elimination. Easterling 2018 dosed

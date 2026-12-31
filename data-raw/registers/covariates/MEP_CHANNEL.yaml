@@ -1,0 +1,21 @@
+names:
+- MEP_CHANNEL
+type: categorical
+scope: general
+units: (count)
+description: Integer identifier (`1`, `2`, ...) of the subdermal recording electrode
+  / channel within a patient when multiple simultaneous intraoperative motor-evoked
+  potential (MEP) recordings are acquired per muscle. Constant within a channel; records
+  of different channels interleave in time across the intraoperative monitoring period.
+reference_category: n/a -- used as a random-effect nesting level in `ini()` (`etaiov_le0_mep_<muscle>
+  ~ var | MEP_CHANNEL`), giving each recording channel its own log-normal within-subject
+  deviation on the baseline MEP amplitude (`mu0`) on top of the subject-level BSV
+  (`etale0_mep_<muscle>`). Not referenced in `model()`. As with `MD_CATHETER`, rxode2
+  draws one eta per (subject, channel) pair only when at least one subject carries
+  two or more `MEP_CHANNEL` levels; assert draws with `assertDrawsPerLevel()`.
+example_models: Chae_2024_rocuronium.R
+notes: Ratified by the maintainers 2026-12-19. Same simultaneous within-subject nesting
+  role as `MD_CATHETER` and `LESION`; distinct from `OCC` (successive occasions).
+gloss: canonical for the intraoperative MEP recording-channel identifier within a
+  subject
+section: Occasion / period (IOV)

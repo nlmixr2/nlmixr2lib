@@ -119,21 +119,21 @@ Ma_2020_sarilumab_das28crp <- function() {
     lemax  <- 0.237;      label("Logit-transformed maximum drug effect on kin (unitless)") # Ma 2020 Table 3, Log(emax) row; emax = 1/(1+exp(-lemax)) = 0.559, matching the paper's stated 55.9% maximum decrease
     lic50  <- log(2.32);  label("Sarilumab concentration at 50% of emax (mg/L)")          # Ma 2020 Table 3, ic50 row (2.32 mg/L)
     lkout  <- log(0.0264);label("First-order loss rate constant kout (1/day)")            # Ma 2020 Table 3, kout row (0.0264 day^-1)
-    lPLB   <- log(0.991); label("Placebo/background DMARD effect, in sarilumab concentration units (mg/L)") # Ma 2020 Table 3, PLB row (0.991 mg/L)
+    lplb   <- log(0.991); label("Placebo/background DMARD effect, in sarilumab concentration units (mg/L)") # Ma 2020 Table 3, PLB row (0.991 mg/L)
     gamma  <- fixed(1);   label("Hill coefficient for the sigmoidal drug effect (unitless)") # Ma 2020 Table 3, gamma row (1 fixed)
 
     # Continuous-covariate exponents on BASE (power form; paper narrative describes
     # small effects for each covariate, clinically not meaningful per Ma 2020).
-    e_crp_base    <- 0.0564; label("Power exponent of CRP/15.7 on BASE (unitless)")   # Ma 2020 Table 3, CRP on BASE row
-    e_blphyvas_base <- 0.105;  label("Power exponent of BLPHYVAS/66 on BASE (unitless)")  # Ma 2020 Table 3, BLPHYVAS on BASE row
-    e_blhaq_base    <- 0.0779; label("Power exponent of BLHAQ/1.75 on BASE (unitless)")   # Ma 2020 Table 3, BLHAQ on BASE row
-    e_wt_base       <- 0.0522; label("Power exponent of WT/72.8 on BASE (unitless)")      # Ma 2020 Table 3, Weight on BASE row
+    cov_crp_base    <- 0.0564; label("Power exponent of CRP/15.7 on BASE (unitless)")   # Ma 2020 Table 3, CRP on BASE row
+    cov_blphyvas_base <- 0.105;  label("Power exponent of BLPHYVAS/66 on BASE (unitless)")  # Ma 2020 Table 3, BLPHYVAS on BASE row
+    cov_blhaq_base    <- 0.0779; label("Power exponent of BLHAQ/1.75 on BASE (unitless)")   # Ma 2020 Table 3, BLHAQ on BASE row
+    cov_wt_base       <- 0.0522; label("Power exponent of WT/72.8 on BASE (unitless)")      # Ma 2020 Table 3, Weight on BASE row
 
     # Covariate effect on logit-transformed emax (additive on log ratio scale).
-    e_crp_lemax   <- 0.333;  label("Additive effect of log(CRP/15.7) on lemax (unitless)") # Ma 2020 Table 3, CRP on Log(emax) row
+    cov_crp_lemax   <- 0.333;  label("Additive effect of log(CRP/15.7) on lemax (unitless)") # Ma 2020 Table 3, CRP on Log(emax) row
 
     # Binary-covariate multiplier on kout.
-    e_pricort_kout  <- 1.26;   label("Multiplicative effect on kout for PRICORT = 1 (unitless)") # Ma 2020 Table 3, PRICORT on kout row; paper narrative 0.0333 vs 0.0264 day^-1
+    cov_pricort_kout  <- 1.26;   label("Multiplicative effect on kout for PRICORT = 1 (unitless)") # Ma 2020 Table 3, PRICORT on kout row; paper narrative 0.0333 vs 0.0264 day^-1
 
     # --------------------------------------------------------------------------
     # IIV - PK (Xu 2019 Table 3, CV% converted to omega^2 = log(CV^2 + 1))
@@ -159,16 +159,16 @@ Ma_2020_sarilumab_das28crp <- function() {
     etalemax ~ log(1 + 0.712^2)  # Ma 2020 Table 3: Log(emax) IIV 71.2% CV
     etalic50 ~ 1.252     # Ma 2020 Table 3: ic50 IIV 158% CV
     etalkout ~ log(1 + 0.842^2)  # Ma 2020 Table 3: kout IIV 84.2% CV
-    etalPLB  ~ 0.7431    # Ma 2020 Table 3: PLB IIV 105% CV
+    etalplb  ~ 0.7431    # Ma 2020 Table 3: PLB IIV 105% CV
 
     # --------------------------------------------------------------------------
     # Residual errors.
-    #   Sarilumab concentration: Xu 2019 log-additive sigma^2 = 0.395 -> propSd = 0.6285
+    #   Sarilumab concentration: Xu 2019 log-additive sigma^2 = 0.395 -> expSd = 0.6285
     #   DAS28-CRP: Ma 2020 Table 3 reports an additive term of 0.647 mg/L; units in
     #   the table are ambiguous but the DAS28-CRP score is unitless and the paper's
     #   CWRES/VPC are on DAS28-CRP units. Treated here as additive on DAS28-CRP.
     # --------------------------------------------------------------------------
-    propSd    <- 0.6285; label("Proportional residual error on sarilumab concentration (fraction)") # Xu 2019 Table 3: residual sigma^2 = 0.395 (log-additive)
+    expSd <- 0.6285; label("Residual SD on the log scale (unitless)") # Xu 2019 Table 3: residual sigma^2 = 0.395 (log-additive)
     addSd_das28  <- 0.647;  label("Additive residual error on DAS28-CRP (unitless)")                # Ma 2020 Table 3, additive residual row
   })
   model({
@@ -191,15 +191,15 @@ Ma_2020_sarilumab_das28crp <- function() {
     #    kout carries one binary covariate (multiplicative).
     # ------------------------------------------------------------------
     rbase <- exp(lrbase + etalrbase) *
-            (CRP    / 15.7)^e_crp_base    *
-            (BLPHYVAS / 66  )^e_blphyvas_base *
-            (BLHAQ    / 1.75)^e_blhaq_base    *
-            (WT       / 72.8)^e_wt_base
-    lemax_i <- lemax + etalemax + e_crp_lemax * log(CRP / 15.7)
+            (CRP    / 15.7)^cov_crp_base    *
+            (BLPHYVAS / 66  )^cov_blphyvas_base *
+            (BLHAQ    / 1.75)^cov_blhaq_base    *
+            (WT       / 72.8)^cov_wt_base
+    lemax_i <- lemax + etalemax + cov_crp_lemax * log(CRP / 15.7)
     emax    <- expit(lemax_i)
     ic50    <- exp(lic50 + etalic50)
-    kout    <- exp(lkout + etalkout) * e_pricort_kout^PRICORT
-    PLB     <- exp(lPLB  + etalPLB)
+    kout    <- exp(lkout + etalkout) * cov_pricort_kout^PRICORT
+    PLB     <- exp(lplb  + etalplb)
     kin     <- kout * rbase
 
     # ------------------------------------------------------------------
@@ -230,7 +230,7 @@ Ma_2020_sarilumab_das28crp <- function() {
     # ------------------------------------------------------------------
     # 5. Observation and error model.
     # ------------------------------------------------------------------
-    Cc    ~ prop(propSd)
+    Cc    ~ lnorm(expSd)
     das28 ~ add(addSd_das28)
   })
 }

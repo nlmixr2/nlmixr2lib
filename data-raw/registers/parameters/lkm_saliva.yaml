@@ -1,0 +1,21 @@
+names:
+- lkm_saliva
+- km_saliva
+type: log-transformed-pk
+role: Michaelis-Menten constant of central-to-saliva transport -- the plasma concentration
+  at which salivary secretion reaches half of `vmax_saliva`. Expressed as a concentration
+  in the CENTRAL compartment, not in saliva. Paired with `lvmax_saliva`; both are
+  meaningless alone.
+source_aliases:
+- alias: Km
+  note: '`Km` / `KM` -- Huang 2026 Table 3 (`theta_Km`) and Equation 9.'
+  from: bullet
+example_models: Huang_2026_tiapride.R
+notes: 'Commonly unidentifiable and held constant, because a saturable secretion curve
+  is only well determined when the observed plasma range straddles the constant. Check
+  where it sits before trusting the saliva output: in the founding example `Km` =
+  762 ng/mL falls INSIDE the observed plasma range (Figure 4A spans roughly 0-1700
+  ng/mL), so the predicted saliva:plasma ratio varies severalfold across the data
+  rather than behaving as a constant partition.'
+gloss: canonical Michaelis constant for saturable central-to-saliva transport
+section: Paper-named mechanistic parameters

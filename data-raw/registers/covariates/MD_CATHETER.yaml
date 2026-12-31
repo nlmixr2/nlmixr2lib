@@ -1,0 +1,31 @@
+names:
+- MD_CATHETER
+type: categorical
+scope: general
+units: (count)
+description: Integer identifier (`1`, `2`, ...) of the microdialysis catheter a dialysate
+  or retrodialysate record comes from, when a subject carries more than one catheter
+  at the same time (for example one in each upper arm). Constant within a catheter;
+  records of different catheters interleave in time because the catheters are sampled
+  over the same collection intervals.
+reference_category: n/a -- used as a random-effect nesting level in `ini()` (`etaiov_lrr_md
+  ~ var | MD_CATHETER`), which gives each catheter its own deviation of the probe
+  relative recovery (the source papers' "intercatheter variability"). Not referenced
+  in `model()`. Plasma-only records may carry either value. rxode2 draws the catheter
+  eta per subject and catheter only when some subject has records on two or more catheters;
+  when every subject has a single catheter it reads the column as a level above the
+  subject and gives every subject on a catheter the same draw, without a message,
+  and a table with one catheter overall fails with the `THETA[1]` error. A simulation
+  therefore needs a subject with both values, and the article asserts the draws with
+  `assertDrawsPerLevel()`.
+example_models:
+- Bindellini_2025_cefazolin.R
+- Busse_2022_meropenem.R
+- Busse_2021_piperacillin.R
+notes: 'Distinct from `OCC`: the catheters are simultaneous, not successive occasions,
+  so the column cannot double as a dosing-occasion index in a model that also carries
+  inter-occasion variability. Intracatheter variability (a sample-to-sample random
+  effect on recovery within a catheter) needs a column of its own, `MD_SAMPLE`, when
+  it is encoded.'
+gloss: canonical for the microdialysis-catheter identifier within a subject
+section: Occasion / period (IOV)

@@ -1,0 +1,28 @@
+names:
+- PRIOR_TKI
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject received, before enrolment, a tyrosine kinase inhibitor
+  directed at the oncogenic driver that defines the current study population (a ROS1
+  TKI for ROS1-positive disease, a TRK TKI for NTRK-fusion-positive disease, an ALK
+  TKI for ALK-positive disease); 0 = TKI-naive. Time-fixed per subject.
+reference_category: 0 (TKI-naive). When a source codes the contrast the other way
+  round (Du 2025 Table S14 'TKI-Naive:TKI pretreated'), keep the printed coefficient
+  and multiply it by `1 - PRIOR_TKI`.
+source_aliases:
+- alias: PRVTRTC
+  note: '`PRVTRTC` / `PRVTRTM` -- Du 2025 ''TKI pretreatment [TKI-pretreated:TKI-naive]''
+    (Tables S6, S10) and ''TKI-pretreatment [TKI-Naive:TKI pretreated]'' (Table S14).'
+  from: bullet
+example_models:
+- Du_2025_repotrectinib_orr_ros1.R
+- Du_2025_repotrectinib_orr_ntrk.R
+- Du_2025_repotrectinib_pfs_ros1.R
+- Du_2025_repotrectinib_pfs_ntrk.R
+notes: 'Member of the `PRIOR_<class>` prior-therapy family. Driver-matched rather
+  than class-wide: a ROS1-positive patient who once received an EGFR TKI is not `PRIOR_TKI
+  = 1` under this definition.'
+gloss: canonical for prior treatment with a tyrosine kinase inhibitor targeting the
+  tumour's driver alteration
+section: Concomitant / prior medication

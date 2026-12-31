@@ -1,0 +1,23 @@
+names:
+- DOSE_24G
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject or dose record is in the 24 g dose-level cohort, 0 = any
+  other dose level. Gram-scale member of the `DOSE_<N><UNIT>` dose-level-indicator
+  family.
+reference_category: 0 (any non-24 g dose level; for Darwish 2025 the reference comprises
+  the 6-12 g therapeutic weight-banded doses).
+source_aliases:
+- alias: DoseGrp2
+  note: '`DoseGrp2` -- used in `Darwish_2025a_trofinetide.R` and `Darwish_2025b_trofinetide.R`
+    (Darwish 2025 Results, definition of the `DoseGrp2_I` indicator variable in the
+    typical-value equation for F1).'
+  from: bullet
+example_models:
+- Darwish_2025a_trofinetide.R
+- Darwish_2025b_trofinetide.R
+notes: Paired sibling of `DOSE_18G`; see that entry for the family, unit-token, and
+  covariate-effect-naming rationale. Mutually exclusive with `DOSE_18G`.
+gloss: canonical for 24 g dose-level indicator
+section: Formulation / assay / study

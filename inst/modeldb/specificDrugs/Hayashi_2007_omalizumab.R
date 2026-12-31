@@ -27,12 +27,12 @@ Hayashi_2007_omalizumab <- function() {
       notes = "Power covariate on apparent CL of free omalizumab (CL_X/f, exponent 0.911) and on apparent V_d of omalizumab and IgE (V_X/f = V_E/f, exponent 0.658). Both effects centred at 61.1 kg (Hayashi 2007 Table 3 footnote *).",
       source_name = "Body weight"
     ),
-    IGE = list(
+    IMMUNOGLOBULIN_E = list(
       description = "Baseline serum total IgE concentration (pretreatment)",
       units = "ng/mL",
       type = "continuous",
       reference_category = NULL,
-      notes = "Power covariate on apparent CL of free IgE (CL_E/f, exponent -0.281) and on apparent IgE production rate (P_E/f, exponent 0.657). Both effects centred at 482.4 ng/mL (Hayashi 2007 Table 3 footnote dagger). Also used as the initial value for the total-IgE state total_target at t = 0: with no drug aboard, total_target(0) = (IGE / MW_IgE) * V_E. Source paper reports IU/mL alongside ng/mL with conversion 1 IU/mL = 2.42 ng/mL (Hayashi 2007 Methods, page 549).",
+      notes = "Power covariate on apparent CL of free IgE (CL_E/f, exponent -0.281) and on apparent IgE production rate (P_E/f, exponent 0.657). Both effects centred at 482.4 ng/mL (Hayashi 2007 Table 3 footnote dagger). Also used as the initial value for the total-IgE state total_target at t = 0: with no drug aboard, total_target(0) = (IMMUNOGLOBULIN_E / MW_IgE) * V_E. Source paper reports IU/mL alongside ng/mL with conversion 1 IU/mL = 2.42 ng/mL (Hayashi 2007 Methods, page 549).",
       source_name = "IgE0 (baseline IgE concentration)"
     )
   )
@@ -75,10 +75,10 @@ Hayashi_2007_omalizumab <- function() {
     lkd0         <- log(1.07);         label("Equilibrium dissociation constant at central = total_target (nM)")                                 # Hayashi 2007 Table 3
 
     # Covariate effects (power form; Hayashi 2007 page 555 equations).
-    e_wt_cl      <-  0.911;  label("Power exponent of body weight on CL_X/f (unitless)")     # Hayashi 2007 Table 3
-    e_wt_vc      <-  0.658;  label("Power exponent of body weight on V_X/f (unitless)")      # Hayashi 2007 Table 3
-    e_ige_cl_ige <- -0.281;  label("Power exponent of baseline IgE on CL_E/f (unitless)")    # Hayashi 2007 Table 3
-    e_ige_p_ige  <-  0.657;  label("Power exponent of baseline IgE on P_E/f (unitless)")     # Hayashi 2007 Table 3
+    cov_wt_cl      <-  0.911;  label("Power exponent of body weight on CL_X/f (unitless)")     # Hayashi 2007 Table 3
+    cov_wt_vc      <-  0.658;  label("Power exponent of body weight on V_X/f (unitless)")      # Hayashi 2007 Table 3
+    cov_immunoglobulin_e_cl_ige <- -0.281;  label("Power exponent of baseline IgE on CL_E/f (unitless)")    # Hayashi 2007 Table 3
+    cov_immunoglobulin_e_p_ige  <-  0.657;  label("Power exponent of baseline IgE on P_E/f (unitless)")     # Hayashi 2007 Table 3
     alpha        <-  0.157;  label("Concentration-dependence exponent on Kd (unitless)")     # Hayashi 2007 Table 3
 
     # IIV - log-normal; omega^2 = log(CV^2 + 1) for log-normal parameters.
@@ -98,12 +98,10 @@ Hayashi_2007_omalizumab <- function() {
     etalcl_ige + etalp_ige ~ c(log(1 + 0.253^2),
                           0.968 * sqrt(log(1 + 0.253^2) * log(1 + 0.231^2)), log(1 + 0.231^2))                                                              # Hayashi 2007 Table 3 (CL_E CV 25.3%, P_E CV 23.1%, correlation 0.968)
 
-    # Residual error - paper uses Y = F * exp(eps), eps ~ N(0, sigma^2) (Hayashi 2007 page 553).
-    # For small sigma this is well approximated by a proportional model
-    # Y ~ F + F * propSd * eps with propSd = sigma; encoded as prop() per nlmixr2 convention.
-    propSd        <- 0.167; label("Proportional residual error on total omalizumab (fraction)")        # Hayashi 2007 Table 3 (omalizumab intra-individual CV 16.7%)
-    propSd_totalIgE <- 0.211; label("Proportional residual error on total IgE (fraction)")               # Hayashi 2007 Table 3 (total IgE intra-individual CV 21.1%)
-    propSd_freeIgE  <- 0.218; label("Proportional residual error on free IgE (fraction)")                # Hayashi 2007 Table 3 (free IgE intra-individual CV 21.8%)
+    # Residual error: Y = F * exp(eps), eps ~ N(0, sigma^2) (Hayashi 2007 page 553).
+    expSd          <- 0.167; label("Residual SD on the log scale, total omalizumab (unitless)")  # Hayashi 2007 Table 3 (omalizumab intra-individual CV 16.7%)
+    expSd_totalIgE <- 0.211; label("Residual SD on the log scale, total IgE (unitless)")         # Hayashi 2007 Table 3 (total IgE intra-individual CV 21.1%)
+    expSd_freeIgE  <- 0.218; label("Residual SD on the log scale, free IgE (unitless)")          # Hayashi 2007 Table 3 (free IgE intra-individual CV 21.8%)
   })
 
   model({
@@ -120,12 +118,12 @@ Hayashi_2007_omalizumab <- function() {
     # 1. Individual parameters.
     # ------------------------------------------------------------------
     ka          <- exp(lka          + etalka)
-    cl          <- exp(lcl          + etalcl)          * (WT  / 61.1)^e_wt_cl
+    cl          <- exp(lcl          + etalcl)          * (WT  / 61.1)^cov_wt_cl
     dcl_complex <- exp(ldcl_complex + etaldcl_complex)
     cl_complex  <- cl + dcl_complex
-    cl_ige      <- exp(lcl_ige      + etalcl_ige)      * (IGE / 482.4)^e_ige_cl_ige
-    p_ige       <- exp(lp_ige       + etalp_ige)       * (IGE / 482.4)^e_ige_p_ige
-    vc          <- exp(lvc          + etalvc)          * (WT  / 61.1)^e_wt_vc
+    cl_ige      <- exp(lcl_ige      + etalcl_ige)      * (IMMUNOGLOBULIN_E / 482.4)^cov_immunoglobulin_e_cl_ige
+    p_ige       <- exp(lp_ige       + etalp_ige)       * (IMMUNOGLOBULIN_E / 482.4)^cov_immunoglobulin_e_p_ige
+    vc          <- exp(lvc          + etalvc)          * (WT  / 61.1)^cov_wt_vc
     v_ige       <- vc                                # V_E/f = V_X/f (Hayashi 2007 Table 3 footnote double-dagger)
     vc_complex  <- exp(lvc_complex  + etalvc_complex)
     kd0         <- exp(lkd0)
@@ -171,7 +169,7 @@ Hayashi_2007_omalizumab <- function() {
 
     # Initial total IgE amount at t = 0 (no drug, so total IgE = free IgE):
     #   total_target(0) = (IGE_ng_per_mL / MWE_kDa) * V_E_L = nM * L = nmol.
-    total_target(0) <- (IGE / MWE) * v_ige
+    total_target(0) <- (IMMUNOGLOBULIN_E / MWE) * v_ige
 
     # ------------------------------------------------------------------
     # 5. Observation outputs in assay units.
@@ -183,8 +181,8 @@ Hayashi_2007_omalizumab <- function() {
     totalIgE <- (C_fE + C_C) * MWE
     freeIgE  <-  C_fE        * MWE
 
-    Cc       ~ prop(propSd)
-    totalIgE ~ prop(propSd_totalIgE)
-    freeIgE  ~ prop(propSd_freeIgE)
+    Cc       ~ lnorm(expSd)
+    totalIgE ~ lnorm(expSd_totalIgE)
+    freeIgE  ~ lnorm(expSd_freeIgE)
   })
 }

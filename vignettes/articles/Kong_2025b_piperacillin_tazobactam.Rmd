@@ -86,13 +86,13 @@ against the implemented code as well as against the printed Eqs. 6-25.
 |---|---|---|
 | `lvc`, `lcl`, `lvp`, `lq` | Table 3 piperacillin; ESM3 TH1-TH4 | 10.4 L, 10.6 L/h, 11.6 L, 15.2 L/h (70 kg) |
 | `lvc_taz`, `lcl_taz`, `lvp_taz`, `lq_taz` | Table 3 tazobactam; ESM3 TH5-TH8 | 10.5 L, 9.58 L/h, 13.7 L, 16.8 L/h (70 kg) |
-| `e_wt_cl`, `e_wt_vc`, `e_wt_q` | Methods, "Weight-Based and Compartmental Allometry"; Eqs. 1, 6-9 | 0.75, 1, 0.75 (not estimated) |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_q` | Methods, "Weight-Based and Compartmental Allometry"; Eqs. 1, 6-9 | 0.75, 1, 0.75 (not estimated) |
 | `lhill_mat`, `ltmat50` | Table 3; ESM3 TH9-TH10 | gamma1 = 3.35; MAT50 = 54.2 weeks |
 | `lhill_dec`, `ltdec50`, `ltdec50_taz` | Table 3; ESM3 TH11-TH13 | gamma2 = 1.92; DEC50 = 89.1 / 61.6 years |
-| `e_creat_cl` | Table 3; ESM3 TH14 | 0.346 dL/mg |
+| `cov_creat_cl` | Table 3; ESM3 TH14 | 0.346 dL/mg |
 | `lfu`, `lfu_sukarnjanaset` | Table 3; Eq. 23; ESM3 TH15-TH16 | 0.645; 1 (held constant) |
 | `lfdbs`, `lfdbs_taz` | Table 3; Eqs. 24-25; ESM3 TH17-TH18 | 0.368; 0.448 |
-| `e_sime2014_cl`, `e_sime2014_vp` | Table 3; Eqs. 21-22; ESM3 TH19-TH20 | 1.73; 0.512 |
+| `cov_sime2014_cl`, `cov_sime2014_vp` | Table 3; Eqs. 21-22; ESM3 TH19-TH20 | 1.73; 0.512 |
 | `etalvc`, `etalcl`, `etalcl_taz`, `etalvp`, `etalq` | ESM3 final OMEGA; Table 3 IIV (CV% = sqrt(exp(omega) - 1)) | 0.167, 0.171, 0.159, 0.548, 0.358 |
 | `propSd`, `addSd` | Table 3 sigma TOT&DBS piperacillin; ESM3 SIGMA 1-2 | 30.2%, 0.147 mg/L |
 | `propSd_Cu`, `addSd_Cu` | Table 3 sigma UNB; ESM3 SIGMA 3-4 | 36.5%, 0.747 mg/L |
@@ -129,13 +129,13 @@ back <- tibble::tribble(
   "DEC50 pip (years)", 89.1, exp(th[["ltdec50"]]),
   "DEC50 taz (years)", 61.6, exp(th[["ltdec50_taz"]]),
   "gamma2", 1.92, exp(th[["lhill_dec"]]),
-  "theta_SCR (dL/mg)", 0.346, th[["e_creat_cl"]],
+  "theta_SCR (dL/mg)", 0.346, th[["cov_creat_cl"]],
   "fUNB", 0.645, exp(th[["lfu"]]),
   "fUNB Sukarnjanaset", 1, exp(th[["lfu_sukarnjanaset"]]),
   "fDBS pip", 0.368, exp(th[["lfdbs"]]),
   "fDBS taz", 0.448, exp(th[["lfdbs_taz"]]),
-  "theta_CL_Sime", 1.73, th[["e_sime2014_cl"]],
-  "theta_V2_Sime", 0.512, th[["e_sime2014_vp"]],
+  "theta_CL_Sime", 1.73, th[["cov_sime2014_cl"]],
+  "theta_V2_Sime", 0.512, th[["cov_sime2014_vp"]],
   "IIV V1 (%)", 42.6, 100 * sqrt(exp(om[["etalvc"]]) - 1),
   "IIV CL pip (%)", 43.2, 100 * sqrt(exp(om[["etalcl"]]) - 1),
   "IIV CL taz (%)", 41.5, 100 * sqrt(exp(om[["etalcl_taz"]]) - 1),
@@ -260,7 +260,7 @@ vkg <- c(typ$vc[1], typ$vp[1], typ$vc_taz[1], typ$vp_taz[1]) / 70
 stopifnot(all(abs(vkg / c(0.149, 0.166, 0.150, 0.196) - 1) < 0.005))
 
 # Results: every 0.20 mg/dL rise in SCR lowers both clearances by 6.7%.
-stopifnot(abs(100 * (1 - exp(-th[["e_creat_cl"]] * 0.2)) - 6.7) < 0.05)
+stopifnot(abs(100 * (1 - exp(-th[["cov_creat_cl"]] * 0.2)) - 6.7) < 0.05)
 
 # Eqs. 9 and 22: in the Sime 2014 study V2 is 0.512-fold, and the
 # compartmental allometry carries that into Q2 with exponent 0.75.

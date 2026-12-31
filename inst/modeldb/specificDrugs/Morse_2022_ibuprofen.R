@@ -12,7 +12,8 @@ Morse_2022_ibuprofen <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Enters the Janmahasatian fat-free-mass prediction (Eq. 2) and the normal fat mass (Eqs. 3-4) used for both clearances and volumes. Standard 70 kg.",
-      source_name = "TBM / TBW"
+      source_name = "TBM / TBW",
+      no_reference = "Input to the normal fat mass NFM = FFM + Ffat * (WT - FFM); the reference belongs to the NFM size effect."
     ),
     HT = list(
       description = "Body height",
@@ -20,7 +21,8 @@ Morse_2022_ibuprofen <- function() {
       type = "continuous",
       reference_category = NULL,
       notes = "Converted to metres inside model() for the Janmahasatian fat-free-mass equation (Morse 2022 Eq. 2 uses HT in m).",
-      source_name = "HT"
+      source_name = "HT",
+      no_reference = "Input to the fat-free mass computed inside model(); the reference belongs to the FFM size effect."
     ),
     SEXF = list(
       description = "Biological sex, 1 = female, 0 = male",
@@ -88,28 +90,28 @@ Morse_2022_ibuprofen <- function() {
     lq <- log(10.5); label("Intercompartmental clearance Q2 for the standard individual; for a 70 kg reference (L/h)") # Table 3 Q2 = 10.5
     lvp <- log(4.37); label("Peripheral volume V2 for the standard individual; for a 70 kg reference (L)") # Table 3 V2 = 4.37
     lfdepot <- log(0.941); label("Oral bioavailability FIBU (fraction)") # Table 3 FIBU = 0.941
-    ltabs <- log(26.7); label("Absorption half-life for the fasted tablet (min)") # Table 3 T1/2ABS = 26.7 min
+    lthalf_abs <- log(26.7); label("Absorption half-life for the fasted tablet (min)") # Table 3 T1/2ABS = 26.7 min
     ltlag <- log(6.66); label("Absorption lag time for the fasted tablet (min)") # Table 3 TLAG = 6.66 min
 
     # Body-composition (normal fat mass) factors, Eqs. 3-5
     ffat_cl <- 0.863; label("Fat-mass fraction Ffat in the normal fat mass for clearances (unitless)") # Table 3 FFATCL = 0.863
     ffat_v <- 0.718; label("Fat-mass fraction Ffat in the normal fat mass for volumes (unitless)") # Table 3 FFATV = 0.718
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Section 2.3, theory-based exponent fixed at 3/4
-    e_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Section 2.3, theory-based exponent fixed at 1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL and Q (unitless)") # Section 2.3, theory-based exponent fixed at 3/4
+    cov_wt_vc <- fixed(1); label("Allometric exponent on V1 and V2 (unitless)") # Section 2.3, theory-based exponent fixed at 1
 
     # Formulation factors on T1/2ABS and TLAG when fasted (relative to the fasted tablet)
-    e_form_apapibu_susp_tabs <- 0.719; label("Factor on T1/2ABS for the suspension, fasted (unitless)") # Table 3 F_FAST_TABS (Suspension) = 0.719
-    e_form_powder_tabs <- 0.235; label("Factor on T1/2ABS for the sachet, fasted (unitless)") # Table 3 F_FAST_TABS (Sachet) = 0.235
-    e_form_apapibu_susp_tlag <- 0.984; label("Factor on TLAG for the suspension, fasted (unitless)") # Table 3 F_FAST_LAG (Suspension) = 0.984
-    e_form_powder_tlag <- 0.539; label("Factor on TLAG for the sachet, fasted (unitless)") # Table 3 F_FST_LAG (Sachet) = 0.539
+    cov_form_apapibu_susp_tabs <- 0.719; label("Factor on T1/2ABS for the suspension, fasted (unitless)") # Table 3 F_FAST_TABS (Suspension) = 0.719
+    cov_form_powder_tabs <- 0.235; label("Factor on T1/2ABS for the sachet, fasted (unitless)") # Table 3 F_FAST_TABS (Sachet) = 0.235
+    cov_form_apapibu_susp_tlag <- 0.984; label("Factor on TLAG for the suspension, fasted (unitless)") # Table 3 F_FAST_LAG (Suspension) = 0.984
+    cov_form_powder_tlag <- 0.539; label("Factor on TLAG for the sachet, fasted (unitless)") # Table 3 F_FST_LAG (Sachet) = 0.539
 
     # Formulation factors on T1/2ABS and TLAG when fed (relative to the FASTED tablet)
-    e_fed_tabs_tablet <- 1.59; label("Factor on T1/2ABS for the tablet, fed (unitless)") # Table 3 F_FED_TABS (Tablet) = 1.59
-    e_fed_tabs_susp <- 2.45; label("Factor on T1/2ABS for the suspension, fed (unitless)") # Table 3 F_FED_TABS (Suspension) = 2.45
-    e_fed_tabs_powder <- 3.79; label("Factor on T1/2ABS for the sachet, fed (unitless)") # Table 3 F_FED_TABS (Sachet) = 3.79
-    e_fed_tlag_tablet <- 3.65; label("Factor on TLAG for the tablet, fed (unitless)") # Table 3 F_FED_LAG (Tablet) = 3.65
-    e_fed_tlag_susp <- 2.52; label("Factor on TLAG for the suspension, fed (unitless)") # Table 3 F_FED_LAG (Suspension) = 2.52
-    e_fed_tlag_powder <- 0.178; label("Factor on TLAG for the sachet, fed (unitless)") # Table 3 F_FED_LAG (Sachet) = 0.178
+    cov_fed_tabs_tablet <- 1.59; label("Factor on T1/2ABS for the tablet, fed (unitless)") # Table 3 F_FED_TABS (Tablet) = 1.59
+    cov_fed_tabs_susp <- 2.45; label("Factor on T1/2ABS for the suspension, fed (unitless)") # Table 3 F_FED_TABS (Suspension) = 2.45
+    cov_fed_tabs_powder <- 3.79; label("Factor on T1/2ABS for the sachet, fed (unitless)") # Table 3 F_FED_TABS (Sachet) = 3.79
+    cov_fed_tlag_tablet <- 3.65; label("Factor on TLAG for the tablet, fed (unitless)") # Table 3 F_FED_LAG (Tablet) = 3.65
+    cov_fed_tlag_susp <- 2.52; label("Factor on TLAG for the suspension, fed (unitless)") # Table 3 F_FED_LAG (Suspension) = 2.52
+    cov_fed_tlag_powder <- 0.178; label("Factor on TLAG for the sachet, fed (unitless)") # Table 3 F_FED_LAG (Sachet) = 0.178
 
     # IIV. Table 3 PPV% = sqrt(omega^2) * 100, so omega^2 = (PPV/100)^2.
     # Block order CL, V1, Q2, V2; covariances = r * sd_i * sd_j with the
@@ -124,7 +126,7 @@ Morse_2022_ibuprofen <- function() {
       0.0679354, -0.0553808, 0.186094, 0.2809
     )
     etalfdepot ~ 0.002601 # Table 3 FIBU PPV 5.1% -> 0.051^2
-    etaltabs ~ 0.619369 # Table 3 T1/2ABS PPV 78.7% -> 0.787^2
+    etalthalf_abs ~ 0.619369 # Table 3 T1/2ABS PPV 78.7% -> 0.787^2
     etaltlag ~ 0.654481 # Table 3 TLAG PPV 80.9% -> 0.809^2
     etaRUV ~ 0.356409 # Table 3 RUV PPV 59.7% -> 0.597^2 (Eq. 8 eta on the residual SD)
 
@@ -146,8 +148,8 @@ Morse_2022_ibuprofen <- function() {
     nfm_v <- ffm + ffat_v * (WT - ffm)
     nfm_std_cl <- 56.1 + ffat_cl * (70 - 56.1)
     nfm_std_v <- 56.1 + ffat_v * (70 - 56.1)
-    fsize_cl <- (nfm_cl / nfm_std_cl)^e_wt_cl
-    fsize_v <- (nfm_v / nfm_std_v)^e_wt_vc
+    fsize_cl <- (nfm_cl / nfm_std_cl)^cov_wt_cl
+    fsize_v <- (nfm_v / nfm_std_v)^cov_wt_vc
 
     cl <- exp(lcl + etalcl) * fsize_cl
     q <- exp(lq + etalq) * fsize_cl
@@ -157,11 +159,11 @@ Morse_2022_ibuprofen <- function() {
     # Absorption: fasted factors (tablet = 1) or, when fed, the fed factors,
     # all relative to the fasted tablet
     form_tab <- 1 - FORM_APAPIBU_SUSP - FORM_POWDER
-    f_tabs_fast <- form_tab + e_form_apapibu_susp_tabs * FORM_APAPIBU_SUSP + e_form_powder_tabs * FORM_POWDER
-    f_tlag_fast <- form_tab + e_form_apapibu_susp_tlag * FORM_APAPIBU_SUSP + e_form_powder_tlag * FORM_POWDER
-    f_tabs_fed <- e_fed_tabs_tablet * form_tab + e_fed_tabs_susp * FORM_APAPIBU_SUSP + e_fed_tabs_powder * FORM_POWDER
-    f_tlag_fed <- e_fed_tlag_tablet * form_tab + e_fed_tlag_susp * FORM_APAPIBU_SUSP + e_fed_tlag_powder * FORM_POWDER
-    tabs <- exp(ltabs + etaltabs) * (f_tabs_fast * (1 - FED) + f_tabs_fed * FED)
+    f_tabs_fast <- form_tab + cov_form_apapibu_susp_tabs * FORM_APAPIBU_SUSP + cov_form_powder_tabs * FORM_POWDER
+    f_tlag_fast <- form_tab + cov_form_apapibu_susp_tlag * FORM_APAPIBU_SUSP + cov_form_powder_tlag * FORM_POWDER
+    f_tabs_fed <- cov_fed_tabs_tablet * form_tab + cov_fed_tabs_susp * FORM_APAPIBU_SUSP + cov_fed_tabs_powder * FORM_POWDER
+    f_tlag_fed <- cov_fed_tlag_tablet * form_tab + cov_fed_tlag_susp * FORM_APAPIBU_SUSP + cov_fed_tlag_powder * FORM_POWDER
+    tabs <- exp(lthalf_abs + etalthalf_abs) * (f_tabs_fast * (1 - FED) + f_tabs_fed * FED)
     tlag <- exp(ltlag + etaltlag) * (f_tlag_fast * (1 - FED) + f_tlag_fed * FED)
     ka <- log(2) / (tabs / 60)
 

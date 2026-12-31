@@ -1,0 +1,19 @@
+names:
+- CVP
+type: continuous
+scope: specific
+units: mmHg
+description: Central venous pressure (CVP), measured in mmHg through a central venous
+  catheter. Time-varying when monitored continuously; in cardiovascular Emax PD models
+  it enters the mean-arterial-pressure equation (MAP = HR * SV*SVR + CVP) as an additive
+  constant rather than a fitted covariate effect.
+example_models: Oualha_2014_epinephrine.R
+notes: 'Reference: used additively in the MAP equation. Cohort medians observed: 11
+  mmHg (Oualha 2014, range 8-15). Specific scope because CVP is meaningful only for
+  haemodynamic-PD models that resolve mean arterial pressure into its component cardiac-output
+  and venous-return terms. The Oualha 2014 final model does not test CVP as a fitted
+  covariate on PK or PD parameters; the column is used only as the structural offset
+  in the MAP equation. Future haemodynamic models that fit a covariate effect on CVP
+  itself can re-use the canonical name.'
+gloss: canonical for central venous pressure
+section: Critical-illness severity

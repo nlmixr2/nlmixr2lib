@@ -95,10 +95,10 @@ Pastuszak_2021_testosteroneUndecanoate <- function() {
     lk_suppression_te <- fixed(log(10)); label("First-order rate constant for acute suppression of endogenous testosterone production; K1 (1/h)") # Table 2, K1 10 FIXED (units printed 'L/h')
     lk_recovery_te <- log(0.000727); label("First-order rate constant for gradual recovery of endogenous testosterone production; K2 (1/h)") # Table 2, K2 0.000727 (units printed 'L/h')
 
-    e_wt_cl <- fixed(0.75); label("Power exponent of (WT / 101 kg) on CL/F (unitless)") # Table 2, 'Weight, CL/F (power)' 0.75 FIXED
-    e_sex_hormone_binding_globulin_cl <- -0.219; label("Power exponent of (SEX_HORMONE_BINDING_GLOBULIN / 20 nmol/L) on CL/F (unitless)") # Table 2, 'SHBG, CL/F (power)' -0.219
-    e_wt_ka <- -1.83; label("Power exponent of (WT / 101 kg) on Ka (unitless)") # Table 2, 'Weight, Ka (power)' -1.83
-    e_wt_vc <- fixed(1); label("Power exponent of (WT / 101 kg) on V/F (unitless)") # Table 2, 'Weight, V/F (power)' 1.0 FIXED
+    cov_wt_cl <- fixed(0.75); label("Power exponent of (WT / 101 kg) on CL/F (unitless)") # Table 2, 'Weight, CL/F (power)' 0.75 FIXED
+    cov_sex_hormone_binding_globulin_cl <- -0.219; label("Power exponent of (SEX_HORMONE_BINDING_GLOBULIN / 20 nmol/L) on CL/F (unitless)") # Table 2, 'SHBG, CL/F (power)' -0.219
+    cov_wt_ka <- -1.83; label("Power exponent of (WT / 101 kg) on Ka (unitless)") # Table 2, 'Weight, Ka (power)' -1.83
+    cov_wt_vc <- fixed(1); label("Power exponent of (WT / 101 kg) on V/F (unitless)") # Table 2, 'Weight, V/F (power)' 1.0 FIXED
 
     etalcl ~ 0.0392207 # Table 2, IIV CL/F 20.0 %CV; log(0.200^2 + 1)
     etalka ~ log(1 + 0.471^2)  # Table 2, IIV Ka 47.1 %CV
@@ -108,9 +108,9 @@ Pastuszak_2021_testosteroneUndecanoate <- function() {
   })
 
   model({
-    ka <- exp(lka + etalka) * (WT / 101)^e_wt_ka
-    cl <- exp(lcl + etalcl) * (WT / 101)^e_wt_cl * (SEX_HORMONE_BINDING_GLOBULIN / 20)^e_sex_hormone_binding_globulin_cl
-    vc <- exp(lvc) * (WT / 101)^e_wt_vc
+    ka <- exp(lka + etalka) * (WT / 101)^cov_wt_ka
+    cl <- exp(lcl + etalcl) * (WT / 101)^cov_wt_cl * (SEX_HORMONE_BINDING_GLOBULIN / 20)^cov_sex_hormone_binding_globulin_cl
+    vc <- exp(lvc) * (WT / 101)^cov_wt_vc
     kel <- cl / vc
 
     kin_te <- exp(lkin_te)

@@ -1,0 +1,19 @@
+names:
+- gam1
+type: bare-pk
+role: Bare counterpart of `lgam1`. Unitless Weibull shape (sigmoidicity) parameter
+  inside a Piotrovskij-style time-dependent ka, or of the first process of a Weibull
+  release input function.
+source_aliases:
+- alias: GAM1
+  note: '`GAM1` / `GAMMA1` -- NONMEM convention.'
+  from: bullet
+- alias: SS
+  note: '`SS` -- release-function "sigmoidicity factor"; cannot be carried across
+    literally because `ss` is a reserved rxode2 symbol.'
+  from: bullet
+example_models:
+- Desai_2016_isavuconazole.R
+- Perlstein_2026_olanzapine_lai.R
+gloss: canonical bare Weibull-absorption shape parameter
+section: Bare structural PK parameters

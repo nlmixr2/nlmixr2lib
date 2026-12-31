@@ -1,0 +1,14 @@
+names:
+- prob_hypertriglyceridemia
+role: Probability (0..1) that a patient experiences a severe (CTCAE grade >= 3) hypertriglyceridemia
+  event, assessed from laboratory triglyceride values, in a static landmark exposure-safety
+  logistic model.
+example_models: Chen_2021_lorlatinib_hypertriglyceridemia.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Paired
+  with `prob_hypercholesterolemia`; see that entry. Worth noting that a model carrying
+  this output may legitimately have NO exposure covariate at all -- in the founding
+  paper no lorlatinib exposure metric reached significance for this endpoint, which
+  is a published null result rather than a reporting gap, and the correct encoding
+  is the absence of the term rather than a `fixed(0)` coefficient.
+gloss: canonical severe-hypertriglyceridemia probability output
+section: Paper-specific PD-endpoint output states

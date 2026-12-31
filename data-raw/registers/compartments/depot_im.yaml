@@ -1,0 +1,6 @@
+names:
+- depot_im
+role: Intramuscular depot used in parallel-route popPK models.
+example_models: Dunn_2025_tranexamicAcid.R
+gloss: canonical intramuscular depot
+section: Depot dosing-route compartments

@@ -56,14 +56,14 @@ Brill 2015 Table II.
 | `lka_postsurg` -- Ka = Ktr after surgery | log(0.267) 1/min | Table II, Ka = Ktr bariatric patients |
 | `lfdepot` -- oral bioavailability | log(0.537) | Table II, F |
 | `lcl` -- CL before surgery | log(0.385) L/min | Table II, CL morbidly obese |
-| `e_prior_bariatric_cl` -- factor on CL after surgery | 1.68 | Table II, fCL bariatric patients (CL = 0.647 L/min) |
+| `cov_prior_bariatric_cl` -- factor on CL after surgery | 1.68 | Table II, fCL bariatric patients (CL = 0.647 L/min) |
 | `lq` -- Q before surgery | log(0.669) L/min | Table II, Q morbidly obese |
-| `e_prior_bariatric_q` -- factor on Q after surgery | 3.22 | Table II, fQ bariatric patients (Q = 2.15 L/min) |
+| `cov_prior_bariatric_q` -- factor on Q after surgery | 3.22 | Table II, fQ bariatric patients (Q = 2.15 L/min) |
 | `lq2` -- Q2 | log(0.551) L/min | Table II, Q2 |
 | `lvc` -- Vc at 127 kg (before) / Vc (after) | log(37.3) L | Table II, Vmedian BW and Vcentral bariatric patients |
-| `e_wt_vc` -- linear WT slope on Vc, before surgery | 0.0435 1/kg | Table II, X; Vc = Vmedian * (1 + X * (BW - 127)) |
+| `cov_wt_vc` -- linear WT slope on Vc, before surgery | 0.0435 1/kg | Table II, X; Vc = Vmedian * (1 + X * (BW - 127)) |
 | `lvp` -- Vp at 127 kg (before) / Vp (after) | log(106) L | Table II, Vmedian BW and V1st peripheral bariatric patients |
-| `e_wt_vp` -- power WT exponent on Vp, before surgery | 3.93 | Table II, Y; Vp = Vmedian * (BW / 127)^Y |
+| `cov_wt_vp` -- power WT exponent on Vp, before surgery | 3.93 | Table II, Y; Vp = Vmedian * (BW / 127)^Y |
 | `lvp2` -- second peripheral volume | log(0.359 * 106) L | Table II, fV2nd peripheral = 0.359 of V1st peripheral |
 | IIV Ka = Ktr | 42.4% CV | Table II |
 | IIV CL | 19.7% CV | Table II |
@@ -91,8 +91,8 @@ derived <- tibble::tibble(
                "CL after surgery (L/min)", "Q after surgery (L/min)",
                "Vp2 (L)"),
   packaged = c(6 / exp(p[["lka_presurg"]]), 6 / exp(p[["lka_postsurg"]]),
-               exp(p[["lcl"]]) * p[["e_prior_bariatric_cl"]],
-               exp(p[["lq"]]) * p[["e_prior_bariatric_q"]],
+               exp(p[["lcl"]]) * p[["cov_prior_bariatric_cl"]],
+               exp(p[["lq"]]) * p[["cov_prior_bariatric_q"]],
                exp(p[["lvp2"]])),
   published = c(51.3, 22.6, 0.647, 2.15, 38)
 )

@@ -70,11 +70,11 @@ table collects them.
 | `lp` (lambda) | log(0.239) 1/day | Table 2, lambda = 0.239 (RSE 3%) |
 | `lalpha_rt` (alpha) | log(3.06) | Table 2, alpha = 3.06 (RSE 2%) |
 | `lkexh` (beta) | log(0.278) 1/day | Table 2, beta = 0.278 (RSE 23%) |
-| `e_trt_olaparib_kexh` (gamma_PARPi) | 2.03 | Table 2 (RSE 46%) |
-| `e_trt_azd0156_kexh` (gamma_ATMi) | 4.34 | Table 2 (RSE 40%) |
-| `e_trt_antipdl1_kexh` (gamma_ICI) | 11.9 | Table 2 (RSE 32%) |
+| `cov_trt_olaparib_kexh` (gamma_PARPi) | 2.03 | Table 2 (RSE 46%) |
+| `cov_trt_azd0156_kexh` (gamma_ATMi) | 4.34 | Table 2 (RSE 40%) |
+| `cov_trt_antipdl1_kexh` (gamma_ICI) | 11.9 | Table 2 (RSE 32%) |
 | `rbase_rim` (P0), `kcap_rim` (K) | 2.4 mm, fixed | Table 2 (literature, ref 36); Code S1 `A_0(1) = 2.4` |
-| `kpt`, `kptq` (KPT, KPTQ) | 0.001 1/(cell day), fixed | Table 2 (literature, ref 21) |
+| `kkill_cd8`, `kptq` (KPT, KPTQ) | 0.001 1/(cell day), fixed | Table 2 (literature, ref 21) |
 | `kr` (KR) | 0.1 mm, fixed | Table 2 (assumed, footnote b) |
 | `kin_apc_cells` (K_phiA) | 0.001, fixed | Table 2 (assumed, footnote a) |
 | `kout_apc_cells` (K_Aphi) | 0.648 1/day, fixed | Table 2 (ref 37); Code S1 `KDTL = 0.027*24` |
@@ -106,9 +106,9 @@ derived <- tibble::tribble(
   "Initial diameter P0 + Q0 (mm)", th[["rbase_rim"]] + q0, 6.23,
   "beta, lower 95% (1/day)", beta * exp(-1.96 * sqrt(omega_beta)), 0.03,
   "beta, upper 95% (1/day)", beta * exp(1.96 * sqrt(omega_beta)), 2.48,
-  "Typical exhaustion with PARPi (1/day)", beta / (1 + th[["e_trt_olaparib_kexh"]]), 0.09,
-  "Typical exhaustion with ATMi (1/day)", beta / (1 + th[["e_trt_azd0156_kexh"]]), 0.05,
-  "Exhaustion reduction by ICI (%)", 100 * (1 - 1 / (1 + th[["e_trt_antipdl1_kexh"]])), 93
+  "Typical exhaustion with PARPi (1/day)", beta / (1 + th[["cov_trt_olaparib_kexh"]]), 0.09,
+  "Typical exhaustion with ATMi (1/day)", beta / (1 + th[["cov_trt_azd0156_kexh"]]), 0.05,
+  "Exhaustion reduction by ICI (%)", 100 * (1 - 1 / (1 + th[["cov_trt_antipdl1_kexh"]])), 93
 )
 knitr::kable(derived, digits = 3)
 
@@ -356,7 +356,7 @@ fig4_cohorts <- tibble::tribble(
 fig4_events <- bind_rows(lapply(seq_len(nrow(fig4_cohorts)), function(i) {
   make_cohort(fig4_cohorts[i, ], n_per_arm, 0:34, id_offset = (i - 1L) * n_per_arm)
 })) |>
-  rename(e_trt_antipdl1_kexh = gamma_ici)
+  rename(cov_trt_antipdl1_kexh = gamma_ici)
 
 rxode2::rxSetSeed(34)
 sim_fig4 <- rxode2::rxSolve(

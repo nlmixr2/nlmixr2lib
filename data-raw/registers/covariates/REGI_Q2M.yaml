@@ -1,0 +1,34 @@
+names:
+- REGI_Q2M
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject's dosing regimen is every other month (Q2M, i.e. once every
+  8 weeks or once every second monthly visit), 0 = the per-paper comparator regimen.
+  Per-subject (regimen-fixed) categorical indicator used by exposure-response and
+  dose-response models that pool arms differing only in dosing interval and need to
+  distinguish them because the model's drug-effect term is a per-regimen step function
+  rather than a resolved concentration time course.
+reference_category: '0 (not on the Q2M regimen -- paper-defined). Document the per-paper
+  comparator in `covariateData[[REGI_Q2M]]$notes`. Reference values observed: in `Crass_2025_pegcetacoplan_ga_doseresponse.R`
+  the reference state is `REGI_QM = REGI_Q2M = 0`, i.e. sham treatment; 498 of 1501
+  patients were on the Q2M (every-other-month) pegcetacoplan arm and 505 on the monthly
+  arm.'
+source_aliases:
+- alias: EOM
+  note: '`EOM` -- "every other month", the Crass 2025 notation for the arm and for
+    the corresponding drug-effect theta ("Every-other-month drug effect, proportion").'
+  from: bullet
+example_models: Crass_2025_pegcetacoplan_ga_doseresponse.R
+notes: 'Sibling of `REGI_QM` (once-monthly) and `REGI_BID` (twice-daily) under the
+  `REGI_*` regimen-indicator family; the `REGI_QM` entry''s Notes explicitly anticipate
+  registering siblings for additional dosing intervals. When a model pools three or
+  more regimens, use one indicator per active arm and let all-zero select the reference
+  arm -- the indicators are then mutually exclusive and must be constructed so at
+  most one is 1 per subject. Distinct from `DOSE` (dose level in mg): the Crass 2025
+  monthly and every-other-month arms received the identical 15 mg intravitreal dose
+  and differ only in interval. Use only where the model cannot resolve the concentration
+  time course; a dynamic ODE-based PK/PD layer expresses the same information through
+  the dosing records.'
+gloss: canonical for once-every-other-month dosing-regimen indicator
+section: Formulation / assay / study

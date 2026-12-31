@@ -33,7 +33,7 @@ Revilla_2010_vancomycin <- function() {
       units = "mL/min",
       type = "continuous",
       reference_category = NULL,
-      notes = "Source column CLCR. Revilla 2010 Table 2: mean 74.7 mL/min (SD 58.0, range 10-328); the 24-hour measured CrCl was preferred and the Levey-formula estimate was substituted only when the measurement was unavailable (Methods, Patients and study design, ~8 percent of data). Stored under the canonical CRCL covariate per the inst/references/covariate-columns.md precedent that accepts raw mL/min when the source does not BSA-normalise (Delattre 2010 amikacin, MedellinGaribay 2015 gentamicin). Enters the renal CL arm as 0.67 * CRCL/WT in mL/min/kg.",
+      notes = "Source column CLCR. Revilla 2010 Table 2: mean 74.7 mL/min (SD 58.0, range 10-328); the 24-hour measured CrCl was preferred and the Levey-formula estimate was substituted only when the measurement was unavailable (Methods, Patients and study design, ~8 percent of data). Stored under the canonical CRCL covariate per the data-raw/registers/covariates/ precedent that accepts raw mL/min when the source does not BSA-normalise (Delattre 2010 amikacin, MedellinGaribay 2015 gentamicin). Enters the renal CL arm as 0.67 * CRCL/WT in mL/min/kg.",
       source_name = "CLCR"
     ),
     CREAT = list(
@@ -78,11 +78,11 @@ Revilla_2010_vancomycin <- function() {
     # additive multi-component-CL pattern parses cleanly under the package
     # conventions. Multiplying by WT and 60/1000 converts mL/min/kg to L/h.
     lcl_renal       <- log(0.67); label("Slope of weight-normalised renal CL on weight-normalised CRCL (mL/min/kg/(mL/min/kg))") # Revilla 2010 Table 4 theta1 = 0.67 (RSE 6.6%; 95% CI 0.76, 0.58)
-    lcl_nonren      <- fixed(log(1)); label("Non-renal CL anchor; at AGE = 1 year; structurally 1 per the paper's equation (mL/min/kg)") # Revilla 2010 implicit unit coefficient on AGE^theta2 (Results paragraph 2 above Table 4)
-    e_age_cl_nonren <- -0.24; label("Age exponent on non-renal CL arm (unitless)") # Revilla 2010 Table 4 theta2 = -0.24 (RSE 6.7%; 95% CI -0.21, -0.27)
+    lcl_nonrenal      <- fixed(log(1)); label("Non-renal CL anchor; at AGE = 1 year; structurally 1 per the paper's equation (mL/min/kg)") # Revilla 2010 implicit unit coefficient on AGE^theta2 (Results paragraph 2 above Table 4)
+    cov_age_cl_nonren <- -0.24; label("Age exponent on non-renal CL arm (unitless)") # Revilla 2010 Table 4 theta2 = -0.24 (RSE 6.7%; 95% CI -0.21, -0.27)
 
     lvc        <- log(0.82); label("Central volume of distribution at CrSe <= 1 mg/dL (L/kg)") # Revilla 2010 Table 4 theta3 = 0.82 L/kg (RSE 2.8%; 95% CI 0.94, 0.70)
-    e_creat_vc <- log(2.49); label("Log multiplier on V for CrSe > 1 mg/dL (unitless)")        # Revilla 2010 Table 4 theta4 = 2.49 (RSE 9.9%; 95% CI 2.98, 2.00)
+    cov_creat_vc <- log(2.49); label("Log multiplier on V for CrSe > 1 mg/dL (unitless)")        # Revilla 2010 Table 4 theta4 = 2.49 (RSE 9.9%; 95% CI 2.98, 2.00)
 
     # Inter-individual variability per Revilla 2010 Methods (Eq. for the
     # exponential IIV model) and Table 4 final-model column.
@@ -98,12 +98,12 @@ Revilla_2010_vancomycin <- function() {
   model({
     # Renal + non-renal CL arms in mL/min/kg, then scaled to L/h by WT and 60/1000.
     cl_renal_per_kg  <- exp(lcl_renal) * (CRCL / WT)
-    cl_nonren_per_kg <- exp(lcl_nonren) * AGE^e_age_cl_nonren
+    cl_nonren_per_kg <- exp(lcl_nonrenal) * AGE^cov_age_cl_nonren
     cl <- (cl_renal_per_kg + cl_nonren_per_kg) * WT * (60 / 1000) * exp(etalcl)
 
     # V (L/kg) = theta3 * theta4^A with A = (CREAT > 1); multiplied by WT to L.
     crse_hi <- (CREAT > 1)
-    vc <- exp(lvc + e_creat_vc * crse_hi + etalvc) * WT
+    vc <- exp(lvc + cov_creat_vc * crse_hi + etalvc) * WT
 
     kel <- cl / vc
 

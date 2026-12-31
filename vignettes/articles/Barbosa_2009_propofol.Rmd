@@ -1,0 +1,215 @@
+---
+title: "Propofol BIS concentration-response, on- vs off-pump cardiac surgery (Barbosa 2009)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Propofol BIS concentration-response, on- vs off-pump cardiac surgery (Barbosa 2009)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Barbosa 2009 anaesthetised 20 patients having coronary artery bypass graft
+surgery with a propofol target-controlled infusion and recorded the Bispectral
+Index (BIS) against simultaneously measured plasma propofol concentrations
+during emergence. Ten patients had on-pump surgery with cardiopulmonary bypass
+(CPB; the paper's "CABG" group) and ten had off-pump surgery (OPCAB). A sigmoid
+Emax model was fitted (GraphPad Prism v3.0) separately to the pooled
+concentration-BIS pairs of each group; the two fits share no parameters, so the
+package ships them as two independent model files driven by one shared vignette.
+
+* On-pump (CPB) citation: `r rxode2::rxode(readModelDb("Barbosa_2009_propofol_onpump"))$reference`
+* Off-pump (OPCAB) description: `r rxode2::rxode(readModelDb("Barbosa_2009_propofol_offpump"))$description`
+* Article: <https://doi.org/10.1590/S1807-59322009000300012>
+
+Both models are pharmacodynamic only. There is no PK compartment and no dose:
+the driver is the **measured** plasma propofol concentration, supplied per
+observation record through the canonical covariate column `CP_PROPOFOL_UGML`
+(1 ug/mL = 1 mg/L). This is the same pattern as
+`GarrazaObaldia_2024_propofol_remifentanil`, except that there the column is a
+TCI-controller prediction and here it is an HPLC assay value.
+
+# Population
+
+Twenty adults (52-75 years, left ventricular ejection fraction > 50%, normal
+hepatic function) at the University of Sao Paulo, assigned to on-pump (CPB,
+n = 10, mean age 62, 90% male) or off-pump (OPCAB, n = 10, mean age 68, 70%
+male) surgery by coronary anatomy (Barbosa 2009 Table 1). Mean body weight was
+75 kg in both arms. Propofol was given by target-controlled infusion (Diprifusor,
+Marsh model) to 2 ug/mL during surgery and 1 ug/mL at the end; sufentanil
+0.5 ug/kg/h was co-administered. A total of 520 arterial samples (290 on-pump,
+230 off-pump) were assayed for propofol by HPLC and paired with BIS readings.
+
+```{r population}
+readModelDb("Barbosa_2009_propofol_onpump")()$population[c("n_subjects", "disease_state")]
+```
+
+# Source trace
+
+Per-parameter origins are recorded as in-file comments next to each `ini()`
+entry. All values come from Barbosa 2009 Table 3 (sigmoid Emax model, best-fit
+mean with 95% CI). The structural equation comes from the Methods "Y = EMAX +
+(E0 - EMAX) X^h / (EC50^h + X^h)".
+
+| Parameter / equation | On-pump (CPB) | Off-pump (OPCAB) | Source |
+|----------------------|---------------|------------------|--------|
+| `e0` (baseline BIS) | 93 (86-100) | 92 (86-97) | Table 3, "Baseline (BIS)" |
+| `rmax_bis` (minimum BIS) | 30.4 (20.0-40.8) | 38.0 (32.1-43.9) | Table 3, "Emax (minimum BIS value)" |
+| `ec50` (ug/mL) | 0.6 (0.4-0.8) | 0.9 (0.8-1.0) | Table 3, "EC50 (mg L-1)" (on-pump printed "06") |
+| `hill` | 1.4 (0.8-2.1) | 3.6 (1.6-5.6) | Table 3, "Hillslope" |
+| `BIS = rmax_bis + (e0 - rmax_bis) * ec50^hill / (ec50^hill + conc^hill)` | n/a | n/a | Methods equation + Figure 4 |
+| `addSd_BIS` (placeholder) | 5 | 5 | Not reported (see Assumptions) |
+
+# Concentration-response grid
+
+Because the driver is a concentration rather than time, the "simulation" here is
+simply the algebraic Emax curve evaluated over a grid of plasma concentrations.
+Each model has no random effects, so a single deterministic evaluation suffices.
+
+```{r grid}
+conc_grid <- seq(0, 4, length.out = 201)
+
+eval_bis <- function(model_name) {
+  mod <- readModelDb(model_name)
+  ev <- data.frame(
+    id = 1L,
+    time = seq_along(conc_grid),
+    evid = 0L,
+    CP_PROPOFOL_UGML = conc_grid
+  )
+  s <- rxode2::rxSolve(mod, events = ev, covsInterpolation = "locf")
+  data.frame(conc = conc_grid, BIS = s$BIS)
+}
+
+curves <- dplyr::bind_rows(
+  cbind(group = "On-pump (CPB)", eval_bis("Barbosa_2009_propofol_onpump")),
+  cbind(group = "Off-pump (OPCAB)", eval_bis("Barbosa_2009_propofol_offpump"))
+)
+```
+
+# Replicate Figure 4
+
+Figure 4 of Barbosa 2009 overlays the two fitted sigmoid Emax curves: BIS falls
+from a drug-free baseline near 92-93 to a plateau near 30-38 as the plasma
+propofol concentration rises. The off-pump curve is shifted to the right (higher
+EC50) and is steeper (higher Hill slope) than the on-pump curve.
+
+```{r figure-4, fig.width = 6, fig.height = 4.2}
+ggplot(curves, aes(conc, BIS, colour = group)) +
+  geom_line(linewidth = 0.9) +
+  coord_cartesian(xlim = c(0, 4), ylim = c(0, 100)) +
+  labs(
+    x = "Plasma propofol concentration (ug/mL)",
+    y = "Bispectral Index",
+    colour = NULL,
+    title = "Figure 4 - BIS vs plasma propofol concentration",
+    caption = "Replicates Figure 4 of Barbosa 2009."
+  ) +
+  theme(legend.position = c(0.78, 0.82))
+```
+
+# Structural validation
+
+No NCA applies (there is no concentration-time profile to integrate). Instead
+the packaged curves are checked against the four quantities Barbosa 2009 Table 3
+reports directly: the baseline, the minimum plateau, the half-maximal point, and
+the monotone decrease between them.
+
+```{r structural}
+anchor <- function(model_name, e0, rmax, ec50, hill) {
+  mod <- readModelDb(model_name)
+  at <- function(c) {
+    s <- rxode2::rxSolve(
+      mod,
+      events = data.frame(id = 1L, time = 1L, evid = 0L, CP_PROPOFOL_UGML = c),
+      covsInterpolation = "locf"
+    )
+    s$BIS
+  }
+  c(
+    baseline = at(0),            # expect e0
+    plateau = at(1e4),           # expect rmax
+    midpoint = at(ec50),         # expect (e0 + rmax) / 2
+    half_target = (e0 + rmax) / 2
+  )
+}
+
+onpump <- anchor("Barbosa_2009_propofol_onpump", 93, 30.4, 0.6, 1.4)
+offpump <- anchor("Barbosa_2009_propofol_offpump", 92, 38.0, 0.9, 3.6)
+rbind(`On-pump (CPB)` = onpump, `Off-pump (OPCAB)` = offpump)
+
+stopifnot(
+  # Baseline at zero concentration equals the fitted e0.
+  isTRUE(all.equal(onpump[["baseline"]], 93, tolerance = 1e-6)),
+  isTRUE(all.equal(offpump[["baseline"]], 92, tolerance = 1e-6)),
+  # Plateau at saturating concentration equals the fitted minimum BIS.
+  isTRUE(all.equal(onpump[["plateau"]], 30.4, tolerance = 1e-3)),
+  isTRUE(all.equal(offpump[["plateau"]], 38.0, tolerance = 1e-3)),
+  # The sigmoid passes through the half-maximal BIS at conc = EC50.
+  isTRUE(all.equal(onpump[["midpoint"]], onpump[["half_target"]], tolerance = 1e-6)),
+  isTRUE(all.equal(offpump[["midpoint"]], offpump[["half_target"]], tolerance = 1e-6))
+)
+
+# Monotone non-increasing in concentration for both curves.
+stopifnot(
+  all(diff(curves$BIS[curves$group == "On-pump (CPB)"]) <= 1e-9),
+  all(diff(curves$BIS[curves$group == "Off-pump (OPCAB)"]) <= 1e-9)
+)
+```
+
+The on-pump EC50 (0.6 ug/mL) is about one third lower than the off-pump EC50
+(0.9 ug/mL), reproducing the paper's central finding that cardiopulmonary bypass
+left patients more sensitive to propofol (a 33% lower EC50) for the same measured
+plasma concentration.
+
+```{r ec50-shift}
+ec50_onpump <- 0.6
+ec50_offpump <- 0.9
+pct_lower <- 100 * (ec50_offpump - ec50_onpump) / ec50_offpump
+round(pct_lower, 1) # Barbosa 2009 Discussion: EC50 reduced by 33% under CPB
+stopifnot(abs(pct_lower - 33) < 1)
+```
+
+# Assumptions and deviations
+
+* **Equation direction.** The printed Methods equation,
+  `Y = EMAX + (E0 - EMAX) X^h / (EC50^h + X^h)`, is *increasing* in
+  concentration (it returns EMAX at zero concentration and E0 at infinite
+  concentration), which contradicts both its own prose ("Y starts at the top
+  E0 ... goes to the bottom EMAX") and Figure 4, where BIS falls as the
+  concentration rises. The maintainers encoded the figure- and prose-consistent
+  decreasing (inhibitory) form,
+  `BIS = rmax_bis + (e0 - rmax_bis) * ec50^hill / (ec50^hill + conc^hill)`,
+  which returns the baseline `e0` at zero concentration and the minimum plateau
+  `rmax_bis` at saturating concentration. The four Table 3 best-fit values are
+  used unchanged.
+
+* **Parameter naming.** Barbosa 2009 labels the minimum BIS "Emax"; because that
+  is an attained plateau *level* and not an increment, it is encoded as
+  `rmax_bis` (a member of the `lrmax_<output>` plateau-level family) rather than
+  the increment canonical `emax`. The on-pump EC50 is printed as "06" in Table 3;
+  the accompanying 95% CI (0.4-0.8) confirms it is 0.6 mg/L.
+
+* **No between-subject variability.** The sigmoid Emax model was fitted by
+  GraphPad Prism to the *pooled* concentration-BIS pairs of each group, so the
+  reported 95% CIs are curve-fit uncertainties, not between-subject variability.
+  The packaged models are therefore typical-value only, with no IIV.
+
+* **Residual error is a placeholder.** Barbosa 2009 reports only the goodness of
+  fit (R^2 = 0.96 on-pump, 0.95 off-pump) and gives no residual-error magnitude.
+  `addSd_BIS = 5` is a placeholder additive SD for simulation on the 0-100 BIS
+  scale and is not a source value; set it to a study-appropriate value before
+  using the model stochastically.
+
+* **Concentration units.** Figure 4 uses ug/mL and Table 3 uses mg/L; the two
+  are numerically identical, so the Table 3 EC50 values are used directly against
+  the `CP_PROPOFOL_UGML` driver.

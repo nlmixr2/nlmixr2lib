@@ -96,9 +96,9 @@ collects them in one place for review.
 | `lka` (Ka) | 3.43 1/h | Table 2 row `Ka`; Section 3.3 |
 | `ltlag` (ALAG1) | 0.437 h | Table 2 row `ALAG1`; Section 3.3 |
 | `lfdepot` (F fasted) | 1 (fixed) | Section 3.3 `F (FASTED) = 1`; no typical-value row in Table 2 |
-| `e_wt_cl` (CLWGT) | 0.584 | Table 2 row `CLWGT`; Section 3.3 CL/F equation exponent on `WGT/60.6` |
-| `e_crcl_cl` (CLEGFR) | 0.324 | Table 2 row `CLEGFR`; Section 3.3 CL/F equation exponent on `EGFR/98.6` |
-| `e_fed_fdepot` (F1 FED) | 0.838 | Table 2 row `F1 (FED)`; Section 3.3 `F1 (FED) = 0.838` |
+| `cov_wt_cl` (CLWGT) | 0.584 | Table 2 row `CLWGT`; Section 3.3 CL/F equation exponent on `WGT/60.6` |
+| `cov_crcl_cl` (CLEGFR) | 0.324 | Table 2 row `CLEGFR`; Section 3.3 CL/F equation exponent on `EGFR/98.6` |
+| `cov_fed_fdepot` (F1 FED) | 0.838 | Table 2 row `F1 (FED)`; Section 3.3 `F1 (FED) = 0.838` |
 | CL/F covariate equation | `6.53 * (WGT/60.6)^0.584 * (EGFR/98.6)^0.324` | Section 3.3, displayed equation |
 | Weight centering value | 60.6 kg | Section 3.3 equation; Section 3.5 "median body weight (60.6 kg)" |
 | eGFR centering value | 98.6 mL/min/1.73 m^2 | Section 3.3 equation; Section 3.5; Figure 3 and Figure 5 captions |

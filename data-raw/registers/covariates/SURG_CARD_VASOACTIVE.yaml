@@ -1,0 +1,42 @@
+names:
+- SURG_CARD_VASOACTIVE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the subject underwent cardiothoracic surgery AND is receiving concomitant
+  vasoactive / inotropic agents (milrinone, dopamine, dobutamine, epinephrine, norepinephrine,
+  vasopressin, or equivalent) over the drug-therapy window; 0 = neither, or cardiothoracic
+  surgery without concomitant vasoactive agents. Both halves of the conjunction are
+  required for a 1 -- the surgery alone does not qualify -- because the column is
+  a marker of the post-cardiotomy LOW-CARDIAC-OUTPUT state rather than of the operation
+  itself. Captures the composite haemodynamic perturbation of that state (reduced
+  renal perfusion, cardiopulmonary-bypass-associated systemic inflammatory response,
+  elevated acute-kidney-injury risk) as it depresses renal drug clearance. Typically
+  time-fixed per subject over a single course of therapy.
+reference_category: 0 (no cardiothoracic surgery, or cardiothoracic surgery without
+  concomitant vasoactive agents).
+source_aliases:
+- alias: CTS
+  note: '`CTS` -- used in `Chen_2023_vancomycin.R` (Chen 2023 Methods, ''Patients
+    and setting'': "We defined CTS patients as those who underwent CTS and received
+    concomitant vasoactive agents (including milrinone, dopamine, epinephrine or norepinephrine)
+    during vancomycin therapy"); same orientation as the canonical, no value transformation.'
+  from: bullet
+example_models:
+- Chen_2023_vancomycin.R
+- Chen_2026_vancomycin.R
+notes: 'Specific scope pending corroboration by a second model that ratifies the same
+  conjunction semantics. Deliberately distinct from three neighbours that each capture
+  only one half of it, and none of which should be substituted: `CONMED_INOTROPE`
+  is vasoactive coadministration in ANY patient regardless of surgical history; `SURG_SEV_MAJOR`
+  is a major-vs-minor procedure severity classification with no haemodynamic-support
+  requirement and no cardiac specificity; and `T_CPB` / `CPB_ON` / `CPB_REWARM` describe
+  the bypass run itself (its duration, or an intra-operative phase) rather than the
+  post-operative state. A future paper that retains a PLAIN cardiothoracic- or cardiac-surgery
+  indicator with no vasoactive-agent requirement should register a sibling (e.g. `SURG_CARD`)
+  rather than reuse this column, because the two select materially different subsets
+  -- Chen 2023''s conjunction picked out 68 of 673 subjects (10.1%), a strict subset
+  of everyone who had the operation. Record the per-paper vasoactive-agent list in
+  `covariateData[[SURG_CARD_VASOACTIVE]]$notes`, as the pooled drug set is paper-specific.'
+gloss: canonical for cardiothoracic surgery with concomitant vasoactive support
+section: Surgical history / disease state

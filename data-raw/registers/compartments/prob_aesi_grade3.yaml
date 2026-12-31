@@ -1,0 +1,18 @@
+names:
+- prob_aesi_grade3
+role: Probability (0..1) that a patient experiences ANY of a sponsor-defined list
+  of adverse events of interest at CTCAE grade >= 3, in a static landmark exposure-safety
+  logistic model. In the founding model the list is grade >= 3 CPK, AST, ALT, amylase
+  or lipase elevation, hyperglycemia, hypertension, bradycardia, rash and pulmonary
+  events.
+example_models:
+- Gupta_2022_brigatinib_aesi_grade3.R
+- Yang_2025_axatilimab_aesi_grade3.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape; the
+  `_grade2` / `_grade3` suffix means grade 2 / grade 3 OR WORSE, as for `prob_hyperglycemia_grade2`.
+  The severity-qualified sibling of `prob_aesi` (any grade). Distinct from `prob_teae_grade3`,
+  which pools ALL preferred terms: this composite is restricted to the listed events
+  of interest. It overlaps every listed single-event endpoint, so it must not be combined
+  with them as competing risks.'
+gloss: canonical grade >= 3 adverse-event-of-interest composite probability output
+section: Paper-specific PD-endpoint output states

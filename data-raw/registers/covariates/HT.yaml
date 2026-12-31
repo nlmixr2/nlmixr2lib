@@ -1,0 +1,31 @@
+names:
+- HT
+type: continuous
+scope: general
+units: cm
+description: Subject body height at baseline. Time-fixed unless the source paper states
+  otherwise.
+source_aliases:
+- alias: HGT
+  note: '`HGT` -- height (cm) abbreviation appearing in some NONMEM control streams.'
+  from: bullet
+- alias: HEIGHT
+  note: '`HEIGHT` -- spelled-out form (used by Angeli 2016).'
+  from: bullet
+example_models:
+- Naik_2016_vortioxetine.R
+- Zhang_2018_flurbiprofen.R
+- Angeli_2016_iron_hepcidin.R
+- Wu_2014_FEV1_asthma.R
+notes: 'Reference: used with a linear-deviation form `(HT - ref)` or with a power-style
+  scaling. Reference values observed: 167 cm (Naik 2016, vortioxetine adult MDD/GAD
+  population median); 165 cm (Zhang 2018 flurbiprofen and Angeli 2016 healthy non-menopausal
+  women). Height is sometimes retained as a size covariate when allometric scaling
+  on weight performs less well; it is also an input to BSA, BMI, FFM, and LBM derivations,
+  so a model that retains `HT` alongside one of those derived covariates should document
+  the dependency in `covariateData[[HT]]$notes`. Promoted from `specific` to `general`
+  on 2026-06-03 with the Angeli 2016 iron / hepcidin extraction (the third adult-popPK
+  model to register HT, satisfying the original promotion condition documented when
+  the canonical was introduced).'
+gloss: canonical for body height at baseline
+section: Demographics

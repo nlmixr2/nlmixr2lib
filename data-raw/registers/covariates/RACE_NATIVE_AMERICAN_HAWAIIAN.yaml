@@ -1,0 +1,21 @@
+names:
+- RACE_NATIVE_AMERICAN_HAWAIIAN
+type: binary
+scope: general
+units: (binary)
+description: 1 = American Indian / Native American or Native Hawaiian ancestry, fitted
+  as a single pooled race level; 0 = otherwise. Used when a source pools the two US-census
+  minority groups into one stratum (often because each is too small to fit alone)
+  and retains the pooled level as an effect.
+reference_category: 0 (document the paper-specific reference composition per model
+  -- in Wu 2025 the reference is Asian or Caucasian, with Black African ancestry carried
+  separately by `RACE_BLACK`).
+example_models: Wu_2025_belimumab_sri.R
+notes: 'A composite: the source fitted the two groups as one level, so it cannot be
+  split into separate American Indian and Native Hawaiian indicators. Distinct from
+  `RACE_PACIFIC` (New Zealand / Australian census Pacific peoples) and from the Asian
+  composites `RACE_ASIAN_AMIND_OTH`, `RACE_ASIAN_AMIND_MULTI` and `RACE_ASIAN_CENTRAL_ARABIC_AMIND_OTH`,
+  which pool American Indian with Asian. Spelled out rather than abbreviated (`AMIND_NHPI`),
+  following the register''s policy for new canonicals.'
+gloss: canonical for the composite Native American or Native Hawaiian ancestry indicator
+section: Race / ethnicity

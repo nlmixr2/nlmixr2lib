@@ -1,0 +1,38 @@
+names:
+- AE_EMESIS
+type: binary
+scope: general
+units: (binary)
+description: 1 = participant has emesis (vomiting) associated with the dose record;
+  0 = no emesis. Vomiting can expel part of an oral dose or change how the remainder
+  of a modified-release tablet is released, so it enters oral popPK models as an effect
+  on bioavailability or on the split between absorption pathways.
+reference_category: 0 (no emesis).
+source_aliases:
+- alias: Emesis
+  note: '`Emesis` -- the FDA NDA 021992 SUPPL-42 Pharmacometrics Review Table 2 row
+    name (`Emesis on F1`, theta26) for the sponsor''s desvenlafaxine pediatric popPK
+    model.'
+  from: bullet
+- alias: Vomit
+  note: '`Vomit` -- the Appendix 6 - table 1 row name (`Vomit - F`) in `Watson_2022_tafenoquine.R`,
+    where it flags a patient who vomited within 1 h of tafenoquine and was re-dosed;
+    the model carries one dose record at the re-dose time with F raised by 44.7%.'
+  from: bullet
+- alias: Vomiters
+  note: '`Vomiters` / `Fvom` -- Macintyre 2017 Additional file 3 Tables 1-4 (rows
+    ''Vomiters'' and ''Fvom: Relative Oral Bioavailability in Vomiters''); a per-subject
+    flag for vomiting after the single dose that was not followed by a successful
+    re-dose within 5 minutes.'
+  from: bullet
+example_models:
+- FDA_2018_desvenlafaxine.R
+- Watson_2022_tafenoquine.R
+- Macintyre_2017_artefenomel.R
+- Macintyre_2017_piperaquine.R
+notes: Member of the `AE_<EVENT>` family founded by `AE_DIARRHEA`; the same per-dose-record
+  versus per-subject guidance applies, and a model should say in its `notes` which
+  one the source used (the FDA 2018 desvenlafaxine review does not say). Distinct
+  from a `CONMED_<INN>` antiemetic indicator.
+gloss: canonical for treatment-emergent emesis indicator
+section: Treatment-emergent adverse-event indicators

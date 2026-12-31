@@ -1,0 +1,8 @@
+names:
+- kel_leak
+type: bare-pk
+role: Bare counterpart of `lkel_leak`. Transcapillary-leakage component of an additive
+  leakage + blood-loss elimination rate constant out of the plasma (1 / time).
+example_models: Zdolsek_2022_albumin.R
+gloss: canonical bare capillary-leakage elimination rate constant arm
+section: Bare structural PK parameters

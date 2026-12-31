@@ -1,0 +1,20 @@
+names:
+- CIRCUIT_PRIME_WHOLEBLOOD_VOL
+type: continuous
+scope: general
+units: L
+description: Volume of donor whole blood added to prime an extracorporeal circuit
+  before recirculation. Splits on the blood product's hematocrit (`HCT` / 100) into
+  red-cell volume and plasma (non-cellular) volume, and supplies plasma albumin when
+  albumin binding is modeled. Time-fixed per circuit run.
+source_aliases:
+- alias: WHBL
+  note: '`WHBL` -- used in `OHanlon_2024_cefazolin_vancomycin_cpbdevice.R` (O''Hanlon
+    2024 Data S1 `$INPUT WHBL ; whole blood vol L`; Table 2 runs NWBC, IWBC, CWBV).'
+  from: bullet
+example_models: OHanlon_2024_cefazolin_vancomycin_cpbdevice.R
+notes: 'Reference: 0 L when no whole blood is added to the prime. Ratified by the
+  maintainers 2026-12-19 (ending in `_VOL`). Pair with [[HCT]] for the hematocrit
+  of the priming blood product before mixing with crystalloid.'
+gloss: canonical for whole-blood priming volume of an extracorporeal circuit
+section: Surgical history / disease state

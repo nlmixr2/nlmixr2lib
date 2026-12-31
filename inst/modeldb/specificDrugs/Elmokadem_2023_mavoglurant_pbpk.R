@@ -131,12 +131,12 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
     lkp_kidney   <- fixed(1.3171)  ; label("Kidney:plasma partition coefficient (unitless)")       # supplement mavoPBPKGenODE.stan: KbKI = exp(1.3171)
 
     # ---- Blood binding ----------------------------------------------------
-    bp <- fixed(0.61)  ; label("Blood:plasma concentration ratio (unitless)")                      # supplement mavoPBPKGenODE.stan: BP = 0.61
+    bpr <- fixed(0.61)  ; label("Blood:plasma concentration ratio (unitless)")                      # supplement mavoPBPKGenODE.stan: BP = 0.61
     fu <- fixed(0.028) ; label("Fraction unbound in plasma (unitless)")                            # supplement mavoPBPKGenODE.stan: fup = 0.028
 
     # ---- Cardiac output ---------------------------------------------------
     qc_coef <- fixed(187)  ; label("Cardiac output coefficient; at 1 kg (mL/min)")                  # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000, from White et al (1968)
-    e_wt_qc <- fixed(0.81) ; label("Body-weight exponent on cardiac output (unitless)")            # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000
+    cov_wt_qc <- fixed(0.81) ; label("Body-weight exponent on cardiac output (unitless)")            # supplement mavoPBPKGenODE.stan: CO = (187.00*WT^0.81)*60/1000
 
     # ---- Fractional organ blood flows (fraction of cardiac output) --------
     # The supplement writes each as <pct>*CO/100; the fractions are recorded here.
@@ -207,7 +207,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
   model({
     # ---- 1. Physiology derived from body weight ---------------------------
     # Cardiac output, mL/min converted to L/h.
-    qc <- qc_coef * WT^e_wt_qc * 60 / 1000
+    qc <- qc_coef * WT^cov_wt_qc * 60 / 1000
 
     q_heart    <- fq_heart    * qc
     q_brain    <- fq_brain    * qc
@@ -272,7 +272,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
 
     # Fraction unbound in blood; hepatic elimination is defined on unbound
     # drug in blood because the partition coefficients are tissue:plasma.
-    fub <- fu / bp
+    fub <- fu / bpr
 
     # ---- 3. Tissue concentrations -----------------------------------------
     # c_<organ> is the total tissue concentration; the well-stirred venous
@@ -344,7 +344,7 @@ Elmokadem_2023_mavoglurant_pbpk <- function() {
     # ---- 5. Observation ---------------------------------------------------
     # Venous PLASMA concentration in ng/mL: the venous state holds blood, so
     # divide by the blood:plasma ratio, and by 1000 to turn mg/L into ng/mL.
-    Cc <- venous / (v_venous * bp / 1000)
+    Cc <- venous / (v_venous * bpr / 1000)
     Cc ~ lnorm(expSd)
   })
 }

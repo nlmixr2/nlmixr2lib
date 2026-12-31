@@ -14,8 +14,7 @@ Tran_2020_acetaminophen <- function() {
       description = "Ephedrine dose co-administered with acetaminophen, as the ephedrine content of the Galgeuntang taken with the acetaminophen dose",
       units = "mg",
       type = "continuous",
-      reference_category = "0 mg (acetaminophen alone)",
-      notes = "Tran 2020 equations 3-5 enter 'DOSE_EPD' linearly on V/F, ka-fast and ka-slow. The paper does not print the units of DOSE_EPD. The Discussion's with-Galgeuntang values (V/F 84.6 L, ka-fast 7.60 /h, ka-slow 0.0901 /h) each back-solve from Table 5 to DOSE_EPD = 0.315, i.e. the 31.5 mg ephedrine in 12 Galgeuntang tablets (Table 1: 2.63 mg per tablet) divided by 100. model() therefore uses DOSE_EPHEDRINE_MG / 100. Only two values occur in the data (0 and about 31.5 mg), so the linear dose dependence is the authors' assumption rather than an observation; ka_late becomes negative above about 43.9 mg ephedrine (16-17 tablets), outside the studied dose.",
+      notes = "Tran 2020 equations 3-5 enter 'DOSE_EPD' linearly on V/F, ka-fast and ka-slow. The paper does not print the units of DOSE_EPD. The Discussion's with-Galgeuntang values (V/F 84.6 L, ka-fast 7.60 /h, ka-slow 0.0901 /h) each back-solve from Table 5 to DOSE_EPD = 0.315, i.e. the 31.5 mg ephedrine in 12 Galgeuntang tablets (Table 1: 2.63 mg per tablet) divided by 100. model() therefore uses DOSE_EPHEDRINE_MG / 100. Only two values occur in the data (0 and about 31.5 mg), so the linear dose dependence is the authors' assumption rather than an observation; ka_late becomes negative above about 43.9 mg ephedrine (16-17 tablets), outside the studied dose. Reference: 0 mg (acetaminophen alone).",
       source_name = "DOSE_EPD"
     )
   )
@@ -50,9 +49,9 @@ Tran_2020_acetaminophen <- function() {
 
     # Linear ephedrine-dose effects (equations 3-5), per DOSE_EPD unit
     # (= 100 mg ephedrine; see covariateData notes).
-    e_dose_ephedrine_vc       <- 13.3; label("Linear effect of ephedrine dose on V/F, per 100 mg ephedrine (unitless)")                   # Table 5: COV V/F = 13.3 (RSE 75.0%)
-    e_dose_ephedrine_ka_early <- 21.7; label("Linear effect of ephedrine dose on ka-fast, per 100 mg ephedrine (unitless)")               # Table 5: COV Ka-fast = 21.7 (RSE 95.9%)
-    e_dose_ephedrine_ka_late  <- 2.28; label("Linear decrease of ka-slow with ephedrine dose, subtracted, per 100 mg ephedrine (unitless)") # Table 5: COV Ka-slow = 2.28 (RSE 11.2%)
+    cov_dose_ephedrine_vc       <- 13.3; label("Linear effect of ephedrine dose on V/F, per 100 mg ephedrine (unitless)")                   # Table 5: COV V/F = 13.3 (RSE 75.0%)
+    cov_dose_ephedrine_ka_early <- 21.7; label("Linear effect of ephedrine dose on ka-fast, per 100 mg ephedrine (unitless)")               # Table 5: COV Ka-fast = 21.7 (RSE 95.9%)
+    cov_dose_ephedrine_ka_late  <- 2.28; label("Linear decrease of ka-slow with ephedrine dose, subtracted, per 100 mg ephedrine (unitless)") # Table 5: COV Ka-slow = 2.28 (RSE 11.2%)
 
     # IIV, exponential (equation 1). Table 5 reports omega as %CV; converted
     # with omega^2 = log(1 + CV^2). IIV on V/F and ka-slow fell to 0% once the
@@ -69,9 +68,9 @@ Tran_2020_acetaminophen <- function() {
     dose_epd <- DOSE_EPHEDRINE_MG / 100
 
     cl <- exp(lcl + etalcl)
-    vc <- exp(lvc) * (1 + e_dose_ephedrine_vc * dose_epd)                        # equation 3
-    ka_early <- exp(lka_early + etalka_early) * (1 + e_dose_ephedrine_ka_early * dose_epd) # equation 4
-    ka_late <- exp(lka_late) * (1 - e_dose_ephedrine_ka_late * dose_epd)        # equation 5
+    vc <- exp(lvc) * (1 + cov_dose_ephedrine_vc * dose_epd)                        # equation 3
+    ka_early <- exp(lka_early + etalka_early) * (1 + cov_dose_ephedrine_ka_early * dose_epd) # equation 4
+    ka_late <- exp(lka_late) * (1 - cov_dose_ephedrine_ka_late * dose_epd)        # equation 5
 
     # The switch is measured from each dose, so every administration starts
     # with the fast phase.

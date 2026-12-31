@@ -1,0 +1,18 @@
+names:
+- lcl_bile
+- cl_bile
+type: log-transformed-pk
+role: 'First-order clearance (volume / time) that moves a species from a hepatocyte
+  or liver pool into bile and out of the model: the flux is `cl_bile * <liver concentration>`.
+  Written as a clearance, so its units are volume per time.'
+source_aliases:
+- alias: RBile
+  note: '`RBile` -- Levitt 2023 eq. 6 and Table 2 (2082 dL/day; the paper calls it
+    a rate constant but gives it in dL/day).'
+  from: bullet
+example_models: Levitt_2023_bilirubin.R
+notes: Distinct from `lkbile`, a first-order rate constant (1 / time). Use `lcl_bile`
+  when the source parameterises biliary excretion as a clearance acting on a concentration,
+  `lkbile` when it acts on an amount. Ratified 2026-12-10 with the Levitt 2023 extraction.
+gloss: canonical biliary secretion clearance
+section: Log-transformed structural PK parameters

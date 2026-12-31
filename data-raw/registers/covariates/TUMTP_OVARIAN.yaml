@@ -1,0 +1,15 @@
+names:
+- TUMTP_OVARIAN
+type: binary
+scope: general
+units: (binary)
+description: 1 = ovarian cancer (including fallopian-tube and primary peritoneal carcinoma
+  when the source pools them), 0 = other tumor types.
+reference_category: 0 = all other tumor types (per source paper; in Sterle 2024 the
+  comparator is breast and pancreatic cancer).
+example_models: Sterle_2024_olaparib_hb.R
+notes: Member of the auto-approved `TUMTP_<type>` family; follows the `TUMTP_BREAST`
+  decomposition pattern. A given subject can have at most one of the `TUMTP_<GROUP>`
+  indicators set to 1; all-zero means the reference group.
+gloss: canonical for ovarian-cancer tumor-type indicator
+section: Oncology

@@ -1,0 +1,25 @@
+names:
+- kel_exp_famp
+type: paper-named-param
+role: 'Dimensionless fractional amplitude of an exponential change in the elimination
+  rate constant over a course of therapy: `kel(t) = kel * (1 + kel_exp_famp * (1 -
+  exp(-kel_exp_kdes * t)))`, so `kel(0) = kel`, `kel(inf) = kel * (1 + kel_exp_famp)`,
+  and a negative value means `kel` (and hence `CL`) falls over time.'
+source_aliases:
+- alias: dk
+  note: '`dk` -- used in `Schreib_2024_busulfan.R` (paper `theta_dk1`).'
+  from: bullet
+example_models: Schreib_2024_busulfan.R
+notes: '`_famp` is the fractional-amplitude role token, introduced because the registered
+  `cl_exp_` time-varying-clearance family parameterises by an absolute decaying component
+  (`cl_exp_inf` + `cl_exp_component`) rather than by a fraction of the baseline. It
+  is additive in its covariate and random-effect terms for the same reason. Prefer
+  this fractional parameterisation over reparameterising into `cl_exp_inf` / `cl_exp_component`
+  whenever the source estimates `V` and `kel` separately with *different* covariate
+  sets, because the absolute-component form is a product of the two and entangles
+  their covariates -- in the founding model the infusion-duration covariate has opposite
+  signs on `ln(V)` and `ln(k)`, so the product would cancel it. The sibling decay
+  rate is `kel_exp_kdes` / `lkel_exp_kdes` in the bare and log-transformed PK sections.
+  The parallel clearance form is [[cl_exp_famp]].'
+gloss: canonical fractional amplitude of a time-varying elimination rate constant
+section: Paper-named mechanistic parameters

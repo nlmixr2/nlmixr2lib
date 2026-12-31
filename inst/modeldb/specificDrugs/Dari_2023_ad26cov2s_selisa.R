@@ -26,6 +26,12 @@ Dari_2023_ad26cov2s_selisa <- function() {
     "antibody",
     "antibody_periph"
   )
+  paper_specific_parameters <- c(
+    "k_ag",
+    "ke_s",
+    "lkab_s",
+    "lkdiff_plasma_cell"
+  )
 
   compartmentData <- list(
     antigen = list(
@@ -72,7 +78,7 @@ Dari_2023_ad26cov2s_selisa <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (< 60 years; the analysed younger cohort was 18-55 years)",
-      notes = "Multiplicative fractional effect on the antigen-independent memory-B-cell growth rate kpM: kpM * (1 + e_age_ge60_kp_m * AGE_GE60). Table 1 and Table 2 dichotomise age at 60 years ('decrease for age >= 60 years').",
+      notes = "Multiplicative fractional effect on the antigen-independent memory-B-cell growth rate kpM: kpM * (1 + cov_age_ge60_kp_m * AGE_GE60). Table 1 and Table 2 dichotomise age at 60 years ('decrease for age >= 60 years').",
       source_name = "Age (dichotomic)"
     ),
     SEXF = list(
@@ -80,7 +86,7 @@ Dari_2023_ad26cov2s_selisa <- function() {
       units = "(binary)",
       type = "binary",
       reference_category = "0 (male)",
-      notes = "Multiplicative fractional effect on the long-lived-plasma-cell antibody production rate kAbL: kAbL * (1 + e_sexf_kab_l * SEXF).",
+      notes = "Multiplicative fractional effect on the long-lived-plasma-cell antibody production rate kAbL: kAbL * (1 + cov_sexf_kab_l * SEXF).",
       source_name = "Sex"
     )
   )
@@ -134,7 +140,7 @@ Dari_2023_ad26cov2s_selisa <- function() {
     label("Maximum memory-B-cell count for logistic growth (cells)") # Table 2 'Maximum mem B produced (N)' = 3.019 x 10^4, fixed (Goel 2021)
 
     # Plasma-cell differentiation and loss
-    lkp_spl <- log(0.691e-5)
+    lkdiff_plasma_cell <- log(0.691e-5)
     label("Sum of short- and long-lived plasma-cell differentiation rates kpS + kpL; 1/day per antigen unit (1/(antigen*day))") # Table 2 'kpSpL = kpS + kpL' = 0.691 x 10^-5 (95% CI 0.517-0.865 x 10^-5)
     r_kp_s_l <- fixed(2.5 / 0.011)
     label("Ratio of short- to long-lived plasma-cell differentiation rates kpS/kpL (unitless)") # Table 2 'kpS/kpL' = 2.5/0.011, fixed (Balelli 2020)
@@ -156,9 +162,9 @@ Dari_2023_ad26cov2s_selisa <- function() {
     label("Serum antibody elimination rate keAb (1/day)") # Table 2 'Ab decay rate, keAb' = 0.0556, fixed (Davda 2014)
 
     # Covariate effects, form theta * (1 + estimate * indicator) (Supplementary Materials 1.7)
-    e_age_ge60_kp_m <- -0.441
+    cov_age_ge60_kp_m <- -0.441
     label("Fractional change in kpM for age >= 60 years (unitless)") # Table 2 'kpM_AGE' S-ELISA = -0.441 (95% CI -0.614 to -0.268)
-    e_sexf_kab_l <- 0.671
+    cov_sexf_kab_l <- 0.671
     label("Fractional change in kAbL for females (unitless)") # Table 2 'kAbL_SEX' S-ELISA = 0.671 (95% CI 0.140-1.20)
 
     # IIV, final updated model; omega^2 = log(1 + CV^2) from Table 2 CV% (footnote a)
@@ -177,15 +183,15 @@ Dari_2023_ad26cov2s_selisa <- function() {
 
   model({
     # Individual parameters
-    kp_m <- exp(lkp_m + etalkp_m) * (1 + e_age_ge60_kp_m * AGE_GE60)
+    kp_m <- exp(lkp_m + etalkp_m) * (1 + cov_age_ge60_kp_m * AGE_GE60)
     kab_s <- exp(lkab_s + etalkab_s)
-    kab_l <- exp(lkab_l + etalkab_l) * (1 + e_sexf_kab_l * SEXF)
+    kab_l <- exp(lkab_l + etalkab_l) * (1 + cov_sexf_kab_l * SEXF)
     ke_l <- exp(lke_l)
 
     # kpS and kpL from their estimated sum and fixed ratio (Table 2 'Derived' rows)
-    kp_spl <- exp(lkp_spl)
-    kp_s <- kp_spl / (1 + 1 / r_kp_s_l)
-    kp_l <- kp_spl - kp_s
+    kdiff_plasma_cell <- exp(lkdiff_plasma_cell)
+    kp_s <- kdiff_plasma_cell / (1 + 1 / r_kp_s_l)
+    kp_l <- kdiff_plasma_cell - kp_s
 
     # Eq. 1-6. Seronegative participants: every state starts at zero and the
     # vaccine dose is a bolus into antigen.

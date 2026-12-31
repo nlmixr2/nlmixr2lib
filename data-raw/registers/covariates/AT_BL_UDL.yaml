@@ -1,0 +1,39 @@
+names:
+- AT_BL_UDL
+type: continuous
+scope: specific
+units: units/dL
+description: 'Per-subject baseline (predose) plasma antithrombin (AT) activity level,
+  expressed as units of AT activity per deciliter. Because the Stachrom chromogenic
+  AT assay is calibrated to pooled normal plasma, `units/dL` is numerically equivalent
+  to `% of normal` (100 units/dL = 100% of normal). Time-fixed per subject: the single
+  predose value measured before the first AT-concentrate dose. Used both as a covariate
+  on the volume of distribution (`(AT_BL_UDL / 60)^exponent`) and as an additive endogenous
+  baseline in the observation equation to represent ongoing endogenous AT production
+  alongside dosed exogenous AT (Dansirikul B3 method). Units: equivalent to % of normal
+  on chromogenic anti-FIIa or anti-FXa AT-activity assays.'
+source_aliases:
+- alias: BASE
+  note: '`BASE` -- used in `Moffett_2017_antithrombin.R` (Moffett 2017 Table 3 baseline
+    antithrombin activity covariate). The paper reports the covariate value as `units/dL`;
+    the same numerical value is equivalent to `% of normal` on the STA-Stachrom AT
+    chromogenic assay.'
+  from: bullet
+example_models: Moffett_2017_antithrombin.R
+notes: 'Reference: used with power scaling `(AT_BL_UDL / ref)^exponent` on VD in the
+  source paper''s final model. Reference values observed: 60 units/dL (Moffett 2017
+  cohort baseline mean 59 +/- 17, cohort median approximately 60). Normal healthy
+  paediatric range 85-130 units/dL; the cohort baseline mean 59 is depressed relative
+  to healthy range because the patients under study had consumptive AT depletion secondary
+  to critical illness / concurrent UFH. Specific scope until a second paediatric or
+  adult AT / anticoagulation-supplementation model ratifies the canonical. Distinct
+  from `INR_BASE` (baseline international normalized ratio, an integrated coagulation-cascade
+  readout) and from other coagulation biomarkers (`VWF`, `FVIIIRECENT`) which measure
+  different clotting-cascade components. The dual role -- both a VD covariate AND
+  an additive constant in the observation equation -- reflects the Dansirikul B3 method''s
+  approach to modelling exogenous drug administration on top of an endogenous baseline.
+  When simulating, the same subject-level AT_BL_UDL value must be supplied for both
+  effects; the additive baseline term captures the ongoing endogenous production of
+  AT during the drug-derived-concentration decay window.'
+gloss: canonical for per-subject baseline plasma antithrombin activity
+section: Coagulation / hemostasis biomarkers

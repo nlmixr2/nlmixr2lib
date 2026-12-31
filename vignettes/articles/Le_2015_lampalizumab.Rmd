@@ -93,9 +93,9 @@ collects the equations and parameters in one place for reviewers.
 | `Vc` (serum volume, L)                                              | 2.41 (2410 mL)     | Le 2015 Table 1, row 8 |
 | `k` (systemic elimination rate, 1/day)                              | 1.89               | Le 2015 Table 1, row 9 |
 | `Kss` (QSS binding constant, mg/L) -- FIXED                         | 0.00096 (~20 pM)   | Le 2015 Table 1, row 10 (footnote d: fixed) |
-| `e_age_kout` (power exponent for AGE/80 on kout)                    | -0.770             | Le 2015 Table 1, Covariates block |
-| `e_age_k` (power exponent for AGE/80 on k)                          | -1.63              | Le 2015 Table 1, Covariates block |
-| `e_sexf_k` (multiplier for female sex on k; ref = male)             | 0.739              | Le 2015 Table 1, Covariates block |
+| `cov_age_kout` (power exponent for AGE/80 on kout)                    | -0.770             | Le 2015 Table 1, Covariates block |
+| `cov_age_k` (power exponent for AGE/80 on k)                          | -1.63              | Le 2015 Table 1, Covariates block |
+| `cov_sexf_k` (multiplier for female sex on k; ref = male)             | 0.739              | Le 2015 Table 1, Covariates block |
 | IIV CV% on `kout` / `kA` / `k`                                       | 27.3 / 59.1 / 27.5 | Le 2015 Table 1, Variability block |
 | Proportional residual SD: serum / aqueous                            | 0.329 / 0.258      | Le 2015 Table 1, Variability block |
 

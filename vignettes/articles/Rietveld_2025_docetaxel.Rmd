@@ -82,7 +82,7 @@ collects the source-paper anchors in one place for review.
 | `lkbtn`       (plasma -> tumour, unreleased) | 0.00017 1/h | Table 2 row Kbtn (RSE 26%) |
 | `lkbt_dtx`    (tumour balance, released)    | 0.0112 1/h  | Table 2 row KbtDTX (RSE 18%) |
 | `lkrel_tumor` (intra-tumour release, KrelT) | 0.00123 1/h | Table 2 row KrelT (RSE 41%) |
-| `lvct`        (VcT, tumour volume)          | 220 L       | Table 2 row VcT (RSE 14%) |
+| `lv_tumor`        (VcT, tumour volume)          | 220 L       | Table 2 row VcT (RSE 14%) |
 | IIV CL                | omega^2 = 0.0966 | supplement $OMEGA BLOCK(3) row 1 (Table 2 reports 30.6% CV) |
 | IIV Vcpc              | omega^2 = 0.0729 | supplement $OMEGA BLOCK(3) row 2 (Table 2 reports 26.9% CV) |
 | IIV K122              | omega^2 = 0.394  | supplement $OMEGA BLOCK(3) row 3 (Table 2 reports 63.6% CV) |
@@ -93,9 +93,8 @@ collects the source-paper anchors in one place for review.
 
 `omega^2` enters `ini()` directly per the supplement's `$OMEGA BLOCK(3)`
 diagonal entries; the Table 2 percentage CVs are the standard sqrt-of-
-omega^2 approximation. NONMEM log-additive residual error corresponds
-to nlmixr2's `prop()` in linear space; `propSd_<output> =
-sqrt(sigma^2)`.
+omega^2 approximation. The NONMEM log-additive residual error is encoded as
+`lnorm()`; `expSd_<output> = sqrt(sigma^2)`.
 
 # Virtual cohort
 

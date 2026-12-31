@@ -60,10 +60,10 @@ The same information is available programmatically via
 | `lka` (ka, fixed) | 1.1 1/h | Methods, "Structural Model" ("fixed to a value of 1.1 h", refs 18-20) |
 | `lcl` (theta_CL, CL at AST = 33 U/L) | 4.76 L/h | Table 5 (final model); Table 4; Abstract |
 | `lvc` (theta_V, V for the RM reference) | 22.47 L | Table 5 (final model); Table 4; Abstract |
-| `e_cyp2c19_em_vc` (theta_1) | 2.21 | Table 5 |
-| `e_cyp2c19_im_vc` (theta_2) | 4.67 | Table 5 |
-| `e_cyp2c19_pm_vc` (theta_3) | 3.30 | Table 5 |
-| `e_ast_cl` (theta_4) | -0.23 | Table 5; Abstract equation `(AST/33)^(-0.23)` |
+| `cov_cyp2c19_em_vc` (theta_1) | 2.21 | Table 5 |
+| `cov_cyp2c19_im_vc` (theta_2) | 4.67 | Table 5 |
+| `cov_cyp2c19_pm_vc` (theta_3) | 3.30 | Table 5 |
+| `cov_ast_cl` (theta_4) | -0.23 | Table 5; Abstract equation `(AST/33)^(-0.23)` |
 | V = theta_V x [1 + theta_1 (EM=1)] x [1 + theta_2 (IM=1)] x [1 + theta_3 (PM=1)] x exp(eta_V) | n/a | Table 5 footnote; Results and Abstract |
 | CL = theta_CL x (AST/33)^theta_4 x exp(eta_CL) | n/a | Table 5 footnote; Results and Abstract |
 | `etalvc` | 0.9604 (omega_V = 0.98 SD) | Table 5; Abstract prints the variance exp(0.96) |
@@ -87,9 +87,9 @@ phenotypes <- tibble::tibble(
 typical <- phenotypes |>
   mutate(
     V = exp(p[["lvc"]]) *
-      (1 + p[["e_cyp2c19_em_vc"]] * (1 - CYP2C19_RM - CYP2C19_IM - CYP2C19_PM - CYP2C19_UM)) *
-      (1 + p[["e_cyp2c19_im_vc"]] * CYP2C19_IM) *
-      (1 + p[["e_cyp2c19_pm_vc"]] * CYP2C19_PM),
+      (1 + p[["cov_cyp2c19_em_vc"]] * (1 - CYP2C19_RM - CYP2C19_IM - CYP2C19_PM - CYP2C19_UM)) *
+      (1 + p[["cov_cyp2c19_im_vc"]] * CYP2C19_IM) *
+      (1 + p[["cov_cyp2c19_pm_vc"]] * CYP2C19_PM),
     CL = exp(p[["lcl"]]),
     `t1/2 (h)` = log(2) * V / CL
   )

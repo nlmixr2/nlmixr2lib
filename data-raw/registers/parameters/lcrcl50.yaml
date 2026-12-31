@@ -1,0 +1,11 @@
+names:
+- lcrcl50
+type: paper-named-param
+role: Log-transformed creatinine clearance or eGFR giving half-maximal clearance.
+example_models:
+- Duong_2022_gentamicin_rea.R
+- Li_2026_meropenem.R
+- Ravix_2025_piperacillin.R
+gloss: canonical log-transformed creatinine clearance or eGFR giving half-maximal
+  clearance
+section: Paper-named mechanistic parameters

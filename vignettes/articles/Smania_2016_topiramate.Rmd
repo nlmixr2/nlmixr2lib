@@ -88,11 +88,11 @@ Supplementary Table S1 of Smania 2016 Part II; "BD.R" is the
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lcl` (monotherapy CL at 69.9 kg, 31.4 y) | log(1.21) L/h | Part I S1 CLSTM (theta1); NM THETA(1) |
-| `e_conmed_aed_cl` | 0.479 | Part I S1 CLSTA 'effect of adjuvant' (theta2); NM `CLST=THETA(1)*(1+ADJ*THETA(2))` |
-| `e_wt_cl` | 0.453 | Part I S1 FCWT (theta3); NM `FCWT=(BW/69.9)**THETA(3)` |
-| `e_age_cl` | -0.00306 1/year | Part I S1 FCAGE (theta4); NM `FCAGE=EXP(THETA(4)*(AGE-31.4))` |
+| `cov_conmed_aed_cl` | 0.479 | Part I S1 CLSTA 'effect of adjuvant' (theta2); NM `CLST=THETA(1)*(1+ADJ*THETA(2))` |
+| `cov_wt_cl` | 0.453 | Part I S1 FCWT (theta3); NM `FCWT=(BW/69.9)**THETA(3)` |
+| `cov_age_cl` | -0.00306 1/year | Part I S1 FCAGE (theta4); NM `FCAGE=EXP(THETA(4)*(AGE-31.4))` |
 | `lvc` | log(4.61) L | Part I S1 VST (theta8); NM `V=THETA(8)*FVWT*EXP(ETA(2))` |
-| `e_wt_vc` | 1.14 | Part I S1 FVWT (theta9); NM `FVWT=(BW/69.9)**THETA(9)` |
+| `cov_wt_vc` | 1.14 | Part I S1 FVWT (theta9); NM `FVWT=(BW/69.9)**THETA(9)` |
 | `lka` | log(0.105) 1/h | Part I S1 Ka (theta10) |
 | `lk12` | log(0.577) 1/h | Part I S1 K23 (theta11); NM ADVAN4 TRANS1 |
 | `lk21` | log(0.0586) 1/h | Part I S1 K32 (theta12) |

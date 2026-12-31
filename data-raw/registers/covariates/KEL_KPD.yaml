@@ -1,0 +1,22 @@
+names:
+- KEL_KPD
+type: continuous
+scope: specific
+units: 1/min
+description: A subject's individual (empirical-Bayes) estimate of the elimination
+  rate constant of an upstream kinetic/pharmacodynamic (K/PD) model, supplied to a
+  downstream model as a covariate. In a K/PD framework this is a functional descriptor
+  of how quickly the drug *effect* dissipates, **not** a systemic pharmacokinetic
+  elimination rate -- no drug concentrations were measured.
+example_models: Dings_2026_neonatal_acidosis.R
+notes: 'Reference: linear regression term. Reference values observed: population typical
+  value 0.0971/min (Dings 2026 Table A1, `CL` = 0.0971 L/min with `V` fixed to 1 L),
+  corresponding to a 7.14 min effect half-life. Specific scope, for the same reason
+  as `MAXHR_KPD`. The founding paper''s Discussion cautions explicitly against a causal
+  reading of this term, since within a K/PD framework the parameter may absorb unmeasured
+  determinants of response duration; a model consuming this covariate should carry
+  that caveat. The units in the founding source''s Table A3 are printed as `mmol/L
+  x min`, which is the reciprocal of the per-`(1/min)` coefficient unit the regression
+  actually implies -- see the Errata section of the paired vignette.'
+gloss: canonical for individual K/PD elimination rate constant from an upstream fit
+section: Formulation / assay / study

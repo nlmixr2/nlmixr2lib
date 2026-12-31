@@ -1,0 +1,24 @@
+names:
+- lsurge_width
+type: log-transformed-pk
+role: 'Log-scale width of a surge modulator (time): the distance from the peak at
+  which the modulation falls to half its peak amplitude when the exponent acts on
+  the plain ratio `(t - t_peak) / surge_width`. See `lsurge_amp` for the function.'
+source_aliases:
+- alias: MW
+  note: '`MW` -- Jauslin 2011 Table I (modulation width, 2.3 h).'
+  from: bullet
+- alias: theta_SW
+  note: '`theta_SW` / `lsurge_sw` -- Tarning 2014b Table 2 and `Tarning_2014b_piperaquine.R`
+    (half-width of each relapse surge).'
+  from: bullet
+- alias: WID
+  note: '`WID` -- Lv 2025 Eq 3 (peak width).'
+  from: bullet
+example_models:
+- Jauslin_2011_glucose_insulin.R
+- Lv_2025_melatonin.R
+notes: Spelled out in preference to `sw` / `wid`. `Tarning_2014b_piperaquine.R` still
+  carries the older `lsurge_sw`; renaming it is separate maintenance.
+gloss: canonical log-transformed surge-function width
+section: Log-transformed structural PK parameters

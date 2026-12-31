@@ -80,9 +80,9 @@ collects them in one place for review.
 | `vc` equation | `14.48 * (WT/20.00)^0.89` | Table 2 row header; Results 3.2 Equation 7 |
 | `lcl` (theta1) | 2.80 L/h | Table 2, RSE 8.40%, bootstrap median 2.74 (2.32, 3.27) |
 | `lvc` (theta2) | 14.48 L | Table 2, RSE 17.60%, bootstrap median 14.08 (9.73, 20.30) |
-| `e_wt_cl` (theta3) | 0.69 | Table 2, RSE 12.60%, bootstrap median 0.69 (0.48, 0.90) |
-| `e_crcl_cl` (theta4) | 0.34 | Table 2, RSE 23.10%, bootstrap median 0.34 (0.20, 0.54) |
-| `e_wt_vc` (theta5) | 0.89 | Table 2, RSE 17.50%, bootstrap median 0.89 (0.43, 1.30) |
+| `cov_wt_cl` (theta3) | 0.69 | Table 2, RSE 12.60%, bootstrap median 0.69 (0.48, 0.90) |
+| `cov_crcl_cl` (theta4) | 0.34 | Table 2, RSE 23.10%, bootstrap median 0.34 (0.20, 0.54) |
+| `cov_wt_vc` (theta5) | 0.89 | Table 2, RSE 17.50%, bootstrap median 0.89 (0.43, 1.30) |
 | `etalcl` | 0.23805 (= 0.4879^2) | Table 2 `omega CL` = 48.79%, RSE 11.20%, shrinkage 6%, bootstrap median 47.43 (37.28, 57.96). Exponential IIV per Methods 2.4 |
 | `propSd` | 0.4012 | Table 2 `sigma PROP` = 40.12%, RSE 9.40%, shrinkage 24%, bootstrap median 39.37 (31.46, 47.75). Proportional residual per Methods 2.4 and Results 3.2 |
 | WT centring 20.00 kg | n/a | Table 2 row header / Equation 6 and 7 |

@@ -79,24 +79,24 @@ str(ui_final$population[c("n_subjects", "n_studies", "age_range", "weight_range"
 | Residual error `C = Cpred x (1 + eps)` | -- | Eq. 1 |
 | IIV `P_j = P x exp(eta_j)` | -- | Eq. 2 |
 | Final `lcl` (theta1) | 64.3 mL/min | Table 4, end of phase III |
-| Final `e_crcl_cl` (theta2), centred at 85 mL/min | 0.213 | Table 4; centring in Tables 3-4 |
-| Final `e_wt_cl` (theta3), centred at 55 kg | 0.276 mL/min per kg | Table 4 |
+| Final `cov_crcl_cl` (theta2), centred at 85 mL/min | 0.213 | Table 4; centring in Tables 3-4 |
+| Final `cov_wt_cl` (theta3), centred at 55 kg | 0.276 mL/min per kg | Table 4 |
 | Final `lvc` (theta4) | 53.9 L | Table 4 |
-| Final `e_wt_vc` (theta5), (WT/55) power | 0.739 | Table 4 |
-| Final `e_sex_vc` (theta6), GEN = 1 male | 6.98 L | Table 4; GEN coding Table 3 footnote a |
+| Final `cov_wt_vc` (theta5), (WT/55) power | 0.739 | Table 4 |
+| Final `cov_sex_vc` (theta6), GEN = 1 male | 6.98 L | Table 4; GEN coding Table 3 footnote a |
 | Final `lka` | 2.14 1/h | Table 4 |
 | Final omega CL/F, V/F, covariance | 0.0403, 0.0249, 0.0292 | Table 4 |
 | Final omega ka | 0.411 | Table 4 |
 | Final `propSd` = sqrt(sigma^2) | sqrt(0.105) = 0.324 | Table 4 (CV 32.4%) |
 | Interim `lcl` (theta1) | 66.7 mL/min | Table 4, end of phase II |
-| Interim `e_crcl_cl` (theta2), centred at 102 mL/min | 0.167 | Table 4 (see Assumptions for the Table 3 centring of 85) |
+| Interim `cov_crcl_cl` (theta2), centred at 102 mL/min | 0.167 | Table 4 (see Assumptions for the Table 3 centring of 85) |
 | Interim `lvc` | 61.8 L | Table 4 |
 | Interim `lka` | 4.72 1/h | Table 4 |
 | Interim omega CL/F, V/F, covariance | 0.0424, 0.0443, 0.0330 | Table 4 |
 | Interim omega ka | 2.63 | Table 4 |
 | Interim `propSd` = sqrt(sigma^2) | sqrt(0.0645) = 0.254 | Table 4 (CV 25.4%) |
-| Cure `logit_ref`, `e_log10faucmic_success` | -0.4565, 1.0865 | Table 6, continuous model; log10 per footnote a |
-| CART `logit_ref`, `e_faucmic28_success` | -0.4055, 2.8214 | Table 6, categorical model |
+| Cure `logit_ref`, `cov_log10faucmic_success` | -0.4565, 1.0865 | Table 6, continuous model; log10 per footnote a |
+| CART `logit_ref`, `cov_faucmic28_success` | -0.4055, 2.8214 | Table 6, categorical model |
 | CART split `faucmic_split` | 28 h | Table 6 footnote b; Results |
 | `fu` (both cure models) | 0.25 | Discussion: serum protein binding 75% |
 | mL/min to L/h conversion | x 60 / 1000 | unit conversion |

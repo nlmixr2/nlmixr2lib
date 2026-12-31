@@ -1,0 +1,34 @@
+names:
+- FORM_VOSO_SOLN02
+type: binary
+scope: specific
+units: (binary)
+description: Vosoritide dosing-solution strength indicator. 1 = the subcutaneous dose
+  was prepared from the 0.2 mg/mL vosoritide solution; 0 = prepared from the 0.8 mg/mL
+  or 2 mg/mL solution. Per-dose-record indicator. The contrast is between reconstituted-solution
+  *concentrations* of the same lyophilised drug product, not between dosage forms,
+  so the covariate belongs to the `FORM_<drug>_<formulation>` drug-specific branch
+  of the `FORM_*` family rather than to the oral solid-dosage members.
+reference_category: 0 (the 0.8 mg/mL and 2 mg/mL solutions -- the strengths used in
+  the phase III studies and in the commercial stock keeping units; Qi 2024 Discussion
+  states these "did not have any effect on F", so no adjustment is needed between
+  commercial products).
+source_aliases:
+- alias: SOLNC
+  note: '`SOLNC` ("solution concentration", a three-level column {0.2, 0.8, 2 mg/mL})
+    -- used in `Qi_2024_vosoritide.R`; only the 0.2 mg/mL level carries an effect,
+    so the three-level column collapses to this single binary indicator.'
+  from: bullet
+example_models:
+- Qi_2024_vosoritide.R
+- FDA_2023_vosoritide_sponsor.R
+- FDA_2023_vosoritide_reviewer.R
+notes: Specific scope because the effect is tied to vosoritide's reconstituted-solution
+  strengths. The 0.2 mg/mL solution was used only in study 111-202 of the pooled five-trial
+  analysis, so the indicator is 0 for every phase III and commercial record. Qi 2024
+  draws the analogy to insulin, where dilution of the dosing solution is also known
+  to change subcutaneous bioavailability. A future paper reporting a dosing-solution-strength
+  effect for a different drug should register a parallel `FORM_<drug>_SOLN<strength>`
+  canonical rather than overloading this name.
+gloss: canonical for the 0.2 mg/mL vosoritide dosing-solution indicator
+section: Formulation / assay / study

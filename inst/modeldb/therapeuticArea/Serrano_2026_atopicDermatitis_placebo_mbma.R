@@ -197,14 +197,14 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # Covariate effects on the PLATEAU (emax). Both are additive on the logit
     # scale; neither acts on the onset rate.
     # ------------------------------------------------------------------------
-    e_conmed_steroid_topical_emax <- 0.774
+    cov_conmed_steroid_topical_emax <- 0.774
     label("Additive shift in the maximum placebo effect for a trial arm permitting concomitant topical corticosteroids; logit scale; paper: theta_TCS (unitless)")
     # Serrano 2026 Table 4, 'TCS therapy effect (theta TCS)' = 0.774 (%RSE
     # 13.7; 95% CI 0.567, 0.983). The strongest effect in the analysis:
     # Table 3 shows dropping it moves the log-likelihood from 395 to 381 and
     # AIC from -775 to -747, LRT p = 6.80e-8.
 
-    e_score_easi_emax <- -0.0486
+    cov_score_easi_emax <- -0.0486
     label("Additive shift in the maximum placebo effect per one-point increase in the arm's mean baseline EASI above 29; paper: theta_EASI; logit units per EASI point (unitless)")
     # Serrano 2026 Table 4, 'EASI baseline effect (theta EASI)' = -0.0486
     # (%RSE 25.3; 95% CI -0.0721, -0.0260). NEGATIVE: sicker arms respond LESS
@@ -283,8 +283,8 @@ Serrano_2026_atopicDermatitis_placebo_mbma <- function() {
     # form as theta_X * (X - Xbar) with Xbar the mean.
     emax_i <-
       emax +
-      e_conmed_steroid_topical_emax * CONMED_STEROID_TOPICAL +
-      e_score_easi_emax * (SCORE_EASI - 29) +
+      cov_conmed_steroid_topical_emax * CONMED_STEROID_TOPICAL +
+      cov_score_easi_emax * (SCORE_EASI - 29) +
       eta_study_emax
 
     # ---- Trial-specific onset rate ----------------------------------------

@@ -1,0 +1,11 @@
+names:
+- lnalt
+role: Natural logarithm of serum alanine aminotransferase activity (ALT in U/L), used
+  as a continuous hepatic-safety PD endpoint fitted on the log scale with an additive
+  residual. Algebraic output in the founding model (no ODE state).
+example_models: Wattanakul_2026_paracetamol_alt.R
+notes: Distinct from the `ALT` covariate column, which carries an ALT value (baseline
+  or time-varying) as an input; `lnalt` is the modelled observation. Distinct from
+  `prob_alt_increase`, the probability of an ALT-increase adverse event.
+gloss: canonical natural-logarithm serum alanine aminotransferase output
+section: Depression-severity clinical scores

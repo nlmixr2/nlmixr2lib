@@ -1,0 +1,18 @@
+names:
+- FORM_MOSU_CHO
+type: binary
+scope: specific
+units: (binary)
+description: '1 = mosunetuzumab (BTCT4465A) drug substance expressed in Chinese hamster
+  ovary (CHO) cells, 0 = drug substance expressed in E. coli. Subject-level in the
+  founding analysis: each cynomolgus-monkey cohort received material from one source.'
+reference_category: 0 (E. coli-derived).
+example_models: Ferl_2018_mosunetuzumab_cyno_covariates.R
+notes: Member of the `FORM_<drug>_<formulation>` family, and a manufacturing cell-line
+  comparability indicator in the same sense as `FORM_LEB_NS0` / `FORM_LEB_CHO_PHASE2`.
+  Only two of the seven NHP cohorts received CHO material, most of it in one study
+  (n = 44), so Ferl 2018 cautions that the effect may be confounded with between-study
+  variability. Set to 0 to reproduce the paper's human projection, which uses the
+  E. coli reference values.
+gloss: canonical for mosunetuzumab CHO-cell vs E. coli-derived drug-substance indicator
+section: Formulation / assay / study

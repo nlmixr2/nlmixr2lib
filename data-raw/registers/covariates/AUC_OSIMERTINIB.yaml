@@ -1,0 +1,31 @@
+names:
+- AUC_OSIMERTINIB
+type: continuous
+scope: specific
+units: nmol*h/L
+description: 'Per-subject steady-state AUC of osimertinib over the once-daily dosing
+  interval, `AUCss = dose / (CL/F)_i`, from the individual apparent clearance of an
+  osimertinib population PK model, supplied as a static exposure column to exposure-response
+  models that carry no PK layer. Units: nM*h, the axis unit of Johnson 2024 Figures
+  2 and 3. From a model returning CL/F in L/h: `AUC_OSIMERTINIB = dose_mg / cl * 1e6
+  / 499.62` (osimertinib 499.62 g/mol).'
+source_aliases:
+- alias: AUCss
+  note: '`AUCss` (osimertinib) -- Johnson 2024 Methods and figure axes; for the safety
+    analyses the FIRST dose received is used, for the efficacy analyses the most prevalent
+    dose.'
+  from: bullet
+example_models:
+- Johnson_2024_osimertinib_ild_osimertinib.R
+- Johnson_2024_osimertinib_lvef_osimertinib.R
+- Rodier_2022_osimertinib_os_auc.R
+- Rodier_2022_osimertinib_pfs_auc.R
+notes: 'Reference: enters the founding models on the natural-log scale, uncentred:
+  `cov_auc * log(AUC_OSIMERTINIB)`. Zero exposure (placebo) gives a probability of exactly
+  0. Calibration: Johnson 2024 Figure 2A AUCss quartile boundaries 6584.57, 9689.56,
+  12910.9 and 21683.3 nM*h; the typical 80 mg patient of `Johnson_2025_osimertinib`
+  (CL/F 14.3 L/h) has 11 200 nM*h. Member of the `AUC_<DRUG>` family, with the INN
+  spelled out. Distinct from `AUC_AZ5104` (the active metabolite); the two are highly
+  correlated and Johnson 2024 never enters both in one model.'
+gloss: canonical for steady-state osimertinib AUC over the 24 h dosing interval
+section: Drug exposure metrics

@@ -1,0 +1,25 @@
+names:
+- DOSE_TOLVAPTAN_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Oral tolvaptan amount of the current administration, in mg, carried
+  as a covariate because the relative bioavailability falls with the amount administered.
+  Time-varying within a split-dose regimen: for a 90/30 mg regimen it is 90 on the
+  morning dose record and 30 on the afternoon dose record. Units: per administration.'
+source_aliases:
+- alias: Dose
+  note: '`Dose` -- Lanke 2019 Equation 4.'
+  from: bullet
+example_models: Lanke_2019_tolvaptan.R
+notes: 'Reference: enters the relative bioavailability `f(central) <- fdepot_dosemax
+  / (fdepot_dose50 + DOSE_TOLVAPTAN_MG)` with `fdepot_dose50 = 166 mg` and `fdepot_dosemax
+  = 182 mg`, so bioavailability is 1.006 at 15 mg and 0.636 at 120 mg. Member of the
+  auto-approved `DOSE_<DRUG>_<UNITS>` family. The per-administration reading (not
+  the daily total) follows the paper''s anchoring of bioavailability to the lowest
+  single dose of 15 mg, which is also the smallest amount given in any split regimen.
+  A dedicated column rather than `podo()`, because `f()` is evaluated on the dose
+  record itself. rxode2 can read a dose-named column that precedes `amt` as the dose
+  amount, so place this column after the event columns.'
+gloss: canonical for the tolvaptan amount of the current administration
+section: Drug exposure metrics

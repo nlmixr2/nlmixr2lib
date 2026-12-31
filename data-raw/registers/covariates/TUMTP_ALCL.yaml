@@ -1,0 +1,26 @@
+names:
+- TUMTP_ALCL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = anaplastic large-cell lymphoma (ALCL), 0 = other tumor types. Time-fixed
+  per subject. Covers systemic ALCL of either ALK-positive or ALK-negative status;
+  the source analyses that use this indicator do not separate the two.
+reference_category: 0. In `Inoue_2025_valemetostat_orr_bicr.R` the reference level
+  of the four-level subtype covariate is angioimmunoblastic T-cell lymphoma (AITL),
+  denoted by all three indicators being 0; AITL has no canonical of its own because
+  no shipped model carries it as a column.
+source_aliases:
+- alias: ALCL
+  note: '`ALCL` -- Inoue 2025 Table S4 row `PTCL subtypes: ALCL`.'
+  from: bullet
+example_models: Inoue_2025_valemetostat_orr_bicr.R
+notes: 'Follows the `TUMTP_<type>` pattern. Distinct from `TUMTP_PCALCL`, which is
+  **primary cutaneous** ALCL -- a separate entity with a markedly better prognosis
+  that is staged and treated differently. Do not merge the two: a cohort reporting
+  `ALCL` without qualification in a systemic-PTCL trial means systemic ALCL and belongs
+  here, while a cutaneous-lymphoma cohort''s `ALCL` belongs in `TUMTP_PCALCL`. If
+  a future source separates ALK-positive from ALK-negative systemic ALCL, register
+  parallel canonicals rather than overloading this one.'
+gloss: canonical for anaplastic large-cell lymphoma tumor-type indicator
+section: Oncology

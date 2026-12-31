@@ -1,0 +1,30 @@
+names:
+- SNP_VEGFA_RS699947
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *VEGFA* rs699947 single-nucleotide
+  polymorphism (-2578 C > A; promoter region). 1 = at least one mutant (A) allele
+  present; 0 = homozygous wild-type (CC).
+reference_category: 0 (homozygous wild-type).
+source_aliases:
+- alias: cat2
+  note: '`cat2` -- Papachristos 2020 PK model (second categorical indicator on Q).'
+  from: bullet
+- alias: cat
+  note: '`cat` -- Papachristos 2020 binding QSS model (effect on K_ss and BM0) and
+    PK/PD model (effect on Q).'
+  from: bullet
+example_models:
+- Papachristos_2020_bevacizumab_pk.R
+- Papachristos_2020_bevacizumab_qss.R
+- Papachristos_2020_bevacizumab_pkpd.R
+- Karatza_2022_bevacizumab_pfs_weibull_lasso.R
+- Karatza_2022_bevacizumab_os_uniform_lrt.R
+- Karatza_2022_bevacizumab_pfs_cox_lasso.R
+notes: 'Time-fixed per subject. Mutant carrier rate in the Papachristos 2020 mCRC
+  cohort: 52%. The mutant allele is associated with lower baseline free VEGF-A levels
+  and a higher in-vivo affinity (higher K_ss), consistent with reports that rs699947
+  mutants have prolonged overall survival on bevacizumab-based therapy.'
+gloss: canonical for VEGF-A rs699947 mutant indicator
+section: Pharmacogenomic SNPs

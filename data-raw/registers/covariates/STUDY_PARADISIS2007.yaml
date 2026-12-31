@@ -1,0 +1,24 @@
+names:
+- STUDY_PARADISIS2007
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the Paradisis et al. 2007 prospective open-label dose-escalation
+  study of milrinone in very premature neonates (< 28 weeks postmenstrual age) given
+  milrinone to prevent low systemic blood flow (Arch Dis Child Fetal Neonatal Ed 2007;92:F204-F209);
+  0 = record from another study pooled with it. Subject-level (time-fixed).
+reference_category: 0 (the other pooled study; in the founding model the Starship
+  Children's Hospital paediatric cardiac-surgery study).
+source_aliases:
+- alias: SID
+  note: '`SID` (2 = Paradisis) -- O''Hanlon 2024 control stream (`SID ; Study 1=Anita,
+    Study 2=Paradisis`); `STUDY_PARADISIS2007 = SID - 1`.'
+  from: bullet
+example_models: OHanlon_2024_milrinone.R
+notes: Well-formed member of the auto-approved `STUDY_<id>` family. Acts on the residual
+  error only, so simulations of a new population set it to 0. The study's neonates
+  were assigned relative renal function `RENALFUNC_REL = 1` in the founding model
+  because all were under 2 days old.
+gloss: canonical for the Paradisis 2007 milrinone study in very premature neonates
+  indicator
+section: Formulation / assay / study

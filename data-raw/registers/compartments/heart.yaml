@@ -1,0 +1,13 @@
+names:
+- heart
+role: Bare heart organ compartment in full-body PBPK extractions. Total tissue (well-stirred)
+  drug concentration in the myocardium; paired with `lung`, `liver`, `kidney`, `spleen`,
+  `brain` etc. in whole-body PBPK extractions that resolve heart as a distinct organ.
+  The token `heart` already appears in the `vp_heart` canonical entry and in the `pbpkSubCompartmentRegex`
+  valid-organ list (alongside `lung`, `kidney`, `spleen`), so this entry registers
+  the bare-organ form for parity with the surrounding canonicals.
+example_models:
+- An_2012_mitoxantrone_mouse_pbpk.R
+- An_2012_mitoxantrone_human_pbpk.R
+gloss: canonical bare heart compartment
+section: Paper-specific PD-endpoint output states

@@ -1,0 +1,11 @@
+names:
+- mw
+type: paper-named-param
+role: Molecular weight (g/mol) used in `model()` to convert between mass and molar
+  units.
+example_models:
+- Hazra_2008_methylprednisolone_ureacycle_qsp.R
+- Scholze_2020_linuron_pbpk.R
+- Guo_2025_mucus_spatial_pk.R
+gloss: canonical molecular weight
+section: Paper-named mechanistic parameters

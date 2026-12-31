@@ -1,0 +1,23 @@
+names:
+- NDAYS
+type: count
+scope: general
+units: days
+description: Number of days in the interval over which the observed seizure count
+  was tabulated. Multiplies the per-day rate to give the expected count for the record
+  (e.g., `LAMB = exp(LE) * NDAYS`).
+source_aliases:
+- alias: NDAYS
+  note: '`NDAYS` -- used in the Schoemaker 2018 LEV/BRV pediatric extrapolation (DDMODEL00000239)
+    and in the Du 2026 cendakimab NONMEM code (''Period which Dysphagia Days was evaluated'').'
+  from: header
+example_models:
+- Schoemaker_2018_levetiracetam.R
+- Du_2026_cendakimab.R
+notes: 'Reference: appears as a multiplier on a per-day rate. General scope because
+  the count-interval-length concept is shared across any count or rate-based PD model
+  that mixes record granularity (e.g., daily and monthly counts in the same dataset).
+  For pure-daily or pure-monthly cohorts the column is constant; including it as a
+  covariate keeps the model usable in mixed-granularity simulations.'
+gloss: canonical for number of days in the count-record interval
+section: Count / Markov-feedback PD covariates

@@ -1,0 +1,8 @@
+names:
+- brain_csf_sas
+role: Subarachnoid-space CSF compartment (cranial + spinal SAS combined) in mechanistic
+  intra-brain SBPK models. Terminal CSF compartment that returns drug to systemic
+  plasma via arachnoid villi at `Q_CSF`.
+example_models: Westerhout_2013_quinidine.R
+gloss: canonical CSF subarachnoid-space compartment
+section: Brain-region namespace

@@ -1,0 +1,53 @@
+names:
+- CONMED_PPI
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient on concomitant proton-pump inhibitor (CONMED_PPI) therapy,
+  0 = no CONMED_PPI use. Captures gastric-pH-elevating co-medication that can reduce
+  the bioavailability of solubility-limited (typically weakly basic) orally administered
+  drugs.
+reference_category: 0 (no CONMED_PPI use).
+source_aliases:
+- alias: CONMED_PPI
+  note: '`CONMED_PPI` -- used in `Goel_2016_Sonidegib.R` (Goel 2016 dataset; defined
+    as "significant" CONMED_PPI use, i.e. duration of CONMED_PPI use >= 80% of the
+    PK assessment phase).'
+  from: bullet
+- alias: PPI
+  note: '`PPI` -- source-paper column name; used in `Shu_2024_posaconazole.R` (Shu
+    2024 dataset; subject-level ever-versus-never indicator, 11 of 62 HSCT patients,
+    with no minimum-duration threshold stated).'
+  from: bullet
+- alias: PPI
+  note: '`PPI` -- also the source column in `Wang_2021_mycophenolic_acid.R` (Wang
+    2021 heart transplant dataset; recorded per PK sampling cycle, omeprazole or pantoprazole
+    by either the intravenous or the oral route).'
+  from: bullet
+- alias: PPI
+  note: '`PPI` -- also the source column in `Ji_2022_pemigatinib.R` (Ji 2022 Equation
+    II; time-varying by visit).'
+  from: bullet
+- alias: PPI
+  note: '`PPI` -- also the source column in `Wu_2023_mezigdomide.R` (Wu 2023 Methods;
+    set per dosing occasion, rabeprazole for at least 7 days before the mezigdomide
+    dose).'
+  from: bullet
+example_models:
+- Wu_2023_mezigdomide.R
+- Goel_2016_Sonidegib.R
+- Shu_2024_posaconazole.R
+- Wang_2021_mycophenolic_acid.R
+- Chan_2020_fenebrutinib.R
+- Ji_2022_pemigatinib.R
+- Boonsathorn_2019_posaconazole.R
+notes: Per-model `covariateData[[CONMED_PPI]]$notes` must document the operational
+  definition (e.g., Goel 2016 requires CONMED_PPI use covering >= 80% of the PK assessment
+  window; other studies may use a simpler ever-vs-never indicator or a per-record
+  time-varying flag). Distinct from `CONMED_H2RA` (H2-receptor antagonist) which acts
+  on gastric pH via a different mechanism. On an apparent-parameter (CL/F, V/F) model
+  fitted to oral-only data the PPI effect can legitimately appear on V/F or CL/F rather
+  than on F; document which parameter carries it, because the sign convention flips
+  (reduced F raises both apparent parameters).
+gloss: canonical for concomitant proton-pump inhibitor use
+section: Concomitant / prior medication

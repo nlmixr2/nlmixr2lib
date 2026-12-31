@@ -87,12 +87,12 @@ table below collects the same information in one place for review.
 | `lcl` (typical CL/F at cohort-median covariates, L/h) | 10.1 | Table 2 theta1 = 10.1 L/h (3.0% RSE) |
 | `lvc` (typical V/F at CsA-trough reference, L) | 3670 | Table 2 theta7 = 3670 L (9.3% RSE) |
 | `lka` (ka, 1/h; literature-fixed) | 0.752 | Methods + paper ref [32] (Zahir 2006); ka fixed, IIV not estimated |
-| `e_tchol_cl` (linear-deviation effect of TCHOL on CL/F, L/h per mmol/L) | -0.662 | Table 2 theta2 = 0.662 (25.1% RSE); minus sign per Eq. 9 bracket |
-| `e_cp_csa_ngml_cl` (linear-deviation effect of CsA C0 on CL/F, L/h per ng/mL) | -0.00417 | Table 2 theta3 = 4.17e-3 (44.4% RSE); minus sign per Eq. 9 |
-| `e_conmed_silymarin_cl` (log effect of silymarin on CL/F) | log(0.650) | Table 2 theta4 = 0.650 (16.3% RSE); 35% reduction in CL/F |
-| `e_conmed_glycyrrhizin_cl` (log effect of glycyrrhizin on CL/F) | log(0.661) | Table 2 theta5 = 0.661 (25.4% RSE); 34% reduction in CL/F |
-| `e_dose_cl` (power exponent of (DOSE/2) on CL/F) | 0.479 | Table 2 theta6 = 0.479 (16.6% RSE) |
-| `e_cp_csa_ngml_vc` (linear-deviation effect of CsA C0 on V/F, L per ng/mL) | -7.27 | Table 2 theta8 = 7.27 (14.9% RSE); minus sign per Eq. 10 |
+| `cov_tchol_cl` (linear-deviation effect of TCHOL on CL/F, L/h per mmol/L) | -0.662 | Table 2 theta2 = 0.662 (25.1% RSE); minus sign per Eq. 9 bracket |
+| `cov_cp_csa_ngml_cl` (linear-deviation effect of CsA C0 on CL/F, L/h per ng/mL) | -0.00417 | Table 2 theta3 = 4.17e-3 (44.4% RSE); minus sign per Eq. 9 |
+| `cov_conmed_silymarin_cl` (log effect of silymarin on CL/F) | log(0.650) | Table 2 theta4 = 0.650 (16.3% RSE); 35% reduction in CL/F |
+| `cov_conmed_glycyrrhizin_cl` (log effect of glycyrrhizin on CL/F) | log(0.661) | Table 2 theta5 = 0.661 (25.4% RSE); 34% reduction in CL/F |
+| `cov_dose_cl` (power exponent of (DOSE/2) on CL/F) | 0.479 | Table 2 theta6 = 0.479 (16.6% RSE) |
+| `cov_cp_csa_ngml_vc` (linear-deviation effect of CsA C0 on V/F, L per ng/mL) | -7.27 | Table 2 theta8 = 7.27 (14.9% RSE); minus sign per Eq. 10 |
 | `etalcl` (omega^2 on log CL/F) | 0.0551 | Table 2 omega_CL/F = 23.8% (26.7% RSE); omega^2 = log(1 + 0.238^2) |
 | `etalvc` (omega^2 on log V/F) | 0.2788 | Table 2 omega_V/F = 56.7% (24.8% RSE); omega^2 = log(1 + 0.567^2) |
 | `expSd` (log-normal residual SD) | 0.299 | Table 2 sigma = 29.9% (8.0% RSE); exponential error model per Methods Eq. 3 |
@@ -525,9 +525,9 @@ horizon further closes the gap but is unnecessary for the validation goal.
 * **Sign of the bracketed deviation terms.** Eq. 9 writes the TCHOL and
   CsA C0 effects with explicit minus signs in the bracket (`10.1 -
   0.662 * (TC - 5.66) - 0.00417 * (C0 - 104)`). The model stores
-  `e_tchol_cl = -0.662` and `e_cp_csa_ngml_cl = -0.00417` (signed
+  `cov_tchol_cl = -0.662` and `cov_cp_csa_ngml_cl = -0.00417` (signed
   coefficients) and writes the bracket with plus signs
-  (`exp(lcl) + e_tchol_cl * (TCHOL - 5.66) + ...`); the arithmetic is
+  (`exp(lcl) + cov_tchol_cl * (TCHOL - 5.66) + ...`); the arithmetic is
   identical to the paper.
 * **Bracket positivity.** The linear-deviation bracket can in principle
   go negative at extreme covariate combinations, but evaluated across

@@ -1,0 +1,15 @@
+names:
+- DOSE_ORFORGLIPRON_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned orforglipron (LY3502970, an oral non-peptide GLP-1 receptor
+  agonist) dose in mg per once-daily tablet; 0 when the arm/subject did not receive
+  orforglipron. Units: per once-daily tablet.'
+example_models: Guo_2025_glp1ReceptorAgonists_mbma.R
+notes: 'Reference: 0 means "this arm did not receive orforglipron". Enters an Emax-in-dose
+  term with ED50 = 14.6 mg in the founding model. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family. Founded alongside the Guo 2025 GLP-1RA weight-reduction MBMA
+  extraction.'
+gloss: canonical for per-arm assigned orforglipron dose
+section: Drug exposure metrics

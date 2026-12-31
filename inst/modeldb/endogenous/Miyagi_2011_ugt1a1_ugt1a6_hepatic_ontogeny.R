@@ -226,7 +226,7 @@ Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny <- function() {
     label("Adult microsomal protein per gram of liver (mg/g)")  # Methods: "Microsomal protein per gram liver (MPPGL) was unknown, so the standard variable of 45 mg/g was used (Houston, 1994)"
     liverwt_adult <- fixed(1500)
     label("Adult liver weight (g)")  # Methods: "assuming a liver size of 1500 g ... for adults"
-    qh_adult <- fixed(90)
+    q_liver_adult <- fixed(90)
     label("Adult hepatic blood flow (L/h)")  # Methods: "a hepatic flow rate of 1.5 l/min for adults", i.e. 90 l/h
     wt_adult <- fixed(70)
     label("Reference adult body weight for allometric scaling, Wstd (kg)")  # Methods define Wstd as "the weight of an average adult (20 years of age)" taken as "the 50th percentile at 20 years for each gender" but never print a number. 70 kg is the rounded standard; it is corroborated by reproducing the paper's own pooled adult UGT1A1 clearance (see vignette).
@@ -311,7 +311,7 @@ Miyagi_2011_ugt1a1_ugt1a6_hepatic_ontogeny <- function() {
     # Both are written with hepatic blood flow in l/min to match the
     # paper's stated adult flow of 1.5 l/min; qh_adult is held in l/h,
     # so divide by 60 here and multiply the result back by 60.
-    qh_min <- qh_adult / 60
+    qh_min <- q_liver_adult / 60
     clh_ugt1a1_ws <- qh_min * fu_bilirubin * clint_liver_ugt1a1 /
       (qh_min + fu_bilirubin * clint_liver_ugt1a1)
     clh_ugt1a6_ws <- qh_min * fu_serotonin * clint_liver_ugt1a6 /

@@ -1,0 +1,12 @@
+names:
+- vp_muscle
+role: Vascular concentration in muscle tissue.
+source_aliases:
+- alias: vp_mu
+  note: '`vp_mu` -- deprecated.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical PBPK muscle vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

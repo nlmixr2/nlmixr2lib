@@ -1,0 +1,27 @@
+names:
+- AUC_SPIRAMYCIN
+type: continuous
+scope: specific
+units: h*ug/mL
+description: 'Spiramycin plasma area under the concentration-time curve over a 24
+  h exposure window (AUC24h), used as the numerator of the AUC24h/MIC index that
+  drives an ex vivo inhibitory sigmoid Emax PK/PD-integration model. In Elazab 2021''s
+  ex vivo design each chicken plasma sample, taken after a single 17 mg/kg oral dose,
+  holds one fixed spiramycin concentration C for the whole 24 h incubation with
+  *Mycoplasma synoviae*, so AUC24h = 24 h * C (Elazab 2021 Section 4.10). Units: equivalently
+  `mg*h/L`. Document per-model via `covariateData[[AUC_SPIRAMYCIN]]$units` if a different
+  exposure unit is reported.'
+example_models:
+- Elazab_2021_spiramycin.R
+notes: 'Reference: set to 0 for drug-free control plasma so the sigmoid term vanishes
+  and the predicted 24 h change in log10 CFU/mL reduces to the control value `e0`.
+  Specific scope -- spiramycin-specific. Member of the `AUC_<DRUG>` family, spelled
+  out as in `AUC_TULATHROMYCIN` and `AUC_CEFTIOFUR`. Follows the `AUCMIC_TYLO` entry''s
+  rule for choosing between the `AUC_<DRUG>` and ratio-carrying `AUCMIC_<DRUG>` families:
+  Elazab 2021 reports the challenge strain''s MIC (0.0625 ug/mL for *M. synoviae*
+  MS WVU-1853), and 24 h times each reported ex vivo plasma concentration divided by
+  that MIC reproduces the Figure 4 AUC24h/MIC axis positions (for example 24 * 4.78
+  / 0.0625 = 1835.52 h), so the absolute-AUC form plus a model `mic` parameter is used.
+  As with `AUC_TULATHROMYCIN`, the index is **not** divided by 24 h.'
+gloss: canonical for the 24 h ex vivo plasma exposure AUC of spiramycin
+section: Drug exposure metrics

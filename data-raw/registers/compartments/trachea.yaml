@@ -1,0 +1,12 @@
+names:
+- trachea
+role: Bare trachea organ compartment in PBPK extractions that resolve the conducting
+  airway as a distinct target tissue. Holds the total tissue (well-stirred) drug amount
+  and is paired with `lung`, `blood` and `other` in respiratory-target minimal-PBPK
+  models.
+example_models:
+- Kang_2023_pyronaridine_hamster_pbpk.R
+- Kang_2023_artesunate_hamster_pbpk.R
+- Himstedt_2020_lung_retention_rat.R
+gloss: canonical bare trachea compartment
+section: Paper-specific PD-endpoint output states

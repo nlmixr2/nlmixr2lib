@@ -1,0 +1,31 @@
+names:
+- N_PREV_EVENT
+type: count
+scope: specific
+units: (count)
+description: 'Number of the subject''s previous urinary tract infections during the
+  study. Time-varying: 0 before the first event, incremented by 1 after each event
+  and carried forward. Entered as a raw count (for example linearly on the log hazard),
+  not decomposed into indicators, per the 2026-08-20 ruling that a raw count inside
+  a continuous term stays a count.'
+source_aliases:
+- alias: SCOUNT
+  note: '`SCOUNT` -- source spelling in `Koomen_2020_dapagliflozin_uti.R`; no value
+    transformation.'
+  from: bullet
+- alias: SCOUNT
+  note: '`SCOUNT` -- Koomen 2020 Supplement 8 NONMEM previous-infection counter (`IF(NEWIND.NE.2)
+    SCOUNT = 0`, `COV2 = SCOUNT*THETA(4)`).'
+  from: bullet
+example_models: Koomen_2020_dapagliflozin_uti.R
+notes: 'Reference: continuous; the reference is read from the model equations Source
+  SCOUNT, the previous-infection counter, reset to 0 for each new subject (IF(NEWIND.NE.2)
+  SCOUNT = 0) and incremented after each event. Enters linearly on the log hazard
+  (COV2 = SCOUNT*THETA(4)), so each previous infection multiplies the hazard by exp(cov_n_prev_event_haz).
+  Set to 0 for a forward simulation without simulated events. A pre-study history
+  count (for example `NEXAC12M`, exacerbations in the 12 months before entry) is time-fixed
+  and a separate column. Member of the `N_` count family with `N_PRIOR_LINES`. Pairs
+  with `T_PREV_EVENT_CLOCK`.'
+gloss: canonical for number of the subject's previous urinary tract infections during
+  the study
+section: Oncology

@@ -1,0 +1,24 @@
+names:
+- CMAX_SITAFLOXACIN
+type: continuous
+scope: specific
+units: mg/L
+description: Individual steady-state peak serum concentration of TOTAL sitafloxacin
+  under twice-daily dosing, supplied as the time-fixed exposure numerator of an fCmax/MIC
+  exposure-response model that has no PK ODE of its own.
+source_aliases:
+- alias: Cmax
+  note: '`Cmax` -- Tanigawara 2013 Methods ''PK exposure values'' and Results (as
+    the numerator of `fCmax/MIC`). No value transformation; the source multiplies
+    by fu = 0.388 inside the index.'
+  from: bullet
+example_models: Tanigawara_2013_sitafloxacin_eradication_fcmaxmic.R
+notes: 'Reference: the consuming model multiplies it by the fixed unbound fraction
+  0.388 and divides by the per-strain `MIC` column (`logit_ref + cov_fcmaxmic_eradication
+  * fu * CMAX_SITAFLOXACIN / MIC`). Founding-paper means 0.57 mg/L at 50 mg and 1.17
+  mg/L at 100 mg twice daily (Results). Specific scope; sitafloxacin-specific member
+  of the `CMAX_<DRUG>` family founded by `CMAX_APTM` (`CMAX_NEMONOXACIN`, `CMAX_AMIKACIN`).
+  Peak-concentration twin of `AUC_SITAFLOXACIN`; in the founding model it is the Bayesian
+  individual steady-state Cmax from `Tanigawara_2013_sitafloxacin.R`.'
+gloss: canonical for steady-state peak serum concentration of sitafloxacin
+section: Drug exposure metrics

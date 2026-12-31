@@ -1,0 +1,22 @@
+names:
+- prob_hivrna_ge1000
+role: 'Probability (0..1) that a person living with HIV-1 on antiretroviral therapy
+  has a plasma HIV-1 RNA level AT OR ABOVE 1000 copies/mL -- the WHO definition of
+  virologic failure used for treatment switching in resource-limited settings -- at
+  a stated visit, in a static logistic exposure-response model. A FAILURE probability:
+  it rises as exposure falls, so its exposure slope is negative.'
+example_models:
+- Ngara_2021_atazanavir_vf.R
+- Ngara_2021_atazanavir_vf_adherence.R
+- Ngara_2021_atazanavir_vf_bmi.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape with
+  the threshold in the name, as `prob_hivrna_lt50` prescribes for its sibling series;
+  `ge` marks the complement direction (failure, at or above) so that the name cannot
+  be read as a suppression probability. It is NOT `1 - prob_hivrna_lt50`: the thresholds
+  differ (1000 versus 50 copies/mL), and a load between the two counts as neither
+  suppressed under the 50 copies/mL definition nor failing under this one. A suppression
+  model fitted at the 1000 copies/mL threshold should register `prob_hivrna_lt1000`
+  rather than reuse this name with a sign flip. The visit is per model: the founding
+  models pool the enrolment and 3-month visits (see their vignette).'
+gloss: canonical HIV-1 virologic-failure (RNA >= 1000 copies/mL) probability output
+section: Paper-specific PD-endpoint output states

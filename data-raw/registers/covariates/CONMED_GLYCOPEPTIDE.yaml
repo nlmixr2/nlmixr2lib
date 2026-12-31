@@ -1,0 +1,34 @@
+names:
+- CONMED_GLYCOPEPTIDE
+type: binary
+scope: general
+units: (binary)
+description: 1 = subject is coadministered any glycopeptide antibiotic (vancomycin,
+  teicoplanin, ...) at the pharmacokinetic observation, 0 = no concomitant glycopeptide.
+  A class-level pooled indicator for sources that record glycopeptide exposure as
+  a single flag and estimate one shared effect for the class rather than a per-agent
+  effect. Like `CONMED_VANCOMYCIN`, it captures the glycopeptide's effect on the *modelled*
+  drug (typically nephrotoxin-mediated impairment of renal clearance), not the glycopeptide's
+  own PK. Time-varying when comedication start / stop events are captured; time-fixed
+  at the analysis baseline in sources that record comedication only as a per-record
+  flag.
+reference_category: 0 (no concomitant glycopeptide).
+source_aliases:
+- alias: glycopeptide
+  note: '`glycopeptide` -- used in `Alabdulkarim_2026_amikacin.R` (Alabdulkarim 2026
+    Code S1 `beta.glycopeptide * glycopeptide`; Table 1 ''Glycopeptide, n (%)''; Table
+    2 ''beta glycopeptides (CL)'').'
+  from: bullet
+example_models: Alabdulkarim_2026_amikacin.R
+notes: Class-level counterpart to the named-agent canonical `CONMED_VANCOMYCIN`. Use
+  `CONMED_GLYCOPEPTIDE` only when the source estimates a single pooled glycopeptide
+  effect without resolving the agents; when the paper names and estimates a specific
+  agent, use the per-INN indicator. When a source names the pooled agents, enumerate
+  them in the model's `covariateData` notes. Distinct from `CONMED_ANTIMRSA`, which
+  pools empirical anti-Gram-positive co-therapy across mechanistically unrelated classes
+  (oxazolidinones, lipopeptides, anti-MRSA cephalosporins) as a PD marker -- a user
+  must not set `CONMED_GLYCOPEPTIDE = 1` for linezolid or daptomycin. Distinct from
+  `CONMED_ABX` (all non-modelled antibacterials) and from the bleomycin indicator
+  (a glycopeptide *antitumour* antibiotic, not covered here).
+gloss: canonical for concomitant glycopeptide-antibiotic-class coadministration indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

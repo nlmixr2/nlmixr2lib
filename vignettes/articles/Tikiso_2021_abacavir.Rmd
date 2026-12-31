@@ -56,17 +56,17 @@ The table below collects them in one place.
 | `lq` (Q/F at 70 kg) | 4.808 L/h | Table 4 Q = 1.10 L/h at 9.8 kg, exponent 0.75; 1.10 x (70/9.8)^0.75 = 4.808 |
 | `lka` | 2.29 1/h | Table 4 first-order absorption rate constant Ka |
 | `lmtt` | 0.104 h (= 6.24 min) | Table 4 mean absorption transit time MTT |
-| `lnn` | 11.9 | Table 4 number of absorption transit compartments NN |
-| `e_wt_cl_q` | 0.75 | Section 2.4 (allometric exponent fixed on disposition clearances) |
-| `e_wt_vc_vp` | 1 | Section 2.4 (allometric exponent fixed on volumes) |
+| `lntr` | 11.9 | Table 4 number of absorption transit compartments NN |
+| `cov_wt_cl_q` | 0.75 | Section 2.4 (allometric exponent fixed on disposition clearances) |
+| `cov_wt_vc_vp` | 1 | Section 2.4 (allometric exponent fixed on volumes) |
 | `pmage50_mat` | 8.10 months | Table 4 PMAGE_50 |
-| `e_page_cl_hill` | 2.57 | Table 4 y_maturation |
-| `e_efv_cl` | +0.120 | Table 4 "Change in CL when on EFV" = +12% |
-| `e_rif_lpvr4_fdepot` | -0.294 | Table 4 "Change in F on rifampicin + super-boosted lopinavir" = -29.4% |
-| `e_tablet_mtt` | +0.249 | Table 4 "Change in speed of absorption for FDC tablets" = -24.9% (24.9% slower => longer MTT) |
-| `e_mal_fdepot` | +1.15 | Table 4 "Change in F of malnourished children at start of supplementation" = +115% |
-| `e_mal_cl` | -0.640 | Table 4 "Change in CL of malnourished children at start of supplementation" = -64% |
-| `e_mal_thalf` | 12.2 days | Table 4 "Malnutrition effect half-life" |
+| `cov_page_cl_hill` | 2.57 | Table 4 y_maturation |
+| `cov_efv_cl` | +0.120 | Table 4 "Change in CL when on EFV" = +12% |
+| `cov_rif_lpvr4_fdepot` | -0.294 | Table 4 "Change in F on rifampicin + super-boosted lopinavir" = -29.4% |
+| `cov_tablet_mtt` | +0.249 | Table 4 "Change in speed of absorption for FDC tablets" = -24.9% (24.9% slower => longer MTT) |
+| `cov_mal_fdepot` | +1.15 | Table 4 "Change in F of malnourished children at start of supplementation" = +115% |
+| `cov_mal_cl` | -0.640 | Table 4 "Change in CL of malnourished children at start of supplementation" = -64% |
+| `cov_mal_thalf` | 12.2 days | Table 4 "Malnutrition effect half-life" |
 | Maturation Hill function | n/a | Equation 1 |
 | Malnutrition decay function | n/a | Equation 2 |
 | Two-compartment + transit-chain ODEs | n/a | Section 3.2 (paragraph 1) |

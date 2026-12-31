@@ -1,0 +1,12 @@
+names:
+- drugc2
+role: Drug-name suffix for the undisclosed oral polo-like kinase inhibitor that Terranova
+  2013 and Rocchetti 2009 call Drug C2 (`depot_drugc2`, `central_drugc2`, `peripheral1_drugc2`,
+  `lka_drugc2`, `lvc_drugc2`, `lkel_drugc2`, `lk12_drugc2`, `lk21_drugc2`, `ldrug_slope_drugc2`,
+  `ldamage_transit_drugc2`, `Cc_drugc2`).
+example_models:
+- Terranova_2013_drugC2_irinotecan_mouse.R
+- Terranova_2013_drugC2_fluorouracil_mouse.R
+notes: Coded compound with no disclosed INN; see `drugc1`.
+gloss: canonical Terranova 2013 coded compound Drug C2 suffix
+section: K-PD virtual drug compartments

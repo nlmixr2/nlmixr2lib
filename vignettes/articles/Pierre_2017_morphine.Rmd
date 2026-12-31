@@ -48,7 +48,7 @@ collects them in one place for review.
 
 | Equation / parameter | Final value | Source location |
 |----------------------|-------------|-----------------|
-| `lcl_nonren` (CL_M_NR) | 44.1 L/h | Table 2 Final |
+| `lcl_nonrenal` (CL_M_NR) | 44.1 L/h | Table 2 Final |
 | `lcl_renal` (CL_M_R) | 6.32 L/h | Table 2 Final |
 | `lvc` (V_M) | 9.41 L | Table 2 Final |
 | `lvp` (V_P1) | 108 L | Table 2 Final |
@@ -58,14 +58,14 @@ collects them in one place for review.
 | `lktrans` (k_trans) | 14.4 1/h | Table 2 Final |
 | `lcl_m3g` (CL_M3G) | 7.32 L/h | Table 2 Final |
 | `lvc_m3g` (V_M3G) | 9.51 L | Table 2 Final |
-| `e_nasf_cl_m3g` (NASF on CL_M3G) | -0.628 | Table 2 Final |
-| `e_wt_cl_q` (WT allometric exponent for CL/Q) | 0.75 (FIXED) | Methods 'Covariate analysis', Eq. 1 |
-| `e_wt_vc_vp` (WT allometric exponent for V) | 1 (FIXED) | Methods 'Covariate analysis', Eq. 2 |
-| `etalcl_nonren` (IIV CL_M_NR) | 31.6% CV | Table 2 Final |
+| `cov_nasf_cl_m3g` (NASF on CL_M3G) | -0.628 | Table 2 Final |
+| `cov_wt_cl_q` (WT allometric exponent for CL/Q) | 0.75 (FIXED) | Methods 'Covariate analysis', Eq. 1 |
+| `cov_wt_vc_vp` (WT allometric exponent for V) | 1 (FIXED) | Methods 'Covariate analysis', Eq. 2 |
+| `etalcl_nonrenal` (IIV CL_M_NR) | 31.6% CV | Table 2 Final |
 | `etalvc` (IIV V_M) | 42.3% CV | Table 2 Final |
 | `etalcl_m3g`, `etalvc_m3g` (correlated IIV) | 34.5% CV / 56.6% CV, rho = 0.751 | Table 2 Final |
-| `propSd` (morphine serum) | 0.272 | Table 2 Final (27.2% sigma) |
-| `propSd_m3g` (M3G serum) | 0.384 | Table 2 Final (38.4% sigma) |
+| `expSd` (morphine serum) | 0.272 | Table 2 Final (27.2% sigma) |
+| `expSd_m3g` (M3G serum) | 0.384 | Table 2 Final (38.4% sigma) |
 | Equation: morphine 3-cmt + liver transit + M3G 1-cmt | n/a | Results 'Population PK analysis' and Supplementary Figure S1 |
 | Equation: WT allometric on CL/Q (Eq. 1) and V (Eq. 2) | n/a | Methods 'Covariate analysis' |
 | Equation: NASF linear-on-log effect for NASF >= 4 (Eq. 5) | n/a | Methods 'Covariate analysis' |

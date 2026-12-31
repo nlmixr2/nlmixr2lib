@@ -1,0 +1,35 @@
+names:
+- FORM_NMV_TAB150
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the nirmatrelvir dose was given as the 150-mg film-coated tablet
+  (the commercial PAXLOVID tablet strength used for the bulk of the phase II/III EPIC-HR
+  population); 0 = the nirmatrelvir dose was given as the oral suspension or as the
+  100-mg tablet. Per-dose-record indicator used in nirmatrelvir popPK analyses that
+  pool the three clinical formulations and estimate a relative-bioavailability offset
+  for the 150-mg tablet only.
+reference_category: 0 (oral suspension or 100-mg tablet; both share the F1 = 1 structural
+  anchor because the source estimates an effect only for the 150-mg level of the three-level
+  formulation column).
+source_aliases:
+- alias: FFORM
+  note: '`FFORM` (three-level formulation column; 0 = suspension, 1 = 100-mg tablet,
+    2 = 150-mg tablet) -- used in `Chan_2023_nirmatrelvir.R`; the 150-mg-tablet level
+    maps to `FORM_NMV_TAB150 = 1` (Chan 2023 Data S1 `$PK`: `F1FFORM = 1; IF(FFORM.EQ.2)
+    F1FFORM = 1+THETA(15)`).'
+  from: bullet
+example_models: Chan_2023_nirmatrelvir.R
+notes: Specific scope because the reference category pools two distinct products (suspension
+  and 100-mg tablet) rather than contrasting a single pair, which is a consequence
+  of Chan 2023 estimating an effect only for the `FFORM = 2` level. Sibling of `FORM_RAL_600`
+  (raltegravir 600 mg vs 400 mg tablet), `FORM_LINAG_TAB1`, `FORM_TAC_IR`, `FORM_ITR_SUBA`
+  and the rest of the `FORM_<drug>_<formulation>` family of drug-product-version indicators.
+  Chan 2023 Discussion notes that the 150-mg tablet was evaluated only among healthy
+  participants in a single single-dose study, so the estimated formulation effect
+  on F1 is likely partially confounded with the COVID-19 effect on CL (`DIS_COVID19`);
+  set both to their reference values when simulating the phase I suspension / 100-mg-tablet
+  condition. A separate phase I study (NCT05263895) evaluated relative bioequivalence
+  of the two tablet strengths but did not contribute to this analysis.
+gloss: canonical for nirmatrelvir 150-mg tablet formulation indicator
+section: Formulation / assay / study

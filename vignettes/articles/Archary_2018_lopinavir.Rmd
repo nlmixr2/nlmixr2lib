@@ -72,9 +72,9 @@ Direct map from each `ini()` parameter to its origin in Archary 2018.
 | `lcl`          | log(3.1)   | Table 2 row 1: CL/F = 3.1 L/h/5.6 kg                                             |
 | `lvc`          | log(9.6)   | Table 2 row 2: Vd/F = 9.6 L/5.6 kg                                               |
 | `lka`          | log(0.39)  | Table 2 row 3: ka = 0.39 1/h                                                     |
-| `e_ffm_cl`     | 0.75       | Methods page 4 (allometric exponent on CL/F fixed)                               |
-| `e_ffm_vc`     | 1.00       | Methods page 4 (allometric exponent on Vd/F fixed)                               |
-| `e_tchol_cl`   | 0.207      | Table 2 footnote: CL = 3.1 * (FFM/5.6)^0.75 * (1 + 0.207 * (CHOL - 3))           |
+| `cov_ffm_cl`     | 0.75       | Methods page 4 (allometric exponent on CL/F fixed)                               |
+| `cov_ffm_vc`     | 1.00       | Methods page 4 (allometric exponent on Vd/F fixed)                               |
+| `cov_tchol_cl`   | 0.207      | Table 2 footnote: CL = 3.1 * (FFM/5.6)^0.75 * (1 + 0.207 * (CHOL - 3))           |
 | `etalcl`       | 0.394      | Table 2 row 4: IIV on F (logit) 69.5%; omega^2 = log(1 + 0.695^2) = 0.394        |
 | `propSd`       | 0.377      | Table 2 row 6: proportional RUV 37.7% for samples < 5 h post-dose                |
 

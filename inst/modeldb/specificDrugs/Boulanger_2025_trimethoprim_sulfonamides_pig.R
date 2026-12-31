@@ -57,6 +57,8 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
   # (Table 1 reports every regimen in mg/kg), so the states carry dose-
   # normalised amounts in mg/kg and dividing by the L/kg volumes yields
   # ug/mL directly.
+  paper_specific_parameters <- c("lfdepot2")
+
   compartmentData <- list(
     depot = list(analyte = "trimethoprim", units = "mg/kg", specimen = "administration site", verified = TRUE),
     depot2 = list(analyte = "trimethoprim", units = "mg/kg", specimen = "administration site", verified = TRUE),
@@ -191,10 +193,10 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
     # normalised to the 31.1 kg median pig. Only TMP and SDZ retained a
     # weight effect, and only on CL and V1.
     # ------------------------------------------------------------------
-    e_wt_cl      <- 0.78       ; label("Power exponent on (WT/31.1) for CL, trimethoprim (unitless)")           # Table 2, beta_Cl_TMP_BW
-    e_wt_vc      <- 1.33       ; label("Power exponent on (WT/31.1) for V1, trimethoprim (unitless)")           # Table 2, beta_V1_TMP_BW
-    e_wt_cl_sdz  <- 0.51       ; label("Power exponent on (WT/31.1) for CL, sulfadiazine (unitless)")           # Table 2, beta_Cl_SDZ_BW
-    e_wt_vc_sdz  <- 1.1        ; label("Power exponent on (WT/31.1) for V1, sulfadiazine (unitless)")           # Table 2, beta_V1_SDZ_BW
+    cov_wt_cl      <- 0.78       ; label("Power exponent on (WT/31.1) for CL, trimethoprim (unitless)")           # Table 2, beta_Cl_TMP_BW
+    cov_wt_vc      <- 1.33       ; label("Power exponent on (WT/31.1) for V1, trimethoprim (unitless)")           # Table 2, beta_V1_TMP_BW
+    cov_wt_cl_sdz  <- 0.51       ; label("Power exponent on (WT/31.1) for CL, sulfadiazine (unitless)")           # Table 2, beta_Cl_SDZ_BW
+    cov_wt_vc_sdz  <- 1.1        ; label("Power exponent on (WT/31.1) for V1, sulfadiazine (unitless)")           # Table 2, beta_V1_SDZ_BW
 
     # ------------------------------------------------------------------
     # Inter-individual variability on the absorption rate constants.
@@ -313,15 +315,15 @@ Boulanger_2025_trimethoprim_sulfonamides_pig <- function() {
     #    normalised to the 31.1 kg median pig (Methods Equation 3).
     ka        <- exp(lka + etalka)
     ka2       <- exp(lka2)
-    cl        <- exp(lcl + iov_cl) * (WT / 31.1)^e_wt_cl
-    vc        <- exp(lvc + iov_vc) * (WT / 31.1)^e_wt_vc
+    cl        <- exp(lcl + iov_cl) * (WT / 31.1)^cov_wt_cl
+    vc        <- exp(lvc + iov_vc) * (WT / 31.1)^cov_wt_vc
     q         <- exp(lq)
     vp        <- exp(lvp + iov_vp)
 
     ka_sdz    <- exp(lka_sdz + etalka_sdz)
     ka2_sdz   <- exp(lka2_sdz)
-    cl_sdz    <- exp(lcl_sdz + iov_cl_sdz) * (WT / 31.1)^e_wt_cl_sdz
-    vc_sdz    <- exp(lvc_sdz + iov_vc_sdz) * (WT / 31.1)^e_wt_vc_sdz
+    cl_sdz    <- exp(lcl_sdz + iov_cl_sdz) * (WT / 31.1)^cov_wt_cl_sdz
+    vc_sdz    <- exp(lvc_sdz + iov_vc_sdz) * (WT / 31.1)^cov_wt_vc_sdz
     q_sdz     <- exp(lq_sdz)
     vp_sdz    <- exp(lvp_sdz + iov_vp_sdz)
 

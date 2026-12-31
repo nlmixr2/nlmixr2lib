@@ -43,7 +43,7 @@ Dong_2014_mycophenolic_acid <- function() {
       units = "mg",
       type = "continuous",
       reference_category = NULL,
-      notes = "Per-dose-record value carried forward between doses. Used together with BSA to derive the dose per body surface area DBSA = DOSE / BSA in mg/m^2, which drives the dose-dependent relative bioavailability factor BIO = (DBSA / 450)^e_dbsa_f with reference 450 mg/m^2 (the lower of the two starting-dose protocols in Dong 2014). Subjects were started pre-surgery on 450 or 600 mg/m^2 MMF twice daily according to each institutional protocol and subsequently titrated; the population mean DBSA on the PK study day was 444 mg/m^2 (range 244.6-589.6 mg/m^2; Dong 2014 Table 1). At simulation time, set DOSE equal to the prescribed MMF amount in mg at each dose record (the rxode2 amt event-column value is the same number on dose rows).",
+      notes = "Per-dose-record value carried forward between doses. Used together with BSA to derive the dose per body surface area DBSA = DOSE / BSA in mg/m^2, which drives the dose-dependent relative bioavailability factor BIO = (DBSA / 450)^cov_dbsa_f with reference 450 mg/m^2 (the lower of the two starting-dose protocols in Dong 2014). Subjects were started pre-surgery on 450 or 600 mg/m^2 MMF twice daily according to each institutional protocol and subsequently titrated; the population mean DBSA on the PK study day was 444 mg/m^2 (range 244.6-589.6 mg/m^2; Dong 2014 Table 1). At simulation time, set DOSE equal to the prescribed MMF amount in mg at each dose record (the rxode2 amt event-column value is the same number on dose rows).",
       source_name = "DOSE"
     )
   )
@@ -132,7 +132,7 @@ Dong_2014_mycophenolic_acid <- function() {
     lq   <- log(22.4);     label("Apparent inter-compartmental clearance Q/F (L/h)")                           # Dong 2014 Table 2 row 'Q/F (L/h) = 22.4'
     lka  <- log(2.5);      label("First-order absorption rate constant from depot to central (1/h)")           # Dong 2014 Table 2 row 'Ka (h-1) = 2.5'
     lmtt <- log(0.25);     label("Mean absorption transit-chain time MTT (h)")                                 # Dong 2014 Table 2 row 'MTT (h) = 0.25'
-    lnn  <- fixed(log(8)); label("Number of transit compartments n (unitless)")                              # Dong 2014 Table 2 row 'Number of transit compartment (n) = 8 fix'
+    lntr  <- fixed(log(8)); label("Number of transit compartments n (unitless)")                              # Dong 2014 Table 2 row 'Number of transit compartment (n) = 8 fix'
 
     # ========================================================================
     # Allometric exponent on CL/F. The estimated value 0.31 is data-driven
@@ -141,16 +141,16 @@ Dong_2014_mycophenolic_acid <- function() {
     # paediatric cohort and other paediatric MPA studies have reported
     # similarly low exponents.
     # ========================================================================
-    e_wt_cl  <- 0.31;      label("Body weight exponent on CL/F (unitless)")                                    # Dong 2014 Table 2 row 'theta2 (BW exponent on CL/F) = 0.31'
+    cov_wt_cl  <- 0.31;      label("Body weight exponent on CL/F (unitless)")                                    # Dong 2014 Table 2 row 'theta2 (BW exponent on CL/F) = 0.31'
 
     # ========================================================================
     # Dose-dependent relative bioavailability: BIO = theta3 * (DBSA/450)^theta4
     # with theta3 fixed to 1, so the bioavailability factor is the power
-    # function (DBSA/450)^e_dbsa_f. The negative exponent -0.43 captures the
+    # function (DBSA/450)^cov_dbsa_f. The negative exponent -0.43 captures the
     # decrease in F with increasing MMF dose per BSA, consistent with the
     # adult value of -0.41 reported by de Winter et al. (Dong 2014 Discussion).
     # ========================================================================
-    e_dbsa_f <- -0.43;     label("Exponent of dose per body surface area on relative bioavailability; BIO = (DBSA/450)^e_dbsa_f (unitless)")  # Dong 2014 Table 2 row 'theta4 (DBSA exponent on F) = -0.43'
+    cov_dbsa_f <- -0.43;     label("Exponent of dose per body surface area on relative bioavailability; BIO = (DBSA/450)^cov_dbsa_f (unitless)")  # Dong 2014 Table 2 row 'theta4 (DBSA exponent on F) = -0.43'
 
     # ========================================================================
     # Inter-individual variability. The paper estimated IIV on CL/F, Ka, and
@@ -212,22 +212,22 @@ Dong_2014_mycophenolic_acid <- function() {
     # NONMEM control stream.
     dbsa <- DOSE / BSA
 
-    # Relative bioavailability power function: BIO = (DBSA/450)^e_dbsa_f.
+    # Relative bioavailability power function: BIO = (DBSA/450)^cov_dbsa_f.
     # The lead coefficient theta3 was fixed to 1 in the paper so the
     # bioavailability factor is just the power function. Reference DBSA is
     # 450 mg/m^2, the lower of the two starting-dose-per-BSA protocols.
-    bio_factor <- (dbsa / 450) ^ e_dbsa_f
+    bio_factor <- (dbsa / 450) ^ cov_dbsa_f
 
     # --------------------------------------------------------------------------
     # 2. Individual PK parameters (allometric size scaling on CL only)
     # --------------------------------------------------------------------------
-    cl  <- exp(lcl + etalcl) * (WT / 70) ^ e_wt_cl
+    cl  <- exp(lcl + etalcl) * (WT / 70) ^ cov_wt_cl
     vc  <- exp(lvc)
     vp  <- exp(lvp)
     q   <- exp(lq)
     ka  <- exp(lka + etalka)
     mtt <- exp(lmtt + etalmtt)
-    nn  <- exp(lnn)
+    ntr  <- exp(lntr)
 
     # Individual PD parameters
     e0   <- exp(lrbase + etalrbase)
@@ -249,7 +249,7 @@ Dong_2014_mycophenolic_acid <- function() {
     # The bioavailability factor enters transit() as the bio argument because
     # nominal F is fixed at 1 in the paper.
     # --------------------------------------------------------------------------
-    d/dt(depot)       <- transit(nn, mtt, bio_factor) - ka * depot
+    d/dt(depot)       <- transit(ntr, mtt, bio_factor) - ka * depot
     d/dt(central)     <-  ka * depot - kel * central - k12 * central + k21 * peripheral1
     d/dt(peripheral1) <-  k12 * central - k21 * peripheral1
     f(depot) <- 0

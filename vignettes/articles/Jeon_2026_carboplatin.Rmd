@@ -1,0 +1,417 @@
+---
+title: "Carboplatin (Jeon 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Carboplatin (Jeon 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Jeon_2026_carboplatin"))$reference`
+* Description: `r rxode2::rxode2(readModelDb("Jeon_2026_carboplatin"))$description`
+* Article: <https://doi.org/10.3390/pharmaceutics18040398>
+
+Jeon 2026 asked whether the Calvert formula, `Dose (mg) = target AUC x (GFR + 25)`,
+doses carboplatin accurately in breast cancer patients with preserved renal
+function. It did not fit a model to concentrations. Instead it pooled the
+typical values of three published two-compartment carboplatin popPK models by
+random-effects meta-analysis (Table 1) and used that integrated typical-value
+model to predict the AUC that each Calvert-formula dose would give. This
+vignette reproduces the meta-analysis, checks the packaged model against its
+closed form, and reproduces the paper's target-attainment analysis (Figure 1,
+Table S4) on a virtual cohort.
+
+# Population
+
+The integrated PK model rests on three studies (Supplementary Table S1):
+
+| Source study | N | Cancer types | CrCL range (mL/min) |
+|---|---|---|---|
+| Ekhart 2006 (Clin Cancer Res 12:6502) | 178 | NSCLC, ovarian, breast, germ cell | 55-451 |
+| Huitema 2000 (Clin Pharmacol Ther 67:621) | 10 | breast, ovarian, germ cell | 63.6-143 |
+| Ekhart 2009 (Cancer Chemother Pharmacol 64:115) | 240 | NSCLC, ovarian, breast, germ cell | 55-451 |
+
+All three were two-compartment models with first-order elimination fitted to
+patients on carboplatin-containing (mostly cyclophosphamide-thiotepa-carboplatin)
+chemotherapy in the Netherlands. The pooled renal-function range, CrCL 55-451
+mL/min, set the paper's inclusion cut-off of CrCL >= 55 mL/min.
+
+The model was then applied to 154 breast cancer patients (Tables S2-S3): 60
+from Jeonbuk National University Hospital, Republic of Korea, and 94 from
+ULSAAve, Portugal (107 before 13 with CrCL < 55 mL/min were excluded). Their
+CKD-EPI eGFR, Cockcroft-Gault CrCL, BSA and target AUC (5 or 6 mg.min/mL)
+were used only to compute doses.
+
+```{r population}
+str(rxode2::rxode2(readModelDb("Jeon_2026_carboplatin"))$population)
+```
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Two-compartment structure, first-order elimination | n/a | Results 3.1 ('All collected models were described using a two-compartment structure'); Figure S3; Table S1 |
+| `lcl` | log(7.91 L/h) | Table 1, Meta-Analysis column, CL 7.91 [7.07-8.84] L/h; Results 3.1, 131.8 mL/min |
+| `lvc` | log(15.39 L) | Table 1, V1 15.39 [14.37-16.48] L |
+| `lk12` | log(0.12 1/h) | Table 1, K12 0.12 [0.09-0.15] /h; Results 3.1, 0.002 min-1 |
+| `lk21` | log(0.18 1/h) | Table 1, K21 0.18 [0.14-0.24] /h; Results 3.1, 0.003 min-1 |
+| No IIV | n/a | Methods 2.3 ('Simulations were based on typical values of parameters only') |
+| `propSd` | fixed(0) | No residual error; typical-value simulation (Methods 2.3) |
+| Dosing: single 3-h IV infusion, AUC over 0-24 h | n/a | Methods 2.3 |
+| Calvert doses, Eqs. (1)-(4) | n/a | Methods 2.3; Results 3.3 |
+| BSA-readjusted eGFR = eGFR x BSA / 1.73 | n/a | Methods 2.3 |
+| Exposure categories AUC < 4, 4-6, >= 7 mg.min/mL | n/a | Methods 2.3 |
+
+# Reproducing the meta-analysis (Table 1)
+
+Table 1 gives each study's estimate with an RSE (%) or SE and the pooled
+estimate with its 95% CI. The pooled values are reproduced by a REML
+random-effects meta-analysis on the log scale in which each study's standard
+error is taken as its reported SE (RSE x estimate for the RSE studies) divided
+by the square root of its sample size from Table S1. This is what results when
+the reported SEs are entered as standard deviations of a mean (as in
+`meta::metamean()` with a log transformation). The computation below is
+written out in base R so that it needs no extra package.
+
+```{r meta-analysis}
+reml_log <- function(est, se) {
+  y <- log(est)
+  v <- (se / est)^2
+  negll <- function(tau2) {
+    w <- 1 / (v + tau2)
+    mu <- sum(w * y) / sum(w)
+    0.5 * (sum(log(v + tau2)) + log(sum(w)) + sum(w * (y - mu)^2))
+  }
+  tau2 <- optimize(negll, c(0, 10))$minimum
+  w <- 1 / (v + tau2)
+  mu <- sum(w * y) / sum(w)
+  se_mu <- sqrt(1 / sum(w))
+  exp(c(estimate = mu, lower = mu - qnorm(0.975) * se_mu, upper = mu + qnorm(0.975) * se_mu))
+}
+
+n_study <- c(ekhart2006 = 178, huitema2000 = 10, ekhart2009 = 240)
+tab1 <- list(
+  CL = list(est = c(8.33, 6.99, 8.38), se = c(0.191 * 8.33, 0.74, 0.0141 * 8.38), n = n_study),
+  V1 = list(est = c(16.3, 14.4, 15.4), se = c(0.17 * 16.3, 0.99, 0.0179 * 15.4), n = n_study),
+  K12 = list(est = c(0.104, 0.135), se = c(0.378 * 0.104, 0.0785 * 0.135), n = n_study[c(1, 3)]),
+  K21 = list(est = c(0.171, 0.215), se = c(0.492 * 0.171, 0.0591 * 0.215), n = n_study[c(1, 3)])
+)
+meta_rep <- do.call(rbind, lapply(names(tab1), function(nm) {
+  p <- tab1[[nm]]
+  r <- reml_log(p$est, p$se / sqrt(p$n))
+  data.frame(parameter = nm, estimate = r[["estimate"]], lower = r[["lower"]], upper = r[["upper"]])
+}))
+meta_paper <- data.frame(
+  parameter = c("CL", "V1", "K12", "K21"),
+  paper_estimate = c(7.91, 15.39, 0.12, 0.18),
+  paper_ci = c("7.07-8.84", "14.37-16.48", "0.09-0.15", "0.14-0.24")
+)
+meta_cmp <- dplyr::left_join(meta_rep, meta_paper, by = "parameter")
+meta_cmp |>
+  dplyr::mutate(
+    reproduced = sprintf("%.4g [%.3g-%.3g]", estimate, lower, upper),
+    per_min = ifelse(parameter %in% c("K12", "K21"), sprintf("%.4f", estimate / 60), "")
+  ) |>
+  dplyr::select(parameter, reproduced, paper_estimate, paper_ci, per_min) |>
+  dplyr::rename(
+    "Parameter" = parameter,
+    "Reproduced estimate [95% CI]" = reproduced,
+    "Table 1 estimate" = paper_estimate,
+    "Table 1 95% CI" = paper_ci,
+    "Reproduced, per min" = per_min
+  ) |>
+  knitr::kable()
+
+est <- setNames(meta_cmp$estimate, meta_cmp$parameter)
+stopifnot(
+  abs(est[["CL"]] / 7.91 - 1) < 0.005,
+  abs(est[["V1"]] / 15.39 - 1) < 0.005,
+  round(est[["K12"]], 2) == 0.12,
+  # Results 3.1 reports K21 as 0.003 min-1 (= 0.18 h-1): one significant figure in minutes
+  round(est[["K21"]] / 60, 3) == 0.003
+)
+```
+
+CL, V1 and K12 and all four confidence intervals reproduce to the printed
+precision. The reproduced K21 is 0.19/h; the printed 0.18/h is the minute-unit
+value 0.003 min-1, rounded to one significant figure, converted back to hours
+(Results 3.1). The packaged model keeps the printed 0.18/h because that is the
+value the paper reports and used. The choice moves AUC over 0-24 h by about
+0.2% (checked below), because AUC is set by CL and by 24 h almost all of the
+dose has been eliminated.
+
+# Typical-value simulation
+
+A single 3-h infusion of 600 mg, the dose the Calvert formula gives for a
+target AUC of 6 mg.min/mL at a BSA-readjusted eGFR of 75 mL/min.
+
+```{r simulate}
+mod <- readModelDb("Jeon_2026_carboplatin")
+dose_mg <- 6 * (75 + 25)
+obs_times <- sort(unique(c(seq(0, 6, by = 0.05), seq(6, 72, by = 0.25))))
+ev <- rxode2::et(amt = dose_mg, dur = 3, cmt = "central") |>
+  rxode2::et(obs_times, cmt = "central")
+sim <- as.data.frame(rxode2::rxSolve(mod, ev)) |>
+  dplyr::mutate(id = 1L, treatment = "600 mg over 3 h")
+
+ggplot(sim, aes(time, Cc)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Time (h)", y = "Carboplatin (mg/L)", title = "Typical carboplatin profile, 600 mg over 3 h")
+```
+
+## PKNCA validation
+
+With no covariates and no random effects, AUC from 0 to infinity must equal
+dose / CL, and the terminal half-life must equal log(2) / beta, the slower
+eigenvalue of the two-compartment system.
+
+```{r pknca}
+conc <- sim |> dplyr::filter(!is.na(Cc)) |> dplyr::select(id, treatment, time, Cc)
+dose_df <- data.frame(id = 1L, treatment = "600 mg over 3 h", time = 0, amt = dose_mg, duration = 3)
+o_conc <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+o_dose <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, duration = "duration")
+intervals <- data.frame(start = c(0, 0), end = c(24, Inf), auclast = c(TRUE, FALSE),
+                        aucinf.obs = c(FALSE, TRUE), cmax = c(TRUE, FALSE), half.life = c(FALSE, TRUE))
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(o_conc, o_dose, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+cl <- 7.91
+vc <- 15.39
+k12 <- 0.12
+k21 <- 0.18
+kel <- cl / vc
+beta <- ((kel + k12 + k21) - sqrt((kel + k12 + k21)^2 - 4 * kel * k21)) / 2
+expected <- c(aucinf.obs = dose_mg / cl, half.life = log(2) / beta)
+got <- c(
+  aucinf.obs = nca_res$PPORRES[nca_res$PPTESTCD == "aucinf.obs"],
+  half.life = nca_res$PPORRES[nca_res$PPTESTCD == "half.life"]
+)
+data.frame(
+  quantity = c("AUC0-inf (mg*h/L)", "Terminal half-life (h)"),
+  closed_form = signif(expected, 4),
+  pknca = signif(got, 4)
+) |>
+  dplyr::rename("Quantity" = quantity, "Closed form" = closed_form, "PKNCA" = pknca) |>
+  knitr::kable(row.names = FALSE)
+stopifnot(all(abs(got / expected - 1) < 0.01))
+
+auc24 <- nca_res$PPORRES[nca_res$PPTESTCD == "auclast" & nca_res$end == 24]
+frac24 <- auc24 / (dose_mg / cl)
+frac24
+```
+
+The 0-24 h AUC that the paper used captures `r sprintf("%.1f%%", 100 * frac24)`
+of AUC0-inf. Recomputing with the reproduced K21 of 0.19/h:
+
+```{r k21-sensitivity}
+auc24_k21 <- function(k21_value) {
+  m <- rxode2::ini(mod, lk21 = log(k21_value))
+  ev24 <- rxode2::et(amt = dose_mg, dur = 3, cmt = "central") |>
+    rxode2::et(seq(0, 24, by = 0.02), cmt = "central")
+  s <- as.data.frame(rxode2::rxSolve(m, ev24))
+  sum(diff(s$time) * (head(s$Cc, -1) + tail(s$Cc, -1)) / 2)
+}
+k21_shift <- auc24_k21(est[["K21"]]) / auc24_k21(0.18) - 1
+k21_shift
+stopifnot(abs(k21_shift) < 0.005)
+```
+
+# Target attainment of the Calvert formula (Figure 1, Table S4)
+
+Because the model is linear and has no covariates, the predicted AUC is
+proportional to dose:
+`AUC0-24 (mg.min/mL) = Dose (mg) x AUC0-24 per mg (mg.h/L) x 60 / 1000`.
+The doses come from Eq. (1) with CrCL, Eq. (2) with BSA-readjusted eGFR, and
+Eq. (3), which adds a constant alpha from -25 to +25 mL/min.
+
+The individual records of the 154 patients are not published, so a virtual
+cohort is drawn from the per-stratum summaries: eGFR as a normal
+distribution truncated to the reported range for each dataset and target AUC
+(Table S3), and BSA and CrCL per dataset from Table S2, truncated to the
+reported range and, for CrCL, to the >= 55 mL/min inclusion limit. The draws
+use base R's random-number generator, so they do not depend on the rxode2
+version.
+
+```{r cohort}
+auc_per_mg <- auc24 / dose_mg * 60 / 1000 # mg.min/mL per mg
+rtnorm <- function(n, mean, sd, lower, upper) {
+  out <- numeric(0)
+  while (length(out) < n) {
+    x <- rnorm(n, mean, sd)
+    out <- c(out, x[x >= lower & x <= upper])
+  }
+  out[seq_len(n)]
+}
+strata <- data.frame(
+  dataset = c(1, 1, 2, 2),
+  n = c(2, 58, 57, 37),
+  target = c(5, 6, 5, 6),
+  egfr_mean = c(104.36, 102.00, 98.30, 97.57),
+  egfr_sd = c(17.03, 9.11, 13.26, 14.17),
+  egfr_lo = c(92.31, 79.38, 61, 66),
+  egfr_hi = c(116.40, 121.27, 120, 119)
+)
+set.seed(20260324)
+cohort <- do.call(rbind, lapply(seq_len(nrow(strata)), function(i) {
+  s <- strata[i, ]
+  data.frame(dataset = s$dataset, target = s$target,
+             egfr = rtnorm(s$n, s$egfr_mean, s$egfr_sd, s$egfr_lo, s$egfr_hi))
+}))
+n1 <- sum(cohort$dataset == 1)
+n2 <- sum(cohort$dataset == 2)
+cohort$bsa[cohort$dataset == 1] <- rtnorm(n1, 1.55, 0.12, 1.27, 1.80)
+cohort$bsa[cohort$dataset == 2] <- rtnorm(n2, 1.68, 0.18, 1.29, 2.13)
+cohort$crcl[cohort$dataset == 1] <- rtnorm(n1, 97.32, 21.61, 57.53, 171.00)
+cohort$crcl[cohort$dataset == 2] <- rtnorm(n2, 84.03, 28.19, 55, 184.00)
+cohort$egfr_adj <- cohort$egfr * cohort$bsa / 1.73
+nrow(cohort)
+```
+
+```{r attainment}
+classify <- function(auc) {
+  c(under = mean(auc < 4), target = mean(auc >= 4 & auc <= 6), over = mean(auc >= 7))
+}
+alphas <- -25:25
+att_egfr <- do.call(rbind, lapply(alphas, function(a) {
+  auc <- cohort$target * (cohort$egfr_adj + 25 + a) * auc_per_mg
+  data.frame(alpha = a, t(classify(auc)))
+}))
+att_crcl <- classify(cohort$target * (cohort$crcl + 25) * auc_per_mg)
+
+paper <- data.frame(
+  formula = c("Eq. (1), CrCL", "Eq. (2), eGFR (alpha = 0)", "Eq. (3), eGFR, alpha = 1"),
+  under = c(0.221, 0.058, 0.045),
+  target = c(0.660, 0.883, 0.883),
+  over = c(0.045, 0.0065, 0.0065)
+)
+virtual <- rbind(
+  att_crcl,
+  unlist(att_egfr[att_egfr$alpha == 0, -1]),
+  unlist(att_egfr[att_egfr$alpha == 1, -1])
+)
+cmp <- data.frame(
+  formula = paper$formula,
+  under = sprintf("%.1f%% / %.1f%%", 100 * virtual[, "under"], 100 * paper$under),
+  target = sprintf("%.1f%% / %.1f%%", 100 * virtual[, "target"], 100 * paper$target),
+  over = sprintf("%.1f%% / %.1f%%", 100 * virtual[, "over"], 100 * paper$over)
+)
+cmp |>
+  dplyr::rename(
+    "Dosing formula" = formula,
+    "AUC < 4 (virtual / paper)" = under,
+    "AUC 4-6 (virtual / paper)" = target,
+    "AUC >= 7 (virtual / paper)" = over
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # The paper's headline: eGFR-based dosing attains the target far more often than CrCL-based
+  virtual[2, "target"] - virtual[1, "target"] > 0.10,
+  abs(virtual[1, "target"] - 0.660) < 0.10,
+  abs(virtual[2, "target"] - 0.883) < 0.10,
+  abs(virtual[1, "under"] - 0.221) < 0.10,
+  abs(virtual[2, "under"] - 0.058) < 0.10
+)
+```
+
+```{r figure1b, fig.cap = "Replicates Figure 1b of Jeon 2026 (Table S4): proportion of the cohort below, within and above the target AUC as alpha varies in Eq. (3). Lines: virtual cohort; points: published Table S4."}
+table_s4 <- data.frame(
+  alpha = -25:25,
+  under = c(0.526, 0.519, 0.487, 0.474, 0.442, 0.416, 0.383, 0.377, 0.364, 0.338,
+            0.305, 0.286, 0.266, 0.253, 0.227, 0.195, 0.175, 0.162, 0.143, 0.123,
+            0.117, 0.104, 0.091, 0.084, 0.078, 0.058, 0.045, 0.045, 0.039, 0.032,
+            0.032, 0.032, 0.019, 0.019, 0.019, 0.013, 0.006, 0.006, 0.006, 0.006,
+            0.006, 0.006, 0.006, 0.006, 0.006, 0.006, 0, 0, 0, 0, 0),
+  target = c(0.468, 0.474, 0.506, 0.519, 0.552, 0.578, 0.610, 0.617, 0.623, 0.649,
+             0.675, 0.695, 0.714, 0.727, 0.753, 0.786, 0.805, 0.818, 0.838, 0.851,
+             0.857, 0.864, 0.864, 0.864, 0.870, 0.883, 0.883, 0.870, 0.857, 0.838,
+             0.838, 0.831, 0.831, 0.818, 0.792, 0.786, 0.773, 0.766, 0.740, 0.734,
+             0.727, 0.708, 0.675, 0.643, 0.617, 0.591, 0.578, 0.558, 0.552, 0.532,
+             0.519),
+  over = c(rep(0, 21), rep(0.006, 10), 0.013, rep(0.019, 9), 0.026, 0.026,
+           0.032, 0.045, 0.045, 0.052, 0.058, 0.071, 0.084, 0.084)
+)
+long <- function(d, source) {
+  tidyr::pivot_longer(d, c(under, target, over), names_to = "category", values_to = "proportion") |>
+    dplyr::mutate(source = source)
+}
+fig_dat <- dplyr::bind_rows(long(att_egfr, "Virtual cohort"), long(table_s4, "Jeon 2026 Table S4")) |>
+  dplyr::mutate(category = factor(category, c("target", "under", "over"),
+                                  c("AUC 4-6", "AUC < 4", "AUC >= 7")))
+ggplot(fig_dat, aes(alpha, proportion, colour = category)) +
+  geom_line(data = dplyr::filter(fig_dat, source == "Virtual cohort")) +
+  geom_point(data = dplyr::filter(fig_dat, source == "Jeon 2026 Table S4"), size = 1.2) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  labs(x = "alpha (mL/min) added to the Calvert formula", y = "Proportion of patients", colour = NULL)
+
+stopifnot(
+  # Same direction of change across alpha as Table S4: under-exposure falls and over-exposure rises
+  att_egfr$under[att_egfr$alpha == -25] > att_egfr$under[att_egfr$alpha == 25],
+  att_egfr$over[att_egfr$alpha == 25] > att_egfr$over[att_egfr$alpha == -25],
+  # Each curve tracks Table S4 across the alpha grid. The argmax of a flat
+  # plateau is not asserted: it moves by several mL/min with the cohort draw.
+  median(abs(att_egfr$under - table_s4$under)) < 0.05,
+  median(abs(att_egfr$target - table_s4$target)) < 0.05,
+  quantile(abs(att_egfr$target - table_s4$target), 0.9) < 0.10,
+  quantile(abs(att_egfr$over - table_s4$over), 0.9) < 0.05
+)
+```
+
+The virtual cohort reproduces the paper's findings: CrCL-based dosing reaches
+the target AUC much less often than eGFR-based dosing, mostly because more
+patients are under-exposed, and target attainment is high and flat over
+roughly alpha = -5 to +10 mL/min before falling away on both sides, as in
+Table S4. The individual percentages differ by a few points because the cohort
+is drawn from summary statistics, and the location of the best alpha within
+the plateau depends on the exact eGFR values, which is why the paper's choice
+of alpha = 1 cannot be reproduced from a virtual cohort. Exact agreement would need the 154 patients' records:
+the Korean dataset is not public, and the Portuguese dataset was published
+with Fortunato 2025 (Front Pharmacol 16:1605458).
+
+# Assumptions and deviations
+
+* **K21 rounding.** Reproducing Table 1 gives a pooled K21 of 0.19/h; the
+  paper prints 0.18/h (0.003 min-1). The packaged model keeps the printed
+  value. The difference changes AUC over 0-24 h by about 0.2%.
+* **Meta-analysis weighting.** The paper names the R `meta` package and a
+  random-effects model but not the exact settings. Table 1 is reproduced by
+  REML on the log scale with study SE = reported SE / sqrt(N), which is what
+  results when the reported SE is entered as an SD. Under the conventional
+  weighting (SE as reported), the pooled estimates differ (CL 8.08 L/h, I2 31%)
+  and do not match the paper's I2 values. The reproduction is shown to confirm
+  the printed estimates; the model uses the printed values directly.
+* **Pooled source models.** k12 and k21 come from the two Ekhart studies only,
+  because Huitema 2000 reported V2 and Q, so the CL/V1 and k12/k21 estimates
+  rest on different sets of studies. The two Ekhart cohorts come from the same
+  Amsterdam programme and may share patients. Ekhart 2006's values in Table 1
+  are those of its model without covariates (its final model has covariates on
+  CL); Ekhart 2009 (packaged separately as `Ekhart_2008_carboplatin`) retained
+  no covariates.
+* **No variability.** The integrated model has no IIV and no residual error, as
+  in the paper's simulations. `propSd` is fixed at 0, so the model is for
+  typical-value prediction only.
+* **No renal covariate on CL.** The model's CL does not depend on renal
+  function. In the paper's analysis, renal function enters only through the
+  dose, so the predicted AUC is proportional to the Calvert dose.
+* **Free versus total platinum.** The two Ekhart models describe ultrafilterable
+  (free) carboplatin, the species the Calvert formula targets; the paper does
+  not state the analyte of each source model, and Table 1 pools them as
+  reported.
+* **Virtual cohort.** Built from the per-stratum means, SDs and ranges in
+  Tables S2-S3 as truncated normal distributions with eGFR, BSA and CrCL drawn
+  independently. The paper's analysis-set CrCL distribution is not reported
+  separately from the raw dataset (Table S2), so the CrCL draws use the raw
+  dataset summaries truncated at 55 mL/min.

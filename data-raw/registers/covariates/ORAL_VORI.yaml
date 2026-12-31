@@ -1,0 +1,18 @@
+names:
+- ORAL_VORI
+type: binary
+scope: specific
+units: (binary)
+description: 1 = observation collected when the most recent administered voriconazole
+  dose was oral (powder for oral suspension or tablet); 0 = observation collected
+  when the most recent administered dose was IV. Per-observation (record-level) indicator.
+reference_category: 0 (IV-phase observation).
+example_models: Friberg_2012_voriconazole.R
+notes: Conceptually similar to `SAMPLE_INTENSIVE` (a generic per-observation switch
+  between estimated residual-error magnitudes); the contrast here is dosing route
+  (oral vs IV) within the same subject's crossover protocol rather than sampling design.
+  Specific scope because the route-vs-residual-error switch is paper-specific to the
+  Friberg 2012 voriconazole analysis.
+gloss: canonical for Friberg 2012 voriconazole observation-during-oral-dose-phase
+  indicator
+section: Formulation / assay / study

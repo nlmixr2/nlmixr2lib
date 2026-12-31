@@ -1,0 +1,28 @@
+names:
+- DISLOC_COLON
+type: binary
+scope: general
+units: (binary)
+description: 1 = Montreal disease location L2, colonic disease only; 0 = otherwise.
+  The colonic sibling of `DISLOC_ILEUM`, completing the two-indicator decomposition
+  of the three-level Montreal location factor.
+reference_category: 0 (ileocolonic L3, when paired with `DISLOC_ILEUM = 0`). See the
+  `DISLOC_ILEUM` entry for the per-model exception.
+source_aliases:
+- alias: L2
+  note: '`L2`, `Montreal L2`, `colon only`, `colonic` -- standard spellings of the
+    Montreal location category.'
+  from: bullet
+example_models:
+- Moein_2025_etrolizumab_induction_endoimp.R
+- Moein_2025_etrolizumab_induction_endorem.R
+- Moein_2025_etrolizumab_maintenance_endoimp.R
+- Moein_2025_etrolizumab_maintenance_endorem.R
+notes: 'See the `DISLOC_ILEUM` entry for the shared pairing, reference-category and
+  prefix rationale. Colon-only Crohn''s disease is the category most often confused
+  with ulcerative colitis on endoscopy, which is why the location covariate carries
+  signal for endoscopic endpoints specifically: in Moein 2025 the two endoscopic endpoints
+  retain a location effect while the symptom-based clinical-remission endpoints do
+  not.'
+gloss: canonical for Crohn's disease colon-only location indicator
+section: Disease / treatment history

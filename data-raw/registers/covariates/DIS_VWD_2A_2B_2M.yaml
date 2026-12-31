@@ -1,0 +1,21 @@
+names:
+- DIS_VWD_2A_2B_2M
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator grouping von Willebrand disease (VWD) type 2A, 2B and
+  2M against the other VWD types, a qualitative-platelet-binding-deficiency contrast.
+  1 = VWD type 2A, 2B or 2M; 0 = VWD type 1, 2N or 3. Time-fixed per subject. Types
+  2A, 2B and 2M share impaired VWF platelet-binding function (loss of high-molecular-weight
+  multimers or defective GPIb binding), so the VWF:Act/VWF:Ag ratio is reduced relative
+  to the other types. Enters the model as a shift on that ratio.
+reference_category: 0 (VWD type 1, 2N or 3).
+example_models: Daniel_2026_vonWillebrandFactor.R
+notes: 'Follows the `DIS_<disease>_<stage>` pattern. Orthogonal to `DIS_VWD_2N_3`:
+  the 2N/3 grouping is a quantitative FVIII-binding contrast on IC50, this one a qualitative
+  platelet-binding contrast on the activity ratio, and the two partition the VWD types
+  differently. From a VWD-type column: `DIS_VWD_2A_2B_2M = as.integer(type %in% c("2A",
+  "2B", "2M"))`. Each official subtype label is kept in the name rather than compressed
+  to `2ABM`. Founding example: Daniel 2026.'
+gloss: canonical for VWD type 2A, 2B or 2M indicator
+section: Coagulation / hemostasis biomarkers

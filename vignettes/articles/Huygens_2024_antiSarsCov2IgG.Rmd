@@ -59,8 +59,8 @@ The same information is available programmatically via
 | `lvc` (V1 at LBW 70 kg) | log(3790) mL | Table 2, final model; footnote equation V1_i = 3790 x (LBW/70)^0.538 x exp(eta) |
 | `lq` (Q) | log(27.0) mL/h | Table 2, final model; footnote equation Q_i = 27.0 (no IIV) |
 | `lvp` (V2, convalescent plasma) | log(1640) mL | Table 2, final model; footnote equation V2_i = 1640 x 1.99^COVIg x exp(eta) |
-| `e_lbm_vc` | 0.538 | Table 2, row 'V1 - lean body weight' |
-| `e_form_sarscov2igg_hyperimmune_vp` | 1.99 | Table 2, row 'V2 - if using COVIg' (see next section) |
+| `cov_lbm_vc` | 0.538 | Table 2, row 'V1 - lean body weight' |
+| `cov_form_sarscov2igg_hyperimmune_vp` | 1.99 | Table 2, row 'V2 - if using COVIg' (see next section) |
 | `etalcl` | log(0.443^2 + 1) = 0.1792 | Table 2, IIV on CL 44.3% CV |
 | `etalvc` | log(0.273^2 + 1) = 0.07188 | Table 2, IIV on V1 27.3% CV |
 | `etalvp` | log(0.292^2 + 1) = 0.08182 | Table 2, IIV on V2 29.2% CV |

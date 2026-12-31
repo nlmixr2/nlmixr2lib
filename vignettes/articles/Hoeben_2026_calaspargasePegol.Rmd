@@ -81,10 +81,10 @@ str(readModelDb("Hoeben_2026_calaspargasePegol_human_tgi")()$population)
 | `lec50` | 107 IU/L | Table 1, Mice PK |
 | TGI: `dTS/dt = kg*TS/(1 + (kg/kgl*TS)^psi)^(1/psi) - Ed*TS`, three dying-cell transits at `1/tau` | -- | Equations 1-2 |
 | `Ed = slp * PAA` (linear) | -- | Methods, Results "PKPD TGI Modeling" |
-| `ltumorExpGrowth` (kg) | 0.00708 1/h (IIV SD 0.224) | Table 1, Mice PKPD TGI |
-| `ltumorLinGrowth` (kgl) | 70.0 mm^3/h | Table 1, Mice PKPD TGI |
-| `ldrugSlope` (slp) | 3.22e-5 L/IU/h (IIV SD 0.359) | Table 1, Mice PKPD TGI |
-| `ldamageTransit` (1/tau) | 1/41.1 1/h | Table 1, Mice PKPD TGI (tau = 41.1 h) |
+| `ltumor_exp_growth` (kg) | 0.00708 1/h (IIV SD 0.224) | Table 1, Mice PKPD TGI |
+| `ltumor_lin_growth` (kgl) | 70.0 mm^3/h | Table 1, Mice PKPD TGI |
+| `ldrug_slope` (slp) | 3.22e-5 L/IU/h (IIV SD 0.359) | Table 1, Mice PKPD TGI |
+| `ldamage_transit` (1/tau) | 1/41.1 1/h | Table 1, Mice PKPD TGI (tau = 41.1 h) |
 | `lrbase_tumor` (W0) | 152 mm^3 (IIV SD 0.114) | Table 1, Mice PKPD TGI |
 | `psi` | 20 (fixed) | Table 1, Mice PKPD TGI |
 | `addSd_tumor_vol`, `propSd_tumor_vol` | 0.827 mm^3, 0.437 | Table 1, RUV1 / RUV2 |
@@ -93,9 +93,9 @@ str(readModelDb("Hoeben_2026_calaspargasePegol_human_tgi")()$population)
 | `lvmax_tr`, `lkm_tr` | 21.4 IU/h, 58.8 IU/L | Table 1, Human PK |
 | `lk21` | 0.0395 1/h (IIV SD 0.519; corr. with CL 0.582) | Table 1, Human PK |
 | `lvmax`, `lkm` | 0.583 IU/h, 0.00100 IU/L | Table 1, Human PK |
-| `e_bsa_vc`, `e_bsa_cl`, `e_bsa_vmax_tr`, `e_bsa_vmax` | 1.23, 1.19, 0.726, 1.24 | Table 1, Human PK |
-| `e_sexf_vc` | -0.0928 | Table 1, Human PK ("Female on Vc") |
-| `e_age_vmax` | -0.0166 1/year | Table 1, Human PK ("AGE on Vmax") |
+| `cov_bsa_vc`, `cov_bsa_cl`, `cov_bsa_vmax_tr`, `cov_bsa_vmax` | 1.23, 1.19, 0.726, 1.24 | Table 1, Human PK |
+| `cov_sexf_vc` | -0.0928 | Table 1, Human PK ("Female on Vc") |
+| `cov_age_vmax` | -0.0166 1/year | Table 1, Human PK ("AGE on Vmax") |
 | BSA normalised to 1.47 m^2 | -- | Supplementary Table S3B (dataset median); see Assumptions |
 | Human TGI parameters | as mouse, fixed | Results "PKPD Translation to Humans"; Figure 5 |
 
@@ -163,7 +163,7 @@ The minimal PAA for tumor regression is `CT = kg / slp`; the paper reports
 220 IU/L.
 
 ```{r mouse-ct}
-ct <- exp(modMouse$theta[["ltumorExpGrowth"]]) / exp(modMouse$theta[["ldrugSlope"]])
+ct <- exp(modMouse$theta[["ltumor_exp_growth"]]) / exp(modMouse$theta[["ldrug_slope"]])
 ct
 stopifnot(abs(ct - 220) < 1)
 ```
@@ -442,9 +442,10 @@ Table 2 simulations; see Assumptions and deviations.
   lower. The chunk below makes the comparison on a paired cohort.
 * **Sex effect.** "Female on Vc = -0.0928" is encoded as
   `Vc * (1 - 0.0928 * SEXF)`; an exponential form differs by less than 0.5%.
-* **Residual error not reported.** The proportional residual error of both
-  PK models is named but not quantified, so `propSd` is `fixed(0)` in both
-  files; the tumor-volume error (additive 0.827 mm^3, proportional 0.437) is
+* **Residual error not reported.** The residual error of both PK models is
+  named but not quantified, so it is `fixed(0)` in both files (`expSd` in the
+  human model, whose error is additive on the log scale; `propSd` in the mouse
+  model); the tumor-volume error (additive 0.827 mm^3, proportional 0.437) is
   that of the xenograft fit and is carried unchanged into the human file.
 * **Tumor volume = replicating + dying cells.** Equation 1 uses the
   replicating cells TS in the exponential-to-linear switch, as printed; the
@@ -472,7 +473,7 @@ ev_age <- bind_rows(
     mutate(evid = 0L, amt = 0, dur = NA_real_, dvid = 1L)
 ) |>
   mutate(cmt = "central", BSA = 2.05, SEXF = 0, AGE = 55,
-    etaltumorExpGrowth = 0, etaldrugSlope = 0, etalrbase_tumor = 0) |>
+    etaltumor_exp_growth = 0, etaldrug_slope = 0, etalrbase_tumor = 0) |>
   left_join(data.frame(id = seq_len(n_human), eta), by = "id") |>
   arrange(id, time, desc(evid))
 troughs <- function(mod) {

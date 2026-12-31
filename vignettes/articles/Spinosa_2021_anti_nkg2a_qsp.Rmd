@@ -82,10 +82,10 @@ of the two antibodies in Tg32 human-FcRn mice (Table 1: half-life 17.1 and
 | Model element | Value | Source |
 |---|---|---|
 | States and ODEs (15) | `central`/`peripheral1`/`tumor_free` = DXX; `target*` = R; `complex_site1*` = DRX; `complex_site2*` = DXR; `complex2*` = DRR | Tables S4, S5 |
-| `lvc`, `lvp`, `lvtumor` | 2.5, 11, 0.01 L | Table S2 |
+| `lvc`, `lvp`, `lv_tumor` | 2.5, 11, 0.01 L | Table S2 |
 | `lkel` | 5.03479e-7 1/s | Table S3 (k_el; Table S2 T_half,elim = 15.9 day) |
 | `tdist12`, `tdist13` | 11, 11 h | Table S2 |
-| `pdist12`, `pdist13` | 0.4, 0.55 | Table S2; Figure 5 (nominal 0.55) |
+| `pdist12`, `kp_tumor` | 0.4, 0.55 | Table S2; Figure 5 (nominal 0.55) |
 | `lkon` | 0.0012 L/nmol/s | Table S2 |
 | `lkoff` | 3.00e-3 1/s (monalizumab), 3.00e-5 1/s (KSQ mAb) | Table S2; Results (KD 2.5 nM), Figure 3 caption (25 pM) |
 | `n_nk_*`, `n_t_*` | 2.15e9 / 6.95e10 / 9.00e5 NK; 4.10e9 / 1.33e11 / 5.00e6 T | Table S2 |
@@ -441,7 +441,7 @@ ev5 <- bind_rows(lapply(seq_len(nrow(grid5)), function(i) {
 }))
 s5 <- rxode2::rxSolve(
   ksq, ev5,
-  params = data.frame(id = grid5$id, pdist13 = grid5$p13),
+  params = data.frame(id = grid5$id, kp_tumor = grid5$p13),
   returnType = "data.frame"
 ) |>
   filter(time == 21) |>

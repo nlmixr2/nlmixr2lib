@@ -93,7 +93,7 @@ Ali_2022_artemisinin <- function() {
     label("First-order absorption rate constant from the absorption compartment (1/h)") # Table 2 'Ka (1/h)' = 2.11 (1.22-3.18)
     lmtt <- log(0.987)
     label("Absorption mean transit time (h)") # Table 2 'MTT (h)' = 0.987 (0.72-1.31)
-    lnn <- log(7.53)
+    lntr <- log(7.53)
     label("Number of absorption transit compartments; non-integer (unitless)") # Table 2 'NN' = 7.53 (5.10-13.7)
     lfdepot <- fixed(log(1))
     label("Relative oral bioavailability (unitless)") # Table 2 'F' = 1.00 fixed; Methods 'Relative bioavailability (F) was fixed to 1'
@@ -101,9 +101,9 @@ Ali_2022_artemisinin <- function() {
     # Allometric exponents fixed to the theory-based values (Methods 'using the
     # suggested exponents of 1 for volumes of distribution and 3/4 for
     # clearance terms'; Table 2 footnote a equation).
-    e_wt_cl <- fixed(0.75)
+    cov_wt_cl <- fixed(0.75)
     label("Allometric exponent of body weight on CL/F (unitless)") # Table 2 footnote a: 'CL/F = theta_pop * (wt/55)^0.75 for artemisinin'
-    e_wt_vc <- fixed(1)
+    cov_wt_vc <- fixed(1)
     label("Allometric exponent of body weight on V/F (unitless)") # Table 2 footnote a: 'V/F = theta_pop * (wt/55) for naphthoquine and artemisinin'
 
     # IIV reported as approximate %CV = sqrt(omega^2) * 100 (Table 2 footnote
@@ -120,11 +120,11 @@ Ali_2022_artemisinin <- function() {
     label("Proportional residual error (fraction)") # Table 2 'Proportional error (%)' = 30.7 (26.2-34.7)
   })
   model({
-    cl <- exp(lcl + etalcl) * (WT / 55)^e_wt_cl
-    vc <- exp(lvc) * (WT / 55)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 55)^cov_wt_cl
+    vc <- exp(lvc) * (WT / 55)^cov_wt_vc
     ka <- exp(lka + etalka)
     mtt <- exp(lmtt + etalmtt)
-    nn <- exp(lnn)
+    ntr <- exp(lntr)
     fdepot <- exp(lfdepot + etalfdepot)
 
     kel <- cl / vc
@@ -133,7 +133,7 @@ Ali_2022_artemisinin <- function() {
     # dose passes through nn transit compartments (ktr = (nn + 1) / mtt inside
     # transit()) into the absorption compartment, which empties into central
     # at the separately estimated rate ka (Figure 1).
-    d / dt(depot) <- transit(nn, mtt, fdepot) - ka * depot
+    d / dt(depot) <- transit(ntr, mtt, fdepot) - ka * depot
     d / dt(central) <- ka * depot - kel * central
     f(depot) <- 0
 

@@ -1,0 +1,57 @@
+names:
+- WT_BASE
+type: continuous
+scope: general
+units: kg
+description: Per-subject baseline body weight, time-fixed. Used when a source paper
+  applies Wahlby 2004's extended covariate-model split (Br J Clin Pharmacol 2004;58(4):367-377)
+  and the data column carries the subject's baseline weight as a constant alongside
+  a time-varying `WT` column. Operationally, `WT_BASE` is equal to `WT` at the subject's
+  first observation and remains constant for all subsequent records; the within-subject
+  delta is computed in `model` as `(WT - WT_BASE)`.
+source_aliases:
+- alias: WTB
+  note: '`WTB` (baseline weight) -- Verrest 2021 control-stream column, ''Body weight
+    at baseline (kg)''; used in `Verrest_2021_paromomycin.R`.'
+  from: bullet
+- alias: BWT
+  note: '`BWT` (baseline weight) -- Wahlby 2004 source-column convention; also the
+    Verrest 2023 `$INPUT` column name, annotated there as "BWT: baseline body weight
+    (kg)"; used in `Wahlby_2004_pefloxacin.R` and `Verrest_2023_paromomycin.R`.'
+  from: bullet
+example_models:
+- Verrest_2021_paromomycin.R
+- Wahlby_2004_pefloxacin.R
+- Verrest_2023_paromomycin.R
+- Yang_2025_iruplinalkib.R
+- Osawa_2018_daclatasvir.R
+- Bi_2018_testosteroneCypionate.R
+- Bi_2018_testosteroneCypionate_sperm.R
+notes: 'Reference: typically used as `(WT_BASE - ref)` in an exponential or linear-deviation
+  effect on a structural parameter, or as the ratio `(WT_BASE / ref)` in a power effect,
+  where `ref` is the cohort median baseline weight. Specific scope because the BCOV/DCOV
+  decomposition pattern is paper-defined: `WT_BASE` exists conceptually as a per-subject
+  snapshot of baseline weight that the original modeller chose to enter separately
+  from the time-varying weight column. Distinct from time-fixed adult-cohort weight
+  (where the per-subject weight is just constant by data design); use `WT_BASE` only
+  when the source paper deliberately separates the BCOV from the time-varying COV.
+  Verrest 2023 is a second, weaker ratification: its dataset carries both a time-varying
+  `WT` and a baseline `BWT` column and its control stream deliberately writes the
+  allometry against `BWT`, but it does **not** use Wahlby''s within-subject delta
+  form `(WT - WT_BASE)` -- it simply prefers baseline weight as the size descriptor.
+  (The paper''s own Table 3 equation prints the subscript as `WT_i,t`, which would
+  imply the time-varying column; the control stream is the executed model and disagrees.)
+  Yang 2025 is a third ratification of the same Verrest-shaped kind, and the clearest
+  one on the question of deliberateness: that paper screened every laboratory covariate
+  "at baseline and at the time of measurements" and retained three of them (`ALB`,
+  `CRCL`, `LDH`) in their explicitly time-varying form, while naming the weight covariate
+  `BBWT` -- baseline body weight -- in the same breath and in the same printed equations.
+  The baseline-versus-time-varying distinction is therefore demonstrably a modelling
+  choice the authors were making consciously, column by column, which is exactly the
+  condition this canonical exists to record. It still does not use the delta form.
+  Scope is left at `specific`; promote to `general` once a paper ratifies the column
+  with Wahlby''s within-subject delta form `(WT - WT_BASE)`, which is the semantic
+  none of the three current examples exercises.'
+gloss: canonical for per-subject baseline body weight (time-fixed, paired with time-varying
+  WT)
+section: Demographics

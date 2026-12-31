@@ -54,7 +54,7 @@ collects the equations and parameter origins in one place for review.
 | `lkm` (Km)                      | 1.60 U/mL      | Table 2 "Km" row; 95% CI 1.14-2.24                                          |
 | `lrbase_hv` (HV baseline)       | 0.901 U/mL     | Table 2 "Baseline levels in healthy volunteers"; 95% CI 0.839-0.968          |
 | `lrbase_hae` (HAE baseline)     | 0.176 U/mL     | Table 2 "Baseline levels in HAE patients"; 95% CI 0.154-0.200                |
-| `e_wt_vc` (allometric exponent) | 0.612          | Table 2 "Effect of bodyweight on volume"; 95% CI 0.351-0.873                 |
+| `cov_wt_vc` (allometric exponent) | 0.612          | Table 2 "Effect of bodyweight on volume"; 95% CI 0.351-0.873                 |
 | `etalvc` (IIV V, %CV)           | 16.2%          | Table 2 "Interindividual variability in volume"                              |
 | `etalvmax` (IIV Vmax, %CV)      | 29.2%          | Table 2 "Interindividual variability in Vmax"                                |
 | `etalrbase_hv` (IIV HV baseline)| 12.7%          | Table 2 "Interindividual variability in healthy volunteer baseline levels"   |

@@ -88,7 +88,7 @@ vanHasselt_2014_cefazolin_semiphysiological <- function() {
     # sentence is the direct warrant for the registered renal / non-renal
     # clearance-arm canonicals used here. Neither arm is the total clearance:
     # the total is their sum.
-    lcl_nonren <- log(0.142)
+    lcl_nonrenal <- log(0.142)
     label("Non-CrCL-related (non-renal) clearance arm, referenced to unbound cefazolin (L/min)") # Table 2, row 'Clearance' theta_CL0, semiphysiological column = 0.142 L/min (RSE 44%)
     lcl_renal <- log(0.212)
     label("GFR-related (renal) clearance arm at the prepregnancy CrCL anchor, referenced to unbound cefazolin (L/min)") # Table 2, row 'Gestation effect on clearance' theta_CLPreg, semiphysiological column = 0.212 (RSE 38%)
@@ -195,9 +195,9 @@ vanHasselt_2014_cefazolin_semiphysiological <- function() {
     #    Methods eq 1 places the exponential IIV on the covariate-adjusted
     #    typical value, so the single reported omega_CL multiplies the SUM of
     #    the two clearance arms rather than either arm.
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal <- exp(lcl_renal)
-    cl <- (cl_nonren + cl_renal * preg_cl) * exp(etalcl)
+    cl <- (cl_nonrenal + cl_renal * preg_cl) * exp(etalcl)
     vc <- exp(lvc + etalvc)
     vp <- exp(lvp + etalvp)
     q <- exp(lq)

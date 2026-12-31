@@ -894,7 +894,7 @@ stopifnot(any(bid$`Cmax > 2.0 ng/mL (%)` > 0))
     the other three extend that same family.
 
 9.  **New covariate canonicals.** `DIS_CHF_NYHA2`, `DIS_CHF_NYHA3` and
-    `DIS_CHF_NYHA4` were added to `inst/references/covariate-columns.md` in the
+    `DIS_CHF_NYHA4` were added to `data-raw/registers/covariates/` in the
     exact form the existing `DIS_CHF` entry prescribes for papers that retain
     NYHA strata.
 

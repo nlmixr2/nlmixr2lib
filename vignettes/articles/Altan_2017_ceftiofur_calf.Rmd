@@ -1,0 +1,479 @@
+---
+title: "Ceftiofur in healthy and endotoxemic newborn calves (Altan 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ceftiofur in healthy and endotoxemic newborn calves (Altan 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Altan_2017_ceftiofur_calf_healthy"))$reference`
+* Article: <https://doi.org/10.1292/jvms.16-0641> (open access, PMC5559372)
+
+Altan 2017 compared the plasma pharmacokinetics of ceftiofur after a single
+2.2 mg/kg intramuscular dose of ceftiofur sodium in newborn calves under four
+conditions: healthy calves given ceftiofur alone ('Ceft'), the same calves
+after an intravenous lipopolysaccharide (LPS) challenge ('LPS+Ceft'), healthy
+calves given ceftiofur within a combination therapy of fluids, dexamethasone
+and dopamine ('Comb'), and endotoxemic calves given the same combination
+('LPS+Comb'). Each calf was fitted separately with a two-compartment model
+with first-order absorption, and Table 3 reports the mean and SD of the
+individual estimates for each group. The four groups are packaged as four
+models, one per Table 3 column:
+
+| Group (Table 3 column) | Model |
+|---|---|
+| Ceft: healthy, ceftiofur alone | `Altan_2017_ceftiofur_calf_healthy` |
+| LPS+Ceft: endotoxemic, ceftiofur alone | `Altan_2017_ceftiofur_calf_lps` |
+| Comb: healthy, combination therapy | `Altan_2017_ceftiofur_calf_comb` |
+| LPS+Comb: endotoxemic, combination therapy | `Altan_2017_ceftiofur_calf_lpscomb` |
+
+The assay converts ceftiofur and every desfuroylceftiofur-related metabolite
+to desfuroylceftiofur acetamide before HPLC-UV, so the modelled concentration
+is total ceftiofur equivalents (the microbiologically active pool), not parent
+ceftiofur. The clinical signs of endotoxemia (Table 2) were scored
+descriptively and have no model.
+
+```{r models}
+groups <- tibble::tibble(
+  group = c("Ceft", "LPS+Ceft", "Comb", "LPS+Comb"),
+  model = paste0(
+    "Altan_2017_ceftiofur_calf_",
+    c("healthy", "lps", "comb", "lpscomb")
+  )
+)
+mods <- setNames(lapply(groups$model, readModelDb), groups$group)
+theta <- lapply(mods, function(m) {
+  ui <- rxode2::rxode(m)
+  setNames(ui$iniDf$est, ui$iniDf$name)
+})
+```
+
+# Population
+
+Eighteen healthy Holstein calves younger than 6 days (43.54 +/- 5.21 kg) were
+studied at Selcuk University, Konya, Turkey (Materials and Methods, 'Animals
+and materials'). Six calves received ceftiofur 2 h after a 30-min intravenous
+infusion of 0.9% NaCl and, after a 5-day washout, again 2 h after a 30-min
+infusion of 2 ug/kg *E. coli* O111:B4 LPS (crossover). Two further groups of
+six received the combination therapy (hydroxyethyl starch 20 mL/kg, Ringer's
+lactate 20 mL/kg, dexamethasone 10 mg/calf, dopamine 30 ug/kg/min, sodium
+bicarbonate and dextrose, all intravenous) with ceftiofur, 2 h after NaCl or
+LPS (parallel design). Plasma was sampled from 5 min to 46 h after the
+ceftiofur dose. Sex was not reported.
+
+```{r population}
+str(mods[["Ceft"]]()$population)
+```
+
+# Source trace
+
+| Equation / parameter | Ceft | LPS+Ceft | Comb | LPS+Comb | Source location |
+|---|---|---|---|---|---|
+| `lka` (Ka, 1/h) | 1.86 | 2.18 | 1.21 | 2.52 | Table 3, row 'Ka (1/hr)' |
+| `lvc` (V1/F, mL/kg) | 212 | 220 | 189 | 281 | Table 3, row 'V1/F (ml/kg)' |
+| `lvp` (V2/F, mL/kg) | 182 | 254 | 342 | 568 | Table 3, row 'V2/F (ml/kg)' |
+| `lcl` (CL/F, mL/h/kg) | 14.70 | 10.16 | 22.52 | 26.68 | Table 3, row 'CL/F (ml/hr/kg)' |
+| `lq` (Q/F, mL/h/kg) | 55.12 | 83.6 | 105.84 | 216.37 | Derived: Table 3 'K12 (1/hr)' x 'V1/F (ml/kg)' |
+| `propSd` | fixed(0) | fixed(0) | fixed(0) | fixed(0) | Not reported (see Assumptions) |
+| Two-compartment model, first-order absorption | | | | | Materials and Methods, 'Data processing'; Results, 'Pharmacokinetics'; Table 3 Ka, K10, K12, K21 |
+| Dose 2.2 mg/kg IM ceftiofur sodium | | | | | Materials and Methods, 'Animals and materials' |
+| Concentration = all desfuroylceftiofur-related metabolites | | | | | Materials and Methods, 'CS and desfuroylceftiofur-related metabolite analysis' |
+| Mean observed profiles (validation target) | | | | | Figure 1 (digitised) |
+
+All values are Table 3 means of six individual WinNonlin fits, taken from the
+'Ceft', 'LPS+Ceft', 'Comb' and 'LPS+Comb' columns respectively.
+
+# Secondary parameters against Table 3
+
+The packaged models are deterministic, so their secondary parameters follow in
+closed form. Table 3 reports means of individual estimates, which are not
+mutually consistent (the mean of a ratio is not the ratio of the means), so the
+check is that the packaged set reproduces the rows it did not use.
+
+```{r secondary}
+two_cmt_secondary <- function(th, dose = 2200) {
+  ka <- exp(th[["lka"]])
+  vc <- exp(th[["lvc"]])
+  vp <- exp(th[["lvp"]])
+  cl <- exp(th[["lcl"]])
+  q <- exp(th[["lq"]])
+  k10 <- cl / vc
+  k12 <- q / vc
+  k21 <- q / vp
+  s <- k10 + k12 + k21
+  alpha <- (s + sqrt(s^2 - 4 * k10 * k21)) / 2
+  beta <- (s - sqrt(s^2 - 4 * k10 * k21)) / 2
+  c(
+    auc = dose / cl, alpha = alpha, half_alpha = log(2) / alpha,
+    beta = beta, half_beta = log(2) / beta, k10 = k10, k21 = k21,
+    k12_k21 = k12 / k21, vsum = vc + vp, half_ka = log(2) / ka
+  )
+}
+
+sec_model <- lapply(theta, two_cmt_secondary)
+
+table3 <- tibble::tribble(
+  ~group, ~auc, ~alpha, ~half_alpha, ~beta, ~half_beta, ~k10, ~k21, ~k12_k21, ~vsum, ~half_ka,
+  "Ceft", 153, 0.59, 1.17, 0.04, 19.90, 0.07, 0.30, 0.86, 394, 0.37,
+  "LPS+Ceft", 223, 0.70, 0.99, 0.02, 32.56, 0.05, 0.30, 1.25, 474, 0.32,
+  "Comb", 100, 0.98, 0.71, 0.04, 17.90, 0.12, 0.34, 1.84, 532, 0.57,
+  "LPS+Comb", 86, 1.19, 0.58, 0.03, 23.39, 0.10, 0.36, 2.12, 850, 0.27
+)
+labels <- c(
+  auc = "AUC0-inf (h*ug/mL)", alpha = "alpha (1/h)",
+  half_alpha = "t1/2 alpha (h, harmonic mean)", beta = "beta (1/h)",
+  half_beta = "t1/2 beta (h, harmonic mean)", k10 = "K10 (1/h)",
+  k21 = "K21 (1/h)", k12_k21 = "K12/K21", vsum = "V1/F + V2/F (mL/kg)",
+  half_ka = "t1/2 absorption (h, harmonic mean)"
+)
+
+sec_cmp <- table3 |>
+  tidyr::pivot_longer(-group, names_to = "parameter", values_to = "table3") |>
+  dplyr::mutate(
+    model = mapply(function(g, p) sec_model[[g]][[p]], group, parameter),
+    pct_diff = 100 * (model / table3 - 1)
+  )
+
+sec_cmp |>
+  dplyr::mutate(
+    parameter = labels[parameter],
+    model = signif(model, 3),
+    pct_diff = round(pct_diff, 1)
+  ) |>
+  dplyr::rename(
+    "Group" = group,
+    "Parameter" = parameter,
+    "Table 3 mean" = table3,
+    "Packaged model" = model,
+    "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Secondary parameters implied by the packaged models vs. the Table 3 means of six individual fits per group.")
+
+pick <- function(p) dplyr::filter(sec_cmp, parameter == p)$pct_diff
+# Deterministic closed-form checks on the rows that the packaged values did
+# not use. AUC and the terminal half-life carry the exposure and the slow
+# phase; the harmonic-mean half-lives are compared at a looser bound.
+stopifnot(
+  all(abs(pick("auc")) < 5),
+  all(abs(pick("half_beta")) < 4),
+  all(abs(pick("k10")) < 10),
+  all(abs(pick("alpha")) < 25),
+  all(abs(pick("k21")) < 12),
+  all(abs(pick("vsum")) < 1)
+)
+```
+
+AUC lands 2-4% below the Table 3 means in every group: the mean of individual
+AUCs exceeds dose / mean CL whenever clearance varies between calves. The
+terminal half-life implied by the packaged parameters (19.7, 33.5, 17.9 and
+23.3 h) matches the Table 3 harmonic means (19.90, 32.56, 17.90 and 23.39 h)
+within 3%, and alpha matches within 5% in every group. The rows reported to one or two significant figures (beta, K10)
+differ by rounding. The distribution half-life (Table 3 SDs of 0.16 to 1.26 h
+around harmonic means of 0.58 to 1.17 h) and the absorption half-life are
+harmonic means of skewed individual values and are shown for completeness.
+
+## Choice of intercompartmental clearance
+
+For each calf Q/F = K12 x V1/F = K21 x V2/F exactly, but the mean of that
+product is not reported. The packaged value is mean K12 x mean V1/F; the
+alternative is mean K21 x mean V2/F. The two differ by 1% (Ceft), 9%
+(LPS+Ceft), 10% (Comb) and 6% (LPS+Comb), but change the typical-value
+concentrations at the sampling times by at most about 3%:
+
+```{r q-choice}
+t_obs <- c(1 / 12, 1 / 6, 1 / 3, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 10, 22, 34, 46)
+ev_obs <- rxode2::et(amt = 2200, cmt = "depot") |>
+  rxode2::et(t_obs, cmt = "central")
+
+q_alt <- c("Ceft" = 0.30 * 182, "LPS+Ceft" = 0.30 * 254, "Comb" = 0.34 * 342, "LPS+Comb" = 0.36 * 568)
+q_cmp <- dplyr::bind_rows(lapply(groups$group, function(g) {
+  base <- rxode2::rxSolve(mods[[g]], events = ev_obs)
+  alt <- rxode2::rxSolve(mods[[g]], events = ev_obs, params = c(lq = log(q_alt[[g]])))
+  tibble::tibble(
+    group = g,
+    q_packaged = exp(theta[[g]][["lq"]]),
+    q_alternative = q_alt[[g]],
+    max_pct = max(abs(100 * (alt$Cc / base$Cc - 1)))
+  )
+}))
+q_cmp |>
+  dplyr::mutate(dplyr::across(c(q_packaged, q_alternative, max_pct), ~ signif(.x, 3))) |>
+  dplyr::rename(
+    "Group" = group,
+    "Q/F = K12 x V1/F (mL/h/kg)" = q_packaged,
+    "Q/F = K21 x V2/F (mL/h/kg)" = q_alternative,
+    "Largest difference at a sampling time (%)" = max_pct
+  ) |>
+  knitr::kable(caption = "Typical-value concentrations at the sampling times under the two candidate intercompartmental clearances.")
+stopifnot(all(q_cmp$max_pct < 5))
+```
+
+# Replicate Figure 1
+
+Figure 1 plots the group mean concentrations on a log axis. The points below
+were digitised by the maintainers from the published figure (precision about
++/- 10%; the absorption phase before 2 h is too crowded to separate the
+groups and is not digitised). The packaged typical-value profiles are
+overlaid.
+
+```{r figure-1}
+fig1 <- tibble::tribble(
+  ~time, ~Ceft, ~`LPS+Ceft`, ~Comb, ~`LPS+Comb`,
+  2, 6.72, 6.46, 5.05, 3.45,
+  3, 6.16, 5.38, 4.48, 2.92,
+  4, 5.60, 4.93, 3.83, 2.47,
+  6, 4.78, 4.08, 3.11, 2.04,
+  8, 4.11, 4.28, 2.70, 1.70,
+  10, 3.62, 3.83, 2.36, 1.48,
+  22, 2.55, 3.29, 1.29, 1.18,
+  34, 1.57, 2.25, 0.716, 0.938,
+  46, 0.909, 1.51, 0.340, 0.646
+) |>
+  tidyr::pivot_longer(-time, names_to = "group", values_to = "obs")
+
+t_grid <- sort(unique(c(seq(0, 2, by = 0.02), seq(2, 48, by = 0.25), fig1$time)))
+ev_typ <- rxode2::et(amt = 2200, cmt = "depot") |>
+  rxode2::et(t_grid, cmt = "central")
+sim_typ <- dplyr::bind_rows(lapply(groups$group, function(g) {
+  as.data.frame(rxode2::rxSolve(mods[[g]], events = ev_typ)) |>
+    dplyr::mutate(group = g)
+})) |>
+  dplyr::mutate(group = factor(group, levels = groups$group))
+
+ggplot() +
+  geom_line(data = sim_typ, aes(time, Cc, colour = group)) +
+  geom_point(
+    data = dplyr::mutate(fig1, group = factor(group, levels = groups$group)),
+    aes(time, obs, colour = group)
+  ) +
+  geom_hline(yintercept = 2, linetype = "dashed", colour = "grey50") +
+  scale_y_log10() +
+  labs(
+    x = "Time after ceftiofur dose (h)",
+    y = "Ceftiofur equivalents in plasma (ug/mL)",
+    colour = NULL,
+    caption = paste(
+      "Replicates Figure 1 of Altan 2017 (points: digitised group means;",
+      "lines: packaged typical values; dashed: MIC breakpoint 2 ug/mL)."
+    )
+  )
+
+fig1_cmp <- sim_typ |>
+  dplyr::mutate(group = as.character(group)) |>
+  dplyr::select(group, time, Cc) |>
+  dplyr::inner_join(fig1, by = c("group", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (Cc / obs - 1))
+stopifnot(nrow(fig1_cmp) == nrow(fig1))
+
+fig1_cmp |>
+  dplyr::mutate(Cc = signif(Cc, 3), pct_diff = round(pct_diff, 1)) |>
+  dplyr::select(group, time, obs, Cc, pct_diff) |>
+  tidyr::pivot_wider(
+    names_from = group,
+    values_from = c(obs, Cc, pct_diff),
+    names_glue = "{group} {.value}"
+  ) |>
+  dplyr::select(time, dplyr::starts_with("Ceft "), dplyr::starts_with("LPS+Ceft "),
+                dplyr::starts_with("Comb "), dplyr::starts_with("LPS+Comb ")) |>
+  dplyr::rename("Time (h)" = time) |>
+  knitr::kable(caption = "Typical-value prediction (Cc) vs. digitised Figure 1 group means (obs), ug/mL, and the difference (%).")
+
+fig1_summary <- fig1_cmp |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(
+    median_pct = median(pct_diff),
+    median_abs_pct = median(abs(pct_diff)),
+    .groups = "drop"
+  )
+knitr::kable(
+  fig1_summary |>
+    dplyr::mutate(dplyr::across(-group, ~ round(.x, 1))) |>
+    dplyr::rename(
+      "Group" = group,
+      "Median difference (%)" = median_pct,
+      "Median absolute difference (%)" = median_abs_pct
+    ),
+  caption = "Agreement with Figure 1 by group (2-46 h)."
+)
+
+# The typical-value lines are not fits to the mean profiles; they follow from
+# the means of the individual parameters. The median difference from the
+# digitised means is within 10% in every group; the Comb late tail is
+# discussed below.
+stopifnot(
+  all(abs(fig1_summary$median_pct) < 15),
+  all(fig1_summary$median_abs_pct < 15)
+)
+```
+
+The Ceft, LPS+Ceft and LPS+Comb profiles follow the published means from 2 to
+46 h. In the Comb group the mean profile falls faster after 22 h (an apparent
+terminal half-life near 12.5 h between 22 and 46 h) than the 17.90 h harmonic
+mean of the individual terminal half-lives in Table 3, so the typical-value
+line, which reproduces Table 3, sits above the last two Comb means. That is
+a difference between the table and the figure of the source, not a
+transcription issue; the packaged model follows the table.
+
+## Time above the 2 ug/mL breakpoint
+
+The Discussion gives the time for which plasma concentrations stayed at or
+above the 2.0 ug/mL CLSI breakpoint as 22, 34, 10 and 6 h for the Ceft,
+LPS+Ceft, Comb and LPS+Comb groups. These are the last sampling times at which
+the Figure 1 mean was at or above 2 ug/mL, so the continuous-time value from
+the model should fall between that sampling time and the next one.
+
+```{r t-above-mic}
+t_mic <- sim_typ |>
+  dplyr::group_by(group) |>
+  dplyr::summarise(t_above = max(time[Cc >= 2]), .groups = "drop") |>
+  dplyr::mutate(
+    group = as.character(group),
+    published = c(22, 34, 10, 6)[match(group, groups$group)],
+    next_sample = c(34, 46, 22, 8)[match(group, groups$group)]
+  )
+t_mic |>
+  dplyr::rename(
+    "Group" = group,
+    "Model: last time Cc >= 2 ug/mL (h)" = t_above,
+    "Published (last sampling time >= 2 ug/mL, h)" = published,
+    "Next sampling time (h)" = next_sample
+  ) |>
+  knitr::kable(caption = "Time above the 2 ug/mL breakpoint, typical-value model vs. Discussion.")
+stopifnot(all(abs(t_mic$t_above - t_mic$published) <= 0.5 * (t_mic$next_sample - t_mic$published) + 1))
+```
+
+The model reproduces the published ranking (LPS+Ceft > Ceft > Comb >
+LPS+Comb) and falls inside the published sampling window for the first three
+groups; for LPS+Comb the typical curve crosses 2 ug/mL at about 5.5 h, just
+before the 6 h sample at which the Figure 1 mean read about 2.0 ug/mL.
+
+# PKNCA validation
+
+NCA of the typical-value profiles on a fine grid out to 46 h (the last
+sampling time), grouped by treatment. `cl.obs` and `vz.obs` use the full dose
+because bioavailability is folded into the apparent parameters.
+
+```{r pknca}
+sim_nca <- sim_typ |>
+  dplyr::filter(!is.na(Cc), time <= 46) |>
+  dplyr::mutate(id = 1L, treatment = as.character(group)) |>
+  dplyr::select(id, treatment, time, Cc)
+
+dose_df <- data.frame(id = 1L, treatment = groups$group, time = 0, amt = 2200)
+
+conc_obj <- PKNCA::PKNCAconc(sim_nca, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id, route = "extravascular")
+intervals <- data.frame(
+  start = 0, end = Inf,
+  cmax = TRUE, tmax = TRUE, aucinf.obs = TRUE, half.life = TRUE, cl.obs = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+published <- tibble::tibble(
+  treatment = groups$group,
+  cmax = c(7.73, 7.86, 6.54, 5.74),
+  tmax = c(1.5, 1.5, 1, 1),
+  aucinf.obs = c(153, 223, 100, 86),
+  half.life = c(19.90, 32.56, 17.90, 23.39),
+  cl.obs = c(14.70, 10.16, 22.52, 26.68)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = published,
+  by = "treatment",
+  units = c(
+    cmax = "ug/mL", tmax = "h", aucinf.obs = "h*ug/mL",
+    half.life = "h", cl.obs = "mL/h/kg"
+  ),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "NCA of the typical-value profiles vs. Table 3 (means of six individual fits; Tmax is the median). * differs from reference by >20%."
+)
+
+nca_wide <- as.data.frame(nca_res) |>
+  dplyr::select(treatment, PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES) |>
+  dplyr::left_join(published, by = "treatment", suffix = c("", "_pub"))
+
+# NCA of the solved profiles must recover the published AUC and CL/F (the 46 h
+# window leaves 20-40% of AUC to extrapolation, so the terminal slope is
+# exercised too).
+stopifnot(
+  all(abs(nca_wide$aucinf.obs / nca_wide$aucinf.obs_pub - 1) < 0.06),
+  all(abs(nca_wide$half.life / nca_wide$half.life_pub - 1) < 0.06),
+  all(abs(nca_wide$cmax / nca_wide$cmax_pub - 1) < 0.25)
+)
+```
+
+Cmax of the typical profile is 5-20% below the Table 3 mean in each group.
+Table 3 Cmax is read from each calf's observed profile and then averaged; a
+curve built from mean parameters has a lower peak than the average of the
+individual peaks whenever absorption and distribution vary between animals,
+and Ka varied with CVs of 21-31%. Table 3 Tmax is the median of observed
+sampling times on a coarse grid (0.75, 1 and 1.5 h), so the continuous-time
+Tmax of the typical curve (0.7-1.24 h) can differ from it by up to half a
+sampling interval in either direction; the starred Tmax rows reflect that
+grid, not a structural difference. AUC, terminal half-life and CL/F reproduce
+Table 3.
+
+# Assumptions and deviations
+
+- **Two-stage source, not a population fit.** Table 3 reports the mean and SD
+  of six individual WinNonlin fits per group. No population typical values,
+  between-animal variances or residual-error magnitude exist; each group is
+  packaged as a fixed-parameter typical calf with no random effects. The
+  Table 3 SDs describe the spread of six individual estimates and are not
+  encoded as between-animal variances. All structural values are wrapped in
+  `fixed()` because none was estimated as a population parameter.
+- **Residual error.** Neither the WinNonlin weighting scheme nor a residual
+  magnitude is reported; a proportional SD fixed at 0 keeps the models
+  simulable and leaves typical-value predictions unchanged.
+- **Which Table 3 means are used.** Ka, V1/F, V2/F and CL/F are taken
+  directly. They reproduce the Table 3 V1/F + V2/F exactly, AUC within 4%,
+  terminal half-life within 3% and K10 to its printed precision.
+- **Intercompartmental clearance derived.** Q/F is not printed. It is taken
+  as mean K12 x mean V1/F; the alternative mean K21 x mean V2/F changes the
+  typical concentrations at the sampling times by at most about 3% in any
+  group (table above).
+- **Apparent parameters.** No bioavailability was estimated after the
+  intramuscular dose. Volumes and clearance are apparent (/F) and the full
+  dose enters the depot.
+- **Per-kg parameterisation.** All volumes and clearance are per kg body
+  weight as published, so doses are entered in ug/kg (2.2 mg/kg = 2200
+  ug/kg). There is no body-weight covariate; the calves weighed
+  43.54 +/- 5.21 kg.
+- **Dose expressed as ceftiofur sodium.** The paper doses 2.2 mg/kg of
+  ceftiofur sodium and measures ceftiofur equivalents as
+  desfuroylceftiofur; it does not convert between the salt, ceftiofur and
+  desfuroylceftiofur masses, and neither do the packaged models. The
+  apparent volumes and clearance absorb any such factor.
+- **Sampling times.** 'Sample collection' lists the blood-sampling times as
+  '5, 10, 20, 30, 45, 60 and 90 min before and 2, ... 46 hr after
+  administration of CS'. Figure 1 shows all of them after the dose, which is
+  how they are read here.
+- **Figure 1 values digitised.** The comparison points were read from the
+  published figure by colour; they are approximate.
+- **Groups packaged separately.** The four groups were fitted separately and
+  share no parameters, so each is its own model. The treatment conditions are
+  not encoded as covariates.
+- **No pharmacodynamic model.** The clinical signs of endotoxemia and the
+  breakpoint comparison are descriptive; no concentration-effect relationship
+  was estimated.
+- **Errata.** No correction notice for this article was found in Europe PMC
+  (checked 2026-12-25).

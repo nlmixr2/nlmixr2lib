@@ -1,0 +1,16 @@
+names:
+- fenbendazole
+role: Fenbendazole suffix, for models in which fenbendazole is a non-parent analyte.
+  In oxfendazole popPK it is formed by reduction of oxfendazole (oxfendazole is the
+  sulfoxide of fenbendazole); its states and parameters take the suffix (`central_fenbendazole`,
+  `Cc_fenbendazole`, `lcl_fenbendazole`, `lvc_fenbendazole`, `expSd_fenbendazole`,
+  `fm_fenbendazole`) and oxfendazole keeps the bare canonical names.
+source_aliases:
+- alias: FEN
+  note: '`FEN` -- Assmus 2026 notation (`CL FEN/F`, `V FEN/F`); `M1` in its NONMEM
+    control stream (`CL_M1`, `V_M1`). The full INN is used, as for `morphine`, because
+    fenbendazole is a marketed drug in its own right.'
+  from: bullet
+example_models: Assmus_2026_oxfendazole.R
+gloss: canonical fenbendazole metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)

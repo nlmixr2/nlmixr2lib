@@ -1,0 +1,23 @@
+names:
+- prob_scc
+role: Marginal probability of occupying the sputum-culture-converted state at time
+  `t` in a tuberculosis treatment-outcome multistate model, i.e. the probability that
+  a patient has achieved sputum culture conversion (SCC) and has not since relapsed,
+  dropped out or died. Sputum culture conversion is the standard early efficacy endpoint
+  in TB drug development, so `prob_scc` is the natural single PD output to expose
+  for a TB multistate model whose remaining state-occupancy probabilities (active
+  TB, recurrent TB, dropout, death) are returned alongside it as ordinary `model`
+  outputs.
+example_models: Lin_2024_TB_multistate.R
+notes: 'A probability output in `[0, 1]`, not a concentration or an amount. Distinct
+  from `sur` (a survival probability derived from a cumulative hazard in a time-to-event
+  sub-model) because `prob_scc` is a state-occupancy probability of a *transient,
+  re-enterable* state: a patient can leave the converted state for recurrent TB and
+  return to it, so `prob_scc` is not monotone in time and is not the complement of
+  any cumulative hazard. Follows the `prob_<endpoint>` output-naming shape founded
+  by `prob_roc`. Founding models expose `prob_scc` with a small placeholder residual
+  so the nlmixr2 likelihood machinery accepts the forward-simulation model; the source
+  analysis maximises an exact multistate event likelihood on the observed categorical
+  state and has no observation-error model.'
+gloss: canonical sputum-culture-conversion probability output
+section: Survival / dropout cumulative-hazard compartments

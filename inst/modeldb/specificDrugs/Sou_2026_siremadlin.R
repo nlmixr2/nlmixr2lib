@@ -101,7 +101,7 @@ Sou_2026_siremadlin <- function() {
     lka <- log(3.69); label("First-order absorption rate constant ka (1/h)") # Table 1 'Ka' = 3.69 1/h
     lvc <- log(115); label("Apparent volume of distribution V/F at 70 kg (L)") # Table 1 'V/F' = 115
     lcl <- log(5.9); label("Apparent clearance CL/F (L/h)") # Table 1 'Cl/F' = 5.9 L/h
-    e_wt_vc <- 0.883; label("Power exponent of body weight on V/F (unitless)") # Table 1 'beta_V_tBWKG' = 0.883
+    cov_wt_vc <- 0.883; label("Power exponent of body weight on V/F (unitless)") # Table 1 'beta_V_tBWKG' = 0.883
 
     # PD (Table 1, 'PD' block). The reference (unsuffixed) typical values
     # are the solid-tumour ones; the _heme values apply when
@@ -112,7 +112,7 @@ Sou_2026_siremadlin <- function() {
     lmtt_plt_heme <- log(142); label("Platelet mean maturation time MMTP in haematological-malignancy patients (h)") # Table 1 'MMTP_HEM' = 142 h
     lgamma <- log(0.113); label("Exponent gamma of the (Circ0/circ) feedback on proliferation (unitless)") # Table 1 'gam' = 0.113
     lslope <- log(0.00184); label("Linear slope SLP of the siremadlin effect on sensitive-precursor apoptosis (mL/ng)") # Table 1 'SLP' = 0.00184
-    lksr <- log(1.31e-5); label("First-order transition rate constant kSR of precursors from drug-sensitive to non-responsive (1/h)") # Table 1 'kSR' = 1.31e-05 1/h
+    lk_sensitive_nonresponsive <- log(1.31e-5); label("First-order transition rate constant kSR of precursors from drug-sensitive to non-responsive (1/h)") # Table 1 'kSR' = 1.31e-05 1/h
 
     # IIV: Table 1 reports the IIV column 'in SD scale' (Monolix omega);
     # each is squared to a variance. All parameters are log-normal.
@@ -127,7 +127,7 @@ Sou_2026_siremadlin <- function() {
     etalmtt_plt_heme ~ 1 # Table 1 'MMTP_HEM' IIV SD 1
     etalgamma ~ 1.1449 # Table 1 'gam' IIV SD 1.07
     etalslope ~ 0.835396 # Table 1 'SLP' IIV SD 0.914
-    etalksr ~ 23.04 # Table 1 'kSR' IIV SD 4.8
+    etalk_sensitive_nonresponsive ~ 23.04 # Table 1 'kSR' IIV SD 4.8
 
     # Residual error (Table 1). Monolix 'combined' PK error, encoded as
     # combined1 (SD = a + b * f).
@@ -141,7 +141,7 @@ Sou_2026_siremadlin <- function() {
     ktr <- exp(lktr + etalktr)
     mtt <- exp(lmtt + etalmtt)
     ka <- exp(lka + etalka)
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
     cl <- exp(lcl + etalcl)
     kel <- cl / vc
 
@@ -159,7 +159,7 @@ Sou_2026_siremadlin <- function() {
     )
     gamma <- exp(lgamma + etalgamma)
     slope <- exp(lslope + etalslope)
-    ksr <- exp(lksr + etalksr)
+    k_sensitive_nonresponsive <- exp(lk_sensitive_nonresponsive + etalk_sensitive_nonresponsive)
 
     # Data S1: n = 3; ktrP = (n + 1) / MMTPx; kprol = kcirc = ktrP
     ktr_plt <- 4 / mtt_plt
@@ -197,9 +197,9 @@ Sou_2026_siremadlin <- function() {
     # Data S1 ODEs (ProlS -> prol, ProlR -> prol_res, T1..T3 ->
     # transit1..3, Circ -> circ)
     d/dt(prol) <- kprol * prol * (circ0 / circ)^gamma -
-      ktr_plt * (1 + edrug) * prol - ksr * prol
+      ktr_plt * (1 + edrug) * prol - k_sensitive_nonresponsive * prol
     d/dt(prol_res) <- kprol * prol_res * (circ0 / circ)^gamma -
-      ktr_plt * prol_res + ksr * prol
+      ktr_plt * prol_res + k_sensitive_nonresponsive * prol
     d/dt(transit1) <- ktr_plt * (prol + prol_res) - ktr_plt * transit1
     d/dt(transit2) <- ktr_plt * transit1 - ktr_plt * transit2
     d/dt(transit3) <- ktr_plt * transit2 - ktr_plt * transit3

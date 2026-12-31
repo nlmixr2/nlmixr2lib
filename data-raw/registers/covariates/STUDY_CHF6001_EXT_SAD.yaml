@@ -1,0 +1,17 @@
+names:
+- STUDY_CHF6001_EXT_SAD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = record from the single-ascending-dose part of the tanimilast (CHF6001)
+  Extension study CCD-06001AA1-08 (healthy volunteers, single doses via NEXThaler
+  in crossover periods), 0 = the Extension multiple-ascending-dose part or the first-in-human
+  study. Subject-level (time-fixed).
+reference_category: 0 (any other study part).
+example_models: Jolling_2019_tanimilast_QTcF.R
+notes: Member of the `STUDY_<id>` auto-approve family. Captures a cohort imbalance
+  in baseline QTcF (Jolling 2019 Table S1 mean 422.61 ms versus 398.6-408.7 ms in
+  the other three parts), not a design effect.
+gloss: canonical for the tanimilast (CHF6001) Extension-study single-ascending-dose
+  part indicator
+section: In-vitro signaling-network perturbation inputs

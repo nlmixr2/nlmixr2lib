@@ -81,7 +81,7 @@ All three files are therefore deterministic.
 | Total hepatic outflow `q_liver` = hepatic artery + gut + spleen | mouse 0.03352, rat 0.23111, human 24.3444 | Table 1 row "Liver"; the flows balance against cardiac output only under this reading (checked below) |
 | Gut (portal tributary) flow `q_gut` | 0.02498 / 0.14689 / 12.263 | Table 1 row "ACAT gut" (volume printed as "-") |
 | Kp, all tissues, all species | lung 0.52, adipose 0.1, muscle 0.25, liver 0.81, spleen 0.41, heart 0.23, brain 0.11, kidney 6.87, skin 0.89, reproductive organ 0.5, red marrow 0.47, yellow marrow 0.25, rest of body 0.5 | Table 3, column "The K p values used in PBPK models" |
-| Blood-to-plasma ratio `bp` | 1 | Table 2 |
+| Blood-to-plasma ratio `bpr` | 1 | Table 2 |
 | Renal clearance `cl_renal` (L/h) | 0.031 / 0.18 / 8.50 | Table 2, "Clearance (L/h)" |
 | Renal clearance acts on arterial plasma perfusing the kidney | -- | Methods ("the kidney was designed as the elimination organ"); Limitations ("just the CL was added in the kidney"); confirmed by the human kidney:plasma Cmax ratio (below) |
 | Plasma unbound fraction | 71.9% (not used by the equations) | Table 2 |
@@ -125,7 +125,7 @@ hepatic-artery flow.
 
 ## Steady-state volume of distribution
 
-For a perfusion-limited model with `bp = 1`, Vss is the blood volume plus the
+For a perfusion-limited model with `bpr = 1`, Vss is the blood volume plus the
 Kp-weighted sum of the tissue volumes.
 
 ```{r vss}

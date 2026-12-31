@@ -58,16 +58,14 @@ Bins_2019_pazopanib <- function() {
       description = "Pazopanib amount of the current administration (mg)",
       units = "mg",
       type = "continuous",
-      reference_category = "200 mg (relative bioavailability = 1)",
-      notes = "Drives the dose-dependent relative bioavailability 1 - Emax * (DOSE - 200) / (ED50 + DOSE - 200). Per administration: 400 for 400 mg twice daily. Doses in the source data ranged 200-1000 mg once daily (Yu 2017 Table 1 also lists 1200 mg).",
+      notes = "Drives the dose-dependent relative bioavailability 1 - Emax * (DOSE - 200) / (ED50 + DOSE - 200). Per administration: 400 for 400 mg twice daily. Doses in the source data ranged 200-1000 mg once daily (Yu 2017 Table 1 also lists 1200 mg). Reference: 200 mg (relative bioavailability = 1).",
       source_name = "DOSE"
     ),
     T_FIRSTDOSE = list(
       description = "Time since the first pazopanib dose of the treatment course (h)",
       units = "h",
       type = "continuous",
-      reference_category = "0 at the first dose",
-      notes = "The control stream uses the NONMEM TIME data item in TVF1 = 1 - DCRP + DCRP * EXP(-LAMBDA * TIME); the decay rate is printed per day and divided by 24 in $PK, so TIME is in hours since the start of treatment. When a simulation starts at the first dose, set T_FIRSTDOSE equal to the model time.",
+      notes = "The control stream uses the NONMEM TIME data item in TVF1 = 1 - DCRP + DCRP * EXP(-LAMBDA * TIME); the decay rate is printed per day and divided by 24 in $PK, so TIME is in hours since the start of treatment. When a simulation starts at the first dose, set T_FIRSTDOSE equal to the model time. Reference: 0 at the first dose.",
       source_name = "TIME"
     ),
     OCC = list(
@@ -109,7 +107,7 @@ Bins_2019_pazopanib <- function() {
     # CYP3A4*22: Ppop = theta_x * theta_y^pg (Bins 2019 Methods equation).
     # Table 4 prints the carrier clearance (0.18 L/h, RSE 18%) rather than the
     # multiplier THETA(13); theta_y = 0.18 / 0.28.
-    e_snp_cyp3a4_rs35599367_cl <- 0.642857; label("Multiplicative effect of CYP3A4*22 carriage on clearance (unitless)") # Table 4 'Clearance CYP3A4*22' 0.18 L/h / 'Clearance' 0.28 L/h = 0.643 (36% lower; abstract '35% lower clearance'); control stream THETA(13) CYP3 as CL * THETA(13)**FL1
+    cov_snp_cyp3a4_rs35599367_cl <- 0.642857; label("Multiplicative effect of CYP3A4*22 carriage on clearance (unitless)") # Table 4 'Clearance CYP3A4*22' 0.18 L/h / 'Clearance' 0.28 L/h = 0.643 (36% lower; abstract '35% lower clearance'); control stream THETA(13) CYP3 as CL * THETA(13)**FL1
 
     # Relative bioavailability (Yu 2017 Eq. 3-5; control stream TVB, TVF1).
     lfdepot <- fixed(log(1)); label("Relative bioavailability at the 200 mg reference dose at the first dose (unitless)") # Yu 2017 Table 2 'rF200' 1 FIX; control stream TVB = 1 at DOSE = 200
@@ -165,7 +163,7 @@ Bins_2019_pazopanib <- function() {
     ka_fast <- exp(lka_fast + etalka_fast)
     ka_slow <- exp(lka_slow)
     tlag <- exp(ltlag)
-    cl <- exp(lcl + etalcl) * e_snp_cyp3a4_rs35599367_cl^SNP_CYP3A4_RS35599367
+    cl <- exp(lcl + etalcl) * cov_snp_cyp3a4_rs35599367_cl^SNP_CYP3A4_RS35599367
     vc <- exp(lvc)
     q <- exp(lq)
     vp <- exp(lvp + etalvp)

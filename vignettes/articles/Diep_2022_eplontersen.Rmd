@@ -93,7 +93,7 @@ concentrations are in mg/dL; time is in hours.
 | IIV%BL  = 31.8% CV   | omega^2 = log(0.318^2 + 1) = 0.09633 | Diep 2022 Table 3 |
 | IIV%kout = 46.2% CV  | omega^2 = log(0.462^2 + 1) = 0.19346 | Diep 2022 Table 3 |
 | IIV%IC50 = 82.9% CV  | omega^2 = log(0.829^2 + 1) = 0.52309 | Diep 2022 Table 3 |
-| Residual on Cc       | proportional, sqrt(0.0851) = 0.2917 (sigma^2_add on log-transformed PK = 0.0851) | Diep 2022 Table 2 |
+| Residual on Cc       | lognormal, sqrt(0.0851) = 0.2917 (sigma^2_add on log-transformed PK = 0.0851)    | Diep 2022 Table 2 |
 | Residual on ttr      | proportional, sqrt(0.0368) = 0.1918 (sigma^2_prop on linear TTR = 0.0368)         | Diep 2022 Table 3 |
 
 # Covariate column naming
@@ -105,7 +105,7 @@ concentrations are in mg/dL; time is in hours.
 | Injection site (arm vs abdomen)        | `INJSITE_ARM`               | 1 = arm, 0 = abdomen (abdomen is the universal SC reference site). The model encodes ka_ab as the typical-value reference and (lka_arm - lka_ab) as the additive log shift when INJSITE_ARM = 1. |
 
 `INJSITE_ARM` is added to the canonical register in
-`inst/references/covariate-columns.md` alongside this model. `BW` and
+`data-raw/registers/covariates/` alongside this model. `BW` and
 `LBM` are pre-existing canonicals.
 
 # Virtual cohort

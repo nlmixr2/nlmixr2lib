@@ -80,22 +80,22 @@ Baek_2014_cyclosporine <- function() {
   ini({
     lkel <- log(0.254); label("Elimination rate constant k (1/h)") # Table 3: k = 0.254 1/h (RSE 3.11%)
     lvc <- log(142); label("Apparent central volume V2/F at 60 kg and 41.2 years, POD 2 bioavailability (L)") # Table 3: COV2 = 142 L (RSE 3.49%)
-    e_wt_vc <- 0.689; label("Power exponent of (WT / 60) on V2/F (unitless)") # Table 3: EWTV = 0.689 (RSE 16.5%)
-    e_age_vc <- -0.227; label("Power exponent of (AGE / 41.2) on V2/F (unitless)") # Table 3: EAGV = -0.227 (RSE 30.8%)
+    cov_wt_vc <- 0.689; label("Power exponent of (WT / 60) on V2/F (unitless)") # Table 3: EWTV = 0.689 (RSE 16.5%)
+    cov_age_vc <- -0.227; label("Power exponent of (AGE / 41.2) on V2/F (unitless)") # Table 3: EAGV = -0.227 (RSE 30.8%)
     lvp <- log(236); label("Apparent peripheral volume V3/F (L)") # Table 3: V3 = 236 L (RSE 11.4%)
     lq <- log(24.9); label("Apparent intercompartmental clearance Q/F (L/h)") # Table 3: Q = 24.9 L/h (RSE 6.73%)
 
     lka <- log(1.09); label("Absorption rate constant ka on POD 2 (1/h)") # Table 3: INKA = 1.09 1/h (RSE 16.5%)
-    e_pod3_ka <- 4.56; label("Multiplicative change in ka on POD 3 relative to POD 2 (unitless)") # Table 3: D3KA = 4.56 (RSE 28.1%)
-    e_pod7_ka <- fixed(1); label("Multiplicative change in ka on POD 7 relative to POD 3 (unitless)") # Table 3: D7KA = 1 (fixed), kept to carry its BSV
+    cov_pod3_ka <- 4.56; label("Multiplicative change in ka on POD 3 relative to POD 2 (unitless)") # Table 3: D3KA = 4.56 (RSE 28.1%)
+    cov_pod7_ka <- fixed(1); label("Multiplicative change in ka on POD 7 relative to POD 3 (unitless)") # Table 3: D7KA = 1 (fixed), kept to carry its BSV
 
     ltlag <- log(0.811); label("Absorption lag time on POD 2 (h)") # Table 3: INLA = 0.811 h (RSE 3.52%)
-    e_pod3_tlag <- 1.15; label("Multiplicative change in lag time on POD 3 relative to POD 2 (unitless)") # Table 3: D3LA = 1.15 (RSE 3.78%)
+    cov_pod3_tlag <- 1.15; label("Multiplicative change in lag time on POD 3 relative to POD 2 (unitless)") # Table 3: D3LA = 1.15 (RSE 3.78%)
 
     lfdepot <- fixed(log(1)); label("Relative oral bioavailability on POD 2; reference (fraction)") # Table 3: F1 = 1 on POD 2
-    e_pod3_fdepot <- 1.09; label("Relative bioavailability on POD 3 versus POD 2 (unitless)") # Table 3: D3F1 = 1.09 (RSE 2.57%)
-    e_pod7_fdepot <- 0.807; label("Relative bioavailability on POD 7 versus POD 3 at 41.2 years (unitless)") # Table 3: T7F1 = 0.807 (RSE 3.45%)
-    e_age_pod7_fdepot <- -0.293; label("Power exponent of (AGE / 41.2) on the POD 7 bioavailability change (unitless)") # Table 3: EAGF = -0.293 (RSE 40.1%)
+    cov_pod3_fdepot <- 1.09; label("Relative bioavailability on POD 3 versus POD 2 (unitless)") # Table 3: D3F1 = 1.09 (RSE 2.57%)
+    cov_pod7_fdepot <- 0.807; label("Relative bioavailability on POD 7 versus POD 3 at 41.2 years (unitless)") # Table 3: T7F1 = 0.807 (RSE 3.45%)
+    cov_age_pod7_fdepot <- -0.293; label("Power exponent of (AGE / 41.2) on the POD 7 bioavailability change (unitless)") # Table 3: EAGF = -0.293 (RSE 40.1%)
 
     # Table 3 reports between-subject variability as CV%; no definition is
     # given, so the exact log-normal conversion omega^2 = log(1 + CV^2) is used.
@@ -107,14 +107,14 @@ Baek_2014_cyclosporine <- function() {
       log(1 + 0.671^2)
     ) # Table 3: BSV V2 13.4%, V3 67.1%, correlation V2~V3 0.523
     etalq ~ log(1 + 0.354^2) # Table 3: BSV Q 35.4%
-    etalka + etae_pod3_ka ~ c(
+    etalka + etacov_pod3_ka ~ c(
       log(1 + 1.36^2),
       -0.571 * sqrt(log(1 + 1.36^2) * log(1 + 1.74^2)),
       log(1 + 1.74^2)
     ) # Table 3: BSV INKA 136%, D3KA 174%, correlation INKA~D3KA -0.571
-    etae_pod7_ka ~ log(1 + 2.68^2) # Table 3: BSV D7KA 268%
-    etae_pod3_fdepot ~ log(1 + 0.128^2) # Table 3: BSV D3F1 12.8%
-    etae_pod7_fdepot ~ log(1 + 0.212^2) # Table 3: BSV D7F1 21.2%
+    etacov_pod7_ka ~ log(1 + 2.68^2) # Table 3: BSV D7KA 268%
+    etacov_pod3_fdepot ~ log(1 + 0.128^2) # Table 3: BSV D3F1 12.8%
+    etacov_pod7_fdepot ~ log(1 + 0.212^2) # Table 3: BSV D7F1 21.2%
 
     propSd <- 0.23; label("Proportional residual error (fraction)") # Table 3: sigma1 (proportional) = 0.23 (RSE 2.18%)
   })
@@ -125,21 +125,21 @@ Baek_2014_cyclosporine <- function() {
     pod7 <- POD >= 7
 
     kel <- exp(lkel)
-    vc <- exp(lvc + etalvc) * (WT / 60)^e_wt_vc * (AGE / 41.2)^e_age_vc
+    vc <- exp(lvc + etalvc) * (WT / 60)^cov_wt_vc * (AGE / 41.2)^cov_age_vc
     vp <- exp(lvp + etalvp)
     q <- exp(lq + etalq)
 
     ka <- exp(lka + etalka) *
-      (e_pod3_ka * exp(etae_pod3_ka))^pod3 *
-      (e_pod7_ka * exp(etae_pod7_ka))^pod7
+      (cov_pod3_ka * exp(etacov_pod3_ka))^pod3 *
+      (cov_pod7_ka * exp(etacov_pod7_ka))^pod7
 
     # Table 3 defines the lag time on POD 2 and POD 3 only; POD 7 keeps the
     # POD 3 value (no D7LA term).
-    tlag <- exp(ltlag) * e_pod3_tlag^pod3
+    tlag <- exp(ltlag) * cov_pod3_tlag^pod3
 
     fdepot <- exp(lfdepot) *
-      (e_pod3_fdepot * exp(etae_pod3_fdepot))^pod3 *
-      (e_pod7_fdepot * (AGE / 41.2)^e_age_pod7_fdepot * exp(etae_pod7_fdepot))^pod7
+      (cov_pod3_fdepot * exp(etacov_pod3_fdepot))^pod3 *
+      (cov_pod7_fdepot * (AGE / 41.2)^cov_age_pod7_fdepot * exp(etacov_pod7_fdepot))^pod7
 
     k12 <- q / vc
     k21 <- q / vp

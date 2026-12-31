@@ -79,12 +79,12 @@ in-file comment naming its source location. They are collected here for review.
 | `TVCL = theta1 * (Scr/42.25)^theta3 * (PcysC/0.7738)^theta4 * (BW/35.70)^theta5 * (1 - theta6 * MES)` | n/a | Table 2, "Clearance (CL) (mL/min)" row |
 | `TVV = theta7 * BW * (1 - theta8 * MES)` | n/a | Table 2, "Volume of distribution (V) (mL)" row |
 | `lcl` (theta1) | 80.8 mL/min (+/- 3.1) | Table 2 |
-| `e_creat_cl` (theta3) | -0.568 (+/- 0.156) | Table 2 |
-| `e_cysc_cl` (theta4) | -0.295 (+/- 0.168) | Table 2 |
-| `e_wt_cl` (theta5) | +1.06 (+/- 0.145) | Table 2 |
-| `e_tracer_tc99m_dtpa_cl` (theta6) | -0.009 (+/- 0.114) | Table 2; restated in Results and in Table 3 row 1 |
+| `cov_creat_cl` (theta3) | -0.568 (+/- 0.156) | Table 2 |
+| `cov_cysc_cl` (theta4) | -0.295 (+/- 0.168) | Table 2 |
+| `cov_wt_cl` (theta5) | +1.06 (+/- 0.145) | Table 2 |
+| `cov_tracer_tc99m_dtpa_cl` (theta6) | -0.009 (+/- 0.114) | Table 2; restated in Results and in Table 3 row 1 |
 | `lvc` (theta7) | 256 mL/kg (+/- 20) | Table 2 |
-| `e_tracer_tc99m_dtpa_vc` (theta8) | +0.017 (+/- 0.143) | Table 2; restated in Results |
+| `cov_tracer_tc99m_dtpa_vc` (theta8) | +0.017 (+/- 0.143) | Table 2; restated in Results |
 | `etalcl` | 11% CV -> variance log(0.11^2 + 1) | Table 2, "Interindividual variability (CV%)" under the CL block; Table 3 row 1 |
 | `etalvc` | 20.9% CV -> variance log(0.209^2 + 1) | Table 2, "Interindividual variability (CV%)" under the V block |
 | `etaiov_cl_1` .. `etaiov_cl_5` | 14.5% CV -> variance log(0.145^2 + 1) | Table 2, "Interoccasion variability (CV%)"; Methods "Interoccasion variability of CL was included" |
@@ -102,11 +102,11 @@ theta <- setNames(ui$theta, names(ui$theta))
 stopifnot(
   isTRUE(all.equal(unname(exp(theta[["lcl"]])), 80.8)),
   isTRUE(all.equal(unname(exp(theta[["lvc"]])), 256)),
-  isTRUE(all.equal(unname(theta[["e_creat_cl"]]), -0.568)),
-  isTRUE(all.equal(unname(theta[["e_cysc_cl"]]), -0.295)),
-  isTRUE(all.equal(unname(theta[["e_wt_cl"]]), 1.06)),
-  isTRUE(all.equal(unname(theta[["e_tracer_tc99m_dtpa_cl"]]), -0.009)),
-  isTRUE(all.equal(unname(theta[["e_tracer_tc99m_dtpa_vc"]]), 0.017)),
+  isTRUE(all.equal(unname(theta[["cov_creat_cl"]]), -0.568)),
+  isTRUE(all.equal(unname(theta[["cov_cysc_cl"]]), -0.295)),
+  isTRUE(all.equal(unname(theta[["cov_wt_cl"]]), 1.06)),
+  isTRUE(all.equal(unname(theta[["cov_tracer_tc99m_dtpa_cl"]]), -0.009)),
+  isTRUE(all.equal(unname(theta[["cov_tracer_tc99m_dtpa_vc"]]), 0.017)),
   isTRUE(all.equal(unname(theta[["propSd_cr51edta"]]), 0.0499)),
   isTRUE(all.equal(unname(theta[["propSd_tc99mdtpa"]]), 0.0718))
 )
@@ -133,11 +133,11 @@ n_child <- 200  # per tracer arm (cap: 200/arm)
 p <- list(
   cl_ref   = exp(theta[["lcl"]]),
   v_per_kg = exp(theta[["lvc"]]),
-  e_creat  = theta[["e_creat_cl"]],
-  e_cysc   = theta[["e_cysc_cl"]],
-  e_wt     = theta[["e_wt_cl"]],
-  e_tr_cl  = theta[["e_tracer_tc99m_dtpa_cl"]],
-  e_tr_v   = theta[["e_tracer_tc99m_dtpa_vc"]]
+  e_creat  = theta[["cov_creat_cl"]],
+  e_cysc   = theta[["cov_cysc_cl"]],
+  cov_wt     = theta[["cov_wt_cl"]],
+  e_tr_cl  = theta[["cov_tracer_tc99m_dtpa_cl"]],
+  e_tr_v   = theta[["cov_tracer_tc99m_dtpa_vc"]]
 )
 # Centering constants as printed in the Table 2 equation.
 ref <- list(creat = 42.25, cysc = 0.7738, wt = 35.70)
@@ -146,7 +146,7 @@ ref <- list(creat = 42.25, cysc = 0.7738, wt = 35.70)
 # below as a cross-check on the packaged model() block.
 tvcl <- function(CREAT, CYSC, WT, MES) {
   p$cl_ref * (CREAT / ref$creat)^p$e_creat * (CYSC / ref$cysc)^p$e_cysc *
-    (WT / ref$wt)^p$e_wt * (1 - p$e_tr_cl * MES)
+    (WT / ref$wt)^p$cov_wt * (1 - p$e_tr_cl * MES)
 }
 tvv <- function(WT, MES) p$v_per_kg * WT * (1 - p$e_tr_v * MES)
 

@@ -1,0 +1,23 @@
+names:
+- TUMTP_PCNSL
+type: binary
+scope: specific
+units: (binary)
+description: 1 = primary central nervous system lymphoma (PCNSL), an extranodal non-Hodgkin
+  lymphoma (almost always diffuse large B-cell histology) confined to the brain, spinal
+  cord, leptomeninges or eyes; 0 = otherwise. Time-fixed per subject.
+reference_category: 0. In `Cheng_2021_avadomide.R` the typical-value reference is
+  the healthy subject (every `TUMTP_*` indicator = 0).
+source_aliases:
+- alias: PCNSL
+  note: '`PCNSL` level of a categorical tumor-type column (Cheng 2021 Table 1 ''Tumor''
+    row) -- decompose into `TUMTP_PCNSL = as.integer(tumor == "PCNSL")`.'
+  from: bullet
+example_models: Cheng_2021_avadomide.R
+notes: 'Follows the `TUMTP_<type>` pattern. Distinct from `TUMTP_CNS_PRIM`, the umbrella
+  for primary CNS tumours that pools glioma with other brain and spinal-cord histologies,
+  and from `TUMTP_DLBCL`: a paper that codes PCNSL as its own level alongside DLBCL
+  treats the two as mutually exclusive, so a PCNSL patient has `TUMTP_DLBCL = 0` even
+  though the histology is usually diffuse large B-cell.'
+gloss: canonical for primary CNS lymphoma tumor-type indicator
+section: Oncology

@@ -89,16 +89,16 @@ Dias_2026_vildagliptin_human <- function() {
     lvc <- fixed(log(1.11)); label("Rat central volume V1 per kg (L/kg)") # Table 1: V1 = 1.11 L/kg
     lq <- fixed(log(2.61)); label("Rat central-peripheral clearance Q1, diabetic, per kg (L/h/kg)") # Table 1: Q1,diabetic = 2.61 L/h/kg
     lvp <- fixed(log(1.85)); label("Rat peripheral volume V2 per kg (L/kg)") # Table 1: V2 = 1.85 L/kg
-    lclin_muscle <- fixed(log(2.09)); label("Rat influx clearance central to muscle per kg (L/h/kg)") # Table 1: Qin,muscle = 2.09 L/h/kg
-    lclef_muscle <- fixed(log(14.3)); label("Rat efflux clearance muscle to central per kg (L/h/kg)") # Table 1: Qout,muscle = 14.3 L/h/kg
+    lcl_muscle_influx <- fixed(log(2.09)); label("Rat influx clearance central to muscle per kg (L/h/kg)") # Table 1: Qin,muscle = 2.09 L/h/kg
+    lcl_muscle_efflux <- fixed(log(14.3)); label("Rat efflux clearance muscle to central per kg (L/h/kg)") # Table 1: Qout,muscle = 14.3 L/h/kg
     lv_muscle <- fixed(log(2.55)); label("Rat muscle compartment volume V3 per kg (L/kg)") # Table 1: V3 = 2.55 L/kg
-    lclin_liver <- fixed(log(2.5)); label("Rat influx clearance central to liver per kg (L/h/kg)") # Table 1: Qin,liver = 2.5 L/h/kg
-    lclef_liver <- fixed(log(19.7)); label("Rat efflux clearance liver to central, diabetic, per kg (L/h/kg)") # Table 1: Qout,liver,diabetic = 19.7 L/h/kg
+    lcl_liver_influx <- fixed(log(2.5)); label("Rat influx clearance central to liver per kg (L/h/kg)") # Table 1: Qin,liver = 2.5 L/h/kg
+    lcl_liver_efflux <- fixed(log(19.7)); label("Rat efflux clearance liver to central, diabetic, per kg (L/h/kg)") # Table 1: Qout,liver,diabetic = 19.7 L/h/kg
     lv_liver <- fixed(log(0.856)); label("Rat liver compartment volume V4 per kg (L/kg)") # Table 1: V4 = 0.856 L/kg
 
     # Allometric exponents (Methods 'Allometry', after Equation 2).
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on every clearance (unitless)") # Methods 'Allometry': b = 0.75 for clearance parameters
-    e_wt_vc <- fixed(1); label("Allometric exponent on every volume (unitless)") # Methods 'Allometry': b = 1 for volumes
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on every clearance (unitless)") # Methods 'Allometry': b = 0.75 for clearance parameters
+    cov_wt_vc <- fixed(1); label("Allometric exponent on every volume (unitless)") # Methods 'Allometry': b = 1 for volumes
 
     # Oral absorption from Landersdorfer 2012 (Methods 'Allometry').
     lktr <- fixed(log(1.26)); label("First absorption step depot to transit, Ka1 (1/h)") # Methods 'Allometry': Ka1 = 1.26 h-1 (Landersdorfer 2012)
@@ -114,18 +114,18 @@ Dias_2026_vildagliptin_human <- function() {
     # Equation 2 on the absolute rat parameter (per-kg value x wt_rat).
     # wt_rat = 0.35 kg reproduces Table S2; see covariateData$WT.
     wt_rat <- 0.35
-    scale_cl <- wt_rat * (WT / wt_rat)^e_wt_cl
-    scale_v <- wt_rat * (WT / wt_rat)^e_wt_vc
+    scale_cl <- wt_rat * (WT / wt_rat)^cov_wt_cl
+    scale_v <- wt_rat * (WT / wt_rat)^cov_wt_vc
 
     cl <- exp(lcl) * scale_cl
     vc <- exp(lvc) * scale_v
     q <- exp(lq) * scale_cl
     vp <- exp(lvp) * scale_v
-    clin_muscle <- exp(lclin_muscle) * scale_cl
-    clef_muscle <- exp(lclef_muscle) * scale_cl
+    cl_muscle_influx <- exp(lcl_muscle_influx) * scale_cl
+    cl_muscle_efflux <- exp(lcl_muscle_efflux) * scale_cl
     v_muscle <- exp(lv_muscle) * scale_v
-    clin_liver <- exp(lclin_liver) * scale_cl
-    clef_liver <- exp(lclef_liver) * scale_cl
+    cl_liver_influx <- exp(lcl_liver_influx) * scale_cl
+    cl_liver_efflux <- exp(lcl_liver_efflux) * scale_cl
     v_liver <- exp(lv_liver) * scale_v
 
     ktr <- exp(lktr)
@@ -136,10 +136,10 @@ Dias_2026_vildagliptin_human <- function() {
     # Two sequential first-order absorption steps, then Equations 4-7.
     d/dt(depot) <- -ktr * depot
     d/dt(transit1) <- ktr * depot - ka * transit1
-    d/dt(central) <- ka * transit1 + q / vp * peripheral1 + clef_muscle / v_muscle * muscle + clef_liver / v_liver * liver - (cl / vc + q / vc + clin_muscle / vc + clin_liver / vc) * central
+    d/dt(central) <- ka * transit1 + q / vp * peripheral1 + cl_muscle_efflux / v_muscle * muscle + cl_liver_efflux / v_liver * liver - (cl / vc + q / vc + cl_muscle_influx / vc + cl_liver_influx / vc) * central
     d/dt(peripheral1) <- q / vc * central - q / vp * peripheral1
-    d/dt(muscle) <- clin_muscle / vc * central - clef_muscle / v_muscle * muscle
-    d/dt(liver) <- clin_liver / vc * central - clef_liver / v_liver * liver
+    d/dt(muscle) <- cl_muscle_influx / vc * central - cl_muscle_efflux / v_muscle * muscle
+    d/dt(liver) <- cl_liver_influx / vc * central - cl_liver_efflux / v_liver * liver
 
     f(depot) <- exp(lfdepot)
 

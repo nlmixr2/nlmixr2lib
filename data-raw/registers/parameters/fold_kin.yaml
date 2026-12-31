@@ -1,0 +1,10 @@
+names:
+- fold_kin
+type: paper-named-param
+role: Unitless factor multiplying the zero-order production rate `kin` of an endogenous
+  species to represent a pathological increase in production (1 = normal).
+example_models: Levitt_2023_bilirubin.R
+notes: A scenario input held at 1, not an estimate. Ratified 2026-12-10 with the Levitt
+  2023 extraction.
+gloss: canonical fold multiplier on an endogenous production rate
+section: Paper-named mechanistic parameters

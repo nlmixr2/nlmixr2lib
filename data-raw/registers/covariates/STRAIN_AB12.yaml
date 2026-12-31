@@ -1,0 +1,19 @@
+names:
+- STRAIN_AB12
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary within-species bacterial-strain indicator: 1 = the in-vitro experiment
+  used *A. baumannii* clinical isolate AB12 (SE clone; Public Health England collection),
+  0 = the experiment used another strain of the same species. Time-fixed (per experiment).'
+reference_category: 0 (in Phee 2019 the reference group is AB14, ATCC 19606, AB16
+  and AB315; AB205 has its own indicator `STRAIN_AB205`).
+source_aliases:
+- alias: AB12
+  note: strain label `AB12` (Phee 2019 Table 2).
+  from: header
+example_models: Phee_2019_colistin_fusidicAcid.R
+notes: Member of the `STRAIN_<GROUP>` family; see `STRAIN_AB205` for the bacterial-isolate
+  use of the family and the caveat on reusing laboratory isolate labels.
+gloss: canonical for *Acinetobacter baumannii* clinical isolate AB12 indicator
+section: Receptor-binding ligand selection and pharmacological-chain inputs

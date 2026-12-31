@@ -1,0 +1,21 @@
+names:
+- DOSE_GLARGINE_U
+type: continuous
+scope: specific
+units: U
+description: 'Units of insulin glargine in the current subcutaneous injection. Time-varying
+  in a repeated regimen: carries the units of the most recent glargine injection;
+  0 before the first one. Units: international units.'
+source_aliases:
+- alias: Dose_Glar
+  note: '`Dose_Glar` -- Tham 2017 Supplement Methods.'
+  from: bullet
+example_models: Tham_2017_insulin.R
+notes: 'Reference: enters as `F = (DOSE_GLARGINE_U / 35)^theta1` (theta1 = -0.300)
+  on glargine relative bioavailability in `Tham_2017_insulin.R`; reference 35 U. A
+  value of 0 (no glargine given) falls back to the 35 U reference. Follows the `DOSE_<DRUG>_<UNITS>`
+  auto-approve family. A covariate rather than `podo()` because a premix or a multi-product
+  regimen doses several compartments at once and the effect must read the glargine
+  units only.'
+gloss: canonical for the insulin glargine units of the current injection
+section: Drug exposure metrics

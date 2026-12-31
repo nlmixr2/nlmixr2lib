@@ -1,0 +1,25 @@
+names:
+- uv4b
+role: UV-4B (N-(9'-methoxynonyl)-1-deoxynojirimycin hydrochloride, an iminosugar alpha-glucosidase
+  I/II inhibitor) drug-name suffix for multi-drug combination models in which neither
+  co-administered agent is a metabolite of the other, scoping drug-specific PD parameters
+  (`lec50_uv4b`, `hill_uv4b`) and any future PK states (`central_uv4b`, `Cc_uv4b`).
+source_aliases:
+- alias: D1
+  note: '`D1`, `1` (`EC50, D1`, `m1`) -- Franco 2023 Section 2.4 Eq. 1 and Table 2.'
+  from: header
+- alias: '1'
+  note: '`D1`, `1` (`EC50, D1`, `m1`) -- Franco 2023 Section 2.4 Eq. 1 and Table 2.'
+  from: header
+- alias: m1
+  note: '`D1`, `1` (`EC50, D1`, `m1`) -- Franco 2023 Section 2.4 Eq. 1 and Table 2.'
+  from: header
+example_models:
+- Franco_2023_uv4b_eidd1931_beta.R
+- Franco_2023_uv4b_eidd1931_omicron.R
+- Franco_2023_uv4b_eidd1931_delta.R
+notes: Ratified by the maintainers 2026-12-19 (PMC10224493). Paired with `eidd1931`
+  and matches the covariate token in `CONC_UV4B_MGL`. A standalone single-drug model
+  of UV-4B keeps bare canonical parameter names.
+gloss: canonical UV-4B sibling-drug suffix
+section: Antiviral combination sibling-drug suffixes

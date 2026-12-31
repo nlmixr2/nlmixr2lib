@@ -1,0 +1,37 @@
+names:
+- lkadair1
+- kadair1
+- lkadair2
+- kadair2
+type: paper-named-param
+role: The two denominator constants of an Adair biphasic (bell-shaped) drug-effect
+  function, `Sd = Smax * C / (kadair1 + C + kadair2 * C^2)`. `kadair1` is the LINEAR
+  denominator constant and carries concentration units; `kadair2` is the QUADRATIC
+  self-inhibition constant and carries RECIPROCAL concentration units, and it is the
+  term that creates the descending limb, so the effect peaks at `C = sqrt(kadair1
+  / kadair2)`. Both are strictly positive and are log-transformed in `ini()` as `lkadair1`
+  / `lkadair2`, bare inside `model()`. `Smax` uses the existing `lsmax` / `smax` naming.
+  Use this family for any biphasic concentration-response of Adair or substrate-inhibition
+  shape, not only for the glucose-insulin case.
+source_aliases:
+- alias: k1
+  note: '`k1` / `k2` -- Gao 2012 eq. 7 and Table 4 ("First receptor binding constant",
+    "Second receptor binding constant").'
+  from: bullet
+example_models: Gao_2012_exenatide_glucose_insulin_rat.R
+notes: 'Ratified 2026-09-02 (PMC3336795). The `adair` infix is load-bearing and deliberately
+  NOT the paper''s bare `k1` / `k2`: this register already carries `k1` and `k2` as
+  the ASSOCIATION and DISSOCIATION rate constants of reversible binding, which are
+  1/(conc*time) and 1/time, so reusing them here would give one name two dimensionalities
+  -- and the numbered pair would additionally be read as the `k12` / `k21` micro-constants.
+  The two constants are numbered rather than role-named (`kadair` / `kadair_inh` was
+  the rejected alternative) to keep the direct visual mapping onto the paper''s printed
+  `k1` / `k2`; the role is recorded in the `label()`. Reusing `km` for `kadair1` was
+  also considered and declined because `km` denotes a true Michaelis constant of a
+  saturable process, whereas `kadair1` is a denominator coefficient of a stimulation
+  factor. Note that the paper''s own mechanistic reading of the two constants (Discussion:
+  a 1:1 complex that may dissociate or bind a second drug molecule) is an interpretation
+  of an empirical fit, not a separately identified binding model -- the TMDD `kon`
+  / `koff` of the same paper are the real binding constants.'
+gloss: canonical constants of the Adair biphasic effect function
+section: Paper-named mechanistic parameters

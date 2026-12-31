@@ -1,0 +1,10 @@
+names:
+- plcginhibitor
+role: 'Suffix for a hypothetical (unnamed) phospholipase C-gamma inhibitor in a combination
+  model: its one-compartment plasma state `central_plcginhibitor`, elimination rate
+  `lkel_plcginhibitor`, inhibition constant `lki_plcginhibitor` and output `Cc_plcginhibitor`.'
+example_models: Zhang_2014_sunitinib_vegfr_qsp.R
+notes: Spelled out because no INN or development code exists for the agent. A model
+  of a real PLC-gamma inhibitor should use that drug's INN instead.
+gloss: canonical generic PLC-gamma inhibitor sibling-drug suffix
+section: K-PD virtual drug compartments

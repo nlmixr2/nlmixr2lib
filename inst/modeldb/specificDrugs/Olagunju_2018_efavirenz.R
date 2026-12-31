@@ -74,14 +74,14 @@ Olagunju_2018_efavirenz <- function() {
     # reference (no variant alleles); the non-reference groups are encoded as
     # log-ratio multiplicative effects so that the single etalcl IIV applies
     # uniformly on the log-CL scale across all groups.
-    e_intermed_cl <- log(16.1 / 18.0) ; label("Log-ratio of intermediate-metaboliser CL/F vs fast-metaboliser reference (unitless)") # Olagunju 2018 Table 2 CL/F_Intermediate = 16.1 L/h (RSE 7%; 90% CI 15.1-18); log(16.1/18) = -0.1117
-    e_slow_cl     <- log(6.24 / 18.0) ; label("Log-ratio of slow-metaboliser CL/F vs fast-metaboliser reference (unitless)")         # Olagunju 2018 Table 2 CL/F_Slow = 6.24 L/h (RSE 11%; 90% CI 4.8-7.5); log(6.24/18) = -1.0593
+    cov_intermed_cl <- log(16.1 / 18.0) ; label("Log-ratio of intermediate-metaboliser CL/F vs fast-metaboliser reference (unitless)") # Olagunju 2018 Table 2 CL/F_Intermediate = 16.1 L/h (RSE 7%; 90% CI 15.1-18); log(16.1/18) = -0.1117
+    cov_slow_cl     <- log(6.24 / 18.0) ; label("Log-ratio of slow-metaboliser CL/F vs fast-metaboliser reference (unitless)")         # Olagunju 2018 Table 2 CL/F_Slow = 6.24 L/h (RSE 11%; 90% CI 4.8-7.5); log(6.24/18) = -1.0593
 
     # ---- Fixed allometric exponents on body weight (paper Methods paragraph 3) ----
     # "An allometric weight model for clearance parameters is given by CLwt = (WT/WTstd)^0.75
     #  and for volume parameters is given Vwt = (WT/WTstd)^1, where WTstd = 70 kg."
-    e_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F (unitless)") # Olagunju 2018 Methods paragraph 3
-    e_wt_vc <- fixed(1.0)  ; label("Allometric exponent of (WT/70) on V/F (unitless)")  # Olagunju 2018 Methods paragraph 3
+    cov_wt_cl <- fixed(0.75) ; label("Allometric exponent of (WT/70) on CL/F (unitless)") # Olagunju 2018 Methods paragraph 3
+    cov_wt_vc <- fixed(1.0)  ; label("Allometric exponent of (WT/70) on V/F (unitless)")  # Olagunju 2018 Methods paragraph 3
 
     # ---- IIV (diagonal omega; exponential errors, log-normal per equation 1) ----
     # Olagunju 2018 Methods equation 1: theta_i = theta_1 * exp(eta_i)
@@ -112,13 +112,13 @@ Olagunju_2018_efavirenz <- function() {
 
     # 2. Typical log-CL/F: fast-metaboliser reference + log-ratio shifts for the two
     #    non-reference groups (mutually exclusive indicators).
-    ltvcl <- lcl + e_intermed_cl * is_intermed + e_slow_cl * is_slow
+    ltvcl <- lcl + cov_intermed_cl * is_intermed + cov_slow_cl * is_slow
 
     # 3. Individual PK parameters with fixed-exponent allometric weight scaling
     #    (reference WT = 70 kg).
     ka <- exp(lka + etalka)
-    cl <- exp(ltvcl + etalcl) * (WT / 70)^e_wt_cl
-    vc <- exp(lvc + etalvc)   * (WT / 70)^e_wt_vc
+    cl <- exp(ltvcl + etalcl) * (WT / 70)^cov_wt_cl
+    vc <- exp(lvc + etalvc)   * (WT / 70)^cov_wt_vc
 
     # 4. Micro-constants
     kel <- cl / vc

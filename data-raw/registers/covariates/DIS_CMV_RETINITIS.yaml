@@ -1,0 +1,36 @@
+names:
+- DIS_CMV_RETINITIS
+type: binary
+scope: specific
+units: (binary)
+description: Binary indicator that a CMV-positive subject has CMV retinitis, i.e.
+  symptomatic end-organ CMV disease of the retina, as opposed to CMV positivity without
+  retinitis. 1 = CMV retinitis; 0 = CMV-positive without retinitis (in the founding
+  study, asymptomatic CMV urine shedding). Time-fixed per subject. Used when a population
+  PK analysis contrasts two CMV **presentations** inside a CMV-infected cohort, rather
+  than contrasting CMV-infected subjects against CMV-negative ones.
+reference_category: 0 (CMV-positive without retinitis; the complement group is defined
+  per-model -- in Yuen 1995 it is the 17 patients shedding CMV in urine).
+source_aliases:
+- alias: CMV
+  note: '`CMV` -- column name used in `Yuen_1995_ganciclovir.R` (Yang 2023 Table 3
+    footnote: "CMV: CMV = 0 for CMV-shedding patients and 0.41 for patients with CMV
+    retinitis"; the source folds the coefficient into the column''s coded value, so
+    store the canonical column as a plain 0 / 1 indicator and carry 0.41 as a named
+    `ini` parameter).'
+  from: bullet
+example_models: Yuen_1995_ganciclovir.R
+notes: 'This is a **within-CMV-positive** contrast and is therefore ORTHOGONAL to
+  `DIS_CMV`, which encodes transplant-recipient-with-CMV-infection versus a non-CMV
+  reference (healthy volunteer or phase I participant). Both can appear in one dataset,
+  and every subject in a `DIS_CMV_RETINITIS` cohort -- retinitis and non-retinitis
+  alike -- would carry `DIS_CMV = 1`; reusing `DIS_CMV` for the retinitis split would
+  overload it with incompatible semantics and would change the meaning of the published
+  reference THETA in `Sun_2023_maribavir.R`. If a future paper contrasts a different
+  symptomatic CMV site (colitis, pneumonitis, oesophagitis) against asymptomatic CMV
+  positivity, register a sibling canonical on the same pattern (e.g. `DIS_CMV_COLITIS`)
+  rather than widening this entry; if a paper pools several sites into a single "end-organ
+  disease" indicator, that is the point at which a `DIS_CMV_ORGAN` parent becomes
+  worth registering. Scope: specific, because the reference complement is paper-defined.'
+gloss: canonical for CMV-retinitis indicator within a CMV-positive cohort
+section: Disease state (cross-population indicators)

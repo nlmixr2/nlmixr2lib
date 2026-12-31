@@ -1,0 +1,33 @@
+names:
+- YEAR_PUB
+type: continuous
+scope: general
+units: year
+description: Calendar year of a trial (a four-digit year), a study-level characteristic
+  in a model-based meta-analysis used as a proxy for secular change in background
+  care. Continuous; one value per trial. Sources use either the publication year or
+  the year the trial was conducted; each model's `covariateData` notes state which
+  one its value is.
+source_aliases:
+- alias: YEAR_PUBLICATION
+  note: '`YEAR_PUBLICATION` -- Chen 2026 spelling (screened, not retained, in `Chen_2026_nsclc_os_mbma.R`;
+    publication year).'
+  from: bullet
+- alias: YEAR
+  note: '`YEAR`, `PUBYEAR`, `YEAR_TRIAL` -- common dataset column variants; map directly,
+    after confirming which year the source recorded.'
+  from: bullet
+example_models:
+- Leil_2021_rheumatoidArthritis_das28_mbma.R
+- Zierhut_2016_hcc_antiangiogenic_os_mbma.R
+notes: 'Reference: continuous. Leil 2021 centres it (log-transformed) at 2013, the
+  median publication year of its Supplementary Table S1 trials, because the data-set
+  median is not printed. MBMA / trial-design covariate, sibling of `N_ARM`. Publication
+  year lags conduct year by a few years, so do not pool values of the two kinds without
+  checking; a model with a steep year effect is sensitive to the difference. Ratified
+  2026-09-29 alongside the Leil 2021 RA DAS28 extraction: the operator chose the existing
+  Zierhut 2016 spelling over a separate `YEAR_TRIAL` canonical, with the year kind
+  recorded per model.'
+gloss: canonical for the calendar year of a trial in a model-based meta-analysis --
+  publication or conduct year, stated per model
+section: Formulation / assay / study

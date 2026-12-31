@@ -1,0 +1,24 @@
+names:
+- DIS_CD
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Crohn's disease patient, 0 = non-CD subject (e.g., healthy volunteer,
+  rheumatoid arthritis, systemic lupus erythematosus, or other indication). Time-fixed
+  per subject. Distinct from `IBD_CD`, which is a pooled-UC+CD discriminator with
+  UC as the reference category; `DIS_CD` is used when the complement group is a heterogeneous
+  non-IBD cohort rather than UC specifically.
+reference_category: 0 (non-CD subject; the complement group is paper-defined -- the
+  union of other cohorts pooled in the source analysis).
+example_models:
+- Li_2018_PF04236921.R
+- Ternant_2021_infliximab.R
+- Mohamed_2020_upadacitinib.R
+- FDA_2019_teduglutide.R
+- Passot_2016_infliximab.R
+notes: 'Use when a population PK model pools CD patients with a non-IBD reference
+  population and Crohn''s disease status is retained as a covariate. When the analysis
+  pools CD with UC only (and tests CD-vs-UC as a discriminator), use `IBD_CD` instead.
+  Scope: specific because the disease-pooling reference category is paper-defined.'
+gloss: canonical for Crohn's disease state indicator (multi-indication pooled analyses)
+section: Disease state (cross-population indicators)

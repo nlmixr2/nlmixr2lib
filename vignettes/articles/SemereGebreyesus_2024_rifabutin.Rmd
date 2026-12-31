@@ -108,11 +108,11 @@ the rifabutin-des-rifabutin model".
 | `lvc_desacetylrbn` | 43.0 L per 10 kg | Table 2, "Central volume of distribution, V C,M (L)" |
 | `lvp_desacetylrbn` | 241 L per 10 kg | Table 2, "Peripheral volume of distribution, V P,M (L)" |
 | `lq_desacetylrbn` | 44.4 L/h per 10 kg | Table 2, "Intercompartmental clearance, Q M (L/h)" |
-| `e_conmed_lpv_fdepot` | +1.58 (2.58-fold) | Table 2, "LPV/r effect on bioavailability (%)" = +158; Results "Covariate model" states 2.58-fold (1.93-3.46) |
-| `e_conmed_lpv_cl` | -1 (fixed) | Table 2, "LPV/r effect on rifabutin clearance (inhibitable CYP3A4 pathway) (%)" = "-100 fixed" |
-| `e_conmed_lpv_cl_desacetylrbn` | -0.766 | Table 2, "LPV/r effect on des-rifabutin clearance (%)" = -76.6 |
-| `e_waz_fdepot` | -0.26 per unit below -3 | Table 2, "ZWFA effect (each point below -3) on bioavailability (%)" = -26.0, footnote d |
-| `e_age_le3_ka` | -0.723 | Table 2, "Age effect (<=3 years old) on Ka (%)" = -72.3 |
+| `cov_conmed_lpv_fdepot` | +1.58 (2.58-fold) | Table 2, "LPV/r effect on bioavailability (%)" = +158; Results "Covariate model" states 2.58-fold (1.93-3.46) |
+| `cov_conmed_lpv_cl` | -1 (fixed) | Table 2, "LPV/r effect on rifabutin clearance (inhibitable CYP3A4 pathway) (%)" = "-100 fixed" |
+| `cov_conmed_lpv_cl_desacetylrbn` | -0.766 | Table 2, "LPV/r effect on des-rifabutin clearance (%)" = -76.6 |
+| `cov_waz_fdepot` | -0.26 per unit below -3 | Table 2, "ZWFA effect (each point below -3) on bioavailability (%)" = -26.0, footnote d |
+| `cov_age_le3_ka` | -0.723 | Table 2, "Age effect (<=3 years old) on Ka (%)" = -72.3 |
 | `etalcl` | omega^2 = 0.041956 | Table 2 rifabutin block, "BSV: 20.7" %CV; footnote b gives CV = sqrt(exp(omega^2) - 1) |
 | `etalcl_desacetylrbn` | omega^2 = 0.090630 | Table 2 des-rifabutin block, "BSV: 30.8" %CV |
 | `etaiov_fdepot_*` | omega^2 = 0.416709 | Table 2, "Bioavailability, F" -> "BOV: 71.9" %CV |
@@ -731,7 +731,7 @@ stopifnot(all(cmax_medians < 900))
   decrease" in children with a z-score below -3) and the -3 breakpoint, but
   neither the paper nor the supplement prints the equation, and the effect does
   not appear in the Figure S4 schematic. It is encoded here as the compounding
-  form `fdepot *= (1 + e_waz_fdepot)^max(0, -3 - WAZ)`, i.e. a factor of 0.74
+  form `fdepot *= (1 + cov_waz_fdepot)^max(0, -3 - WAZ)`, i.e. a factor of 0.74
   per z-score unit below -3. Reasons: it is the literal reading of "26% for each
   unit decrease"; it keeps bioavailability strictly positive, whereas the linear
   alternative `(1 + e * max(0, -3 - WAZ))` reaches zero at `WAZ = -6.85` and

@@ -30,7 +30,7 @@ Hyland_2008_maraviroc_hlm <- function() {
   # in the incubation is a state named after the species itself. `uk408027`
   # is the secondary-amine N-dealkylation product the paper calls UK-408,027;
   # it is not a registered metabolite suffix, so the parent + metabolite
-  # `<canonical>_<metab>` scheme in compartment-names.md does not apply.
+  # `<canonical>_<metab>` scheme in data-raw/registers/compartments/ does not apply.
   paper_specific_compartments <- c("maraviroc", "uk408027")
 
   compartmentData <- list(

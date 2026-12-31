@@ -1,0 +1,20 @@
+names:
+- DIS_EOSINOPHILIC_GRANULOMATOSIS_POLYANGIITIS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with eosinophilic granulomatosis with polyangiitis (EGPA,
+  formerly Churg-Strauss syndrome), 0 = not. Time-fixed per subject.
+reference_category: 0 (per-model complement group).
+source_aliases:
+- alias: hasEGPA
+  note: '`hasEGPA` -- used in `Zecchin_2026_depemokimab.R` (Zecchin 2026 Table 2).'
+  from: bullet
+- alias: EGPA
+  note: '`EGPA` -- the clinical abbreviation.'
+  from: bullet
+example_models: Zecchin_2026_depemokimab.R
+notes: Spelled out rather than the `EGPA` abbreviation, following the spelled-out
+  rule for multiword `DIS_` tokens.
+gloss: canonical for eosinophilic granulomatosis with polyangiitis disease-state indicator
+section: Disease state (cross-population indicators)

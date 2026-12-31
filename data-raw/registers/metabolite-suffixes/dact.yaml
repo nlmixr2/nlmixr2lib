@@ -1,0 +1,13 @@
+names:
+- dact
+role: Desacetylcefotaxime (DACT), the major active metabolite of cefotaxime (CTX)
+  formed by hepatic deacetylation. Used as a metabolite suffix in parent + metabolite
+  simultaneous popPK models where CTX and DACT are fitted jointly with the conventional
+  1:1 (CTX-equivalent) mass-balance assumption FDACT/CTX = 1.
+source_aliases:
+- alias: DACT
+  note: '`DACT` -- used in `Ahsman_2010_cefotaxime.R` (paper notation).'
+  from: bullet
+example_models: Ahsman_2010_cefotaxime.R
+gloss: canonical desacetylcefotaxime metabolite suffix
+section: Per-paper additions (2026-05-28 naming audit)

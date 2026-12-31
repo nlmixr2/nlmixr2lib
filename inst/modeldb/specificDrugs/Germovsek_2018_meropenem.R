@@ -92,10 +92,10 @@ Germovsek_2018_meropenem <- function() {
     # Allometric exponents (Germovsek 2018 Methods 'PK modelling': "weight
     # was included with allometric scaling (with exponents fixed to 1 for
     # central volume and 0.632 for CL)").
-    e_wt_cl  <- fixed(0.632); label("Allometric exponent on CL (unitless)")                    # Germovsek 2018 Methods: fixed at 0.632
-    e_wt_vc  <- fixed(1.000); label("Allometric exponent on Vc (unitless)")                    # Germovsek 2018 Methods: fixed at 1
-    e_wt_clcsf <- fixed(0.75); label("Allometric exponent on CL_CSF (unitless)")               # standard small-molecule renal-CL allometry assumed
-    e_wt_vcsf  <- fixed(1.000); label("Allometric exponent on Vcsf (unitless)")                # standard volume allometry
+    cov_wt_cl  <- fixed(0.632); label("Allometric exponent on CL (unitless)")                    # Germovsek 2018 Methods: fixed at 0.632
+    cov_wt_vc  <- fixed(1.000); label("Allometric exponent on Vc (unitless)")                    # Germovsek 2018 Methods: fixed at 1
+    cov_wt_clcsf <- fixed(0.75); label("Allometric exponent on CL_CSF (unitless)")               # standard small-molecule renal-CL allometry assumed
+    cov_wt_v_csf  <- fixed(1.000); label("Allometric exponent on Vcsf (unitless)")                # standard volume allometry
 
     # Rhodin renal-maturation Hill function (Germovsek 2018 Methods
     # reference 27): fmat = PMA^Hill / (Tmat50^Hill + PMA^Hill). Both
@@ -109,13 +109,13 @@ Germovsek_2018_meropenem <- function() {
     # writes the exponent as -0.40 with convention (CREAT / CREAT_REF)^theta;
     # encoded here as +0.40 on the equivalent (CREAT_REF / CREAT) ratio to
     # match the Hennig 2013 / Llanos-Paez 2020 nlmixr2lib pattern.
-    e_creat_cl <- 0.40; label("Exponent on (CREAT_REF / CREAT) ratio for CL (unitless)")  # Germovsek 2018 Table 2: theta_creatinine = -0.40 on (CREAT/CREAT_REF)
+    cov_creat_cl <- 0.40; label("Exponent on (CREAT_REF / CREAT) ratio for CL (unitless)")  # Germovsek 2018 Table 2: theta_creatinine = -0.40 on (CREAT/CREAT_REF)
 
     # CSF protein covariate on the logit barrier (Germovsek 2018 Table 2).
     # Enters additively on the logit scale; sign convention is that
     # higher CSF protein lowers the barrier (i.e. increases penetration)
     # so the encoded value carries the published -0.17 magnitude.
-    e_csftpro_uptake <- -0.17; label("CSF protein effect on logit CSF barrier; per g/L deviation from 1.2 (1/(g/L))")  # Germovsek 2018 Table 2: theta_CSFproteins = -0.17 (logit scale)
+    cov_csftpro_uptake <- -0.17; label("CSF protein effect on logit CSF barrier; per g/L deviation from 1.2 (1/(g/L))")  # Germovsek 2018 Table 2: theta_CSFproteins = -0.17 (logit scale)
 
     # Inter-individual variability. Germovsek 2018 Table 2 reports
     # variances (omega^2) directly (the "IIV on CL = 0.255" / "IIV on
@@ -146,23 +146,23 @@ Germovsek_2018_meropenem <- function() {
 
     # SCR ratio: paper standardises raw SCR by PMA-expected reference and
     # then enters the standardised value into a power form on CL.
-    # Equivalent to (CREAT_REF / CREAT)^e_creat_cl with e_creat_cl > 0.
-    scr_factor <- (CREAT_REF / CREAT)^e_creat_cl
+    # Equivalent to (CREAT_REF / CREAT)^cov_creat_cl with cov_creat_cl > 0.
+    scr_factor <- (CREAT_REF / CREAT)^cov_creat_cl
 
     # Plasma individual PK parameters (allometric size + maturation + SCR).
-    cl <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl * fmat * scr_factor
-    vc <- exp(lvc + etalvc) * (WT / 70)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl * fmat * scr_factor
+    vc <- exp(lvc + etalvc) * (WT / 70)^cov_wt_vc
 
     # CSF compartment parameters (Germovsek 2018 Methods: CSF volume fixed
     # to 0.15 L/70 kg per cited reference 32; CL_CSF estimated).
-    cl_csf <- exp(lcl_csf) * (WT / 70)^e_wt_clcsf
-    vcsf   <- 0.15 * (WT / 70)^e_wt_vcsf
+    cl_csf <- exp(lcl_csf) * (WT / 70)^cov_wt_clcsf
+    v_csf   <- 0.15 * (WT / 70)^cov_wt_v_csf
 
     # CSF barrier / penetration fraction. The paper estimates the logit
     # of the BARRIER fraction (1 - p); additive CSF-protein deviation
     # from the 1.2 g/L reference modulates this logit. p = 1 - barrier
     # is the steady-state CSF / plasma concentration ratio.
-    logit_barr <- logituptake + e_csftpro_uptake * (CSF_TPRO - 1.2)
+    logit_barr <- logituptake + cov_csftpro_uptake * (CSF_TPRO - 1.2)
     barrier    <- expit(logit_barr)
     penetration <- 1 - barrier
 
@@ -173,13 +173,13 @@ Germovsek_2018_meropenem <- function() {
     kel <- cl / vc
     d/dt(central) <- -kel * central -
                        (cl_csf / vc) * central +
-                       (cl_csf / (penetration * vcsf)) * csf
+                       (cl_csf / (penetration * v_csf)) * csf
     d/dt(csf)     <-   (cl_csf / vc) * central -
-                       (cl_csf / (penetration * vcsf)) * csf
+                       (cl_csf / (penetration * v_csf)) * csf
 
     # Observation variables. Dose in mg, V in L -> concentrations in mg/L.
     Cc   <- central / vc
-    Ccsf <- csf     / vcsf
+    Ccsf <- csf     / v_csf
 
     Cc   ~ prop(propSd)
     Ccsf ~ prop(propSd_Ccsf)

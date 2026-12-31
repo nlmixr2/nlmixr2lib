@@ -25,6 +25,11 @@ library(ggplot2)
   *Frontiers in Pharmacology* 2025;16:1738055.
 * Article: <https://doi.org/10.3389/fphar.2025.1738055>
 * Supplement (Table S1, study protocols): <https://www.frontiersin.org/articles/10.3389/fphar.2025.1738055/full#supplementary-material>
+* Conference abstract for `Truong_2025_imipenem`: Truong AQ, Smeets TJL, Terrier
+  J, Li L, Dao XC, Strojil J, Preijers T, Koch BCP, Huttner A, Sassen S.
+  Underdosing imipenem in patients with renal insufficiency: global clinical
+  data-driven pharmacokinetic/pharmacodynamic study. PAGE 32 (2024) Abstr 11176.
+  <https://www.page-meeting.org/?abstract=11176>
 
 This vignette is unusual for the package: **its source is a secondary
 one.** Zhang 2025 is a PRISMA-style systematic review that develops no
@@ -128,7 +133,7 @@ which the register did not carry -- `WT`, `IBW`, `BMI`, `BSA` and `FFM`
 were registered, `ABW` was not -- because its central volume is
 `V1 = 13.8 - 0.348 x (ABW - 60)`. `ABW` was ratified as a canonical
 covariate column with this extraction as its founding example; see
-`inst/references/covariate-columns.md`. Its two source quirks (a Table 2
+`data-raw/registers/covariates/`. Its two source quirks (a Table 2
 central volume of 13.6 L against a Table 3 formula intercept of 13.8 L,
 and a linear volume term that goes negative above 99.7 kg) are recorded
 in the per-model deviations below.
@@ -891,7 +896,7 @@ caution as the IIV column.
   linear age terms in `Dao_2022_imipenem` noted above.
 * **`Jaruratanasirikul_2021_imipenem` -- ABW is a newly ratified
   canonical, and its formula is not in the source.** `ABW` (adjusted
-  body weight) was added to `inst/references/covariate-columns.md` with
+  body weight) was added to `data-raw/registers/covariates/` with
   this extraction as its founding example. Neither the review nor its
   Table 3 footnote -- which glosses only "ABW, adjusted body weight" --
   states which ideal-body-weight formula or which interpolation factor

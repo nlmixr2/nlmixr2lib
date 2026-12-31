@@ -1,0 +1,490 @@
+---
+title: "Wuzhi-capsule lignans as pooled CYP3A4/5 inhibitors (Zhang 2018)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Wuzhi-capsule lignans as pooled CYP3A4/5 inhibitors (Zhang 2018)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode2(readModelDb("Zhang_2018_schisantherinA_cyp3a"))$meta$reference`
+* Article: <https://doi.org/10.1111/bcpt.12914>
+* PubMed record: <https://pubmed.ncbi.nlm.nih.gov/28945011/>
+
+Zhang et al. (2018) investigate the herb-drug interaction between tacrolimus
+(FK506) and Wuzhi capsule, a standardised ethanolic extract of *Schisandra
+sphenanthera* widely co-prescribed with tacrolimus in Chinese transplant
+practice to mitigate tacrolimus-induced hepatotoxicity and reduce required
+tacrolimus doses. This paper characterises the two most abundant active lignans
+of Wuzhi capsule -- **schisantherin A (STA)** (~2.44 mg/capsule) and
+**schisandrin A (SIA)** (~2.40 mg/capsule) -- as both competitive reversible
+inhibitors and time-dependent (mechanism-based) inactivators of pooled human
+liver microsomal CYP3A4/5. It is the pooled-HLM predecessor from the same
+research group to the CYP3A5-genotyped, isoform-resolved models
+`He_2021_schisantherinA_cyp3a` / `He_2021_schisandrinA_cyp3a` and
+`He_2022_schizandrolA_cyp3a` / `He_2022_schizandrolB_cyp3a`.
+
+This paper contributes two independent model files, one per lignan:
+
+```{r models}
+mod_sta <- rxode2::rxode2(readModelDb("Zhang_2018_schisantherinA_cyp3a"))
+mod_sia <- rxode2::rxode2(readModelDb("Zhang_2018_schisandrinA_cyp3a"))
+
+ini_val <- function(mod, nm) {
+  stopifnot(nm %in% mod$iniDf$name)
+  mod$iniDf$est[mod$iniDf$name == nm]
+}
+```
+
+# Scope: what this paper does and does not contribute
+
+Zhang et al. (2018) consists of two halves, and only the first is reproducible
+from published equations and parameters.
+
+The **first half is the authors' own in vitro enzyme-kinetics work**:
+reversible-inhibition (RI, Dixon plot) and mechanism-based inactivation (MBI,
+two-step NADPH preincubation with double-reciprocal Kitz-Wilson analysis)
+assays quantifying the potency of STA and SIA against pooled human liver
+microsomal CYP3A4/5. Every kinetic constant and assay condition is printed in
+the article (Materials and Method, Results, Figures 1-2, and DDI simulations).
+That is the layer encoded in the two model files and validated below.
+
+The **second half is a Simcyp v13 Release 2 whole-body full-PBPK and ADAM
+drug-drug interaction simulation** (with selected physicochemical properties
+predicted by GastroPlus v9.0) predicting tacrolimus blood exposure in a virtual
+Chinese healthy volunteer population after single and multiple oral doses of
+STA or SIA. That layer is a commercial platform model and is **not** extracted:
+Simcyp's whole-body full-PBPK and ADAM ODE systems, Method 1 tissue-partition
+equations, Chinese healthy-volunteer organ volumes and blood flows, enzyme
+abundances, and hepatic/intestinal CYP3A turnover rate constants (`kdeg`) are
+platform internals that are not written out in the paper, and no Simcyp
+workspace is deposited. The section "Published results not reproduced here"
+summarises what that simulation layer reported.
+
+```{r mechanism_table, echo = FALSE}
+tibble::tibble(
+  Lignan = c("Schisantherin A (STA)", "Schisandrin A (SIA)"),
+  System = c("Pooled HLM CYP3A4/5", "Pooled HLM CYP3A4/5"),
+  `Reversible Ki (uM)` = c(0.25, 1.51),
+  `MBI KI (uM)` = c(7.299, 1.37),
+  `MBI kinact (1/min)` = c(0.238, 0.024),
+  `kinact / KI (mL/min/umol)` = c(
+    round(1000 * 0.238 / 7.299, 1),
+    round(1000 * 0.024 / 1.37, 1)
+  )
+) |>
+  knitr::kable(
+    caption = "Pooled-HLM CYP3A4/5 inhibition mechanisms fitted by Zhang et al. (2018) (Results p. 333, Figures 1-2 p. 334, DDI simulations p. 335)."
+  )
+```
+
+# In vitro system and population
+
+All in vitro inhibition experiments used a single commercial pool of human
+liver microsomes (**Corning lot 4133007**, **22 donors**: 7 females and 15
+males; 31.8% female) incubated in triplicate at 37 C in 0.1 M PBS (pH 7.4)
+with 1 mM NADPH (Materials and Method, p. 332). Programmatic metadata are
+available via
+`rxode2::rxode2(readModelDb("Zhang_2018_schisantherinA_cyp3a"))$meta$population`.
+
+```{r systems, echo = FALSE}
+tibble::tibble(
+  Assay = c("Reversible inhibition (RI)", "Mechanism-based inactivation (MBI)"),
+  `Microsomal protein` = c("0.2 mg/mL HLM", "2.5 mg/mL HLM preincubation (5-fold dilution into secondary assay)"),
+  `STA concentrations (uM)` = c("0, 0.1, 0.2", "0, 1.5, 2, 3, 4"),
+  `SIA concentrations (uM)` = c("0, 2.4, 7.2", "0, 1, 4, 8, 16"),
+  `Incubation schedule` = c("3 min preincubation + 10 min with NADPH", "0, 5, 10, 20, 30 min preincubation + 3 min secondary incubation"),
+  Probe = c("Tacrolimus (0.1, 0.2, 0.4, 0.8 uM); Dixon plot", "Testosterone 6-beta-hydroxylation (80 uM); Kitz-Wilson double-reciprocal plot")
+) |>
+  knitr::kable(caption = "In vitro microsomal assay design in Zhang et al. (2018) (Materials and Method p. 332; Figures 1-2 p. 334).")
+```
+
+# Source trace and dimensional analysis
+
+Every `ini()` value and model equation in both files is traced below alongside
+a dimensional check of every rate, flux, and derived output.
+
+```{r source_trace, echo = FALSE}
+tibble::tribble(
+  ~Model,                            ~Quantity,              ~Value,          ~`Source location`,
+  "Zhang_2018_schisantherinA_cyp3a", "ki_3a",                "0.25 uM",       "Results p. 333; Figure 1A annotation p. 334; DDI simulations p. 335 (Discussion p. 336 prints 0.33 uM; see Assumptions)",
+  "Zhang_2018_schisantherinA_cyp3a", "ki_inact_3a",          "7.299 uM",      "Results p. 333; Figure 2B annotation p. 334; DDI simulations p. 335",
+  "Zhang_2018_schisantherinA_cyp3a", "kinact_3a",            "0.238 /min",    "Results p. 333; Figure 2B annotation p. 334; DDI simulations p. 335",
+  "Zhang_2018_schisandrinA_cyp3a",   "ki_3a",                "1.51 uM",       "Results p. 333; Figure 1B annotation p. 334; DDI simulations p. 335; Discussion p. 336",
+  "Zhang_2018_schisandrinA_cyp3a",   "ki_inact_3a",          "1.37 uM",       "Results p. 333; Figure 2D annotation p. 334; DDI simulations p. 335",
+  "Zhang_2018_schisandrinA_cyp3a",   "kinact_3a",            "0.024 /min",    "Results p. 333; Figure 2D annotation p. 334; DDI simulations p. 335",
+  "Both",                            "addSd",                "fixed(0)",      "Not reported anywhere in Zhang 2018; zeroed per unreported-RUV convention",
+  "Both",                            "kobs_3a = kinact*I/(KI+I)", "-",        "Materials and Method p. 332, Equation (1)",
+  "Both",                            "d/dt(enzyme) = -kobs*enzyme", "-",      "First-order log-linear residual activity decay, Figures 2A and 2C (p. 334)",
+  "Both",                            "riFactor_3a = 1/(1+I/Ki)", "-",         "Competitive reversible inhibition, Dixon plots Figures 1A and 1B (pp. 332-334)"
+) |>
+  knitr::kable(caption = "Source trace for every ini() parameter and model equation.")
+```
+
+```{r dimensional_analysis, echo = FALSE}
+tibble::tribble(
+  ~Expression,                                      ~`Input units`,                         ~`Resulting units`,           ~Status,
+  "CP_STA_UM / ki_3a  (or CP_SIA_UM / ki_3a)",      "uM / uM",                              "dimensionless",              "Consistent",
+  "riFactor_3a = 1 / (1 + I / ki_3a)",              "1 / (1 + dimensionless)",              "fraction (dimensionless)",   "Consistent",
+  "kobs_3a = kinact_3a * I / (ki_inact_3a + I)",    "(1/min) * uM / (uM + uM)",             "1/min",                      "Consistent",
+  "d/dt(enzyme) = -kobs_3a * enzyme",               "(1/min) * fraction",                   "fraction/min = [enzyme]/min","Consistent",
+  "pctActivity_3a = 100 * enzyme",                  "% * fraction",                         "% of control",               "Consistent",
+  "1000 * kinact_3a / ki_inact_3a",                 "1000 * (1/min) / (umol/L)",            "mL/min/umol",                "Consistent"
+) |>
+  knitr::kable(caption = "Dimensional analysis of every ODE term and derived output.")
+```
+
+# Parameter round-trip, steady-state hold, and structural identities
+
+PKNCA is not applicable because these in vitro enzyme-kinetics models have no
+dosing compartment or systemic concentration-time curve to integrate. Instead,
+validation checks exact parameter round-trip, baseline steady-state hold at
+zero inhibitor concentration, hyperbolic `kobs` boundary identities, flux sign,
+closed-form ODE accuracy, and reproduction of the paper's published
+inactivation-efficiency ratios and potency rankings.
+
+```{r identities}
+# 1. Exact parameter round-trip against printed values.
+stopifnot(
+  abs(ini_val(mod_sta, "ki_3a")       - 0.25)  < 1e-12,
+  abs(ini_val(mod_sta, "ki_inact_3a") - 7.299) < 1e-12,
+  abs(ini_val(mod_sta, "kinact_3a")   - 0.238) < 1e-12,
+  abs(ini_val(mod_sta, "addSd")       - 0)     < 1e-12,
+  abs(ini_val(mod_sia, "ki_3a")       - 1.51)  < 1e-12,
+  abs(ini_val(mod_sia, "ki_inact_3a") - 1.37)  < 1e-12,
+  abs(ini_val(mod_sia, "kinact_3a")   - 0.024) < 1e-12,
+  abs(ini_val(mod_sia, "addSd")       - 0)     < 1e-12
+)
+
+# 2. Hyperbolic kobs identities (Equation 1):
+#    kobs(0) = 0, kobs(KI) = kinact / 2, lim_{I -> Inf} kobs(I) = kinact.
+kobs_fn <- function(mod, I) {
+  kinact <- ini_val(mod, "kinact_3a")
+  KI     <- ini_val(mod, "ki_inact_3a")
+  kinact * I / (KI + I)
+}
+
+for (m in list(mod_sta, mod_sia)) {
+  KI     <- ini_val(m, "ki_inact_3a")
+  kinact <- ini_val(m, "kinact_3a")
+  stopifnot(
+    kobs_fn(m, 0) == 0,
+    abs(kobs_fn(m, KI) - kinact / 2) < 1e-12,
+    abs(kobs_fn(m, 1e8) - kinact) / kinact < 1e-6
+  )
+}
+
+# 3. Steady-state hold at I = 0 over 120 min (4x the 30-min assay horizon):
+#    flux d/dt(enzyme) = -0 * 1 = 0, so enzyme stays at 1.0 identically.
+hold_check <- function(mod, covname) {
+  ev <- data.frame(id = 1L, time = seq(0, 120, by = 5), evid = 0L, cmt = "enzyme")
+  ev[[covname]] <- 0
+  out <- rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+  stopifnot(
+    max(abs(out$enzyme - 1)) < 1e-10,
+    max(abs(out$riFactor_3a - 1)) < 1e-12,
+    max(abs(out$kobs_3a)) < 1e-12
+  )
+  max(abs(out$enzyme - 1))
+}
+
+c(
+  STA_hold_max_err = hold_check(mod_sta, "CP_STA_UM"),
+  SIA_hold_max_err = hold_check(mod_sia, "CP_SIA_UM")
+)
+```
+
+# Known-answer check: published inactivation efficiency ratios (`kinact / KI`)
+
+The Discussion (p. 336) reports the inactivation efficiency `kinact / KI` in
+`mL/min/umol` for both lignans: **32.6 mL/min/umol** for STA and **17.2
+mL/min/umol** for SIA. Because `kinact` is in `1/min` and `KI` is in `uM`
+(`umol/L`), `1000 * kinact / KI` gives `mL/min/umol`.
+
+```{r efficiency_check}
+eff_sta <- 1000 * ini_val(mod_sta, "kinact_3a") / ini_val(mod_sta, "ki_inact_3a")
+eff_sia <- 1000 * ini_val(mod_sia, "kinact_3a") / ini_val(mod_sia, "ki_inact_3a")
+
+eff_tbl <- tibble::tibble(
+  Lignan = c("Schisantherin A (STA)", "Schisandrin A (SIA)"),
+  `Model kinact/KI (mL/min/umol)` = c(eff_sta, eff_sia),
+  `Published (mL/min/umol)` = c(32.6, 17.2),
+  `Diff (%)` = 100 * (c(eff_sta, eff_sia) - c(32.6, 17.2)) / c(32.6, 17.2)
+)
+
+# STA matches 32.6 to 0.02%; SIA yields 17.52 vs printed 17.2 (+1.85%),
+# consistent with rounding kinact to 3 decimal places (0.024 /min).
+stopifnot(
+  abs(eff_tbl$`Diff (%)`[1]) < 0.1,
+  abs(eff_tbl$`Diff (%)`[2]) < 2.5,
+  # Paper's core potency ordering: STA is more potent than SIA in both MBI and RI.
+  eff_sta > eff_sia,
+  ini_val(mod_sta, "ki_3a") < ini_val(mod_sia, "ki_3a")
+)
+
+eff_tbl |>
+  dplyr::mutate(
+    `Model kinact/KI (mL/min/umol)` = round(`Model kinact/KI (mL/min/umol)`, 2),
+    `Diff (%)` = round(`Diff (%)`, 2)
+  ) |>
+  knitr::kable(caption = "Reproduction of published inactivation efficiency ratios kinact/KI (Discussion p. 336).")
+```
+
+# Replicating Figure 2: time-dependent inactivation trajectories and Kitz-Wilson plots
+
+The ODE `d/dt(enzyme) = -kobs_3a * enzyme` with `enzyme(0) = 1` has the exact
+analytic solution `enzyme(t) = exp(-kobs_3a * t)`, so `ln(100 * enzyme(t))` is a
+straight line of slope `-kobs_3a` starting at `ln(100) = 4.605`. Both models
+are solved over the 0-30 min preincubation grid at the exact inhibitor
+concentrations tested in Figure 2A (STA: 0, 1.5, 2, 3, 4 uM) and Figure 2C
+(SIA: 0, 1, 4, 8, 16 uM).
+
+```{r decay_sim}
+solve_decay <- function(mod, conc, covname, tmax = 30) {
+  ev <- do.call(rbind, lapply(seq_along(conc), function(i) {
+    d <- data.frame(id = i, time = seq(0, tmax, by = 1), evid = 0L, cmt = "enzyme")
+    d[[covname]] <- conc[i]
+    d
+  }))
+  out <- rxode2::rxSolve(mod, ev, rtol = 1e-10, atol = 1e-12, returnType = "data.frame")
+  out$conc <- conc[out$id]
+  out$analytic <- exp(-kobs_fn(mod, out$conc) * out$time)
+  out
+}
+
+sta_decay <- solve_decay(mod_sta, c(0, 1.5, 2, 3, 4), "CP_STA_UM")
+sia_decay <- solve_decay(mod_sia, c(0, 1, 4, 8, 16),  "CP_SIA_UM")
+
+# ODE integration must match the closed-form exponential to tight numerical tolerance
+# (measured ~1e-10 with rtol = 1e-10, atol = 1e-12) and remain strictly positive.
+err_sta <- max(abs(sta_decay$enzyme - sta_decay$analytic))
+err_sia <- max(abs(sia_decay$enzyme - sia_decay$analytic))
+stopifnot(
+  err_sta < 1e-8,
+  err_sia < 1e-8,
+  all(sta_decay$enzyme > 0 & sta_decay$enzyme <= 1 + 1e-10),
+  all(sia_decay$enzyme > 0 & sia_decay$enzyme <= 1 + 1e-10)
+)
+
+# Check monotonic decrease in 30-min residual activity with increasing [I].
+sta_end <- sta_decay |> dplyr::filter(time == 30) |> dplyr::arrange(conc)
+sia_end <- sia_decay |> dplyr::filter(time == 30) |> dplyr::arrange(conc)
+stopifnot(
+  all(diff(sta_end$enzyme) < 0),
+  all(diff(sia_end$enzyme) < 0)
+)
+
+c(
+  max_ode_err_STA = err_sta,
+  max_ode_err_SIA = err_sia,
+  STA_30min_pct_at_4uM  = round(tail(sta_end$pctActivity_3a, 1), 2),
+  SIA_30min_pct_at_16uM = round(tail(sia_end$pctActivity_3a, 1), 2)
+)
+```
+
+```{r figure_2ac, echo = FALSE, fig.cap = "Modelled ln(% CYP3A4/5 activity of control) versus preincubation time at the assayed inhibitor concentrations. Replicates the log-linear inactivation slopes of Figure 2A (STA, 0-4 uM) and Figure 2C (SIA, 0-16 uM) of Zhang et al. (2018)."}
+plot_df <- dplyr::bind_rows(
+  dplyr::mutate(sta_decay, panel = "A. Schisantherin A (Fig. 2A)"),
+  dplyr::mutate(sia_decay, panel = "C. Schisandrin A (Fig. 2C)")
+)
+
+ggplot(plot_df, aes(time, log(pctActivity_3a), colour = factor(conc), group = conc)) +
+  geom_line(linewidth = 0.9) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(
+    x = "Preincubation time (min)",
+    y = "ln(% activity of control)",
+    colour = "I (uM)"
+  ) +
+  theme_bw()
+```
+
+At the highest assayed concentrations over 30 min, STA (4 uM,
+`kobs = 0.0843 /min`) reduces `ln(% activity)` by `2.53` log units (down to
+`7.98%` remaining activity), while SIA (16 uM, `kobs = 0.0221 /min`) reduces
+`ln(% activity)` by `0.663` log units (from `4.605` to `3.942`, or `51.5%`
+remaining activity), matching the decay slopes plotted in Figures 2A and 2C of
+Zhang et al. (2018).
+
+```{r figure_2bd, echo = FALSE, fig.cap = "Observed inactivation rate constant kobs versus inhibitor concentration (left) and Kitz-Wilson double-reciprocal representation 1/kobs versus 1/[I] (right) over the assayed positive concentration ranges. Replicates the hyperbolic relationships of Figure 2B (STA) and Figure 2D (SIA) of Zhang et al. (2018)."}
+kw_df <- dplyr::bind_rows(
+  tibble::tibble(
+    Lignan = "STA (KI = 7.299 uM, kinact = 0.238 /min)",
+    I = seq(1.5, 4, length.out = 50),
+    kobs = kobs_fn(mod_sta, I)
+  ),
+  tibble::tibble(
+    Lignan = "SIA (KI = 1.37 uM, kinact = 0.024 /min)",
+    I = seq(1, 16, length.out = 50),
+    kobs = kobs_fn(mod_sia, I)
+  )
+)
+
+ggplot(kw_df, aes(1 / I, 1 / kobs)) +
+  geom_line(linewidth = 0.9, colour = "steelblue4") +
+  facet_wrap(~Lignan, scales = "free") +
+  labs(
+    x = "1 / [Inhibitor] (1/uM)",
+    y = "1 / kobs (min)"
+  ) +
+  theme_bw()
+```
+
+# Reversible-inhibition profiles (Figure 1 context)
+
+Under competitive reversible inhibition (Dixon plots, Figure 1A and 1B), a
+CYP3A4/5 victim drug's intrinsic clearance is scaled by
+`riFactor_3a = 1 / (1 + I / Ki)`. The Discussion (p. 336) notes that the
+clinical peak concentration of STA after Wuzhi capsule dosing
+(`Cmax = 400.2 ng/mL`, stated as `0.745 uM`) exceeds its reversible `Ki`,
+indicating clinical DDI potential.
+
+```{r reversible_check}
+ri_grid <- c(0, 0.1, 0.2, 0.25, 0.745, 1.51, 2.4, 7.2)
+
+eval_ri <- function(mod, conc, covname) {
+  ev <- do.call(rbind, lapply(seq_along(conc), function(i) {
+    d <- data.frame(id = i, time = 0, evid = 0L, cmt = "enzyme")
+    d[[covname]] <- conc[i]
+    d
+  }))
+  out <- rxode2::rxSolve(mod, ev, returnType = "data.frame")
+  out$conc <- conc[out$id]
+  out
+}
+
+ri_sta <- eval_ri(mod_sta, ri_grid, "CP_STA_UM")
+ri_sia <- eval_ri(mod_sia, ri_grid, "CP_SIA_UM")
+
+# Exact half-maximal reversible inhibition at I = Ki.
+stopifnot(
+  abs(ri_sta$riFactor_3a[ri_sta$conc == 0.25] - 0.5) < 1e-12,
+  abs(ri_sia$riFactor_3a[ri_sia$conc == 1.51] - 0.5) < 1e-12,
+  # STA is strictly stronger than SIA at every positive concentration.
+  all(ri_sta$riFactor_3a[ri_grid > 0] < ri_sia$riFactor_3a[ri_grid > 0]),
+  # At clinical STA Cmax = 0.745 uM, reversible CYP3A4/5 inhibition exceeds 50%.
+  (1 - ri_sta$riFactor_3a[ri_sta$conc == 0.745]) > 0.5
+)
+
+tibble::tibble(
+  `I (uM)` = ri_grid,
+  `STA riFactor_3a` = round(ri_sta$riFactor_3a, 4),
+  `STA % reversible inhibition` = round(100 * (1 - ri_sta$riFactor_3a), 1),
+  `SIA riFactor_3a` = round(ri_sia$riFactor_3a, 4),
+  `SIA % reversible inhibition` = round(100 * (1 - ri_sia$riFactor_3a), 1)
+) |>
+  knitr::kable(caption = "Competitive reversible inhibition factors evaluated by the STA and SIA models across Figure 1 assay and clinical Cmax concentrations.")
+```
+
+# Relationship to the isoform-resolved He 2021 follow-up models
+
+The same research group subsequently separated CYP3A4 and CYP3A5 contributions
+in CYP3A5-genotyped microsomes (`He_2021_schisantherinA_cyp3a` and
+`He_2021_schisandrinA_cyp3a`). The table below contrasts the pooled-HLM
+parameters of Zhang et al. (2018) with the isoform-resolved parameters of He
+et al. (2021) to document their distinct scopes.
+
+```{r compare_he2021, echo = FALSE}
+he_sta <- rxode2::rxode2(readModelDb("He_2021_schisantherinA_cyp3a"))
+he_sia <- rxode2::rxode2(readModelDb("He_2021_schisandrinA_cyp3a"))
+
+tibble::tibble(
+  Source = c("Zhang 2018 (pooled CYP3A4/5)", "He 2021 (CYP3A4)", "He 2021 (CYP3A5)",
+             "Zhang 2018 (pooled CYP3A4/5)", "He 2021 (CYP3A4)", "He 2021 (CYP3A5)"),
+  Lignan = c(rep("STA", 3), rep("SIA", 3)),
+  `Ki (uM)` = c(
+    ini_val(mod_sta, "ki_3a"), ini_val(he_sta, "ki_3a4"), ini_val(he_sta, "ki_3a5"),
+    ini_val(mod_sia, "ki_3a"), NA_real_,                  ini_val(he_sia, "ki_3a5")
+  ),
+  `KI (uM)` = c(
+    ini_val(mod_sta, "ki_inact_3a"), ini_val(he_sta, "ki_inact_3a4"), NA_real_,
+    ini_val(mod_sia, "ki_inact_3a"), ini_val(he_sia, "ki_inact_3a4"), ini_val(he_sia, "ki_inact_3a5")
+  ),
+  `kinact (1/min)` = c(
+    ini_val(mod_sta, "kinact_3a"), ini_val(he_sta, "kinact_3a4"), NA_real_,
+    ini_val(mod_sia, "kinact_3a"), ini_val(he_sia, "kinact_3a4"), ini_val(he_sia, "kinact_3a5")
+  )
+) |>
+  knitr::kable(caption = "Comparison of Zhang et al. (2018) pooled-HLM CYP3A4/5 parameters with the subsequent CYP3A5-genotyped He et al. (2021) models from the same laboratory.")
+```
+
+# Published results not reproduced here
+
+The Simcyp v13 Release 2 whole-body full-PBPK + ADAM simulation layer (not
+extracted; see Scope above) reported:
+
+* **Single-dose verification (Table 1, p. 335; Figures 3-4):** predicted vs.
+  observed mean PK in Chinese healthy volunteers within 2-fold error for
+  tacrolimus 2 mg (`Cmax` 21.33 vs. 22.2 ng/mL, `Tmax` 1.20 vs. 1.4 h, `AUC`
+  95.49 vs. 129.5 ng*h/mL), STA 14.65 mg (`Cmax` 337.62 vs. 400.27 ng/mL,
+  `Tmax` 0.84 vs. 1.25 h, `AUC` 2323.22 vs. 2432 ng*h/mL), and SIA 14.40 mg
+  (`Cmax` 55.21 vs. 63.21 ng/mL, `Tmax` 1.08 vs. 1.31 h, `AUC` 344.73 vs.
+  200.8 ng*h/mL).
+* **Tacrolimus DDI predictions (Table 2, p. 337; Figures 5-6):** co-dosing
+  2 mg tacrolimus with STA 7.3 mg raised tacrolimus blood AUC 1.77-fold after a
+  single dose (1.36-fold RI only, 1.42-fold MBI only) and 2.61-fold after
+  13.5 days of b.i.d. dosing (1.41-fold RI only, 2.44-fold MBI only). Co-dosing
+  with SIA 7.2 mg raised tacrolimus blood AUC 1.34-fold after a single dose
+  (1.14-fold RI only, 1.20-fold MBI only) and 1.75-fold after 13.5 days of
+  b.i.d. dosing (1.14-fold RI only, 1.64-fold MBI only).
+
+These whole-body exposure ratios depend on Simcyp's built-in Chinese virtual
+population physiology, full-PBPK/ADAM ODEs, Method 1 tissue partitioning, and
+default hepatic/intestinal CYP3A turnover constants (`kdeg`), none of which are
+written out in the article.
+
+# Assumptions and deviations
+
+* **No residual-error model.** Zhang et al. (2018) fit Dixon and
+  double-reciprocal regressions and report only the resulting constants with no
+  residual variance or assay CV. Per the library convention, `addSd` is fixed
+  at zero (`fixed(0)`) so each model returns the deterministic published curve.
+* **No inter-individual variability.** All assays used a single commercial
+  22-donor HLM pool (Corning lot 4133007) in triplicate and report no
+  between-donor variance, so no random effects (`eta`) are encoded.
+* **STA reversible `Ki` discrepancy (`0.25` vs. `0.33 uM`).** Results (p. 333),
+  the Figure 1A Dixon-plot panel annotation (p. 334), and DDI simulations
+  (p. 335) all report `Ki = 0.25 uM` for STA, whereas one sentence in the
+  Discussion (p. 336) prints `0.33 uM`. The consistent Results / Figure 1A /
+  DDI-input value `0.25 uM` is encoded.
+* **SIA inactivation efficiency rounding.** Evaluating `1000 * kinact / KI`
+  from the printed constants `kinact = 0.024 /min` and `KI = 1.37 uM` gives
+  `17.52 mL/min/umol`, whereas Discussion (p. 336) prints `17.2 mL/min/umol`
+  (a 1.85% rounding difference consistent with reporting `kinact` to three
+  decimal places). The printed primary constants (`0.024 /min`, `1.37 uM`) are
+  retained verbatim.
+* **Figure 2D axis-tick scaling slip.** In the published Figure 2D panel
+  (p. 334), the y-axis is labelled `kobs^-1 (min)` with ticks `0.01-0.04` (two
+  to three orders of magnitude smaller than `1 / kinact = 41.7 min`) and the
+  x-axis spans `-20` to `30 uM^-1` despite `-1 / KI = -0.73 uM^-1`. The printed
+  constants `KI = 1.37 uM` and `kinact = 0.024 /min` are consistent across
+  Results (p. 333), Figure 2D annotation (p. 334), DDI simulations (p. 335),
+  Discussion `kinact / KI` (p. 336), and the actual decay slopes in Figure 2C,
+  so the printed constants are used verbatim.
+* **No enzyme turnover (`kdeg`).** Hepatic and intestinal CYP3A degradation
+  rate constants are Simcyp defaults not printed in the paper; no resynthesis
+  term is included, so the ODE describes the inactivation phase of the 30-min
+  in vitro preincubation assay only.
+* **Driving concentration and microsomal protein binding.** When coupling
+  either model to an in vivo PK profile, supply the unbound inhibitor
+  concentration at the site of enzyme interaction as `CP_STA_UM` or
+  `CP_SIA_UM`. Note that the reversible assay used 0.2 mg/mL HLM while the MBI
+  preincubation used 2.5 mg/mL HLM, and no experimental `fu,mic` is printed in
+  the main text.
+* **Supporting Information and errata.** The online Supporting Information
+  announced on p. 340 (Tables S1-S2: Simcyp PBPK compound inputs and rat
+  tissue distribution; Figure S1: chemical structures) is behind the publisher
+  paywall and pertains to the excluded Simcyp platform layer rather than the in
+  vitro CYP3A4/5 kinetics extracted here. No published erratum or corrigendum
+  was identified on CrossRef or PubMed (PMID 28945011) as of 2026-12-20.

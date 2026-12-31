@@ -1,0 +1,521 @@
+---
+title: "Toxicokinetic models for organic chemicals in fish (Stadnicka 2012)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Toxicokinetic models for organic chemicals in fish (Stadnicka 2012)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Models and source
+
+Stadnicka, Schirmer and Ashauer (2012) compared three toxicokinetic (TK) models
+for predicting the whole-body internal concentration of waterborne organic
+chemicals in fish, against measured internal concentrations of 23 chemicals in
+rainbow trout (*Oncorhynchus mykiss*) and 24 in fathead minnow (*Pimephales
+promelas*). All three are extracted here, each as the authors used it (as
+calibrated by its original developers, not refitted):
+
+* **One-compartment A** -- the Arnot and Gobas (2004) bioaccumulation model.
+* **One-compartment B** -- the Hendriks et al. (2001) "power of size" model.
+* **PBTK** -- a physiologically based model (Nichols et al. 1990/1991) that
+  Stadnicka 2012 refined with an improved treatment of lipids. Because the
+  fathead minnow kidney could not be characterised, the trout version has five
+  tissue compartments (fat, liver, kidney, richly and poorly perfused) and the
+  minnow version four (no kidney).
+
+```{r models}
+model_names <- c(
+  "Stadnicka_2012_organicChemicals_onecompartmentA",
+  "Stadnicka_2012_organicChemicals_onecompartmentB",
+  "Stadnicka_2012_organicChemicals_pbtk_rainbowTrout",
+  "Stadnicka_2012_organicChemicals_pbtk_fatheadMinnow"
+)
+uis <- lapply(model_names, function(n) rxode2::rxode(readModelDb(n)))
+names(uis) <- model_names
+```
+
+* Article: [Environ Sci Technol 2012;46(6):3273-3280](https://doi.org/10.1021/es2043728)
+* Supplement: the Supporting Information (model equations S1-S35, parameter
+  tables S4-S6 and the experimental datasets S2-S3) is the primary source for
+  the equations, which the article gives only as images.
+
+The chemical is defined entirely by its log~10~ octanol-water partition
+coefficient (`logKow`), so a single model serves every organic chemical. The
+one-compartment models apply to both fish species; the PBTK model is
+species-specific.
+
+# Population
+
+No new animal experiment was done. The models were tested against measured
+internal concentrations taken from the TOXRES database and the peer-reviewed
+literature: 39 chemical-concentration combinations for rainbow trout (23
+chemicals, Supporting Information Table S2) and 68 for fathead minnow (24
+chemicals, Table S3). Each record carries the chemical's `logKow`, the fish wet
+weight (trout 0.00038-0.767 kg; minnow 0.000057-0.000679 kg), water temperature
+(trout 11-15 degC; minnow 20-25.7 degC), dissolved oxygen, exposure duration and
+the constant waterborne concentration. Phenol and 2,4,5-trichlorophenol in
+fathead minnow had already been used to calibrate the one-compartment B model
+and were therefore excluded from the statistical evaluation.
+
+The metadata of each model is available programmatically, e.g.
+`rxode2::rxode(readModelDb(model_names[1]))$population`.
+
+# Source trace
+
+Every `ini()` parameter carries an in-file comment pointing to its source. The
+table below collects the model equations.
+
+| Element | Model | Source |
+|---|---|---|
+| `dCint/dt = (kin/1000)*Cw - (kout+kG)*Cint` | one-compartment A, B | eqs. S11, S16 |
+| Fish-water partition `Kbw` | one-compartment A | eq. S4 (Table S4 beta=0.035) |
+| Gill ventilation / uptake efficiency / `kin` / `kout` | one-compartment A | eqs. S6-S9 |
+| Growth dilution `kG` (two temperature forms) | one-compartment A | eq. S10 |
+| Absorption `kin`, excretion `kout`, growth `kG` | one-compartment B | eqs. S13-S15 (Table S5) |
+| Cardiac output `Qc` | PBTK | eq. S17 |
+| Oxygen consumption `VO2`, respiratory volume `Qw` | PBTK | eqs. S18-S19 (K, n, m from Table S6) |
+| Lean-tissue lipid, fat volume, muscle volume | PBTK | eqs. S20-S24 (improved lipid treatment) |
+| Blood:water and tissue:blood partition coefficients | PBTK | eqs. S25-S27 |
+| Tissue amount ODEs (fat, liver, kidney, richly/poorly perfused) | PBTK | eqs. S28-S30 |
+| Whole-body concentration `Cint` | PBTK | eqs. S31-S32 |
+| Arterial / venous blood (quasi-steady state) | PBTK | eqs. S33-S35 |
+| Tissue lipid / water contents, blood flows, volumes | PBTK | Table S6 (Bertelsen et al. 1998) |
+
+# A helper that runs a model over a set of exposures
+
+Each exposure is one deterministic solve: the fish starts clean, is exposed to a
+constant waterborne concentration `Cw`, and the whole-body concentration is read
+at the exposure time. The chemical (`logKow`), the exposure (`Cw`), the
+dissolved oxygen (`Cox`) and the lipid fraction (`flipid`) are passed per
+exposure through `rxSolve(..., params = )`; the fish weight (`WT`) and water
+temperature (`BODYTEMP`) ride in the event table. The one-compartment models run
+in days; the PBTK models run in hours.
+
+```{r helper}
+# dat columns: logKow, Cw, Cox, flipid, WT, Temp, expT (exposure time in days)
+predict_cint <- function(model_name, dat, pbtk, use_cox = TRUE) {
+  ui <- rxode2::zeroRe(uis[[model_name]])
+  tmult <- if (pbtk) 24 else 1 # PBTK integrates in hours, one-compartment in days
+  dat$id <- seq_len(nrow(dat))
+  ev <- do.call(rbind, lapply(dat$id, function(i) {
+    data.frame(id = i, time = c(0, dat$expT[i] * tmult), WT = dat$WT[i], BODYTEMP = dat$Temp[i])
+  }))
+  pars <- data.frame(id = dat$id, logKow = dat$logKow, Cw = dat$Cw, flipid = dat$flipid)
+  if (use_cox) pars$Cox <- dat$Cox # one-compartment B does not use dissolved oxygen
+  s <- rxode2::rxSolve(ui, ev, params = pars, returnType = "data.frame", addDosing = FALSE)
+  if (is.null(s$id)) s$id <- 1L # rxSolve drops the id column for a single subject
+  vapply(dat$id, function(i) {
+    ss <- s[s$id == i, ]
+    tail(ss$Cc, 1)
+  }, numeric(1))
+}
+```
+
+# Replicates Figure 4: sensitivity to lipid fraction and log Kow
+
+Figure 4 of Stadnicka 2012 shows how the predicted internal concentration
+depends on lipid fraction (after 4 and 400 days) and on log Kow (after 4 days),
+for each model and both species, at a constant waterborne concentration of
+100 ug/L. The fat-compartment volume of the PBTK model (eq. S22) is only defined
+when the whole-body lipid fraction exceeds the lean-tissue lipid content (about
+0.031 for trout, 0.030 for minnow), so the lipid sweeps below start just above
+that limit -- the same limitation the Supporting Information notes.
+
+```{r figure4-lipid}
+# Figure 4.1-4.4: Cint vs lipid fraction at 4 d and 400 d, logKow = 4.4.
+lipid_grid <- function(species) {
+  if (species == "trout") {
+    expand.grid(flipid = seq(0.04, 0.20, by = 0.01), expT = c(4, 400)) |>
+      mutate(logKow = 4.4, Cw = 100, Cox = 9.0, WT = 0.13, Temp = 12.8)
+  } else {
+    expand.grid(flipid = seq(0.03, 0.13, by = 0.01), expT = c(4, 400)) |>
+      mutate(logKow = 4.4, Cw = 100, Cox = 7.4, WT = 0.00018, Temp = 24.8)
+  }
+}
+lip <- bind_rows(
+  lipid_grid("trout") |> mutate(species = "rainbow trout"),
+  lipid_grid("minnow") |> mutate(species = "fathead minnow")
+)
+lip$A <- NA_real_
+lip$B <- NA_real_
+lip$PBTK <- NA_real_
+is_tr <- lip$species == "rainbow trout"
+lip$A[is_tr] <- predict_cint(model_names[1], lip[is_tr, ], pbtk = FALSE)
+lip$A[!is_tr] <- predict_cint(model_names[1], lip[!is_tr, ], pbtk = FALSE)
+lip$B[is_tr] <- predict_cint(model_names[2], lip[is_tr, ], pbtk = FALSE, use_cox = FALSE)
+lip$B[!is_tr] <- predict_cint(model_names[2], lip[!is_tr, ], pbtk = FALSE, use_cox = FALSE)
+lip$PBTK[is_tr] <- predict_cint(model_names[3], lip[is_tr, ], pbtk = TRUE)
+lip$PBTK[!is_tr] <- predict_cint(model_names[4], lip[!is_tr, ], pbtk = TRUE)
+
+lip_long <- lip |>
+  pivot_longer(c(A, B, PBTK), names_to = "model", values_to = "Cint") |>
+  mutate(
+    model = recode(model, A = "one-compartment A", B = "one-compartment B", PBTK = "PBTK"),
+    exposure = paste0(expT, " d")
+  )
+
+ggplot(lip_long, aes(flipid, Cint, colour = model, linetype = model)) +
+  geom_line() +
+  facet_grid(exposure ~ species, scales = "free") +
+  scale_y_log10() +
+  labs(
+    x = "Lipid fraction", y = "Cint (ug/g)",
+    title = "Figure 4.1-4.4 -- internal concentration vs lipid fraction",
+    caption = "Replicates Figure 4.1-4.4 of Stadnicka 2012 (logKow = 4.4, Cw = 100 ug/L)."
+  )
+```
+
+```{r figure4-logkow}
+# Figure 4.5-4.6: Cint vs logKow after 4 d.
+kow_grid <- function(species) {
+  if (species == "trout") {
+    data.frame(logKow = seq(0.5, 9, by = 0.25)) |>
+      mutate(expT = 4, Cw = 100, Cox = 9.0, flipid = 0.12, WT = 0.13, Temp = 12.8)
+  } else {
+    data.frame(logKow = seq(0.5, 9, by = 0.25)) |>
+      mutate(expT = 4, Cw = 100, Cox = 7.4, flipid = 0.05, WT = 0.00018, Temp = 24.8)
+  }
+}
+kw <- bind_rows(
+  kow_grid("trout") |> mutate(species = "rainbow trout"),
+  kow_grid("minnow") |> mutate(species = "fathead minnow")
+)
+kw$A <- NA_real_
+kw$B <- NA_real_
+kw$PBTK <- NA_real_
+is_tr <- kw$species == "rainbow trout"
+kw$A[is_tr] <- predict_cint(model_names[1], kw[is_tr, ], pbtk = FALSE)
+kw$A[!is_tr] <- predict_cint(model_names[1], kw[!is_tr, ], pbtk = FALSE)
+kw$B[is_tr] <- predict_cint(model_names[2], kw[is_tr, ], pbtk = FALSE, use_cox = FALSE)
+kw$B[!is_tr] <- predict_cint(model_names[2], kw[!is_tr, ], pbtk = FALSE, use_cox = FALSE)
+kw$PBTK[is_tr] <- predict_cint(model_names[3], kw[is_tr, ], pbtk = TRUE)
+kw$PBTK[!is_tr] <- predict_cint(model_names[4], kw[!is_tr, ], pbtk = TRUE)
+
+kw_long <- kw |>
+  pivot_longer(c(A, B, PBTK), names_to = "model", values_to = "Cint") |>
+  mutate(model = recode(model, A = "one-compartment A", B = "one-compartment B", PBTK = "PBTK"))
+
+ggplot(kw_long, aes(logKow, Cint, colour = model, linetype = model)) +
+  geom_line() +
+  facet_wrap(~species) +
+  scale_y_log10() +
+  labs(
+    x = "log Kow", y = "Cint after 4 d (ug/g)",
+    title = "Figure 4.5-4.6 -- internal concentration vs log Kow (after 4 d)",
+    caption = "Replicates Figure 4.5-4.6 of Stadnicka 2012 (Cw = 100 ug/L)."
+  )
+```
+
+The models reproduce the paper's central qualitative finding: the PBTK model
+rises faster toward steady state (so after 4 days it predicts higher
+concentrations than the one-compartment models) but reaches a lower steady-state
+concentration (so after 400 days it predicts less). The fathead minnow, being
+small and warm, is at or near steady state by 4 days.
+
+```{r figure4-finding}
+tv <- function(model_name, pbtk, expT, use_cox = TRUE) {
+  predict_cint(model_name,
+    data.frame(logKow = 4.4, Cw = 100, Cox = 9.0, flipid = 0.12, WT = 0.13, Temp = 12.8, expT = expT),
+    pbtk = pbtk, use_cox = use_cox
+  )
+}
+trout4 <- c(
+  A = tv(model_names[1], FALSE, 4),
+  B = tv(model_names[2], FALSE, 4, use_cox = FALSE),
+  PBTK = tv(model_names[3], TRUE, 4)
+)
+trout400 <- c(
+  A = tv(model_names[1], FALSE, 400),
+  B = tv(model_names[2], FALSE, 400, use_cox = FALSE),
+  PBTK = tv(model_names[3], TRUE, 400)
+)
+print(round(rbind(`4 d` = trout4, `400 d` = trout400), 1))
+# PBTK above the one-compartment models at 4 d, below them at steady state.
+stopifnot(
+  trout4["PBTK"] > trout4["A"], trout4["PBTK"] > trout4["B"],
+  trout400["PBTK"] < trout400["A"], trout400["PBTK"] < trout400["B"]
+)
+```
+
+# Validation: reproducing the Table 1 statistics
+
+The models are validated against the measured internal concentrations in
+Supporting Information Tables S2 (rainbow trout) and S3 (fathead minnow), using
+the paper's three performance metrics (eqs. 4-7): the coefficient of
+determination r^2 (squared Pearson correlation of predicted and measured
+values), Factor_10 / Factor_5 (percentage of predictions within a factor of 10 /
+5 of the measurement), and the General Distance GD (mean fold difference). A
+flat species lipid fraction is used (0.12 for trout, 0.05 for minnow, the
+Figure 4 values), because the paper does not tabulate a per-chemical lipid
+content.
+
+```{r data-trout}
+trout <- read.table(header = FALSE, text = "
+4.6 8.87 15 0.25 105 0.026 0.32
+4.05 8.87 15 0.25 105 0.071 0.21
+4.64 8.87 15 0.25 105 0.021 0.32
+4.02 8.87 15 0.25 105 0.052 0.18
+3.64 9.7 12 0.056 0.07 26184.9 424.6
+3.64 9.7 12 0.056 0.15 13446.3 448.2
+3.64 9.7 12 0.056 0.025 25241.3 134.5
+3.64 9.7 12 0.056 0.23 17574.55 566.2
+3.43 9.7 12 0.056 0.196 6012.3 138.2
+3.43 9.7 12 0.056 0.342 2381.4 147
+3.43 8.87 15 0.25 105 0.94 0.67
+2.37 9.7 12 0.056 0.88 21564.9 111.8
+2.37 9.7 12 0.056 0.88 15061.2 74.2
+4.19 8.87 15 0.25 105 0.045 0.2
+4.19 8.87 15 0.25 105 0.69 0.64
+3.79 9.7 12 0.056 0.058 12832.96 205.2
+3.79 9.7 12 0.056 0.20 4765.18 184
+3.44 9.7 12 0.056 0.05 3748.5 47
+3.44 9.7 12 0.056 0.83 933.45 69.1
+3.44 8.87 15 0.25 105 0.67 0.54
+2.13 9.7 12 0.056 0.07 15517.6 43.4
+2.13 9.7 12 0.056 0.17 7302.4 33.1
+6.09 10.75 11 0.767 2 10 25.34
+6.53 8.55 11 0.00038 28 0.00393 0.0106
+6.53 8.55 11 0.00038 28 0.00041 0.0025
+6.8 8.55 11 0.00038 28 0.000176 0.00452
+6.8 8.55 11 0.00038 28 0.000038 0.00098
+1.67 6 12 0.0008 4 1800 16.7
+1.91 6 12 0.0008 4 6600 270.6
+5.4 9.6 12.5 0.0028 4 0.99 5.65
+5.4 9.6 12.5 0.0028 4 0.15 0.548
+6.2 9.6 12 0.000357 70 0.135 1.6
+6.2 9.6 12 0.000357 70 0.08 0.24
+6.2 9.6 12 0.000357 70 0.018 0.07
+4.78 8.87 15 0.25 105 0.0034 0.063
+5.73 8.87 15 0.25 105 0.008 0.16
+4.14 8.87 15 0.25 105 0.0071 0.0071
+5.17 8.87 15 0.25 105 0.009 0.22
+5.12 10.75 11.5 0.735 2 1 0.11
+")
+names(trout) <- c("logKow", "Cox", "Temp", "WT", "expT", "Cw", "Omeas")
+trout$flipid <- 0.12
+```
+
+```{r data-minnow}
+minnow <- read.table(header = FALSE, text = "
+4.6 7.4 25 0.000057 33 410 1100 0
+4.6 7.4 25 0.000098 33 250 640 0
+4.6 7.4 25 0.000102 33 110 200 0
+4.6 7.4 25 0.000114 33 39 94 0
+4.6 7.4 25 0.000114 33 19 46 0
+4.6 7.4 25 0.000112 33 3 7 0
+4.02 8.1 25.7 0.000067 32 920 477.5 0
+4.02 8.1 25.7 0.000085 32 500 160 0
+4.02 8.1 25.7 0.000085 32 280 127.5 0
+4.02 8.1 25.7 0.000089 32 140 67.5 0
+4.02 8.1 25.7 0.000092 32 75 31 0
+4.02 8.1 25.7 0.000095 32 15 5 0
+3.53 6.9 25 0.000102 32 1000 120 0
+3.53 6.9 25 0.000098 32 560 57 0
+3.53 6.9 25 0.000099 32 300 29 0
+3.53 6.9 25 0.0001 32 20 1.3 0
+3.44 7.3 25 0.000087 32 1000 103 0
+3.44 7.3 25 0.000101 32 570 69.5 0
+3.44 7.3 25 0.000101 32 19 6.8 0
+3.72 8.22 22 0.000115 28 49.3 100 1
+1.91 8.22 21.9 0.000115 28 44.1 25.1 0
+3.52 7.72 24.7 0.000316 64 1100 50.4 0
+3.52 7.72 24.7 0.000423 64 520 23.8 0
+2.11 7.72 25 0.000479 17 1000 3 0
+5.41 7 22 0.000277 60 3.1 3.8 0
+5.41 7 22 0.000277 60 1.2 2.6 0
+5.41 7 22 0.000277 60 0.31 0.38 0
+5.41 7 22 0.000277 60 0.17 0.17 0
+4.96 7.5 25.1 0.000191 200 2.68 5.11 0
+4.96 7.5 25.1 0.000191 200 1.21 3.03 0
+4.96 7.5 25.1 0.000191 200 0.63 0.95 0
+4.96 7.5 25.1 0.000191 200 0.27 0.47 0
+6.06 7.15 25 0.000137 28 8.9 28 0
+6.06 7.15 25 0.000137 28 19 81 0
+3.56 7.69 24.7 0.000517 64 48.5 3.05 0
+3.56 7.69 24.7 0.000679 64 14.5 0.91 0
+2.68 7.51 24.3 0.000563 24 33.4 4.8 0
+5.4 6.95 24.8 0.0003 300 0.25 1.8 0
+5.4 6.95 24.8 0.0003 300 0.14 1 0
+6.2 7.15 25 0.0002 30 0.14 0.23 0
+6.2 7.15 25 0.0002 30 0.17 0.45 0
+6.2 7.15 25 0.0002 30 0.19 0.88 0
+6.2 6.55 25 0.000129 32 0.07 0.17 0
+6.2 6.55 25 0.000128 32 0.03 0.16 0
+5.73 7 25 0.000165 32 4.8 97 0
+5.73 7 25 0.00015 32 2.6 46 0
+5.73 7 25 0.000164 32 1.2 27 0
+5.73 7 25 0.000172 32 0.7 15 0
+5.73 7 25 0.000159 32 0.3 8 0
+5.73 7 25 0.00017 32 0.003 0.3 0
+5.73 9.06 20 0.000068 28 5 46.5 0
+5.04 7.9 25 0.00013 30 7.3 0.08 0
+5.04 7.9 25 0.00011 30 3.7 0.04 0
+5.1 7.06 21.5 0.00048 28 0.26 2.83 0
+5.17 7.2 25 0.000099 31 55 380 0
+5.17 7.2 25 0.000107 31 28 270 0
+5.17 7.2 25 0.000104 31 0.6 1.1 0
+5.12 7.65 25 0.000081 32 58.2 25.1 0
+5.12 7.65 25 0.00009 32 27.6 12.3 0
+5.12 7.65 25 0.000102 32 12.7 5.2 0
+5.12 7.65 25 0.000103 32 5.6 2.5 0
+6.5 6.55 25 0.00011 32 1.4 4.51 0
+6.5 6.55 25 0.000093 32 0.66 2.16 0
+1.46 8.22 21.9 0.000115 28 32.7 1584 1
+1.96 8.1 24 0.00019 8 300 0.0157 0
+1.96 8.1 24 0.00019 32 126 0.0121 0
+1.96 8.1 24 0.00019 32 293 0.0232 0
+1.96 8.1 24 0.00019 32 927 0.0606 0
+")
+names(minnow) <- c("logKow", "Cox", "Temp", "WT", "expT", "Cw", "Omeas", "excl")
+minnow$flipid <- 0.05
+# Phenol and 2,4,5-trichlorophenol were used to calibrate model B and are
+# excluded from the statistical evaluation (Stadnicka 2012, Materials and Methods).
+minnow_eval <- minnow[minnow$excl == 0, ]
+```
+
+```{r stats}
+tk_stats <- function(O, P) {
+  data.frame(
+    r2 = cor(P, O)^2,
+    factor_10 = mean(P >= 0.1 * O & P <= 10 * O) * 100,
+    factor_5 = mean(P >= 0.2 * O & P <= 5 * O) * 100,
+    GD = mean(pmax(O, P) / pmin(O, P))
+  )
+}
+
+row_for <- function(label, dat, model_name, pbtk, use_cox = TRUE) {
+  P <- predict_cint(model_name, dat, pbtk = pbtk, use_cox = use_cox)
+  cbind(data.frame(comparison = label), round(tk_stats(dat$Omeas, P), 2))
+}
+
+results <- bind_rows(
+  row_for("trout -- one-compartment A", trout, model_names[1], FALSE),
+  row_for("trout -- one-compartment B", trout, model_names[2], FALSE, use_cox = FALSE),
+  row_for("trout -- PBTK", trout, model_names[3], TRUE),
+  row_for("minnow -- one-compartment A", minnow_eval, model_names[1], FALSE),
+  row_for("minnow -- one-compartment B", minnow_eval, model_names[2], FALSE, use_cox = FALSE),
+  row_for("minnow -- PBTK", minnow_eval, model_names[4], TRUE)
+)
+
+# Published Table 1 values for side-by-side comparison.
+published <- tribble(
+  ~comparison, ~r2_pub, ~f10_pub, ~f5_pub, ~GD_pub,
+  "trout -- one-compartment A", 0.76, 90, 85, 3.70,
+  "trout -- one-compartment B", 0.80, 95, 82, 3.73,
+  "trout -- PBTK", 0.78, 95, 77, 3.54,
+  "minnow -- one-compartment A", 0.64, 68, 62, 29.0,
+  "minnow -- one-compartment B", 0.77, 76, 61, 25.3,
+  "minnow -- PBTK", 0.73, 88, 80, 16.2
+)
+
+compare <- results |>
+  left_join(published, by = "comparison") |>
+  transmute(
+    comparison,
+    `r2 (model)` = r2, `r2 (paper)` = r2_pub,
+    `Factor_10 (model)` = factor_10, `Factor_10 (paper)` = f10_pub,
+    `Factor_5 (model)` = factor_5, `Factor_5 (paper)` = f5_pub,
+    `GD (model)` = GD, `GD (paper)` = GD_pub
+  )
+knitr::kable(compare, caption = "Model vs. Stadnicka 2012 Table 1 performance statistics.")
+```
+
+The fathead minnow statistics reproduce Table 1 closely -- the one-compartment B
+model matches all four published values essentially exactly (r^2 = 0.77,
+Factor_10 = 76%, Factor_5 = 61%, GD = 25.3), which also confirms that the
+published r^2 is computed on the raw (not log-transformed) concentrations. The
+rainbow trout Factor_10 matches within a few percent and the general pattern
+(PBTK best by Factor_10 and GD) holds; the trout r^2 and GD differ somewhat
+because the trout data span a wide range of fish sizes and studies, for which a
+single lipid fraction is only an approximation (the minnow data are all small,
+uniform fish, so one lipid value fits them well).
+
+```{r stats-gate}
+check <- results |> left_join(published, by = "comparison")
+# Factor_10 (the paper's headline "practitioner's view") is reproduced within a
+# few percent for every model and species.
+stopifnot(all(abs(check$factor_10 - check$f10_pub) <= 6))
+# The fathead minnow one-compartment B match is essentially exact.
+b_minnow <- check[check$comparison == "minnow -- one-compartment B", ]
+stopifnot(
+  abs(b_minnow$r2 - 0.77) < 0.02,
+  abs(b_minnow$factor_10 - 76) < 2,
+  abs(b_minnow$factor_5 - 61) < 2,
+  abs(b_minnow$GD - 25.3) < 1
+)
+# The GD (mean fold error) is in the right range for every comparison.
+stopifnot(all(check$GD / check$GD_pub > 0.5 & check$GD / check$GD_pub < 2))
+```
+
+# Mass-balance and steady-state checks (PBTK)
+
+As a mechanistic sanity check, at steady state the whole-body concentration of
+the PBTK model must equal the waterborne concentration times the fish-water
+partitioning, independent of body weight and cardiac output (uptake balances
+elimination). Running the trout PBTK model to a long exposure and confirming the
+whole-body concentration plateaus, and that doubling the fish weight leaves the
+steady-state concentration unchanged, verifies the flow and volume bookkeeping.
+
+```{r ss-check}
+ss_conc <- function(model_name, pbtk, WT, expT) {
+  predict_cint(model_name,
+    data.frame(logKow = 4.4, Cw = 100, Cox = 9.0, flipid = 0.12, WT = WT, Temp = 12.8, expT = expT),
+    pbtk = pbtk
+  )
+}
+# Long exposure: concentration has reached a plateau (1000 d ~ 2000 d).
+c1000 <- ss_conc(model_names[3], TRUE, 0.13, 1000)
+c2000 <- ss_conc(model_names[3], TRUE, 0.13, 2000)
+stopifnot(abs(c2000 / c1000 - 1) < 0.02)
+# Steady-state concentration does not depend on body weight.
+c_small <- ss_conc(model_names[3], TRUE, 0.05, 2000)
+c_large <- ss_conc(model_names[3], TRUE, 0.50, 2000)
+stopifnot(abs(c_large / c_small - 1) < 0.02)
+cat(sprintf(
+  "Trout PBTK steady-state Cint = %.1f ug/g (weight-independent to within 2%%)\n",
+  c2000
+))
+```
+
+# Assumptions and deviations
+
+* **Chemical and exposure as model inputs.** Each model is driven by `logKow`,
+  the waterborne concentration `Cw`, the dissolved oxygen `Cox` and the lipid
+  fraction `flipid`, held as `fixed()` parameters with the Figure 4 default
+  values. There is no discrete dose; the fish starts clean and the exposure is
+  the constant `Cw`.
+* **Lipid fraction.** The validation above uses a single lipid fraction per
+  species (0.12 trout, 0.05 minnow, the Figure 4 values), because Tables S2-S3
+  do not report a per-chemical lipid content. This reproduces the fathead minnow
+  statistics almost exactly and the rainbow trout Factor_10 within a few
+  percent; the residual trout r^2 / GD differences reflect the unreported
+  per-study lipid fraction across a wide range of fish sizes.
+* **Dissolved oxygen.** The one-compartment A and PBTK models take the dissolved
+  oxygen concentration `Cox` directly (as tabulated in Tables S2-S3); eq. S5
+  gives the relationship to oxygen saturation for users who have saturation
+  instead. For the Figure 4 sweeps, where the caption does not state an oxygen
+  value, representative values (9.0 mg/L trout, 7.4 mg/L minnow) are used.
+* **Richly perfused tissue composition.** Table S6 gives no lipid or water
+  content for the richly perfused tissue. The maintainers assign it the liver's
+  composition, because eq. S27 sets the richly perfused:blood partition
+  coefficient equal to the liver's (`Pr = Pl`).
+* **Growth-dilution temperature switch (one-compartment A).** Eq. S10 gives the
+  growth-dilution rate in two forms, for temperatures "around 10 degC" and
+  "around 25 degC". The model switches to the warm form at water temperatures
+  at or above 20 degC.
+* **Phenol and 2,4,5-trichlorophenol.** These two fathead minnow chemicals were
+  used to calibrate the one-compartment B model and are excluded from the
+  statistical evaluation, matching the paper.
+* **Deterministic models.** None of the three models carries between-animal
+  variability or a residual-error model; they are used as calibrated by their
+  original authors, so the residual SD is fixed at zero.

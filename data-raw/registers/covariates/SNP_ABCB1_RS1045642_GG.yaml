@@ -1,0 +1,24 @@
+names:
+- SNP_ABCB1_RS1045642_GG
+type: binary
+scope: specific
+units: (binary)
+description: Binary genotype indicator for the *ABCB1* rs1045642 single-nucleotide
+  polymorphism (conventionally written c.3435C>T). 1 = subject's reported genotype
+  is GG (homozygous for the G allele); 0 = otherwise. Paired with `SNP_ABCB1_RS1045642_GA`;
+  both indicators are 0 for the AA reference group. Time-fixed per subject (germline
+  genotype). Named by the reported genotype letters rather than by wild-type / variant
+  status.
+reference_category: 0 in combination with `SNP_ABCB1_RS1045642_GA` = 0, i.e. the AA
+  genotype group (n = 12 of 67 in Yao 2025).
+example_models: Yao_2025_flurbiprofen_s.R
+notes: Always used together with `SNP_ABCB1_RS1045642_GA`; a model that references
+  one without the other has mis-specified the reference category. See the `SNP_ABCB1_RS1045642_GA`
+  Notes for the unresolved wild-type / variant orientation and for why this pair must
+  not be pooled with the carrier indicator `SNP_ABCB1_RS1045642`. In Yao 2025 the
+  genotype effects are non-monotonic (GA markedly reduces apparent CL, GG slightly
+  increases it, relative to AA); the source reports this without mechanistic explanation
+  beyond noting that P-glycoprotein polymorphisms modulate transport, and the AA reference
+  group contained only 12 subjects.
+gloss: canonical for ABCB1 rs1045642 homozygous GG genotype indicator
+section: Pharmacogenomic SNPs

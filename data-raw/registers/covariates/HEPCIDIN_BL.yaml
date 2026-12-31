@@ -1,0 +1,21 @@
+names:
+- HEPCIDIN_BL
+type: continuous
+scope: specific
+units: ng/mL
+description: Per-subject serum hepcidin concentration at study baseline, before treatment.
+  Time-fixed. Hepcidin is the iron-regulatory hormone that blocks iron export from
+  macrophages and enterocytes; high values mark iron-restricted erythropoiesis and
+  inflammation.
+source_aliases:
+- alias: BHEP
+  note: '`BHEP` -- Mahar 2025 control stream (`BLHEP = (BHEP/medBhep)**THETA(13)`).'
+  from: bullet
+example_models: Mahar_2025_daprodustat.R
+notes: 'Reference: used with a normalized power form `(HEPCIDIN_BL / ref)^exponent`.
+  Reference observed: 121.356 ng/mL (Mahar 2025 control stream `medBhep`, also imputed
+  when missing). Distinct from the `hep` hepcidin state of `Angeli_2016_iron_hepcidin.R`,
+  which is a modelled time-varying output rather than a baseline covariate. The covariate-effect
+  parameter form is `cov_hepcidin_bl_<param>`. Name ratified 2026-11-06.'
+gloss: canonical for baseline serum hepcidin concentration
+section: Hematology

@@ -14,8 +14,7 @@ Mo_2014_az968_simeoni_mouse <- function() {
       description = "AZ968 dose per administration of the animal's treatment group",
       units = "mg/kg",
       type = "continuous",
-      reference_category = "10 mg/kg",
-      notes = "Selects the dose-specific PK parameters of Mo 2014 Table 3: 20 mg/kg and 30 mg/kg use their own kel and V; every other value (including 10 mg/kg and the untreated controls) takes the 10 mg/kg values. The dose-specific values were fitted to single 10, 20 and 30 mg/kg intraperitoneal doses and are not an exposure-response; do not interpolate to other doses.",
+      notes = "Selects the dose-specific PK parameters of Mo 2014 Table 3: 20 mg/kg and 30 mg/kg use their own kel and V; every other value (including 10 mg/kg and the untreated controls) takes the 10 mg/kg values. The dose-specific values were fitted to single 10, 20 and 30 mg/kg intraperitoneal doses and are not an exposure-response; do not interpolate to other doses. Reference: 10 mg/kg.",
       source_name = "dose group (10, 20 or 30 mg/kg)"
     )
   )
@@ -43,9 +42,9 @@ Mo_2014_az968_simeoni_mouse <- function() {
 
   ini({
     # Simeoni TGI parameters: Mo 2014 Table 4 (right, Simeoni TGI Model).
-    ltumorLinGrowth <- log(43.8); label("Linear tumor growth rate lambda1 (mm^3/day)") # Table 4: lambda1 = 43.8 (units printed as 1/day)
-    ldamageTransit <- log(1.12); label("Damaged-cell transit rate constant k1 (1/day)") # Table 4: k1 = 1.12 1/day
-    ldrugSlope <- log(2.0e-3); label("Second-order drug potency constant k2 (mL/ng/day)") # Table 4: k2 = 2.0e-3 mL/ng/day
+    ltumor_lin_growth <- log(43.8); label("Linear tumor growth rate lambda1 (mm^3/day)") # Table 4: lambda1 = 43.8 (units printed as 1/day)
+    ldamage_transit <- log(1.12); label("Damaged-cell transit rate constant k1 (1/day)") # Table 4: k1 = 1.12 1/day
+    ldrug_slope <- log(2.0e-3); label("Second-order drug potency constant k2 (mL/ng/day)") # Table 4: k2 = 2.0e-3 mL/ng/day
     lrbase_tumor <- fixed(log(180)); label("Tumor volume at the first dose w0 (mm^3)") # Figure 8 caption: initial tumor volume fixed at 180 mm^3
 
     # AZ968 PK: Mo 2014 Table 3 (two-compartment, first-order absorption,
@@ -66,9 +65,9 @@ Mo_2014_az968_simeoni_mouse <- function() {
   })
 
   model({
-    tumorLinGrowth <- exp(ltumorLinGrowth)
-    damageTransit <- exp(ldamageTransit)
-    drugSlope <- exp(ldrugSlope)
+    tumorLinGrowth <- exp(ltumor_lin_growth)
+    damageTransit <- exp(ldamage_transit)
+    drugSlope <- exp(ldrug_slope)
     rbase <- exp(lrbase_tumor)
 
     # Dose-specific PK (Table 3); any dose other than 20 or 30 mg/kg takes

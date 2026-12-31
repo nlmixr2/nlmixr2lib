@@ -63,13 +63,13 @@ Guo_2022_PF_06939999 <- function() {
     imax    <- 0.823;        label("Maximum fractional inhibition of SDMA production Imax; 0-1 (unitless)")  # Table 1, Imax = 0.823
     lic50   <- log(0.425);   label("PF-06939999 concentration giving 50% of maximum SDMA inhibition IC50 (ng/mL)")  # Table 1, IC50 = 0.425 ng/mL
     lkout   <- log(0.00708); label("First-order SDMA elimination rate Kout (1/h)")     # Table 1, Kout = 0.00708 1/h
-    lblsdma <- log(113);     label("Baseline plasma SDMA Kin/Kout (ng/mL)")            # Table 1, Baseline SDMA = 113 ng/mL
+    lrbase_sdma <- log(113);     label("Baseline plasma SDMA Kin/Kout (ng/mL)")            # Table 1, Baseline SDMA = 113 ng/mL
 
     # Friberg semi-mechanistic platelet PD parameters - Table 1 Platelet count PD model rows.
     lmtt   <- log(134);     label("Mean transit time MTT through proliferation -> circulation chain (h)")  # Table 1, MTT = 134 h
     lslope <- log(0.00496); label("Linear drug-effect slope Slope on PF-06939999 plasma concentration (mL/ng)")  # Table 1, Slope = 0.00496 per ng/mL
     lgamma <- log(0.217);   label("Feedback exponent gamma on (Circ0/circ) (unitless)")  # Table 1, gamma = 0.217
-    lblplt <- log(232);     label("Baseline circulating platelet count Circ0 (10^9/L)")  # Table 1, Baseline PLT = 232
+    lrbase_plt <- log(232);     label("Baseline circulating platelet count Circ0 (10^9/L)")  # Table 1, Baseline PLT = 232
 
     # Inter-individual variability - Table 1 IIV (%) column. The paper reports
     # IIV as %CV; the variance entered here uses the exact log-normal
@@ -77,10 +77,10 @@ Guo_2022_PF_06939999 <- function() {
     # values (eta on lcl, etc.).
     etalcl     ~ 0.141   # CV 38.9% -> log(1 + 0.389^2) = 0.141; Table 1 PK CL/F IIV
     etalvc     ~ 0.317   # CV 61.1% -> log(1 + 0.611^2) = 0.317; Table 1 PK V1/F IIV
-    etalblsdma ~ log(1 + 0.291^2)  # CV 29.1%; Table 1 SDMA Baseline IIV
+    etalrbase_sdma ~ log(1 + 0.291^2)  # CV 29.1%; Table 1 SDMA Baseline IIV
     etalslope  ~ 0.241   # CV 52.2% -> log(1 + 0.522^2) = 0.241; Table 1 Platelet Slope IIV
     etalgamma  ~ 0.199   # CV 46.9% -> log(1 + 0.469^2) = 0.199; Table 1 Platelet gamma IIV
-    etalblplt  ~ log(1 + 0.283^2)  # CV 28.3%; Table 1 Platelet Baseline IIV
+    etalrbase_plt  ~ log(1 + 0.283^2)  # CV 28.3%; Table 1 Platelet Baseline IIV
 
     # Residual error - Table 1 residual error rows. PK and platelet models use
     # an exponential residual error (Methods, Analysis Plan), which maps
@@ -104,11 +104,11 @@ Guo_2022_PF_06939999 <- function() {
     vp      <- exp(lvp)
     ic50    <- exp(lic50)
     kout    <- exp(lkout)
-    blsdma  <- exp(lblsdma + etalblsdma)
+    blsdma  <- exp(lrbase_sdma + etalrbase_sdma)
     mtt     <- exp(lmtt)
     slope   <- exp(lslope + etalslope)
     gamma   <- exp(lgamma + etalgamma)
-    blplt   <- exp(lblplt + etalblplt)
+    blplt   <- exp(lrbase_plt + etalrbase_plt)
 
     # Micro-constants
     kel <- cl / vc

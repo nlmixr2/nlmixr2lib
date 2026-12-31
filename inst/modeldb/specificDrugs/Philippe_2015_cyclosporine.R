@@ -19,6 +19,8 @@ Philippe_2015_cyclosporine <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c("lambda0")
+
   compartmentData <- list(
     depot = list(analyte = "cyclosporine", units = "mg", specimen = "administration site", verified = FALSE),
     central = list(analyte = "cyclosporine", units = "mg", specimen = "plasma", verified = FALSE),
@@ -78,10 +80,10 @@ Philippe_2015_cyclosporine <- function() {
     # 0.75; V1 and V2 share exponent 1. Recorded as four parameters
     # (one per canonical disposition parameter) so the lint accepts each
     # covariate-effect name.
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/34) for Cl (unitless)")          # Methods Eq. 4: exponent fixed to 0.75 for clearance parameters
-    e_wt_q  <- fixed(0.75); label("Allometric exponent on (WT/34) for Q (unitless)")           # Methods Eq. 4: exponent fixed to 0.75 for clearance parameters (same value as e_wt_cl)
-    e_wt_vc <- fixed(1);    label("Allometric exponent on (WT/34) for V1 (Vc) (unitless)")     # Methods Eq. 4: exponent fixed to 1 for volume parameters
-    e_wt_vp <- fixed(1);    label("Allometric exponent on (WT/34) for V2 (Vp) (unitless)")     # Methods Eq. 4: exponent fixed to 1 for volume parameters (same value as e_wt_vc)
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on (WT/34) for Cl (unitless)")          # Methods Eq. 4: exponent fixed to 0.75 for clearance parameters
+    cov_wt_q  <- fixed(0.75); label("Allometric exponent on (WT/34) for Q (unitless)")           # Methods Eq. 4: exponent fixed to 0.75 for clearance parameters (same value as cov_wt_cl)
+    cov_wt_vc <- fixed(1);    label("Allometric exponent on (WT/34) for V1 (Vc) (unitless)")     # Methods Eq. 4: exponent fixed to 1 for volume parameters
+    cov_wt_vp <- fixed(1);    label("Allometric exponent on (WT/34) for V2 (Vp) (unitless)")     # Methods Eq. 4: exponent fixed to 1 for volume parameters (same value as cov_wt_vc)
 
     # Inter-individual variability (Monolix exponential model, Eq. 1).
     # The reported IIV% CV is converted to log-normal variance via
@@ -104,18 +106,18 @@ Philippe_2015_cyclosporine <- function() {
     # they carry %rse in Table II - so they are NOT wrapped in fixed();
     # only the IIV is omitted.
     lambda0 <- 0.0027; label("Baseline hazard of response without treatment (1/day)")           # Table II: lambda0 = 0.0027 day-1 (rse 58%)
-    alphaIE <- 0.028;  label("Elimination rate constant of effective concentration (1/day)")    # Table II: alpha = 0.028 day-1 (rse 107%); implied half-life ln(2)/alpha = 25 days
-    slopeIE <- 17.2;   label("Hazard slope on Ce (mL/ng)")                                      # Table II: slope = 17.2 mL/ng (rse 102%)
+    alpha_ie <- 0.028;  label("Elimination rate constant of effective concentration (1/day)")    # Table II: alpha = 0.028 day-1 (rse 107%); implied half-life ln(2)/alpha = 25 days
+    slope_ie <- 17.2;   label("Hazard slope on Ce (mL/ng)")                                      # Table II: slope = 17.2 mL/ng (rse 102%)
     gamma1  <- 87;     label("Lower bound of optimal CsA trough concentration range (ng/mL)")   # Table II: gamma1 = 87 ng/mL (rse 3%)
     gamma2  <- 120;    label("Upper bound of optimal CsA trough concentration range (ng/mL)")   # Table II: gamma2 = 120 ng/mL (rse 3%)
   })
   model({
     # Individual PK parameters (allometric scaling per Methods Eq. 4 with
     # fixed exponents 0.75 / 1 as recorded in ini()).
-    cl <- exp(lcl + etalcl) * (WT / 34)^e_wt_cl
-    vc <- exp(lvc + etalvc) * (WT / 34)^e_wt_vc
-    q  <- exp(lq  + etalq)  * (WT / 34)^e_wt_q
-    vp <- exp(lvp + etalvp) * (WT / 34)^e_wt_vp
+    cl <- exp(lcl + etalcl) * (WT / 34)^cov_wt_cl
+    vc <- exp(lvc + etalvc) * (WT / 34)^cov_wt_vc
+    q  <- exp(lq  + etalq)  * (WT / 34)^cov_wt_q
+    vp <- exp(lvp + etalvp) * (WT / 34)^cov_wt_vp
     ka         <- exp(lka)
     tlag_depot <- exp(ltlag)
     fdepot     <- exp(lfdepot)
@@ -153,7 +155,7 @@ Philippe_2015_cyclosporine <- function() {
     # This model's TIME axis is in hours (consistent with the PK ka in
     # 1/h and Tlag in h); we therefore divide alpha and the sqrt
     # production term by 24 to express the equation per hour.
-    alphaIE_h    <- alphaIE / 24
+    alphaIE_h    <- alpha_ie / 24
     production_h <- sqrt((Cc_ngmL - gamma1) * (gamma2 - Cc_ngmL) * H1 * H2) / 24
     d/dt(effect) <- -alphaIE_h * effect + production_h
     effect(0)    <- 0
@@ -164,7 +166,7 @@ Philippe_2015_cyclosporine <- function() {
     # axis (hours). slope multiplied by Ce (ng/mL * mL/ng) is
     # dimensionless and needs no conversion.
     lambda0_h <- lambda0 / 24
-    hazard    <- lambda0_h * (1 + slopeIE * effect)
+    hazard    <- lambda0_h * (1 + slope_ie * effect)
 
     # Cumulative hazard and survival probability (Eq. 7). For t in
     # hours, cumhaz integrates the per-hour hazard so sur = exp(-cumhaz)

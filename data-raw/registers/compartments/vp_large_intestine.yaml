@@ -1,0 +1,12 @@
+names:
+- vp_large_intestine
+role: Vascular concentration in the large intestine.
+source_aliases:
+- alias: vp_lr
+  note: '`vp_lr` -- deprecated.'
+  from: bullet
+example_models:
+- Parhiz_2024_mRNALNP.R
+- Shah_2012_mAb_PBPK.R
+gloss: canonical PBPK large-intestine vascular concentration
+section: PBPK vascular-concentration compartments (vp_<organ> namespace)

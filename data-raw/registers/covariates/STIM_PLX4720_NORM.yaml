@@ -1,0 +1,39 @@
+names:
+- STIM_PLX4720_NORM
+type: continuous
+scope: specific
+units: (fraction)
+description: 'Activity assigned to the PLX4720 input node of a logic / logic-ODE signaling
+  network, on the model''s own normalized `[0, 1]` activity scale: 0.5 = PLX4720 not
+  added (basal), 1 = PLX4720 applied. PLX4720 is a selective inhibitor of mutant BRAF
+  (V600E) that paradoxically activates wild-type BRAF, and the founding model represents
+  that activation as a stimulus input feeding the BRAF node through an artificial
+  edge of fixed strength. Units: fraction of maximal activity, `[0, 1]`.'
+example_models:
+- Eduati_2017_crcSignaling_car1_qsp.R
+- Eduati_2017_crcSignaling_cck81_qsp.R
+- Eduati_2017_crcSignaling_colo320hsr_qsp.R
+- Eduati_2017_crcSignaling_difi_qsp.R
+- Eduati_2017_crcSignaling_hct116_qsp.R
+- Eduati_2017_crcSignaling_ht115_qsp.R
+- Eduati_2017_crcSignaling_skco1_qsp.R
+- Eduati_2017_crcSignaling_snuc2b_qsp.R
+- Eduati_2017_crcSignaling_sw1116_qsp.R
+- Eduati_2017_crcSignaling_sw1463_qsp.R
+- Eduati_2017_crcSignaling_sw620_qsp.R
+- Eduati_2017_crcSignaling_sw837_qsp.R
+- Eduati_2017_crcSignaling_ht29_qsp.R
+- Eduati_2017_crcSignaling_snuc5_qsp.R
+notes: 'Reference: the model''s normalized basal activity, 0.5 (no PLX4720). Reference
+  values observed: Eduati 2017 used 0.5 / 1 only. A member of the `STIM_<agent>_NORM`
+  normalized-activity family (see the `STIM_EGF_NORM` entry) whose agent is a drug
+  rather than a ligand. The token names the exact compound because the bare `PLX`
+  of the source column is a Plexxikon code prefix shared by other compounds (PLX4032
+  / vemurafenib, PLX3397 / pexidartinib). Pair with `BRAF_INHIBITED` when a model
+  encodes PLX4720 as an inhibitor in BRAF-mutant cells and as this stimulus in BRAF
+  wild-type cells; a given experimental condition sets at most one of the two. Use
+  a concentration-unit member (`STIM_PLX4720_<units>`) instead if a model consumes
+  the applied PLX4720 concentration.'
+gloss: canonical for the normalized activity of a PLX4720 paradoxical-activation input
+  node in a logic-based signaling-network model
+section: In-vitro signaling-network perturbation inputs

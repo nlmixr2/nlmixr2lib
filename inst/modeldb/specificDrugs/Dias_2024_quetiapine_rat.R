@@ -48,6 +48,7 @@ Dias_2024_quetiapine_rat <- function() {
     "modulator",
     "nano"
   )
+  paper_specific_parameters <- c("lknp")
 
   covariateData <- list(
     CU_QTP_BRAIN = list(
@@ -85,14 +86,14 @@ Dias_2024_quetiapine_rat <- function() {
       ),
       units = "%",
       type = "continuous",
-      reference_category = "33.4 (PPImd, the median PPI across the whole animal study population)",
       notes = paste0(
         "Centred at PPImd = 33.4% and entered linearly on both the dopamine ",
         "baseline (Eq 7) and the quetiapine effect slope (Eq 6). Group ",
         "medians reported in Supplementary Material S1: 49.7% for naive ",
         "animals and 23.6% for SPR. Higher PPI (less disease) gives a ",
         "higher dopamine baseline and a larger drug effect. Sex and body ",
-        "weight were screened and not retained (p > 0.05)."
+        "weight were screened and not retained (p > 0.05).",
+        " Reference: 33.4 (PPImd, the median PPI across the whole animal study population)."
       ),
       source_name = "PPI"
     ),
@@ -270,12 +271,12 @@ Dias_2024_quetiapine_rat <- function() {
     # population median PPI (PPImd = 33.4%), per Results Eqs (6) and (7)
     # and NM-TRAN $PK lines TVBASE / TVSLPE.
 
-    e_score_ppi_rbase_dopamine <- 0.0095
+    cov_score_ppi_rbase_dopamine <- 0.0095
     label("PPI effect on the dopamine baseline DA0; linear about PPImd (1/%)")
     # Table S1: theta_DA0,SPR 0.0095 (20% RSE); bootstrap median 0.0093 (0.0056-0.0123)
     # Discussion restates the whole expression: DA0 = 0.288 * [1 + 0.0095 * (PPI - PPImd)]
 
-    e_score_ppi_eqtp <- 0.0243
+    cov_score_ppi_eqtp <- 0.0243
     label("PPI effect on the quetiapine effect slope EQTP; linear about PPImd (1/%)")
     # Table S1: theta_EQTP,SPR 0.0243 (47% RSE); bootstrap median 0.0265 (0.0077-0.0407)
 
@@ -334,9 +335,9 @@ Dias_2024_quetiapine_rat <- function() {
     # $PK: TVBASE = THETA(3) * (1 + THETA(10) * (PPI - 33.4)) then
     # BASE = TVBASE * EXP(ETA(3)); likewise TVSLPE / SLPE.
     rbase_dopamine <- exp(lrbase_dopamine + etalrbase_dopamine) *
-      (1 + e_score_ppi_rbase_dopamine * (SCORE_PPI - ppiMedian))   # BASE = DA0
+      (1 + cov_score_ppi_rbase_dopamine * (SCORE_PPI - ppiMedian))   # BASE = DA0
     eqtp <- exp(leqtp + etaleqtp) *
-      (1 + e_score_ppi_eqtp * (SCORE_PPI - ppiMedian))             # SLPE = EQTP
+      (1 + cov_score_ppi_eqtp * (SCORE_PPI - ppiMedian))             # SLPE = EQTP
 
     ke0 <- exp(lke0 + etalke0)                          # KEO
     kmod <- exp(lkmod + etalkmod)                       # KMOD

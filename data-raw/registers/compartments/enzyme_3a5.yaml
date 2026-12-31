@@ -1,0 +1,11 @@
+names:
+- enzyme_3a5
+role: CYP3A5 enzyme pool in an isoenzyme-resolved enzyme-turnover model; the relative
+  enzyme amount is the isoenzyme's activity as a fraction of its untreated baseline.
+example_models: Willemin_2024_interleukin6_cyp_talquetamab.R
+notes: 'Initial condition `enzyme_3a5(0) <- 1` (relative to baseline). Founding example:
+  `Willemin_2024_interleukin6_cyp_talquetamab.R`. Kept separate from `enzyme_3a4`
+  even when a source assumes identical potencies for the two, because the two isoenzymes
+  drive different victim drugs and a user may want to break the assumption.'
+gloss: canonical CYP3A5 enzyme pool
+section: Enzyme-induction reservoirs

@@ -1,0 +1,25 @@
+names:
+- lvbmax
+type: log-transformed-pk
+role: 'Log-scale maximum fraction by which the central volume of distribution is reduced
+  once the hypothetical saturable binding sites are fully occupied, in an *empirical
+  binding* model that expresses `Vc` as a decreasing Emax function of the amount in
+  the central compartment: `Vc = V0 * (1 - vbmax * Ac / (Ac + vba50))`. Dimensionless
+  and bounded on (0, 1); the canonical `lvc` carries `V0`, the volume at zero central
+  amount, and `V0 * (1 - vbmax)` is the fully saturated asymptote. The bare counterpart
+  inside `model` is `vbmax`.'
+source_aliases:
+- alias: VLmax
+  note: '`VLmax` -- used in `SchaedeliStark_2024_balovaptan.R` (Table 2, Fig. 3).'
+  from: bullet
+example_models: SchaedeliStark_2024_balovaptan.R
+notes: 'Paired with `lvba50`. The role-based spelling was chosen over the source symbol
+  `VLmax` so that a reader who has not read the founding paper can tell what the parameter
+  does. Distinct from `lbmax`, the maximum binding *capacity* of an explicit binding
+  compartment with real mass transfer: the empirical binding model has **no** binding
+  compartment and moves no mass, it only shrinks the volume the central amount is
+  divided by. Distinct too from `limax` and the Emax / Imax family, which scale a
+  *rate*; this scales a *volume*.'
+gloss: canonical log-transformed maximum fractional volume reduction from saturable
+  binding
+section: Log-transformed structural PK parameters

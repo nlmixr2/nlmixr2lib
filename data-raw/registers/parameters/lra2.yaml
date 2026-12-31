@@ -1,0 +1,32 @@
+names:
+- lra2
+type: log-transformed-pk
+role: Log of the rate-scaling parameter of the **second** Weibull process in a multi-phase
+  release input function (1 / time), the direct partner of `lra`. Used for long-acting-injectable
+  depots whose in vivo release is described as a mixture of two parallel Weibull processes,
+  `r(t) = frel * exp(-(ra * t)^gam1) + (1 - frel) * exp(-(ra2 * t)^gam2)`, where `r(t)`
+  is the fraction of the dose still unreleased. The second process is typically the
+  slower, more sigmoidal, sustained-release phase. The bare counterpart inside `model`
+  is `ra2`.
+source_aliases:
+- alias: TD1
+  note: '`TD1` / `TD1_0` -- time to release 63.2% of the second process''s dose fraction,
+    the reciprocal of `ra2` (Perlstein 2026 Table 1). As with `lra`, spell the reciprocal
+    out in the in-file comment.'
+  from: bullet
+- alias: RA2
+  note: '`RA2` -- the natural NONMEM `$THETA` spelling when a control stream numbers
+    the two processes.'
+  from: bullet
+example_models: Perlstein_2026_olanzapine_lai.R
+notes: 'The maintainers'' ruling was explicit: a double-Weibull release input is the
+  existing Weibull machinery applied twice, so it takes the registered `ra` / `gam1`
+  stems plus numbered second-process partners, rather than a parallel `trel` / `ssrel`
+  family. A third or later process would continue the numbering (`lra3` / `lgam3`).
+  Distinct from `lkamax`, which has no analogue in the release-input form: a release
+  mixture has no asymptotic rate constant, only a fraction split. Prior art with paper-local
+  names: `Bonner_2015_gastric_emptying.R` implements the same double-Weibull mixture
+  as `lgamma1` / `lbeta1` / `lgamma2` / `lbeta2` / `llogit_pr`; it is not retrofitted,
+  per the register''s standing rule that existing files are not migrated.'
+gloss: canonical log-transformed second-process Weibull release rate-scaling parameter
+section: Log-transformed structural PK parameters

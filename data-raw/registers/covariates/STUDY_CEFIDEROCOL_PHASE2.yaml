@@ -1,0 +1,18 @@
+names:
+- STUDY_CEFIDEROCOL_PHASE2
+type: binary
+scope: specific
+units: (binary)
+description: 1 = subject enrolled in the phase 2 APEKS-cUTI study (NCT02321800; complicated
+  urinary tract infection or acute uncomplicated pyelonephritis) of the Kawaguchi
+  2021 pooled cefiderocol popPK analysis; 0 = otherwise.
+reference_category: 0 (for a cUTI patient, the phase 3 CREDIBLE-CR cUTI coefficient
+  applies).
+example_models: Kawaguchi_2021_cefiderocol.R
+notes: Drug-specific paper-anchored member of the `STUDY_<DRUG>_PHASE<N>` family alongside
+  `STUDY_SULDUR_PHASE2`. The indicator is only consulted inside the cUTI term, because
+  the phase 1 subjects all have no infection; a user simulating the paper's cUTI scenarios
+  should leave it at 0, as the paper's own Monte-Carlo simulations used the CREDIBLE-CR
+  coefficient to represent critically ill patients with carbapenem-resistant infections.
+gloss: canonical for Kawaguchi 2021 cefiderocol phase 2 APEKS-cUTI study cohort indicator
+section: Formulation / assay / study

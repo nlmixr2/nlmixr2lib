@@ -240,11 +240,11 @@ Willmann_2019_moxifloxacin <- function() {
     # coefficients of 0.75 (for CL) and 1.0 (for volumes)'. They were never
     # estimated (they are hardcoded in the control stream $PK block as
     # WGHT**0.75 and WGHT), hence fixed().
-    e_wt_cl_q_q2 <- fixed(0.75)
+    cov_wt_cl_q_q2 <- fixed(0.75)
     label("Allometric exponent of body weight shared by CL, Q and Q2 (unitless)")
     # Control stream $PK: TCL = THETA(2)*WGHT**0.75, TQ3 = THETA(4)*WGHT**0.75, TQ4 = THETA(8)*WGHT**0.75
 
-    e_wt_vc_vp_vp2 <- fixed(1)
+    cov_wt_vc_vp_vp2 <- fixed(1)
     label("Allometric exponent of body weight shared by Vc, Vp and Vp2 (unitless)")
     # Control stream $PK: TV2 = THETA(3)*WGHT, TV3 = THETA(5)*WGHT, TV4 = THETA(9)*WGHT
 
@@ -259,15 +259,15 @@ Willmann_2019_moxifloxacin <- function() {
     # Proportional residual error, three magnitudes selected by development
     # phase and route. Table S2 reports variances; the SD entered here is
     # SQRT(SIGMA2), which is the CV% the table prints alongside each variance.
-    propSdPh1Iv <- 0.152643
+    propSd_phase1_iv <- 0.152643
     label("Proportional residual error SD, phase I intravenous (fraction)")
     # Table S2 '11826, IV' sigma^2 = 0.0233 (RSE 20.8%, 95% CI 0.0138-0.0328), CV 15.3%; sqrt(0.0233) = 0.152643
 
-    propSdPh3Iv <- 0.337639
+    propSd_phase3_iv <- 0.337639
     label("Proportional residual error SD, phase III intravenous (fraction)")
     # Table S2 '11643, IV' sigma^2 = 0.114 (RSE 10.7%, 95% CI 0.0901-0.138), CV 33.8%; sqrt(0.114) = 0.337639
 
-    propSdPh3Oral <- 0.475395
+    propSd_phase3_oral <- 0.475395
     label("Proportional residual error SD, phase III oral (fraction)")
     # Table S2 '11643, PO' sigma^2 = 0.226 (RSE 16.9%, 95% CI 0.151-0.301), CV 47.5%; sqrt(0.226) = 0.475395
   })
@@ -276,12 +276,12 @@ Willmann_2019_moxifloxacin <- function() {
     # A-priori allometric scaling on body weight, written exactly as the
     # control stream does it: a per-kg typical value multiplied by WT raised
     # to the fixed exponent, with no reference weight.
-    cl <- exp(lcl + etalcl) * WT^e_wt_cl_q_q2
-    vc <- exp(lvc + etalvc) * WT^e_wt_vc_vp_vp2
-    q <- exp(lq) * WT^e_wt_cl_q_q2
-    vp <- exp(lvp) * WT^e_wt_vc_vp_vp2
-    q2 <- exp(lq2) * WT^e_wt_cl_q_q2
-    vp2 <- exp(lvp2) * WT^e_wt_vc_vp_vp2
+    cl <- exp(lcl + etalcl) * WT^cov_wt_cl_q_q2
+    vc <- exp(lvc + etalvc) * WT^cov_wt_vc_vp_vp2
+    q <- exp(lq) * WT^cov_wt_cl_q_q2
+    vp <- exp(lvp) * WT^cov_wt_vc_vp_vp2
+    q2 <- exp(lq2) * WT^cov_wt_cl_q_q2
+    vp2 <- exp(lvp2) * WT^cov_wt_vc_vp_vp2
     ka <- exp(lka)
     fdepot <- expit(logitfdepot)
 
@@ -313,9 +313,9 @@ Willmann_2019_moxifloxacin <- function() {
     #   IF(ROUT.EQ.1)     Y = IPRED + W*EPS(3)    ; oral
     # which is reproduced by nesting the study selection inside the
     # non-oral branch.
-    propSdCc <- ROUTE_ORAL * propSdPh3Oral +
+    propSdCc <- ROUTE_ORAL * propSd_phase3_oral +
       (1 - ROUTE_ORAL) *
-        (STUDY_PHASE3 * propSdPh3Iv + (1 - STUDY_PHASE3) * propSdPh1Iv)
+        (STUDY_PHASE3 * propSd_phase3_iv + (1 - STUDY_PHASE3) * propSd_phase1_iv)
 
     Cc ~ prop(propSdCc)
   })

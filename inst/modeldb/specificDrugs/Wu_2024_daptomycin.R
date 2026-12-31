@@ -54,7 +54,7 @@ Wu_2024_daptomycin <- function() {
         "column is a single time-fixed day-3 value per subject, not a",
         "time-varying series. Raw mL/min, NOT BSA-normalized to",
         "mL/min/1.73 m^2. Stored under the canonical CRCL column per",
-        "inst/references/covariate-columns.md, which accepts raw mL/min when",
+        "data-raw/registers/covariates/, which accepts raw mL/min when",
         "the source paper does not apply BSA normalization, with the assay",
         "form recorded here (precedent: Delattre 2010 amikacin,",
         "Shekar 2014 meropenem). Enters the model only for subjects with",
@@ -181,7 +181,7 @@ Wu_2024_daptomycin <- function() {
         "from the backward elimination process', and Supplementary Table S1",
         "model 3 (base + SOFA on CL) gives dOFV = -1.224, p > 0.05. Table 1",
         "median 12 (range 4-19). NOTE: when this model was built 'SOFA' was NOT a",
-        "registered canonical in inst/references/covariate-columns.md (the only",
+        "registered canonical in data-raw/registers/covariates/ (the only",
         "mention of the score there is incidental, inside the LACT entry's",
         "notes). It is recorded here under its plain source name purely to",
         "preserve the provenance of the paper's covariate screen; because the",
@@ -254,7 +254,7 @@ Wu_2024_daptomycin <- function() {
     # ------------------------------------------------------------------
 
     # Non-renal clearance arm, non-CRRT subjects only.
-    lcl_nonren <- log(0.229)
+    lcl_nonrenal <- log(0.229)
     label("Non-renal clearance, subjects not on CRRT (L/h)")
     # Wu 2024 final covariate model equation, "others" branch, intercept;
     # identical to Table 2 row "NR (L/h)" = 0.229 (RSE 25.1%, bootstrap
@@ -341,7 +341,7 @@ Wu_2024_daptomycin <- function() {
     #    Non-CRRT subjects: additive non-renal + renal decomposition, with the
     #    renal arm scaled by the dimensionless ratio (CCR / 54 mL/min).
     #    CRRT subjects: a single estimated total clearance.
-    cl_nonren <- exp(lcl_nonren)
+    cl_nonrenal <- exp(lcl_nonrenal)
     cl_renal  <- exp(lcl_renal) * (CRCL / 54)
     cl_crrt   <- exp(lcl_crrt)
 
@@ -350,7 +350,7 @@ Wu_2024_daptomycin <- function() {
     #    subject carries no separate non-renal term (Wu 2024 final covariate
     #    model equation, brace form).
     tvcl <- RRT_CRRT_STATUS * cl_crrt +
-      (1 - RRT_CRRT_STATUS) * (cl_nonren + cl_renal)
+      (1 - RRT_CRRT_STATUS) * (cl_nonrenal + cl_renal)
 
     # 3. Individual parameters. The single reported eta[CL] applies to total
     #    clearance in both branches, not to the individual arms.

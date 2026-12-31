@@ -1,0 +1,13 @@
+names:
+- desiretousevas
+role: Desire to use visual analog scale (VAS) score output for opioid craving / substance-use
+  PD models. Absolute (not change-corrected) reading on a 0-100 mm unipolar scale
+  where 0 = no effect. Companion endpoint to `druglikingvascfb` in opioid-blockade
+  analyses.
+example_models: Walsh_2024_buprenorphine_desireToUse.R
+notes: No `cfb` suffix because the modelled quantity is the absolute pre-challenge
+  score, in contrast to its sister endpoint `druglikingvascfb`. The logit bounds -1
+  to 101 pad the 0-100 unipolar scale by one unit either side so that predictions
+  of exactly 0 and 100 remain attainable.
+gloss: canonical desire-to-use VAS output compartment
+section: Abuse-liability and opioid-withdrawal clinical scores

@@ -1,0 +1,31 @@
+names:
+- HAERATE_BL
+type: continuous
+scope: specific
+units: attacks per 4 weeks
+description: 'Per-subject baseline HAE attack rate normalised to a 4-week window,
+  computed from the number of investigator-confirmed HAE attacks during a defined
+  screening / run-in period divided by the contributed days and multiplied by 28 days.
+  Time-fixed per subject. Used as a per-subject covariate on Emax in HAE exposure-response
+  models (higher baseline attack burden -> proportionally higher on-treatment maximum
+  attack rate). Units: document per-model via `covariateData[[HAERATE_BL]]$units`.'
+source_aliases:
+- alias: BLRATE
+  note: '`BLRATE` -- Singh 2025 page 3 equation and Table 1 abbreviation ("baseline
+    per-4-week normalized HAE attack rate").'
+  from: bullet
+example_models:
+- Singh_2025_donidalorsen.R
+- Wang_2020_lanadelumab_attackrate.R
+notes: 'Reference: used with power scaling `(HAERATE_BL / ref)^exponent`. Reference
+  value observed: 3 attacks per 4 weeks (Singh 2025 page 3 equation `(BLRATE/3)^bHAE`;
+  matches the Section 2.3 simulation baseline attack rate). Specific scope because
+  the variable is HAE-domain-bound. Time-fixed per subject (baseline-only). Conceptually
+  a specific-domain analogue of `ACUTE_MED_DAYS` (baseline migraine acute-medication
+  days per month, migraine E-R models); both encode a baseline symptom / event rate
+  as a power-law scaling covariate on the on-treatment response. If future HAE E-R
+  models use a different screening window or normalisation window (e.g., per-day,
+  per-month), document the per-model window in `covariateData[[HAERATE_BL]]$notes`.'
+gloss: canonical for baseline per-4-week normalized hereditary-angioedema attack rate
+section: Kallikrein-kinin system biomarkers and hereditary-angioedema disease-activity
+  covariates

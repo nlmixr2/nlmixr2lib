@@ -49,6 +49,15 @@ Hong_2013_glucose_insulin_MTT <- function() {
   # biological matrix. analyte/specimen proposed by a local model from the
   # model description; units derived from the units block. verified = FALSE
   # means NOT checked against the source paper.
+  paper_specific_parameters <- c(
+    "labsg50",
+    "lclg",
+    "lcli",
+    "liprg",
+    "lvg",
+    "lvi"
+  )
+
   compartmentData <- list(
     glucose = list(analyte = "Glucose", units = NA_character_, specimen = "blood cell", verified = FALSE),
     insulin = list(analyte = "Insulin", units = NA_character_, specimen = "blood cell", verified = FALSE),
@@ -77,7 +86,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
       units = "(count)",
       type = "categorical",
       reference_category = NULL,
-      notes = "Hong 2013 Table II reports IOV on CLG (65.7% CV) and VG (19.5% CV) across the four MTT occasions. Decomposed inside model() into the binary indicators oc1-oc4 that select the per-occasion eta slots, following the occasion-indicator expansion registered in inst/references/parameter-names.md as `etaiov_<param>_<occ>`. The MTT IOV magnitudes exceed the HGC ones because they span four occasions and absorb intra-individual variability across the placebo / palosuran arms. Supply an integer 1-4 per record; a single-occasion simulation can set OCC = 1 throughout.",
+      notes = "Hong 2013 Table II reports IOV on CLG (65.7% CV) and VG (19.5% CV) across the four MTT occasions. Decomposed inside model() into the binary indicators oc1-oc4 that select the per-occasion eta slots, following the occasion-indicator expansion registered in data-raw/registers/parameters/ as `etaiov_<param>_<occ>`. The MTT IOV magnitudes exceed the HGC ones because they span four occasions and absorb intra-individual variability across the placebo / palosuran arms. Supply an integer 1-4 per record; a single-occasion simulation can set OCC = 1 throughout.",
       source_name = "OCC"
     )
   )
@@ -101,7 +110,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # Estimate column). ABSG50 is fixed to the Jauslin 2007 literature
     # value because Emax / ABSG50 were correlated in the within-study fit.
     # ---------------------------------------------------------------------
-    ln          <- log(0.781)            ; label("Number of absorption transit compartments n; continuous (unitless)")           # Hong 2013 Table II: N = 0.781
+    lntr          <- log(0.781)            ; label("Number of absorption transit compartments n; continuous (unitless)")           # Hong 2013 Table II: N = 0.781
     lmtt        <- log(62.5)             ; label("Mean transit time MTT (min)")                                                       # Hong 2013 Table II: Mean transit time = 62.5
     lbio        <- log(0.252)            ; label("Bioavailability factor BIO on the dummy 100 g meal-glucose dose (fraction)")        # Hong 2013 Table II: BIO = 0.252
     lclgi_mtt   <- log(0.00425)          ; label("Insulin-dependent glucose clearance for MTT CLGI_MTT (L/min/(mU/L))")               # Hong 2013 Table II: CL_GI_MTT = 0.00425
@@ -121,7 +130,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     lvg         <- fixed(log(23.7))      ; label("Glucose volume of distribution VG; from HGC Table I (L)")                    # Hong 2013 Table I (HGC) -> MTT FIXED
     lcli        <- fixed(log(1.54))      ; label("Insulin clearance CLI; from HGC Table I (L/min)")                            # Hong 2013 Table I (HGC) -> MTT FIXED
     lvi         <- fixed(log(6.09))      ; label("Insulin volume of distribution VI; from HGC Table I (L)")                    # Hong 2013 Table I (HGC) -> MTT FIXED
-    lkie        <- fixed(log(0.00291))   ; label("Insulin effect-compartment equilibration rate kIE; from HGC Table I (1/min)") # Hong 2013 Table I (HGC) -> MTT FIXED
+    lke0_insulin        <- fixed(log(0.00291))   ; label("Insulin effect-compartment equilibration rate kIE; from HGC Table I (1/min)") # Hong 2013 Table I (HGC) -> MTT FIXED
 
     # ---------------------------------------------------------------------
     # Inter-individual variability (Table II "Random effects model IIV"
@@ -142,7 +151,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # x palosuran / placebo). Encoded as the occasion-indicator expansion:
     # one eta slot per occasion, selected by the oc1-oc4 indicators built
     # from the OCC column in model(), per the convention registered in
-    # inst/references/parameter-names.md as `etaiov_<param>_<occ>`.
+    # data-raw/registers/parameters/ as `etaiov_<param>_<occ>`.
     # Occasions 2-4 are fixed() to the occasion-1 variance, which is what
     # NONMEM writes as $OMEGA BLOCK(1) SAME. The MTT IOV magnitudes exceed
     # the HGC ones because they span four occasions and absorb
@@ -160,17 +169,16 @@ Hong_2013_glucose_insulin_MTT <- function() {
 
     # ---------------------------------------------------------------------
     # Residual error (Table II "Residual proportional error" column).
-    # As with the HGC model, the paper's "log-additive" form is
-    # implemented as proportional in linear space per the paper's own
-    # interpretation.
+    # As with the HGC model, the error is additive on log-transformed
+    # observations (lognormal residual).
     # ---------------------------------------------------------------------
-    propSd_Gc <- 0.0702                ; label("Proportional residual SD on MTT glucose concentration (fraction)")  # Hong 2013 Table II: sigma_G_MTT = 7.02%
-    propSd_Ic <- 0.302                 ; label("Proportional residual SD on MTT insulin concentration (fraction)")  # Hong 2013 Table II: sigma_I_MTT = 30.2%
+    expSd_Gc <- 0.0702                ; label("Residual SD on the log scale, MTT glucose concentration (unitless)")  # Hong 2013 Table II: sigma_G_MTT = 7.02%
+    expSd_Ic <- 0.302                 ; label("Residual SD on the log scale, MTT insulin concentration (unitless)")  # Hong 2013 Table II: sigma_I_MTT = 30.2%
   })
 
   model({
     # Individual structural parameters.
-    nn        <- exp(ln)
+    nn        <- exp(lntr)
     mtt       <- exp(lmtt       + etalmtt)
     bio       <- exp(lbio       + etalbio)
     clgi_mtt  <- exp(lclgi_mtt  + etalclgi_mtt)
@@ -196,7 +204,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     vg        <- exp(lvg  + iov_vg)
     cli       <- exp(lcli)
     vi        <- exp(lvi)
-    kie       <- exp(lkie)
+    ke0_insulin       <- exp(lke0_insulin)
 
     # Per-subject baseline glucose (mg/L) and insulin (mU/L) from the
     # covariate columns FPG (= GCss) and INS_BL (= ICss).
@@ -253,7 +261,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     # elimination. Effect compartment as in HGC.
     d/dt(glucose) <- gp + absg - (clg / vg) * glucose - (clgi_mtt / vg) * glucose * effect
     d/dt(insulin) <- ir - (cli / vi) * insulin
-    d/dt(effect)  <- kie * (insulin / vi - effect)
+    d/dt(effect)  <- ke0_insulin * (insulin / vi - effect)
 
     # Initial conditions at steady state.
     glucose(0) <- gcss * vg
@@ -270,7 +278,7 @@ Hong_2013_glucose_insulin_MTT <- function() {
     Gc <- glucose_conc
     Ic <- insulin / vi
 
-    Gc ~ prop(propSd_Gc)
-    Ic ~ prop(propSd_Ic)
+    Gc ~ lnorm(expSd_Gc)
+    Ic ~ lnorm(expSd_Ic)
   })
 }

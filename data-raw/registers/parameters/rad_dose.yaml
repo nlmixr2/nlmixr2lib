@@ -1,0 +1,10 @@
+names:
+- rad_dose
+type: paper-named-param
+role: Radiation dose per fraction.
+example_models:
+- Baaz_2023_radiation_radiosensitizer_mouse.R
+- Cardilin_2018_radiation_radiosensitizer_mouse.R
+- Cardilin_2019_radiation_radiosensitizer_mouse.R
+gloss: canonical radiation dose per fraction
+section: Paper-named mechanistic parameters

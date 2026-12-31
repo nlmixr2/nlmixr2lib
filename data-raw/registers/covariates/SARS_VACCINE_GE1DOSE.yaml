@@ -1,0 +1,21 @@
+names:
+- SARS_VACCINE_GE1DOSE
+type: binary
+scope: specific
+units: (binary)
+description: 'SARS-CoV-2 vaccination status prior to infection: 1 = partially or fully
+  vaccinated (>= 1 dose), 0 = unvaccinated'
+reference_category: 0 (unvaccinated)
+example_models: Beaulieu_2024_tixagevimab_cilgavimab.R
+notes: Time-fixed per subject. Shifts maximal endogenous serum neutralization activity
+  ED50_bar in Equation 1 from 1501 (unvaccinated) to 6272 (partially or fully vaccinated;
+  P < 10^-4, Wald test; Results p. 2890 and Table S1). Table S1 abbreviates the vaccinated
+  row label as 'Fully vaccinated', whereas Table 1 and Results explicitly define the
+  covariate as partially or fully vaccinated (45% Evusheld, 49% placebo). Sibling
+  of `SARS_VACCINE_GE2DOSES` (which uses a >= 2-dose primary-series threshold); Distinct
+  from `SARS_SEROPOS`, which records baseline assay seropositivity (arising from either
+  prior infection or vaccination, tabulated separately from vaccination history in
+  Beaulieu 2024 Table 1 at 63-66% seropositive vs 45-49% vaccinated).
+gloss: 'canonical for SARS-CoV-2 vaccination status prior to infection: 1 = partially
+  or fully vaccinated'
+section: Infectious disease

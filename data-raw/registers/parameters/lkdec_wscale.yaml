@@ -1,0 +1,26 @@
+names:
+- lkdec_wscale
+- lkdec_wshape
+- kdec_wamp
+type: paper-named-param
+role: 'The three parameters of a Weibull density that sets the per-payload deconjugation
+  rate constant [[kdec]] of each DAR species as a smooth function of its drug load,
+  instead of estimating `kdec1` ... `kdec8` separately: `kdecn = kdec_wamp * (kdec_wshape
+  / kdec_wscale) * (x / kdec_wscale)^(kdec_wshape - 1) * exp(-(x / kdec_wscale)^kdec_wshape)`
+  with `x = 8 - n`. `kdec_wscale` (lambda, unitless) is the scale on the DAR axis,
+  `kdec_wshape` (kappa, unitless) the shape, both estimated and carried on the log
+  scale; `kdec_wamp` (K, 1 / time) is the amplitude, carried bare because the source
+  fixes it. The derived per-species rates keep the registered numbered `kdec<n>` form.'
+source_aliases:
+- alias: lambda
+  note: '`lambda`, `kappa`, `K` -- Lu 2015 Eq. 11 and Table I (''Weibull scale parameter'',
+    ''Weibull shape parameter''; ''K is fixed to 1 h-1'').'
+  from: bullet
+example_models: Lu_2015_dcds5017a_cyno.R
+notes: Not the `lwlambda_<stratum>` / `lwgamma_<stratum>` Weibull family, whose lambda
+  multiplies *time* in a time-course decline; here the Weibull argument is the number
+  of payloads already lost (`8 - n`), so lambda is a DAR-axis scale with no time units.
+  The `kdec_` prefix ties the three to the deconjugation rate they generate. Ratified
+  by the maintainers 2026-11-25.
+gloss: canonical Weibull dependence of the per-payload ADC deconjugation rate on DAR
+section: Paper-named mechanistic parameters

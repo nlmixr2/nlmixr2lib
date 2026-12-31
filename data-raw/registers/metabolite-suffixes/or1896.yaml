@@ -1,0 +1,24 @@
+names:
+- or1896
+role: OR-1896, the pharmacologically active metabolite of levosimendan, formed by
+  N-acetyltransferase-2 acetylation of OR-1855 and reversibly deacetylated back to
+  it. It reproduces levosimendan's own haemodynamic effects -- calcium sensitisation
+  of cardiac troponin C and ATP-dependent potassium-channel vasodilation -- and because
+  it is formed slowly and eliminated with a 70-80 hour half-life, it is the species
+  responsible for the sustained inotropic effect that persists for up to a week after
+  a levosimendan infusion stops. Carries `central_or1896`, the `Cc_or1896` observation,
+  the `kmet_or1896` formation rate constant, the `kel_or1896` elimination rate constant,
+  the `cov_child_kmet_or1896` covariate effect and the `expSd_or1896` residual.
+source_aliases:
+- alias: M2
+  note: '`M2`, `kM2`, `keM2`, `kM2-M1`, `METABO2` -- Bertin 2026 subscript notation
+    in Table 2, Fig. 2 and the `$MODEL` block of the control stream.'
+  from: bullet
+example_models: Bertin_2026_levosimendan.R
+notes: 'Same token-construction rule as [[or1855]]: development code lowercased, hyphen
+  dropped. The pair is a rare case in this register of a *reversible* metabolic step
+  between two metabolites, neither of which is the parent -- the forward acetylation
+  is `kmet_or1896` and the reverse deacetylation is `kicv_or1855`, named for the species
+  each one forms, so the direction of a rate constant is read off its suffix.'
+gloss: canonical OR-1896 levosimendan metabolite suffix
+section: Miscellaneous metabolite suffixes

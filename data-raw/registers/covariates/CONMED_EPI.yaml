@@ -1,0 +1,35 @@
+names:
+- CONMED_EPI
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject received epinephrine (INN: epinephrine; alternate INN adrenaline)
+  coadministered with the parent drug during the study window; 0 = subject received
+  the parent drug alone. Used to encode the local vasoconstrictor effect of epinephrine
+  on intraperitoneal (or perineural) drug distribution: alpha-1 vasoconstriction of
+  the peritoneal (or local) vessels reduces splanchnic blood flow and slows the transfer
+  of the parent drug out of the injection compartment, while systemic beta-1 / beta-2
+  effects (positive inotropic / chronotropic action and peripheral vasodilatation)
+  increase the apparent volume of distribution of the parent drug.'
+reference_category: 0 (no coadministered epinephrine).
+source_aliases:
+- alias: EPI
+  note: '`EPI` -- used in `Royer_2011_cisplatin.R` (Royer 2011 Table 2 covariate on
+    IPCL and V).'
+  from: bullet
+- alias: Formulation
+  note: '`Formulation` (''Plain'' = 0, ''Adrenalinated'' = 1; subscripts LI / LA in
+    Fig 1) -- used in `Choquette_2017_lidocaine_dog.R` (Choquette 2017 S1 Table);
+    per-administration in a crossover.'
+  from: bullet
+example_models:
+- Royer_2011_cisplatin.R
+- Choquette_2017_lidocaine_dog.R
+notes: 'General scope: used by an intraperitoneal (Royer 2011) and a perineural local-anaesthetic
+  (Choquette 2017) model. In a crossover the indicator is per administration, not
+  per subject. Auto-approved member of the `CONMED_<INN>` family. The per-model `covariateData[[CONMED_EPI]]$notes`
+  field should record the paper''s specific epinephrine dosing (route, concentration
+  in the bath / mL, whether dichotomised or dose-response) since the mechanism differs
+  across administration routes.'
+gloss: canonical for concomitant epinephrine (adrenaline) coadministration indicator
+section: Concomitant / prior medication

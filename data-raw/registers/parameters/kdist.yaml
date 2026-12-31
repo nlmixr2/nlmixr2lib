@@ -1,0 +1,12 @@
+names:
+- kdist
+type: bare-pk
+role: Bare counterpart of `lkdist`; the natural-scale decay rate used inside `model()`
+  as `kdist <- exp(lkdist)`.
+source_aliases:
+- alias: p
+  note: '`p` -- Braem 2026.'
+  from: header
+example_models: Bram_2026_biexponential.R
+gloss: canonical bare decay rate of a transient distribution-phase elimination flux
+section: Paper-named mechanistic parameters

@@ -83,8 +83,7 @@ Crass_2025_pegcetacoplan_ga_exposureresponse <- function() {
       description = "Instantaneous individual-predicted pegcetacoplan concentration in the vitreous humour of the study eye, supplied per event record as a time-varying covariate and consumed directly as the pharmacodynamic driver. Set to 0 for sham-treated study eyes, for untreated fellow eyes, and before the first pegcetacoplan injection.",
       units = "ug/mL",
       type = "continuous",
-      reference_category = "n/a -- enters as log(CEFFECT + 1); CEFFECT = 0 gives log(1) = 0 and recovers the untreated progression rate. Reference values: an intravitreal 15 mg dose into the assumed 4 mL vitreous volume gives an immediate post-dose concentration of about 3750 ug/mL, for which 1 + (-0.026) * log(3751) = 0.786 -- consistent with the 0.80-fold monthly effect estimated by the companion dose-response model.",
-      notes = "The source analysis generated this trajectory from an external pegcetacoplan population PK model (conference presentation, not available when this model was built) using each patient's actual dosing history and the empirical Bayes estimate of the vitreous-to-serum absorption rate constant, with the vitreous volume assumed to be 4 mL (paper Methods, 'Pegcetacoplan exposure' and 'PK/PD model'). That PK model is NOT reproduced in this file; the user must supply CEFFECT. Lesion area was assessed at dosing visits, so the source observations pair each lesion measurement with a near-trough vitreous concentration. Member of the general 'effect-site PD driver' CEFFECT family; here the biophase is the vitreous humour of an intravitreally dosed eye rather than an IV-anaesthetic biophase.",
+      notes = "The source analysis generated this trajectory from an external pegcetacoplan population PK model (conference presentation, not available when this model was built) using each patient's actual dosing history and the empirical Bayes estimate of the vitreous-to-serum absorption rate constant, with the vitreous volume assumed to be 4 mL (paper Methods, 'Pegcetacoplan exposure' and 'PK/PD model'). That PK model is NOT reproduced in this file; the user must supply CEFFECT. Lesion area was assessed at dosing visits, so the source observations pair each lesion measurement with a near-trough vitreous concentration. Member of the general 'effect-site PD driver' CEFFECT family; here the biophase is the vitreous humour of an intravitreally dosed eye rather than an IV-anaesthetic biophase. Reference: n/a -- enters as log(CEFFECT + 1); CEFFECT = 0 gives log(1) = 0 and recovers the untreated progression rate. Reference values: an intravitreal 15 mg dose into the assumed 4 mL vitreous volume gives an immediate post-dose concentration of about 3750 ug/mL, for which 1 + (-0.026) * log(3751) = 0.786 -- consistent with the 0.80-fold monthly effect estimated by the companion dose-response model.",
       source_name = "Cv(t)"
     )
   )
@@ -130,19 +129,19 @@ Crass_2025_pegcetacoplan_ga_exposureresponse <- function() {
     # 1 + theta): 1.12 nonsubfoveal, 0.836 unifocal, 0.870 more drusen,
     # 0.861 unilateral on slope.
     # ------------------------------------------------------------------
-    e_unilat_rbase_study    <- -0.123 ; label("Proportional shift in study-eye initial lesion area for unilateral vs bilateral GA (fraction)")
+    cov_unilat_rbase_study    <- -0.123 ; label("Proportional shift in study-eye initial lesion area for unilateral vs bilateral GA (fraction)")
     # Table S6 "Unilateral GA on study eye initial lesion area" = -0.123 (95% CI -0.183, -0.064; ASE 0.0303; %RSE 24.5); Data S1 theta_11
 
-    e_unilat_slope_study    <- -0.139 ; label("Proportional shift in study-eye progression rate for unilateral vs bilateral GA (fraction)")
+    cov_unilat_slope_study    <- -0.139 ; label("Proportional shift in study-eye progression rate for unilateral vs bilateral GA (fraction)")
     # Table S6 "Unilateral GA on study eye time slope" = -0.139 (95% CI -0.204, -0.074; ASE 0.0331; %RSE 23.8); Data S1 theta_12; paper Results 0.860-fold (90% CI 0.808, 0.913)
 
-    e_nonsubfov_slope_study <-  0.118 ; label("Proportional shift in study-eye progression rate for nonsubfoveal vs subfoveal GA (fraction)")
+    cov_nonsubfov_slope_study <-  0.118 ; label("Proportional shift in study-eye progression rate for nonsubfoveal vs subfoveal GA (fraction)")
     # Table S6 "No subfoveal involvement on time slope" = 0.118 (95% CI 0.066, 0.169; ASE 0.0262; %RSE 22.3); Data S1 theta_19; paper Results 1.12-fold (90% CI 1.07, 1.16)
 
-    e_unifocal_slope_study  <- -0.164 ; label("Proportional shift in study-eye progression rate for unifocal vs multifocal GA (fraction)")
+    cov_unifocal_slope_study  <- -0.164 ; label("Proportional shift in study-eye progression rate for unifocal vs multifocal GA (fraction)")
     # Table S6 "Unifocal GA on time slope" = -0.164 (95% CI -0.205, -0.124; ASE 0.0208; %RSE 12.6); Data S1 theta_20; paper Results 0.837-fold (90% CI 0.800, 0.872)
 
-    e_drusen_slope_study    <- -0.130 ; label("Proportional shift in study-eye progression rate for more than 20 vs 20 or fewer intermediate/large drusen groups (fraction)")
+    cov_drusen_slope_study    <- -0.130 ; label("Proportional shift in study-eye progression rate for more than 20 vs 20 or fewer intermediate/large drusen groups (fraction)")
     # Table S6 "More (>20) intermediate/large drusen groups on time slope" = -0.130 (95% CI -0.171, -0.090; ASE 0.0206; %RSE 15.8); Data S1 theta_21; paper Results 0.869-fold (90% CI 0.837, 0.904)
 
     # ------------------------------------------------------------------
@@ -151,7 +150,7 @@ Crass_2025_pegcetacoplan_ga_exposureresponse <- function() {
     # natural-log-transformed individual-predicted vitreous
     # concentration at time t.
     # ------------------------------------------------------------------
-    e_ceffect_slope_study <- -0.026 ; label("Proportional shift in study-eye progression rate per unit log vitreous pegcetacoplan concentration; fraction per log(ug/mL) (unitless)")
+    cov_ceffect_slope_study <- -0.026 ; label("Proportional shift in study-eye progression rate per unit log vitreous pegcetacoplan concentration; fraction per log(ug/mL) (unitless)")
     # Table S6 "Drug effect slope, proportion/log(ug/mL)" = -0.026 (95% CI -0.032, -0.020; ASE 0.00304; %RSE 11.7); paper Results: "the rate of GA lesion area growth was estimated to decrease by 2.6% per unit of log-transformed vitreous pegcetacoplan concentration"
 
     # ------------------------------------------------------------------
@@ -216,19 +215,19 @@ Crass_2025_pegcetacoplan_ga_exposureresponse <- function() {
 
     # Individual study-eye parameters (Data S1 INIT_i,study, SLOPE_i,study).
     rbaseStudy <- exp(lrbase_study + etatr_rbase_study) *
-      (1 + e_unilat_rbase_study * DIS_GA_UNILATERAL)
+      (1 + cov_unilat_rbase_study * DIS_GA_UNILATERAL)
 
     slopeStudy <- exp(lslope_study + etatr_slope_study) *
-      (1 + e_unilat_slope_study    * DIS_GA_UNILATERAL) *
-      (1 + e_nonsubfov_slope_study * DIS_GA_NONSUBFOVEAL) *
-      (1 + e_unifocal_slope_study  * DIS_GA_UNIFOCAL) *
-      (1 + e_drusen_slope_study    * DRUSEN_GT20)
+      (1 + cov_unilat_slope_study    * DIS_GA_UNILATERAL) *
+      (1 + cov_nonsubfov_slope_study * DIS_GA_NONSUBFOVEAL) *
+      (1 + cov_unifocal_slope_study  * DIS_GA_UNIFOCAL) *
+      (1 + cov_drusen_slope_study    * DRUSEN_GT20)
 
     # Exposure-driven study-eye slope. Data S1:
     #   DSLOPE_i,study(t) = SLOPE_i,study * (1 + theta_23 * log(Cv(t) + 1))
     # The +1 inside the logarithm keeps the untreated state well defined:
     # CEFFECT = 0 gives log(1) = 0 and DSLOPE collapses to SLOPE.
-    dslopeStudy <- slopeStudy * (1 + e_ceffect_slope_study * log(CEFFECT + 1))
+    dslopeStudy <- slopeStudy * (1 + cov_ceffect_slope_study * log(CEFFECT + 1))
 
     # Fellow eye: untreated, no covariate or drug effect (Data S1
     # INIT_i,fellow, SLOPE_i,fellow). The Data S1 equations reuse the

@@ -1,0 +1,31 @@
+names:
+- VIRAL_NONCONTROLLER
+type: binary
+scope: general
+units: (binary)
+description: 1 = a viral non-controller, i.e. a subject who does not spontaneously
+  suppress chronic viral replication and is placed on antiretroviral therapy; 0 =
+  a spontaneous viral controller (elite / natural controller) who suppresses viremia
+  without therapy. Time-fixed per subject (one phenotype per subject, established
+  during the acute-to-chronic transition). Used to switch a joint viral / proviral
+  decay model between the controller branch (decay from peak viremia) and the non-controller
+  branch (pre-therapy decay followed by on-therapy decay), typically as `(1 - VIRAL_NONCONTROLLER)`
+  on the controller term and `VIRAL_NONCONTROLLER` on the non-controller term.
+reference_category: 0 (spontaneous viral controller).
+source_aliases:
+- alias: Phenotype
+  note: '`Phenotype` -- Rhodehouse 2026 Table 1 (`Controller` = 0, `Non-controller`
+    = 1); the phenotype is defined by plasma SIV RNA still above 10,000 copies/mL
+    at 16 wk after infection.'
+  from: bullet
+example_models: Rhodehouse_2026_SIV_plasma_viralload.R
+notes: 'General scope: the controller / non-controller dichotomy recurs across HIV-1
+  and SIV reservoir studies and is not tied to one trial. The register already carries
+  an ART-timing arm indicator (`EARLY_ART`) and a Schnider-TCI closed-loop `controller`
+  term in another context; `VIRAL_NONCONTROLLER` is named in full, and positively
+  on the non-controller level, to avoid a bare `CONTROLLER` colliding with either.
+  Distinct from `HIV_POS` (an infection-status comorbidity flag) and from `EARLY_ART`
+  (an early-vs-delayed randomization arm among already-treated subjects). The companion
+  time-of-therapy covariate is `T_ART_INIT`.'
+gloss: canonical for spontaneous-viral-controller vs non-controller phenotype indicator
+section: Infectious disease

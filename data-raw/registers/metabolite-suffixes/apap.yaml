@@ -1,0 +1,6 @@
+names:
+- apap
+role: Paracetamol (APAP) parent-drug suffix for `urine_apap` tracking.
+example_models: Allegaert_2015_paracetamol.R
+gloss: canonical paracetamol parent-drug suffix
+section: Parent-drug suffixes (urine excretion)

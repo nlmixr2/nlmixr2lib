@@ -1,0 +1,21 @@
+names:
+- lcorr_urine_vol
+- corr_urine_vol
+type: paper-named-param
+role: Unitless multiplier applied to the *measured* urine volume of a collection interval
+  in the urinary-concentration observation equation, `Curine <- urine / (URINE_VOL_INTERVAL
+  / 1000 * corr_urine_vol)`. It absorbs a systematic under- or over-recovery of the
+  collected volume (urine lost in or evaporated from a diaper, incomplete voiding)
+  so that the modelled excreted amount and the measured concentration reconcile. Log-transformed
+  in `ini()`, bare inside `model()`; a per-sample random effect takes the IIV name
+  `etalcorr_urine_vol`.
+example_models: Wu_2023_paracetamol.R
+notes: 'Ratified 2026-11-06 (PMC10547636). Deliberately NOT a member of `cal_slope_<assay>`:
+  that family maps one assay''s prediction onto another assay''s scale, whereas this
+  factor corrects a measured covariate volume that divides the prediction, so expressing
+  it as a calibration slope would need the reciprocal of the printed value and would
+  misdescribe the quantity. Distinct from `URINE_VOL_INTERVAL` (the measured volume
+  itself, a covariate column) and from `urprod` (an estimated urine-production RATE
+  that integrates a modelled `urine_vol` state when no volume was measured).'
+gloss: canonical estimated correction factor on a measured urine collection volume
+section: Neural-ODE (NODE) network parameters

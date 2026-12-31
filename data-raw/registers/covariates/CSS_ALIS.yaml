@@ -1,0 +1,36 @@
+names:
+- CSS_ALIS
+type: continuous
+scope: specific
+units: umol/L
+description: 'Individual average steady-state plasma concentration (Css,avg) of alisertib
+  (MLN8237), carried as a per-subject exposure metric that drives downstream landmark
+  logistic exposure-safety models. Not an observation. Zhou 2022 computes it per patient
+  as `Css,avg (uM) = Dose (mg) * 1000 / (CL/F (L/h) * 518.92 * tau)`, where Dose is
+  the administered **starting** dose (not the actually administered course, so dose
+  reductions are NOT folded in), tau is the dosing interval (24 h once daily, 12 h
+  twice daily) and CL/F is the individual post hoc apparent clearance from the companion
+  paediatric population PK model, including the enteric-coated tablet relative bioavailability
+  of 0.671. Member of the `CSS_<DRUG>` family alongside `CSS_RBV`, `CSS_ALBIFN`, `CSS_NEMTA`
+  and `CSS_DFO`. Units: uM. Alisertib concentrations in the Zhou analyses are molar;
+  `CSS_ALIS * 518.92 / 1000` gives ug/mL (molar mass 518.92 g/mol). Document per model
+  via `covariateData[[CSS_ALIS]]$units`.'
+example_models:
+- Zhou_2022_alisertib_stomatitis.R
+- Zhou_2022_alisertib_febrile_neutropenia.R
+- Zhou_2022_alisertib.R
+notes: 'Reference: enters each logit LINEARLY and UNCENTRED, `logit(p) = logit_ref
+  + cov_css_logit * CSS_ALIS`, so the intercept is the logit at zero exposure. Reference
+  values printed in Zhou 2022 Results: geometric mean 2.218 uM at the paediatric recommended
+  dose of 80 mg/m^2 once daily (enteric-coated tablet) and 1.66 uM at the level -1
+  dose of 60 mg/m^2. Figure 6 plots the analysis range from about 0.7 to 24 uM. Registered
+  as the parallel canonical that the `AUC_ALIS` entry reserves for a future alisertib
+  model with a different exposure metric. Do NOT substitute `AUC_ALIS / 24`: `AUC_ALIS`
+  is a treatment-course average built from actually administered doses up to the toxicity
+  onset (Zhou 2018, adults), and enters its logits through `log()`, whereas this is
+  a steady-state starting-dose metric entering linearly. The Zhou 2022 Discussion
+  warns that, because only 12 patients received twice-daily dosing, the relationships
+  are empirical and should not be extrapolated across regimens.'
+gloss: canonical for alisertib average steady-state plasma concentration from an upstream
+  PK fit
+section: Drug exposure metrics

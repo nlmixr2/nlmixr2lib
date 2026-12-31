@@ -1,0 +1,22 @@
+names:
+- SNP_CTLA4_RS4553808_GA
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary genotype indicator for the *CTLA4* (cytotoxic T-lymphocyte-associated
+  protein 4) promoter polymorphism rs4553808 (-1661A>G): 1 = subject carries the heterozygous
+  GA genotype; 0 = otherwise. Paired with `SNP_CTLA4_RS4553808_AA`; both indicators
+  are 0 for the GG genotype, which the founding source uses as the reference category.
+  Time-fixed per subject (germline genotype).'
+reference_category: 0 together with `SNP_CTLA4_RS4553808_AA` = 0, i.e. the GG genotype.
+example_models: Huang_2022_tacrolimus.R
+notes: In the Huang 2022 paediatric nephrotic-syndrome cohort G is the minor allele
+  (frequency 0.119) and the GG reference group holds only 2 of 139 patients, so the
+  two indicators carry the contrast of the common genotypes against a very small reference
+  group; the published coefficients are also non-monotone in allele count (GA -0.34,
+  AA -0.15). The genotype-specific `_GA` / `_AA` suffixes follow the `SNP_SLCO1B1_RS4149057_CC`
+  / `_TT` precedent, where the source likewise anchors the reference on a genotype
+  other than the major-allele homozygote, rather than a `_HET` / `_HOM` pair whose
+  "homozygous" would be ambiguous here.
+gloss: canonical for CTLA4 rs4553808 heterozygous GA genotype indicator
+section: Pharmacogenomic SNPs

@@ -1,0 +1,24 @@
+names:
+- ATP7B_HET
+type: binary
+scope: general
+units: (binary)
+description: 1 = heterozygous ATP7B carrier (one functional and one loss-of-function
+  ATP7B allele; typically a first-degree relative of a Wilson disease patient), 0
+  = not a heterozygous carrier (healthy non-carrier or Wilson disease patient). Time-fixed
+  per subject (germline genotype). Carriers are clinically unaffected but have partially
+  reduced ATP7B-dependent copper handling (biliary excretion, ceruloplasmin loading).
+reference_category: '0 (healthy non-carrier when paired with `DIS_WILSON = 0`). Mutually
+  exclusive with `DIS_WILSON`: a Wilson disease patient has `ATP7B_HET = 0`.'
+source_aliases:
+- alias: isHet
+  note: '`isHet` -- Lindauer 2026 campsis simulation model (Data S2).'
+  from: bullet
+example_models: Lindauer_2026_copper.R
+notes: Gene-level carrier flag following the `<GENE>_..._HET` pattern of `CYP2D6_STAR10_HET`
+  and `CYP3A5_STAR1_HET`. It is gene-level rather than allele-level because Wilson
+  disease is caused by hundreds of ATP7B variants and sources classify carriers by
+  family genotyping, not by a specific allele. The homozygous / compound-heterozygous
+  loss-of-function state is `DIS_WILSON`, not an `ATP7B_HOM` flag.
+gloss: canonical for heterozygous ATP7B carrier indicator
+section: Disease state (cross-population indicators)

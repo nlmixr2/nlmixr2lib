@@ -1,0 +1,32 @@
+names:
+- q_bone_rbc
+- lq_bone_rbc
+type: bare-pk
+role: 'One-way inter-compartmental clearance (volume / time) carrying a haematinic
+  substrate out of the `bone` compartment and into the red-cell pool as it is incorporated
+  into haemoglobin during erythropoiesis. It appears twice in a whole-body PBPK mass
+  balance: as an extra loss term on `bone` (alongside the perfusion-limited efflux
+  `q_bone / kp_bone`) and as the sole input to the red-cell pool. Because it is a
+  flow rather than a rate constant, it multiplies a bone *concentration*, not a bone
+  amount.'
+source_aliases:
+- alias: QE
+  note: '`QE` -- used in `Fan_2025_iron_mouse_ironadequate_pbpk.R` and siblings ("production
+    rate of red blood cells in the bone compartment by utilizing iron").'
+  from: bullet
+example_models:
+- Fan_2025_iron_mouse_irondeficient_pbpk.R
+- Fan_2025_iron_mouse_ironadequate_pbpk.R
+- Fan_2025_iron_mouse_ironloaded_pbpk.R
+- Fan_2025_iron_ferriccarboxymaltose_rat_pbpk.R
+- Fan_2025_iron_ferriccarboxymaltose_human_pbpk.R
+notes: 'Member of the `q_<from>_<to>` one-way inter-compartmental clearance family
+  established by `q_p1_p2` and `q_p2_c`; the `<from>` / `<to>` tokens are canonical
+  compartment names rather than the `p1` / `p2` / `c` positional abbreviations, because
+  a whole-body PBPK model has no positional peripheral numbering. NOT a `kel`-style
+  rate constant and NOT a `kin` / `kpro` production rate: those have units of 1/time
+  or amount/time, whereas this is a clearance. The paired red-cell drain is `mtt_rbc`
+  (mean red-cell lifespan), so the steady-state red-cell burden is `q_bone_rbc * C_bone
+  * mtt_rbc`.'
+gloss: canonical bare one-way bone-to-red-cell erythropoietic utilisation flow
+section: Bare structural PK parameters

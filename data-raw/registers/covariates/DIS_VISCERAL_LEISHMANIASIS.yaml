@@ -1,0 +1,27 @@
+names:
+- DIS_VISCERAL_LEISHMANIASIS
+type: binary
+scope: specific
+units: (binary)
+description: 1 = patient with visceral leishmaniasis (VL, kala-azar, systemic *Leishmania
+  donovani* infection); 0 = reference non-VL patient (post-kala-azar dermal leishmaniasis
+  [PKDL] in the founding Chu 2024 models). Time-fixed per subject. Used when a population
+  PK analysis pools visceral leishmaniasis patients with another leishmaniasis presentation
+  (such as PKDL) or healthy volunteers and estimates disease-specific PK contrasts.
+reference_category: 0 (PKDL in the founding models `Chu_2024_paromomycin.R` and `Chu_2024_miltefosine.R`;
+  per-model `notes` must state the reference cohort).
+source_aliases:
+- alias: VL
+  note: '`VL` -- used in `Chu_2024_paromomycin.R` and `Chu_2024_miltefosine.R` (Chu
+    2024 Tables 1-5 and Figures S4/S7).'
+  from: bullet
+example_models:
+- Chu_2024_paromomycin.R
+- Chu_2024_miltefosine.R
+notes: 'Spelled out rather than `DIS_VL` per the maintainers'' ruling on new covariate
+  columns, because `VL` reads as viral load beside `HIV_VLOAD` / `HCV_VLOAD`. In the
+  founding models `0` denotes PKDL (not healthy volunteers). Scope: specific, because
+  the reference complement is paper-defined; promote to general if a second paper
+  pools VL against the same reference semantics.'
+gloss: canonical for visceral leishmaniasis disease-state indicator
+section: Disease state (cross-population indicators)

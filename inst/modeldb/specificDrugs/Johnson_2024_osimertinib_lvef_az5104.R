@@ -86,8 +86,8 @@ Johnson_2024_osimertinib_lvef_az5104 <- function() {
     # 'Baseline LVEF (all patients)'); C_i is the natural log of the AZ5104
     # AUCss in nM*h and the covariate is the baseline LVEF in percent.
     logit_ref                 <- -4.38;  label("Logit of the LVEF-decrease probability at AUC_AZ5104 = 1 nmol*h/L and LVEF_BL = 0% (unitless)")  # Johnson 2024 Table 2, AZ5104 final model: Intercept -4.38 (95% CI -9.88, 1.07)
-    e_auc_lvef_decrease       <- 0.927;  label("Log-odds of an LVEF decrease per e-fold increase in AZ5104 AUCss (unitless)")                        # Johnson 2024 Table 2, AZ5104 final model: Slope 0.927 (95% CI 0.292, 1.56)
-    e_lvef_bl_lvef_decrease   <- -0.087; label("Log-odds of an LVEF decrease per percentage point of baseline LVEF (1/%)")               # Johnson 2024 Table 2, AZ5104 final model: Baseline LVEF -0.087 (95% CI -0.134, -0.041)
+    cov_auc_lvef_decrease       <- 0.927;  label("Log-odds of an LVEF decrease per e-fold increase in AZ5104 AUCss (unitless)")                        # Johnson 2024 Table 2, AZ5104 final model: Slope 0.927 (95% CI 0.292, 1.56)
+    cov_lvef_bl_lvef_decrease   <- -0.087; label("Log-odds of an LVEF decrease per percentage point of baseline LVEF (1/%)")               # Johnson 2024 Table 2, AZ5104 final model: Baseline LVEF -0.087 (95% CI -0.134, -0.041)
 
     # Binary landmark endpoint with a penalized Bernoulli likelihood and no
     # random effect. The placeholder additive residual exists only so that
@@ -99,8 +99,8 @@ Johnson_2024_osimertinib_lvef_az5104 <- function() {
     # Natural-log AUCss and baseline LVEF, both uncentred, so logit_ref is
     # an extrapolation far outside the data and not a typical-patient
     # value.
-    logit_lvef_decrease <- logit_ref + e_auc_lvef_decrease * log(AUC_AZ5104) +
-      e_lvef_bl_lvef_decrease * LVEF_BL
+    logit_lvef_decrease <- logit_ref + cov_auc_lvef_decrease * log(AUC_AZ5104) +
+      cov_lvef_bl_lvef_decrease * LVEF_BL
     prob_lvef_decrease <- expit(logit_lvef_decrease)
 
     prob_lvef_decrease ~ add(addSd_prob_lvef_decrease)

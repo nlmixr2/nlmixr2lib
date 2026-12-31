@@ -1,0 +1,25 @@
+names:
+- FORM_ASV_LIQUID
+type: binary
+scope: specific
+units: (binary)
+description: Asunaprevir (ASV) formulation indicator. 1 = ASV given as a suspension
+  or oral solution (the higher zero-order absorption-fraction route); 0 = ASV given
+  as a capsule or tablet (the reference formulation). The covariate has no effect
+  when no ASV dose is administered.
+reference_category: 0 (capsule or tablet; the reference formulation in the Wang 2018
+  ASV PK fit).
+example_models: Wang_2018_daclatasvir_asunaprevir.R
+notes: 'Specific scope because the liquid-vs-solid ASV-formulation contrast and the
+  FK absorption-fraction switch are paper-specific to the Wang 2018 daclatasvir +
+  asunaprevir analysis. Drug-specific member of the formulation indicator family;
+  distinct from the generic oral solid-dosage `FORM_TABLET` / `FORM_CAPSULE` / `FORM_SOLUTION`
+  indicators because the contrast here lumps both liquid forms (suspension and solution)
+  against both solid forms (capsule and tablet) for a single named drug (ASV). Per-dose-occasion
+  in principle (a participant could receive both formulations across occasions), but
+  in the Wang 2018 trials each subject received a single ASV formulation. Not the
+  complement of `FORM_ASV_SOFTGEL`, the other registered ASV formulation indicator:
+  that one contrasts the phase-3 soft-gel capsule against the phase-2 film-coated
+  tablet, a contrast that lives entirely inside this entry''s `0` level.'
+gloss: canonical for asunaprevir liquid (suspension/solution) formulation indicator
+section: Formulation / assay / study

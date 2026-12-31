@@ -229,19 +229,19 @@ PonceBobadilla_2023_upadacitinib <- function() {
     label("Absorption lag time of the immediate-release capsule (h)") # OSM Table 6 'Immediate-Release Absorption Lag Time (h)' = 0.237 (95% CI 0.233-0.240)
 
     # ---------------- Covariate effects -------------------------------------
-    e_crcl_cl <- 0.213
+    cov_crcl_cl <- 0.213
     label("Power exponent of creatinine clearance on CL/F (unitless)") # OSM Table 6 'Covariate Exponent of Creatinine Clearance on CL/F' = 0.213 (95% CI 0.158-0.268)
-    e_ast_cl <- -0.0810
+    cov_ast_cl <- -0.0810
     label("Power exponent of aspartate aminotransferase on CL/F (unitless)") # OSM Table 6 'Covariate Exponent of Aspartate Amino Transferase on CL/F' = -0.0810 (95% CI -0.122 to -0.0402)
-    e_sexf_cl <- log(0.874)
+    cov_sexf_cl <- log(0.874)
     label("Log ratio of CL/F in females relative to males (unitless)") # OSM Table 6 'CL/F Ratio of Females Compared to Males' = 0.874 (95% CI 0.837-0.913)
-    e_dis_healthy_cl <- log(1.22)
+    cov_dis_healthy_cl <- log(1.22)
     label("Log ratio of CL/F in healthy volunteers relative to AD/UC/CD patients (unitless)") # OSM Table 6 'CL/F Ratio of Healthy Patients Compared to Patients with AD, UC, or CD' = 1.22 (95% CI 1.13-1.32)
-    e_dis_ra_cl <- log(0.929)
+    cov_dis_ra_cl <- log(0.929)
     label("Log ratio of CL/F in rheumatoid arthritis patients relative to AD/UC/CD patients (unitless)") # OSM Table 6 'CL/F Ratio of RA Patients Compared to Patients with AD, UC, or CD' = 0.929 (95% CI 0.888-0.972)
-    e_wt_vc <- 0.493
+    cov_wt_vc <- 0.493
     label("Power exponent of body weight on Vc/F (unitless)") # OSM Table 6 'Covariate Exponent of Body Weight on Vc/F' = 0.493 (95% CI 0.379-0.607)
-    e_sexf_vc <- log(0.811)
+    cov_sexf_vc <- log(0.811)
     label("Log ratio of Vc/F in females relative to males (unitless)") # OSM Table 6 'Vc/F Ratio of Females Compared to Males' = 0.811 (95% CI 0.766-0.858)
 
     # ---------------- Inter-subject variability -----------------------------
@@ -264,7 +264,7 @@ PonceBobadilla_2023_upadacitinib <- function() {
     label("Proportional residual error SD, phase I studies (fraction)") # OSM Table 6 'Proportional Error (Phase 1) SD' = 0.261 (95% CI 0.258-0.264)
     propSd_Cc_phase23 <- 0.456
     label("Proportional residual error SD, phase II/III studies (fraction)") # OSM Table 6 'Proportional Error (Phase 2/3) SD' = 0.456 (95% CI 0.447-0.465)
-    addSdBase <- 0.115
+    addSd_base <- 0.115
     label("Additive residual error SD (ng/mL)") # OSM Table 6 'Additive Error SD (ng/mL)' = 0.115 (95% CI 0.110-0.120)
     ruv_early <- 1.68
     label("Multiplicative scaling of the residual error within 2 h after a dose (unitless)") # OSM Table 6 'Scaling Factor on Residual Error' = 1.68 (95% CI 1.62-1.74); OSM Supplementary Results: 'a separate error term was introduced for the first two hours after dosing'
@@ -292,13 +292,13 @@ PonceBobadilla_2023_upadacitinib <- function() {
     # continuous covariates and exp(cov * theta) for binary covariates).
     cl <- exp(
       lcl + etalcl +
-        e_crcl_cl * log(CRCL / ref_crcl) +
-        e_ast_cl * log(AST / ref_ast) +
-        e_sexf_cl * SEXF +
-        e_dis_healthy_cl * DIS_HEALTHY +
-        e_dis_ra_cl * DIS_RA
+        cov_crcl_cl * log(CRCL / ref_crcl) +
+        cov_ast_cl * log(AST / ref_ast) +
+        cov_sexf_cl * SEXF +
+        cov_dis_healthy_cl * DIS_HEALTHY +
+        cov_dis_ra_cl * DIS_RA
     )
-    vc <- exp(lvc + etalvc + e_wt_vc * log(WT / ref_wt) + e_sexf_vc * SEXF)
+    vc <- exp(lvc + etalvc + cov_wt_vc * log(WT / ref_wt) + cov_sexf_vc * SEXF)
     q <- exp(lq)
     vp <- exp(lvp)
     d2 <- exp(ld2)
@@ -334,7 +334,7 @@ PonceBobadilla_2023_upadacitinib <- function() {
     if (tad(depot) < 2) early <- 1
     ruv_scale <- 1 + (ruv_early - 1) * early
     propSd <- ruv_scale * (propSd_Cc_phase1 * STUDY_UPA_PHASE1 + propSd_Cc_phase23 * (1 - STUDY_UPA_PHASE1))
-    addSd <- ruv_scale * addSdBase
+    addSd <- ruv_scale * addSd_base
     Cc ~ add(addSd) + prop(propSd)
   })
 }

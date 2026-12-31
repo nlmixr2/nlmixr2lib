@@ -80,20 +80,20 @@ collects them in one place.
 | `kmax_cl` = 0.79     | BDE max decrement         | Wang 2012 Table IV Final model |
 | `k50_cl` = 3.78 kg   | BDE half-decrement weight | Wang 2012 Table IV Final model |
 | `hill_cl` = 5.24 FIX | BDE Hill coefficient      | Wang 2012 Table IV Final model |
-| `e_wt_vp` = 0.55     | Power exponent of WT/70 on V2 | Wang 2012 Table IV Final model |
+| `cov_wt_vp` = 0.55     | Power exponent of WT/70 on V2 | Wang 2012 Table IV Final model |
 | `etalcl`  = 0.09     | omega^2 CL                | Wang 2012 Table IV Final model |
 | `etalvc`  = 1.19     | omega^2 V1                | Wang 2012 Table IV Final model |
 | `etalvp`  = 0.52     | omega^2 V2                | Wang 2012 Table IV Final model |
 | `etalvp2` = 0.71     | omega^2 V3                | Wang 2012 Table IV Final model |
 | `etalq2`  = 0.25     | omega^2 Q3                | Wang 2012 Table IV Final model |
-| `propSd` = sqrt(0.06) | sigma^2 = 0.06 additive on log scale | Wang 2012 Table IV Final model |
+| `expSd` = sqrt(0.06) | sigma^2 = 0.06 additive on log scale | Wang 2012 Table IV Final model |
 | CL covariate equation | `CL_i = Cl_p * (WT/70)^k` with `k = k0 - kmax * WT^hill / (k50^hill + WT^hill)` | Wang 2012 Eq. 5 (Methods, "Covariate Models" -> Model IV) |
 | V1 covariate equation | `V1_i = V1_p * (WT/70)` if PNA < 100 days, else `V1_i = V1_p` | Wang 2012 Table IV V1 row (Results paragraph identifying the V1 linear-body-weight relationship for children younger than 100 days) |
 | V2 covariate equation | `V2_i = V2_p * (WT/70)^m`, m = 0.55 | Wang 2012 Table IV Final model V2 row |
 | Q3 / V3 covariate equation | `Q3_i = Q3_p * (WT/70)`, `V3_i = V3_p * (WT/70)` | Wang 2012 Table IV Final model Q3 / V3 rows |
 | Q2 covariate equation | `Q2_i = Q2` (no body-weight scaling) | Wang 2012 Table IV Final model Q2 row |
 | Three-compartment ODE | `d/dt(central), d/dt(peripheral1), d/dt(peripheral2)` for a 3-cmt IV mass-balance system | Wang 2012 Methods, "Structural Model" |
-| Residual error form   | additive on log-transformed concentrations = proportional on linear | Wang 2012 Methods, "Statistical Model" |
+| Residual error form   | additive on log-transformed concentrations (`lnorm()`) | Wang 2012 Methods, "Statistical Model" |
 
 # Virtual cohort
 
@@ -372,10 +372,9 @@ knitr::kable(
   pooled cohort.
 - **Residual error.** Wang 2012 fits the residual error as additive on
   log-transformed concentrations: `log(C_ij) = log(C_pred,ij) + eps_ij` with
-  `eps ~ N(0, sigma^2)`, sigma^2 = 0.06, equivalent to a proportional error of
-  sqrt(0.06) = 0.2449 on the linear concentration scale (Methods, "Statistical
-  Model"). This is encoded as `propSd = sqrt(0.06)` with a `prop(propSd)`
-  residual.
+  `eps ~ N(0, sigma^2)`, sigma^2 = 0.06 (Methods, "Statistical Model"). This
+  is encoded as `expSd = sqrt(0.06) = 0.2449` with a `lnorm(expSd)` residual.
+
 - **Fixed parameters.** k0 = 1.34 and gamma = 5.24 are fixed in the Final
   model because the covariance step did not succeed when they were estimated;
   the values come from the successful run without covariance step (Wang 2012

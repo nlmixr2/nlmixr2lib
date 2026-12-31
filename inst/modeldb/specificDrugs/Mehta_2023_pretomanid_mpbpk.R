@@ -131,8 +131,8 @@ Mehta_2023_pretomanid_mpbpk <- function() {
     # ---------------------------------------------------------------------
     # Fixed physicochemical / scaling constants.
     # ---------------------------------------------------------------------
-    lbp     <- fixed(log(1.65))   ; label("Blood-to-plasma concentration ratio, B:P (unitless)")  # Table 1 pretomanid BP = 1.65 (reference 13); ESM S2 BP = 1.65
-    e_wt_cl <- fixed(0.75)        ; label("Allometric exponent on CL (unitless)")                 # Methods 2.2 (reference 20); ESM S2 (BW/70)^0.75
+    lbpr     <- fixed(log(1.65))   ; label("Blood-to-plasma concentration ratio, B:P (unitless)")  # Table 1 pretomanid BP = 1.65 (reference 13); ESM S2 BP = 1.65
+    cov_wt_cl <- fixed(0.75)        ; label("Allometric exponent on CL (unitless)")                 # Methods 2.2 (reference 20); ESM S2 (BW/70)^0.75
     lvlef   <- fixed(log(0.0216)) ; label("Cavitary lesion volume as a fraction of total lung volume, VF_le (unitless)") # Methods 2.1.1: VF_le assumed 0.0216 from a mean total lesion volume of ~14 mL (reference 19)
 
     # ---------------------------------------------------------------------
@@ -159,11 +159,11 @@ Mehta_2023_pretomanid_mpbpk <- function() {
     # -------------------------------------------------------------------
     ka     <- exp(lka + etalka)
     ed50   <- exp(led50)
-    cl     <- exp(lcl + etalcl) * (WT / 70)^e_wt_cl
+    cl     <- exp(lcl + etalcl) * (WT / 70)^cov_wt_cl
     kpt    <- exp(lk_peripheral1 + etalk_peripheral1)
     kpt1   <- exp(lk_peripheral2 + etalk_peripheral2)
     ft1    <- frac_peripheral2
-    bp     <- exp(lbp)
+    bpr     <- exp(lbpr)
     vlef   <- exp(lvlef)
 
     # -------------------------------------------------------------------
@@ -216,7 +216,7 @@ Mehta_2023_pretomanid_mpbpk <- function() {
     # -------------------------------------------------------------------
     # 5. Outputs, converted from mg/L to ng/mL (x1000).
     # -------------------------------------------------------------------
-    Cc       <- (cbld / bp) * 1000   # pretomanid plasma
+    Cc       <- (cbld / bpr) * 1000   # pretomanid plasma
     c_lesion <- lesion * 1000        # pretomanid lung lesion
     c_lung   <- lung * 1000          # pretomanid uninvolved lung
 

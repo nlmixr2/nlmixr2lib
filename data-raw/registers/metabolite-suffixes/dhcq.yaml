@@ -1,0 +1,20 @@
+names:
+- dhcq
+role: Desethylhydroxychloroquine (N-desethylhydroxychloroquine), the major circulating
+  metabolite of hydroxychloroquine, formed by CYP-mediated N-deethylation of the ethyl
+  group on the side-chain tertiary amine (the hydroxyethyl group is retained). It
+  is the metabolite reported as active in rheumatic disease and reaches whole-blood
+  concentrations of the same order as the parent at steady state. Conversion is 1:1
+  molar; joint models apply `MW_DHCQ / MW_HCQ = 307.82 / 335.87 = 0.9165` to the mass
+  flux leaving the hydroxychloroquine central compartment.
+source_aliases:
+- alias: DHCQ
+  note: '`DHCQ`, `DesHCQ`, `DesOHCQ`, `desethylhydroxychloroquine` -- publication
+    spellings (Alvarez 2022 uses both `DesHCQ` and `DesOHCQ`); same species, no transformation.'
+  from: bullet
+example_models: Alvarez_2022_hydroxychloroquine.R
+notes: Distinct from `dcq` (desethylchloroquine), which is the product of losing the
+  hydroxyethyl group instead of the ethyl group and so carries no hydroxyl; both are
+  formed from hydroxychloroquine and appear together in joint models.
+gloss: canonical desethylhydroxychloroquine suffix
+section: Metabolite / sibling-drug / payload suffixes

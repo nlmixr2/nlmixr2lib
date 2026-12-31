@@ -69,13 +69,13 @@ str(mod_ui$population)
 | `CL = CL_pop x (eGFR/120)^beta x exp(eta)` | -- | Table 2 equation block |
 | `lvc` | log(115.1 L) | Table 2, Vd_pop |
 | `lcl` | log(6.50 L/h) | Table 2, CL_pop |
-| `e_crcl_cl` | 1.20 | Table 2, beta_CL_eGFR |
-| `lqcsf` | log(0.0079 L/h) | Table 2, Q_pop |
+| `cov_crcl_cl` | 1.20 | Table 2, beta_CL_eGFR |
+| `lq_csf` | log(0.0079 L/h) | Table 2, Q_pop |
 | `lcl_csf` | log(0.019 L/h) | Table 2, CLCSF_pop |
-| `lvcsf` | log(0.15 L), fixed | Table 2 equation block; Methods |
+| `lv_csf` | log(0.15 L), fixed | Table 2 equation block; Methods |
 | `etalvc` | 0.41^2 = 0.1681 | Table 2, omega_Vd 41.0% |
 | `etalcl` | 0.30^2 = 0.09 | Table 2, omega_CL 30.0% |
-| `etalqcsf` | 0.31^2 = 0.0961 | Table 2, omega_Q 31.0% |
+| `etalq_csf` | 0.31^2 = 0.0961 | Table 2, omega_Q 31.0% |
 | `etalcl_csf` | 0.42^2 = 0.1764 | Table 2, omega_CLCSF 42.0% |
 | `propSd` | 0.15 | Table 2, Proportional (serum) |
 | `propSd_Ccsf` | 0.16 | Table 2, Proportional (CSF) |
@@ -190,7 +190,7 @@ arm_map <- data.frame(
   dplyr::mutate(regimen = factor(regimen, levels = regimens$regimen))
 
 sim_arms <- rxode2::rxSolve(mod, events = ev_arms, returnType = "data.frame") |>
-  dplyr::select(id, time, Cc, Ccsf, qcsf, cl_csf) |>
+  dplyr::select(id, time, Cc, Ccsf, q_csf, cl_csf) |>
   dplyr::left_join(arm_map, by = "id")
 ```
 
@@ -272,8 +272,8 @@ parameters. The two routes agree, and both reproduce Table 3.
 
 ```{r scenario-check}
 param_ratio <- sim_arms |>
-  dplyr::distinct(id, qcsf, cl_csf) |>
-  dplyr::mutate(ratio_param = qcsf / (qcsf + cl_csf))
+  dplyr::distinct(id, q_csf, cl_csf) |>
+  dplyr::mutate(ratio_param = q_csf / (q_csf + cl_csf))
 chk <- dplyr::inner_join(ratio_arms, param_ratio, by = "id") |>
   dplyr::mutate(pct_diff = 100 * (ratio / ratio_param - 1))
 

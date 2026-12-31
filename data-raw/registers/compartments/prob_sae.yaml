@@ -1,0 +1,35 @@
+names:
+- prob_sae
+role: Probability (0..1) that a patient experiences ANY treatment-emergent serious
+  adverse event, pooled across all preferred terms, in a static landmark exposure-safety
+  logistic model. Seriousness is the regulatory criterion (death, life-threatening,
+  hospitalisation, disability, congenital anomaly or other medically important event),
+  not a CTCAE severity grade.
+example_models:
+- Sun_2025_maribavir_sae.R
+- Samineni_2022_venetoclax_sae.R
+- Samineni_2022_venetoclax_sae_base.R
+- Song_2024_maribavir_sae.R
+- Yang_2025_axatilimab_sae.R
+- Li_2025_patritumabDeruxtecan_sae.R
+- Sinnollareddy_2026_epcoritamab_bnhl_sae.R
+- Sinnollareddy_2026_epcoritamab_fl_sae.R
+- Passey_2023_tisotumabVedotin_sae_adc_auc.R
+- Passey_2023_tisotumabVedotin_sae_adc_cmax.R
+- Passey_2023_tisotumabVedotin_sae_mmae_auc.R
+- Passey_2023_tisotumabVedotin_sae_mmae_cmax.R
+- Passey_2023_tisotumabVedotin_sae_mmae_cavg.R
+- Badawi_2024_venetoclax_sae.R
+- Gupta_2022b_mobocertinib_sae.R
+notes: 'A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape. Registered
+  on first sighting as a well-formed member of the explicitly extensible adverse-event-term
+  family, not as a new modelling concept. **Distinct from `prob_teae_grade3`**, and
+  the distinction is a common source of error: SERIOUSNESS is a regulatory reporting
+  criterion whereas CTCAE grade >= 3 is a severity scale, and the two sets overlap
+  without nesting -- a grade 3 laboratory abnormality requiring no hospitalisation
+  is not serious, while a grade 2 event causing hospitalisation is. Distinct also
+  from `prob_adr`, which pools every reaction with no threshold at all. As a composite
+  it subsumes the single-preferred-term members of the family and must NOT be modelled
+  alongside them as a competing risk.'
+gloss: canonical any-serious-adverse-event probability output
+section: Paper-specific PD-endpoint output states

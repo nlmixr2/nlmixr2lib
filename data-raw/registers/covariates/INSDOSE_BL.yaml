@@ -1,0 +1,33 @@
+names:
+- INSDOSE_BL
+type: continuous
+scope: specific
+units: U/kg/day
+description: 'Per-subject (time-fixed) total daily exogenous insulin dose at study
+  baseline, normalised to body weight. Captures the insulin requirement of patients
+  on background insulin therapy (a typical input covariate in T1DM / T2DM popPK/PD
+  models where the empagliflozin / SGLT-2 inhibitor / GLP-1 analogue effect is layered
+  on top of pre-existing insulin treatment). Distinct from `INS_BL` (baseline fasting
+  plasma insulin concentration, a measured biomarker in pmol/L) -- `INSDOSE_BL` is
+  the administered dose level, not the resulting plasma level. Units: international
+  units of insulin per kilogram body weight per day. Document per-model via `covariateData[[INSDOSE_BL]]$units`
+  if a paper reports total daily units without body-weight normalisation.'
+source_aliases:
+- alias: IDB
+  note: '`IDB` -- "Insulin daily dose at Baseline" abbreviation used in Johnston 2019
+    Table 2.'
+  from: bullet
+example_models:
+- Johnston_2019_empagliflozin.R
+- Johnston_2021_empagliflozin_popPK.R
+notes: 'Reference: enters via power form `(INSDOSE_BL / ref)^cov_insdose_bl_<param>`.
+  Reference values observed: 0.660 U/kg/day (Johnston 2019 reference-patient description).
+  Specific scope because the column meaning is tied to baseline total-daily-dose accounting
+  in insulin-treated diabetes populations; future T1DM / T2DM popPK/PD extractions
+  can reuse this canonical and document the per-model units / dose-counting convention
+  in `covariateData[[INSDOSE_BL]]$notes`. A model that uses time-varying insulin dose
+  (rather than baseline only) should register a parallel canonical (e.g., `INSDOSE`).
+  Companion concept to `INS_BL` (plasma insulin concentration) and to `HBA1C` (glycemic
+  control).'
+gloss: canonical for baseline total daily insulin dose per body weight
+section: Receptor-binding ligand selection and pharmacological-chain inputs

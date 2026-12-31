@@ -41,6 +41,7 @@ Bauer_2023_vwfFviii_humateP <- function() {
   # site, so it is declared as a paper-specific compartment rather than
   # reusing `effect`.
   paper_specific_compartments <- c("fviii")
+  paper_specific_parameters <- c("bl_vwf")
 
   units <- list(
     time = "h",
@@ -228,12 +229,12 @@ Bauer_2023_vwfFviii_humateP <- function() {
     # with a 75 kg reference. Shared exponents: one value on CL and Q,
     # one value on Vc and Vp.
     # -----------------------------------------------------------------
-    e_wt_cl_q  <- fixed(0.750); label("Allometric exponent of (WT/75) on CL and Q (unitless)")  # Bauer 2023 Table 4: WT effect on CL and Q = 0.750 (FIX)
-    e_wt_vc_vp <- fixed(1.00) ; label("Allometric exponent of (WT/75) on Vc and Vp (unitless)") # Bauer 2023 Table 4: WT effect on Vc and Vp = 1.00 (FIX)
+    cov_wt_cl_q  <- fixed(0.750); label("Allometric exponent of (WT/75) on CL and Q (unitless)")  # Bauer 2023 Table 4: WT effect on CL and Q = 0.750 (FIX)
+    cov_wt_vc_vp <- fixed(1.00) ; label("Allometric exponent of (WT/75) on Vc and Vp (unitless)") # Bauer 2023 Table 4: WT effect on Vc and Vp = 1.00 (FIX)
 
     # Hematocrit on Vc, fixed to the rVWF model estimate because the
     # pdVWF/FVIII cohort was too small for a covariate analysis.
-    e_hct_vc <- fixed(-0.334); label("Power exponent of (HCT/40) on Vc (unitless)")              # Bauer 2023 Table 4: Hematocrit effect on Vc = -0.334 (FIX in the pdVWF/FVIII model)
+    cov_hct_vc <- fixed(-0.334); label("Power exponent of (HCT/40) on Vc (unitless)")              # Bauer 2023 Table 4: Hematocrit effect on Vc = -0.334 (FIX in the pdVWF/FVIII model)
 
     # -----------------------------------------------------------------
     # FVIII:C indirect-response PD model (Bauer 2023 Table 4, pdVWF/FVIII
@@ -249,7 +250,7 @@ Bauer_2023_vwfFviii_humateP <- function() {
     limax  <- log(0.994)       ; label("Maximum fractional inhibition of kout by VWF:RCo, Imax (unitless)") # Bauer 2023 Table 4: Imax = 0.994, RSE 0.0378 %
     lec50  <- log(0.0577)      ; label("VWF:RCo activity giving 50 % inhibition of kout, IC50 (IU/dL)")     # Bauer 2023 Table 4: IC50 = 0.0577 IU/dL, RSE 20.4 %
 
-    e_hct_rbase <- fixed(-0.571); label("Power exponent of (HCT/39) on baseline FVIII:C (unitless)")        # Bauer 2023 Table 4: Hematocrit effect on baseline FVIII = -0.571 (FIX)
+    cov_hct_rbase <- fixed(-0.571); label("Power exponent of (HCT/39) on baseline FVIII:C (unitless)")        # Bauer 2023 Table 4: Hematocrit effect on baseline FVIII = -0.571 (FIX)
 
     # Volume of distribution for FVIII, added so that the plasma-derived
     # FVIII:C dose delivered by the concentrate translates into an FVIII
@@ -292,8 +293,8 @@ Bauer_2023_vwfFviii_humateP <- function() {
     hctRef   <- 40  # %, reference for the Vc covariate model
     hctRefBl <- 39  # %, reference for the baseline FVIII:C covariate model
 
-    wtCl <- (WT / wtRef)^e_wt_cl_q
-    wtV  <- (WT / wtRef)^e_wt_vc_vp
+    wtCl <- (WT / wtRef)^cov_wt_cl_q
+    wtV  <- (WT / wtRef)^cov_wt_vc_vp
 
     # -----------------------------------------------------------------
     # 2. Individual VWF:RCo disposition parameters. IIV supported on CL
@@ -301,7 +302,7 @@ Bauer_2023_vwfFviii_humateP <- function() {
     # -----------------------------------------------------------------
     cl <- exp(lcl + etalcl) * wtCl
     q  <- exp(lq)           * wtCl
-    vc <- exp(lvc + etalvc) * wtV * (HCT / hctRef)^e_hct_vc
+    vc <- exp(lvc + etalvc) * wtV * (HCT / hctRef)^cov_hct_vc
     vp <- exp(lvp)          * wtV
 
     # -----------------------------------------------------------------
@@ -331,7 +332,7 @@ Bauer_2023_vwfFviii_humateP <- function() {
     #    and kin follows from the steady-state condition
     #    kin = FVIII0 * kout.
     # -----------------------------------------------------------------
-    rbase <- exp(lrbase + etalrbase) * (HCT / hctRefBl)^e_hct_rbase
+    rbase <- exp(lrbase + etalrbase) * (HCT / hctRefBl)^cov_hct_rbase
     kout  <- exp(lkout)
     imax  <- exp(limax)
     ec50  <- exp(lec50 + etalec50)

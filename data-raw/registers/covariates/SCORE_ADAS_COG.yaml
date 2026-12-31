@@ -1,0 +1,33 @@
+names:
+- SCORE_ADAS_COG
+type: continuous
+scope: general
+units: (score)
+description: 'Alzheimer''s Disease Assessment Scale - cognitive subscale (ADAS-cog)
+  total score. The total-11 form ranges 0-70; the modernised total-13 form ranges
+  0-85. Higher values = more cognitive impairment. The ADAS-cog is the most widely
+  used cognitive endpoint in AD clinical trials and disease-progression modelling.
+  Units: ADAS-cog units; document the form (total-11 / total-13) per-model in `covariateData[[SCORE_ADAS_COG]]$units`.'
+source_aliases:
+- alias: ADAS_COG
+  note: '`ADAS_COG` -- prior canonical name (pre-2026-06-19 standardization audit).'
+  from: bullet
+- alias: ADAS_bsl
+  note: '`ADAS_bsl` -- used in `Delor_2013_alzheimer.R` (baseline ADAS-cog total-11
+    at study entry).'
+  from: bullet
+- alias: ADAS
+  note: '`ADAS`, `ADAS_COG_11`, `ADAS_COG_13` -- alternative bare-name forms seen
+    across ADNI / CAMD datasets.'
+  from: bullet
+example_models: Delor_2013_alzheimer.R
+notes: 'Reference: covariate effects typically centred on a dataset median (e.g.,
+  Delor 2013 centres on SCORE_ADAS_COG = 12.67). Canonical name is `SCORE_ADAS_COG`
+  (no `_BL` suffix; baseline-vs-time-varying recorded in notes). The total-11 vs total-13
+  form must be documented per-model in `covariateData[[SCORE_ADAS_COG]]$units` because
+  the same numeric SCORE_ADAS_COG value has different clinical interpretation across
+  the two forms. Conrado 2014 uses ADAS-cog as the modelled observation (response
+  variable) rather than as a baseline covariate; that model file therefore does not
+  list SCORE_ADAS_COG in its `covariateData`.'
+gloss: canonical for ADAS-cog total cognitive subscale score
+section: Disease severity scores

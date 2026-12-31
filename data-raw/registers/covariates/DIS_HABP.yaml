@@ -1,0 +1,31 @@
+names:
+- DIS_HABP
+type: binary
+scope: general
+units: (binary)
+description: 1 = the subject's index infection is hospital-acquired bacterial pneumonia
+  (HABP), 0 = otherwise. Infection-TYPE indicator (which infection the subject has),
+  not a within-class severity indicator. Member of the mutually exclusive `DIS_<infection>`
+  cohort-indicator set used by antimicrobial popPK analyses that pool healthy volunteers
+  with several infected cohorts; the shared reference category (all indicators 0)
+  is normally the uninfected healthy-volunteer stratum, but the reference must be
+  documented per model because some analyses use one infection type as reference instead.
+reference_category: 0 (no HABP; in `Cammarata_2024_sulbactam_durlobactam.R` and `Xie_2025_aztreonam_avibactam.R`
+  alike the shared all-zero reference is the uninfected Phase 1 subject).
+example_models:
+- Cammarata_2024_sulbactam_durlobactam.R
+- VanWart_2025_telavancin.R
+- Patel_2022_imipenem.R
+- Patel_2022_relebactam.R
+- Xie_2025_aztreonam_avibactam.R
+notes: 'Plain `DIS_<disease>` cohort indicator in the same shape as `DIS_HEALTHY`
+  / `DIS_CANCER` / `DIS_MDS` / `DIS_AML`. Sibling to `DIS_CIAI`, `DIS_VABP`, `DIS_CUTI`,
+  `DIS_BACTEREMIA`, and `DIS_AP`. The `DIS_INFECT_<TYPE>` prefix suggested by the
+  `DIS_INFECT_CSSSI_SEV` Notes was considered and not chosen, because `DIS_INFECT_CSSSI_SEV`
+  is a severity-WITHIN-cohort indicator while these are type-of-infection COHORT indicators
+  (maintainers'' decision recorded with the Cammarata 2024 extraction, 2026-07-27).
+  Covariate-effect naming drops the `DIS_` prefix: `cov_habp_<param>`, or `cov_habp_vabp_<param>`
+  / `cov_ciai_habp_vabp_<param>` when a model shares one coefficient across several
+  infection types.'
+gloss: canonical for hospital-acquired bacterial pneumonia infection-type indicator
+section: Disease state (cross-population indicators)

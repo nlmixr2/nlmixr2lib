@@ -1,0 +1,21 @@
+names:
+- DOSE_EXENATIDE_MG
+type: continuous
+scope: specific
+units: mg
+description: 'Assigned exenatide dose in mg per administration; 0 when the arm/subject
+  did not receive exenatide. In the founding analysis the column spans both the twice-daily
+  immediate-release and the once-weekly extended-release products without distinguishing
+  them, which is why the unit is per-administration rather than a daily or weekly
+  rate. Units: per administration.'
+example_models: Guo_2025_glp1ReceptorAgonists_mbma.R
+notes: 'Reference: 0 means "this arm did not receive exenatide". Consumed as `(DOSE_EXENATIDE_MG
+  > 0)` in the founding model, selecting the flat exenatide Emax of -6.05 kg. Follows
+  the `DOSE_<DRUG>_<UNITS>` auto-approve family. A future extraction that needs to
+  separate the immediate-release from the extended-release formulation should add
+  a `FORM_<...>` indicator alongside this column (the `FORM_<drug>_<formulation>`
+  auto-approve family) rather than split this canonical, because the mg dose itself
+  is the same quantity in both products. Founded alongside the Guo 2025 GLP-1RA weight-reduction
+  MBMA extraction.'
+gloss: canonical for per-arm assigned exenatide dose
+section: Drug exposure metrics

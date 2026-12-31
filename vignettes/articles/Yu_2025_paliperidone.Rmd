@@ -82,7 +82,7 @@ The same information is available programmatically via
 | Equation 3: `d/dt(central)` | n/a | n/a | Equation 3 |
 | `lkel` (1/h) | log(ln 2 / 7.6) = log(0.0912) | log(0.0127) | Dog: Section 3.1.2 / Table 1 half-life 7.6 h; human: Table 4 |
 | `lvc` (L) | log(8.5) | log(391) | Table 1 / Table 6; Table 4 |
-| `lcltrans` (mL/h) | log(35) | log(7.3) | Table 1 CLdist; Table 4 CLtrans (see deviations: printed as L/h) |
+| `lcl_injection_site` (mL/h) | log(35) | log(7.3) | Table 1 CLdist; Table 4 CLtrans (see deviations: printed as L/h) |
 | `lvregion` (mL) | log(0.5) | log(0.5) | Section 3.1.1 |
 | `ldcoef` (m^2/s) | log(4.69e-12) | log(9.78e-13) | Section 3.3; Table 4 |
 | `lhdl` (um) | log(3) | log(3) | Table 1 |

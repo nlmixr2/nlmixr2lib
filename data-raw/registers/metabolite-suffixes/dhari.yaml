@@ -1,0 +1,19 @@
+names:
+- dhari
+role: Dehydro-aripiprazole (OPC-14857), the active metabolite of aripiprazole formed
+  by CYP3A4- and CYP2D6-mediated dehydrogenation. Used as the suffix on the metabolite
+  states (`central_dhari`, `peripheral1_dhari`), the apparent disposition parameters
+  (`lcl_dhari`, `lvc_dhari`, `lq_dhari`, `lvp_dhari`), the baseline `lc0_dhari`, the
+  output `Cc_dhari` and the residual `propSd_dhari` in a joint aripiprazole + dehydro-aripiprazole
+  popPK model. Aripiprazole itself takes the bare canonical names.
+source_aliases:
+- alias: DHA
+  note: '`DHA` -- Hard 2017 (J Clin Psychopharmacol) Supplemental Data Content and
+    Supplemental Table 2 (`CLM/F/fm`, `VCM/F/fm`, `DHA(0)`).'
+  from: bullet
+example_models: Hard_2017b_aripiprazole_lauroxil.R
+notes: Spelled `dhari` (dehydro + ARI) rather than the source's bare `DHA`, which
+  elsewhere names dihydroartemisinin and docosahexaenoic acid; the `ari` stem keeps
+  the aripiprazole parentage explicit.
+gloss: canonical dehydro-aripiprazole suffix
+section: Metabolite / sibling-drug / payload suffixes

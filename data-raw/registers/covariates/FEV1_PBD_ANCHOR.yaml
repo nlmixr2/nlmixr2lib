@@ -1,0 +1,31 @@
+names:
+- FEV1_PBD_ANCHOR
+type: continuous
+scope: specific
+units: L
+description: The record's own reported FEV1 value, supplied as an input column, for
+  records belonging to studies whose absolute FEV1 was reconstructed as (post-bronchodilator
+  baseline + change from baseline) while the model's baseline is on the pre-bronchodilator
+  scale. 0 for every record to which the reconciliation does not apply, and 0 for
+  all simulation.
+source_aliases:
+- alias: FEV1
+  note: '`FEV1` used as a right-hand-side data item -- the Yang 2026 combined control
+    stream writes `POSTBDCORR = FEV1 * (1-THETA(53))` for six named studies with `POSTBD
+    = 0`, where `FEV1` is the `DV` itself.'
+  from: bullet
+example_models: Yang_2026_copd_fev1_adipd_mbma.R
+notes: 'Reference: 0 (no reconciliation; the correction term vanishes). Exists to
+  reproduce an ESTIMATION-TIME data-reconciliation idiom and must be 0 for forward
+  simulation. The source multiplies the record''s own DEPENDENT VARIABLE into the
+  prediction, which rxode2 cannot express (the observation is unknown while solving)
+  and which is not meaningful for simulation; exposing the value as an explicit input
+  column is the faithful translation, and setting it to 0 reproduces the published
+  model exactly for every record outside those six studies. Registered rather than
+  hidden inside the model so that the dependence is auditable. A future extraction
+  meeting the same idiom for a different endpoint should register a parallel `<ENDPOINT>_PBD_ANCHOR`-style
+  column rather than overloading this one, since the anchor is endpoint-specific by
+  construction.'
+gloss: canonical for the reported FEV1 value consumed by a post-bronchodilator baseline
+  reconciliation term
+section: COPD FEV1 meta-analysis columns

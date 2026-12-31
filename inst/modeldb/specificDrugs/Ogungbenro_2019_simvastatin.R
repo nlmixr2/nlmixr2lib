@@ -142,8 +142,8 @@ Ogungbenro_2019_simvastatin <- function() {
     # Simvastatin acid (SVA) -- Table 1 and Eqs 1-2
     lkmet_acid <- log(0.043); label("SVA formation rate constant CLLA/VSVA for SLCO1B1 c.521TT (1/h)") # Table 1 SVA CLLA/VSVA = 0.043 1/h; Eq 1 intercept
     lkel_acid <- log(0.13); label("SVA elimination rate constant CLSVAe/VSVA for SLCO1B1 c.521TT (1/h)") # Table 1 SVA CLSVAe/VSVA = 0.13 1/h; Eq 2 intercept
-    e_slco1b1_521_vc_acid <- -0.37; label("Fractional change in VSVA per c.521C allele (unitless)") # Table 1 theta561 = -0.37; Eqs 1-2
-    e_slco1b1_521_kmet_acid <- 0.93; label("Fractional change in CLLA per c.521C allele (unitless)") # Table 1 theta562 = 0.93; Eq 1
+    cov_slco1b1_521_vc_acid <- -0.37; label("Fractional change in VSVA per c.521C allele (unitless)") # Table 1 theta561 = -0.37; Eqs 1-2
+    cov_slco1b1_521_kmet_acid <- 0.93; label("Fractional change in CLLA per c.521C allele (unitless)") # Table 1 theta562 = 0.93; Eq 1
 
     # 6-hydroxymethyl simvastatin (HMSV) -- Table 1
     lkmet_hmsv <- log(16.1); label("HMSV formation rate constant CLLH/VHSV (1/h)") # Table 1 HMSV CLLH/VHSV = 16.1 1/h
@@ -155,13 +155,13 @@ Ogungbenro_2019_simvastatin <- function() {
     lkmet_hmsva <- log(0.48); label("HMSVA formation rate constant from SVA, CLAH/VHSVA (1/h)") # Table 1 HMSVA CLAH/VHSVA = 0.48 1/h
     lkmet_hmsva_hmsv <- log(0.55); label("HMSVA formation rate constant from HMSV, CLHSVHSVA/VHSVA (1/h)") # Table 1 HMSVA CLHSVHSVA/VHSVA = 0.55 1/h
     lkel_hmsva <- log(4.91); label("HMSVA elimination rate constant CLHSVAe/VHSVA at AGE = 0 (1/h)") # Table 1 HMSVA CLHSVAe/VHSVA = 4.91 1/h; Eq 3 intercept
-    e_age_kel_hmsva <- fixed(1); label("Maximal fractional decline of kel_hmsva with age, Fra (unitless)") # Table 1 thetaAGE1 'age (Fra) on CLHSVAe' = 1 (fixed); Eq 3
+    cov_age_kel_hmsva <- fixed(1); label("Maximal fractional decline of kel_hmsva with age, Fra (unitless)") # Table 1 thetaAGE1 'age (Fra) on CLHSVAe' = 1 (fixed); Eq 3
     lage50_kel_hmsva <- log(5.34); label("Age at half of the maximal decline of kel_hmsva (year)") # Table 1 thetaAGE2 'age (50%) on CLHSVAe' = 5.34 year; Eq 3
 
     # 3,5-dihydrodiol simvastatin (DHSV) -- Table 1 and Eq 4
     lkmet_dhsv <- log(4.11); label("DHSV formation rate constant CLLD/VDHSV (1/h)") # Table 1 DHSV CLLD/VDHSV = 4.11 1/h
     lkel_dhsv <- log(12.9); label("DHSV elimination rate constant CLDHSe/VDHSV at AGE = 0 (1/h)") # Table 1 DHSV CLDHSe/VDHSV = 12.9 1/h; Eq 4 intercept
-    e_age_kel_dhsv <- 0.90; label("Maximal fractional decline of kel_dhsv with age, Fra (unitless)") # Table 1 thetaAGE3 'age (Fra) on CLDHSe' = 0.90; Eq 4
+    cov_age_kel_dhsv <- 0.90; label("Maximal fractional decline of kel_dhsv with age, Fra (unitless)") # Table 1 thetaAGE3 'age (Fra) on CLDHSe' = 0.90; Eq 4
     lage50_kel_dhsv <- log(6.3); label("Age at half of the maximal decline of kel_dhsv (year)") # Table 1 thetaAGE4 'age (50%) on CLDHSe' = 6.3 year; Eq 4
 
     # Between-subject variability -- Table 1, reported as CV = sqrt(exp(omega^2) - 1)
@@ -187,24 +187,24 @@ Ogungbenro_2019_simvastatin <- function() {
     # Table 1 reports the VARIANCES of eps1 and eps2, so each SD below is
     # sqrt(variance). SV, HMSV and DHSV carry separate eps1 variances for
     # 0-2 h and 2-8 h after the dose.
-    expSd1Early <- sqrt(0.38); label("SV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1SV = 0.38 (variance; 0-2 h)
-    expSd1Late <- sqrt(0.32); label("SV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2SV = 0.32 (variance; 2-8 h)
-    expSd2 <- sqrt(0.30); label("SV log-scale SD of eps2 (unitless)") # Table 1 eps3SV = 0.30 (variance)
-    mRes <- 0.012; label("SV double-exponential error offset m (nmol/L)") # Table 1 mSV = 0.012
-    expSd1_acid <- sqrt(0.26); label("SVA log-scale SD of eps1 (unitless)") # Table 1 eps1SVA = 0.26 (variance)
-    expSd2_acid <- sqrt(0.16); label("SVA log-scale SD of eps2 (unitless)") # Table 1 eps2SVA = 0.16 (variance)
-    mRes_acid <- 0.22; label("SVA double-exponential error offset m (nmol/L)") # Table 1 mSVA = 0.22
-    expSd1Early_hmsv <- sqrt(0.29); label("HMSV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1HMSV = 0.29 (variance; 0-2 h)
-    expSd1Late_hmsv <- sqrt(0.24); label("HMSV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2HMSV = 0.24 (variance; 2-8 h)
-    expSd2_hmsv <- sqrt(0.12); label("HMSV log-scale SD of eps2 (unitless)") # Table 1 eps3HMSV = 0.12 (variance)
-    mRes_hmsv <- fixed(0.0001); label("HMSV double-exponential error offset m (nmol/L)") # Table 1 mHMSV = 0.0001 (fixed)
-    expSd1_hmsva <- sqrt(0.18); label("HMSVA log-scale SD of eps1 (unitless)") # Table 1 eps1HMSVA = 0.18 (variance)
-    expSd2_hmsva <- sqrt(0.1); label("HMSVA log-scale SD of eps2 (unitless)") # Table 1 eps2HMSVA = 0.1 (variance)
-    mRes_hmsva <- fixed(0.0001); label("HMSVA double-exponential error offset m (nmol/L)") # Table 1 mHMSVA = 0.0001 (fixed)
-    expSd1Early_dhsv <- sqrt(0.24); label("DHSV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1DHSV = 0.24 (variance; 0-2 h)
-    expSd1Late_dhsv <- sqrt(0.21); label("DHSV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2DHSV = 0.21 (variance; 2-8 h)
-    expSd2_dhsv <- sqrt(0.086); label("DHSV log-scale SD of eps2 (unitless)") # Table 1 eps3DHSV = 0.086 (variance)
-    mRes_dhsv <- fixed(0.0001); label("DHSV double-exponential error offset m (nmol/L)") # Table 1 mDHSV = 0.0001 (fixed)
+    expSd_1_early <- sqrt(0.38); label("SV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1SV = 0.38 (variance; 0-2 h)
+    expSd_1_late <- sqrt(0.32); label("SV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2SV = 0.32 (variance; 2-8 h)
+    expSd_2 <- sqrt(0.30); label("SV log-scale SD of eps2 (unitless)") # Table 1 eps3SV = 0.30 (variance)
+    m_res <- 0.012; label("SV double-exponential error offset m (nmol/L)") # Table 1 mSV = 0.012
+    expSd_1_acid <- sqrt(0.26); label("SVA log-scale SD of eps1 (unitless)") # Table 1 eps1SVA = 0.26 (variance)
+    expSd_2_acid <- sqrt(0.16); label("SVA log-scale SD of eps2 (unitless)") # Table 1 eps2SVA = 0.16 (variance)
+    m_res_acid <- 0.22; label("SVA double-exponential error offset m (nmol/L)") # Table 1 mSVA = 0.22
+    expSd_1_early_hmsv <- sqrt(0.29); label("HMSV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1HMSV = 0.29 (variance; 0-2 h)
+    expSd_1_late_hmsv <- sqrt(0.24); label("HMSV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2HMSV = 0.24 (variance; 2-8 h)
+    expSd_2_hmsv <- sqrt(0.12); label("HMSV log-scale SD of eps2 (unitless)") # Table 1 eps3HMSV = 0.12 (variance)
+    m_res_hmsv <- fixed(0.0001); label("HMSV double-exponential error offset m (nmol/L)") # Table 1 mHMSV = 0.0001 (fixed)
+    expSd_1_hmsva <- sqrt(0.18); label("HMSVA log-scale SD of eps1 (unitless)") # Table 1 eps1HMSVA = 0.18 (variance)
+    expSd_2_hmsva <- sqrt(0.1); label("HMSVA log-scale SD of eps2 (unitless)") # Table 1 eps2HMSVA = 0.1 (variance)
+    m_res_hmsva <- fixed(0.0001); label("HMSVA double-exponential error offset m (nmol/L)") # Table 1 mHMSVA = 0.0001 (fixed)
+    expSd_1_early_dhsv <- sqrt(0.24); label("DHSV log-scale SD of eps1, 0-2 h (unitless)") # Table 1 eps1DHSV = 0.24 (variance; 0-2 h)
+    expSd_1_late_dhsv <- sqrt(0.21); label("DHSV log-scale SD of eps1, 2-8 h (unitless)") # Table 1 eps2DHSV = 0.21 (variance; 2-8 h)
+    expSd_2_dhsv <- sqrt(0.086); label("DHSV log-scale SD of eps2 (unitless)") # Table 1 eps3DHSV = 0.086 (variance)
+    m_res_dhsv <- fixed(0.0001); label("DHSV double-exponential error offset m (nmol/L)") # Table 1 mDHSV = 0.0001 (fixed)
   })
 
   model({
@@ -223,8 +223,8 @@ Ogungbenro_2019_simvastatin <- function() {
     tlag <- exp(ltlag + etaltlag)
 
     # SVA, Eqs 1-2: the c.521T>C effect on VSVA divides both apparent rates.
-    f_vc_acid <- 1 + rs56 * e_slco1b1_521_vc_acid
-    kmet_acid <- exp(lkmet_acid + etalkmet_acid) * (1 + rs56 * e_slco1b1_521_kmet_acid) / f_vc_acid
+    f_vc_acid <- 1 + rs56 * cov_slco1b1_521_vc_acid
+    kmet_acid <- exp(lkmet_acid + etalkmet_acid) * (1 + rs56 * cov_slco1b1_521_kmet_acid) / f_vc_acid
     kel_acid <- exp(lkel_acid + etalkel_acid) / f_vc_acid
 
     # HMSV
@@ -236,12 +236,12 @@ Ogungbenro_2019_simvastatin <- function() {
     kmet_hmsva <- exp(lkmet_hmsva + etalkmet_hmsva)
     kmet_hmsva_hmsv <- exp(lkmet_hmsva_hmsv + etalkmet_hmsva_hmsv)
     age50_kel_hmsva <- exp(lage50_kel_hmsva)
-    kel_hmsva <- exp(lkel_hmsva + etalkel_hmsva) * (1 - e_age_kel_hmsva * AGE / (age50_kel_hmsva + AGE))
+    kel_hmsva <- exp(lkel_hmsva + etalkel_hmsva) * (1 - cov_age_kel_hmsva * AGE / (age50_kel_hmsva + AGE))
 
     # DHSV, Eq 4
     kmet_dhsv <- exp(lkmet_dhsv + etalkmet_dhsv)
     age50_kel_dhsv <- exp(lage50_kel_dhsv)
-    kel_dhsv <- exp(lkel_dhsv + etalkel_dhsv) * (1 - e_age_kel_dhsv * AGE / (age50_kel_dhsv + AGE))
+    kel_dhsv <- exp(lkel_dhsv + etalkel_dhsv) * (1 - cov_age_kel_dhsv * AGE / (age50_kel_dhsv + AGE))
 
     # SV amounts in nmol; metabolite states are concentrations in nmol/L,
     # formed at (CL_form / V_metab) * C_precursor. CLSLe and the metabolite
@@ -282,19 +282,19 @@ Ogungbenro_2019_simvastatin <- function() {
     # sqrt((f/(f+m))^2 * var(eps1) + (m/(f+m))^2 * var(eps2)).
     tpost <- tad(depot)
     early <- tpost <= 2
-    w_sv <- Cc / (Cc + mRes)
-    sd1_sv <- expSd1Early * early + expSd1Late * (1 - early)
-    lnSd_sv <- sqrt((w_sv * sd1_sv)^2 + ((1 - w_sv) * expSd2)^2)
-    w_acid <- Cc_acid / (Cc_acid + mRes_acid)
-    lnSd_acid <- sqrt((w_acid * expSd1_acid)^2 + ((1 - w_acid) * expSd2_acid)^2)
-    w_hmsv <- Cc_hmsv / (Cc_hmsv + mRes_hmsv)
-    sd1_hmsv <- expSd1Early_hmsv * early + expSd1Late_hmsv * (1 - early)
-    lnSd_hmsv <- sqrt((w_hmsv * sd1_hmsv)^2 + ((1 - w_hmsv) * expSd2_hmsv)^2)
-    w_hmsva <- Cc_hmsva / (Cc_hmsva + mRes_hmsva)
-    lnSd_hmsva <- sqrt((w_hmsva * expSd1_hmsva)^2 + ((1 - w_hmsva) * expSd2_hmsva)^2)
-    w_dhsv <- Cc_dhsv / (Cc_dhsv + mRes_dhsv)
-    sd1_dhsv <- expSd1Early_dhsv * early + expSd1Late_dhsv * (1 - early)
-    lnSd_dhsv <- sqrt((w_dhsv * sd1_dhsv)^2 + ((1 - w_dhsv) * expSd2_dhsv)^2)
+    w_sv <- Cc / (Cc + m_res)
+    sd1_sv <- expSd_1_early * early + expSd_1_late * (1 - early)
+    lnSd_sv <- sqrt((w_sv * sd1_sv)^2 + ((1 - w_sv) * expSd_2)^2)
+    w_acid <- Cc_acid / (Cc_acid + m_res_acid)
+    lnSd_acid <- sqrt((w_acid * expSd_1_acid)^2 + ((1 - w_acid) * expSd_2_acid)^2)
+    w_hmsv <- Cc_hmsv / (Cc_hmsv + m_res_hmsv)
+    sd1_hmsv <- expSd_1_early_hmsv * early + expSd_1_late_hmsv * (1 - early)
+    lnSd_hmsv <- sqrt((w_hmsv * sd1_hmsv)^2 + ((1 - w_hmsv) * expSd_2_hmsv)^2)
+    w_hmsva <- Cc_hmsva / (Cc_hmsva + m_res_hmsva)
+    lnSd_hmsva <- sqrt((w_hmsva * expSd_1_hmsva)^2 + ((1 - w_hmsva) * expSd_2_hmsva)^2)
+    w_dhsv <- Cc_dhsv / (Cc_dhsv + m_res_dhsv)
+    sd1_dhsv <- expSd_1_early_dhsv * early + expSd_1_late_dhsv * (1 - early)
+    lnSd_dhsv <- sqrt((w_dhsv * sd1_dhsv)^2 + ((1 - w_dhsv) * expSd_2_dhsv)^2)
 
     Cc ~ lnorm(lnSd_sv)
     Cc_acid ~ lnorm(lnSd_acid)

@@ -1,0 +1,377 @@
+---
+title: "Lonafarnib (Canini 2017)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Lonafarnib (Canini 2017)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r load-model}
+mod <- readModelDb("Canini_2017_lonafarnib")
+mod_meta <- rxode2::rxode(mod)$meta
+```
+
+* Citation: `r mod_meta$reference`
+* Description: `r mod_meta$description`
+* Article: <https://doi.org/10.1002/hep4.1043>
+
+Canini et al. 2017 fitted lonafarnib serum concentrations and serum hepatitis
+delta virus (HDV) RNA simultaneously in Monolix 4.2. Lonafarnib PK is a
+one-compartment model with lagged first-order absorption and first-order
+elimination. Lonafarnib blocks HDV production through a sigmoid Emax
+effectiveness, and the viral kinetics follow the HDV biphasic model of
+Koh et al. 2015 with target cells held at their pre-treatment steady state.
+The equations are printed in the paper's Supporting Information and the final
+estimates in its Table 1.
+
+# Population
+
+Twelve adults with chronic hepatitis delta and compensated liver disease
+received lonafarnib for 28 days in a randomised, double-blind,
+placebo-controlled phase 2a trial at the NIH Clinical Center (NCT01495585):
+six at 100 mg twice daily (group 1) and six at 200 mg twice daily (group 2).
+Two group-1 placebo subjects were later treated in group 2. Supplementary
+Table A1 reports 9 of 12 patients male, half Asian and half Caucasian in each
+group, median age 36 and 45 years, median BMI 22.8 and 26.1 kg/m^2, and median
+Ishak fibrosis score 3. No covariates were tested in the PK/PD model; the
+paper reports no association between baseline characteristics and the NCA
+parameters. The same information is available as `mod_meta$population`.
+
+# Source trace
+
+| Element | Value in model | Source location |
+|---|---|---|
+| PK structure: 1-compartment, lagged first-order absorption, first-order elimination | `depot`, `central`, `alag(depot)` | Supplement, PK model (closed-form C(t)) |
+| Lag time t0 ('pharmacological delay') | 0.56 h, IIV 52% | Table 1 |
+| ka | 0.43 1/h, IIV 83% | Table 1 |
+| Vd/F | 223 L, IIV 49% | Table 1 (Results text prints 212 L; see Errata) |
+| ke | 0.045 1/h, IIV 39% | Table 1 |
+| Effectiveness eps(t) = Emax C^h / (C^h + EC50^h) | `eps` | Supplement, The Emax model |
+| Emax | 1.0, no IIV | Table 1 and footnote |
+| EC50 | 227 ng/mL, IIV 62% | Table 1 |
+| h | 1.48, no IIV | Table 1 |
+| dI/dt = beta V T0 - delta I; dV/dt = p (1 - eps) I - c V; T0 = c delta / (beta p) | `infected` (= p I), `virus` | Supplement, Biphasic Model |
+| V0 | 7.88 log10 IU/mL, IIV 5.7% | Table 1 |
+| c | 0.37 1/day, IIV 21% | Table 1 |
+| delta | 0.01 1/day, fixed | Table 1 and footnote |
+| Residual error | not reported; `fixed(0)` | none |
+| Css = F D / (ke Vd tau); D99 formula | closed-form checks below | Supplement, PK model and Prediction of the dose |
+
+# Virtual cohort and event table
+
+No covariates enter the model, so a virtual patient is defined by its regimen
+alone. The stochastic cohort has 100 patients per arm, dosed for 28 days as in
+the trial. A typical-value cohort adds the 610 mg twice-daily regimen that the
+paper predicts reaches 99% effectiveness.
+
+```{r events}
+dose_times <- seq(0, 28 * 24 - 12, by = 12)
+obs_times <- sort(unique(c(
+  seq(0, 72, by = 1),
+  seq(72, 28 * 24, by = 6),
+  seq(13 * 24, 13 * 24 + 12, by = 0.25) # day-14 dosing interval (t = 312-324 h)
+)))
+
+make_arm <- function(dose_mg, n, id_offset) {
+  ids <- id_offset + seq_len(n)
+  doses <- expand.grid(id = ids, time = dose_times) |>
+    mutate(evid = 1L, amt = dose_mg, cmt = "depot", dvid = NA_integer_)
+  obs <- expand.grid(id = ids, time = obs_times) |>
+    mutate(evid = 0L, amt = 0, cmt = "central", dvid = 1L)
+  bind_rows(doses, obs) |>
+    mutate(treatment = paste0(dose_mg, " mg bid"), dose = dose_mg) |>
+    arrange(id, time, desc(evid))
+}
+
+n_arm <- 100L
+events_stoch <- bind_rows(
+  make_arm(100, n_arm, 0L),
+  make_arm(200, n_arm, n_arm)
+)
+events_typ <- bind_rows(
+  make_arm(100, 1L, 0L),
+  make_arm(200, 1L, 1L),
+  make_arm(610, 1L, 2L)
+)
+```
+
+# Simulation
+
+```{r simulate}
+rxode2::rxSetSeed(20171204)
+sim_typ <- rxode2::rxSolve(
+  rxode2::zeroRe(mod),
+  events = events_typ,
+  keep = c("treatment", "dose")
+) |>
+  as.data.frame() |>
+  distinct(id, time, .keep_all = TRUE)
+
+sim_stoch <- rxode2::rxSolve(
+  mod,
+  events = events_stoch,
+  keep = c("treatment", "dose")
+) |>
+  as.data.frame() |>
+  distinct(id, time, .keep_all = TRUE)
+
+stopifnot(!anyNA(sim_typ$Cc), !anyNA(sim_typ$log10_viral_load))
+```
+
+# Replicate published figures
+
+## Figure A1: population predictions
+
+Replicates Supporting Information Figure A1 of Canini 2017: typical-value
+lonafarnib concentration, HDV RNA and effectiveness expressed as
+1 - log10(1 - eps), for 100 mg bid, 200 mg bid and the predicted 99%-effective
+dose of 610 mg bid.
+
+```{r fig-a1, fig.height = 7}
+sim_typ |>
+  mutate(
+    day = time / 24,
+    `Lonafarnib (ng/mL)` = Cc,
+    `HDV RNA (log10 IU/mL)` = log10_viral_load,
+    `1 - log10(1 - eps)` = 1 - log10(1 - eps)
+  ) |>
+  select(day, treatment, `Lonafarnib (ng/mL)`, `HDV RNA (log10 IU/mL)`, `1 - log10(1 - eps)`) |>
+  pivot_longer(-c(day, treatment)) |>
+  ggplot(aes(day, value, colour = treatment)) +
+  geom_line() +
+  facet_wrap(~name, ncol = 1, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL, colour = NULL) +
+  theme_bw()
+```
+
+## Figure 1: individual-level variability by dose group
+
+Figure 1 of Canini 2017 shows individual fits; the plot below shows the
+simulated median and 5th-95th percentile band of 100 virtual patients per dose
+group for both outputs.
+
+```{r fig-1, fig.height = 6}
+sim_stoch |>
+  mutate(day = time / 24) |>
+  select(day, treatment, Cc, log10_viral_load) |>
+  pivot_longer(c(Cc, log10_viral_load)) |>
+  group_by(day, treatment, name) |>
+  summarise(
+    lo = quantile(value, 0.05), med = median(value), hi = quantile(value, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(name = recode(name, Cc = "Lonafarnib (ng/mL)", log10_viral_load = "HDV RNA (log10 IU/mL)")) |>
+  ggplot(aes(day, med, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.2, colour = NA) +
+  geom_line() +
+  facet_wrap(~name, ncol = 1, scales = "free_y") +
+  labs(x = "Time (days)", y = NULL, colour = NULL, fill = NULL) +
+  theme_bw()
+```
+
+# Closed-form checks of the reported predictions
+
+The paper derives its headline numbers from the typical parameters through the
+closed forms printed in the Supporting Information: Css = D / (ke Vd/F tau),
+eps_ss = Emax Css^h / (Css^h + EC50^h), and the concentration and dose that
+give eps_ss = 0.99.
+
+```{r closed-form}
+th <- rxode2::rxode(mod)$theta
+ke <- exp(th[["lkel"]])
+vd <- exp(th[["lvc"]])
+ec50 <- exp(th[["lec50"]])
+emax <- exp(th[["lemax"]])
+h <- th[["hill"]]
+tau <- 12
+eps_of <- function(css) emax * css^h / (css^h + ec50^h)
+
+css_typ <- c(`100 mg bid` = 100, `200 mg bid` = 200) * 1000 / (ke * vd * tau)
+css99 <- (0.99 / (emax - 0.99))^(1 / h) * ec50
+d99 <- css99 * ke * vd * tau / 1000
+
+# Average concentration over the day-14 interval of the typical-value solve
+cavg_sim <- sim_typ |>
+  filter(time >= 312, time <= 324, treatment != "610 mg bid") |>
+  group_by(treatment) |>
+  summarise(cavg = mean(Cc), .groups = "drop")
+
+checks <- tibble::tibble(
+  Quantity = c(
+    "Css 100 mg bid (ng/mL)", "Css 200 mg bid (ng/mL)",
+    "eps_ss at reported Css 860 ng/mL (%)", "eps_ss at reported Css 1734 ng/mL (%)",
+    "Css for eps_ss = 99% (ng/mL)", "Dose for eps_ss = 99% (mg bid)",
+    "Phase-1 decline 100 mg bid, -log10(1 - eps_ss) (log10)",
+    "Phase-1 decline 200 mg bid, -log10(1 - eps_ss) (log10)"
+  ),
+  Published = c(860, 1734, 87.7, 95.2, 5063, 610, 0.9, 1.32),
+  Model = c(
+    css_typ[[1]], css_typ[[2]],
+    100 * eps_of(860), 100 * eps_of(1734),
+    css99, d99,
+    -log10(1 - eps_of(860)), -log10(1 - eps_of(1734))
+  )
+) |>
+  mutate(`% diff` = 100 * (Model - Published) / Published)
+
+knitr::kable(checks, digits = c(0, 2, 2, 1),
+  caption = "Published predictions (Results, Abstract) against the packaged model's typical parameters.")
+
+stopifnot(
+  # Closed forms on the Table 1 estimates reproduce the paper's own
+  # derived numbers to their printed precision.
+  abs(css99 - 5063) / 5063 < 0.005,
+  abs(d99 - 610) / 610 < 0.005,
+  abs(100 * eps_of(860) - 87.7) < 0.1,
+  abs(100 * eps_of(1734) - 95.2) < 0.1,
+  abs(-log10(1 - eps_of(860)) - 0.9) < 0.02,
+  abs(-log10(1 - eps_of(1734)) - 1.32) < 0.01,
+  # The ODE solve agrees with the linear closed-form average steady state.
+  all(abs(cavg_sim$cavg - unname(css_typ[cavg_sim$treatment])) / css_typ[cavg_sim$treatment] < 0.01)
+)
+```
+
+The typical Css is 830 and 1661 ng/mL against the 860 and 1734 ng/mL printed in
+the Results. The paper does not say how its "average steady-state"
+concentration was averaged (the six-patient average of the individual
+estimates is one possibility), so the 3-4% difference is not investigated
+further. The printed effectiveness values (87.7% and 95.2%) follow exactly
+from the printed 860 and 1734 ng/mL.
+The 99%-effective concentration and dose (5063 ng/mL, 610 mg bid) are
+reproduced exactly, and only with Vd/F = 223 L from Table 1; the 212 L printed
+in the Results text gives 580 mg.
+
+The abstract's phase-1 declines (0.9 and 1.32 log10) are the model quantity
+-log10(1 - eps_ss). The 0.78 and 1.59 log10 in the Results are the observed
+declines reported by Koh et al. 2015.
+
+```{r vl-decline}
+sim_typ |>
+  filter(treatment != "610 mg bid", time %in% c(0, 7 * 24, 14 * 24, 28 * 24)) |>
+  group_by(treatment) |>
+  mutate(`Decline from baseline (log10)` = first(log10_viral_load) - log10_viral_load) |>
+  ungroup() |>
+  transmute(treatment, Day = time / 24, `HDV RNA (log10 IU/mL)` = log10_viral_load, `Decline from baseline (log10)`) |>
+  knitr::kable(digits = 2, caption = "Typical-value HDV RNA decline.")
+```
+
+# PKNCA validation
+
+Canini 2017 reports non-compartmental Cmax, Tmax and AUC0-12 of the observed
+data after the first dose (Results) and over the day-14 dosing interval
+(Supporting Information), as medians of six patients per group. The simulated
+cohort is analysed over the same two intervals.
+
+```{r pknca}
+conc <- sim_stoch |>
+  select(id, time, Cc, treatment) |>
+  filter(!is.na(Cc))
+dose_df <- events_stoch |>
+  filter(evid == 1) |>
+  select(id, time, amt, treatment)
+
+conc_obj <- PKNCA::PKNCAconc(conc, Cc ~ time | treatment + id)
+dose_obj <- PKNCA::PKNCAdose(dose_df, amt ~ time | treatment + id)
+intervals <- data.frame(
+  start = c(0, 312), end = c(12, 324),
+  cmax = TRUE, tmax = TRUE, auclast = TRUE
+)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, dose_obj, intervals = intervals))
+
+sim_nca <- as.data.frame(nca_res$result) |>
+  mutate(group = paste(treatment, if_else(start == 0, "day 1", "day 14"))) |>
+  select(group, PPTESTCD, PPORRES)
+
+published <- data.frame(
+  group = c("100 mg bid day 1", "200 mg bid day 1", "100 mg bid day 14", "200 mg bid day 14"),
+  cmax = c(256, 1073, 1075, 3031),
+  tmax = c(4, 6, 4, 5),
+  auclast = c(1884, 8208, 8760, 22944)
+)
+
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = sim_nca,
+  reference = published,
+  by = "group",
+  units = c(cmax = "ng/mL", tmax = "h", auclast = "ng*h/mL"),
+  tolerance_pct = 20
+)
+knitr::kable(cmp, caption = "Median simulated NCA (100 patients per group) against the medians of the observed data (6 patients per group; Results and Supporting Information). * marks rows differing by more than 20%.")
+```
+
+The simulated exposure is dose-proportional, the observed exposure is not. The
+observed medians rise 4.2-fold (Cmax) and 4.4-fold (AUC0-12) from 100 to
+200 mg after the first dose and 2.8-fold and 2.6-fold over the day-14
+interval, while a linear one-compartment model with one parameter set for both
+groups gives exactly 2-fold. The simulated medians therefore lie above the
+observed medians in group 1 and below them in group 2: group-1 day-14 Cmax and
+Tmax agree within 7%, group-2 day-14 AUC0-12 within 14%, and the remaining rows
+differ by 27-77%. Two further features of the observed data limit the
+comparison. The first-dose interval was sampled only at 0, 6 and 12 hours
+(Methods), so its observed AUC0-12 is a three-point trapezoid, and each median
+is of six patients. The paper's Figure A2 also notes that the frequent day-14
+samples fluctuate more than the model captures. The differences are reported,
+not tuned; the model-derived quantities the paper itself reports are reproduced
+in the closed-form checks above.
+
+# Assumptions and deviations
+
+- **Lag time.** Table 1 lists a single delay, t0 ('pharmacological delay',
+  0.56 h), next to the PK parameters, and the Supporting Information PK model
+  has a single lag time Tlag on absorption while the Emax model is driven by
+  C(t) with no delay. The packaged model therefore applies t0 as the
+  absorption lag of the depot.
+- **Vd/F: Table 1 over Results text.** The Results text gives a volume of
+  distribution of 212 L, Table 1 gives Vd/F = 223 L. The paper's own 610 mg bid
+  and 5063 ng/mL predictions reproduce exactly with 223 L and not with 212 L,
+  so 223 L is used.
+- **Interindividual variability.** Table 1 reports 'Interpatient Variability %'
+  for log-normal parameters. It is read as a coefficient of variation and
+  converted to omega^2 = log(1 + CV^2), the reading used for the authors'
+  sibling danoprevir and setrobuvir models. If it were instead the Monolix
+  standard deviation omega, the variances of ka (83%) and EC50 (62%) would be
+  about 30% and 18% larger; the small IIVs are unaffected.
+- **Baseline viral load.** V0 is estimated on the log10 scale (7.88 log10
+  IU/mL) with 5.7% IIV, so the random effect is applied to log10 V0:
+  `log10 V0_i = 7.88 exp(eta)`. This gives a between-patient SD of about
+  0.45 log10, which matches the spread of baselines in Figure 1. The
+  Supplementary Table A1 baseline medians (6.06 and 5.92 log10 IU/mL) are
+  lower than the Figure 1 baselines and the estimated V0; the packaged model
+  follows Table 1.
+- **Non-identifiable p and beta.** The Supporting Information fixes target cells
+  at T0 = c delta / (beta p). The state `infected` carries p I, which removes p
+  and beta from the equations without changing V(t); the initial condition is
+  the pre-treatment steady state p I(0) = c V0.
+- **Units.** c and delta are entered in 1/day as reported and divided by 24 in
+  `model()`. Concentrations are dose (mg) / Vd/F (L) x 1000 = ng/mL, with
+  bioavailability absorbed in Vd/F as stated in the Supporting Information.
+- **Emax.** Table 1 reports Emax = 1.0 (rse 1%), estimated without IIV; it is
+  carried as an estimated typical value of 1.
+- **Residual error.** The paper and its supplement report no residual-error
+  model for either output. Both residual SDs are `fixed(0)` placeholders:
+  a proportional error on lonafarnib concentration and an additive error on
+  log10 HDV RNA, the usual Monolix choices for these data types.
+- **Second-phase slope.** With delta fixed to 0.01/day the model's
+  second-phase HDV decline is about 0.004 log10 IU/mL/day, much shallower than
+  the empirical -0.06 log10 IU/mL/day the paper quotes from Koh et al. 2015;
+  the authors fixed delta because the 28-day data could not identify it.
+- **Placebo subjects** were not part of the model fit and are not simulated.
+- **Errata.** No erratum to the article was found (Europe PMC and the article
+  record, checked 2026-12-25); the 2018 correction notice in the article
+  concerns its licence terms only.

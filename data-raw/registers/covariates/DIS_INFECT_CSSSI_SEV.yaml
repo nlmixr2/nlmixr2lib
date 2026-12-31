@@ -1,0 +1,32 @@
+names:
+- DIS_INFECT_CSSSI_SEV
+type: binary
+scope: specific
+units: (binary)
+description: '1 = severe complicated skin and skin-structure infection (cSSSI), 0
+  = not severe cSSSI. Within-cohort severity indicator: stratifies severity inside
+  an already-defined cSSSI / acute bacterial skin and skin-structure infection (ABSSSI)
+  population, not a disease-vs-non-disease cohort indicator. Time-fixed per subject
+  in the source analysis. The exact clinical criteria that classify a patient as severe
+  vs not severe are protocol-defined within the trial dataset and may differ across
+  antimicrobial development programs; per-model `covariateData[[DIS_INFECT_CSSSI_SEV]]$notes`
+  should document the underlying definition when the source paper provides one.'
+reference_category: 0 (not severe cSSSI).
+source_aliases:
+- alias: SOI
+  note: '`SOI` (severity-of-infection indicator; same orientation, 1 = severe / 0
+    = not severe) -- used in `Lodise_2018_iclaprim.R` (ASSIST-1 / ASSIST-2 phase 3
+    cSSSI trials).'
+  from: bullet
+example_models: Lodise_2018_iclaprim.R
+notes: Specific scope because the "severe cSSSI" definition is protocol-defined; future
+  antimicrobial popPK papers that test a severity-of-infection contrast in a different
+  infection class (pneumonia, HABP/VABP, bloodstream infection, bone and joint infection)
+  should register sibling canonicals (e.g., `DIS_INFECT_PNEUM_SEV`, `DIS_HABP_SEV`)
+  rather than overloading this entry. Distinct from `DIS_SASTHMA` and other disease-state
+  indicators (which contrast a disease cohort with a non-disease reference) -- `DIS_INFECT_CSSSI_SEV`
+  operates *within* an already-cSSSI cohort. The covariate-effect parameter naming
+  drops the `DIS_` prefix per the existing `DIS_CANCER` -> `cov_cancer_*` / `DIS_CANCER_PED`
+  -> `cov_cancer_ped_*` convention; here that gives `cov_infect_csssi_sev_<param>`.
+gloss: canonical for complicated skin and skin-structure infection severity indicator
+section: Disease state (cross-population indicators)

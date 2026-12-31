@@ -1,0 +1,18 @@
+names:
+- PRIOR_GAST
+type: binary
+scope: general
+units: (binary)
+description: Prior (partial or total) gastrectomy indicator, 1 = prior gastrectomy,
+  0 = no prior gastrectomy. Time-fixed per subject.
+reference_category: 0 (no prior gastrectomy).
+source_aliases:
+- alias: GAST
+  note: '`GAST` -- used in `Yamada_2025_zolbetuximab.R`.'
+  from: bullet
+example_models: Yamada_2025_zolbetuximab.R
+notes: Applicable to any PK model where gastrointestinal anatomy affects absorption,
+  first-pass, or protein turnover; not inherently oncology-specific. No distinction
+  between partial vs total gastrectomy unless the source paper separates them.
+gloss: canonical for prior gastrectomy
+section: Surgical history / disease state

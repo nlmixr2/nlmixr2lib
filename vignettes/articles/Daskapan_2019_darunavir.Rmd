@@ -93,12 +93,12 @@ chosen final model.
 | Equation / parameter | Value | Source location |
 |----------------------|-------|-----------------|
 | `lka` (`Ka`) | 1.04 1/h, fixed | Table 2, Model 2, `Ka`; footnotes "literature value" (Arab-Alameddine 2014) and "set on fixed value". Supplement 1 one-compartment prior `Ka` 1.04 (0.35) |
-| `lcl_nonren` (`CLm`) | 9.47 L/h/70 kg | Table 2, Model 2, `CLm` mean (95% CI 8.24-10.65) |
+| `lcl_nonrenal` (`CLm`) | 9.47 L/h/70 kg | Table 2, Model 2, `CLm` mean (95% CI 8.24-10.65) |
 | `lvd` (`Vd`) | 2.13 L/kg LBMc | Table 2, Model 2, `Vd` mean (95% CI 1.39-3.26) |
 | `lfdepot` (`F`) | 0.82, fixed | Table 2, `F`; footnote "literature value from SPC". Results: "bioavailability was fixed in all parameterizations at the literature value of 0.82" |
-| `e_wt_vd` (`fd`) | 5, fixed | Table 2, "Fat distribution". Supplement 4 AIC grid 1:1 = 3743.29, 1:2 = 3676.84, 1:5 = 3603.29, 1:10 = 3630.27, 1:20 = 3602.20 |
-| `e_crcl_cl_renal` (`fr`) | 0, fixed | Table 2, Model 2, `fr`. Supplement 4: `fr` = 0.12 gives AIC 1611.08, `fr` = 0 gives 1584.89 |
-| `etalcl_nonren` | 0.355749 | Table 2, Model 2, `CLm` SD 6.19 (4.85-7.76) -> CV 65.4% -> `log(1 + CV^2)` |
+| `cov_wt_vd` (`fd`) | 5, fixed | Table 2, "Fat distribution". Supplement 4 AIC grid 1:1 = 3743.29, 1:2 = 3676.84, 1:5 = 3603.29, 1:10 = 3630.27, 1:20 = 3602.20 |
+| `cov_crcl_cl_renal` (`fr`) | 0, fixed | Table 2, Model 2, `fr`. Supplement 4: `fr` = 0.12 gives AIC 1611.08, `fr` = 0 gives 1584.89 |
+| `etalcl_nonrenal` | 0.355749 | Table 2, Model 2, `CLm` SD 6.19 (4.85-7.76) -> CV 65.4% -> `log(1 + CV^2)` |
 | `etalvd` | 0.912284 | Table 2, Model 2, `Vd` SD 2.60 (1.43-4.66) -> CV 122.1% -> `log(1 + CV^2)` |
 | `addSd`, `propSd` | 0.2 mg/L, 0.05, fixed | Methods: "the residual error was assumed to be normally distributed and equal to the SD of the assay, which was estimated as 0.2 + 0.05 * C" |
 | `cl = CLm * (WT / 70) + fr * CLcr` | n/a | Methods, Population Pharmacokinetic Model Development, CL equation |
@@ -159,13 +159,16 @@ sd_typ <- rxode2::rxSolve(
   typ, sd_grid,
   omega = NA, # mandatory: rxSolve reuses a previous solve's omega otherwise
   keep = c("WT", "HT", "SEXF", "CRCL"),
+  # tight tolerances: the PKNCA half-life below fits the 300 h tail, where the
+  # default atol would leave solver noise in the terminal phase
+  rtol = 1e-10, atol = 1e-12,
   returnType = "data.frame"
 )
 
 stopifnot(
   all(c("depot", "central") %in% names(sd_typ)),
   # zeroRe actually took: one cl per covariate row, not a random draw
-  nrow(dplyr::distinct(sd_typ, id, cl_nonren)) == nrow(cov_grid)
+  nrow(dplyr::distinct(sd_typ, id, cl_nonrenal)) == nrow(cov_grid)
 )
 ```
 
@@ -177,7 +180,7 @@ compiled model returns.
 
 ```{r gate-covariates}
 derived <- sd_typ |>
-  dplyr::distinct(id, WT, HT, SEXF, CRCL, lbm, lbmc, cl_nonren, cl_renal, cl, vd, vc) |>
+  dplyr::distinct(id, WT, HT, SEXF, CRCL, lbm, lbmc, cl_nonrenal, cl_renal, cl, vd, vc) |>
   dplyr::mutate(
     # Methods, V equation
     lbm_ref  = ifelse(SEXF == 1, 45.5, 50.0) + 0.9 * (HT - 152),
@@ -195,7 +198,7 @@ stopifnot(
   max_rel(derived$lbm, derived$lbm_ref) < 1e-12,
   max_rel(derived$lbmc, derived$lbmc_ref) < 1e-12,
   max_rel(derived$vc, derived$vc_ref) < 1e-10,
-  max_rel(derived$cl_nonren, derived$cl_nonren_ref) < 1e-10,
+  max_rel(derived$cl_nonrenal, derived$cl_nonren_ref) < 1e-10,
   max_rel(derived$cl, derived$cl_ref) < 1e-10,
   all(derived$cl_renal == 0)
 )
@@ -274,12 +277,12 @@ base_vc <- base$vc[1]
 
 # (1) fr: restoring the SPC renal fraction of 0.12 that Supplement 4 rejected
 #     must add exactly fr * CLcr(L/h) to total clearance.
-mut_fr <- solve_one(c(e_crcl_cl_renal = 0.12))
+mut_fr <- solve_one(c(cov_crcl_cl_renal = 0.12))
 expect_fr <- base_cl + 0.12 * 0.06 * 100
 
 # (2) fd: fd = 1 collapses LBMc to total body weight, by construction
 #     (LBMc = LBM + (WT - LBM) * 1 = WT). An algebraic identity, so exact.
-mut_fd <- solve_one(c(e_wt_vd = 1))
+mut_fd <- solve_one(c(cov_wt_vd = 1))
 
 # (3) F: setting bioavailability to 1 must scale every concentration by 1/0.82.
 mut_f <- solve_one(c(lfdepot = log(1)))
@@ -359,7 +362,8 @@ rec_base <- nca_recovery(sd_typ) |>
 sd_f1 <- rxode2::rxSolve(
   typ, sd_grid,
   omega = NA, params = c(lfdepot = log(1)),
-  keep = c("WT", "HT", "SEXF", "CRCL"), returnType = "data.frame"
+  keep = c("WT", "HT", "SEXF", "CRCL"),
+  rtol = 1e-10, atol = 1e-12, returnType = "data.frame"
 )
 rec_f1 <- nca_recovery(sd_f1) |>
   dplyr::left_join(dplyr::select(derived, id, cl), by = "id") |>
@@ -560,7 +564,7 @@ stopifnot(
   all(c("depot", "central") %in% names(sim)),
   # the population solve really did sample IIV (the reverse of the omega trap)
   dplyr::n_distinct(round(sim$vd, 8)) > 100L,
-  dplyr::n_distinct(round(sim$cl_nonren, 8)) > 100L,
+  dplyr::n_distinct(round(sim$cl_nonrenal, 8)) > 100L,
   # and the drawn volumes stayed positive over the restricted cohort
   all(sim$vc > 0), all(sim$cl > 0), !anyNA(sim$Cc)
 )
@@ -573,10 +577,10 @@ the published SD.
 
 ```{r iiv-recovery}
 iiv <- sim |>
-  dplyr::distinct(id, cl_nonren, vd) |>
+  dplyr::distinct(id, cl_nonrenal, vd) |>
   dplyr::summarise(
-    `CLm median (L/h/70 kg)` = median(cl_nonren),
-    `CLm CV (%)` = 100 * sd(cl_nonren) / mean(cl_nonren),
+    `CLm median (L/h/70 kg)` = median(cl_nonrenal),
+    `CLm CV (%)` = 100 * sd(cl_nonrenal) / mean(cl_nonrenal),
     `Vd median (L/kg LBMc)` = median(vd),
     `Vd CV (%)` = 100 * sd(vd) / mean(vd)
   )
@@ -975,10 +979,10 @@ volume of 2.6 L. The per-kg reading of Table 2 is used.
 The published clearance equation is `CL = CLm * (WT / 70) + fr * CLcr`, and
 `fr` is fixed at 0 in the final model, so creatinine clearance has no effect on
 any prediction. The arm is nevertheless retained in the model file, with `fr`
-encoded as `e_crcl_cl_renal <- fixed(0)`, because Supplement 4 shows it was
+encoded as `cov_crcl_cl_renal <- fixed(0)`, because Supplement 4 shows it was
 tested at the SPC value of 0.12 and rejected on AIC (1611.08 vs 1584.89) rather
 than never considered. A user can restore it by overriding
-`e_crcl_cl_renal`; the mutation control above verifies that doing so changes
+`cov_crcl_cl_renal`; the mutation control above verifies that doing so changes
 clearance by exactly `fr * CLcr`. The consequence for simulation is that a
 `CRCL` column must be supplied even though it does nothing.
 

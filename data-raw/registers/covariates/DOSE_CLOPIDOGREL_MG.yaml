@@ -1,0 +1,24 @@
+names:
+- DOSE_CLOPIDOGREL_MG
+type: continuous
+scope: general
+units: mg
+description: Milligram clopidogrel amount of the current oral administration, carried
+  as a per-dose-record covariate so a model can switch between loading-dose and maintenance-dose
+  parameter sets. Time-varying when a loading dose is followed by maintenance dosing;
+  0 on the records of subjects given no clopidogrel.
+source_aliases:
+- alias: DFLCO
+  note: '`DFLCO` / `DOSECO` / `MDCO` -- Henrich 2021 Supplementary Material Monolix
+    regressors (loading-dose flag, loading dose, maintenance dose).'
+  from: bullet
+example_models: Henrich_2021_selatogrel.R
+notes: 'Reference: `Henrich_2021_selatogrel.R` uses it only as a switch: an administration
+  above 75 mg (the 300 and 600 mg loading doses) takes the loading-dose bioavailability
+  0.491 and 2-oxo-clopidogrel formation rate constant 1.86 1/h, a 75 mg maintenance
+  dose takes 1 and 3.93 1/h. Member of the auto-approved `DOSE_<DRUG>_<UNITS>` family.
+  Should equal the amount dosed into the clopidogrel depot. Where a model encodes
+  the loading-versus-maintenance switch it states the threshold in its own `covariateData`
+  notes.'
+gloss: canonical for the clopidogrel amount of the current administration in milligrams
+section: Drug exposure metrics

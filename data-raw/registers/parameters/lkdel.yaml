@@ -1,0 +1,19 @@
+names:
+- lkdel
+type: paper-named-param
+role: Log-transformed first-order rate constant (1/time) governing how quickly the
+  physiological effect of a non-drug clinical intervention (spinal anaesthesia, a
+  surgical manoeuvre, a device) develops toward its full magnitude. Inside `model()`
+  the bare name is `kdel`. Distinct from `ke0`, which is a plasma-to-effect-site *equilibration*
+  rate for a drug.
+source_aliases:
+- alias: Kdel
+  note: '`Kdel` -- Dings 2026 Table A1 ("Rate of BP effect of anesthesia").'
+  from: bullet
+example_models: Dings_2026_cafedrine_theodrenaline_ephedrine.R
+notes: The paired magnitude parameter is the additive `eff_anaes_bp` (mmHg). Reuse
+  only for the same intervention-onset role; a drug's effect-compartment equilibration
+  stays `lke0`.
+gloss: canonical log-transformed rate constant of a procedure- or intervention-onset
+  effect
+section: Paper-named mechanistic parameters

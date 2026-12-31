@@ -1,0 +1,19 @@
+names:
+- FORM_BENZYLPENICILLIN_PROCAINE
+type: binary
+scope: specific
+units: (binary)
+description: 1 = the observation follows intramuscular procaine benzylpenicillin from
+  a single-ingredient product (Depocilline, Penovet, Norocillin or the Japanese 'KS'
+  product); 0 = it follows intravenous benzylpenicillin or another of the intramuscular
+  products. Per-observation-record indicator.
+reference_category: 0 (intravenous soluble sodium or potassium benzylpenicillin, the
+  reference observation block).
+example_models: Lallemand_2023_benzylpenicillin_horse.R
+notes: Member of the auto-approved `FORM_<drug>_<formulation>` family. Does not cover
+  the procaine benzylpenicillin in the Duplocilline combination, which is its own
+  block (`FORM_BENZYLPENICILLIN_PROCAINE_BENZATHINE`). Mutually exclusive with the
+  other three `FORM_BENZYLPENICILLIN_*` indicators.
+gloss: canonical for the single-ingredient intramuscular procaine benzylpenicillin
+  observation-block indicator
+section: Formulation / assay / study

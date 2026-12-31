@@ -1,0 +1,18 @@
+names:
+- ohdab
+role: Hydroxy-dabrafenib (GSK2285403), the active CYP3A4 / CYP2C8 oxidative metabolite
+  of dabrafenib, roughly twofold more potent than the parent against mutant BRAF.
+  Used in parent + metabolite simultaneous popPK models (compartments `central_ohdab`
+  / `peripheral1_ohdab`, parameters `lcl_ohdab` / `lvc_ohdab` / `lq_ohdab` / `lvp_ohdab`,
+  residual `propSd_ohdab`).
+source_aliases:
+- alias: OHD
+  note: '`OHD` -- Balakirouchenane 2020 throughout (Figure 1, Table 2).'
+  from: bullet
+example_models: Balakirouchenane_2020_dabrafenib.R
+notes: Follows the `oh<drug-abbreviation>` pattern of `ohcla` (hydroxy-clarithromycin)
+  and `ohsal`. Spelled `ohdab` rather than the source's `OHD` so that the `d` cannot
+  be read as desmethyl. Distinct from desmethyl-dabrafenib and carboxy-dabrafenib,
+  which would need their own tokens.
+gloss: canonical hydroxy-dabrafenib suffix
+section: Metabolite / sibling-drug / payload suffixes

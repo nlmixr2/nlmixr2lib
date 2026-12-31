@@ -1,0 +1,21 @@
+names:
+- FORM_DELAMANID_DT
+type: binary
+scope: specific
+units: (binary)
+description: 1 = delamanid given as the pediatric dispersible tablet (5 mg or 25 mg);
+  0 = delamanid given as the adult 50-mg film-coated tablet.
+reference_category: 0 (film-coated tablet).
+source_aliases:
+- alias: Formulation
+  note: '`Formulation` -- Sasaki 2022 Table 1 (''Film-coated tablet'' / ''Dispersible
+    tablet'') and Table 2 rows ''Formulation (dispersible tablet) on MAT'' and ''Formulation
+    (dispersible tablet) on F1''.'
+  from: bullet
+example_models: Sasaki_2022_delamanid.R
+notes: Follows the auto-approved `FORM_<drug>_<formulation>` family and mirrors `FORM_DTG_DT`.
+  In the founding trials the formulation is confounded with age group (0-5 years dispersible,
+  6-17 years film-coated), which is why the effects were fixed from adult bioequivalence
+  data rather than estimated.
+gloss: canonical for the delamanid pediatric dispersible-tablet formulation indicator
+section: Formulation / assay / study

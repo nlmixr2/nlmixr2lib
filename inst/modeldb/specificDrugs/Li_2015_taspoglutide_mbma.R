@@ -74,7 +74,7 @@ Li_2015_taspoglutide_mbma <- function() {
   )
 
   covariateData <- list(
-    METRIC_TASPO_C = list(
+    CAV_TASPOGLUTIDE = list(
       description = paste0(
         "Per-arm taspoglutide average plasma concentration between weeks 2 ",
         "and 4 (the drug-effect 'metric' in Li 2015). Set to 0 for placebo ",
@@ -86,7 +86,7 @@ Li_2015_taspoglutide_mbma <- function() {
       reference_category = NULL,
       notes = paste0(
         "MBMA study-arm-level covariate. The canonical register in ",
-        "inst/references/covariate-columns.md is for individual-level ",
+        "data-raw/registers/covariates/ is for individual-level ",
         "pop-PK covariates and does not directly fit this MBMA study-arm ",
         "drug-exposure column; this column mirrors the inline-documented ",
         "precedent set by Vargo_2014_statins_ezetimibe_mbma. The values ",
@@ -242,7 +242,7 @@ Li_2015_taspoglutide_mbma <- function() {
     # 10 mg QW arm supplies 59.85 pmol/L; the 20 mg QW arm supplies 119.7
     # pmol/L (Li 2015 Section 3.2).
     # ---------------------------------------------------------------------
-    metric_c <- METRIC_TASPO_C
+    metric_c <- CAV_TASPOGLUTIDE
 
     # ---------------------------------------------------------------------
     # Trial-level (ITV-perturbed) structural parameters. Exponential model

@@ -1,0 +1,11 @@
+names:
+- ilps
+role: 'Insulin lispro protamine suspension (the intermediate-acting component of the
+  lispro premixes), as an absorption depot feeding `central_lis`: `depot_ilps`, `lka_ilps`.'
+source_aliases:
+- alias: ILPS
+  note: '`ILPS` -- Tham 2017 Supplement Methods.'
+  from: header
+example_models: Tham_2017_insulin.R
+gloss: canonical insulin lispro protamine suspension formulation suffix
+section: Subcutaneous insulin product suffixes

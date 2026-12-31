@@ -1,0 +1,565 @@
+---
+title: "Glucosamine (Soheili 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Glucosamine (Soheili 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+```{r model}
+mod <- readModelDb("Soheili_2026_glucosamine")
+ui <- rxode2::rxode(mod)
+```
+
+* Citation: `r ui$reference`
+* Article: <https://doi.org/10.3389/jpps.2026.16471> (open access; PMC13720903)
+* Model code (MATLAB): <https://github.com/hamedgilzadkohan/glucosamine-qsp>
+
+`r ui$description`
+
+The paper is a quantitative systems pharmacology (QSP) model calibrated to
+published trial-arm means of glucosamine trials in knee osteoarthritis. Drug
+exposure enters as a constant steady-state effective synovial concentration
+computed from the daily dose and the salt form, so there is no
+concentration-time profile and no non-compartmental analysis applies. The
+vignette instead checks the packaged model against every deterministic result
+the paper prints (the 18 calibration predictions of Table 5, the
+equal-bioavailability scenarios of Table 7 and the inhibition values of
+Supplementary Table S8), against the authors' own weekly-Euler scheme, and
+against the stochastic virtual-population, external-validation and
+translational results (Figures 4 and 6, Table 6).
+
+# Population
+
+The model was calibrated to 18 published arm-level means from three
+randomised trials (Table 1 and Table 5 of the paper): the 1-year and 3-year
+joint space width (JSW) change in the placebo and crystalline glucosamine
+sulfate (GS) 1500 mg/day arms of Reginster 2001 (n = 212) and Pavelka 2002
+(n = 202), and WOMAC pain at baseline and weeks 4, 8, 16 and 24 in the placebo
+and glucosamine hydrochloride (GH) 1500 mg/day arms of GAIT 2006 (n = 1583
+randomised). GUIDE 2007 (n = 318, GS 1500 mg/day, 6 months) was held out for
+external validation. The paper does not tabulate the trials' demographics.
+WOMAC pain is on the 0-100 normalised scale throughout.
+
+```{r population}
+str(ui$population)
+```
+
+# Source trace
+
+| Item | Value | Source |
+|---|---|---|
+| GAG ODE `dGAG/dt = ksyn * Esyn - kdeg * (1 - I) * GAG` | -- | Methods 'Module B'; Supplementary Appendix S1.2 |
+| `Esyn = 1 + Emax,syn * C / (EC50,syn + C)` | -- | Methods 'Module B'; Appendix S1.2 |
+| `I = Imax,deg * C / (IC50,deg + C)`, bounded to [0, 0.99] | -- | Appendix S1.2; `simulate_glucosamine.m` |
+| `C = 0.30 * (F / 0.22) * (Dose / 1500)` ug/mL | -- | Methods 'Module A'; Appendix S1.1; `simulate_glucosamine.m` |
+| `JSW = JSW0 * (GAG / GAG0)^gamma` | -- | Methods 'Module C'; Appendix S1.3 |
+| `Pain = Pain0 + alpha * max(0, GAG0 - GAG) - Pmax * (1 - exp(-kpl t)) - beta * C / (EC50,pain + C)` | -- | Methods 'Module C'; Appendix S1.3 |
+| Time base: 52 weeks per year, 7 days per week; GAG bounded to [0.50, 1.05]; pain bounded to [0, 100] | -- | `simulate_glucosamine.m` |
+| `lksyn` | log(0.175258) /year | Table 4 (0.1753); `M04_set_parameters.m` |
+| `lkdeg` | log(0.207263) /year | Table 4 (0.2073); `M04_set_parameters.m` |
+| `limax_deg` | log(1.0) | Table 4 (1.0000, at its upper bound) |
+| `pain0` | 46.651892 | Table 4 (46.65); `M04_set_parameters.m` |
+| `lpmax` | log(17.624509) | Table 4 (17.62); `M04_set_parameters.m` |
+| `lfsulfate`, `lfhcl` | log(0.22), log(0.11), fixed | Table 4 |
+| `ceff_ref` | 0.30 ug/mL, fixed | Methods 'Model calibration'; Appendix S1.1 |
+| `ic50_deg` | 3.0 ug/mL, fixed | Table 4 |
+| `emax_syn`, `ec50_syn` | 0.15, 2.0 ug/mL, fixed | Table 4 |
+| `gag0`, `jsw0`, `gamma_jsw` | 0.95, 4.2 mm, 1.0, fixed | Table 4 |
+| `kpl` | 0.02 /day, fixed | Table 4 |
+| `alpha_struct`, `beta_drug`, `ec50_pain` | 150, 5.0, 3.0 ug/mL, fixed | Table 4 |
+| Variability (`eta*`) | CV 40 / 40 / 30 / 15 / 25 / 50 / 35 / 35 percent | `M09_virtual_population.m` 'iiv_cv' |
+| `addSd_jsw`, `addSd_womacpain` | 0.08 mm, 5.0, fixed | Methods 'Model calibration', 'Observation Model' |
+
+# Typical-value reproduction of the calibration (Table 5)
+
+The paper's Table 5 lists the model prediction for each of the 18 calibration
+targets. These are deterministic, typical-value predictions, so the packaged
+model must reproduce them to the printed precision. Observation records carry
+`dvid = 1` because the model has two error endpoints; rxode2 returns every
+derived quantity on each row.
+
+```{r helpers}
+# One record set per arm: no dose events, exposure is a covariate.
+arm_events <- function(times, dose, hcl, id = 1L) {
+  data.frame(
+    id = id, time = times, evid = 0L, amt = 0, dvid = 1L,
+    DOSE_GLUCOSAMINE_MGD = dose, FORM_GLUCOSAMINE_HYDROCHLORIDE = hcl
+  )
+}
+solve_typical <- function(events, params = NULL) {
+  as.data.frame(rxode2::rxSolve(rxode2::zeroRe(ui), events,
+    params = params,
+    returnType = "data.frame"
+  ))
+}
+```
+
+```{r table5}
+t5_times <- c(0, 4, 8, 16, 24, 52, 156)
+typ <- bind_rows(
+  solve_typical(arm_events(t5_times, 0, 0, 1L)) |> mutate(arm = "Placebo (GS trials)"),
+  solve_typical(arm_events(t5_times, 1500, 0, 2L)) |> mutate(arm = "GS 1500 mg"),
+  solve_typical(arm_events(t5_times, 0, 1, 3L)) |> mutate(arm = "Placebo (GAIT)"),
+  solve_typical(arm_events(t5_times, 1500, 1, 4L)) |> mutate(arm = "GH 1500 mg")
+)
+
+table5 <- tribble(
+  ~endpoint, ~arm, ~week, ~observed, ~published,
+  "JSW", "Placebo (GS trials)", 52, NA, -0.087,
+  "JSW", "Placebo (GS trials)", 156, NA, -0.214,
+  "JSW", "GS 1500 mg", 52, NA, -0.001,
+  "JSW", "GS 1500 mg", 156, NA, -0.003,
+  "WOMAC", "Placebo (GAIT)", 0, 47.42, 46.65,
+  "WOMAC", "Placebo (GAIT)", 4, 35.2, 39.34,
+  "WOMAC", "Placebo (GAIT)", 8, 32.0, 35.27,
+  "WOMAC", "Placebo (GAIT)", 16, 29.8, 31.87,
+  "WOMAC", "Placebo (GAIT)", 24, 28.6, 31.07,
+  "WOMAC", "GH 1500 mg", 0, 46.64, 46.41,
+  "WOMAC", "GH 1500 mg", 4, 34.4, 38.98,
+  "WOMAC", "GH 1500 mg", 8, 30.8, 34.78,
+  "WOMAC", "GH 1500 mg", 16, 28.0, 31.13,
+  "WOMAC", "GH 1500 mg", 24, 27.4, 30.09
+)
+chk5 <- table5 |>
+  left_join(typ |> select(arm, week = time, jswcfb, womacpain), by = c("arm", "week")) |>
+  mutate(
+    packaged = ifelse(endpoint == "JSW", jswcfb, womacpain),
+    diff = packaged - published
+  )
+chk5 |>
+  select(endpoint, arm, week, published, packaged, diff) |>
+  mutate(packaged = signif(packaged, 5), diff = signif(diff, 2)) |>
+  dplyr::rename(
+    Endpoint = endpoint, Arm = arm, Week = week,
+    "Table 5 prediction" = published, "Packaged model" = packaged,
+    Difference = diff
+  ) |>
+  knitr::kable()
+
+stopifnot(
+  # JSW is printed to 3 decimals (rounding 0.0005) and the paper integrates
+  # with weekly Euler steps (about 0.0003 mm from the exact solution here).
+  all(abs(chk5$diff[chk5$endpoint == "JSW"]) < 0.001),
+  # WOMAC is printed to 2 decimals.
+  all(abs(chk5$diff[chk5$endpoint == "WOMAC"]) < 0.006)
+)
+```
+
+All 18 calibration predictions reproduce. The 3-year treatment effect is
+`r sprintf("%.3f", with(typ, jswcfb[arm == "GS 1500 mg" & time == 156] - jswcfb[arm == "Placebo (GS trials)" & time == 156]))`
+mm (paper: 0.211 mm).
+
+## The authors' weekly Euler scheme
+
+`simulate_glucosamine.m` integrates the GAG equation with one forward-Euler
+step per week. The packaged model solves the ODE exactly; the difference is
+far below the printed precision:
+
+```{r euler}
+euler_jswcfb <- function(dose, hcl, weeks = 156) {
+  f <- if (hcl == 1) 0.11 else 0.22
+  c_eff <- 0.30 * (f / 0.22) * (dose / 1500)
+  e_syn <- 1 + 0.15 * c_eff / (2 + c_eff)
+  i_drug <- min(max(1 * c_eff / (3 + c_eff), 0), 0.99)
+  gag <- numeric(weeks + 1)
+  gag[1] <- 0.95
+  for (i in 2:(weeks + 1)) {
+    gag[i] <- gag[i - 1] + 0.175258 / 52 * e_syn - 0.207263 / 52 * (1 - i_drug) * gag[i - 1]
+    gag[i] <- max(0.50, min(1.05, gag[i]))
+  }
+  4.2 * (gag / 0.95) - 4.2
+}
+euler <- tibble(
+  arm = c("Placebo (GS trials)", "GS 1500 mg"),
+  euler_156 = c(euler_jswcfb(0, 0)[157], euler_jswcfb(1500, 0)[157])
+) |>
+  left_join(typ |> filter(time == 156) |> select(arm, ode_156 = jswcfb), by = "arm") |>
+  mutate(difference = ode_156 - euler_156)
+knitr::kable(euler, digits = 5)
+stopifnot(all(abs(euler$difference) < 5e-4))
+```
+
+## Figure 2
+
+```{r fig2, fig.height = 7}
+grid <- seq(0, 156, by = 2)
+fig2 <- bind_rows(
+  solve_typical(arm_events(grid, 0, 0, 1L)) |> mutate(arm = "Placebo"),
+  solve_typical(arm_events(grid, 1500, 0, 2L)) |> mutate(arm = "Glucosamine 1500 mg/day")
+)
+obs_jsw <- tribble(
+  ~study, ~arm, ~time, ~jswcfb,
+  "Reginster 2001", "Placebo", 52, -0.06,
+  "Reginster 2001", "Placebo", 156, -0.31,
+  "Reginster 2001", "Glucosamine 1500 mg/day", 52, 0.04,
+  "Reginster 2001", "Glucosamine 1500 mg/day", 156, -0.06,
+  "Pavelka 2002", "Placebo", 52, -0.03,
+  "Pavelka 2002", "Placebo", 156, -0.19,
+  "Pavelka 2002", "Glucosamine 1500 mg/day", 52, 0.13,
+  "Pavelka 2002", "Glucosamine 1500 mg/day", 156, 0.04
+)
+p_a <- ggplot(fig2, aes(time / 52, jswcfb, colour = arm)) +
+  geom_line() +
+  geom_point(data = obs_jsw, aes(shape = study), size = 2.5) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(x = "Time (years)", y = "JSW change (mm)", colour = NULL, shape = NULL,
+       title = "A. Joint space width (crystalline GS)")
+p_b <- ggplot(fig2, aes(time / 52, 100 * gag, colour = arm)) +
+  geom_line() +
+  labs(x = "Time (years)", y = "GAG (% of healthy)", colour = NULL,
+       title = "B. Cartilage GAG content")
+gait <- bind_rows(
+  solve_typical(arm_events(seq(0, 24, by = 0.5), 0, 1, 1L)) |> mutate(arm = "Placebo"),
+  solve_typical(arm_events(seq(0, 24, by = 0.5), 1500, 1, 2L)) |> mutate(arm = "Glucosamine HCl 1500 mg/day")
+)
+obs_gait <- table5 |>
+  filter(endpoint == "WOMAC") |>
+  mutate(arm = ifelse(arm == "GH 1500 mg", "Glucosamine HCl 1500 mg/day", "Placebo"))
+p_c <- ggplot(gait, aes(time, womacpain, colour = arm)) +
+  geom_line() +
+  geom_point(data = obs_gait, aes(week, observed), size = 2.5) +
+  labs(x = "Time (weeks)", y = "WOMAC pain (0-100)", colour = NULL,
+       title = "C. WOMAC pain, GAIT 2006")
+print(p_a)
+print(p_b)
+print(p_c)
+```
+
+Replicates Figure 2 of Soheili 2026 (typical-value predictions with the
+observed arm means of Table 5).
+
+# Bioavailability and potency scenarios (Table 7, Table S8)
+
+Table 7 re-runs the typical-value predictions with equal bioavailability for
+the two salt forms. The packaged model reproduces each row by overriding the
+fixed `lfsulfate` / `lfhcl`. The GAIT pain difference is placebo minus
+glucosamine hydrochloride at week 24.
+
+```{r table7}
+scenario <- function(f_s, f_h) {
+  pars <- data.frame(lfsulfate = log(f_s), lfhcl = log(f_h))
+  w156 <- c(
+    solve_typical(arm_events(156, 0, 0), pars)$jswcfb,
+    solve_typical(arm_events(156, 1500, 0), pars)$jswcfb
+  )
+  w24 <- c(
+    solve_typical(arm_events(24, 0, 1), pars)$womacpain,
+    solve_typical(arm_events(24, 1500, 1), pars)$womacpain
+  )
+  c(te = w156[2] - w156[1], pain = w24[1] - w24[2])
+}
+t7 <- tribble(
+  ~Scenario, ~f_s, ~f_h, ~te_pub, ~pain_pub,
+  "Base case", 0.22, 0.11, 0.211, 1.0,
+  "Equal low", 0.11, 0.11, 0.109, 1.0,
+  "Equal mid", 0.165, 0.165, 0.161, 1.4,
+  "Equal high", 0.22, 0.22, 0.211, 1.9
+)
+res7 <- t(mapply(scenario, t7$f_s, t7$f_h))
+t7 <- t7 |> mutate(te_sim = res7[, "te"], pain_sim = res7[, "pain"])
+t7 |>
+  dplyr::rename(
+    "F sulfate" = f_s, "F HCl" = f_h,
+    "3-yr JSW TE, Table 7 (mm)" = te_pub, "3-yr JSW TE, packaged (mm)" = te_sim,
+    "GAIT pain difference, Table 7" = pain_pub, "GAIT pain difference, packaged" = pain_sim
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  all(abs(t7$te_sim - t7$te_pub) < 0.0011),
+  all(abs(t7$pain_sim - t7$pain_pub) < 0.051)
+)
+```
+
+Supplementary Table S8 gives the achieved inhibition of degradation at the
+nominal potency anchor (IC50,deg = 3.0 ug/mL): 9.1% at the model reference
+concentration of 0.30 ug/mL and 20.6% at the highest measured synovial
+concentration, 0.78 ug/mL.
+
+```{r tableS8}
+inh <- function(conc) 100 * 1 * conc / (3 + conc)
+typ_gs <- typ |> filter(arm == "GS 1500 mg", time == 0)
+stopifnot(
+  abs(typ_gs$csyn - 0.30) < 1e-12,
+  abs(100 * typ_gs$idrug - 9.1) < 0.05,
+  abs(inh(0.78) - 20.6) < 0.05
+)
+c(at_0.30 = 100 * typ_gs$idrug, at_0.78 = inh(0.78))
+```
+
+# Virtual population (Figure 4)
+
+The paper's internal validation simulated 500 virtual patients with the
+variability of `M09_virtual_population.m`, each under both placebo and
+glucosamine sulfate 1500 mg/day. Here 200 patients are drawn; the random
+effects are drawn in base R with a fixed seed and passed to the typical-value
+model, so the cohort is identical on every machine. The bounds the authors'
+generator applies (Imax,deg <= 1, GAG0 in [0.70, 1.05], Pain0 in [20, 80], the
+F bounds and the kdeg > ksyn rule) are part of the model.
+
+```{r vpop-draw}
+draw_etas <- function(n, cv, seed) {
+  set.seed(seed)
+  ln <- function(x) rnorm(n, 0, sqrt(log(1 + x^2)))
+  data.frame(
+    id = seq_len(n),
+    etalksyn = ln(cv[["ksyn"]]),
+    etalkdeg = ln(cv[["kdeg"]]),
+    etalimax_deg = ln(cv[["imax"]]),
+    etagag0 = rnorm(n, 0, cv[["gag0"]] * 0.95),
+    etapain0 = rnorm(n, 0, cv[["pain0"]] * 46.651892),
+    etalpmax = ln(cv[["pmax"]]),
+    etalfsulfate = ln(cv[["f"]]),
+    etalfhcl = ln(cv[["f"]])
+  )
+}
+cohort_events <- function(n, times, dose, hcl) {
+  expand.grid(time = times, id = seq_len(n)) |>
+    transmute(
+      id, time, evid = 0L, amt = 0, dvid = 1L,
+      DOSE_GLUCOSAMINE_MGD = dose, FORM_GLUCOSAMINE_HYDROCHLORIDE = hcl
+    )
+}
+cv_calibration <- c(ksyn = 0.40, kdeg = 0.40, imax = 0.30, gag0 = 0.15, pain0 = 0.25, pmax = 0.50, f = 0.35)
+n_vp <- 200
+eta_vp <- draw_etas(n_vp, cv_calibration, seed = 20261224)
+vp_times <- seq(0, 156, by = 4)
+vp <- bind_rows(
+  solve_typical(cohort_events(n_vp, vp_times, 0, 0), eta_vp) |> mutate(arm = "Placebo"),
+  solve_typical(cohort_events(n_vp, vp_times, 1500, 0), eta_vp) |> mutate(arm = "Glucosamine 1500 mg/day")
+)
+```
+
+The GAG equation is linear with constant inputs, so every subject's solution
+has a closed form; this checks that the solver honoured each subject's own
+initial condition and parameters (a pure numerical comparison, so the bound
+is tight).
+
+```{r vpop-closed-form}
+vp_cf <- vp |>
+  mutate(
+    k = kdeg * (1 - idrug), gss = ksyn * esyn / k,
+    closed = gss + (gag0_i - gss) * exp(-k * time)
+  )
+stopifnot(!anyNA(vp$gag), max(abs(vp_cf$gag - vp_cf$closed)) < 1e-5)
+```
+
+```{r vpop-summary}
+y3 <- vp |>
+  filter(time == 156) |>
+  select(id, arm, jswcfb) |>
+  pivot_wider(names_from = arm, values_from = jswcfb) |>
+  mutate(te = `Glucosamine 1500 mg/day` - Placebo)
+vp_tab <- tibble(
+  Quantity = c(
+    "Median 3-yr JSW change, placebo (mm)",
+    "Median 3-yr JSW change, glucosamine (mm)",
+    "Median treatment effect (mm)",
+    "Mean treatment effect (mm)",
+    "Patients with treatment effect > 0 (%)"
+  ),
+  Paper = c(-0.446, -0.247, 0.186, 0.208, 98.2),
+  Packaged = c(
+    median(y3$Placebo), median(y3$`Glucosamine 1500 mg/day`),
+    median(y3$te), mean(y3$te), 100 * mean(y3$te > 0)
+  )
+)
+knitr::kable(vp_tab, digits = 3)
+stopifnot(
+  # Structural: a wrong rate constant or exposure scaling moves the centre of
+  # the treatment-effect distribution by far more than these margins.
+  abs(median(y3$te) - 0.186) < 0.05,
+  abs(mean(y3$te) - 0.208) < 0.05,
+  abs(median(y3$Placebo) - (-0.446)) < 0.15,
+  mean(y3$te > 0) > 0.90
+)
+```
+
+```{r fig4, fig.height = 4}
+vp_band <- vp |>
+  group_by(arm, time) |>
+  summarise(
+    med = median(jswcfb), lo = quantile(jswcfb, 0.05), hi = quantile(jswcfb, 0.95),
+    .groups = "drop"
+  )
+ggplot(vp_band, aes(time / 52, med, colour = arm, fill = arm)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  geom_point(data = obs_jsw, aes(time / 52, jswcfb, shape = study), inherit.aes = FALSE, size = 2.5) +
+  labs(x = "Time (years)", y = "JSW change (mm)", colour = NULL, fill = NULL, shape = NULL,
+       title = "Median and 90% prediction interval, 200 virtual patients")
+```
+
+Replicates Figure 4A of Soheili 2026. The paper's 90% prediction intervals
+were -1.668 to +0.216 mm (placebo) and -1.494 to +0.492 mm (glucosamine) at 3
+years from 500 patients.
+
+# External validation: GUIDE 2007 (Table 6)
+
+For GUIDE the authors (`M10_external_validation.m`) set every patient's
+baseline pain to the trial's 39.5 (no baseline variability), kept the other
+variability of the calibration population, simulated crystalline glucosamine
+sulfate 1500 mg/day and placebo for 24 weeks, and report the arm means.
+
+```{r guide}
+eta_guide <- eta_vp |> mutate(etapain0 = 0, pain0 = 39.5)
+guide <- bind_rows(
+  solve_typical(cohort_events(n_vp, c(0, 24), 0, 0), eta_guide) |> mutate(arm = "Placebo"),
+  solve_typical(cohort_events(n_vp, c(0, 24), 1500, 0), eta_guide) |> mutate(arm = "GS 1500 mg")
+) |>
+  group_by(arm, time) |>
+  summarise(packaged = mean(womacpain), .groups = "drop")
+guide_tab <- tribble(
+  ~arm, ~time, ~observed, ~paper,
+  "Placebo", 0, 39.5, 39.5,
+  "Placebo", 24, 30.5, 24.9,
+  "GS 1500 mg", 0, 39.0, 38.9,
+  "GS 1500 mg", 24, 25.5, 23.5
+) |>
+  left_join(guide, by = c("arm", "time"))
+guide_tab |>
+  dplyr::rename(
+    Arm = arm, Week = time, "Observed (GUIDE)" = observed,
+    "Paper prediction (Table 6)" = paper, "Packaged model" = packaged
+  ) |>
+  knitr::kable(digits = 2)
+stopifnot(all(abs(guide_tab$packaged - guide_tab$paper) < 1.5))
+```
+
+# Translational simulations (Figure 6, Table 8)
+
+The translational simulations (`M11_translational_simulations.m`) use
+variability about 1.5 times the calibration values. They also vary the
+placebo onset rate `kpl` (CV 45%), which has no random effect in the packaged
+model; `kpl` does not enter joint space width, so the structural results
+below are unaffected. Each analysis in the paper drew a new population of 500;
+here one population of 200 is reused across doses and durations.
+
+```{r translational}
+cv_translational <- c(ksyn = 0.55, kdeg = 0.55, imax = 0.50, gag0 = 0.25, pain0 = 0.35, pmax = 0.65, f = 0.55)
+eta_tr <- draw_etas(n_vp, cv_translational, seed = 20261225)
+placebo_tr <- solve_typical(cohort_events(n_vp, 52 * 1:5, 0, 0), eta_tr)
+dose_resp <- lapply(c(250, 500, 750, 1000, 1500, 2000, 2500, 3000), function(d) {
+  trt <- solve_typical(cohort_events(n_vp, 156, d, 0), eta_tr)
+  te <- trt$jswcfb - placebo_tr$jswcfb[placebo_tr$time == 156]
+  tibble(
+    dose = d, mean_te = mean(te), p5 = quantile(te, 0.05), p95 = quantile(te, 0.95),
+    responders = 100 * mean(te > 0.1)
+  )
+}) |> bind_rows()
+dr_pub <- tibble(dose = c(750, 1500, 2000, 3000), pub_te = c(0.11, 0.22, 0.27, 0.36), pub_resp = c(47, 83, 89, 93))
+dr_chk <- inner_join(dose_resp, dr_pub, by = "dose")
+dr_chk |>
+  select(dose, pub_te, mean_te, pub_resp, responders) |>
+  dplyr::rename(
+    "Dose (mg/day)" = dose, "Mean TE, paper (mm)" = pub_te, "Mean TE, packaged (mm)" = mean_te,
+    "Responders, paper (%)" = pub_resp, "Responders, packaged (%)" = responders
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(
+  all(abs(dr_chk$mean_te - dr_chk$pub_te) < 0.05),
+  all(abs(dr_chk$responders - dr_chk$pub_resp) < 12)
+)
+```
+
+```{r fig6a, fig.height = 4}
+ggplot(dose_resp, aes(dose, mean_te)) +
+  geom_ribbon(aes(ymin = p5, ymax = p95), alpha = 0.2) +
+  geom_line() +
+  geom_point() +
+  geom_hline(yintercept = 0.1, linetype = "dashed") +
+  geom_hline(yintercept = 0.24, linetype = "dotted") +
+  labs(x = "Glucosamine sulfate dose (mg/day)", y = "3-year JSW treatment effect (mm)",
+       title = "Mean and 90% prediction interval, 200 virtual patients")
+```
+
+Replicates Figure 6A of Soheili 2026 (dashed: 0.1 mm threshold; dotted: the
+0.24 mm observed in the calibration trials).
+
+```{r duration}
+duration <- solve_typical(cohort_events(n_vp, 52 * 1:5, 1500, 0), eta_tr) |>
+  select(id, time, trt = jswcfb) |>
+  left_join(placebo_tr |> select(id, time, pbo = jswcfb), by = c("id", "time")) |>
+  group_by(year = time / 52) |>
+  summarise(packaged = mean(trt - pbo), .groups = "drop") |>
+  mutate(paper = c(0.11, 0.17, 0.22, 0.25, 0.27))
+duration |>
+  dplyr::rename(
+    "Years of treatment" = year, "Mean TE, packaged (mm)" = packaged,
+    "Mean TE, paper (mm)" = paper
+  ) |>
+  knitr::kable(digits = 3)
+stopifnot(all(abs(duration$packaged - duration$paper) < 0.05))
+```
+
+The mean treatment effect by year of treatment at 1500 mg/day (Table 8 and
+Figure 6C of the paper: 0.11, 0.17, 0.22, 0.25 and 0.27 mm at years 1 to 5).
+With the wide translational variability the mean depends noticeably on the
+draw: the paper itself reports 0.22 mm (dose-response analysis) and 0.19 mm
+(bioavailability analysis) for the same 1500 mg/day dose from two independent
+populations of 500, which brackets the differences seen here.
+
+# Assumptions and deviations
+
+* **Exposure is a steady-state covariate, not a PK model.** As in the paper's
+  implementation, the effective synovial concentration is
+  `0.30 * (F / 0.22) * (Dose / 1500)` ug/mL and takes effect from time 0. The
+  Table 4 values CL = 12 L/h, tau = 24 h, R(syn:plasma) = 0.25 and the
+  illustrative one-compartment PK of Supplementary Appendix S1.1 (Vd = 200 L,
+  ka = 0.25 /h) are documented by the authors but not used by their
+  simulator, so they are not parameters of the packaged model. A dose or
+  formulation change within a subject takes effect instantly.
+* **Time base.** The authors' code works in weeks with 52 weeks per year and
+  7 days per week; the packaged model uses the same conversions (time in
+  weeks; `ksyn`, `kdeg` given per year; `kpl` per day). The paper integrates
+  with weekly forward-Euler steps; the packaged model solves the ODE exactly.
+  The difference is below 0.0005 mm in joint space width (shown above).
+* **Bounds.** The code holds GAG within [0.50, 1.05] at every Euler step. With
+  constant inputs the GAG trajectory is monotone from its initial value, so
+  the packaged model bounds the solution (`gag_b`) instead of the derivative;
+  the two are the same unless the dose or formulation changes during a
+  subject's simulation. The inhibition bound [0, 0.99] and the pain bound
+  [0, 100] are applied as in the code.
+* **Variability is assumed, not estimated.** The `eta` variances encode the
+  virtual-population variability of `M09_virtual_population.m` (log-normal
+  CVs of 40% on ksyn and kdeg, 30% on Imax,deg, 50% on Pmax and 35% on each F;
+  normal CVs of 15% on GAG0 and 25% on Pain0, as SDs relative to the typical
+  value). The paper refers to "Supplementary Table S1" for these, but the
+  published Table S1 lists the calibration priors instead; the values here
+  are from the authors' code. The parameter bounds of the authors' population
+  generator are part of the model. The translational analyses use larger CVs
+  and a 45% CV on `kpl`; they are applied in this vignette, not in the model.
+* **Residual error.** sigma(JSW) = 0.08 mm and sigma(Pain) = 5.0 are the
+  observation-model SDs the paper used to weight the calibration; they are
+  fixed, additive and apply to an individual or arm-mean observation as the
+  user chooses.
+* **Estimated values carry the code's precision.** `M04_set_parameters.m`
+  gives the same five estimates as Table 4 to six decimals (0.175258,
+  0.207263, 1.0, 46.651892, 17.624509); those are used.
+* **The potency anchor drives the predicted benefit.** IC50,deg = 3.0 ug/mL is
+  an assumed value, well below the in vitro range (about 10-1000 ug/mL). The
+  authors show (Supplementary Table S8) that re-calibrating at 10 ug/mL or
+  more removes most of the structural benefit; those re-calibrated parameter
+  sets are not packaged.
+* **Biomarkers.** Module D (CTX-II, COMP) is described but was not calibrated
+  or parameterised in the paper and is not included.
+* **Correction.** The article carries a correction note stating that the
+  changes are minor and do not affect the scientific content (checked
+  2026-12-24).
+* **rxode2 version.** Simulating this model needs an rxode2 that includes the
+  fix for rxode2 issue 2258 (merged 2026-12-10). Earlier builds mis-set the
+  initial condition of subjects in models that, like this one, combine an
+  individual initial condition (`gag(0)`) with more than one observation
+  endpoint; the closed-form check above fails on such a build.

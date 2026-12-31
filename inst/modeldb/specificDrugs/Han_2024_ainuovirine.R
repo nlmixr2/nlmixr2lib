@@ -51,7 +51,6 @@ Han_2024_ainuovirine <- function() {
       description = "Administered ainuovirine dose level for the record's dosing event, in mg.",
       units = "mg",
       type = "continuous",
-      reference_category = "75 mg (the dose level at which relative bioavailability is anchored to 1)",
       notes = paste(
         "Used ONLY to select which of the three studied dose levels the",
         "record belongs to; it is not a continuous regressor. Han 2024",
@@ -76,7 +75,8 @@ Han_2024_ainuovirine <- function() {
         "bioavailability level (a between-dose-group contrast), while",
         "MULTI_DOSE_PT selects the clearance level (a within-subject",
         "first-dose-vs-steady-state contrast). The two are orthogonal and",
-        "both apply to the phase 1 records."
+        "both apply to the phase 1 records.",
+        "Reference: 75 mg (the dose level at which relative bioavailability is anchored to 1)."
       ),
       source_name = "Dose group (75 mg / 150 mg / 300 mg)"
     ),
@@ -260,7 +260,7 @@ Han_2024_ainuovirine <- function() {
     # ==================================================================
 
     # ----- Structural disposition -----
-    lcl <- log(6.46);   label("Apparent clearance after the FIRST dose (L/h)")     # Han 2024 Table 3, CL/F = 6.46 (RSE 15.00%), 95% CI 4.56-8.36; bootstrap median 6.35 (4.17-8.36). Steady-state CL/F is this value x 2.47 -- see e_md_cl
+    lcl <- log(6.46);   label("Apparent clearance after the FIRST dose (L/h)")     # Han 2024 Table 3, CL/F = 6.46 (RSE 15.00%), 95% CI 4.56-8.36; bootstrap median 6.35 (4.17-8.36). Steady-state CL/F is this value x 2.47 -- see cov_md_cl
     lvc <- log(11.5);   label("Apparent central volume of distribution (L)")       # Han 2024 Table 3, Vc/F = 11.5 (RSE 13.7%), 95% CI 8.4-14.6; bootstrap median 11.4 (8.86-15.90)
     lvp <- log(293.0);  label("Apparent peripheral volume of distribution (L)")    # Han 2024 Table 3, Vp/F = 293.0 (RSE 10.5%), 95% CI 233.0-353.0; bootstrap median 297.0 (240.0-377.0)
     lq  <- log(17.6);   label("Apparent intercompartmental clearance (L/h)")        # Han 2024 Table 3, Q/F = 17.6 (RSE 11.0%), 95% CI 13.8-21.4; bootstrap median 17.7 (14.5-22.8)
@@ -291,11 +291,11 @@ Han_2024_ainuovirine <- function() {
     # relative to 75 mg"), so F(75 mg) is a structural anchor of 1 rather
     # than an estimate.
     lfdepot           <- fixed(log(1)); label("Relative bioavailability at the 75 mg reference dose level (unitless)")  # Han 2024 Table 3 footnote: the 150 mg and 300 mg rows are expressed relative to 75 mg, so 75 mg anchors F at 1
-    e_dose150_fdepot  <- 0.716;         label("Relative bioavailability at 150 mg versus the 75 mg reference (unitless)")  # Han 2024 Table 3, F 150 mg = 0.716 (RSE 10.600%), 95% CI 0.567-0.865; bootstrap median 0.715 (0.570-0.900)
-    e_dose300_fdepot  <- 0.410;         label("Relative bioavailability at 300 mg versus the 75 mg reference (unitless)")  # Han 2024 Table 3, F 300 mg = 0.410 (RSE 12.900%), 95% CI 0.306-0.514; bootstrap median 0.411 (0.311-0.549)
+    cov_dose150_fdepot  <- 0.716;         label("Relative bioavailability at 150 mg versus the 75 mg reference (unitless)")  # Han 2024 Table 3, F 150 mg = 0.716 (RSE 10.600%), 95% CI 0.567-0.865; bootstrap median 0.715 (0.570-0.900)
+    cov_dose300_fdepot  <- 0.410;         label("Relative bioavailability at 300 mg versus the 75 mg reference (unitless)")  # Han 2024 Table 3, F 300 mg = 0.410 (RSE 12.900%), 95% CI 0.306-0.514; bootstrap median 0.411 (0.311-0.549)
 
     # ----- First-dose versus steady-state clearance -----
-    e_md_cl <- 1.47; label("Multiplicative effect of MULTI_DOSE_PT on apparent clearance; CL ~ cl * (1 + e_md_cl * MULTI_DOSE_PT) (unitless)")  # Han 2024 Table 3, "Drugno on CL" = 1.47 (RSE 21.40%), 95% CI 0.85-2.09; bootstrap median 1.51 (1.02-2.83). Table 3 footnote: "CL (steady-state) pop = CL typical x 2.47", i.e. 1 + 1.47
+    cov_md_cl <- 1.47; label("Multiplicative effect of MULTI_DOSE_PT on apparent clearance; CL ~ cl * (1 + cov_md_cl * MULTI_DOSE_PT) (unitless)")  # Han 2024 Table 3, "Drugno on CL" = 1.47 (RSE 21.40%), 95% CI 0.85-2.09; bootstrap median 1.51 (1.02-2.83). Table 3 footnote: "CL (steady-state) pop = CL typical x 2.47", i.e. 1 + 1.47
 
     # ----- Inter-individual variability -----
     # Han 2024 estimated IIV on clearance ONLY. The Results state that
@@ -333,16 +333,16 @@ Han_2024_ainuovirine <- function() {
     is_dose75  <- 1 - is_dose150 - is_dose300
 
     fdepot <- exp(lfdepot) *
-      (is_dose75 + is_dose150 * e_dose150_fdepot + is_dose300 * e_dose300_fdepot)
+      (is_dose75 + is_dose150 * cov_dose150_fdepot + is_dose300 * cov_dose300_fdepot)
 
     # ==================================================================
     # 2. Individual PK parameters
     # ==================================================================
-    # The (1 + e_md_cl * MULTI_DOSE_PT) factor is a STEP between the
+    # The (1 + cov_md_cl * MULTI_DOSE_PT) factor is a STEP between the
     # first dose (MULTI_DOSE_PT = 0, CL/F = 6.46 L/h) and steady state
     # (MULTI_DOSE_PT = 1, CL/F = 6.46 * 2.47 = 15.96 L/h). Han 2024
     # estimates no time course for the transition.
-    cl <- exp(lcl + etalcl) * (1 + e_md_cl * MULTI_DOSE_PT)
+    cl <- exp(lcl + etalcl) * (1 + cov_md_cl * MULTI_DOSE_PT)
     vc <- exp(lvc)
     vp <- exp(lvp)
     q  <- exp(lq)

@@ -117,7 +117,7 @@ kDa (Aguiar 2021 Methods section 2.3).
 | Endoscopically active disease at baseline | `ENDO_ULCER` | 1 = mucosal ulcers at baseline ileocolonoscopy, 0 otherwise. |
 
 `FFM`, `PRIOR_BIO`, `FCGR3A_VV`, and `ENDO_ULCER` are added to the canonical
-register in `inst/references/covariate-columns.md` alongside this model.
+register in `data-raw/registers/covariates/` alongside this model.
 `ALB` and `CRP` are pre-existing canonical columns.
 
 # Virtual cohort
@@ -504,7 +504,7 @@ transcription bug; do not tune parameters to match.
   is reported on the logit scale as an SD (Aguiar 2021 Table 2 footnote e:
   17.3); that value is squared directly without log transformation.
 - **Non-canonical compartment names.** `total_target` matches the canonical
-  QSS / MM TMDD compartment name in `inst/references/compartment-names.md`. The companion
+  QSS / MM TMDD compartment name in `data-raw/registers/compartments/`. The companion
   `target_peripheral` (free peripheral target) and `fc` (fecal calprotectin)
   compartments are not in the canonical list; `checkModelConventions()`
   emits two warnings for them. Because Aguiar 2021 distributes the

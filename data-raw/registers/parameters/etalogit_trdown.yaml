@@ -1,0 +1,12 @@
+names:
+- etalogit_trdown
+- etalogit_trup
+type: paper-named-param
+role: Subject-level additive random effect on the logit scale, one shared by the downward
+  transition logits and one by the upward ones. Declared in the model's `paper_specific_etas`
+  because no single fixed effect pairs with it.
+example_models: Zhou_2021_remimazolam_moaas.R
+notes: Ratified by the maintainers 2026-12-07.
+gloss: canonical random effects shared by the downward or upward Markov transition
+  logits
+section: Paper-named mechanistic parameters

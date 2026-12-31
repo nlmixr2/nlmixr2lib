@@ -1,0 +1,7 @@
+names:
+- dar5
+role: DAR-5 ADC isoform species suffix.
+example_models:
+- Bender_2014_trastuzumabEmtansine_mechanistic.R
+gloss: canonical DAR-5 ADC isoform suffix
+section: Metabolite / sibling-drug / payload suffixes

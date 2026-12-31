@@ -1,0 +1,8 @@
+names:
+- fev1pp
+role: FEV1 percent predicted pulmonary PD output (cystic fibrosis, asthma).
+example_models:
+- Harun_2019_cysticFibrosis.R
+- Back_2020_budesonide_formoterol.R
+gloss: canonical FEV1 percent predicted
+section: Paper-specific PD-endpoint output states

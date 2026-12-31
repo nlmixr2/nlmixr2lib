@@ -1,0 +1,29 @@
+names:
+- STIM_LUMEFANTRINE_NM
+type: continuous
+scope: specific
+units: nM
+description: Applied lumefantrine concentration in the in vitro hypoxanthine-uptake-inhibition
+  assay well (nM). Per-record covariate (the applied well concentration that contacts
+  the parasite culture directly; the model has no PK and no time evolution). Drives
+  the sigmoid Emax inhibition of normalised hypoxanthine uptake by clinical Plasmodium
+  falciparum isolates.
+source_aliases:
+- alias: C
+  note: '`C` -- used in `Simpson_2013_lumefantrine.R` (per-record applied well concentration
+    in nM).'
+  from: bullet
+example_models: Simpson_2013_lumefantrine.R
+notes: 'Reference: enters the sigmoid Emax inhibition expression as the concentration
+  argument; set to 0 for the drug-free control well. Reference values observed: Simpson
+  2013 used a doubling-dilution series 2.40 to 235.8 nM plus a drug-free control well;
+  the WT-reference (Genotype 1) population EC50 is 35.7 nM (Table 3). Specific scope
+  because the canonical name is bound to lumefantrine as the applied antimalarial
+  stimulus. Member of the in-vitro applied-drug-concentration `STIM_<drug>_<units>`
+  family (siblings `STIM_ARTESUNATE_NM`, `STIM_CHLOROQUINE_NM`, `STIM_MEFLOQUINE_NM`,
+  and the bitter-stimulus `STIM_QUININE_MM`) -- the applied stimulus / well concentration
+  that contacts the target directly, distinct from `CAV`, the `CP_<drug>` family,
+  and the `CONC_<drug>_MGL` in-vitro antibacterial family.'
+gloss: canonical for applied in-vitro lumefantrine concentration driving a P. falciparum
+  hypoxanthine-uptake-inhibition model
+section: Drug exposure metrics

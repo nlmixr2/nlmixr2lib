@@ -25,6 +25,8 @@ McCarthy_2026_vancomycin_colin <- function() {
   vignette <- "McCarthy_2026_vancomycin"
   units <- list(time = "h", dosing = "mg", concentration = "mg/L")
 
+  paper_specific_parameters <- c("ltdec50")
+
   compartmentData <- list(
     central = list(analyte = "vancomycin", units = "mg", specimen = "serum", verified = TRUE),
     peripheral1 = list(analyte = "vancomycin", units = "mg", specimen = "serum", verified = TRUE)
@@ -160,9 +162,9 @@ McCarthy_2026_vancomycin_colin <- function() {
 
     # Size: exponents written as constants in the control stream
     # (TVCL = ... * (V1/RV1)**0.75, TVQ = ... * (V2/RV2)**0.75).
-    e_wt_cl <- fixed(0.75); label("Exponent on the individual V1/V1std ratio for CL (unitless)")
+    cov_wt_cl <- fixed(0.75); label("Exponent on the individual V1/V1std ratio for CL (unitless)")
     # control stream TVCL '(V1/RV1) ** 0.75'; Table S2 '(V1/thetaV1)^0.75'
-    e_wt_q <- fixed(0.75); label("Exponent on the individual V2/V2std ratio for Q (unitless)")
+    cov_wt_q <- fixed(0.75); label("Exponent on the individual V2/V2std ratio for Q (unitless)")
     # control stream TVQ '(V2/RV2)**0.75'; Table S2 '(V2/thetaV2)^0.75'
 
     # Maturation, decline and creatinine shape: held at the Colin 2019 values
@@ -175,10 +177,10 @@ McCarthy_2026_vancomycin_colin <- function() {
     # control stream $THETA(7) GAM 1.06 FIX (exp = 2.89)
     lhill_dec <- fixed(0.807); label("Hill coefficient of clearance decline (unitless)")
     # control stream $THETA(8) GAM2 0.807 FIX, used as GAM2 = -EXP(THETA(8)) (exp = 2.24)
-    le_creat_cl <- fixed(-0.433); label("Exponential serum-creatinine coefficient on CL (dL/mg)")
+    lcov_creat_cl <- fixed(-0.433); label("Exponential serum-creatinine coefficient on CL (dL/mg)")
     # control stream $THETA(9) EXPO2 -0.433 FIX (exp = 0.649 dL/mg)
 
-    e_cancer_ped_cl <- 0.0563011; label("Fractional increase in CL for paediatric oncology patients (unitless)")
+    cov_cancer_ped_cl <- 0.0563011; label("Fractional increase in CL for paediatric oncology patients (unitless)")
     # Table 4 refit thetaCANC 0.06 (SE 0.40); control stream $THETA(12) 0.0563011
 
     # IIV: $OMEGA variances; Table 4 prints their square roots (omega).
@@ -205,7 +207,7 @@ McCarthy_2026_vancomycin_colin <- function() {
     tmat50 <- exp(ltmat50)
     hill_mat <- exp(lhill_mat)
     hill_dec <- exp(lhill_dec)
-    e_creat_cl <- exp(le_creat_cl)
+    cov_creat_cl <- exp(lcov_creat_cl)
 
     # Standardised serum creatinine (control stream LnSCRstd, which uses
     # LOG10 of PMA in years; 0.84 mg/dL at the reference age).
@@ -217,15 +219,15 @@ McCarthy_2026_vancomycin_colin <- function() {
     # Fage = PMA^GAM2 / (PMA^GAM2 + DEG50^GAM2) with GAM2 = -hill_dec
     fdec <- pma_yrs^(-hill_dec) / (pma_yrs^(-hill_dec) + tdec50^(-hill_dec))
     fdec_ref <- pma_ref^(-hill_dec) / (pma_ref^(-hill_dec) + tdec50^(-hill_dec))
-    fscr <- exp(-e_creat_cl * (CREAT - creat_std))
+    fscr <- exp(-cov_creat_cl * (CREAT - creat_std))
 
     vc <- exp(lvc + etalvc) * fsize
     vp <- exp(lvp + etalvp) * fsize
     # CL and Q scale with the INDIVIDUAL volumes (V1 and V2 include their
     # etas), as in the control stream.
-    cl <- exp(lcl + etalcl) * (vc / exp(lvc))^e_wt_cl * (fmat / fmat_ref) * (fdec / fdec_ref) *
-      fscr * (1 + DIS_CANCER_PED * e_cancer_ped_cl)
-    q <- exp(lq) * (vp / exp(lvp))^e_wt_q
+    cl <- exp(lcl + etalcl) * (vc / exp(lvc))^cov_wt_cl * (fmat / fmat_ref) * (fdec / fdec_ref) *
+      fscr * (1 + DIS_CANCER_PED * cov_cancer_ped_cl)
+    q <- exp(lq) * (vp / exp(lvp))^cov_wt_q
 
     kel <- cl / vc
     k12 <- q / vc

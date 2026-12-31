@@ -1,0 +1,15 @@
+names:
+- PRICORT
+type: binary
+scope: general
+units: (binary)
+description: 1 = patient received systemic corticosteroid treatment prior to study
+  entry, 0 = no prior corticosteroid use. Time-fixed per subject.
+reference_category: 0 (no prior corticosteroid use).
+example_models:
+- Ma_2020_sarilumab_das28crp.R
+- Ma_2020_sarilumab_anc.R
+notes: Ma 2020 applies it as a multiplicative effect of the form `param * theta^PRICORT`
+  in both DAS28-CRP and ANC PD models. Generally applicable clinical-history indicator.
+gloss: canonical for prior corticosteroid use indicator
+section: Concomitant / prior medication

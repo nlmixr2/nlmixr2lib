@@ -1,0 +1,14 @@
+names:
+- RIA_ASSAY
+type: binary
+scope: specific
+units: (binary)
+description: 1 = radioimmunoassay; 0 = LC-MS/MS.
+example_models: Kyhl_2016_nalmefene.R
+notes: Switches the additive residual-error magnitude. Use this canonical only when
+  the source paper specifically identifies the immunoassay as radioimmunoassay. For
+  non-radioactive immunoassay methods (microparticle enzyme immunoassay MEIA, chemiluminescence
+  microparticle immunoassay CMIA, EMIT, or generic "immunoassay"), use the sibling
+  canonical `IMMUNOASSAY` below.
+gloss: canonical for radioimmunoassay vs LC-MS/MS bioanalytical method indicator
+section: Formulation / assay / study

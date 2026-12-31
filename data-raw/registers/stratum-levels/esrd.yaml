@@ -1,0 +1,26 @@
+names:
+- esrd
+- nonesrd
+type_qualifier: ESRD renal-function stratum
+role: Subgroup of a parameter estimated separately for subjects with end-stage renal
+  disease (`esrd`, `RENALIMP_ESRD` = 1) and for every other renal-function group
+  (`nonesrd`, `RENALIMP_ESRD` = 0). Use it when the source fits its own typical value
+  (and usually its own IIV block) for ESRD subjects rather than letting a continuous
+  renal-function covariate extrapolate into the anuric range; a covariate relationship
+  that the source fits only outside ESRD then acts on the `nonesrd` parameter alone.
+source_aliases:
+- alias: CL_ESRD
+  note: '`CL_ESRD` / `V_ESRD` and their variances `omega2 CL_ESRD` / `omega2 V_ESRD`
+    -- Hu 2015 Table 3; the non-ESRD counterparts are the unsuffixed `CL` / `V`.'
+  from: header
+- alias: V_ESRD
+  note: '`CL_ESRD` / `V_ESRD` and their variances `omega2 CL_ESRD` / `omega2 V_ESRD`
+    -- Hu 2015 Table 3; the non-ESRD counterparts are the unsuffixed `CL` / `V`.'
+  from: header
+example_models: Hu_2015_peginterferon_beta_1a.R
+notes: Ratified 2026-12-29. The pair is symmetric, as the stratum rule requires, so
+  the non-ESRD typical value carries `_nonesrd` rather than the bare canonical. Only
+  the ESRD split is ratified; the milder `RENALIMP_MILD` / `RENALIMP_MOD` / `RENALIMP_SEV`
+  indicators do not supply levels, and a split on one of them needs its own ruling.
+gloss: ESRD renal-function stratum levels
+section: Stratum-suffixed parameters

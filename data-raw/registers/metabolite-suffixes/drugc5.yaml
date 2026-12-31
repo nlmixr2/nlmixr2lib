@@ -1,0 +1,10 @@
+names:
+- drugc5
+role: Drug-name suffix for the undisclosed intravenous multikinase inhibitor that
+  Terranova 2013 calls Drug C5 (`central_drugc5`, `peripheral1_drugc5`, `lvc_drugc5`,
+  `lkel_drugc5`, `lk12_drugc5`, `lk21_drugc5`, `ldrug_slope_drugc5`, `ldamage_transit_drugc5`,
+  `Cc_drugc5`).
+example_models: Terranova_2013_drugC5_irinotecan_mouse.R
+notes: Coded compound with no disclosed INN; see `drugc1`.
+gloss: canonical Terranova 2013 coded compound Drug C5 suffix
+section: K-PD virtual drug compartments

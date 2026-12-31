@@ -84,7 +84,7 @@ Wang_2020_lanadelumab_attackrate <- function() {
     # 0.105 / 0.0673 / 0.0499 at month 6) to three significant figures.
     lbase <- log(2.01)
     label("Monthly HAE attack rate at baseline rate 3/month with no time or drug effect (events/month)") # Table S18 'Intercept' = 2.01
-    e_haerate_bl_base <- 0.697
+    cov_haerate_bl_base <- 0.697
     label("Power exponent of HAERATE_BL/3 on the intercept (unitless)") # Table S18 'Effect HAE Frequency at Baseline on Intercept' = 0.697
     slope_pbo <- -0.0824
     label("Placebo (time) effect on the log attack rate (1/month)") # Table S18 'Placebo Effect' = -0.0824
@@ -103,7 +103,7 @@ Wang_2020_lanadelumab_attackrate <- function() {
   })
 
   model({
-    base <- exp(lbase + etalbase) * (HAERATE_BL / 3)^e_haerate_bl_base
+    base <- exp(lbase + etalbase) * (HAERATE_BL / 3)^cov_haerate_bl_base
     emax_i <- emax * exp(etaemax)
     ec50 <- exp(lec50)
     kdelay <- exp(lkdelay)

@@ -1,0 +1,23 @@
+names:
+- DIS_WILSON
+type: binary
+scope: specific
+units: (binary)
+description: 1 = Wilson disease patient (hepatolenticular degeneration; loss of function
+  of both ATP7B alleles, homozygous or compound heterozygous), 0 = not a Wilson disease
+  patient (healthy subject or heterozygous ATP7B carrier). Time-fixed per subject.
+  Treatment status (chelators, zinc, gene therapy) is carried by separate covariates,
+  not by this flag.
+reference_category: 0 (non-Wilson subject; the complement group is paper-defined --
+  in Lindauer 2026 it pools healthy subjects and heterozygous carriers, which are
+  separated by `ATP7B_HET`).
+source_aliases:
+- alias: isWD
+  note: '`isWD` -- Lindauer 2026 NONMEM `$INPUT` column, coded 0 / 0.5 / 1 for healthy
+    / heterozygote / WD; `DIS_WILSON = (isWD == 1)`. Used in `Lindauer_2026_copper.R`.'
+  from: bullet
+example_models: Lindauer_2026_copper.R
+notes: 'Auto-approved member of the `DIS_<disease>` family. Scope: specific because
+  the complement group is paper-defined.'
+gloss: canonical for Wilson disease patient indicator
+section: Disease state (cross-population indicators)

@@ -1,0 +1,60 @@
+names:
+- k_t1_act
+- k_t1_death
+- k_t1_pro
+- k_t_c
+- k_t_treg
+- k_tgf_tsec
+- k_tgfb_deg
+- k_tgfb_msec
+- k_tgfb_tsec
+- k_th_act
+- k_th_treg
+- k_treg
+- k_treg_tce
+- k_vas_csec
+- k_vas_msec
+- k_xp0_deg
+- k_xp1_deg
+- kc_cyt
+- kc_rec
+- keq_unmasking
+type: model-family-param
+role: Parameters of one mechanism that these papers reuse.
+name_notes:
+  k_t1_act: T1 cell activation rate.
+  k_t1_death: T1 cell death rate.
+  k_t1_pro: T1 cell proliferation rate.
+  k_t_c: dependence of effector T-cell killing rate on effector-to-cancer-cell ratio.
+  k_t_treg: dependence of effector T-cell killing rate on effector-to-Treg ratio.
+  k_tgf_tsec: TGF-beta secretion rate by regulatory T cells.
+  k_tgfb_deg: degradation rate constant of TGF-beta.
+  k_tgfb_msec: secretion rate of TGF-beta by macrophages in the tumour compartment.
+  k_tgfb_tsec: secretion rate of TGF-beta by regulatory T cells.
+  k_th_act: T helper cell activation rate.
+  k_th_treg: differentiation rate constant from helper T cells to regulatory T cells.
+  k_treg: effector T cell loss or inhibition rate by Tregs.
+  k_treg_tce: rate of effector T-cell killing or inhibition by TCE-activated Tregs.
+  k_vas_csec: secretion rate of angiogenic factors by cancer cells.
+  k_vas_msec: secretion rate of angiogenic factors by tumour-compartment macrophages.
+  k_xp0_deg: extracellular antigen degradation rate.
+  k_xp1_deg: extracellular antigen degradation rate.
+  kc_cyt: half-maximal cancer cell number for cytotoxic drug diffusion in a tumour-immunity
+    systems model.
+  kc_rec: half-maximal cancer cell number for T cell recruitment.
+  keq_unmasking: probody mask opening-to-closing unmasking equilibrium constant.
+example_models:
+- Anbari_2023_atezolizumab_cibisatamab_qsp.R
+- Anbari_2024_tebentafusp_qsp.R
+- Arulraj_2023_pembrolizumab_qsp.R
+- Ippolito_2024_pacmilimab_qsp.R
+- Ippolito_2024b_pacmilimab_qsp.R
+- Ma_2020_atezolizumab_cibisatamab_qsp.R
+- RuizMartinez_2022_nivolumab_qsp.R
+- Wang_2020_entinostat_nivolumab_ipilimumab_qsp.R
+- Wang_2021_atezolizumab_nabpaclitaxel_qsp.R
+- Wang_2024_atezolizumab_carboplatin_nabpaclitaxel_qsp.R
+- Yamada_2025_oncolyticVirus_human_qsp.R
+gloss: canonical parameters shared by the tumour-immunity quantitative systems pharmacology
+  models, part 9 of 13
+section: Parameters shared within one model lineage

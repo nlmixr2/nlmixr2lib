@@ -1,0 +1,17 @@
+names:
+- prob_pfs_12mo
+role: Probability (0..1) that a patient is alive and free of disease progression at
+  12 months, evaluated from a proportional-hazards model as `exp(-H0(12) * hr)`, where
+  `hr` is the subject's relative hazard and `H0(12)` the baseline cumulative hazard
+  at 12 months.
+example_models: Sathe_2025b_sacituzumab_pfs.R
+notes: A probability output in `[0, 1]`. Follows the `prob_<endpoint>` shape with
+  the landmark time as a suffix. A Cox fit leaves the baseline hazard nonparametric,
+  so a library model can expose a survival probability only at a landmark where the
+  source printed predictions to back-solve `H0`; the value is valid at that time only
+  and must not be read as a survivor function. Models that publish only coefficients
+  (for example `Chan_2025_atezolizumab_pfs.R`) return the relative hazard alone. A
+  different landmark takes a different suffix (`prob_pfs_6mo`). Distinct from a parametric
+  survivor function evaluated over time.
+gloss: canonical 12-month progression-free-survival landmark probability output
+section: MBMA placebo / drug arm output compartments

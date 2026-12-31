@@ -1,0 +1,381 @@
+---
+title: "[177Lu]Lu-PSMA-617 renal time-activity (Budiansah 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{[177Lu]Lu-PSMA-617 renal time-activity (Budiansah 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Budiansah_2026_lu177psma617"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Budiansah_2026_lu177psma617"))$description`
+* Article: <https://doi.org/10.1002/mp.70736> (open access, PMC13691518)
+
+Budiansah et al. fitted an empirical sum-of-exponentials fit function (SOEF)
+to the renal biokinetics of [177Lu]Lu-PSMA-617 with nonlinear mixed-effects
+modelling, in order to estimate the time-integrated activity coefficient (TIAC)
+of each kidney from a single SPECT/CT time point in later treatment cycles. The
+structural function (their Equation 1) is
+
+$$
+f(t) = A_1 e^{-(\lambda_1+\lambda_{phys})t} + A_2 e^{-(\lambda_2+\lambda_{phys})t}
+     - A_3 e^{-(\lambda_3+\lambda_{phys})t} - (A_1+A_2-A_3) e^{-(\lambda_{bc}+\lambda_{phys})t}
+$$
+
+with $f$ in percent of injected activity (%IA) in one kidney, $t$ the time since
+injection, $\lambda_{bc} = \ln 2 / 1\,\mathrm{min}$ a rapid blood-circulation
+uptake, and $\lambda_{phys}$ the physical decay constant of 177Lu. The reference
+TIAC is the integral of $f$ from 0 to infinity, divided by 100.
+
+The packaged model evaluates $f$ algebraically on the covariate `T_LASTDOSE`
+(the time since the current cycle's injection) and returns it as `kidney`
+(%IA) together with the analytic TIAC `tiac` (h). It has no dosing records:
+the fit function is already normalised to the injected activity, so the amount
+injected does not enter.
+
+# Population
+
+Ten men with low-volume metastatic hormone-sensitive prostate cancer from a
+prospective study at Radboud university medical center (NCT03828838) received
+two cycles of [177Lu]Lu-PSMA-617 8 weeks apart, 3.1 +/- 0.1 GBq in cycle 1 and
+5.9 +/- 0.4 GBq in cycle 2. Quantitative SPECT/CT was acquired at five time
+points per cycle (2.5, 23, 47, 71 and 167 h after injection, mean), and the
+left and right kidneys were analysed separately, giving 40 kidney-cycle
+datasets (Methods, "Biokinetic data"). The paper reports no age, weight or
+renal-function summary and tested no covariates.
+
+The same information is available programmatically via
+`readModelDb("Budiansah_2026_lu177psma617")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|----------------------|-------|-----------------|
+| Structural fit function `kidney` | Eq. 1 | Methods, "Reference model", Equation (1) |
+| `lambda_bc` (model constant) | ln 2 / 1 min = 41.59 1/h | Text under Equation (1) |
+| `lambda_phys` (model constant) | ln 2 / 6.6443 d = 4.347e-3 1/h | Not printed in this paper; 177Lu half-life of the same group's fit-function definitions, Hardiansyah 2024 Z Med Phys (ref. 31) |
+| Individual parameters `theta * exp(eta)` | Eq. 2 | Methods, Equations (2)-(3) |
+| `lsoe_a1` | log(2.93 %) | Table 1, A1 (RSE 15%) |
+| `lsoe_a2` | log(0.94 %) | Table 1, A2 (RSE 10%) |
+| `lsoe_a3` | log(1.83 %) | Table 1, A3 (RSE 22%) |
+| `lsoe_lambda1` | log(6.64e-2 1/h) | Table 1, lambda1 (RSE 7%) |
+| `lsoe_lambda2` | log(9.30e-3 1/h) | Table 1, lambda2 (RSE 4%) |
+| `lsoe_lambda3` | log(1.09e-1 1/h) | Table 1, lambda3 (RSE 11%) |
+| `etaiov_lsoe_a1_1`, `_2` | 0.07548 (CV 0.28) | Table 1, "IIV + Inter-cycle variability", A1 |
+| `etaiov_lsoe_a2_1`, `_2` | 0.15538 (CV 0.41) | Table 1, "IIV + Inter-cycle variability", A2 |
+| `etaiov_lsoe_lambda2_1`, `_2` | 0.014297 (CV 0.12) | Table 1, "IIV + Inter-cycle variability", lambda2 |
+| `etaiov_lsoe_lambda3_1`, `_2` | 0.043155 (CV 0.21) | Table 1, "IIV + Inter-cycle variability", lambda3 |
+| `etalsoe_a2` | 0.00995 (CV 0.10) | Table 1, "Kidney variability", A2 |
+| No random effect on A3, lambda1 | -- | Table 1 footnote: variance < 1e-6 after the first minimisation, fixed to 0 |
+| `propSd_kidney_cycle1` | 0.0453 | Table 1, "eps1 on the first cycle" |
+| `propSd_kidney_cycle2` | 0.0644 | Table 1, "eps2 on the second cycle" |
+| Proportional residual model | Eq. 4 | Methods, Equations (4)-(5) |
+| `tiac` | integral of Eq. 1 / 100 | Methods, "The reference TIACs (rTIACs) were calculated analytically by integrating the SOEF" |
+
+Table 1 prints the random effects as coefficients of variation; the variances
+above are `log(CV^2 + 1)`.
+
+# Virtual cohort
+
+The model has no covariates other than the time since injection and the cycle,
+so the cohort is 200 simulated kidneys, each observed over both cycles. Cycle 2
+starts 8 weeks (1344 h) after cycle 1; `T_LASTDOSE` restarts at 0 there.
+
+```{r cohort}
+mod <- rxode2::rxode(readModelDb("Budiansah_2026_lu177psma617"))
+
+# Dense early grid to resolve the one-minute blood-circulation term, then
+# coarser to 1340 h, which is still inside the 8-week cycle.
+t_grid <- sort(unique(c(
+  0, seq(0.005, 0.1, by = 0.005), seq(0.2, 3, by = 0.2), 4:12,
+  seq(14, 48, by = 2), seq(52, 200, by = 4), seq(210, 1000, by = 10),
+  seq(1050, 1340, by = 25)
+)))
+cycle_start <- c(0, 1344)
+
+make_events <- function(ids) {
+  tidyr::expand_grid(id = ids, OCC = 1:2, T_LASTDOSE = t_grid) |>
+    dplyr::mutate(time = cycle_start[OCC] + T_LASTDOSE, evid = 0L) |>
+    dplyr::arrange(id, time) |>
+    as.data.frame()
+}
+n_kidney <- 200
+events <- make_events(seq_len(n_kidney))
+```
+
+# Simulation
+
+```{r simulate}
+# Typical value: no random effects, no residual error.
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), make_events(1L), returnType = "data.frame") |>
+  dplyr::mutate(OCC = ifelse(time < 1344, 1L, 2L), T_LASTDOSE = time - cycle_start[OCC])
+
+rxode2::rxSetSeed(20261224)
+sim <- rxode2::rxSolve(mod, events, returnType = "data.frame", keep = c("OCC", "T_LASTDOSE"))
+```
+
+## Typical-value curve and the reference TIAC
+
+The curve starts at zero at injection, rises within minutes to about
+$A_1 + A_2 - A_3 = 2.04$ %IA through the blood-circulation term, and then
+clears in the three biological phases.
+
+```{r typical-checks}
+typ1 <- typ |> dplyr::filter(OCC == 1)
+f_typ <- function(t) {
+  lp <- log(2) / (6.6443 * 24)
+  lbc <- log(2) * 60
+  2.93 * exp(-(6.64e-2 + lp) * t) + 0.94 * exp(-(9.30e-3 + lp) * t) -
+    1.83 * exp(-(1.09e-1 + lp) * t) - (2.93 + 0.94 - 1.83) * exp(-(lbc + lp) * t)
+}
+tiac_numeric <- stats::integrate(f_typ, 0, Inf, rel.tol = 1e-10)$value / 100
+tiac_model <- typ1$tiac[1]
+knitr::kable(data.frame(
+  Quantity = c("f(0) (%IA)", "Peak f (%IA)", "TIAC, model `tiac` (h)", "TIAC, numerical integral of Eq. 1 (h)"),
+  Value = signif(c(typ1$kidney[typ1$T_LASTDOSE == 0], max(typ1$kidney), tiac_model, tiac_numeric), 5)
+))
+stopifnot(
+  abs(typ1$kidney[typ1$T_LASTDOSE == 0]) < 1e-12,
+  # The analytic TIAC is the integral of the same function; pure numerical error.
+  abs(tiac_model / tiac_numeric - 1) < 1e-6,
+  # Both cycles share every fixed effect.
+  isTRUE(all.equal(typ$kidney[typ$OCC == 1], typ$kidney[typ$OCC == 2]))
+)
+```
+
+## Comparison with the measured kidney activity of Figure 3
+
+The values below were read by the maintainers from Figure 3 of the paper (left
+kidneys, all ten patients, both cycles), to about +/- 0.1 %IA. They are the
+measured points, not the fitted curves. The model's typical value should sit
+in the middle of the 20 kidney-cycle values at every time point; a
+mis-transcribed coefficient or rate constant moves it out of the observed band
+at one or more time points.
+
+```{r figure3-digitised}
+fig3 <- data.frame(
+  patient = rep(1:10, times = 2),
+  cycle = rep(1:2, each = 10),
+  tp1 = c(1.35, 2.30, 2.50, 1.85, 2.20, 2.15, 4.20, 2.40, 2.50, 5.60,
+          1.10, 1.35, 2.15, 1.35, 1.90, 1.50, 1.50, 1.30, 2.70, 1.40),
+  tp2 = c(0.90, 1.85, 1.60, 0.95, 1.30, 1.10, 1.70, 1.25, 1.10, 1.70,
+          0.80, 1.15, 1.30, 0.85, 1.15, 0.75, 0.90, 0.95, 1.10, 0.70),
+  tp3 = c(0.52, 1.20, 0.80, 0.55, 0.80, 0.60, 0.90, 0.70, 0.65, 0.85,
+          0.30, 0.75, 0.70, 0.50, 0.65, 0.40, 0.50, 0.50, 0.70, 0.45),
+  tp4 = c(0.35, 0.75, 0.50, 0.35, 0.50, 0.35, 0.60, 0.45, 0.40, 0.45,
+          0.20, 0.50, 0.45, 0.30, 0.40, 0.25, 0.40, 0.35, 0.40, 0.30),
+  tp5 = c(0.08, 0.15, 0.12, 0.08, 0.12, 0.08, 0.12, 0.12, 0.10, 0.10,
+          0.05, 0.12, 0.12, 0.08, 0.10, 0.06, 0.10, 0.10, 0.10, 0.08)
+)
+tp_time <- c(tp1 = 2.5, tp2 = 23, tp3 = 47, tp4 = 71, tp5 = 167)
+obs_long <- fig3 |>
+  tidyr::pivot_longer(tp1:tp5, names_to = "tp", values_to = "pct_ia") |>
+  dplyr::mutate(T_LASTDOSE = tp_time[tp])
+
+cmp_fig3 <- obs_long |>
+  dplyr::group_by(tp, T_LASTDOSE) |>
+  dplyr::summarise(
+    obs_min = min(pct_ia), obs_median = stats::median(pct_ia), obs_max = max(pct_ia),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    model_typical = f_typ(T_LASTDOSE),
+    pct_diff = 100 * (model_typical / obs_median - 1)
+  )
+cmp_fig3 |>
+  dplyr::mutate(dplyr::across(c(obs_min:model_typical), ~ signif(.x, 3)), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Time point" = tp, "Time (h)" = T_LASTDOSE, "Observed min" = obs_min,
+    "Observed median" = obs_median, "Observed max" = obs_max,
+    "Model typical" = model_typical, "Typical vs median (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Percent injected activity in one kidney: Figure 3 (20 kidney-cycles) vs the typical-value curve.")
+stopifnot(
+  all(cmp_fig3$model_typical > cmp_fig3$obs_min & cmp_fig3$model_typical < cmp_fig3$obs_max),
+  all(abs(cmp_fig3$pct_diff) < 35)
+)
+```
+
+# Replicate published figures
+
+```{r fig3-plot, fig.width = 7, fig.height = 4.5}
+vpc <- sim |>
+  dplyr::filter(T_LASTDOSE <= 200) |>
+  dplyr::group_by(OCC, T_LASTDOSE) |>
+  dplyr::summarise(
+    p05 = stats::quantile(sim, 0.05), p50 = stats::median(sim), p95 = stats::quantile(sim, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(cycle = paste("Cycle", OCC))
+
+ggplot(vpc, aes(T_LASTDOSE)) +
+  geom_ribbon(aes(ymin = p05, ymax = p95), fill = "grey80") +
+  geom_line(aes(y = p50)) +
+  geom_line(
+    data = typ |> dplyr::filter(T_LASTDOSE <= 200) |> dplyr::mutate(cycle = paste("Cycle", OCC)),
+    aes(y = kidney), linetype = "dashed", colour = "steelblue"
+  ) +
+  geom_point(
+    data = obs_long |> dplyr::mutate(cycle = paste("Cycle", cycle)),
+    aes(y = pct_ia), shape = 21, fill = "white"
+  ) +
+  facet_wrap(~cycle) +
+  labs(
+    x = "Time after injection (h)", y = "Percent of injected activity (one kidney)",
+    caption = paste(
+      "Grey band: 5th-95th percentile of 200 simulated kidneys; solid line: median;",
+      "dashed: typical value. Points: Figure 3 measured values (left kidneys)."
+    )
+  ) +
+  theme_bw()
+```
+
+Replicates the content of Figure 3 of Budiansah 2026 (measured and fitted
+renal biokinetics per cycle), as a prediction interval rather than per-patient
+fits. The model has the same fixed effects in both cycles; the lower early
+activity seen in several patients' second cycle is carried by the combined
+inter-individual / inter-cycle random effect, which draws independently in each
+cycle.
+
+## Random-effect structure
+
+Each simulated kidney carries one draw of the kidney effect on A2 and an
+independent draw of the combined term for each cycle. The between-kidney SD of
+log A1 within a cycle should therefore be close to `sqrt(log(0.28^2 + 1))` and
+the correlation of log A1 between a kidney's two cycles close to zero.
+
+```{r re-checks}
+re <- sim |>
+  dplyr::filter(T_LASTDOSE == 0) |>
+  dplyr::select(id, OCC, soe_a1, soe_a2, tiac) |>
+  tidyr::pivot_wider(names_from = OCC, values_from = c(soe_a1, soe_a2, tiac))
+sd_la1 <- c(stats::sd(log(re$soe_a1_1)), stats::sd(log(re$soe_a1_2)))
+r_la1 <- stats::cor(log(re$soe_a1_1), log(re$soe_a1_2))
+knitr::kable(data.frame(
+  Quantity = c("SD log A1, cycle 1", "SD log A1, cycle 2", "Expected SD log A1", "Correlation of log A1 between cycles"),
+  Value = round(c(sd_la1, sqrt(log(0.28^2 + 1)), r_la1), 3)
+))
+stopifnot(
+  all(abs(sd_la1 / sqrt(log(0.28^2 + 1)) - 1) < 0.2),
+  abs(r_la1) < 0.25
+)
+```
+
+# PKNCA validation
+
+The area under the simulated %IA curve from 0 to infinity, divided by 100, is
+the TIAC. PKNCA computes it from the simulated grid for every kidney and cycle;
+it should agree with the model's analytic `tiac` for the same drawn
+parameters, the only difference being trapezoidal and extrapolation error.
+
+```{r pknca}
+conc <- sim |>
+  dplyr::filter(!is.na(kidney)) |>
+  dplyr::transmute(id, cycle = paste0("C", OCC), T_LASTDOSE, kidney)
+conc_obj <- PKNCA::PKNCAconc(conc, kidney ~ T_LASTDOSE | cycle + id)
+intervals <- data.frame(start = 0, end = Inf, aucinf.obs = TRUE, cmax = TRUE, tmax = TRUE, half.life = TRUE)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(conc_obj, intervals = intervals))
+nca_res <- as.data.frame(nca$result)
+
+auc <- nca_res |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::mutate(OCC = as.integer(sub("C", "", cycle))) |>
+  dplyr::select(id, OCC, aucinf = PPORRES) |>
+  dplyr::left_join(
+    sim |> dplyr::filter(T_LASTDOSE == 0) |> dplyr::select(id, OCC, tiac),
+    by = c("id", "OCC")
+  ) |>
+  dplyr::mutate(pct_diff = 100 * (aucinf / 100 / tiac - 1))
+
+# Same parameters on both sides: a tight bound is correct here.
+stopifnot(nrow(auc) == 2 * n_kidney, all(abs(auc$pct_diff) < 1))
+
+nca_res |>
+  dplyr::filter(PPTESTCD %in% c("aucinf.obs", "cmax", "tmax", "half.life")) |>
+  dplyr::group_by(cycle, PPTESTCD) |>
+  dplyr::summarise(
+    median = stats::median(PPORRES),
+    p05 = stats::quantile(PPORRES, 0.05),
+    p95 = stats::quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(dplyr::across(median:p95, ~ signif(.x, 3))) |>
+  dplyr::rename("Cycle" = cycle, "NCA parameter" = PPTESTCD, "Median" = median, "5th pct" = p05, "95th pct" = p95) |>
+  knitr::kable(caption = "PKNCA on the simulated %IA curves (AUC in %IA*h; Cmax in %IA; tmax and half-life in h).")
+```
+
+## Comparison against the typical TIAC
+
+The paper reports the reference TIACs only as the denominator of its
+relative-deviation metrics, not as values, so there is no published TIAC to
+compare against. The typical-value TIAC from Table 1 and the PKNCA result on
+the typical-value curve are:
+
+```{r typical-tiac}
+typ_auc <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(
+    typ1 |> dplyr::transmute(id = 1L, cycle = "C1", T_LASTDOSE, kidney),
+    kidney ~ T_LASTDOSE | cycle + id
+  ),
+  intervals = data.frame(start = 0, end = Inf, aucinf.obs = TRUE)
+))
+typ_auc_val <- as.data.frame(typ_auc$result) |>
+  dplyr::filter(PPTESTCD == "aucinf.obs") |>
+  dplyr::pull(PPORRES)
+nlmixr2lib::ncaComparisonTable(
+  simulated = data.frame(PPTESTCD = "aucinf.obs", PPORRES = typ_auc_val),
+  reference = data.frame(aucinf.obs = 100 * tiac_numeric),
+  units = c(aucinf.obs = "%IA*h")
+) |>
+  knitr::kable()
+stopifnot(abs(typ_auc_val / 100 / tiac_numeric - 1) < 0.01)
+```
+
+The reference column here is the numerical integral of Equation 1 at the
+Table 1 typical values, in %IA*h (about 94 %IA*h, i.e. a TIAC of about
+0.94 h).
+
+# Assumptions and deviations
+
+* **Physical half-life of 177Lu.** Equation 1 includes $\lambda_{phys}$ but the
+  paper does not print it. The model uses $T_{1/2}$ = 6.6443 d, the value of the
+  same group's definition of these fit functions (Hardiansyah 2024, Z Med Phys,
+  the paper's reference 31).
+* **One simulated subject is one kidney.** Equation 2 indexes the random
+  effects by patient, kidney and cycle. In the final model the inter-individual
+  and inter-cycle components were merged into one term "varying across
+  individuals and cycles" (Table 1 footnote), and the kidney term acts on A2.
+  The model encodes the merged term as one independent eta per cycle (OCC 1, 2)
+  and the kidney term as a subject-level eta. For a single kidney this gives the
+  paper's per-cycle variances and the paper's within-kidney structure across
+  cycles. Whether the merged term is shared by the two kidneys of one patient
+  is not stated; it only affects the correlation between a patient's left and
+  right kidneys, which a one-kidney subject does not represent.
+* **CV to variance.** Table 1 prints the random effects as CV; the variances
+  are `log(CV^2 + 1)`. The residual errors are printed as SDs of the
+  proportional error (4.53% and 6.44%).
+* **No dosing records.** The fit function is normalised to the injected
+  activity, so the model is algebraic in `T_LASTDOSE` (time since the current
+  cycle's injection) and carries no doses. Supply `T_LASTDOSE` on every record
+  and reset it to 0 at each injection; activity left from the previous cycle
+  after 8 weeks is below 1e-7 %IA at the typical values and is ignored, as in
+  the paper.
+* **Cycles beyond the second.** Only cycles 1 and 2 were studied; records with
+  `OCC` outside 1-2 carry no random effect and no residual error.
+* **Figure 3 values** were read by eye from the published figure to about
+  +/- 0.1 %IA and are used only for the typical-value comparison above.
+* No erratum or correction is listed for the paper in Europe PMC (searched
+  2026-12-24). The supplement holds performance tables and
+  diagnostic figures, with no model code.

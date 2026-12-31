@@ -1,0 +1,26 @@
+names:
+- CYP2B6_USM
+type: binary
+scope: general
+units: (binary)
+description: '1 = subject is a CYP2B6 ultra-slow metabolizer defined by the combined
+  516G>T (rs3745274) | 983T>C (rs28399499) SNP-vector phenotype assignment used in
+  the African paediatric antiretroviral literature: 983CC homozygosity (irrespective
+  of 516G>T genotype, i.e. 516GG | 983CC in Bienczak 2016''s principal grouping);
+  0 = any other phenotype (extensive, intermediate, or slow metabolizer; see paired
+  canonicals `CYP2B6_IM` and `CYP2B6_SM`). Time-fixed per subject (germline genotype-derived
+  phenotype). EM (516GG | 983TT) is the reference category when all three of `CYP2B6_IM`,
+  `CYP2B6_SM`, and `CYP2B6_USM` are 0.'
+reference_category: '0 (any non-USM phenotype: EM, IM, or SM).'
+example_models: Bienczak_2016_nevirapine.R
+notes: Sibling indicators `CYP2B6_IM` and `CYP2B6_SM` together encode the four-level
+  EM / IM / SM / USM phenotype with three binary columns (EM = all three zero). Bienczak
+  2016 is the first study to quantify the USM phenotype on nevirapine clearance (cohort
+  prevalence 0.6%; Table 2 row 4); the rs28399499 (983T>C) loss-of-function allele
+  is essentially absent from European-ancestry populations but reaches appreciable
+  frequency in sub-Saharan African cohorts, so models on European or East Asian populations
+  may report only EM / IM / SM (with `CYP2B6_USM` identically zero across the dataset).
+  See `CYP2B6_IM` Notes for the SNP-vector pooling rationale. A source that pools
+  SM and USM into one "poor metabolizer" level uses `CYP2B6_PM` instead.
+gloss: canonical for CYP2B6 ultra-slow-metabolizer phenotype indicator
+section: Concomitant / prior medication

@@ -1,0 +1,523 @@
+---
+title: "Hydrocortisone, cortisol, 17OHP and androstenedione in CAH (Al-Kofahi 2021)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Hydrocortisone, cortisol, 17OHP and androstenedione in CAH (Al-Kofahi 2021)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>", error = FALSE,
+  fig.width = 7, fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("AlKofahi_2021_hydrocortisone"))$reference`
+* Description: `r rxode2::rxode(readModelDb("AlKofahi_2021_hydrocortisone"))$description`
+* Article: <https://doi.org/10.1111/bcp.14470> (open access)
+* Supplement (NONMEM 7.4 control streams for the cortisol, 17OHP and androstenedione models): Data S1, linked from the article page.
+
+Al-Kofahi 2021 is an integrated PK-PD model of oral hydrocortisone replacement
+in 50 children with classic congenital adrenal hyperplasia (CAH). Exogenous
+hydrocortisone follows a one-compartment model with a four-stage Erlang transit
+absorption and allometric weight scaling. An asymmetric dual-cosine circadian
+ACTH rhythm, brought forward from 24-hour data in untreated children with CAH,
+drives the zero-order production of endogenous cortisol and of the
+17-hydroxyprogesterone (17OHP) and androstenedione precursor pools. Each
+production is additionally suppressed by exogenous cortisol through its own
+sigmoid Imax function, and each production rate is scaled by the CAH subtype
+(salt-wasting vs simple-virilizing). The three observations are total cortisol
+(ug/dL), 17OHP (ng/dL) and androstenedione (ng/dL).
+
+The authors fitted the three biomarkers sequentially: the cortisol PK/PD fit
+drove the 17OHP and androstenedione precursor-dependent indirect-response
+models, which were estimated independently of each other. Because all three
+responses are driven by the same circadian rhythm and the same exogenous
+cortisol concentration, the packaged model solves them jointly in one system so
+that one simulation yields all three profiles.
+
+Time `t` is hours after the 08:00 morning dose, the convention of the authors'
+control streams: the dual-cosine rhythm peaks at `t = tacro = 23.1` h (07:05,
+the morning cortisol peak) and troughs at `t = tcirc_min = 14.9` h (22:55).
+
+# Population
+
+50 children with classic CAH (40 salt-wasting, 10 simple-virilizing) on oral
+hydrocortisone maintenance (Table 1): median age 7 years (1.47-18.2), median
+weight 29 kg (10.8-80.6), 46% female, median morning dose 6.25 mg (1.25-12.5).
+A baseline pre-dose sample was taken at 08:00, then serial samples over 6 h
+after the morning dose. 592 cortisol samples (50 subjects), 545 17OHP samples
+(46 subjects) and 438 androstenedione samples (38 subjects) entered the three
+analyses.
+
+The same information is available programmatically via
+`readModelDb("AlKofahi_2021_hydrocortisone")()$population`.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` | log(22.9) L/h at 70 kg | Table 2 'CL/F (L h-1)' |
+| `lvc` | log(41.1) L at 70 kg | Table 2 'V/F (L)' |
+| `lktr` | log(10.4) 1/h | Table 2 'KATR (h-1)' |
+| `cov_wt_cl`, `cov_wt_vc`, `cov_wt_kin` | 0.75, 1, 0.75 (fixed) | Table 2 `(WT/70)0.75`, `(WT/70)1.0` |
+| `lkin`, `lkin_salt_wasting` | log(0.336), log(0.066) mg/h at 70 kg | Table 2 RINMCORT simple-virilizing / salt-wasting |
+| `lic50`, `hill` | log(1.36) ug/dL; 3 (fixed) | Table 2 'IC50', 'gamma' |
+| `kin_circ_famp` | 0.46 (fixed) | Results 'ACTH_AMP at 46% of the mesor'; control stream `ACTH_AMP` |
+| `tcirc_min`, `tacro` | 14.9, 23.1 h (fixed) | control stream `TMIN_ACTH`, `TMAX_ACTH` (minimum 22:55, maximum 07:05) |
+| `lkin_ohp17`, `lkin_ohp17_salt_wasting` | log(5020), log(3780) ng/dL/h at 70 kg | Table 3 RINM17OHP simple-virilizing / salt-wasting |
+| `lkout_ohp17`, `lkpre_ohp17` | log(0.88), log(0.71) 1/h | Table 3 'k out17OHP', 'k pre17OHP' |
+| `lic50_ohp17`, `hill_ohp17` | log(0.45) ug/dL; 1.22 | Table 3 'IC50', 'gamma' |
+| `lkin_androstenedione`, `lkin_androstenedione_salt_wasting` | log(118), log(97.6) ng/dL/h at 70 kg | Table 4 RINMD4A simple-virilizing / salt-wasting |
+| `lkout_androstenedione`, `lkpre_androstenedione` | log(0.54), log(0.74) 1/h | Table 4 'K outD4A', 'k preD4A' |
+| `lic50_androstenedione`, `hill_androstenedione` | log(0.75) ug/dL; 1 (fixed) | Table 4 'IC50', 'gamma' |
+| `etalcl`, `etalvc`, `etalktr`, `etalkin` | 0.0781, 0.0408, 0.1512, 0.898 | Table 2 BSV 28.5%, 20.4%, 40.4%, 120.6% as `log((CV/100)^2+1)` |
+| `etalkin_ohp17`, `etalkout_ohp17`, `etalic50_ohp17` | 1.170, 0.0485, 1.411 | Table 3 BSV 149.1%, 22.3%, 176% |
+| `etalkin_androstenedione`, `etalkout_androstenedione`, `etalic50_androstenedione` | 0.778, 0.0524, 0.895 | Table 4 BSV 108.5%, 23.2%, 120.3% |
+| `propSd`, `propSd_ohp17`, `addSd_ohp17`, `propSd_androstenedione` | 0.192; 0.239, sqrt(0.0001); 0.175 | Tables 2-4 'Proportional, CCV%'; 17OHP control stream `$SIGMA` additive 0.0001 FIX |
+| `d/dt(depot..transit3, central)` | n/a | control stream `$DES` `DADT(1)`, `DADT(3)`-`DADT(5)`, `DADT(2)` |
+| `d/dt(cortisol_endogenous)` | n/a | control stream `DADT(6) = CORT_RIN*INHACTH - KEL*A(6)` |
+| `d/dt(ohp17_precursor)`, `d/dt(ohp17)` | n/a | 17OHP control stream `DADT(7)`, `DADT(8)` |
+| `d/dt(androstenedione_precursor)`, `d/dt(androstenedione)` | n/a | D4A control stream `DADT(7)`, `DADT(8)` |
+| dual-cosine `nacth` | n/a | control stream `$DES` 'Dual Cosine Function', normalised `NACTH = ACTH_circ/ACTH_MAX` |
+| `Cc`, residual | n/a | control stream `S2 = V/100`, `ECORTtot = A(2)/S2 + A(6)/S2`, `Y = IPRED*(1+ERR(1))` |
+
+```{r build}
+mod <- rxode2::rxode2(readModelDb("AlKofahi_2021_hydrocortisone"))
+```
+
+# The circadian ACTH rhythm
+
+The normalised rhythm `nacth(t)` drives all three production rates. It is a
+dimensionless asymmetric dual cosine, built from the fractional amplitude
+`kin_circ_famp` (0.46), the trough time `tcirc_min` (14.9 h) and the peak time
+`tacro` (23.1 h), and normalised so its maximum is 1. We read it off a drug-free
+solve (`central` stays 0, so there is no suppression) and confirm its extrema
+fall at the times the paper reports.
+
+```{r circadian}
+grid24 <- seq(0, 24, by = 0.05)
+# Multi-endpoint model: observation rows carry cmt = "central" and dvid = 1;
+# all three outputs (Cc, ohp17, androstenedione) come back as columns.
+ev_circ <- data.frame(
+  time = grid24, amt = 0, evid = 0L, cmt = "central", dvid = 1L,
+  WT = 29, DIS_CAH_SALT_WASTING = 1
+)
+circ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_circ, returnType = "data.frame")
+t_min <- circ$time[which.min(circ$nacth)]
+t_max <- circ$time[which.max(circ$nacth)]
+c(min_nacth = min(circ$nacth), at_h = t_min,
+  max_nacth = max(circ$nacth), at_h = t_max)
+
+# Structural: trough at 14.9 h (22:55), peak at 23.1 h (07:05), range 0.54-1.46
+# before normalisation -> 0.370-1.0 after (Results and control stream).
+stopifnot(
+  abs(t_min - 14.9) < 0.1,
+  abs(t_max - 23.1) < 0.1,
+  abs(min(circ$nacth) - (1 - 0.46) / (1 + 0.46)) < 1e-3,
+  abs(max(circ$nacth) - 1) < 1e-6
+)
+
+ggplot(circ, aes(time, nacth)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = c(14.9, 23.1), linetype = "dashed") +
+  scale_x_continuous(breaks = seq(0, 24, by = 4)) +
+  labs(
+    x = "Time after the 08:00 dose (h)", y = "Normalised ACTH drive",
+    title = "Asymmetric dual-cosine circadian ACTH rhythm",
+    caption = "Trough at 14.9 h (22:55), peak at 23.1 h (07:05)."
+  )
+```
+
+# Half-lives
+
+The paper reports half-lives of 60, 47 and 77 minutes for cortisol, 17OHP and
+androstenedione. The 17OHP and androstenedione half-lives are `log(2)/kout` and
+carry no weight scaling, so they are fixed at 47 and 77 min. Cortisol's is
+`log(2) * V / CL`; because CL scales as `WT^0.75` and V as `WT^1`, the cortisol
+half-life shortens with weight, and the reported 60 min corresponds to the
+median 29-kg child (it is 75 min at the 70-kg reference).
+
+```{r halflives}
+wt <- 29
+cl <- 22.9 * (wt / 70)^0.75
+vc <- 41.1 * (wt / 70)
+thalf <- c(
+  cortisol = log(2) * vc / cl,
+  ohp17 = log(2) / 0.88,
+  androstenedione = log(2) / 0.54
+) * 60 # minutes
+tibble::tibble(
+  Analyte = c("Cortisol (29 kg)", "17OHP", "Androstenedione"),
+  `Half-life (min), model` = round(as.numeric(thalf), 1),
+  `Paper (min)` = c(60, 47, 77)
+) |>
+  knitr::kable(caption = "Elimination half-lives (Al-Kofahi 2021 Abstract/Results).")
+stopifnot(
+  abs(thalf["cortisol"] - 60) < 2,
+  abs(thalf["ohp17"] - 47) < 1,
+  abs(thalf["androstenedione"] - 77) < 1
+)
+```
+
+# Drug-free biomarker baselines (mass balance)
+
+Without exogenous hydrocortisone there is no suppression, so each production is
+driven by the circadian rhythm alone. At periodic steady state the time-average
+of a precursor-dependent response equals `kin / kout` exactly (integrating the
+precursor and response balances over one 24-h period), independent of the
+circadian shape. The endogenous cortisol time-average is
+`100 * kin_cort * mean(nacth) / CL` (ug/dL). We solve seven drug-free days and
+compare the day-7 averages with these closed forms, for both CAH subtypes.
+
+```{r baseline}
+days <- 7
+obs_free <- seq(0, days * 24, by = 0.1)
+free_one <- function(dx) {
+  ev <- data.frame(
+    time = obs_free, amt = 0, evid = 0L, cmt = "central", dvid = 1L,
+    WT = 29, DIS_CAH_SALT_WASTING = dx
+  )
+  s <- rxode2::rxSolve(rxode2::zeroRe(mod), ev, returnType = "data.frame")
+  s$DIS_CAH_SALT_WASTING <- dx
+  s
+}
+free <- dplyr::bind_rows(free_one(1), free_one(0))
+stopifnot(!anyNA(free$ohp17), !anyNA(free$androstenedione), !anyNA(free$Cc))
+
+tavg <- function(v, tt) {
+  sum(diff(tt) * (head(v, -1) + tail(v, -1)) / 2) / (max(tt) - min(tt))
+}
+mean_nacth <- tavg(circ$nacth, circ$time)
+
+last <- free |> dplyr::filter(time >= (days - 1) * 24)
+base_chk <- last |>
+  dplyr::group_by(DIS_CAH_SALT_WASTING) |>
+  dplyr::summarise(
+    ohp17_sim = tavg(ohp17, time),
+    andro_sim = tavg(androstenedione, time),
+    cort_sim = tavg(Cc, time),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    sv = DIS_CAH_SALT_WASTING == 0,
+    ohp17_cf = ifelse(sv, 5020, 3780) * (29 / 70)^0.75 / 0.88,
+    andro_cf = ifelse(sv, 118, 97.6) * (29 / 70)^0.75 / 0.54,
+    cort_cf = 100 * ifelse(sv, 0.336, 0.066) * (29 / 70)^0.75 * mean_nacth / cl
+  )
+
+base_chk |>
+  dplyr::transmute(
+    Subtype = ifelse(DIS_CAH_SALT_WASTING == 1, "Salt-wasting", "Simple-virilizing"),
+    `17OHP sim (ng/dL)` = round(ohp17_sim),
+    `17OHP kin/kout` = round(ohp17_cf),
+    `D4A sim (ng/dL)` = round(andro_sim, 1),
+    `D4A kin/kout` = round(andro_cf, 1),
+    `Cortisol sim (ug/dL)` = round(cort_sim, 3),
+    `Cortisol closed form` = round(cort_cf, 3)
+  ) |>
+  knitr::kable(caption = "Drug-free day-7 time-averages vs closed-form baselines, 29 kg.")
+
+# Rigorous: the simulated time-averages match the kin/kout and
+# 100*kin_cort*mean(nacth)/CL closed forms (mass balance), independent of weight.
+stopifnot(
+  all(abs(base_chk$ohp17_sim / base_chk$ohp17_cf - 1) < 0.02),
+  all(abs(base_chk$andro_sim / base_chk$andro_cf - 1) < 0.02),
+  all(abs(base_chk$cort_sim / base_chk$cort_cf - 1) < 0.02)
+)
+
+# Paper cross-check: the production rates are reported at the 70-kg reference, so
+# the baseline 17OHP there is RINM/kout = 5020/0.88 ~ 5700 ng/dL (SV), consistent
+# with the authors' "about 5,000 ng/dL" (Discussion; their ~4,400 ng/dL/h input
+# rate divided by kout 0.88). At the 29-kg median it scales down by (29/70)^0.75.
+ohp17_base_70 <- c(`Salt-wasting` = 3780, `Simple-virilizing` = 5020) / 0.88
+ohp17_base_70
+stopifnot(ohp17_base_70["Simple-virilizing"] > 4500, ohp17_base_70["Simple-virilizing"] < 6500)
+```
+
+# PKNCA check of the exogenous cortisol
+
+Every dose is fully absorbed through the transit chain, so the exogenous
+component of cortisol has `AUC(0,inf) = 100 * dose / CL` (ug*h/dL; mg/L x 100 is
+ug/dL) and terminal half-life `log(2) * V / CL`, independent of the circadian
+layer. The NCA uses the model's exogenous concentration `cexo`
+(`100 * central / vc`), which carries no endogenous contribution and no dose
+other than the single morning dose.
+
+```{r pknca}
+dose_mg <- 6.25
+nca_grid <- sort(unique(c(seq(0, 24, by = 0.05))))
+ev_nca <- dplyr::bind_rows(
+  data.frame(time = 0, amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  data.frame(time = nca_grid, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid)) |>
+  dplyr::mutate(WT = 29, DIS_CAH_SALT_WASTING = 1)
+sim_nca <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_nca, returnType = "data.frame")
+stopifnot(!anyNA(sim_nca$cexo), all(sim_nca$cexo >= -1e-6 * max(sim_nca$cexo)))
+
+auc_cf <- 100 * dose_mg / cl
+thalf_cf <- log(2) * vc / cl
+
+nca_in <- sim_nca |>
+  dplyr::transmute(id = 1L, time, Cc = cexo) |>
+  dplyr::filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc))
+dose_in <- data.frame(id = 1L, time = 0, amt = dose_mg)
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(nca_in, Cc ~ time | id),
+  PKNCA::PKNCAdose(dose_in, amt ~ time | id),
+  intervals = data.frame(
+    start = 0, end = Inf, cmax = TRUE, tmax = TRUE,
+    aucinf.obs = TRUE, half.life = TRUE
+  )
+))
+nca_tab <- as.data.frame(nca_res) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  dplyr::select(PPTESTCD, PPORRES) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = PPORRES)
+
+reference <- data.frame(id = 1L, aucinf.obs = auc_cf, half.life = thalf_cf)
+cmp <- nlmixr2lib::ncaComparisonTable(
+  simulated = nca_res,
+  reference = reference,
+  by = "id",
+  units = c(aucinf.obs = "ug*h/dL", half.life = "h"),
+  tolerance_pct = 20
+)
+knitr::kable(
+  cmp,
+  caption = "Exogenous cortisol, simulated (PKNCA) vs closed form (100 x dose / CL; log(2) x V / CL). * differs by >20%."
+)
+
+# Same drawn parameters on both sides: pure numerical error, tight bound.
+stopifnot(
+  abs(nca_tab$aucinf.obs / auc_cf - 1) < 0.01,
+  abs(nca_tab$half.life / thalf_cf - 1) < 0.02
+)
+```
+
+# Suppression and rebound after a morning dose
+
+After the morning hydrocortisone dose the exogenous cortisol concentration far
+exceeds each IC50 (1.36, 0.45, 0.75 ug/dL), so production is strongly
+suppressed; the endogenous pools fall and then rebound as the drug is cleared.
+This reproduces the shapes of Figure 2 (the biomarkers fall from their 08:00
+baseline over the 6-hour study) qualitatively, for a typical 29-kg
+salt-wasting child given a 6.25 mg morning dose. The pools are pre-equilibrated
+with six drug-free days before the dosed day.
+
+```{r suppression}
+leadin <- 6 * 24
+obs_dose <- sort(unique(c(seq(0, 24, by = 0.05))))
+ev_sup <- dplyr::bind_rows(
+  data.frame(time = leadin, amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  data.frame(time = leadin + obs_dose, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid)) |>
+  dplyr::mutate(WT = 29, DIS_CAH_SALT_WASTING = 1)
+sim_sup <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_sup, returnType = "data.frame")
+sim_sup$tad <- sim_sup$time - leadin
+stopifnot(!anyNA(sim_sup$ohp17), !anyNA(sim_sup$androstenedione), !anyNA(sim_sup$Cc))
+
+sim_sup |>
+  dplyr::filter(tad >= 0, tad <= 6) |>
+  dplyr::transmute(
+    tad,
+    `Total cortisol (ug/dL)` = Cc,
+    `17OHP (ng/dL)` = ohp17,
+    `Androstenedione (ng/dL)` = androstenedione
+  ) |>
+  tidyr::pivot_longer(-tad) |>
+  ggplot(aes(tad, value)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~name, scales = "free_y") +
+  labs(
+    x = "Time after the 08:00 dose (h)", y = NULL,
+    title = "Typical 6-hour profiles (29 kg, salt-wasting, 6.25 mg)",
+    caption = "Cortisol peaks then falls; 17OHP and androstenedione are suppressed from baseline (cf. Figure 2)."
+  )
+
+# The biomarkers must dip below their pre-dose baseline within the 6 h window.
+dip <- sim_sup |> dplyr::filter(tad >= 0, tad <= 6)
+pre <- sim_sup |> dplyr::filter(abs(tad) < 1e-6)
+stopifnot(
+  min(dip$ohp17) < pre$ohp17,
+  min(dip$androstenedione) < pre$androstenedione,
+  max(dip$Cc) > pre$Cc # cortisol rises on the dose
+)
+```
+
+# 24-hour profiles under thrice-daily dosing
+
+Figure 5 shows 24-hour cortisol, 17OHP and androstenedione profiles predicted
+for one child given hydrocortisone at 0, 6 and 12 h. The single validation
+patient's weight, subtype and doses are not reported, so this is a qualitative
+typical-value illustration (29 kg, salt-wasting, 6.25 mg per dose), not a
+quantitative gate.
+
+```{r fig5}
+ev_24 <- dplyr::bind_rows(
+  data.frame(time = leadin + c(0, 6, 12), amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_),
+  data.frame(time = leadin + seq(0, 24, by = 0.1), amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+) |>
+  dplyr::arrange(time, dplyr::desc(evid)) |>
+  dplyr::mutate(WT = 29, DIS_CAH_SALT_WASTING = 1)
+sim24 <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_24, returnType = "data.frame")
+sim24$clock <- sim24$time - leadin
+stopifnot(!anyNA(sim24$Cc), !anyNA(sim24$ohp17), !anyNA(sim24$androstenedione))
+
+sim24 |>
+  dplyr::filter(clock >= 0, clock <= 24) |>
+  dplyr::transmute(
+    clock,
+    `Total cortisol (ug/dL)` = Cc,
+    `17OHP (ng/dL)` = ohp17,
+    `Androstenedione (ng/dL)` = androstenedione
+  ) |>
+  tidyr::pivot_longer(-clock) |>
+  ggplot(aes(clock, value)) +
+  geom_line(linewidth = 1) +
+  geom_vline(xintercept = c(0, 6, 12), linetype = "dotted") +
+  facet_wrap(~name, scales = "free_y") +
+  scale_x_continuous(breaks = seq(0, 24, by = 6)) +
+  labs(
+    x = "Time after the 08:00 dose (h)", y = NULL,
+    title = "Predicted 24-h profiles, doses at 0/6/12 h (cf. Figure 5)",
+    caption = "Qualitative typical-value reproduction; the single Figure 5 patient's regimen is unreported."
+  )
+```
+
+# Stochastic cohort at the study sampling times
+
+A small virtual cohort (150 salt-wasting and 50 simple-virilizing 29-kg
+children, matching the 4:1 cohort split) with between-subject and residual
+variability, sampled at the study times after a single 6.25 mg morning dose.
+The pools are pre-equilibrated with six drug-free days.
+
+```{r vpc}
+rxode2::rxSetSeed(2021)
+set.seed(2021)
+n_sw <- 150
+n_sv <- 50
+paper_tad <- c(0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 6)
+vpc_subjects <- tibble::tibble(
+  id = seq_len(n_sw + n_sv),
+  WT = 29,
+  DIS_CAH_SALT_WASTING = c(rep(1, n_sw), rep(0, n_sv))
+)
+doses <- vpc_subjects |>
+  dplyr::mutate(time = leadin, amt = dose_mg, evid = 1L, cmt = "depot", dvid = NA_integer_)
+obs <- tidyr::crossing(vpc_subjects, tad = paper_tad) |>
+  dplyr::mutate(time = leadin + tad, amt = 0, evid = 0L, cmt = "central", dvid = 1L)
+ev_vpc <- dplyr::bind_rows(doses, dplyr::select(obs, -tad)) |>
+  dplyr::arrange(id, time, dplyr::desc(evid))
+
+old <- options(nlmixr2lib.expectFailedSubjects = TRUE)
+sim_vpc <- rxode2::rxSolve(
+  mod, ev_vpc,
+  returnType = "data.frame", addlKeepsCov = FALSE
+)
+options(old)
+sim_vpc$tad <- sim_vpc$time - leadin
+
+failed <- unique(sim_vpc$id[is.na(sim_vpc$Cc) | is.na(sim_vpc$ohp17) | is.na(sim_vpc$androstenedione)])
+stopifnot(length(failed) / nrow(vpc_subjects) < 0.05)
+sim_ok <- sim_vpc |> dplyr::filter(!id %in% failed, tad >= 0)
+stopifnot(!anyNA(sim_ok$Cc), !anyNA(sim_ok$ohp17), !anyNA(sim_ok$androstenedione))
+
+sim_ok |>
+  dplyr::transmute(
+    tad,
+    `Total cortisol (ug/dL)` = Cc,
+    `17OHP (ng/dL)` = ohp17,
+    `Androstenedione (ng/dL)` = androstenedione
+  ) |>
+  tidyr::pivot_longer(-tad) |>
+  dplyr::group_by(name, tad) |>
+  dplyr::summarise(
+    q05 = quantile(value, 0.05), q50 = median(value), q95 = quantile(value, 0.95),
+    .groups = "drop"
+  ) |>
+  ggplot(aes(tad, q50)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.25) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~name, scales = "free_y") +
+  labs(
+    x = "Time after the 08:00 dose (h)", y = NULL,
+    title = "Simulated biomarkers: median and 90% interval",
+    caption = "200 29-kg children (4:1 salt-wasting:simple-virilizing), study sampling times."
+  )
+```
+
+# Assumptions and deviations
+
+- **Final estimates from Tables 2-4.** Every structural value, between-subject
+  variance and residual error is the paper's final estimate from Tables 2
+  (cortisol), 3 (17OHP) and 4 (androstenedione). The supplementary control
+  streams carry initial rather than final `$THETA`/`$OMEGA` values (e.g.
+  RINMCORT SW 0.0306 initial vs 0.066 final), so they were used only for the
+  model structure, the fixed circadian constants and the additive 17OHP
+  residual variance.
+- **Between-subject variances.** Tables 2-4 report %CV with the stated
+  convention `CV% = sqrt(exp(omega^2) - 1)`, so each `omega^2` is
+  `log((CV/100)^2 + 1)`. Cortisol IC50 has an `ETA(5)` term in the control
+  stream but no matching `$OMEGA` entry and no Table 2 BSV row, so it carries
+  no IIV here.
+- **ACTH mean fixed to 1.** The dual-cosine mesor `ACTH_mean` is fixed to unity
+  and cancels when the rhythm is normalised to its maximum, so it is not a
+  separate parameter; only the fractional amplitude `kin_circ_famp`, the trough
+  time `tcirc_min` and the peak time `tacro` remain. These three circadian
+  constants were brought forward fixed from 24-hour data in untreated children
+  with CAH (Frisch et al., digitised by the original authors) under the
+  assumption that the ACTH driving force is the same in treated and untreated
+  children.
+- **Circadian time parameters are bare.** `tcirc_min` and `tacro` are clock
+  times in hours, registered as bare (not log-transformed) parameters;
+  `checkModelConventions()` warns that a fixed-effect PK parameter should be
+  log-transformed, but log-transforming a clock time is meaningless, so the
+  warning is expected here, as for the other `tacro`-based circadian models in
+  the library.
+- **Endogenous cortisol is an amount pool.** Following the control stream,
+  `cortisol_endogenous` (A(6)) is an amount in mg produced at `kin_cort` (mg/h)
+  and eliminated at the shared `kel = CL/V`; total cortisol is
+  `100 * (central + cortisol_endogenous) / V` (ug/dL).
+- **Integrated vs sequential fit.** The authors fitted cortisol, 17OHP and
+  androstenedione in three sequential NONMEM runs, with the individual cortisol
+  parameters fixed into the 17OHP and androstenedione datasets. Because all
+  three share the same circadian drive and exogenous cortisol concentration,
+  the packaged model solves them jointly; with typical values this is identical
+  to the sequential construction.
+- **17OHP additive residual.** The 17OHP control stream has
+  `$SIGMA 0.0001 FIX` as an additive variance; `addSd_ohp17` is
+  `sqrt(0.0001) = 0.01` ng/dL, negligible against a baseline of thousands of
+  ng/dL. Table 3 labels the same row 'SD FIXED 0.0001'; either reading is
+  negligible.
+- **Half-lives are weight-dependent for cortisol only.** The abstract's 60-min
+  cortisol half-life corresponds to the median 29-kg child (75 min at 70 kg);
+  17OHP (47 min) and androstenedione (77 min) half-lives carry no weight scaling
+  and are weight-independent.
+- **Specimen.** Cortisol, 17OHP and androstenedione were measured in serum by
+  LC-MS/MS; the precursor pools are modelling constructs and are recorded as
+  unverified.
+- **Virtual cohort.** Illustrations use a 29-kg child (the cohort median) given
+  the median 6.25 mg morning dose; the stochastic cohort uses the 4:1
+  salt-wasting to simple-virilizing split of the 50-subject study. Pools are
+  pre-equilibrated with six drug-free days because NONMEM ran 48 h to steady
+  state before fitting.
+- **No separate published NCA to compare.** The paper reports no NCA table for
+  these endogenous biomarkers; the checks above are closed-form identities (the
+  circadian extrema, the half-lives, the drug-free `kin/kout` baselines, and the
+  exogenous `100 x dose / CL` AUC) plus the qualitative suppression shapes of
+  Figures 2 and 5. No erratum was found on the journal page or PubMed (checked
+  2026-12-29).
+```

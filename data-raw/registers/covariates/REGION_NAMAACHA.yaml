@@ -1,0 +1,19 @@
+names:
+- REGION_NAMAACHA
+type: binary
+scope: specific
+units: (binary)
+description: 1 = study site is Namaacha, Mozambique, 0 = otherwise. Sub-country study-site
+  indicator.
+reference_category: 0 (non-Namaacha sites; the reference set differs per drug in de
+  Kock 2018 -- see Notes).
+example_models: deKock_2018_sulfadoxinePyrimethamine.R
+notes: 'Namaacha contributed patients to two of the four pooled trials in de Kock
+  2018 -- Barnes et al. (n = 91) and Allen et al. (n = 72) -- and appears twice in
+  that paper''s Table 1 for that reason; the covariate model treats the site as one
+  group regardless of which trial enrolled the patient, so this indicator is set for
+  both. A worked caution on why per-site indicators beat composite group columns:
+  Namaacha belongs to a different group for each drug, so a composite-per-group encoding
+  would need the same subject flagged in two mutually inconsistent columns.'
+gloss: canonical for the Namaacha (Mozambique) study-site indicator
+section: Geographic / enrollment-country indicators

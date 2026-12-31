@@ -1,0 +1,31 @@
+names:
+- FORM_QUIN_SR
+type: binary
+scope: specific
+units: (binary)
+description: '1 = subject received slow-release quinidine bisulphate (e.g., Kinidin
+  duriles, Astra; oral slow-release tablets); 0 = subject received immediate-release
+  quinidine sulphate (e.g., Chinidin sulfuricum, Siegfried; oral immediate-release).
+  Per-dose-occasion indicator: in mixed-formulation cohorts a single subject may receive
+  both formulations across dose records, with FORM_QUIN_SR set on each dose record
+  to identify the formulation. The indicator drives the structural switch between
+  formulation-specific zero-order absorption durations and relative bioavailability
+  (slow-release QBS shows ~6 h duration of absorption vs ~1.4 h for immediate-release
+  QS, and ~1.36-fold higher relative bioavailability vs the QS reference).'
+reference_category: 0 (immediate-release quinidine sulphate; the typical-value absorption-duration
+  and bioavailability reference, with F = 1 fixed by convention per Fattinger 1991
+  abstract item 3).
+example_models: Fattinger_1991_quinidine.R
+notes: Specific scope because the quinidine sulphate-vs-bisulphate contrast is tied
+  to the specific drug. Drug-specific member of the `FORM_*` family alongside `FORM_TAC_IR`
+  (tacrolimus immediate-release vs prolonged-release), `FORM_LINAG_TAB1` (linagliptin
+  tablet 1), `FORM_VISMO_PHASEI` (vismodegib Phase I dry-blend capsule), `FORM_THEO_APNECUT`
+  (Apnecut vs theophylline-alcohol), `FORM_ASV_LIQUID` (asunaprevir liquid), and `FORM_ABA_PHASE2`
+  (abatacept SC Phase-2). Doses must be entered in mg of quinidine BASE (apply the
+  Windholz 1983 stoichiometric factors of 0.829 mg base per mg quinidine sulphate
+  and 0.663 mg base per mg quinidine bisulphate before passing to the model); the
+  f(central) term then captures only the formulation-driven absorption difference,
+  not the stoichiometric salt-vs-base conversion.
+gloss: canonical for slow-release quinidine bisulphate vs immediate-release quinidine
+  sulphate formulation indicator
+section: Envenomation / venom source

@@ -14,7 +14,9 @@ Majid_2024_lenvatinib_biomarkers <- function() {
     sep = " "
   )
   vignette <- "Majid_2024_lenvatinib"
-  paper_specific_compartments <- c("tie2", "ang2", "fgf23")
+  paper_specific_compartments <- c("tie2", "fgf23")
+  paper_specific_parameters <- c("ldp_slope")
+
   units <- list(
     time = "h",
     dosing = "n/a (no drug-dosing events; lenvatinib exposure enters as the AUC_LEN covariate, not via a PK ODE)",
@@ -158,17 +160,16 @@ Majid_2024_lenvatinib_biomarkers <- function() {
 
     # ---- Residual error. Text S2 fits every biomarker on the log scale as
     # Y = LOG(A) + W*EPS(1) with $SIGMA 1 FIXED, so the THETA values are
-    # already standard deviations. A log-scale additive error is
-    # proportional error in nlmixr2's linear space. For VEGF the source uses
-    # W = sqrt(prop^2 + (add/A)^2), which multiplied through by A is
-    # sqrt((prop*A)^2 + add^2) -- exactly nlmixr2's default combined
-    # add + prop form. The FGF-23 additive term is fixed to zero in the
-    # source (Text S2 $THETA 21: '0 FIX'), so FGF-23 is purely proportional.
-    propSd_vegf  <- 0.261;   label("Proportional residual error on VEGF (fraction)")   # Majid 2024 Table 2: VEGF Proportional error 26.1 CV% (%RSE 0.877)
+    # already standard deviations (lognormal residual). For VEGF the source
+    # uses W = sqrt(prop^2 + (add/A)^2): a constant arm (expSd_vegf) and an
+    # arm proportional to 1/A (addSd_vegf). The FGF-23 additive term is fixed
+    # to zero in the source (Text S2 $THETA 21: '0 FIX').
+    expSd_vegf  <- 0.261;   label("Residual SD on the log scale, VEGF (unitless)")   # Majid 2024 Table 2: VEGF Proportional error 26.1 CV% (%RSE 0.877)
     addSd_vegf   <- 0.0857;  label("Additive residual error on VEGF (ng/mL)")          # Majid 2024 Table 2: VEGF Additive = 0.0857 (%RSE 1.75)
-    propSd_tie2  <- 0.116;   label("Proportional residual error on Tie-2 (fraction)")  # Majid 2024 Table 2: Tie-2 Proportional error 11.6 CV% (%RSE 0.656)
-    propSd_ang2  <- 0.208;   label("Proportional residual error on Ang-2 (fraction)")  # Majid 2024 Table 2: Ang-2 Proportional error 20.8 CV% (%RSE 0.625)
-    propSd_fgf23 <- 0.249;   label("Proportional residual error on FGF-23 (fraction)") # Majid 2024 Table 2: FGF-23 Proportional error 24.9 CV% (%RSE 1.08)
+    powExp_vegf <- fixed(-1); label("Exponent of the additive arm of the log-scale residual SD, VEGF (unitless)") # Text S2 W = sqrt(prop^2 + (add/A)^2)
+    expSd_tie2  <- 0.116;   label("Residual SD on the log scale, Tie-2 (unitless)")  # Majid 2024 Table 2: Tie-2 Proportional error 11.6 CV% (%RSE 0.656)
+    expSd_ang2  <- 0.208;   label("Residual SD on the log scale, Ang-2 (unitless)")  # Majid 2024 Table 2: Ang-2 Proportional error 20.8 CV% (%RSE 0.625)
+    expSd_fgf23 <- 0.249;   label("Residual SD on the log scale, FGF-23 (unitless)") # Majid 2024 Table 2: FGF-23 Proportional error 24.9 CV% (%RSE 1.08)
   })
 
   model({
@@ -242,9 +243,9 @@ Majid_2024_lenvatinib_biomarkers <- function() {
     d/dt(ang2)  <- kin_ang2  * (1 - eff_ang2)  - kout_ang2  * ang2
     d/dt(fgf23) <- kin_fgf23 - kout_fgf23 * (1 - eff_fgf23) * fgf23
 
-    vegf  ~ add(addSd_vegf) + prop(propSd_vegf)
-    tie2  ~ prop(propSd_tie2)
-    ang2  ~ prop(propSd_ang2)
-    fgf23 ~ prop(propSd_fgf23)
+    vegf  ~ lnorm(expSd_vegf) + pow(addSd_vegf, powExp_vegf)
+    tie2  ~ lnorm(expSd_tie2)
+    ang2  ~ lnorm(expSd_ang2)
+    fgf23 ~ lnorm(expSd_fgf23)
   })
 }

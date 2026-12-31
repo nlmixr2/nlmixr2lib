@@ -1,0 +1,26 @@
+names:
+- oocyst_count
+role: Number of *Plasmodium* oocysts counted in the midgut of one dissected mosquito
+  that fed on gametocyte-infected blood in a standard membrane feeding assay (SMFA),
+  used as the observation variable of a transmission-reducing-activity model. The
+  mean count is `lambda = rbase * (1 - TRA)`, an algebraic product with no ODE state,
+  where `rbase` is the drug-free mean count and `TRA` the fractional reduction produced
+  by the test serum; the observation model is `oocyst_count ~ dnbinomMu(1 / ovdp,
+  lambda)`. One observation per mosquito, about 20 mosquitoes per serum sample.
+source_aliases:
+- alias: DV
+  note: '`DV` / `OOCT` (Challenger 2023 final pharmacodynamic NONMEM control stream,
+    Supplementary Material).'
+  from: header
+- alias: OOCT
+  note: '`DV` / `OOCT` (Challenger 2023 final pharmacodynamic NONMEM control stream,
+    Supplementary Material).'
+  from: header
+example_models: Challenger_2023_tb31f_oocyst.R
+notes: Member of the count-outcome PD-output family (`seizure_count`, `relapse_count`,
+  `infection_count`, ...), but a count of parasites in a vector, not of clinical events
+  in a patient. Distinct from the proportion of infected mosquitoes (transmission-blocking
+  activity, TBA), which is a derived prevalence and would need its own name. The `TRA`
+  of the model is the quantity a user summarises; the count is what is observed.
+gloss: canonical oocyst-count-per-mosquito PD output of a membrane feeding assay
+section: Paper-specific PD-endpoint output states

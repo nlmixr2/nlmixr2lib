@@ -1,0 +1,6 @@
+names:
+- ka
+type: bare-pk
+role: First-order absorption rate constant from depot into central (1 / time).
+gloss: canonical bare absorption rate constant
+section: Bare structural PK parameters

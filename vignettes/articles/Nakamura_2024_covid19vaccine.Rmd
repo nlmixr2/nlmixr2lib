@@ -1,0 +1,482 @@
+---
+title: "COVID-19 mRNA vaccine antibody response (Nakamura 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{COVID-19 mRNA vaccine antibody response (Nakamura 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Nakamura_2024_covid19vaccine"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Nakamura_2024_covid19vaccine"))$description`
+* Article: <https://doi.org/10.1371/journal.pdig.0000497> (open access, PMC11068210)
+
+Nakamura et al. describe the anti-spike IgG (IgG(S)) titre after a two-dose
+primary series of a COVID-19 mRNA vaccine with one ordinary differential
+equation (Methods, Eq 7):
+
+$$
+\frac{dA}{dt} = H(t)\,\frac{M(t)^m}{K^m + M(t)^m} - \mu A(t),
+\qquad
+M(t) = D_1 e^{-d t} + D_2 e^{-d (t - \tau_2)}
+$$
+
+where each dose of mRNA decays at rate $d = \log 2 / 1\,\text{day}$, the
+second-dose term enters only from $\tau_2 + \eta_2$, and the maximal de novo
+production $H(t)$ is $0$ before $\eta_1$, $H_1$ from $\eta_1$ to
+$\tau_2 + \eta_2$, and $H_2$ afterwards. Antibody-secreting cells and antibody
+are lumped into one state by a quasi-steady-state assumption ($c \gg \mu$).
+
+In the packaged model the first dose is given into `mrna1` and the second into
+`mrna2`. Each is lagged by its induction delay ($\eta_1$, $\eta_2$) with
+bioavailability $e^{-d\eta_i}$, so the state holds
+$D_i e^{-d(t-\tau_i)}$ once the dose counts and the solver restarts exactly at
+each switch time. Because the Hill coefficient is small ($m \approx 0.04$),
+$M^m$ stays sensitive to mRNA amounts far below any ODE tolerance (about
+$10^{-100}$ ug a year after a dose), so the Hill term uses the closed-form
+$\log M(t)$ computed from `tad()` and `podo()` rather than the integrated
+states.
+
+```{r load-model}
+mod <- rxode2::rxode2(readModelDb("Nakamura_2024_covid19vaccine"))
+mod_typ <- rxode2::zeroRe(mod)
+```
+
+# Population
+
+The population parameters come from a Monolix 2019R2 (SAEM) fit to 12 health
+care workers whose serum was sampled about 25 times each over the 40 days
+after their first dose (Methods, "Quantifying vaccine-elicited time-course
+antibody dynamics"; S1 Table). The model was then applied to the Fukushima
+vaccination cohort: 2,407 adults from Soma City, Minami Soma City and Hirata
+village (Fukushima, Japan) sampled two or three times between about 4 and 9
+months after the second dose. For the cohort, all parameters except the Hill
+coefficient $m$ and $H_2$ were fixed at the population values, and $m$ and
+$H_2$ were fitted per participant by nonlinear least squares. Table 1 of the
+paper gives the cohort demographics: 41.4% male, BMI 23.6 (SD 4.0) kg/m^2,
+BNT162b2 in 2,271 and mRNA-1273 in 3 of those with a recorded product, and a
+median dose interval of 21 days (participants with an interval over 40 days
+were excluded). The model assumes a 100 ug mRNA dose for both doses and both
+products.
+
+# Source trace
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| Structure: Hill-driven antibody production, first-order loss | Eq 7 | Methods, "(iii) Mathematical model for data fitting" |
+| mRNA decay per dose, $M_i = D_i e^{-d(t-\tau_i)}$ | Eqs 1, 4 | Methods, "(i)" and "(ii)" |
+| $H(t)$ step: $0$, $H_1$, $H_2$; delays $\eta_1$, $\eta_2$ | -- | Methods, text after Eqs 5 and 7 |
+| `lkdeg` ($\mu$) | 0.875222 /day | S1 Table, population row |
+| `lkin` ($H = H_2$) | 5786.453 AU/mL/day | S1 Table, population row |
+| `lfkin1` ($f_{degree} = H_1/H_2$) | 1097.69 / 5786.453 | S1 Table, population row ($H_1$, $H_2$); Methods $H_1 = f_{degree} H$ |
+| `ltlag` ($\eta = \eta_1$) | 13.01 day | S1 Table, population row |
+| `lftlag2` ($f_{delay} = \eta_2/\eta_1$) | 4.11 / 13.01 | S1 Table, population row ($\eta_1$, $\eta_2$); Methods $\eta_2 = f_{delay}\eta$ |
+| `hill` ($m$) | 0.0423437 | S1 Table, population row |
+| `lec50` ($K$) | 28100 ug | S1 Table, population row (ug/0.5 mL) |
+| `thalf_mrna` ($\log 2/d$) | 1 day (fixed) | Methods: assumed, citing ref 64 |
+| Dose $D_1 = D_2$ | 100 ug (event table) | Methods: assumed, citing ref 65 |
+| IIV on $\eta$, $H$, $f_{delay}$, $f_{degree}$, $m$ | not reported; `fixed(0)` | Methods (log-normal, $\theta_k = \theta e^{\pi_k}$) |
+| Residual error | not reported; `fixed(0)` | -- |
+
+# Typical-value time course
+
+The typical participant receives the second dose on day 21, the cohort median
+interval. This reproduces the shape sketched in Figure 2A: a small first-dose
+plateau from day 13, a jump after the second dose (day 25), then a slow
+decline governed by the shallow Hill term.
+
+```{r typical}
+make_events <- function(params, tau2, times) {
+  ids <- params$id
+  dplyr::bind_rows(
+    data.frame(id = ids, time = 0, amt = 100, cmt = "mrna1", evid = 1L),
+    data.frame(id = ids, time = tau2, amt = 100, cmt = "mrna2", evid = 1L),
+    tidyr::expand_grid(id = ids, time = times) |>
+      dplyr::mutate(amt = 0, cmt = "antibody", evid = 0L)
+  ) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+
+typ_params <- data.frame(id = 1L)
+typ <- rxode2::rxSolve(
+  mod_typ,
+  make_events(typ_params, tau2 = 21, times = seq(0, 365, by = 0.5)),
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+
+ggplot(typ, aes(time, antibody)) +
+  geom_line() +
+  geom_vline(xintercept = 21, linetype = "dashed") +
+  geom_hline(yintercept = 100, linetype = "dotted") +
+  labs(
+    x = "Days after first vaccination",
+    y = "IgG(S) (AU/mL)",
+    title = "Typical-value IgG(S) time course",
+    caption = "Compare with Figure 2A of Nakamura 2024 (schematic). Dotted line: ATH = 100 AU/mL."
+  )
+```
+
+# Health care workers: known-answer check against S5 Fig A
+
+S1 Table lists the individual (empirical Bayes) parameters of the 12 health
+care workers: $H_1$, $\eta_1$, $m$, $H_2$ and $\eta_2$, with $\mu$ and $K$ at
+their population values. Solving the packaged model with those parameters and
+the second dose on day 21 (the dashed line in S5 Fig A) should reproduce the
+fitted curves in S5 Fig A. The reference values below were read off S5 Fig A
+by the maintainers at days 20 (first-dose plateau), 30 (near the peak) and 50
+(the end of the plotted curve).
+
+```{r hcw}
+s1 <- tibble::tribble(
+  ~id, ~h1, ~eta1, ~m, ~h2, ~eta2,
+  1L, 733.267, 12.5456, 0.0368328, 5110.48, 3.9297,
+  2L, 830.423, 13.0646, 0.0282303, 4938.44, 4.1248,
+  3L, 2566.454, 12.2374, 0.0236777, 7551.46, 3.8062,
+  4L, 1076.899, 12.5519, 0.0623210, 7221.46, 3.9135,
+  5L, 986.460, 12.3896, 0.0240698, 5500.07, 3.8658,
+  6L, 610.840, 12.6080, 0.0807321, 3560.90, 3.9554,
+  7L, 1988.887, 13.4408, 0.0275337, 8976.42, 4.2119,
+  8L, 756.918, 14.5003, 0.0532348, 4624.04, 4.6832,
+  9L, 2091.734, 13.7844, 0.0388568, 7544.93, 4.5142,
+  10L, 1076.296, 12.3075, 0.0580142, 5520.77, 3.8273,
+  11L, 802.460, 13.8106, 0.0667276, 3932.26, 4.4253,
+  12L, 1185.324, 12.4518, 0.0390830, 7282.56, 3.8582
+)
+hcw_params <- s1 |>
+  dplyr::transmute(
+    id,
+    lkin = log(h2),
+    lfkin1 = log(h1 / h2),
+    ltlag = log(eta1),
+    lftlag2 = log(eta2 / eta1),
+    hill = m
+  )
+hcw <- rxode2::rxSolve(
+  mod_typ,
+  make_events(hcw_params, tau2 = 21, times = seq(0, 50, by = 0.25)),
+  params = hcw_params,
+  addlKeepsCov = FALSE,
+  returnType = "data.frame"
+)
+
+# Read off S5 Fig A by the maintainers (AU/mL)
+s5a <- tibble::tibble(
+  id = rep(1:12, each = 3),
+  time = rep(c(20, 30, 50), 12),
+  fig = c(
+    280, 2350, 1680, 350, 2300, 1870, 1150, 3700, 3100, 280, 2800, 1450,
+    450, 2700, 2250, 120, 1150, 500, 850, 4300, 3450, 230, 1850, 1100,
+    780, 3350, 2400, 330, 2150, 1200, 200, 1450, 720, 430, 3250, 2300
+  )
+)
+hcw_chk <- s5a |>
+  dplyr::left_join(hcw |> dplyr::select(id, time, antibody), by = c("id", "time")) |>
+  dplyr::mutate(pct_diff = 100 * (antibody / fig - 1))
+
+hcw_chk |>
+  tidyr::pivot_wider(
+    id_cols = id,
+    names_from = time,
+    values_from = c(antibody, fig, pct_diff)
+  ) |>
+  dplyr::transmute(
+    "Worker" = id,
+    "Day 20 sim" = round(antibody_20), "Day 20 S5A" = fig_20,
+    "Day 30 sim" = round(antibody_30), "Day 30 S5A" = fig_30,
+    "Day 50 sim" = round(antibody_50), "Day 50 S5A" = fig_50
+  ) |>
+  knitr::kable(caption = "Simulated vs S5 Fig A IgG(S) (AU/mL) for the 12 health care workers.")
+
+# The solve uses the paper's own individual estimates, so the only error is
+# the reading of the figure (about 50 AU/mL on a 0-6000 axis).
+stopifnot(
+  nrow(hcw_chk) == 36L,
+  all(is.finite(hcw_chk$antibody)),
+  abs(median(hcw_chk$pct_diff)) < 3,
+  max(abs(hcw_chk$pct_diff)) < 10
+)
+
+ggplot(hcw, aes(time, antibody)) +
+  geom_line() +
+  geom_point(data = s5a, aes(time, fig), colour = "red") +
+  geom_vline(xintercept = 21, linetype = "dashed") +
+  facet_wrap(~id, ncol = 4) +
+  labs(
+    x = "Days after first vaccination",
+    y = "IgG(S) (AU/mL)",
+    caption = "Replicates S5 Fig A of Nakamura 2024. Red points: values read off the published curves."
+  )
+```
+
+The simulated curves agree with S5 Fig A to within a few percent at every
+reading, including the height of the first-dose plateau (which depends on
+$H_1$, $\eta_1$ and the Hill term) and the decline to day 50 (which depends on
+$m$ and $\mu$). This confirms the structure, the $H_1 \to H_2$ switch, and the
+lag-and-decay encoding of the two doses.
+
+# Cohort: peak, duration and AUC
+
+The paper summarises each cohort participant's reconstructed curve by three
+features (Figure 2A), using a threshold $A_{TH} = 100$ AU/mL: the peak
+$A(t_p)$, the duration $t_e - t_s$ for which the titre stays above $A_{TH}$,
+and the AUC $\int_{t_s}^{t_e} A(s)\,ds$. Participants whose peak never reaches
+$A_{TH}$ get duration and AUC of 0. The features are evaluated over the first
+year after the first dose (the published synthetic data set has no duration
+above 352 days, i.e. 365 days minus the first-dose delay).
+
+The per-participant values of $m$ and $H_2$ are not published. The paper's
+synthetic data set (S1 Data, 3,000 synthetic participants) carries a
+synthetic $m$, $H_2$ and dose interval alongside synthetic peak, duration and
+AUC. Its columns are mutually independent (rank correlations below 0.03), so
+it describes the marginal distributions only: a single synthetic row is not a
+consistent participant. The virtual cohort below therefore draws $m$ and $H_2$
+independently from the 5%-step quantiles of S1 Data, and the dose interval
+from its frequency table, and compares the resulting feature distribution with
+the S1 Data feature quartiles and the medians the paper prints for the real
+cohort.
+
+```{r cohort}
+# S1 Data quantiles at 0, 5, ..., 100% (3,000 synthetic participants)
+q_m <- c(
+  0.0003482, 0.008451, 0.01163, 0.0141, 0.01593, 0.01751, 0.01902, 0.02033,
+  0.02165, 0.02293, 0.02415, 0.02509, 0.02645, 0.02782, 0.02917, 0.03039,
+  0.0318, 0.03313, 0.03519, 0.03775, 0.07509
+)
+q_h2 <- c(
+  4.858, 731.3, 1214, 1488, 1690, 1902, 2073, 2236, 2378, 2501, 2609, 2728,
+  2860, 2994, 3133, 3294, 3638, 5101, 6178, 7624, 30610
+)
+interval_days <- c(15:36, 38:40)
+interval_n <- c(
+  1, 2, 1, 15, 55, 15, 1697, 150, 81, 95, 93, 211, 192, 160, 86, 54,
+  35, 20, 20, 10, 3, 1, 1, 1, 1
+)
+stopifnot(sum(interval_n) == 3000L)
+
+n_sub <- 200L
+probs <- seq(0, 1, by = 0.05)
+set.seed(20240503)
+u_m <- sample((seq_len(n_sub) - 0.5) / n_sub)
+u_h2 <- sample((seq_len(n_sub) - 0.5) / n_sub)
+cohort_params <- data.frame(
+  id = seq_len(n_sub),
+  hill = approx(probs, q_m, xout = u_m)$y,
+  lkin = log(approx(probs, q_h2, xout = u_h2)$y),
+  tau2 = sample(interval_days, n_sub, replace = TRUE, prob = interval_n)
+)
+
+cohort_events <- dplyr::bind_rows(
+  data.frame(id = cohort_params$id, time = 0, amt = 100, cmt = "mrna1", evid = 1L),
+  data.frame(id = cohort_params$id, time = cohort_params$tau2, amt = 100, cmt = "mrna2", evid = 1L),
+  tidyr::expand_grid(id = cohort_params$id, time = 0:365) |>
+    dplyr::mutate(amt = 0, cmt = "antibody", evid = 0L)
+) |>
+  dplyr::arrange(id, time, dplyr::desc(evid)) |>
+  dplyr::mutate(cohort = "Fukushima (S1 Data marginals)")
+
+cohort <- rxode2::rxSolve(
+  mod_typ,
+  cohort_events,
+  params = cohort_params[, c("id", "hill", "lkin")],
+  addlKeepsCov = FALSE,
+  keep = "cohort",
+  returnType = "data.frame"
+)
+stopifnot(all(is.finite(cohort$antibody)))
+
+ggplot(cohort, aes(time, antibody, group = id)) +
+  geom_line(alpha = 0.3, colour = "grey40") +
+  scale_y_log10(limits = c(1, 1e5)) +
+  geom_vline(xintercept = 21, linetype = "dashed") +
+  labs(
+    x = "Days after first vaccination",
+    y = "IgG(S) (AU/mL)",
+    caption = "Compare with S5 Fig C of Nakamura 2024 (2,159 reconstructed cohort curves)."
+  )
+```
+
+## Features with PKNCA
+
+The peak is the PKNCA `cmax`. The AUC over $[t_s, t_e]$ is the PKNCA
+`aucint.last` (linear trapezoid) on a per-participant interval running from the first to the
+last day the titre is above $A_{TH}$; the duration is $t_e - t_s$.
+
+```{r pknca}
+athr <- 100
+window <- cohort |>
+  dplyr::filter(antibody > athr) |>
+  dplyr::group_by(cohort, id) |>
+  dplyr::summarise(start = min(time), end = max(time), .groups = "drop")
+
+conc_obj <- PKNCA::PKNCAconc(
+  cohort |>
+    dplyr::filter(!is.na(antibody)) |>
+    dplyr::select(cohort, id, time, antibody),
+  antibody ~ time | cohort / id
+)
+dose_obj <- PKNCA::PKNCAdose(
+  cohort_events |>
+    dplyr::filter(evid == 1L, cmt == "mrna1") |>
+    dplyr::select(cohort, id, time, amt),
+  amt ~ time | cohort + id
+)
+intervals <- dplyr::bind_rows(
+  window |> dplyr::mutate(aucint.last = TRUE, cmax = FALSE),
+  cohort_params |>
+    dplyr::transmute(
+      cohort = "Fukushima (S1 Data marginals)", id,
+      start = 0, end = 365, aucint.last = FALSE, cmax = TRUE
+    )
+)
+nca <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  conc_obj, dose_obj,
+  intervals = intervals,
+  options = list(auc.method = "linear")
+))
+nca_res <- as.data.frame(nca$result)
+
+features <- cohort_params |>
+  dplyr::select(id) |>
+  dplyr::left_join(
+    nca_res |> dplyr::filter(PPTESTCD == "cmax") |> dplyr::select(id, peak = PPORRES),
+    by = "id"
+  ) |>
+  dplyr::left_join(
+    nca_res |> dplyr::filter(PPTESTCD == "aucint.last") |> dplyr::select(id, auc = PPORRES),
+    by = "id"
+  ) |>
+  dplyr::left_join(window |> dplyr::select(id, start, end), by = "id") |>
+  dplyr::mutate(
+    duration = dplyr::if_else(is.na(start), 0, end - start),
+    auc = dplyr::if_else(is.na(auc), 0, auc)
+  )
+stopifnot(nrow(features) == n_sub, all(is.finite(features$peak)))
+```
+
+```{r feature-table}
+q3 <- function(x) stats::quantile(x, c(0.25, 0.5, 0.75), names = FALSE)
+feature_cmp <- tibble::tibble(
+  feature = rep(c("Peak (AU/mL)", "Duration (day)", "AUC (AU/mL x day)"), each = 3),
+  quantile = rep(c("25%", "50%", "75%"), 3),
+  simulated = c(q3(features$peak), q3(features$duration), q3(features$auc)),
+  s1_data = c(745.6, 1311, 2040, 140, 219, 287, 59120, 94910, 161500)
+) |>
+  dplyr::mutate(pct_diff = 100 * (simulated / s1_data - 1))
+
+feature_cmp |>
+  dplyr::mutate(simulated = signif(simulated, 4), pct_diff = round(pct_diff, 1)) |>
+  dplyr::rename(
+    "Feature" = feature, "Quantile" = quantile, "Simulated" = simulated,
+    "S1 Data" = s1_data, "Difference (%)" = pct_diff
+  ) |>
+  knitr::kable(caption = "Feature quartiles: virtual cohort vs the synthetic data set (S1 Data).")
+```
+
+```{r paper-medians}
+nm95 <- function(x) {
+  p95 <- stats::quantile(x, 0.95, names = FALSE)
+  stats::median(x[x <= p95]) / p95
+}
+paper_cmp <- tibble::tibble(
+  metric = c(
+    "Median log10 peak (Fig 3A cutoff)",
+    "Median duration, day (Fig 3A cutoff)",
+    "Normalised median peak (Fig 2B)",
+    "Normalised median duration (Fig 2B)",
+    "Normalised median AUC (Fig 2B)",
+    "Share with peak below ATH (Results: 89 of 2,407)"
+  ),
+  simulated = c(
+    stats::median(log10(features$peak)),
+    stats::median(features$duration),
+    nm95(features$peak),
+    nm95(features$duration),
+    nm95(features$auc),
+    mean(features$peak < athr)
+  ),
+  paper = c(2.94, 208, 0.33, 0.58, 0.36, 89 / 2407)
+)
+paper_cmp |>
+  dplyr::mutate(simulated = signif(simulated, 3), paper = signif(paper, 3)) |>
+  dplyr::rename("Metric" = metric, "Simulated" = simulated, "Paper" = paper) |>
+  knitr::kable(caption = "Virtual cohort vs the medians printed for the real cohort. Fig 2B values were read off the box plots.")
+
+stopifnot(
+  # Duration depends on m, mu and the delays together; a mis-transcribed
+  # parameter moves the median by weeks.
+  abs(stats::median(features$duration) / 208 - 1) < 0.15,
+  # The S1 Data marginals were synthesised from the reconstructed curves, so
+  # the virtual cohort should reproduce their medians.
+  all(abs(feature_cmp$pct_diff[feature_cmp$quantile == "50%"]) < 20)
+)
+```
+
+The virtual cohort matches the S1 Data feature medians to within about 15%
+and the quartiles to within about 20%; its peak distribution is narrower than
+the S1 Data peak column, which is expected when that column was synthesised
+independently of $m$ and $H_2$. It also matches the Figure 3A median duration
+(208 days) and the Figure 2B normalised medians of peak and duration. Three
+comparisons are looser:
+
+* The Figure 3A median peak (log10 2.94, about 870 AU/mL) is lower than the
+  simulated median (log10 about 3.1). The S1 Data peak column has the same
+  median as the simulation (1,311 AU/mL, log10 3.12), so the gap lies between
+  the published synthetic data and the real cohort, not in the model.
+* The simulated normalised median AUC (about 0.17) is about half the
+  Figure 2B value (about 0.36). The S1 Data AUC column itself gives about 0.29 by the same
+  calculation. Normalising by the 95th percentile is sensitive to the upper
+  tail of $H_2$, which the synthetic marginals carry up to 30,610 AU/mL per
+  day, and with 200 virtual participants the 95th percentile rests on about
+  ten of them.
+* Fewer virtual participants than real ones peak below $A_{TH}$ (about 1.5%
+  vs 89 of 2,407, 3.7%). The lowest 5% of the S1 Data $H_2$ column, which
+  drives these, is only coarsely represented by the 5%-step quantile grid.
+
+# Assumptions and deviations
+
+* **Interindividual variability.** The Methods state that $\eta$, $H$,
+  $f_{delay}$, $f_{degree}$ and $m$ were log-normally distributed across the
+  12 health care workers, but the variances were not reported. They are
+  encoded as `fixed(0)`, so the model simulates the typical health care
+  worker unless parameters are supplied per subject (as above). The S1 Table
+  gives the 12 individual estimates.
+* **Residual error.** Not reported; `propSd` is `fixed(0)`.
+* **Derived ratios.** $f_{delay}$ and $f_{degree}$ were estimated but S1 Table
+  prints only $\eta_1$, $\eta_2$, $H_1$ and $H_2$. The packaged values are the
+  ratios of the printed population values ($4.11/13.01$ and
+  $1097.69/5786.453$).
+* **Units of $H$.** S1 Table gives AU/mL for $H_1$ and $H_2$. In Eq 7 $H$
+  multiplies a dimensionless Hill fraction and is balanced against $\mu A$, so
+  its units are AU/mL per day. The packaged label states this and, following
+  the package rule for arbitrary assay units, ends in `(unitless)`.
+* **Initial titre.** $A(0) = 0$ (vaccine-naive). Eq 7 does not state an
+  initial condition; any initial titre washes out within days ($\mu$ = 0.88
+  per day), well before the first-dose delay of 13 days.
+* **Dose amount.** The paper fixes $D_1 = D_2 = 100$ ug/0.5 mL for both
+  products, and $K$ was estimated on that scale. Event tables should dose
+  `amt = 100` into `mrna1` (first dose) and `mrna2` (second dose) whatever the
+  product's labelled mRNA content. The model describes the two-dose primary
+  series only; it does not include booster doses or breakthrough infection,
+  which the paper shows raise titres above the predicted curve (S8 Fig).
+* **Cohort fits.** The 2,407 per-participant estimates of $m$ and $H_2$ are not
+  published, and the S1 Data set is synthetic with independent columns. The
+  cohort section uses its marginal distributions only.
+* **Observation name.** The output is the `antibody` state (IgG(S), AU/mL).
+  The package has no registered name for a vaccine-elicited binding-antibody
+  titre in assay units; `nab_activity` is reserved for neutralising activity
+  as a fraction, so the state is declared paper-specific.
+* **Errata.** No correction notice was found for this article (Europe PMC and
+  the article record, checked 2026-12-09).

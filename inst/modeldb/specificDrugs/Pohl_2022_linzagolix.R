@@ -70,11 +70,11 @@ Pohl_2022_linzagolix <- function() {
     ld1 <- log(0.644); label("Duration of the zero-order input into the depot (h)")      # Table 4: D1 0.644 (95% CI 0.314-1.24)
 
     # Allometric exponents -- fixed to their allometric values, not estimated
-    e_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")              # Table 4: "CL/F ~ (weight 58 kg)" 0.75 FIXED; Supporting Information 4.1
-    e_wt_vc <- fixed(1.00); label("Allometric exponent on V2/F (unitless)")              # Table 4: "V2/F ~ (weight 58 kg)" 1.00 FIXED; Supporting Information 4.1
+    cov_wt_cl <- fixed(0.75); label("Allometric exponent on CL/F (unitless)")              # Table 4: "CL/F ~ (weight 58 kg)" 0.75 FIXED; Supporting Information 4.1
+    cov_wt_vc <- fixed(1.00); label("Allometric exponent on V2/F (unitless)")              # Table 4: "V2/F ~ (weight 58 kg)" 1.00 FIXED; Supporting Information 4.1
 
     # Covariate effects
-    e_nonwhite_cl <- 0.08; label("Fractional increase in CL/F for non-Caucasian vs Caucasian reference (unitless)")  # Table 4: "CL/F ~ non-Caucasian" ratio 1.08 (95% CI 1.05-1.12), i.e. a fractional increase of 0.08
+    cov_nonwhite_cl <- 0.08; label("Fractional increase in CL/F for non-Caucasian vs Caucasian reference (unitless)")  # Table 4: "CL/F ~ non-Caucasian" ratio 1.08 (95% CI 1.05-1.12), i.e. a fractional increase of 0.08
 
     # Interindividual variability -- log-normal; Table 4 reports variances
     etalcl ~ 0.0354   # Table 4: IIV-CL/F 0.0354 (95% CI 0.0271-0.0498), shrinkage 16.5%
@@ -84,16 +84,16 @@ Pohl_2022_linzagolix <- function() {
 
     # Residual error -- proportional, study-specific. Table 4 reports variances,
     # so each SD below is the square root of the tabulated value.
-    propSdEdelweiss <- 0.3435; label("Proportional residual SD for EDELWEISS phase 2b data (fraction)")  # Table 4: "EDELWEISS data" variance 0.118 (95% CI 0.0698-0.206); sqrt(0.118) = 0.3435
-    propSdOther     <- 0.1972; label("Proportional residual SD for all other studies (fraction)")        # Table 4: "All other studies" variance 0.0389 (95% CI 0.0309-0.0502); sqrt(0.0389) = 0.1972
+    propSd_edelweiss <- 0.3435; label("Proportional residual SD for EDELWEISS phase 2b data (fraction)")  # Table 4: "EDELWEISS data" variance 0.118 (95% CI 0.0698-0.206); sqrt(0.118) = 0.3435
+    propSd_other     <- 0.1972; label("Proportional residual SD for all other studies (fraction)")        # Table 4: "All other studies" variance 0.0389 (95% CI 0.0309-0.0502); sqrt(0.0389) = 0.1972
   })
 
   model({
     # 1. Individual parameters. Weight is normalised to the 58 kg reference
     #    subject; Caucasian is the typical-value reference so the race effect
     #    enters on (1 - RACE_WHITE).
-    cl <- exp(lcl + etalcl) * (WT / 58)^e_wt_cl * (1 + e_nonwhite_cl * (1 - RACE_WHITE))
-    vc <- exp(lvc + etalvc) * (WT / 58)^e_wt_vc
+    cl <- exp(lcl + etalcl) * (WT / 58)^cov_wt_cl * (1 + cov_nonwhite_cl * (1 - RACE_WHITE))
+    vc <- exp(lvc + etalvc) * (WT / 58)^cov_wt_vc
     q  <- exp(lq)
     vp <- exp(lvp)
     ka <- exp(lka)
@@ -124,7 +124,7 @@ Pohl_2022_linzagolix <- function() {
     # variance"). eta_re is therefore on the log-VARIANCE scale, so it enters
     # the SD as exp(eta_re / 2).
     propSdInd <-
-      (propSdEdelweiss * STUDY_EDELWEISS + propSdOther * (1 - STUDY_EDELWEISS)) *
+      (propSd_edelweiss * STUDY_EDELWEISS + propSd_other * (1 - STUDY_EDELWEISS)) *
       exp(eta_re / 2)
 
     Cc ~ prop(propSdInd)
