@@ -2,6 +2,8 @@
 
 # development version
 
+- Add Shin 2018 EGFR-PYK2-c-Met signalling network QSP ([doi:10.1371/journal.pcbi.1006192](https://doi.org/10.1371/journal.pcbi.1006192)) — in vitro MDA-MB-468 triple-negative breast cancer.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

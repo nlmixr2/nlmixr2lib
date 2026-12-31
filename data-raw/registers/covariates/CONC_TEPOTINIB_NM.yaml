@@ -1,0 +1,29 @@
+names:
+- CONC_TEPOTINIB_NM
+type: continuous
+scope: specific
+units: nM
+description: Static tepotinib concentration in the culture medium (c-Met tyrosine-kinase
+  inhibitor; the Shin 2018 'EMD' / EMD1214063), in nM. Per-condition covariate (the
+  applied well concentration that contacts the cell culture directly; the model has
+  no PK and no time evolution of the drug). Distinct from a state-derived plasma concentration
+  (`Cc`) and from the `CP_<drug>` plasma-PD-driver family.
+source_aliases:
+- alias: EMD
+  note: '`EMD` -- the Shin 2018 shorthand and the SBML-deposit input parameter; enters
+    reactions v9 and v23 through 1/(1 + EMD/Ki9) and 1/(1 + EMD/Ki23).'
+  from: bullet
+- alias: EMD1214063
+  note: EMD1214063 (Apexbio A3388, Shin 2018 Methods) is the development code for the
+    INN tepotinib.
+  from: bullet
+example_models: Shin_2018_egfr_pyk2_cmet_qsp.R
+notes: 'Reference: continuous; the reference is read from the model equations (0 =
+  drug-free well). EMD1214063 is the development code for the INN tepotinib; the registry
+  already carries tepotinib as the canonical drug token (`FORM_TEPOTINIB_*`). Units
+  nM to match the inhibition constants Ki9 (1.66 nM) and Ki23 (13.5 nM). Member of
+  the in-vitro applied-drug-concentration `CONC_<drug>_<units>` family (kinase-inhibitor
+  precedent `CONC_LAPATINIB_NM`).'
+gloss: canonical for static tepotinib (EMD1214063, c-Met inhibitor) concentration in
+  the culture medium
+section: Drug exposure metrics
