@@ -1635,7 +1635,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     "dtype_perpetrator",
     "pb_aag_perpetrator",
     "kperup_perpetrator",
-    "fgp_perpetrator",
+    "sf_permeability_enterocyte_gut_tissue_perpetrator",
     "fabscolon_perpetrator",
     "lagtime_perpetrator",
     "jin_all_perpetrator",
@@ -1665,7 +1665,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     "dtype_perpetrator2",
     "pb_aag_perpetrator2",
     "kperup_perpetrator2",
-    "fgp_perpetrator2",
+    "sf_permeability_enterocyte_gut_tissue_perpetrator2",
     "fabscolon_perpetrator2",
     "lagtime_perpetrator2",
     "jin_all_perpetrator2",
@@ -1840,7 +1840,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Perpetrator drug: Caco-2 apparent permeability (1e-6 cm/s)") # voriconazole.m line 61: DRUG.Papp = 28.1; Table S1 'Papp' 28.1
     kperup_perpetrator <- fixed(0)
     label("Perpetrator drug: uptake-layer to enterocyte permeation rate (0 means 1000 1/h) (1/h)") # voriconazole.m line 64: DRUG.kPerUP = 0.0
-    fgp_perpetrator <- fixed(1)
+    sf_permeability_enterocyte_gut_tissue_perpetrator <- fixed(1)
     label("Perpetrator drug: enterocyte to gut-tissue permeability scalar (unitless)") # voriconazole.m line 73: DRUG.GUPermScalar = 1.0
     fabscolon_perpetrator <- fixed(1)
     label("Perpetrator drug: colonic absorption switch (1 on; 0 off) (unitless)") # voriconazole.m line 70: DRUG.FabsColon = 1.0
@@ -1958,7 +1958,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     label("Second perpetrator drug: Caco-2 apparent permeability (1e-6 cm/s)") # rifampicin.m line 63: DRUG.Papp = 1.472
     kperup_perpetrator2 <- fixed(3)
     label("Second perpetrator drug: uptake-layer to enterocyte permeation rate (0 means 1000 1/h) (1/h)") # rifampicin.m line 66: DRUG.kPerUP = 3.0
-    fgp_perpetrator2 <- fixed(1)
+    sf_permeability_enterocyte_gut_tissue_perpetrator2 <- fixed(1)
     label("Second perpetrator drug: enterocyte to gut-tissue permeability scalar (unitless)") # rifampicin.m line 75: DRUG.GUPermScalar = 1.0
     fabscolon_perpetrator2 <- fixed(1)
     label("Second perpetrator drug: colonic absorption switch (1 on; 0 off) (unitless)") # rifampicin.m line 72: DRUG.FabsColon = 1.0
@@ -3783,7 +3783,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     d/dt(other_iw_perpetrator) <- clin_other_perpetrator * jin_all_perpetrator * ce_other_perpetrator * fu_other_interstitial_perpetrator - clin_other_perpetrator * ci_other_perpetrator * fu_other_intracellular_perpetrator
     d/dt(gut_vas_perpetrator) <- q_gut * c_arterial_perpetrator - ql_gut * cv_gut_perpetrator - p_gut * fin_all_perpetrator * cv_gut_perpetrator / bpr_perpetrator + (p_gut - l_gut) * ce_gut_perpetrator
     d/dt(gut_ew_perpetrator) <- p_gut * fin_all_perpetrator * cv_gut_perpetrator / bpr_perpetrator - (p_gut - l_gut) * ce_gut_perpetrator - l_gut * ce_gut_perpetrator +
-      clin_gut_perpetrator * fgp_perpetrator * fu_gut_intracellular_perpetrator * (cent_duodenum_perpetrator + cent_jejunum_perpetrator + cent_ileum_perpetrator + cent_colon_perpetrator)
+      clin_gut_perpetrator * sf_permeability_enterocyte_gut_tissue_perpetrator * fu_gut_intracellular_perpetrator * (cent_duodenum_perpetrator + cent_jejunum_perpetrator + cent_ileum_perpetrator + cent_colon_perpetrator)
     d/dt(liver_vas_perpetrator) <- ql_gut * cv_gut_perpetrator + ql_spleen * cv_spleen_perpetrator + ql_pancreas * cv_pancreas_perpetrator + (q_ha + q_by) * c_arterial_perpetrator -
       ql_liver * cv_liver_perpetrator - p_liver * fin_all_perpetrator * cv_liver_perpetrator / bpr_perpetrator + (p_liver - l_liver) * ce_liver_perpetrator
     d/dt(liver_ew_perpetrator) <- p_liver * fin_all_perpetrator * cv_liver_perpetrator / bpr_perpetrator - (p_liver - l_liver) * ce_liver_perpetrator - l_liver * ce_liver_perpetrator -
@@ -3815,13 +3815,13 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     d/dt(jejunum_uptake_perpetrator) <- clab_jejunum_perpetrator * jejunum_perpetrator / vflu_jejunum - kperup_eff_perpetrator * jejunum_uptake_perpetrator
     d/dt(ileum_uptake_perpetrator) <- clab_ileum_perpetrator * ileum_perpetrator / vflu_ileum - kperup_eff_perpetrator * ileum_uptake_perpetrator
     d/dt(colon_uptake_perpetrator) <- clab_colon_perpetrator * colon_perpetrator / vflu_colon - kperup_eff_perpetrator * colon_uptake_perpetrator
-    d/dt(duodenum_enterocyte_perpetrator) <- kperup_eff_perpetrator * duodenum_uptake_perpetrator - clin_gut_perpetrator * fgp_perpetrator * cent_duodenum_perpetrator * fu_gut_intracellular_perpetrator -
+    d/dt(duodenum_enterocyte_perpetrator) <- kperup_eff_perpetrator * duodenum_uptake_perpetrator - clin_gut_perpetrator * sf_permeability_enterocyte_gut_tissue_perpetrator * cent_duodenum_perpetrator * fu_gut_intracellular_perpetrator -
       clmet_duodenum_perpetrator * cent_duodenum_perpetrator * fu_gut_intracellular_perpetrator
-    d/dt(jejunum_enterocyte_perpetrator) <- kperup_eff_perpetrator * jejunum_uptake_perpetrator - clin_gut_perpetrator * fgp_perpetrator * cent_jejunum_perpetrator * fu_gut_intracellular_perpetrator -
+    d/dt(jejunum_enterocyte_perpetrator) <- kperup_eff_perpetrator * jejunum_uptake_perpetrator - clin_gut_perpetrator * sf_permeability_enterocyte_gut_tissue_perpetrator * cent_jejunum_perpetrator * fu_gut_intracellular_perpetrator -
       clmet_jejunum_perpetrator * cent_jejunum_perpetrator * fu_gut_intracellular_perpetrator
-    d/dt(ileum_enterocyte_perpetrator) <- kperup_eff_perpetrator * ileum_uptake_perpetrator - clin_gut_perpetrator * fgp_perpetrator * cent_ileum_perpetrator * fu_gut_intracellular_perpetrator -
+    d/dt(ileum_enterocyte_perpetrator) <- kperup_eff_perpetrator * ileum_uptake_perpetrator - clin_gut_perpetrator * sf_permeability_enterocyte_gut_tissue_perpetrator * cent_ileum_perpetrator * fu_gut_intracellular_perpetrator -
       clmet_ileum_perpetrator * cent_ileum_perpetrator * fu_gut_intracellular_perpetrator
-    d/dt(colon_enterocyte_perpetrator) <- kperup_eff_perpetrator * colon_uptake_perpetrator - clin_gut_perpetrator * fgp_perpetrator * cent_colon_perpetrator * fu_gut_intracellular_perpetrator
+    d/dt(colon_enterocyte_perpetrator) <- kperup_eff_perpetrator * colon_uptake_perpetrator - clin_gut_perpetrator * sf_permeability_enterocyte_gut_tissue_perpetrator * cent_colon_perpetrator * fu_gut_intracellular_perpetrator
     d/dt(a_feces_perpetrator) <- colon_perpetrator / t_colon
     # Enzyme turnover, relative to baseline abundance (1 = baseline).
     d/dt(enzyme_cyp3a4_liver_perpetrator) <- 0.0077 * (1 + ind_cyp3a4_perpetrator) - (0.0077 + mbi_cyp3a4_perpetrator) * enzyme_cyp3a4_liver_perpetrator
@@ -3903,7 +3903,7 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     d/dt(other_iw_perpetrator2) <- clin_other_perpetrator2 * jin_all_perpetrator2 * ce_other_perpetrator2 * fu_other_interstitial_perpetrator2 - clin_other_perpetrator2 * ci_other_perpetrator2 * fu_other_intracellular_perpetrator2
     d/dt(gut_vas_perpetrator2) <- q_gut * c_arterial_perpetrator2 - ql_gut * cv_gut_perpetrator2 - p_gut * fin_all_perpetrator2 * cv_gut_perpetrator2 / bpr_perpetrator2 + (p_gut - l_gut) * ce_gut_perpetrator2
     d/dt(gut_ew_perpetrator2) <- p_gut * fin_all_perpetrator2 * cv_gut_perpetrator2 / bpr_perpetrator2 - (p_gut - l_gut) * ce_gut_perpetrator2 - l_gut * ce_gut_perpetrator2 +
-      clin_gut_perpetrator2 * fgp_perpetrator2 * fu_gut_intracellular_perpetrator2 * (cent_duodenum_perpetrator2 + cent_jejunum_perpetrator2 + cent_ileum_perpetrator2 + cent_colon_perpetrator2)
+      clin_gut_perpetrator2 * sf_permeability_enterocyte_gut_tissue_perpetrator2 * fu_gut_intracellular_perpetrator2 * (cent_duodenum_perpetrator2 + cent_jejunum_perpetrator2 + cent_ileum_perpetrator2 + cent_colon_perpetrator2)
     d/dt(liver_vas_perpetrator2) <- ql_gut * cv_gut_perpetrator2 + ql_spleen * cv_spleen_perpetrator2 + ql_pancreas * cv_pancreas_perpetrator2 + (q_ha + q_by) * c_arterial_perpetrator2 -
       ql_liver * cv_liver_perpetrator2 - p_liver * fin_all_perpetrator2 * cv_liver_perpetrator2 / bpr_perpetrator2 + (p_liver - l_liver) * ce_liver_perpetrator2
     d/dt(liver_ew_perpetrator2) <- p_liver * fin_all_perpetrator2 * cv_liver_perpetrator2 / bpr_perpetrator2 - (p_liver - l_liver) * ce_liver_perpetrator2 - l_liver * ce_liver_perpetrator2 -
@@ -3935,13 +3935,13 @@ Stader_2021_bictegravir_ddi_pbpk <- function() {
     d/dt(jejunum_uptake_perpetrator2) <- clab_jejunum_perpetrator2 * jejunum_perpetrator2 / vflu_jejunum - kperup_eff_perpetrator2 * jejunum_uptake_perpetrator2
     d/dt(ileum_uptake_perpetrator2) <- clab_ileum_perpetrator2 * ileum_perpetrator2 / vflu_ileum - kperup_eff_perpetrator2 * ileum_uptake_perpetrator2
     d/dt(colon_uptake_perpetrator2) <- clab_colon_perpetrator2 * colon_perpetrator2 / vflu_colon - kperup_eff_perpetrator2 * colon_uptake_perpetrator2
-    d/dt(duodenum_enterocyte_perpetrator2) <- kperup_eff_perpetrator2 * duodenum_uptake_perpetrator2 - clin_gut_perpetrator2 * fgp_perpetrator2 * cent_duodenum_perpetrator2 * fu_gut_intracellular_perpetrator2 -
+    d/dt(duodenum_enterocyte_perpetrator2) <- kperup_eff_perpetrator2 * duodenum_uptake_perpetrator2 - clin_gut_perpetrator2 * sf_permeability_enterocyte_gut_tissue_perpetrator2 * cent_duodenum_perpetrator2 * fu_gut_intracellular_perpetrator2 -
       clmet_duodenum_perpetrator2 * cent_duodenum_perpetrator2 * fu_gut_intracellular_perpetrator2
-    d/dt(jejunum_enterocyte_perpetrator2) <- kperup_eff_perpetrator2 * jejunum_uptake_perpetrator2 - clin_gut_perpetrator2 * fgp_perpetrator2 * cent_jejunum_perpetrator2 * fu_gut_intracellular_perpetrator2 -
+    d/dt(jejunum_enterocyte_perpetrator2) <- kperup_eff_perpetrator2 * jejunum_uptake_perpetrator2 - clin_gut_perpetrator2 * sf_permeability_enterocyte_gut_tissue_perpetrator2 * cent_jejunum_perpetrator2 * fu_gut_intracellular_perpetrator2 -
       clmet_jejunum_perpetrator2 * cent_jejunum_perpetrator2 * fu_gut_intracellular_perpetrator2
-    d/dt(ileum_enterocyte_perpetrator2) <- kperup_eff_perpetrator2 * ileum_uptake_perpetrator2 - clin_gut_perpetrator2 * fgp_perpetrator2 * cent_ileum_perpetrator2 * fu_gut_intracellular_perpetrator2 -
+    d/dt(ileum_enterocyte_perpetrator2) <- kperup_eff_perpetrator2 * ileum_uptake_perpetrator2 - clin_gut_perpetrator2 * sf_permeability_enterocyte_gut_tissue_perpetrator2 * cent_ileum_perpetrator2 * fu_gut_intracellular_perpetrator2 -
       clmet_ileum_perpetrator2 * cent_ileum_perpetrator2 * fu_gut_intracellular_perpetrator2
-    d/dt(colon_enterocyte_perpetrator2) <- kperup_eff_perpetrator2 * colon_uptake_perpetrator2 - clin_gut_perpetrator2 * fgp_perpetrator2 * cent_colon_perpetrator2 * fu_gut_intracellular_perpetrator2
+    d/dt(colon_enterocyte_perpetrator2) <- kperup_eff_perpetrator2 * colon_uptake_perpetrator2 - clin_gut_perpetrator2 * sf_permeability_enterocyte_gut_tissue_perpetrator2 * cent_colon_perpetrator2 * fu_gut_intracellular_perpetrator2
     d/dt(a_feces_perpetrator2) <- colon_perpetrator2 / t_colon
     # Enzyme turnover, relative to baseline abundance (1 = baseline).
     d/dt(enzyme_cyp3a4_liver_perpetrator2) <- 0.0077 * (1 + ind_cyp3a4_perpetrator2) - (0.0077 + mbi_cyp3a4_perpetrator2) * enzyme_cyp3a4_liver_perpetrator2

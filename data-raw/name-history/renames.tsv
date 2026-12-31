@@ -19543,3 +19543,5 @@ short-names		vandenMaagdenberg_2025_a2ar_tme_qsp	parameter	kln	kin_max_tcell_nai
 short-names		vandenMaagdenberg_2025_a2ar_tme_qsp	parameter	tsr	ec50_antigen_immunosuppression	antigen level giving half-maximal cellular immunosuppression
 short-names		vanderGaag_2025_osimertinib_pbpk	parameter	kabc	kassociation_acidic_phospholipid	association constant of bases with acidic phospholipids
 short-names		vanderGaag_2025_osimertinib_pbpk	parameter	logpv	logp_vegetable_oil	log10 vegetable oil:water partition coefficient
+short-names		Stader_2021_bictegravir_ddi_pbpk	parameter	fgp_perpetrator	sf_permeability_enterocyte_gut_tissue_perpetrator	perpetrator-slot sibling of the renamed victim parameter
+short-names		Stader_2021_bictegravir_ddi_pbpk	parameter	fgp_perpetrator2	sf_permeability_enterocyte_gut_tissue_perpetrator2	perpetrator-slot sibling of the renamed victim parameter
