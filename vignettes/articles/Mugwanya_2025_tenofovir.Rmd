@@ -110,6 +110,7 @@ mod_typ <- rxode2::zeroRe(mod)
 rxode2::rxSetSeed(20251)
 sim_study <- rxode2::rxSolve(mod, events = events_study, keep = "arm") |> as.data.frame()
 sim_ss <- rxode2::rxSolve(mod, events = events_ss, keep = "arm") |> as.data.frame()
+stopifnot(!anyNA(sim_study$Cc), !anyNA(sim_ss$Cc))
 
 one_per_arm <- events_ss |> group_by(arm) |> filter(id == min(id)) |> ungroup()
 typ_ss <- rxode2::rxSolve(mod_typ, events = one_per_arm, keep = "arm") |> as.data.frame()
@@ -231,8 +232,8 @@ washout half-life is the counterpart of the 17.5-day estimate.
 
 ```{r pknca}
 run_nca <- function(sim, events) {
+  stopifnot(!anyNA(sim$Cc), all(sim$Cc >= -1e-6 * max(sim$Cc)))
   conc <- sim |>
-    filter(!is.na(Cc)) |>
     select(id, time, Cc, arm)
   conc <- bind_rows(conc, conc |> distinct(id, arm) |> mutate(time = 0, Cc = 0)) |>
     distinct(id, arm, time, .keep_all = TRUE) |>
