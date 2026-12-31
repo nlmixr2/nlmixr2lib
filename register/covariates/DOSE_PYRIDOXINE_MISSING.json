@@ -1,0 +1,1 @@
+{"names":["DOSE_PYRIDOXINE_MISSING"],"notes":"Member of the established `<COV>_MISSING` missing-indicator family (`AAG_MISSING`, `ADA_MISSING`, `FED_MISSING`). Shifts the typical log hazard, as `ADA_MISSING` shifts a typical value; set to 0 when simulating patients with a known dose.","models":[{"n":"Court_2021_cycloserine_neuropathy","v":"Court_2021_cycloserine_neuropathy"}]}

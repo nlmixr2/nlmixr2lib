@@ -1,0 +1,1 @@
+{"names":["DOSE_70MG"],"notes":"Zenyatta-study categorical covariate flagging the 70 mg group (lowest dose), modeled as a -15.3% relative change on relative bioavailability. Modeled by Kotani 2022 as `70 mg vs {210 mg, 490 mg}` combined reference.","models":[{"n":"Kotani_2022_astegolimab","v":"Kotani_2022_astegolimab"}]}

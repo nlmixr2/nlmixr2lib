@@ -1,0 +1,1 @@
+{"names":["FORM_LNP_LIPID5"],"notes":"Sibling of `FORM_LNP_SM102` under the `FORM_<drug>_<formulation>` family. Lipid 5 and SM-102 differ only in the position of one ester linker, which is why the two share several parameters but not the liver permeability.","models":[{"n":"Wang_2024_ionizableLipid_rat_pbpk","v":"Wang_2024_rnaLipidNanoparticle"}]}

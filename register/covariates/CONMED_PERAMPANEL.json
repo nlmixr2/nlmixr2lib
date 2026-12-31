@@ -1,0 +1,1 @@
+{"names":["CONMED_PERAMPANEL"],"notes":"Member of the auto-approved `CONMED_<INN>` family. Use [[DOSE_PERAMPANEL_MGD]] instead when the effect scales with the perampanel dose, and [[CP_PERAMPANEL_NGML]] when it scales with the perampanel concentration.","models":[{"n":"Majid_2016_oxcarbazepine","v":"Majid_2016_perampanel_concomitant_aeds"}]}

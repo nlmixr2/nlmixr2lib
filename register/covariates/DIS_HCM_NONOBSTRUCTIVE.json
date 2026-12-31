@@ -1,0 +1,1 @@
+{"names":["DIS_HCM_NONOBSTRUCTIVE"],"notes":"Within-disease subtype indicator in the `DIS_<CONDITION>_<SUBTYPE>` pattern of `DIS_MIGRAINE_CHRONIC`, spelled out rather than abbreviated to the clinical acronym nHCM.","models":[{"n":"Merali_2024_mavacamten_lvef","v":"Merali_2024_mavacamten"},{"n":"Wu_2025_mavacamten_lvef","v":"Wu_2025_mavacamten"}]}

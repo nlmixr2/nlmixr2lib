@@ -1,0 +1,1 @@
+{"names":["STUDY_WANG2018"],"notes":"Selects the study-3 tumor growth rate (0.1/week) and TAM recruitment rate (0.062 cm^3/week). Auto-approved member of the `STUDY_<id>` family. Mutually exclusive with `STUDY_CHEN2021`.","models":[{"n":"Dogra_2024_antimir155_mouse_qsp","v":"Dogra_2024_antimir155_qsp"}]}

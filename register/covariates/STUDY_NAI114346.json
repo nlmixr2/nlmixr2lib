@@ -1,0 +1,1 @@
+{"names":["STUDY_NAI114346"],"notes":"A healthy-volunteer study, so the effect does not enter any patient simulation (Zuo 2020 Discussion); set to 0 for prospective simulations.","aliases":["`Study (NAI114346)` / `STDY` -- Zuo 2020 Table 2 row \"V1/V2 ~ Study (NAI114346)\"; Figure 1 labels it STDY."],"models":[{"n":"Zuo_2020_zanamivir","v":"Zuo_2020_zanamivir"}]}

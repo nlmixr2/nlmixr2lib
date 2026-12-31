@@ -1,0 +1,1 @@
+{"names":["FORM_OXYCODONE_IRLIQUID"],"notes":"Member of the `FORM_<drug>_<formulation>` family; selects the `irliquid` formulation stratum level. Siblings `FORM_OXYCODONE_IRSOLID` and `FORM_OXYCODONE_OC`; reformulated OxyContin is the reference and has no indicator of its own.","models":[{"n":"FDA_2015_oxycodone","v":"FDA_2015_oxycodone"}]}

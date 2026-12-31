@@ -1,0 +1,1 @@
+{"names":["NAPROXEN"],"notes":"MBMA study-arm-level treatment indicator. Specific scope (a per-drug arm indicator).","aliases":["`In` -- used in `Boucher_2018_naproxen_mbma.R` (Boucher 2018 Eqs 3-4)."],"models":[{"n":"Boucher_2018_naproxen_mbma","v":"Boucher_2018_naproxen_mbma"}]}

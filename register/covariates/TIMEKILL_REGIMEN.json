@@ -1,0 +1,1 @@
+{"names":["TIMEKILL_REGIMEN"],"notes":"Drives MERO/COL/CONTR indicator flags inside model(). Source: .mod $INPUT.","aliases":["`TYPE` -- spelling in `Mohamed_2016_colistin_meropenem.R`."],"models":[{"n":"Mohamed_2016_colistin_meropenem","v":"Mohamed_2016_colistin_meropenem"}]}

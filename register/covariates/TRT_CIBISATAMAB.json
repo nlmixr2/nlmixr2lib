@@ -1,0 +1,1 @@
+{"names":["TRT_CIBISATAMAB"],"notes":"Specific scope. Member of the `TRT_<INN>` family, as `TRT_GEFITINIB`. Named for cibisatamab because CEACAM5-TCB has no INN, so the INN-bearing drug is the flagged level.","models":[{"n":"Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk","v":"Eigenmann_2021_cibisatamab_ceacam5tcb_mouse_pbpk"}]}

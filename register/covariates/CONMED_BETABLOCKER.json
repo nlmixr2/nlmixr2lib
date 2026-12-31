@@ -1,0 +1,1 @@
+{"names":["CONMED_BETABLOCKER"],"notes":"Member of the drug-class arm of the `CONMED_<X>` family (`CONMED_STATIN`, `CONMED_CCB`, `CONMED_DIURETIC`, `CONMED_RAS_INHIBITOR`, ...). A model needing a single named agent registers `CONMED_<INN>` instead.","models":[{"n":"Eissing_2027_finerenone_ntprobnp","v":"Eissing_2027_finerenone"}]}

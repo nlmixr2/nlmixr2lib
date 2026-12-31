@@ -1,0 +1,1 @@
+{"names":["LIVER_NTCP_ABUNDANCE"],"notes":"Reference: enters linearly as a scaling ratio. Observed: 0.044-2.51 pmol/mg (median 0.31) in Wegler 2021. Strongly right-skewed (57-fold range in Wegler 2021).","models":[{"n":"Wegler_2021_rosuvastatin_pbpk","v":"Wegler_2021_rosuvastatin_pbpk"}]}

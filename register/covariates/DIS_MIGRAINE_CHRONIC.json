@@ -1,0 +1,1 @@
+{"names":["DIS_MIGRAINE_CHRONIC"],"notes":"See `DIS_MIGRAINE_EPISODIC`. Migraine-population models that fit episodic and chronic migraine as separate models (e.g. `FiedlerKelly_2020_fremanezumab_em.R` / `_cm.R`) do not need these indicators.","models":[{"n":"Baker_2020_eptinezumab","v":"Baker_2020_eptinezumab"},{"n":"Schlachter_2026b_atogepant","v":"Schlachter_2026b_atogepant"}]}

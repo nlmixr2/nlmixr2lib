@@ -1,0 +1,1 @@
+{"names":["CONMED_CISPLATIN"],"notes":"**Carries no dose information** -- a model that needs the cisplatin dose or exposure takes it through a separate column. Distinct from [[CONMED_PLATIN]], which pools any platinum agent, and from [[CONMED_CARBOPLATIN]].","models":[{"n":"Arshad_2020_fluorouracil","v":"Arshad_2020_fluorouracil"}]}

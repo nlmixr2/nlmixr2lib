@@ -1,0 +1,1 @@
+{"names":["CMAXMIC_ENROFLOXACIN"],"notes":"Reference: set to 0 for the drug-free growth control so the sigmoid term vanishes and the predicted change reduces to the zero-exposure value `e0`. Specific scope -- enrofloxacin-specific. Ratio-carrying rationale as for `AUCMIC_ENROFLOXACIN`.","models":[{"n":"Wei_2023_enrofloxacin_cmaxmic","v":"Wei_2023_enrofloxacin_cefquinome"}]}

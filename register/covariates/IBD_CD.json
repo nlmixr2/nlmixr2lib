@@ -1,0 +1,1 @@
+{"names":["IBD_CD"],"notes":"Rosario 2015 models separate typical CLL for UC vs CD and gates the partial-Mayo (UC-only) and SCORE_CDAI (CD-only) disease-activity covariates via this indicator.","aliases":["`DIAGNOSIS`, `DX` (categorical `\"UC\"`/`\"CD\"`) -- derive `IBD_CD = as.integer(DX == \"CD\")`."],"models":[{"n":"Rosario_2015_vedolizumab","v":"Rosario_2015_vedolizumab"}]}

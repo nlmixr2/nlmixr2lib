@@ -1,0 +1,1 @@
+{"names":["SEXF_DONOR"],"notes":"Never substitute the recipient's `SEXF`; donor-recipient sex mismatch, if a model needs it, is derived from the two columns.","models":[{"n":"Kosinski_2023_kidneyTransplant_egfr","v":"Kosinski_2023_kidneyTransplant_egfr"}]}

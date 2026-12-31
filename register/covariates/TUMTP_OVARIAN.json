@@ -1,0 +1,1 @@
+{"names":["TUMTP_OVARIAN"],"notes":"Member of the auto-approved `TUMTP_<type>` family; follows the `TUMTP_BREAST` decomposition pattern. A given subject can have at most one of the `TUMTP_<GROUP>` indicators set to 1; all-zero means the reference group.","models":[{"n":"Sterle_2024_olaparib_hb","v":"Sterle_2024_olaparib"}]}

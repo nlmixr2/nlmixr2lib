@@ -1,0 +1,1 @@
+{"names":["FORM_IMEGLIMIN_CONVENTIONAL_TABLET"],"notes":"Member of the `FORM_<drug>_<formulation>` family. Mutually exclusive with `FORM_CAPSULE` in the Tomita 2022 dataset.","models":[{"n":"Tomita_2022_imeglimin","v":"Tomita_2022_imeglimin"}]}

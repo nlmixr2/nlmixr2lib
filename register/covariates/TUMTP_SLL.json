@@ -1,0 +1,1 @@
+{"names":["TUMTP_SLL"],"notes":"Follows the `TUMTP_<type>` decomposition pattern. Mutually exclusive with `TUMTP_CLL` when a paper keeps the two as separate levels; see the `TUMTP_CLL` notes for the pooled case.","models":[{"n":"Jamois_2019_obinutuzumab","v":"Jamois_2019_obinutuzumab"},{"n":"Gibiansky_2019_obinutuzumab","v":"Gibiansky_2019_obinutuzumab"}]}

@@ -1,0 +1,1 @@
+{"names":["REGION_BELAVISTA"],"notes":"The two-word place name is run together without a separator so the canonical stays a single token, matching `REGION_EASTASIA` and `REGION_ASIAPACIFIC`. Nested inside `REGION_MOZAMBIQUE`.","models":[{"n":"deKock_2018_sulfadoxinePyrimethamine","v":"deKock_2018_sulfadoxinePyrimethamine"}]}

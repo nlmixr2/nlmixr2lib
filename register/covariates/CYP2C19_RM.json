@@ -1,0 +1,1 @@
+{"names":["CYP2C19_RM"],"notes":"The companion that the `CYP2C19_UM` Notes reserved for papers that split `*1/*17` from `*17/*17`. A paper that pools `*1/*17` with `*17/*17` should use `CYP2C19_UM` alone and say so in the model's `covariateData` notes.","models":[{"n":"Chang_2024_mavacamten","v":"Chang_2024_mavacamten"},{"n":"Li_2017_voriconazole","v":"Li_2017_voriconazole"}]}

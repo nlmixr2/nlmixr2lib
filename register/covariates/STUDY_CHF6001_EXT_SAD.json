@@ -1,0 +1,1 @@
+{"names":["STUDY_CHF6001_EXT_SAD"],"notes":"Member of the `STUDY_<id>` auto-approve family. Captures a cohort imbalance in baseline QTcF (Jolling 2019 Table S1 mean 422.61 ms versus 398.6-408.7 ms in the other three parts), not a design effect.","models":[{"n":"Jolling_2019_tanimilast_QTcF","v":"Jolling_2019_tanimilast_QTc"}]}

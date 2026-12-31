@@ -1,0 +1,1 @@
+{"names":["FORM_OXYCODONE_OC"],"notes":"Sibling of `FORM_OXYCODONE_IRLIQUID`, whose Notes apply here; selects the `oc` level.","aliases":["`OC` -- formulation label of the sponsor's Equation 10 and Table 10."],"models":[{"n":"FDA_2015_oxycodone","v":"FDA_2015_oxycodone"}]}

@@ -1,0 +1,1 @@
+{"names":["INSULIN_BOLUS_MULTIPLE"],"notes":"Distinct from `MULTI_DOSE` (record within a repeated-dose regimen after its first dose): this flags several boluses around one meal.","models":[{"n":"Goudie_2015_insulinAspart","v":"Goudie_2015_insulinAspart"}]}

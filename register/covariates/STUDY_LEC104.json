@@ -1,0 +1,1 @@
+{"names":["STUDY_LEC104"],"notes":"Sibling of `STUDY_LEC101` and `STUDY_LEC201`; see `STUDY_LEC101` for the reference-category caution.","aliases":["`STUD` -- the study column in Hayato 2022 supplement Model S1 (`$ERROR`: `IF (STUD.EQ.104) Y = W + W*ERR(2)`)."],"models":[{"n":"Hayato_2022_lecanemab","v":"Hayato_2022_lecanemab"}]}

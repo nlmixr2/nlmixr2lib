@@ -1,0 +1,1 @@
+{"names":["TRANSDUCED_FRAC"],"notes":"Reference: continuous; the reference is read from the model equations","aliases":["`initially_transduced_cells` -- spelling in `Li_2026_etranacogene.R`."],"models":[{"n":"Li_2026_etranacogene","v":"Li_2026_etranacogene"}]}

@@ -1,0 +1,1 @@
+{"names":["FORM_BREPOCITINIB_CREAM1PCT"],"notes":"Sibling of `FORM_BREPOCITINIB_CREAM0P1PCT`; same family and caveats.","aliases":["`Strength` -- level '1.0%' of the Maleki 2024 Monolix covariate; `FORM_BREPOCITINIB_CREAM1PCT = as.integer(Strength == '1.0%')`."],"models":[{"n":"Maleki_2024b_brepocitinib","v":"Maleki_2024b_brepocitinib"}]}

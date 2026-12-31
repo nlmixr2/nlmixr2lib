@@ -1,0 +1,1 @@
+{"names":["BCVA_LOGMAR_WORSE_EYE"],"notes":"Reference: continuous; entered uncentred in the founding model. See `BCVA_LOGMAR_BETTER_EYE` and `SCORE_BCVA`.","models":[{"n":"Papathanasiou_2026_belantamab_bcva_2050_one_eye","v":"Papathanasiou_2026_belantamab_exposure_response"}]}

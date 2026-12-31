@@ -1,0 +1,1 @@
+{"names":["MEAL_BREASTMILK"],"notes":"Bonner 2015 Table 3 theta_Breast_milk = 0.959. Mutually exclusive with the other MEAL_* indicators.","models":[{"n":"Bonner_2015_gastric_emptying","v":"Bonner_2015_gastric_emptying"}]}

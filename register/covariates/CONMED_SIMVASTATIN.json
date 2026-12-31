@@ -1,0 +1,1 @@
+{"names":["CONMED_SIMVASTATIN"],"notes":"Distinct from `CONMED_SMV_DOSE` (continuous mg/day).","aliases":["`Simvastatin` -- Jadhav 2023 Table 2 covariate row name.","`SIMVA`, `SMV` -- common dataset abbreviations."],"models":[{"n":"Jadhav_2023_bempedoicAcid","v":"Jadhav_2023_bempedoicAcid"},{"n":"Jadhav_2023_bempedoicAcid_ldlc","v":"Jadhav_2023_bempedoicAcid"}]}

@@ -1,0 +1,1 @@
+{"names":["PREMENOPAUSAL"],"notes":"Set to 0 for men. A model that separates peri- from premenopausal status should register a sibling rather than recode this indicator.","aliases":["`MENOPAUSAL` (pre/peri vs post) -- Cerou 2024 Table 3 and Figure 3."],"models":[{"n":"Cerou_2024_amcenestrant","v":"Cerou_2024_amcenestrant"}]}

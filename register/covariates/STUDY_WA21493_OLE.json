@@ -1,0 +1,1 @@
+{"names":["STUDY_WA21493_OLE"],"notes":"Member of the `STUDY_<id>` auto-approve family. The source data set reset time to zero at the start of the OLE, so a model using it needs the OLE simulated with its own time origin. Set 0 when simulating treatment-naive patients.","models":[{"n":"Gibiansky_2021_ocrelizumab","v":"Gibiansky_2021_ocrelizumab"}]}

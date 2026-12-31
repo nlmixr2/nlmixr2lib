@@ -1,0 +1,1 @@
+{"names":["RESP_RESPONDER"],"notes":"Sibling of `RESP_SD` and `RESP_NONPDCR`. Explicitly `RESPONDER` rather than `CRPR` because responder-vs-other is the clinically meaningful contrast used by the source paper's OS sub-model.","models":[{"n":"Terranova_2022_TGD_OS_gastric","v":"Terranova_2022_TGD_OS_gastric"}]}

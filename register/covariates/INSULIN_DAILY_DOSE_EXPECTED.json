@@ -1,0 +1,1 @@
+{"names":["INSULIN_DAILY_DOSE_EXPECTED"],"notes":"Reference: enters as a centred linear effect. Reference value observed: 55 U/day (Goudie 2015 Table 1 mean, SD 18). Distinct from `INSDOSE_BL` (actual baseline daily dose per kg, U/kg/day). The paper does not say how the expected dose was derived.","models":[{"n":"Goudie_2015_insulinAspart","v":"Goudie_2015_insulinAspart"}]}

@@ -1,0 +1,1 @@
+{"names":["DIS_MDS"],"notes":"Use `DIS_MDS` (rather than the combined `DIS_MDS_AML`) when the source paper separates MDS from AML as distinct indicators. Scope: specific because the disease-pooling reference category is paper-defined.","models":[{"n":"Xu_2023_MBG453","v":"Xu_2023_MBG453"}]}

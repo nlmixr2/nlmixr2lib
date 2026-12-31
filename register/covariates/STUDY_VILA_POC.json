@@ -1,0 +1,1 @@
+{"names":["STUDY_VILA_POC"],"notes":"Well-formed member of the auto-approved `STUDY_<id>` canonical family. Selects the lower proportional residual error of the PoC study (23.5% vs 30.8%), attributed to supervised, morning, fasted dosing. Set to 0 to simulate patients.","models":[{"n":"Sutter_2022_vilaprisan","v":"Sutter_2022_vilaprisan"}]}

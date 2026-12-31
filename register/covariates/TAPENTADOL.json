@@ -1,0 +1,1 @@
+{"names":["TAPENTADOL"],"notes":"MBMA study-arm-level treatment indicator, sibling of `NAPROXEN` and `TRAMADOL` in the per-drug MBMA arm-indicator family. Specific scope. Pairs with `TRAMADOL` in the Mercier 2014 extraction; the two are mutually exclusive per arm.","models":[{"n":"Mercier_2014_tramadol_tapentadol_mbma","v":"Mercier_2014_tramadol_tapentadol"}]}

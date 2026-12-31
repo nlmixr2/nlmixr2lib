@@ -1,0 +1,1 @@
+{"names":["DENV_SEROTYPE3"],"notes":"Dengue-specific. See [[DENV_SEROTYPE1]].","aliases":["`SERO` (four-level 1-4; `DENV_SEROTYPE3 = (SERO == 3)`) -- used in `Ding_2024_ivermectin.R`."],"models":[{"n":"Ding_2024_ivermectin","v":"Ding_2024_ivermectin"}]}

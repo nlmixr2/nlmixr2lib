@@ -1,0 +1,1 @@
+{"names":["CONMED_AZA"],"notes":"Thiopurine immunomodulator used as maintenance therapy in IBD. Standard convention is baseline-use-only, but time-varying use is permitted; document per-model.","aliases":["`AZA` -- used in `Rosario_2015_vedolizumab.R`."],"models":[{"n":"Rosario_2015_vedolizumab","v":"Rosario_2015_vedolizumab"}]}

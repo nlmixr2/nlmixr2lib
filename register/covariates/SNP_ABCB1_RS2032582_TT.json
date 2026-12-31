@@ -1,0 +1,1 @@
+{"names":["SNP_ABCB1_RS2032582_TT"],"notes":"Zhang 2018 Table 2 pools TT with AA and TA into a single 17-subject (32.08%) row, so the TT-only count is not recoverable from the publication. Always used together with the other four members of the family.","models":[{"n":"Zhang_2018_sunitinib","v":"Zhang_2018_sunitinib"}]}

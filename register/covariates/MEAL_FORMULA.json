@@ -1,0 +1,1 @@
+{"names":["MEAL_FORMULA"],"notes":"Bonner 2015 Table 3 theta_Form = 1.15. Mutually exclusive with the other MEAL_* indicators.","aliases":["`formula` -- source spelling in `Bonner_2015_gastric_emptying.R`; no value transformation."],"models":[{"n":"Bonner_2015_gastric_emptying","v":"Bonner_2015_gastric_emptying"}]}

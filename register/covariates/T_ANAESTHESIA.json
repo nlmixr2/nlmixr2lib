@@ -1,0 +1,1 @@
+{"names":["T_ANAESTHESIA"],"notes":"Reference: enters an exponential decay term. Reference values observed: 7 min (Dings 2026 typical parturient). General scope.","aliases":["`TIMEAN` -- Dings 2026 Eq. A11 symbol; same orientation and units, no transformation."],"models":[{"n":"Dings_2026_cafedrine_theodrenaline_ephedrine","v":"Dings_2026_cafedrine_theodrenaline_ephedrine"}]}

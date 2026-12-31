@@ -1,0 +1,1 @@
+{"names":["TIMEKILL_EXPERIMENT"],"notes":"Drives the dynamic-system growth-rate scaling KGDxS = 1 + THETA(35) when TIMEKILL_EXPERIMENT > 18; KGDxS = 1 otherwise. Source: .mod $PK lines 126-127.","aliases":["`ID2` -- spelling in `Mohamed_2016_colistin_meropenem.R`."],"models":[{"n":"Mohamed_2016_colistin_meropenem","v":"Mohamed_2016_colistin_meropenem"}]}

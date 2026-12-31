@@ -1,0 +1,1 @@
+{"names":["STUDY_201410"],"notes":"Well-formed member of the auto-approved `STUDY_<id>` family. The control stream defines the starting-dialysis population by study, so the indicator is also the model's incident-dialysis switch; the dialysis modality comes from `RRT_HEMODIAL_STATUS` / `PERIT_DIAL`.","models":[{"n":"Mahar_2025_daprodustat","v":"Mahar_2025_daprodustat"}]}

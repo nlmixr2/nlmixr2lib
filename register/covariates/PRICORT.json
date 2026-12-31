@@ -1,0 +1,1 @@
+{"names":["PRICORT"],"notes":"Ma 2020 applies it as a multiplicative effect of the form `param * theta^PRICORT` in both DAS28-CRP and ANC PD models. Generally applicable clinical-history indicator.","models":[{"n":"Ma_2020_sarilumab_das28crp","v":"Ma_2020_sarilumab_das28crp"},{"n":"Ma_2020_sarilumab_anc","v":"Ma_2020_sarilumab_anc"}]}

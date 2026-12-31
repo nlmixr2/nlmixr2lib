@@ -1,0 +1,1 @@
+{"names":["MEAL_B"],"notes":"Specific scope; mutually exclusive with `MEAL_A`, `MEAL_C`, `MEAL_D`. See `MEAL_A` notes for the per-dose-record indicator pattern.","models":[{"n":"Zvada_2010_rifapentine","v":"Zvada_2010_rifapentine"}]}

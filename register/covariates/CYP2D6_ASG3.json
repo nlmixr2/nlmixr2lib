@@ -1,0 +1,1 @@
+{"names":["CYP2D6_ASG3"],"notes":"See `CYP2D6_ASG2` for the grouping definition and how it differs from the phenotype-class indicators.","aliases":["`CYP` = 3 -- Healy 2025 control-stream dataset column `CYP`. `CYP2D6_ASG3 = (CYP == 3)`."],"models":[{"n":"Healy_2025_tramadol","v":"Healy_2025_tramadol"}]}

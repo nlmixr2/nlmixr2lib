@@ -1,0 +1,1 @@
+{"names":["DIS_AD_DEMENTIA"],"notes":"See `DIS_AD_LMCI` and `DIS_AD_MILD`.","aliases":["`bDIAG` (Monolix categorical baseline-diagnosis covariate): derive `DIS_AD_DEMENTIA = as.integer(bDIAG == \"AD\")`.","`DX_BL` (ADNI baseline-diagnosis column): derive from the `AD` level."],"models":[{"n":"Cao_2026_lecanemab","v":"Cao_2026_lecanemab"}]}

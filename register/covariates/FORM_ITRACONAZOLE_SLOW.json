@@ -1,0 +1,1 @@
+{"names":["FORM_ITRACONAZOLE_SLOW"],"notes":"Member of the auto-approved `FORM_<drug>_<formulation>` family. See `FORM_ITRACONAZOLE_MEDIUM`.","aliases":["`Slow` -- Coutinho 2025 Table II and Table V row label."],"models":[{"n":"Coutinho_2025_itraconazole_ivivc","v":"Coutinho_2025_itraconazole"}]}

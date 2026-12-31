@@ -1,0 +1,1 @@
+{"names":["FORM_RIFAMPICIN_RCIN"],"notes":"Member of the auto-approved `FORM_<drug>_<formulation>` family. Used by 59 of 180 DATiC children (Galileya 2023 Table 2); the lower bioavailability confirms an earlier DATiC finding (Denti 2022).","models":[{"n":"Galileya_2023_rifampicin","v":"Galileya_2023_pediatric_tb_drugs"}]}

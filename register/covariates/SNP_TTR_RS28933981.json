@@ -1,0 +1,1 @@
+{"names":["SNP_TTR_RS28933981"],"notes":"Member of the auto-approving `SNP_<GENE>_<RSID>` family; rsID-to-protein mapping verified against dbSNP. Mutually exclusive with `SNP_TTR_RS76992529`.","models":[{"n":"MethvenJeknic_2026_attrcm_qsp","v":"MethvenJeknic_2026_attrcm"}]}

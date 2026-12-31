@@ -1,0 +1,1 @@
+{"names":["TRTPH_1B"],"notes":"A fixed-to-reference member is still worth registering: dropping the column would silently erase the fact that the authors tested the phase and could not estimate it. See the family preamble above for the protocol-documentation requirement.","models":[{"n":"Kloos_2021_pegasparaginase","v":"Kloos_2021_pegasparaginase"}]}

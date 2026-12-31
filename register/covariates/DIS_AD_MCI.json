@@ -1,0 +1,1 @@
+{"names":["DIS_AD_MCI"],"notes":"See `DIS_AD_LMCI`.","aliases":["`bDIAG` / `DIAG` (Monolix categorical baseline-diagnosis covariate): derive `DIS_AD_MCI = as.integer(bDIAG == \"MCI\")`."],"models":[{"n":"Cao_2026_lecanemab","v":"Cao_2026_lecanemab"}]}

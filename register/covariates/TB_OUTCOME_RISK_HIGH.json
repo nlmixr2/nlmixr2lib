@@ -1,0 +1,1 @@
+{"names":["TB_OUTCOME_RISK_HIGH"],"notes":"Same score and cohort-quartile grouping as `TB_OUTCOME_RISK_LOW` (high = fourth quartile). The count/ordinal policy decomposes the three-level group into these two binary indicators.","models":[{"n":"Solans_2023_TB_ttp","v":"Solans_2023_TB_nixtb"}]}

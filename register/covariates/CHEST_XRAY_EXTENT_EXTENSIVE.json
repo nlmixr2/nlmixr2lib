@@ -1,0 +1,1 @@
+{"names":["CHEST_XRAY_EXTENT_EXTENSIVE"],"notes":"Table 2 'radiographic extent 3' (extensive), multiplies the maximum TTP by 0.666. Mutually exclusive with `CHEST_XRAY_EXTENT_LIMITED`.","models":[{"n":"Gewitz_2021_rifampicin_ttp","v":"Gewitz_2021_tb_ttp"}]}

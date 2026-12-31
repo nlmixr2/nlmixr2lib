@@ -1,0 +1,1 @@
+{"names":["AUC_INH_MIC"],"notes":"Reference: continuous; the reference is read from the model equations Tested in place of AUC_INH on LAM in the 50 patients with MIC data (Supplementary S3 Table); not part of the final full-cohort model and its coefficient is not reported.","models":[{"n":"Kloprogge_2020_hrze_bacterialload","v":"Kloprogge_2020_tuberculosis"}]}

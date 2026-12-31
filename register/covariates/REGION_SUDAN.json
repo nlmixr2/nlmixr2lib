@@ -1,0 +1,1 @@
+{"names":["REGION_SUDAN"],"notes":"Specific scope; pairs with `REGION_MOZAMBIQUE` and `REGION_ZAMBIA` in de Kock 2017, and with `REGION_KENYA` and `REGION_ETHIOPIA` (India as reference) in Verrest 2021.","models":[{"n":"deKock_2017_sulfadoxinePyrimethamine","v":"deKock_2017_sulfadoxinePyrimethamine"},{"n":"Verrest_2021_paromomycin","v":"Verrest_2021_paromomycin"}]}

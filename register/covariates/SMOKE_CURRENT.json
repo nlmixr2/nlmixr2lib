@@ -1,0 +1,1 @@
+{"names":["SMOKE_CURRENT"],"notes":"Baseline-only indicator. See also `SMOKE_NEVER` (paired indicator) and `SMOKE` (binary current-vs-non-smoker encoding when the source paper does not split former vs never).","models":[{"n":"Hwang_2023_monalizumab","v":"Hwang_2023_monalizumab"},{"n":"Nassar_2023_paclitaxel_crp","v":"Nassar_2023_paclitaxel_crp_nsclc"}]}

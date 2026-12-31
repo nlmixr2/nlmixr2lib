@@ -1,0 +1,1 @@
+{"names":["NIVO_3Q2W"],"notes":"Paired with `NIVO_1Q3W`; same reference grouping convention.","aliases":["`NIVO_REGIMEN` (categorical column) -- decompose into `NIVO_3Q2W = as.integer(NIVO_REGIMEN == \"3 mg/kg Q2W\")`."],"models":[{"n":"Sanghavi_2020_ipilimumab","v":"Sanghavi_2020_ipilimumab"}]}

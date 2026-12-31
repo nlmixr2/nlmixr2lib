@@ -1,0 +1,1 @@
+{"names":["PRIOR_TNF"],"notes":"Use when the source paper reports a binary \"prior anti-TNF inhibitor\" covariate on any PK parameter. Generally applicable across RA/PsA/IBD/axSpA biologic PK models.","aliases":["`PRIORTNF` (all caps, no underscore) -- acceptable alternative spelling."],"models":[{"n":"Moein_2022_etrolizumab","v":"Moein_2022_etrolizumab"}]}

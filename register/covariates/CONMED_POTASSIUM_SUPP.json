@@ -1,0 +1,1 @@
+{"names":["CONMED_POTASSIUM_SUPP"],"notes":"Member of the `CONMED_<X>` family. Distinct from the `POT` covariate (measured serum potassium concentration) and the `serum_k` compartment.","models":[{"n":"Eissing_2027_finerenone_potassium","v":"Eissing_2027_finerenone"}]}

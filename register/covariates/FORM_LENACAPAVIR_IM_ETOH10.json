@@ -1,0 +1,1 @@
+{"names":["FORM_LENACAPAVIR_IM_ETOH10"],"notes":"Member of the `FORM_<drug>_<formulation>` family; mutually exclusive with `FORM_LENACAPAVIR_SCAQ` and `FORM_LENACAPAVIR_IM_ETOH5`.","models":[{"n":"Kim_2026_lenacapavir","v":"Kim_2026_lenacapavir"}]}

@@ -1,0 +1,1 @@
+{"names":["CONMED_BACLOFEN"],"notes":"Well-formed member of the `CONMED_<INN>` family using the full INN. Specific scope until a second model reuses the indicator.","aliases":["`baclofen` -- Zhou 2022 Table 2 (`theta_baclofen on Q = 2.54`, `Q = 2.91 * 2.54 (if taking baclofen)`)."],"models":[{"n":"Zhou_2022_sulbactam","v":"Zhou_2022_cefoperazone_sulbactam"}]}

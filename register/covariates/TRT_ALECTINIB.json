@@ -1,0 +1,1 @@
+{"names":["TRT_ALECTINIB"],"notes":"Well-formed member of the `TRT_<INN>` family with the active = 1 orientation (same active-vs-comparator TKI pattern as `TRT_GEFITINIB`).","models":[{"n":"Hsu_2021_alectinib_pfs","v":"Hsu_2021_alectinib"}]}

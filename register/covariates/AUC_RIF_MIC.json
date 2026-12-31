@@ -1,0 +1,1 @@
+{"names":["AUC_RIF_MIC"],"notes":"Reference: continuous; the reference is read from the model equations Tested in place of AUC_RIF on T1/2 in the MIC subset; the model did not converge (Supplementary S3 Table).","models":[{"n":"Kloprogge_2020_hrze_bacterialload","v":"Kloprogge_2020_tuberculosis"}]}

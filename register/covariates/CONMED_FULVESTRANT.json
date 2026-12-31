@@ -1,0 +1,1 @@
+{"names":["CONMED_FULVESTRANT"],"notes":"Auto-approved member of the `CONMED_<INN>` family. Forms a mutually exclusive pair with `CONMED_ANTINEO_NONE` in `Ji_2026_ribociclib_QTcF.R` (at most one of the two indicators is 1 for any observation; both 0 encodes the NSAI combination reference arm).","models":[{"n":"Ji_2026_ribociclib_QTcF","v":"Ji_2026_ribociclib"}]}

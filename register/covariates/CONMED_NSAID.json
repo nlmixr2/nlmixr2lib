@@ -1,0 +1,1 @@
+{"names":["CONMED_NSAID"],"notes":"Baseline-use-only in Li 2019; time-varying use is permitted, document per-model. Follows the `CONMED_*` concomitant-medication pattern established for IBD models (AZA / MP / MTX / AMINO).","aliases":["`NSAID` -- used in `Li_2019_abatacept.R`."],"models":[{"n":"Li_2019_abatacept","v":"Li_2019_abatacept"}]}

@@ -1,0 +1,1 @@
+{"names":["CIRCUIT_COATING_PMEA"],"notes":"Ratified by the maintainers 2026-12-19 (spelling `COATING`, not `COAT`). Selects between the `pmea` and `nopmea` circuit-coating stratum levels in `data-raw/registers/parameters/`.","models":[{"n":"OHanlon_2024_cefazolin_vancomycin_cpbdevice","v":"OHanlon_2024_cefazolin_vancomycin_cpbdevice"}]}

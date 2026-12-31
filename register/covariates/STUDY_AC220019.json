@@ -1,0 +1,1 @@
+{"names":["STUDY_AC220019"],"notes":"Pair with `FED`: Kang 2020 estimated the food effect (-51.2% on ka, +5.09% on F1) only inside AC220-019 because no other study recorded meal data comprehensively, so `FED` should be 0 for every record where `STUDY_AC220019` is 0.","models":[{"n":"Kang_2020_quizartinib","v":"Kang_2020_quizartinib"}]}

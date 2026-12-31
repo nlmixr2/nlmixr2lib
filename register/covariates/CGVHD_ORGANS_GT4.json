@@ -1,0 +1,1 @@
+{"names":["CGVHD_ORGANS_GT4"],"notes":"Follows the `<count>_GT<n>` / `_GE<n>` binary-threshold pattern (`MET_GE3`, `NTARGET_GE3`) with the `CGVHD_` disease prefix parallel to `AGVHD_*`. A model using another organ-count threshold registers a parallel `CGVHD_ORGANS_GT<n>`.","models":[{"n":"Yang_2025_axatilimab_mlss_improve7","v":"Yang_2025_axatilimab_exposure_response"}]}

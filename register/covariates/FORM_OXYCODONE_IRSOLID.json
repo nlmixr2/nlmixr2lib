@@ -1,0 +1,1 @@
+{"names":["FORM_OXYCODONE_IRSOLID"],"notes":"Sibling of `FORM_OXYCODONE_IRLIQUID`, whose Notes apply here; selects the `irsolid` level.","models":[{"n":"FDA_2015_oxycodone","v":"FDA_2015_oxycodone"}]}

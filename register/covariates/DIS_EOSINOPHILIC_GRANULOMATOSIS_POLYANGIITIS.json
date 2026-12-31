@@ -1,0 +1,1 @@
+{"names":["DIS_EOSINOPHILIC_GRANULOMATOSIS_POLYANGIITIS"],"notes":"Spelled out rather than the `EGPA` abbreviation, following the spelled-out rule for multiword `DIS_` tokens.","aliases":["`hasEGPA` -- used in `Zecchin_2026_depemokimab.R` (Zecchin 2026 Table 2).","`EGPA` -- the clinical abbreviation."],"models":[{"n":"Zecchin_2026_depemokimab","v":"Zecchin_2026_depemokimab"}]}

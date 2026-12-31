@@ -1,0 +1,1 @@
+{"names":["MEAL_SEMISOLID"],"notes":"Bonner 2015 Table 3 theta_Semi_solid = 1.61. Mutually exclusive with the other MEAL_* indicators.","models":[{"n":"Bonner_2015_gastric_emptying","v":"Bonner_2015_gastric_emptying"}]}
