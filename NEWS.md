@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Krishnan 2011 ribavirin-induced anemia QSP model ([doi:10.1371/journal.pcbi.1001072](https://doi.org/10.1371/journal.pcbi.1001072)) — hepatitis C patients on pegylated-interferon + ribavirin combination therapy.
+- Add Ankomah 2012 antimycobacterial net-growth pharmacodynamics ([doi:10.1371/journal.ppat.1002487](https://doi.org/10.1371/journal.ppat.1002487)) -- five in-vitro single-drug Regoes-Hill time-kill fits (rifampin, amikacin, clarithromycin, streptomycin, moxifloxacin) against *Mycobacterium marinum* ATCC BAA-535/M.
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,
