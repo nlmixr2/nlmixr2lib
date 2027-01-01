@@ -2,7 +2,7 @@
 
 # development version
 
-- Add See 2024 head and neck sarcoma overall survival ([doi:10.1016/j.esmorw.2024.100069](https://doi.org/10.1016/j.esmorw.2024.100069)) -- patients with head and neck sarcoma treated at the National Cancer Centre Singapore.
+- Add Stenfeldt 2026 foot-and-mouth disease virus within-host kinetics ([doi:10.1038/s41598-025-34132-x](https://doi.org/10.1038/s41598-025-34132-x)) -- cattle experimentally infected or contact-exposed with FMDV A24 Cruzeiro.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
