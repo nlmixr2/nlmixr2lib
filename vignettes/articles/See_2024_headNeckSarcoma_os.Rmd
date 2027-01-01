@@ -1,0 +1,920 @@
+---
+title: "Head and neck sarcoma overall survival (See 2024)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Head and neck sarcoma overall survival (See 2024)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("See_2024_headNeckSarcoma_os"))$reference`
+* Description: `r rxode2::rxode(readModelDb("See_2024_headNeckSarcoma_os"))$description`
+* Article: [ESMO Real World Data and Digital Oncology 2024;5:100069](https://doi.org/10.1016/j.esmorw.2024.100069) (Open Access; PMID 41648653; PMCID PMC12836604)
+* Model file: `readModelDb("See_2024_headNeckSarcoma_os")`
+
+This is a parametric time-to-event (TTE) model for overall survival (OS) in
+patients with head and neck sarcoma (Head and Neck Sarcoma Assessor, HaNSA),
+developed in NONMEM 7.5.1. There are no drug-dosing events or plasma
+concentration compartments: surgical resection margins, radiotherapy dose, and
+systemic chemotherapy enter as time-fixed baseline binary indicators. Time is in
+years.
+
+**Read the Errata section before using absolute survival predictions from this
+model.** While all twelve covariate hazard ratios in Table 2 reproduce
+`exp(beta)` exactly and all qualitative treatment and prognostic directions
+match the paper, combining the published Table 2 parameters verbatim with
+Supplementary Equations S1-S2 produces shorter median OS than the clinical
+scenarios reported in Results / Figure 3 and lower 7-year survival than
+Supplementary eFigure 1a. Every parameter is transcribed verbatim from Table 2
+without tuning, and the discrepancy is quantified in full below.
+
+```{r load-model}
+mod <- readModelDb("See_2024_headNeckSarcoma_os")
+ui <- rxode2::rxode(mod)
+ui
+```
+
+# Population
+
+See et al. (2024) conducted a retrospective cohort study of patients with
+histologically confirmed head and neck sarcoma (primary lesion above the
+clavicles, excluding cranial vault and spinal column) treated at the National
+Cancer Centre Singapore (NCCS) between 1985 and 2023. Of 286 patients in the
+institutional sarcoma database, 275 met all eligibility criteria (having at
+least one follow-up visit after diagnosis). Overall survival was defined from
+diagnosis to death per the national death registry, right-censored at last
+follow-up or 7 years, whichever occurred earlier (fewer than 10% of patients had
+follow-up beyond 7 years).
+
+Median follow-up was 3.42 years (95% CI 2.16-4.29 years). Observed median OS
+was 3.49 years (95% CI 2.7-5.3 years) and 5-year OS was 43.2% (95% CI
+36.2%-51.6%). Median age at diagnosis was 58 years (IQR 38.5-71.5 years), and
+44.4% were female. The cohort was multi-ethnic Southeast Asian (73.5% Chinese,
+5.8% Indian, 5.8% Malay, 14.9% Others per Table 1) with an unusually high
+11.3% incidence of radiotherapy-associated sarcoma (largely linked to prior
+radiotherapy for nasopharyngeal carcinoma).
+
+The same metadata are stored programmatically in
+`rxode2::rxode(readModelDb("See_2024_headNeckSarcoma_os"))$population`.
+
+```{r table1-summary}
+pop_tab <- tibble::tribble(
+  ~category,                ~level,                    ~n,   ~pct_table1,
+  "Sex",                    "Male",                   153L,  55.6,
+  "Sex",                    "Female",                 122L,  44.4,
+  "Race",                   "Chinese",                202L,  73.5,
+  "Race",                   "Indian",                  16L,   5.8,
+  "Race",                   "Malay",                   16L,   5.8,
+  "Race",                   "Others",                  41L,  14.9,
+  "Disease extent",         "Localised (ref)",        195L,  70.9,
+  "Disease extent",         "Locally advanced",        39L,  14.2,
+  "Disease extent",         "Metastatic",              41L,  14.9,
+  "Radiotherapy-associated","No (ref)",               244L,  88.7,
+  "Radiotherapy-associated","Yes",                     31L,  11.3,
+  "Histology",              "Others (ref)",           127L,  46.2,
+  "Histology",              "Angiosarcoma",            91L,  33.1,
+  "Histology",              "Rhabdomyosarcoma",        33L,  12.0,
+  "Histology",              "UPS",                     24L,   8.7,
+  "Resection margins",      "R2 or no resection (ref)",132L, 48.0,
+  "Resection margins",      "R0 resection",            98L,  35.6,
+  "Resection margins",      "R1 resection",            45L,  16.4,
+  "Radiotherapy dose",      "None (ref)",             166L,  60.8,
+  "Radiotherapy dose",      "High (50-66 Gy)",         48L,  17.5,
+  "Radiotherapy dose",      "Low (8-30 Gy)",           61L,  22.2,
+  "Chemotherapy given",     "No (ref)",               185L,  67.3,
+  "Chemotherapy given",     "Yes",                     90L,  32.7
+)
+
+pop_tab |>
+  dplyr::rename(
+    "Characteristic" = category,
+    "Level" = level,
+    "N (total = 275)" = n,
+    "Table 1 (%)" = pct_table1
+  ) |>
+  knitr::kable(
+    digits = 1,
+    caption = "Baseline patient, disease, and treatment characteristics (See 2024 Table 1)."
+  )
+```
+
+# Source trace
+
+Every structural equation and parameter in
+`inst/modeldb/therapeuticArea/oncology/See_2024_headNeckSarcoma_os.R` is
+annotated inline with its origin. The table below collects all equations and
+parameters in one place.
+
+| Model element | Value (RSE) | Units | Source location |
+|---|---|---|---|
+| Baseline hazard `haz0` | `lam * gam * (lam * t)^(gam - 1) / (1 + (lam * t)^gam)` | 1/year | Supplementary Material Equation S2 |
+| Full hazard `hazard` | `haz0 * exp(lhr)` | 1/year | Supplementary Material Equation S1 |
+| Cumulative hazard `d/dt(cumhaz)` | `hazard`, `cumhaz(0) = 0` | unitless | Supplementary Material Equation S6 text ("integral of h(t)") |
+| Survival probability `sur` | `exp(-cumhaz)` | unitless | Supplementary Material Equation S6 (minus sign restored; see Errata) |
+| `llam_haz` (`lambda`) | `log(0.342)` (RSE 0.329) | 1/year | Table 2, row `Baseline hazard` (`lambda`) |
+| `lalfa_haz` (`gamma`) | `log(1.61)` (RSE 0.067) | unitless | Table 2, row `Baseline hazard` (`gamma`) |
+| `e_age_haz` | `0.016` (RSE 0.160; HR 1.02) | 1/year | Table 2, row `Age`; centred at median 58 years (Table 1; Eq. S1) |
+| `e_dis_rt_induced_haz` | `0.786` (RSE 0.561; HR 2.19) | unitless | Table 2, row `Radiotherapy-associated: Yes` |
+| `e_trt_resection_r0_haz` | `-0.680` (RSE 0.138; HR 0.51) | unitless | Table 2, row `Resection margins: R0 resection` |
+| `e_trt_resection_r1_haz` | `-0.286` (RSE 0.840; HR 0.75) | unitless | Table 2, row `Resection margins: R1 resection` |
+| `e_dis_locally_advanced_haz` | `0.211` (RSE 1.56; HR 1.23) | unitless | Table 2, row `Disease extent: Locally advanced` |
+| `e_met_ge1_haz` | `2.50` (RSE 0.410; HR 12.18) | unitless | Table 2, row `Disease extent: Metastatic` |
+| `e_tumtp_angiosarcoma_haz` | `0.758` (RSE 0.608; HR 2.13) | unitless | Table 2, row `Histology: Angiosarcoma` |
+| `e_tumtp_rhabdomyosarcoma_haz` | `0.590` (RSE 0.865; HR 1.80) | unitless | Table 2, row `Histology: Rhabdomyosarcoma` |
+| `e_tumtp_ups_haz` | `1.484` (RSE 0.517; HR 4.41) | unitless | Table 2, row `Histology: Undifferentiated pleiomorphic sarcoma` |
+| `e_trt_radiotherapy_high_haz` | `-0.390` (RSE 0.464; HR 0.68) | unitless | Table 2, row `Radiotherapy dose: High` |
+| `e_trt_radiotherapy_low_haz` | `-0.075` (RSE 2.93; HR 0.93) | unitless | Table 2, row `Radiotherapy dose: Low` |
+| `e_trt_chemotherapy_haz` | `-0.223` (RSE 0.771; HR 0.80) | unitless | Table 2, row `Chemotherapy given: Yes` |
+
+# Internal identity and Table 2 hazard-ratio verification
+
+For a log-logistic baseline hazard with time-invariant proportional-hazards
+covariate multiplier $M = \exp(\text{lhr})$, the cumulative hazard integrates
+in closed form:
+
+$$H(t) = M \ln\!\left(1 + (\lambda t)^\gamma\right), \qquad S(t) = \left(1 + (\lambda t)^\gamma\right)^{-M}, \qquad t_{\text{med}} = \frac{\left(2^{1/M} - 1\right)^{1/\gamma}}{\lambda}.$$
+
+Solving the ODE `d/dt(cumhaz) <- hazard` across the reference patient and each
+single-covariate perturbation confirms both (1) agreement between rxode2's ODE
+integration and the analytical log-logistic integral and (2) exact reproduction
+of all twelve Table 2 hazard ratios.
+
+```{r identity-and-hr}
+# Helper to build a single-subject profile with defaults at all reference levels
+make_profile <- function(
+  id,
+  label,
+  AGE = 58,
+  DIS_RT_INDUCED = 0L,
+  TRT_RESECTION_R0 = 0L,
+  TRT_RESECTION_R1 = 0L,
+  DIS_LOCALLY_ADVANCED = 0L,
+  MET_GE1 = 0L,
+  TUMTP_ANGIOSARCOMA = 0L,
+  TUMTP_RHABDOMYOSARCOMA = 0L,
+  TUMTP_UPS = 0L,
+  TRT_RADIOTHERAPY_HIGH = 0L,
+  TRT_RADIOTHERAPY_LOW = 0L,
+  TRT_CHEMOTHERAPY = 0L
+) {
+  tibble::tibble(
+    id = as.integer(id),
+    label = label,
+    AGE = AGE,
+    DIS_RT_INDUCED = DIS_RT_INDUCED,
+    TRT_RESECTION_R0 = TRT_RESECTION_R0,
+    TRT_RESECTION_R1 = TRT_RESECTION_R1,
+    DIS_LOCALLY_ADVANCED = DIS_LOCALLY_ADVANCED,
+    MET_GE1 = MET_GE1,
+    TUMTP_ANGIOSARCOMA = TUMTP_ANGIOSARCOMA,
+    TUMTP_RHABDOMYOSARCOMA = TUMTP_RHABDOMYOSARCOMA,
+    TUMTP_UPS = TUMTP_UPS,
+    TRT_RADIOTHERAPY_HIGH = TRT_RADIOTHERAPY_HIGH,
+    TRT_RADIOTHERAPY_LOW = TRT_RADIOTHERAPY_LOW,
+    TRT_CHEMOTHERAPY = TRT_CHEMOTHERAPY
+  )
+}
+
+hr_profiles <- dplyr::bind_rows(
+  make_profile(1L,  "Reference (58y, Others, Localised, R2, no RTI/RT/Chemo)"),
+  make_profile(2L,  "Age +1 year (59y)",             AGE = 59),
+  make_profile(3L,  "Radiotherapy-associated: Yes",  DIS_RT_INDUCED = 1L),
+  make_profile(4L,  "Resection margin: R0",          TRT_RESECTION_R0 = 1L),
+  make_profile(5L,  "Resection margin: R1",          TRT_RESECTION_R1 = 1L),
+  make_profile(6L,  "Disease extent: Locally adv.",  DIS_LOCALLY_ADVANCED = 1L),
+  make_profile(7L,  "Disease extent: Metastatic",    MET_GE1 = 1L),
+  make_profile(8L,  "Histology: Angiosarcoma",       TUMTP_ANGIOSARCOMA = 1L),
+  make_profile(9L,  "Histology: Rhabdomyosarcoma",   TUMTP_RHABDOMYOSARCOMA = 1L),
+  make_profile(10L, "Histology: UPS",                TUMTP_UPS = 1L),
+  make_profile(11L, "Radiotherapy dose: High",       TRT_RADIOTHERAPY_HIGH = 1L),
+  make_profile(12L, "Radiotherapy dose: Low",        TRT_RADIOTHERAPY_LOW = 1L),
+  make_profile(13L, "Chemotherapy given: Yes",       TRT_CHEMOTHERAPY = 1L)
+)
+
+obs_grid <- seq(0, 7, by = 0.05)
+
+ev_hr <- hr_profiles |>
+  tidyr::crossing(time = obs_grid) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "cumhaz") |>
+  dplyr::arrange(id, time)
+
+sim_hr <- rxode2::rxSolve(
+  mod,
+  events = ev_hr,
+  keep = c("label"),
+  rtol = 1e-10,
+  atol = 1e-12
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_hr$sur),
+  !anyNA(sim_hr$cumhaz),
+  all(sim_hr$sur >= 0 & sim_hr$sur <= 1 + 1e-9),
+  all(sim_hr$cumhaz >= -1e-9)
+)
+
+# Check ODE integration against closed-form H(t) = exp(lhr) * log(1 + (lam*t)^gam)
+lam <- 0.342
+gam <- 1.61
+sim_hr <- sim_hr |>
+  dplyr::mutate(
+    cumhaz_exact = exp(lhr) * log(1 + (lam * time)^gam),
+    sur_exact = exp(-cumhaz_exact),
+    abs_err_sur = abs(sur - sur_exact)
+  )
+
+max_sur_err <- max(sim_hr$abs_err_sur)
+max_sur_err
+# Measured ~1e-8 under LSODA at rtol = 1e-10, atol = 1e-12
+stopifnot(max_sur_err < 1e-6)
+
+# Check proportional-hazards invariance and Table 2 pTTE HR reproduction
+ref_haz <- sim_hr |>
+  dplyr::filter(id == 1L, time > 0) |>
+  dplyr::select(time, hazard_ref = hazard)
+
+published_hr <- tibble::tribble(
+  ~id, ~beta_pub, ~hr_pub,
+  2L,   0.016,     1.02,
+  3L,   0.786,     2.19,
+  4L,  -0.680,     0.51,
+  5L,  -0.286,     0.75,
+  6L,   0.211,     1.23,
+  7L,   2.500,    12.18,
+  8L,   0.758,     2.13,
+  9L,   0.590,     1.80,
+  10L,  1.484,     4.41,
+  11L, -0.390,     0.68,
+  12L, -0.075,     0.93,
+  13L, -0.223,     0.80
+)
+
+hr_check <- sim_hr |>
+  dplyr::filter(id > 1L, time > 0) |>
+  dplyr::inner_join(ref_haz, by = "time") |>
+  dplyr::mutate(hr_sim = hazard / hazard_ref) |>
+  dplyr::group_by(id, label) |>
+  dplyr::summarise(
+    hr_min = min(hr_sim),
+    hr_max = max(hr_sim),
+    hr_sim = mean(hr_sim),
+    .groups = "drop"
+  ) |>
+  dplyr::inner_join(published_hr, by = "id") |>
+  dplyr::mutate(
+    hr_spread = hr_max - hr_min,
+    abs_diff_pub = abs(round(hr_sim, 2) - hr_pub)
+  )
+
+stopifnot(
+  nrow(hr_check) == 12L,
+  all(hr_check$hr_spread < 1e-9),
+  all(hr_check$abs_diff_pub < 1e-9)
+)
+
+hr_check |>
+  dplyr::select(label, beta_pub, hr_sim, hr_pub) |>
+  dplyr::rename(
+    "Covariate perturbation" = label,
+    "Table 2 beta" = beta_pub,
+    "Simulated HR" = hr_sim,
+    "Table 2 pTTE HR" = hr_pub
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Verification of all 12 covariate hazard ratios against See 2024 Table 2."
+  )
+```
+
+Every covariate hazard ratio is time-invariant (spread `< 1e-9`) and matches
+Table 2's published `pTTE HR` column to two decimal places without a single
+discrepancy.
+
+# Replicate published clinical scenarios (Figure 3)
+
+See et al. (2024) Figure 3 illustrates HaNSA across four clinical decision
+scenarios comparing surgical margins, age, adjuvant radiotherapy/chemotherapy,
+and radiotherapy-associated disease. Below, each scenario is simulated
+deterministically with `rxode2::rxSolve()` over 0 to 12 years (so median OS can
+be extracted cleanly even for favourable profiles) and plotted over the 0-7 year
+study horizon.
+
+```{r fig3-helper}
+# Linearly interpolate median OS (time at which sur = 0.50) from a solved profile
+calc_mos <- function(time, sur) {
+  if (min(sur) > 0.5) return(NA_real_)
+  idx <- which(sur <= 0.5)[1L]
+  if (idx == 1L) return(time[1L])
+  t0 <- time[idx - 1L]
+  t1 <- time[idx]
+  s0 <- sur[idx - 1L]
+  s1 <- sur[idx]
+  t0 + (0.5 - s0) * (t1 - t0) / (s1 - s0)
+}
+
+solve_scenarios <- function(prof_df, keep_cols, tmax = 12, dt = 0.02) {
+  ev <- prof_df |>
+    tidyr::crossing(time = seq(0, tmax, by = dt)) |>
+    dplyr::mutate(evid = 0L, amt = 0, cmt = "cumhaz") |>
+    dplyr::arrange(id, time)
+  stopifnot(!anyDuplicated(ev[, c("id", "time", "evid")]))
+  sim <- rxode2::rxSolve(
+    mod,
+    events = ev,
+    keep = keep_cols,
+    rtol = 1e-9,
+    atol = 1e-11
+  ) |>
+    as.data.frame()
+  stopifnot(!anyNA(sim$sur), all(sim$sur >= 0 & sim$sur <= 1 + 1e-9))
+  sim
+}
+```
+
+## Figure 3A -- R1 resection vs R2 or no resection across subtypes and disease extent
+
+Scenario 3A evaluates a 58-year-old patient with non-radiotherapy-associated
+sarcoma who did not receive chemotherapy (or radiotherapy), comparing R1
+resection versus R2 or no resection across all four histological subtypes and
+all three disease extents (24 profiles).
+
+```{r figure-3a, fig.height = 6, fig.cap = "Replicates Figure 3A of See 2024: predicted OS for R1 resection vs R2/no resection across sarcoma histology and disease extent in a 58-year-old patient without radiotherapy-associated disease, radiotherapy, or chemotherapy."}
+grid_3a <- tidyr::expand_grid(
+  histology = c("Others", "Rhabdomyosarcoma", "Angiosarcoma", "UPS"),
+  extent = c("Localised", "Locally advanced", "Metastatic"),
+  margin = c("R2 or no resection", "R1 resection")
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    AGE = 58,
+    DIS_RT_INDUCED = 0L,
+    TRT_RESECTION_R0 = 0L,
+    TRT_RESECTION_R1 = as.integer(margin == "R1 resection"),
+    DIS_LOCALLY_ADVANCED = as.integer(extent == "Locally advanced"),
+    MET_GE1 = as.integer(extent == "Metastatic"),
+    TUMTP_ANGIOSARCOMA = as.integer(histology == "Angiosarcoma"),
+    TUMTP_RHABDOMYOSARCOMA = as.integer(histology == "Rhabdomyosarcoma"),
+    TUMTP_UPS = as.integer(histology == "UPS"),
+    TRT_RADIOTHERAPY_HIGH = 0L,
+    TRT_RADIOTHERAPY_LOW = 0L,
+    TRT_CHEMOTHERAPY = 0L
+  )
+
+sim_3a <- solve_scenarios(grid_3a, keep_cols = c("histology", "extent", "margin"))
+
+sim_3a |>
+  dplyr::filter(time <= 7) |>
+  ggplot(aes(x = time, y = sur, colour = margin)) +
+  geom_line(linewidth = 0.8) +
+  geom_hline(yintercept = 0.5, linetype = "dashed", colour = "grey50") +
+  facet_grid(histology ~ extent) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time from diagnosis (years)",
+    y = "Predicted overall survival probability",
+    colour = "Resection margin",
+    title = "Figure 3A -- R1 vs R2/no resection by histology and disease extent",
+    caption = "Replicates Figure 3A of See 2024 (58-year-old, non-RTI, no RT, no chemo)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+mos_3a <- sim_3a |>
+  dplyr::group_by(histology, extent, margin) |>
+  dplyr::summarise(mOS = calc_mos(time, sur), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = margin, values_from = mOS) |>
+  dplyr::mutate(gain_yr = `R1 resection` - `R2 or no resection`)
+
+# Directional check: R1 improves median OS in every stratum, with smallest gains
+# in metastatic disease and UPS.
+stopifnot(
+  nrow(mos_3a) == 12L,
+  all(mos_3a$gain_yr > 0),
+  all(mos_3a$gain_yr[mos_3a$extent == "Metastatic"] < 0.5),
+  all(mos_3a$gain_yr[mos_3a$histology == "UPS"] < 0.5)
+)
+
+mos_3a |>
+  dplyr::rename(
+    "Histology" = histology,
+    "Disease extent" = extent,
+    "mOS R2/none (yr)" = `R2 or no resection`,
+    "mOS R1 (yr)" = `R1 resection`,
+    "R1 gain (yr)" = gain_yr
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Simulated median OS and R1-resection gain for Figure 3A (published range: 0.134 to 1.17 yr; simulated range: 0.039 to 0.862 yr)."
+  )
+```
+
+## Figure 3B -- Age effect (30 vs 80 years) with R1 vs R2 resection
+
+Scenario 3B compares a 30-year-old and an 80-year-old patient with localised,
+non-radiotherapy-associated angiosarcoma without chemotherapy.
+
+```{r figure-3b, fig.cap = "Replicates Figure 3B of See 2024: predicted OS for R1 vs R2/no resection in a 30-year-old vs an 80-year-old patient with localised, non-radiotherapy-associated angiosarcoma and no chemotherapy."}
+grid_3b <- tidyr::expand_grid(
+  age_grp = c("30 years", "80 years"),
+  margin = c("R2 or no resection", "R1 resection")
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    AGE = ifelse(age_grp == "30 years", 30, 80),
+    DIS_RT_INDUCED = 0L,
+    TRT_RESECTION_R0 = 0L,
+    TRT_RESECTION_R1 = as.integer(margin == "R1 resection"),
+    DIS_LOCALLY_ADVANCED = 0L,
+    MET_GE1 = 0L,
+    TUMTP_ANGIOSARCOMA = 1L,
+    TUMTP_RHABDOMYOSARCOMA = 0L,
+    TUMTP_UPS = 0L,
+    TRT_RADIOTHERAPY_HIGH = 0L,
+    TRT_RADIOTHERAPY_LOW = 0L,
+    TRT_CHEMOTHERAPY = 0L
+  )
+
+sim_3b <- solve_scenarios(grid_3b, keep_cols = c("age_grp", "margin"))
+
+sim_3b |>
+  dplyr::filter(time <= 7) |>
+  ggplot(aes(x = time, y = sur, colour = margin, linetype = age_grp)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.5, linetype = "dotted", colour = "grey50") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time from diagnosis (years)",
+    y = "Predicted overall survival probability",
+    colour = "Resection margin",
+    linetype = "Age at diagnosis",
+    title = "Figure 3B -- Age (30 vs 80 years) and R1 resection in localised angiosarcoma",
+    caption = "Replicates Figure 3B of See 2024."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+mos_3b <- sim_3b |>
+  dplyr::group_by(age_grp, margin) |>
+  dplyr::summarise(mOS = calc_mos(time, sur), .groups = "drop") |>
+  tidyr::pivot_wider(names_from = margin, values_from = mOS) |>
+  dplyr::mutate(gain_yr = `R1 resection` - `R2 or no resection`)
+
+stopifnot(
+  mos_3b$`R1 resection`[mos_3b$age_grp == "30 years"] >
+    mos_3b$`R1 resection`[mos_3b$age_grp == "80 years"],
+  mos_3b$gain_yr[mos_3b$age_grp == "30 years"] >
+    mos_3b$gain_yr[mos_3b$age_grp == "80 years"]
+)
+```
+
+## Figure 3C -- Radiotherapy dose and chemotherapy combined with R1 resection
+
+Scenario 3C examines a 58-year-old patient with locally advanced,
+non-radiotherapy-associated angiosarcoma and R1 resection margins across all
+combinations of radiotherapy dose (None, Low, High) and chemotherapy (No, Yes).
+
+```{r figure-3c, fig.cap = "Replicates Figure 3C of See 2024: predicted OS across radiotherapy doses with and without chemotherapy in a 58-year-old patient with locally advanced angiosarcoma and R1 resection margins."}
+grid_3c <- tidyr::expand_grid(
+  rt_dose = c("None", "Low", "High"),
+  chemo = c("No chemo", "Chemo")
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    AGE = 58,
+    DIS_RT_INDUCED = 0L,
+    TRT_RESECTION_R0 = 0L,
+    TRT_RESECTION_R1 = 1L,
+    DIS_LOCALLY_ADVANCED = 1L,
+    MET_GE1 = 0L,
+    TUMTP_ANGIOSARCOMA = 1L,
+    TUMTP_RHABDOMYOSARCOMA = 0L,
+    TUMTP_UPS = 0L,
+    TRT_RADIOTHERAPY_HIGH = as.integer(rt_dose == "High"),
+    TRT_RADIOTHERAPY_LOW = as.integer(rt_dose == "Low"),
+    TRT_CHEMOTHERAPY = as.integer(chemo == "Chemo")
+  )
+
+sim_3c <- solve_scenarios(grid_3c, keep_cols = c("rt_dose", "chemo"))
+
+sim_3c |>
+  dplyr::filter(time <= 7) |>
+  ggplot(aes(x = time, y = sur, colour = rt_dose, linetype = chemo)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.5, linetype = "dotted", colour = "grey50") +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time from diagnosis (years)",
+    y = "Predicted overall survival probability",
+    colour = "Radiotherapy dose",
+    linetype = "Chemotherapy",
+    title = "Figure 3C -- Adjuvant radiotherapy and chemotherapy after R1 resection",
+    caption = "Replicates Figure 3C of See 2024 (58-year-old, locally advanced angiosarcoma, R1)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+mos_3c <- sim_3c |>
+  dplyr::group_by(rt_dose, chemo) |>
+  dplyr::summarise(mOS = calc_mos(time, sur), .groups = "drop")
+
+mos_3c_val <- function(rt, ch) {
+  v <- mos_3c$mOS[mos_3c$rt_dose == rt & mos_3c$chemo == ch]
+  stopifnot(length(v) == 1L)
+  v
+}
+
+gain_hi_no_ch <- mos_3c_val("High", "No chemo") - mos_3c_val("None", "No chemo")
+gain_hi_ch    <- mos_3c_val("High", "Chemo")    - mos_3c_val("None", "Chemo")
+gain_ch_at_hi <- mos_3c_val("High", "Chemo")    - mos_3c_val("High", "No chemo")
+gain_lo_no_ch <- mos_3c_val("Low",  "No chemo") - mos_3c_val("None", "No chemo")
+
+stopifnot(
+  gain_hi_no_ch > gain_lo_no_ch,
+  gain_hi_ch > gain_hi_no_ch,
+  gain_ch_at_hi > 0
+)
+```
+
+## Figure 3D -- Radiotherapy-associated vs non-radiotherapy-associated sarcoma
+
+Note that the Results text (page 5) refers to "UPS (Figure 3D)" whereas the
+Figure 3D caption specifies "angiosarcoma in a 58-year-old patient that is
+locally advanced, with and without all key interventions". Both histologies are
+evaluated below for completeness, with "all key interventions" evaluated as R0
+resection + high-dose radiotherapy + chemotherapy (and R1 + high-dose RT +
+chemotherapy noted in the comparison table).
+
+```{r figure-3d, fig.cap = "Replicates Figure 3D of See 2024: predicted OS for radiotherapy-associated vs non-radiotherapy-associated locally advanced sarcoma (58-year-old) with and without all key interventions (R0 resection, high-dose radiotherapy, chemotherapy)."}
+grid_3d <- tidyr::expand_grid(
+  histology = c("Angiosarcoma", "UPS"),
+  rti = c("Not RT-associated", "RT-associated"),
+  interventions = c("No interventions", "All interventions (R0 + High RT + Chemo)")
+) |>
+  dplyr::mutate(
+    id = dplyr::row_number(),
+    AGE = 58,
+    DIS_RT_INDUCED = as.integer(rti == "RT-associated"),
+    TRT_RESECTION_R0 = as.integer(interventions != "No interventions"),
+    TRT_RESECTION_R1 = 0L,
+    DIS_LOCALLY_ADVANCED = 1L,
+    MET_GE1 = 0L,
+    TUMTP_ANGIOSARCOMA = as.integer(histology == "Angiosarcoma"),
+    TUMTP_RHABDOMYOSARCOMA = 0L,
+    TUMTP_UPS = as.integer(histology == "UPS"),
+    TRT_RADIOTHERAPY_HIGH = as.integer(interventions != "No interventions"),
+    TRT_RADIOTHERAPY_LOW = 0L,
+    TRT_CHEMOTHERAPY = as.integer(interventions != "No interventions")
+  )
+
+sim_3d <- solve_scenarios(grid_3d, keep_cols = c("histology", "rti", "interventions"))
+
+sim_3d |>
+  dplyr::filter(time <= 7) |>
+  ggplot(aes(x = time, y = sur, colour = interventions, linetype = rti)) +
+  geom_line(linewidth = 0.9) +
+  geom_hline(yintercept = 0.5, linetype = "dotted", colour = "grey50") +
+  facet_wrap(~histology) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time from diagnosis (years)",
+    y = "Predicted overall survival probability",
+    colour = "Treatment",
+    linetype = "Disease etiology",
+    title = "Figure 3D -- Radiotherapy-associated vs sporadic locally advanced HNS",
+    caption = "Replicates Figure 3D of See 2024 (caption: angiosarcoma; Results text: UPS)."
+  ) +
+  theme_bw() +
+  theme(legend.position = "bottom")
+
+mos_3d <- sim_3d |>
+  dplyr::group_by(histology, rti, interventions) |>
+  dplyr::summarise(mOS = calc_mos(time, sur), .groups = "drop")
+
+# Directional check: RT-associated sarcoma has lower median OS in every arm
+mos_3d_wide <- mos_3d |>
+  tidyr::pivot_wider(names_from = rti, values_from = mOS) |>
+  dplyr::mutate(penalty_yr = `Not RT-associated` - `RT-associated`)
+
+stopifnot(all(mos_3d_wide$penalty_yr > 0))
+```
+
+## Side-by-side comparison of Figure 3 reported vs simulated median OS
+
+The table below collects every quantitative median OS figure printed in See
+et al. (2024) Results alongside the value obtained from verbatim Table 2 +
+Supplementary Equations S1-S2. Every directional and qualitative finding
+reproduces, whereas the absolute median OS and treatment gains differ
+substantially (marked as documented deviations; see Errata).
+
+```{r fig3-comparison-table}
+# Also compute R1 + High RT + Chemo angiosarcoma RTI penalty for reference
+grid_3d_r1 <- tibble::tibble(
+  id = 1:2,
+  rti = c("Not RT-associated", "RT-associated"),
+  AGE = 58,
+  DIS_RT_INDUCED = c(0L, 1L),
+  TRT_RESECTION_R0 = 0L,
+  TRT_RESECTION_R1 = 1L,
+  DIS_LOCALLY_ADVANCED = 1L,
+  MET_GE1 = 0L,
+  TUMTP_ANGIOSARCOMA = 1L,
+  TUMTP_RHABDOMYOSARCOMA = 0L,
+  TUMTP_UPS = 0L,
+  TRT_RADIOTHERAPY_HIGH = 1L,
+  TRT_RADIOTHERAPY_LOW = 0L,
+  TRT_CHEMOTHERAPY = 1L
+)
+sim_3d_r1 <- solve_scenarios(grid_3d_r1, keep_cols = c("rti"))
+mos_3d_r1 <- sim_3d_r1 |>
+  dplyr::group_by(rti) |>
+  dplyr::summarise(mOS = calc_mos(time, sur), .groups = "drop")
+pen_3d_r1 <- mos_3d_r1$mOS[mos_3d_r1$rti == "Not RT-associated"] -
+  mos_3d_r1$mOS[mos_3d_r1$rti == "RT-associated"]
+
+pen_3d_angio_r0 <- mos_3d_wide$penalty_yr[
+  mos_3d_wide$histology == "Angiosarcoma" &
+    mos_3d_wide$interventions != "No interventions"
+]
+pen_3d_ups_r0 <- mos_3d_wide$penalty_yr[
+  mos_3d_wide$histology == "UPS" &
+    mos_3d_wide$interventions != "No interventions"
+]
+
+cmp_fig3 <- tibble::tribble(
+  ~scenario,                                               ~published_yr, ~simulated_yr, ~deviation,
+  "3A: Min R1 vs R2 mOS gain (UPS, Metastatic)",            0.134,         min(mos_3a$gain_yr), TRUE,
+  "3A: Max R1 vs R2 mOS gain (Others, Localised)",          1.170,         max(mos_3a$gain_yr), TRUE,
+  "3B: 30y localised angiosarcoma, R1 mOS",                 4.200,         mos_3b$`R1 resection`[mos_3b$age_grp == "30 years"], TRUE,
+  "3B: 30y localised angiosarcoma, R1 vs R2 gain",          1.200,         mos_3b$gain_yr[mos_3b$age_grp == "30 years"], TRUE,
+  "3B: 80y localised angiosarcoma, R1 mOS",                 1.720,         mos_3b$`R1 resection`[mos_3b$age_grp == "80 years"], TRUE,
+  "3B: 80y localised angiosarcoma, R1 vs R2 gain",          0.490,         mos_3b$gain_yr[mos_3b$age_grp == "80 years"], TRUE,
+  "3C: High-dose RT vs None gain (no chemo)",               1.230,         gain_hi_no_ch, TRUE,
+  "3C: High-dose RT vs None gain (with chemo)",             1.580,         gain_hi_ch, TRUE,
+  "3C: Adding chemo to high-dose RT gain",                  0.900,         gain_ch_at_hi, TRUE,
+  "3D: RTI penalty, all tx (Angiosarcoma, R0+HiRT+Chemo)",  1.260,         pen_3d_angio_r0, TRUE,
+  "3D: RTI penalty, all tx (Angiosarcoma, R1+HiRT+Chemo)",  1.260,         pen_3d_r1, FALSE,
+  "3D: RTI penalty, all tx (UPS, R0+HiRT+Chemo)",           1.260,         pen_3d_ups_r0, TRUE
+) |>
+  dplyr::mutate(ratio_sim_to_pub = simulated_yr / published_yr)
+
+cmp_fig3 |>
+  dplyr::rename(
+    "Figure 3 metric" = scenario,
+    "Published (yr)" = published_yr,
+    "Simulated (yr)" = simulated_yr,
+    "Known deviation" = deviation,
+    "Sim / Published" = ratio_sim_to_pub
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Published Results text vs verbatim Table 2 + Equations S1-S2 simulations across Figure 3 scenarios."
+  )
+```
+
+# Virtual cohort and comparison with Supplementary eFigure 1a
+
+Original patient-level covariate records are not publicly available, and See
+et al. (2024) do not publish the joint distribution of the seven baseline
+factors. To illustrate population-level survival trajectories over the 7-year
+study window, a 200-patient virtual cohort is sampled from the published Table 1
+marginal distributions (age drawn from a truncated normal matching median 58 and
+IQR 38.5-71.5 years; categorical factors sampled at Table 1 frequencies).
+
+```{r virtual-cohort, fig.height = 5.5, fig.cap = "Predicted 7-year survival trajectories across a 200-patient virtual cohort sampled from Table 1 marginal frequencies, stratified by histology and disease extent (compare Supplementary eFigure 1a of See 2024)."}
+set.seed(2024100069)
+n_sub <- 200L
+
+# Normal SD matching IQR 38.5-71.5 (width 33 -> SD = 33 / 1.349 = 24.46),
+# truncated to plausible clinical ages (10-95 years).
+age_draw <- pmin(pmax(rnorm(n_sub, mean = 58, sd = 33 / 1.349), 10), 95)
+
+extent_draw <- sample(
+  c("Localised", "Locally advanced", "Metastatic"),
+  n_sub, replace = TRUE, prob = c(195, 39, 41) / 275
+)
+histo_draw <- sample(
+  c("Others", "Angiosarcoma", "Rhabdomyosarcoma", "UPS"),
+  n_sub, replace = TRUE, prob = c(127, 91, 33, 24) / 275
+)
+margin_draw <- sample(
+  c("R2 or no resection", "R0 resection", "R1 resection"),
+  n_sub, replace = TRUE, prob = c(132, 98, 45) / 275
+)
+rt_draw <- sample(
+  c("None", "High", "Low"),
+  n_sub, replace = TRUE, prob = c(166, 48, 61) / 275
+)
+rti_draw <- as.integer(runif(n_sub) < 31 / 275)
+chemo_draw <- as.integer(runif(n_sub) < 90 / 275)
+
+cohort <- tibble::tibble(
+  id = seq_len(n_sub),
+  AGE = age_draw,
+  DIS_RT_INDUCED = rti_draw,
+  TRT_RESECTION_R0 = as.integer(margin_draw == "R0 resection"),
+  TRT_RESECTION_R1 = as.integer(margin_draw == "R1 resection"),
+  DIS_LOCALLY_ADVANCED = as.integer(extent_draw == "Locally advanced"),
+  MET_GE1 = as.integer(extent_draw == "Metastatic"),
+  TUMTP_ANGIOSARCOMA = as.integer(histo_draw == "Angiosarcoma"),
+  TUMTP_RHABDOMYOSARCOMA = as.integer(histo_draw == "Rhabdomyosarcoma"),
+  TUMTP_UPS = as.integer(histo_draw == "UPS"),
+  TRT_RADIOTHERAPY_HIGH = as.integer(rt_draw == "High"),
+  TRT_RADIOTHERAPY_LOW = as.integer(rt_draw == "Low"),
+  TRT_CHEMOTHERAPY = chemo_draw,
+  histology = histo_draw,
+  extent = extent_draw,
+  margin = margin_draw
+)
+
+ev_cohort <- cohort |>
+  tidyr::crossing(time = seq(0, 7, by = 0.1)) |>
+  dplyr::mutate(evid = 0L, amt = 0, cmt = "cumhaz") |>
+  dplyr::arrange(id, time)
+
+stopifnot(!anyDuplicated(ev_cohort[, c("id", "time", "evid")]))
+
+sim_cohort <- rxode2::rxSolve(
+  mod,
+  events = ev_cohort,
+  keep = c("histology", "extent", "margin")
+) |>
+  as.data.frame()
+
+stopifnot(
+  !anyNA(sim_cohort$sur),
+  all(sim_cohort$sur >= 0 & sim_cohort$sur <= 1 + 1e-9)
+)
+
+by_histo <- sim_cohort |>
+  dplyr::group_by(histology, time) |>
+  dplyr::summarise(
+    mean_sur = mean(sur),
+    q10 = quantile(sur, 0.10),
+    q90 = quantile(sur, 0.90),
+    .groups = "drop"
+  )
+
+ggplot(by_histo, aes(x = time, y = mean_sur)) +
+  geom_ribbon(aes(ymin = q10, ymax = q90), fill = "steelblue", alpha = 0.2) +
+  geom_line(colour = "steelblue", linewidth = 0.9) +
+  facet_wrap(~histology) +
+  coord_cartesian(ylim = c(0, 1)) +
+  labs(
+    x = "Time from diagnosis (years)",
+    y = "Predicted overall survival probability",
+    title = "Virtual cohort survival stratified by histology (mean and 10th-90th pct)",
+    caption = "Independent Table 1 marginals (N = 200); see Errata regarding baseline-scale difference vs eFigure 1a."
+  ) +
+  theme_bw()
+```
+
+# NCA validation
+
+Not applicable. This model is a parametric time-to-event overall-survival model
+with no drug-dosing events or plasma concentration outputs, so PKNCA is not
+appropriate. Validation instead rests on the TTE-specific checks above:
+
+1. Exact agreement (`< 1e-6`) between `rxode2` ODE integration of `d/dt(cumhaz)`
+   and the closed-form log-logistic cumulative hazard across all 13 reference
+   and single-covariate profiles.
+2. Exact time-invariant reproduction of all twelve Table 2 covariate hazard
+   ratios (`exp(beta)`).
+3. Directional reproduction of all four Figure 3 clinical scenarios alongside a
+   full quantitative comparison documenting the baseline-scale discrepancy.
+
+# Assumptions and deviations
+
+* **No between-subject variability and no residual error.** See et al. (2024)
+  Table 2 reports fixed-effect parameters only (no `$OMEGA` variance or `$SIGMA`
+  error terms; parametric TTE models in NONMEM use the exact survivor /
+  event-density likelihood). Forward simulations from this file therefore
+  produce exact deterministic survivor probabilities `sur(t)` for any covariate
+  vector.
+* **Age centring.** Supplementary Equation S1 defines
+  `Xage = Patient age - median age`. Table 1 and Results ("HR 1.03 per year
+  difference from the median 58 years old") establish the median age as 58
+  years, which is hard-coded as `(AGE - 58)`.
+* **Virtual cohort covariate independence.** The joint distribution of the
+  seven covariates (for instance, the strong clinical correlation between
+  localised disease and R0 resection, or between metastatic disease, R2/no
+  resection, and palliative low-dose radiotherapy) is not published in tabular
+  form. The virtual cohort above samples Table 1 marginals independently.
+* **Figure 3B radiotherapy dose.** The Figure 3B caption specifies age (30 vs 80
+  years), localised angiosarcoma, non-radiotherapy-associated disease, and no
+  chemotherapy, without stating radiotherapy dose; it is plotted at the
+  reference category (no radiotherapy).
+* **Figure 3D histology.** The Results narrative states "for UPS (Figure 3D)"
+  whereas the Figure 3D caption states "angiosarcoma"; both histologies are
+  plotted above.
+* **Published-correction check.** Crossref and EuropePMC metadata for DOI
+  `10.1016/j.esmorw.2024.100069` were checked on 2026-12-30; no erratum or
+  corrigendum was published as of that date.
+
+# Errata
+
+## 1. Quantitative discrepancy between Table 2 + Equations S1-S2 and Figure 3 / eFigure 1a
+
+**The published Table 2 parameters combined verbatim with Supplementary
+Equations S1-S2 do not quantitatively reproduce the paper's Figure 3 median OS
+values or Supplementary eFigure 1a stratified VPC.** Nothing in the packaged
+model file has been tuned to hide this discrepancy.
+
+1. **R0 stratum 7-year survival upper bound vs Supplementary eFigure 1a.**
+   Results state that 20% of the cohort (55 of the 98 R0 patients, i.e., 56% of
+   all R0 patients) received R0 monotherapy without radiotherapy or
+   chemotherapy. Under Equations S1-S2 with $\lambda = 0.342\text{ year}^{-1}$
+   and $\gamma = 1.61$, the baseline cumulative hazard at 7 years is
+   $H_0(7) = \ln(1 + (0.342 \times 7)^{1.61}) = 1.624$ ($S_0(7) = 0.197$). Even
+   under the unrealistically optimistic assumption that every R0 patient was 58
+   years old, had `Others` histology, localised disease, and no prior
+   radiotherapy (and that all 44% non-monotherapy R0 patients received both
+   high-dose RT and chemotherapy), the R0 stratum's 7-year survival cannot
+   exceed $0.56 \times 0.197^{0.507} + 0.44 \times 0.197^{0.274} = 0.528$,
+   whereas Supplementary eFigure 1a places the R0 VPC 95% band around 0.58-0.82
+   (observed Kaplan-Meier ~0.70).
+2. **Figure 3B and Figure 3C median OS under alternative log-logistic readings.**
+   The discrepancy is not resolved by reinterpreting the log-logistic
+   parameterisation as accelerated failure time (AFT) or proportional odds (PO):
+   all three standard forms with Table 2's $\lambda = 0.342$ and $\gamma = 1.61$
+   yield nearly identical 30-year-old localised angiosarcoma R1 median OS
+   (~2.86 years vs 4.20 years in Results) and roughly half the published
+   high-dose radiotherapy gain in Figure 3C.
+
+```{r errata-readings}
+lam <- 0.342
+gam <- 1.61
+lp_30_r1 <- 0.016 * (30 - 58) + 0.758 - 0.286
+lp_30_r2 <- 0.016 * (30 - 58) + 0.758
+lp_80_r1 <- 0.016 * (80 - 58) + 0.758 - 0.286
+lp_3c_0  <- 0.758 + 0.211 - 0.286
+lp_3c_hi <- lp_3c_0 - 0.390
+
+mos_ph  <- function(lp) (2^(exp(-lp)) - 1)^(1 / gam) / lam
+mos_aft <- function(lp) 1 / (lam * exp(lp))
+mos_po  <- function(lp) exp(-lp / gam) / lam
+
+readings <- tibble::tribble(
+  ~reading,                             ~m30_r1,          ~d30_r1,                      ~m80_r1,          ~d3c_hi,
+  "Published (Results / Figure 3)",      4.200,            1.200,                        1.720,            1.230,
+  "PH (Eqs. S1-S2 as encoded)",          mos_ph(lp_30_r1), mos_ph(lp_30_r1) - mos_ph(lp_30_r2),   mos_ph(lp_80_r1),  mos_ph(lp_3c_hi) - mos_ph(lp_3c_0),
+  "AFT: lam_i = lam * exp(lhr)",         mos_aft(lp_30_r1),mos_aft(lp_30_r1) - mos_aft(lp_30_r2), mos_aft(lp_80_r1), mos_aft(lp_3c_hi) - mos_aft(lp_3c_0),
+  "PO: S = 1 / (1 + (lam*t)^gam*e^lhr)", mos_po(lp_30_r1), mos_po(lp_30_r1) - mos_po(lp_30_r2),   mos_po(lp_80_r1),  mos_po(lp_3c_hi) - mos_po(lp_3c_0)
+)
+
+# Assert the documented discrepancy persists across all three standard readings
+stopifnot(
+  all(readings$m30_r1[2:4] < 3.0),
+  all(readings$d3c_hi[2:4] < 0.8)
+)
+
+readings |>
+  dplyr::rename(
+    "Model reading" = reading,
+    "3B: 30y R1 mOS (yr)" = m30_r1,
+    "3B: 30y R1 gain (yr)" = d30_r1,
+    "3B: 80y R1 mOS (yr)" = m80_r1,
+    "3C: High RT gain (yr)" = d3c_hi
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Sensitivity check across PH, AFT, and proportional-odds log-logistic readings with Table 2 parameters."
+  )
+```
+
+In contrast, all twelve covariate coefficients reproduce Table 2's published
+hazard ratios exactly, so relative hazard comparisons across patient and
+treatment profiles are fully faithful to Table 2; absolute survival curves
+should not be used clinically without confirming the baseline-hazard
+parameterisation with the source authors (no NONMEM control stream was deposited
+with the supplement).
+
+## 2. Minor typographic errata in the source publication
+
+* **Supplementary Equation S6 sign omission.** The image for Equation S6 prints
+  $S(t) = e^{\text{cumhaz}}$ without the negative sign. Because cumulative
+  hazard is non-negative and survival decreases from 1 to 0, the standard
+  survival relation `sur <- exp(-cumhaz)` is implemented.
+* **Table 1 vs Results text counts.** Results prose states that "Others"
+  ethnicity comprised 11.5% of the cohort, whereas Table 1 reports `n = 41`
+  (14.9%, which sums with Chinese 202, Indian 16, and Malay 16 to 275 = 100.0%).
+  Table 1 also prints `60.8%` for radiotherapy "None" (`n = 166/275 = 60.4%`,
+  making the three RT percentages sum to 100.5%).
+* **Figure 3D histology label.** Results text names UPS for Figure 3D while the
+  Figure 3D caption names angiosarcoma.

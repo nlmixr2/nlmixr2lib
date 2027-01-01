@@ -1,0 +1,21 @@
+names:
+- TUMTP_UPS
+type: binary
+scope: general
+units: (binary)
+description: 1 = undifferentiated pleomorphic sarcoma (UPS, formerly malignant fibrous
+  histiocytoma, MFH), 0 = other sarcoma or tumor histologies.
+reference_category: 0 = other tumor histologies (in See 2024, pooled low-frequency
+  head and neck sarcoma subtypes when paired with TUMTP_ANGIOSARCOMA = 0 and
+  TUMTP_RHABDOMYOSARCOMA = 0).
+source_aliases:
+- alias: UPS
+  note: '`UPS` / `UPS/MFH` / `Undifferentiated pleiomorphic sarcoma` level of the
+    histology factor (XHisto) in See 2024.'
+  from: bullet
+example_models: See_2024_headNeckSarcoma_os.R
+notes: Follows the `TUMTP_<GROUP>` tumor-histology decomposition pattern. Distinct
+  from `TUMTP_SARC` (which pools all soft-tissue and bone sarcomas into a single
+  indicator).
+gloss: canonical for undifferentiated pleomorphic sarcoma histology indicator
+section: Oncology
