@@ -8954,6 +8954,8 @@ navbar:
         href: articles/Yuan_2021_lithium.html
       - text: "Lithium pbpk (Horton 2012)"
         href: articles/Horton_2012_lithium_pbpk.html
+      - text: "Ll37 (Snoussi 2018)"
+        href: articles/Snoussi_2018_ll37.html
       - text: "LngIus52mg (Jensen 2023)"
         href: articles/Jensen_2023_lngIus52mg.html
       - text: "Lobaplatin (Cheng 2019)"
@@ -21932,6 +21934,7 @@ articles:
   - articles/Snelder_2019_leuprorelin
   - articles/Snelder_2020_ASP8232
   - articles/Snelder_2020_finerenone
+  - articles/Snoussi_2018_ll37
   - articles/Snowden_2018_pbpk_chemotaxis_reduction
   - articles/So_2014_cefazolin
   - articles/Soehoel_2022_tralokinumab
