@@ -1,0 +1,658 @@
+---
+title: "Omeprazole (Na 2022)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Omeprazole (Na 2022)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7,
+  fig.height = 4.5
+)
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-meta, include = FALSE}
+mod_ui <- rxode2::rxode(readModelDb("Na_2022_omeprazole"))
+```
+
+# Model and source
+
+* Citation: `r mod_ui$reference`
+* Description: `r mod_ui$description`
+* Source: PAGE 30 (2022) Abstract 10026 (<https://www.page-meeting.org/?abstract=10026>;
+  <https://www.page-meeting.org/Abstracts/population-pharmacokinetic-analysis-of-omeprazole-according-to-cyp2c19-polymorphism-in-elderly-subjects/>).
+  This conference abstract is the sole source for the population PK parameter
+  estimates encoded here.
+
+# Population
+
+Na et al. (2022) analysed 146 plasma omeprazole concentrations collected in an
+open-label, single-dose, single-sequence clinical pharmacology study in 15
+healthy elderly volunteers (age 65-73 years, height 147.8-175.8 cm, body weight
+51.3-85.7 kg, BMI 21.7-27.9 kg/m^2) conducted at Seoul National University
+Hospital (Seoul) and Seoul National University Bundang Hospital (Seongnam),
+Republic of Korea. Subjects were stratified by CYP2C19 metabolizer phenotype:
+6 extensive metabolizers (EM), 3 intermediate metabolizers (IM), and 6 poor
+metabolizers (PM). Each participant received a single oral 20 mg dose of
+omeprazole. Sex distribution and exact PK sampling times are not reported in
+the abstract.
+
+The population PK model was developed in NONMEM version 7.4.4 using First-Order
+Conditional Estimation with Interaction (FOCE-I), with an exponential model for
+inter-individual variability (IIV) and a proportional random-effects model for
+residual unexplained variability. Covariates screened via stepwise forward
+selection (p < 0.05) and backward elimination (p < 0.001) were age, height,
+body weight, and CYP2C19 phenotype; only CYP2C19 phenotype on apparent
+clearance was retained in the final model. Reference [1] of the abstract
+(Na et al. 2021, *Clin Pharmacol Drug Dev* 10(12):1469-1477,
+<https://doi.org/10.1002/cpdd.966>) is the companion clinical PK publication
+for this study cohort.
+
+The same demographics are stored programmatically in the model's `population`
+metadata (`rxode2::rxode(readModelDb("Na_2022_omeprazole"))$population`).
+
+# Source trace
+
+Every parameter value and structural equation is traced below to the PAGE 30
+(2022) Abstract 10026 text and recorded inline as trailing comments in
+`inst/modeldb/specificDrugs/Na_2022_omeprazole.R`.
+
+| Equation / parameter | Value | Source location |
+|---|---|---|
+| `lcl` (CL/F, EM reference) | 7.26 L/h (RSE 19%) | PAGE 30 Abstr 10026, Results |
+| `e_cyp2c19_im_cl` (CL/F IM / EM ratio) | `6.06 / 7.26` (IM CL/F = 6.06 L/h, RSE 10%) | PAGE 30 Abstr 10026, Results |
+| `e_cyp2c19_pm_cl` (CL/F PM / EM ratio) | `3.79 / 7.26` (PM CL/F = 3.79 L/h, RSE 9%) | PAGE 30 Abstr 10026, Results |
+| `lvc` (V/F) | 15.7 L (RSE 6%) | PAGE 30 Abstr 10026, Results |
+| `ld1` (D1, zero-order absorption duration) | 1.75 h (RSE 10%) | PAGE 30 Abstr 10026, Results |
+| `ltlag` (absorption lag time) | `fixed(log(0.64))` (0.64 h fixed) | PAGE 30 Abstr 10026, Results |
+| `etalcl` (IIV on CL/F, exponential) | `0.0934621` (`log(1 + 0.313^2)`, 31.3% CV) | PAGE 30 Abstr 10026, Methods & Results |
+| `etalvc`, `etald1`, `etaltlag` | `fixed(0)` | Not reported in abstract (see Assumptions and deviations) |
+| `propSd` (proportional residual error) | `fixed(0)` | Methods names proportional model; magnitude not reported in abstract |
+| `d/dt(central) <- -kel * central` | One-compartment first-order elimination | PAGE 30 Abstr 10026, Results |
+| `dur(central) <- d1`, `alag(central) <- tlag` | Zero-order oral absorption with lag time | PAGE 30 Abstr 10026, Results |
+| `Cc <- central / vc` | Plasma concentration (mg/L = ug/mL) | Dose (20 mg) / V/F (15.7 L) |
+
+# Virtual cohort
+
+Original subject-level data are not publicly available. Below we build two
+virtual elderly cohorts stratified equally across the three CYP2C19 phenotypes
+(60 virtual subjects per phenotype arm, 180 total; disjoint subject IDs across
+arms):
+
+1. **Single-dose cohort** (20 mg oral omeprazole at t = 0 h, observed densely
+   through 24 h, including exact points at t = 0 h, the 0.64 h lag time, and
+   the 2.39 h peak at `tlag + d1`).
+2. **Multiple-dose cohort** (20 mg oral omeprazole once daily for 7 days,
+   illustrating the multi-dose phenotype exposure comparison described in the
+   abstract Methods).
+
+Because the model uses zero-order absorption directly into `central` with a
+modelled duration (`dur(central) <- d1`), dose records carry `cmt = "central"`
+and `rate = -2`. Observation rows also target the declared ODE state
+`cmt = "central"`.
+
+```{r cohort}
+set.seed(202210026L)
+
+obs_grid_sd <- sort(unique(c(
+  0, 0.25, 0.5, 0.64,
+  seq(0.75, 2.25, by = 0.15),
+  2.39,
+  seq(2.5, 6, by = 0.25),
+  seq(7, 24, by = 1)
+)))
+
+make_sd_cohort <- function(n, phenotype_label, im_flag, pm_flag, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tibble(
+    id         = ids,
+    time       = 0,
+    amt        = 20,
+    evid       = 1L,
+    cmt        = "central",
+    rate       = -2,
+    CYP2C19_IM = im_flag,
+    CYP2C19_PM = pm_flag,
+    phenotype  = phenotype_label
+  )
+  obs <- tidyr::crossing(id = ids, time = obs_grid_sd) |>
+    mutate(
+      amt        = NA_real_,
+      evid       = 0L,
+      cmt        = "central",
+      rate       = NA_real_,
+      CYP2C19_IM = im_flag,
+      CYP2C19_PM = pm_flag,
+      phenotype  = phenotype_label
+    )
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+n_per_arm <- 60L
+events_sd <- bind_rows(
+  make_sd_cohort(n_per_arm, "CYP2C19 EM", 0L, 0L, id_offset = 0L),
+  make_sd_cohort(n_per_arm, "CYP2C19 IM", 1L, 0L, id_offset = n_per_arm),
+  make_sd_cohort(n_per_arm, "CYP2C19 PM", 0L, 1L, id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_sd[, c("id", "time", "evid")])))
+
+# Typical-value single-dose event table (one subject per phenotype)
+events_typ <- bind_rows(
+  make_sd_cohort(1L, "CYP2C19 EM", 0L, 0L, id_offset = 0L),
+  make_sd_cohort(1L, "CYP2C19 IM", 1L, 0L, id_offset = 1L),
+  make_sd_cohort(1L, "CYP2C19 PM", 0L, 1L, id_offset = 2L)
+)
+stopifnot(!anyDuplicated(unique(events_typ[, c("id", "time", "evid")])))
+
+# Multiple-dose cohort: 20 mg once daily (q24h) for 7 days; observe Day 7
+# steady-state interval [144 h, 168 h] densely.
+obs_grid_md <- sort(unique(c(
+  144 + obs_grid_sd
+)))
+
+make_md_cohort <- function(n, phenotype_label, im_flag, pm_flag, id_offset = 0L) {
+  ids <- id_offset + seq_len(n)
+  doses <- tidyr::crossing(id = ids, time = seq(0, 6 * 24, by = 24)) |>
+    mutate(
+      amt        = 20,
+      evid       = 1L,
+      cmt        = "central",
+      rate       = -2,
+      CYP2C19_IM = im_flag,
+      CYP2C19_PM = pm_flag,
+      phenotype  = phenotype_label
+    )
+  obs <- tidyr::crossing(id = ids, time = obs_grid_md) |>
+    mutate(
+      amt        = NA_real_,
+      evid       = 0L,
+      cmt        = "central",
+      rate       = NA_real_,
+      CYP2C19_IM = im_flag,
+      CYP2C19_PM = pm_flag,
+      phenotype  = phenotype_label
+    )
+  bind_rows(doses, obs) |>
+    arrange(id, time, desc(evid))
+}
+
+events_md <- bind_rows(
+  make_md_cohort(n_per_arm, "CYP2C19 EM", 0L, 0L, id_offset = 0L),
+  make_md_cohort(n_per_arm, "CYP2C19 IM", 1L, 0L, id_offset = n_per_arm),
+  make_md_cohort(n_per_arm, "CYP2C19 PM", 0L, 1L, id_offset = 2L * n_per_arm)
+)
+stopifnot(!anyDuplicated(unique(events_md[, c("id", "time", "evid")])))
+```
+
+# Simulation
+
+We first verify the typical-value (`zeroRe()`) ODE solution against the exact
+closed-form analytical expression for a one-compartment model with lagged
+zero-order absorption ($t_{\text{lag}} = 0.64\text{ h}$, $D_1 = 1.75\text{ h}$,
+$V/F = 15.7\text{ L}$), then run the stochastic single-dose and multiple-dose
+simulations with the reported 31.3% CV IIV on CL/F. Because the model doses a
+lagged compartment, `addlKeepsCov = FALSE` is passed explicitly on every
+`rxSolve()` call.
+
+```{r simulate}
+mod <- readModelDb("Na_2022_omeprazole")
+
+# 1. Deterministic typical-value solve and closed-form check
+mod_typ <- rxode2::zeroRe(mod)
+sim_typ <- rxode2::rxSolve(
+  mod_typ,
+  events = events_typ,
+  keep = "phenotype",
+  rtol = 1e-10,
+  atol = 1e-12,
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_typ$Cc),
+  all(sim_typ$Cc >= -1e-6 * max(sim_typ$Cc))
+)
+
+cl_lookup <- c("CYP2C19 EM" = 7.26, "CYP2C19 IM" = 6.06, "CYP2C19 PM" = 3.79)
+v_typ     <- 15.7
+d1_typ    <- 1.75
+tlag_typ  <- 0.64
+
+sim_typ_check <- sim_typ |>
+  mutate(
+    cl_ref = unname(cl_lookup[as.character(phenotype)]),
+    kel_ref = cl_ref / v_typ,
+    Cc_analytic = ifelse(
+      time <= tlag_typ,
+      0,
+      ifelse(
+        time <= tlag_typ + d1_typ,
+        20 / (d1_typ * cl_ref) * (1 - exp(-kel_ref * (time - tlag_typ))),
+        20 / (d1_typ * cl_ref) * (1 - exp(-kel_ref * d1_typ)) *
+          exp(-kel_ref * (time - tlag_typ - d1_typ))
+      )
+    ),
+    abs_err = abs(Cc - Cc_analytic)
+  )
+
+# Numeric ODE path at rtol=1e-10, atol=1e-12 achieves max abs error ~1e-10 mg/L
+stopifnot(max(sim_typ_check$abs_err) < 1e-7)
+
+# 2. Stochastic single-dose simulation (n = 60 per CYP2C19 phenotype)
+sim_sd <- rxode2::rxSolve(
+  mod,
+  events = events_sd,
+  keep = "phenotype",
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_sd$Cc),
+  all(sim_sd$Cc >= -1e-6 * max(sim_sd$Cc))
+)
+
+# 3. Stochastic multiple-dose simulation (20 mg q24h x 7 days)
+sim_md <- rxode2::rxSolve(
+  mod,
+  events = events_md,
+  keep = "phenotype",
+  addlKeepsCov = FALSE
+) |>
+  as.data.frame()
+stopifnot(
+  !anyNA(sim_md$Cc),
+  all(sim_md$Cc >= -1e-6 * max(sim_md$Cc))
+)
+```
+
+# Simulated concentration profiles
+
+The PAGE 30 abstract text contains no printed figure panels to digitize or
+replicate directly. The two figures below illustrate the model's single-dose
+concentration-time profiles (reflecting the 20 mg study design) and Day 7
+once-daily steady-state profiles (reflecting the multi-dose phenotype
+comparison noted in Methods) across CYP2C19 EM, IM, and PM elderly subjects.
+
+```{r figure-single-dose}
+phenotype_levels <- c("CYP2C19 EM", "CYP2C19 IM", "CYP2C19 PM")
+
+vpc_sd <- sim_sd |>
+  mutate(phenotype = factor(as.character(phenotype), levels = phenotype_levels)) |>
+  group_by(phenotype, time) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+typ_sd_plot <- sim_typ |>
+  mutate(phenotype = factor(as.character(phenotype), levels = phenotype_levels))
+
+ggplot(vpc_sd, aes(x = time, y = Q50, colour = phenotype, fill = phenotype)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.20, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  geom_line(
+    data = typ_sd_plot,
+    aes(x = time, y = Cc, colour = phenotype),
+    linetype = "dashed",
+    linewidth = 0.6,
+    inherit.aes = FALSE
+  ) +
+  facet_wrap(~phenotype) +
+  labs(
+    x = "Time after dose (h)",
+    y = "Omeprazole plasma concentration (mg/L)",
+    title = "Single oral 20 mg omeprazole by CYP2C19 phenotype in elderly subjects",
+    subtitle = "Solid line: simulated median; ribbon: 5th-95th percentile (n = 60/arm); dashed: typical value",
+    caption = "Model from Na et al., PAGE 30 (2022) Abstr 10026. IIV on CL/F = 31.3% CV; unreported IIV/RUV fixed to 0."
+  ) +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r figure-multiple-dose}
+vpc_md <- sim_md |>
+  mutate(
+    phenotype = factor(as.character(phenotype), levels = phenotype_levels),
+    tad = time - 144
+  ) |>
+  group_by(phenotype, tad) |>
+  summarise(
+    Q05 = quantile(Cc, 0.05),
+    Q50 = quantile(Cc, 0.50),
+    Q95 = quantile(Cc, 0.95),
+    .groups = "drop"
+  )
+
+ggplot(vpc_md, aes(x = tad, y = Q50, colour = phenotype, fill = phenotype)) +
+  geom_ribbon(aes(ymin = Q05, ymax = Q95), alpha = 0.20, colour = NA) +
+  geom_line(linewidth = 0.9) +
+  labs(
+    x = "Time after Day 7 dose (h)",
+    y = "Omeprazole plasma concentration (mg/L)",
+    colour = "Phenotype",
+    fill = "Phenotype",
+    title = "Day 7 steady-state omeprazole (20 mg once daily) by CYP2C19 phenotype",
+    subtitle = "Simulated median and 5th-95th percentile (n = 60/arm)",
+    caption = "Illustrates the multi-dose CYP2C19 exposure comparison described in Na et al., PAGE 30 (2022) Abstr 10026."
+  ) +
+  theme_bw()
+```
+
+# PKNCA validation
+
+We run PKNCA on both the stochastic single-dose cohort (`Cc ~ time | phenotype + id`)
+and the deterministic typical-value profiles (checking PKNCA against exact
+closed-form `Cmax`, `Tmax`, `AUC0-inf = Dose / CL`, and `t1/2 = log(2) * V / CL`),
+followed by Day 7 steady-state NCA for once-daily 20 mg dosing.
+
+```{r pknca-single-dose, message = FALSE, warning = FALSE}
+prep_nca_conc <- function(df, start_time = 0) {
+  stopifnot(
+    !anyNA(df$Cc),
+    all(df$Cc >= -1e-6 * max(df$Cc))
+  )
+  out <- df |>
+    mutate(
+      Cc = pmax(Cc, 0),
+      phenotype = as.character(phenotype)
+    ) |>
+    select(id, time, Cc, phenotype) |>
+    group_by(id, phenotype) |>
+    filter(time <= time[which.max(Cc)] | Cc >= 1e-6 * max(Cc)) |>
+    ungroup()
+
+  # Guarantee a row at start_time (Cc = 0 for single-dose extravascular)
+  if (start_time == 0) {
+    out <- bind_rows(
+      out,
+      out |>
+        distinct(id, phenotype) |>
+        mutate(time = 0, Cc = 0)
+    ) |>
+      distinct(id, phenotype, time, .keep_all = TRUE) |>
+      arrange(id, phenotype, time)
+  } else {
+    out <- out |>
+      arrange(id, phenotype, time)
+  }
+  out
+}
+
+# 1. Stochastic single-dose PKNCA
+sim_sd_nca <- prep_nca_conc(sim_sd, start_time = 0)
+dose_sd_df <- events_sd |>
+  filter(evid == 1L) |>
+  mutate(phenotype = as.character(phenotype)) |>
+  select(id, time, amt, phenotype)
+
+conc_sd_obj <- PKNCA::PKNCAconc(
+  sim_sd_nca,
+  Cc ~ time | phenotype + id,
+  concu = "mg/L",
+  timeu = "h"
+)
+dose_sd_obj <- PKNCA::PKNCAdose(
+  dose_sd_df,
+  amt ~ time | phenotype + id,
+  doseu = "mg"
+)
+intervals_sd <- data.frame(
+  start      = 0,
+  end        = Inf,
+  cmax       = TRUE,
+  tmax       = TRUE,
+  auclast    = TRUE,
+  aucinf.obs = TRUE,
+  half.life  = TRUE
+)
+nca_sd_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(conc_sd_obj, dose_sd_obj, intervals = intervals_sd)
+)
+nca_sd_tbl <- as.data.frame(nca_sd_res$result)
+
+nca_sd_summary <- nca_sd_tbl |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "auclast", "aucinf.obs", "half.life")) |>
+  group_by(phenotype, PPTESTCD) |>
+  summarise(
+    median_val = median(PPORRES),
+    q05_val    = quantile(PPORRES, 0.05),
+    q95_val    = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    formatted = sprintf("%.3f (%.3f-%.3f)", median_val, q05_val, q95_val),
+    phenotype = factor(phenotype, levels = phenotype_levels)
+  ) |>
+  select(phenotype, PPTESTCD, formatted) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = formatted) |>
+  arrange(phenotype) |>
+  select(phenotype, cmax, tmax, auclast, aucinf.obs, half.life)
+
+nca_sd_summary |>
+  dplyr::rename(
+    "CYP2C19 phenotype"         = phenotype,
+    "Cmax (mg/L)"               = cmax,
+    "Tmax (h)"                  = tmax,
+    "AUC0-24 (mg*h/L)"          = auclast,
+    "AUC0-inf (mg*h/L)"         = aucinf.obs,
+    "Half-life (h)"             = half.life
+  ) |>
+  knitr::kable(
+    caption = "Simulated single-dose (20 mg) NCA median (5th-95th percentile) across n = 60 elderly subjects per CYP2C19 phenotype."
+  )
+
+# Robust structural assertions that hold across any thread count / cohort draw:
+# Exact typical PM/EM AUC ratio is 7.26 / 3.79 = 1.916; with n = 60/arm and
+# 31.3% CV IIV, SE of log(PM/EM) is ~0.07 (~0.13 on ratio scale), so a 0.55
+# tolerance sits >4 SE from the truth while still catching a broken phenotype
+# ratio or clearance mis-transcription.
+auc_med <- nca_sd_tbl |>
+  filter(PPTESTCD == "aucinf.obs") |>
+  group_by(phenotype) |>
+  summarise(med = median(PPORRES), .groups = "drop")
+auc_em <- auc_med$med[auc_med$phenotype == "CYP2C19 EM"]
+auc_pm <- auc_med$med[auc_med$phenotype == "CYP2C19 PM"]
+stopifnot(
+  length(auc_em) == 1L,
+  length(auc_pm) == 1L,
+  auc_pm > auc_em,
+  abs(auc_pm / auc_em - 7.26 / 3.79) < 0.55
+)
+```
+
+```{r pknca-typical-check, message = FALSE, warning = FALSE}
+# 2. Deterministic typical-value PKNCA vs exact closed-form analytical values
+sim_typ_nca <- prep_nca_conc(sim_typ, start_time = 0)
+dose_typ_df <- events_typ |>
+  filter(evid == 1L) |>
+  mutate(phenotype = as.character(phenotype)) |>
+  select(id, time, amt, phenotype)
+
+nca_typ_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_typ_nca, Cc ~ time | phenotype + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_typ_df, amt ~ time | phenotype + id, doseu = "mg"),
+    intervals = data.frame(
+      start      = 0,
+      end        = Inf,
+      cmax       = TRUE,
+      tmax       = TRUE,
+      aucinf.obs = TRUE,
+      half.life  = TRUE
+    )
+  )
+)
+
+analytic_ref <- tibble(
+  phenotype  = phenotype_levels,
+  cl         = c(7.26, 6.06, 3.79),
+  kel        = cl / 15.7,
+  cmax       = 20 / (1.75 * cl) * (1 - exp(-kel * 1.75)),
+  tmax       = 0.64 + 1.75,
+  aucinf.obs = 20 / cl,
+  half.life  = log(2) / kel
+) |>
+  select(phenotype, cmax, tmax, aucinf.obs, half.life)
+
+cmp_analytic <- nlmixr2lib::ncaComparisonTable(
+  simulated     = nca_typ_res,
+  reference     = analytic_ref,
+  by            = "phenotype",
+  units         = c(
+    cmax       = "mg/L",
+    tmax       = "h",
+    aucinf.obs = "mg*h/L",
+    half.life  = "h"
+  ),
+  tolerance_pct = 5
+)
+
+knitr::kable(
+  cmp_analytic,
+  caption = "Typical-value PKNCA vs exact closed-form analytical values (20 mg single dose). Reference values are analytical model expectations, not published observed NCA.",
+  align = c("l", "l", "r", "r", "r")
+)
+
+# Verify typical-value PKNCA reproduces exact closed-form quantities within 1%
+typ_check_df <- as.data.frame(nca_typ_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "tmax", "aucinf.obs", "half.life")) |>
+  left_join(
+    analytic_ref |>
+      tidyr::pivot_longer(-phenotype, names_to = "PPTESTCD", values_to = "analytic"),
+    by = c("phenotype", "PPTESTCD")
+  ) |>
+  mutate(rel_err = abs(PPORRES - analytic) / analytic)
+stopifnot(
+  nrow(typ_check_df) == 12L,
+  max(typ_check_df$rel_err) < 0.01
+)
+```
+
+```{r pknca-multiple-dose, message = FALSE, warning = FALSE}
+# 3. Multiple-dose Day 7 steady-state PKNCA (20 mg q24h, interval 144-168 h)
+sim_md_nca <- prep_nca_conc(sim_md, start_time = 144)
+dose_md_df <- events_md |>
+  filter(evid == 1L) |>
+  mutate(phenotype = as.character(phenotype)) |>
+  select(id, time, amt, phenotype)
+
+nca_md_res <- PKNCA::pk.nca(
+  PKNCA::PKNCAdata(
+    PKNCA::PKNCAconc(sim_md_nca, Cc ~ time | phenotype + id, concu = "mg/L", timeu = "h"),
+    PKNCA::PKNCAdose(dose_md_df, amt ~ time | phenotype + id, doseu = "mg"),
+    intervals = data.frame(
+      start   = 144,
+      end     = 168,
+      cmax    = TRUE,
+      tmax    = TRUE,
+      auclast = TRUE,
+      cav     = TRUE,
+      clast.obs = TRUE
+    )
+  )
+)
+
+nca_md_summary <- as.data.frame(nca_md_res$result) |>
+  filter(PPTESTCD %in% c("cmax", "auclast", "cav", "clast.obs")) |>
+  group_by(phenotype, PPTESTCD) |>
+  summarise(
+    median_val = median(PPORRES),
+    q05_val    = quantile(PPORRES, 0.05),
+    q95_val    = quantile(PPORRES, 0.95),
+    .groups = "drop"
+  ) |>
+  mutate(
+    formatted = sprintf("%.4f (%.4f-%.4f)", median_val, q05_val, q95_val),
+    phenotype = factor(phenotype, levels = phenotype_levels)
+  ) |>
+  select(phenotype, PPTESTCD, formatted) |>
+  tidyr::pivot_wider(names_from = PPTESTCD, values_from = formatted) |>
+  arrange(phenotype) |>
+  select(phenotype, cmax, auclast, cav, clast.obs)
+
+nca_md_summary |>
+  dplyr::rename(
+    "CYP2C19 phenotype"   = phenotype,
+    "Cmax,ss (mg/L)"      = cmax,
+    "AUC0-24,ss (mg*h/L)" = auclast,
+    "Cavg,ss (mg/L)"      = cav,
+    "Ctau,ss (mg/L)"      = clast.obs
+  ) |>
+  knitr::kable(
+    caption = "Simulated Day 7 steady-state (20 mg once daily) NCA median (5th-95th percentile) across n = 60 elderly subjects per CYP2C19 phenotype."
+  )
+```
+
+## Comparison against published NCA
+
+The PAGE 30 (2022) conference abstract does not report observed or simulated
+NCA summary values (Cmax, Tmax, AUC, or half-life) by CYP2C19 phenotype, so
+no external observed-vs-simulated NCA comparison can be made from this source.
+Instead, the typical-value PKNCA table above verifies internal consistency
+against the exact closed-form analytical expressions for the packaged model
+(agreement within 1% across all three phenotypes; `AUC0-inf` = 2.755, 3.300,
+and 5.277 mg*h/L and terminal half-life = 1.50, 1.80, and 2.87 h in EM, IM,
+and PM, giving a 1.92-fold higher exposure in PMs and 1.20-fold higher exposure
+in IMs relative to EMs). Because omeprazole's terminal half-life is short
+relative to a 24 h dosing interval even in PMs (2.87 h), steady-state Day 7
+once-daily exposure shows negligible accumulation over the single dose.
+
+# Assumptions and deviations
+
+* **Conference-abstract source.** This model is extracted strictly from the
+  PAGE 30 (2022) conference abstract (Abstr 10026), which is the sole source
+  used; no poster PDF or full-length population PK manuscript was available.
+  No correction notice is listed on the PAGE meeting archive as of 2026-12-29.
+* **Erratum -- unreported IIV encoded as `fixed(0)`.** The abstract reports
+  inter-individual variability only for clearance (31.3% CV, exponential model)
+  and does not state whether IIV on V/F, D1, or absorption lag time was
+  estimated or omitted in the authors' final model. Rather than substituting
+  class-typical placeholders, `etalvc`, `etald1`, and `etaltlag` are encoded as
+  `fixed(0)`. Stochastic simulations therefore reflect between-subject
+  variability in CL/F only.
+* **Erratum -- unreported proportional residual error magnitude encoded as
+  `fixed(0)`.** The Methods section states that residual variability was
+  modeled using a proportional random-effects model, but the Results section
+  does not print the estimated residual-error value. Accordingly, `propSd` is
+  encoded as `fixed(0)` rather than inventing a placeholder; simulated
+  observations equal individual predicted concentrations without residual
+  noise.
+* **Apparent oral parameters (`CL/F`, `V/F`).** Because only an oral 20 mg dose
+  was administered, absolute bioavailability `F` was not identifiable or
+  estimated. Although the abstract prints "CL" and "V", both are apparent oral
+  parameters (`CL/F` and `V/F`).
+* **CYP2C19 phenotype encoding.** The abstract reports separate typical
+  clearance estimates for EM (7.26 L/h), IM (6.06 L/h), and PM (3.79 L/h) and a
+  single CL IIV (31.3% CV). The model uses the canonical binary indicators
+  `CYP2C19_IM` and `CYP2C19_PM` with EM as the reference (`lcl = log(7.26)`)
+  and exact ratios `e_cyp2c19_im_cl = 6.06 / 7.26` and
+  `e_cyp2c19_pm_cl = 3.79 / 7.26`, which preserves all three printed numbers
+  literally in `ini()` and applies the shared CL IIV across all three
+  phenotypes.
+* **CV%-to-variance conversion.** Exponential IIV of 31.3% CV is converted to
+  the log-normal variance using the exact log-normal identity
+  `omega^2 = log(1 + 0.313^2) = 0.0934621`. Using the small-CV approximation
+  `0.313^2 = 0.097969` would increase `omega` by about 2.4%.
+* **Concentration units.** The abstract does not specify plasma concentration
+  units. With oral dosing in `mg` and apparent volume in `L`, `central / vc` is
+  naturally in `mg/L` (= `ug/mL`) with no scaling factor (multiply by 1000 to
+  convert to `ng/mL`).
+* **Zero-order absorption dosing convention and lag pairing.** Oral doses enter
+  `central` directly over duration `d1` after lag `tlag`, so dose records must
+  specify `cmt = "central"` and `rate = -2`. Covariates (`CYP2C19_IM`,
+  `CYP2C19_PM`) are time-fixed per subject and carried on every record; all
+  `rxSolve()` calls pass `addlKeepsCov = FALSE` explicitly.
