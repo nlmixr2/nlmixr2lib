@@ -1,0 +1,20 @@
+names:
+- STUDY_EXP2
+type: binary
+scope: specific
+units: (binary)
+description: 'Binary replicate-experiment indicator: 1 = Experiment 2 (initial bacterial
+  density B0 = 0.008 OD600); 0 = Experiment 1 (initial bacterial density B0 = 0.017
+  OD600). Time-fixed per experiment.'
+reference_category: 0 (Experiment 1, B0 = 0.017 OD600).
+source_aliases:
+- alias: Experiment 2
+  note: '`Experiment 2` -- row label under Initial bacteria OD600 in Chae 2022 PAGE
+    30 Abstr 10022 poster Table 1.'
+  from: bullet
+example_models: Chae_2022_phage_infection_invitro.R
+notes: 'Well-formed member of the auto-approved `STUDY_<id>` family (cf. `STUDY_EXP23`).
+  Selects between the two baseline inoculum densities reported in Chae 2022 Table
+  1 (Experiment 1 = 0.017 OD600; Experiment 2 = 0.008 OD600).'
+gloss: canonical for Experiment 2 replicate indicator in Chae 2022 phage lysis assays
+section: Receptor-binding ligand selection and pharmacological-chain inputs
