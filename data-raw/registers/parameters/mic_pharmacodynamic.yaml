@@ -28,7 +28,7 @@ notes: Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. **Dis
   unit of the concentration axis, and the fitted `zMIC` in Table S2 (in multiples
   of that MIC); Foerster 2016 likewise reports both separately -- the measured Etest
   MICs (Table 1 column b) and the fitted `zMIC` (Table 1, in ug/mL). Paired with `hill`,
-  `psimax` and `psimin`.
+  `kgrow_net_max` and `kgrow_net_min`.
 former_names:
 - name: lzmic
   now: lmic_pharmacodynamic

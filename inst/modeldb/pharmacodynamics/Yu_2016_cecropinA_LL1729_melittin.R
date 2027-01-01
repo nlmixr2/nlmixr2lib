@@ -1,5 +1,5 @@
 Yu_2016_cecropinA_LL1729_melittin <- function() {
-  description <- "In vitro (Escherichia coli MG1655). Pharmacodynamic net-growth Hill model (Regoes 2004) for the three-AMP combination Cecropin A + LL 17-29 + Melittin against E. coli MG1655 in Yu 2016's in-vitro time-kill assay. The net bacterial growth rate psi(a) = psimax - (psimax - psimin) * (a/zmic)^hill / ((a/zmic)^hill - psimin/psimax) (Yu 2016 equation 4), where a is the AMP(s) concentration in multiples of the broth-microdilution MIC, drives log10 CFU/mL as d/dt(bacteria) = log(10) * psi * bacteria. zmic is the pharmacodynamic MIC at which net growth is zero, hill (kappa) the steepness, psimax the drug-free net growth rate and psimin the saturating net kill rate (signed negative). Parameters are the MCMC posterior medians from Yu 2016 Table S2, row CecLLMel. Single in-vitro organism: Yu 2016 reports only 95% credible intervals, with no between-replicate variability or residual-error magnitude, so there are no eta terms and addSd is held at zero for typical-value simulation. The printed psi_max for this fit is 0.00 (95% CI 0.00-0.10), which rounds a small positive growth rate to zero and makes equation 4 ill-defined (division by psi_max); it is set here to 0.0025 log10 CFU/mL/h, the midpoint of the [0.000, 0.005) interval that rounds to 0.00 at two decimals, so psi(a) is well-defined. This affects only the near-zero-concentration plateau and is immaterial to the kill curve; see the vignette Assumptions and deviations."
+  description <- "In vitro (Escherichia coli MG1655). Pharmacodynamic net-growth Hill model (Regoes 2004) for the three-AMP combination Cecropin A + LL 17-29 + Melittin against E. coli MG1655 in Yu 2016's in-vitro time-kill assay. The net bacterial growth rate psi(a) = kgrow_net_max - (kgrow_net_max - kgrow_net_min) * (a/zmic)^hill / ((a/zmic)^hill - kgrow_net_min/kgrow_net_max) (Yu 2016 equation 4), where a is the AMP(s) concentration in multiples of the broth-microdilution MIC, drives log10 CFU/mL as d/dt(bacteria) = log(10) * psi * bacteria. zmic is the pharmacodynamic MIC at which net growth is zero, hill (kappa) the steepness, kgrow_net_max the drug-free net growth rate and kgrow_net_min the saturating net kill rate (signed negative). Parameters are the MCMC posterior medians from Yu 2016 Table S2, row CecLLMel. Single in-vitro organism: Yu 2016 reports only 95% credible intervals, with no between-replicate variability or residual-error magnitude, so there are no eta terms and addSd is held at zero for typical-value simulation. The printed psi_max for this fit is 0.00 (95% CI 0.00-0.10), which rounds a small positive growth rate to zero and makes equation 4 ill-defined (division by psi_max); it is set here to 0.0025 log10 CFU/mL/h, the midpoint of the [0.000, 0.005) interval that rounds to 0.00 at two decimals, so psi(a) is well-defined. This affects only the near-zero-concentration plateau and is immaterial to the kill curve; see the vignette Assumptions and deviations."
   reference <- paste(
     "Yu G, Baeder DY, Regoes RR, Rolff J. (2016).",
     "Combination effects of antimicrobial peptides.",
@@ -48,10 +48,10 @@ Yu_2016_cecropinA_LL1729_melittin <- function() {
     label("Pharmacodynamic MIC zMIC, net growth zero, in multiples of MIC (unitless)") # Yu 2016 Table S2, row 'CecLLMel', zMIC = 0.14 (95% CI 0.07,0.30); multiples of the measured MIC
     hill <- 7.05
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Yu 2016 Table S2, row 'CecLLMel', kappa = 7.05 (95% CI 6.44,7.71)
-    psimax <- 0.0025
-    label("Drug-free net bacterial growth rate psimax = psi(0) (log10 CFU/mL/h)") # Yu 2016 Table S2, row 'CecLLMel', psi_max = 0.00 (95% CI 0.00,0.10); set to 0.0025 to avoid the division-by-zero in equation 4 (see description)
-    psimin <- -5.83
-    label("Saturating net kill rate psimin = psi(Inf); negative (log10 CFU/mL/h)") # Yu 2016 Table S2, row 'CecLLMel', psi_min = -5.83 (95% CI -5.87,-5.78)
+    kgrow_net_max <- 0.0025
+    label("Drug-free net bacterial growth rate kgrow_net_max = psi(0) (log10 CFU/mL/h)") # Yu 2016 Table S2, row 'CecLLMel', psi_max = 0.00 (95% CI 0.00,0.10); set to 0.0025 to avoid the division-by-zero in equation 4 (see description)
+    kgrow_net_min <- -5.83
+    label("Saturating net kill rate kgrow_net_min = psi(Inf); negative (log10 CFU/mL/h)") # Yu 2016 Table S2, row 'CecLLMel', psi_min = -5.83 (95% CI -5.87,-5.78)
 
     log10_cfu0 <- fixed(7.3)
     label("log10 starting E. coli density (log10 CFU/mL)") # Yu 2016 Methods: 2x10^6 bacteria in 100 uL = 2x10^7 CFU/mL, log10 = 7.3
@@ -67,8 +67,8 @@ Yu_2016_cecropinA_LL1729_melittin <- function() {
     ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Yu 2016 equations 3-4).
-    mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)
-    psi <- psimax - mu
+    mu <- (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
+    psi <- kgrow_net_max - mu
 
     d/dt(central) <- 0
     # Net growth / kill of log10(bacteria): d(log10 N)/dt = psi.

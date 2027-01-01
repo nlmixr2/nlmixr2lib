@@ -1,13 +1,13 @@
 names:
-- psimin
+- kgrow_net_min
 type: paper-named-param
-role: The saturating minimal net bacterial growth rate `psimin = psi(Inf)` of the
+role: The saturating minimal net bacterial growth rate `kgrow_net_min = psi(Inf)` of the
   Regoes (2004) net-growth Hill pharmacodynamic function -- the maximal net kill rate
   reached at saturating antimicrobial concentration. Signed **negative** (net killing)
   for a bactericidal drug, near zero for a bacteriostatic one. Estimated on the natural
   scale; kept bare and signed (not log-transformed, which would forbid the sign it
-  must carry). Enters the net-growth equation alongside `psimax`. Same growth-rate-convention
-  units as `psimax` (natural-log rate in Foerster 2016, log10 rate in Yu 2016); state
+  must carry). Enters the net-growth equation alongside `kgrow_net_max`. Same growth-rate-convention
+  units as `kgrow_net_max` (natural-log rate in Foerster 2016, log10 rate in Yu 2016); state
   which in the `label()`.
 source_aliases:
 - alias: psi_min
@@ -24,16 +24,20 @@ example_models:
 - Foerster_2016_ciprofloxacin.R
 notes: 'Ratified by the maintainers 2026-12-24 with the Yu 2016 extraction. **Distinct
   from `emax`**, whose register entry explicitly warns against using it for an attained
-  plateau *level*: `psimin` is the net-growth-rate asymptote `psi(Inf)`, while the
-  Regoes maximal-effect increment is `Emax = psimax - psimin` (Yu 2016 equation 3).
+  plateau *level*: `kgrow_net_min` is the net-growth-rate asymptote `psi(Inf)`, while the
+  Regoes maximal-effect increment is `Emax = kgrow_net_max - kgrow_net_min` (Yu 2016 equation 3).
   Distinct also from `kkill` (a maximal drug-induced kill-rate constant scaled by
-  a fractional effect in `[0, 1]`): `psimin` is a signed net-growth asymptote, not
+  a fractional effect in `[0, 1]`): `kgrow_net_min` is a signed net-growth asymptote, not
   a rate scaled by a separate effect term. Keep the value signed negative. Paired
-  with `psimax`, `zmic` and `hill`.'
+  with `kgrow_net_max`, `mic_pharmacodynamic` and `hill`.'
 former_names:
 - name: psi_min
-  now: psimin
+  now: kgrow_net_min
   models: 4
   step: greek-letters
+- name: psimin
+  now: kgrow_net_min
+  models: 64
+  step: net-growth
 gloss: canonical saturating net kill rate of the Regoes Hill function
 section: Paper-named mechanistic parameters

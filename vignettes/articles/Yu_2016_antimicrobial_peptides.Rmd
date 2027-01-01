@@ -39,15 +39,15 @@ $$\mu(a) = (\psi_{max} - \psi_{min})\,\frac{(a/zMIC)^\kappa}{(a/zMIC)^\kappa - \
 
 where `a` is the AMP(s) concentration expressed in multiples of the
 broth-microdilution MIC, `zMIC` is the pharmacodynamic MIC at which net growth
-is zero, `kappa` is the Hill steepness, `psimax` is the drug-free net growth
-rate and `psimin` is the saturating net kill rate (negative). The net growth
+is zero, `kappa` is the Hill steepness, `kgrow_net_max` is the drug-free net growth
+rate and `kgrow_net_min` is the saturating net kill rate (negative). The net growth
 rate drives the (linear) bacterial density as
 `d/dt(bacteria) = log(10) * psi * bacteria`, so `log10(bacteria)` changes at the
 rate `psi` (log10 CFU/mL per hour). A static `central` compartment
 (`d/dt(central) = 0`) holds the AMP(s) concentration, in multiples of MIC.
 
-The maximal drug effect of the Regoes function is `Emax = psimax - psimin`
-(equation 3), so `psimin` is the net-growth asymptote, not the increment.
+The maximal drug effect of the Regoes function is `Emax = kgrow_net_max - kgrow_net_min`
+(equation 3), so `kgrow_net_min` is the net-growth asymptote, not the increment.
 
 # Population
 
@@ -75,7 +75,7 @@ equations are equations 1-4 of Materials and Methods.
 
 ```{r source-trace}
 amp_tab <- tibble::tribble(
-  ~model, ~label, ~n_amp, ~mic_pharmacodynamic, ~hill, ~psimax_printed, ~psimax, ~psimin,
+  ~model, ~label, ~n_amp, ~mic_pharmacodynamic, ~hill, ~kgrow_net_max_printed, ~kgrow_net_max, ~kgrow_net_min,
   "Yu_2016_apidaecin", "Api", 1L, 46.4, 4.82, 0.18, 0.18, -3.29,
   "Yu_2016_apidaecin_cecropinA", "ApiCec", 2L, 0.59, 3.97, 0.25, 0.25, -5.86,
   "Yu_2016_apidaecin_LL1729", "ApiLL", 2L, 13.73, 2.42, 0.25, 0.25, -7.29,
@@ -122,8 +122,8 @@ amp_tab <- tibble::tribble(
 amp_tab |>
   dplyr::rename(
     "Model" = model, "Table S2 row" = label, "AMPs" = n_amp,
-    "zMIC (xMIC)" = mic_pharmacodynamic, "kappa" = hill, "psimax (printed)" = psimax_printed,
-    "psimax (used)" = psimax, "psimin" = psimin
+    "zMIC (xMIC)" = mic_pharmacodynamic, "kappa" = hill, "kgrow_net_max (printed)" = kgrow_net_max_printed,
+    "kgrow_net_max (used)" = kgrow_net_max, "kgrow_net_min" = kgrow_net_min
   ) |>
   knitr::kable(caption = "Yu 2016 Table S2 (all 41 fits) and the packaged model each row maps to.")
 ```
@@ -139,15 +139,15 @@ stopifnot(all(amp_tab$model %in% nlmixr2lib::modeldb$name))
 # Read each packaged model's parameters back and confirm they equal Table S2.
 read_par <- function(nm) {
   th <- rxode2::rxode(readModelDb(nm))$theta
-  c(mic_pharmacodynamic = th[["mic_pharmacodynamic"]], hill = th[["hill"]], psimax = th[["psimax"]],
-    psimin = th[["psimin"]], log10_cfu0 = th[["log10_cfu0"]])
+  c(mic_pharmacodynamic = th[["mic_pharmacodynamic"]], hill = th[["hill"]], kgrow_net_max = th[["kgrow_net_max"]],
+    kgrow_net_min = th[["kgrow_net_min"]], log10_cfu0 = th[["log10_cfu0"]])
 }
 pars <- t(vapply(amp_tab$model, read_par, numeric(5)))
 stopifnot(
   all(abs(pars[, "mic_pharmacodynamic"] - amp_tab$mic_pharmacodynamic) < 1e-9),
   all(abs(pars[, "hill"] - amp_tab$hill) < 1e-9),
-  all(abs(pars[, "psimax"] - amp_tab$psimax) < 1e-9),
-  all(abs(pars[, "psimin"] - amp_tab$psimin) < 1e-9),
+  all(abs(pars[, "kgrow_net_max"] - amp_tab$kgrow_net_max) < 1e-9),
+  all(abs(pars[, "kgrow_net_min"] - amp_tab$kgrow_net_min) < 1e-9),
   all(abs(pars[, "log10_cfu0"] - 7.3) < 1e-9)
 )
 cat("All 41 packaged models carry their Table S2 parameters exactly.\n")
@@ -156,29 +156,29 @@ cat("All 41 packaged models carry their Table S2 parameters exactly.\n")
 # Validation: the net-growth curve has the right shape for all 41 fits
 
 The Regoes function has three defining properties: as the concentration tends
-to zero the net growth rate is `psimax`; at `a = zMIC` it is exactly zero (that
+to zero the net growth rate is `kgrow_net_max`; at `a = zMIC` it is exactly zero (that
 is the definition of `zMIC`); and at saturating concentration it tends to
-`psimin`. The closed form below evaluates `psi(a)` for every fit at `a = 0`,
+`kgrow_net_min`. The closed form below evaluates `psi(a)` for every fit at `a = 0`,
 `a = zMIC` and `a -> Inf`, confirming each fit's parameters place the curve
 correctly.
 
 ```{r asymptotes-closedform}
-psi_fun <- function(a, mic_pharmacodynamic, hill, psimax, psimin) {
+psi_fun <- function(a, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min) {
   ratio <- (a / mic_pharmacodynamic)^hill
-  psimax - (psimax - psimin) * ratio / (ratio - psimin / psimax)
+  kgrow_net_max - (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
 }
 shape <- amp_tab |>
   dplyr::mutate(
-    psi_at_0    = psi_fun(0, mic_pharmacodynamic, hill, psimax, psimin),
-    psi_at_zmic = psi_fun(mic_pharmacodynamic, mic_pharmacodynamic, hill, psimax, psimin),
-    psi_at_inf  = psi_fun(1e6 * mic_pharmacodynamic, mic_pharmacodynamic, hill, psimax, psimin)
+    psi_at_0    = psi_fun(0, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min),
+    psi_at_zmic = psi_fun(mic_pharmacodynamic, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min),
+    psi_at_inf  = psi_fun(1e6 * mic_pharmacodynamic, mic_pharmacodynamic, hill, kgrow_net_max, kgrow_net_min)
   )
 stopifnot(
-  all(abs(shape$psi_at_0 - shape$psimax) < 1e-9),   # psi(0) = psimax
+  all(abs(shape$psi_at_0 - shape$kgrow_net_max) < 1e-9),   # psi(0) = kgrow_net_max
   all(abs(shape$psi_at_zmic) < 1e-9),               # psi(zMIC) = 0 (defines zMIC)
-  all(abs(shape$psi_at_inf - shape$psimin) < 1e-6)  # psi(Inf) = psimin
+  all(abs(shape$psi_at_inf - shape$kgrow_net_min) < 1e-6)  # psi(Inf) = kgrow_net_min
 )
-cat(sprintf("All %d fits: psi(0)=psimax, psi(zMIC)=0, psi(Inf)=psimin.\n",
+cat(sprintf("All %d fits: psi(0)=kgrow_net_max, psi(zMIC)=0, psi(Inf)=kgrow_net_min.\n",
             nrow(shape)))
 ```
 
@@ -186,9 +186,9 @@ Because every model is built from the same template, the packaged ODE wiring is
 identical across the 41 fits; the registry check above confirmed each carries
 its own Table S2 parameters. The next chunk confirms the packaged **ODE** (not
 just the closed form) reproduces `psi(a)` as the slope of `log_cfu`, for four
-fits that span the parameter range: the extreme `psimin` (apidaecin, -3.29), the
+fits that span the parameter range: the extreme `kgrow_net_min` (apidaecin, -3.29), the
 shallowest and steepest `kappa` (LL+Ind+Api, 2.32; Mel+Pex+Ind, 8.05) and the
-singularity-fixed `psimax` (Cec+LL+Mel). Since the concentration is static,
+singularity-fixed `kgrow_net_max` (Cec+LL+Mel). Since the concentration is static,
 `d(log10 bacteria)/dt` equals `psi(a)` exactly.
 
 ```{r asymptotes-ode}
@@ -206,9 +206,9 @@ for (nm in reps) {
   p <- amp_tab[amp_tab$model == nm, ]
   mod <- readModelDb(nm)
   stopifnot(
-    abs(psi_slope(mod, 0) - p$psimax) < 1e-4,
+    abs(psi_slope(mod, 0) - p$kgrow_net_max) < 1e-4,
     abs(psi_slope(mod, p$mic_pharmacodynamic)) < 1e-3,
-    abs(psi_slope(mod, 100 * p$mic_pharmacodynamic) - p$psimin) < 0.06
+    abs(psi_slope(mod, 100 * p$mic_pharmacodynamic) - p$kgrow_net_min) < 0.06
   )
 }
 cat("ODE reproduces psi(a) for the four representative fits.\n")
@@ -230,8 +230,8 @@ curve_one <- function(nm) {
   p <- amp_tab[amp_tab$model == nm, ]
   a <- 10^seq(-2, 2.5, length.out = 120)   # multiples of MIC
   ratio <- (a / p$mic_pharmacodynamic)^p$hill
-  mu <- (p$psimax - p$psimin) * ratio / (ratio - p$psimin / p$psimax)
-  data.frame(model = nm, label = p$label, a = a, psi = p$psimax - mu)
+  mu <- (p$kgrow_net_max - p$kgrow_net_min) * ratio / (ratio - p$kgrow_net_min / p$kgrow_net_max)
+  data.frame(model = nm, label = p$label, a = a, psi = p$kgrow_net_max - mu)
 }
 curves <- dplyr::bind_rows(lapply(examples, curve_one))
 curves$label <- factor(curves$label,
@@ -245,7 +245,7 @@ ggplot(curves, aes(a, psi)) +
   labs(
     x = "AMP(s) concentration (multiples of MIC)",
     y = "Net growth rate psi (log10 CFU/mL/h)",
-    caption = "Reproduces Figure 2 of Yu 2016: net growth falls from psimax to psimin, crossing zero at zMIC."
+    caption = "Reproduces Figure 2 of Yu 2016: net growth falls from kgrow_net_max to kgrow_net_min, crossing zero at zMIC."
   )
 ```
 
@@ -305,18 +305,18 @@ stopifnot(
   # At 20x MIC (well above zMIC = 4.19) the inoculum is driven down by several
   # logs within the hour.
   end1 < 7.3 - 3,
-  # With no drug the density grows at psimax = 0.27 log10/h.
+  # With no drug the density grows at kgrow_net_max = 0.27 log10/h.
   abs(end0 - (7.3 + 0.27)) < 1e-3
 )
 ```
 
 # Assumptions and deviations
 
-- **CecLLMel psimax.** Table S2 prints `psimax = 0.00` (95% CI 0.00-0.10) for the
+- **CecLLMel kgrow_net_max.** Table S2 prints `kgrow_net_max = 0.00` (95% CI 0.00-0.10) for the
   cecropin A + LL 17-29 + melittin fit. Taken literally this makes equation 4
-  singular (division by `psimax`). The value rounds a small positive drug-free
+  singular (division by `kgrow_net_max`). The value rounds a small positive drug-free
   growth rate to zero at two decimals; the packaged model uses
-  `psimax = 0.0025`, the midpoint of the [0.000, 0.005) interval that rounds to
+  `kgrow_net_max = 0.0025`, the midpoint of the [0.000, 0.005) interval that rounds to
   0.00, so `psi(a)` is well-defined. The choice affects only the
   near-zero-concentration plateau and is immaterial to the kill curve.
 - **Concentration units.** The concentration axis `a` and `zMIC` are both in
@@ -327,7 +327,7 @@ stopifnot(
   in multiples of that combined MIC.
 - **Starting inoculum.** `log10_cfu0` is fixed at 7.3 (2e6 bacteria in 100 uL =
   2e7 CFU/mL, Methods). The inoculum sets the absolute CFU level of a time-kill
-  simulation but not the fitted rates (`psimax`, `psimin`, `kappa`, `zMIC`),
+  simulation but not the fitted rates (`kgrow_net_max`, `kgrow_net_min`, `kappa`, `zMIC`),
   which are slopes.
 - **No variability.** Each treatment is a single in-vitro MCMC fit. Yu 2016
   reports only 95% credible intervals, with no between-replicate variability and

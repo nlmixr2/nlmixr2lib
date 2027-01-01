@@ -190,8 +190,8 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     mic_r <- fixed(10); label("Relative MIC of antibiotic-resistant genotypes, MICR (unitless)") # Table S2: MICR = 10 (unit '-'); main.R: MIC * 10
     lbmax <- fixed(log(1e12)); label("Bacterial carrying capacity, K (CFU)") # Table S2: K = 10^12 CFU; main.R: K = 10^12
     rbase_bacteria_wildtype <- fixed(1e9); label("Initial total wildtype bacterial population, B0 (CFU)") # Main text p. 3: 1 x 10^9 CFU; main.R: B0 = 10^9
-    psimax <- fixed(1); label("Maximal net bacterial growth rate without antibiotic, psi_max (1/h)") # Table S2: psi_max = 1 h^-1; main.R: psimax = 1
-    psimin <- fixed(-5); label("Minimal net bacterial growth rate at saturating bactericidal antibiotic, psi_min (1/h)") # Table S2: psi_min = -5 h^-1 (bactericidal AB; -50 for AMP); main.R: psimin = -5
+    kgrow_net_max <- fixed(1); label("Maximal net bacterial growth rate without antibiotic, psi_max (1/h)") # Table S2: psi_max = 1 h^-1; main.R: kgrow_net_max = 1
+    kgrow_net_min <- fixed(-5); label("Minimal net bacterial growth rate at saturating bactericidal antibiotic, psi_min (1/h)") # Table S2: psi_min = -5 h^-1 (bactericidal AB; -50 for AMP); main.R: kgrow_net_min = -5
     hill <- fixed(1.5); label("Hill steepness parameter of antibiotic dose-response curve, kappa (unitless)") # Table S2: kappa = 1.5 (AB; 5 for AMP); main.R: kappa = 1.5
     c_res <- fixed(0.1); label("Fractional growth-rate cost of antibiotic resistance, cR (fraction)") # Table S2: cR = 0.1; main.R: c_R = 0.1
     c_mut <- fixed(0.02869152); label("Fractional growth-rate cost of hyper-mutation, cM (fraction)") # main.R: c_M = 0.02869152 (Table S2 rounded to 0.029; Text S2)
@@ -215,9 +215,9 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     bmax <- exp(lbmax)
 
     # Derived maximal growth rates with multiplicative mutational costs (Main text p. 3; Text S3)
-    psi_max_r <- psimax * (1 - c_res)
-    psi_max_m <- psimax * (1 - c_mut)
-    psi_max_mr <- psimax * (1 - c_res) * (1 - c_mut)
+    psi_max_r <- kgrow_net_max * (1 - c_res)
+    psi_max_m <- kgrow_net_max * (1 - c_mut)
+    psi_max_mr <- kgrow_net_max * (1 - c_res) * (1 - c_mut)
 
     # Derived hyper-mutator mutation rates and high-persister switching rates
     mu_hm_res <- h_mut * f_mutation_res
@@ -228,7 +228,7 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     # Equilibrium initial wildtype growing (N) and persister (Np) subpopulations
     # per calculate_y() in mutator_persister_evolution_main.R (yields Np(0) ~= 571 CFU
     # for B0 = 10^9 CFU, matching Main text p. 5 '~5 x 10^2 CFU'; see vignette notes).
-    lambda_init <- psimax - k_growing_persister - k_persister_growing + sqrt((-psimax + k_growing_persister + k_persister_growing)^2 + 4 * psimax * k_persister_growing)
+    lambda_init <- kgrow_net_max - k_growing_persister - k_persister_growing + sqrt((-kgrow_net_max + k_growing_persister + k_persister_growing)^2 + 4 * kgrow_net_max * k_persister_growing)
     v_ratio <- (lambda_init + k_persister_growing) / k_growing_persister
     np0 <- rbase_bacteria_wildtype / (1 + v_ratio)
     n0 <- rbase_bacteria_wildtype - np0
@@ -246,10 +246,10 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     a_r_pow <- (cc_pos / mic_r)^hill
 
     # Regoes 2004 bactericidal pharmacodynamic kill rates (Eq. 2.3; Text S3 & S6)
-    e_n <- (psimax - psimin) * a_s_pow / (a_s_pow - psimin / psimax)
-    e_r <- (psi_max_r - psimin) * a_r_pow / (a_r_pow - psimin / psi_max_r)
-    e_m <- (psi_max_m - psimin) * a_s_pow / (a_s_pow - psimin / psi_max_m)
-    e_mr <- (psi_max_mr - psimin) * a_r_pow / (a_r_pow - psimin / psi_max_mr)
+    e_n <- (kgrow_net_max - kgrow_net_min) * a_s_pow / (a_s_pow - kgrow_net_min / kgrow_net_max)
+    e_r <- (psi_max_r - kgrow_net_min) * a_r_pow / (a_r_pow - kgrow_net_min / psi_max_r)
+    e_m <- (psi_max_m - kgrow_net_min) * a_s_pow / (a_s_pow - kgrow_net_min / psi_max_m)
+    e_mr <- (psi_max_mr - kgrow_net_min) * a_r_pow / (a_r_pow - kgrow_net_min / psi_max_mr)
 
     # Total bacterial population and carrying-capacity fraction (Text S3; main.R total = sum(y[1:12]))
     cfu_total <- bact_wt + bact_wt_persister + bact_wt_res +
@@ -259,28 +259,28 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
     cap_frac <- cfu_total / bmax
 
     # Wildtype susceptible growing (N, Eq. S1) and persister (Np, Eq. S2)
-    d/dt(bact_wt) <- (psimax * (1 - f_mutation_res - f_mutation_hm - f_mutation_hp) - kdeath - e_n -
-      (1 - f_mutation_res - f_mutation_hm - f_mutation_hp) * psimax * cap_frac) * bact_wt -
+    d/dt(bact_wt) <- (kgrow_net_max * (1 - f_mutation_res - f_mutation_hm - f_mutation_hp) - kdeath - e_n -
+      (1 - f_mutation_res - f_mutation_hm - f_mutation_hp) * kgrow_net_max * cap_frac) * bact_wt -
       k_growing_persister * bact_wt + k_persister_growing * bact_wt_persister
     d/dt(bact_wt_persister) <- k_growing_persister * bact_wt - k_persister_growing * bact_wt_persister
 
     # Resistant wildtype (NR, Eq. S3)
-    d/dt(bact_wt_res) <- f_mutation_res * psimax * bact_wt +
+    d/dt(bact_wt_res) <- f_mutation_res * kgrow_net_max * bact_wt +
       (psi_max_r - kdeath - e_r - psi_max_r * cap_frac) * bact_wt_res
 
     # High-persister susceptible growing (P, Eq. S4) and persister (Pp, Eq. S5)
-    d/dt(bact_hp) <- f_mutation_hp * psimax * bact_wt +
-      (psimax * (1 - f_mutation_res - f_mutation_hm) - kdeath - e_n -
-      (1 - f_mutation_res - f_mutation_hm) * psimax * cap_frac) * bact_hp -
+    d/dt(bact_hp) <- f_mutation_hp * kgrow_net_max * bact_wt +
+      (kgrow_net_max * (1 - f_mutation_res - f_mutation_hm) - kdeath - e_n -
+      (1 - f_mutation_res - f_mutation_hm) * kgrow_net_max * cap_frac) * bact_hp -
       s_f_hp * bact_hp + s_b_hp * bact_hp_persister
     d/dt(bact_hp_persister) <- s_f_hp * bact_hp - s_b_hp * bact_hp_persister
 
     # Resistant high-persister (PR, Eq. S6)
-    d/dt(bact_hp_res) <- f_mutation_res * psimax * bact_hp +
+    d/dt(bact_hp_res) <- f_mutation_res * kgrow_net_max * bact_hp +
       (psi_max_r - kdeath - e_r - psi_max_r * cap_frac) * bact_hp_res
 
     # Hyper-mutator susceptible growing (M, Eq. S7) and persister (Mp, Eq. S8)
-    d/dt(bact_hm) <- f_mutation_hm * psimax * bact_wt +
+    d/dt(bact_hm) <- f_mutation_hm * kgrow_net_max * bact_wt +
       (psi_max_m * (1 - mu_hm_res - mu_hm_hp) - kdeath - e_m -
       (1 - mu_hm_res - mu_hm_hp) * psi_max_m * cap_frac) * bact_hm -
       k_growing_persister * bact_hm + k_persister_growing * bact_hm_persister
@@ -291,7 +291,7 @@ Witzany_2022_antibiotic_bactericidal_qsp <- function() {
       (psi_max_mr - kdeath - e_mr - psi_max_mr * cap_frac) * bact_hm_res
 
     # Mutator-persister susceptible growing (U, Eq. S10) and persister (Up, Eq. S11)
-    d/dt(bact_mp) <- mu_hm_hp * psi_max_m * bact_hm + f_mutation_hm * psimax * bact_hp +
+    d/dt(bact_mp) <- mu_hm_hp * psi_max_m * bact_hm + f_mutation_hm * kgrow_net_max * bact_hp +
       (psi_max_m * (1 - mu_hm_res) - kdeath - e_m -
       (1 - mu_hm_res) * psi_max_m * cap_frac) * bact_mp -
       s_f_hp * bact_mp + s_b_hp * bact_mp_persister

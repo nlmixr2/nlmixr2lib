@@ -1,5 +1,5 @@
 Foerster_2016_ciprofloxacin_WHOL <- function() {
-  description <- "In vitro (Neisseria gonorrhoeae WHO L). Pharmacodynamic net-growth Hill model (Regoes 2004) for ciprofloxacin against the N. gonorrhoeae strain WHO L in Foerster 2016's in-vitro time-kill assay. The net bacterial growth rate psi(a) = psimax - (psimax - psimin) * (a/zmic)^hill / ((a/zmic)^hill - psimin/psimax) drives bacterial density as d/dt(bacteria) = psi * bacteria, reproducing the paper's N(t) = N0 * exp(psi*t). psi is a natural-log net growth rate (1/h); zmic is the pharmacodynamic MIC (ug/mL) at which net growth is zero, hill (kappa) the Hill steepness, psimax the drug-free net growth rate and psimin the saturating net kill rate (signed negative). WHO L high-level-resistance strain, ciprofloxacin MIC >32 ug/mL (Foerster 2016). A single in-vitro strain with no reported between-replicate variability or residual-error magnitude, so there are no eta terms and addSd is held at zero for typical-value simulation."
+  description <- "In vitro (Neisseria gonorrhoeae WHO L). Pharmacodynamic net-growth Hill model (Regoes 2004) for ciprofloxacin against the N. gonorrhoeae strain WHO L in Foerster 2016's in-vitro time-kill assay. The net bacterial growth rate psi(a) = kgrow_net_max - (kgrow_net_max - kgrow_net_min) * (a/zmic)^hill / ((a/zmic)^hill - kgrow_net_min/kgrow_net_max) drives bacterial density as d/dt(bacteria) = psi * bacteria, reproducing the paper's N(t) = N0 * exp(psi*t). psi is a natural-log net growth rate (1/h); zmic is the pharmacodynamic MIC (ug/mL) at which net growth is zero, hill (kappa) the Hill steepness, kgrow_net_max the drug-free net growth rate and kgrow_net_min the saturating net kill rate (signed negative). WHO L high-level-resistance strain, ciprofloxacin MIC >32 ug/mL (Foerster 2016). A single in-vitro strain with no reported between-replicate variability or residual-error magnitude, so there are no eta terms and addSd is held at zero for typical-value simulation."
   reference <- paste(
     "Foerster S, Unemo M, Hathaway LJ, Low N, Althaus CL. (2016).",
     "Time-kill curve analysis and pharmacodynamic modelling for in vitro",
@@ -39,7 +39,7 @@ Foerster_2016_ciprofloxacin_WHOL <- function() {
     dose_range = "11 doubling dilutions from 0.016x to 16x MIC plus an untreated control; drug added at t = 0 and viable CFU followed over 6 h",
     regions = "Switzerland / Sweden / UK (University of Bern; WHO Collaborating Centre Orebro; University of Bristol)",
     sampling = "Viable CFU/mL by a modified Miles and Misra method; growth rate estimated by linear regression of log colony counts over the first 6 h; limit of detection 100 CFU/mL",
-    notes = "zmic is the fitted pharmacodynamic MIC in ug/mL (Foerster 2016 supplement Table S2, single experiment). The five WHO reference strains carry ciprofloxacin resistance determinants in gyrA, parC and parE, which shift the pharmacodynamic MIC (zMIC) upward and attenuate the bactericidal effect (higher psimin) relative to the susceptible DG666 strain. Model-based standard errors are the single-fit SEs from Table S2; no residual-error magnitude is reported, so there are no eta terms. WHO L is a high-level-resistance (HLR) strain in Foerster 2016 Fig 4c."
+    notes = "zmic is the fitted pharmacodynamic MIC in ug/mL (Foerster 2016 supplement Table S2, single experiment). The five WHO reference strains carry ciprofloxacin resistance determinants in gyrA, parC and parE, which shift the pharmacodynamic MIC (zMIC) upward and attenuate the bactericidal effect (higher kgrow_net_min) relative to the susceptible DG666 strain. Model-based standard errors are the single-fit SEs from Table S2; no residual-error magnitude is reported, so there are no eta terms. WHO L is a high-level-resistance (HLR) strain in Foerster 2016 Fig 4c."
   )
 
   ini({
@@ -47,10 +47,10 @@ Foerster_2016_ciprofloxacin_WHOL <- function() {
     label("Pharmacodynamic MIC zMIC, net growth zero (ug/mL)") # Foerster 2016 Table S2, WHO L, zMIC = 6.351 +/- 0.7475 ug/mL
     hill <- 1.56
     label("Hill steepness coefficient kappa of the net-growth curve (unitless)") # Foerster 2016 Table S2, WHO L, k = 1.56 +/- 0.27
-    psimax <- 0.89
-    label("Drug-free net bacterial growth rate psimax = psi(0) (1/h)") # Foerster 2016 Table S2, WHO L, psi_max = 0.89 +/- 0.06 /h
-    psimin <- -1.02
-    label("Saturating net kill rate psimin = psi(Inf); negative (1/h)") # Foerster 2016 Table S2, WHO L, psi_min = -1.02 +/- 0.10 /h
+    kgrow_net_max <- 0.89
+    label("Drug-free net bacterial growth rate kgrow_net_max = psi(0) (1/h)") # Foerster 2016 Table S2, WHO L, psi_max = 0.89 +/- 0.06 /h
+    kgrow_net_min <- -1.02
+    label("Saturating net kill rate kgrow_net_min = psi(Inf); negative (1/h)") # Foerster 2016 Table S2, WHO L, psi_min = -1.02 +/- 0.10 /h
 
     log10_cfu0 <- fixed(5.4)
     label("log10 starting N. gonorrhoeae density (log10 CFU/mL)") # Foerster 2016 Methods: 0.5 McFarland (1.5e8 CFU/mL) diluted 30 uL in 15 mL then 90:100 with drug ~= 2.7e5 CFU/mL; vertical anchor only, confirmed against Fig 2/3 t=0 (~1e5 CFU/mL)
@@ -66,9 +66,9 @@ Foerster_2016_ciprofloxacin_WHOL <- function() {
     ratio <- (amp / mic_pharmacodynamic)^hill
 
     # Regoes (2004) net-growth Hill function (Foerster 2016 Pharmacodynamic model
-    # equation): psi(a) = psimax - mu(a).
-    mu <- (psimax - psimin) * ratio / (ratio - psimin / psimax)
-    psi <- psimax - mu
+    # equation): psi(a) = kgrow_net_max - mu(a).
+    mu <- (kgrow_net_max - kgrow_net_min) * ratio / (ratio - kgrow_net_min / kgrow_net_max)
+    psi <- kgrow_net_max - mu
 
     d/dt(central) <- 0
     # Net natural-log growth / kill of the bacterial count, reproducing the

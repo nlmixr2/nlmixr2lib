@@ -63,8 +63,8 @@ $$
                {(a/\text{zMIC})^{\kappa} - \psi_\min/\psi_\max}.
 $$
 
-At `a = 0` the net rate is `psimax` (maximal growth); at `a = zMIC` it is zero;
-as `a` grows it falls to `psimin` (maximal net kill). The bacterial density is
+At `a = 0` the net rate is `kgrow_net_max` (maximal growth); at `a = zMIC` it is zero;
+as `a` grows it falls to `kgrow_net_min` (maximal net kill). The bacterial density is
 integrated as `d/dt(bact) = ln(10) * psi * bact`, so `log10(bact)` changes at
 exactly `psi` log10 units per hour. The drug is held in a static bath state
 dosed at time 0 with no elimination, reproducing the constant in vitro exposure.
@@ -87,7 +87,7 @@ The per-parameter origin is recorded as an in-file comment next to each `ini()`
 entry in `inst/modeldb/specificDrugs/Lee_2023_<drug>.R`. The table below collects
 the Monte Carlo estimates (Table 3 of the source) that the five files carry.
 
-| Drug | psimax | psimin | zMIC (ug/mL) | Hill (magnitude) | Source |
+| Drug | kgrow_net_max | kgrow_net_min | zMIC (ug/mL) | Hill (magnitude) | Source |
 |---|---|---|---|---|---|
 | streptomycin | 0.46  | -0.92 | 1.22 | 0.65 | Table 3 (SMN) |
 | kanamycin    | 0.90  | -0.99 | 0.89 | 0.50 | Table 3 (KMN) |
@@ -108,8 +108,8 @@ is the quantity the packaged ODE reproduces.
 psi_fn <- function(a, pars) {
   mic_pharmacodynamic <- exp(pars[["lmic_pharmacodynamic"]])
   h <- pars[["hill"]]
-  pmax <- pars[["psimax"]]
-  pmin <- pars[["psimin"]]
+  pmax <- pars[["kgrow_net_max"]]
+  pmin <- pars[["kgrow_net_min"]]
   frac <- (a / mic_pharmacodynamic)^h
   pmax - (pmax - pmin) * frac / (frac - pmin / pmax)
 }
@@ -250,7 +250,7 @@ stopifnot(all(mic_cmp$ratio > 0.4 & mic_cmp$ratio < 2))
 * **Hill coefficient sign.** Table 3 prints the Hill coefficient as a negative
   number for all five drugs (a GraphPad decreasing-log-dose-slope convention).
   The Regoes function requires `hill > 0` for the net growth rate to fall from
-  `psimax` at zero drug to `psimin` at high drug; the printed magnitude is used,
+  `kgrow_net_max` at zero drug to `kgrow_net_min` at high drug; the printed magnitude is used,
   which reproduces the observed killing at concentrations above the MIC. Using
   the printed negative sign would invert the dose-response (growth at high
   concentration), contradicting the paper's own time-kill curves (Figure 2).

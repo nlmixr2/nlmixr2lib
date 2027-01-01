@@ -146,7 +146,7 @@ Igler_2021_antimicrobialPeptide_resistance_qsp <- function() {
     label("Wildtype minimum inhibitory concentration, MIC; normalised to fold-MIC (unitless)") # Methods p. 15, multistep.evolution.R: MIC = 1
     hill <- fixed(5)
     label("Hill steepness coefficient of the PD dose-response curve for AMP class, kappa (unitless)") # Methods p. 17, Supp file 1, multistep.evolution.R: kappa = 5
-    psimin <- fixed(-50)
+    kgrow_net_min <- fixed(-50)
     label("Minimum net bacterial growth rate (maximum bactericidal killing) for AMP class, psi_min (1/h)") # Methods p. 17, Supp file 1, multistep.evolution.R: phimin = -50 h-1
 
     # ---- Mutational benefit and correlated fitness cost ----------------------
@@ -198,12 +198,12 @@ Igler_2021_antimicrobialPeptide_resistance_qsp <- function() {
     ratio4 <- (Cc_pos / (mic * 4 * benefit_mut))^hill
     ratio5 <- (Cc_pos / (mic * 5 * benefit_mut))^hill
 
-    gamma_drug0 <- (psi_max0 - psimin) * ratio0 / (ratio0 - psimin / psi_max0)
-    gamma_drug1 <- (psi_max1 - psimin) * ratio1 / (ratio1 - psimin / psi_max1)
-    gamma_drug2 <- (psi_max2 - psimin) * ratio2 / (ratio2 - psimin / psi_max2)
-    gamma_drug3 <- (psi_max3 - psimin) * ratio3 / (ratio3 - psimin / psi_max3)
-    gamma_drug4 <- (psi_max4 - psimin) * ratio4 / (ratio4 - psimin / psi_max4)
-    gamma_drug5 <- (psi_max5 - psimin) * ratio5 / (ratio5 - psimin / psi_max5)
+    gamma_drug0 <- (psi_max0 - kgrow_net_min) * ratio0 / (ratio0 - kgrow_net_min / psi_max0)
+    gamma_drug1 <- (psi_max1 - kgrow_net_min) * ratio1 / (ratio1 - kgrow_net_min / psi_max1)
+    gamma_drug2 <- (psi_max2 - kgrow_net_min) * ratio2 / (ratio2 - kgrow_net_min / psi_max2)
+    gamma_drug3 <- (psi_max3 - kgrow_net_min) * ratio3 / (ratio3 - kgrow_net_min / psi_max3)
+    gamma_drug4 <- (psi_max4 - kgrow_net_min) * ratio4 / (ratio4 - kgrow_net_min / psi_max4)
+    gamma_drug5 <- (psi_max5 - kgrow_net_min) * ratio5 / (ratio5 - kgrow_net_min / psi_max5)
 
     # Instantaneous low-density net growth rates psi_i(a) (Figure 1A, selection coefficients p. 18)
     psi_0 <- psi_max0 - gamma_drug0

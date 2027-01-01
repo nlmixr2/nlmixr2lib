@@ -5,9 +5,9 @@ Lee_2023_streptomycin <- function() {
     "using the Regoes multiparameter pharmacodynamic function (Lee 2023",
     "equation 3; Regoes 2004). The net bacterial growth rate psi (hourly",
     "change in log10 CFU/mL) is a function of the static drug concentration a:",
-    "psi(a) = psimax - (psimax - psimin) * (a/zMIC)^hill /",
-    "((a/zMIC)^hill - psimin/psimax), where psimax is the maximal net growth",
-    "rate with no drug, psimin the minimal net growth rate at high drug, and",
+    "psi(a) = kgrow_net_max - (kgrow_net_max - kgrow_net_min) * (a/zMIC)^hill /",
+    "((a/zMIC)^hill - kgrow_net_min/kgrow_net_max), where kgrow_net_max is the maximal net growth",
+    "rate with no drug, kgrow_net_min the minimal net growth rate at high drug, and",
     "zMIC the pharmacodynamic MIC at which the net growth rate is zero. The",
     "bacterial density bact (CFU/mL) is integrated as",
     "d/dt(bact) = ln(10) * psi * bact, so log10(bact) changes at exactly psi",
@@ -17,8 +17,8 @@ Lee_2023_streptomycin <- function() {
     "in the in-vitro experiment. Parameters are the Monte Carlo estimates of",
     "Table 3 (zMIC = 1.22 ug/mL). The printed Hill coefficient is negative",
     "(a GraphPad decreasing-log-dose-slope convention); its magnitude is used",
-    "because the Regoes function requires hill > 0 for psi to fall from psimax",
-    "at zero drug to psimin at high drug, which reproduces the observed killing",
+    "because the Regoes function requires hill > 0 for psi to fall from kgrow_net_max",
+    "at zero drug to kgrow_net_min at high drug, which reproduces the observed killing",
     "at 4x MIC (see the vignette Errata). No between-experiment variability or",
     "residual error was reported, so there are no etas and the residual SD is",
     "fixed at zero. Sibling models: Lee_2023_kanamycin, Lee_2023_gentamicin,",
@@ -100,10 +100,10 @@ Lee_2023_streptomycin <- function() {
   )
 
   ini({
-    psimax <- 0.46
-    label("Maximal net bacterial growth rate with no drug (log10 CFU/mL/h)") # Table 3 (SMN): psimax = 0.46 +/- 0.05
-    psimin <- -0.92
-    label("Minimal net bacterial growth rate at saturating drug (log10 CFU/mL/h)") # Table 3 (SMN): psimin = -0.92 +/- 0.13
+    kgrow_net_max <- 0.46
+    label("Maximal net bacterial growth rate with no drug (log10 CFU/mL/h)") # Table 3 (SMN): kgrow_net_max = 0.46 +/- 0.05
+    kgrow_net_min <- -0.92
+    label("Minimal net bacterial growth rate at saturating drug (log10 CFU/mL/h)") # Table 3 (SMN): kgrow_net_min = -0.92 +/- 0.13
     lmic_pharmacodynamic <- log(1.22)
     label("Log pharmacodynamic MIC (zMIC): concentration giving zero net growth (ug/mL)") # Table 3 (SMN): zMIC = 1.22 +/- 0.19; microdilution MIC = 2 (Table 1)
     hill <- 0.65
@@ -124,11 +124,11 @@ Lee_2023_streptomycin <- function() {
     frac <- (a / mic_pharmacodynamic)^hill
 
     # Regoes multiparameter pharmacodynamic function (Lee 2023 eq 3): net
-    # growth rate in log10 CFU/mL per h. At a = 0, frac = 0 and psi = psimax;
-    # at a = zMIC, frac = 1 and psi = 0; as a grows, psi -> psimin. The
-    # denominator frac - psimin/psimax is always positive because psimin < 0
-    # and psimax > 0.
-    psi <- psimax - (psimax - psimin) * frac / (frac - psimin / psimax)
+    # growth rate in log10 CFU/mL per h. At a = 0, frac = 0 and psi = kgrow_net_max;
+    # at a = zMIC, frac = 1 and psi = 0; as a grows, psi -> kgrow_net_min. The
+    # denominator frac - kgrow_net_min/kgrow_net_max is always positive because kgrow_net_min < 0
+    # and kgrow_net_max > 0.
+    psi <- kgrow_net_max - (kgrow_net_max - kgrow_net_min) * frac / (frac - kgrow_net_min / kgrow_net_max)
 
     # Static exposure: no degradation reported over the 24 h experiment.
     d/dt(streptomycin) <- 0

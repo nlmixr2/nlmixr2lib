@@ -181,8 +181,8 @@ Witzany_2022_antibiotic_bacteriostatic_qsp <- function() {
     mic_r <- fixed(10); label("Relative MIC of antibiotic-resistant genotypes, MICR (unitless)") # Table S2: MICR = 10 (unit '-'); main.R: MIC * 10
     lbmax <- fixed(log(1e12)); label("Bacterial carrying capacity, K (CFU)") # Table S2: K = 10^12 CFU; main.R: K = 10^12
     rbase_bacteria_wildtype <- fixed(1e9); label("Initial total wildtype bacterial population, B0 (CFU)") # Main text p. 3: 1 x 10^9 CFU; main.R: B0 = 10^9
-    psimax <- fixed(1); label("Maximal bacterial replication rate without antibiotic, psi_max (1/h)") # Table S2: psi_max = 1 h^-1; main.R: psimax = 1
-    psimin <- fixed(-0.01); label("Minimal net bacterial growth rate at saturating bacteriostatic antibiotic, psi_min (1/h)") # Table S2: psi_min = -0.01 h^-1 (bacteriostatic AB); main.R: psimin = -0.01
+    kgrow_net_max <- fixed(1); label("Maximal bacterial replication rate without antibiotic, psi_max (1/h)") # Table S2: psi_max = 1 h^-1; main.R: kgrow_net_max = 1
+    kgrow_net_min <- fixed(-0.01); label("Minimal net bacterial growth rate at saturating bacteriostatic antibiotic, psi_min (1/h)") # Table S2: psi_min = -0.01 h^-1 (bacteriostatic AB); main.R: kgrow_net_min = -0.01
     hill <- fixed(1.5); label("Hill steepness parameter of antibiotic dose-response curve, kappa (unitless)") # Table S2: kappa = 1.5; main.R: kappa = 1.5
     c_res <- fixed(0.1); label("Fractional growth-rate cost of antibiotic resistance, cR (fraction)") # Table S2: cR = 0.1; main.R: c_R = 0.1
     c_mut <- fixed(0.02869152); label("Fractional growth-rate cost of hyper-mutation, cM (fraction)") # main.R: c_M = 0.02869152 (Table S2 rounded to 0.029; Text S2)
@@ -207,9 +207,9 @@ Witzany_2022_antibiotic_bacteriostatic_qsp <- function() {
     bmax <- exp(lbmax)
 
     # Derived maximal growth rates with multiplicative mutational costs (Main text p. 3; Text S4)
-    psi_max_r <- psimax * (1 - c_res)
-    psi_max_m <- psimax * (1 - c_mut)
-    psi_max_mr <- psimax * (1 - c_res) * (1 - c_mut)
+    psi_max_r <- kgrow_net_max * (1 - c_res)
+    psi_max_m <- kgrow_net_max * (1 - c_mut)
+    psi_max_mr <- kgrow_net_max * (1 - c_res) * (1 - c_mut)
 
     # Derived hyper-mutator mutation rates and high-persister switching rates
     mu_hm_res <- h_mut * f_mutation_res
@@ -219,7 +219,7 @@ Witzany_2022_antibiotic_bacteriostatic_qsp <- function() {
 
     # Equilibrium initial wildtype growing (N) and persister (Np) subpopulations
     # per calculate_y() in mutator_persister_evolution_main.R
-    lambda_init <- psimax - k_growing_persister - k_persister_growing + sqrt((-psimax + k_growing_persister + k_persister_growing)^2 + 4 * psimax * k_persister_growing)
+    lambda_init <- kgrow_net_max - k_growing_persister - k_persister_growing + sqrt((-kgrow_net_max + k_growing_persister + k_persister_growing)^2 + 4 * kgrow_net_max * k_persister_growing)
     v_ratio <- (lambda_init + k_persister_growing) / k_growing_persister
     np0 <- rbase_bacteria_wildtype / (1 + v_ratio)
     n0 <- rbase_bacteria_wildtype - np0
@@ -238,18 +238,18 @@ Witzany_2022_antibiotic_bacteriostatic_qsp <- function() {
 
     # Bacteriostatic pharmacodynamic growth-inhibition terms (Text S4; rate_function_bacteriostatic)
     # Net drug-free growth rate (psi_max_x - kdeath) ensures growth arrests at 0 as A -> Inf when psi_min = -kdeath.
-    g_n_net <- psimax - kdeath
+    g_n_net <- kgrow_net_max - kdeath
     g_r_net <- psi_max_r - kdeath
     g_m_net <- psi_max_m - kdeath
     g_mr_net <- psi_max_mr - kdeath
 
-    e_n <- (g_n_net - psimin) * a_s_pow / (a_s_pow - psimin / g_n_net)
-    e_r <- (g_r_net - psimin) * a_r_pow / (a_r_pow - psimin / g_r_net)
-    e_m <- (g_m_net - psimin) * a_s_pow / (a_s_pow - psimin / g_m_net)
-    e_mr <- (g_mr_net - psimin) * a_r_pow / (a_r_pow - psimin / g_mr_net)
+    e_n <- (g_n_net - kgrow_net_min) * a_s_pow / (a_s_pow - kgrow_net_min / g_n_net)
+    e_r <- (g_r_net - kgrow_net_min) * a_r_pow / (a_r_pow - kgrow_net_min / g_r_net)
+    e_m <- (g_m_net - kgrow_net_min) * a_s_pow / (a_s_pow - kgrow_net_min / g_m_net)
+    e_mr <- (g_mr_net - kgrow_net_min) * a_r_pow / (a_r_pow - kgrow_net_min / g_mr_net)
 
     # Effective replication rates under bacteriostatic inhibition (clamped >= 0)
-    grow_n <- max(psimax - e_n, 0)
+    grow_n <- max(kgrow_net_max - e_n, 0)
     grow_r <- max(psi_max_r - e_r, 0)
     grow_m <- max(psi_max_m - e_m, 0)
     grow_mr <- max(psi_max_mr - e_mr, 0)
