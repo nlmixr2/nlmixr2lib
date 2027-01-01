@@ -13,5 +13,9 @@ former_names:
   now: pow_kd_omalizumab_ige_ratio
   models: 3
   step: grandfathered-list
+- name: alpha
+  now: pow_kd_omalizumab_ige_ratio
+  models: 1
+  step: incoming-models
 gloss: 'exponent of the omalizumab:IgE ratio on Kd'
 section: Parameters shared within one model lineage

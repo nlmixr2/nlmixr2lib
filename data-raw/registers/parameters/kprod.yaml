@@ -493,6 +493,10 @@ former_names:
   now: lkprod_vrna
   models: 2
   step: incoming-models
+- name: lp_ige
+  now: lkprod_ige
+  models: 1
+  step: incoming-models
 - name: p_e
   now: kprod_teff
   models: 1

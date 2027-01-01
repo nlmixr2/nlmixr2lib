@@ -333,5 +333,9 @@ former_names:
   now: kd_tamoxifen_er
   models: 1
   step: incoming-models
+- name: lkd0
+  now: lkd_omalizumab_ige_ref
+  models: 1
+  step: incoming-models
 gloss: canonical mechanistic dissociation / dissociation-like rate
 section: Paper-named mechanistic parameters
