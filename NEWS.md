@@ -37,7 +37,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Kong 2022 piperacillin ([www.page-meeting.org/?abstract=10193](https://www.page-meeting.org/?abstract=10193)) -- pooled infants to very elderly patients from 13 published piperacillin-tazobactam studies.
+- Add Kane 2022 posaconazole (`Kane_2022_posaconazole` and `Kane_2022_posaconazole_adult`, [PAGE 30 (2022) Abstr 10195](https://www.page-meeting.org/?abstract=10195)) -- immunocompromised children on IV, tablet and suspension dosing, and healthy adults given single IV doses.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
