@@ -1,0 +1,29 @@
+names:
+- AUC_ETOPOSIDE
+type: continuous
+scope: specific
+units: ug*h/mL
+description: 'Plasma area under the concentration-time curve of oral etoposide over
+  a single dosing day, carried as a per-subject drug-exposure covariate in a pharmacodynamic
+  or exposure-response model. Member of the `AUC_<analyte>` drug-exposure family in
+  the fully-spelled form; the particular dosing day used is stated per model in `covariateData`
+  (Ohune 1995 uses the day-1 value). Noncompartmental (trapezoidal with exponential
+  extrapolation); there is no PK layer in the models that use it.'
+source_aliases:
+- alias: VP-16 AUC d1
+  note: '`VP-16 AUC d1` -- Ohune 1995 (Pharmacodynamics regression, p.496), the day-1
+    oral etoposide AUC in ug*h/mL. VP-16 is the development-code synonym for etoposide.'
+  from: bullet
+example_models:
+- Ohune_1995_etoposide_carboplatin_wbc_nadir.R
+- Ohune_1995_etoposide_carboplatin_anc_nadir.R
+notes: 'Reference: as a continuous term. Specific scope because the exposure scale
+  is tied to etoposide; a different cytotoxic takes its own sibling (`AUC_CARBO` for
+  carboplatin already exists). Ohune 1995 built its myelosuppression regressions on
+  the DAY-1 etoposide AUC because intrapatient AUC variability across days 1/10/21
+  was small (mean 21.1%); Table III day-1 means were 15.7 (50 mg) and 18.0 (75 mg)
+  ug*h/mL. The published nadir-regression coefficients (-0.03 for the leukocyte nadir,
+  -0.039 for the neutrophil nadir) apply with this column in ug*h/mL. Not interchangeable
+  with the carboplatin exposure `AUC_CARBO`.'
+gloss: canonical for the per-day AUC of oral etoposide used as a PD exposure covariate
+section: Drug exposure metrics

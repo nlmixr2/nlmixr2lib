@@ -5894,6 +5894,12 @@ navbar:
         href: articles/Patel_2014_neutropenia_schedule.html
       - text: "Etoposide (Toffoli 2001)"
         href: articles/Toffoli_2001_etoposide.html
+      - text: "Etoposide carboplatin anc nadir (Ohune 1995)"
+        href: articles/Ohune_1995_etoposide_carboplatin_myelosuppression.html
+      - text: "Etoposide carboplatin plt nadir (Ohune 1995)"
+        href: articles/Ohune_1995_etoposide_carboplatin_myelosuppression.html
+      - text: "Etoposide carboplatin wbc nadir (Ohune 1995)"
+        href: articles/Ohune_1995_etoposide_carboplatin_myelosuppression.html
       - text: "Etranacogene (Li 2026)"
         href: articles/Li_2026_etranacogene.html
       - text: "Etrolizumab (Moein 2022)"
@@ -21084,6 +21090,7 @@ articles:
   - articles/Ohashi_2015_glucoseInsulin
   - articles/Ohk_2022_sumatriptan
   - articles/Ohta_2014_tocilizumab
+  - articles/Ohune_1995_etoposide_carboplatin_myelosuppression
   - articles/Oishi_2014_fesoterodine
   - articles/Ojara_2023_paclitaxel_nsclc
   - articles/Ojara_2024_lamivudine

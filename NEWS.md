@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Zavyalova 2017 anti-thrombin DNA aptamer RA-36 ([doi:10.3389/fphar.2017.00922](https://doi.org/10.3389/fphar.2017.00922)) -- preclinical two-compartment intravenous PK in Sprague-Dawley rats.
+- Add Ohune 1995 oral etoposide + carboplatin myelosuppression: three log-linear regressions of the leukocyte, neutrophil and platelet nadir ([doi:10.1111/j.1349-7006.1995.tb03083.x](https://doi.org/10.1111/j.1349-7006.1995.tb03083.x)) -- adults with inoperable or relapsed lung cancer.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
