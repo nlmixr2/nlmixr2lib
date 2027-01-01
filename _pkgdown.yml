@@ -4348,6 +4348,8 @@ navbar:
         href: articles/Sasaki_2022_delamanid.html
       - text: "Delamanid (Wang 2020)"
         href: articles/Wang_2020_delamanid.html
+      - text: "Delamanid (Zou 2022)"
+        href: articles/Zou_2022_delamanid.html
       - text: "Delamanid QTc dm6705 (Sasaki 2022)"
         href: articles/Sasaki_2022_delamanid.html
       - text: "Delamanid QTc parent (Sasaki 2022)"
@@ -23410,6 +23412,7 @@ articles:
   - articles/Zou_2012_MI_219
   - articles/Zou_2020_leuprorelin
   - articles/Zou_2022_bedaquiline
+  - articles/Zou_2022_delamanid
   - articles/Zou_2022_furmonertinib
   - articles/Zou_2022_pretomanid
   - articles/Zou_2025_edoxaban
