@@ -19,6 +19,7 @@ example_models:
 - Jayanti_2026_pyrazinamide.R
 - Ponce_2025_covid19Vaccine_ba1IgG.R
 - Ponce_2025_covid19Vaccine_ba1IgA.R
+- Avachat_2026_lamotrigine.R
 notes: 'Sibling to `AGE_GT60`, `AGE_GT65` and `AGE_GE70`, registered under the standing
   instruction in the `AGE_GT60` and `AGE_GE70` entries to register a separate canonical
   for each threshold and each inequality rather than reusing a neighbouring one. The
