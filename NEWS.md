@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Padmanabhan 2015 HCV entry-inhibitor synergy viral-dynamics QSP model ([doi:10.1002/psp4.12005](https://doi.org/10.1002/psp4.12005)) -- in vitro Huh-7.5 / JFH1 cell culture; two receptor-expression subpopulations showing population-level synergy between an entry inhibitor and a partner drug.
+- Add Bodet-Milin 2015 TF2 and IMP288 pretargeted radioimmunotherapy (TF2 serum, IMP288 serum and IMP288 whole-body models) ([doi:10.3389/fmed.2015.00084](https://doi.org/10.3389/fmed.2015.00084)) -- adults with CEA-expressing metastatic lung cancer.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
