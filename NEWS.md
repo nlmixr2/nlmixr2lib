@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Na 2022 omeprazole ([PAGE 30 Abstr 10026](https://www.page-meeting.org/?abstract=10026)) -- healthy elderly subjects stratified by CYP2C19 phenotype.
+- Add Ravix 2022 (`Ravix_2022_lacosamide`, PAGE 30 Abstr 10027) one-compartment oral and IV lacosamide population PK model -- adults and children older than 4 years with epilepsy under routine therapeutic drug monitoring, with allometric body weight scaling and a power creatinine clearance effect on clearance.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
