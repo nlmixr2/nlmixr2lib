@@ -1,0 +1,21 @@
+names:
+- prob_ae_discontinuation_death
+role: Probability (0..1) that a patient experiences an adverse event leading to treatment
+  discontinuation or death (the composite 'AE-DC/D' safety endpoint), in a static
+  landmark exposure-safety logistic model. Algebraic; no ODE state.
+source_aliases:
+- alias: AE-DC/D
+  note: '`AE-DC/D` -- FDA BLA 125554/S-048 review Tables 8 and 19 (FDA reviewer dose-
+    and exposure-safety analyses of nivolumab).'
+  from: bullet
+example_models:
+- FDA_2018_nivolumab_ae_dcd_ctrough.R
+- FDA_2018_nivolumab_ae_dcd_cavg.R
+- FDA_2018_nivolumab_ae_dcd_cmax.R
+notes: Not the multistate occupancy `prob_discontinuation_ae`, which is the time-dependent
+  probability of being in a discontinued-for-AE state; this output is a single landmark
+  probability of the composite event (discontinuation for an AE, or death from an
+  AE) over the observation period.
+gloss: canonical landmark probability of an adverse event leading to discontinuation
+  or death
+section: Paper-specific PD-endpoint output states

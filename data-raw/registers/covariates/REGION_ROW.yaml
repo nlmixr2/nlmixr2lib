@@ -19,7 +19,8 @@ example_models:
 - Gidal_2018_eslicarbazepine_dizziness.R
 - Tang_2026_datopotamab_teae_grade3.R
 - FDA_2024_trastuzumabDeruxtecan_ild.R
-- Bei_2020_nivolumab_os_rcc.R
+- FDA_2018_nivolumab_os_rcc_cavg.R
+- FDA_2018_nivolumab_os_rcc_cmin.R
 notes: '"Rest of the World" composition is paper-specific (e.g., Hong 2025 = study
   sites outside US, Japan, and Europe; Naik 2016 = Canada, Australia, and Asia). Document
   the subject set in `covariateData[[REGION_ROW]]$notes` per model.'

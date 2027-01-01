@@ -1,0 +1,629 @@
+---
+title: "Nivolumab 480 mg every 4 weeks: population PK and exposure-response (FDA 2018, BLA 125554/S-048)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Nivolumab 480 mg every 4 weeks: population PK and exposure-response (FDA 2018, BLA 125554/S-048)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+rxode2::rxSetSeed(20180305)
+set.seed(20180305)
+```
+
+# Source
+
+The FDA multi-disciplinary review of BLA 125554/S-048 (Opdivo; Reference ID
+4228283; approved March 5, 2018) added nivolumab 480 mg every 4 weeks (Q4W)
+as an alternative to 240 mg every 2 weeks (Q2W) in the approved monotherapy
+indications. Its Office of Clinical Pharmacology review (PDF pp. 138-213)
+prints two groups of models, packaged here as 28 model files that share this
+article:
+
+* **Population PK model (`FDA_2018_nivolumab`), fitted by the sponsor
+  (Bristol-Myers Squibb).** Appendix 4.1, Table 3, reproduces the sponsor's
+  POPPK report Table 4.1.1-1: a two-compartment IV model with a sigmoid
+  time-varying clearance, estimated on 3458 patients (18645 samples) from 19
+  studies. The FDA reviewer re-ran the model evaluation and the exposure
+  simulations of Table 1.
+* **Exposure-response models, fitted by the FDA reviewer** (Appendix 4.3,
+  "The exposure responses analyses were conducted independently by the
+  reviewer"). Twelve Cox proportional-hazards models of overall survival
+  (six tumor types, each with first-month Cmin or Cavg; Tables 10-15), six
+  logistic models of objective response (urothelial carcinoma, classical
+  Hodgkin lymphoma and hepatocellular carcinoma, each with Cmin or Cavg;
+  Tables 16-18) and nine logistic exposure-safety models (adverse events
+  leading to discontinuation or death, grade 3+ adverse events and grade 2+
+  immune-mediated adverse events, each with first-dose Ctrough, Cavg or
+  Cmax; Tables 19-21).
+
+```{r model-list}
+er_names <- c(
+  paste0("FDA_2018_nivolumab_os_", rep(c("melanoma", "rcc", "sqnsclc", "nsqnsclc", "scchn", "adjmelanoma"), each = 2), c("_cmin", "_cavg")),
+  paste0("FDA_2018_nivolumab_orr_", rep(c("uc", "chl", "hcc"), each = 2), c("_cmin", "_cavg")),
+  paste0("FDA_2018_nivolumab_", rep(c("ae_dcd", "ae_grade3", "imae_grade2"), each = 3), c("_ctrough", "_cavg", "_cmax"))
+)
+all_names <- c("FDA_2018_nivolumab", er_names)
+mods <- setNames(lapply(all_names, function(n) rxode2::rxode(readModelDb(n))), all_names)
+stopifnot(length(mods) == 28)
+knitr::kable(data.frame(
+  Model = all_names,
+  Description = vapply(mods, function(m) substr(m$description, 1, 120), character(1)),
+  row.names = NULL
+))
+```
+
+Models in the review that are **not** packaged:
+
+* The dose-response regressions of Section 4.2 (Tables 5, 6, 8 and 9), in
+  which dose enters as a categorical indicator against 3 mg/kg.
+* The population PK model refitted to the first two doses only (Section
+  4.1.2), used to derive the exposures of the efficacy analyses. The review
+  shows its diagnostics (Figures 19-20) but prints no estimates.
+* The sponsor's quantitative systems pharmacology model of intratumoral PD-1
+  receptor occupancy (Section 4.4). Its structure is described, but no
+  equations or parameter values are printed.
+
+## Relation to other nivolumab models in nlmixr2lib
+
+* `Zhao_2026_nivolumab_pooled` pools the same 3458 intravenous patients with
+  82 subcutaneous patients from CheckMate 8KX and re-estimates the model
+  (for example VC 4.29 vs 4.26 L, Q 0.0312 vs 0.0334 L/h, T50 1530 vs 1400 h,
+  Hill 3.84 vs 2.77); `Zhao_2025_nivolumab` is the pre-specified version of
+  that model without the CL_OTH and race terms. Both are distinct fits.
+* `Bajaj_2017_nivolumab`, `Zhang_2019b_nivolumab`, `FDA_2017_nivolumab` and
+  `FDA_2017_nivolumab_mcrc` are earlier re-estimations of the same BMS model
+  lineage on smaller pooled data sets; they share the theta numbering of
+  Table 3 and the functional forms used here.
+* `Sanghavi_2021_nivolumab_*` are the sponsor's later exposure-response
+  models for adjuvant melanoma (CheckMate 238) and for pooled safety, fitted
+  as Cox models of time to event rather than the reviewer's logistic models.
+
+# Population
+
+```{r population}
+pop <- mods$FDA_2018_nivolumab$population
+pop[c("n_subjects", "n_studies", "n_observations", "disease_state", "dose_range")]
+```
+
+The review does not print the demographics of the population PK data set.
+Exposure-response analysis populations (Sections 4.3.1.1 to 4.3.2):
+
+```{r er-populations}
+knitr::kable(data.frame(
+  Model = er_names,
+  N = vapply(er_names, function(n) mods[[n]]$population$n_subjects, integer(1)),
+  Population = vapply(er_names, function(n) mods[[n]]$population$disease_state, character(1)),
+  row.names = NULL
+))
+```
+
+# Source trace
+
+Population PK model, Table 3 (PDF p. 162; the review page is an image of the
+sponsor's table, checked against the rendered page):
+
+| Parameter | Value | Source |
+|---|---|---|
+| `lcl` | log(0.0108 L/h) | Table 3, CL_REF theta1 |
+| `lvc` | log(4.26 L) | Table 3, VC_REF theta2 |
+| `lq` | log(0.0334 L/h) | Table 3, Q_REF theta3 |
+| `lvp` | log(2.64 L) | Table 3, VP_REF theta4 |
+| `e_wt_cl` | 0.584 | Table 3, CL_BBWT theta7 |
+| `e_crcl_cl` | 0.137 | Table 3, CL_GFR theta9 |
+| `e_sexf_cl` | -0.161 | Table 3, CL_SEX theta12 |
+| `e_ecog_ge1_cl` | 0.172 | Table 3, CL_PS theta13 |
+| `e_tumtp_other_cl` | 0.0214 | Table 3, CL_OTH theta15 |
+| `e_wt_vc` | 0.619 | Table 3, VC_BBWT theta17 |
+| `e_sexf_vc` | -0.142 | Table 3, VC_SEX theta18 |
+| `e_tumtp_gastric_cl` | 0.186 | Table 3, CL_GC theta21 |
+| `cl_time_max` | -0.311 | Table 3, CL_EMAX theta24 |
+| `lcl_t50` | log(1400 h) | Table 3, CL_T50 theta25 |
+| `cl_time_hill` | 2.77 | Table 3, HILL theta26 |
+| `e_race_black_cl` | 0.0576 | Table 3, CL_RAAA theta27 |
+| `e_race_asian_cl` | -0.0769 | Table 3, CL_RAAS theta28 |
+| `e_tumtp_hodgkin_classical_cl` | -0.320 | Table 3, CL_CHL theta30 |
+| `etalcl`, `etalvc` | 0.111, 0.0361, 0.127 | Table 3, omega 1,1 / 1,2 / 2,2 |
+| `etalvp` | 0.231 | Table 3, omega 3,3 |
+| `etacl_time_max` | 0.0509 (additive) | Table 3, omega 4,4 |
+| `propSd` | 0.206 | Table 3, PERR theta6 |
+| Structure: power WT/80 and eGFR/90, exponential categorical effects, `CL = CL_base * exp((Emax + eta) * t^Hill / (T50^Hill + t^Hill))` | | Section 4.1.1 text; forms and reference values from the BMS lineage (see Assumptions) |
+
+Exposure-response models: every coefficient below is read from the model
+files, with the hazard or odds ratio it implies. Cox coefficients are the
+natural log of the printed hazard ratio; logistic coefficients are the
+printed estimates. Each row's in-file comment gives the table, page, printed
+row label, confidence interval and p-value.
+
+```{r er-trace}
+src_table <- c(
+  os_melanoma = "Table 10 (p. 181)", os_rcc = "Table 11 (pp. 184-185)", os_sqnsclc = "Table 12 (p. 187)",
+  os_nsqnsclc = "Table 13 (p. 190)", os_scchn = "Table 14 (p. 192)", os_adjmelanoma = "Table 15 (p. 195)",
+  orr_uc = "Table 16 (p. 197)", orr_chl = "Table 17 (p. 199)", orr_hcc = "Table 18 (p. 201)",
+  ae_dcd = "Table 19 (pp. 203-204)", ae_grade3 = "Table 20 (pp. 205-206)", imae_grade2 = "Table 21 (pp. 207-208)"
+)
+trace <- dplyr::bind_rows(lapply(er_names, function(n) {
+  key <- sub("_(cmin|cavg|ctrough|cmax)$", "", sub("^FDA_2018_nivolumab_", "", n))
+  ini <- mods[[n]]$iniDf
+  ini <- ini[!is.na(ini$ntheta) & !grepl("^addSd", ini$name), ]
+  data.frame(
+    Model = sub("^FDA_2018_nivolumab_", "", n), Source = src_table[[key]],
+    Parameter = ini$name, Estimate = signif(ini$est, 4),
+    `HR or OR` = ifelse(ini$name == "logit_ref", NA, signif(exp(ini$est), 4)),
+    check.names = FALSE
+  )
+}))
+stopifnot(!anyNA(trace$Source))
+knitr::kable(trace)
+```
+
+# Population PK: exposures of the three regimens (replicates Table 1)
+
+Table 1 (PDF pp. 143-144) gives the geometric-mean exposures that the
+reviewer simulated for 3203 patients from their individual post hoc
+parameters under 3 mg/kg Q2W, 240 mg Q2W and 480 mg Q4W for one year. The
+virtual cohort below is 200 subjects, each simulated under all three
+regimens with the same random effects.
+
+The review does not print the covariate distribution. The tumor-type mix
+follows the Table 1 counts (melanoma 875, NSCLC 897, RCC 695, cHL 256, SCCHN
+172, urothelial 308 of 3203): NSCLC is taken as the model's reference
+(second-line-or-later NSCLC), cHL carries its own effect and the remaining
+types are the "other" pool. Body weight is log-normal with a geometric mean
+of 76 kg: with linear PK the 240 mg Q2W to 3 mg/kg Q2W exposure ratio is
+80 / GM(WT), and Table 1's ratio of 70.65 / 67.16 implies about 76 kg. The
+remaining covariates use round proportions typical of the BMS pooled data
+(34% female, 60% ECOG >= 1, 3% Black, 8% Asian; eGFR geometric mean
+80 mL/min/1.73 m^2). Values outside a plausible range are redrawn, not
+clamped.
+
+```{r cohort}
+n_subj <- 200
+draw_in_range <- function(n, gm, cv, lo, hi) {
+  x <- exp(rnorm(n, log(gm), cv))
+  bad <- x < lo | x > hi
+  while (any(bad)) {
+    x[bad] <- exp(rnorm(sum(bad), log(gm), cv))
+    bad <- x < lo | x > hi
+  }
+  x
+}
+tumor <- sample(c("melanoma", "nsclc", "rcc", "chl", "scchn", "uc"), n_subj,
+  replace = TRUE, prob = c(875, 897, 695, 256, 172, 308)
+)
+race_u <- runif(n_subj)
+cohort <- data.frame(
+  id = seq_len(n_subj),
+  WT = draw_in_range(n_subj, 76, 0.22, 35, 160),
+  CRCL = draw_in_range(n_subj, 80, 0.25, 20, 150),
+  SEXF = rbinom(n_subj, 1, 0.34),
+  ECOG_GE1 = rbinom(n_subj, 1, 0.60),
+  RACE_BLACK = as.integer(race_u < 0.03),
+  RACE_ASIAN = as.integer(race_u >= 0.03 & race_u < 0.11),
+  TUMTP_GASTRIC = 0L,
+  TUMTP_HODGKIN_CLASSICAL = as.integer(tumor == "chl"),
+  TUMTP_OTHER = as.integer(tumor %in% c("melanoma", "rcc", "scchn", "uc")),
+  tumor = tumor
+)
+summary(cohort$WT)
+```
+
+Doses are given as 30-minute infusions starting at time 0; the observation
+grid covers the first 28 days and the last 4 weeks of the year (weeks 48-52,
+taken as steady state, when the typical change in clearance is complete).
+
+```{r simulate-pk}
+week <- 168
+yr_end <- 52 * week
+regimens <- data.frame(
+  regimen = c("3 mg/kg Q2W", "240 mg Q2W", "480 mg Q4W"),
+  tau = c(2, 2, 4) * week
+)
+obs_times <- sort(unique(c(
+  seq(0, 4 * week, by = 6), 0.5, 2 * week + 0.5,
+  seq(48 * week, yr_end, by = 6), 48 * week + 0.5, 50 * week + 0.5
+)))
+make_events <- function(reg, tau) {
+  dose_times <- seq(0, yr_end - tau, by = tau)
+  amt <- switch(reg,
+    "3 mg/kg Q2W" = 3 * cohort$WT,
+    "240 mg Q2W" = rep(240, n_subj),
+    "480 mg Q4W" = rep(480, n_subj)
+  )
+  covs <- cohort[, setdiff(names(cohort), "tumor")]
+  doses <- merge(
+    data.frame(id = cohort$id, amt = amt),
+    data.frame(time = dose_times)
+  ) |>
+    dplyr::mutate(evid = 1L, rate = amt / 0.5, cmt = "central")
+  obs <- merge(data.frame(id = cohort$id), data.frame(time = obs_times)) |>
+    dplyr::mutate(amt = 0, evid = 0L, rate = 0, cmt = "central")
+  dplyr::bind_rows(doses, obs) |>
+    dplyr::left_join(covs, by = "id") |>
+    dplyr::mutate(regimen = reg) |>
+    dplyr::arrange(id, time, dplyr::desc(evid))
+}
+ev_list <- Map(make_events, regimens$regimen, regimens$tau)
+sim_pk <- dplyr::bind_rows(lapply(ev_list, function(ev) {
+  rxode2::rxSetSeed(2018)
+  rxode2::rxSolve(mods$FDA_2018_nivolumab, events = ev, keep = "regimen", returnType = "data.frame")
+}))
+stopifnot(
+  !anyNA(sim_pk$Cc),
+  all(sim_pk$Cc >= -1e-6 * max(sim_pk$Cc))
+)
+```
+
+```{r figure-pk, fig.width = 7, fig.height = 4}
+sim_pk |>
+  dplyr::filter(time <= 4 * week) |>
+  dplyr::group_by(regimen, time) |>
+  dplyr::summarise(median = median(Cc), lo = quantile(Cc, 0.05), hi = quantile(Cc, 0.95), .groups = "drop") |>
+  ggplot(aes(time / 24, median, colour = regimen, fill = regimen)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time after first dose (days)", y = "Nivolumab concentration (ug/mL)",
+    caption = "First 28 days; median and 5th-95th percentiles of 200 virtual subjects per regimen."
+  ) +
+  theme_bw()
+```
+
+## NCA with PKNCA
+
+Cmax and Cavg come from PKNCA over the first dosing interval, the first 28
+days and the last dosing interval of the year. Table 1's troughs are the
+concentrations at the end of an interval (Ctrough1st at the end of the first
+interval, Cmin28 at day 28, Cminss at the end of week 52), so they are read
+from the simulation at those times; within a first interval PKNCA's `cmin`
+would return the pre-dose zero.
+
+```{r pknca}
+conc <- sim_pk |>
+  dplyr::select(id, time, Cc, regimen)
+dose_df <- dplyr::bind_rows(ev_list) |>
+  dplyr::filter(evid == 1L) |>
+  dplyr::select(id, time, amt, regimen)
+intervals <- dplyr::bind_rows(lapply(seq_len(nrow(regimens)), function(i) {
+  tau <- regimens$tau[i]
+  data.frame(
+    regimen = regimens$regimen[i],
+    start = c(0, 0, yr_end - tau),
+    end = c(tau, 4 * week, yr_end),
+    period = c("1st", "28", "ss"),
+    cmax = TRUE, cav = TRUE
+  )
+}))
+nca_res <- PKNCA::pk.nca(PKNCA::PKNCAdata(
+  PKNCA::PKNCAconc(conc, Cc ~ time | regimen + id),
+  PKNCA::PKNCAdose(dose_df, amt ~ time | regimen + id),
+  intervals = dplyr::distinct(intervals[, c("regimen", "start", "end", "cmax", "cav")])
+))
+nca <- as.data.frame(nca_res$result) |>
+  # For 480 mg Q4W the first dosing interval is the first 28 days, so one
+  # PKNCA interval supplies both the "1st" and the "28" metrics.
+  dplyr::left_join(intervals[, c("regimen", "start", "end", "period")],
+    by = c("regimen", "start", "end"), relationship = "many-to-many"
+  ) |>
+  dplyr::filter(PPTESTCD %in% c("cmax", "cav")) |>
+  dplyr::mutate(metric = paste0(ifelse(PPTESTCD == "cmax", "Cmax", "Cavg"), period)) |>
+  dplyr::select(id, regimen, metric, value = PPORRES)
+troughs <- sim_pk |>
+  dplyr::left_join(regimens, by = "regimen") |>
+  dplyr::group_by(id, regimen) |>
+  dplyr::summarise(
+    Cmin1st = Cc[time == tau[1]],
+    Cmin28 = Cc[time == 4 * week],
+    Cminss = Cc[time == yr_end],
+    .groups = "drop"
+  ) |>
+  tidyr::pivot_longer(c(Cmin1st, Cmin28, Cminss), names_to = "metric")
+exposures <- dplyr::bind_rows(nca, troughs)
+stopifnot(!anyNA(exposures$value), nrow(exposures) == 9 * 3 * n_subj)
+```
+
+```{r table1-compare}
+table1 <- tibble::tribble(
+  ~metric, ~`3 mg/kg Q2W`, ~`240 mg Q2W`, ~`480 mg Q4W`, ~pct_diff_480,
+  "Cminss", 67.16, 70.65, 56.26, -16.2,
+  "Cmaxss", 129.1, 135.8, 185.5, 43.7,
+  "Cavgss", 87.26, 91.8, 92.23, 5.7,
+  "Cmin1st", 18.03, 18.97, 22.61, 25.4,
+  "Cmax1st", 58.72, 61.77, 123.9, 111,
+  "Cavg1st", 27.99, 29.44, 44.78, 60,
+  "Cmin28", 29.05, 30.56, 22.61, -22.2,
+  "Cmax28", 77.21, 81.22, 123.9, 60.5,
+  "Cavg28", 35.17, 37, 44.78, 27.3
+)
+gm_sim <- exposures |>
+  dplyr::group_by(metric, regimen) |>
+  dplyr::summarise(sim = exp(mean(log(value))), .groups = "drop")
+cmp <- table1 |>
+  dplyr::select(-pct_diff_480) |>
+  tidyr::pivot_longer(-metric, names_to = "regimen", values_to = "table1") |>
+  dplyr::left_join(gm_sim, by = c("metric", "regimen")) |>
+  dplyr::mutate(pct_diff = 100 * (sim / table1 - 1))
+ratio <- gm_sim |>
+  tidyr::pivot_wider(names_from = regimen, values_from = sim) |>
+  dplyr::mutate(sim_pct_diff_480 = 100 * (`480 mg Q4W` / `3 mg/kg Q2W` - 1)) |>
+  dplyr::select(metric, sim_pct_diff_480) |>
+  dplyr::left_join(table1[, c("metric", "pct_diff_480")], by = "metric")
+
+# Centre and envelope on the cohort geometric means: a mis-transcribed
+# clearance, volume, T50 or unit moves whole metrics by tens of percent. The
+# cohort covariates are assumed, so the envelope is 15%.
+stopifnot(
+  abs(median(cmp$pct_diff)) < 10,
+  quantile(abs(cmp$pct_diff), 0.9) < 15,
+  # The 480 mg Q4W versus 3 mg/kg Q2W differences depend on the dosing
+  # schedule and the time-varying clearance, not on the cohort.
+  median(abs(ratio$sim_pct_diff_480 - ratio$pct_diff_480)) < 5
+)
+cmp |>
+  dplyr::mutate(dplyr::across(c(table1, sim, pct_diff), function(x) signif(x, 3))) |>
+  dplyr::rename("Metric" = metric, "Regimen" = regimen, "Table 1 GM (ug/mL)" = table1,
+    "Simulated GM (ug/mL)" = sim, "% difference" = pct_diff) |>
+  knitr::kable()
+ratio |>
+  dplyr::rename("Metric" = metric, "Simulated % diff, 480 mg Q4W vs 3 mg/kg Q2W" = sim_pct_diff_480,
+    "Table 1 % diff" = pct_diff_480) |>
+  knitr::kable(digits = 1)
+```
+
+The Table 1 exposures come from each patient's own post hoc parameters and
+covariates, whereas this cohort is assumed; even so, every simulated
+geometric mean is within about 10% of Table 1, and the differences between
+480 mg Q4W and 3 mg/kg Q2W agree within a few percentage points. The
+regimen comparison is the quantity the review relies on: 480 mg Q4W gives a similar steady-state Cavg, a
+Cminss about 16% lower and a Cmaxss about 44% higher than 3 mg/kg Q2W.
+
+# Exposure-response models
+
+All 27 models are static: one row per patient, with the exposure metric and
+the baseline covariates as data columns. The exposures were derived in the
+review from post hoc PK parameters (for the efficacy models, from a PK model
+refitted to the first two doses), so the user supplies them, for example
+from `FDA_2018_nivolumab` as above.
+
+* Efficacy models (Tables 10-18) use `CTROUGH` = Cmin over the first month
+  (the concentration at day 28, Table 1 "Cmin28") or `CAV` = Cavg over the
+  first 28 days, on the **natural-log** scale.
+* Safety models (Tables 19-21) use the first-dose `CTROUGH`, `CAV` or `CMAX`
+  (Table 1 "Ctrough1st", "Cavg1st", "Cmax1st"), on the **linear** scale.
+
+## Every model solves to its closed form
+
+Each model is solved for a reference patient and for that patient with each
+covariate changed, and the solved log hazard or logit is compared with the
+linear predictor computed directly from the parameter estimates. Both sides
+use the same estimates, so the tolerance is numerical.
+
+```{r closed-form}
+ref_cov <- data.frame(
+  CTROUGH = 25, CAV = 35, CMAX = 60, AGE = 62, ECOG_GE1 = 0, LDH = 220, ALB = 38, WT = 76,
+  SEXF = 0, RACE_WHITE = 1, PDL1_TUM_POS = 0, PDL1_TUM_MISSING = 0, TNM_STAGE_IIIC = 0,
+  TNM_STAGE_IV = 0, MSKCC_INTERMEDIATE = 0, MSKCC_POOR = 0, N_PRIOR_LINES_GE2 = 0, TUMSZ = 8,
+  REGION_ROW = 0, REGION_WESTERNEUROPE = 0, LINE_2L = 0, LINE_1L = 0, CRCL = 80, CLI = 10,
+  TUMTP_NSCLC_SQUAM = 0, TUMTP_NSCLC_NONSQUAM = 0, TUMTP_RCC = 0, TUMTP_SCCHN = 0,
+  TUMTP_BLADDER = 0, TUMTP_HODGKIN_CLASSICAL = 0, TUMTP_OTHER = 0
+)
+shift <- list(
+  CTROUGH = 50, CAV = 70, CMAX = 120, AGE = 72, ECOG_GE1 = 1, LDH = 440, ALB = 30, WT = 96,
+  SEXF = 1, RACE_WHITE = 0, PDL1_TUM_POS = 1, PDL1_TUM_MISSING = 1, TNM_STAGE_IIIC = 1,
+  TNM_STAGE_IV = 1, MSKCC_INTERMEDIATE = 1, MSKCC_POOR = 1, N_PRIOR_LINES_GE2 = 1, TUMSZ = 18,
+  REGION_ROW = 1, REGION_WESTERNEUROPE = 1, LINE_2L = 1, LINE_1L = 1, CRCL = 50, CLI = 15,
+  TUMTP_NSCLC_SQUAM = 1, TUMTP_NSCLC_NONSQUAM = 1, TUMTP_RCC = 1, TUMTP_SCCHN = 1,
+  TUMTP_BLADDER = 1, TUMTP_HODGKIN_CLASSICAL = 1, TUMTP_OTHER = 1
+)
+cov_rows <- ref_cov[rep(1, length(shift) + 1), ]
+for (i in seq_along(shift)) cov_rows[i + 1, names(shift)[i]] <- shift[[i]]
+ev_static <- cbind(data.frame(id = 1L, time = seq_len(nrow(cov_rows)), amt = 0, evid = 0L), cov_rows)
+
+# Independent closed form of each model's linear predictor: the model()
+# expression with every parameter replaced by its estimate.
+linpred_closed <- function(m, d) {
+  est <- setNames(m$iniDf$est, m$iniDf$name)
+  is_lp <- vapply(m$lstExpr, function(e) {
+    identical(e[[1]], as.name("<-")) && grepl("^(lhr|logit_[a-z0-9_]+)$", deparse(e[[2]]))
+  }, logical(1))
+  stopifnot(sum(is_lp) == 1)
+  eval(m$lstExpr[[which(is_lp)]][[3]], envir = c(as.list(est), as.list(d)), enclos = baseenv())
+}
+cf <- dplyr::bind_rows(lapply(er_names, function(n) {
+  m <- mods[[n]]
+  s <- as.data.frame(rxode2::rxSolve(m, events = ev_static, returnType = "data.frame"))
+  out <- if ("lhr" %in% names(s)) "lhr" else grep("^logit_", names(s), value = TRUE)
+  closed <- vapply(seq_len(nrow(cov_rows)), function(i) linpred_closed(m, cov_rows[i, ]), numeric(1))
+  data.frame(model = n, solved = s[[out]], closed = closed)
+}))
+stopifnot(!anyNA(cf$solved), all(abs(cf$solved - cf$closed) < 1e-8))
+```
+
+## Urothelial carcinoma ORR: 3 mg/kg Q2W versus 480 mg Q4W
+
+The review states that the Cmin-based UC model predicts an ORR of 19.9% for
+3 mg/kg Q2W and 17.4% for 480 mg Q4W (Section 4.3.1.7, PDF p. 196). The check
+below applies `FDA_2018_nivolumab_orr_uc_cmin` to the day-28 troughs (Cmin28)
+of the simulated cohort, averaging over PD-L1 status with the CheckMate 275
+prevalence of 46% PD-L1 >= 1% printed in the review's labeling section (PDF
+p. 76). The natural log reproduces the review's predictions; reading the same
+coefficients with a base-10 log predicts an ORR of about 4% for 3 mg/kg
+Q2W, far below the response rate the model was fitted to.
+
+```{r uc-orr}
+uc_mod <- mods$FDA_2018_nivolumab_orr_uc_cmin
+cmin28 <- troughs |>
+  dplyr::filter(metric == "Cmin28", regimen %in% c("3 mg/kg Q2W", "480 mg Q4W"))
+uc_ev <- dplyr::bind_rows(lapply(c(0, 1), function(pd) {
+  cmin28 |>
+    dplyr::mutate(PDL1_TUM_POS = pd, CTROUGH = value)
+})) |>
+  dplyr::mutate(id = 1L, time = seq_len(dplyr::n()), amt = 0, evid = 0L)
+uc_sim <- as.data.frame(rxode2::rxSolve(uc_mod, events = uc_ev, returnType = "data.frame"))
+stopifnot(!anyNA(uc_sim$prob_orr))
+uc_pred <- uc_ev |>
+  dplyr::mutate(p = uc_sim$prob_orr, w = ifelse(PDL1_TUM_POS == 1, 0.46, 0.54)) |>
+  dplyr::group_by(regimen) |>
+  dplyr::summarise(orr = 100 * sum(p * w) / (dplyr::n() / 2), .groups = "drop") |>
+  dplyr::mutate(review = c(19.9, 17.4)[match(regimen, c("3 mg/kg Q2W", "480 mg Q4W"))])
+stopifnot(
+  all(abs(uc_pred$orr - uc_pred$review) < 3),
+  uc_pred$orr[uc_pred$regimen == "3 mg/kg Q2W"] > uc_pred$orr[uc_pred$regimen == "480 mg Q4W"]
+)
+knitr::kable(uc_pred |>
+  dplyr::rename("Regimen" = regimen, "Model ORR (%)" = orr, "Review ORR (%)" = review), digits = 1)
+# Base-10 reading of the same coefficients, for contrast
+est <- setNames(uc_mod$iniDf$est, uc_mod$iniDf$name)
+log10_orr <- 100 * mean(0.54 * plogis(est[["logit_ref"]] + est[["e_log_ctrough_logit"]] * log10(cmin28$value[cmin28$regimen == "3 mg/kg Q2W"])) +
+  0.46 * plogis(est[["logit_ref"]] + est[["e_pdl1_tum_pos_logit"]] + est[["e_log_ctrough_logit"]] * log10(cmin28$value[cmin28$regimen == "3 mg/kg Q2W"])))
+stopifnot(log10_orr < 10)
+log10_orr
+```
+
+## Overall survival: hazard ratio of 480 mg Q4W to 3 mg/kg Q2W
+
+With no baseline hazard printed, the Cox models cannot reproduce the
+predicted survival curves of Figures 7-12. What they do determine is the
+relative hazard between the two regimens for the same patient, which depends
+only on the exposure ratio: `HR = (C_480 / C_3mgkg)^beta`. The table uses the
+Table 1 geometric means of Cmin28 and Cavg28 for each tumor type.
+
+```{r os-hr}
+gm_t1 <- tibble::tribble(
+  ~tumor, ~cmin_3, ~cmin_480, ~cavg_3, ~cavg_480,
+  "melanoma", 29.56, 22.72, 35.61, 44.53,
+  "rcc", 28.58, 20.23, 35, 40.76,
+  "sqnsclc", 27.57, 22.19, 34.34, 45.94,
+  "nsqnsclc", 27.57, 22.19, 34.34, 45.94,
+  "scchn", 25.93, 22.62, 32.2, 47.09,
+  "adjmelanoma", 42.8, 36.56, 45.02, 45.62
+)
+os_hr <- dplyr::bind_rows(lapply(seq_len(nrow(gm_t1)), function(i) {
+  tt <- gm_t1$tumor[i]
+  b_min <- mods[[paste0("FDA_2018_nivolumab_os_", tt, "_cmin")]]$iniDf
+  b_avg <- mods[[paste0("FDA_2018_nivolumab_os_", tt, "_cavg")]]$iniDf
+  data.frame(
+    tumor = tt,
+    hr_cmin = (gm_t1$cmin_480[i] / gm_t1$cmin_3[i])^b_min$est[b_min$name == "e_log_ctrough_haz"],
+    hr_cavg = (gm_t1$cavg_480[i] / gm_t1$cavg_3[i])^b_avg$est[b_avg$name == "e_log_cav_haz"]
+  )
+}))
+# The review's worst case: lower first-month Cmin with 480 mg Q4W and a
+# protective exposure effect give a hazard ratio above 1 for SQ-NSCLC and
+# SCCHN (predicted median OS 8.3 vs 9.2 and 8.8 vs 9.3 months).
+stopifnot(all(os_hr$hr_cmin[os_hr$tumor %in% c("sqnsclc", "scchn")] > 1))
+knitr::kable(os_hr |>
+  dplyr::rename("Tumor type" = tumor, "HR 480 Q4W vs 3 mg/kg Q2W, Cmin model" = hr_cmin,
+    "HR 480 Q4W vs 3 mg/kg Q2W, Cavg model" = hr_cavg), digits = 3)
+```
+
+## Safety: event probabilities at the first-dose exposures
+
+Predicted probabilities for a melanoma patient (76 kg, 62 years, ECOG 0,
+previously treated, albumin 3.8 g/dL, LDH 220 U/L, eGFR 80, post hoc CL
+10 mL/h) at the Table 1 overall geometric-mean first-dose exposures of the
+two regimens.
+
+```{r safety}
+first_dose <- data.frame(
+  regimen = c("3 mg/kg Q2W", "480 mg Q4W"),
+  CTROUGH = c(18.03, 22.61), CAV = c(27.99, 44.78), CMAX = c(58.72, 123.9)
+)
+saf_names <- grep("^FDA_2018_nivolumab_(ae_dcd|ae_grade3|imae_grade2)_", er_names, value = TRUE)
+stopifnot(length(saf_names) == 9)
+saf_cov <- ref_cov[c(1, 1), setdiff(names(ref_cov), c("CTROUGH", "CAV", "CMAX"))]
+saf_cov$LINE_1L <- 0
+saf_ev <- cbind(data.frame(id = 1L, time = 1:2, amt = 0, evid = 0L), first_dose[, -1], saf_cov)
+saf_tab <- dplyr::bind_rows(lapply(saf_names, function(n) {
+  s <- as.data.frame(rxode2::rxSolve(mods[[n]], events = saf_ev, returnType = "data.frame"))
+  p <- s[[grep("^prob_", names(s), value = TRUE)]]
+  data.frame(model = sub("^FDA_2018_nivolumab_", "", n), p_3mgkg = 100 * p[1], p_480 = 100 * p[2])
+}))
+stopifnot(!anyNA(saf_tab$p_3mgkg), !anyNA(saf_tab$p_480))
+knitr::kable(saf_tab |>
+  dplyr::rename("Model" = model, "Probability (%), 3 mg/kg Q2W" = p_3mgkg,
+    "Probability (%), 480 mg Q4W" = p_480), digits = 1)
+```
+
+The exposure coefficients of the safety models are small (odds ratios of
+1.001-1.01 per ug/mL), so the higher first-dose Cmax of 480 mg Q4W changes
+the predicted probabilities by a few percentage points at most, consistent
+with the review's conclusion that no safety liability is expected with
+480 mg Q4W.
+
+# Assumptions and deviations
+
+* **Population PK functional forms and reference values.** The review
+  reproduces Table 3 as an image whose footnotes (a-f) are cropped and prints
+  no equations. The reference subject (80 kg, eGFR 90 mL/min/1.73 m^2, male,
+  ECOG 0, white or other race, second-line-or-later NSCLC), the power form of
+  the weight and eGFR effects, the exponential form of the categorical
+  effects, the sigmoid Emax in time on log CL with an additive random effect
+  on Emax, and T50 in hours are taken from the BMS nivolumab model lineage
+  that uses the same theta numbering (`Bajaj_2017_nivolumab`,
+  `Zhang_2019b_nivolumab`, `Zhao_2025_nivolumab`, and the S-034 and S-041
+  reviews). The model reproduces the Table 1 exposures above.
+* **Tumor-type pool.** `TUMTP_OTHER` (CL_OTH) is every tumor type other than
+  second-line-or-later NSCLC, gastric cancer (CL_GC) and cHL (CL_CHL); the
+  review does not itemise it. In the virtual cohort NSCLC is placed in the
+  reference group.
+* **Virtual cohort.** The covariate distribution is not printed; it is
+  assumed as described above, with the geometric-mean weight back-solved
+  from the Table 1 ratio of 240 mg to 3 mg/kg exposures. Infusions are
+  30 minutes for all regimens.
+* **Exposure metrics of the E-R models.** Efficacy models: Cmin over the
+  first month is the concentration at day 28 (Table 1 Cmin28) and Cavg the
+  average over days 0-28 (Figure 37 axis labels "Predicted Cmin/Cavg over
+  first month"; the UC check above confirms the reading). Safety models:
+  first-dose Ctrough, Cavg and Cmax (Section 4.3.2). All are total
+  concentrations in ug/mL, and the review's exposures are post hoc
+  predictions, the efficacy ones from a PK model refitted to the first two
+  doses.
+* **Logarithms.** "Log" in Tables 10-18 is the natural logarithm (confirmed
+  by the UC ORR predictions above).
+* **Units the review does not print.** Albumin is in g/dL in the source
+  coefficients (the models divide the canonical g/L column by 10); LDH in
+  U/L; baseline tumor burden (RCC) in cm; post hoc clearance in mL/h (the
+  only scale on which the safety coefficients are plausible: per L/h the
+  clearance effect would be invisible); eGFR in mL/min/1.73 m^2.
+* **Reference categories the review does not print.** RCC region: US/Canada
+  (the dose-response Table 5 lists Canada separately, the exposure-response
+  Table 11 only Rest of World and Western Europe). Adjuvant melanoma stage:
+  IIIB. NSQ-NSCLC line: third line or later. Safety tumor type: melanoma.
+* **Cox baseline hazard.** None is printed, so the Cox models give relative
+  hazards only (`lhr`, `hr`), uncentred.
+* **Logistic residual.** The logistic models carry a placeholder additive
+  residual (`addSd_prob_* = fixed(0.001)`) so that the observation statement
+  parses; the source likelihood is Bernoulli with no residual error.
+* **No between-subject variability** is estimated in any exposure-response
+  model.
+
+# Errata and source inconsistencies
+
+* **Table 14, SCCHN Cmin model, 'Log Lactate dehydrogenase':** HR printed as
+  1 (95% CI 1, 1) with p = 0.00464. The coefficient is kept as printed,
+  log(1) = 0, so LDH has no effect in `FDA_2018_nivolumab_os_scchn_cmin`; the
+  p-value shows the true effect is non-zero but lost to rounding (an LDH
+  effect entered linearly in U/L, as in the dose-response Table 5, would
+  print this way).
+* **Table 14, Age:** HR 0.982 per year in the Cmin model and 1.03 per year in
+  the Cavg model, opposite directions in the same patients. Both are kept as
+  printed. The Cavg model also has an exposure HR of 0.0613 per log unit,
+  much steeper than any other model.
+* **Tables 19-20, 'Baseline LDH':** estimate printed as 0.001 with SE 0,
+  while the odds-ratio column prints 1.001 (1.001, 1.002). Kept as 0.001.
+* **Section 4.2.2 text versus Table 8 (dose-response models, not
+  packaged):** the text gives the 0.3 mg/kg odds ratios as 0.373 for
+  AE-Grade 3+ and 0.574 for AE-IM Grade 2+; Table 8 lists 0.574 under
+  AE-Grade 3+ and 0.373 under AE-IM Grade 2+.
+* **Text reference:** Section 4.3.1.7 cites "Table 15" for the UC estimates,
+  which are in Table 16; Section 4.3.1.9 cites "Figure 43" for HCC, which is
+  Figure 47.

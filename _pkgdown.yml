@@ -10586,6 +10586,8 @@ navbar:
         href: articles/Bajaj_2017_nivolumab.html
       - text: "Nivolumab (FDA 2017)"
         href: articles/FDA_2017_nivolumab.html
+      - text: "Nivolumab (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
       - text: "Nivolumab (Hu 2024)"
         href: articles/Hu_2024_nivolumab_ipilimumab_pediatric.html
       - text: "Nivolumab (Maritaz 2025)"
@@ -10602,8 +10604,20 @@ navbar:
         href: articles/Zhao_2025_nivolumab.html
       - text: "Nivolumab (vandenHaak 2023)"
         href: articles/vandenHaak_2023_nivolumab.html
+      - text: "Nivolumab ae dcd cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab ae dcd cmax (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab ae dcd ctrough (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
       - text: "Nivolumab ae grade3 (Sanghavi 2021)"
         href: articles/Sanghavi_2021_nivolumab_adjuvant_melanoma.html
+      - text: "Nivolumab ae grade3 cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab ae grade3 cmax (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab ae grade3 ctrough (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
       - text: "Nivolumab ccrcc (Zhao 2026)"
         href: articles/Zhao_2026_nivolumab.html
       - text: "Nivolumab dmfs cmind14 (Sanghavi 2021)"
@@ -10612,6 +10626,12 @@ navbar:
         href: articles/Sanghavi_2021_nivolumab_adjuvant_melanoma.html
       - text: "Nivolumab imae grade2 (Sanghavi 2021)"
         href: articles/Sanghavi_2021_nivolumab_adjuvant_melanoma.html
+      - text: "Nivolumab imae grade2 cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab imae grade2 cmax (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab imae grade2 ctrough (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
       - text: "Nivolumab ipilimumab imae (Du 2024)"
         href: articles/Du_2024_nivolumab_ipilimumab.html
       - text: "Nivolumab ipilimumab orr (Sangro 2023)"
@@ -10620,6 +10640,42 @@ navbar:
         href: articles/Sangro_2023_nivolumab_ipilimumab_hcc.html
       - text: "Nivolumab mcrc (FDA 2017)"
         href: articles/FDA_2017_nivolumab_mcrc.html
+      - text: "Nivolumab orr chl cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab orr chl cmin (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab orr hcc cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab orr hcc cmin (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab orr uc cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab orr uc cmin (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os adjmelanoma cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os adjmelanoma cmin (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os melanoma cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os melanoma cmin (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os nsqnsclc cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os nsqnsclc cmin (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os rcc cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os rcc cmin (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os scchn cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os scchn cmin (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os sqnsclc cavg (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
+      - text: "Nivolumab os sqnsclc cmin (FDA 2018)"
+        href: articles/FDA_2018_nivolumab.html
       - text: "Nivolumab pooled (Zhao 2026)"
         href: articles/Zhao_2026_nivolumab.html
       - text: "Nivolumab qsp (RuizMartinez 2022)"
@@ -18285,6 +18341,7 @@ articles:
   - articles/FDA_2018_desvenlafaxine
   - articles/FDA_2018_etravirine
   - articles/FDA_2018_fosaprepitant
+  - articles/FDA_2018_nivolumab
   - articles/FDA_2018_sargramostim
   - articles/FDA_2019_glecaprevir_pibrentasvir
   - articles/FDA_2019_lamotrigine

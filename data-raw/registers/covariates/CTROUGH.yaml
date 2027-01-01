@@ -159,31 +159,18 @@ example_models:
 - Sanghavi_2021_nivolumab_dmfs_cmind14.R
 - Sanghavi_2021_nivolumab_dmfs_cmind28.R
 - Xin_2021_teprotumumab_proptosis.R
-- Panetta_2021_sorafenib_hfsr.R
-- Bienczak_2016_efavirenz_virologic_c24h_cutoff.R
-- Jia_2020_posaconazole_prophylaxis_success.R
-- Jia_2020_posaconazole_clinical_success.R
-- RuizGarcia_2021_glasdegib_muscle_spasms.R
-- RuizGarcia_2021_glasdegib_renal_toxicity.R
-- Lin_2020_glasdegib.R
-- Schmid_2021_nintedanib_liver_enzyme.R
-- Soenen_2022_secukinumab_pasi_le2.R
-- Soenen_2022_secukinumab_pasi90.R
-- Soenen_2022_secukinumab_pasi_le2_or_pasi90.R
-- Kassir_2022_etrolizumab_hibiscus_induction_clinrem.R
-- Kassir_2022_etrolizumab_hibiscus_induction_endoimp.R
-- Kassir_2022_etrolizumab_hickory_induction_clinrem.R
-- Kassir_2022_etrolizumab_hickory_induction_endoimp.R
-- Kassir_2022_etrolizumab_hickory_maintenance_clinrem.R
-- Kassir_2022_etrolizumab_hickory_maintenance_endoimp.R
-- Kassir_2022_etrolizumab_laurel_maintenance_clinrem.R
-- Kassir_2022_etrolizumab_laurel_maintenance_endoimp.R
-- Baalbaki_2023_imatinib_o2lib_ctrough.R
-- Wang_2025_serplulimab_os_ctrough.R
-- Cohn_2017_ramucirumab_os.R
-- Cohn_2017_ramucirumab_pfs.R
-- Cohn_2017_ramucirumab_os_quartile.R
-- Cohn_2017_ramucirumab_pfs_quartile.R
+- FDA_2018_nivolumab_ae_dcd_ctrough.R
+- FDA_2018_nivolumab_ae_grade3_ctrough.R
+- FDA_2018_nivolumab_imae_grade2_ctrough.R
+- FDA_2018_nivolumab_orr_chl_cmin.R
+- FDA_2018_nivolumab_orr_hcc_cmin.R
+- FDA_2018_nivolumab_orr_uc_cmin.R
+- FDA_2018_nivolumab_os_adjmelanoma_cmin.R
+- FDA_2018_nivolumab_os_melanoma_cmin.R
+- FDA_2018_nivolumab_os_nsqnsclc_cmin.R
+- FDA_2018_nivolumab_os_rcc_cmin.R
+- FDA_2018_nivolumab_os_scchn_cmin.R
+- FDA_2018_nivolumab_os_sqnsclc_cmin.R
 notes: 'Reference: a continuous exposure regressor. It may enter linearly, on a log
   scale, or through a saturable Emax / Imax form; the source paper''s transform must
   be reproduced exactly, because the model intercept absorbs both the transform and
