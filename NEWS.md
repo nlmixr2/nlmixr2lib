@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Bodet-Milin 2015 TF2 and IMP288 pretargeted radioimmunotherapy (TF2 serum, IMP288 serum and IMP288 whole-body models) ([doi:10.3389/fmed.2015.00084](https://doi.org/10.3389/fmed.2015.00084)) -- adults with CEA-expressing metastatic lung cancer.
+- Add Shivva 2016 ketone monoester gut-absorption systems-pharmacology model ([doi:10.1371/journal.pone.0163795](https://doi.org/10.1371/journal.pone.0163795)) -- healthy adults; a 40-state QSP model of ketone-monoester absorption and whole-body BHB catabolism. Faithful transcription that under-predicts the paper's own Figure 2 calibration by 2.5- to 4.3-fold; see the vignette's known-limitation section.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
