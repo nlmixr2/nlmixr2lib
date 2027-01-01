@@ -6578,6 +6578,8 @@ navbar:
         href: articles/Rose_2016b_follitropin_delta.html
       - text: "Fondaparinux (Zufferey 2018)"
         href: articles/Zufferey_2018_fondaparinux.html
+      - text: "Formononetin rat (Kim 2022)"
+        href: articles/Kim_2022_formononetin.html
       - text: "Formoterol (Miller 2016)"
         href: articles/Miller_2016_gammarus_bioconcentration.html
       - text: "Fosamprenavir (Fisher 2008)"
@@ -20083,7 +20085,7 @@ articles:
   - articles/Kim_2021_lidocaine_rat
   - articles/Kim_2022_SCR430_rat_pbpk
   - articles/Kim_2022_baloxavir
-  - articles/Kim_2022_fexuprazan
+  - articles/Kim_2022_formononetin
   - articles/Kim_2022_piperacillin_tazobactam
   - articles/Kim_2022_remimazolam
   - articles/Kim_2023_DMD_6MWD_FF

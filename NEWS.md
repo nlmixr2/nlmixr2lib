@@ -39,7 +39,7 @@
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
-- Add Huang 2018 VRC01 per-exposure HIV-1 prevention efficacy (NHP and 5-fold models) ([doi:10.1080/21645515.2018.1462640](https://doi.org/10.1080/21645515.2018.1462640)) -- SHIV-challenged macaques, projected to adults in the AMP trials.
+- Add Kim 2022 formononetin ([doi:10.3390/pharmaceutics15010045](https://doi.org/10.3390/pharmaceutics15010045)) -- preclinical parent-metabolite PK of formononetin and its metabolite daidzein in male Sprague-Dawley rats.
 
 - `readModelDb()` and `checkModelConventions(<name>)` read the model registry once per session instead of on every call. After the first lookup, finding a model's file no longer takes about 0.4 s, and checking a model by name is about three times faster. A registry rebuilt by `buildModelDb()` in the same session is still picked up.
 - Restore the Comisar 2025 adult-only rimegepant model ([doi:10.1002/psp4.70051](https://doi.org/10.1002/psp4.70051)) as `Comisar_2025a_rimegepant`; the combined pediatric-plus-adult rimegepant model ([doi:10.1111/cts.70360](https://doi.org/10.1111/cts.70360)), which had been added under the same file name, is now `Comisar_2025b_rimegepant`.
