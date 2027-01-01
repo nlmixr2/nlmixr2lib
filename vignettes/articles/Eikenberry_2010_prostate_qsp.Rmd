@@ -1,0 +1,386 @@
+---
+title: "Androgen-regulated prostate growth QSP model (Eikenberry 2010)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Androgen-regulated prostate growth QSP model (Eikenberry 2010)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+```{r load-model}
+mod <- rxode2::rxode(readModelDb("Eikenberry_2010_prostate_qsp"))
+states <- mod$state
+```
+
+# Model and source
+
+* Citation: `r mod$reference`
+* Description: `r mod$description`
+* Article: <https://doi.org/10.1186/1745-6150-5-24>
+
+Eikenberry, Nagy and Kuang built a multi-scale mechanistic model of how
+androgens regulate the growth of prostate epithelium in the rat. The packaged
+model couples the first two of the paper's three scales:
+
+* **Scale 1 -- androgen-receptor (AR) chemical kinetics** (Equations 1-9, 18,
+  20; Table 1). Five mass-balance ODEs track free AR (`freeAR`), free
+  intracellular testosterone (`freeT`), free dihydrotestosterone (`freeDHT`),
+  and the testosterone:AR and DHT:AR complexes (`ctar`, `cdar`). Testosterone
+  enters the intracellular compartment at a rate `U(T_S)` fitted empirically to
+  the castrated-rat data of Wright et al.; 5-alpha-reductase converts it to DHT
+  by Michaelis-Menten kinetics; T and DHT bind AR by mass action; and AR
+  production is regulated to a homeostatic total-AR set point `R_t`.
+
+* **Scale 2 -- prostate epithelial growth** (Equations 10-14; Table 2). A
+  single ODE for the epithelial cell count `pcells`, with per-capita
+  proliferation `M(Ct, S)` and death `N(Ct, S)` driven by the effective
+  AR:ligand concentration `Ct = C_T:R + 2.4 C_D:R` (DHT being 2.4 times as
+  potent as T) and by androgen-induced oxidative stress `S(Ct)`. Both low and
+  high androgen raise oxidative stress; proliferation is a Hill function of `Ct`
+  plus a ROS term that attenuates at high stress, with a logistic crowding
+  term; death is a Hill function of low `Ct` plus a Hill function of high `S`,
+  over a background turnover rate.
+
+The paper's third scale -- a 100-state model of the evolution of AR expression
+(Equations 15-17) -- is **not** packaged, because its mutation rate `gamma` is
+not reported anywhere in the paper, its tables, its figure captions, or any
+supplement (there is none). See **Assumptions and deviations** below.
+
+## Covariates
+
+Two quantities are imposed on the system rather than governed by an ODE:
+
+* `TESTOSTERONE` -- total serum testosterone `T_S` (nM), which drives the
+  intraprostatic influx `U(T_S)` (Equation 18). The normal physiologic range in
+  the rat is 3-6 nM; the figures explore ~1-15.5 nM.
+* `CONC_FINASTERIDE_NM` -- the imposed concentration of the 5-alpha-reductase
+  competitive inhibitor finasteride `I` (nM). It enters only through
+  `eta = 1 + I / K_I` (`K_I = 0.46` nM), which multiplies the effective
+  Michaelis constant (Equation 9). `I = 0` recovers the uninhibited model.
+
+# Population
+
+The model is preclinical (rat) and is not fitted to individual data. The
+AR-binding rate constants are from Wilson and French; the free-AR degradation
+half-life is from Gregory et al. (LNCaP cells); and the 5-alpha-reductase
+`kcat`, `K_M` and the finasteride `K_I` are from the enzyme literature
+(Table 1). The testosterone influx `U(T_S)`, the 5-alpha-reductase
+concentration `red5a_conc` and the DHT degradation rate `kdeg_dht` were
+estimated against the castrated-rat intraprostatic T and DHT data of Wright et
+al. (Figures 1-3) with total AR fixed at `R_t = 45` nM. The growth-model shape
+parameters (Table 2) are an ad hoc first approximation chosen to reproduce
+qualitative prostate-mass and turnover behaviour; the authors stress that the
+absolute cell counts are unimportant and only the shapes of the curves matter.
+
+The same information is available programmatically via
+`readModelDb("Eikenberry_2010_prostate_qsp")()$population`.
+
+# Source trace
+
+Every `ini()` value carries an in-file comment pointing to its source location
+in `inst/modeldb/endogenous/Eikenberry_2010_prostate_qsp.R`. The table collects
+them for review.
+
+| Element | Value | Source location |
+|---------|-------|-----------------|
+| `ka_tar`, `kd_tar` | 0.14 /nM/h, 0.069 /h | Table 1 (Wilson & French) |
+| `ka_dar`, `kd_dar` | 0.053 /nM/h, 0.018 /h | Table 1 (Wilson & French) |
+| `kdeg_ar`, `kdeg_testo` | ln(2)/3 /h | Table 1 (free AR, free T degradation) |
+| `kdeg_dht` | ln(2)/9 /h | Table 1 (estimated vs Wright et al.) |
+| `red5a_conc` | 5.0 mg/L | Table 1 / text (estimated vs Wright et al.) |
+| `kcat`, `km_red5a`, `ki_finast` | 18 nmol/h/mg, 75 nM, 0.46 nM | Table 1 |
+| `ar_set` (`R_t`) | 45 nM | Text / Figures 2-3 (best fit) |
+| `ct50_ros_low/high`, `ros_base`, `hill_ros_low/high` | 30, 225 nM, 0.05, 4, 4 | Table 2 (Eq 12) |
+| `ct50_prolif`, `ct50_apop` | 110, 40 nM | Table 2 (Eqs 13-14) |
+| `ros_prolif_k`, `s50_death`, `hill_death` | 4, 1, 8 | Table 2 |
+| `crowd_k`, `death_base` | 1.5e-10 /cell/h, 0.004 /h | Table 2 |
+| `prolif_max`, `death_max` | ln(2)/24 /h | Table 2 |
+| `U(T_S)` piecewise cubic | n/a | Equation 18 |
+| AR kinetics ODEs | n/a | Equations 1-5, 8/20 |
+| Growth ODE, `Ct`, `S`, `M`, `N` | n/a | Equations 10-14 |
+
+# Scale 1: AR kinetics dynamics (Figure 6)
+
+Figure 6 runs the AR-kinetics model to steady state with serum T prescribed at
+5 nM, free AR initialised at `R_t = 45` nM and all other species at zero. Most
+testosterone is rapidly converted to DHT, so the DHT:AR complex comes to
+dominate; the T:AR complex peaks transiently near 51 h.
+
+```{r fig6-sim}
+t_grid <- seq(0, 290, by = 0.5)
+ev6 <- rxode2::et(t_grid) |>
+  as.data.frame() |>
+  mutate(evid = 0, cmt = "freeAR", TESTOSTERONE = 5, CONC_FINASTERIDE_NM = 0)
+
+sim6 <- rxode2::rxSolve(
+  mod, ev6,
+  atol = 1e-10, rtol = 1e-10, maxsteps = 1e7, returnType = "data.frame"
+)
+stopifnot(!anyNA(sim6$totalAR))
+ss6 <- sim6[nrow(sim6), ]
+```
+
+```{r fig6-plot, fig.height = 3.6, fig.cap = "Replicates Figure 6a of Eikenberry 2010: time course of the AR-kinetics species with serum T = 5 nM."}
+sim6 |>
+  select(time, freeT, freeDHT, freeAR, ctar, cdar) |>
+  pivot_longer(-time, names_to = "species", values_to = "conc") |>
+  mutate(species = recode(species,
+    freeT = "Free T", freeDHT = "Free DHT", freeAR = "Free AR",
+    ctar = "T:AR complex", cdar = "DHT:AR complex")) |>
+  ggplot(aes(time, conc, colour = species)) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Time (hours)", y = "Concentration (nM)", colour = NULL) +
+  theme_bw()
+```
+
+The steady-state and peak values match the figure to the printed digits
+(Figure 6a: peak T:AR = 15.14 nM at 51 h; steady-state DHT:AR = 41.31 nM, free
+DHT = 7.56 nM, total AR = 45.00 nM).
+
+```{r fig6-check}
+check6 <- c(
+  peak_ctar = max(sim6$ctar),
+  t_peak_ctar = sim6$time[which.max(sim6$ctar)],
+  ss_cdar = ss6$cdar,
+  ss_freeDHT = ss6$freeDHT,
+  ss_totalAR = ss6$totalAR
+)
+round(check6, 2)
+# Deterministic solve: every value rounds to the figure's printed precision.
+stopifnot(
+  abs(round(check6["peak_ctar"], 2) - 15.14) < 1e-9,
+  abs(check6["t_peak_ctar"] - 51) <= 1,
+  abs(round(check6["ss_cdar"], 2) - 41.31) < 1e-9,
+  abs(round(check6["ss_freeDHT"], 2) - 7.56) < 1e-9,
+  abs(round(check6["ss_totalAR"], 2) - 45.00) < 1e-9
+)
+```
+
+# Scale 1: steady state versus serum testosterone (Figures 3 and 7)
+
+At steady state most AR is bound. As serum T rises above the physiologic range,
+free DHT keeps climbing while the AR:ligand complexes level off (the receptor
+saturates). The helper integrates the AR kinetics to steady state for a given
+serum T and 5-alpha-reductase state.
+
+```{r ss-helper}
+ss_ar <- function(TS, Rt = 45, I = 0, t_end = 5000) {
+  ev <- data.frame(id = 1, time = c(0, t_end), evid = 0, cmt = "freeAR",
+                   TESTOSTERONE = TS, CONC_FINASTERIDE_NM = I)
+  out <- rxode2::rxSolve(mod, ev, params = c(ar_set = Rt),
+                         atol = 1e-10, rtol = 1e-10, maxsteps = 1e7,
+                         returnType = "data.frame")
+  stopifnot(!anyNA(out$totalAR))
+  out[out$time == t_end, , drop = FALSE]
+}
+```
+
+```{r fig7-sim, fig.height = 3.6, fig.cap = "Replicates Figure 7 of Eikenberry 2010: steady-state free T, free DHT, and the T:AR and DHT:AR complexes versus serum testosterone (R_t = 45 nM)."}
+ts_grid <- c(0.5, 1, 2, 3, 5, 7, 10, 13, 15.5)
+ss7 <- bind_rows(lapply(ts_grid, ss_ar))
+ss7$TS <- ts_grid
+
+ss7 |>
+  select(TS, freeT, freeDHT, ctar, cdar) |>
+  pivot_longer(-TS, names_to = "species", values_to = "conc") |>
+  mutate(species = recode(species,
+    freeT = "Free T", freeDHT = "Free DHT",
+    ctar = "T:AR complex", cdar = "DHT:AR complex")) |>
+  ggplot(aes(TS, conc, colour = species)) +
+  geom_line(linewidth = 0.7) + geom_point(size = 1) +
+  labs(x = "Serum testosterone (nM)", y = "Steady-state concentration (nM)",
+       colour = NULL) +
+  theme_bw()
+```
+
+At serum T = 10 nM the steady-state free DHT and DHT:AR complex match the values
+read from Figure 7 (free DHT ~52.9 nM, DHT:AR ~42.8 nM), and total AR holds at
+`R_t = 45` nM at every serum level by construction of the homeostatic
+production law.
+
+```{r fig7-check}
+ss10 <- ss_ar(10)
+round(c(freeDHT = ss10$freeDHT, cdar = ss10$cdar, totalAR = ss10$totalAR), 2)
+stopifnot(
+  abs(ss10$freeDHT - 52.94) < 0.3,
+  abs(ss10$cdar - 42.75) < 0.3,
+  # Homeostatic AR holds at R_t for every serum T.
+  all(abs(ss7$totalAR - 45) < 1e-6)
+)
+```
+
+# Scale 2: steady-state prostate mass and the un-halved growth form (Figures 8-9)
+
+The growth model is integrated to steady state. Figure 9 plots steady-state mass
+against the total-AR level `R_t` for several serum-T levels; the absolute scale
+depends on an unreported cell-to-mass factor, so the paper (and this check) use
+the **shape** of the curve -- here the mass ratios across `R_t` at serum
+T = 10 nM, normalised to `R_t = 73` nM.
+
+This is also the decisive check on the printed-equation discrepancy (see
+**Assumptions and deviations**): the packaged model uses the **un-halved** form
+of `M` and `N` (Equations 13-14 without the printed `r/2` and `delta/2`
+factors), and only that form reproduces Figures 8-10 quantitatively.
+
+```{r growth-helper}
+ss_growth <- function(TS, Rt, I = 0, t_end = 5000) {
+  ev <- data.frame(id = 1, time = c(0, t_end), evid = 0, cmt = "freeAR",
+                   TESTOSTERONE = TS, CONC_FINASTERIDE_NM = I)
+  out <- rxode2::rxSolve(mod, ev, params = c(ar_set = Rt),
+                         atol = 1e-10, rtol = 1e-10, maxsteps = 1e7,
+                         returnType = "data.frame")
+  stopifnot(!anyNA(out$pcells))
+  out$pcells[out$time == t_end]
+}
+```
+
+```{r fig9-check}
+rt_grid <- c(15, 25, 45, 73, 100, 150)
+mass10 <- vapply(rt_grid, function(r) ss_growth(10, r), numeric(1))
+ratio9 <- mass10 / mass10[rt_grid == 73]
+# Figure 9 relative masses at serum T = 10 nM (read from the figure), which the
+# un-halved r and delta reproduce to three significant digits.
+paper9 <- c(0.171, 0.379, 0.629, 1.000, 0.836, 0.479)
+
+tibble::tibble(
+  `R_t (nM)` = rt_grid,
+  `Simulated ratio` = round(ratio9, 3),
+  `Figure 9 ratio` = paper9
+) |>
+  knitr::kable()
+
+stopifnot(max(abs(ratio9 - paper9)) < 0.01)
+```
+
+```{r fig8-plot, fig.height = 3.6, fig.cap = "Replicates Figure 8 of Eikenberry 2010: steady-state prostate mass (cell count) versus serum testosterone for several R_t levels."}
+grid8 <- tidyr::crossing(Rt = c(15, 25, 35, 45, 55, 65),
+                         TS = c(0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10))
+grid8$pcells <- mapply(ss_growth, grid8$TS, grid8$Rt)
+
+ggplot(grid8, aes(TS, pcells, colour = factor(Rt))) +
+  geom_line(linewidth = 0.7) +
+  labs(x = "Serum testosterone (nM)", y = "Steady-state cell count",
+       colour = expression(R[t] ~ "(nM)")) +
+  theme_bw()
+```
+
+For the lowest AR level (`R_t = 15` nM) the steady-state mass lifts off from
+essentially zero only above serum T ~ 2.55 nM, as in Figure 8.
+
+```{r fig8-check}
+liftoff <- vapply(c(2.0, 2.55, 3.0), function(ts) ss_growth(ts, 15), numeric(1))
+round(liftoff, 1)
+stopifnot(
+  liftoff[1] < 1e4,        # below the threshold: mass ~ 0 on the figure scale
+  liftoff[3] > 1e6         # above the threshold: mass has lifted off
+)
+```
+
+# Scale 2: cell turnover versus serum testosterone (Figure 10)
+
+At steady state there is no net growth (`M = N`), but the internal per-capita
+turnover rate `N(Ct, S)` varies with the androgen environment: lower androgen
+always raises turnover, which the paper argues accelerates mutational
+evolution. Figure 10 plots turnover against serum T for several levels of
+5-alpha-reductase inhibition `eta`; here `eta = 1` (no finasteride).
+
+```{r fig10-check}
+turnover_at <- function(TS) {
+  r <- ss_ar(TS)
+  r$turnover
+}
+ts10 <- c(1.375, 2, 3, 5, 7, 10)
+turn <- vapply(ts10, turnover_at, numeric(1))
+
+tibble::tibble(`Serum T (nM)` = ts10, `Turnover (1/h)` = round(turn, 4)) |>
+  knitr::kable()
+
+# Figure 10 (eta = 1): turnover falls as serum T rises, matching the printed
+# values at 1.375 / 5 / 10 nM.
+stopifnot(
+  abs(turn[ts10 == 1.375] - 0.0091) < 5e-4,
+  abs(turn[ts10 == 5] - 0.0079) < 5e-4,
+  abs(turn[ts10 == 10] - 0.0077) < 5e-4,
+  # monotone decreasing in serum T
+  all(diff(turn) < 0)
+)
+```
+
+Finasteride raises turnover at every serum-T level: increasing
+`CONC_FINASTERIDE_NM` enlarges `eta` and so mimics a lower-androgen
+environment.
+
+```{r finasteride-check}
+turn_fin <- vapply(c(0, 1, 5), function(I) ss_ar(5, I = I)$turnover, numeric(1))
+round(turn_fin, 4)
+# Turnover rises monotonically with finasteride concentration at fixed serum T.
+stopifnot(all(diff(turn_fin) > 0))
+```
+
+# NCA
+
+Non-compartmental analysis is not applicable. This is a mechanistic,
+deterministic model of endogenous intraprostatic androgen kinetics and
+epithelial growth with no administered-drug plasma profile; there is no
+concentration-time curve from which NCA parameters (Cmax, AUC, half-life) would
+be meaningful. The validation above instead reproduces the paper's own
+published steady-state and dynamic figures as known-answer checks.
+
+# Assumptions and deviations
+
+* **Printed-equation discrepancy (Equations 13-14).** The paper prints the
+  proliferation and death signals with a factor of one half --
+  `M = (r/2)[...] - sigma P` and `N = (delta/2)[...] + delta_0` -- and states in
+  prose that "the maximum per-capita proliferation rate is `r`, and the maximum
+  death rate is `delta + delta_0`". However, Figures 5d and 8-10 were all
+  generated **without** the one-half factor. The maintainers checked this
+  numerically: with the un-halved `r` and `delta`, the Figure 10 turnover values
+  (`eta = 1`, serum T = 1.375 / 5 / 10 nM) are 0.00906 / 0.00792 / 0.00769,
+  matching the figure's 0.0091 / 0.0079 / 0.0077 exactly, whereas the halved
+  form gives 0.00653 / 0.00596 / 0.00584; the Figure 9 relative masses
+  (serum T = 10 nM) are reproduced to three significant digits by the un-halved
+  form and not the halved one; and the Figure 8 `R_t = 15` nM curve lifts off at
+  serum T ~ 2.55 nM only with the un-halved form. The packaged model therefore
+  uses the un-halved `M` and `N`, so that it reproduces the authors' published
+  figures. The prose statement that the maximum death rate is `delta + delta_0`
+  remains consistent with the un-halved `N` (its maximum is `delta + delta_0`).
+
+* **AR production turnover rate.** Equations 8 and 20 write the homeostatic AR
+  production as `lambda = betaR*(R_t - C_T:R - C_D:R)`, where `betaR*` is the
+  "normal AR turnover rate". The paper gives only the free-AR degradation rate
+  `betaR = ln(2)/3` per hour (Table 1) and does not report a separate numeric
+  value for `betaR*`; the maintainers take `betaR* = betaR`, which keeps total
+  AR at `R_t` at steady state. This is encoded as the single parameter
+  `kdeg_ar`.
+
+* **Scale 3 (AR-expression evolution) omitted.** The 100-state evolution model
+  (Equations 15-17) requires the nearest-neighbour mutation rate `gamma`, which
+  is not reported anywhere in the paper, its tables, its figure captions, or any
+  supplement (there is none, and no code deposit). The packaged model therefore
+  contains only the fully parameterised Scale 1 + Scale 2 (6-ODE) system, which
+  reproduces Figures 3 and 6-10. Figures 11-13 (evolution of average `R_t`) are
+  not reproducible from the published parameters and are not attempted here.
+
+* **Cell-to-mass conversion.** Figures 8 and 9 plot "prostate mass (mg)", but
+  the paper converts cell count to mass with an unreported factor and states
+  that "the absolute numbers are unimportant -- it is the shapes of the curves
+  that matter". The packaged model works in cell count; the validation above
+  checks the shape-preserving mass **ratios**, which are independent of the
+  conversion factor.
+
+* **Initial prostate cell count.** `p_init = 5e8` is an arbitrary positive
+  starting value. The growth steady state is a stable equilibrium independent of
+  `P(0)`, so the figure checks (all at steady state) do not depend on it.
+
+* **No IIV or residual error.** The model is deterministic and parameterised on
+  pooled preclinical data; the paper reports no between-subject variability or
+  residual-error structure, so none is included.

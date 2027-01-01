@@ -1,0 +1,25 @@
+names:
+- CONC_FINASTERIDE_NM
+type: continuous
+scope: specific
+units: nM
+description: Imposed concentration of the 5-alpha-reductase competitive inhibitor finasteride,
+  supplied as an exogenous covariate. The value is imposed on the system (a theoretical
+  inhibitor concentration set in the simulation), not a measured plasma or tissue concentration.
+  Distinct from `Cc` and from a measured plasma-PD driver; member of the applied-drug-concentration
+  `CONC_<analyte>_<units>` family.
+source_aliases:
+- alias: I
+  note: '`I` (inhibitor concentration) -- Eikenberry 2010 Equation 9 and surrounding text; no value transformation.'
+  from: bullet
+example_models: Eikenberry_2010_prostate_qsp.R
+notes: 'Reference: enters the 5-alpha-reductase conversion rate `alpha*kcat*T / (eta*KM
+  + T)` through `eta = 1 + I / KI` with `KI = 0.46 nM` (Eikenberry 2010 Equation 9,
+  Table 1); `I = 0` recovers the uninhibited model (`eta = 1`) and larger values model
+  stronger 5-alpha-reductase inhibition. Imposed rather than measured -- the one fact
+  the name alone does not convey, and what stops it being pooled with a measured concentration.
+  Specific scope because the value is bound to finasteride and to the imposed-concentration
+  design. An individually registered member of the general `CONC_<analyte>` pattern,
+  carrying its own nM units and specific scope.'
+gloss: canonical for the imposed in-silico finasteride inhibitor concentration
+section: Drug exposure metrics

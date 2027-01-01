@@ -31,7 +31,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add Zheng 2027 golcadomide population PK, Ikaros PK/PD and exposure-response models ([doi:10.1002/bcp.70728](https://doi.org/10.1002/bcp.70728)) -- adults with relapsed/refractory non-Hodgkin lymphoma or previously untreated aggressive B-cell lymphoma (golcadomide with R-CHOP).
+- Add Eikenberry 2010 androgen-regulated prostate growth QSP model ([doi:10.1186/1745-6150-5-24](https://doi.org/10.1186/1745-6150-5-24)) -- preclinical (rat) multi-scale model of intracellular androgen-receptor kinetics coupled to prostate epithelial growth.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
