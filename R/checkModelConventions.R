@@ -2951,8 +2951,10 @@ checkModelConventions <- function(model, verbose = TRUE) {
   prefixes <- c(conv$transformPrefixes, "log10_", "log2_", "log_")
   prefixes <- prefixes[order(-nchar(prefixes))]
   prefix <- paste0("^(", paste(prefixes, collapse = "|"), ")(?=.)")
-  tokens <- conv$greekLetterTokens
-  full <- tokens[nchar(tokens) >= 4L]
+  # `Omega` and `Delta_x` are the letter too.
+  tokens <- paste0("[", toupper(substr(conv$greekLetterTokens, 1L, 1L)), substr(conv$greekLetterTokens, 1L, 1L), "]")
+  tokens <- paste0(tokens, substring(conv$greekLetterTokens, 2L))
+  full <- tokens[nchar(conv$greekLetterTokens) >= 4L]
   letter <- paste0(
     "^(?:(",
     paste(tokens, collapse = "|"),
@@ -2964,7 +2966,7 @@ checkModelConventions <- function(model, verbose = TRUE) {
   for (form in unique(c(name, sub(prefix, "", name, perl = TRUE)))) {
     hit <- regmatches(form, regexec(letter, form, perl = TRUE))[[1L]]
     if (length(hit) > 0L && !grepl(named, form)) {
-      return(hit[-1L][nzchar(hit[-1L])][[1L]])
+      return(tolower(hit[-1L][nzchar(hit[-1L])][[1L]]))
     }
   }
   NA_character_

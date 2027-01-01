@@ -4074,13 +4074,24 @@ test_that("the letter a name leads with is read with and without its transform p
   # a letter written in full is.
   expect_identical(
     vapply(
-      c("betaAT", "lamCD8", "epsIFN", "llambdap", "gammaent", "lthetamicf", "omegarpop", "log10_beta"),
+      c(
+        "betaAT",
+        "lamCD8",
+        "epsIFN",
+        "llambdap",
+        "gammaent",
+        "lthetamicf",
+        "omegarpop",
+        "log10_beta",
+        "Omega",
+        "Delta_SO2"
+      ),
       nlmixr2lib:::.greekLedName,
       character(1),
       conv = conv,
       USE.NAMES = FALSE
     ),
-    c("beta", "lam", "eps", "lambda", "gamma", "theta", "omega", "beta")
+    c("beta", "lam", "eps", "lambda", "gamma", "theta", "omega", "beta", "omega", "delta")
   )
   # Every token is found as itself, so a token added to the list is checked.
   expect_identical(
