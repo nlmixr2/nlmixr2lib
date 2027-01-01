@@ -15514,6 +15514,8 @@ navbar:
         href: articles/Wood_2025_trastuzumab_deruxtecan_qsp.html
       - text: "Trastuzumab esophagogastric pbpk (Salgado 2022)"
         href: articles/Salgado_2022_antibody_tumor_lymph_node_pbpk.html
+      - text: "Trastuzumab mouse (Lacy 2024)"
+        href: articles/Lacy_2024_trastuzumab.html
       - text: "Trastuzumab mouse (Tosca 2023)"
         href: articles/Tosca_2023_men1611_trastuzumab.html
       - text: "Trastuzumab mouse pbpk (Campanile 2026)"
@@ -15524,6 +15526,8 @@ navbar:
         href: articles/Pressly_2023_trastuzumab_tmdd_tutorial.html
       - text: "Trastuzumab mpbpk shedding (Pressly 2023)"
         href: articles/Pressly_2023_trastuzumab_tmdd_tutorial.html
+      - text: "Trastuzumab nomutation mouse (Lacy 2024)"
+        href: articles/Lacy_2024_trastuzumab.html
       - text: "Trastuzumab pf05280014 (Chen 2019)"
         href: articles/Chen_2019_trastuzumab.html
       - text: "Trastuzumab reference (Chen 2019)"
@@ -19779,6 +19783,7 @@ articles:
   - articles/Lacroix_2025_polymyxinB_mucin
   - articles/Lacy_2018_cabozantinib
   - articles/Lacy_2018_cabozantinib_exposure_response
+  - articles/Lacy_2024_trastuzumab
   - articles/Laffont_2015_risperidone
   - articles/Laffont_2024_nalmefene
   - articles/Laffont_2024_naloxone

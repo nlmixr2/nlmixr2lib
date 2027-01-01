@@ -29,7 +29,7 @@
   installed copy of the package. It read the model registry from the namespace,
   where an installed package does not keep lazy-loaded data.
 
-- Add van Dijkman 2024 Poisson model of reliever (SABA) use on fluticasone propionate, fluticasone propionate/salmeterol and budesonide/formoterol ([doi:10.1007/s12325-023-02774-w](https://doi.org/10.1007/s12325-023-02774-w)) -- adults with moderate-to-severe asthma.
+- Add Lacy 2024 trastuzumab Moran tumour-growth models (`Lacy_2024_trastuzumab_mouse` and `Lacy_2024_trastuzumab_nomutation_mouse`, [doi:10.1007/s11538-024-01272-6](https://doi.org/10.1007/s11538-024-01272-6)) -- SCID beige mice bearing KPL-4 HER2-positive breast cancer xenografts.
 
 - Add FDA 2022 (ANDA 206497 ORIG-1) transdermal methylphenidate (Daytrana) population PK model fitted by FDA ORS reviewers ([Drugs@FDA review](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2023/206497Orig1s000.pdf)) -- healthy adult volunteers receiving a single 9 h Daytrana 30 mg/9 h patch in Pivotal Study MPTP-12012.
 
