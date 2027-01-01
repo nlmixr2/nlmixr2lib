@@ -2,7 +2,8 @@
 
 # development version
 
-- Add Lin 2027 competing-risks dynamic exposure-response data-generating models, one per simulation scenario ([doi:10.1002/psp4.70399](https://doi.org/10.1002/psp4.70399)) -- methodology reference with a hypothetical subcutaneous drug (no real drug or patients).
+- Add Parkinson 2027 AZD1705 concentration-QTc model ([doi:10.1002/psp4.70396](https://doi.org/10.1002/psp4.70396)) -- adults with dyslipidemia in the single ascending dose part of the first-in-human phase 1 study NCT06238466.
+
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

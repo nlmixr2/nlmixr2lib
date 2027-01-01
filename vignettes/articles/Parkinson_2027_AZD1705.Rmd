@@ -1,0 +1,302 @@
+---
+title: "AZD1705 concentration-QTc (Parkinson 2027)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{AZD1705 concentration-QTc (Parkinson 2027)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(nlmixr2lib)
+library(PKNCA)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r readModelDb("Parkinson_2027_AZD1705_QTcF")()$reference`
+* Article: <https://doi.org/10.1002/psp4.70396>
+
+AZD1705 is a GalNAc-conjugated small interfering RNA (siRNA) that lowers the
+hepatic production of angiopoietin-like protein 3 (ANGPTL3), in development for
+dyslipidemia. Parkinson et al. (2027) ran a prespecified concentration-QTc
+analysis on the single ascending dose part of the first-in-human phase 1 study
+NCT06238466, which was designed to replace a thorough-QT study. The change from
+baseline in the Fridericia-corrected QT interval (DeltaQTcF) was regressed on
+the time-matched AZD1705 plasma concentration with a linear mixed-effects model
+(Equation 1):
+
+$$
+\Delta \mathrm{QTcF}_{ijk} = \theta_0 + \eta_{0,i} + \theta_1\,\mathrm{TRT}_j
+  + (\theta_2 + \eta_{2,i})\,C_{ijk} + \theta_3\,\mathrm{TIME}_k
+  + \theta_4\,(\mathrm{QTcF}_{ij0} - \overline{\mathrm{QTcF}_0})
+$$
+
+where `TRT` is 0 for placebo and 1 for any AZD1705 dose (`ON_TREATMENT`), `C`
+is the AZD1705 plasma concentration in nmol/L (`CP_AZD1705_NM`, 0 for
+placebo), `TIME` is a factor with one intercept shift per nominal post-dose
+time against the pre-dose reference (`NTIME`), and the last term is the
+centered baseline QTcF (`QTC_BL`). The placebo-corrected effect used for the
+regulatory assessment (Equation 2) is the model-derived DeltaQTcF of the active
+arm at concentration `C` minus that of the placebo arm at zero concentration:
+
+$$
+\Delta\Delta \mathrm{QTcF} = \theta_1 + \theta_2\,C .
+$$
+
+The package carries the model as `Parkinson_2027_AZD1705_QTcF`. It is a
+PD-only model: concentrations enter as data. The analysis code and the layout
+of the parameter table are those of the balcinrenone analysis from the same
+group (`Sundell_2025_balcinrenone_QTcF`).
+
+# Population
+
+Fifty-six participants with dyslipidemia who were otherwise healthy took part
+in the single ascending dose part. Single subcutaneous doses of 15, 50, 150,
+300 or 600 mg AZD1705 (6 per dose level) or placebo (10) were given, and
+Japanese and Chinese cohorts received 300 mg (6 per cohort) or placebo (2 per
+cohort); one Chinese participant received half the planned dose and is
+analysed at 150 mg. Of the 56, 46 were men; median age was 41 years (range
+19-60) in the AZD1705 arms and 45 (23-57) on placebo; 18 were White, 19 Black
+or African American, 17 Asian, 1 American Indian or Alaska Native and 1 of
+multiple races (Table S1). Time-matched PK samples and digital ECGs were taken
+pre-dose and 0.5, 1, 1.5, 2, 4, 6, 8, 12, 24, 36, 48 and 72 h after dosing;
+713 pairs entered the model (Table S2). The Day 113 follow-up was excluded
+because every active-arm PK sample was below the quantification limit. No
+baseline QTcF or heart-rate summary is reported.
+
+# Source trace
+
+| Element | Value | Source |
+|---|---|---|
+| Model structure | linear mixed-effects, Equation 1 | Methods 'Pre-Specified C-QTc Model' |
+| Placebo correction | DeltaDeltaQTcF = active at C minus placebo at 0, Equation 2 | Methods |
+| `e0` (theta0, intercept) | 0.043 ms | Table S3 |
+| `e_on_treatment_e0` (theta1, active arm) | -0.058 ms | Table S3 |
+| `slope` (theta2) | 0.011 ms per nmol/L | Table S3; Abstract; Results 'C-QTc Model' |
+| `e_ntime0p5_e0` ... `e_ntime72_e0` (theta3) | 0.402, 1.679, 0.244, -0.123, -0.852, -2.916, -5.066, -3.299, -4.690, -4.178, -6.733, -6.578 ms at 0.5, 1, 1.5, 2, 4, 6, 8, 12, 24, 36, 48, 72 h | Table S3 (reference 'Time = 0') |
+| `e_qtc_bl_e0` (theta4) | -0.069 ms/ms | Table S3 |
+| Random effects on intercept and slope | unstructured covariance, values not reported; `fixed(0)` | Methods Equation 1 legend |
+| Residual SD | not reported; `fixed(0)` | (none) |
+| Baseline QTcF centering | 400 ms (assumed; mean not reported) | Table S3 'BQTcF-mean BQTcF' |
+| Nominal dECG times | 0 (pre-dose) and 0.5-72 h | Methods 'ECG and PK Sampling'; Table S3 |
+| Validation targets: DeltaDeltaQTcF at the geometric mean Cmax of 7 arms | -0.02 to 2.56 ms | Table 1 |
+
+# Model
+
+```{r model}
+mod <- readModelDb("Parkinson_2027_AZD1705_QTcF")
+
+# The random effects and residual error are fixed to zero, so the model is a
+# typical-value model; zeroRe() makes that explicit and `omega = NA` stops
+# rxSolve() from looking for an omega matrix.
+mod_typ <- rxode2::zeroRe(mod)
+
+ntime_levels <- c(0, 0.5, 1, 1.5, 2, 4, 6, 8, 12, 24, 36, 48, 72)
+
+# Event table for the PD-only model. There are no dosing records and no ODE
+# states; every covariate is a column. The model is algebraic, so the rows can
+# share one id with arbitrary increasing times.
+pd_events <- function(conc, on_trt, ntime, qtc_bl = 400) {
+  n <- max(length(conc), length(on_trt), length(ntime), length(qtc_bl))
+  data.frame(
+    id = 1L,
+    time = seq_len(n),
+    evid = 0L,
+    amt = 0,
+    CP_AZD1705_NM = rep_len(conc, n),
+    ON_TREATMENT = rep_len(on_trt, n),
+    NTIME = rep_len(ntime, n),
+    QTC_BL = rep_len(qtc_bl, n)
+  )
+}
+
+solve_typ <- function(model, ev) {
+  as.data.frame(rxode2::rxSolve(model, events = ev, omega = NA))
+}
+
+ddelta <- function(model, conc, ntime = 1, qtc_bl = 400) {
+  act <- solve_typ(model, pd_events(conc, 1, ntime, qtc_bl))$QTcF
+  pbo <- solve_typ(model, pd_events(0, 0, ntime, qtc_bl))$QTcF
+  act - pbo
+}
+```
+
+# Structural checks
+
+At zero concentration, in the placebo arm and at the centering baseline, the
+model must return exactly `e0` at the pre-dose reference and `e0 + theta3` at
+every other nominal time. These are identities of the encoding, so they are
+asserted at machine precision; they also confirm that the nominal-time binning
+selects the intended level, including the close 1, 1.5 and 2 h slots.
+
+```{r structural-ntime}
+theta3 <- c(
+  0, 0.402, 1.679, 0.244, -0.123, -0.852, -2.916, -5.066, -3.299,
+  -4.690, -4.178, -6.733, -6.578
+)
+chk_ntime <- data.frame(
+  NTIME = ntime_levels,
+  QTcF = solve_typ(
+    mod_typ,
+    pd_events(conc = 0, on_trt = 0, ntime = ntime_levels)
+  )$QTcF
+)
+stopifnot(
+  !anyNA(chk_ntime$QTcF),
+  isTRUE(all.equal(chk_ntime$QTcF, 0.043 + theta3, tolerance = 1e-12)),
+  # A baseline 20 ms above the centering value lowers every prediction by
+  # 20 * 0.069 ms.
+  isTRUE(all.equal(
+    solve_typ(mod_typ, pd_events(0, 0, ntime_levels, qtc_bl = 420))$QTcF,
+    0.043 + theta3 - 20 * 0.069,
+    tolerance = 1e-12
+  ))
+)
+
+chk_ntime |>
+  dplyr::rename(
+    "Nominal time (h)" = NTIME,
+    "Placebo DeltaQTcF (ms)" = QTcF
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Typical placebo prediction at each nominal time (zero concentration, baseline QTcF 400 ms)."
+  )
+```
+
+```{r fig1-placebo, fig.cap = "Typical placebo DeltaQTcF over the nominal dECG times (zero concentration, baseline QTcF 400 ms). Compare the placebo line of the bottom panel of Figure 1 of Parkinson 2027, which shows the observed means."}
+ggplot(chk_ntime, aes(NTIME, QTcF)) +
+  geom_hline(yintercept = 0, colour = "grey60") +
+  geom_line() +
+  geom_point() +
+  labs(x = "Nominal time after dose (h)", y = "Typical placebo DeltaQTcF (ms)") +
+  theme_bw()
+```
+
+The time effects are shared by all arms: QTcF is up to 1.7 ms above the
+pre-dose value in the first 1.5 h, and 5.1 ms below it at 8 h and 6.6-6.7 ms
+below it at 48-72 h.
+
+# Placebo-corrected effect at the geometric mean Cmax (Table 1)
+
+Table 1 of Parkinson 2027 reports the model-derived mean DeltaDeltaQTcF at the
+geometric mean Cmax of each active arm. The model reproduces it as an
+active-arm prediction at concentration `C` minus a placebo prediction at zero
+concentration, at the same nominal time and baseline. The contrast is
+evaluated at every nominal time and at off-centre baselines, because all other
+terms must cancel.
+
+```{r table1}
+tab1 <- data.frame(
+  Dose = c(
+    "15 mg", "50 mg", "150 mg", "300 mg", "300 mg (Chinese)",
+    "300 mg (Japanese)", "600 mg"
+  ),
+  conc = c(3.17, 10.76, 28.11, 99.48, 99.37, 137.39, 236.43),
+  published = c(-0.02, 0.06, 0.25, 1.04, 1.04, 1.46, 2.56)
+)
+tab1$model <- ddelta(mod_typ, tab1$conc)
+tab1$diff <- tab1$model - tab1$published
+
+grid <- expand.grid(ntime = ntime_levels, qtc_bl = c(380, 420))
+spread <- vapply(
+  seq_len(nrow(grid)),
+  function(i) {
+    max(abs(
+      ddelta(mod_typ, tab1$conc, grid$ntime[i], grid$qtc_bl[i]) - tab1$model
+    ))
+  },
+  numeric(1)
+)
+
+stopifnot(
+  !anyNA(tab1$model),
+  max(spread) < 1e-10,
+  # Exact identity with the closed form theta1 + theta2 * C
+  isTRUE(all.equal(tab1$model, -0.058 + 0.011 * tab1$conc, tolerance = 1e-12)),
+  # Against the published means, in ms rather than percent because several
+  # targets are near zero. The largest gap (0.017 ms at 600 mg) is the
+  # rounding of the printed slope to 0.011.
+  all(abs(tab1$diff) < 0.03)
+)
+
+tab1 |>
+  dplyr::rename(
+    "AZD1705 dose" = Dose,
+    "Geometric mean Cmax (nmol/L)" = conc,
+    "DeltaDeltaQTcF published (ms)" = published,
+    "DeltaDeltaQTcF model (ms)" = model,
+    "Difference (ms)" = diff
+  ) |>
+  knitr::kable(
+    digits = 3,
+    caption = "Replicates Table 1 of Parkinson 2027 (mean placebo-corrected effects at the geometric mean Cmax)."
+  )
+```
+
+The model reproduces all seven published means to within 0.02 ms. The gap
+grows with concentration because the printed slope is rounded: a straight
+line through the published 15 mg and 600 mg rows has a slope of
+(2.56 + 0.02) / (236.43 - 3.17) = 0.01106 ms per nmol/L, inside the
+0.0105-0.0115 interval that rounds to 0.011. The 90% confidence intervals of
+Table 1 cannot be reproduced, because they depend on the sampling covariance
+of theta1 and theta2, which is not reported.
+
+```{r fig2, fig.cap = "Typical placebo-corrected effect over the concentration range of the study. Replicates the mean line of Figure 2 of Parkinson 2027; the points are the geometric mean Cmax of the seven active arms (Table 1) and the dotted horizontal line is the 10 ms threshold of regulatory concern."}
+conc_grid <- seq(0, 250, by = 1)
+curve_df <- data.frame(conc = conc_grid, value = ddelta(mod_typ, conc_grid))
+stopifnot(!anyNA(curve_df$value))
+ggplot(curve_df, aes(conc, value)) +
+  geom_line() +
+  geom_point(data = tab1, aes(conc, published), colour = "steelblue") +
+  geom_hline(yintercept = 10, linetype = "dotted", colour = "firebrick") +
+  coord_cartesian(ylim = c(-3, 11)) +
+  labs(x = "AZD1705 concentration (nmol/L)", y = "DeltaDeltaQTcF (ms)") +
+  theme_bw()
+```
+
+Under the typical-value model the mean effect would reach 10 ms only at
+(10 + 0.058) / 0.011, about 914 nmol/L, which is 3.9 times the 600 mg
+geometric mean Cmax and outside the studied range.
+
+# NCA
+
+The model takes concentration as an input and contains no dosing or PK, so
+there is no concentration-time profile to analyse and PKNCA does not apply. No
+population PK model of AZD1705 has been published; the exposures the paper
+uses (the geometric mean Cmax of Table 1) are the observed values of the
+study, and are used directly as model inputs above.
+
+# Assumptions and deviations
+
+* **Random effects and residual error not reported.** Equation 1 has random
+  effects on the intercept and the slope with an unstructured covariance, and
+  the fit has a residual error, but the paper and its supplement report only
+  the fixed effects (Table S3). The two random effects and the residual SD are
+  therefore fixed to zero. The packaged model gives typical-value predictions
+  only; it cannot reproduce the scatter of Figure 2 or the confidence
+  intervals of Table 1.
+* **Centering constant.** The model centres baseline QTcF on the overall mean
+  of all baseline values, which the paper does not print, and no baseline QTcF
+  summary is reported (Table S1 gives demographics and lipids only). The
+  rounded 400 ms is used. An error of d ms in this constant shifts every
+  DeltaQTcF prediction by 0.069 d ms and cancels exactly in DeltaDeltaQTcF.
+* **Nominal-time reference.** Table S3 lists 'Time = 0' (pre-dose) as the
+  reference level. `NTIME` is binned to the nearest scheduled level inside the
+  model, so a value between grid points is assigned to the closest one.
+* **Treatment indicator.** Table S3 reports one active-arm coefficient against
+  placebo, so all dose groups, including the Japanese and Chinese cohorts,
+  share one treatment intercept (`ON_TREATMENT` = 1).
+* **Rounded slope.** The slope is printed to three decimals (0.011 ms per
+  nmol/L) and is used as printed; Table 1 implies about 0.01106. The
+  difference changes the predicted DeltaDeltaQTcF by less than 0.02 ms over
+  the studied range.
+* **Supplement caption.** The caption of Figure S5 refers to residuals versus
+  "plasma balcinrenone concentration"; the panel is the AZD1705
+  concentration, and the wording is carried over from the balcinrenone
+  analysis that shares the code.

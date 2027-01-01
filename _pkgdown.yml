@@ -116,6 +116,8 @@ navbar:
         href: articles/Gardiner_2016_DPP1_NSP.html
       - text: "AZ2 rat (Gardiner 2016)"
         href: articles/Gardiner_2016_DPP1_NSP.html
+      - text: "AZD1705 QTcF (Parkinson 2027)"
+        href: articles/Parkinson_2027_AZD1705.html
       - text: "AZD6088 rat (Viberg 2012)"
         href: articles/Viberg_2012_AZD6088_rat.html
       - text: "AZD7687 human (MorentinGutierrez 2019)"
@@ -21065,6 +21067,7 @@ articles:
   - articles/Parkinson_2013_MRK560
   - articles/Parkinson_2019_dapagliflozin
   - articles/Parkinson_2025_balcinrenone
+  - articles/Parkinson_2027_AZD1705
   - articles/Parmar_2023_spectinamides_pbpk
   - articles/ParraGonzalez_2022_vancomycin
   - articles/ParraGuillen_2012_interferon_apolipoprotein
