@@ -2518,10 +2518,14 @@ navbar:
         href: articles/Eydelman_2026_cannabidiol.html
       - text: "Cannabidiol iv rat (Eydelman 2026)"
         href: articles/Eydelman_2026_cannabidiol.html
+      - text: "Cannabidiol pbpk (Levitt 2007)"
+        href: articles/Levitt_2007_adipose_blood_flow_pbpk.html
       - text: "CannabidiolicAcid horse (Ekstrand 2026)"
         href: articles/Ekstrand_2026_cannabinoids_horse.html
       - text: "Cannabigerol horse (SerranoRodriguez 2025)"
         href: articles/SerranoRodriguez_2025_cannabigerol_horse.html
+      - text: "Cannabinol pbpk (Levitt 2007)"
+        href: articles/Levitt_2007_adipose_blood_flow_pbpk.html
       - text: "Canrenone (Suyagh 2012)"
         href: articles/Suyagh_2012_canrenone.html
       - text: "Capecitabine (Blesch 2003)"
@@ -4320,6 +4324,8 @@ navbar:
         href: articles/Zecchin_2026_depemokimab.html
       - text: "Depemokimab dose time (Zecchin 2026)"
         href: articles/Zecchin_2026_depemokimab.html
+      - text: "Desflurane pbpk (Levitt 2007)"
+        href: articles/Levitt_2007_adipose_blood_flow_pbpk.html
       - text: "Desflurane pig arterial (Lu 2024)"
         href: articles/Lu_2024_desflurane.html
       - text: "Desflurane pig endtidal (Lu 2024)"
@@ -8028,6 +8034,8 @@ navbar:
         href: articles/Hsu_2026_isoflurane.html
       - text: "Isoflurane mixedvenous (Hsu 2026)"
         href: articles/Hsu_2026_isoflurane.html
+      - text: "Isoflurane pbpk (Levitt 2007)"
+        href: articles/Levitt_2007_adipose_blood_flow_pbpk.html
       - text: "Isolariciresinol rat (Liu 2024)"
         href: articles/Liu_2024_spatholobiCaulis.html
       - text: "Isoniazid (Abdelgawad 2022)"
@@ -14098,6 +14106,8 @@ navbar:
         href: articles/Canini_2018_setrobuvir.html
       - text: "Sevoflurane (Shin 2014)"
         href: articles/Shin_2014_sevoflurane.html
+      - text: "Sevoflurane pbpk (Levitt 2007)"
+        href: articles/Levitt_2007_adipose_blood_flow_pbpk.html
       - text: "Sglt qsp (Lu 2014)"
         href: articles/Lu_2014_sglt_qsp.html
       - text: "Sglt qsp (Sokolov 2020)"
@@ -20184,7 +20194,7 @@ articles:
   - articles/Levitt_2004_arterial_antecubital_pbpk
   - articles/Levitt_2005_propofol_pbpk
   - articles/Levitt_2006_ramipril
-  - articles/Levitt_2019_PKQuest_HLS_ECS
+  - articles/Levitt_2007_adipose_blood_flow_pbpk
   - articles/Levitt_2023_bilirubin
   - articles/Lewis_2018_vancomycin
   - articles/Lewis_2023_vancomycin_daptomycin
