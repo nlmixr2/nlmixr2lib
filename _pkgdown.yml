@@ -6342,6 +6342,8 @@ navbar:
         href: articles/Lei_2018_florfenicol.html
       - text: "Florfenicol swine pbpk (Chou 2022)"
         href: articles/Chou_2022_igpbpk.html
+      - text: "Florquinitau (Pascoal 2018)"
+        href: articles/Pascoal_2018_florquinitau.html
       - text: "Flt3lfc cyno (Hosseini 2024)"
         href: articles/Hosseini_2024_flt3lfc.html
       - text: "Flt3lfc human (Hosseini 2024)"
@@ -21248,6 +21250,7 @@ articles:
   - articles/ParraGuillen_2025_v937
   - articles/Parrot_2025_silica_nanoparticles
   - articles/Parsley_2019_voriconazole_penguin
+  - articles/Pascoal_2018_florquinitau
   - articles/Pasquiers_2025_rituximab
   - articles/Passey_2011_tacrolimus
   - articles/Passey_2023_tisotumabVedotin_exposure_response

@@ -2,7 +2,7 @@
 
 # development version
 
-- Add Shin 2018 EGFR-PYK2-c-Met signalling network QSP ([doi:10.1371/journal.pcbi.1006192](https://doi.org/10.1371/journal.pcbi.1006192)) — in vitro MDA-MB-468 triple-negative breast cancer.
+- Add Pascoal 2018 florquinitau (18F) ([18F]MK-6240) ([doi:10.1186/s13195-018-0402-y](https://doi.org/10.1186/s13195-018-0402-y)) -- cognitively healthy controls and symptomatic MCI/AD patients.
 
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and

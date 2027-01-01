@@ -1,0 +1,20 @@
+names:
+- lkoff_tau
+- koff_tau
+type: paper-named-param
+role: First-order dissociation rate constant (`k4`, 1/time, e.g. 1/min) for return
+  of a tau-targeted PET radiotracer from the tau-bound compartment (`complex`) back
+  to the nondisplaceable brain tissue compartment (`brain`).
+source_aliases:
+- alias: k4
+  note: '`k4` (1/min) -- Pascoal 2018 Methods and Table 2 (exchange from the specific
+    tau-binding compartment back to nondisplaceable brain tissue in 2T-CM4k).'
+  from: bullet
+example_models:
+- Pascoal_2018_florquinitau.R
+notes: Receptor/target-suffixed member of the `koff_<target>` family (`koff_bcma`,
+  `koff_cd3`, `koff_cd38`, `lkoff_fcrn`), paired with `kon_tau` (`k3`). Put the
+  sampled brain region in the parameter `label()`.
+gloss: canonical dissociation rate constant (k4) from tau neurofibrillary tangles
+  in brain PET models
+section: Paper-named mechanistic parameters
