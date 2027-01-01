@@ -145,30 +145,30 @@ McKenna_2017_doxorubicin_sum149pt_pd <- function() {
     ron_n10    <- 0.0043    ; label("Transient-effect rate constant r (Eq 5B) at knot 10 (1/h)")  # Fig 5 r panel, 24 h point (digitised)
 
     # Carrying capacity under Eq 5A theta_A -- Fig S7 theta (5A) panel, SUM-149PT; knot n sits at CB,max = cbmax_n00 * 2^n
-    popmax_cells_a_knot00 <- 34200     ; label("Carrying capacity under Eq 5A theta_A at knot 0 (cells)")  # Fig S7 theta (5A) panel, 6 h point (digitised)
-    popmax_cells_a_knot01 <- 33800     ; label("Carrying capacity under Eq 5A theta_A at knot 1 (cells)")  # Fig S7 theta (5A) panel, mean of the 6 and 12 h points (digitised)
-    popmax_cells_a_knot02 <- 32300     ; label("Carrying capacity under Eq 5A theta_A at knot 2 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_a_knot03 <- 29200     ; label("Carrying capacity under Eq 5A theta_A at knot 3 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_a_knot04 <- 26900     ; label("Carrying capacity under Eq 5A theta_A at knot 4 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_a_knot05 <- 28600     ; label("Carrying capacity under Eq 5A theta_A at knot 5 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_a_knot06 <- 29900     ; label("Carrying capacity under Eq 5A theta_A at knot 6 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_a_knot07 <- 29000     ; label("Carrying capacity under Eq 5A theta_A at knot 7 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_a_knot08 <- 29500     ; label("Carrying capacity under Eq 5A theta_A at knot 8 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_a_knot09 <- 28300     ; label("Carrying capacity under Eq 5A theta_A at knot 9 (cells)")  # Fig S7 theta (5A) panel, mean of the 12 and 24 h points (digitised)
-    popmax_cells_a_knot10 <- 27500     ; label("Carrying capacity under Eq 5A theta_A at knot 10 (cells)")  # Fig S7 theta (5A) panel, 24 h point (digitised)
+    popmax_cells_a_n00 <- 34200     ; label("Carrying capacity under Eq 5A theta_A at knot 0 (cells)")  # Fig S7 theta (5A) panel, 6 h point (digitised)
+    popmax_cells_a_n01 <- 33800     ; label("Carrying capacity under Eq 5A theta_A at knot 1 (cells)")  # Fig S7 theta (5A) panel, mean of the 6 and 12 h points (digitised)
+    popmax_cells_a_n02 <- 32300     ; label("Carrying capacity under Eq 5A theta_A at knot 2 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_a_n03 <- 29200     ; label("Carrying capacity under Eq 5A theta_A at knot 3 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_a_n04 <- 26900     ; label("Carrying capacity under Eq 5A theta_A at knot 4 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_a_n05 <- 28600     ; label("Carrying capacity under Eq 5A theta_A at knot 5 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_a_n06 <- 29900     ; label("Carrying capacity under Eq 5A theta_A at knot 6 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_a_n07 <- 29000     ; label("Carrying capacity under Eq 5A theta_A at knot 7 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_a_n08 <- 29500     ; label("Carrying capacity under Eq 5A theta_A at knot 8 (cells)")  # Fig S7 theta (5A) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_a_n09 <- 28300     ; label("Carrying capacity under Eq 5A theta_A at knot 9 (cells)")  # Fig S7 theta (5A) panel, mean of the 12 and 24 h points (digitised)
+    popmax_cells_a_n10 <- 27500     ; label("Carrying capacity under Eq 5A theta_A at knot 10 (cells)")  # Fig S7 theta (5A) panel, 24 h point (digitised)
 
     # Carrying capacity under Eq 5B theta_B -- Fig S7 theta (5B) panel, SUM-149PT; knot n sits at CB,max = cbmax_n00 * 2^n
-    popmax_cells_b_knot00 <- 34400     ; label("Carrying capacity under Eq 5B theta_B at knot 0 (cells)")  # Fig S7 theta (5B) panel, 6 h point (digitised)
-    popmax_cells_b_knot01 <- 34900     ; label("Carrying capacity under Eq 5B theta_B at knot 1 (cells)")  # Fig S7 theta (5B) panel, mean of the 6 and 12 h points (digitised)
-    popmax_cells_b_knot02 <- 32400     ; label("Carrying capacity under Eq 5B theta_B at knot 2 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_b_knot03 <- 27600     ; label("Carrying capacity under Eq 5B theta_B at knot 3 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_b_knot04 <- 27100     ; label("Carrying capacity under Eq 5B theta_B at knot 4 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_b_knot05 <- 27200     ; label("Carrying capacity under Eq 5B theta_B at knot 5 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_b_knot06 <- 28400     ; label("Carrying capacity under Eq 5B theta_B at knot 6 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_b_knot07 <- 27200     ; label("Carrying capacity under Eq 5B theta_B at knot 7 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_b_knot08 <- 26600     ; label("Carrying capacity under Eq 5B theta_B at knot 8 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
-    popmax_cells_b_knot09 <- 26500     ; label("Carrying capacity under Eq 5B theta_B at knot 9 (cells)")  # Fig S7 theta (5B) panel, mean of the 12 and 24 h points (digitised)
-    popmax_cells_b_knot10 <- 26900     ; label("Carrying capacity under Eq 5B theta_B at knot 10 (cells)")  # Fig S7 theta (5B) panel, 24 h point (digitised)
+    popmax_cells_b_n00 <- 34400     ; label("Carrying capacity under Eq 5B theta_B at knot 0 (cells)")  # Fig S7 theta (5B) panel, 6 h point (digitised)
+    popmax_cells_b_n01 <- 34900     ; label("Carrying capacity under Eq 5B theta_B at knot 1 (cells)")  # Fig S7 theta (5B) panel, mean of the 6 and 12 h points (digitised)
+    popmax_cells_b_n02 <- 32400     ; label("Carrying capacity under Eq 5B theta_B at knot 2 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_b_n03 <- 27600     ; label("Carrying capacity under Eq 5B theta_B at knot 3 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_b_n04 <- 27100     ; label("Carrying capacity under Eq 5B theta_B at knot 4 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_b_n05 <- 27200     ; label("Carrying capacity under Eq 5B theta_B at knot 5 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_b_n06 <- 28400     ; label("Carrying capacity under Eq 5B theta_B at knot 6 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_b_n07 <- 27200     ; label("Carrying capacity under Eq 5B theta_B at knot 7 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_b_n08 <- 26600     ; label("Carrying capacity under Eq 5B theta_B at knot 8 (cells)")  # Fig S7 theta (5B) panel, mean of the 6, 12 and 24 h points (digitised)
+    popmax_cells_b_n09 <- 26500     ; label("Carrying capacity under Eq 5B theta_B at knot 9 (cells)")  # Fig S7 theta (5B) panel, mean of the 12 and 24 h points (digitised)
+    popmax_cells_b_n10 <- 26900     ; label("Carrying capacity under Eq 5B theta_B at knot 10 (cells)")  # Fig S7 theta (5B) panel, 24 h point (digitised)
 
     # AIC weight of Eq 5B w_B -- Fig S8 panel, SUM-149PT; knot n sits at CB,max = cbmax_n00 * 2^n
     wb_n00     <- 1         ; label("AIC weight of Eq 5B w_B at knot 0 (unitless)")  # Fig S8 panel, 6 h point (digitised)
@@ -238,28 +238,28 @@ McKenna_2017_doxorubicin_sum149pt_pd <- function() {
       (ron_n08 - ron_n07) * h08 +
       (ron_n09 - ron_n08) * h09 +
       (ron_n10 - ron_n09) * h10
-    theta_a <- popmax_cells_a_knot00 +
-      (popmax_cells_a_knot01 - popmax_cells_a_knot00) * h01 +
-      (popmax_cells_a_knot02 - popmax_cells_a_knot01) * h02 +
-      (popmax_cells_a_knot03 - popmax_cells_a_knot02) * h03 +
-      (popmax_cells_a_knot04 - popmax_cells_a_knot03) * h04 +
-      (popmax_cells_a_knot05 - popmax_cells_a_knot04) * h05 +
-      (popmax_cells_a_knot06 - popmax_cells_a_knot05) * h06 +
-      (popmax_cells_a_knot07 - popmax_cells_a_knot06) * h07 +
-      (popmax_cells_a_knot08 - popmax_cells_a_knot07) * h08 +
-      (popmax_cells_a_knot09 - popmax_cells_a_knot08) * h09 +
-      (popmax_cells_a_knot10 - popmax_cells_a_knot09) * h10
-    theta_b <- popmax_cells_b_knot00 +
-      (popmax_cells_b_knot01 - popmax_cells_b_knot00) * h01 +
-      (popmax_cells_b_knot02 - popmax_cells_b_knot01) * h02 +
-      (popmax_cells_b_knot03 - popmax_cells_b_knot02) * h03 +
-      (popmax_cells_b_knot04 - popmax_cells_b_knot03) * h04 +
-      (popmax_cells_b_knot05 - popmax_cells_b_knot04) * h05 +
-      (popmax_cells_b_knot06 - popmax_cells_b_knot05) * h06 +
-      (popmax_cells_b_knot07 - popmax_cells_b_knot06) * h07 +
-      (popmax_cells_b_knot08 - popmax_cells_b_knot07) * h08 +
-      (popmax_cells_b_knot09 - popmax_cells_b_knot08) * h09 +
-      (popmax_cells_b_knot10 - popmax_cells_b_knot09) * h10
+    theta_a <- popmax_cells_a_n00 +
+      (popmax_cells_a_n01 - popmax_cells_a_n00) * h01 +
+      (popmax_cells_a_n02 - popmax_cells_a_n01) * h02 +
+      (popmax_cells_a_n03 - popmax_cells_a_n02) * h03 +
+      (popmax_cells_a_n04 - popmax_cells_a_n03) * h04 +
+      (popmax_cells_a_n05 - popmax_cells_a_n04) * h05 +
+      (popmax_cells_a_n06 - popmax_cells_a_n05) * h06 +
+      (popmax_cells_a_n07 - popmax_cells_a_n06) * h07 +
+      (popmax_cells_a_n08 - popmax_cells_a_n07) * h08 +
+      (popmax_cells_a_n09 - popmax_cells_a_n08) * h09 +
+      (popmax_cells_a_n10 - popmax_cells_a_n09) * h10
+    theta_b <- popmax_cells_b_n00 +
+      (popmax_cells_b_n01 - popmax_cells_b_n00) * h01 +
+      (popmax_cells_b_n02 - popmax_cells_b_n01) * h02 +
+      (popmax_cells_b_n03 - popmax_cells_b_n02) * h03 +
+      (popmax_cells_b_n04 - popmax_cells_b_n03) * h04 +
+      (popmax_cells_b_n05 - popmax_cells_b_n04) * h05 +
+      (popmax_cells_b_n06 - popmax_cells_b_n05) * h06 +
+      (popmax_cells_b_n07 - popmax_cells_b_n06) * h07 +
+      (popmax_cells_b_n08 - popmax_cells_b_n07) * h08 +
+      (popmax_cells_b_n09 - popmax_cells_b_n08) * h09 +
+      (popmax_cells_b_n10 - popmax_cells_b_n09) * h10
     w_b     <- wb_n00 +
       (wb_n01 - wb_n00) * h01 +
       (wb_n02 - wb_n01) * h02 +
