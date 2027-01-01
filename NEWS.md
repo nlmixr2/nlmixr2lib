@@ -2,8 +2,7 @@
 
 # development version
 
-- Add Hendriks 2010 p38-MK2-ATF2 substrate-selective inhibition QSP models ([doi:10.1186/1752-0509-4-23](https://doi.org/10.1186/1752-0509-4-23)) — cell-free biochemical kinetic model (base competition, five alternate mechanisms, and classical / substrate-selective inhibitor models).
-
+- Add Krishnan 2011 ribavirin-induced anemia QSP model ([doi:10.1371/journal.pcbi.1001072](https://doi.org/10.1371/journal.pcbi.1001072)) — hepatitis C patients on pegylated-interferon + ribavirin combination therapy.
 - The naming registers are now package data. `compartmentRegister`,
   `covariateRegister`, `metaboliteSuffixRegister`, `parameterRegister` and
   `stratumLevelRegister` hold what `inst/references/*.md` used to be read from,

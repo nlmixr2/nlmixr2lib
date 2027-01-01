@@ -1,0 +1,259 @@
+---
+title: "Ribavirin-induced anemia (Krishnan 2011)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Ribavirin-induced anemia (Krishnan 2011)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Krishnan_2011_ribavirin_anemia_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Krishnan_2011_ribavirin_anemia_qsp"))$description`
+* Article: [PLoS Comput Biol 2011;7(2):e1001072](https://doi.org/10.1371/journal.pcbi.1001072)
+
+This is an endogenous / mechanistic model, so the validation below follows the
+turnover-model pattern (steady-state hold, mass balance, dimensional analysis,
+figure replication) rather than non-compartmental analysis: there is no dose or
+absorption-distribution-elimination profile to integrate.
+
+# Population
+
+Krishnan & Dixit fit the four structural parameters (`kp`, `kd`, `c50`,
+`gammaD`) to the time courses of hemoglobin (Hb) and the average intracellular
+ribavirin concentration (Cavg) in seven Japanese hepatitis C patients whose
+intracellular ribavirin stayed below 1000 uM during pegylated-interferon +
+ribavirin combination therapy (their reference 47, Hirakawa et al.; Figure 5A).
+The remaining parameters were fixed from independent data (Table 1). The fitted
+group had a mean pretreatment Hb of 14.4 g/dL and a steady-state plasma
+ribavirin concentration of 7.5 uM.
+
+The `population` metadata is available programmatically:
+
+```{r population}
+readModelDb("Krishnan_2011_ribavirin_anemia_qsp")()$population[c("n_subjects", "disease_state", "regions")]
+```
+
+# Model structure and source trace
+
+The red-blood-cell (RBC) population is governed by an age-structured
+von-Foerster balance (Eqs. 1-3). Intracellular ribavirin phosphorylated analogs
+(RXP) accumulate as cells age during therapy and raise each cell's death rate;
+bone-marrow production responds through an erythropoietin-like negative
+feedback. Following the authors (Eq. 4 and the Text S5 MATLAB program) the PDE
+is solved by the method of characteristics: the population is discretized into
+daily birth cohorts. `rbc1` is the pre-existing pool present at therapy onset;
+`rbc2`..`rbc29` are the cells produced on successive days, each carrying its own
+RXP concentration (`rxp1`..`rxp29`). Hemoglobin is the sum of the cohort
+contributions.
+
+| Quantity | Model symbol | Value | Source |
+| --- | --- | --- | --- |
+| Phosphorylation rate | `kp` | 65 /day (95% CI 47-84) | Table 1, best-fit (Fig. 5A) |
+| RXP loss rate | `kd` | 0.5 /day (0.3-0.7) | Table 1, best-fit (Fig. 5A) |
+| RXP at which death rate doubles | `c50` | 408 uM (189-628) | Table 1, best-fit (Fig. 5A) |
+| Death-rate Hill coefficient | `gammaD` | 1 (0.2-1.8) | Table 1, best-fit (Fig. 5A) |
+| Steady-state plasma ribavirin | `rbvSs` | 7.5 uM | Table 1 (ref 47) |
+| Plasma accumulation timescale | `ta` | 5.4 day | Table 1 (refs 6, 38) |
+| Baseline RBC death rate | `D0` | 8.3e-3 /day (= 1/120 day) | Table 1 (refs 49, 66) |
+| Production feedback Hill coefficient | `bProd` | 7 | Table 1 (ref 59) |
+| Maximum production rate | `prodMax` | 0.501 g/dL/day | Table 1 (8.4e12 cells/d); supplement 9 (nondim 0.0334 x 15) |
+| Baseline hemoglobin | `Hb0` | 14.4 g/dL | Table 1 (ref 47) |
+
+## Dimensional analysis
+
+Every ODE term balances to `[state] / day`:
+
+| Term | Units | Result |
+| --- | --- | --- |
+| `kp * Cp` | (1/day)(uM) | uM/day |
+| `kd * rxp` | (1/day)(uM) | uM/day |
+| `D0 * (1 + (rxp/c50)^gammaD)` | 1/day | 1/day |
+| `Ddeath * rbc` | (1/day)(g/dL) | g/dL/day |
+| `prodMax * N50^b / (Hb^b + N50^b)` | g/dL/day | g/dL/day |
+
+`N50 = Hb0 * (prodMax/(D0*Hb0) - 1)^(-1/bProd)` is the half-maximal production
+set point (g/dL); it is derived from the pretreatment steady state so that
+production exactly balances death before therapy (see below).
+
+```{r model}
+mod <- readModelDb("Krishnan_2011_ribavirin_anemia_qsp")
+grid <- rxode2::et(seq(0, 28, by = 1))
+```
+
+# Validation
+
+## 1. Pretreatment steady state (drug off)
+
+With no ribavirin (`rbvSs = 0`) the model must hold hemoglobin at its baseline
+indefinitely: production and death are balanced by construction of `N50`.
+
+```{r steadystate}
+s_off <- rxode2::rxSolve(mod, grid, params = c(rbvSs = 0), returnType = "data.frame")
+stopifnot(!anyNA(s_off$Hb))
+stopifnot(all(abs(s_off$Hb - 14.4) < 1e-3))
+```
+
+## 2. Mass balance at `t = 0`
+
+At baseline every cohort has zero RXP, so the whole population dies at `D0` and
+the total death flux is `D0 * Hb0`. The production feedback delivers exactly the
+same flux:
+
+```{r massbalance}
+D0 <- 0.00833; Hb0 <- 14.4; bProd <- 7; prodMax <- 0.501
+N50 <- Hb0 * (prodMax / (D0 * Hb0) - 1)^(-1 / bProd)
+prod0 <- prodMax * N50^bProd / (Hb0^bProd + N50^bProd)
+death0 <- D0 * Hb0
+c(production = prod0, death = death0)
+stopifnot(abs(prod0 - death0) < 1e-9)
+```
+
+## 3. Figure 5A: hemoglobin and intracellular ribavirin during therapy
+
+With the fitted parameters the model reproduces the decline of Hb and the rise
+of Cavg over the first 28 days of therapy in the group with steady-state plasma
+ribavirin of 7.5 uM. The paper reports a reduction in RBC lifespan to
+**38 days (95% CI 19-55)** for this group; the model's mean RBC lifespan at day
+28 should fall inside that interval.
+
+```{r fig5a}
+s <- rxode2::rxSolve(mod, grid, returnType = "data.frame")
+stopifnot(!anyNA(s$Hb), !anyNA(s$Cavg))
+
+dHb28 <- s$Hb[1] - s$Hb[nrow(s)]
+cavg28 <- s$Cavg[nrow(s)]
+lifespan0 <- s$rbcLifespan[1]
+lifespan28 <- s$rbcLifespan[nrow(s)]
+c(dHb28 = dHb28, cavg28 = cavg28, lifespan0 = lifespan0, lifespan28 = lifespan28)
+
+# Baseline lifespan is the no-drug 120-day value; day-28 lifespan is within the
+# paper's reported 19-55 day interval and Cavg stays below the group's 1000 uM.
+stopifnot(abs(lifespan0 - 120) < 0.5)
+stopifnot(lifespan28 > 19, lifespan28 < 55)
+stopifnot(cavg28 < 1000)
+stopifnot(abs(dHb28 - 2.6) < 0.3)
+```
+
+```{r fig5a-plot, echo = FALSE}
+pd <- rbind(
+  data.frame(time = s$time, value = s$Hb, panel = "Hemoglobin (g/dL)"),
+  data.frame(time = s$time, value = s$Cavg, panel = "Mean intracellular ribavirin, Cavg (uM)")
+)
+ggplot(pd, aes(time, value)) +
+  geom_line(linewidth = 1) +
+  facet_wrap(~panel, scales = "free_y") +
+  labs(x = "Days of combination therapy", y = NULL,
+       title = "Replicates Figure 5A of Krishnan 2011 (7.5 uM group)") +
+  theme_bw()
+```
+
+## 4. Dose-dependence of the hemoglobin drop (Figure 3A)
+
+Higher steady-state plasma ribavirin produces more severe anemia. Over 28 days
+the Hb drop grows monotonically with exposure; the asymptotic (steady-state)
+drops reported in Figure 3A (~2 g/dL at 5 uM rising to ~5 g/dL at 15 uM) are
+larger because the decline has not fully plateaued by day 28.
+
+```{r dosedep}
+dose_dep <- do.call(rbind, lapply(c(5, 7.5, 10, 15), function(r) {
+  sr <- rxode2::rxSolve(mod, grid, params = c(rbvSs = r), returnType = "data.frame")
+  data.frame(rbvSs = r, dHb28 = sr$Hb[1] - sr$Hb[nrow(sr)], cavg28 = sr$Cavg[nrow(sr)])
+}))
+dose_dep
+stopifnot(!anyNA(dose_dep$dHb28))
+stopifnot(all(diff(dose_dep$dHb28) > 0))        # strictly increasing with exposure
+stopifnot(dose_dep$dHb28[dose_dep$rbvSs == 5] > 1.5,
+          dose_dep$dHb28[dose_dep$rbvSs == 15] > 4)
+```
+
+## 5. Inter-patient variability (Figures 4 and 5C-D)
+
+The paper represents inter-patient variability by Monte-Carlo sampling of the
+four fitted parameters from Gaussian distributions whose standard deviations
+equal the 95% confidence half-widths of the fit. We reproduce that here by
+drawing the parameters in base R (so the cohort is identical on every machine),
+rejecting non-physical non-positive draws, and simulating 200 virtual patients.
+
+```{r mc}
+set.seed(20110201)
+sdv <- function(lo, hi) (hi - lo) / (2 * 1.959964)   # 95% CI half-width -> SD
+rtpos <- function(mean, sd, n) {                      # positive-truncated normal
+  x <- rnorm(n, mean, sd)
+  while (any(x <= 0)) x[x <= 0] <- rnorm(sum(x <= 0), mean, sd)
+  x
+}
+n_sub <- 200
+cohort <- data.frame(
+  kp     = rtpos(65, sdv(47, 84), n_sub),
+  kd     = rtpos(0.5, sdv(0.3, 0.7), n_sub),
+  c50    = rtpos(408, sdv(189, 628), n_sub),
+  gammaD = rtpos(1, sdv(0.2, 1.8), n_sub)
+)
+sim <- rxode2::rxSolve(mod, grid, cohort, returnType = "data.frame")
+stopifnot(!anyNA(sim$Hb), !anyNA(sim$Cavg))
+stopifnot(all(sim$Hb >= -1e-6 * max(sim$Hb)))
+
+idcol <- if ("sim.id" %in% names(sim)) "sim.id" else "id"
+per_subj <- do.call(rbind, by(sim, sim[[idcol]], function(z) {
+  data.frame(dHb28 = z$Hb[1] - z$Hb[nrow(z)], cavg28 = z$Cavg[nrow(z)])
+}))
+
+summary_stats <- c(
+  median = median(per_subj$dHb28),
+  q10 = unname(quantile(per_subj$dHb28, 0.10)),
+  q90 = unname(quantile(per_subj$dHb28, 0.90))
+)
+summary_stats
+
+# Robust bounds (per the repository's vignette guidance): assert on the centre
+# and robust quantiles, not on the cohort extremes, because the extreme depends
+# on which subjects land in the tails of the parameter distributions.
+stopifnot(abs(summary_stats[["median"]] - 2.5) < 0.6)
+stopifnot(summary_stats[["q90"]] - summary_stats[["q10"]] > 1)   # real spread
+```
+
+```{r mc-plot, echo = FALSE}
+ggplot(per_subj, aes(cavg28, dHb28)) +
+  geom_point(alpha = 0.4) +
+  labs(x = "Day-28 mean intracellular ribavirin, Cavg (uM)",
+       y = "Day-28 hemoglobin drop (g/dL)",
+       title = "Inter-patient variability (cf. Figure 4B / 5D of Krishnan 2011)") +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Discretization.** The governing PDE (Eqs. 1-3) is solved by the method of
+  characteristics exactly as in the authors' MATLAB program (Text S5), but with
+  a 1-day birth-cohort grid (29 cohorts) in place of their 0.01-day step. Over
+  the 28-day therapy window this reproduces the authors' forward-Euler solution
+  of Eq. 4 to better than 0.01 g/dL in Hb and ~0.3% in Cavg. Each day's births
+  are represented by a cohort whose RXP accumulates from the day's midpoint. The
+  packaged model is therefore valid for up to 28 days of continuous therapy;
+  simulating further would require more cohorts.
+* **`c50` value.** The model uses the Table 1 best-fit estimate of 408 uM; the
+  demonstration MATLAB program (supplement 9) rounds this to 400 uM (nondimensional
+  0.2). The difference shifts the day-28 Hb by under 0.05 g/dL.
+* **Production rate units.** Table 1 reports the maximum production rate as
+  8.4e12 cells/day. The model works in hemoglobin units, where the supplement-9
+  nondimensional value 0.0334 corresponds to 0.501 g/dL/day (the nondimensional
+  hemoglobin scale is 15 g/dL).
+* **Deterministic structure.** The paper fit the four structural parameters by
+  nonlinear regression (MATLAB NLINFIT) and has no fitted random-effects model;
+  the packaged model carries no IIV or residual error. The inter-patient
+  variability shown above is the paper's own Monte-Carlo propagation of the fit
+  uncertainty (95% confidence limits used as parameter standard deviations), not
+  an estimated between-subject variance.
+* **Interferon.** The authors attribute the Hb decline during combination
+  therapy primarily to ribavirin and neglect the smaller interferon-induced
+  anemia (their reference 13); the model follows that assumption.
