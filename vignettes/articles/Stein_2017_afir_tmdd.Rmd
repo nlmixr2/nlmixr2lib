@@ -199,7 +199,7 @@ complex.
 arch <- readModelDb("PK_1cmt_tmdd_full") |>
   rxode2::ini(
     lka = log(0.35), lfdepot = log(0.42), lcl = log(0.015), lvc = log(3),
-    lt0 = log(1.4 / 0.9333), lkdeg = log(0.9333), lkint = log(0.2),
+    lrbase_target = log(1.4 / 0.9333), lkdeg = log(0.9333), lkint = log(0.2),
     lkon = log(10), lkoff = log(23.3)
   ) |>
   rxode2::zeroRe()
