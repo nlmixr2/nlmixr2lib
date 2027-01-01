@@ -1,0 +1,304 @@
+---
+title: "rVSV-mIL12-mGMCSF oncolytic virotherapy in CT26.WT colorectal cancer (Ryapolova 2026)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{rVSV-mIL12-mGMCSF oncolytic virotherapy in CT26.WT colorectal cancer (Ryapolova 2026)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(ggplot2)
+```
+
+# Model and source
+
+* Citation: `r rxode2::rxode(readModelDb("Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp"))$reference`
+* Description: `r rxode2::rxode(readModelDb("Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp"))$description`
+* Article: <https://doi.org/10.3390/ijms272310594>
+* Supplement (equations and parameters, Tables S1-S5): <https://www.mdpi.com/article/10.3390/ijms272310594/s1>
+
+This is a tumour-virus-immune quantitative systems pharmacology (QSP) model. It
+has no drug pharmacokinetic compartment and no absorption-distribution-elimination
+profile, so NCA is not an appropriate validation target. Instead the sections
+below verify the model mechanistically: the parameter that governs tumour-growth
+heterogeneity, the ordering of the treatment effect, the role of the mGMCSF
+transgene, a closed-form virus-clearance check, and a survival surrogate. Every
+simulation is deterministic (the published model carries no random effects), so
+each check is a reproducible structural assertion rather than a cohort quantile.
+
+# Population
+
+```{r population}
+mod <- readModelDb("Ryapolova_2026_rvsvIl12Gmcsf_mouse_qsp")
+pop <- rxode2::rxode(mod)$meta$population
+str(pop)
+```
+
+Female BALB/c mice were inoculated subcutaneously with 4e5 CT26.WT colorectal
+carcinoma cells on day 0 and treated once tumours reached 25 +/- 7 mm^3 (around
+day 11). Three independent in vivo experiments contributed data (PBS control,
+rVSV-GFP, and the cytokine-armed rVSV-mIL12-mGMCSF). The model was calibrated
+to the 23 PBS mice (the influx constant `p_e`, varied per animal to span the
+tumour-growth heterogeneity) and to the rVSV-GFP survival curves (`d_v_u` and
+`delta_lysis`); `k_dc` (the mGMCSF-driven dendritic-cell maturation
+enhancement) is active only for the cytokine-armed virus.
+
+# Source trace
+
+Model equations are from Supplementary Table S1 (25 reaction fluxes) and Table
+S4 (algebraic equations, discrete dosing events and initial assignments);
+parameter values are from Tables S3 and S5. The structural network and the
+inherited rate constants are from the Eftimie & Eftimie 2019 macrophage-plasticity
+oncolytic model (BioModels BIOMD0000000806), and the tumour-cell-death /
+dendritic-cell-maturation terms follow Kosinsky 2018.
+
+| Model element | Source | Note |
+| --- | --- | --- |
+| `tumorUninf`, `tumorInf`, `virus`, `mac1`, `mac2`, `teff` (6 states) | Table S2 | Tu, Ti, VSV, M1, M2, Teff |
+| Uninfected-tumour ODE (logistic growth, M2 growth, M1/CD8 kill, infection) | Table S1 reactions 1-5 | |
+| Infected-tumour ODE (infection in, M1/CD8 kill, lytic burst) | Table S1 reactions 5-7, 11 | |
+| Virus ODE (burst production, CD8/spontaneous/M1 clearance) | Table S1 reactions 8-11 | 2500 virions/cell (Table S1 footnote) |
+| M1 ODE (proliferation, activation, death, polarisation) | Table S1 reactions 14-17, 19-22 | |
+| M2 ODE (polarisation, proliferation, activation, death) | Table S1 reactions 20-25 | reaction 25 printed as `e_m1*M2`; encoded with `e_m2` (identical value 0.20) |
+| CD8+ T-cell ODE (DC-driven influx, death, inactivation) | Table S1 reactions 12, 13, 18 | influx `p_e*DC_m` (new equation) |
+| `TCD`, `DC_m`, `T_tot`, tumour volume | Table S4 | DC_m is an Emax function of TCD; volume = T_tot/1e6 |
+| `Tu(0) = 4e5`; VSV doses 2e6 PFU on days 11/14/17 | Table S4, Table S5 | immune/virus states start at 0 (as in BIOMD0000000806) |
+| 31 structural rate/half-saturation constants | Table S3 | |
+| `alpha = 1`, `k_DC = 8.95` | Table S5 | |
+
+## Units of every ODE term
+
+States are absolute counts (cells, or PFU for virus) and time is in days, so
+every reaction flux has units of count/day. The saturating fractions
+(`x / (h + x)`) are dimensionless, the carrying-capacity brackets
+(`1 - x/cap`) are dimensionless, and `DC_m` is dimensionless (`TCD` and
+`alpha/(1+k_dc)` are both 1/day). The tumour-volume output divides a cell count
+by 1e6 cells/mm^3 to give mm^3.
+
+# Treatment arms
+
+The same ODE system represents all three arms. PBS has no virus dose and no
+mGMCSF (`k_dc = 0`); rVSV-GFP adds the three intratumoral virus doses but still
+`k_dc = 0`; the cytokine-armed rVSV-mIL12-mGMCSF additionally sets
+`k_dc = 8.95`. The per-arm infection / lysis constants are the survival-calibrated
+values of Figure 7 (rVSV-GFP `d_v_u = 0.005`, `delta_lysis = 4.0`; armed
+`d_v_u = 0.010`, `delta_lysis = 2.5`). The Table S3 point estimates
+(`d_v_u = 0.022`, `delta_lysis = 0.48`, `p_e = 230.24`) are the packaged
+defaults.
+
+```{r arms}
+obs <- rxode2::et(seq(0, 40, by = 0.5))
+vdoses <- rxode2::et(amt = 2e6, time = c(11, 14, 17), cmt = "virus")
+ev_pbs <- obs
+ev_trt <- vdoses %>% rxode2::et(seq(0, 40, by = 0.5))
+
+solve_arm <- function(ev, k_dc, d_v_u, delta_lysis, p_e) {
+  s <- suppressWarnings(rxode2::rxSolve(
+    mod, ev,
+    params = c(k_dc = k_dc, d_v_u = d_v_u, delta_lysis = delta_lysis, p_e = p_e),
+    returnType = "data.frame"
+  ))
+  stopifnot(!anyNA(s$tumor_volume))
+  stopifnot(all(s$tumor_volume >= -1e-6 * max(s$tumor_volume)))
+  s
+}
+vol_at <- function(s, t) s$tumor_volume[match(t, s$time)]
+```
+
+# PBS tumour-growth heterogeneity (Figure 6)
+
+The authors reproduced the heterogeneous PBS growth curves of all 23 control
+mice by varying the single parameter `p_e`, the CD8+ T-cell influx rate
+(Figure 6B). A low `p_e` lets the tumour escape immune control and grow
+progressively; a high `p_e` establishes a cytotoxic response that controls or
+regresses the tumour. The sweep below reproduces that behaviour: the day-30
+tumour volume decreases monotonically as `p_e` increases.
+
+```{r fig6, fig.cap = "Replicates the mechanism of Figure 6 of Ryapolova 2026: the CD8+ T-cell influx rate p_e governs PBS tumour growth."}
+pe_grid <- c(0.3, 0.5, 1, 2, 5, 20, 230)
+pbs <- lapply(pe_grid, function(pe) {
+  s <- solve_arm(ev_pbs, k_dc = 0, d_v_u = 0.022, delta_lysis = 0.48, p_e = pe)
+  data.frame(time = s$time, volume = s$tumor_volume, p_e = factor(pe))
+})
+pbs <- do.call(rbind, pbs)
+
+vol30 <- vapply(
+  pe_grid,
+  function(pe) vol_at(solve_arm(ev_pbs, 0, 0.022, 0.48, pe), 30),
+  numeric(1)
+)
+# Monotone: more CD8 influx -> smaller day-30 tumour.
+stopifnot(all(diff(vol30) < 0))
+
+ggplot(pbs, aes(time, volume, colour = p_e)) +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Day", y = "Tumour volume (mm^3)", colour = "p_e") +
+  theme_bw()
+```
+
+# Treatment effect and tumour-growth inhibition (Figures 2 and 3)
+
+Both viruses reduce tumour volume relative to PBS. For an aggressive animal
+(low `p_e`) the three arms separate clearly: PBS grows, rVSV-GFP is held back by
+direct oncolysis, and the cytokine-armed virus controls the tumour most.
+
+```{r fig3, fig.cap = "Replicates the tumour-growth separation of Figures 2A/3A of Ryapolova 2026 for a representative aggressive animal (p_e = 1)."}
+pe_rep <- 1
+arms <- rbind(
+  transform(solve_arm(ev_pbs, 0, 0.022, 0.48, pe_rep), arm = "PBS"),
+  transform(solve_arm(ev_trt, 0, 0.005, 4.0, pe_rep), arm = "rVSV-GFP"),
+  transform(solve_arm(ev_trt, 8.95, 0.010, 2.5, pe_rep), arm = "rVSV-mIL12-mGMCSF")
+)
+d25 <- sapply(split(arms, arms$arm), function(s) vol_at(s, 25))
+# Treatment lowers the day-25 tumour below PBS for both viruses.
+stopifnot(d25[["rVSV-GFP"]] < d25[["PBS"]])
+stopifnot(d25[["rVSV-mIL12-mGMCSF"]] < d25[["PBS"]])
+
+ggplot(arms, aes(time, tumor_volume, colour = arm)) +
+  geom_vline(xintercept = c(11, 14, 17), linetype = 3, colour = "grey60") +
+  geom_line() +
+  scale_y_log10() +
+  labs(x = "Day", y = "Tumour volume (mm^3)", colour = NULL) +
+  theme_bw()
+```
+
+The paper reports maximum tumour-growth-inhibition indices (TGII) of 74-88 %
+on day 15 across experiments. TGII depends on the per-mouse `p_e` distribution
+and the survival-calibrated infection/lysis constants, so the cohort-mean value
+is not uniquely reproducible from the packaged defaults; the model does produce
+substantial day-15 inhibition for both viruses, consistent with the reported
+range.
+
+```{r tgii}
+pe_cohort <- c(0.5, 1, 2, 3, 5)
+mean_vol15 <- function(ev, k_dc, d_v_u, delta_lysis) {
+  mean(vapply(pe_cohort, function(pe) vol_at(solve_arm(ev, k_dc, d_v_u, delta_lysis, pe), 15), numeric(1)))
+}
+vc <- mean_vol15(ev_pbs, 0, 0.022, 0.48)
+tgii_gfp <- 100 * (vc - mean_vol15(ev_trt, 0, 0.005, 4.0)) / vc
+tgii_arm <- 100 * (vc - mean_vol15(ev_trt, 8.95, 0.010, 2.5)) / vc
+cat(sprintf("Model day-15 TGII: rVSV-GFP %.0f%%, rVSV-mIL12-mGMCSF %.0f%%\n", tgii_gfp, tgii_arm))
+# Both viruses inhibit tumour growth on day 15.
+stopifnot(tgii_gfp > 0, tgii_arm > 0)
+```
+
+# The mGMCSF transgene enhances the CD8+ response
+
+`k_dc` lowers the half-saturation of dendritic-cell maturation
+(`alpha/(1 + k_dc)`), so for the same tumour-cell death the armed virus matures
+more dendritic cells and recruits more CD8+ T cells. Holding all other
+parameters equal and removing the virus (to isolate the maturation term), the
+cytokine arm (`k_dc = 8.95`) has more effector T cells and a smaller tumour
+than `k_dc = 0`. The paper found this cytokine effect to be real but modest and
+secondary to direct oncolysis.
+
+```{r kdc}
+ev_short <- rxode2::et(seq(0, 20, by = 0.5))
+no_cyto <- solve_arm(ev_short, k_dc = 0, d_v_u = 0.022, delta_lysis = 0.48, p_e = 230.24)
+cyto <- solve_arm(ev_short, k_dc = 8.95, d_v_u = 0.022, delta_lysis = 0.48, p_e = 230.24)
+teff15_no <- no_cyto$teff[no_cyto$time == 15]
+teff15_cy <- cyto$teff[cyto$time == 15]
+stopifnot(teff15_cy > teff15_no)          # more dendritic-cell maturation -> more CD8+ T cells
+stopifnot(vol_at(cyto, 20) < vol_at(no_cyto, 20))  # ... and a smaller tumour
+cat(sprintf("Day-15 CD8+ T cells: k_dc=0 %.0f vs k_dc=8.95 %.0f\n", teff15_no, teff15_cy))
+```
+
+# Virus clearance (closed-form check)
+
+With infection switched off (`d_v_u = 0`, so no infected cells and no lytic
+burst) and no effector T cells (`p_e = 0`), free virus decays by spontaneous
+elimination alone, `d(virus)/dt = -e_v * virus` with `e_v = 2 /day`. The
+simulated terminal half-life must equal `log(2)/e_v = 0.347` days.
+
+```{r virus-halflife}
+ev_v <- rxode2::et(amt = 2e6, time = 0, cmt = "virus") %>% rxode2::et(seq(0, 1, by = 0.05))
+sv <- suppressWarnings(rxode2::rxSolve(
+  mod, ev_v,
+  params = c(k_dc = 0, d_v_u = 0, delta_lysis = 0.48, p_e = 0),
+  returnType = "data.frame"
+))
+stopifnot(!anyNA(sv$virus))
+v_a <- sv$virus[sv$time == 0.1]
+v_b <- sv$virus[sv$time == 0.5]
+hl <- log(2) / ((log(v_a) - log(v_b)) / (0.5 - 0.1))
+stopifnot(abs(hl / (log(2) / 2.0) - 1) < 0.02)
+cat(sprintf("Simulated virus half-life %.4f d (expected %.4f d)\n", hl, log(2) / 2.0))
+```
+
+# Survival surrogate (Figure 7)
+
+The paper compared Kaplan-Meier survival curves across arms; a mouse was
+euthanised when its tumour reached 2000 mm^3. Simulating a deterministic grid of
+`p_e` values and marking an animal as "dead" once its tumour crosses 2000 mm^3,
+the surviving fraction at day 40 is ordered PBS < rVSV-GFP < rVSV-mIL12-mGMCSF,
+reproducing the survival advantage of the treated arms.
+
+```{r fig7, fig.cap = "Replicates the survival ordering of Figure 7 of Ryapolova 2026: fraction of a p_e grid below the 2000 mm^3 euthanasia threshold."}
+pe_surv <- c(0.3, 0.5, 0.7, 1, 1.5, 2, 3, 5, 10, 230)
+surv_curve <- function(ev, k_dc, d_v_u, delta_lysis, label) {
+  times <- seq(0, 40, by = 1)
+  frac <- vapply(times, function(tt) {
+    alive <- vapply(pe_surv, function(pe) {
+      s <- solve_arm(ev, k_dc, d_v_u, delta_lysis, pe)
+      max(s$tumor_volume[s$time <= tt]) < 2000
+    }, logical(1))
+    mean(alive)
+  }, numeric(1))
+  data.frame(time = times, surviving = frac, arm = label)
+}
+km <- rbind(
+  surv_curve(ev_pbs, 0, 0.022, 0.48, "PBS"),
+  surv_curve(ev_trt, 0, 0.005, 4.0, "rVSV-GFP"),
+  surv_curve(ev_trt, 8.95, 0.010, 2.5, "rVSV-mIL12-mGMCSF")
+)
+final <- tapply(km$surviving, km$arm, function(x) x[length(x)])
+stopifnot(final[["PBS"]] <= final[["rVSV-GFP"]])
+stopifnot(final[["rVSV-GFP"]] <= final[["rVSV-mIL12-mGMCSF"]])
+
+ggplot(km, aes(time, surviving, colour = arm)) +
+  geom_step() +
+  ylim(0, 1) +
+  labs(x = "Day", y = "Surviving fraction (tumour < 2000 mm^3)", colour = NULL) +
+  theme_bw()
+```
+
+# Assumptions and deviations
+
+* **Species / scope.** Preclinical mouse (BALB/c, CT26.WT syngeneic). The one
+  ODE system represents all three treatment arms (PBS, rVSV-GFP,
+  rVSV-mIL12-mGMCSF); the arm is set by the presence of virus doses and by
+  `k_dc` (0 for PBS and rVSV-GFP; 8.95 for the cytokine-armed virus), following
+  the paper's "three states" description.
+* **No pharmacokinetic layer.** The model has no drug concentration compartment,
+  so PKNCA is not used; validation is mechanistic, as recommended for
+  endogenous / systems models.
+* **No between-mouse random effects.** The published model is deterministic and
+  represents mouse-to-mouse heterogeneity by varying `p_e` (not by a formal
+  random-effects distribution), so no etas and no residual-error model are
+  encoded. The vignette reproduces the heterogeneity with a deterministic grid
+  of `p_e` values.
+* **Reaction 25 (M2-macrophage elimination).** Supplementary Table S1 prints the
+  flux as `e_m1 * M2`, but Table S3 lists a dedicated `e_m2` parameter (same
+  value, 0.20 /day) for M2 elimination; the model uses `e_m2`. The value is
+  identical, so the choice does not change any result.
+* **Immune and virus initial conditions.** Table S4 gives only `Tu(0) = 4e5`.
+  The infected-tumour, virus, M1, M2 and CD8+ T-cell states start at zero, which
+  is both the value in the source model (BIOMD0000000806) and self-consistent:
+  the immune populations bootstrap from tumour-driven macrophage activation.
+* **Virus dose.** The first in vivo experiment used 1e6 PFU and the second and
+  third used 2e6 PFU; the supplement model (Table S5) fixes each of the three
+  doses at 2e6 PFU, which the packaged defaults use.
+* **TGII and survival.** TGII (74-88 % in the paper) and the Kaplan-Meier curves
+  depend on the per-mouse `p_e` distribution (Figure 6B) and the
+  survival-calibrated `d_v_u` / `delta_lysis` combinations, which are not
+  reproduced at the individual-mouse level here; the vignette checks the
+  structural orderings these results rest on rather than the exact percentages.
+* **Numerical guard.** The ratio `tumorInf / T_tot` in the tumour-cell-death
+  term floors its denominator at one cell so it stays finite as the tumour
+  approaches eradication; this changes no result above the one-cell scale.
